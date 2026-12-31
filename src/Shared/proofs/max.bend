@@ -5,6 +5,7 @@ import Base
 import ./kit.bend as K
 import ./num.bend as N
 import ./numop.bend as Q
+import ./nums.bend as Nu
 
 def min.r(a: Nat, b: Nat) -> {Nat.is_le(Nat.min(a, b), b) == True{} : Bool}:
   match a b:
@@ -89,15 +90,15 @@ def max.assoc(a: Nat, b: Nat, c: Nat) -> {Nat.max(a, Nat.max(b, c)) == Nat.max(N
       Equal.cong(Nat, Nat, x => 1n+x, Nat.max(p, Nat.max(q, r)), Nat.max(Nat.max(p, q), r), max.assoc(p, q, r))
 
 # The U32 maximum agrees with Nat.max when both inputs fit.
-def pick.max(b: Bool, +x: Nat, +y: Nat, e: {Nat.is_lt(x, y) == b : Bool}) -> {Bool.pick(U32, b, U32{N.from(32n, y)}, U32{N.from(32n, x)}) == U32{N.from(32n, Nat.max(x, y))} : U32}:
+def pick.max(b: Bool, +x: Nat, +y: Nat, e: {Nat.is_lt(x, y) == b : Bool}) -> {Bool.pick(U32, b, U32{N.from(Nu.n32(), y)}, U32{N.from(Nu.n32(), x)}) == U32{N.from(Nu.n32(), Nat.max(x, y))} : U32}:
   match b:
-    case True{}: Equal.cong(Nat, U32, n => U32{N.from(32n, n)}, y, Nat.max(x, y), max.lt(x, y, e))
-    case False{}: Equal.cong(Nat, U32, n => U32{N.from(32n, n)}, x, Nat.max(x, y), max.ge(x, y, e))
+    case True{}: Equal.cong(Nat, U32, n => U32{N.from(Nu.n32(), n)}, y, Nat.max(x, y), max.lt(x, y, e))
+    case False{}: Equal.cong(Nat, U32, n => U32{N.from(Nu.n32(), n)}, x, Nat.max(x, y), max.ge(x, y, e))
 
-def max(+x: Nat, +y: Nat, +hx: {N.fits(32n, x) == True{} : Bool}, +hy: {N.fits(32n, y) == True{} : Bool}) -> {U32.max(U32.from_nat(x), U32.from_nat(y)) == U32.from_nat(Nat.max(x, y)) : U32}:
-  %Equal.sym(U32, U32.from_nat(x), U32{N.from(32n, x)}, N.u32.from(x)) : {U32.max(_, U32.from_nat(y)) == U32.from_nat(Nat.max(x, y)) : U32}
-  %Equal.sym(U32, U32.from_nat(y), U32{N.from(32n, y)}, N.u32.from(y)) : {U32.max(U32{N.from(32n, x)}, _) == U32.from_nat(Nat.max(x, y)) : U32}
-  %Equal.sym(U32, U32.from_nat(Nat.max(x, y)), U32{N.from(32n, Nat.max(x, y))}, N.u32.from(Nat.max(x, y))) : {U32.max(U32{N.from(32n, x)}, U32{N.from(32n, y)}) == _ : U32}
-  %Equal.sym(Cmp, Word.cmp(32n, N.from(32n, x), N.from(32n, y)), Nat.cmp(x, y), Q.cmp(32n, x, y, hx, hy)) :
-    {Bool.pick(U32, Cmp.is_lt(_), U32{N.from(32n, y)}, U32{N.from(32n, x)}) == U32{N.from(32n, Nat.max(x, y))} : U32}
+def max(+x: Nat, +y: Nat, +hx: {N.fits(Nu.n32(), x) == True{} : Bool}, +hy: {N.fits(Nu.n32(), y) == True{} : Bool}) -> {U32.max(U32.from_nat(x), U32.from_nat(y)) == U32.from_nat(Nat.max(x, y)) : U32}:
+  %Equal.sym(U32, U32.from_nat(x), U32{N.from(Nu.n32(), x)}, N.u32.from(x)) : {U32.max(_, U32.from_nat(y)) == U32.from_nat(Nat.max(x, y)) : U32}
+  %Equal.sym(U32, U32.from_nat(y), U32{N.from(Nu.n32(), y)}, N.u32.from(y)) : {U32.max(U32{N.from(Nu.n32(), x)}, _) == U32.from_nat(Nat.max(x, y)) : U32}
+  %Equal.sym(U32, U32.from_nat(Nat.max(x, y)), U32{N.from(Nu.n32(), Nat.max(x, y))}, N.u32.from(Nat.max(x, y))) : {U32.max(U32{N.from(Nu.n32(), x)}, U32{N.from(Nu.n32(), y)}) == _ : U32}
+  %Equal.sym(Cmp, Word.cmp(Nu.n32(), N.from(Nu.n32(), x), N.from(Nu.n32(), y)), Nat.cmp(x, y), Q.cmp(Nu.n32(), x, y, hx, hy)) :
+    {Bool.pick(U32, Cmp.is_lt(_), U32{N.from(Nu.n32(), y)}, U32{N.from(Nu.n32(), x)}) == U32{N.from(Nu.n32(), Nat.max(x, y))} : U32}
   pick.max(Nat.is_lt(x, y), x, y, {==})

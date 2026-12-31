@@ -5,6 +5,7 @@
 # give. Only for a Nat does the code ask something: is it 0?
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
@@ -31,6 +32,7 @@ import ./code_name.bend as Na
 import ./test_ent.bend as En
 import ./test_mark.bend as Mk
 import ./test_spot.bend as Pl
+import ../../../Shared/proofs/nums.bend as Nms
 
 # One field
 # ---------
@@ -141,9 +143,9 @@ def nat.act(+a: Fl.Atom, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>
       Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.names(Sp.at(c, e, fs, t, o), Dr.Tab.field(t, i, e0, Nt.Name.succ(), Nt.Prim.nat_pred{}))))
   nat.way(q, Dr.Code.is_stuck(m1), c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, g, e0, ke, cl, fw)
 
-def nat.ok(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +q: Nat, +g: R.Is(D.Rho.at(r, i), D.K.nat(q)), +e0: Dr.Ent, +ke: R.EntOk(e0, x, i, env, r, D.K.nat(q)), +cl: {R.Node.is_closure(Dr.Ent.node(e0)) == False{} : Bool}, +sz: R.Stored(Ac.Ent.at(e0), env, Nt.Number.nat{q}), +fw: R.Few(Nt.Number.nat{q}, x, i), +m1: Cd.Code) ->
-  R.Act.is(Dr.St.case.num(Nt.Num.nat{}, Sp.at(c, e, fs, t, o), i, e0, t, m1), x, env):
-  Ac.use.ok(e0, Sp.at(c, e, fs, t, o), i, a => Dr.Act.test(Dr.Fork.test{Nt.Rel.eq{}, a, Fl.Atom.imm{Fl.Val.nat{0n}}}, Dr.St.names(Sp.at(c, e, fs, t, o), Dr.Tab.set(t, i, Dr.Ent.known(e0, Fl.Val.nat{0n}))), Dr.St.names(Sp.at(c, e, fs, t, o), Dr.Tab.field(t, i, e0, Nt.Name.succ(), Nt.Prim.nat_pred{})), m1),
+def nat.ok(~limits: Cfg.Limits, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +q: Nat, +g: R.Is(D.Rho.at(r, i), D.K.nat(q)), +e0: Dr.Ent, +ke: R.EntOk(e0, x, i, env, r, D.K.nat(q)), +cl: {R.Node.is_closure(Dr.Ent.node(e0)) == False{} : Bool}, +sz: R.Stored(Ac.Ent.at(e0), env, Nt.Number.nat{q}), +fw: R.Few(Nt.Number.nat{q}, x, i), +m1: Cd.Code) ->
+  R.Act.is(Dr.St.case.num(~limits, Nt.Num.nat{}, Sp.at(c, e, fs, t, o), i, e0, t, m1), x, env):
+  Ac.use.ok(~limits, e0, Sp.at(c, e, fs, t, o), i, a => Dr.Act.test(Dr.Fork.test{Nt.Rel.eq{}, a, Fl.Atom.imm{Fl.Val.nat{0n}}}, Dr.St.names(Sp.at(c, e, fs, t, o), Dr.Tab.set(t, i, Dr.Ent.known(e0, Fl.Val.nat{0n}))), Dr.St.names(Sp.at(c, e, fs, t, o), Dr.Tab.field(t, i, e0, Nt.Name.succ(), Nt.Prim.nat_pred{})), m1),
     x, env, r, n, Pl.Spot.st(c, e, fs, t, o, x, env, r, n, xs, gs, sp), (D.K.nat(q), g), a => p => nat.act(a, c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, q, g, e0, ke, cl, fw, m1, (%p : R.Stored(_, env, Nt.Number.nat{q}); sz)))
 
 # go on with s2, or build the name i first
@@ -154,14 +156,14 @@ def once.ok(e0: Dr.Ent, +s: Dr.St, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat,
     case Dr.Ent{None{}, _, _, _}:
       Ac.task.act(s, x, env, r, n, h, i, k)
 
-def u32.ok(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +z: Nt.Number, +g: R.Is(D.Rho.at(r, i), D.K.num(z)), +e0: Dr.Ent, +ke: R.EntOk(e0, x, i, env, r, D.K.num(z)), +cl: {R.Node.is_closure(Dr.Ent.node(e0)) == False{} : Bool}, fz: Nu.Of(z, Nt.Num.u32{}), +m1: Cd.Code) ->
-  R.Act.is(Dr.St.case.num(Nt.Num.u32{}, Sp.at(c, e, fs, t, o), i, e0, t, m1), x, env):
-  Ki.sig.use(Nt.Number, y => R.TabOk(Dr.Tab.field(t, i, e0, Nt.Name.u32(), Nt.Prim.u32_word{}), x, env, D.Rho.snoc(r, Some{D.K.num(y)})), R.Act.is(Dr.St.case.num(Nt.Num.u32{}, Sp.at(c, e, fs, t, o), i, e0, t, m1), x, env),
-    field.use(t, x, env, r, Pl.Spot.tab(c, e, fs, t, o, x, env, r, n, xs, gs, sp), i, z, g, e0, ke, cl, Nt.Name.u32(), Nt.Prim.u32_word{}, Nu.u32.view(z, fz), y => f => few.word(y, 32n, x, D.Rho.length(r), f)),
+def u32.ok(~limits: Cfg.Limits, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +z: Nt.Number, +g: R.Is(D.Rho.at(r, i), D.K.num(z)), +e0: Dr.Ent, +ke: R.EntOk(e0, x, i, env, r, D.K.num(z)), +cl: {R.Node.is_closure(Dr.Ent.node(e0)) == False{} : Bool}, fz: Nu.Of(z, Nt.Num.u32{}), +m1: Cd.Code) ->
+  R.Act.is(Dr.St.case.num(~limits, Nt.Num.u32{}, Sp.at(c, e, fs, t, o), i, e0, t, m1), x, env):
+  Ki.sig.use(Nt.Number, y => R.TabOk(Dr.Tab.field(t, i, e0, Nt.Name.u32(), Nt.Prim.u32_word{}), x, env, D.Rho.snoc(r, Some{D.K.num(y)})), R.Act.is(Dr.St.case.num(~limits, Nt.Num.u32{}, Sp.at(c, e, fs, t, o), i, e0, t, m1), x, env),
+    field.use(t, x, env, r, Pl.Spot.tab(c, e, fs, t, o, x, env, r, n, xs, gs, sp), i, z, g, e0, ke, cl, Nt.Name.u32(), Nt.Prim.u32_word{}, Nu.u32.view(z, fz), y => f => few.word(y, Nms.n32(), x, D.Rho.length(r), f)),
     y => tb => once.ok(e0, Sp.at(c, e, fs, t, o), x, env, r, n, Pl.Spot.st(c, e, fs, t, o, x, env, r, n, xs, gs, sp), i, (D.K.num(z), g), Dr.St.names(Sp.at(c, e, fs, t, o), Dr.Tab.field(t, i, e0, Nt.Name.u32(), Nt.Prim.u32_word{})), Pl.names(c, e, fs, t, o, x, env, r, n, xs, gs, sp, Dr.Tab.field(t, i, e0, Nt.Name.u32(), Nt.Prim.u32_word{}), env, D.Rho.snoc(r, Some{D.K.num(y)}), Na.grown.snoc(r, Some{D.K.num(y)}), tb)))
 
-def bits.ok(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +z: Nt.Number, +g: R.Is(D.Rho.at(r, i), D.K.num(z)), +e0: Dr.Ent, +ke: R.EntOk(e0, x, i, env, r, D.K.num(z)), +cl: {R.Node.is_closure(Dr.Ent.node(e0)) == False{} : Bool}, +l: Nat, q: Nu.Bits(l, z), +m1: Cd.Code) ->
-  R.Act.is(Dr.St.case.num(Nt.Num.word{1n+l}, Sp.at(c, e, fs, t, o), i, e0, t, m1), x, env):
+def bits.ok(~limits: Cfg.Limits, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +z: Nt.Number, +g: R.Is(D.Rho.at(r, i), D.K.num(z)), +e0: Dr.Ent, +ke: R.EntOk(e0, x, i, env, r, D.K.num(z)), +cl: {R.Node.is_closure(Dr.Ent.node(e0)) == False{} : Bool}, +l: Nat, q: Nu.Bits(l, z), +m1: Cd.Code) ->
+  R.Act.is(Dr.St.case.num(~limits, Nt.Num.word{1n+l}, Sp.at(c, e, fs, t, o), i, e0, t, m1), x, env):
   (+b, q1) = q
   (+y, q2) = q1
   (+e1, q3) = q2
@@ -170,16 +172,16 @@ def bits.ok(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab,
   once.ok(e0, Sp.at(c, e, fs, t, o), x, env, r, n, Pl.Spot.st(c, e, fs, t, o, x, env, r, n, xs, gs, sp), i, (D.K.num(z), g), Dr.St.names(Sp.at(c, e, fs, t, o), Dr.Tab.bits(t, i, e0, l)), Pl.names(c, e, fs, t, o, x, env, r, n, xs, gs, sp, Dr.Tab.bits(t, i, e0, l), env, Nb.snoc2(r, D.K.bool(b), D.K.num(y)), Nb.snoc2.grown(r, D.K.bool(b), D.K.num(y)), bits.tab(t, x, env, r, Pl.Spot.tab(c, e, fs, t, o, x, env, r, n, xs, gs, sp), i, z, g, e0, ke, cl, l, b, y, e1, e2, f, w)))
 
 # look into the number z of the name i, whose entry is e0
-def num.ok(u: Nt.Num, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +z: Nt.Number, +g: R.Is(D.Rho.at(r, i), D.K.num(z)), +e0: Dr.Ent, +ke: R.EntOk(e0, x, i, env, r, D.K.num(z)), +cl: {R.Node.is_closure(Dr.Ent.node(e0)) == False{} : Bool}, +fz: Nu.Of(z, u), +sz: R.Stored(Ac.Ent.at(e0), env, z), +fw: R.Few(z, x, i),
-  +m1: Cd.Code) -> R.Act.is(Dr.St.case.num(u, Sp.at(c, e, fs, t, o), i, e0, t, m1), x, env):
+def num.ok(~limits: Cfg.Limits, u: Nt.Num, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +z: Nt.Number, +g: R.Is(D.Rho.at(r, i), D.K.num(z)), +e0: Dr.Ent, +ke: R.EntOk(e0, x, i, env, r, D.K.num(z)), +cl: {R.Node.is_closure(Dr.Ent.node(e0)) == False{} : Bool}, +fz: Nu.Of(z, u), +sz: R.Stored(Ac.Ent.at(e0), env, z), +fw: R.Few(z, x, i),
+  +m1: Cd.Code) -> R.Act.is(Dr.St.case.num(~limits, u, Sp.at(c, e, fs, t, o), i, e0, t, m1), x, env):
   match u:
     case Nt.Num.nat{}:
-      Nu.nat.use(z, fz, w => @g: R.Is(D.Rho.at(r, i), D.K.num(w)) -> R.EntOk(e0, x, i, env, r, D.K.num(w)) -> R.Stored(Ac.Ent.at(e0), env, w) -> R.Few(w, x, i) -> R.Act.is(Dr.St.case.num(Nt.Num.nat{}, Sp.at(c, e, fs, t, o), i, e0, t, m1), x, env),
-        +q => +g => +ke => +sz => +fw => nat.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, q, g, e0, ke, cl, sz, fw, m1))(g, ke, sz, fw)
+      Nu.nat.use(z, fz, w => @g: R.Is(D.Rho.at(r, i), D.K.num(w)) -> R.EntOk(e0, x, i, env, r, D.K.num(w)) -> R.Stored(Ac.Ent.at(e0), env, w) -> R.Few(w, x, i) -> R.Act.is(Dr.St.case.num(~limits, Nt.Num.nat{}, Sp.at(c, e, fs, t, o), i, e0, t, m1), x, env),
+        +q => +g => +ke => +sz => +fw => nat.ok(~limits, c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, q, g, e0, ke, cl, sz, fw, m1))(g, ke, sz, fw)
     case Nt.Num.u32{}:
-      u32.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, z, g, e0, ke, cl, fz, m1)
+      u32.ok(~limits, c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, z, g, e0, ke, cl, fz, m1)
     case Nt.Num.word{0n}:
       Pl.names.same(c, e, fs, t, o, x, env, r, n, xs, gs, sp, Dr.Tab.set(t, i, Dr.Ent.known(e0, Fl.Val.word{0n, WNil{}})), env,
         same.tab(t, x, env, r, Pl.Spot.tab(c, e, fs, t, o, x, env, r, n, xs, gs, sp), i, z, g, e0, ke, Fl.Val.word{0n, WNil{}}, (%Equal.sym(Nt.Number, z, Nt.Number.word{0n, WNil{}}, Nu.word.is_empty(z, fz)) : R.Is(D.Imm.den(R.Cx.defs(x), Fl.Val.word{0n, WNil{}}), D.K.num(_)); {==})))
     case Nt.Num.word{1n+(+l)}:
-      bits.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, z, g, e0, ke, cl, l, Nu.word.view(l, z, fz), m1)
+      bits.ok(~limits, c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, z, g, e0, ke, cl, l, Nu.word.view(l, z, fz), m1)

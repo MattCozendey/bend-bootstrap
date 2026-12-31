@@ -26,6 +26,7 @@ import ./settle.bend as Se
 import ./serve.bend as Sr
 import ./turns.bend as Tu
 import ./one.bend as On
+import ../../../../../Shared/proofs/nums.bend as Nu
 
 # A dispatch of the host is that of the model
 # ===========================================
@@ -44,7 +45,7 @@ def shader.of(+n: U32, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +z: Sh.Code, +j: Na
       == Me.St.then(Lo.Loop.run(j, t, b, 0, vs, m1), ws => ds => Me.Code.run(z, 0, 0, 0, ws, ds)) : Maybe<&2, Me.St>}
   {==}
 
-def count() -> {28n == U32.to_nat(Ma.Vars.count()) : Nat}:
+def count() -> {Nu.n28() == U32.to_nat(Ma.Vars.count()) : Nat}:
   {==}
 
 def shader(+j: Nat, +m: Mm.Buffers, +vs: List<&2, U32>, +m1: Mm.Buffers, +g: {M.Load(m) == Some{Me.St{vs, m1}} : Maybe<&2, Me.St>}) -> {S.Shader.run(Ma.Machine.shader(), j, 0, m) == Tu.Tail(j, vs, m1) : Maybe<&2, Me.St>}:
@@ -140,15 +141,15 @@ def full.pad(n: Nat, +m: Nat, w: Word(n)) -> {N.full(Nat.add(n, 1n+m), Sd.Word.p
       full.pad(p, m, t)
 
 # LAW: The driver group count 1 + pad(groups) is strictly positive (> 0)
-def groups.pos(+k: Word(16n)) -> {U32.is_lt(0, U32.inc(U32{Sd.Word.pad(16n, 16n, k)})) == True{} : Bool}:
-  +x : Word(32n) = Sd.Word.pad(16n, 16n, k)
+def groups.pos(+k: Word(Nu.n16())) -> {U32.is_lt(0, U32.inc(U32{Sd.Word.pad(Nu.n16(), Nu.n16(), k)})) == True{} : Bool}:
+  +x : Word(Nu.n32()) = Sd.Word.pad(Nu.n16(), Nu.n16(), k)
   +y : U32 = U32.inc(U32{x})
-  +ef : {N.full(32n, x) == False{} : Bool} = full.pad(16n, 15n, k)
-  +eto : {U32.to_nat(y) == 1n+N.to(32n, x) : Nat} =
-    (%ef : {N.to(32n, Word.inc(32n, x)) == N.bump(_, N.to(32n, x)) : Nat};
-     N.inc.nat(32n, x))
+  +ef : {N.full(Nu.n32(), x) == False{} : Bool} = full.pad(Nu.n16(), 15n, k)
+  +eto : {U32.to_nat(y) == 1n+N.to(Nu.n32(), x) : Nat} =
+    (%ef : {N.to(Nu.n32(), Word.inc(Nu.n32(), x)) == N.bump(_, N.to(Nu.n32(), x)) : Nat};
+     N.inc.nat(Nu.n32(), x))
   Equal.trans(Bool, U32.is_lt(0, y), Nat.is_lt(0n, U32.to_nat(y)), True{}, Na.lt.to(0, y),
-    (%Equal.sym(Nat, U32.to_nat(y), 1n+N.to(32n, x), eto) : {Nat.is_lt(0n, _) == True{} : Bool}; {==}))
+    (%Equal.sym(Nat, U32.to_nat(y), 1n+N.to(Nu.n32(), x), eto) : {Nat.is_lt(0n, _) == True{} : Bool}; {==}))
 
 def groups.live(ts: List<&2, Sv.Spirv.Round>, +g: U32, some: Yes(U32.is_lt(0, g))) -> Yes(U32.is_lt(0, Sv.Spirv.groups(ts, g))):
   match ts:
@@ -160,7 +161,7 @@ def groups.live(ts: List<&2, Sv.Spirv.Round>, +g: U32, some: Yes(U32.is_lt(0, g)
 def both(+words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: Yes(U32.is_lt(0, g)), +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +j: Nat, +s: Me.St, +k: Nat, +c: M.Cfg,
   +one: {Sv.Spirv.control(Mm.Buffers.settle(ds), 1) == 0 : U32}, +a: L.Le(j, 1n+Sv.Spirv.turn(ts)), +run: {S.Shader.run(Ma.Machine.shader(), j, 0, M.Ready(Mm.Buffers.settle(ds), Sv.Spirv.turn(ts))) == Some{s} : Maybe<&2, Me.St>},
   +e: {M.Steps(k, M.Over(Some{s}, Later(ts, gs, xs, qs), most), most) == c : M.Cfg}) ->
-  Joined(Nat.add(Nat.add(28n, Nat.add(28n, T.Cost(j))), Nat.mul(K.pred(U32.to_nat(Sv.Spirv.groups(ts, g))), 71n)), Lw.Host(words, g, most), Sv.Spirv.rest(Sv.Spirv.Round, ts), Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), k, c):
-  joined(Nat.add(Nat.add(28n, Nat.add(28n, T.Cost(j))), Nat.mul(K.pred(U32.to_nat(Sv.Spirv.groups(ts, g))), 71n)), Lw.Host(words, g, most), Ds.Code.of(Ck.Tree(words)), s, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs),
+  Joined(Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Nat.mul(K.pred(U32.to_nat(Sv.Spirv.groups(ts, g))), Nu.n71())), Lw.Host(words, g, most), Sv.Spirv.rest(Sv.Spirv.Round, ts), Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), k, c):
+  joined(Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Nat.mul(K.pred(U32.to_nat(Sv.Spirv.groups(ts, g))), Nu.n71())), Lw.Host(words, g, most), Ds.Code.of(Ck.Tree(words)), s, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs),
     order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs, k, c,
     (%Equal.sym(U32, Sv.Spirv.Host.most(Lw.Host(words, g, most)), most, most.is(words, g, most)) : {M.Steps(k, M.Over(Some{s}, M.Rest{Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs}, _), _) == c : M.Cfg}; e), On.dispatch(words, g, most, ds, order, ts, gs, xs, qs, j, s, few, groups.live(ts, g, some), only(ds, one), a, run))

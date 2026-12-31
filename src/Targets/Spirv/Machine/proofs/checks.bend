@@ -16,6 +16,7 @@ import ../../Shader/proofs/labels.bend as La
 import ../../Shader/proofs/shader.bend as S
 import ../impl.bend as Ma
 import ./ks.bend as Ks
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # What the proof of a lane asks of the machine, by computation
 # ============================================================
@@ -43,7 +44,7 @@ def Label() -> U32:
 
 # the lane with the number a, where the shader sees the number lane, and the buffers t at the end
 def Fix(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> F.Fix:
-  F.Fix{Code(), a, 0n, Mm.Clock.new(), Ids(), Label(), S.Made.ss(28n, First()), S.Made.nx(28n, First()), lane, more, t}
+  F.Fix{Code(), a, 0n, Mm.Clock.new(), Ids(), Label(), S.Made.ss(Nu.n28(), First()), S.Made.nx(Nu.n28(), First()), lane, more, t}
 
 def A(s: Sh.Shader) -> Sh.Code:
   match s:
@@ -231,7 +232,7 @@ def shader.ok.clean(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +f: F.Fix
         loop.ok.clean(t, b, f, h), code.ok.clean(c, False{}, f, nc))))
 
 def F0() -> F.Fix:
-  Fix0(Ks.Ids0(), 120, S.Made.ss(28n, First()))
+  Fix0(Ks.Ids0(), 120, S.Made.ss(Nu.n28(), First()))
 
 def ids.unfold(-u: Unit) -> {Ids() == Tt.Shader.ids(Ma.Machine.shader()) : Sh.Ids}:
   {==}
@@ -247,15 +248,15 @@ def label.is() -> {Label() == 120 : U32}:
     Equal.trans(U32, Sh.Ids.var(Ids(), Ma.Vars.count()), Sh.Ids.var(Ks.Ids0(), Ma.Vars.count()), 120,
       Equal.cong(Sh.Ids, U32, x => Sh.Ids.var(x, Ma.Vars.count()), Ids(), Ks.Ids0(), ids.is()), {==}))
 
-def clean.fix.open(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> {Clean(Fix(a, lane, more, t)) == Fix0(Ids(), Label(), S.Made.ss(28n, First())) : F.Fix}:
+def clean.fix.open(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> {Clean(Fix(a, lane, more, t)) == Fix0(Ids(), Label(), S.Made.ss(Nu.n28(), First())) : F.Fix}:
   {==}
 
 def clean.fix(+a: U32, +lane: U32, +more: List<&2, Sx.Val>, +t: Mm.Buffers) -> {Clean(Fix(a, lane, more, t)) == F0() : F.Fix}:
-  Equal.trans(F.Fix, Clean(Fix(a, lane, more, t)), Fix0(Ids(), Label(), S.Made.ss(28n, First())), F0(),
+  Equal.trans(F.Fix, Clean(Fix(a, lane, more, t)), Fix0(Ids(), Label(), S.Made.ss(Nu.n28(), First())), F0(),
     clean.fix.open(a, lane, more, t),
-    Equal.trans(F.Fix, Fix0(Ids(), Label(), S.Made.ss(28n, First())), Fix0(Ks.Ids0(), Label(), S.Made.ss(28n, First())), F0(),
-      Equal.cong(Sh.Ids, F.Fix, ids => Fix0(ids, Label(), S.Made.ss(28n, First())), Ids(), Ks.Ids0(), ids.is()),
-      Equal.cong(U32, F.Fix, n0 => Fix0(Ks.Ids0(), n0, S.Made.ss(28n, First())), Label(), 120, label.is())))
+    Equal.trans(F.Fix, Fix0(Ids(), Label(), S.Made.ss(Nu.n28(), First())), Fix0(Ks.Ids0(), Label(), S.Made.ss(Nu.n28(), First())), F0(),
+      Equal.cong(Sh.Ids, F.Fix, ids => Fix0(ids, Label(), S.Made.ss(Nu.n28(), First())), Ids(), Ks.Ids0(), ids.is()),
+      Equal.cong(U32, F.Fix, n0 => Fix0(Ks.Ids0(), n0, S.Made.ss(Nu.n28(), First())), Label(), 120, label.is())))
 
 # Check the complete shader with the computed IDs and the fixed variable
 # slots. Clean removes lane inputs before the closed computation.

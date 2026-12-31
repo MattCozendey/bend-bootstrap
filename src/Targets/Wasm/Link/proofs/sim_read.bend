@@ -25,6 +25,7 @@ import ./state.bend as Sa
 import ./sim_op.bend as Op
 import ../../../../Shared/proofs/double.bend as Dou
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Gets(+p: Pc.Pl, -xs: Pc.Is(), -st: Pc.Els(), -h: U32, -l: U32, -ps: Pc.Is(), -su: Pc.Els(), +w: Nt.Wd) -> Data:
   Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(Re.Is(Pc.Pl.n(p), w, hi, lo), Pc.Runs(p, xs, st, h, l, ps, Con{Fg.El.w{hi, lo}, su}))>>
@@ -32,7 +33,7 @@ def Gets(+p: Pc.Pl, -xs: Pc.Is(), -st: Pc.Els(), -h: U32, -l: U32, -ps: Pc.Is(),
 # Locals and registers
 # --------------------
 
-def loc.of(+p: Pc.Pl, +i: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +fi: {N.fits(32n, i) == True{} : Bool}, +ne: {Nat.is_eq(U32.to_nat(Pc.Pl.t(p)), i) == False{} : Bool},
+def loc.of(+p: Pc.Pl, +i: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +fi: {N.fits(Nms.n32(), i) == True{} : Bool}, +ne: {Nat.is_eq(U32.to_nat(Pc.Pl.t(p)), i) == False{} : Bool},
   q: Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(Sa.At(Pc.Pl.ls(p), i, Ps.Value(hi, lo)), Re.Is(Pc.Pl.n(p), w, hi, lo))>>) -> Gets(p, Con{Em.Instr.get{U32.from_nat(i)}, ps}, st, h, l, ps, st, w):
   (+hi, a) = q
   (+lo, b) = a
@@ -56,10 +57,10 @@ def loc(+p: Pc.Pl, +i: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +w: N
   Gets(p, Con{Em.Instr.get{U32.from_nat(i)}, ps}, st, h, l, ps, st, w):
   +t = U32.to_nat(Pc.Pl.t(p))
   +a = K.lt.le.lt(i, Sa.Len(ws), t, wds.len(ws, i, w, e), Sa.sees.tmp(p, hp, ws, m, gs, pages, s))
-  loc.of(p, i, ps, st, h, l, w, N.fits.le(32n, i, t, K.lt.weak(i, t, a), Dou.fits.u32(Pc.Pl.t(p))), ne.flip(i, t, a), Sa.locs.get(ws, Pc.Pl.ls(p), i, Pc.Pl.n(p), w, Sa.sees.locs(p, hp, ws, m, gs, pages, s), e))
+  loc.of(p, i, ps, st, h, l, w, N.fits.le(Nms.n32(), i, t, K.lt.weak(i, t, a), Dou.fits.u32(Pc.Pl.t(p))), ne.flip(i, t, a), Sa.locs.get(ws, Pc.Pl.ls(p), i, Pc.Pl.n(p), w, Sa.sees.locs(p, hp, ws, m, gs, pages, s), e))
 
 def reg.val(-n: Nu.Nums, +w: Nt.Wd, +gl: Pc.Values(), +i: Nat, q: Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(Sa.At(gl, i, Ps.Value(hi, lo)), Re.Is(n, w, hi, lo))>>, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32,
-  +fi: {N.fits(32n, i) == True{} : Bool}, eg: {Ps.Pl.gl(p) == gl : Pc.Values()}, en: {Pc.Pl.n(p) == n : Nu.Nums}) -> Gets(p, Con{Em.Instr.reg{U32.from_nat(i)}, ps}, st, h, l, ps, st, w):
+  +fi: {N.fits(Nms.n32(), i) == True{} : Bool}, eg: {Ps.Pl.gl(p) == gl : Pc.Values()}, en: {Pc.Pl.n(p) == n : Nu.Nums}) -> Gets(p, Con{Em.Instr.reg{U32.from_nat(i)}, ps}, st, h, l, ps, st, w):
   (+hi, a) = q
   (+lo, b) = a
   (e, r) = b
@@ -73,11 +74,11 @@ def get.reg(+p: Pc.Pl, +hr: U32, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, 
   Ps.get(p, U32.to_nat(hr), ps, st, h, l, hi, lo, Dou.fits.u32(hr), ne, e)
 
 # 8 times a number that is not 0 is not 0
-def more.zero(+q: Nat, h: {N.fits(32n, Q.times2(3n, 1n+q)) == True{} : Bool}) -> {U32.is_zero(U32.from_nat(Q.times2(3n, 1n+q))) == False{} : Bool}:
+def more.zero(+q: Nat, h: {N.fits(Nms.n32(), Q.times2(3n, 1n+q)) == True{} : Bool}) -> {U32.is_zero(U32.from_nat(Q.times2(3n, 1n+q))) == False{} : Bool}:
   U321.succ.zero(K.pred(Q.times2(3n, 1n+q)), h)
 
 # the address a in the local, and i more words
-def hp.more(+p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +i: Nat, +a: Nat, +fi: {N.fits(32n, Q.times2(3n, i)) == True{} : Bool}, +fa: {N.fits(32n, a) == True{} : Bool}, +f: {N.fits(32n, Nat.add(i, a)) == True{} : Bool}) ->
+def hp.more(+p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +i: Nat, +a: Nat, +fi: {N.fits(Nms.n32(), Q.times2(3n, i)) == True{} : Bool}, +fa: {N.fits(Nms.n32(), a) == True{} : Bool}, +f: {N.fits(Nms.n32(), Nat.add(i, a)) == True{} : Bool}) ->
   Pc.Runs(p, Em.I64(0, U32.from_nat(Q.times2(3n, i)), Em.Put.add(ps)), Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}, h, l, ps, Con{Fg.El.w{Op.Ah(Nat.add(i, a)), Op.Al(Nat.add(i, a))}, st}):
   +x = U32.from_nat(Q.times2(3n, i))
   +hi = H.plus(Op.Ah(a), 0, H.carry(Op.Al(a), x))
@@ -86,10 +87,10 @@ def hp.more(+p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Rea
     Op.to.adr(Nat.add(i, a), H.W64(hi, lo), f, Op.plus.of(a, i, 0, x, fa, Op.num(Q.times2(3n, i), fi))),
     Pc.frag(p, Em.I64(0, x, Em.Put.add(ps)), ps, [Fg.Fr.as{C.As.i64{0, x}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.add{}}}}], Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}, h, l, Con{Fg.El.w{hi, lo}, st}, h, l, r, {==}, {==}))
 
-def adr.ok(-n: Nu.Nums, +a: Nat, h: {N.fits(32n, a) == True{} : Bool}) -> Re.Is(n, Nt.Wd.adr{a}, Op.Ah(a), Op.Al(a)):
+def adr.ok(-n: Nu.Nums, +a: Nat, h: {N.fits(Nms.n32(), a) == True{} : Bool}) -> Re.Is(n, Nt.Wd.adr{a}, Op.Ah(a), Op.Al(a)):
   (((%Equal.sym(Bool, Nt.Nat.fits(a), True{}, Lm.fits.back(a, h)) : {Nt.Op.fit(_, Nt.Wd.adr{a}) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}; {==} : {Nt.Wd.fit(Nt.Wd.adr{a}) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}), Unit{}), ({==}, {==}))
 
-def hp.sum(+p: Pc.Pl, +q: Nat, +hr: U32, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +g: Nt.Wd, +a: Nat, +fi: {N.fits(32n, Q.times2(3n, 1n+q)) == True{} : Bool}, eg: K.P2({g == Nt.Wd.adr{Nat.add(1n+q, a)} : Nt.Wd}, K.P2({N.fits(32n, Nat.add(1n+q, a)) == True{} : Bool}, {Nat.is_lt(0n, a) == True{} : Bool})),
+def hp.sum(+p: Pc.Pl, +q: Nat, +hr: U32, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +g: Nt.Wd, +a: Nat, +fi: {N.fits(Nms.n32(), Q.times2(3n, 1n+q)) == True{} : Bool}, eg: K.P2({g == Nt.Wd.adr{Nat.add(1n+q, a)} : Nt.Wd}, K.P2({N.fits(Nms.n32(), Nat.add(1n+q, a)) == True{} : Bool}, {Nat.is_lt(0n, a) == True{} : Bool})),
   k: Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(Sa.At(Pc.Pl.ls(p), U32.to_nat(hr), Ps.Value(hi, lo)), Re.Is(Pc.Pl.n(p), Nt.Wd.adr{a}, hi, lo))>>, +ap: {Nat.is_eq(U32.to_nat(Pc.Pl.t(p)), U32.to_nat(hr)) == False{} : Bool}) ->
   Gets(p, Em.Put.get(hr, Em.Put.more.if(False{}, U32.from_nat(Q.times2(3n, 1n+q)), ps)), st, h, l, ps, st, g):
   (e1, f0) = eg
@@ -109,7 +110,7 @@ def hp.sum(+p: Pc.Pl, +q: Nat, +hr: U32, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +
       h2 => l2 => hp.more(p, ps, st, h2, l2, r, 1n+q, a, fi, Cm.adr.fits(a, n, o), f)))))
 
 # the code for the register hp, when it is in the local hr
-def hold.of(j: Nat, +p: Pc.Pl, +hr: U32, +k: U32, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +g: Nt.Wd, +ek: {k == U32.from_nat(Q.times2(3n, j)) : U32}, +fi: {N.fits(32n, Q.times2(3n, j)) == True{} : Bool},
+def hold.of(j: Nat, +p: Pc.Pl, +hr: U32, +k: U32, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +g: Nt.Wd, +ek: {k == U32.from_nat(Q.times2(3n, j)) : U32}, +fi: {N.fits(Nms.n32(), Q.times2(3n, j)) == True{} : Bool},
   hd: Sa.Hold.of(j, g, U32.to_nat(hr), Pc.Pl.ls(p), Pc.Pl.n(p)), +ap: {Nat.is_eq(U32.to_nat(Pc.Pl.t(p)), U32.to_nat(hr)) == False{} : Bool}) -> Gets(p, Em.Hp.get(Em.Hp.local{hr, k}, ps), st, h, l, ps, st, g):
   match j:
     case 0n:
@@ -153,7 +154,7 @@ def reg.of(gs: Sa.Wds(), gl: Pc.Values(), i: Nat, +p: Pc.Pl, +hp: Em.Hp, +ps: Pc
       hold(hp, p, ps, st, h, l, r, g, x, us, eg, hd, ap)
     case Con{_, +rest} Con{+x, +us} 1n++j:
       (_, hr) = k
-      reg.val(Pc.Pl.n(p), w, Con{x, us}, 1n+j, reg.next(Pc.Pl.n(p), w, x, us, j, Sa.locs.get(rest, us, j, Pc.Pl.n(p), w, hr, e)), p, ps, st, h, l, N.fits.le(32n, 1n+j, 8n, K.lt.weak(1n+j, 8n, v), {==}), eg, {==})
+      reg.val(Pc.Pl.n(p), w, Con{x, us}, 1n+j, reg.next(Pc.Pl.n(p), w, x, us, j, Sa.locs.get(rest, us, j, Pc.Pl.n(p), w, hr, e)), p, ps, st, h, l, N.fits.le(Nms.n32(), 1n+j, 8n, K.lt.weak(1n+j, 8n, v), {==}), eg, {==})
     case Nil{} _ +i0:
       K.ff(Gets(p, Em.Reg.put(i0, hp, ps), st, h, l, ps, st, w), k)
     case Con{_, _} Nil{} +i0:

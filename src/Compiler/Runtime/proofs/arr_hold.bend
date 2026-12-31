@@ -29,6 +29,7 @@ import ./gc_kept.bend as Ke
 import ./arr_kept.bend as Ak
 import ./gc_input.bend as Gin
 import ./gc_bytes.bend as By
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A word holds a tree as in gc_spec.bend, where flat arrays can stand for some parts of the
 # tree. The names and the laws are those of gc_spec.bend and gc_heap.bend.
@@ -118,7 +119,7 @@ def arr.after(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: 
 def rep.cell.leaf(+ds: List<&2, A.Blk>, +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, -P: Nt.Wd -> Type, w: Nt.Wd,
   h: A.Rep(ds, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{w}),
   farr: @+a: Nat -> @+s: Nat -> @+k: Nat -> @+u: Bool -> A.Arr(ds, a, s, k, Sp.Tree.cell{t, d, xs}) -> P(Nt.Wd.arr{a, s, k, u})) -> P(w):
-  Nv.wd.at.f(17n, Data, w,
+  Nv.wd.at.f(Nu.n17(), Data, w,
     u => A.Rep(ds, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{u}), _ => Empty,
     u => R => R -> P(u),
     +u => e0 => Empty.absurd(P(u), e0),

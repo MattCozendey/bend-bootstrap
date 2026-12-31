@@ -13,6 +13,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ./bytes.bend as By
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Le(a: Nat, b: Nat) -> Data:
   {Nat.is_le(a, b) == True{} : Bool}
@@ -348,4 +349,4 @@ def Out.spine(o: Nv.Out) -> Nv.Spine:
 
 # the bytes that the nodes of the term t may take
 def Room(t: Bk.Term) -> Nat:
-  Nat.mul(64n, Pg.Form.size.term(t))
+  Nat.mul(Nu.n64(), Pg.Form.size.term(t))

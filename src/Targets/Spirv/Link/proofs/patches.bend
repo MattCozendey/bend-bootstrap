@@ -21,9 +21,11 @@ import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
 import ../spec.bend as Spc
 import ../edit.bend as Ed
+import ../relocate.bend as Rl
 import ./edit.bend as J
 import ./trail.bend as Tr
 import ./clean.bend as C
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Header(top: Nat) -> List<&2, U32>:
   Ed.Header.words(U32.from_nat(top))
@@ -65,7 +67,7 @@ def header.same(+top: Nat, +old: Nat, e: {changed(False{}, top, old) == False{} 
   Equal.cong(Nat, List<&2, U32>, n => Header(n), old, top, same(top, old, e))
 
 def Fits(+n: Nat) -> Data:
-  {N.fits(32n, n) == True{} : Bool}
+  {N.fits(Nu.n32(), n) == True{} : Bool}
 
 # A minimal patch requires neither a count nor a header update when that field
 # was retained. The corresponding flag supplies the required old-field equality.
@@ -148,7 +150,7 @@ def Outcome(h: J.Host, out: Be.LinkOut<Ed.Linked, Ed.Patch>) -> Type:
       K.P2(Tr.Indexed(q), {ps == Nil{} : List<&2, Ed.Patch>})
 
 def result(fits: Bool, +empty: Bool, +shifted: Bool, +h: J.Host, +b: Lk.Box, +old: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels,
-  +top: Nat, +q: Pl.Places, +u: Ed.Bodies.Tree(), +r: Lb.Labels, +js: List<&2, Nat>, -start: List<&2, Cd.Body>,
+  +top: Nat, +q: Pl.Places, +u: Ed.Bodies.Tree(), +r: Lb.Labels, +js: List<&2, Nat>, -start: Rl.Plan,
   ready: Ready(empty, h, b, old, p, t, l), valid: Tr.Valid(Tr.Slots{p, t, Nil{}}, Ed.Delta{q, r, u, shifted, js}),
   room: {fits == True{} : Bool} -> Fits(Ed.Places.count(q))) ->
   Outcome(h, Be.LinkOut{Ct.If(~List<&2, Ed.Patch>, fits, a => Patches(rebuild(empty, shifted, l, r), empty, old, p, b, top, q, u, r, js), a => Nil{}),
@@ -168,7 +170,7 @@ def room.count(+n: Nat, +top: Bool, +size: Bool, -other: Bool, h: {Ct.And.then(N
   K.and.l(Nt.Nat.fits(n), top, K.and.l(Nt.Nat.fits(n) && top, size, room))
 
 def emit(+empty: Bool, +h: J.Host, +b: Lk.Box, +old: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels,
-  +top: Nat, d: Ed.Delta, +start: List<&2, Cd.Body>, +most: U32,
+  +top: Nat, d: Ed.Delta, +start: Rl.Plan, +most: U32,
   ready: Ready(empty, h, b, old, p, t, l), valid: Tr.Valid(Tr.Slots{p, t, Nil{}}, d)) ->
   Outcome(h, Ed.Step.emit(d, top, Ed.Places.count(p), Lb.Labels.others(l), empty, changed(empty, top, old), b, start, most)):
   match d:
@@ -181,37 +183,31 @@ def emit(+empty: Bool, +h: J.Host, +b: Lk.Box, +old: Nat, +p: Pl.Places, +t: Ed.
       +other = Ct.And.then(Lk.Labels.fit(r), v => Bool.not(Ct.If(~Bool, all, w => Ed.Tree.lack(u, q), w => Ed.Slots.lack.dirty(js, u, q))))
       result(Ct.And.then(Nt.Nat.fits(n) && ht && sz, a => other), empty, shifted, h, b, old, p, t, l, top, q, u, r, js, start, ready, valid, a => room.count(n, ht, sz, other, a))
 
-# Boot and runtime bodies use the same checked operations as ordinary edits.
-def boot(-s: Tr.Slots, update: Bool, +b: Lk.Box, +top: Nat, +d: Ed.Delta, h: Tr.Valid(s, d)) ->
-  Tr.Valid(s, Ct.If(~Ed.Delta, update, a => Ed.Delta.put.body(Ed.Boot.body(b, U32.from_nat(top)), d), a => d)):
-  match update:
-    case True{}: Tr.valid.put(s, Ed.Boot.body(b, U32.from_nat(top)), d, h)
-    case False{}: h
-
 def finish(+empty: Bool, +h: J.Host, +b: Lk.Box, +old: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels,
-  d: Ed.Delta, +start: List<&2, Cd.Body>, +most: U32,
+  d: Ed.Delta, +plan: Rl.Plan, +most: U32,
   ready: Ready(empty, h, b, old, p, t, l), valid: Tr.Valid(Tr.Slots{p, t, Nil{}}, d)) ->
-  Outcome(h, Ed.Step.finish(d, old, Ed.Places.count(p), Lb.Labels.others(l), empty, b, start, most)):
+  Outcome(h, Ed.Step.finish(d, old, Ed.Places.count(p), Lb.Labels.others(l), empty, b, plan, most)):
   match d:
-    case Ed.Delta{+q, +r, +u, +shifted, +js}:
-      +top = Ed.Bodies.top(u)
-      +update = changed(empty, top, old)
-      +d0 : Ed.Delta = Ed.Delta{q, r, u, shifted, js}
-      +d1 = Ct.If(~Ed.Delta, update, a => Ed.Delta.put.body(Ed.Boot.body(b, U32.from_nat(top)), d0), a => d0)
-      emit(empty, h, b, old, p, t, l, top, d1, start, most, ready, boot(Tr.Slots{p, t, Nil{}}, update, b, top, d0, valid))
+    case Ed.Delta{+q, +r, +u, +packed, +js}:
+      emit(empty, h, b, old, p, t, l, Ed.Bodies.top(u), Ed.Delta{q, r, u, packed, js}, plan, most, ready, valid)
 
-def First(+empty: Bool, b: Lk.Box, top: Nat, rt: List<&2, Cd.Body>, +d: Ed.Delta) -> Ed.Delta:
-  Ct.If(~Ed.Delta, empty, a => Ed.Delta.put.bodies(rt, Ed.Delta.put.body(Ed.Turn.body(), Ed.Delta.put.body(Ed.Boot.body(b, U32.from_nat(top)), d))), a => d)
+def begin(packed: Bool, +p: Pl.Places, +l: Lb.Labels, +t: Ed.Bodies.Tree(), i: Tr.Indexed(p)) ->
+  Tr.Valid(Tr.Slots{p, t, Nil{}}, Ed.Delta.begin(packed, p, l, t)):
+  match packed:
+    case True{}: (Tr.indexed.none(), Unit{})
+    case False{}: Tr.valid.init(p, l, t, i)
 
-def first(-s: Tr.Slots, empty: Bool, +b: Lk.Box, +top: Nat, +rt: List<&2, Cd.Body>, +d: Ed.Delta, h: Tr.Valid(s, d)) ->
-  Tr.Valid(s, First(empty, b, top, rt, d)):
-  match empty:
-    case False{}: h
-    case True{}:
-      +body = Ed.Boot.body(b, U32.from_nat(top))
-      +d1 = Ed.Delta.put.body(body, d)
-      +d2 = Ed.Delta.put.body(Ed.Turn.body(), d1)
-      Tr.valid.puts(s, rt, d2, Tr.valid.put(s, Ed.Turn.body(), d1, Tr.valid.put(s, body, d, h)))
+def install(u: Rl.Update, +empty: Bool, +h: J.Host, +b: Lk.Box, +old: Nat, +p: Pl.Places, +t: Ed.Bodies.Tree(), +l: Lb.Labels,
+  +most: U32, idx: Tr.Indexed(p), ready: Ready(empty, h, b, old, p, t, l)) ->
+  Outcome(h, Ed.Step.install(u, p, l, t, old, empty, b, most)):
+  match u:
+    case Rl.Update.duplicate{}:
+      (Tr.indexed.none(), {==})
+    case Rl.Update{Rl.Plan{+st, +hs, Rl.Store{+names, +cs, +tree, +count}}, +packed, +xs}:
+      +plan : Rl.Plan = Rl.Plan{st, hs, Rl.Store{names, cs, tree, count}}
+      +d = Ed.Delta.begin(packed, p, l, t)
+      +valid = Tr.valid.puts(Tr.Slots{p, t, Nil{}}, xs, names, d, begin(packed, p, l, t, idx))
+      finish(empty, h, b, old, p, t, l, Ed.Delta.put.bodies(xs, names, d), plan, most, ready, valid)
 
 def Before(h: J.Host, state: Ed.Linked) -> Data:
   match state:
@@ -223,16 +219,10 @@ def Before(h: J.Host, state: Ed.Linked) -> Data:
 def step(+h: J.Host, state: Ed.Linked, +runtime: Ed.Runtime, +es: List<&2, Be.Edit<List<&2, Cd.Body>>>, +most: U32, before: Before(h, state)) ->
   Outcome(h, Ed.Linked.step(state, runtime, es, most)):
   match state before:
-    case Ed.Linked{+p, +l, +t, +old, +xs, +active, +b} Tuple{idx, ready}:
+    case Ed.Linked{+p, +l, +t, +old, +plan, +active, +b} Tuple{idx, ready}:
       +empty = Bool.not(active)
-      +s : Tr.Slots = Tr.Slots{p, t, Nil{}}
-      +rt = Ed.Runtime.rt(runtime)
-      +ys = Ed.Runtime.start(runtime)
-      +d0 = Ed.Delta.init(p, l, t)
-      +d1 = First(empty, b, old, rt, d0)
-      +d2 = Ed.Delta.replace(xs, ys, d1)
-      +valid = first(s, empty, b, old, rt, d0, Tr.valid.init(p, l, t, idx))
-      finish(empty, h, b, old, p, t, l, Ed.Delta.edits(es, d2), ys, most, ready, Tr.valid.edits(s, es, d2, Tr.valid.replace(s, xs, ys, d1, valid)))
+      +u = Rl.Update.step(plan, empty, b, old, Ed.Runtime.rt(runtime), Ed.Runtime.start(runtime), es)
+      install(u, empty, h, b, old, p, t, l, most, idx, ready)
 
 def initial(+h: J.Host, +b: Lk.Box, +runtime: Ed.Runtime, +es: List<&2, Be.Edit<List<&2, Cd.Body>>>, +most: U32) ->
   Outcome(h, Ed.Linked.step(Ed.Linked.empty(b), runtime, es, most)):

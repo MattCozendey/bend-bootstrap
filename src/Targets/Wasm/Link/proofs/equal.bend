@@ -18,6 +18,7 @@ import ./tag.bend as Tg
 import ./rel.bend as Re
 import ./look.bend as Lk
 import ./kinds.bend as Kd
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Words of another kind
 # ---------------------
@@ -44,7 +45,7 @@ def no.flags(+x: Nt.Wd, +n: Nu.Nums, +j: U32, +g: U32, +m: Nu.Made(n), +o: Re.Ok
   {==}
 
 # the high half of an address, and the low half of a slot, have a bit 0
-def high.top(x: U32) -> {U32.is_eq(U32.shrn(x, 29n), 4294967295) == False{} : Bool}:
+def high.top(x: U32) -> {U32.is_eq(U32.shrn(x, Nms.n29()), 4294967295) == False{} : Bool}:
   match x:
     case U32{WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WCon{+a18, WCon{+a19, WCon{+a20, WCon{+a21, WCon{+a22, WCon{+a23, WCon{+a24, WCon{+a25, WCon{+a26, WCon{+a27, WCon{+a28, WCon{+a29, WCon{+a30, WCon{+a31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
@@ -208,7 +209,7 @@ def none(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +m: Nu.Made(n), +o: Re.Ok(n
     case Nt.Wd.none{}: K.some.inj(Bool, True{}, b, e)
     case Nt.Wd.hdr{+c, +f}: K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.hdr{c, f}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.hdr{c, f}), 4294967295)) == b : Bool}, b, e)
     case Nt.Wd.fwd{+a}: K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.fwd{a}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.fwd{a}), 4294967295)) == b : Bool}, b, e)
-    case Nt.Wd.adr{+a}: Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.adr{a}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.adr{a}), 4294967295)), False{}, b, (%Equal.sym(Bool, U32.is_eq(U32.shrn(U32.from_nat(a), 29n), 4294967295), False{}, high.top(U32.from_nat(a))) : {Bool.and(_, U32.is_eq(U32.shln(U32.from_nat(a), 3n), 4294967295)) == False{} : Bool}; {==}), K.some.inj(Bool, False{}, b, e))
+    case Nt.Wd.adr{+a}: Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.adr{a}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.adr{a}), 4294967295)), False{}, b, (%Equal.sym(Bool, U32.is_eq(U32.shrn(U32.from_nat(a), Nms.n29()), 4294967295), False{}, high.top(U32.from_nat(a))) : {Bool.and(_, U32.is_eq(U32.shln(U32.from_nat(a), 3n), 4294967295)) == False{} : Bool}; {==}), K.some.inj(Bool, False{}, b, e))
     case Nt.Wd.num{+c}: K.some.inj(Bool, False{}, b, e)
     case Nt.Wd.slot{+a, +c}: Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.slot{a, c}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.slot{a, c}), 4294967295)), False{}, b, (%Equal.sym(Bool, U32.is_eq(U32.shln(U32.from_nat(a), 3n), 4294967295), False{}, low.top(U32.from_nat(a))) : {Bool.and(U32.is_eq(U32.from_nat(c), 4294967295), _) == False{} : Bool}; K.and.f(U32.is_eq(U32.from_nat(c), 4294967295))), K.some.inj(Bool, False{}, b, e))
     case Nt.Wd.raw{+bs}: K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, Nt.Wd.raw{bs}), 4294967295), U32.is_eq(Re.Lw(n, Nt.Wd.raw{bs}), 4294967295)) == b : Bool}, b, e)

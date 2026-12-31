@@ -11,6 +11,7 @@ import ../../../../../Shared/proofs/amount.bend as Am
 import ../../../../../Shared/proofs/lin.bend as Li
 import ../../../../../Shared/proofs/u32_group.bend as Gr
 import ./digits.bend as Dg
+import ../../../../../Shared/proofs/nums.bend as Nu
 
 # The float nearest to a number, by its definition
 # ================================================
@@ -159,11 +160,11 @@ def normal(d: Nat, +e: Nat, +p: Nat, +k: Nat, +s: Bool, +m: Nat, +q: U32, +h: Dg
 
 # a float
 def Bits() -> Data:
-  Word(32n)
+  Word(Nu.n32())
 
 # the number g * 2^q of 1 + k digits, rounded
 def Near(+s: Bool, +k: Nat, +g: Nat, +q: U32) -> Bits():
-  Fl.Float.round.final(23n, 8n, s, N.from(26n, Dg.Lose(k, Q.times2(25n, g))), U32.sub(U32.add(q, Gr.U(k)), 25))
+  Fl.Float.round.final(Nu.n23(), 8n, s, N.from(Nu.n26(), Dg.Lose(k, Q.times2(Nu.n25(), g))), U32.sub(U32.add(q, Gr.U(k)), 25))
 
 def zero.not(+w: Nat, +k: Nat, g: Nat, h: Dg.Top(k, g), +f: Fits(w, g)) -> {Sd.Word.is_zero(w, N.from(w, g)) == False{} : Bool}:
   match g:
@@ -174,39 +175,39 @@ def zero.not(+w: Nat, +k: Nat, g: Nat, h: Dg.Top(k, g), +f: Fits(w, g)) -> {Sd.W
       {==}
 
 # the exponent that is left
-def exponent(+q: U32, +d: Nat, +k: Nat, +v: Nat, +e: Dg.Eq(Nat.add(d, k), Nat.add(v, 26n))) -> {U32.add(U32.sub(q, Gr.U(d)), Gr.U(1n+v)) == U32.sub(U32.add(q, Gr.U(k)), 25) : U32}:
+def exponent(+q: U32, +d: Nat, +k: Nat, +v: Nat, +e: Dg.Eq(Nat.add(d, k), Nat.add(v, Nu.n26()))) -> {U32.add(U32.sub(q, Gr.U(d)), Gr.U(1n+v)) == U32.sub(U32.add(q, Gr.U(k)), 25) : U32}:
   %(Gr.eq([d, k, v], [q], Gr.G.a{Gr.G.a{Gr.G.s{Gr.G.v{0n}, Gr.G.n{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}}, Gr.G.n{Li.E.a{Li.E.k{1n}, Li.E.v{2n}}}}, Gr.G.n{Li.E.v{1n}}}, Gr.G.a{Gr.G.s{Gr.G.v{0n}, Gr.G.n{Li.E.v{0n}}}, Gr.G.n{Li.E.a{Li.E.k{1n}, Li.E.v{2n}}}}, {==})) : {_ == U32.sub(U32.add(q, Gr.U(k)), 25) : U32}
-  %Equal.sym(Nat, Nat.add(d, k), Nat.add(v, 26n), e) : {U32.add(U32.add(U32.sub(q, Gr.U(_)), Gr.U(1n+v)), Gr.U(k)) == U32.sub(U32.add(q, Gr.U(k)), 25) : U32}
-  Gr.eq([v, k], [q], Gr.G.a{Gr.G.a{Gr.G.s{Gr.G.v{0n}, Gr.G.n{Li.E.a{Li.E.v{0n}, Li.E.k{26n}}}}, Gr.G.n{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}}}, Gr.G.n{Li.E.v{1n}}}, Gr.G.s{Gr.G.a{Gr.G.v{0n}, Gr.G.n{Li.E.v{1n}}}, Gr.G.k{25}}, {==})
+  %Equal.sym(Nat, Nat.add(d, k), Nat.add(v, Nu.n26()), e) : {U32.add(U32.add(U32.sub(q, Gr.U(_)), Gr.U(1n+v)), Gr.U(k)) == U32.sub(U32.add(q, Gr.U(k)), 25) : U32}
+  Gr.eq([v, k], [q], Gr.G.a{Gr.G.a{Gr.G.s{Gr.G.v{0n}, Gr.G.n{Li.E.a{Li.E.v{0n}, Li.E.k{Nu.n26()}}}}, Gr.G.n{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}}}, Gr.G.n{Li.E.v{1n}}}, Gr.G.s{Gr.G.a{Gr.G.v{0n}, Gr.G.n{Li.E.v{1n}}}, Gr.G.k{25}}, {==})
 
-def wide(+v: Nat, +s: Bool, +g: Nat, +q: U32, +k: Nat, +d: Nat, +h: Dg.Top(k, g), +e: Dg.Eq(Nat.add(d, k), Nat.add(v, 26n))) ->
-  {Fl.Float.round.wide(23n, 8n, 1n+v, Fl.Float.Real{s, N.from(1n+Nat.add(v, 26n), Q.times2(d, g)), U32.sub(q, Gr.U(d))}) == Near(s, k, g, q) : Bits()}:
+def wide(+v: Nat, +s: Bool, +g: Nat, +q: U32, +k: Nat, +d: Nat, +h: Dg.Top(k, g), +e: Dg.Eq(Nat.add(d, k), Nat.add(v, Nu.n26()))) ->
+  {Fl.Float.round.wide(Nu.n23(), 8n, 1n+v, Fl.Float.Real{s, N.from(1n+Nat.add(v, Nu.n26()), Q.times2(d, g)), U32.sub(q, Gr.U(d))}) == Near(s, k, g, q) : Bits()}:
   +f = {
-    (%(Li.eq([d, k, v], [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.a{Li.E.v{2n}, Li.E.k{26n}}}], Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{2n}, Li.E.k{26n}}}, (e, Unit{}), {==}, {==})) : Fits(_, Q.times2(d, g)); D.fits.times2(d, 1n+k, g, Dg.fits.of(k, g, h)) : Fits(1n+Nat.add(v, 26n), Q.times2(d, g)))
-    : Fits(1n+Nat.add(v, 26n), Q.times2(d, g))}
-  %Equal.sym(Word(1n+Nat.add(v, 26n)), Fl.Float.shr_jam(1n+v, 1n+Nat.add(v, 26n), N.from(1n+Nat.add(v, 26n), Q.times2(d, g))), N.from(1n+Nat.add(v, 26n), Dg.Lose(1n+v, Q.times2(d, g))), lose.word(1n+v, Nat.add(v, 26n), Q.times2(d, g), f)) :
-    {Fl.Float.round.final(23n, 8n, s, Sd.Word.resize(1n+Nat.add(v, 26n), 26n, _), U32.add(U32.sub(q, Gr.U(d)), U32.from_nat(1n+v))) == Near(s, k, g, q) : Bits()}
-  %Equal.sym(Word(26n), Sd.Word.resize(1n+Nat.add(v, 26n), 26n, N.from(1n+Nat.add(v, 26n), Dg.Lose(1n+v, Q.times2(d, g)))), N.from(26n, Dg.Lose(1n+v, Q.times2(d, g))), cut(26n, 1n+Nat.add(v, 26n), Dg.Lose(1n+v, Q.times2(d, g)), Li.le([v], [], Li.E.k{26n}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.k{26n}}}, Unit{}, {==}))) :
-    {Fl.Float.round.final(23n, 8n, s, _, U32.add(U32.sub(q, Gr.U(d)), U32.from_nat(1n+v))) == Near(s, k, g, q) : Bits()}
-  %Equal.sym(Nat, Dg.Lose(1n+v, Q.times2(d, g)), Dg.Lose(k, Q.times2(25n, g)), Dg.lose.move(1n+v, d, k, 25n, g, Li.eq([v, k, d], [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.k{26n}}, Li.E.a{Li.E.v{2n}, Li.E.v{1n}}}], Li.E.a{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{25n}}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}, (Li.flip(Li.E.a{Li.E.v{2n}, Li.E.v{1n}}, Li.E.a{Li.E.v{0n}, Li.E.k{26n}}, [v, k, d], e), Unit{}), {==}, {==}))) :
-    {Fl.Float.round.final(23n, 8n, s, N.from(26n, _), U32.add(U32.sub(q, Gr.U(d)), U32.from_nat(1n+v))) == Near(s, k, g, q) : Bits()}
-  %Equal.sym(U32, U32.from_nat(1n+v), Gr.U(1n+v), N.u32.from(1n+v)) : {Fl.Float.round.final(23n, 8n, s, N.from(26n, Dg.Lose(k, Q.times2(25n, g))), U32.add(U32.sub(q, Gr.U(d)), _)) == Near(s, k, g, q) : Bits()}
-  %Equal.sym(U32, U32.add(U32.sub(q, Gr.U(d)), Gr.U(1n+v)), U32.sub(U32.add(q, Gr.U(k)), 25), exponent(q, d, k, v, e)) : {Fl.Float.round.final(23n, 8n, s, N.from(26n, Dg.Lose(k, Q.times2(25n, g))), _) == Near(s, k, g, q) : Bits()}
+    (%(Li.eq([d, k, v], [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.a{Li.E.v{2n}, Li.E.k{Nu.n26()}}}], Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{2n}, Li.E.k{Nu.n26()}}}, (e, Unit{}), {==}, {==})) : Fits(_, Q.times2(d, g)); D.fits.times2(d, 1n+k, g, Dg.fits.of(k, g, h)) : Fits(1n+Nat.add(v, Nu.n26()), Q.times2(d, g)))
+    : Fits(1n+Nat.add(v, Nu.n26()), Q.times2(d, g))}
+  %Equal.sym(Word(1n+Nat.add(v, Nu.n26())), Fl.Float.shr_jam(1n+v, 1n+Nat.add(v, Nu.n26()), N.from(1n+Nat.add(v, Nu.n26()), Q.times2(d, g))), N.from(1n+Nat.add(v, Nu.n26()), Dg.Lose(1n+v, Q.times2(d, g))), lose.word(1n+v, Nat.add(v, Nu.n26()), Q.times2(d, g), f)) :
+    {Fl.Float.round.final(Nu.n23(), 8n, s, Sd.Word.resize(1n+Nat.add(v, Nu.n26()), Nu.n26(), _), U32.add(U32.sub(q, Gr.U(d)), U32.from_nat(1n+v))) == Near(s, k, g, q) : Bits()}
+  %Equal.sym(Word(Nu.n26()), Sd.Word.resize(1n+Nat.add(v, Nu.n26()), Nu.n26(), N.from(1n+Nat.add(v, Nu.n26()), Dg.Lose(1n+v, Q.times2(d, g)))), N.from(Nu.n26(), Dg.Lose(1n+v, Q.times2(d, g))), cut(Nu.n26(), 1n+Nat.add(v, Nu.n26()), Dg.Lose(1n+v, Q.times2(d, g)), Li.le([v], [], Li.E.k{Nu.n26()}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.k{Nu.n26()}}}, Unit{}, {==}))) :
+    {Fl.Float.round.final(Nu.n23(), 8n, s, _, U32.add(U32.sub(q, Gr.U(d)), U32.from_nat(1n+v))) == Near(s, k, g, q) : Bits()}
+  %Equal.sym(Nat, Dg.Lose(1n+v, Q.times2(d, g)), Dg.Lose(k, Q.times2(Nu.n25(), g)), Dg.lose.move(1n+v, d, k, Nu.n25(), g, Li.eq([v, k, d], [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.k{Nu.n26()}}, Li.E.a{Li.E.v{2n}, Li.E.v{1n}}}], Li.E.a{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nu.n25()}}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}, (Li.flip(Li.E.a{Li.E.v{2n}, Li.E.v{1n}}, Li.E.a{Li.E.v{0n}, Li.E.k{Nu.n26()}}, [v, k, d], e), Unit{}), {==}, {==}))) :
+    {Fl.Float.round.final(Nu.n23(), 8n, s, N.from(Nu.n26(), _), U32.add(U32.sub(q, Gr.U(d)), U32.from_nat(1n+v))) == Near(s, k, g, q) : Bits()}
+  %Equal.sym(U32, U32.from_nat(1n+v), Gr.U(1n+v), N.u32.from(1n+v)) : {Fl.Float.round.final(Nu.n23(), 8n, s, N.from(Nu.n26(), Dg.Lose(k, Q.times2(Nu.n25(), g))), U32.add(U32.sub(q, Gr.U(d)), _)) == Near(s, k, g, q) : Bits()}
+  %Equal.sym(U32, U32.add(U32.sub(q, Gr.U(d)), Gr.U(1n+v)), U32.sub(U32.add(q, Gr.U(k)), 25), exponent(q, d, k, v, e)) : {Fl.Float.round.final(Nu.n23(), 8n, s, N.from(Nu.n26(), Dg.Lose(k, Q.times2(Nu.n25(), g))), _) == Near(s, k, g, q) : Bits()}
   {==}
 
 # FACT: Float.round of a number that is not 0
-def round.of(+v: Nat, +s: Bool, +g: Nat, +q: U32, +k: Nat, +d: Nat, +h: Dg.Top(k, g), +f: Fits(1n+v, g), +e: Dg.Eq(Nat.add(d, k), Nat.add(v, 26n))) ->
-  {Fl.Float.round(23n, 8n, 1n+v, Fl.Float.Real{s, N.from(1n+v, g), q}) == Near(s, k, g, q) : Bits()}:
+def round.of(+v: Nat, +s: Bool, +g: Nat, +q: U32, +k: Nat, +d: Nat, +h: Dg.Top(k, g), +f: Fits(1n+v, g), +e: Dg.Eq(Nat.add(d, k), Nat.add(v, Nu.n26()))) ->
+  {Fl.Float.round(Nu.n23(), 8n, 1n+v, Fl.Float.Real{s, N.from(1n+v, g), q}) == Near(s, k, g, q) : Bits()}:
   %Equal.sym(Bool, Sd.Word.is_zero(1n+v, N.from(1n+v, g)), False{}, zero.not(1n+v, k, g, h, f)) :
-    {Fl.Float.round.if(23n, 8n, _, Fl.Float.zero(23n, 8n, s), u => Fl.Float.round.wide(23n, 8n, 1n+v, Fl.Float.normalize(1n+Nat.add(v, 26n), 1n+Nat.add(v, 26n), s, Sd.Word.resize(1n+v, 1n+Nat.add(v, 26n), N.from(1n+v, g)), q))) == Near(s, k, g, q) : Bits()}
-  %Equal.sym(Word(1n+Nat.add(v, 26n)), Sd.Word.resize(1n+v, 1n+Nat.add(v, 26n), N.from(1n+v, g)), N.from(1n+Nat.add(v, 26n), g), pad(1n+v, 1n+Nat.add(v, 26n), g, f, K.le.add(v, 26n))) :
-    {Fl.Float.round.wide(23n, 8n, 1n+v, Fl.Float.normalize(1n+Nat.add(v, 26n), 1n+Nat.add(v, 26n), s, _, q)) == Near(s, k, g, q) : Bits()}
-  %(Li.eq([d, k, v], [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.a{Li.E.v{2n}, Li.E.k{26n}}}], Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{2n}, Li.E.k{26n}}}, (e, Unit{}), {==}, {==})) :
-    {Fl.Float.round.wide(23n, 8n, 1n+v, Fl.Float.normalize(_, 1n+Nat.add(v, 26n), s, N.from(1n+Nat.add(v, 26n), g), q)) == Near(s, k, g, q) : Bits()}
-  %Equal.sym(Fl.Float.Real<1n+Nat.add(v, 26n)>, Fl.Float.normalize(Nat.add(d, 1n+k), 1n+Nat.add(v, 26n), s, N.from(1n+Nat.add(v, 26n), g), q), Fl.Float.Real{s, N.from(1n+Nat.add(v, 26n), Q.times2(d, g)), U32.sub(q, Gr.U(d))}, normal(d, 1n+k, Nat.add(v, 26n), k, s, g, q, h, e)) :
-    {Fl.Float.round.wide(23n, 8n, 1n+v, _) == Near(s, k, g, q) : Bits()}
+    {Fl.Float.round.if(Nu.n23(), 8n, _, Fl.Float.zero(Nu.n23(), 8n, s), u => Fl.Float.round.wide(Nu.n23(), 8n, 1n+v, Fl.Float.normalize(1n+Nat.add(v, Nu.n26()), 1n+Nat.add(v, Nu.n26()), s, Sd.Word.resize(1n+v, 1n+Nat.add(v, Nu.n26()), N.from(1n+v, g)), q))) == Near(s, k, g, q) : Bits()}
+  %Equal.sym(Word(1n+Nat.add(v, Nu.n26())), Sd.Word.resize(1n+v, 1n+Nat.add(v, Nu.n26()), N.from(1n+v, g)), N.from(1n+Nat.add(v, Nu.n26()), g), pad(1n+v, 1n+Nat.add(v, Nu.n26()), g, f, K.le.add(v, Nu.n26()))) :
+    {Fl.Float.round.wide(Nu.n23(), 8n, 1n+v, Fl.Float.normalize(1n+Nat.add(v, Nu.n26()), 1n+Nat.add(v, Nu.n26()), s, _, q)) == Near(s, k, g, q) : Bits()}
+  %(Li.eq([d, k, v], [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.a{Li.E.v{2n}, Li.E.k{Nu.n26()}}}], Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{2n}, Li.E.k{Nu.n26()}}}, (e, Unit{}), {==}, {==})) :
+    {Fl.Float.round.wide(Nu.n23(), 8n, 1n+v, Fl.Float.normalize(_, 1n+Nat.add(v, Nu.n26()), s, N.from(1n+Nat.add(v, Nu.n26()), g), q)) == Near(s, k, g, q) : Bits()}
+  %Equal.sym(Fl.Float.Real<1n+Nat.add(v, Nu.n26())>, Fl.Float.normalize(Nat.add(d, 1n+k), 1n+Nat.add(v, Nu.n26()), s, N.from(1n+Nat.add(v, Nu.n26()), g), q), Fl.Float.Real{s, N.from(1n+Nat.add(v, Nu.n26()), Q.times2(d, g)), U32.sub(q, Gr.U(d))}, normal(d, 1n+k, Nat.add(v, Nu.n26()), k, s, g, q, h, e)) :
+    {Fl.Float.round.wide(Nu.n23(), 8n, 1n+v, _) == Near(s, k, g, q) : Bits()}
   wide(v, s, g, q, k, d, h, e)
 
 def round(+v: Nat, +s: Bool, +g: Nat, +q: U32, +k: Nat, h: Dg.Top(k, g), f: Fits(1n+v, g), +l: Li.Le(k, v)) ->
-  {Fl.Float.round(23n, 8n, 1n+v, Fl.Float.Real{s, N.from(1n+v, g), q}) == Near(s, k, g, q) : Bits()}:
-  round.of(v, s, g, q, k, Nat.add(26n, Nat.sub(v, k)), h, f, Li.eq([Nat.sub(v, k), k, v], [Li.Two{Li.E.a{Li.E.v{1n}, Li.E.v{0n}}, Li.E.v{2n}}], Li.E.a{Li.E.a{Li.E.k{26n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.E.a{Li.E.v{2n}, Li.E.k{26n}}, (K.le.sub(k, v, l), Unit{}), {==}, {==}))
+  {Fl.Float.round(Nu.n23(), 8n, 1n+v, Fl.Float.Real{s, N.from(1n+v, g), q}) == Near(s, k, g, q) : Bits()}:
+  round.of(v, s, g, q, k, Nat.add(Nu.n26(), Nat.sub(v, k)), h, f, Li.eq([Nat.sub(v, k), k, v], [Li.Two{Li.E.a{Li.E.v{1n}, Li.E.v{0n}}, Li.E.v{2n}}], Li.E.a{Li.E.a{Li.E.k{Nu.n26()}, Li.E.v{0n}}, Li.E.v{1n}}, Li.E.a{Li.E.v{2n}, Li.E.k{Nu.n26()}}, (K.le.sub(k, v, l), Unit{}), {==}, {==}))

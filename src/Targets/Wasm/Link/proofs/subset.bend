@@ -33,6 +33,7 @@ import ./slots.bend as Sl
 import ./fine.bend as Fi
 import ./host.bend as Ho
 import ./valid.bend as Va
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -81,18 +82,42 @@ def Turned(t: Wm.Wasm.Turn, -fx: Ex.Wasm.Fixed) -> Data:
     case _:
       Unit
 
-def out.halt(r: Maybe<&2, List<&2, Word(8n)>>, -fx: Ex.Wasm.Fixed) -> Turned(Wm.Wasm.turn.out_halt(r), fx):
+def out.halt(r: Wm.Wasm.Outcome, -fx: Ex.Wasm.Fixed) -> Turned(Wm.Wasm.turn.out_halt(r), fx):
   match r:
-    case Some{_}:
+    case Wm.Wasm.Outcome.result{_}:
       Unit{}
-    case None{}:
+    case Wm.Wasm.Outcome.out_of_memory{}:
+      Unit{}
+    case Wm.Wasm.Outcome.out_of_stack{}:
+      Unit{}
+    case Wm.Wasm.Outcome.refused{}:
+      Unit{}
+    case Wm.Wasm.Outcome.no_result{}:
+      Unit{}
+    case Wm.Wasm.Outcome.unsupported{}:
+      Unit{}
+    case Wm.Wasm.Outcome.trap{}:
+      Unit{}
+    case Wm.Wasm.Outcome.not_done{}:
       Unit{}
 
-def out.effect(r: Maybe<&2, List<&2, Word(8n)>>, -fx: Ex.Wasm.Fixed, -inst: Wm.Wasm.Instance, -left: Nat, h: {Instance.fixed(inst) == fx : Ex.Wasm.Fixed}) -> Turned(Wm.Wasm.turn.out_effect(r, inst, left), fx):
+def out.effect(r: Wm.Wasm.Outcome, -fx: Ex.Wasm.Fixed, -inst: Wm.Wasm.Instance, -left: Nat, h: {Instance.fixed(inst) == fx : Ex.Wasm.Fixed}) -> Turned(Wm.Wasm.turn.out_effect(r, inst, left), fx):
   match r:
-    case Some{_}:
+    case Wm.Wasm.Outcome.result{_}:
       h
-    case None{}:
+    case Wm.Wasm.Outcome.out_of_memory{}:
+      Unit{}
+    case Wm.Wasm.Outcome.out_of_stack{}:
+      Unit{}
+    case Wm.Wasm.Outcome.refused{}:
+      Unit{}
+    case Wm.Wasm.Outcome.no_result{}:
+      Unit{}
+    case Wm.Wasm.Outcome.unsupported{}:
+      Unit{}
+    case Wm.Wasm.Outcome.trap{}:
+      Unit{}
+    case Wm.Wasm.Outcome.not_done{}:
       Unit{}
 
 def status(zero: Bool, one: Bool, two: Bool, three: Bool, +inst: Wm.Wasm.Instance, -left: Nat, -fx: Ex.Wasm.Fixed, h: {Instance.fixed(inst) == fx : Ex.Wasm.Fixed}) -> Turned(Wm.Wasm.turn.status(zero, one, two, three, inst, left), fx):
@@ -294,7 +319,7 @@ def turns(rs: List<&2, Bs()>, t: Wm.Wasm.Turn, +fx: Ex.Wasm.Fixed, +a: U32, +r: 
 # ---------
 
 # the engine looks at a module that is fine
-def looked(+f: Nat, +m: M.Mod, +e: Wm.Wasm.Engine, +h: {In.Mod.fine(m) == True{} : Bool}, +hn: {N.fits(32n, In.Mod.count(m)) == True{} : Bool}) ->
+def looked(+f: Nat, +m: M.Mod, +e: Wm.Wasm.Engine, +h: {In.Mod.fine(m) == True{} : Bool}, +hn: {N.fits(Nms.n32(), In.Mod.count(m)) == True{} : Bool}) ->
   {Wm.Wasm.instantiate(f, M.Mod.bytes(m), e) == Wm.Wasm.instantiate.valid(True{}, f, M.Mod.module(m), e) : Wm.Wasm.Made}:
   +ok = M.Mod.ok(m)
   +va = Mv.Mod.valid(m)
@@ -305,7 +330,7 @@ def looked(+f: Nat, +m: M.Mod, +e: Wm.Wasm.Engine, +h: {In.Mod.fine(m) == True{}
   %Equal.sym(Bool, Vd.Wasm.valid.module(M.Mod.module(m)), True{}, Mv.valid(m, K.and.l(va, le, h2), In.fs.fits(m, hn))) : {Wm.Wasm.instantiate.valid(_, f, M.Mod.module(m), e) == Wm.Wasm.instantiate.valid(True{}, f, M.Mod.module(m), e) : Wm.Wasm.Made}
   {==}
 
-def crowded.if(a: Bool, b: Bool, -f: Nat, -m: Sx.Wasm.Module, -x: Mm.Wasm.Mem, -y: Mm.Wasm.Mem, -lim: Word(64n), -gr: List<&2, Bool>, -cs: List<&2, Nat>, -rb: Ex.Wasm.Relaxed & List<&2, Bool>, h: {Bool.and(a, b) == False{} : Bool}) ->
+def crowded.if(a: Bool, b: Bool, -f: Nat, -m: Sx.Wasm.Module, -x: Mm.Wasm.Mem, -y: Mm.Wasm.Mem, -lim: Word(Nms.n64()), -gr: List<&2, Bool>, -cs: List<&2, Nat>, -rb: Ex.Wasm.Relaxed & List<&2, Bool>, h: {Bool.and(a, b) == False{} : Bool}) ->
   {Wm.Wasm.instantiate.sized(Wm.Wasm.mems.if(a, x, u => Wm.Wasm.mems.if(b, y, v => Some{Nil{}})), f, m, lim, gr, cs, rb) == Wm.Wasm.Made.out_of_memory{} : Wm.Wasm.Made}:
   match a b:
     case True{} True{}:
@@ -315,14 +340,14 @@ def crowded.if(a: Bool, b: Bool, -f: Nat, -m: Sx.Wasm.Module, -x: Mm.Wasm.Mem, -
     case False{} _:
       {==}
 
-def crowded(+f: Nat, m: M.Mod, +lim: Word(64n), -gr: List<&2, Bool>, -cs: List<&2, Nat>, -bits: List<&2, Bool>, h: {In.Allows(lim, m) == False{} : Bool}) ->
+def crowded(+f: Nat, m: M.Mod, +lim: Word(Nms.n64()), -gr: List<&2, Bool>, -cs: List<&2, Nat>, -bits: List<&2, Bool>, h: {In.Allows(lim, m) == False{} : Bool}) ->
   {Wm.Wasm.instantiate.accepted(True{}, f, M.Mod.module(m), lim, gr, cs, bits) == Wm.Wasm.Made.out_of_memory{} : Wm.Wasm.Made}:
   match m:
     case M.Mod{+ts, +fs, +p, +gs, +xs, +ns}:
-      crowded.if(Cmp.is_le(Word.cmp(64n, H.W64(0, p), lim)), Cmp.is_le(Word.cmp(64n, H.W64(0, 1), lim)), f, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), Mm.Wasm.Mem{False{}, H.W64(0, p), None{}, Mm.Wasm.Bytes.zero()}, Mm.Wasm.Mem{False{}, H.W64(0, 1), None{}, Mm.Wasm.Bytes.zero()}, lim, gr, cs, In.Bits(bits), h)
+      crowded.if(Cmp.is_le(Word.cmp(Nms.n64(), H.W64(0, p), lim)), Cmp.is_le(Word.cmp(Nms.n64(), H.W64(0, 1), lim)), f, M.Mod.module(M.Mod{ts, fs, p, gs, xs, ns}), Mm.Wasm.Mem{False{}, H.W64(0, p), None{}, Mm.Wasm.Bytes.zero()}, Mm.Wasm.Mem{False{}, H.W64(0, 1), None{}, Mm.Wasm.Bytes.zero()}, lim, gr, cs, In.Bits(bits), h)
 
 # an engine that lets the memory start: the session is that of the instance
-def open(+f: Nat, +m: M.Mod, +i: Bs(), +rs: List<&2, Bs()>, +lim: Word(64n), +gr: List<&2, Bool>, +cs: List<&2, Nat>, +bits: List<&2, Bool>, +h: {In.Mod.fine(m) == True{} : Bool}, +hn: {N.fits(32n, In.Mod.count(m)) == True{} : Bool},
+def open(+f: Nat, +m: M.Mod, +i: Bs(), +rs: List<&2, Bs()>, +lim: Word(Nms.n64()), +gr: List<&2, Bool>, +cs: List<&2, Nat>, +bits: List<&2, Bool>, +h: {In.Mod.fine(m) == True{} : Bool}, +hn: {N.fits(Nms.n32(), In.Mod.count(m)) == True{} : Bool},
   +e: {In.Allows(lim, m) == True{} : Bool}, +o: {Wm.Wasm.run.is_host(Wm.Wasm.Instance{In.Fx(m, lim, bits), In.Start(m, gr, bits), cs}) == True{} : Bool},
   t: Inside(Wm.Wasm.run_session.turn(rs, Wm.Wasm.turn(Nat.sub(f, 0n), Wm.Wasm.Instance{In.Fx(m, lim, bits), In.Start(m, gr, bits), cs}, i)))) -> Inside(Wm.Wasm.run_session(f, M.Mod.bytes(m), i, rs, Wm.Wasm.Engine{lim, gr, True{}, cs, bits})):
   +inst = {Wm.Wasm.Instance{In.Fx(m, lim, bits), In.Start(m, gr, bits), cs} : Wm.Wasm.Instance}
@@ -331,21 +356,21 @@ def open(+f: Nat, +m: M.Mod, +i: Bs(), +rs: List<&2, Bs()>, +lim: Word(64n), +gr
   t
 
 # an engine that does not
-def closed(+f: Nat, +m: M.Mod, +i: Bs(), +rs: List<&2, Bs()>, +lim: Word(64n), +gr: List<&2, Bool>, +cs: List<&2, Nat>, +bits: List<&2, Bool>, +h: {In.Mod.fine(m) == True{} : Bool}, +hn: {N.fits(32n, In.Mod.count(m)) == True{} : Bool},
+def closed(+f: Nat, +m: M.Mod, +i: Bs(), +rs: List<&2, Bs()>, +lim: Word(Nms.n64()), +gr: List<&2, Bool>, +cs: List<&2, Nat>, +bits: List<&2, Bool>, +h: {In.Mod.fine(m) == True{} : Bool}, +hn: {N.fits(Nms.n32(), In.Mod.count(m)) == True{} : Bool},
   +e: {In.Allows(lim, m) == False{} : Bool}) -> Inside(Wm.Wasm.run_session(f, M.Mod.bytes(m), i, rs, Wm.Wasm.Engine{lim, gr, True{}, cs, bits})):
   +en = {Wm.Wasm.Engine{lim, gr, True{}, cs, bits} : Wm.Wasm.Engine}
   %Equal.sym(Wm.Wasm.Made, Wm.Wasm.instantiate(f, M.Mod.bytes(m), en), Wm.Wasm.instantiate.valid(True{}, f, M.Mod.module(m), en), looked(f, m, en, h, hn)) : Inside(Wm.Wasm.run_session.made(f, _, i, rs))
   %Equal.sym(Wm.Wasm.Made, Wm.Wasm.instantiate.accepted(True{}, f, M.Mod.module(m), lim, gr, cs, bits), Wm.Wasm.Made.out_of_memory{}, crowded(f, m, lim, gr, cs, bits, e)) : Inside(Wm.Wasm.run_session.made(f, _, i, rs))
   Unit{}
 
-def refused(+f: Nat, +m: M.Mod, +i: Bs(), +rs: List<&2, Bs()>, +lim: Word(64n), +gr: List<&2, Bool>, +cs: List<&2, Nat>, +bits: List<&2, Bool>, +h: {In.Mod.fine(m) == True{} : Bool}, +hn: {N.fits(32n, In.Mod.count(m)) == True{} : Bool}) ->
+def refused(+f: Nat, +m: M.Mod, +i: Bs(), +rs: List<&2, Bs()>, +lim: Word(Nms.n64()), +gr: List<&2, Bool>, +cs: List<&2, Nat>, +bits: List<&2, Bool>, +h: {In.Mod.fine(m) == True{} : Bool}, +hn: {N.fits(Nms.n32(), In.Mod.count(m)) == True{} : Bool}) ->
   Inside(Wm.Wasm.run_session(f, M.Mod.bytes(m), i, rs, Wm.Wasm.Engine{lim, gr, False{}, cs, bits})):
   +en = {Wm.Wasm.Engine{lim, gr, False{}, cs, bits} : Wm.Wasm.Engine}
   %Equal.sym(Wm.Wasm.Made, Wm.Wasm.instantiate(f, M.Mod.bytes(m), en), Wm.Wasm.instantiate.valid(True{}, f, M.Mod.module(m), en), looked(f, m, en, h, hn)) : Inside(Wm.Wasm.run_session.made(f, _, i, rs))
   Unit{}
 
-def allowed(b: Bool, +m: M.Mod, +a: U32, +r: U32, +lim: Word(64n), +bits: List<&2, Bool>, +g: Ho.Host(In.Fx(m, lim, bits), a, r), +f: Nat, +i: Bs(), +rs: List<&2, Bs()>, +gr: List<&2, Bool>, +cs: List<&2, Nat>, +h: {In.Mod.fine(m) == True{} : Bool},
-  +hn: {N.fits(32n, In.Mod.count(m)) == True{} : Bool}, +e: {In.Allows(lim, m) == b : Bool}) -> Inside(Wm.Wasm.run_session(f, M.Mod.bytes(m), i, rs, Wm.Wasm.Engine{lim, gr, True{}, cs, bits})):
+def allowed(b: Bool, +m: M.Mod, +a: U32, +r: U32, +lim: Word(Nms.n64()), +bits: List<&2, Bool>, +g: Ho.Host(In.Fx(m, lim, bits), a, r), +f: Nat, +i: Bs(), +rs: List<&2, Bs()>, +gr: List<&2, Bool>, +cs: List<&2, Nat>, +h: {In.Mod.fine(m) == True{} : Bool},
+  +hn: {N.fits(Nms.n32(), In.Mod.count(m)) == True{} : Bool}, +e: {In.Allows(lim, m) == b : Bool}) -> Inside(Wm.Wasm.run_session(f, M.Mod.bytes(m), i, rs, Wm.Wasm.Engine{lim, gr, True{}, cs, bits})):
   match b:
     case True{}:
       +fx = In.Fx(m, lim, bits)
@@ -355,8 +380,8 @@ def allowed(b: Bool, +m: M.Mod, +a: U32, +r: U32, +lim: Word(64n), +bits: List<&
       closed(f, m, i, rs, lim, gr, cs, bits, h, hn, e)
 
 # a session of the module on any engine
-def session(e: Wm.Wasm.Engine, +w: Nat, +ss: Ho.Ss(), +n: Nu.Nums, +a: Nat, +r: Nat, +ns: Bs(), +ha: {N.fits(32n, a) == True{} : Bool}, +hr: {N.fits(32n, r) == True{} : Bool}, +ea: {Sl.At(ss, a) == Some{Sl.Slot.alloc{}} : Maybe<&2, Sl.Slot>}, +er: {Sl.At(ss, r) == Some{Sl.Slot.run{}} : Maybe<&2, Sl.Slot>},
-  +f: Nat, +i: Bs(), +rs: List<&2, Bs()>, +h: {In.Mod.fine(Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns)) == True{} : Bool}, +hn: {N.fits(32n, In.Mod.count(Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns))) == True{} : Bool}) -> Inside(Wm.Wasm.run_session(f, M.Mod.bytes(Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns)), i, rs, e)):
+def session(e: Wm.Wasm.Engine, +w: Nat, +ss: Ho.Ss(), +n: Nu.Nums, +a: Nat, +r: Nat, +ns: Bs(), +ha: {N.fits(Nms.n32(), a) == True{} : Bool}, +hr: {N.fits(Nms.n32(), r) == True{} : Bool}, +ea: {Sl.At(ss, a) == Some{Sl.Slot.alloc{}} : Maybe<&2, Sl.Slot>}, +er: {Sl.At(ss, r) == Some{Sl.Slot.run{}} : Maybe<&2, Sl.Slot>},
+  +f: Nat, +i: Bs(), +rs: List<&2, Bs()>, +h: {In.Mod.fine(Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns)) == True{} : Bool}, +hn: {N.fits(Nms.n32(), In.Mod.count(Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns))) == True{} : Bool}) -> Inside(Wm.Wasm.run_session(f, M.Mod.bytes(Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns)), i, rs, e)):
   match e:
     case Wm.Wasm.Engine{+lim, +gr, True{}, +cs, +bits}:
       allowed(In.Allows(lim, Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns)), Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns), U32.from_nat(a), U32.from_nat(r), lim, bits, Ho.host(w, ss, n, a, r, ns, lim, bits, ha, hr, ea, er), f, i, rs, gr, cs, h, hn, {==})
@@ -366,13 +391,13 @@ def session(e: Wm.Wasm.Engine, +w: Nat, +ss: Ho.Ss(), +n: Nu.Nums, +a: Nat, +r: 
 # Linked programs
 # ---------------
 
-def number.fits(+ss: Ho.Ss(), +i: Nat, +s: Sl.Slot, +h: {N.fits(27n, List.length(&2, Sl.Slot, ss)) == True{} : Bool}, +e: {Sl.At(ss, i) == Some{s} : Maybe<&2, Sl.Slot>}) -> {N.fits(32n, i) == True{} : Bool}:
+def number.fits(+ss: Ho.Ss(), +i: Nat, +s: Sl.Slot, +h: {N.fits(Nms.n27(), List.length(&2, Sl.Slot, ss)) == True{} : Bool}, +e: {Sl.At(ss, i) == Some{s} : Maybe<&2, Sl.Slot>}) -> {N.fits(Nms.n32(), i) == True{} : Bool}:
   +j = List.length(&2, Sl.Slot, ss)
-  N.fits.more(27n, 5n, i, N.fits.le(27n, i, j, K.lt.weak(i, j, Va.at.lt(ss, i, s, e)), h))
+  N.fits.more(Nms.n27(), 5n, i, N.fits.le(Nms.n27(), i, j, K.lt.weak(i, j, Va.at.lt(ss, i, s, e)), h))
 
-def count(+w: Nat, +ss: Ho.Ss(), +n: Nu.Nums, +a: Nat, +r: Nat, +ns: Bs(), +h: {N.fits(27n, List.length(&2, Sl.Slot, ss)) == True{} : Bool}) -> {N.fits(32n, In.Mod.count(Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns))) == True{} : Bool}:
-  %Equal.sym(Nat, List.length(&2, F.Fn, Sl.Slots.fns(ss, n)), List.length(&2, Sl.Slot, ss), Fi.fns.len(ss, n)) : {N.fits(32n, _) == True{} : Bool}
-  N.fits.more(27n, 5n, List.length(&2, Sl.Slot, ss), h)
+def count(+w: Nat, +ss: Ho.Ss(), +n: Nu.Nums, +a: Nat, +r: Nat, +ns: Bs(), +h: {N.fits(Nms.n27(), List.length(&2, Sl.Slot, ss)) == True{} : Bool}) -> {N.fits(Nms.n32(), In.Mod.count(Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns))) == True{} : Bool}:
+  %Equal.sym(Nat, List.length(&2, F.Fn, Sl.Slots.fns(ss, n)), List.length(&2, Sl.Slot, ss), Fi.fns.len(ss, n)) : {N.fits(Nms.n32(), _) == True{} : Bool}
+  N.fits.more(Nms.n27(), 5n, List.length(&2, Sl.Slot, ss), h)
 
 # the module of the linked program l runs inside of the model
 def linked(l: Sl.Linked, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +h: Sl.Good(l, fs), v: Fi.Valid(fs, ds), +f: Nat, +i: Bs(), +rs: List<&2, Bs()>, +e: Wm.Wasm.Engine) -> Inside(Wm.Wasm.run_session(f, M.Mod.bytes(Sl.Linked.mod(l)), i, rs, e)):

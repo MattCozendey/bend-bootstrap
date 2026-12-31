@@ -2,10 +2,11 @@
 # ================================
 #
 # The program of a module and its first state, as the laws on a session take them. Bend must not
-# count the numbers of Rt.Layout.main() (source.bend, start.bend), so the defs here are for any
+# count the numbers of the layout (source.bend, start.bend), so the defs here are for any
 # layout, and the facts on this one come from those two files.
 
 import Base
+import ./layout.bend as Lm
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -15,7 +16,6 @@ import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_layout.bend as Gl
 import ../../Runtime/proofs/gc_start.bend as Gs
 import ../../Runtime/proofs/gc_cells.bend as Gx
 import ./spec.bend as Sp
@@ -28,6 +28,7 @@ import ./sim_heap.bend as Sh
 import ./run_open.bend as Op
 import ./run_input.bend as Ri
 import ../../Runtime/program.bend as Rup
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The first state
 # ---------------
@@ -46,7 +47,7 @@ def pages.some(p: Nat, +old: Nat, some: Gc.Le(1n, old), le: Gc.Le(old, Nat.mul(p
 # at the start there is no flat array
 def start.flats(+y: Rt.Layout, fine: Gc.Layout.fine(y), +max: Nat, few: Gc.Le(Rt.Layout.pages(y), max)) -> Ah.Flats(Nil{}, max):
   (+low, (_, (_, (+le, _)))) = fine
-  +one = {pages.some(Rt.Layout.pages(y), Rt.Layout.old(y), K.le.trans(1n, 32n, Rt.Layout.old(y), {==}, K.le.trans(32n, Rt.Layout.start(y), Rt.Layout.old(y), low, K.le.add(Rt.Layout.start(y), Rt.Layout.nursery(y)))), le) : Gc.Le(1n, Rt.Layout.pages(y))}
+  +one = {pages.some(Rt.Layout.pages(y), Rt.Layout.old(y), K.le.trans(1n, Nu.n32(), Rt.Layout.old(y), {==}, K.le.trans(Nu.n32(), Rt.Layout.start(y), Rt.Layout.old(y), low, K.le.add(Rt.Layout.start(y), Rt.Layout.nursery(y)))), le) : Gc.Le(1n, Rt.Layout.pages(y))}
   (Nil{}, (Unit{}, ((Inl{({==}, {==})}, (Inl{({==}, {==})}, ((0n, ({==}, {==})), ((Inl{{==}}, (Unit{}, {==})), (0n, ({==}, {==})))))), (Inl{({==}, {==})}, (K.le.of_zero(Nt.Page.words()), ({==}, K.le.trans(1n, Rt.Layout.pages(y), max, one, few)))))))
 
 def start.at(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +oks: List<&2, Bool>, +flats: Ah.Flats(Nil{}, max), +g: Hp.Eng, e: {Gc.Start.state(y, max, oks) == Hp.State.of(Nil{}, Gc.Start.regs(y), g) : Nt.State}, live: Hp.Live(y, q, max, Gc.Start.regs(y), g, Nil{}, Nil{})) -> Start(Ss.Fix{y, q, max, st, ps}, Gc.Start.state(y, max, oks)):
@@ -69,15 +70,15 @@ def start(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: Li
 # The program
 # -----------
 
-def program.parts(+rs0: List<&2, Nt.Fun>, +ss0: List<&2, Nt.Fun>, +ps0: List<&2, Nt.Part>) -> {Rup.Source.program(Rup.Source{rs0, ss0, ps0}) == Nt.Program{Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs0, ss0)}, ps0}, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages()} : Nt.Program}:
+def program.parts(~memory: Rt.Layout, +rs0: List<&2, Nt.Fun>, +ss0: List<&2, Nt.Fun>, +ps0: List<&2, Nt.Part>) -> {Rup.Source.program(~memory, Rup.Source{rs0, ss0, ps0}) == Nt.Program{Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs0, ss0)}, ps0}, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(~memory), Rt.Start.pages(~memory)} : Nt.Program}:
   {==}
 
 def source.parts(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {So.Source.of(y, st, ps) == Rup.Source{Rt.Runtime.funs.of(y), Sl.Blocks.sel(st), Raw.Parts.sel(ps)} : Rup.Source}:
   {==}
 
-def low.parts(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Rup.Source.program(So.Source.of(y, st, ps)) == Nt.Program{Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), Sl.Blocks.sel(st))}, Raw.Parts.sel(ps)}, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages()} : Nt.Program}:
-  %Equal.sym(Rup.Source, So.Source.of(y, st, ps), Rup.Source{Rt.Runtime.funs.of(y), Sl.Blocks.sel(st), Raw.Parts.sel(ps)}, source.parts(y, st, ps)) : {Rup.Source.program(_) == Nt.Program{Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), Sl.Blocks.sel(st))}, Raw.Parts.sel(ps)}, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages()} : Nt.Program}
-  program.parts(Rt.Runtime.funs.of(y), Sl.Blocks.sel(st), Raw.Parts.sel(ps))
+def low.parts(~memory: Rt.Layout, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Rup.Source.program(~memory, So.Source.of(y, st, ps)) == Nt.Program{Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), Sl.Blocks.sel(st))}, Raw.Parts.sel(ps)}, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(~memory), Rt.Start.pages(~memory)} : Nt.Program}:
+  %Equal.sym(Rup.Source, So.Source.of(y, st, ps), Rup.Source{Rt.Runtime.funs.of(y), Sl.Blocks.sel(st), Raw.Parts.sel(ps)}, source.parts(y, st, ps)) : {Rup.Source.program(~memory, _) == Nt.Program{Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), Sl.Blocks.sel(st))}, Raw.Parts.sel(ps)}, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(~memory), Rt.Start.pages(~memory)} : Nt.Program}
+  program.parts(~memory, Rt.Runtime.funs.of(y), Sl.Blocks.sel(st), Raw.Parts.sel(ps))
 
 # the memory that a module starts with must be there
 def Run.if(b: Bool, e: Nt.End) -> Nt.End:
@@ -101,8 +102,8 @@ def run.of(+p: Nt.Program, +qs: List<&2, Nt.Part>, +a: Nat, +b: Nat, +gs: List<&
   %Equal.sym(Nt.Program, p, Nt.Program{qs, a, b, gs, pages}, e) : {Nt.Program.run(n, _, i, rs, max, oks) == Run.if(Nat.is_le(pages, max), Nt.Program.turns(rs, Nt.Program.turn(n, _, i, Nt.State{Nil{}, gs, pages, max, oks}), n, _)) : Nt.End}
   run.parts(qs, a, b, gs, pages, n, i, rs, max, oks)
 
-def low.run(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +n: Nat, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +oks: List<&2, Bool>) -> {Nt.Program.run(n, Rup.Source.program(So.Source.of(y, st, ps)), i, rs, max, oks) == Run.if(Nat.is_le(Rt.Start.pages(), max), Nt.Program.turns(rs, Nt.Program.turn(n, Rup.Source.program(So.Source.of(y, st, ps)), i, Nt.State{Nil{}, Rup.Start.regs(), Rt.Start.pages(), max, oks}), n, Rup.Source.program(So.Source.of(y, st, ps)))) : Nt.End}:
-  run.of(Rup.Source.program(So.Source.of(y, st, ps)), Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), Sl.Blocks.sel(st))}, Raw.Parts.sel(ps)}, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages(), n, i, rs, max, oks, low.parts(y, st, ps))
+def low.run(~memory: Rt.Layout, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +n: Nat, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +oks: List<&2, Bool>) -> {Nt.Program.run(n, Rup.Source.program(~memory, So.Source.of(y, st, ps)), i, rs, max, oks) == Run.if(Nat.is_le(Rt.Start.pages(~memory), max), Nt.Program.turns(rs, Nt.Program.turn(n, Rup.Source.program(~memory, So.Source.of(y, st, ps)), i, Nt.State{Nil{}, Rup.Start.regs(~memory), Rt.Start.pages(~memory), max, oks}), n, Rup.Source.program(~memory, So.Source.of(y, st, ps)))) : Nt.End}:
+  run.of(Rup.Source.program(~memory, So.Source.of(y, st, ps)), Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), Sl.Blocks.sel(st))}, Raw.Parts.sel(ps)}, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(~memory), Rt.Start.pages(~memory), n, i, rs, max, oks, low.parts(~memory, y, st, ps))
 
 # The layout of a module
 # ----------------------
@@ -110,23 +111,23 @@ def low.run(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +n: 
 def state.parts(+y: Rt.Layout, +max: Nat, +oks: List<&2, Bool>) -> {Nt.State{Nil{}, Gc.Regs.words(Gc.Start.regs(y)), Rt.Layout.pages(y), max, oks} == Gc.Start.state(y, max, oks) : Nt.State}:
   {==}
 
-def pages.main() -> {Rt.Start.pages() == Rt.Layout.pages(Rt.Layout.main()) : Nat}:
+def pages.main(~memory: Rt.Layout) -> {Rt.Start.pages(~memory) == Rt.Layout.pages(memory) : Nat}:
   {==}
 
-def state.main(+max: Nat, +oks: List<&2, Bool>) -> {Nt.State{Nil{}, Rup.Start.regs(), Rt.Start.pages(), max, oks} == Gc.Start.state(Rt.Layout.main(), max, oks) : Nt.State}:
-  %Equal.sym(List<&2, Nt.Wd>, Rup.Start.regs(), Gc.Regs.words(Gc.Start.regs(Rt.Layout.main())), St.regs.main()) : {Nt.State{Nil{}, _, Rt.Start.pages(), max, oks} == Gc.Start.state(Rt.Layout.main(), max, oks) : Nt.State}
-  %Equal.sym(Nat, Rt.Start.pages(), Rt.Layout.pages(Rt.Layout.main()), pages.main()) : {Nt.State{Nil{}, Gc.Regs.words(Gc.Start.regs(Rt.Layout.main())), _, max, oks} == Gc.Start.state(Rt.Layout.main(), max, oks) : Nt.State}
-  state.parts(Rt.Layout.main(), max, oks)
+def state.main(~memory: Rt.Layout, +max: Nat, +oks: List<&2, Bool>) -> {Nt.State{Nil{}, Rup.Start.regs(~memory), Rt.Start.pages(~memory), max, oks} == Gc.Start.state(memory, max, oks) : Nt.State}:
+  %Equal.sym(List<&2, Nt.Wd>, Rup.Start.regs(~memory), Gc.Regs.words(Gc.Start.regs(memory)), St.regs.main(~memory)) : {Nt.State{Nil{}, _, Rt.Start.pages(~memory), max, oks} == Gc.Start.state(memory, max, oks) : Nt.State}
+  %Equal.sym(Nat, Rt.Start.pages(~memory), Rt.Layout.pages(memory), pages.main(~memory)) : {Nt.State{Nil{}, Gc.Regs.words(Gc.Start.regs(memory)), _, max, oks} == Gc.Start.state(memory, max, oks) : Nt.State}
+  state.parts(memory, max, oks)
 
 # LAW: the run of the program of a module is a session from its first state, when the engine
 # gives the memory that it starts with
-def main.run(+st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +n: Nat, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +oks: List<&2, Bool>) -> {Nt.Program.run(n, Rup.Source.program(Raw.Prog.sel(Fs.Prog{st, ps})), i, rs, max, oks) == Run.if(Nat.is_le(Rt.Start.pages(), max), Nt.Program.turns(rs, Nt.Program.turn(n, Rup.Source.program(So.Source.of(Rt.Layout.main(), st, ps)), i, Gc.Start.state(Rt.Layout.main(), max, oks)), n, Rup.Source.program(So.Source.of(Rt.Layout.main(), st, ps)))) : Nt.End}:
-  %Equal.sym(Rup.Source, Raw.Prog.sel(Fs.Prog{st, ps}), So.Source.of(Rt.Layout.main(), st, ps), So.source.eq(st, ps)) : {Nt.Program.run(n, Rup.Source.program(_), i, rs, max, oks) == Run.if(Nat.is_le(Rt.Start.pages(), max), Nt.Program.turns(rs, Nt.Program.turn(n, Rup.Source.program(So.Source.of(Rt.Layout.main(), st, ps)), i, Gc.Start.state(Rt.Layout.main(), max, oks)), n, Rup.Source.program(So.Source.of(Rt.Layout.main(), st, ps)))) : Nt.End}
-  %state.main(max, oks) : {Nt.Program.run(n, Rup.Source.program(So.Source.of(Rt.Layout.main(), st, ps)), i, rs, max, oks) == Run.if(Nat.is_le(Rt.Start.pages(), max), Nt.Program.turns(rs, Nt.Program.turn(n, Rup.Source.program(So.Source.of(Rt.Layout.main(), st, ps)), i, _), n, Rup.Source.program(So.Source.of(Rt.Layout.main(), st, ps)))) : Nt.End}
-  low.run(Rt.Layout.main(), st, ps, n, i, rs, max, oks)
+def main.run(~memory: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +n: Nat, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +max: Nat, +oks: List<&2, Bool>) -> {Nt.Program.run(n, Rup.Source.program(~memory, Raw.Prog.sel(~memory, Fs.Prog{st, ps})), i, rs, max, oks) == Run.if(Nat.is_le(Rt.Start.pages(~memory), max), Nt.Program.turns(rs, Nt.Program.turn(n, Rup.Source.program(~memory, So.Source.of(memory, st, ps)), i, Gc.Start.state(memory, max, oks)), n, Rup.Source.program(~memory, So.Source.of(memory, st, ps)))) : Nt.End}:
+  %Equal.sym(Rup.Source, Raw.Prog.sel(~memory, Fs.Prog{st, ps}), So.Source.of(memory, st, ps), So.source.eq(~memory, st, ps)) : {Nt.Program.run(n, Rup.Source.program(~memory, _), i, rs, max, oks) == Run.if(Nat.is_le(Rt.Start.pages(~memory), max), Nt.Program.turns(rs, Nt.Program.turn(n, Rup.Source.program(~memory, So.Source.of(memory, st, ps)), i, Gc.Start.state(memory, max, oks)), n, Rup.Source.program(~memory, So.Source.of(memory, st, ps)))) : Nt.End}
+  %state.main(~memory, max, oks) : {Nt.Program.run(n, Rup.Source.program(~memory, So.Source.of(memory, st, ps)), i, rs, max, oks) == Run.if(Nat.is_le(Rt.Start.pages(~memory), max), Nt.Program.turns(rs, Nt.Program.turn(n, Rup.Source.program(~memory, So.Source.of(memory, st, ps)), i, _), n, Rup.Source.program(~memory, So.Source.of(memory, st, ps)))) : Nt.End}
+  low.run(~memory, memory, st, ps, n, i, rs, max, oks)
 
 # LAW: a well formed program is one that the laws are about
-def main.fine(+q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, ok: {Fs.Prog.is_ok(Fs.Prog{st, ps}) == True{} : Bool}) -> Ss.Fix.fine(Ss.Fix{Rt.Layout.main(), q, max, st, ps}):
+def main.fine(~memory: Unit -> Lm.Memory, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, ok: {Fs.Prog.is_ok(Fs.Prog{st, ps}) == True{} : Bool}) -> Ss.Fix.fine(Ss.Fix{Lm.Memory.layout(memory(Unit{})), q, max, st, ps}):
   +h4 = {ok : Ss.T(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start()) && Fs.Parts.are_named(ps) && Fs.Block.takes(Fl.Block.find(Fs.Prog.blocks(Fs.Prog{st, ps}), Nt.Fn.rt{Fs.Prog.start()}), 1n) && Fs.Blocks.are_ok(List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps)), Fs.Prog.blocks(Fs.Prog{st, ps})))}
   +h2 = K.and.l(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start()) && Fs.Parts.are_named(ps), Fs.Block.takes(Fl.Block.find(Fs.Prog.blocks(Fs.Prog{st, ps}), Nt.Fn.rt{Fs.Prog.start()}), 1n), K.and.l(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start()) && Fs.Parts.are_named(ps) && Fs.Block.takes(Fl.Block.find(Fs.Prog.blocks(Fs.Prog{st, ps}), Nt.Fn.rt{Fs.Prog.start()}), 1n), Fs.Blocks.are_ok(List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps)), Fs.Prog.blocks(Fs.Prog{st, ps})), h4))
-  (Gl.fine.main(), ((K.and.l(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start()), Fs.Parts.are_named(ps), h2), K.and.r(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start()), Fs.Parts.are_named(ps), h2)), K.and.r(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start()) && Fs.Parts.are_named(ps) && Fs.Block.takes(Fl.Block.find(Fs.Prog.blocks(Fs.Prog{st, ps}), Nt.Fn.rt{Fs.Prog.start()}), 1n), Fs.Blocks.are_ok(List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps)), Fs.Prog.blocks(Fs.Prog{st, ps})), h4)))
+  (Lm.Memory.fine(memory(Unit{})), ((K.and.l(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start()), Fs.Parts.are_named(ps), h2), K.and.r(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start()), Fs.Parts.are_named(ps), h2)), K.and.r(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start()) && Fs.Parts.are_named(ps) && Fs.Block.takes(Fl.Block.find(Fs.Prog.blocks(Fs.Prog{st, ps}), Nt.Fn.rt{Fs.Prog.start()}), 1n), Fs.Blocks.are_ok(List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps)), Fs.Prog.blocks(Fs.Prog{st, ps})), h4)))

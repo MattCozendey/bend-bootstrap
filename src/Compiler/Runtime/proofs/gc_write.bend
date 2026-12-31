@@ -11,6 +11,7 @@ import ./gc_lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_keep.bend as Kp
 import ./gc_ops.bend as O
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Cells between two addresses
 # ---------------------------
@@ -255,11 +256,11 @@ def Nums(+a: Nat, +b: Nat, +c: Nat) -> Data:
 
 def fine.some(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Sp.Le(1n, Rt.Layout.spare(y)):
   (_, (h, _)) = fine
-  K.le.trans(1n, 32n, Rt.Layout.spare(y), {==}, h)
+  K.le.trans(1n, Nu.n32(), Rt.Layout.spare(y), {==}, h)
 
 def nums(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Nums(Rt.Layout.start(y), Rt.Layout.nursery(y), Rt.Layout.spare(y)):
   (a, (b, (c, _))) = fine
-  (K.le.trans(4n, 32n, Rt.Layout.start(y), {==}, a), (K.le.trans(1n, 32n, Rt.Layout.spare(y), {==}, b), c))
+  (K.le.trans(4n, Nu.n32(), Rt.Layout.start(y), {==}, a), (K.le.trans(1n, Nu.n32(), Rt.Layout.spare(y), {==}, b), c))
 
 # the end of the room for cells of the nursery and the spare words make the old
 # space's start

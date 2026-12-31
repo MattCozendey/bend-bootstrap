@@ -5,6 +5,7 @@
 # made (compile.sized).
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
@@ -43,16 +44,16 @@ def Out.sized(m: Maybe<&2, Wk.Out<Ob.Obj>>) -> Data:
     case None{}:
       Unit
 
-def opt.sized(o: Dr.Opt, +ks: List<&2, List<&2, Word(8n)>>) -> Out.sized(Some{Wk.Out.of(~Ob.Obj, ~Ob.Obj.of, o, ks)}):
+def opt.sized(o: Dr.Opt, +ks: List<&2, List<&2, Word(8n)>>) -> Out.sized(Some{Wk.Out.of(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, o, ks)}):
   match o:
     case Dr.Opt{+bs, +lg}:
-      Wl.bodies.sized(Ob.Obj.of(Sl.Home.funs(bs)), Wl.of.sized(Sl.Home.funs(bs)))
+      Wl.bodies.sized(Ob.Obj.of(Sl.Home.funs(~Tune.limits(), bs)), Wl.of.sized(Sl.Home.funs(~Tune.limits(), bs)))
 
 def known.sized(d: Maybe<&2, Bk.Def>, kn: Bd.Known, +s: Nt.Side) -> Out.sized(Bui.Known.made(d, kn, s)):
   match d kn:
     case Some{+d0} Bd.Known{+n, +sg, +ifs, +fd}:
-      +r = Bd.Scope.of(Bd.Def.names(d0), ifs)
-      opt.sized(Bd.Def.opt(s, n, fd, sg, r, Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d0), ifs)), d0), Bd.Scope.names(r))
+      +r = Bd.Scope.of(~Tune.limits(), Bd.Def.names(d0), ifs)
+      opt.sized(Bd.Def.opt(~Tune.limits(), s, n, fd, sg, r, Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d0), ifs)), d0), Bd.Scope.names(r))
     case None{} Bd.Known{_, _, _, _}:
       Unit{}
 

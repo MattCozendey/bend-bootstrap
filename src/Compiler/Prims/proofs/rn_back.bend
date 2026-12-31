@@ -15,6 +15,7 @@ import ./kit.bend as K
 import ./rn_name.bend as N
 import ./rn_term.bend as T
 import ./rn_eval.bend as E
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Terms that a swap keeps
 # -----------------------
@@ -113,7 +114,7 @@ def cmp(c: Cmp) -> Kp(Sp.T.cmp(c)):
 def u32(x: U32) -> Kp(Sp.T.u32(x)):
   match x:
     case U32{+w}:
-      K.and.i(kept(Sp.T.word(32n, w)), True{}, word(32n, w), {==})
+      K.and.i(kept(Sp.T.word(Nu.n32(), w)), True{}, word(Nu.n32(), w), {==})
 
 # FACT
 def both(+a: Bk.Term, +b: Bk.Term, ha: Kp(a), hb: Kp(b)) -> Kp(Sp.T.both(a, b)):

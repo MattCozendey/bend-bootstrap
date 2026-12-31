@@ -31,6 +31,7 @@ import ./act_spec.bend as A
 import ./name_eq.bend as Q
 import ./name_const.bend as C
 import ./name_sort.bend as S
+import ../../../Shared/proofs/nums.bend as Nu
 
 # More names
 # ----------
@@ -264,7 +265,7 @@ def num.ctor(z: Nt.Number) -> Sigma<&2, &2, List<&2, Word(8n)>, k => Sigma<&2, &
     case Nt.Number.nat{1n+ +n}:
       (Nt.Name.succ(), (D.K.one(D.K.nat(n)), ({==}, K.and.i(Ks.Val.is_term(D.K.nat(n)), True{}, Vd.nat.term(n), {==}))))
     case Nt.Number.u32{U32{+w}}:
-      (Nt.Name.u32(), (D.K.one(D.K.word(32n, w)), ({==}, K.and.i(Ks.Val.is_term(D.K.word(32n, w)), True{}, Vd.word.term(32n, w), {==}))))
+      (Nt.Name.u32(), (D.K.one(D.K.word(Nu.n32(), w)), ({==}, K.and.i(Ks.Val.is_term(D.K.word(Nu.n32(), w)), True{}, Vd.word.term(Nu.n32(), w), {==}))))
     case Nt.Number.word{0n, _}:
       (Pg.Program.name.wnil(), (Cd.Val.nil{}, ({==}, {==})))
     case Nt.Number.word{1n+ +n, WCon{+b, +w}}:

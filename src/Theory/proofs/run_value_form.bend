@@ -16,6 +16,7 @@ import ./run_type_fits.bend as RF
 import ./run_type_gen.bend as RG
 import ./run_type.bend as RT
 import ./run_reduces.bend as RR
+import ../../Shared/proofs/nums.bend as Nu
 
 # The form of a value
 # ===================
@@ -289,7 +290,7 @@ def is_lab.at(+t: Bk.Term, +ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n
     z0 => _ => p0 => _ => IsLab{z0, RT.lab_in(ds, Nil{}, z0, ks, p0), {==}})({==}, p, e)
 
 def is_rfl.at(+t: Bk.Term, e: {Term.form(t) == 5n : Nat}) -> {t == Bk.Term.Rfl{} : Bk.Term}:
-  Vt.term.at.f(17n, Bool, t, u => Nat.is_eq(Term.form(u), 5n), _ => False{},
+  Vt.term.at.f(Nu.n17(), Bool, t, u => Nat.is_eq(Term.form(u), 5n), _ => False{},
     u => r => @er: {Nat.is_eq(Term.form(u), 5n) == r : Bool} -> @e0: {Term.form(u) == 5n : Nat} -> {u == Bk.Term.Rfl{} : Bk.Term},
     u => er => e0 => form_apart({u == Bk.Term.Rfl{} : Bk.Term}, u, 5n, {==}, e0, er), {==},
     _ => _ => {==})({==}, e)

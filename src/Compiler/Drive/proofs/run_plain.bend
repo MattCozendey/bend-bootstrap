@@ -6,6 +6,7 @@
 # on the plain blocks (../../Flat/proofs/run_spec.bend: Has).
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
@@ -88,11 +89,11 @@ def one.call(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)
   (a, (b, (%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.find(ts, j), Some{t}, a) : {N.Tpl.gives(_, z => N.Specs.gives(ts, j)) == g : Bool}; gives.of(t, z => N.Specs.gives(ts, j), g, c, f))))
 
 # v: the template that a def with arguments has for this number is the same, if any
-def one.tree(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +u: Nat, +t: Dr.Tpl, -l: D.Fit, -g: Bool, h: F.At(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}, t, l, g), f: Li.Flag(R.Tpl.way(t), g),
-  v: {D.Tpl.or(D.Tree.tpl(Fc.Info.args(D.Info.of(ds, k)), k, u), z => Some{t}) == Some{t} : Maybe<&2, Dr.Tpl>}) -> One(D.Env{ds, ts}, Nt.Fn.def{Nt.Side.tree{}, k, u}, t, l, g):
+def one.tree(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +u: Nat, +t: Dr.Tpl, -l: D.Fit, -g: Bool, h: F.At(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}, t, l, g), f: Li.Flag(R.Tpl.way(t), g),
+  v: {D.Tpl.or(D.Tree.tpl(D.Args.of(ds, k), k, u), z => Some{t}) == Some{t} : Maybe<&2, Dr.Tpl>}) -> One(D.Env{ds, ts}, Nt.Fn.def{Nt.Side.tree{}, k, u}, t, l, g):
   (a, (b, c)) = h
   +j = {Nt.Fn.def{Nt.Side.tree{}, k, u} : Nt.Fn}
-  +a2 = {(%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.find(ts, j), Some{t}, a) : {D.Tpl.or(D.Tree.tpl(Fc.Info.args(D.Info.of(ds, k)), k, u), z => _) == Some{t} : Maybe<&2, Dr.Tpl>}; v) : {D.Spec.at(D.Env{ds, ts}, j) == Some{t} : Maybe<&2, Dr.Tpl>}}
+  +a2 = {(%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.find(ts, j), Some{t}, a) : {D.Tpl.or(D.Tree.tpl(D.Args.of(ds, k), k, u), z => _) == Some{t} : Maybe<&2, Dr.Tpl>}; v) : {D.Spec.at(D.Env{ds, ts}, j) == Some{t} : Maybe<&2, Dr.Tpl>}}
   (a2, (b, (%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.at(D.Env{ds, ts}, j), Some{t}, a2) : {N.Tpl.gives(_, z => N.Specs.gives(ts, j)) == g : Bool}; gives.of(t, z => N.Specs.gives(ts, j), g, c, f))))
 
 def one.start(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +u: Nat, +t: Dr.Tpl, -l: D.Fit, -g: Bool, h: F.At(ts, Nt.Fn.rt{Nat.add(Fs.Prog.start(), u)}, t, l, g), f: Li.Flag(R.Tpl.way(t), g)) -> One(D.Env{ds, ts}, Nt.Fn.rt{Nat.add(Fs.Prog.start(), u)}, t, l, g):
@@ -161,7 +162,7 @@ def tree.two(ds: List<&2, Bool>, -k: List<&2, Word(8n)>) -> {D.Tpl.or(D.Tree.tpl
       {==}
 
 # the blocks of the code of a def, from the number 3 on
-def has.tree(ss: List<&2, D.Spec>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +m: Nat, a: Li.All(ss, ts), n: Li.Up(ss, Nt.Home.def{Nt.Side.tree{}, k}, 3n+m), f: Li.Flags(ss)) -> Pr.Has(ss, D.Env{ds, ts}):
+def has.tree(~limits: Cfg.Limits, ss: List<&2, D.Spec>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +m: Nat, a: Li.All(ss, ts), n: Li.Up(ss, Nt.Home.def{Nt.Side.tree{}, k}, 3n+m), f: Li.Flags(ss)) -> Pr.Has(ss, D.Env{ds, ts}):
   match ss:
     case Nil{}:
       Unit{}
@@ -170,7 +171,7 @@ def has.tree(ss: List<&2, D.Spec>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>,
       (+e, n2) = n
       (f1, f2) = f
       ((%Equal.sym(Nt.Fn, j, Nt.Fn.def{Nt.Side.tree{}, k, 3n+m}, e) : One(D.Env{ds, ts}, _, t, l, g);
-        one.tree(ds, ts, k, 3n+m, t, l, g, (%e : F.At(ts, _, t, l, g); a1), f1, tree.none(Fc.Info.args(D.Info.of(ds, k)), k, m, t))), has.tree(rest, ds, ts, k, 1n+m, a2, n2, f2))
+        one.tree(~limits, ds, ts, k, 3n+m, t, l, g, (%e : F.At(ts, _, t, l, g); a1), f1, tree.none(D.Args.of(ds, k), k, m, t))), has.tree(~limits, rest, ds, ts, k, 1n+m, a2, n2, f2))
 
 # the blocks that start a program
 def has.start(ss: List<&2, D.Spec>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +m: Nat, a: Li.All(ss, ts), n: Li.Up(ss, Nt.Home.rt{}, Nat.add(Fs.Prog.start(), m)), f: Li.Flags(ss)) -> Pr.Has(ss, D.Env{ds, ts}):
@@ -185,7 +186,7 @@ def has.start(ss: List<&2, D.Spec>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>
         one.start(ds, ts, m, t, l, g, (%e : F.At(ts, _, t, l, g); a1), f1)), has.start(rest, ds, ts, 1n+m, a2, n2, f2))
 
 # each entry of the list of a side is what the program says
-def side.has(s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, d: Cd.Def, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, a: Li.All(Ps.Side.specs(s, ns, as, d), ts)) -> Pr.Has(Ps.Side.specs(s, ns, as, d), D.Env{ds, ts}):
+def side.has(~limits: Cfg.Limits, s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, d: Cd.Def, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, a: Li.All(Ps.Side.specs(s, ns, as, d), ts)) -> Pr.Has(Ps.Side.specs(s, ns, as, d), D.Env{ds, ts}):
   match s d:
     case Nt.Side.call{} Cd.Def.run{+k, +c}:
       has.call(Ps.Side.specs(Nt.Side.call{}, ns, as, Cd.Def.run{k, c}), ds, ts, k, 1n, a, side.up(Nt.Side.call{}, ns, as, Cd.Def.run{k, c}), Pf.side.flags(Nt.Side.call{}, ns, as, Cd.Def.run{k, c}))
@@ -199,10 +200,10 @@ def side.has(s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, d: Cd.Def, 
       Unit{}
     case Nt.Side.tree{} Cd.Def.fun{+k, +x, +c}:
       (a0, (a1, (a2, r))) = a
-      +xs = Fc.Info.args(D.Info.of(ds, k))
+      +xs = D.Args.of(ds, k)
       +w = Ps.Way.tpl(Fl.Way.run{}, c, [Ps.Lv.args()])
       +rest = {Con{Ps.Site.spec(Ps.Site{Fl.Way.frame{}, c, Nil{}, True{}, False{}}, Nt.Fn.def{Nt.Side.tree{}, k, 3n}), Ps.Sites.specs(Ps.Code.sites(c, [Ps.Lv.args()], 1n), Nt.Home.def{Nt.Side.tree{}, k}, 4n)} : List<&2, D.Spec>}
-      (one.tree(ds, ts, k, 0n, w, D.Fit.of{False{}, Ps.Held.sizes([Ps.Lv.args()])}, False{}, a0, Unit{}, tree.zero(xs, k, w)),
-        (one.tree(ds, ts, k, 1n, D.Tree.fun(k, False{}), D.Fit.of{False{}, [1n]}, False{}, a1, {==}, tree.one(xs, k)),
-        (one.tree(ds, ts, k, 2n, D.Tree.fun(k, True{}), D.Fit.of{False{}, [1n]}, False{}, a2, {==}, tree.two(xs, k)),
-          has.tree(rest, ds, ts, k, 0n, r, ({==}, sites.up(Ps.Code.sites(c, [Ps.Lv.args()], 1n), Nt.Home.def{Nt.Side.tree{}, k}, 4n)), flags.tree(Ps.Side.specs(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c}), Pf.side.flags(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c}))))))
+      (one.tree(~limits, ds, ts, k, 0n, w, D.Fit.of{False{}, Ps.Held.sizes([Ps.Lv.args()])}, False{}, a0, Unit{}, tree.zero(xs, k, w)),
+        (one.tree(~limits, ds, ts, k, 1n, D.Tree.fun(k, False{}), D.Fit.of{False{}, [1n]}, False{}, a1, {==}, tree.one(xs, k)),
+        (one.tree(~limits, ds, ts, k, 2n, D.Tree.fun(k, True{}), D.Fit.of{False{}, [1n]}, False{}, a2, {==}, tree.two(xs, k)),
+          has.tree(~limits, rest, ds, ts, k, 0n, r, ({==}, sites.up(Ps.Code.sites(c, [Ps.Lv.args()], 1n), Nt.Home.def{Nt.Side.tree{}, k}, 4n)), flags.tree(Ps.Side.specs(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c}), Pf.side.flags(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c}))))))

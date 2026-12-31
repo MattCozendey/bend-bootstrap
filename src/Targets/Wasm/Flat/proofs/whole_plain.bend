@@ -33,6 +33,7 @@ import ../../../../Compiler/Flat/proofs/weight_term.bend as Te
 import ./weight_def.bend as Wd
 import ./weight_spec.bend as prw
 import ../../../../Compiler/Flat/proofs/whole_plain.bend as Who
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def few.fun.whole(-g: Nat, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: Fn.Key(), +v: Bk.Term, +ds: List<&2, Bool>, +n: Nat, ha: {Nat.is_le(List.length(&2, Bool, ds), 1n+Fm.Arms(v)) == True{} : Bool}, +hn: {Nat.is_le(21n+Fm.Size(v), n) == True{} : Bool}) ->
   {Pl.Weight.is_few(Fe.Sides(ns, nt, ds, Cd.Def.whole(Nv.Def.code.of(Nv.Sig.fun{g}, sg, k, v))), n) == True{} : Bool}:
@@ -95,22 +96,22 @@ def Total(+fd: Bool, +takes: Bool, n: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns:
   Nat.add(Wd.Load(Fa.Def.call(ns, ds, d)), Nat.add(Wd.Load(Fa.Def.value(ds, d)), Wd.Load(Fa.Def.tree(nt, d))))
 
 def tree.le.whole(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term, +dead: Bool) ->
-  {Nat.is_le(Wd.Load(Fa.Def.tree(ns, Cd.Def.fun{k, dead, Cd.Code.whole(Wd.Def.fun(sg, k, v))})), Nat.add(By.Main.cost(Wd.Def.fun(sg, k, v), Wd.Two(), 2n), 312n)) == True{} : Bool}:
+  {Nat.is_le(Wd.Load(Fa.Def.tree(ns, Cd.Def.fun{k, dead, Cd.Code.whole(Wd.Def.fun(sg, k, v))})), Nat.add(By.Main.cost(Wd.Def.fun(sg, k, v), Wd.Two(), 2n), Nu.n312())) == True{} : Bool}:
   +c0 = Wd.Def.fun(sg, k, v)
   +cw = Cd.Code.whole(c0)
   +b = By.Main.cost(cw, Bs.Main.know(True{}), 1n+Bs.Main.count(True{}))
   +c = Bs.Blocks.load(Ws.Fixed.blocks(k))
   %Who.main.cost.whole(c0, Wd.Two(), 2n) :
-    {Nat.is_le(Wd.Load(Fa.Def.tree(ns, Cd.Def.fun{k, dead, cw})), Nat.add(_, 312n)) == True{} : Bool}
-  %Wd.tree.cost(cw) : {Nat.is_le(Wd.Load(Fa.Def.tree(ns, Cd.Def.fun{k, dead, cw})), Nat.add(_, 312n)) == True{} : Bool}
-  %Wd.tree.blocks(ns, k, dead, cw) : {Nat.is_le(Wd.Load(_), Nat.add(b, 312n)) == True{} : Bool}
+    {Nat.is_le(Wd.Load(Fa.Def.tree(ns, Cd.Def.fun{k, dead, cw})), Nat.add(_, Nu.n312())) == True{} : Bool}
+  %Wd.tree.cost(cw) : {Nat.is_le(Wd.Load(Fa.Def.tree(ns, Cd.Def.fun{k, dead, cw})), Nat.add(_, Nu.n312())) == True{} : Bool}
+  %Wd.tree.blocks(ns, k, dead, cw) : {Nat.is_le(Wd.Load(_), Nat.add(b, Nu.n312())) == True{} : Bool}
   %Wd.load.same(Fa.Flat.blocks(Fa.Code.flat(cw, Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Fa.Env.of([Bs.Main.atom(True{})]), Bs.Main.count(True{}), Nil{}, 4n), Nt.Fn.tree(k), Bs.Main.count(True{}), Ws.Fixed.blocks(k)), Bo.tree(Fa.Def.tree(ns, Cd.Def.fun{k, dead, cw}), k, 0n, Na.side.is(Nt.Side.tree{}, ns, Nil{}, Cd.Def.fun{k, dead, cw}))) :
-    {Nat.is_le(_, Nat.add(b, 312n)) == True{} : Bool}
+    {Nat.is_le(_, Nat.add(b, Nu.n312())) == True{} : Bool}
   Wd.tree.sum(Bs.Blocks.load(Fa.Flat.blocks(Fa.Code.flat(cw, Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Fa.Env.of([Bs.Main.atom(True{})]), Bs.Main.count(True{}), Nil{}, 4n), Nt.Fn.tree(k), Bs.Main.count(True{}), Ws.Fixed.blocks(k))), b, c,
     Bs.count(cw, Who.slim.whole(c0, Sm.def.of(Nv.Sig.fun{1n}, sg, k, v)), True{}, Nt.Home.def{Nt.Side.tree{}, k}, ns, Nt.Fn.tree(k), 4n, Ws.Fixed.blocks(k)),
     Wd.load.fixed(Ws.Fixed.blocks(k), Wd.fixed.once(k), prw.fixed(k)))
 
-def fun.some.whole(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +dead: Bool, +qs: List<&2, Bool>, +few: {Nat.is_le(List.length(&2, Bool, qs), 18n) == True{} : Bool}, +some: {Nat.is_le(1n+List.length(&2, Bool, qs), Te.count(v)) == True{} : Bool}) ->
+def fun.some.whole(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +dead: Bool, +qs: List<&2, Bool>, +few: {Nat.is_le(List.length(&2, Bool, qs), Nu.n18()) == True{} : Bool}, +some: {Nat.is_le(1n+List.length(&2, Bool, qs), Te.count(v)) == True{} : Bool}) ->
   {Nat.is_le(Wd.Fun(ns, nt, k, dead, Cd.Code.whole(Wd.Def.fun(sg, k, v)), Con{dead, qs}), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:
   +l = List.length(&2, Word(8n), k)
   +t = Pg.Form.size.term(T)
@@ -123,17 +124,17 @@ def fun.some.whole(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.
   +b = Wd.Load(Fa.Def.value(Con{dead, qs}, d))
   +c = Wd.Load(Fa.Def.tree(nt, d))
   +m = Wd.Nodes(l, T, v)
-  +q = Nat.add(1372n, Nat.mul(279n, j))
+  +q = Nat.add(Nu.n1372(), Nat.mul(Nu.n279(), j))
   +x1 = Pc.Cost(Wd.Main(sg, k, v, Wd.Args()), Pc.Size.small{}, [By.Know.nil{}, Wd.Two(), Wd.Two()], 2n, False{})
   +x2 = Pc.Cost(Wd.Main(sg, k, v, Wd.Args()), Pc.Size.mid{}, [By.Know.nil{}, Wd.Two(), Wd.Two()], 2n, False{})
   +x3 = Pc.Cost(Wd.Main(sg, k, v, Wd.Args()), Pc.Size.large{}, [By.Know.nil{}, Wd.Two(), Wd.Two()], 2n, False{})
   +f = By.Fun.cost(2n, x1, x2, x3)
-  +hf = {Wd.some.sum(5000n, {==}, i, j, l, t, n, x1, x2, x3, Wd.fun.main(sg, k, v, True{}, Pc.Size.small{}),
+  +hf = {Wd.some.sum(Nu.n5000(), {==}, i, j, l, t, n, x1, x2, x3, Wd.fun.main(sg, k, v, True{}, Pc.Size.small{}),
     Wd.fun.main(sg, k, v, True{}, Pc.Size.mid{}),
     Wd.fun.main(sg, k, v, True{}, Pc.Size.large{}), some, few, Wd.size.three(T)) : {Nat.is_le(Nat.add(q, f), m) == True{} : Bool}}
-  Li.lin([j, f, m, a, b, c], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1372n}, Li.Ex.mul{279n, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{1060n}, Li.Ex.mul{279n, Li.Ex.v{0n}}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{312n}}}], Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.v{2n}, {==}, (hf, (prw.sides(ns, k, dead, cw, dead, qs, few), (tree.le.whole(sg, nt, k, v, dead), {==}))))
+  Li.lin([j, f, m, a, b, c], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n1372()}, Li.Ex.mul{Nu.n279(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{Nu.n1060()}, Li.Ex.mul{Nu.n279(), Li.Ex.v{0n}}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n312()}}}], Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.v{2n}, {==}, (hf, (prw.sides(ns, k, dead, cw, dead, qs, few), (tree.le.whole(sg, nt, k, v, dead), {==}))))
 
-def fun.none.whole(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +dead: Bool, +qs: List<&2, Bool>, +few: {Nat.is_le(List.length(&2, Bool, qs), 18n) == True{} : Bool}, +some: {List.length(&2, Bool, qs) == 0n : Nat}) ->
+def fun.none.whole(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +dead: Bool, +qs: List<&2, Bool>, +few: {Nat.is_le(List.length(&2, Bool, qs), Nu.n18()) == True{} : Bool}, +some: {List.length(&2, Bool, qs) == 0n : Nat}) ->
   {Nat.is_le(Wd.Fun(ns, nt, k, dead, Cd.Code.whole(Wd.Def.fun(sg, k, v)), Con{dead, qs}), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:
   +l = List.length(&2, Word(8n), k)
   +t = Pg.Form.size.term(T)
@@ -145,25 +146,25 @@ def fun.none.whole(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.
   +b = Wd.Load(Fa.Def.value(Con{dead, qs}, d))
   +c = Wd.Load(Fa.Def.tree(nt, d))
   +m = Wd.Nodes(l, T, v)
-  +q = Nat.add(1372n, Nat.mul(279n, j))
+  +q = Nat.add(Nu.n1372(), Nat.mul(Nu.n279(), j))
   +x1 = Pc.Cost(Wd.Main(sg, k, v, Wd.Args()), Pc.Size.small{}, [By.Know.nil{}, Wd.Two(), Wd.Two()], 2n, False{})
   +x2 = Pc.Cost(Wd.Main(sg, k, v, Wd.Args()), Pc.Size.mid{}, [By.Know.nil{}, Wd.Two(), Wd.Two()], 2n, False{})
   +x3 = Pc.Cost(Wd.Main(sg, k, v, Wd.Args()), Pc.Size.large{}, [By.Know.nil{}, Wd.Two(), Wd.Two()], 2n, False{})
   +f = By.Fun.cost(2n, x1, x2, x3)
   +zero = {(%Equal.sym(Nat, j, 0n, some) : {Nat.is_le(_, 0n) == True{} : Bool}; {==}) : {Nat.is_le(j, 0n) == True{} : Bool}}
-  +hf = {Wd.none.sum(5000n, {==}, j, l, t, n, x1, x2, x3, Wd.fun.main(sg, k, v, False{}, Pc.Size.small{}),
+  +hf = {Wd.none.sum(Nu.n5000(), {==}, j, l, t, n, x1, x2, x3, Wd.fun.main(sg, k, v, False{}, Pc.Size.small{}),
     Wd.fun.main(sg, k, v, False{}, Pc.Size.mid{}),
     Wd.fun.main(sg, k, v, False{}, Pc.Size.large{}), zero, Wd.size.three(T)) : {Nat.is_le(Nat.add(q, f), m) == True{} : Bool}}
-  Li.lin([j, f, m, a, b, c], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1372n}, Li.Ex.mul{279n, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{1060n}, Li.Ex.mul{279n, Li.Ex.v{0n}}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{312n}}}], Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.v{2n}, {==}, (hf, (prw.sides(ns, k, dead, cw, dead, qs, few), (tree.le.whole(sg, nt, k, v, dead), {==}))))
+  Li.lin([j, f, m, a, b, c], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n1372()}, Li.Ex.mul{Nu.n279(), Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{Nu.n1060()}, Li.Ex.mul{Nu.n279(), Li.Ex.v{0n}}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nu.n312()}}}], Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.v{2n}, {==}, (hf, (prw.sides(ns, k, dead, cw, dead, qs, few), (tree.le.whole(sg, nt, k, v, dead), {==}))))
 
 def fun.of.whole(r: Maybe<&2, List<&2, Bool>>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +dead: Bool, e: {Fc.Term.flags(v) == r : Maybe<&2, List<&2, Bool>>}) ->
   {Nat.is_le(Wd.Fun(ns, nt, k, dead, Cd.Code.whole(Wd.Def.fun(sg, k, v)), Con{dead, Wd.Rest(r)}), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:
   match r:
     case Some{Con{+x, +ds}}:
-      +n = List.length(&2, Bool, Fc.Flags.take(18n, ds))
-      +h = {Wd.take.few(18n, ds) : K.P2({Nat.is_le(n, 18n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool})}
-      fun.some.whole(sg, ns, nt, k, T, v, dead, Fc.Flags.take(18n, ds), K.p2.fst({Nat.is_le(n, 18n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool}, h),
-        %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(v), Some{Con{x, ds}}, e) : {Nat.is_le(1n+n, Te.Flags.count(_)) == True{} : Bool}; K.p2.snd({Nat.is_le(n, 18n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool}, h))
+      +n = List.length(&2, Bool, Fc.Flags.take(Nu.n18(), ds))
+      +h = {Wd.take.few(Nu.n18(), ds) : K.P2({Nat.is_le(n, Nu.n18()) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool})}
+      fun.some.whole(sg, ns, nt, k, T, v, dead, Fc.Flags.take(Nu.n18(), ds), K.p2.fst({Nat.is_le(n, Nu.n18()) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool}, h),
+        %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(v), Some{Con{x, ds}}, e) : {Nat.is_le(1n+n, Te.Flags.count(_)) == True{} : Bool}; K.p2.snd({Nat.is_le(n, Nu.n18()) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool}, h))
     case Some{Nil{}}:
       %Wd.rest.none(Some{Nil{}}, {==}) : {Nat.is_le(Wd.Fun(ns, nt, k, dead, Cd.Code.whole(Wd.Def.fun(sg, k, v)), Con{dead, _}), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}
       fun.none.whole(sg, ns, nt, k, T, v, dead, Nil{}, {==}, {==})
@@ -199,7 +200,7 @@ def run.le.whole(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(
   +x2 = Pc.Cost(Wd.Main(sg, k, v, Nil{}), Pc.Size.mid{}, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})
   +x3 = Pc.Cost(Wd.Main(sg, k, v, Nil{}), Pc.Size.large{}, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})
   +f = By.Fun.cost(1n, x1, x2, x3)
-  +hf = {Wd.run.sum(5000n, l, t, n, x1, x2, x3, Wd.run.main(sg, k, v, Pc.Size.small{}),
+  +hf = {Wd.run.sum(Nu.n5000(), l, t, n, x1, x2, x3, Wd.run.main(sg, k, v, Pc.Size.small{}),
     Wd.run.main(sg, k, v, Pc.Size.mid{}),
     Wd.run.main(sg, k, v, Pc.Size.large{})) : {Nat.is_le(Nat.add(0n, f), m) == True{} : Bool}}
   Li.lin([f, m, a], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}], Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{0n}}, Li.Ex.v{1n}, {==}, (hf, (run.load.whole(sg, ns, k, v), {==})))

@@ -5,6 +5,7 @@
 # show that such a state is right.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
 import ../../Flow/impl.bend as Fl
@@ -101,12 +102,12 @@ def st.app(+d: Bool, +g: Dr.Sym, +y: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +
 # -------------------------
 
 # the state goes on with the code c of a function, whose environment is e
-def enter.ok(-u: Dr.Run, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, tb: R.TabOk(t, x, env, r), +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs),
+def enter.ok(~limits: Cfg.Limits, -u: Dr.Run, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, tb: R.TabOk(t, x, env, r), +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs),
   +es: Cd.Val, +b: R.Is(D.Syms.den(R.Cx.defs(x), r, e), es), k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c, es, gs}} : Cd.Step}, w: R.Went(Dr.Mode.goes(o), x, n), m: R.Held(x, n, 4n, R.Gives(es, gs)),
-  tk: R.Tasks(St.tasks(o), r), pl: {Dr.Mode.has_plain(o) == R.Cx.plain(x) : Bool}) -> R.StOk(Dr.St.enter(Dr.St{u, fs, t, o}, c, e), x, env, r, n):
+  tk: R.Tasks(St.tasks(o), r), pl: {Dr.Mode.has_plain(o) == R.Cx.plain(x) : Bool}) -> R.StOk(Dr.St.enter(~limits, Dr.St{u, fs, t, o}, c, e), x, env, r, n):
   match o:
     case Dr.Mode{+l, +sh, +no, +sl, +p, +go, +ev}:
-      St.st.code(c, e, fs, t, Dr.Mode{l, Bool.or(sh, Bool.not(Dr.Code.is_small(c))), no, sl, p, go, Some{e}}, x, env, r, n, tb, gs, a, es, b, k0, w, (es, (gs, (b, (a, m)))), tk, pl)
+      St.st.code(c, e, fs, t, Dr.Mode{l, Bool.or(sh, Bool.not(Dr.Code.is_small(~limits, c))), no, sl, p, go, Some{e}}, x, env, r, n, tb, gs, a, es, b, k0, w, (es, (gs, (b, (a, m)))), tk, pl)
 
 # the call of the state stays
 def stay.ok(s: Dr.St, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -n: Nat, h: R.StOk(s, x, env, r, n)) -> R.StOk(Dr.St.stay(s), x, env, r, n):

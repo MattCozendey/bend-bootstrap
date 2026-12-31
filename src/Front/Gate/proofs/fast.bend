@@ -1,4 +1,5 @@
 import Base
+import ../../../Targets/Spirv/tuning.bend as Tune
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -102,8 +103,8 @@ def spirv_build_in_eq(+b: Slk.Box, +o: Bd.Own, few: Bool, +n: Nat, +ds: Defs(), 
       {==}
     case True{}:
       +hf2 = {(%et : {F.Book.is_found_whole(Bd.Known.work(_), ds) == True{} : Bool}; hf) : {F.Book.is_found_whole(Bd.Known.work(Bd.Defs.of(ds)), ds) == True{} : Bool}}
-      %Equal.sym(Nm.Trie<Bk.Def>, t, Bd.Defs.of(ds), et) : {Sb.Book.build.of(b, o, _, Bd.Known.of.with(n, ds, _, True{})) == Sb.Book.build(b, o, n, ds) : Bs()}
-      %hf2 : {Sb.Book.build.of(b, o, Bd.Defs.of(ds), Bd.Known.of.with(n, ds, Bd.Defs.of(ds), _)) == Sb.Book.build(b, o, n, ds) : Bs()}
+      %Equal.sym(Nm.Trie<Bk.Def>, t, Bd.Defs.of(ds), et) : {Sb.Book.build.of(b, o, _, Bd.Known.of.with(~Tune.limits(), n, ds, _, True{})) == Sb.Book.build(b, o, n, ds) : Bs()}
+      %hf2 : {Sb.Book.build.of(b, o, Bd.Defs.of(ds), Bd.Known.of.with(~Tune.limits(), n, ds, Bd.Defs.of(ds), _)) == Sb.Book.build(b, o, n, ds) : Bs()}
       {==}
 
 def fast_spirv_build(+ds: Defs(), +t: Nm.Trie<Bk.Def>, et: {t == Bd.Defs.of(ds) : Nm.Trie<Bk.Def>}, h: {Fa.Book.fast(Bd.Known.work(t), ds) == True{} : Bool}) ->

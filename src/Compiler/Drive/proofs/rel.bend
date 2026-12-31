@@ -6,6 +6,7 @@
 # code has bound so far. Everything is Data, so a proof can use it many times.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
@@ -701,7 +702,7 @@ def Hands(v: Cd.Val, gs: List<&2, Cd.Frame>) -> Nat:
 
 # the template of the block where the calls of the def d go
 def Call.tpl(d: Cd.Def, E: D.Env, k: List<&2, Word(8n)>) -> Dr.Tpl:
-  Dr.Def.entry(Fc.Info.args(D.Info.of(D.Env.book(E), k)), Dr.Def.code(d))
+  Dr.Def.entry(D.Args.of(D.Env.book(E), k), Dr.Def.code(d))
 
 # the words of the values xs, each one counted alone, and of the frames
 def Gives(xs: Cd.Val, gs: List<&2, Cd.Frame>) -> Nat:
@@ -825,8 +826,8 @@ def Info.part(i: Maybe<&2, Fc.Info>, -j: Maybe<&2, Fc.Info>) -> Data:
       Unit
 
 # what the proof needs of the name k
-def Name.known(+cx: Dr.Ctx, -E: D.Env, +k: List<&2, Word(8n)>) -> Data:
-  Info.part(Dr.Ctx.info(cx, k), D.Info.of(D.Env.book(E), k))
+def Name.known(~limits: Cfg.Limits, +cx: Dr.Ctx, -E: D.Env, +k: List<&2, Word(8n)>) -> Data:
+  Info.part(Dr.Ctx.info(cx, k), D.Info.of(~limits, D.Env.book(E), k))
 
 # the def at hand is a def of the book
 def Ctx.own(cx: Dr.Ctx, -E: D.Env) -> Data:
@@ -835,5 +836,5 @@ def Ctx.own(cx: Dr.Ctx, -E: D.Env) -> Data:
       {Cd.Def.find(D.Env.defs(E), Cd.Def.name(d)) == Some{d} : Maybe<&2, Cd.Def>}
 
 # what the optimizer knows, in the book of E. An act looks at one name
-def Ctx.fits(+cx: Dr.Ctx, -E: D.Env) -> Type:
-  Sigma<&1, &1, Ctx.own(cx, E), _ => @+k: List<&2, Word(8n)> -> Name.known(cx, E, k)>
+def Ctx.fits(~limits: Cfg.Limits, +cx: Dr.Ctx, -E: D.Env) -> Type:
+  Sigma<&1, &1, Ctx.own(cx, E), _ => @+k: List<&2, Word(8n)> -> Name.known(~limits, cx, E, k)>

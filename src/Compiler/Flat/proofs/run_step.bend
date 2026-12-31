@@ -5,6 +5,7 @@
 # instruction (run_step_*.bend) gets the run of the code after it.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
@@ -41,6 +42,7 @@ import ./run_step_lit.bend as Lt
 import ./run_step_sites.bend as Si
 import ./run_step_case.bend as Cs
 import ./run_step_parts.bend as Sp
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The levels
 # ----------
@@ -227,10 +229,10 @@ def shs.use(-m: Maybe<&2, List<&2, K.Sh>>, -G: Type, h: Sigma<&2, &2, List<&2, K
 # -----------------------
 
 # what is known of the calls. Only the last instruction of a run needs it
-def Facts(-p: Fs.Prog, -x: R.Cx, -ns: Nm.Trie<Fc.Info>) -> Type:
-  Sigma<&1, &1, Pr.Infos.are_true(ns, R.Cx.env(x)), _ => Sigma<&1, &1, S.Entries(R.Cx.env(x)), _ => Pr.Trees(p, R.Cx.env(x))>>
+def Facts(~limits: Cfg.Limits, -p: Fs.Prog, -x: R.Cx, -ns: Nm.Trie<Fc.Info>) -> Type:
+  Sigma<&1, &1, Pr.Infos.are_true(~limits, ns, R.Cx.env(x)), _ => Sigma<&1, &1, S.Entries(R.Cx.env(x)), _ => Pr.Trees(p, R.Cx.env(x))>>
 
-def facts.infos(-p: Fs.Prog, -x: R.Cx, -ns: Nm.Trie<Fc.Info>, -G: Type, f: Facts(p, x, ns), k: @a: Pr.Infos.are_true(ns, R.Cx.env(x)) -> @b: S.Entries(R.Cx.env(x)) -> @c: Pr.Trees(p, R.Cx.env(x)) -> G) -> G:
+def facts.infos(~limits: Cfg.Limits, -p: Fs.Prog, -x: R.Cx, -ns: Nm.Trie<Fc.Info>, -G: Type, f: Facts(~limits, p, x, ns), k: @a: Pr.Infos.are_true(~limits, ns, R.Cx.env(x)) -> @b: S.Entries(R.Cx.env(x)) -> @c: Pr.Trees(p, R.Cx.env(x)) -> G) -> G:
   match f:
     case Tuple{a, Tuple{b, c}}:
       k(a)(b)(c)
@@ -270,7 +272,7 @@ def push.use(-f: Cd.Code, -as: List<&2, Cd.Atom>, -c2: Cd.Code, -site: Nt.Fn, -v
 # -------------
 
 # a: what is known of the code c before it runs
-def code.go(c: Cd.Code, +p: Fs.Prog, +x: R.Cx, +real: N.Real(x), +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, facts: Facts(p, x, ns), +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, +a: Sp.Part(c, p, R.Cx.env(x), h, ns, ls, n, u, g), +n0: Nat, +q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +hr: C.Here(c, ls, n, g, x, n0, env, fs)) -> N.Runs(p, x, n0, q, Fl.State{C.Code.plain(c, Fa.Place{h, ns}, ls, n, u), env, fs}):
+def code.go(~limits: Cfg.Limits, c: Cd.Code, +p: Fs.Prog, +x: R.Cx, +real: N.Real(x), +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, facts: Facts(~limits, p, x, ns), +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, +a: Sp.Part(c, p, R.Cx.env(x), h, ns, ls, n, u, g), +n0: Nat, +q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +hr: C.Here(c, ls, n, g, x, n0, env, fs)) -> N.Runs(p, x, n0, q, Fl.State{C.Code.plain(c, Fa.Place{h, ns}, ls, n, u), env, fs}):
   match c:
     case Cd.Code.ret{+a1}:
       En.ret.right(a1, p, x, ls, n, g, Sp.part.kd(Cd.Code.ret{a1}, p, R.Cx.env(x), h, ns, ls, n, u, g, a), n0, q, env, fs, hr)
@@ -289,63 +291,63 @@ def code.go(c: Cd.Code, +p: Fs.Prog, +x: R.Cx, +real: N.Real(x), +h: Nt.Home, +n
     case Cd.Code.call{+k, Nil{}}:
       Empty.absurd(N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.call{k, Nil{}}, Fa.Place{h, ns}, ls, n, u), env, fs}), Sp.part.kd(Cd.Code.call{k, Nil{}}, p, R.Cx.env(x), h, ns, ls, n, u, g, a))
     case Cd.Code.call{+k, Con{+a1, +as}}:
-      facts.infos(p, x, ns, N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.call{k, Con{a1, as}}, Fa.Place{h, ns}, ls, n, u), env, fs}), facts, infos => calls => trees => Ca.call.right(k, a1, as, p, x, real, h, ns, infos(k), calls, trees, ls, n, u, g, Sp.part.kd(Cd.Code.call{k, Con{a1, as}}, p, R.Cx.env(x), h, ns, ls, n, u, g, a), Sp.part.in(Cd.Code.call{k, Con{a1, as}}, p, R.Cx.env(x), h, ns, ls, n, u, g, a), n0, q, env, fs, hr))
+      facts.infos(~limits, p, x, ns, N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.call{k, Con{a1, as}}, Fa.Place{h, ns}, ls, n, u), env, fs}), facts, infos => calls => trees => Ca.call.right(~limits, k, a1, as, p, x, real, h, ns, infos(k), calls, trees, ls, n, u, g, Sp.part.kd(Cd.Code.call{k, Con{a1, as}}, p, R.Cx.env(x), h, ns, ls, n, u, g, a), Sp.part.in(Cd.Code.call{k, Con{a1, as}}, p, R.Cx.env(x), h, ns, ls, n, u, g, a), n0, q, env, fs, hr))
     case Cd.Code.jump{+k}:
-      facts.infos(p, x, ns, N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.jump{k}, Fa.Place{h, ns}, ls, n, u), env, fs}), facts, _ => calls => _ => Ca.jump.right(k, p, x, real, calls, ls, n, g, Sp.part.kd(Cd.Code.jump{k}, p, R.Cx.env(x), h, ns, ls, n, u, g, a), n0, q, env, fs, hr))
+      facts.infos(~limits, p, x, ns, N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.jump{k}, Fa.Place{h, ns}, ls, n, u), env, fs}), facts, _ => calls => _ => Ca.jump.right(k, p, x, real, calls, ls, n, g, Sp.part.kd(Cd.Code.jump{k}, p, R.Cx.env(x), h, ns, ls, n, u, g, a), n0, q, env, fs, hr))
     case Cd.Code.push{+f, +as, +c2}:
       push.use(f, as, c2, Nt.Home.fn(h, Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u)), Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u), p, R.Cx.env(x), h, ns, ls, n, u, g, N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.push{f, as, c2}, Fa.Place{h, ns}, ls, n, u), env, fs}), Sp.push.part(f, as, c2, p, R.Cx.env(x), h, ns, ls, n, u, g, a), vs => ea => eg => o => b =>
-        Si.push.right(f, as, c2, C.Code.plain(c2, Fa.Place{h, ns}, ls, n, 1n+Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u)), Nt.Home.fn(h, Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u)), p, x, ls, n, g, vs, ea, eg, o, n0, q, env, fs, hr, fs2 => h2 => code.go(c2, p, x, real, h, ns, facts, ls, n, 1n+Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u), Ps.Code.gives(c2), b, n0, q, env, fs2, h2)))
+        Si.push.right(f, as, c2, C.Code.plain(c2, Fa.Place{h, ns}, ls, n, 1n+Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u)), Nt.Home.fn(h, Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u)), p, x, ls, n, g, vs, ea, eg, o, n0, q, env, fs, hr, fs2 => h2 => code.go(~limits, c2, p, x, real, h, ns, facts, ls, n, 1n+Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u), Ps.Code.gives(c2), b, n0, q, env, fs2, h2)))
     case Cd.Code.clo{+q0, +f, +as, +c2}:
       Si.clo.right(q0, f, as, c2, Nt.Home.fn(h, Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(False{})]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u)), p, x, ls, n, g, False{}, Sp.part.kd(Cd.Code.clo{q0, f, as, c2}, p, R.Cx.env(x), h, ns, ls, n, u, g, a), Sp.clo.site(q0, f, as, c2, p, R.Cx.env(x), h, ns, ls, n, u, g, a), n0, q, env, fs, hr)
     case Cd.Code.exp{+f, +as, +c2}:
       Si.exp.right(f, as, c2, Nt.Home.fn(h, Nat.add(C.Sites.count(f, Ps.Held.levels(Ps.Atoms.lvs(ls, as), 0n), Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 0n))), u)), p, x, ls, n, g, False{}, Sp.part.kd(Cd.Code.exp{f, as, c2}, p, R.Cx.env(x), h, ns, ls, n, u, g, a), Sp.exp.site(f, as, c2, p, R.Cx.env(x), h, ns, ls, n, u, g, a), n0, q, env, fs, hr)
     case Cd.Code.tup{+q0, +a1, +a2, +d}:
       three.use(K.True(K.Sh.is_term(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)))), K.True(K.Sh.is_term(K.Atom.sh(a2, R.Cx.defs(x), Re.Lvs.shs(ls)))), K.Kd(d, R.Cx.defs(x), K.Shs.append(Re.Lvs.shs(ls), [K.Sh.term{}]), g), N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.tup{q0, a1, a2, d}, Fa.Place{h, ns}, ls, n, u), env, fs}), Sp.part.kd(Cd.Code.tup{q0, a1, a2, d}, p, R.Cx.env(x), h, ns, ls, n, u, g, a), ka => kb => _ =>
-        Bi.tup.right(q0, a1, a2, d, C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(1n, n)), 1n+n, u), p, x, ls, n, g, ka, kb, n0, q, env, fs, hr, env2 => h2 => code.go(d, p, x, real, h, ns, facts, Ps.Lvs.append(ls, Ps.Lvs.terms(1n, n)), 1n+n, u, g, Sp.tup.part(q0, a1, a2, d, p, R.Cx.env(x), h, ns, ls, n, u, g, a), n0, q, env2, fs, h2)))
+        Bi.tup.right(q0, a1, a2, d, C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(1n, n)), 1n+n, u), p, x, ls, n, g, ka, kb, n0, q, env, fs, hr, env2 => h2 => code.go(~limits, d, p, x, real, h, ns, facts, Ps.Lvs.append(ls, Ps.Lvs.terms(1n, n)), 1n+n, u, g, Sp.tup.part(q0, a1, a2, d, p, R.Cx.env(x), h, ns, ls, n, u, g, a), n0, q, env2, fs, h2)))
     case Cd.Code.con{+a1, +a2, +d}:
       parts.use(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)), K.Atom.sh(a2, R.Cx.defs(x), Re.Lvs.shs(ls)), N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.con{a1, a2, d}, Fa.Place{h, ns}, ls, n, u), env, fs}), made.known(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)), K.Atom.sh(a2, R.Cx.defs(x), Re.Lvs.shs(ls)), z => K.Kd(d, R.Cx.defs(x), K.Shs.append(Re.Lvs.shs(ls), [z]), g), Sp.part.kd(Cd.Code.con{a1, a2, d}, p, R.Cx.env(x), h, ns, ls, n, u, g, a)), sa => sb => ea => eb => ka => kb =>
-        Bi.con.right(a1, a2, d, C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, [Ps.Lv.con{n, Ps.Atom.lv(ls, a1), Ps.Atom.lv(ls, a2)}]), 1n+n, u), p, x, ls, n, g, sa, sb, ea, eb, ka, kb, n0, q, env, fs, hr, env2 => h2 => code.go(d, p, x, real, h, ns, facts, Ps.Lvs.append(ls, [Ps.Lv.con{n, Ps.Atom.lv(ls, a1), Ps.Atom.lv(ls, a2)}]), 1n+n, u, g, Sp.con.part(a1, a2, d, p, R.Cx.env(x), h, ns, ls, n, u, g, a), n0, q, env2, fs, h2)))
+        Bi.con.right(a1, a2, d, C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, [Ps.Lv.con{n, Ps.Atom.lv(ls, a1), Ps.Atom.lv(ls, a2)}]), 1n+n, u), p, x, ls, n, g, sa, sb, ea, eb, ka, kb, n0, q, env, fs, hr, env2 => h2 => code.go(~limits, d, p, x, real, h, ns, facts, Ps.Lvs.append(ls, [Ps.Lv.con{n, Ps.Atom.lv(ls, a1), Ps.Atom.lv(ls, a2)}]), 1n+n, u, g, Sp.con.part(a1, a2, d, p, R.Cx.env(x), h, ns, ls, n, u, g, a), n0, q, env2, fs, h2)))
     case Cd.Code.pap{+k, +q0, +a1, +c2}:
       two.use(K.Last(c2, K.Shs.length(Re.Lvs.shs(ls))), K.P3(K.True(K.Def.is_fun(Cd.Def.find(R.Cx.defs(x), k))), K.True(K.Sh.is_full(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)))), K.Kd(c2, R.Cx.defs(x), K.Shs.append(Re.Lvs.shs(ls), [K.Sh.term{}]), g)), N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.pap{k, q0, a1, c2}, Fa.Place{h, ns}, ls, n, u), env, fs}), Sp.part.kd(Cd.Code.pap{k, q0, a1, c2}, p, R.Cx.env(x), h, ns, ls, n, u, g, a), la => r =>
         three.use(K.True(K.Def.is_fun(Cd.Def.find(R.Cx.defs(x), k))), K.True(K.Sh.is_full(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)))), K.Kd(c2, R.Cx.defs(x), K.Shs.append(Re.Lvs.shs(ls), [K.Sh.term{}]), g), N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.pap{k, q0, a1, c2}, Fa.Place{h, ns}, ls, n, u), env, fs}), r, isf => ka => _ =>
-          facts.infos(p, x, ns, N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.pap{k, q0, a1, c2}, Fa.Place{h, ns}, ls, n, u), env, fs}), facts, _ => _ => trees => pap.join(k, q0, a1, c2, p, x, h, ns, trees, ls, n, u, g, a, F.last.is(c2, ls, la), fun.found(Cd.Def.find(R.Cx.defs(x), k), isf), ka, n0, q, env, fs, hr))))
+          facts.infos(~limits, p, x, ns, N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.pap{k, q0, a1, c2}, Fa.Place{h, ns}, ls, n, u), env, fs}), facts, _ => _ => trees => pap.join(k, q0, a1, c2, p, x, h, ns, trees, ls, n, u, g, a, F.last.is(c2, ls, la), fun.found(Cd.Def.find(R.Cx.defs(x), k), isf), ka, n0, q, env, fs, hr))))
     case Cd.Code.open{+a1, +d}:
       known.use(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)), N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.open{a1, d}, Fa.Place{h, ns}, ls, n, u), env, fs}), open.known(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)), vs => K.Kd(d, R.Cx.defs(x), K.Shs.append(Re.Lvs.shs(ls), vs), g), Sp.part.kd(Cd.Code.open{a1, d}, p, R.Cx.env(x), h, ns, ls, n, u, g, a)), sa => ea => ka =>
-        Ls.open.right(es => m => C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, es), m, u), a1, d, p, x, real, ls, n, g, sa, ea, ka, n0, q, env, fs, hr, lo => env2 => h2 => code.go(d, p, x, real, h, ns, facts, Ps.Lvs.append(ls, F.Open.levels(Ps.Atom.lv(ls, a1), n)), Ff.Open.count(Ps.Atom.lv(ls, a1), n), u, g, Sp.open.part(a1, d, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env2, fs, h2)))
+        Ls.open.right(es => m => C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, es), m, u), a1, d, p, x, real, ls, n, g, sa, ea, ka, n0, q, env, fs, hr, lo => env2 => h2 => code.go(~limits, d, p, x, real, h, ns, facts, Ps.Lvs.append(ls, F.Open.levels(Ps.Atom.lv(ls, a1), n)), Ff.Open.count(Ps.Atom.lv(ls, a1), n), u, g, Sp.open.part(a1, d, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env2, fs, h2)))
     case Cd.Code.split{+q0, +a1, +d}:
       Ap.split.right(q0, a1, d, C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(2n, n)), 2n+n, u), p, x, ls, n, g, apart.term(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)), K.Kd(d, R.Cx.defs(x), K.Shs.append(Re.Lvs.shs(ls), K.Shs.terms(2n)), g), Sp.part.kd(Cd.Code.split{q0, a1, d}, p, R.Cx.env(x), h, ns, ls, n, u, g, a)), n0, q, env, fs, hr, lo => env2 => h2 =>
-        code.go(d, p, x, real, h, ns, facts, Ps.Lvs.append(ls, Ps.Lvs.terms(2n, n)), 2n+n, u, g, Sp.split.part(q0, a1, d, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env2, fs, h2))
+        code.go(~limits, d, p, x, real, h, ns, facts, Ps.Lvs.append(ls, Ps.Lvs.terms(2n, n)), 2n+n, u, g, Sp.split.part(q0, a1, d, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env2, fs, h2))
     case Cd.Code.unpair{+a1, +d}:
       Ap.unpair.right(a1, d, C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(3n, n)), 3n+n, u), p, x, ls, n, g, apart.term(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)), K.Kd(d, R.Cx.defs(x), K.Shs.append(Re.Lvs.shs(ls), K.Shs.terms(3n)), g), Sp.part.kd(Cd.Code.unpair{a1, d}, p, R.Cx.env(x), h, ns, ls, n, u, g, a)), n0, q, env, fs, hr, lo => env2 => h2 =>
-        code.go(d, p, x, real, h, ns, facts, Ps.Lvs.append(ls, Ps.Lvs.terms(3n, n)), 3n+n, u, g, Sp.unpair.part(a1, d, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env2, fs, h2))
+        code.go(~limits, d, p, x, real, h, ns, facts, Ps.Lvs.append(ls, Ps.Lvs.terms(3n, n)), 3n+n, u, g, Sp.unpair.part(a1, d, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env2, fs, h2))
     case Cd.Code.data{+a1, +d}:
       Te.data.right(a1, d, C.Code.plain(d, Fa.Place{h, ns}, ls, n, u), p, x, ls, n, g, apart.term(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)), K.Kd(d, R.Cx.defs(x), Re.Lvs.shs(ls), g), Sp.part.kd(Cd.Code.data{a1, d}, p, R.Cx.env(x), h, ns, ls, n, u, g, a)), n0, q, env, fs, hr, lo => h2 =>
-        code.go(d, p, x, real, h, ns, facts, ls, n, u, g, Sp.data.part(a1, d, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env, fs, h2))
+        code.go(~limits, d, p, x, real, h, ns, facts, ls, n, u, g, Sp.data.part(a1, d, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env, fs, h2))
     case Cd.Code.rfl{+a1, +d}:
       Te.rfl.right(a1, d, C.Code.plain(d, Fa.Place{h, ns}, ls, n, u), p, x, ls, n, g, apart.term(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)), K.Kd(d, R.Cx.defs(x), Re.Lvs.shs(ls), g), Sp.part.kd(Cd.Code.rfl{a1, d}, p, R.Cx.env(x), h, ns, ls, n, u, g, a)), n0, q, env, fs, hr, lo => h2 =>
-        code.go(d, p, x, real, h, ns, facts, ls, n, u, g, Sp.rfl.part(a1, d, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env, fs, h2))
+        code.go(~limits, d, p, x, real, h, ns, facts, ls, n, u, g, Sp.rfl.part(a1, d, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env, fs, h2))
     case Cd.Code.mat{+a1, +k, +h1, +m1}:
-      Wy.mat.right(Facts(p, x, ns), facts, a1, k, h1, m1, C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(C.Atom.at(ls, a1), C.Sites.count(h1, ls, n), u)), p, x, ls, n, g, mat.term(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)), k, K.Kd(h1, R.Cx.defs(x), Re.Lvs.shs(ls), g), K.Kd(m1, R.Cx.defs(x), Re.Lvs.shs(ls), g), Sp.part.kd(Cd.Code.mat{a1, k, h1, m1}, p, R.Cx.env(x), h, ns, ls, n, u, g, a)), n0, q, env, fs, hr,
-        f => lo => h2 => code.go(h1, p, x, real, h, ns, f, ls, n, u, g, Sp.mat.first(a1, k, h1, m1, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env, fs, h2),
-        f => lo => h2 => code.go(m1, p, x, real, h, ns, f, ls, n, C.Mat.next(C.Atom.at(ls, a1), C.Sites.count(h1, ls, n), u), g, Sp.mat.second(a1, k, h1, m1, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env, fs, h2))
+      Wy.mat.right(Facts(~limits, p, x, ns), facts, a1, k, h1, m1, C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(C.Atom.at(ls, a1), C.Sites.count(h1, ls, n), u)), p, x, ls, n, g, mat.term(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)), k, K.Kd(h1, R.Cx.defs(x), Re.Lvs.shs(ls), g), K.Kd(m1, R.Cx.defs(x), Re.Lvs.shs(ls), g), Sp.part.kd(Cd.Code.mat{a1, k, h1, m1}, p, R.Cx.env(x), h, ns, ls, n, u, g, a)), n0, q, env, fs, hr,
+        f => lo => h2 => code.go(~limits, h1, p, x, real, h, ns, f, ls, n, u, g, Sp.mat.first(a1, k, h1, m1, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env, fs, h2),
+        f => lo => h2 => code.go(~limits, m1, p, x, real, h, ns, f, ls, n, C.Mat.next(C.Atom.at(ls, a1), C.Sites.count(h1, ls, n), u), g, Sp.mat.second(a1, k, h1, m1, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env, fs, h2))
     case Cd.Code.more{+a1, +h1, +m1}:
       known.use(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)), N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.more{a1, h1, m1}, Fa.Place{h, ns}, ls, n, u), env, fs}), more.known(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)), K.Kd(h1, R.Cx.defs(x), K.Atom.fill(Re.Lvs.shs(ls), a1), g), K.Kd(m1, R.Cx.defs(x), Re.Lvs.shs(ls), g), Sp.part.kd(Cd.Code.more{a1, h1, m1}, p, R.Cx.env(x), h, ns, ls, n, u, g, a)), sa => ea => ka =>
-        Ls.more.right(Facts(p, x, ns), facts, a1, h1, m1, C.Code.plain(h1, Fa.Place{h, ns}, Ps.Atom.fill(ls, a1), n, u), C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.More.next(Ps.Atom.lv(ls, a1), C.Sites.count(h1, Ps.Atom.fill(ls, a1), n), u)), p, x, ls, n, g, sa, ea, ka, n0, q, env, fs, hr,
-          f => lo => h2 => code.go(h1, p, x, real, h, ns, f, Ps.Atom.fill(ls, a1), n, u, g, Sp.more.first(a1, h1, m1, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env, fs, h2),
-          f => lo => h2 => code.go(m1, p, x, real, h, ns, f, ls, n, C.More.next(Ps.Atom.lv(ls, a1), C.Sites.count(h1, Ps.Atom.fill(ls, a1), n), u), g, Sp.more.second(a1, h1, m1, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env, fs, h2)))
+        Ls.more.right(Facts(~limits, p, x, ns), facts, a1, h1, m1, C.Code.plain(h1, Fa.Place{h, ns}, Ps.Atom.fill(ls, a1), n, u), C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.More.next(Ps.Atom.lv(ls, a1), C.Sites.count(h1, Ps.Atom.fill(ls, a1), n), u)), p, x, ls, n, g, sa, ea, ka, n0, q, env, fs, hr,
+          f => lo => h2 => code.go(~limits, h1, p, x, real, h, ns, f, Ps.Atom.fill(ls, a1), n, u, g, Sp.more.first(a1, h1, m1, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env, fs, h2),
+          f => lo => h2 => code.go(~limits, m1, p, x, real, h, ns, f, ls, n, C.More.next(Ps.Atom.lv(ls, a1), C.Sites.count(h1, Ps.Atom.fill(ls, a1), n), u), g, Sp.more.second(a1, h1, m1, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env, fs, h2)))
     case Cd.Code.cut{+as, +d}:
       shs.use(K.Atoms.shs(as, R.Cx.defs(x), Re.Lvs.shs(ls)), N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.cut{as, d}, Fa.Place{h, ns}, ls, n, u), env, fs}), Sp.held.of(K.Atoms.shs(as, R.Cx.defs(x), Re.Lvs.shs(ls)), vs => K.Kd(d, R.Cx.defs(x), vs, g), Sp.part.kd(Cd.Code.cut{as, d}, p, R.Cx.env(x), h, ns, ls, n, u, g, a)), ss => ea =>
-        Ls.cut.right(as, d, C.Code.plain(d, Fa.Place{h, ns}, Ps.Atoms.lvs(ls, as), n, u), p, x, ls, n, g, ss, ea, n0, q, env, fs, hr, h2 => code.go(d, p, x, real, h, ns, facts, Ps.Atoms.lvs(ls, as), n, u, g, Sp.cut.part(as, d, p, R.Cx.env(x), h, ns, ls, n, u, g, a), n0, q, env, fs, h2)))
+        Ls.cut.right(as, d, C.Code.plain(d, Fa.Place{h, ns}, Ps.Atoms.lvs(ls, as), n, u), p, x, ls, n, g, ss, ea, n0, q, env, fs, hr, h2 => code.go(~limits, d, p, x, real, h, ns, facts, Ps.Atoms.lvs(ls, as), n, u, g, Sp.cut.part(as, d, p, R.Cx.env(x), h, ns, ls, n, u, g, a), n0, q, env, fs, h2)))
     case Cd.Code.case{+a1, +k, +r0, +h1, +m1}:
-      two.use(K.True(Nat.is_lt(r0, 16n)), K.Apart(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)), K.P2(K.Kd(h1, R.Cx.defs(x), K.Shs.append(Re.Lvs.shs(ls), K.Shs.terms(r0)), g), K.Kd(m1, R.Cx.defs(x), Re.Lvs.shs(ls), g))), N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.case{a1, k, r0, h1, m1}, Fa.Place{h, ns}, ls, n, u), env, fs}), Sp.part.kd(Cd.Code.case{a1, k, r0, h1, m1}, p, R.Cx.env(x), h, ns, ls, n, u, g, a), few => ap =>
-        Cs.case.right(Facts(p, x, ns), facts, a1, k, r0, h1, m1, C.Code.plain(h1, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n), u), C.Code.plain(m1, Fa.Place{h, ns}, ls, 1n+n, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u)), p, x, ls, n, g, apart.term(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)), K.P2(K.Kd(h1, R.Cx.defs(x), K.Shs.append(Re.Lvs.shs(ls), K.Shs.terms(r0)), g), K.Kd(m1, R.Cx.defs(x), Re.Lvs.shs(ls), g)), ap), few, n0, q, env, fs, hr,
-          f => lo => env2 => h2 => code.go(h1, p, x, real, h, ns, f, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n), u, g, Sp.case.first(a1, k, r0, h1, m1, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env2, fs, h2),
-          f => lo => env2 => h2 => code.go(m1, p, x, real, h, ns, f, ls, 1n+n, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u), g, Sp.case.second(a1, k, r0, h1, m1, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env2, fs, h2)))
+      two.use(K.True(Nat.is_lt(r0, Nu.n16())), K.Apart(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)), K.P2(K.Kd(h1, R.Cx.defs(x), K.Shs.append(Re.Lvs.shs(ls), K.Shs.terms(r0)), g), K.Kd(m1, R.Cx.defs(x), Re.Lvs.shs(ls), g))), N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.case{a1, k, r0, h1, m1}, Fa.Place{h, ns}, ls, n, u), env, fs}), Sp.part.kd(Cd.Code.case{a1, k, r0, h1, m1}, p, R.Cx.env(x), h, ns, ls, n, u, g, a), few => ap =>
+        Cs.case.right(Facts(~limits, p, x, ns), facts, a1, k, r0, h1, m1, C.Code.plain(h1, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n), u), C.Code.plain(m1, Fa.Place{h, ns}, ls, 1n+n, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u)), p, x, ls, n, g, apart.term(K.Atom.sh(a1, R.Cx.defs(x), Re.Lvs.shs(ls)), K.P2(K.Kd(h1, R.Cx.defs(x), K.Shs.append(Re.Lvs.shs(ls), K.Shs.terms(r0)), g), K.Kd(m1, R.Cx.defs(x), Re.Lvs.shs(ls), g)), ap), few, n0, q, env, fs, hr,
+          f => lo => env2 => h2 => code.go(~limits, h1, p, x, real, h, ns, f, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n), u, g, Sp.case.first(a1, k, r0, h1, m1, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env2, fs, h2),
+          f => lo => env2 => h2 => code.go(~limits, m1, p, x, real, h, ns, f, ls, 1n+n, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u), g, Sp.case.second(a1, k, r0, h1, m1, p, R.Cx.env(x), h, ns, ls, n, u, g, lo, a), n0, q, env2, fs, h2)))
 
 # the levels fit, since they are those of a run
-def start(+c: Cd.Code, +p: Fs.Prog, +x: R.Cx, +real: N.Real(x), +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, facts: Facts(p, x, ns), +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, kd: K.Kd(c, R.Cx.defs(x), Re.Lvs.shs(ls), g), own: Pr.Has(Ps.Sites.specs(Ps.Code.sites(c, ls, n), h, u), R.Cx.env(x)), within: Sp.In(C.Code.plain(c, Fa.Place{h, ns}, ls, n, u), p, R.Cx.env(x)), +n0: Nat, +q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +hr: C.Here(c, ls, n, g, x, n0, env, fs)) -> N.Runs(p, x, n0, q, Fl.State{C.Code.plain(c, Fa.Place{h, ns}, ls, n, u), env, fs}):
-  code.go(c, p, x, real, h, ns, facts, ls, n, u, g, ((here.sized(c, ls, n, g, x, n0, env, fs, hr), kd), (own, within)), n0, q, env, fs, hr)
+def start(~limits: Cfg.Limits, +c: Cd.Code, +p: Fs.Prog, +x: R.Cx, +real: N.Real(x), +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, facts: Facts(~limits, p, x, ns), +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, kd: K.Kd(c, R.Cx.defs(x), Re.Lvs.shs(ls), g), own: Pr.Has(Ps.Sites.specs(Ps.Code.sites(c, ls, n), h, u), R.Cx.env(x)), within: Sp.In(C.Code.plain(c, Fa.Place{h, ns}, ls, n, u), p, R.Cx.env(x)), +n0: Nat, +q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +hr: C.Here(c, ls, n, g, x, n0, env, fs)) -> N.Runs(p, x, n0, q, Fl.State{C.Code.plain(c, Fa.Place{h, ns}, ls, n, u), env, fs}):
+  code.go(~limits, c, p, x, real, h, ns, facts, ls, n, u, g, ((here.sized(c, ls, n, g, x, n0, env, fs, hr), kd), (own, within)), n0, q, env, fs, hr)
 
 # LAW
-def C.code.right(c, p, x, real, h, ns, infos, calls, trees, ls, n, u, g, kd, own, within, n0, q, env, fs, here):
-  start(c, p, x, real, h, ns, (infos, (calls, trees)), ls, n, u, g, kd, own, within, n0, q, env, fs, here)
+def C.code.right(limits, c, p, x, real, h, ns, infos, calls, trees, ls, n, u, g, kd, own, within, n0, q, env, fs, here):
+  start(~limits, c, p, x, real, h, ns, (infos, (calls, trees)), ls, n, u, g, kd, own, within, n0, q, env, fs, here)

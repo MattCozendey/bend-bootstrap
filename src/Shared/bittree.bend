@@ -123,44 +123,6 @@ def BitTree.get_or(~V: Data, ~z: V, d: Nat, k: Word(d), t: BitTree<V>) -> V:
             case _ _:
               z
 
-# zero-default lookup by the low d bits of a (d + k)-bit word without slicing
-def BitTree.get_low_or(~V: Data, ~z: V, d: Nat, k: Nat, w: Word(Nat.add(d, k)), t: BitTree<V>) -> V:
-  match d:
-    case 0n:
-      match t:
-        case BitTree.leaf{v}:
-          v
-        case _:
-          z
-    case 1n+p:
-      match w:
-        case WCon{bit, r}:
-          match bit t:
-            case False{} BitTree.node{lo, _}:
-              BitTree.get_low_or(~V, ~z, p, k, r, lo)
-            case True{} BitTree.node{_, hi}:
-              BitTree.get_low_or(~V, ~z, p, k, r, hi)
-            case _ _:
-              z
-
-# update by the low d bits of a (d + k)-bit word without slicing
-def BitTree.set_low(-V: Data, d: Nat, k: Nat, w: Word(Nat.add(d, k)), x: V, t: BitTree<V>) -> BitTree<V>:
-  match d:
-    case 0n:
-      BitTree.leaf{x}
-    case 1n+p:
-      match w:
-        case WCon{bit, r}:
-          match bit t:
-            case False{} BitTree.node{lo, hi}:
-              BitTree.node{BitTree.set_low(V, p, k, r, x, lo), hi}
-            case True{} BitTree.node{lo, hi}:
-              BitTree.node{lo, BitTree.set_low(V, p, k, r, x, hi)}
-            case False{} _:
-              BitTree.node{BitTree.set_low(V, p, k, r, x, BitTree.none{}), BitTree.none{}}
-            case True{} _:
-              BitTree.node{BitTree.none{}, BitTree.set_low(V, p, k, r, x, BitTree.none{})}
-
 # U32 key wrappers (depth 32)
 def BitTree.get32(-V: Data, t: BitTree<V>, k: U32) -> Maybe<&2, V>:
   match k:

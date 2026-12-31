@@ -14,6 +14,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/half.bend as H
 import ./code.bend as C
 import ./run.bend as R
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Configurations
 # --------------
@@ -34,7 +35,7 @@ def Env.in(e: Env, q: Nat, k: List<&2, Sx.Wasm.Instr>, h: Nat) -> Env:
       Env{Con{Ex.Wasm.Label{q, None{}, k, h, Nil{}}, labels}, results, callers, cs}
 
 # words of 64 bits and of 32, and a test, on the stack
-def V(w: Word(64n)) -> Sx.Wasm.Value:
+def V(w: Word(Nu.n64())) -> Sx.Wasm.Value:
   Sx.Wasm.Value.i64{w}
 
 def I(u: U32) -> Sx.Wasm.Value:
@@ -102,23 +103,23 @@ def reg_set(-fx: Ex.Wasm.Fixed, e: Env, -i: U32, -v: Sx.Wasm.Value, -k: List<&2,
 # ---------------------
 
 # z is what o gives of x and y
-def bin(-fx: Ex.Wasm.Fixed, +e: Env, -o: Sx.Wasm.Binop, -x: Word(64n), -y: Word(64n), -z: Word(64n), -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store,
-  h: {Ex.Wasm.ibinop(64n, o, x, y) == Some{z} : Maybe<&2, Word(64n)>}) ->
+def bin(-fx: Ex.Wasm.Fixed, +e: Env, -o: Sx.Wasm.Binop, -x: Word(Nu.n64()), -y: Word(Nu.n64()), -z: Word(Nu.n64()), -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store,
+  h: {Ex.Wasm.ibinop(Nu.n64(), o, x, y) == Some{z} : Maybe<&2, Word(Nu.n64())>}) ->
   {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.bin{o}), k}, Con{V(y), Con{V(x), st}}, ls, s)) == At(e, k, Con{V(z), st}, ls, s) : R.Cfg}:
   match e:
     case Env{+labels, +results, +callers, +cs}:
       kept(Env{labels, results, callers, cs}, k, Con{V(z), st}, ls, s, R.Cfg.step(fx, At(Env{labels, results, callers, cs}, Con{C.Op.instr(C.Op.bin{o}), k}, Con{V(y), Con{V(x), st}}, ls, s)),
-        Equal.cong(Maybe<&2, Word(64n)>, R.Cfg, m => R.Cfg.stepped(Ex.Wasm.step.plain(Ex.Wasm.pushed(Ex.Wasm.got.i64(m, Ex.Wasm.Store.bits(s)), st, s), k, labels, results, ls), callers, cs),
-          Ex.Wasm.ibinop(64n, o, x, y), Some{z}, h))
+        Equal.cong(Maybe<&2, Word(Nu.n64())>, R.Cfg, m => R.Cfg.stepped(Ex.Wasm.step.plain(Ex.Wasm.pushed(Ex.Wasm.got.i64(m, Ex.Wasm.Store.bits(s)), st, s), k, labels, results, ls), callers, cs),
+          Ex.Wasm.ibinop(Nu.n64(), o, x, y), Some{z}, h))
 
-def rel(-fx: Ex.Wasm.Fixed, e: Env, -o: Sx.Wasm.Relop, -x: Word(64n), -y: Word(64n), -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store) ->
-  {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.rel{o}), k}, Con{V(y), Con{V(x), st}}, ls, s)) == At(e, k, Con{T(Ex.Wasm.irelop(64n, o, x, y)), st}, ls, s) : R.Cfg}:
+def rel(-fx: Ex.Wasm.Fixed, e: Env, -o: Sx.Wasm.Relop, -x: Word(Nu.n64()), -y: Word(Nu.n64()), -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store) ->
+  {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.rel{o}), k}, Con{V(y), Con{V(x), st}}, ls, s)) == At(e, k, Con{T(Ex.Wasm.irelop(Nu.n64(), o, x, y)), st}, ls, s) : R.Cfg}:
   match e:
     case Env{_, _, _, _}:
       {==}
 
-def eqz(-fx: Ex.Wasm.Fixed, e: Env, -x: Word(64n), -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store) ->
-  {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.eqz{}), k}, Con{V(x), st}, ls, s)) == At(e, k, Con{T(Sd.Word.is_zero(64n, x)), st}, ls, s) : R.Cfg}:
+def eqz(-fx: Ex.Wasm.Fixed, e: Env, -x: Word(Nu.n64()), -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store) ->
+  {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.eqz{}), k}, Con{V(x), st}, ls, s)) == At(e, k, Con{T(Sd.Word.is_zero(Nu.n64(), x)), st}, ls, s) : R.Cfg}:
   match e:
     case Env{_, _, _, _}:
       {==}
@@ -151,23 +152,23 @@ def eqz32(-fx: Ex.Wasm.Fixed, e: Env, -x: U32, -k: List<&2, Sx.Wasm.Instr>, -st:
 # ----------------------
 
 # an operation on one word
-def un(-fx: Ex.Wasm.Fixed, +e: Env, -o: Sx.Wasm.Unop, -x: Word(64n), -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store) ->
+def un(-fx: Ex.Wasm.Fixed, +e: Env, -o: Sx.Wasm.Unop, -x: Word(Nu.n64()), -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store) ->
   {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.un{o}), k}, Con{V(x), st}, ls, s)) == At(e, k, Con{V(Ex.Wasm.iunop64(o, x)), st}, ls, s) : R.Cfg}:
   match e:
     case Env{+labels, +results, +callers, +cs}:
       kept(Env{labels, results, callers, cs}, k, Con{V(Ex.Wasm.iunop64(o, x)), st}, ls, s, R.Cfg.step(fx, At(Env{labels, results, callers, cs}, Con{C.Op.instr(C.Op.un{o}), k}, Con{V(x), st}, ls, s)), {==})
 
-def wrap(-fx: Ex.Wasm.Fixed, +e: Env, -x: Word(64n), -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store) ->
+def wrap(-fx: Ex.Wasm.Fixed, +e: Env, -x: Word(Nu.n64()), -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store) ->
   {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.wrap{}), k}, Con{V(x), st}, ls, s)) == At(e, k, Con{I(H.lo(x)), st}, ls, s) : R.Cfg}:
   match e:
     case Env{+labels, +results, +callers, +cs}:
       kept(Env{labels, results, callers, cs}, k, Con{I(H.lo(x)), st}, ls, s, R.Cfg.step(fx, At(Env{labels, results, callers, cs}, Con{C.Op.instr(C.Op.wrap{}), k}, Con{V(x), st}, ls, s)), {==})
 
-def extend.of(-fx: Ex.Wasm.Fixed, +e: Env, -g: Bool, -w: Word(32n), -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store) ->
-  {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.extend{g}), k}, Con{I(U32{w}), st}, ls, s)) == At(e, k, Con{V(Sd.Word.extend(32n, 32n, g, w)), st}, ls, s) : R.Cfg}:
+def extend.of(-fx: Ex.Wasm.Fixed, +e: Env, -g: Bool, -w: Word(Nu.n32()), -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store) ->
+  {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.extend{g}), k}, Con{I(U32{w}), st}, ls, s)) == At(e, k, Con{V(Sd.Word.extend(Nu.n32(), Nu.n32(), g, w)), st}, ls, s) : R.Cfg}:
   match e:
     case Env{+labels, +results, +callers, +cs}:
-      kept(Env{labels, results, callers, cs}, k, Con{V(Sd.Word.extend(32n, 32n, g, w)), st}, ls, s, R.Cfg.step(fx, At(Env{labels, results, callers, cs}, Con{C.Op.instr(C.Op.extend{g}), k}, Con{I(U32{w}), st}, ls, s)), {==})
+      kept(Env{labels, results, callers, cs}, k, Con{V(Sd.Word.extend(Nu.n32(), Nu.n32(), g, w)), st}, ls, s, R.Cfg.step(fx, At(Env{labels, results, callers, cs}, Con{C.Op.instr(C.Op.extend{g}), k}, Con{I(U32{w}), st}, ls, s)), {==})
 
 # with 0 bits
 def extend(-fx: Ex.Wasm.Fixed, +e: Env, u: U32, -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store) ->

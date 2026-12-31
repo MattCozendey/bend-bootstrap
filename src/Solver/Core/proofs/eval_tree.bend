@@ -23,6 +23,7 @@ import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/double.bend as Dou
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The walk of a case tree
 # =======================
@@ -33,7 +34,7 @@ import ./ctx.bend as Ctx
 def Good(-c: St.Ctx, -w: Mg.Rows, -x: U32, -X: Bk.Term) -> Data:
   Su.Both<St.Is(c, w, x, X), Sl.Tight(X)>
 
-def env_get(n: Nat, -c: St.Ctx, -w: Mg.Rows, l: List<&2, U32>, ES: Ctx.Terms(), +hf: Bo.True(N.fits(32n, n)), h: Bo.True(Nat.is_lt(n, List.length(&2, Bk.Term, ES))), pl: Su.Env(c, w, l, ES)) -> Good(c, w, E.Env.get(l, U.U(n)), Ev.Env.sub(ES, n)):
+def env_get(n: Nat, -c: St.Ctx, -w: Mg.Rows, l: List<&2, U32>, ES: Ctx.Terms(), +hf: Bo.True(N.fits(Nu.n32(), n)), h: Bo.True(Nat.is_lt(n, List.length(&2, Bk.Term, ES))), pl: Su.Env(c, w, l, ES)) -> Good(c, w, E.Env.get(l, U.U(n)), Ev.Env.sub(ES, n)):
   match n l ES:
     case n Nil{} Nil{}:
       Kt.lt.zero(Good(c, w, E.Env.get(Nil{}, U.U(n)), Ev.Env.sub(Nil{}, n)), n, h)
@@ -48,7 +49,7 @@ def env_get(n: Nat, -c: St.Ctx, -w: Mg.Rows, l: List<&2, U32>, ES: Ctx.Terms(), 
       Su.Both{px, r} = pl
       %Equal.sym(Bool, U32.is_zero(U.U(1n+p)), False{}, Bi.zero_u(p, hf)) : Good(c, w, E.Env.get.go(Con{x, rest}, _, U.U(1n+p)), Ev.Env.sub(more, p))
       %Equal.sym(U32, U32.sub(U.U(1n+p), 1), U.U(p), U321.succ.pred(p)) : Good(c, w, E.Env.get(rest, _), Ev.Env.sub(more, p))
-      env_get(p, c, w, rest, more, N.fits.pred(32n, p, hf), h, r)
+      env_get(p, c, w, rest, more, N.fits.pred(Nu.n32(), p, hf), h, r)
 
 def env_at(-c: St.Ctx, -w: Mg.Rows, +i: U32, +l: List<&2, U32>, +ES: Ctx.Terms(), h: Bo.True(Nat.is_lt(U32.to_nat(i), List.length(&2, Bk.Term, ES))), pl: Su.Env(c, w, l, ES)) -> Good(c, w, E.Env.get(l, i), Ev.Env.sub(ES, U32.to_nat(i))):
   %Bi.u_of(i) : Good(c, w, E.Env.get(l, _), Ev.Env.sub(ES, U32.to_nat(i)))
@@ -57,7 +58,7 @@ def env_at(-c: St.Ctx, -w: Mg.Rows, +i: U32, +l: List<&2, U32>, +ES: Ctx.Terms()
 def kind_of(+t: U32, +k: U32, h: Bo.True(S.Ref.is(t, k))) -> {Mg.Knd(t) == U32.to_nat(k) : Nat}:
   Equal.cong(U32, Nat, x => U32.to_nat(x), S.Ref.kind(t), k, Q.eq.of(S.Ref.kind(t), k, h))
 
-def leaf_tight(-c: St.Ctx, -x: U32, -X: Bk.Term, v: Mg.View0<St.Ctx.N(c), x, 16n, X>) -> Sl.Tight(X):
+def leaf_tight(-c: St.Ctx, -x: U32, -X: Bk.Term, v: Mg.View0<St.Ctx.N(c), x, Nu.n16(), X>) -> Sl.Tight(X):
   match v:
     case Mg.View0{lk, eq, cu0}:
       %Equal.sym(Bk.Term, X, Bk.Term.Ref{Mg.Free.name(S.Ref.at(x))}, eq) : Sl.Tight(_)
@@ -73,11 +74,11 @@ def flt_tight(-c: St.Ctx, -w: Mg.Rows, -x: U32, -X: Bk.Term, v: Mg.View1b<St.Ctx
 def free_tight(-c: St.Ctx, -w: Mg.Rows, +x: U32, -X: Bk.Term, px: St.Is(c, w, x, X), b: Bool, eb: {S.Ref.is(x, S.K.FVR()) == b : Bool}, h: Bo.True(Bool.or(b, S.Ref.is(x, S.K.FLT())))) -> Sl.Tight(X):
   match b:
     case True{}:
-      leaf_tight(c, x, X, Mg.Is.view(St.Ctx.N(c), w, x, X, px, 16n, kind_of(x, S.K.FVR(), eb)))
+      leaf_tight(c, x, X, Mg.Is.view(St.Ctx.N(c), w, x, X, px, Nu.n16(), kind_of(x, S.K.FVR(), eb)))
     case False{}:
       flt_tight(c, w, x, X, Mg.Is.view(St.Ctx.N(c), w, x, X, px, 4n, kind_of(x, S.K.FLT(), h)))
 
-def var_at(-c: St.Ctx, -w: Mg.Rows, +x: U32, -X: Bk.Term, +l: List<&2, U32>, +ES: Ctx.Terms(), pl: Su.Env(c, w, l, ES), cv: Su.Covers(X, ES), v: Mg.View0<St.Ctx.N(c), x, 23n, X>) -> Good(c, w, E.Env.get(l, S.Ref.at(x)), Ev.Term.subst(X, ES, 0n)):
+def var_at(-c: St.Ctx, -w: Mg.Rows, +x: U32, -X: Bk.Term, +l: List<&2, U32>, +ES: Ctx.Terms(), pl: Su.Env(c, w, l, ES), cv: Su.Covers(X, ES), v: Mg.View0<St.Ctx.N(c), x, Nu.n23(), X>) -> Good(c, w, E.Env.get(l, S.Ref.at(x)), Ev.Term.subst(X, ES, 0n)):
   match v:
     case Mg.View0{lk, +eq, cu0}:
       %Equal.sym(Bk.Term, X, Bk.Term.Var{U32.to_nat(S.Ref.at(x))}, eq) : Good(c, w, E.Env.get(l, S.Ref.at(x)), Ev.Term.subst(_, ES, 0n))
@@ -87,7 +88,7 @@ def var_at(-c: St.Ctx, -w: Mg.Rows, +x: U32, -X: Bk.Term, +l: List<&2, U32>, +ES
 def var_value(-c: St.Ctx, -w: Mg.Rows, b: Bool, +x: U32, +X: Bk.Term, +l: List<&2, U32>, +ES: Ctx.Terms(), +px: St.Is(c, w, x, X), pl: Su.Env(c, w, l, ES), cv: Su.Covers(X, ES), eb: {S.Ref.is(x, S.K.VAR()) == b : Bool}, h: Bo.True(Bool.or(b, S.Ref.is_free(x)))) -> Good(c, w, E.Var.value(b, x, l), Ev.Term.subst(X, ES, 0n)):
   match b:
     case True{}:
-      var_at(c, w, x, X, l, ES, pl, cv, Mg.Is.view(St.Ctx.N(c), w, x, X, px, 23n, kind_of(x, S.K.VAR(), eb)))
+      var_at(c, w, x, X, l, ES, pl, cv, Mg.Is.view(St.Ctx.N(c), w, x, X, px, Nu.n23(), kind_of(x, S.K.VAR(), eb)))
     case False{}:
       +tx = free_tight(c, w, x, X, px, S.Ref.is(x, S.K.FVR()), {==}, h)
       %Equal.sym(Bk.Term, Ev.Term.subst(X, ES, 0n), X, Rn.tight_subst(X, ES, tx)) : Good(c, w, x, _)

@@ -34,6 +34,7 @@ import ./num_tiles.bend as Ti
 import ./num_many.bend as Mn
 import ./num_known.bend as Kn
 import ./num_module.bend as M
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # how many numbers the runtime has
 def End(+l: Lk.Linked) -> Nat:
@@ -143,7 +144,7 @@ def chain(+deep: Nat, +l: Lk.Linked, +dp: Hs.Deep(deep), g: Good(deep, l), +h: F
   ({==},
     (%Equal.sym(Nat, L.Len(Lk.Runtime.slots(Lk.Linked.runtime(l))), End(l), runtime.len(Lk.Linked.runtime(l))) : P.Chain(Tail(deep, l), _);
      (%at.zero(End(l), W(l)) : P.Chain(Tail(deep, l), _);
-      Ti.chain(deep, Wide(l), 0n, End(l), W(l), deep, Lk.Linked.pages(l), [Lk.Linked.over(l)], R.le.pred(deep, 32n, Hs.deep.few(deep, dp)), g,
+      Ti.chain(deep, Wide(l), 0n, End(l), W(l), deep, Lk.Linked.pages(l), [Lk.Linked.over(l)], R.le.pred(deep, Nu.n32(), Hs.deep.few(deep, dp)), g,
         ((%Equal.sym(Nat, Ti.Num(deep, Wide(l)), Wide(l), num.is(deep, l, h)) : {Lk.Layout.at(P.Lay(End(l), W(l)), Lk.Linked.width(l)) == L.U(P.At(End(l), W(l), _)) : U32}; over.at(l)), Unit{})))))
 
 # How many there are
@@ -174,23 +175,23 @@ def fits.two(w: Nat, +n: Nat, +h: {N.fits(w, n) == True{} : Bool}) -> {Nat.is_lt
       %Q.cmp.bit(b, False{}, m, R.Two(p)) : {Cmp.is_lt(_) == True{} : Bool}
       fin.lt(b, Nat.cmp(m, R.Two(p)), fits.two(p, m, Q.fits.half(n, p, h)))
 
-def few.at(+deep: Nat, +l: Lk.Linked, e: {21n == deep : Nat}, h: {N.fits(21n, Wide(l)) == True{} : Bool}) -> Fits(deep, l):
+def few.at(+deep: Nat, +l: Lk.Linked, e: {Nu.n21() == deep : Nat}, h: {N.fits(Nu.n21(), Wide(l)) == True{} : Bool}) -> Fits(deep, l):
   K.lt.weak(Wide(l), R.Two(deep), fits.two(deep, Wide(l), (%e : {N.fits(_, Wide(l)) == True{} : Bool}; h)))
 
 # FACT: a program that fits has few pages
 def few(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> Fits(Lk.Pages.depth(), l):
   few.at(Lk.Pages.depth(), l, {==}, Fi.fits.width(l, h))
 
-def places.if(b: Bool, +n: U32) -> {Nat.is_le(1n+Lk.Form.places(Lk.Form.pick(b, n)), 32n) == True{} : Bool}:
+def places.if(b: Bool, +n: U32) -> {Nat.is_le(1n+Lk.Form.places(Lk.Form.pick(b, n)), Nu.n32()) == True{} : Bool}:
   match b:
     case True{}:
       {==}
     case False{}:
       {==}
 
-def places(+l: Lk.Linked) -> {Nat.is_le(1n+W(l), 32n) == True{} : Bool}:
+def places(+l: Lk.Linked) -> {Nat.is_le(1n+W(l), Nu.n32()) == True{} : Bool}:
   +n = U32.from_nat(Lk.Linked.count(l))
-  places.if(U32.is_zero(U32.shrn(n, 21n)), n)
+  places.if(U32.is_zero(U32.shrn(n, Nu.n21())), n)
 
 def pages.len(+l: Lk.Linked) -> {Nat.mul(Wide(l), Lk.Pages.half(W(l))) == Q.times2(W(l), Wide(l)) : Nat}:
   Equal.trans(Nat, Nat.mul(Wide(l), Lk.Pages.half(W(l))), Nat.mul(Wide(l), R.Two(W(l))), Q.times2(W(l), Wide(l)),
@@ -204,7 +205,7 @@ def size(+deep: Nat, +l: Lk.Linked, +dp: Hs.Deep(deep), +g: Good(deep, l), +h: F
   +k = L.Len(Over(l))
   %Equal.sym(Nat, L.Len(Lk.Runtime.slots(Lk.Linked.runtime(l))), End(l), runtime.len(Lk.Linked.runtime(l))) : {Lk.Linked.size(l) == Nat.add(_, P.Total(Tail(deep, l))) : Nat}
   %Equal.sym(Nat, P.Total(Tail(deep, l)), Nat.add(Q.times2(W(l), Ti.Num(deep, Wide(l))), Nat.add(k, 0n)),
-    Ti.total(deep, Wide(l), 0n, End(l), W(l), deep, Lk.Linked.pages(l), [Lk.Linked.over(l)], R.le.pred(deep, 32n, Hs.deep.few(deep, dp)), g)) : {Lk.Linked.size(l) == Nat.add(End(l), _) : Nat}
+    Ti.total(deep, Wide(l), 0n, End(l), W(l), deep, Lk.Linked.pages(l), [Lk.Linked.over(l)], R.le.pred(deep, Nu.n32(), Hs.deep.few(deep, dp)), g)) : {Lk.Linked.size(l) == Nat.add(End(l), _) : Nat}
   %Equal.sym(Nat, Ti.Num(deep, Wide(l)), Wide(l), num.is(deep, l, h)) : {Lk.Linked.size(l) == Nat.add(End(l), Nat.add(Q.times2(W(l), _), Nat.add(k, 0n))) : Nat}
   %pages.len(l) : {Lk.Linked.size(l) == Nat.add(End(l), Nat.add(_, Nat.add(k, 0n))) : Nat}
   %Equal.sym(Nat, Nat.add(k, 0n), k, K.add.zero(k)) : {Lk.Linked.size(l) == Nat.add(End(l), Nat.add(Nat.mul(Wide(l), Lk.Pages.half(W(l))), _)) : Nat}

@@ -8,6 +8,7 @@
 #   3. Combined with plain_labs.bend, proves Spb.program.plain.
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Shared/proofs/max.bend as Mx
 import ../../../../Shared/proofs/sums.bend as Su
 import ../../Link/proofs/test_steps.bend as Length
@@ -82,6 +83,7 @@ import ./walk_prog.bend as Wp
 import ./plain_labs.bend as Plb
 import ./rt_len.bend as Rln
 import ./rt_top_ok.bend as Rto
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Small arithmetic and max helpers
 # --------------------------------
@@ -173,7 +175,7 @@ def test.steps.w.le(+o: Nt.Test, +x: Cd.Ref, +y: Cd.Ref, +h: U32, +k: U32, +r: C
   Le(Rln.Out.w(Cd.Steps.put(Cd.Test.steps(o, x, y), h, k, r)), 16n+Rln.Out.w(r)):
   Li.lin([Rln.Out.w(Cd.Steps.put(Cd.Test.steps(o, x, y), h, k, r)), List.length(&2, Cd.Step, Cd.Test.steps(o, x, y)), Rln.Out.w(r)],
     [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Hy{8n, Li.Ex.v{1n}, Li.Ex.k{2n}}],
-    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{2n}}, {==},
+    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{2n}}, {==},
     (steps.w.le(Cd.Test.steps(o, x, y), h, k, r), (test.steps.len(o, x, y), {==})))
 
 def calc.w.le(c: Cd.Calc, +d: Nat, +r: Cd.Out) -> Le(Rln.Out.w(Cd.Calc.put(c, d, r)), 16n+Rln.Out.w(r)):
@@ -181,13 +183,13 @@ def calc.w.le(c: Cd.Calc, +d: Nat, +r: Cd.Out) -> Le(Rln.Out.w(Cd.Calc.put(c, d,
     case Cd.Calc{+o, +x, +y}:
       Li.lin([Rln.Out.w(Cd.Give(o, x, y, d, r)), Rln.Out.w(r)],
         [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{1n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{1n}}, {==}, (give.w.le(o, x, y, d, r), {==}))
+        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{1n}}, {==}, (give.w.le(o, x, y, d, r), {==}))
     case Cd.Calc.two{+o, +x, +y, +p, +z}:
       +o1 = Cd.Give(p, Cd.Ref.local{d}, z, d, r)
       Li.lin([Rln.Out.w(Cd.Give(o, x, y, d, o1)), Rln.Out.w(o1), Rln.Out.w(r)],
         [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{1n}}},
          Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{2n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{2n}}, {==},
+        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{2n}}, {==},
         (give.w.le(o, x, y, d, o1), (give.w.le(p, Cd.Ref.local{d}, z, d, r), {==})))
 
 def field.w.non(+s: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out) ->
@@ -198,10 +200,10 @@ def field.w.non(+s: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out) ->
   +ts = Cd.Test(Ma.Op.kind{}, x, Cd.Packed(), Cd.Out.count(cell), ca)
   Li.lin([Rln.Out.w(ts), Rln.Out.w(ca), Rln.Out.w(g), Rln.Out.w(cell), Rln.Out.w(r)],
     [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{1n}}},
-     Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{2n}}},
+     Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{2n}}},
      Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{3n}}},
      Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{4n}}}],
-    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{36n}, Li.Ex.v{4n}}, {==},
+    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n36()}, Li.Ex.v{4n}}, {==},
     (test.w.le(Ma.Op.kind{}, x, Cd.Packed(), Cd.Out.count(cell), ca),
      (calc.w.le(Cd.Special.field(s, i, x), d, g),
       (Li.eq.le(Rln.Out.w(g), 4n+Rln.Out.w(cell), Rln.go.m(1n, Cd.Out.count(r), cell)),
@@ -212,7 +214,7 @@ def field.w.le(s: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out) -> Le(Rl
     case Nt.Special.none{}:
       Li.lin([Rln.Out.w(Cd.Load.put(x, i, d, r)), Rln.Out.w(r)],
         [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{1n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{36n}, Li.Ex.v{1n}}, {==}, (give.w.le(Ma.Op.load{}, x, Cd.Num(i), d, r), {==}))
+        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n36()}, Li.Ex.v{1n}}, {==}, (give.w.le(Ma.Op.load{}, x, Cd.Num(i), d, r), {==}))
     case Nt.Special.zero{}:
       field.w.non(Nt.Special.zero{}, i, x, d, r)
     case Nt.Special.succ{}:
@@ -234,7 +236,7 @@ def Simple(e: Nt.Exp) -> Bool:
     case Nt.Exp.imm{_}:
       True{}
     case Nt.Exp.load{Nt.Exp.loc{_}, i}:
-      Nat.is_lt(i, 1000n)
+      Nat.is_lt(i, Nms.n1000())
     case _:
       False{}
 
@@ -306,18 +308,18 @@ def exp.locs.simple(n: Nat, +i: Nat, +es: List<&2, Nt.Exp>, h: {ExpsSimple(es) =
     case 1n+p:
       exp.locs.simple(p, 1n+i, es, h)
 
-def exp.loads.simple(n: Nat, +l: Nat, +i: Nat, +h: Le(Nat.add(n, i), 1000n)) ->
+def exp.loads.simple(n: Nat, +l: Nat, +i: Nat, +h: Le(Nat.add(n, i), Nms.n1000())) ->
   {ExpsSimple(Sl.Exp.loads(n, l, i)) == True{} : Bool}:
   match n:
     case 0n:
       {==}
     case 1n+(+p):
-      +hlt : {Nat.is_lt(i, 1000n) == True{} : Bool} =
-        K.le.lt(i, 1000n, Li.lin([p, i], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.k{1000n}}],
-          Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.k{1000n}, {==}, (h, {==})))
-      +hnext : Le(Nat.add(p, 1n+i), 1000n) =
-        (%Equal.sym(Nat, Nat.add(p, 1n+i), 1n+Nat.add(p, i), K.add.succ(p, i)) : Le(_, 1000n); h)
-      K.and.i(Nat.is_lt(i, 1000n), ExpsSimple(Sl.Exp.loads(p, l, 1n+i)), hlt, exp.loads.simple(p, l, 1n+i, hnext))
+      +hlt : {Nat.is_lt(i, Nms.n1000()) == True{} : Bool} =
+        K.le.lt(i, Nms.n1000(), Li.lin([p, i], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.k{Nms.n1000()}}],
+          Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.k{Nms.n1000()}, {==}, (h, {==})))
+      +hnext : Le(Nat.add(p, 1n+i), Nms.n1000()) =
+        (%Equal.sym(Nat, Nat.add(p, 1n+i), 1n+Nat.add(p, i), K.add.succ(p, i)) : Le(_, Nms.n1000()); h)
+      K.and.i(Nat.is_lt(i, Nms.n1000()), ExpsSimple(Sl.Exp.loads(p, l, 1n+i)), hlt, exp.loads.simple(p, l, 1n+i, hnext))
 
 # Simple Exp.put / Exp.need / Exp.next bounds
 # -------------------------------------------
@@ -325,7 +327,7 @@ def exp.loads.simple(n: Nat, +l: Nat, +i: Nat, +h: Le(Nat.add(n, i), 1000n)) ->
 def simple.elim(-P: Nt.Exp -> Type, e: Nt.Exp, h: {Simple(e) == True{} : Bool},
   hloc: @+i: Nat -> P(Nt.Exp.loc{i}),
   himm: @+w: Nt.Wd -> P(Nt.Exp.imm{w}),
-  hload: @+j: Nat -> @+i: Nat -> {Nat.is_lt(i, 1000n) == True{} : Bool} -> P(Nt.Exp.load{Nt.Exp.loc{j}, i})) -> P(e):
+  hload: @+j: Nat -> @+i: Nat -> {Nat.is_lt(i, Nms.n1000()) == True{} : Bool} -> P(Nt.Exp.load{Nt.Exp.loc{j}, i})) -> P(e):
   match e h:
     case Nt.Exp.loc{+i} _: hloc(i)
     case Nt.Exp.imm{+w} _: himm(w)
@@ -349,7 +351,7 @@ def simple.put.w(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out, h: {Simple(e) == True{
     +i => give.w.one(Ma.Op.move{}, Cd.Ref.local{i}, d, r),
     +w => give.w.one(Ma.Op.move{}, Cd.Wd.ref(w), d, r),
     +j => +i => hlt =>
-      (%Equal.sym(Bool, Nat.is_lt(i, 1000n), True{}, hlt) :
+      (%Equal.sym(Bool, Nat.is_lt(i, Nms.n1000()), True{}, hlt) :
         Le(Rln.Out.w(Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Load.ref(_, Nt.Exp.loc{j}, i)),
           Cd.Give(Ma.Op.move{}, Maybe.default(&2, Cd.Ref, Cd.Load.ref(_, Nt.Exp.loc{j}, i), Cd.Ref.local{t}), Cd.Ref.any{}, d, r),
           Bool.pick(Cd.Out, True{}, Cd.Load.put(Cd.Ref.local{j}, i, d, r), Cd.Exp.put(Nt.Exp.loc{j}, t, t, Cd.Load.put(Cd.Ref.local{t}, i, d, r))))), 6n+Rln.Out.w(r));
@@ -361,7 +363,7 @@ def simple.put.top(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out, h: {Simple(e) == Tru
     +i => Li.eq.le(Rto.Out.top(Cd.Give(Ma.Op.move{}, Cd.Ref.local{i}, Cd.Ref.any{}, d, r)), Nat.max(1n+d, Rto.Out.top(r)), Rto.give.top(Ma.Op.move{}, Cd.Ref.local{i}, Cd.Ref.any{}, d, r)),
     +w => Li.eq.le(Rto.Out.top(Cd.Give(Ma.Op.move{}, Cd.Wd.ref(w), Cd.Ref.any{}, d, r)), Nat.max(1n+d, Rto.Out.top(r)), Rto.give.top(Ma.Op.move{}, Cd.Wd.ref(w), Cd.Ref.any{}, d, r)),
     +j => +i => hlt =>
-      (%Equal.sym(Bool, Nat.is_lt(i, 1000n), True{}, hlt) :
+      (%Equal.sym(Bool, Nat.is_lt(i, Nms.n1000()), True{}, hlt) :
         Le(Rto.Out.top(Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Load.ref(_, Nt.Exp.loc{j}, i)),
           Cd.Give(Ma.Op.move{}, Maybe.default(&2, Cd.Ref, Cd.Load.ref(_, Nt.Exp.loc{j}, i), Cd.Ref.local{t}), Cd.Ref.any{}, d, r),
           Bool.pick(Cd.Out, True{}, Cd.Load.put(Cd.Ref.local{j}, i, d, r), Cd.Exp.put(Nt.Exp.loc{j}, t, t, Cd.Load.put(Cd.Ref.local{t}, i, d, r))))), Nat.max(1n+d, Rto.Out.top(r)));
@@ -373,7 +375,7 @@ def simple.place.true(e: Nt.Exp, h: {Simple(e) == True{} : Bool}) ->
     +i => {==},
     +w => {==},
     +j => +i => hlt =>
-      (%Equal.sym(Bool, Nat.is_lt(i, 1000n), True{}, hlt) : {Maybe.is_some(&2, Cd.Ref, Cd.Load.ref(_, Nt.Exp.loc{j}, i)) == True{} : Bool};
+      (%Equal.sym(Bool, Nat.is_lt(i, Nms.n1000()), True{}, hlt) : {Maybe.is_some(&2, Cd.Ref, Cd.Load.ref(_, Nt.Exp.loc{j}, i)) == True{} : Bool};
        {==}))
 
 def simple.need.true(+e: Nt.Exp, +t: Nat, +r: Cd.Out, h: {Simple(e) == True{} : Bool}) ->
@@ -485,7 +487,7 @@ def jump.put.w(es: List<&2, Nt.Exp>, +f: Cd.Word32, +i: Nat, +t: Nat, +r: Cd.Out
         [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{1n}}},
          Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{2n}}},
          Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{3n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{20n}, Li.Ex.v{3n}}, {==},
+        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n20()}, Li.Ex.v{3n}}, {==},
         (simple.need.w(x, False{}, t, q, hx), (simple.need.w(y, False{}, u, l, hy), (last.w.le(Ma.Op.jump_two{}, Cd.Exp.ref(x, False{}, t), Cd.Exp.ref(y, False{}, u), i, f, r), {==}))))
     case Con{+x, Con{+y, Con{+z, +rest}}}:
       +r1 = K.and.r(Simple(x), Simple(y) && (Simple(z) && ExpsSimple(rest)), hes)
@@ -566,7 +568,7 @@ def call.put.w(es: List<&2, Nt.Exp>, +f: Cd.Ref, +d: Nat, +i: Nat, +t: Nat, +r: 
       Li.lin([Rln.Out.w(Cd.Args.one(Ma.Op.call_arg{}, x, i, t, c)), Rln.Out.w(c), Rln.Out.w(r)],
         [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{1n}}},
          Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.v{2n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{22n}, Li.Ex.v{2n}}, {==},
+        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n22()}, Li.Ex.v{2n}}, {==},
         (args.one.w(Ma.Op.call_arg{}, x, i, t, c, hx), (call.put.w(Con{y, Nil{}}, f, d, 1n+i, t, r, hy), {==})))
     case Con{+x, Con{+y, Con{+z, +rest}}}:
       +r1 = K.and.r(Simple(x), Simple(y) && (Simple(z) && ExpsSimple(rest)), hes)
@@ -653,7 +655,7 @@ def goto.put.w(es: List<&2, Nt.Exp>, +g: Nt.Exp, +n: Cd.Word32, +i: Nat, +t: Nat
       Li.lin([Rln.Out.w(Cd.Args.one(Ma.Op.arg{}, x, i, t, gt)), Rln.Out.w(gt), wg, Rln.Out.w(r)],
         [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{1n}}},
          Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{3n}}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{3n}}}, {==},
+        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{3n}}}, {==},
         (args.one.w(Ma.Op.arg{}, x, i, t, gt, hx), (goto.put.w(Con{y, Nil{}}, g, n, 1n+i, t, r, wg, hy, hg), {==})))
     case Con{+x, Con{+y, Con{+z, +rest}}}:
       +r1 = K.and.r(Simple(x), Simple(y) && (Simple(z) && ExpsSimple(rest)), hes)
@@ -794,7 +796,7 @@ def cell.fields.two.other.w(+x: Nt.Exp, +y: Nt.Exp, +i: Nat, +r: Cd.Out,
   Li.lin([Rln.Out.w(q), Rln.Out.w(p), Rln.Out.w(r)],
     [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{1n}}},
      Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{2n}}}],
-    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{20n}, Li.Ex.v{2n}}, {==},
+    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n20()}, Li.Ex.v{2n}}, {==},
     (simple.need.w(y, ok, u, p, hy), (put.w.le(Ma.Op.cell_two{}, Cd.Exp.ref(x, True{}, i), Cd.Exp.ref(y, ok, u), 0n, r), {==})))
 
 def cell.fields.two.other.top(+x: Nt.Exp, +y: Nt.Exp, +i: Nat, +r: Cd.Out,
@@ -825,7 +827,7 @@ def cell.fields.two.w(ty: Nt.Cell, +x: Nt.Exp, +y: Nt.Exp, +i: Nat, +r: Cd.Out,
         [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{1n}}},
          Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{2n}}},
          Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{3n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{20n}, Li.Ex.v{3n}}, {==},
+        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n20()}, Li.Ex.v{3n}}, {==},
         (simple.need.w(x, False{}, i, p2, hx), (put.w.one(Ma.Op.cell{}, Cd.Exp.ref(y, True{}, u), 1n, p1), (put.w.le(Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, i), 0n, r), {==}))))
     case Nt.Cell.pair{Bk.Quan.Q1{}}:
       cell.fields.two.other.w(x, y, i, r, hx, hy)
@@ -935,9 +937,9 @@ def cell.put.w(+ty: Nt.Cell, es: List<&2, Nt.Exp>, +n: Nat, +r: Cd.Out, +hes: {E
       +hx = K.and.l(Simple(x), Simple(y) && True{}, h2)
       +hy = K.and.l(Simple(y), True{}, K.and.r(Simple(x), Simple(y) && True{}, h2))
       Li.lin([Rln.Out.w(Cd.Cell.fields(ty, Con{x, Con{y, Nil{}}}, n, g)), Rln.Out.w(g), Rln.Out.w(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{20n}, Li.Ex.v{1n}}},
+        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n20()}, Li.Ex.v{1n}}},
          Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{2n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{32n}, Li.Ex.v{2n}}, {==},
+        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n32()}, Li.Ex.v{2n}}, {==},
         (cell.fields.two.w(ty, x, y, n, g, hx, hy),
          (give.w.le(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(ty), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(2n)}, Cd.Ptr.high(ty, False{}, True{})}, n, r), {==})))
     case Nil{} _:
@@ -953,7 +955,7 @@ def cell.put.w(+ty: Nt.Cell, es: List<&2, Nt.Exp>, +n: Nat, +r: Cd.Out, +hes: {E
         [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{1n}}},
          Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{2n}}},
          Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{3n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{20n}, Li.Ex.v{3n}}, {==},
+        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n20()}, Li.Ex.v{3n}}, {==},
         (exps.need.w(es0, n, fp, h1), (fields.put.w(es0, 0n, n, g),
          (give.w.le(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(ty), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(1n)}, Cd.Ptr.high(ty, False{}, True{})}, n, r), {==}))))
     case Con{+x, Con{+y, Con{+z, +rest}}} h3:
@@ -1117,11 +1119,11 @@ def exp.code.need.w(+e: Nt.Exp, +t: Nat, +r: Cd.Out, +he: {Simple(e) == True{} :
   %Equal.sym(Bool, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(e, True{})), True{}, simple.place.true(e, he)) :
     Le(Rln.Out.w(Bool.pick(Cd.Out, _, p, Cd.Exp.put(e, t, t, p))), 40n+Rln.Out.w(r))
   Li.lin([Rln.Out.w(q), Rln.Out.w(h), Rln.Out.w(g), Rln.Out.w(m), Rln.Out.w(r)],
-    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{1n}}},
+    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{1n}}},
      Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{14n}, Li.Ex.v{2n}}},
      Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{3n}}},
      Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{4n}}}],
-    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{40n}, Li.Ex.v{4n}}, {==},
+    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n40()}, Li.Ex.v{4n}}, {==},
     (test.steps.w.le(Nt.Test.ptr{}, Cd.Exp.ref(e, True{}, t), Cd.Exp.ref(Sl.Exp.any(), ok, u), Cd.Out.count(h), Cd.Out.count(m), h),
      (load0.put.w(e, t, t, g, he),
       (Li.eq.le(Rln.Out.w(g), 4n+Rln.Out.w(m), Rln.go.m(1n, Cd.Out.count(r), m)),
@@ -1169,20 +1171,20 @@ def ins.if.simple.w(+o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Ins, +b: Nt.Ins,
   +hx: {Simple(x) == True{} : Bool}, +hy: {Simple(y) == True{} : Bool},
   ha: @+q: Cd.Out -> Le(Rln.Out.w(Cd.Ins.code(a, n, q)), Nat.add(wa, Rln.Out.w(q))),
   hb: Le(Rln.Out.w(Cd.Ins.code(b, n, r)), Nat.add(wb, Rln.Out.w(r)))) ->
-  Le(Rln.Out.w(Cd.Ins.code(Nt.Ins.if{o, x, y, a, b}, n, r)), Nat.add(22n, Nat.add(wa, Nat.add(wb, Rln.Out.w(r))))):
+  Le(Rln.Out.w(Cd.Ins.code(Nt.Ins.if{o, x, y, a, b}, n, r)), Nat.add(Nms.n22(), Nat.add(wa, Nat.add(wb, Rln.Out.w(r))))):
   +u = Cd.Exp.next(x, True{}, n)
   +ok = Cd.Exp.ok2(x, True{}, n)
   +m = Cd.Ins.code(b, n, r)
   +h = Cd.Ins.code(a, n, m)
   +st = Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h), Cd.Out.count(m), h)
   +qy = Cd.Exp.need(y, ok, u, st)
-  %Equal.sym(Cd.Out, Cd.Exp.need(x, True{}, n, qy), qy, simple.need.true(x, n, qy, hx)) : Le(Rln.Out.w(_), Nat.add(22n, Nat.add(wa, Nat.add(wb, Rln.Out.w(r)))))
+  %Equal.sym(Cd.Out, Cd.Exp.need(x, True{}, n, qy), qy, simple.need.true(x, n, qy, hx)) : Le(Rln.Out.w(_), Nat.add(Nms.n22(), Nat.add(wa, Nat.add(wb, Rln.Out.w(r)))))
   Li.lin([Rln.Out.w(qy), Rln.Out.w(st), Rln.Out.w(h), Rln.Out.w(m), Rln.Out.w(r), wa, wb],
     [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{1n}}},
-     Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{2n}}},
+     Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{2n}}},
      Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{3n}}},
      Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{4n}}}],
-    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{22n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{4n}}}}, {==},
+    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n22()}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{4n}}}}, {==},
     (simple.need.w(y, ok, u, st, hy),
      (test.steps.w.le(o, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, ok, u), Cd.Out.count(h), Cd.Out.count(m), h),
       (ha(m), (hb, {==})))))
@@ -1235,13 +1237,13 @@ def ins.app.other.w(+d: Bool, +f: Nt.Exp, +x: Nt.Exp, +k: Nt.Exp, +n: Nat, +r: C
   +es = Sl.Call.words(d, f, x, k)
   hgo : @+q: Cd.Out -> Le(Rln.Out.w(Cd.Ins.code(Nt.Ins.goto{Sl.Exp.code(f), es}, n, q)), 78n+Rln.Out.w(q)) =
     +q => Li.lin([Rln.Out.w(Cd.Goto.put(es, Sl.Exp.code(f), Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Exp, es))}, 0n, n, q)), List.length(&2, Nt.Exp, es), Rln.Out.w(q)],
-      [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{46n}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}},
+      [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n46()}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}},
        Li.Hy{8n, Li.Ex.v{1n}, Li.Ex.k{4n}}],
-      Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{78n}, Li.Ex.v{2n}}, {==},
-      (goto.put.w(es, Sl.Exp.code(f), Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Exp, es))}, 0n, n, q, 40n,
+      Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n78()}, Li.Ex.v{2n}}, {==},
+      (goto.put.w(es, Sl.Exp.code(f), Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Exp, es))}, 0n, n, q, Nms.n40(),
          call.words.simple(d, f, x, k, hf, hx, hk), +q0 => exp.code.need.w(f, n, q0, hf)),
        (call.words.len(d, f, x, k), {==})))
-  ins.if.simple.w(Nt.Test.fun{}, f, Sl.Exp.any(), Nt.Ins.goto{Sl.Exp.code(f), es}, Sl.Ins.stuck(), n, r, 78n, 6n, hf, {==}, hgo, ins.stuck.w(n, r))
+  ins.if.simple.w(Nt.Test.fun{}, f, Sl.Exp.any(), Nt.Ins.goto{Sl.Exp.code(f), es}, Sl.Ins.stuck(), n, r, Nms.n78(), 6n, hf, {==}, hgo, ins.stuck.w(n, r))
 
 def ins.app.other.top(+d: Bool, +f: Nt.Exp, +x: Nt.Exp, +k: Nt.Exp, +n: Nat, +r: Cd.Out,
   +hf: {Simple(f) == True{} : Bool}, +hx: {Simple(x) == True{} : Bool}, +hk: {Simple(k) == True{} : Bool}) ->
@@ -1274,7 +1276,7 @@ def ins.app.imm.w(w: Nt.Wd, +d: Bool, +x: Nt.Exp, +k: Nt.Exp, +n: Nat, +r: Cd.Ou
       Li.lin([Rln.Out.w(Cd.Goto.put(es, f, Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Exp, es))}, 0n, n, r)), List.length(&2, Nt.Exp, es), Rln.Out.w(r)],
         [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{12n}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}},
          Li.Hy{8n, Li.Ex.v{1n}, Li.Ex.k{4n}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{106n}, Li.Ex.v{2n}}, {==},
+        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n106()}, Li.Ex.v{2n}}, {==},
         (goto.put.w(es, f, Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Exp, es))}, 0n, n, r, 6n,
            call.words.simple(d, f, x, k, {==}, hx, hk), +q0 => simple.need.w(f, False{}, n, q0, {==})),
          (call.words.len(d, f, x, k), {==}))))
@@ -1340,12 +1342,12 @@ def ins.eval.w(+e: Nt.Exp, +k: Nt.Exp, +n: Nat, +r: Cd.Out,
   Le(Rln.Out.w(Cd.Ins.code(Sl.Ins.eval(e, k), n, r)), 162n+Rln.Out.w(r)):
   +ek = K.and.i(Simple(e), Simple(k) && True{}, he, K.and.i(Simple(k), True{}, hk, {==}))
   +h2 : Le(Rln.Out.w(Cd.Ins.code(Nt.Ins.if{Nt.Test.exp{}, e, Sl.Exp.any(), Nt.Ins.goto{Sl.Exp.code(e), [e, k]}, Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.eval()}, [e, k]}}, n, r)), 104n+Rln.Out.w(r)) =
-    ins.if.simple.w(Nt.Test.exp{}, e, Sl.Exp.any(), Nt.Ins.goto{Sl.Exp.code(e), [e, k]}, Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.eval()}, [e, k]}, n, r, 62n, 20n, he, {==},
-      +q => goto.put.w([e, k], Sl.Exp.code(e), Cd.Word32.k{U32.from_nat(2n)}, 0n, n, q, 40n, ek, +q0 => exp.code.need.w(e, n, q0, he)),
+    ins.if.simple.w(Nt.Test.exp{}, e, Sl.Exp.any(), Nt.Ins.goto{Sl.Exp.code(e), [e, k]}, Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.eval()}, [e, k]}, n, r, Nms.n62(), Nms.n20(), he, {==},
+      +q => goto.put.w([e, k], Sl.Exp.code(e), Cd.Word32.k{U32.from_nat(2n)}, 0n, n, q, Nms.n40(), ek, +q0 => exp.code.need.w(e, n, q0, he)),
       jump.put.w([e, k], Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.eval()}}, 0n, n, r, ek))
   ins.if.simple.w(Nt.Test.data{}, e, Sl.Exp.any(), Sl.Ins.give(e, k),
     Nt.Ins.if{Nt.Test.exp{}, e, Sl.Exp.any(), Nt.Ins.goto{Sl.Exp.code(e), [e, k]}, Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.eval()}, [e, k]}},
-    n, r, 36n, 104n, he, {==}, +q => ins.give.w(e, k, n, q, he, hk), h2)
+    n, r, Nms.n36(), Nms.n104(), he, {==}, +q => ins.give.w(e, k, n, q, he, hk), h2)
 
 def ins.eval.top(+e: Nt.Exp, +k: Nt.Exp, +n: Nat, +r: Cd.Out,
   +he: {Simple(e) == True{} : Bool}, +hk: {Simple(k) == True{} : Bool}) ->
@@ -1384,13 +1386,13 @@ def ins.fix1.w(+o: Nt.Test, +e: Nt.Exp, +a: Nt.Exp, +rt: Nat, +d: Nt.Ins, +n: Na
   %Equal.sym(Cd.Out, Cd.Exp.need(e, True{}, n, qy), qy, simple.need.true(e, n, qy, he)) : Le(Rln.Out.w(_), 61n+Rln.Out.w(q))
   Li.lin([Rln.Out.w(qy), Rln.Out.w(st), Rln.Out.w(h), Rln.Out.w(g), Rln.Out.w(m), Rln.Out.w(tst), Rln.Out.w(ret), Rln.Out.w(q)],
     [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{1n}}},
-     Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{2n}}},
+     Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{2n}}},
      Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{3n}}},
      Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{4n}}},
      Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.v{5n}}},
      Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{6n}}},
      Li.Hy{1n, Li.Ex.v{6n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{7n}}}],
-    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{61n}, Li.Ex.v{7n}}, {==},
+    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n61()}, Li.Ex.v{7n}}, {==},
     (simple.need.w(Sl.Exp.any(), ok, u, st, {==}),
      (test.steps.w.le(o, Cd.Exp.ref(e, True{}, n), Cd.Exp.ref(Sl.Exp.any(), ok, u), Cd.Out.count(h), Cd.Out.count(m), h),
       (simple.put.w(a, n, n, g, ha),
@@ -1440,11 +1442,11 @@ def exp.flag.put.w(+l: Nat, +d: Nat, +r: Cd.Out) ->
   +h = Cd.Exp.put(Nt.Exp.imm{Nt.Wd.lab{Cd0.Name.quan(True{})}}, d, d, g)
   +st = Cd.Steps.put(Cd.Test.steps(Nt.Test.pair{Bk.Quan.Q0{}}, Cd.Ref.local{l}, Cd.Wd.ref(Nt.Wd.none{})), Cd.Out.count(h), Cd.Out.count(m), h)
   Li.lin([Rln.Out.w(st), Rln.Out.w(h), Rln.Out.w(g), Rln.Out.w(m), Rln.Out.w(r)],
-    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{1n}}},
+    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{1n}}},
      Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{2n}}},
      Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{3n}}},
      Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{4n}}}],
-    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{32n}, Li.Ex.v{4n}}, {==},
+    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n32()}, Li.Ex.v{4n}}, {==},
     (test.steps.w.le(Nt.Test.pair{Bk.Quan.Q0{}}, Cd.Ref.local{l}, Cd.Wd.ref(Nt.Wd.none{}), Cd.Out.count(h), Cd.Out.count(m), h),
      (give.w.one(Ma.Op.move{}, Cd.Wd.ref(Nt.Wd.lab{Cd0.Name.quan(True{})}), d, g),
       (Li.eq.le(Rln.Out.w(g), 4n+Rln.Out.w(m), Rln.go.m(1n, Cd.Out.count(r), m)),
@@ -1463,7 +1465,7 @@ def exp.flag.put.top(+l: Nat, +d: Nat, +r: Cd.Out) ->
   As.max.le(1n+d, Nat.max(1n+d, Rto.Out.top(r)), Nat.max(1n+d, Rto.Out.top(r)), As.max.l(1n+d, Rto.Out.top(r)), K.le.refl(Nat.max(1n+d, Rto.Out.top(r))))
 
 def ins.fields.w(cnt: Nat, +k: List<&2, Word(8n)>, +l: Nat, +i: Nat, +c: Nt.Ins, +n: Nat, +r: Cd.Out) ->
-  Le(Rln.Out.w(Cd.Ins.code(Sl.Ins.fields(cnt, k, Nt.Exp.loc{l}, i, c), n, r)), Nat.add(Nat.mul(36n, cnt), Rln.Out.w(Cd.Ins.code(c, Nat.add(cnt, n), r)))):
+  Le(Rln.Out.w(Cd.Ins.code(Sl.Ins.fields(cnt, k, Nt.Exp.loc{l}, i, c), n, r)), Nat.add(Nat.mul(Nms.n36(), cnt), Rln.Out.w(Cd.Ins.code(c, Nat.add(cnt, n), r)))):
   match cnt:
     case 0n:
       K.le.refl(Rln.Out.w(Cd.Ins.code(c, n, r)))
@@ -1471,12 +1473,12 @@ def ins.fields.w(cnt: Nat, +k: List<&2, Word(8n)>, +l: Nat, +i: Nat, +c: Nt.Ins,
       +o1 = Cd.Ins.code(Sl.Ins.fields(p, k, Nt.Exp.loc{l}, 1n+i, c), 1n+n, r)
       +ih = ins.fields.w(p, k, l, 1n+i, c, 1n+n, r)
       +eq : {Nat.add(p, 1n+n) == 1n+Nat.add(p, n) : Nat} = K.add.succ(p, n)
-      +ih2 : Le(Rln.Out.w(o1), Nat.add(Nat.mul(36n, p), Rln.Out.w(Cd.Ins.code(c, 1n+Nat.add(p, n), r)))) =
-        (%eq : Le(Rln.Out.w(o1), Nat.add(Nat.mul(36n, p), Rln.Out.w(Cd.Ins.code(c, _, r)))); ih)
+      +ih2 : Le(Rln.Out.w(o1), Nat.add(Nat.mul(Nms.n36(), p), Rln.Out.w(Cd.Ins.code(c, 1n+Nat.add(p, n), r)))) =
+        (%eq : Le(Rln.Out.w(o1), Nat.add(Nat.mul(Nms.n36(), p), Rln.Out.w(Cd.Ins.code(c, _, r)))); ih)
       Li.lin([Rln.Out.w(Cd.Field.put(Nt.Special.of(k), i, Cd.Ref.local{l}, n, o1)), Rln.Out.w(o1), p, Rln.Out.w(Cd.Ins.code(c, 1n+Nat.add(p, n), r))],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{36n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.mul{36n, Li.Ex.v{2n}}, Li.Ex.v{3n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{36n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}, {==},
+        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n36()}, Li.Ex.v{1n}}},
+         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.mul{Nms.n36(), Li.Ex.v{2n}}, Li.Ex.v{3n}}}],
+        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{Nms.n36(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}, {==},
         (field.w.le(Nt.Special.of(k), i, Cd.Ref.local{l}, n, o1), (ih2, {==})))
 
 def ins.fields.top(cnt: Nat, +k: List<&2, Word(8n)>, +l: Nat, +i: Nat, +c: Nt.Ins, +n: Nat, +r: Cd.Out) ->
@@ -1511,15 +1513,15 @@ def exp.tree.put.w(+l: Nat, +d: Nat, +r: Cd.Out) ->
   +h = Cd.Give(Ma.Op.count{}, Cd.Ref.local{l}, Cd.Ref.any{}, d, ist)
   +st = Cd.Steps.put(Cd.Test.steps(Nt.Test.arr{}, Cd.Ref.local{l}, Cd.Wd.ref(Nt.Wd.none{})), Cd.Out.count(h), Cd.Out.count(m), h)
   Li.lin([Rln.Out.w(st), Rln.Out.w(h), Rln.Out.w(ist), Rln.Out.w(ih), Rln.Out.w(ig), Rln.Out.w(im), Rln.Out.w(g), Rln.Out.w(m), Rln.Out.w(r)],
-    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{1n}}},
+    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{1n}}},
      Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{2n}}},
-     Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{3n}}},
+     Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{3n}}},
      Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{4n}}},
      Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{5n}}},
      Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{6n}}},
      Li.Hy{1n, Li.Ex.v{6n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{7n}}},
      Li.Hy{1n, Li.Ex.v{7n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{8n}}}],
-    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{100n}, Li.Ex.v{8n}}, {==},
+    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n100()}, Li.Ex.v{8n}}, {==},
     (test.steps.w.le(Nt.Test.arr{}, Cd.Ref.local{l}, Cd.Wd.ref(Nt.Wd.none{}), Cd.Out.count(h), Cd.Out.count(m), h),
      (give.w.one(Ma.Op.count{}, Cd.Ref.local{l}, d, ist),
       (test.steps.w.le(Nt.Test.rel{Nt.Rel.eq{}}, Cd.Ref.local{d}, Cd.Wd.ref(Sl.Wd.of(Fl.Val.u32{1})), Cd.Out.count(ih), Cd.Out.count(im), ih),
@@ -1563,11 +1565,11 @@ def exp.half.put.w(+l: Nat, first: Bool, +d: Nat, +r: Cd.Out) ->
       +h = Cd.Give(Ma.Op.left{}, Cd.Ref.local{l}, Cd.Ref.any{}, d, g)
       +st = Cd.Steps.put(Cd.Test.steps(Nt.Test.arr{}, Cd.Ref.local{l}, Cd.Wd.ref(Nt.Wd.none{})), Cd.Out.count(h), Cd.Out.count(m), h)
       Li.lin([Rln.Out.w(st), Rln.Out.w(h), Rln.Out.w(g), Rln.Out.w(m), Rln.Out.w(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{1n}}},
+        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{1n}}},
          Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{2n}}},
          Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{3n}}},
          Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{4n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{40n}, Li.Ex.v{4n}}, {==},
+        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n40()}, Li.Ex.v{4n}}, {==},
         (test.steps.w.le(Nt.Test.arr{}, Cd.Ref.local{l}, Cd.Wd.ref(Nt.Wd.none{}), Cd.Out.count(h), Cd.Out.count(m), h),
          (give.w.one(Ma.Op.left{}, Cd.Ref.local{l}, d, g),
           (Li.eq.le(Rln.Out.w(g), 4n+Rln.Out.w(m), Rln.go.m(1n, Cd.Out.count(r), m)),
@@ -1578,11 +1580,11 @@ def exp.half.put.w(+l: Nat, first: Bool, +d: Nat, +r: Cd.Out) ->
       +h = Cd.Give(Ma.Op.right{}, Cd.Ref.local{l}, Cd.Ref.any{}, d, g)
       +st = Cd.Steps.put(Cd.Test.steps(Nt.Test.arr{}, Cd.Ref.local{l}, Cd.Wd.ref(Nt.Wd.none{})), Cd.Out.count(h), Cd.Out.count(m), h)
       Li.lin([Rln.Out.w(st), Rln.Out.w(h), Rln.Out.w(g), Rln.Out.w(m), Rln.Out.w(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{1n}}},
+        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{1n}}},
          Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{2n}}},
          Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{3n}}},
          Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{4n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{40n}, Li.Ex.v{4n}}, {==},
+        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n40()}, Li.Ex.v{4n}}, {==},
         (test.steps.w.le(Nt.Test.arr{}, Cd.Ref.local{l}, Cd.Wd.ref(Nt.Wd.none{}), Cd.Out.count(h), Cd.Out.count(m), h),
          (give.w.one(Ma.Op.right{}, Cd.Ref.local{l}, d, g),
           (Li.eq.le(Rln.Out.w(g), 4n+Rln.Out.w(m), Rln.go.m(1n, Cd.Out.count(r), m)),
@@ -1617,7 +1619,7 @@ def Tree.w(t: Sl.Tree) -> Nat:
     case Sl.Tree.none{}:
       0n
     case _:
-      100n
+      Nms.n100()
 
 def seen.need.w(t: Sl.Tree, +l: Nat, +n: Nat, +r: Cd.Out) ->
   Le(Rln.Out.w(Cd.Exp.need(Sl.Exp.seen(t, Nt.Exp.loc{l}), True{}, n, r)), Nat.add(Tree.w(t), Rln.Out.w(r))):
@@ -1651,12 +1653,12 @@ def exp.locs.len(n: Nat, +i: Nat, +es: List<&2, Nt.Exp>) ->
       Equal.cong(Nat, Nat, k => 1n+k, List.length(&2, Nt.Exp, Sl.Exp.locs(p, 1n+i, es)), Nat.add(p, List.length(&2, Nt.Exp, es)), exp.locs.len(p, 1n+i, es))
 
 def fun.of.w(m: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins) ->
-  Le(Rln.Body.len(Cd.Fun.body(Sl.Fun.of(m, f, n, c))), Nat.add(45n, Nat.add(Nat.mul(8n, n), Rln.Out.w(Cd.Ins.code(c, n, Cd.Out{0, n, Nil{}}))))):
+  Le(Rln.Body.len(Cd.Fun.body(Sl.Fun.of(m, f, n, c))), Nat.add(Nms.n45(), Nat.add(Nat.mul(8n, n), Rln.Out.w(Cd.Ins.code(c, n, Cd.Out{0, n, Nil{}}))))):
   match m:
     case 0n:
       +o = Cd.Ins.code(c, n, Cd.Out{0, n, Nil{}})
-      %Equal.sym(Nat, Rln.Body.len(Cd.Out.body(o, f, n)), 1n+Rln.Out.w(o), Rln.out.body.len(o, f, n)) : Le(_, Nat.add(45n, Nat.add(Nat.mul(8n, n), Rln.Out.w(o))))
-      Li.lin([n, Rln.Out.w(o)], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{45n}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, {==}, {==})
+      %Equal.sym(Nat, Rln.Body.len(Cd.Out.body(o, f, n)), 1n+Rln.Out.w(o), Rln.out.body.len(o, f, n)) : Le(_, Nat.add(Nms.n45(), Nat.add(Nat.mul(8n, n), Rln.Out.w(o))))
+      Li.lin([n, Rln.Out.w(o)], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{Nms.n45()}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, {==}, {==})
     case 1n+(+p):
       +r0 = {Cd.Out{0, n, Nil{}} : Cd.Out}
       +oc = Cd.Ins.code(c, n, r0)
@@ -1665,18 +1667,18 @@ def fun.of.w(m: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins) ->
       +st = Cd.Steps.put(Cd.Test.steps(Nt.Test.lt{}, Cd.Ref.reg{U32.add(8, U32.from_nat(Nt.Reg.lim()))}, Cd.Ref.local{n}), Cd.Out.count(oh), Cd.Out.count(oc), oh)
       +oo = Cd.Give(Ma.Op.plus{}, Cd.Ref.reg{U32.add(8, U32.from_nat(Nt.Reg.hp()))}, Cd.Wd.ref(Nt.Wd.num{1n+p}), n, st)
       +elen : {List.length(&2, Nt.Exp, es) == Nat.add(n, 2n) : Nat} = exp.locs.len(n, 0n, [Nt.Exp.imm{Nt.Wd.num{1n+p}}, Nt.Exp.imm{Nt.Wd.hdr{0n, f}}])
-      +hoh : Le(Rln.Out.w(oh), Nat.add(20n, Nat.add(Nat.mul(8n, n), Rln.Out.w(oc)))) =
+      +hoh : Le(Rln.Out.w(oh), Nat.add(Nms.n20(), Nat.add(Nat.mul(8n, n), Rln.Out.w(oc)))) =
         Li.lin([Rln.Out.w(oh), n, Rln.Out.w(oc)],
           [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{2n}}}, Li.Ex.v{2n}}}}],
-          Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{20n}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, {==},
+          Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n20()}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, {==},
           ((%elen : Le(Rln.Out.w(oh), Nat.add(4n, Nat.add(Nat.mul(8n, _), Rln.Out.w(oc))));
             jump.put.w(es, Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.collect(n)}}, 0n, n, oc, exp.locs.simple(n, 0n, [Nt.Exp.imm{Nt.Wd.num{1n+p}}, Nt.Exp.imm{Nt.Wd.hdr{0n, f}}], {==}))), {==}))
-      %Equal.sym(Nat, Rln.Body.len(Cd.Out.body(oo, f, n)), 1n+Rln.Out.w(oo), Rln.out.body.len(oo, f, n)) : Le(_, Nat.add(45n, Nat.add(Nat.mul(8n, n), Rln.Out.w(oc))))
+      %Equal.sym(Nat, Rln.Body.len(Cd.Out.body(oo, f, n)), 1n+Rln.Out.w(oo), Rln.out.body.len(oo, f, n)) : Le(_, Nat.add(Nms.n45(), Nat.add(Nat.mul(8n, n), Rln.Out.w(oc))))
       Li.lin([Rln.Out.w(oo), Rln.Out.w(st), Rln.Out.w(oh), n, Rln.Out.w(oc)],
         [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{2n}}},
-         Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{20n}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{3n}}, Li.Ex.v{4n}}}}],
-        Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{45n}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{3n}}, Li.Ex.v{4n}}}, {==},
+         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{2n}}},
+         Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{Nms.n20()}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{3n}}, Li.Ex.v{4n}}}}],
+        Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{Nms.n45()}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{3n}}, Li.Ex.v{4n}}}, {==},
         (give.w.le(Ma.Op.plus{}, Cd.Ref.reg{U32.add(8, U32.from_nat(Nt.Reg.hp()))}, Cd.Wd.ref(Nt.Wd.num{1n+p}), n, st),
          (test.steps.w.le(Nt.Test.lt{}, Cd.Ref.reg{U32.add(8, U32.from_nat(Nt.Reg.lim()))}, Cd.Ref.local{n}, Cd.Out.count(oh), Cd.Out.count(oc), oh),
           (hoh, {==}))))
@@ -1792,9 +1794,9 @@ def max.elim.go(-P: Nat -> Data, +a: Nat, +b: Nat, h: MaxIs(a, b), ha: P(a), hb:
 def max.elim(-P: Nat -> Data, +a: Nat, +b: Nat, ha: P(a), hb: P(b)) -> P(Nat.max(a, b)):
   max.elim.go(P, a, b, max.is(a, b), ha, hb)
 
-def mul16.max.le(+a: Nat, +b: Nat, +m: Nat, ha: Le(Nat.mul(16n, a), m), hb: Le(Nat.mul(16n, b), m)) ->
-  Le(Nat.mul(16n, Nat.max(a, b)), m):
-  max.elim(k => Le(Nat.mul(16n, k), m), a, b, ha, hb)
+def mul16.max.le(+a: Nat, +b: Nat, +m: Nat, ha: Le(Nat.mul(Nms.n16(), a), m), hb: Le(Nat.mul(Nms.n16(), b), m)) ->
+  Le(Nat.mul(Nms.n16(), Nat.max(a, b)), m):
+  max.elim(k => Le(Nat.mul(Nms.n16(), k), m), a, b, ha, hb)
 
 def env.snoc.simple(env: Sl.Env, +e: Nt.Exp, henv: {ExpsSimple(Env.es(env)) == True{} : Bool}, he: {Simple(e) == True{} : Bool}) ->
   {ExpsSimple(Env.es(Sl.Env.snoc(env, e))) == True{} : Bool}:
@@ -1820,27 +1822,27 @@ def LitCont.app(k: LitCont, +a: Fl.Atom, +n: Nat) -> Fl.Code:
       Fa.Lit.code(b, n, y => +n3 => Fl.Code.op{Fl.Op.tup{q, a, y}, LitCont.app(next, Fl.Atom.loc{n3}, 1n+n3)})
 
 def lit.code.w.tup.up(+w: Nat, +la: Nat, +lb: Nat, +wgo: Nat, +wr: Nat,
-  h: Le(w, Nat.add(Nat.mul(4n, la), Nat.add(Nat.add(Nat.mul(4n, lb), Nat.add(43n, wgo)), wr)))) ->
-  Le(w, Nat.add(Nat.mul(4n, Nat.add(67n, Nat.add(la, lb))), Nat.add(wgo, wr))):
+  h: Le(w, Nat.add(Nat.mul(4n, la), Nat.add(Nat.add(Nat.mul(4n, lb), Nat.add(Nms.n43(), wgo)), wr)))) ->
+  Le(w, Nat.add(Nat.mul(4n, Nat.add(Nms.n67(), Nat.add(la, lb))), Nat.add(wgo, wr))):
   Li.lin([w, la, lb, wgo, wr],
-    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{43n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}}}],
-    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{67n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==}, (h, {==}))
+    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{Nms.n43()}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}}}],
+    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{Nms.n67()}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==}, (h, {==}))
 
 def lit.code.w.step(+q: Bk.Quan, +x: Fl.Atom, +y: Fl.Atom, +c0: Fl.Code, +se3: Sl.Env, +ke: Nt.Exp, +m3: Nat, +r: Cd.Out, +wgo: Nat,
   +hs3: {ExpsSimple(Env.es(se3)) == True{} : Bool},
   hnext: Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c0, Sl.Env.snoc(se3, Nt.Exp.loc{m3}), ke, 1n+m3)), 1n+m3, r)), Nat.add(wgo, Rln.Out.w(r)))) ->
-  Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fl.Code.op{Fl.Op.tup{q, x, y}, c0}, se3, ke, m3)), m3, r)), Nat.add(Nat.add(43n, wgo), Rln.Out.w(r))):
+  Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fl.Code.op{Fl.Op.tup{q, x, y}, c0}, se3, ke, m3)), m3, r)), Nat.add(Nat.add(Nms.n43(), wgo), Rln.Out.w(r))):
   +next = Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c0, Sl.Env.snoc(se3, Nt.Exp.loc{m3}), ke, 1n+m3)), 1n+m3, r)
   +es = {[Sl.Atom.exp(se3, x), Sl.Atom.exp(se3, y)] : List<&2, Nt.Exp>}
   +hes = K.and.i(Simple(Sl.Atom.exp(se3, x)), Simple(Sl.Atom.exp(se3, y)) && True{}, atom.simple(se3, x, hs3), K.and.i(Simple(Sl.Atom.exp(se3, y)), True{}, atom.simple(se3, y, hs3), {==}))
   %Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.op{Fl.Op.tup{q, x, y}, c0}, se3, ke, m3)),
     Nt.Ins.cell{Nt.Cell.pair{q}, es, Bwk.Gen.c(Sl.Code.gen(c0, Sl.Env.snoc(se3, Nt.Exp.loc{m3}), ke, 1n+m3))},
     Bwk.gen.with.c(Sl.Code.gen(c0, Sl.Env.snoc(se3, Nt.Exp.loc{m3}), ke, 1n+m3), Fl.Op.room(Fl.Op.tup{q, x, y}), d => Sl.Op.ins(Fl.Op.tup{q, x, y}, se3, m3, d))) :
-    Le(Rln.Out.w(Cd.Ins.code(_, m3, r)), Nat.add(Nat.add(43n, wgo), Rln.Out.w(r)))
+    Le(Rln.Out.w(Cd.Ins.code(_, m3, r)), Nat.add(Nat.add(Nms.n43(), wgo), Rln.Out.w(r)))
   Li.lin([Rln.Out.w(Cd.Cell.put(Nt.Cell.pair{q}, es, m3, next)), Rln.Out.w(next), wgo, Rln.Out.w(r)],
-    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{32n}, Li.Ex.v{1n}}},
+    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n32()}, Li.Ex.v{1n}}},
      Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}],
-    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{43n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, {==},
+    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n43()}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, {==},
     (cell.put.w(Nt.Cell.pair{q}, es, m3, next, hes), (hnext, {==})))
 
 def lit.code.w.go(num: Maybe<&2, Fl.Val>, +q: Bk.Quan, +a: Cd0.Val, +b: Cd0.Val, +n: Nat, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +wgo: Nat,
@@ -1881,13 +1883,13 @@ def lit.code.w(v: Cd0.Val, +n: Nat, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.
         hgo2 =>
           lit.code.w.tup.up(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fa.Lit.code(a, n, x => n2 => LitCont.app(LitCont.right{q, b, k}, x, n2)), senv, ke, m)), m, r)),
             By.Lit.cost(a, 1n, 2n), By.Lit.cost(b, 1n, 2n), wgo, Rln.Out.w(r),
-            lit.code.w(a, n, senv, ke, m, r, Nat.add(Nat.mul(4n, By.Lit.cost(b, 1n, 2n)), Nat.add(43n, wgo)), hs, LitCont.right{q, b, k},
+            lit.code.w(a, n, senv, ke, m, r, Nat.add(Nat.mul(4n, By.Lit.cost(b, 1n, 2n)), Nat.add(Nms.n43(), wgo)), hs, LitCont.right{q, b, k},
               +x => +n2 => +se2 => +m2 => +hs2 =>
-                (%Equal.sym(Nat, Nat.add(Nat.add(Nat.mul(4n, By.Lit.cost(b, 1n, 2n)), Nat.add(43n, wgo)), Rln.Out.w(r)),
-                   Nat.add(Nat.mul(4n, By.Lit.cost(b, 1n, 2n)), Nat.add(Nat.add(43n, wgo), Rln.Out.w(r))),
-                   K.add.assoc(Nat.mul(4n, By.Lit.cost(b, 1n, 2n)), Nat.add(43n, wgo), Rln.Out.w(r))) :
+                (%Equal.sym(Nat, Nat.add(Nat.add(Nat.mul(4n, By.Lit.cost(b, 1n, 2n)), Nat.add(Nms.n43(), wgo)), Rln.Out.w(r)),
+                   Nat.add(Nat.mul(4n, By.Lit.cost(b, 1n, 2n)), Nat.add(Nat.add(Nms.n43(), wgo), Rln.Out.w(r))),
+                   K.add.assoc(Nat.mul(4n, By.Lit.cost(b, 1n, 2n)), Nat.add(Nms.n43(), wgo), Rln.Out.w(r))) :
                   Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fa.Lit.code(b, n2, y => n3 => LitCont.app(LitCont.pair{q, x, k}, y, n3)), se2, ke, m2)), m2, r)), _);
-                 lit.code.w(b, n2, se2, ke, m2, r, Nat.add(43n, wgo), hs2, LitCont.pair{q, x, k},
+                 lit.code.w(b, n2, se2, ke, m2, r, Nat.add(Nms.n43(), wgo), hs2, LitCont.pair{q, x, k},
                    +y => +n3 => +se3 => +m3 => +hs3 =>
                      lit.code.w.step(q, x, y, LitCont.app(k, Fl.Atom.loc{n3}, 1n+n3), se3, ke, m3, r, wgo, hs3,
                        hgo2(Fl.Atom.loc{n3}, 1n+n3, Sl.Env.snoc(se3, Nt.Exp.loc{m3}), 1n+m3, env.snoc.simple(se3, Nt.Exp.loc{m3}, hs3, {==}))))))))
@@ -1908,14 +1910,14 @@ def lit.code.w(v: Cd0.Val, +n: Nat, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.
 
 def lit.code.top.step(+q: Bk.Quan, +x: Fl.Atom, +y: Fl.Atom, +c0: Fl.Code, +se3: Sl.Env, +ke: Nt.Exp, +m3: Nat, +r: Cd.Out, +cgo: Nat,
   +hs3: {ExpsSimple(Env.es(se3)) == True{} : Bool},
-  hn: Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c0, Sl.Env.snoc(se3, Nt.Exp.loc{m3}), ke, 1n+m3)), 1n+m3, r))),
-    Nat.max(Nat.add(Nat.mul(16n, 1n+m3), cgo), Nat.mul(16n, Rto.Out.top(r))))) ->
-  Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fl.Code.op{Fl.Op.tup{q, x, y}, c0}, se3, ke, m3)), m3, r))),
-    Nat.max(Nat.add(Nat.mul(16n, m3), Nat.add(103n, cgo)), Nat.mul(16n, Rto.Out.top(r)))):
+  hn: Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c0, Sl.Env.snoc(se3, Nt.Exp.loc{m3}), ke, 1n+m3)), 1n+m3, r))),
+    Nat.max(Nat.add(Nat.mul(Nms.n16(), 1n+m3), cgo), Nat.mul(Nms.n16(), Rto.Out.top(r))))) ->
+  Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fl.Code.op{Fl.Op.tup{q, x, y}, c0}, se3, ke, m3)), m3, r))),
+    Nat.max(Nat.add(Nat.mul(Nms.n16(), m3), Nat.add(Nms.n103(), cgo)), Nat.mul(Nms.n16(), Rto.Out.top(r)))):
   +next = Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c0, Sl.Env.snoc(se3, Nt.Exp.loc{m3}), ke, 1n+m3)), 1n+m3, r)
   +es = {[Sl.Atom.exp(se3, x), Sl.Atom.exp(se3, y)] : List<&2, Nt.Exp>}
   +hes = K.and.i(Simple(Sl.Atom.exp(se3, x)), Simple(Sl.Atom.exp(se3, y)) && True{}, atom.simple(se3, x, hs3), K.and.i(Simple(Sl.Atom.exp(se3, y)), True{}, atom.simple(se3, y, hs3), {==}))
-  +M = Nat.max(Nat.add(Nat.mul(16n, m3), Nat.add(103n, cgo)), Nat.mul(16n, Rto.Out.top(r)))
+  +M = Nat.max(Nat.add(Nat.mul(Nms.n16(), m3), Nat.add(Nms.n103(), cgo)), Nat.mul(Nms.n16(), Rto.Out.top(r)))
   +hc : Le(Rto.Out.top(Cd.Cell.put(Nt.Cell.pair{q}, es, m3, next)), Nat.max(2n+m3, Rto.Out.top(next))) =
     K.le.trans(Rto.Out.top(Cd.Cell.put(Nt.Cell.pair{q}, es, m3, next)), Nat.max(Nat.max(1n+m3, 2n+m3), Rto.Out.top(next)), Nat.max(2n+m3, Rto.Out.top(next)),
       cell.put.top(Nt.Cell.pair{q}, es, m3, next, hes),
@@ -1923,48 +1925,48 @@ def lit.code.top.step(+q: Bk.Quan, +x: Fl.Atom, +y: Fl.Atom, +c0: Fl.Code, +se3:
   %Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.op{Fl.Op.tup{q, x, y}, c0}, se3, ke, m3)),
     Nt.Ins.cell{Nt.Cell.pair{q}, es, Bwk.Gen.c(Sl.Code.gen(c0, Sl.Env.snoc(se3, Nt.Exp.loc{m3}), ke, 1n+m3))},
     Bwk.gen.with.c(Sl.Code.gen(c0, Sl.Env.snoc(se3, Nt.Exp.loc{m3}), ke, 1n+m3), Fl.Op.room(Fl.Op.tup{q, x, y}), d => Sl.Op.ins(Fl.Op.tup{q, x, y}, se3, m3, d))) :
-    Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(_, m3, r))), M)
-  K.le.trans(Nat.mul(16n, Rto.Out.top(Cd.Cell.put(Nt.Cell.pair{q}, es, m3, next))),
-    Nat.mul(16n, Nat.max(2n+m3, Rto.Out.top(next))), M,
+    Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(_, m3, r))), M)
+  K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Cell.put(Nt.Cell.pair{q}, es, m3, next))),
+    Nat.mul(Nms.n16(), Nat.max(2n+m3, Rto.Out.top(next))), M,
     Li.lin([Rto.Out.top(Cd.Cell.put(Nt.Cell.pair{q}, es, m3, next)), Nat.max(2n+m3, Rto.Out.top(next))],
-      [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.mul{16n, Li.Ex.v{1n}}, {==}, (hc, {==})),
+      [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, {==}, (hc, {==})),
     mul16.max.le(2n+m3, Rto.Out.top(next), M,
-      K.le.trans(Nat.mul(16n, 2n+m3), Nat.add(Nat.mul(16n, m3), Nat.add(103n, cgo)), M,
-        Li.lin([m3, cgo], Nil{}, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{103n}, Li.Ex.v{1n}}}, {==}, {==}),
-        As.max.l(Nat.add(Nat.mul(16n, m3), Nat.add(103n, cgo)), Nat.mul(16n, Rto.Out.top(r)))),
-      K.le.trans(Nat.mul(16n, Rto.Out.top(next)), Nat.max(Nat.add(Nat.mul(16n, 1n+m3), cgo), Nat.mul(16n, Rto.Out.top(r))), M, hn,
-        max.mono(Nat.add(Nat.mul(16n, 1n+m3), cgo), Nat.add(Nat.mul(16n, m3), Nat.add(103n, cgo)), Nat.mul(16n, Rto.Out.top(r)), Nat.mul(16n, Rto.Out.top(r)),
-          Li.lin([m3, cgo], Nil{}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{103n}, Li.Ex.v{1n}}}, {==}, {==}),
-          K.le.refl(Nat.mul(16n, Rto.Out.top(r)))))))
+      K.le.trans(Nat.mul(Nms.n16(), 2n+m3), Nat.add(Nat.mul(Nms.n16(), m3), Nat.add(Nms.n103(), cgo)), M,
+        Li.lin([m3, cgo], Nil{}, Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{Nms.n103()}, Li.Ex.v{1n}}}, {==}, {==}),
+        As.max.l(Nat.add(Nat.mul(Nms.n16(), m3), Nat.add(Nms.n103(), cgo)), Nat.mul(Nms.n16(), Rto.Out.top(r)))),
+      K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(next)), Nat.max(Nat.add(Nat.mul(Nms.n16(), 1n+m3), cgo), Nat.mul(Nms.n16(), Rto.Out.top(r))), M, hn,
+        max.mono(Nat.add(Nat.mul(Nms.n16(), 1n+m3), cgo), Nat.add(Nat.mul(Nms.n16(), m3), Nat.add(Nms.n103(), cgo)), Nat.mul(Nms.n16(), Rto.Out.top(r)), Nat.mul(Nms.n16(), Rto.Out.top(r)),
+          Li.lin([m3, cgo], Nil{}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{Nms.n103()}, Li.Ex.v{1n}}}, {==}, {==}),
+          K.le.refl(Nat.mul(Nms.n16(), Rto.Out.top(r)))))))
 
 def lit.code.top.go(num: Maybe<&2, Fl.Val>, +q: Bk.Quan, +a: Cd0.Val, +b: Cd0.Val, +n: Nat, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +cgo: Nat,
   +hs: {ExpsSimple(Env.es(senv)) == True{} : Bool},
   +k: LitCont,
   hgo: @+at: Fl.Atom -> @+n2: Nat -> @+se2: Sl.Env -> @+m2: Nat ->
     {ExpsSimple(Env.es(se2)) == True{} : Bool} ->
-    Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(LitCont.app(k, at, n2), se2, ke, m2)), m2, r))),
-      Nat.max(Nat.add(Nat.mul(16n, m2), cgo), Nat.mul(16n, Rto.Out.top(r)))),
+    Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(LitCont.app(k, at, n2), se2, ke, m2)), m2, r))),
+      Nat.max(Nat.add(Nat.mul(Nms.n16(), m2), cgo), Nat.mul(Nms.n16(), Rto.Out.top(r)))),
   hnone: (@+at: Fl.Atom -> @+n2: Nat -> @+se2: Sl.Env -> @+m2: Nat ->
       {ExpsSimple(Env.es(se2)) == True{} : Bool} ->
-      Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(LitCont.app(k, at, n2), se2, ke, m2)), m2, r))),
-        Nat.max(Nat.add(Nat.mul(16n, m2), cgo), Nat.mul(16n, Rto.Out.top(r))))) ->
-    Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fa.Lit.code(a, n, x => n2 => LitCont.app(LitCont.right{q, b, k}, x, n2)), senv, ke, m)), m, r))),
-      Nat.max(Nat.add(Nat.mul(16n, m), Nat.add(By.Lit.cost(Cd0.Val.tup{q, a, b}, 5n, 5n), cgo)), Nat.mul(16n, Rto.Out.top(r))))) ->
-  Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fa.Lit.or(num, n, a0 => n0 => LitCont.app(k, a0, n0),
+      Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(LitCont.app(k, at, n2), se2, ke, m2)), m2, r))),
+        Nat.max(Nat.add(Nat.mul(Nms.n16(), m2), cgo), Nat.mul(Nms.n16(), Rto.Out.top(r))))) ->
+    Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fa.Lit.code(a, n, x => n2 => LitCont.app(LitCont.right{q, b, k}, x, n2)), senv, ke, m)), m, r))),
+      Nat.max(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(By.Lit.cost(Cd0.Val.tup{q, a, b}, 5n, 5n), cgo)), Nat.mul(Nms.n16(), Rto.Out.top(r))))) ->
+  Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fa.Lit.or(num, n, a0 => n0 => LitCont.app(k, a0, n0),
     go2 => Fa.Lit.code(a, n, x => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go2(Fl.Atom.loc{n3}, 1n+n3)}))), senv, ke, m)), m, r))),
-    Nat.max(Nat.add(Nat.mul(16n, m), Nat.add(By.Lit.cost(Cd0.Val.tup{q, a, b}, 5n, 5n), cgo)), Nat.mul(16n, Rto.Out.top(r)))):
+    Nat.max(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(By.Lit.cost(Cd0.Val.tup{q, a, b}, 5n, 5n), cgo)), Nat.mul(Nms.n16(), Rto.Out.top(r)))):
   match num:
     case Some{+val}:
-      K.le.trans(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(LitCont.app(k, Fl.Atom.imm{val}, n), senv, ke, m)), m, r))),
-        Nat.max(Nat.add(Nat.mul(16n, m), cgo), Nat.mul(16n, Rto.Out.top(r))),
-        Nat.max(Nat.add(Nat.mul(16n, m), Nat.add(By.Lit.cost(Cd0.Val.tup{q, a, b}, 5n, 5n), cgo)), Nat.mul(16n, Rto.Out.top(r))),
+      K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(LitCont.app(k, Fl.Atom.imm{val}, n), senv, ke, m)), m, r))),
+        Nat.max(Nat.add(Nat.mul(Nms.n16(), m), cgo), Nat.mul(Nms.n16(), Rto.Out.top(r))),
+        Nat.max(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(By.Lit.cost(Cd0.Val.tup{q, a, b}, 5n, 5n), cgo)), Nat.mul(Nms.n16(), Rto.Out.top(r))),
         hgo(Fl.Atom.imm{val}, n, senv, m, hs),
-        max.mono(Nat.add(Nat.mul(16n, m), cgo), Nat.add(Nat.mul(16n, m), Nat.add(By.Lit.cost(Cd0.Val.tup{q, a, b}, 5n, 5n), cgo)),
-          Nat.mul(16n, Rto.Out.top(r)), Nat.mul(16n, Rto.Out.top(r)),
+        max.mono(Nat.add(Nat.mul(Nms.n16(), m), cgo), Nat.add(Nat.mul(Nms.n16(), m), Nat.add(By.Lit.cost(Cd0.Val.tup{q, a, b}, 5n, 5n), cgo)),
+          Nat.mul(Nms.n16(), Rto.Out.top(r)), Nat.mul(Nms.n16(), Rto.Out.top(r)),
           Li.lin([m, By.Lit.cost(Cd0.Val.tup{q, a, b}, 5n, 5n), cgo], Nil{},
-            Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.v{2n}},
-            Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, {==}, {==}),
-          K.le.refl(Nat.mul(16n, Rto.Out.top(r)))))
+            Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.v{2n}},
+            Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, {==}, {==}),
+          K.le.refl(Nat.mul(Nms.n16(), Rto.Out.top(r)))))
     case None{}:
       hnone(hgo)
 
@@ -1973,32 +1975,32 @@ def lit.code.top(v: Cd0.Val, +n: Nat, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: C
   +k: LitCont,
   hgo: @+a: Fl.Atom -> @+n2: Nat -> @+se2: Sl.Env -> @+m2: Nat ->
     {ExpsSimple(Env.es(se2)) == True{} : Bool} ->
-    Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(LitCont.app(k, a, n2), se2, ke, m2)), m2, r))),
-      Nat.max(Nat.add(Nat.mul(16n, m2), cgo), Nat.mul(16n, Rto.Out.top(r))))) ->
-  Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fa.Lit.code(v, n, a0 => n0 => LitCont.app(k, a0, n0)), senv, ke, m)), m, r))),
-    Nat.max(Nat.add(Nat.mul(16n, m), Nat.add(By.Lit.cost(v, 5n, 5n), cgo)), Nat.mul(16n, Rto.Out.top(r)))):
+    Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(LitCont.app(k, a, n2), se2, ke, m2)), m2, r))),
+      Nat.max(Nat.add(Nat.mul(Nms.n16(), m2), cgo), Nat.mul(Nms.n16(), Rto.Out.top(r))))) ->
+  Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fa.Lit.code(v, n, a0 => n0 => LitCont.app(k, a0, n0)), senv, ke, m)), m, r))),
+    Nat.max(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(By.Lit.cost(v, 5n, 5n), cgo)), Nat.mul(Nms.n16(), Rto.Out.top(r)))):
   match v:
     case Cd0.Val.lab{+j}:
       hgo(Fl.Atom.imm{Fl.Val.lab{j}}, n, senv, m, hs)
     case Cd0.Val.tup{+q, +a, +b}:
       lit.code.top.go(Fc.Lit.number(Cd0.Val.tup{q, a, b}), q, a, b, n, senv, ke, m, r, cgo, hs, k, hgo,
         hgo2 =>
-          K.le.trans(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fa.Lit.code(a, n, x => n2 => LitCont.app(LitCont.right{q, b, k}, x, n2)), senv, ke, m)), m, r))),
-            Nat.max(Nat.add(Nat.mul(16n, m), Nat.add(By.Lit.cost(a, 5n, 5n), Nat.add(By.Lit.cost(b, 5n, 5n), Nat.add(103n, cgo)))), Nat.mul(16n, Rto.Out.top(r))),
-            Nat.max(Nat.add(Nat.mul(16n, m), Nat.add(By.Lit.cost(Cd0.Val.tup{q, a, b}, 5n, 5n), cgo)), Nat.mul(16n, Rto.Out.top(r))),
-            lit.code.top(a, n, senv, ke, m, r, Nat.add(By.Lit.cost(b, 5n, 5n), Nat.add(103n, cgo)), hs, LitCont.right{q, b, k},
+          K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fa.Lit.code(a, n, x => n2 => LitCont.app(LitCont.right{q, b, k}, x, n2)), senv, ke, m)), m, r))),
+            Nat.max(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(By.Lit.cost(a, 5n, 5n), Nat.add(By.Lit.cost(b, 5n, 5n), Nat.add(Nms.n103(), cgo)))), Nat.mul(Nms.n16(), Rto.Out.top(r))),
+            Nat.max(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(By.Lit.cost(Cd0.Val.tup{q, a, b}, 5n, 5n), cgo)), Nat.mul(Nms.n16(), Rto.Out.top(r))),
+            lit.code.top(a, n, senv, ke, m, r, Nat.add(By.Lit.cost(b, 5n, 5n), Nat.add(Nms.n103(), cgo)), hs, LitCont.right{q, b, k},
               +x => +n2 => +se2 => +m2 => +hs2 =>
-                lit.code.top(b, n2, se2, ke, m2, r, Nat.add(103n, cgo), hs2, LitCont.pair{q, x, k},
+                lit.code.top(b, n2, se2, ke, m2, r, Nat.add(Nms.n103(), cgo), hs2, LitCont.pair{q, x, k},
                   +y => +n3 => +se3 => +m3 => +hs3 =>
                     lit.code.top.step(q, x, y, LitCont.app(k, Fl.Atom.loc{n3}, 1n+n3), se3, ke, m3, r, cgo, hs3,
                       hgo2(Fl.Atom.loc{n3}, 1n+n3, Sl.Env.snoc(se3, Nt.Exp.loc{m3}), 1n+m3, env.snoc.simple(se3, Nt.Exp.loc{m3}, hs3, {==}))))),
-            max.mono(Nat.add(Nat.mul(16n, m), Nat.add(By.Lit.cost(a, 5n, 5n), Nat.add(By.Lit.cost(b, 5n, 5n), Nat.add(103n, cgo)))),
-              Nat.add(Nat.mul(16n, m), Nat.add(Nat.add(103n, Nat.add(By.Lit.cost(a, 5n, 5n), By.Lit.cost(b, 5n, 5n))), cgo)),
-              Nat.mul(16n, Rto.Out.top(r)), Nat.mul(16n, Rto.Out.top(r)),
+            max.mono(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(By.Lit.cost(a, 5n, 5n), Nat.add(By.Lit.cost(b, 5n, 5n), Nat.add(Nms.n103(), cgo)))),
+              Nat.add(Nat.mul(Nms.n16(), m), Nat.add(Nat.add(Nms.n103(), Nat.add(By.Lit.cost(a, 5n, 5n), By.Lit.cost(b, 5n, 5n))), cgo)),
+              Nat.mul(Nms.n16(), Rto.Out.top(r)), Nat.mul(Nms.n16(), Rto.Out.top(r)),
               Li.lin([m, By.Lit.cost(a, 5n, 5n), By.Lit.cost(b, 5n, 5n), cgo], Nil{},
-                Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{103n}, Li.Ex.v{3n}}}}},
-                Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{103n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}}, {==}, {==}),
-              K.le.refl(Nat.mul(16n, Rto.Out.top(r))))))
+                Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{Nms.n103()}, Li.Ex.v{3n}}}}},
+                Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n103()}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}}, {==}, {==}),
+              K.le.refl(Nat.mul(Nms.n16(), Rto.Out.top(r))))))
     case Cd0.Val.rfl{}:
       hgo(Fl.Atom.imm{Fl.Val.rfl{}}, n, senv, m, hs)
     case Cd0.Val.opq{}:
@@ -2028,26 +2030,26 @@ def ListCont.app(k: ListCont, +p: Fl.Atom, +n: Nat) -> Fl.Code:
 def atoms.list.w.step(+a: Fl.Atom, +p: Fl.Atom, +c0: Fl.Code, +se2: Sl.Env, +ke: Nt.Exp, +m2: Nat, +r: Cd.Out, +wgo: Nat,
   +hs2: {ExpsSimple(Env.es(se2)) == True{} : Bool},
   hnext: Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c0, Sl.Env.snoc(se2, Nt.Exp.loc{m2}), ke, 1n+m2)), 1n+m2, r)), Nat.add(wgo, Rln.Out.w(r)))) ->
-  Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fl.Code.op{Fl.Op.con{a, p}, c0}, se2, ke, m2)), m2, r)), Nat.add(Nat.add(31n, wgo), Rln.Out.w(r))):
+  Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fl.Code.op{Fl.Op.con{a, p}, c0}, se2, ke, m2)), m2, r)), Nat.add(Nat.add(Nms.n31(), wgo), Rln.Out.w(r))):
   +next = Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c0, Sl.Env.snoc(se2, Nt.Exp.loc{m2}), ke, 1n+m2)), 1n+m2, r)
   +es = {[Sl.Atom.exp(se2, a), Sl.Atom.exp(se2, p)] : List<&2, Nt.Exp>}
   +hes = K.and.i(Simple(Sl.Atom.exp(se2, a)), Simple(Sl.Atom.exp(se2, p)) && True{}, atom.simple(se2, a, hs2), K.and.i(Simple(Sl.Atom.exp(se2, p)), True{}, atom.simple(se2, p, hs2), {==}))
   %Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.op{Fl.Op.con{a, p}, c0}, se2, ke, m2)),
     Nt.Ins.call{Sl.Rt.cons(), es, Bwk.Gen.c(Sl.Code.gen(c0, Sl.Env.snoc(se2, Nt.Exp.loc{m2}), ke, 1n+m2))},
     Bwk.gen.with.c(Sl.Code.gen(c0, Sl.Env.snoc(se2, Nt.Exp.loc{m2}), ke, 1n+m2), Fl.Op.room(Fl.Op.con{a, p}), d => Sl.Op.ins(Fl.Op.con{a, p}, se2, m2, d))) :
-    Le(Rln.Out.w(Cd.Ins.code(_, m2, r)), Nat.add(Nat.add(31n, wgo), Rln.Out.w(r)))
+    Le(Rln.Out.w(Cd.Ins.code(_, m2, r)), Nat.add(Nat.add(Nms.n31(), wgo), Rln.Out.w(r)))
   Li.lin([Rln.Out.w(Cd.Call.put(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.cons()}}, Cd.Word32.k{0}}, m2, 0n, m2, next)), Rln.Out.w(next), wgo, Rln.Out.w(r)],
-    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{22n}, Li.Ex.v{1n}}},
+    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n22()}, Li.Ex.v{1n}}},
      Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}],
-    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{31n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, {==},
+    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n31()}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, {==},
     (call.put.w(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.cons()}}, Cd.Word32.k{0}}, m2, 0n, m2, next, hes), (hnext, {==})))
 
 def le.add.mul31(+w: Nat, +l: Nat, +wgo: Nat, +wr: Nat,
-  h: Le(w, Nat.add(Nat.mul(31n, l), Nat.add(Nat.add(31n, wgo), wr)))) ->
-  Le(w, Nat.add(Nat.mul(31n, 1n+l), Nat.add(wgo, wr))):
+  h: Le(w, Nat.add(Nat.mul(Nms.n31(), l), Nat.add(Nat.add(Nms.n31(), wgo), wr)))) ->
+  Le(w, Nat.add(Nat.mul(Nms.n31(), 1n+l), Nat.add(wgo, wr))):
   Li.lin([w, l, wgo, wr],
-    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{31n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{31n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}}}],
-    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (h, {==}))
+    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{Nms.n31(), Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n31()}, Li.Ex.v{2n}}, Li.Ex.v{3n}}}}],
+    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{Nms.n31(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (h, {==}))
 
 def atoms.list.w(as: List<&2, Fl.Atom>, +n: Nat, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +wgo: Nat,
   +hs: {ExpsSimple(Env.es(senv)) == True{} : Bool},
@@ -2056,14 +2058,14 @@ def atoms.list.w(as: List<&2, Fl.Atom>, +n: Nat, +senv: Sl.Env, +ke: Nt.Exp, +m:
     {ExpsSimple(Env.es(se2)) == True{} : Bool} ->
     Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(ListCont.app(k, a, n2), se2, ke, m2)), m2, r)), Nat.add(wgo, Rln.Out.w(r)))) ->
   Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fa.Atoms.list(as, n, a0 => n0 => ListCont.app(k, a0, n0)), senv, ke, m)), m, r)),
-    Nat.add(Nat.mul(31n, List.length(&2, Fl.Atom, as)), Nat.add(wgo, Rln.Out.w(r)))):
+    Nat.add(Nat.mul(Nms.n31(), List.length(&2, Fl.Atom, as)), Nat.add(wgo, Rln.Out.w(r)))):
   match as:
     case Nil{}:
       hgo(Fl.Atom.imm{Fl.Val.nil{}}, n, senv, m, hs)
     case Con{+a, +rest}:
       le.add.mul31(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fa.Atoms.list(rest, n, p => n2 => ListCont.app(ListCont.con{a, k}, p, n2)), senv, ke, m)), m, r)),
         List.length(&2, Fl.Atom, rest), wgo, Rln.Out.w(r),
-        atoms.list.w(rest, n, senv, ke, m, r, Nat.add(31n, wgo), hs, ListCont.con{a, k},
+        atoms.list.w(rest, n, senv, ke, m, r, Nat.add(Nms.n31(), wgo), hs, ListCont.con{a, k},
           +p => +n2 => +se2 => +m2 => +hs2 =>
             atoms.list.w.step(a, p, ListCont.app(k, Fl.Atom.loc{n2}, 1n+n2), se2, ke, m2, r, wgo, hs2,
               hgo(Fl.Atom.loc{n2}, 1n+n2, Sl.Env.snoc(se2, Nt.Exp.loc{m2}), 1n+m2, env.snoc.simple(se2, Nt.Exp.loc{m2}, hs2, {==})))))
@@ -2194,21 +2196,21 @@ def atoms.fit.len(ds: List<&2, Bool>, as: List<&2, Fl.Atom>, +xs: List<&2, Fl.At
     case Con{_, _} Con{Fl.Atom.imm{Fl.Val.con{_, _}}, +ar} e:
       K.ff(Le(List.length(&2, Fl.Atom, xs), 1n+List.length(&2, Fl.Atom, ar)), Equal.cong(Maybe<&2, List<&2, Fl.Atom>>, Bool, m => Maybe.is_some(&2, List<&2, Fl.Atom>, m), None{}, Some{xs}, e))
 
-def lets.cost.r1(n: Nat) -> Le(Nat.mul(36n, n), Nat.mul(4n, By.Lets.cost(n, 1n))):
+def lets.cost.r1(n: Nat) -> Le(Nat.mul(Nms.n36(), n), Nat.mul(4n, By.Lets.cost(n, 1n))):
   match n:
     case 0n:
       {==}
     case 1n+(+p):
-      Li.lin([p, By.Lets.cost(p, 1n)], [Li.Hy{1n, Li.Ex.mul{36n, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}],
-        Li.Ex.mul{36n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{55n}, Li.Ex.v{1n}}}, {==}, (lets.cost.r1(p), {==}))
+      Li.lin([p, By.Lets.cost(p, 1n)], [Li.Hy{1n, Li.Ex.mul{Nms.n36(), Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}],
+        Li.Ex.mul{Nms.n36(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{Nms.n55()}, Li.Ex.v{1n}}}, {==}, (lets.cost.r1(p), {==}))
 
-def lets.cost.r5(n: Nat) -> Le(Nat.mul(16n, n), By.Lets.cost(n, 5n)):
+def lets.cost.r5(n: Nat) -> Le(Nat.mul(Nms.n16(), n), By.Lets.cost(n, 5n)):
   match n:
     case 0n:
       {==}
     case 1n+(+p):
-      Li.lin([p, By.Lets.cost(p, 5n)], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.v{1n}}],
-        Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.k{79n}, Li.Ex.v{1n}}, {==}, (lets.cost.r5(p), {==}))
+      Li.lin([p, By.Lets.cost(p, 5n)], [Li.Hy{1n, Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.v{1n}}],
+        Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.k{Nms.n79()}, Li.Ex.v{1n}}, {==}, (lets.cost.r5(p), {==}))
 
 def tree.w.le(t: Sl.Tree) -> Le(Nat.mul(2n, Tree.w(t)), By.Tree.cost(t)):
   match t:
@@ -2219,7 +2221,7 @@ def tree.w.le(t: Sl.Tree) -> Le(Nat.mul(2n, Tree.w(t)), By.Tree.cost(t)):
     case Sl.Tree.node{}:
       {==}
 
-def tree.or.cost(t: Sl.Tree, +u: Sl.Tree, hu: Le(1000n, By.Tree.cost(u))) -> Le(1000n, By.Tree.cost(Sl.Tree.or(t, u))):
+def tree.or.cost(t: Sl.Tree, +u: Sl.Tree, hu: Le(Nms.n1000(), By.Tree.cost(u))) -> Le(Nms.n1000(), By.Tree.cost(Sl.Tree.or(t, u))):
   match t:
     case Sl.Tree.none{}:
       hu
@@ -2243,78 +2245,78 @@ def Tree.is_node(t: Sl.Tree) -> Bool:
       False{}
 
 def tree.of.leaf.go(b: Bool, +j: List<&2, Word(8n)>, eb: {Sd.Name.same(j, Sl.Name.leaf()) == b : Bool}, h: {Sl.Tree.if(b, Sl.Tree.leaf{}) == Sl.Tree.leaf{} : Sl.Tree}) ->
-  Le(1000n, By.Tree.cost(Sl.Tree.named(j))):
+  Le(Nms.n1000(), By.Tree.cost(Sl.Tree.named(j))):
   match b eb h:
     case True{} eb0 _:
-      %Equal.sym(Bool, Sd.Name.same(j, Sl.Name.leaf()), True{}, eb0) : Le(1000n, By.Tree.cost(Sl.Tree.or(Sl.Tree.if(_, Sl.Tree.leaf{}), Sl.Tree.if(Sd.Name.same(j, Sl.Name.node()), Sl.Tree.node{}))))
+      %Equal.sym(Bool, Sd.Name.same(j, Sl.Name.leaf()), True{}, eb0) : Le(Nms.n1000(), By.Tree.cost(Sl.Tree.or(Sl.Tree.if(_, Sl.Tree.leaf{}), Sl.Tree.if(Sd.Name.same(j, Sl.Name.node()), Sl.Tree.node{}))))
       {==}
     case False{} _ h0:
-      K.ff(Le(1000n, By.Tree.cost(Sl.Tree.named(j))), Equal.cong(Sl.Tree, Bool, Tree.is_leaf, Sl.Tree.none{}, Sl.Tree.leaf{}, h0))
+      K.ff(Le(Nms.n1000(), By.Tree.cost(Sl.Tree.named(j))), Equal.cong(Sl.Tree, Bool, Tree.is_leaf, Sl.Tree.none{}, Sl.Tree.leaf{}, h0))
 
 def tree.of.leaf.two(b: Bool, +j: List<&2, Word(8n)>, h: {Sl.Tree.if(b, Sl.Tree.node{}) == Sl.Tree.leaf{} : Sl.Tree}) ->
-  K.P2({2n == 1n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))):
+  K.P2({2n == 1n : Nat}, Le(Nms.n1000(), By.Tree.cost(Sl.Tree.named(j)))):
   match b h:
     case True{} h0:
-      K.ff(K.P2({2n == 1n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))), Equal.cong(Sl.Tree, Bool, Tree.is_leaf, Sl.Tree.node{}, Sl.Tree.leaf{}, h0))
+      K.ff(K.P2({2n == 1n : Nat}, Le(Nms.n1000(), By.Tree.cost(Sl.Tree.named(j)))), Equal.cong(Sl.Tree, Bool, Tree.is_leaf, Sl.Tree.node{}, Sl.Tree.leaf{}, h0))
     case False{} h0:
-      K.ff(K.P2({2n == 1n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))), Equal.cong(Sl.Tree, Bool, Tree.is_leaf, Sl.Tree.none{}, Sl.Tree.leaf{}, h0))
+      K.ff(K.P2({2n == 1n : Nat}, Le(Nms.n1000(), By.Tree.cost(Sl.Tree.named(j)))), Equal.cong(Sl.Tree, Bool, Tree.is_leaf, Sl.Tree.none{}, Sl.Tree.leaf{}, h0))
 
 def tree.of.leaf(+j: List<&2, Word(8n)>, r: Nat, h: {Sl.Tree.of(j, r) == Sl.Tree.leaf{} : Sl.Tree}) ->
-  K.P2({r == 1n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))):
+  K.P2({r == 1n : Nat}, Le(Nms.n1000(), By.Tree.cost(Sl.Tree.named(j)))):
   match r h:
     case 1n h0:
       ({==}, tree.of.leaf.go(Sd.Name.same(j, Sl.Name.leaf()), j, {==}, h0))
     case 0n h0:
-      K.ff(K.P2({0n == 1n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))),
+      K.ff(K.P2({0n == 1n : Nat}, Le(Nms.n1000(), By.Tree.cost(Sl.Tree.named(j)))),
         Equal.cong(Sl.Tree, Bool, Tree.is_leaf, Sl.Tree.none{}, Sl.Tree.leaf{}, h0))
     case 2n h0:
       tree.of.leaf.two(Sd.Name.same(j, Sl.Name.node()), j, h0)
     case 3n+(+p) h0:
-      K.ff(K.P2({3n+p == 1n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))),
+      K.ff(K.P2({3n+p == 1n : Nat}, Le(Nms.n1000(), By.Tree.cost(Sl.Tree.named(j)))),
         Equal.cong(Sl.Tree, Bool, Tree.is_leaf, Sl.Tree.none{}, Sl.Tree.leaf{}, h0))
 
 def tree.of.node.go(b: Bool, +j: List<&2, Word(8n)>, eb: {Sd.Name.same(j, Sl.Name.node()) == b : Bool}, h: {Sl.Tree.if(b, Sl.Tree.node{}) == Sl.Tree.node{} : Sl.Tree}) ->
-  Le(1000n, By.Tree.cost(Sl.Tree.named(j))):
+  Le(Nms.n1000(), By.Tree.cost(Sl.Tree.named(j))):
   match b eb h:
     case True{} eb0 _:
-      %Equal.sym(Bool, Sd.Name.same(j, Sl.Name.node()), True{}, eb0) : Le(1000n, By.Tree.cost(Sl.Tree.or(Sl.Tree.if(Sd.Name.same(j, Sl.Name.leaf()), Sl.Tree.leaf{}), Sl.Tree.if(_, Sl.Tree.node{}))))
+      %Equal.sym(Bool, Sd.Name.same(j, Sl.Name.node()), True{}, eb0) : Le(Nms.n1000(), By.Tree.cost(Sl.Tree.or(Sl.Tree.if(Sd.Name.same(j, Sl.Name.leaf()), Sl.Tree.leaf{}), Sl.Tree.if(_, Sl.Tree.node{}))))
       tree.or.cost(Sl.Tree.if(Sd.Name.same(j, Sl.Name.leaf()), Sl.Tree.leaf{}), Sl.Tree.node{}, {==})
     case False{} _ h0:
-      K.ff(Le(1000n, By.Tree.cost(Sl.Tree.named(j))), Equal.cong(Sl.Tree, Bool, Tree.is_node, Sl.Tree.none{}, Sl.Tree.node{}, h0))
+      K.ff(Le(Nms.n1000(), By.Tree.cost(Sl.Tree.named(j))), Equal.cong(Sl.Tree, Bool, Tree.is_node, Sl.Tree.none{}, Sl.Tree.node{}, h0))
 
 def tree.of.node.one(b: Bool, +j: List<&2, Word(8n)>, h: {Sl.Tree.if(b, Sl.Tree.leaf{}) == Sl.Tree.node{} : Sl.Tree}) ->
-  K.P2({1n == 2n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))):
+  K.P2({1n == 2n : Nat}, Le(Nms.n1000(), By.Tree.cost(Sl.Tree.named(j)))):
   match b h:
     case True{} h0:
-      K.ff(K.P2({1n == 2n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))), Equal.cong(Sl.Tree, Bool, Tree.is_node, Sl.Tree.leaf{}, Sl.Tree.node{}, h0))
+      K.ff(K.P2({1n == 2n : Nat}, Le(Nms.n1000(), By.Tree.cost(Sl.Tree.named(j)))), Equal.cong(Sl.Tree, Bool, Tree.is_node, Sl.Tree.leaf{}, Sl.Tree.node{}, h0))
     case False{} h0:
-      K.ff(K.P2({1n == 2n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))), Equal.cong(Sl.Tree, Bool, Tree.is_node, Sl.Tree.none{}, Sl.Tree.node{}, h0))
+      K.ff(K.P2({1n == 2n : Nat}, Le(Nms.n1000(), By.Tree.cost(Sl.Tree.named(j)))), Equal.cong(Sl.Tree, Bool, Tree.is_node, Sl.Tree.none{}, Sl.Tree.node{}, h0))
 
 def tree.of.node(+j: List<&2, Word(8n)>, r: Nat, h: {Sl.Tree.of(j, r) == Sl.Tree.node{} : Sl.Tree}) ->
-  K.P2({r == 2n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))):
+  K.P2({r == 2n : Nat}, Le(Nms.n1000(), By.Tree.cost(Sl.Tree.named(j)))):
   match r h:
     case 2n h0:
       ({==}, tree.of.node.go(Sd.Name.same(j, Sl.Name.node()), j, {==}, h0))
     case 0n h0:
-      K.ff(K.P2({0n == 2n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))), Equal.cong(Sl.Tree, Bool, Tree.is_node, Sl.Tree.none{}, Sl.Tree.node{}, h0))
+      K.ff(K.P2({0n == 2n : Nat}, Le(Nms.n1000(), By.Tree.cost(Sl.Tree.named(j)))), Equal.cong(Sl.Tree, Bool, Tree.is_node, Sl.Tree.none{}, Sl.Tree.node{}, h0))
     case 1n h0:
       tree.of.node.one(Sd.Name.same(j, Sl.Name.leaf()), j, h0)
     case 3n+(+p) h0:
-      K.ff(K.P2({3n+p == 2n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j)))), Equal.cong(Sl.Tree, Bool, Tree.is_node, Sl.Tree.none{}, Sl.Tree.node{}, h0))
+      K.ff(K.P2({3n+p == 2n : Nat}, Le(Nms.n1000(), By.Tree.cost(Sl.Tree.named(j)))), Equal.cong(Sl.Tree, Bool, Tree.is_node, Sl.Tree.none{}, Sl.Tree.node{}, h0))
 
 # Section 3: Unified Mode (SelfTopBound & BothBound) for Code.flat
 # ----------------------------------------------------------------
 
 def SelfTopBound(+fc: Fl.Code, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +cost: Nat) -> Data:
-  Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(fc, senv, ke, m)), m, r))),
-    Nat.max(Nat.add(Nat.mul(16n, m), Nat.add(cost, 64n)), Nat.mul(16n, Rto.Out.top(r))))
+  Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(fc, senv, ke, m)), m, r))),
+    Nat.max(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(cost, Nms.n64())), Nat.mul(Nms.n16(), Rto.Out.top(r))))
 
 def BothBound(rf: Fa.Flat, senv: Sl.Env, ke: Nt.Exp, m: Nat, r: Cd.Out, bs: List<&2, Fl.Block>, cost: Nat) -> Data:
   K.P2(
     Le(Nat.add(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Bwk.Flat.c(rf), senv, ke, m)), m, r)), Blocks.w(Bwk.Flat.bs(rf))),
        Nat.add(Nat.mul(4n, cost), Nat.add(Rln.Out.w(r), Blocks.w(bs)))),
-    Le(Nat.mul(16n, Blocks.top0(Bwk.Flat.bs(rf))),
-       Nat.max(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs)))))
+    Le(Nat.mul(Nms.n16(), Blocks.top0(Bwk.Flat.bs(rf))),
+       Nat.max(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))))
 
 def both.w(+rf: Fa.Flat, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +bs: List<&2, Fl.Block>, +cost: Nat,
   h: BothBound(rf, senv, ke, m, r, bs, cost)) ->
@@ -2325,8 +2327,8 @@ def both.w(+rf: Fa.Flat, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +bs: L
 
 def both.top(+rf: Fa.Flat, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +bs: List<&2, Fl.Block>, +cost: Nat,
   h: BothBound(rf, senv, ke, m, r, bs, cost)) ->
-  Le(Nat.mul(16n, Blocks.top0(Bwk.Flat.bs(rf))),
-     Nat.max(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs)))):
+  Le(Nat.mul(Nms.n16(), Blocks.top0(Bwk.Flat.bs(rf))),
+     Nat.max(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))):
   (_, ht) = h
   ht
 
@@ -2334,8 +2336,8 @@ def BlockBound(fn: Nt.Fn, w: Fl.Way, nb: Nat, rf: Fa.Flat, bs: List<&2, Fl.Block
   K.P2(
     Le(Nat.add(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(Fl.Block{fn, w, nb, Bwk.Flat.c(rf)}))), Blocks.w(Bwk.Flat.bs(rf))),
        Nat.add(Nat.mul(4n, cost), Blocks.w(bs))),
-    Le(Nat.mul(16n, Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{fn, w, nb, Bwk.Flat.c(rf)}))), Blocks.top0(Bwk.Flat.bs(rf)))),
-       Nat.max(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs)))))
+    Le(Nat.mul(Nms.n16(), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{fn, w, nb, Bwk.Flat.c(rf)}))), Blocks.top0(Bwk.Flat.bs(rf)))),
+       Nat.max(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))))
 
 type Mode is Data:
   Mode.top{}
@@ -2376,66 +2378,66 @@ def mode.r1.ge2(md: Mode) -> Le(2n, 1n+Mode.r(md)):
     case Mode.top{}: {==}
     case Mode.both{}: {==}
 
-def mode.open.base(md: Mode) -> {Nat.add(12n, Nat.mul(4n, Mode.r(md))) == Mode.pick(md, 32n, 16n) : Nat}:
+def mode.open.base(md: Mode) -> {Nat.add(12n, Nat.mul(4n, Mode.r(md))) == Mode.pick(md, Nms.n32(), Nms.n16()) : Nat}:
   match md:
     case Mode.top{}: {==}
     case Mode.both{}: {==}
 
 def mode.call.hc(md: Mode, +as: List<&2, Cd0.Atom>, +kn: List<&2, By.Know>, +k: Nat, +late: Bool,
   +hk: Le(2n, k), hag: Le(Nat.mul(Nat.add(9n, Nat.mul(3n, Mode.r(md))), List.length(&2, Cd0.Atom, as)), By.Args.cost(as, kn, Mode.r(md)))) ->
-  Le(Nat.add(Mode.pick(md, 0n, 20n), Nat.mul(Mode.pick(md, 16n, 31n), List.length(&2, Cd0.Atom, as))),
+  Le(Nat.add(Mode.pick(md, 0n, Nms.n20()), Nat.mul(Mode.pick(md, Nms.n16(), Nms.n31()), List.length(&2, Cd0.Atom, as))),
      Nat.mul(Mode.pick(md, 1n, 4n), Nat.add(13n, Nat.add(By.Late(late, Mode.r(md), Mode.o(md)), Nat.add(k, By.Args.cost(as, kn, Mode.r(md))))))):
   match md hag:
     case Mode.top{} hag0:
-      Li.lin([List.length(&2, Cd0.Atom, as), By.Args.cost(as, kn, 5n), By.Late(late, 5n, 5n), k], [Li.Hy{1n, Li.Ex.mul{24n, Li.Ex.v{0n}}, Li.Ex.v{1n}}],
-        Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}}, Li.Ex.k{0n}}, {==}, (hag0, {==}))
+      Li.lin([List.length(&2, Cd0.Atom, as), By.Args.cost(as, kn, 5n), By.Late(late, 5n, 5n), k], [Li.Hy{1n, Li.Ex.mul{Nms.n24(), Li.Ex.v{0n}}, Li.Ex.v{1n}}],
+        Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}}, Li.Ex.k{0n}}, {==}, (hag0, {==}))
     case Mode.both{} hag0:
       Li.lin([List.length(&2, Cd0.Atom, as), By.Args.cost(as, kn, 1n), By.Late(late, 1n, 2n), k],
         [Li.Hy{4n, Li.Ex.mul{12n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{4n, Li.Ex.k{2n}, Li.Ex.v{3n}}],
-        Li.Ex.add{Li.Ex.k{20n}, Li.Ex.mul{31n, Li.Ex.v{0n}}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}}}, {==}, (hag0, (hk, {==})))
+        Li.Ex.add{Li.Ex.k{Nms.n20()}, Li.Ex.mul{Nms.n31(), Li.Ex.v{0n}}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}}}, {==}, (hag0, (hk, {==})))
 
 def mode.pap.ge(md: Mode, +a: Cd0.Atom, +kn: List<&2, By.Know>, +csub: Nat) ->
-  Le(Nat.add(Mode.pick(md, 57n, 35n), csub), Nat.add(Nat.add(27n, Nat.add(Nat.mul(4n, Mode.r(md)), Nat.mul(2n, Mode.o(md)))), Nat.add(By.Atom.price(a, kn, Mode.r(md)), csub))):
+  Le(Nat.add(Mode.pick(md, Nms.n57(), Nms.n35()), csub), Nat.add(Nat.add(Nms.n27(), Nat.add(Nat.mul(4n, Mode.r(md)), Nat.mul(2n, Mode.o(md)))), Nat.add(By.Atom.price(a, kn, Mode.r(md)), csub))):
   match md:
-    case Mode.top{}: Li.lin([By.Atom.price(a, kn, 5n), csub], Nil{}, Li.Ex.add{Li.Ex.k{57n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{57n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, {==}, {==})
-    case Mode.both{}: Li.lin([By.Atom.price(a, kn, 1n), csub], Nil{}, Li.Ex.add{Li.Ex.k{35n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{35n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, {==}, {==})
+    case Mode.top{}: Li.lin([By.Atom.price(a, kn, 5n), csub], Nil{}, Li.Ex.add{Li.Ex.k{Nms.n57()}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{Nms.n57()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, {==}, {==})
+    case Mode.both{}: Li.lin([By.Atom.price(a, kn, 1n), csub], Nil{}, Li.Ex.add{Li.Ex.k{Nms.n35()}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{Nms.n35()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, {==}, {==})
 
 def mode.tup.ge(md: Mode, +a: Cd0.Atom, +b: Cd0.Atom, +kn: List<&2, By.Know>, +csub: Nat) ->
-  Le(Nat.add(Mode.pick(md, 87n, 51n), csub), Nat.add(Nat.add(37n, Nat.add(Nat.mul(6n, Mode.r(md)), Nat.mul(4n, Mode.o(md)))), Nat.add(By.Atom.price(a, kn, Mode.r(md)), Nat.add(By.Atom.price(b, kn, Mode.r(md)), csub)))):
+  Le(Nat.add(Mode.pick(md, Nms.n87(), Nms.n51()), csub), Nat.add(Nat.add(Nms.n37(), Nat.add(Nat.mul(6n, Mode.r(md)), Nat.mul(4n, Mode.o(md)))), Nat.add(By.Atom.price(a, kn, Mode.r(md)), Nat.add(By.Atom.price(b, kn, Mode.r(md)), csub)))):
   match md:
-    case Mode.top{}: Li.lin([By.Atom.price(a, kn, 5n), By.Atom.price(b, kn, 5n), csub], Nil{}, Li.Ex.add{Li.Ex.k{87n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{87n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
-    case Mode.both{}: Li.lin([By.Atom.price(a, kn, 1n), By.Atom.price(b, kn, 1n), csub], Nil{}, Li.Ex.add{Li.Ex.k{51n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{51n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
+    case Mode.top{}: Li.lin([By.Atom.price(a, kn, 5n), By.Atom.price(b, kn, 5n), csub], Nil{}, Li.Ex.add{Li.Ex.k{Nms.n87()}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{Nms.n87()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
+    case Mode.both{}: Li.lin([By.Atom.price(a, kn, 1n), By.Atom.price(b, kn, 1n), csub], Nil{}, Li.Ex.add{Li.Ex.k{Nms.n51()}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{Nms.n51()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
 
 def mode.con.ge(md: Mode, +a: Cd0.Atom, +b: Cd0.Atom, +kn: List<&2, By.Know>, +late: Bool, +csub: Nat) ->
-  Le(Nat.add(Mode.pick(md, 16n, 8n), csub), Nat.add(Nat.add(6n, Nat.mul(2n, Mode.r(md))), Nat.add(By.Late(late, Mode.r(md), Mode.o(md)), Nat.add(By.Atom.price(a, kn, Mode.r(md)), Nat.add(By.Atom.price(b, kn, Mode.r(md)), csub))))):
+  Le(Nat.add(Mode.pick(md, Nms.n16(), 8n), csub), Nat.add(Nat.add(6n, Nat.mul(2n, Mode.r(md))), Nat.add(By.Late(late, Mode.r(md), Mode.o(md)), Nat.add(By.Atom.price(a, kn, Mode.r(md)), Nat.add(By.Atom.price(b, kn, Mode.r(md)), csub))))):
   match md:
-    case Mode.top{}: Li.lin([By.Late(late, 5n, 5n), By.Atom.price(a, kn, 5n), By.Atom.price(b, kn, 5n), csub], Nil{}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, {==}, {==})
+    case Mode.top{}: Li.lin([By.Late(late, 5n, 5n), By.Atom.price(a, kn, 5n), By.Atom.price(b, kn, 5n), csub], Nil{}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, {==}, {==})
     case Mode.both{}: Li.lin([By.Late(late, 1n, 2n), By.Atom.price(a, kn, 1n), By.Atom.price(b, kn, 1n), csub], Nil{}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, {==}, {==})
 
 def mode.split.ge(md: Mode, +a: Cd0.Atom, +kn: List<&2, By.Know>, +csub: Nat) ->
-  Le(Nat.add(Mode.pick(md, 71n, 51n), csub), Nat.add(Nat.add(46n, Nat.mul(5n, Mode.r(md))), Nat.add(Nat.mul(3n, By.Atom.price(a, kn, Mode.r(md))), csub))):
+  Le(Nat.add(Mode.pick(md, Nms.n71(), Nms.n51()), csub), Nat.add(Nat.add(Nms.n46(), Nat.mul(5n, Mode.r(md))), Nat.add(Nat.mul(3n, By.Atom.price(a, kn, Mode.r(md))), csub))):
   match md:
-    case Mode.top{}: Li.lin([By.Atom.price(a, kn, 5n), csub], Nil{}, Li.Ex.add{Li.Ex.k{71n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{71n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, {==}, {==})
-    case Mode.both{}: Li.lin([By.Atom.price(a, kn, 1n), csub], Nil{}, Li.Ex.add{Li.Ex.k{51n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{51n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, {==}, {==})
+    case Mode.top{}: Li.lin([By.Atom.price(a, kn, 5n), csub], Nil{}, Li.Ex.add{Li.Ex.k{Nms.n71()}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{Nms.n71()}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, {==}, {==})
+    case Mode.both{}: Li.lin([By.Atom.price(a, kn, 1n), csub], Nil{}, Li.Ex.add{Li.Ex.k{Nms.n51()}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{Nms.n51()}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, {==}, {==})
 
 def mode.unpair.ge(md: Mode, +a: Cd0.Atom, +kn: List<&2, By.Know>, +csub: Nat) ->
-  Le(Nat.add(Mode.pick(md, 88n, 64n), csub), Nat.add(Nat.add(58n, Nat.mul(6n, Mode.r(md))), Nat.add(Nat.mul(3n, By.Atom.price(a, kn, Mode.r(md))), csub))):
+  Le(Nat.add(Mode.pick(md, Nms.n88(), Nms.n64()), csub), Nat.add(Nat.add(Nms.n58(), Nat.mul(6n, Mode.r(md))), Nat.add(Nat.mul(3n, By.Atom.price(a, kn, Mode.r(md))), csub))):
   match md:
-    case Mode.top{}: Li.lin([By.Atom.price(a, kn, 5n), csub], Nil{}, Li.Ex.add{Li.Ex.k{88n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{88n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, {==}, {==})
-    case Mode.both{}: Li.lin([By.Atom.price(a, kn, 1n), csub], Nil{}, Li.Ex.add{Li.Ex.k{64n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{64n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, {==}, {==})
+    case Mode.top{}: Li.lin([By.Atom.price(a, kn, 5n), csub], Nil{}, Li.Ex.add{Li.Ex.k{Nms.n88()}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{Nms.n88()}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, {==}, {==})
+    case Mode.both{}: Li.lin([By.Atom.price(a, kn, 1n), csub], Nil{}, Li.Ex.add{Li.Ex.k{Nms.n64()}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{Nms.n64()}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, {==}, {==})
 
 def mode.case.ge(md: Mode, +a: Cd0.Atom, +j: List<&2, Word(8n)>, +nr: Nat, +kn: List<&2, By.Know>, +ch: Nat, +cm: Nat) ->
-  Le(Nat.add(Mode.pick(md, 146n, 106n), Nat.add(Nat.add(By.Fields.cost(Nt.Special.of(j), nr, Mode.r(md)), By.Tree.cost(Sl.Tree.named(j))), Nat.add(ch, cm))),
-     Nat.add(Nat.add(96n, Nat.mul(10n, Mode.r(md))), Nat.add(Nat.mul(3n, By.Atom.price(a, kn, Mode.r(md))), Nat.add(Nat.add(By.Fields.cost(Nt.Special.of(j), nr, Mode.r(md)), By.Tree.cost(Sl.Tree.named(j))), Nat.add(ch, cm))))):
+  Le(Nat.add(Mode.pick(md, Nms.n146(), Nms.n106()), Nat.add(Nat.add(By.Fields.cost(Nt.Special.of(j), nr, Mode.r(md)), By.Tree.cost(Sl.Tree.named(j))), Nat.add(ch, cm))),
+     Nat.add(Nat.add(Nms.n96(), Nat.mul(10n, Mode.r(md))), Nat.add(Nat.mul(3n, By.Atom.price(a, kn, Mode.r(md))), Nat.add(Nat.add(By.Fields.cost(Nt.Special.of(j), nr, Mode.r(md)), By.Tree.cost(Sl.Tree.named(j))), Nat.add(ch, cm))))):
   match md:
     case Mode.top{}:
       Li.lin([By.Atom.price(a, kn, 5n), By.Fields.cost(Nt.Special.of(j), nr, 5n), By.Tree.cost(Sl.Tree.named(j)), ch, cm], Nil{},
-        Li.Ex.add{Li.Ex.k{146n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}},
-        Li.Ex.add{Li.Ex.k{146n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}, {==}, {==})
+        Li.Ex.add{Li.Ex.k{Nms.n146()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}},
+        Li.Ex.add{Li.Ex.k{Nms.n146()}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}, {==}, {==})
     case Mode.both{}:
       Li.lin([By.Atom.price(a, kn, 1n), By.Fields.cost(Nt.Special.of(j), nr, 1n), By.Tree.cost(Sl.Tree.named(j)), ch, cm], Nil{},
-        Li.Ex.add{Li.Ex.k{106n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}},
-        Li.Ex.add{Li.Ex.k{106n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}, {==}, {==})
+        Li.Ex.add{Li.Ex.k{Nms.n106()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}},
+        Li.Ex.add{Li.Ex.k{Nms.n106()}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}, {==}, {==})
 
 # Core SelfTopBound & BothBound primitives
 # ----------------------------------------
@@ -2443,62 +2445,62 @@ def mode.case.ge(md: Mode, +a: Cd0.Atom, +j: List<&2, Word(8n)>, +nr: Nat, +kn: 
 def self.top.up(+fc: Fl.Code, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +c1: Nat, +c2: Nat,
   h: SelfTopBound(fc, senv, ke, m, r, c1), hle: Le(c1, c2)) ->
   SelfTopBound(fc, senv, ke, m, r, c2):
-  K.le.trans(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(fc, senv, ke, m)), m, r))),
-    Nat.max(Nat.add(Nat.mul(16n, m), Nat.add(c1, 64n)), Nat.mul(16n, Rto.Out.top(r))),
-    Nat.max(Nat.add(Nat.mul(16n, m), Nat.add(c2, 64n)), Nat.mul(16n, Rto.Out.top(r))),
+  K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(fc, senv, ke, m)), m, r))),
+    Nat.max(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(c1, Nms.n64())), Nat.mul(Nms.n16(), Rto.Out.top(r))),
+    Nat.max(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(c2, Nms.n64())), Nat.mul(Nms.n16(), Rto.Out.top(r))),
     h,
-    max.mono(Nat.add(Nat.mul(16n, m), Nat.add(c1, 64n)), Nat.add(Nat.mul(16n, m), Nat.add(c2, 64n)),
-      Nat.mul(16n, Rto.Out.top(r)), Nat.mul(16n, Rto.Out.top(r)),
+    max.mono(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(c1, Nms.n64())), Nat.add(Nat.mul(Nms.n16(), m), Nat.add(c2, Nms.n64())),
+      Nat.mul(Nms.n16(), Rto.Out.top(r)), Nat.mul(Nms.n16(), Rto.Out.top(r)),
       Li.lin([m, c1, c2], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}],
-        Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{64n}}},
-        Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{64n}}}, {==}, (hle, {==})),
-      K.le.refl(Nat.mul(16n, Rto.Out.top(r)))))
+        Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}},
+        Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nms.n64()}}}, {==}, (hle, {==})),
+      K.le.refl(Nat.mul(Nms.n16(), Rto.Out.top(r)))))
 
 def self.top.stuck(+senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +cost: Nat) ->
   SelfTopBound(Fl.Code.stuck{}, senv, ke, m, r, cost):
   %Equal.sym(Nat, Rto.Out.top(Cd.Ins.code(Sl.Ins.stuck(), m, r)), Rto.Out.top(r), ins.stuck.top(m, r)) :
-    Le(Nat.mul(16n, _), Nat.max(Nat.add(Nat.mul(16n, m), Nat.add(cost, 64n)), Nat.mul(16n, Rto.Out.top(r))))
-  As.max.r(Nat.add(Nat.mul(16n, m), Nat.add(cost, 64n)), Nat.mul(16n, Rto.Out.top(r)))
+    Le(Nat.mul(Nms.n16(), _), Nat.max(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(cost, Nms.n64())), Nat.mul(Nms.n16(), Rto.Out.top(r))))
+  As.max.r(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(cost, Nms.n64())), Nat.mul(Nms.n16(), Rto.Out.top(r)))
 
 def self.top.leaf(+fc: Fl.Code, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +d: Nat, +cost: Nat,
   ho: Le(Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(fc, senv, ke, m)), m, r)), Nat.max(Nat.add(d, m), Rto.Out.top(r))),
-  hd: Le(Nat.mul(16n, d), Nat.add(cost, 64n))) ->
+  hd: Le(Nat.mul(Nms.n16(), d), Nat.add(cost, Nms.n64()))) ->
   SelfTopBound(fc, senv, ke, m, r, cost):
-  +M = Nat.max(Nat.add(Nat.mul(16n, m), Nat.add(cost, 64n)), Nat.mul(16n, Rto.Out.top(r)))
-  K.le.trans(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(fc, senv, ke, m)), m, r))),
-    Nat.mul(16n, Nat.max(Nat.add(d, m), Rto.Out.top(r))), M,
+  +M = Nat.max(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(cost, Nms.n64())), Nat.mul(Nms.n16(), Rto.Out.top(r)))
+  K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(fc, senv, ke, m)), m, r))),
+    Nat.mul(Nms.n16(), Nat.max(Nat.add(d, m), Rto.Out.top(r))), M,
     Li.lin([Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(fc, senv, ke, m)), m, r)), Nat.max(Nat.add(d, m), Rto.Out.top(r))],
-      [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.mul{16n, Li.Ex.v{1n}}, {==}, (ho, {==})),
+      [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, {==}, (ho, {==})),
     mul16.max.le(Nat.add(d, m), Rto.Out.top(r), M,
-      K.le.trans(Nat.mul(16n, Nat.add(d, m)), Nat.add(Nat.mul(16n, m), Nat.add(cost, 64n)), M,
-        Li.lin([d, m, cost], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{64n}}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{64n}}}, {==}, (hd, {==})),
-        As.max.l(Nat.add(Nat.mul(16n, m), Nat.add(cost, 64n)), Nat.mul(16n, Rto.Out.top(r)))),
-      As.max.r(Nat.add(Nat.mul(16n, m), Nat.add(cost, 64n)), Nat.mul(16n, Rto.Out.top(r)))))
+      K.le.trans(Nat.mul(Nms.n16(), Nat.add(d, m)), Nat.add(Nat.mul(Nms.n16(), m), Nat.add(cost, Nms.n64())), M,
+        Li.lin([d, m, cost], [Li.Hy{1n, Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nms.n64()}}}],
+          Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nms.n64()}}}, {==}, (hd, {==})),
+        As.max.l(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(cost, Nms.n64())), Nat.mul(Nms.n16(), Rto.Out.top(r)))),
+      As.max.r(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(cost, Nms.n64())), Nat.mul(Nms.n16(), Rto.Out.top(r)))))
 
 def self.top.step(+fc: Fl.Code, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +d: Nat, +dm: Nat, +sub_top: Nat, +csub: Nat, +cost: Nat,
   h1: Le(Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(fc, senv, ke, m)), m, r)), Nat.max(Nat.add(d, m), sub_top)),
-  h2: Le(Nat.mul(16n, sub_top), Nat.max(Nat.add(Nat.mul(16n, Nat.add(dm, m)), Nat.add(csub, 64n)), Nat.mul(16n, Rto.Out.top(r)))),
-  hd: Le(Nat.mul(16n, d), Nat.add(cost, 64n)),
-  hdm: Le(Nat.add(Nat.mul(16n, dm), csub), cost)) ->
+  h2: Le(Nat.mul(Nms.n16(), sub_top), Nat.max(Nat.add(Nat.mul(Nms.n16(), Nat.add(dm, m)), Nat.add(csub, Nms.n64())), Nat.mul(Nms.n16(), Rto.Out.top(r)))),
+  hd: Le(Nat.mul(Nms.n16(), d), Nat.add(cost, Nms.n64())),
+  hdm: Le(Nat.add(Nat.mul(Nms.n16(), dm), csub), cost)) ->
   SelfTopBound(fc, senv, ke, m, r, cost):
-  +M = Nat.max(Nat.add(Nat.mul(16n, m), Nat.add(cost, 64n)), Nat.mul(16n, Rto.Out.top(r)))
-  K.le.trans(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(fc, senv, ke, m)), m, r))),
-    Nat.mul(16n, Nat.max(Nat.add(d, m), sub_top)), M,
+  +M = Nat.max(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(cost, Nms.n64())), Nat.mul(Nms.n16(), Rto.Out.top(r)))
+  K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(fc, senv, ke, m)), m, r))),
+    Nat.mul(Nms.n16(), Nat.max(Nat.add(d, m), sub_top)), M,
     Li.lin([Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(fc, senv, ke, m)), m, r)), Nat.max(Nat.add(d, m), sub_top)],
-      [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.mul{16n, Li.Ex.v{1n}}, {==}, (h1, {==})),
+      [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, {==}, (h1, {==})),
     mul16.max.le(Nat.add(d, m), sub_top, M,
-      K.le.trans(Nat.mul(16n, Nat.add(d, m)), Nat.add(Nat.mul(16n, m), Nat.add(cost, 64n)), M,
-        Li.lin([d, m, cost], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{64n}}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{64n}}}, {==}, (hd, {==})),
-        As.max.l(Nat.add(Nat.mul(16n, m), Nat.add(cost, 64n)), Nat.mul(16n, Rto.Out.top(r)))),
-      K.le.trans(Nat.mul(16n, sub_top), Nat.max(Nat.add(Nat.mul(16n, Nat.add(dm, m)), Nat.add(csub, 64n)), Nat.mul(16n, Rto.Out.top(r))), M, h2,
-        max.mono(Nat.add(Nat.mul(16n, Nat.add(dm, m)), Nat.add(csub, 64n)), Nat.add(Nat.mul(16n, m), Nat.add(cost, 64n)),
-          Nat.mul(16n, Rto.Out.top(r)), Nat.mul(16n, Rto.Out.top(r)),
-          Li.lin([dm, m, csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-            Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{64n}}},
-            Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{64n}}}, {==}, (hdm, {==})),
-          K.le.refl(Nat.mul(16n, Rto.Out.top(r)))))))
+      K.le.trans(Nat.mul(Nms.n16(), Nat.add(d, m)), Nat.add(Nat.mul(Nms.n16(), m), Nat.add(cost, Nms.n64())), M,
+        Li.lin([d, m, cost], [Li.Hy{1n, Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nms.n64()}}}],
+          Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nms.n64()}}}, {==}, (hd, {==})),
+        As.max.l(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(cost, Nms.n64())), Nat.mul(Nms.n16(), Rto.Out.top(r)))),
+      K.le.trans(Nat.mul(Nms.n16(), sub_top), Nat.max(Nat.add(Nat.mul(Nms.n16(), Nat.add(dm, m)), Nat.add(csub, Nms.n64())), Nat.mul(Nms.n16(), Rto.Out.top(r))), M, h2,
+        max.mono(Nat.add(Nat.mul(Nms.n16(), Nat.add(dm, m)), Nat.add(csub, Nms.n64())), Nat.add(Nat.mul(Nms.n16(), m), Nat.add(cost, Nms.n64())),
+          Nat.mul(Nms.n16(), Rto.Out.top(r)), Nat.mul(Nms.n16(), Rto.Out.top(r)),
+          Li.lin([dm, m, csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
+            Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nms.n64()}}},
+            Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{Nms.n64()}}}, {==}, (hdm, {==})),
+          K.le.refl(Nat.mul(Nms.n16(), Rto.Out.top(r)))))))
 
 def both.up(+rf: Fa.Flat, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +bs: List<&2, Fl.Block>, +c1: Nat, +c2: Nat,
   h: BothBound(rf, senv, ke, m, r, bs, c1), +hle: Le(c1, c2)) ->
@@ -2508,10 +2510,10 @@ def both.up(+rf: Fa.Flat, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +bs: 
      [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}},
       Li.Hy{4n, Li.Ex.v{2n}, Li.Ex.v{3n}}],
      Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, {==}, (hw, (hle, {==}))),
-   K.le.trans(Nat.mul(16n, Blocks.top0(Bwk.Flat.bs(rf))), Nat.max(Nat.add(c1, 5256n), Nat.mul(16n, Blocks.top0(bs))), Nat.max(Nat.add(c2, 5256n), Nat.mul(16n, Blocks.top0(bs))), ht,
-     max.mono(Nat.add(c1, 5256n), Nat.add(c2, 5256n), Nat.mul(16n, Blocks.top0(bs)), Nat.mul(16n, Blocks.top0(bs)),
-       Li.lin([c1, c2], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5256n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5256n}}, {==}, (hle, {==})),
-       K.le.refl(Nat.mul(16n, Blocks.top0(bs))))))
+   K.le.trans(Nat.mul(Nms.n16(), Blocks.top0(Bwk.Flat.bs(rf))), Nat.max(Nat.add(c1, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))), Nat.max(Nat.add(c2, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))), ht,
+     max.mono(Nat.add(c1, Nms.n5256()), Nat.add(c2, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)), Nat.mul(Nms.n16(), Blocks.top0(bs)),
+       Li.lin([c1, c2], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nms.n5256()}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n5256()}}, {==}, (hle, {==})),
+       K.le.refl(Nat.mul(Nms.n16(), Blocks.top0(bs))))))
 
 def both.leaf(+c: Fl.Code, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +bs: List<&2, Fl.Block>, +u: Nat, +cost: Nat,
   hw: Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c, senv, ke, m)), m, r)), Nat.add(Nat.mul(4n, cost), Rln.Out.w(r)))) ->
@@ -2519,7 +2521,7 @@ def both.leaf(+c: Fl.Code, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +bs:
   (Li.lin([Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c, senv, ke, m)), m, r)), Blocks.w(bs), cost, Rln.Out.w(r)],
      [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.v{3n}}}],
      Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}, {==}, (hw, {==})),
-   As.max.r(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs))))
+   As.max.r(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))))
 
 def both.stuck(+senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +bs: List<&2, Fl.Block>, +u: Nat, +cost: Nat,
   hc: Le(2n, cost)) -> BothBound(Fa.Flat.stuck(bs, u), senv, ke, m, r, bs, cost):
@@ -2541,10 +2543,10 @@ def both.step(+c: Fl.Code, +c0: Fl.Code, +senv: Sl.Env, +se2: Sl.Env, +ke: Nt.Ex
       Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}},
       Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.mul{4n, Li.Ex.v{4n}}}, Li.Ex.mul{4n, Li.Ex.v{5n}}}],
      Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}, {==}, (h1, (hw, (hcw, {==})))),
-   K.le.trans(Nat.mul(16n, Blocks.top0(bs2)), Nat.max(Nat.add(csub, 5256n), Nat.mul(16n, Blocks.top0(bs))), Nat.max(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs))), ht,
-     max.mono(Nat.add(csub, 5256n), Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs)), Nat.mul(16n, Blocks.top0(bs)),
-       Li.lin([csub, cost], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5256n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5256n}}, {==}, (hct, {==})),
-       K.le.refl(Nat.mul(16n, Blocks.top0(bs))))))
+   K.le.trans(Nat.mul(Nms.n16(), Blocks.top0(bs2)), Nat.max(Nat.add(csub, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))), Nat.max(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))), ht,
+     max.mono(Nat.add(csub, Nms.n5256()), Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)), Nat.mul(Nms.n16(), Blocks.top0(bs)),
+       Li.lin([csub, cost], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nms.n5256()}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n5256()}}, {==}, (hct, {==})),
+       K.le.refl(Nat.mul(Nms.n16(), Blocks.top0(bs))))))
 
 def both.stuck.from(+se2: Sl.Env, +ke2: Nt.Exp, +m2: Nat, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +bs: List<&2, Fl.Block>, +bs2: List<&2, Fl.Block>, +u2: Nat, +csub: Nat, +cost: Nat,
   hsub: BothBound(Fa.Flat{Fl.Code.stuck{}, bs2, u2}, se2, ke2, m2, r, bs, csub), hct: Le(csub, cost)) ->
@@ -2552,30 +2554,30 @@ def both.stuck.from(+se2: Sl.Env, +ke2: Nt.Exp, +m2: Nat, +senv: Sl.Env, +ke: Nt
   both.up(Fa.Flat{Fl.Code.stuck{}, bs2, u2}, senv, ke, m, r, bs, csub, cost, hsub, hct)
 
 def both.or.top(+bs: List<&2, Fl.Block>, +bs1: List<&2, Fl.Block>, +bs2: List<&2, Fl.Block>, +ch: Nat, +cm: Nat, +cost: Nat,
-  ht1: Le(Nat.mul(16n, Blocks.top0(bs1)), Nat.max(Nat.add(ch, 5256n), Nat.mul(16n, Blocks.top0(bs)))),
-  ht2: Le(Nat.mul(16n, Blocks.top0(bs2)), Nat.max(Nat.add(cm, 5256n), Nat.mul(16n, Blocks.top0(bs1)))),
+  ht1: Le(Nat.mul(Nms.n16(), Blocks.top0(bs1)), Nat.max(Nat.add(ch, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))),
+  ht2: Le(Nat.mul(Nms.n16(), Blocks.top0(bs2)), Nat.max(Nat.add(cm, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs1)))),
   hch: Le(ch, cost), hcm: Le(cm, cost)) ->
-  Le(Nat.mul(16n, Blocks.top0(bs2)), Nat.max(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs)))):
-  K.le.trans(Nat.mul(16n, Blocks.top0(bs2)), Nat.max(Nat.add(cm, 5256n), Nat.mul(16n, Blocks.top0(bs1))), Nat.max(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs))), ht2,
-    As.max.le(Nat.add(cm, 5256n), Nat.mul(16n, Blocks.top0(bs1)), Nat.max(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs))),
-      K.le.trans(Nat.add(cm, 5256n), Nat.add(cost, 5256n), Nat.max(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs))),
-        Li.lin([cm, cost], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5256n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5256n}}, {==}, (hcm, {==})),
-        As.max.l(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs)))),
-      K.le.trans(Nat.mul(16n, Blocks.top0(bs1)), Nat.max(Nat.add(ch, 5256n), Nat.mul(16n, Blocks.top0(bs))), Nat.max(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs))), ht1,
-        max.mono(Nat.add(ch, 5256n), Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs)), Nat.mul(16n, Blocks.top0(bs)),
-          Li.lin([ch, cost], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5256n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5256n}}, {==}, (hch, {==})),
-          K.le.refl(Nat.mul(16n, Blocks.top0(bs)))))))
+  Le(Nat.mul(Nms.n16(), Blocks.top0(bs2)), Nat.max(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))):
+  K.le.trans(Nat.mul(Nms.n16(), Blocks.top0(bs2)), Nat.max(Nat.add(cm, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs1))), Nat.max(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))), ht2,
+    As.max.le(Nat.add(cm, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs1)), Nat.max(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))),
+      K.le.trans(Nat.add(cm, Nms.n5256()), Nat.add(cost, Nms.n5256()), Nat.max(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))),
+        Li.lin([cm, cost], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nms.n5256()}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n5256()}}, {==}, (hcm, {==})),
+        As.max.l(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))),
+      K.le.trans(Nat.mul(Nms.n16(), Blocks.top0(bs1)), Nat.max(Nat.add(ch, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))), Nat.max(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))), ht1,
+        max.mono(Nat.add(ch, Nms.n5256()), Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)), Nat.mul(Nms.n16(), Blocks.top0(bs)),
+          Li.lin([ch, cost], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nms.n5256()}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n5256()}}, {==}, (hch, {==})),
+          K.le.refl(Nat.mul(Nms.n16(), Blocks.top0(bs)))))))
 
 def both.chain.top(+blk: Fl.Block, +bs0: List<&2, Fl.Block>, +bs: List<&2, Fl.Block>, +bs2: List<&2, Fl.Block>, +bf: Nat, +csub: Nat, +cost: Nat,
-  hbt: Le(Nat.mul(16n, Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(blk))), Blocks.top0(bs0))), Nat.max(Nat.add(bf, 5256n), Nat.mul(16n, Blocks.top0(bs)))),
-  hrt: Le(Nat.mul(16n, Blocks.top0(bs2)), Nat.max(Nat.add(csub, 5256n), Nat.mul(16n, Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(blk))), Blocks.top0(bs0))))),
+  hbt: Le(Nat.mul(Nms.n16(), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(blk))), Blocks.top0(bs0))), Nat.max(Nat.add(bf, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))),
+  hrt: Le(Nat.mul(Nms.n16(), Blocks.top0(bs2)), Nat.max(Nat.add(csub, Nms.n5256()), Nat.mul(Nms.n16(), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(blk))), Blocks.top0(bs0))))),
   hbf: Le(bf, cost), hcs: Le(csub, cost)) ->
-  Le(Nat.mul(16n, Blocks.top0(bs2)), Nat.max(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs)))):
+  Le(Nat.mul(Nms.n16(), Blocks.top0(bs2)), Nat.max(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))):
   both.or.top(bs, Con{blk, bs0}, bs2, bf, csub, cost, hbt, hrt, hbf, hcs)
 
 def both.chain.stuck(+blk: Fl.Block, +bs0: List<&2, Fl.Block>, +se2: Sl.Env, +ke2: Nt.Exp, +m2: Nat, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +bs: List<&2, Fl.Block>, +bs2: List<&2, Fl.Block>, +u2: Nat, +bf: Nat, +csub: Nat, +cost: Nat,
   hbw: Le(Nat.add(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(blk))), Blocks.w(bs0)), Nat.add(Nat.mul(4n, bf), Blocks.w(bs))),
-  hbt: Le(Nat.mul(16n, Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(blk))), Blocks.top0(bs0))), Nat.max(Nat.add(bf, 5256n), Nat.mul(16n, Blocks.top0(bs)))),
+  hbt: Le(Nat.mul(Nms.n16(), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(blk))), Blocks.top0(bs0))), Nat.max(Nat.add(bf, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))),
   hsub: BothBound(Fa.Flat{Fl.Code.stuck{}, bs2, u2}, se2, ke2, m2, r, Con{blk, bs0}, csub),
   hcw: Le(Nat.add(Nat.mul(4n, bf), Nat.mul(4n, csub)), Nat.mul(4n, cost)),
   hbf: Le(bf, cost), hcs: Le(csub, cost)) ->
@@ -2591,7 +2593,7 @@ def both.chain.stuck(+blk: Fl.Block, +bs0: List<&2, Fl.Block>, +se2: Sl.Env, +ke
 def both.chain.step(+c: Fl.Code, +c0: Fl.Code, +blk: Fl.Block, +bs0: List<&2, Fl.Block>, +se2: Sl.Env, +ke2: Nt.Exp, +m2: Nat, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +bs: List<&2, Fl.Block>, +bs2: List<&2, Fl.Block>, +u2: Nat, +addw: Nat, +bf: Nat, +csub: Nat, +cost: Nat,
   h1: Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c, senv, ke, m)), m, r)), Nat.add(addw, Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c0, se2, ke2, m2)), m2, r)))),
   hbw: Le(Nat.add(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(blk))), Blocks.w(bs0)), Nat.add(Nat.mul(4n, bf), Blocks.w(bs))),
-  hbt: Le(Nat.mul(16n, Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(blk))), Blocks.top0(bs0))), Nat.max(Nat.add(bf, 5256n), Nat.mul(16n, Blocks.top0(bs)))),
+  hbt: Le(Nat.mul(Nms.n16(), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(blk))), Blocks.top0(bs0))), Nat.max(Nat.add(bf, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))),
   hsub: BothBound(Fa.Flat{c0, bs2, u2}, se2, ke2, m2, r, Con{blk, bs0}, csub),
   hcw: Le(Nat.add(addw, Nat.add(Nat.mul(4n, bf), Nat.mul(4n, csub))), Nat.mul(4n, cost)),
   hbf: Le(bf, cost), hcs: Le(csub, cost)) ->
@@ -2609,7 +2611,7 @@ def both.chain.step(+c: Fl.Code, +c0: Fl.Code, +blk: Fl.Block, +bs0: List<&2, Fl
 def both.hold.nil(+rf: Fa.Flat, +blk: Fl.Block, +bs0: List<&2, Fl.Block>,
   +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +bs: List<&2, Fl.Block>, +bf: Nat, +c0: Nat, +cost0: Nat,
   hbw: Le(Nat.add(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(blk))), Blocks.w(bs0)), Nat.add(Nat.mul(4n, bf), Blocks.w(bs))),
-  hbt: Le(Nat.mul(16n, Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(blk))), Blocks.top0(bs0))), Nat.max(Nat.add(bf, 5256n), Nat.mul(16n, Blocks.top0(bs)))),
+  hbt: Le(Nat.mul(Nms.n16(), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(blk))), Blocks.top0(bs0))), Nat.max(Nat.add(bf, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))),
   hr0: BothBound(rf, senv, ke, m, r, Con{blk, bs0}, c0),
   hcw0: Le(Nat.add(Nat.mul(4n, bf), Nat.mul(4n, c0)), Nat.mul(4n, cost0)),
   hbf0: Le(bf, cost0), hc00: Le(c0, cost0)) ->
@@ -2757,16 +2759,16 @@ def mode.step(md: Mode, +c: Fl.Code, +c0: Fl.Code, +senv: Sl.Env, +se2: Sl.Env, 
   hw_step: Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c, senv, ke, m)), m, r)), Nat.add(addw, Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c0, se2, ke, Nat.add(dm, m))), Nat.add(dm, m), r)))),
   hsub: Mode.Bound(md, Fa.Flat{c0, bs2, u2}, se2, ke, Nat.add(dm, m), r, bs, csub),
   +hcost: Le(Nat.add(Mode.pick(md, dtop, dboth), csub), cost),
-  hd: Le(Nat.mul(16n, d), 64n),
-  htop: Le(Nat.mul(16n, dm), dtop),
+  hd: Le(Nat.mul(Nms.n16(), d), Nms.n64()),
+  htop: Le(Nat.mul(Nms.n16(), dm), dtop),
   hboth: Le(addw, Nat.mul(4n, dboth))) ->
   Mode.Bound(md, Fa.Flat{c, bs2, u2}, senv, ke, m, r, bs, cost):
   match md hsub hcost:
     case Mode.top{} hs hc:
       self.top.step(c, senv, ke, m, r, d, dm, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c0, se2, ke, Nat.add(dm, m))), Nat.add(dm, m), r)), csub, cost, ht_step, hs,
-        Li.lin([d, cost], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.k{64n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{64n}}, {==}, (hd, {==})),
-        Li.lin([dm, dtop, csub, cost], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.v{2n}}, Li.Ex.v{3n}, {==}, (htop, (hc, {==}))))
+        Li.lin([d, cost], [Li.Hy{1n, Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.k{Nms.n64()}}], Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}, {==}, (hd, {==})),
+        Li.lin([dm, dtop, csub, cost], [Li.Hy{1n, Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
+          Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.v{2n}}, Li.Ex.v{3n}, {==}, (htop, (hc, {==}))))
     case Mode.both{} hs +hc:
       both.step(c, c0, senv, se2, ke, m, Nat.add(dm, m), r, bs, bs2, u2, addw, csub, cost, hw_step, hs,
         Li.lin([addw, dboth, csub, cost], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{4n, Li.Ex.v{1n}}}, Li.Hy{4n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
@@ -2776,13 +2778,13 @@ def mode.step(md: Mode, +c: Fl.Code, +c0: Fl.Code, +senv: Sl.Env, +se2: Sl.Env, 
 def mode.leaf(md: Mode, +c: Fl.Code, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +bs: List<&2, Fl.Block>, +u: Nat, +d: Nat, +w0: Nat, +cost: Nat,
   ht: Le(Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c, senv, ke, m)), m, r)), Nat.max(Nat.add(d, m), Rto.Out.top(r))),
   hw: Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c, senv, ke, m)), m, r)), Nat.add(w0, Rln.Out.w(r))),
-  hd: Le(Nat.mul(16n, d), 64n),
+  hd: Le(Nat.mul(Nms.n16(), d), Nms.n64()),
   hwc: Le(w0, Nat.mul(4n, cost))) ->
   Mode.Bound(md, Fa.Flat{c, bs, u}, senv, ke, m, r, bs, cost):
   match md:
     case Mode.top{}:
       self.top.leaf(c, senv, ke, m, r, d, cost, ht,
-        Li.lin([d, cost], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.k{64n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{64n}}, {==}, (hd, {==})))
+        Li.lin([d, cost], [Li.Hy{1n, Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.k{Nms.n64()}}], Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}, {==}, (hd, {==})))
     case Mode.both{}:
       both.leaf(c, senv, ke, m, r, bs, u, cost,
         Li.lin([Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c, senv, ke, m)), m, r)), w0, cost, Rln.Out.w(r)],
@@ -2801,7 +2803,7 @@ def fun.of.zero.top(+f: Nt.Fn, +n: Nat, +c: Nt.Ins) ->
   Rto.out.body.top(Cd.Ins.code(c, n, Cd.Out{0, n, Nil{}}), f, n)
 
 def gen.fun.w(g: Sl.Gen, +f: Nt.Fn, +nw: Nat) ->
-  Le(Rln.Body.len(Cd.Fun.body(Sl.Gen.fun(g, f, nw))), Nat.add(45n, Nat.add(Nat.mul(8n, nw), Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}}))))):
+  Le(Rln.Body.len(Cd.Fun.body(Sl.Gen.fun(g, f, nw))), Nat.add(Nms.n45(), Nat.add(Nat.mul(8n, nw), Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}}))))):
   match g:
     case Sl.Gen{+gc, +gm}: fun.of.w(gm, f, nw, gc)
 
@@ -2826,39 +2828,39 @@ def block.both.fun(+fn: Nt.Fn, +w: Fl.Way, +nb: Nat, +rf: Fa.Flat, +senv: Sl.Env
   +hfc3 = Bwk.fun.cost.x3(nw, x1, x2, x3)
   +hw_out : Le(Nat.add(Rln.Body.len(Cd.Fun.body(Sl.Gen.fun(g, fn, nw))), Blocks.w(Bwk.Flat.bs(rf))), Nat.add(Nat.mul(4n, fc), Blocks.w(bs))) =
     Li.lin([Rln.Body.len(Cd.Fun.body(Sl.Gen.fun(g, fn, nw))), Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), Blocks.w(Bwk.Flat.bs(rf)), nw, x1, fc, Blocks.w(bs)],
-      [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{45n}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{3n}}, Li.Ex.v{1n}}}},
+      [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n45()}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{3n}}, Li.Ex.v{1n}}}},
        Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{6n}}}},
-       Li.Hy{4n, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.v{4n}}}, Li.Ex.v{5n}}],
+       Li.Hy{4n, Li.Ex.add{Li.Ex.k{Nms.n42()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.v{4n}}}, Li.Ex.v{5n}}],
       Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{5n}}, Li.Ex.v{6n}}, {==}, (hlen, (hbw, (hfc1, {==}))))
-  +ht_self : Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}}))), Nat.add(fc, 5256n)) =
-    K.le.trans(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}}))),
-      Nat.max(Nat.add(Nat.mul(16n, nw), Nat.add(x3, 64n)), Nat.mul(16n, nw)), Nat.add(fc, 5256n), ht,
-      As.max.le(Nat.add(Nat.mul(16n, nw), Nat.add(x3, 64n)), Nat.mul(16n, nw), Nat.add(fc, 5256n),
-        Li.lin([nw, x3, fc], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{4n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{5000n}}}],
-          Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{64n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{5256n}}, {==}, (hnw, (hfc3, {==}))),
-        Li.lin([nw, fc], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{4n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5256n}}, {==}, (hnw, {==}))))
-  +ht_body : Le(Nat.mul(16n, Rto.Body.top(Cd.Fun.body(Sl.Gen.fun(g, fn, nw)))), Nat.add(fc, 5256n)) =
-    K.le.trans(Nat.mul(16n, Rto.Body.top(Cd.Fun.body(Sl.Gen.fun(g, fn, nw)))),
-      Nat.mul(16n, Nat.max(2n+nw, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})))), Nat.add(fc, 5256n),
+  +ht_self : Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}}))), Nat.add(fc, Nms.n5256())) =
+    K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}}))),
+      Nat.max(Nat.add(Nat.mul(Nms.n16(), nw), Nat.add(x3, Nms.n64())), Nat.mul(Nms.n16(), nw)), Nat.add(fc, Nms.n5256()), ht,
+      As.max.le(Nat.add(Nat.mul(Nms.n16(), nw), Nat.add(x3, Nms.n64())), Nat.mul(Nms.n16(), nw), Nat.add(fc, Nms.n5256()),
+        Li.lin([nw, x3, fc], [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.k{4n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nms.n5000()}}}],
+          Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nms.n5256()}}, {==}, (hnw, (hfc3, {==}))),
+        Li.lin([nw, fc], [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.k{4n}}], Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n5256()}}, {==}, (hnw, {==}))))
+  +ht_body : Le(Nat.mul(Nms.n16(), Rto.Body.top(Cd.Fun.body(Sl.Gen.fun(g, fn, nw)))), Nat.add(fc, Nms.n5256())) =
+    K.le.trans(Nat.mul(Nms.n16(), Rto.Body.top(Cd.Fun.body(Sl.Gen.fun(g, fn, nw)))),
+      Nat.mul(Nms.n16(), Nat.max(2n+nw, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})))), Nat.add(fc, Nms.n5256()),
       Li.lin([Rto.Body.top(Cd.Fun.body(Sl.Gen.fun(g, fn, nw))), Nat.max(2n+nw, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})))],
-        [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.mul{16n, Li.Ex.v{1n}}, {==}, (htop, {==})),
-      mul16.max.le(2n+nw, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), Nat.add(fc, 5256n),
-        Li.lin([nw, fc], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{4n}}], Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5256n}}, {==}, (hnw, {==})),
+        [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, {==}, (htop, {==})),
+      mul16.max.le(2n+nw, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), Nat.add(fc, Nms.n5256()),
+        Li.lin([nw, fc], [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.k{4n}}], Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n5256()}}, {==}, (hnw, {==})),
         ht_self))
-  +ht_bs : Le(Nat.mul(16n, Blocks.top0(Bwk.Flat.bs(rf))), Nat.max(Nat.add(fc, 5256n), Nat.mul(16n, Blocks.top0(bs)))) =
-    K.le.trans(Nat.mul(16n, Blocks.top0(Bwk.Flat.bs(rf))), Nat.max(Nat.add(x1, 5256n), Nat.mul(16n, Blocks.top0(bs))), Nat.max(Nat.add(fc, 5256n), Nat.mul(16n, Blocks.top0(bs))), hbt,
-      max.mono(Nat.add(x1, 5256n), Nat.add(fc, 5256n), Nat.mul(16n, Blocks.top0(bs)), Nat.mul(16n, Blocks.top0(bs)),
-        Li.lin([nw, x1, fc], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}],
-          Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5256n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{5256n}}, {==}, (hfc1, {==})),
-        K.le.refl(Nat.mul(16n, Blocks.top0(bs)))))
-  +ht_out : Le(Nat.mul(16n, Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Gen.fun(g, fn, nw))), Blocks.top0(Bwk.Flat.bs(rf)))), Nat.max(Nat.add(fc, 5256n), Nat.mul(16n, Blocks.top0(bs)))) =
-    mul16.max.le(Rto.Body.top(Cd.Fun.body(Sl.Gen.fun(g, fn, nw))), Blocks.top0(Bwk.Flat.bs(rf)), Nat.max(Nat.add(fc, 5256n), Nat.mul(16n, Blocks.top0(bs))),
-      K.le.trans(Nat.mul(16n, Rto.Body.top(Cd.Fun.body(Sl.Gen.fun(g, fn, nw)))), Nat.add(fc, 5256n), Nat.max(Nat.add(fc, 5256n), Nat.mul(16n, Blocks.top0(bs))),
-        ht_body, As.max.l(Nat.add(fc, 5256n), Nat.mul(16n, Blocks.top0(bs)))),
+  +ht_bs : Le(Nat.mul(Nms.n16(), Blocks.top0(Bwk.Flat.bs(rf))), Nat.max(Nat.add(fc, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))) =
+    K.le.trans(Nat.mul(Nms.n16(), Blocks.top0(Bwk.Flat.bs(rf))), Nat.max(Nat.add(x1, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))), Nat.max(Nat.add(fc, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))), hbt,
+      max.mono(Nat.add(x1, Nms.n5256()), Nat.add(fc, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)), Nat.mul(Nms.n16(), Blocks.top0(bs)),
+        Li.lin([nw, x1, fc], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n42()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}],
+          Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n5256()}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nms.n5256()}}, {==}, (hfc1, {==})),
+        K.le.refl(Nat.mul(Nms.n16(), Blocks.top0(bs)))))
+  +ht_out : Le(Nat.mul(Nms.n16(), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Gen.fun(g, fn, nw))), Blocks.top0(Bwk.Flat.bs(rf)))), Nat.max(Nat.add(fc, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))) =
+    mul16.max.le(Rto.Body.top(Cd.Fun.body(Sl.Gen.fun(g, fn, nw))), Blocks.top0(Bwk.Flat.bs(rf)), Nat.max(Nat.add(fc, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))),
+      K.le.trans(Nat.mul(Nms.n16(), Rto.Body.top(Cd.Fun.body(Sl.Gen.fun(g, fn, nw)))), Nat.add(fc, Nms.n5256()), Nat.max(Nat.add(fc, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))),
+        ht_body, As.max.l(Nat.add(fc, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))),
       ht_bs)
   %Equal.sym(Nt.Fun, Sl.Block.fun(Fl.Block{fn, w, nb, Bwk.Flat.c(rf)}), Sl.Gen.fun(g, fn, nw), efun) :
     K.P2(Le(Nat.add(Rln.Body.len(Cd.Fun.body(_)), Blocks.w(Bwk.Flat.bs(rf))), Nat.add(Nat.mul(4n, fc), Blocks.w(bs))),
-         Le(Nat.mul(16n, Nat.max(Rto.Body.top(Cd.Fun.body(_)), Blocks.top0(Bwk.Flat.bs(rf)))), Nat.max(Nat.add(fc, 5256n), Nat.mul(16n, Blocks.top0(bs)))))
+         Le(Nat.mul(Nms.n16(), Nat.max(Rto.Body.top(Cd.Fun.body(_)), Blocks.top0(Bwk.Flat.bs(rf)))), Nat.max(Nat.add(fc, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))))
   (hw_out, ht_out)
 
 def block.both.zero.simple(+fn: Nt.Fn, +w: Fl.Way, +nb: Nat, +c: Fl.Code, +ins: Nt.Ins, +senv: Sl.Env, +ke: Nt.Exp, +nw: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +cost: Nat, +wb: Nat,
@@ -2869,22 +2871,22 @@ def block.both.zero.simple(+fn: Nt.Fn, +w: Fl.Way, +nb: Nat, +c: Fl.Code, +ins: 
   BlockBound(fn, w, nb, Fa.Flat{c, bs, u}, bs, cost):
   %Equal.sym(Nt.Fun, Sl.Block.fun(Fl.Block{fn, w, nb, c}), Sl.Fun.of(0n, fn, nw, ins), efun) :
     K.P2(Le(Nat.add(Rln.Body.len(Cd.Fun.body(_)), Blocks.w(bs)), Nat.add(Nat.mul(4n, cost), Blocks.w(bs))),
-         Le(Nat.mul(16n, Nat.max(Rto.Body.top(Cd.Fun.body(_)), Blocks.top0(bs))), Nat.max(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs)))))
+         Le(Nat.mul(Nms.n16(), Nat.max(Rto.Body.top(Cd.Fun.body(_)), Blocks.top0(bs))), Nat.max(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))))
   %Equal.sym(Nat, Rln.Body.len(Cd.Fun.body(Sl.Fun.of(0n, fn, nw, ins))), 1n+Rln.Out.w(Cd.Ins.code(ins, nw, Cd.Out{0, nw, Nil{}})), fun.of.zero.w(fn, nw, ins)) :
     K.P2(Le(Nat.add(_, Blocks.w(bs)), Nat.add(Nat.mul(4n, cost), Blocks.w(bs))),
-         Le(Nat.mul(16n, Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Fun.of(0n, fn, nw, ins))), Blocks.top0(bs))), Nat.max(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs)))))
+         Le(Nat.mul(Nms.n16(), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Fun.of(0n, fn, nw, ins))), Blocks.top0(bs))), Nat.max(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))))
   %Equal.sym(Nat, Rto.Body.top(Cd.Fun.body(Sl.Fun.of(0n, fn, nw, ins))), Rto.Out.top(Cd.Ins.code(ins, nw, Cd.Out{0, nw, Nil{}})), fun.of.zero.top(fn, nw, ins)) :
     K.P2(Le(Nat.add(1n+Rln.Out.w(Cd.Ins.code(ins, nw, Cd.Out{0, nw, Nil{}})), Blocks.w(bs)), Nat.add(Nat.mul(4n, cost), Blocks.w(bs))),
-         Le(Nat.mul(16n, Nat.max(_, Blocks.top0(bs))), Nat.max(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs)))))
+         Le(Nat.mul(Nms.n16(), Nat.max(_, Blocks.top0(bs))), Nat.max(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))))
   (Li.lin([Rln.Out.w(Cd.Ins.code(ins, nw, Cd.Out{0, nw, Nil{}})), wb, cost, Blocks.w(bs)],
      [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.mul{4n, Li.Ex.v{2n}}}],
      Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.v{3n}}, {==}, (hw, (hwb, {==}))),
-   mul16.max.le(Rto.Out.top(Cd.Ins.code(ins, nw, Cd.Out{0, nw, Nil{}})), Blocks.top0(bs), Nat.max(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs))),
-     K.le.trans(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(ins, nw, Cd.Out{0, nw, Nil{}}))), Nat.add(cost, 5256n), Nat.max(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs))),
-       Li.lin([Rto.Out.top(Cd.Ins.code(ins, nw, Cd.Out{0, nw, Nil{}})), cost], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{8n}}],
-         Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5256n}}, {==}, (ht, {==})),
-       As.max.l(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs)))),
-     As.max.r(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs)))))
+   mul16.max.le(Rto.Out.top(Cd.Ins.code(ins, nw, Cd.Out{0, nw, Nil{}})), Blocks.top0(bs), Nat.max(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))),
+     K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(ins, nw, Cd.Out{0, nw, Nil{}}))), Nat.add(cost, Nms.n5256()), Nat.max(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))),
+       Li.lin([Rto.Out.top(Cd.Ins.code(ins, nw, Cd.Out{0, nw, Nil{}})), cost], [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.k{8n}}],
+         Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n5256()}}, {==}, (ht, {==})),
+       As.max.l(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))),
+     As.max.r(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)))))
 
 def block.both(f: Cd0.Code, +o: Fa.Place, +fn: Nt.Fn, +w: Fl.Way, +nb: Nat, +fenv: Fa.Env(), +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat,
   +senv: Sl.Env, +ke: Nt.Exp, +nw: Nat, +kn: List<&2, By.Know>, +kf: Nat, +x1: Nat, +x2: Nat, +x3: Nat,
@@ -2908,10 +2910,10 @@ def block.both(f: Cd0.Code, +o: Fa.Place, +fn: Nt.Fn, +w: Fl.Way, +nb: Nat, +fen
                K.and.i(Simple(e2), Simple(ke) && True{}, atom.simple(senv, Fa.Atom.flat(fenv, p), hs), K.and.i(Simple(ke), True{}, hke, {==})))
       block.both.zero.simple(fn, w, nb, Fl.Code.apply{t, Fa.Atom.flat(fenv, ff), Fa.Atom.flat(fenv, p)},
         Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.apply(t)}, es}, senv, ke, nw, bs, u,
-        Nat.add(13n, Nat.add(kf, Nat.add(By.Atom.price(ff, kn, 1n), By.Atom.price(p, kn, 1n)))), 28n, ef,
+        Nat.add(13n, Nat.add(kf, Nat.add(By.Atom.price(ff, kn, 1n), By.Atom.price(p, kn, 1n)))), Nms.n28(), ef,
         jump.put.w(es, Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.apply(t)}}, 0n, nw, Cd.Out{0, nw, Nil{}}, hes),
         Li.lin([kf, By.Atom.price(ff, kn, 1n), By.Atom.price(p, kn, 1n)], [Li.Hy{4n, Li.Ex.k{2n}, Li.Ex.v{0n}}],
-          Li.Ex.k{29n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}, {==}, (hkf, {==})),
+          Li.Ex.k{Nms.n29()}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}, {==}, (hkf, {==})),
         K.le.trans(Rto.Out.top(Cd.Jump.put(es, Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.apply(t)}}, 0n, nw, Cd.Out{0, nw, Nil{}})), Nat.max(2n+nw, nw), 8n,
           jump.put.top(es, Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.apply(t)}}, 0n, nw, Cd.Out{0, nw, Nil{}}, hes),
           As.max.le(2n+nw, nw, 8n,
@@ -2924,11 +2926,11 @@ def block.both(f: Cd0.Code, +o: Fa.Place, +fn: Nt.Fn, +w: Fl.Way, +nb: Nat, +fen
       +hea = atom.simple(senv, Fa.Atom.flat(fenv, a), hs)
       block.both.zero.simple(fn, w, nb, Fl.Code.app{q, Fa.Atom.flat(fenv, ff), Fa.Atom.flat(fenv, a)},
         Sl.Ins.app(q, ef0, ea0, ke), senv, ke, nw, bs, u,
-        Nat.add(By.Two(q, 42n, 50n), Nat.add(kf, Nat.add(Nat.mul(5n, By.Atom.price(ff, kn, 1n)), By.Atom.price(a, kn, 1n)))), 106n, ef,
+        Nat.add(By.Two(q, Nms.n42(), Nms.n50()), Nat.add(kf, Nat.add(Nat.mul(5n, By.Atom.price(ff, kn, 1n)), By.Atom.price(a, kn, 1n)))), Nms.n106(), ef,
         ins.app.w(q, ef0, ea0, ke, nw, Cd.Out{0, nw, Nil{}}, hef, hea, hke),
-        Li.lin([By.Two(q, 42n, 50n), kf, By.Atom.price(ff, kn, 1n), By.Atom.price(a, kn, 1n)],
-          [Li.Hy{4n, Li.Ex.k{42n}, Li.Ex.v{0n}}, Li.Hy{4n, Li.Ex.k{2n}, Li.Ex.v{1n}}],
-          Li.Ex.k{107n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{2n}}, Li.Ex.v{3n}}}}}, {==}, (Bwk.two.ge(q, 42n, 50n, {==}), (hkf, {==}))),
+        Li.lin([By.Two(q, Nms.n42(), Nms.n50()), kf, By.Atom.price(ff, kn, 1n), By.Atom.price(a, kn, 1n)],
+          [Li.Hy{4n, Li.Ex.k{Nms.n42()}, Li.Ex.v{0n}}, Li.Hy{4n, Li.Ex.k{2n}, Li.Ex.v{1n}}],
+          Li.Ex.k{Nms.n107()}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{2n}}, Li.Ex.v{3n}}}}}, {==}, (Bwk.two.ge(q, Nms.n42(), Nms.n50(), {==}), (hkf, {==}))),
         K.le.trans(Rto.Out.top(Cd.Ins.code(Sl.Ins.app(q, ef0, ea0, ke), nw, Cd.Out{0, nw, Nil{}})), Nat.max(2n+nw, nw), 8n,
           ins.app.top(q, ef0, ea0, ke, nw, Cd.Out{0, nw, Nil{}}, hef, hea, hke),
           As.max.le(2n+nw, nw, 8n,
@@ -2942,13 +2944,13 @@ def block.both(f: Cd0.Code, +o: Fa.Place, +fn: Nt.Fn, +w: Fl.Way, +nb: Nat, +fen
       +if_ins : Nt.Ins = Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{nw}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{nw}, ke)}
       +o_if = Cd.Ins.code(if_ins, 1n+nw, Cd.Out{0, nw, Nil{}})
       +o_call = Cd.Call.put(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.min()}}, Cd.Word32.k{0}}, nw, 0n, nw, o_if)
-      +hw_if : Le(Rln.Out.w(o_if), 64n) =
-        ins.if.simple.w(Nt.Test.none{}, Nt.Exp.loc{nw}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{nw}, ke), 1n+nw, Cd.Out{0, nw, Nil{}}, 6n, 36n, {==}, {==},
+      +hw_if : Le(Rln.Out.w(o_if), Nms.n64()) =
+        ins.if.simple.w(Nt.Test.none{}, Nt.Exp.loc{nw}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{nw}, ke), 1n+nw, Cd.Out{0, nw, Nil{}}, 6n, Nms.n36(), {==}, {==},
           +q => ins.stuck.w(1n+nw, q), ins.give.w(Nt.Exp.loc{nw}, ke, 1n+nw, Cd.Out{0, nw, Nil{}}, {==}, hke))
-      +hw_call : Le(Rln.Out.w(o_call), 86n) =
+      +hw_call : Le(Rln.Out.w(o_call), Nms.n86()) =
         Li.lin([Rln.Out.w(o_call), Rln.Out.w(o_if)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{22n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{64n}}],
-          Li.Ex.v{0n}, Li.Ex.k{86n}, {==}, (call.put.w(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.min()}}, Cd.Word32.k{0}}, nw, 0n, nw, o_if, hes), (hw_if, {==})))
+          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n22()}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}],
+          Li.Ex.v{0n}, Li.Ex.k{Nms.n86()}, {==}, (call.put.w(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.min()}}, Cd.Word32.k{0}}, nw, 0n, nw, o_if, hes), (hw_if, {==})))
       +ht_if : Le(Rto.Out.top(o_if), 8n) =
         K.le.trans(Rto.Out.top(o_if), Nat.max(Nat.max(2n+nw, Nat.max(0n, 3n+nw)), nw), 8n,
           ins.if.simple.top(Nt.Test.none{}, Nt.Exp.loc{nw}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{nw}, ke), 1n+nw, Cd.Out{0, nw, Nil{}}, 0n, 3n+nw, {==}, {==},
@@ -2969,9 +2971,9 @@ def block.both(f: Cd0.Code, +o: Fa.Place, +fn: Nt.Fn, +w: Fl.Way, +nb: Nat, +fen
             ht_if))
       block.both.zero.simple(fn, w, nb, Fl.Code.min{Fa.Atom.flat(fenv, a), Fa.Atom.flat(fenv, b)},
         Nt.Ins.call{Sl.Rt.min(), es, if_ins}, senv, ke, nw, bs, u,
-        Nat.add(36n, Nat.add(Nat.mul(2n, kf), Nat.add(By.Atom.price(a, kn, 1n), By.Atom.price(b, kn, 1n)))), 86n, ef, hw_call,
+        Nat.add(Nms.n36(), Nat.add(Nat.mul(2n, kf), Nat.add(By.Atom.price(a, kn, 1n), By.Atom.price(b, kn, 1n)))), Nms.n86(), ef, hw_call,
         Li.lin([kf, By.Atom.price(a, kn, 1n), By.Atom.price(b, kn, 1n)], [Li.Hy{8n, Li.Ex.k{2n}, Li.Ex.v{0n}}],
-          Li.Ex.k{87n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{36n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}, {==}, (hkf, {==})),
+          Li.Ex.k{Nms.n87()}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{Nms.n36()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}, {==}, (hkf, {==})),
         ht_call),
     +a => +b => +c => +e => +as => ef3 => _ => _ =>
       block.both.zero.simple(fn, w, nb, Fl.Code.stuck{}, Sl.Ins.stuck(), senv, ke, nw, bs, u, 13n, 6n, ef3,
@@ -2988,14 +2990,14 @@ def held.env.len(n: Nat, +x: Nt.Exp, +l: Nat, +i: Nat) ->
     case 0n: {==}
     case 1n+(+p): Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Nt.Exp, Sl.Exp.loads(p, l, i)), p, Bwk.exp.loads.len(p, l, i))
 
-def held.env.simple(n: Nat, +x: Nt.Exp, +l: Nat, +i: Nat, hx: {Simple(x) == True{} : Bool}, +hle: Le(Nat.add(n, i), 1000n)) ->
+def held.env.simple(n: Nat, +x: Nt.Exp, +l: Nat, +i: Nat, hx: {Simple(x) == True{} : Bool}, +hle: Le(Nat.add(n, i), Nms.n1000())) ->
   {ExpsSimple(Sl.Held.env(n, x, l, i)) == True{} : Bool}:
   match n hle:
     case 0n _: {==}
     case 1n+(+p) h0:
-      +hp : Le(Nat.add(p, i), 1000n) =
-        Li.lin([p, i], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.k{1000n}}],
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.k{1000n}, {==}, (h0, {==}))
+      +hp : Le(Nat.add(p, i), Nms.n1000()) =
+        Li.lin([p, i], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.k{Nms.n1000()}}],
+          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.k{Nms.n1000()}, {==}, (h0, {==}))
       K.and.i(Simple(x), ExpsSimple(Sl.Exp.loads(p, l, i)), hx, exp.loads.simple(p, l, i, hp))
 
 def env.of.n(+es: List<&2, Nt.Exp>) -> {Bwk.Env.n(Sl.Env.of(es)) == List.length(&2, Nt.Exp, es) : Nat}:
@@ -3012,7 +3014,7 @@ def mode.call(md: Mode, fit: Maybe<&2, List<&2, Fl.Atom>>, +ds: List<&2, Bool>, 
   efit: {Fa.Atoms.fit(ds, as) == fit : Maybe<&2, List<&2, Fl.Atom>>},
   +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +bs: List<&2, Fl.Block>, +u: Nat, +cost: Nat,
   +hs: {ExpsSimple(Env.es(senv)) == True{} : Bool}, +hke: {Simple(ke) == True{} : Bool},
-  hc: Le(Nat.add(Mode.pick(md, 0n, 20n), Nat.mul(Mode.pick(md, 16n, 31n), List.length(&2, Fl.Atom, as))), Nat.mul(Mode.pick(md, 1n, 4n), cost))) ->
+  hc: Le(Nat.add(Mode.pick(md, 0n, Nms.n20()), Nat.mul(Mode.pick(md, Nms.n16(), Nms.n31()), List.length(&2, Fl.Atom, as))), Nat.mul(Mode.pick(md, 1n, 4n), cost))) ->
   Mode.Bound(md, Fa.Flat{Fa.Call.code(fit, fn, as, n), bs, u}, senv, ke, m, r, bs, cost):
   match md fit efit hc:
     case Mode.top{} Some{+xs} _ _:
@@ -3020,7 +3022,7 @@ def mode.call(md: Mode, fit: Maybe<&2, List<&2, Fl.Atom>>, +ds: List<&2, Bool>, 
       +hes = exps.simple.app(Sl.Atom.exps(senv, xs), [ke], atoms.simple(senv, xs, hs), K.and.i(Simple(ke), True{}, hke, {==}))
       self.top.leaf(Fl.Code.jump{Nt.Fn.call(fn), xs}, senv, ke, m, r, 2n, cost,
         jump.put.top(es, Cd.Word32.fn{Nt.Fn.call(fn)}, 0n, m, r, hes),
-        Li.lin([cost], Nil{}, Li.Ex.k{32n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{64n}}, {==}, {==}))
+        Li.lin([cost], Nil{}, Li.Ex.k{Nms.n32()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nms.n64()}}, {==}, {==}))
     case Mode.both{} Some{+xs} eqxs hc0:
       +es : List<&2, Nt.Exp> = List.append(&2, Nt.Exp, Sl.Atom.exps(senv, xs), [ke])
       +hes = exps.simple.app(Sl.Atom.exps(senv, xs), [ke], atoms.simple(senv, xs, hs), K.and.i(Simple(ke), True{}, hke, {==}))
@@ -3035,7 +3037,7 @@ def mode.call(md: Mode, fit: Maybe<&2, List<&2, Fl.Atom>>, +ds: List<&2, Bool>, 
         Li.lin([Rln.Out.w(Cd.Jump.put(es, Cd.Word32.fn{Nt.Fn.call(fn)}, 0n, m, r)), List.length(&2, Fl.Atom, xs), List.length(&2, Fl.Atom, as), cost, Rln.Out.w(r)],
           [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1n}}}, Li.Ex.v{4n}}}},
            Li.Hy{8n, Li.Ex.v{1n}, Li.Ex.v{2n}},
-           Li.Hy{1n, Li.Ex.add{Li.Ex.k{20n}, Li.Ex.mul{31n, Li.Ex.v{2n}}}, Li.Ex.mul{4n, Li.Ex.v{3n}}}],
+           Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n20()}, Li.Ex.mul{Nms.n31(), Li.Ex.v{2n}}}, Li.Ex.mul{4n, Li.Ex.v{3n}}}],
           Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.v{4n}}, {==},
           (hj, (atoms.fit.len(ds, as, xs, eqxs), (hc0, {==})))))
     case Mode.top{} None{} _ hc0:
@@ -3044,18 +3046,18 @@ def mode.call(md: Mode, fit: Maybe<&2, List<&2, Fl.Atom>>, +ds: List<&2, Bool>, 
           jump.put.top([Sl.Atom.exp(se2, p), ke], Cd.Word32.fn{Nt.Fn.tree(fn)}, 0n, m2, r,
             K.and.i(Simple(Sl.Atom.exp(se2, p)), Simple(ke) && True{}, atom.simple(se2, p, hs2), K.and.i(Simple(ke), True{}, hke, {==}))))
       self.top.leaf(Fa.Atoms.list(as, n, p => _ => Fl.Code.jump{Nt.Fn.tree(fn), [p]}), senv, ke, m, r, Nat.add(List.length(&2, Fl.Atom, as), 2n), cost, ht,
-        Li.lin([List.length(&2, Fl.Atom, as), cost], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{64n}}, {==},
-          ((%Equal.sym(Nat, Nat.mul(1n, cost), Nat.add(cost, 0n), {==}) : Le(Nat.mul(16n, List.length(&2, Fl.Atom, as)), _); hc0), {==})))
+        Li.lin([List.length(&2, Fl.Atom, as), cost], [Li.Hy{1n, Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}],
+          Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}, {==},
+          ((%Equal.sym(Nat, Nat.mul(1n, cost), Nat.add(cost, 0n), {==}) : Le(Nat.mul(Nms.n16(), List.length(&2, Fl.Atom, as)), _); hc0), {==})))
     case Mode.both{} None{} _ hc0:
-      +hal = atoms.list.w(as, n, senv, ke, m, r, 20n, hs, ListCont.jump{Nt.Fn.tree(fn), Nil{}},
+      +hal = atoms.list.w(as, n, senv, ke, m, r, Nms.n20(), hs, ListCont.jump{Nt.Fn.tree(fn), Nil{}},
         +p => _ => +se2 => +m2 => +hs2 =>
           jump.put.w([Sl.Atom.exp(se2, p), ke], Cd.Word32.fn{Nt.Fn.tree(fn)}, 0n, m2, r,
             K.and.i(Simple(Sl.Atom.exp(se2, p)), Simple(ke) && True{}, atom.simple(se2, p, hs2), K.and.i(Simple(ke), True{}, hke, {==}))))
       both.leaf(Fa.Atoms.list(as, n, p => m0 => Fl.Code.jump{Nt.Fn.tree(fn), [p]}), senv, ke, m, r, bs, u, cost,
         Li.lin([Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fa.Atoms.list(as, n, p => m0 => Fl.Code.jump{Nt.Fn.tree(fn), [p]}), senv, ke, m)), m, r)), List.length(&2, Fl.Atom, as), cost, Rln.Out.w(r)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{31n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{20n}, Li.Ex.v{3n}}}},
-           Li.Hy{1n, Li.Ex.add{Li.Ex.k{20n}, Li.Ex.mul{31n, Li.Ex.v{1n}}}, Li.Ex.mul{4n, Li.Ex.v{2n}}}],
+          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{Nms.n31(), Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{Nms.n20()}, Li.Ex.v{3n}}}},
+           Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n20()}, Li.Ex.mul{Nms.n31(), Li.Ex.v{1n}}}, Li.Ex.mul{4n, Li.Ex.v{2n}}}],
           Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.v{3n}}, {==}, (hal, (hc0, {==}))))
 
 def mode.chain.step(md: Mode, +c: Fl.Code, +c0: Fl.Code, +fn: Nt.Fn, +w: Fl.Way, +nb: Nat, +cb: Fl.Code, +bs0: List<&2, Fl.Block>, +u0: Nat, +se2: Sl.Env, +ke2: Nt.Exp, +m2: Nat,
@@ -3065,15 +3067,15 @@ def mode.chain.step(md: Mode, +c: Fl.Code, +c0: Fl.Code, +fn: Nt.Fn, +w: Fl.Way,
   ht_step: Le(Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c, senv, ke, m)), m, r)), Nat.max(Nat.add(d, m), Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c0, se2, ke2, 1n+m)), 1n+m, r)))),
   hw_step: Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c, senv, ke, m)), m, r)), Nat.add(addw, Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c0, se2, ke2, 1n+m)), 1n+m, r)))),
   hsub: Mode.Bound(md, Fa.Flat{c0, bs2, u2}, se2, ke2, 1n+m, r, Con{Fl.Block{fn, w, nb, cb}, bs0}, csub),
-  hd: Le(Nat.mul(16n, d), 64n),
-  htop: Le(Nat.add(16n, csub), cost),
+  hd: Le(Nat.mul(Nms.n16(), d), Nms.n64()),
+  htop: Le(Nat.add(Nms.n16(), csub), cost),
   hcw: Le(Nat.add(addw, Nat.add(Nat.mul(4n, bf), Nat.mul(4n, csub))), Nat.mul(4n, cost)),
   hbf: Le(bf, cost), hcs: Le(csub, cost)) ->
   Mode.Bound(md, Fa.Flat{c, bs2, u2}, senv, ke, m, r, bs, cost):
   match md hblk hsub:
     case Mode.top{} _ hs:
       self.top.step(c, senv, ke, m, r, d, 1n, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c0, se2, ke2, 1n+m)), 1n+m, r)), csub, cost, ht_step, hs,
-        Li.lin([d, cost], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.k{64n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{64n}}, {==}, (hd, {==})), htop)
+        Li.lin([d, cost], [Li.Hy{1n, Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.k{Nms.n64()}}], Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}, {==}, (hd, {==})), htop)
     case Mode.both{} Tuple{hbw, hbt} hs:
       both.chain.step(c, c0, Fl.Block{fn, w, nb, cb}, bs0, se2, ke2, 1n+m, senv, ke, m, r, bs, bs2, u2, addw, bf, csub, cost, hw_step, hbw, hbt, hs, hcw, hbf, hcs)
 
@@ -3097,8 +3099,8 @@ def mode.push.blk(+md: Mode, rb: Fa.Flat, +o: Fa.Place, +nb: Nat, +cas: List<&2,
   +hle1: Le(List.length(&2, Fl.Atom, cas), 1n),
   hblk: @+fn: Nt.Fn -> Mode.Block(md, fn, Fl.Way.frame{}, nb, rb, bs, bf),
   hrest: @+bs2: List<&2, Fl.Block> -> @+u2: Nat -> Mode.Bound(md, rest(bs2, u2), senv, Nt.Exp.loc{m}, 1n+m, r, bs2, csub),
-  +htop: Le(Nat.add(16n, csub), cost),
-  +hcw: Le(Nat.add(44n, Nat.add(Nat.mul(4n, bf), Nat.mul(4n, csub))), Nat.mul(4n, cost)),
+  +htop: Le(Nat.add(Nms.n16(), csub), cost),
+  +hcw: Le(Nat.add(Nms.n44(), Nat.add(Nat.mul(4n, bf), Nat.mul(4n, csub))), Nat.mul(4n, cost)),
   +hbf: Le(bf, cost), +hcs: Le(csub, cost)) ->
   Mode.Bound(md, Fa.Flat.block(rb, o, Fl.Way.frame{}, nb, f => bs2 => u2 => Fa.Flat.with(rest(bs2, u2), c => Fl.Code.push{f, cas, c})), senv, ke, m, r, bs, cost):
   match rb hblk:
@@ -3109,7 +3111,7 @@ def mode.push.blk(+md: Mode, rb: Fa.Flat, +o: Fa.Place, +nb: Nat, +cas: List<&2,
       +hr0 = hrest(bs1, 1n+u0)
       +hcw0 : Le(Nat.add(Nat.mul(4n, bf), Nat.mul(4n, csub)), Nat.mul(4n, cost)) =
         Li.lin([bf, csub, cost],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.k{44n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}}, Li.Ex.mul{4n, Li.Ex.v{2n}}}],
+          [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n44()}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}}, Li.Ex.mul{4n, Li.Ex.v{2n}}}],
           Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}, Li.Ex.mul{4n, Li.Ex.v{2n}}, {==}, (hcw, {==}))
       mode.flat.with(md, rest(bs1, 1n+u0), c => Fl.Code.push{fn, cas, c}, senv, ke, m, r, bs, cost,
         +bs2 => +u2 => ec0 =>
@@ -3134,17 +3136,17 @@ def mode.push.blk(+md: Mode, rb: Fa.Flat, +o: Fa.Place, +nb: Nat, +cas: List<&2,
                     Li.lin([List.length(&2, Fl.Atom, cas), m], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{1n}}],
                       Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}, {==}, (hle1, {==})))),
                  K.le.refl(Rto.Out.top(sub)))))
-          +hw_step : Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fl.Code.push{fn, cas, c0}, senv, ke, m)), m, r)), Nat.add(44n, Rln.Out.w(sub))) =
+          +hw_step : Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fl.Code.push{fn, cas, c0}, senv, ke, m)), m, r)), Nat.add(Nms.n44(), Rln.Out.w(sub))) =
             (%Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.push{fn, cas, c0}, senv, ke, m)), Nt.Ins.cell{Nt.Cell.frame{}, es, Bwk.Gen.c(Sl.Code.gen(c0, senv, Nt.Exp.loc{m}, 1n+m))}, eg) :
-              Le(Rln.Out.w(Cd.Ins.code(_, m, r)), Nat.add(44n, Rln.Out.w(sub)));
+              Le(Rln.Out.w(Cd.Ins.code(_, m, r)), Nat.add(Nms.n44(), Rln.Out.w(sub)));
              Li.lin([Rln.Out.w(Cd.Cell.put(Nt.Cell.frame{}, es, m, sub)), List.length(&2, Fl.Atom, cas), Rln.Out.w(sub)],
                [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.mul{12n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}}},
                 Li.Hy{12n, Li.Ex.v{1n}, Li.Ex.k{1n}}],
-               Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{44n}, Li.Ex.v{2n}}, {==},
+               Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n44()}, Li.Ex.v{2n}}, {==},
                ((%Bwk.atom.exps.len(senv, cas) : Le(Rln.Out.w(Cd.Cell.put(Nt.Cell.frame{}, es, m, sub)), Nat.add(8n, Nat.add(Nat.mul(12n, 2n+_), Rln.Out.w(sub))));
                  cell.put.w(Nt.Cell.frame{}, es, m, sub, hes)), (hle1, {==}))))
           mode.chain.step(md, Fl.Code.push{fn, cas, c0}, c0, fn, Fl.Way.frame{}, nb, cb, bs0, u0, senv, Nt.Exp.loc{m}, 1n+m, senv, ke, m, r, bs, bs2, u2,
-            3n, 44n, bf, csub, cost, hbl0, ht_step, hw_step, (%ec0 : Mode.Bound(md, _, senv, Nt.Exp.loc{m}, 1n+m, r, bs1, csub); hr0),
+            3n, Nms.n44(), bf, csub, cost, hbl0, ht_step, hw_step, (%ec0 : Mode.Bound(md, _, senv, Nt.Exp.loc{m}, 1n+m, r, bs1, csub); hr0),
             {==}, htop, hcw, hbf, hcs))
 
 def mode.push(md: Mode, cp: Fa.Caps, +o: Fa.Place,
@@ -3155,8 +3157,8 @@ def mode.push(md: Mode, cp: Fa.Caps, +o: Fa.Place,
   +hle1: Le(List.length(&2, Fl.Atom, Bwk.Caps.as(cp)), 1n),
   hblk: @+fn: Nt.Fn -> Mode.Block(md, fn, Fl.Way.frame{}, 1n+List.length(&2, Fl.Atom, Bwk.Caps.as(cp)), body(Bwk.Caps.env(cp), 1n+List.length(&2, Fl.Atom, Bwk.Caps.as(cp))), bs, bf),
   hrest: @+bs2: List<&2, Fl.Block> -> @+u2: Nat -> Mode.Bound(md, rest(bs2, u2), senv, Nt.Exp.loc{m}, 1n+m, r, bs2, csub),
-  +htop: Le(Nat.add(16n, csub), cost),
-  +hcw: Le(Nat.add(44n, Nat.add(Nat.mul(4n, bf), Nat.mul(4n, csub))), Nat.mul(4n, cost)),
+  +htop: Le(Nat.add(Nms.n16(), csub), cost),
+  +hcw: Le(Nat.add(Nms.n44(), Nat.add(Nat.mul(4n, bf), Nat.mul(4n, csub))), Nat.mul(4n, cost)),
   +hbf: Le(bf, cost), +hcs: Le(csub, cost)) ->
   Mode.Bound(md, Fa.Flat.push(cp, o, body, rest), senv, ke, m, r, bs, cost):
   match cp hle1 hblk:
@@ -3232,8 +3234,8 @@ def mode.hold.blk(+md: Mode, +hk: HoldKind, rb: Fa.Flat, +o: Fa.Place, +nb: Nat,
   hr1: @+bs2: List<&2, Fl.Block> -> @+u2: Nat -> Mode.Bound(md, rest(bs2, u2, Fl.Atom.loc{n}, 1n+n), Sl.Env.snoc(senv, Nt.Exp.loc{m}), ke, 1n+m, r, bs2, c1),
   hcw0: Le(Nat.add(Nat.mul(4n, bf), Nat.mul(4n, c0)), Nat.mul(4n, cost0)),
   hbf0: Le(bf, cost0), hc00: Le(c0, cost0),
-  htop1: Le(Nat.add(16n, c1), cost1),
-  +hcw1: Le(Nat.add(32n, Nat.add(Nat.mul(4n, bf), Nat.mul(4n, c1))), Nat.mul(4n, cost1)),
+  htop1: Le(Nat.add(Nms.n16(), c1), cost1),
+  +hcw1: Le(Nat.add(Nms.n32(), Nat.add(Nat.mul(4n, bf), Nat.mul(4n, c1))), Nat.mul(4n, cost1)),
   +hbf1: Le(bf, cost1), +hc11: Le(c1, cost1)) ->
   Mode.Bound(md, Fa.Flat.block(rb, o, HoldKind.way(hk), nb, +f => bs2 => u2 => Fa.Flat.hold(cas, HoldKind.val(hk, f), HoldKind.op(hk, f, cas), n, rest(bs2, u2))),
     senv, ke, m, r, bs, Bool.pick(Nat, Nat.is_eq(cnt, 0n), cost0, cost1)):
@@ -3252,7 +3254,7 @@ def mode.hold.blk(+md: Mode, +hk: HoldKind, rb: Fa.Flat, +o: Fa.Place, +nb: Nat,
       +hr10 = hr1(bs1, 1n+u0)
       +hcw00 : Le(Nat.add(Nat.mul(4n, bf), Nat.mul(4n, c1)), Nat.mul(4n, cost1)) =
         Li.lin([bf, c1, cost1],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.k{32n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}}, Li.Ex.mul{4n, Li.Ex.v{2n}}}],
+          [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n32()}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}}, Li.Ex.mul{4n, Li.Ex.v{2n}}}],
           Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}, Li.Ex.mul{4n, Li.Ex.v{2n}}, {==}, (hcw1, {==}))
       %e1 : Mode.Bound(md, Fa.Flat.with(rest(bs1, 1n+u0, Fl.Atom.loc{n}, 1n+n), c => Fl.Code.op{HoldKind.op(hk, fn, Con{a0, as}), c}), senv, ke, m, r, bs, Bool.pick(Nat, Nat.is_eq(_, 0n), cost0, cost1))
       mode.flat.with(md, rest(bs1, 1n+u0, Fl.Atom.loc{n}, 1n+n), c => Fl.Code.op{HoldKind.op(hk, fn, Con{a0, as}), c}, senv, ke, m, r, bs, cost1,
@@ -3278,17 +3280,17 @@ def mode.hold.blk(+md: Mode, +hk: HoldKind, rb: Fa.Flat, +o: Fa.Place, +nb: Nat,
                     Li.lin([List.length(&2, Fl.Atom, as), m], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{0n}}],
                       Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}, {==}, (h1, {==})))),
                  K.le.refl(Rto.Out.top(sub)))))
-          +hw_step : Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fl.Code.op{HoldKind.op(hk, fn, Con{a0, as}), c00}, senv, ke, m)), m, r)), Nat.add(32n, Rln.Out.w(sub))) =
+          +hw_step : Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fl.Code.op{HoldKind.op(hk, fn, Con{a0, as}), c00}, senv, ke, m)), m, r)), Nat.add(Nms.n32(), Rln.Out.w(sub))) =
             (%Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.op{HoldKind.op(hk, fn, Con{a0, as}), c00}, senv, ke, m)), Nt.Ins.cell{HoldKind.cell(hk), es, Bwk.Gen.c(Sl.Code.gen(c00, se2, ke, 1n+m))}, eg) :
-              Le(Rln.Out.w(Cd.Ins.code(_, m, r)), Nat.add(32n, Rln.Out.w(sub)));
+              Le(Rln.Out.w(Cd.Ins.code(_, m, r)), Nat.add(Nms.n32(), Rln.Out.w(sub)));
              Li.lin([Rln.Out.w(Cd.Cell.put(HoldKind.cell(hk), es, m, sub)), List.length(&2, Fl.Atom, as), Rln.Out.w(sub)],
                [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.mul{12n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}}},
                 Li.Hy{12n, Li.Ex.v{1n}, Li.Ex.k{0n}}],
-               Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{32n}, Li.Ex.v{2n}}, {==},
+               Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n32()}, Li.Ex.v{2n}}, {==},
                ((%Bwk.atom.exps.len(senv, as) : Le(Rln.Out.w(Cd.Cell.put(HoldKind.cell(hk), es, m, sub)), Nat.add(8n, Nat.add(Nat.mul(12n, 2n+_), Rln.Out.w(sub))));
                  cell.put.w(HoldKind.cell(hk), es, m, sub, hes)), (h1, {==}))))
           mode.chain.step(md, Fl.Code.op{HoldKind.op(hk, fn, Con{a0, as}), c00}, c00, fn, HoldKind.way(hk), nb, cb, bs0, u0, se2, ke, 1n+m, senv, ke, m, r, bs, bs2, u2,
-            2n, 32n, bf, c1, cost1, hbl0, ht_step, hw_step, (%ec0 : Mode.Bound(md, _, se2, ke, 1n+m, r, bs1, c1); hr10),
+            2n, Nms.n32(), bf, c1, cost1, hbl0, ht_step, hw_step, (%ec0 : Mode.Bound(md, _, se2, ke, 1n+m, r, bs1, c1); hr10),
             {==}, htop1, hcw1, hbf1, hc11))
 
 def mode.hold(md: Mode, hk: HoldKind, cp: Fa.Caps, +o: Fa.Place, +n: Nat,
@@ -3303,8 +3305,8 @@ def mode.hold(md: Mode, hk: HoldKind, cp: Fa.Caps, +o: Fa.Place, +n: Nat,
   hr1: @+bs2: List<&2, Fl.Block> -> @+u2: Nat -> Mode.Bound(md, rest(bs2, u2, Fl.Atom.loc{n}, 1n+n), Sl.Env.snoc(senv, Nt.Exp.loc{m}), ke, 1n+m, r, bs2, c1),
   hcw0: Le(Nat.add(Nat.mul(4n, bf), Nat.mul(4n, c0)), Nat.mul(4n, cost0)),
   hbf0: Le(bf, cost0), hc00: Le(c0, cost0),
-  htop1: Le(Nat.add(16n, c1), cost1),
-  hcw1: Le(Nat.add(32n, Nat.add(Nat.mul(4n, bf), Nat.mul(4n, c1))), Nat.mul(4n, cost1)),
+  htop1: Le(Nat.add(Nms.n16(), c1), cost1),
+  hcw1: Le(Nat.add(Nms.n32(), Nat.add(Nat.mul(4n, bf), Nat.mul(4n, c1))), Nat.mul(4n, cost1)),
   hbf1: Le(bf, cost1), hc11: Le(c1, cost1)) ->
   Mode.Bound(md, HoldKind.flat(hk, cp, o, n, body, rest), senv, ke, m, r, bs, Bool.pick(Nat, Nat.is_eq(cnt, 0n), cost0, cost1)):
   match hk cp ecnt hle1 hblk hr0:
@@ -3337,7 +3339,7 @@ def mode.open(+md: Mode, k: By.Know, s: Fa.Sym, +n: Nat, +late: Bool,
         (%eoc0 : Le(Nat.add(Nat.add(12n, Nat.mul(4n, Mode.r(md))), csub), _); Bwk.open.cost.ge(Mode.r(md), Mode.o(md), k0, late, costf, csub, ecsub, a, hm0))
       +hct : Le(csub, oc) =
         Li.lin([Nat.add(12n, Nat.mul(4n, Mode.r(md))), csub, oc], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.v{1n}, Li.Ex.v{2n}, {==}, (hge, {==}))
-      +hge2 : Le(Nat.add(Mode.pick(md, 32n, 16n), csub), oc) =
+      +hge2 : Le(Nat.add(Mode.pick(md, Nms.n32(), Nms.n16()), csub), oc) =
         (%mode.open.base(md) : Le(Nat.add(_, csub), oc); hge)
       +se2 = Sl.Env.with(Sl.Exp.locs(2n, m, Nil{}), senv)
       +ea = Sl.Atom.exp(senv, a)
@@ -3363,15 +3365,15 @@ def mode.open(+md: Mode, k: By.Know, s: Fa.Sym, +n: Nat, +late: Bool,
                  K.le.trans(Rto.Out.top(o1), Nat.max(Nat.max(2n+m, 2n+m), Rto.Out.top(sub)), Nat.max(2n+m, Rto.Out.top(sub)),
                    call.put.top([ea], Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.tail()}}, Cd.Word32.k{0}}, 1n+m, 0n, 1n+m, sub, hea),
                    max.mono(Nat.max(2n+m, 2n+m), 2n+m, Rto.Out.top(sub), Rto.Out.top(sub), As.max.le(2n+m, 2n+m, 2n+m, K.le.refl(2n+m), K.le.refl(2n+m)), K.le.refl(Rto.Out.top(sub)))))))
-          +hw_step : Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fl.Code.open{a, c0}, senv, ke, m)), m, r)), Nat.add(30n, Rln.Out.w(sub))) =
+          +hw_step : Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fl.Code.open{a, c0}, senv, ke, m)), m, r)), Nat.add(Nms.n30(), Rln.Out.w(sub))) =
             (%Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.open{a, c0}, senv, ke, m)), Nt.Ins.call{Sl.Rt.head(), [ea], Nt.Ins.call{Sl.Rt.tail(), [ea], Bwk.Gen.c(Sl.Code.gen(c0, se2, ke, 2n+m))}}, eg) :
-              Le(Rln.Out.w(Cd.Ins.code(_, m, r)), Nat.add(30n, Rln.Out.w(sub)));
+              Le(Rln.Out.w(Cd.Ins.code(_, m, r)), Nat.add(Nms.n30(), Rln.Out.w(sub)));
              Li.lin([Rln.Out.w(o2), Rln.Out.w(o1), Rln.Out.w(sub)],
                [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.v{2n}}}],
-               Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{30n}, Li.Ex.v{2n}}, {==},
+               Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n30()}, Li.Ex.v{2n}}, {==},
                (call.put.w([ea], Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.head()}}, Cd.Word32.k{0}}, m, 0n, m, o1, hea),
                 (call.put.w([ea], Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.tail()}}, Cd.Word32.k{0}}, 1n+m, 0n, 1n+m, sub, hea), {==}))))
-          mode.step(md, Fl.Code.open{a, c0}, c0, senv, se2, ke, m, 2n, r, bs, bs2, u2, 2n, 30n, 32n, 16n, csub, oc,
+          mode.step(md, Fl.Code.open{a, c0}, c0, senv, se2, ke, m, 2n, r, bs, bs2, u2, 2n, Nms.n30(), Nms.n32(), Nms.n16(), csub, oc,
             ht_step, hw_step, (%ec0 : Mode.Bound(md, _, se2, ke, 2n+m, r, bs, csub); hatom), hge2, {==}, {==}, {==}))
     case By.Know.at{+w} Fa.Sym.list{+l0, +s1, +s2} _ e:
       Empty.absurd(Mode.Bound(md, Fa.Flat.open(Fa.Sym.list{l0, s1, s2}, n, body), senv, ke, m, r, bs, By.Open.cost(By.Know.at{w}, Mode.r(md), Mode.o(md), late, costf)), e)
@@ -3387,41 +3389,41 @@ def mode.open(+md: Mode, k: By.Know, s: Fa.Sym, +n: Nat, +late: Bool,
 
 def ins.if.simple.top16(+o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Ins, +b: Nt.Ins, +n: Nat, +r: Cd.Out, +ta: Nat, +tb: Nat,
   +hx: {Simple(x) == True{} : Bool}, +hy: {Simple(y) == True{} : Bool},
-  ha: @+q: Cd.Out -> Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(a, n, q))), Nat.max(ta, Nat.mul(16n, Rto.Out.top(q)))),
-  hb: Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(b, n, r))), Nat.max(tb, Nat.mul(16n, Rto.Out.top(r))))) ->
-  Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Nt.Ins.if{o, x, y, a, b}, n, r))), Nat.max(Nat.max(Nat.mul(16n, 1n+n), Nat.max(ta, tb)), Nat.mul(16n, Rto.Out.top(r)))):
+  ha: @+q: Cd.Out -> Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(a, n, q))), Nat.max(ta, Nat.mul(Nms.n16(), Rto.Out.top(q)))),
+  hb: Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(b, n, r))), Nat.max(tb, Nat.mul(Nms.n16(), Rto.Out.top(r))))) ->
+  Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Nt.Ins.if{o, x, y, a, b}, n, r))), Nat.max(Nat.max(Nat.mul(Nms.n16(), 1n+n), Nat.max(ta, tb)), Nat.mul(Nms.n16(), Rto.Out.top(r)))):
   +u = Cd.Exp.next(x, True{}, n)
   +ok = Cd.Exp.ok2(x, True{}, n)
   +m = Cd.Ins.code(b, n, r)
   +h = Cd.Ins.code(a, n, m)
   +st = Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h), Cd.Out.count(m), h)
   +qy = Cd.Exp.need(y, ok, u, st)
-  +M = Nat.max(Nat.mul(16n, 1n+n), Nat.max(ta, tb))
-  +R = Nat.max(M, Nat.mul(16n, Rto.Out.top(r)))
-  %Equal.sym(Cd.Out, Cd.Exp.need(x, True{}, n, qy), qy, simple.need.true(x, n, qy, hx)) : Le(Nat.mul(16n, Rto.Out.top(_)), R)
-  +hm : Le(Nat.mul(16n, Rto.Out.top(m)), R) =
-    K.le.trans(Nat.mul(16n, Rto.Out.top(m)), Nat.max(tb, Nat.mul(16n, Rto.Out.top(r))), R, hb,
-      max.mono(tb, M, Nat.mul(16n, Rto.Out.top(r)), Nat.mul(16n, Rto.Out.top(r)),
-        K.le.trans(tb, Nat.max(ta, tb), M, As.max.r(ta, tb), As.max.r(Nat.mul(16n, 1n+n), Nat.max(ta, tb))), K.le.refl(Nat.mul(16n, Rto.Out.top(r)))))
-  +hh : Le(Nat.mul(16n, Rto.Out.top(h)), R) =
-    K.le.trans(Nat.mul(16n, Rto.Out.top(h)), Nat.max(ta, Nat.mul(16n, Rto.Out.top(m))), R, ha(m),
-      As.max.le(ta, Nat.mul(16n, Rto.Out.top(m)), R,
-        K.le.trans(ta, M, R, K.le.trans(ta, Nat.max(ta, tb), M, As.max.l(ta, tb), As.max.r(Nat.mul(16n, 1n+n), Nat.max(ta, tb))), As.max.l(M, Nat.mul(16n, Rto.Out.top(r)))),
+  +M = Nat.max(Nat.mul(Nms.n16(), 1n+n), Nat.max(ta, tb))
+  +R = Nat.max(M, Nat.mul(Nms.n16(), Rto.Out.top(r)))
+  %Equal.sym(Cd.Out, Cd.Exp.need(x, True{}, n, qy), qy, simple.need.true(x, n, qy, hx)) : Le(Nat.mul(Nms.n16(), Rto.Out.top(_)), R)
+  +hm : Le(Nat.mul(Nms.n16(), Rto.Out.top(m)), R) =
+    K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(m)), Nat.max(tb, Nat.mul(Nms.n16(), Rto.Out.top(r))), R, hb,
+      max.mono(tb, M, Nat.mul(Nms.n16(), Rto.Out.top(r)), Nat.mul(Nms.n16(), Rto.Out.top(r)),
+        K.le.trans(tb, Nat.max(ta, tb), M, As.max.r(ta, tb), As.max.r(Nat.mul(Nms.n16(), 1n+n), Nat.max(ta, tb))), K.le.refl(Nat.mul(Nms.n16(), Rto.Out.top(r)))))
+  +hh : Le(Nat.mul(Nms.n16(), Rto.Out.top(h)), R) =
+    K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(h)), Nat.max(ta, Nat.mul(Nms.n16(), Rto.Out.top(m))), R, ha(m),
+      As.max.le(ta, Nat.mul(Nms.n16(), Rto.Out.top(m)), R,
+        K.le.trans(ta, M, R, K.le.trans(ta, Nat.max(ta, tb), M, As.max.l(ta, tb), As.max.r(Nat.mul(Nms.n16(), 1n+n), Nat.max(ta, tb))), As.max.l(M, Nat.mul(Nms.n16(), Rto.Out.top(r)))),
         hm))
   +hqy : Le(Rto.Out.top(qy), Nat.max(1n+n, Rto.Out.top(h))) =
     (%simple.next.true(x, n, hx) : Le(Rto.Out.top(qy), Nat.max(1n+_, Rto.Out.top(h)));
      %Rto.steps.top(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h), Cd.Out.count(m), h) : Le(Rto.Out.top(qy), Nat.max(1n+u, _));
      simple.need.top(y, ok, u, st, hy))
-  K.le.trans(Nat.mul(16n, Rto.Out.top(qy)), Nat.mul(16n, Nat.max(1n+n, Rto.Out.top(h))), R,
-    Li.lin([Rto.Out.top(qy), Nat.max(1n+n, Rto.Out.top(h))], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.mul{16n, Li.Ex.v{1n}}, {==}, (hqy, {==})),
+  K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(qy)), Nat.mul(Nms.n16(), Nat.max(1n+n, Rto.Out.top(h))), R,
+    Li.lin([Rto.Out.top(qy), Nat.max(1n+n, Rto.Out.top(h))], [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, {==}, (hqy, {==})),
     mul16.max.le(1n+n, Rto.Out.top(h), R,
-      K.le.trans(Nat.mul(16n, 1n+n), M, R, As.max.l(Nat.mul(16n, 1n+n), Nat.max(ta, tb)), As.max.l(M, Nat.mul(16n, Rto.Out.top(r)))), hh))
+      K.le.trans(Nat.mul(Nms.n16(), 1n+n), M, R, As.max.l(Nat.mul(Nms.n16(), 1n+n), Nat.max(ta, tb)), As.max.l(M, Nat.mul(Nms.n16(), Rto.Out.top(r)))), hh))
 
 def ins.if.seen.top16(+o: Nt.Test, +t: Sl.Tree, +l: Nat, +a: Nt.Ins, +b: Nt.Ins, +n: Nat, +r: Cd.Out, +ta: Nat, +tb: Nat,
-  ha: @+q: Cd.Out -> Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(a, n, q))), Nat.max(ta, Nat.mul(16n, Rto.Out.top(q)))),
-  hb: Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(b, n, r))), Nat.max(tb, Nat.mul(16n, Rto.Out.top(r))))) ->
-  Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Nt.Ins.if{o, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), a, b}, n, r))),
-    Nat.max(Nat.max(Nat.mul(16n, 2n+n), Nat.max(ta, tb)), Nat.mul(16n, Rto.Out.top(r)))):
+  ha: @+q: Cd.Out -> Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(a, n, q))), Nat.max(ta, Nat.mul(Nms.n16(), Rto.Out.top(q)))),
+  hb: Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(b, n, r))), Nat.max(tb, Nat.mul(Nms.n16(), Rto.Out.top(r))))) ->
+  Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Nt.Ins.if{o, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), a, b}, n, r))),
+    Nat.max(Nat.max(Nat.mul(Nms.n16(), 2n+n), Nat.max(ta, tb)), Nat.mul(Nms.n16(), Rto.Out.top(r)))):
   +e = Sl.Exp.seen(t, Nt.Exp.loc{l})
   +u = Cd.Exp.next(e, True{}, n)
   +ok = Cd.Exp.ok2(e, True{}, n)
@@ -3429,16 +3431,16 @@ def ins.if.seen.top16(+o: Nt.Test, +t: Sl.Tree, +l: Nat, +a: Nt.Ins, +b: Nt.Ins,
   +h = Cd.Ins.code(a, n, m)
   +st = Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(e, True{}, n), Cd.Exp.ref(Sl.Exp.any(), ok, u)), Cd.Out.count(h), Cd.Out.count(m), h)
   +qy = Cd.Exp.need(Sl.Exp.any(), ok, u, st)
-  +M = Nat.max(Nat.mul(16n, 2n+n), Nat.max(ta, tb))
-  +R = Nat.max(M, Nat.mul(16n, Rto.Out.top(r)))
-  +hm : Le(Nat.mul(16n, Rto.Out.top(m)), R) =
-    K.le.trans(Nat.mul(16n, Rto.Out.top(m)), Nat.max(tb, Nat.mul(16n, Rto.Out.top(r))), R, hb,
-      max.mono(tb, M, Nat.mul(16n, Rto.Out.top(r)), Nat.mul(16n, Rto.Out.top(r)),
-        K.le.trans(tb, Nat.max(ta, tb), M, As.max.r(ta, tb), As.max.r(Nat.mul(16n, 2n+n), Nat.max(ta, tb))), K.le.refl(Nat.mul(16n, Rto.Out.top(r)))))
-  +hh : Le(Nat.mul(16n, Rto.Out.top(h)), R) =
-    K.le.trans(Nat.mul(16n, Rto.Out.top(h)), Nat.max(ta, Nat.mul(16n, Rto.Out.top(m))), R, ha(m),
-      As.max.le(ta, Nat.mul(16n, Rto.Out.top(m)), R,
-        K.le.trans(ta, M, R, K.le.trans(ta, Nat.max(ta, tb), M, As.max.l(ta, tb), As.max.r(Nat.mul(16n, 2n+n), Nat.max(ta, tb))), As.max.l(M, Nat.mul(16n, Rto.Out.top(r)))),
+  +M = Nat.max(Nat.mul(Nms.n16(), 2n+n), Nat.max(ta, tb))
+  +R = Nat.max(M, Nat.mul(Nms.n16(), Rto.Out.top(r)))
+  +hm : Le(Nat.mul(Nms.n16(), Rto.Out.top(m)), R) =
+    K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(m)), Nat.max(tb, Nat.mul(Nms.n16(), Rto.Out.top(r))), R, hb,
+      max.mono(tb, M, Nat.mul(Nms.n16(), Rto.Out.top(r)), Nat.mul(Nms.n16(), Rto.Out.top(r)),
+        K.le.trans(tb, Nat.max(ta, tb), M, As.max.r(ta, tb), As.max.r(Nat.mul(Nms.n16(), 2n+n), Nat.max(ta, tb))), K.le.refl(Nat.mul(Nms.n16(), Rto.Out.top(r)))))
+  +hh : Le(Nat.mul(Nms.n16(), Rto.Out.top(h)), R) =
+    K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(h)), Nat.max(ta, Nat.mul(Nms.n16(), Rto.Out.top(m))), R, ha(m),
+      As.max.le(ta, Nat.mul(Nms.n16(), Rto.Out.top(m)), R,
+        K.le.trans(ta, M, R, K.le.trans(ta, Nat.max(ta, tb), M, As.max.l(ta, tb), As.max.r(Nat.mul(Nms.n16(), 2n+n), Nat.max(ta, tb))), As.max.l(M, Nat.mul(Nms.n16(), Rto.Out.top(r)))),
         hm))
   +hqy0 : Le(Rto.Out.top(qy), Nat.max(2n+n, Rto.Out.top(h))) =
     K.le.trans(Rto.Out.top(qy), Nat.max(1n+u, Rto.Out.top(st)), Nat.max(2n+n, Rto.Out.top(h)),
@@ -3450,45 +3452,45 @@ def ins.if.seen.top16(+o: Nt.Test, +t: Sl.Tree, +l: Nat, +a: Nt.Ins, +b: Nt.Ins,
       seen.need.top(t, l, n, qy),
       As.max.le(1n+n, Rto.Out.top(qy), Nat.max(2n+n, Rto.Out.top(h)),
         K.le.trans(1n+n, 2n+n, Nat.max(2n+n, Rto.Out.top(h)), K.le.succ(1n+n, 1n+n, K.le.refl(1n+n)), As.max.l(2n+n, Rto.Out.top(h))), hqy0))
-  K.le.trans(Nat.mul(16n, Rto.Out.top(Cd.Exp.need(e, True{}, n, qy))), Nat.mul(16n, Nat.max(2n+n, Rto.Out.top(h))), R,
-    Li.lin([Rto.Out.top(Cd.Exp.need(e, True{}, n, qy)), Nat.max(2n+n, Rto.Out.top(h))], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.mul{16n, Li.Ex.v{1n}}, {==}, (ho, {==})),
+  K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Exp.need(e, True{}, n, qy))), Nat.mul(Nms.n16(), Nat.max(2n+n, Rto.Out.top(h))), R,
+    Li.lin([Rto.Out.top(Cd.Exp.need(e, True{}, n, qy)), Nat.max(2n+n, Rto.Out.top(h))], [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, {==}, (ho, {==})),
     mul16.max.le(2n+n, Rto.Out.top(h), R,
-      K.le.trans(Nat.mul(16n, 2n+n), M, R, As.max.l(Nat.mul(16n, 2n+n), Nat.max(ta, tb)), As.max.l(M, Nat.mul(16n, Rto.Out.top(r)))), hh))
+      K.le.trans(Nat.mul(Nms.n16(), 2n+n), M, R, As.max.l(Nat.mul(Nms.n16(), 2n+n), Nat.max(ta, tb)), As.max.l(M, Nat.mul(Nms.n16(), Rto.Out.top(r)))), hh))
 
 def arm.ins.top16(only: Bool, +j: List<&2, Word(8n)>, +r0: Nat, +t: Sl.Tree, +l: Nat, +ch: Nt.Ins, +cm: Nt.Ins, +n: Nat, +r: Cd.Out, +th: Nat, +tm: Nat,
-  hh: @+q: Cd.Out -> Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(ch, n, q))), Nat.max(th, Nat.mul(16n, Rto.Out.top(q)))),
-  hm: Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(cm, n, r))), Nat.max(tm, Nat.mul(16n, Rto.Out.top(r))))) ->
-  Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Sl.Arm.ins(only, j, r0, Sl.Exp.seen(t, Nt.Exp.loc{l}), ch, Sl.Ins.stuck(), cm), n, r))),
-    Nat.max(Nat.max(Nat.mul(16n, 2n+n), Nat.max(th, tm)), Nat.mul(16n, Rto.Out.top(r)))):
+  hh: @+q: Cd.Out -> Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(ch, n, q))), Nat.max(th, Nat.mul(Nms.n16(), Rto.Out.top(q)))),
+  hm: Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(cm, n, r))), Nat.max(tm, Nat.mul(Nms.n16(), Rto.Out.top(r))))) ->
+  Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Sl.Arm.ins(only, j, r0, Sl.Exp.seen(t, Nt.Exp.loc{l}), ch, Sl.Ins.stuck(), cm), n, r))),
+    Nat.max(Nat.max(Nat.mul(Nms.n16(), 2n+n), Nat.max(th, tm)), Nat.mul(Nms.n16(), Rto.Out.top(r)))):
   match only:
     case True{}: ins.if.seen.top16(Nt.Test.exact{j, r0}, t, l, ch, cm, n, r, th, tm, hh, hm)
     case False{}:
-      h2 : @+q: Cd.Out -> Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Nt.Ins.if{Nt.Test.count{j, r0}, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), ch, Sl.Ins.stuck()}, n, q))),
-        Nat.max(Nat.max(Nat.mul(16n, 2n+n), th), Nat.mul(16n, Rto.Out.top(q)))) =
-        +q => K.le.trans(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Nt.Ins.if{Nt.Test.count{j, r0}, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), ch, Sl.Ins.stuck()}, n, q))),
-          Nat.max(Nat.max(Nat.mul(16n, 2n+n), Nat.max(th, 0n)), Nat.mul(16n, Rto.Out.top(q))),
-          Nat.max(Nat.max(Nat.mul(16n, 2n+n), th), Nat.mul(16n, Rto.Out.top(q))),
+      h2 : @+q: Cd.Out -> Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Nt.Ins.if{Nt.Test.count{j, r0}, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), ch, Sl.Ins.stuck()}, n, q))),
+        Nat.max(Nat.max(Nat.mul(Nms.n16(), 2n+n), th), Nat.mul(Nms.n16(), Rto.Out.top(q)))) =
+        +q => K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Nt.Ins.if{Nt.Test.count{j, r0}, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), ch, Sl.Ins.stuck()}, n, q))),
+          Nat.max(Nat.max(Nat.mul(Nms.n16(), 2n+n), Nat.max(th, 0n)), Nat.mul(Nms.n16(), Rto.Out.top(q))),
+          Nat.max(Nat.max(Nat.mul(Nms.n16(), 2n+n), th), Nat.mul(Nms.n16(), Rto.Out.top(q))),
           ins.if.seen.top16(Nt.Test.count{j, r0}, t, l, ch, Sl.Ins.stuck(), n, q, th, 0n, hh,
-            (%Equal.sym(Nat, Rto.Out.top(Cd.Ins.code(Sl.Ins.stuck(), n, q)), Rto.Out.top(q), ins.stuck.top(n, q)) : Le(Nat.mul(16n, _), Nat.max(0n, Nat.mul(16n, Rto.Out.top(q)))); As.max.r(0n, Nat.mul(16n, Rto.Out.top(q))))),
-          max.mono(Nat.max(Nat.mul(16n, 2n+n), Nat.max(th, 0n)), Nat.max(Nat.mul(16n, 2n+n), th), Nat.mul(16n, Rto.Out.top(q)), Nat.mul(16n, Rto.Out.top(q)),
-            max.mono(Nat.mul(16n, 2n+n), Nat.mul(16n, 2n+n), Nat.max(th, 0n), th, K.le.refl(Nat.mul(16n, 2n+n)), As.max.le(th, 0n, th, K.le.refl(th), K.le.of_zero(th))), K.le.refl(Nat.mul(16n, Rto.Out.top(q)))))
-      +M = Nat.max(Nat.mul(16n, 2n+n), Nat.max(th, tm))
-      K.le.trans(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Nt.Ins.if{Nt.Test.ctor{j}, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), Nt.Ins.if{Nt.Test.count{j, r0}, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), ch, Sl.Ins.stuck()}, cm}, n, r))),
-        Nat.max(Nat.max(Nat.mul(16n, 2n+n), Nat.max(Nat.max(Nat.mul(16n, 2n+n), th), tm)), Nat.mul(16n, Rto.Out.top(r))),
-        Nat.max(M, Nat.mul(16n, Rto.Out.top(r))),
-        ins.if.seen.top16(Nt.Test.ctor{j}, t, l, Nt.Ins.if{Nt.Test.count{j, r0}, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), ch, Sl.Ins.stuck()}, cm, n, r, Nat.max(Nat.mul(16n, 2n+n), th), tm, h2, hm),
-        max.mono(Nat.max(Nat.mul(16n, 2n+n), Nat.max(Nat.max(Nat.mul(16n, 2n+n), th), tm)), M, Nat.mul(16n, Rto.Out.top(r)), Nat.mul(16n, Rto.Out.top(r)),
-          As.max.le(Nat.mul(16n, 2n+n), Nat.max(Nat.max(Nat.mul(16n, 2n+n), th), tm), M, As.max.l(Nat.mul(16n, 2n+n), Nat.max(th, tm)),
-            As.max.le(Nat.max(Nat.mul(16n, 2n+n), th), tm, M,
-              As.max.le(Nat.mul(16n, 2n+n), th, M, As.max.l(Nat.mul(16n, 2n+n), Nat.max(th, tm)), K.le.trans(th, Nat.max(th, tm), M, As.max.l(th, tm), As.max.r(Nat.mul(16n, 2n+n), Nat.max(th, tm)))),
-              K.le.trans(tm, Nat.max(th, tm), M, As.max.r(th, tm), As.max.r(Nat.mul(16n, 2n+n), Nat.max(th, tm))))),
-          K.le.refl(Nat.mul(16n, Rto.Out.top(r)))))
+            (%Equal.sym(Nat, Rto.Out.top(Cd.Ins.code(Sl.Ins.stuck(), n, q)), Rto.Out.top(q), ins.stuck.top(n, q)) : Le(Nat.mul(Nms.n16(), _), Nat.max(0n, Nat.mul(Nms.n16(), Rto.Out.top(q)))); As.max.r(0n, Nat.mul(Nms.n16(), Rto.Out.top(q))))),
+          max.mono(Nat.max(Nat.mul(Nms.n16(), 2n+n), Nat.max(th, 0n)), Nat.max(Nat.mul(Nms.n16(), 2n+n), th), Nat.mul(Nms.n16(), Rto.Out.top(q)), Nat.mul(Nms.n16(), Rto.Out.top(q)),
+            max.mono(Nat.mul(Nms.n16(), 2n+n), Nat.mul(Nms.n16(), 2n+n), Nat.max(th, 0n), th, K.le.refl(Nat.mul(Nms.n16(), 2n+n)), As.max.le(th, 0n, th, K.le.refl(th), K.le.of_zero(th))), K.le.refl(Nat.mul(Nms.n16(), Rto.Out.top(q)))))
+      +M = Nat.max(Nat.mul(Nms.n16(), 2n+n), Nat.max(th, tm))
+      K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Nt.Ins.if{Nt.Test.ctor{j}, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), Nt.Ins.if{Nt.Test.count{j, r0}, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), ch, Sl.Ins.stuck()}, cm}, n, r))),
+        Nat.max(Nat.max(Nat.mul(Nms.n16(), 2n+n), Nat.max(Nat.max(Nat.mul(Nms.n16(), 2n+n), th), tm)), Nat.mul(Nms.n16(), Rto.Out.top(r))),
+        Nat.max(M, Nat.mul(Nms.n16(), Rto.Out.top(r))),
+        ins.if.seen.top16(Nt.Test.ctor{j}, t, l, Nt.Ins.if{Nt.Test.count{j, r0}, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), ch, Sl.Ins.stuck()}, cm, n, r, Nat.max(Nat.mul(Nms.n16(), 2n+n), th), tm, h2, hm),
+        max.mono(Nat.max(Nat.mul(Nms.n16(), 2n+n), Nat.max(Nat.max(Nat.mul(Nms.n16(), 2n+n), th), tm)), M, Nat.mul(Nms.n16(), Rto.Out.top(r)), Nat.mul(Nms.n16(), Rto.Out.top(r)),
+          As.max.le(Nat.mul(Nms.n16(), 2n+n), Nat.max(Nat.max(Nat.mul(Nms.n16(), 2n+n), th), tm), M, As.max.l(Nat.mul(Nms.n16(), 2n+n), Nat.max(th, tm)),
+            As.max.le(Nat.max(Nat.mul(Nms.n16(), 2n+n), th), tm, M,
+              As.max.le(Nat.mul(Nms.n16(), 2n+n), th, M, As.max.l(Nat.mul(Nms.n16(), 2n+n), Nat.max(th, tm)), K.le.trans(th, Nat.max(th, tm), M, As.max.l(th, tm), As.max.r(Nat.mul(Nms.n16(), 2n+n), Nat.max(th, tm)))),
+              K.le.trans(tm, Nat.max(th, tm), M, As.max.r(th, tm), As.max.r(Nat.mul(Nms.n16(), 2n+n), Nat.max(th, tm))))),
+          K.le.refl(Nat.mul(Nms.n16(), Rto.Out.top(r)))))
 
 def both.if.w(+o: Nt.Test, +x: Nt.Exp, +a: Nt.Ins, +b: Nt.Ins, +m: Nat, +r: Cd.Out, +bs: List<&2, Fl.Block>, +bs1: List<&2, Fl.Block>, +bs2: List<&2, Fl.Block>, +wa: Nat, +wb: Nat,
   +hx: {Simple(x) == True{} : Bool},
   ha: Le(Nat.add(Rln.Out.w(Cd.Ins.code(a, m, Cd.Ins.code(b, m, r))), Blocks.w(bs1)), Nat.add(wa, Nat.add(Rln.Out.w(Cd.Ins.code(b, m, r)), Blocks.w(bs)))),
   hb: Le(Nat.add(Rln.Out.w(Cd.Ins.code(b, m, r)), Blocks.w(bs2)), Nat.add(wb, Nat.add(Rln.Out.w(r), Blocks.w(bs1))))) ->
-  Le(Nat.add(Rln.Out.w(Cd.Ins.code(Nt.Ins.if{o, x, Sl.Exp.any(), a, b}, m, r)), Blocks.w(bs2)), Nat.add(Nat.add(22n, Nat.add(wa, wb)), Nat.add(Rln.Out.w(r), Blocks.w(bs)))):
+  Le(Nat.add(Rln.Out.w(Cd.Ins.code(Nt.Ins.if{o, x, Sl.Exp.any(), a, b}, m, r)), Blocks.w(bs2)), Nat.add(Nat.add(Nms.n22(), Nat.add(wa, wb)), Nat.add(Rln.Out.w(r), Blocks.w(bs)))):
   +u = Cd.Exp.next(x, True{}, m)
   +ok = Cd.Exp.ok2(x, True{}, m)
   +m_out = Cd.Ins.code(b, m, r)
@@ -3496,13 +3498,13 @@ def both.if.w(+o: Nt.Test, +x: Nt.Exp, +a: Nt.Ins, +b: Nt.Ins, +m: Nat, +r: Cd.O
   +st = Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, m), Cd.Exp.ref(Sl.Exp.any(), ok, u)), Cd.Out.count(h_out), Cd.Out.count(m_out), h_out)
   +qy = Cd.Exp.need(Sl.Exp.any(), ok, u, st)
   %Equal.sym(Cd.Out, Cd.Exp.need(x, True{}, m, qy), qy, simple.need.true(x, m, qy, hx)) :
-    Le(Nat.add(Rln.Out.w(_), Blocks.w(bs2)), Nat.add(Nat.add(22n, Nat.add(wa, wb)), Nat.add(Rln.Out.w(r), Blocks.w(bs))))
+    Le(Nat.add(Rln.Out.w(_), Blocks.w(bs2)), Nat.add(Nat.add(Nms.n22(), Nat.add(wa, wb)), Nat.add(Rln.Out.w(r), Blocks.w(bs))))
   Li.lin([Rln.Out.w(qy), Rln.Out.w(st), Rln.Out.w(h_out), Rln.Out.w(m_out), Blocks.w(bs2), Blocks.w(bs1), wa, wb, Rln.Out.w(r), Blocks.w(bs)],
     [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{1n}}},
-     Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{2n}}},
+     Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{2n}}},
      Li.Hy{1n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{9n}}}},
      Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{5n}}}}],
-    Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{22n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{9n}}}, {==},
+    Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n22()}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{9n}}}, {==},
     (simple.need.w(Sl.Exp.any(), ok, u, st, {==}),
      (test.steps.w.le(o, Cd.Exp.ref(x, True{}, m), Cd.Exp.ref(Sl.Exp.any(), ok, u), Cd.Out.count(h_out), Cd.Out.count(m_out), h_out),
       (ha, (hb, {==})))))
@@ -3510,11 +3512,11 @@ def both.if.w(+o: Nt.Test, +x: Nt.Exp, +a: Nt.Ins, +b: Nt.Ins, +m: Nat, +r: Cd.O
 def both.if.stuck.w(+o: Nt.Test, +x: Nt.Exp, +a: Nt.Ins, +m: Nat, +r: Cd.Out, +bs: List<&2, Fl.Block>, +bs2: List<&2, Fl.Block>, +wa: Nat,
   +hx: {Simple(x) == True{} : Bool},
   ha: Le(Nat.add(Rln.Out.w(Cd.Ins.code(a, m, Cd.Ins.code(Sl.Ins.stuck(), m, r))), Blocks.w(bs2)), Nat.add(wa, Nat.add(Rln.Out.w(Cd.Ins.code(Sl.Ins.stuck(), m, r)), Blocks.w(bs))))) ->
-  Le(Nat.add(Rln.Out.w(Cd.Ins.code(Nt.Ins.if{o, x, Sl.Exp.any(), a, Sl.Ins.stuck()}, m, r)), Blocks.w(bs2)), Nat.add(Nat.add(28n, wa), Nat.add(Rln.Out.w(r), Blocks.w(bs)))):
+  Le(Nat.add(Rln.Out.w(Cd.Ins.code(Nt.Ins.if{o, x, Sl.Exp.any(), a, Sl.Ins.stuck()}, m, r)), Blocks.w(bs2)), Nat.add(Nat.add(Nms.n28(), wa), Nat.add(Rln.Out.w(r), Blocks.w(bs)))):
   +m_out = Cd.Ins.code(Sl.Ins.stuck(), m, r)
   Li.lin([Rln.Out.w(Cd.Ins.code(Nt.Ins.if{o, x, Sl.Exp.any(), a, Sl.Ins.stuck()}, m, r)), Blocks.w(bs2), wa, Rln.Out.w(r), Blocks.w(bs)],
-    [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{22n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}],
-    Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{28n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==},
+    [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n22()}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}],
+    Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n28()}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==},
     (both.if.w(o, x, a, Sl.Ins.stuck(), m, r, bs, bs2, bs2, wa, 6n, hx, ha,
        Li.lin([Rln.Out.w(m_out), Blocks.w(bs2), Rln.Out.w(r)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{2n}}}],
          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}, {==}, (ins.stuck.w(m, r), {==}))), {==}))
@@ -3523,7 +3525,7 @@ def both.if.seen.w(+o: Nt.Test, +t: Sl.Tree, +l: Nat, +a: Nt.Ins, +b: Nt.Ins, +m
   ha: @+q: Cd.Out -> Le(Nat.add(Rln.Out.w(Cd.Ins.code(a, m, q)), Blocks.w(bs1)), Nat.add(wa, Nat.add(Rln.Out.w(q), Blocks.w(bs)))),
   hb: Le(Nat.add(Rln.Out.w(Cd.Ins.code(b, m, r)), Blocks.w(bs2)), Nat.add(wb, Nat.add(Rln.Out.w(r), Blocks.w(bs1))))) ->
   Le(Nat.add(Rln.Out.w(Cd.Ins.code(Nt.Ins.if{o, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), a, b}, m, r)), Blocks.w(bs2)),
-     Nat.add(Nat.add(Nat.add(22n, Tree.w(t)), Nat.add(wa, wb)), Nat.add(Rln.Out.w(r), Blocks.w(bs)))):
+     Nat.add(Nat.add(Nat.add(Nms.n22(), Tree.w(t)), Nat.add(wa, wb)), Nat.add(Rln.Out.w(r), Blocks.w(bs)))):
   +e = Sl.Exp.seen(t, Nt.Exp.loc{l})
   +u = Cd.Exp.next(e, True{}, m)
   +ok = Cd.Exp.ok2(e, True{}, m)
@@ -3534,10 +3536,10 @@ def both.if.seen.w(+o: Nt.Test, +t: Sl.Tree, +l: Nat, +a: Nt.Ins, +b: Nt.Ins, +m
   Li.lin([Rln.Out.w(Cd.Exp.need(e, True{}, m, qy)), Tree.w(t), Rln.Out.w(qy), Rln.Out.w(st), Rln.Out.w(h_out), Rln.Out.w(m_out), Blocks.w(bs2), Blocks.w(bs1), wa, wb, Rln.Out.w(r), Blocks.w(bs)],
     [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}},
      Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{3n}}},
-     Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{4n}}},
+     Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{4n}}},
      Li.Hy{1n, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{7n}}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{11n}}}},
      Li.Hy{1n, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}, Li.Ex.add{Li.Ex.v{9n}, Li.Ex.add{Li.Ex.v{10n}, Li.Ex.v{7n}}}}],
-    Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{6n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{22n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{9n}}}, Li.Ex.add{Li.Ex.v{10n}, Li.Ex.v{11n}}}, {==},
+    Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{6n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n22()}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{9n}}}, Li.Ex.add{Li.Ex.v{10n}, Li.Ex.v{11n}}}, {==},
     (seen.need.w(t, l, m, qy),
      (simple.need.w(Sl.Exp.any(), ok, u, st, {==}),
       (test.steps.w.le(o, Cd.Exp.ref(e, True{}, m), Cd.Exp.ref(Sl.Exp.any(), ok, u), Cd.Out.count(h_out), Cd.Out.count(m_out), h_out),
@@ -3547,27 +3549,27 @@ def both.arm.ins.w(only: Bool, +j: List<&2, Word(8n)>, +nr: Nat, +t: Sl.Tree, +l
   hh: @+q: Cd.Out -> Le(Nat.add(Rln.Out.w(Cd.Ins.code(ch, m, q)), Blocks.w(bs1)), Nat.add(wh, Nat.add(Rln.Out.w(q), Blocks.w(bs)))),
   hm: Le(Nat.add(Rln.Out.w(Cd.Ins.code(cm, m, r)), Blocks.w(bs2)), Nat.add(wm, Nat.add(Rln.Out.w(r), Blocks.w(bs1))))) ->
   Le(Nat.add(Rln.Out.w(Cd.Ins.code(Sl.Arm.ins(only, j, nr, Sl.Exp.seen(t, Nt.Exp.loc{l}), ch, Sl.Ins.stuck(), cm), m, r)), Blocks.w(bs2)),
-     Nat.add(Nat.add(Nat.add(50n, Nat.add(Tree.w(t), Tree.w(t))), Nat.add(wh, wm)), Nat.add(Rln.Out.w(r), Blocks.w(bs)))):
+     Nat.add(Nat.add(Nat.add(Nms.n50(), Nat.add(Tree.w(t), Tree.w(t))), Nat.add(wh, wm)), Nat.add(Rln.Out.w(r), Blocks.w(bs)))):
   match only:
     case True{}:
       Li.lin([Rln.Out.w(Cd.Ins.code(Nt.Ins.if{Nt.Test.exact{j, nr}, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), ch, cm}, m, r)), Blocks.w(bs2), Tree.w(t), wh, wm, Rln.Out.w(r), Blocks.w(bs)],
-        [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{22n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{50n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}, {==},
+        [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n22()}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}],
+        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n50()}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}, {==},
         (both.if.seen.w(Nt.Test.exact{j, nr}, t, l, ch, cm, m, r, bs, bs1, bs2, wh, wm, hh, hm), {==}))
     case False{}:
       h2 : @+q: Cd.Out -> Le(Nat.add(Rln.Out.w(Cd.Ins.code(Nt.Ins.if{Nt.Test.count{j, nr}, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), ch, Sl.Ins.stuck()}, m, q)), Blocks.w(bs1)),
-                             Nat.add(Nat.add(Nat.add(28n, Tree.w(t)), wh), Nat.add(Rln.Out.w(q), Blocks.w(bs)))) =
+                             Nat.add(Nat.add(Nat.add(Nms.n28(), Tree.w(t)), wh), Nat.add(Rln.Out.w(q), Blocks.w(bs)))) =
         +q =>
           Li.lin([Rln.Out.w(Cd.Ins.code(Nt.Ins.if{Nt.Test.count{j, nr}, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), ch, Sl.Ins.stuck()}, m, q)), Blocks.w(bs1), Tree.w(t), wh, Rln.Out.w(q), Blocks.w(bs)],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{22n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}],
-            Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{28n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, {==},
+            [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n22()}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}],
+            Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n28()}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, {==},
             (both.if.seen.w(Nt.Test.count{j, nr}, t, l, ch, Sl.Ins.stuck(), m, q, bs, bs1, bs1, wh, 6n, hh,
                Li.lin([Rln.Out.w(Cd.Ins.code(Sl.Ins.stuck(), m, q)), Blocks.w(bs1), Rln.Out.w(q)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{2n}}}],
                  Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}, {==}, (ins.stuck.w(m, q), {==}))), {==}))
       Li.lin([Rln.Out.w(Cd.Ins.code(Nt.Ins.if{Nt.Test.ctor{j}, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), Nt.Ins.if{Nt.Test.count{j, nr}, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), ch, Sl.Ins.stuck()}, cm}, m, r)), Blocks.w(bs2), Tree.w(t), wh, wm, Rln.Out.w(r), Blocks.w(bs)],
-        [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{22n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{28n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{50n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}, {==},
-        (both.if.seen.w(Nt.Test.ctor{j}, t, l, Nt.Ins.if{Nt.Test.count{j, nr}, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), ch, Sl.Ins.stuck()}, cm, m, r, bs, bs1, bs2, Nat.add(Nat.add(28n, Tree.w(t)), wh), wm, h2, hm), {==}))
+        [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n22()}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n28()}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}],
+        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n50()}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}, {==},
+        (both.if.seen.w(Nt.Test.ctor{j}, t, l, Nt.Ins.if{Nt.Test.count{j, nr}, Sl.Exp.seen(t, Nt.Exp.loc{l}), Sl.Exp.any(), ch, Sl.Ins.stuck()}, cm, m, r, bs, bs1, bs2, Nat.add(Nat.add(Nms.n28(), Tree.w(t)), wh), wm, h2, hm), {==}))
 
 # Unified Mode split, test (data/rfl), mat, more
 # ----------------------------------------------
@@ -3576,7 +3578,7 @@ def mode.split.if(md: Mode, st: Bool, +q: Bool, +x: Fl.Atom, +c0: Fl.Code, +bs2:
   +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +bs: List<&2, Fl.Block>, +csub: Nat, +cost: Nat,
   +hs: {ExpsSimple(Env.es(senv)) == True{} : Bool},
   hsub: @+q0: Cd.Out -> Mode.Bound(md, Fa.Flat{c0, bs2, u2}, Sl.Env.with(Sl.Exp.loads(2n, m, 0n), senv), ke, 1n+m, q0, bs, csub),
-  +hcost: Le(Nat.add(Mode.pick(md, 71n, 51n), csub), cost)) ->
+  +hcost: Le(Nat.add(Mode.pick(md, Nms.n71(), Nms.n51()), csub), cost)) ->
   Mode.Bound(md, Fa.Flat{Fa.Split.code.if(st, q, x, c0), bs2, u2}, senv, ke, m, r, bs, cost):
   match md st hsub hcost:
     case Mode.top{} True{} hsub0 hc:
@@ -3585,44 +3587,44 @@ def mode.split.if(md: Mode, st: Bool, +q: Bool, +x: Fl.Atom, +c0: Fl.Code, +bs2:
       +hex = atom.simple(senv, x, hs)
       +sub_ins = Bwk.Gen.c(Sl.Code.gen(c0, se2, ke, 1n+m))
       +if_ins : Nt.Ins = Nt.Ins.if{Sl.Test.first(q), Nt.Exp.loc{m}, Sl.Exp.any(), sub_ins, Sl.Ins.stuck()}
-      +ta = Nat.add(Nat.mul(16n, 1n+m), Nat.add(csub, 64n))
+      +ta = Nat.add(Nat.mul(Nms.n16(), 1n+m), Nat.add(csub, Nms.n64()))
       +o_if = Cd.Ins.code(if_ins, 1n+m, r)
-      +h_if : Le(Nat.mul(16n, Rto.Out.top(o_if)), Nat.max(Nat.add(Nat.mul(16n, 1n+m), Nat.add(csub, 64n)), Nat.mul(16n, Rto.Out.top(r)))) =
-        K.le.trans(Nat.mul(16n, Rto.Out.top(o_if)), Nat.max(Nat.max(Nat.mul(16n, 2n+m), Nat.max(ta, 0n)), Nat.mul(16n, Rto.Out.top(r))), Nat.max(ta, Nat.mul(16n, Rto.Out.top(r))),
+      +h_if : Le(Nat.mul(Nms.n16(), Rto.Out.top(o_if)), Nat.max(Nat.add(Nat.mul(Nms.n16(), 1n+m), Nat.add(csub, Nms.n64())), Nat.mul(Nms.n16(), Rto.Out.top(r)))) =
+        K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(o_if)), Nat.max(Nat.max(Nat.mul(Nms.n16(), 2n+m), Nat.max(ta, 0n)), Nat.mul(Nms.n16(), Rto.Out.top(r))), Nat.max(ta, Nat.mul(Nms.n16(), Rto.Out.top(r))),
           ins.if.simple.top16(Sl.Test.first(q), Nt.Exp.loc{m}, Sl.Exp.any(), sub_ins, Sl.Ins.stuck(), 1n+m, r, ta, 0n, {==}, {==},
-            hsub0, (%Equal.sym(Nat, Rto.Out.top(Cd.Ins.code(Sl.Ins.stuck(), 1n+m, r)), Rto.Out.top(r), ins.stuck.top(1n+m, r)) : Le(Nat.mul(16n, _), Nat.max(0n, Nat.mul(16n, Rto.Out.top(r)))); As.max.r(0n, Nat.mul(16n, Rto.Out.top(r))))),
-          max.mono(Nat.max(Nat.mul(16n, 2n+m), Nat.max(ta, 0n)), ta, Nat.mul(16n, Rto.Out.top(r)), Nat.mul(16n, Rto.Out.top(r)),
-            As.max.le(Nat.mul(16n, 2n+m), Nat.max(ta, 0n), ta,
-              Li.lin([m, csub], Nil{}, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{64n}}}, {==}, {==}),
-              As.max.le(ta, 0n, ta, K.le.refl(ta), K.le.of_zero(ta))), K.le.refl(Nat.mul(16n, Rto.Out.top(r)))))
+            hsub0, (%Equal.sym(Nat, Rto.Out.top(Cd.Ins.code(Sl.Ins.stuck(), 1n+m, r)), Rto.Out.top(r), ins.stuck.top(1n+m, r)) : Le(Nat.mul(Nms.n16(), _), Nat.max(0n, Nat.mul(Nms.n16(), Rto.Out.top(r)))); As.max.r(0n, Nat.mul(Nms.n16(), Rto.Out.top(r))))),
+          max.mono(Nat.max(Nat.mul(Nms.n16(), 2n+m), Nat.max(ta, 0n)), ta, Nat.mul(Nms.n16(), Rto.Out.top(r)), Nat.mul(Nms.n16(), Rto.Out.top(r)),
+            As.max.le(Nat.mul(Nms.n16(), 2n+m), Nat.max(ta, 0n), ta,
+              Li.lin([m, csub], Nil{}, Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}}, {==}, {==}),
+              As.max.le(ta, 0n, ta, K.le.refl(ta), K.le.of_zero(ta))), K.le.refl(Nat.mul(Nms.n16(), Rto.Out.top(r)))))
       +eg = Bwk.gen.with.c(Sl.Code.gen(c0, se2, ke, 1n+m), 0n, c => Nt.Ins.let{ex, Nt.Ins.if{Sl.Test.first(q), Nt.Exp.loc{m}, Sl.Exp.any(), c, Sl.Ins.stuck()}})
       self.top.step(Fl.Code.pair{q, x, c0}, senv, ke, m, r, 1n, 1n, Rto.Out.top(o_if), csub, cost,
         (%Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.pair{q, x, c0}, senv, ke, m)), Nt.Ins.let{ex, if_ins}, eg) : Le(Rto.Out.top(Cd.Ins.code(_, m, r)), Nat.max(1n+m, Rto.Out.top(o_if)));
          simple.put.top(ex, m, m, o_if, hex)), h_if,
-        Li.lin([cost], Nil{}, Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{64n}}, {==}, {==}),
-        Li.lin([csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{71n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{0n}}, Li.Ex.v{1n}, {==}, (hc, {==})))
+        Li.lin([cost], Nil{}, Li.Ex.k{Nms.n16()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nms.n64()}}, {==}, {==}),
+        Li.lin([csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n71()}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{0n}}, Li.Ex.v{1n}, {==}, (hc, {==})))
     case Mode.top{} False{} hsub0 hc:
       +se2 = Sl.Env.with(Sl.Exp.loads(2n, m, 0n), senv)
       +ex = Sl.Atom.exp(senv, x)
       +hex = atom.simple(senv, x, hs)
       +sub_ins = Bwk.Gen.c(Sl.Code.gen(c0, se2, ke, 1n+m))
       +if_ins : Nt.Ins = Nt.Ins.if{Sl.Test.first(q), Nt.Exp.loc{m}, Sl.Exp.any(), sub_ins, Sl.Ins.stuck()}
-      +ta = Nat.add(Nat.mul(16n, 1n+m), Nat.add(csub, 64n))
+      +ta = Nat.add(Nat.mul(Nms.n16(), 1n+m), Nat.add(csub, Nms.n64()))
       +o_if = Cd.Ins.code(if_ins, 1n+m, r)
-      +h_if : Le(Nat.mul(16n, Rto.Out.top(o_if)), Nat.max(Nat.add(Nat.mul(16n, 1n+m), Nat.add(csub, 64n)), Nat.mul(16n, Rto.Out.top(r)))) =
-        K.le.trans(Nat.mul(16n, Rto.Out.top(o_if)), Nat.max(Nat.max(Nat.mul(16n, 2n+m), Nat.max(ta, 0n)), Nat.mul(16n, Rto.Out.top(r))), Nat.max(ta, Nat.mul(16n, Rto.Out.top(r))),
+      +h_if : Le(Nat.mul(Nms.n16(), Rto.Out.top(o_if)), Nat.max(Nat.add(Nat.mul(Nms.n16(), 1n+m), Nat.add(csub, Nms.n64())), Nat.mul(Nms.n16(), Rto.Out.top(r)))) =
+        K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(o_if)), Nat.max(Nat.max(Nat.mul(Nms.n16(), 2n+m), Nat.max(ta, 0n)), Nat.mul(Nms.n16(), Rto.Out.top(r))), Nat.max(ta, Nat.mul(Nms.n16(), Rto.Out.top(r))),
           ins.if.simple.top16(Sl.Test.first(q), Nt.Exp.loc{m}, Sl.Exp.any(), sub_ins, Sl.Ins.stuck(), 1n+m, r, ta, 0n, {==}, {==},
-            hsub0, (%Equal.sym(Nat, Rto.Out.top(Cd.Ins.code(Sl.Ins.stuck(), 1n+m, r)), Rto.Out.top(r), ins.stuck.top(1n+m, r)) : Le(Nat.mul(16n, _), Nat.max(0n, Nat.mul(16n, Rto.Out.top(r)))); As.max.r(0n, Nat.mul(16n, Rto.Out.top(r))))),
-          max.mono(Nat.max(Nat.mul(16n, 2n+m), Nat.max(ta, 0n)), ta, Nat.mul(16n, Rto.Out.top(r)), Nat.mul(16n, Rto.Out.top(r)),
-            As.max.le(Nat.mul(16n, 2n+m), Nat.max(ta, 0n), ta,
-              Li.lin([m, csub], Nil{}, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{64n}}}, {==}, {==}),
-              As.max.le(ta, 0n, ta, K.le.refl(ta), K.le.of_zero(ta))), K.le.refl(Nat.mul(16n, Rto.Out.top(r)))))
+            hsub0, (%Equal.sym(Nat, Rto.Out.top(Cd.Ins.code(Sl.Ins.stuck(), 1n+m, r)), Rto.Out.top(r), ins.stuck.top(1n+m, r)) : Le(Nat.mul(Nms.n16(), _), Nat.max(0n, Nat.mul(Nms.n16(), Rto.Out.top(r)))); As.max.r(0n, Nat.mul(Nms.n16(), Rto.Out.top(r))))),
+          max.mono(Nat.max(Nat.mul(Nms.n16(), 2n+m), Nat.max(ta, 0n)), ta, Nat.mul(Nms.n16(), Rto.Out.top(r)), Nat.mul(Nms.n16(), Rto.Out.top(r)),
+            As.max.le(Nat.mul(Nms.n16(), 2n+m), Nat.max(ta, 0n), ta,
+              Li.lin([m, csub], Nil{}, Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}}, {==}, {==}),
+              As.max.le(ta, 0n, ta, K.le.refl(ta), K.le.of_zero(ta))), K.le.refl(Nat.mul(Nms.n16(), Rto.Out.top(r)))))
       +eg = Bwk.gen.with.c(Sl.Code.gen(c0, se2, ke, 1n+m), Fl.Split.room(), c => Sl.Ins.pair(ex, Nt.Ins.if{Sl.Test.first(q), Nt.Exp.loc{m}, Sl.Exp.any(), c, Sl.Ins.stuck()}))
       self.top.step(Fl.Code.split{q, x, c0}, senv, ke, m, r, 1n, 1n, Rto.Out.top(o_if), csub, cost,
         (%Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.split{q, x, c0}, senv, ke, m)), Sl.Ins.pair(ex, if_ins), eg) : Le(Rto.Out.top(Cd.Ins.code(_, m, r)), Nat.max(1n+m, Rto.Out.top(o_if)));
          ins.fix1.top(Nt.Test.is_pair{}, ex, ex, Sl.Rt.split(), if_ins, m, r, hex, hex)), h_if,
-        Li.lin([cost], Nil{}, Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{64n}}, {==}, {==}),
-        Li.lin([csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{71n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{0n}}, Li.Ex.v{1n}, {==}, (hc, {==})))
+        Li.lin([cost], Nil{}, Li.Ex.k{Nms.n16()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nms.n64()}}, {==}, {==}),
+        Li.lin([csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n71()}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{0n}}, Li.Ex.v{1n}, {==}, (hc, {==})))
     case Mode.both{} True{} hsub0 +hc:
       +se2 = Sl.Env.with(Sl.Exp.loads(2n, m, 0n), senv)
       +ex = Sl.Atom.exp(senv, x)
@@ -3639,14 +3641,14 @@ def mode.split.if(md: Mode, st: Bool, +q: Bool, +x: Fl.Atom, +c0: Fl.Code, +bs2:
           Le(Nat.add(Rln.Out.w(Cd.Ins.code(_, m, r)), Blocks.w(bs2)), Nat.add(Nat.mul(4n, cost), Nat.add(Rln.Out.w(r), Blocks.w(bs))));
         Li.lin([Rln.Out.w(Cd.Exp.put(ex, m, m, o_if)), Rln.Out.w(o_if), Blocks.w(bs2), csub, cost, Rln.Out.w(r), Blocks.w(bs)],
           [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{1n}}},
-           Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{28n}, Li.Ex.mul{4n, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}},
-           Li.Hy{4n, Li.Ex.add{Li.Ex.k{51n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}],
+           Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n28()}, Li.Ex.mul{4n, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}},
+           Li.Hy{4n, Li.Ex.add{Li.Ex.k{Nms.n51()}, Li.Ex.v{3n}}, Li.Ex.v{4n}}],
           Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}, {==},
           (simple.put.w(ex, m, m, o_if, hex), (hif_w, (hc, {==}))))),
-       K.le.trans(Nat.mul(16n, Blocks.top0(bs2)), Nat.max(Nat.add(csub, 5256n), Nat.mul(16n, Blocks.top0(bs))), Nat.max(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs))), hrt,
-         max.mono(Nat.add(csub, 5256n), Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs)), Nat.mul(16n, Blocks.top0(bs)),
-           Li.lin([csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{51n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5256n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5256n}}, {==}, (hc, {==})),
-           K.le.refl(Nat.mul(16n, Blocks.top0(bs))))))
+       K.le.trans(Nat.mul(Nms.n16(), Blocks.top0(bs2)), Nat.max(Nat.add(csub, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))), Nat.max(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))), hrt,
+         max.mono(Nat.add(csub, Nms.n5256()), Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)), Nat.mul(Nms.n16(), Blocks.top0(bs)),
+           Li.lin([csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n51()}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nms.n5256()}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n5256()}}, {==}, (hc, {==})),
+           K.le.refl(Nat.mul(Nms.n16(), Blocks.top0(bs))))))
     case Mode.both{} False{} hsub0 +hc:
       +se2 = Sl.Env.with(Sl.Exp.loads(2n, m, 0n), senv)
       +ex = Sl.Atom.exp(senv, x)
@@ -3662,15 +3664,15 @@ def mode.split.if(md: Mode, st: Bool, +q: Bool, +x: Fl.Atom, +c0: Fl.Code, +bs2:
       ((%Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.split{q, x, c0}, senv, ke, m)), Sl.Ins.pair(ex, if_ins), eg) :
           Le(Nat.add(Rln.Out.w(Cd.Ins.code(_, m, r)), Blocks.w(bs2)), Nat.add(Nat.mul(4n, cost), Nat.add(Rln.Out.w(r), Blocks.w(bs))));
         Li.lin([Rln.Out.w(Cd.Ins.code(Sl.Ins.pair(ex, if_ins), m, r)), Rln.Out.w(o_if), Blocks.w(bs2), csub, cost, Rln.Out.w(r), Blocks.w(bs)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{61n}, Li.Ex.v{1n}}},
-           Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{28n}, Li.Ex.mul{4n, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}},
-           Li.Hy{4n, Li.Ex.add{Li.Ex.k{51n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}],
+          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n61()}, Li.Ex.v{1n}}},
+           Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n28()}, Li.Ex.mul{4n, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}},
+           Li.Hy{4n, Li.Ex.add{Li.Ex.k{Nms.n51()}, Li.Ex.v{3n}}, Li.Ex.v{4n}}],
           Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}, {==},
           (ins.fix1.w(Nt.Test.is_pair{}, ex, ex, Sl.Rt.split(), if_ins, m, r, hex, hex), (hif_w, (hc, {==}))))),
-       K.le.trans(Nat.mul(16n, Blocks.top0(bs2)), Nat.max(Nat.add(csub, 5256n), Nat.mul(16n, Blocks.top0(bs))), Nat.max(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs))), hrt,
-         max.mono(Nat.add(csub, 5256n), Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs)), Nat.mul(16n, Blocks.top0(bs)),
-           Li.lin([csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{51n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5256n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5256n}}, {==}, (hc, {==})),
-           K.le.refl(Nat.mul(16n, Blocks.top0(bs))))))
+       K.le.trans(Nat.mul(Nms.n16(), Blocks.top0(bs2)), Nat.max(Nat.add(csub, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))), Nat.max(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))), hrt,
+         max.mono(Nat.add(csub, Nms.n5256()), Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)), Nat.mul(Nms.n16(), Blocks.top0(bs)),
+           Li.lin([csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n51()}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nms.n5256()}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n5256()}}, {==}, (hc, {==})),
+           K.le.refl(Nat.mul(Nms.n16(), Blocks.top0(bs))))))
 
 def mode.test.if(md: Mode, ok: Bool, +bs: List<&2, Fl.Block>, +u: Nat, r1: Unit -> Fa.Flat,
   +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +csub: Nat, +cost: Nat, hc2: Le(2n, cost), hle: Le(csub, cost),
@@ -3692,19 +3694,19 @@ def mode.test.body(md: Mode, +i: Nat, f: Fl.Code -> Fl.Code, +tst: Nt.Test, +c0:
       +ex = Sl.Atom.exp(senv, Fl.Atom.loc{i})
       +hex = atom.simple(senv, Fl.Atom.loc{i}, hs)
       +sub_ins = Bwk.Gen.c(Sl.Code.gen(c0, senv, ke, m))
-      +ta = Nat.add(Nat.mul(16n, m), Nat.add(csub, 64n))
-      +T = Nat.add(Nat.mul(16n, m), Nat.add(cost, 64n))
+      +ta = Nat.add(Nat.mul(Nms.n16(), m), Nat.add(csub, Nms.n64()))
+      +T = Nat.add(Nat.mul(Nms.n16(), m), Nat.add(cost, Nms.n64()))
       %Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(f(c0), senv, ke, m)), Nt.Ins.if{tst, ex, Sl.Exp.any(), sub_ins, Sl.Ins.stuck()}, heq) :
-        Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(_, m, r))), Nat.max(T, Nat.mul(16n, Rto.Out.top(r))))
-      K.le.trans(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Nt.Ins.if{tst, ex, Sl.Exp.any(), sub_ins, Sl.Ins.stuck()}, m, r))),
-        Nat.max(Nat.max(Nat.mul(16n, 1n+m), Nat.max(ta, 0n)), Nat.mul(16n, Rto.Out.top(r))), Nat.max(T, Nat.mul(16n, Rto.Out.top(r))),
+        Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(_, m, r))), Nat.max(T, Nat.mul(Nms.n16(), Rto.Out.top(r))))
+      K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Nt.Ins.if{tst, ex, Sl.Exp.any(), sub_ins, Sl.Ins.stuck()}, m, r))),
+        Nat.max(Nat.max(Nat.mul(Nms.n16(), 1n+m), Nat.max(ta, 0n)), Nat.mul(Nms.n16(), Rto.Out.top(r))), Nat.max(T, Nat.mul(Nms.n16(), Rto.Out.top(r))),
         ins.if.simple.top16(tst, ex, Sl.Exp.any(), sub_ins, Sl.Ins.stuck(), m, r, ta, 0n, hex, {==}, h1t,
-          (%Equal.sym(Nat, Rto.Out.top(Cd.Ins.code(Sl.Ins.stuck(), m, r)), Rto.Out.top(r), ins.stuck.top(m, r)) : Le(Nat.mul(16n, _), Nat.max(0n, Nat.mul(16n, Rto.Out.top(r)))); As.max.r(0n, Nat.mul(16n, Rto.Out.top(r))))),
-        max.mono(Nat.max(Nat.mul(16n, 1n+m), Nat.max(ta, 0n)), T, Nat.mul(16n, Rto.Out.top(r)), Nat.mul(16n, Rto.Out.top(r)),
-          As.max.le(Nat.mul(16n, 1n+m), Nat.max(ta, 0n), T,
-            Li.lin([m, cost], Nil{}, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{64n}}}, {==}, {==}),
-            As.max.le(ta, 0n, T, Li.lin([m, csub, cost], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{64n}}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{64n}}}, {==}, (hle, {==})), K.le.of_zero(T))),
-          K.le.refl(Nat.mul(16n, Rto.Out.top(r)))))
+          (%Equal.sym(Nat, Rto.Out.top(Cd.Ins.code(Sl.Ins.stuck(), m, r)), Rto.Out.top(r), ins.stuck.top(m, r)) : Le(Nat.mul(Nms.n16(), _), Nat.max(0n, Nat.mul(Nms.n16(), Rto.Out.top(r)))); As.max.r(0n, Nat.mul(Nms.n16(), Rto.Out.top(r))))),
+        max.mono(Nat.max(Nat.mul(Nms.n16(), 1n+m), Nat.max(ta, 0n)), T, Nat.mul(Nms.n16(), Rto.Out.top(r)), Nat.mul(Nms.n16(), Rto.Out.top(r)),
+          As.max.le(Nat.mul(Nms.n16(), 1n+m), Nat.max(ta, 0n), T,
+            Li.lin([m, cost], Nil{}, Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}}, {==}, {==}),
+            As.max.le(ta, 0n, T, Li.lin([m, csub, cost], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nms.n64()}}}, {==}, (hle, {==})), K.le.of_zero(T))),
+          K.le.refl(Nat.mul(Nms.n16(), Rto.Out.top(r)))))
     case Mode.both{} h1b:
       +ex = Sl.Atom.exp(senv, Fl.Atom.loc{i})
       +hex = atom.simple(senv, Fl.Atom.loc{i}, hs)
@@ -3716,13 +3718,13 @@ def mode.test.body(md: Mode, +i: Nat, f: Fl.Code -> Fl.Code, +tst: Nt.Test, +c0:
       ((%Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(f(c0), senv, ke, m)), Nt.Ins.if{tst, ex, Sl.Exp.any(), sub_ins, Sl.Ins.stuck()}, heq) :
           Le(Nat.add(Rln.Out.w(Cd.Ins.code(_, m, r)), Blocks.w(bs2)), Nat.add(Nat.mul(4n, cost), Nat.add(Rln.Out.w(r), Blocks.w(bs))));
         Li.lin([Rln.Out.w(Cd.Ins.code(Nt.Ins.if{tst, ex, Sl.Exp.any(), sub_ins, Sl.Ins.stuck()}, m, r)), Blocks.w(bs2), csub, cost, Rln.Out.w(r), Blocks.w(bs)],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{28n}, Li.Ex.mul{4n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}},
+          [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n28()}, Li.Ex.mul{4n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}},
            Li.Hy{4n, Li.Ex.add{Li.Ex.k{13n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
           Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, {==}, (hif, (hge, {==})))),
-       K.le.trans(Nat.mul(16n, Blocks.top0(bs2)), Nat.max(Nat.add(csub, 5256n), Nat.mul(16n, Blocks.top0(bs))), Nat.max(Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs))), ht0,
-         max.mono(Nat.add(csub, 5256n), Nat.add(cost, 5256n), Nat.mul(16n, Blocks.top0(bs)), Nat.mul(16n, Blocks.top0(bs)),
-           Li.lin([csub, cost], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5256n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5256n}}, {==}, (hle, {==})),
-           K.le.refl(Nat.mul(16n, Blocks.top0(bs))))))
+       K.le.trans(Nat.mul(Nms.n16(), Blocks.top0(bs2)), Nat.max(Nat.add(csub, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))), Nat.max(Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs))), ht0,
+         max.mono(Nat.add(csub, Nms.n5256()), Nat.add(cost, Nms.n5256()), Nat.mul(Nms.n16(), Blocks.top0(bs)), Nat.mul(Nms.n16(), Blocks.top0(bs)),
+           Li.lin([csub, cost], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nms.n5256()}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n5256()}}, {==}, (hle, {==})),
+           K.le.refl(Nat.mul(Nms.n16(), Blocks.top0(bs))))))
 
 def mode.test.loc(+md: Mode, +i: Nat, rf: Fa.Flat, f: Fl.Code -> Fl.Code, +tst: Nt.Test,
   +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +bs: List<&2, Fl.Block>, +csub: Nat, +cost: Nat,
@@ -3761,7 +3763,7 @@ def mode.mat.body(md: Mode, +x: Fl.Atom, +j: List<&2, Word(8n)>, +c1: Fl.Code, +
   +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +bs: List<&2, Fl.Block>, +bs1: List<&2, Fl.Block>, +u1: Nat, +bs2: List<&2, Fl.Block>, +u2: Nat,
   +ch: Nat, +cm: Nat, +cost: Nat,
   +hs: {ExpsSimple(Env.es(senv)) == True{} : Bool},
-  hge: Le(Nat.add(25n, Nat.add(ch, cm)), cost), hch: Le(ch, cost), hcm: Le(cm, cost),
+  hge: Le(Nat.add(Nms.n25(), Nat.add(ch, cm)), cost), hch: Le(ch, cost), hcm: Le(cm, cost),
   h1f: @+q: Cd.Out -> Mode.Bound(md, Fa.Flat{c1, bs1, u1}, senv, ke, m, q, bs, ch),
   h2f: @+q: Cd.Out -> Mode.Bound(md, Fa.Flat{c2, bs2, u2}, senv, ke, m, q, bs1, cm)) ->
   Mode.Bound(md, Fa.Flat{Fl.Code.mat{x, j, c1, c2}, bs2, u2}, senv, ke, m, r, bs, cost):
@@ -3772,27 +3774,27 @@ def mode.mat.body(md: Mode, +x: Fl.Atom, +j: List<&2, Word(8n)>, +c1: Fl.Code, +
       +c1i = Bwk.Gen.c(Sl.Code.gen(c1, senv, ke, m))
       +c2i = Bwk.Gen.c(Sl.Code.gen(c2, senv, ke, m))
       +inner : Nt.Ins = Nt.Ins.if{Nt.Test.is_lab{}, ex, Sl.Exp.any(), c2i, Sl.Ins.stuck()}
-      +th = Nat.add(Nat.mul(16n, m), Nat.add(ch, 64n))
-      +tm = Nat.add(Nat.mul(16n, m), Nat.add(cm, 64n))
-      +T = Nat.add(Nat.mul(16n, m), Nat.add(cost, 64n))
-      +hinner : Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(inner, m, r))), Nat.max(Nat.max(Nat.mul(16n, 1n+m), Nat.max(tm, 0n)), Nat.mul(16n, Rto.Out.top(r)))) =
+      +th = Nat.add(Nat.mul(Nms.n16(), m), Nat.add(ch, Nms.n64()))
+      +tm = Nat.add(Nat.mul(Nms.n16(), m), Nat.add(cm, Nms.n64()))
+      +T = Nat.add(Nat.mul(Nms.n16(), m), Nat.add(cost, Nms.n64()))
+      +hinner : Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(inner, m, r))), Nat.max(Nat.max(Nat.mul(Nms.n16(), 1n+m), Nat.max(tm, 0n)), Nat.mul(Nms.n16(), Rto.Out.top(r)))) =
         ins.if.simple.top16(Nt.Test.is_lab{}, ex, Sl.Exp.any(), c2i, Sl.Ins.stuck(), m, r, tm, 0n, hex, {==}, h2t,
-          (%Equal.sym(Nat, Rto.Out.top(Cd.Ins.code(Sl.Ins.stuck(), m, r)), Rto.Out.top(r), ins.stuck.top(m, r)) : Le(Nat.mul(16n, _), Nat.max(0n, Nat.mul(16n, Rto.Out.top(r)))); As.max.r(0n, Nat.mul(16n, Rto.Out.top(r)))))
+          (%Equal.sym(Nat, Rto.Out.top(Cd.Ins.code(Sl.Ins.stuck(), m, r)), Rto.Out.top(r), ins.stuck.top(m, r)) : Le(Nat.mul(Nms.n16(), _), Nat.max(0n, Nat.mul(Nms.n16(), Rto.Out.top(r)))); As.max.r(0n, Nat.mul(Nms.n16(), Rto.Out.top(r)))))
       %Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.mat{x, j, c1, c2}, senv, ke, m)), Nt.Ins.if{Nt.Test.lab{j}, ex, Sl.Exp.any(), c1i, inner},
          Bwk.gen.or.c(Sl.Code.gen(c1, senv, ke, m), Sl.Code.gen(c2, senv, ke, m), a => b => Nt.Ins.if{Nt.Test.lab{j}, ex, Sl.Exp.any(), a, Nt.Ins.if{Nt.Test.is_lab{}, ex, Sl.Exp.any(), b, Sl.Ins.stuck()}})) :
-        Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(_, m, r))), Nat.max(T, Nat.mul(16n, Rto.Out.top(r))))
-      K.le.trans(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Nt.Ins.if{Nt.Test.lab{j}, ex, Sl.Exp.any(), c1i, inner}, m, r))),
-        Nat.max(Nat.max(Nat.mul(16n, 1n+m), Nat.max(th, Nat.max(Nat.mul(16n, 1n+m), Nat.max(tm, 0n)))), Nat.mul(16n, Rto.Out.top(r))), Nat.max(T, Nat.mul(16n, Rto.Out.top(r))),
-        ins.if.simple.top16(Nt.Test.lab{j}, ex, Sl.Exp.any(), c1i, inner, m, r, th, Nat.max(Nat.mul(16n, 1n+m), Nat.max(tm, 0n)), hex, {==}, h1t, hinner),
-        max.mono(Nat.max(Nat.mul(16n, 1n+m), Nat.max(th, Nat.max(Nat.mul(16n, 1n+m), Nat.max(tm, 0n)))), T, Nat.mul(16n, Rto.Out.top(r)), Nat.mul(16n, Rto.Out.top(r)),
-          As.max.le(Nat.mul(16n, 1n+m), Nat.max(th, Nat.max(Nat.mul(16n, 1n+m), Nat.max(tm, 0n))), T,
-            Li.lin([m, cost], Nil{}, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{64n}}}, {==}, {==}),
-            As.max.le(th, Nat.max(Nat.mul(16n, 1n+m), Nat.max(tm, 0n)), T,
-              Li.lin([m, ch, cost], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{64n}}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{64n}}}, {==}, (hch, {==})),
-              As.max.le(Nat.mul(16n, 1n+m), Nat.max(tm, 0n), T,
-                Li.lin([m, cost], Nil{}, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{64n}}}, {==}, {==}),
-                As.max.le(tm, 0n, T, Li.lin([m, cm, cost], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{64n}}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{64n}}}, {==}, (hcm, {==})), K.le.of_zero(T))))),
-          K.le.refl(Nat.mul(16n, Rto.Out.top(r)))))
+        Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(_, m, r))), Nat.max(T, Nat.mul(Nms.n16(), Rto.Out.top(r))))
+      K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Nt.Ins.if{Nt.Test.lab{j}, ex, Sl.Exp.any(), c1i, inner}, m, r))),
+        Nat.max(Nat.max(Nat.mul(Nms.n16(), 1n+m), Nat.max(th, Nat.max(Nat.mul(Nms.n16(), 1n+m), Nat.max(tm, 0n)))), Nat.mul(Nms.n16(), Rto.Out.top(r))), Nat.max(T, Nat.mul(Nms.n16(), Rto.Out.top(r))),
+        ins.if.simple.top16(Nt.Test.lab{j}, ex, Sl.Exp.any(), c1i, inner, m, r, th, Nat.max(Nat.mul(Nms.n16(), 1n+m), Nat.max(tm, 0n)), hex, {==}, h1t, hinner),
+        max.mono(Nat.max(Nat.mul(Nms.n16(), 1n+m), Nat.max(th, Nat.max(Nat.mul(Nms.n16(), 1n+m), Nat.max(tm, 0n)))), T, Nat.mul(Nms.n16(), Rto.Out.top(r)), Nat.mul(Nms.n16(), Rto.Out.top(r)),
+          As.max.le(Nat.mul(Nms.n16(), 1n+m), Nat.max(th, Nat.max(Nat.mul(Nms.n16(), 1n+m), Nat.max(tm, 0n))), T,
+            Li.lin([m, cost], Nil{}, Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}}, {==}, {==}),
+            As.max.le(th, Nat.max(Nat.mul(Nms.n16(), 1n+m), Nat.max(tm, 0n)), T,
+              Li.lin([m, ch, cost], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nms.n64()}}}, {==}, (hch, {==})),
+              As.max.le(Nat.mul(Nms.n16(), 1n+m), Nat.max(tm, 0n), T,
+                Li.lin([m, cost], Nil{}, Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}}, {==}, {==}),
+                As.max.le(tm, 0n, T, Li.lin([m, cm, cost], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nms.n64()}}}, {==}, (hcm, {==})), K.le.of_zero(T))))),
+          K.le.refl(Nat.mul(Nms.n16(), Rto.Out.top(r)))))
     case Mode.both{} h1b h2b:
       +ex = Sl.Atom.exp(senv, x)
       +hex = atom.simple(senv, x, hs)
@@ -3806,13 +3808,13 @@ def mode.mat.body(md: Mode, +x: Fl.Atom, +j: List<&2, Word(8n)>, +c1: Fl.Code, +
       +hw2 = both.w(Fa.Flat{c2, bs2, u2}, senv, ke, m, Cd.Ins.code(Sl.Ins.stuck(), m, r), bs1, cm, hb2)
       +ht2 = both.top(Fa.Flat{c2, bs2, u2}, senv, ke, m, Cd.Ins.code(Sl.Ins.stuck(), m, r), bs1, cm, hb2)
       +hinner = both.if.stuck.w(Nt.Test.is_lab{}, ex, c2i, m, r, bs1, bs2, Nat.mul(4n, cm), hex, hw2)
-      +houter = both.if.w(Nt.Test.lab{j}, ex, c1i, inner, m, r, bs, bs1, bs2, Nat.mul(4n, ch), Nat.add(28n, Nat.mul(4n, cm)), hex, hw1, hinner)
+      +houter = both.if.w(Nt.Test.lab{j}, ex, c1i, inner, m, r, bs, bs1, bs2, Nat.mul(4n, ch), Nat.add(Nms.n28(), Nat.mul(4n, cm)), hex, hw1, hinner)
       ((%Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.mat{x, j, c1, c2}, senv, ke, m)), Nt.Ins.if{Nt.Test.lab{j}, ex, Sl.Exp.any(), c1i, inner},
           Bwk.gen.or.c(Sl.Code.gen(c1, senv, ke, m), Sl.Code.gen(c2, senv, ke, m), a => b => Nt.Ins.if{Nt.Test.lab{j}, ex, Sl.Exp.any(), a, Nt.Ins.if{Nt.Test.is_lab{}, ex, Sl.Exp.any(), b, Sl.Ins.stuck()}})) :
          Le(Nat.add(Rln.Out.w(Cd.Ins.code(_, m, r)), Blocks.w(bs2)), Nat.add(Nat.mul(4n, cost), Nat.add(Rln.Out.w(r), Blocks.w(bs))));
         Li.lin([Rln.Out.w(Cd.Ins.code(Nt.Ins.if{Nt.Test.lab{j}, ex, Sl.Exp.any(), c1i, inner}, m, r)), Blocks.w(bs2), ch, cm, cost, Rln.Out.w(r), Blocks.w(bs)],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{22n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.mul{4n, Li.Ex.v{3n}}}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}},
-           Li.Hy{4n, Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
+          [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n22()}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{Nms.n28()}, Li.Ex.mul{4n, Li.Ex.v{3n}}}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}},
+           Li.Hy{4n, Li.Ex.add{Li.Ex.k{Nms.n25()}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
           Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}, {==}, (houter, (hge, {==})))),
        both.or.top(bs, bs1, bs2, ch, cm, cost, ht1, ht2, hch, hcm))
 
@@ -3821,9 +3823,9 @@ def mode.mat.both(+md: Mode, +x: Fl.Atom, +j: List<&2, Word(8n)>, rh: Unit -> Fa
   +hs: {ExpsSimple(Env.es(senv)) == True{} : Bool},
   hh: @+q: Cd.Out -> Mode.Bound(md, rh(Unit{}), senv, ke, m, q, bs, ch),
   hm: @+bs2: List<&2, Fl.Block> -> @+u2: Nat -> @+q: Cd.Out -> Mode.Bound(md, rm(bs2, u2), senv, ke, m, q, bs2, cm),
-  +hge: Le(Nat.add(25n, Nat.add(ch, cm)), cost)) ->
+  +hge: Le(Nat.add(Nms.n25(), Nat.add(ch, cm)), cost)) ->
   Mode.Bound(md, Fa.Flat.or(rh(Unit{}), rm, c1 => c2 => Fl.Code.mat{x, j, c1, c2}), senv, ke, m, r, bs, cost):
-  +hsum : Le(Nat.add(ch, cm), cost) = Li.lin([ch, cm, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}, {==}, (hge, {==}))
+  +hsum : Le(Nat.add(ch, cm), cost) = Li.lin([ch, cm, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n25()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}, {==}, (hge, {==}))
   +hch : Le(ch, cost) = Li.lin([ch, cm, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (hsum, {==}))
   +hcm : Le(cm, cost) = Li.lin([ch, cm, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.v{1n}, Li.Ex.v{2n}, {==}, (hsum, {==}))
   mode.flat.or(md, rh(Unit{}), rm, c1 => c2 => Fl.Code.mat{x, j, c1, c2}, senv, m, senv, m, senv, ke, m, r, bs, ch, cm, cost, hh, hm, hsum,
@@ -3842,30 +3844,30 @@ def mode.mat.cls(+md: Mode, c: Bwk.SymClass, +j: List<&2, Word(8n)>, +bs: List<&
     case Bwk.SymClass.lab{+j0}:
       mode.if2(md, Sd.Name.is_eq(j0, j), rh, z => rm(bs, u), senv, ke, m, r, bs, ch, cm, hh(r), hm(bs, u, r))
     case Bwk.SymClass.at{+w, +loc, _}:
-      +cost = Nat.add(25n, Nat.add(By.Late(late, Mode.r(md), Mode.o(md)), Nat.add(Nat.mul(2n, w), Nat.add(ch, cm))))
+      +cost = Nat.add(Nms.n25(), Nat.add(By.Late(late, Mode.r(md), Mode.o(md)), Nat.add(Nat.mul(2n, w), Nat.add(ch, cm))))
       mode.mat.both(md, Fl.Atom.loc{loc}, j, rh, rm, senv, ke, m, r, bs, ch, cm, cost, hs, hh, hm,
         Li.lin([By.Late(late, Mode.r(md), Mode.o(md)), w, ch, cm], Nil{},
-          Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}},
-          Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, {==}, {==}))
+          Li.Ex.add{Li.Ex.k{Nms.n25()}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}},
+          Li.Ex.add{Li.Ex.k{Nms.n25()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, {==}, {==}))
     case Bwk.SymClass.list{_, _, +loc, _, _, _, _}:
-      +cost = Nat.add(25n, Nat.add(By.Late(late, Mode.r(md), Mode.o(md)), Nat.add(Nat.mul(2n, 1n+Mode.r(md)), Nat.add(ch, cm))))
+      +cost = Nat.add(Nms.n25(), Nat.add(By.Late(late, Mode.r(md), Mode.o(md)), Nat.add(Nat.mul(2n, 1n+Mode.r(md)), Nat.add(ch, cm))))
       mode.mat.both(md, Fl.Atom.loc{loc}, j, rh, rm, senv, ke, m, r, bs, ch, cm, cost, hs, hh, hm,
         Li.lin([By.Late(late, Mode.r(md), Mode.o(md)), Mode.r(md), ch, cm], Nil{},
-          Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}},
-          Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, {==}, {==}))
+          Li.Ex.add{Li.Ex.k{Nms.n25()}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}},
+          Li.Ex.add{Li.Ex.k{Nms.n25()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, {==}, {==}))
     case Bwk.SymClass.nil{}:
-      mode.stuck(md, senv, ke, m, r, bs, u, Nat.add(25n, Nat.add(By.Late(late, Mode.r(md), Mode.o(md)), Nat.add(16n, Nat.add(ch, cm)))),
+      mode.stuck(md, senv, ke, m, r, bs, u, Nat.add(Nms.n25(), Nat.add(By.Late(late, Mode.r(md), Mode.o(md)), Nat.add(Nms.n16(), Nat.add(ch, cm)))),
         Li.lin([By.Late(late, Mode.r(md), Mode.o(md)), ch, cm], Nil{}, Li.Ex.k{2n},
-          Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}, {==}, {==}))
+          Li.Ex.add{Li.Ex.k{Nms.n25()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}, {==}, {==}))
     case Bwk.SymClass.imm{+v}:
-      +cost = Nat.add(25n, Nat.add(By.Late(late, Mode.r(md), Mode.o(md)), Nat.add(16n, Nat.add(ch, cm))))
+      +cost = Nat.add(Nms.n25(), Nat.add(By.Late(late, Mode.r(md), Mode.o(md)), Nat.add(Nms.n16(), Nat.add(ch, cm))))
       Bwk.flat.mat.imm.elim(rf => Mode.Bound(md, rf, senv, ke, m, r, bs, cost), v, j, bs, u, rh, z => rm(bs, u),
         z => Fa.Flat.or(rh(Unit{}), rm, c1 => c2 => Fl.Code.mat{Fl.Atom.imm{v}, j, c1, c2}),
         +j0 => mode.if2.up(md, Sd.Name.is_eq(j0, j), rh, z => rm(bs, u), senv, ke, m, r, bs, ch, cm, cost, hh(r), hm(bs, u, r),
-          Li.lin([By.Late(late, Mode.r(md), Mode.o(md)), ch, cm], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}, {==}, {==}),
-          Li.lin([By.Late(late, Mode.r(md), Mode.o(md)), ch, cm], Nil{}, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}, {==}, {==})),
+          Li.lin([By.Late(late, Mode.r(md), Mode.o(md)), ch, cm], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{Nms.n25()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}, {==}, {==}),
+          Li.lin([By.Late(late, Mode.r(md), Mode.o(md)), ch, cm], Nil{}, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{Nms.n25()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}, {==}, {==})),
         mode.stuck(md, senv, ke, m, r, bs, u, cost,
-          Li.lin([By.Late(late, Mode.r(md), Mode.o(md)), ch, cm], Nil{}, Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}, {==}, {==})))
+          Li.lin([By.Late(late, Mode.r(md), Mode.o(md)), ch, cm], Nil{}, Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{Nms.n25()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}, {==}, {==})))
 
 def mode.mat.eq(md: Mode, +kv: By.Know, +s: Fa.Sym, e: Bwk.SymEq(kv, s), +j: List<&2, Word(8n)>, +bs: List<&2, Fl.Block>, +u: Nat, +late: Bool,
   rh: Unit -> Fa.Flat, rm: List<&2, Fl.Block> -> Nat -> Fa.Flat,
@@ -3906,22 +3908,22 @@ def mode.more.body(md: Mode, +x: Fl.Atom, +c1: Fl.Code, +c2: Fl.Code,
       +hex = atom.simple(senv, x, hs)
       +c1i = Bwk.Gen.c(Sl.Code.gen(c1, senv, ke, m))
       +c2i = Bwk.Gen.c(Sl.Code.gen(c2, senv, ke, m))
-      +th = Nat.add(Nat.mul(16n, m), Nat.add(ch, 64n))
-      +tm = Nat.add(Nat.mul(16n, m), Nat.add(cm, 64n))
-      +T = Nat.add(Nat.mul(16n, m), Nat.add(cost, 64n))
+      +th = Nat.add(Nat.mul(Nms.n16(), m), Nat.add(ch, Nms.n64()))
+      +tm = Nat.add(Nat.mul(Nms.n16(), m), Nat.add(cm, Nms.n64()))
+      +T = Nat.add(Nat.mul(Nms.n16(), m), Nat.add(cost, Nms.n64()))
       %Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.more{x, c1, c2}, senv, ke, m)), Nt.Ins.if{Nt.Test.nil{}, ex, Sl.Exp.any(), c2i, c1i},
          Bwk.gen.or.c(Sl.Code.gen(c1, senv, ke, m), Sl.Code.gen(c2, senv, ke, m), a => b => Nt.Ins.if{Nt.Test.nil{}, ex, Sl.Exp.any(), b, a})) :
-        Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(_, m, r))), Nat.max(T, Nat.mul(16n, Rto.Out.top(r))))
-      K.le.trans(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Nt.Ins.if{Nt.Test.nil{}, ex, Sl.Exp.any(), c2i, c1i}, m, r))),
-        Nat.max(Nat.max(Nat.mul(16n, 1n+m), Nat.max(tm, th)), Nat.mul(16n, Rto.Out.top(r))), Nat.max(T, Nat.mul(16n, Rto.Out.top(r))),
+        Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(_, m, r))), Nat.max(T, Nat.mul(Nms.n16(), Rto.Out.top(r))))
+      K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Nt.Ins.if{Nt.Test.nil{}, ex, Sl.Exp.any(), c2i, c1i}, m, r))),
+        Nat.max(Nat.max(Nat.mul(Nms.n16(), 1n+m), Nat.max(tm, th)), Nat.mul(Nms.n16(), Rto.Out.top(r))), Nat.max(T, Nat.mul(Nms.n16(), Rto.Out.top(r))),
         ins.if.simple.top16(Nt.Test.nil{}, ex, Sl.Exp.any(), c2i, c1i, m, r, tm, th, hex, {==}, h2t, h1t(r)),
-        max.mono(Nat.max(Nat.mul(16n, 1n+m), Nat.max(tm, th)), T, Nat.mul(16n, Rto.Out.top(r)), Nat.mul(16n, Rto.Out.top(r)),
-          As.max.le(Nat.mul(16n, 1n+m), Nat.max(tm, th), T,
-            Li.lin([m, cost], Nil{}, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{64n}}}, {==}, {==}),
+        max.mono(Nat.max(Nat.mul(Nms.n16(), 1n+m), Nat.max(tm, th)), T, Nat.mul(Nms.n16(), Rto.Out.top(r)), Nat.mul(Nms.n16(), Rto.Out.top(r)),
+          As.max.le(Nat.mul(Nms.n16(), 1n+m), Nat.max(tm, th), T,
+            Li.lin([m, cost], Nil{}, Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}}, {==}, {==}),
             As.max.le(tm, th, T,
-              Li.lin([m, cm, cost], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{64n}}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{64n}}}, {==}, (hcm, {==})),
-              Li.lin([m, ch, cost], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{64n}}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{64n}}}, {==}, (hch, {==})))),
-          K.le.refl(Nat.mul(16n, Rto.Out.top(r)))))
+              Li.lin([m, cm, cost], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nms.n64()}}}, {==}, (hcm, {==})),
+              Li.lin([m, ch, cost], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nms.n64()}}}, {==}, (hch, {==})))),
+          K.le.refl(Nat.mul(Nms.n16(), Rto.Out.top(r)))))
     case Mode.both{} h1b h2b:
       +ex = Sl.Atom.exp(senv, x)
       +hex = atom.simple(senv, x, hs)
@@ -3940,15 +3942,15 @@ def mode.more.body(md: Mode, +x: Fl.Atom, +c1: Fl.Code, +c2: Fl.Code,
       +hw2 = both.w(Fa.Flat{c2, bs2, u2}, senv, ke, m, m_out, bs1, cm, hb2)
       +ht2 = both.top(Fa.Flat{c2, bs2, u2}, senv, ke, m, m_out, bs1, cm, hb2)
       +hif : Le(Nat.add(Rln.Out.w(Cd.Ins.code(Nt.Ins.if{Nt.Test.nil{}, ex, Sl.Exp.any(), c2i, c1i}, m, r)), Blocks.w(bs2)),
-                Nat.add(Nat.add(22n, Nat.add(Nat.mul(4n, ch), Nat.mul(4n, cm))), Nat.add(Rln.Out.w(r), Blocks.w(bs)))) =
+                Nat.add(Nat.add(Nms.n22(), Nat.add(Nat.mul(4n, ch), Nat.mul(4n, cm))), Nat.add(Rln.Out.w(r), Blocks.w(bs)))) =
         (%Equal.sym(Cd.Out, Cd.Exp.need(ex, True{}, m, qy), qy, simple.need.true(ex, m, qy, hex)) :
-          Le(Nat.add(Rln.Out.w(_), Blocks.w(bs2)), Nat.add(Nat.add(22n, Nat.add(Nat.mul(4n, ch), Nat.mul(4n, cm))), Nat.add(Rln.Out.w(r), Blocks.w(bs))));
+          Le(Nat.add(Rln.Out.w(_), Blocks.w(bs2)), Nat.add(Nat.add(Nms.n22(), Nat.add(Nat.mul(4n, ch), Nat.mul(4n, cm))), Nat.add(Rln.Out.w(r), Blocks.w(bs))));
          Li.lin([Rln.Out.w(qy), Rln.Out.w(st), Rln.Out.w(h_out), Rln.Out.w(m_out), Blocks.w(bs2), Blocks.w(bs1), ch, cm, Rln.Out.w(r), Blocks.w(bs)],
            [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{1n}}},
-            Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{2n}}},
+            Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{2n}}},
             Li.Hy{1n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{7n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{5n}}}},
             Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{6n}}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{9n}}}}],
-           Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{22n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{6n}}, Li.Ex.mul{4n, Li.Ex.v{7n}}}}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{9n}}}, {==},
+           Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n22()}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{6n}}, Li.Ex.mul{4n, Li.Ex.v{7n}}}}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{9n}}}, {==},
            (simple.need.w(Sl.Exp.any(), ok, u, st, {==}),
             (test.steps.w.le(Nt.Test.nil{}, Cd.Exp.ref(ex, True{}, m), Cd.Exp.ref(Sl.Exp.any(), ok, u), Cd.Out.count(h_out), Cd.Out.count(m_out), h_out),
              (hw2, (hw1, {==}))))))
@@ -3956,7 +3958,7 @@ def mode.more.body(md: Mode, +x: Fl.Atom, +c1: Fl.Code, +c2: Fl.Code,
           Bwk.gen.or.c(Sl.Code.gen(c1, senv, ke, m), Sl.Code.gen(c2, senv, ke, m), a => b => Nt.Ins.if{Nt.Test.nil{}, ex, Sl.Exp.any(), b, a})) :
          Le(Nat.add(Rln.Out.w(Cd.Ins.code(_, m, r)), Blocks.w(bs2)), Nat.add(Nat.mul(4n, cost), Nat.add(Rln.Out.w(r), Blocks.w(bs))));
         Li.lin([Rln.Out.w(Cd.Ins.code(Nt.Ins.if{Nt.Test.nil{}, ex, Sl.Exp.any(), c2i, c1i}, m, r)), Blocks.w(bs2), ch, cm, cost, Rln.Out.w(r), Blocks.w(bs)],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{22n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.mul{4n, Li.Ex.v{3n}}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}},
+          [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n22()}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.mul{4n, Li.Ex.v{3n}}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}},
            Li.Hy{4n, Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
           Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}, {==}, (hif, (hge, {==})))),
        both.or.top(bs, bs1, bs2, ch, cm, cost, ht1, ht2, hch, hcm))
@@ -4060,11 +4062,11 @@ def arm.gen.leaf.c(s: Sl.Fields, +nr: Nat, +j: List<&2, Word(8n)>, +m: Nat, +sen
 def Mode.ArmOut(md: Mode, +ins: Nt.Ins, +m: Nat, +q: Cd.Out, +bs: List<&2, Fl.Block>, +bs1: List<&2, Fl.Block>, +fc: Nat, +ch: Nat) -> Data:
   match md:
     case Mode.top{}:
-      Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(ins, 1n+m, q))),
-        Nat.max(Nat.add(Nat.mul(16n, m), Nat.add(Nat.add(48n, Nat.add(fc, ch)), 64n)), Nat.mul(16n, Rto.Out.top(q))))
+      Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(ins, 1n+m, q))),
+        Nat.max(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(Nat.add(Nms.n48(), Nat.add(fc, ch)), Nms.n64())), Nat.mul(Nms.n16(), Rto.Out.top(q))))
     case Mode.both{}:
       Le(Nat.add(Rln.Out.w(Cd.Ins.code(ins, 1n+m, q)), Blocks.w(bs1)),
-        Nat.add(Nat.add(80n, Nat.add(Nat.mul(4n, fc), Nat.mul(4n, ch))), Nat.add(Rln.Out.w(q), Blocks.w(bs))))
+        Nat.add(Nat.add(Nms.n80(), Nat.add(Nat.mul(4n, fc), Nat.mul(4n, ch))), Nat.add(Rln.Out.w(q), Blocks.w(bs))))
 
 def mode.arm.gen.let(md: Mode, +nr: Nat, +j: List<&2, Word(8n)>, +n: Nat, +m: Nat, +se1: Sl.Env, +ke: Nt.Exp, +c1: Fl.Code, +bs: List<&2, Fl.Block>, +bs1: List<&2, Fl.Block>, +u1: Nat, +ch: Nat,
   +hs1: {ExpsSimple(Env.es(se1)) == True{} : Bool},
@@ -4075,8 +4077,8 @@ def mode.arm.gen.let(md: Mode, +nr: Nat, +j: List<&2, Word(8n)>, +n: Nat, +m: Na
   Mode.ArmOut(md, Bwk.Gen.c(Sl.Arm.gen(Sl.Fields.let{}, Sl.Tree.none{}, nr, j, Nt.Exp.loc{m}, 1n+m, se1, env2 => n2 => Sl.Code.gen(c1, env2, ke, n2))), m, q, bs, bs1, By.Lets.cost(nr, Mode.r(md)), ch):
   match md hsub:
     case Mode.top{} hh:
-      +T = Nat.add(Nat.mul(16n, m), Nat.add(Nat.add(48n, Nat.add(By.Lets.cost(nr, 5n), ch)), 64n))
-      +R = Nat.max(T, Nat.mul(16n, Rto.Out.top(q)))
+      +T = Nat.add(Nat.mul(Nms.n16(), m), Nat.add(Nat.add(Nms.n48(), Nat.add(By.Lets.cost(nr, 5n), ch)), Nms.n64()))
+      +R = Nat.max(T, Nat.mul(Nms.n16(), Rto.Out.top(q)))
       +es = Sl.Exp.locs(nr, 1n+m, Nil{})
       +se2 = Sl.Env.with(es, se1)
       +hs2 = env.with.simple(es, se1, exp.locs.simple(nr, 1n+m, Nil{}, {==}), hs1)
@@ -4094,21 +4096,21 @@ def mode.arm.gen.let(md: Mode, +nr: Nat, +j: List<&2, Word(8n)>, +n: Nat, +m: Na
       %Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Arm.gen(Sl.Fields.let{}, Sl.Tree.none{}, nr, j, Nt.Exp.loc{m}, 1n+m, se1, env2 => n2 => Sl.Code.gen(c1, env2, ke, n2))),
         Sl.Ins.fields(nr, j, Nt.Exp.loc{m}, 0n, sub_ins),
         Bwk.gen.with.c(Sl.Code.gen(c1, se2, ke, m2), 0n, c => Sl.Ins.fields(nr, j, Nt.Exp.loc{m}, 0n, c))) :
-        Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(_, 1n+m, q))), R)
-      K.le.trans(Nat.mul(16n, Rto.Out.top(o1)), Nat.mul(16n, Nat.max(m2, Rto.Out.top(sub))), R,
-        Li.lin([Rto.Out.top(o1), Nat.max(m2, Rto.Out.top(sub))], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.mul{16n, Li.Ex.v{1n}}, {==}, (ins.fields.top(nr, j, m, 0n, sub_ins, 1n+m, q), {==})),
+        Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(_, 1n+m, q))), R)
+      K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(o1)), Nat.mul(Nms.n16(), Nat.max(m2, Rto.Out.top(sub))), R,
+        Li.lin([Rto.Out.top(o1), Nat.max(m2, Rto.Out.top(sub))], [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, {==}, (ins.fields.top(nr, j, m, 0n, sub_ins, 1n+m, q), {==})),
         mul16.max.le(m2, Rto.Out.top(sub), R,
-          K.le.trans(Nat.mul(16n, m2), T, R,
-            Li.lin([m, nr, By.Lets.cost(nr, 5n), ch], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-              Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}},
-              Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{48n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.k{64n}}}, {==}, (hlc, {==})),
-            As.max.l(T, Nat.mul(16n, Rto.Out.top(q)))),
-          K.le.trans(Nat.mul(16n, Rto.Out.top(sub)), Nat.max(Nat.add(Nat.mul(16n, m2), Nat.add(ch, 64n)), Nat.mul(16n, Rto.Out.top(q))), R, hh(se2, m2, q, hs2, hn2),
-            max.mono(Nat.add(Nat.mul(16n, m2), Nat.add(ch, 64n)), T, Nat.mul(16n, Rto.Out.top(q)), Nat.mul(16n, Rto.Out.top(q)),
-              Li.lin([m, nr, By.Lets.cost(nr, 5n), ch], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-                Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{64n}}},
-                Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{48n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.k{64n}}}, {==}, (hlc, {==})),
-              K.le.refl(Nat.mul(16n, Rto.Out.top(q)))))))
+          K.le.trans(Nat.mul(Nms.n16(), m2), T, R,
+            Li.lin([m, nr, By.Lets.cost(nr, 5n), ch], [Li.Hy{1n, Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, Li.Ex.v{2n}}],
+              Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}},
+              Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n48()}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.k{Nms.n64()}}}, {==}, (hlc, {==})),
+            As.max.l(T, Nat.mul(Nms.n16(), Rto.Out.top(q)))),
+          K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(sub)), Nat.max(Nat.add(Nat.mul(Nms.n16(), m2), Nat.add(ch, Nms.n64())), Nat.mul(Nms.n16(), Rto.Out.top(q))), R, hh(se2, m2, q, hs2, hn2),
+            max.mono(Nat.add(Nat.mul(Nms.n16(), m2), Nat.add(ch, Nms.n64())), T, Nat.mul(Nms.n16(), Rto.Out.top(q)), Nat.mul(Nms.n16(), Rto.Out.top(q)),
+              Li.lin([m, nr, By.Lets.cost(nr, 5n), ch], [Li.Hy{1n, Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, Li.Ex.v{2n}}],
+                Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{Nms.n64()}}},
+                Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n48()}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.k{Nms.n64()}}}, {==}, (hlc, {==})),
+              K.le.refl(Nat.mul(Nms.n16(), Rto.Out.top(q)))))))
     case Mode.both{} hh:
       +es = Sl.Exp.locs(nr, 1n+m, Nil{})
       +se2 = Sl.Env.with(es, se1)
@@ -4126,51 +4128,51 @@ def mode.arm.gen.let(md: Mode, +nr: Nat, +j: List<&2, Word(8n)>, +n: Nat, +m: Na
       %Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Arm.gen(Sl.Fields.let{}, Sl.Tree.none{}, nr, j, Nt.Exp.loc{m}, 1n+m, se1, env2 => n2 => Sl.Code.gen(c1, env2, ke, n2))),
         Sl.Ins.fields(nr, j, Nt.Exp.loc{m}, 0n, sub_ins),
         Bwk.gen.with.c(Sl.Code.gen(c1, se2, ke, m2), 0n, c => Sl.Ins.fields(nr, j, Nt.Exp.loc{m}, 0n, c))) :
-        Le(Nat.add(Rln.Out.w(Cd.Ins.code(_, 1n+m, q)), Blocks.w(bs1)), Nat.add(Nat.add(80n, Nat.add(Nat.mul(4n, By.Lets.cost(nr, 1n)), Nat.mul(4n, ch))), Nat.add(Rln.Out.w(q), Blocks.w(bs))))
+        Le(Nat.add(Rln.Out.w(Cd.Ins.code(_, 1n+m, q)), Blocks.w(bs1)), Nat.add(Nat.add(Nms.n80(), Nat.add(Nat.mul(4n, By.Lets.cost(nr, 1n)), Nat.mul(4n, ch))), Nat.add(Rln.Out.w(q), Blocks.w(bs))))
       Li.lin([Rln.Out.w(Cd.Ins.code(Sl.Ins.fields(nr, j, Nt.Exp.loc{m}, 0n, sub_ins), 1n+m, q)), Rln.Out.w(sub), Blocks.w(bs1), nr, By.Lets.cost(nr, 1n), ch, Rln.Out.w(q), Blocks.w(bs)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{36n, Li.Ex.v{3n}}, Li.Ex.v{1n}}},
+        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{Nms.n36(), Li.Ex.v{3n}}, Li.Ex.v{1n}}},
          Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}},
-         Li.Hy{1n, Li.Ex.mul{36n, Li.Ex.v{3n}}, Li.Ex.mul{4n, Li.Ex.v{4n}}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{80n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.mul{4n, Li.Ex.v{5n}}}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}, {==},
+         Li.Hy{1n, Li.Ex.mul{Nms.n36(), Li.Ex.v{3n}}, Li.Ex.mul{4n, Li.Ex.v{4n}}}],
+        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n80()}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.mul{4n, Li.Ex.v{5n}}}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}, {==},
         (ins.fields.w(nr, j, m, 0n, sub_ins, 1n+m, q), (hw0, (lets.cost.r1(nr), {==}))))
 
 def mode.arm.step(md: Mode, +ins: Nt.Ins, +c1: Fl.Code, +se2: Sl.Env, +ke: Nt.Exp, +m: Nat, +dm: Nat, +q: Cd.Out, +bs: List<&2, Fl.Block>, +bs1: List<&2, Fl.Block>, +u1: Nat, +fc: Nat, +ch: Nat,
   ht: Le(Rto.Out.top(Cd.Ins.code(ins, 1n+m, q)), Nat.max(Nat.add(dm, m), Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c1, se2, ke, Nat.add(dm, m))), Nat.add(dm, m), q)))),
-  hw: Le(Rln.Out.w(Cd.Ins.code(ins, 1n+m, q)), Nat.add(80n, Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c1, se2, ke, Nat.add(dm, m))), Nat.add(dm, m), q)))),
+  hw: Le(Rln.Out.w(Cd.Ins.code(ins, 1n+m, q)), Nat.add(Nms.n80(), Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c1, se2, ke, Nat.add(dm, m))), Nat.add(dm, m), q)))),
   hsub: Mode.Bound(md, Fa.Flat{c1, bs1, u1}, se2, ke, Nat.add(dm, m), q, bs, ch),
-  +hdm: Le(Nat.mul(16n, dm), 48n)) ->
+  +hdm: Le(Nat.mul(Nms.n16(), dm), Nms.n48())) ->
   Mode.ArmOut(md, ins, m, q, bs, bs1, fc, ch):
   match md hsub:
     case Mode.top{} hh:
-      +T = Nat.add(Nat.mul(16n, m), Nat.add(Nat.add(48n, Nat.add(fc, ch)), 64n))
-      +R = Nat.max(T, Nat.mul(16n, Rto.Out.top(q)))
+      +T = Nat.add(Nat.mul(Nms.n16(), m), Nat.add(Nat.add(Nms.n48(), Nat.add(fc, ch)), Nms.n64()))
+      +R = Nat.max(T, Nat.mul(Nms.n16(), Rto.Out.top(q)))
       +sub = Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c1, se2, ke, Nat.add(dm, m))), Nat.add(dm, m), q)
-      K.le.trans(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(ins, 1n+m, q))), Nat.mul(16n, Nat.max(Nat.add(dm, m), Rto.Out.top(sub))), R,
-        Li.lin([Rto.Out.top(Cd.Ins.code(ins, 1n+m, q)), Nat.max(Nat.add(dm, m), Rto.Out.top(sub))], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.mul{16n, Li.Ex.v{1n}}, {==}, (ht, {==})),
+      K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(ins, 1n+m, q))), Nat.mul(Nms.n16(), Nat.max(Nat.add(dm, m), Rto.Out.top(sub))), R,
+        Li.lin([Rto.Out.top(Cd.Ins.code(ins, 1n+m, q)), Nat.max(Nat.add(dm, m), Rto.Out.top(sub))], [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, {==}, (ht, {==})),
         mul16.max.le(Nat.add(dm, m), Rto.Out.top(sub), R,
-          K.le.trans(Nat.mul(16n, Nat.add(dm, m)), T, R,
-            Li.lin([dm, m, fc, ch], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.k{48n}}],
-              Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{48n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.k{64n}}}, {==}, (hdm, {==})),
-            As.max.l(T, Nat.mul(16n, Rto.Out.top(q)))),
-          K.le.trans(Nat.mul(16n, Rto.Out.top(sub)), Nat.max(Nat.add(Nat.mul(16n, Nat.add(dm, m)), Nat.add(ch, 64n)), Nat.mul(16n, Rto.Out.top(q))), R, hh,
-            max.mono(Nat.add(Nat.mul(16n, Nat.add(dm, m)), Nat.add(ch, 64n)), T, Nat.mul(16n, Rto.Out.top(q)), Nat.mul(16n, Rto.Out.top(q)),
-              Li.lin([dm, m, fc, ch], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.k{48n}}],
-                Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{64n}}},
-                Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{48n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.k{64n}}}, {==}, (hdm, {==})),
-              K.le.refl(Nat.mul(16n, Rto.Out.top(q)))))))
+          K.le.trans(Nat.mul(Nms.n16(), Nat.add(dm, m)), T, R,
+            Li.lin([dm, m, fc, ch], [Li.Hy{1n, Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.k{Nms.n48()}}],
+              Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n48()}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.k{Nms.n64()}}}, {==}, (hdm, {==})),
+            As.max.l(T, Nat.mul(Nms.n16(), Rto.Out.top(q)))),
+          K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(sub)), Nat.max(Nat.add(Nat.mul(Nms.n16(), Nat.add(dm, m)), Nat.add(ch, Nms.n64())), Nat.mul(Nms.n16(), Rto.Out.top(q))), R, hh,
+            max.mono(Nat.add(Nat.mul(Nms.n16(), Nat.add(dm, m)), Nat.add(ch, Nms.n64())), T, Nat.mul(Nms.n16(), Rto.Out.top(q)), Nat.mul(Nms.n16(), Rto.Out.top(q)),
+              Li.lin([dm, m, fc, ch], [Li.Hy{1n, Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.k{Nms.n48()}}],
+                Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{Nms.n64()}}},
+                Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n48()}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.k{Nms.n64()}}}, {==}, (hdm, {==})),
+              K.le.refl(Nat.mul(Nms.n16(), Rto.Out.top(q)))))))
     case Mode.both{} Tuple{hw0, _}:
       +sub = Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c1, se2, ke, Nat.add(dm, m))), Nat.add(dm, m), q)
       Li.lin([Rln.Out.w(Cd.Ins.code(ins, 1n+m, q)), Rln.Out.w(sub), Blocks.w(bs1), fc, ch, Rln.Out.w(q), Blocks.w(bs)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{80n}, Li.Ex.v{1n}}},
+        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n80()}, Li.Ex.v{1n}}},
          Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{80n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.mul{4n, Li.Ex.v{4n}}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}, {==},
+        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n80()}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.mul{4n, Li.Ex.v{4n}}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}, {==},
         (hw, (hw0, {==})))
 
 def mode.arm.gen(+md: Mode, t: Sl.Tree, sp: Nt.Special, +nr: Nat, +j: List<&2, Word(8n)>, +n: Nat, +m: Nat, +se1: Sl.Env, +ke: Nt.Exp, +c1: Fl.Code, +bs: List<&2, Fl.Block>, +bs1: List<&2, Fl.Block>, +u1: Nat, +ch: Nat,
   et: {Sl.Tree.of(j, nr) == t : Sl.Tree},
   +hs1: {ExpsSimple(Env.es(se1)) == True{} : Bool},
   +hn1: {Bwk.Env.n(se1) == 1n+n : Nat},
-  +hlt: {Nat.is_lt(nr, 16n) == True{} : Bool},
+  +hlt: {Nat.is_lt(nr, Nms.n16()) == True{} : Bool},
   hsub: @+se2: Sl.Env -> @+m2: Nat -> @+q: Cd.Out -> {ExpsSimple(Env.es(se2)) == True{} : Bool} -> {Bwk.Env.n(se2) == Nat.add(nr, 1n+n) : Nat} ->
     Mode.Bound(md, Fa.Flat{c1, bs1, u1}, se2, ke, m2, q, bs, ch),
   +q: Cd.Out) ->
@@ -4179,7 +4181,7 @@ def mode.arm.gen(+md: Mode, t: Sl.Tree, sp: Nt.Special, +nr: Nat, +j: List<&2, W
     case Sl.Tree.node{} +sp0 et0:
       +se2 = Sl.Env.with([Nt.Exp.loc{1n+m}, Nt.Exp.loc{2n+m}], se1)
       +hs2 = env.with.simple([Nt.Exp.loc{1n+m}, Nt.Exp.loc{2n+m}], se1, {==}, hs1)
-      +enr = K.p2.fst({nr == 2n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j))), tree.of.node(j, nr, et0))
+      +enr = K.p2.fst({nr == 2n : Nat}, Le(Nms.n1000(), By.Tree.cost(Sl.Tree.named(j))), tree.of.node(j, nr, et0))
       +hn2 : {Bwk.Env.n(se2) == Nat.add(nr, 1n+n) : Nat} =
         (%Equal.sym(Nat, nr, 2n, enr) : {Bwk.Env.n(se2) == Nat.add(_, 1n+n) : Nat};
          Equal.trans(Nat, Bwk.Env.n(se2), 2n+Bwk.Env.n(se1), 2n+(1n+n), Bwk.env.with.n([Nt.Exp.loc{1n+m}, Nt.Exp.loc{2n+m}], se1), Equal.cong(Nat, Nat, z => 2n+z, Bwk.Env.n(se1), 1n+n, hn1)))
@@ -4195,13 +4197,13 @@ def mode.arm.gen(+md: Mode, t: Sl.Tree, sp: Nt.Special, +nr: Nat, +j: List<&2, W
           As.max.le(2n+m, Rto.Out.top(o2), Nat.max(3n+m, Rto.Out.top(sub)),
             K.le.trans(2n+m, 3n+m, Nat.max(3n+m, Rto.Out.top(sub)), K.le.succ(2n+m, 2n+m, K.le.refl(2n+m)), As.max.l(3n+m, Rto.Out.top(sub))), exp.half.put.top(m, False{}, 2n+m, sub))),
         Li.lin([Rln.Out.w(o1), Rln.Out.w(o2), Rln.Out.w(sub)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{40n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{40n}, Li.Ex.v{2n}}}],
-          Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{80n}, Li.Ex.v{2n}}, {==}, (exp.half.put.w(m, True{}, 1n+m, o2), (exp.half.put.w(m, False{}, 2n+m, sub), {==}))),
+          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n40()}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{Nms.n40()}, Li.Ex.v{2n}}}],
+          Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n80()}, Li.Ex.v{2n}}, {==}, (exp.half.put.w(m, True{}, 1n+m, o2), (exp.half.put.w(m, False{}, 2n+m, sub), {==}))),
         hsub(se2, 3n+m, q, hs2, hn2), {==})
     case Sl.Tree.leaf{} +sp0 et0:
       +se2 = Sl.Env.snoc(se1, Nt.Exp.loc{1n+m})
       +hs2 = env.snoc.simple(se1, Nt.Exp.loc{1n+m}, hs1, {==})
-      +enr = K.p2.fst({nr == 1n : Nat}, Le(1000n, By.Tree.cost(Sl.Tree.named(j))), tree.of.leaf(j, nr, et0))
+      +enr = K.p2.fst({nr == 1n : Nat}, Le(Nms.n1000(), By.Tree.cost(Sl.Tree.named(j))), tree.of.leaf(j, nr, et0))
       +hn2 : {Bwk.Env.n(se2) == Nat.add(nr, 1n+n) : Nat} =
         (%Equal.sym(Nat, nr, 1n, enr) : {Bwk.Env.n(se2) == Nat.add(_, 1n+n) : Nat};
          Equal.trans(Nat, Bwk.Env.n(se2), 1n+Bwk.Env.n(se1), 1n+(1n+n), Bwk.env.snoc.n(se1, Nt.Exp.loc{1n+m}), Equal.cong(Nat, Nat, z => 1n+z, Bwk.Env.n(se1), 1n+n, hn1)))
@@ -4212,14 +4214,14 @@ def mode.arm.gen(+md: Mode, t: Sl.Tree, sp: Nt.Special, +nr: Nat, +j: List<&2, W
       mode.arm.step(md, ins, c1, se2, ke, m, 2n, q, bs, bs1, u1, By.Fields.cost(sp0, nr, Mode.r(md)), ch,
         ins.fix1.top(Nt.Test.ptr{}, Nt.Exp.loc{m}, Nt.Exp.load{Nt.Exp.loc{m}, 0n}, Sl.Rt.leaf(), sub_ins, 1n+m, q, {==}, {==}),
         Li.lin([Rln.Out.w(Cd.Ins.code(ins, 1n+m, q)), Rln.Out.w(Cd.Ins.code(sub_ins, 2n+m, q))],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{61n}, Li.Ex.v{1n}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{80n}, Li.Ex.v{1n}}, {==},
+          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n61()}, Li.Ex.v{1n}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n80()}, Li.Ex.v{1n}}, {==},
           (ins.fix1.w(Nt.Test.ptr{}, Nt.Exp.loc{m}, Nt.Exp.load{Nt.Exp.loc{m}, 0n}, Sl.Rt.leaf(), sub_ins, 1n+m, q, {==}, {==}), {==})),
         hsub(se2, 2n+m, q, hs2, hn2), {==})
     case Sl.Tree.none{} Nt.Special.none{} _:
       +es = Sl.Exp.loads(nr, m, 0n)
       +se2 = Sl.Env.with(es, se1)
       +hs2 = env.with.simple(es, se1, exp.loads.simple(nr, m, 0n,
-        Li.lin([nr], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{16n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.k{1000n}, {==}, (K.lt.le(nr, 16n, hlt), {==}))), hs1)
+        Li.lin([nr], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{Nms.n16()}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.k{Nms.n1000()}, {==}, (K.lt.le(nr, Nms.n16(), hlt), {==}))), hs1)
       +hn2 : {Bwk.Env.n(se2) == Nat.add(nr, 1n+n) : Nat} =
         Equal.trans(Nat, Bwk.Env.n(se2), Nat.add(List.length(&2, Nt.Exp, es), Bwk.Env.n(se1)), Nat.add(nr, 1n+n), Bwk.env.with.n(es, se1),
           (%Equal.sym(Nat, List.length(&2, Nt.Exp, es), nr, Bwk.exp.loads.len(nr, m, 0n)) : {Nat.add(_, Bwk.Env.n(se1)) == Nat.add(nr, 1n+n) : Nat};
@@ -4227,7 +4229,7 @@ def mode.arm.gen(+md: Mode, t: Sl.Tree, sp: Nt.Special, +nr: Nat, +j: List<&2, W
       +ins = Bwk.Gen.c(Sl.Code.gen(c1, se2, ke, 1n+m))
       mode.arm.step(md, ins, c1, se2, ke, m, 1n, q, bs, bs1, u1, 0n, ch,
         As.max.r(1n+m, Rto.Out.top(Cd.Ins.code(ins, 1n+m, q))),
-        Li.lin([Rln.Out.w(Cd.Ins.code(ins, 1n+m, q))], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{80n}, Li.Ex.v{0n}}, {==}, {==}),
+        Li.lin([Rln.Out.w(Cd.Ins.code(ins, 1n+m, q))], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n80()}, Li.Ex.v{0n}}, {==}, {==}),
         hsub(se2, 1n+m, q, hs2, hn2), {==})
     case Sl.Tree.none{} Nt.Special.zero{} _: mode.arm.gen.let(md, nr, j, n, m, se1, ke, c1, bs, bs1, u1, ch, hs1, hn1, hsub, q)
     case Sl.Tree.none{} Nt.Special.succ{} _: mode.arm.gen.let(md, nr, j, n, m, se1, ke, c1, bs, bs1, u1, ch, hs1, hn1, hsub, q)
@@ -4239,7 +4241,7 @@ def mode.case.wrap(md: Mode, +x: Fl.Atom, +j: List<&2, Word(8n)>, +nr: Nat, +n: 
   +senv: Sl.Env, +se_h: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +bs: List<&2, Fl.Block>, +bs1: List<&2, Fl.Block>, +u1: Nat, +bs2: List<&2, Fl.Block>, +u2: Nat,
   +ch_cost: Nat, +cm_cost: Nat, +cost: Nat,
   +hs: {ExpsSimple(Env.es(senv)) == True{} : Bool}, +hn: {Bwk.Env.n(senv) == n : Nat},
-  +hge: Le(Nat.add(Mode.pick(md, 146n, 106n), Nat.add(Nat.add(By.Fields.cost(Nt.Special.of(j), nr, Mode.r(md)), By.Tree.cost(Sl.Tree.named(j))), Nat.add(ch_cost, cm_cost))), cost),
+  +hge: Le(Nat.add(Mode.pick(md, Nms.n146(), Nms.n106()), Nat.add(Nat.add(By.Fields.cost(Nt.Special.of(j), nr, Mode.r(md)), By.Tree.cost(Sl.Tree.named(j))), Nat.add(ch_cost, cm_cost))), cost),
   hch: @+q: Cd.Out -> Mode.ArmOut(md, Bwk.Gen.c(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, nr), nr, j, Nt.Exp.loc{m}, 1n+m, Sl.Env.snoc(senv, Nt.Exp.loc{m}), env2 => n2 => Sl.Code.gen(c1, env2, ke, n2))), m, q, bs, bs1, By.Fields.cost(Nt.Special.of(j), nr, Mode.r(md)), ch_cost),
   h1top: Mode.Bound(md, Fa.Flat{c1, bs1, u1}, se_h, ke, 1n+m, Cd.Out{0, 1n+m, Nil{}}, bs, ch_cost),
   hcm: Mode.Bound(md, Fa.Flat{c2, bs2, u2}, Sl.Env.snoc(senv, Nt.Exp.loc{m}), ke, 1n+m, r, bs1, cm_cost)) ->
@@ -4253,46 +4255,46 @@ def mode.case.wrap(md: Mode, +x: Fl.Atom, +j: List<&2, Word(8n)>, +nr: Nat, +n: 
       +arm_ins = Bwk.Gen.c(Sl.Code.gen(Fl.Code.arm{Fl.Atom.loc{n}, j, nr, c1, Fl.Code.stuck{}, c2}, se1, ke, 1n+m))
       +ch_ins = Bwk.Gen.c(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, nr), nr, j, Nt.Exp.loc{m}, 1n+m, se1, env2 => n2 => Sl.Code.gen(c1, env2, ke, n2)))
       +cm_ins = Bwk.Gen.c(Sl.Code.gen(c2, se1, ke, 1n+m))
-      +th = Nat.add(Nat.mul(16n, m), Nat.add(Nat.add(48n, Nat.add(By.Fields.cost(Nt.Special.of(j), nr, 5n), ch_cost)), 64n))
-      +tm = Nat.add(Nat.mul(16n, 1n+m), Nat.add(cm_cost, 64n))
-      +T = Nat.add(Nat.mul(16n, m), Nat.add(cost, 64n))
-      +harm : Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(arm_ins, 1n+m, r))), Nat.max(Nat.max(Nat.mul(16n, 3n+m), Nat.max(th, tm)), Nat.mul(16n, Rto.Out.top(r)))) =
+      +th = Nat.add(Nat.mul(Nms.n16(), m), Nat.add(Nat.add(Nms.n48(), Nat.add(By.Fields.cost(Nt.Special.of(j), nr, 5n), ch_cost)), Nms.n64()))
+      +tm = Nat.add(Nat.mul(Nms.n16(), 1n+m), Nat.add(cm_cost, Nms.n64()))
+      +T = Nat.add(Nat.mul(Nms.n16(), m), Nat.add(cost, Nms.n64()))
+      +harm : Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(arm_ins, 1n+m, r))), Nat.max(Nat.max(Nat.mul(Nms.n16(), 3n+m), Nat.max(th, tm)), Nat.mul(Nms.n16(), Rto.Out.top(r)))) =
         (%Equal.sym(Nt.Ins, arm_ins,
            Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), Fl.Code.stuck{}, c2, Fl.Atom.loc{n}, j, nr), j, nr, Sl.Exp.seen(Sl.Tree.named(j), Sl.Env.at(se1, n)),
              Bwk.Gen.c(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, nr), nr, j, Sl.Env.at(se1, n), 1n+m, se1, env2 => n2 => Sl.Code.gen(c1, env2, ke, n2))), Sl.Ins.stuck(), cm_ins),
            Bwk.gen.or3.c(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, nr), nr, j, Sl.Env.at(se1, n), 1n+m, se1, env2 => n2 => Sl.Code.gen(c1, env2, ke, n2)), Sl.Gen{Sl.Ins.stuck(), 0n}, Sl.Code.gen(c2, se1, ke, 1n+m),
              x1 => x2 => x3 => Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), Fl.Code.stuck{}, c2, Fl.Atom.loc{n}, j, nr), j, nr, Sl.Exp.seen(Sl.Tree.named(j), Sl.Env.at(se1, n)), x1, x2, x3))) :
-          Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(_, 1n+m, r))), Nat.max(Nat.max(Nat.mul(16n, 3n+m), Nat.max(th, tm)), Nat.mul(16n, Rto.Out.top(r))));
+          Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(_, 1n+m, r))), Nat.max(Nat.max(Nat.mul(Nms.n16(), 3n+m), Nat.max(th, tm)), Nat.mul(Nms.n16(), Rto.Out.top(r))));
          %Equal.sym(Nt.Exp, Sl.Env.at(se1, n), Nt.Exp.loc{m}, eat) :
-          Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), Fl.Code.stuck{}, c2, Fl.Atom.loc{n}, j, nr), j, nr, Sl.Exp.seen(Sl.Tree.named(j), _), Bwk.Gen.c(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, nr), nr, j, _, 1n+m, se1, env2 => n2 => Sl.Code.gen(c1, env2, ke, n2))), Sl.Ins.stuck(), cm_ins), 1n+m, r))), Nat.max(Nat.max(Nat.mul(16n, 3n+m), Nat.max(th, tm)), Nat.mul(16n, Rto.Out.top(r))));
+          Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), Fl.Code.stuck{}, c2, Fl.Atom.loc{n}, j, nr), j, nr, Sl.Exp.seen(Sl.Tree.named(j), _), Bwk.Gen.c(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, nr), nr, j, _, 1n+m, se1, env2 => n2 => Sl.Code.gen(c1, env2, ke, n2))), Sl.Ins.stuck(), cm_ins), 1n+m, r))), Nat.max(Nat.max(Nat.mul(Nms.n16(), 3n+m), Nat.max(th, tm)), Nat.mul(Nms.n16(), Rto.Out.top(r))));
          arm.ins.top16(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), Fl.Code.stuck{}, c2, Fl.Atom.loc{n}, j, nr), j, nr, Sl.Tree.named(j), m, ch_ins, cm_ins, 1n+m, r, th, tm, hh, hm0))
-      +hM : Le(Nat.max(Nat.mul(16n, 3n+m), Nat.max(th, tm)), T) =
-        As.max.le(Nat.mul(16n, 3n+m), Nat.max(th, tm), T,
-          Li.lin([m, cost], Nil{}, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{64n}}}, {==}, {==}),
+      +hM : Le(Nat.max(Nat.mul(Nms.n16(), 3n+m), Nat.max(th, tm)), T) =
+        As.max.le(Nat.mul(Nms.n16(), 3n+m), Nat.max(th, tm), T,
+          Li.lin([m, cost], Nil{}, Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}}, {==}, {==}),
           As.max.le(th, tm, T,
             Li.lin([m, By.Fields.cost(Nt.Special.of(j), nr, 5n), By.Tree.cost(Sl.Tree.named(j)), ch_cost, cm_cost, cost],
-              [Li.Hy{1n, Li.Ex.add{Li.Ex.k{146n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, Li.Ex.v{5n}}],
-              Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{48n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}, Li.Ex.k{64n}}},
-              Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.k{64n}}}, {==}, (hg, {==})),
+              [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n146()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, Li.Ex.v{5n}}],
+              Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n48()}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}, Li.Ex.k{Nms.n64()}}},
+              Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.k{Nms.n64()}}}, {==}, (hg, {==})),
             Li.lin([m, By.Fields.cost(Nt.Special.of(j), nr, 5n), By.Tree.cost(Sl.Tree.named(j)), ch_cost, cm_cost, cost],
-              [Li.Hy{1n, Li.Ex.add{Li.Ex.k{146n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, Li.Ex.v{5n}}],
-              Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.k{64n}}},
-              Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.k{64n}}}, {==}, (hg, {==}))))
-      +harmT : Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(arm_ins, 1n+m, r))), Nat.max(T, Nat.mul(16n, Rto.Out.top(r)))) =
-        K.le.trans(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(arm_ins, 1n+m, r))), Nat.max(Nat.max(Nat.mul(16n, 3n+m), Nat.max(th, tm)), Nat.mul(16n, Rto.Out.top(r))), Nat.max(T, Nat.mul(16n, Rto.Out.top(r))),
-          harm, max.mono(Nat.max(Nat.mul(16n, 3n+m), Nat.max(th, tm)), T, Nat.mul(16n, Rto.Out.top(r)), Nat.mul(16n, Rto.Out.top(r)), hM, K.le.refl(Nat.mul(16n, Rto.Out.top(r)))))
+              [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n146()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, Li.Ex.v{5n}}],
+              Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.k{Nms.n64()}}},
+              Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.k{Nms.n64()}}}, {==}, (hg, {==}))))
+      +harmT : Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(arm_ins, 1n+m, r))), Nat.max(T, Nat.mul(Nms.n16(), Rto.Out.top(r)))) =
+        K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(arm_ins, 1n+m, r))), Nat.max(Nat.max(Nat.mul(Nms.n16(), 3n+m), Nat.max(th, tm)), Nat.mul(Nms.n16(), Rto.Out.top(r))), Nat.max(T, Nat.mul(Nms.n16(), Rto.Out.top(r))),
+          harm, max.mono(Nat.max(Nat.mul(Nms.n16(), 3n+m), Nat.max(th, tm)), T, Nat.mul(Nms.n16(), Rto.Out.top(r)), Nat.mul(Nms.n16(), Rto.Out.top(r)), hM, K.le.refl(Nat.mul(Nms.n16(), Rto.Out.top(r)))))
       %Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.norm{x, Fl.Code.arm{Fl.Atom.loc{n}, j, nr, c1, Fl.Code.stuck{}, c2}}, senv, ke, m)),
          Sl.Ins.norm(ex, arm_ins),
          Bwk.gen.with.c(Sl.Code.gen(Fl.Code.arm{Fl.Atom.loc{n}, j, nr, c1, Fl.Code.stuck{}, c2}, se1, ke, 1n+m), Fl.Norm.room(), c => Sl.Ins.norm(ex, c))) :
-        Le(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(_, m, r))), Nat.max(T, Nat.mul(16n, Rto.Out.top(r))))
-      K.le.trans(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Sl.Ins.norm(ex, arm_ins), m, r))), Nat.mul(16n, Nat.max(1n+m, Rto.Out.top(Cd.Ins.code(arm_ins, 1n+m, r)))), Nat.max(T, Nat.mul(16n, Rto.Out.top(r))),
+        Le(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(_, m, r))), Nat.max(T, Nat.mul(Nms.n16(), Rto.Out.top(r))))
+      K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Sl.Ins.norm(ex, arm_ins), m, r))), Nat.mul(Nms.n16(), Nat.max(1n+m, Rto.Out.top(Cd.Ins.code(arm_ins, 1n+m, r)))), Nat.max(T, Nat.mul(Nms.n16(), Rto.Out.top(r))),
         Li.lin([Rto.Out.top(Cd.Ins.code(Sl.Ins.norm(ex, arm_ins), m, r)), Nat.max(1n+m, Rto.Out.top(Cd.Ins.code(arm_ins, 1n+m, r)))],
-          [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.mul{16n, Li.Ex.v{1n}}, {==},
+          [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, {==},
           (ins.fix1.top(Nt.Test.is_ctor{}, ex, ex, Sl.Rt.norm(), arm_ins, m, r, hex, hex), {==})),
-        mul16.max.le(1n+m, Rto.Out.top(Cd.Ins.code(arm_ins, 1n+m, r)), Nat.max(T, Nat.mul(16n, Rto.Out.top(r))),
-          K.le.trans(Nat.mul(16n, 1n+m), T, Nat.max(T, Nat.mul(16n, Rto.Out.top(r))),
-            Li.lin([m, cost], Nil{}, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{64n}}}, {==}, {==}),
-            As.max.l(T, Nat.mul(16n, Rto.Out.top(r)))), harmT))
+        mul16.max.le(1n+m, Rto.Out.top(Cd.Ins.code(arm_ins, 1n+m, r)), Nat.max(T, Nat.mul(Nms.n16(), Rto.Out.top(r))),
+          K.le.trans(Nat.mul(Nms.n16(), 1n+m), T, Nat.max(T, Nat.mul(Nms.n16(), Rto.Out.top(r))),
+            Li.lin([m, cost], Nil{}, Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n64()}}}, {==}, {==}),
+            As.max.l(T, Nat.mul(Nms.n16(), Rto.Out.top(r)))), harmT))
     case Mode.both{} hg hh Tuple{_, ht1} Tuple{hmw, ht2}:
       +se1 = Sl.Env.snoc(senv, Nt.Exp.loc{m})
       +ex = Sl.Atom.exp(senv, x)
@@ -4301,26 +4303,26 @@ def mode.case.wrap(md: Mode, +x: Fl.Atom, +j: List<&2, Word(8n)>, +nr: Nat, +n: 
       +arm_ins = Bwk.Gen.c(Sl.Code.gen(Fl.Code.arm{Fl.Atom.loc{n}, j, nr, c1, Fl.Code.stuck{}, c2}, se1, ke, 1n+m))
       +ch_ins = Bwk.Gen.c(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, nr), nr, j, Nt.Exp.loc{m}, 1n+m, se1, env2 => n2 => Sl.Code.gen(c1, env2, ke, n2)))
       +cm_ins = Bwk.Gen.c(Sl.Code.gen(c2, se1, ke, 1n+m))
-      +wh = Nat.add(80n, Nat.add(Nat.mul(4n, By.Fields.cost(Nt.Special.of(j), nr, 1n)), Nat.mul(4n, ch_cost)))
+      +wh = Nat.add(Nms.n80(), Nat.add(Nat.mul(4n, By.Fields.cost(Nt.Special.of(j), nr, 1n)), Nat.mul(4n, ch_cost)))
       +wm = Nat.mul(4n, cm_cost)
-      +harm : Le(Nat.add(Rln.Out.w(Cd.Ins.code(arm_ins, 1n+m, r)), Blocks.w(bs2)), Nat.add(Nat.add(Nat.add(50n, Nat.add(Tree.w(Sl.Tree.named(j)), Tree.w(Sl.Tree.named(j)))), Nat.add(wh, wm)), Nat.add(Rln.Out.w(r), Blocks.w(bs)))) =
+      +harm : Le(Nat.add(Rln.Out.w(Cd.Ins.code(arm_ins, 1n+m, r)), Blocks.w(bs2)), Nat.add(Nat.add(Nat.add(Nms.n50(), Nat.add(Tree.w(Sl.Tree.named(j)), Tree.w(Sl.Tree.named(j)))), Nat.add(wh, wm)), Nat.add(Rln.Out.w(r), Blocks.w(bs)))) =
         (%Equal.sym(Nt.Ins, arm_ins,
            Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), Fl.Code.stuck{}, c2, Fl.Atom.loc{n}, j, nr), j, nr, Sl.Exp.seen(Sl.Tree.named(j), Sl.Env.at(se1, n)),
              Bwk.Gen.c(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, nr), nr, j, Sl.Env.at(se1, n), 1n+m, se1, env2 => n2 => Sl.Code.gen(c1, env2, ke, n2))), Sl.Ins.stuck(), cm_ins),
            Bwk.gen.or3.c(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, nr), nr, j, Sl.Env.at(se1, n), 1n+m, se1, env2 => n2 => Sl.Code.gen(c1, env2, ke, n2)), Sl.Gen{Sl.Ins.stuck(), 0n}, Sl.Code.gen(c2, se1, ke, 1n+m),
              x1 => x2 => x3 => Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), Fl.Code.stuck{}, c2, Fl.Atom.loc{n}, j, nr), j, nr, Sl.Exp.seen(Sl.Tree.named(j), Sl.Env.at(se1, n)), x1, x2, x3))) :
-          Le(Nat.add(Rln.Out.w(Cd.Ins.code(_, 1n+m, r)), Blocks.w(bs2)), Nat.add(Nat.add(Nat.add(50n, Nat.add(Tree.w(Sl.Tree.named(j)), Tree.w(Sl.Tree.named(j)))), Nat.add(wh, wm)), Nat.add(Rln.Out.w(r), Blocks.w(bs))));
+          Le(Nat.add(Rln.Out.w(Cd.Ins.code(_, 1n+m, r)), Blocks.w(bs2)), Nat.add(Nat.add(Nat.add(Nms.n50(), Nat.add(Tree.w(Sl.Tree.named(j)), Tree.w(Sl.Tree.named(j)))), Nat.add(wh, wm)), Nat.add(Rln.Out.w(r), Blocks.w(bs))));
          %Equal.sym(Nt.Exp, Sl.Env.at(se1, n), Nt.Exp.loc{m}, eat) :
           Le(Nat.add(Rln.Out.w(Cd.Ins.code(Sl.Arm.ins(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), Fl.Code.stuck{}, c2, Fl.Atom.loc{n}, j, nr), j, nr, Sl.Exp.seen(Sl.Tree.named(j), _), Bwk.Gen.c(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(j)), Sl.Tree.of(j, nr), nr, j, _, 1n+m, se1, env2 => n2 => Sl.Code.gen(c1, env2, ke, n2))), Sl.Ins.stuck(), cm_ins), 1n+m, r)), Blocks.w(bs2)),
-            Nat.add(Nat.add(Nat.add(50n, Nat.add(Tree.w(Sl.Tree.named(j)), Tree.w(Sl.Tree.named(j)))), Nat.add(wh, wm)), Nat.add(Rln.Out.w(r), Blocks.w(bs))));
+            Nat.add(Nat.add(Nat.add(Nms.n50(), Nat.add(Tree.w(Sl.Tree.named(j)), Tree.w(Sl.Tree.named(j)))), Nat.add(wh, wm)), Nat.add(Rln.Out.w(r), Blocks.w(bs))));
          both.arm.ins.w(Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(j)), Fl.Code.stuck{}, c2, Fl.Atom.loc{n}, j, nr), j, nr, Sl.Tree.named(j), m, ch_ins, cm_ins, 1n+m, r, bs, bs1, bs2, wh, wm, hh, hmw))
       +hch_le : Le(ch_cost, cost) =
         Li.lin([By.Fields.cost(Nt.Special.of(j), nr, 1n), By.Tree.cost(Sl.Tree.named(j)), ch_cost, cm_cost, cost],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.k{106n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.v{4n}}],
+          [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n106()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.v{4n}}],
           Li.Ex.v{2n}, Li.Ex.v{4n}, {==}, (hg, {==}))
       +hcm_le : Le(cm_cost, cost) =
         Li.lin([By.Fields.cost(Nt.Special.of(j), nr, 1n), By.Tree.cost(Sl.Tree.named(j)), ch_cost, cm_cost, cost],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.k{106n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.v{4n}}],
+          [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n106()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.v{4n}}],
           Li.Ex.v{3n}, Li.Ex.v{4n}, {==}, (hg, {==}))
       ((%Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.norm{x, Fl.Code.arm{Fl.Atom.loc{n}, j, nr, c1, Fl.Code.stuck{}, c2}}, senv, ke, m)),
           Sl.Ins.norm(ex, arm_ins),
@@ -4329,10 +4331,10 @@ def mode.case.wrap(md: Mode, +x: Fl.Atom, +j: List<&2, Word(8n)>, +nr: Nat, +n: 
         Li.lin([Rln.Out.w(Cd.Ins.code(Sl.Ins.norm(ex, arm_ins), m, r)), Rln.Out.w(Cd.Ins.code(arm_ins, 1n+m, r)), Blocks.w(bs2),
                 Tree.w(Sl.Tree.named(j)), By.Tree.cost(Sl.Tree.named(j)), By.Fields.cost(Nt.Special.of(j), nr, 1n),
                 ch_cost, cm_cost, cost, Rln.Out.w(r), Blocks.w(bs)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{61n}, Li.Ex.v{1n}}},
-           Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{50n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{80n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{5n}}, Li.Ex.mul{4n, Li.Ex.v{6n}}}}, Li.Ex.mul{4n, Li.Ex.v{7n}}}}, Li.Ex.add{Li.Ex.v{9n}, Li.Ex.v{10n}}}},
+          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n61()}, Li.Ex.v{1n}}},
+           Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n50()}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n80()}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{5n}}, Li.Ex.mul{4n, Li.Ex.v{6n}}}}, Li.Ex.mul{4n, Li.Ex.v{7n}}}}, Li.Ex.add{Li.Ex.v{9n}, Li.Ex.v{10n}}}},
            Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.v{4n}},
-           Li.Hy{4n, Li.Ex.add{Li.Ex.k{106n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}}, Li.Ex.v{8n}}],
+           Li.Hy{4n, Li.Ex.add{Li.Ex.k{Nms.n106()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}}, Li.Ex.v{8n}}],
           Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{8n}}, Li.Ex.add{Li.Ex.v{9n}, Li.Ex.v{10n}}}, {==},
           (ins.fix1.w(Nt.Test.is_ctor{}, ex, ex, Sl.Rt.norm(), arm_ins, m, r, hex, hex), (harm, (tree.w.le(Sl.Tree.named(j)), (hg, {==})))))),
        both.or.top(bs, bs1, bs2, ch_cost, cm_cost, cost, ht1, ht2, hch_le, hcm_le))
@@ -4340,38 +4342,38 @@ def mode.case.wrap(md: Mode, +x: Fl.Atom, +j: List<&2, Word(8n)>, +nr: Nat, +n: 
 def mode.lit(md: Mode, +v: Cd0.Val, +n: Nat, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat, +r: Cd.Out, +bs: List<&2, Fl.Block>, +u: Nat, +k: Nat,
   +hs: {ExpsSimple(Env.es(senv)) == True{} : Bool}, +hke: {Simple(ke) == True{} : Bool}, +hk: Le(2n, k)) ->
   Mode.Bound(md, Fa.Flat{Fa.Lit.code(v, n, a => m0 => Fl.Code.ret{a}), bs, u}, senv, ke, m, r, bs,
-    Nat.add(Nat.add(21n, Nat.add(Mode.r(md), Mode.o(md))), Nat.add(Nat.mul(2n, k), By.Lit.cost(v, Mode.r(md), Mode.o(md))))):
+    Nat.add(Nat.add(Nms.n21(), Nat.add(Mode.r(md), Mode.o(md))), Nat.add(Nat.mul(2n, k), By.Lit.cost(v, Mode.r(md), Mode.o(md))))):
   match md:
     case Mode.top{}:
-      +cost = Nat.add(31n, Nat.add(Nat.mul(2n, k), By.Lit.cost(v, 5n, 5n)))
-      +h = lit.code.top(v, n, senv, ke, m, r, 32n, hs, LitCont.ret{},
+      +cost = Nat.add(Nms.n31(), Nat.add(Nat.mul(2n, k), By.Lit.cost(v, 5n, 5n)))
+      +h = lit.code.top(v, n, senv, ke, m, r, Nms.n32(), hs, LitCont.ret{},
         +a => _ => +se2 => +m2 => +hs2 =>
-          +M = Nat.max(Nat.add(Nat.mul(16n, m2), 32n), Nat.mul(16n, Rto.Out.top(r)))
+          +M = Nat.max(Nat.add(Nat.mul(Nms.n16(), m2), Nms.n32()), Nat.mul(Nms.n16(), Rto.Out.top(r)))
           +hg = ins.give.top(Sl.Atom.exp(se2, a), ke, m2, r, atom.simple(se2, a, hs2), hke)
-          K.le.trans(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Sl.Ins.give(Sl.Atom.exp(se2, a), ke), m2, r))), Nat.mul(16n, Nat.max(2n+m2, Rto.Out.top(r))), M,
+          K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Sl.Ins.give(Sl.Atom.exp(se2, a), ke), m2, r))), Nat.mul(Nms.n16(), Nat.max(2n+m2, Rto.Out.top(r))), M,
             Li.lin([Rto.Out.top(Cd.Ins.code(Sl.Ins.give(Sl.Atom.exp(se2, a), ke), m2, r)), Nat.max(2n+m2, Rto.Out.top(r))],
-              [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.mul{16n, Li.Ex.v{1n}}, {==}, (hg, {==})),
+              [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, {==}, (hg, {==})),
             mul16.max.le(2n+m2, Rto.Out.top(r), M,
-              K.le.trans(Nat.mul(16n, 2n+m2), Nat.add(Nat.mul(16n, m2), 32n), M,
-                Li.lin([m2], Nil{}, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.k{32n}}, {==}, {==}),
-                As.max.l(Nat.add(Nat.mul(16n, m2), 32n), Nat.mul(16n, Rto.Out.top(r)))),
-              As.max.r(Nat.add(Nat.mul(16n, m2), 32n), Nat.mul(16n, Rto.Out.top(r))))))
-      K.le.trans(Nat.mul(16n, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fa.Lit.code(v, n, a => _ => Fl.Code.ret{a}), senv, ke, m)), m, r))),
-        Nat.max(Nat.add(Nat.mul(16n, m), Nat.add(By.Lit.cost(v, 5n, 5n), 32n)), Nat.mul(16n, Rto.Out.top(r))),
-        Nat.max(Nat.add(Nat.mul(16n, m), Nat.add(cost, 64n)), Nat.mul(16n, Rto.Out.top(r))), h,
-        max.mono(Nat.add(Nat.mul(16n, m), Nat.add(By.Lit.cost(v, 5n, 5n), 32n)), Nat.add(Nat.mul(16n, m), Nat.add(cost, 64n)),
-          Nat.mul(16n, Rto.Out.top(r)), Nat.mul(16n, Rto.Out.top(r)),
+              K.le.trans(Nat.mul(Nms.n16(), 2n+m2), Nat.add(Nat.mul(Nms.n16(), m2), Nms.n32()), M,
+                Li.lin([m2], Nil{}, Li.Ex.mul{Nms.n16(), Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.k{Nms.n32()}}, {==}, {==}),
+                As.max.l(Nat.add(Nat.mul(Nms.n16(), m2), Nms.n32()), Nat.mul(Nms.n16(), Rto.Out.top(r)))),
+              As.max.r(Nat.add(Nat.mul(Nms.n16(), m2), Nms.n32()), Nat.mul(Nms.n16(), Rto.Out.top(r))))))
+      K.le.trans(Nat.mul(Nms.n16(), Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fa.Lit.code(v, n, a => _ => Fl.Code.ret{a}), senv, ke, m)), m, r))),
+        Nat.max(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(By.Lit.cost(v, 5n, 5n), Nms.n32())), Nat.mul(Nms.n16(), Rto.Out.top(r))),
+        Nat.max(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(cost, Nms.n64())), Nat.mul(Nms.n16(), Rto.Out.top(r))), h,
+        max.mono(Nat.add(Nat.mul(Nms.n16(), m), Nat.add(By.Lit.cost(v, 5n, 5n), Nms.n32())), Nat.add(Nat.mul(Nms.n16(), m), Nat.add(cost, Nms.n64())),
+          Nat.mul(Nms.n16(), Rto.Out.top(r)), Nat.mul(Nms.n16(), Rto.Out.top(r)),
           Li.lin([m, k, By.Lit.cost(v, 5n, 5n)], Nil{},
-            Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{32n}}},
-            Li.Ex.add{Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{31n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.k{64n}}}, {==}, {==}),
-          K.le.refl(Nat.mul(16n, Rto.Out.top(r)))))
+            Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nms.n32()}}},
+            Li.Ex.add{Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n31()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.k{Nms.n64()}}}, {==}, {==}),
+          K.le.refl(Nat.mul(Nms.n16(), Rto.Out.top(r)))))
     case Mode.both{}:
-      +hlw = lit.code.w(v, n, senv, ke, m, r, 36n, hs, LitCont.ret{},
+      +hlw = lit.code.w(v, n, senv, ke, m, r, Nms.n36(), hs, LitCont.ret{},
                +a => +n2 => +se2 => +m2 => +hs2 => ins.give.w(Sl.Atom.exp(se2, a), ke, m2, r, atom.simple(se2, a, hs2), hke))
-      both.leaf(Fa.Lit.code(v, n, a => m0 => Fl.Code.ret{a}), senv, ke, m, r, bs, u, Nat.add(24n, Nat.add(Nat.mul(2n, k), By.Lit.cost(v, 1n, 2n))),
+      both.leaf(Fa.Lit.code(v, n, a => m0 => Fl.Code.ret{a}), senv, ke, m, r, bs, u, Nat.add(Nms.n24(), Nat.add(Nat.mul(2n, k), By.Lit.cost(v, 1n, 2n))),
         Li.lin([Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fa.Lit.code(v, n, a => m0 => Fl.Code.ret{a}), senv, ke, m)), m, r)), By.Lit.cost(v, 1n, 2n), k, Rln.Out.w(r)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{36n}, Li.Ex.v{3n}}}}, Li.Hy{8n, Li.Ex.k{2n}, Li.Ex.v{2n}}],
-          Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{24n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.v{1n}}}}, Li.Ex.v{3n}}, {==}, (hlw, (hk, {==}))))
+          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{Nms.n36()}, Li.Ex.v{3n}}}}, Li.Hy{8n, Li.Ex.k{2n}, Li.Ex.v{2n}}],
+          Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{Nms.n24()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.v{1n}}}}, Li.Ex.v{3n}}, {==}, (hlw, (hk, {==}))))
 
 # Unified code.walk (replaces BOTH code.self_top and code.both!)
 # --------------------------------------------------------------
@@ -4399,22 +4401,22 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
       +fa = Fa.Atom.flat(fenv, a)
       +ea = Sl.Atom.exp(senv, fa)
       +hea = atom.simple(senv, fa, hs)
-      mode.leaf(md, Fl.Code.ret{fa}, senv, ke, m, r, bs, u, 2n, 36n,
+      mode.leaf(md, Fl.Code.ret{fa}, senv, ke, m, r, bs, u, 2n, Nms.n36(),
         Nat.add(8n, Nat.add(By.Late(late, Mode.r(md), Mode.o(md)), Nat.add(Nat.mul(2n, k), By.Atom.price(a, kn, Mode.r(md))))),
         ins.give.top(ea, ke, m, r, hea, hke), ins.give.w(ea, ke, m, r, hea, hke), {==},
         Li.lin([By.Late(late, Mode.r(md), Mode.o(md)), k, By.Atom.price(a, kn, Mode.r(md))], [Li.Hy{8n, Li.Ex.k{2n}, Li.Ex.v{1n}}],
-          Li.Ex.k{36n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}}}, {==}, (hk, {==})))
+          Li.Ex.k{Nms.n36()}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}}}, {==}, (hk, {==})))
     case Cd0.Code.lit{+v} _:
       mode.lit(md, v, n, senv, ke, m, r, bs, u, k, hs, hke, hk)
     case Cd0.Code.eval{+a} _:
       +fa = Fa.Atom.flat(fenv, a)
       +ea = Sl.Atom.exp(senv, fa)
       +hea = atom.simple(senv, fa, hs)
-      mode.leaf(md, Fl.Code.eval{fa}, senv, ke, m, r, bs, u, 2n, 162n,
-        Nat.add(50n, Nat.add(Nat.mul(3n, By.Late(late, Mode.r(md), Mode.o(md))), Nat.add(Nat.mul(4n, k), Nat.mul(8n, By.Atom.price(a, kn, Mode.r(md)))))),
+      mode.leaf(md, Fl.Code.eval{fa}, senv, ke, m, r, bs, u, 2n, Nms.n162(),
+        Nat.add(Nms.n50(), Nat.add(Nat.mul(3n, By.Late(late, Mode.r(md), Mode.o(md))), Nat.add(Nat.mul(4n, k), Nat.mul(8n, By.Atom.price(a, kn, Mode.r(md)))))),
         ins.eval.top(ea, ke, m, r, hea, hke), ins.eval.w(ea, ke, m, r, hea, hke), {==},
-        Li.lin([By.Late(late, Mode.r(md), Mode.o(md)), k, By.Atom.price(a, kn, Mode.r(md))], [Li.Hy{16n, Li.Ex.k{2n}, Li.Ex.v{1n}}],
-          Li.Ex.k{162n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{50n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.mul{8n, Li.Ex.v{2n}}}}}}, {==}, (hk, {==})))
+        Li.lin([By.Late(late, Mode.r(md), Mode.o(md)), k, By.Atom.price(a, kn, Mode.r(md))], [Li.Hy{Nms.n16(), Li.Ex.k{2n}, Li.Ex.v{1n}}],
+          Li.Ex.k{Nms.n162()}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{Nms.n50()}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.mul{8n, Li.Ex.v{2n}}}}}}, {==}, (hk, {==})))
     case Cd0.Code.app{+q, +ff, +a} _:
       +fff = Fa.Atom.flat(fenv, ff)
       +fa = Fa.Atom.flat(fenv, a)
@@ -4422,13 +4424,13 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
       +ea = Sl.Atom.exp(senv, fa)
       +hef = atom.simple(senv, fff, hs)
       +hea = atom.simple(senv, fa, hs)
-      mode.leaf(md, Fl.Code.app{q, fff, fa}, senv, ke, m, r, bs, u, 2n, 106n,
-        Nat.add(By.Two(q, 31n, 39n), Nat.add(Nat.mul(2n, By.Late(late, Mode.r(md), Mode.o(md))), Nat.add(k, Nat.add(Nat.mul(5n, By.Atom.price(ff, kn, Mode.r(md))), By.Atom.price(a, kn, Mode.r(md)))))),
+      mode.leaf(md, Fl.Code.app{q, fff, fa}, senv, ke, m, r, bs, u, 2n, Nms.n106(),
+        Nat.add(By.Two(q, Nms.n31(), Nms.n39()), Nat.add(Nat.mul(2n, By.Late(late, Mode.r(md), Mode.o(md))), Nat.add(k, Nat.add(Nat.mul(5n, By.Atom.price(ff, kn, Mode.r(md))), By.Atom.price(a, kn, Mode.r(md)))))),
         ins.app.top(q, ef, ea, ke, m, r, hef, hea, hke), ins.app.w(q, ef, ea, ke, m, r, hef, hea, hke), {==},
-        Li.lin([By.Two(q, 31n, 39n), By.Late(late, Mode.r(md), Mode.o(md)), k, By.Atom.price(ff, kn, Mode.r(md)), By.Atom.price(a, kn, Mode.r(md))],
-          [Li.Hy{4n, Li.Ex.k{31n}, Li.Ex.v{0n}}, Li.Hy{4n, Li.Ex.k{2n}, Li.Ex.v{2n}}],
-          Li.Ex.k{106n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{3n}}, Li.Ex.v{4n}}}}}}, {==},
-          (Bwk.two.ge(q, 31n, 39n, {==}), (hk, {==}))))
+        Li.lin([By.Two(q, Nms.n31(), Nms.n39()), By.Late(late, Mode.r(md), Mode.o(md)), k, By.Atom.price(ff, kn, Mode.r(md)), By.Atom.price(a, kn, Mode.r(md))],
+          [Li.Hy{4n, Li.Ex.k{Nms.n31()}, Li.Ex.v{0n}}, Li.Hy{4n, Li.Ex.k{2n}, Li.Ex.v{2n}}],
+          Li.Ex.k{Nms.n106()}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{3n}}, Li.Ex.v{4n}}}}}}, {==},
+          (Bwk.two.ge(q, Nms.n31(), Nms.n39(), {==}), (hk, {==}))))
     case Cd0.Code.apply{+t, +ff, +p} _:
       +fff = Fa.Atom.flat(fenv, ff)
       +fp = Fa.Atom.flat(fenv, p)
@@ -4437,22 +4439,22 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
       +es = {[ef, ep, ke] : List<&2, Nt.Exp>}
       +hes = K.and.i(Simple(ef), Simple(ep) && (Simple(ke) && True{}), atom.simple(senv, fff, hs),
                K.and.i(Simple(ep), Simple(ke) && True{}, atom.simple(senv, fp, hs), K.and.i(Simple(ke), True{}, hke, {==})))
-      mode.leaf(md, Fl.Code.apply{t, fff, fp}, senv, ke, m, r, bs, u, 2n, 28n,
+      mode.leaf(md, Fl.Code.apply{t, fff, fp}, senv, ke, m, r, bs, u, 2n, Nms.n28(),
         Nat.add(2n, Nat.add(By.Late(late, Mode.r(md), Mode.o(md)), Nat.add(k, Nat.add(By.Atom.price(ff, kn, Mode.r(md)), By.Atom.price(p, kn, Mode.r(md)))))),
         jump.put.top(es, Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.apply(t)}}, 0n, m, r, hes),
         jump.put.w(es, Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.apply(t)}}, 0n, m, r, hes), {==},
         Li.lin([By.Late(late, Mode.r(md), Mode.o(md)), k, By.Atom.price(ff, kn, Mode.r(md)), By.Atom.price(p, kn, Mode.r(md))],
           [Li.Hy{4n, Li.Ex.k{2n}, Li.Ex.v{1n}}, Li.Hy{4n, Li.Ex.k{2n}, Li.Ex.v{2n}}, Li.Hy{4n, Li.Ex.k{2n}, Li.Ex.v{3n}}],
-          Li.Ex.k{28n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}}, {==},
+          Li.Ex.k{Nms.n28()}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}}, {==},
           (hk, (Bwk.atom.price.ge2(fenv, kn, ff, Mode.r(md), mode.r.ge1(md), he), (Bwk.atom.price.ge2(fenv, kn, p, Mode.r(md), mode.r.ge1(md), he), {==})))))
     case Cd0.Code.call{+fn, +as} _:
       +fas = Fa.Atoms.flat(fenv, as)
       +ds = Fa.Place.args(o, fn)
       +cost = Nat.add(13n, Nat.add(By.Late(late, Mode.r(md), Mode.o(md)), Nat.add(k, By.Args.cost(as, kn, Mode.r(md)))))
       +hag = Bwk.args.cost.ge(as, fenv, kn, Mode.r(md), mode.r.ge1(md), he)
-      +hc : Le(Nat.add(Mode.pick(md, 0n, 20n), Nat.mul(Mode.pick(md, 16n, 31n), List.length(&2, Fl.Atom, fas))), Nat.mul(Mode.pick(md, 1n, 4n), cost)) =
+      +hc : Le(Nat.add(Mode.pick(md, 0n, Nms.n20()), Nat.mul(Mode.pick(md, Nms.n16(), Nms.n31()), List.length(&2, Fl.Atom, fas))), Nat.mul(Mode.pick(md, 1n, 4n), cost)) =
         (%Equal.sym(Nat, List.length(&2, Fl.Atom, fas), List.length(&2, Cd0.Atom, as), Bwk.atoms.flat.len(fenv, as)) :
-          Le(Nat.add(Mode.pick(md, 0n, 20n), Nat.mul(Mode.pick(md, 16n, 31n), _)), Nat.mul(Mode.pick(md, 1n, 4n), cost));
+          Le(Nat.add(Mode.pick(md, 0n, Nms.n20()), Nat.mul(Mode.pick(md, Nms.n16(), Nms.n31()), _)), Nat.mul(Mode.pick(md, 1n, 4n), cost));
          mode.call.hc(md, as, kn, k, late, hk, hag))
       mode.call(md, Fa.Atoms.fit(ds, fas), ds, fn, fas, n, {==}, senv, ke, m, r, bs, u, cost, hs, hke, hc)
     case Cd0.Code.jump{+fn} _:
@@ -4486,18 +4488,18 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
           As.max.le(Nat.max(1n+m, 1n+m), Rto.Out.top(o_if), Nat.max(3n+m, Rto.Out.top(r)),
             K.le.trans(Nat.max(1n+m, 1n+m), 3n+m, Nat.max(3n+m, Rto.Out.top(r)),
               As.max.le(1n+m, 1n+m, 3n+m, Li.lin([m], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}, {==}, {==}), Li.lin([m], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}, {==}, {==})), As.max.l(3n+m, Rto.Out.top(r))), ht_if))
-      +hw_if = ins.if.simple.w(Nt.Test.none{}, Nt.Exp.loc{m}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{m}, ke), 1n+m, r, 6n, 36n, {==}, {==},
+      +hw_if = ins.if.simple.w(Nt.Test.none{}, Nt.Exp.loc{m}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{m}, ke), 1n+m, r, 6n, Nms.n36(), {==}, {==},
                  +q => ins.stuck.w(1n+m, q), ins.give.w(Nt.Exp.loc{m}, ke, 1n+m, r, {==}, hke))
-      +hw_call : Le(Rln.Out.w(o_call), Nat.add(86n, Rln.Out.w(r))) =
+      +hw_call : Le(Rln.Out.w(o_call), Nat.add(Nms.n86(), Rln.Out.w(r))) =
         Li.lin([Rln.Out.w(o_call), Rln.Out.w(o_if), Rln.Out.w(r)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{22n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{64n}, Li.Ex.v{2n}}}],
-          Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{86n}, Li.Ex.v{2n}}, {==},
+          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n22()}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{Nms.n64()}, Li.Ex.v{2n}}}],
+          Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n86()}, Li.Ex.v{2n}}, {==},
           (call.put.w(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.min()}}, Cd.Word32.k{0}}, m, 0n, m, o_if, hes), (hw_if, {==})))
-      mode.leaf(md, Fl.Code.min{fa, fb}, senv, ke, m, r, bs, u, 3n, 86n,
-        Nat.add(Nat.add(25n, Nat.mul(4n, Mode.r(md))), Nat.add(By.Late(late, Mode.r(md), Mode.o(md)), Nat.add(Nat.mul(2n, k), Nat.add(By.Atom.price(a, kn, Mode.r(md)), By.Atom.price(b, kn, Mode.r(md)))))),
+      mode.leaf(md, Fl.Code.min{fa, fb}, senv, ke, m, r, bs, u, 3n, Nms.n86(),
+        Nat.add(Nat.add(Nms.n25(), Nat.mul(4n, Mode.r(md))), Nat.add(By.Late(late, Mode.r(md), Mode.o(md)), Nat.add(Nat.mul(2n, k), Nat.add(By.Atom.price(a, kn, Mode.r(md)), By.Atom.price(b, kn, Mode.r(md)))))),
         ht_call, hw_call, {==},
         Li.lin([Mode.r(md), By.Late(late, Mode.r(md), Mode.o(md)), k, By.Atom.price(a, kn, Mode.r(md)), By.Atom.price(b, kn, Mode.r(md))], [Li.Hy{8n, Li.Ex.k{2n}, Li.Ex.v{2n}}],
-          Li.Ex.k{86n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.mul{4n, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}}, {==}, (hk, {==})))
+          Li.Ex.k{Nms.n86()}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n25()}, Li.Ex.mul{4n, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}}, {==}, (hk, {==})))
     case Cd0.Code.push{+f, +as, +d} Tuple{Tuple{hone, _}, Tuple{+hf_slim, hd_slim}}:
       +cp = Fa.Caps.of(Fa.Atoms.flat(fenv, as), 1n, [Fl.Atom.loc{0n}])
       +xs = By.Atoms.know(as, kn)
@@ -4519,9 +4521,9 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
       +nb : Nat = 1n+List.length(&2, Fl.Atom, Bwk.Caps.as(cp))
       +se_f = Sl.Env.of(Sl.Held.env(nb, Nt.Exp.loc{0n}, 1n, 2n))
       +ke_f : Nt.Exp = Nt.Exp.load{Nt.Exp.loc{1n}, 1n}
-      +hnb_le : Le(Nat.add(nb, 2n), 1000n) =
+      +hnb_le : Le(Nat.add(nb, 2n), Nms.n1000()) =
         Li.lin([List.length(&2, Fl.Atom, Bwk.Caps.as(cp))], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{1n}}],
-          Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{2n}}, Li.Ex.k{1000n}, {==}, (hle1, {==}))
+          Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{2n}}, Li.Ex.k{Nms.n1000()}, {==}, (hle1, {==}))
       +hs_f = env.of.simple(Sl.Held.env(nb, Nt.Exp.loc{0n}, 1n, 2n), held.env.simple(nb, Nt.Exp.loc{0n}, 1n, 2n, {==}, hnb_le))
       +hn_f : {Bwk.Env.n(se_f) == nb : Nat} =
         Equal.trans(Nat, Bwk.Env.n(se_f), List.length(&2, Nt.Exp, Sl.Held.env(nb, Nt.Exp.loc{0n}, 1n, 2n)), nb,
@@ -4537,15 +4539,15 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
             code.walk(f, Mode.top{}, o, Fa.Env.of(Bwk.Caps.env(cp)), nb, bs, u, se_f, ke_f, 2n, Cd.Out{0, 2n, Nil{}}, fe, 6n, False{}, hf_slim, hs_f, {==}, hn_f, he_f, {==}))),
         +bs2 => +u2 => code.walk(d, md, o, fenv, n, bs2, u2, senv, Nt.Exp.loc{m}, 1n+m, r, kn, 1n+Mode.r(md), True{}, hd_slim, hs, {==}, hn, he, mode.r1.ge2(md)),
         Li.lin([Mode.r(md), Mode.o(md), k, By.Caps.cost(xs, Mode.r(md), Mode.o(md)), bf, csub], Nil{},
-          Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{5n}},
-          Li.Ex.add{Li.Ex.add{Li.Ex.k{27n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}, {==}, {==}),
+          Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{5n}},
+          Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n27()}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}, {==}, {==}),
         Li.lin([Mode.r(md), Mode.o(md), k, By.Caps.cost(xs, Mode.r(md), Mode.o(md)), bf, csub], [Li.Hy{4n, Li.Ex.k{2n}, Li.Ex.v{2n}}],
-          Li.Ex.add{Li.Ex.k{44n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.mul{4n, Li.Ex.v{5n}}}},
-          Li.Ex.mul{4n, Li.Ex.add{Li.Ex.add{Li.Ex.k{27n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}}, {==}, (hk, {==})),
+          Li.Ex.add{Li.Ex.k{Nms.n44()}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.mul{4n, Li.Ex.v{5n}}}},
+          Li.Ex.mul{4n, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n27()}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}}, {==}, (hk, {==})),
         Li.lin([Mode.r(md), Mode.o(md), k, By.Caps.cost(xs, Mode.r(md), Mode.o(md)), bf, csub], Nil{}, Li.Ex.v{4n},
-          Li.Ex.add{Li.Ex.add{Li.Ex.k{27n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}, {==}, {==}),
+          Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n27()}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}, {==}, {==}),
         Li.lin([Mode.r(md), Mode.o(md), k, By.Caps.cost(xs, Mode.r(md), Mode.o(md)), bf, csub], Nil{}, Li.Ex.v{5n},
-          Li.Ex.add{Li.Ex.add{Li.Ex.k{27n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}, {==}, {==}))
+          Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n27()}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}, {==}, {==}))
     case Cd0.Code.clo{+q, +f, +as, +d} Tuple{Tuple{hone, hd_ret}, +hf_slim}:
       +cp = Fa.Caps.of(Fa.Atoms.flat(fenv, as), 1n, [Fl.Atom.loc{0n}])
       +xs = By.Atoms.know(as, kn)
@@ -4567,9 +4569,9 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
       +nw = Sl.Fun.words(q)
       +se_f = Sl.Env.of(Sl.Held.env(nb, Nt.Exp.loc{1n}, 0n, 1n))
       +ke_f : Nt.Exp = Nt.Exp.loc{2n}
-      +hnb_le : Le(Nat.add(nb, 1n), 1000n) =
+      +hnb_le : Le(Nat.add(nb, 1n), Nms.n1000()) =
         Li.lin([List.length(&2, Fl.Atom, Bwk.Caps.as(cp))], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{1n}}],
-          Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{1n}}, Li.Ex.k{1000n}, {==}, (hle1, {==}))
+          Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{1n}}, Li.Ex.k{Nms.n1000()}, {==}, (hle1, {==}))
       +hs_f = env.of.simple(Sl.Held.env(nb, Nt.Exp.loc{1n}, 0n, 1n), held.env.simple(nb, Nt.Exp.loc{1n}, 0n, 1n, {==}, hnb_le))
       +hn_f : {Bwk.Env.n(se_f) == nb : Nat} =
         Equal.trans(Nat, Bwk.Env.n(se_f), List.length(&2, Nt.Exp, Sl.Held.env(nb, Nt.Exp.loc{1n}, 0n, 1n)), nb,
@@ -4578,7 +4580,7 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
       +c0 = By.Code.cost(d, Mode.r(md), Mode.o(md), By.Env.with(kn, [By.Know.imm{}]), k, late)
       +c1 = By.Code.cost(d, Mode.r(md), Mode.o(md), By.Env.with(kn, [By.Know.loc(Mode.r(md))]), k, True{})
       +cost0 = Nat.add(bf, c0)
-      +cost1 = Nat.add(Nat.add(Nat.add(23n, Nat.add(Nat.mul(3n, Mode.r(md)), Mode.o(md))), By.Caps.cost(xs, Mode.r(md), Mode.o(md))), Nat.add(bf, c1))
+      +cost1 = Nat.add(Nat.add(Nat.add(Nms.n23(), Nat.add(Nat.mul(3n, Mode.r(md)), Mode.o(md))), By.Caps.cost(xs, Mode.r(md), Mode.o(md))), Nat.add(bf, c1))
       %Bwk.hold.cost.eq(cnt, Mode.r(md), Mode.o(md), xs, bf, kw => lt => By.Code.cost(d, Mode.r(md), Mode.o(md), By.Env.with(kn, [kw]), k, lt), late) :
         Mode.Bound(md, Fa.Code.flat(Cd0.Code.clo{q, f, as, d}, o, fenv, n, bs, u), senv, ke, m, r, bs, _)
       mode.hold(md, HoldKind.clo{q}, cp, o, n,
@@ -4599,15 +4601,15 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
         Li.lin([bf, c0], Nil{}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, {==}, {==}),
         Li.lin([bf, c0], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==}),
         Li.lin([bf, c0], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==}),
-        Li.lin([Mode.r(md), Mode.o(md), By.Caps.cost(xs, Mode.r(md), Mode.o(md)), bf, c1], Nil{}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{4n}},
-          Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{23n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==}, {==}),
+        Li.lin([Mode.r(md), Mode.o(md), By.Caps.cost(xs, Mode.r(md), Mode.o(md)), bf, c1], Nil{}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{4n}},
+          Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n23()}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==}, {==}),
         Li.lin([Mode.r(md), Mode.o(md), By.Caps.cost(xs, Mode.r(md), Mode.o(md)), bf, c1], Nil{},
-          Li.Ex.add{Li.Ex.k{32n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.mul{4n, Li.Ex.v{4n}}}},
-          Li.Ex.mul{4n, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{23n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, {==}, {==}),
+          Li.Ex.add{Li.Ex.k{Nms.n32()}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.mul{4n, Li.Ex.v{4n}}}},
+          Li.Ex.mul{4n, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n23()}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, {==}, {==}),
         Li.lin([Mode.r(md), Mode.o(md), By.Caps.cost(xs, Mode.r(md), Mode.o(md)), bf, c1], Nil{}, Li.Ex.v{3n},
-          Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{23n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==}, {==}),
+          Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n23()}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==}, {==}),
         Li.lin([Mode.r(md), Mode.o(md), By.Caps.cost(xs, Mode.r(md), Mode.o(md)), bf, c1], Nil{}, Li.Ex.v{4n},
-          Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{23n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==}, {==}))
+          Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n23()}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==}, {==}))
     case Cd0.Code.exp{+f, +as, +d} Tuple{Tuple{hone, hd_ret}, +hf_slim}:
       +cp = Fa.Caps.of(Fa.Atoms.flat(fenv, as), 0n, Nil{})
       +xs = By.Atoms.know(as, kn)
@@ -4628,8 +4630,8 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
       +nb = List.length(&2, Fl.Atom, Bwk.Caps.as(cp))
       +se_f = Sl.Env.of(Sl.Exp.loads(nb, 0n, 1n))
       +ke_f : Nt.Exp = Nt.Exp.loc{1n}
-      +hnb_le : Le(Nat.add(nb, 1n), 1000n) =
-        Li.lin([nb], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{1n}}, Li.Ex.k{1000n}, {==}, (hle1, {==}))
+      +hnb_le : Le(Nat.add(nb, 1n), Nms.n1000()) =
+        Li.lin([nb], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{1n}}, Li.Ex.k{Nms.n1000()}, {==}, (hle1, {==}))
       +hs_f = env.of.simple(Sl.Exp.loads(nb, 0n, 1n), exp.loads.simple(nb, 0n, 1n, hnb_le))
       +hn_f : {Bwk.Env.n(se_f) == nb : Nat} =
         Equal.trans(Nat, Bwk.Env.n(se_f), List.length(&2, Nt.Exp, Sl.Exp.loads(nb, 0n, 1n)), nb,
@@ -4638,7 +4640,7 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
       +c0 = By.Code.cost(d, Mode.r(md), Mode.o(md), By.Env.with(kn, [By.Know.imm{}]), k, late)
       +c1 = By.Code.cost(d, Mode.r(md), Mode.o(md), By.Env.with(kn, [By.Know.loc(Mode.r(md))]), k, True{})
       +cost0 = Nat.add(bf, c0)
-      +cost1 = Nat.add(Nat.add(Nat.add(23n, Nat.add(Nat.mul(3n, Mode.r(md)), Mode.o(md))), By.Caps.cost(xs, Mode.r(md), Mode.o(md))), Nat.add(bf, c1))
+      +cost1 = Nat.add(Nat.add(Nat.add(Nms.n23(), Nat.add(Nat.mul(3n, Mode.r(md)), Mode.o(md))), By.Caps.cost(xs, Mode.r(md), Mode.o(md))), Nat.add(bf, c1))
       %Bwk.hold.cost.eq(cnt, Mode.r(md), Mode.o(md), xs, bf, kw => lt => By.Code.cost(d, Mode.r(md), Mode.o(md), By.Env.with(kn, [kw]), k, lt), late) :
         Mode.Bound(md, Fa.Code.flat(Cd0.Code.exp{f, as, d}, o, fenv, n, bs, u), senv, ke, m, r, bs, _)
       mode.hold(md, HoldKind.exp{}, cp, o, n,
@@ -4658,15 +4660,15 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
         Li.lin([bf, c0], Nil{}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, {==}, {==}),
         Li.lin([bf, c0], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==}),
         Li.lin([bf, c0], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==}),
-        Li.lin([Mode.r(md), Mode.o(md), By.Caps.cost(xs, Mode.r(md), Mode.o(md)), bf, c1], Nil{}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{4n}},
-          Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{23n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==}, {==}),
+        Li.lin([Mode.r(md), Mode.o(md), By.Caps.cost(xs, Mode.r(md), Mode.o(md)), bf, c1], Nil{}, Li.Ex.add{Li.Ex.k{Nms.n16()}, Li.Ex.v{4n}},
+          Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n23()}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==}, {==}),
         Li.lin([Mode.r(md), Mode.o(md), By.Caps.cost(xs, Mode.r(md), Mode.o(md)), bf, c1], Nil{},
-          Li.Ex.add{Li.Ex.k{32n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.mul{4n, Li.Ex.v{4n}}}},
-          Li.Ex.mul{4n, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{23n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, {==}, {==}),
+          Li.Ex.add{Li.Ex.k{Nms.n32()}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.mul{4n, Li.Ex.v{4n}}}},
+          Li.Ex.mul{4n, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n23()}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, {==}, {==}),
         Li.lin([Mode.r(md), Mode.o(md), By.Caps.cost(xs, Mode.r(md), Mode.o(md)), bf, c1], Nil{}, Li.Ex.v{3n},
-          Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{23n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==}, {==}),
+          Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n23()}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==}, {==}),
         Li.lin([Mode.r(md), Mode.o(md), By.Caps.cost(xs, Mode.r(md), Mode.o(md)), bf, c1], Nil{}, Li.Ex.v{4n},
-          Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{23n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==}, {==}))
+          Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n23()}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==}, {==}))
     case Cd0.Code.pap{+j, +q, +a, +d} hd_ret:
       +csub = By.Code.cost(d, Mode.r(md), Mode.o(md), By.Env.with(kn, [By.Know.loc(Mode.r(md))]), k, True{})
       +cost = By.Code.cost(Cd0.Code.pap{j, q, a, d}, Mode.r(md), Mode.o(md), kn, k, late)
@@ -4675,8 +4677,8 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
                 Bwk.ret.slim(d, hd_ret), env.snoc.simple(senv, Nt.Exp.loc{m}, hs, {==}), hke,
                 Equal.trans(Nat, Bwk.Env.n(se2), 1n+Bwk.Env.n(senv), 1n+n, Bwk.env.snoc.n(senv, Nt.Exp.loc{m}), Equal.cong(Nat, Nat, z => 1n+z, Bwk.Env.n(senv), n, hn)),
                 Bwk.env.match.push(fenv, kn, By.Know.loc(Mode.r(md)), Fa.Sym.atom{Fl.Atom.loc{n}}, he, mode.r1.ge2(md)), hk)
-      +hge : Le(Nat.add(Mode.pick(md, 57n, 35n), csub), cost) = mode.pap.ge(md, a, kn, csub)
-      +hct : Le(csub, cost) = Li.lin([Mode.pick(md, 57n, 35n), csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.v{1n}, Li.Ex.v{2n}, {==}, (hge, {==}))
+      +hge : Le(Nat.add(Mode.pick(md, Nms.n57(), Nms.n35()), csub), cost) = mode.pap.ge(md, a, kn, csub)
+      +hct : Le(csub, cost) = Li.lin([Mode.pick(md, Nms.n57(), Nms.n35()), csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.v{1n}, Li.Ex.v{2n}, {==}, (hge, {==}))
       mode.flat.with(md, Fa.Code.flat(d, o, Fa.Env.level(fenv, n), 1n+n, bs, u), c3 => Fl.Code.op{Fl.Op.fun{Fa.Fn.pap(j, q), [Fa.Atom.flat(fenv, a)]}, c3}, senv, ke, m, r, bs, cost,
         +bs2 => +u2 => ec0 => mode.stuck.from(md, se2, ke, 1n+m, senv, ke, m, r, bs, bs2, u2, csub, cost, (%ec0 : Mode.Bound(md, _, se2, ke, 1n+m, r, bs, csub); hsub), hct),
         +c0 => +bs2 => +u2 => ec0 =>
@@ -4685,14 +4687,14 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
           +hes = K.and.i(True{}, Simple(ea) && True{}, {==}, K.and.i(Simple(ea), True{}, atom.simple(senv, Fa.Atom.flat(fenv, a), hs), {==}))
           +sub = Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c0, se2, ke, 1n+m)), 1n+m, r)
           +eg = Bwk.gen.with.c(Sl.Code.gen(c0, se2, ke, 1n+m), Fl.Op.room(Fl.Op.fun{Fa.Fn.pap(j, q), [Fa.Atom.flat(fenv, a)]}), c => Sl.Op.ins(Fl.Op.fun{Fa.Fn.pap(j, q), [Fa.Atom.flat(fenv, a)]}, senv, m, c))
-          mode.step(md, Fl.Code.op{Fl.Op.fun{Fa.Fn.pap(j, q), [Fa.Atom.flat(fenv, a)]}, c0}, c0, senv, se2, ke, m, 1n, r, bs, bs2, u2, 2n, 32n, 57n, 35n, csub, cost,
+          mode.step(md, Fl.Code.op{Fl.Op.fun{Fa.Fn.pap(j, q), [Fa.Atom.flat(fenv, a)]}, c0}, c0, senv, se2, ke, m, 1n, r, bs, bs2, u2, 2n, Nms.n32(), Nms.n57(), Nms.n35(), csub, cost,
             (%Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.op{Fl.Op.fun{Fa.Fn.pap(j, q), [Fa.Atom.flat(fenv, a)]}, c0}, senv, ke, m)), Nt.Ins.cell{Nt.Cell.fun{}, es, Bwk.Gen.c(Sl.Code.gen(c0, se2, ke, 1n+m))}, eg) :
               Le(Rto.Out.top(Cd.Ins.code(_, m, r)), Nat.max(2n+m, Rto.Out.top(sub)));
              K.le.trans(Rto.Out.top(Cd.Cell.put(Nt.Cell.fun{}, es, m, sub)), Nat.max(Nat.max(1n+m, 2n+m), Rto.Out.top(sub)), Nat.max(2n+m, Rto.Out.top(sub)),
                cell.put.top(Nt.Cell.fun{}, es, m, sub, hes),
                max.mono(Nat.max(1n+m, 2n+m), 2n+m, Rto.Out.top(sub), Rto.Out.top(sub), As.max.le(1n+m, 2n+m, 2n+m, K.le.succ(1n+m, 1n+m, K.le.refl(1n+m)), K.le.refl(2n+m)), K.le.refl(Rto.Out.top(sub))))),
             (%Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.op{Fl.Op.fun{Fa.Fn.pap(j, q), [Fa.Atom.flat(fenv, a)]}, c0}, senv, ke, m)), Nt.Ins.cell{Nt.Cell.fun{}, es, Bwk.Gen.c(Sl.Code.gen(c0, se2, ke, 1n+m))}, eg) :
-              Le(Rln.Out.w(Cd.Ins.code(_, m, r)), Nat.add(32n, Rln.Out.w(sub)));
+              Le(Rln.Out.w(Cd.Ins.code(_, m, r)), Nat.add(Nms.n32(), Rln.Out.w(sub)));
              cell.put.w(Nt.Cell.fun{}, es, m, sub, hes)),
             (%ec0 : Mode.Bound(md, _, se2, ke, 1n+m, r, bs, csub); hsub), hge, {==}, {==}, {==}))
     case Cd0.Code.tup{+q, +a, +b, +d} hd_ret:
@@ -4703,8 +4705,8 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
                 Bwk.ret.slim(d, hd_ret), env.snoc.simple(senv, Nt.Exp.loc{m}, hs, {==}), hke,
                 Equal.trans(Nat, Bwk.Env.n(se2), 1n+Bwk.Env.n(senv), 1n+n, Bwk.env.snoc.n(senv, Nt.Exp.loc{m}), Equal.cong(Nat, Nat, z => 1n+z, Bwk.Env.n(senv), n, hn)),
                 Bwk.env.match.push(fenv, kn, By.Know.loc(Mode.r(md)), Fa.Sym.atom{Fl.Atom.loc{n}}, he, mode.r1.ge2(md)), hk)
-      +hge : Le(Nat.add(Mode.pick(md, 87n, 51n), csub), cost) = mode.tup.ge(md, a, b, kn, csub)
-      +hct : Le(csub, cost) = Li.lin([Mode.pick(md, 87n, 51n), csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.v{1n}, Li.Ex.v{2n}, {==}, (hge, {==}))
+      +hge : Le(Nat.add(Mode.pick(md, Nms.n87(), Nms.n51()), csub), cost) = mode.tup.ge(md, a, b, kn, csub)
+      +hct : Le(csub, cost) = Li.lin([Mode.pick(md, Nms.n87(), Nms.n51()), csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.v{1n}, Li.Ex.v{2n}, {==}, (hge, {==}))
       mode.flat.with(md, Fa.Code.flat(d, o, Fa.Env.level(fenv, n), 1n+n, bs, u), c3 => Fl.Code.op{Fl.Op.tup{q, Fa.Atom.flat(fenv, a), Fa.Atom.flat(fenv, b)}, c3}, senv, ke, m, r, bs, cost,
         +bs2 => +u2 => ec0 => mode.stuck.from(md, se2, ke, 1n+m, senv, ke, m, r, bs, bs2, u2, csub, cost, (%ec0 : Mode.Bound(md, _, se2, ke, 1n+m, r, bs, csub); hsub), hct),
         +c0 => +bs2 => +u2 => ec0 =>
@@ -4714,14 +4716,14 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
           +hes = K.and.i(Simple(ea), Simple(eb) && True{}, atom.simple(senv, Fa.Atom.flat(fenv, a), hs), K.and.i(Simple(eb), True{}, atom.simple(senv, Fa.Atom.flat(fenv, b), hs), {==}))
           +sub = Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c0, se2, ke, 1n+m)), 1n+m, r)
           +eg = Bwk.gen.with.c(Sl.Code.gen(c0, se2, ke, 1n+m), Fl.Op.room(Fl.Op.tup{q, Fa.Atom.flat(fenv, a), Fa.Atom.flat(fenv, b)}), c => Sl.Op.ins(Fl.Op.tup{q, Fa.Atom.flat(fenv, a), Fa.Atom.flat(fenv, b)}, senv, m, c))
-          mode.step(md, Fl.Code.op{Fl.Op.tup{q, Fa.Atom.flat(fenv, a), Fa.Atom.flat(fenv, b)}, c0}, c0, senv, se2, ke, m, 1n, r, bs, bs2, u2, 2n, 32n, 87n, 51n, csub, cost,
+          mode.step(md, Fl.Code.op{Fl.Op.tup{q, Fa.Atom.flat(fenv, a), Fa.Atom.flat(fenv, b)}, c0}, c0, senv, se2, ke, m, 1n, r, bs, bs2, u2, 2n, Nms.n32(), Nms.n87(), Nms.n51(), csub, cost,
             (%Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.op{Fl.Op.tup{q, Fa.Atom.flat(fenv, a), Fa.Atom.flat(fenv, b)}, c0}, senv, ke, m)), Nt.Ins.cell{Nt.Cell.pair{q}, es, Bwk.Gen.c(Sl.Code.gen(c0, se2, ke, 1n+m))}, eg) :
               Le(Rto.Out.top(Cd.Ins.code(_, m, r)), Nat.max(2n+m, Rto.Out.top(sub)));
              K.le.trans(Rto.Out.top(Cd.Cell.put(Nt.Cell.pair{q}, es, m, sub)), Nat.max(Nat.max(1n+m, 2n+m), Rto.Out.top(sub)), Nat.max(2n+m, Rto.Out.top(sub)),
                cell.put.top(Nt.Cell.pair{q}, es, m, sub, hes),
                max.mono(Nat.max(1n+m, 2n+m), 2n+m, Rto.Out.top(sub), Rto.Out.top(sub), As.max.le(1n+m, 2n+m, 2n+m, K.le.succ(1n+m, 1n+m, K.le.refl(1n+m)), K.le.refl(2n+m)), K.le.refl(Rto.Out.top(sub))))),
             (%Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.op{Fl.Op.tup{q, Fa.Atom.flat(fenv, a), Fa.Atom.flat(fenv, b)}, c0}, senv, ke, m)), Nt.Ins.cell{Nt.Cell.pair{q}, es, Bwk.Gen.c(Sl.Code.gen(c0, se2, ke, 1n+m))}, eg) :
-              Le(Rln.Out.w(Cd.Ins.code(_, m, r)), Nat.add(32n, Rln.Out.w(sub)));
+              Le(Rln.Out.w(Cd.Ins.code(_, m, r)), Nat.add(Nms.n32(), Rln.Out.w(sub)));
              cell.put.w(Nt.Cell.pair{q}, es, m, sub, hes)),
             (%ec0 : Mode.Bound(md, _, se2, ke, 1n+m, r, bs, csub); hsub), hge, {==}, {==}, {==}))
     case Cd0.Code.con{+a, +b, +d} hd_slim:
@@ -4735,8 +4737,8 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
                 hd_slim, env.snoc.simple(senv, Nt.Exp.loc{m}, hs, {==}), hke,
                 Equal.trans(Nat, Bwk.Env.n(se2), 1n+Bwk.Env.n(senv), 1n+n, Bwk.env.snoc.n(senv, Nt.Exp.loc{m}), Equal.cong(Nat, Nat, z => 1n+z, Bwk.Env.n(senv), n, hn)),
                 Bwk.env.match.push(fenv, kn, By.Know.list{By.Atom.know(a, kn), By.Atom.know(b, kn)}, Fa.Sym.list{n, sx, sy}, he, (Bwk.env.sym.match(fenv, kn, a, he), Bwk.env.sym.match(fenv, kn, b, he))), hk)
-      +hge : Le(Nat.add(Mode.pick(md, 16n, 8n), csub), cost) = mode.con.ge(md, a, b, kn, late, csub)
-      +hct : Le(csub, cost) = Li.lin([Mode.pick(md, 16n, 8n), csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.v{1n}, Li.Ex.v{2n}, {==}, (hge, {==}))
+      +hge : Le(Nat.add(Mode.pick(md, Nms.n16(), 8n), csub), cost) = mode.con.ge(md, a, b, kn, late, csub)
+      +hct : Le(csub, cost) = Li.lin([Mode.pick(md, Nms.n16(), 8n), csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.v{1n}, Li.Ex.v{2n}, {==}, (hge, {==}))
       mode.flat.with(md, Fa.Code.flat(d, o, Fa.Env.push(fenv, Fa.Sym.list{n, sx, sy}), 1n+n, bs, u), c3 => Fl.Code.op{Fl.Op.con{Fa.Sym.at(sx), Fa.Sym.at(sy)}, c3}, senv, ke, m, r, bs, cost,
         +bs2 => +u2 => ec0 => mode.stuck.from(md, se2, ke, 1n+m, senv, ke, m, r, bs, bs2, u2, csub, cost, (%ec0 : Mode.Bound(md, _, se2, ke, 1n+m, r, bs, csub); hsub), hct),
         +c0 => +bs2 => +u2 => ec0 =>
@@ -4746,7 +4748,7 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
           +hes = K.and.i(Simple(ea), Simple(eb) && True{}, atom.simple(senv, Fa.Sym.at(sx), hs), K.and.i(Simple(eb), True{}, atom.simple(senv, Fa.Sym.at(sy), hs), {==}))
           +sub = Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(c0, se2, ke, 1n+m)), 1n+m, r)
           +eg = Bwk.gen.with.c(Sl.Code.gen(c0, se2, ke, 1n+m), Fl.Op.room(Fl.Op.con{Fa.Sym.at(sx), Fa.Sym.at(sy)}), c => Sl.Op.ins(Fl.Op.con{Fa.Sym.at(sx), Fa.Sym.at(sy)}, senv, m, c))
-          mode.step(md, Fl.Code.op{Fl.Op.con{Fa.Sym.at(sx), Fa.Sym.at(sy)}, c0}, c0, senv, se2, ke, m, 1n, r, bs, bs2, u2, 2n, 22n, 16n, 8n, csub, cost,
+          mode.step(md, Fl.Code.op{Fl.Op.con{Fa.Sym.at(sx), Fa.Sym.at(sy)}, c0}, c0, senv, se2, ke, m, 1n, r, bs, bs2, u2, 2n, Nms.n22(), Nms.n16(), 8n, csub, cost,
             (%Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.op{Fl.Op.con{Fa.Sym.at(sx), Fa.Sym.at(sy)}, c0}, senv, ke, m)), Nt.Ins.call{Sl.Rt.cons(), es, Bwk.Gen.c(Sl.Code.gen(c0, se2, ke, 1n+m))}, eg) :
               Le(Rto.Out.top(Cd.Ins.code(_, m, r)), Nat.max(2n+m, Rto.Out.top(sub)));
              K.le.trans(Rto.Out.top(Cd.Call.put(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.cons()}}, Cd.Word32.k{0}}, m, 0n, m, sub)),
@@ -4754,7 +4756,7 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
                call.put.top(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.cons()}}, Cd.Word32.k{0}}, m, 0n, m, sub, hes),
                max.mono(Nat.max(1n+m, 1n+m), 2n+m, Rto.Out.top(sub), Rto.Out.top(sub), As.max.le(1n+m, 1n+m, 2n+m, K.le.succ(1n+m, 1n+m, K.le.refl(1n+m)), K.le.succ(1n+m, 1n+m, K.le.refl(1n+m))), K.le.refl(Rto.Out.top(sub))))),
             (%Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.op{Fl.Op.con{Fa.Sym.at(sx), Fa.Sym.at(sy)}, c0}, senv, ke, m)), Nt.Ins.call{Sl.Rt.cons(), es, Bwk.Gen.c(Sl.Code.gen(c0, se2, ke, 1n+m))}, eg) :
-              Le(Rln.Out.w(Cd.Ins.code(_, m, r)), Nat.add(22n, Rln.Out.w(sub)));
+              Le(Rln.Out.w(Cd.Ins.code(_, m, r)), Nat.add(Nms.n22(), Rln.Out.w(sub)));
              call.put.w(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.cons()}}, Cd.Word32.k{0}}, m, 0n, m, sub, hes)),
             (%ec0 : Mode.Bound(md, _, se2, ke, 1n+m, r, bs, csub); hsub), hge, {==}, {==}, {==}))
     case Cd0.Code.open{+a, +d} hd_slim:
@@ -4787,10 +4789,10 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
       +hn2 : {Bwk.Env.n(se2) == 2n+n : Nat} =
         Equal.trans(Nat, Bwk.Env.n(se2), 2n+Bwk.Env.n(senv), 2n+n, Bwk.env.with.n(Sl.Exp.loads(2n, m, 0n), senv), Equal.cong(Nat, Nat, z => 2n+z, Bwk.Env.n(senv), n, hn))
       +he2 : Bwk.EnvMatch(Fa.Env.levels(2n, n, fenv), kn2) = Bwk.env.match.loads(2n, n, fenv, kn, Mode.r(md), mode.r.ge1(md), he)
-      +hge : Le(Nat.add(Mode.pick(md, 71n, 51n), csub), cost) = mode.split.ge(md, a, kn, csub)
+      +hge : Le(Nat.add(Mode.pick(md, Nms.n71(), Nms.n51()), csub), cost) = mode.split.ge(md, a, kn, csub)
       +hc2 : Le(2n, cost) =
-        Li.lin([Mode.r(md), By.Atom.price(a, kn, Mode.r(md)), csub], Nil{}, Li.Ex.k{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{46n}, Li.Ex.mul{5n, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, {==}, {==})
-      +hct : Le(csub, cost) = Li.lin([Mode.pick(md, 71n, 51n), csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.v{1n}, Li.Ex.v{2n}, {==}, (hge, {==}))
+        Li.lin([Mode.r(md), By.Atom.price(a, kn, Mode.r(md)), csub], Nil{}, Li.Ex.k{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n46()}, Li.Ex.mul{5n, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, {==}, {==})
+      +hct : Le(csub, cost) = Li.lin([Mode.pick(md, Nms.n71(), Nms.n51()), csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.v{1n}, Li.Ex.v{2n}, {==}, (hge, {==}))
       mode.apart(md, x, bs, u, z => Fa.Flat.with(Fa.Code.flat(d, o, Fa.Env.levels(2n, n, fenv), 2n+n, bs, u), c3 => Fa.Split.code(q, x, n, c3)), senv, ke, m, r, cost, hc2,
         _ => _ => mode.flat.with(md, Fa.Code.flat(d, o, Fa.Env.levels(2n, n, fenv), 2n+n, bs, u), c3 => Fa.Split.code(q, x, n, c3), senv, ke, m, r, bs, cost,
           +bs2 => +u2 => ec0 =>
@@ -4812,10 +4814,10 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
       +he2 : Bwk.EnvMatch(Fa.Env.levels(3n, n, fenv), kn2) =
         (%K.app.assoc(By.Know, kn, [By.Know.loc(Mode.r(md))], [By.Know.load(Mode.r(md)), By.Know.load(Mode.r(md))]) : Bwk.EnvMatch(Fa.Env.levels(2n, 1n+n, Fa.Env.level(fenv, n)), _);
          Bwk.env.match.loads(2n, 1n+n, Fa.Env.level(fenv, n), By.Env.with(kn, [By.Know.loc(Mode.r(md))]), Mode.r(md), mode.r.ge1(md), he1))
-      +hge : Le(Nat.add(Mode.pick(md, 88n, 64n), csub), cost) = mode.unpair.ge(md, a, kn, csub)
+      +hge : Le(Nat.add(Mode.pick(md, Nms.n88(), Nms.n64()), csub), cost) = mode.unpair.ge(md, a, kn, csub)
       +hc2 : Le(2n, cost) =
-        Li.lin([Mode.r(md), By.Atom.price(a, kn, Mode.r(md)), csub], Nil{}, Li.Ex.k{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{58n}, Li.Ex.mul{6n, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, {==}, {==})
-      +hct : Le(csub, cost) = Li.lin([Mode.pick(md, 88n, 64n), csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.v{1n}, Li.Ex.v{2n}, {==}, (hge, {==}))
+        Li.lin([Mode.r(md), By.Atom.price(a, kn, Mode.r(md)), csub], Nil{}, Li.Ex.k{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n58()}, Li.Ex.mul{6n, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, {==}, {==})
+      +hct : Le(csub, cost) = Li.lin([Mode.pick(md, Nms.n88(), Nms.n64()), csub, cost], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.v{1n}, Li.Ex.v{2n}, {==}, (hge, {==}))
       +hsub = code.walk(d, md, o, Fa.Env.levels(3n, n, fenv), 3n+n, bs, u, se2, ke, 2n+m, r, kn2, k, False{}, hd_slim, hs2, hke, hn2, he2, hk)
       mode.apart(md, x, bs, u, z => Fa.Flat.with(Fa.Code.flat(d, o, Fa.Env.levels(3n, n, fenv), 3n+n, bs, u), c3 => Fl.Code.unpair{x, c3}), senv, ke, m, r, cost, hc2,
         _ => _ => mode.flat.with(md, Fa.Code.flat(d, o, Fa.Env.levels(3n, n, fenv), 3n+n, bs, u), c3 => Fl.Code.unpair{x, c3}, senv, ke, m, r, bs, cost,
@@ -4829,7 +4831,7 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
             +o_let = Cd.Ins.code(d_ins, 1n+m, r)
             +o_all = Cd.Ins.code(Sl.Ins.pair(ex, d_ins), m, r)
             +eg = Bwk.gen.with.c(Sl.Code.gen(c0, se2, ke, 2n+m), Fl.Split.room(), c => Sl.Ins.pair(ex, Nt.Ins.let{Sl.Exp.flag(Nt.Exp.loc{m}), c}))
-            mode.step(md, Fl.Code.unpair{x, c0}, c0, senv, se2, ke, m, 2n, r, bs, bs2, u2, 2n, 93n, 88n, 64n, csub, cost,
+            mode.step(md, Fl.Code.unpair{x, c0}, c0, senv, se2, ke, m, 2n, r, bs, bs2, u2, 2n, Nms.n93(), Nms.n88(), Nms.n64(), csub, cost,
               (%Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.unpair{x, c0}, senv, ke, m)), Sl.Ins.pair(ex, d_ins), eg) :
                 Le(Rto.Out.top(Cd.Ins.code(_, m, r)), Nat.max(2n+m, Rto.Out.top(sub)));
                K.le.trans(Rto.Out.top(o_all), Nat.max(1n+m, Rto.Out.top(o_let)), Nat.max(2n+m, Rto.Out.top(sub)),
@@ -4837,10 +4839,10 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
                  As.max.le(1n+m, Rto.Out.top(o_let), Nat.max(2n+m, Rto.Out.top(sub)),
                    K.le.trans(1n+m, 2n+m, Nat.max(2n+m, Rto.Out.top(sub)), K.le.succ(1n+m, 1n+m, K.le.refl(1n+m)), As.max.l(2n+m, Rto.Out.top(sub))), exp.flag.put.top(m, 1n+m, sub)))),
               (%Equal.sym(Nt.Ins, Bwk.Gen.c(Sl.Code.gen(Fl.Code.unpair{x, c0}, senv, ke, m)), Sl.Ins.pair(ex, d_ins), eg) :
-                Le(Rln.Out.w(Cd.Ins.code(_, m, r)), Nat.add(93n, Rln.Out.w(sub)));
+                Le(Rln.Out.w(Cd.Ins.code(_, m, r)), Nat.add(Nms.n93(), Rln.Out.w(sub)));
                Li.lin([Rln.Out.w(o_all), Rln.Out.w(o_let), Rln.Out.w(sub)],
-                 [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{61n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{32n}, Li.Ex.v{2n}}}],
-                 Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{93n}, Li.Ex.v{2n}}, {==},
+                 [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n61()}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{Nms.n32()}, Li.Ex.v{2n}}}],
+                 Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n93()}, Li.Ex.v{2n}}, {==},
                  (ins.fix1.w(Nt.Test.is_pair{}, ex, ex, Sl.Rt.split(), d_ins, m, r, hex, hex), (exp.flag.put.w(m, 1n+m, sub), {==})))),
               (%ec0 : Mode.Bound(md, _, se2, ke, 2n+m, r, bs, csub); hsub), hge, {==}, {==}, {==})))
     case Cd0.Code.data{+a, +d} +hd_slim:
@@ -4890,13 +4892,13 @@ def code.walk(c: Cd0.Code, +md: Mode, +o: Fa.Place, +fenv: Fa.Env(), +n: Nat, +b
       +hn1 : {Bwk.Env.n(se1) == 1n+n : Nat} =
         Equal.trans(Nat, Bwk.Env.n(se1), 1n+Bwk.Env.n(senv), 1n+n, Bwk.env.snoc.n(senv, Nt.Exp.loc{m}), Equal.cong(Nat, Nat, z => 1n+z, Bwk.Env.n(senv), n, hn))
       +he_h = Bwk.env.match.loads(nr, 1n+n, fenv, kn, Mode.r(md), mode.r.ge1(md), he)
-      +hge : Le(Nat.add(Mode.pick(md, 146n, 106n), Nat.add(Nat.add(By.Fields.cost(Nt.Special.of(j), nr, Mode.r(md)), By.Tree.cost(Sl.Tree.named(j))), Nat.add(ch_cost, cm_cost))), cost) =
+      +hge : Le(Nat.add(Mode.pick(md, Nms.n146(), Nms.n106()), Nat.add(Nat.add(By.Fields.cost(Nt.Special.of(j), nr, Mode.r(md)), By.Tree.cost(Sl.Tree.named(j))), Nat.add(ch_cost, cm_cost))), cost) =
         mode.case.ge(md, a, j, nr, kn, ch_cost, cm_cost)
       +hc2 : Le(2n, cost) =
         Li.lin([Mode.r(md), By.Atom.price(a, kn, Mode.r(md)), By.Fields.cost(Nt.Special.of(j), nr, Mode.r(md)), By.Tree.cost(Sl.Tree.named(j)), ch_cost, cm_cost], Nil{}, Li.Ex.k{2n},
-          Li.Ex.add{Li.Ex.add{Li.Ex.k{96n}, Li.Ex.mul{10n, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}, {==}, {==})
+          Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n96()}, Li.Ex.mul{10n, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}, {==}, {==})
       +hsum : Le(Nat.add(ch_cost, cm_cost), cost) =
-        Li.lin([Mode.pick(md, 146n, 106n), By.Fields.cost(Nt.Special.of(j), nr, Mode.r(md)), By.Tree.cost(Sl.Tree.named(j)), ch_cost, cm_cost, cost],
+        Li.lin([Mode.pick(md, Nms.n146(), Nms.n106()), By.Fields.cost(Nt.Special.of(j), nr, Mode.r(md)), By.Tree.cost(Sl.Tree.named(j)), ch_cost, cm_cost, cost],
           [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, Li.Ex.v{5n}}],
           Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.v{5n}, {==}, (hge, {==}))
       +h_se_d = Sl.Env.with(Sl.Exp.locs(nr, 1n+m, Nil{}), se1)
@@ -4954,20 +4956,20 @@ def fun.len.by_rln(+f: Nt.Fun, +n: Nat, h: Le(Rln.Fun.w(f), n)) -> Le(Rln.Body.l
 def fun.top.by_rto(+f: Nt.Fun, +n: Nat, h: Le(Rto.Fun.top(f), n)) -> Le(Rto.Body.top(Cd.Fun.body(f)), n):
   K.le.trans(Rto.Body.top(Cd.Fun.body(f)), Rto.Fun.top(f), n, Rto.fun.body.top(f), h)
 
-def fixed.w0(+k: List<&2, Word(8n)>) -> Le(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(Fa.Block.pap(k, False{})))), 600n):
-  fun.len.by_rln(Sl.Block.fun(Fa.Block.pap(k, False{})), 600n, {==})
+def fixed.w0(+k: List<&2, Word(8n)>) -> Le(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(Fa.Block.pap(k, False{})))), Nms.n600()):
+  fun.len.by_rln(Sl.Block.fun(Fa.Block.pap(k, False{})), Nms.n600(), {==})
 
-def fixed.w1(+k: List<&2, Word(8n)>) -> Le(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(Fa.Block.pap(k, True{})))), 600n):
-  fun.len.by_rln(Sl.Block.fun(Fa.Block.pap(k, True{})), 600n, {==})
+def fixed.w1(+k: List<&2, Word(8n)>) -> Le(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(Fa.Block.pap(k, True{})))), Nms.n600()):
+  fun.len.by_rln(Sl.Block.fun(Fa.Block.pap(k, True{})), Nms.n600(), {==})
 
-def fixed.w2(+k: List<&2, Word(8n)>) -> Le(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}))), 48n):
-  fun.len.by_rln(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}), 48n, {==})
+def fixed.w2(+k: List<&2, Word(8n)>) -> Le(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}))), Nms.n48()):
+  fun.len.by_rln(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}), Nms.n48(), {==})
 
-def fixed.w.of(+a: Nat, +b: Nat, +c: Nat, ha: Le(a, 600n), hb: Le(b, 600n), hc: Le(c, 48n)) ->
-  Le(Nat.add(a, Nat.add(b, Nat.add(c, 0n))), 1248n):
+def fixed.w.of(+a: Nat, +b: Nat, +c: Nat, ha: Le(a, Nms.n600()), hb: Le(b, Nms.n600()), hc: Le(c, Nms.n48())) ->
+  Le(Nat.add(a, Nat.add(b, Nat.add(c, 0n))), Nms.n1248()):
   Li.lin([a, b, c],
-    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{600n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{600n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.k{48n}}],
-    Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{0n}}}}, Li.Ex.k{1248n}, {==},
+    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{Nms.n600()}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{Nms.n600()}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.k{Nms.n48()}}],
+    Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{0n}}}}, Li.Ex.k{Nms.n1248()}, {==},
     (ha, (hb, (hc, {==}))))
 
 def fixed.blocks.eq(+k: List<&2, Word(8n)>) ->
@@ -4975,43 +4977,43 @@ def fixed.blocks.eq(+k: List<&2, Word(8n)>) ->
   {==}
 
 def blocks.w.three(+b0: Fl.Block, +b1: Fl.Block, +b2: Fl.Block,
-  h0: Le(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(b0))), 600n),
-  h1: Le(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(b1))), 600n),
-  h2: Le(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(b2))), 48n)) ->
-  Le(Blocks.w([b0, b1, b2]), 1248n):
+  h0: Le(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(b0))), Nms.n600()),
+  h1: Le(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(b1))), Nms.n600()),
+  h2: Le(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(b2))), Nms.n48())) ->
+  Le(Blocks.w([b0, b1, b2]), Nms.n1248()):
   fixed.w.of(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(b0))), Rln.Body.len(Cd.Fun.body(Sl.Block.fun(b1))), Rln.Body.len(Cd.Fun.body(Sl.Block.fun(b2))), h0, h1, h2)
 
-def fixed.w(+k: List<&2, Word(8n)>) -> Le(Blocks.w(Ws.Fixed.blocks(k)), 1248n):
+def fixed.w(+k: List<&2, Word(8n)>) -> Le(Blocks.w(Ws.Fixed.blocks(k)), Nms.n1248()):
   %Equal.sym(List<&2, Fl.Block>, Ws.Fixed.blocks(k),
     [Fa.Block.pap(k, False{}), Fa.Block.pap(k, True{}), Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}],
-    fixed.blocks.eq(k)) : Le(Blocks.w(_), 1248n)
+    fixed.blocks.eq(k)) : Le(Blocks.w(_), Nms.n1248())
   blocks.w.three(Fa.Block.pap(k, False{}), Fa.Block.pap(k, True{}),
     Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}},
     fixed.w0(k), fixed.w1(k), fixed.w2(k))
 
-def fixed.top0(+k: List<&2, Word(8n)>) -> Le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fa.Block.pap(k, False{})))), 16n):
-  fun.top.by_rto(Sl.Block.fun(Fa.Block.pap(k, False{})), 16n, {==})
+def fixed.top0(+k: List<&2, Word(8n)>) -> Le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fa.Block.pap(k, False{})))), Nms.n16()):
+  fun.top.by_rto(Sl.Block.fun(Fa.Block.pap(k, False{})), Nms.n16(), {==})
 
-def fixed.top1(+k: List<&2, Word(8n)>) -> Le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fa.Block.pap(k, True{})))), 16n):
-  fun.top.by_rto(Sl.Block.fun(Fa.Block.pap(k, True{})), 16n, {==})
+def fixed.top1(+k: List<&2, Word(8n)>) -> Le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fa.Block.pap(k, True{})))), Nms.n16()):
+  fun.top.by_rto(Sl.Block.fun(Fa.Block.pap(k, True{})), Nms.n16(), {==})
 
-def fixed.top2(+k: List<&2, Word(8n)>) -> Le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}))), 16n):
-  fun.top.by_rto(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}), 16n, {==})
+def fixed.top2(+k: List<&2, Word(8n)>) -> Le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}))), Nms.n16()):
+  fun.top.by_rto(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}), Nms.n16(), {==})
 
 def blocks.top.three(+b0: Fl.Block, +b1: Fl.Block, +b2: Fl.Block,
-  h0: Le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(b0))), 16n),
-  h1: Le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(b1))), 16n),
-  h2: Le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(b2))), 16n)) ->
-  Le(Blocks.top0([b0, b1, b2]), 16n):
+  h0: Le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(b0))), Nms.n16()),
+  h1: Le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(b1))), Nms.n16()),
+  h2: Le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(b2))), Nms.n16())) ->
+  Le(Blocks.top0([b0, b1, b2]), Nms.n16()):
   As.max.le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(b0))),
-    Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(b1))), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(b2))), 0n)), 16n, h0,
-    As.max.le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(b1))), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(b2))), 0n), 16n, h1,
-      As.max.le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(b2))), 0n, 16n, h2, {==})))
+    Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(b1))), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(b2))), 0n)), Nms.n16(), h0,
+    As.max.le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(b1))), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(b2))), 0n), Nms.n16(), h1,
+      As.max.le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(b2))), 0n, Nms.n16(), h2, {==})))
 
-def fixed.top(+k: List<&2, Word(8n)>) -> Le(Blocks.top0(Ws.Fixed.blocks(k)), 16n):
+def fixed.top(+k: List<&2, Word(8n)>) -> Le(Blocks.top0(Ws.Fixed.blocks(k)), Nms.n16()):
   %Equal.sym(List<&2, Fl.Block>, Ws.Fixed.blocks(k),
     [Fa.Block.pap(k, False{}), Fa.Block.pap(k, True{}), Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}],
-    fixed.blocks.eq(k)) : Le(Blocks.top0(_), 16n)
+    fixed.blocks.eq(k)) : Le(Blocks.top0(_), Nms.n16())
   blocks.top.three(Fa.Block.pap(k, False{}), Fa.Block.pap(k, True{}),
     Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}},
     fixed.top0(k), fixed.top1(k), fixed.top2(k))
@@ -5047,19 +5049,19 @@ def vals.atoms.len(+i: Nat) -> {List.length(&2, Fl.Atom, Fa.Vals.atoms(i)) == 1n
 def args.code.w(+k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +xs: List<&2, Fl.Atom>, +n: Nat, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat,
   +hs: {ExpsSimple(Env.es(senv)) == True{} : Bool}, +hke: {Simple(ke) == True{} : Bool}) ->
   Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fa.Args.code(k, ds, xs, n), senv, ke, m)), m, Cd.Out{0, m, Nil{}})),
-     Nat.add(20n, Nat.mul(62n, List.length(&2, Fl.Atom, xs)))):
+     Nat.add(Nms.n20(), Nat.mul(Nms.n62(), List.length(&2, Fl.Atom, xs)))):
   +zs = Fa.Args.zip(ds, xs)
   +h1 : Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fa.Args.code(k, ds, xs, n), senv, ke, m)), m, Cd.Out{0, m, Nil{}})),
-           Nat.add(Nat.mul(31n, List.length(&2, Fl.Atom, zs)), Nat.add(20n, 0n))) =
-    atoms.list.w(zs, n, senv, ke, m, Cd.Out{0, m, Nil{}}, 20n, hs, ListCont.jump{Nt.Fn.tree(k), Nil{}},
+           Nat.add(Nat.mul(Nms.n31(), List.length(&2, Fl.Atom, zs)), Nat.add(Nms.n20(), 0n))) =
+    atoms.list.w(zs, n, senv, ke, m, Cd.Out{0, m, Nil{}}, Nms.n20(), hs, ListCont.jump{Nt.Fn.tree(k), Nil{}},
       +p => +n2 => +se2 => +m2 => +hs2 =>
         jump.put.w([Sl.Atom.exp(se2, p), ke], Cd.Word32.fn{Nt.Fn.tree(k)}, 0n, m2, Cd.Out{0, m, Nil{}},
           K.and.i(Simple(Sl.Atom.exp(se2, p)), Simple(ke) && True{}, atom.simple(se2, p, hs2), K.and.i(Simple(ke), True{}, hke, {==}))))
   Li.lin([Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(Sl.Code.gen(Fa.Args.code(k, ds, xs, n), senv, ke, m)), m, Cd.Out{0, m, Nil{}})),
           List.length(&2, Fl.Atom, zs), List.length(&2, Fl.Atom, xs)],
-    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{31n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{20n}, Li.Ex.k{0n}}}},
-     Li.Hy{31n, Li.Ex.v{1n}, Li.Ex.mul{2n, Li.Ex.v{2n}}}],
-    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{20n}, Li.Ex.mul{62n, Li.Ex.v{2n}}}, {==}, (h1, (args.zip.len(ds, xs), {==})))
+    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{Nms.n31(), Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{Nms.n20()}, Li.Ex.k{0n}}}},
+     Li.Hy{Nms.n31(), Li.Ex.v{1n}, Li.Ex.mul{2n, Li.Ex.v{2n}}}],
+    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n20()}, Li.Ex.mul{Nms.n62(), Li.Ex.v{2n}}}, {==}, (h1, (args.zip.len(ds, xs), {==})))
 
 def args.code.top(+k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +xs: List<&2, Fl.Atom>, +n: Nat, +senv: Sl.Env, +ke: Nt.Exp, +m: Nat,
   +hs: {ExpsSimple(Env.es(senv)) == True{} : Bool}, +hke: {Simple(ke) == True{} : Bool}) ->
@@ -5085,9 +5087,9 @@ def args.code.top(+k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +xs: List<&2, Fl.
         Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{4n, Li.Ex.v{1n}}}}, {==}, {==})))
 
 def call.fun.both(+ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd0.Code, +qs: List<&2, Bool>,
-  +few: Le(List.length(&2, Bool, qs), 18n)) ->
-  K.P2(Le(Blocks.w(Fa.Def.call(ns, Con{dead, qs}, Cd0.Def.fun{k, dead, c})), Nat.add(143n, Nat.mul(70n, List.length(&2, Bool, qs)))),
-       Le(Blocks.top0(Fa.Def.call(ns, Con{dead, qs}, Cd0.Def.fun{k, dead, c})), 328n)):
+  +few: Le(List.length(&2, Bool, qs), Nms.n18())) ->
+  K.P2(Le(Blocks.w(Fa.Def.call(ns, Con{dead, qs}, Cd0.Def.fun{k, dead, c})), Nat.add(Nms.n143(), Nat.mul(Nms.n70(), List.length(&2, Bool, qs)))),
+       Le(Blocks.top0(Fa.Def.call(ns, Con{dead, qs}, Cd0.Def.fun{k, dead, c})), Nms.n328())):
   +ds : List<&2, Bool> = Con{dead, qs}
   +j = List.length(&2, Bool, qs)
   +n : Nat = 1n+j
@@ -5098,37 +5100,37 @@ def call.fun.both(+ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +dead: Bool, +c
   +hs = env.of.simple(Sl.Exp.locs(n, 0n, Nil{}), exp.locs.simple(n, 0n, Nil{}, {==}))
   +g = Sl.Code.gen(Fa.Args.code(k, ds, xs, n), senv, ke, nw)
   +hw0 = gen.fun.w(g, Nt.Fn.call(k), nw)
-  +hw1 : Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), Nat.add(20n, Nat.mul(62n, n))) =
-    (%atoms.levels.len(n, 0n) : Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), Nat.add(20n, Nat.mul(62n, _)));
+  +hw1 : Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), Nat.add(Nms.n20(), Nat.mul(Nms.n62(), n))) =
+    (%atoms.levels.len(n, 0n) : Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), Nat.add(Nms.n20(), Nat.mul(Nms.n62(), _)));
      args.code.w(k, ds, xs, n, senv, ke, nw, hs, {==}))
   +ht0 = gen.fun.top(g, Nt.Fn.call(k), nw)
   +ht1 : Le(Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), Nat.add(2n, Nat.add(nw, Nat.mul(4n, n)))) =
     (%atoms.levels.len(n, 0n) : Le(Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), Nat.add(2n, Nat.add(nw, Nat.mul(4n, _))));
      args.code.top(k, ds, xs, n, senv, ke, nw, hs, {==}))
-  +ht_body : Le(Rto.Body.top(Cd.Fun.body(Sl.Gen.fun(g, Nt.Fn.call(k), nw))), 328n) =
+  +ht_body : Le(Rto.Body.top(Cd.Fun.body(Sl.Gen.fun(g, Nt.Fn.call(k), nw))), Nms.n328()) =
     K.le.trans(Rto.Body.top(Cd.Fun.body(Sl.Gen.fun(g, Nt.Fn.call(k), nw))),
-      Nat.max(2n+nw, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}}))), 328n, ht0,
-      As.max.le(2n+nw, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), 328n,
-        Li.lin([j], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{18n}}], Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}, Li.Ex.k{328n}, {==}, (few, {==})),
+      Nat.max(2n+nw, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}}))), Nms.n328(), ht0,
+      As.max.le(2n+nw, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), Nms.n328(),
+        Li.lin([j], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{Nms.n18()}}], Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}, Li.Ex.k{Nms.n328()}, {==}, (few, {==})),
         Li.lin([Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), j],
           [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}}},
-           Li.Hy{5n, Li.Ex.v{1n}, Li.Ex.k{18n}}],
-          Li.Ex.v{0n}, Li.Ex.k{328n}, {==}, (ht1, (few, {==})))))
+           Li.Hy{5n, Li.Ex.v{1n}, Li.Ex.k{Nms.n18()}}],
+          Li.Ex.v{0n}, Li.Ex.k{Nms.n328()}, {==}, (ht1, (few, {==})))))
   (Li.lin([Rln.Body.len(Cd.Fun.body(Sl.Gen.fun(g, Nt.Fn.call(k), nw))), Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), j],
-     [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{45n}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}}, Li.Ex.v{1n}}}},
-      Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{20n}, Li.Ex.mul{62n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}}],
-     Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.k{143n}, Li.Ex.mul{70n, Li.Ex.v{2n}}}, {==}, (hw0, (hw1, {==}))),
-   As.max.le(Rto.Body.top(Cd.Fun.body(Sl.Gen.fun(g, Nt.Fn.call(k), nw))), 0n, 328n, ht_body, {==}))
+     [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n45()}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}}, Li.Ex.v{1n}}}},
+      Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{Nms.n20()}, Li.Ex.mul{Nms.n62(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}}],
+     Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.k{Nms.n143()}, Li.Ex.mul{Nms.n70(), Li.Ex.v{2n}}}, {==}, (hw0, (hw1, {==}))),
+   As.max.le(Rto.Body.top(Cd.Fun.body(Sl.Gen.fun(g, Nt.Fn.call(k), nw))), 0n, Nms.n328(), ht_body, {==}))
 
-def val.last.both(+d: Bool, +k: List<&2, Word(8n)>, +i: Nat, +hi: Le(i, 18n)) ->
-  K.P2(Le(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(i)}}))), Nat.add(97n, Nat.mul(8n, i))),
-       Le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(i)}}))), 328n)):
+def val.last.both(+d: Bool, +k: List<&2, Word(8n)>, +i: Nat, +hi: Le(i, Nms.n18())) ->
+  K.P2(Le(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(i)}}))), Nat.add(Nms.n97(), Nat.mul(8n, i))),
+       Le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(i)}}))), Nms.n328())):
   +nw = Sl.Fun.words(d)
   +hnw = Bwk.fun.words.le4(d)
   +senv = Sl.Env.of(Sl.Held.env(1n+i, Nt.Exp.loc{1n}, 0n, 1n))
   +ke : Nt.Exp = Nt.Exp.loc{2n}
-  +hi_le : Le(Nat.add(1n+i, 1n), 1000n) =
-    Li.lin([i], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{18n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{1n}}, Li.Ex.k{1000n}, {==}, (hi, {==}))
+  +hi_le : Le(Nat.add(1n+i, 1n), Nms.n1000()) =
+    Li.lin([i], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{Nms.n18()}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{1n}}, Li.Ex.k{Nms.n1000()}, {==}, (hi, {==}))
   +hs = env.of.simple(Sl.Held.env(1n+i, Nt.Exp.loc{1n}, 0n, 1n), held.env.simple(1n+i, Nt.Exp.loc{1n}, 0n, 1n, {==}, hi_le))
   +xs = Fa.Vals.atoms(i)
   +es : List<&2, Nt.Exp> = List.append(&2, Nt.Exp, Sl.Atom.exps(senv, xs), [ke])
@@ -5148,115 +5150,115 @@ def val.last.both(+d: Bool, +k: List<&2, Word(8n)>, +i: Nat, +hi: Le(i, 18n)) ->
   +ht0 = gen.fun.top(g, Nt.Fn.value(k, i), nw)
   +ht1 = jump.put.top(es, Cd.Word32.fn{Nt.Fn.call(k)}, 0n, nw, Cd.Out{0, nw, Nil{}}, hes)
   (Li.lin([Rln.Body.len(Cd.Fun.body(Sl.Gen.fun(g, Nt.Fn.value(k, i), nw))), Rln.Out.w(Cd.Jump.put(es, Cd.Word32.fn{Nt.Fn.call(k)}, 0n, nw, Cd.Out{0, nw, Nil{}})), nw, i],
-     [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{45n}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{2n}}, Li.Ex.v{1n}}}},
+     [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n45()}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{2n}}, Li.Ex.v{1n}}}},
       Li.Hy{8n, Li.Ex.v{2n}, Li.Ex.k{4n}},
       Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{3n}}}, Li.Ex.k{0n}}}}],
-     Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{97n}, Li.Ex.mul{8n, Li.Ex.v{3n}}}, {==}, (hw0, (hnw, (hw1, {==})))),
+     Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n97()}, Li.Ex.mul{8n, Li.Ex.v{3n}}}, {==}, (hw0, (hnw, (hw1, {==})))),
    K.le.trans(Rto.Body.top(Cd.Fun.body(Sl.Gen.fun(g, Nt.Fn.value(k, i), nw))),
-     Nat.max(2n+nw, Rto.Out.top(Cd.Jump.put(es, Cd.Word32.fn{Nt.Fn.call(k)}, 0n, nw, Cd.Out{0, nw, Nil{}}))), 328n, ht0,
-     As.max.le(2n+nw, Rto.Out.top(Cd.Jump.put(es, Cd.Word32.fn{Nt.Fn.call(k)}, 0n, nw, Cd.Out{0, nw, Nil{}})), 328n,
-       Li.lin([nw], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{4n}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.k{328n}, {==}, (hnw, {==})),
-       K.le.trans(Rto.Out.top(Cd.Jump.put(es, Cd.Word32.fn{Nt.Fn.call(k)}, 0n, nw, Cd.Out{0, nw, Nil{}})), Nat.max(2n+nw, nw), 328n, ht1,
-         As.max.le(2n+nw, nw, 328n,
-           Li.lin([nw], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{4n}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.k{328n}, {==}, (hnw, {==})),
-           Li.lin([nw], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{4n}}], Li.Ex.v{0n}, Li.Ex.k{328n}, {==}, (hnw, {==})))))))
+     Nat.max(2n+nw, Rto.Out.top(Cd.Jump.put(es, Cd.Word32.fn{Nt.Fn.call(k)}, 0n, nw, Cd.Out{0, nw, Nil{}}))), Nms.n328(), ht0,
+     As.max.le(2n+nw, Rto.Out.top(Cd.Jump.put(es, Cd.Word32.fn{Nt.Fn.call(k)}, 0n, nw, Cd.Out{0, nw, Nil{}})), Nms.n328(),
+       Li.lin([nw], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{4n}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.k{Nms.n328()}, {==}, (hnw, {==})),
+       K.le.trans(Rto.Out.top(Cd.Jump.put(es, Cd.Word32.fn{Nt.Fn.call(k)}, 0n, nw, Cd.Out{0, nw, Nil{}})), Nat.max(2n+nw, nw), Nms.n328(), ht1,
+         As.max.le(2n+nw, nw, Nms.n328(),
+           Li.lin([nw], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{4n}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.k{Nms.n328()}, {==}, (hnw, {==})),
+           Li.lin([nw], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{4n}}], Li.Ex.v{0n}, Li.Ex.k{Nms.n328()}, {==}, (hnw, {==})))))))
 
-def val.mid.both(+d: Bool, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>, +hi: Le(i, 17n)) ->
-  K.P2(Le(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fa.Args.code(k, all, Fa.Vals.atoms(i), 1n+i)}))), 1213n),
-       Le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fa.Args.code(k, all, Fa.Vals.atoms(i), 1n+i)}))), 328n)):
+def val.mid.both(+d: Bool, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>, +hi: Le(i, Nms.n17())) ->
+  K.P2(Le(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fa.Args.code(k, all, Fa.Vals.atoms(i), 1n+i)}))), Nms.n1213()),
+       Le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fa.Args.code(k, all, Fa.Vals.atoms(i), 1n+i)}))), Nms.n328())):
   +nw = Sl.Fun.words(d)
   +hnw = Bwk.fun.words.le4(d)
   +senv = Sl.Env.of(Sl.Held.env(1n+i, Nt.Exp.loc{1n}, 0n, 1n))
   +ke : Nt.Exp = Nt.Exp.loc{2n}
-  +hi_le : Le(Nat.add(1n+i, 1n), 1000n) =
-    Li.lin([i], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{17n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{1n}}, Li.Ex.k{1000n}, {==}, (hi, {==}))
+  +hi_le : Le(Nat.add(1n+i, 1n), Nms.n1000()) =
+    Li.lin([i], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{Nms.n17()}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{1n}}, Li.Ex.k{Nms.n1000()}, {==}, (hi, {==}))
   +hs = env.of.simple(Sl.Held.env(1n+i, Nt.Exp.loc{1n}, 0n, 1n), held.env.simple(1n+i, Nt.Exp.loc{1n}, 0n, 1n, {==}, hi_le))
   +xs = Fa.Vals.atoms(i)
   +g = Sl.Code.gen(Fa.Args.code(k, all, xs, 1n+i), senv, ke, nw)
   +hw0 = gen.fun.w(g, Nt.Fn.value(k, i), nw)
-  +hw1 : Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), Nat.add(20n, Nat.mul(62n, 1n+i))) =
-    (%vals.atoms.len(i) : Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), Nat.add(20n, Nat.mul(62n, _)));
+  +hw1 : Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), Nat.add(Nms.n20(), Nat.mul(Nms.n62(), 1n+i))) =
+    (%vals.atoms.len(i) : Le(Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), Nat.add(Nms.n20(), Nat.mul(Nms.n62(), _)));
      args.code.w(k, all, xs, 1n+i, senv, ke, nw, hs, {==}))
   +ht0 = gen.fun.top(g, Nt.Fn.value(k, i), nw)
   +ht1 : Le(Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), Nat.add(2n, Nat.add(nw, Nat.mul(4n, 1n+i)))) =
     (%vals.atoms.len(i) : Le(Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), Nat.add(2n, Nat.add(nw, Nat.mul(4n, _))));
      args.code.top(k, all, xs, 1n+i, senv, ke, nw, hs, {==}))
   (Li.lin([Rln.Body.len(Cd.Fun.body(Sl.Gen.fun(g, Nt.Fn.value(k, i), nw))), Rln.Out.w(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), nw, i],
-     [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{45n}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{2n}}, Li.Ex.v{1n}}}},
+     [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n45()}, Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{2n}}, Li.Ex.v{1n}}}},
       Li.Hy{8n, Li.Ex.v{2n}, Li.Ex.k{4n}},
-      Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{20n}, Li.Ex.mul{62n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}}}},
-      Li.Hy{62n, Li.Ex.v{3n}, Li.Ex.k{17n}}],
-     Li.Ex.v{0n}, Li.Ex.k{1213n}, {==}, (hw0, (hnw, (hw1, (hi, {==}))))),
+      Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{Nms.n20()}, Li.Ex.mul{Nms.n62(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}}}},
+      Li.Hy{Nms.n62(), Li.Ex.v{3n}, Li.Ex.k{Nms.n17()}}],
+     Li.Ex.v{0n}, Li.Ex.k{Nms.n1213()}, {==}, (hw0, (hnw, (hw1, (hi, {==}))))),
    K.le.trans(Rto.Body.top(Cd.Fun.body(Sl.Gen.fun(g, Nt.Fn.value(k, i), nw))),
-     Nat.max(2n+nw, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}}))), 328n, ht0,
-     As.max.le(2n+nw, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), 328n,
-       Li.lin([nw], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{4n}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.k{328n}, {==}, (hnw, {==})),
+     Nat.max(2n+nw, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}}))), Nms.n328(), ht0,
+     As.max.le(2n+nw, Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), Nms.n328(),
+       Li.lin([nw], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{4n}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.k{Nms.n328()}, {==}, (hnw, {==})),
        Li.lin([Rto.Out.top(Cd.Ins.code(Bwk.Gen.c(g), nw, Cd.Out{0, nw, Nil{}})), nw, i],
          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}}},
-          Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{4n}}, Li.Hy{4n, Li.Ex.v{2n}, Li.Ex.k{17n}}],
-         Li.Ex.v{0n}, Li.Ex.k{328n}, {==}, (ht1, (hnw, (hi, {==})))))))
+          Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{4n}}, Li.Hy{4n, Li.Ex.v{2n}, Li.Ex.k{Nms.n17()}}],
+         Li.Ex.v{0n}, Li.Ex.k{Nms.n328()}, {==}, (ht1, (hnw, (hi, {==})))))))
 
 def vals.blocks.both(rest: List<&2, Bool>, +d: Bool, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>, +j: Nat,
-  +eqj: {Nat.add(i, List.length(&2, Bool, rest)) == j : Nat}, +hj: Le(j, 18n)) ->
-  K.P2(Le(Blocks.w(Fa.Vals.blocks(Con{d, rest}, k, i, all)), Nat.add(Nat.add(97n, Nat.mul(8n, j)), Nat.mul(1213n, List.length(&2, Bool, rest)))),
-       Le(Blocks.top0(Fa.Vals.blocks(Con{d, rest}, k, i, all)), 328n)):
+  +eqj: {Nat.add(i, List.length(&2, Bool, rest)) == j : Nat}, +hj: Le(j, Nms.n18())) ->
+  K.P2(Le(Blocks.w(Fa.Vals.blocks(Con{d, rest}, k, i, all)), Nat.add(Nat.add(Nms.n97(), Nat.mul(8n, j)), Nat.mul(Nms.n1213(), List.length(&2, Bool, rest)))),
+       Le(Blocks.top0(Fa.Vals.blocks(Con{d, rest}, k, i, all)), Nms.n328())):
   match rest eqj:
     case Nil{} e0:
       +ei : {i == j : Nat} = Equal.trans(Nat, i, Nat.add(i, 0n), j, Equal.sym(Nat, Nat.add(i, 0n), i, K.add.zero(i)), e0)
-      +hlast = val.last.both(d, k, i, (%Equal.sym(Nat, i, j, ei) : Le(_, 18n); hj))
+      +hlast = val.last.both(d, k, i, (%Equal.sym(Nat, i, j, ei) : Le(_, Nms.n18()); hj))
       +w_last = Rln.Body.len(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(i)}})))
       +t_last = Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(i)}})))
-      +hw = K.p2.fst(Le(w_last, Nat.add(97n, Nat.mul(8n, i))), Le(t_last, 328n), hlast)
-      +ht = K.p2.snd(Le(w_last, Nat.add(97n, Nat.mul(8n, i))), Le(t_last, 328n), hlast)
+      +hw = K.p2.fst(Le(w_last, Nat.add(Nms.n97(), Nat.mul(8n, i))), Le(t_last, Nms.n328()), hlast)
+      +ht = K.p2.snd(Le(w_last, Nat.add(Nms.n97(), Nat.mul(8n, i))), Le(t_last, Nms.n328()), hlast)
       (%ei :
          K.P2(Le(Nat.add(Rln.Body.len(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(i)}}))), 0n),
-                 Nat.add(Nat.add(97n, Nat.mul(8n, _)), 0n)),
-              Le(Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(i)}}))), 0n), 328n));
+                 Nat.add(Nat.add(Nms.n97(), Nat.mul(8n, _)), 0n)),
+              Le(Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(i)}}))), 0n), Nms.n328()));
        (Li.lin([Rln.Body.len(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(i)}}))), i],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{97n}, Li.Ex.mul{8n, Li.Ex.v{1n}}}}],
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{97n}, Li.Ex.mul{8n, Li.Ex.v{1n}}}, Li.Ex.k{0n}}, {==}, (hw, {==})),
-        As.max.le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(i)}}))), 0n, 328n, ht, {==})))
+          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n97()}, Li.Ex.mul{8n, Li.Ex.v{1n}}}}],
+          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n97()}, Li.Ex.mul{8n, Li.Ex.v{1n}}}, Li.Ex.k{0n}}, {==}, (hw, {==})),
+        As.max.le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(i)}}))), 0n, Nms.n328(), ht, {==})))
     case Con{+d2, +r2} e1:
       +e_next : {Nat.add(1n+i, List.length(&2, Bool, r2)) == j : Nat} =
         Equal.trans(Nat, Nat.add(1n+i, List.length(&2, Bool, r2)), Nat.add(i, 1n+List.length(&2, Bool, r2)), j,
           Equal.sym(Nat, Nat.add(i, 1n+List.length(&2, Bool, r2)), 1n+Nat.add(i, List.length(&2, Bool, r2)), K.add.succ(i, List.length(&2, Bool, r2))), e1)
-      +hi17 : Le(i, 17n) =
+      +hi17 : Le(i, Nms.n17()) =
         Li.lin([i, List.length(&2, Bool, r2), j],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.k{18n}}],
-          Li.Ex.v{0n}, Li.Ex.k{17n}, {==}, (Li.eq.le(Nat.add(i, 1n+List.length(&2, Bool, r2)), j, e1), (hj, {==})))
+          [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.k{Nms.n18()}}],
+          Li.Ex.v{0n}, Li.Ex.k{Nms.n17()}, {==}, (Li.eq.le(Nat.add(i, 1n+List.length(&2, Bool, r2)), j, e1), (hj, {==})))
       +b_mid = Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fa.Args.code(k, all, Fa.Vals.atoms(i), 1n+i)}))
       +h1 = val.mid.both(d, k, i, all, hi17)
-      +hw1 = K.p2.fst(Le(Rln.Body.len(b_mid), 1213n), Le(Rto.Body.top(b_mid), 328n), h1)
-      +ht1 = K.p2.snd(Le(Rln.Body.len(b_mid), 1213n), Le(Rto.Body.top(b_mid), 328n), h1)
+      +hw1 = K.p2.fst(Le(Rln.Body.len(b_mid), Nms.n1213()), Le(Rto.Body.top(b_mid), Nms.n328()), h1)
+      +ht1 = K.p2.snd(Le(Rln.Body.len(b_mid), Nms.n1213()), Le(Rto.Body.top(b_mid), Nms.n328()), h1)
       +h2 = vals.blocks.both(r2, d2, k, 1n+i, all, j, e_next, hj)
-      +hw2 = K.p2.fst(Le(Blocks.w(Fa.Vals.blocks(Con{d2, r2}, k, 1n+i, all)), Nat.add(Nat.add(97n, Nat.mul(8n, j)), Nat.mul(1213n, List.length(&2, Bool, r2)))), Le(Blocks.top0(Fa.Vals.blocks(Con{d2, r2}, k, 1n+i, all)), 328n), h2)
-      +ht2 = K.p2.snd(Le(Blocks.w(Fa.Vals.blocks(Con{d2, r2}, k, 1n+i, all)), Nat.add(Nat.add(97n, Nat.mul(8n, j)), Nat.mul(1213n, List.length(&2, Bool, r2)))), Le(Blocks.top0(Fa.Vals.blocks(Con{d2, r2}, k, 1n+i, all)), 328n), h2)
+      +hw2 = K.p2.fst(Le(Blocks.w(Fa.Vals.blocks(Con{d2, r2}, k, 1n+i, all)), Nat.add(Nat.add(Nms.n97(), Nat.mul(8n, j)), Nat.mul(Nms.n1213(), List.length(&2, Bool, r2)))), Le(Blocks.top0(Fa.Vals.blocks(Con{d2, r2}, k, 1n+i, all)), Nms.n328()), h2)
+      +ht2 = K.p2.snd(Le(Blocks.w(Fa.Vals.blocks(Con{d2, r2}, k, 1n+i, all)), Nat.add(Nat.add(Nms.n97(), Nat.mul(8n, j)), Nat.mul(Nms.n1213(), List.length(&2, Bool, r2)))), Le(Blocks.top0(Fa.Vals.blocks(Con{d2, r2}, k, 1n+i, all)), Nms.n328()), h2)
       (Li.lin([Rln.Body.len(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fa.Args.code(k, all, Fa.Vals.atoms(i), 1n+i)}))),
                Blocks.w(Fa.Vals.blocks(Con{d2, r2}, k, 1n+i, all)), j, List.length(&2, Bool, r2)],
-         [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{1213n}},
-          Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{97n}, Li.Ex.mul{8n, Li.Ex.v{2n}}}, Li.Ex.mul{1213n, Li.Ex.v{3n}}}}],
-         Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{97n}, Li.Ex.mul{8n, Li.Ex.v{2n}}}, Li.Ex.mul{1213n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}}},
+         [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{Nms.n1213()}},
+          Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n97()}, Li.Ex.mul{8n, Li.Ex.v{2n}}}, Li.Ex.mul{Nms.n1213(), Li.Ex.v{3n}}}}],
+         Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n97()}, Li.Ex.mul{8n, Li.Ex.v{2n}}}, Li.Ex.mul{Nms.n1213(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}}},
          {==}, (hw1, (hw2, {==}))),
        As.max.le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fa.Args.code(k, all, Fa.Vals.atoms(i), 1n+i)}))),
-         Blocks.top0(Fa.Vals.blocks(Con{d2, r2}, k, 1n+i, all)), 328n, ht1, ht2))
+         Blocks.top0(Fa.Vals.blocks(Con{d2, r2}, k, 1n+i, all)), Nms.n328(), ht1, ht2))
 
 def sides.fun.both(+ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd0.Code, +qs: List<&2, Bool>,
-  +few: Le(List.length(&2, Bool, qs), 18n)) ->
+  +few: Le(List.length(&2, Bool, qs), Nms.n18())) ->
   K.P2(Le(Nat.add(Blocks.w(Fa.Def.call(ns, Con{dead, qs}, Cd0.Def.fun{k, dead, c})), Blocks.w(Fa.Def.value(Con{dead, qs}, Cd0.Def.fun{k, dead, c}))),
-          Nat.mul(4n, Nat.add(1060n, Nat.mul(279n, List.length(&2, Bool, qs))))),
-       K.P2(Le(Blocks.top0(Fa.Def.call(ns, Con{dead, qs}, Cd0.Def.fun{k, dead, c})), 328n),
-            Le(Blocks.top0(Fa.Def.value(Con{dead, qs}, Cd0.Def.fun{k, dead, c})), 328n))):
+          Nat.mul(4n, Nat.add(Nms.n1060(), Nat.mul(Nms.n279(), List.length(&2, Bool, qs))))),
+       K.P2(Le(Blocks.top0(Fa.Def.call(ns, Con{dead, qs}, Cd0.Def.fun{k, dead, c})), Nms.n328()),
+            Le(Blocks.top0(Fa.Def.value(Con{dead, qs}, Cd0.Def.fun{k, dead, c})), Nms.n328()))):
   +hc = call.fun.both(ns, k, dead, c, qs, few)
-  +hcw = K.p2.fst(Le(Blocks.w(Fa.Def.call(ns, Con{dead, qs}, Cd0.Def.fun{k, dead, c})), Nat.add(143n, Nat.mul(70n, List.length(&2, Bool, qs)))), Le(Blocks.top0(Fa.Def.call(ns, Con{dead, qs}, Cd0.Def.fun{k, dead, c})), 328n), hc)
-  +hct = K.p2.snd(Le(Blocks.w(Fa.Def.call(ns, Con{dead, qs}, Cd0.Def.fun{k, dead, c})), Nat.add(143n, Nat.mul(70n, List.length(&2, Bool, qs)))), Le(Blocks.top0(Fa.Def.call(ns, Con{dead, qs}, Cd0.Def.fun{k, dead, c})), 328n), hc)
+  +hcw = K.p2.fst(Le(Blocks.w(Fa.Def.call(ns, Con{dead, qs}, Cd0.Def.fun{k, dead, c})), Nat.add(Nms.n143(), Nat.mul(Nms.n70(), List.length(&2, Bool, qs)))), Le(Blocks.top0(Fa.Def.call(ns, Con{dead, qs}, Cd0.Def.fun{k, dead, c})), Nms.n328()), hc)
+  +hct = K.p2.snd(Le(Blocks.w(Fa.Def.call(ns, Con{dead, qs}, Cd0.Def.fun{k, dead, c})), Nat.add(Nms.n143(), Nat.mul(Nms.n70(), List.length(&2, Bool, qs)))), Le(Blocks.top0(Fa.Def.call(ns, Con{dead, qs}, Cd0.Def.fun{k, dead, c})), Nms.n328()), hc)
   +hv = vals.blocks.both(qs, dead, k, 0n, Con{dead, qs}, List.length(&2, Bool, qs), {==}, few)
-  +hvw = K.p2.fst(Le(Blocks.w(Fa.Vals.blocks(Con{dead, qs}, k, 0n, Con{dead, qs})), Nat.add(Nat.add(97n, Nat.mul(8n, List.length(&2, Bool, qs))), Nat.mul(1213n, List.length(&2, Bool, qs)))), Le(Blocks.top0(Fa.Vals.blocks(Con{dead, qs}, k, 0n, Con{dead, qs})), 328n), hv)
-  +hvt = K.p2.snd(Le(Blocks.w(Fa.Vals.blocks(Con{dead, qs}, k, 0n, Con{dead, qs})), Nat.add(Nat.add(97n, Nat.mul(8n, List.length(&2, Bool, qs))), Nat.mul(1213n, List.length(&2, Bool, qs)))), Le(Blocks.top0(Fa.Vals.blocks(Con{dead, qs}, k, 0n, Con{dead, qs})), 328n), hv)
+  +hvw = K.p2.fst(Le(Blocks.w(Fa.Vals.blocks(Con{dead, qs}, k, 0n, Con{dead, qs})), Nat.add(Nat.add(Nms.n97(), Nat.mul(8n, List.length(&2, Bool, qs))), Nat.mul(Nms.n1213(), List.length(&2, Bool, qs)))), Le(Blocks.top0(Fa.Vals.blocks(Con{dead, qs}, k, 0n, Con{dead, qs})), Nms.n328()), hv)
+  +hvt = K.p2.snd(Le(Blocks.w(Fa.Vals.blocks(Con{dead, qs}, k, 0n, Con{dead, qs})), Nat.add(Nat.add(Nms.n97(), Nat.mul(8n, List.length(&2, Bool, qs))), Nat.mul(Nms.n1213(), List.length(&2, Bool, qs)))), Le(Blocks.top0(Fa.Vals.blocks(Con{dead, qs}, k, 0n, Con{dead, qs})), Nms.n328()), hv)
   (Li.lin([Blocks.w(Fa.Def.call(ns, Con{dead, qs}, Cd0.Def.fun{k, dead, c})), Blocks.w(Fa.Def.value(Con{dead, qs}, Cd0.Def.fun{k, dead, c})), List.length(&2, Bool, qs)],
-     [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{143n}, Li.Ex.mul{70n, Li.Ex.v{2n}}}},
-      Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{97n}, Li.Ex.mul{8n, Li.Ex.v{2n}}}, Li.Ex.mul{1213n, Li.Ex.v{2n}}}},
-      Li.Hy{175n, Li.Ex.v{2n}, Li.Ex.k{18n}}],
-     Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{1060n}, Li.Ex.mul{279n, Li.Ex.v{2n}}}}, {==}, (hcw, (hvw, (few, {==})))),
+     [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n143()}, Li.Ex.mul{Nms.n70(), Li.Ex.v{2n}}}},
+      Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n97()}, Li.Ex.mul{8n, Li.Ex.v{2n}}}, Li.Ex.mul{Nms.n1213(), Li.Ex.v{2n}}}},
+      Li.Hy{Nms.n175(), Li.Ex.v{2n}, Li.Ex.k{Nms.n18()}}],
+     Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{Nms.n1060()}, Li.Ex.mul{Nms.n279(), Li.Ex.v{2n}}}}, {==}, (hcw, (hvw, (few, {==})))),
    (hct, hvt))
 
 # Section 5: Per-def and whole-program word-length & top-locals bounds
@@ -5332,7 +5334,7 @@ def two.most(path: Bool, z: Pc.Size) -> Le(By.Price(Two(), Pc.Size.r(z)), Pc.A.m
       {==}
 
 def fun.main(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term, +path: Bool, +z: Pc.Size) ->
-  Le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, Te.count(v), z), 0n), Pc.Cost(Main(sg, k, v, Args()), z, [By.Know.nil{}, Two(), Two()], 2n, False{}))),
+  Le(Nat.add(Nms.n320(), Nat.add(Nat.add(Pc.Path.pay(path, Te.count(v), z), 0n), Pc.Cost(Main(sg, k, v, Args()), z, [By.Know.nil{}, Two(), Two()], 2n, False{}))),
      Nat.add(Pc.Room(v), Pc.Pot(Args(), Some{k}, path, Nil{}, z))):
   +o = Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, Args())
   +s = Pc.Out.needs(o)
@@ -5343,36 +5345,36 @@ def fun.main(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term, +path: B
   +r = Pc.Pot(Args(), Some{k}, path, Nil{}, z)
   +t = two.list(z)
   +b = K.p2.snd(Le(By.Price(Two(), Pc.Size.r(z)), 8n), Pc.Is.list(Two(), z), t)
-  +h : Le(Nat.add(320n, Nat.add(Nat.add(x, 0n), Nat.add(u, c))), Nat.add(w, Pc.Pot(Args(), Some{k}, path, s, z))) =
+  +h : Le(Nat.add(Nms.n320(), Nat.add(Nat.add(x, 0n), Nat.add(u, c))), Nat.add(w, Pc.Pot(Args(), Some{k}, path, s, z))) =
     Te.term(sg, v, Nil{}, Some{k}, None{}, Args(), path, False{}, z, True{})({==}, path.any(path, k), {==})(By.Know.nil{}, Two(), Two(), 2n, False{}, ((env.nil(s, z), b), ((two.most(path, z), {==}), {==})))
-  %code.of(o) : Le(Nat.add(320n, Nat.add(Nat.add(x, 0n), Pc.Cost(_, z, [By.Know.nil{}, Two(), Two()], 2n, False{}))), Nat.add(w, r))
+  %code.of(o) : Le(Nat.add(Nms.n320(), Nat.add(Nat.add(x, 0n), Pc.Cost(_, z, [By.Know.nil{}, Two(), Two()], 2n, False{}))), Nat.add(w, r))
   Li.lin([x, u, c, w, r],
-    [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}],
-    Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, {==},
-    (pot.any(path, k, s, z, Nat.add(320n, Nat.add(Nat.add(x, 0n), Nat.add(u, c))), w, h), {==}))
+    [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}],
+    Li.Ex.add{Li.Ex.k{Nms.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, {==},
+    (pot.any(path, k, s, z, Nat.add(Nms.n320(), Nat.add(Nat.add(x, 0n), Nat.add(u, c))), w, h), {==}))
 
 def run.main(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term, +z: Pc.Size) ->
-  Le(Nat.add(320n, Pc.Cost(Main(sg, k, v, Nil{}), z, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})),
-     Nat.add(Pc.Room(v), Pc.Size.pick(z, 396n, 406n, 534n))):
+  Le(Nat.add(Nms.n320(), Pc.Cost(Main(sg, k, v, Nil{}), z, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})),
+     Nat.add(Pc.Room(v), Pc.Size.pick(z, Nms.n396(), Nms.n406(), Nms.n534()))):
   +o = Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, Nil{})
   +s = Pc.Out.needs(o)
   +u = Pc.Cost(Pc.Out.of(False{}, o), z, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})
   +c = Pc.Charge(s)
   +w = Pc.Room(v)
-  +r = Pc.Size.pick(z, 396n, 406n, 534n)
+  +r = Pc.Size.pick(z, Nms.n396(), Nms.n406(), Nms.n534())
   +t = nil.list(z)
   +a = K.p2.fst(Le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 8n), Pc.Is.list(By.Know.nil{}, z), t)
   +b = K.p2.snd(Le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 8n), Pc.Is.list(By.Know.nil{}, z), t)
-  %code.of(o) : Le(Nat.add(320n, Pc.Cost(_, z, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})), Nat.add(w, r))
+  %code.of(o) : Le(Nat.add(Nms.n320(), Pc.Cost(_, z, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})), Nat.add(w, r))
   Li.lin([u, c, w, r],
-    [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}],
-    Li.Ex.add{Li.Ex.k{320n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, {==},
+    [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}],
+    Li.Ex.add{Li.Ex.k{Nms.n320()}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, {==},
     (Te.term(sg, v, Nil{}, Some{k}, None{}, Nil{}, False{}, False{}, z, True{})({==}, {==}, {==})(By.Know.nil{}, By.Know.nil{}, By.Know.nil{}, 2n, False{}, ((env.nil(s, z), b), ((a, {==}), {==}))), {==}))
 
 def Rest(r: Maybe<&2, List<&2, Bool>>) -> List<&2, Bool>:
   match r:
     case Some{Con{_, ds}}:
-      Fc.Flags.take(18n, ds)
+      Fc.Flags.take(Nms.n18(), ds)
     case _:
       Nil{}
 
@@ -5396,37 +5398,37 @@ def take.few(n: Nat, ds: List<&2, Bool>) -> K.P2(Le(List.length(&2, Bool, Fc.Fla
     case 1n+(+p) Con{_, +r}:
       take.few(p, r)
 
-def some.sum(+b: Nat, +eb: Le(4995n, b), +i: Nat, +j: Nat, +l: Nat, +t: Nat, +n: Nat, +x1: Nat, +x2: Nat, +x3: Nat,
-  h1: Le(Nat.add(320n, Nat.add(Nat.add(Nat.mul(278n, i), 0n), x1)), Nat.add(Nat.mul(64n, n), 494n)),
-  h2: Le(Nat.add(320n, Nat.add(Nat.add(Nat.mul(273n, i), 0n), x2)), Nat.add(Nat.mul(64n, n), 528n)),
-  h3: Le(Nat.add(320n, Nat.add(Nat.add(Nat.mul(12n, i), 0n), x3)), Nat.add(Nat.mul(64n, n), 419n)),
-  +some: Le(1n+j, i), +few: Le(j, 18n), +ht: Le(3n, t)) ->
-  Le(Nat.add(Nat.add(1372n, Nat.mul(279n, j)), Kt.Cost(b, 2n, x1, x2, x3)), Nat.mul(64n, Nat.add(15n, Nat.add(Nat.add(Nat.mul(72n, l), Nat.add(t, n)), 3n)))):
-  Kt.with.any(b, Nat.add(1372n, Nat.mul(279n, j)), 2n, x1, x2, x3, Nat.mul(64n, Nat.add(15n, Nat.add(Nat.add(Nat.mul(72n, l), Nat.add(t, n)), 3n))),
-    Li.lin([i, x1, n, j, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{278n, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{494n}}}, Li.Hy{278n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.k{18n}}, Li.Hy{64n, Li.Ex.k{3n}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1372n}, Li.Ex.mul{279n, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{1n}}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}, {==}, (h1, (some, (few, (ht, {==}))))),
-    Li.lin([i, x2, n, j, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{273n, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{528n}}}, Li.Hy{273n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}, Li.Ex.v{0n}}, Li.Hy{6n, Li.Ex.v{3n}, Li.Ex.k{18n}}, Li.Hy{64n, Li.Ex.k{3n}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1372n}, Li.Ex.mul{279n, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{47n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.k{123n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}}, {==}, (h2, (some, (few, (ht, {==}))))),
-    Li.lin([i, x3, n, j, l, t, b], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{12n, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{419n}}}, Li.Hy{12n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}, Li.Ex.v{0n}}, Li.Hy{267n, Li.Ex.v{3n}, Li.Ex.k{18n}}, Li.Hy{1n, Li.Ex.k{4995n}, Li.Ex.v{6n}}, Li.Hy{64n, Li.Ex.k{3n}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1372n}, Li.Ex.mul{279n, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{61n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}}, {==}, (h3, (some, (few, (eb, (ht, {==})))))))
+def some.sum(+b: Nat, +eb: Le(Nms.n4995(), b), +i: Nat, +j: Nat, +l: Nat, +t: Nat, +n: Nat, +x1: Nat, +x2: Nat, +x3: Nat,
+  h1: Le(Nat.add(Nms.n320(), Nat.add(Nat.add(Nat.mul(Nms.n278(), i), 0n), x1)), Nat.add(Nat.mul(Nms.n64(), n), Nms.n494())),
+  h2: Le(Nat.add(Nms.n320(), Nat.add(Nat.add(Nat.mul(Nms.n273(), i), 0n), x2)), Nat.add(Nat.mul(Nms.n64(), n), Nms.n528())),
+  h3: Le(Nat.add(Nms.n320(), Nat.add(Nat.add(Nat.mul(12n, i), 0n), x3)), Nat.add(Nat.mul(Nms.n64(), n), Nms.n419())),
+  +some: Le(1n+j, i), +few: Le(j, Nms.n18()), +ht: Le(3n, t)) ->
+  Le(Nat.add(Nat.add(Nms.n1372(), Nat.mul(Nms.n279(), j)), Kt.Cost(b, 2n, x1, x2, x3)), Nat.mul(Nms.n64(), Nat.add(15n, Nat.add(Nat.add(Nat.mul(Nms.n72(), l), Nat.add(t, n)), 3n)))):
+  Kt.with.any(b, Nat.add(Nms.n1372(), Nat.mul(Nms.n279(), j)), 2n, x1, x2, x3, Nat.mul(Nms.n64(), Nat.add(15n, Nat.add(Nat.add(Nat.mul(Nms.n72(), l), Nat.add(t, n)), 3n))),
+    Li.lin([i, x1, n, j, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nms.n278(), Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{2n}}, Li.Ex.k{Nms.n494()}}}, Li.Hy{Nms.n278(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.k{Nms.n18()}}, Li.Hy{Nms.n64(), Li.Ex.k{3n}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n1372()}, Li.Ex.mul{Nms.n279(), Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{Nms.n42()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{1n}}}}, Li.Ex.mul{Nms.n64(), Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nms.n72(), Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}, {==}, (h1, (some, (few, (ht, {==}))))),
+    Li.lin([i, x2, n, j, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nms.n273(), Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{2n}}, Li.Ex.k{Nms.n528()}}}, Li.Hy{Nms.n273(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}, Li.Ex.v{0n}}, Li.Hy{6n, Li.Ex.v{3n}, Li.Ex.k{Nms.n18()}}, Li.Hy{Nms.n64(), Li.Ex.k{3n}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n1372()}, Li.Ex.mul{Nms.n279(), Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{Nms.n47()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.k{Nms.n123()}, Li.Ex.mul{Nms.n64(), Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nms.n72(), Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}}, {==}, (h2, (some, (few, (ht, {==}))))),
+    Li.lin([i, x3, n, j, l, t, b], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{12n, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{2n}}, Li.Ex.k{Nms.n419()}}}, Li.Hy{12n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}, Li.Ex.v{0n}}, Li.Hy{Nms.n267(), Li.Ex.v{3n}, Li.Ex.k{Nms.n18()}}, Li.Hy{1n, Li.Ex.k{Nms.n4995()}, Li.Ex.v{6n}}, Li.Hy{Nms.n64(), Li.Ex.k{3n}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n1372()}, Li.Ex.mul{Nms.n279(), Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{Nms.n61()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.mul{Nms.n64(), Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nms.n72(), Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}}, {==}, (h3, (some, (few, (eb, (ht, {==})))))))
 
-def none.sum(+b: Nat, +eb: Le(4995n, b), +j: Nat, +l: Nat, +t: Nat, +n: Nat, +x1: Nat, +x2: Nat, +x3: Nat,
-  h1: Le(Nat.add(320n, Nat.add(Nat.add(0n, 0n), x1)), Nat.add(Nat.mul(64n, n), 246n)),
-  h2: Le(Nat.add(320n, Nat.add(Nat.add(0n, 0n), x2)), Nat.add(Nat.mul(64n, n), 261n)),
-  h3: Le(Nat.add(320n, Nat.add(Nat.add(0n, 0n), x3)), Nat.add(Nat.mul(64n, n), 407n)),
+def none.sum(+b: Nat, +eb: Le(Nms.n4995(), b), +j: Nat, +l: Nat, +t: Nat, +n: Nat, +x1: Nat, +x2: Nat, +x3: Nat,
+  h1: Le(Nat.add(Nms.n320(), Nat.add(Nat.add(0n, 0n), x1)), Nat.add(Nat.mul(Nms.n64(), n), Nms.n246())),
+  h2: Le(Nat.add(Nms.n320(), Nat.add(Nat.add(0n, 0n), x2)), Nat.add(Nat.mul(Nms.n64(), n), Nms.n261())),
+  h3: Le(Nat.add(Nms.n320(), Nat.add(Nat.add(0n, 0n), x3)), Nat.add(Nat.mul(Nms.n64(), n), Nms.n407())),
   +zero: Le(j, 0n), +ht: Le(3n, t)) ->
-  Le(Nat.add(Nat.add(1372n, Nat.mul(279n, j)), Kt.Cost(b, 2n, x1, x2, x3)), Nat.mul(64n, Nat.add(15n, Nat.add(Nat.add(Nat.mul(72n, l), Nat.add(t, n)), 3n)))):
-  Kt.with.any(b, Nat.add(1372n, Nat.mul(279n, j)), 2n, x1, x2, x3, Nat.mul(64n, Nat.add(15n, Nat.add(Nat.add(Nat.mul(72n, l), Nat.add(t, n)), 3n))),
-    Li.lin([x1, n, j, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{246n}}}, Li.Hy{279n, Li.Ex.v{2n}, Li.Ex.k{0n}}, Li.Hy{64n, Li.Ex.k{3n}, Li.Ex.v{4n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1372n}, Li.Ex.mul{279n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{0n}}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}, {==}, (h1, (zero, (ht, {==})))),
-    Li.lin([x2, n, j, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{261n}}}, Li.Hy{279n, Li.Ex.v{2n}, Li.Ex.k{0n}}, Li.Hy{64n, Li.Ex.k{3n}, Li.Ex.v{4n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1372n}, Li.Ex.mul{279n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.k{47n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{123n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}}, {==}, (h2, (zero, (ht, {==})))),
-    Li.lin([x3, n, j, l, t, b], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{407n}}}, Li.Hy{279n, Li.Ex.v{2n}, Li.Ex.k{0n}}, Li.Hy{1n, Li.Ex.k{4995n}, Li.Ex.v{5n}}, Li.Hy{64n, Li.Ex.k{3n}, Li.Ex.v{4n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1372n}, Li.Ex.mul{279n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.k{61n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}}, {==}, (h3, (zero, (eb, (ht, {==}))))))
+  Le(Nat.add(Nat.add(Nms.n1372(), Nat.mul(Nms.n279(), j)), Kt.Cost(b, 2n, x1, x2, x3)), Nat.mul(Nms.n64(), Nat.add(15n, Nat.add(Nat.add(Nat.mul(Nms.n72(), l), Nat.add(t, n)), 3n)))):
+  Kt.with.any(b, Nat.add(Nms.n1372(), Nat.mul(Nms.n279(), j)), 2n, x1, x2, x3, Nat.mul(Nms.n64(), Nat.add(15n, Nat.add(Nat.add(Nat.mul(Nms.n72(), l), Nat.add(t, n)), 3n))),
+    Li.lin([x1, n, j, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{1n}}, Li.Ex.k{Nms.n246()}}}, Li.Hy{Nms.n279(), Li.Ex.v{2n}, Li.Ex.k{0n}}, Li.Hy{Nms.n64(), Li.Ex.k{3n}, Li.Ex.v{4n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n1372()}, Li.Ex.mul{Nms.n279(), Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.k{Nms.n42()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{0n}}}}, Li.Ex.mul{Nms.n64(), Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nms.n72(), Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}, {==}, (h1, (zero, (ht, {==})))),
+    Li.lin([x2, n, j, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{1n}}, Li.Ex.k{Nms.n261()}}}, Li.Hy{Nms.n279(), Li.Ex.v{2n}, Li.Ex.k{0n}}, Li.Hy{Nms.n64(), Li.Ex.k{3n}, Li.Ex.v{4n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n1372()}, Li.Ex.mul{Nms.n279(), Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.k{Nms.n47()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{Nms.n123()}, Li.Ex.mul{Nms.n64(), Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nms.n72(), Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}}, {==}, (h2, (zero, (ht, {==})))),
+    Li.lin([x3, n, j, l, t, b], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{1n}}, Li.Ex.k{Nms.n407()}}}, Li.Hy{Nms.n279(), Li.Ex.v{2n}, Li.Ex.k{0n}}, Li.Hy{1n, Li.Ex.k{Nms.n4995()}, Li.Ex.v{5n}}, Li.Hy{Nms.n64(), Li.Ex.k{3n}, Li.Ex.v{4n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n1372()}, Li.Ex.mul{Nms.n279(), Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.k{Nms.n61()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{2n}}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.mul{Nms.n64(), Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nms.n72(), Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}}, {==}, (h3, (zero, (eb, (ht, {==}))))))
 
 def run.sum(+b: Nat, +l: Nat, +t: Nat, +n: Nat, +x1: Nat, +x2: Nat, +x3: Nat,
-  h1: Le(Nat.add(320n, x1), Nat.add(Nat.mul(64n, n), 396n)),
-  h2: Le(Nat.add(320n, x2), Nat.add(Nat.mul(64n, n), 406n)),
-  h3: Le(Nat.add(320n, x3), Nat.add(Nat.mul(64n, n), 534n))) ->
-  Le(Nat.add(0n, Kt.Cost(b, 1n, x1, x2, x3)), Nat.mul(64n, Nat.add(15n, Nat.add(Nat.add(Nat.mul(72n, l), Nat.add(t, n)), 3n)))):
-  Kt.with.any(b, 0n, 1n, x1, x2, x3, Nat.mul(64n, Nat.add(15n, Nat.add(Nat.add(Nat.mul(72n, l), Nat.add(t, n)), 3n))),
-    Li.lin([x1, n, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{396n}}}], Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{1n}}, Li.Ex.v{0n}}}}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}, {==}, (h1, {==})),
-    Li.lin([x2, n, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{406n}}}], Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.k{47n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{1n}}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{123n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}}, {==}, (h2, {==})),
-    Li.lin([x3, n, l, t, b], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{534n}}}], Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.k{61n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{1n}}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}}, {==}, (h3, {==})))
+  h1: Le(Nat.add(Nms.n320(), x1), Nat.add(Nat.mul(Nms.n64(), n), Nms.n396())),
+  h2: Le(Nat.add(Nms.n320(), x2), Nat.add(Nat.mul(Nms.n64(), n), Nms.n406())),
+  h3: Le(Nat.add(Nms.n320(), x3), Nat.add(Nat.mul(Nms.n64(), n), Nms.n534()))) ->
+  Le(Nat.add(0n, Kt.Cost(b, 1n, x1, x2, x3)), Nat.mul(Nms.n64(), Nat.add(15n, Nat.add(Nat.add(Nat.mul(Nms.n72(), l), Nat.add(t, n)), 3n)))):
+  Kt.with.any(b, 0n, 1n, x1, x2, x3, Nat.mul(Nms.n64(), Nat.add(15n, Nat.add(Nat.add(Nat.mul(Nms.n72(), l), Nat.add(t, n)), 3n))),
+    Li.lin([x1, n, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n320()}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{1n}}, Li.Ex.k{Nms.n396()}}}], Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.k{Nms.n42()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{1n}}, Li.Ex.v{0n}}}}, Li.Ex.mul{Nms.n64(), Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nms.n72(), Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}, {==}, (h1, {==})),
+    Li.lin([x2, n, l, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n320()}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{1n}}, Li.Ex.k{Nms.n406()}}}], Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.k{Nms.n47()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{1n}}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.k{Nms.n123()}, Li.Ex.mul{Nms.n64(), Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nms.n72(), Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}}, {==}, (h2, {==})),
+    Li.lin([x3, n, l, t, b], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n320()}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{1n}}, Li.Ex.k{Nms.n534()}}}], Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.k{Nms.n61()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.k{1n}}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.mul{Nms.n64(), Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nms.n72(), Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}}}, {==}, (h3, {==})))
 
 def Def.fun(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> Cd0.Code:
   Cd0.Code.cut{[Cd0.Atom.nil{}, Cd0.Atom.loc{0n}, Cd0.Atom.loc{0n}], Main(sg, k, v, Args())}
@@ -5506,7 +5508,7 @@ def flat.blocks.both(r: Fa.Flat, +f: Nt.Fn, +n: Nat, +then: List<&2, Fl.Block>, 
   hblk: BlockBound(f, Fl.Way.run{}, n, r, Nil{}, fc),
   htw: Le(Blocks.w(then), tw), htt: Le(Blocks.top0(then), tt)) ->
   K.P2(Le(Blocks.w(Fa.Flat.blocks(r, f, n, then)), Nat.add(Nat.mul(4n, fc), tw)),
-       Le(Nat.mul(16n, Blocks.top0(Fa.Flat.blocks(r, f, n, then))), Nat.max(Nat.add(fc, 5256n), Nat.mul(16n, tt)))):
+       Le(Nat.mul(Nms.n16(), Blocks.top0(Fa.Flat.blocks(r, f, n, then))), Nat.max(Nat.add(fc, Nms.n5256()), Nat.mul(Nms.n16(), tt)))):
   match r hblk:
     case Fa.Flat{+c, +bs, _} hb:
       (hbw, hbt) = hb
@@ -5530,39 +5532,39 @@ def flat.blocks.both(r: Fa.Flat, +f: Nt.Fn, +n: Nat, +then: List<&2, Fl.Block>, 
            [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.k{0n}}},
             Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{4n}}],
            Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.v{4n}}, {==}, (hbw, (htw, {==}))))
-      +hbt2 : Le(Nat.mul(16n, Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c}))), Blocks.top0(bs))), Nat.add(fc, 5256n)) =
-        (%Mx.max.zero(Nat.add(fc, 5256n)) :
-          Le(Nat.mul(16n, Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c}))), Blocks.top0(bs))), _); hbt)
-      +h1 : Le(Nat.mul(16n, Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c})))), Nat.add(fc, 5256n)) =
-        K.le.trans(Nat.mul(16n, Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c})))),
-          Nat.mul(16n, Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c}))), Blocks.top0(bs))), Nat.add(fc, 5256n),
+      +hbt2 : Le(Nat.mul(Nms.n16(), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c}))), Blocks.top0(bs))), Nat.add(fc, Nms.n5256())) =
+        (%Mx.max.zero(Nat.add(fc, Nms.n5256())) :
+          Le(Nat.mul(Nms.n16(), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c}))), Blocks.top0(bs))), _); hbt)
+      +h1 : Le(Nat.mul(Nms.n16(), Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c})))), Nat.add(fc, Nms.n5256())) =
+        K.le.trans(Nat.mul(Nms.n16(), Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c})))),
+          Nat.mul(Nms.n16(), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c}))), Blocks.top0(bs))), Nat.add(fc, Nms.n5256()),
           Li.lin([Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c}))), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c}))), Blocks.top0(bs))],
-            [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.mul{16n, Li.Ex.v{1n}}, {==},
+            [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, {==},
             (As.max.l(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c}))), Blocks.top0(bs)), {==})), hbt2)
-      +h2 : Le(Nat.mul(16n, Blocks.top0(bs)), Nat.add(fc, 5256n)) =
-        K.le.trans(Nat.mul(16n, Blocks.top0(bs)),
-          Nat.mul(16n, Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c}))), Blocks.top0(bs))), Nat.add(fc, 5256n),
+      +h2 : Le(Nat.mul(Nms.n16(), Blocks.top0(bs)), Nat.add(fc, Nms.n5256())) =
+        K.le.trans(Nat.mul(Nms.n16(), Blocks.top0(bs)),
+          Nat.mul(Nms.n16(), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c}))), Blocks.top0(bs))), Nat.add(fc, Nms.n5256()),
           Li.lin([Blocks.top0(bs), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c}))), Blocks.top0(bs))],
-            [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.mul{16n, Li.Ex.v{1n}}, {==},
+            [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, {==},
             (As.max.r(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c}))), Blocks.top0(bs)), {==})), hbt2)
-      +ht : Le(Nat.mul(16n, Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c}))), Blocks.top0(List.append(&2, Fl.Block, then, Fa.Blocks.rev(bs, Nil{}))))),
-               Nat.max(Nat.add(fc, 5256n), Nat.mul(16n, tt))) =
+      +ht : Le(Nat.mul(Nms.n16(), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c}))), Blocks.top0(List.append(&2, Fl.Block, then, Fa.Blocks.rev(bs, Nil{}))))),
+               Nat.max(Nat.add(fc, Nms.n5256()), Nat.mul(Nms.n16(), tt))) =
         (%Equal.sym(Nat, Blocks.top0(List.append(&2, Fl.Block, then, Fa.Blocks.rev(bs, Nil{}))), Nat.max(Blocks.top0(then), Blocks.top0(bs)), ebt) :
-          Le(Nat.mul(16n, Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c}))), _)), Nat.max(Nat.add(fc, 5256n), Nat.mul(16n, tt)));
-         mul16.max.le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c}))), Nat.max(Blocks.top0(then), Blocks.top0(bs)), Nat.max(Nat.add(fc, 5256n), Nat.mul(16n, tt)),
-           K.le.trans(Nat.mul(16n, Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c})))), Nat.add(fc, 5256n), Nat.max(Nat.add(fc, 5256n), Nat.mul(16n, tt)), h1, As.max.l(Nat.add(fc, 5256n), Nat.mul(16n, tt))),
-           mul16.max.le(Blocks.top0(then), Blocks.top0(bs), Nat.max(Nat.add(fc, 5256n), Nat.mul(16n, tt)),
-             K.le.trans(Nat.mul(16n, Blocks.top0(then)), Nat.mul(16n, tt), Nat.max(Nat.add(fc, 5256n), Nat.mul(16n, tt)),
-               Li.lin([Blocks.top0(then), tt], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.mul{16n, Li.Ex.v{1n}}, {==}, (htt, {==})),
-               As.max.r(Nat.add(fc, 5256n), Nat.mul(16n, tt))),
-             K.le.trans(Nat.mul(16n, Blocks.top0(bs)), Nat.add(fc, 5256n), Nat.max(Nat.add(fc, 5256n), Nat.mul(16n, tt)), h2, As.max.l(Nat.add(fc, 5256n), Nat.mul(16n, tt))))))
+          Le(Nat.mul(Nms.n16(), Nat.max(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c}))), _)), Nat.max(Nat.add(fc, Nms.n5256()), Nat.mul(Nms.n16(), tt)));
+         mul16.max.le(Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c}))), Nat.max(Blocks.top0(then), Blocks.top0(bs)), Nat.max(Nat.add(fc, Nms.n5256()), Nat.mul(Nms.n16(), tt)),
+           K.le.trans(Nat.mul(Nms.n16(), Rto.Body.top(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c})))), Nat.add(fc, Nms.n5256()), Nat.max(Nat.add(fc, Nms.n5256()), Nat.mul(Nms.n16(), tt)), h1, As.max.l(Nat.add(fc, Nms.n5256()), Nat.mul(Nms.n16(), tt))),
+           mul16.max.le(Blocks.top0(then), Blocks.top0(bs), Nat.max(Nat.add(fc, Nms.n5256()), Nat.mul(Nms.n16(), tt)),
+             K.le.trans(Nat.mul(Nms.n16(), Blocks.top0(then)), Nat.mul(Nms.n16(), tt), Nat.max(Nat.add(fc, Nms.n5256()), Nat.mul(Nms.n16(), tt)),
+               Li.lin([Blocks.top0(then), tt], [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}, {==}, (htt, {==})),
+               As.max.r(Nat.add(fc, Nms.n5256()), Nat.mul(Nms.n16(), tt))),
+             K.le.trans(Nat.mul(Nms.n16(), Blocks.top0(bs)), Nat.add(fc, Nms.n5256()), Nat.max(Nat.add(fc, Nms.n5256()), Nat.mul(Nms.n16(), tt)), h2, As.max.l(Nat.add(fc, Nms.n5256()), Nat.mul(Nms.n16(), tt))))))
       (hw, ht)
 
 def tree.side.both(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term, +dead: Bool) ->
   K.P2(Le(Blocks.w(Fa.Def.tree(ns, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))})),
-          Nat.add(Nat.mul(4n, By.Main.cost(Def.fun(sg, k, v), Two(), 2n)), 1248n)),
-       Le(Nat.mul(16n, Blocks.top0(Fa.Def.tree(ns, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}))),
-          Nat.add(By.Main.cost(Def.fun(sg, k, v), Two(), 2n), 5256n))):
+          Nat.add(Nat.mul(4n, By.Main.cost(Def.fun(sg, k, v), Two(), 2n)), Nms.n1248())),
+       Le(Nat.mul(Nms.n16(), Blocks.top0(Fa.Def.tree(ns, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}))),
+          Nat.add(By.Main.cost(Def.fun(sg, k, v), Two(), 2n), Nms.n5256()))):
   +c0 = Def.fun(sg, k, v)
   +cw = Who.Code.with(fd, c0)
   +o : Fa.Place = Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}
@@ -5579,22 +5581,22 @@ def tree.side.both(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: L
   +hfb = code.both(cw, o, fenv, 1n, Nil{}, 4n, senv, ke, 2n, Cd.Out{0, 2n, Nil{}}, kn, 2n, False{}, hsl, {==}, {==}, {==}, he, {==})
   +hft = code.self_top(cw, o, fenv, 1n, Nil{}, 4n, senv, ke, 2n, Cd.Out{0, 2n, Nil{}}, kn, 2n, False{}, hsl, {==}, {==}, {==}, he, {==})
   +hblk = block.both(cw, o, Nt.Fn.tree(k), Fl.Way.run{}, 1n, fenv, 1n, Nil{}, 4n, senv, ke, 2n, kn, 2n, x1, x2, x3, {==}, {==}, {==}, {==}, {==}, hfb, hft)
-  +hres = flat.blocks.both(Fa.Code.flat(cw, o, fenv, 1n, Nil{}, 4n), Nt.Fn.tree(k), 1n, Ws.Fixed.blocks(k), mc, 1248n, 16n, hblk, fixed.w(k), fixed.top(k))
+  +hres = flat.blocks.both(Fa.Code.flat(cw, o, fenv, 1n, Nil{}, 4n), Nt.Fn.tree(k), 1n, Ws.Fixed.blocks(k), mc, Nms.n1248(), Nms.n16(), hblk, fixed.w(k), fixed.top(k))
   +tbs = Fa.Def.tree(ns, Cd0.Def.fun{k, dead, cw})
-  +hw = K.p2.fst(Le(Blocks.w(tbs), Nat.add(Nat.mul(4n, mc), 1248n)), Le(Nat.mul(16n, Blocks.top0(tbs)), Nat.max(Nat.add(mc, 5256n), 256n)), hres)
-  +ht = K.p2.snd(Le(Blocks.w(tbs), Nat.add(Nat.mul(4n, mc), 1248n)), Le(Nat.mul(16n, Blocks.top0(tbs)), Nat.max(Nat.add(mc, 5256n), 256n)), hres)
+  +hw = K.p2.fst(Le(Blocks.w(tbs), Nat.add(Nat.mul(4n, mc), Nms.n1248())), Le(Nat.mul(Nms.n16(), Blocks.top0(tbs)), Nat.max(Nat.add(mc, Nms.n5256()), Nms.n256())), hres)
+  +ht = K.p2.snd(Le(Blocks.w(tbs), Nat.add(Nat.mul(4n, mc), Nms.n1248())), Le(Nat.mul(Nms.n16(), Blocks.top0(tbs)), Nat.max(Nat.add(mc, Nms.n5256()), Nms.n256())), hres)
   %main.cost.with(fd, c0, Two(), 2n) :
-    K.P2(Le(Blocks.w(Fa.Def.tree(ns, Cd0.Def.fun{k, dead, cw})), Nat.add(Nat.mul(4n, _), 1248n)),
-         Le(Nat.mul(16n, Blocks.top0(Fa.Def.tree(ns, Cd0.Def.fun{k, dead, cw}))), Nat.add(_, 5256n)))
-  (hw, K.le.trans(Nat.mul(16n, Blocks.top0(Fa.Def.tree(ns, Cd0.Def.fun{k, dead, cw}))), Nat.max(Nat.add(mc, 5256n), 256n), Nat.add(mc, 5256n), ht,
-    As.max.le(Nat.add(mc, 5256n), 256n, Nat.add(mc, 5256n), K.le.refl(Nat.add(mc, 5256n)),
-      Li.lin([mc], Nil{}, Li.Ex.k{256n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5256n}}, {==}, {==}))))
+    K.P2(Le(Blocks.w(Fa.Def.tree(ns, Cd0.Def.fun{k, dead, cw})), Nat.add(Nat.mul(4n, _), Nms.n1248())),
+         Le(Nat.mul(Nms.n16(), Blocks.top0(Fa.Def.tree(ns, Cd0.Def.fun{k, dead, cw}))), Nat.add(_, Nms.n5256())))
+  (hw, K.le.trans(Nat.mul(Nms.n16(), Blocks.top0(Fa.Def.tree(ns, Cd0.Def.fun{k, dead, cw}))), Nat.max(Nat.add(mc, Nms.n5256()), Nms.n256()), Nat.add(mc, Nms.n5256()), ht,
+    As.max.le(Nat.add(mc, Nms.n5256()), Nms.n256(), Nat.add(mc, Nms.n5256()), K.le.refl(Nat.add(mc, Nms.n5256())),
+      Li.lin([mc], Nil{}, Li.Ex.k{Nms.n256()}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nms.n5256()}}, {==}, {==}))))
 
 def run.side.both(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term) ->
   K.P2(Le(Blocks.w(Fa.Def.call(ns, Nil{}, Cd0.Def.run{k, Who.Code.with(fd, Def.run(sg, k, v))})),
           Nat.mul(4n, By.Main.cost(Def.run(sg, k, v), By.Know.nil{}, 1n))),
-       Le(Nat.mul(16n, Blocks.top0(Fa.Def.call(ns, Nil{}, Cd0.Def.run{k, Who.Code.with(fd, Def.run(sg, k, v))}))),
-          Nat.add(By.Main.cost(Def.run(sg, k, v), By.Know.nil{}, 1n), 5256n))):
+       Le(Nat.mul(Nms.n16(), Blocks.top0(Fa.Def.call(ns, Nil{}, Cd0.Def.run{k, Who.Code.with(fd, Def.run(sg, k, v))}))),
+          Nat.add(By.Main.cost(Def.run(sg, k, v), By.Know.nil{}, 1n), Nms.n5256()))):
   +c0 = Def.run(sg, k, v)
   +cw = Who.Code.with(fd, c0)
   +o : Fa.Place = Fa.Place{Nt.Home.def{Nt.Side.call{}, k}, ns}
@@ -5613,28 +5615,28 @@ def run.side.both(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: Li
   +hblk = block.both(cw, o, Nt.Fn.call(k), Fl.Way.run{}, 0n, fenv, 0n, Nil{}, 1n, senv, ke, 1n, kn, 2n, x1, x2, x3, {==}, {==}, {==}, {==}, {==}, hfb, hft)
   +hres = flat.blocks.both(Fa.Code.flat(cw, o, fenv, 0n, Nil{}, 1n), Nt.Fn.call(k), 0n, Nil{}, mc, 0n, 0n, hblk, {==}, {==})
   +rbs = Fa.Def.call(ns, Nil{}, Cd0.Def.run{k, cw})
-  +hw = K.p2.fst(Le(Blocks.w(rbs), Nat.add(Nat.mul(4n, mc), 0n)), Le(Nat.mul(16n, Blocks.top0(rbs)), Nat.max(Nat.add(mc, 5256n), 0n)), hres)
-  +ht = K.p2.snd(Le(Blocks.w(rbs), Nat.add(Nat.mul(4n, mc), 0n)), Le(Nat.mul(16n, Blocks.top0(rbs)), Nat.max(Nat.add(mc, 5256n), 0n)), hres)
+  +hw = K.p2.fst(Le(Blocks.w(rbs), Nat.add(Nat.mul(4n, mc), 0n)), Le(Nat.mul(Nms.n16(), Blocks.top0(rbs)), Nat.max(Nat.add(mc, Nms.n5256()), 0n)), hres)
+  +ht = K.p2.snd(Le(Blocks.w(rbs), Nat.add(Nat.mul(4n, mc), 0n)), Le(Nat.mul(Nms.n16(), Blocks.top0(rbs)), Nat.max(Nat.add(mc, Nms.n5256()), 0n)), hres)
   %main.cost.with(fd, c0, By.Know.nil{}, 1n) :
     K.P2(Le(Blocks.w(Fa.Def.call(ns, Nil{}, Cd0.Def.run{k, cw})), Nat.mul(4n, _)),
-         Le(Nat.mul(16n, Blocks.top0(Fa.Def.call(ns, Nil{}, Cd0.Def.run{k, cw}))), Nat.add(_, 5256n)))
+         Le(Nat.mul(Nms.n16(), Blocks.top0(Fa.Def.call(ns, Nil{}, Cd0.Def.run{k, cw}))), Nat.add(_, Nms.n5256())))
   (Li.lin([Blocks.w(Fa.Def.call(ns, Nil{}, Cd0.Def.run{k, cw})), mc],
      [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.k{0n}}}],
      Li.Ex.v{0n}, Li.Ex.mul{4n, Li.Ex.v{1n}}, {==}, (hw, {==})),
-   (%Mx.max.zero(Nat.add(mc, 5256n)) :
-     Le(Nat.mul(16n, Blocks.top0(Fa.Def.call(ns, Nil{}, Cd0.Def.run{k, cw}))), _); ht))
+   (%Mx.max.zero(Nat.add(mc, Nms.n5256())) :
+     Le(Nat.mul(Nms.n16(), Blocks.top0(Fa.Def.call(ns, Nil{}, Cd0.Def.run{k, cw}))), _); ht))
 
 def Least(+l: Nat, +v: Bk.Term) -> Nat:
-  Nat.add(15n, Nat.add(Nat.add(Nat.mul(72n, l), Nat.add(3n, Pg.Form.size.term(v))), 3n))
+  Nat.add(15n, Nat.add(Nat.add(Nat.mul(Nms.n72(), l), Nat.add(3n, Pg.Form.size.term(v))), 3n))
 
 def DefBoth(+c_bs: List<&2, Fl.Block>, +v_bs: List<&2, Fl.Block>, +t_bs: List<&2, Fl.Block>, +n: Nat) -> Data:
-  K.P2(Le(Nat.add(Blocks.w(c_bs), Nat.add(Blocks.w(v_bs), Blocks.w(t_bs))), Nat.mul(256n, n)),
-       K.P2(Le(Nat.mul(16n, Blocks.top0(c_bs)), Nat.add(Nat.mul(64n, n), 5256n)),
-            K.P2(Le(Nat.mul(16n, Blocks.top0(v_bs)), Nat.add(Nat.mul(64n, n), 5256n)),
-                 Le(Nat.mul(16n, Blocks.top0(t_bs)), Nat.add(Nat.mul(64n, n), 5256n)))))
+  K.P2(Le(Nat.add(Blocks.w(c_bs), Nat.add(Blocks.w(v_bs), Blocks.w(t_bs))), Nat.mul(Nms.n256(), n)),
+       K.P2(Le(Nat.mul(Nms.n16(), Blocks.top0(c_bs)), Nat.add(Nat.mul(Nms.n64(), n), Nms.n5256())),
+            K.P2(Le(Nat.mul(Nms.n16(), Blocks.top0(v_bs)), Nat.add(Nat.mul(Nms.n64(), n), Nms.n5256())),
+                 Le(Nat.mul(Nms.n16(), Blocks.top0(t_bs)), Nat.add(Nat.mul(Nms.n64(), n), Nms.n5256())))))
 
 def fun.some.both(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term, +dead: Bool, +qs: List<&2, Bool>,
-  +few: Le(List.length(&2, Bool, qs), 18n), +some: Le(1n+List.length(&2, Bool, qs), Te.count(v))) ->
+  +few: Le(List.length(&2, Bool, qs), Nms.n18()), +some: Le(1n+List.length(&2, Bool, qs), Te.count(v))) ->
   DefBoth(Fa.Def.call(ns, Con{dead, qs}, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
           Fa.Def.value(Con{dead, qs}, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
           Fa.Def.tree(nt, Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
@@ -5649,61 +5651,61 @@ def fun.some.both(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: N
   +x2 = Pc.Cost(Main(sg, k, v, Args()), Pc.Size.mid{}, [By.Know.nil{}, Two(), Two()], 2n, False{})
   +x3 = Pc.Cost(Main(sg, k, v, Args()), Pc.Size.large{}, [By.Know.nil{}, Two(), Two()], 2n, False{})
   +f = By.Fun.cost(2n, x1, x2, x3)
-  +hf : Le(Nat.add(Nat.add(1372n, Nat.mul(279n, j)), f), Nat.mul(64n, n)) =
-    some.sum(5000n, {==}, i, j, l, 3n, Pg.Form.size.term(v), x1, x2, x3,
+  +hf : Le(Nat.add(Nat.add(Nms.n1372(), Nat.mul(Nms.n279(), j)), f), Nat.mul(Nms.n64(), n)) =
+    some.sum(Nms.n5000(), {==}, i, j, l, 3n, Pg.Form.size.term(v), x1, x2, x3,
       fun.main(sg, k, v, True{}, Pc.Size.small{}), fun.main(sg, k, v, True{}, Pc.Size.mid{}), fun.main(sg, k, v, True{}, Pc.Size.large{}),
       some, few, {==})
   +hsides = sides.fun.both(ns, k, dead, cw, qs, few)
-  Asw = Le(Nat.add(Blocks.w(Fa.Def.call(ns, Con{dead, qs}, d)), Blocks.w(Fa.Def.value(Con{dead, qs}, d))), Nat.mul(4n, Nat.add(1060n, Nat.mul(279n, j))))
-  Act = Le(Blocks.top0(Fa.Def.call(ns, Con{dead, qs}, d)), 328n)
-  Avt = Le(Blocks.top0(Fa.Def.value(Con{dead, qs}, d)), 328n)
+  Asw = Le(Nat.add(Blocks.w(Fa.Def.call(ns, Con{dead, qs}, d)), Blocks.w(Fa.Def.value(Con{dead, qs}, d))), Nat.mul(4n, Nat.add(Nms.n1060(), Nat.mul(Nms.n279(), j))))
+  Act = Le(Blocks.top0(Fa.Def.call(ns, Con{dead, qs}, d)), Nms.n328())
+  Avt = Le(Blocks.top0(Fa.Def.value(Con{dead, qs}, d)), Nms.n328())
   +hsvw = K.p2.fst(Asw, K.P2(Act, Avt), hsides)
   +hcvt = K.p2.snd(Asw, K.P2(Act, Avt), hsides)
   +hct = K.p2.fst(Act, Avt, hcvt)
   +hvt = K.p2.snd(Act, Avt, hcvt)
   +htree = tree.side.both(fd, sg, nt, k, v, dead)
-  Atw = Le(Blocks.w(Fa.Def.tree(nt, d)), Nat.add(Nat.mul(4n, f), 1248n))
-  Att = Le(Nat.mul(16n, Blocks.top0(Fa.Def.tree(nt, d))), Nat.add(f, 5256n))
+  Atw = Le(Blocks.w(Fa.Def.tree(nt, d)), Nat.add(Nat.mul(4n, f), Nms.n1248()))
+  Att = Le(Nat.mul(Nms.n16(), Blocks.top0(Fa.Def.tree(nt, d))), Nat.add(f, Nms.n5256()))
   +htw = K.p2.fst(Atw, Att, htree)
   +htt = K.p2.snd(Atw, Att, htree)
   (Li.lin([Blocks.w(Fa.Def.call(ns, Con{dead, qs}, d)), Blocks.w(Fa.Def.value(Con{dead, qs}, d)), Blocks.w(Fa.Def.tree(nt, d)), j, f, n],
-     [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{1060n}, Li.Ex.mul{279n, Li.Ex.v{3n}}}}},
-      Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.k{1248n}}},
-      Li.Hy{4n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1372n}, Li.Ex.mul{279n, Li.Ex.v{3n}}}, Li.Ex.v{4n}}, Li.Ex.mul{64n, Li.Ex.v{5n}}}],
-     Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.mul{256n, Li.Ex.v{5n}}, {==}, (hsvw, (htw, (hf, {==})))),
-   (Li.lin([Blocks.top0(Fa.Def.call(ns, Con{dead, qs}, d)), n], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{328n}}],
-      Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{5256n}}, {==}, (hct, {==})),
-    (Li.lin([Blocks.top0(Fa.Def.value(Con{dead, qs}, d)), n], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{328n}}],
-       Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{5256n}}, {==}, (hvt, {==})),
+     [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{Nms.n1060()}, Li.Ex.mul{Nms.n279(), Li.Ex.v{3n}}}}},
+      Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.k{Nms.n1248()}}},
+      Li.Hy{4n, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n1372()}, Li.Ex.mul{Nms.n279(), Li.Ex.v{3n}}}, Li.Ex.v{4n}}, Li.Ex.mul{Nms.n64(), Li.Ex.v{5n}}}],
+     Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.mul{Nms.n256(), Li.Ex.v{5n}}, {==}, (hsvw, (htw, (hf, {==})))),
+   (Li.lin([Blocks.top0(Fa.Def.call(ns, Con{dead, qs}, d)), n], [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.k{Nms.n328()}}],
+      Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{1n}}, Li.Ex.k{Nms.n5256()}}, {==}, (hct, {==})),
+    (Li.lin([Blocks.top0(Fa.Def.value(Con{dead, qs}, d)), n], [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.k{Nms.n328()}}],
+       Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{1n}}, Li.Ex.k{Nms.n5256()}}, {==}, (hvt, {==})),
      Li.lin([Blocks.top0(Fa.Def.tree(nt, d)), f, j, n],
-       [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5256n}}},
-        Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1372n}, Li.Ex.mul{279n, Li.Ex.v{2n}}}, Li.Ex.v{1n}}, Li.Ex.mul{64n, Li.Ex.v{3n}}}],
-       Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{3n}}, Li.Ex.k{5256n}}, {==}, (htt, (hf, {==}))))))
+       [Li.Hy{1n, Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n5256()}}},
+        Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nms.n1372()}, Li.Ex.mul{Nms.n279(), Li.Ex.v{2n}}}, Li.Ex.v{1n}}, Li.Ex.mul{Nms.n64(), Li.Ex.v{3n}}}],
+       Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{3n}}, Li.Ex.k{Nms.n5256()}}, {==}, (htt, (hf, {==}))))))
 
 def fun.none.both.alg(+cw: Nat, +vw: Nat, +tw: Nat, +ct: Nat, +vt: Nat, +tt: Nat, +f: Nat, +n: Nat,
-  hsvw: Le(Nat.add(cw, vw), Nat.mul(4n, Nat.add(1060n, Nat.mul(279n, List.length(&2, Bool, Nil{}))))),
-  htw: Le(tw, Nat.add(Nat.mul(4n, f), 1248n)),
-  +hf: Le(Nat.add(1372n, f), Nat.mul(64n, n)),
-  hct: Le(ct, 328n),
-  hvt: Le(vt, 328n),
-  htt: Le(Nat.mul(16n, tt), Nat.add(f, 5256n))) ->
-  K.P2(Le(Nat.add(cw, Nat.add(vw, tw)), Nat.mul(256n, n)),
-       K.P2(Le(Nat.mul(16n, ct), Nat.add(Nat.mul(64n, n), 5256n)),
-            K.P2(Le(Nat.mul(16n, vt), Nat.add(Nat.mul(64n, n), 5256n)),
-                 Le(Nat.mul(16n, tt), Nat.add(Nat.mul(64n, n), 5256n))))):
+  hsvw: Le(Nat.add(cw, vw), Nat.mul(4n, Nat.add(Nms.n1060(), Nat.mul(Nms.n279(), List.length(&2, Bool, Nil{}))))),
+  htw: Le(tw, Nat.add(Nat.mul(4n, f), Nms.n1248())),
+  +hf: Le(Nat.add(Nms.n1372(), f), Nat.mul(Nms.n64(), n)),
+  hct: Le(ct, Nms.n328()),
+  hvt: Le(vt, Nms.n328()),
+  htt: Le(Nat.mul(Nms.n16(), tt), Nat.add(f, Nms.n5256()))) ->
+  K.P2(Le(Nat.add(cw, Nat.add(vw, tw)), Nat.mul(Nms.n256(), n)),
+       K.P2(Le(Nat.mul(Nms.n16(), ct), Nat.add(Nat.mul(Nms.n64(), n), Nms.n5256())),
+            K.P2(Le(Nat.mul(Nms.n16(), vt), Nat.add(Nat.mul(Nms.n64(), n), Nms.n5256())),
+                 Le(Nat.mul(Nms.n16(), tt), Nat.add(Nat.mul(Nms.n64(), n), Nms.n5256()))))):
   (Li.lin([cw, vw, tw, f, n],
-     [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.k{4240n}},
-      Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.k{1248n}}},
-      Li.Hy{4n, Li.Ex.add{Li.Ex.k{1372n}, Li.Ex.v{3n}}, Li.Ex.mul{64n, Li.Ex.v{4n}}}],
-     Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.mul{256n, Li.Ex.v{4n}}, {==}, (hsvw, (htw, (hf, {==})))),
-   (Li.lin([ct, n], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{328n}}],
-      Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{5256n}}, {==}, (hct, {==})),
-    (Li.lin([vt, n], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{328n}}],
-       Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{5256n}}, {==}, (hvt, {==})),
+     [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.k{Nms.n4240()}},
+      Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.k{Nms.n1248()}}},
+      Li.Hy{4n, Li.Ex.add{Li.Ex.k{Nms.n1372()}, Li.Ex.v{3n}}, Li.Ex.mul{Nms.n64(), Li.Ex.v{4n}}}],
+     Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.mul{Nms.n256(), Li.Ex.v{4n}}, {==}, (hsvw, (htw, (hf, {==})))),
+   (Li.lin([ct, n], [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.k{Nms.n328()}}],
+      Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{1n}}, Li.Ex.k{Nms.n5256()}}, {==}, (hct, {==})),
+    (Li.lin([vt, n], [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.k{Nms.n328()}}],
+       Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{1n}}, Li.Ex.k{Nms.n5256()}}, {==}, (hvt, {==})),
      Li.lin([tt, f, n],
-       [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5256n}}},
-        Li.Hy{1n, Li.Ex.add{Li.Ex.k{1372n}, Li.Ex.v{1n}}, Li.Ex.mul{64n, Li.Ex.v{2n}}}],
-       Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{5256n}}, {==}, (htt, (hf, {==}))))))
+       [Li.Hy{1n, Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n5256()}}},
+        Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n1372()}, Li.Ex.v{1n}}, Li.Ex.mul{Nms.n64(), Li.Ex.v{2n}}}],
+       Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{2n}}, Li.Ex.k{Nms.n5256()}}, {==}, (htt, (hf, {==}))))))
 
 def fun.none.both(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term, +dead: Bool) ->
   DefBoth(Fa.Def.call(ns, [dead], Cd0.Def.fun{k, dead, Who.Code.with(fd, Def.fun(sg, k, v))}),
@@ -5718,21 +5720,21 @@ def fun.none.both(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: N
   +x2 = Pc.Cost(Main(sg, k, v, Args()), Pc.Size.mid{}, [By.Know.nil{}, Two(), Two()], 2n, False{})
   +x3 = Pc.Cost(Main(sg, k, v, Args()), Pc.Size.large{}, [By.Know.nil{}, Two(), Two()], 2n, False{})
   +f = By.Fun.cost(2n, x1, x2, x3)
-  +hf : Le(Nat.add(1372n, f), Nat.mul(64n, n)) =
-    none.sum(5000n, {==}, 0n, l, 3n, Pg.Form.size.term(v), x1, x2, x3,
+  +hf : Le(Nat.add(Nms.n1372(), f), Nat.mul(Nms.n64(), n)) =
+    none.sum(Nms.n5000(), {==}, 0n, l, 3n, Pg.Form.size.term(v), x1, x2, x3,
       fun.main(sg, k, v, False{}, Pc.Size.small{}), fun.main(sg, k, v, False{}, Pc.Size.mid{}), fun.main(sg, k, v, False{}, Pc.Size.large{}),
       {==}, {==})
   +hsides = sides.fun.both(ns, k, dead, cw, Nil{}, {==})
-  Asw = Le(Nat.add(Blocks.w(Fa.Def.call(ns, [dead], d)), Blocks.w(Fa.Def.value([dead], d))), Nat.mul(4n, Nat.add(1060n, Nat.mul(279n, List.length(&2, Bool, Nil{})))))
-  Act = Le(Blocks.top0(Fa.Def.call(ns, [dead], d)), 328n)
-  Avt = Le(Blocks.top0(Fa.Def.value([dead], d)), 328n)
+  Asw = Le(Nat.add(Blocks.w(Fa.Def.call(ns, [dead], d)), Blocks.w(Fa.Def.value([dead], d))), Nat.mul(4n, Nat.add(Nms.n1060(), Nat.mul(Nms.n279(), List.length(&2, Bool, Nil{})))))
+  Act = Le(Blocks.top0(Fa.Def.call(ns, [dead], d)), Nms.n328())
+  Avt = Le(Blocks.top0(Fa.Def.value([dead], d)), Nms.n328())
   +hsvw = K.p2.fst(Asw, K.P2(Act, Avt), hsides)
   +hcvt = K.p2.snd(Asw, K.P2(Act, Avt), hsides)
   +hct = K.p2.fst(Act, Avt, hcvt)
   +hvt = K.p2.snd(Act, Avt, hcvt)
   +htree = tree.side.both(fd, sg, nt, k, v, dead)
-  Atw = Le(Blocks.w(Fa.Def.tree(nt, d)), Nat.add(Nat.mul(4n, f), 1248n))
-  Att = Le(Nat.mul(16n, Blocks.top0(Fa.Def.tree(nt, d))), Nat.add(f, 5256n))
+  Atw = Le(Blocks.w(Fa.Def.tree(nt, d)), Nat.add(Nat.mul(4n, f), Nms.n1248()))
+  Att = Le(Nat.mul(Nms.n16(), Blocks.top0(Fa.Def.tree(nt, d))), Nat.add(f, Nms.n5256()))
   +htw = K.p2.fst(Atw, Att, htree)
   +htt = K.p2.snd(Atw, Att, htree)
   fun.none.both.alg(Blocks.w(Fa.Def.call(ns, [dead], d)), Blocks.w(Fa.Def.value([dead], d)), Blocks.w(Fa.Def.tree(nt, d)),
@@ -5747,10 +5749,10 @@ def fun.of.both(r: Maybe<&2, List<&2, Bool>>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +
           Least(List.length(&2, Word(8n), k), v)):
   match r e:
     case Some{Con{+x, +ds}} e0:
-      +qs = Fc.Flags.take(18n, ds)
-      +h = take.few(18n, ds)
-      +h1 = K.p2.fst(Le(List.length(&2, Bool, qs), 18n), Le(List.length(&2, Bool, qs), List.length(&2, Bool, ds)), h)
-      +h2 = K.p2.snd(Le(List.length(&2, Bool, qs), 18n), Le(List.length(&2, Bool, qs), List.length(&2, Bool, ds)), h)
+      +qs = Fc.Flags.take(Nms.n18(), ds)
+      +h = take.few(Nms.n18(), ds)
+      +h1 = K.p2.fst(Le(List.length(&2, Bool, qs), Nms.n18()), Le(List.length(&2, Bool, qs), List.length(&2, Bool, ds)), h)
+      +h2 = K.p2.snd(Le(List.length(&2, Bool, qs), Nms.n18()), Le(List.length(&2, Bool, qs), List.length(&2, Bool, ds)), h)
       fun.some.both(fd, sg, ns, nt, k, v, dead, qs, h1,
         (%Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(v), Some{Con{x, ds}}, e0) : Le(1n+List.length(&2, Bool, qs), Te.Flags.count(_)); h2))
     case Some{Nil{}} _:
@@ -5799,23 +5801,23 @@ def run.both(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Tri
   +x2 = Pc.Cost(Main(sg, k, v, Nil{}), Pc.Size.mid{}, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})
   +x3 = Pc.Cost(Main(sg, k, v, Nil{}), Pc.Size.large{}, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})
   +f = By.Fun.cost(1n, x1, x2, x3)
-  +hf : Le(Nat.add(0n, f), Nat.mul(64n, n)) =
-    run.sum(5000n, l, 3n, Pg.Form.size.term(v), x1, x2, x3,
+  +hf : Le(Nat.add(0n, f), Nat.mul(Nms.n64(), n)) =
+    run.sum(Nms.n5000(), l, 3n, Pg.Form.size.term(v), x1, x2, x3,
       run.main(sg, k, v, Pc.Size.small{}), run.main(sg, k, v, Pc.Size.mid{}), run.main(sg, k, v, Pc.Size.large{}))
   +hrside = run.side.both(fd, sg, ns, k, v)
   Arw = Le(Blocks.w(Fa.Def.call(ns, Nil{}, Cd0.Def.run{k, cw})), Nat.mul(4n, f))
-  Art = Le(Nat.mul(16n, Blocks.top0(Fa.Def.call(ns, Nil{}, Cd0.Def.run{k, cw}))), Nat.add(f, 5256n))
+  Art = Le(Nat.mul(Nms.n16(), Blocks.top0(Fa.Def.call(ns, Nil{}, Cd0.Def.run{k, cw}))), Nat.add(f, Nms.n5256()))
   +hcw = K.p2.fst(Arw, Art, hrside)
   +hct = K.p2.snd(Arw, Art, hrside)
   %Equal.sym(Cd0.Def, Who.Def.with(fd, Cd0.Def.run{k, Def.run(sg, k, v)}), Cd0.Def.run{k, cw}, def.with.run(fd, k, Def.run(sg, k, v))) :
     DefBoth(Fa.Def.call(ns, Nil{}, _), Fa.Def.value(Nil{}, _), Fa.Def.tree(nt, _), n)
   (Li.lin([Blocks.w(Fa.Def.call(ns, Nil{}, Cd0.Def.run{k, cw})), f, n],
-     [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{4n, Li.Ex.v{1n}}}, Li.Hy{4n, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{1n}}, Li.Ex.mul{64n, Li.Ex.v{2n}}}],
-     Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.mul{256n, Li.Ex.v{2n}}, {==}, (hcw, (hf, {==}))),
+     [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{4n, Li.Ex.v{1n}}}, Li.Hy{4n, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{1n}}, Li.Ex.mul{Nms.n64(), Li.Ex.v{2n}}}],
+     Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.mul{Nms.n256(), Li.Ex.v{2n}}, {==}, (hcw, (hf, {==}))),
    (Li.lin([Blocks.top0(Fa.Def.call(ns, Nil{}, Cd0.Def.run{k, cw})), f, n],
-      [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5256n}}},
-       Li.Hy{1n, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{1n}}, Li.Ex.mul{64n, Li.Ex.v{2n}}}],
-      Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{5256n}}, {==}, (hct, (hf, {==}))),
+      [Li.Hy{1n, Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{Nms.n5256()}}},
+       Li.Hy{1n, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{1n}}, Li.Ex.mul{Nms.n64(), Li.Ex.v{2n}}}],
+      Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{2n}}, Li.Ex.k{Nms.n5256()}}, {==}, (hct, (hf, {==}))),
     ({==}, {==})))
 
 def total.both(takes: Bool, a: Maybe<&2, Nat>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term) ->
@@ -5889,9 +5891,9 @@ def blocks.each.top(bs: List<&2, Fl.Block>, +acc: Nat) ->
 def Tab(s: Nt.Side, +all: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> Nm.Trie<Fc.Info>:
   match s:
     case Nt.Side.tree{}:
-      Land.Known.infos(None{}, Part.Names.at(k, v), all)
+      Land.Known.infos(~Tune.limits(), None{}, Part.Names.at(k, v), all)
     case _:
-      Land.Known.infos(Part.Own.at(all, k, v), Part.Names.at(k, v), all)
+      Land.Known.infos(~Tune.limits(), Part.Own.at(~Tune.limits(), all, k, v), Part.Names.at(k, v), all)
 
 def Def.blocks.plain(+all: List<&2, Bk.Def>, +s: Nt.Side, d: Bk.Def) -> List<&2, Fl.Block>:
   match d:
@@ -5900,33 +5902,33 @@ def Def.blocks.plain(+all: List<&2, Bk.Def>, +s: Nt.Side, d: Bk.Def) -> List<&2,
 
 def def.blocks.eq.go(s: Nt.Side, +all: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term,
   ec: {Cf.code(all, k, v) == Who.Def.with(Bw.Book.found(all), Nv.Def.code(Nv.Sigs.of(all), Cf.core(k, v))) : Cd0.Def},
-  ea: {Dr.Info.ds(Part.Info.at(all, k, v)) == Pl.Def.args(Cf.core(k, v)) : List<&2, Bool>}) ->
-  {Bp.Def.blocks(Bd.Known.of(0n, all), s, Cf.core(k, v)) ==
+  ea: {Dr.Info.ds(Part.Info.at(~Tune.limits(), all, k, v)) == Pl.Def.args(Cf.core(k, v)) : List<&2, Bool>}) ->
+  {Bp.Def.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, all), s, Cf.core(k, v)) ==
    Who.Blocks(Bw.Book.found(all), s, Nv.Sigs.of(all), Tab(s, all, k, v), Cf.core(k, v)) : List<&2, Fl.Block>}:
   match s:
     case Nt.Side.call{}:
       +d = Cf.core(k, v)
       +cw = Who.Def.with(Bw.Book.found(all), Nv.Def.code(Nv.Sigs.of(all), d))
-      %Equal.sym(List<&2, Bool>, Dr.Info.ds(Part.Info.at(all, k, v)), Pl.Def.args(d), ea) :
-        {Fa.Def.call(Land.Known.infos(Part.Own.at(all, k, v), Part.Names.at(k, v), all), _, Cf.code(all, k, v)) == Fa.Def.call(Land.Known.infos(Part.Own.at(all, k, v), Part.Names.at(k, v), all), Pl.Def.args(d), cw) : List<&2, Fl.Block>}
-      Equal.cong(Cd0.Def, List<&2, Fl.Block>, z => Fa.Def.call(Land.Known.infos(Part.Own.at(all, k, v), Part.Names.at(k, v), all), Pl.Def.args(d), z), Cf.code(all, k, v), cw, ec)
+      %Equal.sym(List<&2, Bool>, Dr.Info.ds(Part.Info.at(~Tune.limits(), all, k, v)), Pl.Def.args(d), ea) :
+        {Fa.Def.call(Land.Known.infos(~Tune.limits(), Part.Own.at(~Tune.limits(), all, k, v), Part.Names.at(k, v), all), _, Cf.code(all, k, v)) == Fa.Def.call(Land.Known.infos(~Tune.limits(), Part.Own.at(~Tune.limits(), all, k, v), Part.Names.at(k, v), all), Pl.Def.args(d), cw) : List<&2, Fl.Block>}
+      Equal.cong(Cd0.Def, List<&2, Fl.Block>, z => Fa.Def.call(Land.Known.infos(~Tune.limits(), Part.Own.at(~Tune.limits(), all, k, v), Part.Names.at(k, v), all), Pl.Def.args(d), z), Cf.code(all, k, v), cw, ec)
     case Nt.Side.value{}:
       +d = Cf.core(k, v)
       +cw = Who.Def.with(Bw.Book.found(all), Nv.Def.code(Nv.Sigs.of(all), d))
-      %Equal.sym(List<&2, Bool>, Dr.Info.ds(Part.Info.at(all, k, v)), Pl.Def.args(d), ea) :
+      %Equal.sym(List<&2, Bool>, Dr.Info.ds(Part.Info.at(~Tune.limits(), all, k, v)), Pl.Def.args(d), ea) :
         {Fa.Def.value(_, Cf.code(all, k, v)) == Fa.Def.value(Pl.Def.args(d), cw) : List<&2, Fl.Block>}
       Equal.cong(Cd0.Def, List<&2, Fl.Block>, z => Fa.Def.value(Pl.Def.args(d), z), Cf.code(all, k, v), cw, ec)
     case Nt.Side.tree{}:
       +d = Cf.core(k, v)
       +cw = Who.Def.with(Bw.Book.found(all), Nv.Def.code(Nv.Sigs.of(all), d))
-      Equal.cong(Cd0.Def, List<&2, Fl.Block>, z => Fa.Def.tree(Land.Known.infos(None{}, Part.Names.at(k, v), all), z), Cf.code(all, k, v), cw, ec)
+      Equal.cong(Cd0.Def, List<&2, Fl.Block>, z => Fa.Def.tree(Land.Known.infos(~Tune.limits(), None{}, Part.Names.at(k, v), all), z), Cf.code(all, k, v), cw, ec)
 
 def def.blocks.eq(+s: Nt.Side, +all: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +g: Part.Body.at(all, k, v)) ->
-  {Bp.Def.blocks(Bd.Known.of(0n, all), s, Cf.core(k, v)) == Def.blocks.plain(all, s, Cf.core(k, v)) : List<&2, Fl.Block>}:
+  {Bp.Def.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, all), s, Cf.core(k, v)) == Def.blocks.plain(all, s, Cf.core(k, v)) : List<&2, Fl.Block>}:
   +fd = Bw.Book.found(all)
   +sg = Nv.Sigs.of(all)
   +d = Cf.core(k, v)
-  def.blocks.eq.go(s, all, k, v, Part.code.with(fd, sg, d), Part.args.same(all, k, v, g))
+  def.blocks.eq.go(s, all, k, v, Part.code.with(fd, sg, d), Part.args.same(~Tune.limits(), all, k, v, g))
 
 # Three-side sum for word length over distinct homes <= 256 * Pg.Form.size.defs(ds)
 # ---------------------------------------------------------------------------------
@@ -6006,11 +6008,11 @@ def size.three.term(t: Bk.Term) -> Le(3n, Pg.Form.size.term(t)):
     case Bk.Term.Rwt{e, P, f}:
       K.le.of_zero(Nat.add(3n, Nat.add(Pg.Form.size.term(e), Nat.add(Pg.Form.size.term(P), Pg.Form.size.term(f)))))
 
-def size.name.eq(+k: List<&2, Word(8n)>) -> {Pg.Form.size.name(k) == Nat.add(Nat.mul(72n, List.length(&2, Word(8n), k)), 3n) : Nat}:
-  K.add.comm(3n, Nat.mul(72n, List.length(&2, Word(8n), k)))
+def size.name.eq(+k: List<&2, Word(8n)>) -> {Pg.Form.size.name(k) == Nat.add(Nat.mul(Nms.n72(), List.length(&2, Word(8n), k)), 3n) : Nat}:
+  K.add.comm(3n, Nat.mul(Nms.n72(), List.length(&2, Word(8n), k)))
 
 def defs.w.le(+all: List<&2, Bk.Def>, ds: List<&2, Bk.Def>) ->
-  Le(Defs.w(all, ds), Nat.mul(256n, Pg.Form.size.defs(ds))):
+  Le(Defs.w(all, ds), Nat.mul(Nms.n256(), Pg.Form.size.defs(ds))):
   match ds:
     case Nil{}:
       {==}
@@ -6018,20 +6020,20 @@ def defs.w.le(+all: List<&2, Bk.Def>, ds: List<&2, Bk.Def>) ->
       +d0 = Cf.core(k, v)
       +db = total.both(Nv.Term.is_fun(v), Nv.Term.arity(v), Bw.Book.found(all), Nv.Sigs.of(all), Tab(Nt.Side.call{}, all, k, v), Tab(Nt.Side.tree{}, all, k, v), k, v)
       +n0 = Least(List.length(&2, Word(8n), k), v)
-      +hw = K.p2.fst(Le(Three.w(all, d0), Nat.mul(256n, n0)),
-        K.P2(Le(Nat.mul(16n, Blocks.top0(Def.blocks.plain(all, Nt.Side.call{}, d0))), Nat.add(Nat.mul(64n, n0), 5256n)),
-          K.P2(Le(Nat.mul(16n, Blocks.top0(Def.blocks.plain(all, Nt.Side.value{}, d0))), Nat.add(Nat.mul(64n, n0), 5256n)),
-               Le(Nat.mul(16n, Blocks.top0(Def.blocks.plain(all, Nt.Side.tree{}, d0))), Nat.add(Nat.mul(64n, n0), 5256n)))), db)
+      +hw = K.p2.fst(Le(Three.w(all, d0), Nat.mul(Nms.n256(), n0)),
+        K.P2(Le(Nat.mul(Nms.n16(), Blocks.top0(Def.blocks.plain(all, Nt.Side.call{}, d0))), Nat.add(Nat.mul(Nms.n64(), n0), Nms.n5256())),
+          K.P2(Le(Nat.mul(Nms.n16(), Blocks.top0(Def.blocks.plain(all, Nt.Side.value{}, d0))), Nat.add(Nat.mul(Nms.n64(), n0), Nms.n5256())),
+               Le(Nat.mul(Nms.n16(), Blocks.top0(Def.blocks.plain(all, Nt.Side.tree{}, d0))), Nat.add(Nat.mul(Nms.n64(), n0), Nms.n5256())))), db)
       +hr = defs.w.le(all, rest)
       +hT = size.three.term(T1)
       +en = size.name.eq(k)
-      %Equal.sym(Nat, Pg.Form.size.name(k), Nat.add(Nat.mul(72n, List.length(&2, Word(8n), k)), 3n), en) : Le(Nat.add(Three.w(all, d0), Defs.w(all, rest)), Nat.mul(256n, Nat.add(15n, Nat.add(Nat.add(_, Nat.add(Pg.Form.size.term(T1), Pg.Form.size.term(v))), Pg.Form.size.defs(rest)))))
+      %Equal.sym(Nat, Pg.Form.size.name(k), Nat.add(Nat.mul(Nms.n72(), List.length(&2, Word(8n), k)), 3n), en) : Le(Nat.add(Three.w(all, d0), Defs.w(all, rest)), Nat.mul(Nms.n256(), Nat.add(15n, Nat.add(Nat.add(_, Nat.add(Pg.Form.size.term(T1), Pg.Form.size.term(v))), Pg.Form.size.defs(rest)))))
       Li.lin([Three.w(all, d0), Defs.w(all, rest), List.length(&2, Word(8n), k), Pg.Form.size.term(T1), Pg.Form.size.term(v), Pg.Form.size.defs(rest)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{256n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{4n}}}, Li.Ex.k{3n}}}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.mul{256n, Li.Ex.v{5n}}},
-         Li.Hy{256n, Li.Ex.k{3n}, Li.Ex.v{3n}}],
+        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{Nms.n256(), Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nms.n72(), Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{4n}}}, Li.Ex.k{3n}}}}},
+         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.mul{Nms.n256(), Li.Ex.v{5n}}},
+         Li.Hy{Nms.n256(), Li.Ex.k{3n}, Li.Ex.v{3n}}],
         Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}},
-        Li.Ex.mul{256n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{2n}}, Li.Ex.k{3n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Ex.v{5n}}}},
+        Li.Ex.mul{Nms.n256(), Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nms.n72(), Li.Ex.v{2n}}, Li.Ex.k{3n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Ex.v{5n}}}},
         {==}, (hw, (hr, (hT, {==}))))
 
 def AvailW(+all: List<&2, Bk.Def>, bc: Bool, bv: Bool, bt: Bool, +d: Bk.Def) -> Nat:
@@ -6267,11 +6269,11 @@ def book.get.size.if(eq: Bool, +n: List<&2, Word(8n)>, +T1: Bk.Term, +v0: Bk.Ter
       +hT = size.three.term(T1)
       %ek : Le(Least(List.length(&2, Word(8n), _), v), Pg.Form.size.defs(Con{Bk.Def{n, T1, v0, o}, rest}))
       %ev : Le(Least(List.length(&2, Word(8n), n), _), Pg.Form.size.defs(Con{Bk.Def{n, T1, v0, o}, rest}))
-      %Equal.sym(Nat, Pg.Form.size.name(n), Nat.add(Nat.mul(72n, List.length(&2, Word(8n), n)), 3n), en) : Le(Least(List.length(&2, Word(8n), n), v0), Nat.add(15n, Nat.add(Nat.add(_, Nat.add(Pg.Form.size.term(T1), Pg.Form.size.term(v0))), Pg.Form.size.defs(rest))))
+      %Equal.sym(Nat, Pg.Form.size.name(n), Nat.add(Nat.mul(Nms.n72(), List.length(&2, Word(8n), n)), 3n), en) : Le(Least(List.length(&2, Word(8n), n), v0), Nat.add(15n, Nat.add(Nat.add(_, Nat.add(Pg.Form.size.term(T1), Pg.Form.size.term(v0))), Pg.Form.size.defs(rest))))
       Li.lin([List.length(&2, Word(8n), n), Pg.Form.size.term(T1), Pg.Form.size.term(v0), Pg.Form.size.defs(rest)],
         [Li.Hy{1n, Li.Ex.k{3n}, Li.Ex.v{1n}}],
-        Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}},
-        Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{0n}}, Li.Ex.k{3n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}},
+        Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nms.n72(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}},
+        Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nms.n72(), Li.Ex.v{0n}}, Li.Ex.k{3n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}},
         {==}, (hT, {==}))
     case False{} _ e2:
       +hr = ih(e2)
@@ -6293,7 +6295,7 @@ def def.side.top.le.go(s: Nt.Side, +all: List<&2, Bk.Def>, +k: List<&2, Word(8n)
               Def.blocks.plain(all, Nt.Side.value{}, Cf.core(k, v)),
               Def.blocks.plain(all, Nt.Side.tree{}, Cf.core(k, v)),
               Least(List.length(&2, Word(8n), k), v))) ->
-  Le(Nat.mul(16n, Blocks.top0(Def.blocks.plain(all, s, Cf.core(k, v)))), Nat.add(Nat.mul(64n, Least(List.length(&2, Word(8n), k), v)), 5256n)):
+  Le(Nat.mul(Nms.n16(), Blocks.top0(Def.blocks.plain(all, s, Cf.core(k, v)))), Nat.add(Nat.mul(Nms.n64(), Least(List.length(&2, Word(8n), k), v)), Nms.n5256())):
   match s db:
     case Nt.Side.call{} Tuple{_, Tuple{hc, _}}:
       hc
@@ -6303,42 +6305,42 @@ def def.side.top.le.go(s: Nt.Side, +all: List<&2, Bk.Def>, +k: List<&2, Word(8n)
       ht
 
 def def.side.top.le(+s: Nt.Side, +all: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term) ->
-  Le(Nat.mul(16n, Blocks.top0(Def.blocks.plain(all, s, Cf.core(k, v)))), Nat.add(Nat.mul(64n, Least(List.length(&2, Word(8n), k), v)), 5256n)):
+  Le(Nat.mul(Nms.n16(), Blocks.top0(Def.blocks.plain(all, s, Cf.core(k, v)))), Nat.add(Nat.mul(Nms.n64(), Least(List.length(&2, Word(8n), k), v)), Nms.n5256())):
   def.side.top.le.go(s, all, k, v,
     total.both(Nv.Term.is_fun(v), Nv.Term.arity(v), Bw.Book.found(all), Nv.Sigs.of(all), Tab(Nt.Side.call{}, all, k, v), Tab(Nt.Side.tree{}, all, k, v), k, v))
 
 def part.step.both(m: Maybe<Bk.Term>, +all: List<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +rest: List<&2, Nt.Home>, +base: List<&2, Cd.Body>, +acc: Nat,
   em: {Gh.bod(El.Book.get(all, k)) == m : Maybe<Bk.Term>},
   +eg: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(all)) == Cf.core.of(m, k) : Maybe<&2, Bk.Def>},
-  hacc: Le(Nat.mul(16n, acc), Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n)),
-  ih: @+acc2: Nat -> Le(Nat.mul(16n, acc2), Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n)) ->
-    K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base)) == Nat.add(Homes.w(all, rest, Bd.Defs.of(all)), St.Bodies.len(base)) : Nat},
-         Le(Nat.mul(16n, Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), acc2)),
-            Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n)))) ->
-  K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(0n, all))), base)) ==
+  hacc: Le(Nat.mul(Nms.n16(), acc), Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(all)), Nms.n5256())),
+  ih: @+acc2: Nat -> Le(Nat.mul(Nms.n16(), acc2), Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(all)), Nms.n5256())) ->
+    K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base)) == Nat.add(Homes.w(all, rest, Bd.Defs.of(all)), St.Bodies.len(base)) : Nat},
+         Le(Nat.mul(Nms.n16(), Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base), acc2)),
+            Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(all)), Nms.n5256())))) ->
+  K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base)) ==
         Nat.add(Homes.w(all, Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all)), St.Bodies.len(base)) : Nat},
-       Le(Nat.mul(16n, Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), acc)),
-          Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n))):
+       Le(Nat.mul(Nms.n16(), Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base), acc)),
+          Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(all)), Nms.n5256()))):
   match m em eg:
     case None{} _ eg0:
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(all)), None{}, eg0) :
-        K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base)) ==
+        K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base)) ==
               Nat.add(Nat.add(Maybe.w(all, s, _), Homes.w(all, rest, Bd.Defs.of(all))), St.Bodies.len(base)) : Nat},
-             Le(Nat.mul(16n, Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base), acc)),
-                Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n)))
+             Le(Nat.mul(Nms.n16(), Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base), acc)),
+                Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(all)), Nms.n5256())))
       ih(acc, hacc)
     case Some{+v} em0 eg0:
       +d0 = Cf.core(k, v)
       +bs = Def.blocks.plain(all, s, d0)
-      +bs_def = Bp.Def.blocks(Bd.Known.of(0n, all), s, d0)
+      +bs_def = Bp.Def.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, all), s, d0)
       +eb : {bs_def == bs : List<&2, Fl.Block>} = def.blocks.eq(s, all, k, v, eg0)
-      +fs = Sl.Home.funs(bs_def)
+      +fs = Sl.Home.funs(~Tune.limits(), bs_def)
       +cd = Who.Def.with(Bw.Book.found(all), Nv.Def.code(Nv.Sigs.of(all), d0))
       +ef : {fs == Sl.Blocks.each(bs) : List<&2, Nt.Fun>} =
-        Equal.trans(List<&2, Nt.Fun>, fs, Sl.Home.funs(bs), Sl.Blocks.each(bs),
-          Equal.cong(List<&2, Fl.Block>, List<&2, Nt.Fun>, z => Sl.Home.funs(z), bs_def, bs, eb),
-          Pe.side(s, Tab(s, all, k, v), Pl.Def.args(d0), cd))
-      +rest_bs = Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base)
+        Equal.trans(List<&2, Nt.Fun>, fs, Sl.Home.funs(~Tune.limits(), bs), Sl.Blocks.each(bs),
+          Equal.cong(List<&2, Fl.Block>, List<&2, Nt.Fun>, z => Sl.Home.funs(~Tune.limits(), z), bs_def, bs, eb),
+          Pe.side(~Tune.limits(), s, Tab(s, all, k, v), Pl.Def.args(d0), cd))
+      +rest_bs = Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base)
       +acc2 = Lk.Bodies.top(Ls.Funs.bodies(fs, Nil{}), acc)
       +etop_acc : {acc2 == Nat.max(Blocks.top0(bs), acc) : Nat} =
         Equal.trans(Nat, acc2, Lk.Bodies.top(Ls.Funs.bodies(Sl.Blocks.each(bs), Nil{}), acc), Nat.max(Blocks.top0(bs), acc),
@@ -6346,28 +6348,28 @@ def part.step.both(m: Maybe<Bk.Term>, +all: List<&2, Bk.Def>, +s: Nt.Side, +k: L
           blocks.each.top(bs, acc))
       +hsize = book.get.size(all, k, v, em0)
       +ht_bs = def.side.top.le(s, all, k, v)
-      +hacc2 : Le(Nat.mul(16n, acc2), Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n)) =
-        (%Equal.sym(Nat, acc2, Nat.max(Blocks.top0(bs), acc), etop_acc) : Le(Nat.mul(16n, _), Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n));
-         mul16.max.le(Blocks.top0(bs), acc, Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n),
+      +hacc2 : Le(Nat.mul(Nms.n16(), acc2), Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(all)), Nms.n5256())) =
+        (%Equal.sym(Nat, acc2, Nat.max(Blocks.top0(bs), acc), etop_acc) : Le(Nat.mul(Nms.n16(), _), Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(all)), Nms.n5256()));
+         mul16.max.le(Blocks.top0(bs), acc, Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(all)), Nms.n5256()),
            Li.lin([Blocks.top0(bs), Least(List.length(&2, Word(8n), k), v), Pg.Form.size.defs(all)],
-             [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{5256n}}},
-              Li.Hy{64n, Li.Ex.v{1n}, Li.Ex.v{2n}}],
-             Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{5256n}}, {==}, (ht_bs, (hsize, {==}))),
+             [Li.Hy{1n, Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{1n}}, Li.Ex.k{Nms.n5256()}}},
+              Li.Hy{Nms.n64(), Li.Ex.v{1n}, Li.Ex.v{2n}}],
+             Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{2n}}, Li.Ex.k{Nms.n5256()}}, {==}, (ht_bs, (hsize, {==}))),
            hacc))
       +hrest = ih(acc2, hacc2)
       +el_rest = K.p2.fst({St.Bodies.len(rest_bs) == Nat.add(Homes.w(all, rest, Bd.Defs.of(all)), St.Bodies.len(base)) : Nat},
-        Le(Nat.mul(16n, Lk.Bodies.top(rest_bs, acc2)), Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n)), hrest)
+        Le(Nat.mul(Nms.n16(), Lk.Bodies.top(rest_bs, acc2)), Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(all)), Nms.n5256())), hrest)
       +ht_rest = K.p2.snd({St.Bodies.len(rest_bs) == Nat.add(Homes.w(all, rest, Bd.Defs.of(all)), St.Bodies.len(base)) : Nat},
-        Le(Nat.mul(16n, Lk.Bodies.top(rest_bs, acc2)), Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n)), hrest)
+        Le(Nat.mul(Nms.n16(), Lk.Bodies.top(rest_bs, acc2)), Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(all)), Nms.n5256())), hrest)
       +el_fs : {St.Bodies.len(Ls.Funs.bodies(fs, Nil{})) == Side.w(all, s, d0) : Nat} =
         Equal.trans(Nat, St.Bodies.len(Ls.Funs.bodies(fs, Nil{})), St.Bodies.len(Ls.Funs.bodies(Sl.Blocks.each(bs), Nil{})), Side.w(all, s, d0),
           Equal.cong(List<&2, Nt.Fun>, Nat, z => St.Bodies.len(Ls.Funs.bodies(z, Nil{})), fs, Sl.Blocks.each(bs), ef),
           blocks.each.len(bs))
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(all)), Some{d0}, eg0) :
-        K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base)) ==
+        K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base)) ==
               Nat.add(Nat.add(Maybe.w(all, s, _), Homes.w(all, rest, Bd.Defs.of(all))), St.Bodies.len(base)) : Nat},
-             Le(Nat.mul(16n, Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base), acc)),
-                Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n)))
+             Le(Nat.mul(Nms.n16(), Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base), acc)),
+                Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(all)), Nms.n5256())))
       (Equal.trans(Nat, St.Bodies.len(Ls.Funs.bodies(fs, rest_bs)),
          Nat.add(St.Bodies.len(Ls.Funs.bodies(fs, Nil{})), St.Bodies.len(rest_bs)),
          Nat.add(Nat.add(Side.w(all, s, d0), Homes.w(all, rest, Bd.Defs.of(all))), St.Bodies.len(base)),
@@ -6382,16 +6384,16 @@ def part.step.both(m: Maybe<Bk.Term>, +all: List<&2, Bk.Def>, +s: Nt.Side, +k: L
              Nat.add(Side.w(all, s, d0), Nat.add(Homes.w(all, rest, Bd.Defs.of(all)), St.Bodies.len(base))),
              K.add.assoc(Side.w(all, s, d0), Homes.w(all, rest, Bd.Defs.of(all)), St.Bodies.len(base))))),
        (%Equal.sym(Nat, Lk.Bodies.top(Ls.Funs.bodies(fs, rest_bs), acc), Lk.Bodies.top(rest_bs, acc2), funs.bodies.top.step(fs, rest_bs, acc)) :
-         Le(Nat.mul(16n, _), Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n)); ht_rest))
+         Le(Nat.mul(Nms.n16(), _), Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(all)), Nms.n5256())); ht_rest))
 
 def parts.both(+all: List<&2, Bk.Def>, hs: List<&2, Nt.Home>, +base: List<&2, Cd.Body>, +acc: Nat,
-  hacc: Le(Nat.mul(16n, acc), Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n)),
-  hbase: @+a0: Nat -> Le(Nat.mul(16n, a0), Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n)) ->
-    Le(Nat.mul(16n, Lk.Bodies.top(base, a0)), Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n))) ->
-  K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(all), Bd.Known.of(0n, all))), base)) ==
+  hacc: Le(Nat.mul(Nms.n16(), acc), Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(all)), Nms.n5256())),
+  hbase: @+a0: Nat -> Le(Nat.mul(Nms.n16(), a0), Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(all)), Nms.n5256())) ->
+    Le(Nat.mul(Nms.n16(), Lk.Bodies.top(base, a0)), Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(all)), Nms.n5256()))) ->
+  K.P2({St.Bodies.len(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base)) ==
         Nat.add(Homes.w(all, hs, Bd.Defs.of(all)), St.Bodies.len(base)) : Nat},
-       Le(Nat.mul(16n, Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), acc)),
-          Nat.add(Nat.mul(64n, Pg.Form.size.defs(all)), 5256n))):
+       Le(Nat.mul(Nms.n16(), Lk.Bodies.top(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base), acc)),
+          Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(all)), Nms.n5256()))):
   match hs:
     case Nil{}:
       ({==}, hbase(acc, hacc))
@@ -6405,31 +6407,31 @@ def parts.both(+all: List<&2, Bk.Def>, hs: List<&2, Nt.Home>, +base: List<&2, Cd
 # -------------------------------------------------------------------
 
 def funs.both.by_rt(+fs: List<&2, Nt.Fun>,
-  hw: Le(Rln.Funs.w(fs), 500n),
-  ht: Le(Rto.Funs.top(fs, 0n), 16n)) ->
-  K.P2(Le(St.Bodies.len(Ls.Funs.bodies(fs, Nil{})), 500n),
-       Le(Lk.Bodies.top(Ls.Funs.bodies(fs, Nil{}), 0n), 16n)):
+  hw: Le(Rln.Funs.w(fs), Nms.n500()),
+  ht: Le(Rto.Funs.top(fs, 0n), Nms.n16())) ->
+  K.P2(Le(St.Bodies.len(Ls.Funs.bodies(fs, Nil{})), Nms.n500()),
+       Le(Lk.Bodies.top(Ls.Funs.bodies(fs, Nil{}), 0n), Nms.n16())):
   +bs = Ls.Funs.bodies(fs, Nil{})
-  ((%Equal.sym(Nat, St.Bodies.len(bs), Rln.Bodies.len(bs), St.bodies.len.rln(bs)) : Le(_, 500n);
-    K.le.trans(Rln.Bodies.len(bs), Rln.Funs.w(fs), 500n, Rln.funs.w.le(fs), hw)),
-   K.le.trans(Lk.Bodies.top(bs, 0n), Rto.Funs.top(fs, 0n), 16n, Rto.funs.top.le(fs, 0n, 0n, {==}), ht))
+  ((%Equal.sym(Nat, St.Bodies.len(bs), Rln.Bodies.len(bs), St.bodies.len.rln(bs)) : Le(_, Nms.n500());
+    K.le.trans(Rln.Bodies.len(bs), Rln.Funs.w(fs), Nms.n500(), Rln.funs.w.le(fs), hw)),
+   K.le.trans(Lk.Bodies.top(bs, 0n), Rto.Funs.top(fs, 0n), Nms.n16(), Rto.funs.top.le(fs, 0n, 0n, {==}), ht))
 
 def start.both.of(g: Maybe<&2, Nv.Sig>, +ns: Nm.Trie<Fc.Info>) ->
-  K.P2(Le(St.Bodies.len(Ls.Funs.bodies(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), Nil{})), 500n),
-       Le(Lk.Bodies.top(Ls.Funs.bodies(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), Nil{}), 0n), 16n)):
+  K.P2(Le(St.Bodies.len(Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), Nil{})), Nms.n500()),
+       Le(Lk.Bodies.top(Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), Nil{}), 0n), Nms.n16())):
   match g:
     case Some{Nv.Sig.fun{+ar}}:
-      funs.both.by_rt(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), Some{Nv.Sig.fun{ar}}))}})), {==}, {==})
+      funs.both.by_rt(Sl.Home.funs(~Tune.limits(), Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), Some{Nv.Sig.fun{ar}}))}})), {==}, {==})
     case Some{Nv.Sig.run{}}:
-      funs.both.by_rt(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), Some{Nv.Sig.run{}}))}})), {==}, {==})
+      funs.both.by_rt(Sl.Home.funs(~Tune.limits(), Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), Some{Nv.Sig.run{}}))}})), {==}, {==})
     case None{}:
-      funs.both.by_rt(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), None{}))}})), {==}, {==})
+      funs.both.by_rt(Sl.Home.funs(~Tune.limits(), Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), None{}))}})), {==}, {==})
 
 def start.both(+ds: List<&2, Bk.Def>) ->
-  K.P2(Le(St.Bodies.len(Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Nil{})), 500n),
-       Le(Lk.Bodies.top(Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Nil{}), 0n), 16n)):
+  K.P2(Le(St.Bodies.len(Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Nil{})), Nms.n500()),
+       Le(Lk.Bodies.top(Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Nil{}), 0n), Nms.n16())):
   start.both.of(Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), Nv.Sigs.of(ds)),
-    Bd.Scope.infos(Bd.Scope.of([Pg.Program.name.main()], Bd.Known.ifaces(Bd.Known.of(0n, ds)))))
+    Bd.Scope.infos(Bd.Scope.of(~Tune.limits(), [Pg.Program.name.main()], Bd.Known.ifaces(Bd.Known.of(~Tune.limits(), 0n, ds)))))
 
 def bodies.top.acc.max(bs: List<&2, Cd.Body>, +a: Nat) ->
   {Lk.Bodies.top(bs, a) == Nat.max(Lk.Bodies.top(bs, 0n), a) : Nat}:
@@ -6445,46 +6447,46 @@ def bodies.top.acc.max(bs: List<&2, Cd.Body>, +a: Nat) ->
          %Equal.sym(Nat, Nat.max(n, 0n), n, Mx.max.zero(n)) : {Nat.max(x, Nat.max(n, a)) == Nat.max(Nat.max(x, _), a) : Nat};
          Equal.sym(Nat, Nat.max(Nat.max(x, n), a), Nat.max(x, Nat.max(n, a)), max.assoc(x, n, a))))
 
-def rt.len.le.of(+bs: List<&2, Cd.Body>, h: Le(Rln.Bodies.len(bs), 50000n)) -> Le(St.Bodies.len(bs), 50000n):
-  %Equal.sym(Nat, St.Bodies.len(bs), Rln.Bodies.len(bs), St.bodies.len.rln(bs)) : Le(_, 50000n)
+def rt.len.le.of(+bs: List<&2, Cd.Body>, h: Le(Rln.Bodies.len(bs), Nms.n50000())) -> Le(St.Bodies.len(bs), Nms.n50000()):
+  %Equal.sym(Nat, St.Bodies.len(bs), Rln.Bodies.len(bs), St.bodies.len.rln(bs)) : Le(_, Nms.n50000())
   h
 
-def rt.len.le(+y: Rt.Layout) -> Le(St.Bodies.len(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{})), 50000n):
+def rt.len.le(+y: Rt.Layout) -> Le(St.Bodies.len(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{})), Nms.n50000()):
   rt.len.le.of(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{}), Rln.rt.len.le(y))
 
-def rt.top.le(+y: Rt.Layout) -> Le(Lk.Bodies.top(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{}), 0n), 328n):
+def rt.top.le(+y: Rt.Layout) -> Le(Lk.Bodies.top(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{}), 0n), Nms.n328()):
   Rto.rt.top.le(y)
 
 def boot.len.le(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +n: U32) ->
-  Le(Rln.Body.len(Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), n), Lk.Fn.boot(), 0n)), 500n):
+  Le(Rln.Body.len(Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), n), Lk.Fn.boot(), 0n)), Nms.n500()):
   St.boot.len.if(U32.is_lt(1, n), r0, r1, r2, r3, r4, r5, r6, U32.sub(n, 1), n)
 
-def turn.len.le() -> Le(Rln.Body.len(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)), 500n):
+def turn.len.le() -> Le(Rln.Body.len(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)), Nms.n500()):
   St.turn.len.le()
 
 def base.top.le(+rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +a0: Nat,
-  hrst: Le(Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 0n), 328n),
-  ha0: Le(Nat.mul(16n, a0), Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 5256n))) ->
-  Le(Nat.mul(16n, Lk.Bodies.top(Ls.Funs.bodies(rs, Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Nil{})), a0)),
-     Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 5256n)):
-  +sf = Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds)))
+  hrst: Le(Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 0n), Nms.n328()),
+  ha0: Le(Nat.mul(Nms.n16(), a0), Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(ds)), Nms.n5256()))) ->
+  Le(Nat.mul(Nms.n16(), Lk.Bodies.top(Ls.Funs.bodies(rs, Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Nil{})), a0)),
+     Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(ds)), Nms.n5256())):
+  +sf = Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds)))
   +a1 = Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), a0)
   +hs = start.both(ds)
-  +hst = K.p2.snd(Le(St.Bodies.len(Ls.Funs.bodies(sf, Nil{})), 500n), Le(Lk.Bodies.top(Ls.Funs.bodies(sf, Nil{}), 0n), 16n), hs)
-  +ha1 : Le(Nat.mul(16n, a1), Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 5256n)) =
+  +hst = K.p2.snd(Le(St.Bodies.len(Ls.Funs.bodies(sf, Nil{})), Nms.n500()), Le(Lk.Bodies.top(Ls.Funs.bodies(sf, Nil{}), 0n), Nms.n16()), hs)
+  +ha1 : Le(Nat.mul(Nms.n16(), a1), Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(ds)), Nms.n5256())) =
     (%Equal.sym(Nat, a1, Nat.max(Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 0n), a0), bodies.top.acc.max(Ls.Funs.bodies(rs, Nil{}), a0)) :
-      Le(Nat.mul(16n, _), Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 5256n));
-     mul16.max.le(Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 0n), a0, Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 5256n),
+      Le(Nat.mul(Nms.n16(), _), Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(ds)), Nms.n5256()));
+     mul16.max.le(Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 0n), a0, Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(ds)), Nms.n5256()),
        Li.lin([Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 0n), Pg.Form.size.defs(ds)],
-         [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{328n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{5256n}}, {==}, (hrst, {==})),
+         [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.k{Nms.n328()}}], Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{1n}}, Li.Ex.k{Nms.n5256()}}, {==}, (hrst, {==})),
        ha0))
   %Equal.sym(Nat, Lk.Bodies.top(Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{})), a0), Lk.Bodies.top(Ls.Funs.bodies(sf, Nil{}), a1), funs.bodies.top.step(rs, Ls.Funs.bodies(sf, Nil{}), a0)) :
-    Le(Nat.mul(16n, _), Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 5256n))
+    Le(Nat.mul(Nms.n16(), _), Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(ds)), Nms.n5256()))
   %Equal.sym(Nat, Lk.Bodies.top(Ls.Funs.bodies(sf, Nil{}), a1), Nat.max(Lk.Bodies.top(Ls.Funs.bodies(sf, Nil{}), 0n), a1), bodies.top.acc.max(Ls.Funs.bodies(sf, Nil{}), a1)) :
-    Le(Nat.mul(16n, _), Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 5256n))
-  mul16.max.le(Lk.Bodies.top(Ls.Funs.bodies(sf, Nil{}), 0n), a1, Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 5256n),
+    Le(Nat.mul(Nms.n16(), _), Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(ds)), Nms.n5256()))
+  mul16.max.le(Lk.Bodies.top(Ls.Funs.bodies(sf, Nil{}), 0n), a1, Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(ds)), Nms.n5256()),
     Li.lin([Lk.Bodies.top(Ls.Funs.bodies(sf, Nil{}), 0n), Pg.Form.size.defs(ds)],
-      [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{16n}}], Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{5256n}}, {==}, (hst, {==})),
+      [Li.Hy{Nms.n16(), Li.Ex.v{0n}, Li.Ex.k{Nms.n16()}}], Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{1n}}, Li.Ex.k{Nms.n5256()}}, {==}, (hst, {==})),
     ha1)
 
 def add.le.r(k: Nat, +a: Nat, +b: Nat, h: Le(a, b)) -> Le(Nat.add(k, a), Nat.add(k, b)):
@@ -6505,28 +6507,28 @@ def add.le.l(a: Nat, b: Nat, +k: Nat, h: Le(a, b)) -> Le(Nat.add(a, k), Nat.add(
     case 1n+p 1n+q e:
       add.le.l(p, q, k, e)
 
-def le.const.base() -> Le(Nat.add(1005n, 50500n), 60000n):
+def le.const.base() -> Le(Nat.add(Nms.n1005(), Nms.n50500()), Nms.n60000()):
   {==}
 
 def source.len.combine.alg(+x0: Nat, +x1: Nat, +x2: Nat, +hw: Nat, +bbase: Nat, +m: Nat, +c1: Nat, +c2: Nat,
-  h0: Le(x0, 500n), h1: Le(x1, 500n), h2: Le(x2, Nat.add(hw, bbase)),
-  hm: Le(hw, m), hb: Le(bbase, c1), hc: Le(Nat.add(1005n, c1), c2)) ->
+  h0: Le(x0, Nms.n500()), h1: Le(x1, Nms.n500()), h2: Le(x2, Nat.add(hw, bbase)),
+  hm: Le(hw, m), hb: Le(bbase, c1), hc: Le(Nat.add(Nms.n1005(), c1), c2)) ->
   Le(Nat.add(Nat.add(x0, Nat.add(x1, x2)), 5n), Nat.add(c2, m)):
   Li.lin([x0, x1, x2, hw, bbase, m, c1, c2],
-    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{500n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{500n}},
+    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{Nms.n500()}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{Nms.n500()}},
      Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}},
      Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.v{5n}},
      Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.v{6n}},
-     Li.Hy{1n, Li.Ex.add{Li.Ex.k{1005n}, Li.Ex.v{6n}}, Li.Ex.v{7n}}],
+     Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n1005()}, Li.Ex.v{6n}}, Li.Ex.v{7n}}],
     Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.k{5n}},
     Li.Ex.add{Li.Ex.v{7n}, Li.Ex.v{5n}}, {==},
     (h0, (h1, (h2, (hm, (hb, (hc, {==})))))))
 
 def source.len.combine(+b_boot: Cd.Body, +b_turn: Cd.Body, +pb: List<&2, Cd.Body>, +hw: Nat, +bbase: Nat, +sz: Nat,
-  hboot: Le(Rln.Body.len(b_boot), 500n), hturn: Le(Rln.Body.len(b_turn), 500n),
+  hboot: Le(Rln.Body.len(b_boot), Nms.n500()), hturn: Le(Rln.Body.len(b_turn), Nms.n500()),
   el_pb: {St.Bodies.len(pb) == Nat.add(hw, bbase) : Nat},
-  hw_le: Le(hw, Nat.mul(256n, sz)), hb_le: Le(bbase, 50500n)) ->
-  Le(Nat.add(St.Bodies.len(Con{b_boot, Con{b_turn, pb}}), 5n), Nat.add(60000n, Nat.mul(256n, sz))):
+  hw_le: Le(hw, Nat.mul(Nms.n256(), sz)), hb_le: Le(bbase, Nms.n50500())) ->
+  Le(Nat.add(St.Bodies.len(Con{b_boot, Con{b_turn, pb}}), 5n), Nat.add(Nms.n60000(), Nat.mul(Nms.n256(), sz))):
   +e_all : {St.Bodies.len(Con{b_boot, Con{b_turn, pb}}) == Nat.add(Rln.Body.len(b_boot), Nat.add(Rln.Body.len(b_turn), St.Bodies.len(pb))) : Nat} =
     Equal.trans(Nat, St.Bodies.len(Con{b_boot, Con{b_turn, pb}}),
       Nat.add(Rln.Body.len(b_boot), St.Bodies.len(Con{b_turn, pb})),
@@ -6534,47 +6536,47 @@ def source.len.combine(+b_boot: Cd.Body, +b_turn: Cd.Body, +pb: List<&2, Cd.Body
       body.len.con(b_boot, Con{b_turn, pb}),
       Equal.cong(Nat, Nat, z => Nat.add(Rln.Body.len(b_boot), z), St.Bodies.len(Con{b_turn, pb}), Nat.add(Rln.Body.len(b_turn), St.Bodies.len(pb)), body.len.con(b_turn, pb)))
   %Equal.sym(Nat, St.Bodies.len(Con{b_boot, Con{b_turn, pb}}), Nat.add(Rln.Body.len(b_boot), Nat.add(Rln.Body.len(b_turn), St.Bodies.len(pb))), e_all) :
-    Le(Nat.add(_, 5n), Nat.add(60000n, Nat.mul(256n, sz)))
-  source.len.combine.alg(Rln.Body.len(b_boot), Rln.Body.len(b_turn), St.Bodies.len(pb), hw, bbase, Nat.mul(256n, sz), 50500n, 60000n,
+    Le(Nat.add(_, 5n), Nat.add(Nms.n60000(), Nat.mul(Nms.n256(), sz)))
+  source.len.combine.alg(Rln.Body.len(b_boot), Rln.Body.len(b_turn), St.Bodies.len(pb), hw, bbase, Nat.mul(Nms.n256(), sz), Nms.n50500(), Nms.n60000(),
     hboot, hturn, Li.eq.le(St.Bodies.len(pb), Nat.add(hw, bbase), el_pb), hw_le, hb_le, le.const.base())
 
 def source.len.top.of(+b_boot: Cd.Body, +b_turn: Cd.Body, +rs: List<&2, Nt.Fun>,
   +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>,
   +once: {Bp.Homes.are_once(hs) == True{} : Bool},
-  hboot: Le(Rln.Body.len(b_boot), 500n), hturn: Le(Rln.Body.len(b_turn), 500n),
-  hrsw: Le(St.Bodies.len(Ls.Funs.bodies(rs, Nil{})), 50000n),
-  hrst: Le(Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 0n), 328n)) ->
+  hboot: Le(Rln.Body.len(b_boot), Nms.n500()), hturn: Le(Rln.Body.len(b_turn), Nms.n500()),
+  hrsw: Le(St.Bodies.len(Ls.Funs.bodies(rs, Nil{})), Nms.n50000()),
+  hrst: Le(Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 0n), Nms.n328())) ->
   K.P2(Le(Nat.add(St.Bodies.len(Con{b_boot, Con{b_turn,
-            Ls.Source.bodies(Rp.Source{rs, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}}), 5n),
-          Nat.add(60000n, Nat.mul(256n, Pg.Form.size.defs(ds)))),
-       Le(Nat.mul(16n, Lk.Bodies.top(Ls.Source.bodies(Rp.Source{rs, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))}), 8n)),
-          Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 5256n))):
-  +sf = Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds)))
+            Ls.Source.bodies(Rp.Source{rs, Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))})}}), 5n),
+          Nat.add(Nms.n60000(), Nat.mul(Nms.n256(), Pg.Form.size.defs(ds)))),
+       Le(Nat.mul(Nms.n16(), Lk.Bodies.top(Ls.Source.bodies(Rp.Source{rs, Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))}), 8n)),
+          Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(ds)), Nms.n5256()))):
+  +sf = Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds)))
   +base = Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{}))
-  +pb = Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds))), base)
+  +pb = Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds))), base)
   +hp = parts.both(ds, hs, base, 8n,
-    Li.lin([Pg.Form.size.defs(ds)], Nil{}, Li.Ex.k{128n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.k{5256n}}, {==}, {==}),
+    Li.lin([Pg.Form.size.defs(ds)], Nil{}, Li.Ex.k{Nms.n128()}, Li.Ex.add{Li.Ex.mul{Nms.n64(), Li.Ex.v{0n}}, Li.Ex.k{Nms.n5256()}}, {==}, {==}),
     +a0 => ha0 => base.top.le(rs, ds, a0, hrst, ha0))
   +el_pb = K.p2.fst({St.Bodies.len(pb) == Nat.add(Homes.w(ds, hs, Bd.Defs.of(ds)), St.Bodies.len(base)) : Nat},
-    Le(Nat.mul(16n, Lk.Bodies.top(pb, 8n)), Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 5256n)), hp)
+    Le(Nat.mul(Nms.n16(), Lk.Bodies.top(pb, 8n)), Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(ds)), Nms.n5256())), hp)
   +ht_pb = K.p2.snd({St.Bodies.len(pb) == Nat.add(Homes.w(ds, hs, Bd.Defs.of(ds)), St.Bodies.len(base)) : Nat},
-    Le(Nat.mul(16n, Lk.Bodies.top(pb, 8n)), Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 5256n)), hp)
+    Le(Nat.mul(Nms.n16(), Lk.Bodies.top(pb, 8n)), Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(ds)), Nms.n5256())), hp)
   +hstart = start.both(ds)
-  +hsw = K.p2.fst(Le(St.Bodies.len(Ls.Funs.bodies(sf, Nil{})), 500n), Le(Lk.Bodies.top(Ls.Funs.bodies(sf, Nil{}), 0n), 16n), hstart)
+  +hsw = K.p2.fst(Le(St.Bodies.len(Ls.Funs.bodies(sf, Nil{})), Nms.n500()), Le(Lk.Bodies.top(Ls.Funs.bodies(sf, Nil{}), 0n), Nms.n16()), hstart)
   +el_base : {St.Bodies.len(base) == Nat.add(St.Bodies.len(Ls.Funs.bodies(rs, Nil{})), St.Bodies.len(Ls.Funs.bodies(sf, Nil{}))) : Nat} =
     funs.bodies.len(rs, Ls.Funs.bodies(sf, Nil{}))
-  +hb_le : Le(St.Bodies.len(base), 50500n) =
-    (%Equal.sym(Nat, St.Bodies.len(base), Nat.add(St.Bodies.len(Ls.Funs.bodies(rs, Nil{})), St.Bodies.len(Ls.Funs.bodies(sf, Nil{}))), el_base) : Le(_, 50500n);
-     +h50k : Le(Nat.add(50000n, 500n), 50500n) =
-       (%Equal.sym(Nat, U32.to_nat(50500), Nat.add(50000n, 500n), {==}) : Le(_, 50500n);
-        %Equal.sym(Nat, U32.to_nat(50500), 50500n, {==}) : Le(U32.to_nat(50500), _);
+  +hb_le : Le(St.Bodies.len(base), Nms.n50500()) =
+    (%Equal.sym(Nat, St.Bodies.len(base), Nat.add(St.Bodies.len(Ls.Funs.bodies(rs, Nil{})), St.Bodies.len(Ls.Funs.bodies(sf, Nil{}))), el_base) : Le(_, Nms.n50500());
+     +h50k : Le(Nat.add(Nms.n50000(), Nms.n500()), Nms.n50500()) =
+       (%Equal.sym(Nat, U32.to_nat(50500), Nat.add(Nms.n50000(), Nms.n500()), {==}) : Le(_, Nms.n50500());
+        %Equal.sym(Nat, U32.to_nat(50500), Nms.n50500(), {==}) : Le(U32.to_nat(50500), _);
         Q.le.nat(50500, 50500, {==}))
-     Li.lin([St.Bodies.len(Ls.Funs.bodies(rs, Nil{})), St.Bodies.len(Ls.Funs.bodies(sf, Nil{})), 50000n, 50500n],
-       [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{500n}},
-        Li.Hy{1n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{500n}}, Li.Ex.v{3n}}],
+     Li.lin([St.Bodies.len(Ls.Funs.bodies(rs, Nil{})), St.Bodies.len(Ls.Funs.bodies(sf, Nil{})), Nms.n50000(), Nms.n50500()],
+       [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{Nms.n500()}},
+        Li.Hy{1n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nms.n500()}}, Li.Ex.v{3n}}],
        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{3n}, {==}, (hrsw, (hsw, (h50k, {==})))))
-  +hw_le : Le(Homes.w(ds, hs, Bd.Defs.of(ds)), Nat.mul(256n, Pg.Form.size.defs(ds))) =
-    K.le.trans(Homes.w(ds, hs, Bd.Defs.of(ds)), Defs.w(ds, ds), Nat.mul(256n, Pg.Form.size.defs(ds)),
+  +hw_le : Le(Homes.w(ds, hs, Bd.Defs.of(ds)), Nat.mul(Nms.n256(), Pg.Form.size.defs(ds))) =
+    K.le.trans(Homes.w(ds, hs, Bd.Defs.of(ds)), Defs.w(ds, ds), Nat.mul(Nms.n256(), Pg.Form.size.defs(ds)),
       homes.w.le(ds, ds, hs, once), defs.w.le(ds, ds))
   (source.len.combine(b_boot, b_turn, pb, Homes.w(ds, hs, Bd.Defs.of(ds)), St.Bodies.len(base), Pg.Form.size.defs(ds),
      hboot, hturn, el_pb, hw_le, hb_le),
@@ -6585,10 +6587,10 @@ def source.len.top(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +
   +once: {Bp.Homes.are_once(hs) == True{} : Bool}) ->
   K.P2(Le(Nat.add(St.Bodies.len(Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
             Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
-              Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}}), 5n),
-          Nat.add(60000n, Nat.mul(256n, Pg.Form.size.defs(ds)))),
-       Le(Nat.mul(16n, Lk.Bodies.top(Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))}), 8n)),
-          Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 5256n))):
+              Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))})}}), 5n),
+          Nat.add(Nms.n60000(), Nat.mul(Nms.n256(), Pg.Form.size.defs(ds)))),
+       Le(Nat.mul(Nms.n16(), Lk.Bodies.top(Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))}), 8n)),
+          Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(ds)), Nms.n5256()))):
   source.len.top.of(Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
     Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Rt.Runtime.funs.of(y), ds, hs, once,
     boot.len.le(r0, r1, r2, r3, r4, r5, r6, pages), turn.len.le(), rt.len.le(y), rt.top.le(y))
@@ -6604,18 +6606,18 @@ def le.false.gt(a: Nat, b: Nat, h: {Nat.is_le(a, b) == False{} : Bool}) -> Le(1n
     case 1n+p 1n+q e:
       le.false.gt(p, q, e)
 
-def cancel16.le.if(c: Bool, +a: Nat, +b: Nat, ec: {Nat.is_le(a, b) == c : Bool}, h: Le(Nat.mul(16n, a), Nat.mul(16n, b))) -> Le(a, b):
+def cancel16.le.if(c: Bool, +a: Nat, +b: Nat, ec: {Nat.is_le(a, b) == c : Bool}, h: Le(Nat.mul(Nms.n16(), a), Nat.mul(Nms.n16(), b))) -> Le(a, b):
   match c ec:
     case True{} e:
       e
     case False{} e:
       K.ff(Le(a, b),
         Li.lin([a, b],
-          [Li.Hy{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{0n}},
-           Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.mul{16n, Li.Ex.v{1n}}}],
-          Li.Ex.k{16n}, Li.Ex.k{0n}, {==}, (le.false.gt(a, b, e), (h, {==}))))
+          [Li.Hy{Nms.n16(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{0n}},
+           Li.Hy{1n, Li.Ex.mul{Nms.n16(), Li.Ex.v{0n}}, Li.Ex.mul{Nms.n16(), Li.Ex.v{1n}}}],
+          Li.Ex.k{Nms.n16()}, Li.Ex.k{0n}, {==}, (le.false.gt(a, b, e), (h, {==}))))
 
-def cancel16.le(+a: Nat, +b: Nat, h: Le(Nat.mul(16n, a), Nat.mul(16n, b))) -> Le(a, b):
+def cancel16.le(+a: Nat, +b: Nat, h: Le(Nat.mul(Nms.n16(), a), Nat.mul(Nms.n16(), b))) -> Le(a, b):
   cancel16.le.if(Nat.is_le(a, b), a, b, {==}, h)
 
 def mul.le.r(k: Nat, +a: Nat, +b: Nat, +h: Le(a, b)) -> Le(Nat.mul(k, a), Nat.mul(k, b)):
@@ -6630,40 +6632,40 @@ def mul.le.r(k: Nat, +a: Nat, +b: Nat, +h: Le(a, b)) -> Le(Nat.mul(k, a), Nat.mu
 
 def len.fit.of(+s: Nat, +x: Nat, +b: U32, +c: U32, +a: U32, +d: U32, +lim: U32,
   hs: Le(s, U32.to_nat(b)),
-  hx: Le(x, Nat.add(60000n, Nat.mul(256n, s))),
-  ea: {U32.to_nat(a) == 60000n : Nat},
-  hmul: {Nat.mul(256n, U32.to_nat(b)) == U32.to_nat(c) : Nat},
+  hx: Le(x, Nat.add(Nms.n60000(), Nat.mul(Nms.n256(), s))),
+  ea: {U32.to_nat(a) == Nms.n60000() : Nat},
+  hmul: {Nat.mul(Nms.n256(), U32.to_nat(b)) == U32.to_nat(c) : Nat},
   hadd: {Nat.add(U32.to_nat(a), U32.to_nat(c)) == U32.to_nat(d) : Nat},
   hle: {U32.is_le(d, lim) == True{} : Bool}) ->
   Le(x, U32.to_nat(lim)):
-  +hd : Le(Nat.add(60000n, Nat.mul(256n, U32.to_nat(b))), U32.to_nat(d)) =
-    %ea : Le(Nat.add(_, Nat.mul(256n, U32.to_nat(b))), U32.to_nat(d))
-    %Equal.sym(Nat, Nat.mul(256n, U32.to_nat(b)), U32.to_nat(c), hmul) : Le(Nat.add(U32.to_nat(a), _), U32.to_nat(d))
+  +hd : Le(Nat.add(Nms.n60000(), Nat.mul(Nms.n256(), U32.to_nat(b))), U32.to_nat(d)) =
+    %ea : Le(Nat.add(_, Nat.mul(Nms.n256(), U32.to_nat(b))), U32.to_nat(d))
+    %Equal.sym(Nat, Nat.mul(Nms.n256(), U32.to_nat(b)), U32.to_nat(c), hmul) : Le(Nat.add(U32.to_nat(a), _), U32.to_nat(d))
     Li.eq.le(Nat.add(U32.to_nat(a), U32.to_nat(c)), U32.to_nat(d), hadd)
-  +h1 = add.le.r(60000n, Nat.mul(256n, s), Nat.mul(256n, U32.to_nat(b)), mul.le.r(256n, s, U32.to_nat(b), hs))
-  +h2 = K.le.trans(x, Nat.add(60000n, Nat.mul(256n, s)), Nat.add(60000n, Nat.mul(256n, U32.to_nat(b))), hx, h1)
-  +h3 = K.le.trans(x, Nat.add(60000n, Nat.mul(256n, U32.to_nat(b))), U32.to_nat(d), h2, hd)
+  +h1 = add.le.r(Nms.n60000(), Nat.mul(Nms.n256(), s), Nat.mul(Nms.n256(), U32.to_nat(b)), mul.le.r(Nms.n256(), s, U32.to_nat(b), hs))
+  +h2 = K.le.trans(x, Nat.add(Nms.n60000(), Nat.mul(Nms.n256(), s)), Nat.add(Nms.n60000(), Nat.mul(Nms.n256(), U32.to_nat(b))), hx, h1)
+  +h3 = K.le.trans(x, Nat.add(Nms.n60000(), Nat.mul(Nms.n256(), U32.to_nat(b))), U32.to_nat(d), h2, hd)
   K.le.trans(x, U32.to_nat(d), U32.to_nat(lim), h3, Q.le.nat(d, lim, hle))
 
 def top.fit.of(+s: Nat, +t: Nat, +b: U32, +c: U32, +a: U32, +d: U32, +e: U32, +cap: U32,
   hs: Le(s, U32.to_nat(b)),
-  ht: Le(Nat.mul(16n, t), Nat.add(Nat.mul(64n, s), 5256n)),
-  ea: {U32.to_nat(a) == 5256n : Nat},
-  hmul1: {Nat.mul(64n, U32.to_nat(b)) == U32.to_nat(c) : Nat},
+  ht: Le(Nat.mul(Nms.n16(), t), Nat.add(Nat.mul(Nms.n64(), s), Nms.n5256())),
+  ea: {U32.to_nat(a) == Nms.n5256() : Nat},
+  hmul1: {Nat.mul(Nms.n64(), U32.to_nat(b)) == U32.to_nat(c) : Nat},
   hadd: {Nat.add(U32.to_nat(c), U32.to_nat(a)) == U32.to_nat(d) : Nat},
-  hmul2: {Nat.mul(16n, U32.to_nat(cap)) == U32.to_nat(e) : Nat},
+  hmul2: {Nat.mul(Nms.n16(), U32.to_nat(cap)) == U32.to_nat(e) : Nat},
   hle: {U32.is_le(d, e) == True{} : Bool}) ->
   Le(t, U32.to_nat(cap)):
-  +hd : Le(Nat.add(Nat.mul(64n, U32.to_nat(b)), 5256n), U32.to_nat(d)) =
-    %ea : Le(Nat.add(Nat.mul(64n, U32.to_nat(b)), _), U32.to_nat(d))
-    %Equal.sym(Nat, Nat.mul(64n, U32.to_nat(b)), U32.to_nat(c), hmul1) : Le(Nat.add(_, U32.to_nat(a)), U32.to_nat(d))
+  +hd : Le(Nat.add(Nat.mul(Nms.n64(), U32.to_nat(b)), Nms.n5256()), U32.to_nat(d)) =
+    %ea : Le(Nat.add(Nat.mul(Nms.n64(), U32.to_nat(b)), _), U32.to_nat(d))
+    %Equal.sym(Nat, Nat.mul(Nms.n64(), U32.to_nat(b)), U32.to_nat(c), hmul1) : Le(Nat.add(_, U32.to_nat(a)), U32.to_nat(d))
     Li.eq.le(Nat.add(U32.to_nat(c), U32.to_nat(a)), U32.to_nat(d), hadd)
-  +h1 = add.le.l(Nat.mul(64n, s), Nat.mul(64n, U32.to_nat(b)), 5256n, mul.le.r(64n, s, U32.to_nat(b), hs))
-  +h2 = K.le.trans(Nat.mul(16n, t), Nat.add(Nat.mul(64n, s), 5256n), Nat.add(Nat.mul(64n, U32.to_nat(b)), 5256n), ht, h1)
-  +h3 = K.le.trans(Nat.mul(16n, t), Nat.add(Nat.mul(64n, U32.to_nat(b)), 5256n), U32.to_nat(d), h2, hd)
-  +h16 : Le(Nat.mul(16n, t), Nat.mul(16n, U32.to_nat(cap))) =
-    %Equal.sym(Nat, Nat.mul(16n, U32.to_nat(cap)), U32.to_nat(e), hmul2) : Le(Nat.mul(16n, t), _)
-    K.le.trans(Nat.mul(16n, t), U32.to_nat(d), U32.to_nat(e), h3, Q.le.nat(d, e, hle))
+  +h1 = add.le.l(Nat.mul(Nms.n64(), s), Nat.mul(Nms.n64(), U32.to_nat(b)), Nms.n5256(), mul.le.r(Nms.n64(), s, U32.to_nat(b), hs))
+  +h2 = K.le.trans(Nat.mul(Nms.n16(), t), Nat.add(Nat.mul(Nms.n64(), s), Nms.n5256()), Nat.add(Nat.mul(Nms.n64(), U32.to_nat(b)), Nms.n5256()), ht, h1)
+  +h3 = K.le.trans(Nat.mul(Nms.n16(), t), Nat.add(Nat.mul(Nms.n64(), U32.to_nat(b)), Nms.n5256()), U32.to_nat(d), h2, hd)
+  +h16 : Le(Nat.mul(Nms.n16(), t), Nat.mul(Nms.n16(), U32.to_nat(cap))) =
+    %Equal.sym(Nat, Nat.mul(Nms.n16(), U32.to_nat(cap)), U32.to_nat(e), hmul2) : Le(Nat.mul(Nms.n16(), t), _)
+    K.le.trans(Nat.mul(Nms.n16(), t), U32.to_nat(d), U32.to_nat(e), h3, Q.le.nat(d, e, hle))
   cancel16.le(t, U32.to_nat(cap), h16)
 
 # Section 6a: Places.distinct for plain-code programs (via Nu.DistinctKeys & Po.keys.to.places.distinct)
@@ -6782,10 +6784,10 @@ def body.funs.le(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term, +ds:
      Li.Hy{1n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
     Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{4n}}, {==}, (h1, (wait.le2(ds), (h2, {==}))))
 
-def fun.args.len.le(+d: Bool, r: Maybe<&2, List<&2, Bool>>) -> Le(List.length(&2, Bool, Fc.Flags.first(d, r)), 19n):
+def fun.args.len.le(+d: Bool, r: Maybe<&2, List<&2, Bool>>) -> Le(List.length(&2, Bool, Fc.Flags.first(d, r)), Nms.n19()):
   match r:
     case Some{Con{_, +ds}}:
-      K.p2.fst(Le(List.length(&2, Bool, Fc.Flags.take(18n, ds)), 18n), Le(List.length(&2, Bool, Fc.Flags.take(18n, ds)), List.length(&2, Bool, ds)), take.few(18n, ds))
+      K.p2.fst(Le(List.length(&2, Bool, Fc.Flags.take(Nms.n18(), ds)), Nms.n18()), Le(List.length(&2, Bool, Fc.Flags.take(Nms.n18(), ds)), List.length(&2, Bool, ds)), take.few(Nms.n18(), ds))
     case Some{Nil{}}:
       {==}
     case None{}:
@@ -6793,7 +6795,7 @@ def fun.args.len.le(+d: Bool, r: Maybe<&2, List<&2, Bool>>) -> Le(List.length(&2
 
 def fun.side.len.le(s: Nt.Side, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term, +g: Nat) ->
   Le(List.length(&2, Fl.Block, Pl.Side.blocks(s, ns, Fc.Def.args(True{}, v), Who.Def.with(fd, Nv.Def.code.of(Nv.Sig.fun{g}, sg, k, v)))),
-     Nat.add(19n, Pg.Form.size.term(v))):
+     Nat.add(Nms.n19(), Pg.Form.size.term(v))):
   match s:
     case Nt.Side.call{}:
       +dead = Nv.Term.is_dead_fun(v)
@@ -6802,8 +6804,8 @@ def fun.side.len.le(s: Nt.Side, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc
       +w : Cd0.Code = Cd0.Code.cut{[Cd0.Atom.nil{}, Cd0.Atom.loc{0n}, Cd0.Atom.loc{0n}], Who.Code.with(fd, c0)}
       +dw : Cd0.Def = Cd0.Def.fun{k, dead, w}
       %Equal.sym(Cd0.Def, Who.Def.with(fd, Nv.Def.code.of(Nv.Sig.fun{g}, sg, k, v)), dw, Plb.def.with.fun(fd, k, dead, c0)) :
-        Le(List.length(&2, Fl.Block, Fa.Def.call(ns, ds, _)), Nat.add(19n, Pg.Form.size.term(v)))
-      Li.lin([Pg.Form.size.term(v)], Nil{}, Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{19n}, Li.Ex.v{0n}}, {==}, {==})
+        Le(List.length(&2, Fl.Block, Fa.Def.call(ns, ds, _)), Nat.add(Nms.n19(), Pg.Form.size.term(v)))
+      Li.lin([Pg.Form.size.term(v)], Nil{}, Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{Nms.n19()}, Li.Ex.v{0n}}, {==}, {==})
     case Nt.Side.value{}:
       +dead = Nv.Term.is_dead_fun(v)
       +ds = Fc.Def.args(True{}, v)
@@ -6811,74 +6813,74 @@ def fun.side.len.le(s: Nt.Side, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc
       +w : Cd0.Code = Cd0.Code.cut{[Cd0.Atom.nil{}, Cd0.Atom.loc{0n}, Cd0.Atom.loc{0n}], Who.Code.with(fd, c0)}
       +dw : Cd0.Def = Cd0.Def.fun{k, dead, w}
       %Equal.sym(Cd0.Def, Who.Def.with(fd, Nv.Def.code.of(Nv.Sig.fun{g}, sg, k, v)), dw, Plb.def.with.fun(fd, k, dead, c0)) :
-        Le(List.length(&2, Fl.Block, Fa.Def.value(ds, _)), Nat.add(19n, Pg.Form.size.term(v)))
+        Le(List.length(&2, Fl.Block, Fa.Def.value(ds, _)), Nat.add(Nms.n19(), Pg.Form.size.term(v)))
       +el = Equal.trans(Nat, List.length(&2, Fl.Block, Fa.Vals.blocks(ds, k, 0n, ds)), Fc2.Len(Fa.Vals.blocks(ds, k, 0n, ds)), List.length(&2, Bool, ds),
         Equal.sym(Nat, Fc2.Len(Fa.Vals.blocks(ds, k, 0n, ds)), List.length(&2, Fl.Block, Fa.Vals.blocks(ds, k, 0n, ds)), fc2.len.eq(Fa.Vals.blocks(ds, k, 0n, ds))),
         Fd.value.len(ds, k, 0n, ds))
       %Equal.sym(Nat, List.length(&2, Fl.Block, Fa.Vals.blocks(ds, k, 0n, ds)), List.length(&2, Bool, ds), el) :
-        Le(_, Nat.add(19n, Pg.Form.size.term(v)))
-      Li.lin([List.length(&2, Bool, ds), Pg.Form.size.term(v)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{19n}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{19n}, Li.Ex.v{1n}}, {==}, (fun.args.len.le(dead, Fc.Term.flags(v)), {==}))
+        Le(_, Nat.add(Nms.n19(), Pg.Form.size.term(v)))
+      Li.lin([List.length(&2, Bool, ds), Pg.Form.size.term(v)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{Nms.n19()}}],
+        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n19()}, Li.Ex.v{1n}}, {==}, (fun.args.len.le(dead, Fc.Term.flags(v)), {==}))
     case Nt.Side.tree{}:
       +dead = Nv.Term.is_dead_fun(v)
       +c0 = Plb.Body(sg, k, v, [Nv.Pend.arg{False{}}])
       +w : Cd0.Code = Cd0.Code.cut{[Cd0.Atom.nil{}, Cd0.Atom.loc{0n}, Cd0.Atom.loc{0n}], Who.Code.with(fd, c0)}
       +dw : Cd0.Def = Cd0.Def.fun{k, dead, w}
       %Equal.sym(Cd0.Def, Who.Def.with(fd, Nv.Def.code.of(Nv.Sig.fun{g}, sg, k, v)), dw, Plb.def.with.fun(fd, k, dead, c0)) :
-        Le(List.length(&2, Fl.Block, Fa.Def.tree(ns, _)), Nat.add(19n, Pg.Form.size.term(v)))
+        Le(List.length(&2, Fl.Block, Fa.Def.tree(ns, _)), Nat.add(Nms.n19(), Pg.Form.size.term(v)))
       +oc = Plb.code.only.with(fd, c0, Plb.Names(v), Plb.body.only(sg, k, v, [Nv.Pend.arg{False{}}]))
       +h1 : Le(Fc2.Len(Fa.Def.tree(ns, dw)), Nat.add(4n, Ff.Code.funs(w))) =
         K.p2.snd(Fs2.Blocks.only(Fa.Def.tree(ns, dw), Plb.Names(v)), Le(Fc2.Len(Fa.Def.tree(ns, dw)), Nat.add(4n, Ff.Code.funs(w))),
           Fd.tree(ns, k, dead, w, Plb.Names(v), Plb.names.quans(v), oc))
       +h2 = body.funs.le(sg, k, v, [Nv.Pend.arg{False{}}])
-      %fc2.len.eq(Fa.Def.tree(ns, dw)) : Le(_, Nat.add(19n, Pg.Form.size.term(v)))
+      %fc2.len.eq(Fa.Def.tree(ns, dw)) : Le(_, Nat.add(Nms.n19(), Pg.Form.size.term(v)))
       Li.lin([Fc2.Len(Fa.Def.tree(ns, dw)), Ff.Code.funs(Who.Code.with(fd, c0)), Ff.Code.funs(c0), Pg.Form.size.term(v)],
         [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{1n}}},
          Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}},
          Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{19n}, Li.Ex.v{3n}}, {==},
+        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n19()}, Li.Ex.v{3n}}, {==},
         (h1, (Li.eq.le(Ff.Code.funs(Who.Code.with(fd, c0)), Ff.Code.funs(c0), code.funs.with(fd, c0)), (h2, {==}))))
 
 def run.side.len.le(s: Nt.Side, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term) ->
   Le(List.length(&2, Fl.Block, Pl.Side.blocks(s, ns, Fc.Def.args(False{}, v), Who.Def.with(fd, Nv.Def.code.of(Nv.Sig.run{}, sg, k, v)))),
-     Nat.add(19n, Pg.Form.size.term(v))):
+     Nat.add(Nms.n19(), Pg.Form.size.term(v))):
   match s:
     case Nt.Side.call{}:
       +c0 = Plb.Body(sg, k, v, Nil{})
       +w : Cd0.Code = Cd0.Code.cut{[Cd0.Atom.nil{}, Cd0.Atom.nil{}, Cd0.Atom.nil{}], Who.Code.with(fd, c0)}
       +dw : Cd0.Def = Cd0.Def.run{k, w}
       %Equal.sym(Cd0.Def, Who.Def.with(fd, Nv.Def.code.of(Nv.Sig.run{}, sg, k, v)), dw, Plb.def.with.run(fd, k, c0)) :
-        Le(List.length(&2, Fl.Block, Fa.Def.call(ns, Nil{}, _)), Nat.add(19n, Pg.Form.size.term(v)))
+        Le(List.length(&2, Fl.Block, Fa.Def.call(ns, Nil{}, _)), Nat.add(Nms.n19(), Pg.Form.size.term(v)))
       +oc = Plb.code.only.with(fd, c0, Plb.Names(v), Plb.body.only(sg, k, v, Nil{}))
       +h1 : Le(Fc2.Len(Fa.Def.call(ns, Nil{}, dw)), 1n+Ff.Code.funs(w)) =
         K.p2.snd(Fs2.Blocks.only(Fa.Def.call(ns, Nil{}, dw), Plb.Names(v)), Le(Fc2.Len(Fa.Def.call(ns, Nil{}, dw)), 1n+Ff.Code.funs(w)),
           Fd.run(ns, k, w, Plb.Names(v), oc))
       +h2 = body.funs.le(sg, k, v, Nil{})
-      %fc2.len.eq(Fa.Def.call(ns, Nil{}, dw)) : Le(_, Nat.add(19n, Pg.Form.size.term(v)))
+      %fc2.len.eq(Fa.Def.call(ns, Nil{}, dw)) : Le(_, Nat.add(Nms.n19(), Pg.Form.size.term(v)))
       Li.lin([Fc2.Len(Fa.Def.call(ns, Nil{}, dw)), Ff.Code.funs(Who.Code.with(fd, c0)), Ff.Code.funs(c0), Pg.Form.size.term(v)],
         [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}},
          Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}},
          Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{19n}, Li.Ex.v{3n}}, {==},
+        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n19()}, Li.Ex.v{3n}}, {==},
         (h1, (Li.eq.le(Ff.Code.funs(Who.Code.with(fd, c0)), Ff.Code.funs(c0), code.funs.with(fd, c0)), (h2, {==}))))
     case Nt.Side.value{}:
       +c0 = Plb.Body(sg, k, v, Nil{})
       +w : Cd0.Code = Cd0.Code.cut{[Cd0.Atom.nil{}, Cd0.Atom.nil{}, Cd0.Atom.nil{}], Who.Code.with(fd, c0)}
       +dw : Cd0.Def = Cd0.Def.run{k, w}
       %Equal.sym(Cd0.Def, Who.Def.with(fd, Nv.Def.code.of(Nv.Sig.run{}, sg, k, v)), dw, Plb.def.with.run(fd, k, c0)) :
-        Le(List.length(&2, Fl.Block, Fa.Def.value(Nil{}, _)), Nat.add(19n, Pg.Form.size.term(v)))
+        Le(List.length(&2, Fl.Block, Fa.Def.value(Nil{}, _)), Nat.add(Nms.n19(), Pg.Form.size.term(v)))
       {==}
     case Nt.Side.tree{}:
       +c0 = Plb.Body(sg, k, v, Nil{})
       +w : Cd0.Code = Cd0.Code.cut{[Cd0.Atom.nil{}, Cd0.Atom.nil{}, Cd0.Atom.nil{}], Who.Code.with(fd, c0)}
       +dw : Cd0.Def = Cd0.Def.run{k, w}
       %Equal.sym(Cd0.Def, Who.Def.with(fd, Nv.Def.code.of(Nv.Sig.run{}, sg, k, v)), dw, Plb.def.with.run(fd, k, c0)) :
-        Le(List.length(&2, Fl.Block, Fa.Def.tree(ns, _)), Nat.add(19n, Pg.Form.size.term(v)))
+        Le(List.length(&2, Fl.Block, Fa.Def.tree(ns, _)), Nat.add(Nms.n19(), Pg.Form.size.term(v)))
       {==}
 
 def def.blocks.len.of(takes: Bool, a: Maybe<&2, Nat>, +s: Nt.Side, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term) ->
   Le(List.length(&2, Fl.Block, Pl.Side.blocks(s, ns, Fc.Def.args(takes, v), Who.Def.with(fd, Nv.Def.code.of(Nv.Sig.of(takes, a), sg, k, v)))),
-     Nat.add(19n, Pg.Form.size.term(v))):
+     Nat.add(Nms.n19(), Pg.Form.size.term(v))):
   match takes a:
     case True{} Some{1n+(+m)}:
       fun.side.len.le(s, fd, sg, ns, k, v, Nat.min(1n+m, Nv.Sig.limit()))
@@ -6890,7 +6892,7 @@ def def.blocks.len.of(takes: Bool, a: Maybe<&2, Nat>, +s: Nt.Side, +fd: Bool, +s
       run.side.len.le(s, fd, sg, ns, k, v)
 
 def def.blocks.len.le(+all: List<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +v: Bk.Term) ->
-  Le(List.length(&2, Fl.Block, Def.blocks.plain(all, s, Cf.core(k, v))), Nat.add(19n, Pg.Form.size.term(v))):
+  Le(List.length(&2, Fl.Block, Def.blocks.plain(all, s, Cf.core(k, v))), Nat.add(Nms.n19(), Pg.Form.size.term(v))):
   def.blocks.len.of(Nv.Term.is_fun(v), Nv.Term.arity(v), s, Bw.Book.found(all), Nv.Sigs.of(all), Tab(s, all, k, v), k, v)
 
 # DistinctKeys over Nt.Fun.are_of lists and full All(regs, bs)
@@ -6965,7 +6967,7 @@ def home.fn.idx(h: Nt.Home, +u: Nat) -> {FnIdx(Nt.Home.fn(h, u)) == u : Nat}:
     case Nt.Home.def{_, _}:
       {==}
 
-def home.fn.valid(h: Nt.Home, +u: Nat, hf: {N.fits(24n, u) == True{} : Bool}) -> {Nu.Fn.valid(Nt.Home.fn(h, u)) == True{} : Bool}:
+def home.fn.valid(h: Nt.Home, +u: Nat, hf: {N.fits(Nms.n24(), u) == True{} : Bool}) -> {Nu.Fn.valid(Nt.Home.fn(h, u)) == True{} : Bool}:
   match h:
     case Nt.Home.rt{}:
       hf
@@ -6984,7 +6986,7 @@ def key_absent.of.home(bs: List<&2, Cd.Body>, +f: Nt.Fn,
        key_absent.of.home(rest, f, hfv, hv_r, ha_r))
 
 def key_absent.of.rt_lt(bs: List<&2, Cd.Body>, +u: Nat, +bound: Nat,
-  +hfv: {N.fits(24n, u) == True{} : Bool}, +hle: Le(bound, u),
+  +hfv: {N.fits(Nms.n24(), u) == True{} : Bool}, +hle: Le(bound, u),
   hv: AllValid(bs), hrt: RtLt(bs, bound)) -> Nu.KeyAbsent(bs, Lk.Fn.key(Nt.Fn.rt{u})):
   match bs hv hrt:
     case Nil{} _ _:
@@ -7000,7 +7002,7 @@ def key_absent.of.rt_lt(bs: List<&2, Cd.Body>, +u: Nat, +bound: Nat,
        key_absent.of.rt_lt(rest, u, bound, hfv, hle, hv_r, hrt_r))
 
 def key_absent.of.rt_ge(bs: List<&2, Cd.Body>, +u: Nat, +bound: Nat,
-  +hfv: {N.fits(24n, u) == True{} : Bool}, +hlt: {Nat.is_lt(u, bound) == True{} : Bool},
+  +hfv: {N.fits(Nms.n24(), u) == True{} : Bool}, +hlt: {Nat.is_lt(u, bound) == True{} : Bool},
   hv: AllValid(bs), hrt: RtGe(bs, bound)) -> Nu.KeyAbsent(bs, Lk.Fn.key(Nt.Fn.rt{u})):
   match bs hv hrt:
     case Nil{} _ _:
@@ -7081,8 +7083,8 @@ def fun.head.eq(f: Nt.Fun, +rest: List<&2, Nt.Fun>, +h: Nt.Home, +u: Nat,
 def funs.are_of.key_absent_lt(fs: List<&2, Nt.Fun>, +h: Nt.Home, +u0: Nat, +u1: Nat, +lim: Nat, +base: List<&2, Cd.Body>,
   +hof: {Nt.Fun.are_of(fs, h, u1) == True{} : Bool},
   +hlt: {Nat.is_lt(u0, u1) == True{} : Bool},
-  +hfit_u0: {N.fits(24n, u0) == True{} : Bool},
-  +hfit_lim: {N.fits(24n, lim) == True{} : Bool},
+  +hfit_u0: {N.fits(Nms.n24(), u0) == True{} : Bool},
+  +hfit_lim: {N.fits(Nms.n24(), lim) == True{} : Bool},
   +hbound: Le(Nat.add(u1, List.length(&2, Nt.Fun, fs)), lim),
   hbase: Nu.KeyAbsent(base, Lk.Fn.key(Nt.Home.fn(h, u0)))) ->
   Nu.KeyAbsent(Ls.Funs.bodies(fs, base), Lk.Fn.key(Nt.Home.fn(h, u0))):
@@ -7093,8 +7095,8 @@ def funs.are_of.key_absent_lt(fs: List<&2, Nt.Fun>, +h: Nt.Home, +u0: Nat, +u1: 
       +hh = fun.head.eq(f, rest, h, u1, h0)
       +heq_fn = K.p2.fst({Fun.fn(f) == Nt.Home.fn(h, u1) : Nt.Fn}, {Nt.Fun.are_of(rest, h, 1n+u1) == True{} : Bool}, hh)
       +hr = K.p2.snd({Fun.fn(f) == Nt.Home.fn(h, u1) : Nt.Fn}, {Nt.Fun.are_of(rest, h, 1n+u1) == True{} : Bool}, hh)
-      +hfit_u1 : {N.fits(24n, u1) == True{} : Bool} =
-        N.fits.le(24n, u1, lim,
+      +hfit_u1 : {N.fits(Nms.n24(), u1) == True{} : Bool} =
+        N.fits.le(Nms.n24(), u1, lim,
           Li.lin([u1, List.length(&2, Nt.Fun, rest), lim], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}],
             Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (hb0, {==})), hfit_lim)
       +ef : {Body.fn(Cd.Fun.body(f)) == Nt.Home.fn(h, u1) : Nt.Fn} =
@@ -7112,7 +7114,7 @@ def funs.are_of.key_absent_lt(fs: List<&2, Nt.Fun>, +h: Nt.Home, +u0: Nat, +u1: 
 
 def funs.are_of.distinct.home(fs: List<&2, Nt.Fun>, +h: Nt.Home, +u0: Nat, +lim: Nat, +base: List<&2, Cd.Body>,
   +hof: {Nt.Fun.are_of(fs, h, u0) == True{} : Bool},
-  +hfit_lim: {N.fits(24n, lim) == True{} : Bool},
+  +hfit_lim: {N.fits(Nms.n24(), lim) == True{} : Bool},
   +hbound: Le(Nat.add(u0, List.length(&2, Nt.Fun, fs)), lim),
   hdk: Nu.DistinctKeys(base),
   +hv: AllValid(base),
@@ -7125,8 +7127,8 @@ def funs.are_of.distinct.home(fs: List<&2, Nt.Fun>, +h: Nt.Home, +u0: Nat, +lim:
       +hh = fun.head.eq(f, rest, h, u0, h0)
       +heq_fn = K.p2.fst({Fun.fn(f) == Nt.Home.fn(h, u0) : Nt.Fn}, {Nt.Fun.are_of(rest, h, 1n+u0) == True{} : Bool}, hh)
       +hr = K.p2.snd({Fun.fn(f) == Nt.Home.fn(h, u0) : Nt.Fn}, {Nt.Fun.are_of(rest, h, 1n+u0) == True{} : Bool}, hh)
-      +hfit_u0 : {N.fits(24n, u0) == True{} : Bool} =
-        N.fits.le(24n, u0, lim,
+      +hfit_u0 : {N.fits(Nms.n24(), u0) == True{} : Bool} =
+        N.fits.le(Nms.n24(), u0, lim,
           Li.lin([u0, List.length(&2, Nt.Fun, rest), lim], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}],
             Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (hb0, {==})), hfit_lim)
       +hb1 : Le(Nat.add(1n+u0, List.length(&2, Nt.Fun, rest)), lim) =
@@ -7146,7 +7148,7 @@ def funs.are_of.distinct.home(fs: List<&2, Nt.Fun>, +h: Nt.Home, +u0: Nat, +lim:
 
 def funs.are_of.distinct.rt_ge(fs: List<&2, Nt.Fun>, +u0: Nat, +lim: Nat, +base: List<&2, Cd.Body>,
   +hof: {Nt.Fun.are_of(fs, Nt.Home.rt{}, u0) == True{} : Bool},
-  +hfit_lim: {N.fits(24n, lim) == True{} : Bool},
+  +hfit_lim: {N.fits(Nms.n24(), lim) == True{} : Bool},
   +hbound: Le(Nat.add(u0, List.length(&2, Nt.Fun, fs)), lim),
   hdk: Nu.DistinctKeys(base),
   +hv: AllValid(base),
@@ -7159,8 +7161,8 @@ def funs.are_of.distinct.rt_ge(fs: List<&2, Nt.Fun>, +u0: Nat, +lim: Nat, +base:
       +hh = fun.head.eq(f, rest, Nt.Home.rt{}, u0, h0)
       +heq_fn = K.p2.fst({Fun.fn(f) == Nt.Fn.rt{u0} : Nt.Fn}, {Nt.Fun.are_of(rest, Nt.Home.rt{}, 1n+u0) == True{} : Bool}, hh)
       +hr = K.p2.snd({Fun.fn(f) == Nt.Fn.rt{u0} : Nt.Fn}, {Nt.Fun.are_of(rest, Nt.Home.rt{}, 1n+u0) == True{} : Bool}, hh)
-      +hfit_u0 : {N.fits(24n, u0) == True{} : Bool} =
-        N.fits.le(24n, u0, lim,
+      +hfit_u0 : {N.fits(Nms.n24(), u0) == True{} : Bool} =
+        N.fits.le(Nms.n24(), u0, lim,
           Li.lin([u0, List.length(&2, Nt.Fun, rest), lim], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}],
             Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (hb0, {==})), hfit_lim)
       +hb1 : Le(Nat.add(1n+u0, List.length(&2, Nt.Fun, rest)), lim) =
@@ -7254,12 +7256,12 @@ def funs.are_of.rt_lt.def(fs: List<&2, Nt.Fun>, +s: Nt.Side, +k: List<&2, Word(8
 def rt.are_of(+y: Rt.Layout) -> {Nt.Fun.are_of(Rt.Runtime.funs.of(y), Nt.Home.rt{}, 0n) == True{} : Bool}:
   {==}
 
-def rt.len(+y: Rt.Layout) -> {List.length(&2, Nt.Fun, Rt.Runtime.funs.of(y)) == 127n : Nat}:
+def rt.len(+y: Rt.Layout) -> {List.length(&2, Nt.Fun, Rt.Runtime.funs.of(y)) == Nms.n127() : Nat}:
   {==}
 
 def start.are_of.of(g: Maybe<&2, Nv.Sig>, +ns: Nm.Trie<Fc.Info>) ->
-  K.P2({Nt.Fun.are_of(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), Nt.Home.rt{}, 127n) == True{} : Bool},
-       {List.length(&2, Nt.Fun, Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}}))) == 2n : Nat}):
+  K.P2({Nt.Fun.are_of(Sl.Home.funs(~Tune.limits(), Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}})), Nt.Home.rt{}, Nms.n127()) == True{} : Bool},
+       {List.length(&2, Nt.Fun, Sl.Home.funs(~Tune.limits(), Fa.Start.flat(Rt.Rt.start(), ns, Cd0.Code.push{Cd0.Code.app{False{}, Cd0.Atom.loc{1n}, Cd0.Atom.loc{0n}}, [Cd0.Atom.loc{0n}], Cd0.Code.cut{[Cd0.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}}))) == 2n : Nat}):
   match g:
     case Some{Nv.Sig.fun{_}}:
       ({==}, {==})
@@ -7269,77 +7271,77 @@ def start.are_of.of(g: Maybe<&2, Nv.Sig>, +ns: Nm.Trie<Fc.Info>) ->
       ({==}, {==})
 
 def start.are_of(+ds: List<&2, Bk.Def>) ->
-  K.P2({Nt.Fun.are_of(Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Nt.Home.rt{}, 127n) == True{} : Bool},
-       {List.length(&2, Nt.Fun, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds)))) == 2n : Nat}):
+  K.P2({Nt.Fun.are_of(Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Nt.Home.rt{}, Nms.n127()) == True{} : Bool},
+       {List.length(&2, Nt.Fun, Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds)))) == 2n : Nat}):
   start.are_of.of(Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), Nv.Sigs.of(ds)),
-    Bd.Scope.infos(Bd.Scope.of([Pg.Program.name.main()], Bd.Known.ifaces(Bd.Known.of(0n, ds)))))
+    Bd.Scope.infos(Bd.Scope.of(~Tune.limits(), [Pg.Program.name.main()], Bd.Known.ifaces(Bd.Known.of(~Tune.limits(), 0n, ds)))))
 
 def base.distinct.of(+rs: List<&2, Nt.Fun>, +sf: List<&2, Nt.Fun>,
   +hr_of: {Nt.Fun.are_of(rs, Nt.Home.rt{}, 0n) == True{} : Bool},
-  +hr_len: {List.length(&2, Nt.Fun, rs) == 127n : Nat},
-  +hs_of: {Nt.Fun.are_of(sf, Nt.Home.rt{}, 127n) == True{} : Bool},
+  +hr_len: {List.length(&2, Nt.Fun, rs) == Nms.n127() : Nat},
+  +hs_of: {Nt.Fun.are_of(sf, Nt.Home.rt{}, Nms.n127()) == True{} : Bool},
   +hs_len: {List.length(&2, Nt.Fun, sf) == 2n : Nat}) ->
   K.P2(Nu.DistinctKeys(Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{}))),
     K.P2(AllValid(Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{}))),
-      RtLt(Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{})), 129n))):
+      RtLt(Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{})), Nms.n129()))):
   +s_bs = Ls.Funs.bodies(sf, Nil{})
-  +hs_le : Le(Nat.add(127n, List.length(&2, Nt.Fun, sf)), 129n) =
-    (%Equal.sym(Nat, List.length(&2, Nt.Fun, sf), 2n, hs_len) : Le(Nat.add(127n, _), 129n); {==})
-  +hs_d = funs.are_of.distinct.home(sf, Nt.Home.rt{}, 127n, 129n, Nil{}, hs_of, {==}, hs_le, Unit{}, Unit{}, Unit{})
+  +hs_le : Le(Nat.add(Nms.n127(), List.length(&2, Nt.Fun, sf)), Nms.n129()) =
+    (%Equal.sym(Nat, List.length(&2, Nt.Fun, sf), 2n, hs_len) : Le(Nat.add(Nms.n127(), _), Nms.n129()); {==})
+  +hs_d = funs.are_of.distinct.home(sf, Nt.Home.rt{}, Nms.n127(), Nms.n129(), Nil{}, hs_of, {==}, hs_le, Unit{}, Unit{}, Unit{})
   +hs_dk = K.p2.fst(Nu.DistinctKeys(s_bs), AllValid(s_bs), hs_d)
   +hs_v = K.p2.snd(Nu.DistinctKeys(s_bs), AllValid(s_bs), hs_d)
-  +hs_rt = funs.are_of.rt_lt.rt(sf, 127n, 129n, Nil{}, hs_of, hs_le, Unit{})
-  +hs_ge = funs.are_of.rt_ge.rt(sf, 127n, 127n, Nil{}, hs_of, {==}, Unit{})
-  +hr_le127 : Le(Nat.add(0n, List.length(&2, Nt.Fun, rs)), 127n) =
-    (%Equal.sym(Nat, List.length(&2, Nt.Fun, rs), 127n, hr_len) : Le(_, 127n); {==})
-  +hr_le129 : Le(Nat.add(0n, List.length(&2, Nt.Fun, rs)), 129n) =
-    (%Equal.sym(Nat, List.length(&2, Nt.Fun, rs), 127n, hr_len) : Le(_, 129n); {==})
-  +hr_d = funs.are_of.distinct.rt_ge(rs, 0n, 127n, s_bs, hr_of, {==}, hr_le127, hs_dk, hs_v, hs_ge)
+  +hs_rt = funs.are_of.rt_lt.rt(sf, Nms.n127(), Nms.n129(), Nil{}, hs_of, hs_le, Unit{})
+  +hs_ge = funs.are_of.rt_ge.rt(sf, Nms.n127(), Nms.n127(), Nil{}, hs_of, {==}, Unit{})
+  +hr_le127 : Le(Nat.add(0n, List.length(&2, Nt.Fun, rs)), Nms.n127()) =
+    (%Equal.sym(Nat, List.length(&2, Nt.Fun, rs), Nms.n127(), hr_len) : Le(_, Nms.n127()); {==})
+  +hr_le129 : Le(Nat.add(0n, List.length(&2, Nt.Fun, rs)), Nms.n129()) =
+    (%Equal.sym(Nat, List.length(&2, Nt.Fun, rs), Nms.n127(), hr_len) : Le(_, Nms.n129()); {==})
+  +hr_d = funs.are_of.distinct.rt_ge(rs, 0n, Nms.n127(), s_bs, hr_of, {==}, hr_le127, hs_dk, hs_v, hs_ge)
   +hr_dk = K.p2.fst(Nu.DistinctKeys(Ls.Funs.bodies(rs, s_bs)), AllValid(Ls.Funs.bodies(rs, s_bs)), hr_d)
   +hr_v = K.p2.snd(Nu.DistinctKeys(Ls.Funs.bodies(rs, s_bs)), AllValid(Ls.Funs.bodies(rs, s_bs)), hr_d)
-  +hr_rt = funs.are_of.rt_lt.rt(rs, 0n, 129n, s_bs, hr_of, hr_le129, hs_rt)
+  +hr_rt = funs.are_of.rt_lt.rt(rs, 0n, Nms.n129(), s_bs, hr_of, hr_le129, hs_rt)
   (hr_dk, (hr_v, hr_rt))
 
 def base.home_absent.of(+rs: List<&2, Nt.Fun>, +sf: List<&2, Nt.Fun>, +s: Nt.Side, +k: List<&2, Word(8n)>,
   +hr_of: {Nt.Fun.are_of(rs, Nt.Home.rt{}, 0n) == True{} : Bool},
-  +hs_of: {Nt.Fun.are_of(sf, Nt.Home.rt{}, 127n) == True{} : Bool}) ->
+  +hs_of: {Nt.Fun.are_of(sf, Nt.Home.rt{}, Nms.n127()) == True{} : Bool}) ->
   HomeAbsent(Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{})), Nt.Home.def{s, k}):
   funs.are_of.home_absent(rs, Nt.Home.rt{}, 0n, Nt.Home.def{s, k}, Ls.Funs.bodies(sf, Nil{}), hr_of, {==},
-    funs.are_of.home_absent(sf, Nt.Home.rt{}, 127n, Nt.Home.def{s, k}, Nil{}, hs_of, {==}, Unit{}))
+    funs.are_of.home_absent(sf, Nt.Home.rt{}, Nms.n127(), Nt.Home.def{s, k}, Nil{}, hs_of, {==}, Unit{}))
 
 def parts.home_absent.step(m: Maybe<Bk.Term>, +all: List<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +rest: List<&2, Nt.Home>, +base: List<&2, Cd.Body>, +h2: Nt.Home,
   +eg: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(all)) == Cf.core.of(m, k) : Maybe<&2, Bk.Def>},
   +hne: {Nt.Home.is_eq(Nt.Home.def{s, k}, h2) == False{} : Bool},
-  hrest: HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), h2)) ->
-  HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), h2):
+  hrest: HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base), h2)) ->
+  HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base), h2):
   match m eg:
     case None{} eg0:
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(all)), None{}, eg0) :
-        HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base), h2)
+        HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base), h2)
       hrest
     case Some{+v} eg0:
       +d0 = Cf.core(k, v)
       +bs = Def.blocks.plain(all, s, d0)
-      +bs_def = Bp.Def.blocks(Bd.Known.of(0n, all), s, d0)
+      +bs_def = Bp.Def.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, all), s, d0)
       +eb = def.blocks.eq(s, all, k, v, eg0)
-      +fs = Sl.Home.funs(bs_def)
+      +fs = Sl.Home.funs(~Tune.limits(), bs_def)
       +cd = Who.Def.with(Bw.Book.found(all), Nv.Def.code(Nv.Sigs.of(all), d0))
       +ef : {fs == Sl.Blocks.each(bs) : List<&2, Nt.Fun>} =
-        Equal.trans(List<&2, Nt.Fun>, fs, Sl.Home.funs(bs), Sl.Blocks.each(bs),
-          Equal.cong(List<&2, Fl.Block>, List<&2, Nt.Fun>, z => Sl.Home.funs(z), bs_def, bs, eb),
-          Pe.side(s, Tab(s, all, k, v), Pl.Def.args(d0), cd))
+        Equal.trans(List<&2, Nt.Fun>, fs, Sl.Home.funs(~Tune.limits(), bs), Sl.Blocks.each(bs),
+          Equal.cong(List<&2, Fl.Block>, List<&2, Nt.Fun>, z => Sl.Home.funs(~Tune.limits(), z), bs_def, bs, eb),
+          Pe.side(~Tune.limits(), s, Tab(s, all, k, v), Pl.Def.args(d0), cd))
       +hof : {Nt.Fun.are_of(fs, Nt.Home.def{s, k}, 0n) == True{} : Bool} =
         (%Equal.sym(List<&2, Nt.Fun>, fs, Sl.Blocks.each(bs), ef) : {Nt.Fun.are_of(_, Nt.Home.def{s, k}, 0n) == True{} : Bool};
          blocks.each.are_of(bs, Nt.Home.def{s, k}, 0n, Who.names(Bw.Book.found(all), s, Nv.Sigs.of(all), Tab(s, all, k, v), d0)))
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(all)), Some{d0}, eg0) :
-        HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base), h2)
+        HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base), h2)
       funs.are_of.home_absent(fs, Nt.Home.def{s, k}, 0n, h2,
-        Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), hof, hne, hrest)
+        Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base), hof, hne, hrest)
 
 def parts.home_absent(+all: List<&2, Bk.Def>, hs: List<&2, Nt.Home>, +base: List<&2, Cd.Body>, +h2: Nt.Home,
   +hn: {Bp.Homes.has(hs, h2) == False{} : Bool},
   hbase: HomeAbsent(base, h2)) ->
-  HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), h2):
+  HomeAbsent(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base), h2):
   match hs hn:
     case Nil{} _:
       hbase
@@ -7354,34 +7356,34 @@ def parts.home_absent(+all: List<&2, Bk.Def>, hs: List<&2, Nt.Home>, +base: List
 def parts.distinct.step(m: Maybe<Bk.Term>, +all: List<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +rest: List<&2, Nt.Home>, +base: List<&2, Cd.Body>, +lim: Nat,
   +em: {Gh.bod(El.Book.get(all, k)) == m : Maybe<Bk.Term>},
   +eg: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(all)) == Cf.core.of(m, k) : Maybe<&2, Bk.Def>},
-  +hsz: Le(Nat.add(19n, Pg.Form.size.defs(all)), lim),
-  +hfit_lim: {N.fits(24n, lim) == True{} : Bool},
+  +hsz: Le(Nat.add(Nms.n19(), Pg.Form.size.defs(all)), lim),
+  +hfit_lim: {N.fits(Nms.n24(), lim) == True{} : Bool},
   +hn: {Bp.Homes.has(rest, Nt.Home.def{s, k}) == False{} : Bool},
-  +hrest: K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base)),
-    K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base)),
-      RtLt(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), 129n))),
+  +hrest: K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base)),
+    K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base)),
+      RtLt(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base), Nms.n129()))),
   hbase_abs: HomeAbsent(base, Nt.Home.def{s, k})) ->
-  K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(0n, all))), base)),
-    K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(0n, all))), base)),
-      RtLt(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(0n, all))), base), 129n))):
+  K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base)),
+    K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base)),
+      RtLt(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), Con{Nt.Home.def{s, k}, rest}, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base), Nms.n129()))):
   match m em eg:
     case None{} _ eg0:
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(all)), None{}, eg0) :
-        K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base)),
-          K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base)),
-            RtLt(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base), 129n)))
+        K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base)),
+          K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base)),
+            RtLt(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base), Nms.n129())))
       hrest
     case Some{+v} em0 eg0:
       +d0 = Cf.core(k, v)
       +bs = Def.blocks.plain(all, s, d0)
-      +bs_def = Bp.Def.blocks(Bd.Known.of(0n, all), s, d0)
+      +bs_def = Bp.Def.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, all), s, d0)
       +eb = def.blocks.eq(s, all, k, v, eg0)
-      +fs = Sl.Home.funs(bs_def)
+      +fs = Sl.Home.funs(~Tune.limits(), bs_def)
       +cd = Who.Def.with(Bw.Book.found(all), Nv.Def.code(Nv.Sigs.of(all), d0))
       +ef : {fs == Sl.Blocks.each(bs) : List<&2, Nt.Fun>} =
-        Equal.trans(List<&2, Nt.Fun>, fs, Sl.Home.funs(bs), Sl.Blocks.each(bs),
-          Equal.cong(List<&2, Fl.Block>, List<&2, Nt.Fun>, z => Sl.Home.funs(z), bs_def, bs, eb),
-          Pe.side(s, Tab(s, all, k, v), Pl.Def.args(d0), cd))
+        Equal.trans(List<&2, Nt.Fun>, fs, Sl.Home.funs(~Tune.limits(), bs), Sl.Blocks.each(bs),
+          Equal.cong(List<&2, Fl.Block>, List<&2, Nt.Fun>, z => Sl.Home.funs(~Tune.limits(), z), bs_def, bs, eb),
+          Pe.side(~Tune.limits(), s, Tab(s, all, k, v), Pl.Def.args(d0), cd))
       +hof : {Nt.Fun.are_of(fs, Nt.Home.def{s, k}, 0n) == True{} : Bool} =
         (%Equal.sym(List<&2, Nt.Fun>, fs, Sl.Blocks.each(bs), ef) : {Nt.Fun.are_of(_, Nt.Home.def{s, k}, 0n) == True{} : Bool};
          blocks.each.are_of(bs, Nt.Home.def{s, k}, 0n, Who.names(Bw.Book.found(all), s, Nv.Sigs.of(all), Tab(s, all, k, v), d0)))
@@ -7392,38 +7394,38 @@ def parts.distinct.step(m: Maybe<Bk.Term>, +all: List<&2, Bk.Def>, +s: Nt.Side, 
       +hlen_lim : Le(List.length(&2, Nt.Fun, fs), lim) =
         (%Equal.sym(Nat, List.length(&2, Nt.Fun, fs), List.length(&2, Fl.Block, bs), elen) : Le(_, lim);
          Li.lin([List.length(&2, Fl.Block, bs), Pg.Form.size.term(v), List.length(&2, Word(8n), k), Pg.Form.size.defs(all), lim],
-           [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{19n}, Li.Ex.v{1n}}},
-            Li.Hy{1n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}, Li.Ex.v{3n}},
-            Li.Hy{1n, Li.Ex.add{Li.Ex.k{19n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}],
+           [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{Nms.n19()}, Li.Ex.v{1n}}},
+            Li.Hy{1n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{Nms.n72(), Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}}, Li.Ex.k{3n}}}, Li.Ex.v{3n}},
+            Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n19()}, Li.Ex.v{3n}}, Li.Ex.v{4n}}],
            Li.Ex.v{0n}, Li.Ex.v{4n}, {==}, (def.blocks.len.le(all, s, k, v), (book.get.size(all, k, v, em0), (hsz, {==})))))
-      +rest_bs = Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all))), base)
-      +hdk_r = K.p2.fst(Nu.DistinctKeys(rest_bs), K.P2(AllValid(rest_bs), RtLt(rest_bs, 129n)), hrest)
-      +hr2 = K.p2.snd(Nu.DistinctKeys(rest_bs), K.P2(AllValid(rest_bs), RtLt(rest_bs, 129n)), hrest)
-      +hv_r = K.p2.fst(AllValid(rest_bs), RtLt(rest_bs, 129n), hr2)
-      +hrt_r = K.p2.snd(AllValid(rest_bs), RtLt(rest_bs, 129n), hr2)
+      +rest_bs = Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), base)
+      +hdk_r = K.p2.fst(Nu.DistinctKeys(rest_bs), K.P2(AllValid(rest_bs), RtLt(rest_bs, Nms.n129())), hrest)
+      +hr2 = K.p2.snd(Nu.DistinctKeys(rest_bs), K.P2(AllValid(rest_bs), RtLt(rest_bs, Nms.n129())), hrest)
+      +hv_r = K.p2.fst(AllValid(rest_bs), RtLt(rest_bs, Nms.n129()), hr2)
+      +hrt_r = K.p2.snd(AllValid(rest_bs), RtLt(rest_bs, Nms.n129()), hr2)
       +hha = parts.home_absent(all, rest, base, Nt.Home.def{s, k}, hn, hbase_abs)
       +hd = funs.are_of.distinct.home(fs, Nt.Home.def{s, k}, 0n, lim, rest_bs, hof, hfit_lim, hlen_lim, hdk_r, hv_r, hha)
       +hdk = K.p2.fst(Nu.DistinctKeys(Ls.Funs.bodies(fs, rest_bs)), AllValid(Ls.Funs.bodies(fs, rest_bs)), hd)
       +hv = K.p2.snd(Nu.DistinctKeys(Ls.Funs.bodies(fs, rest_bs)), AllValid(Ls.Funs.bodies(fs, rest_bs)), hd)
-      +hrt = funs.are_of.rt_lt.def(fs, s, k, 0n, 129n, rest_bs, hof, hrt_r)
+      +hrt = funs.are_of.rt_lt.def(fs, s, k, 0n, Nms.n129(), rest_bs, hof, hrt_r)
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(all)), Some{d0}, eg0) :
-        K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base)),
-          K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base)),
-            RtLt(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, Bd.Known.of(0n, all), Bp.Homes.parts(rest, Bd.Defs.of(all), Bd.Known.of(0n, all)))), base), 129n)))
+        K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base)),
+          K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base)),
+            RtLt(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), _, Nt.Home.def{s, k}, s, Bd.Known.of(~Tune.limits(), 0n, all), Bp.Homes.parts(~Tune.limits(), rest, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all)))), base), Nms.n129())))
       (hdk, (hv, hrt))
 
 def parts.distinct(+all: List<&2, Bk.Def>, hs: List<&2, Nt.Home>, +rs: List<&2, Nt.Fun>, +sf: List<&2, Nt.Fun>, +lim: Nat,
   +once: {Bp.Homes.are_once(hs) == True{} : Bool},
-  +hsz: Le(Nat.add(19n, Pg.Form.size.defs(all)), lim),
-  +hfit_lim: {N.fits(24n, lim) == True{} : Bool},
+  +hsz: Le(Nat.add(Nms.n19(), Pg.Form.size.defs(all)), lim),
+  +hfit_lim: {N.fits(Nms.n24(), lim) == True{} : Bool},
   +hr_of: {Nt.Fun.are_of(rs, Nt.Home.rt{}, 0n) == True{} : Bool},
-  +hs_of: {Nt.Fun.are_of(sf, Nt.Home.rt{}, 127n) == True{} : Bool},
+  +hs_of: {Nt.Fun.are_of(sf, Nt.Home.rt{}, Nms.n127()) == True{} : Bool},
   hbase: K.P2(Nu.DistinctKeys(Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{}))),
     K.P2(AllValid(Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{}))),
-      RtLt(Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{})), 129n)))) ->
-  K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(all), Bd.Known.of(0n, all))), Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{})))),
-    K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(all), Bd.Known.of(0n, all))), Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{})))),
-      RtLt(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(all), Bd.Known.of(0n, all))), Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{}))), 129n))):
+      RtLt(Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{})), Nms.n129())))) ->
+  K.P2(Nu.DistinctKeys(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{})))),
+    K.P2(AllValid(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{})))),
+      RtLt(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(all), Bd.Known.of(~Tune.limits(), 0n, all))), Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{}))), Nms.n129()))):
   match hs once:
     case Nil{} _:
       hbase
@@ -7453,36 +7455,36 @@ def all.distinct.of(+b_boot: Cd.Body, +b_turn: Cd.Body, +rs: List<&2, Nt.Fun>, +
   eb: {Body.fn(b_boot) == Lk.Fn.boot() : Nt.Fn},
   et: {Body.fn(b_turn) == Lk.Fn.turn() : Nt.Fn},
   +hr_of: {Nt.Fun.are_of(rs, Nt.Home.rt{}, 0n) == True{} : Bool},
-  +hr_len: {List.length(&2, Nt.Fun, rs) == 127n : Nat},
+  +hr_len: {List.length(&2, Nt.Fun, rs) == Nms.n127() : Nat},
   +once: {Bp.Homes.are_once(hs) == True{} : Bool},
-  +hsz: Le(Nat.add(19n, Pg.Form.size.defs(ds)), lim),
-  +hfit_lim: {N.fits(24n, lim) == True{} : Bool}) ->
-  {Lk.Places.distinct(Con{b_boot, Con{b_turn, Ls.Source.bodies(Rp.Source{rs, Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}}, Nm.Trie.empty{}) == True{} : Bool}:
-  +sf = Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds)))
+  +hsz: Le(Nat.add(Nms.n19(), Pg.Form.size.defs(ds)), lim),
+  +hfit_lim: {N.fits(Nms.n24(), lim) == True{} : Bool}) ->
+  {Lk.Places.distinct(Con{b_boot, Con{b_turn, Ls.Source.bodies(Rp.Source{rs, Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))})}}, Nm.Trie.empty{}) == True{} : Bool}:
+  +sf = Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds)))
   +hs_both = start.are_of(ds)
-  +hs_of = K.p2.fst({Nt.Fun.are_of(sf, Nt.Home.rt{}, 127n) == True{} : Bool}, {List.length(&2, Nt.Fun, sf) == 2n : Nat}, hs_both)
-  +hs_len = K.p2.snd({Nt.Fun.are_of(sf, Nt.Home.rt{}, 127n) == True{} : Bool}, {List.length(&2, Nt.Fun, sf) == 2n : Nat}, hs_both)
+  +hs_of = K.p2.fst({Nt.Fun.are_of(sf, Nt.Home.rt{}, Nms.n127()) == True{} : Bool}, {List.length(&2, Nt.Fun, sf) == 2n : Nat}, hs_both)
+  +hs_len = K.p2.snd({Nt.Fun.are_of(sf, Nt.Home.rt{}, Nms.n127()) == True{} : Bool}, {List.length(&2, Nt.Fun, sf) == 2n : Nat}, hs_both)
   +base = Ls.Funs.bodies(rs, Ls.Funs.bodies(sf, Nil{}))
-  +pb = Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds))), base)
+  +pb = Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds))), base)
   +hp = parts.distinct(ds, hs, rs, sf, lim, once, hsz, hfit_lim, hr_of, hs_of, base.distinct.of(rs, sf, hr_of, hr_len, hs_of, hs_len))
-  +hp_dk = K.p2.fst(Nu.DistinctKeys(pb), K.P2(AllValid(pb), RtLt(pb, 129n)), hp)
-  +hp_r = K.p2.snd(Nu.DistinctKeys(pb), K.P2(AllValid(pb), RtLt(pb, 129n)), hp)
-  +hp_v = K.p2.fst(AllValid(pb), RtLt(pb, 129n), hp_r)
-  +hp_rt = K.p2.snd(AllValid(pb), RtLt(pb, 129n), hp_r)
+  +hp_dk = K.p2.fst(Nu.DistinctKeys(pb), K.P2(AllValid(pb), RtLt(pb, Nms.n129())), hp)
+  +hp_r = K.p2.snd(Nu.DistinctKeys(pb), K.P2(AllValid(pb), RtLt(pb, Nms.n129())), hp)
+  +hp_v = K.p2.fst(AllValid(pb), RtLt(pb, Nms.n129()), hp_r)
+  +hp_rt = K.p2.snd(AllValid(pb), RtLt(pb, Nms.n129()), hp_r)
   Po.keys.to.places.distinct(Con{b_boot, Con{b_turn, pb}},
     dk.boot_turn(b_boot, b_turn, pb, eb, et,
-      key_absent.of.rt_lt(pb, 4000n, 129n, {==}, {==}, hp_v, hp_rt),
-      key_absent.of.rt_lt(pb, 4001n, 129n, {==}, {==}, hp_v, hp_rt), hp_dk))
+      key_absent.of.rt_lt(pb, Nms.n4000(), Nms.n129(), {==}, {==}, hp_v, hp_rt),
+      key_absent.of.rt_lt(pb, Nms.n4001(), Nms.n129(), {==}, {==}, hp_v, hp_rt), hp_dk))
 
 def size.plus19.le(+s: Nat, +a: U32, +b: U32, +c: U32,
   hs: Le(s, U32.to_nat(b)),
-  ea: {U32.to_nat(a) == 19n : Nat},
-  eadd: {Nat.add(U32.to_nat(a), U32.to_nat(b)) == U32.to_nat(c) : Nat}) -> Le(Nat.add(19n, s), U32.to_nat(c)):
-  +e19 : {Nat.add(19n, U32.to_nat(b)) == U32.to_nat(c) : Nat} =
+  ea: {U32.to_nat(a) == Nms.n19() : Nat},
+  eadd: {Nat.add(U32.to_nat(a), U32.to_nat(b)) == U32.to_nat(c) : Nat}) -> Le(Nat.add(Nms.n19(), s), U32.to_nat(c)):
+  +e19 : {Nat.add(Nms.n19(), U32.to_nat(b)) == U32.to_nat(c) : Nat} =
     (%ea : {Nat.add(_, U32.to_nat(b)) == U32.to_nat(c) : Nat}; eadd)
-  %e19 : Le(Nat.add(19n, s), _)
+  %e19 : Le(Nat.add(Nms.n19(), s), _)
   Li.lin([s, U32.to_nat(b)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}],
-    Li.Ex.add{Li.Ex.k{19n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{19n}, Li.Ex.v{1n}}, {==}, (hs, {==}))
+    Li.Ex.add{Li.Ex.k{Nms.n19()}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{Nms.n19()}, Li.Ex.v{1n}}, {==}, (hs, {==}))
 
 def source.distinct(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +y: Rt.Layout,
   +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +pages: U32,
@@ -7490,7 +7492,7 @@ def source.distinct(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, 
   +once: {Bp.Homes.are_once(hs) == True{} : Bool}) ->
   {Lk.Places.distinct(Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
     Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
-      Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}}, Nm.Trie.empty{}) == True{} : Bool}:
+      Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))})}}, Nm.Trie.empty{}) == True{} : Bool}:
   all.distinct.of(
     Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
     Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
@@ -7532,33 +7534,33 @@ def plain.code.nums(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, 
   +once: {Bp.Homes.are_once(hs) == True{} : Bool},
   +few_le: Le(Pg.Form.size.defs(ds), U32.to_nat(b0)),
   +eb0: {b0 == 4186111 : U32},
-  +ea_top: {U32.to_nat(a_top) == 5256n : Nat},
-  +hmul_top1: {Nat.mul(64n, U32.to_nat(b0)) == U32.to_nat(c_top) : Nat},
+  +ea_top: {U32.to_nat(a_top) == Nms.n5256() : Nat},
+  +hmul_top1: {Nat.mul(Nms.n64(), U32.to_nat(b0)) == U32.to_nat(c_top) : Nat},
   +hadd_top: {Nat.add(U32.to_nat(c_top), U32.to_nat(a_top)) == U32.to_nat(d_top) : Nat},
   +ecap: {Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215) == cap0 : U32},
-  +hmul_top2: {Nat.mul(16n, U32.to_nat(cap0)) == U32.to_nat(e_top) : Nat},
+  +hmul_top2: {Nat.mul(Nms.n16(), U32.to_nat(cap0)) == U32.to_nat(e_top) : Nat},
   +hle_top: {U32.is_le(d_top, e_top) == True{} : Bool},
-  +ea_len: {U32.to_nat(a_len) == 60000n : Nat},
-  +hmul_len: {Nat.mul(256n, U32.to_nat(b0)) == U32.to_nat(c_len) : Nat},
+  +ea_len: {U32.to_nat(a_len) == Nms.n60000() : Nat},
+  +hmul_len: {Nat.mul(Nms.n256(), U32.to_nat(b0)) == U32.to_nat(c_len) : Nat},
   +hadd_len: {Nat.add(U32.to_nat(a_len), U32.to_nat(c_len)) == U32.to_nat(d_len) : Nat},
   +hle_len: {U32.is_le(d_len, lim) == True{} : Bool},
   +hle_66: {U32.is_le(b0, b_lab) == True{} : Bool},
-  +ea_lab: {U32.to_nat(a_lab) == 8264n : Nat},
+  +ea_lab: {U32.to_nat(a_lab) == Nms.n8264() : Nat},
   +hadd_lab: {Nat.add(U32.to_nat(a_lab), U32.to_nat(b_lab)) == U32.to_nat(c_lab) : Nat},
   +hlt_lab: {U32.is_lt(c_lab, d_lab) == True{} : Bool},
   +hmul_lab: {Nat.mul(4n, U32.to_nat(lim_lab)) == U32.to_nat(d_lab) : Nat},
   +elim_lab: {lim_lab == 8388608 : U32}) ->
   Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.with(St.Regs8(r0, r1, r2, r3, r4, r5, r6),
-    Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))}),
+    Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))}),
     most, lim) == Some{ws} : Maybe<&2, List<&2, U32>>}>:
   +regs = St.Regs8(r0, r1, r2, r3, r4, r5, r6)
-  +bs_src = Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})
+  +bs_src = Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))})
   +hb0 = source.len.top(r0, r1, r2, r3, r4, r5, r6, y, ds, hs, 0, once)
-  +htop_src = K.p2.snd(Le(Nat.add(St.Bodies.len(Con{Cd.Out.body(Lk.Boot.out.of(regs, 0), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs_src}}), 5n), Nat.add(60000n, Nat.mul(256n, Pg.Form.size.defs(ds)))),
-    Le(Nat.mul(16n, Lk.Bodies.top(bs_src, 8n)), Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 5256n)), hb0)
+  +htop_src = K.p2.snd(Le(Nat.add(St.Bodies.len(Con{Cd.Out.body(Lk.Boot.out.of(regs, 0), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs_src}}), 5n), Nat.add(Nms.n60000(), Nat.mul(Nms.n256(), Pg.Form.size.defs(ds)))),
+    Le(Nat.mul(Nms.n16(), Lk.Bodies.top(bs_src, 8n)), Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(ds)), Nms.n5256())), hb0)
   +cap = Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215)
-  +hmul2 : {Nat.mul(16n, U32.to_nat(cap)) == U32.to_nat(e_top) : Nat} =
-    (%Equal.sym(U32, cap, cap0, ecap) : {Nat.mul(16n, U32.to_nat(_)) == U32.to_nat(e_top) : Nat}; hmul_top2)
+  +hmul2 : {Nat.mul(Nms.n16(), U32.to_nat(cap)) == U32.to_nat(e_top) : Nat} =
+    (%Equal.sym(U32, cap, cap0, ecap) : {Nat.mul(Nms.n16(), U32.to_nat(_)) == U32.to_nat(e_top) : Nat}; hmul_top2)
   +htop : {Nat.is_le(Lk.Bodies.top(bs_src, 8n), U32.to_nat(cap)) == True{} : Bool} =
     le.to(Lk.Bodies.top(bs_src, 8n), U32.to_nat(cap),
       top.fit.of(Pg.Form.size.defs(ds), Lk.Bodies.top(bs_src, 8n), b0, c_top, a_top, d_top, e_top, cap,
@@ -7575,8 +7577,8 @@ def plain.code.nums(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, 
     +p => source.distinct(r0, r1, r2, r3, r4, r5, r6, y, ds, hs, p, few_dis, once),
     +p =>
       +all_p : List<&2, Cd.Body> = Con{Cd.Out.body(Lk.Boot.out.of(regs, p), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs_src}}
-      +hlen_src = K.p2.fst(Le(Nat.add(St.Bodies.len(all_p), 5n), Nat.add(60000n, Nat.mul(256n, Pg.Form.size.defs(ds)))),
-        Le(Nat.mul(16n, Lk.Bodies.top(bs_src, 8n)), Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 5256n)),
+      +hlen_src = K.p2.fst(Le(Nat.add(St.Bodies.len(all_p), 5n), Nat.add(Nms.n60000(), Nat.mul(Nms.n256(), Pg.Form.size.defs(ds)))),
+        Le(Nat.mul(Nms.n16(), Lk.Bodies.top(bs_src, 8n)), Nat.add(Nat.mul(Nms.n64(), Pg.Form.size.defs(ds)), Nms.n5256())),
         source.len.top(r0, r1, r2, r3, r4, r5, r6, y, ds, hs, p, once))
       le.to(Nat.add(St.Bodies.len(all_p), 5n), U32.to_nat(lim),
         len.fit.of(Pg.Form.size.defs(ds), Nat.add(St.Bodies.len(all_p), 5n), b0, c_len, a_len, d_len, lim,
@@ -7609,32 +7611,32 @@ def plain.code.go(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r
   +elim: {lim == Lk.Code.limit() : U32},
   wf: Wp.WalkFrom(Rt.Runtime.funs.of(y), 0n, ds)) ->
   Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.with(St.Regs8(r0, r1, r2, r3, r4, r5, r6),
-    Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), most, lim) == Some{ws} : Maybe<&2, List<&2, U32>>}>:
+    Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), most, lim) == Some{ws} : Maybe<&2, List<&2, U32>>}>:
   (+hs, (+ok, +eb)) = wf
-  +once = K.and.l(Bp.Homes.are_once(hs), Bp.Prog.is_closed(Bp.Book.prog(0n, ds, hs), Bd.Defs.of(ds)), ok)
+  +once = K.and.l(Bp.Homes.are_once(hs), Bp.Prog.is_closed(Bp.Book.prog(~Tune.limits(), 0n, ds, hs), Bd.Defs.of(ds)), ok)
   +regs = St.Regs8(r0, r1, r2, r3, r4, r5, r6)
-  +bs_src = Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})
+  +bs_src = Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))})
   +ecap : {Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215) == 16777215 : U32} =
     (%Equal.sym(U32, most, Sb.Locals.most(), emost) : {Bool.pick(U32, U32.is_lt(_, 16777216), _, 16777215) == 16777215 : U32}; {==})
   +hle_lim : {U32.is_le(1071704416, lim) == True{} : Bool} =
     (%Equal.sym(U32, lim, Lk.Code.limit(), elim) : {U32.is_le(1071704416, _) == True{} : Bool}; {==})
-  %Equal.sym(List<&2, Cd.Body>, Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), bs_src, eb) :
+  %Equal.sym(List<&2, Cd.Body>, Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), bs_src, eb) :
     Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.with(regs, _, most, lim) == Some{ws} : Maybe<&2, List<&2, U32>>}>
   plain.code.nums(r0, r1, r2, r3, r4, r5, r6, y, ds, hs, most, lim,
     4186111, 267911104, 5256, 267916360, 268435440, 16777215,
     1071644416, 60000, 1071704416,
     8264, 4186111, 4194375, 33554432, 8388608,
     once, le.of(Pg.Form.size.defs(ds), U32.to_nat(4186111), few), {==},
-    {==}, mul.pow2.lit(6n, 64n, 4186111, 267911104, {==}, {==}, {==}), Plb.add.lit(267911104, 5256, 267916360, {==}, {==}),
-    ecap, mul.pow2.lit(4n, 16n, 16777215, 268435440, {==}, {==}, {==}), {==},
-    {==}, mul.pow2.lit(8n, 256n, 4186111, 1071644416, {==}, {==}, {==}), Plb.add.lit(60000, 1071644416, 1071704416, {==}, {==}), hle_lim,
+    {==}, mul.pow2.lit(6n, Nms.n64(), 4186111, 267911104, {==}, {==}, {==}), Plb.add.lit(267911104, 5256, 267916360, {==}, {==}),
+    ecap, mul.pow2.lit(4n, Nms.n16(), 16777215, 268435440, {==}, {==}, {==}), {==},
+    {==}, mul.pow2.lit(8n, Nms.n256(), 4186111, 1071644416, {==}, {==}, {==}), Plb.add.lit(60000, 1071644416, 1071704416, {==}, {==}), hle_lim,
     {==}, {==}, Plb.add.lit(8264, 4186111, 4194375, {==}, {==}), {==}, mul.pow2.lit(2n, 4n, 8388608, 33554432, {==}, {==}, {==}), {==})
 
 def plain.code.box(+b: Lk.Box, +y: Rt.Layout, +ds: List<&2, Bk.Def>, +most: U32,
   +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(4186111)) == True{} : Bool},
   +emost: {most == Sb.Locals.most() : U32}) ->
-  Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.box(b, Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), most) == Some{ws} : Maybe<&2, List<&2, U32>>}>:
-  +bs = Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds))
+  Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.box(b, Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), most) == Some{ws} : Maybe<&2, List<&2, U32>>}>:
+  +bs = Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds))
   %Equal.sym(Maybe<&2, List<&2, U32>>, Lk.Program.code.box(b, bs, most), Lk.Program.code.with(Lk.Box.regs(b), bs, most, Lk.Box.limit(b)), St.program.code.box.def(b, bs, most)) :
     Sigma<&2, &2, List<&2, U32>, ws => {_ == Some{ws} : Maybe<&2, List<&2, U32>>}>
   St.regs.ok.shape(Lk.Box.regs(b), St.box.regs.ok(b),
@@ -7643,25 +7645,25 @@ def plain.code.box(+b: Lk.Box, +y: Rt.Layout, +ds: List<&2, Bk.Def>, +most: U32,
       plain.code.go(r0, r1, r2, r3, r4, r5, r6, y, ds, most, Lk.Box.limit(b), few, emost, St.box.lim.eq(b), Wp.walk.from(Rt.Runtime.funs.of(y), 0n, ds)))
 
 def plain.bytes.from(+b: Lk.Box, +rt: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +most: U32,
-  h: Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.box(b, Sb.Book.bodies.of(rt, Bd.Defs.of(ds), Bd.Known.of(0n, ds)), most) == Some{ws} : Maybe<&2, List<&2, U32>>}>) ->
-  Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(rt, Bd.Defs.of(ds), Bd.Known.of(0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>:
+  h: Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.box(b, Sb.Book.bodies.of(rt, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), most) == Some{ws} : Maybe<&2, List<&2, U32>>}>) ->
+  Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(rt, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>:
   (+ws, ew) = h
   (Sb.Code.bytes.box(b, ws),
-   (%Equal.sym(Maybe<&2, List<&2, U32>>, Lk.Program.code.box(b, Sb.Book.bodies.of(rt, Bd.Defs.of(ds), Bd.Known.of(0n, ds)), most), Some{ws}, ew) :
+   (%Equal.sym(Maybe<&2, List<&2, U32>>, Lk.Program.code.box(b, Sb.Book.bodies.of(rt, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), most), Some{ws}, ew) :
      {Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, xs => Sb.Code.bytes.box(b, xs), _) == Some{Sb.Code.bytes.box(b, ws)} : Maybe<&2, List<&2, Word(8n)>>}; {==}))
 
 def plain.bytes.at(+b: Lk.Box, +y: Rt.Layout, +ds: List<&2, Bk.Def>, +most: U32,
   +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(4186111)) == True{} : Bool},
   +emost: {most == Sb.Locals.most() : U32}) ->
-  Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>:
+  Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(Rt.Runtime.funs.of(y), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>:
   plain.bytes.from(b, Rt.Runtime.funs.of(y), ds, most, plain.code.box(b, y, ds, most, few, emost))
 
 def plain.bytes.subst(+b: Lk.Box, +rt1: List<&2, Nt.Fun>, +rt2: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +most: U32,
   e: {rt1 == rt2 : List<&2, Nt.Fun>},
-  h: Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(rt2, Bd.Defs.of(ds), Bd.Known.of(0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>) ->
-  Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(rt1, Bd.Defs.of(ds), Bd.Known.of(0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>:
+  h: Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(rt2, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>) ->
+  Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(rt1, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>:
   %Equal.sym(List<&2, Nt.Fun>, rt1, rt2, e) :
-    Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(_, Bd.Defs.of(ds), Bd.Known.of(0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>
+    Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(_, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>
   h
 
 def eq.copy(-A: Data, +x: A, +y: A, e: {x == y : A}, -P: Type, cont: @+h: {x == y : A} -> P) -> P:
@@ -7675,9 +7677,9 @@ def plain.bytes.exists(-A: Data, -P: @-x: A -> Data, h: Sigma<&2, &2, A, x => P(
   (x, p)
 
 def plain.bytes.def(+ds: List<&2, Bk.Def>,
-  h: Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(Lk.Box{}, Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>) ->
-  Exists(List<&2, Word(8n)>, w => {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}):
-  +bs = Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds))
+  h: Sigma<&2, &2, List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(Lk.Box{}, Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), Sb.Locals.most()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}>) ->
+  Exists(List<&2, Word(8n)>, w => {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), Sb.Locals.most()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}):
+  +bs = Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds))
   %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sb.Bodies.bytes(bs, Sb.Locals.most()), Sb.Bodies.bytes.of(Lk.Box{}, bs, Sb.Locals.most()), Wp.bodies.bytes.def(bs, Sb.Locals.most())) :
     Exists(List<&2, Word(8n)>, w => {_ == Some{w} : Maybe<&2, List<&2, Word(8n)>>})
   plain.bytes.exists(List<&2, Word(8n)>, w => {Sb.Bodies.bytes.of(Lk.Box{}, bs, Sb.Locals.most()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, h)
@@ -7685,8 +7687,8 @@ def plain.bytes.def(+ds: List<&2, Bk.Def>,
 # LAW: a book has a SPIR-V program of its plain code when it has at most 4,186,111 nodes
 def Spb.program.plain(ds, few):
   eq.copy(Bool, Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(4186111)), True{}, few,
-    Exists(List<&2, Word(8n)>, w => {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}),
+    Exists(List<&2, Word(8n)>, w => {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), Sb.Locals.most()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}),
     +few_m =>
       plain.bytes.def(ds,
-        plain.bytes.subst(Lk.Box{}, Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main()), ds, Sb.Locals.most(), Se.runtime.eq(),
-          plain.bytes.at(Lk.Box{}, Rt.Layout.main(), ds, Sb.Locals.most(), few_m, {==}))))
+        plain.bytes.subst(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Rt.Runtime.funs.of(Tune.layout()), ds, Sb.Locals.most(), Se.runtime.eq(~Tune.layout()),
+          plain.bytes.at(Lk.Box{}, Tune.layout(), ds, Sb.Locals.most(), few_m, {==}))))

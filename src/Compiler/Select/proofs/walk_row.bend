@@ -31,6 +31,7 @@ import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_node.bend as Nd
 import ./sim_make.bend as Sm
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Words
 # -----
@@ -105,7 +106,7 @@ def leaf.of(+ds: List<&2, A.Blk>, x: Gc.Tree, w: Nt.Wd, s: {A.Wd.is_scalar(w) ==
     case Gc.Tree.nil{} e: Empty.absurd({Gc.Tree.nil{} == Gc.Tree.leaf{w} : Gc.Tree}, e)
     case Gc.Tree.con{+y, +ys} e: Empty.absurd({Gc.Tree.con{y, ys} == Gc.Tree.leaf{w} : Gc.Tree}, e)
     case Gc.Tree.cell{+t, +d, +xs} r0:
-      Nv.wd.at.f(17n, Data, w, u => A.Rep(ds, Gc.Tree.cell{t, d, xs}, Gc.Tree.leaf{u}), _ => Empty,
+      Nv.wd.at.f(Nu.n17(), Data, w, u => A.Rep(ds, Gc.Tree.cell{t, d, xs}, Gc.Tree.leaf{u}), _ => Empty,
         u => R => {A.Wd.is_scalar(u) == True{} : Bool} -> R -> {Gc.Tree.cell{t, d, xs} == Gc.Tree.leaf{u} : Gc.Tree},
         u => _ => e0 => Empty.absurd({Gc.Tree.cell{t, d, xs} == Gc.Tree.leaf{u} : Gc.Tree}, e0), {==},
         +a => +b => +c => +d0 => s0 => _ => K.ff({Gc.Tree.cell{t, d, xs} == Gc.Tree.leaf{Nt.Wd.arr{a, b, c, d0}} : Gc.Tree}, K.and.r(Nt.Nat.fits8(a), False{}, s0)))(s, r0)
@@ -136,7 +137,7 @@ def Wholes(xs: Gc.Tree) -> Data:
     case _: Unit
 
 def whole.value(w: Nt.Wd, h: Ss.T(Nd.Wd.is_whole(w))) -> Ash.Value(w):
-  Nv.wd.at.f(21n, Nt.Sort, w, u => Bool.pick(Nt.Sort, Nd.Wd.is_whole(u), Nt.Wd.sort(u), Nt.Sort.value{}), _ => Nt.Sort.value{},
+  Nv.wd.at.f(Nu.n21(), Nt.Sort, w, u => Bool.pick(Nt.Sort, Nd.Wd.is_whole(u), Nt.Wd.sort(u), Nt.Sort.value{}), _ => Nt.Sort.value{},
     u => r => Ss.T(Nd.Wd.is_whole(u)) -> {Bool.pick(Nt.Sort, Nd.Wd.is_whole(u), Nt.Wd.sort(u), Nt.Sort.value{}) == r : Nt.Sort} -> Ash.Value(u),
     u => h0 => eq => (%h0 : {Bool.pick(Nt.Sort, _, Nt.Wd.sort(u), Nt.Sort.value{}) == Nt.Sort.value{} : Nt.Sort}; eq),
     {==}, Unit{})(h, {==})
@@ -148,7 +149,7 @@ def rep.value(+ds: List<&2, A.Blk>, x: Gc.Tree, w: Nt.Wd, whole: Ss.T(Nd.Is.whol
     case Gc.Tree.nil{} _ e: Empty.absurd(Ash.Value(w), e)
     case Gc.Tree.con{+y, +ys} _ e: Empty.absurd(Ash.Value(w), e)
     case Gc.Tree.cell{+t, +d, +xs} _ r0:
-      Nv.wd.at.f(17n, Data, w, u => A.Rep(ds, Gc.Tree.cell{t, d, xs}, Gc.Tree.leaf{u}), _ => Empty,
+      Nv.wd.at.f(Nu.n17(), Data, w, u => A.Rep(ds, Gc.Tree.cell{t, d, xs}, Gc.Tree.leaf{u}), _ => Empty,
         u => R => R -> Ash.Value(u), u => e0 => Empty.absurd(Ash.Value(u), e0), {==}, _ => _ => _ => _ => _ => {==})(r0)
 
 def ptr.value(+w: Nt.Wd, h: Is.ptr(w)) -> Ash.Value(w):

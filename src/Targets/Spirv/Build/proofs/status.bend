@@ -2,9 +2,10 @@
 # ==========================================================
 #
 # Proves that Status.source(none) compiles and links to Status.bytes(Status.word(none)),
-# abstracting Rt.Layout.main() as a variable so no checker evaluates large runtime addresses.
+# keeping the layout abstract to avoid evaluating large runtime addresses.
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/ctrl.bend as Ct
 import ../../../../Shared/proofs/kit.bend as K
@@ -37,6 +38,7 @@ import ../program.bend as Spb
 import ./rt_labs.bend as Rl
 import ./rt_len.bend as Rln
 import ./rt_top_ok.bend as Rto
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Length of linked code
 # ---------------------
@@ -68,10 +70,10 @@ def bodies.link.len(bs: List<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels) ->
 # General Program.code success lemma (never evaluates Boot.out or Code.limit)
 # ---------------------------------------------------------------------------
 
-def nat.le.u32(+k: Nat, +lim: U32, hfits: {N.fits(32n, k) == True{} : Bool}, hle: {U32.is_le(U32.from_nat(k), lim) == True{} : Bool}) ->
+def nat.le.u32(+k: Nat, +lim: U32, hfits: {N.fits(Nms.n32(), k) == True{} : Bool}, hle: {U32.is_le(U32.from_nat(k), lim) == True{} : Bool}) ->
   {Nat.is_le(k, U32.to_nat(lim)) == True{} : Bool}:
   +e : {U32.to_nat(U32.from_nat(k)) == k : Nat} =
-    (%Equal.sym(U32, U32.from_nat(k), U32{N.from(32n, k)}, N.u32.from(k)) : {U32.to_nat(_) == k : Nat}; N.fits.eq(32n, k, hfits))
+    (%Equal.sym(U32, U32.from_nat(k), U32{N.from(Nms.n32(), k)}, N.u32.from(k)) : {U32.to_nat(_) == k : Nat}; N.fits.eq(Nms.n32(), k, hfits))
   %e : {Nat.is_le(_, U32.to_nat(lim)) == True{} : Bool}
   Q.le.nat(U32.from_nat(k), lim, hle)
 
@@ -245,22 +247,22 @@ def bodies.top.app(xs: List<&2, Cd.Body>, +ys: List<&2, Cd.Body>, +m: Nat) ->
     case Nil{}: {==}
     case Con{Cd.Body{_, +t, _, _}, +rest}: bodies.top.app(rest, ys, Nat.max(t, m))
 
-def start.top.le(none: Bool) -> {Nat.is_le(Lk.Bodies.top([Cd.Fun.body(Status.start(none))], 0n), 328n) == True{} : Bool}:
+def start.top.le(none: Bool) -> {Nat.is_le(Lk.Bodies.top([Cd.Fun.body(Status.start(none))], 0n), Nms.n328()) == True{} : Bool}:
   match none:
     case True{}: {==}
     case False{}: {==}
 
 def status.top.le(+rs: List<&2, Nt.Fun>, +none: Bool,
-  hr_top: {Nat.is_le(Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 0n), 328n) == True{} : Bool}) ->
+  hr_top: {Nat.is_le(Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 0n), Nms.n328()) == True{} : Bool}) ->
   {Nat.is_le(Lk.Bodies.top(Ls.Funs.bodies(rs, [Cd.Fun.body(Status.start(none))]), 8n), U32.to_nat(Bool.pick(U32, U32.is_lt(Sb.Locals.few(), 16777216), Sb.Locals.few(), 16777215))) == True{} : Bool}:
   +bs_rt = Ls.Funs.bodies(rs, Nil{})
   +bs_st : List<&2, Cd.Body> = [Cd.Fun.body(Status.start(none))]
-  +hle328 : {Nat.is_le(Lk.Bodies.top(Ls.Funs.bodies(rs, bs_st), 8n), 328n) == True{} : Bool} =
-    (%Equal.sym(List<&2, Cd.Body>, Ls.Funs.bodies(rs, bs_st), List.append(&2, Cd.Body, bs_rt, bs_st), funs.bodies.app(rs, bs_st)) : {Nat.is_le(Lk.Bodies.top(_, 8n), 328n) == True{} : Bool};
-     %Equal.sym(Nat, Lk.Bodies.top(List.append(&2, Cd.Body, bs_rt, bs_st), 8n), Lk.Bodies.top(bs_st, Lk.Bodies.top(bs_rt, 8n)), bodies.top.app(bs_rt, bs_st, 8n)) : {Nat.is_le(_, 328n) == True{} : Bool};
-     bodies.top.bound(bs_st, Lk.Bodies.top(bs_rt, 8n), 328n, start.top.le(none), bodies.top.bound(bs_rt, 8n, 328n, hr_top, {==})))
-  K.le.trans(Lk.Bodies.top(Ls.Funs.bodies(rs, bs_st), 8n), 328n, U32.to_nat(Sb.Locals.few()),
-    hle328, nat.le.u32(328n, Sb.Locals.few(), {==}, {==}))
+  +hle328 : {Nat.is_le(Lk.Bodies.top(Ls.Funs.bodies(rs, bs_st), 8n), Nms.n328()) == True{} : Bool} =
+    (%Equal.sym(List<&2, Cd.Body>, Ls.Funs.bodies(rs, bs_st), List.append(&2, Cd.Body, bs_rt, bs_st), funs.bodies.app(rs, bs_st)) : {Nat.is_le(Lk.Bodies.top(_, 8n), Nms.n328()) == True{} : Bool};
+     %Equal.sym(Nat, Lk.Bodies.top(List.append(&2, Cd.Body, bs_rt, bs_st), 8n), Lk.Bodies.top(bs_st, Lk.Bodies.top(bs_rt, 8n)), bodies.top.app(bs_rt, bs_st, 8n)) : {Nat.is_le(_, Nms.n328()) == True{} : Bool};
+     bodies.top.bound(bs_st, Lk.Bodies.top(bs_rt, 8n), Nms.n328(), start.top.le(none), bodies.top.bound(bs_rt, 8n, Nms.n328(), hr_top, {==})))
+  K.le.trans(Lk.Bodies.top(Ls.Funs.bodies(rs, bs_st), 8n), Nms.n328(), U32.to_nat(Sb.Locals.few()),
+    hle328, nat.le.u32(Nms.n328(), Sb.Locals.few(), {==}, {==}))
 
 # 2. Code-length bound (<= 51025 <= 65536 <= Code.limit)
 
@@ -285,48 +287,48 @@ def bodies.len.app(xs: List<&2, Cd.Body>, +ys: List<&2, Cd.Body>) ->
         K.add.assoc(List.length(&2, Cd.Word32, ws), Bodies.len(rest), Bodies.len(ys)))
 
 def Boot.rest(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat) -> Cd.Out:
-  Lk.Pages.ask(1, U32.from_nat(Rt.Start.pages()), U32.from_nat(Rt.Start.pages()),
-    Cd.Reg.put(16, Cd.Const(U32.from_nat(Rt.Start.pages()), 0), Cd.Reg.put(17, Lk.Reg.answer(),
+  Lk.Pages.ask(1, U32.from_nat(Rt.Start.pages(~Tune.layout())), U32.from_nat(Rt.Start.pages(~Tune.layout())),
+    Cd.Reg.put(16, Cd.Const(U32.from_nat(Rt.Start.pages(~Tune.layout())), 0), Cd.Reg.put(17, Lk.Reg.answer(),
       Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(),
         Lk.Regs.fill(Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))))))))
 
 def boot.len.if(b: Bool, +r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +m: U32, +n: U32) ->
-  {Nat.is_le(Rln.Body.len(Cd.Out.body(Bool.pick(Cd.Out, b, Lk.Pages.ask(0, m, n, Boot.rest(r0, r1, r2, r3, r4, r5, r6)), Boot.rest(r0, r1, r2, r3, r4, r5, r6)), Lk.Fn.boot(), 0n)), 500n) == True{} : Bool}:
+  {Nat.is_le(Rln.Body.len(Cd.Out.body(Bool.pick(Cd.Out, b, Lk.Pages.ask(0, m, n, Boot.rest(r0, r1, r2, r3, r4, r5, r6)), Boot.rest(r0, r1, r2, r3, r4, r5, r6)), Lk.Fn.boot(), 0n)), Nms.n500()) == True{} : Bool}:
   match b:
     case True{}:
       %Equal.sym(Nat, Rln.Body.len(Cd.Out.body(Lk.Pages.ask(0, m, n, Boot.rest(r0, r1, r2, r3, r4, r5, r6)), Lk.Fn.boot(), 0n)),
         1n+Rln.Out.w(Lk.Pages.ask(0, m, n, Boot.rest(r0, r1, r2, r3, r4, r5, r6))),
-        Rln.out.body.len(Lk.Pages.ask(0, m, n, Boot.rest(r0, r1, r2, r3, r4, r5, r6)), Lk.Fn.boot(), 0n)) : {Nat.is_le(_, 500n) == True{} : Bool}
+        Rln.out.body.len(Lk.Pages.ask(0, m, n, Boot.rest(r0, r1, r2, r3, r4, r5, r6)), Lk.Fn.boot(), 0n)) : {Nat.is_le(_, Nms.n500()) == True{} : Bool}
       {==}
     case False{}:
       %Equal.sym(Nat, Rln.Body.len(Cd.Out.body(Boot.rest(r0, r1, r2, r3, r4, r5, r6), Lk.Fn.boot(), 0n)),
         1n+Rln.Out.w(Boot.rest(r0, r1, r2, r3, r4, r5, r6)),
-        Rln.out.body.len(Boot.rest(r0, r1, r2, r3, r4, r5, r6), Lk.Fn.boot(), 0n)) : {Nat.is_le(_, 500n) == True{} : Bool}
+        Rln.out.body.len(Boot.rest(r0, r1, r2, r3, r4, r5, r6), Lk.Fn.boot(), 0n)) : {Nat.is_le(_, Nms.n500()) == True{} : Bool}
       {==}
 
-def turn.len.le() -> {Nat.is_le(Rln.Body.len(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)), 500n) == True{} : Bool}:
+def turn.len.le() -> {Nat.is_le(Rln.Body.len(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)), Nms.n500()) == True{} : Bool}:
   %Equal.sym(Nat, Rln.Body.len(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)), 1n+Rln.Out.w(Lk.Turn.out()),
-    Rln.out.body.len(Lk.Turn.out(), Lk.Fn.turn(), 0n)) : {Nat.is_le(_, 500n) == True{} : Bool}
+    Rln.out.body.len(Lk.Turn.out(), Lk.Fn.turn(), 0n)) : {Nat.is_le(_, Nms.n500()) == True{} : Bool}
   {==}
 
-def start.len.le(none: Bool) -> {Nat.is_le(Bodies.len([Cd.Fun.body(Status.start(none))]), 20n) == True{} : Bool}:
+def start.len.le(none: Bool) -> {Nat.is_le(Bodies.len([Cd.Fun.body(Status.start(none))]), Nms.n20()) == True{} : Bool}:
   match none:
     case True{}: {==}
     case False{}: {==}
 
 def status.len.le(+b_boot: Cd.Body, +b_turn: Cd.Body, +rs: List<&2, Nt.Fun>, +none: Bool,
-  hboot: {Nat.is_le(Rln.Body.len(b_boot), 500n) == True{} : Bool},
-  hturn: {Nat.is_le(Rln.Body.len(b_turn), 500n) == True{} : Bool},
-  hr_len: {Nat.is_le(Rln.Bodies.len(Ls.Funs.bodies(rs, Nil{})), 50000n) == True{} : Bool}) ->
+  hboot: {Nat.is_le(Rln.Body.len(b_boot), Nms.n500()) == True{} : Bool},
+  hturn: {Nat.is_le(Rln.Body.len(b_turn), Nms.n500()) == True{} : Bool},
+  hr_len: {Nat.is_le(Rln.Bodies.len(Ls.Funs.bodies(rs, Nil{})), Nms.n50000()) == True{} : Bool}) ->
   {Nat.is_le(Nat.add(Bodies.len(Con{b_boot, Con{b_turn, Ls.Funs.bodies(rs, [Cd.Fun.body(Status.start(none))])}}), 5n), U32.to_nat(Lk.Code.limit())) == True{} : Bool}:
   +bs_rt = Ls.Funs.bodies(rs, Nil{})
   +bs_st : List<&2, Cd.Body> = [Cd.Fun.body(Status.start(none))]
   +bs = Ls.Funs.bodies(rs, bs_st)
-  +hrt : {Nat.is_le(Bodies.len(bs_rt), 50000n) == True{} : Bool} =
-    (%Equal.sym(Nat, Bodies.len(bs_rt), Rln.Bodies.len(bs_rt), bodies.len.rln(bs_rt)) : {Nat.is_le(_, 50000n) == True{} : Bool}; hr_len)
-  +hcap : {Nat.is_le(51025n, U32.to_nat(Lk.Code.limit())) == True{} : Bool} =
-    K.le.trans(51025n, U32.to_nat(65536), U32.to_nat(Lk.Code.limit()),
-      (%Equal.sym(Nat, U32.to_nat(65536), 65536n, K.most.number()) : {Nat.is_le(51025n, _) == True{} : Bool}; {==}),
+  +hrt : {Nat.is_le(Bodies.len(bs_rt), Nms.n50000()) == True{} : Bool} =
+    (%Equal.sym(Nat, Bodies.len(bs_rt), Rln.Bodies.len(bs_rt), bodies.len.rln(bs_rt)) : {Nat.is_le(_, Nms.n50000()) == True{} : Bool}; hr_len)
+  +hcap : {Nat.is_le(Nms.n51025(), U32.to_nat(Lk.Code.limit())) == True{} : Bool} =
+    K.le.trans(Nms.n51025(), U32.to_nat(65536), U32.to_nat(Lk.Code.limit()),
+      (%Equal.sym(Nat, U32.to_nat(65536), Nms.n65536(), K.most.number()) : {Nat.is_le(Nms.n51025(), _) == True{} : Bool}; {==}),
       Q.le.nat(65536, Lk.Code.limit(), {==}))
   %Equal.sym(Nat, Bodies.len(Con{b_boot, Con{b_turn, bs}}), Nat.add(Rln.Body.len(b_boot), Bodies.len(Con{b_turn, bs})), bodies.len.con(b_boot, Con{b_turn, bs})) :
     {Nat.is_le(Nat.add(_, 5n), U32.to_nat(Lk.Code.limit())) == True{} : Bool}
@@ -336,11 +338,11 @@ def status.len.le(+b_boot: Cd.Body, +b_turn: Cd.Body, +rs: List<&2, Nt.Fun>, +no
     {Nat.is_le(Nat.add(Nat.add(Rln.Body.len(b_boot), Nat.add(Rln.Body.len(b_turn), Bodies.len(_))), 5n), U32.to_nat(Lk.Code.limit())) == True{} : Bool}
   %Equal.sym(Nat, Bodies.len(List.append(&2, Cd.Body, bs_rt, bs_st)), Nat.add(Bodies.len(bs_rt), Bodies.len(bs_st)), bodies.len.app(bs_rt, bs_st)) :
     {Nat.is_le(Nat.add(Nat.add(Rln.Body.len(b_boot), Nat.add(Rln.Body.len(b_turn), _)), 5n), U32.to_nat(Lk.Code.limit())) == True{} : Bool}
-  K.le.trans(Nat.add(Nat.add(Rln.Body.len(b_boot), Nat.add(Rln.Body.len(b_turn), Nat.add(Bodies.len(bs_rt), Bodies.len(bs_st)))), 5n), 51025n, U32.to_nat(Lk.Code.limit()),
-    As.le.sum(Nat.add(Rln.Body.len(b_boot), Nat.add(Rln.Body.len(b_turn), Nat.add(Bodies.len(bs_rt), Bodies.len(bs_st)))), 51020n, 5n, 5n,
-      As.le.sum(Rln.Body.len(b_boot), 500n, Nat.add(Rln.Body.len(b_turn), Nat.add(Bodies.len(bs_rt), Bodies.len(bs_st))), 50520n, hboot,
-        As.le.sum(Rln.Body.len(b_turn), 500n, Nat.add(Bodies.len(bs_rt), Bodies.len(bs_st)), 50020n, hturn,
-          As.le.sum(Bodies.len(bs_rt), 50000n, Bodies.len(bs_st), 20n, hrt, start.len.le(none)))), {==}), hcap)
+  K.le.trans(Nat.add(Nat.add(Rln.Body.len(b_boot), Nat.add(Rln.Body.len(b_turn), Nat.add(Bodies.len(bs_rt), Bodies.len(bs_st)))), 5n), Nms.n51025(), U32.to_nat(Lk.Code.limit()),
+    As.le.sum(Nat.add(Rln.Body.len(b_boot), Nat.add(Rln.Body.len(b_turn), Nat.add(Bodies.len(bs_rt), Bodies.len(bs_st)))), Nms.n51020(), 5n, 5n,
+      As.le.sum(Rln.Body.len(b_boot), Nms.n500(), Nat.add(Rln.Body.len(b_turn), Nat.add(Bodies.len(bs_rt), Bodies.len(bs_st))), Nms.n50520(), hboot,
+        As.le.sum(Rln.Body.len(b_turn), Nms.n500(), Nat.add(Bodies.len(bs_rt), Bodies.len(bs_st)), Nms.n50020(), hturn,
+          As.le.sum(Bodies.len(bs_rt), Nms.n50000(), Bodies.len(bs_st), Nms.n20(), hrt, start.len.le(none)))), {==}), hcap)
 
 # 3. Label-count bound (<= 2000 < 2^23)
 
@@ -430,7 +432,7 @@ def start.labs.eq(none: Bool) -> {Rl.Bodies.labs([Cd.Fun.body(Status.start(none)
 def status.lab.go(+b_boot: Cd.Body, +b_turn: Cd.Body, +rs: List<&2, Nt.Fun>, +none: Bool,
   hboot: {Rl.Body.labs(b_boot) == 0n : Nat},
   hturn: {Rl.Body.labs(b_turn) == 0n : Nat},
-  hr_lab: {Nat.is_le(Rl.Bodies.labs(Ls.Funs.bodies(rs, Nil{})), 2000n) == True{} : Bool}) ->
+  hr_lab: {Nat.is_le(Rl.Bodies.labs(Ls.Funs.bodies(rs, Nil{})), Nms.n2000()) == True{} : Bool}) ->
   {Lk.Labels.fit(Lk.Labels.of(Con{b_boot, Con{b_turn, Ls.Funs.bodies(rs, [Cd.Fun.body(Status.start(none))])}}, Lb.Labels.none())) == True{} : Bool}:
   +bs_rt = Ls.Funs.bodies(rs, Nil{})
   +bs_st : List<&2, Cd.Body> = [Cd.Fun.body(Status.start(none))]
@@ -445,10 +447,10 @@ def status.lab.go(+b_boot: Cd.Body, +b_turn: Cd.Body, +rs: List<&2, Nt.Fun>, +no
      %Equal.sym(Nat, Rl.Bodies.labs(List.append(&2, Cd.Body, bs_rt, bs_st)), Nat.add(Rl.Bodies.labs(bs_rt), Rl.Bodies.labs(bs_st)), bodies.labs.app(bs_rt, bs_st)) : {_ == Rl.Bodies.labs(bs_rt) : Nat};
      %Equal.sym(Nat, Rl.Bodies.labs(bs_st), 0n, start.labs.eq(none)) : {Nat.add(Rl.Bodies.labs(bs_rt), _) == Rl.Bodies.labs(bs_rt) : Nat};
      K.add.zero(Rl.Bodies.labs(bs_rt)))
-  +hle = K.le.trans(Ll.Len(Lb.Labels.others(Lk.Labels.of(all, Lb.Labels.none()))), Rl.Bodies.labs(all), 2000n,
-    bodies.others.le(all), (%Equal.sym(Nat, Rl.Bodies.labs(all), Rl.Bodies.labs(bs_rt), eall) : {Nat.is_le(_, 2000n) == True{} : Bool}; hr_lab))
+  +hle = K.le.trans(Ll.Len(Lb.Labels.others(Lk.Labels.of(all, Lb.Labels.none()))), Rl.Bodies.labs(all), Nms.n2000(),
+    bodies.others.le(all), (%Equal.sym(Nat, Rl.Bodies.labs(all), Rl.Bodies.labs(bs_rt), eall) : {Nat.is_le(_, Nms.n2000()) == True{} : Bool}; hr_lab))
   Nu.labels.fit.of(Lk.Labels.of(all, Lb.Labels.none()),
-    N.fits.le(23n, Ll.Len(Lb.Labels.others(Lk.Labels.of(all, Lb.Labels.none()))), U32.to_nat(2000), hle, Nu.lt23.fits(2000, {==})))
+    N.fits.le(Nms.n23(), Ll.Len(Lb.Labels.others(Lk.Labels.of(all, Lb.Labels.none()))), U32.to_nat(2000), hle, Nu.lt23.fits(2000, {==})))
 
 # 4. Distinct function keys (boot=4000, turn=4001, rt=0..126, start=127)
 
@@ -461,7 +463,7 @@ def lt.absurd(+a: Nat, +b: Nat, hlt: {Nat.is_lt(a, b) == True{} : Bool}, e: {a =
   +hle : {Nat.is_le(1n+b, b) == True{} : Bool} = (%e : {Nat.is_le(1n+_, b) == True{} : Bool}; K.lt.le(a, b, hlt))
   K.ft(Empty, Equal.trans(Bool, True{}, Nat.is_le(1n+b, b), False{}, Equal.sym(Bool, Nat.is_le(1n+b, b), True{}, hle), Ta.succ.not(b)))
 
-def rt.key.ne(+u1: Nat, +u2: Nat, +h1: {N.fits(24n, u1) == True{} : Bool}, +h2: {N.fits(24n, u2) == True{} : Bool},
+def rt.key.ne(+u1: Nat, +u2: Nat, +h1: {N.fits(Nms.n24(), u1) == True{} : Bool}, +h2: {N.fits(Nms.n24(), u2) == True{} : Bool},
   hne: {u1 == u2 : Nat} -> Empty) ->
   {Sd.Name.is_eq(Lk.Fn.key(Nt.Fn.rt{u1}), Lk.Fn.key(Nt.Fn.rt{u2})) == False{} : Bool}:
   Nu.fn.key.ne(Nt.Fn.rt{u1}, Nt.Fn.rt{u2}, h1, h2, e => hne(Equal.cong(Nt.Fn, Nat, fn.rt.num, Nt.Fn.rt{u1}, Nt.Fn.rt{u2}, e)))
@@ -490,62 +492,62 @@ def body.distinct.one(b: Cd.Body) -> Nu.DistinctKeys([b]):
   match b:
     case Cd.Body{_, _, _, _}: (Unit{}, Unit{})
 
-def side.ne(+u: Nat, +u0: Nat, +v: Nat, s: Either<&2, &2, {Nat.is_lt(u, u0) == True{} : Bool}, {Nat.is_lt(127n, u) == True{} : Bool}>,
-  +hlo: {Nat.is_le(u0, v) == True{} : Bool}, +hhi: {Nat.is_le(v, 127n) == True{} : Bool}, e: {u == v : Nat}) -> Empty:
+def side.ne(+u: Nat, +u0: Nat, +v: Nat, s: Either<&2, &2, {Nat.is_lt(u, u0) == True{} : Bool}, {Nat.is_lt(Nms.n127(), u) == True{} : Bool}>,
+  +hlo: {Nat.is_le(u0, v) == True{} : Bool}, +hhi: {Nat.is_le(v, Nms.n127()) == True{} : Bool}, e: {u == v : Nat}) -> Empty:
   match s:
     case Inl{hlt}: lt.absurd(u, v, K.le.lt(u, v, K.le.trans(1n+u, u0, v, K.lt.le(u, u0, hlt), hlo)), e)
-    case Inr{hgt}: lt.absurd(v, u, K.le.lt(v, u, K.le.trans(1n+v, 128n, u, hhi, K.lt.le(127n, u, hgt))), Equal.sym(Nat, u, v, e))
+    case Inr{hgt}: lt.absurd(v, u, K.le.lt(v, u, K.le.trans(1n+v, Nms.n128(), u, hhi, K.lt.le(Nms.n127(), u, hgt))), Equal.sym(Nat, u, v, e))
 
-def side.step(+u: Nat, +u0: Nat, s: Either<&2, &2, {Nat.is_lt(u, u0) == True{} : Bool}, {Nat.is_lt(127n, u) == True{} : Bool}>) ->
-  Either<&2, &2, {Nat.is_lt(u, 1n+u0) == True{} : Bool}, {Nat.is_lt(127n, u) == True{} : Bool}>:
+def side.step(+u: Nat, +u0: Nat, s: Either<&2, &2, {Nat.is_lt(u, u0) == True{} : Bool}, {Nat.is_lt(Nms.n127(), u) == True{} : Bool}>) ->
+  Either<&2, &2, {Nat.is_lt(u, 1n+u0) == True{} : Bool}, {Nat.is_lt(Nms.n127(), u) == True{} : Bool}>:
   match s:
     case Inl{hlt}: Inl{K.le.lt(u, 1n+u0, K.le.succ(1n+u, u0, K.lt.le(u, u0, hlt)))}
     case Inr{hgt}: Inr{hgt}
 
 def funs.absent(fs: List<&2, Nt.Fun>, +u0: Nat, +u: Nat, +b_st: Cd.Body,
   +hof: {Nt.Fun.are_of(fs, Nt.Home.rt{}, u0) == True{} : Bool},
-  +hle: {Nat.is_le(Nat.add(u0, List.length(&2, Nt.Fun, fs)), 127n) == True{} : Bool},
-  +est: {Body.fn(b_st) == Nt.Fn.rt{127n} : Nt.Fn},
-  +hfit_u: {N.fits(24n, u) == True{} : Bool},
-  +hside: Either<&2, &2, {Nat.is_lt(u, u0) == True{} : Bool}, {Nat.is_lt(127n, u) == True{} : Bool}>) ->
+  +hle: {Nat.is_le(Nat.add(u0, List.length(&2, Nt.Fun, fs)), Nms.n127()) == True{} : Bool},
+  +est: {Body.fn(b_st) == Nt.Fn.rt{Nms.n127()} : Nt.Fn},
+  +hfit_u: {N.fits(Nms.n24(), u) == True{} : Bool},
+  +hside: Either<&2, &2, {Nat.is_lt(u, u0) == True{} : Bool}, {Nat.is_lt(Nms.n127(), u) == True{} : Bool}>) ->
   Nu.KeyAbsent(Ls.Funs.bodies(fs, [b_st]), Lk.Fn.key(Nt.Fn.rt{u})):
   match fs hof hle:
     case Nil{} _ hl0:
-      +hu0_le : {Nat.is_le(u0, 127n) == True{} : Bool} = (%K.add.zero(u0) : {Nat.is_le(_, 127n) == True{} : Bool}; hl0)
-      body.key_absent.con(b_st, Nil{}, Lk.Fn.key(Nt.Fn.rt{u}), Nt.Fn.rt{127n}, est, rt.key.ne(u, 127n, hfit_u, {==}, e => side.ne(u, u0, 127n, hside, hu0_le, {==}, e)), Unit{})
+      +hu0_le : {Nat.is_le(u0, Nms.n127()) == True{} : Bool} = (%K.add.zero(u0) : {Nat.is_le(_, Nms.n127()) == True{} : Bool}; hl0)
+      body.key_absent.con(b_st, Nil{}, Lk.Fn.key(Nt.Fn.rt{u}), Nt.Fn.rt{Nms.n127()}, est, rt.key.ne(u, Nms.n127(), hfit_u, {==}, e => side.ne(u, u0, Nms.n127(), hside, hu0_le, {==}, e)), Unit{})
     case Con{+f, +rest} +h0 +hl0:
       fun.rt.head(f, rest, u0, h0, Nu.KeyAbsent(Ls.Funs.bodies(Con{f, rest}, [b_st]), Lk.Fn.key(Nt.Fn.rt{u})), +ef => +hr =>
-        +hle1 : {Nat.is_le(Nat.add(1n+u0, List.length(&2, Nt.Fun, rest)), 127n) == True{} : Bool} = (%K.add.succ(u0, List.length(&2, Nt.Fun, rest)) : {Nat.is_le(_, 127n) == True{} : Bool}; hl0)
-        +hu0_le = K.le.trans(u0, Nat.add(u0, 1n+List.length(&2, Nt.Fun, rest)), 127n, K.le.add(u0, 1n+List.length(&2, Nt.Fun, rest)), hl0)
+        +hle1 : {Nat.is_le(Nat.add(1n+u0, List.length(&2, Nt.Fun, rest)), Nms.n127()) == True{} : Bool} = (%K.add.succ(u0, List.length(&2, Nt.Fun, rest)) : {Nat.is_le(_, Nms.n127()) == True{} : Bool}; hl0)
+        +hu0_le = K.le.trans(u0, Nat.add(u0, 1n+List.length(&2, Nt.Fun, rest)), Nms.n127(), K.le.add(u0, 1n+List.length(&2, Nt.Fun, rest)), hl0)
         body.key_absent.con(Cd.Fun.body(f), Ls.Funs.bodies(rest, [b_st]), Lk.Fn.key(Nt.Fn.rt{u}), Nt.Fn.rt{u0},
           Equal.trans(Nt.Fn, Body.fn(Cd.Fun.body(f)), Fun.fn(f), Nt.Fn.rt{u0}, fun.body.fn(f), ef),
-          rt.key.ne(u, u0, hfit_u, N.fits.le(24n, u0, 127n, hu0_le, {==}), e => side.ne(u, u0, u0, hside, K.le.refl(u0), hu0_le, e)),
+          rt.key.ne(u, u0, hfit_u, N.fits.le(Nms.n24(), u0, Nms.n127(), hu0_le, {==}), e => side.ne(u, u0, u0, hside, K.le.refl(u0), hu0_le, e)),
           funs.absent(rest, 1n+u0, u, b_st, hr, hle1, est, hfit_u, side.step(u, u0, hside))))
 
 def funs.distinct.go(fs: List<&2, Nt.Fun>, +u0: Nat, +b_st: Cd.Body,
   +hof: {Nt.Fun.are_of(fs, Nt.Home.rt{}, u0) == True{} : Bool},
-  +hle: {Nat.is_le(Nat.add(u0, List.length(&2, Nt.Fun, fs)), 127n) == True{} : Bool},
-  +est: {Body.fn(b_st) == Nt.Fn.rt{127n} : Nt.Fn}) ->
+  +hle: {Nat.is_le(Nat.add(u0, List.length(&2, Nt.Fun, fs)), Nms.n127()) == True{} : Bool},
+  +est: {Body.fn(b_st) == Nt.Fn.rt{Nms.n127()} : Nt.Fn}) ->
   Nu.DistinctKeys(Ls.Funs.bodies(fs, [b_st])):
   match fs hof hle:
     case Nil{} _ _: body.distinct.one(b_st)
     case Con{+f, +rest} +h0 +hl0:
       fun.rt.head(f, rest, u0, h0, Nu.DistinctKeys(Ls.Funs.bodies(Con{f, rest}, [b_st])), +ef => +hr =>
-        +hle1 : {Nat.is_le(Nat.add(1n+u0, List.length(&2, Nt.Fun, rest)), 127n) == True{} : Bool} = (%K.add.succ(u0, List.length(&2, Nt.Fun, rest)) : {Nat.is_le(_, 127n) == True{} : Bool}; hl0)
-        +hu0_le = K.le.trans(u0, Nat.add(u0, 1n+List.length(&2, Nt.Fun, rest)), 127n, K.le.add(u0, 1n+List.length(&2, Nt.Fun, rest)), hl0)
+        +hle1 : {Nat.is_le(Nat.add(1n+u0, List.length(&2, Nt.Fun, rest)), Nms.n127()) == True{} : Bool} = (%K.add.succ(u0, List.length(&2, Nt.Fun, rest)) : {Nat.is_le(_, Nms.n127()) == True{} : Bool}; hl0)
+        +hu0_le = K.le.trans(u0, Nat.add(u0, 1n+List.length(&2, Nt.Fun, rest)), Nms.n127(), K.le.add(u0, 1n+List.length(&2, Nt.Fun, rest)), hl0)
         body.distinct.con(Cd.Fun.body(f), Ls.Funs.bodies(rest, [b_st]), Nt.Fn.rt{u0},
           Equal.trans(Nt.Fn, Body.fn(Cd.Fun.body(f)), Fun.fn(f), Nt.Fn.rt{u0}, fun.body.fn(f), ef),
-          funs.absent(rest, 1n+u0, u0, b_st, hr, hle1, est, N.fits.le(24n, u0, 127n, hu0_le, {==}), Inl{K.le.lt(u0, 1n+u0, K.le.refl(1n+u0))}),
+          funs.absent(rest, 1n+u0, u0, b_st, hr, hle1, est, N.fits.le(Nms.n24(), u0, Nms.n127(), hu0_le, {==}), Inl{K.le.lt(u0, 1n+u0, K.le.refl(1n+u0))}),
           funs.distinct.go(rest, 1n+u0, b_st, hr, hle1, est)))
 
 def status.distinct.go(+b_boot: Cd.Body, +b_turn: Cd.Body, +rs: List<&2, Nt.Fun>, +b_st: Cd.Body,
-  eb: {Body.fn(b_boot) == Lk.Fn.boot() : Nt.Fn}, +et: {Body.fn(b_turn) == Lk.Fn.turn() : Nt.Fn}, +est: {Body.fn(b_st) == Nt.Fn.rt{127n} : Nt.Fn},
-  +hr_of: {Nt.Fun.are_of(rs, Nt.Home.rt{}, 0n) == True{} : Bool}, +hr_cnt: {List.length(&2, Nt.Fun, rs) == 127n : Nat}) ->
+  eb: {Body.fn(b_boot) == Lk.Fn.boot() : Nt.Fn}, +et: {Body.fn(b_turn) == Lk.Fn.turn() : Nt.Fn}, +est: {Body.fn(b_st) == Nt.Fn.rt{Nms.n127()} : Nt.Fn},
+  +hr_of: {Nt.Fun.are_of(rs, Nt.Home.rt{}, 0n) == True{} : Bool}, +hr_cnt: {List.length(&2, Nt.Fun, rs) == Nms.n127() : Nat}) ->
   {Lk.Places.distinct(Con{b_boot, Con{b_turn, Ls.Funs.bodies(rs, [b_st])}}, Nm.Trie.empty{}) == True{} : Bool}:
   +bs = Ls.Funs.bodies(rs, [b_st])
-  +hle : {Nat.is_le(Nat.add(0n, List.length(&2, Nt.Fun, rs)), 127n) == True{} : Bool} = (%Equal.sym(Nat, List.length(&2, Nt.Fun, rs), 127n, hr_cnt) : {Nat.is_le(_, 127n) == True{} : Bool}; {==})
-  +hab_turn = funs.absent(rs, 0n, 4001n, b_st, hr_of, hle, est, {==}, Inr{{==}})
-  +hab_boot = funs.absent(rs, 0n, 4000n, b_st, hr_of, hle, est, {==}, Inr{{==}})
+  +hle : {Nat.is_le(Nat.add(0n, List.length(&2, Nt.Fun, rs)), Nms.n127()) == True{} : Bool} = (%Equal.sym(Nat, List.length(&2, Nt.Fun, rs), Nms.n127(), hr_cnt) : {Nat.is_le(_, Nms.n127()) == True{} : Bool}; {==})
+  +hab_turn = funs.absent(rs, 0n, Nms.n4001(), b_st, hr_of, hle, est, {==}, Inr{{==}})
+  +hab_boot = funs.absent(rs, 0n, Nms.n4000(), b_st, hr_of, hle, est, {==}, Inr{{==}})
   Po.keys.to.places.distinct(Con{b_boot, Con{b_turn, bs}},
     body.distinct.con(b_boot, Con{b_turn, bs}, Lk.Fn.boot(), eb,
       body.key_absent.con(b_turn, bs, Lk.Fn.key(Lk.Fn.boot()), Lk.Fn.turn(), et, {==}, hab_boot),
@@ -588,12 +590,12 @@ def status.code.with_pages(+regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +most
   program.code.gen(regs, bs, most, lim, htop, hlab(p), hdis(p), hlen(p))
 
 def status.code.go(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +rs: List<&2, Nt.Fun>, +none: Bool,
-  hr_top: {Nat.is_le(Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 0n), 328n) == True{} : Bool},
-  +hr_len: {Nat.is_le(Rln.Bodies.len(Ls.Funs.bodies(rs, Nil{})), 50000n) == True{} : Bool},
-  +hr_lab: {Nat.is_le(Rl.Bodies.labs(Ls.Funs.bodies(rs, Nil{})), 2000n) == True{} : Bool},
+  hr_top: {Nat.is_le(Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 0n), Nms.n328()) == True{} : Bool},
+  +hr_len: {Nat.is_le(Rln.Bodies.len(Ls.Funs.bodies(rs, Nil{})), Nms.n50000()) == True{} : Bool},
+  +hr_lab: {Nat.is_le(Rl.Bodies.labs(Ls.Funs.bodies(rs, Nil{})), Nms.n2000()) == True{} : Bool},
   +hr_of: {Nt.Fun.are_of(rs, Nt.Home.rt{}, 0n) == True{} : Bool},
-  +hr_cnt: {List.length(&2, Nt.Fun, rs) == 127n : Nat},
-  +hr_ok: {Rto.FunsRtOkAt(128n, rs) == True{} : Bool}) ->
+  +hr_cnt: {List.length(&2, Nt.Fun, rs) == Nms.n127() : Nat},
+  +hr_ok: {Rto.FunsRtOkAt(Nms.n128(), rs) == True{} : Bool}) ->
   Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.with(Regs8(r0, r1, r2, r3, r4, r5, r6), Ls.Funs.bodies(rs, [Cd.Fun.body(Status.start(none))]), Sb.Locals.few(), Lk.Code.limit()) == Some{ws} : Maybe<&2, List<&2, U32>>}>:
   +regs = Regs8(r0, r1, r2, r3, r4, r5, r6)
   +b_st = Cd.Fun.body(Status.start(none))
@@ -657,12 +659,12 @@ def status.bytes.done(+b: Lk.Box, +rs: List<&2, Nt.Fun>, +none: Bool,
   Equal.cong(List<&2, Word(8n)>, Maybe<&2, List<&2, Word(8n)>>, t => Some{t}, Ls.Code.bytes.box(b, ws), Sb.Code.bytes.box(b, ws), code.bytes.box.same(b, ws))
 
 def status.bytes.for(+b: Lk.Box, +rs: List<&2, Nt.Fun>, +none: Bool,
-  hr_top: {Nat.is_le(Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 0n), 328n) == True{} : Bool},
-  +hr_len: {Nat.is_le(Rln.Bodies.len(Ls.Funs.bodies(rs, Nil{})), 50000n) == True{} : Bool},
-  +hr_lab: {Nat.is_le(Rl.Bodies.labs(Ls.Funs.bodies(rs, Nil{})), 2000n) == True{} : Bool},
+  hr_top: {Nat.is_le(Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 0n), Nms.n328()) == True{} : Bool},
+  +hr_len: {Nat.is_le(Rln.Bodies.len(Ls.Funs.bodies(rs, Nil{})), Nms.n50000()) == True{} : Bool},
+  +hr_lab: {Nat.is_le(Rl.Bodies.labs(Ls.Funs.bodies(rs, Nil{})), Nms.n2000()) == True{} : Bool},
   +hr_of: {Nt.Fun.are_of(rs, Nt.Home.rt{}, 0n) == True{} : Bool},
-  +hr_cnt: {List.length(&2, Nt.Fun, rs) == 127n : Nat},
-  +hr_ok: {Rto.FunsRtOkAt(128n, rs) == True{} : Bool}) ->
+  +hr_cnt: {List.length(&2, Nt.Fun, rs) == Nms.n127() : Nat},
+  +hr_ok: {Rto.FunsRtOkAt(Nms.n128(), rs) == True{} : Bool}) ->
   {Ls.Bodies.bytes.of(b, Ls.Source.bodies(Rp.Source{rs, [Status.start(none)], Nil{}}), Sb.Locals.few()) == Some{Sb.Status.bytes.of(b, rs, Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}:
   +bs = Sb.Funs.bodies(rs, [Cd.Fun.body(Status.start(none))])
   status.bytes.done(b, rs, none,
@@ -687,15 +689,15 @@ def status.bytes.subst(+b: Lk.Box, +rs1: List<&2, Nt.Fun>, +rs2: List<&2, Nt.Fun
   h
 
 def status.bytes.eq(+none: Bool) ->
-  {Ls.Source.bytes(Ss.Status.source(none), Sb.Locals.few()) == Some{Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}:
-  %Se.source.same(Rp.Source{Rt.Runtime.funs(), [Status.start(none)], Nil{}}, Ss.Status.source(none), ({==}, ({==}, {==}))) :
-    {Ls.Source.bytes(_, Sb.Locals.few()) == Some{Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}
+  {Ls.Source.bytes(Ss.Status.source(~Tune.layout(), none), Sb.Locals.few()) == Some{Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}:
+  %Se.source.same(Rp.Source{Rt.Runtime.funs(~Tune.layout()), [Status.start(none)], Nil{}}, Ss.Status.source(~Tune.layout(), none), ({==}, ({==}, {==}))) :
+    {Ls.Source.bytes(_, Sb.Locals.few()) == Some{Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}
   %Equal.sym(Maybe<&2, List<&2, Word(8n)>>,
-    Ls.Source.bytes(Rp.Source{Rt.Runtime.funs(), [Status.start(none)], Nil{}}, Sb.Locals.few()),
-    Ls.Bodies.bytes.of(Lk.Box{}, Ls.Source.bodies(Rp.Source{Rt.Runtime.funs(), [Status.start(none)], Nil{}}), Sb.Locals.few()),
-    Po.source.bytes.def(Rp.Source{Rt.Runtime.funs(), [Status.start(none)], Nil{}}, Sb.Locals.few())) :
-    {_ == Some{Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}
-  status.bytes.subst(Lk.Box{}, Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main()), none, Se.runtime.eq(), status.bytes.at(Lk.Box{}, Rt.Layout.main(), none))
+    Ls.Source.bytes(Rp.Source{Rt.Runtime.funs(~Tune.layout()), [Status.start(none)], Nil{}}, Sb.Locals.few()),
+    Ls.Bodies.bytes.of(Lk.Box{}, Ls.Source.bodies(Rp.Source{Rt.Runtime.funs(~Tune.layout()), [Status.start(none)], Nil{}}), Sb.Locals.few()),
+    Po.source.bytes.def(Rp.Source{Rt.Runtime.funs(~Tune.layout()), [Status.start(none)], Nil{}}, Sb.Locals.few())) :
+    {_ == Some{Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}
+  status.bytes.subst(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Rt.Runtime.funs.of(Tune.layout()), none, Se.runtime.eq(~Tune.layout()), status.bytes.at(Lk.Box{}, Tune.layout(), none))
 
 def Spb.program.status(none):
   status.bytes.eq(none)

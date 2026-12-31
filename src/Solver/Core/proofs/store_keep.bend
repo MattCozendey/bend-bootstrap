@@ -16,6 +16,7 @@ import ./store_bits.bend as B
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # What a good state keeps
 # =======================
@@ -32,9 +33,9 @@ def pow_fits_go(d: Nat) -> Bo.True(N.fits(1n+d, P.Pow(d))):
     case 1n++p:
       Q.fits.double(P.Pow(p), 1n+p, pow_fits_go(p))
 
-def pow_fits(+d: Nat, +h: {Nat.is_le(d, 24n) == True{} : Bool}) -> Bo.True(N.fits(32n, P.Pow(d))):
-  %K.le.sub(1n+d, 32n, K.le.trans(1n+d, 25n, 32n, K.le.both(d, 24n, h), {==})) : Bo.True(N.fits(_, P.Pow(d)))
-  N.fits.more(1n+d, Nat.sub(32n, 1n+d), P.Pow(d), pow_fits_go(d))
+def pow_fits(+d: Nat, +h: {Nat.is_le(d, Nu.n24()) == True{} : Bool}) -> Bo.True(N.fits(Nu.n32(), P.Pow(d))):
+  %K.le.sub(1n+d, Nu.n32(), K.le.trans(1n+d, Nu.n25(), Nu.n32(), K.le.both(d, Nu.n24(), h), {==})) : Bo.True(N.fits(_, P.Pow(d)))
+  N.fits.more(1n+d, Nat.sub(Nu.n32(), 1n+d), P.Pow(d), pow_fits_go(d))
 
 def pow_le(d: Nat, e: Nat, h: {Nat.is_le(d, e) == True{} : Bool}) -> {Nat.is_le(P.Pow(d), P.Pow(e)) == True{} : Bool}:
   match d e:
@@ -46,10 +47,10 @@ def pow_le(d: Nat, e: Nat, h: {Nat.is_le(d, e) == True{} : Bool}) -> {Nat.is_le(
       K.double.le(P.Pow(d), P.Pow(e), pow_le(d, e, h))
 
 # a place of the store has 24 bits
-def place_fits(+d: Nat, +hd: {Nat.is_le(d, 24n) == True{} : Bool}, +p: Nat, +hp: {Nat.is_lt(p, P.Pow(d)) == True{} : Bool}) -> {B.Fits(24n, U.U(p)) == True{} : Bool}:
-  B.fits_nat(24n, U.U(p),
-    (%Equal.sym(Nat, U32.to_nat(U.U(p)), p, U321.to.from(p, P.fits_below(p, P.Pow(d), hp, pow_fits(d, hd)))) : {Nat.is_lt(_, P.Pow(24n)) == True{} : Bool};
-     K.lt.le.lt(p, P.Pow(d), P.Pow(24n), hp, pow_le(d, 24n, hd))))
+def place_fits(+d: Nat, +hd: {Nat.is_le(d, Nu.n24()) == True{} : Bool}, +p: Nat, +hp: {Nat.is_lt(p, P.Pow(d)) == True{} : Bool}) -> {B.Fits(Nu.n24(), U.U(p)) == True{} : Bool}:
+  B.fits_nat(Nu.n24(), U.U(p),
+    (%Equal.sym(Nat, U32.to_nat(U.U(p)), p, U321.to.from(p, P.fits_below(p, P.Pow(d), hp, pow_fits(d, hd)))) : {Nat.is_lt(_, P.Pow(Nu.n24())) == True{} : Bool};
+     K.lt.le.lt(p, P.Pow(d), P.Pow(Nu.n24()), hp, pow_le(d, Nu.n24(), hd))))
 
 def le_ne_lt(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, g: {Nat.is_eq(a, b) == False{} : Bool}) -> {Nat.is_lt(a, b) == True{} : Bool}:
   match a b:

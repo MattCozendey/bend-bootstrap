@@ -6,6 +6,7 @@
 # ends, the next one starts right.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
@@ -42,31 +43,32 @@ law run.sane:
 def Def.code(+ds: List<&2, Bk.Def>, d: Bk.Def) -> Cd.Def:
   Bd.Def.code(Bw.Book.found(ds), Nv.Sigs.of(ds), d)
 
-def Defs.ifaces(+ds: List<&2, Bk.Def>) -> Nm.Trie<Bd.Iface>:
-  Bd.Defs.ifaces(ds, Bw.Book.found(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds))
+def Defs.ifaces(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>) -> Nm.Trie<Bd.Iface>:
+  Bd.Defs.ifaces(~limits, ds, Bw.Book.found(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds))
 
-def Def.info(+ds: List<&2, Bk.Def>, d: Bk.Def) -> Fc.Info:
-  Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Defs.ifaces(ds)))
+def Def.info(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, d: Bk.Def) -> Fc.Info:
+  Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Defs.ifaces(~limits, ds)))
 
-def Def.ctx(+ds: List<&2, Bk.Def>, s: Nt.Side, +d: Bk.Def) -> Dr.Ctx:
+def Def.ctx(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, s: Nt.Side, +d: Bk.Def) -> Dr.Ctx:
   Dr.Ctx{Nt.Home.def{s, Cd.Def.name(Def.code(ds, d))}, Def.code(ds, d),
-    Dr.Info.own(Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), Defs.ifaces(ds))), Def.info(ds, d), Def.code(ds, d))}
+    Dr.Info.own(Bd.Scope.infos(Bd.Scope.of(~limits, Bd.Def.names(d), Defs.ifaces(~limits, ds))), Def.info(~limits, ds, d), Def.code(ds, d))}
 
 # d is the def k of the book ds
 def Def.at(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -d: Bk.Def) -> Data:
   {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}
 
 # cx is what Build gives the optimizer for a def of the book of E, or the same for a loop
-def Ctx.made(-cx: Dr.Ctx, +E: D.Env) -> Data:
+def Ctx.made(~limits: Cfg.Limits, -cx: Dr.Ctx, +E: D.Env) -> Data:
   Sigma<&2, &2, List<&2, Word(8n)>, k => Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, Nt.Side, s => Sigma<&2, &2, Dr.Loop, l =>
-    R.P2(Def.at(D.Env.book(E), k, d), {cx == Dr.Ctx.with(Def.ctx(D.Env.book(E), s, d), l) : Dr.Ctx})>>>>
+    R.P2(Def.at(D.Env.book(E), k, d), {cx == Dr.Ctx.with(Def.ctx(~limits, D.Env.book(E), s, d), l) : Dr.Ctx})>>>>
 
 # LAW: what Build gives is true
 law ctx.made:
+  for ~limits: Cfg.Limits
   for +cx: Dr.Ctx
   for +E: D.Env
-  for h: Ctx.made(cx, E)
-  R.Ctx.fits(cx, E)
+  for h: Ctx.made(~limits, cx, E)
+  R.Ctx.fits(~limits, cx, E)
 
 # Templates and their blocks
 # --------------------------
@@ -169,6 +171,7 @@ law tpl.same:
 
 # LAW: the number that a template gets is that of its block
 law place.fits:
+  for ~limits: Cfg.Limits
   for +w: Dr.World
   for +h: Dr.Tpl
   for +t: Dr.Tpl
@@ -176,7 +179,7 @@ law place.fits:
   for f: World.fits(w, t, lo)
   for +u: Nat
   for +w2: Dr.World
-  for e: {Dr.World.place(w, h) == Dr.Placed{u, w2} : Dr.Placed}
+  for e: {Dr.World.place(~limits, w, h) == Dr.Placed{u, w2} : Dr.Placed}
   R.P3(World.fits(w2, t, lo), World.grows(w, w2), {Todos.find(World.todos(w2), u) == Some{h} : Maybe<&2, Dr.Tpl>})
 
 # Shared states
@@ -184,6 +187,7 @@ law place.fits:
 
 # LAW: a look into the memos only makes some memos
 law recall.fits:
+  for ~limits: Cfg.Limits
   for +s: Dr.St
   for +w: Dr.World
   for +t: Dr.Tpl
@@ -191,11 +195,12 @@ law recall.fits:
   for f: World.fits(w, t, lo)
   for +a: Dr.Act
   for +w2: Dr.World
-  for e: {Dr.World.recall(s, w) == Dr.Acted{a, w2} : Dr.Acted}
+  for e: {Dr.World.recall(~limits, s, w) == Dr.Acted{a, w2} : Dr.Acted}
   R.P2(World.fits(w2, t, lo), {World.todos(w2) == World.todos(w) : List<&2, Dr.Todo>})
 
 # LAW: what a second path does with a shared state is right
 law recall.ok:
+  for ~limits: Cfg.Limits
   for +x: R.Cx
   for +s: Dr.St
   for +env: Fl.Val
@@ -203,7 +208,7 @@ law recall.ok:
   for +w: Dr.World
   for +a: Dr.Act
   for +w2: Dr.World
-  for e: {Dr.World.recall(s, w) == Dr.Acted{a, w2} : Dr.Acted}
+  for e: {Dr.World.recall(~limits, s, w) == Dr.Acted{a, w2} : Dr.Acted}
   R.Act.is(a, x, env)
 
 # Runs
@@ -214,6 +219,7 @@ def Driven.is(-r: Dr.Driven, -c: Fl.Code, -w: Dr.World, -h: Dr.Chooser) -> Data:
 
 # LAW: what Drive.run says of the blocks is true
 law run.fits:
+  for ~limits: Cfg.Limits
   for +n: Nat
   for +cx: Dr.Ctx
   for +t: Dr.Tpl
@@ -225,7 +231,7 @@ law run.fits:
   for +c: Fl.Code
   for +w2: Dr.World
   for +h2: Dr.Chooser
-  for e: Driven.is(Dr.Drive.run(n, cx, t, Dr.Acted{a, w}, h), c, w2, h2)
+  for e: Driven.is(Dr.Drive.run(~limits, n, cx, t, Dr.Acted{a, w}, h), c, w2, h2)
   R.P2(World.fits(w2, t, lo), World.grows(w, w2))
 
 # Rounds
@@ -236,23 +242,24 @@ law run.fits:
 
 # b is the block u of the template t: the optimizer wrote its code on the way to the
 # world w. lo: how many blocks came first
-def Block.made(-b: Fl.Block, -u: Nat, -t: Dr.Tpl, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World) -> Data:
+def Block.made(~limits: Cfg.Limits, -b: Fl.Block, -u: Nat, -t: Dr.Tpl, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World) -> Data:
   Sigma<&2, &2, Fl.Code, c => Sigma<&2, &2, Dr.World, w1 => Sigma<&2, &2, Dr.Chooser, h1 => Sigma<&2, &2, Dr.World, w2 => Sigma<&2, &2, Dr.Chooser, h2 =>
-    R.P4({b == Dr.Tpl.block(t, Dr.Ctx.fn(cx, u), c) : Fl.Block}, World.fits(Dr.World.plain(w1, None{}), t, lo), Driven.is(Dr.Tpl.drive(t, cx, w1, h1), c, w2, h2),
+    R.P4({b == Dr.Tpl.block(t, Dr.Ctx.fn(cx, u), c) : Fl.Block}, World.fits(Dr.World.plain(w1, None{}), t, lo), Driven.is(Dr.Tpl.drive(~limits, t, cx, w1, h1), c, w2, h2),
       World.grows(w2, w))>>>>>
 
 # the blocks bs are those of the templates td
-def Blocks.made(bs: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World) -> Data:
+def Blocks.made(~limits: Cfg.Limits, bs: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World) -> Data:
   match bs td:
     case Nil{} Nil{}:
       Unit
     case Con{b, bs2} Con{Dr.Todo{u, t}, td2}:
-      R.P2(Block.made(b, u, t, cx, lo, w), Blocks.made(bs2, td2, cx, lo, w))
+      R.P2(Block.made(~limits, b, u, t, cx, lo, w), Blocks.made(~limits, bs2, td2, cx, lo, w))
     case _ _:
       Empty
 
 # LAW: at the end of the rounds, each template has its block after the first blocks bs0
 law rounds.made:
+  for ~limits: Cfg.Limits
   for +n: Nat
   for +cx: Dr.Ctx
   for +lo: Nat
@@ -264,9 +271,9 @@ law rounds.made:
   for +bs: List<&2, Fl.Block>
   for +w: Dr.World
   for +h: Dr.Chooser
-  for e: {Dr.Rounds.run(n, cx, lo, Dr.Blocks{Some{bs0}, w0, h0}) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}
+  for e: {Dr.Rounds.run(~limits, n, cx, lo, Dr.Blocks{Some{bs0}, w0, h0}) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}
   exs new: List<&2, Fl.Block>
-  R.P3({bs == List.append(&2, Fl.Block, new, bs0) : List<&2, Fl.Block>}, World.grows(w0, w), Blocks.made(new, World.todos(w), cx, lo, w))
+  R.P3({bs == List.append(&2, Fl.Block, new, bs0) : List<&2, Fl.Block>}, World.grows(w0, w), Blocks.made(~limits, new, World.todos(w), cx, lo, w))
 
 # lo: how many blocks came first. The block 0 of the calls of a def is one of them: it
 # starts only where K has the arguments in one list too (N.Called)
@@ -280,6 +287,7 @@ def Ctx.after(cx: Dr.Ctx, lo: Nat) -> Bool:
 # LAW: in the block f of the template t, which started with the values env0, the code of an
 # act that is right does what K does
 law run.ok:
+  for ~limits: Cfg.Limits
   for +n: Nat
   for +cx: Dr.Ctx
   for +t: Dr.Tpl
@@ -292,13 +300,13 @@ law run.ok:
   for +c: Fl.Code
   for +w2: Dr.World
   for +h2: Dr.Chooser
-  for e: Driven.is(Dr.Drive.run(n, cx, t, Dr.Acted{a, w}, h), c, w2, h2)
+  for e: Driven.is(Dr.Drive.run(~limits, n, cx, t, Dr.Acted{a, w}, h), c, w2, h2)
   for +x: R.Cx
   for +real: N.Real(x)
-  for +made: Ctx.made(cx, R.Cx.env(x))
+  for +made: Ctx.made(~limits, cx, R.Cx.env(x))
   for own: Todos.own(World.todos(w2), cx, R.Cx.env(x))
   for calls: Entries(R.Cx.env(x))
-  for pl: {R.Cx.plain(x) == T.Tpl.has_plain(t) : Bool}
+  for pl: {R.Cx.plain(x) == T.Tpl.has_plain(~limits, t) : Bool}
   for +env0: Fl.Val
   for +fs: List<&2, Fl.Frame>
   for start: R.Starts(t, x, env0, fs)
@@ -315,6 +323,7 @@ law run.ok:
 
 # LAW: the code that the optimizer writes for a template does what K does
 law tpl.ok:
+  for ~limits: Cfg.Limits
   for +t: Dr.Tpl
   for +cx: Dr.Ctx
   for +w: Dr.World
@@ -325,9 +334,9 @@ law tpl.ok:
   for +c: Fl.Code
   for +w2: Dr.World
   for +h2: Dr.Chooser
-  for e: Driven.is(Dr.Tpl.drive(t, cx, w, h), c, w2, h2)
+  for e: Driven.is(Dr.Tpl.drive(~limits, t, cx, w, h), c, w2, h2)
   for +E: D.Env
-  for made: Ctx.made(cx, E)
+  for made: Ctx.made(~limits, cx, E)
   for own: Todos.own(World.todos(w2), cx, E)
   for calls: Entries(E)
   for +g: Nt.Fn
@@ -345,11 +354,12 @@ def Block.done(-p: Fs.Prog, -E: D.Env, -f: Nt.Fn, -b: Fl.Block) -> Type:
     Sigma<&1, &1, R.P2(Own(E, f, t), {b == Dr.Tpl.block(t, f, c) : Fl.Block}), _ => N.Block.right(p, E, f, t, c)>>>
 
 # the first block of the calls of the def d
-def Call.entry(+ds: List<&2, Bk.Def>, +d: Bk.Def) -> Dr.Tpl:
-  Dr.Def.entry(Dr.Info.ds(Def.info(ds, d)), Dr.Def.code(Def.code(ds, d)))
+def Call.entry(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +d: Bk.Def) -> Dr.Tpl:
+  Dr.Def.entry(Dr.Info.ds(Def.info(~limits, ds, d)), Dr.Def.code(Def.code(ds, d)))
 
 # LAW: each block that the optimizer makes for the calls of a def does what K does
 law calls.ok:
+  for ~limits: Cfg.Limits
   for +ds: List<&2, Bk.Def>
   for +k: List<&2, Word(8n)>
   for +d: Bk.Def
@@ -359,11 +369,11 @@ law calls.ok:
   for +bs: List<&2, Fl.Block>
   for +w: Dr.World
   for +h: Dr.Chooser
-  for e: {Dr.Def.calls(Def.code(ds, d), Def.info(ds, d), Def.ctx(ds, Nt.Side.call{}, d), o, z) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}
+  for e: {Dr.Def.calls(~limits, Def.code(ds, d), Def.info(~limits, ds, d), Def.ctx(~limits, ds, Nt.Side.call{}, d), o, z) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}
   for +E: D.Env
   for book: {D.Env.book(E) == ds : List<&2, Bk.Def>}
-  for own: Todos.own(World.todos(w), Def.ctx(ds, Nt.Side.call{}, d), E)
-  for first: Own(E, Nt.Fn.def{Nt.Side.call{}, k, 0n}, Call.entry(ds, d))
+  for own: Todos.own(World.todos(w), Def.ctx(~limits, ds, Nt.Side.call{}, d), E)
+  for first: Own(E, Nt.Fn.def{Nt.Side.call{}, k, 0n}, Call.entry(~limits, ds, d))
   for calls: Entries(E)
   for +p: Fs.Prog
   for +u: Nat
@@ -372,11 +382,12 @@ law calls.ok:
   Block.done(p, E, Nt.Fn.def{Nt.Side.call{}, k, u}, b)
 
 # the function that the def d is on its first u arguments is a block of the optimizer
-def Values.own(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -d: Bk.Def, -E: D.Env) -> Type:
-  @+u: Nat -> @+t: Dr.Tpl -> @e: {D.Value.tpl(Dr.Info.ds(Def.info(ds, d)), k, u) == Some{t} : Maybe<&2, Dr.Tpl>} -> Own(E, Nt.Fn.def{Nt.Side.value{}, k, u}, t)
+def Values.own(~limits: Cfg.Limits, -ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -d: Bk.Def, -E: D.Env) -> Type:
+  @+u: Nat -> @+t: Dr.Tpl -> @e: {D.Value.tpl(Dr.Info.ds(Def.info(~limits, ds, d)), k, u) == Some{t} : Maybe<&2, Dr.Tpl>} -> Own(E, Nt.Fn.def{Nt.Side.value{}, k, u}, t)
 
 # LAW: the same for the value of a def
 law values.ok:
+  for ~limits: Cfg.Limits
   for +ds: List<&2, Bk.Def>
   for +k: List<&2, Word(8n)>
   for +d: Bk.Def
@@ -386,11 +397,11 @@ law values.ok:
   for +bs: List<&2, Fl.Block>
   for +w: Dr.World
   for +h: Dr.Chooser
-  for e: {Dr.Def.values(Def.code(ds, d), Def.info(ds, d), Def.ctx(ds, Nt.Side.value{}, d), o, z) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}
+  for e: {Dr.Def.values(~limits, Def.code(ds, d), Def.info(~limits, ds, d), Def.ctx(~limits, ds, Nt.Side.value{}, d), o, z) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}
   for +E: D.Env
   for book: {D.Env.book(E) == ds : List<&2, Bk.Def>}
-  for own: Todos.own(World.todos(w), Def.ctx(ds, Nt.Side.value{}, d), E)
-  for first: Values.own(ds, k, d, E)
+  for own: Todos.own(World.todos(w), Def.ctx(~limits, ds, Nt.Side.value{}, d), E)
+  for first: Values.own(~limits, ds, k, d, E)
   for calls: Entries(E)
   for +p: Fs.Prog
   for +u: Nat

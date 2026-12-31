@@ -7,6 +7,7 @@
 import Base
 import ../shared.bend as Sd
 import ./kit.bend as K
+import ./nums.bend as Nu
 
 def cat(n: Nat, -m: Nat, a: Word(n), b: Word(m)) -> Word(Nat.add(n, m)):
   Sd.Word.cat(n, m, a, b)
@@ -134,7 +135,7 @@ def w.xor.zero(n: Nat, a: Word(n)) -> {Word.xor(n, a, Word.zero(n)) == a : Word(
 def xor.zero(a: U32) -> {U32.xor(a, 0) == a : U32}:
   match a:
     case U32{+x}:
-      Equal.cong(Word(32n), U32, w => U32{w}, Word.xor(32n, x, Word.zero(32n)), x, w.xor.zero(32n, x))
+      Equal.cong(Word(Nu.n32()), U32, w => U32{w}, Word.xor(Nu.n32(), x, Word.zero(Nu.n32())), x, w.xor.zero(Nu.n32(), x))
 
 def w.xor.back(n: Nat, a: Word(n), b: Word(n)) -> {Word.xor(n, Word.xor(n, a, b), a) == b : Word(n)}:
   match n a b:
@@ -152,7 +153,7 @@ def w.xor.back(n: Nat, a: Word(n), b: Word(n)) -> {Word.xor(n, Word.xor(n, a, b)
 def xor.back(a: U32, b: U32) -> {U32.xor(U32.xor(a, b), a) == b : U32}:
   match a b:
     case U32{+x} U32{+y}:
-      Equal.cong(Word(32n), U32, w => U32{w}, Word.xor(32n, Word.xor(32n, x, y), x), y, w.xor.back(32n, x, y))
+      Equal.cong(Word(Nu.n32()), U32, w => U32{w}, Word.xor(Nu.n32(), Word.xor(Nu.n32(), x, y), x), y, w.xor.back(Nu.n32(), x, y))
 
 # the mask of the low n bits, and of the others
 def mask.low(+n: Nat, +m: Nat, +a: Word(n), +b: Word(m)) ->

@@ -20,6 +20,7 @@ import ./ones_known.bend as Ok
 import ./solver_check.bend as Ck
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Each whole run takes a question further
 # =======================================
@@ -151,7 +152,7 @@ def Job.part(j: V.Job) -> V.Part:
 # what the runs that wait have
 def Waits(-x: Sh.Shelf, r: V.Run) -> Data:
   match r:
-    case V.Run{+j, left}: Sp.And<{Job.part(j) == V.Names.part(Job.asked(j), x) : V.Part}, Bo.True(N.fits(32n, left))>
+    case V.Run{+j, left}: Sp.And<{Job.part(j) == V.Names.part(Job.asked(j), x) : V.Part}, Bo.True(N.fits(Nu.n32(), left))>
 
 def Fit(-x: Sh.Shelf, +ks: Names(), +c: V.Part, +open: Names(), +step: Nat, +r: V.Run) -> Data:
   Sp.And<Sp.And<Waits(x, r), Le(V.Run.left(r), Pc.Units(c))>, Bo.True(V.Run.serves(r, step, ks, c, open))>
@@ -616,7 +617,7 @@ def serves_stays(j: V.Job, -left: Nat, +step: Nat, +ks: Names(), +c: V.Part, +op
 
 # n pays for each run of the part c
 def Big(-n: Nat, -c: V.Part) -> Type:
-  @+m: Nat -> Bo.True(N.fits(32n, m)) -> Le(m, Pc.Units(c)) -> Le(m, n)
+  @+m: Nat -> Bo.True(N.fits(Nu.n32(), m)) -> Le(m, Pc.Units(c)) -> Le(m, n)
 
 def All(n: Nat, t: V.Tried, +i: D.Instance, +names: Ctx.Marks(), +over: Ctx.Marks(), +q: D.Question, +ag: Bool, fits: Unit -> Bool, st: V.Stay) -> V.Tried:
   Worked.t(Pair.fst(V.Worked, V.Stay, V.Work.all(n, t, i, names, over, [q], ag, fits, st)))

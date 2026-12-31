@@ -27,6 +27,7 @@ import ./nums.bend as Nu
 import ./low.bend as Lo
 import ./place.bend as Pc
 import ./steps.bend as Ps
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # a run before the code xs, with the operands st on base, and the halves h and l in the
 # local t of ls
@@ -58,7 +59,7 @@ def set.swap(ls: Pc.Values(), i: Nat, j: Nat, +v: Sx.Wasm.Value, +w: Sx.Wasm.Val
       Equal.cong(Pc.Values(), Pc.Values(), l => Con{x, l}, List.set(&2, Sx.Wasm.Value, List.set(&2, Sx.Wasm.Value, rest, p, v), q, w), List.set(&2, Sx.Wasm.Value, List.set(&2, Sx.Wasm.Value, rest, q, w), p, v), set.swap(rest, p, q, v, w, h))
 
 # a write to the local i, whatever is in the local t
-def put.swap(+ls: Pc.Values(), +t: U32, +i: Nat, +v: Sx.Wasm.Value, +w: Sx.Wasm.Value, +fi: {N.fits(32n, i) == True{} : Bool}, +ne: {Nat.is_eq(U32.to_nat(t), i) == False{} : Bool}) ->
+def put.swap(+ls: Pc.Values(), +t: U32, +i: Nat, +v: Sx.Wasm.Value, +w: Sx.Wasm.Value, +fi: {N.fits(Nms.n32(), i) == True{} : Bool}, +ne: {Nat.is_eq(U32.to_nat(t), i) == False{} : Bool}) ->
   {Ex.Wasm.put(Sx.Wasm.Value, Fg.put(ls, t, v), U32.from_nat(i), w) == Fg.put(List.set(&2, Sx.Wasm.Value, ls, i, w), t, v) : Pc.Values()}:
   +j = U32.to_nat(t)
   %Equal.sym(Pc.Values(), Fg.put(ls, t, v), List.set(&2, Sx.Wasm.Value, ls, j, v), Lc.put.set(ls, t, v)) : {Ex.Wasm.put(Sx.Wasm.Value, _, U32.from_nat(i), w) == Fg.put(List.set(&2, Sx.Wasm.Value, ls, i, w), t, v) : Pc.Values()}
@@ -73,7 +74,7 @@ def put.swap(+ls: Pc.Values(), +t: U32, +i: Nat, +v: Sx.Wasm.Value, +w: Sx.Wasm.
 
 # local.set
 def set(-fx: Ex.Wasm.Fixed, +e: S.Env, +n: Nu.Nums, +z: Nat, +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +h: U32, +l: U32, +s: Ex.Wasm.Store, +i: Nat, +hi: U32, +lo: U32, +ys: Pc.Is(), +st: Pc.Els(),
-  +fi: {N.fits(32n, i) == True{} : Bool}, +ne: {Nat.is_eq(U32.to_nat(t), i) == False{} : Bool}) ->
+  +fi: {N.fits(Nms.n32(), i) == True{} : Bool}, +ne: {Nat.is_eq(U32.to_nat(t), i) == False{} : Bool}) ->
   Goes(fx, Pos(e, n, Em.Put.set(U32.from_nat(i), ys), Con{Fg.El.w{hi, lo}, st}, base, ls, t, h, l, s), Pos(e, n, ys, st, base, List.set(&2, Sx.Wasm.Value, ls, i, Ps.Value(hi, lo)), t, h, l, s), Em.Put.set(U32.from_nat(i), ys), ys, n, z):
   +k = Lo.Low.code(ys, n)
   +v = Ps.Value(hi, lo)
@@ -84,7 +85,7 @@ def set(-fx: Ex.Wasm.Fixed, +e: S.Env, +n: Nu.Nums, +z: Nat, +base: Pc.Values(),
 
 # local.tee: the word stays on the stack
 def tee(-fx: Ex.Wasm.Fixed, +e: S.Env, +n: Nu.Nums, +z: Nat, +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +h: U32, +l: U32, +s: Ex.Wasm.Store, +i: Nat, +hi: U32, +lo: U32, +ys: Pc.Is(), +st: Pc.Els(),
-  +fi: {N.fits(32n, i) == True{} : Bool}, +ne: {Nat.is_eq(U32.to_nat(t), i) == False{} : Bool}) ->
+  +fi: {N.fits(Nms.n32(), i) == True{} : Bool}, +ne: {Nat.is_eq(U32.to_nat(t), i) == False{} : Bool}) ->
   Goes(fx, Pos(e, n, Em.Put.tee(U32.from_nat(i), ys), Con{Fg.El.w{hi, lo}, st}, base, ls, t, h, l, s), Pos(e, n, ys, Con{Fg.El.w{hi, lo}, st}, base, List.set(&2, Sx.Wasm.Value, ls, i, Ps.Value(hi, lo)), t, h, l, s), Em.Put.tee(U32.from_nat(i), ys), ys, n, z):
   +k = Lo.Low.code(ys, n)
   +v = Ps.Value(hi, lo)
@@ -94,7 +95,7 @@ def tee(-fx: Ex.Wasm.Fixed, +e: S.Env, +n: Nu.Nums, +z: Nat, +base: Pc.Values(),
      : {R.Cfg.step(fx, Fg.Pos(e, Con{C.As.tee{U32.from_nat(i)}, k}, Con{Fg.El.w{hi, lo}, st}, base, ls, t, h, l, s)) == Fg.Pos(e, k, Con{Fg.El.w{hi, lo}, st}, base, List.set(&2, Sx.Wasm.Value, ls, i, v), t, h, l, s) : R.Cfg}))
 
 # global.set
-def regs.set(+o: Ms.Out, +gl: Pc.Values(), +pages: Nat, +mem: Ms.Two, +oks: List<&2, Bool>, +i: Nat, +v: Sx.Wasm.Value, +fi: {N.fits(32n, i) == True{} : Bool}) ->
+def regs.set(+o: Ms.Out, +gl: Pc.Values(), +pages: Nat, +mem: Ms.Two, +oks: List<&2, Bool>, +i: Nat, +v: Sx.Wasm.Value, +fi: {N.fits(Nms.n32(), i) == True{} : Bool}) ->
   {Ex.Wasm.Store.with_globals(Ms.St(o, gl, pages, mem, oks), Ex.Wasm.put(Sx.Wasm.Value, Ex.Wasm.Store.globals(Ms.St(o, gl, pages, mem, oks)), U32.from_nat(i), v)) == Ms.St(o, List.set(&2, Sx.Wasm.Value, gl, i, v), pages, mem, oks) : Ex.Wasm.Store}:
   %Equal.sym(Pc.Values(), Ex.Wasm.Store.globals(Ms.St(o, gl, pages, mem, oks)), gl, Ms.st.globals(o, gl, pages, mem, oks)) :
     {Ex.Wasm.Store.with_globals(Ms.St(o, gl, pages, mem, oks), Ex.Wasm.put(Sx.Wasm.Value, _, U32.from_nat(i), v)) == Ms.St(o, List.set(&2, Sx.Wasm.Value, gl, i, v), pages, mem, oks) : Ex.Wasm.Store}
@@ -103,7 +104,7 @@ def regs.set(+o: Ms.Out, +gl: Pc.Values(), +pages: Nat, +mem: Ms.Two, +oks: List
   Ms.st.with_globals(o, gl, pages, mem, oks, List.set(&2, Sx.Wasm.Value, gl, i, v))
 
 def reg_set(-fx: Ex.Wasm.Fixed, +e: S.Env, +n: Nu.Nums, +z: Nat, +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +h: U32, +l: U32, +o: Ms.Out, +gl: Pc.Values(), +pages: Nat, +mem: Ms.Two, +oks: List<&2, Bool>, +i: Nat, +hi: U32, +lo: U32, +ys: Pc.Is(), +st: Pc.Els(),
-  +fi: {N.fits(32n, i) == True{} : Bool}) ->
+  +fi: {N.fits(Nms.n32(), i) == True{} : Bool}) ->
   Goes(fx, Pos(e, n, Con{Em.Instr.reg_set{U32.from_nat(i)}, ys}, Con{Fg.El.w{hi, lo}, st}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Pos(e, n, ys, st, base, ls, t, h, l, Ms.St(o, List.set(&2, Sx.Wasm.Value, gl, i, Ps.Value(hi, lo)), pages, mem, oks)), Con{Em.Instr.reg_set{U32.from_nat(i)}, ys}, ys, n, z):
   +k = Lo.Low.code(ys, n)
   +v = Ps.Value(hi, lo)
@@ -137,9 +138,9 @@ def store32(-fx: Ex.Wasm.Fixed, +e: S.Env, +n: Nu.Nums, +z: Nat, +base: Pc.Value
      Ms.store(fx, e, o, gl, pages, mem, oks, a, i, w, C.As.code(k, Nil{}), Fg.Vals(st, base), vs, few, has)
      : {R.Cfg.step(fx, S.At(e, C.As.code(Con{C.As.store{x}, k}, Nil{}), Fg.Vals(Con{Fg.El.w{hi, lo}, Con{Fg.El.u{y}, st}}, base), vs, s)) == S.At(e, C.As.code(k, Nil{}), Fg.Vals(st, base), vs, Ms.St(o, gl, pages, Ms.Mem.set(Nat.add(a, i), mem, w), oks)) : R.Cfg}))
 
-def fits.parts(+pages: Nat, +a: Nat, +i: Nat, +few: A.Few(pages), +has: A.Has(pages, Nat.add(a, i))) -> K.P2({N.fits(32n, Q.times2(3n, a)) == True{} : Bool}, {N.fits(32n, Q.times2(3n, i)) == True{} : Bool}):
+def fits.parts(+pages: Nat, +a: Nat, +i: Nat, +few: A.Few(pages), +has: A.Has(pages, Nat.add(a, i))) -> K.P2({N.fits(Nms.n32(), Q.times2(3n, a)) == True{} : Bool}, {N.fits(Nms.n32(), Q.times2(3n, i)) == True{} : Bool}):
   +f = Ms.has.fits.sum(pages, a, i, few, has)
-  (N.fits.add(32n, Q.times2(3n, a), Q.times2(3n, i), f), N.fits.part(Q.times2(3n, a), 32n, Q.times2(3n, i), f))
+  (N.fits.add(Nms.n32(), Q.times2(3n, a), Q.times2(3n, i), f), N.fits.part(Q.times2(3n, a), Nms.n32(), Q.times2(3n, i), f))
 
 # the same, for the numbers as Emit writes them
 def store(-fx: Ex.Wasm.Fixed, +e: S.Env, +n: Nu.Nums, +z: Nat, +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +h: U32, +l: U32, +o: Ms.Out, +gl: Pc.Values(), +pages: Nat, +mem: Ms.Two, +oks: List<&2, Bool>, +a: Nat, +i: Nat, +hi: U32, +lo: U32, +ys: Pc.Is(), +st: Pc.Els(),
@@ -147,10 +148,10 @@ def store(-fx: Ex.Wasm.Fixed, +e: S.Env, +n: Nu.Nums, +z: Nat, +base: Pc.Values(
   Goes(fx, Pos(e, n, Con{Em.Instr.store{Em.Eight(i)}, ys}, Con{Fg.El.w{hi, lo}, Con{Fg.El.u{Em.Eight(a)}, st}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)),
     Pos(e, n, ys, st, base, ls, t, h, l, Ms.St(o, gl, pages, Ms.Mem.set(Nat.add(a, i), mem, H.W64(hi, lo)), oks)), Con{Em.Instr.store{Em.Eight(i)}, ys}, ys, n, z):
   +f = fits.parts(pages, a, i, few, has)
-  %Equal.sym(U32, Em.Eight(i), U32.from_nat(Q.times2(3n, i)), Ps.eight(i, K.p2.snd({N.fits(32n, Q.times2(3n, a)) == True{} : Bool}, {N.fits(32n, Q.times2(3n, i)) == True{} : Bool}, f))) :
+  %Equal.sym(U32, Em.Eight(i), U32.from_nat(Q.times2(3n, i)), Ps.eight(i, K.p2.snd({N.fits(Nms.n32(), Q.times2(3n, a)) == True{} : Bool}, {N.fits(Nms.n32(), Q.times2(3n, i)) == True{} : Bool}, f))) :
     Goes(fx, Pos(e, n, Con{Em.Instr.store{_}, ys}, Con{Fg.El.w{hi, lo}, Con{Fg.El.u{Em.Eight(a)}, st}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)),
       Pos(e, n, ys, st, base, ls, t, h, l, Ms.St(o, gl, pages, Ms.Mem.set(Nat.add(a, i), mem, H.W64(hi, lo)), oks)), Con{Em.Instr.store{_}, ys}, ys, n, z)
-  %Equal.sym(U32, Em.Eight(a), U32.from_nat(Q.times2(3n, a)), Ps.eight(a, K.p2.fst({N.fits(32n, Q.times2(3n, a)) == True{} : Bool}, {N.fits(32n, Q.times2(3n, i)) == True{} : Bool}, f))) :
+  %Equal.sym(U32, Em.Eight(a), U32.from_nat(Q.times2(3n, a)), Ps.eight(a, K.p2.fst({N.fits(Nms.n32(), Q.times2(3n, a)) == True{} : Bool}, {N.fits(Nms.n32(), Q.times2(3n, i)) == True{} : Bool}, f))) :
     Goes(fx, Pos(e, n, Con{Em.Instr.store{U32.from_nat(Q.times2(3n, i))}, ys}, Con{Fg.El.w{hi, lo}, Con{Fg.El.u{_}, st}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)),
       Pos(e, n, ys, st, base, ls, t, h, l, Ms.St(o, gl, pages, Ms.Mem.set(Nat.add(a, i), mem, H.W64(hi, lo)), oks)), Con{Em.Instr.store{U32.from_nat(Q.times2(3n, i))}, ys}, ys, n, z)
   store32(fx, e, n, z, base, ls, t, h, l, o, gl, pages, mem, oks, a, i, hi, lo, ys, st, few, has)
@@ -179,7 +180,7 @@ def store8(-fx: Ex.Wasm.Fixed, +e: S.Env, +n: Nu.Nums, +z: Nat, +base: Pc.Values
 
 # the register hp: the local i and its global get the word on the stack
 def both(-fx: Ex.Wasm.Fixed, +e: S.Env, +n: Nu.Nums, +z: Nat, +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +h: U32, +l: U32, +o: Ms.Out, +gl: Pc.Values(), +pages: Nat, +mem: Ms.Two, +oks: List<&2, Bool>, +i: Nat, +hi: U32, +lo: U32, +ys: Pc.Is(), +st: Pc.Els(),
-  +fi: {N.fits(32n, i) == True{} : Bool}, +ne: {Nat.is_eq(U32.to_nat(t), i) == False{} : Bool}) ->
+  +fi: {N.fits(Nms.n32(), i) == True{} : Bool}, +ne: {Nat.is_eq(U32.to_nat(t), i) == False{} : Bool}) ->
   Goes(fx, Pos(e, n, Em.Put.tee(U32.from_nat(i), Con{Em.Instr.reg_set{0}, ys}), Con{Fg.El.w{hi, lo}, st}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)),
     Pos(e, n, ys, st, base, List.set(&2, Sx.Wasm.Value, ls, i, Ps.Value(hi, lo)), t, h, l, Ms.St(o, List.set(&2, Sx.Wasm.Value, gl, 0n, Ps.Value(hi, lo)), pages, mem, oks)), Em.Put.tee(U32.from_nat(i), Con{Em.Instr.reg_set{0}, ys}), ys, n, z):
   +zs = {Con{Em.Instr.reg_set{0}, ys} : Pc.Is()}
@@ -215,7 +216,7 @@ def far.load(-fx: Ex.Wasm.Fixed, +e: S.Env, +n: Nu.Nums, +z: Nat, +base: Pc.Valu
       Pos(e, n, ys, Con{Fg.El.w{H.hi(v), H.lo(v)}, st}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Con{Em.Instr.flat_load{}, ys}, ys, n, z)
   R.one(fx, Fg.Pos(e, Con{C.As.far_load{}, k}, Con{Fg.El.u{y}, st}, base, ls, t, h, l, s), Fg.Pos(e, k, Con{Fg.El.w{H.hi(v), H.lo(v)}, st}, base, ls, t, h, l, s), Co.Cost(k, z),
     (%pos.far.load(e, a, k, st, base, vs, s) : {R.Cfg.step(fx, _) == S.At(e, C.As.code(k, Nil{}), Fg.Vals(Con{Fg.El.w{H.hi(v), H.lo(v)}, st}, base), vs, s) : R.Cfg};
-     %Equal.sym(Word(64n), H.W64(H.hi(v), H.lo(v)), v, H.eta(v)) : {R.Cfg.step(fx, S.At(e, Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, C.As.code(k, Nil{})}, Con{Ms.Num(Q.times2(3n, a)), Fg.Vals(st, base)}, vs, s)) == S.At(e, C.As.code(k, Nil{}), Con{S.V(_), Fg.Vals(st, base)}, vs, s) : R.Cfg};
+     %Equal.sym(Word(Nms.n64()), H.W64(H.hi(v), H.lo(v)), v, H.eta(v)) : {R.Cfg.step(fx, S.At(e, Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, C.As.code(k, Nil{})}, Con{Ms.Num(Q.times2(3n, a)), Fg.Vals(st, base)}, vs, s)) == S.At(e, C.As.code(k, Nil{}), Con{S.V(_), Fg.Vals(st, base)}, vs, s) : R.Cfg};
      Ms.far.load(fx, e, o, gl, pages, mem, oks, a, C.As.code(k, Nil{}), Fg.Vals(st, base), vs, few, has)
      : {R.Cfg.step(fx, S.At(e, C.As.code(Con{C.As.far_load{}, k}, Nil{}), Fg.Vals(Con{Fg.El.u{y}, st}, base), vs, s)) == S.At(e, C.As.code(k, Nil{}), Fg.Vals(Con{Fg.El.w{H.hi(v), H.lo(v)}, st}, base), vs, s) : R.Cfg}))
 

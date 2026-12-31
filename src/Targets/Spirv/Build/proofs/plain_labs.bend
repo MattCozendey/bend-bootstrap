@@ -6,6 +6,7 @@
 # Rt.Layout and Rp.Start.regs() so no checker evaluates large runtime addresses.
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/bools.bend as Boo
@@ -57,6 +58,7 @@ import ../../Link/proofs/nums.bend as Nu
 import ./status.bend as St
 import ./rt_labs.bend as Rl
 import ./rt_top_ok.bend as Rto
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Labels count via Nu.others.le.names
 # -----------------------------------
@@ -73,7 +75,7 @@ def labels.fit.of(+ls: Lb.Labels, +lo: U32, +lim: U32, hinc: {U32.inc(lo) == lim
     (%Ta.inc.to(lo, lim, hlt) : {Nat.is_le(1n+Labels.len(ls), _) == True{} : Bool};
      %Equal.sym(U32, U32.inc(lo), lim, hinc) : {Nat.is_le(1n+Labels.len(ls), U32.to_nat(_)) == True{} : Bool};
      K.lt.le(Labels.len(ls), U32.to_nat(lim), h))
-  Nu.labels.fit.of(ls, Nm1.fits.le(23n, Labels.len(ls), U32.to_nat(lo), h2, Nu.lt23.fits(lo, hlt2)))
+  Nu.labels.fit.of(ls, Nm1.fits.le(Nms.n23(), Labels.len(ls), U32.to_nat(lo), h2, Nu.lt23.fits(lo, hlt2)))
 
 def labels.fit.eq(+ls: Lb.Labels, +lim: U32, elim: {lim == 8388608 : U32}, h: {Labels.fit.at(ls, lim) == True{} : Bool}) ->
   {Lk.Labels.fit(ls) == True{} : Bool}:
@@ -554,28 +556,28 @@ def Info.args(i: Fc.Info) -> List<&2, Bool>:
     case Fc.Info{ds, _, _, _, _}: ds
 
 def side.opt.plain(s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +cd: Cd0.Def) ->
-  {Bp.Opt.blocks(Bd.Side.opt(s, 0n, ns, i, cd)) == Pl.Side.blocks(s, def.blocks.ns(s, ns, i, cd), Info.args(i), cd) : List<&2, Fl.Block>}:
+  {Bp.Opt.blocks(Bd.Side.opt(~Tune.limits(), s, 0n, ns, i, cd)) == Pl.Side.blocks(s, def.blocks.ns(s, ns, i, cd), Info.args(i), cd) : List<&2, Fl.Block>}:
   match s i:
     case Nt.Side.call{} Fc.Info{_, _, _, _, _}: {==}
     case Nt.Side.value{} Fc.Info{_, _, _, _, _}: {==}
     case Nt.Side.tree{} Fc.Info{_, _, _, _, _}: {==}
 
 def def.bodies.only(+sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool, +s: Nt.Side, d: Bk.Def) ->
-  Bodies.only(Ls.Funs.bodies(Sl.Home.funs(Bp.Def.blocks(Bd.Known{0n, sg, ifs, fd}, s, d)), Nil{}), Side.keys(s, d)):
+  Bodies.only(Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Bp.Def.blocks(~Tune.limits(), Bd.Known{0n, sg, ifs, fd}, s, d)), Nil{}), Side.keys(s, d)):
   match d:
     case Bk.Def{+k, +T1, +v, +o}:
       +d0 : Bk.Def = Bk.Def{k, T1, v, o}
-      +ns0 = Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d0), ifs))
+      +ns0 = Bd.Scope.infos(Bd.Scope.of(~Tune.limits(), Bd.Def.names(d0), ifs))
       +i0 = Bd.Iface.info(Nm.Trie.get(Bd.Iface, k, ifs))
       +cd = Who.Def.with(fd, Nv.Def.code(sg, d0))
       +ns = def.blocks.ns(s, ns0, i0, cd)
       +ds0 = Info.args(i0)
       +bs = Pl.Side.blocks(s, ns, ds0, cd)
       %Equal.sym(Cd0.Def, Bd.Def.code(fd, sg, d0), cd, def.code.with(fd, sg, d0)) :
-        Bodies.only(Ls.Funs.bodies(Sl.Home.funs(Bp.Opt.blocks(Bd.Side.opt(s, 0n, ns0, i0, _))), Nil{}), Side.keys(s, d0))
-      %Equal.sym(List<&2, Fl.Block>, Bp.Opt.blocks(Bd.Side.opt(s, 0n, ns0, i0, cd)), bs, side.opt.plain(s, ns0, i0, cd)) :
-        Bodies.only(Ls.Funs.bodies(Sl.Home.funs(_), Nil{}), Side.keys(s, d0))
-      %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(bs), Sl.Blocks.each(bs), Pe.side(s, ns, ds0, cd)) :
+        Bodies.only(Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Bp.Opt.blocks(Bd.Side.opt(~Tune.limits(), s, 0n, ns0, i0, _))), Nil{}), Side.keys(s, d0))
+      %Equal.sym(List<&2, Fl.Block>, Bp.Opt.blocks(Bd.Side.opt(~Tune.limits(), s, 0n, ns0, i0, cd)), bs, side.opt.plain(s, ns0, i0, cd)) :
+        Bodies.only(Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), _), Nil{}), Side.keys(s, d0))
+      %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(~Tune.limits(), bs), Sl.Blocks.each(bs), Pe.side(~Tune.limits(), s, ns, ds0, cd)) :
         Bodies.only(Ls.Funs.bodies(_, Nil{}), Side.keys(s, d0))
       sp.blocks(bs, Side.keys(s, d0), any.side.only(Nv.Term.is_fun(v), Nv.Term.arity(v), s, fd, sg, ns, ds0, k, v))
 
@@ -613,12 +615,12 @@ def def.three.le.of(takes: Bool, +k: N.Key(), +T1: Bk.Term, +v: Bk.Term, +o: Boo
     case True{}:
       Li.lin([M.Len(M.Term.names(v, Nil{})), M.Size(v), Pl.Def.nodes(Bk.Def{k, T1, v, o})],
         [Li.Hy{1n, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}},
-         Li.Hy{1n, Li.Ex.add{Li.Ex.k{21n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
+         Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n21()}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
         Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}}}, Li.Ex.v{2n}, {==}, (M.room(v, Nil{}), (M.nodes(k, T1, v, o), {==})))
     case False{}:
       Li.lin([M.Len(M.Term.names(v, Nil{})), M.Size(v), Pl.Def.nodes(Bk.Def{k, T1, v, o})],
         [Li.Hy{1n, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}},
-         Li.Hy{1n, Li.Ex.add{Li.Ex.k{21n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
+         Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n21()}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
         Li.Ex.mul{4n, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.k{0n}}}}, Li.Ex.v{2n}, {==}, (M.room(v, Nil{}), (M.nodes(k, T1, v, o), {==})))
 
 def defs.budget.le(ds: List<&2, Bk.Def>) -> {Nat.is_le(Nat.mul(4n, Defs.budget(ds)), Pg.Form.size.defs(ds)) == True{} : Bool}:
@@ -817,15 +819,15 @@ def BodiesBound(bs: List<&2, Cd.Body>, bound: Nat) -> Data:
   Sigma<&2, &2, N.Keys(), xs => K.P2(Bodies.only(bs, xs), {Nat.is_le(M.Len(xs), bound) == True{} : Bool})>
 
 def parts.step(m: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: N.Key(), +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool,
-  +ps: List<&2, Fs.Part>, +base: List<&2, Cd.Body>, +rb: Nat, ih: BodiesBound(Ls.Parts.bodies(Ss.Parts.native(ps), base), rb)) ->
-  BodiesBound(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(m, Nt.Home.def{s, k}, s, Bd.Known{0n, sg, ifs, fd}, ps)), base), Nat.add(Maybe.budget(s, m), rb)):
+  +ps: List<&2, Fs.Part>, +base: List<&2, Cd.Body>, +rb: Nat, ih: BodiesBound(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), ps), base), rb)) ->
+  BodiesBound(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), m, Nt.Home.def{s, k}, s, Bd.Known{0n, sg, ifs, fd}, ps)), base), Nat.add(Maybe.budget(s, m), rb)):
   match m:
     case None{}: ih
     case Some{+d0}:
       (+xs2, (ho2, hl2)) = ih
-      +fs = Sl.Home.funs(Bp.Def.blocks(Bd.Known{0n, sg, ifs, fd}, s, d0))
+      +fs = Sl.Home.funs(~Tune.limits(), Bp.Def.blocks(~Tune.limits(), Bd.Known{0n, sg, ifs, fd}, s, d0))
       +bs1 = Ls.Funs.bodies(fs, Nil{})
-      +bs2 = Ls.Parts.bodies(Ss.Parts.native(ps), base)
+      +bs2 = Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), ps), base)
       +xs1 = Side.keys(s, d0)
       +xs = List.append(&2, N.Key(), xs1, xs2)
       (xs,
@@ -836,7 +838,7 @@ def parts.step(m: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: N.Key(), +sg: Nm.Trie<Nv.S
 
 def parts.labs.le(hs: List<&2, Nt.Home>, +t: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool,
   +base: List<&2, Cd.Body>, +bb: Nat, hbase: BodiesBound(base, bb)) ->
-  BodiesBound(Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, t, Bd.Known{0n, sg, ifs, fd})), base), Nat.add(Homes.budget(hs, t), bb)):
+  BodiesBound(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, t, Bd.Known{0n, sg, ifs, fd})), base), Nat.add(Homes.budget(hs, t), bb)):
   match hs:
     case Nil{}: hbase
     case Con{Nt.Home.rt{}, +rest}: parts.labs.le(rest, t, sg, ifs, fd, base, bb, hbase)
@@ -844,8 +846,8 @@ def parts.labs.le(hs: List<&2, Nt.Home>, +t: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Si
       %Equal.sym(Nat, Nat.add(Nat.add(Home.budget(Nt.Home.def{s, k}, t), Homes.budget(rest, t)), bb),
         Nat.add(Home.budget(Nt.Home.def{s, k}, t), Nat.add(Homes.budget(rest, t), bb)),
         K.add.assoc(Home.budget(Nt.Home.def{s, k}, t), Homes.budget(rest, t), bb)) :
-        BodiesBound(Ls.Parts.bodies(Ss.Parts.native(Bp.Part.con(Nm.Trie.get(Bk.Def, k, t), Nt.Home.def{s, k}, s, Bd.Known{0n, sg, ifs, fd}, Bp.Homes.parts(rest, t, Bd.Known{0n, sg, ifs, fd}))), base), _)
-      parts.step(Nm.Trie.get(Bk.Def, k, t), s, k, sg, ifs, fd, Bp.Homes.parts(rest, t, Bd.Known{0n, sg, ifs, fd}), base, Nat.add(Homes.budget(rest, t), bb),
+        BodiesBound(Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Part.con(~Tune.limits(), Nm.Trie.get(Bk.Def, k, t), Nt.Home.def{s, k}, s, Bd.Known{0n, sg, ifs, fd}, Bp.Homes.parts(~Tune.limits(), rest, t, Bd.Known{0n, sg, ifs, fd}))), base), _)
+      parts.step(Nm.Trie.get(Bk.Def, k, t), s, k, sg, ifs, fd, Bp.Homes.parts(~Tune.limits(), rest, t, Bd.Known{0n, sg, ifs, fd}), base, Nat.add(Homes.budget(rest, t), bb),
         parts.labs.le(rest, t, sg, ifs, fd, base, bb, hbase))
 
 # Start, Boot, Turn, Runtime label counts + Final arithmetic
@@ -858,8 +860,8 @@ def ref.only(g: Maybe<&2, Nv.Sig>, +k: N.Key()) -> F.Code.only(Nv.Out.code(Nv.Re
     case None{}: Unit{}
 
 def start.bodies.only(+sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool) ->
-  Bodies.only(Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known{0n, sg, ifs, fd})), Nil{}), Nil{}):
-  +ns = Bd.Scope.infos(Bd.Scope.of([Pg.Program.name.main()], ifs))
+  Bodies.only(Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known{0n, sg, ifs, fd})), Nil{}), Nil{}):
+  +ns = Bd.Scope.infos(Bd.Scope.of(~Tune.limits(), [Pg.Program.name.main()], ifs))
   +c = Nv.Book.start(sg, Pg.Program.name.main())
   +bs = Fa.Start.flat(Rt.Rt.start(), ns, c)
   +hc : F.Code.only(c, Nil{}) = (Unit{}, ref.only(Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), sg), Pg.Program.name.main()))
@@ -867,7 +869,7 @@ def start.bodies.only(+sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool) 
     D.blocks(Fa.Code.flat(c, Fa.Place{Nt.Home.rt{}, ns}, Fa.Env.of([Fl.Atom.loc{0n}]), 1n, Nil{}, 1n+Rt.Rt.start()), Nt.Fn.rt{Rt.Rt.start()}, 1n, Nil{}, Nil{}, F.Code.funs(c), 0n,
       C.flat(c, Nt.Home.rt{}, ns, Fa.Env.of([Fl.Atom.loc{0n}]), 1n, Nil{}, 1n+Rt.Rt.start(), Nil{}, 0n, F.Code.funs(c), hc, F.env.of([Fl.Atom.loc{0n}], Nil{}, (Unit{}, Unit{})), (Unit{}, {==}),
         Li.lin([F.Code.funs(c)], Nil{}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{0n}, {==}, {==})), (Unit{}, {==})))
-  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(bs), Sl.Blocks.each(bs), Pe.start(Rt.Rt.start(), ns, c)) : Bodies.only(Ls.Funs.bodies(_, Nil{}), Nil{})
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(~Tune.limits(), bs), Sl.Blocks.each(bs), Pe.start(~Tune.limits(), Rt.Rt.start(), ns, c)) : Bodies.only(Ls.Funs.bodies(_, Nil{}), Nil{})
   sp.blocks(bs, Nil{}, hb)
 
 def cancel4.lt.if(c: Bool, +a: Nat, +b: Nat, ec: {Nat.is_lt(a, b) == c : Bool}, h: {Nat.is_lt(Nat.mul(4n, a), Nat.mul(4n, b)) == True{} : Bool}) -> {Nat.is_lt(a, b) == True{} : Bool}:
@@ -884,16 +886,16 @@ def add.lit(+a: U32, +b: U32, +c: U32, hc: {H.carry(a, b) == False{} : Bool}, he
   Gn.lit.add(a, b, hc)
 
 def base.labs.le(+y: Rt.Layout, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool) ->
-  BodiesBound(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known{0n, sg, ifs, fd})), Nil{})), 2000n):
+  BodiesBound(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known{0n, sg, ifs, fd})), Nil{})), Nms.n2000()):
   +rs = Rt.Runtime.funs.of(y)
-  +st = Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known{0n, sg, ifs, fd})), Nil{})
+  +st = Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known{0n, sg, ifs, fd})), Nil{})
   +bs_rt = Ls.Funs.bodies(rs, Nil{})
   +xs = Bodies.names(bs_rt, Nil{})
   +elen = Equal.trans(Nat, M.Len(xs), Nat.add(Rl.Bodies.labs(bs_rt), 0n), Rl.Bodies.labs(bs_rt), bodies.names.len(bs_rt, Nil{}), K.add.zero(Rl.Bodies.labs(bs_rt)))
   (xs,
     ((%Equal.sym(List<&2, Cd.Body>, Ls.Funs.bodies(rs, st), List.append(&2, Cd.Body, bs_rt, st), St.funs.bodies.app(rs, st)) : Bodies.only(_, xs);
       bodies.only.app(bs_rt, st, xs, bodies.names.only(bs_rt, Nil{}), bodies.only.mono(st, Nil{}, xs, Unit{}, start.bodies.only(sg, ifs, fd)))),
-     (%Equal.sym(Nat, M.Len(xs), Rl.Bodies.labs(bs_rt), elen) : {Nat.is_le(_, 2000n) == True{} : Bool}; Rl.rt.labs.le(y))))
+     (%Equal.sym(Nat, M.Len(xs), Rl.Bodies.labs(bs_rt), elen) : {Nat.is_le(_, Nms.n2000()) == True{} : Bool}; Rl.rt.labs.le(y))))
 
 def known.eta(kn: Bd.Known, +h: {Bd.Known.fuel(kn) == 0n : Nat}) -> {kn == Bd.Known{0n, Bd.Known.sigs(kn), Bd.Known.ifaces(kn), Bd.Known.found(kn)} : Bd.Known}:
   match kn h:
@@ -915,40 +917,40 @@ def source.labs.at(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +
   +a: U32, +b: U32, +c: U32, +d: U32, +lim: U32,
   +once: {Bp.Homes.are_once(hs) == True{} : Bool},
   +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(b)) == True{} : Bool},
-  +ea: {U32.to_nat(a) == 8264n : Nat},
+  +ea: {U32.to_nat(a) == Nms.n8264() : Nat},
   +hadd: {Nat.add(U32.to_nat(a), U32.to_nat(b)) == U32.to_nat(c) : Nat},
   +hlt: {U32.is_lt(c, d) == True{} : Bool},
   +hmul: {Nat.mul(4n, U32.to_nat(lim)) == U32.to_nat(d) : Nat}) ->
   {Labels.fit.at(Lk.Labels.of(
     Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
     Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
-      Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bp.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}},
+      Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known.of(~Tune.limits(), 0n, ds))), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)))})}},
     Lb.Labels.none()), lim) == True{} : Bool}:
-  +kn = Bd.Known.of(0n, ds)
+  +kn = Bd.Known.of(~Tune.limits(), 0n, ds)
   +sg = Bd.Known.sigs(kn)
   +ifs = Bd.Known.ifaces(kn)
   +fd = Bd.Known.found(kn)
   +t = Bd.Defs.of(ds)
   +hb = Homes.budget(hs, t)
-  +bound = Nat.add(hb, 2000n)
+  +bound = Nat.add(hb, Nms.n2000())
   +h4x : {Nat.is_lt(Nat.mul(4n, bound), Nat.mul(4n, U32.to_nat(lim))) == True{} : Bool} =
     %Equal.sym(Nat, Nat.mul(4n, U32.to_nat(lim)), U32.to_nat(d), hmul) : {Nat.is_lt(Nat.mul(4n, bound), _) == True{} : Bool}
     K.le.lt(Nat.mul(4n, bound), U32.to_nat(d),
       Li.lin([hb, Defs.budget(ds), Pg.Form.size.defs(ds), U32.to_nat(b), U32.to_nat(c), U32.to_nat(d)],
         [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}},
-         Li.Hy{1n, Li.Ex.add{Li.Ex.k{8264n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}],
-        Li.Ex.add{Li.Ex.k{1n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2000n}}}}, Li.Ex.v{5n}, {==},
+         Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n8264()}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}],
+        Li.Ex.add{Li.Ex.k{1n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nms.n2000()}}}}, Li.Ex.v{5n}, {==},
         (homes.budget.le(ds, hs, once), (defs.budget.le(ds), (few,
           ((%ea : {Nat.is_le(Nat.add(_, U32.to_nat(b)), U32.to_nat(c)) == True{} : Bool}; %hadd : {Nat.is_le(Nat.add(U32.to_nat(a), U32.to_nat(b)), _) == True{} : Bool}; K.le.refl(Nat.add(U32.to_nat(a), U32.to_nat(b)))),
            (K.lt.le(U32.to_nat(c), U32.to_nat(d), Q.lt.nat(c, d, hlt)), {==})))))))
   +hlim = cancel4.lt.if(Nat.is_lt(bound, U32.to_nat(lim)), bound, U32.to_nat(lim), {==}, h4x)
-  +base = Ls.Funs.bodies(Rt.Runtime.funs.of(y), Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known{0n, sg, ifs, fd})), Nil{}))
-  +bs0 = Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, t, Bd.Known{0n, sg, ifs, fd})), base)
+  +base = Ls.Funs.bodies(Rt.Runtime.funs.of(y), Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known{0n, sg, ifs, fd})), Nil{}))
+  +bs0 = Ls.Parts.bodies(Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, t, Bd.Known{0n, sg, ifs, fd})), base)
   %Equal.sym(Bd.Known, kn, Bd.Known{0n, sg, ifs, fd}, known.eta(kn, {==})) :
     {Labels.fit.at(Lk.Labels.of(Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
       Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n),
-        Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bp.Start.blocks(_)), Ss.Parts.native(Bp.Homes.parts(hs, t, _))})}}, Lb.Labels.none()), lim) == True{} : Bool}
+        Ls.Source.bodies(Rp.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), _)), Ss.Parts.native(~Tune.limits(), Bp.Homes.parts(~Tune.limits(), hs, t, _))})}}, Lb.Labels.none()), lim) == True{} : Bool}
   two.bodies.fit(Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
     Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs0, bound, lim,
     St.boot.labs.eq(r0, r1, r2, r3, r4, r5, r6, pages), St.turn.labs.eq(), hlim,
-    parts.labs.le(hs, t, sg, ifs, fd, base, 2000n, base.labs.le(y, sg, ifs, fd)))
+    parts.labs.le(hs, t, sg, ifs, fd, base, Nms.n2000(), base.labs.le(y, sg, ifs, fd)))

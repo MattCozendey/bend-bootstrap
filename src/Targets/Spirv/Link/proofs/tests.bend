@@ -24,6 +24,7 @@ import ../../../shared/place.bend as Pl
 import ../../../shared/label.bend as Lb
 import ../impl.bend as Lk
 import ./rel.bend as Re
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Pure soundness of Code.Test.steps against Native.Test.run
 # =========================================================
@@ -136,7 +137,7 @@ def TestOk(+n: Re.Nums, o: Nt.Test) -> Data:
     case Nt.Test.ctor{k}: Re.Label(n, k)
     case Nt.Test.exact{k, _}: Re.Label(n, k)
     case Nt.Test.lab{k}: Re.Label(n, k)
-    case Nt.Test.num{Nt.Num.word{m}}: {Nat.is_le(m, 32n) == True{} : Bool}
+    case Nt.Test.num{Nt.Num.word{m}}: {Nat.is_le(m, Nms.n32()) == True{} : Bool}
     case _: Unit
 
 # Bridge O.Right(_, 7n) <-> Wp.Right7(_) and Ma.Op.near simplifications
@@ -146,7 +147,7 @@ def right7.eq(x: U32) -> {O.Right(x, 7n) == Wp.Right7(x) : U32}:
   match x:
     case U32{_}: {==}
 
-def high.kind(+k: U32, +f: U32, +hk: {N.fits(25n, U32.to_nat(k)) == True{} : Bool}, +hf: {N.fits(7n, U32.to_nat(f)) == True{} : Bool}) ->
+def high.kind(+k: U32, +f: U32, +hk: {N.fits(Nms.n25(), U32.to_nat(k)) == True{} : Bool}, +hf: {N.fits(7n, U32.to_nat(f)) == True{} : Bool}) ->
   {O.Right(Wo.High(k, f), 7n) == k : U32}:
   Equal.trans(U32, O.Right(Wo.High(k, f), 7n), Wp.Right7(Wo.High(k, f)), k, right7.eq(Wo.High(k, f)), Wp.high.kind(k, f, hk, hf))
 
@@ -319,33 +320,33 @@ def step1.xwk(+o: Ma.Op, +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x1: U32, +x2: U
 # Ptr.flags and Low8 bridges to Targets/shared/proofs/word.bend
 # -------------------------------------------------------------
 
-def ptr.flags.eq(+d: Bool, +u: Bool, +m: Nat, +hm: {Nat.is_lt(m, 16n) == True{} : Bool}) ->
+def ptr.flags.eq(+d: Bool, +u: Bool, +m: Nat, +hm: {Nat.is_lt(m, Nms.n16()) == True{} : Bool}) ->
   {Cd.Ptr.flags(d, u, m) == U32{Wp.Pad7(Wp.Flags7(N.from(4n, m), d, u))} : U32}:
   %Equal.sym(U32, U32.from_nat(m), U32{Wp.Pad4(N.from(4n, m))}, Wp.u32.pad4(m, Wp.nat.lt16.fits(m, hm))) :
     {U32.or(32, U32.or(Bool.pick(U32, d, 16, 0), U32.or(Bool.pick(U32, u, 64, 0), _))) == U32{Wp.Pad7(Wp.Flags7(N.from(4n, m), d, u))} : U32}
   Wp.ptr.flags.cat(d, u, N.from(4n, m))
 
-def ptr.flags.fits(+d: Bool, +u: Bool, +m: Nat, +hm: {Nat.is_lt(m, 16n) == True{} : Bool}) ->
+def ptr.flags.fits(+d: Bool, +u: Bool, +m: Nat, +hm: {Nat.is_lt(m, Nms.n16()) == True{} : Bool}) ->
   {N.fits(7n, U32.to_nat(Cd.Ptr.flags(d, u, m))) == True{} : Bool}:
   %Equal.sym(U32, Cd.Ptr.flags(d, u, m), U32{Wp.Pad7(Wp.Flags7(N.from(4n, m), d, u))}, ptr.flags.eq(d, u, m, hm)) : {N.fits(7n, U32.to_nat(_)) == True{} : Bool}
   Wp.pad7.fits(Wp.Flags7(N.from(4n, m), d, u))
 
-def ptr.flags.and32(+d: Bool, +u: Bool, +m: Nat, +hm: {Nat.is_lt(m, 16n) == True{} : Bool}) ->
+def ptr.flags.and32(+d: Bool, +u: Bool, +m: Nat, +hm: {Nat.is_lt(m, Nms.n16()) == True{} : Bool}) ->
   {U32.and(Cd.Ptr.flags(d, u, m), 32) == 32 : U32}:
   %Equal.sym(U32, Cd.Ptr.flags(d, u, m), U32{Wp.Pad7(Wp.Flags7(N.from(4n, m), d, u))}, ptr.flags.eq(d, u, m, hm)) : {U32.and(_, 32) == 32 : U32}
   Wp.flags7.and32(d, u, N.from(4n, m))
 
-def ptr.flags.and16(+d: Bool, +u: Bool, +m: Nat, +hm: {Nat.is_lt(m, 16n) == True{} : Bool}) ->
+def ptr.flags.and16(+d: Bool, +u: Bool, +m: Nat, +hm: {Nat.is_lt(m, Nms.n16()) == True{} : Bool}) ->
   {U32.is_eq(U32.and(Cd.Ptr.flags(d, u, m), 16), 16) == d : Bool}:
   %Equal.sym(U32, Cd.Ptr.flags(d, u, m), U32{Wp.Pad7(Wp.Flags7(N.from(4n, m), d, u))}, ptr.flags.eq(d, u, m, hm)) : {U32.is_eq(U32.and(_, 16), 16) == d : Bool}
   Wp.flags7.and16(d, u, N.from(4n, m))
 
-def ptr.flags.and64(+d: Bool, +u: Bool, +m: Nat, +hm: {Nat.is_lt(m, 16n) == True{} : Bool}) ->
+def ptr.flags.and64(+d: Bool, +u: Bool, +m: Nat, +hm: {Nat.is_lt(m, Nms.n16()) == True{} : Bool}) ->
   {U32.is_eq(U32.and(Cd.Ptr.flags(d, u, m), 64), 64) == u : Bool}:
   %Equal.sym(U32, Cd.Ptr.flags(d, u, m), U32{Wp.Pad7(Wp.Flags7(N.from(4n, m), d, u))}, ptr.flags.eq(d, u, m, hm)) : {U32.is_eq(U32.and(_, 64), 64) == u : Bool}
   Wp.flags7.and64(d, u, N.from(4n, m))
 
-def ptr.flags.and47(+d: Bool, +u: Bool, +m: Nat, +hm: {Nat.is_lt(m, 16n) == True{} : Bool}) ->
+def ptr.flags.and47(+d: Bool, +u: Bool, +m: Nat, +hm: {Nat.is_lt(m, Nms.n16()) == True{} : Bool}) ->
   {U32.and(Cd.Ptr.flags(d, u, m), 47) == U32.or(32, U32.from_nat(m)) : U32}:
   %Equal.sym(U32, Cd.Ptr.flags(d, u, m), U32{Wp.Pad7(Wp.Flags7(N.from(4n, m), d, u))}, ptr.flags.eq(d, u, m, hm)) :
     {U32.and(_, 47) == U32.or(32, U32.from_nat(m)) : U32}
@@ -355,12 +356,12 @@ def ptr.flags.and47(+d: Bool, +u: Bool, +m: Nat, +hm: {Nat.is_lt(m, 16n) == True
     {U32.and(U32{Wp.Pad7(Wp.Flags7(N.from(4n, m), d, u))}, 47) == _ : U32}
   Wp.flags7.and47(d, u, N.from(4n, m))
 
-def ptr.flags.ne16(+d: Bool, +u: Bool, +m: Nat, +hm: {Nat.is_lt(m, 16n) == True{} : Bool}) ->
+def ptr.flags.ne16(+d: Bool, +u: Bool, +m: Nat, +hm: {Nat.is_lt(m, Nms.n16()) == True{} : Bool}) ->
   {U32.is_eq(Cd.Ptr.flags(d, u, m), 16) == False{} : Bool}:
   %Equal.sym(U32, Cd.Ptr.flags(d, u, m), U32{Wp.Pad7(Wp.Flags7(N.from(4n, m), d, u))}, ptr.flags.eq(d, u, m, hm)) : {U32.is_eq(_, 16) == False{} : Bool}
   Wp.flags7.ne16(d, u, N.from(4n, m))
 
-def ptr.flags.and63.ne16(+d: Bool, +u: Bool, +m: Nat, +hm: {Nat.is_lt(m, 16n) == True{} : Bool}) ->
+def ptr.flags.and63.ne16(+d: Bool, +u: Bool, +m: Nat, +hm: {Nat.is_lt(m, Nms.n16()) == True{} : Bool}) ->
   {U32.is_eq(U32.and(Cd.Ptr.flags(d, u, m), 63), 16) == False{} : Bool}:
   %Equal.sym(U32, Cd.Ptr.flags(d, u, m), U32{Wp.Pad7(Wp.Flags7(N.from(4n, m), d, u))}, ptr.flags.eq(d, u, m, hm)) : {U32.is_eq(U32.and(_, 63), 16) == False{} : Bool}
   Wp.flags7.and63.ne16(d, u, N.from(4n, m))
@@ -398,7 +399,7 @@ def whole.hi.eq(+n: Re.Nums, +w: Nt.Wd, +lo: U32, +hi: U32, +v: U32,
 
 def whole.const.shape(+n: Re.Nums, +w: Nt.Wd, +lo: U32, +hi: U32, +k: U32, +f: U32,
   hw: Re.Whole(n, w, lo, hi), ev: {Re.Hi(n, Cd.Wd.ref(w)) == Re.Number(n, Cd.Word32.k{Wo.High(k, f)}) : U32},
-  hk: {N.fits(25n, U32.to_nat(k)) == True{} : Bool}, hf: {N.fits(7n, U32.to_nat(f)) == True{} : Bool}) -> Wp.HiShape(hi, k, f):
+  hk: {N.fits(Nms.n25(), U32.to_nat(k)) == True{} : Bool}, hf: {N.fits(7n, U32.to_nat(f)) == True{} : Bool}) -> Wp.HiShape(hi, k, f):
   (whole.hi.eq(n, w, lo, hi, Wo.High(k, f), hw, ev), (hk, hf))
 
 def whole.label.at.of(+n: Re.Nums, +k: Re.Bs(), +fl: U32, +hi: U32,
@@ -426,7 +427,7 @@ def whole.ptr.ctor.gt0(+n: Re.Nums, +k: Re.Bs(), +m: Nat, +d: Bool, +a: Nat, +u:
   h0
 
 def whole.ptr.ctor.lt16(+n: Re.Nums, +k: Re.Bs(), +m: Nat, +d: Bool, +a: Nat, +u: Bool, +lo: U32, +hi: U32,
-  hw: Re.Whole(n, Nt.Wd.ptr{Nt.Cell.ctor{k, m}, d, a, u}, lo, hi)) -> {Nat.is_lt(m, 16n) == True{} : Bool}:
+  hw: Re.Whole(n, Nt.Wd.ptr{Nt.Cell.ctor{k, m}, d, a, u}, lo, hi)) -> {Nat.is_lt(m, Nms.n16()) == True{} : Bool}:
   (hw1, _) = hw
   (_, hd) = hw1
   (_, hm) = hd
@@ -488,8 +489,8 @@ def whole.lab.label(+n: Re.Nums, +k: Re.Bs(), +lo: U32, +hi: U32, hw: Re.Whole(n
   whole.lab.label.go(n, k, lo, xk, hl, elo)
 
 def whole.word.le(+n: Re.Nums, +m: Nat, +w0: Word(m), +lo: U32, +hi: U32, hw: Re.Whole(n, Nt.Wd.word{m, w0}, lo, hi)) ->
-  {Nat.is_le(m, 32n) == True{} : Bool}:
-  Wp.fit.ok(Nat.is_le(m, 32n), Nt.Wd.word{m, w0}, whole.fit(n, Nt.Wd.word{m, w0}, lo, hi, hw))
+  {Nat.is_le(m, Nms.n32()) == True{} : Bool}:
+  Wp.fit.ok(Nat.is_le(m, Nms.n32()), Nt.Wd.word{m, w0}, whole.fit(n, Nt.Wd.word{m, w0}, lo, hi, hw))
 
 def whole.word.shape(+n: Re.Nums, +m: Nat, +w0: Word(m), +lo: U32, +hi: U32, +hw: Re.Whole(n, Nt.Wd.word{m, w0}, lo, hi)) ->
   Wp.HiShape(hi, Wo.Kind.word(m), 16):
@@ -504,7 +505,7 @@ def whole.arr.shape(+n: Re.Nums, +a: Nat, +s: Nat, +k0: Nat, +u: Bool, +lo: U32,
   whole.const.shape(n, Nt.Wd.arr{a, s, k0, u}, lo, hi, U32.or(16777216, U32.from_nat(Nt.Flat.code(s, k0))), Bool.pick(U32, u, 80, 16), hw, {==},
     Wp.arr.kind.fits25(U32.from_nat(Nt.Flat.code(s, k0)), whole.arr.lt24(n, a, s, k0, u, lo, hi, hw)), Wp.arr.flags.fits(u))
 
-def whole.hdr.fits(+n: Re.Nums, +m: Nat, +f: Nt.Fn, +lo: U32, +hi: U32, hw: Re.Whole(n, Nt.Wd.hdr{m, f}, lo, hi)) -> {N.fits(18n, m) == True{} : Bool}:
+def whole.hdr.fits(+n: Re.Nums, +m: Nat, +f: Nt.Fn, +lo: U32, +hi: U32, hw: Re.Whole(n, Nt.Wd.hdr{m, f}, lo, hi)) -> {N.fits(Nms.n18(), m) == True{} : Bool}:
   (hw1, _) = hw
   (_, hm) = hw1
   hm
@@ -575,13 +576,13 @@ def Below18(+w: Nt.Wd, +a: U32, +c: U32, +hi: U32) -> Bool:
 
 def calc.is_ctor.not_arr(w: Nt.Wd, +y: Nt.Wd, h: {Wd.is_arr(w) == False{} : Bool}) ->
   {Nt.Test.calc(Nt.Test.is_ctor{}, w, y) == Some{Maybe.is_some(&2, Re.Bs(), Nt.Wd.label(w))} : Maybe<&2, Bool>}:
-  Nv.wd.at.f(17n, Maybe<&2, Bool>, w, w0 => Nt.Test.calc(Nt.Test.is_ctor{}, w0, y), w0 => Some{Maybe.is_some(&2, Re.Bs(), Nt.Wd.label(w0))},
+  Nv.wd.at.f(Nms.n17(), Maybe<&2, Bool>, w, w0 => Nt.Test.calc(Nt.Test.is_ctor{}, w0, y), w0 => Some{Maybe.is_some(&2, Re.Bs(), Nt.Wd.label(w0))},
     w0 => r => {Wd.is_arr(w0) == False{} : Bool} -> {r == Some{Maybe.is_some(&2, Re.Bs(), Nt.Wd.label(w0))} : Maybe<&2, Bool>},
     _ => _ => {==}, {==}, +a => +s => +k => +u => h0 => K.ft({Some{True{}} == Some{False{}} : Maybe<&2, Bool>}, h0))(h)
 
 def calc.arr.not_arr(w: Nt.Wd, +y: Nt.Wd, h: {Wd.is_arr(w) == False{} : Bool}) ->
   {Nt.Test.calc(Nt.Test.arr{}, w, y) == Some{False{}} : Maybe<&2, Bool>}:
-  Nv.wd.at.f(17n, Maybe<&2, Bool>, w, w0 => Nt.Test.calc(Nt.Test.arr{}, w0, y), _ => Some{False{}},
+  Nv.wd.at.f(Nms.n17(), Maybe<&2, Bool>, w, w0 => Nt.Test.calc(Nt.Test.arr{}, w0, y), _ => Some{False{}},
     w0 => r => {Wd.is_arr(w0) == False{} : Bool} -> {r == Some{False{}} : Maybe<&2, Bool>},
     _ => _ => {==}, {==}, +a => +s => +k => +u => h0 => K.ft({Some{True{}} == Some{False{}} : Maybe<&2, Bool>}, h0))(h)
 
@@ -659,8 +660,8 @@ type WdClass<-n: Re.Nums, -w: Nt.Wd, -lo: U32, -hi: U32> is Data:
 def small.ptr(+n: Re.Nums, +c: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +lo: U32, +hi: U32, +k: U32, +m: Nat,
   hw: Re.Whole(n, Nt.Wd.ptr{c, d, a, u}, lo, hi),
   ev: {Re.Hi(n, Cd.Wd.ref(Nt.Wd.ptr{c, d, a, u})) == Re.Number(n, Cd.Word32.k{Wo.High(k, Cd.Ptr.flags(d, u, m))}) : U32},
-  +hk: {N.fits(25n, U32.to_nat(k)) == True{} : Bool}, +h16: {U32.is_lt(k, 16) == True{} : Bool},
-  +hm: {Nat.is_lt(m, 16n) == True{} : Bool},
+  +hk: {N.fits(Nms.n25(), U32.to_nat(k)) == True{} : Bool}, +h16: {U32.is_lt(k, 16) == True{} : Bool},
+  +hm: {Nat.is_lt(m, Nms.n16()) == True{} : Bool},
   hlab: {Nt.Wd.label(Nt.Wd.ptr{c, d, a, u}) == None{} : Maybe<&2, Re.Bs()>},
   hsk: {Wd.small_k(Nt.Wd.ptr{c, d, a, u}) == Some{k} : Maybe<&2, U32>}) ->
   WdClass<n, Nt.Wd.ptr{c, d, a, u}, lo, hi>:
@@ -703,7 +704,7 @@ def whole.classify(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32, hw: Re.Whole(n, w,
 
 def is.to.whole(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32, +o: Nt.Test, +y: Nt.Wd, +b: Bool,
   hw: Re.Is(n, w, lo, hi), hr: {Nt.Test.run(o, w, y) == Some{b} : Maybe<&2, Bool>}) -> Re.Whole(n, w, lo, hi):
-  Nv.wd.at.f2(18n, 20n, Data, w, w0 => Re.Is(n, w0, lo, hi), w0 => Re.Whole(n, w0, lo, hi),
+  Nv.wd.at.f2(Nms.n18(), Nms.n20(), Data, w, w0 => Re.Is(n, w0, lo, hi), w0 => Re.Whole(n, w0, lo, hi),
     w0 => T => T -> {Nt.Test.run(o, w0, y) == Some{b} : Maybe<&2, Bool>} -> Re.Whole(n, w0, lo, hi),
     _ => hw0 => _ => hw0, {==},
     +ws => +ps => _ => hr0 => K.none.some(Bool, Re.Whole(n, Nt.Wd.flat{ws, ps}, lo, hi), b, (%Fit.raw.no(o) : {Nt.Test.run.if(_, Nt.Test.calc(o, Nt.Wd.flat{ws, ps}, y)) == Some{b} : Maybe<&2, Bool>}; hr0)),
@@ -711,7 +712,7 @@ def is.to.whole(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32, +o: Nt.Test, +y: Nt.W
 
 def value.to.whole(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32,
   hw: Re.Is(n, w, lo, hi), hs: {Nt.Wd.sort(w) == Nt.Sort.value{} : Nt.Sort}) -> Re.Whole(n, w, lo, hi):
-  Nv.wd.at.f2(18n, 20n, Data, w, w0 => Re.Is(n, w0, lo, hi), w0 => Re.Whole(n, w0, lo, hi),
+  Nv.wd.at.f2(Nms.n18(), Nms.n20(), Data, w, w0 => Re.Is(n, w0, lo, hi), w0 => Re.Whole(n, w0, lo, hi),
     w0 => T => T -> {Nt.Wd.sort(w0) == Nt.Sort.value{} : Nt.Sort} -> Re.Whole(n, w0, lo, hi),
     _ => hw0 => _ => hw0, {==},
     +ws => +ps => _ => hs0 => K.ff(Re.Whole(n, Nt.Wd.flat{ws, ps}, lo, hi), Equal.cong(Nt.Sort, Bool, s => Nt.Sort.is_value(s), Nt.Sort.raw{}, Nt.Sort.value{}, hs0)),
@@ -727,34 +728,34 @@ def times2_3.cmp(+a: Nat, +b: Nat) -> {Nat.cmp(Q.times2(3n, a), Q.times2(3n, b))
     Equal.trans(Cmp, Nat.cmp(Nat.double(Nat.double(a)), Nat.double(Nat.double(b))), Nat.cmp(Nat.double(a), Nat.double(b)), Nat.cmp(a, b),
       Q.cmp.even(Nat.double(a), Nat.double(b)), Q.cmp.even(a, b)))
 
-def adr.eq(+a: Nat, +b: Nat, +fa: {N.fits(32n, a) == True{} : Bool}, +fb: {N.fits(32n, b) == True{} : Bool}) ->
-  {(U32.is_eq(U32.shln(U32.from_nat(a), 3n), U32.shln(U32.from_nat(b), 3n)) && U32.is_eq(U32.shrn(U32.from_nat(a), 29n), U32.shrn(U32.from_nat(b), 29n))) == Nat.is_eq(a, b) : Bool}:
-  Equal.trans(Bool, U32.is_eq(U32.shln(U32.from_nat(a), 3n), U32.shln(U32.from_nat(b), 3n)) && U32.is_eq(U32.shrn(U32.from_nat(a), 29n), U32.shrn(U32.from_nat(b), 29n)),
+def adr.eq(+a: Nat, +b: Nat, +fa: {N.fits(Nms.n32(), a) == True{} : Bool}, +fb: {N.fits(Nms.n32(), b) == True{} : Bool}) ->
+  {(U32.is_eq(U32.shln(U32.from_nat(a), 3n), U32.shln(U32.from_nat(b), 3n)) && U32.is_eq(U32.shrn(U32.from_nat(a), Nms.n29()), U32.shrn(U32.from_nat(b), Nms.n29()))) == Nat.is_eq(a, b) : Bool}:
+  Equal.trans(Bool, U32.is_eq(U32.shln(U32.from_nat(a), 3n), U32.shln(U32.from_nat(b), 3n)) && U32.is_eq(U32.shrn(U32.from_nat(a), Nms.n29()), U32.shrn(U32.from_nat(b), Nms.n29())),
     Nat.is_eq(Q.times2(3n, a), Q.times2(3n, b)), Nat.is_eq(a, b),
-    Equal.trans(Bool, U32.is_eq(U32.shln(U32.from_nat(a), 3n), U32.shln(U32.from_nat(b), 3n)) && U32.is_eq(U32.shrn(U32.from_nat(a), 29n), U32.shrn(U32.from_nat(b), 29n)),
-      U32.is_eq(U32.shrn(U32.from_nat(a), 29n), U32.shrn(U32.from_nat(b), 29n)) && U32.is_eq(U32.shln(U32.from_nat(a), 3n), U32.shln(U32.from_nat(b), 3n)),
+    Equal.trans(Bool, U32.is_eq(U32.shln(U32.from_nat(a), 3n), U32.shln(U32.from_nat(b), 3n)) && U32.is_eq(U32.shrn(U32.from_nat(a), Nms.n29()), U32.shrn(U32.from_nat(b), Nms.n29())),
+      U32.is_eq(U32.shrn(U32.from_nat(a), Nms.n29()), U32.shrn(U32.from_nat(b), Nms.n29())) && U32.is_eq(U32.shln(U32.from_nat(a), 3n), U32.shln(U32.from_nat(b), 3n)),
       Nat.is_eq(Q.times2(3n, a), Q.times2(3n, b)),
-      Wp.bool.and.comm(U32.is_eq(U32.shln(U32.from_nat(a), 3n), U32.shln(U32.from_nat(b), 3n)), U32.is_eq(U32.shrn(U32.from_nat(a), 29n), U32.shrn(U32.from_nat(b), 29n))),
-      Ei.eq(U32.shrn(U32.from_nat(a), 29n), U32.shln(U32.from_nat(a), 3n), Q.times2(3n, a), U32.shrn(U32.from_nat(b), 29n), U32.shln(U32.from_nat(b), 3n), Q.times2(3n, b), Ei.eight(a, fa), Ei.eight(b, fb))),
+      Wp.bool.and.comm(U32.is_eq(U32.shln(U32.from_nat(a), 3n), U32.shln(U32.from_nat(b), 3n)), U32.is_eq(U32.shrn(U32.from_nat(a), Nms.n29()), U32.shrn(U32.from_nat(b), Nms.n29()))),
+      Ei.eq(U32.shrn(U32.from_nat(a), Nms.n29()), U32.shln(U32.from_nat(a), 3n), Q.times2(3n, a), U32.shrn(U32.from_nat(b), Nms.n29()), U32.shln(U32.from_nat(b), 3n), Q.times2(3n, b), Ei.eight(a, fa), Ei.eight(b, fb))),
     Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), Nat.cmp(Q.times2(3n, a), Q.times2(3n, b)), Nat.cmp(a, b), times2_3.cmp(a, b)))
 
-def adr.lt(+a: Nat, +b: Nat, +fa: {N.fits(32n, a) == True{} : Bool}, +fb: {N.fits(32n, b) == True{} : Bool}) ->
-  {U321.Lt(U32.shrn(U32.from_nat(a), 29n), U32.shln(U32.from_nat(a), 3n), U32.shrn(U32.from_nat(b), 29n), U32.shln(U32.from_nat(b), 3n)) == Nat.is_lt(a, b) : Bool}:
-  Equal.trans(Bool, U321.Lt(U32.shrn(U32.from_nat(a), 29n), U32.shln(U32.from_nat(a), 3n), U32.shrn(U32.from_nat(b), 29n), U32.shln(U32.from_nat(b), 3n)),
+def adr.lt(+a: Nat, +b: Nat, +fa: {N.fits(Nms.n32(), a) == True{} : Bool}, +fb: {N.fits(Nms.n32(), b) == True{} : Bool}) ->
+  {U321.Lt(U32.shrn(U32.from_nat(a), Nms.n29()), U32.shln(U32.from_nat(a), 3n), U32.shrn(U32.from_nat(b), Nms.n29()), U32.shln(U32.from_nat(b), 3n)) == Nat.is_lt(a, b) : Bool}:
+  Equal.trans(Bool, U321.Lt(U32.shrn(U32.from_nat(a), Nms.n29()), U32.shln(U32.from_nat(a), 3n), U32.shrn(U32.from_nat(b), Nms.n29()), U32.shln(U32.from_nat(b), 3n)),
     Nat.is_lt(Q.times2(3n, a), Q.times2(3n, b)), Nat.is_lt(a, b),
-    Ei.lt(U32.shrn(U32.from_nat(a), 29n), U32.shln(U32.from_nat(a), 3n), Q.times2(3n, a), U32.shrn(U32.from_nat(b), 29n), U32.shln(U32.from_nat(b), 3n), Q.times2(3n, b), Ei.eight(a, fa), Ei.eight(b, fb)),
+    Ei.lt(U32.shrn(U32.from_nat(a), Nms.n29()), U32.shln(U32.from_nat(a), 3n), Q.times2(3n, a), U32.shrn(U32.from_nat(b), Nms.n29()), U32.shln(U32.from_nat(b), 3n), Q.times2(3n, b), Ei.eight(a, fa), Ei.eight(b, fb)),
     Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), Nat.cmp(Q.times2(3n, a), Q.times2(3n, b)), Nat.cmp(a, b), times2_3.cmp(a, b)))
 
-def num.eq(+a: Nat, +b: Nat, +fa: {N.fits(32n, a) == True{} : Bool}, +fb: {N.fits(32n, b) == True{} : Bool}) ->
+def num.eq(+a: Nat, +b: Nat, +fa: {N.fits(Nms.n32(), a) == True{} : Bool}, +fb: {N.fits(Nms.n32(), b) == True{} : Bool}) ->
   {U32.is_eq(U32.from_nat(a), U32.from_nat(b)) == Nat.is_eq(a, b) : Bool}:
-  %Equal.sym(U32, U32.from_nat(a), U32{N.from(32n, a)}, N.u32.from(a)) : {U32.is_eq(_, U32.from_nat(b)) == Nat.is_eq(a, b) : Bool}
-  %Equal.sym(U32, U32.from_nat(b), U32{N.from(32n, b)}, N.u32.from(b)) : {U32.is_eq(U32{N.from(32n, a)}, _) == Nat.is_eq(a, b) : Bool}
+  %Equal.sym(U32, U32.from_nat(a), U32{N.from(Nms.n32(), a)}, N.u32.from(a)) : {U32.is_eq(_, U32.from_nat(b)) == Nat.is_eq(a, b) : Bool}
+  %Equal.sym(U32, U32.from_nat(b), U32{N.from(Nms.n32(), b)}, N.u32.from(b)) : {U32.is_eq(U32{N.from(Nms.n32(), a)}, _) == Nat.is_eq(a, b) : Bool}
   Nu.eq(a, b, fa, fb)
 
-def num.lt(+a: Nat, +b: Nat, +fa: {N.fits(32n, a) == True{} : Bool}, +fb: {N.fits(32n, b) == True{} : Bool}) ->
+def num.lt(+a: Nat, +b: Nat, +fa: {N.fits(Nms.n32(), a) == True{} : Bool}, +fb: {N.fits(Nms.n32(), b) == True{} : Bool}) ->
   {U32.is_lt(U32.from_nat(a), U32.from_nat(b)) == Nat.is_lt(a, b) : Bool}:
-  %Equal.sym(U32, U32.from_nat(a), U32{N.from(32n, a)}, N.u32.from(a)) : {U32.is_lt(_, U32.from_nat(b)) == Nat.is_lt(a, b) : Bool}
-  %Equal.sym(U32, U32.from_nat(b), U32{N.from(32n, b)}, N.u32.from(b)) : {U32.is_lt(U32{N.from(32n, a)}, _) == Nat.is_lt(a, b) : Bool}
+  %Equal.sym(U32, U32.from_nat(a), U32{N.from(Nms.n32(), a)}, N.u32.from(a)) : {U32.is_lt(_, U32.from_nat(b)) == Nat.is_lt(a, b) : Bool}
+  %Equal.sym(U32, U32.from_nat(b), U32{N.from(Nms.n32(), b)}, N.u32.from(b)) : {U32.is_lt(U32{N.from(Nms.n32(), a)}, _) == Nat.is_lt(a, b) : Bool}
   Nu.lt(a, b, fa, fb)
 
 def test.ok.cond(ok: Bool, +r: Maybe<&2, Bool>, +b: Bool, h: {Nt.Test.run.if(ok, r) == Some{b} : Maybe<&2, Bool>}) -> {ok == True{} : Bool}:
@@ -770,15 +771,15 @@ def CmpOp.op(is_lt: Bool) -> Ma.Op:
   Bool.pick(Ma.Op, is_lt, Ma.Op.lt{}, Ma.Op.eq{})
 
 def cmp.adr.run(is_lt: Bool, +a: Nat, +c: Nat, +b: Bool,
-  +fa: {N.fits(32n, a) == True{} : Bool}, +fc: {N.fits(32n, c) == True{} : Bool},
+  +fa: {N.fits(Nms.n32(), a) == True{} : Bool}, +fc: {N.fits(Nms.n32(), c) == True{} : Bool},
   hr: {Nt.Test.run(CmpOp.test(is_lt), Nt.Wd.adr{a}, Nt.Wd.adr{c}) == Some{b} : Maybe<&2, Bool>}) ->
-  {TestVal(CmpOp.op(is_lt), U32.shln(U32.from_nat(a), 3n), U32.shrn(U32.from_nat(a), 29n), U32.shln(U32.from_nat(c), 3n), U32.shrn(U32.from_nat(c), 29n)) == b : Bool}:
+  {TestVal(CmpOp.op(is_lt), U32.shln(U32.from_nat(a), 3n), U32.shrn(U32.from_nat(a), Nms.n29()), U32.shln(U32.from_nat(c), 3n), U32.shrn(U32.from_nat(c), Nms.n29())) == b : Bool}:
   match is_lt hr:
-    case False{} hr0: Equal.trans(Bool, U32.is_eq(U32.shln(U32.from_nat(a), 3n), U32.shln(U32.from_nat(c), 3n)) && U32.is_eq(U32.shrn(U32.from_nat(a), 29n), U32.shrn(U32.from_nat(c), 29n)), Nat.is_eq(a, c), b, adr.eq(a, c, fa, fc), K.some.inj(Bool, Nat.is_eq(a, c), b, hr0))
-    case True{} hr0: Equal.trans(Bool, U321.Lt(U32.shrn(U32.from_nat(a), 29n), U32.shln(U32.from_nat(a), 3n), U32.shrn(U32.from_nat(c), 29n), U32.shln(U32.from_nat(c), 3n)), Nat.is_lt(a, c), b, adr.lt(a, c, fa, fc), K.some.inj(Bool, Nat.is_lt(a, c), b, hr0))
+    case False{} hr0: Equal.trans(Bool, U32.is_eq(U32.shln(U32.from_nat(a), 3n), U32.shln(U32.from_nat(c), 3n)) && U32.is_eq(U32.shrn(U32.from_nat(a), Nms.n29()), U32.shrn(U32.from_nat(c), Nms.n29())), Nat.is_eq(a, c), b, adr.eq(a, c, fa, fc), K.some.inj(Bool, Nat.is_eq(a, c), b, hr0))
+    case True{} hr0: Equal.trans(Bool, U321.Lt(U32.shrn(U32.from_nat(a), Nms.n29()), U32.shln(U32.from_nat(a), 3n), U32.shrn(U32.from_nat(c), Nms.n29()), U32.shln(U32.from_nat(c), 3n)), Nat.is_lt(a, c), b, adr.lt(a, c, fa, fc), K.some.inj(Bool, Nat.is_lt(a, c), b, hr0))
 
 def cmp.num.run(is_lt: Bool, +a: Nat, +c: Nat, +b: Bool,
-  +fa: {N.fits(32n, a) == True{} : Bool}, +fc: {N.fits(32n, c) == True{} : Bool},
+  +fa: {N.fits(Nms.n32(), a) == True{} : Bool}, +fc: {N.fits(Nms.n32(), c) == True{} : Bool},
   hr: {Nt.Test.run(CmpOp.test(is_lt), Nt.Wd.num{a}, Nt.Wd.num{c}) == Some{b} : Maybe<&2, Bool>}) ->
   {TestVal(CmpOp.op(is_lt), U32.from_nat(a), 0, U32.from_nat(c), 0) == b : Bool}:
   match is_lt hr:
@@ -796,12 +797,12 @@ def cmp.adr.ok(+is_lt: Bool, +n: Re.Nums, +a: Nat, +c: Nat, +x1: U32, +x2: U32, 
   +hx0: Re.Whole(n, Nt.Wd.adr{a}, x1, x2), +hy0: Re.Whole(n, Nt.Wd.adr{c}, y1, y2),
   hr: {Nt.Test.run(CmpOp.test(is_lt), Nt.Wd.adr{a}, Nt.Wd.adr{c}) == Some{b} : Maybe<&2, Bool>}) ->
   {TestVal(CmpOp.op(is_lt), x1, x2, y1, y2) == b : Bool}:
-  +fa = Equal.trans(Bool, N.fits(32n, a), Nt.Nat.fits(a), True{}, Equal.sym(Bool, Nt.Nat.fits(a), N.fits(32n, a), Wp.nat.fits.eq(a)), Wp.fit.ok(Nt.Nat.fits(a), Nt.Wd.adr{a}, whole.fit(n, Nt.Wd.adr{a}, x1, x2, hx0)))
-  +fc = Equal.trans(Bool, N.fits(32n, c), Nt.Nat.fits(c), True{}, Equal.sym(Bool, Nt.Nat.fits(c), N.fits(32n, c), Wp.nat.fits.eq(c)), Wp.fit.ok(Nt.Nat.fits(c), Nt.Wd.adr{c}, whole.fit(n, Nt.Wd.adr{c}, y1, y2, hy0)))
+  +fa = Equal.trans(Bool, N.fits(Nms.n32(), a), Nt.Nat.fits(a), True{}, Equal.sym(Bool, Nt.Nat.fits(a), N.fits(Nms.n32(), a), Wp.nat.fits.eq(a)), Wp.fit.ok(Nt.Nat.fits(a), Nt.Wd.adr{a}, whole.fit(n, Nt.Wd.adr{a}, x1, x2, hx0)))
+  +fc = Equal.trans(Bool, N.fits(Nms.n32(), c), Nt.Nat.fits(c), True{}, Equal.sym(Bool, Nt.Nat.fits(c), N.fits(Nms.n32(), c), Wp.nat.fits.eq(c)), Wp.fit.ok(Nt.Nat.fits(c), Nt.Wd.adr{c}, whole.fit(n, Nt.Wd.adr{c}, y1, y2, hy0)))
   %Equal.sym(U32, x1, U32.shln(U32.from_nat(a), 3n), whole.lo.eq(n, Nt.Wd.adr{a}, x1, x2, U32.shln(U32.from_nat(a), 3n), hx0, {==})) : {TestVal(CmpOp.op(is_lt), _, x2, y1, y2) == b : Bool}
-  %Equal.sym(U32, x2, U32.shrn(U32.from_nat(a), 29n), whole.hi.eq(n, Nt.Wd.adr{a}, x1, x2, U32.shrn(U32.from_nat(a), 29n), hx0, {==})) : {TestVal(CmpOp.op(is_lt), U32.shln(U32.from_nat(a), 3n), _, y1, y2) == b : Bool}
-  %Equal.sym(U32, y1, U32.shln(U32.from_nat(c), 3n), whole.lo.eq(n, Nt.Wd.adr{c}, y1, y2, U32.shln(U32.from_nat(c), 3n), hy0, {==})) : {TestVal(CmpOp.op(is_lt), U32.shln(U32.from_nat(a), 3n), U32.shrn(U32.from_nat(a), 29n), _, y2) == b : Bool}
-  %Equal.sym(U32, y2, U32.shrn(U32.from_nat(c), 29n), whole.hi.eq(n, Nt.Wd.adr{c}, y1, y2, U32.shrn(U32.from_nat(c), 29n), hy0, {==})) : {TestVal(CmpOp.op(is_lt), U32.shln(U32.from_nat(a), 3n), U32.shrn(U32.from_nat(a), 29n), U32.shln(U32.from_nat(c), 3n), _) == b : Bool}
+  %Equal.sym(U32, x2, U32.shrn(U32.from_nat(a), Nms.n29()), whole.hi.eq(n, Nt.Wd.adr{a}, x1, x2, U32.shrn(U32.from_nat(a), Nms.n29()), hx0, {==})) : {TestVal(CmpOp.op(is_lt), U32.shln(U32.from_nat(a), 3n), _, y1, y2) == b : Bool}
+  %Equal.sym(U32, y1, U32.shln(U32.from_nat(c), 3n), whole.lo.eq(n, Nt.Wd.adr{c}, y1, y2, U32.shln(U32.from_nat(c), 3n), hy0, {==})) : {TestVal(CmpOp.op(is_lt), U32.shln(U32.from_nat(a), 3n), U32.shrn(U32.from_nat(a), Nms.n29()), _, y2) == b : Bool}
+  %Equal.sym(U32, y2, U32.shrn(U32.from_nat(c), Nms.n29()), whole.hi.eq(n, Nt.Wd.adr{c}, y1, y2, U32.shrn(U32.from_nat(c), Nms.n29()), hy0, {==})) : {TestVal(CmpOp.op(is_lt), U32.shln(U32.from_nat(a), 3n), U32.shrn(U32.from_nat(a), Nms.n29()), U32.shln(U32.from_nat(c), 3n), _) == b : Bool}
   cmp.adr.run(is_lt, a, c, b, fa, fc, hr)
 
 def sound.cmp.adr(+is_lt: Bool, +n: Re.Nums, +a: Nat, y: Nt.Wd, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +b: Bool,
@@ -814,7 +815,7 @@ def sound.cmp.adr(+is_lt: Bool, +n: Re.Nums, +a: Nat, y: Nt.Wd, +x1: U32, +x2: U
     cmp.adr.mask(is_lt, a),
     +c => +hy0 => hr => cmp.adr.ok(is_lt, n, a, c, x1, x2, y1, y2, b, hx0, hy0, hr))(hy)(hrun)
 
-def cmp.num.mask(is_lt: Bool, +a: Nat) -> {Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.mask_f(16n, Maybe<&2, Bool>, y0 => Nt.Test.run(CmpOp.test(is_lt), Nt.Wd.num{a}, y0), _ => None{})) == Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.def_f(Maybe<&2, Bool>, _ => None{})) : Nt.Wd -> Maybe<&2, Bool> -> Type}:
+def cmp.num.mask(is_lt: Bool, +a: Nat) -> {Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.mask_f(Nms.n16(), Maybe<&2, Bool>, y0 => Nt.Test.run(CmpOp.test(is_lt), Nt.Wd.num{a}, y0), _ => None{})) == Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.def_f(Maybe<&2, Bool>, _ => None{})) : Nt.Wd -> Maybe<&2, Bool> -> Type}:
   match is_lt:
     case False{}: {==}
     case True{}: {==}
@@ -823,8 +824,8 @@ def cmp.num.ok(+is_lt: Bool, +n: Re.Nums, +a: Nat, +c: Nat, +x1: U32, +x2: U32, 
   +hx0: Re.Whole(n, Nt.Wd.num{a}, x1, x2), +hy0: Re.Whole(n, Nt.Wd.num{c}, y1, y2),
   hr: {Nt.Test.run(CmpOp.test(is_lt), Nt.Wd.num{a}, Nt.Wd.num{c}) == Some{b} : Maybe<&2, Bool>}) ->
   {TestVal(CmpOp.op(is_lt), x1, x2, y1, y2) == b : Bool}:
-  +fa = Equal.trans(Bool, N.fits(32n, a), Nt.Nat.fits(a), True{}, Equal.sym(Bool, Nt.Nat.fits(a), N.fits(32n, a), Wp.nat.fits.eq(a)), Wp.fit.ok(Nt.Nat.fits(a), Nt.Wd.num{a}, whole.fit(n, Nt.Wd.num{a}, x1, x2, hx0)))
-  +fc = Equal.trans(Bool, N.fits(32n, c), Nt.Nat.fits(c), True{}, Equal.sym(Bool, Nt.Nat.fits(c), N.fits(32n, c), Wp.nat.fits.eq(c)), Wp.fit.ok(Nt.Nat.fits(c), Nt.Wd.num{c}, whole.fit(n, Nt.Wd.num{c}, y1, y2, hy0)))
+  +fa = Equal.trans(Bool, N.fits(Nms.n32(), a), Nt.Nat.fits(a), True{}, Equal.sym(Bool, Nt.Nat.fits(a), N.fits(Nms.n32(), a), Wp.nat.fits.eq(a)), Wp.fit.ok(Nt.Nat.fits(a), Nt.Wd.num{a}, whole.fit(n, Nt.Wd.num{a}, x1, x2, hx0)))
+  +fc = Equal.trans(Bool, N.fits(Nms.n32(), c), Nt.Nat.fits(c), True{}, Equal.sym(Bool, Nt.Nat.fits(c), N.fits(Nms.n32(), c), Wp.nat.fits.eq(c)), Wp.fit.ok(Nt.Nat.fits(c), Nt.Wd.num{c}, whole.fit(n, Nt.Wd.num{c}, y1, y2, hy0)))
   %Equal.sym(U32, x1, U32.from_nat(a), whole.lo.eq(n, Nt.Wd.num{a}, x1, x2, U32.from_nat(a), hx0, {==})) : {TestVal(CmpOp.op(is_lt), _, x2, y1, y2) == b : Bool}
   %Equal.sym(U32, x2, 0, whole.hi.eq(n, Nt.Wd.num{a}, x1, x2, 0, hx0, {==})) : {TestVal(CmpOp.op(is_lt), U32.from_nat(a), _, y1, y2) == b : Bool}
   %Equal.sym(U32, y1, U32.from_nat(c), whole.lo.eq(n, Nt.Wd.num{c}, y1, y2, U32.from_nat(c), hy0, {==})) : {TestVal(CmpOp.op(is_lt), U32.from_nat(a), 0, _, y2) == b : Bool}
@@ -835,13 +836,13 @@ def sound.cmp.num(+is_lt: Bool, +n: Re.Nums, +a: Nat, y: Nt.Wd, +x1: U32, +x2: U
   +hx0: Re.Whole(n, Nt.Wd.num{a}, x1, x2), hy: Re.Is(n, y, y1, y2),
   hrun: {Nt.Test.run(CmpOp.test(is_lt), Nt.Wd.num{a}, y) == Some{b} : Maybe<&2, Bool>}) ->
   {TestVal(CmpOp.op(is_lt), x1, x2, y1, y2) == b : Bool}:
-  Nv.wd.at.f(16n, Maybe<&2, Bool>, y, y0 => Nt.Test.run(CmpOp.test(is_lt), Nt.Wd.num{a}, y0), _ => None{},
+  Nv.wd.at.f(Nms.n16(), Maybe<&2, Bool>, y, y0 => Nt.Test.run(CmpOp.test(is_lt), Nt.Wd.num{a}, y0), _ => None{},
     y0 => r => Re.Is(n, y0, y1, y2) -> {r == Some{b} : Maybe<&2, Bool>} -> {TestVal(CmpOp.op(is_lt), x1, x2, y1, y2) == b : Bool},
     _ => _ => hr => K.none.some(Bool, {TestVal(CmpOp.op(is_lt), x1, x2, y1, y2) == b : Bool}, b, hr),
     cmp.num.mask(is_lt, a),
     +c => +hy0 => hr => cmp.num.ok(is_lt, n, a, c, x1, x2, y1, y2, b, hx0, hy0, hr))(hy)(hrun)
 
-def cmp.mask(is_lt: Bool, +y: Nt.Wd) -> {Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.mask_f2(15n, 16n, Maybe<&2, Bool>, x0 => Nt.Test.run(CmpOp.test(is_lt), x0, y), _ => None{})) == Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.def_f(Maybe<&2, Bool>, _ => None{})) : Nt.Wd -> Maybe<&2, Bool> -> Type}:
+def cmp.mask(is_lt: Bool, +y: Nt.Wd) -> {Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.mask_f2(15n, Nms.n16(), Maybe<&2, Bool>, x0 => Nt.Test.run(CmpOp.test(is_lt), x0, y), _ => None{})) == Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.def_f(Maybe<&2, Bool>, _ => None{})) : Nt.Wd -> Maybe<&2, Bool> -> Type}:
   match is_lt:
     case False{}: {==}
     case True{}: {==}
@@ -849,7 +850,7 @@ def cmp.mask(is_lt: Bool, +y: Nt.Wd) -> {Nv.wd.sees(Maybe<&2, Bool>, Nv.wd.mask_
 def sound.cmp(+is_lt: Bool, +n: Re.Nums, x: Nt.Wd, +y: Nt.Wd, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +b: Bool,
   hx: Re.Is(n, x, x1, x2), +hy: Re.Is(n, y, y1, y2), hrun: {Nt.Test.run(CmpOp.test(is_lt), x, y) == Some{b} : Maybe<&2, Bool>}) ->
   {TestVal(CmpOp.op(is_lt), x1, x2, y1, y2) == b : Bool}:
-  Nv.wd.at.f2(15n, 16n, Maybe<&2, Bool>, x, x0 => Nt.Test.run(CmpOp.test(is_lt), x0, y), _ => None{},
+  Nv.wd.at.f2(15n, Nms.n16(), Maybe<&2, Bool>, x, x0 => Nt.Test.run(CmpOp.test(is_lt), x0, y), _ => None{},
     x0 => r => Re.Is(n, x0, x1, x2) -> {r == Some{b} : Maybe<&2, Bool>} -> {TestVal(CmpOp.op(is_lt), x1, x2, y1, y2) == b : Bool},
     _ => _ => hr => K.none.some(Bool, {TestVal(CmpOp.op(is_lt), x1, x2, y1, y2) == b : Bool}, b, hr),
     cmp.mask(is_lt, y),
@@ -869,7 +870,7 @@ def label.ge16(+xk: U32, h63: {U32.is_lt(63, xk) == True{} : Bool}) -> {U32.is_l
   Wp.u32.lt.le(16, xk, Q.lt.trans(16, 63, xk, {==}, h63))
 
 def label.ge64(+xk: U32, h63: {U32.is_lt(63, xk) == True{} : Bool}) -> {U32.is_le(64, xk) == True{} : Bool}:
-  Wp.nat.le.u32(64, xk, K.lt.le(63n, U32.to_nat(xk), Q.lt.nat(63, xk, h63)))
+  Wp.nat.le.u32(64, xk, K.lt.le(Nms.n63(), U32.to_nat(xk), Q.lt.nat(63, xk, h63)))
 
 def label.lt25(+xk: U32, h24: {U32.is_lt(xk, 16777216) == True{} : Bool}) -> {U32.is_lt(xk, 33554432) == True{} : Bool}:
   Q.lt.trans(xk, 16777216, 33554432, h24, {==})
@@ -1089,14 +1090,14 @@ def sound.is_ctor.go(+n: Re.Nums, +x: Nt.Wd, +y: Nt.Wd, +x1: U32, +x2: U32, +b: 
     case WdClass.raw{+hsort, _, _}: K.none.some(Bool, {TestVal(Ma.Op.kind{}, x1, x2, 16, 33554416) == b : Bool}, b, (%hsort : {Nt.Test.run.if(Nt.Test.is_ok(Nt.Test.is_ctor{}, _), Nt.Test.calc(Nt.Test.is_ctor{}, x, y)) == Some{b} : Maybe<&2, Bool>}; hrun))
 
 def num.word.gt63(+n: Re.Nums, +m: Nat, +k: Re.Bs(), +x2: U32, +b: Bool,
-  +hm: {Nat.is_le(m, 32n) == True{} : Bool}, hl: Re.Label.at(n, k, O.Right(x2, 7n)),
+  +hm: {Nat.is_le(m, Nms.n32()) == True{} : Bool}, hl: Re.Label.at(n, k, O.Right(x2, 7n)),
   hr: {Some{False{}} == Some{b} : Maybe<&2, Bool>}) -> {U32.is_lt(U32.sub(O.Right(x2, 7n), Wo.Kind.word(m)), 1) == b : Bool}:
   Equal.trans(Bool, U32.is_lt(U32.sub(O.Right(x2, 7n), Wo.Kind.word(m)), 1), False{}, b,
     kind.eq.gt(O.Right(x2, 7n), Wo.Kind.word(m), Q.lt.trans(Wo.Kind.word(m), 63, O.Right(x2, 7n), Q.le.lt.trans(Wo.Kind.word(m), 50, 63, Wp.word.kind.le50(m, hm), {==}), label.at.gt63(n, k, O.Right(x2, 7n), hl))),
     K.some.inj(Bool, False{}, b, hr))
 
 def num.word.lt18(+m: Nat, +x2: U32, +k: U32, +fl: U32, +b: Bool,
-  +hm: {Nat.is_le(m, 32n) == True{} : Bool}, hs: Wp.HiShape(x2, k, fl),
+  +hm: {Nat.is_le(m, Nms.n32()) == True{} : Bool}, hs: Wp.HiShape(x2, k, fl),
   hk: {U32.is_lt(k, 18) == True{} : Bool}, hr: {Some{False{}} == Some{b} : Maybe<&2, Bool>}) ->
   {U32.is_lt(U32.sub(O.Right(x2, 7n), Wo.Kind.word(m)), 1) == b : Bool}:
   %Equal.sym(U32, O.Right(x2, 7n), k, shape.kind(x2, k, fl, hs)) : {U32.is_lt(U32.sub(_, Wo.Kind.word(m)), 1) == b : Bool}
@@ -1104,7 +1105,7 @@ def num.word.lt18(+m: Nat, +x2: U32, +k: U32, +fl: U32, +b: Bool,
     kind.eq.lt(k, Wo.Kind.word(m), Q.lt.le.trans(k, 18, Wo.Kind.word(m), hk, Wp.word.kind.ge18(m, hm))), K.some.inj(Bool, False{}, b, hr))
 
 def sound.num.word.go(+n: Re.Nums, +m: Nat, +x: Nt.Wd, +y: Nt.Wd, +x1: U32, +x2: U32, +b: Bool,
-  +hm: {Nat.is_le(m, 32n) == True{} : Bool}, cl: WdClass<n, x, x1, x2>,
+  +hm: {Nat.is_le(m, Nms.n32()) == True{} : Bool}, cl: WdClass<n, x, x1, x2>,
   hrun: {Nt.Test.run(Nt.Test.num{Nt.Num.word{m}}, x, y) == Some{b} : Maybe<&2, Bool>}) ->
   {TestVal(Ma.Op.kind{}, x1, x2, Wo.Kind.word(m), 1) == b : Bool}:
   match cl:
@@ -1367,7 +1368,7 @@ def sound.none.go(+n: Re.Nums, +x: Nt.Wd, +y: Nt.Wd, +x1: U32, +x2: U32, +b: Boo
 # -----------------------------------------------------------------------------
 
 def hi.ne.of.kind.if(c: Bool, +hi: U32, +k2: U32, +f2: U32,
-  +hk2: {N.fits(25n, U32.to_nat(k2)) == True{} : Bool}, +hf2: {N.fits(7n, U32.to_nat(f2)) == True{} : Bool},
+  +hk2: {N.fits(Nms.n25(), U32.to_nat(k2)) == True{} : Bool}, +hf2: {N.fits(7n, U32.to_nat(f2)) == True{} : Bool},
   hne: {U32.is_eq(O.Right(hi, 7n), k2) == False{} : Bool}, ec: {U32.is_eq(hi, Wo.High(k2, f2)) == c : Bool}) -> {c == False{} : Bool}:
   match c ec:
     case False{} _: {==}
@@ -1376,7 +1377,7 @@ def hi.ne.of.kind.if(c: Bool, +hi: U32, +k2: U32, +f2: U32,
       K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, U32.is_eq(k2, k2), False{}, Equal.sym(Bool, U32.is_eq(k2, k2), True{}, Q.eq.same(k2)), (%ek : {U32.is_eq(_, k2) == False{} : Bool}; hne)))
 
 def below18.hi.ne(+n: Re.Nums, +w: Nt.Wd, +lo: U32, +hi: U32, +k2: U32, +f2: U32, +d: U32,
-  +hk2: {N.fits(25n, U32.to_nat(k2)) == True{} : Bool}, +hf2: {N.fits(7n, U32.to_nat(f2)) == True{} : Bool},
+  +hk2: {N.fits(Nms.n25(), U32.to_nat(k2)) == True{} : Bool}, +hf2: {N.fits(7n, U32.to_nat(f2)) == True{} : Bool},
   +had: {U32.is_le(k2, d) == True{} : Bool}, +edc: {U32.sub(d, k2) == 1 : U32}, +hd18: {U32.is_le(d, 18) == True{} : Bool},
   hw: Re.Whole(n, w, lo, hi), hb: {Below18(w, k2, 1, hi) == False{} : Bool}) -> {U32.is_eq(hi, Wo.High(k2, f2)) == False{} : Bool}:
   hi.ne.of.kind.if(U32.is_eq(hi, Wo.High(k2, f2)), hi, k2, f2, hk2, hf2,
@@ -1398,7 +1399,7 @@ def b18.false.eb(ok: Bool, +b: Bool, h2: {Nt.Test.run.if(ok, Some{False{}}) == S
 
 def b18.at.def(+o: Nt.Test, +k2: U32, +f2: U32, +d: U32,
   +n: Re.Nums, +w0: Nt.Wd, +x1: U32, +x2: U32, +b: Bool, -R: Bool -> Bool,
-  +hk2: {N.fits(25n, U32.to_nat(k2)) == True{} : Bool}, +hf2: {N.fits(7n, U32.to_nat(f2)) == True{} : Bool},
+  +hk2: {N.fits(Nms.n25(), U32.to_nat(k2)) == True{} : Bool}, +hf2: {N.fits(7n, U32.to_nat(f2)) == True{} : Bool},
   +had: {U32.is_le(k2, d) == True{} : Bool}, +edc: {U32.sub(d, k2) == 1 : U32}, +hd18: {U32.is_le(d, 18) == True{} : Bool},
   hrf: {R(False{}) == False{} : Bool}, hw0: Re.Whole(n, w0, x1, x2),
   +h1: {Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{False{}}) == Some{b} : Maybe<&2, Bool>},
@@ -1412,7 +1413,7 @@ def b18.at.def(+o: Nt.Test, +k2: U32, +f2: U32, +d: U32,
 
 def b18.at.ptr.def(+k2: U32, +f2: U32, +d: U32, +n: Re.Nums, +t0: Nt.Cell, +d0: Bool, +a0: Nat, +u0: Bool,
   +x1: U32, +x2: U32, +b: Bool, -R: Bool -> Bool,
-  +hk2: {N.fits(25n, U32.to_nat(k2)) == True{} : Bool}, +hf2: {N.fits(7n, U32.to_nat(f2)) == True{} : Bool},
+  +hk2: {N.fits(Nms.n25(), U32.to_nat(k2)) == True{} : Bool}, +hf2: {N.fits(7n, U32.to_nat(f2)) == True{} : Bool},
   +had: {U32.is_le(k2, d) == True{} : Bool}, +edc: {U32.sub(d, k2) == 1 : U32}, +hd18: {U32.is_le(d, 18) == True{} : Bool},
   hrf: {R(False{}) == False{} : Bool}, hw1: Re.Whole(n, Nt.Wd.ptr{t0, d0, a0, u0}, x1, x2),
   h10: {Some{False{}} == Some{b} : Maybe<&2, Bool>},
@@ -1423,7 +1424,7 @@ def b18.at.ptr.def(+k2: U32, +f2: U32, +d: U32, +n: Re.Nums, +t0: Nt.Cell, +d0: 
 
 def b18.at.ptr.pair(+k2: U32, +f2: U32, +d: U32, +n: Re.Nums, +q: Bk.Quan, +d0: Bool, +a0: Nat, +u0: Bool,
   +x1: U32, +x2: U32, +b: Bool, -R: Bool -> Bool,
-  +hk2: {N.fits(25n, U32.to_nat(k2)) == True{} : Bool}, +hf2: {N.fits(7n, U32.to_nat(f2)) == True{} : Bool},
+  +hk2: {N.fits(Nms.n25(), U32.to_nat(k2)) == True{} : Bool}, +hf2: {N.fits(7n, U32.to_nat(f2)) == True{} : Bool},
   +had: {U32.is_le(k2, d) == True{} : Bool}, +edc: {U32.sub(d, k2) == 1 : U32}, +hd18: {U32.is_le(d, 18) == True{} : Bool},
   hrf: {R(False{}) == False{} : Bool}, hw1: Re.Whole(n, Nt.Wd.ptr{Nt.Cell.pair{q}, d0, a0, u0}, x1, x2),
   hpq0: {U32.is_lt(U32.sub(Wo.Kind.pair(q), k2), 1) == False{} : Bool}, hb0: {False{} == b : Bool}) ->
@@ -1443,7 +1444,7 @@ def quan.not_eq1(q: Bk.Quan, +k2: U32,
 # Direct hi.ne.at for single-ctor targets (lab=3, rfl=4, nil=6, nat=7):
 def b18.at.f(+idx: Nat, +o: Nt.Test, +k2: U32, +f2: U32, +d: U32,
   +n: Re.Nums, +x: Nt.Wd, +y: Nt.Wd, +x1: U32, +x2: U32, +b: Bool, -R: Bool -> Bool,
-  +hk2: {N.fits(25n, U32.to_nat(k2)) == True{} : Bool}, +hf2: {N.fits(7n, U32.to_nat(f2)) == True{} : Bool},
+  +hk2: {N.fits(Nms.n25(), U32.to_nat(k2)) == True{} : Bool}, +hf2: {N.fits(7n, U32.to_nat(f2)) == True{} : Bool},
   +had: {U32.is_le(k2, d) == True{} : Bool}, +edc: {U32.sub(d, k2) == 1 : U32}, +hd18: {U32.is_le(d, 18) == True{} : Bool},
   +hrf: {R(False{}) == False{} : Bool},
   hx: Re.Is(n, x, x1, x2), +hrun: {Nt.Test.run(o, x, y) == Some{b} : Maybe<&2, Bool>},
@@ -1550,14 +1551,14 @@ def sound.nil(+n: Re.Nums, +x: Nt.Wd, +y: Nt.Wd, +x1: U32, +x2: U32, +b: Bool,
 def sound.small.hit(+n: Re.Nums, +m: Nat, +x1: U32, +x2: U32, +b: Bool, +hw0: Re.Whole(n, Nt.Wd.nat{m}, x1, x2),
   hr: {Some{Bool.not(Nt.Nat.is_top(m))} == Some{b} : Maybe<&2, Bool>}) -> {(U32.is_eq(x2, Wo.High(16, 16)) && U32.is_lt(x1, 4294967295)) == b : Bool}:
   +hfit = Wp.fit.ok(Nt.Nat.fits(m), Nt.Wd.nat{m}, whole.fit(n, Nt.Wd.nat{m}, x1, x2, hw0))
-  +h32 = Equal.trans(Bool, N.fits(32n, m), Nt.Nat.fits(m), True{}, Equal.sym(Bool, Nt.Nat.fits(m), N.fits(32n, m), Wp.nat.fits.eq(m)), hfit)
+  +h32 = Equal.trans(Bool, N.fits(Nms.n32(), m), Nt.Nat.fits(m), True{}, Equal.sym(Bool, Nt.Nat.fits(m), N.fits(Nms.n32(), m), Wp.nat.fits.eq(m)), hfit)
   %Equal.sym(U32, x1, U32.from_nat(m), whole.lo.eq(n, Nt.Wd.nat{m}, x1, x2, U32.from_nat(m), hw0, {==})) : {(U32.is_eq(x2, Wo.High(16, 16)) && U32.is_lt(_, 4294967295)) == b : Bool}
   %Equal.sym(U32, x2, Wo.High(16, 16), whole.hi.eq(n, Nt.Wd.nat{m}, x1, x2, Wo.High(16, 16), hw0, {==})) : {(U32.is_eq(_, Wo.High(16, 16)) && U32.is_lt(U32.from_nat(m), 4294967295)) == b : Bool}
   Equal.trans(Bool, U32.is_lt(U32.from_nat(m), 4294967295), Bool.not(Nt.Nat.is_top(m)), b,
-    Equal.trans(Bool, U32.is_lt(U32.from_nat(m), 4294967295), N.fits(32n, 1n+m), Bool.not(Nt.Nat.is_top(m)),
+    Equal.trans(Bool, U32.is_lt(U32.from_nat(m), 4294967295), N.fits(Nms.n32(), 1n+m), Bool.not(Nt.Nat.is_top(m)),
       Q.below.top(m, h32),
-      Equal.trans(Bool, N.fits(32n, 1n+m), Nt.Nat.fits(1n+m), Bool.not(Nt.Nat.fits(m) && Bool.not(Nt.Nat.fits(1n+m))),
-        Equal.sym(Bool, Nt.Nat.fits(1n+m), N.fits(32n, 1n+m), Wp.nat.fits.eq(1n+m)),
+      Equal.trans(Bool, N.fits(Nms.n32(), 1n+m), Nt.Nat.fits(1n+m), Bool.not(Nt.Nat.fits(m) && Bool.not(Nt.Nat.fits(1n+m))),
+        Equal.sym(Bool, Nt.Nat.fits(1n+m), N.fits(Nms.n32(), 1n+m), Wp.nat.fits.eq(1n+m)),
         (%Equal.sym(Bool, Nt.Nat.fits(m), True{}, hfit) : {Nt.Nat.fits(1n+m) == Bool.not(_ && Bool.not(Nt.Nat.fits(1n+m))) : Bool};
          Equal.sym(Bool, Bool.not(Bool.not(Nt.Nat.fits(1n+m))), Nt.Nat.fits(1n+m), Wp.bool.not.not(Nt.Nat.fits(1n+m)))))),
     K.some.inj(Bool, Bool.not(Nt.Nat.is_top(m)), b, hr))
@@ -1586,12 +1587,12 @@ def shape.bits.eq(+hi: U32, +k: U32, +f: U32, +hs: Wp.HiShape(hi, k, f)) ->
     (%Equal.sym(U32, f, U32{Wp.Pad7(wf)}, Wp.u32.pad7(f, hf)) : {U32.and(_, 127) == _ : U32};
      Equal.trans(U32, U32.and(U32{Wp.Pad7(wf)}, U32{Wp.Pad7(W.ones(7n))}), U32{Wp.Pad7(Word.and(7n, wf, W.ones(7n)))}, U32{Wp.Pad7(wf)},
        Wp.and.pad7(wf, W.ones(7n)), Equal.cong(Word(7n), U32, v => U32{Wp.Pad7(v)}, Word.and(7n, wf, W.ones(7n)), wf, W.and.ones(7n, wf))))
-  +wk = N.from(25n, U32.to_nat(k))
-  +hk_and : {N.fits(25n, U32.to_nat(U32.and(k, 33554430))) == True{} : Bool} =
-    (%Equal.sym(U32, k, U32{Wp.Pad25(wk)}, Wp.u32.pad25(k, hk)) : {N.fits(25n, U32.to_nat(U32.and(_, 33554430))) == True{} : Bool};
-     %Equal.sym(U32, U32.and(U32{Wp.Pad25(wk)}, U32{Wp.Pad25(WCon{False{}, W.ones(24n)})}), U32{Wp.Pad25(Word.and(25n, wk, WCon{False{}, W.ones(24n)}))},
-       Wp.and.pad25(wk, WCon{False{}, W.ones(24n)})) : {N.fits(25n, U32.to_nat(_)) == True{} : Bool};
-     Wp.pad25.fits(Word.and(25n, wk, WCon{False{}, W.ones(24n)})))
+  +wk = N.from(Nms.n25(), U32.to_nat(k))
+  +hk_and : {N.fits(Nms.n25(), U32.to_nat(U32.and(k, 33554430))) == True{} : Bool} =
+    (%Equal.sym(U32, k, U32{Wp.Pad25(wk)}, Wp.u32.pad25(k, hk)) : {N.fits(Nms.n25(), U32.to_nat(U32.and(_, 33554430))) == True{} : Bool};
+     %Equal.sym(U32, U32.and(U32{Wp.Pad25(wk)}, U32{Wp.Pad25(WCon{False{}, W.ones(Nms.n24())})}), U32{Wp.Pad25(Word.and(Nms.n25(), wk, WCon{False{}, W.ones(Nms.n24())}))},
+       Wp.and.pad25(wk, WCon{False{}, W.ones(Nms.n24())})) : {N.fits(Nms.n25(), U32.to_nat(_)) == True{} : Bool};
+     Wp.pad25.fits(Word.and(Nms.n25(), wk, WCon{False{}, W.ones(Nms.n24())})))
   %Equal.sym(U32, U32.and(f, 127), f, ef127) : {U32.is_eq(Wo.High(U32.and(k, 33554430), _), Wo.High(64, 16)) == ((U32.is_eq(k, 64) || U32.is_eq(k, 65)) && U32.is_eq(f, 16)) : Bool}
   Equal.trans(Bool, U32.is_eq(Wo.High(U32.and(k, 33554430), f), Wo.High(64, 16)), U32.is_eq(U32.and(k, 33554430), 64) && U32.is_eq(f, 16), (U32.is_eq(k, 64) || U32.is_eq(k, 65)) && U32.is_eq(f, 16),
     Wp.high.eq(U32.and(k, 33554430), f, 64, 16, hk_and, hf, {==}, {==}),
@@ -1692,7 +1693,7 @@ def bits.step1.go(+n: Re.Nums, +x: Nt.Wd, +x1: U32, +x2: U32,
 
 def BitsY.num(num: Maybe<&2, Nt.Number>) -> Bool:
   match num:
-    case Some{Nt.Number.word{m, _}}: Nat.is_lt(m, 32n)
+    case Some{Nt.Number.word{m, _}}: Nat.is_lt(m, Nms.n32())
     case _: False{}
 
 def BitsY(y: Nt.Wd) -> Bool:
@@ -1707,9 +1708,9 @@ def bits.step2.go(+n: Re.Nums, +y: Nt.Wd, +y1: U32, +y2: U32, cl: WdClass<n, y, 
       Wp.range.lo(k, 18, 32, {==}, {==}, Q.lt.trans(k, 16, 18, h16, {==}))
     case WdClass.word{+m, +w0, +ew, +hw0}:
       %Equal.sym(Nt.Wd, y, Nt.Wd.word{m, w0}, ew) : {TestVal(Ma.Op.kind{}, y1, y2, 18, 32) == BitsY(_) : Bool}
-      %Equal.sym(U32, O.Right(y2, 7n), Wo.Kind.word(m), shape.kind(y2, Wo.Kind.word(m), 16, whole.word.shape(n, m, w0, y1, y2, hw0))) : {U32.is_lt(U32.sub(_, 18), 32) == Nat.is_lt(m, 32n) : Bool}
-      %Equal.sym(U32, U32.sub(Wo.Kind.word(m), 18), U32.from_nat(m), Wp.word.kind.sub18(m)) : {U32.is_lt(_, 32) == Nat.is_lt(m, 32n) : Bool}
-      num.lt(m, 32n, N.fits.le(32n, m, 32n, whole.word.le(n, m, w0, y1, y2, hw0), {==}), {==})
+      %Equal.sym(U32, O.Right(y2, 7n), Wo.Kind.word(m), shape.kind(y2, Wo.Kind.word(m), 16, whole.word.shape(n, m, w0, y1, y2, hw0))) : {U32.is_lt(U32.sub(_, 18), 32) == Nat.is_lt(m, Nms.n32()) : Bool}
+      %Equal.sym(U32, U32.sub(Wo.Kind.word(m), 18), U32.from_nat(m), Wp.word.kind.sub18(m)) : {U32.is_lt(_, 32) == Nat.is_lt(m, Nms.n32()) : Bool}
+      num.lt(m, Nms.n32(), N.fits.le(Nms.n32(), m, Nms.n32(), whole.word.le(n, m, w0, y1, y2, hw0), {==}), {==})
     case WdClass.ptr_ctor{+k, +m, +d, +a, +u, +ew, hw0}:
       %Equal.sym(Nt.Wd, y, Nt.Wd.ptr{Nt.Cell.ctor{k, m}, d, a, u}, ew) : {TestVal(Ma.Op.kind{}, y1, y2, 18, 32) == BitsY(_) : Bool}
       kind.ge51.range(O.Right(y2, 7n), 18, 32, 50, {==}, {==}, {==}, label.ge64(O.Right(y2, 7n), label.at.gt63(n, k, O.Right(y2, 7n), whole.ptr.ctor.label(n, k, m, d, a, u, y1, y2, hw0))))
@@ -1776,7 +1777,7 @@ def bits.run.y.eq(+x: Nt.Wd, y: Nt.Wd, +b: Bool, h: {Nt.Test.calc(Nt.Test.bits{}
     y0 => pr => {K.p2.fst(Maybe<&2, Bool>, Bool, pr) == Some{b} : Maybe<&2, Bool>} -> {(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) && K.p2.snd(Maybe<&2, Bool>, Bool, pr)) == b : Bool},
     +y0 => h0 => Equal.trans(Bool, Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) && False{}, False{}, b, K.and.f(Maybe.is_some(&2, Bool, Nt.Wd.bit(x))), bits.sort.y.eq(Nt.Wd.sort(y0), b, h0)),
     {==},
-    +m => _ => h0 => K.some.inj(Bool, Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) && Nat.is_lt(m, 32n), b, h0))(h)
+    +m => _ => h0 => K.some.inj(Bool, Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) && Nat.is_lt(m, Nms.n32()), b, h0))(h)
 
 def sound.bits(+n: Re.Nums, +x: Nt.Wd, +y: Nt.Wd, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +b: Bool,
   hinj: LabelsInj(n), +hbool: BoolsOk(n), hx: Re.Is(n, x, x1, x2), hy: Re.Is(n, y, y1, y2),
@@ -1801,16 +1802,16 @@ def bool.to_u32.eq1(c: Bool) -> {U32.is_eq(Bool.to_u32(c), 1) == c : Bool}:
 
 def u32.lt.refl(a: U32) -> {U32.is_lt(a, a) == False{} : Bool}:
   match a:
-    case U32{+w}: (%Equal.sym(Cmp, Word.cmp(32n, w, w), EQ{}, W.cmp.same(32n, w)) : {Cmp.is_lt(_) == False{} : Bool}; {==})
+    case U32{+w}: (%Equal.sym(Cmp, Word.cmp(Nms.n32(), w, w), EQ{}, W.cmp.same(Nms.n32(), w)) : {Cmp.is_lt(_) == False{} : Bool}; {==})
 
 def word.resize.cmp(+m1: Nat, +m2: Nat, +w1: Word(m1), +w2: Word(m2),
-  hm1: {Nat.is_le(m1, 32n) == True{} : Bool}, hm2: {Nat.is_le(m2, 32n) == True{} : Bool}) ->
-  {Word.cmp(32n, Sd.Word.resize(m1, 32n, w1), Sd.Word.resize(m2, 32n, w2)) == Nat.cmp(N.to(m1, w1), N.to(m2, w2)) : Cmp}:
-  Equal.trans(Cmp, Word.cmp(32n, Sd.Word.resize(m1, 32n, w1), Sd.Word.resize(m2, 32n, w2)),
-    Nat.cmp(N.to(32n, Sd.Word.resize(m1, 32n, w1)), N.to(32n, Sd.Word.resize(m2, 32n, w2))), Nat.cmp(N.to(m1, w1), N.to(m2, w2)),
-    Q.cmp.to(32n, Sd.Word.resize(m1, 32n, w1), Sd.Word.resize(m2, 32n, w2)),
-    (%Equal.sym(Nat, N.to(32n, Sd.Word.resize(m1, 32n, w1)), N.to(m1, w1), Q.resize(m1, 32n, w1, hm1)) : {Nat.cmp(_, N.to(32n, Sd.Word.resize(m2, 32n, w2))) == Nat.cmp(N.to(m1, w1), N.to(m2, w2)) : Cmp};
-     Equal.cong(Nat, Cmp, v => Nat.cmp(N.to(m1, w1), v), N.to(32n, Sd.Word.resize(m2, 32n, w2)), N.to(m2, w2), Q.resize(m2, 32n, w2, hm2))))
+  hm1: {Nat.is_le(m1, Nms.n32()) == True{} : Bool}, hm2: {Nat.is_le(m2, Nms.n32()) == True{} : Bool}) ->
+  {Word.cmp(Nms.n32(), Sd.Word.resize(m1, Nms.n32(), w1), Sd.Word.resize(m2, Nms.n32(), w2)) == Nat.cmp(N.to(m1, w1), N.to(m2, w2)) : Cmp}:
+  Equal.trans(Cmp, Word.cmp(Nms.n32(), Sd.Word.resize(m1, Nms.n32(), w1), Sd.Word.resize(m2, Nms.n32(), w2)),
+    Nat.cmp(N.to(Nms.n32(), Sd.Word.resize(m1, Nms.n32(), w1)), N.to(Nms.n32(), Sd.Word.resize(m2, Nms.n32(), w2))), Nat.cmp(N.to(m1, w1), N.to(m2, w2)),
+    Q.cmp.to(Nms.n32(), Sd.Word.resize(m1, Nms.n32(), w1), Sd.Word.resize(m2, Nms.n32(), w2)),
+    (%Equal.sym(Nat, N.to(Nms.n32(), Sd.Word.resize(m1, Nms.n32(), w1)), N.to(m1, w1), Q.resize(m1, Nms.n32(), w1, hm1)) : {Nat.cmp(_, N.to(Nms.n32(), Sd.Word.resize(m2, Nms.n32(), w2))) == Nat.cmp(N.to(m1, w1), N.to(m2, w2)) : Cmp};
+     Equal.cong(Nat, Cmp, v => Nat.cmp(N.to(m1, w1), v), N.to(Nms.n32(), Sd.Word.resize(m2, Nms.n32(), w2)), N.to(m2, w2), Q.resize(m2, Nms.n32(), w2, hm2))))
 
 def rel.word.same.eq(same: Bool, +r: Nt.Rel, +a: Nat, +c: Nat, +b: Bool,
   h: {Nt.Rel.word(same, r, a, c) == Some{b} : Maybe<&2, Bool>}) -> {same == True{} : Bool}:
@@ -1867,7 +1868,7 @@ def rel.bit.num(+n: Re.Nums, nx: Nt.Number, +x1: U32, +x2: U32, +b: Bool,
   {TestVal(Ma.Op.low{}, x1, x2, 1, 1) == b : Bool}:
   match nx hrx hr:
     case Nt.Number.word{1n++p, WCon{+c, +t}} hx0 hr0:
-      +w = Sd.Word.resize(p, 31n, t)
+      +w = Sd.Word.resize(p, Nms.n31(), t)
       %Equal.sym(U32, x1, U32{WCon{c, w}}, whole.lo.eq(n, Nt.Wd.word{1n+p, WCon{c, t}}, x1, x2, U32{WCon{c, w}}, hx0, {==})) : {U32.is_eq(U32.and(_, 1), 1) == b : Bool}
       %Equal.sym(U32, U32.and(U32{WCon{c, w}}, 1), Bool.to_u32(c), U321.and.one(U32{WCon{c, w}})) : {U32.is_eq(_, 1) == b : Bool}
       Equal.trans(Bool, U32.is_eq(Bool.to_u32(c), 1), c, b, bool.to_u32.eq1(c), K.some.inj(Bool, c, b, hr0))
@@ -1895,7 +1896,7 @@ def rel.cmp.none(is_lt: Bool, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +b: Bool, 
     case True{} hr0: K.none.some(Bool, {TestVal(Ma.Op.lt{}, x1, x2, y1, y2) == b : Bool}, b, Equal.trans(Maybe<&2, Bool>, None{}, Nt.Rel.run(Nt.Rel.lt{}, nx, ny), Some{b}, Equal.sym(Maybe<&2, Bool>, Nt.Rel.run(Nt.Rel.lt{}, nx, ny), None{}, h1), hr0))
 
 def rel.cmp.nat.go(is_lt: Bool, +a: Nat, +c: Nat, +b: Bool,
-  +fa: {N.fits(32n, a) == True{} : Bool}, +fc: {N.fits(32n, c) == True{} : Bool},
+  +fa: {N.fits(Nms.n32(), a) == True{} : Bool}, +fc: {N.fits(Nms.n32(), c) == True{} : Bool},
   hr: {Nt.Rel.run(RelCmp.rel(is_lt), Nt.Number.nat{a}, Nt.Number.nat{c}) == Some{b} : Maybe<&2, Bool>}) ->
   {TestVal(CmpOp.op(is_lt), U32.from_nat(a), Wo.High(16, 16), U32.from_nat(c), Wo.High(16, 16)) == b : Bool}:
   match is_lt hr:
@@ -1906,22 +1907,22 @@ def rel.cmp.nat(+is_lt: Bool, +n: Re.Nums, +a: Nat, +c: Nat, +x1: U32, +x2: U32,
   +hx0: Re.Whole(n, Nt.Wd.nat{a}, x1, x2), +hy0: Re.Whole(n, Nt.Wd.nat{c}, y1, y2),
   hr: {Nt.Rel.run(RelCmp.rel(is_lt), Nt.Number.nat{a}, Nt.Number.nat{c}) == Some{b} : Maybe<&2, Bool>}) ->
   {TestVal(CmpOp.op(is_lt), x1, x2, y1, y2) == b : Bool}:
-  +fa = Equal.trans(Bool, N.fits(32n, a), Nt.Nat.fits(a), True{}, Equal.sym(Bool, Nt.Nat.fits(a), N.fits(32n, a), Wp.nat.fits.eq(a)), Wp.fit.ok(Nt.Nat.fits(a), Nt.Wd.nat{a}, whole.fit(n, Nt.Wd.nat{a}, x1, x2, hx0)))
-  +fc = Equal.trans(Bool, N.fits(32n, c), Nt.Nat.fits(c), True{}, Equal.sym(Bool, Nt.Nat.fits(c), N.fits(32n, c), Wp.nat.fits.eq(c)), Wp.fit.ok(Nt.Nat.fits(c), Nt.Wd.nat{c}, whole.fit(n, Nt.Wd.nat{c}, y1, y2, hy0)))
+  +fa = Equal.trans(Bool, N.fits(Nms.n32(), a), Nt.Nat.fits(a), True{}, Equal.sym(Bool, Nt.Nat.fits(a), N.fits(Nms.n32(), a), Wp.nat.fits.eq(a)), Wp.fit.ok(Nt.Nat.fits(a), Nt.Wd.nat{a}, whole.fit(n, Nt.Wd.nat{a}, x1, x2, hx0)))
+  +fc = Equal.trans(Bool, N.fits(Nms.n32(), c), Nt.Nat.fits(c), True{}, Equal.sym(Bool, Nt.Nat.fits(c), N.fits(Nms.n32(), c), Wp.nat.fits.eq(c)), Wp.fit.ok(Nt.Nat.fits(c), Nt.Wd.nat{c}, whole.fit(n, Nt.Wd.nat{c}, y1, y2, hy0)))
   %Equal.sym(U32, x1, U32.from_nat(a), whole.lo.eq(n, Nt.Wd.nat{a}, x1, x2, U32.from_nat(a), hx0, {==})) : {TestVal(CmpOp.op(is_lt), _, x2, y1, y2) == b : Bool}
   %Equal.sym(U32, x2, Wo.High(16, 16), whole.hi.eq(n, Nt.Wd.nat{a}, x1, x2, Wo.High(16, 16), hx0, {==})) : {TestVal(CmpOp.op(is_lt), U32.from_nat(a), _, y1, y2) == b : Bool}
   %Equal.sym(U32, y1, U32.from_nat(c), whole.lo.eq(n, Nt.Wd.nat{c}, y1, y2, U32.from_nat(c), hy0, {==})) : {TestVal(CmpOp.op(is_lt), U32.from_nat(a), Wo.High(16, 16), _, y2) == b : Bool}
   %Equal.sym(U32, y2, Wo.High(16, 16), whole.hi.eq(n, Nt.Wd.nat{c}, y1, y2, Wo.High(16, 16), hy0, {==})) : {TestVal(CmpOp.op(is_lt), U32.from_nat(a), Wo.High(16, 16), U32.from_nat(c), _) == b : Bool}
   rel.cmp.nat.go(is_lt, a, c, b, fa, fc, hr)
 
-def rel.cmp.u32.go(is_lt: Bool, +w1: Word(32n), +w2: Word(32n), +b: Bool,
+def rel.cmp.u32.go(is_lt: Bool, +w1: Word(Nms.n32()), +w2: Word(Nms.n32()), +b: Bool,
   hr: {Nt.Rel.run(RelCmp.rel(is_lt), Nt.Number.u32{U32{w1}}, Nt.Number.u32{U32{w2}}) == Some{b} : Maybe<&2, Bool>}) ->
   {TestVal(CmpOp.op(is_lt), U32{w1}, Wo.High(17, 16), U32{w2}, Wo.High(17, 16)) == b : Bool}:
   match is_lt hr:
     case False{} hr0: Equal.trans(Bool, U32.is_eq(U32{w1}, U32{w2}) && True{}, U32.is_eq(U32{w1}, U32{w2}), b, K.and.t(U32.is_eq(U32{w1}, U32{w2})), K.some.inj(Bool, U32.is_eq(U32{w1}, U32{w2}), b, hr0))
     case True{} hr0: K.some.inj(Bool, U32.is_lt(U32{w1}, U32{w2}), b, hr0)
 
-def rel.cmp.u32(+is_lt: Bool, +n: Re.Nums, +w1: Word(32n), +w2: Word(32n), +x1: U32, +x2: U32, +y1: U32, +y2: U32, +b: Bool,
+def rel.cmp.u32(+is_lt: Bool, +n: Re.Nums, +w1: Word(Nms.n32()), +w2: Word(Nms.n32()), +x1: U32, +x2: U32, +y1: U32, +y2: U32, +b: Bool,
   +hx0: Re.Whole(n, Nt.Wd.u32{w1}, x1, x2), +hy0: Re.Whole(n, Nt.Wd.u32{w2}, y1, y2),
   hr: {Nt.Rel.run(RelCmp.rel(is_lt), Nt.Number.u32{U32{w1}}, Nt.Number.u32{U32{w2}}) == Some{b} : Maybe<&2, Bool>}) ->
   {TestVal(CmpOp.op(is_lt), x1, x2, y1, y2) == b : Bool}:
@@ -1932,27 +1933,27 @@ def rel.cmp.u32(+is_lt: Bool, +n: Re.Nums, +w1: Word(32n), +w2: Word(32n), +x1: 
   rel.cmp.u32.go(is_lt, w1, w2, b, hr)
 
 def rel.cmp.word.go(is_lt: Bool, +m1: Nat, +w1: Word(m1), +m2: Nat, +w2: Word(m2), +b: Bool,
-  +hcmp: {Word.cmp(32n, Sd.Word.resize(m1, 32n, w1), Sd.Word.resize(m2, 32n, w2)) == Nat.cmp(N.to(m1, w1), N.to(m2, w2)) : Cmp},
+  +hcmp: {Word.cmp(Nms.n32(), Sd.Word.resize(m1, Nms.n32(), w1), Sd.Word.resize(m2, Nms.n32(), w2)) == Nat.cmp(N.to(m1, w1), N.to(m2, w2)) : Cmp},
   hr: {Nt.Rel.run(RelCmp.rel(is_lt), Nt.Number.word{m1, w1}, Nt.Number.word{m2, w2}) == Some{b} : Maybe<&2, Bool>}) ->
-  {TestVal(CmpOp.op(is_lt), U32{Sd.Word.resize(m1, 32n, w1)}, Wo.High(Wo.Kind.word(m1), 16), U32{Sd.Word.resize(m2, 32n, w2)}, Wo.High(Wo.Kind.word(m2), 16)) == b : Bool}:
+  {TestVal(CmpOp.op(is_lt), U32{Sd.Word.resize(m1, Nms.n32(), w1)}, Wo.High(Wo.Kind.word(m1), 16), U32{Sd.Word.resize(m2, Nms.n32(), w2)}, Wo.High(Wo.Kind.word(m2), 16)) == b : Bool}:
   match is_lt hr:
     case False{} +hr0:
       +em = K.eq.nat(m1, m2, rel.word.same.eq(Nat.is_eq(m1, m2), Nt.Rel.eq{}, N.to(m1, w1), N.to(m2, w2), b, hr0))
       %Equal.sym(Bool, U32.is_eq(Wo.High(Wo.Kind.word(m1), 16), Wo.High(Wo.Kind.word(m2), 16)), True{}, (%em : {U32.is_eq(Wo.High(Wo.Kind.word(m1), 16), Wo.High(Wo.Kind.word(_), 16)) == True{} : Bool}; Q.eq.same(Wo.High(Wo.Kind.word(m1), 16)))) :
-        {(U32.is_eq(U32{Sd.Word.resize(m1, 32n, w1)}, U32{Sd.Word.resize(m2, 32n, w2)}) && _) == b : Bool}
-      Equal.trans(Bool, U32.is_eq(U32{Sd.Word.resize(m1, 32n, w1)}, U32{Sd.Word.resize(m2, 32n, w2)}) && True{}, Nat.is_eq(N.to(m1, w1), N.to(m2, w2)), b,
-        Equal.trans(Bool, U32.is_eq(U32{Sd.Word.resize(m1, 32n, w1)}, U32{Sd.Word.resize(m2, 32n, w2)}) && True{}, U32.is_eq(U32{Sd.Word.resize(m1, 32n, w1)}, U32{Sd.Word.resize(m2, 32n, w2)}), Nat.is_eq(N.to(m1, w1), N.to(m2, w2)),
-          K.and.t(U32.is_eq(U32{Sd.Word.resize(m1, 32n, w1)}, U32{Sd.Word.resize(m2, 32n, w2)})),
-          Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), Word.cmp(32n, Sd.Word.resize(m1, 32n, w1), Sd.Word.resize(m2, 32n, w2)), Nat.cmp(N.to(m1, w1), N.to(m2, w2)), hcmp)),
+        {(U32.is_eq(U32{Sd.Word.resize(m1, Nms.n32(), w1)}, U32{Sd.Word.resize(m2, Nms.n32(), w2)}) && _) == b : Bool}
+      Equal.trans(Bool, U32.is_eq(U32{Sd.Word.resize(m1, Nms.n32(), w1)}, U32{Sd.Word.resize(m2, Nms.n32(), w2)}) && True{}, Nat.is_eq(N.to(m1, w1), N.to(m2, w2)), b,
+        Equal.trans(Bool, U32.is_eq(U32{Sd.Word.resize(m1, Nms.n32(), w1)}, U32{Sd.Word.resize(m2, Nms.n32(), w2)}) && True{}, U32.is_eq(U32{Sd.Word.resize(m1, Nms.n32(), w1)}, U32{Sd.Word.resize(m2, Nms.n32(), w2)}), Nat.is_eq(N.to(m1, w1), N.to(m2, w2)),
+          K.and.t(U32.is_eq(U32{Sd.Word.resize(m1, Nms.n32(), w1)}, U32{Sd.Word.resize(m2, Nms.n32(), w2)})),
+          Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), Word.cmp(Nms.n32(), Sd.Word.resize(m1, Nms.n32(), w1), Sd.Word.resize(m2, Nms.n32(), w2)), Nat.cmp(N.to(m1, w1), N.to(m2, w2)), hcmp)),
         K.some.inj(Bool, Nat.is_eq(N.to(m1, w1), N.to(m2, w2)), b, rel.word.same.run(Nat.is_eq(m1, m2), Nt.Rel.eq{}, N.to(m1, w1), N.to(m2, w2), b, hr0)))
     case True{} +hr0:
       +em = K.eq.nat(m1, m2, rel.word.same.eq(Nat.is_eq(m1, m2), Nt.Rel.lt{}, N.to(m1, w1), N.to(m2, w2), b, hr0))
       %Equal.sym(Bool, U32.is_lt(Wo.High(Wo.Kind.word(m1), 16), Wo.High(Wo.Kind.word(m2), 16)), False{}, (%em : {U32.is_lt(Wo.High(Wo.Kind.word(m1), 16), Wo.High(Wo.Kind.word(_), 16)) == False{} : Bool}; u32.lt.refl(Wo.High(Wo.Kind.word(m1), 16)))) :
-        {(_ || (U32.is_eq(Wo.High(Wo.Kind.word(m1), 16), Wo.High(Wo.Kind.word(m2), 16)) && U32.is_lt(U32{Sd.Word.resize(m1, 32n, w1)}, U32{Sd.Word.resize(m2, 32n, w2)}))) == b : Bool}
+        {(_ || (U32.is_eq(Wo.High(Wo.Kind.word(m1), 16), Wo.High(Wo.Kind.word(m2), 16)) && U32.is_lt(U32{Sd.Word.resize(m1, Nms.n32(), w1)}, U32{Sd.Word.resize(m2, Nms.n32(), w2)}))) == b : Bool}
       %Equal.sym(Bool, U32.is_eq(Wo.High(Wo.Kind.word(m1), 16), Wo.High(Wo.Kind.word(m2), 16)), True{}, (%em : {U32.is_eq(Wo.High(Wo.Kind.word(m1), 16), Wo.High(Wo.Kind.word(_), 16)) == True{} : Bool}; Q.eq.same(Wo.High(Wo.Kind.word(m1), 16)))) :
-        {(_ && U32.is_lt(U32{Sd.Word.resize(m1, 32n, w1)}, U32{Sd.Word.resize(m2, 32n, w2)})) == b : Bool}
-      Equal.trans(Bool, U32.is_lt(U32{Sd.Word.resize(m1, 32n, w1)}, U32{Sd.Word.resize(m2, 32n, w2)}), Nat.is_lt(N.to(m1, w1), N.to(m2, w2)), b,
-        Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), Word.cmp(32n, Sd.Word.resize(m1, 32n, w1), Sd.Word.resize(m2, 32n, w2)), Nat.cmp(N.to(m1, w1), N.to(m2, w2)), hcmp),
+        {(_ && U32.is_lt(U32{Sd.Word.resize(m1, Nms.n32(), w1)}, U32{Sd.Word.resize(m2, Nms.n32(), w2)})) == b : Bool}
+      Equal.trans(Bool, U32.is_lt(U32{Sd.Word.resize(m1, Nms.n32(), w1)}, U32{Sd.Word.resize(m2, Nms.n32(), w2)}), Nat.is_lt(N.to(m1, w1), N.to(m2, w2)), b,
+        Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), Word.cmp(Nms.n32(), Sd.Word.resize(m1, Nms.n32(), w1), Sd.Word.resize(m2, Nms.n32(), w2)), Nat.cmp(N.to(m1, w1), N.to(m2, w2)), hcmp),
         K.some.inj(Bool, Nat.is_lt(N.to(m1, w1), N.to(m2, w2)), b, rel.word.same.run(Nat.is_eq(m1, m2), Nt.Rel.lt{}, N.to(m1, w1), N.to(m2, w2), b, hr0)))
 
 def rel.cmp.word(+is_lt: Bool, +n: Re.Nums, +m1: Nat, +w1: Word(m1), +m2: Nat, +w2: Word(m2), +x1: U32, +x2: U32, +y1: U32, +y2: U32, +b: Bool,
@@ -1960,10 +1961,10 @@ def rel.cmp.word(+is_lt: Bool, +n: Re.Nums, +m1: Nat, +w1: Word(m1), +m2: Nat, +
   hr: {Nt.Rel.run(RelCmp.rel(is_lt), Nt.Number.word{m1, w1}, Nt.Number.word{m2, w2}) == Some{b} : Maybe<&2, Bool>}) ->
   {TestVal(CmpOp.op(is_lt), x1, x2, y1, y2) == b : Bool}:
   +hcmp = word.resize.cmp(m1, m2, w1, w2, whole.word.le(n, m1, w1, x1, x2, hx0), whole.word.le(n, m2, w2, y1, y2, hy0))
-  %Equal.sym(U32, x1, U32{Sd.Word.resize(m1, 32n, w1)}, whole.lo.eq(n, Nt.Wd.word{m1, w1}, x1, x2, U32{Sd.Word.resize(m1, 32n, w1)}, hx0, {==})) : {TestVal(CmpOp.op(is_lt), _, x2, y1, y2) == b : Bool}
-  %Equal.sym(U32, x2, Wo.High(Wo.Kind.word(m1), 16), whole.hi.eq(n, Nt.Wd.word{m1, w1}, x1, x2, Wo.High(Wo.Kind.word(m1), 16), hx0, {==})) : {TestVal(CmpOp.op(is_lt), U32{Sd.Word.resize(m1, 32n, w1)}, _, y1, y2) == b : Bool}
-  %Equal.sym(U32, y1, U32{Sd.Word.resize(m2, 32n, w2)}, whole.lo.eq(n, Nt.Wd.word{m2, w2}, y1, y2, U32{Sd.Word.resize(m2, 32n, w2)}, hy0, {==})) : {TestVal(CmpOp.op(is_lt), U32{Sd.Word.resize(m1, 32n, w1)}, Wo.High(Wo.Kind.word(m1), 16), _, y2) == b : Bool}
-  %Equal.sym(U32, y2, Wo.High(Wo.Kind.word(m2), 16), whole.hi.eq(n, Nt.Wd.word{m2, w2}, y1, y2, Wo.High(Wo.Kind.word(m2), 16), hy0, {==})) : {TestVal(CmpOp.op(is_lt), U32{Sd.Word.resize(m1, 32n, w1)}, Wo.High(Wo.Kind.word(m1), 16), U32{Sd.Word.resize(m2, 32n, w2)}, _) == b : Bool}
+  %Equal.sym(U32, x1, U32{Sd.Word.resize(m1, Nms.n32(), w1)}, whole.lo.eq(n, Nt.Wd.word{m1, w1}, x1, x2, U32{Sd.Word.resize(m1, Nms.n32(), w1)}, hx0, {==})) : {TestVal(CmpOp.op(is_lt), _, x2, y1, y2) == b : Bool}
+  %Equal.sym(U32, x2, Wo.High(Wo.Kind.word(m1), 16), whole.hi.eq(n, Nt.Wd.word{m1, w1}, x1, x2, Wo.High(Wo.Kind.word(m1), 16), hx0, {==})) : {TestVal(CmpOp.op(is_lt), U32{Sd.Word.resize(m1, Nms.n32(), w1)}, _, y1, y2) == b : Bool}
+  %Equal.sym(U32, y1, U32{Sd.Word.resize(m2, Nms.n32(), w2)}, whole.lo.eq(n, Nt.Wd.word{m2, w2}, y1, y2, U32{Sd.Word.resize(m2, Nms.n32(), w2)}, hy0, {==})) : {TestVal(CmpOp.op(is_lt), U32{Sd.Word.resize(m1, Nms.n32(), w1)}, Wo.High(Wo.Kind.word(m1), 16), _, y2) == b : Bool}
+  %Equal.sym(U32, y2, Wo.High(Wo.Kind.word(m2), 16), whole.hi.eq(n, Nt.Wd.word{m2, w2}, y1, y2, Wo.High(Wo.Kind.word(m2), 16), hy0, {==})) : {TestVal(CmpOp.op(is_lt), U32{Sd.Word.resize(m1, Nms.n32(), w1)}, Wo.High(Wo.Kind.word(m1), 16), U32{Sd.Word.resize(m2, Nms.n32(), w2)}, _) == b : Bool}
   rel.cmp.word.go(is_lt, m1, w1, m2, w2, b, hcmp, hr)
 
 def rel.cmp.num(+is_lt: Bool, +n: Re.Nums, nx: Nt.Number, ny: Nt.Number, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +b: Bool,
@@ -2073,7 +2074,7 @@ def special.nat.zero(+s: Nt.Special, +k: Re.Bs(), hs: Wp.SpecialIs(s, k), +x1: U
   %Equal.sym(U32, x2, Wo.High(16, 16), ex2) : {SpecialVal(s, 0, _) == Sd.Name.is_eq(Nt.Name.zero(), k) : Bool}
   special.nat.zero.go(s, k, hs)
 
-def special.nat.succ.go(s: Nt.Special, +k: Re.Bs(), hs: Wp.SpecialIs(s, k), +m: Nat, +hm: {N.fits(32n, 1n+m) == True{} : Bool}) ->
+def special.nat.succ.go(s: Nt.Special, +k: Re.Bs(), hs: Wp.SpecialIs(s, k), +m: Nat, +hm: {N.fits(Nms.n32(), 1n+m) == True{} : Bool}) ->
   {SpecialVal(s, U32.from_nat(1n+m), Wo.High(16, 16)) == Sd.Name.is_eq(Nt.Name.succ(), k) : Bool}:
   match s hs:
     case Nt.Special.zero{} ek:
@@ -2091,7 +2092,7 @@ def special.nat.succ.go(s: Nt.Special, +k: Re.Bs(), hs: Wp.SpecialIs(s, k), +m: 
       (f1, _) = p1
       Equal.sym(Bool, Sd.Name.is_eq(Nt.Name.succ(), k), False{}, name.eq.sym(Nt.Name.succ(), k, f1))
 
-def special.nat.succ(+s: Nt.Special, +k: Re.Bs(), hs: Wp.SpecialIs(s, k), +m: Nat, +hm: {N.fits(32n, 1n+m) == True{} : Bool},
+def special.nat.succ(+s: Nt.Special, +k: Re.Bs(), hs: Wp.SpecialIs(s, k), +m: Nat, +hm: {N.fits(Nms.n32(), 1n+m) == True{} : Bool},
   +x1: U32, +x2: U32, +ex1: {x1 == U32.from_nat(1n+m) : U32}, +ex2: {x2 == Wo.High(16, 16) : U32}) ->
   {SpecialVal(s, x1, x2) == Sd.Name.is_eq(Nt.Name.succ(), k) : Bool}:
   %Equal.sym(U32, x1, U32.from_nat(1n+m), ex1) : {SpecialVal(s, _, x2) == Sd.Name.is_eq(Nt.Name.succ(), k) : Bool}
@@ -2117,7 +2118,7 @@ def special.word.wnil(+s: Nt.Special, +k: Re.Bs(), hs: Wp.SpecialIs(s, k), +x1: 
   %Equal.sym(U32, x2, Wo.High(18, 16), ex2) : {SpecialVal(s, x1, _) == Sd.Name.is_eq(Pg.Program.name.wnil(), k) : Bool}
   special.word.wnil.go(s, k, hs, x1)
 
-def special.word.wcon(s: Nt.Special, +k: Re.Bs(), hs: Wp.SpecialIs(s, k), +p: Nat, +hp: {Nat.is_le(1n+p, 32n) == True{} : Bool},
+def special.word.wcon(s: Nt.Special, +k: Re.Bs(), hs: Wp.SpecialIs(s, k), +p: Nat, +hp: {Nat.is_le(1n+p, Nms.n32()) == True{} : Bool},
   +x1: U32, +x2: U32, +hsh: Wp.HiShape(x2, Wo.Kind.word(1n+p), 16)) -> {SpecialVal(s, x1, x2) == Sd.Name.is_eq(Pg.Program.name.wcon(), k) : Bool}:
   match s hs:
     case Nt.Special.zero{} ek:
@@ -2177,7 +2178,7 @@ def special.val.sound.go(+s: Nt.Special, +k: Re.Bs(), hs: Wp.SpecialIs(s, k), +n
       special.nat.zero(s, k, hs, x1, x2, whole.lo.eq(n, Nt.Wd.nat{0n}, x1, x2, 0, hw0, {==}), whole.hi.eq(n, Nt.Wd.nat{0n}, x1, x2, Wo.High(16, 16), hw0, {==}))
     case WdClass.nat{1n++m, +ew, +hw0}:
       %Equal.sym(Nt.Wd, x, Nt.Wd.nat{1n+m}, ew) : {SpecialVal(s, x1, x2) == SpecialMatch(_, k) : Bool}
-      +hm = Equal.trans(Bool, N.fits(32n, 1n+m), Nt.Nat.fits(1n+m), True{}, Equal.sym(Bool, Nt.Nat.fits(1n+m), N.fits(32n, 1n+m), Wp.nat.fits.eq(1n+m)), Wp.fit.ok(Nt.Nat.fits(1n+m), Nt.Wd.nat{1n+m}, whole.fit(n, Nt.Wd.nat{1n+m}, x1, x2, hw0)))
+      +hm = Equal.trans(Bool, N.fits(Nms.n32(), 1n+m), Nt.Nat.fits(1n+m), True{}, Equal.sym(Bool, Nt.Nat.fits(1n+m), N.fits(Nms.n32(), 1n+m), Wp.nat.fits.eq(1n+m)), Wp.fit.ok(Nt.Nat.fits(1n+m), Nt.Wd.nat{1n+m}, whole.fit(n, Nt.Wd.nat{1n+m}, x1, x2, hw0)))
       special.nat.succ(s, k, hs, m, hm, x1, x2, whole.lo.eq(n, Nt.Wd.nat{1n+m}, x1, x2, U32.from_nat(1n+m), hw0, {==}), whole.hi.eq(n, Nt.Wd.nat{1n+m}, x1, x2, Wo.High(16, 16), hw0, {==}))
     case WdClass.word{0n, +w0, +ew, hw0}:
       %Equal.sym(Nt.Wd, x, Nt.Wd.word{0n, w0}, ew) : {SpecialVal(s, x1, x2) == SpecialMatch(_, k) : Bool}
@@ -2298,21 +2299,21 @@ def never.false(+x1: U32, +x2: U32) -> {TestVal(Ma.Op.lt{}, x1, x2, 0, 0) == Fal
   %Equal.sym(Bool, U32.is_lt(x1, 0), False{}, Wp.u32.lt.zero(x1)) : {(U32.is_eq(x2, 0) && _) == False{} : Bool}
   K.and.f(U32.is_eq(x2, 0))
 
-def nat.ge16.ne(+p: Nat, +c: Nat, hp: {Nat.is_lt(p, 15n) == False{} : Bool}, hc: {Nat.is_lt(c, 16n) == True{} : Bool}) ->
+def nat.ge16.ne(+p: Nat, +c: Nat, hp: {Nat.is_lt(p, 15n) == False{} : Bool}, hc: {Nat.is_lt(c, Nms.n16()) == True{} : Bool}) ->
   {Nat.is_eq(1n+p, c) == False{} : Bool}:
-  Equal.trans(Bool, Nat.is_eq(1n+p, c), Nat.is_eq(c, 1n+p), False{}, Q.neq.sym(1n+p, c), K.lt.ne(c, 1n+p, K.lt.le.lt(c, 16n, 1n+p, hc, K.lt.not(p, 15n, hp))))
+  Equal.trans(Bool, Nat.is_eq(1n+p, c), Nat.is_eq(c, 1n+p), False{}, Q.neq.sym(1n+p, c), K.lt.ne(c, 1n+p, K.lt.le.lt(c, Nms.n16(), 1n+p, hc, K.lt.not(p, 15n, hp))))
 
-def or32.fits7(+p: Nat, +hp: {Nat.is_lt(p, 16n) == True{} : Bool}) -> {N.fits(7n, U32.to_nat(U32.or(32, U32.from_nat(p)))) == True{} : Bool}:
+def or32.fits7(+p: Nat, +hp: {Nat.is_lt(p, Nms.n16()) == True{} : Bool}) -> {N.fits(7n, U32.to_nat(U32.or(32, U32.from_nat(p)))) == True{} : Bool}:
   +wp = N.from(4n, p)
   %Equal.sym(U32, U32.from_nat(p), U32{Wp.Pad4(wp)}, Wp.u32.pad4(p, Wp.nat.lt16.fits(p, hp))) : {N.fits(7n, U32.to_nat(U32.or(32, _))) == True{} : Bool}
   %Equal.sym(U32, U32.or(32, U32{Wp.Pad4(wp)}), U32{Wp.Pad7(Wp.Flags7(wp, False{}, False{}))}, Wp.or32.pad4(wp)) : {N.fits(7n, U32.to_nat(_)) == True{} : Bool}
   Wp.pad7.fits(Wp.Flags7(wp, False{}, False{}))
 
-def and.mask25(+k: U32, +hk: {N.fits(25n, U32.to_nat(k)) == True{} : Bool}) -> {U32.and(k, 33554431) == k : U32}:
-  +wk = N.from(25n, U32.to_nat(k))
+def and.mask25(+k: U32, +hk: {N.fits(Nms.n25(), U32.to_nat(k)) == True{} : Bool}) -> {U32.and(k, 33554431) == k : U32}:
+  +wk = N.from(Nms.n25(), U32.to_nat(k))
   %Equal.sym(U32, k, U32{Wp.Pad25(wk)}, Wp.u32.pad25(k, hk)) : {U32.and(_, 33554431) == _ : U32}
-  Equal.trans(U32, U32.and(U32{Wp.Pad25(wk)}, U32{Wp.Pad25(W.ones(25n))}), U32{Wp.Pad25(Word.and(25n, wk, W.ones(25n)))}, U32{Wp.Pad25(wk)},
-    Wp.and.pad25(wk, W.ones(25n)), Equal.cong(Word(25n), U32, v => U32{Wp.Pad25(v)}, Word.and(25n, wk, W.ones(25n)), wk, W.and.ones(25n, wk)))
+  Equal.trans(U32, U32.and(U32{Wp.Pad25(wk)}, U32{Wp.Pad25(W.ones(Nms.n25()))}), U32{Wp.Pad25(Word.and(Nms.n25(), wk, W.ones(Nms.n25())))}, U32{Wp.Pad25(wk)},
+    Wp.and.pad25(wk, W.ones(Nms.n25())), Equal.cong(Word(Nms.n25()), U32, v => U32{Wp.Pad25(v)}, Word.and(Nms.n25(), wk, W.ones(Nms.n25())), wk, W.and.ones(Nms.n25(), wk)))
 
 def and.mask47.fits(+f: U32, +hf: {N.fits(7n, U32.to_nat(f)) == True{} : Bool}) -> {N.fits(7n, U32.to_nat(U32.and(f, 47))) == True{} : Bool}:
   +wf = N.from(7n, U32.to_nat(f))
@@ -2396,7 +2397,7 @@ def fields.ge64(s: Nt.Special, +m: Nat, +x1: U32, +x2: U32, +hk: {U32.is_le(64, 
     case Nt.Special.u32{}: fields.ge64.of(1n, m, x1, x2, hk)
 
 def count.ptr.succ(lt: Bool, +p: Nat, +c: Nat, +d: Bool, +u: Bool, +xj: U32, +x1: U32, +x2: U32,
-  +hc16: {Nat.is_lt(c, 16n) == True{} : Bool}, +hs: Wp.HiShape(x2, xj, Cd.Ptr.flags(d, u, c)), +elt: {Nat.is_lt(p, 15n) == lt : Bool}) ->
+  +hc16: {Nat.is_lt(c, Nms.n16()) == True{} : Bool}, +hs: Wp.HiShape(x2, xj, Cd.Ptr.flags(d, u, c)), +elt: {Nat.is_lt(p, 15n) == lt : Bool}) ->
   {Bool.pick(Bool, lt, TestVal(Ma.Op.high{}, x1, x2, 47, U32.or(32, U32.from_nat(1n+p))), TestVal(Ma.Op.lt{}, x1, x2, 0, 0)) == Nat.is_eq(1n+p, c) : Bool}:
   match lt elt:
     case True{} elt0:
@@ -2406,7 +2407,7 @@ def count.ptr.succ(lt: Bool, +p: Nat, +c: Nat, +d: Bool, +u: Bool, +xj: U32, +x1
     case False{} elt0: Equal.trans(Bool, TestVal(Ma.Op.lt{}, x1, x2, 0, 0), False{}, Nat.is_eq(1n+p, c), never.false(x1, x2), Equal.sym(Bool, Nat.is_eq(1n+p, c), False{}, nat.ge16.ne(p, c, elt0, hc16)))
 
 def count.ptr(m: Nat, +c: Nat, +d: Bool, +u: Bool, +xj: U32, +x1: U32, +x2: U32,
-  +hc0: {Nat.is_lt(0n, c) == True{} : Bool}, +hc16: {Nat.is_lt(c, 16n) == True{} : Bool}, +hs: Wp.HiShape(x2, xj, Cd.Ptr.flags(d, u, c))) ->
+  +hc0: {Nat.is_lt(0n, c) == True{} : Bool}, +hc16: {Nat.is_lt(c, Nms.n16()) == True{} : Bool}, +hs: Wp.HiShape(x2, xj, Cd.Ptr.flags(d, u, c))) ->
   {CountVal(m, x1, x2) == Nat.is_eq(m, c) : Bool}:
   match m:
     case 0n:
@@ -2535,7 +2536,7 @@ def steps.exact.pick(eq: Bool, +s: Nt.Special, +m: Nat, +k: Re.Bs(), +xk: U32, +
     case False{}: steps.cell(m, k, xk, n, rx, ry, x1, x2, y1, y2, hlk, hr)
 
 def shape.cell.high(+hi: U32, +k0: U32, +f0: U32, +xk: U32, +p: Nat,
-  +hs: Wp.HiShape(hi, k0, f0), +hxk: {N.fits(25n, U32.to_nat(xk)) == True{} : Bool}, +hp: {Nat.is_lt(p, 16n) == True{} : Bool}) ->
+  +hs: Wp.HiShape(hi, k0, f0), +hxk: {N.fits(Nms.n25(), U32.to_nat(xk)) == True{} : Bool}, +hp: {Nat.is_lt(p, Nms.n16()) == True{} : Bool}) ->
   {U32.is_eq(U32.and(hi, 4294967215), Wo.High(xk, U32.or(32, U32.from_nat(p)))) == (U32.is_eq(k0, xk) && U32.is_eq(U32.and(f0, 47), U32.or(32, U32.from_nat(p)))) : Bool}:
   (_, hs2) = hs
   (+hk0, +hf0) = hs2
@@ -2546,7 +2547,7 @@ def shape.cell.high(+hi: U32, +k0: U32, +f0: U32, +xk: U32, +p: Nat,
   Wp.high.eq(k0, U32.and(f0, 47), xk, U32.or(32, U32.from_nat(p)), hk0, and.mask47.fits(f0, hf0), hxk, or32.fits7(p, hp))
 
 def cell.false.ne_kind.succ(lt: Bool, +p: Nat, +xk: U32, +x1: U32, +x2: U32, +k0: U32, +f0: U32,
-  +hs: Wp.HiShape(x2, k0, f0), +hxk: {N.fits(25n, U32.to_nat(xk)) == True{} : Bool}, +hne: {U32.is_eq(k0, xk) == False{} : Bool}, +elt: {Nat.is_lt(p, 15n) == lt : Bool}) ->
+  +hs: Wp.HiShape(x2, k0, f0), +hxk: {N.fits(Nms.n25(), U32.to_nat(xk)) == True{} : Bool}, +hne: {U32.is_eq(k0, xk) == False{} : Bool}, +elt: {Nat.is_lt(p, 15n) == lt : Bool}) ->
   {Bool.pick(Bool, lt, TestVal(Ma.Op.high{}, x1, x2, 4294967215, Wo.High(xk, U32.or(32, U32.from_nat(1n+p)))), TestVal(Ma.Op.lt{}, x1, x2, 0, 0)) == False{} : Bool}:
   match lt elt:
     case True{} elt0: Equal.trans(Bool, TestVal(Ma.Op.high{}, x1, x2, 4294967215, Wo.High(xk, U32.or(32, U32.from_nat(1n+p)))),
@@ -2555,7 +2556,7 @@ def cell.false.ne_kind.succ(lt: Bool, +p: Nat, +xk: U32, +x1: U32, +x2: U32, +k0
     case False{} _: never.false(x1, x2)
 
 def cell.false.ne_kind(m: Nat, +xk: U32, +x1: U32, +x2: U32, +k0: U32, +f0: U32,
-  +hs: Wp.HiShape(x2, k0, f0), +hxk: {N.fits(25n, U32.to_nat(xk)) == True{} : Bool}, +hne: {U32.is_eq(k0, xk) == False{} : Bool}) ->
+  +hs: Wp.HiShape(x2, k0, f0), +hxk: {N.fits(Nms.n25(), U32.to_nat(xk)) == True{} : Bool}, +hne: {U32.is_eq(k0, xk) == False{} : Bool}) ->
   {CellVal(m, xk, x1, x2) == False{} : Bool}:
   match m:
     case 0n: eq.hi.false(x1, x2, 0, Wo.High(xk, 16), Wp.shape.eq.ne_kind(x2, k0, f0, xk, 16, hs, hxk, {==}, hne))
@@ -2563,7 +2564,7 @@ def cell.false.ne_kind(m: Nat, +xk: U32, +x1: U32, +x2: U32, +k0: U32, +f0: U32,
 
 def cell.ptr.succ(lt: Bool, +p: Nat, +n: Re.Nums, +j: Re.Bs(), +k: Re.Bs(), +c: Nat, +d: Bool, +u: Bool,
   +xj: U32, +xk: U32, +x1: U32, +x2: U32, hinj: LabelsInj(n), +hlj: Re.Label.at(n, j, xj), +hlk: Re.Label.at(n, k, xk),
-  +hc16: {Nat.is_lt(c, 16n) == True{} : Bool}, +hs: Wp.HiShape(x2, xj, Cd.Ptr.flags(d, u, c)), +elt: {Nat.is_lt(p, 15n) == lt : Bool}) ->
+  +hc16: {Nat.is_lt(c, Nms.n16()) == True{} : Bool}, +hs: Wp.HiShape(x2, xj, Cd.Ptr.flags(d, u, c)), +elt: {Nat.is_lt(p, 15n) == lt : Bool}) ->
   {Bool.pick(Bool, lt, TestVal(Ma.Op.high{}, x1, x2, 4294967215, Wo.High(xk, U32.or(32, U32.from_nat(1n+p)))), TestVal(Ma.Op.lt{}, x1, x2, 0, 0)) == (Sd.Name.is_eq(j, k) && Nat.is_eq(1n+p, c)) : Bool}:
   match lt elt:
     case True{} elt0:
@@ -2579,7 +2580,7 @@ def cell.ptr.succ(lt: Bool, +p: Nat, +n: Re.Nums, +j: Re.Bs(), +k: Re.Bs(), +c: 
 
 def cell.ptr(m: Nat, +n: Re.Nums, +j: Re.Bs(), +k: Re.Bs(), +c: Nat, +d: Bool, +u: Bool,
   +xj: U32, +xk: U32, +x1: U32, +x2: U32, hinj: LabelsInj(n), +hlj: Re.Label.at(n, j, xj), +hlk: Re.Label.at(n, k, xk),
-  +hc0: {Nat.is_lt(0n, c) == True{} : Bool}, +hc16: {Nat.is_lt(c, 16n) == True{} : Bool}, +hs: Wp.HiShape(x2, xj, Cd.Ptr.flags(d, u, c))) ->
+  +hc0: {Nat.is_lt(0n, c) == True{} : Bool}, +hc16: {Nat.is_lt(c, Nms.n16()) == True{} : Bool}, +hs: Wp.HiShape(x2, xj, Cd.Ptr.flags(d, u, c))) ->
   {CellVal(m, xk, x1, x2) == (Sd.Name.is_eq(j, k) && Nat.is_eq(m, c)) : Bool}:
   match m:
     case 0n:
@@ -2592,7 +2593,7 @@ def cell.ptr(m: Nat, +n: Re.Nums, +j: Re.Bs(), +k: Re.Bs(), +c: Nat, +d: Bool, +
     case 1n++p: cell.ptr.succ(Nat.is_lt(p, 15n), p, n, j, k, c, d, u, xj, xk, x1, x2, hinj, hlj, hlk, hc16, hs, {==})
 
 def cell.no_fields.succ(lt: Bool, +p: Nat, +xj: U32, +f: U32, +xk: U32, +x1: U32, +x2: U32,
-  +hs: Wp.HiShape(x2, xj, f), +hf: {U32.and(f, 47) == 0 : U32}, +hxk: {N.fits(25n, U32.to_nat(xk)) == True{} : Bool}, +elt: {Nat.is_lt(p, 15n) == lt : Bool}) ->
+  +hs: Wp.HiShape(x2, xj, f), +hf: {U32.and(f, 47) == 0 : U32}, +hxk: {N.fits(Nms.n25(), U32.to_nat(xk)) == True{} : Bool}, +elt: {Nat.is_lt(p, 15n) == lt : Bool}) ->
   {Bool.pick(Bool, lt, TestVal(Ma.Op.high{}, x1, x2, 4294967215, Wo.High(xk, U32.or(32, U32.from_nat(1n+p)))), TestVal(Ma.Op.lt{}, x1, x2, 0, 0)) == False{} : Bool}:
   match lt elt:
     case True{} elt0:
@@ -2618,7 +2619,7 @@ def cell.ctor(m: Nat, +n: Re.Nums, +j: Re.Bs(), +k: Re.Bs(), +xj: U32, +xk: U32,
       cell.no_fields.succ(Nat.is_lt(p, 15n), p, xj, 16, xk, x1, x2, hs, {==}, Wp.lt24.fits25(xk, label.at.lt24(n, k, xk, hlk)), {==}),
       Equal.sym(Bool, Sd.Name.is_eq(j, k) && False{}, False{}, K.and.f(Sd.Name.is_eq(j, k))))
 
-def cell.odd(m: Nat, +xj: U32, +xk: U32, +x1: U32, +x2: U32, +hs: Wp.HiShape(x2, xj, 0), +hxk: {N.fits(25n, U32.to_nat(xk)) == True{} : Bool}) ->
+def cell.odd(m: Nat, +xj: U32, +xk: U32, +x1: U32, +x2: U32, +hs: Wp.HiShape(x2, xj, 0), +hxk: {N.fits(Nms.n25(), U32.to_nat(xk)) == True{} : Bool}) ->
   {CellVal(m, xk, x1, x2) == False{} : Bool}:
   match m:
     case 0n: eq.hi.false(x1, x2, 0, Wo.High(xk, 16), Equal.trans(Bool, U32.is_eq(x2, Wo.High(xk, 16)), U32.is_eq(xj, xk) && False{}, False{}, Wp.shape.eq(x2, xj, 0, xk, 16, hs, hxk, {==}), K.and.f(U32.is_eq(xj, xk))))
@@ -2695,7 +2696,7 @@ def sound.exact.go(+k: Re.Bs(), +m: Nat, +xk: U32, +n: Re.Nums, +x: Nt.Wd, +y: N
       exact.special.arm(Nt.Name.zero(), 0n, k, m, xk, n, x1, x2, b, 16, hlk, {==}, whole.const.shape(n, Nt.Wd.nat{0n}, x1, x2, 16, 16, hw0, {==}, {==}, {==}), Q.lt.ne(16, xk, Q.lt.trans(16, 63, xk, {==}, label.at.gt63(n, k, xk, hlk))),
         special.nat.zero(Nt.Special.of(k), k, Wp.special.of.is(k), x1, x2, whole.lo.eq(n, Nt.Wd.nat{0n}, x1, x2, 0, hw0, {==}), whole.hi.eq(n, Nt.Wd.nat{0n}, x1, x2, Wo.High(16, 16), hw0, {==})), (%ew : {Nt.Test.run(Nt.Test.exact{k, m}, _, y) == Some{b} : Maybe<&2, Bool>}; hrun))
     case WdClass.nat{1n++q, +ew, +hw0}:
-      +hm = Equal.trans(Bool, N.fits(32n, 1n+q), Nt.Nat.fits(1n+q), True{}, Equal.sym(Bool, Nt.Nat.fits(1n+q), N.fits(32n, 1n+q), Wp.nat.fits.eq(1n+q)), Wp.fit.ok(Nt.Nat.fits(1n+q), Nt.Wd.nat{1n+q}, whole.fit(n, Nt.Wd.nat{1n+q}, x1, x2, hw0)))
+      +hm = Equal.trans(Bool, N.fits(Nms.n32(), 1n+q), Nt.Nat.fits(1n+q), True{}, Equal.sym(Bool, Nt.Nat.fits(1n+q), N.fits(Nms.n32(), 1n+q), Wp.nat.fits.eq(1n+q)), Wp.fit.ok(Nt.Nat.fits(1n+q), Nt.Wd.nat{1n+q}, whole.fit(n, Nt.Wd.nat{1n+q}, x1, x2, hw0)))
       exact.special.arm(Nt.Name.succ(), 1n, k, m, xk, n, x1, x2, b, 16, hlk, {==}, whole.const.shape(n, Nt.Wd.nat{1n+q}, x1, x2, 16, 16, hw0, {==}, {==}, {==}), Q.lt.ne(16, xk, Q.lt.trans(16, 63, xk, {==}, label.at.gt63(n, k, xk, hlk))),
         special.nat.succ(Nt.Special.of(k), k, Wp.special.of.is(k), q, hm, x1, x2, whole.lo.eq(n, Nt.Wd.nat{1n+q}, x1, x2, U32.from_nat(1n+q), hw0, {==}), whole.hi.eq(n, Nt.Wd.nat{1n+q}, x1, x2, Wo.High(16, 16), hw0, {==})), (%ew : {Nt.Test.run(Nt.Test.exact{k, m}, _, y) == Some{b} : Maybe<&2, Bool>}; hrun))
     case WdClass.word{0n, +w0, +ew, +hw0}:

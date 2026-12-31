@@ -21,6 +21,7 @@ import ./checks.bend as Ck
 import ./start.bend as St
 import ./asks.bend as As
 import ./turn.bend as Tn
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # The lanes of the machine but the lane 0 only end
 # ================================================
@@ -153,10 +154,10 @@ def z.is() -> {Ck.Z(Ma.Machine.shader()) == Sh.Code.if{Sh.Exp.lane{}, Sh.Code.en
 def h0.num() -> {Tt.Code.next(Ck.A(Ma.Machine.shader()), 121) == 155 : U32}: {==}
 def nc.num() -> {Tt.Code.next(Ck.B(Ma.Machine.shader()), 161) == 2706 : U32}: {==}
 def var0.is() -> {St.Var0() == 92 : U32}: {==}
-def vals.num() -> {S.Made.vals(28n, 92, Ck.First(), Tr.Tree.none{}) == St.Vals() : F.Vals()}: {==}
-def count.ss() -> {S.Count(S.Made.ss(28n, Ck.First())) == 28n : Nat}: {==}
-def ss.open() -> {S.Made.ss(28n, Ck.First()) == Con{Ck.First(), S.Made.ss(27n, U32.inc(Ck.First()))} : List<&2, U32>}: {==}
-def zeros.open() -> {S.Zeros(28n) == Con{0, S.Zeros(27n)} : List<&2, U32>}: {==}
+def vals.num() -> {S.Made.vals(Nu.n28(), 92, Ck.First(), Tr.Tree.none{}) == St.Vals() : F.Vals()}: {==}
+def count.ss() -> {S.Count(S.Made.ss(Nu.n28(), Ck.First())) == Nu.n28() : Nat}: {==}
+def ss.open() -> {S.Made.ss(Nu.n28(), Ck.First()) == Con{Ck.First(), S.Made.ss(Nu.n27(), U32.inc(Ck.First()))} : List<&2, U32>}: {==}
+def zeros.open() -> {S.Zeros(Nu.n28()) == Con{0, S.Zeros(Nu.n27())} : List<&2, U32>}: {==}
 
 def u32.map(-f: U32 -> U32, +x: U32, +x0: U32, +y0: U32, ex: {x == x0 : U32}, ey: {f(x0) == y0 : U32}) -> {f(x) == y0 : U32}:
   %Equal.sym(U32, x, x0, ex) : {f(_) == y0 : U32}
@@ -176,8 +177,8 @@ def const.zero.is() -> {Sh.Ids.const(Ck.Ids(), 0) == 18 : U32}:
   %Equal.sym(Sh.Ids, Ck.Ids(), Ks.Ids0(), Ck.ids.is()) : {Sh.Ids.const(_, 0) == 18 : U32}
   {==}
 
-def vals.open() -> {S.Made.vals(28n, St.Var0(), Ck.First(), Tr.Tree.none{}) == St.Vals() : F.Vals()}:
-  %Equal.sym(U32, St.Var0(), 92, var0.is()) : {S.Made.vals(28n, _, Ck.First(), Tr.Tree.none{}) == St.Vals() : F.Vals()}
+def vals.open() -> {S.Made.vals(Nu.n28(), St.Var0(), Ck.First(), Tr.Tree.none{}) == St.Vals() : F.Vals()}:
+  %Equal.sym(U32, St.Var0(), 92, var0.is()) : {S.Made.vals(Nu.n28(), _, Ck.First(), Tr.Tree.none{}) == St.Vals() : F.Vals()}
   vals.num()
 
 def first.tail(+ids: Sh.Ids, +l: U32) ->
@@ -189,13 +190,13 @@ def head.open() -> {As.Head() == Tt.Tail.start(Ma.Vars.count(), Ck.Ids(), S.Shad
 
 def head.start(+ids: Sh.Ids, +l: U32) ->
   {Tt.Tail.start(Ma.Vars.count(), ids, Tt.Tail{Tail.code(ids, l), Sx.Merge.selection{U32.inc(U32.inc(U32.inc(l)))}, Tail.end(l)}) ==
-    Tt.Tail{Tt.Vars.make(28n, Sh.Ids.var(ids, 0), Tt.Vars.clear(28n, Sh.Ids.var(ids, 0), Sh.Ids.const(ids, 0), Tail.code(ids, l))), Sx.Merge.selection{U32.inc(U32.inc(U32.inc(l)))}, Tail.end(l)} : Tt.Tail}:
+    Tt.Tail{Tt.Vars.make(Nu.n28(), Sh.Ids.var(ids, 0), Tt.Vars.clear(Nu.n28(), Sh.Ids.var(ids, 0), Sh.Ids.const(ids, 0), Tail.code(ids, l))), Sx.Merge.selection{U32.inc(U32.inc(U32.inc(l)))}, Tail.end(l)} : Tt.Tail}:
   {==}
 
 def head.is() ->
-  {As.Head() == Tt.Tail{Tt.Vars.make(28n, Sh.Ids.var(Ck.Ids(), 0), Tt.Vars.clear(28n, Sh.Ids.var(Ck.Ids(), 0), Sh.Ids.const(Ck.Ids(), 0), Tail.code(Ck.Ids(), Ck.Label()))), Sx.Merge.selection{U32.inc(U32.inc(U32.inc(Ck.Label())))}, Tail.end(Ck.Label())} : Tt.Tail}:
+  {As.Head() == Tt.Tail{Tt.Vars.make(Nu.n28(), Sh.Ids.var(Ck.Ids(), 0), Tt.Vars.clear(Nu.n28(), Sh.Ids.var(Ck.Ids(), 0), Sh.Ids.const(Ck.Ids(), 0), Tail.code(Ck.Ids(), Ck.Label()))), Sx.Merge.selection{U32.inc(U32.inc(U32.inc(Ck.Label())))}, Tail.end(Ck.Label())} : Tt.Tail}:
   +t0 : Tt.Tail = Tt.Tail{Tail.code(Ck.Ids(), Ck.Label()), Sx.Merge.selection{U32.inc(U32.inc(U32.inc(Ck.Label())))}, Tail.end(Ck.Label())}
-  +ht : Tt.Tail = Tt.Tail{Tt.Vars.make(28n, Sh.Ids.var(Ck.Ids(), 0), Tt.Vars.clear(28n, Sh.Ids.var(Ck.Ids(), 0), Sh.Ids.const(Ck.Ids(), 0), Tail.code(Ck.Ids(), Ck.Label()))), Sx.Merge.selection{U32.inc(U32.inc(U32.inc(Ck.Label())))}, Tail.end(Ck.Label())}
+  +ht : Tt.Tail = Tt.Tail{Tt.Vars.make(Nu.n28(), Sh.Ids.var(Ck.Ids(), 0), Tt.Vars.clear(Nu.n28(), Sh.Ids.var(Ck.Ids(), 0), Sh.Ids.const(Ck.Ids(), 0), Tail.code(Ck.Ids(), Ck.Label()))), Sx.Merge.selection{U32.inc(U32.inc(U32.inc(Ck.Label())))}, Tail.end(Ck.Label())}
   Equal.trans(Tt.Tail, As.Head(), Tt.Tail.start(Ma.Vars.count(), Ck.Ids(), S.Shader.first(Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label())), ht, head.open(),
     Equal.trans(Tt.Tail, Tt.Tail.start(Ma.Vars.count(), Ck.Ids(), S.Shader.first(Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label())), Tt.Tail.start(Ma.Vars.count(), Ck.Ids(), t0), ht,
       Equal.cong(Tt.Tail, Tt.Tail, t => Tt.Tail.start(Ma.Vars.count(), Ck.Ids(), t), S.Shader.first(Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label()), t0, first.tail(Ck.Ids(), Ck.Label())),
@@ -203,23 +204,23 @@ def head.is() ->
 
 def Begin.at(+n: U32, +more: List<&2, Sx.Val>, +r: Nat, +ids: Sh.Ids, +l: U32, +v0: U32) -> Ln.Lane:
   Ln.Lane{Mm.Self{n, 0n, Mm.Clock.new()}, Tr.Tree.none{}, Ln.Vars{St.Input(n, more), Ck.First()}, Nil{}, l,
-    Tt.Vars.make(28n, v0, Tt.Vars.clear(28n, v0, Sh.Ids.const(ids, 0), Tail.code(ids, l))),
-    Tail.end(l), None{}, Nat.add(28n, Nat.add(28n, 3n+Nat.add(12n, r)))}
+    Tt.Vars.make(Nu.n28(), v0, Tt.Vars.clear(Nu.n28(), v0, Sh.Ids.const(ids, 0), Tail.code(ids, l))),
+    Tail.end(l), None{}, Nat.add(Nu.n28(), Nat.add(Nu.n28(), 3n+Nat.add(12n, r)))}
 
 def Begin.of(+n: U32, +more: List<&2, Sx.Val>, +r: Nat, +l: U32, +t: Tt.Tail) -> Ln.Lane:
-  Ln.Lane{Mm.Self{n, 0n, Mm.Clock.new()}, Tr.Tree.none{}, Ln.Vars{St.Input(n, more), Ck.First()}, Nil{}, l, Tt.Tail.code(t), Tt.Tail.end(t), None{}, Nat.add(71n, r)}
+  Ln.Lane{Mm.Self{n, 0n, Mm.Clock.new()}, Tr.Tree.none{}, Ln.Vars{St.Input(n, more), Ck.First()}, Nil{}, l, Tt.Tail.code(t), Tt.Tail.end(t), None{}, Nat.add(Nu.n71(), r)}
 
-def begin.open(+n: U32, +more: List<&2, Sx.Val>, +r: Nat) -> {As.Begin(n, more, Nat.add(71n, r)) == Begin.of(n, more, r, Ck.Label(), As.Head()) : Ln.Lane}:
+def begin.open(+n: U32, +more: List<&2, Sx.Val>, +r: Nat) -> {As.Begin(n, more, Nat.add(Nu.n71(), r)) == Begin.of(n, more, r, Ck.Label(), As.Head()) : Ln.Lane}:
   {==}
 
 def begin.tail(+n: U32, +more: List<&2, Sx.Val>, +r: Nat, +ids: Sh.Ids, +l: U32, +v0: U32) ->
-  {Begin.of(n, more, r, l, Tt.Tail{Tt.Vars.make(28n, v0, Tt.Vars.clear(28n, v0, Sh.Ids.const(ids, 0), Tail.code(ids, l))), Sx.Merge.selection{U32.inc(U32.inc(U32.inc(l)))}, Tail.end(l)}) ==
+  {Begin.of(n, more, r, l, Tt.Tail{Tt.Vars.make(Nu.n28(), v0, Tt.Vars.clear(Nu.n28(), v0, Sh.Ids.const(ids, 0), Tail.code(ids, l))), Sx.Merge.selection{U32.inc(U32.inc(U32.inc(l)))}, Tail.end(l)}) ==
     Begin.at(n, more, r, ids, l, v0) : Ln.Lane}:
   {==}
 
-def begin.eq(+n: U32, +more: List<&2, Sx.Val>, +r: Nat) -> {As.Begin(n, more, Nat.add(71n, r)) == Begin.at(n, more, r, Ck.Ids(), Ck.Label(), St.Var0()) : Ln.Lane}:
-  +ht : Tt.Tail = Tt.Tail{Tt.Vars.make(28n, Sh.Ids.var(Ck.Ids(), 0), Tt.Vars.clear(28n, Sh.Ids.var(Ck.Ids(), 0), Sh.Ids.const(Ck.Ids(), 0), Tail.code(Ck.Ids(), Ck.Label()))), Sx.Merge.selection{U32.inc(U32.inc(U32.inc(Ck.Label())))}, Tail.end(Ck.Label())}
-  Equal.trans(Ln.Lane, As.Begin(n, more, Nat.add(71n, r)), Begin.of(n, more, r, Ck.Label(), As.Head()), Begin.at(n, more, r, Ck.Ids(), Ck.Label(), St.Var0()),
+def begin.eq(+n: U32, +more: List<&2, Sx.Val>, +r: Nat) -> {As.Begin(n, more, Nat.add(Nu.n71(), r)) == Begin.at(n, more, r, Ck.Ids(), Ck.Label(), St.Var0()) : Ln.Lane}:
+  +ht : Tt.Tail = Tt.Tail{Tt.Vars.make(Nu.n28(), Sh.Ids.var(Ck.Ids(), 0), Tt.Vars.clear(Nu.n28(), Sh.Ids.var(Ck.Ids(), 0), Sh.Ids.const(Ck.Ids(), 0), Tail.code(Ck.Ids(), Ck.Label()))), Sx.Merge.selection{U32.inc(U32.inc(U32.inc(Ck.Label())))}, Tail.end(Ck.Label())}
+  Equal.trans(Ln.Lane, As.Begin(n, more, Nat.add(Nu.n71(), r)), Begin.of(n, more, r, Ck.Label(), As.Head()), Begin.at(n, more, r, Ck.Ids(), Ck.Label(), St.Var0()),
     begin.open(n, more, r),
     Equal.trans(Ln.Lane, Begin.of(n, more, r, Ck.Label(), As.Head()), Begin.of(n, more, r, Ck.Label(), ht), Begin.at(n, more, r, Ck.Ids(), Ck.Label(), St.Var0()),
       Equal.cong(Tt.Tail, Ln.Lane, t => Begin.of(n, more, r, Ck.Label(), t), As.Head(), ht, head.is()),
@@ -228,14 +229,14 @@ def begin.eq(+n: U32, +more: List<&2, Sx.Val>, +r: Nat) -> {As.Begin(n, more, Na
         Equal.cong(U32, Ln.Lane, v => Begin.at(n, more, r, Ck.Ids(), Ck.Label(), v), Sh.Ids.var(Ck.Ids(), 0), St.Var0(), var0.eq()))))
 
 def made.eq(+n: U32, +more: List<&2, Sx.Val>, +b: U32, +code: List<&2, Sx.Ins>, +end: Sx.Term, +left: Nat) ->
-  {Ln.Lane{Mm.Self{n, 0n, Mm.Clock.new()}, S.Made.vals(28n, St.Var0(), Ck.First(), Tr.Tree.none{}), Ln.Vars{S.Made.vt(28n, Ck.First(), St.Input(n, more)), S.Made.nx(28n, Ck.First())}, Nil{}, b, code, end, None{}, left} ==
+  {Ln.Lane{Mm.Self{n, 0n, Mm.Clock.new()}, S.Made.vals(Nu.n28(), St.Var0(), Ck.First(), Tr.Tree.none{}), Ln.Vars{S.Made.vt(Nu.n28(), Ck.First(), St.Input(n, more)), S.Made.nx(Nu.n28(), Ck.First())}, Nil{}, b, code, end, None{}, left} ==
     F.Lane.at(Ck.Fix(n, n, more, As.Bare()), St.Vals(), St.Made(n, more), b, code, end, left) : Ln.Lane}:
-  +fo : F.Fix = F.Fix{Ck.Code(), n, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), n, more, As.Bare()}
+  +fo : F.Fix = F.Fix{Ck.Code(), n, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), n, more, As.Bare()}
   %Equal.sym(F.Fix, Ck.Fix(n, n, more, As.Bare()), fo, St.fix.open(n, n, more, As.Bare())) :
-    {Ln.Lane{Mm.Self{n, 0n, Mm.Clock.new()}, S.Made.vals(28n, St.Var0(), Ck.First(), Tr.Tree.none{}), Ln.Vars{S.Made.vt(28n, Ck.First(), St.Input(n, more)), S.Made.nx(28n, Ck.First())}, Nil{}, b, code, end, None{}, left} ==
+    {Ln.Lane{Mm.Self{n, 0n, Mm.Clock.new()}, S.Made.vals(Nu.n28(), St.Var0(), Ck.First(), Tr.Tree.none{}), Ln.Vars{S.Made.vt(Nu.n28(), Ck.First(), St.Input(n, more)), S.Made.nx(Nu.n28(), Ck.First())}, Nil{}, b, code, end, None{}, left} ==
       F.Lane.at(_, St.Vals(), St.Made(n, more), b, code, end, left) : Ln.Lane}
-  %Equal.sym(F.Vals(), S.Made.vals(28n, St.Var0(), Ck.First(), Tr.Tree.none{}), St.Vals(), vals.open()) :
-    {Ln.Lane{Mm.Self{n, 0n, Mm.Clock.new()}, _, Ln.Vars{S.Made.vt(28n, Ck.First(), St.Input(n, more)), S.Made.nx(28n, Ck.First())}, Nil{}, b, code, end, None{}, left} ==
+  %Equal.sym(F.Vals(), S.Made.vals(Nu.n28(), St.Var0(), Ck.First(), Tr.Tree.none{}), St.Vals(), vals.open()) :
+    {Ln.Lane{Mm.Self{n, 0n, Mm.Clock.new()}, _, Ln.Vars{S.Made.vt(Nu.n28(), Ck.First(), St.Input(n, more)), S.Made.nx(Nu.n28(), Ck.First())}, Nil{}, b, code, end, None{}, left} ==
       F.Lane.at(fo, St.Vals(), St.Made(n, more), b, code, end, left) : Ln.Lane}
   {==}
 
@@ -245,10 +246,10 @@ def fix.ids.of(+c: Ln.Code, +a: U32, +ids: Sh.Ids, +n0: U32, +ss: List<&2, U32>,
 
 def fix.ids(+n: U32, +more: List<&2, Sx.Val>) -> {F.Fix.ids(Ck.Fix(n, n, more, As.Bare())) == Ck.Ids() : Sh.Ids}:
   +f = Ck.Fix(n, n, more, As.Bare())
-  +fo : F.Fix = F.Fix{Ck.Code(), n, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), n, more, As.Bare()}
+  +fo : F.Fix = F.Fix{Ck.Code(), n, 0n, Mm.Clock.new(), Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), n, more, As.Bare()}
   Equal.trans(Sh.Ids, F.Fix.ids(f), F.Fix.ids(fo), Ck.Ids(),
     Equal.cong(F.Fix, Sh.Ids, x => F.Fix.ids(x), f, fo, St.fix.open(n, n, more, As.Bare())),
-    fix.ids.of(Ck.Code(), n, Ck.Ids(), Ck.Label(), S.Made.ss(28n, Ck.First()), S.Made.nx(28n, Ck.First()), n, more, As.Bare()))
+    fix.ids.of(Ck.Code(), n, Ck.Ids(), Ck.Label(), S.Made.ss(Nu.n28(), Ck.First()), S.Made.nx(Nu.n28(), Ck.First()), n, more, As.Bare()))
 
 def next.if(+ae: Sh.Code, +l: U32) ->
   {Tt.Code.next(Sh.Code.if{Sh.Exp.lane{}, Sh.Code.end{}, ae, Sh.Code.end{}}, U32.inc(l)) ==
@@ -424,10 +425,10 @@ def quiet.run(+f: F.Fix, +c0: Ln.Code, +ids: Sh.Ids, +l: U32, +v0: U32, +vals: F
   +ez: {sc == Sh.Code.if{Sh.Exp.lane{}, Sh.Code.end{}, ze, Sh.Code.end{}} : Sh.Code},
   +eh0: {Tt.Code.next(ae, U32.add(U32.inc(U32.inc(U32.inc(l))), 4)) == 155 : U32},
   +enc: {Tt.Code.next(sb, U32.inc(U32.inc(U32.add(Tt.Code.next(ae, U32.add(U32.inc(U32.inc(U32.inc(l))), 4)), 4)))) == 2706 : U32},
-  +ess: {ss == Con{Ck.First(), S.Made.ss(27n, U32.inc(Ck.First()))} : List<&2, U32>},
-  +ezs: {zs == Con{0, S.Zeros(27n)} : List<&2, U32>},
-  +ecs: {S.Count(ss) == 28n : Nat},
-  +em_eq: {Ln.Lane{Mm.Self{n, 0n, Mm.Clock.new()}, S.Made.vals(28n, v0, Ck.First(), Tr.Tree.none{}), Ln.Vars{S.Made.vt(28n, Ck.First(), St.Input(n, more)), S.Made.nx(28n, Ck.First())}, Nil{}, l, Tt.Vars.clear(28n, v0, Sh.Ids.const(ids, 0), Tail.code(ids, l)), Tail.end(l), None{}, Nat.add(28n, 3n+Nat.add(12n, r))} == F.Lane.at(f, vals, vt_made, l, Tt.Vars.clear(28n, v0, Sh.Ids.const(ids, 0), Tail.code(ids, l)), Tail.end(l), Nat.add(28n, 3n+Nat.add(12n, r))) : Ln.Lane},
+  +ess: {ss == Con{Ck.First(), S.Made.ss(Nu.n27(), U32.inc(Ck.First()))} : List<&2, U32>},
+  +ezs: {zs == Con{0, S.Zeros(Nu.n27())} : List<&2, U32>},
+  +ecs: {S.Count(ss) == Nu.n28() : Nat},
+  +em_eq: {Ln.Lane{Mm.Self{n, 0n, Mm.Clock.new()}, S.Made.vals(Nu.n28(), v0, Ck.First(), Tr.Tree.none{}), Ln.Vars{S.Made.vt(Nu.n28(), Ck.First(), St.Input(n, more)), S.Made.nx(Nu.n28(), Ck.First())}, Nil{}, l, Tt.Vars.clear(Nu.n28(), v0, Sh.Ids.const(ids, 0), Tail.code(ids, l)), Tail.end(l), None{}, Nat.add(Nu.n28(), 3n+Nat.add(12n, r))} == F.Lane.at(f, vals, vt_made, l, Tt.Vars.clear(Nu.n28(), v0, Sh.Ids.const(ids, 0), Tail.code(ids, l)), Tail.end(l), Nat.add(Nu.n28(), 3n+Nat.add(12n, r))) : Ln.Lane},
   +eclr: {S.Cleared(ss, vt_made) == vt_clear : F.Vals()},
   +pl: C.Placed(S.Shader.rest(sa, st, sb, sc, F.Fix.ids(f), l), f),
   +hvs: F.Vars(ss, 0, f, vals),
@@ -436,14 +437,14 @@ def quiet.run(+f: F.Fix, +c0: Ln.Code, +ids: Sh.Ids, +l: U32, +v0: U32, +vals: F
   +hi: F.Has(f, vals, 12, Sp.Var(12, Tt.Ty.three())),
   +hn: {Tr.Tree.get(Sx.Val, vt_clear, 12) == Some{St.Number(n, more)} : Maybe<&2, Sx.Val>},
   hready: S.Ready(ss, v0, f, vals, vt_made)) ->
-  Od.Quiet(71n, c0, Begin.at(n, more, r, ids, l, v0)):
+  Od.Quiet(Nu.n71(), c0, Begin.at(n, more, r, ids, l, v0)):
   +c = F.Fix.c(f)
   +z0 = Sh.Ids.const(ids, 0)
   +tc = Tail.code(ids, l)
   +te = Tail.end(l)
-  +clr = Tt.Vars.clear(28n, v0, z0, tc)
+  +clr = Tt.Vars.clear(Nu.n28(), v0, z0, tc)
   +p2 : Nat = 3n+Nat.add(12n, r)
-  +p1 = Nat.add(28n, p2)
+  +p1 = Nat.add(Nu.n28(), p2)
   +hz : F.Has(f, vals, Sh.Ids.const(F.Fix.ids(f), 0), Sp.Lit(0)) =
     (%Equal.sym(Sh.Ids, F.Fix.ids(f), ids, ef) : F.Has(f, vals, Sh.Ids.const(_, 0), Sp.Lit(0)); hz0)
   +efv0 : {Sh.Ids.var(F.Fix.ids(f), 0) == 92 : U32} =
@@ -458,27 +459,27 @@ def quiet.run(+f: F.Fix, +c0: Ln.Code, +ids: Sh.Ids, +l: U32, +v0: U32, +vals: F
         ids, F.Fix.ids(f), Equal.sym(Sh.Ids, F.Fix.ids(f), ids, ef)),
       tail.from(f, ae, sb, ze, l, vals, vt_clear, n, more, r, h,
         placed.rw(sa, Sh.Code.if{Sh.Exp.lane{}, Sh.Code.end{}, ae, Sh.Code.end{}}, st, Sh.Exp.var{0}, sb, sc, Sh.Code.if{Sh.Exp.lane{}, Sh.Code.end{}, ze, Sh.Code.end{}}, f, l, ea, et, ez, pl),
-        var0.has(f, vals, Ck.First(), S.Made.ss(27n, U32.inc(Ck.First())), (%ess : F.Vars(_, 0, f, vals); hvs)),
-        slot0.has(Ck.First(), S.Made.ss(27n, U32.inc(Ck.First())), 0, S.Zeros(27n), vt_clear, (%ess : E.Slots(_, Con{0, S.Zeros(27n)}, vt_clear); %ezs : E.Slots(ss, _, vt_clear); hsl)),
+        var0.has(f, vals, Ck.First(), S.Made.ss(Nu.n27(), U32.inc(Ck.First())), (%ess : F.Vars(_, 0, f, vals); hvs)),
+        slot0.has(Ck.First(), S.Made.ss(Nu.n27(), U32.inc(Ck.First())), 0, S.Zeros(Nu.n27()), vt_clear, (%ess : E.Slots(_, Con{0, S.Zeros(Nu.n27())}, vt_clear); %ezs : E.Slots(ss, _, vt_clear); hsl)),
         hz, hi, hn, el, eh0, enc, efv0, efz0))
-  quiet.code(71n, c, c0, Begin.at(n, more, r, ids, l, v0), ec,
-    quiet.make(28n, 43n, Mm.Self{n, 0n, Mm.Clock.new()}, c, v0, Ck.First(), Tr.Tree.none{}, St.Input(n, more), l, clr, te, p1,
-      quiet.eq(43n, c,
-        Ln.Lane{Mm.Self{n, 0n, Mm.Clock.new()}, S.Made.vals(28n, v0, Ck.First(), Tr.Tree.none{}), Ln.Vars{S.Made.vt(28n, Ck.First(), St.Input(n, more)), S.Made.nx(28n, Ck.First())}, Nil{}, l, clr, te, None{}, p1},
+  quiet.code(Nu.n71(), c, c0, Begin.at(n, more, r, ids, l, v0), ec,
+    quiet.make(Nu.n28(), Nu.n43(), Mm.Self{n, 0n, Mm.Clock.new()}, c, v0, Ck.First(), Tr.Tree.none{}, St.Input(n, more), l, clr, te, p1,
+      quiet.eq(Nu.n43(), c,
+        Ln.Lane{Mm.Self{n, 0n, Mm.Clock.new()}, S.Made.vals(Nu.n28(), v0, Ck.First(), Tr.Tree.none{}), Ln.Vars{S.Made.vt(Nu.n28(), Ck.First(), St.Input(n, more)), S.Made.nx(Nu.n28(), Ck.First())}, Nil{}, l, clr, te, None{}, p1},
         F.Lane.at(f, vals, vt_made, l, clr, te, p1), em_eq,
-        quiet.clear.n(ss, 28n, 15n, ecs, f, v0, z0, vals, vt_made, l, tc, te, p2, hz0, hready,
+        quiet.clear.n(ss, Nu.n28(), 15n, ecs, f, v0, z0, vals, vt_made, l, tc, te, p2, hz0, hready,
           quiet.eq(15n, c, F.Lane.at(f, vals, S.Cleared(ss, vt_made), l, tc, te, p2), F.Lane.at(f, vals, vt_clear, l, tc, te, p2),
             Equal.cong(F.Vals(), Ln.Lane, x => F.Lane.at(f, vals, x, l, tc, te, p2), S.Cleared(ss, vt_made), vt_clear, eclr), q15)))))
 
 # LAW: a lane whose number is not 0 ends within 71 steps
-def quiet(+n: U32, +more: List<&2, Sx.Val>, +r: Nat, +h: As.Yes(As.Other(n))) -> Od.Quiet(71n, Ck.Code(), As.Begin(n, more, Nat.add(71n, r))):
+def quiet(+n: U32, +more: List<&2, Sx.Val>, +r: Nat, +h: As.Yes(As.Other(n))) -> Od.Quiet(Nu.n71(), Ck.Code(), As.Begin(n, more, Nat.add(Nu.n71(), r))):
   +f = Ck.Fix(n, n, more, As.Bare())
   +tc = Tail.code(Ck.Ids(), Ck.Label())
-  +clr = Tt.Vars.clear(28n, St.Var0(), Sh.Ids.const(Ck.Ids(), 0), tc)
-  +p1 = Nat.add(28n, 3n+Nat.add(12n, r))
-  quiet.eq(71n, Ck.Code(), As.Begin(n, more, Nat.add(71n, r)), Begin.at(n, more, r, Ck.Ids(), Ck.Label(), St.Var0()), begin.eq(n, more, r),
+  +clr = Tt.Vars.clear(Nu.n28(), St.Var0(), Sh.Ids.const(Ck.Ids(), 0), tc)
+  +p1 = Nat.add(Nu.n28(), 3n+Nat.add(12n, r))
+  quiet.eq(Nu.n71(), Ck.Code(), As.Begin(n, more, Nat.add(Nu.n71(), r)), Begin.at(n, more, r, Ck.Ids(), Ck.Label(), St.Var0()), begin.eq(n, more, r),
     quiet.run(f, Ck.Code(), Ck.Ids(), Ck.Label(), St.Var0(), St.Vals(), St.Made(n, more), St.Clear(n, more),
-      S.Made.ss(28n, Ck.First()), S.Zeros(28n),
+      S.Made.ss(Nu.n28(), Ck.First()), S.Zeros(Nu.n28()),
       Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader()),
       If.no(Ck.A(Ma.Machine.shader())), If.no(Ck.Z(Ma.Machine.shader())),
       n, more, r, h, St.fix.c(n, n, more, As.Bare()), fix.ids(n, more), var0.eq(), var0.is(), const.zero.is(), Ck.label.is(),

@@ -6,6 +6,7 @@
 # out of memory. They hold for any functions that make a valid program (Nt.Program.is_valid).
 
 import Base
+import ../tuning.bend as Tune
 import ../../shared/outcome.bend as Oc
 import ../../../Shared/shared.bend as Sd
 import ../Model/impl.bend as Sv
@@ -114,7 +115,7 @@ law a_run_ends_only_as_its_program_does:
   for +ds: List<&2, Nat>
   for +most: U32
   for +w: List<&2, Word(8n)>
-  for valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  for valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}
   for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
   for +f: Nat
   for +i: List<&2, Word(8n)>
@@ -127,8 +128,8 @@ law a_run_ends_only_as_its_program_does:
   for +order: List<&2, Nat>
   exs f0: Nat
   exs oks: List<&2, Bool>
-  {Nt.Program.run(f0, Rup.Source.program(c), i, rs, Pages(m), oks) == Nt.End.wrong{} : Nt.End} |
-    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == End.outcome(Nt.Program.run(f0, Rup.Source.program(c), i, rs, Pages(m), oks)) : Oc.Outcome} |
+  {Nt.Program.run(f0, Rup.Source.program(~Tune.layout(), c), i, rs, Pages(m), oks) == Nt.End.wrong{} : Nt.End} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == End.outcome(Nt.Program.run(f0, Rup.Source.program(~Tune.layout(), c), i, rs, Pages(m), oks)) : Oc.Outcome} |
     {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.not_done{} : Oc.Outcome} |
     {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
     {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}
@@ -141,7 +142,7 @@ law a_run_ends_when_its_program_does:
   for +ds: List<&2, Nat>
   for +most: U32
   for +w: List<&2, Word(8n)>
-  for valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  for valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}
   for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
   for +n: Nat
   for +i: List<&2, Word(8n)>
@@ -154,8 +155,8 @@ law a_run_ends_when_its_program_does:
   for +rounds: List<&2, Sv.Spirv.Round>
   for +order: List<&2, Nat>
   exs oks: List<&2, Bool>
-  for known: {End.is_known(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), oks)) == True{} : Bool}
-  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), oks)) : Oc.Outcome} |
+  for known: {End.is_known(Nt.Program.run(n, Rup.Source.program(~Tune.layout(), c), i, rs, Pages(m), oks)) == True{} : Bool}
+  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(~Tune.layout(), c), i, rs, Pages(m), oks)) : Oc.Outcome} |
     {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
     {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}
 
@@ -166,7 +167,7 @@ law a_run_ends_with_enough_memory:
   for +ds: List<&2, Nat>
   for +most: U32
   for +w: List<&2, Word(8n)>
-  for valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  for valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}
   for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
   for +n: Nat
   for +i: List<&2, Word(8n)>
@@ -174,13 +175,13 @@ law a_run_ends_with_enough_memory:
   for +m: Word(64n)
   for +k: Word(16n)
   for frames_fit: {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Source.bodies(c), 8n)))), Pages(m)) == True{} : Bool}
-  for known: {End.is_known(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), Nil{})) == True{} : Bool}
+  for known: {End.is_known(Nt.Program.run(n, Rup.Source.program(~Tune.layout(), c), i, rs, Pages(m), Nil{})) == True{} : Bool}
   exs f: Nat
   for +grows: List<&2, Maybe<&2, Nat>>
   for +rounds: List<&2, Sv.Spirv.Round>
   for +order: List<&2, Nat>
   for grants: {Sv.Spirv.grants(grows) == True{} : Bool}
-  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, rounds, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), Nil{})) : Oc.Outcome}
+  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, rounds, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(~Tune.layout(), c), i, rs, Pages(m), Nil{})) : Oc.Outcome}
 
 # LAW, in the subset: a run of a valid compiled SPIR-V program that is never wrong is never unsupported
 law a_run_is_in_the_subset:
@@ -188,12 +189,12 @@ law a_run_is_in_the_subset:
   for +ds: List<&2, Nat>
   for +most: U32
   for +w: List<&2, Word(8n)>
-  for valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  for valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}
   for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
   for +f: Nat
   for +i: List<&2, Word(8n)>
   for +rs: List<&2, List<&2, Word(8n)>>
   for +d: Sv.Spirv.Driver
   for safe: @+f0: Nat -> @+oks: List<&2, Bool> ->
-    {Nt.Program.run(f0, Rup.Source.program(c), i, rs, Pages(Sv.Spirv.Driver.pages(d)), oks) != Nt.End.wrong{} : Nt.End}
+    {Nt.Program.run(f0, Rup.Source.program(~Tune.layout(), c), i, rs, Pages(Sv.Spirv.Driver.pages(d)), oks) != Nt.End.wrong{} : Nt.End}
   {Sv.Spirv.run(f, w, i, rs, d) != Oc.Outcome.unsupported{} : Oc.Outcome}

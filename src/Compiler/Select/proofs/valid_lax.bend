@@ -10,6 +10,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Native/proofs/view.bend as Nv
 import ./valid.bend as V
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Numbers
 # -------
@@ -118,7 +119,7 @@ def fit.some(b: Bool, w: Nt.Wd, h: V.T(b)) -> V.T(Maybe.is_some(&2, Nt.Wd, Nt.Op
       h
 
 def wd.num(w: Nt.Wd, e: V.T(Wd.is_num(w)), g: Nums.fit(Wd.nums(w))) -> V.T(Nt.Wd.is_const(w)):
-  Nv.wd.at.f2(15n, 16n, Bool, w, u => Wd.is_num(u), _ => False{},
+  Nv.wd.at.f2(15n, Nu.n16(), Bool, w, u => Wd.is_num(u), _ => False{},
     u => b => V.T(b) -> Nums.fit(Wd.nums(u)) -> V.T(Nt.Wd.is_const(u)),
     +u => e0 => _ => K.ff(V.T(Nt.Wd.is_const(u)), e0),
     {==},

@@ -10,6 +10,7 @@ import ../../../../Shared/proofs/numop.bend as Q
 import ./blind.bend as Bl
 import ./view_wasm.bend as Vw
 import ../flo.bend as Fo
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Code() -> Data:
   List<&2, Sx.Wasm.Instr>
@@ -74,7 +75,7 @@ def at.wide(x: Sx.Wasm.Instr, +t: U32, h: {Bl.Is.at_wide(x) == True{} : Bool}) -
     a => o => c => g => at.wide.op(a, o, c, t, g))
 
 def at.tee(x: Sx.Wasm.Instr, +t: U32, h: {Bl.Is.at_tee(x, t) == True{} : Bool}) -> {x == Bl.Is.instr(Fo.Is.tee{}, t) : Sx.Wasm.Instr}:
-  Vw.Instr.at.b(17n, x, y => Bl.Is.at_tee(y, t), y => {y == Bl.Is.instr(Fo.Is.tee{}, t) : Sx.Wasm.Instr}, h, {==},
+  Vw.Instr.at.b(Nu.n17(), x, y => Bl.Is.at_tee(y, t), y => {y == Bl.Is.instr(Fo.Is.tee{}, t) : Sx.Wasm.Instr}, h, {==},
     u => g => Equal.cong(U32, Sx.Wasm.Instr, q => Sx.Wasm.Instr.local_tee{q}, u, t, Q.eq.of(u, t, g)))
 
 def at.get(x: Sx.Wasm.Instr, +t: U32, h: {Bl.Is.at_get(x, t) == True{} : Bool}) -> {x == Bl.Is.instr(Fo.Is.get{}, t) : Sx.Wasm.Instr}:
@@ -84,7 +85,7 @@ def at.get(x: Sx.Wasm.Instr, +t: U32, h: {Bl.Is.at_get(x, t) == True{} : Bool}) 
 def at.num(x: Sx.Wasm.Instr, +t: U32, +hi: U32, +lo: U32, h: {Bl.Is.at_num(x, hi, lo) == True{} : Bool}) -> {x == Bl.Is.instr(Fo.Is.num{hi, lo}, t) : Sx.Wasm.Instr}:
   Vw.Instr.at.b(0n, x, y => Bl.Is.at_num(y, hi, lo), y => {y == Bl.Is.instr(Fo.Is.num{hi, lo}, t) : Sx.Wasm.Instr}, h, {==},
     v => g => Vw.Val.at.b(1n, v, v2 => Bl.Is.at_num(Sx.Wasm.Instr.const{v2}, hi, lo), v2 => {Sx.Wasm.Instr.const{v2} == Bl.Is.instr(Fo.Is.num{hi, lo}, t) : Sx.Wasm.Instr}, g, {==},
-      w => g2 => Equal.cong(Word(64n), Sx.Wasm.Instr, q => Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{q}}, w, H.W64(hi, lo), W.eq.word(64n, w, H.W64(hi, lo), W.is_eq.cmp(Word.cmp(64n, w, H.W64(hi, lo)), g2)))))
+      w => g2 => Equal.cong(Word(Nu.n64()), Sx.Wasm.Instr, q => Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{q}}, w, H.W64(hi, lo), W.eq.word(Nu.n64(), w, H.W64(hi, lo), W.is_eq.cmp(Word.cmp(Nu.n64(), w, H.W64(hi, lo)), g2)))))
 
 def at.and.op(+a: Sx.Wasm.Numtype, o: Sx.Wasm.Binop, +t: U32, h: {Bl.Is.at_and(Sx.Wasm.Instr.binop{a, o}) == True{} : Bool}) -> {Sx.Wasm.Instr.binop{a, o} == Bl.Is.instr(Fo.Is.and{}, t) : Sx.Wasm.Instr}:
   match o:

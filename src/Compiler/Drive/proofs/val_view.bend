@@ -15,6 +15,7 @@ import ./val_kit.bend as K
 import ./val_num.bend as N
 import ./val_fields.bend as F
 import ./val_den.bend as V
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Constructors
 # ------------
@@ -30,7 +31,7 @@ def S.val.view(E, v, x, h):
         (D.K.one(D.K.nat(n)), {==}, K.and.i(Ks.Val.is_term(D.K.nat(n)), True{}, V.nat.term(n), {==}), {==}))
     case Fl.Val.u32{U32{+w}}:
       K.is.use(D.K.u32(U32{w}), z => S.View.is(Fl.Val.view(Fl.Val.u32{U32{w}}), E, z), x, h,
-        (D.K.one(D.K.word(32n, w)), {==}, K.and.i(Ks.Val.is_term(D.K.word(32n, w)), True{}, V.word.term(32n, w), {==}), {==}))
+        (D.K.one(D.K.word(Nu.n32(), w)), {==}, K.and.i(Ks.Val.is_term(D.K.word(Nu.n32(), w)), True{}, V.word.term(Nu.n32(), w), {==}), {==}))
     case Fl.Val.word{0n, WNil{}}:
       K.is.use(D.K.word(0n, WNil{}), z => S.View.is(Fl.Val.view(Fl.Val.word{0n, WNil{}}), E, z), x, h, (Cd.Val.nil{}, {==}, {==}, {==}))
     case Fl.Val.word{1n+(+n), WCon{+b, +w}}:
@@ -72,7 +73,7 @@ def view.back(v: Fl.Val, +E: D.Env) -> Back(Fl.Val.view(v), E, v):
     case Fl.Val.nat{1n+(+n)}:
       xs => g => t => K.is.use(D.K.one(D.K.nat(n)), z => S.Is(E, Fl.Val.nat{1n+n}, D.K.ctor(Nt.Name.succ(), z)), xs, g, {==})
     case Fl.Val.u32{U32{+w}}:
-      xs => g => t => K.is.use(D.K.one(D.K.word(32n, w)), z => S.Is(E, Fl.Val.u32{U32{w}}, D.K.ctor(Nt.Name.u32(), z)), xs, g, {==})
+      xs => g => t => K.is.use(D.K.one(D.K.word(Nu.n32(), w)), z => S.Is(E, Fl.Val.u32{U32{w}}, D.K.ctor(Nt.Name.u32(), z)), xs, g, {==})
     case Fl.Val.word{0n, WNil{}}:
       xs => g => t => K.is.use(Cd.Val.nil{}, z => S.Is(E, Fl.Val.word{0n, WNil{}}, D.K.ctor(Pg.Program.name.wnil(), z)), xs, g, {==})
     case Fl.Val.word{1n+(+n), WCon{+b, +w}}:

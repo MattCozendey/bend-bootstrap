@@ -24,12 +24,13 @@ import ./arr_state.bend as As
 import ./gc_inv.bend as In
 import ./gc_fits.bend as Ft
 import ./arr_ops.bend as Ao
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Words
 # -----
 
 def no.of(w: Nt.Wd, +p: {Sp.Wd.is_plain(w) == True{} : Bool}, h: {Sp.Wd.is_arr(w) == False{} : Bool}) -> Mk.No.arr(w):
-  Nv.wd.at.f(17n, Maybe<&2, Bool>, w,
+  Nv.wd.at.f(Nu.n17(), Maybe<&2, Bool>, w,
     u => Bool.pick(Maybe<&2, Bool>, Sp.Wd.is_plain(u), Nt.Test.run(Nt.Test.arr{}, u, Nt.Wd.none{}), Some{False{}}),
     _ => Some{False{}},
     u => r => {Sp.Wd.is_plain(u) == True{} : Bool} -> {Sp.Wd.is_arr(u) == False{} : Bool} -> {Bool.pick(Maybe<&2, Bool>, Sp.Wd.is_plain(u), Nt.Test.run(Nt.Test.arr{}, u, Nt.Wd.none{}), Some{False{}}) == r : Maybe<&2, Bool>} -> Mk.No.arr(u),
@@ -45,7 +46,7 @@ def Got.arr(x: Maybe<&2, Bool>) -> Bool:
       False{}
 
 def arr.not(w: Nt.Wd, h: Mk.No.arr(w)) -> {Sp.Wd.is_arr(w) == False{} : Bool}:
-  Nv.wd.at.f(17n, Bool, w, u => Sp.Wd.is_arr(u), _ => False{},
+  Nv.wd.at.f(Nu.n17(), Bool, w, u => Sp.Wd.is_arr(u), _ => False{},
     u => r => Mk.No.arr(u) -> {r == False{} : Bool},
     +_ => _ => {==}, {==},
     +_ => +_ => +_ => +_ => h0 => Equal.cong(Maybe<&2, Bool>, Bool, x => Got.arr(x), Some{True{}}, Some{False{}}, h0))(h)

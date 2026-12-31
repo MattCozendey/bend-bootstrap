@@ -32,6 +32,7 @@ import ./sim_row.bend as Sw
 import ./sim_flat.bend as Sf
 import ./sim_funs.bend as Sd
 import ./sim_array.bend as Sy
+import ../../../Shared/proofs/nums.bend as Nms
 
 # Heaps
 # -----
@@ -57,15 +58,15 @@ def after.more(+a: Nat, h: Ss.Here, k: Ss.Here, i: Ss.Here, one: Ss.Here.after(0
 
 # enough steps for a function of arrays, less 3
 def Few(+x: Ss.Fix) -> Nat:
-  Nat.add(61n, Ss.Far(x))
+  Nat.add(Nms.n61(), Ss.Far(x))
 
 def Enough(+x: Ss.Fix) -> Nat:
   Gc.Steps(Ss.Fix.max(x))
 
-def few.most(+m: Nat) -> Gc.Le(Nat.add(m, Nat.add(m, 8n)), Nat.add(2n, Nat.add(61n, Nat.double(Nat.double(m))))):
-  %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(Nat.add(m, Nat.add(m, 8n)), Nat.add(2n, Nat.add(61n, Nat.double(_))))
-  %Equal.sym(Nat, Nat.double(Nat.add(m, m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), Nu.double.add(Nat.add(m, m))) : Gc.Le(Nat.add(m, Nat.add(m, 8n)), Nat.add(2n, Nat.add(61n, _)))
-  L.lin([m], L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.P{L.C{2n}, L.P{L.C{61n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}}, Nil{}, Unit{}, {==})
+def few.most(+m: Nat) -> Gc.Le(Nat.add(m, Nat.add(m, 8n)), Nat.add(2n, Nat.add(Nms.n61(), Nat.double(Nat.double(m))))):
+  %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(Nat.add(m, Nat.add(m, 8n)), Nat.add(2n, Nat.add(Nms.n61(), Nat.double(_))))
+  %Equal.sym(Nat, Nat.double(Nat.add(m, m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), Nu.double.add(Nat.add(m, m))) : Gc.Le(Nat.add(m, Nat.add(m, 8n)), Nat.add(2n, Nat.add(Nms.n61(), _)))
+  L.lin([m], L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.P{L.C{2n}, L.P{L.C{Nms.n61()}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}}, Nil{}, Unit{}, {==})
 
 def few.steps(+x: Ss.Fix) -> Gc.Le(Ac.Steps(Ss.Fix.max(x)), 2n+Few(x)):
   few.most(Nat.mul(Ss.Fix.max(x), Nt.Page.words()))
@@ -469,7 +470,7 @@ def Here.hp(h: Ss.Here) -> Nat:
 
 # the 16 words past the room for a row are those of h in the memory after r
 def Stays(+h: Ss.Here, +r: Nt.Res) -> Data:
-  {Hp.Mem.words(16n, Res.mem(r), Nat.add(8n, Here.hp(h))) == Hp.Mem.words(16n, Sf.Here.mem(h), Nat.add(8n, Here.hp(h))) : List<&2, Nt.Wd>}
+  {Hp.Mem.words(Nms.n16(), Res.mem(r), Nat.add(8n, Here.hp(h))) == Hp.Mem.words(Nms.n16(), Sf.Here.mem(h), Nat.add(8n, Here.hp(h))) : List<&2, Nt.Wd>}
 
 def cell.if.mem(ok: Bool, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +hp: Nat, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +w: Nt.Wd, +u: Nt.State, e: {Nt.State.cell.if(ok, t, ws, hp, m, gs, pages, max, oks) == Nt.Made{w, u} : Nt.Made}) -> {State.mem(u) == Nt.Mem.put(ws, m, hp) : List<&2, Nt.Wd>}:
   match ok:
@@ -486,8 +487,8 @@ def cell.mem(h: Ss.Here, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +w: Nt.Wd, +u: Nt.St
 
 def stays.cell(+h: Ss.Here, +t: Nt.Cell, +v: List<&2, Nt.Wd>, +few: Gc.Le(Nv.Wds.length(v), Sl.Row.most()), +w: Nt.Wd, +u: Nt.State, c: {Nt.State.cell(Ss.Here.state(h), t, v) == Nt.Made{w, u} : Nt.Made}) -> Stays(h, Nt.Res.ret{w, u}):
   +a = Nat.add(8n, Here.hp(h))
-  %Equal.sym(List<&2, Nt.Wd>, State.mem(u), Nt.Mem.put(v, Sf.Here.mem(h), Here.hp(h)), cell.mem(h, t, v, w, u, c)) : {Hp.Mem.words(16n, _, a) == Hp.Mem.words(16n, Sf.Here.mem(h), a) : List<&2, Nt.Wd>}
-  M.put.high(v, 16n, Sf.Here.mem(h), Here.hp(h), a, Sw.le.right(Nv.Wds.length(v), Sl.Row.most(), Here.hp(h), few))
+  %Equal.sym(List<&2, Nt.Wd>, State.mem(u), Nt.Mem.put(v, Sf.Here.mem(h), Here.hp(h)), cell.mem(h, t, v, w, u, c)) : {Hp.Mem.words(Nms.n16(), _, a) == Hp.Mem.words(Nms.n16(), Sf.Here.mem(h), a) : List<&2, Nt.Wd>}
+  M.put.high(v, Nms.n16(), Sf.Here.mem(h), Here.hp(h), a, Sw.le.right(Nv.Wds.length(v), Sl.Row.most(), Here.hp(h), few))
 
 def stays.self(h: Ss.Here, +w: Nt.Wd) -> Stays(h, Nt.Res.ret{w, Ss.Here.state(h)}):
   match h:

@@ -1,11 +1,12 @@
 # Calls: a def with fewer arguments than it takes at once
 # =======================================================
 #
-# With at most Fc.Term.lams(v) arguments, K's walk of the def's body v passes only λs
+# With at most Fc.Term.lams(v) arguments, K's walk of the def's body v passes only Î»s
 # that take any value, and then waits for the next argument. So the call gives the def
 # on these arguments, and it looked into none of them (few).
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Book/impl.bend as Bk
 import ../../../Book/proofs/view_term.bend as Tv
 import ../../../Eval/impl.bend as El
@@ -25,6 +26,7 @@ import ./den.bend as D
 import ./call_on.bend as O
 import ./call_defs.bend as Df
 import ../../Build/proofs/whole.bend as Bw
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Runs
 # ----
@@ -94,7 +96,7 @@ def con.hd(+d: Bool, -e: Bool, -xs: List<&2, Bool>, -ys: List<&2, Bool>, h: {Con
 def con.tl(-d: Bool, -e: Bool, -xs: List<&2, Bool>, -ys: List<&2, Bool>, h: {Con{d, xs} == Con{e, ys} : List<&2, Bool>}) -> {xs == ys : List<&2, Bool>}:
   Equal.cong(List<&2, Bool>, List<&2, Bool>, z => tl(z), Con{d, xs}, Con{e, ys}, h)
 
-# what the flags of a λ say
+# what the flags of a Î» say
 def lam.fl(m: Maybe<&2, List<&2, Bool>>, +d: Bool, -e: Bool, -es: List<&2, Bool>, h: {Fc.Flags.lam(d, m) == Some{Con{e, es}} : Maybe<&2, List<&2, Bool>>}) -> K.P2({d == e : Bool}, {m == Some{es} : Maybe<&2, List<&2, Bool>>}):
   match m:
     case Some{+xs}:
@@ -227,7 +229,7 @@ def more.step(fd: Bool, +dead: Bool, +s: List<&2, Bool>, +c: Cd.Code, +k: List<&
     case True{}: (1n, {==})
     case False{}: (1n, {==})
 
-# a λ takes the first argument x of those that are left
+# a Î» takes the first argument x of those that are left
 def lam.step(o: Nv.Out, +fd: Bool, +q: Bk.Quan, +k: List<&2, Word(8n)>, +kd: List<&2, Cd.Def>, +Z: Cd.Val, +vs: Cd.Val, +x: Cd.Val, +r: Cd.Val, +fs: List<&2, Cd.Frame>, hq: {N.fits(q, x) == True{} : Bool}) ->
   Runs(kd, At(fd, Nv.Lam.out(Some{k}, Nil{}, q, o), Z, vs, N.ar(Cd.Quan.is_dead(q), x, r), fs), At(fd, o, Z, Cd.Val.con{x, vs}, r, fs)):
   match o:
@@ -255,7 +257,7 @@ def fits.any(q: Bk.Quan, -x: Cd.Val, h: {is_two(q) == False{} : Bool}) -> {N.fit
     case Bk.Quan.Q1{}: {==}
     case Bk.Quan.Q2{}: K.ft({Cd.Val.is_data(x) == True{} : Bool}, h)
 
-# n arguments fit after the λ of q and b
+# n arguments fit after the Î» of q and b
 def More(-q: Bk.Quan, -b: Bk.Term, -n: Nat) -> Data:
   K.P2({is_two(q) == False{} : Bool}, K.P2({takes(b) == True{} : Bool}, {Nat.is_le(n, Fc.Term.lams(b)) == True{} : Bool}))
 
@@ -307,13 +309,13 @@ def lams.ok(b: Bk.Term, -q: Bk.Quan, +n: Nat, eq: {is_two(q) == False{} : Bool},
 def lams.s(q: Bk.Quan, +b: Bk.Term, +n: Nat, h: {Nat.is_le(1n+n, Fc.Term.lams(Bk.Term.Lam{q, b})) == True{} : Bool}) -> More(q, b, n):
   match q:
     case Bk.Quan.Q0{}:
-      +eb = Tv.term.at.f(19n, Data, b, u => {Fc.Term.lams(Bk.Term.Lam{Bk.Quan.Q0{}, u}) == lams.not2(u) : Nat}, u => {lams.not2(u) == lams.not2(u) : Nat}, _ => R => R, _ => {==}, {==}, Unit{})
+      +eb = Tv.term.at.f(Nu.n19(), Data, b, u => {Fc.Term.lams(Bk.Term.Lam{Bk.Quan.Q0{}, u}) == lams.not2(u) : Nat}, u => {lams.not2(u) == lams.not2(u) : Nat}, _ => R => R, _ => {==}, {==}, Unit{})
       lams.ok(b, Bk.Quan.Q0{}, n, {==}, (%eb : {Nat.is_le(1n+n, _) == True{} : Bool}; h))
     case Bk.Quan.Q1{}:
-      +eb = Tv.term.at.f(19n, Data, b, u => {Fc.Term.lams(Bk.Term.Lam{Bk.Quan.Q1{}, u}) == lams.not2(u) : Nat}, u => {lams.not2(u) == lams.not2(u) : Nat}, _ => R => R, _ => {==}, {==}, Unit{})
+      +eb = Tv.term.at.f(Nu.n19(), Data, b, u => {Fc.Term.lams(Bk.Term.Lam{Bk.Quan.Q1{}, u}) == lams.not2(u) : Nat}, u => {lams.not2(u) == lams.not2(u) : Nat}, _ => R => R, _ => {==}, {==}, Unit{})
       lams.ok(b, Bk.Quan.Q1{}, n, {==}, (%eb : {Nat.is_le(1n+n, _) == True{} : Bool}; h))
     case Bk.Quan.Q2{}:
-      +eb = Tv.term.at.f(19n, Data, b, u => {Fc.Term.lams(Bk.Term.Lam{Bk.Quan.Q2{}, u}) == 0n : Nat}, _ => {0n == 0n : Nat}, _ => R => R, _ => {==}, {==}, Unit{})
+      +eb = Tv.term.at.f(Nu.n19(), Data, b, u => {Fc.Term.lams(Bk.Term.Lam{Bk.Quan.Q2{}, u}) == 0n : Nat}, _ => {0n == 0n : Nat}, _ => R => R, _ => {==}, {==}, Unit{})
       le.zero(More(Bk.Quan.Q2{}, b, n), n, (%eb : {Nat.is_le(1n+n, _) == True{} : Bool}; h))
 
 # K's walk of the node u with the list r of arguments, which has the flags ds; e: the
@@ -374,7 +376,7 @@ def first.some(+xs: List<&2, Bool>, +dq: Bool, -d: Bool, +pr: List<&2, Bool>, +e
   (+fs, g) = h
   (hd, (fs, Equal.cong(List<&2, Bool>, Maybe<&2, List<&2, Bool>>, z => Some{z}, xs, app(pr, Con{e, fs}), g)))
 
-# the first flag of the body λ b, and those after it, of which m are the ones of b
+# the first flag of the body Î» b, and those after it, of which m are the ones of b
 def first.fl(m: Maybe<&2, List<&2, Bool>>, +dq: Bool, +d: Bool, +pr: List<&2, Bool>, +e: Bool, +es: List<&2, Bool>, +h: {Fc.Flags.first(dq, Fc.Flags.lam(dq, m)) == Con{d, app(pr, Con{e, es})} : List<&2, Bool>}) ->
   K.P2({dq == d : Bool}, Sigma<&2, &2, List<&2, Bool>, fs => {m == Some{app(pr, Con{e, fs})} : Maybe<&2, List<&2, Bool>>}>):
   match m:
@@ -495,14 +497,14 @@ def few.if(t: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, 
     case False{}:
       K.ff(O.Gets(Bw.Book.made(ds), Cd.Step.call(Cd.Def.find(Bw.Book.made(ds), k), xs, kf), Cd.Val.pap{k, e, xs}, kf), Equal.cong(List<&2, Bool>, Bool, z => is_con(z), Nil{}, Con{d, app(pr, Con{e, es})}, ha))
 
-def few.found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +d: Bool, +pr: List<&2, Bool>, +e: Bool, +es: List<&2, Bool>, +ha: {Info.flags(i) == Con{d, app(pr, Con{e, es})} : List<&2, Bool>},
+def few.found(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +d: Bool, +pr: List<&2, Bool>, +e: Bool, +es: List<&2, Bool>, +ha: {Info.flags(i) == Con{d, app(pr, Con{e, es})} : List<&2, Bool>},
   +hw: {Nat.is_lt(len(pr), Info.few(i)) == True{} : Bool}, +xs: Cd.Val, +hx: Fits(Con{d, pr}, xs), +kf: List<&2, Cd.Frame>, f: Df.Found<ds, k>) -> O.Gets(Bw.Book.made(ds), Cd.Step.call(Cd.Def.find(Bw.Book.made(ds), k), xs, kf), Cd.Val.pap{k, e, xs}, kf):
   match f:
     case Df.Found.none{_, g}:
-      Df.info.no(O.Gets(Bw.Book.made(ds), Cd.Step.call(Cd.Def.find(Bw.Book.made(ds), k), xs, kf), Cd.Val.pap{k, e, xs}, kf), i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), None{}, g), h))
+      Df.info.no(O.Gets(Bw.Book.made(ds), Cd.Step.call(Cd.Def.find(Bw.Book.made(ds), k), xs, kf), Cd.Val.pap{k, e, xs}, kf), i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), None{}, Df.info.lookup(~limits, ds, k, None{}, g)), h))
     case Df.Found.def{+v, +b, _, g}:
-      +j = Df.info(ds, k, v)
-      +ij = {Df.info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{j}, g), h)) : {j == i : Fc.Info}}
+      +j = Df.info(~limits, ds, k, v)
+      +ij = {Df.info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), Some{j}, Df.info.lookup(~limits, ds, k, Some{Df.core(k, v)}, g)), h)) : {j == i : Fc.Info}}
       few.if(Nv.Term.is_fun(v), ds, k, v, d, pr, e, es, xs, kf, b, {==},
         (%Equal.sym(Fc.Info, j, i, ij) : {Info.flags(_) == Con{d, app(pr, Con{e, es})} : List<&2, Bool>}; ha : {Info.flags(j) == Con{d, app(pr, Con{e, es})} : List<&2, Bool>}),
         (%Equal.sym(Fc.Info, j, i, ij) : {Nat.is_lt(len(pr), Info.few(_)) == True{} : Bool}; hw : {Nat.is_lt(len(pr), Info.few(j)) == True{} : Bool}), hx)
@@ -510,6 +512,6 @@ def few.found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D
 # FACT 1c: the call of the def k with the arguments xs, of the flags d and pr, gives k on
 # them, when there are at most as many as Build says, and k takes more: e says whether the
 # next one is dead
-def few(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +d: Bool, +pr: List<&2, Bool>, +e: Bool, +es: List<&2, Bool>, +ha: {Info.flags(i) == Con{d, app(pr, Con{e, es})} : List<&2, Bool>},
+def few(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +d: Bool, +pr: List<&2, Bool>, +e: Bool, +es: List<&2, Bool>, +ha: {Info.flags(i) == Con{d, app(pr, Con{e, es})} : List<&2, Bool>},
   +hw: {Nat.is_lt(len(pr), Info.few(i)) == True{} : Bool}, +xs: Cd.Val, +hx: Fits(Con{d, pr}, xs), +kf: List<&2, Cd.Frame>) -> O.Gets(Bw.Book.made(ds), Cd.Step.call(Cd.Def.find(Bw.Book.made(ds), k), xs, kf), Cd.Val.pap{k, e, xs}, kf):
-  few.found(ds, k, i, h, d, pr, e, es, ha, hw, xs, hx, kf, Df.found(ds, k))
+  few.found(~limits, ds, k, i, h, d, pr, e, es, ha, hw, xs, hx, kf, Df.found(ds, k))

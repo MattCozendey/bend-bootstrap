@@ -51,6 +51,7 @@ import ./tree_up.bend as Tup
 import ./tree_job.bend as Jb
 import ./tree_walk.bend as Td
 import ../../../Shared/proofs/double.bend as Dou
+import ../../../Shared/proofs/nums.bend as Nms
 
 # The code
 # --------
@@ -79,10 +80,10 @@ def Args(+w: Nt.Wd, +n: Nt.Wd, +i: Nat, +u: Nt.Wd) -> List<&2, Nt.Wd>:
   [w, n, u, Tn.Wn(i)]
 
 def Room() -> Nat:
-  144n
+  Nms.n144()
 
 def Job(+h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, +n: Nat, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat) -> Jb.Job:
-  Jb.Job{v, w, n, i, y, u, Nil{}, Nt.Wd.nil{}, 32n, q, h}
+  Jb.Job{v, w, n, i, y, u, Nil{}, Nt.Wd.nil{}, Nms.n32(), q, h}
 
 # The long way
 # ------------
@@ -92,7 +93,7 @@ def down(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, 
   +o = Fl.Val.write(v, n, i, y)
   +r = Ss.Helper.run(x, q, Rt.Rt.tree.down(), [w, Tn.Wn(n), Tn.Wn(i), u, Nt.Wd.nil{}], h)
   %Jb.plug.nil(o) : Ts.Finds(x, Room(), h, _, r)
-  Jb.finds.after(x, 0n, 133n, Room(), h, h, Tup.Plug.maybe(Nil{}, o), r, Sh.after.refl(h), {==}, Jb.down(x, fine, Job(h, v, w, n, i, y, u, q), ok))
+  Jb.finds.after(x, 0n, Nms.n133(), Room(), h, h, Tup.Plug.maybe(Nil{}, o), r, Sh.after.refl(h), {==}, Jb.down(x, fine, Job(h, v, w, n, i, y, u, q), ok))
 
 def cnt.is(u: U32) -> {Nt.Number.wd(Nt.Number.u32{u}) == Ts.Wu(u) : Nt.Wd}:
   match u:
@@ -224,7 +225,7 @@ def flat.hit(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk
   Ts.Finds(x, Room(), h, Fl.Val.write(W.Tr.val(t), W.Size(k), i, y), Tk.Run(x, 1n+q, Aw.Write.code(), Args(Nt.Wd.arr{p, s, k, uw}, aa, i, u), h)):
   +j = Job(h, W.Tr.val(t), Nt.Wd.arr{p, s, k, uw}, W.Size(k), i, y, u, q)
   +live = {Jb.ok.live(x, j, ok) : Ss.Here.live(x, h)}
-  +room = {Jb.room.le(h, 8n, 133n, {==}, Jb.ok.room(x, j, ok)) : Ss.Here.room(h, 8n)}
+  +room = {Jb.room.le(h, 8n, Nms.n133(), {==}, Jb.ok.room(x, j, ok)) : Ss.Here.room(h, 8n)}
   +fi = {Jb.ok.fi(x, j, ok) : W.Fits(i)}
   +st = Ss.Here.state(h)
   +fl = Nt.State.flat(st)
@@ -326,18 +327,18 @@ def view(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, 
 # ------------
 
 def Less(+m: Nat) -> Nat:
-  Nat.add(63n, Nat.double(Nat.double(m)))
+  Nat.add(Nms.n63(), Nat.double(Nat.double(m)))
 
 def four(+m: Nat) -> {Nat.double(Nat.double(m)) == Nat.add(Nat.add(m, m), Nat.add(m, m)) : Nat}:
   %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : {Nat.double(_) == Nat.add(Nat.add(m, m), Nat.add(m, m)) : Nat}
   Nu.double.add(Nat.add(m, m))
 
-def big(+m: Nat) -> Gc.Le(Nat.add(32n, 2n+Nat.add(m, Nat.add(m, 8n))), Less(m)):
-  %Equal.sym(Nat, Nat.double(Nat.double(m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), four(m)) : Gc.Le(Nat.add(32n, 2n+Nat.add(m, Nat.add(m, 8n))), Nat.add(63n, _))
-  L.lin([m], L.P{L.C{32n}, L.P{L.C{2n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}}}, L.P{L.C{63n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, Nil{}, Unit{}, {==})
+def big(+m: Nat) -> Gc.Le(Nat.add(Nms.n32(), 2n+Nat.add(m, Nat.add(m, 8n))), Less(m)):
+  %Equal.sym(Nat, Nat.double(Nat.double(m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), four(m)) : Gc.Le(Nat.add(Nms.n32(), 2n+Nat.add(m, Nat.add(m, 8n))), Nat.add(Nms.n63(), _))
+  L.lin([m], L.P{L.C{Nms.n32()}, L.P{L.C{2n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}}}, L.P{L.C{Nms.n63()}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, Nil{}, Unit{}, {==})
 
-def Lots(+m: Nat) -> Jb.Steps(32n, 0n, Less(m)):
-  L.lin([Nat.double(Nat.double(m))], L.C{64n}, L.P{L.C{1n}, L.P{L.C{63n}, L.V{0n}}}, Nil{}, Unit{}, {==})
+def Lots(+m: Nat) -> Jb.Steps(Nms.n32(), 0n, Less(m)):
+  L.lin([Nat.double(Nat.double(m))], L.C{Nms.n64()}, L.P{L.C{1n}, L.P{L.C{Nms.n63()}, L.V{0n}}}, Nil{}, Unit{}, {==})
 
 def all.args(+w: Nt.Wd, +a: U32, +b: U32, +u: Nt.Wd) -> {Args(w, Tn.Wn(U32.to_nat(a)), U32.to_nat(b), u) == [w, Ts.Wu(a), u, Ts.Wu(b)] : List<&2, Nt.Wd>}:
   %Ta.u.word(a) : {Args(w, Tn.Wn(U32.to_nat(a)), U32.to_nat(b), u) == [w, _, u, Ts.Wu(b)] : List<&2, Nt.Wd>}
@@ -351,4 +352,4 @@ def Ts.write(x, fine, h, live, room, v, term, good, a, b, y, termy, goody, w, ho
   Tu.later(x, Room(), h, Fl.Val.write(v, k, i, y), n, Sl.Rt.tree.put(), [w, Ts.Wu(a), u, Ts.Wu(b)],
     (%all.args(w, a, b, u) : Ts.Finds(x, Room(), h, Fl.Val.write(v, k, i, y), Ss.Helper.run(x, Nd.Enough(x), Sl.Rt.tree.put(), _, h));
       Tk.fun(r => Ts.Finds(x, Room(), h, Fl.Val.write(v, k, i, y), r), x, 1n+Less(m), Sl.Rt.tree.put(), 4n, Code(), Args(w, Tn.Wn(k), i, u), h, Tk.put.found(x), {==},
-        view(x, fine, h, v, w, k, i, y, u, Less(m), (live, (holds, (holdsy, (Rl.nil.holds(h), ((term, good), ((termy, goody), (Unit{}, (Dou.fits.u32(a), (Dou.fits.u32(a), (Dou.fits.u32(b), (Lots(m), (big(m), Jb.room.le(h, 133n, Room(), {==}, room))))))))))))), good, Tv.view(x, h, live, v, term, good, w, holds)))))
+        view(x, fine, h, v, w, k, i, y, u, Less(m), (live, (holds, (holdsy, (Rl.nil.holds(h), ((term, good), ((termy, goody), (Unit{}, (Dou.fits.u32(a), (Dou.fits.u32(a), (Dou.fits.u32(b), (Lots(m), (big(m), Jb.room.le(h, Nms.n133(), Room(), {==}, room))))))))))))), good, Tv.view(x, h, live, v, term, good, w, holds)))))

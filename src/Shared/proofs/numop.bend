@@ -12,6 +12,7 @@ import ./kit.bend as K
 import ./word.bend as W
 import ./half.bend as H
 import ./num.bend as N
+import ./nums.bend as Nu
 
 # Order
 # -----
@@ -116,7 +117,7 @@ def eq.of(a: U32, b: U32, h: {U32.is_eq(a, b) == True{} : Bool}) -> {a == b : U3
 def eq.same(a: U32) -> {U32.is_eq(a, a) == True{} : Bool}:
   match a:
     case U32{+x}:
-      %Equal.sym(Cmp, Word.cmp(32n, x, x), EQ{}, W.cmp.same(32n, x)) : {Cmp.is_eq(_) == True{} : Bool}
+      %Equal.sym(Cmp, Word.cmp(Nu.n32(), x, x), EQ{}, W.cmp.same(Nu.n32(), x)) : {Cmp.is_eq(_) == True{} : Bool}
       {==}
 
 def nle(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_lt(b, a) == False{} : Bool}:
@@ -145,61 +146,61 @@ def neq.sym(a: Nat, b: Nat) -> {Nat.is_eq(a, b) == Nat.is_eq(b, a) : Bool}:
 def lt.trans(a: U32, b: U32, c: U32, h: {U32.is_lt(a, b) == True{} : Bool}, g: {U32.is_lt(b, c) == True{} : Bool}) -> {U32.is_lt(a, c) == True{} : Bool}:
   match a b c:
     case U32{+x} U32{+y} U32{+z}:
-      %Equal.sym(Cmp, Word.cmp(32n, x, z), Nat.cmp(N.to(32n, x), N.to(32n, z)), cmp.to(32n, x, z)) : {Cmp.is_lt(_) == True{} : Bool}
-      K.lt.le.lt(N.to(32n, x), N.to(32n, y), N.to(32n, z), (%cmp.to(32n, x, y) : {Cmp.is_lt(_) == True{} : Bool}; h : {Nat.is_lt(N.to(32n, x), N.to(32n, y)) == True{} : Bool}),
-        K.lt.weak(N.to(32n, y), N.to(32n, z), (%cmp.to(32n, y, z) : {Cmp.is_lt(_) == True{} : Bool}; g : {Nat.is_lt(N.to(32n, y), N.to(32n, z)) == True{} : Bool})))
+      %Equal.sym(Cmp, Word.cmp(Nu.n32(), x, z), Nat.cmp(N.to(Nu.n32(), x), N.to(Nu.n32(), z)), cmp.to(Nu.n32(), x, z)) : {Cmp.is_lt(_) == True{} : Bool}
+      K.lt.le.lt(N.to(Nu.n32(), x), N.to(Nu.n32(), y), N.to(Nu.n32(), z), (%cmp.to(Nu.n32(), x, y) : {Cmp.is_lt(_) == True{} : Bool}; h : {Nat.is_lt(N.to(Nu.n32(), x), N.to(Nu.n32(), y)) == True{} : Bool}),
+        K.lt.weak(N.to(Nu.n32(), y), N.to(Nu.n32(), z), (%cmp.to(Nu.n32(), y, z) : {Cmp.is_lt(_) == True{} : Bool}; g : {Nat.is_lt(N.to(Nu.n32(), y), N.to(Nu.n32(), z)) == True{} : Bool})))
 
 def le.lt.trans(a: U32, b: U32, c: U32, h: {U32.is_le(a, b) == True{} : Bool}, g: {U32.is_lt(b, c) == True{} : Bool}) -> {U32.is_lt(a, c) == True{} : Bool}:
   match a b c:
     case U32{+x} U32{+y} U32{+z}:
-      %Equal.sym(Cmp, Word.cmp(32n, x, z), Nat.cmp(N.to(32n, x), N.to(32n, z)), cmp.to(32n, x, z)) : {Cmp.is_lt(_) == True{} : Bool}
-      K.le.lt(N.to(32n, x), N.to(32n, z), K.le.trans(1n+N.to(32n, x), 1n+N.to(32n, y), N.to(32n, z), (%cmp.to(32n, x, y) : {Cmp.is_le(_) == True{} : Bool}; h : {Nat.is_le(N.to(32n, x), N.to(32n, y)) == True{} : Bool}),
-        K.lt.le(N.to(32n, y), N.to(32n, z), (%cmp.to(32n, y, z) : {Cmp.is_lt(_) == True{} : Bool}; g : {Nat.is_lt(N.to(32n, y), N.to(32n, z)) == True{} : Bool}))))
+      %Equal.sym(Cmp, Word.cmp(Nu.n32(), x, z), Nat.cmp(N.to(Nu.n32(), x), N.to(Nu.n32(), z)), cmp.to(Nu.n32(), x, z)) : {Cmp.is_lt(_) == True{} : Bool}
+      K.le.lt(N.to(Nu.n32(), x), N.to(Nu.n32(), z), K.le.trans(1n+N.to(Nu.n32(), x), 1n+N.to(Nu.n32(), y), N.to(Nu.n32(), z), (%cmp.to(Nu.n32(), x, y) : {Cmp.is_le(_) == True{} : Bool}; h : {Nat.is_le(N.to(Nu.n32(), x), N.to(Nu.n32(), y)) == True{} : Bool}),
+        K.lt.le(N.to(Nu.n32(), y), N.to(Nu.n32(), z), (%cmp.to(Nu.n32(), y, z) : {Cmp.is_lt(_) == True{} : Bool}; g : {Nat.is_lt(N.to(Nu.n32(), y), N.to(Nu.n32(), z)) == True{} : Bool}))))
 
 def lt.le.trans(a: U32, b: U32, c: U32, h: {U32.is_lt(a, b) == True{} : Bool}, g: {U32.is_le(b, c) == True{} : Bool}) -> {U32.is_lt(a, c) == True{} : Bool}:
   match a b c:
     case U32{+x} U32{+y} U32{+z}:
-      %Equal.sym(Cmp, Word.cmp(32n, x, z), Nat.cmp(N.to(32n, x), N.to(32n, z)), cmp.to(32n, x, z)) : {Cmp.is_lt(_) == True{} : Bool}
-      K.lt.le.lt(N.to(32n, x), N.to(32n, y), N.to(32n, z), (%cmp.to(32n, x, y) : {Cmp.is_lt(_) == True{} : Bool}; h : {Nat.is_lt(N.to(32n, x), N.to(32n, y)) == True{} : Bool}),
-        (%cmp.to(32n, y, z) : {Cmp.is_le(_) == True{} : Bool}; g : {Nat.is_le(N.to(32n, y), N.to(32n, z)) == True{} : Bool}))
+      %Equal.sym(Cmp, Word.cmp(Nu.n32(), x, z), Nat.cmp(N.to(Nu.n32(), x), N.to(Nu.n32(), z)), cmp.to(Nu.n32(), x, z)) : {Cmp.is_lt(_) == True{} : Bool}
+      K.lt.le.lt(N.to(Nu.n32(), x), N.to(Nu.n32(), y), N.to(Nu.n32(), z), (%cmp.to(Nu.n32(), x, y) : {Cmp.is_lt(_) == True{} : Bool}; h : {Nat.is_lt(N.to(Nu.n32(), x), N.to(Nu.n32(), y)) == True{} : Bool}),
+        (%cmp.to(Nu.n32(), y, z) : {Cmp.is_le(_) == True{} : Bool}; g : {Nat.is_le(N.to(Nu.n32(), y), N.to(Nu.n32(), z)) == True{} : Bool}))
 
 def le.nat(a: U32, b: U32, h: {U32.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(U32.to_nat(a), U32.to_nat(b)) == True{} : Bool}:
   match a b:
     case U32{+x} U32{+y}:
-      %cmp.to(32n, x, y) : {Cmp.is_le(_) == True{} : Bool}
+      %cmp.to(Nu.n32(), x, y) : {Cmp.is_le(_) == True{} : Bool}
       h
 
 def lt.nat(a: U32, b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {Nat.is_lt(U32.to_nat(a), U32.to_nat(b)) == True{} : Bool}:
   match a b:
     case U32{+x} U32{+y}:
-      %cmp.to(32n, x, y) : {Cmp.is_lt(_) == True{} : Bool}
+      %cmp.to(Nu.n32(), x, y) : {Cmp.is_lt(_) == True{} : Bool}
       h
 
 # one is not less than the other
 def lt.not(a: U32, b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.is_lt(b, a) == False{} : Bool}:
   match a b:
     case U32{+x} U32{+y}:
-      %Equal.sym(Cmp, Word.cmp(32n, y, x), Nat.cmp(N.to(32n, y), N.to(32n, x)), cmp.to(32n, y, x)) : {Cmp.is_lt(_) == False{} : Bool}
-      nle(N.to(32n, x), N.to(32n, y), K.lt.weak(N.to(32n, x), N.to(32n, y), (%cmp.to(32n, x, y) : {Cmp.is_lt(_) == True{} : Bool}; h : {Nat.is_lt(N.to(32n, x), N.to(32n, y)) == True{} : Bool})))
+      %Equal.sym(Cmp, Word.cmp(Nu.n32(), y, x), Nat.cmp(N.to(Nu.n32(), y), N.to(Nu.n32(), x)), cmp.to(Nu.n32(), y, x)) : {Cmp.is_lt(_) == False{} : Bool}
+      nle(N.to(Nu.n32(), x), N.to(Nu.n32(), y), K.lt.weak(N.to(Nu.n32(), x), N.to(Nu.n32(), y), (%cmp.to(Nu.n32(), x, y) : {Cmp.is_lt(_) == True{} : Bool}; h : {Nat.is_lt(N.to(Nu.n32(), x), N.to(Nu.n32(), y)) == True{} : Bool})))
 
 def le.not(a: U32, b: U32, h: {U32.is_le(a, b) == True{} : Bool}) -> {U32.is_lt(b, a) == False{} : Bool}:
   match a b:
     case U32{+x} U32{+y}:
-      %Equal.sym(Cmp, Word.cmp(32n, y, x), Nat.cmp(N.to(32n, y), N.to(32n, x)), cmp.to(32n, y, x)) : {Cmp.is_lt(_) == False{} : Bool}
-      nle(N.to(32n, x), N.to(32n, y), (%cmp.to(32n, x, y) : {Cmp.is_le(_) == True{} : Bool}; h : {Nat.is_le(N.to(32n, x), N.to(32n, y)) == True{} : Bool}))
+      %Equal.sym(Cmp, Word.cmp(Nu.n32(), y, x), Nat.cmp(N.to(Nu.n32(), y), N.to(Nu.n32(), x)), cmp.to(Nu.n32(), y, x)) : {Cmp.is_lt(_) == False{} : Bool}
+      nle(N.to(Nu.n32(), x), N.to(Nu.n32(), y), (%cmp.to(Nu.n32(), x, y) : {Cmp.is_le(_) == True{} : Bool}; h : {Nat.is_le(N.to(Nu.n32(), x), N.to(Nu.n32(), y)) == True{} : Bool}))
 
 def lt.ne(a: U32, b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.is_eq(a, b) == False{} : Bool}:
   match a b:
     case U32{+x} U32{+y}:
-      %Equal.sym(Cmp, Word.cmp(32n, x, y), Nat.cmp(N.to(32n, x), N.to(32n, y)), cmp.to(32n, x, y)) : {Cmp.is_eq(_) == False{} : Bool}
-      K.lt.ne(N.to(32n, x), N.to(32n, y), (%cmp.to(32n, x, y) : {Cmp.is_lt(_) == True{} : Bool}; h : {Nat.is_lt(N.to(32n, x), N.to(32n, y)) == True{} : Bool}))
+      %Equal.sym(Cmp, Word.cmp(Nu.n32(), x, y), Nat.cmp(N.to(Nu.n32(), x), N.to(Nu.n32(), y)), cmp.to(Nu.n32(), x, y)) : {Cmp.is_eq(_) == False{} : Bool}
+      K.lt.ne(N.to(Nu.n32(), x), N.to(Nu.n32(), y), (%cmp.to(Nu.n32(), x, y) : {Cmp.is_lt(_) == True{} : Bool}; h : {Nat.is_lt(N.to(Nu.n32(), x), N.to(Nu.n32(), y)) == True{} : Bool}))
 
 def eq.sym(a: U32, b: U32, c: Bool, h: {U32.is_eq(a, b) == c : Bool}) -> {U32.is_eq(b, a) == c : Bool}:
   match a b:
     case U32{+x} U32{+y}:
-      %Equal.sym(Cmp, Word.cmp(32n, y, x), Nat.cmp(N.to(32n, y), N.to(32n, x)), cmp.to(32n, y, x)) : {Cmp.is_eq(_) == c : Bool}
-      %Equal.sym(Bool, Nat.is_eq(N.to(32n, y), N.to(32n, x)), Nat.is_eq(N.to(32n, x), N.to(32n, y)), neq.sym(N.to(32n, y), N.to(32n, x))) : {_ == c : Bool}
-      (%cmp.to(32n, x, y) : {Cmp.is_eq(_) == c : Bool}; h : {Nat.is_eq(N.to(32n, x), N.to(32n, y)) == c : Bool})
+      %Equal.sym(Cmp, Word.cmp(Nu.n32(), y, x), Nat.cmp(N.to(Nu.n32(), y), N.to(Nu.n32(), x)), cmp.to(Nu.n32(), y, x)) : {Cmp.is_eq(_) == c : Bool}
+      %Equal.sym(Bool, Nat.is_eq(N.to(Nu.n32(), y), N.to(Nu.n32(), x)), Nat.is_eq(N.to(Nu.n32(), x), N.to(Nu.n32(), y)), neq.sym(N.to(Nu.n32(), y), N.to(Nu.n32(), x))) : {_ == c : Bool}
+      (%cmp.to(Nu.n32(), x, y) : {Cmp.is_eq(_) == c : Bool}; h : {Nat.is_eq(N.to(Nu.n32(), x), N.to(Nu.n32(), y)) == c : Bool})
 
 # the bits of a double
 def from.double(n: Nat, +w: Nat) -> {N.from(1n+w, Nat.double(n)) == WCon{False{}, N.from(w, n)} : Word(1n+w)}:
@@ -288,10 +289,10 @@ def u32.shl(k: Nat, +n: Nat) -> {U32.shln(U32.from_nat(n), k) == U32.from_nat(ti
       {==}
     case 1n++p:
       %times2.out(p, n) : {U32.shln(U32.from_nat(n), 1n+p) == U32.from_nat(_) : U32}
-      %Equal.sym(U32, U32.from_nat(Nat.double(times2(p, n))), U32{N.from(32n, Nat.double(times2(p, n)))}, N.u32.from(Nat.double(times2(p, n)))) : {U32.shl(U32.shln(U32.from_nat(n), p)) == _ : U32}
-      %shl.one(32n, times2(p, n)) : {U32.shl(U32.shln(U32.from_nat(n), p)) == U32{_} : U32}
-      Equal.cong(U32, U32, u => U32.shl(u), U32.shln(U32.from_nat(n), p), U32{N.from(32n, times2(p, n))},
-        Equal.trans(U32, U32.shln(U32.from_nat(n), p), U32.from_nat(times2(p, n)), U32{N.from(32n, times2(p, n))}, u32.shl(p, n), N.u32.from(times2(p, n))))
+      %Equal.sym(U32, U32.from_nat(Nat.double(times2(p, n))), U32{N.from(Nu.n32(), Nat.double(times2(p, n)))}, N.u32.from(Nat.double(times2(p, n)))) : {U32.shl(U32.shln(U32.from_nat(n), p)) == _ : U32}
+      %shl.one(Nu.n32(), times2(p, n)) : {U32.shl(U32.shln(U32.from_nat(n), p)) == U32{_} : U32}
+      Equal.cong(U32, U32, u => U32.shl(u), U32.shln(U32.from_nat(n), p), U32{N.from(Nu.n32(), times2(p, n))},
+        Equal.trans(U32, U32.shln(U32.from_nat(n), p), U32.from_nat(times2(p, n)), U32{N.from(Nu.n32(), times2(p, n))}, u32.shl(p, n), N.u32.from(times2(p, n))))
 
 # Halves
 # ------
@@ -447,9 +448,9 @@ def wide(+n: Nat, +h: {N.fits(32n, n) == True{} : Bool}) -> {H.W64(0, U32.from_n
   Equal.sym(Word(64n), Sd.Word.pad(32n, 32n, N.from(32n, n)), H.W64(0, U32{N.from(32n, n)}), H.extend_u(U32{N.from(32n, n)}))
 
 # the low half of a number
-def wide.lo(+n: Nat) -> {H.lo(N.from(64n, n)) == U32.from_nat(n) : U32}:
-  %Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)) : {H.lo(N.from(64n, n)) == _ : U32}
-  Equal.cong(Word(32n), U32, x => U32{x}, Sd.Word.low(32n, 32n, N.from(64n, n)), N.from(32n, n), N.low(n, 32n, 32n))
+def wide.lo(+n: Nat) -> {H.lo(N.from(Nu.n64(), n)) == U32.from_nat(n) : U32}:
+  %Equal.sym(U32, U32.from_nat(n), U32{N.from(Nu.n32(), n)}, N.u32.from(n)) : {H.lo(N.from(Nu.n64(), n)) == _ : U32}
+  Equal.cong(Word(Nu.n32()), U32, x => U32{x}, Sd.Word.low(Nu.n32(), Nu.n32(), N.from(Nu.n64(), n)), N.from(Nu.n32(), n), N.low(n, Nu.n32(), Nu.n32()))
 
 # The amount of a shift
 # ---------------------
@@ -492,10 +493,10 @@ def amount.go(m: Nat, w: Word(m), +n: Nat, +h: {Nat.is_lt(N.to(m, w), n) == True
       amount.step(n, 1n+Nat.double(N.to(p, t)), h)
 
 # a shift by a number k < 64
-def amount(+k: Nat, +h: {Nat.is_lt(k, 64n) == True{} : Bool}, +f: {N.fits(64n, k) == True{} : Bool}) -> {In.Int.mod_width(64n, N.from(64n, k)) == k : Nat}:
-  Equal.trans(Nat, In.Int.mod_width(64n, N.from(64n, k)), N.to(64n, N.from(64n, k)), k,
-    amount.go(64n, N.from(64n, k), 64n, (%Equal.sym(Nat, N.to(64n, N.from(64n, k)), k, N.fits.eq(64n, k, f)) : {Nat.is_lt(_, 64n) == True{} : Bool}; h : {Nat.is_lt(N.to(64n, N.from(64n, k)), 64n) == True{} : Bool})),
-    N.fits.eq(64n, k, f))
+def amount(+k: Nat, +h: {Nat.is_lt(k, Nu.n64()) == True{} : Bool}, +f: {N.fits(Nu.n64(), k) == True{} : Bool}) -> {In.Int.mod_width(Nu.n64(), N.from(Nu.n64(), k)) == k : Nat}:
+  Equal.trans(Nat, In.Int.mod_width(Nu.n64(), N.from(Nu.n64(), k)), N.to(Nu.n64(), N.from(Nu.n64(), k)), k,
+    amount.go(Nu.n64(), N.from(Nu.n64(), k), Nu.n64(), (%Equal.sym(Nat, N.to(Nu.n64(), N.from(Nu.n64(), k)), k, N.fits.eq(Nu.n64(), k, f)) : {Nat.is_lt(_, Nu.n64()) == True{} : Bool}; h : {Nat.is_lt(N.to(Nu.n64(), N.from(Nu.n64(), k)), Nu.n64()) == True{} : Bool})),
+    N.fits.eq(Nu.n64(), k, f))
 
 # Differences
 # -----------
@@ -503,9 +504,9 @@ def amount(+k: Nat, +h: {Nat.is_lt(k, 64n) == True{} : Bool}, +f: {N.fits(64n, k
 def sub.zero.eq(a: U32, b: U32, h: {U32.sub(a, b) == 0 : U32}) -> {a == b : U32}:
   match a b:
     case U32{+x} U32{+y}:
-      +d = Word.sub(32n, x, y)
-      Equal.cong(Word(32n), U32, w => U32{w}, x, y, Equal.trans(Word(32n), x, Word.adc(32n, d, y, False{}, False{}), y, Equal.sym(Word(32n), Word.adc(32n, d, y, False{}, False{}), x, N.sub.add(32n, x, y, True{})),
-        (%Equal.sym(Word(32n), d, Word.zero(32n), Equal.cong(U32, Word(32n), u => H.bits(u), U32{d}, 0, h)) : {Word.adc(32n, _, y, False{}, False{}) == y : Word(32n)}; N.zero.add(32n, y) : {Word.adc(32n, d, y, False{}, False{}) == y : Word(32n)})))
+      +d = Word.sub(Nu.n32(), x, y)
+      Equal.cong(Word(Nu.n32()), U32, w => U32{w}, x, y, Equal.trans(Word(Nu.n32()), x, Word.adc(Nu.n32(), d, y, False{}, False{}), y, Equal.sym(Word(Nu.n32()), Word.adc(Nu.n32(), d, y, False{}, False{}), x, N.sub.add(Nu.n32(), x, y, True{})),
+        (%Equal.sym(Word(Nu.n32()), d, Word.zero(Nu.n32()), Equal.cong(U32, Word(Nu.n32()), u => H.bits(u), U32{d}, 0, h)) : {Word.adc(Nu.n32(), _, y, False{}, False{}) == y : Word(Nu.n32())}; N.zero.add(Nu.n32(), y) : {Word.adc(Nu.n32(), d, y, False{}, False{}) == y : Word(Nu.n32())})))
 
 def sub.ne.of(b: Bool, +x: U32, +y: U32, +h: {U32.is_eq(x, y) == False{} : Bool}, e: {U32.is_eq(U32.sub(x, y), 0) == b : Bool}) -> {b == False{} : Bool}:
   match b:
@@ -524,12 +525,12 @@ def sub.ne(+x: U32, +y: U32, h: {U32.is_eq(x, y) == False{} : Bool}) -> {U32.is_
 def minus.eq(a: U32, b: U32, h: {H.minus(a, b, False{}) == 0 : U32}) -> {a == U32.inc(b) : U32}:
   match a b:
     case U32{+x} U32{+y}:
-      +d = Word.adc(32n, x, y, True{}, False{})
-      Equal.cong(Word(32n), U32, w => U32{w}, x, Word.inc(32n, y), Equal.trans(Word(32n), x, Word.adc(32n, d, y, False{}, True{}), Word.inc(32n, y), Equal.sym(Word(32n), Word.adc(32n, d, y, False{}, True{}), x, N.sub.add(32n, x, y, False{})),
-        (%Equal.sym(Word(32n), d, Word.zero(32n), Equal.cong(U32, Word(32n), u => H.bits(u), U32{d}, 0, h)) : {Word.adc(32n, _, y, False{}, True{}) == Word.inc(32n, y) : Word(32n)};
-         %Equal.sym(Word(32n), Word.adc(32n, Word.zero(32n), y, False{}, True{}), Word.inc(32n, Word.adc(32n, Word.zero(32n), y, False{}, False{})), N.adc.inc(32n, Word.zero(32n), y)) : {_ == Word.inc(32n, y) : Word(32n)};
-         Equal.cong(Word(32n), Word(32n), w => Word.inc(32n, w), Word.adc(32n, Word.zero(32n), y, False{}, False{}), y, N.zero.add(32n, y))
-         : {Word.adc(32n, d, y, False{}, True{}) == Word.inc(32n, y) : Word(32n)})))
+      +d = Word.adc(Nu.n32(), x, y, True{}, False{})
+      Equal.cong(Word(Nu.n32()), U32, w => U32{w}, x, Word.inc(Nu.n32(), y), Equal.trans(Word(Nu.n32()), x, Word.adc(Nu.n32(), d, y, False{}, True{}), Word.inc(Nu.n32(), y), Equal.sym(Word(Nu.n32()), Word.adc(Nu.n32(), d, y, False{}, True{}), x, N.sub.add(Nu.n32(), x, y, False{})),
+        (%Equal.sym(Word(Nu.n32()), d, Word.zero(Nu.n32()), Equal.cong(U32, Word(Nu.n32()), u => H.bits(u), U32{d}, 0, h)) : {Word.adc(Nu.n32(), _, y, False{}, True{}) == Word.inc(Nu.n32(), y) : Word(Nu.n32())};
+         %Equal.sym(Word(Nu.n32()), Word.adc(Nu.n32(), Word.zero(Nu.n32()), y, False{}, True{}), Word.inc(Nu.n32(), Word.adc(Nu.n32(), Word.zero(Nu.n32()), y, False{}, False{})), N.adc.inc(Nu.n32(), Word.zero(Nu.n32()), y)) : {_ == Word.inc(Nu.n32(), y) : Word(Nu.n32())};
+         Equal.cong(Word(Nu.n32()), Word(Nu.n32()), w => Word.inc(Nu.n32(), w), Word.adc(Nu.n32(), Word.zero(Nu.n32()), y, False{}, False{}), y, N.zero.add(Nu.n32(), y))
+         : {Word.adc(Nu.n32(), d, y, False{}, True{}) == Word.inc(Nu.n32(), y) : Word(Nu.n32())})))
 
 def minus.ne.of(b: Bool, +x: U32, +y: U32, +h: {U32.is_eq(x, U32.inc(y)) == False{} : Bool}, e: {U32.is_eq(H.minus(x, y, False{}), 0) == b : Bool}) -> {b == False{} : Bool}:
   match b:
@@ -583,11 +584,11 @@ def full.next(b: Bool, +n: Nat, +w: Nat, +h: {N.fits(w, n) == True{} : Bool}, +e
       Equal.sym(Bool, Nat.is_eq(N.to(w, N.from(w, n)), n), True{}, h)
 
 # a number is below the largest one when the next one fits too
-def below.top(+n: Nat, +h: {N.fits(32n, n) == True{} : Bool}) -> {U32.is_lt(U32.from_nat(n), 4294967295) == N.fits(32n, 1n+n) : Bool}:
-  %Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)) : {U32.is_lt(_, 4294967295) == N.fits(32n, 1n+n) : Bool}
-  +f = N.full(32n, N.from(32n, n))
-  %Equal.sym(Cmp, Word.cmp(32n, N.from(32n, n), W.ones(32n)), Bool.pick(Cmp, f, EQ{}, LT{}), lt.ones(32n, N.from(32n, n))) : {Cmp.is_lt(_) == N.fits(32n, 1n+n) : Bool}
-  Equal.trans(Bool, Cmp.is_lt(Bool.pick(Cmp, f, EQ{}, LT{})), Bool.not(f), N.fits(32n, 1n+n), full.not(f), full.next(f, n, 32n, h, {==}))
+def below.top(+n: Nat, +h: {N.fits(Nu.n32(), n) == True{} : Bool}) -> {U32.is_lt(U32.from_nat(n), 4294967295) == N.fits(Nu.n32(), 1n+n) : Bool}:
+  %Equal.sym(U32, U32.from_nat(n), U32{N.from(Nu.n32(), n)}, N.u32.from(n)) : {U32.is_lt(_, 4294967295) == N.fits(Nu.n32(), 1n+n) : Bool}
+  +f = N.full(Nu.n32(), N.from(Nu.n32(), n))
+  %Equal.sym(Cmp, Word.cmp(Nu.n32(), N.from(Nu.n32(), n), W.ones(Nu.n32())), Bool.pick(Cmp, f, EQ{}, LT{}), lt.ones(Nu.n32(), N.from(Nu.n32(), n))) : {Cmp.is_lt(_) == N.fits(Nu.n32(), 1n+n) : Bool}
+  Equal.trans(Bool, Cmp.is_lt(Bool.pick(Cmp, f, EQ{}, LT{})), Bool.not(f), N.fits(Nu.n32(), 1n+n), full.not(f), full.next(f, n, Nu.n32(), h, {==}))
 
 # More bits
 # ---------

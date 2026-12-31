@@ -15,6 +15,7 @@ import ./num_func.bend as F
 import ./num_edit.bend as E
 import ./num_tree.bend as R
 import ./num_hash.bend as Hs
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Fs.is(fs: F.Fns()) -> Data:
   S.Is(~Lk.Func, ~Lk.Func.cmp, fs)
@@ -794,7 +795,7 @@ def pg.same(+deep: Nat, +c: U32, +p: Nat, +z: Lk.Func, +f: Lk.Func, h: {Cmp.is_e
   {==}
 
 # the page p after one change of the page q
-def step.if(b: Bool, +deep: Nat, +t: Lk.Changes, +q: Nat, +p: Nat, +k: Lk.Change, +z: Lk.Func, +m: E.One(), eb: {Nat.is_eq(q, p) == b : Bool}, hd: {Nat.is_le(deep, 32n) == True{} : Bool}, hq: {Nat.is_lt(q, R.Two(deep)) == True{} : Bool}, hp: {Nat.is_lt(p, R.Two(deep)) == True{} : Bool}) ->
+def step.if(b: Bool, +deep: Nat, +t: Lk.Changes, +q: Nat, +p: Nat, +k: Lk.Change, +z: Lk.Func, +m: E.One(), eb: {Nat.is_eq(q, p) == b : Bool}, hd: {Nat.is_le(deep, Nu.n32()) == True{} : Bool}, hq: {Nat.is_lt(q, R.Two(deep)) == True{} : Bool}, hp: {Nat.is_lt(p, R.Two(deep)) == True{} : Bool}) ->
   {Got(deep, Lk.Changes.add(deep, t, q, k), p, z, m) == Same(Lk.Func, b, After(Con{k, R.Ch(deep, t, p)}, z, m), Got(deep, t, p, z, m)) : E.One()}:
   match b:
     case True{}:
@@ -804,8 +805,8 @@ def step.if(b: Bool, +deep: Nat, +t: Lk.Changes, +q: Nat, +p: Nat, +k: Lk.Change
     case False{}:
       Equal.cong(R.Changes(), E.One(), l => After(l, z, m), R.Ch(deep, Lk.Changes.add(deep, t, q, k), p), R.Ch(deep, t, p), R.add.other(deep, t, q, p, k, hd, eb, hq, hp))
 
-def few(+deep: Nat, dp: Hs.Deep(deep)) -> {Nat.is_le(deep, 32n) == True{} : Bool}:
-  R.le.pred(deep, 32n, Hs.deep.few(deep, dp))
+def few(+deep: Nat, dp: Hs.Deep(deep)) -> {Nat.is_le(deep, Nu.n32()) == True{} : Bool}:
+  R.le.pred(deep, Nu.n32(), Hs.deep.few(deep, dp))
 
 # one function that comes
 def one.set(+deep: Nat, +t: Lk.Changes, +c: U32, +p: Nat, +f: Lk.Func, +z: Lk.Func, +m: E.One(), +dp: Hs.Deep(deep), +hp: {Nat.is_lt(p, R.Two(deep)) == True{} : Bool}) ->

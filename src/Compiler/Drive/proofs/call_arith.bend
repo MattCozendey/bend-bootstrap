@@ -6,6 +6,7 @@
 # that the optimizer computes, to any frames (arith).
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as Sk
 import ../../../Book/impl.bend as Bk
@@ -30,6 +31,7 @@ import ./call_prim.bend as Pr
 import ../../../Shared/f32.bend as F32
 import ./call_flo.bend as Cf
 import ../../Prims/proofs/view_prim.bend as Vp
+import ../../../Shared/proofs/nums.bend as Nms
 
 # Numbers of a kind
 # -----------------
@@ -98,7 +100,7 @@ def u32_two(+d: Fc.Does, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: Lis
 
 def u32_one(+d: Fc.Does, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +a: Fc.Arith, +xs: List<&2, Nt.Number>,
   ha: {Some{Fc.Arith{[Nt.Num.u32{}], d}} == Some{a} : Maybe<&2, Fc.Arith>}, +hx: {Nu.Arith.fits(a, xs) == True{} : Bool},
-  f: @+x: Word(32n) -> Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}], d}, [Nt.Number.u32{U32{x}}])) -> Ok(ds, k, kf, a, xs):
+  f: @+x: Word(Nms.n32()) -> Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}], d}, [Nt.Number.u32{U32{x}}])) -> Ok(ds, k, kf, a, xs):
   +a0 = {Fc.Arith{[Nt.Num.u32{}], d} : Fc.Arith}
   use.arith(a0, a, ds, k, kf, xs, ha, hx, h0 => one(xs, Nt.Num.u32{}, h0, ys => Ok(ds, k, kf, a0, ys),
     x => gx => Vn.u32.use(x, gx, z => Ok(ds, k, kf, a0, [z]), n1 => f(n1))))
@@ -151,11 +153,11 @@ def a.word_to_nat(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, C
 def a.flo.of(two: Bool, +o: F32.Flo, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +a: Fc.Arith, +xs: List<&2, Nt.Number>, +h: Ps.Is(Bd.Defs.of(ds), k, Cf.P(o)), +g: {F32.Flo.is_two(o) == two : Bool}, ha: {Fc.Arith.flo.of(two, o) == Some{a} : Maybe<&2, Fc.Arith>}, +hx: {Nu.Arith.fits(a, xs) == True{} : Bool}) -> Ok(ds, k, kf, a, xs):
   match two:
     case True{}:
-      w_two(32n, Fc.Does.prim{Nt.Prim.f32{o}}, ds, k, kf, a, xs, ha, hx, x => y =>
-        (D.K.word(32n, F32.Flo.run(o, x, y)), Equal.cong(Maybe<&2, Nt.Number>, Maybe<&2, Cd.Val>, m => Nu.Num.val(m), Nt.Prim.run(Nt.Prim.f32{o}, Nt.Number.word{32n, x}, Nt.Number.word{32n, y}), Some{Nt.Number.word{32n, F32.Flo.run(o, x, y)}}, Cf.run(True{}, o, x, y, g)), Cf.two(o, ds, k, kf, h, x, y, g)))
+      w_two(Nms.n32(), Fc.Does.prim{Nt.Prim.f32{o}}, ds, k, kf, a, xs, ha, hx, x => y =>
+        (D.K.word(Nms.n32(), F32.Flo.run(o, x, y)), Equal.cong(Maybe<&2, Nt.Number>, Maybe<&2, Cd.Val>, m => Nu.Num.val(m), Nt.Prim.run(Nt.Prim.f32{o}, Nt.Number.word{Nms.n32(), x}, Nt.Number.word{Nms.n32(), y}), Some{Nt.Number.word{Nms.n32(), F32.Flo.run(o, x, y)}}, Cf.run(True{}, o, x, y, g)), Cf.two(o, ds, k, kf, h, x, y, g)))
     case False{}:
-      w_one(32n, Fc.Does.prim{Nt.Prim.f32{o}}, ds, k, kf, a, xs, ha, hx, x =>
-        (D.K.word(32n, F32.Flo.run(o, x, x)), Equal.cong(Maybe<&2, Nt.Number>, Maybe<&2, Cd.Val>, m => Nu.Num.val(m), Nt.Prim.run(Nt.Prim.f32{o}, Nt.Number.word{32n, x}, Nt.Number.word{32n, x}), Some{Nt.Number.word{32n, F32.Flo.run(o, x, x)}}, Cf.run(False{}, o, x, x, g)), Cf.one(o, ds, k, kf, h, x, g)))
+      w_one(Nms.n32(), Fc.Does.prim{Nt.Prim.f32{o}}, ds, k, kf, a, xs, ha, hx, x =>
+        (D.K.word(Nms.n32(), F32.Flo.run(o, x, x)), Equal.cong(Maybe<&2, Nt.Number>, Maybe<&2, Cd.Val>, m => Nu.Num.val(m), Nt.Prim.run(Nt.Prim.f32{o}, Nt.Number.word{Nms.n32(), x}, Nt.Number.word{Nms.n32(), x}), Some{Nt.Number.word{Nms.n32(), F32.Flo.run(o, x, x)}}, Cf.run(False{}, o, x, x, g)), Cf.one(o, ds, k, kf, h, x, g)))
 
 def a.flo(m: Maybe<&2, F32.Flo>, +f: Pm.Flt, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +a: Fc.Arith, +xs: List<&2, Nt.Number>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.flt{f}), hm: {Fc.Flt.flo(f) == m : Maybe<&2, F32.Flo>}, ha: {Fc.Arith.flo(m) == Some{a} : Maybe<&2, Fc.Arith>}, +hx: {Nu.Arith.fits(a, xs) == True{} : Bool}) -> Ok(ds, k, kf, a, xs):
   match m:
@@ -230,8 +232,8 @@ def all.arith(q: Vp.ArithPrim, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +k
     case Vp.AP.u32_log2{}: u32_one(Fc.Does.prim{Nt.Prim.u32_count{Nt.Count.log{}}}, ds, k, kf, a, xs, ha, hx, x => (D.K.nat(U32.log2(U32{x})), {==}, Pr.k.u32_log2()(ds, k, kf, h, U32{x})))
     case Vp.AP.u32_from_nat{}: nat1(Fc.Does.prim{Nt.Prim.u32_from_nat{}}, ds, k, kf, a, xs, ha, hx, x => (D.K.u32(U32.from_nat(x)), {==}, Pr.k.u32_from_nat()(ds, k, kf, h, x)))
     case Vp.AP.byte_is_eq{}: w_two(8n, Fc.Does.rel{Nt.Rel.eq{}, False{}, False{}}, ds, k, kf, a, xs, ha, hx, x => y => (D.K.bool(Sd.Byte.is_eq(x, y)), Nu.r.byte_is_eq(x, y), Pr.k.byte_is_eq()(ds, k, kf, h, x, y)))
-    case Vp.AP.byte_from_u32{}: u32_one(Fc.Does.prim{Nt.Prim.u32_fit{8n}}, ds, k, kf, a, xs, ha, hx, x => (D.K.word(8n, Sd.Byte.from_u32(U32{x})), Equal.cong(Word(8n), Maybe<&2, Cd.Val>, w => Some{D.K.word(8n, w)}, Sd.Word.resize(32n, 8n, x), Sd.Word.low(8n, 24n, x), W.resize.low(8n, 24n, x)), Pr.k.byte_from_u32()(ds, k, kf, h, U32{x})))
-    case Vp.AP.byte_to_u32{}: w_one(8n, Fc.Does.prim{Nt.Prim.word_u32{8n}}, ds, k, kf, a, xs, ha, hx, x => (D.K.u32(Sd.Byte.to_u32(x)), Equal.cong(Word(32n), Maybe<&2, Cd.Val>, w => Some{D.K.u32(U32{w})}, Sd.Word.resize(8n, 32n, x), Sd.Word.pad(8n, 24n, x), W.resize.pad(8n, 24n, x)), Pr.k.byte_to_u32()(ds, k, kf, h, x)))
+    case Vp.AP.byte_from_u32{}: u32_one(Fc.Does.prim{Nt.Prim.u32_fit{8n}}, ds, k, kf, a, xs, ha, hx, x => (D.K.word(8n, Sd.Byte.from_u32(U32{x})), Equal.cong(Word(8n), Maybe<&2, Cd.Val>, w => Some{D.K.word(8n, w)}, Sd.Word.resize(Nms.n32(), 8n, x), Sd.Word.low(8n, Nms.n24(), x), W.resize.low(8n, Nms.n24(), x)), Pr.k.byte_from_u32()(ds, k, kf, h, U32{x})))
+    case Vp.AP.byte_to_u32{}: w_one(8n, Fc.Does.prim{Nt.Prim.word_u32{8n}}, ds, k, kf, a, xs, ha, hx, x => (D.K.u32(Sd.Byte.to_u32(x)), Equal.cong(Word(Nms.n32()), Maybe<&2, Cd.Val>, w => Some{D.K.u32(U32{w})}, Sd.Word.resize(8n, Nms.n32(), x), Sd.Word.pad(8n, Nms.n24(), x), W.resize.pad(8n, Nms.n24(), x)), Pr.k.byte_to_u32()(ds, k, kf, h, x)))
     case Vp.AP.nat_divmod{}: nat2(Fc.Does.divmod{}, ds, k, kf, a, xs, ha, hx, x => y => (Nu.Pair.of(D.K.nat(Nat.div(x, y)), D.K.nat(Nat.mod(x, y))), Nu.r.nat_divmod(x, y), Pr.k.nat_divmod(ds, k, kf, h, x, y)))
 
 def AllRes(b: Bool, T: Type) -> Type:
@@ -337,27 +339,27 @@ def live.of(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +a: Fc.A
   (+p, +hp, +ha) = h
   live.has(ds, k, v, p, b, ns => all.live(p, ns, a, ha), Pr.has(ds, k, p, hp))
 
-def arith.found(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}, f: Df.Found<ds, k>) ->
+def arith.found(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}, f: Df.Found<ds, k>) ->
   K.P2(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}):
   match f:
     case Df.Found.none{_, g}:
-      Df.info.no(K.P2(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}), i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), None{}, g), h))
+      Df.info.no(K.P2(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}), i, Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), None{}, Df.info.lookup(~limits, ds, k, None{}, g)), h))
     case Df.Found.def{+v, +b, _, g}:
-      +j = Df.info(ds, k, v)
-      +ij = {Df.info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{j}, g), h)) : {j == i : Fc.Info}}
+      +j = Df.info(~limits, ds, k, v)
+      +ij = {Df.info.inj(j, i, Equal.trans(Maybe<&2, Fc.Info>, Some{j}, D.Info.of(~limits, ds, k), Some{i}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(~limits, ds, k), Some{j}, Df.info.lookup(~limits, ds, k, Some{Df.core(k, v)}, g)), h)) : {j == i : Fc.Info}}
       +hp = {prim.of(Pm.Prims.at(Bd.Defs.of(ds), k), ds, k, a, {==}, (%Equal.sym(Fc.Info, j, i, ij) : {Info.arith(_) == Some{a} : Maybe<&2, Fc.Arith>}; ha : {Info.arith(j) == Some{a} : Maybe<&2, Fc.Arith>})) : Prim.is(ds, k, a)}
       %ij : K.P2(Prim.is(ds, k, a), {live(Fc.Info.args(Some{_})) == True{} : Bool})
       (hp, live.of(ds, k, v, a, b, hp))
 
 # FACT 1d: Build says that the def k is the arithmetic a. On numbers xs of the kinds that a
 # asks for, K's call of k gives the value that the optimizer computes
-def arith(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}, +xs: List<&2, Nt.Number>, +hx: {Nu.Arith.fits(a, xs) == True{} : Bool}, +kf: List<&2, Cd.Frame>) -> Ok(ds, k, kf, a, xs):
-  ok.of(ds, k, kf, a, xs, hx, K.p2.fst(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}, arith.found(ds, k, i, h, a, ha, Df.found(ds, k))))
+def arith(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}, +xs: List<&2, Nt.Number>, +hx: {Nu.Arith.fits(a, xs) == True{} : Bool}, +kf: List<&2, Cd.Frame>) -> Ok(ds, k, kf, a, xs):
+  ok.of(ds, k, kf, a, xs, hx, K.p2.fst(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}, arith.found(~limits, ds, k, i, h, a, ha, Df.found(ds, k))))
 
 # the primitive that a def with the arithmetic a is
-def arith.prim(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}) -> Prim.is(ds, k, a):
-  K.p2.fst(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}, arith.found(ds, k, i, h, a, ha, Df.found(ds, k)))
+def arith.prim(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}) -> Prim.is(ds, k, a):
+  K.p2.fst(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}, arith.found(~limits, ds, k, i, h, a, ha, Df.found(ds, k)))
 
 # FACT 1d: and all its arguments are live
-def arith.live(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}) -> {live(Fc.Info.args(Some{i})) == True{} : Bool}:
-  K.p2.snd(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}, arith.found(ds, k, i, h, a, ha, Df.found(ds, k)))
+def arith.live(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}) -> {live(Fc.Info.args(Some{i})) == True{} : Bool}:
+  K.p2.snd(Prim.is(ds, k, a), {live(Fc.Info.args(Some{i})) == True{} : Bool}, arith.found(~limits, ds, k, i, h, a, ha, Df.found(ds, k)))

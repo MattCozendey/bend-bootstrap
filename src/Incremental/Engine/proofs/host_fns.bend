@@ -17,6 +17,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ./host_at.bend as A
 import ./host_sent.bend as S
 import ../../../Shared/proofs/order.bend as Ord
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Bodies() -> Data:
   List<&2, Ob.Body>
@@ -27,33 +28,19 @@ def u32.is(+a: U32, +b: U32, h: {U32.is_eq(a, b) == True{} : Bool}) -> {a == b :
 # The same bytes
 # --------------
 
-def same.l(a: Bool, -r: Unit -> Bool, h: {Lk.Same.if(a, r) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      K.ff({False{} == True{} : Bool}, h)
-
-def same.r(a: Bool, -r: Unit -> Bool, h: {Lk.Same.if(a, r) == True{} : Bool}) -> {r(Unit{}) == True{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      K.ff({r(Unit{}) == True{} : Bool}, h)
-
 def same.u32(+a: U32, +b: U32, +ps2: List<&2, Ob.Part>, +qs2: List<&2, Ob.Part>, +t: Ob.Rows, +u: Ob.Rows, f: @+x: U32 -> A.Bs(),
   +h: {Lk.Same.if(U32.is_eq(a, b), z => Lk.Parts.same(ps2, qs2, t, u)) == True{} : Bool},
   rec: @+r0: A.Bs() -> {Lk.Parts.same(ps2, qs2, t, u) == True{} : Bool} -> {Ob.Parts.bytes(ps2, t, r0) == Ob.Parts.bytes(qs2, u, r0) : A.Bs()}) -> {Ob.Parts.bytes(ps2, t, f(a)) == Ob.Parts.bytes(qs2, u, f(b)) : A.Bs()}:
-  %u32.is(a, b, same.l(U32.is_eq(a, b), z => Lk.Parts.same(ps2, qs2, t, u), h)) : {Ob.Parts.bytes(ps2, t, f(a)) == Ob.Parts.bytes(qs2, u, f(_)) : A.Bs()}
-  rec(f(a), same.r(U32.is_eq(a, b), z => Lk.Parts.same(ps2, qs2, t, u), h))
+  %u32.is(a, b, S.same.l(U32.is_eq(a, b), z => Lk.Parts.same(ps2, qs2, t, u), h)) : {Ob.Parts.bytes(ps2, t, f(a)) == Ob.Parts.bytes(qs2, u, f(_)) : A.Bs()}
+  rec(f(a), S.same.r(U32.is_eq(a, b), z => Lk.Parts.same(ps2, qs2, t, u), h))
 
 def same.pair(+a0: U32, +a1: U32, +b0: U32, +b1: U32, +ps2: List<&2, Ob.Part>, +qs2: List<&2, Ob.Part>, +t: Ob.Rows, +u: Ob.Rows, f: U32 -> U32 -> A.Bs(),
   +h: {Lk.Same.if(Bool.and(U32.is_eq(a0, b0), U32.is_eq(a1, b1)), z => Lk.Parts.same(ps2, qs2, t, u)) == True{} : Bool},
   rec: @+r0: A.Bs() -> {Lk.Parts.same(ps2, qs2, t, u) == True{} : Bool} -> {Ob.Parts.bytes(ps2, t, r0) == Ob.Parts.bytes(qs2, u, r0) : A.Bs()}) -> {Ob.Parts.bytes(ps2, t, f(a0, a1)) == Ob.Parts.bytes(qs2, u, f(b0, b1)) : A.Bs()}:
-  +he = same.l(Bool.and(U32.is_eq(a0, b0), U32.is_eq(a1, b1)), z => Lk.Parts.same(ps2, qs2, t, u), h)
+  +he = S.same.l(Bool.and(U32.is_eq(a0, b0), U32.is_eq(a1, b1)), z => Lk.Parts.same(ps2, qs2, t, u), h)
   %u32.is(a0, b0, K.and.l(U32.is_eq(a0, b0), U32.is_eq(a1, b1), he)) : {Ob.Parts.bytes(ps2, t, f(a0, a1)) == Ob.Parts.bytes(qs2, u, f(_, b1)) : A.Bs()}
   %u32.is(a1, b1, K.and.r(U32.is_eq(a0, b0), U32.is_eq(a1, b1), he)) : {Ob.Parts.bytes(ps2, t, f(a0, a1)) == Ob.Parts.bytes(qs2, u, f(a0, _)) : A.Bs()}
-  rec(f(a0, a1), same.r(Bool.and(U32.is_eq(a0, b0), U32.is_eq(a1, b1)), z => Lk.Parts.same(ps2, qs2, t, u), h))
+  rec(f(a0, a1), S.same.r(Bool.and(U32.is_eq(a0, b0), U32.is_eq(a1, b1)), z => Lk.Parts.same(ps2, qs2, t, u), h))
 
 def same.half(+a0: U32, +a1: U32, +a2: U32, +a3: U32, +b0: U32, +b1: U32, +b2: U32, +b3: U32, +r: A.Bs(),
   h: {Lk.Half.is_eq(a0, a1, a2, a3, b0, b1, b2, b3) == True{} : Bool}) -> {Ob.Four(a3, Ob.Four(a2, Ob.Four(a1, Ob.Four(a0, r)))) == Ob.Four(b3, Ob.Four(b2, Ob.Four(b1, Ob.Four(b0, r)))) : A.Bs()}:
@@ -74,14 +61,14 @@ def parts.same(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>, +t: Ob.Rows, +u: Ob
       same.u32(a0, b0, ps2, qs2, t, u, +x => Ob.Four(x, r), h, +r0 => h1 => parts.same(ps2, qs2, t, u, r0, h1))
     case Con{Ob.Part.eight{+a0, +a1, +a2, +a3, +a4, +a5, +a6, +a7}, +ps2} Con{Ob.Part.eight{+b0, +b1, +b2, +b3, +b4, +b5, +b6, +b7}, +qs2}:
       +h1 = h
-      +he = same.l(Lk.Eight.is_eq(a0, a1, a2, a3, a4, a5, a6, a7, b0, b1, b2, b3, b4, b5, b6, b7), z => Lk.Parts.same(ps2, qs2, t, u), h1)
+      +he = S.same.l(Lk.Eight.is_eq(a0, a1, a2, a3, a4, a5, a6, a7, b0, b1, b2, b3, b4, b5, b6, b7), z => Lk.Parts.same(ps2, qs2, t, u), h1)
       %same.half(a0, a1, a2, a3, b0, b1, b2, b3, r, K.and.l(Lk.Half.is_eq(a0, a1, a2, a3, b0, b1, b2, b3), Lk.Half.is_eq(a4, a5, a6, a7, b4, b5, b6, b7), he)) : {Ob.Parts.bytes(ps2, t, Ob.Four(a7, Ob.Four(a6, Ob.Four(a5, Ob.Four(a4, Ob.Four(a3, Ob.Four(a2, Ob.Four(a1, Ob.Four(a0, r))))))))) == Ob.Parts.bytes(qs2, u, Ob.Four(b7, Ob.Four(b6, Ob.Four(b5, Ob.Four(b4, _))))) : A.Bs()}
       %same.half(a4, a5, a6, a7, b4, b5, b6, b7, Ob.Four(a3, Ob.Four(a2, Ob.Four(a1, Ob.Four(a0, r)))), K.and.r(Lk.Half.is_eq(a0, a1, a2, a3, b0, b1, b2, b3), Lk.Half.is_eq(a4, a5, a6, a7, b4, b5, b6, b7), he)) : {Ob.Parts.bytes(ps2, t, Ob.Four(a7, Ob.Four(a6, Ob.Four(a5, Ob.Four(a4, Ob.Four(a3, Ob.Four(a2, Ob.Four(a1, Ob.Four(a0, r))))))))) == Ob.Parts.bytes(qs2, u, _) : A.Bs()}
-      parts.same(ps2, qs2, t, u, Ob.Four(a7, Ob.Four(a6, Ob.Four(a5, Ob.Four(a4, Ob.Four(a3, Ob.Four(a2, Ob.Four(a1, Ob.Four(a0, r)))))))), same.r(Lk.Eight.is_eq(a0, a1, a2, a3, a4, a5, a6, a7, b0, b1, b2, b3, b4, b5, b6, b7), z => Lk.Parts.same(ps2, qs2, t, u), h1))
+      parts.same(ps2, qs2, t, u, Ob.Four(a7, Ob.Four(a6, Ob.Four(a5, Ob.Four(a4, Ob.Four(a3, Ob.Four(a2, Ob.Four(a1, Ob.Four(a0, r)))))))), S.same.r(Lk.Eight.is_eq(a0, a1, a2, a3, a4, a5, a6, a7, b0, b1, b2, b3, b4, b5, b6, b7), z => Lk.Parts.same(ps2, qs2, t, u), h1))
     case Con{Ob.Part.half{+a0, +a1, +a2, +a3}, +ps2} Con{Ob.Part.half{+b0, +b1, +b2, +b3}, +qs2}:
       +h1 = h
-      %same.half(a0, a1, a2, a3, b0, b1, b2, b3, r, same.l(Lk.Half.is_eq(a0, a1, a2, a3, b0, b1, b2, b3), z => Lk.Parts.same(ps2, qs2, t, u), h1)) : {Ob.Parts.bytes(ps2, t, Ob.Four(a3, Ob.Four(a2, Ob.Four(a1, Ob.Four(a0, r))))) == Ob.Parts.bytes(qs2, u, _) : A.Bs()}
-      parts.same(ps2, qs2, t, u, Ob.Four(a3, Ob.Four(a2, Ob.Four(a1, Ob.Four(a0, r)))), same.r(Lk.Half.is_eq(a0, a1, a2, a3, b0, b1, b2, b3), z => Lk.Parts.same(ps2, qs2, t, u), h1))
+      %same.half(a0, a1, a2, a3, b0, b1, b2, b3, r, S.same.l(Lk.Half.is_eq(a0, a1, a2, a3, b0, b1, b2, b3), z => Lk.Parts.same(ps2, qs2, t, u), h1)) : {Ob.Parts.bytes(ps2, t, Ob.Four(a3, Ob.Four(a2, Ob.Four(a1, Ob.Four(a0, r))))) == Ob.Parts.bytes(qs2, u, _) : A.Bs()}
+      parts.same(ps2, qs2, t, u, Ob.Four(a3, Ob.Four(a2, Ob.Four(a1, Ob.Four(a0, r)))), S.same.r(Lk.Half.is_eq(a0, a1, a2, a3, b0, b1, b2, b3), z => Lk.Parts.same(ps2, qs2, t, u), h1))
     case Con{Ob.Part.pair{+a0, +a1}, +ps2} Con{Ob.Part.pair{+b0, +b1}, +qs2}:
       same.pair(a0, a1, b0, b1, ps2, qs2, t, u, x => y => Ob.Four(y, Ob.Four(x, r)), h, +r0 => h1 => parts.same(ps2, qs2, t, u, r0, h1))
     case Con{Ob.Part.byte{+a0}, +ps2} Con{Ob.Part.byte{+b0}, +qs2}:
@@ -89,7 +76,7 @@ def parts.same(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>, +t: Ob.Rows, +u: Ob
     case Con{Ob.Part.two{+a0}, +ps2} Con{Ob.Part.two{+b0}, +qs2}:
       same.u32(a0, b0, ps2, qs2, t, u, +x => By.Put(x, By.Put(U32.shrn(x, 8n), r)), h, +r0 => h1 => parts.same(ps2, qs2, t, u, r0, h1))
     case Con{Ob.Part.three{+a0}, +ps2} Con{Ob.Part.three{+b0}, +qs2}:
-      same.u32(a0, b0, ps2, qs2, t, u, +x => By.Put(x, By.Put(U32.shrn(x, 8n), By.Put(U32.shrn(x, 16n), r))), h, +r0 => h1 => parts.same(ps2, qs2, t, u, r0, h1))
+      same.u32(a0, b0, ps2, qs2, t, u, +x => By.Put(x, By.Put(U32.shrn(x, 8n), By.Put(U32.shrn(x, Nu.n16()), r))), h, +r0 => h1 => parts.same(ps2, qs2, t, u, r0, h1))
     case Con{Ob.Part.fn{+a0, +a1, +a2}, +ps2} Con{Ob.Part.fn{+b0, +b1, +b2}, +qs2}:
       same.u32(Ob.Rows.fn(a0, a1, a2, t), Ob.Rows.fn(b0, b1, b2, u), ps2, qs2, t, u, +x => Ob.Leb4(x, r), h, +r0 => h1 => parts.same(ps2, qs2, t, u, r0, h1))
     case Con{Ob.Part.fn_low{+a0, +a1, +a2}, +ps2} Con{Ob.Part.fn_low{+b0, +b1, +b2}, +qs2}:
@@ -103,12 +90,12 @@ def parts.same(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>, +t: Ob.Rows, +u: Ob
       +x = U32.is_eq(Ob.Rows.kind(a0, t), Ob.Rows.kind(b0, u))
       +y = U32.is_eq(a1, b1)
       +z = U32.is_eq(a2, b2)
-      +e = {same.l(Bool.and(x, Bool.and(y, z)), v => Lk.Parts.same(ps2, qs2, t, u), h1) : {Bool.and(x, Bool.and(y, z)) == True{} : Bool}}
+      +e = {S.same.l(Bool.and(x, Bool.and(y, z)), v => Lk.Parts.same(ps2, qs2, t, u), h1) : {Bool.and(x, Bool.and(y, z)) == True{} : Bool}}
       +f = {K.and.r(x, Bool.and(y, z), e) : {Bool.and(y, z) == True{} : Bool}}
       %u32.is(Ob.Rows.kind(a0, t), Ob.Rows.kind(b0, u), K.and.l(x, Bool.and(y, z), e)) : {Ob.Parts.bytes(ps2, t, Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(a0, t), a1), a2, r)) == Ob.Parts.bytes(qs2, u, Ob.Ctor.bytes(Em.Hi(_, b1), b2, r)) : A.Bs()}
       %u32.is(a1, b1, K.and.l(y, z, f)) : {Ob.Parts.bytes(ps2, t, Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(a0, t), a1), a2, r)) == Ob.Parts.bytes(qs2, u, Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(a0, t), _), b2, r)) : A.Bs()}
       %u32.is(a2, b2, K.and.r(y, z, f)) : {Ob.Parts.bytes(ps2, t, Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(a0, t), a1), a2, r)) == Ob.Parts.bytes(qs2, u, Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(a0, t), a1), _, r)) : A.Bs()}
-      parts.same(ps2, qs2, t, u, Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(a0, t), a1), a2, r), same.r(Bool.and(x, Bool.and(y, z)), v => Lk.Parts.same(ps2, qs2, t, u), h1))
+      parts.same(ps2, qs2, t, u, Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(a0, t), a1), a2, r), S.same.r(Bool.and(x, Bool.and(y, z)), v => Lk.Parts.same(ps2, qs2, t, u), h1))
     case Nil{} Con{_, _}:
       K.ff({Ob.Parts.bytes(Nil{}, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
     case Con{_, _} Nil{}:
@@ -143,8 +130,8 @@ def body.same(b: Ob.Body, c: Ob.Body, +t: Ob.Rows, +u: Ob.Rows, h: {Lk.Body.same
   match b c:
     case Ob.Body{_, +m, +ps} Ob.Body{_, +n, +qs}:
       +h0 = h
-      %K.eq.nat(m, n, same.l(Nat.is_eq(m, n), x => Lk.Parts.same(ps, qs, t, u), h0)) : {By.Uleb.nat(m, Ob.Parts.bytes(ps, t, Nil{})) == By.Uleb.nat(_, Ob.Parts.bytes(qs, u, Nil{})) : A.Bs()}
-      %parts.same(ps, qs, t, u, Nil{}, same.r(Nat.is_eq(m, n), x => Lk.Parts.same(ps, qs, t, u), h0)) : {By.Uleb.nat(m, Ob.Parts.bytes(ps, t, Nil{})) == By.Uleb.nat(m, _) : A.Bs()}
+      %K.eq.nat(m, n, S.same.l(Nat.is_eq(m, n), x => Lk.Parts.same(ps, qs, t, u), h0)) : {By.Uleb.nat(m, Ob.Parts.bytes(ps, t, Nil{})) == By.Uleb.nat(_, Ob.Parts.bytes(qs, u, Nil{})) : A.Bs()}
+      %parts.same(ps, qs, t, u, Nil{}, S.same.r(Nat.is_eq(m, n), x => Lk.Parts.same(ps, qs, t, u), h0)) : {By.Uleb.nat(m, Ob.Parts.bytes(ps, t, Nil{})) == By.Uleb.nat(m, _) : A.Bs()}
       {==}
 
 # What a home has
@@ -203,7 +190,7 @@ def here.if(same: Bool, +b: Ob.Body, +c: Ob.Body, +more: Bodies(), +i: U32, +j: 
   match same:
     case True{}:
       +h0 = es
-      Inr{(c, ({==}, (u32.is(i, j, same.l(U32.is_eq(i, j), y => Lk.Body.same(b, c, t, s), h0)), body.same(b, c, t, s, same.r(U32.is_eq(i, j), y => Lk.Body.same(b, c, t, s), h0)))))}
+      Inr{(c, ({==}, (u32.is(i, j, S.same.l(U32.is_eq(i, j), y => Lk.Body.same(b, c, t, s), h0)), body.same(b, c, t, s, S.same.r(U32.is_eq(i, j), y => Lk.Body.same(b, c, t, s), h0)))))}
     case False{}:
       Inl{(%Equal.sym(Bool, U32.is_eq(i, i), True{}, Qo.eq.same(i)) : {Bool.or(_, A.Makes(r, i)) == True{} : Bool}; {==})}
 

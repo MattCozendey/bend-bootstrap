@@ -16,6 +16,7 @@ import ../../../../Shared/proofs/pack.bend as Pk
 import ../../shared/proofs/func.bend as F
 import ./nums.bend as Nu
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -68,29 +69,29 @@ def byte(+b: U32, o: Ob.Out, +n: Nu.Nums, +t: Ob.Tables, +r: Bs()) -> Wr(o, Ob.O
     case Ob.Out{1n, +w, +ps, +z, +tb}:
       ({==}, (Equal.cong(Bs(), Bs(), x => Ob.Parts.bytes(ps, Nu.Rows(n, t), x), U321.Put(Pk.More1(w, b), U321.Put(U32.shrn(Pk.More1(w, b), 8n), r)), U321.Put(w, U321.Put(b, r)), Pk.more1(w, b, r)), one.more(z, F.len(r))))
     case Ob.Out{2n, +w, +ps, +z, +tb}:
-      ({==}, (Equal.cong(Bs(), Bs(), x => Ob.Parts.bytes(ps, Nu.Rows(n, t), x), U321.Put(Pk.More2(w, b), U321.Put(U32.shrn(Pk.More2(w, b), 8n), U321.Put(U32.shrn(Pk.More2(w, b), 16n), r))),
+      ({==}, (Equal.cong(Bs(), Bs(), x => Ob.Parts.bytes(ps, Nu.Rows(n, t), x), U321.Put(Pk.More2(w, b), U321.Put(U32.shrn(Pk.More2(w, b), 8n), U321.Put(U32.shrn(Pk.More2(w, b), Nms.n16()), r))),
         U321.Put(w, U321.Put(U32.shrn(w, 8n), U321.Put(b, r))), Pk.more2(w, b, r)), one.more(z, F.len(r))))
     case Ob.Out{3n+_, +w, +ps, +z, +tb}:
-      ({==}, (Equal.cong(Bs(), Bs(), x => Ob.Parts.bytes(ps, Nu.Rows(n, t), x), Pk.Four(Pk.More3(w, b), r), U321.Put(w, U321.Put(U32.shrn(w, 8n), U321.Put(U32.shrn(w, 16n), U321.Put(b, r)))), Pk.more3(w, b, r)), one.more(z, F.len(r))))
+      ({==}, (Equal.cong(Bs(), Bs(), x => Ob.Parts.bytes(ps, Nu.Rows(n, t), x), Pk.Four(Pk.More3(w, b), r), U321.Put(w, U321.Put(U32.shrn(w, 8n), U321.Put(U32.shrn(w, Nms.n16()), U321.Put(b, r)))), Pk.more3(w, b, r)), one.more(z, F.len(r))))
 
 # Numbers in LEB128
 # -----------------
 
-def low7.cut(+a: Word(7n), +c: Word(25n), h: {c == Word.zero(25n) : Word(25n)}) -> {U32.and(L.cut(a, c), 127) == L.cut(a, c) : U32}:
-  %Equal.sym(Word(25n), c, Word.zero(25n), h) : {U32.and(L.cut(a, _), 127) == L.cut(a, _) : U32}
-  L.and127(a, Word.zero(25n))
+def low7.cut(+a: Word(7n), +c: Word(Nms.n25()), h: {c == Word.zero(Nms.n25()) : Word(Nms.n25())}) -> {U32.and(L.cut(a, c), 127) == L.cut(a, c) : U32}:
+  %Equal.sym(Word(Nms.n25()), c, Word.zero(Nms.n25()), h) : {U32.and(L.cut(a, _), 127) == L.cut(a, _) : U32}
+  L.and127(a, Word.zero(Nms.n25()))
 
 # a number of 7 bits
 def low7(x: U32, h: {U32.is_lt(x, 128) == True{} : Bool}) -> {U32.and(x, 127) == x : U32}:
   match x:
     case U32{+w}:
-      +a = Sd.Word.low(7n, 25n, w)
-      +c = Sd.Word.high(7n, 25n, w)
-      %W.cat.eta(7n, 25n, w) : {U32.and(U32{_}, 127) == U32{_} : U32}
-      low7.cut(a, c, L.lt128(a, c, (%Equal.sym(Word(32n), W.cat(7n, 25n, a, c), w, W.cat.eta(7n, 25n, w)) : {U32.is_lt(U32{_}, 128) == True{} : Bool}; h : {U32.is_lt(L.cut(a, c), 128) == True{} : Bool})))
+      +a = Sd.Word.low(7n, Nms.n25(), w)
+      +c = Sd.Word.high(7n, Nms.n25(), w)
+      %W.cat.eta(7n, Nms.n25(), w) : {U32.and(U32{_}, 127) == U32{_} : U32}
+      low7.cut(a, c, L.lt128(a, c, (%Equal.sym(Word(Nms.n32()), W.cat(7n, Nms.n25(), a, c), w, W.cat.eta(7n, Nms.n25(), w)) : {U32.is_lt(U32{_}, 128) == True{} : Bool}; h : {U32.is_lt(L.cut(a, c), 128) == True{} : Bool})))
 
-def low6.cut(+a: Word(6n), +q: Bool, +b: Word(25n), h: {WCon{q, b} == Word.zero(26n) : Word(26n)}) -> {U32.and(L.cut(S.six(a, q), b), 127) == L.cut(S.six(a, q), b) : U32}:
-  low7.cut(S.six(a, q), b, Equal.cong(Word(26n), Word(25n), w => S.tail(25n, w), WCon{q, b}, Word.zero(26n), h))
+def low6.cut(+a: Word(6n), +q: Bool, +b: Word(Nms.n25()), h: {WCon{q, b} == Word.zero(Nms.n26()) : Word(Nms.n26())}) -> {U32.and(L.cut(S.six(a, q), b), 127) == L.cut(S.six(a, q), b) : U32}:
+  low7.cut(S.six(a, q), b, Equal.cong(Word(Nms.n26()), Word(Nms.n25()), w => S.tail(Nms.n25(), w), WCon{q, b}, Word.zero(Nms.n26()), h))
 
 # a number of 6 bits
 def low6(x: U32, h: {U32.is_lt(x, 64) == True{} : Bool}) -> {U32.and(x, 127) == x : U32}:

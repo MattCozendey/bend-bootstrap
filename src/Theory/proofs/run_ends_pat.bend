@@ -10,6 +10,7 @@ import ./run_live_alive.bend as A
 import ./run_live_subst.bend as Sb
 import ./run_ends_size.bend as Z
 import ./run_ends_below.bend as B
+import ../../Shared/proofs/nums.bend as Nu
 
 # How an argument compares to a column
 # ====================================
@@ -153,8 +154,8 @@ def join.pair(l: Bool, +w0: Lv.Walked, +b: Bool, +w: Lv.Walked, +q: Bk.Quan, +ds
 # The induction
 # -------------
 
-def pat_fields_hole(+step: Nat, +ds: List<&2, Bk.Def>, +bs: List<&2, Bk.Def>, +self: Nat, +cols: List<&2, Bool>, +hits: List<&2, Lv.Hit>, +ts: List<&2, Maybe<&2, Lv.Piece>>, +e: List<&2, Bk.Term>, +G: List<&2, Bool>, +d: Nat, +xs: List<&2, Ev.Arg>, +j: Nat, +path: List<&2, Bool>, x: Bk.Term, +s: Z.Seen(ts, e, G, xs), +t: Z.Hits(hits, xs), +v: {B.Maybe.vals(Z.Args.term(xs, j), ds) == True{} : Bool}, +a: {A.Term.alive(x, bs, Sb.Flags.under(d, G)) == True{} : Bool}, eq: {Vt.term.sees(Lv.Walked, Vt.term.mask_f(19n, Lv.Walked, z => Lv.Pat.walk(Lv.Pat.hole{}, step, Lv.Walk.fields{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, z), z => Lv.Pat.walk.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, z), u => Lv.Walked.bad{path}))) == Vt.term.sees(Lv.Walked, Vt.term.def_f(Lv.Walked, z => Lv.Pat.walk.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, z), u => Lv.Walked.bad{path}))) : Bk.Term -> Lv.Walked -> Type}) -> Shown(Lv.Walk.fields{}, Lv.Pat.walk(Lv.Pat.hole{}, step, Lv.Walk.fields{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), ds, xs, j, path, Ev.Term.subst(x, e, d)):
-  Vt.term.at.f(19n, Lv.Walked, x,
+def pat_fields_hole(+step: Nat, +ds: List<&2, Bk.Def>, +bs: List<&2, Bk.Def>, +self: Nat, +cols: List<&2, Bool>, +hits: List<&2, Lv.Hit>, +ts: List<&2, Maybe<&2, Lv.Piece>>, +e: List<&2, Bk.Term>, +G: List<&2, Bool>, +d: Nat, +xs: List<&2, Ev.Arg>, +j: Nat, +path: List<&2, Bool>, x: Bk.Term, +s: Z.Seen(ts, e, G, xs), +t: Z.Hits(hits, xs), +v: {B.Maybe.vals(Z.Args.term(xs, j), ds) == True{} : Bool}, +a: {A.Term.alive(x, bs, Sb.Flags.under(d, G)) == True{} : Bool}, eq: {Vt.term.sees(Lv.Walked, Vt.term.mask_f(Nu.n19(), Lv.Walked, z => Lv.Pat.walk(Lv.Pat.hole{}, step, Lv.Walk.fields{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, z), z => Lv.Pat.walk.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, z), u => Lv.Walked.bad{path}))) == Vt.term.sees(Lv.Walked, Vt.term.def_f(Lv.Walked, z => Lv.Pat.walk.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, z), u => Lv.Walked.bad{path}))) : Bk.Term -> Lv.Walked -> Type}) -> Shown(Lv.Walk.fields{}, Lv.Pat.walk(Lv.Pat.hole{}, step, Lv.Walk.fields{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), ds, xs, j, path, Ev.Term.subst(x, e, d)):
+  Vt.term.at.f(Nu.n19(), Lv.Walked, x,
     z => Lv.Pat.walk(Lv.Pat.hole{}, step, Lv.Walk.fields{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, z),
     z => Lv.Pat.walk.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, z), u => Lv.Walked.bad{path}),
     z => w => ({A.Term.alive(z, bs, Sb.Flags.under(d, G)) == True{} : Bool} -> Shown(Lv.Walk.fields{}, w, ds, xs, j, path, Ev.Term.subst(z, e, d))),

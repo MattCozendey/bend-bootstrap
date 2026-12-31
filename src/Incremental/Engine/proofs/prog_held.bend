@@ -7,6 +7,7 @@
 # that names it (held), and each home that it names is there or has no def (there).
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
@@ -373,16 +374,16 @@ def compiled(+c: Cx, +i: Nt.Home, g: Given(c), +o: Ob.Obj, e: {En.Engine.object(
 def Made(+o: Ob.Obj) -> Data:
   Sigma<&2, &2, List<&2, Nt.Fun>, fs => {o == Ob.Obj.of(fs) : Ob.Obj}>
 
-def made.opt(o: Dr.Opt, -ks: List<&2, List<&2, Word(8n)>>, -b: Bd.Book, +ob: Ob.Obj, e: {La.Got.obj(Bd.Book, Wk.Got{Some{Wk.Out.of(~Ob.Obj, ~Ob.Obj.of, o, ks)}, b}) == Some{ob} : G.Obj()}) -> Made(ob):
+def made.opt(o: Dr.Opt, -ks: List<&2, List<&2, Word(8n)>>, -b: Bd.Book, +ob: Ob.Obj, e: {La.Got.obj(Bd.Book, Wk.Got{Some{Wk.Out.of(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, o, ks)}, b}) == Some{ob} : G.Obj()}) -> Made(ob):
   match o:
     case Dr.Opt{+bs, _}:
-      (Sl.Home.funs(bs), Equal.sym(Ob.Obj, Ob.Obj.of(Sl.Home.funs(bs)), ob, K.some.inj(Ob.Obj, Ob.Obj.of(Sl.Home.funs(bs)), ob, e)))
+      (Sl.Home.funs(~Tune.limits(), bs), Equal.sym(Ob.Obj, Ob.Obj.of(Sl.Home.funs(~Tune.limits(), bs)), ob, K.some.inj(Ob.Obj, Ob.Obj.of(Sl.Home.funs(~Tune.limits(), bs)), ob, e)))
 
 def made.known(kn: Bd.Known, +s: Nt.Side, +d: Bk.Def, -b: Bd.Book, +ob: Ob.Obj, e: {La.Got.obj(Bd.Book, Wk.Got{Some{Bui.Known.out(kn, s, d)}, b}) == Some{ob} : G.Obj()}) -> Made(ob):
   match kn:
     case Bd.Known{+n, +sg, +ifs, +fd}:
-      +r = Bd.Scope.of(Bd.Def.names(d), ifs)
-      made.opt(Bd.Def.opt(s, n, fd, sg, r, Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d), Bd.Scope.names(r), b, ob, e)
+      +r = Bd.Scope.of(~Tune.limits(), Bd.Def.names(d), ifs)
+      made.opt(Bd.Def.opt(~Tune.limits(), s, n, fd, sg, r, Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d), Bd.Scope.names(r), b, ob, e)
 
 def made.def(m: Maybe<&2, Bk.Def>, +kn: Bd.Known, +s: Nt.Side, -b: Bd.Book, +ob: Ob.Obj, e: {La.Got.obj(Bd.Book, Wk.Got{Bui.Known.made(m, kn, s), b}) == Some{ob} : G.Obj()}) -> Made(ob):
   match m:

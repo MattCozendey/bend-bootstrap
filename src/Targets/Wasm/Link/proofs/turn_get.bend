@@ -31,6 +31,7 @@ import ./turn_put.bend as Tp
 import ../../../../Shared/proofs/double.bend as Dou
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../shared/proofs/fit.bend as Fit
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Rooms
 # -----
@@ -57,19 +58,19 @@ def words.up(n: Nat) -> {Nat.is_le(n, Q.times2(3n, Nt.Byte.words(n))) == True{} 
     case 8n+p:
       words.up(p)
 
-def room(+a: Nat, +k: Nat, +p: Nat, +h: {Nat.is_le(Nat.add(Nt.Byte.words(k), a), A.Pages.words(p)) == True{} : Bool}) -> {Nat.is_le(Nat.add(Q.times2(3n, a), k), Q.times2(16n, p)) == True{} : Bool}:
+def room(+a: Nat, +k: Nat, +p: Nat, +h: {Nat.is_le(Nat.add(Nt.Byte.words(k), a), A.Pages.words(p)) == True{} : Bool}) -> {Nat.is_le(Nat.add(Q.times2(3n, a), k), Q.times2(Nms.n16(), p)) == True{} : Bool}:
   +c = Nt.Byte.words(k)
-  K.le.trans(Nat.add(Q.times2(3n, a), k), Nat.add(Q.times2(3n, a), Q.times2(3n, c)), Q.times2(16n, p), K.le.mono(Q.times2(3n, a), k, Q.times2(3n, c), words.up(k)),
-    (%A.times2.add(3n, a, c) : {Nat.is_le(_, Q.times2(16n, p)) == True{} : Bool};
-     %Equal.sym(Nat, Q.times2(16n, p), Q.times2(3n, Q.times2(13n, p)), A.times2.twice(13n, 3n, p)) : {Nat.is_le(Q.times2(3n, Nat.add(a, c)), _) == True{} : Bool};
+  K.le.trans(Nat.add(Q.times2(3n, a), k), Nat.add(Q.times2(3n, a), Q.times2(3n, c)), Q.times2(Nms.n16(), p), K.le.mono(Q.times2(3n, a), k, Q.times2(3n, c), words.up(k)),
+    (%A.times2.add(3n, a, c) : {Nat.is_le(_, Q.times2(Nms.n16(), p)) == True{} : Bool};
+     %Equal.sym(Nat, Q.times2(Nms.n16(), p), Q.times2(3n, Q.times2(13n, p)), A.times2.twice(13n, 3n, p)) : {Nat.is_le(Q.times2(3n, Nat.add(a, c)), _) == True{} : Bool};
      Dou.times2.le(3n, Nat.add(a, c), Q.times2(13n, p), (%A.pages.words(p) : {Nat.is_le(Nat.add(a, c), _) == True{} : Bool}; %K.add.comm(c, a) : {Nat.is_le(_, A.Pages.words(p)) == True{} : Bool}; h : {Nat.is_le(Nat.add(a, c), Q.times2(13n, p)) == True{} : Bool}))
-     : {Nat.is_le(Nat.add(Q.times2(3n, a), Q.times2(3n, c)), Q.times2(16n, p)) == True{} : Bool}))
+     : {Nat.is_le(Nat.add(Q.times2(3n, a), Q.times2(3n, c)), Q.times2(Nms.n16(), p)) == True{} : Bool}))
 
 # Native's own test of it
 def has.room(+a: Nat, +k: Nat, +p: Nat, h: {Nt.Mem.has_bytes(a, k, p) == True{} : Bool}) -> {Nat.is_le(Nat.add(Nt.Byte.words(k), a), A.Pages.words(p)) == True{} : Bool}:
   K.and.r(Nt.Nat.fits8(a), Nat.is_le(Nat.add(Nt.Byte.words(k), a), Nat.mul(p, Nt.Page.words())), h)
 
-def has.fits(+a: Nat, +k: Nat, +p: Nat, h: {Nt.Mem.has_bytes(a, k, p) == True{} : Bool}) -> {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}:
+def has.fits(+a: Nat, +k: Nat, +p: Nat, h: {Nt.Mem.has_bytes(a, k, p) == True{} : Bool}) -> {N.fits(Nms.n32(), Q.times2(3n, a)) == True{} : Bool}:
   Lm.fits8(a, K.and.l(Nt.Nat.fits8(a), Nat.is_le(Nat.add(Nt.Byte.words(k), a), Nat.mul(p, Nt.Page.words())), h))
 
 # Bytes
@@ -204,27 +205,27 @@ def read.if(b: Bool, -r: Maybe<&2, Re.Bs()>, -bs: Re.Bs(), e: {Nt.State.read.if(
 
 # the two numbers of 32 bits that the host reads first
 def heads(+p: Nat, +mem: Mm.Wasm.Bytes(), +a: Nat, +k: Nat, +few: A.Few(p), +h0: A.Has(p, 0n), +ea: {H.lo(A.Mem.word(0n, mem)) == U.U(Q.times2(3n, a)) : U32}, +ek: {H.hi(A.Mem.word(0n, mem)) == U.U(k) : U32}) ->
-  {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Wm.Wasm.run.output.if(Ex.Wasm.fits(U.U(p), U.U(Q.times2(3n, a)), U.U(k)), mem, U.U(Q.times2(3n, a)), U.U(k)) : Maybe<&2, Re.Bs()>}:
+  {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Wm.Wasm.run.output.if(Ex.Wasm.fits(U.U(p), U.U(Q.times2(3n, a)), U.U(k)), mem, U.U(Q.times2(3n, a)), U.U(k)) : Wm.Wasm.Outcome}:
   +x = U.U(Q.times2(3n, a))
   +y = U.U(k)
   +r = Wm.Wasm.run.output.if(Ex.Wasm.fits(U.U(p), x, y), mem, x, y)
-  %Equal.sym(U32, Ex.Wasm.u32(N.from(64n, p)), U.U(p), Gw.low(p)) : {Wm.Wasm.run.output.at(Ex.Wasm.fits(_, 0, 8), _, mem) == r : Maybe<&2, Re.Bs()>}
-  %Equal.sym(Bool, Ex.Wasm.fits(U.U(p), 0, 8), True{}, Hs.fits(p, 0n, 8n, few, {==}, {==}, A.bound.up(0n, p, h0))) : {Wm.Wasm.run.output.at(_, U.U(p), mem) == r : Maybe<&2, Re.Bs()>}
-  %Equal.sym(Ex.Wasm.Peek<U32>, Ex.Wasm.read32(mem, 0), Hs.Seen32(H.lo(A.Mem.word(0n, mem)), mem), Hs.read32.lo(0n, mem)) : {Wm.Wasm.run.output.a(U.U(p), _) == r : Maybe<&2, Re.Bs()>}
-  %Equal.sym(Ex.Wasm.Peek<U32>, Ex.Wasm.read32(mem, 4), Hs.Seen32(H.hi(A.Mem.word(0n, mem)), mem), Hs.read32.hi(0n, mem)) : {Wm.Wasm.run.output.n(U.U(p), H.lo(A.Mem.word(0n, mem)), _) == r : Maybe<&2, Re.Bs()>}
-  %Equal.sym(U32, H.lo(A.Mem.word(0n, mem)), x, ea) : {Wm.Wasm.run.output.if(Ex.Wasm.fits(U.U(p), _, H.hi(A.Mem.word(0n, mem))), mem, _, H.hi(A.Mem.word(0n, mem))) == r : Maybe<&2, Re.Bs()>}
-  %Equal.sym(U32, H.hi(A.Mem.word(0n, mem)), y, ek) : {Wm.Wasm.run.output.if(Ex.Wasm.fits(U.U(p), x, _), mem, x, _) == r : Maybe<&2, Re.Bs()>}
+  %Equal.sym(U32, Ex.Wasm.u32(N.from(Nms.n64(), p)), U.U(p), Gw.low(p)) : {Wm.Wasm.run.output.at(Ex.Wasm.fits(_, 0, 8), _, mem) == r : Wm.Wasm.Outcome}
+  %Equal.sym(Bool, Ex.Wasm.fits(U.U(p), 0, 8), True{}, Hs.fits(p, 0n, 8n, few, {==}, {==}, A.bound.up(0n, p, h0))) : {Wm.Wasm.run.output.at(_, U.U(p), mem) == r : Wm.Wasm.Outcome}
+  %Equal.sym(Ex.Wasm.Peek<U32>, Ex.Wasm.read32(mem, 0), Hs.Seen32(H.lo(A.Mem.word(0n, mem)), mem), Hs.read32.lo(0n, mem)) : {Wm.Wasm.run.output.a(U.U(p), _) == r : Wm.Wasm.Outcome}
+  %Equal.sym(Ex.Wasm.Peek<U32>, Ex.Wasm.read32(mem, 4), Hs.Seen32(H.hi(A.Mem.word(0n, mem)), mem), Hs.read32.hi(0n, mem)) : {Wm.Wasm.run.output.n(U.U(p), H.lo(A.Mem.word(0n, mem)), _) == r : Wm.Wasm.Outcome}
+  %Equal.sym(U32, H.lo(A.Mem.word(0n, mem)), x, ea) : {Wm.Wasm.run.output.if(Ex.Wasm.fits(U.U(p), _, H.hi(A.Mem.word(0n, mem))), mem, _, H.hi(A.Mem.word(0n, mem))) == r : Wm.Wasm.Outcome}
+  %Equal.sym(U32, H.hi(A.Mem.word(0n, mem)), y, ek) : {Wm.Wasm.run.output.if(Ex.Wasm.fits(U.U(p), x, _), mem, x, _) == r : Wm.Wasm.Outcome}
   {==}
 
 # the k bytes from the address a on
-def body(+p: Nat, +mem: Mm.Wasm.Bytes(), +a: Nat, +k: Nat, +bs: Re.Bs(), +few: A.Few(p), +ha: {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}, +hk: {N.fits(32n, k) == True{} : Bool}, +r: {Nat.is_le(Nat.add(Q.times2(3n, a), k), Q.times2(16n, p)) == True{} : Bool},
-  eb: {Hs.Read(k, Q.times2(3n, a), mem) == bs : Re.Bs()}) -> {Wm.Wasm.run.output.if(Ex.Wasm.fits(U.U(p), U.U(Q.times2(3n, a)), U.U(k)), mem, U.U(Q.times2(3n, a)), U.U(k)) == Some{bs} : Maybe<&2, Re.Bs()>}:
-  %Equal.sym(Bool, Ex.Wasm.fits(U.U(p), U.U(Q.times2(3n, a)), U.U(k)), True{}, Hs.fits(p, Q.times2(3n, a), k, few, ha, hk, r)) : {Wm.Wasm.run.output.if(_, mem, U.U(Q.times2(3n, a)), U.U(k)) == Some{bs} : Maybe<&2, Re.Bs()>}
-  %Equal.sym(Nat, U32.to_nat(U.U(k)), k, U321.to.from(k, hk)) : {Some{Ex.Wasm.read.bytes(_, mem, U.U(Q.times2(3n, a)))} == Some{bs} : Maybe<&2, Re.Bs()>}
-  Equal.cong(Re.Bs(), Maybe<&2, Re.Bs()>, l => Some{l}, Ex.Wasm.read.bytes(k, mem, U.U(Q.times2(3n, a))), bs, Equal.trans(Re.Bs(), Ex.Wasm.read.bytes(k, mem, U.U(Q.times2(3n, a))), Hs.Read(k, Q.times2(3n, a), mem), bs, Hs.read(k, Q.times2(3n, a), mem), eb))
+def body(+p: Nat, +mem: Mm.Wasm.Bytes(), +a: Nat, +k: Nat, +bs: Re.Bs(), +few: A.Few(p), +ha: {N.fits(Nms.n32(), Q.times2(3n, a)) == True{} : Bool}, +hk: {N.fits(Nms.n32(), k) == True{} : Bool}, +r: {Nat.is_le(Nat.add(Q.times2(3n, a), k), Q.times2(Nms.n16(), p)) == True{} : Bool},
+  eb: {Hs.Read(k, Q.times2(3n, a), mem) == bs : Re.Bs()}) -> {Wm.Wasm.run.output.if(Ex.Wasm.fits(U.U(p), U.U(Q.times2(3n, a)), U.U(k)), mem, U.U(Q.times2(3n, a)), U.U(k)) == Wm.Wasm.Outcome.result{bs} : Wm.Wasm.Outcome}:
+  %Equal.sym(Bool, Ex.Wasm.fits(U.U(p), U.U(Q.times2(3n, a)), U.U(k)), True{}, Hs.fits(p, Q.times2(3n, a), k, few, ha, hk, r)) : {Wm.Wasm.run.output.if(_, mem, U.U(Q.times2(3n, a)), U.U(k)) == Wm.Wasm.Outcome.result{bs} : Wm.Wasm.Outcome}
+  %Equal.sym(Nat, U32.to_nat(U.U(k)), k, U321.to.from(k, hk)) : {Wm.Wasm.Outcome.result{Ex.Wasm.read.bytes(_, mem, U.U(Q.times2(3n, a)))} == Wm.Wasm.Outcome.result{bs} : Wm.Wasm.Outcome}
+  Equal.cong(Re.Bs(), Wm.Wasm.Outcome, l => Wm.Wasm.Outcome.result{l}, Ex.Wasm.read.bytes(k, mem, U.U(Q.times2(3n, a))), bs, Equal.trans(Re.Bs(), Ex.Wasm.read.bytes(k, mem, U.U(Q.times2(3n, a))), Hs.Read(k, Q.times2(3n, a), mem), bs, Hs.read(k, Q.times2(3n, a), mem), eb))
 
 def slot(+a: Nat, +k: Nat, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes(), +n: Nu.Nums, +bs: Re.Bs(), +few: A.Few(p), +h: Tp.Words(m, mem, p, n), +eg: {Nt.Mem.get(m, 0n) == Nt.Wd.slot{a, k} : Nt.Wd}, +iv: Re.Is(n, Nt.Wd.slot{a, k}, H.hi(A.Mem.word(0n, mem)), H.lo(A.Mem.word(0n, mem))), +e: {Nt.Mem.read(m, p, Nt.Wd.slot{a, k}) == Some{bs} : Maybe<&2, Re.Bs()>}) ->
-  {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}:
+  {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Wm.Wasm.Outcome.result{bs} : Wm.Wasm.Outcome}:
   (+h1, +h2) = h
   (+ok, +iv2) = iv
   (+fi, _) = ok
@@ -233,23 +234,23 @@ def slot(+a: Nat, +k: Nat, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes(), +n: Nu.
   +y = U.U(k)
   +q = {read.if(Nt.Mem.has_bytes(a, k, p), Nt.Mem.bytes(k, 0n, a, m, p), bs, e) : K.P2({Nt.Mem.has_bytes(a, k, p) == True{} : Bool}, {Nt.Mem.bytes(k, 0n, a, m, p) == Some{bs} : Maybe<&2, Re.Bs()>})}
   +has = {K.p2.fst({Nt.Mem.has_bytes(a, k, p) == True{} : Bool}, {Nt.Mem.bytes(k, 0n, a, m, p) == Some{bs} : Maybe<&2, Re.Bs()>}, q) : {Nt.Mem.has_bytes(a, k, p) == True{} : Bool}}
-  +ha = {has.fits(a, k, p, has) : {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}}
-  +hk = {Lm.fits(k, K.and.r(Nt.Nat.fits8(a), Nt.Nat.fits(k), Fit.cond(Nt.Nat.fits8(a) && Nt.Nat.fits(k), Nt.Wd.slot{a, k}, Nt.Wd.slot{a, k}, fi))) : {N.fits(32n, k) == True{} : Bool}}
+  +ha = {has.fits(a, k, p, has) : {N.fits(Nms.n32(), Q.times2(3n, a)) == True{} : Bool}}
+  +hk = {Lm.fits(k, K.and.r(Nt.Nat.fits8(a), Nt.Nat.fits(k), Fit.cond(Nt.Nat.fits8(a) && Nt.Nat.fits(k), Nt.Wd.slot{a, k}, Nt.Wd.slot{a, k}, fi))) : {N.fits(Nms.n32(), k) == True{} : Bool}}
   +ea = {Equal.trans(U32, H.lo(A.Mem.word(0n, mem)), Re.Lw(n, Nt.Wd.slot{a, k}), x, e2, Ps.eight(a, ha)) : {H.lo(A.Mem.word(0n, mem)) == x : U32}}
   +ek = {e1 : {H.hi(A.Mem.word(0n, mem)) == y : U32}}
   +h0 = {page(m, p, h2, (%Equal.sym(Nt.Wd, Nt.Mem.get(m, 0n), Nt.Wd.slot{a, k}, eg) : {is_slot(_) == True{} : Bool}; {==} : {is_slot(Nt.Mem.get(m, 0n)) == True{} : Bool})) : A.Has(p, 0n)}
-  Equal.trans(Maybe<&2, Re.Bs()>, Wm.Wasm.run.output(Some{A.Pages(p, mem)}), Wm.Wasm.run.output.if(Ex.Wasm.fits(U.U(p), x, y), mem, x, y), Some{bs},
+  Equal.trans(Wm.Wasm.Outcome, Wm.Wasm.run.output(Some{A.Pages(p, mem)}), Wm.Wasm.run.output.if(Ex.Wasm.fits(U.U(p), x, y), mem, x, y), Wm.Wasm.Outcome.result{bs},
     heads(p, mem, a, k, few, h0, ea, ek),
     body(p, mem, a, k, bs, few, ha, hk, room(a, k, p, has.room(a, k, p, has)), bytes(k, 0n, a, m, p, mem, n, bs, h1, K.p2.snd({Nt.Mem.has_bytes(a, k, p) == True{} : Bool}, {Nt.Mem.bytes(k, 0n, a, m, p) == Some{bs} : Maybe<&2, Re.Bs()>}, q))))
 
 # g: the word 0
 def word0(g: Nt.Wd, +m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes(), +n: Nu.Nums, +bs: Re.Bs(), +few: A.Few(p), +h: Tp.Words(m, mem, p, n), +eg: {Nt.Mem.get(m, 0n) == g : Nt.Wd}, +iv: Re.Is(n, g, H.hi(A.Mem.word(0n, mem)), H.lo(A.Mem.word(0n, mem))), +e: {Nt.Mem.read(m, p, g) == Some{bs} : Maybe<&2, Re.Bs()>}) ->
-  {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}:
-  Nv.wd.at.f(19n, Maybe<&2, Re.Bs()>, g, u => Nt.Mem.read(m, p, u), _ => None{},
-    u => r => {Nt.Mem.get(m, 0n) == u : Nt.Wd} -> Re.Is(n, u, H.hi(A.Mem.word(0n, mem)), H.lo(A.Mem.word(0n, mem))) -> {r == Some{bs} : Maybe<&2, Re.Bs()>} -> {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>},
-    _ => _ => _ => e0 => K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}, bs, e0), {==},
+  {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Wm.Wasm.Outcome.result{bs} : Wm.Wasm.Outcome}:
+  Nv.wd.at.f(Nms.n19(), Maybe<&2, Re.Bs()>, g, u => Nt.Mem.read(m, p, u), _ => None{},
+    u => r => {Nt.Mem.get(m, 0n) == u : Nt.Wd} -> Re.Is(n, u, H.hi(A.Mem.word(0n, mem)), H.lo(A.Mem.word(0n, mem))) -> {r == Some{bs} : Maybe<&2, Re.Bs()>} -> {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Wm.Wasm.Outcome.result{bs} : Wm.Wasm.Outcome},
+    _ => _ => _ => e0 => K.none.some(Re.Bs(), {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Wm.Wasm.Outcome.result{bs} : Wm.Wasm.Outcome}, bs, e0), {==},
     a => k => eg0 => iv0 => e0 => slot(a, k, m, p, mem, n, bs, few, h, eg0, iv0, e0))(eg, iv, e)
 
 def output(+m: Sa.Wds(), +p: Nat, +mem: Mm.Wasm.Bytes(), +n: Nu.Nums, +bs: Re.Bs(), +few: A.Few(p), +h: Tp.Words(m, mem, p, n), +e: {Nt.Mem.read(m, p, Nt.Mem.get(m, 0n)) == Some{bs} : Maybe<&2, Re.Bs()>}) ->
-  {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Some{bs} : Maybe<&2, Re.Bs()>}:
+  {Wm.Wasm.run.output(Some{A.Pages(p, mem)}) == Wm.Wasm.Outcome.result{bs} : Wm.Wasm.Outcome}:
   word0(Nt.Mem.get(m, 0n), m, p, mem, n, bs, few, h, {==}, Sa.mems.get(m, 0n, 0n, mem, n, K.p2.fst(Sa.Mems(m, 0n, mem, n), Sa.InMem(m, 0n, p), h)), e)

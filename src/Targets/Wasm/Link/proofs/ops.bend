@@ -15,6 +15,7 @@ import ../../shared/proofs/typed.bend as T
 import ./adds.bend as Ad
 import ./words.bend as Wo
 import ./tests.bend as Te
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Is() -> Data:
   Ad.Is()
@@ -59,7 +60,7 @@ def Prim.wide(p: Nt.Prim) -> Bool:
     case _: True{}
 
 def prim.mid(p: Nt.Prim, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Prim.mid(p, ps), ps, Con{True{}, us}, Con{Prim.wide(p), us}, c):
-  Nv.prim.at.f(99n, AddsV, p,
+  Nv.prim.at.f(Nu.n99(), AddsV, p,
     q => AddsV.of(Em.Prim.mid(q, ps), c, Con{True{}, us}),
     q => AddsV.of(ps, c, Con{Prim.wide(q), us}),
     q => v => {AddsV.of(Em.Prim.mid(q, ps), c, Con{True{}, us}) == v : AddsV} -> Ad.Adds(Em.Prim.mid(q, ps), ps, Con{True{}, us}, Con{Prim.wide(q), us}, c),
@@ -75,22 +76,22 @@ def Tail.plus(n: Nat) -> Bool:
 def down(+d: U32, -ps: Is(), -us: Vs(), -c: Ad.Cx, h: Wo.Plus(Em.Hi(d, 0))) -> Ad.Adds(Em.Kind.down(d, ps), ps, Con{True{}, us}, Con{True{}, us}, c):
   ({==}, ({==}, (Ad.and(Bool.not(H.sign(Em.Hi(d, 0))), Ad.Fits(ps, c), Ad.Fits(ps, c), h, {==}), (0n, {==}))))
 
-def tail(+n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx, h: {Nat.is_le(n, 32n) == True{} : Bool}) -> Ad.Adds(Em.Put.low(Em.Put.shr(1, Em.I64(Em.Hi(Em.Kind.word(n), Em.Flag.data()), 0, Em.Put.or(ps)))), ps, Con{True{}, us}, Con{True{}, us}, c):
-  ({==}, ({==}, (Ad.and(Tail.plus(n), Ad.Fits(ps, c), Ad.Fits(ps, c), Wo.each(~Tail.plus, 32n, n, {==}, h), {==}), (0n, {==}))))
+def tail(+n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx, h: {Nat.is_le(n, Nu.n32()) == True{} : Bool}) -> Ad.Adds(Em.Put.low(Em.Put.shr(1, Em.I64(Em.Hi(Em.Kind.word(n), Em.Flag.data()), 0, Em.Put.or(ps)))), ps, Con{True{}, us}, Con{True{}, us}, c):
+  ({==}, ({==}, (Ad.and(Tail.plus(n), Ad.Fits(ps, c), Ad.Fits(ps, c), Wo.each(~Tail.plus, Nu.n32(), n, {==}, h), {==}), (0n, {==}))))
 
 def One.plus(n: Nat) -> Bool:
   Bool.not(H.sign(Em.Hi(U32.add(1, U32.from_nat(n)), 0)))
 
-def fit(+n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx, h: {Nat.is_le(n, 32n) == True{} : Bool}) -> Ad.Adds(Em.I64(0, Em.Kind.mask(n), Em.Put.and(Em.I64(Em.Hi(Em.Kind.word(n), Em.Flag.data()), 0, Em.Put.or(ps)))), ps, Con{True{}, us}, Con{True{}, us}, c):
-  ({==}, ({==}, (Ad.and(Tail.plus(n), Ad.Fits(ps, c), Ad.Fits(ps, c), Wo.each(~Tail.plus, 32n, n, {==}, h), {==}), (0n, {==}))))
+def fit(+n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx, h: {Nat.is_le(n, Nu.n32()) == True{} : Bool}) -> Ad.Adds(Em.I64(0, Em.Kind.mask(n), Em.Put.and(Em.I64(Em.Hi(Em.Kind.word(n), Em.Flag.data()), 0, Em.Put.or(ps)))), ps, Con{True{}, us}, Con{True{}, us}, c):
+  ({==}, ({==}, (Ad.and(Tail.plus(n), Ad.Fits(ps, c), Ad.Fits(ps, c), Wo.each(~Tail.plus, Nu.n32(), n, {==}, h), {==}), (0n, {==}))))
 
 # p: its number of bits is no more than 32
 def Prim.is_valid(p: Nt.Prim) -> Bool:
   match p:
-    case Nt.Prim.u32_fit{n}: Nat.is_le(n, 32n)
-    case Nt.Prim.word_u32{n}: Nat.is_le(n, 32n)
-    case Nt.Prim.word_nat{n}: Nat.is_le(n, 32n)
-    case Nt.Prim.word_tail{n}: Nat.is_le(n, 32n)
+    case Nt.Prim.u32_fit{n}: Nat.is_le(n, Nu.n32())
+    case Nt.Prim.word_u32{n}: Nat.is_le(n, Nu.n32())
+    case Nt.Prim.word_nat{n}: Nat.is_le(n, Nu.n32())
+    case Nt.Prim.word_tail{n}: Nat.is_le(n, Nu.n32())
     case _: True{}
 
 type SeenK is Data:
@@ -198,15 +199,15 @@ def prim.fin.by(sp: SpecK, +p: Nt.Prim, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx
   e: {AddsV.of(Em.Prim.fin(p, t, ps), c, Te.Two(Nt.Prim.is_two(p), Prim.wide(p), us)) == Prim.fin.d(sp, p, ps, us, t, c) : AddsV}) -> Ad.Adds(Em.Prim.fin(p, t, ps), ps, Te.Two(Nt.Prim.is_two(p), Prim.wide(p), us), Con{True{}, us}, c):
   match sp:
     case SpecK.none{}: AddsV.seen(Prim.fin.k(p), Em.Prim.fin(p, t, ps), ps, Te.Two(Nt.Prim.is_two(p), Prim.wide(p), us), Con{True{}, us}, t, c, h, e)
-    case SpecK.fit{}: Nv.prim.at(24n, p, q => SpecK.eq(SpecK.fit{}, Prim.spec.k(q)), q => {Prim.is_valid(q) == True{} : Bool} -> Ad.Adds(Em.Prim.fin(q, t, ps), ps, Te.Two(Nt.Prim.is_two(q), Prim.wide(q), us), Con{True{}, us}, c), Equal.cong(SpecK, Bool, k0 => SpecK.eq(SpecK.fit{}, k0), Prim.spec.k(p), SpecK.fit{}, esp), {==}, +n => _ => v0 => fit(n, ps, us, c, v0))(v)
-    case SpecK.wu32{}: Nv.prim.at(25n, p, q => SpecK.eq(SpecK.wu32{}, Prim.spec.k(q)), q => {Prim.is_valid(q) == True{} : Bool} -> Ad.Adds(Em.Prim.fin(q, t, ps), ps, Te.Two(Nt.Prim.is_two(q), Prim.wide(q), us), Con{True{}, us}, c), Equal.cong(SpecK, Bool, k0 => SpecK.eq(SpecK.wu32{}, k0), Prim.spec.k(p), SpecK.wu32{}, esp), {==}, +n => _ => v0 => down(U32.add(1, U32.from_nat(n)), ps, us, c, Wo.each(~One.plus, 32n, n, {==}, v0)))(v)
-    case SpecK.wnat{}: Nv.prim.at(26n, p, q => SpecK.eq(SpecK.wnat{}, Prim.spec.k(q)), q => {Prim.is_valid(q) == True{} : Bool} -> Ad.Adds(Em.Prim.fin(q, t, ps), ps, Te.Two(Nt.Prim.is_two(q), Prim.wide(q), us), Con{True{}, us}, c), Equal.cong(SpecK, Bool, k0 => SpecK.eq(SpecK.wnat{}, k0), Prim.spec.k(p), SpecK.wnat{}, esp), {==}, +n => _ => v0 => down(U32.add(2, U32.from_nat(n)), ps, us, c, Wo.each(~Down.plus, 32n, n, {==}, v0)))(v)
-    case SpecK.wtail{}: Nv.prim.at(28n, p, q => SpecK.eq(SpecK.wtail{}, Prim.spec.k(q)), q => {Prim.is_valid(q) == True{} : Bool} -> Ad.Adds(Em.Prim.fin(q, t, ps), ps, Te.Two(Nt.Prim.is_two(q), Prim.wide(q), us), Con{True{}, us}, c), Equal.cong(SpecK, Bool, k0 => SpecK.eq(SpecK.wtail{}, k0), Prim.spec.k(p), SpecK.wtail{}, esp), {==}, +n => _ => v0 => tail(n, ps, us, c, v0))(v)
-    case SpecK.count{}: Nv.prim.at(22n, p, q => SpecK.eq(SpecK.count{}, Prim.spec.k(q)), q => Ad.Adds(Em.Prim.fin(q, t, ps), ps, Te.Two(Nt.Prim.is_two(q), Prim.wide(q), us), Con{True{}, us}, c), Equal.cong(SpecK, Bool, k0 => SpecK.eq(SpecK.count{}, k0), Prim.spec.k(p), SpecK.count{}, esp), {==}, +c0 => _ => prim.fin.count(c0, ps, us, t, c))
-    case SpecK.f32{}: Nv.prim.at(29n, p, q => SpecK.eq(SpecK.f32{}, Prim.spec.k(q)), q => Ad.Adds(Em.Prim.fin(q, t, ps), ps, Te.Two(Nt.Prim.is_two(q), Prim.wide(q), us), Con{True{}, us}, c), Equal.cong(SpecK, Bool, k0 => SpecK.eq(SpecK.f32{}, k0), Prim.spec.k(p), SpecK.f32{}, esp), {==}, +f0 => _ => prim.fin.f32(f0, ps, us, t, c, h))
+    case SpecK.fit{}: Nv.prim.at(Nu.n24(), p, q => SpecK.eq(SpecK.fit{}, Prim.spec.k(q)), q => {Prim.is_valid(q) == True{} : Bool} -> Ad.Adds(Em.Prim.fin(q, t, ps), ps, Te.Two(Nt.Prim.is_two(q), Prim.wide(q), us), Con{True{}, us}, c), Equal.cong(SpecK, Bool, k0 => SpecK.eq(SpecK.fit{}, k0), Prim.spec.k(p), SpecK.fit{}, esp), {==}, +n => _ => v0 => fit(n, ps, us, c, v0))(v)
+    case SpecK.wu32{}: Nv.prim.at(Nu.n25(), p, q => SpecK.eq(SpecK.wu32{}, Prim.spec.k(q)), q => {Prim.is_valid(q) == True{} : Bool} -> Ad.Adds(Em.Prim.fin(q, t, ps), ps, Te.Two(Nt.Prim.is_two(q), Prim.wide(q), us), Con{True{}, us}, c), Equal.cong(SpecK, Bool, k0 => SpecK.eq(SpecK.wu32{}, k0), Prim.spec.k(p), SpecK.wu32{}, esp), {==}, +n => _ => v0 => down(U32.add(1, U32.from_nat(n)), ps, us, c, Wo.each(~One.plus, Nu.n32(), n, {==}, v0)))(v)
+    case SpecK.wnat{}: Nv.prim.at(Nu.n26(), p, q => SpecK.eq(SpecK.wnat{}, Prim.spec.k(q)), q => {Prim.is_valid(q) == True{} : Bool} -> Ad.Adds(Em.Prim.fin(q, t, ps), ps, Te.Two(Nt.Prim.is_two(q), Prim.wide(q), us), Con{True{}, us}, c), Equal.cong(SpecK, Bool, k0 => SpecK.eq(SpecK.wnat{}, k0), Prim.spec.k(p), SpecK.wnat{}, esp), {==}, +n => _ => v0 => down(U32.add(2, U32.from_nat(n)), ps, us, c, Wo.each(~Down.plus, Nu.n32(), n, {==}, v0)))(v)
+    case SpecK.wtail{}: Nv.prim.at(Nu.n28(), p, q => SpecK.eq(SpecK.wtail{}, Prim.spec.k(q)), q => {Prim.is_valid(q) == True{} : Bool} -> Ad.Adds(Em.Prim.fin(q, t, ps), ps, Te.Two(Nt.Prim.is_two(q), Prim.wide(q), us), Con{True{}, us}, c), Equal.cong(SpecK, Bool, k0 => SpecK.eq(SpecK.wtail{}, k0), Prim.spec.k(p), SpecK.wtail{}, esp), {==}, +n => _ => v0 => tail(n, ps, us, c, v0))(v)
+    case SpecK.count{}: Nv.prim.at(Nu.n22(), p, q => SpecK.eq(SpecK.count{}, Prim.spec.k(q)), q => Ad.Adds(Em.Prim.fin(q, t, ps), ps, Te.Two(Nt.Prim.is_two(q), Prim.wide(q), us), Con{True{}, us}, c), Equal.cong(SpecK, Bool, k0 => SpecK.eq(SpecK.count{}, k0), Prim.spec.k(p), SpecK.count{}, esp), {==}, +c0 => _ => prim.fin.count(c0, ps, us, t, c))
+    case SpecK.f32{}: Nv.prim.at(Nu.n29(), p, q => SpecK.eq(SpecK.f32{}, Prim.spec.k(q)), q => Ad.Adds(Em.Prim.fin(q, t, ps), ps, Te.Two(Nt.Prim.is_two(q), Prim.wide(q), us), Con{True{}, us}, c), Equal.cong(SpecK, Bool, k0 => SpecK.eq(SpecK.f32{}, k0), Prim.spec.k(p), SpecK.f32{}, esp), {==}, +f0 => _ => prim.fin.f32(f0, ps, us, t, c, h))
 
 def prim.fin(p: Nt.Prim, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Te.Ok(t, c), v: {Prim.is_valid(p) == True{} : Bool}) -> Ad.Adds(Em.Prim.fin(p, t, ps), ps, Te.Two(Nt.Prim.is_two(p), Prim.wide(p), us), Con{True{}, us}, c):
-  Nv.prim.at.f(99n, AddsV, p,
+  Nv.prim.at.f(Nu.n99(), AddsV, p,
     q => AddsV.of(Em.Prim.fin(q, t, ps), c, Te.Two(Nt.Prim.is_two(q), Prim.wide(q), us)),
     q => Prim.fin.d(Prim.spec.k(q), q, ps, us, t, c),
     q => w => {Prim.is_valid(q) == True{} : Bool} -> {AddsV.of(Em.Prim.fin(q, t, ps), c, Te.Two(Nt.Prim.is_two(q), Prim.wide(q), us)) == w : AddsV} -> Ad.Adds(Em.Prim.fin(q, t, ps), ps, Te.Two(Nt.Prim.is_two(q), Prim.wide(q), us), Con{True{}, us}, c),
@@ -226,7 +227,7 @@ def op.mid(o: Nt.Op, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Op.mid(o, ps
     {==}, +p => _ => prim.mid(p, ps, us, c))({==})
 
 def prim.valid(p: Nt.Prim, h: {Nt.Op.is_valid(Nt.Op.prim{p}) == True{} : Bool}) -> {Prim.is_valid(p) == True{} : Bool}:
-  Nv.prim.at.f(99n, Bool, p, q => Prim.is_valid(q), q => Nt.Op.is_valid(Nt.Op.prim{q}),
+  Nv.prim.at.f(Nu.n99(), Bool, p, q => Prim.is_valid(q), q => Nt.Op.is_valid(Nt.Op.prim{q}),
     q => b => {Nt.Op.is_valid(Nt.Op.prim{q}) == True{} : Bool} -> {b == True{} : Bool},
     _ => h0 => h0, {==}, Unit{})(h)
 
@@ -253,11 +254,11 @@ def op.fin(o: Nt.Op, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Te.Ok(t, c), 
 def Shift.small(n: Nat) -> Bool:
   U32.is_lt(U32.from_nat(n), 64)
 
-def shift.small(+n: Nat, h: {Nat.is_lt(n, 32n) == True{} : Bool}) -> {U32.is_lt(U32.from_nat(n), 64) == True{} : Bool}:
-  Wo.each(~Shift.small, 31n, n, {==}, K.lt.le(n, 32n, h))
+def shift.small(+n: Nat, h: {Nat.is_lt(n, Nu.n32()) == True{} : Bool}) -> {U32.is_lt(U32.from_nat(n), 64) == True{} : Bool}:
+  Wo.each(~Shift.small, Nu.n31(), n, {==}, K.lt.le(n, Nu.n32(), h))
 
 # a shift by a constant
-def by.shift.if(ok: Bool, op: Em.Opcode, +n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx, e: {Nat.is_lt(n, 32n) == ok : Bool},
+def by.shift.if(ok: Bool, op: Em.Opcode, +n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx, e: {Nat.is_lt(n, Nu.n32()) == ok : Bool},
   ok_ty: {Ad.Typed(Em.Shift.by(True{}, op, U32.from_nat(n), ps), c, Con{True{}, us}) == Ad.Typed(ps, c, Con{True{}, us}) : Maybe<&2, T.Out>},
   ok_sn: {Ad.Seen(Em.Shift.by(True{}, op, U32.from_nat(n), ps), c) == Ad.Seen(ps, c) : Bool},
   ok_ft: {Ad.Fits(Em.Shift.by(True{}, op, U32.from_nat(n), ps), c) == (U32.is_lt(U32.from_nat(n), 64) && Ad.Fits(ps, c)) : Bool},
@@ -268,8 +269,8 @@ def by.shift.if(ok: Bool, op: Em.Opcode, +n: Nat, -ps: Is(), -us: Vs(), -c: Ad.C
     case False{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
 
-def by.shl(+n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Shift.by(Nat.is_lt(n, 32n), Em.Opcode.shl32{}, U32.from_nat(n), ps), ps, Con{True{}, us}, Con{True{}, us}, c):
-  by.shift.if(Nat.is_lt(n, 32n), Em.Opcode.shl32{}, n, ps, us, c, {==}, {==}, {==}, {==}, {==})
+def by.shl(+n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Shift.by(Nat.is_lt(n, Nu.n32()), Em.Opcode.shl32{}, U32.from_nat(n), ps), ps, Con{True{}, us}, Con{True{}, us}, c):
+  by.shift.if(Nat.is_lt(n, Nu.n32()), Em.Opcode.shl32{}, n, ps, us, c, {==}, {==}, {==}, {==}, {==})
 
-def by.shr(+n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Shift.by(Nat.is_lt(n, 32n), Em.Opcode.shr32{}, U32.from_nat(n), ps), ps, Con{True{}, us}, Con{True{}, us}, c):
-  by.shift.if(Nat.is_lt(n, 32n), Em.Opcode.shr32{}, n, ps, us, c, {==}, {==}, {==}, {==}, {==})
+def by.shr(+n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Shift.by(Nat.is_lt(n, Nu.n32()), Em.Opcode.shr32{}, U32.from_nat(n), ps), ps, Con{True{}, us}, Con{True{}, us}, c):
+  by.shift.if(Nat.is_lt(n, Nu.n32()), Em.Opcode.shr32{}, n, ps, us, c, {==}, {==}, {==}, {==}, {==})
