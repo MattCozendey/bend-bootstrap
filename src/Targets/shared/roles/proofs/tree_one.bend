@@ -787,3 +787,515 @@ def backs(v: Fl.Val, in: Bool, +s: T(Val.simple(v)), +l: T(Fit(v, in))) -> Goal(
       K.ff({back(Re.Val.tree(Fl.Val.exp{f, vs}, False{})) == Fl.Val.exp{f, vs} : Fl.Val}, s)
     case Fl.Val.nil{} False{}:
       {==}
+
+# Trees without functions
+# -----------------------
+
+def Wd.is_free(w: Nt.Wd) -> Bool:
+  match w:
+    case Nt.Wd.fun{_}:
+      False{}
+    case Nt.Wd.exp{_}:
+      False{}
+    case _:
+      True{}
+
+def Kind.is_free(t: Nt.Cell) -> Bool:
+  match t:
+    case Nt.Cell.fun{}:
+      False{}
+    case Nt.Cell.exp{}:
+      False{}
+    case _:
+      True{}
+
+def Tree.is_free(z: Gc.Tree) -> Bool:
+  match z:
+    case Gc.Tree.leaf{w}:
+      Wd.is_free(w)
+    case Gc.Tree.nil{}:
+      True{}
+    case Gc.Tree.con{x, xs}:
+      Tree.is_free(x) && Tree.is_free(xs)
+    case Gc.Tree.cell{t, _, xs}:
+      Kind.is_free(t) && Tree.is_free(xs)
+
+def ctor.free(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, h: T(Tree.is_free(xs))) -> T(Tree.is_free(Re.Ctor.tree(n, k, d, xs))):
+  match n:
+    case 0n:
+      {==}
+    case 1n+_:
+      h
+
+def list.free.of(b: Fl.Val, +x: Gc.Tree, +y: Gc.Tree, +hx: T(Tree.is_free(x)), h: T(Tree.is_free(x) && (Tree.is_free(y) && True{}))) -> T(Tree.is_free(Re.List.tree(b, x, y))):
+  match b:
+    case Fl.Val.nil{}:
+      hx
+    case Fl.Val.con{_, _}:
+      h
+    case Fl.Val.lab{+k}:
+      h
+    case Fl.Val.rfl{}:
+      h
+    case Fl.Val.opq{}:
+      h
+    case Fl.Val.tup{+q, +a, +c}:
+      h
+    case Fl.Val.ctor{+k, +vs}:
+      h
+    case Fl.Val.nat{+n}:
+      h
+    case Fl.Val.u32{+n}:
+      h
+    case Fl.Val.word{+n, +w}:
+      h
+    case Fl.Val.odd{+k}:
+      h
+    case Fl.Val.fun{+f, +vs}:
+      h
+    case Fl.Val.exp{+f, +vs}:
+      h
+
+def list.free(b: Fl.Val, +x: Gc.Tree, +y: Gc.Tree, +hx: T(Tree.is_free(x)), +hy: T(Tree.is_free(y))) -> T(Tree.is_free(Re.List.tree(b, x, y))):
+  list.free.of(b, x, y, hx, K.and.i(Tree.is_free(x), Tree.is_free(y) && True{}, hx, K.and.i(Tree.is_free(y), True{}, hy, {==})))
+
+# FACT: a simple value has such a tree
+def free(v: Fl.Val, in: Bool, +s: T(Val.simple(v)), +l: T(Fit(v, in))) -> T(Tree.is_free(Re.Val.tree(v, in))):
+  match v in:
+    case Fl.Val.con{+a, +b} True{}:
+      +t1 = Fl.Val.is_term(a) && Val.is_list(b)
+      +t2 = Val.simple(a) && Val.simple(b)
+      +h1 = {K.and.l(t1, t2, s) : T(t1)}
+      +h2 = {K.and.r(t1, t2, s) : T(t2)}
+      K.and.i(Tree.is_free(Re.Tree.of(a)), Tree.is_free(Re.Val.tree(b, True{})), free(a, False{}, K.and.l(Val.simple(a), Val.simple(b), h2), {==}), free(b, True{}, K.and.r(Val.simple(a), Val.simple(b), h2), K.and.r(Fl.Val.is_term(a), Val.is_list(b), h1)))
+    case Fl.Val.con{+a, +b} False{}:
+      +t1 = Fl.Val.is_term(a) && Val.is_list(b)
+      +t2 = Val.simple(a) && Val.simple(b)
+      +h2 = {K.and.r(t1, t2, s) : T(t2)}
+      list.free(b, Re.Tree.of(a), Re.Tree.of(b), free(a, False{}, K.and.l(Val.simple(a), Val.simple(b), h2), {==}), free(b, False{}, K.and.r(Val.simple(a), Val.simple(b), h2), {==}))
+    case Fl.Val.tup{+q, +a, +b} False{}:
+      +t1 = Fl.Val.is_term(a) && Fl.Val.is_term(b)
+      +t2 = Val.simple(a) && Val.simple(b)
+      +h2 = {K.and.r(t1, t2, s) : T(t2)}
+      K.and.i(Tree.is_free(Re.Tree.of(a)), Tree.is_free(Re.Tree.of(b)) && True{}, free(a, False{}, K.and.l(Val.simple(a), Val.simple(b), h2), {==}), K.and.i(Tree.is_free(Re.Tree.of(b)), True{}, free(b, False{}, K.and.r(Val.simple(a), Val.simple(b), h2), {==}), {==}))
+    case Fl.Val.ctor{+k, +vs} False{}:
+      ctor.free(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), free(vs, True{}, K.and.r(Val.is_list(vs), Val.simple(vs), s), K.and.l(Val.is_list(vs), Val.simple(vs), s)))
+    case Fl.Val.nil{} True{}:
+      {==}
+    case Fl.Val.lab{+k} True{}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.lab{k}, True{}))), l)
+    case Fl.Val.lab{+k} False{}:
+      {==}
+    case Fl.Val.rfl{} True{}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.rfl{}, True{}))), l)
+    case Fl.Val.rfl{} False{}:
+      {==}
+    case Fl.Val.opq{} True{}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.opq{}, True{}))), l)
+    case Fl.Val.opq{} False{}:
+      {==}
+    case Fl.Val.tup{+q, +a, +c} True{}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.tup{q, a, c}, True{}))), l)
+    case Fl.Val.ctor{+k, +vs} True{}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.ctor{k, vs}, True{}))), l)
+    case Fl.Val.nat{+n} True{}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.nat{n}, True{}))), l)
+    case Fl.Val.nat{+n} False{}:
+      {==}
+    case Fl.Val.u32{+n} True{}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.u32{n}, True{}))), l)
+    case Fl.Val.u32{U32{+n}} False{}:
+      {==}
+    case Fl.Val.word{+n, +w} True{}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.word{n, w}, True{}))), l)
+    case Fl.Val.word{+n, +w} False{}:
+      {==}
+    case Fl.Val.odd{+k} True{}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.odd{k}, True{}))), l)
+    case Fl.Val.odd{+k} False{}:
+      {==}
+    case Fl.Val.fun{+f, +vs} True{}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.fun{f, vs}, True{}))), l)
+    case Fl.Val.fun{+f, +vs} False{}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.fun{f, vs}, False{}))), s)
+    case Fl.Val.exp{+f, +vs} True{}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.exp{f, vs}, True{}))), l)
+    case Fl.Val.exp{+f, +vs} False{}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.exp{f, vs}, False{}))), s)
+    case Fl.Val.nil{} False{}:
+      {==}
+
+# A good term, and the list of the fields of a constructor
+# --------------------------------------------------------
+
+def At.place(in: Bool) -> Re.Place:
+  match in:
+    case True{}:
+      Re.Place.fields{}
+    case False{}:
+      Re.Place.value{}
+
+def Terms(+w: Fl.Val, in: Bool) -> Bool:
+  match in:
+    case True{}:
+      True{}
+    case False{}:
+      Fl.Val.is_term(w)
+
+def Simple(+w: Fl.Val, in: Bool) -> Data:
+  K.P2(T(Val.simple(w)), T(Fit(w, in)))
+
+def con.simple(+a: Fl.Val, +b: Fl.Val, +t: T(Fl.Val.is_term(a)), x: Simple(a, False{}), y: Simple(b, True{})) -> Simple(Fl.Val.con{a, b}, True{}):
+  (xs, _) = x
+  (ys, yl) = y
+  (K.and.i(Fl.Val.is_term(a) && Val.is_list(b), Val.simple(a) && Val.simple(b), K.and.i(Fl.Val.is_term(a), Val.is_list(b), t, yl), K.and.i(Val.simple(a), Val.simple(b), xs, ys)), {==})
+
+def tup.simple(+q: Bk.Quan, +a: Fl.Val, +b: Fl.Val, +t: T(Fl.Val.is_term(a)), +u: T(Fl.Val.is_term(b)), x: Simple(a, False{}), y: Simple(b, False{})) -> Simple(Fl.Val.tup{q, a, b}, False{}):
+  (xs, _) = x
+  (ys, _) = y
+  (K.and.i(Fl.Val.is_term(a) && Fl.Val.is_term(b), Val.simple(a) && Val.simple(b), K.and.i(Fl.Val.is_term(a), Fl.Val.is_term(b), t, u), K.and.i(Val.simple(a), Val.simple(b), xs, ys)), {==})
+
+def ctor.simple(+k: List<&2, Word(8n)>, +vs: Fl.Val, x: Simple(vs, True{})) -> Simple(Fl.Val.ctor{k, vs}, False{}):
+  (xs, xl) = x
+  (K.and.i(Val.is_list(vs), Val.simple(vs), xl, xs), {==})
+
+def held.not(n: Nat, +w: Nt.Wd, +t: Nt.Cell, +f: Nt.Fn, +xs: Gc.Tree, a: {Wd.is_free(w) == False{} : Bool}, b: {Kind.is_free(t) == False{} : Bool}, h: T(Tree.is_free(Re.Held.tree(n, w, t, f, xs)))) -> {False{} == True{} : Bool}:
+  match n:
+    case 0n:
+      %a : T(_)
+      h
+    case 1n+_:
+      K.ff({False{} == True{} : Bool}, (%b : T(_ && Tree.is_free(xs)); h))
+
+# the fields of a constructor with such a tree
+def fields.free(vs: Fl.Val, +k: List<&2, Word(8n)>, +d: Bool, +g: T(Re.Val.is_good(vs, Re.Place.fields{})), h: T(Tree.is_free(Re.Ctor.tree(Fl.Val.length(vs), k, d, Re.Val.tree(vs, True{}))))) -> T(Tree.is_free(Re.Val.tree(vs, True{}))):
+  match vs:
+    case Fl.Val.nil{}:
+      {==}
+    case Fl.Val.con{_, _}:
+      h
+    case Fl.Val.lab{+k1}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.lab{k1}, True{}))), g)
+    case Fl.Val.rfl{}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.rfl{}, True{}))), g)
+    case Fl.Val.opq{}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.opq{}, True{}))), g)
+    case Fl.Val.tup{+q, +a, +c}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.tup{q, a, c}, True{}))), g)
+    case Fl.Val.ctor{+k1, +us}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.ctor{k1, us}, True{}))), g)
+    case Fl.Val.nat{+n}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.nat{n}, True{}))), g)
+    case Fl.Val.u32{+n}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.u32{n}, True{}))), g)
+    case Fl.Val.word{+n, +w1}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.word{n, w1}, True{}))), g)
+    case Fl.Val.odd{+k1}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.odd{k1}, True{}))), g)
+    case Fl.Val.fun{+f, +us}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.fun{f, us}, True{}))), g)
+    case Fl.Val.exp{+f, +us}:
+      K.ff(T(Tree.is_free(Re.Val.tree(Fl.Val.exp{f, us}, True{}))), g)
+
+# FACT: a good term with a tree without functions is simple, and so are good fields
+def of.free(w: Fl.Val, in: Bool, +g: T(Re.Val.is_good(w, At.place(in))), +t: T(Terms(w, in)), +h: T(Tree.is_free(Re.Val.tree(w, in)))) -> Simple(w, in):
+  match w in:
+    case Fl.Val.con{+a, +b} True{}:
+      +ga = Re.Val.is_good(a, Re.Place.value{})
+      +gb = Re.Val.is_good(b, Re.Place.fields{})
+      +g1 = {K.and.l(Fl.Val.is_term(a) && ga, gb, g) : T(Fl.Val.is_term(a) && ga)}
+      +ta = {K.and.l(Fl.Val.is_term(a), ga, g1) : T(Fl.Val.is_term(a))}
+      con.simple(a, b, ta, of.free(a, False{}, K.and.r(Fl.Val.is_term(a), ga, g1), ta, K.and.l(Tree.is_free(Re.Tree.of(a)), Tree.is_free(Re.Val.tree(b, True{})), h)),
+        of.free(b, True{}, K.and.r(Fl.Val.is_term(a) && ga, gb, g), {==}, K.and.r(Tree.is_free(Re.Tree.of(a)), Tree.is_free(Re.Val.tree(b, True{})), h)))
+    case Fl.Val.con{+a, +b} False{}:
+      K.ff(Simple(Fl.Val.con{a, b}, False{}), t)
+    case Fl.Val.nil{} True{}:
+      ({==}, {==})
+    case Fl.Val.nil{} False{}:
+      ({==}, {==})
+    case Fl.Val.odd{+k} False{}:
+      ({==}, {==})
+    case Fl.Val.odd{+k} True{}:
+      K.ff(Simple(Fl.Val.odd{k}, True{}), g)
+    case Fl.Val.tup{+q, +a, +b} True{}:
+      K.ff(Simple(Fl.Val.tup{q, a, b}, True{}), g)
+    case Fl.Val.ctor{+k, +vs} True{}:
+      K.ff(Simple(Fl.Val.ctor{k, vs}, True{}), g)
+    case Fl.Val.fun{+f, +vs} True{}:
+      K.ff(Simple(Fl.Val.fun{f, vs}, True{}), g)
+    case Fl.Val.exp{+f, +vs} True{}:
+      K.ff(Simple(Fl.Val.exp{f, vs}, True{}), g)
+    case Fl.Val.fun{+f, +vs} False{}:
+      K.ff(Simple(Fl.Val.fun{f, vs}, False{}), held.not(Fl.Val.length(vs), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Re.Val.tree(vs, True{}), {==}, {==}, h))
+    case Fl.Val.exp{+f, +vs} False{}:
+      K.ff(Simple(Fl.Val.exp{f, vs}, False{}), held.not(Fl.Val.length(vs), Nt.Wd.exp{f}, Nt.Cell.exp{}, f, Re.Val.tree(vs, True{}), {==}, {==}, h))
+    case Fl.Val.tup{+q, +a, +b} False{}:
+      +ga = Re.Val.is_good(a, Re.Place.value{})
+      +gb = Re.Val.is_good(b, Re.Place.value{})
+      +tt = Fl.Val.is_term(a) && Fl.Val.is_term(b)
+      +g2 = {K.and.l(tt && ga, gb, g) : T(tt && ga)}
+      +g1 = {K.and.l(tt, ga, g2) : T(tt)}
+      +ta = {K.and.l(Fl.Val.is_term(a), Fl.Val.is_term(b), g1) : T(Fl.Val.is_term(a))}
+      +tb = {K.and.r(Fl.Val.is_term(a), Fl.Val.is_term(b), g1) : T(Fl.Val.is_term(b))}
+      +fa = Tree.is_free(Re.Tree.of(a))
+      +fb = Tree.is_free(Re.Tree.of(b))
+      tup.simple(q, a, b, ta, tb, of.free(a, False{}, K.and.r(tt, ga, g2), ta, K.and.l(fa, fb && True{}, h)), of.free(b, False{}, K.and.r(tt && ga, gb, g), tb, K.and.l(fb, True{}, K.and.r(fa, fb && True{}, h))))
+    case Fl.Val.ctor{+k, +vs} False{}:
+      +gf = {K.and.r(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{}), g) : T(Re.Val.is_good(vs, Re.Place.fields{}))}
+      ctor.simple(k, vs, of.free(vs, True{}, gf, {==}, fields.free(vs, k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), gf, h)))
+    case Fl.Val.lab{+k} True{}:
+      K.ff(Simple(Fl.Val.lab{k}, True{}), g)
+    case Fl.Val.lab{+k} False{}:
+      ({==}, {==})
+    case Fl.Val.rfl{} True{}:
+      K.ff(Simple(Fl.Val.rfl{}, True{}), g)
+    case Fl.Val.rfl{} False{}:
+      ({==}, {==})
+    case Fl.Val.opq{} True{}:
+      K.ff(Simple(Fl.Val.opq{}, True{}), g)
+    case Fl.Val.opq{} False{}:
+      ({==}, {==})
+    case Fl.Val.nat{+n} True{}:
+      K.ff(Simple(Fl.Val.nat{n}, True{}), g)
+    case Fl.Val.nat{+n} False{}:
+      ({==}, {==})
+    case Fl.Val.u32{+n} True{}:
+      K.ff(Simple(Fl.Val.u32{n}, True{}), g)
+    case Fl.Val.u32{+n} False{}:
+      ({==}, {==})
+    case Fl.Val.word{+n, +w} True{}:
+      K.ff(Simple(Fl.Val.word{n, w}, True{}), g)
+    case Fl.Val.word{+n, +w} False{}:
+      ({==}, {==})
+
+# FACT: what the writer takes is simple, when it is a term
+def goes.simple(w: Fl.Val, in: Bool, +ks: List<&2, List<&2, Word(8n)>>, +g: T(Re.Val.is_good(w, At.place(in))), +t: T(Terms(w, in)), +h: T(S.Val.goes(w, ks))) -> Simple(w, in):
+  match w in:
+    case Fl.Val.con{+a, +b} True{}:
+      +ga = Re.Val.is_good(a, Re.Place.value{})
+      +gb = Re.Val.is_good(b, Re.Place.fields{})
+      +g1 = {K.and.l(Fl.Val.is_term(a) && ga, gb, g) : T(Fl.Val.is_term(a) && ga)}
+      +ta = {K.and.l(Fl.Val.is_term(a), ga, g1) : T(Fl.Val.is_term(a))}
+      con.simple(a, b, ta, goes.simple(a, False{}, ks, K.and.r(Fl.Val.is_term(a), ga, g1), ta, K.and.l(S.Val.goes(a, ks), S.Val.goes(b, ks), h)), goes.simple(b, True{}, ks, K.and.r(Fl.Val.is_term(a) && ga, gb, g), {==}, K.and.r(S.Val.goes(a, ks), S.Val.goes(b, ks), h)))
+    case Fl.Val.con{+a, +b} False{}:
+      K.ff(Simple(Fl.Val.con{a, b}, False{}), t)
+    case Fl.Val.nil{} True{}:
+      ({==}, {==})
+    case Fl.Val.nil{} False{}:
+      ({==}, {==})
+    case Fl.Val.odd{+k} False{}:
+      ({==}, {==})
+    case Fl.Val.odd{+k} True{}:
+      K.ff(Simple(Fl.Val.odd{k}, True{}), g)
+    case Fl.Val.tup{+q, +a, +b} True{}:
+      K.ff(Simple(Fl.Val.tup{q, a, b}, True{}), g)
+    case Fl.Val.ctor{+k, +vs} True{}:
+      K.ff(Simple(Fl.Val.ctor{k, vs}, True{}), g)
+    case Fl.Val.fun{+f, +vs} True{}:
+      K.ff(Simple(Fl.Val.fun{f, vs}, True{}), g)
+    case Fl.Val.exp{+f, +vs} True{}:
+      K.ff(Simple(Fl.Val.exp{f, vs}, True{}), g)
+    case Fl.Val.fun{+f, +vs} False{}:
+      K.ff(Simple(Fl.Val.fun{f, vs}, False{}), h)
+    case Fl.Val.exp{+f, +vs} False{}:
+      K.ff(Simple(Fl.Val.exp{f, vs}, False{}), h)
+    case Fl.Val.tup{+q, +a, +b} False{}:
+      +ga = Re.Val.is_good(a, Re.Place.value{})
+      +gb = Re.Val.is_good(b, Re.Place.value{})
+      +tt = Fl.Val.is_term(a) && Fl.Val.is_term(b)
+      +g2 = {K.and.l(tt && ga, gb, g) : T(tt && ga)}
+      +g1 = {K.and.l(tt, ga, g2) : T(tt)}
+      +ta = {K.and.l(Fl.Val.is_term(a), Fl.Val.is_term(b), g1) : T(Fl.Val.is_term(a))}
+      +tb = {K.and.r(Fl.Val.is_term(a), Fl.Val.is_term(b), g1) : T(Fl.Val.is_term(b))}
+      tup.simple(q, a, b, ta, tb, goes.simple(a, False{}, ks, K.and.r(tt, ga, g2), ta, K.and.l(S.Val.goes(a, ks), S.Val.goes(b, ks), h)), goes.simple(b, False{}, ks, K.and.r(tt && ga, gb, g), tb, K.and.r(S.Val.goes(a, ks), S.Val.goes(b, ks), h)))
+    case Fl.Val.ctor{+k, +vs} False{}:
+      ctor.simple(k, vs, goes.simple(vs, True{}, ks, K.and.r(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{}), g), {==}, K.and.r(S.Names.has(ks, k), S.Val.goes(vs, ks), h)))
+    case Fl.Val.lab{+k} True{}:
+      K.ff(Simple(Fl.Val.lab{k}, True{}), g)
+    case Fl.Val.lab{+k} False{}:
+      ({==}, {==})
+    case Fl.Val.rfl{} True{}:
+      K.ff(Simple(Fl.Val.rfl{}, True{}), g)
+    case Fl.Val.rfl{} False{}:
+      ({==}, {==})
+    case Fl.Val.opq{} True{}:
+      K.ff(Simple(Fl.Val.opq{}, True{}), g)
+    case Fl.Val.opq{} False{}:
+      ({==}, {==})
+    case Fl.Val.nat{+n} True{}:
+      K.ff(Simple(Fl.Val.nat{n}, True{}), g)
+    case Fl.Val.nat{+n} False{}:
+      ({==}, {==})
+    case Fl.Val.u32{+n} True{}:
+      K.ff(Simple(Fl.Val.u32{n}, True{}), g)
+    case Fl.Val.u32{+n} False{}:
+      ({==}, {==})
+    case Fl.Val.word{+n, +w} True{}:
+      K.ff(Simple(Fl.Val.word{n, w}, True{}), g)
+    case Fl.Val.word{+n, +w} False{}:
+      ({==}, {==})
+
+# One tree
+# --------
+
+def simple.of(-w: Fl.Val, -in: Bool, h: Simple(w, in)) -> T(Val.simple(w)):
+  (a, _) = h
+  a
+
+# FACT: two simple values with one tree are one, but for a list of one value
+def simple.one(+v: Fl.Val, +w: Fl.Val, +s: T(Val.simple(v)), +t: T(Val.simple(w)), e: {Re.Tree.of(v) == Re.Tree.of(w) : Tr()}) -> {One(v) == One(w) : Fl.Val}:
+  Equal.trans(Fl.Val, One(v), back(Re.Tree.of(v)), One(w), Equal.sym(Fl.Val, back(Re.Tree.of(v)), One(v), backs(v, False{}, s, {==})),
+    Equal.trans(Fl.Val, back(Re.Tree.of(v)), back(Re.Tree.of(w)), One(w), Equal.cong(Tr(), Fl.Val, z => back(z), Re.Tree.of(v), Re.Tree.of(w), e), backs(w, False{}, t, {==})))
+
+# FACT: a term that the writer takes, and any good term with its tree, are one
+def term(+v: Fl.Val, +w: Fl.Val, +ks: List<&2, List<&2, Word(8n)>>, +tv: T(Fl.Val.is_term(v)), +gv: T(Re.Val.is_good(v, Re.Place.value{})), +h: T(S.Val.goes(v, ks)), +tw: T(Fl.Val.is_term(w)), +gw: T(Re.Val.is_good(w, Re.Place.value{})), +e: {Re.Tree.of(v) == Re.Tree.of(w) : Tr()}) ->
+  {v == w : Fl.Val}:
+  +s = {simple.of(v, False{}, goes.simple(v, False{}, ks, gv, tv, h)) : T(Val.simple(v))}
+  +t = {simple.of(w, False{}, of.free(w, False{}, gw, tw, (%e : T(Tree.is_free(_)); free(v, False{}, s, {==})))) : T(Val.simple(w))}
+  Equal.trans(Fl.Val, v, One(v), w, Equal.sym(Fl.Val, One(v), v, term.one(v, tv)), Equal.trans(Fl.Val, One(v), One(w), w, simple.one(v, w, s, t, e), term.one(w, tw)))
+
+# what a row has for a list is this
+def tail.sent(b: Fl.Val, l: T(Val.is_list(b)), +s: T(Val.simple(b))) -> {S.Tail.sent(b) == b : Fl.Val}:
+  match b:
+    case Fl.Val.nil{}:
+      {==}
+    case Fl.Val.con{+a, +c}:
+      +t1 = Fl.Val.is_term(a) && Val.is_list(c)
+      +t2 = Val.simple(a) && Val.simple(c)
+      Equal.cong(Fl.Val, Fl.Val, z => Fl.Val.con{a, z}, S.Tail.sent(c), c, tail.sent(c, K.and.r(Fl.Val.is_term(a), Val.is_list(c), K.and.l(t1, t2, s)), K.and.r(Val.simple(a), Val.simple(c), K.and.r(t1, t2, s))))
+    case Fl.Val.lab{+k}:
+      K.ff({S.Tail.sent(Fl.Val.lab{k}) == Fl.Val.lab{k} : Fl.Val}, l)
+    case Fl.Val.rfl{}:
+      K.ff({S.Tail.sent(Fl.Val.rfl{}) == Fl.Val.rfl{} : Fl.Val}, l)
+    case Fl.Val.opq{}:
+      K.ff({S.Tail.sent(Fl.Val.opq{}) == Fl.Val.opq{} : Fl.Val}, l)
+    case Fl.Val.tup{+q, +a, +c}:
+      K.ff({S.Tail.sent(Fl.Val.tup{q, a, c}) == Fl.Val.tup{q, a, c} : Fl.Val}, l)
+    case Fl.Val.ctor{+k, +vs}:
+      K.ff({S.Tail.sent(Fl.Val.ctor{k, vs}) == Fl.Val.ctor{k, vs} : Fl.Val}, l)
+    case Fl.Val.nat{+n}:
+      K.ff({S.Tail.sent(Fl.Val.nat{n}) == Fl.Val.nat{n} : Fl.Val}, l)
+    case Fl.Val.u32{+n}:
+      K.ff({S.Tail.sent(Fl.Val.u32{n}) == Fl.Val.u32{n} : Fl.Val}, l)
+    case Fl.Val.word{+n, +w}:
+      K.ff({S.Tail.sent(Fl.Val.word{n, w}) == Fl.Val.word{n, w} : Fl.Val}, l)
+    case Fl.Val.odd{+k}:
+      K.ff({S.Tail.sent(Fl.Val.odd{k}) == Fl.Val.odd{k} : Fl.Val}, l)
+    case Fl.Val.fun{+f, +vs}:
+      K.ff({S.Tail.sent(Fl.Val.fun{f, vs}) == Fl.Val.fun{f, vs} : Fl.Val}, l)
+    case Fl.Val.exp{+f, +vs}:
+      K.ff({S.Tail.sent(Fl.Val.exp{f, vs}) == Fl.Val.exp{f, vs} : Fl.Val}, l)
+
+def sent.one(v: Fl.Val, +s: T(Val.simple(v))) -> {S.Val.sent(v) == One(v) : Fl.Val}:
+  match v:
+    case Fl.Val.con{+a, Fl.Val.nil{}}:
+      {==}
+    case Fl.Val.con{+a, Fl.Val.con{+c, +d}}:
+      +b = {Fl.Val.con{c, d} : Fl.Val}
+      +t1 = Fl.Val.is_term(a) && True{}
+      +t2 = Val.simple(a) && Val.simple(b)
+      Equal.cong(Fl.Val, Fl.Val, z => Fl.Val.con{a, z}, S.Tail.sent(b), b, tail.sent(b, {==}, K.and.r(Val.simple(a), Val.simple(b), K.and.r(t1, t2, s))))
+    case Fl.Val.con{+a, Fl.Val.lab{+k}}:
+      K.ff({S.Val.sent(Fl.Val.con{a, Fl.Val.lab{k}}) == One(Fl.Val.con{a, Fl.Val.lab{k}}) : Fl.Val}, K.and.r(Fl.Val.is_term(a), False{}, K.and.l(Fl.Val.is_term(a) && False{}, Val.simple(a) && Val.simple(Fl.Val.lab{k}), s)))
+    case Fl.Val.con{+a, Fl.Val.rfl{}}:
+      K.ff({S.Val.sent(Fl.Val.con{a, Fl.Val.rfl{}}) == One(Fl.Val.con{a, Fl.Val.rfl{}}) : Fl.Val}, K.and.r(Fl.Val.is_term(a), False{}, K.and.l(Fl.Val.is_term(a) && False{}, Val.simple(a) && Val.simple(Fl.Val.rfl{}), s)))
+    case Fl.Val.con{+a, Fl.Val.opq{}}:
+      K.ff({S.Val.sent(Fl.Val.con{a, Fl.Val.opq{}}) == One(Fl.Val.con{a, Fl.Val.opq{}}) : Fl.Val}, K.and.r(Fl.Val.is_term(a), False{}, K.and.l(Fl.Val.is_term(a) && False{}, Val.simple(a) && Val.simple(Fl.Val.opq{}), s)))
+    case Fl.Val.con{+a, Fl.Val.tup{+q, +x, +y}}:
+      K.ff({S.Val.sent(Fl.Val.con{a, Fl.Val.tup{q, x, y}}) == One(Fl.Val.con{a, Fl.Val.tup{q, x, y}}) : Fl.Val}, K.and.r(Fl.Val.is_term(a), False{}, K.and.l(Fl.Val.is_term(a) && False{}, Val.simple(a) && Val.simple(Fl.Val.tup{q, x, y}), s)))
+    case Fl.Val.con{+a, Fl.Val.ctor{+k, +vs}}:
+      K.ff({S.Val.sent(Fl.Val.con{a, Fl.Val.ctor{k, vs}}) == One(Fl.Val.con{a, Fl.Val.ctor{k, vs}}) : Fl.Val}, K.and.r(Fl.Val.is_term(a), False{}, K.and.l(Fl.Val.is_term(a) && False{}, Val.simple(a) && Val.simple(Fl.Val.ctor{k, vs}), s)))
+    case Fl.Val.con{+a, Fl.Val.nat{+n}}:
+      K.ff({S.Val.sent(Fl.Val.con{a, Fl.Val.nat{n}}) == One(Fl.Val.con{a, Fl.Val.nat{n}}) : Fl.Val}, K.and.r(Fl.Val.is_term(a), False{}, K.and.l(Fl.Val.is_term(a) && False{}, Val.simple(a) && Val.simple(Fl.Val.nat{n}), s)))
+    case Fl.Val.con{+a, Fl.Val.u32{+n}}:
+      K.ff({S.Val.sent(Fl.Val.con{a, Fl.Val.u32{n}}) == One(Fl.Val.con{a, Fl.Val.u32{n}}) : Fl.Val}, K.and.r(Fl.Val.is_term(a), False{}, K.and.l(Fl.Val.is_term(a) && False{}, Val.simple(a) && Val.simple(Fl.Val.u32{n}), s)))
+    case Fl.Val.con{+a, Fl.Val.word{+n, +w}}:
+      K.ff({S.Val.sent(Fl.Val.con{a, Fl.Val.word{n, w}}) == One(Fl.Val.con{a, Fl.Val.word{n, w}}) : Fl.Val}, K.and.r(Fl.Val.is_term(a), False{}, K.and.l(Fl.Val.is_term(a) && False{}, Val.simple(a) && Val.simple(Fl.Val.word{n, w}), s)))
+    case Fl.Val.con{+a, Fl.Val.odd{+k}}:
+      K.ff({S.Val.sent(Fl.Val.con{a, Fl.Val.odd{k}}) == One(Fl.Val.con{a, Fl.Val.odd{k}}) : Fl.Val}, K.and.r(Fl.Val.is_term(a), False{}, K.and.l(Fl.Val.is_term(a) && False{}, Val.simple(a) && Val.simple(Fl.Val.odd{k}), s)))
+    case Fl.Val.con{+a, Fl.Val.fun{+f, +vs}}:
+      K.ff({S.Val.sent(Fl.Val.con{a, Fl.Val.fun{f, vs}}) == One(Fl.Val.con{a, Fl.Val.fun{f, vs}}) : Fl.Val}, K.and.r(Fl.Val.is_term(a), False{}, K.and.l(Fl.Val.is_term(a) && False{}, Val.simple(a) && Val.simple(Fl.Val.fun{f, vs}), s)))
+    case Fl.Val.con{+a, Fl.Val.exp{+f, +vs}}:
+      K.ff({S.Val.sent(Fl.Val.con{a, Fl.Val.exp{f, vs}}) == One(Fl.Val.con{a, Fl.Val.exp{f, vs}}) : Fl.Val}, K.and.r(Fl.Val.is_term(a), False{}, K.and.l(Fl.Val.is_term(a) && False{}, Val.simple(a) && Val.simple(Fl.Val.exp{f, vs}), s)))
+    case Fl.Val.nil{}:
+      {==}
+    case Fl.Val.lab{+k}:
+      {==}
+    case Fl.Val.rfl{}:
+      {==}
+    case Fl.Val.opq{}:
+      {==}
+    case Fl.Val.tup{+q, +x, +y}:
+      {==}
+    case Fl.Val.ctor{+k, +vs}:
+      {==}
+    case Fl.Val.nat{+n}:
+      {==}
+    case Fl.Val.u32{+n}:
+      {==}
+    case Fl.Val.word{+n, +w}:
+      {==}
+    case Fl.Val.odd{+k}:
+      {==}
+    case Fl.Val.fun{+f, +vs}:
+      {==}
+    case Fl.Val.exp{+f, +vs}:
+      {==}
+
+def one.level(w: Fl.Val, +s: T(Val.simple(w))) -> St.Level.same(One(w), w):
+  match w:
+    case Fl.Val.con{+a, Fl.Val.nil{}}:
+      Inr{{==}}
+    case Fl.Val.con{+a, Fl.Val.con{+c, +d}}:
+      Inl{{==}}
+    case Fl.Val.con{+a, Fl.Val.lab{+k}}:
+      Inl{{==}}
+    case Fl.Val.con{+a, Fl.Val.rfl{}}:
+      Inl{{==}}
+    case Fl.Val.con{+a, Fl.Val.opq{}}:
+      Inl{{==}}
+    case Fl.Val.con{+a, Fl.Val.tup{+q, +x, +y}}:
+      Inl{{==}}
+    case Fl.Val.con{+a, Fl.Val.ctor{+k, +vs}}:
+      Inl{{==}}
+    case Fl.Val.con{+a, Fl.Val.nat{+n}}:
+      Inl{{==}}
+    case Fl.Val.con{+a, Fl.Val.u32{+n}}:
+      Inl{{==}}
+    case Fl.Val.con{+a, Fl.Val.word{+n, +w}}:
+      Inl{{==}}
+    case Fl.Val.con{+a, Fl.Val.odd{+k}}:
+      Inl{{==}}
+    case Fl.Val.con{+a, Fl.Val.fun{+f, +vs}}:
+      Inl{{==}}
+    case Fl.Val.con{+a, Fl.Val.exp{+f, +vs}}:
+      Inl{{==}}
+    case Fl.Val.nil{}:
+      Inl{{==}}
+    case Fl.Val.lab{+k}:
+      Inl{{==}}
+    case Fl.Val.rfl{}:
+      Inl{{==}}
+    case Fl.Val.opq{}:
+      Inl{{==}}
+    case Fl.Val.tup{+q, +x, +y}:
+      Inl{{==}}
+    case Fl.Val.ctor{+k, +vs}:
+      Inl{{==}}
+    case Fl.Val.nat{+n}:
+      Inl{{==}}
+    case Fl.Val.u32{+n}:
+      Inl{{==}}
+    case Fl.Val.word{+n, +w}:
+      Inl{{==}}
+    case Fl.Val.odd{+k}:
+      Inl{{==}}
+    case Fl.Val.fun{+f, +vs}:
+      Inl{{==}}
+    case Fl.Val.exp{+f, +vs}:
+      Inl{{==}}
+
+# FACT: a level that a row has for v is the same as each simple level w with the tree of v
+def level(+v: Fl.Val, +w: Fl.Val, +s: T(Val.simple(v)), +t: T(Val.simple(w)), e: {Re.Tree.of(v) == Re.Tree.of(w) : Tr()}) -> St.Level.same(S.Val.sent(v), w):
+  %Equal.sym(Fl.Val, S.Val.sent(v), One(w), Equal.trans(Fl.Val, S.Val.sent(v), One(v), One(w), sent.one(v, s), simple.one(v, w, s, t, e))) : St.Level.same(_, w)
+  one.level(w, t)
