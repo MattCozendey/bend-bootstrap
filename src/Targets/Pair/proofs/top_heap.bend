@@ -16,6 +16,7 @@ import ../top.bend as To
 import ../../../Shared/proofs/numop.bend as Q
 import ./link/every.bend as Ev
 import ./link/tables.bend as Tb
+import ./link/keys.bend as Ks
 import ./top_mem.bend as M
 
 def Rs() -> Data:
@@ -48,13 +49,13 @@ def Cells(-live: H.Regions(), -m: M.Mem(), -x: Rs(), -y: Bs()) -> Data:
 def Alone(-x: Rs()) -> Data:
   Ev.Every(n => Ev.Every(k => Far(U32.is_eq(n, k), rat(x, n), rat(x, k))))
 
-type Rel<-A: Data, -B: Data, -C: Data, -D: Data> is Data:
-  Rel{names: A, cells: B, alone: C, ok: D}
+type Rel<-A: Data, -B: Data, -C: Data, -D: Data, -E: Data> is Data:
+  Rel{names: A, cells: B, alone: C, ok: D, fit: E}
 
 # LAW: x: the heap of the coordinator, y: the one of nest.bend, t, m: the table and the memory of the host
 def Same(x: N.Heap<H.Range>, y: N.Heap<T.Bytes()>, +t: C.Table, +m: M.Mem()) -> Data:
   match x y:
-    case N.Heap{+a, +rs} N.Heap{+b, +bs}: Rel<{a == b : L.Supply}, Cells(C.Table.live(t), m, rs, bs), Alone(rs), M.Ok(t)>
+    case N.Heap{+a, +rs} N.Heap{+b, +bs}: Rel<{a == b : L.Supply}, Cells(C.Table.live(t), m, rs, bs), Alone(rs), M.Ok(t), Ks.Fit(H.Range, rs)>
 
 # At the start
 # ------------
@@ -76,7 +77,7 @@ def none.alone(+c: Unit, +h: Unit, +n: U32) -> Ev.Every(k => Far(U32.is_eq(n, k)
 # LEMMA
 def new() -> Same(N.Heap{L.Supply.new(), Tr.Tree.none{}}, N.Heap{L.Supply.new(), Tr.Tree.none{}}, C.Table.new(), Tr.Tree.none{}):
   Rel{{==}, Ev.in(~Unit, ~c => Unit, ~c => n => Cell(Tr.Tree.none{}, Tr.Tree.none{}, rat(Tr.Tree.none{}, n), bat(Tr.Tree.none{}, n)), ~none.cell, Unit{}, Unit{}),
-    Ev.in(~Unit, ~c => Unit, ~c => n => Ev.Every(k => Far(U32.is_eq(n, k), rat(Tr.Tree.none{}, n), rat(Tr.Tree.none{}, k))), ~none.alone, Unit{}, Unit{}), M.ok.new()}
+    Ev.in(~Unit, ~c => Unit, ~c => n => Ev.Every(k => Far(U32.is_eq(n, k), rat(Tr.Tree.none{}, n), rat(Tr.Tree.none{}, k))), ~none.alone, Unit{}, Unit{}), M.ok.new(), Unit{}}
 
 # One body more
 # -------------
@@ -201,10 +202,10 @@ def add(x: N.Heap<H.Range>, y: N.Heap<T.Bytes()>, +t: C.Table, +m: M.Mem(), +bs:
   K.P2(Same(Kept.h(H.Range, N.Heap.add(~H.Range, x, M.Issued.r(issued(t, bs)))), Kept.h(T.Bytes(), N.Heap.add(~T.Bytes(), y, bs)), M.Issued.t(issued(t, bs)), M.held(m, t, bs)),
     {Kept.n(H.Range, N.Heap.add(~H.Range, x, M.Issued.r(issued(t, bs)))) == Kept.n(T.Bytes(), N.Heap.add(~T.Bytes(), y, bs)) : U32}):
   match x y h:
-    case N.Heap{+a, +rs} N.Heap{+b, +cs} Rel{+e, +cells, +alone, +ok}:
-      %e : K.P2(Rel<{L.Supply.take(a) == L.Supply.take(_) : L.Supply}, Cells(new.live(t, bs), M.held(m, t, bs), Tr.Tree.add(~H.Range, rs, L.Supply.next(a), M.Issued.r(issued(t, bs))), Tr.Tree.add(~T.Bytes(), cs, L.Supply.next(_), bs)), Alone(Tr.Tree.add(~H.Range, rs, L.Supply.next(a), M.Issued.r(issued(t, bs)))), M.Ok(M.Issued.t(issued(t, bs)))>, {L.Supply.next(a) == L.Supply.next(_) : U32})
+    case N.Heap{+a, +rs} N.Heap{+b, +cs} Rel{+e, +cells, +alone, +ok, fit}:
+      %e : K.P2(Rel<{L.Supply.take(a) == L.Supply.take(_) : L.Supply}, Cells(new.live(t, bs), M.held(m, t, bs), Tr.Tree.add(~H.Range, rs, L.Supply.next(a), M.Issued.r(issued(t, bs))), Tr.Tree.add(~T.Bytes(), cs, L.Supply.next(_), bs)), Alone(Tr.Tree.add(~H.Range, rs, L.Supply.next(a), M.Issued.r(issued(t, bs)))), M.Ok(M.Issued.t(issued(t, bs))), Ks.Fit(H.Range, Tr.Tree.add(~H.Range, rs, L.Supply.next(a), M.Issued.r(issued(t, bs))))>, {L.Supply.next(a) == L.Supply.next(_) : U32})
       Tuple{Rel{{==}, Ev.in(~Add, ~Add.know, ~Add.cell, ~add.cell, Add{t, m, rs, cs, L.Supply.next(a), bs}, M.P3{cells, alone, ok}),
-        Ev.in(~Add, ~Add.know, ~Add.alone, ~add.alone, Add{t, m, rs, cs, L.Supply.next(a), bs}, M.P3{cells, alone, ok}), M.grown.ok(t, Ro.size(bs), ok)}, {==}}
+        Ev.in(~Add, ~Add.know, ~Add.alone, ~add.alone, Add{t, m, rs, cs, L.Supply.next(a), bs}, M.P3{cells, alone, ok}), M.grown.ok(t, Ro.size(bs), ok), Ks.fit.add(~H.Range, rs, L.Supply.next(a), M.Issued.r(issued(t, bs)), fit)}, {==}}
 
 # Bodies that go
 # --------------
@@ -213,6 +214,11 @@ def dels(~A: Data, ns: L.Us(), x: L.Dict(A)) -> L.Dict(A):
   match ns:
     case Nil{}: x
     case Con{n, rest}: dels(~A, rest, Tr.Tree.del(~A, x, n))
+
+def dels.fit(ns: L.Us(), +x: Rs(), f: Ks.Fit(H.Range, x)) -> Ks.Fit(H.Range, dels(~H.Range, ns, x)):
+  match ns:
+    case Nil{}: f
+    case Con{+n, +rest}: dels.fit(rest, Tr.Tree.del(~H.Range, x, n), Ks.fit.del(~H.Range, x, n, f))
 
 def gives(ns: L.Us(), a: L.Supply) -> L.Supply:
   match ns:
@@ -418,7 +424,7 @@ def free(x: N.Heap<H.Range>, y: N.Heap<T.Bytes()>, +t: C.Table, +m: M.Mem(), +ns
   K.P2(Same(N.Heap.free(~H.Range, ns, x), N.Heap.free(~T.Bytes(), ns, y), M.dropped(t, drops(ns, x)), M.freed(drops(ns, x), t, m)),
     {C.Table.change(t, H.Change{Nil{}, drops(ns, x)}) == Some{C.Changed{M.dropped(t, drops(ns, x)), M.addrs(drops(ns, x), C.Table.live(t), Nil{})}} : M.Mc()}):
   match x y h:
-    case N.Heap{+a, +rs} N.Heap{+b, +cs} Rel{+e, +cells, +alone, +ok}:
+    case N.Heap{+a, +rs} N.Heap{+b, +cs} Rel{+e, +cells, +alone, +ok, fit}:
       +gs: List<&2, H.Range> = ranges(ns, rs)
       %Equal.sym(List<&2, H.Range>, To.Heap.ranges(ns, N.Heap{a, rs}), gs, ranges.is(ns, a, rs)) :
         K.P2(Same(N.Heap.free(~H.Range, ns, N.Heap{a, rs}), N.Heap.free(~T.Bytes(), ns, N.Heap{b, cs}), M.dropped(t, _), M.freed(_, t, m)), {C.Table.change(t, H.Change{Nil{}, _}) == Some{C.Changed{M.dropped(t, _), M.addrs(_, C.Table.live(t), Nil{})}} : M.Mc()})
@@ -429,7 +435,7 @@ def free(x: N.Heap<H.Range>, y: N.Heap<T.Bytes()>, +t: C.Table, +m: M.Mem(), +ns
       +ds: M.Distinct(M.Regions(gs)) = ranges.distinct(ns, rs, alone, once)
       +hs: M.All(gs, C.Table.live(t), m) = ranges.all(ns, C.Table.live(t), m, rs, cs, cells)
       Tuple{Rel{Equal.cong(L.Supply, L.Supply, z => gives(ns, z), a, b, e), Ev.in(~Free, ~Free.know, ~Free.cell, ~free.cell, Free{t, m, rs, cs, ns}, M.P4{cells, alone, ok, once}),
-        Ev.in(~Two, ~Two.know, ~Two.alone, ~left.alone, Two{rs, ns}, alone), M.dropped.ok(t, m, gs, ok, ds, hs)}, M.change.is(t, m, gs, ds, hs)}
+        Ev.in(~Two, ~Two.know, ~Two.alone, ~left.alone, Two{rs, ns}, alone), M.dropped.ok(t, m, gs, ok, ds, hs), dels.fit(ns, rs, fit)}, M.change.is(t, m, gs, ds, hs)}
 
 # A range that is no body: the result of a role
 # ---------------------------------------------
@@ -454,4 +460,4 @@ def grow.cell(+c: Grow, +h: Grow.know(c), +k: U32) -> Grow.cell(c, k):
 # LEMMA
 def grow(x: N.Heap<H.Range>, y: N.Heap<T.Bytes()>, +t: C.Table, +m: M.Mem(), +bs: T.Bytes(), h: Same(x, y, t, m)) -> Same(x, y, M.Issued.t(issued(t, bs)), M.held(m, t, bs)):
   match x y h:
-    case N.Heap{+a, +rs} N.Heap{+b, +cs} Rel{e, +cells, alone, +ok}: Rel{e, Ev.in(~Grow, ~Grow.know, ~Grow.cell, ~grow.cell, Grow{t, m, rs, cs, bs}, Tuple{cells, ok}), alone, M.grown.ok(t, Ro.size(bs), ok)}
+    case N.Heap{+a, +rs} N.Heap{+b, +cs} Rel{e, +cells, alone, +ok, fit}: Rel{e, Ev.in(~Grow, ~Grow.know, ~Grow.cell, ~grow.cell, Grow{t, m, rs, cs, bs}, Tuple{cells, ok}), alone, M.grown.ok(t, Ro.size(bs), ok), fit}
