@@ -52,12 +52,12 @@ def Noted(ids: Re.Nats(), +cs: S.Cells) -> Data:
 # LAW, open. The values
 def Saids.law() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) ->
-    @+ss: List<&2, S.Said> -> @+o: Nat -> Gc.Le(1n+l, o) -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(S.Said.ids(ss), cs) -> Values(rs, S.Said.ids(ss)) -> Re.Echo.over(g, l, ls, u) -> N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs, u) -> N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs2, w)
+    @+ss: List<&2, S.Said> -> @+o: Nat -> Gc.Le(1n+l, o) -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(S.Said.ids(ss), cs2) -> Values(rs, S.Said.ids(ss)) -> Re.Echo.over(g, l, ls, u) -> N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs, u) -> N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs2, w)
 
 # LAW, open. The records without a value
 def Quiet.law() -> Type:
   @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) ->
-    @+ids: Re.Nats() -> @+vs: Re.Nats() -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(ids, cs) -> Quiets(rs, ids) -> N.Records.quiet(ids, vs, u) -> N.Records.quiet(ids, vs, w)
+    @+ids: Re.Nats() -> @+vs: Re.Nats() -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(ids, cs2) -> Quiets(rs, ids) -> N.Records.quiet(ids, vs, u) -> N.Records.quiet(ids, vs, w)
 
 # LAW, open. The offers that nobody has. This clause reads only control
 def Opens.law() -> Type:
@@ -67,4 +67,4 @@ def Opens.law() -> Type:
 # LAW, open. Who gave a task up
 def Flags.law() -> Type:
   @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) ->
-    @+ids: Re.Nats() -> @+lefts: Re.Nats() -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(ids, cs) -> Zeros(rs, ids) -> N.Flags.now(ids, lefts, u) -> N.Flags.now(ids, lefts, w)
+    @+ids: Re.Nats() -> @+lefts: Re.Nats() -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(ids, cs2) -> Zeros(rs, ids) -> N.Flags.now(ids, lefts, u) -> N.Flags.now(ids, lefts, w)
