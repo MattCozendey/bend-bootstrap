@@ -133,6 +133,14 @@ def holes.start(+ks: Spots(), +notes: Spots(), +rest: Lanes(), +start: Nat, +f: 
   (_, (_, (_, (of, (fb, bs))))) = h
   K.le.trans(o, f, start, of, K.le.trans(f, Nat.add(fn, f), start, L.le.up(fn, f), K.le.trans(Nat.add(fn, f), b, start, fb, K.le.trans(b, Nat.add(hn, b), start, L.le.up(hn, b), bs))))
 
+# the old space starts before the end of the memory
+def old.end(+y: Rt.Layout, +start: Nat, +lim: Nat, +base: Nat, +od: Nat, +hp: Nat, +l: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +new: Spots(), +olds: Spots(), h: S.Space.fit(y, First(start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds))) -> Gc.Le(od, end):
+  match h:
+    case Tuple{_, Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, +ag}}, +te}}}}}}:
+      K.le.trans(od, top, end, Ap.aged.le(olds, od, top, Gc.Wd.place(from), ag), te)
+    case Tuple{_, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, +ag}}, Tuple{+hs, +se}}}}}}}}:
+      K.le.trans(od, hp, end, Ap.aged.le(olds, od, hp, Gc.Wd.place(from), ag), K.le.trans(hp, Nat.add(Rt.Layout.spare(y), l), end, hs, se))
+
 def places.go(+y: Rt.Layout, +ks: Spots(), +notes: Spots(), +rest: Lanes(), +start: Nat, +lim: Nat, +base: Nat, +od: Nat, +hp: Nat, +l: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +new: Spots(), +olds: Spots(), +f: Nat, +fn: Nat, +b: Nat, +hn: Nat, +o: Nat, +z: Nat, +r: Nat, +us: List<&2, Nat>, +p: U32, +c: U32,
   +big: Gc.Le(1n, N.Piece.pages(c)), +fit: S.Space.fit(y, First(start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds)), +ap: Aparts(ks, notes, S.Spaces.spans(rest, y), start, Wide(y, start, lim)), +la: Lasts(y, ks, notes, rest, od), +ho: Holes(ks, notes, rest, start, f, fn, b, hn, o), +sp: Gc.Le(Nat.add(Rt.Layout.spare(y), lim), od),
   +rx: Gc.Le(Nat.add(r, Free.of(Hi.Eq(l, lim), hp, start)), Nat.add(Rt.Layout.spare(y), lim)), +used: Hq.Pieces.used(us, rest, notes, p, c, 0n), +low: Gc.Le(Nat.add(4n, S.Watch.words()), base), +eb: {base == Rt.Layout.start(y) : Nat}, +up: Gc.Le(Rt.Layout.start(y), o), +oz: Gc.Le(Nat.add(Rt.Layout.spare(y), o), z), +zo: Gc.Le(z, od),
@@ -145,7 +153,7 @@ def places.go(+y: Rt.Layout, +ks: Spots(), +notes: Spots(), +rest: Lanes(), +sta
   +gs = Stop.gaps(f, fn, b, hn, x, r, us, p, c)
   +be = behind.go(y, ks, notes, rest, olds, start, lim, od, Hi.Top.of(Hi.Eq(l, lim), hp, top), b0, x, r, f, fn, b, hn, o, us, p, c, big, ap, la, ho, ag, sx, (%Equal.sym(Nat, Nat.add(w, start), Nat.add(Rt.Layout.spare(y), lim), ew) : Gc.Le(Nat.add(r, x), _); rx), (%Equal.sym(Nat, Nat.add(w, start), Nat.add(Rt.Layout.spare(y), lim), ew) : Gc.Le(_, od); sp), used)
   +os = holes.start(ks, notes, rest, start, f, fn, b, hn, o, ho)
-  Hi.places(y, ks, new, olds, gs, start, lim, base, o, z, hp, l, top, end, next, low, eb, up, os, oz, sides,
+  Hi.places(y, ks, new, olds, gs, start, lim, base, o, z, hp, l, top, end, next, low, eb, up, os, oz, K.le.trans(Nat.add(Rt.Layout.spare(y), lim), od, end, sp, old.end(y, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, fit)), sides,
     Hi.fits(y, ks, new, olds, gs, start, lim, base, od, o, z, hp, l, from, to, top, full, end, next, w, sp, os, zo, L.le.eq(Nat.add(Rt.Layout.spare(y), lim), Nat.add(w, start), Equal.sym(Nat, Nat.add(w, start), Nat.add(Rt.Layout.spare(y), lim), ew)), be, fit))
 
 # LEMMA: the places of the first lane are those of a stop. o: where the old space of the stop starts, z: where the new one does; r: how many words at the end of the nursery the stop counts as gaps; us: how many pages of each piece

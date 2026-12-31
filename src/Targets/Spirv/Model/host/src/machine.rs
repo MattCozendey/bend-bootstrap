@@ -21,6 +21,9 @@ const OWN: usize = 11;
 const STOPS: usize = 12;
 const USEFUL: usize = 13;
 const HELPERS: [usize; 2] = [14, 15];
+/// From this dispatch on, a later module that the program asks for is built. Before it the answer is that it is not ready: a build costs as much as
+/// many dispatches, and a short run would only pay for it.
+const BUILDS_FROM: u64 = 64;
 /// How often a wait for a module looks whether the machine is over.
 const LOOK: Duration = Duration::from_millis(10);
 
@@ -437,7 +440,7 @@ impl Machine {
     }
 
     unsafe fn is_ready(&mut self, k: usize) -> R<bool> {
-        Ok(k < self.pipes.len() && (self.pipes[k].is_some() || matches!(self.build(k)?, Build::Done(Ok(_)))))
+        Ok(self.tally.dispatches >= BUILDS_FROM && k < self.pipes.len() && (self.pipes[k].is_some() || matches!(self.build(k)?, Build::Done(Ok(_)))))
     }
 
     /// The pipeline of the module k, when it is ready.

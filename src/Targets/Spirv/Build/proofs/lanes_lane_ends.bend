@@ -24,6 +24,9 @@ import ../../Machine/proofs/pass_far.bend as Pf
 import ../../Machine/proofs/passes_count.bend as Pc
 import ../../Machine/proofs/passes_step.bend as Ps
 import ../../Machine/proofs/park_words.bend as Pw
+import ../../Machine/proofs/slot_view.bend as Sw
+import ../../Machine/proofs/writes.bend as W
+import ./lanes_now.bend as N
 import ./lanes_state.bend as S
 import ./lanes_links.bend as Ln
 import ./lanes_end_facts.bend as Ef
@@ -37,7 +40,7 @@ def At(+l: Nat, +two: Nat) -> Nat:
 
 # The numbers of a lane: two is in the buffer 3, all slices fit, and b is the bank that it reads. vs: its variables
 def Sized(+l: Nat, +two: Nat, +bs: Mm.Buffers) -> Data:
-  Gc.And(Gc.Le(1n+l, 64n), Gc.And({Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}, Pc.Fits(Nat.mul(64n, Sl.Slice.size(two)))))
+  Gc.And(Gc.Le(1n+l, 64n), Gc.And({Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}, Gc.And(Pc.Fits(Nat.mul(64n, Sl.Slice.size(two))), Sw.Small(two))))
 
 def Placed(+l: Nat, +two: Nat, +b: Nat, +vs: Vs()) -> Data:
   Gc.And(Tw.Is(vs, G.Base(), Gr.U(At(l, two))), Gc.And(Tw.Is(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), Gc.And(Tw.Is(vs, G.Bank(), Gr.U(b)), Gc.Le(b, 1n))))
@@ -64,6 +67,9 @@ def mul.le(a: Nat, b: Nat, +c: Nat, h: Gc.Le(a, b)) -> Gc.Le(Nat.mul(a, c), Nat.
     case 1n+(+p) 1n+(+q):
       Li.le([c, Nat.mul(p, c), Nat.mul(q, c)], [Li.Two{Li.E.v{1n}, Li.E.v{2n}}], Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, (mul.le(p, q, c, h), Unit{}), {==})
 
+def one.many(+two: Nat) -> Gc.Le(Sl.Slice.size(two), Nat.mul(64n, Sl.Slice.size(two))):
+  Li.le([Sl.Slice.size(two), Nat.mul(63n, Sl.Slice.size(two))], [], Li.E.v{0n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Unit{}, {==})
+
 # the slice of the lane is before the end of all slices
 def below(+l: Nat, +two: Nat, +x: Nat, +hl: Gc.Le(1n+l, 64n), +f: Pc.Fits(Nat.mul(64n, Sl.Slice.size(two))), +lt: Gc.Le(x, Nat.mul(1n+l, Sl.Slice.size(two)))) -> Pc.Fits(x):
   Pf.fits.below(x, Nat.mul(64n, Sl.Slice.size(two)), f, K.le.trans(x, Nat.mul(1n+l, Sl.Slice.size(two)), Nat.mul(64n, Sl.Slice.size(two)), lt, mul.le(1n+l, 64n, Sl.Slice.size(two), hl)))
@@ -78,7 +84,7 @@ def Ended(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +c
 # a word of control that is not in the frames
 def stays(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +q: Nat, h: Ended(l, two, b, vs, bs, ws, cs), +o: Pf.Out(q, two, At(l, two)), +lt: Gc.Le(q, Nat.mul(1n+l, Sl.Slice.size(two)))) -> Pe.Same(bs, cs, Gr.U(q)):
   match h:
-    case (+rm, ((+hl, (_, +f)), (_, (+fr, +r)))):
+    case (+rm, ((+hl, (_, (+f, _))), (_, (+fr, +r)))):
       Pf.stays(q, Gr.U(l), two, At(l, two), vs, bs, ws, cs, rm, below(l, two, q, hl, f, lt),
         below(l, two, Nat.add(At(l, two), Sl.Slice.links(two)), hl, f, Li.le([At(l, two), Sl.Slice.links(two)], [], Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.a{Li.E.a{Li.E.k{128n}, Li.E.v{1n}}, Li.E.v{0n}}, Unit{}, {==})), fr, o, r)
 
@@ -122,6 +128,19 @@ def buf.same(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(),
   match h:
     case (_, (_, (_, (_, +r)))):
       Pe.buf.read(bs, cs, c, q, Lv.after(Pe.End(), Lv.Fact.buf{c, Mm.Buffers.at(bs, c)}, Gr.U(l), vs, bs, ws, cs, w, r, {==}))
+
+def link.view(+l: Nat, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +j: Nat, +x: U32, +sm: Sw.Small(two), +lt: Gc.Le(1n+j, 128n), e: {Me.Read(cs, 0, Gr.U(Nat.add(At(l, two), Nat.add(Sl.Slice.links(two), j)))) == Some{x} : Maybe<&2, U32>}, s: Sigma<&2, &2, Mm.Buffers, u => S.View.of(cs, l, two, u)>) -> N.Lane.link(cs, two, l, Gr.U(j), x):
+  match sm s:
+    case Tuple{+f, _} Tuple{+u, +w}:
+      (u, (w, Sw.slot.link(cs, l, two, u, j, x, f, lt, w, e)))
+
+# a link of the lane, as the state says it
+def lane.link(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +j: Nat, +x: U32, +h: Ended(l, two, b, vs, bs, ws, cs), +lt: Gc.Le(1n+j, 128n), k: N.Lane.link(bs, two, l, Gr.U(j), x)) -> N.Lane.link(cs, two, l, Gr.U(j), x):
+  match h k:
+    case Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{+f, +g}}}}, Tuple{_, Tuple{_, +r}}}} Tuple{+v, Tuple{+w, +e}}:
+      link.view(l, two, bs, cs, j, x, (f, g), lt, Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, Gr.U(Nat.add(At(l, two), Nat.add(Sl.Slice.links(two), j)))), Me.Read(bs, 0, Gr.U(Nat.add(At(l, two), Nat.add(Sl.Slice.links(two), j)))), Some{x},
+        stays(l, two, b, vs, bs, ws, cs, Nat.add(At(l, two), Nat.add(Sl.Slice.links(two), j)), h, Pf.out.own(two, At(l, two), j), Li.le([At(l, two), Sl.Slice.links(two), j], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{2n}}, Li.E.k{128n}}], Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}, Li.E.a{Li.E.a{Li.E.k{128n}, Li.E.v{1n}}, Li.E.v{0n}}, (lt, Unit{}), {==})),
+        Sw.link.slot(bs, l, two, v, j, x, f, w, e)), Sw.view.move(l, two, v, bs, cs, (f, g), w, Lv.after(Pe.End(), Lv.Fact.size{0, W.Size(bs, 0)}, Gr.U(l), vs, bs, ws, cs, {==}, r, {==})))
 
 # Codes that change nothing
 # -------------------------
@@ -345,3 +364,18 @@ def run.of(+n: U32, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm:
     case (+us, (+ds, (+r1, +r2))):
       run.behind(n, us, ds, ws, cs, Pe.room(Pe.Late(), n, Bare(vs), bs, us, ds, Tw.room(vs, G.Goes(), 0, rm), r1), Lv.after(Pe.Late(), Lv.Fact.exp{G.V(Ma.Run()), n, bs, Some{1}}, n, Bare(vs), bs, us, ds, {==}, r1, Lv.eval.to(G.V(Ma.Run()), G.Goes(), 0, n, vs, bs, 1, {==}, v)),
         Lv.chose(Ma.Lt(Pe.Op(), G.K(6)), Pe.Test(), Sh.Code.if{Ma.Lt(Pe.Op(), G.K(71)), Ma.End(), Pe.Floats(), Pe.Given()}, Pe.Step(), n, us, ds, ws, cs, r2))
+
+# With no entry, none is old
+def aged.late(+n: U32, +vs: Vs(), +bs: Mm.Buffers, +us: Vs(), +ds: Mm.Buffers, +rm: Le.Room(vs), +he: Tw.Is(vs, G.Ent(), 0), +ha: Tw.Is(vs, G.Aged(), 0), +r: Lv.Ran(Pe.Late(), n, vs, bs, us, ds), a: Gc.Alt(Tw.Is(vs, G.Again(), 1), Tw.Is(vs, G.Again(), 0))) -> Tw.Is(us, G.Aged(), 0):
+  match a:
+    case Inl{+a1}:
+      Tw.aged(n, Me.With(U32, vs, G.Again(), 0, 0), bs, us, ds, Tw.room(vs, G.Again(), 0, rm), Lv.eval.to(G.V(G.Ent()), G.Again(), 0, n, vs, bs, 0, {==}, he), Lv.eval.to(G.V(G.Aged()), G.Again(), 0, n, vs, bs, 0, {==}, ha), late.one(n, vs, bs, us, ds, a1, r))
+    case Inr{+a0}:
+      %Lv.end.vs(vs, bs, us, ds, late.none(n, vs, bs, us, ds, a0, r)) : Tw.Is(_, G.Aged(), 0)
+      ha
+
+def aged.of(+n: U32, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: Le.Room(vs), +he: Tw.Is(vs, G.Ent(), 0), +ha: Tw.Is(vs, G.Aged(), 0), a: Gc.Alt(Tw.Is(vs, G.Again(), 1), Tw.Is(vs, G.Again(), 0)), p: Pe.Parts(n, vs, bs, ws, cs)) -> Tw.Is(ws, G.Aged(), 0):
+  match p:
+    case (+us, (+ds, (+r1, +r2))):
+      Lv.after(Pe.Behind(), Lv.Fact.exp{G.V(G.Aged()), n, bs, Some{0}}, n, us, ds, ws, cs, {==}, r2,
+        aged.late(n, Bare(vs), bs, us, ds, Tw.room(vs, G.Goes(), 0, rm), Lv.eval.to(G.V(G.Ent()), G.Goes(), 0, n, vs, bs, 0, {==}, he), Lv.eval.to(G.V(G.Aged()), G.Goes(), 0, n, vs, bs, 0, {==}, ha), r1, again.bare(n, vs, bs, a)))

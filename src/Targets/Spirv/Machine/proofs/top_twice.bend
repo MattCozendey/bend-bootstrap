@@ -507,3 +507,23 @@ def facts(+n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: 
 # LEMMA. Top a second time changes nothing
 def again(+n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: L.Room(us), r: Lv.Ran(Top(), n, us, bs, ws, cs)) -> Stays(Top(), n, ws, cs):
   back(n, ws, cs, facts(n, us, bs, ws, cs, rm, r))
+
+# With no entry, no entry is old: Aged stays 0
+def aged.set(+n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: L.Room(us), +he: Is(us, G.Ent(), 0), +ha: Is(us, G.Aged(), 0), s: Step(G.Aged(), Clip(G.Aged()), D2(), n, us, bs, ws, cs)) -> Is(ws, G.Aged(), 0):
+  match s:
+    case (+x, (+v, +r)):
+      +e = same(Lv.Eval(Clip(G.Aged()), n, us, bs), x, 0, v, clip.eval(G.Aged(), n, us, bs, 0, 0, he, ha))
+      Lv.after(D2(), Lv.Fact.exp{G.V(G.Aged()), n, bs, Some{0}}, n, Me.With(U32, us, G.Aged(), 0, x), bs, ws, cs, {==}, r, (%e : Is(Me.With(U32, us, G.Aged(), 0, x), G.Aged(), _); there(us, G.Aged(), x, rm, {==})))
+
+def aged.two(+n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: L.Room(us), +he: Is(us, G.Ent(), 0), +ha: Is(us, G.Aged(), 0), s: Lv.Wrote(1, Place(2), Keeps(), Seven(), n, us, bs, ws, cs)) -> Is(ws, G.Aged(), 0):
+  match s:
+    case (_, (_, (+b2, (_, (_, (_, r)))))):
+      aged.set(n, us, b2, ws, cs, rm, he, ha, set.split(G.Aged(), Clip(G.Aged()), D2(), n, us, b2, ws, cs, r))
+
+def aged.one(+n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: L.Room(us), +he: Is(us, G.Ent(), 0), +ha: Is(us, G.Aged(), 0), s: Lv.Wrote(1, Place(1920), G.V(G.Ent()), Ma.Put(1, Place(2), Keeps(), Seven()), n, us, bs, ws, cs)) -> Is(ws, G.Aged(), 0):
+  match s:
+    case (_, (_, (+b1, (_, (_, (_, r)))))):
+      aged.two(n, us, b1, ws, cs, rm, he, ha, Lv.wrote(1, Place(2), Keeps(), Seven(), n, us, b1, ws, cs, r))
+
+def aged(+n: U32, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: L.Room(us), +he: Is(us, G.Ent(), 0), +ha: Is(us, G.Aged(), 0), r: Lv.Ran(Top(), n, us, bs, ws, cs)) -> Is(ws, G.Aged(), 0):
+  aged.one(n, us, bs, ws, cs, rm, he, ha, Lv.wrote(1, Place(1920), G.V(G.Ent()), Ma.Put(1, Place(2), Keeps(), Seven()), n, us, bs, ws, cs, r))

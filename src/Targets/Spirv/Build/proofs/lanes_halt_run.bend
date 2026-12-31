@@ -24,17 +24,17 @@ import ./lanes_make_words.bend as Mw
 
 # the words that Halt reads or writes, as Words of ../../Machine/proofs/halt_text.bend has them
 type Vals is Data:
-  Vals{la: U32, gd: U32, ho: U32, many: U32, us: U32, fu: U32, aw: U32, ep: U32, md: U32, ec: U32, cl: U32, r24: U32, pg: U32, r16: U32, r18: U32, r20: U32, r22: U32, r26: U32, sa: U32, li: U32, ol: U32, ga: U32, sl: U32, st: U32}
+  Vals{la: U32, gd: U32, ho: U32, many: U32, us: U32, fu: U32, aw: U32, ep: U32, md: U32, ec: U32, cl: U32, r24: U32, pg: U32, r16: U32, r18: U32, r20: U32, r22: U32, r26: U32, r23: U32, r27: U32, sa: U32, li: U32, ol: U32, ga: U32, sl: U32, st: U32}
 
 def Before(q: Vals) -> V.Cells():
   match q:
-    case Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st}:
-      Ht.Words(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st)
+    case Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st}:
+      Ht.Words(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st)
 
 def After(q: Vals, +me: U32, +m: U32, +pc: U32, +wi: U32) -> R.State:
   match q:
-    case Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st}:
-      Ht.Stopped(Ht.Last(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi), la), Ht.Hole(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi), ho), la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi)
+    case Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st}:
+      Ht.Stopped(Ht.Last(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi), la), Ht.Hole(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi), ho), la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi)
 
 # the code of Halt before the collection
 def Part() -> Sh.Code:
@@ -49,9 +49,9 @@ def Done(+q: Vals, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +me:
 
 def ends(+q: Vals, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +me: U32, +m: U32, +pc: U32, +wi: U32, +i: U32, +j: U32, h: Ready(q, vs, bs, two, n, me, m, pc, wi), +mi: R.Miss(Before(q), Ln.Areas(Ln.Halves(two)), 0, i, j)) -> R.Ends(T.Code(Part(), n, vs, bs), After(q, me, m, pc, wi), vs, Ht.Facts(0, me, m, pc, wi), bs, Ln.Areas(Ln.Halves(two)), 0, i, j):
   match q h mi:
-    case Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +sa, +li, +ol, +ga, +sl, +st} Tuple{+sm, Tuple{+r, Tuple{+ha, +al}}} +mi0:
-      R.go(Part(), n, Nil{}, vs, Ht.Facts(0, me, m, pc, wi), Ht.Words(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st), bs, Ht.Stopped(Ht.Last(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi), la), Ht.Hole(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi), ho), la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st, me, m, pc, wi), Ln.Areas(Ln.Halves(two)), 0, i, j, r, Ln.fine(two, sm),
-        (ha, ({==}, (V.known(Ht.Facts(0, me, m, pc, wi), vs, G.Base(), Ar.Num{0}, Ln.Areas(Ln.Halves(two)), ha, {==}), al))), mi0, H.goes(Ln.Halves(two), 0, me, m, pc, wi, la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, sa, li, ol, ga, sl, st))
+    case Vals{+la, +gd, +ho, +many, +us, +fu, +aw, +ep, +md, +ec, +cl, +r24, +pg, +r16, +r18, +r20, +r22, +r26, +r23, +r27, +sa, +li, +ol, +ga, +sl, +st} Tuple{+sm, Tuple{+r, Tuple{+ha, +al}}} +mi0:
+      R.go(Part(), n, Nil{}, vs, Ht.Facts(0, me, m, pc, wi), Ht.Words(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st), bs, Ht.Stopped(Ht.Last(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi), la), Ht.Hole(Ht.Is.last(wi, gd), Ht.At.once(la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi), ho), la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st, me, m, pc, wi), Ln.Areas(Ln.Halves(two)), 0, i, j, r, Ln.fine(two, sm),
+        (ha, ({==}, (V.known(Ht.Facts(0, me, m, pc, wi), vs, G.Base(), Ar.Num{0}, Ln.Areas(Ln.Halves(two)), ha, {==}), al))), mi0, H.goes(Ln.Halves(two), 0, me, m, pc, wi, la, gd, ho, many, us, fu, aw, ep, md, ec, cl, r24, pg, r16, r18, r20, r22, r26, r23, r27, sa, li, ol, ga, sl, st))
 
 # LEMMA: the run, and the words that it leaves
 def got(+q: Vals, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +me: U32, +m: U32, +pc: U32, +wi: U32, +i: U32, +j: U32, h: Ready(q, vs, bs, two, n, me, m, pc, wi), +mi: R.Miss(Before(q), Ln.Areas(Ln.Halves(two)), 0, i, j)) -> Sigma<&2, &2, Mm.Buffers, cs => K.P2(Done(q, vs, bs, two, n, me, m, pc, wi, cs), V.All(R.State.ps(After(q, me, m, pc, wi)), Ln.Areas(Ln.Halves(two)), 0, cs))>:
