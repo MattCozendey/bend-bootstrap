@@ -107,6 +107,7 @@ import ./Targets/Pair/proofs/link/says_room.bend as PairRoomProof
 import ./Targets/Pair/proofs/link/below_row.bend as PairBelowProof
 import ./Targets/Pair/proofs/link/pair_calm.bend as PairCalmProof
 import ./Targets/Pair/proofs/link/pair_say.bend as PairSayProof
+import ./Targets/Pair/proofs/link/pair_fit.bend as PairFitProof
 import ./Targets/Pair/proofs/link/told_ends.bend as PairLastProof
 import ./Targets/Pair/proofs/link/told_block.bend as PairBlockProof
 import ./Targets/Pair/proofs/link/begins_out.bend as PairBeginsOutProof
