@@ -22,3 +22,17 @@ STATE, 2026-12-31 (newest last). All files are in src/Targets/Spirv/Machine/proo
  NEXT: the reads of the banks and boards as sites (First, Board), the writes of Owner.end and Report into the other bank, then the memory with the kinds of notes that lanescells gives.
  lanesboard has the values: places.bend `board`, `first`; banks.bend `Right`; width.bend `rests` (a lane from Wide(n) on writes nothing).
  Whole books judged: def63229 113980, 18b8c77 114221, e6521fd 114309, each all found. After that only small books.
+
+
+STATE OF 2026-12-31, 16:00 (this part is newer than all above)
+ NEW TASK, THE START ("Boots, F4 and B2"): the state between the last call of a turn (Ss.Call.done) and the first call of the next one, also at the start of a program and while a response is read.
+ TEXT  src/Targets/Spirv/Build/proofs/lanes_boots.bend. Road: within k steps the first lane comes to the next first call, or the run ends; a step is one run of G.Group.turn or an answer of the host. It holds for each change
+       that may come between two steps (Near): longer memory, and the word base/4-2 with 24 (supervisor, 15:29). Boots: the state between two dispatches. Laws: Turn.law, Host.law, Done.law.
+ PROVEN  Host.law: lanes_boots_host.bend `host`, 2464 of 2464 in its own small book (tools/ask2.sh of wip/lanescells). lanes_boots_act.bend: an answer changes nothing for the lanes without work. The whole book was not judged.
+ OPEN  Turn.law (a dispatch), Done.law (after the last call), and the statement for the start out of Wait.shader (Solo; agree the name with link3).
+ AGREED  lanescells: at Call.done the mode is none, a clause of N.Body; word 1 of control is a law of its own, mine. lanesslice: lanes_first.bend gives the case with a call, I prove the case without one from its Zero and Silent;
+       a turn of the first module is Ma.Turn, so the Road needs a second kind of step there. link3: Says has three cases, the driver is a parameter, the word 2 of control, one k for all buffers in Done.law.
+ WAITING  for the supervisor to name f50e61ddc as the base (lanescells says that it is). On it: N.Lanes.now has t first, N.Prog.calls has the word of the frames after the call, Root.quiet gets the three words At.ground, At.hole,
+       At.last = 0, and N.Alone has the checkpoint. Turn.law is about the shader, so its proof begins on the new base.
+ TESTED  The first text (4c70f5473) on real states, with the shader of base 50f6d183: work_even, keep, turns.bend with three responses; 1 to 4000 turns, 1 to 8 lanes: no clause false. keep11 was cut off after 90 s. The parts that are
+       new since then (Near, Says, Driver) were not run on real states.
