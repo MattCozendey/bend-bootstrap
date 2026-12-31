@@ -56,3 +56,25 @@ def home(+q: Nat, +n: U32, +start: U32, +size: Nat, +bs: Mm.Buffers, +q0: U32, +
   +go = {((11, (s1, {==})), (rs, ((s4, s5), (s2, lk)))) : Ro.Goes(False{}, vs, two, a, 0n, v)}
   Ps.passes(q, 11, False{}, n, start, size, two, a, Ho.Turning(two), 0n, vs, v, bs, v, q0, zs => d => Home(two, b, r0, r, e, f, rp, rd, fp, al, ac, pc, u, v, zs, d), fz, (({==}, {==}), ({==}, {==})), (s3, (s1, Unit{})), hb, vw, go, fi, Am.near.refl(two, a, v), rs, Aw.middle(q, two, en), (s3, (s4, (s5, Unit{}))), rv, {==},
     +c1 => +v1 => +u1 => t => +ew => last(two, a, b, r0, r, e, f, rp, rd, fp, al, ac, pc, u, v, v1, u1, Ro.Words(q), rs, ew, Ho.come(q, 0, two, a, b, r0, r, e, f, rp, rd, fp, al, ac, pc, u, v, c1, v1, u1, gd, pl, lk, fi, en, le, fw, t)))
+
+# The way out
+# -----------
+
+# the frames are in the parked place, the lane does nothing now, and the words that are neither in the place nor in the slice are as they were. ds: the buffers behind the turn with Park
+def Away(+two: Nat, +a: Nat, +r: Nat, +xs: Le.Sets(), +w: U32, +u: Mm.Buffers, +ds: Mm.Buffers, +ws: Vals(), +d: Mm.Buffers) -> Type:
+  Am.Leaves(True{}, two, a, Po.D(ds, Po.L(two, 17n), 0), d) & Aw.Gone.at(two, a, r, xs, w, u, ds, ws, d)
+
+def last.out(+two: Nat, +a: Nat, +r: Nat, +xs: Le.Sets(), +w: U32, +u: Mm.Buffers, +ds: Mm.Buffers, +ws: Vals(), +z: Mm.Buffers, +m: Nat, +rs: Pp.Rooms(ds, two, a), +fn: Pc.Fits(Pr.Note1(two, a)), +ew: {z == Pp.Moved(m, True{}, two, a, 0n, ds) : Mm.Buffers}, h: Aw.Gone(0, two, a, r, xs, w, u, ds, ws, z)) -> Ps.Last(ws, z, zs => d => Away(two, a, r, xs, w, u, ds, zs, d)):
+  (+zs, (+d, (run, (g, t)))) = h
+  +y = Pp.Moved(m, True{}, two, a, 0n, ds)
+  +i7 = Gr.U(Po.L(two, 17n))
+  (zs, (d, (run, (+c => +x => +fx => +o => Equal.trans(Maybe<&2, U32>, Me.Read(d, c, Gr.U(x)), Me.Read(Po.D(z, Po.L(two, 17n), 0), c, Gr.U(x)), Me.Read(Po.D(ds, Po.L(two, 17n), 0), c, Gr.U(x)), g(c)(x)(fx)(o),
+    (%Equal.sym(Mm.Buffers, z, y, ew) : {Me.Read(Po.D(_, Po.L(two, 17n), 0), c, Gr.U(x)) == Me.Read(Po.D(ds, Po.L(two, 17n), 0), c, Gr.U(x)) : Maybe<&2, U32>};
+      Am.do.word(y, ds, 0, i7, 0, c, Gr.U(x), Aw.link.in(two, y, Aw.slice.rooms(two, a, y, Am.rooms.moved(m, True{}, two, a, 0n, ds, rs))), Aw.link.in(two, ds, Aw.slice.rooms(two, a, ds, rs)), Am.moved.leaves(m, True{}, two, a, 0n, ds, rs, fn, c, x, fx, o)))), t))))
+
+# LEMMA. vs, bs: the lane behind the turn with Park, ds: the view of the slice then, u: the buffers at that turn
+def away(+q: Nat, +n: U32, +start: U32, +size: Nat, +bs: Mm.Buffers, +q0: U32, +two: Nat, +a: Nat, +r: Nat, +xs: Le.Sets(), +w: U32, +u: Mm.Buffers, +vs: Vals(), +ds: Mm.Buffers, +fz: Sc.Yes(N.fits(Nu.n32(), size)), +hb: Sc.Based(vs, start), +vw: Sc.View(ds, bs, start, size), +on: Ps.On(10, vs), +g: Re.Fill(xs, 32n, 40n), +rs: Pp.Rooms(ds, two, a), +fi: Ro.Fine(two, a), +fy: Pc.Fits(Nat.add(Pr.Note1(two, a), 40n)), +en: Ro.Ends(q, two),
+  +hw: Aw.Halfway(two, a, r, xs, u, ds), +l: Aw.Links(two, a, w, ds), +go: Ro.Goes(True{}, vs, two, a, 0n, ds), +hu: Le.Has.all(Aw.Idle(two, a), vs), +rv: Le.Room(vs)) -> Ps.Gets(1n+q, n, start, size, vs, bs, q0, zs => d => Away(two, a, r, xs, w, u, ds, zs, d)):
+  +fn = {N.fits.le(Nu.n32(), Pr.Note1(two, a), Nat.add(Pr.Note1(two, a), 40n), K.le.add(Pr.Note1(two, a), 40n), fy) : Pc.Fits(Pr.Note1(two, a))}
+  Ps.passes(q, 10, True{}, n, start, size, two, a, Aw.Idle(two, a), 0n, vs, ds, bs, ds, q0, zs => d => Away(two, a, r, xs, w, u, ds, zs, d), fz, (({==}, {==}), ({==}, {==})), on, hb, vw, go, fi, Am.near.refl(two, a, ds), rs, Aw.middle(q, two, en), hu, rv, {==},
+    +c1 => +v1 => +u1 => t => +ew => last.out(two, a, r, xs, w, u, ds, v1, u1, Ro.Words(q), rs, fn, ew, Aw.gone(q, 0, two, a, r, xs, w, u, ds, ds, c1, v1, u1, g, rs, fi, fy, en, hw, l, t)))
