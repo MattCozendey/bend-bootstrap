@@ -9,6 +9,7 @@ import ./sim_val.bend as SimVal
 import ./sim_pt.bend as SimPt
 import ./sim_end.bend as SimEnd
 import ./sim_test.bend as SimTest
+import ./sim_call.bend as SimCall
 import ./sim_atoms.bend as SimAtoms
 import ./rt_kit.bend as RtKit
 import ./rt_box.bend as RtBox
@@ -16,6 +17,7 @@ import ./sim_row.bend as SimRow
 import ./sim_flat.bend as SimFlat
 import ./sim_node.bend as SimNode
 import ./sim_open.bend as SimOpen
+import ./sim_seen.bend as SimSeen
 import ./rt_links.bend as RtLinks
 import ./sim_arm.bend as SimArm
 import ./rt_split.bend as RtSplit
@@ -23,10 +25,12 @@ import ./rt_fields.bend as RtFields
 import ./rt_list.bend as RtList
 import ./rt_min.bend as RtMin
 import ./rt_norm.bend as RtNorm
+import ./sim_two.bend as SimTwo
 import ./sim_pair.bend as SimPair
 import ./sim_local.bend as SimLocal
 import ./sim_op.bend as SimOp
 import ./sim_ctor.bend as SimCtor
+import ./sim_prim.bend as SimPrim
 import ./sim_tail.bend as SimTail
 import ./sim_min.bend as SimMin
 import ./walk_row.bend as WalkRow

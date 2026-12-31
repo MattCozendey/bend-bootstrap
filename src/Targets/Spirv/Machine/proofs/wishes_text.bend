@@ -19,9 +19,9 @@ import ./areas_then.bend as T
 # 0 the machine; 1 the links.
 
 # r24: where the free part of the old space starts. bp, many: the first page of the pieces, and how many they are. us, fu: the pages that the others used, and those of full pieces. fl: whether this lane needs more. lv:
-# what the last stop kept. cl, ls: the class of the pieces, and by how much the host allows fewer lanes
-def Words(+r24: U32, +bp: U32, +many: U32, +us: U32, +fu: U32, +fl: U32, +lv: U32, +cl: U32, +ls: U32) -> V.Cells():
-  [V.Cell{0n, 24, A.Num{r24}}, V.Cell{1n, G.At.base(), A.Num{bp}}, V.Cell{1n, G.At.many(), A.Num{many}}, V.Cell{1n, G.At.used(), A.Num{us}}, V.Cell{1n, U32.inc(G.At.used()), A.Num{fu}}, V.Cell{1n, G.At.full(), A.Num{fl}}, V.Cell{1n, G.At.live(), A.Num{lv}}, V.Cell{1n, G.At.class(), A.Num{cl}}, V.Cell{1n, G.At.less(), A.Num{ls}}]
+# what the last stop kept. cl, ls: the class of the pieces, and by how much the host allows fewer lanes. ep: the epoch, near whose end there are no more pieces
+def Words(+r24: U32, +bp: U32, +many: U32, +us: U32, +fu: U32, +fl: U32, +lv: U32, +cl: U32, +ls: U32, +ep: U32) -> V.Cells():
+  [V.Cell{0n, 24, A.Num{r24}}, V.Cell{1n, G.At.base(), A.Num{bp}}, V.Cell{1n, G.At.many(), A.Num{many}}, V.Cell{1n, G.At.used(), A.Num{us}}, V.Cell{1n, U32.inc(G.At.used()), A.Num{fu}}, V.Cell{1n, G.At.full(), A.Num{fl}}, V.Cell{1n, G.At.live(), A.Num{lv}}, V.Cell{1n, G.At.class(), A.Num{cl}}, V.Cell{1n, G.At.less(), A.Num{ls}}, V.Cell{1n, G.At.epoch(), A.Num{ep}}]
 
 def Areas(+links: Nat) -> A.Areas():
   [A.Area{True{}, 0n, 128}, A.Area{True{}, links, 128}]
@@ -32,5 +32,5 @@ def Facts(+s: U32, +me: U32, +pc: U32, +w: U32) -> V.Facts():
 
 # STATEMENT. The lane goes on in Early, with the same memory. x: the pages that are there since then; q: whether it wants a stop
 def Wants() -> Type:
-  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+links: Nat -> @+s: U32 -> @+n: U32 -> @+me: U32 -> @+pc: U32 -> @+w: U32 -> @+r24: U32 -> @+bp: U32 -> @+many: U32 -> @+us: U32 -> @+fu: U32 -> @+fl: U32 -> @+lv: U32 -> @+cl: U32 -> @+ls: U32 -> A.Areas.fine(Areas(links)) -> L.Room(vs) -> L.Has.all(V.Un(Facts(s, me, pc, w), Areas(links)), vs) -> V.All(Words(r24, bp, many, us, fu, fl, lv, cl, ls), Areas(links), s, bs) ->
+  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+links: Nat -> @+s: U32 -> @+n: U32 -> @+me: U32 -> @+pc: U32 -> @+w: U32 -> @+r24: U32 -> @+bp: U32 -> @+many: U32 -> @+us: U32 -> @+fu: U32 -> @+fl: U32 -> @+lv: U32 -> @+cl: U32 -> @+ls: U32 -> @+ep: U32 -> A.Areas.fine(Areas(links)) -> L.Room(vs) -> L.Has.all(V.Un(Facts(s, me, pc, w), Areas(links)), vs) -> V.All(Words(r24, bp, many, us, fu, fl, lv, cl, ls, ep), Areas(links), s, bs) ->
     Sigma<&2, &2, U32, x => Sigma<&2, &2, Bool, q => {Me.Code.run(G.Group.slice(G.Wishes()), n, 0, 0, vs, bs) == T.Code(G.Early(), n, L.Puts([L.Known{G.Wish(), Me.Bit(q)}, L.Known{G.T2(), lv}, L.Known{G.T(), x}], vs), bs) : Maybe<&2, Me.St>}>>

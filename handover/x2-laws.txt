@@ -1,5 +1,5 @@
-X2 AND THE FOUR LAWS OF A PROGRAM WITH LANES. Track link3, 2026-12-31, on wip/lanesbase 2b7d948f6. B = src/Targets/Spirv/Build/proofs.
-PROVEN: B/lanes_x2_right.bend `right` : Sp.Right(w, p), from the premises below. 28,233 found, 0 refused, 0 unknown, in its own small book (handover/tools/ask2.sh). No whole book was judged. src/main.bend does not import these files yet.
+X2 AND THE FOUR LAWS OF A PROGRAM WITH LANES. Track link3, 2026-12-31, on wip/lanesbase 2134c3811. B = src/Targets/Spirv/Build/proofs.
+PROVEN: B/lanes_x2_right.bend `right` : Sp.Right(w, p), from the premises below. 28,259 found, 0 refused, 0 unknown, in its own small book (handover/tools/ask2.sh). No whole book was judged here. src/main.bend imports it.
 WHAT THIS MEANS: the laws of the tracks fit together as they are written there. It does NOT mean that they are true: each premise is a statement, and stand-ins are Unit or 0.
 
 THE FILES, from the leaves up
@@ -28,7 +28,7 @@ THE PREMISES OF right, WITH THEIR OWNERS
   Right.law                not a premise of right: the tracks take it from Legal                   lanesmajor
  Laws, lanes_x2_join.bend and lanes_x2_start.bend
   First.law, First.host.law, First.start.law    the first module, also when it stays alone for ever    lanesorder, lanesslice
-  Fit.law                  with the memory of the law an input has fewer than 2^32 bytes            codec; a fact of numbers
+  Fit.law                  (lanes_x2_laws.bend) with the memory of the law an input that STARTS A TURN has fewer than 2^32 bytes    codec; a fact of numbers
  Stand-ins in the texts: First (Unit), Room (Unit), Rank (Unit), Built (Unit), Cap, Done.steps, First.steps, Alone.steps (0). With a real text in their place only the statements change; the proofs above do not look inside them.
 
 MISFITS FOUND ON THE WAY, all told to the owners
@@ -38,4 +38,5 @@ MISFITS FOUND ON THE WAY, all told to the owners
  4 The first call and the end of the turn can be in one dispatch. Now a case of Booted (lanesorder agrees).
  5 EnoughMemory needs: no status 5 between two turns with a free driver. The text of lanesorder 15138b740 allows 5 always: that is not enough for `fits`. OPEN, told.
  6 A program that stays in the first module for ever has no state of the lanes: the loop takes the theorem of today there (Lo.Known).
+ 8 My first Fit.law was false: it asked for all responses, and a program that halts in its first turn with a response of 2^32 bytes that it never reads meets the law's memory. Repaired.
  7 The number of dispatches may depend on the program, the pages and the run, not on the rounds, grants and order of the driver.

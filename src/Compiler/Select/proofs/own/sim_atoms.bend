@@ -13,14 +13,14 @@ import ../../../Flow/impl.bend as Fl
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/gc_heap.bend as Hp
-import ../sim_call.bend as Sc
+import ./sim_call.bend as ScQ
 import ./sim_end.bend as SnQ
 import ../../impl.bend as Sl
 import ../../../Native/proofs/view.bend as Nv
 import ./sim_val.bend as SvQ
+import ./sim_env.bend as SeQ
 import ../sim_env.bend as Se
 import ./sim_heap.bend as ShQ
-import ./sim_env.bend as SeQ
 import ./sim_test.bend as StQ
 
 def at.live(+own9: Ow.Own, -x: Ss.Fix, -a: Nat, -pt: Sp.Pt, at: SpQ.At(own9, x, pt, a)) -> SsQ.Here.live(own9, x, Sp.Pt.h(pt)):
@@ -51,7 +51,7 @@ def at.room(+own9: Ow.Own, -x: Ss.Fix, a: Nat, +c: Nat, pt: Sp.Pt, at: SpQ.At(ow
       K.ff(Ss.Here.room(h0, 0n), some)
 
 def Words(+own9: Ow.Own, +h: Ss.Here, +ls: List<&2, Nt.Wd>, +es: List<&2, Nt.Exp>, +vs: Fl.Val, +ws: List<&2, Nt.Wd>) -> Data:
-  Gc.And({Nt.State.exps(Ss.Here.state(h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, SsQ.Here.all(own9, h, Re.Val.tree(vs, True{}), ws))
+  Gc.And({Nt.State.exps(SsQ.Here.state(own9, h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, SsQ.Here.all(own9, h, Re.Val.tree(vs, True{}), ws))
 
 def Atoms.word(+own9: Ow.Own, +p: Sp.Pt, +as: List<&2, Fl.Atom>, +vs: Fl.Val) -> Data:
   Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.held{})), Hp.Ex(List<&2, Nt.Wd>, ws => Words(own9, Sp.Pt.h(p), Sp.Pt.ls(p), Sp.Pt.exps(p, as), vs, ws)))
@@ -59,7 +59,7 @@ def Atoms.word(+own9: Ow.Own, +p: Sp.Pt, +as: List<&2, Fl.Atom>, +vs: Fl.Val) ->
 def words.nil(+own9: Ow.Own, +p: Sp.Pt) -> Atoms.word(own9, p, Nil{}, Fl.Val.nil{}):
   match p:
     case Sp.Pt{+env, +k, +m, +ls, Ss.Here{+ms, +r, +g, +new, +old}, +e, +fs}:
-      ({==}, (Nil{}, (Sc.exps.nil(Ss.Here{ms, r, g, new, old}, ls), Unit{})))
+      ({==}, (Nil{}, (ScQ.exps.nil(own9, Ss.Here{ms, r, g, new, old}, ls), Unit{})))
 
 def all.con(+own9: Ow.Own, h: Ss.Here, +z: Gc.Tree, +zs: Gc.Tree, +w: Nt.Wd, +ws: List<&2, Nt.Wd>, a: SsQ.Here.holds(own9, h, z, w), b: SsQ.Here.all(own9, h, zs, ws)) -> SsQ.Here.all(own9, h, Gc.Tree.con{z, zs}, Con{w, ws}):
   match h:
@@ -70,7 +70,7 @@ def words.con(+own9: Ow.Own, p: Sp.Pt, +a: Fl.Atom, +rest: List<&2, Fl.Atom>, +u
   match p one more:
     case Sp.Pt{+env, +k, +m, +ls, +h, +e, +fs} Tuple{Tuple{+w, Tuple{g, holds}}, good} Tuple{goods, Tuple{+ws, Tuple{gs, all}}}:
       (K.and.i(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(us, Re.Place.held{}), good, goods),
-        (Con{w, ws}, (Sc.exps.con(h, Sl.Atom.exp(env, a), Sl.Atom.exps(env, rest), ls, w, ws, g, gs), all.con(own9, h, Re.Tree.of(u), Re.Val.tree(us, True{}), w, ws, holds, all))))
+        (Con{w, ws}, (ScQ.exps.con(own9, h, Sl.Atom.exp(env, a), Sl.Atom.exps(env, rest), ls, w, ws, g, gs), all.con(own9, h, Re.Tree.of(u), Re.Val.tree(us, True{}), w, ws, holds, all))))
 
 def atoms.con(+own9: Ow.Own, +p: Sp.Pt, +a: Fl.Atom, +rest: List<&2, Fl.Atom>, +vs: Fl.Val, i: Me9.Vals.con(Sp.Pt.val(p, a), Fl.Atom.vals(Sp.Pt.e(p), rest), vs),
   one: @+u: Fl.Val -> {Sp.Pt.val(p, a) == Some{u} : Maybe<&2, Fl.Val>} -> SnQ.Atom.word(own9, p, a, u), more: @+us: Fl.Val -> {Fl.Atom.vals(Sp.Pt.e(p), rest) == Some{us} : Maybe<&2, Fl.Val>} -> Atoms.word(own9, p, rest, us)) -> Atoms.word(own9, p, Con{a, rest}, vs):
@@ -172,7 +172,7 @@ def all.data(+own9: Ow.Own, h: Ss.Here, +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +good
     case Ss.Here{+ms, +r, +g, +new, +old}:
       all.data.of(own9, vs, ws, ms, r, g, new, old, good, all)
 
-def at.new(+own9: Ow.Own, +x: Ss.Fix, +a: Nat, p: Sp.Pt, at: SpQ.At(own9, x, p, a), +w: Nt.Wd, +i: Ss.Here) -> {Nt.State.exp(Ss.Here.state(i), Sp.Pt.loc(p), Nt.Wds.snoc(Sp.Pt.ls(p), w)) == Some{w} : Maybe<&2, Nt.Wd>}:
+def at.new(+own9: Ow.Own, +x: Ss.Fix, +a: Nat, p: Sp.Pt, at: SpQ.At(own9, x, p, a), +w: Nt.Wd, +i: Ss.Here) -> {Nt.State.exp(SsQ.Here.state(own9, i), Sp.Pt.loc(p), Nt.Wds.snoc(Sp.Pt.ls(p), w)) == Some{w} : Maybe<&2, Nt.Wd>}:
   match p at:
     case Sp.Pt{+env, +k, +m, +ls, +h, +e, +fs} Tuple{_, Tuple{_, Tuple{len, _}}}:
-      Se.exp.loc(i, m, Nt.Wds.snoc(ls, w), w, (%len : {Nt.Wds.get(Nt.Wds.snoc(ls, w), _) == Some{w} : Maybe<&2, Nt.Wd>}; Se.get.last(ls, w)))
+      SeQ.exp.loc(own9, i, m, Nt.Wds.snoc(ls, w), w, (%len : {Nt.Wds.get(Nt.Wds.snoc(ls, w), _) == Some{w} : Maybe<&2, Nt.Wd>}; Se.get.last(ls, w)))
