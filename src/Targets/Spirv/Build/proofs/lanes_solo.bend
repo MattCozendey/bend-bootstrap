@@ -87,10 +87,10 @@ def Way(k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: B.Says, 
 def Blank(+v: Mm.Buffers, +two: Nat) -> Data:
   Gc.And(B.Root.quiet(two, 0, v), Gc.And(S.Link.is(v, two, G.At.asks(), 0), S.Link.is(v, two, G.At.short(), 0)))
 
-# The first dispatch with many lanes comes next, and the program is k steps before its call. v: the slice of the first lane. A.Rest: no lane was in the last dispatch, the bank 1 is the next one, and all have the epoch 0
-def Solo(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +bs: Mm.Buffers) -> Type:
+# The first dispatch with many lanes comes next, and the program is k steps before its call. v: the slice of the first lane. r: the bank that the next dispatch reads, w: as if so many lanes had been in the last one. X1 asks for one: then r is 0, as all words are 0
+def Solo(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +s: Fl.Step, +r: U32, +w: Nat, +xs: Md.Bytes(), +bs: Mm.Buffers) -> Type:
   Sigma<Mm.Buffers, v => Sigma<S.Cpu, z => Sigma<Bool, keep => Gc.And(Gc.And(S.View.of(Mm.Buffers.settle(bs), 0n, N.Prog.two(g), v), Gc.And(S.Cpu.saved(z, v), S.Control.is(v, 0, 0))),
-    Gc.And(Gc.And(Blank(v, N.Prog.two(g)), A.Rest(g, 1, 0, 0n, Mm.Buffers.settle(bs))), Gc.And(B.Kept(keep, v), Gc.And(B.Memory(v), B.Count.zero(v))))) & Way(k, d, g, s, keep, o, xs, z, v)>>>
+    Gc.And(Gc.And(Blank(v, N.Prog.two(g)), A.Rest(g, r, 0, w, Mm.Buffers.settle(bs))), Gc.And(B.Kept(keep, v), Gc.And(B.Memory(v), B.Count.zero(v))))) & Way(k, d, g, s, keep, o, xs, z, v)>>>
 
 # A Way is a Road
 # ---------------
@@ -249,7 +249,7 @@ def road(k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: B.Says,
     case 1n++p f:
       +u => n => at(B.Status(u), o, p, d, g, s, xs, z, u, +keep2 => +o2 => +ys => +y => +w2 => h => road(p, d, g, s, keep2, o2, ys, y, w2, h), f(u)(near(keep, N.Prog.two(g), v, u, n)))
 
-# LEMMA: before the first call the first module leaves Boots, for the turn t that has the epoch 0 and the bank 1, after a dispatch of no lane
-def switch(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +bs: Mm.Buffers, h: Solo(k, d, o, g, s, xs, bs)) -> B.Boots(True{}, k, d, o, N.Turn{g, q, s, 1, 0, 0n}, xs, bs):
-  (+v, (+z, (+keep, (((w, (c, st)), (((y, (a, b)), t), (kept, (m, n)))), way)))) = h
-  ((v, (z, ((w, (c, (y, (m, n)))), ((st, ((0, (a, Inl{{==}})), Inl{(0, (b, {==}))})), (keep, (kept, road(k, d, g, s, keep, o, xs, z, v, way))))))), A.rest.to(N.Turn{g, q, s, 1, 0, 0n}, g, 1, 0, 0n, Mm.Buffers.settle(bs), t))
+# LEMMA: before the first call the first module leaves Boots, with the epoch 0
+def switch(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +w: Nat, +xs: Md.Bytes(), +bs: Mm.Buffers, h: Solo(k, d, o, g, s, r, w, xs, bs)) -> B.Boots(True{}, k, d, o, N.Turn{g, q, s, r, 0, w}, xs, bs):
+  (+v, (+z, (+keep, (((x, (c, st)), (((y, (a, b)), t), (kept, (m, n)))), way)))) = h
+  ((v, (z, ((x, (c, (y, (m, n)))), ((st, ((0, (a, Inl{{==}})), Inl{(0, (b, {==}))})), (keep, (kept, road(k, d, g, s, keep, o, xs, z, v, way))))))), A.rest.to(N.Turn{g, q, s, r, 0, w}, g, r, 0, w, Mm.Buffers.settle(bs), t))
