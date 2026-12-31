@@ -6,21 +6,15 @@
 # operations that led to it, and each fact is a def by recursion on this list.
 
 import Base
-import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Book/impl.bend as Bk
-import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Naive/impl.bend as Nv
-import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../impl.bend as Inc
-import ../impl.bend as En
 import ../core.bend as Co
-import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../spec.bend as Sp
 import ./moves.bend as Mv
-import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
+import ../../../Compiler/shared.bend as Cfg
 
 type Op<-O: Data, -L: Data> is Data:
   Op.move{m: Mv.Move}
@@ -52,16 +46,16 @@ def Got.state(-R: Data, -O: Data, -L: Data, g: Wk.Got<Co.Engine<R, O, L>, O>) ->
       st
 
 # the engine after the operations h, the last one first
-def run(h: Ops(Ob.Obj, Lk.Linked), +n: Seed<Ob.Obj>) -> En.Engine:
+def run(~lim: Cfg.Limits, ~TR: Data, ~TO: Data, ~TL: Data, ~mk: List<&2, Nt.Fun> -> TO, ~hom: TO -> List<&2, Nt.Home>, ~emp: TR -> TL, h: Ops(TO, TL), +n: Seed<TR>) -> Co.Engine<TR, TO, TL>:
   match h:
     case Nil{}:
-      Co.Engine.open(Ob.Obj, Ob.Obj, Lk.Linked, Seed.runtime(Ob.Obj, n), En.Link.none(Seed.runtime(Ob.Obj, n)), Seed.fuel(Ob.Obj, n))
+      Co.Engine.open(TR, TO, TL, Seed.runtime(TR, n), emp(Seed.runtime(TR, n)), Seed.fuel(TR, n))
     case Con{Op.move{m}, rest}:
-      Mv.Move.run(m, run(rest, n))
+      Mv.Move.run(~lim, ~TR, ~TO, ~TL, m, run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n))
     case Con{Op.made{s, k}, rest}:
-      Got.state(Ob.Obj, Ob.Obj, Lk.Linked, En.Engine.made(run(rest, n), s, k))
+      Got.state(TR, TO, TL, Co.Engine.made(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n), s, k))
     case Con{Op.last{pl, la}, rest}:
-      En.Engine.linked(En.Engine.with(run(rest, n), la), pl)
+      Co.Engine.linked(TR, TO, TL, Co.Engine.with(TR, TO, TL, run(~lim, ~TR, ~TO, ~TL, ~mk, ~hom, ~emp, rest, n), la), pl)
 
 # the book that it has then
 def book(-O: Data, -L: Data, h: Ops(O, L)) -> List<&2, Bk.Def>:
@@ -105,8 +99,8 @@ def Same(-O: Data, -L: Data, +ds: List<&2, Bk.Def>, +h: Ops(O, L)) -> Data:
   Sp.Books.same(ds, book(O, L, h))
 
 # what a fresh compile of ds knows, with the fuel f
-def Fresh(f: Nat, +ds: List<&2, Bk.Def>) -> Bd.Known:
-  Bd.Known.of(~Tune.limits(), f, ds)
+def Fresh(~lim: Cfg.Limits, f: Nat, +ds: List<&2, Bk.Def>) -> Bd.Known:
+  Bd.Known.of(~lim, f, ds)
 
-def Fresh.book(f: Nat, +ds: List<&2, Bk.Def>) -> Bd.Book:
-  Bd.Book{Bd.Defs.of(ds), Fresh(f, ds)}
+def Fresh.book(~lim: Cfg.Limits, f: Nat, +ds: List<&2, Bk.Def>) -> Bd.Book:
+  Bd.Book{Bd.Defs.of(ds), Fresh(~lim, f, ds)}

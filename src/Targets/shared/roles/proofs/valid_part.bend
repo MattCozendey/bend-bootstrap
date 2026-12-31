@@ -5,6 +5,7 @@ import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/head.bend as Nh
+import ../../../../Compiler/Native/proofs/limits.bend as Li
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Flow/spec.bend as Fs
@@ -24,15 +25,18 @@ def Parts() -> Data:
 def Cuts() -> Data:
   List<&2, Cu.Cut>
 
-# each word is a constant
+# the word w and the number of its values are constants
+def Const(+w: Nt.Wd) -> Data:
+  K.P2(T(Nt.Wd.is_const(w)), T(Nt.Wd.is_const(Nt.Wd.num{Wo.Part.args(w)})))
+
 def Fine(ps: Parts()) -> Data:
   match ps:
     case Nil{}:
       Unit
     case Con{Wo.Part{_, w}, rest}:
-      K.P2(T(Nt.Wd.is_const(w)), Fine(rest))
+      K.P2(Const(w), Fine(rest))
 
-def with.pick(b: Bool, +n: U32, +w: Nt.Wd, +more: Parts(), h: T(Nt.Wd.is_const(w)), g: Fine(more)) -> Fine(Bool.pick(Parts(), b, Con{Wo.Part{n, w}, more}, more)):
+def with.pick(b: Bool, +n: U32, +w: Nt.Wd, +more: Parts(), h: Const(w), g: Fine(more)) -> Fine(Bool.pick(Parts(), b, Con{Wo.Part{n, w}, more}, more)):
   match b:
     case True{}:
       (h, g)
@@ -46,21 +50,21 @@ def with.fine(ps: Parts(), +bit: U32, +set: Bool, h: Fine(ps)) -> Fine(Wo.Parts.
     case Con{Wo.Part{+n, +w}, +rest} Tuple{a, b}:
       with.pick(Bool.xor(U32.is_eq(U32.and(n, bit), 0), set), n, w, Wo.Parts.with(rest, bit, set), a, with.fine(rest, bit, set, b))
 
-def tests.ok(m: Nat, +bit: U32, ps: Parts(), +fs: B.Funs(), +ds: List<&2, Nat>, +d: Nat, +h: Fine(ps)) -> B.Ok(Wo.Parts.tests(m, bit, ps), 1n, fs, ds, d):
+def tests.ok(m: Nat, +bit: U32, ps: Parts(), +fs: B.Funs(), +ds: List<&2, Nat>, +d: Nat, +h: Fine(ps)) -> B.Ok(Wo.Parts.tests(m, bit, ps), 2n, fs, ds, d):
   match m ps h:
     case 0n Nil{} _:
       {==}
-    case 0n Con{Wo.Part{+n, +w}, Nil{}} Tuple{+a, _}:
-      (B.u32.ok(n, 1n), (a, {==}))
+    case 0n Con{Wo.Part{+n, +w}, Nil{}} Tuple{Tuple{+a, +c}, _}:
+      (B.u32.ok(n, 2n), ((c, (a, {==})), {==}))
     case 1n+_ Nil{} _:
       {==}
-    case 1n+_ Con{Wo.Part{+n, +w}, Nil{}} Tuple{+a, _}:
-      (B.u32.ok(n, 1n), (a, {==}))
+    case 1n+_ Con{Wo.Part{+n, +w}, Nil{}} Tuple{Tuple{+a, +c}, _}:
+      (B.u32.ok(n, 2n), ((c, (a, {==})), {==}))
     case 0n Con{Wo.Part{_, _}, Con{_, _}} _:
       {==}
     case 1n+(+p) Con{Wo.Part{+n, +w}, Con{+y, +rest}} +h:
       +more = {Con{Wo.Part{n, w}, Con{y, rest}} : Parts()}
-      (K.and.i(Nt.Exp.is_valid(Cd.Exp.u32(bit), 1n), True{}, B.u32.ok(bit, 1n), {==}),
+      (K.and.i(Nt.Exp.is_valid(Cd.Exp.u32(bit), 2n), True{}, B.u32.ok(bit, 2n), {==}),
         (tests.ok(p, U32.shl(bit), Wo.Parts.with(more, bit, False{}), fs, ds, d, with.fine(more, bit, False{}, h)), tests.ok(p, U32.shl(bit), Wo.Parts.with(more, bit, True{}), fs, ds, d, with.fine(more, bit, True{}, h))))
 
 # Cuts
@@ -74,15 +78,18 @@ def Few(cs: Cuts()) -> Data:
     case Con{Cu.Cut{_, +n, _, _}, rest}:
       K.P2(T(Nat.is_le(n, 31n)), Few(rest))
 
-def word.ok(n: Nat, +g: Nt.Fn, h: T(Nat.is_le(n, 31n))) -> T(Nt.Wd.is_const(Wo.Part.word(n, g))):
+def num.ok(+n: Nat, h: T(Nt.Nat.fits(n))) -> T(Nt.Wd.is_const(Nt.Wd.num{n})):
+  %Equal.sym(Bool, Nt.Nat.fits(n), True{}, h) : T(Maybe.is_some(&2, Nt.Wd, Nt.Op.fit(_, Nt.Wd.num{n})))
+  {==}
+
+def word.ok(n: Nat, +g: Nt.Fn, +h: T(Nat.is_le(n, 31n))) -> Const(Wo.Part.word(n, g)):
   match n:
     case 0n:
-      {==}
+      ({==}, {==})
     case 1n:
-      {==}
+      ({==}, {==})
     case 2n+(+m):
-      %Equal.sym(Bool, Nt.Wd.is_const(Nt.Wd.hdr{2n+m, g}), Nat.is_le(2n+m, Nt.Cell.limit()), Nh.is_const.hdr(2n+m, g)) : T(_)
-      K.le.trans(2n+m, 31n, Nt.Cell.limit(), h, {==})
+      ((%Equal.sym(Bool, Nt.Wd.is_const(Nt.Wd.hdr{2n+m, g}), Nat.is_le(2n+m, Nt.Cell.limit()), Nh.is_const.hdr(2n+m, g)) : T(_); K.le.trans(2n+m, 31n, Nt.Cell.limit(), h, {==})), num.ok(1n+m, Li.fits.le(1n+m, 30n, h, {==})))
 
 def parts.fine(cs: Cuts(), +ns: Nm.Names, h: Few(cs)) -> Fine(Wo.Cuts.parts(cs, ns)):
   match cs h:
@@ -154,5 +161,5 @@ def few.parts(ps: List<&2, Fs.Part>, +u: Nat, +e: Cu.End) -> Few(Cu.Parts.cuts(p
       few.app(cs, Cu.Parts.cuts(rest, w, e), few.blocks(bs, u, e), few.parts(rest, w, e))
 
 # FACT: the function that finds the cut is valid
-def part.ok(+b: Nat, +cs: Cuts(), +ns: Nm.Names, +fs: N.Funs(), +ds: N.Nats(), h: Few(cs)) -> N.Is(Rt.Def(Wo.Code.part(b), 1n, Wo.Parts.tests(24n, 1, Wo.Cuts.parts(cs, ns))), 1n, fs, ds):
-  ({==}, B.ok.valid(Wo.Parts.tests(24n, 1, Wo.Cuts.parts(cs, ns)), 1n, fs, ds, 1n, tests.ok(24n, 1, Wo.Cuts.parts(cs, ns), fs, ds, 1n, parts.fine(cs, ns, h))))
+def part.ok(+b: Nat, +cs: Cuts(), +ns: Nm.Names, +fs: N.Funs(), +ds: N.Nats(), h: Few(cs)) -> N.Is(Rt.Def(Wo.Code.part(b), 2n, Wo.Parts.tests(24n, 1, Wo.Cuts.parts(cs, ns))), 1n, fs, ds):
+  ({==}, B.ok.valid(Wo.Parts.tests(24n, 1, Wo.Cuts.parts(cs, ns)), 2n, fs, ds, 1n, tests.ok(24n, 1, Wo.Cuts.parts(cs, ns), fs, ds, 1n, parts.fine(cs, ns, h))))

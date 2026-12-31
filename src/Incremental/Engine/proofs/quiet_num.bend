@@ -59,8 +59,7 @@ def step.rel(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj
       +r1 = Sp.paged.right(deep, g, l, p)
       +rv = Sp.turned(deep, g, n, y, v, t, st, r1)
       +r2 = Pa.new.right(deep, g, b, c, v, t, es, dp, rv, gi, fr, Sp.room.of(Sa.Count(g2), m, em, few))
-      Mb.given.rel(deep, t, Lk.Pages.changes(t, b, c, Lk.Edits.cuts(es), Lk.Edits.sets(es), deep), y, v, b, c, U32.inc(b), U32.inc(c), F.Fn(h, u, c0),
-        Mb.turn(Nat.is_eq(n, 0n), deep, g, n, y, v, t, h, u, c0, dp, r1, en, {==}, st), Mb.tot.le(deep, g, b, y, t, h, u, c0, dp, r1), Mb.tot.le(deep, g2, c, v, Pa.New(deep, b, c, v, t, es), h, u, c0, dp, r2))
+      Mb.given.rel(deep, t, Lk.Pages.changes(t, b, c, Lk.Edits.cuts(es), Lk.Edits.sets(es), deep), y, v, b, c, U32.inc(b), U32.inc(c), F.Fn(h, u, c0), Mb.turn(Nat.is_eq(n, 0n), deep, g, n, y, v, t, h, u, c0, dp, r1, en, {==}, st), Mb.tot.le(deep, g, b, y, t, h, u, c0, dp, r1), Mb.tot.le(deep, g2, c, v, Pa.New(deep, b, c, v, t, es), h, u, c0, dp, r2))
 
 # Functions that are gone
 # -----------------------
@@ -105,50 +104,49 @@ def gone(+es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +h: Nt.Home, +u: Nat
 
 # the turn t after ts, whose step starts from the program before it, with the functions that
 # get a number in it
-def Puts(+deep: Nat, +t: Tn.Turn(), +ts: Tn.Turns()) -> List<&2, Lk.Put>:
-  T.Ps(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), deep)
+def Puts(+deep: Nat, +t: Tn.Turn(Ob.Obj, Ob.Obj), +ts: Tn.Turns(Ob.Obj, Ob.Obj)) -> List<&2, Lk.Put>:
+  T.Ps(Tn.Turns.linked(ts), Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turn.edits(Ob.Obj, Ob.Obj, t), deep)
 
-def kept.starts(-deep: Nat, -t: Tn.Turn(), -ts: Tn.Turns(), k: T.Kept(deep, t, ts)) -> {Mk.Starts(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)) == True{} : Bool}:
+def kept.starts(-deep: Nat, -t: Tn.Turn(Ob.Obj, Ob.Obj), -ts: Tn.Turns(Ob.Obj, Ob.Obj), k: T.Kept(deep, t, ts)) -> {Mk.Starts(Tn.Turns.linked(ts), Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turn.edits(Ob.Obj, Ob.Obj, t)) == True{} : Bool}:
   (a, _) = k
   a
 
-def kept.goes(-deep: Nat, -t: Tn.Turn(), -ts: Tn.Turns(), k: T.Kept(deep, t, ts)) -> T.Goes(deep, t, ts, Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)):
+def kept.goes(-deep: Nat, -t: Tn.Turn(Ob.Obj, Ob.Obj), -ts: Tn.Turns(Ob.Obj, Ob.Obj), k: T.Kept(deep, t, ts)) -> T.Goes(deep, t, ts, Tn.Turns.linked(ts), Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turn.edits(Ob.Obj, Ob.Obj, t)):
   (_, k1) = k
   (_, a) = k1
   a
 
 # the program after it
-def kept.linked(+deep: Nat, +t: Tn.Turn(), +ts: Tn.Turns(), g: T.Goes(deep, t, ts, Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t))) ->
-  {Lk.Step.linked(Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), deep)) == Tn.Turns.linked(Con{t, ts}) : Lk.Linked}:
-  %T.now.is(t, ts) : {Lk.Step.linked(Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), deep)) == _ : Lk.Linked}
-  Equal.cong(Lk.Step, Lk.Linked, s => Lk.Step.linked(s), Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), deep), Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)),
-    Equal.sym(Lk.Step, Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), deep), g))
+def kept.linked(+deep: Nat, +t: Tn.Turn(Ob.Obj, Ob.Obj), +ts: Tn.Turns(Ob.Obj, Ob.Obj), g: T.Goes(deep, t, ts, Tn.Turns.linked(ts), Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turn.edits(Ob.Obj, Ob.Obj, t))) ->
+  {Lk.Step.linked(Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turn.edits(Ob.Obj, Ob.Obj, t)), Tn.Turn.edits(Ob.Obj, Ob.Obj, t), deep)) == Tn.Turns.linked(Con{t, ts}) : Lk.Linked}:
+  %T.now.is(t, ts) : {Lk.Step.linked(Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turn.edits(Ob.Obj, Ob.Obj, t)), Tn.Turn.edits(Ob.Obj, Ob.Obj, t), deep)) == _ : Lk.Linked}
+  Equal.cong(Lk.Step, Lk.Linked, s => Lk.Step.linked(s), Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turn.edits(Ob.Obj, Ob.Obj, t)), Tn.Turn.edits(Ob.Obj, Ob.Obj, t), deep), Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turn.edits(Ob.Obj, Ob.Obj, t)),
+    Equal.sym(Lk.Step, Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turn.edits(Ob.Obj, Ob.Obj, t)), Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turn.edits(Ob.Obj, Ob.Obj, t)), Tn.Turn.edits(Ob.Obj, Ob.Obj, t), deep), g))
 
-def edited.few(+deep: Nat, +t: Tn.Turn(), +ts: Tn.Turns(), g: T.Goes(deep, t, ts, Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), f: Li.Few(Tn.Turns.linked(Con{t, ts}))) -> Li.Few(Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t))):
-  %Ne.step.count(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), deep) : {N.fits(Nu.n27(), _) == True{} : Bool}
-  %Equal.sym(Lk.Linked, Lk.Step.linked(Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), deep)), Tn.Turns.linked(Con{t, ts}), kept.linked(deep, t, ts, g)) : {N.fits(Nu.n27(), Lk.Linked.count(_)) == True{} : Bool}
+def edited.few(+deep: Nat, +t: Tn.Turn(Ob.Obj, Ob.Obj), +ts: Tn.Turns(Ob.Obj, Ob.Obj), g: T.Goes(deep, t, ts, Tn.Turns.linked(ts), Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turn.edits(Ob.Obj, Ob.Obj, t)), f: Li.Few(Tn.Turns.linked(Con{t, ts}))) -> Li.Few(Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turn.edits(Ob.Obj, Ob.Obj, t))):
+  %Ne.step.count(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turn.edits(Ob.Obj, Ob.Obj, t)), Tn.Turn.edits(Ob.Obj, Ob.Obj, t), deep) : {N.fits(Nu.n27(), _) == True{} : Bool}
+  %Equal.sym(Lk.Linked, Lk.Step.linked(Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turn.edits(Ob.Obj, Ob.Obj, t)), Tn.Turn.edits(Ob.Obj, Ob.Obj, t), deep)), Tn.Turns.linked(Con{t, ts}), kept.linked(deep, t, ts, g)) : {N.fits(Nu.n27(), Lk.Linked.count(_)) == True{} : Bool}
   f
 
 # the turn t after u and ts
-def turn.rel(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn(), +u: Tn.Turn(), +ts: Tn.Turns(), +r: Tn.Right(Con{t, Con{u, ts}}), +k: T.Kept(deep, t, Con{u, ts}), +h: Nt.Home, +w: Nat, +c: Ob.Body) ->
+def turn.rel(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn(Ob.Obj, Ob.Obj), +u: Tn.Turn(Ob.Obj, Ob.Obj), +ts: Tn.Turns(Ob.Obj, Ob.Obj), +r: Tn.Right(Con{t, Con{u, ts}}), +k: T.Kept(deep, t, Con{u, ts}), +h: Nt.Home, +w: Nat, +c: Ob.Body) ->
   Re.Rel(Me.Last(Puts(deep, t, Con{u, ts}), F.Fn(h, w, c)), Mb.Nums(deep, Tn.Turns.linked(Con{t, Con{u, ts}}), F.Fn(h, w, c)), Mb.Nums(deep, Tn.Turns.linked(Con{u, ts}), F.Fn(h, w, c))):
-  +us = {Con{u, ts} : Tn.Turns()}
+  +us = {Con{u, ts} : Tn.Turns(Ob.Obj, Ob.Obj)}
   +g = kept.goes(deep, t, Con{u, ts}, k)
   +ok = Gd.good.of(u, ts, deep, ed, Gd.right.before(t, Con{u, ts}, r))
   %kept.linked(deep, t, Con{u, ts}, g) : Re.Rel(Me.Last(Puts(deep, t, Con{u, ts}), F.Fn(h, w, c)), Mb.Nums(deep, _, F.Fn(h, w, c)), Mb.Nums(deep, Tn.Turns.linked(Con{u, ts}), F.Fn(h, w, c)))
-  step.rel(Tn.Turns.linked(Con{u, ts}), deep, Tn.Turn.runtime(t), Tn.Turn.edits(t), Tn.Turns.homes(Con{u, ts}), h, w, c, Gd.g.deep(deep, Tn.Turns.linked(Con{u, ts}), Tn.Turn.runtime(u), Tn.Turns.homes(Con{u, ts}), ok), Th.turns.is(Con{u, ts}), Gd.right.fair(t, Con{u, ts}, r),
-    kept.starts(deep, t, Con{u, ts}, k), Gd.g.paged(deep, Tn.Turns.linked(Con{u, ts}), Tn.Turn.runtime(u), Tn.Turns.homes(Con{u, ts}), ok), edited.few(deep, t, Con{u, ts}, g, Gd.few(t, Con{u, ts}, r)))
+  step.rel(Tn.Turns.linked(Con{u, ts}), deep, Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turn.edits(Ob.Obj, Ob.Obj, t), Tn.Turns.homes(Ob.Obj, Ob.Obj, Con{u, ts}), h, w, c, Gd.g.deep(deep, Tn.Turns.linked(Con{u, ts}), Tn.Turn.runtime(Ob.Obj, Ob.Obj, u), Tn.Turns.homes(Ob.Obj, Ob.Obj, Con{u, ts}), ok), Th.turns.is(Con{u, ts}), Gd.right.fair(t, Con{u, ts}, r), kept.starts(deep, t, Con{u, ts}, k), Gd.g.paged(deep, Tn.Turns.linked(Con{u, ts}), Tn.Turn.runtime(Ob.Obj, Ob.Obj, u), Tn.Turns.homes(Ob.Obj, Ob.Obj, Con{u, ts}), ok), edited.few(deep, t, Con{u, ts}, g, Gd.few(t, Con{u, ts}, r)))
 
 def all.where(+deep: Nat, +l: Lk.Linked, +z: Lk.Func, +e: {Cmp.is_eq(Hm.Home.cmp(F.H(z), Nt.Home.rt{})) == False{} : Bool}, +g: W.Good(deep, l)) -> {Maybe.default(&2, U32, Sa.Parts.where(W.All(deep, l), z), 0) == Mb.Number(Mb.Nums(deep, l, z)) : U32}:
   Equal.sym(U32, Mb.Number(Mb.Nums(deep, l, z)), Maybe.default(&2, U32, Sa.Parts.where(W.All(deep, l), z), 0), Mb.number.where(deep, l, z, e, g))
 
 # the number of a function is that of its place
-def num.at(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn(), +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +h: Nt.Home, +d: Ol.Def(h), +w: Nat, +low: Ol.Fits(w), +c: Ob.Body) -> {Nb.Num.fn(Tn.Turns.linked(Con{t, ts}), h, w) == Mb.Number(Mb.Nums(deep, Tn.Turns.linked(Con{t, ts}), F.Fn(h, w, c))) : U32}:
+def num.at(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn(Ob.Obj, Ob.Obj), +ts: Tn.Turns(Ob.Obj, Ob.Obj), +r: Tn.Right(Con{t, ts}), +h: Nt.Home, +d: Ol.Def(h), +w: Nat, +low: Ol.Fits(w), +c: Ob.Body) -> {Nb.Num.fn(Tn.Turns.linked(Con{t, ts}), h, w) == Mb.Number(Mb.Nums(deep, Tn.Turns.linked(Con{t, ts}), F.Fn(h, w, c))) : U32}:
   +l = Tn.Turns.linked(Con{t, ts})
   +z = F.Fn(h, w, c)
   +ok = Gd.good.of(t, ts, deep, ed, r)
   Equal.trans(U32, Nb.Num.fn(Tn.Turns.linked(Con{t, ts}), h, w), Maybe.default(&2, U32, Sa.Parts.where(W.All(deep, Tn.Turns.linked(Con{t, ts})), F.Fn(h, w, c)), 0), Mb.Number(Mb.Nums(deep, Tn.Turns.linked(Con{t, ts}), F.Fn(h, w, c))), Gd.number.of(t, ts, deep, ed, r, h, d, w, c, low),
-    all.where(deep, l, z, Mb.def.not.rt(h, d), Gd.g.good(deep, l, Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), ok)))
+    all.where(deep, l, z, Mb.def.not.rt(h, d), Gd.g.good(deep, l, Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turns.homes(Ob.Obj, Ob.Obj, Con{t, ts}), ok)))
 
 def stays.if(n2: Re.Where(), +n1: Re.Where(), r: Re.Rel(None{}, n2, n1), no: {n2 == None{} : Re.Where()} -> {n1 == None{} : Re.Where()}) -> {Mb.Number(n2) == Mb.Number(n1) : U32}:
   match n2:
@@ -160,27 +158,26 @@ def stays.if(n2: Re.Where(), +n1: Re.Where(), r: Re.Rel(None{}, n2, n1), no: {n2
       {==}
 
 # a function without a place is not in the program, and the other way round
-def place.none(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn(), +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +h: Nt.Home, +w: Nat, +c: Ob.Body, e: {Mb.Nums(deep, Tn.Turns.linked(Con{t, ts}), F.Fn(h, w, c)) == None{} : Re.Where()}) -> {Sa.Fun(Tn.Turns.homes(Con{t, ts}), h, w) == None{} : E.One()}:
+def place.none(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn(Ob.Obj, Ob.Obj), +ts: Tn.Turns(Ob.Obj, Ob.Obj), +r: Tn.Right(Con{t, ts}), +h: Nt.Home, +w: Nat, +c: Ob.Body, e: {Mb.Nums(deep, Tn.Turns.linked(Con{t, ts}), F.Fn(h, w, c)) == None{} : Re.Where()}) -> {Sa.Fun(Tn.Turns.homes(Ob.Obj, Ob.Obj, Con{t, ts}), h, w) == None{} : E.One()}:
   +l = Tn.Turns.linked(Con{t, ts})
-  +g = Tn.Turns.homes(Con{t, ts})
+  +g = Tn.Turns.homes(Ob.Obj, Ob.Obj, Con{t, ts})
   +ok = Gd.good.of(t, ts, deep, ed, r)
-  Mb.spot.none(deep, g, Lk.Linked.width(l), Lk.Linked.layout(l), Lk.Linked.layout(l), Lk.Linked.pages(l), h, w, c, Gd.g.deep(deep, l, Tn.Turn.runtime(t), g, ok), Sp.paged.right(deep, g, l, Gd.g.paged(deep, l, Tn.Turn.runtime(t), g, ok)), e)
+  Mb.spot.none(deep, g, Lk.Linked.width(l), Lk.Linked.layout(l), Lk.Linked.layout(l), Lk.Linked.pages(l), h, w, c, Gd.g.deep(deep, l, Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), g, ok), Sp.paged.right(deep, g, l, Gd.g.paged(deep, l, Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), g, ok)), e)
 
-def none.place(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn(), +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +h: Nt.Home, +w: Nat, +c: Ob.Body, e: {Sa.Fun(Tn.Turns.homes(Con{t, ts}), h, w) == None{} : E.One()}) -> {Mb.Nums(deep, Tn.Turns.linked(Con{t, ts}), F.Fn(h, w, c)) == None{} : Re.Where()}:
+def none.place(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn(Ob.Obj, Ob.Obj), +ts: Tn.Turns(Ob.Obj, Ob.Obj), +r: Tn.Right(Con{t, ts}), +h: Nt.Home, +w: Nat, +c: Ob.Body, e: {Sa.Fun(Tn.Turns.homes(Ob.Obj, Ob.Obj, Con{t, ts}), h, w) == None{} : E.One()}) -> {Mb.Nums(deep, Tn.Turns.linked(Con{t, ts}), F.Fn(h, w, c)) == None{} : Re.Where()}:
   +l = Tn.Turns.linked(Con{t, ts})
-  +g = Tn.Turns.homes(Con{t, ts})
+  +g = Tn.Turns.homes(Ob.Obj, Ob.Obj, Con{t, ts})
   +ok = Gd.good.of(t, ts, deep, ed, r)
-  Mb.none.spot(deep, g, Lk.Linked.width(l), Lk.Linked.layout(l), Lk.Linked.layout(l), Lk.Linked.pages(l), h, w, c, Gd.g.deep(deep, l, Tn.Turn.runtime(t), g, ok), Sp.paged.right(deep, g, l, Gd.g.paged(deep, l, Tn.Turn.runtime(t), g, ok)), e)
+  Mb.none.spot(deep, g, Lk.Linked.width(l), Lk.Linked.layout(l), Lk.Linked.layout(l), Lk.Linked.pages(l), h, w, c, Gd.g.deep(deep, l, Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), g, ok), Sp.paged.right(deep, g, l, Gd.g.paged(deep, l, Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), g, ok)), e)
 
 # FACT: a function that got no number and was not cut has the number that it had
-def stays(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn(), +u: Tn.Turn(), +ts: Tn.Turns(), +r: Tn.Right(Con{t, Con{u, ts}}), +k: T.Kept(deep, t, Con{u, ts}), +h: Nt.Home, +d: Ol.Def(h), +w: Nat, +low: Ol.Fits(w), +c: Ob.Body,
-  +nl: {Me.Last(Puts(deep, t, Con{u, ts}), F.Fn(h, w, c)) == None{} : Re.Where()}, +nc: {E.In(Lk.Edits.cuts(Tn.Turn.edits(t)), F.Fn(h, w, c)) == None{} : E.One()}) -> {Nb.Num.fn(Tn.Turns.linked(Con{t, Con{u, ts}}), h, w) == Nb.Num.fn(Tn.Turns.linked(Con{u, ts}), h, w) : U32}:
+def stays(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn(Ob.Obj, Ob.Obj), +u: Tn.Turn(Ob.Obj, Ob.Obj), +ts: Tn.Turns(Ob.Obj, Ob.Obj), +r: Tn.Right(Con{t, Con{u, ts}}), +k: T.Kept(deep, t, Con{u, ts}), +h: Nt.Home, +d: Ol.Def(h), +w: Nat, +low: Ol.Fits(w), +c: Ob.Body,
+  +nl: {Me.Last(Puts(deep, t, Con{u, ts}), F.Fn(h, w, c)) == None{} : Re.Where()}, +nc: {E.In(Lk.Edits.cuts(Tn.Turn.edits(Ob.Obj, Ob.Obj, t)), F.Fn(h, w, c)) == None{} : E.One()}) -> {Nb.Num.fn(Tn.Turns.linked(Con{t, Con{u, ts}}), h, w) == Nb.Num.fn(Tn.Turns.linked(Con{u, ts}), h, w) : U32}:
   +l = Tn.Turns.linked(Con{t, Con{u, ts}})
   +o = Tn.Turns.linked(Con{u, ts})
   +z = F.Fn(h, w, c)
   +q = Gd.right.before(t, Con{u, ts}, r)
   Equal.trans(U32, Nb.Num.fn(l, h, w), Mb.Number(Mb.Nums(deep, l, z)), Nb.Num.fn(o, h, w), num.at(deep, ed, t, Con{u, ts}, r, h, d, w, low, c),
     Equal.trans(U32, Mb.Number(Mb.Nums(deep, l, z)), Mb.Number(Mb.Nums(deep, o, z)), Nb.Num.fn(o, h, w),
-      stays.if(Mb.Nums(deep, l, z), Mb.Nums(deep, o, z), (%nl : Re.Rel(_, Mb.Nums(deep, l, z), Mb.Nums(deep, o, z)); turn.rel(deep, ed, t, u, ts, r, k, h, w, c)),
-        e => none.place(deep, ed, u, ts, q, h, w, c, gone(Tn.Turn.edits(t), Tn.Turns.homes(Con{u, ts}), h, w, c, Th.turns.is(Con{u, ts}), Gd.right.fair(t, Con{u, ts}, r), place.none(deep, ed, t, Con{u, ts}, r, h, w, c, e), nc))),
+      stays.if(Mb.Nums(deep, l, z), Mb.Nums(deep, o, z), (%nl : Re.Rel(_, Mb.Nums(deep, l, z), Mb.Nums(deep, o, z)); turn.rel(deep, ed, t, u, ts, r, k, h, w, c)), e => none.place(deep, ed, u, ts, q, h, w, c, gone(Tn.Turn.edits(Ob.Obj, Ob.Obj, t), Tn.Turns.homes(Ob.Obj, Ob.Obj, Con{u, ts}), h, w, c, Th.turns.is(Con{u, ts}), Gd.right.fair(t, Con{u, ts}, r), place.none(deep, ed, t, Con{u, ts}, r, h, w, c, e), nc))),
       Equal.sym(U32, Nb.Num.fn(o, h, w), Mb.Number(Mb.Nums(deep, o, z)), num.at(deep, ed, u, ts, q, h, d, w, low, c))))

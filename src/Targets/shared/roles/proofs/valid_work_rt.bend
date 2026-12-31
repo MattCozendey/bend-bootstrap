@@ -21,10 +21,10 @@ import ./valid_work_funs.bend as M
 import ./valid_work_colls.bend as C
 
 def Keep(f: Nt.Fun, +b: Nat, +s: Ss.Slots, +z: Rt.Layout) -> Nt.Fun:
-  Co.Fun.keep(f, Wo.Code.alloc(b), s, z, Wo.Collect.room, a => n => x => Wo.Collect.then(a, n, x))
+  Co.Fun.keep(f, Wo.Code.alloc(b), s, z, Wo.Collect.room, c => Wo.Collect.first(c), a => n => x => Wo.Collect.then(a, n, x))
 
 def Keeps(fs: N.Funs(), +b: Nat, +s: Ss.Slots, +z: Rt.Layout) -> N.Funs():
-  Co.Funs.keep(~Wo.Collect.room, ~(a => n => x => Wo.Collect.then(a, n, x)), fs, Wo.Code.alloc(b), s, z)
+  Co.Funs.keep(~Wo.Collect.room, ~(c => Wo.Collect.first(c)), ~(a => n => x => Wo.Collect.then(a, n, x)), fs, Wo.Code.alloc(b), s, z)
 
 def Put(f: Nt.Fun, +b: Nat, +z: Rt.Layout) -> Nt.Fun:
   Wo.Fun.role(f, b, z)
@@ -100,7 +100,7 @@ def Has(+b: Nat, +s: Ss.Slots, +z: Rt.Layout, +fs: N.Funs(), +ds: N.Nats()) -> D
   K.P2(N.Is(Wo.Fun.role(Co.Fun.start(Wo.Code.alloc(b), z), b, z), 6n, fs, ds), K.P2(N.Is(Wo.Fun.run(b), 14n, fs, ds), C.Colls(41n, 0n, b, s, fs, ds)))
 
 def Of(al: Bool, m: Maybe<&2, Nat>, +f: Nt.Fun, +b: Nat, +s: Ss.Slots, +z: Rt.Layout) -> Nt.Fun:
-  Bool.pick(Nt.Fun, al, Co.Fun.start(Wo.Code.alloc(b), z), Co.Collect.or(m, Wo.Code.alloc(b), s, Wo.Collect.room, a => n => x => Wo.Collect.then(a, n, x), f))
+  Bool.pick(Nt.Fun, al, Co.Fun.start(Wo.Code.alloc(b), z), Co.Collect.or(m, Wo.Code.alloc(b), s, Wo.Collect.room, c => Wo.Collect.first(c), a => n => x => Wo.Collect.then(a, n, x), f))
 
 # a function with another name stays
 def Name(f: Nt.Fun) -> Nt.Fn:
@@ -174,7 +174,7 @@ def funs.ok(xs: N.Funs(), es: N.Nats(), +b: Nat, +s: Ss.Slots, +z: Rt.Layout, +f
 # -----------
 
 def Funs(+b: Nat, +y: Rt.Layout) -> N.Funs():
-  Wo.Runtime.role(Co.Runtime.funs(~Wo.Collect.room, ~(a => n => x => Wo.Collect.then(a, n, x)), Wo.Code.alloc(b), y), b, Ss.Layout.role(y))
+  Wo.Runtime.role(Co.Runtime.funs(~Wo.Collect.room, ~(c => Wo.Collect.first(c)), ~(a => n => x => Wo.Collect.then(a, n, x)), Wo.Code.alloc(b), y), b, Ss.Layout.role(y))
 
 def new.ok(+b: Nat, +s: Ss.Slots, +z: Rt.Layout, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), +know: N.Know(M.Rows(b), fs, ds)) -> Has(b, s, z, fs, ds):
   (M.start.ok(b, z, s, fine, fs, ds, know), (M.run.ok(b, z, s, fine, fs, ds, know), C.colls.ok(b, z, s, fine, fs, ds, C.rows.ok(b, fs, ds, know))))
