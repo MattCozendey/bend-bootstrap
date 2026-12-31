@@ -85,7 +85,7 @@ def Control(+m: Mm.Buffers, +fp: U32, +rel: U32, +lo: Nat, +hi: Nat, s: Kept) ->
   match s:
     case Kept{_, +top, +x, +last, +k, +a, +c}:
       K.P2(K.P2(Holds(m, 20, Cd.Low8(lo)), Holds(m, 22, Cd.Low8(hi))), K.P2(K.P2(Holds(m, 24, Cd.Low8(top)), Holds(m, Local(fp), Cd.Low8(x))), K.P2(K.P2(Holds(m, Follow(rel), Me.Bit(last)), Holds(m, Many(rel), U32.from_nat(k))),
-        S.If(Nat.is_lt(0n, k), K.P2(Holds(m, From(rel), Cd.Low8(a)), Holds(m, Into(rel), Cd.Low8(c)))))))
+        Sigma<&2, &2, U32, +y => Sigma<&2, &2, U32, +z => K.P2(K.P2(Holds(m, From(rel), y), Holds(m, Into(rel), z)), S.If(Nat.is_lt(0n, k), K.P2({y == Cd.Low8(a) : U32}, {z == Cd.Low8(c) : U32})))>>)))
 
 # the words that are still to copy: the rest of a cell between lo and hi, to the end of the old space
 def Rest(+lo: Nat, +hi: Nat, +base: Nat, s: Kept) -> Data:
