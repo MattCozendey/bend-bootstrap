@@ -239,6 +239,8 @@ import ./Targets/Spirv/Build/proofs/two_modules.bend as SpirvTwoModules
 import ./Targets/Spirv/Build/proofs/lanes_ground.bend as LanesGround
 import ./Targets/Spirv/Build/proofs/lanes_ground_start.bend as LanesGroundStart
 import ./Targets/Spirv/Build/proofs/lanes_ground_turn.bend as LanesGroundTurn
+import ./Targets/Spirv/Build/proofs/lanes_make_ground.bend as LanesMakeGround
+import ./Targets/Spirv/Build/proofs/lanes_make_real.bend as LanesMakeReal
 import ./Targets/Spirv/Machine/proofs/arrays_seen.bend as LaneArraysSeen
 import ./Targets/Spirv/Build/proofs/lanes_jump_shown.bend as LanesJumpShown
 import ./Targets/Spirv/Build/proofs/lanes_live_proof.bend as LanesLiveProof
