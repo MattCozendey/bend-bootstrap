@@ -51,12 +51,12 @@ def link(+es: Rs.Ones(), +b: Bool, +q: Bool, +g: Bool, +t: Bool, +m: Bool, +b3: 
     Equal.trans(Maybe<&2, U32>, St.Get(c1, bs, 0, x), St.Get(cs, bs, 0, x), Me.Read(St.After(cs, bs), 0, x), (%Gr.nat(lk, i) : {St.Get(c1, bs, 0, _) == St.Get(cs, bs, 0, _) : Maybe<&2, U32>}; Rl.kept(es, lk, 0n, hp, cs, bs, i, k, ct, out)),
       Equal.sym(Maybe<&2, U32>, Me.Read(St.After(cs, bs), 0, x), St.Get(cs, bs, 0, x), St.get(cs, bs, 0, x, tc))))
 
-def place(own: Maybe<&2, S.Own>, +u: Mm.Buffers, +v: Mm.Buffers, +two: Nat, +e: {S.Link(v, two, G.At.park()) == S.Link(u, two, G.At.park()) : Maybe<&2, U32>}, h: N.Own.place(own, u, two)) -> N.Own.place(own, v, two):
+def place(own: Maybe<&2, S.Own>, +u: Mm.Buffers, +v: Mm.Buffers, +two: Nat, +e: {S.Link(v, two, G.At.park()) == S.Link(u, two, G.At.park()) : Maybe<&2, U32>}, +f: {S.Link(v, two, G.At.echo()) == S.Link(u, two, G.At.echo()) : Maybe<&2, U32>}, h: N.Own.place(own, u, two)) -> N.Own.place(own, v, two):
   match own:
     case None{}:
       Equal.trans(Maybe<&2, U32>, S.Link(v, two, G.At.park()), S.Link(u, two, G.At.park()), Some{0}, e, h)
     case Some{_}:
-      Unit{}
+      Equal.trans(Maybe<&2, U32>, S.Link(v, two, G.At.echo()), S.Link(u, two, G.At.echo()), Some{0}, f, h)
 
 def rest(+v: Mm.Buffers, +r: U32, +ripe: U32, +ent: U32, +join: U32, +spec: U32, +fc: U32, +ready: U32, h: Sv.Six.are(v, r, ripe, ent, join, spec, fc, ready)) -> S.Control.is(v, U32.add(r, G.At.ready()), ready):
   (a, _) = h
@@ -81,8 +81,10 @@ def goes(+bp: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms:
   +free = {(({==}, {==}), ({==}, ({==}, ({==}, ({==}, ({==}, {==})))))) : Lk.Free(47n)}
   +fred = {(({==}, {==}), ({==}, ({==}, ({==}, ({==}, ({==}, {==})))))) : Lk.Free(17n)}
   +frep = {(({==}, {==}), ({==}, ({==}, ({==}, ({==}, ({==}, {==})))))) : Lk.Free(119n)}
+  +frec = {(({==}, {==}), ({==}, ({==}, ({==}, ({==}, ({==}, {==})))))) : Lk.Free(104n)}
   +e47 = {link(es, b, q, g, t, m, b3, b0, lk, hp, tp, st, lm, nb, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs, bs, 47n, k, ct, {==}, Inl{{==}}, free, t0, t1, tc) : {S.Link(v, two, G.At.epoch()) == S.Link(u, two, G.At.epoch()) : Maybe<&2, U32>}}
   +e17 = {link(es, b, q, g, t, m, b3, b0, lk, hp, tp, st, lm, nb, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs, bs, 17n, k, ct, {==}, Inl{{==}}, fred, t0, t1, tc) : {S.Link(v, two, 17) == S.Link(u, two, 17) : Maybe<&2, U32>}}
   +e19 = {link(es, b, q, g, t, m, b3, b0, lk, hp, tp, st, lm, nb, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs, bs, 119n, k, ct, {==}, Inr{({==}, {==})}, frep, t0, t1, tc) : {S.Link(v, two, G.At.park()) == S.Link(u, two, G.At.park()) : Maybe<&2, U32>}}
-  (recs, (v, (view, (Equal.trans(Maybe<&2, U32>, S.Link(v, two, G.At.epoch()), S.Link(u, two, G.At.epoch()), Some{ep}, e47, l47), ((Equal.trans(Maybe<&2, U32>, S.Link(v, two, 17), S.Link(u, two, 17), Some{S.Doing(l, own)}, e17, l17), (place(own, u, v, two, e19, pl), (ready, (rdy, Rd.ready(ready, S.Own.count(own), os, xs, hp, said, rd))))),
+  +e12 = {link(es, b, q, g, t, m, b3, b0, lk, hp, tp, st, lm, nb, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs, bs, 104n, k, ct, {==}, Inr{({==}, {==})}, frec, t0, t1, tc) : {S.Link(v, two, G.At.echo()) == S.Link(u, two, G.At.echo()) : Maybe<&2, U32>}}
+  (recs, (v, (view, (Equal.trans(Maybe<&2, U32>, S.Link(v, two, G.At.epoch()), S.Link(u, two, G.At.epoch()), Some{ep}, e47, l47), ((Equal.trans(Maybe<&2, U32>, S.Link(v, two, 17), S.Link(u, two, 17), Some{S.Doing(l, own)}, e17, l17), (place(own, u, v, two, e19, e12, pl), (ready, (rdy, Rd.ready(ready, S.Own.count(own), os, xs, hp, said, rd))))),
     (s2, (Ce.put.of(ss, l, s2), (zs, (mm, (shown2, (w, (S.Cpu{pc, fp, alt, sp, acc}, (St.After(d, bs), start)))))))))))))
