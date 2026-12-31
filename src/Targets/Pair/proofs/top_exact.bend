@@ -1,7 +1,7 @@
 # The text: the coordinator over the slots does exactly what the pair of nest.bend does
 # =====================================================================================
 #
-# The proof is not here. top_law.bend proves a weaker text (top_text.bend), without the runs that are not done and without the bounds.
+# top_law.bend proves it from the facts of the link (top_facts.bend).
 # session is the pair, or any other machine, as a main alone with its user.
 
 import Base
@@ -93,7 +93,7 @@ def Cost() -> Nat:
 
 # a bound for the choices, from the number of entries that the machines show and the number of responses
 def Most(vs: Nat, rs: Nat) -> Nat:
-  Nat.add(2n, Nat.add(Nat.double(vs), rs))
+  Nat.add(2n, Nat.double(Nat.add(vs, rs)))
 
 # o: the end of the loop within g requests, and sent: what it has asked by then. r: the session within n steps
 def Run.is(r: Run, +o: Oc.Outcome, +sent: Bs(), +g: Nat, +n: Nat, +x: I.X, +i: T.Bytes(), +rs: Bs()) -> Type:
