@@ -64,13 +64,13 @@ def turns.none(us: X.Bs(), +n: Nat, +bs: S.Blocks()) -> {Fs.Flow.turns(us, Fs.Tu
 
 def halt(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +qs: X.Bs(), +out: T.Bytes(), +fine: X.Fixed.fine(z), +h: X.Ended(z, t, n, us, asked, k, j, Fs.Turn.halt{out}), +eq: X.Said.qs(asked, qs)) -> R.Good(X.Fixed.run(z), Oc.Outcome.halt{List.reverse(&2, T.Bytes(), qs), out}):
   match fine h:
-    case Tuple{+eb, _} Tuple{+at, Tuple{+m, +e}}:
+    case Tuple{Tuple{+eb, _}, _} Tuple{+at, Tuple{+m, +e}}:
       good.of(X.Fixed.run(z), Oc.Outcome.halt{List.reverse(&2, T.Bytes(), qs), out}, Nat.add(n, m), X.Fixed.blocks(z), Nt.End.halt{asked, out}, eb,
         F.halts(t, n, m, X.Fixed.blocks(z), X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z)), us, asked, k, j, out, at, e), {==}, (%eq : {Oc.Outcome.halt{_, out} == Oc.Outcome.halt{List.reverse(&2, T.Bytes(), qs), out} : Oc.Outcome}; {==}))
 
 def none(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +fine: X.Fixed.fine(z), +h: X.Ended(z, t, n, us, asked, k, j, Fs.Turn.none{})) -> R.Good(X.Fixed.run(z), Oc.Outcome.no_result{}):
   match fine h:
-    case Tuple{+eb, _} Tuple{+at, Tuple{+m, +e}}:
+    case Tuple{Tuple{+eb, _}, _} Tuple{+at, Tuple{+m, +e}}:
       +bs = {X.Fixed.blocks(z) : S.Blocks()}
       +n2 = {Nat.add(n, m) : Nat}
       good.of(X.Fixed.run(z), Oc.Outcome.no_result{}, n2, bs, Nt.End.none{}, eb,
@@ -80,7 +80,7 @@ def none(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(),
 # the turn asks for a, and no response is left. ps: the requests before
 def yield(+z: X.Fixed, +t: Nat, +n: Nat, +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +ps: X.Bs(), +a: T.Bytes(), +f: Fl.Val, +fine: X.Fixed.fine(z), +h: X.Ended(z, t, n, Nil{}, asked, k, j, Fs.Turn.ask{a, f}), +eq: X.Said.qs(asked, ps)) -> R.Good(X.Fixed.run(z), Oc.Outcome.yield{List.reverse(&2, T.Bytes(), Con{a, ps})}):
   match fine h:
-    case Tuple{+eb, _} Tuple{+at, Tuple{+m, +e}}:
+    case Tuple{Tuple{+eb, _}, _} Tuple{+at, Tuple{+m, +e}}:
       +bs = {X.Fixed.blocks(z) : S.Blocks()}
       +n2 = {Nat.add(n, m) : Nat}
       good.of(X.Fixed.run(z), Oc.Outcome.yield{List.reverse(&2, T.Bytes(), Con{a, ps})}, n2, bs, Nt.End.yield{F.app(asked, [a])}, eb,
