@@ -14,6 +14,9 @@ def read(n):
 def path(p): return os.path.normpath(D+p) if p.startswith('.') else p
 R={m:read(m) for m in MODS}
 CON={m:{c for k in R[m][2] if R[m][1][k].startswith('type ') for c in re.findall(r'(?m)^  ([A-Z][\w.]*)\{',R[m][1][k])} for m in MODS}
+exec(open('handover/tools/quiet/fix.py').read())
+ORIG={(m,k) for m in MODS for k in R[m][2]}
+exec(open('handover/tools/quiet/cell.py').read())
 AL={m:{a:path(p) for p,a in R[m][0]} for m in MODS}
 MOF={os.path.normpath(D+m+'.bend'):m for m in MODS}
 AW='src/Targets/Spirv/Machine/proofs/host/awake.bend'; AC='src/Targets/Spirv/Machine/proofs/host/act.bend'
@@ -32,13 +35,12 @@ def deps(m,k):
     return out
 G={(m,k):deps(m,k) for m in MODS for k in R[m][2]}
 T={('!',x) for x in('Steps','Step','going','ending','over','Served')}
-T|={('step','Advance')}
+T|={('step','Advance')}|{(m,k) for m in MODS for k in R[m][2] if (m,k) not in ORIG}
 go=True
 while go:
     go=False
     for x,d in G.items():
         if x not in T and d&T: T.add(x); go=True
-exec(open('handover/tools/quiet/fix.py').read())
 S=set(); st=list(ROOTS)
 while st:
     x=st.pop()
@@ -75,7 +77,7 @@ for m in MODS:
         if q==SURE: imps.append('import '+p.replace('sure.bend','quiet.bend')+' as '+a)
         else: imps.append(f'import {p} as {a}')
         if q in MOF and re.search(r'(?<![\w.])'+a+r'q\.',body): imps.append(f'import ./quiet_{MOF[q]}.bend as {a}q')
-    imps+=['import ../../Machine/proofs/host/quiet.bend as Qu','import ./quiet_ops.bend as Qo']
+    imps+=['import ../../Machine/proofs/host/quiet.bend as Qu','import ../../Machine/proofs/host/cell.bend as Qc','import ../../Machine/proofs/host/sure.bend as Sl0','import ../../Machine/proofs/host/awake.bend as Aw0','import ./quiet_ops.bend as Qo']
     if re.search(r'(?<![\w.])Own\.',body): imps.append(f'import ./{m}.bend as Own')
     imps=[l for l in imps if l=='import Base' or re.search(r'(?<![\w.])'+re.escape(l.split(' as ')[-1])+r'\.',body)]
     t=f'import Base\n'+'\n'.join(imps)+f'\n\n# Generated from {m}.bend by handover/tools/quiet/gen.py: the same lemmas for steps that make no cell (../../Machine/proofs/host/quiet.bend)\n\n'+body

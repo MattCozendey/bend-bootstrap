@@ -1,4 +1,4 @@
-ROOTS=[('ins_step',k) for k in ['step.let','step.trap','step.test','step.fix.none_check','step.set','step.store','step.put','step.flat_get','step.flat_set','step.grow','step.flat_grow','call.put5','goto.put.ok5','goto.put.wrong5','jump.put5','ret.code5']]
+ROOTS=[('ins_step',k) for k in ['step.let','step.trap','step.test','step.fix.none_check','step.set','step.store','step.put','step.flat_get','step.flat_set','step.grow','step.flat_grow','call.put5','goto.put.ok5','goto.put.wrong5','jump.put5','ret.code5','step.cell']]
 HAND={}
 PRE={}
 POST={}
@@ -28,7 +28,7 @@ TURN={ # the turns that are not said by one of does.bend
 }
 GIVE=['give.step.put','give.step.woke','give.step.exact','give.step']
 def change(m,k,p):
-    p=re.sub(r'(?<![\w.])D\.(none|one|both)\(',r'Qu.\1(',p)
+    p=re.sub(r'(?<![\w.])D\.(none|one|both)\(',r'Qu.\1(',p) if k!='new.body.put' else p
     p=re.sub(r'(?<![\w.])Ts\.turn\(1, ',r'Qo.less(',p)
     i=0
     while True:
