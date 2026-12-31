@@ -42,7 +42,7 @@ import ./lanes_joins.bend as Jo
 import ./lanes_pops.bend as Po
 import ./lanes_return_run.bend as Rr
 import ./lanes_turn_end.bend as Te
-import ./lanes_given.bend as Gi
+import ./lanes_pops_given.bend as Gi
 import ./lanes_beside.bend as Bs
 import ./lanes_note_run.bend as Nr
 import ./lanes_pops_turn.bend as Pt
@@ -60,7 +60,7 @@ import ./lanes_lane.bend as L
 import ./lanes_on_view.bend as V
 import ./lanes_value_deed.bend as Vd
 import ./lanes_value_met.bend as Vm
-import ./lanes_quiet.bend as Qu
+import ./lanes_pops_quiet.bend as Qu
 import ./lanes_plain_goto.bend as Pg
 
 # What is given

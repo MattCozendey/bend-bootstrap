@@ -42,7 +42,7 @@ import ./lanes_joins.bend as Jo
 import ./lanes_pops.bend as Po
 import ./lanes_return_run.bend as Rr
 import ./lanes_turn_end.bend as Te
-import ./lanes_given.bend as Gi
+import ./lanes_pops_given.bend as Gi
 import ./lanes_beside.bend as Bs
 
 # The turn around the jump
