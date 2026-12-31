@@ -1,0 +1,147 @@
+# The pair when no choice is left
+# ===============================
+#
+# is_last changes only what the pair waits for. A main whose user is all that is outside never says that it waits, so its message is the same.
+
+import Base
+import ../../../Shared/tree.bend as Tr
+import ../../../Shared/proofs/kit.bend as K
+import ../../shared/target.bend as T
+import ../../shared/outcome.bend as Oc
+import ../../shared/reach.bend as R
+import ../Model/host.bend as H
+import ../instances.bend as I
+import ../link.bend as L
+import ../nest.bend as N
+import ../read.bend as Rd
+import ../role.bend as Ro
+import ./link/commands.bend as Cm
+import ./link/message.bend as Me
+import ./top_text.bend as X
+import ./top_facts.bend as Fa
+import ./top_nest.bend as Ne
+import ./top_sim.bend as Si
+
+# The message
+# -----------
+
+def Quiet(t: Ro.Tell) -> Data:
+  match t:
+    case Ro.Tell{_, _, Ro.Last.wait{_}}: Empty
+    case _: Unit
+
+# two outputs with the same link, and the same message when the first one does not wait
+def Alike(o1: L.Out, o2: L.Out) -> Type:
+  match o1 o2:
+    case L.Out{+l1, +w1} L.Out{+l2, +w2}: {l1 == l2 : L.Link} & (Quiet(w1) -> {w1 == w2 : Ro.Tell})
+
+def alike.refl(o: L.Out) -> Alike(o, o):
+  match o:
+    case L.Out{_, _}: ({==}, q => {==})
+
+def last.none(ask: Maybe<&2, L.Body>, on: Maybe<&2, L.Us()>, +es: List<&2, Ro.Entry>, +ns: List<&2, Ro.Note>, h: Quiet(Ro.Tell{es, ns, L.Last.of(ask, on)})) -> {Ro.Tell{es, ns, L.Last.of(ask, on)} == Ro.Tell{es, ns, L.Last.of(ask, None{})} : Ro.Tell}:
+  match ask on:
+    case Some{L.Body{_, _}} _: {==}
+    case None{} Some{+cs}: Empty.absurd({Ro.Tell{es, ns, Ro.Last.wait{cs}} == Ro.Tell{es, ns, Ro.Last.go{}} : Ro.Tell}, h)
+    case None{} None{}: {==}
+
+def alike.none(s: L.Said, +l: L.Link, +on: Maybe<&2, L.Us()>) -> Alike(L.Said.end(s, L.Rest{l, on}), L.Said.end(s, L.Rest{l, None{}})):
+  match s:
+    case L.Said{+es, +ns}: ({==}, h => last.none(L.Link.ask(l), on, es, ns, h))
+
+def rest.alike(x: L.Rest, is_still: Bool, is_free: Bool, +s: L.Said) -> Alike(L.Said.end(s, L.Rest.all(L.Rest.all(x, True{}), is_free)), L.Said.end(s, L.Rest.all(L.Rest.all(x, is_still), is_free))):
+  match x is_still is_free:
+    case L.Rest{+l, +on} True{} True{}: alike.refl(L.Said.end(s, L.Rest{l, on}))
+    case L.Rest{+l, +on} True{} False{}: alike.refl(L.Said.end(s, L.Rest{l, None{}}))
+    case L.Rest{+l, +on} False{} True{}: alike.none(s, l, on)
+    case L.Rest{+l, +on} False{} False{}: alike.refl(L.Said.end(s, L.Rest{l, None{}}))
+
+def main.alike(main: Bool, +l: L.Link, +is_free: Bool, +s: L.Said) -> Alike(L.Said.end(s, L.Rest.all(L.Link.rest(main, l, True{}), is_free)), L.Said.end(s, L.Rest.all(L.Link.rest(main, l, False{}), is_free))):
+  match main:
+    case True{}: rest.alike(L.Woken.rest(L.Link.near(l, L.Who.one{}), L.Who.one{}), Bool.not(L.Link.runs(l)), is_free, s)
+    case False{}: alike.refl(L.Said.end(s, L.Rest.all(L.Link.rest(False{}, l, False{}), is_free)))
+
+def line.alike(x: L.Line) -> Alike(L.Line.out(x, True{}), L.Line.out(x, False{})):
+  match x:
+    case L.Line{+l, +rev, _, _}: main.alike(L.Link.main(l), l, Bool.not(L.News.is_some(L.Side.news(L.Link.side(l, L.Who.out{})))), L.Puts.tell(rev, L.Said{Nil{}, Nil{}}))
+
+def out.alike(+l: L.Link) -> Alike(L.Link.out_of(l, True{}), L.Link.out_of(l, False{})):
+  line.alike(L.Link.line(L.Who.out{}, L.Line.evict(L.Line{l, Nil{}, L.Link.cap(l), True{}}, L.Who.out{})))
+
+def quiet.of(+p: X.P(), w: Ro.Tell, h: Fa.Told.goes_on(p, Some{w})) -> Quiet(w):
+  match w:
+    case Ro.Tell{_, Nil{}, Ro.Last.ask{_}}: Unit{}
+    case Ro.Tell{_, Nil{}, Ro.Last.go{}}: Unit{}
+    case Ro.Tell{_, Nil{}, Ro.Last.wait{_}}: h
+    case Ro.Tell{_, Con{_, _}, Ro.Last.ask{_}}: Unit{}
+    case Ro.Tell{_, Con{_, _}, Ro.Last.go{}}: Unit{}
+    case Ro.Tell{_, Con{_, _}, Ro.Last.wait{_}}: h
+
+def quiet.fst(+p: X.P(), +w: Ro.Tell, -B: Type, h: Fa.Told.goes_on(p, Rd.Tell.read(Ro.Tell.bytes(w))) & B) -> Quiet(w):
+  (on, _) = h
+  quiet.of(p, w, (%Me.tell.back(w) : Fa.Told.goes_on(p, _); on))
+
+def pulse.if(b: Bool, -F: Si.Bytes() -> X.P() -> Type, -rs: Si.Bytes(), +p: X.P(), +w: Ro.Tell, +u: Ro.Tell, e: Quiet(w) -> {w == u : Ro.Tell},
+  h: Fa.Said.goes_on(F, rs, Some{Bool.pick(H.Pulse<X.P()>, b, H.Pulse.end{p, Oc.Outcome.out_of_memory{}}, H.Pulse.reply{p, Ro.Tell.bytes(w)})})) ->
+  {Some{Bool.pick(H.Pulse<X.P()>, b, H.Pulse.end{p, Oc.Outcome.out_of_memory{}}, H.Pulse.reply{p, Ro.Tell.bytes(w)})} == Some{Bool.pick(H.Pulse<X.P()>, b, H.Pulse.end{p, Oc.Outcome.out_of_memory{}}, H.Pulse.reply{p, Ro.Tell.bytes(u)})} : Ne.MP()}:
+  match b:
+    case True{}: {==}
+    case False{}: Equal.cong(Ro.Tell, Ne.MP(), z => Some{H.Pulse.reply{p, Ro.Tell.bytes(z)}}, w, u, e(quiet.fst(p, w, Fa.Told.next(F, p, Rd.Tell.read(Ro.Tell.bytes(w)), rs), h)))
+
+def pulse.alike(o1: L.Out, o2: L.Out, y: Ne.Y, -F: Si.Bytes() -> X.P() -> Type, -rs: Si.Bytes(), a: Alike(o1, o2), h: Fa.Said.goes_on(F, rs, N.Out.pulse(~I.X, ~I.X, o1, Ne.both(y, Nil{})))) ->
+  {N.Out.pulse(~I.X, ~I.X, o1, Ne.both(y, Nil{})) == N.Out.pulse(~I.X, ~I.X, o2, Ne.both(y, Nil{})) : Ne.MP()}:
+  match o1 o2 y:
+    case L.Out{+l1, +w1} L.Out{+l2, +w2} Ne.Y{+ya, +yb, +l, +z, +la, +ra, +lb, +rb}:
+      (+e, same) = a
+      %e : {N.Out.pulse(~I.X, ~I.X, L.Out{l1, w1}, Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{})) == N.Out.pulse(~I.X, ~I.X, L.Out{_, w2}, Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{})) : Ne.MP()}
+      +k: N.Heap<T.Bytes()> = N.Heap.free(~T.Bytes(), L.Link.gone(l1), z)
+      pulse.if(L.Link.is_full(l1) || N.Heap.is_full(T.Bytes(), k), F, rs, Ne.both(Ne.Y{ya, yb, L.Link.with_gone(l1, Nil{}), k, la, ra, lb, rb}, Nil{}), w1, w2, same, h)
+
+# LEMMA
+def flat(+y: Ne.Y, -F: Si.Bytes() -> X.P() -> Type, -rs: Si.Bytes(), h: Fa.Said.goes_on(F, rs, N.Both.say(~I.X, ~I.X, Ne.both(y, Nil{}), Nil{}, True{}))) -> Si.Flat(y):
+  +p: X.P() = Ne.both(y, Nil{})
+  +s: Ne.Y = Ne.started(y)
+  +ps: X.P() = Ne.both(s, Nil{})
+  +e1: {Fa.started(p) == ps : X.P()} = Ne.started.is(y, Nil{})
+  +e2: {N.Both.link(~I.X, ~I.X, ps) == Ne.link(s) : L.Link} = Ne.link.is(s, Nil{})
+  %Ne.say.is(y, Nil{}) : {N.Both.say(~I.X, ~I.X, p, Nil{}, True{}) == _ : Ne.MP()}
+  %Equal.sym(X.P(), Fa.started(p), ps, e1) : {N.Both.out(~I.X, ~I.X, _, True{}) == N.Both.out(~I.X, ~I.X, _, False{}) : Ne.MP()}
+  %Equal.sym(L.Link, N.Both.link(~I.X, ~I.X, ps), Ne.link(s), e2) : {N.Out.pulse(~I.X, ~I.X, L.Link.out_of(_, True{}), ps) == N.Out.pulse(~I.X, ~I.X, L.Link.out_of(_, False{}), ps) : Ne.MP()}
+  pulse.alike(L.Link.out_of(Ne.link(s), True{}), L.Link.out_of(Ne.link(s), False{}), s, F, rs, out.alike(Ne.link(s)),
+    (%e2 : Fa.Said.goes_on(F, rs, N.Out.pulse(~I.X, ~I.X, L.Link.out_of(_, True{}), ps));
+     %e1 : Fa.Said.goes_on(F, rs, N.Both.out(~I.X, ~I.X, _, True{}));
+     h))
+
+# The step without a choice
+# -------------------------
+
+def is.con(-A: Data, xs: List<&2, A>) -> Bool:
+  match xs:
+    case Nil{}: False{}
+    case Con{_, _}: True{}
+
+def con.nil(-A: Data, -G: Type, -x: A, -xs: List<&2, A>, e: {Con{x, xs} == Nil{} : List<&2, A>}) -> G:
+  K.ft(G, Equal.cong(List<&2, A>, Bool, z => is.con(A, z), Con{x, xs}, Nil{}, e))
+
+# who the pair takes in then
+def Lasts(has_user: Bool) -> List<&2, N.Take>:
+  match has_user:
+    case True{}: Nil{}
+    case False{}: [Ne.taker(L.Who.one{}, False{})]
+
+def next.last(b: Bool, +p: X.P(), +row: Ne.Row()) ->
+  {N.Both.next(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, N.Next.of(Nil{}, b), row, 0n, p)
+    == Ne.takes(Lasts(b), Fa.heard(p, row, 0n, Nil{}), Si.last()) : Ne.MP()}:
+  match b:
+    case True{}: {==}
+    case False{}: {==}
+
+# LEMMA
+def drive(+y: Ne.Y, +row: Ne.Row()) -> {X.drive(Ne.both(y, Nil{}), row) == Ne.takes(Lasts(N.Says.has_user(T.Bytes(), row)), Fa.heard(Ne.both(y, Nil{}), row, 0n, Nil{}), Si.last()) : Ne.MP()}:
+  match y:
+    case Ne.Y{+a, +b, +l, +z, +la, +ra, +lb, +rb}:
+      +p: X.P() = Ne.both(Ne.Y{a, b, l, z, la, ra, lb, rb}, Nil{})
+      %Equal.sym(Maybe<&2, Ne.Row()>, Rd.Says.all(Ro.Says.bytes(row)), Some{row}, Cm.says.back(row)) :
+        {N.Both.hear(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, _, 0n, p)
+          == Ne.takes(Lasts(N.Says.has_user(T.Bytes(), row)), Fa.heard(p, row, 0n, Nil{}), Si.last()) : Ne.MP()}
+      next.last(N.Says.has_user(T.Bytes(), row), p, row)
