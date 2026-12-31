@@ -185,11 +185,19 @@ def Watches(+n: U32, +x: Me.St) -> Data:
 
 # Late.var is 2 or more when the lane has to learn its entries yet: Learn of ../../Machine/group.bend begins with none, so a lane that has some would lose them. Only a program that has not offered yet has to
 def Learns(+x: Me.St) -> Data:
-  Gc.Alt(Var(x, G.Late.var(), 0), Gc.Alt(Var(x, G.Late.var(), 1), Gc.And(Var(x, G.Mode(), G.Mode.new()), Gc.And(Var(x, G.Ent(), 0), Var(x, G.Join(), 0)))))
+  Gc.Alt(Var(x, G.Late.var(), 0), Gc.Alt(Var(x, G.Late.var(), 1), Gc.And(Gc.And(Var(x, G.Late.var(), 2), Var(x, G.Aged(), 0)), Gc.And(Var(x, G.Mode(), G.Mode.new()), Gc.And(Var(x, G.Ent(), 0), Var(x, G.Join(), 0))))))
+
+# the first lane at work has nothing left to say, as its start has written it. It may begin another epoch: the number of that one is in range too
+def Alone(l: Nat, +two: Nat, +bs: Mm.Buffers) -> Data:
+  match l:
+    case 0n:
+      Gc.And(S.Link.is(bs, two, G.At.echo(), 0), M.Few(two, bs))
+    case 1n+_:
+      Unit
 
 # What a lane has in its variables between two turns, and does not save. It still knows the epoch of this dispatch: who begins another one takes no more turn
 def Knows(+h: Here, +x: Me.St) -> Data:
-  Gc.And(Known(h, x), Gc.And(Stays(Lo.code(Here.l(h)), Here.n(h), x), Gc.And(Wants(Here.l(h), Here.two(h), x), Gc.And(Var(x, G.Fail(), 0), Gc.And(Var(x, G.Goes(), 0), Gc.And(Var(x, G.Again(), 0), Gc.And(Learns(x), N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), G.At.epoch(), Turn.e(Here.t(h))))))))))
+  Gc.And(Known(h, x), Gc.And(Stays(Lo.code(Here.l(h)), Here.n(h), x), Gc.And(Wants(Here.l(h), Here.two(h), x), Gc.And(Var(x, G.Fail(), 0), Gc.And(Var(x, G.Goes(), 0), Gc.And(Var(x, G.Again(), 0), Gc.And(Learns(x), Gc.And(N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), G.At.epoch(), Turn.e(Here.t(h))), Alone(Here.l(h), Here.two(h), C.St.bs(x))))))))))
 
 # What the lane saves
 # -------------------
@@ -232,7 +240,7 @@ def Body(t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, 
     case N.Turn{+g, +q, +s, +r, +e, +w}:
       Gc.And(N.Others.now(N.Turn{g, q, s, r, e, w}, 1n+l, a, N.All.tasks(a), cs, bs, p, k, c), Gc.And(Gc.And(Gc.And(N.Boards.now(l, bs, N.Prog.two(g), r, e, N.All.tasks(a)), N.Lines(l, 0n, bs, N.Prog.two(g), r, e)), N.Boards.pages(Nat.sub(l, 1n), bs, N.Prog.two(g), r, e, cs, p, k, c)),
         Gc.And(Gc.And(N.Mode.now(bs, N.Prog.two(g), r, e, N.All.tasks(a), l, m), Gc.And(N.Done.mode(N.All.tasks(a), m), Gc.And(N.New.now(bs, N.Prog.two(g), m), N.Asked.now(bs, N.Prog.two(g), m)))), Gc.And(N.Memory.now(g, q, cs, bs, m, N.All.check(a)),
-          Gc.And(Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), e), N.Root.now(bs, N.Prog.two(g))), N.Root.idle(g, N.All.tasks(a), cs, bs)), Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), m), Gc.And(N.Pieces.are(bs, N.Prog.two(g), m, p, k, c, cs), S.Yes(U32.is_lt(e, 4294967294)))))))))
+          Gc.And(Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), e), N.Root.now(bs, N.Prog.two(g))), Gc.And(N.Root.idle(g, N.All.tasks(a), cs, bs), N.Echo.first(1n, bs, N.Prog.two(g), r))), Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), m), Gc.And(N.Pieces.are(bs, N.Prog.two(g), m, p, k, c, cs), S.Yes(U32.is_lt(e, 4294967294)))))))))
 
 # as N.Mid.on
 def Open.on(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
