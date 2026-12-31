@@ -2,7 +2,7 @@
 # ====================
 #
 # Rt.turn of a main takes the function that the last turn left in Reg.next, puts a mark there, and calls that function, or the first one of the
-# program. LEMMA turn: this is what the first step of Flow does, in the heap with the mark (main_mark.bend).
+# program. LEMMA turn: this is what the first step of Flow does, in the heap with the mark (mark_set.bend).
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
