@@ -202,53 +202,93 @@ def in.homes(ps: List<&2, Nt.Part>, +a: Funs(), +b: Funs(), +k: Nat, +g: Nt.Fun,
       +more = Vh.With(rest, a, b)
       Equal.trans(MF(), Nt.Fun.find(R.Cat(fs, Nt.Parts.funs(more)), f), Nt.Fun.find(Nt.Parts.funs(more), f), Some{g}, skip(fs, Nt.Parts.funs(more), f, i, 0n, G.part.named(i, fs, more, nm), has.cuts(rest, a, b, i, G.part.new(i, fs, more, nm))), in.homes(rest, a, b, k, g, G.part.rest(i, fs, more, nm), e))
 
-def in.all(+r: Funs(), +rs: Funs(), +ss: Funs(), +gl: Funs(), +ps: List<&2, Nt.Part>, +hs: List<&2, Nt.Part>, +a: Funs(), +b: Funs(), +k: Nat, +g: Nt.Fun, +e: {Nt.Fun.find(a, Nt.Home.fn(Cu.Home.cuts(), k)) == Some{g} : MF()}, h: Ba.Has(r, rs, ss, gl, ps, Vh.With(hs, a, b))) ->
-  {Nt.Fun.find(Ba.All(rs, ss, gl, Vh.With(hs, a, b)), Nt.Home.fn(Cu.Home.cuts(), k)) == Some{g} : MF()}:
+def Is(+gs: Funs(), +f: Nt.Fn, +g: Nt.Fun) -> Data:
+  {Nt.Fun.find(gs, f) == Some{g} : MF()}
+
+# how the homes with the cuts a and the hook b have the function g
+def Homed(+hs: List<&2, Nt.Part>, +a: Funs(), +b: Funs(), +f: Nt.Fn, +g: Nt.Fun) -> Type:
+  @+nm: G.Are(Vh.With(hs, a, b)) -> Is(Nt.Parts.funs(Vh.With(hs, a, b)), f, g)
+
+def in.all(+r: Funs(), +rs: Funs(), +ss: Funs(), +gl: Funs(), +ps: List<&2, Nt.Part>, +hs: List<&2, Nt.Part>, +a: Funs(), +b: Funs(), +f: Nt.Fn, +g: Nt.Fun, +away: G.Away(f, Nt.Home.rt{}), e: Homed(hs, a, b, f, g), h: Ba.Has(r, rs, ss, gl, ps, Vh.With(hs, a, b))) -> Is(Ba.All(rs, ss, gl, Vh.With(hs, a, b)), f, g):
   match h:
     case Tuple{+nm, _}:
       +ws = Vh.With(hs, a, b)
-      +f = Nt.Home.fn(Cu.Home.cuts(), k)
-      Equal.trans(MF(), Nt.Fun.find(R.Cat(R.New(rs, ss, gl), Nt.Parts.funs(ws)), f), Nt.Fun.find(Nt.Parts.funs(ws), f), Some{g}, skip(R.New(rs, ss, gl), Nt.Parts.funs(ws), f, Nt.Home.rt{}, 0n, G.part.named(Nt.Home.rt{}, R.New(rs, ss, gl), ws, nm), {==}), in.homes(hs, a, b, k, g, G.part.rest(Nt.Home.rt{}, R.New(rs, ss, gl), ws, nm), e))
+      Equal.trans(MF(), Nt.Fun.find(R.Cat(R.New(rs, ss, gl), Nt.Parts.funs(ws)), f), Nt.Fun.find(Nt.Parts.funs(ws), f), Some{g}, skip(R.New(rs, ss, gl), Nt.Parts.funs(ws), f, Nt.Home.rt{}, 0n, G.part.named(Nt.Home.rt{}, R.New(rs, ss, gl), ws, nm), away), e(G.part.rest(Nt.Home.rt{}, R.New(rs, ss, gl), ws, nm)))
 
-def in.good(+r: Funs(), +rs: Funs(), +ss: Funs(), +gl: Funs(), +ps: List<&2, Nt.Part>, +hs: List<&2, Nt.Part>, +a: Funs(), +b: Funs(), +k: Nat, +g: Nt.Fun, +e: {Nt.Fun.find(a, Nt.Home.fn(Cu.Home.cuts(), k)) == Some{g} : MF()}, +l: {R.Len(r) == 127n : Nat}, +same: V.T(R.are.same(r, rs)), +num: R.Numbers(gl, Ba.At(ss)),
-  z: R.Good(R.Cat(r, ss), ps), gh: G.Grown(ps, Vh.With(hs, a, b))) -> {Nt.Fun.find(Ba.All(rs, ss, gl, Vh.With(hs, a, b)), Nt.Home.fn(Cu.Home.cuts(), k)) == Some{g} : MF()}:
+def in.good(+r: Funs(), +rs: Funs(), +ss: Funs(), +gl: Funs(), +ps: List<&2, Nt.Part>, +hs: List<&2, Nt.Part>, +a: Funs(), +b: Funs(), +f: Nt.Fn, +g: Nt.Fun, +away: G.Away(f, Nt.Home.rt{}), e: Homed(hs, a, b, f, g), +l: {R.Len(r) == 127n : Nat}, +same: V.T(R.are.same(r, rs)), +num: R.Numbers(gl, Ba.At(ss)),
+  z: R.Good(R.Cat(r, ss), ps), gh: G.Grown(ps, Vh.With(hs, a, b))) -> Is(Ba.All(rs, ss, gl, Vh.With(hs, a, b)), f, g):
   match z:
     case Tuple{+m, _}:
-      in.all(r, rs, ss, gl, ps, hs, a, b, k, g, e, Ba.names(r, rs, ss, gl, ps, Vh.With(hs, a, b), l, same, num, m, gh))
-
-def Is(+gs: Funs(), +k: Nat, +g: Nt.Fun) -> Data:
-  {Nt.Fun.find(gs, Nt.Home.fn(Cu.Home.cuts(), k)) == Some{g} : MF()}
+      in.all(r, rs, ss, gl, ps, hs, a, b, f, g, away, e, Ba.names(r, rs, ss, gl, ps, Vh.With(hs, a, b), l, same, num, m, gh))
 
 def Sel(+ps: List<&2, Fs.Part>) -> Funs():
   Se.Blocks.sel(Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, Cu.End.value{})))
 
-def main.in(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(Sl.Layout.role(memory))), +st: Bls(), +ps: List<&2, Fs.Part>, +ns: Nm.Names, +ok: V.T(Fs.Prog.is_ok(Fs.Prog{st, ps})), +ap: V.T(Ck.Apart(Fs.Prog{st, ps})), +k: Nat, +g: Nt.Fun, +e: Is(Sel(ps), k, g)) ->
-  Is(Rf.Src.funs(~memory, Vm.Source(~memory, ~limits, Se.Home.funs(~limits, st), ps, Ba.At(Se.Home.funs(~limits, st)), ns)), k, g):
+def Sites(~memory: Rt.Layout, ~limits: Cfg.Limits, +st: Bls(), +ps: List<&2, Fs.Part>, +ns: Nm.Names) -> List<&2, Nt.Part>:
+  +b = Ba.At(Se.Home.funs(~limits, st))
+  Mh.Sites(~limits, ps, 0n, b, Vm.Size(b, ns), ns)
+
+def Hook.fun(~memory: Rt.Layout, ~limits: Cfg.Limits, +st: Bls()) -> Nt.Fun:
+  Ma.Fun.answer(Ba.At(Se.Home.funs(~limits, st)), Sl.Slots.of(memory))
+
+def main.in(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(Sl.Layout.role(memory))), +st: Bls(), +ps: List<&2, Fs.Part>, +ns: Nm.Names, +ok: V.T(Fs.Prog.is_ok(Fs.Prog{st, ps})), +ap: V.T(Ck.Apart(Fs.Prog{st, ps})), +f: Nt.Fn, +g: Nt.Fun, +away: G.Away(f, Nt.Home.rt{}),
+  e: Homed(Sites(~memory, ~limits, st, ps, ns), Sel(ps), [Hook.fun(~memory, ~limits, st)], f, g)) -> Is(Rf.Src.funs(~memory, Vm.Source(~memory, ~limits, Se.Home.funs(~limits, st), ps, Ba.At(Se.Home.funs(~limits, st)), ns)), f, g):
   +ss = Se.Home.funs(~limits, st)
   +b = Ba.At(ss)
   +v = {Cu.End.value{} : Cu.End}
   +z = Sl.Layout.role(memory)
-  +f = Ma.Fun.answer(b, Sl.Slots.of(memory))
   +hs = Mh.Sites(~limits, ps, 0n, b, Vm.Size(b, ns), ns)
-  in.good(Rt.Runtime.funs.of(z), Tm.Funs(b, memory), ss, Vm.Gl(b, memory, ns), Vh.Was(~limits, ps, v), hs, Sel(ps), [f], k, g, e, {==}, Tm.same(b, memory), Vm.numbers(b, memory, ns),
-    Vr.ordinary(~limits, z, fits, Fs.Prog{st, ps}, v, Ck.more(Fs.Prog{st, ps}, v, ok, ap)), Vh.grown(~limits, hs, ps, v, f, {==}, Mh.grown(~limits, ps, 0n, b, Vm.Size(b, ns), ns)))
+  +h = Ma.Fun.answer(b, Sl.Slots.of(memory))
+  in.good(Rt.Runtime.funs.of(z), Tm.Funs(b, memory), ss, Vm.Gl(b, memory, ns), Vh.Was(~limits, ps, v), hs, Sel(ps), [h], f, g, away, e, {==}, Tm.same(b, memory), Vm.numbers(b, memory, ns),
+    Vr.ordinary(~limits, z, fits, Fs.Prog{st, ps}, v, Ck.more(Fs.Prog{st, ps}, v, ok, ap)), Vh.grown(~limits, hs, ps, v, h, {==}, Mh.grown(~limits, ps, 0n, b, Vm.Size(b, ns), ns)))
 
-def main.with(~memory: Rt.Layout, ~limits: Cfg.Limits, +st: Bls(), +ps: List<&2, Fs.Part>, +ns: Nm.Names, few: Bool, +src: Rup.Source, +k: Nat, +g: Nt.Fun,
-  +h: Is(Rf.Src.funs(~memory, Vm.Source(~memory, ~limits, Se.Home.funs(~limits, st), ps, Ba.At(Se.Home.funs(~limits, st)), ns)), k, g),
-  e: {Ma.Main.with(~memory, ~limits, ~Tu.pays(), Se.Home.funs(~limits, st), ps, Ba.At(Se.Home.funs(~limits, st)), ns, few) == Some{src} : Maybe<&2, Rup.Source>}) -> Is(Rf.Src.funs(~memory, src), k, g):
+def main.with(~memory: Rt.Layout, ~limits: Cfg.Limits, +st: Bls(), +ps: List<&2, Fs.Part>, +ns: Nm.Names, few: Bool, +src: Rup.Source, +f: Nt.Fn, +g: Nt.Fun,
+  +h: Is(Rf.Src.funs(~memory, Vm.Source(~memory, ~limits, Se.Home.funs(~limits, st), ps, Ba.At(Se.Home.funs(~limits, st)), ns)), f, g),
+  e: {Ma.Main.with(~memory, ~limits, ~Tu.pays(), Se.Home.funs(~limits, st), ps, Ba.At(Se.Home.funs(~limits, st)), ns, few) == Some{src} : Maybe<&2, Rup.Source>}) -> Is(Rf.Src.funs(~memory, src), f, g):
   match few e:
     case True{} e:
       +ss = Se.Home.funs(~limits, st)
       +b = Ba.At(ss)
-      Rf.src.some(Ma.Main.of(~memory, ~limits, ~Tu.pays(), ss, ps, b, ns, Vm.Blocks(b, ns)), src, r => Is(Rf.Src.funs(~memory, r), k, g), e,
-        (%Vm.source.eq(~memory, ~limits, ss, ps, b, ns) : Is(Rf.Src.funs(~memory, _), k, g); h))
+      Rf.src.some(Ma.Main.of(~memory, ~limits, ~Tu.pays(), ss, ps, b, ns, Vm.Blocks(b, ns)), src, r => Is(Rf.Src.funs(~memory, r), f, g), e,
+        (%Vm.source.eq(~memory, ~limits, ss, ps, b, ns) : Is(Rf.Src.funs(~memory, _), f, g); h))
     case False{} e:
-      K.none.some(Rup.Source, Is(Rf.Src.funs(~memory, src), k, g), src, e)
+      K.none.some(Rup.Source, Is(Rf.Src.funs(~memory, src), f, g), src, e)
 
-def main.funs(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(Sl.Layout.role(memory))), +src: Rup.Source, +st: Bls(), +ps: List<&2, Fs.Part>, +ok: V.T(Fs.Prog.is_ok(Fs.Prog{st, ps})), +e: {Ma.Prog.main(~memory, ~limits, ~Tu.pays(), Fs.Prog{st, ps}) == Some{src} : Maybe<&2, Rup.Source>}, +k: Nat, +g: Nt.Fun, +i: Is(Sel(ps), k, g)) ->
-  Is(Rf.Src.funs(~memory, src), k, g):
+def main.homed(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(Sl.Layout.role(memory))), +src: Rup.Source, +st: Bls(), +ps: List<&2, Fs.Part>, +ok: V.T(Fs.Prog.is_ok(Fs.Prog{st, ps})), +e: {Ma.Prog.main(~memory, ~limits, ~Tu.pays(), Fs.Prog{st, ps}) == Some{src} : Maybe<&2, Rup.Source>}, +f: Nt.Fn, +g: Nt.Fun, +away: G.Away(f, Nt.Home.rt{}),
+  i: Homed(Sites(~memory, ~limits, st, ps, Nm.Prog.names(Fs.Prog{st, ps})), Sel(ps), [Hook.fun(~memory, ~limits, st)], f, g)) -> Is(Rf.Src.funs(~memory, src), f, g):
   +ns = Nm.Prog.names(Fs.Prog{st, ps})
-  main.with(~memory, ~limits, st, ps, ns, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns), src, k, g, main.in(~memory, ~limits, fits, st, ps, ns, ok, Vr.main.apart(~memory, ~limits, Fs.Prog{st, ps}, src, e), k, g, i), e)
+  main.with(~memory, ~limits, st, ps, ns, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns), src, f, g, main.in(~memory, ~limits, fits, st, ps, ns, ok, Vr.main.apart(~memory, ~limits, Fs.Prog{st, ps}, src, e), f, g, away, i), e)
+
+def main.funs(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(Sl.Layout.role(memory))), +src: Rup.Source, +st: Bls(), +ps: List<&2, Fs.Part>, +ok: V.T(Fs.Prog.is_ok(Fs.Prog{st, ps})), +e: {Ma.Prog.main(~memory, ~limits, ~Tu.pays(), Fs.Prog{st, ps}) == Some{src} : Maybe<&2, Rup.Source>}, +k: Nat, +g: Nt.Fun, +i: Is(Sel(ps), Nt.Home.fn(Cu.Home.cuts(), k), g)) ->
+  Is(Rf.Src.funs(~memory, src), Nt.Home.fn(Cu.Home.cuts(), k), g):
+  +hs = Sites(~memory, ~limits, st, ps, Nm.Prog.names(Fs.Prog{st, ps}))
+  +h = Hook.fun(~memory, ~limits, st)
+  main.homed(~memory, ~limits, fits, src, st, ps, ok, e, Nt.Home.fn(Cu.Home.cuts(), k), g, {==}, +nm => in.homes(hs, Sel(ps), [h], k, g, nm, i))
+
+# The hook
+# --------
+
+def hook.homes(ps: List<&2, Nt.Part>, +a: Funs(), +n: Nat, +c: Nt.Ins, +nm: G.Are(Vh.With(ps, a, [Nt.Fun{Cu.Hook.fn(), n, c}]))) -> Is(Nt.Parts.funs(Vh.With(ps, a, [Nt.Fun{Cu.Hook.fn(), n, c}])), Cu.Hook.fn(), Nt.Fun{Cu.Hook.fn(), n, c}):
+  match ps nm:
+    case Nil{} +nm:
+      +b = {[Nt.Fun{Cu.Hook.fn(), n, c}] : Funs()}
+      Equal.trans(MF(), Nt.Fun.find(R.Cat(a, b), Cu.Hook.fn()), Nt.Fun.find(b, Cu.Hook.fn()), Some{Nt.Fun{Cu.Hook.fn(), n, c}}, skip(a, b, Cu.Hook.fn(), Cu.Home.cuts(), 0n, G.part.named(Cu.Home.cuts(), a, [Nt.Part{Cu.Home.hook(), b}], nm), {==}), {==})
+    case Con{Nt.Part{+i, +fs}, +rest} +nm:
+      +b = {[Nt.Fun{Cu.Hook.fn(), n, c}] : Funs()}
+      +more = Vh.With(rest, a, b)
+      Equal.trans(MF(), Nt.Fun.find(R.Cat(fs, Nt.Parts.funs(more)), Cu.Hook.fn()), Nt.Fun.find(Nt.Parts.funs(more), Cu.Hook.fn()), Some{Nt.Fun{Cu.Hook.fn(), n, c}}, skip(fs, Nt.Parts.funs(more), Cu.Hook.fn(), i, 0n, G.part.named(i, fs, more, nm), Vh.has.hook(rest, a, b, i, G.part.new(i, fs, more, nm))), hook.homes(rest, a, n, c, G.part.rest(i, fs, more, nm)))
+
+def Fun.ins(f: Nt.Fun) -> Nt.Ins:
+  match f:
+    case Nt.Fun{_, _, c}:
+      c
+
+# FACT: a main has Fun.answer under the name of the hook
+def hook(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(Sl.Layout.role(memory))), +src: Rup.Source, +st: Bls(), +ps: List<&2, Fs.Part>, +ok: V.T(Fs.Prog.is_ok(Fs.Prog{st, ps})), +e: {Ma.Prog.main(~memory, ~limits, ~Tu.pays(), Fs.Prog{st, ps}) == Some{src} : Maybe<&2, Rup.Source>}) ->
+  Is(Rf.Src.funs(~memory, src), Cu.Hook.fn(), Ma.Fun.answer(Ba.At(Se.Home.funs(~limits, st)), Sl.Slots.of(memory))):
+  +hs = Sites(~memory, ~limits, st, ps, Nm.Prog.names(Fs.Prog{st, ps}))
+  +h = Hook.fun(~memory, ~limits, st)
+  main.homed(~memory, ~limits, fits, src, st, ps, ok, e, Cu.Hook.fn(), h, {==}, +nm => hook.homes(hs, Sel(ps), 3n, Fun.ins(h), nm))
 
 # The cut
 # -------
@@ -341,3 +381,6 @@ def wasm(+src: Rup.Source, +q: Fs.Prog, +ok: V.T(Fs.Prog.is_ok(q)), +e: {Ma.Prog
 def spirv(+src: Rup.Source, +q: Fs.Prog, +ok: V.T(Fs.Prog.is_ok(q)), +e: {Ma.Prog.main(~Stu.layout(), ~Stu.limits(), ~Tu.pays(), q) == Some{src} : Maybe<&2, Rup.Source>}, +u: Nt.Fn, +g: Nt.Fn, +k: Nat, +h: C.Cuts.has(Rf.Prog.cuts(q, Cu.End.value{}), u, g, k)) ->
   Cut.is(Fs.Prog.blocks(q), Fs.Prog.blocks(Rf.Prog.stubbed(Rf.Flow(~Stu.limits(), q, Cu.End.value{}))), Rf.Src.funs(~Stu.layout(), src), u, g):
   main(~Stu.layout(), ~Stu.limits(), {==}, src, q, ok, e, u, g, k, h)
+
+def hook.wasm(+src: Rup.Source, +st: Bls(), +ps: List<&2, Fs.Part>, +ok: V.T(Fs.Prog.is_ok(Fs.Prog{st, ps})), +e: {Ma.Prog.main(~Tune.layout(), ~Tune.limits(), ~Tu.pays(), Fs.Prog{st, ps}) == Some{src} : Maybe<&2, Rup.Source>}) -> Is(Rf.Src.funs(~Tune.layout(), src), Cu.Hook.fn(), Ma.Fun.answer(Ba.At(Se.Home.funs(~Tune.limits(), st)), Sl.Slots.of(Tune.layout()))):
+  hook(~Tune.layout(), ~Tune.limits(), {==}, src, st, ps, ok, e)
