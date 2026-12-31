@@ -171,3 +171,43 @@ def read(+bs: Mm.Buffers, +cs: Mm.Buffers, +b: U32, +i: U32, +x: U32, k: Same(bs
 # LEMMA. Kept.code gives such a memory
 def saved(+m: U32, +jo: U32, +se: U32, +rd: U32, +fc: U32, +rp: U32, +n: U32, +vs: Xs(), +bs: Mm.Buffers, +y: Me.St, +a: Holds(Six(m, jo, se, rd, fc, rp), n, vs, bs), +run: {Run(La.Kept.code(), n, vs, bs) == Some{y} : End()}) -> Same(bs, C.St.bs(y)):
   Inl{(Six(m, jo, se, rd, fc, rp), (n, (vs, (y, (a, (run, {==}))))))}
+
+# The sizes
+# ---------
+
+def sized.wrote(w: Maybe<&2, Mm.Buffers>, +rest: List<&2, Held>, +n: U32, +vs: Xs(), +bs: Mm.Buffers, +y: Me.St, +b: U32, +j: U32, +x: U32, +e: {Me.Write(bs, 0, j, x) == w : Maybe<&2, Mm.Buffers>}, +hr: {Me.Read(bs, 0, j) == Some{x} : Maybe<&2, U32>}, +more: Holds(rest, n, vs, bs), run: {Maybe.bind(&2, Mm.Buffers, Me.St, w, cs => Run(Code(rest), n, vs, cs)) == Some{y} : End()},
+    go: @+cs: Mm.Buffers -> Holds(rest, n, vs, cs) -> {Run(Code(rest), n, vs, cs) == Some{y} : End()} -> {W.Size(C.St.bs(y), b) == W.Size(cs, b) : Maybe<&2, U32>}) -> {W.Size(C.St.bs(y), b) == W.Size(bs, b) : Maybe<&2, U32>}:
+  match w:
+    case None{}:
+      K.none.some(Me.St, {W.Size(C.St.bs(y), b) == W.Size(bs, b) : Maybe<&2, U32>}, y, run)
+    case Some{+cs}:
+      Equal.trans(Maybe<&2, U32>, W.Size(C.St.bs(y), b), W.Size(cs, b), W.Size(bs, b), go(cs)(holds(rest, n, vs, bs, cs, j, x, e, hr, more))(run), W.size(bs, 0, j, x, cs, b, e))
+
+def sized.placed(+rest: List<&2, Held>, +k: U32, +v: U32, +x: U32, +n: U32, +vs: Xs(), +bs: Mm.Buffers, +y: Me.St, +b: U32, +hv: Bt.Vars.has(vs, v, x), +more: Holds(rest, n, vs, bs), +run: {Run(Code(Con{Held{k, v, x}, rest}), n, vs, bs) == Some{y} : End()}, p: Sigma<&2, &2, U32, j => K.P2({Place(k, n, vs, bs) == Some{j} : Maybe<&2, U32>}, {Me.Read(bs, 0, j) == Some{x} : Maybe<&2, U32>})>,
+    go: @+cs: Mm.Buffers -> Holds(rest, n, vs, cs) -> {Run(Code(rest), n, vs, cs) == Some{y} : End()} -> {W.Size(C.St.bs(y), b) == W.Size(cs, b) : Maybe<&2, U32>}) -> {W.Size(C.St.bs(y), b) == W.Size(bs, b) : Maybe<&2, U32>}:
+  match p:
+    case Tuple{+j, Tuple{+ej, +hr}}:
+      sized.wrote(Me.Write(bs, 0, j, x), rest, n, vs, bs, y, b, j, x, {==}, hr, more, (%hv : {Maybe.bind(&2, U32, Me.St, _, z => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(bs, 0, j, z), cs => Run(Code(rest), n, vs, cs))) == Some{y} : End()};
+        %ej : {Maybe.bind(&2, U32, Me.St, _, +q => Maybe.bind(&2, U32, Me.St, Me.At(U32, vs, v, 0), z => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(bs, 0, q, z), cs => Run(Code(rest), n, vs, cs)))) == Some{y} : End()}; run), go)
+
+def sized(hs: List<&2, Held>, +n: U32, +vs: Xs(), +bs: Mm.Buffers, +y: Me.St, +b: U32, +a: Holds(hs, n, vs, bs), run: {Run(Code(hs), n, vs, bs) == Some{y} : End()}) -> {W.Size(C.St.bs(y), b) == W.Size(bs, b) : Maybe<&2, U32>}:
+  match hs a run:
+    case Nil{} _ run:
+      %K.some.inj(Me.St, Me.St{vs, bs}, y, run) : {W.Size(C.St.bs(_), b) == W.Size(bs, b) : Maybe<&2, U32>}
+      {==}
+    case Con{Held{+k, +v, +x}, +rest} Tuple{Tuple{+g, +hv}, +more} +run:
+      sized.placed(rest, k, v, x, n, vs, bs, y, b, hv, more, run, put(Place(k, n, vs, bs), x, bs, g), cs => m => r => sized(rest, n, vs, cs, y, b, m, r))
+
+def size.one(+bs: Mm.Buffers, +cs: Mm.Buffers, +b: U32, k: Kept(bs, cs)) -> {W.Size(cs, b) == W.Size(bs, b) : Maybe<&2, U32>}:
+  match k:
+    case Tuple{+hs, Tuple{+n, Tuple{+vs, Tuple{+y, Tuple{+a, Tuple{+run, +e}}}}}}:
+      %e : {W.Size(_, b) == W.Size(bs, b) : Maybe<&2, U32>}
+      sized(hs, n, vs, bs, y, b, a, run)
+
+# LEMMA. Both have the same size
+def size(+bs: Mm.Buffers, +cs: Mm.Buffers, +b: U32, k: Same(bs, cs)) -> {W.Size(cs, b) == W.Size(bs, b) : Maybe<&2, U32>}:
+  match k:
+    case Inl{+a}:
+      size.one(bs, cs, b, a)
+    case Inr{+a}:
+      Equal.sym(Maybe<&2, U32>, W.Size(bs, b), W.Size(cs, b), size.one(cs, bs, b, a))
