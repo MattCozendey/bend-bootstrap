@@ -62,8 +62,100 @@ import ./lanes_told.bend as Td
 import ./lanes_topped.bend as Td2
 import ./lanes_atop.bend as At
 import ./lanes_now.bend as Nw
-import ./lanes_beside_none.bend as No
 import ./lanes_waiting.bend as Wt
+
+# The last entry is one that another lane has
+# -------------------------------------------
+
+def Given(+id: Nat, +o: S.Offer, +fs: S.Frames()) -> S.Entry:
+  S.Entry{id, o, S.Phase.given{}, fs}
+
+# such an entry is before the first open one
+def wait.given(xs: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +fs: S.Frames(), h: Nw.Entries.wait(List.append(&2, S.Entry, xs, [Given(id, o, fs)]))) -> Empty:
+  match xs h:
+    case Nil{} h0:
+      h0
+    case Con{S.Entry{_, _, S.Phase.open{}, _}, +rest} h0:
+      wait.given(rest, id, o, fs, h0)
+    case Con{S.Entry{_, _, S.Phase.given{}, _}, _} h0:
+      h0
+    case Con{S.Entry{_, _, S.Phase.self{_}, _}, _} h0:
+      h0
+    case Con{S.Entry.closed{_, _}, +rest} h0:
+      wait.given(rest, id, o, fs, h0)
+
+def Final(es: List<&2, S.Entry>) -> Maybe<&2, S.Entry>:
+  match es:
+    case Nil{}:
+      None{}
+    case Con{+a, Nil{}}:
+      Some{a}
+    case Con{_, Con{+b, +rest}}:
+      Final(Con{b, rest})
+
+def final.more(+a: S.Entry, xs: List<&2, S.Entry>, +e: S.Entry) -> {Final(Con{a, List.append(&2, S.Entry, xs, [e])}) == Final(List.append(&2, S.Entry, xs, [e])) : Maybe<&2, S.Entry>}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{_, _}:
+      {==}
+
+def final(xs: List<&2, S.Entry>, +e: S.Entry) -> {Final(List.append(&2, S.Entry, xs, [e])) == Some{e} : Maybe<&2, S.Entry>}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+a, +rest}:
+      Equal.trans(Maybe<&2, S.Entry>, Final(Con{a, List.append(&2, S.Entry, rest, [e])}), Final(List.append(&2, S.Entry, rest, [e])), Some{e}, final.more(a, rest, e), final(rest, e))
+
+def split.snoc(+own: Maybe<&2, S.Own>, +as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +fs: S.Frames(), +k: Nat, +ds: List<&2, S.Entry>, +os: List<&2, S.Entry>, h: Pd.Snoc.offers(os), +q: {List.append(&2, S.Entry, as, [Given(id, o, fs)]) == List.append(&2, S.Entry, ds, os) : List<&2, S.Entry>}, wa: Nw.Entries.wait(os)) -> {k == 1n+J.Offered(own, as) : Nat}:
+  (+ot, (+e1, +g)) = h
+  +e = Given(id, o, fs)
+  +same = {K.some.inj(S.Entry, e1, e, Equal.trans(Maybe<&2, S.Entry>, Some{e1}, Final(List.append(&2, S.Entry, List.append(&2, S.Entry, ds, ot), [e1])), Some{e}, Equal.sym(Maybe<&2, S.Entry>, Final(List.append(&2, S.Entry, List.append(&2, S.Entry, ds, ot), [e1])), Some{e1}, final(List.append(&2, S.Entry, ds, ot), e1)),
+    (%Pd.app.assoc(ds, ot, [e1]) : {Final(_) == Some{e} : Maybe<&2, S.Entry>}; %g : {Final(List.append(&2, S.Entry, ds, _)) == Some{e} : Maybe<&2, S.Entry>}; %q : {Final(_) == Some{e} : Maybe<&2, S.Entry>}; final(as, e)))) : {e1 == e : S.Entry}}
+  Empty.absurd({k == 1n+J.Offered(own, as) : Nat}, wait.given(ot, id, o, fs, (%same : Nw.Entries.wait(List.append(&2, S.Entry, ot, [_])); %g : Nw.Entries.wait(_); wa)))
+
+def split.of(os: List<&2, S.Entry>, +own: Maybe<&2, S.Own>, +as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +fs: S.Frames(), +k: Nat, +ds: List<&2, S.Entry>, +q: {List.append(&2, S.Entry, as, [Given(id, o, fs)]) == List.append(&2, S.Entry, ds, os) : List<&2, S.Entry>}, wa: Nw.Entries.wait(os), +f: {k == Nat.add(S.Own.count(own), List.length(&2, S.Entry, ds)) : Nat}) -> {k == 1n+J.Offered(own, as) : Nat}:
+  match os q wa:
+    case Nil{} +q _:
+      Equal.trans(Nat, k, Nat.add(S.Own.count(own), List.length(&2, S.Entry, ds)), 1n+J.Offered(own, as), f,
+        (%Pd.app.nil(ds) : {Nat.add(S.Own.count(own), List.length(&2, S.Entry, _)) == 1n+J.Offered(own, as) : Nat}; %q : {Nat.add(S.Own.count(own), List.length(&2, S.Entry, _)) == 1n+J.Offered(own, as) : Nat}; Pd.offered.snoc(own, as, Given(id, o, fs))))
+    case Con{+x, +rest} +q wa:
+      split.snoc(own, as, id, o, fs, k, ds, Con{x, rest}, Pd.snoc.offers(rest, x), q, wa)
+
+# LEMMA: so all entries count as offers
+def split.given(+own: Maybe<&2, S.Own>, +as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +fs: S.Frames(), +k: Nat, h: J.Split(own, List.append(&2, S.Entry, as, [Given(id, o, fs)]), k)) -> {k == 1n+J.Offered(own, as) : Nat}:
+  (+ds, (+os, (+q, (_, (wa, +f))))) = h
+  split.of(os, own, as, id, o, fs, k, ds, q, wa, f)
+
+# its phase in the slice is 1
+def phase.more(+rest: List<&2, S.Entry>, +v: Mm.Buffers, +two: Nat, +i: Nat, h: S.Link.is(v, two, Gr.U(Nat.add(65n, Nat.double(Nat.add(1n+i, List.length(&2, S.Entry, rest))))), 1)) -> S.Link.is(v, two, Gr.U(Nat.add(65n, Nat.double(Nat.add(i, 1n+List.length(&2, S.Entry, rest))))), 1):
+  %Equal.sym(Nat, Nat.add(i, 1n+List.length(&2, S.Entry, rest)), 1n+Nat.add(i, List.length(&2, S.Entry, rest)), K.add.succ(i, List.length(&2, S.Entry, rest))) : S.Link.is(v, two, Gr.U(Nat.add(65n, Nat.double(_))), 1)
+  h
+
+def phase.at(as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +fs: S.Frames(), +v: Mm.Buffers, +two: Nat, +i: Nat, h: S.Offers.at(List.append(&2, S.Entry, as, [Given(id, o, fs)]), v, two, Pd.At64(i))) -> S.Link.is(v, two, Gr.U(Nat.add(65n, Nat.double(Nat.add(i, List.length(&2, S.Entry, as))))), 1):
+  match as h:
+    case Nil{} Tuple{Tuple{_, x}, _}:
+      %At.word.first(i) : S.Link.is(v, two, _, 1)
+      x
+    case Con{S.Entry.closed{_, _}, +rest} Tuple{_, more}:
+      phase.more(rest, v, two, i, phase.at(rest, id, o, fs, v, two, 1n+i, (%At.word.next(i) : S.Offers.at(List.append(&2, S.Entry, rest, [Given(id, o, fs)]), v, two, _); more)))
+    case Con{S.Entry{_, _, _, _}, +rest} Tuple{_, more}:
+      phase.more(rest, v, two, i, phase.at(rest, id, o, fs, v, two, 1n+i, (%At.word.next(i) : S.Offers.at(List.append(&2, S.Entry, rest, [Given(id, o, fs)]), v, two, _); more)))
+
+# and in the variable
+def phase.last(+a: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +two: Nat, +s: S.Space, +e1: S.Link.is(v, two, Gr.U(Nat.add(65n, Nat.double(a))), 1), h: J.Last(1n+a, 1n+a, vs, v, two, s)) -> S.Vars.has(vs, G.Phase(), 1):
+  match h:
+    case Tuple{+w, Tuple{_, Tuple{_, Inl{Tuple{_, Tuple{+f, Tuple{+x, +g}}}}}}}:
+      %K.some.inj(U32, f, 1, Equal.trans(Maybe<&2, U32>, Some{f}, S.Link(v, two, Gr.U(Nat.add(65n, Nat.double(a)))), Some{1}, Equal.sym(Maybe<&2, U32>, S.Link(v, two, Gr.U(Nat.add(65n, Nat.double(a)))), Some{f}, x), e1)) : S.Vars.has(vs, G.Phase(), _)
+      g
+    case Tuple{+w, Tuple{_, Tuple{_, Inr{Tuple{+e, _}}}}}:
+      K.ft(S.Vars.has(vs, G.Phase(), 1), Equal.trans(Bool, True{}, Nat.is_eq(a, a), False{}, Equal.sym(Bool, Nat.is_eq(a, a), True{}, Pd.is.same(a)), e))
+
+def phase.of(+c: Nat, +a: Nat, +k: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +two: Nat, +s: S.Space, +ec: {c == 1n+a : Nat}, +ek: {k == 1n+a : Nat}, +e1: S.Link.is(v, two, Gr.U(Nat.add(65n, Nat.double(a))), 1), h: J.Last(c, k, vs, v, two, s)) -> S.Vars.has(vs, G.Phase(), 1):
+  phase.last(a, vs, v, two, s, e1, (%ec : J.Last(_, 1n+a, vs, v, two, s); %ek : J.Last(c, _, vs, v, two, s); h))
+
+# What the jump reads
+# -------------------
 
 # own, as: the task without its last entry; id: the record of the last one
 def Reads(+own: Maybe<&2, S.Own>, +as: List<&2, S.Entry>, +id: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, c: S.Cells, +s: S.Space) -> Data:
@@ -89,20 +181,20 @@ def split.left(+own: Maybe<&2, S.Own>, +as: List<&2, S.Entry>, +k: Nat, +ek: {k 
       sp
 
 # LEMMA
-def of.tracks(+own: Maybe<&2, S.Own>, +as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +fs: S.Frames(), +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, cs: S.Cells, +s: S.Space, tr: J.Tracks(own, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}, False{}, True{}, vs, v, n, ms, two, cs, s)) -> Reads(own, as, id, vs, v, n, ms, two, cs, s):
+def of.tracks(+own: Maybe<&2, S.Own>, +as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +fs: S.Frames(), +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, cs: S.Cells, +s: S.Space, tr: J.Tracks(own, List.append(&2, S.Entry, as, [Given(id, o, fs)]), Nil{}, False{}, True{}, vs, v, n, ms, two, cs, s)) -> Reads(own, as, id, vs, v, n, ms, two, cs, s):
   match cs tr:
     case S.Cells{+m, +shown, _, _} Tuple{+k, Tuple{Tuple{hr, Tuple{ho, Tuple{he, Tuple{Tuple{+sp, Tuple{hf, Tuple{+x, Tuple{hx, ris}}}}, _}}}}, Tuple{la, Tuple{hown, Tuple{+hoff, Tuple{hwa, Tuple{hsp, hwo}}}}}}}:
       +a = J.Offered(own, as)
-      +e = No.Given(id, o, fs)
+      +e = Given(id, o, fs)
       +es = {List.append(&2, S.Entry, as, [e]) : List<&2, S.Entry>}
       +ea = {Pd.offered.snoc(own, as, e) : {J.Offered(own, es) == 1n+a : Nat}}
       +ec = {Equal.trans(Nat, J.Count(own, es, Nil{}), J.Offered(own, es), 1n+a, K.add.zero(J.Offered(own, es)), ea) : {J.Count(own, es, Nil{}) == 1n+a : Nat}}
-      +ek = No.split.given(own, as, id, o, fs, k, sp)
-      +l65 = No.phase.at(as, id, o, fs, v, two, S.Own.count(own), hoff)
+      +ek = split.given(own, as, id, o, fs, k, sp)
+      +l65 = phase.at(as, id, o, fs, v, two, S.Own.count(own), hoff)
       +lo = Pd.last.offer(as, e, v, two, S.Own.count(own), hoff)
       (1, (S.Entry.watch(e), (x, (
         (hr, (ho, ((%ec : S.Vars.has(vs, G.Ent(), Gr.U(_)); he), ((%ek : S.Vars.has(vs, G.Fc(), Gr.U(_)); hf), (hx, (%ec : J.Ripe.is(1n+a, _, x); %ea : J.Ripe.is(_, J.Count(own, es, Nil{}), x); ris)))))),
-        ((No.phase.of(J.Count(own, es, Nil{}), a, k, vs, v, two, s, ec, ek, l65, la), (l65, ({==}, {==}))),
+        ((phase.of(J.Count(own, es, Nil{}), a, k, vs, v, two, s, ec, ek, l65, la), (l65, ({==}, {==}))),
           ((split.left(own, as, k, ek, Pd.splits(own, as, e, k, sp)), (hown, (Wa.fst(S.Offers.at(as, v, two, Pd.At64(S.Own.count(own))), S.Link.is(v, two, Pd.At64(a), S.Bytes(id)), lo), Wa.snd(S.Offers.at(as, v, two, Pd.At64(S.Own.count(own))), S.Link.is(v, two, Pd.At64(a), S.Bytes(id)), lo)))),
             ((%Pd.watched.snoc(own, as, e) : S.Watched.at(_, m, S.Space.lay(s), shown, S.Space.watch(s, 0n)); hwa), (hsp, hwo))))))))
 
