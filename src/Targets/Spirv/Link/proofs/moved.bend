@@ -4,7 +4,6 @@
 import Base
 import ../../../../Compiler/Names/proof.bend as Nm
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Code/impl.bend as Cd
 import ../../Model/shared/memory.bend as Mm
 import ../impl.bend as Lk
@@ -14,7 +13,6 @@ import ./decode.bend as De
 import ./block.bend as Bl
 import ./nums.bend as Ln
 import ./layout.bend as Ly
-import ../../Build/group.bend as Bg
 
 def length.keep(b: Cd.Body, +xs: List<&2, Cd.Body>, +ys: List<&2, Cd.Body>, old: Ly.BodiesLen(Con{b, xs}), grow: Ly.BodiesLen(xs) -> Ly.BodiesLen(ys)) -> Ly.BodiesLen(Con{b, ys}):
   match b old:
@@ -149,31 +147,21 @@ def here.pad(ws: List<&2, Cd.Word32>, +gap: Nat, +n: Re.Nums) ->
     case Con{+w, Nil{}} 1n+k: (Con{Re.Hi.word(n, w, Cd.Word32.k{0}), Re.Words.here(n, List.replicate(Cd.Word32, k, Cd.Word32.k{0}))}, {==})
     case Con{+l, Con{+h, +rest}} +k: here.pad.more(l, h, rest, k, n, here.pad(rest, k, n))
 
-# the same with the front of a body that the machine may leave
-def body.pad.left(+f: Nt.Fn, +w: Cd.Word32, +rest: List<&2, Cd.Word32>, +gap: Nat, +n: Re.Nums, +m: Mm.Buffers, +pc: U32,
-  s: Sigma<&2, &2, List<&2, Cd.Word32>, r => {Re.Words.here(n, List.append(&2, Cd.Word32, rest, List.replicate(Cd.Word32, gap, Cd.Word32.k{0}))) == List.append(&2, Cd.Word32, Re.Words.here(n, rest), r) : List<&2, Cd.Word32>}>,
-  code: De.Code(De.Link.words(Bg.Words.left(Con{w, Re.Words.here(n, List.append(&2, Cd.Word32, rest, List.replicate(Cd.Word32, gap, Cd.Word32.k{0})))}, f), n, Nil{}), m, pc)) ->
-  De.Code(De.Link.words(Bg.Words.left(Con{w, Re.Words.here(n, rest)}, f), n, Nil{}), m, pc):
-  (+r, e) = s
-  +ws = {Bg.Words.left(Con{w, Re.Words.here(n, rest)}, f) : List<&2, Cd.Word32>}
-  linked.prefix(ws, n, De.Link.words(r, n, Nil{}), m, pc,
-    (%Bl.link.append(ws, r, n, Nil{}) : De.Code(_, m, pc); (%e : De.Code(De.Link.words(Bg.Words.left(Con{w, _}, f), n, Nil{}), m, pc); code)))
-
-def codes.pad(ws: List<&2, Cd.Word32>, +gap: Nat, +f: Nt.Fn, n: Re.Nums, +m: Mm.Buffers, +pc: U32,
-  code: Ly.Codes(f, n, m, pc, Re.Body.here(n, List.append(&2, Cd.Word32, ws, List.replicate(Cd.Word32, gap, Cd.Word32.k{0}))))) -> Ly.Codes(f, n, m, pc, Re.Body.here(n, ws)):
+def body.pad(ws: List<&2, Cd.Word32>, +gap: Nat, n: Re.Nums, +m: Mm.Buffers, +pc: U32,
+  code: De.Code(De.Link.words(Re.Body.here(n, List.append(&2, Cd.Word32, ws, List.replicate(Cd.Word32, gap, Cd.Word32.k{0}))), n, Nil{}), m, pc)) ->
+  De.Code(De.Link.words(Re.Body.here(n, ws), n, Nil{}), m, pc):
   match ws n code:
-    case Nil{} Re.Nums{_, _, _} _: Inl{Unit{}}
-    case Con{+w, +rest} +n Inl{c}: Inl{body.pad.of(w, rest, gap, n, m, pc, here.pad(rest, gap, n), c)}
-    case Con{+w, +rest} +n Inr{Tuple{d, c}}: Inr{(d, body.pad.left(f, w, rest, gap, n, m, pc, here.pad(rest, gap, n), c))}
+    case Nil{} Re.Nums{_, _, _} _: Unit{}
+    case Con{+w, +rest} +n c: body.pad.of(w, rest, gap, n, m, pc, here.pad(rest, gap, n), c)
 
-def inside.pad(+xs: List<&2, Cd.Body>, +gaps: List<&2, Nat>, +n: Re.Nums, +m: Mm.Buffers, placed: Ly.BodiesIn(Rl.Bodies.pad(xs, gaps), n, m)) -> Ly.BodiesIn(xs, n, m):
+def inside.pad(+xs: List<&2, Cd.Body>, +gaps: List<&2, Nat>, +n: Re.Nums, +m: Mm.Buffers, placed: Ly.Plains(Rl.Bodies.pad(xs, gaps), n, m)) -> Ly.Plains(xs, n, m):
   match xs gaps placed:
     case Nil{} _ _:
       Unit{}
     case Con{_, _} Nil{} h:
       h
     case Con{Cd.Body{+f, _, _, +ws}, +rest} Con{+gap, +ns} Tuple{Tuple{+pc, Tuple{at_f, code}}, more}:
-      ((pc, (at_f, codes.pad(ws, gap, f, Re.Nums.at(n, f), m, pc, code))), inside.pad(rest, ns, n, m, more))
+      ((pc, (at_f, body.pad(ws, gap, Re.Nums.at(n, f), m, pc, code))), inside.pad(rest, ns, n, m, more))
 
 def inside.order(-xs: List<&2, Cd.Body>, -ys: List<&2, Cd.Body>, h: Rl.Order<xs, ys>, +n: Re.Nums, +m: Mm.Buffers, placed: Ly.BodiesIn(ys, n, m)) -> Ly.BodiesIn(xs, n, m):
   match h:

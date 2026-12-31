@@ -109,3 +109,6 @@ def regs(+n: Lr.Nums, +v: Mm.Buffers, +a: Nat, +size: Cc.Size(v, a), +start: Nat
   Gc.And(Ls.Words(Gc.Regs.words(r), n, v, 0, 8n), Ls.Words(Us(start, lim, base, o, z, gaps), n, v, 0, 16n)):
   (rs, (h20, (h21, (h22, (h25, (h27, h28)))))) = h
   (rs, (there(n, v, a, size, 16n, 32n, {==}, {==}, {==}), (there(n, v, a, size, 17n, 34n, {==}, {==}, {==}), (there(n, v, a, size, 18n, 36n, {==}, {==}, {==}), (there(n, v, a, size, 19n, 38n, {==}, {==}, {==}), (h20, (h21, (h22, (there(n, v, a, size, 23n, 46n, {==}, {==}, {==}), (there(n, v, a, size, 24n, 48n, {==}, {==}, {==}), (h25, (there(n, v, a, size, 26n, 52n, {==}, {==}, {==}), (h27, (h28, Unit{}))))))))))))))
+
+# More words that stay
+# --------------------

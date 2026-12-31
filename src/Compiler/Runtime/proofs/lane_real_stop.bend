@@ -75,8 +75,21 @@ def fits(+y: Rt.Layout, +fine: Sp.Layout.fine(y)) -> Sd.Fits(y, 968n, 968n, 966n
 def state(+y: Rt.Layout, +few: Sp.Le(1n+Rt.Layout.pages(y), U32.to_nat(Sp.Pages.most()))) -> C.State(y, Hd.None(), Shown(), 4n, 0n, Rc.Mem(), Hands(y), Rr.Eng(y), New(), Old(), [Rr.Root()], Rr.Roots(), Rr.Roots()):
   ({==}, ((K.le.refl(1n+Rt.Layout.pages(y)), few), (L.le.up(1n, Rt.Layout.pages(y)), ((Unit{}, Unit{}), (({==}, {==}), ((({==}, {==}), Unit{}), (({==}, {==}), Unit{})))))))
 
+# the old cell before the nursery stays when there is no more memory
+def Early() -> List<&2, Sp.Spot>:
+  [Sp.Spot{966n, 1n}]
+
 # so the lemma tells what this program does
 def collect(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +wide: Rv.Wide(y), +few: Sp.Le(1n+Rt.Layout.pages(y), U32.to_nat(Sp.Pages.most())), +fs: List<&2, Nt.Fun>, +has: Rc.Program(y, fs), +f: Nt.Fn) ->
-  Cd.Finished(y, R.Places{968n, 968n, 971n}, Hd.None(), Shown(), Regs(), Hd.After(Regs(), 971n), fs, 4n, 0n, Rc.Mem(), Hands(y), Rr.Eng(y), [Rr.Root()], Rr.Roots(), Rr.Roots(), 1n, f, Nil{}):
-  Sd.collect.stop(y, 968n, 968n, 966n, 971n, 3n, Shown(), Regs(), fs, 4n, 0n, Rr.Roots(), Rr.Roots(), 1n, Nil{}, Rc.Mem(), Rr.Eng(y), New(), Old(), [Rr.Root()], 969n, 968n, 972n, Rr.End(y), Nt.Wd.num{0n}, 969n, 972n, f,
-    Rc.asks(y, fine, wide, fs, has), place(y), fits(y, fine), state(y, few), Rc.arrays(y))
+  Cd.Finished(y, R.Places{968n, 968n, 971n}, Hd.None(), Shown(), Regs(), Hd.After(Regs(), 971n), Sd.Aim(y, 1n, 971n, 972n, Early(), False{}), fs, 4n, 0n, Rc.Mem(), Hands(y), Rr.Eng(y), [Rr.Root()], Rr.Roots(), Rr.Roots(), 1n, f, Nil{}):
+  Sd.collect.stop(Early(), False{}, y, 968n, 968n, 966n, 971n, 3n, Shown(), Regs(), fs, 4n, 0n, Rr.Roots(), Rr.Roots(), 1n, Nil{}, Rc.Mem(), Rr.Eng(y), New(), Old(), [Rr.Root()], 969n, 968n, 972n, Rr.End(y), Nt.Wd.num{0n}, 969n, 972n, f,
+    Rc.asks(y, fine, wide, fs, has), place(y), fits(y, fine), state(y, few), Rc.arrays(y), Unit{}, ((Inl{{==}}, ({==}, Unit{}))), (Inl{{==}}, Unit{}), Unit{})
+
+# and words between the watched frames and the old space stay in each case
+def Before() -> List<&2, Sp.Spot>:
+  [Sp.Spot{965n, 1n}]
+
+def collect.on(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +wide: Rv.Wide(y), +few: Sp.Le(1n+Rt.Layout.pages(y), U32.to_nat(Sp.Pages.most())), +fs: List<&2, Nt.Fun>, +has: Rc.Program(y, fs), +f: Nt.Fn) ->
+  Cd.Finished(y, R.Places{968n, 968n, 971n}, Hd.None(), Shown(), Regs(), Hd.After(Regs(), 971n), Sd.Aim(y, 1n, 971n, 972n, Before(), True{}), fs, 4n, 0n, Rc.Mem(), Hands(y), Rr.Eng(y), [Rr.Root()], Rr.Roots(), Rr.Roots(), 1n, f, Nil{}):
+  Sd.collect.stop(Before(), True{}, y, 968n, 968n, 966n, 971n, 3n, Shown(), Regs(), fs, 4n, 0n, Rr.Roots(), Rr.Roots(), 1n, Nil{}, Rc.Mem(), Rr.Eng(y), New(), Old(), [Rr.Root()], 969n, 968n, 972n, Rr.End(y), Nt.Wd.num{0n}, 969n, 972n, f,
+    Rc.asks(y, fine, wide, fs, has), place(y), fits(y, fine), state(y, few), Rc.arrays(y), Unit{}, (Inl{{==}}, ({==}, Unit{})), (Inl{{==}}, Unit{}), (({==}, Unit{}), (Inl{{==}}, Unit{})))
