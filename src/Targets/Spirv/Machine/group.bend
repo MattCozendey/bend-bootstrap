@@ -1241,13 +1241,14 @@ def Leave.end() -> Sh.Code:
   Ma.Let(T(), M(Last(0)), Sh.Code.if{Rec(V(T()), Ma.Add(K(2), V(Bank()))), Hold(K(17), K(1), Ma.End()),
     Rec.put(V(T()), Ma.Add(K(6), Later()), K(1), Hold(K(17), K(0), Ma.Let(Ent(), K(0), Ma.Let(Fc(), K(0), Ma.Let(Ripe(), K(0), Ma.Let(Join(), K(0), Ma.End())))))), Ma.End()})
 
+# Work that does not count any more ends like work that failed: at the end of this dispatch. So the first lane looks for its own place in the next one
 # the offers that others take; then, for a lane that does the work of offers, one that it takes, whether it leaves, and whether its work counts
 def Work.start() -> Sh.Code:
   Seq(When(Ma.And(Board(V(Me()), K(0)), K(29)), Seq(Given(), When(Ma.And(Ma.Ne(Lent(), K(0)), Bits.mine(V(FL()), V(FH()))), Ma.Let(T2(), Bits.before(V(FL()), V(FH())), When(Ma.Lt(V(T2()), Offers.all()),
       Seq(Bits.find(), Ma.Let(T(), Board(V(J()), Ma.Add(V(T2()), K(1))), Enter()))))))),
     When(Lent(), Seq(When(Ma.Eq(M(K(17)), K(4)), Leave.end()),
       Seq(When(Ma.Eq(M(K(17)), K(1)), When(Rec(M(K(At.own())), Ma.Add(K(9), V(Bank()))), Hold(K(17), K(5), Ma.Let(Fail(), K(1), Ma.End())))),
-        Ma.Let(Ma.Run(), Ma.Eq(M(K(17)), K(1)), When(Ma.And(Ma.Ne(V(Aside()), K(0)), Ma.Join(Ma.Eq(V(Ma.Run()), K(0)), V(Wish()))), Park.look()))))))
+        Ma.Let(Ma.Run(), Ma.Eq(M(K(17)), K(1)), When(Ma.And(Ma.And(Ma.Ne(V(Aside()), K(0)), Ma.Eq(V(Fail()), K(0))), Ma.Join(Ma.Eq(V(Ma.Run()), K(0)), V(Wish()))), Park.look()))))))
 
 # a new epoch: all that this lane did is no more
 def Epoch.see() -> Sh.Code:

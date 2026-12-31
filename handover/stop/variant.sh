@@ -6,5 +6,5 @@ L=$PWD/.cache/lanes; (cd $V && bun tools/compile.ts src/Targets/Spirv/tests/comp
 [ -f $L/v/$K.wasm ] || exit 1
 ls ${BOOKS:-$L/*.book} | xargs -P 4 -I{} sh -c 'b={}; bun src/Compiler/tests/host.ts '$L/v/$K'.wasm $b ${b%.book}.'$K'.spirv > /dev/null'
 # the first build of a module by the driver may take longer than the host waits, and then it is not kept: the probe host waits longer
-[ -x $L/spvprobe ] && MESA_SHADER_CACHE_DIR=$L/warm timeout 60 $L/spvprobe --groups 1 --turns 500 $L/count.$K.spirv $L/count.in > /dev/null 2>&1
+[ -x $L/spvprobe ] && MESA_SHADER_CACHE_DIR=$L/warm timeout 60 $L/spvprobe --groups 1 --turns 500 $L/keep.$K.spirv $L/keep.in > /dev/null 2>&1
 true

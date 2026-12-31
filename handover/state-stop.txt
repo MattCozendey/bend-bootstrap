@@ -65,7 +65,9 @@ NEWS, newest first (this part rules over the text above)
  PARKING (8d62eed): the first lane parks its place in shown cells and does other work while it waits (Park.*, Patience 64 dispatches). work8 on 8 lanes: 496 dispatches.
  FAULT in 8d62eed, repaired in bb61973e: after a lane was cancelled in a collection, At.copy and the registers of the first lane stayed as they were. Clean starts them again. Do not join 8d62eed.
  e9cc8574: 111,199 of 111,199 in the book; gate 31 of 31 parts, 0 failures (seed 7). Lane module 102,275 words: Tops marks that the entries changed, Top.late works it out once at the end of the turn.
+ DO NOT JOIN e9cc8574 or 85b1ec9a: the parked first lane could come back with Fail set, and then left its jumps out (handover/stop/fail_case.sh shows it: 2 of 2 wrong there, right before and after).
  85b1ec9a: Code.is_short in Build/group.bend: a call with a number below 64 that stands in the program makes no fork. count 1005.6 M steps (main line 1120.3), deep 1013.3 M. Gate 0 failures.
+ FOR THE OWNER: a program whose only forks are calls with a small constant number gets no lanes.
  LESSON: a smaller module can cost MORE compile steps, as the collections of the compiler come at another moment (1274 M to 1341 M). Bool.pick works out both sides: never recurse in it.
  COLD START: with an empty driver cache llvmpipe builds the lane module at its first dispatch, over the 1.5 s of the host: exit 1. The host is not ours; the supervisor knows.
  kd.ts counts the schedule "leaves in the dispatch in which the value comes" (variant kd, with At.count + 1000000 in Leave.end). cold.ts, ms.ts: start and time of a program.
