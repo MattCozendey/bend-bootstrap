@@ -65,7 +65,16 @@ def both.refl(n: Nat, +v: Mm.Buffers, +b: U32, +i: Nat) -> S.Words.both(n, v, b,
     case 1n+p:
       ({==}, both.refl(p, v, b, i))
 
+def ends.refl(+v: Mm.Buffers) -> E.Ends.up(v, v):
+  +e => a => i => (e, (a, (i, K.le.refl(e))))
+
+def untouched.refl(+y: Rt.Layout, +notes: H.Spots(), +ss: List<&2, S.Lane>, +v: Mm.Buffers) -> Tu.Untouched(y, notes, ss, v, v):
+  +d => _ => _ => both.refl(Nat.double(E.Below(y, d)), v, 1, Nat.double(Rt.Layout.old(y)))
+
+def quiet.refl(+y: Rt.Layout, +notes: H.Spots(), +ss: List<&2, S.Lane>, +v: Mm.Buffers) -> Tu.Quiet(y, notes, ss, v, v):
+  (untouched.refl(y, notes, ss, v), ends.refl(v))
+
 # LEMMA: the first step leaves the memory m1, and the second one, from there, leaves m2
 def twice(+g: N.Prog, +q: Ss.Fix, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +bs: Mm.Buffers, +mo: U32, +ck: Maybe<&2, Ss.Call>, +m1: H.Mem(), +m2: H.Mem(), a: Gr.Saves(g, q, m, shown, notes, ss, bs, mo, ck, m1), c: Gr.Saves(g, q, m1, shown, notes, ss, bs, mo, ck, m2)) -> Gr.Saves(g, q, m, shown, notes, ss, bs, mo, ck, m2):
   +bs2 => +notes2 => +hn => li => qu => h =>
-    c(bs2)(notes2)(hn)(li)(qu)(a(bs)(notes)(Go.had.refl(notes))(links.refl(Tu.Marks(), bs, N.Prog.two(g)))(+d => _ => _ => both.refl(Nat.double(E.Below(N.Prog.layout(g), d)), bs, 1, Nat.double(Rt.Layout.old(N.Prog.layout(g)))))(h))
+    c(bs2)(notes2)(hn)(li)(qu)(a(bs)(notes)(Go.had.refl(notes))(links.refl(Tu.Marks(), bs, N.Prog.two(g)))(quiet.refl(N.Prog.layout(g), notes, ss, bs))(h))

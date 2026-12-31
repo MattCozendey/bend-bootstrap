@@ -336,8 +336,11 @@ def again.word() -> {[Ro.Bottom()] == Hp.Mem.words(1n, Mem(Again.mem()), U32.to_
 def again.stays() -> {Hp.Mem.words(Nat.sub(U32.to_nat(263170), Rt.Layout.old(Layout())), Mem(Again.mem()), Rt.Layout.old(Layout())) == Hp.Mem.words(Nat.sub(U32.to_nat(263170), Rt.Layout.old(Layout())), Mem(Again.mem()), Rt.Layout.old(Layout())) : List<&2, Nt.Wd>}:
   {==}
 
+def again.ends() -> N.Check.ends(Bs(Again()), At(263232), U32.to_nat(263232), U32.to_nat(270336)):
+  ((U32.to_nat(319488), ((reads(Again(), 28, 2555904, {==}), reads(Again(), 29, 0, {==})), (({==}, {==}), {==}))), (({==}, {==}), ({==}, {==})))
+
 def again.regs0() -> N.Check.regs(Layout(), 8n, First.here(Again.mem()), Bs(Again()), Mem(Again.mem()), U32.to_nat(270336)):
-  ({==}, ({==}, ({==}, ({==}, (again.b444(), (again.b445(), (again.b446(), (again.b447(), again.stays()))))))))
+  ({==}, ({==}, ({==}, ({==}, (again.b444(), (again.b445(), (again.b446(), (again.b447(), (again.stays(), again.ends())))))))))
 
 def again.place() -> {U32.is_eq(S.Bytes(U32.to_nat(270336)), 0) == False{} : Bool}:
   %Equal.sym(U32, S.Bytes(U32.to_nat(270336)), Op.Left(270336, 3n), bytes(270336)) : {U32.is_eq(_, 0) == False{} : Bool}

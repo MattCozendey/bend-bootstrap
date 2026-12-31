@@ -35,6 +35,9 @@ THE BUFFER HAS THE WORDS OF THE CHECKPOINT: N.Check.told of lanes_now.bend, the 
   and N.Check.told in that of lanes_real_offer.bend (checking that file takes 106 s; it took 100 s before).
   N.Check.sure says that the words of the call end before the top of the registers at the checkpoint (asked by built), no longer only before b. So Check.told has all of them.
   Spaces.pages says of each lane too that its old space does not end past its memory (Regs.ends): Grows gives it (Bounds: both ends stay; Paged: whole pages, and this).
+ON THE CLOSED STATE (lanescells d5195d22e): N.Check.ends says that the memory got no shorter since the checkpoint. Its end is said to fit its address now (Cc.Low): without that the clause held for each word. So Quiet asks a turn also for
+  Ends.up (lanes_ground.bend): the memory of the first lane does not end earlier after it. later of lanes_make_end.bend gives it from the two ends; ends.refl of lanes_goes_skips.bend when nothing changes. Pieces.make: lanes_make_grows.bend.
+JUDGE each file alone too: the small book of a top file has only the defs that it reaches, so a def that nobody uses yet is in none of them.
 GAP FOR THE ORDINARY TURN (plain, inner, calls): within and called ask for S.Wrote(memory now, memory then, places of the lane). Nobody gives it. 1. The walk of turnsend says which words of CONTROL a turn may touch, not which of the memory.
   2. The clause N.Stay(N.Lane.others(l, y, cs), ..) of N.Lane.goes, and with it Turns.law and Where.is of lanes_block.bend, name the bottom frame, the shown cells, the notes and the places of other lanes, but not the words of the checkpoint
   (Layout.old up to b): the words of its call are no cell and no note. So Check.at does not follow from it. Block.law itself holds for any list ks that is apart from the lane, so it can take these words too.
