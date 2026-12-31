@@ -101,6 +101,8 @@ import ./Targets/Pair/proofs/link/goes_on.bend as PairStartsProof
 import ./Targets/Pair/proofs/link/marks_told.bend as PairMarksProof
 import ./Targets/Pair/proofs/link/looks_call.bend as PairLooksToldProof
 import ./Targets/Pair/proofs/link/looks_step.bend as PairLooksProof
+import ./Targets/Pair/proofs/link/alone_link.bend as PairAloneProof
+import ./Targets/Pair/proofs/link/alone_died.bend as PairDiedAloneProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory

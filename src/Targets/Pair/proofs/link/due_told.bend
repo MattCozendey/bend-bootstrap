@@ -426,18 +426,21 @@ def fit(-v: U32, -o: L.Dict(U32), h: D.Opens(v, o)) -> Ks.Fit(U32, o):
     case Tuple{_, f}:
       f
 
+# what is left when the calls that it ran have ended. s: the side as it was
+def dead(+v: U32, -l: L.Link, +s: L.Side, +m: L.Link, +h: D.Due(v, m)) -> D.Due(v, L.Link.unheld_all(Tr.Tree.keys(~U32, L.View.has(L.Side.view(s))), L.Link.lose_all(L.Tickets.calls(Tr.Tree.keys(~U32, L.Side.keys(s)), L.Side.keys(s)), L.Link.close_all(L.Tickets.calls(Tr.Tree.keys(~U32, D.open2(m)), D.open2(m)), m)))):
+  +o = {D.open2(m) : L.Dict(U32)}
+  +a = {L.Link.close_all(L.Tickets.calls(Tr.Tree.keys(~U32, o), o), m) : L.Link}
+  +b = {L.Link.lose_all(L.Tickets.calls(Tr.Tree.keys(~U32, L.Side.keys(s)), L.Side.keys(s)), a) : L.Link}
+  +p = {D.opens(v, m, h) : D.Opens(v, o)}
+  unheld_all(Tr.Tree.keys(~U32, L.View.has(L.Side.view(s))), v, b, lose_all(L.Tickets.calls(Tr.Tree.keys(~U32, L.Side.keys(s)), L.Side.keys(s)), v, a,
+    De.close_all(L.Tickets.calls(Tr.Tree.keys(~U32, o), o), v, m, h, tickets(Tr.Tree.keys(~U32, o), v, o, all.keys(o, fit(v, o, p)), p))))
+
 # LAW
 def died(+v: U32, +l: L.Link, h: D.Due(v, l)) -> D.Due(v, L.Link.died(l, L.Who.two{})):
   +s = {L.Link.side(l, L.Who.two{}) : L.Side}
   +e = {L.Link.set(l, L.Who.two{}, L.Side.end(s)) : L.Link}
-  +m = {L.Link.end_all(Tr.Tree.keys(~Unit, L.Side.work(s)), e) : L.Link}
-  +o = {D.open2(m) : L.Dict(U32)}
-  +a = {L.Link.close_all(L.Tickets.calls(Tr.Tree.keys(~U32, o), o), m) : L.Link}
-  +b = {L.Link.lose_all(L.Tickets.calls(Tr.Tree.keys(~U32, L.Side.keys(s)), L.Side.keys(s)), a) : L.Link}
-  +h1 = {end_all(Tr.Tree.keys(~Unit, L.Side.work(s)), v, e, D.two(v, l, L.Side.end(s), h, D.ended.open(s))) : D.Due(v, m)}
-  +p = {D.opens(v, m, h1) : D.Opens(v, o)}
-  unheld_all(Tr.Tree.keys(~U32, L.View.has(L.Side.view(s))), v, b, lose_all(L.Tickets.calls(Tr.Tree.keys(~U32, L.Side.keys(s)), L.Side.keys(s)), v, a,
-    De.close_all(L.Tickets.calls(Tr.Tree.keys(~U32, o), o), v, m, h1, tickets(Tr.Tree.keys(~U32, o), v, o, all.keys(o, fit(v, o, p)), p))))
+  +ks = {Tr.Tree.keys(~Unit, L.Side.work(s)) : L.Us()}
+  dead(v, l, s, L.Link.end_all(ks, e), end_all(ks, v, e, D.two(v, l, L.Side.end(s), h, D.ended.open(s))))
 
 # What the next take is
 # ---------------------

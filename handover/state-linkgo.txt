@@ -15,4 +15,10 @@ STATE (newest last)
    lower files: turns, lessens (each step of the link in a row, without the invariant), tally, tally_row, tally_evict, most (bytes at most).
    left for L9 (nest.bend): Shapes.fit and Word.fits of the state (the heap has at most the bytes that the link counts), and that the word of the user is not longer than the row it came in.
  The last judged whole book: commit bcb7fd9e plus goes_act.bend, our solver finds 112125 of 112125 defs, and all defs of task 1 are in it. A single check of dues.bend ends with main.fine~memory, so only the whole book judges it.
- 2. goes.bend: the statements of task 2. Proven: Act.law (goes_act), Start.law (goes_row, goes_start, goes_main), Wake.law (goes_wake, goes_due), End.law (goes_out, goes_end). Open: the marks in Side.near as an invariant of its own, then the way from the wake to the start of main (Link.clean and the start of role two come between).
+ 2. goes.bend: the statements of task 2. Proven: Act.law (goes_act), Start.law (goes_row, goes_start, goes_main), Wake.law (goes_wake, goes_due), End.law (goes_out, goes_end). The marks and the way from the wake to the start of main: see below.
+   marks_*.bend (Marks): a mark in Side.near is an open offer without an answer. looks_*.bend (Looks): what a wait did not look at yet is named and awaited. Both hold in the first link and after every step, for each side; marks_told needs that the next number is free.
+   hits.bend, and act in marks_told.bend: each wake of Link.act hits an offer that its side waits for.
+   goes_on.bend (On.law): after a wake main starts in the same step, through other takes, give_up, clean and the start of role two. due*.bend: what stays until then (Due).
+   Open in task 2: the number of steps for P5. It needs the pair step of L9; what gets less is the turns (sizes.bend), then the cells of the outside.
+ 3. Partner, the link's part: alone.bend has the statements. Proven: Rest.law, Idle.law, Offer.law (alone_link), Died.law (alone_died; silent, pend, pend_end: main waits for a call without an answer while calls of role two end). The text went to packet (L9).
+ To repair when wip/packet is merged: its Link.taken ends the wait of the side too. So taken in marks_new, looks_new and due_told must go through rests, not only with_runs.
