@@ -1,3 +1,7 @@
+WITH THE KINDS (kd True): fact (a) is roles/proofs/push_kinds.bend. Fact (b), roles/proofs/back_kind.bend, is open: turnsend (the running half) and built (the static half).
+handover/turns_kd.txt is turns_live.bend for each kd. It needs back_kind.bend: term(~limits, n, g, as, c, e, vs, fs, m, a2, u, v, r, p, x, h, q). When that stands, copy it over turns_live.bend.
+With a stub for term, only the stub is refused (25,974 found).
+
 NOW: Turns.live without the kinds is proven; see handover/live.txt. For the review: internal specs of the Drive proofs say more than before (N.Real, A.Takes, N.End.right, R.Act.is, N.Stack.takes, Pushes.make, R.Room; Flat K.Kd).
 
 Track simrole. STATE OF 2026-12-31 (this part is newer than all below). Files in src/Targets/shared/roles/proofs.
