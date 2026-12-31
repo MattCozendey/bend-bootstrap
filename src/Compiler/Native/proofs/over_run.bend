@@ -2,22 +2,32 @@
 # ==================================
 #
 # FACT step: a step on the frames js goes the same with the frames gs below them. When it would end with a value, this value goes to gs. FACT run: the same
-# for a run. In both only a step that is wrong on js is left out: its last value can be a list, which a frame can take.
+# for a run. Only one case is left out: a last value on no frames that is no term, since a frame below can take a list. FACT split: a step on js with the
+# frame f below ends with a value for f, or the frames stay above f.
 
 import Base
-import ../../../../Shared/shared.bend as Sd
-import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Book/impl.bend as Bk
-import ../../../../Eval/impl.bend as El
-import ../../../../Compiler/Code/impl.bend as Cd
-import ../../../../Compiler/Flow/impl.bend as Fl
-import ../../../../Compiler/Native/impl.bend as Nt
-import ../../../../Compiler/Native/proofs/alike.bend as A
-import ../../../../Compiler/Native/proofs/acts.bend as Ac
-import ../../../../Compiler/Native/proofs/one.bend as Oc
-import ../../../../Compiler/Native/proofs/walk.bend as Wa
-import ../../../../Compiler/Select/proofs/run_flow.bend as Rf
-import ./more_run.bend as M
+import ../../../Shared/shared.bend as Sd
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Book/impl.bend as Bk
+import ../../../Eval/impl.bend as El
+import ../../Code/impl.bend as Cd
+import ../../Flow/impl.bend as Fl
+import ../impl.bend as Nt
+import ./alike.bend as A
+import ./acts.bend as Ac
+import ./one.bend as Oc
+import ./walk.bend as Wa
+import ../../Select/proofs/run_flow.bend as Rf
+
+def F(b: Bool) -> Data:
+  {b == False{} : Bool}
+
+def Step.is_wrong(s: Fl.Step) -> Bool:
+  match s:
+    case Fl.Step.wrong{}:
+      True{}
+    case _:
+      False{}
 
 def Bs() -> Data:
   List<&2, Fl.Block>
@@ -413,9 +423,32 @@ def with2(m: Maybe<&2, Fl.Val>, n: Maybe<&2, Fl.Val>, +bs: Bs(), +gs: Fs(), -k: 
     case None{} None{}:
       {==}
 
-# the step of c on js, which is not wrong
+# c gives its value to the first of the frames js, and there is none
+def Is.last(c: Fl.Code, js: Fs()) -> Bool:
+  match c js:
+    case Fl.Code.ret{_} Nil{}:
+      True{}
+    case _ _:
+      False{}
+
+# then it is not wrong (b)
+def Last(t: Bool, b: Bool) -> Data:
+  match t:
+    case True{}:
+      F(b)
+    case False{}:
+      Unit
+
+def last.of(t: Bool, -b: Bool, h: F(b)) -> Last(t, b):
+  match t:
+    case True{}:
+      h
+    case False{}:
+      Unit{}
+
+# the step of c on js
 def Goes(+bs: Bs(), +c: Fl.Code, +e: Fl.Val, +js: Fs(), +gs: Fs()) -> Type:
-  M.F(M.Step.is_wrong(Fl.State.step(bs, Fl.State{c, e, js}))) -> {Fl.State.step(bs, Fl.State{c, e, On(js, gs)}) == Over(bs, Fl.State.step(bs, Fl.State{c, e, js}), gs) : Fl.Step}
+  Last(Is.last(c, js), Step.is_wrong(Fl.State.step(bs, Fl.State{c, e, js}))) -> {Fl.State.step(bs, Fl.State{c, e, On(js, gs)}) == Over(bs, Fl.State.step(bs, Fl.State{c, e, js}), gs) : Fl.Step}
 
 def act.over(o: Ac.Act, +e: Fl.Val, +bs: Bs(), +js: Fs(), +gs: Fs()) -> {Ac.Act.step(o, e, On(js, gs)) == Over(bs, Ac.Act.step(o, e, js), gs) : Fl.Step}:
   match o:
@@ -453,7 +486,7 @@ def ret.over(+bs: Bs(), +a: Fl.Atom, +e: Fl.Val, +js: Fs(), +gs: Fs()) -> {Fl.St
   with(Fl.Atom.val(e, a), bs, gs, v => Fl.Step.ret(bs, v, On(js, gs)), v => Fl.Step.ret(bs, v, js), +v => ret(bs, gs, v, js))
 
 # the last value of js is a term, since the step is not wrong
-def ret.last(b: Bool, +bs: Bs(), +a: Fl.Atom, +e: Fl.Val, +gs: Fs(), n: M.F(M.Step.is_wrong(Fl.State.step.if(b, bs, Fl.State{Fl.Code.ret{a}, e, Nil{}})))) ->
+def ret.last(b: Bool, +bs: Bs(), +a: Fl.Atom, +e: Fl.Val, +gs: Fs(), n: F(Step.is_wrong(Fl.State.step.if(b, bs, Fl.State{Fl.Code.ret{a}, e, Nil{}})))) ->
   {Fl.State.step.if(True{}, bs, Fl.State{Fl.Code.ret{a}, e, gs}) == Over(bs, Fl.State.step.if(b, bs, Fl.State{Fl.Code.ret{a}, e, Nil{}}), gs) : Fl.Step}:
   match b:
     case True{}:
@@ -543,7 +576,7 @@ def ends.not(-G: Type, n: Nat, +bs: Bs(), t: Fl.Step, +u: Fl.State, +z: {Rf.is_n
   K.ff(G, Equal.trans(Bool, False{}, Rf.is_next(t), True{}, Equal.sym(Bool, Rf.is_next(t), False{}, z),
     Equal.cong(Fl.Step, Bool, x => Rf.is_next(x), t, Fl.Step.next{u}, Equal.trans(Fl.Step, t, Fl.State.run(n, bs, t), Fl.Step.next{u}, Equal.sym(Fl.Step, Fl.State.run(n, bs, t), t, Rf.run.end(n, bs, t, z)), e))))
 
-def not.wrong(s: Fl.Step, +n: Nat, +bs: Bs(), +u: Fl.State, +e: {Fl.State.run(n, bs, s) == Fl.Step.next{u} : Fl.Step}) -> M.F(M.Step.is_wrong(s)):
+def not.wrong(s: Fl.Step, +n: Nat, +bs: Bs(), +u: Fl.State, +e: {Fl.State.run(n, bs, s) == Fl.Step.next{u} : Fl.Step}) -> F(Step.is_wrong(s)):
   match s:
     case Fl.Step.next{_}:
       {==}
@@ -552,7 +585,7 @@ def not.wrong(s: Fl.Step, +n: Nat, +bs: Bs(), +u: Fl.State, +e: {Fl.State.run(n,
     case Fl.Step.stuck{}:
       {==}
     case Fl.Step.wrong{}:
-      ends.not(M.F(True{}), n, bs, Fl.Step.wrong{}, u, {==}, e)
+      ends.not(F(True{}), n, bs, Fl.Step.wrong{}, u, {==}, e)
 
 # FACT: a run that comes to the state u from t comes to u from t on more frames
 def run(n: Nat, +bs: Bs(), t: Fl.Step, +gs: Fs(), +u: Fl.State, +e: {Fl.State.run(n, bs, t) == Fl.Step.next{u} : Fl.Step}) -> Comes(n, bs, t, gs, u):
@@ -561,7 +594,7 @@ def run(n: Nat, +bs: Bs(), t: Fl.Step, +gs: Fs(), +u: Fl.State, +e: {Fl.State.ru
       Equal.cong(Fl.Step, Fl.Step, x => Over(bs, x, gs), Fl.Step.next{s}, Fl.Step.next{u}, e)
     case 1n+(+m) Fl.Step.next{Fl.State{+c, +v, +js}}:
       +s = Fl.State.step(bs, Fl.State{c, v, js})
-      %Equal.sym(Fl.Step, Fl.State.step(bs, Fl.State{c, v, On(js, gs)}), Over(bs, s, gs), step(c, bs, v, js, gs, not.wrong(s, m, bs, u, e))) : {Fl.State.run(m, bs, _) == Over(bs, Fl.Step.next{u}, gs) : Fl.Step}
+      %Equal.sym(Fl.Step, Fl.State.step(bs, Fl.State{c, v, On(js, gs)}), Over(bs, s, gs), step(c, bs, v, js, gs)(last.of(Is.last(c, js), Step.is_wrong(s), not.wrong(s, m, bs, u, e)))) : {Fl.State.run(m, bs, _) == Over(bs, Fl.Step.next{u}, gs) : Fl.Step}
       run(m, bs, s, gs, u, e)
     case 0n Fl.Step.done{+v}:
       ends.not(Comes(0n, bs, Fl.Step.done{v}, gs, u), 0n, bs, Fl.Step.done{v}, u, {==}, e)
@@ -575,3 +608,112 @@ def run(n: Nat, +bs: Bs(), t: Fl.Step, +gs: Fs(), +u: Fl.State, +e: {Fl.State.ru
       ends.not(Comes(0n, bs, Fl.Step.wrong{}, gs, u), 0n, bs, Fl.Step.wrong{}, u, {==}, e)
     case 1n+(+m) Fl.Step.wrong{}:
       ends.not(Comes(1n+m, bs, Fl.Step.wrong{}, gs, u), 1n+m, bs, Fl.Step.wrong{}, u, {==}, e)
+
+# A frame below
+# -------------
+
+def If(b: Bool, X: Data, Y: Data) -> Data:
+  match b:
+    case True{}:
+      X
+    case False{}:
+      Y
+
+def Alt(-X: Data, -Y: Data) -> Data:
+  A.Ex(Bool, b => If(b, X, Y))
+
+# the frames of the step r are above the frames gs
+def Above(r: Fl.Step, +gs: Fs()) -> Data:
+  match r:
+    case Fl.Step.next{Fl.State{_, _, +js}}:
+      A.Ex(Fs(), top => {js == On(top, gs) : Fs()})
+    case Fl.Step.done{_}:
+      Empty
+    case Fl.Step.stuck{}:
+      Unit
+    case Fl.Step.wrong{}:
+      Unit
+
+# the step r gives a value to gs
+def Gets(+bs: Bs(), +r: Fl.Step, +gs: Fs()) -> Data:
+  A.Ex(Fl.Val, v => {r == Fl.Step.ret(bs, v, gs) : Fl.Step})
+
+# the step r gives a value to gs, or it stays above them
+def Splits(+bs: Bs(), +r: Fl.Step, +gs: Fs()) -> Data:
+  Alt(Gets(bs, r, gs), Above(r, gs))
+
+def over.splits(t: Fl.Step, +bs: Bs(), +gs: Fs()) -> Splits(bs, Over(bs, t, gs), gs):
+  match t:
+    case Fl.Step.next{Fl.State{+c, +e, +js}}:
+      (False{}, (js, {==}))
+    case Fl.Step.done{+v}:
+      (True{}, (v, {==}))
+    case Fl.Step.stuck{}:
+      (False{}, Unit{})
+    case Fl.Step.wrong{}:
+      (False{}, Unit{})
+
+def goes.splits(+bs: Bs(), +c: Fl.Code, +e: Fl.Val, +js: Fs(), +gs: Fs(), h: {Fl.State.step(bs, Fl.State{c, e, On(js, gs)}) == Over(bs, Fl.State.step(bs, Fl.State{c, e, js}), gs) : Fl.Step}) -> Splits(bs, Fl.State.step(bs, Fl.State{c, e, On(js, gs)}), gs):
+  %Equal.sym(Fl.Step, Fl.State.step(bs, Fl.State{c, e, On(js, gs)}), Over(bs, Fl.State.step(bs, Fl.State{c, e, js}), gs), h) : Splits(bs, _, gs)
+  over.splits(Fl.State.step(bs, Fl.State{c, e, js}), bs, gs)
+
+def last.splits(m: Maybe<&2, Fl.Val>, +bs: Bs(), +gs: Fs()) -> Splits(bs, Fl.Step.with(m, v => Fl.Step.ret(bs, v, gs)), gs):
+  match m:
+    case Some{+v}:
+      (True{}, (v, {==}))
+    case None{}:
+      (False{}, Unit{})
+
+# FACT
+def split(c: Fl.Code, +bs: Bs(), +e: Fl.Val, js: Fs(), +f: Fl.Frame, +fs: Fs()) -> Splits(bs, Fl.State.step(bs, Fl.State{c, e, On(js, Con{f, fs})}), Con{f, fs}):
+  match c js:
+    case Fl.Code.ret{+a} Nil{}:
+      last.splits(Fl.Atom.val(e, a), bs, Con{f, fs})
+    case Fl.Code.ret{+a} Con{+g, +more}:
+      goes.splits(bs, Fl.Code.ret{a}, e, Con{g, more}, Con{f, fs}, step(Fl.Code.ret{a}, bs, e, Con{g, more}, Con{f, fs})(Unit{}))
+    case Fl.Code.op{+x0, +x1} +js0:
+      goes.splits(bs, Fl.Code.op{x0, x1}, e, js0, Con{f, fs}, step(Fl.Code.op{x0, x1}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.open{+x0, +x1} +js0:
+      goes.splits(bs, Fl.Code.open{x0, x1}, e, js0, Con{f, fs}, step(Fl.Code.open{x0, x1}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.split{+x0, +x1, +x2} +js0:
+      goes.splits(bs, Fl.Code.split{x0, x1, x2}, e, js0, Con{f, fs}, step(Fl.Code.split{x0, x1, x2}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.unpair{+x0, +x1} +js0:
+      goes.splits(bs, Fl.Code.unpair{x0, x1}, e, js0, Con{f, fs}, step(Fl.Code.unpair{x0, x1}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.pair{+x0, +x1, +x2} +js0:
+      goes.splits(bs, Fl.Code.pair{x0, x1, x2}, e, js0, Con{f, fs}, step(Fl.Code.pair{x0, x1, x2}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.data{+x0, +x1} +js0:
+      goes.splits(bs, Fl.Code.data{x0, x1}, e, js0, Con{f, fs}, step(Fl.Code.data{x0, x1}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.rfl{+x0, +x1} +js0:
+      goes.splits(bs, Fl.Code.rfl{x0, x1}, e, js0, Con{f, fs}, step(Fl.Code.rfl{x0, x1}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.mat{+x0, +x1, +x2, +x3} +js0:
+      goes.splits(bs, Fl.Code.mat{x0, x1, x2, x3}, e, js0, Con{f, fs}, step(Fl.Code.mat{x0, x1, x2, x3}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.norm{+x0, +x1} +js0:
+      goes.splits(bs, Fl.Code.norm{x0, x1}, e, js0, Con{f, fs}, step(Fl.Code.norm{x0, x1}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.arm{+x0, +x1, +x2, +x3, +x4, +x5} +js0:
+      goes.splits(bs, Fl.Code.arm{x0, x1, x2, x3, x4, x5}, e, js0, Con{f, fs}, step(Fl.Code.arm{x0, x1, x2, x3, x4, x5}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.more{+x0, +x1, +x2} +js0:
+      goes.splits(bs, Fl.Code.more{x0, x1, x2}, e, js0, Con{f, fs}, step(Fl.Code.more{x0, x1, x2}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.num{+x0, +x1, +x2, +x3} +js0:
+      goes.splits(bs, Fl.Code.num{x0, x1, x2, x3}, e, js0, Con{f, fs}, step(Fl.Code.num{x0, x1, x2, x3}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.test{+x0, +x1, +x2, +x3, +x4} +js0:
+      goes.splits(bs, Fl.Code.test{x0, x1, x2, x3, x4}, e, js0, Con{f, fs}, step(Fl.Code.test{x0, x1, x2, x3, x4}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.len{+x0, +x1, +x2} +js0:
+      goes.splits(bs, Fl.Code.len{x0, x1, x2}, e, js0, Con{f, fs}, step(Fl.Code.len{x0, x1, x2}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.at{+x0, +x1, +x2, +x3, +x4} +js0:
+      goes.splits(bs, Fl.Code.at{x0, x1, x2, x3, x4}, e, js0, Con{f, fs}, step(Fl.Code.at{x0, x1, x2, x3, x4}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.put{+x0, +x1, +x2, +x3, +x4, +x5} +js0:
+      goes.splits(bs, Fl.Code.put{x0, x1, x2, x3, x4, x5}, e, js0, Con{f, fs}, step(Fl.Code.put{x0, x1, x2, x3, x4, x5}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.push{+x0, +x1, +x2} +js0:
+      goes.splits(bs, Fl.Code.push{x0, x1, x2}, e, js0, Con{f, fs}, step(Fl.Code.push{x0, x1, x2}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.eval{+x0} +js0:
+      goes.splits(bs, Fl.Code.eval{x0}, e, js0, Con{f, fs}, step(Fl.Code.eval{x0}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.app{+x0, +x1, +x2} +js0:
+      goes.splits(bs, Fl.Code.app{x0, x1, x2}, e, js0, Con{f, fs}, step(Fl.Code.app{x0, x1, x2}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.apply{+x0, +x1, +x2} +js0:
+      goes.splits(bs, Fl.Code.apply{x0, x1, x2}, e, js0, Con{f, fs}, step(Fl.Code.apply{x0, x1, x2}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.jump{+x0, +x1} +js0:
+      goes.splits(bs, Fl.Code.jump{x0, x1}, e, js0, Con{f, fs}, step(Fl.Code.jump{x0, x1}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.min{+x0, +x1} +js0:
+      goes.splits(bs, Fl.Code.min{x0, x1}, e, js0, Con{f, fs}, step(Fl.Code.min{x0, x1}, bs, e, js0, Con{f, fs})(Unit{}))
+    case Fl.Code.stuck{} +js0:
+      goes.splits(bs, Fl.Code.stuck{}, e, js0, Con{f, fs}, step(Fl.Code.stuck{}, bs, e, js0, Con{f, fs})(Unit{}))
