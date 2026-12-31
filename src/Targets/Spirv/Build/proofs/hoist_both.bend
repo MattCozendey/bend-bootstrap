@@ -1,7 +1,7 @@
 # frames in time: a run of the program with both versions of each block
 # =====================================================================
 #
-# Prog.hoist (hoist_spec.bend) keeps each block of a program p and adds the new ones. No block of p names a new one: a lane comes to one
+# ../group.bend keeps each block of a program p and adds the new ones (Obj.of.hoists). No block of p names a new one: a lane comes to one
 # only when it enters a block that has one of the kind Early.block, and only when it wants to (Go.early of ../../Machine/group.bend). So a
 # run has a choice in each step. Here is what such a run has to do with the run of p, for all choices.
 #
@@ -54,7 +54,7 @@ def Parts.enter(ps: List<&2, Fs.Part>, +go: Bool) -> List<&2, Fs.Part>:
     case Con{Fs.Part{h, +bs}, rest}:
       Con{Fs.Part{h, List.append(&2, Fl.Block, Home.enter(go, bs), Gb.Blocks.early(bs, H.Home.hoists(bs)))}, Parts.enter(rest, go)}
 
-# the blocks that a step finds. With go = False this is Prog.hoist(p)
+# the blocks that a step finds: those of p, and behind the ones of each home the new ones
 def New(p: Fs.Prog, +go: Bool) -> List<&2, Fl.Block>:
   match p:
     case Fs.Prog{st, ps}:
