@@ -4,7 +4,8 @@
 //
 //   1. `lake build`: each theorem of the Lean library checks, with no axiom but Lean's own
 //      (src/Bootstrap.lean's guard). README 2.1 to 2.3 and 2.5.
-//   2. src/Joining/scripts/Trusted.lean on the books of src/main.bend, src/server.bend and src/front.bend:
+//   2. src/Joining/scripts/Trusted.lean on the books of src/main.bend, src/server.bend, src/front.bend,
+//      src/coordinator.bend and src/pair.bend:
 //      the first holds the Bend versions that the theorems are about, exactly, and the programs of the
 //      others are made of its defs. README 2.2, 2.3 and 2.5.
 //      src/Solver/scripts/MissingWhole.lean does the same for the laws of the solver, and its program.
@@ -47,7 +48,7 @@ import {
 } from "node:fs";
 import { join, resolve } from "node:path";
 import { writeBooks } from "../src/Compiler/bench/books.ts";
-import { getMain, getPart } from "../src/Front/lower.ts";
+import { getMain, getPart, getReached } from "../src/Front/lower.ts";
 import {
   getArgs,
   getFileHash,
@@ -191,11 +192,15 @@ if (!isKept(book, origin)) {
 }
 run(getPart(join(REPO, "src/server.bend"), at("server.bendtt")));
 run(getPart(join(REPO, "src/front.bend"), at("front.bendtt")));
+run(getReached(join(REPO, "src/coordinator.bend"), at("coordinator.bendtt")));
+run(getReached(join(REPO, "src/pair.bend"), at("pair.bendtt")));
 run(
   getLake(["lean", "src/Joining/scripts/Trusted.lean", "--", "--tstack=4194304"], {
     BOOK: book,
     SERVER: at("server.bendtt"),
     FRONT: at("front.bendtt"),
+    COORDINATOR: at("coordinator.bendtt"),
+    PAIR: at("pair.bendtt"),
   }),
 );
 run(getPart(join(REPO, "src/Solver/Program/main.bend"), at("solver.bendtt")));
@@ -207,7 +212,7 @@ run(
 );
 run(getLake(["lean", "src/Joining/scripts/BendLaws.lean", "--", "--tstack=4194304"], { BOOK: book }));
 console.log(
-  "2. ok: main.bend's book holds the proven Bend versions exactly, and server.bend, front.bend and the solver's program are made of them",
+  "2. ok: main.bend's book holds the proven Bend versions exactly, and server.bend, front.bend, coordinator.bend, pair.bend and the solver's program are made of them",
 );
 
 run(getPart(join(REPO, "src/Targets/Wasm/Model/impl.bend"), at("wasm.bendtt")));

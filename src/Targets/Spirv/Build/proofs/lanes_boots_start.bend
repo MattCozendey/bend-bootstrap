@@ -54,6 +54,7 @@ import ./lanes_boots_pass.bend as Bp
 import ./lanes_epoch.bend as Le
 import ./lanes_idle_apart.bend as Ap
 import ../../Machine/proofs/reads.bend as Re
+import ../../Machine/proofs/spares.bend as Sp
 
 def Vs() -> Data:
   List<&2, U32>
@@ -126,12 +127,12 @@ def Pages(+two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +i: U32, -ask: Data) -> D
   Either<&2, &2, {Me.Read(bs, 0, i) == Me.Read(ds, 0, i) : Maybe<&2, U32>}, K.P2(ask, Sigma<&2, &2, U32, y => K.P2(S.Control.is(bs, 4, y), S.Control.is(ds, i, y))>)>
 
 def Said(+two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers) -> Data:
-  K.P2(Pages(two, bs, ds, 34, Either<&2, &2, S.Link.is(bs, two, G.At.asks(), 1), S.Link.is(bs, two, G.At.short(), 2)>), K.P2(Pages(two, bs, ds, 38, S.Link.is(bs, two, G.At.asks(), 2)),
-    K.P2(S.Link.is(ds, two, G.At.asks(), 0), Sigma<&2, &2, U32, s2 => K.P2(S.Link.is(ds, two, G.At.short(), s2), {U32.is_eq(s2, 2) == False{} : Bool})>)))
+  K.P2({Me.Read(bs, 0, 4) == Me.Read(ds, 0, 4) : Maybe<&2, U32>}, K.P2(Pages(two, bs, ds, 34, Either<&2, &2, S.Link.is(bs, two, G.At.asks(), 1), S.Link.is(bs, two, G.At.short(), 2)>), K.P2(Pages(two, bs, ds, 38, S.Link.is(bs, two, G.At.asks(), 2)),
+    K.P2(S.Link.is(ds, two, G.At.asks(), 0), Sigma<&2, &2, U32, s2 => K.P2(S.Link.is(ds, two, G.At.short(), s2), {U32.is_eq(s2, 2) == False{} : Bool})>))))
 
 # the lane has no registers yet, or its frames begin at 8192: then the lists of the watched frames are empty, and the spare word is that of the mode none
 def Watched(+bs: Mm.Buffers, +ds: Mm.Buffers) -> Data:
-  Either<&2, &2, S.Control.is(bs, G.Reg.start(), 0), K.P2(S.Control.is(ds, 54, 8192), K.P2({Me.Read(ds, 1, 128) == Some{0} : Maybe<&2, U32>}, {Me.Read(ds, 1, 2046) == Some{24} : Maybe<&2, U32>}))>
+  Either<&2, &2, S.Control.is(bs, G.Reg.start(), 0), K.P2(K.P2(S.Control.is(bs, 54, 8192), S.Control.is(ds, 54, 8192)), K.P2({Me.Read(ds, 1, 128) == Some{0} : Maybe<&2, U32>}, {Me.Read(ds, 1, 2046) == Some{24} : Maybe<&2, U32>}))>
 
 # lv: in the mode new it looks for frames once there are registers. wa: the frame that it watches, or none
 def Late(+q: Bool, +lv: U32, +wa: U32) -> Data:
@@ -140,7 +141,7 @@ def Late(+q: Bool, +lv: U32, +wa: U32) -> Data:
 # WHAT THE START GIVES. i, j: a word that is as it was
 def Out(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +vs: Vs(), +bs: Mm.Buffers, +i: U32, +j: U32) -> Data:
   Sigma<&2, &2, Vs(), ws => Sigma<&2, &2, Mm.Buffers, ds => Sigma<&2, &2, U32, sf => Sigma<&2, &2, U32, rf => Sigma<&2, &2, U32, lv => Sigma<&2, &2, U32, wa =>
-    K.P2({First(vs, bs) == Some{Me.St{ws, ds}} : Mst()}, K.P2(L.Room(ws), K.P2(L.Has.all(V.Un(De.Ready(two, b, q, tn, w, 0, 0, 0, pc, kp, ax, sp, ac, sf, rf, lv, wa), RS(two)), ws), K.P2(Late(q, lv, wa), K.P2(Watched(bs, ds), K.P2(Said(two, bs, ds), C.Kept(bs, ds, i, j)))))))>>>>>>
+    K.P2({First(vs, bs) == Some{Me.St{ws, ds}} : Mst()}, K.P2(L.Room(ws), K.P2(L.Has.all(V.Un(De.Ready(two, b, q, tn, w, 0, 0, 0, pc, kp, ax, sp, ac, sf, rf, lv, wa), RS(two)), ws), K.P2(Late(q, lv, wa), K.P2(Watched(bs, ds), K.P2(Said(two, bs, ds), K.P2(C.Kept(bs, ds, i, j), {Mm.Buffers.at(ds, 3) == Mm.Buffers.at(bs, 3) : Maybe<&2, Mm.Buffer>})))))))>>>>>>
 
 def first.is(+vs: Vs(), +bs: Mm.Buffers, +us: Vs(), +ws: Vs(), +ds: Mm.Buffers, +e: {T.Code(G.Group.start(), 0, vs, bs) == Some{Me.St{us, bs}} : Mst()}, +g: {Me.Code.run(Re.Loop(), 0, 0, 0, us, bs) == Some{Me.St{ws, ds}} : Mst()}) -> {First(vs, bs) == Some{Me.St{ws, ds}} : Mst()}:
   %Equal.sym(Mst(), T.Code(G.Group.start(), 0, vs, bs), Some{Me.St{us, bs}}, e) : {Me.St.then(_, ws => cs => Me.Code.run(Re.Loop(), 0, 0, 0, ws, cs)) == Some{Me.St{ws, ds}} : Mst()}
@@ -260,9 +261,9 @@ def said(+two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +k: Yo.Ask, +hr: U32, +al:
     case Tuple{+w1, Tuple{+w2, Tuple{+w3, Tuple{+w4, Tuple{+w5, _}}}}} Tuple{+d1, Tuple{+d2, Tuple{+d3, Tuple{+d4, Tuple{+d5, _}}}}}:
       +h4 = reg.of(two, 4, hr, bs, w1)
       +hk = link.back(two, G.At.asks(), Yo.Ask.num(k), bs, w4)
-      (said.memory(two, bs, ds, Yo.Ask.num(k), hr, al, sh, a2, h4, reg.of(two, 34, al, bs, w2), hk, link.back(two, G.At.short(), sh, bs, w5), reg.of(two, 34, a2, ds, d2), first.way(k, hr, al, sh, a2, h)),
+      (stays(bs, ds, 4, hr, hr, {==}, h4, reg.of(two, 4, hr, ds, d1)), (said.memory(two, bs, ds, Yo.Ask.num(k), hr, al, sh, a2, h4, reg.of(two, 34, al, bs, w2), hk, link.back(two, G.At.short(), sh, bs, w5), reg.of(two, 34, a2, ds, d2), first.way(k, hr, al, sh, a2, h)),
         (said.flat(two, bs, ds, Yo.Ask.num(k), hr, tw, Bh.Two(k, hr, tw), h4, reg.of(two, 38, tw, bs, w3), hk, reg.of(two, 38, Bh.Two(k, hr, tw), ds, d3), asked.flat(k, hr, tw)),
-          (link.back(two, G.At.asks(), 0, ds, d4), (s2, (link.back(two, G.At.short(), s2, ds, d5), ns)))))
+          (link.back(two, G.At.asks(), 0, ds, d4), (s2, (link.back(two, G.At.short(), s2, ds, d5), ns))))))
 
 def off.fits(+two: Nat, +q: U32, +fs: Bw.Fits(Sl.Slice.size(two)), +hq: {U32.is_lt(q, 128) == True{} : Bool}) -> Bw.Fits(Ap.Off(two, 1n, q)):
   +x = Ap.Off(two, 1n, q)
@@ -280,13 +281,19 @@ def heard(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32, +rd: U32, 
             (cell(two, 1n, G.At.asks(), 0, cs, ds, {==}, to.ds(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, us, bs, cs, k, hr, al, tw, sh, sa, wb, ep, x, o, ws, ds, Ap.Off(two, 1n, G.At.asks()), fi, ru, hb, aw, ce, cq, oq, fs, hf, sm, run, e, me, off.fits(two, G.At.asks(), fs, {==}), {==}), c4),
               (cell(two, 1n, G.At.short(), s2, cs, ds, {==}, to.ds(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, us, bs, cs, k, hr, al, tw, sh, sa, wb, ep, x, o, ws, ds, Ap.Off(two, 1n, G.At.short()), fi, ru, hb, aw, ce, cq, oq, fs, hf, sm, run, e, me, off.fits(two, G.At.short(), fs, {==}), {==}), c5), Unit{})))))
 
-def watched(+sa: U32, +bs: Mm.Buffers, +cs: Mm.Buffers, +ds: Mm.Buffers, +hs: S.Control.is(bs, G.Reg.start(), sa),
+def watched(+two: Nat, +sa: U32, +x: U32, +o: U32, +bs: Mm.Buffers, +cs: Mm.Buffers, +ds: Mm.Buffers, +hs: S.Control.is(bs, G.Reg.start(), sa), me: Either<&2, &2, {sa == 0 : U32}, K.P2({U32.is_ne(sa, 0) == True{} : Bool}, K.P2({Me.Read(bs, 2, 0) == Some{x} : Maybe<&2, U32>}, V.All(To.Words(0n, 0, o, A.Num{0}, A.Num{0}), Bw.Tops(two), 0, bs)))>,
   h: Either<&2, &2, K.P2({sa == 0 : U32}, {ds == cs : Mm.Buffers}), K.P2({Me.Read(ds, 0, 54) == Some{8192} : Maybe<&2, U32>}, K.P2({Me.Read(ds, 1, 128) == Some{0} : Maybe<&2, U32>}, {Me.Read(ds, 1, 2046) == Some{24} : Maybe<&2, U32>}))>) -> Watched(bs, ds):
-  match h:
-    case Inl{Tuple{+e, _}}:
+  match me h:
+    case Inl{+e} _:
       Inl{nows(bs, G.Reg.start(), sa, 0, e, hs)}
-    case Inr{+g}:
-      Inr{g}
+    case Inr{_} Inl{Tuple{+e, _}}:
+      Inl{nows(bs, G.Reg.start(), sa, 0, e, hs)}
+    case Inr{Tuple{_, Tuple{_, Tuple{Tuple{+m0, _}, _}}}} Inr{Tuple{+g0, +g}}:
+      Inr{((m0, g0), g)}
+
+# no part of it writes to the program
+def program(+vs: Vs(), +us: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +run: {T.Code(G.Owner.start(), 0, vs, bs) == Some{Me.St{us, cs}} : Mst()}, +e: {T.Code(Dt.Rest(), 0, us, cs) == Some{Me.St{ws, ds}} : Mst()}) -> {Mm.Buffers.at(ds, 3) == Mm.Buffers.at(bs, 3) : Maybe<&2, Mm.Buffer>}:
+  Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(ds, 3), Mm.Buffers.at(cs, 3), Mm.Buffers.at(bs, 3), Sp.spares(Dt.Rest(), 3, {==})(0)(us)(cs)(ws)(ds)(e), Sp.spares(G.Owner.start(), 3, {==})(0)(vs)(bs)(us)(cs)(run))
 
 def out.of(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32, +rd: U32, +cl: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +f: U32, +r0: U32, +p0: U32, +r1: U32, +p1: U32, +r2: U32, +p2: U32, +r3: U32, +p3: U32, +r4: U32, +p4: U32, +r5: U32, +p5: U32, +r6: U32, +p6: U32, +r7: U32, +p7: U32, +vs: Vs(), +bs: Mm.Buffers, +k: Yo.Ask, +hr: U32, +al: U32, +tw: U32, +sh: U32, +sa: U32, +wb: U32, +ep: U32, +x: U32, +o: U32, +i: U32, +j: U32, +e0: {T.Code(G.Group.start(), 0, vs, bs) == Some{Me.St{L.Puts(V.Un(De.Sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), RS(two)), vs), bs}} : Mst()}, +fi: A.Areas.fine(RS(two)), +ru: L.Room(L.Puts(V.Un(De.Sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), RS(two)), vs)), +hb: L.Has.all(V.Un(De.Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), RS(two)), L.Puts(V.Un(De.Sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), RS(two)), vs)), +aw: V.All(Bh.Words(hr, al, tw, Yo.Ask.num(k), sh), RS(two), 0, bs),
   +ce: V.All(Con{V.Cell{0n, G.Reg.start(), A.Num{sa}}, D.Words(r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7)}, RS(two), 0, bs), +cq: V.All(Bg2.Brd(b, wb, ep), RS(two), 0, bs), +oq: Either<&2, &2, {Bg.Same(wb, ep) == False{} : Bool}, {U32.and(wb, 29) == 0 : U32}>, +fs: Bw.Fits(Sl.Slice.size(two)), +hf: {Me.Read(bs, 0, Dt.Said(Y.Halves(two), G.At.free.said(), b)) == Some{f} : Maybe<&2, U32>}, +sm: Sw.Small(two), +me: Either<&2, &2, {sa == 0 : U32}, K.P2({U32.is_ne(sa, 0) == True{} : Bool}, K.P2({Me.Read(bs, 2, 0) == Some{x} : Maybe<&2, U32>}, V.All(To.Words(0n, 0, o, A.Num{0}, A.Num{0}), Bw.Tops(two), 0, bs)))>, +mi: R.Miss(Bh.Words(hr, al, tw, Yo.Ask.num(k), sh), RS(two), 0, i, j), +mj: De.Memory(two, sa, x, o, bs, i, j),
@@ -294,9 +301,9 @@ def out.of(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32, +rd: U32,
   match h:
     case Tuple{+cs, Tuple{+a2, Tuple{+s2, Tuple{+run, Tuple{+ep2, Tuple{+aw2, Tuple{Tuple{+ns, +w2}, Tuple{+ws, Tuple{+ds, Tuple{+sf, Tuple{+rf, Tuple{+lv, Tuple{+wa, Tuple{+e, Tuple{+rw, Tuple{+hw, Tuple{+late, Tuple{+wt, _}}}}}}}}}}}}}}}}}}:
       +us = {L.Puts(V.Un(De.Sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), RS(two)), vs) : Vs()}
-      (ws, (ds, (sf, (rf, (lv, (wa, (first.is(vs, bs, us, ws, ds, e0, Equal.trans(Mst(), T.Code(G.Group.pass(), 0, us, bs), T.Code(Dt.Rest(), 0, L.Puts(V.Un(De.Heard.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), RS(two)), us), cs), Some{Me.St{ws, ds}}, ep2, e)), (rw, (hw, (late, (watched(sa, bs, cs, ds, start.reg(two, sa, bs, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, ce), wt),
+      (ws, (ds, (sf, (rf, (lv, (wa, (first.is(vs, bs, us, ws, ds, e0, Equal.trans(Mst(), T.Code(G.Group.pass(), 0, us, bs), T.Code(Dt.Rest(), 0, L.Puts(V.Un(De.Heard.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), RS(two)), us), cs), Some{Me.St{ws, ds}}, ep2, e)), (rw, (hw, (late, (watched(two, sa, x, o, bs, cs, ds, start.reg(two, sa, bs, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, ce), me, wt),
         (said(two, bs, ds, k, hr, al, tw, sh, a2, s2, aw, heard(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, us, bs, cs, k, hr, al, tw, sh, sa, wb, ep, x, o, ws, ds, a2, s2, fi, ru, hb, aw, ce, cq, oq, fs, hf, sm, run, e, me, aw2), ns, w2),
-          Bg2.pass.kept(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, us, bs, cs, k, hr, al, tw, sh, sa, wb, ep, x, o, ws, ds, i, j, fi, ru, hb, aw, ce, cq, oq, fs, hf, sm, run, e, mi, mj)))))))))))))
+          (Bg2.pass.kept(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, us, bs, cs, k, hr, al, tw, sh, sa, wb, ep, x, o, ws, ds, i, j, fi, ru, hb, aw, ce, cq, oq, fs, hf, sm, run, e, mi, mj), program(L.Puts(V.Un(De.Met.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), RS(two)), us), L.Puts(V.Un(De.Heard.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), RS(two)), us), bs, cs, ws, ds, run, e))))))))))))))
 
 # LEMMA. The start and the first pass. i, j: a word that is as it was
 def start(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, v: Vals, +vs: Vs(), +bs: Mm.Buffers, +i: U32, +j: U32, +code: {Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}, +sm: Sw.Small(two), +fs: Bw.Fits(Sl.Slice.size(two)), +r: L.Room(vs), +ha: L.Has.all(V.Un(De.Before(two, b, q, tn, w, 0, 0, 0, pc, kp, ax, sp, ac), RS(two)), vs),
@@ -310,3 +317,25 @@ def start(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, 
       +mj = mem.at(two, sa, x, o, bs, i, j, sm, fs, start.reg(two, sa, bs, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, ce), t, me)
       out.of(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, vs, bs, k, hr, al, tw, sh, sa, wb, ep, x, o, i, j, De.starts(vs, two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, bs, code, fi, r, ha, wd, he), fi, ru, hb, aw, ce, cq, oq, fs, hf, sm, me, heard.miss(two, i, j, hr, al, tw, Yo.Ask.num(k), sh, fs, p), mj,
         Bg2.begun(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, us, bs, k, hr, al, tw, sh, sa, wb, ep, x, o, i, j, fi, ru, hb, aw, ce, cq, oq, fs, hf, sm, mj))
+
+# The loop goes on from there
+# ---------------------------
+
+def Finish(+m: Nat, +ws: Vs(), +cs: Mm.Buffers) -> Mst():
+  Il.Finish(m, 0, ws, cs)
+
+def finish.step(+m: Nat, +us: Vs(), +bs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +r: S.Vars.has(us, Ma.Run(), 1), +e: {Me.Code.run(Re.Loop(), 0, 0, 0, us, bs) == Some{Me.St{ws, ds}} : Mst()}) -> {Finish(1n+m, us, bs) == Finish(m, ws, ds) : Mst()}:
+  Equal.cong(Mst(), Mst(), x => Me.St.then(x, a => b => Me.Code.run(Il.Close(), 0, 0, 0, a, b)), Bp.Loop(1n+m, us, bs), Bp.Loop(m, ws, ds), Bp.step(m, us, bs, ws, ds, r, e))
+
+def begins.of(+m: Nat, +vs: Vs(), +bs: Mm.Buffers, +us: Vs(), +ws: Vs(), +ds: Mm.Buffers, +e0: {T.Code(G.Group.start(), 0, vs, bs) == Some{Me.St{us, bs}} : Mst()}, +r: S.Vars.has(us, Ma.Run(), 1), +e: {First(vs, bs) == Some{Me.St{ws, ds}} : Mst()}) -> {Me.St.then(T.Code(G.Group.start(), 0, vs, bs), a => b => Finish(1n+m, a, b)) == Finish(m, ws, ds) : Mst()}:
+  +e1 = {(%e0 : {Me.St.then(_, a => b => Me.Code.run(Re.Loop(), 0, 0, 0, a, b)) == Some{Me.St{ws, ds}} : Mst()}; e) : {Me.Code.run(Re.Loop(), 0, 0, 0, us, bs) == Some{Me.St{ws, ds}} : Mst()}}
+  %Equal.sym(Mst(), T.Code(G.Group.start(), 0, vs, bs), Some{Me.St{us, bs}}, e0) : {Me.St.then(_, a => b => Finish(1n+m, a, b)) == Finish(m, ws, ds) : Mst()}
+  finish.step(m, us, bs, ws, ds, r, e1)
+
+# LEMMA. The run from the start on, with one pass less
+def begins(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, v: Vals, +m: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +code: {Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}, +sm: Sw.Small(two), +r: L.Room(vs), +ha: L.Has.all(V.Un(De.Before(two, b, q, tn, w, 0, 0, 0, pc, kp, ax, sp, ac), RS(two)), vs), +e: {First(vs, bs) == Some{Me.St{ws, ds}} : Mst()}, h: Given(two, b, q, tn, w, pc, kp, ax, sp, ac, v, bs)) ->
+  {Me.St.then(T.Code(G.Group.start(), 0, vs, bs), a => b => Finish(1n+m, a, b)) == Finish(m, ws, ds) : Mst()}:
+  match v h:
+    case Vals{+se, +rd, +cl, +f, +r0, +p0, +r1, +p1, +r2, +p2, +r3, +p3, +r4, +p4, +r5, +p5, +r6, +p6, +r7, +p7, +k, +hr, +al, +tw, +sh, +sa, +wb, +ep, +x, +o} Tuple{+wd, Tuple{+he, _}}:
+      +us = {L.Puts(V.Un(De.Sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), RS(two)), vs) : Vs()}
+      begins.of(m, vs, bs, us, ws, ds, De.starts(vs, two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, bs, code, Ln.fine(two, sm), r, ha, wd, he), V.known(De.Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), us, Ma.Run(), A.Num{1}, RS(two), De.began(vs, two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, r, ha), {==}), e)

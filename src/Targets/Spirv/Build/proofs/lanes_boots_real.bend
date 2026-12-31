@@ -32,6 +32,7 @@ import ./lanes_now.bend as N
 import ./lanes_jumps_real.bend as Jr
 import ./lanes_real_offer.bend as Lo
 import ./lanes_boots.bend as B
+import ../../Link/proofs/rel.bend as Lr
 import ./lanes_boots_act.bend as A
 import ./lanes_boots_host.bend as H
 
@@ -154,42 +155,37 @@ def link(+l: Nat, +c: Nat, +x: U32, +hl: Gc.Le(1n+l, 64n), +hc: Yes(Nat.is_lt(c,
 def Low(+l: Nat) -> Data:
   Gc.Le(1n+l, 64n)
 
-def Rested(+l: Nat) -> Data:
-  Sigma<&2, &2, Mm.Buffers, v => Gc.And(Gc.And(S.View.of(Bs(), l, Two(), v), A.Right(v)), Gc.Alt(Gc.And(Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, Two(), G.At.epoch(), x), S.Yes(U32.is_lt(x, 1)))>, A.Made(v, Two(), 1)), Gc.And(S.Link.is(v, Two(), G.At.epoch(), 1), A.Rests(v, Two(), 1))))>
+def Names() -> Lr.Nums:
+  N.Prog.nums(Lo.Prog())
 
-def Zs(ps: List<&2, Nat>, +l: Nat) -> Bool:
+# the words of the lane l that the machine keeps at 0
+def Nulls(ps: List<&2, Nat>, +l: Nat) -> Bool:
   match ps:
     case Nil{}:
       True{}
-    case Con{p, rest}:
-      Bool.and(Is(U32.add(Start(l), Gr.U(p)), 0), Zs(rest, l))
+    case Con{+p, rest}:
+      (Nat.is_lt(p, 3392n) && Is(U32.add(Start(l), Gr.U(p)), 0)) && Nulls(rest, l)
 
-# they are words of a slice
-def In(ps: List<&2, Nat>) -> Bool:
-  match ps:
-    case Nil{}:
-      True{}
-    case Con{p, rest}:
-      Bool.and(Nat.is_lt(p, 3392n), In(rest))
-
-def zs(ps: List<&2, Nat>, +l: Nat, +hl: Low(l), +hp: Yes(In(ps)), +h: Yes(Zs(ps, l))) -> A.Zeros(ps, V(l)):
+def nulls(ps: List<&2, Nat>, +l: Nat, +hl: Low(l), +h: Yes(Nulls(ps, l))) -> A.Zeros(ps, V(l)):
   match ps:
     case Nil{}:
       Unit{}
     case Con{+p, +rest}:
-      +a = Is(U32.add(Start(l), Gr.U(p)), 0)
-      (at(l, p, 0, hl, K.and.l(Nat.is_lt(p, 3392n), In(rest), hp), K.and.l(a, Zs(rest, l), h)), zs(rest, l, hl, K.and.r(Nat.is_lt(p, 3392n), In(rest), hp), K.and.r(a, Zs(rest, l), h)))
+      +a = K.and.l(Nat.is_lt(p, 3392n) && Is(U32.add(Start(l), Gr.U(p)), 0), Nulls(rest, l), h)
+      ((%Equal.sym(U32, U32.from_nat(p), Gr.U(p), Nm.u32.from(p)) : {Me.Read(V(l), 0, _) == Some{0} : Maybe<&2, U32>}; at(l, p, 0, hl, K.and.l(Nat.is_lt(p, 3392n), Is(U32.add(Start(l), Gr.U(p)), 0), a), K.and.r(Nat.is_lt(p, 3392n), Is(U32.add(Start(l), Gr.U(p)), 0), a))), nulls(rest, l, hl, K.and.r(Nat.is_lt(p, 3392n) && Is(U32.add(Start(l), Gr.U(p)), 0), Nulls(rest, l), h)))
 
-# the status of the lane is 0, and so are the high halves of its registers
+def blank(+l: Nat, +hl: Low(l), +h: Yes(Nulls(A.Halves(), l))) -> A.Blank(Names(), V(l)):
+  A.blank.zero(Names(), V(l), nulls(A.Halves(), l, hl, h))
+
+def Rested(+l: Nat) -> Data:
+  Sigma<&2, &2, Mm.Buffers, v => Gc.And(Gc.And(S.View.of(Bs(), l, Two(), v), A.Sound(Names(), v)), Gc.Alt(Gc.And(Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, Two(), G.At.epoch(), x), S.Yes(U32.is_lt(x, 1)))>, A.Made(v, Two(), 1)), Gc.And(S.Link.is(v, Two(), G.At.epoch(), 1), A.Rests(v, Two(), 1))))>
+
+# the status of the lane is 0, and those words
 def Zero(+l: Nat) -> Bool:
-  Zs(Con{0n, Con{30n, Con{31n, A.Halves()}}}, l)
+  Is(U32.add(Start(l), Gr.U(0n)), 0) && Nulls(A.Halves(), l)
 
-def calm.of(+l: Nat, h: A.Zeros(Con{0n, Con{30n, Con{31n, A.Halves()}}}, V(l))) -> A.Right(V(l)):
-  (a, (b, (c, r))) = h
-  ((0, (a, {==})), ((0, (0, (b, c))), r))
-
-def calm(+l: Nat, +hl: Low(l), +h: Yes(Zero(l))) -> A.Right(V(l)):
-  calm.of(l, zs(Con{0n, Con{30n, Con{31n, A.Halves()}}}, l, hl, {==}, h))
+def calm(+l: Nat, +hl: Low(l), +h: Yes(Zero(l))) -> A.Sound(Names(), V(l)):
+  ((0, (at(l, 0n, 0, hl, {==}, K.and.l(Is(U32.add(Start(l), Gr.U(0n)), 0), Nulls(A.Halves(), l), h)), {==})), blank(l, hl, K.and.r(Is(U32.add(Start(l), Gr.U(0n)), 0), Nulls(A.Halves(), l), h)))
 
 # a lane of the last dispatch. m: the word 86
 def young(+l: Nat, +m: U32, +hl: Low(l), hs: Yes(Zero(l)), a: Yes(T(l, 47n, 1)), b: Yes(T(l, 104n, 0)), c: Yes(T(l, 17n, 0)), c4: Yes(T(l, 44n, 0)), c5: Yes(T(l, 45n, 0)), d: Yes(T(l, 86n, m)), e: S.Yes(U32.is_lt(m, 2)), f: Yes(T(l, 87n, 0))) -> Rested(l):
@@ -214,7 +210,7 @@ def old(+l: Nat, +h0: Yes(Old(l) && Zero(l))) -> Rested(l):
   (V(l), ((view(l, hl), calm(l, hl, K.and.r(Old(l), Zero(l), h0))), Inl{((0, (link(l, 47n, 0, hl, {==}, K.and.l(T(l, 47n, 0), T(l, 86n, 0) && (T(l, 48n, 0) && Is(U32.add(3264, U32.add(90, S.Class(l))), 1)), h1)), {==})),
     (0, (link(l, 86n, 0, hl, {==}, K.and.l(T(l, 86n, 0), T(l, 48n, 0) && Is(U32.add(3264, U32.add(90, S.Class(l))), 1), h2)), {==})))}))
 
-def quiet(n: Nat, +h: Yes(Olds(n))) -> A.Quiet(Nat.add(n, 7n), Two(), 1, Bs()):
+def quiet(n: Nat, +h: Yes(Olds(n))) -> A.Quiet(Nat.add(n, 7n), Names(), Two(), 1, Bs()):
   match n:
     case 0n:
       (young(7n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(6n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(5n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(4n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}),

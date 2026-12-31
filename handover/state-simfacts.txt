@@ -1,0 +1,20 @@
+Track simfacts, the lanes part: Turn.law of Boots (src/Targets/Spirv/Build/proofs/lanes_boots.bend). State of 2026-12-31, 20:40 UTC. The pair part is in trusted-pair.txt: its Lean text waits for the very end.
+Each number is of a small book of the file alone; no whole book was judged; no file is in src/main.bend yet.
+
+WHAT GIVES THE LAW. Build/proofs/lanes_boots_turn.bend, `turn` (6405 of 6405): Turn.law from
+  First.law   lane 0 goes some steps of its Road, or the call comes            open, see below
+  Apart.law   what the lanes touch, for lanes without work and for lane 0      open
+  Word.law    no lane writes the word 1 of control                              open; lanes_boots_deal.bend of lanesorder has what it needs
+  Over.law    what the end of the state of all lanes is for the host           open; waits for a clause of lanescells
+  and M.Lane.laws, M.Rest.laws, M.Close.law of lanes_main.bend.
+Idle.law and Quiet.law are proven (lanes_idle_law 4564, lanes_idle_quiet 3801); N.Question.now for this case too (lanes_boots_question 1914).
+
+First.law, IN FOUR PARTS
+  1 The start. PROVEN: `opened` of lanes_boots_first.bend (2822 of 2822). From the words of Boots(True) and M.Fits: M.Run is the loop from the first turn on, there At of lanes_boots_loop.bend holds, and what the lane sees is Near of what
+    the last dispatch and the host left. Its parts: lanes_boots_run (the shader up to Group.start, 1536), lanes_boots_opens and _given (each word that the start reads is there, 1056 and 774), lanes_boots_start (start and first pass, 2136),
+    lanes_boots_near (which words change, 2304), lanes_boots_at (the variables, 826).
+  2 The turns. PROVEN: `turns` of lanes_boots_loop.bend (2380 of 2380): the run ends with a shorter Road, or the lane is at the call.
+  3 The end after a shorter Road: Group.end for lane 0 without entries gives B.Mid. OPEN. The pieces of simrow are for any lane: Front, Rep and Report (lanes_end_report), Seven (lanes_end_own), Owner.end (lanes_end_first, lanes_owner).
+  4 The call. OPEN. From B.Arrives the state of the first lane at Call.start in the form of lanes_lane.bend, then its turns that are left.
+
+HOW THE FILES WERE MADE. The long lists of words were written by small scripts that are not in the repository. The proofs are the files themselves; change them by hand or anew.

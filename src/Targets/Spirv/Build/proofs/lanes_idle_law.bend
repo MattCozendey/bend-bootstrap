@@ -77,6 +77,7 @@ import ../../../../Compiler/Runtime/proofs/gc_steps.bend as Up
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/banks_steps_text.bend as Bs
 import ./lanes_boards.bend as Bo
+import ../../Link/proofs/rel.bend as Lr
 import ./lanes_boots_act.bend as Ac
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Shared/proofs/order_inc.bend as Oi
@@ -121,20 +122,20 @@ def bit.back(+r: U32, +h: S.Yes(U32.is_lt(r, 2))) -> {r == Me.Bit(Bool.not(Bool.
 # Which lane it is
 # ----------------
 
-def pick.if(c: Bool, +p: Nat, +l: Nat, +two: Nat, +e: U32, +bs: Mm.Buffers, +ec: {Nat.is_eq(l, p) == c : Bool}, a: Mi.Lane(bs, two, e, 1n+p), h: Li.Le(1n+l, 1n+p), next: Li.Le(1n+l, p) -> Mi.Lane(bs, two, e, 1n+l)) -> Mi.Lane(bs, two, e, 1n+l):
+def pick.if(c: Bool, +nn: Lr.Nums, +p: Nat, +l: Nat, +two: Nat, +e: U32, +bs: Mm.Buffers, +ec: {Nat.is_eq(l, p) == c : Bool}, a: Mi.Lane(nn, bs, two, e, 1n+p), h: Li.Le(1n+l, 1n+p), next: Li.Le(1n+l, p) -> Mi.Lane(nn, bs, two, e, 1n+l)) -> Mi.Lane(nn, bs, two, e, 1n+l):
   match c:
     case True{}:
-      %Equal.sym(Nat, l, p, K.eq.nat(l, p, ec)) : Mi.Lane(bs, two, e, 1n+_)
+      %Equal.sym(Nat, l, p, K.eq.nat(l, p, ec)) : Mi.Lane(nn, bs, two, e, 1n+_)
       a
     case False{}:
       next(K.lt.le(l, p, K.lt.before(l, p, K.le.lt(l, 1n+p, h), ec)))
 
-def pick(k: Nat, +l: Nat, +two: Nat, +e: U32, +bs: Mm.Buffers, a: Ac.Quiet(k, two, e, bs), h: Li.Le(1n+l, k)) -> Mi.Lane(bs, two, e, 1n+l):
+def pick(k: Nat, +nn: Lr.Nums, +l: Nat, +two: Nat, +e: U32, +bs: Mm.Buffers, a: Ac.Quiet(k, nn, two, e, bs), h: Li.Le(1n+l, k)) -> Mi.Lane(nn, bs, two, e, 1n+l):
   match k a:
     case 0n _:
-      K.ff(Mi.Lane(bs, two, e, 1n+l), h)
+      K.ff(Mi.Lane(nn, bs, two, e, 1n+l), h)
     case 1n+(+p) Tuple{+x, +more}:
-      pick.if(Nat.is_eq(l, p), p, l, two, e, bs, {==}, x, h, g => pick(p, l, two, e, bs, more, g))
+      pick.if(Nat.is_eq(l, p), nn, p, l, two, e, bs, {==}, x, h, g => pick(p, nn, l, two, e, bs, more, g))
 
 # what the lane needs of its own words
 def Own(+bs: Mm.Buffers, +two: Nat, +l: Nat, +e: U32) -> Data:
@@ -154,13 +155,13 @@ def own.of(+bs: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +f: Sc.Yes(Nu.fi
     case Inr{Tuple{+k, Tuple{+f0, Tuple{+a, Tuple{+b, +m}}}}}:
       (Sa.rests(bs, two, l, v, f, vw, e, hr, Inr{(k, (f0, (a, (b, m))))}), made(bs, two, l, v, f, vw, e, m))
 
-def own(+bs: Mm.Buffers, +two: Nat, +l: Nat, +e: U32, +f: Sc.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), h: Mi.Lane(bs, two, e, l)) -> Own(bs, two, l, e):
+def own(+nn: Lr.Nums, +bs: Mm.Buffers, +two: Nat, +l: Nat, +e: U32, +f: Sc.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), h: Mi.Lane(nn, bs, two, e, l)) -> Own(bs, two, l, e):
   match h:
-    case Tuple{+v, Tuple{Tuple{+vw, +hr}, +a}}:
+    case Tuple{+v, Tuple{Tuple{+vw, Tuple{+hr, _}}, +a}}:
       own.of(bs, two, l, v, f, vw, e, hr, a)
 
 # it has a view after its run too
-def view(+bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +e: U32, +sm: Sw.Small(two), +sz: {Wr.Size(ds, 0) == Wr.Size(bs, 0) : Maybe<&2, U32>}, h: Mi.Lane(bs, two, e, l)) -> Sigma<&2, &2, Mm.Buffers, u => S.View.of(ds, l, two, u)>:
+def view(+nn: Lr.Nums, +bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +e: U32, +sm: Sw.Small(two), +sz: {Wr.Size(ds, 0) == Wr.Size(bs, 0) : Maybe<&2, U32>}, h: Mi.Lane(nn, bs, two, e, l)) -> Sigma<&2, &2, Mm.Buffers, u => S.View.of(ds, l, two, u)>:
   match h:
     case Tuple{+v, Tuple{Tuple{+vw, _}, _}}:
       Sw.view.move(l, two, v, bs, ds, sm, vw, sz)
@@ -239,9 +240,9 @@ def passes(+two: Nat, +w: Nat, +n: Nat, +size: U32, +kk: Nat, +bs: Mm.Buffers, h
       K.le.trans(9n, M.Passes(t, two), kk, K.le.trans(9n, Nat.add(16n, Nat.double(two)), Nat.add(a, Nat.add(16n, Nat.double(two))), {==}, K.le.right(a, Nat.add(16n, Nat.double(two)))), hp)
 
 # the state after it
-def after(+g: N.Prog, +q: Ss2.Fix, +s0: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +size: U32, +kk: Nat, +l: Nat, +w0: Nat, +k: Nat, +h: Bo2.Driver, +o: Bo2.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +fw: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), w, bs), +hl: Li.Le(2n+l, w), +hw0: Li.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ac: Ac.Quiet(63n, N.Prog.two(g), e, bs), +bq: N.Boards.quiet(1n+l, bs, N.Prog.two(g), r, e), +f0: N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, 0, 0, 0, 0), +b0: N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e), +f1: N.Firsts(bs, N.Prog.two(g), r, e, w, 0, 0, 0, 0), +bk: N.Banks.now(bs, N.Prog.two(g), r, 1n+l, w), +fi: Rd.Fit(bs, N.Prog.two(g), size), +ew: {w == Wt.Wide(n) : Nat}, +hn: Li.Le(w, n), a: Bo2.Root(False{}, k, h, g, q, s0, e, o, xs, bs), +ds: Mm.Buffers, +br: U32, +fg: U32, x: Af.After(Pe.Shader(9n+Nat.sub(kk, 9n), Gr.U(1n+l), Wt.Vars(n, size), bs), N.Prog.two(g), 1n+l, Bool.not(U32.is_eq(r, 1)), e, bs, ds, br, fg)) -> After2(N.Turn{g, q, s0, r, e, w}, M.Disp{n, size, kk}, l, w0, k, h, o, xs, bs):
+def after(+g: N.Prog, +q: Ss2.Fix, +s0: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +size: U32, +kk: Nat, +l: Nat, +w0: Nat, +k: Nat, +h: Bo2.Driver, +o: Bo2.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +fw: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), w, bs), +hl: Li.Le(2n+l, w), +hw0: Li.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ac: Ac.Quiet(63n, N.Prog.nums(g), N.Prog.two(g), e, bs), +bq: N.Boards.quiet(1n+l, bs, N.Prog.two(g), r, e), +f0: N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, 0, 0, 0, 0), +b0: N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e), +f1: N.Firsts(bs, N.Prog.two(g), r, e, w, 0, 0, 0, 0), +bk: N.Banks.now(bs, N.Prog.two(g), r, 1n+l, w), +fi: Rd.Fit(bs, N.Prog.two(g), size), +ew: {w == Wt.Wide(n) : Nat}, +hn: Li.Le(w, n), a: Bo2.Root(False{}, k, h, g, q, s0, e, o, xs, bs), +ds: Mm.Buffers, +br: U32, +fg: U32, x: Af.After(Pe.Shader(9n+Nat.sub(kk, 9n), Gr.U(1n+l), Wt.Vars(n, size), bs), N.Prog.two(g), 1n+l, Bool.not(U32.is_eq(r, 1)), e, bs, ds, br, fg)) -> After2(N.Turn{g, q, s0, r, e, w}, M.Disp{n, size, kk}, l, w0, k, h, o, xs, bs):
   match x:
-    case Tuple{Tuple{+qt, +hg}, Tuple{Tuple{+ws, +run}, Tuple{+al, Tuple{+sl, Tuple{+sz, +st}}}}}:
+    case Tuple{Tuple{+qt, +hg}, Tuple{Tuple{+ws, +run}, Tuple{+al, Tuple{+sl, Tuple{+sz, Tuple{+st, +kp}}}}}}:
       +two = N.Prog.two(g)
       +b = Bool.not(U32.is_eq(r, 1))
       +w64 = wide.in(n, w, ew)
@@ -249,25 +250,25 @@ def after(+g: N.Prog, +q: Ss2.Fix, +s0: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: 
       +l1 = {K.le.of_zero(l) : Li.Le(1n, 1n+l)}
       +sm = Rd.fit.small(bs, two, size, fi)
       +f = Ln.fits(two, sm)
-      +old = pick(63n, l, two, e, bs, ac, lt)
-      +ow = own(bs, two, 1n+l, e, f, old)
-      +vu = view(bs, ds, two, 1n+l, e, sm, sz, old)
+      +old = pick(63n, N.Prog.nums(g), l, two, e, bs, ac, lt)
+      +ow = own(N.Prog.nums(g), bs, two, 1n+l, e, f, old)
+      +vu = view(N.Prog.nums(g), bs, ds, two, 1n+l, e, sm, sz, old)
       +hy = K.p2.fst({U32.is_eq(Ls.Get(bs, two, 1n+l, 0n, 0), 6) == False{} : Bool}, K.P2({U32.is_eq(Ls.Get(bs, two, 1n+l, 1n, 86), U32.add(e, 1)) == False{} : Bool}, Rd.Ages(bs, two, 1n+l, e)), K.p2.fst(Rd.Rests(bs, two, 1n+l, e), S.Yes(U32.is_lt(Ls.Get(bs, two, 1n+l, 1n, 86), U32.inc(e))), ow))
       +hm = K.p2.snd(Rd.Rests(bs, two, 1n+l, e), S.Yes(U32.is_lt(Ls.Get(bs, two, 1n+l, 1n, 86), U32.inc(e))), ow)
-      +nl = Mi.lane.new(bs, ds, two, 1n+l, b, e, br, fg, sm, al, hy, hm, hg, vu)
+      +nl = Mi.lane.new(N.Prog.nums(g), bs, ds, two, 1n+l, b, e, br, fg, sm, al, hy, hm, hg, kp, old, vu)
       +er = Sa.other.bit(r, hr)
       +e2 = Equal.sym(U32, Me.Bit(U32.is_eq(r, 1)), r, Br.bit.of(r, hr))
       +e3 = bit.back(r, hr)
       +nb = Mi.board.new(bs, ds, two, 1n+l, b, e, br, fg, sm, al, qt, vu)
       (Me.St{ws, ds}, ((%K.le.sub(9n, kk, passes(two, w, n, size, kk, bs, fw)) : {Pe.Shader(_, Gr.U(1n+l), Wt.Vars(n, size), bs) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}; run), ((root(k, h, g, q, s0, e, o, xs, bs, ds, 1n+l, l1, sl, st, a),
-        (((Rd.fit.fits(bs, two, size, fi), lt), (Ac.quiet.to(63n, N.Turn{g, q, s0, r, e, w}, g, e, 2n+l, ds, Mi.lanes(63n, bs, ds, two, 1n+l, e, {==}, sl, st, nl, ac)),
+        (((Rd.fit.fits(bs, two, size, fi), lt), (Ac.quiet.to(63n, N.Turn{g, q, s0, r, e, w}, g, e, 2n+l, ds, Mi.lanes(63n, N.Prog.nums(g), bs, ds, two, 1n+l, e, {==}, sl, st, nl, ac)),
           ((%Equal.sym(U32, r, Me.Bit(Bool.not(b)), e3) : N.Board.quiet(ds, two, _, e, 1n+l); nb), boards.below(1n+l, bs, ds, two, 1n+l, r, e, less(64n, 1n+l, lt), K.le.refl(1n+l), sl, st, bq)))),
         ((Mi.firsts(bs, ds, two, 1n+l, N.Other(r), b, e, w0, l1, sl, er, f0), (%Equal.sym(U32, N.Other(r), Me.Bit(b), er) : N.Boards.quiet(w0, ds, two, _, e); boards.last(Nat.is_lt(1n+l, w0), w0, bs, ds, two, 1n+l, b, e, br, fg, sm, al, hw0, sl, st, vu, {==}, (%er : N.Boards.quiet(w0, bs, two, _, e); b0)))),
           (Mi.firsts(bs, ds, two, 1n+l, r, U32.is_eq(r, 1), e, w, l1, sl, e2, f1),
            Mi.banks.of(bs, ds, two, 1n+l, r, w, sm, sz, l1, hl, sl, Mi.turned.own(bs, ds, two, 1n+l, b, e, br, fg, size, Rd.fit.fine(bs, two, size, fi), lt, al), bk, power(n, w, ew)))))),
         fits(M.Disp{n, size, kk}, two, w, 1n+l, bs, ds, l1, sl, sz, st, fw))))
 
-def ends(+g: N.Prog, +q: Ss2.Fix, +s0: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +size: U32, +kk: Nat, +l: Nat, +w0: Nat, +k: Nat, +h: Bo2.Driver, +o: Bo2.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +fw: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), w, bs), +hl: Li.Le(2n+l, w), +hw0: Li.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ac: Ac.Quiet(63n, N.Prog.two(g), e, bs), +bq: N.Boards.quiet(1n+l, bs, N.Prog.two(g), r, e), +f0: N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, 0, 0, 0, 0), +b0: N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e), +f1: N.Firsts(bs, N.Prog.two(g), r, e, w, 0, 0, 0, 0), +bk: N.Banks.now(bs, N.Prog.two(g), r, 1n+l, w), +fi: Rd.Fit(bs, N.Prog.two(g), size), +ew: {w == Wt.Wide(n) : Nat}, +hn: Li.Le(w, n), a: Bo2.Root(False{}, k, h, g, q, s0, e, o, xs, bs), x: Sigma<&2, &2, Mm.Buffers, ds => Sigma<&2, &2, U32, br => Sigma<&2, &2, U32, fg => Af.After(Pe.Shader(9n+Nat.sub(kk, 9n), Gr.U(1n+l), Wt.Vars(n, size), bs), N.Prog.two(g), 1n+l, Bool.not(U32.is_eq(r, 1)), e, bs, ds, br, fg)>>>) -> After2(N.Turn{g, q, s0, r, e, w}, M.Disp{n, size, kk}, l, w0, k, h, o, xs, bs):
+def ends(+g: N.Prog, +q: Ss2.Fix, +s0: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +size: U32, +kk: Nat, +l: Nat, +w0: Nat, +k: Nat, +h: Bo2.Driver, +o: Bo2.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +fw: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), w, bs), +hl: Li.Le(2n+l, w), +hw0: Li.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ac: Ac.Quiet(63n, N.Prog.nums(g), N.Prog.two(g), e, bs), +bq: N.Boards.quiet(1n+l, bs, N.Prog.two(g), r, e), +f0: N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, 0, 0, 0, 0), +b0: N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e), +f1: N.Firsts(bs, N.Prog.two(g), r, e, w, 0, 0, 0, 0), +bk: N.Banks.now(bs, N.Prog.two(g), r, 1n+l, w), +fi: Rd.Fit(bs, N.Prog.two(g), size), +ew: {w == Wt.Wide(n) : Nat}, +hn: Li.Le(w, n), a: Bo2.Root(False{}, k, h, g, q, s0, e, o, xs, bs), x: Sigma<&2, &2, Mm.Buffers, ds => Sigma<&2, &2, U32, br => Sigma<&2, &2, U32, fg => Af.After(Pe.Shader(9n+Nat.sub(kk, 9n), Gr.U(1n+l), Wt.Vars(n, size), bs), N.Prog.two(g), 1n+l, Bool.not(U32.is_eq(r, 1)), e, bs, ds, br, fg)>>>) -> After2(N.Turn{g, q, s0, r, e, w}, M.Disp{n, size, kk}, l, w0, k, h, o, xs, bs):
   match x:
     case Tuple{+ds, Tuple{+br, Tuple{+fg, +y}}}:
       after(g, q, s0, r, e, w, n, size, kk, l, w0, k, h, o, xs, bs, fw, hl, hw0, hr, ac, bq, f0, b0, f1, bk, fi, ew, hn, a, ds, br, fg, y)
@@ -282,22 +283,22 @@ def host(+two: Nat, +w: Nat, +n: Nat, +size: U32, +kk: Nat, +bs: Mm.Buffers, h: 
     case Tuple{_, Tuple{Tuple{+p1, Tuple{+pn, +fn}}, Tuple{_, Tuple{+room, Tuple{+code, _}}}}}:
       (K.le.trans(1n, w, n, p1, pn), (fn, (room, code)))
 
-def starts(+g: N.Prog, +q: Ss2.Fix, +s0: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +size: U32, +kk: Nat, +l: Nat, +w0: Nat, +k: Nat, +h: Bo2.Driver, +o: Bo2.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +fw: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), w, bs), +hl: Li.Le(2n+l, w), +hw0: Li.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ac: Ac.Quiet(63n, N.Prog.two(g), e, bs), +bq: N.Boards.quiet(1n+l, bs, N.Prog.two(g), r, e), +f0: N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, 0, 0, 0, 0), +b0: N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e), +f1: N.Firsts(bs, N.Prog.two(g), r, e, w, 0, 0, 0, 0), +bk: N.Banks.now(bs, N.Prog.two(g), r, 1n+l, w), +fi: Rd.Fit(bs, N.Prog.two(g), size), +ew: {w == Wt.Wide(n) : Nat}, +hn: Li.Le(w, n), a: Bo2.Root(False{}, k, h, g, q, s0, e, o, xs, bs), +ys: Xs(), +u: Nat, +u64: Li.Le(u, 64n), +hs: Lo2.Asleep(ys, bs, N.Prog.two(g), 1n+l, Bool.not(U32.is_eq(r, 1)), e, u, Wt.Wide(n), size), x: Sigma<&2, &2, U32, t => {Me.Read(bs, 0, 2) == Some{t} : Maybe<&2, U32>}>) -> After2(N.Turn{g, q, s0, r, e, w}, M.Disp{n, size, kk}, l, w0, k, h, o, xs, bs):
+def starts(+g: N.Prog, +q: Ss2.Fix, +s0: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +size: U32, +kk: Nat, +l: Nat, +w0: Nat, +k: Nat, +h: Bo2.Driver, +o: Bo2.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +fw: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), w, bs), +hl: Li.Le(2n+l, w), +hw0: Li.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ac: Ac.Quiet(63n, N.Prog.nums(g), N.Prog.two(g), e, bs), +bq: N.Boards.quiet(1n+l, bs, N.Prog.two(g), r, e), +f0: N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, 0, 0, 0, 0), +b0: N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e), +f1: N.Firsts(bs, N.Prog.two(g), r, e, w, 0, 0, 0, 0), +bk: N.Banks.now(bs, N.Prog.two(g), r, 1n+l, w), +fi: Rd.Fit(bs, N.Prog.two(g), size), +ew: {w == Wt.Wide(n) : Nat}, +hn: Li.Le(w, n), a: Bo2.Root(False{}, k, h, g, q, s0, e, o, xs, bs), +ys: Xs(), +u: Nat, +u64: Li.Le(u, 64n), +hs: Lo2.Asleep(ys, bs, N.Prog.two(g), 1n+l, Bool.not(U32.is_eq(r, 1)), e, u, Wt.Wide(n), size), x: Sigma<&2, &2, U32, t => {Me.Read(bs, 0, 2) == Some{t} : Maybe<&2, U32>}>) -> After2(N.Turn{g, q, s0, r, e, w}, M.Disp{n, size, kk}, l, w0, k, h, o, xs, bs):
   match x:
     case Tuple{+t, +ht}:
-      ends(g, q, s0, r, e, w, n, size, kk, l, w0, k, h, o, xs, bs, fw, hl, hw0, hr, ac, bq, f0, b0, f1, bk, fi, ew, hn, a, Af.lane(Nat.sub(kk, 9n), n, size, N.Prog.two(g), 1n+l, u, ys, Bool.not(U32.is_eq(r, 1)), e, t, bs, host(N.Prog.two(g), w, n, size, kk, bs, fw), (%ew : Li.Le(2n+l, _); hl), K.le.trans(2n+l, w, n, hl, hn), ht, hs, u64, K.le.of_zero(l)))
+      ends(g, q, s0, r, e, w, n, size, kk, l, w0, k, h, o, xs, bs, fw, hl, hw0, hr, ac, bq, f0, b0, f1, bk, fi, ew, hn, a, Af.lane(Nat.sub(kk, 9n), n, size, N.Prog.two(g), 1n+l, u, ys, Bool.not(U32.is_eq(r, 1)), e, t, bs, host(N.Prog.two(g), w, n, size, kk, bs, fw), (%ew : Li.Le(2n+l, _); hl), K.le.trans(2n+l, w, n, hl, hn), ht, hs, u64, K.le.of_zero(l), K.le.trans(2n+l, w, 64n, hl, wide.in(n, w, ew))))
 
-def boards.known(+g: N.Prog, +q: Ss2.Fix, +s0: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +size: U32, +kk: Nat, +l: Nat, +w0: Nat, +k: Nat, +h: Bo2.Driver, +o: Bo2.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +fw: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), w, bs), +hl: Li.Le(2n+l, w), +hw0: Li.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ac: Ac.Quiet(63n, N.Prog.two(g), e, bs), +bq: N.Boards.quiet(1n+l, bs, N.Prog.two(g), r, e), +f0: N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, 0, 0, 0, 0), +b0: N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e), +f1: N.Firsts(bs, N.Prog.two(g), r, e, w, 0, 0, 0, 0), +bk: N.Banks.now(bs, N.Prog.two(g), r, 1n+l, w), +fi: Rd.Fit(bs, N.Prog.two(g), size), +ew: {w == Wt.Wide(n) : Nat}, +hn: Li.Le(w, n), a: Bo2.Root(False{}, k, h, g, q, s0, e, o, xs, bs), +u: Nat, +le: Li.Le(u, w0), +to: Rd.Told(bs, N.Prog.two(g), Bool.not(U32.is_eq(r, 1)), e, u), y: Sa.Listed(Nat.min(u, Wt.Wide(n)), 0n, bs, N.Prog.two(g), Bool.not(U32.is_eq(r, 1)), e)) -> After2(N.Turn{g, q, s0, r, e, w}, M.Disp{n, size, kk}, l, w0, k, h, o, xs, bs):
+def boards.known(+g: N.Prog, +q: Ss2.Fix, +s0: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +size: U32, +kk: Nat, +l: Nat, +w0: Nat, +k: Nat, +h: Bo2.Driver, +o: Bo2.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +fw: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), w, bs), +hl: Li.Le(2n+l, w), +hw0: Li.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ac: Ac.Quiet(63n, N.Prog.nums(g), N.Prog.two(g), e, bs), +bq: N.Boards.quiet(1n+l, bs, N.Prog.two(g), r, e), +f0: N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, 0, 0, 0, 0), +b0: N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e), +f1: N.Firsts(bs, N.Prog.two(g), r, e, w, 0, 0, 0, 0), +bk: N.Banks.now(bs, N.Prog.two(g), r, 1n+l, w), +fi: Rd.Fit(bs, N.Prog.two(g), size), +ew: {w == Wt.Wide(n) : Nat}, +hn: Li.Le(w, n), a: Bo2.Root(False{}, k, h, g, q, s0, e, o, xs, bs), +u: Nat, +le: Li.Le(u, w0), +to: Rd.Told(bs, N.Prog.two(g), Bool.not(U32.is_eq(r, 1)), e, u), y: Sa.Listed(Nat.min(u, Wt.Wide(n)), 0n, bs, N.Prog.two(g), Bool.not(U32.is_eq(r, 1)), e)) -> After2(N.Turn{g, q, s0, r, e, w}, M.Disp{n, size, kk}, l, w0, k, h, o, xs, bs):
   match y:
     case Tuple{+ys, Tuple{+len, Tuple{+ca, +sh}}}:
       +two = N.Prog.two(g)
       +lt = K.le.trans(2n+l, w, 64n, hl, wide.in(n, w, ew))
       +f = Ln.fits(two, Rd.fit.small(bs, two, size, fi))
-      +ow = own(bs, two, 1n+l, e, f, pick(63n, l, two, e, bs, ac, lt))
+      +ow = own(N.Prog.nums(g), bs, two, 1n+l, e, f, pick(63n, N.Prog.nums(g), l, two, e, bs, ac, lt))
       starts(g, q, s0, r, e, w, n, size, kk, l, w0, k, h, o, xs, bs, fw, hl, hw0, hr, ac, bq, f0, b0, f1, bk, fi, ew, hn, a, ys, u, K.le.trans(u, w0, 64n, le, hw0), (fi, (Lo2.host.two(n, size, two, bs, host(two, w, n, size, kk, bs, fw)), (Sa.bank(bs, two, 1n+l, r, w, f, K.le.of_zero(l), lt, hl, bk), (to, ((len, (ca, sh)), K.p2.fst(Rd.Rests(bs, two, 1n+l, e), S.Yes(U32.is_lt(Ls.Get(bs, two, 1n+l, 1n, 86), U32.inc(e))), ow)))))), turns(two, w, n, size, kk, bs, fw))
 
 # its run, when the words that it reads are known. u: how many lanes the last dispatch says it had, ys: their boards
-def runs(+g: N.Prog, +q: Ss2.Fix, +s0: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +size: U32, +kk: Nat, +l: Nat, +w0: Nat, +k: Nat, +h: Bo2.Driver, +o: Bo2.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +fw: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), w, bs), +hl: Li.Le(2n+l, w), +hw0: Li.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ac: Ac.Quiet(63n, N.Prog.two(g), e, bs), +bq: N.Boards.quiet(1n+l, bs, N.Prog.two(g), r, e), +f0: N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, 0, 0, 0, 0), +b0: N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e), +f1: N.Firsts(bs, N.Prog.two(g), r, e, w, 0, 0, 0, 0), +bk: N.Banks.now(bs, N.Prog.two(g), r, 1n+l, w), +fi: Rd.Fit(bs, N.Prog.two(g), size), +ew: {w == Wt.Wide(n) : Nat}, +hn: Li.Le(w, n), a: Bo2.Root(False{}, k, h, g, q, s0, e, o, xs, bs), x: Sa.Told(bs, N.Prog.two(g), Bool.not(U32.is_eq(r, 1)), e, w0), y: @+u: Nat -> Li.Le(u, w0) -> Sa.Listed(Nat.min(u, Wt.Wide(n)), 0n, bs, N.Prog.two(g), Bool.not(U32.is_eq(r, 1)), e)) -> After2(N.Turn{g, q, s0, r, e, w}, M.Disp{n, size, kk}, l, w0, k, h, o, xs, bs):
+def runs(+g: N.Prog, +q: Ss2.Fix, +s0: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +size: U32, +kk: Nat, +l: Nat, +w0: Nat, +k: Nat, +h: Bo2.Driver, +o: Bo2.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +fw: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), w, bs), +hl: Li.Le(2n+l, w), +hw0: Li.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ac: Ac.Quiet(63n, N.Prog.nums(g), N.Prog.two(g), e, bs), +bq: N.Boards.quiet(1n+l, bs, N.Prog.two(g), r, e), +f0: N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, 0, 0, 0, 0), +b0: N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e), +f1: N.Firsts(bs, N.Prog.two(g), r, e, w, 0, 0, 0, 0), +bk: N.Banks.now(bs, N.Prog.two(g), r, 1n+l, w), +fi: Rd.Fit(bs, N.Prog.two(g), size), +ew: {w == Wt.Wide(n) : Nat}, +hn: Li.Le(w, n), a: Bo2.Root(False{}, k, h, g, q, s0, e, o, xs, bs), x: Sa.Told(bs, N.Prog.two(g), Bool.not(U32.is_eq(r, 1)), e, w0), y: @+u: Nat -> Li.Le(u, w0) -> Sa.Listed(Nat.min(u, Wt.Wide(n)), 0n, bs, N.Prog.two(g), Bool.not(U32.is_eq(r, 1)), e)) -> After2(N.Turn{g, q, s0, r, e, w}, M.Disp{n, size, kk}, l, w0, k, h, o, xs, bs):
   match x:
     case Tuple{+u, Tuple{+le, +to}}:
       boards.known(g, q, s0, r, e, w, n, size, kk, l, w0, k, h, o, xs, bs, fw, hl, hw0, hr, ac, bq, f0, b0, f1, bk, fi, ew, hn, a, u, le, to, y(u)(le))
