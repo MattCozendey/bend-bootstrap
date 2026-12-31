@@ -4,12 +4,12 @@
 # UNFINISHED: for Lane.law of lanes_main.bend, which nothing here proves. That the state is there again after a dispatch does not say that a run of dispatches ends: the same state could come for ever. Went says what moved, so that the
 # number of handover/progress.txt falls. It is a chain of steps (Step), and in the chain of the first lane one step or more is progress. FACT after: so Went from A to B and from B to C gives Went from A to C.
 #
-# r: the turns that the first lane still has in its call, up to the next one (Since). At the start of a call this is the whole call, and it is 0 only for a first lane without work. A collection that calls the same function again is a
-# part of the call.
+# r: the turns that the first lane still has in its call, at most (Left). At the start of a call this is the most that any call takes. A collection that calls the same function again is a part of the call.
 #
 # The parts of the number, the one that counts most first. All but Own and Jobs are functions of the state (Before, Place, After):
+#   Again   1, and 0 when there is no way back any more: no checkpoint, and the mode is off or the program is at its value
 #   Live    1, and 0 when the program is at its value
-#   Off     1, and 0 when the turn goes on with one lane until its end
+#   Off     1, and 0 when the mode is off. This is so after the way back, and after a refusal, where the way back may come yet
 #   Room, Pages, Class, Less    how much the memory and the arrays may still grow, and what the first lane knows of it; how much smaller a piece can be, and how many fewer pieces
 #   Own     steps of Flow of the first task, which is the program
 #   Mode, Short, Waits    a stop, what the first lane asked the host for, and whether it has parked the program
@@ -18,6 +18,7 @@
 # Each lane but the first one leaves all of them but Jobs, and there it adds nothing.
 
 import Base
+import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
@@ -29,6 +30,7 @@ import ../../Machine/impl.bend as Ma
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/writes.bend as W
 import ../../Link/proofs/rel.bend as Lr
+import ../../Link/proofs/state.bend as Ls
 import ../../../../Compiler/Native/calls.bend as Nc
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
@@ -85,9 +87,17 @@ def Root(a: S.All, f: S.Point -> Nat) -> Nat:
     case _:
       0n
 
+# whether the turn may still go back: it has a checkpoint, or it may still get one. After a refusal the mode is off, and the checkpoint is still there: then the way back is still open
+def Again(a: S.All, +off: Bool) -> Nat:
+  match a:
+    case S.All{_, _, Some{_}}:
+      1n
+    case S.All{+ts, +ss, None{}}:
+      Bool.pick(Nat, off, 0n, Root(S.All{ts, ss, None{}}, p => Point.live(p)))
+
 # the parts before Own
 def Before(+two: Nat, +a: S.All, +bs: Mm.Buffers) -> Nats():
-  [Root(a, p => Point.live(p)), Bool.pick(Nat, At.is(two, bs, G.At.mode(), G.Mode.off()), 0n, 1n), Room(bs, 1), Room(bs, 2), Nat.sub(N.Pages.most(), Pages(bs)), Nat.sub(3n, At(two, bs, G.At.class())), Nat.sub(6n, At(two, bs, G.At.less()))]
+  [Again(a, At.is(two, bs, G.At.mode(), G.Mode.off())), Root(a, p => Point.live(p)), Bool.pick(Nat, At.is(two, bs, G.At.mode(), G.Mode.off()), 0n, 1n), Room(bs, 1), Room(bs, 2), Nat.sub(N.Pages.most(), Pages(bs)), Nat.sub(3n, At(two, bs, G.At.class())), Nat.sub(6n, At(two, bs, G.At.less()))]
 
 def Has(xs: List<&2, U32>, +m: Nat) -> Bool:
   match xs:
@@ -154,11 +164,32 @@ def After(+two: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers) -> Nats():
 def Names() -> Data:
   List<&2, S.Named>
 
-# the offers that somebody has, or that have a value
-def Had(a: S.All) -> Nats():
+def Note.at(+bs: Mm.Buffers, +id: Nat, +i: U32) -> Nat:
+  U32.to_nat(Maybe.default(&2, U32, Me.Read(bs, 1, U32.add(Ls.At(id), i)), 0))
+
+# the record id says that its work was lost: a worker had it and gave it back, and the flag of one of the banks is 3 (Phase and Record.flags of ../../Machine/group.bend). A new record has 0 there, and nobody writes 0 again: so no lane
+# gets this offer a second time
+def Is.lost(+bs: Mm.Buffers, +id: Nat) -> Bool:
+  Bool.or(Nat.is_eq(Note.at(bs, id, 2), 3n), Nat.is_eq(Note.at(bs, id, 3), 3n))
+
+def Lost.of(ids: Nats(), +bs: Mm.Buffers) -> Nats():
+  match ids:
+    case Nil{}:
+      Nil{}
+    case Con{+id, +rest}:
+      Bool.pick(Nats(), Is.lost(bs, id), Con{id, Lost.of(rest, bs)}, Lost.of(rest, bs))
+
+# the offers of a whose work was lost
+def Lost(a: S.All, +bs: Mm.Buffers) -> Nats():
+  match a:
+    case S.All{ts, _, _}:
+      Lost.of(S.Tasks.wants(ts), bs)
+
+# the offers that somebody has, or that have a value, or that are lost (ls)
+def Had(a: S.All, ls: Nats()) -> Nats():
   match a:
     case S.All{ts, ss, _}:
-      List.append(&2, Nat, S.Tasks.owns(ts), S.Said.ids(ss))
+      List.append(&2, Nat, S.Tasks.owns(ts), List.append(&2, Nat, S.Said.ids(ss), ls))
 
 # the offers of es that nobody has yet
 def Entries.free(es: List<&2, S.Entry>, +had: Nats()) -> Names():
@@ -182,8 +213,8 @@ def Tasks.free(ts: Tasks(), +had: Nats()) -> Names():
     case Con{t, rest}:
       List.append(&2, S.Named, Task.free(t, had), Tasks.free(rest, had))
 
-def Free(+a: S.All) -> Names():
-  Tasks.free(N.All.tasks(a), Had(a))
+def Free(+a: S.All, +ls: Nats()) -> Names():
+  Tasks.free(N.All.tasks(a), Had(a, ls))
 
 def In(xs: Names(), +n: S.Named) -> Data:
   match xs:
@@ -225,12 +256,45 @@ def Point.went(own: Maybe<&2, S.Own>, +bl: S.Blocks(), +p: S.Point, +q: S.Point,
     case Some{S.Own{_, +o, +fs}}:
       +b = S.Offer.beside(o)
       +gs = Nc.Beside.frames(b, fs)
-      Gc.Alt(Gc.And({n == 0n : Nat}, {p == q : S.Point}), Gc.Alt(Gc.And({Fl.State.run(n, bl, S.Point.step(bl, p)) == S.Point.step(bl, q) : Fl.Step}, Ss.Above(Nat.sub(n, 1n), bl, S.Point.step(bl, p), gs)),
+      Gc.Alt(Gc.And({n == 0n : Nat}, {p == q : S.Point}), Gc.Alt(Gc.And(Gc.Le(1n, n), Gc.And({Fl.State.run(n, bl, S.Point.step(bl, p)) == S.Point.step(bl, q) : Fl.Step}, Ss.Above(Nat.sub(n, 1n), bl, S.Point.step(bl, p), gs))),
         Gc.And({p == S.Point.call{S.Offer.enter(o, fs)} : S.Point}, Hp.Ex(Nat, m => Gc.And({n == 1n+m : Nat}, Gc.And({Fl.State.run(m, bl, S.Beside.go(b, fs)) == S.Point.step(bl, q) : Fl.Step}, Ss.Above(Nat.sub(m, 1n), bl, S.Beside.go(b, fs), gs)))))))
+
+# A helper that began is not at the enter of the frame of its offer (S.Call.is_own, lanes_own.bend)
+def Point.begun(own: Maybe<&2, S.Own>, p: S.Point) -> Data:
+  match p:
+    case S.Point.call{+c}:
+      {S.Call.is_own(own, c) == False{} : Bool}
+    case _:
+      Unit
+
+# the frames that get the value of the work
+def Own.frames(own: Maybe<&2, S.Own>) -> S.Frames():
+  match own:
+    case None{}:
+      Nil{}
+    case Some{S.Own{_, o, fs}}:
+      Nc.Beside.frames(S.Offer.beside(o), fs)
+
+# the open offers of a task at p wait on its frames, above those that get the value of its work (gs). S.Entry.fine says so too
+def Entries.open(es: List<&2, S.Entry>, +bl: S.Blocks(), +p: S.Point, +gs: S.Frames()) -> Data:
+  match es:
+    case Nil{}:
+      Unit
+    case Con{S.Entry{_, S.Offer{+f, +b}, S.Phase.open{}, +fs}, rest}:
+      Gc.And(Gc.And(Hp.Ex(Nat, k => {Nc.Frame.beside(k, bl, [0n], f, Fl.Val.opq{}) == Some{b} : Maybe<&2, Nc.Beside>}),
+        Gc.And(Hp.Ex(S.Frames(), us => {S.Point.stay(p) == List.append(&2, Fl.Frame, us, Con{f, fs}) : S.Frames()}), Hp.Ex(S.Frames(), us => {fs == List.append(&2, Fl.Frame, us, gs) : S.Frames()}))), Entries.open(rest, bl, p, gs))
+    case Con{_, rest}:
+      Entries.open(rest, bl, p, gs)
+
+# what holds of a task that did a step: all its offers may be new. A task has at most 8 (N.Offers.most)
+def Task.new(+bl: S.Blocks(), u: S.Task) -> Data:
+  match u:
+    case S.Task{+own, _, +p, +es}:
+      Gc.And(Point.begun(own, p), Gc.And(Gc.Le(List.length(&2, S.Entry, es), 8n), Entries.open(es, bl, p, Own.frames(own))))
 
 # The task t became u by n steps of Flow. With no step it has no new offer
 def Task.went(+bl: S.Blocks(), +had: Nats(), +had1: Nats(), +t: S.Task, +u: S.Task, +n: Nat) -> Data:
-  Gc.And({Task.own(t) == Task.own(u) : Maybe<&2, S.Own>}, Gc.And(Point.went(Task.own(t), bl, Task.point(t), Task.point(u), n), Gc.Alt(Gc.Le(1n, n), All.in(Task.free(u, had1), Task.free(t, had)))))
+  Gc.And({Task.own(t) == Task.own(u) : Maybe<&2, S.Own>}, Gc.And(Point.went(Task.own(t), bl, Task.point(t), Task.point(u), n), Gc.Alt(Gc.And(Gc.Le(1n, n), Task.new(bl, u)), Gc.And({n == 0n : Nat}, All.in(Task.free(u, had1), Task.free(t, had))))))
 
 # the work for an offer of xs, from its start on
 def Task.fresh(+xs: Names(), +t: S.Task) -> Data:
@@ -252,13 +316,13 @@ def Named.ids(xs: Names()) -> Nats():
       Con{id, Named.ids(rest)}
 
 # the offers with work, and those that are free
-def Jobs.ids(+a: S.All) -> Nats():
-  List.append(&2, Nat, S.Tasks.owns(N.All.tasks(a)), Named.ids(Free(a)))
+def Jobs.ids(+a: S.All, +ls: Nats()) -> Nats():
+  List.append(&2, Nat, S.Tasks.owns(N.All.tasks(a)), Named.ids(Free(a, ls)))
 
 # one job is over or lost, or it did a step
-def Jobs.fell(+bl: S.Blocks(), +a: S.All, +b: S.All) -> Data:
-  Gc.Alt(Hp.Ex(Nat, id => Gc.And(S.Yes(S.Nats.has(Jobs.ids(a), id)), {S.Nats.has(Jobs.ids(b), id) == False{} : Bool})),
-    Hp.Ex(S.Task, t => Hp.Ex(S.Task, u => Hp.Ex(Nat, n => Gc.And(Gc.Le(1n, n), Gc.And(Gc.And(Gc.Alt(Task.in(S.Tasks.rest(N.All.tasks(a)), t), Task.fresh(Free(a), t)), Task.in(S.Tasks.rest(N.All.tasks(b)), u)), Task.went(bl, Had(a), Had(b), t, u, n)))))))
+def Jobs.fell(+bl: S.Blocks(), +a: S.All, +ls: Nats(), +b: S.All, +ks: Nats()) -> Data:
+  Gc.Alt(Hp.Ex(Nat, id => Gc.And(S.Yes(S.Nats.has(Jobs.ids(a, ls), id)), {S.Nats.has(Jobs.ids(b, ks), id) == False{} : Bool})),
+    Hp.Ex(S.Task, t => Hp.Ex(S.Task, u => Hp.Ex(Nat, n => Gc.And(Gc.Le(1n, n), Gc.And(Gc.And(Gc.Alt(Task.in(S.Tasks.rest(N.All.tasks(a)), t), Task.fresh(Free(a, ls), t)), Task.in(S.Tasks.rest(N.All.tasks(b)), u)), Task.went(bl, Had(a, ls), Had(b, ks), t, u, n)))))))
 
 # The number
 # ----------
@@ -275,7 +339,7 @@ def Lex(xs: Nats(), ys: Nats(), more: Data) -> Data:
 
 # the first lane
 def First.went(+bl: S.Blocks(), +two: Nat, +n: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers) -> Data:
-  Lex(Before(two, a, bs), Before(two, b, u), Gc.Alt(Gc.Le(1n, n), Lex(Place(two, a, bs), Place(two, b, u), Gc.Alt(Jobs.fell(bl, a, b), Lex(After(two, a, r, bs), After(two, b, q, u), No())))))
+  Lex(Before(two, a, bs), Before(two, b, u), Gc.Alt(Gc.Le(1n, n), Lex(Place(two, a, bs), Place(two, b, u), Gc.Alt(Jobs.fell(bl, a, Lost(a, bs), b, Lost(b, u)), Lex(After(two, a, r, bs), After(two, b, q, u), No())))))
 
 # any other lane
 def Other.went(+two: Nat, +n: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers) -> Data:
@@ -296,21 +360,26 @@ def Root.went(ts: Tasks(), us: Tasks(), +bl: S.Blocks(), +had: Nats(), +had1: Na
     case _ _:
       No()
 
-# The way back: the program is at a call that it made before in this turn, and nothing else is there
-def Back.went(+bl: S.Blocks(), +s: Fl.Step, +two: Nat, +bs: Mm.Buffers, +b: S.All, +u: Mm.Buffers) -> Data:
-  Hp.Ex(Ss.Call, c => Hp.Ex(Nat, k => Gc.And({b == S.All{[S.Task{None{}, S.Hand.runs{0n}, S.Point.call{c}, Nil{}}], Nil{}, None{}} : S.All}, Gc.And({Fl.State.run(k, bl, s) == Ss.Call.step(bl, c) : Fl.Step},
-    Gc.And({At.is(two, bs, G.At.mode(), G.Mode.off()) == False{} : Bool}, S.Yes(At.is(two, u, G.At.mode(), G.Mode.off())))))))
+# The way back: the program is at the call of the checkpoint, which it made before in this turn, and nothing else is there. The program may be at its value before: the last stop of a turn can be refused too
+def Back.went(+bl: S.Blocks(), +s: Fl.Step, +two: Nat, +a: S.All, +bs: Mm.Buffers, +b: S.All, +u: Mm.Buffers) -> Data:
+  Hp.Ex(Ss.Call, c => Gc.And({N.All.check(a) == Some{c} : Maybe<&2, Ss.Call>}, Hp.Ex(Nat, k => Gc.And({b == S.All{[S.Task{None{}, S.Hand.runs{0n}, S.Point.call{c}, Nil{}}], Nil{}, None{}} : S.All}, Gc.And({Fl.State.run(k, bl, s) == Ss.Call.step(bl, c) : Fl.Step},
+    S.Yes(At.is(two, u, G.At.mode(), G.Mode.off())))))))
 
 # A STEP, from the ghost a, with r turns of the first lane left in its call, and the buffers bs, to b, q and u. moves: it is progress. Else all that counts is as it was, but that jobs may be fewer
 def Step(moves: Bool, t: N.Turn, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers) -> Data:
   match moves t:
     case True{} N.Turn{+g, _, +s, _, _, _}:
-      Gc.Alt(Back.went(N.Prog.blocks(g), s, N.Prog.two(g), bs, b, u),
-        Hp.Ex(Nat, n => Gc.And(Root.went(N.All.tasks(a), N.All.tasks(b), N.Prog.blocks(g), Had(a), Had(b), n), Gc.And(Jobs.went(S.Tasks.rest(N.All.tasks(b)), N.Prog.blocks(g), S.Tasks.rest(N.All.tasks(a)), Free(a), Had(a), Had(b)),
+      Gc.Alt(Back.went(N.Prog.blocks(g), s, N.Prog.two(g), a, bs, b, u),
+        Hp.Ex(Nat, n => Gc.And(Root.went(N.All.tasks(a), N.All.tasks(b), N.Prog.blocks(g), Had(a, Lost(a, bs)), Had(b, Lost(b, u)), n), Gc.And(Gc.And(S.All.once(b), Jobs.went(S.Tasks.rest(N.All.tasks(b)), N.Prog.blocks(g), S.Tasks.rest(N.All.tasks(a)), Free(a, Lost(a, bs)), Had(a, Lost(a, bs)), Had(b, Lost(b, u)))),
           First.went(N.Prog.blocks(g), N.Prog.two(g), n, a, r, bs, b, q, u)))))
     case False{} N.Turn{+g, _, _, _, _, _}:
-      Gc.And(Root.went(N.All.tasks(a), N.All.tasks(b), N.Prog.blocks(g), Had(a), Had(b), 0n), Gc.And(Jobs.went(S.Tasks.rest(N.All.tasks(b)), N.Prog.blocks(g), S.Tasks.rest(N.All.tasks(a)), Free(a), Had(a), Had(b)),
+      Gc.And(Root.went(N.All.tasks(a), N.All.tasks(b), N.Prog.blocks(g), Had(a, Lost(a, bs)), Had(b, Lost(b, u)), 0n), Gc.And(Gc.And(S.All.once(b), Jobs.went(S.Tasks.rest(N.All.tasks(b)), N.Prog.blocks(g), S.Tasks.rest(N.All.tasks(a)), Free(a, Lost(a, bs)), Had(a, Lost(a, bs)), Had(b, Lost(b, u)))),
         Other.went(N.Prog.two(g), 0n, a, r, bs, b, q, u)))
+
+# WHAT COUNTS OF A STATE IN THE MIDDLE OF A DISPATCH. The first lane may have gone back to the checkpoint, and then its word At.ground is 0. The lanes after it do not know it yet, and the state still has the checkpoint and what they do (N.Mid.off).
+# But the program is alone at the call of the checkpoint. With a checkpoint the word is not 0 before (Check.at), and without one S.All.back changes nothing: so in all other states this is a
+def Seen(+two: Nat, +a: S.All, +bs: Mm.Buffers) -> S.All:
+  Bool.pick(S.All, At.is(two, bs, G.At.ground(), 0), S.All.back(a), a)
 
 # Chains
 # ------
@@ -395,51 +464,74 @@ def one(k: Bool, +t: N.Turn, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q:
 # How far the first lane is
 # -------------------------
 
-# the call that it runs, if any
-def First.call(ts: Tasks()) -> Maybe<&2, Ss.Call>:
-  match ts:
-    case Nil{}:
-      None{}
-    case Con{S.Task{_, S.Hand.runs{0n}, S.Point.call{+c}, _}, _}:
-      Some{c}
-    case Con{_, rest}:
-      First.call(rest)
+# THE TURNS THAT THE FIRST LANE HAS LEFT IN ITS CALL, at most, when no call takes more than most. f: the number that the state has of it (N.Lane.goes.far): each turn in the call is one more since its start. On the way back to a call it
+# comes to the start in so many turns. When it collects for its call, before the lanes come, nothing else says so (Before, Place and Jobs stay): so that counts less than all of the call. After that collection the mode is another one
+def Left(+most: Nat, f: N.Far) -> Nat:
+  match f:
+    case N.Far.gathers{n}:
+      Nat.sub(most, n)
+    case N.Far.on{n}:
+      1n+Nat.add(most, Nat.sub(most, n))
+    case N.Far.to{n}:
+      1n+Nat.add(most, Nat.add(most, n))
 
-# After c the program makes the call d. In a stop the first lane collects, and then it makes c itself
-def Call.next(stops: Bool, +bl: S.Blocks(), +c: Ss.Call, +d: Ss.Call) -> Data:
-  match stops:
-    case True{}:
-      {d == c : Ss.Call}
-    case False{}:
-      Hp.Ex(Nat, k => {Fl.State.run(1n+k, bl, Ss.Call.step(bl, c)) == Ss.Call.step(bl, d) : Fl.Step})
+# this is enough for all
+def Top(+most: Nat) -> Nat:
+  1n+Nat.add(most, Nat.add(most, most))
 
-# The machine z is at the start of the call d, or it has ended the turn: then the first word of control says so
-def Call.starts(+n: Lr.Nums, +d: Ss.Call, z: S.Cpu, +w: Mm.Buffers) -> Data:
-  match z:
-    case S.Cpu{+pc, _, _, +sp, _}:
-      Gc.Alt(Hp.Ex(U32, at => Gc.And({sp == 1 : U32}, Gc.And(Lr.Place.at(n, Ss.Call.fn(d), at), {pc == U32.inc(at) : U32}))), Hp.Ex(U32, x => Gc.And({Me.Read(w, 0, 0) == Some{x} : Maybe<&2, U32>}, {U32.is_eq(x, 0) == False{} : Bool})))
+def Near(+most: Nat, +f: N.Far) -> Data:
+  Gc.Le(Left(most, f), Top(most))
 
-# the host gives no more memory
-def Refused(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
-  Gc.And(N.Break.puts(v, w, two), Gc.And({W.Size(w, 1) == W.Size(v, 1) : Maybe<&2, U32>}, {W.Size(w, 2) == W.Size(v, 2) : Maybe<&2, U32>}))
+def sub.falls(m: Nat, n: Nat, h: Gc.Le(1n+n, m)) -> Gc.Le(1n+Nat.sub(m, 1n+n), Nat.sub(m, n)):
+  match m n h:
+    case 0n _ h:
+      K.ff(Gc.Le(1n+Nat.sub(0n, 1n+n), Nat.sub(0n, n)), h)
+    case 1n+(+p) 0n _:
+      %Equal.sym(Nat, Nat.sub(p, 0n), p, K.sub.zero(p)) : Gc.Le(1n+_, 1n+p)
+      K.le.refl(p)
+    case 1n+p 1n+q h:
+      sub.falls(p, q, h)
 
-# As N.Steps, where the host gives no more memory. When it does, Room falls, and that counts more than the turns: so they may be others then
-def Turns.go(j: Nat, +two: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers) -> Data:
-  match j:
+def add.falls(m: Nat, +x: Nat, +y: Nat, h: Gc.Le(1n+x, y)) -> Gc.Le(1n+Nat.add(m, x), Nat.add(m, y)):
+  match m:
     case 0n:
-      Gc.And({w == v : Mm.Buffers}, S.Vars.cpu(vs, d))
-    case 1n+k:
-      Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.Alt({Me.Code.run(Ma.Turn(), 0, 0, 0, vs, v) == Some{Me.St{ws, u}} : Maybe<&2, Me.St>}, N.Bulk(two, vs, v, ws, u)), Turns.go(k, two, ws, u, d, w)))),
-        Hp.Ex(Mm.Buffers, u => Gc.And(Refused(v, u, two), Turns.go(k, two, vs, u, d, w))))
+      h
+    case 1n+(+p):
+      add.falls(p, x, y, h)
 
-# THE FIRST LANE HAS r TURNS LEFT IN ITS CALL. most: no call takes more
-def Since.call(c: Maybe<&2, Ss.Call>, t: N.Turn, +most: Nat, +r: Nat, +bs: Mm.Buffers) -> Data:
-  match c t:
-    case None{} _:
-      {r == 0n : Nat}
-    case Some{+d} N.Turn{+g, _, _, _, _, _}:
-      Gc.And(Gc.And(Gc.Le(1n, r), Gc.Le(r, most)), Hp.Ex(Mm.Buffers, v => Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, w => Hp.Ex(Ss.Call, e => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), Gc.And(S.Cpu.saved(x, v),
-        Gc.And(Turns.go(r, N.Prog.two(g), S.Cpu.vars(x, Gr.U(N.Prog.two(g))), v, z, w), Gc.And(Call.next(At.is(N.Prog.two(g), bs, G.At.mode(), G.Mode.stop()), N.Prog.blocks(g), d, e), Call.starts(N.Prog.nums(g), e, z, w)))))))))))
+def add.le(m: Nat, +x: Nat) -> Gc.Le(m, Nat.add(m, x)):
+  match m:
+    case 0n:
+      K.le.of_zero(x)
+    case 1n+(+p):
+      add.le(p, x)
 
-def Since(+t: N.Turn, +most: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers) -> Data:
-  Since.call(First.call(N.All.tasks(a)), t, most, r, bs)
+# FACTS: each turn leaves one less. A turn that stays in its call
+def on.falls(+most: Nat, +n: Nat, h: Gc.Le(1n+n, most)) -> Gc.Le(1n+Left(most, N.Far.on{1n+n}), Left(most, N.Far.on{n})):
+  add.falls(most, Nat.sub(most, 1n+n), Nat.sub(most, n), sub.falls(most, n, h))
+
+# one of a collection for the call
+def gathers.falls(+most: Nat, +n: Nat, h: Gc.Le(1n+n, most)) -> Gc.Le(1n+Left(most, N.Far.gathers{1n+n}), Left(most, N.Far.gathers{n})):
+  sub.falls(most, n, h)
+
+# one that begins it
+def begins.falls(+most: Nat, +n: Nat, +k: Nat) -> Gc.Le(1n+Left(most, N.Far.gathers{k}), Left(most, N.Far.on{n})):
+  K.le.trans(Nat.sub(most, k), most, Nat.add(most, Nat.sub(most, n)), K.sub.le(most, k), add.le(most, Nat.sub(most, n)))
+
+# one on the way back to it
+def to.falls(+most: Nat, +n: Nat) -> Gc.Le(1n+Left(most, N.Far.to{n}), Left(most, N.Far.to{1n+n})):
+  add.falls(most, Nat.add(most, n), Nat.add(most, 1n+n), add.falls(most, n, 1n+n, K.le.refl(n)))
+
+# and the last one of these, which ends at the start of the call
+def there.falls(+most: Nat) -> Gc.Le(1n+Left(most, N.Far.on{0n}), Left(most, N.Far.to{1n})):
+  %Equal.sym(Nat, Nat.sub(most, 0n), most, K.sub.zero(most)) : Gc.Le(2n+Nat.add(most, _), 1n+Nat.add(most, Nat.add(most, 1n)))
+  add.falls(most, most, Nat.add(most, 1n), (%K.add.comm(1n, most) : Gc.Le(1n+most, _); K.le.refl(1n+most)))
+
+def near.on(+most: Nat, +n: Nat) -> Near(most, N.Far.on{n}):
+  K.le.mono(most, Nat.sub(most, n), Nat.add(most, most), K.le.trans(Nat.sub(most, n), most, Nat.add(most, most), K.sub.le(most, n), add.le(most, most)))
+
+def near.gathers(+most: Nat, +n: Nat) -> Near(most, N.Far.gathers{n}):
+  K.le.trans(Nat.sub(most, n), most, Top(most), K.sub.le(most, n), K.le.trans(most, Nat.add(most, Nat.add(most, most)), Top(most), add.le(most, Nat.add(most, most)), K.le.right(1n, Nat.add(most, Nat.add(most, most)))))
+
+def near.to(+most: Nat, +n: Nat, h: Gc.Le(n, most)) -> Near(most, N.Far.to{n}):
+  K.le.mono(most, Nat.add(most, n), Nat.add(most, most), K.le.mono(most, n, most, h))

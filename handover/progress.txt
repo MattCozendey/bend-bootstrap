@@ -1,0 +1,91 @@
+PROGRESS OF THE LANES (P of handover/lanes-chain.txt, wip/link3): a number that falls with each dispatch. Track simrole. Read at wip/stop 820b205e8 (Machine/group.bend); names are from there and from
+Build/proofs/lanes_state.bend (wip/lanescells). Nothing of this is proven yet, unless it says so.
+
+WHAT IS ASKED. T.NoOtherFailure (shared/target.bend): one fuel for all drivers of a size, for a program that HAS a trace. So a turn has an end: Flow comes from its start to a value in N steps. A program that is stuck
+or runs for ever needs no number. With an end, each call beside of an offer ends too: its frame is on the stack of a run that ends, so that run makes the same call. (An offer whose first call is stuck or never ends may have a
+call beside that never ends, and the first lane may take it: this is no fault, as no trace is there then.)
+
+THE NUMBER, for one turn. Parts from the one that counts most to the least; when one falls, all after it may grow again up to their bound.
+ 1 Off     1 as long as the turn may still go back to its checkpoint, 0 after Back.go (mode off until the end of the turn). The way back is the one event that gives steps of the program back. Once in a turn
+ 2 Memory  the most pages of the driver's size, less Pages.all (grows only); and what the host may still refuse: 3 less At.class, then At.less, At.many (each refusal of the pieces makes one of them smaller: at most 10)
+ 3 Own     the steps that Flow has left from the point of the first task (Point.step) to the value of the turn
+ 4 Place   at one point of the program: a call that is made (3), waits and parked (2), waits and back with At.solo (1), the call run by itself (0)
+           and the stop: stop with At.last 2, stop with At.last 1 or 0, none, asked, many; At.short 0, 1, 2, 3
+ 5 Work    only for a parked first lane: the sum of 3^r over all tasks but the first one and over all offers that nobody has yet; r: the steps that Flow has left of that call beside. Then the lane's own word 17: 1 runs, 5 or
+           Fail, 4 leaves, 0 free; then 65 less At.idle
+ 6 Turns   the turns of the machine up to the next step of Flow, for the task that the first lane runs: the rest of a block, a collection, Bulk, a copy. Bounded by the pages
+The bound of each part comes from N, the size of the driver and the code: tasks at most 64 with 24 entries each, so Work <= 1600 * 3^N. Hence one number for all drivers.
+
+WHY EACH PART FALLS (read in the code)
+ - A dispatch gives the first lane at least one turn, also with t = 0 (Group.turn tests Left after the turn). The passes of the board, of Park and of its way back cost no turn and end in the same dispatch.
+ - A stop (Halt), the collection for the pieces (Pieces.want) and Show come only AFTER the jump is done (Jumps does the operation first, then looks at Due and Soon). So Own is smaller by a step for each stop and each collection,
+   whatever the driver does with the number of lanes. A driver that changes the width each time (many < Pieces.most) makes many stops, but each costs a step of the program.
+ - A collection always ends with room for the call that asked (Room.code of Runtime/lanes.bend: a room at the end of the old space, when the nursery is too small). So also with a nursery of a few words, and after a refusal, one block
+   runs after each collection. In a stop Collected takes the room away; if the call needs more than a nursery, a second collection gives it, in mode none.
+ - A parked lane comes back when the record has 2 or 3, or on a wish, or after 64 dispatches with no work; then At.solo, so Beside runs the call. It parks once at a point. A lane that takes another lane's work may lose it (a wish, a
+   failure): the offer is not on the board again before the next stop, as Given moves Fc.
+ - Work: a task that pushes a fork goes from 3^r to 3^(r-1) and one offer of at most 3^(r-1). An offer that is taken becomes a task of the same r. Leave and Adopt move entries and keep the sum. No lane ever makes it larger, so it
+   falls when the first lane does a step, whatever the others do or do not do.
+ - Wait.shader and Learn: once, and Learn only with a turn left. Pieces near the end of the epoch: none (820b205e8), so F5 of lanes-chain.txt is repaired there.
+
+TRIED: a dispatch that can repeat for ever was NOT found, neither in the code nor in runs.
+ HUNT runs on llvmpipe, wip/stop 820b205e8, with the host of handover/trials/lanes (wip/trials): random lists of (turns, lanes) for each dispatch: 1 to 900 turns, 1 to 64 lanes, up to 140 dispatches in a row
+ with one lane only (lanes that never answer), sometimes with 1 to 3 times the pages that one lane needs. Programs work_even, work_chain, work_four, keep.
+ 376 runs, each came to its end; 0 with another output than the wanted one.
+ The most dispatches were 4.5 times those of one lane with the same mean number of turns.
+
+THE FORM (link3, wip/link3 5349bcaa8, lanes_loop.bend Falls, ends): the number n counts DISPATCHES.
+ Rank(t, bs, n): at most n dispatches from N.State(t, bs) on until the turn is over.   Fall: after a dispatch and the answer of the host Rank(t2, bs2, m), m < n.
+ Start: Rank(t, bs, Cap(b)); b: the steps of Flow of a turn (turns_gives.bend back). Cap reads the program, b, the layout and the most pages only.
+ The six parts above become n by a base: n = the parts as digits, each below the base; as each dispatch makes one of them smaller and only later ones larger, n falls.
+DONE (proven, small books, nothing stubbed)
+ Build/proofs/lanes_digits.bend   falls: when one part falls and those before it stay, the number falls; most: the bound; three, step, push: the weights 3^r
+ Build/proofs/lanes_jobs.bend     Work as a sum of jobs: step, push, drop, many
+ Compiler/Native/proofs/ends_above.bend   above: a run of Flow that ends gives a value to each frame below its start, after some steps, and fewer steps are left then. So each call beside of an offer in a run that ends has an end
+
+WHAT IS NEEDED FROM Lane.law (now it says only that the state is there again; then the same state could come for ever). Went(a, a1, l), for the ghosts before and after the turn of the lane l:
+ other lanes (1 <= l):  the first task is the same task at the same point, the words of the parts 1, 2 and 4 are the same, and the jobs only do step, push and drop (lanes_jobs.bend). A task that is lost is a drop: so nothing says that each
+   offer that is given has a worker
+ the first lane:  ONE of these. The parts are in the order 1 to 6; what is not named may change only in a part that comes later
+   a  mode off by Back.go                                   part 1 falls
+   b  more pages, or a refusal is taken (Pieces.answer, At.short 2 to 3)    part 2 falls
+   c  its task went on by n steps of Flow, 1 <= n; or it took the value of an offer (the run comes to that place in 1 step or more)     part 3 falls
+   d  it learnt the forks, parked, came back, or a stop went on by a phase (127: 2, 1; mode stop, none)                                part 4 falls
+   e  it did a step of a job, or left, lost or ended one, or took one (17: 0 to 1, the job is counted already; the hand falls), or was idle        part 5 falls
+   f  only turns of the machine: the task is at the same Ss.Call, and j of N.Walk (turns since that call) grew. The turns that the call has in all are a number of the call and of the memory            part 6 falls
+ The invariant beside it: the weight of the first task and Work together are at most 25 * 3^N; a stop sets Work to the entries of the first task, which are at most 24, each with fewer steps than the task has left.
+OPEN  Went in Lane.law (lanescells and the owners of D1, D2, D5, D8, D9), the number of turns of one call (f: from D1 and D2), then Rank(t, bs, n) for Falls of link3
+
+WENT IS WRITTEN AND JUDGED: Build/proofs/lanes_went.bend (1,389 of 1,389). Went(t, l, a, r, bs, b, q, u) is a chain of steps (Step), each progress or not; a chain of the first lane has progress in it.
+ after, first.then, then.first, other.then: two Went one after the other are one. none, one: nothing at all, and one step.
+ The weight of a job is 3^r with r from Flow (ends_above.bend). The calls beside of all offers of one task are separate stretches of what the task has left, so their weights together are at most that of the task: a task with 1 or more
+ steps may bring any new offers. The bound of Work is 3^N, and a stop makes it 0.
+CHECKED ON REAL RUNS: 130 runs, 57,000 dispatches of wip/stop 820b205e8, with a trace of the words of the first lane: the parts Off, Pages, Class, Less never rise within a turn; Short never falls back while the program is parked;
+ no dispatch is without a turn or a change of Place or Hand, but for the first ones of a program, before control has the slices of the lanes. One case to know: a parked lane may take a job and end it in one dispatch, so At.idle stays: Jobs.fell holds then.
+ For the turns before the slices are there (Wait.shader and the first words of control) the number of the first module counts, not this one.
+ The turns left count the way on which the host gives no more memory; a gift makes Room fall, which counts before them.
+THE NUMBER IS PROVEN (all in src/Targets/Spirv/Build/proofs, 0 refused): lanes_rank.bend 2,709 found.
+ Rank(t, turns, a, r, bs, n): at most n dispatches are left. turns: Top(most) of lanes_went.bend, where no call takes more than most turns. r: Left(most, f), f the number of the first lane (below)
+ went      Rank and Went(t, l, a, r, bs, b, q, u) and q <= turns give Leads: Rank(b, q, u, m) with m < n for l = 0, and m <= n for another lane
+ near      Near(most, f) says Left(most, f) <= Top(most) (lanes_went.bend)
+ begins    at the start of a turn of b steps of Flow, with the program alone at a call: Rank with n = Cap(b, turns)
+ answered  the host answers (Answers): the same n
+ turned    another bank, epoch or width: the same n
+ The parts: Again (is there a way back), Live, Off, Room 1, Room 2, Pages, Class, Less, Own, Mode, Short, Waits, Work, Hand, Turns. The weight of a job is 10^c, c: the steps that it has left. 8 offers of a task at c steps and the task weigh less than 10^(c+1).
+ The way: left.bend, left_beside.bend, left_offer.bend (Native: an offer costs less than its task has left), lanes_table, lanes_costs, lanes_fold (the jobs), lanes_forward, lanes_gone (one step), lanes_rank.
+WENT CHANGED, for its provers: S.All.once(b); a task that did a step has begun (S.Call.is_own is false), has at most 8 entries, and its open offers wait on its frames: lanes_opens.bend new gives this from S.Task.fine.
+ Lost: an offer with the flag 3 in its record is free no more (found by packet). The way back is from the checkpoint, also at the value of the program (Again).
+THE NUMBER OF THE FIRST LANE IS IN THE STATE (it replaces Since of lanes_went.bend, which was false when a call begins again after a collection).
+ N.Far (lanes_now.bend): on{n}: n turns since the start of the call; to{n}: n turns before it, on the way back; gathers{n}: n turns since it began to collect for a call that it then makes again.
+ Each clause that knows the walk of a lane has a form .far with an index i: Maybe Far. None asks for nothing, and the plain name of the clause is its form with None.
+ Left(most, f): gathers: most - n. on: 1 + most + (most - n). to: 1 + most + most + n. Top(most) = 1 + 3 * most. So each turn makes it less, and so do to begin that collection and to come to the call.
+ Seen(two, a, bs): what a turn that failed starts from again (At.ground is 0), or a.   After and Before of lanes_lane.bend have the number, Near and Went.
+ For this a step of a walk is narrower: Break.next (only an answer at status 4 leaves the lane at its place), Unmarked (a turn is not at a mark of a bulk copy), and N.Sure (before a fork no turn comes to a function by a jump that is sure).
+NO CALL TAKES MORE THAN Most(t) TURNS: Build/proofs/lanes_most_turns.bend (1,404 found, 0 refused). t: any number that no size of a buffer exceeds.
+ since, steps: a walk N.Since or N.Steps from the start of a call has at most Most(t) steps, when Stops(h, two, vs, v): all walks from there end after h steps, whatever the host answers.
+ How: a walk that sees one state two times could go round for ever, and Stops says that none does; so it has at most as many steps as there are states (lanes_turn_steps.bend, state_key.bend).
+WENT AT THE END OF A DISPATCH: lanes_went_ends.bend (on, plain, back, halt).
+WENT AT THE END OF A LANE: lanes_went_still.bend (1,064 found, 0 refused). still: when the words of Same stay from v to u, and At.short stays or goes from 1 to 2 by the first lane (Asks), Went up to v gives Went up to u, for the same number.
+S.Call.is_own is exact (lanes_own.bend), and Jump.said asks where the walk was. So a real value Val.opq is no hole any more.
+LEMMAS FOR Went: lanes_went_steps.bend: changed, gone, taken, stay (one task changes, the others stay), and quiet, forth: a step.
+OPEN  Went in Lane.law with simrow. Stops at the start of each call: from Turns.law. The number (the forms .far) through lanes_open, lanes_close, lanes_still_* and lanes_main_proof.

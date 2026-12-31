@@ -28,6 +28,7 @@ import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_holds.bend as H
 import ./lanes_apart.bend as Ap
+import ./lanes_words.bend as Lw
 import ./lanes_fresh.bend as Fr
 import ./lanes_areas.bend as Ae
 import ./lanes_links.bend as Ln
@@ -55,19 +56,20 @@ def Space.base(s: S.Space) -> Nat:
 def Alone.now(+g: N.Prog, +q: Ss.Fix, +ck: Maybe<&2, Ss.Call>, +b: Nat, +c: U32, +le: U32, +ep: U32, +cs: S.Cells, +s: S.Space, +bs: Mm.Buffers) -> Data:
   +y = N.Prog.layout(g)
   Gc.And(Gc.And(S.Cells.fine(y, cs), Gc.And(N.Spaces.order([S.Lane{0n, s}], y), N.Cells.real(y, bs, cs))), Gc.And(Gc.And(S.Space.at(N.Prog.nums(g), bs, s), Gc.And(N.Space.idle(N.Prog.nums(g), bs, s), S.Arrays.at(0n, N.Prog.nums(g), bs, S.Cells.mem(cs), s))),
-    Gc.And(Gc.And(N.Check.at(g, q, cs, bs, ck, b), Gc.And(N.Check.kept(y, ck, b, G.Mode.off(), cs), N.Rested(y, ck, b, c, s))),
+    Gc.And(Gc.And(N.Check.at(g, q, cs, bs, ck, b), Gc.And(N.Check.kept(y, ck, b, G.Mode.off(), cs), Gc.And(N.Rested(y, ck, b, c, s), N.Check.told(ck, g, cs, bs, b)))),
       Gc.And(Gc.And(Whole(ck, y, cs, s), Gc.And(N.Spaces.pages([S.Lane{0n, s}], y), {Space.base(s) == Rt.Layout.start(y) : Nat})),
         Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.class(), c), S.Yes(U32.is_lt(c, 4))), Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.less(), le), S.Link.is(bs, N.Prog.two(g), G.At.epoch(), ep)), S.Link.is(bs, N.Prog.two(g), G.At.last(), 0)))))))
 
-def Regs.top(r: Gc.Regs) -> Nat:
-  match r:
-    case Gc.Regs{_, _, _, _, top, _, _, _}:
-      top
+# the buffer has the words of the old space of one lane, up to its top
+def Told(g: N.Prog, +m: H.Mem(), +top: Nat, +bs: Mm.Buffers) -> Data:
+  match g:
+    case N.Prog{_, +n, +y, _, _, +ms}:
+      Lw.Words(Hp.Mem.words(Nat.sub(top, Rt.Layout.old(y)), m, Rt.Layout.old(y)), n, ms, bs, 1, Rt.Layout.old(y))
 
 # the call c goes on now: its function has the place fx, and its words are at the word a of the old space, which the local fr of the machine says
 def Comes.now(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +e: Hp.Eng, +m: H.Mem(), +r: Gc.Regs, +olds: H.Spots(), +fr: Nat, +fx: U32, +bs: Mm.Buffers) -> Data:
   Hp.Ex(Nat, a => Hp.Ex(List<&2, Nt.Wd>, ws => Gc.And(Ls.Has(N.Prog.nums(g), Nt.Wd.adr{a}, bs, 0, fr), Gc.And(Lr.Place.at(N.Prog.nums(g), Ss.Call.fn(c), fx), Gc.And({ws == Hp.Mem.words(List.length(&2, Nt.Wd, ws), m, a) : List<&2, Nt.Wd>},
-    Gc.And(Ss.Here.tight(q, Ss.Here{m, r, e, Nil{}, olds}), Gc.And(Ss.Here.all(Ss.Here{m, r, e, Nil{}, olds}, Ss.Call.trees(c), ws), Gc.And(N.Call.goes(c), Gc.And(Gc.Le(Rt.Layout.old(N.Prog.layout(g)), a), Gc.Le(Nat.add(List.length(&2, Nt.Wd, ws), a), Regs.top(r)))))))))))
+    Gc.And(Ss.Here.tight(q, Ss.Here{m, r, e, Nil{}, olds}), Gc.And(Ss.Here.all(Ss.Here{m, r, e, Nil{}, olds}, Ss.Call.trees(c), ws), Gc.And(N.Call.goes(c), Gc.And(Gc.Le(Rt.Layout.old(N.Prog.layout(g)), a), Gc.And(Gc.Le(Nat.add(List.length(&2, Nt.Wd, ws), a), N.Regs.top(r)), Told(g, m, N.Regs.top(r), bs)))))))))))
 
 # With a checkpoint only the machine has to say such a word: the first lane has its nursery and its old space behind the checkpoint then, so its memory is not that of one lane, of which Ss.Here speaks
 def Comes.if(ck: Maybe<&2, Ss.Call>, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +e: Hp.Eng, +m: H.Mem(), +r: Gc.Regs, +olds: H.Spots(), +fr: Nat, +fx: U32, +bs: Mm.Buffers) -> Data:
@@ -107,7 +109,7 @@ def Pieces.low(+p: U32, +k: U32, +c: U32) -> Data:
 # the pieces are there, and the lanes may come. s: the memory of the first lane
 def Pieces.now(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +p: U32, +k: U32, +cl: U32, +cs: S.Cells, +s: S.Space, +bs: Mm.Buffers) -> Data:
   Gc.And(Gc.And(S.Cells.fine(N.Prog.layout(g), cs), Gc.And(N.Spaces.order([S.Lane{0n, s}], N.Prog.layout(g)), N.Cells.real(N.Prog.layout(g), bs, cs))), Gc.And(Gc.And(S.Space.at(N.Prog.nums(g), bs, s), S.Arrays.at(0n, N.Prog.nums(g), bs, S.Cells.mem(cs), s)),
-    Gc.And(N.Memory.now(g, q, cs, bs, G.Mode.many(), Some{c}), Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.many()), N.Pieces.are(bs, N.Prog.two(g), G.Mode.many(), p, k, cl)), Gc.And(Pieces.noted(U32.to_nat(k), 0n, p, cl, N.Cells.notes(cs)), Pieces.low(p, k, cl))))))
+    Gc.And(N.Memory.now(g, q, cs, bs, G.Mode.many(), Some{c}), Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.many()), N.Pieces.are(bs, N.Prog.two(g), G.Mode.many(), p, k, cl, cs)), Gc.And(Pieces.noted(U32.to_nat(k), 0n, p, cl, N.Cells.notes(cs)), Pieces.low(p, k, cl))))))
 
 def Piece.words(+c: U32) -> Nat:
   Nat.mul(N.Piece.pages(c), N.Page.words())

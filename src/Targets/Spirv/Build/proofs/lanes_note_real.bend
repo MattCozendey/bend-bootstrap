@@ -214,7 +214,7 @@ def none() -> J.Tracks(None{}, Nil{}, Nil{}, False{}, False{}, Note.vars(), Buff
 def note() -> Gc.And({List.length(&2, U32, Note.vars()) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}, Gc.And(J.Room(None{}, Nil{}, Nil{}), Gc.And(J.Stands(0n, Cells(), Space(), Buffers()),
   Gc.And(J.Tracks(None{}, Nil{}, Nil{}, False{}, False{}, Note.vars(), Buffers(), Jr.Names(), Marks(), 8n, Cells(), Space()), Gc.And(Nw.Room.now(Mem(), Space(), 0n), Gc.And(S.Vars.has(Note.vars(), G.KL(), 8192), Gc.And(S.Vars.has(Note.vars(), G.KH(), Hi(Ptr(U32.to_nat(1024)))),
     Gc.And(S.Vars.has(Note.vars(), G.Again(), 0), J.Frame.word(Jr.Names(), Cells(), Space(), Frame(), Nil{}, 8192, Hi(Ptr(U32.to_nat(1024)))))))))))):
-  ({==}, (({==}, {==}), (stands(), (none(), (({==}, (24n, ({==}, {==}))), ({==}, ({==}, ({==}, word()))))))))
+  ({==}, (({==}, {==}), (stands(), (none(), (({==}, (24n, ({==}, ({==}, {==})))), ({==}, ({==}, ({==}, word()))))))))
 
 # the fork is noted there: one more entry is the answer of the run
 def Entries(e: Maybe<&2, Me.St>) -> Maybe<&2, U32>:
@@ -283,7 +283,7 @@ def back.pops() -> Gc.And({List.length(&2, U32, Back.vars()) == Nat.add(U32.to_n
   Gc.And(J.Tracks(None{}, Offers(), Nil{}, False{}, False{}, Back.vars(), Buffers.of(True{}), Jr.Names(), Marks(), 8n, Cells.of(True{}), Space()), Gc.And(Nw.Room.now(Mem.of(True{}), Space(), 1n), Gc.And(S.Vars.has(Back.vars(), G.KL(), 8192),
     Gc.And(S.Vars.has(Back.vars(), G.KH(), Hi(Ptr(U32.to_nat(1024)))), Gc.And(J.Frame.word(Jr.Names(), Cells.of(True{}), Space(), Frame(), Nil{}, 8192, Hi(Ptr(U32.to_nat(1024)))), Gc.And(S.Vars.has(Back.vars(), G.Again(), 0), Gc.And(S.Vars.has(Back.vars(), G.Bank(), 0),
       Gc.And(J.Kept.in(Offers(), Cells.of(True{}), Buffers.of(True{})), J.Last.is(Back.vars(), 2, 8192)))))))))))):
-  ({==}, (({==}, {==}), (stands.of(True{}), (offers(), (({==}, (24n, ({==}, {==}))), ({==}, ({==}, (word.of(True{}), ({==}, ({==}, (((Inl{({==}, {==})}, (Pages(), ({==}, (wide.of(True{}), {==})))), Unit{}), ({==}, {==}))))))))))))
+  ({==}, (({==}, {==}), (stands.of(True{}), (offers(), (({==}, (24n, ({==}, ({==}, {==})))), ({==}, ({==}, (word.of(True{}), ({==}, ({==}, (((Inl{({==}, {==})}, (Pages(), ({==}, (wide.of(True{}), {==})))), Unit{}), ({==}, {==}))))))))))))
 
 # after the run the lane has no entry, and it has written that it needs the value of the offer no more
 def Told(e: Maybe<&2, Me.St>) -> Maybe<&2, U32>:
