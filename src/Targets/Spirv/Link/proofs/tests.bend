@@ -56,7 +56,7 @@ def Ref.lo(+n: Re.Nums, +rx: Cd.Ref, +x1: U32, +y1: U32, r: Cd.Ref) -> U32:
 
 def Ref.hi(+n: Re.Nums, +rx: Cd.Ref, +x2: U32, +y2: U32, r: Cd.Ref) -> U32:
   match r:
-    case Cd.Ref.const{_, h}: Re.Number(n, h)
+    case Cd.Ref.const{l, h}: Re.Hi.of(n, l, h)
     case r0: Bool.pick(U32, Ref.is_eq(r0, rx), x2, y2)
 
 def StepsResult(+n: Re.Nums, +rx: Cd.Ref, +x1: U32, +x2: U32, +y1: U32, +y2: U32, ss: List<&2, Cd.Step>) -> Bool:
@@ -247,11 +247,11 @@ def val.xy(+o: Ma.Op, +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x1: U32, +x2: U32,
 
 def val.xk(+o: Ma.Op, +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x1: U32, +x2: U32, +y1: U32, +y2: U32,
   +l: Cd.Word32, +h: Cd.Word32, hr: RefOk(n, rx, ry, x1, x2, y1, y2)) ->
-  {TestVal(o, Ref.lo(n, rx, x1, y1, rx), Ref.hi(n, rx, x2, y2, rx), Re.Number(n, l), Re.Number(n, h)) == TestVal(o, x1, x2, Re.Number(n, l), Re.Number(n, h)) : Bool}:
+  {TestVal(o, Ref.lo(n, rx, x1, y1, rx), Ref.hi(n, rx, x2, y2, rx), Re.Number(n, l), Re.Hi.of(n, l, h)) == TestVal(o, x1, x2, Re.Number(n, l), Re.Hi.of(n, l, h)) : Bool}:
   (elx, hr1) = hr
   (ehx, _) = hr1
-  %Equal.sym(U32, Ref.lo(n, rx, x1, y1, rx), x1, elx) : {TestVal(o, _, Ref.hi(n, rx, x2, y2, rx), Re.Number(n, l), Re.Number(n, h)) == TestVal(o, x1, x2, Re.Number(n, l), Re.Number(n, h)) : Bool}
-  %Equal.sym(U32, Ref.hi(n, rx, x2, y2, rx), x2, ehx) : {TestVal(o, x1, _, Re.Number(n, l), Re.Number(n, h)) == TestVal(o, x1, x2, Re.Number(n, l), Re.Number(n, h)) : Bool}
+  %Equal.sym(U32, Ref.lo(n, rx, x1, y1, rx), x1, elx) : {TestVal(o, _, Ref.hi(n, rx, x2, y2, rx), Re.Number(n, l), Re.Hi.of(n, l, h)) == TestVal(o, x1, x2, Re.Number(n, l), Re.Hi.of(n, l, h)) : Bool}
+  %Equal.sym(U32, Ref.hi(n, rx, x2, y2, rx), x2, ehx) : {TestVal(o, x1, _, Re.Number(n, l), Re.Hi.of(n, l, h)) == TestVal(o, x1, x2, Re.Number(n, l), Re.Hi.of(n, l, h)) : Bool}
   {==}
 
 def val.xkk(+o: Ma.Op, +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x1: U32, +x2: U32, +y1: U32, +y2: U32,
@@ -288,12 +288,12 @@ def step1.xy(+o: Ma.Op, +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x1: U32, +x2: U3
 
 def step1.xk(+o: Ma.Op, +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x1: U32, +x2: U32, +y1: U32, +y2: U32,
   +l: Cd.Word32, +h: Cd.Word32, hr: RefOk(n, rx, ry, x1, x2, y1, y2)) ->
-  {StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{o, rx, Cd.Ref.const{l, h}}]) == TestVal(o, x1, x2, Re.Number(n, l), Re.Number(n, h)) : Bool}:
+  {StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{o, rx, Cd.Ref.const{l, h}}]) == TestVal(o, x1, x2, Re.Number(n, l), Re.Hi.of(n, l, h)) : Bool}:
   Equal.trans(Bool,
-    TestVal(o, Ref.lo(n, rx, x1, y1, rx), Ref.hi(n, rx, x2, y2, rx), Re.Number(n, l), Re.Number(n, h)) && True{},
-    TestVal(o, Ref.lo(n, rx, x1, y1, rx), Ref.hi(n, rx, x2, y2, rx), Re.Number(n, l), Re.Number(n, h)),
-    TestVal(o, x1, x2, Re.Number(n, l), Re.Number(n, h)),
-    K.and.t(TestVal(o, Ref.lo(n, rx, x1, y1, rx), Ref.hi(n, rx, x2, y2, rx), Re.Number(n, l), Re.Number(n, h))),
+    TestVal(o, Ref.lo(n, rx, x1, y1, rx), Ref.hi(n, rx, x2, y2, rx), Re.Number(n, l), Re.Hi.of(n, l, h)) && True{},
+    TestVal(o, Ref.lo(n, rx, x1, y1, rx), Ref.hi(n, rx, x2, y2, rx), Re.Number(n, l), Re.Hi.of(n, l, h)),
+    TestVal(o, x1, x2, Re.Number(n, l), Re.Hi.of(n, l, h)),
+    K.and.t(TestVal(o, Ref.lo(n, rx, x1, y1, rx), Ref.hi(n, rx, x2, y2, rx), Re.Number(n, l), Re.Hi.of(n, l, h))),
     val.xk(o, n, rx, ry, x1, x2, y1, y2, l, h, hr))
 
 def step1.xkk(+o: Ma.Op, +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x1: U32, +x2: U32, +y1: U32, +y2: U32,
@@ -313,9 +313,10 @@ def step1.xkw(+o: Ma.Op, +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x1: U32, +x2: U
   step1.xk(o, n, rx, ry, x1, x2, y1, y2, Cd.Word32.k{k1}, w2, hr)
 
 def step1.xwk(+o: Ma.Op, +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x1: U32, +x2: U32, +y1: U32, +y2: U32,
-  +w1: Cd.Word32, +k2: U32, hr: RefOk(n, rx, ry, x1, x2, y1, y2)) ->
+  +w1: Cd.Word32, +k2: U32, +e: {Re.Hi.word(n, w1, Cd.Word32.k{k2}) == Cd.Word32.k{k2} : Cd.Word32}, hr: RefOk(n, rx, ry, x1, x2, y1, y2)) ->
   {StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{o, rx, Cd.Ref.const{w1, Cd.Word32.k{k2}}}]) == TestVal(o, x1, x2, Re.Number(n, w1), k2) : Bool}:
   %num.k(n, k2) : {StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{o, rx, Cd.Ref.const{w1, Cd.Word32.k{k2}}}]) == TestVal(o, x1, x2, Re.Number(n, w1), _) : Bool}
+  %e : {StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{o, rx, Cd.Ref.const{w1, Cd.Word32.k{k2}}}]) == TestVal(o, x1, x2, Re.Number(n, w1), Re.Number(n, _)) : Bool}
   step1.xk(o, n, rx, ry, x1, x2, y1, y2, w1, Cd.Word32.k{k2}, hr)
 
 # Ptr.flags and Low8 bridges to Targets/shared/proofs/word.bend
@@ -2278,7 +2279,7 @@ def sound.ctor(+k: Re.Bs(), +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x: Nt.Wd, +y
     steps.special(Nt.Special.of(k), n, rx, ry, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.kind{}, rx, Cd.Label(k)}], hr)) : {_ == b : Bool}
   %Equal.sym(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.kind{}, rx, Cd.Label(k)}]), TestVal(Ma.Op.kind{}, x1, x2, xk, 1),
     Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.kind{}, rx, Cd.Label(k)}]), TestVal(Ma.Op.kind{}, x1, x2, Re.Number(n, Cd.Word32.label{k}), 1), TestVal(Ma.Op.kind{}, x1, x2, xk, 1),
-      step1.xwk(Ma.Op.kind{}, n, rx, ry, x1, x2, y1, y2, Cd.Word32.label{k}, 1, hr),
+      step1.xwk(Ma.Op.kind{}, n, rx, ry, x1, x2, y1, y2, Cd.Word32.label{k}, 1, {==}, hr),
       Equal.cong(U32, Bool, v => TestVal(Ma.Op.kind{}, x1, x2, v, 1), Re.Number(n, Cd.Word32.label{k}), xk, num.label(n, k, xk, hlk)))) : {(SpecialVal(Nt.Special.of(k), x1, x2) || _) == b : Bool}
   %Equal.sym(Bool, SpecialVal(Nt.Special.of(k), x1, x2), SpecialMatch(x, k), special.val.sound.go(Nt.Special.of(k), k, Wp.special.of.is(k), n, x, x1, x2, cl, hok)) : {(_ || TestVal(Ma.Op.kind{}, x1, x2, xk, 1)) == b : Bool}
   Equal.trans(Bool, SpecialMatch(x, k) || TestVal(Ma.Op.kind{}, x1, x2, xk, 1), Nt.Label.is(Nt.Wd.label(x), k), b,
@@ -2779,7 +2780,7 @@ def test.sound(o: Nt.Test, +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x: Nt.Wd, +y:
       sound.below18.ptr(Nt.Test.exp{}, 11, 1, 12, n, x, y, x1, x2, b, {==}, {==}, {==}, hx, hrun0, {==}, _ => _ => _ => {==}, +q => _ => _ => _ => hr0 => quan.eq.f(q, 11, 1, b, {==}, {==}, {==}, hr0)))
     case Nt.Test.is_lab{} _ hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, Cd.Kind.is(5, rx)), TestVal(Ma.Op.kind{}, x1, x2, 5, 1), b, step1.xkk(Ma.Op.kind{}, n, rx, ry, x1, x2, y1, y2, 5, 1, hr),
       sound.below18.ptr(Nt.Test.is_lab{}, 5, 1, 6, n, x, y, x1, x2, b, {==}, {==}, {==}, hx, hrun0, {==}, _ => _ => _ => {==}, +q => _ => _ => _ => hr0 => quan.eq.f(q, 5, 1, b, {==}, {==}, {==}, hr0)))
-    case Nt.Test.lab{+k} hl0 hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.eq{}, rx, Cd.Wd.ref(Nt.Wd.lab{k})}]), TestVal(Ma.Op.eq{}, x1, x2, Re.Number(n, Cd.Word32.label{k}), Wo.High(5, 16)), b, step1.xwk(Ma.Op.eq{}, n, rx, ry, x1, x2, y1, y2, Cd.Word32.label{k}, Wo.High(5, 16), hr), sound.lab(n, k, x, y, x1, x2, b, hinj, hl0, hx, hrun0))
+    case Nt.Test.lab{+k} hl0 hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.eq{}, rx, Cd.Wd.ref(Nt.Wd.lab{k})}]), TestVal(Ma.Op.eq{}, x1, x2, Re.Number(n, Cd.Word32.label{k}), Wo.High(5, 16)), b, step1.xwk(Ma.Op.eq{}, n, rx, ry, x1, x2, y1, y2, Cd.Word32.label{k}, Wo.High(5, 16), {==}, hr), sound.lab(n, k, x, y, x1, x2, b, hinj, hl0, hx, hrun0))
     case Nt.Test.same{} _ hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.eq{}, rx, ry}]), TestVal(Ma.Op.eq{}, x1, x2, y1, y2), b, step1.xy(Ma.Op.eq{}, n, rx, ry, x1, x2, y1, y2, hr), sound.same(n, x, y, x1, x2, y1, y2, b, hinj, hx, hy, hrun0))
     case Nt.Test.rfl{} _ hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.eq{}, rx, Cd.Wd.ref(Nt.Wd.rfl{})}]), TestVal(Ma.Op.eq{}, x1, x2, 0, Wo.High(2, 16)), b, step1.xkk(Ma.Op.eq{}, n, rx, ry, x1, x2, y1, y2, 0, Wo.High(2, 16), hr), sound.rfl(n, x, y, x1, x2, b, hx, hrun0))
     case Nt.Test.nil{} _ hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.eq{}, rx, Cd.Wd.ref(Nt.Wd.nil{})}]), TestVal(Ma.Op.eq{}, x1, x2, 0, Wo.High(4, 0)), b, step1.xkk(Ma.Op.eq{}, n, rx, ry, x1, x2, y1, y2, 0, Wo.High(4, 0), hr), sound.nil(n, x, y, x1, x2, b, hx, hrun0))

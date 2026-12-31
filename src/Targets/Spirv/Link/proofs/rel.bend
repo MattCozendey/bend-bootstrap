@@ -64,31 +64,82 @@ def Marks.here(ms: Marks()) -> Nt.Fn:
       Nt.Fn.rt{0n}
 
 # the high half x of a constant whose low half is the function f, in the body of c: that of a header has flags
-def Flagged(+n: Nums, +c: Nt.Fn, +f: Nt.Fn, +x: U32) -> U32:
-  Bool.pick(U32, Bg.High.is_frame(x), U32.or(x, Marks.bits(Nums.marks(n), c, f)), Number(n, Cd.Word32.k{x}))
+def Flagged.word(+n: Nums, +c: Nt.Fn, +f: Nt.Fn, +x: U32) -> Cd.Word32:
+  Cd.Word32.k{Bool.pick(U32, Bg.High.is_frame(x), U32.or(x, Marks.bits(Nums.marks(n), c, f)), x)}
 
-def Hi.fn(+n: Nums, +f: Nt.Fn, h: Cd.Word32) -> U32:
+def Flagged(+n: Nums, +c: Nt.Fn, +f: Nt.Fn, +x: U32) -> U32:
+  Number(n, Flagged.word(n, c, f, x))
+
+def Hi.fn(+n: Nums, +f: Nt.Fn, h: Cd.Word32) -> Cd.Word32:
   match h:
     case Cd.Word32.k{+x}:
-      Flagged(n, Marks.here(Nums.marks(n)), f, x)
+      Flagged.word(n, Marks.here(Nums.marks(n)), f, x)
     case Cd.Word32.label{k}:
-      Number(n, Cd.Word32.label{k})
+      Cd.Word32.label{k}
     case Cd.Word32.high{k, u}:
-      Number(n, Cd.Word32.high{k, u})
+      Cd.Word32.high{k, u}
     case Cd.Word32.fn{g}:
-      Number(n, Cd.Word32.fn{g})
+      Cd.Word32.fn{g}
 
 # the high half of the constant l, h in the body that runs
-def Hi.of(+n: Nums, l: Cd.Word32, +h: Cd.Word32) -> U32:
+def Hi.word(+n: Nums, l: Cd.Word32, +h: Cd.Word32) -> Cd.Word32:
   match l:
     case Cd.Word32.fn{+f}:
       Hi.fn(n, f, h)
     case Cd.Word32.k{_}:
-      Number(n, h)
+      h
     case Cd.Word32.label{_}:
-      Number(n, h)
+      h
     case Cd.Word32.high{_, _}:
-      Number(n, h)
+      h
+
+def Hi.of(+n: Nums, l: Cd.Word32, +h: Cd.Word32) -> U32:
+  Number(n, Hi.word(n, l, h))
+
+# the words of the constant r in the body that runs, and then tl
+def Pool(+n: Nums, r: Cd.Ref, tl: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
+  match r:
+    case Cd.Ref.const{+l, +h}:
+      Con{l, Con{Hi.word(n, l, h), tl}}
+    case Cd.Ref.local{_}:
+      tl
+    case Cd.Ref.cell{_, _}:
+      tl
+    case Cd.Ref.reg{_}:
+      tl
+    case Cd.Ref.any{}:
+      tl
+
+# the words ws, two for each constant and four for each instruction, in the body that runs. No instruction starts with a function
+def Words.here(+n: Nums, ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
+  match ws:
+    case Con{+l, Con{+h, rest}}:
+      Con{l, Con{Hi.word(n, l, h), Words.here(n, rest)}}
+    case Con{w, Nil{}}:
+      Con{w, Nil{}}
+    case Nil{}:
+      Nil{}
+
+# those of a body: how many values it has, and then its code
+def Body.here(+n: Nums, ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
+  match ws:
+    case Con{w, rest}:
+      Con{w, Words.here(n, rest)}
+    case Nil{}:
+      Nil{}
+
+# the body of f runs
+def Marks.at(ms: Marks(), f: Nt.Fn) -> Marks():
+  match ms:
+    case Con{Mark.at{_}, rest}:
+      Con{Mark.at{f}, rest}
+    case vs:
+      vs
+
+def Nums.at(n: Nums, f: Nt.Fn) -> Nums:
+  match n:
+    case Nums{ps, ls, ms}:
+      Nums{ps, ls, Marks.at(ms, f)}
 
 # the halves of the constant w
 def Lo(n: Nums, r: Cd.Ref) -> U32:

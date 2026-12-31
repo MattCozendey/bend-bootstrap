@@ -55,9 +55,11 @@ def flagged.pick(z: Bool, +s: U32, +b: U32) -> {Bool.pick(U32, z, U32.or(U32.or(
     case False{}: {==}
 
 def flagged.high(+n: Re.Nums, +c: Nt.Fn, +f: Nt.Fn, +m: Nat) -> {Re.Flagged(n, c, f, Wo.High.hdr(m)) == Wo.High(Wo.Kind.hdr(m), Flags(n, c, f, m)) : U32}:
-  %Equal.sym(U32, Re.Number(n, Cd.Word32.k{Wo.High.hdr(m)}), Wo.High.hdr(m), number.k(n, Wo.High.hdr(m))) :
-    {Bool.pick(U32, Bg.High.is_frame(Wo.High.hdr(m)), U32.or(Wo.High.hdr(m), Re.Marks.bits(Re.Nums.marks(n), c, f)), _) == Wo.High(Wo.Kind.hdr(m), Flags(n, c, f, m)) : U32}
-  flagged.pick(Bg.High.is_frame(Wo.High.hdr(m)), U32.shln(Wo.Kind.hdr(m), 7n), Re.Marks.bits(Re.Nums.marks(n), c, f))
+  +z = Bg.High.is_frame(Wo.High.hdr(m))
+  +b = Re.Marks.bits(Re.Nums.marks(n), c, f)
+  Equal.trans(U32, Re.Flagged(n, c, f, Wo.High.hdr(m)), Bool.pick(U32, z, U32.or(Wo.High.hdr(m), b), Wo.High.hdr(m)), Wo.High(Wo.Kind.hdr(m), Flags(n, c, f, m)),
+    number.k(n, Bool.pick(U32, z, U32.or(Wo.High.hdr(m), b), Wo.High.hdr(m))),
+    flagged.pick(z, U32.shln(Wo.Kind.hdr(m), 7n), b))
 
 # The header
 # ----------
