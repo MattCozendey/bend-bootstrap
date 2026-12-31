@@ -1,7 +1,7 @@
 # What stays of the state: the tasks of the other lanes
 # =====================================================
 #
-# UNFINISHED: statements, no proofs. See ./lanes_rest.bend: u and cs are before the turn of the lane l, w and cs2 after it.
+# See ./lanes_rest.bend: u and cs are before the turn of the lane l, w and cs2 after it.
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -24,7 +24,7 @@ def Dealt(+g: N.Prog, +b: U32, +cs: S.Cells, +u: Mm.Buffers) -> Data:
 def Extra(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +b: U32) -> Data:
   Gc.And(Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), Gc.And(Re.Links.miss(ls), Dealt(g, b, cs, u)))
 
-# LAW, open. It needs one more clause of the state: that the mode is not that of many lanes when the first lane is on its way back (N.Lane.comes). us: some tasks, of which only those that are not in the hand of l count. What the turn writes into a record of one of these tasks, or of one of their entries, is nothing new for the task (Recs.harmless)
+# LAW, proven in ./lanes_rest_tasks_law.bend. us: some tasks, of which only those that are not in the hand of l count. What the turn writes into a record of one of these tasks, or of one of their entries, is nothing new for the task (Recs.harmless)
 def Tasks.law() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) ->
     @+us: Re.Tasks() -> @+o: Nat -> @+said: Re.Nats() -> Gc.Le(1n+l, o) -> Gc.Le(wd, 64n) -> S.Yes(U32.is_lt(r, 2)) -> Re.Back.fine(l, g, rs, gone, cs, u) -> N.Spaces.order(N.Cells.lanes(cs), N.Prog.layout(g)) -> N.Cells.real(N.Prog.layout(g), u, cs) ->

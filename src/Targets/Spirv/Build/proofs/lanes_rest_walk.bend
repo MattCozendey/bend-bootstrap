@@ -21,10 +21,11 @@ import ../../../../Compiler/Select/proofs/rel.bend as Rl
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Machine/proofs/zones.bend as Zo
-import ../../Machine/group.bend as G
 import ../../Machine/proofs/assign.bend as As
+import ../../Machine/proofs/slot_view.bend as Sw
 import ../../Machine/proofs/board_text.bend as Bt
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/writes.bend as W
@@ -58,7 +59,11 @@ import ./lanes_rest_task.bend as Ta
 import ./lanes_rest_kinds.bend as Ki
 
 import ./lanes_still_state.bend as Ss2
+import ./lanes_rest_word.bend as Wo
+import ./lanes_rest_tasks.bend as Tk
+import ./lanes_areas.bend as As2
 import ./lanes_rest_waits.bend as Wa
+import ./lanes_rest_idle.bend as Id
 
 import ./lanes_rest_parks.bend as Pk
 
@@ -146,7 +151,7 @@ def Own.in(own: Maybe<&2, S.Own>, +ids: Re.Nats()) -> Data:
 def Fit(+own: Maybe<&2, S.Own>, +hd: S.Hand, +p: S.Point, +es: Es(), +l: Nat, +ids: Re.Nats()) -> Data:
   Gc.And(No(S.Nats.has(Re.Hand.lanes(hd), l)), Gc.And(Own.in(own, ids), Gc.And(Ta.In(S.Point.ids(p), ids), Ta.In(S.Entries.ids(es), ids))))
 
-def goes(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +hs: Re.Recs.harmless(rs, ids, u), +e: U32, +said: Re.Nats(), +own: Maybe<&2, S.Own>, hd: S.Hand, p: S.Point, +es: Es(), +way: Ta.Way(l, g, rs, gone, ss), +h: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w), f: Fit(own, hd, p, es, l, ids), a: N.Task.goes(g, e, said, S.Cells{m, shown, ns, ss}, u, S.Task{own, hd, p, es})) -> N.Task.goes(g, e, said, S.Cells{k, shown2, ns2, ss2}, w, S.Task{own, hd, p, es}):
+def goes(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +hs: Re.Recs.harmless(rs, ids, u), +e: U32, +said: Re.Nats(), +own: Maybe<&2, S.Own>, hd: S.Hand, p: S.Point, +es: Es(), +way: Ta.Way(l, g, rs, gone, ss, u), +h: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w), f: Fit(own, hd, p, es, l, ids), a: N.Task.goes(g, e, said, S.Cells{m, shown, ns, ss}, u, S.Task{own, hd, p, es})) -> N.Task.goes(g, e, said, S.Cells{k, shown2, ns2, ss2}, w, S.Task{own, hd, p, es}):
   match hd p f a:
     case S.Hand.runs{+i} S.Point.call{+c} Tuple{f1, Tuple{_, Tuple{_, f4}}} a:
       Ki.goes(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, ids, hs, e, said, i, own, c, es, alone(Nat.is_eq(l, i), f1), f4, way, h, a)
@@ -159,10 +164,10 @@ def goes(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spot
     case S.Hand.left{} _ _ no:
       match no:
 
-def due(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +hs: Re.Recs.harmless(rs, ids, u), +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +o: Nat, own: Maybe<&2, S.Own>, hd: S.Hand, +p: S.Point, +es: Es(), +hw: Gc.Le(wd, 64n), +h: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w), f: Fit(own, hd, p, es, l, ids), a: N.Task.due(N.Turn{g, q, s, r, e, wd}, o, S.Cells{m, shown, ns, ss}, u, S.Task{own, hd, p, es})) -> N.Task.due(N.Turn{g, q, s, r, e, wd}, o, S.Cells{k, shown2, ns2, ss2}, w, S.Task{own, hd, p, es}):
+def due(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +hs: Re.Recs.harmless(rs, ids, u), +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +o: Nat, own: Maybe<&2, S.Own>, hd: S.Hand, +p: S.Point, +es: Es(), +hw: Gc.Le(wd, 64n), +bk: Wa.Bank(r), +ex: Tk.Extra(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, N.Other(r)), +h: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w), f: Fit(own, hd, p, es, l, ids), a: N.Task.due(N.Turn{g, q, s, r, e, wd}, o, S.Cells{m, shown, ns, ss}, u, S.Task{own, hd, p, es})) -> N.Task.due(N.Turn{g, q, s, r, e, wd}, o, S.Cells{k, shown2, ns2, ss2}, w, S.Task{own, hd, p, es}):
   match own hd f a:
-    case Some{S.Own{+id, +fr, +fs}} S.Hand.runs{+i} Tuple{_, Tuple{f2, _}} a:
-      Pk.due(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, ids, hs, q, s, r, e, wd, o, id, fr, fs, i, p, es, hw, f2, h, a)
+    case Some{S.Own{+id, +fr, +fs}} S.Hand.runs{+i} Tuple{f1, Tuple{f2, _}} a:
+      Pk.due(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, ids, hs, q, s, r, e, wd, o, id, fr, fs, i, p, es, hw, Wa.other(r, bk), alone(Nat.is_eq(l, i), f1), ex, f2, h, a)
     case None{} _ _ no:
       match no:
     case Some{S.Own{_, _, _}} S.Hand.parks{} _ no:
@@ -214,13 +219,13 @@ def parks(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spo
       match no:
 
 # LEMMA
-def now(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +hs: Re.Recs.harmless(rs, ids, u), +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +o: Nat, +said: Re.Nats(), +own: Maybe<&2, S.Own>, +hd: S.Hand, +p: S.Point, +es: Es(), +hw: Gc.Le(wd, 64n), +bk: Wa.Bank(r), +way: Ta.Way(l, g, rs, gone, ss), +h: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w), +f: Fit(own, hd, p, es, l, ids),
+def now(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +hs: Re.Recs.harmless(rs, ids, u), +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +o: Nat, +said: Re.Nats(), +own: Maybe<&2, S.Own>, +hd: S.Hand, +p: S.Point, +es: Es(), +hw: Gc.Le(wd, 64n), +bk: Wa.Bank(r), +way: Ta.Way(l, g, rs, gone, ss, u), +ex: Tk.Extra(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, N.Other(r)), +h: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w), +f: Fit(own, hd, p, es, l, ids),
   a: N.Task.now(N.Turn{g, q, s, r, e, wd}, o, said, S.Cells{m, shown, ns, ss}, u, S.Task{own, hd, p, es})) -> N.Task.now(N.Turn{g, q, s, r, e, wd}, o, said, S.Cells{k, shown2, ns2, ss2}, w, S.Task{own, hd, p, es}):
   match a:
     case Inl{a}:
       Inl{goes(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, ids, hs, e, said, own, hd, p, es, way, h, f, a)}
     case Inr{Inl{a}}:
-      Inr{Inl{due(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, ids, hs, q, s, r, e, wd, o, own, hd, p, es, hw, h, f, a)}}
+      Inr{Inl{due(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, ids, hs, q, s, r, e, wd, o, own, hd, p, es, hw, bk, ex, h, f, a)}}
     case Inr{Inr{Inl{a}}}:
       Inr{Inr{Inl{leaves(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, ids, hs, r, bk, e, said, own, hd, p, es, h, f, a)}}}
     case Inr{Inr{Inr{Inl{a}}}}:
@@ -240,13 +245,13 @@ def Fits(ts: Re.Tasks(), +l: Nat, +ids: Re.Nats()) -> Data:
     case Con{S.Task{+own, +hd, +p, +es}, rest}:
       Gc.And(Fit(own, hd, p, es, l, ids), Fits(rest, l, ids))
 
-def walk(ts: Re.Tasks(), +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +hs: Re.Recs.harmless(rs, ids, u), +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +o: Nat, +said: Re.Nats(), +hw: Gc.Le(wd, 64n), +bk: Wa.Bank(r), +way: Ta.Way(l, g, rs, gone, ss), +h: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w), f: Fits(ts, l, ids), a: N.Tasks.now(ts, N.Turn{g, q, s, r, e, wd}, o, said, S.Cells{m, shown, ns, ss}, u)) ->
+def walk(ts: Re.Tasks(), +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +hs: Re.Recs.harmless(rs, ids, u), +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +o: Nat, +said: Re.Nats(), +hw: Gc.Le(wd, 64n), +bk: Wa.Bank(r), +way: Ta.Way(l, g, rs, gone, ss, u), +ex: Tk.Extra(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, N.Other(r)), +h: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w), f: Fits(ts, l, ids), a: N.Tasks.now(ts, N.Turn{g, q, s, r, e, wd}, o, said, S.Cells{m, shown, ns, ss}, u)) ->
   N.Tasks.now(ts, N.Turn{g, q, s, r, e, wd}, o, said, S.Cells{k, shown2, ns2, ss2}, w):
   match ts f a:
     case Nil{} _ _:
       Unit{}
     case Con{S.Task{+own, +hd, +p, +es}, rest} Tuple{f, fr} Tuple{a, ar}:
-      (now(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, ids, hs, q, s, r, e, wd, o, said, own, hd, p, es, hw, bk, way, h, f, a), walk(rest, g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, ids, hs, q, s, r, e, wd, o, said, hw, bk, way, h, fr, ar))
+      (now(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, ids, hs, q, s, r, e, wd, o, said, own, hd, p, es, hw, bk, way, ex, h, f, a), walk(rest, g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, ids, hs, q, s, r, e, wd, o, said, hw, bk, way, ex, h, fr, ar))
 
 # each task of the list is one of the list
 def in.con(+x: Nat, +xs: Re.Nats(), +ys: Re.Nats(), +ids: Re.Nats(), a: S.Yes(S.Nats.has(ids, x)), h: Gc.And(Ta.In(xs, ids), Ta.In(ys, ids))) -> Gc.And(Ta.In(Con{x, xs}, ids), Ta.In(ys, ids)):
