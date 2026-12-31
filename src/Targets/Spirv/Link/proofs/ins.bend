@@ -73,10 +73,10 @@ def InsBound.go(c: Nt.Ins, +fn_b: Nat) -> Nat:
     case Nt.Ins.flat_grow{e, d}:
       Nat.add(Nat.add(Ex.Exp.budget(e), Nu.n23()), InsBound.go(d, fn_b))
     case Nt.Ins.call{_, es, d}:
-      Nat.add(Ct.Exps.budget(es), Nat.add(fn_b, InsBound.go(d, fn_b)))
+      Nat.add(Nat.add(Ct.Exps.budget(es), 2n), Nat.add(fn_b, InsBound.go(d, fn_b)))
     case Nt.Ins.fix{_, x, y, a, _, es, d}:
       Nat.add(Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n)),
-        Nat.add(Nat.max(Nat.add(Ex.Exp.budget(a), 2n), Nat.add(Ct.Exps.budget(es), Nat.add(fn_b, 4n))),
+        Nat.add(Nat.max(Nat.add(Ex.Exp.budget(a), 2n), Nat.add(Nat.add(Ct.Exps.budget(es), 2n), Nat.add(fn_b, 4n))),
           InsBound.go(d, fn_b)))
     case Nt.Ins.jump{_, es}:
       Nat.add(Nat.add(Ct.Exps.budget(es), 2n), fn_b)
@@ -695,8 +695,8 @@ def with.prog_lead(+ev: Env, +m: Mm.Buffers, +f: Nt.Fn, +f0: Nt.Fn, +ar: Nat, +b
   (_, (+at_f, (hpl, (hlt, (hvi, (htop, (hiw, (hfat, (+to, (hl, hb)))))))))) = lu
   k(at_f)(hpl)(hlt)(hvi)(htop)(hiw)(hfat)(to)(hl)(hb)
 
-# a function of the runtime starts at its place
-def with.prog_body(+ev: Env, +m: Mm.Buffers, +f: Nt.Fn, +f0: Nt.Fn, +ar: Nat, +body: Nt.Ins, +no: {Ly.Fn.is_def(f) == False{} : Bool}, R: Type,
+# but the start of a function of the runtime that the machine does not do in bulk is its place
+def with.prog_body(+ev: Env, +m: Mm.Buffers, +f: Nt.Fn, +f0: Nt.Fn, +ar: Nat, +body: Nt.Ins, +no: {Ly.Fn.is_def(f) == False{} : Bool}, +nb: {Ly.Fn.is_bulk(f) == False{} : Bool}, R: Type,
   lu: K.P2({f0 == f : Nt.Fn}, Is.ProgBody(Env.fs(ev), Env.ds(ev), Env.top(ev), Env.n(Env.at(ev, f)), m, f, ar, body)),
   k: @+at_f: U32 -> Re.Place.at(Env.n(ev), f, at_f) ->
     {Nat.is_lt(ar, Nt.Fun.limit()) == True{} : Bool} ->
@@ -706,7 +706,7 @@ def with.prog_body(+ev: Env, +m: Mm.Buffers, +f: Nt.Fn, +f0: Nt.Fn, +ar: Nat, +b
     F.At(m, 3, at_f, U32.from_nat(ar)) ->
     Blk(Env.at(ev, f), Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}}), m, U32.add(at_f, 1), ProgBodyKc(body, ar, at_f)) -> R) -> R:
   with.prog_lead(ev, m, f, f0, ar, body, R, lu, +at_f => hpl => hlt => hvi => htop => hiw => hfat => +to => hl => hb =>
-    k(at_f)(hpl)(hlt)(hvi)(htop)(hiw)(hfat)((%Ld.rt(f, m, at_f, to, no, hl) : Blk(Env.at(ev, f), Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}}), m, U32.add(_, 1), ProgBodyKc(body, ar, _)); hb)))
+    k(at_f)(hpl)(hlt)(hvi)(htop)(hiw)(hfat)((%Ld.rt(f, m, at_f, to, no, nb, hl) : Blk(Env.at(ev, f), Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}}), m, U32.add(_, 1), ProgBodyKc(body, ar, _)); hb)))
 
 def prog_body.code_ok(+ev: Env, +m: Mm.Buffers, +m1: Mm.Buffers, +f: Nt.Fn, +ar: Nat, +body: Nt.Ins,
   +at_f: U32, +ws_args: List<&2, Nt.Wd>,
@@ -2505,10 +2505,10 @@ def exec.call.arity(ok: Bool, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: N
       +sp0 = Cal.sp(cl)
       +d0 = Cd.Ins.code(d_ins, 1n+t, r)
       +ear = K.eq.nat(ar, Nv.Wds.length(ws_args), et)
-      with.prog_body(ev, Mch.m(mc), Nt.Fn.rt{u}, f0, ar, body_f, {==},
+      with.prog_lead(ev, Mch.m(mc), Nt.Fn.rt{u}, f0, ar, body_f,
         ExecOut(InsBound(1n+p, Nt.Ins.call{u, es, d_ins}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.call{u, es, d_ins}, vs, st, mc),
         lookup.prog_env(ev, Mch.m(mc), Nt.Fn.rt{u}, f0, ar, body_f, env_ok.pe(ev, cl, Mch.m(mc), d, eo), hfind),
-        +at_f => +hpl_f => +hlt_ar => +hvi_f => +htop_f => +hiw_f => _ => +hb_f =>
+        +at_f => +hpl_f => +hlt_ar => +hvi_f => +htop_f => +hiw_f => _ => +to_f => hl_f => +hb_f =>
           +hd_le = K.lt.le(Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), d, hd_lt)
           +hd_sp = env_ok.hd_sp(ev, cl, Mch.m(mc), d, eo)
           +hsp_call : Li.Le(3n+sp0, Nu.n16()) =
@@ -2535,8 +2535,11 @@ def exec.call.arity(ok: Bool, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: N
             env_ok.bools(ev), env_ok.inj(ev, cl, Mch.m(mc), d, eo), hves, hev, hiw, hsi, Unit{}, hb, at)
           co : Is.CallOut5(Ct.Exps.budget(es), Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, ws_args, Cal.saved(cl), bank, at_f, t, d0, Mch.cfg(mc), Mch.m(mc), 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev)) =
             (%number.fn.eq(Env.n(ev), Nt.Fn.rt{u}, at_f, hpl_f) : Is.CallOut5(Ct.Exps.budget(es), Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, ws_args, Cal.saved(cl), bank, _, t, d0, Mch.cfg(mc), Mch.m(mc), 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev)); co0)
-          with.call5(Ct.Exps.budget(es), ev, cl, bank, vs, ws_args, st, at_f, d0, mc,
-            ExecOut(InsBound(1n+p, Nt.Ins.call{u, es, d_ins}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.call{u, es, d_ins}, vs, st, mc), co,
+          c2 : Is.CallOut5(Nat.add(Ct.Exps.budget(es), 2n), Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, ws_args, Cal.saved(cl), bank, to_f, t, d0, Mch.cfg(mc), Mch.m(mc), 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev)) =
+            Ld.call(Nt.Fn.rt{u}, to_f, Ct.Exps.budget(es), Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, ws_args, Cal.saved(cl), bank, at_f, t, d0, Mch.cfg(mc), Mch.m(mc), 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev),
+              env_ok.top4(ev, cl, Mch.m(mc), d, eo), hlen_ws, hsp_call, hl_f, co)
+          with.call5(Nat.add(Ct.Exps.budget(es), 2n), ev, cl, bank, vs, ws_args, st, to_f, d0, mc,
+            ExecOut(InsBound(1n+p, Nt.Ins.call{u, es, d_ins}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.call{u, es, d_ins}, vs, st, mc), c2,
             +k1 => +m1 => +pc_c => +kc_a => +hge1 => +hk1 => +s3_1 => hdat_c => hbd_1 => hsi_1 => at_1 =>
               +eo_cal : EnvOk(ev, Cal.push(cl, pc_c, bank, vs), m1, Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev))) =
                 (env_ok.most(ev, cl, Mch.m(mc), d, eo),
@@ -2544,9 +2547,9 @@ def exec.call.arity(ok: Bool, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: N
                   (hdat_c, (hvs1, hd_sp_f))))
               sub_f = out.weaken(InsBound(p, body_f, Env.fs(ev)), FnBound(p, Env.fs(ev)), p, ev, Cal.push(cl, pc_c, bank, vs), body_f, ws_args, st, Mch.step0(mc, ev, k1, m1),
                 fn.bound.find(p, Env.fs(ev), Nt.Fn.rt{u}, f0, ar, body_f, hfind),
-                go_callee(ws_args)(body_f)(at_f)(pc_c)(k1)(m1)(ProgBodyKc(body_f, Nv.Wds.length(ws_args), at_f))(eo_cal)(
-                  prog_body.code_ok(Env.at(ev, Nt.Fn.rt{u}), Mch.m(mc), m1, Nt.Fn.rt{u}, ar, body_f, at_f, ws_args, s3_1, ear, hvi_f, htop_f, hiw_f, hb_f))(hsi_1)(at_1))
-              out.chain_call(Ct.Exps.budget(es), FnBound(p, Env.fs(ev)), InsBound(1n+p, d_ins, Env.fs(ev)), InsBound(1n+p, Nt.Ins.call{u, es, d_ins}, Env.fs(ev)),
+                go_callee(ws_args)(body_f)(to_f)(pc_c)(k1)(m1)(ProgBodyKc(body_f, Nv.Wds.length(ws_args), to_f))(eo_cal)(
+                  prog_body.code_ok(Env.at(ev, Nt.Fn.rt{u}), Mch.m(mc), m1, Nt.Fn.rt{u}, ar, body_f, to_f, ws_args, s3_1, ear, hvi_f, htop_f, hiw_f, hb_f))(hsi_1)(at_1))
+              out.chain_call(Nat.add(Ct.Exps.budget(es), 2n), FnBound(p, Env.fs(ev)), InsBound(1n+p, d_ins, Env.fs(ev)), InsBound(1n+p, Nt.Ins.call{u, es, d_ins}, Env.fs(ev)),
                 p, ev, cl, bank, Nt.Ins.call{u, es, d_ins}, body_f, d_ins, vs, ws_args, st, pc_c, mc, k1, m1,
                 K.le.refl(InsBound(1n+p, Nt.Ins.call{u, es, d_ins}, Env.fs(ev))), hge1, hk1, s3_1,
                 +oks => K.trans3(Nt.Res, InsRun(1n+p, Nt.Ins.call{u, es, d_ins}, vs, st, ev, oks),
@@ -2676,7 +2679,7 @@ def exec.fix.true(ma: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: N
               +s3_all = same3.trans(Mch.m(mc), m_a, m_g, s3_g, same3.trans(Mch.m(mc), m_t, m_a, s3_a, s3_t))
               +bt = Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))
               +ba2 = Nat.add(Ex.Exp.budget(a), 2n)
-              +b_cal = Nat.add(Ct.Exps.budget(es), Nat.add(FnBoundPrev(nf, Env.fs(ev)), 4n))
+              +b_cal = Nat.add(Nat.add(Ct.Exps.budget(es), 2n), Nat.add(FnBoundPrev(nf, Env.fs(ev)), 4n))
               +b1 = Nat.add(bt, ba2)
               +hk_all = Li.le([k_t, bt, k_a, Ex.Exp.budget(a), k_g],
                 [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.v{2n}, Li.E.v{3n}}, Li.Two{Li.E.v{4n}, Li.E.k{2n}}],
@@ -2749,10 +2752,10 @@ def exec.fix.false.arity(ok: Bool, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp,
       +tr = FixTr(t, q0)
       +m0 = FixM0(u, es, t, q0)
       +ear = K.eq.nat(ar, Nv.Wds.length(ws_args), et)
-      with.prog_body(ev, m_t, Nt.Fn.rt{u}, f0, ar, body_f, {==},
+      with.prog_lead(ev, m_t, Nt.Fn.rt{u}, f0, ar, body_f,
         ExecOut(InsBound(1n+p, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, mc),
         lookup.prog_env(ev, m_t, Nt.Fn.rt{u}, f0, ar, body_f, env_ok.pe(ev, cl, m_t, d, eo_t), hfind),
-        +at_f => +hpl_f => +hlt_ar => +hvi_f => +htop_f => +hiw_f => _ => +hb_f =>
+        +at_f => +hpl_f => +hlt_ar => +hvi_f => +htop_f => +hiw_f => _ => +to_f => hl_f => +hb_f =>
           +hd_le = K.lt.le(Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), d, hd_lt)
           +hd_sp = env_ok.hd_sp(ev, cl, m_t, d, eo_t)
           +hsp_call : Li.Le(3n+sp0, Nu.n16()) =
@@ -2780,8 +2783,11 @@ def exec.fix.false.arity(ok: Bool, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp,
             env_ok.bools(ev), env_ok.inj(ev, cl, m_t, d, eo_t), hves, hev, hiw_m0, hsi_t, Unit{}, hb_t, at_t)
           co : Is.CallOut5(Ct.Exps.budget(es), Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, ws_args, Cal.saved(cl), bank, at_f, t, tr, Mch.cfg(mc_t), m_t, 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev)) =
             (%number.fn.eq(Env.n(ev), Nt.Fn.rt{u}, at_f, hpl_f) : Is.CallOut5(Ct.Exps.budget(es), Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, ws_args, Cal.saved(cl), bank, _, t, tr, Mch.cfg(mc_t), m_t, 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev)); co0)
-          with.call5(Ct.Exps.budget(es), ev, cl, bank, vs, ws_args, st, at_f, tr, mc_t,
-            ExecOut(InsBound(1n+p, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, mc), co,
+          c2 : Is.CallOut5(Nat.add(Ct.Exps.budget(es), 2n), Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, ws_args, Cal.saved(cl), bank, to_f, t, tr, Mch.cfg(mc_t), m_t, 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev)) =
+            Ld.call(Nt.Fn.rt{u}, to_f, Ct.Exps.budget(es), Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, ws_args, Cal.saved(cl), bank, at_f, t, tr, Mch.cfg(mc_t), m_t, 4294967295, Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}, Env.most(ev),
+              env_ok.top4(ev, cl, m_t, d, eo_t), hlen_ws, hsp_call, hl_f, co)
+          with.call5(Nat.add(Ct.Exps.budget(es), 2n), ev, cl, bank, vs, ws_args, st, to_f, tr, mc_t,
+            ExecOut(InsBound(1n+p, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, st, mc), c2,
             +k1 => +m1 => +pc_c => +kc_tr => +hge1 => +hk1 => +s3_1 => hdat_c => hb_tr1 => hsi_1 => at_1 =>
               +eo_cal : EnvOk(ev, Cal.push(cl, pc_c, bank, vs), m1, Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev))) =
                 (env_ok.most(ev, cl, m_t, d, eo_t),
@@ -2789,17 +2795,17 @@ def exec.fix.false.arity(ok: Bool, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp,
                   (hdat_c, (hvs1, hd_sp_f))))
               sub_f = out.weaken(InsBound(p, body_f, Env.fs(ev)), FnBound(p, Env.fs(ev)), p, ev, Cal.push(cl, pc_c, bank, vs), body_f, ws_args, st, Mch.step0(mc_t, ev, k1, m1),
                 fn.bound.find(p, Env.fs(ev), Nt.Fn.rt{u}, f0, ar, body_f, hfind),
-                go_callee(ws_args)(body_f)(at_f)(pc_c)(k1)(m1)(ProgBodyKc(body_f, Nv.Wds.length(ws_args), at_f))(eo_cal)(
-                  prog_body.code_ok(Env.at(ev, Nt.Fn.rt{u}), m_t, m1, Nt.Fn.rt{u}, ar, body_f, at_f, ws_args, s3_1, ear, hvi_f, htop_f, hiw_f, hb_f))(hsi_1)(at_1))
+                go_callee(ws_args)(body_f)(to_f)(pc_c)(k1)(m1)(ProgBodyKc(body_f, Nv.Wds.length(ws_args), to_f))(eo_cal)(
+                  prog_body.code_ok(Env.at(ev, Nt.Fn.rt{u}), m_t, m1, Nt.Fn.rt{u}, ar, body_f, to_f, ws_args, s3_1, ear, hvi_f, htop_f, hiw_f, hb_f))(hsi_1)(at_1))
               +bt = Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))
               +ba2 = Nat.add(Ex.Exp.budget(a), 2n)
-              +b_cf = Nat.add(Ct.Exps.budget(es), Nat.add(FnBound(p, Env.fs(ev)), 4n))
+              +b_cf = Nat.add(Nat.add(Ct.Exps.budget(es), 2n), Nat.add(FnBound(p, Env.fs(ev)), 4n))
               +b_rem = Nat.add(Nat.max(ba2, b_cf), InsBound(1n+p, d_ins, Env.fs(ev)))
-              +hle_rem = Li.le([Ct.Exps.budget(es), FnBound(p, Env.fs(ev)), Nat.max(ba2, b_cf), InsBound(1n+p, d_ins, Env.fs(ev))],
+              +hle_rem = Li.le([Nat.add(Ct.Exps.budget(es), 2n), FnBound(p, Env.fs(ev)), Nat.max(ba2, b_cf), InsBound(1n+p, d_ins, Env.fs(ev))],
                 [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.k{4n}}}, Li.E.v{2n}}],
                 Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{4n}, Li.E.v{3n}}}}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}},
                 (Mx.max.r(ba2, b_cf), Unit{}), {==})
-              sub_rem = out.chain_fix(Ct.Exps.budget(es), FnBound(p, Env.fs(ev)), InsBound(1n+p, d_ins, Env.fs(ev)), b_rem,
+              sub_rem = out.chain_fix(Nat.add(Ct.Exps.budget(es), 2n), FnBound(p, Env.fs(ev)), InsBound(1n+p, d_ins, Env.fs(ev)), b_rem,
                 p, ev, cl, bank, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, body_f, d_ins, q0, vs, ws_args, st, pc_c, kc_tr, mc_t, k1, m1,
                 hle_rem, hge1, hk1, s3_1, hvs1, env_ok.hvc(ev, cl, m_t, d, eo_t), env_ok.hsp(ev, cl, m_t, d, eo_t),
                 env_ok.bools(ev), env_ok.inj(ev, cl, m_t, d, eo_t), dat.same3(cl, m_t, m1, s3_1, env_ok.dat(ev, cl, m_t, d, eo_t)), hb_tr1,
@@ -3608,13 +3614,14 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
 # ------------------------------------------------------
 
 def exec.fn(+c_src: Rp.Source, +nf: Nat) -> Ss.ExecFn(c_src, nf, FnBound(nf, Ss.Program.funs(c_src))):
-  +ds => +top => +ps => +ls => +u => +at_f => +body =>
+  +ds => +top => +ps => +ls => +ms => +u => +at_f => +body =>
   +vs_args => +vs_caller => +bank => +pc_call =>
   +ws => +gs_r => +pg =>
-  +cfg => +m => +gs => +xs => +qs => +most =>
+  +cfg => +m => +gs => +xs => +qs => +most => +nb =>
   +hmost => +henv => +hpl => +hfind => +hdat => +hvc_top => +hsi0 => hat0 =>
-    +ev : Env = Env{c_src, ds, top, ps, ls, xs, qs, most, Nil{}}
+    +ev : Env = Env{c_src, ds, top, ps, ls, xs, qs, most, ms}
     +cl : Cal = Cal{bank, pc_call, vs_caller, Nil{}}
+    +ef : Env = Env.at(ev, Nt.Fn.rt{u})
     +st : St = St{ws, gs_r, pg}
     +mc : Mch = Mch{cfg, m, gs}
     +ar = Nv.Wds.length(vs_args)
@@ -3623,22 +3630,23 @@ def exec.fn(+c_src: Rp.Source, +nf: Nat) -> Ss.ExecFn(c_src, nf, FnBound(nf, Ss.
       (%etwo : Ss.StateInv(Env.n(ev), top, _, ws, gs_r, pg, U32.to_nat(most), vs_args, [Fr.Saved{pc_call, bank, vs_caller}], False{}, m, most); hsi0)
     hat : AtF(ev, cl, False{}, mc, U32.add(at_f, 1)) =
       (%etwo : Aw.At(cfg, m, U32.add(at_f, 1), U32.from_nat(Fr.Fp(1n, top, False{})), U32.from_nat(Fr.Alt(1n, top, False{})), 1, _, 4294967295, gs, xs, qs); hat0)
-    with.prog_body(ev, m, Nt.Fn.rt{u}, Nt.Fn.rt{u}, ar, body, {==},
+    with.prog_body(ev, m, Nt.Fn.rt{u}, Nt.Fn.rt{u}, ar, body, {==}, nb,
       Ss.CallOut(FnBound(nf, Env.fs(ev)), nf, Env.n(ev), top, U32.mul(2, U32.from_nat(top)), bank, pc_call, body, vs_args, vs_caller, ws, gs_r, pg, Env.fs(ev), cfg, m, gs, xs, qs, most),
       lookup.prog_env(ev, m, Nt.Fn.rt{u}, Nt.Fn.rt{u}, ar, body, henv, hfind),
       +at_f2 => +hpl2 => _ => +hvi => +htop_f => +hiw_f => _ => +hb_f2 =>
         +eat = place.at.unique(Env.n(ev), Nt.Fn.rt{u}, at_f2, at_f, hpl2, hpl)
         +out_f = Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}})
         +kc_f = ProgBodyKc(body, ar, at_f)
-        +hb_f : Blk(ev, out_f, m, U32.add(at_f, 1), kc_f) =
-          (%eat : Blk(ev, out_f, m, U32.add(_, 1), ProgBodyKc(body, ar, _)); hb_f2)
+        +hb_f : Blk(ef, out_f, m, U32.add(at_f, 1), kc_f) =
+          (%eat : Blk(ef, out_f, m, U32.add(_, 1), ProgBodyKc(body, ar, _)); hb_f2)
         +hvs_top = K.le.trans(ar, Ex.Out.top(out_f), top, Is.out.top.ins_code.ge(body, ar, Cd.Out{0, ar, Nil{}}), htop_f)
         +hd_sp : Li.Le(Nat.add(Nt.Fn.depth(Nt.Fn.rt{u}, ds), 1n), 15n) =
           Li.le([Nt.Fn.depth(Nt.Fn.rt{u}, ds)], [Li.Two{Li.E.v{0n}, Li.E.k{14n}}], Li.E.a{Li.E.v{0n}, Li.E.k{1n}}, Li.E.k{15n}, (fn.depth.le14(Nt.Fn.rt{u}, ds), Unit{}), {==})
         res = out.weaken(InsBound(nf, body, Env.fs(ev)), FnBound(nf, Env.fs(ev)), nf, ev, cl, body, vs_args, st, mc,
           fn.bound.find(nf, Env.fs(ev), Nt.Fn.rt{u}, Nt.Fn.rt{u}, ar, body, hfind),
-          exec.ins(nf, body, Cd.Out{0, ar, Nil{}}, ev, cl, False{}, vs_args, st, mc, U32.add(at_f, 1), kc_f, Nt.Fn.depth(Nt.Fn.rt{u}, ds),
-            (hmost, (henv, (hdat, (hvc_top, hd_sp)))), (hvi, (hvs_top, (htop_f, (hiw_f, hb_f)))), hsi, hat))
+          exec.sub(nf, ev, Nt.Fn.rt{u}, cl, False{}, body, vs_args, st, mc, Nt.Fn.depth(Nt.Fn.rt{u}, ds), (hmost, (henv, (hdat, (hvc_top, hd_sp)))), hsi,
+            +eo2 => +hsi2 => exec.ins(nf, body, Cd.Out{0, ar, Nil{}}, ef, cl, False{}, vs_args, st, mc, U32.add(at_f, 1), kc_f, Nt.Fn.depth(Nt.Fn.rt{u}, ds),
+              eo2, (hvi, (hvs_top, (htop_f, (hiw_f, hb_f)))), hsi2, hat)))
         %Equal.sym(U32, U32.mul(2, U32.from_nat(top)), Env.two(ev), etwo) :
           Ss.CallOut(FnBound(nf, Env.fs(ev)), nf, Env.n(ev), top, _, bank, pc_call, body, vs_args, vs_caller, ws, gs_r, pg, Env.fs(ev), cfg, m, gs, xs, qs, most)
         res)
