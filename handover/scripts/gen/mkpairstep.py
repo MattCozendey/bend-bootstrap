@@ -12,8 +12,8 @@ GA='~A, ~read_a, ~drive_a, ~gives_a, ~takes_a'
 GB='~B, ~read_b, ~drive_b, ~gives_b, ~takes_b'
 o=open('handover/scripts/gen/pair_step.tpl').read()
 # {{one two: text}} is written once for each role
-R={'one':dict(w='L.Who.one{}',v='L.Who.two{}',X='A',Y='B',x='a',y='b',GX=GA,GY=GB,me='one',he='two',lead='Pp.Env.main(e)',other='False{}',ha='ha',hb='hb',due='Pp.Env.one(e)'),
-   'two':dict(w='L.Who.two{}',v='L.Who.one{}',X='B',Y='A',x='b',y='a',GX=GB,GY=GA,me='two',he='one',lead='False{}',other='Pp.Env.main(e)',ha='hb',hb='ha',due='Pp.Env.two(e)')}
+R={'one':dict(w='L.Who.one{}',v='L.Who.two{}',X='A',Y='B',x='a',y='b',GX=GA,GY=GB,me='one',he='two',lead='Pp.Env.main(e)',other='False{}',ha='ha',hb='hb',due='Pp.Env.one(e)',tp='tp',tq='down(tp)',tn='down(tp)'),
+   'two':dict(w='L.Who.two{}',v='L.Who.one{}',X='B',Y='A',x='b',y='a',GX=GB,GY=GA,me='two',he='one',lead='False{}',other='Pp.Env.main(e)',ha='hb',hb='ha',due='Pp.Env.two(e)',tp='None{}',tq='None{}',tn='tp')}
 def choose(t,k):
     # ?one{{text}} stays only for role one
     out=''; i=0

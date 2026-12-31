@@ -59,9 +59,13 @@ def Did(has_user: Bool, +l: L.Link, -m: L.Link) -> Data:
     case False{}:
       Did.act(L.Link.act(l, L.Who.one{}), m)
 
-# after the acts: the pair cleans, starts both roles, and speaks
+# the pair starts both roles, and speaks
+def closing(+l: L.Link, +is_last: Bool) -> L.Link:
+  L.Link.with_gone(Pp.Out.link(L.Link.out_of(Pp.Launch.link(L.Link.launch(Pp.Launch.link(L.Link.launch(l, L.Who.two{})), L.Who.one{})), is_last)), Nil{})
+
+# after the acts, without a choice
 def ends(+l: L.Link) -> L.Link:
-  L.Link.with_gone(Pp.Out.link(L.Link.out_of(Pp.Launch.link(L.Link.launch(Pp.Launch.link(L.Link.launch(L.Link.clean(l), L.Who.two{})), L.Who.one{})), True{})), Nil{})
+  closing(L.Link.clean(l), True{})
 
 def named(ss: List<&2, Ro.Say<T.Bytes()>>, +h: Pp.Heap()) -> Ne.Says<T.Bytes()>:
   Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{h, Nil{}})
@@ -96,10 +100,10 @@ def Mids(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk) -> Data:
 def Bound(~rank: L.Link -> Nat, ~most: Nat) -> Type:
   @+f: R.Fix -> @+a: Ro.Talk -> @+b: Ro.Talk -> Starts(f, a, b) -> {Nat.is_le(rank(R.Fix.l0(f)), most) == True{} : Bool}
 
-# f: the state at the start, x: the one after the acts, where l0 is the link and t the talk after the row. Main does not run at the start, and is not taken. a: its talk, that stays
+# f: the state at the start, x: the one after the acts, where l0 is the link and t the talk after the row. Main does not run at the start, and is not taken. a, b and a2, b2: the talks of the roles
 def Falls(~rank: L.Link -> Nat) -> Type:
-  @+f: R.Fix -> @+x: R.Fix -> @+a: Ro.Talk -> @+b: Ro.Talk -> @+b2: Ro.Talk -> @+ss: List<&2, Ro.Say<T.Bytes()>> -> @+cs: List<&2, Ro.Claim> ->
+  @+f: R.Fix -> @+x: R.Fix -> @+a: Ro.Talk -> @+b: Ro.Talk -> @+a2: Ro.Talk -> @+b2: Ro.Talk -> @+ss: List<&2, Ro.Say<T.Bytes()>> -> @+cs: List<&2, Ro.Claim> ->
     {R.Fix.main(f) == True{} : Bool} -> Starts(f, a, b) -> {I.s.runs(R.Fix.l0(f), L.Who.one{}) == False{} : Bool} ->
     {Ro.Says.hear(ss, True{}, R.Fix.ns(f), R.Fix.t(f)) == Some{Ro.Heard{R.Fix.t(x), cs}} : Maybe<&2, Ro.Heard>} ->
-    Did(Ne.Says.has_user(T.Bytes(), ss), Sl.said(named(ss, Sl.heap(f)), L.Link.next(R.Fix.l0(f), Nil{})), R.Fix.l0(x)) -> {R.Fix.main(x) == True{} : Bool} -> Mids(x, a, b2) ->
+    Did(Ne.Says.has_user(T.Bytes(), ss), Sl.said(named(ss, Sl.heap(f)), L.Link.next(R.Fix.l0(f), Nil{})), R.Fix.l0(x)) -> {R.Fix.main(x) == True{} : Bool} -> Mids(x, a2, b2) ->
     {I.s.runs(ends(R.Fix.l0(x)), L.Who.one{}) || Nat.is_lt(rank(ends(R.Fix.l0(x))), rank(R.Fix.l0(f))) == True{} : Bool}
