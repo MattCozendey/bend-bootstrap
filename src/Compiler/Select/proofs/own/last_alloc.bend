@@ -31,6 +31,7 @@ import ../../../Runtime/proofs/lane_alloc.bend as La
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp
 import ./last.bend as Ls
+import ../../../Runtime/proofs/gc_collect.bend as Gl
 import ../../../Runtime/proofs/lane_own.bend as Lo
 import ./frame.bend as Fm
 import ../turn_free.bend as Fr
@@ -43,24 +44,21 @@ def Words() -> Data:
 def Spots() -> Data:
   List<&2, Gc.Spot>
 
-def No() -> Gc.Lim:
-  Gc.Lim.none{}
-
 def Turned(+a: Nat, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +old: Spots()) -> Hp.Turned:
   Hp.Turned.goes{[Nt.Wd.adr{a}], m, r, g, Nil{}, old}
 
-def Goes(+l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +g0: Hp.Eng, +x: Gc.Tree, +bs: List<&2, Word(8n)>, +a: Nat, +t: Nt.State, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +old: Spots()) -> Data:
-  Gc.And({Nt.State.write(t, a, bs) == Some{Lm.St(m, r, g, us)} : Maybe<&2, Nt.State>}, Gc.And(Dp.Input.is(Ls.at(l, r, Hp.Eng.pages(g)), y, No(), max, x, bs, a, Turned(a, m, r, g, old)), Gc.And(Ls.Live(l, y, No(), max, r, g, Nil{}, old), En.Grown(g0, g))))
+def Goes(+lq: Gc.Lim, +l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +g0: Hp.Eng, +x: Gc.Tree, +bs: List<&2, Word(8n)>, +a: Nat, +t: Nt.State, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +old: Spots()) -> Data:
+  Gc.And({Nt.State.write(t, a, bs) == Some{Lm.St(m, r, g, us)} : Maybe<&2, Nt.State>}, Gc.And(Dp.Input.is(Ls.at(l, r, Hp.Eng.pages(g)), y, lq, max, x, bs, a, Turned(a, m, r, g, old)), Gc.And(Ls.Live(l, y, lq, max, r, g, Nil{}, old), Gc.And(En.Grown(g0, g), Gc.Lim.bounds(y, lq, r)))))
 
-def End.is(+l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +g0: Hp.Eng, +x: Gc.Tree, +bs: List<&2, Word(8n)>, e: La.End) -> Data:
+def End.is(+lq: Gc.Lim, +l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +g0: Hp.Eng, +x: Gc.Tree, +bs: List<&2, Word(8n)>, e: La.End) -> Data:
   match e:
     case La.End.goes{+a, +t, +m, +r, +g, +old}:
-      Goes(l, y, max, us, g0, x, bs, a, t, m, r, g, old)
+      Goes(lq, l, y, max, us, g0, x, bs, a, t, m, r, g, old)
     case La.End.full{_}:
-      Unit
+      {Hp.Lim.is_none(lq) == True{} : Bool}
 
-def Allocs(+l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +fs: List<&2, Nt.Fun>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +x: Gc.Tree, +bs: List<&2, Word(8n)>) -> Type:
-  Sigma<&1, &1, La.End, e => Sigma<&1, &1, End.is(l, y, max, us, g, x, bs, e), u => (@+p: Nat -> Gc.Runs(p, max, Lb.Alloc(1n+p, La.Len(bs), Lm.St(m, r, g, us), fs), La.End.res(e)))>>
+def Allocs(+lq: Gc.Lim, +l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +fs: List<&2, Nt.Fun>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +x: Gc.Tree, +bs: List<&2, Word(8n)>) -> Type:
+  Sigma<&1, &1, La.End, e => Sigma<&1, &1, End.is(lq, l, y, max, us, g, x, bs, e), u => (@+p: Nat -> Gc.Runs(p, max, Lb.Alloc(1n+p, La.Len(bs), Lm.St(m, r, g, us), fs), La.End.res(e)))>>
 
 # The end
 # -------
@@ -84,15 +82,15 @@ def at.self(r: Gc.Regs) -> {r == Hp.Regs.at(r, Gc.Regs.hp(r)) : Gc.Regs}:
       {==}
 
 # LEMMA: a lane with other registers and other cells, whose memory may have grown, is still a lane
-def live.later(+l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +live: Ls.Live(l, y, No(), max, r, g, new, old), +r2: Gc.Regs, +h: Hp.Eng, +new2: Spots(), +old2: Spots(), +fit: Lc.Fits(y, Ls.q(l), r2, new2, old2), +pg: {Gc.Regs.end(r2) == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, +en: En.Engine(h), +gr: En.Grown(g, h)) ->
-  Ls.Live(l, y, No(), max, r2, h, new2, old2):
-  +mx = {Equal.trans(Nat, Hp.Eng.max(h), Hp.Eng.max(g), max, Ls.grown.max(g, h, gr), Ow.max.eq(Ls.at(l, r, Hp.Eng.pages(g)), y, No(), max, r, g, new, old, Ls.block(l, y, No(), max, r, g, new, old, live))) : {Hp.Eng.max(h) == max : Nat}}
-  +wi = {Ls.within(l, y, No(), max, r, g, new, old, live) : Gc.Le(Nat.mul(max, Nt.Page.words()), Ls.ens(l))}
+def live.later(+lq: Gc.Lim, +l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +live: Ls.Live(l, y, lq, max, r, g, new, old), +r2: Gc.Regs, +h: Hp.Eng, +new2: Spots(), +old2: Spots(), +fit: Lc.Fits(y, Ls.q(l), r2, new2, old2), +pg: {Gc.Regs.end(r2) == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, +en: En.Engine(h), +gr: En.Grown(g, h)) ->
+  Ls.Live(l, y, lq, max, r2, h, new2, old2):
+  +mx = {Equal.trans(Nat, Hp.Eng.max(h), Hp.Eng.max(g), max, Ls.grown.max(g, h, gr), Ow.max.eq(Ls.at(l, r, Hp.Eng.pages(g)), y, lq, max, r, g, new, old, Ls.block(l, y, lq, max, r, g, new, old, live))) : {Hp.Eng.max(h) == max : Nat}}
+  +wi = {Ls.within(l, y, lq, max, r, g, new, old, live) : Gc.Le(Nat.mul(max, Nt.Page.words()), Ls.ens(l))}
   ((fit,
-    (((Ls.lane.apart(l, y, No(), max, r, g, new, old, live), ((%Equal.sym(Nat, Gc.Regs.end(r2), Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), pg) : Gc.Le(_, Ls.ens(l)); K.le.trans(Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), Nat.mul(max, Nt.Page.words()), Ls.ens(l), Ls.end.top(y, No(), max, h, mx, en), wi)),
+    (((Ls.lane.apart(l, y, lq, max, r, g, new, old, live), ((%Equal.sym(Nat, Gc.Regs.end(r2), Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), pg) : Gc.Le(_, Ls.ens(l)); K.le.trans(Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), Nat.mul(max, Nt.Page.words()), Ls.ens(l), Ls.end.top(y, lq, max, h, mx, en), wi)),
         (%Equal.sym(Nat, Gc.Regs.end(r2), Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), pg) : Gc.Le(_, Ow.Top(h)); K.le.refl(Ow.Top(h))))),
-      (Ls.shown.up(l, g, h, Ls.grown.pages(g, h, gr), Ls.lane.shown(l, y, No(), max, r, g, new, old, live)), (Ow.reach.of(h, en), (at.self(r2), mx)))), (Ls.lane.other(l, y, No(), max, r, g, new, old, live), {==}))),
-    (pg, (en, wi)))
+      (Ls.shown.up(l, g, h, Ls.grown.pages(g, h, gr), Ls.lane.shown(l, y, lq, max, r, g, new, old, live)), (Ow.reach.of(h, en), (at.self(r2), mx)))), (Ls.lane.other(l, y, lq, max, r, g, new, old, live), {==}))),
+    (pg, (en, (wi, Gl.grants.later(y, lq, g, h, gr, Ls.granted(l, y, lq, max, r, g, new, old, live))))))
 
 def stays(-l: Ls.Lane(), -m: Words(), -max: Nat, h: Ow.Flats(Ls.own(l), m, max)) -> Gc.And(Shw.Stays(Ls.ks(l), Ls.Rec.m0(Ls.rec(l)), m), Shw.Stays(Ls.ts(l), Ls.Rec.m0(Ls.rec(l)), m)):
   (_, s) = h
@@ -109,56 +107,56 @@ def holds.of(+max: Nat, +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +f: Nt.W
   (+es, (+fl, sims)) = h
   (Inr{(es, (Ah.dir.in(m, es, max, most, fl), (z, (Ah.kept.rep(max, most, f, ds, es, x, y, z, pure, flat, rep, sims), s))))}, (es, fl))
 
-def goes.of(+l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +m0: Words(), +r0: Gc.Regs, +g0: Hp.Eng, +new0: Spots(), +old0: Spots(), +live: Ls.Live(l, y, No(), max, r0, g0, new0, old0), +em: {Hp.Eng.max(g0) == max : Nat}, +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +flats: Ow.Flats(Ls.own(l), m0, max), +ds: List<&2, A.Blk>, +flat: A.Flat.is(Nt.Mem.get(m0, Nt.Flat.at()), ds, max),
-  +x: Gc.Tree, +z: Gc.Tree, +pure: Ak.Pure(x), +no: Fr.Free(x), +rep: A.Rep(ds, x, z), +bs: List<&2, Word(8n)>, +a: Nat, +t: Nt.State, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +old: Spots(), h: La.Goes(y, Ls.q(l), Ls.ks(l), Ls.ts(l), us, m0, g0, z, ds, bs, a, t, m, r, g, old)) -> Goes(l, y, max, us, g0, x, bs, a, t, m, r, g, old):
-  (wr, ((+fit, (+pg, (+en, +gr))), ((+z2, (sees, +kept)), ((words, (room, (low, four))), st)))) = h
+def goes.of(+lq: Gc.Lim, +l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +m0: Words(), +r0: Gc.Regs, +g0: Hp.Eng, +new0: Spots(), +old0: Spots(), +live: Ls.Live(l, y, lq, max, r0, g0, new0, old0), +em: {Hp.Eng.max(g0) == max : Nat}, +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +flats: Ow.Flats(Ls.own(l), m0, max), +ds: List<&2, A.Blk>, +flat: A.Flat.is(Nt.Mem.get(m0, Nt.Flat.at()), ds, max),
+  +x: Gc.Tree, +z: Gc.Tree, +pure: Ak.Pure(x), +no: Fr.Free(x), +rep: A.Rep(ds, x, z), +bs: List<&2, Word(8n)>, +a: Nat, +t: Nt.State, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +old: Spots(), h: La.Goes(lq, y, Ls.q(l), Ls.ks(l), Ls.ts(l), us, m0, g0, z, ds, bs, a, t, m, r, g, old)) -> Goes(lq, l, y, max, us, g0, x, bs, a, t, m, r, g, old):
+  (wr, ((+fit, (+pg, (+en, (+gr, +bn)))), ((+z2, (sees, +kept)), ((words, (room, (low, four))), st)))) = h
   +k2 = {(%em : Ke.Flat.kept(Nt.Mem.get(m, Nt.Flat.at()), _, ds, z, z2); kept) : Ke.Flat.kept(Nt.Mem.get(m, Nt.Flat.at()), max, ds, z, z2)}
   +ho = {holds.of(max, most, Nt.Mem.get(m0, Nt.Flat.at()), ds, x, z, z2, pure, flat, rep, Ls.ks(l), m, old, Gc.Regs.next(r), sees, k2) : Gc.And(Lo.Holds(x, m, Nil{}, old, Ls.ks(l), Gc.Regs.next(r)), Ah.Flats(m, max))}
-  +lv = {live.later(l, y, max, r0, g0, new0, old0, live, r, g, Nil{}, old, fit, pg, en, gr) : Ls.Live(l, y, No(), max, r, g, Nil{}, old)}
-  (wr, ((Ls.block(l, y, No(), max, r, g, Nil{}, old, lv), (Fm.marked(x, m, Nil{}, old, Ls.ks(l), 0n, Ts.Turn.frame(), Gc.Regs.next(r), no, L.fst(Lo.Holds(x, m, Nil{}, old, Ls.ks(l), Gc.Regs.next(r)), Ah.Flats(m, max), ho)), ({==}, (words, (room, (low, (join(l, m0, m, max, L.snd(Lo.Holds(x, m, Nil{}, old, Ls.ks(l), Gc.Regs.next(r)), Ah.Flats(m, max), ho), stays(l, m0, max, flats), st), four))))))), (lv, gr)))
+  +lv = {live.later(lq, l, y, max, r0, g0, new0, old0, live, r, g, Nil{}, old, fit, pg, en, gr) : Ls.Live(l, y, lq, max, r, g, Nil{}, old)}
+  (wr, ((Ls.block(l, y, lq, max, r, g, Nil{}, old, lv), (Fm.marked(x, m, Nil{}, old, Ls.ks(l), 0n, Ts.Turn.frame(), Gc.Regs.next(r), no, L.fst(Lo.Holds(x, m, Nil{}, old, Ls.ks(l), Gc.Regs.next(r)), Ah.Flats(m, max), ho)), ({==}, (words, (room, (low, (join(l, m0, m, max, L.snd(Lo.Holds(x, m, Nil{}, old, Ls.ks(l), Gc.Regs.next(r)), Ah.Flats(m, max), ho), stays(l, m0, max, flats), st), four))))))), (lv, (gr, bn))))
 
 # The lemma
 # ---------
 
 # the program fs is that of a lane, whose places are those of the registers us; w is the place of the number of the watched frames
-def Given(+l: Ls.Lane(), +y: Rt.Layout, +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +g: Hp.Eng) -> Data:
-  Gc.And(Gc.Layout.fine(y), Gc.And(Rv.Wide(y), Gc.And(Gc.Funs.in(W.Funs(y), fs), Gc.And(Lc.Place(y, Ls.q(l), No(), Ls.ks(l), us, w, G.Most(g)), Gc.Le(Rt.Layout.pages(y), Hp.Eng.pages(g))))))
+def Given(+lq: Gc.Lim, +l: Ls.Lane(), +y: Rt.Layout, +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +g: Hp.Eng) -> Data:
+  Gc.And(Gc.Layout.fine(y), Gc.And(Rv.Wide(y), Gc.And(Gc.Funs.in(W.Funs(y), fs), Gc.And(Lc.Place(y, Ls.q(l), lq, Ls.ks(l), us, w, G.Most(g)), Gc.Le(Rt.Layout.pages(y), Hp.Eng.pages(g))))))
 
-def ends(+l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +fs: List<&2, Nt.Fun>, +m0: Words(), +r0: Gc.Regs, +g0: Hp.Eng, +x: Gc.Tree, +z: Gc.Tree, +ds: List<&2, A.Blk>, +bs: List<&2, Word(8n)>, +em: {Hp.Eng.max(g0) == max : Nat},
-  f: @+a: Nat -> @+t: Nt.State -> @+m: Words() -> @+r: Gc.Regs -> @+g: Hp.Eng -> @+old: Spots() -> La.Goes(y, Ls.q(l), Ls.ks(l), Ls.ts(l), us, m0, g0, z, ds, bs, a, t, m, r, g, old) -> Goes(l, y, max, us, g0, x, bs, a, t, m, r, g, old),
-  e: La.End, h: La.End.is(y, Ls.q(l), Ls.ks(l), Ls.ts(l), us, m0, g0, z, ds, bs, e), run: @+p: Nat -> Gc.Runs(p, Hp.Eng.max(g0), Lb.Alloc(1n+p, La.Len(bs), Lm.St(m0, r0, g0, us), fs), La.End.res(e))) -> Allocs(l, y, max, us, fs, m0, r0, g0, x, bs):
+def ends(+lq: Gc.Lim, +l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +fs: List<&2, Nt.Fun>, +m0: Words(), +r0: Gc.Regs, +g0: Hp.Eng, +x: Gc.Tree, +z: Gc.Tree, +ds: List<&2, A.Blk>, +bs: List<&2, Word(8n)>, +em: {Hp.Eng.max(g0) == max : Nat},
+  f: @+a: Nat -> @+t: Nt.State -> @+m: Words() -> @+r: Gc.Regs -> @+g: Hp.Eng -> @+old: Spots() -> La.Goes(lq, y, Ls.q(l), Ls.ks(l), Ls.ts(l), us, m0, g0, z, ds, bs, a, t, m, r, g, old) -> Goes(lq, l, y, max, us, g0, x, bs, a, t, m, r, g, old),
+  e: La.End, h: La.End.is(lq, y, Ls.q(l), Ls.ks(l), Ls.ts(l), us, m0, g0, z, ds, bs, e), run: @+p: Nat -> Gc.Runs(p, Hp.Eng.max(g0), Lb.Alloc(1n+p, La.Len(bs), Lm.St(m0, r0, g0, us), fs), La.End.res(e))) -> Allocs(lq, l, y, max, us, fs, m0, r0, g0, x, bs):
   match e h:
     case La.End.goes{+a, +t, +m, +r, +g, +old} h0:
       (La.End.goes{a, t, m, r, g, old}, (f(a)(t)(m)(r)(g)(old)(h0), +p => (%em : Gc.Runs(p, _, Lb.Alloc(1n+p, La.Len(bs), Lm.St(m0, r0, g0, us), fs), Nt.Res.ret{Nt.Wd.adr{a}, t}); run(p))))
-    case La.End.full{+t} _:
-      (La.End.full{t}, (Unit{}, +p => (%em : Gc.Runs(p, _, Lb.Alloc(1n+p, La.Len(bs), Lm.St(m0, r0, g0, us), fs), Nt.Res.ret{Nt.Wd.none{}, t}); run(p))))
+    case La.End.full{+t} +no:
+      (La.End.full{t}, (no, +p => (%em : Gc.Runs(p, _, Lb.Alloc(1n+p, La.Len(bs), Lm.St(m0, r0, g0, us), fs), Nt.Res.ret{Nt.Wd.none{}, t}); run(p))))
 
-def opened(+l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +fs: List<&2, Nt.Fun>, +m0: Words(), +r0: Gc.Regs, +g0: Hp.Eng, +x: Gc.Tree, +z: Gc.Tree, +ds: List<&2, A.Blk>, +bs: List<&2, Word(8n)>, +em: {Hp.Eng.max(g0) == max : Nat},
-  f: @+a: Nat -> @+t: Nt.State -> @+m: Words() -> @+r: Gc.Regs -> @+g: Hp.Eng -> @+old: Spots() -> La.Goes(y, Ls.q(l), Ls.ks(l), Ls.ts(l), us, m0, g0, z, ds, bs, a, t, m, r, g, old) -> Goes(l, y, max, us, g0, x, bs, a, t, m, r, g, old),
-  h: La.Allocs(y, Ls.q(l), Ls.ks(l), Ls.ts(l), us, fs, m0, r0, g0, z, ds, bs)) -> Allocs(l, y, max, us, fs, m0, r0, g0, x, bs):
+def opened(+lq: Gc.Lim, +l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +fs: List<&2, Nt.Fun>, +m0: Words(), +r0: Gc.Regs, +g0: Hp.Eng, +x: Gc.Tree, +z: Gc.Tree, +ds: List<&2, A.Blk>, +bs: List<&2, Word(8n)>, +em: {Hp.Eng.max(g0) == max : Nat},
+  f: @+a: Nat -> @+t: Nt.State -> @+m: Words() -> @+r: Gc.Regs -> @+g: Hp.Eng -> @+old: Spots() -> La.Goes(lq, y, Ls.q(l), Ls.ks(l), Ls.ts(l), us, m0, g0, z, ds, bs, a, t, m, r, g, old) -> Goes(lq, l, y, max, us, g0, x, bs, a, t, m, r, g, old),
+  h: La.Allocs(lq, y, Ls.q(l), Ls.ks(l), Ls.ts(l), us, fs, m0, r0, g0, z, ds, bs)) -> Allocs(lq, l, y, max, us, fs, m0, r0, g0, x, bs):
   (+e, (i, run)) = h
-  ends(l, y, max, us, fs, m0, r0, g0, x, z, ds, bs, em, f, e, i, run)
+  ends(lq, l, y, max, us, fs, m0, r0, g0, x, z, ds, bs, em, f, e, i, run)
 
-def with.tree(+l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), given: Given(l, y, us, fs, w, g), +live: Ls.Live(l, y, No(), max, r, g, new, old), +em: {Hp.Eng.max(g) == max : Nat}, +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +flats: Ow.Flats(Ls.own(l), m, max),
-  +ds: List<&2, A.Blk>, +flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max), +x: Gc.Tree, +z: Gc.Tree, +pure: Ak.Pure(x), +no: Fr.Free(x), +rep: A.Rep(ds, x, z), +sees: Shw.Sees.at(z, m, new, old, Ls.ks(l), Gc.At.word{Gc.Regs.next(r)}), +bs: List<&2, Word(8n)>) -> Allocs(l, y, max, us, fs, m, r, g, x, bs):
+def with.tree(+lq: Gc.Lim, +l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), given: Given(lq, l, y, us, fs, w, g), +live: Ls.Live(l, y, lq, max, r, g, new, old), +em: {Hp.Eng.max(g) == max : Nat}, +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +flats: Ow.Flats(Ls.own(l), m, max),
+  +ds: List<&2, A.Blk>, +flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max), +x: Gc.Tree, +z: Gc.Tree, +pure: Ak.Pure(x), +no: Fr.Free(x), +rep: A.Rep(ds, x, z), +sees: Shw.Sees.at(z, m, new, old, Ls.ks(l), Gc.At.word{Gc.Regs.next(r)}), +bs: List<&2, Word(8n)>, +ct: La.Counts(lq, y, r, g, new, old, Gc.Alloc.words(La.Len(bs)))) -> Allocs(lq, l, y, max, us, fs, m, r, g, x, bs):
   (fine, (wide, (linked, (place, sp)))) = given
-  +ens = {(%Equal.sym(Nat, Hp.Eng.max(g), max, em) : Gc.Le(Nat.mul(_, Nt.Page.words()), Ls.ens(l)); Ls.within(l, y, No(), max, r, g, new, old, live)) : Gc.Le(G.Most(g), Ls.ens(l))}
-  opened(l, y, max, us, fs, m, r, g, x, z, ds, bs, em, +a => +t => +m2 => +r2 => +g2 => +old2 => h => goes.of(l, y, max, us, m, r, g, new, old, live, em, most, flats, ds, flat, x, z, pure, no, rep, bs, a, t, m2, r2, g2, old2, h),
-    La.alloc(y, Ls.q(l), Ls.ks(l), Ls.ts(l), us, fs, w, m, r, g, new, old, z, ds, bs, (fine, (wide, (linked, (place, apart.less(y, Ls.q(l), Ls.ts(l), Ls.ens(l), G.Most(g), ens, Ls.lane.other(l, y, No(), max, r, g, new, old, live)))))),
-    (Ls.lane.fits(l, y, No(), max, r, g, new, old, live), ((Ls.end.eq(l, y, No(), max, r, g, new, old, live), (Ls.engine(l, y, No(), max, r, g, new, old, live), sp)), (sees, ((%Equal.sym(Nat, Hp.Eng.max(g), max, em) : A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, _); flat), Ak.rep.valid(ds, x, z, pure, rep)))))))
+  +ens = {(%Equal.sym(Nat, Hp.Eng.max(g), max, em) : Gc.Le(Nat.mul(_, Nt.Page.words()), Ls.ens(l)); Ls.within(l, y, lq, max, r, g, new, old, live)) : Gc.Le(G.Most(g), Ls.ens(l))}
+  opened(lq, l, y, max, us, fs, m, r, g, x, z, ds, bs, em, +a => +t => +m2 => +r2 => +g2 => +old2 => h => goes.of(lq, l, y, max, us, m, r, g, new, old, live, em, most, flats, ds, flat, x, z, pure, no, rep, bs, a, t, m2, r2, g2, old2, h),
+    La.alloc(lq, y, Ls.q(l), Ls.ks(l), Ls.ts(l), us, fs, w, m, r, g, new, old, z, ds, bs, (fine, (wide, (linked, (place, apart.less(y, Ls.q(l), Ls.ts(l), Ls.ens(l), G.Most(g), ens, Ls.lane.other(l, y, lq, max, r, g, new, old, live)))))),
+    (Ls.lane.fits(l, y, lq, max, r, g, new, old, live), ((Ls.end.eq(l, y, lq, max, r, g, new, old, live), (Ls.engine(l, y, lq, max, r, g, new, old, live), sp)), (sees, ((%Equal.sym(Nat, Hp.Eng.max(g), max, em) : A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, _); flat), Ak.rep.valid(ds, x, z, pure, rep))))), ct))
 
-def by.tree(+l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +given: Given(l, y, us, fs, w, g), +live: Ls.Live(l, y, No(), max, r, g, new, old), +em: {Hp.Eng.max(g) == max : Nat}, +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +flats: Ow.Flats(Ls.own(l), m, max),
-  fl: Ah.Flats(m, max), +x: Gc.Tree, +pure: Ak.Pure(x), +no: Fr.Free(x), h: Lo.Holds(x, m, new, old, Ls.ks(l), Gc.Regs.next(r)), +bs: List<&2, Word(8n)>) -> Allocs(l, y, max, us, fs, m, r, g, x, bs):
+def by.tree(+lq: Gc.Lim, +l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +given: Given(lq, l, y, us, fs, w, g), +live: Ls.Live(l, y, lq, max, r, g, new, old), +em: {Hp.Eng.max(g) == max : Nat}, +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +flats: Ow.Flats(Ls.own(l), m, max),
+  fl: Ah.Flats(m, max), +x: Gc.Tree, +pure: Ak.Pure(x), +no: Fr.Free(x), h: Lo.Holds(x, m, new, old, Ls.ks(l), Gc.Regs.next(r)), +bs: List<&2, Word(8n)>, +ct: La.Counts(lq, y, r, g, new, old, Gc.Alloc.words(La.Len(bs)))) -> Allocs(lq, l, y, max, us, fs, m, r, g, x, bs):
   (+ds, +flat) = fl
   match h:
     case Inl{+p}:
-      with.tree(l, y, max, us, fs, w, m, r, g, new, old, given, live, em, most, flats, ds, flat, x, x, pure, no, Ah.rep.refl(ds, x), p, bs)
+      with.tree(lq, l, y, max, us, fs, w, m, r, g, new, old, given, live, em, most, flats, ds, flat, x, x, pure, no, Ah.rep.refl(ds, x), p, bs, ct)
     case Inr{Tuple{+es, Tuple{dir, Tuple{+z, Tuple{+rep, +p}}}}}:
-      with.tree(l, y, max, us, fs, w, m, r, g, new, old, given, live, em, most, flats, es, Ah.arrays.same(m, max, most, ds, es, flat, dir), x, z, pure, no, rep, p, bs)
+      with.tree(lq, l, y, max, us, fs, w, m, r, g, new, old, given, live, em, most, flats, es, Ah.arrays.same(m, max, most, ds, es, flat, dir), x, z, pure, no, rep, p, bs, ct)
 
 # LEMMA allocs
-def allocs(+l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +given: Given(l, y, us, fs, w, g), +live: Ls.Live(l, y, No(), max, r, g, new, old), +flats: Ow.Flats(Ls.own(l), m, max),
-  +x: Gc.Tree, +pure: Ak.Pure(x), +no: Fr.Free(x), h: Ow.Holds(Ls.own(l), x, m, new, old, Gc.Regs.next(r)), +bs: List<&2, Word(8n)>) -> Allocs(l, y, max, us, fs, m, r, g, x, bs):
-  +em = {Ow.max.eq(Ls.at(l, r, Hp.Eng.pages(g)), y, No(), max, r, g, new, old, Ls.block(l, y, No(), max, r, g, new, old, live)) : {Hp.Eng.max(g) == max : Nat}}
-  +most = {(%em : Gc.Le(_, U32.to_nat(Gc.Pages.most())); L.snd(Gc.Le(Hp.Eng.pages(g), Hp.Eng.max(g)), Gc.Le(Hp.Eng.max(g), U32.to_nat(Gc.Pages.most())), Ls.eng.most(g, Ls.engine(l, y, No(), max, r, g, new, old, live)))) : Gc.Le(max, U32.to_nat(Gc.Pages.most()))}
-  by.tree(l, y, max, us, fs, w, m, r, g, new, old, given, live, em, most, flats, Ow.flats.arr(Ls.own(l), m, max, flats), x, pure, no, Mw.plain(x, m, new, old, Ls.ks(l), 0n, Ts.Turn.frame(), Gc.Regs.next(r), h), bs)
+def allocs(+lq: Gc.Lim, +l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +given: Given(lq, l, y, us, fs, w, g), +live: Ls.Live(l, y, lq, max, r, g, new, old), +flats: Ow.Flats(Ls.own(l), m, max),
+  +x: Gc.Tree, +pure: Ak.Pure(x), +no: Fr.Free(x), h: Ow.Holds(Ls.own(l), x, m, new, old, Gc.Regs.next(r)), +bs: List<&2, Word(8n)>, +ct: La.Counts(lq, y, r, g, new, old, Gc.Alloc.words(La.Len(bs)))) -> Allocs(lq, l, y, max, us, fs, m, r, g, x, bs):
+  +em = {Ow.max.eq(Ls.at(l, r, Hp.Eng.pages(g)), y, lq, max, r, g, new, old, Ls.block(l, y, lq, max, r, g, new, old, live)) : {Hp.Eng.max(g) == max : Nat}}
+  +most = {(%em : Gc.Le(_, U32.to_nat(Gc.Pages.most())); L.snd(Gc.Le(Hp.Eng.pages(g), Hp.Eng.max(g)), Gc.Le(Hp.Eng.max(g), U32.to_nat(Gc.Pages.most())), Ls.eng.most(g, Ls.engine(l, y, lq, max, r, g, new, old, live)))) : Gc.Le(max, U32.to_nat(Gc.Pages.most()))}
+  by.tree(lq, l, y, max, us, fs, w, m, r, g, new, old, given, live, em, most, flats, Ow.flats.arr(Ls.own(l), m, max, flats), x, pure, no, Mw.plain(x, m, new, old, Ls.ks(l), 0n, Ts.Turn.frame(), Gc.Regs.next(r), h), bs, ct)

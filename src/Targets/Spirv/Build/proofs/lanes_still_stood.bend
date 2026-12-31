@@ -10,6 +10,7 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Machine/group.bend as G
+import ../../Machine/proofs/banks.bend as Bk
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ./lanes_lane.bend as Ln
@@ -105,3 +106,23 @@ def stood.first(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +e: U32, +a: S.Al
       (b, (p, Inl{(c, (a1, (halted(ix, g, q, c, N.All.check(a), b, ks, l, r, bs, cs, n, an, a2), Q.link(Nat.is_eq(0n, l), r, N.Prog.two(g), bs, cs, 49n, G.Mode.stop(), A.first(l, r, N.Prog.two(g), bs, cs, n), {==}, {==}, a3))))}))
     case Tuple{+b, Tuple{p, Inr{Tuple{+c, Tuple{a1, Tuple{a2, Tuple{+a3, +a5}}}}}}}:
       (b, (p, Inr{(c, (a1, (a2, ((aside(ix, g, q, U32.inc(e), c, b, l, r, bs, cs, n, a3), board(c)(St.back(ix, g, q, U32.inc(e), c, b, bs, a3))(a5)), Q.link(Nat.is_eq(0n, l), r, N.Prog.two(g), bs, cs, 49n, G.Mode.off(), A.first(l, r, N.Prog.two(g), bs, cs, n), {==}, {==}, a5)))))}))
+
+# The pieces
+# ----------
+
+def word(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +x: U32, +n: A.Ended(l, r, two, bs, cs), h: S.Link.is(bs, two, U32.add(G.At.pieces(), N.Other(Me.Bit(r))), x)) -> S.Link.is(cs, two, U32.add(G.At.pieces(), N.Other(Me.Bit(r))), x):
+  %Equal.sym(U32, N.Other(Me.Bit(r)), Me.Bit(Bool.not(r)), Bk.other(r)) : S.Link.is(cs, two, U32.add(G.At.pieces(), _), x)
+  F.told(l, r, two, bs, cs, 52n, G.At.pieces(), Bool.not(r), x, A.first(l, r, two, bs, cs, n), Inl{{==}}, F.at.pieces(Bool.not(r)), {==}, {==}, {==}, (%Bk.other(r) : S.Link.is(bs, two, U32.add(G.At.pieces(), _), x); h))
+
+def read(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +p: U32, +k: U32, +c: U32, +ks: S.Cells, +n: A.Ended(l, r, two, bs, cs), h: N.Read.pieces(bs, two, N.Other(Me.Bit(r)), p, k, c, ks)) -> N.Read.pieces(cs, two, N.Other(Me.Bit(r)), p, k, c, ks):
+  match h:
+    case Inl{Tuple{a, d}}:
+      Inl{(word(l, r, two, bs, cs, N.Pieces.word(G.Mode.many(), p, k, c), n, a), d)}
+    case Inr{Tuple{a, c}}:
+      Inr{(word(l, r, two, bs, cs, 0, n, a), c)}
+
+# LEMMA: the clause on the pieces in the state "off" stays when a lane ends
+def pieces(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +p: U32, +k: U32, +c: U32, +ks: S.Cells, +n: A.Ended(l, r, two, bs, cs), h: N.Old.pieces(bs, two, N.Other(Me.Bit(r)), p, k, c, ks)) -> N.Old.pieces(cs, two, N.Other(Me.Bit(r)), p, k, c, ks):
+  match h:
+    case Tuple{a, Tuple{+m, b}}:
+      (read(l, r, two, bs, cs, p, k, c, ks, n, a), (m, F.pieces(Nat.is_eq(0n, l), r, two, bs, cs, m, p, k, c, ks, A.first(l, r, two, bs, cs, n), b)))

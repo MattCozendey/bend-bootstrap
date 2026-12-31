@@ -1487,6 +1487,14 @@ def Notes.past(ps: List<&2, Gc.Spot>, +b: Nat) -> Data:
     case Con{Gc.Spot{+a, _}, rest}:
       Gc.And(Gc.Le(b, a), Notes.past(rest, b))
 
+# the notes and the places of the lanes from 1 on: all begin at b or behind it
+def Others.past(+y: Rt.Layout, +b: Nat, cs: S.Cells) -> Data:
+  match cs:
+    case S.Cells{_, _, +notes, Con{_, +rest}}:
+      Notes.past(List.append(&2, Gc.Spot, notes, S.Spaces.spans(rest, y)), b)
+    case S.Cells{_, _, +notes, Nil{}}:
+      Notes.past(notes, b)
+
 # with pieces there is a checkpoint, and without one no lane has shown a cell or made a note. No lane writes before the word b where the memory behind it starts, and the shown cells
 # before it point only to such ones: so a stop may leave them where they are
 def Check.kept(+y: Rt.Layout, ck: Maybe<&2, Ss.Call>, +b: Nat, +m: U32, cs: S.Cells) -> Data:
@@ -1494,7 +1502,7 @@ def Check.kept(+y: Rt.Layout, ck: Maybe<&2, Ss.Call>, +b: Nat, +m: U32, cs: S.Ce
     case None{} S.Cells{_, +shown, +notes, _}:
       Gc.And({U32.is_eq(m, G.Mode.many()) == False{} : Bool}, Gc.And({shown == Nil{} : List<&2, Gc.Spot>}, {notes == Nil{} : List<&2, Gc.Spot>}))
     case Some{_} S.Cells{+k, +shown, +notes, +ss}:
-      Gc.And(Gc.And(Spaces.past(ss, b), Hp.Spots.apart(List.append(&2, Gc.Spot, notes, S.Spaces.spans(ss, y)), Rt.Layout.old(y), Nat.sub(b, Rt.Layout.old(y)))), Gc.And(Shown.sides(shown, b), Gc.And(Lh.Closed(Shown.low(shown, b), Shown.low(shown, b), k), Gc.And(Shown.real(shown, y), Notes.past(notes, b)))))
+      Gc.And(Gc.And(Spaces.past(ss, b), Hp.Spots.apart(List.append(&2, Gc.Spot, notes, S.Spaces.spans(ss, y)), Rt.Layout.old(y), Nat.sub(b, Rt.Layout.old(y)))), Gc.And(Shown.sides(shown, b), Gc.And(Lh.Closed(Shown.low(shown, b), Shown.low(shown, b), k), Gc.And(Shown.real(shown, y), Others.past(y, b, S.Cells{k, shown, notes, ss})))))
 
 def Nursery.words(+c: U32) -> Nat:
   U32.to_nat(U32.shrn(G.Nursery(), U32.to_nat(c)))
@@ -1875,6 +1883,10 @@ def Read.pieces(+bs: Mm.Buffers, +two: Nat, +b: U32, +p: U32, +k: U32, +c: U32, 
   Gc.Alt(Gc.And(S.Link.is(bs, two, U32.add(G.At.pieces(), b), Pieces.word(G.Mode.many(), p, k, c)), Gc.And(Gc.Le(U32.to_nat(p), U32.to_nat(65535)), Gc.And(Gc.Le(U32.to_nat(k), 63n), Gc.Le(U32.to_nat(c), 3n)))),
     Gc.And(S.Link.is(bs, two, U32.add(G.At.pieces(), b), 0), Alone.first(cs)))
 
+# the pieces when the first lane is in a new epoch: a lane from 1 on works on in its own, and the words of the pieces are as they were
+def Old.pieces(+bs: Mm.Buffers, +two: Nat, +b: U32, +p: U32, +k: U32, +c: U32, +cs: S.Cells) -> Data:
+  Gc.And(Read.pieces(bs, two, b, p, k, c, cs), Hp.Ex(U32, m => Pieces.are(bs, two, m, p, k, c, cs)))
+
 def Mid.on.far(+i: Maybe<&2, Far>, t: Turn, +o: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
   match t:
     case Turn{+g, +q, +s, +r, +e, +w}:
@@ -1907,14 +1919,6 @@ def Root.new(+g: Prog, +q: Ss.Fix, +r: U32, +e: U32, +a: S.All, +bs: Mm.Buffers)
 # While the lanes from 1 on work on the cells cs, the program needs places that none of them writes: the checkpoint ends at the word b, and they write only behind it
 def Check.place(+y: Rt.Layout, +b: Nat) -> Gc.Spot:
   Gc.Spot{Rt.Layout.old(y), Nat.sub(b, Rt.Layout.old(y))}
-
-# the notes and the places of the lanes from 1 on: all begin at b or behind it
-def Others.past(+y: Rt.Layout, +b: Nat, cs: S.Cells) -> Data:
-  match cs:
-    case S.Cells{_, _, +notes, Con{_, +rest}}:
-      Notes.past(List.append(&2, Gc.Spot, notes, S.Spaces.spans(rest, y)), b)
-    case S.Cells{_, _, +notes, Nil{}}:
-      Notes.past(notes, b)
 
 def Space.places(+y: Rt.Layout, s: Maybe<&2, S.Space>) -> List<&2, Gc.Spot>:
   match s:
@@ -1963,7 +1967,7 @@ def Mid.off.far(+i: Maybe<&2, Far>, t: Turn, +o: Nat, +w0: Nat, +a: S.All, +bs: 
   match t:
     case Turn{+g, +q, +s, +r, +e, +w}:
       Hp.Ex(S.Cells, cs => Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c =>
-        Gc.And(Gc.Le(1n, o), Gc.And(Others.now(Turn{g, q, s, r, e, w}, o, a, S.Tasks.rest(All.tasks(a)), cs, bs, p, k, c), Gc.And(Gc.And(Boards.known(Nat.sub(o, 1n), bs, Prog.two(g), r, e), Board.quiet(bs, Prog.two(g), r, U32.inc(e), 0n)), Gc.And(Gc.And(Read.now(Turn{g, q, s, r, e, w}, o, w0, All.tasks(a), bs), Gc.And(Deal.now(Turn{g, q, s, r, e, w}, o, w0, All.tasks(a), cs, bs), Read.pieces(bs, Prog.two(g), Other(r), p, k, c, cs))),
+        Gc.And(Gc.Le(1n, o), Gc.And(Others.now(Turn{g, q, s, r, e, w}, o, a, S.Tasks.rest(All.tasks(a)), cs, bs, p, k, c), Gc.And(Gc.And(Boards.known(Nat.sub(o, 1n), bs, Prog.two(g), r, e), Board.quiet(bs, Prog.two(g), r, U32.inc(e), 0n)), Gc.And(Gc.And(Read.now(Turn{g, q, s, r, e, w}, o, w0, All.tasks(a), bs), Gc.And(Deal.now(Turn{g, q, s, r, e, w}, o, w0, All.tasks(a), cs, bs), Old.pieces(bs, Prog.two(g), Other(r), p, k, c, cs))),
           Gc.And(Root.stood.far(i, g, q, r, e, a, cs, bs), Gc.And(Gc.And(S.Link.is(bs, Prog.two(g), G.At.epoch(), U32.inc(e)), Root.now(bs, Prog.two(g))), Gc.And(Firsts(bs, Prog.two(g), r, U32.inc(e), w, 0, 0, 0, 0), Gc.And(Banks.now(bs, Prog.two(g), r, o, w), Gc.And(S.Yes(U32.is_lt(e, 4294967294)), S.Yes(U32.is_lt(U32.inc(e), 4294967294)))))))))))))))
 
 def Mid.off(t: Turn, +o: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:

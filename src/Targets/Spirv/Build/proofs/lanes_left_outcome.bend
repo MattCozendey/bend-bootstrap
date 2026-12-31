@@ -43,7 +43,6 @@ def waits(hd: Lt.Heard, +x: U32, h: {U32.is_ne(x, 0) == True{} : Bool}) -> Lr.Wa
       h
     case Lt.Heard.never{}:
       h
-'''
 
 # whether somebody needs it
 def needed(q: Bool, +k: Nat, +two: Nat, +tn: U32, +b: Bool, +p: U32, +f: U32, +w: U32, +j: Nat, +id: Nat, +bw: U32, +e: U32, +xs: Xs(), +lf: Bool, +t: U32, +y: U32, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +v: Mm.Buffers, +ly: Rt.Layout, +cl: S.Cells, +own: Nat, +n: Re.Nums, +s: S.Space, +ks: Ks.Same(bs, cs), +d: Fa.Decided(k, two, tn, b, vs, bs), +fs: Fa.First(two, b, cs, p, f, w), +bo: Lp.Board(two, 1n+k, b, bw, e, xs, vs, bs), +st: Ld.Stands(k, two, j, id, cs, v, ly, cl), +hd: Lt.Heard, +nw: Lg.Now(hd), +x: U32, +hz: S.Note.is(cs, id, U32.add(2, Me.Bit(b)), Lt.Heard.word(hd)), +hy: S.Note.is(cs, id, U32.add(2, Me.Bit(Bool.not(b))), y), +hl: S.Note.is(cs, id, U32.add(6, Me.Bit(b)), Me.Bit(lf)), +ht: S.Note.is(cs, id, U32.add(6, Me.Bit(Bool.not(b))), t), +hx: S.Note.is(cs, own, U32.add(9, Me.Bit(b)), x), +eq: {U32.is_ne(x, 0) == q : Bool}, o: Owned(k, two, id, own, v, cl, n, s), r: Wa.Reads(k, two, j, cs, v)) -> Ld.Some.reads(k, vs, bs):

@@ -14,6 +14,7 @@ import ../../../Runtime/proofs/gc_lin.bend as L
 import ../../../Runtime/proofs/gc_mem.bend as M
 import ../../../Runtime/proofs/gc_ensure.bend as En
 import ../../../Runtime/proofs/gc_reach.bend as Rh
+import ../../../Runtime/proofs/gc_grow.bend as Gr
 import ../../../Runtime/proofs/gc_major.bend as Mj
 import ../../../Runtime/proofs/gc_funs.bend as Fu
 import ../../../Runtime/proofs/own_heap.bend as Ow
@@ -24,11 +25,11 @@ import ./last.bend as Ls
 def Said(ok: Bool) -> Nt.Wd:
   Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{})
 
-def Reached(+ok: Bool, +e: Nat, +end: Nat) -> Data:
-  Gc.Alt(Gc.And({ok == True{} : Bool}, Gc.Le(e, end)), {ok == False{} : Bool})
+def Reached(+q: Gc.Lim, +ok: Bool, +e: Nat, +end: Nat) -> Data:
+  Gc.Alt(Gc.And({ok == True{} : Bool}, Gc.Le(e, end)), Gc.And({ok == False{} : Bool}, {Hp.Lim.is_none(q) == True{} : Bool}))
 
 def Grows(+l: Ls.Lane(), +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +e: Nat, +fs: List<&2, Nt.Fun>) -> Type:
-  Sigma<Hp.Eng, h => Sigma<Bool, ok => Sigma<Nat, end => Gc.And(Ls.Live(l, y, q, max, Hp.Regs.ended(r, end), h, new, old), Reached(ok, e, end)) &
+  Sigma<Hp.Eng, h => Sigma<Bool, ok => Sigma<Nat, end => Gc.And(Ls.Live(l, y, q, max, Hp.Regs.ended(r, end), h, new, old), Reached(q, ok, e, end)) &
     (@+n: Nat -> Dg.Grown(max, n, Ls.Ensure(Ls.own(l), n, e, m, r, g, fs), Nt.Res.ret{Said(ok), Ow.state(Ls.own(l), m, Hp.Regs.ended(r, end), h)}))>>>
 
 def is.ret(r: Nt.Res) -> Data:
@@ -90,13 +91,6 @@ def code(+l: Ls.Lane(), +n: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +linked: 
   {Ls.Ensure(Ls.own(l), n, e, m, r, g, fs) == Nt.Ins.run(n, Dg.Fun.code(Rt.Fun.ensure(y)), [Nt.Wd.adr{e}], Ow.state(Ls.own(l), m, r, g), fs) : Nt.Res}:
   Rk.fn.run(n, Nt.Fn.rt{Rt.Rt.ensure()}, 1n, Dg.Fun.code(Rt.Fun.ensure(y)), [Nt.Wd.adr{e}], Ow.state(Ls.own(l), m, r, g), fs, Fu.ensure(y, fs, linked), {==})
 
-def reached(+ok: Bool, +e: Nat, +end: Nat, -x: Data, h: Gc.Alt(Gc.And({ok == True{} : Bool}, Gc.Le(e, end)), Gc.And({ok == False{} : Bool}, x))) -> Reached(ok, e, end):
-  match h:
-    case Inl{a}:
-      Inl{a}
-    case Inr{Tuple{a, _}}:
-      Inr{a}
-
 # the run of k steps, in the state of the lane
 def run.lane(+l: Ls.Lane(), +k: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +e: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +w: Nt.Wd, +r2: Gc.Regs, +h: Hp.Eng, +rk: {En.Ensure(k, e, m, r, g, fs) == Nt.Res.ret{w, Hp.State.of(m, r2, h)} : Nt.Res}) ->
   {Nt.Ins.run(k, Dg.Fun.code(Rt.Fun.ensure(y)), [Nt.Wd.adr{e}], Ow.state(Ls.own(l), m, r, g), fs) == Nt.Res.ret{w, Ow.state(Ls.own(l), m, r2, h)} : Nt.Res}:
@@ -105,20 +99,20 @@ def run.lane(+l: Ls.Lane(), +k: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +link
   Equal.trans(Nt.Res, Nt.Ins.run(k, Dg.Fun.code(Rt.Fun.ensure(y)), [Nt.Wd.adr{e}], Hp.State.of(m, r, g), fs), En.Ensure(k, e, m, r, g, fs), Nt.Res.ret{w, Hp.State.of(m, r2, h)},
     Equal.sym(Nt.Res, En.Ensure(k, e, m, r, g, fs), Nt.Ins.run(k, Dg.Fun.code(Rt.Fun.ensure(y)), [Nt.Wd.adr{e}], Hp.State.of(m, r, g), fs), Dg.ensure.code(k, y, fs, linked, e, m, r, g)), rk)
 
-def grows.of(+l: Ls.Lane(), +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Ls.Live(l, y, q, max, r, g, new, old), +e: Nat, +k: Nat, +ek: Gc.Le(k, Gc.Steps(max)),
+def grows.of(+l: Ls.Lane(), +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Ls.Live(l, y, q, max, r, g, new, old), +e: Nat, +k: Nat, +ek: Gc.Le(k, Gc.Steps(max)), +room: Gc.Alt({Hp.Lim.is_none(q) == True{} : Bool}, Gc.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), e), Nat.mul(max, Nt.Page.words()))),
   s: En.Ensured(y, k, e, m, r, g, fs)) -> Grows(l, y, q, max, m, r, g, new, old, e, fs):
   match s:
     case Tuple{+h, Tuple{+end, Tuple{+ok, Tuple{+rk, Tuple{+pg, Tuple{+gr, Tuple{+up, alt}}}}}}}:
       +c = Dg.Fun.code(Rt.Fun.ensure(y))
       +st = Ow.state(Ls.own(l), m, r, g)
       +r2 = Hp.Regs.ended(r, end)
-      (h, (ok, (end, ((Ls.ended.live(l, y, q, max, r, g, new, old, live, end, h, pg, gr, up), reached(ok, e, end, Gc.And(Gc.Le(1n+end, e), En.Stopped(y, g, h)), alt)),
+      (h, (ok, (end, ((Ls.ended.live(l, y, q, max, r, g, new, old, live, end, h, pg, gr, up), Gr.reached(y, q, g, h, e, end, ok, pg, gr, Gr.roomy.of(y, q, g, max, e, Ls.granted(l, y, q, max, r, g, new, old, live), Ow.max.eq(Ls.at(l, r, Hp.Eng.pages(g)), y, q, max, r, g, new, old, Ls.block(l, y, q, max, r, g, new, old, live)), room), alt)),
         +n => (%Equal.sym(Nt.Res, Ls.Ensure(Ls.own(l), n, e, m, r, g, fs), Nt.Ins.run(n, c, [Nt.Wd.adr{e}], st, fs), code(l, n, y, fs, linked, e, m, r, g)) : Dg.Grown(max, n, _, Nt.Res.ret{Said(ok), Ow.state(Ls.own(l), m, r2, h)});
           any.of(c, [Nt.Wd.adr{e}], st, fs, max, n, k, ek, Said(ok), Ow.state(Ls.own(l), m, r2, h), run.lane(l, k, y, fs, linked, e, m, r, g, Said(ok), r2, h, rk), M.le.or(k, n)))))))
 
 # LEMMA grows
-def grows(+l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Ls.Live(l, y, q, max, r, g, new, old), +e: Nat) ->
+def grows(+l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Ls.Live(l, y, q, max, r, g, new, old), +e: Nat, +room: Gc.Alt({Hp.Lim.is_none(q) == True{} : Bool}, Gc.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), e), Nat.mul(max, Nt.Page.words())))) ->
   Grows(l, y, q, max, m, r, g, new, old, e, fs):
   +mx = {Ow.max.eq(Ls.at(l, r, Hp.Eng.pages(g)), y, q, max, r, g, new, old, Ls.block(l, y, q, max, r, g, new, old, live)) : {Hp.Eng.max(g) == max : Nat}}
-  grows.of(l, y, fs, linked, q, max, m, r, g, new, old, live, e, 2n+max, few(max),
+  grows.of(l, y, fs, linked, q, max, m, r, g, new, old, live, e, 2n+max, few(max), room,
     Rh.ensured.eng(2n+max, y, fs, Fu.ensure(y, fs, linked), Mj.fine.grow(y, fine), e, m, r, g, Ls.end.eq(l, y, q, max, r, g, new, old, live), Ls.engine(l, y, q, max, r, g, new, old, live), (%Equal.sym(Nat, Hp.Eng.max(g), max, mx) : Gc.Le(2n+_, 2n+max); K.le.refl(2n+max))))

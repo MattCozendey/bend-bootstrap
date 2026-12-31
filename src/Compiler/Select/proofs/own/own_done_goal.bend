@@ -27,7 +27,7 @@ def Out(+own9: Ls.Lane(), +x: Ss.Fix, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +bs: 
       Hp.Ex(Nt.State, s => {r0 == Nt.Res.ret{Nt.Status.none(), s} : Nt.Res})
 
 def Goal(+own9: Ls.Lane(), +x: Ss.Fix, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +bs: List<&2, Word(8n)>, +v: Fl.Val, +n: Nat, +r0: Nt.Res) -> Data:
-  Gc.Alt(Ss.Ends.more(Nat.add(Ds.Val.size(v), Nat.add(255n, Gc.Steps(Ss.Fix.max(x)))), n, r0), Gc.Alt(Ls.Full(r0), Out(own9, x, z, st1, bs, Fs.Val.bytes(v), r0)))
+  Gc.Alt(Ss.Ends.more(Nat.add(Ds.Val.size(v), Nat.add(255n, Gc.Steps(Ss.Fix.max(x)))), n, r0), Gc.Alt(Ls.Full(Ss.Fix.q(x), r0), Out(own9, x, z, st1, bs, Fs.Val.bytes(v), r0)))
 
 law output:
   for +own9: Ls.Lane()
@@ -42,6 +42,6 @@ law output:
   for +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{}))
   for +w: Nt.Wd
   for +holds: SsQ.Here.holds(Ls.own(own9), h, Re.Tree.of(v), w)
-  for +need: Unit
+  for +need: Ls.Need(x, a, Gc.Tree.words(Re.Tree.of(v)))
   for +n: Nat
   Goal(own9, x, z, st1, Nil{}, v, n, SsQ.Helper.run(Ls.own(own9), x, n, Rt.Rt.output(), [w, Nt.Wd.adr{a}, Nt.Wd.num{0n}, st1], h))
