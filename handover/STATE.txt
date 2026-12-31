@@ -1,0 +1,31 @@
+STATE OF THE TRACK CODEC, 2026-12-31 21:06 UTC, branch wip/codec
+GOAL
+  1 The final law of a pair of modules: src/Targets/Pair/proofs/right_join.bend, defs wasm, spirv, wasm.any, spirv.any. They say that the pair that make.bend makes is as right as the ordinary module.
+  2 JOINER of the lanes tracks: one tree in which src/main.bend compiles whole and each def is judged. The goal of the lanes: the law of the SPIR-V module with many lanes (lanes_x2_right.bend, right).
+DONE
+  1 CLOSED: 178,377 of 178,377 defs of wip/w40 d4bc7cea (judged by the supervisor). Its premises in plain words: handover/pair-law.txt.
+  lanes_host.bend (the host's answer is Host.puts; no question is open after it) 1051; lanes_longer.bend 391; lanes_memory.bend 347; lane_limits.bend 403. Found on base 3fad10b31 with 0 refused.
+  9d713624b builds whole; its refusals were in quiet_* (gone now), lanes_still_*, lanes_idle_mid, lanes_idle_says.
+  9472960e9 (before the base for all) parses whole; the build stopped after 10 minutes at quiet.on of lanes_end_one.bend (simrow): "a default arm with no known type": write out the arms of its match.
+OPEN
+  The round on the base for all, wip/lanesbase 2415c22c4. The head of this branch has it merged, with the heads of 21:03. IT DOES NOT COMPILE: names from different heads do not fit yet. See NEXT.
+  Refused on 9472960e9: program of lanes_boots_question.bend (simfacts), answer of lanes_asks_walk.bend (linkgo).
+NEXT
+  1 bash handover/tools/round/chk.sh lists what does not fit. The files that go together, each set from one head:
+    lanes_went + lanes_lane_call + lanes_x2 + lanes_left_law + lanes_stay_dispatch (We.Since)     simrole / lanescells / link3
+    lanes_lane (Read.pieces) + lanes_still_end + lanes_lane_call                                  simrow / lanescells
+    lanes_halt_trees + _places + _ground + _join + _state                                         lanesmajor (then Counts(True{}, ..) in lanes_halt_trees)
+    lanes_seen_entries (Mk) and lanes_rest_half, lanes_rest_saids (lanes_marked)                  packet2, packet
+    Link/proofs/ruled_* + grow + Machine/proofs/host/rule                                         workroom f3f7823c6 (the one link that builds whole)
+    lanes_link, lanes_turns_real, lanes_along, lanes_meets import lanes_turns_way (turnsend's lanes_turns), lanes_x2 imports lanes_turns (simrole's Most)
+    lanes_solo_break, lanes_turns_way: N.Break.next takes 2 arguments now
+  2 Build whole: UNCHECKED=1 bun tools/compile.ts src/main.bend .cache/w.bendtt (10 minutes). Each error names a file; go on until there is none.
+  3 Judge in parts: handover/tools/join/split.ts N (branch wip/jointools), at most 70,000 defs in a part; send each refused def to its owner.
+TRAPS
+  Never mix two texts of a file by hunks: take one whole. Never take rolemsg 2e3c0a5c, packet 62fe628cc, 6f51692f7 alone. simfacts and spirv only by path (they change Lean files and Pair).
+  A shaken small book leaves out what nobody uses, so only the whole build finds a parse error in it.
+  One def with all that it rests on may not fit in a session of 4 GB; a book is judged whole, or in parts.
+  Two files of one name: rename at the join (lanes_marks_host = rolemsg's lanes_host, lanes_turns_way, lanes_goes_heap, lanes_asks_walk). Files outside of the root: handover/not-in-root.txt.
+HOW
+  mkdir /tmp/round; copy handover/tools/round/* there (top0.txt as top0, msg.txt as msg). m.sh BRANCH OURS THEIRS joins a head; chk.sh names, cycles, order; tops.sh puts new files into the root; one.sh compiles a leaf.
+  Small book: bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/NAME.bend. A front end that names the def that stops a build: front_names.patch on src/front.bend, REACH=1 compile, then bin/seed.wasm; use it with FRONT=.

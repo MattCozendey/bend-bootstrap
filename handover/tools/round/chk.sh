@@ -1,0 +1,2 @@
+S=${WORK:-/tmp/round}; bun tools/bend-synth/preflight.ts $(git ls-files 'src/*.bend') 2>&1 | grep "^src.*\]" | grep -v "bracket-balance\|swap_keeps\|^src/Front\|^src/Demand\|/bench/\|Naive/proofs/kit\|solver_spec\|Recode/proofs/run\|lane_majored\|lane_reserve" | cut -c1-${1:-230}
+python3 $S/reach.py | cut -c1-220 > $S/reach1.txt; grep -v "^TOP" $S/reach1.txt | head -30; echo ORDER; python3 $S/order.py | head -20; echo REFS; bun handover/tools/join/refs.ts 2>&1 | tail -20 | cut -c1-200

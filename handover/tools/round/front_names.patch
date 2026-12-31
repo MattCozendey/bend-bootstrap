@@ -1,0 +1,35 @@
+--- /home/user/bend-bootstrap/.cache/tree/src/front.bend	2026-12-31 19:18:54.237102616 +0000
++++ src/front.bend	2026-12-31 20:12:05.610704902 +0000
+@@ -30,6 +30,7 @@
+ import ./Front/Emit/kernel.bend as Kr
+ import ./Front/Emit/pack.bend as Pk
+ import ./Front/Emit/state.bend as S
++import ./Front/Emit/items.bend as It
+ import ./Front/Emit/laws.bend as La
+ import ./Front/Emit/solve.bend as Q
+ import ./Front/Emit/impl.bend as E
+@@ -46,6 +47,13 @@
+     case False{} _:
+       G.Written.book{Kr.Defs.book(Pk.Defs.unpack(ds), ns, Nil{})}
+ 
++def Stack.text(st: List<&2, S.Item>, +ns: X.Names) -> X.Bytes():
++  match st:
++    case Nil{}:
++      Nil{}
++    case Con{S.Item{_, k, _, _}, r}:
++      X.Bytes.cat(X.Bytes.of(" < "), X.Bytes.cat(X.Names.text(ns, k), Stack.text(r, ns)))
++
+ # short: the book goes out as its bytes with each name once, for the command U
+ def Written.of(r: S.Out<List<&2, Pk.Def>>, short: Bool, compact: Bool) -> G.Written:
+   match r:
+@@ -53,8 +61,8 @@
+       Written.ok(short, compact, ds, S.St.names(s))
+     case S.Exc{S.Run{s, _}, S.Exn.bad{k, why}}:
+       G.Written.refused{X.Bytes.cat(X.Names.text(S.St.names(s), k), X.Bytes.cat(X.Bytes.of(": expected "), X.Bytes.of(why)))}
+-    case S.Exc{_, S.Exn.out{_, why}}:
+-      G.Written.refused{X.Bytes.cat(X.Bytes.of("the kernel cannot say this program: "), X.Bytes.of(why))}
++    case S.Exc{S.Run{+s, _}, S.Exn.out{_, why}}:
++      G.Written.refused{X.Bytes.cat(X.Bytes.of("the kernel cannot say this program: "), X.Bytes.cat(X.Bytes.of(why), Stack.text(It.Em.stack(S.St.em(s)), S.St.names(s))))}
+     case S.Exc{S.Run{s, _}, S.Exn.model{k}}:
+       G.Written.refused{X.Bytes.cat(X.Bytes.of("the kernel cannot say this program: no term was found for the type of "), X.Names.text(S.St.names(s), k))}
+     case S.Exc{_, _}:
