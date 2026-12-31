@@ -1,5 +1,5 @@
 --- src/Targets/Spirv/Model/host/src/machine.rs	2026-12-31 10:43:54.461280342 +0000
-+++ .cache/ready/src/machine.rs	2026-12-31 15:53:58.865310555 +0000
++++ .cache/ready/src/machine.rs	2026-12-31 16:17:12.002987524 +0000
 @@ -14,6 +14,7 @@
  /// choice of lanes and --stats uses them. OFFER: for how many lanes the program has work. OWN: how often the first lane collected
  /// alone, STOPS: how often all lanes stopped, USEFUL: the turns that did work, all from the start of the run and modulo 2^32.
@@ -12,7 +12,7 @@
  const USEFUL: usize = 13;
  const HELPERS: [usize; 2] = [14, 15];
  /// How often a wait for a module looks whether the machine is over.
-+const ONCE: Duration = Duration::from_millis(500);
++const ONCE: Duration = Duration::from_millis(60000);
  const LOOK: Duration = Duration::from_millis(10);
  
  struct Buf { b: vk::Buffer, m: vk::DeviceMemory, pages: u64 }
