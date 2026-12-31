@@ -374,3 +374,105 @@ def main.same(+b: Nat, +y: Rt.Layout, +as: Cl.Funs(), +bs: Cl.Funs()) -> Hv.Same
 
 def work.same(+b: Nat, +y: Rt.Layout, +as: Cl.Funs(), +bs: Cl.Funs()) -> Hv.Same(Fcat(Fcat(Tw.Funs(b, y), as), bs)):
   (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), Unit{}))))))))))))))))))))))))))))))))))))))))))
+
+# What Prog.main and Prog.worker give
+# -----------------------------------
+
+def src.some(+a: Rup.Source, +src: Rup.Source, -P: Rup.Source -> Data, e: {Some{a} == Some{src} : Maybe<&2, Rup.Source>}, h: P(a)) -> P(src):
+  %Equal.cong(Maybe<&2, Rup.Source>, Rup.Source, r => Maybe.default(&2, Rup.Source, r, a), Some{a}, Some{src}, e) : P(_)
+  h
+
+def main.with(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Cl.Funs(), +ps: Pts(), +b: Nat, +ns: Nm.Names, few: Bool, +src: Rup.Source, e: {Ma.Main.with(~memory, ~limits, ~Tu.pays(), ss, ps, b, ns, few) == Some{src} : Maybe<&2, Rup.Source>}) -> Hv.Fine(Src.funs(~memory, src)):
+  match few e:
+    case True{} e:
+      src.some(Ma.Main.of(~memory, ~limits, ~Tu.pays(), ss, ps, b, ns, Vm.Blocks(b, ns)), src, r => Hv.Fine(Src.funs(~memory, r)), e,
+        (%Vm.source.eq(~memory, ~limits, ss, ps, b, ns) : Hv.Fine(Src.funs(~memory, _));
+          (main.same(b, memory, Fcat(ss, Vm.Gl(b, memory, ns)), Nt.Parts.funs(Vm.Hs(~limits, ps, b, memory, ns))), main.output(b, memory, Fcat(ss, Vm.Gl(b, memory, ns)), Nt.Parts.funs(Vm.Hs(~limits, ps, b, memory, ns))))))
+    case False{} e:
+      K.none.some(Rup.Source, Hv.Fine(Src.funs(~memory, src)), src, e)
+
+# FACT: a main has the functions of the runtime that a block uses
+def main.funs(~memory: Rt.Layout, ~limits: Cfg.Limits, p: Fs.Prog, +src: Rup.Source, e: {Ma.Prog.main(~memory, ~limits, ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}) -> Hv.Fine(Src.funs(~memory, src)):
+  match p e:
+    case Fs.Prog{+st, +ps} e:
+      +ss = Sl.Home.funs(~limits, st)
+      +ns = Nm.Prog.names(Fs.Prog{st, ps})
+      main.with(~memory, ~limits, ss, ps, Ba.At(ss), ns, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns), src, e)
+
+def work.with(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Cl.Funs(), +ps: Pts(), +b: Nat, +ns: Nm.Names, few: Bool, +src: Rup.Source, e: {Wo.Worker.with(~memory, ~limits, ~Tu.pays(), ss, ps, b, ns, few) == Some{src} : Maybe<&2, Rup.Source>}) -> Hv.Fine(Src.funs(~memory, src)):
+  match few e:
+    case True{} e:
+      +gl = Vw.Gl(b, memory, ns, Vw.Qs(ps, ns))
+      +hs = Nt.Parts.funs(Vw.Hs(~limits, ps, b))
+      src.some(Vw.Source(~memory, ~limits, ss, ps, b, ns), src, r => Hv.Fine(Src.funs(~memory, r)), e, (work.same(b, memory, Fcat(ss, gl), hs), work.output(b, memory, Fcat(ss, gl), hs)))
+    case False{} e:
+      K.none.some(Rup.Source, Hv.Fine(Src.funs(~memory, src)), src, e)
+
+# FACT: so has a helper
+def work.funs(~memory: Rt.Layout, ~limits: Cfg.Limits, p: Fs.Prog, +src: Rup.Source, e: {Wo.Prog.worker(~memory, ~limits, ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}) -> Hv.Fine(Src.funs(~memory, src)):
+  match p e:
+    case Fs.Prog{+st, +ps} e:
+      +ss = Sl.Home.funs(~limits, st)
+      +ns = Nm.Prog.names(Fs.Prog{st, ps})
+      work.with(~memory, ~limits, ss, ps, Ba.At(ss), ns, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns), src, e)
+
+# The facts
+# ---------
+
+# FACT
+def main(~memory: Rt.Layout, ~limits: Cfg.Limits, +fine: Gc.Layout.fine(Sl2.Layout.role(memory)), +p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +src: Rup.Source, +e: {Ma.Prog.main(~memory, ~limits, ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}, +q: Gc.Lim, +max: Nat) ->
+  Role.fine(Main.role(~memory, ~limits, p, src, q, max)):
+  +f = Flow(~limits, p, Cu.End.value{})
+  (fix.fine(Sl2.Layout.role(memory), fine, q, max, Prog.stubbed(f), stubbed(f, flow(~limits, p, Cu.End.value{}, ok, Vr.main.apart(~memory, ~limits, p, src, e)))), main.funs(~memory, ~limits, p, src, e))
+
+# FACT
+def worker(~memory: Rt.Layout, ~limits: Cfg.Limits, +fine: Gc.Layout.fine(Sl2.Layout.role(memory)), +p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +src: Rup.Source, +e: {Wo.Prog.worker(~memory, ~limits, ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}, +q: Gc.Lim, +max: Nat) ->
+  Role.fine(Work.role(~memory, ~limits, p, src, q, max)):
+  (fix.fine(Sl2.Layout.role(memory), fine, q, max, Flow(~limits, p, Cu.End.call{}), flow(~limits, p, Cu.End.call{}, ok, Vr.worker.apart(~memory, ~limits, p, src, e))), work.funs(~memory, ~limits, p, src, e))
+
+# FACT: the stubs change no run that is not wrong. p: the program without them
+def stubs(p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +n: Nat, +t: Fl.Step) -> M.Agrees(Fl.State.run(n, Fs.Prog.blocks(p), t), Fl.State.run(n, Fs.Prog.blocks(Prog.stubbed(p)), t)):
+  match p:
+    case Fs.Prog{+st, +ps}:
+      Sb.runs(n, st, ps, ok, t)
+
+# FACT: the cuts and the hook are found, in a helper
+def has(~limits: Cfg.Limits, p: Fs.Prog, +e: Cu.End, +ok: T(Fs.Prog.is_ok(Flow(~limits, p, e)))) -> Prog.has(p, e, Fs.Prog.blocks(Flow(~limits, p, e))):
+  match p:
+    case Fs.Prog{+st, +ps}:
+      has.of(Sl.Home.blocks(~limits, st), J.Parts.join(~limits, ps), Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, e)), e, ok)
+
+# FACT: and in a main, with the stubs
+def has.stubbed(~limits: Cfg.Limits, p: Fs.Prog, +e: Cu.End, +ok: T(Fs.Prog.is_ok(Flow(~limits, p, e)))) -> Prog.has(p, e, Fs.Prog.blocks(Prog.stubbed(Flow(~limits, p, e)))):
+  match p:
+    case Fs.Prog{+st, +ps}:
+      +s2 = Sl.Home.blocks(~limits, st)
+      +qs = Homes(~limits, ps, e)
+      has.of(Sb.Cat(s2, St.Stubs(Sb.Next(s2))), J.Parts.join(~limits, ps), Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, e)), e, Sb.ok(s2, qs, ok))
+
+# FACT: the join of a main is found under the number that its functions have
+def has.join(~limits: Cfg.Limits, p: Fs.Prog, +e: Cu.End, +ok: T(Fs.Prog.is_ok(Flow(~limits, p, e)))) -> {Fl.Block.find(Fs.Prog.blocks(Prog.stubbed(Flow(~limits, p, e))), Nt.Fn.rt{Ma.Code.join(First(~limits, p))}) == Some{Join.block(First(~limits, p))} : Bl()}:
+  match p:
+    case Fs.Prog{+st, +ps}:
+      +s2 = Sl.Home.blocks(~limits, st)
+      +qs = Homes(~limits, ps, e)
+      %Equal.sym(Nat, Ba.At(Sl.Home.funs(~limits, st)), Sb.Next(s2), first.st(~limits, st)) : {Fl.Block.find(J.Raw(Sb.Stubbed(s2, qs)), Nt.Fn.rt{Ma.Code.join(_)}) == Some{Join.block(_)} : Bl()}
+      stubbed.join(s2, qs, ok)
+
+# In the memory of the WASM target
+# --------------------------------
+
+def layout.wasm() -> Gc.Layout.fine(Sl2.Layout.role(Tune.layout())):
+  Gl.fine(Sl2.Layout.role(Tune.layout()), {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
+
+def main.wasm(+p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +src: Rup.Source, +e: {Ma.Prog.main(~Tune.layout(), ~Tune.limits(), ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}, +q: Gc.Lim, +max: Nat) ->
+  Role.fine(Main.role(~Tune.layout(), ~Tune.limits(), p, src, q, max)):
+  main(~Tune.layout(), ~Tune.limits(), layout.wasm(), p, ok, src, e, q, max)
+
+def worker.wasm(+p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +src: Rup.Source, +e: {Wo.Prog.worker(~Tune.layout(), ~Tune.limits(), ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}, +q: Gc.Lim, +max: Nat) ->
+  Role.fine(Work.role(~Tune.layout(), ~Tune.limits(), p, src, q, max)):
+  worker(~Tune.layout(), ~Tune.limits(), layout.wasm(), p, ok, src, e, q, max)
+
+def has.wasm(+p: Fs.Prog, +e: Cu.End, +ok: T(Fs.Prog.is_ok(Flow(~Tune.limits(), p, e)))) -> K.P2(Prog.has(p, e, Fs.Prog.blocks(Flow(~Tune.limits(), p, e))), K.P2(Prog.has(p, e, Fs.Prog.blocks(Prog.stubbed(Flow(~Tune.limits(), p, e)))),
+  {Fl.Block.find(Fs.Prog.blocks(Prog.stubbed(Flow(~Tune.limits(), p, e))), Nt.Fn.rt{Ma.Code.join(First(~Tune.limits(), p))}) == Some{Join.block(First(~Tune.limits(), p))} : Bl()})):
+  (has(~Tune.limits(), p, e, ok), (has.stubbed(~Tune.limits(), p, e, ok), has.join(~Tune.limits(), p, e, ok)))
