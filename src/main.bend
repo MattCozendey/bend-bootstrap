@@ -335,6 +335,7 @@ import ./Targets/Spirv/proofs/role_right.bend as SpirvRoleRight
 import ./Targets/Pair/proofs/user_right.bend as PairUserRight
 import ./Targets/Pair/proofs/loop_join.bend as PairLoopJoin
 import ./Targets/Pair/proofs/pair_right.bend as PairRightLaw
+import ./Targets/Pair/proofs/roles_right.bend as PairRolesRight
 import ./Targets/Pair/proofs/ship_right.bend as PairShipRight
 import ./Targets/Pair/proofs/coord_same.bend as PairCoordSame
 import ./Targets/shared/roles/proofs/work_law.bend as RolesWorkLaw
