@@ -94,7 +94,7 @@ def with(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +o: S.Offer, +fs: S.Frames
   +rn: {T.Code(L.Save.code(), Gr.U(l), vs, bs) == Some{Me.St{yv, yb}} : Maybe<&2, Me.St>}, +nz: {U32.is_ne(U32.or(me, as), 0) == True{} : Bool}, +vwu: S.View.of(yb, l, N.Prog.two(g), vu), +fi: Qt.Finds(N.Prog.two(g), S.Own{id, o, fs}, es, vu), +lk: Gc.Le(U32.to_nat(fc), 1n+List.length(&2, S.Entry, es)),
   has: {W.Size(Qs.At(l, N.Prog.two(g), ds), 1) == W.Size(yb, 1) : Maybe<&2, U32>} -> Qn.Has(Qs.At(l, N.Prog.two(g), ds), id, es, Me.Bit(b)), wr: Turned(vs, bs, ys, ds), va: Gc.And(Ln2.Enough(vs), El.Vars(l, N.Prog.two(g), b, w, vs, bs))) -> Qs.Done(g, l, cs, id, es, Me.Bit(b), yb, ys, ds, Qs.At(l, N.Prog.two(g), ds)):
   match wr va:
-    case Tuple{+f1, Tuple{+st, +t0}} Tuple{_, Tuple{+rm, Tuple{+g0, Tuple{+fx, _}}}}:
+    case Tuple{+f1, Tuple{+st, Tuple{+t0, _}}} Tuple{_, Tuple{+rm, Tuple{+g0, Tuple{+fx, _}}}}:
       +two = N.Prog.two(g)
       +t1 = {from.of(l, two, vs, bs, ds, Qv.based(l, two, b, w, vs, fx), Qv.reled(l, two, b, w, vs, fx), t0) : Sa.From(Fw.Words(Ln.Start(l, two), Fd.Rl(two)), bs, ds)}
       Qs.saves(g, l, cs, id, o, fs, es, b, w, vs, bs, yv, yb, ys, ds, vu, fc, ready, me, as, hl, ro, g0, rm, rmy, hf, so, fx, (hc, (hd, (hm, ha))), rn, nz, f1, st, t1, fi, vwu, lk, has(size.of(l, two, vs, bs, yv, yb, ds, hl, ro, g0, rn, t1)))
