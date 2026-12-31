@@ -2,8 +2,8 @@
 
 import Base
 import ./sim_spec.bend as SsQ
-import ../../../Runtime/impl.bend as Rt
 import ../../../Native/impl.bend as Nt
+import ../../../Runtime/impl.bend as Rt
 import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp9
@@ -16,18 +16,18 @@ import ../sim_run.bend as Sr
 import ../rt_fields.bend as Rf
 import ../../../../Book/impl.bend as Bk
 import ./own_done_spec.bend as DsN
-import ../strict_fields.bend as Sf
-import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../done_spec.bend as Ds
+import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../strict_fields.bend as Sf
 import ../sim_val.bend as Sv
 import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Flow/impl.bend as Fl
 import ./own_sim_heap.bend as ShN
 import ./own_strict_fields.bend as SfN
 import ./sim_heap.bend as ShQ
+import ../../../Runtime/proofs/gc_fits.bend as Ft
 import ../../../Runtime/proofs/gc_lin.bend as L
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../Runtime/proofs/gc_fits.bend as Ft
 import ../../../Runtime/proofs/gc_ops.bend as O
 import ../rt_norm.bend as Rn
 import ../../../../Shared/proofs/nums.bend as Nu
@@ -83,7 +83,7 @@ def odd.gives(+own9: Dp9.Deep(), x: Ss.Fix, h: Ss.Here, +live: SsQ.Here.live(Dp9
     case Ss.Here{+m0, +r0, +g, +new, +old}:
       (m0, (e, ((Ow.keeps.refl(Dp9.own(own9), m0, new, old), ({==}, ShN.flats.top(own9, x, m0, r0, g, new, old, live))), Unit{})))
 
-def hp.fits(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), h: Sf.Given, live0: SfN.Ok(own9, x, h)) -> {Nt.Nat.fits(Sf.Here.top(h)) == True{} : Bool}:
+def hp.fits(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), h: Sf.Given, live0: SfN.Ok(own9, x, h)) -> {Nt.Nat.fits(Sf.Here.top(h)) == True{} : Bool}:
   match x fine h live0:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Sf.Given{Ss.Here{+m0, +r, +g, +new, +old}, _, _} Tuple{+lv, Tuple{+spare, _}}:
       +live = ShQ.live.out(Dp9.own(own9), y, q, max, st, ps, m0, r, g, new, old, lv)
@@ -98,7 +98,7 @@ def set.back(+own9: Dp9.Deep(), h: Sf.Given, +m: List<&2, Nt.Wd>, +e: Nat) -> {N
       %Rk.at.twice(r, e, Gc.Regs.hp(r)) : {Nt.State.set(Ow.state(Dp9.own(own9), m, Hp.Regs.at(r, e), g), Nt.Reg.hp(), Nt.Wd.adr{Gc.Regs.hp(r)}) == Ow.state(Dp9.own(own9), m, _, g) : Nt.State}
       Ow.set.hp(Dp9.own(own9), m, Hp.Regs.at(r, e), g, Gc.Regs.hp(r))
 
-def hp.back(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: SfN.Ok(own9, x, h), +n: Nat, +m: List<&2, Nt.Wd>, +e: Nat, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, has: {Nt.Wds.get(ls, 2n) == Some{Nt.Wd.adr{Sf.Here.top(h)}} : Maybe<&2, Nt.Wd>}) ->
+def hp.back(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +h: Sf.Given, +live0: SfN.Ok(own9, x, h), +n: Nat, +m: List<&2, Nt.Wd>, +e: Nat, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, has: {Nt.Wds.get(ls, 2n) == Some{Nt.Wd.adr{Sf.Here.top(h)}} : Maybe<&2, Nt.Wd>}) ->
   {RfQ.Runs(Dp9.own(own9), x, n, Nt.Ins.set{Nt.Reg.hp(), Rt.Plus(Rt.L(2n), Rt.N(0n)), d}, ls, Sf.At(h, m, e)) == RfQ.Runs(Dp9.own(own9), x, n, d, ls, Sf.At(h, m, Sf.Here.top(h))) : Nt.Res}:
   +c = Sf.At(h, m, e)
   +hp = Sf.Here.top(h)
@@ -126,7 +126,7 @@ def says.eq(+own9: Dp9.Deep(), -h: Sf.Given, -z: Fl.Val, -b: Nat, -n: Nat, -r: N
   %Equal.sym(Nt.Res, r, q, e) : Says(own9, h, z, b, n, _)
   g
 
-def after.says(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: SfN.Ok(own9, x, h), +n: Nat, +k: List<&2, Word(8n)>, +t: Nt.Wd, +c: Maybe<&2, Fl.Val>, +r1: Nt.Res, p: SfN.Packed(own9, x, h, k, c, Rf.Bound(x, 15n), n, r1)) -> Says(own9, h, Fl.Norm.of(k, c), 1n+Rf.Bound(x, 15n), 1n+n, Me9.After(x, 1n+n, Me9.Locals(t, k, h), r1)):
+def after.says(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +h: Sf.Given, +live0: SfN.Ok(own9, x, h), +n: Nat, +k: List<&2, Word(8n)>, +t: Nt.Wd, +c: Maybe<&2, Fl.Val>, +r1: Nt.Res, p: SfN.Packed(own9, x, h, k, c, Rf.Bound(x, 15n), n, r1)) -> Says(own9, h, Fl.Norm.of(k, c), 1n+Rf.Bound(x, 15n), 1n+n, Me9.After(x, 1n+n, Me9.Locals(t, k, h), r1)):
   match p:
     case Inl{Tuple{e, lt}}:
       %Equal.sym(Nt.Res, r1, Nt.Res.more{}, e) : Says(own9, h, Fl.Norm.of(k, c), 1n+Rf.Bound(x, 15n), 1n+n, Me9.After(x, 1n+n, Me9.Locals(t, k, h), _))
@@ -151,7 +151,7 @@ def call.exps(+own9: Dp9.Deep(), +c: Ss.Here, +t: Nt.Wd, +k: List<&2, Word(8n)>,
   +e2 = RkQ.exps.con(Dp9.own(own9), c, Rt.A(Sf.Place()), [Rt.N(0n), Rt.L(1n), Rt.N(1n), Rt.N(1n)], ls, a, [Nt.Wd.num{0n}, Nt.Wd.lab{k}, Nt.Wd.num{1n}, Nt.Wd.num{1n}], RkQ.exp.imm(Dp9.own(own9), c, a, ls), e3)
   RkQ.exps.con(Dp9.own(own9), c, Nt.Exp.load{Rt.L(0n), 1n}, [Rt.A(Sf.Place()), Rt.N(0n), Rt.L(1n), Rt.N(1n), Rt.N(1n)], ls, t2, [a, Nt.Wd.num{0n}, Nt.Wd.lab{k}, Nt.Wd.num{1n}, Nt.Wd.num{1n}], el, e2)
 
-def call.says(+own9: Dp9.Deep(), n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: SfN.Ok(own9, x, h), +c: Ss.Here, +k: List<&2, Word(8n)>, +t: Nt.Wd, +t2: Nt.Wd, +z: Maybe<&2, Fl.Val>, +el: {Nt.State.exp(SsQ.Here.state(Dp9.own(own9), c), Nt.Exp.load{Rt.L(0n), 1n}, Me9.Locals(t, k, h)) == Some{t2} : Maybe<&2, Nt.Wd>},
+def call.says(+own9: Dp9.Deep(), n: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +h: Sf.Given, +live0: SfN.Ok(own9, x, h), +c: Ss.Here, +k: List<&2, Word(8n)>, +t: Nt.Wd, +t2: Nt.Wd, +z: Maybe<&2, Fl.Val>, +el: {Nt.State.exp(SsQ.Here.state(Dp9.own(own9), c), Nt.Exp.load{Rt.L(0n), 1n}, Me9.Locals(t, k, h)) == Some{t2} : Maybe<&2, Nt.Wd>},
   p: @+q: Nat -> SfN.Packed(own9, x, h, k, z, Rf.Bound(x, 15n), q, SfN.Fields(own9, x, q, t2, Sf.Place(), 0n, k, True{}, c))) -> Says(own9, h, Fl.Norm.of(k, z), 1n+Rf.Bound(x, 15n), n, RfQ.Runs(Dp9.own(own9), x, n, Me9.Strict.call(), Me9.Locals(t, k, h), c)):
   match n:
     case 0n:
@@ -174,12 +174,12 @@ def self.holds(+own9: Dp9.Deep(), +h: Sf.Given, +z: Gc.Tree, +w: Nt.Wd, hw: SsQ.
   %Equal.sym(Ss.Here, Me9.Self(h), Me9.heap(h), Me9.self.eq(h)) : SsQ.Here.holds(Dp9.own(own9), _, z, w)
   hw
 
-def top.low(+own9: Dp9.Deep(), +x: Ss.Fix, fine: Ss.Fix.fine(x), h: Sf.Given, live0: SfN.Ok(own9, x, h)) -> Gc.Le(Nu.n24(), Sf.Here.top(h)):
+def top.low(+own9: Dp9.Deep(), +x: Ss.Fix, fine: SsQ.Fix.fine(Dp9.own(own9), x), h: Sf.Given, live0: SfN.Ok(own9, x, h)) -> Gc.Le(Nu.n24(), Sf.Here.top(h)):
   match x fine h live0:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Sf.Given{Ss.Here{+m0, +r, +g, +new, +old}, _, _} Tuple{lv, _}:
       Dp9.low(own9, y, layout, q, max, r, g, new, old, ShQ.live.out(Dp9.own(own9), y, q, max, st, ps, m0, r, g, new, old, lv))
 
-def fields.start(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), h: Sf.Given, +live0: SfN.Ok(own9, x, h), +n: Nat, +k: List<&2, Word(8n)>, +b0: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b0)), +gb: Ss.T(Re.Val.is_good(b0, Re.Place.value{})), +j: Sv.Ad, +hj: SsQ.Here.holds(Dp9.own(own9), Me9.Self(h), Re.Tree.of(b0), Sv.Val.word(b0, j))) ->
+def fields.start(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), h: Sf.Given, +live0: SfN.Ok(own9, x, h), +n: Nat, +k: List<&2, Word(8n)>, +b0: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b0)), +gb: Ss.T(Re.Val.is_good(b0, Re.Place.value{})), +j: Sv.Ad, +hj: SsQ.Here.holds(Dp9.own(own9), Me9.Self(h), Re.Tree.of(b0), Sv.Val.word(b0, j))) ->
   SfN.Packed(own9, x, h, k, Ds.Strict.fields(15n, b0), Rf.Bound(x, 15n), n, SfN.Fields(own9, x, n, Sv.Val.word(b0, j), Sf.Place(), 0n, k, True{}, Me9.Self(h))):
   match h:
     case Sf.Given{Ss.Here{+m0, +r, +g, +new, +old}, +a, +i}:
@@ -188,13 +188,13 @@ def fields.start(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), h: Sf.Giv
       %Rn.total.nil(Ds.Strict.fields(15n, b0)) : SfN.Packed(own9, x, h1, k, _, Rf.Bound(x, 15n), n, SfN.Fields(own9, x, n, Sv.Val.word(b0, j), Sf.Place(), 0n, k, True{}, Me9.Self(h1)))
       SfN.fields.at(own9, 15n, b0, j, n, x, fine, h1, live0, top.low(own9, x, fine, h1, live0), k, m0, Fl.Val.nil{}, {==}, fl, {==}, tb, gb, hj)
 
-def rest.says(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: SfN.Ok(own9, x, h), +n: Nat, +k: List<&2, Word(8n)>, +t: Nt.Wd, +b0: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b0)), +gb: Ss.T(Re.Val.is_good(b0, Re.Place.value{})),
+def rest.says(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +h: Sf.Given, +live0: SfN.Ok(own9, x, h), +n: Nat, +k: List<&2, Word(8n)>, +t: Nt.Wd, +b0: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b0)), +gb: Ss.T(Re.Val.is_good(b0, Re.Place.value{})),
   o: Hp.Ex(Nt.Wd, y1 => Gc.And({Nt.State.exp(SsQ.Here.state(Dp9.own(own9), Me9.Self(h)), Nt.Exp.load{Rt.L(0n), 1n}, Me9.Locals(t, k, h)) == Some{y1} : Maybe<&2, Nt.Wd>}, SsQ.Here.holds(Dp9.own(own9), Me9.Self(h), Re.Tree.of(b0), y1)))) -> Says(own9, h, Fl.Norm.of(k, Ds.Strict.fields(15n, b0)), 1n+Rf.Bound(x, 15n), n, RfQ.Runs(Dp9.own(own9), x, n, Me9.Strict.call(), Me9.Locals(t, k, h), Me9.Self(h))):
   (+t2, (el, +h2)) = o
   call.says(own9, n, x, fine, h, live0, Me9.Self(h), k, t, t2, Ds.Strict.fields(15n, b0), el, +q => RfQ.by.word(Dp9.own(own9), b0, t2, Me9.Self(h), w => SfN.Packed(own9, x, h, k, Ds.Strict.fields(15n, b0), Rf.Bound(x, 15n), q, SfN.Fields(own9, x, q, w, Sf.Place(), 0n, k, True{}, Me9.Self(h))), SvQ.tree.word(Dp9.own(own9), Re.Tree.of(b0), Me9.Self(h), t2, Sp.tree.value(b0), h2), h2,
     +j => +hj => fields.start(own9, x, fine, h, live0, q, k, b0, tb, gb, j, hj)))
 
-def open.run(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), h: Sf.Given, +live0: SfN.Ok(own9, x, h), +n: Nat, +k: List<&2, Word(8n)>, +t: Nt.Wd) -> {RfQ.Runs(Dp9.own(own9), x, n, Me9.Strict.open(), [t, Nt.Wd.lab{k}], Me9.heap(h)) == RfQ.Runs(Dp9.own(own9), x, n, Me9.Strict.call(), Me9.Locals(t, k, h), Me9.Self(h)) : Nt.Res}:
+def open.run(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), h: Sf.Given, +live0: SfN.Ok(own9, x, h), +n: Nat, +k: List<&2, Word(8n)>, +t: Nt.Wd) -> {RfQ.Runs(Dp9.own(own9), x, n, Me9.Strict.open(), [t, Nt.Wd.lab{k}], Me9.heap(h)) == RfQ.Runs(Dp9.own(own9), x, n, Me9.Strict.call(), Me9.Locals(t, k, h), Me9.Self(h)) : Nt.Res}:
   match h:
     case Sf.Given{Ss.Here{+m0, +r, +g, +new, +old}, +a, +i}:
       +h1 = {Sf.Given{Ss.Here{m0, r, g, new, old}, a, i} : Sf.Given}
@@ -203,7 +203,7 @@ def open.run(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), h: Sf.Given, 
         Sr.run.let(n, Rt.Reg(Nt.Reg.hp()), set, [t, Nt.Wd.lab{k}], Ow.state(Dp9.own(own9), m0, r, g), Ss.Fix.fs(x), Nt.Wd.adr{Gc.Regs.hp(r)}, RnQ.reg.hp(Dp9.own(own9), m0, r, g, [t, Nt.Wd.lab{k}])),
         (%Me9.self.eq(h1) : {RfQ.Runs(Dp9.own(own9), x, n, set, Me9.Locals(t, k, h1), _) == RfQ.Runs(Dp9.own(own9), x, n, Me9.Strict.call(), Me9.Locals(t, k, h1), Me9.Self(h1)) : Nt.Res}; hp.back(own9, x, fine, h1, live0, n, m0, Gc.Regs.hp(r), Me9.Strict.call(), Me9.Locals(t, k, h1), {==})))
 
-def lab.says(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: SfN.Ok(own9, x, h), +n: Nat, +k: List<&2, Word(8n)>, +t: Nt.Wd, +b0: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b0)), +gb: Ss.T(Re.Val.is_good(b0, Re.Place.value{})),
+def lab.says(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +h: Sf.Given, +live0: SfN.Ok(own9, x, h), +n: Nat, +k: List<&2, Word(8n)>, +t: Nt.Wd, +b0: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b0)), +gb: Ss.T(Re.Val.is_good(b0, Re.Place.value{})),
   +hw: SsQ.Here.holds(Dp9.own(own9), Me9.heap(h), Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k}, b0}), t)) -> Says(own9, h, Fl.Norm.of(k, Ds.Strict.fields(15n, b0)), 1n+Rf.Bound(x, 15n), n, RfQ.Runs(Dp9.own(own9), x, n, Me9.Strict.open(), [t, Nt.Wd.lab{k}], Me9.heap(h))):
   +ls = Me9.Locals(t, k, h)
   says.eq(own9, h, Fl.Norm.of(k, Ds.Strict.fields(15n, b0)), 1n+Rf.Bound(x, 15n), n, RfQ.Runs(Dp9.own(own9), x, n, Me9.Strict.open(), [t, Nt.Wd.lab{k}], Me9.heap(h)), RfQ.Runs(Dp9.own(own9), x, n, Me9.Strict.call(), ls, Me9.Self(h)), open.run(own9, x, fine, h, live0, n, k, t),
@@ -227,7 +227,7 @@ def first.no(+own9: Dp9.Deep(), +x: Ss.Fix, +h: Sf.Given, +live0: SfN.Ok(own9, x
   odd.says(own9, x, h, live0, 1n+Rf.Bound(x, 15n), n, RfQ.Runs(Dp9.own(own9), x, n, Me9.Strict.rest(), [w, v], c), Equal.trans(Nt.Res, RfQ.Runs(Dp9.own(own9), x, n, Me9.Strict.rest(), [w, v], c), RfQ.Runs(Dp9.own(own9), x, n, Me9.Strict.no(), [w, v], c), Nt.Res.ret{Nt.Wd.odd{Rf.Unit.name()}, SsQ.Here.state(Dp9.own(own9), c)},
     loc.if(own9, x, n, False{}, Nt.Test.is_lab{}, 1n, Me9.Strict.open(), Me9.Strict.no(), [w, v], v, c, {==}, no), no.run(own9, x, n, [w, v], c)))
 
-def first.says(+own9: Dp9.Deep(), a0: Fl.Val, +i: Sv.Ad, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: SfN.Ok(own9, x, h), +n: Nat, +t: Nt.Wd, +b0: Fl.Val, +ta: Ss.T(Fl.Val.is_term(a0)), +tb: Ss.T(Fl.Val.is_term(b0)), +gb: Ss.T(Re.Val.is_good(b0, Re.Place.value{})), +hw: SsQ.Here.holds(Dp9.own(own9), Me9.heap(h), Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}), t)) ->
+def first.says(+own9: Dp9.Deep(), a0: Fl.Val, +i: Sv.Ad, +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +h: Sf.Given, +live0: SfN.Ok(own9, x, h), +n: Nat, +t: Nt.Wd, +b0: Fl.Val, +ta: Ss.T(Fl.Val.is_term(a0)), +tb: Ss.T(Fl.Val.is_term(b0)), +gb: Ss.T(Re.Val.is_good(b0, Re.Place.value{})), +hw: SsQ.Here.holds(Dp9.own(own9), Me9.heap(h), Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}), t)) ->
   Says(own9, h, Ds.Val.strict(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}), 1n+Rf.Bound(x, 15n), n, RfQ.Runs(Dp9.own(own9), x, n, Me9.Strict.rest(), [t, Sv.Val.word(a0, i)], Me9.heap(h))):
   match a0:
     case Fl.Val.lab{+k}:
@@ -259,7 +259,7 @@ def first.says(+own9: Dp9.Deep(), a0: Fl.Val, +i: Sv.Ad, +x: Ss.Fix, +fine: Ss.F
     case Fl.Val.con{+c1, +c2}:
       first.no(own9, x, h, live0, n, t, Sv.Val.word(Fl.Val.con{c1, c2}, i), Sv.test.label(Fl.Val.con{c1, c2}, i, Nt.Wd.none{}, ta))
 
-def tup.says(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: SfN.Ok(own9, x, h), +n: Nat, +j: Sv.Ad, +a0: Fl.Val, +b0: Fl.Val, +ta: Ss.T(Fl.Val.is_term(a0)), +tb: Ss.T(Fl.Val.is_term(b0)), +gb: Ss.T(Re.Val.is_good(b0, Re.Place.value{})), +hw: SsQ.Here.holds(Dp9.own(own9), Me9.heap(h), Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}), Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, j)),
+def tup.says(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +h: Sf.Given, +live0: SfN.Ok(own9, x, h), +n: Nat, +j: Sv.Ad, +a0: Fl.Val, +b0: Fl.Val, +ta: Ss.T(Fl.Val.is_term(a0)), +tb: Ss.T(Fl.Val.is_term(b0)), +gb: Ss.T(Re.Val.is_good(b0, Re.Place.value{})), +hw: SsQ.Here.holds(Dp9.own(own9), Me9.heap(h), Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}), Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, j)),
   o: Hp.Ex(Nt.Wd, v => Gc.And({Nt.State.exp(SsQ.Here.state(Dp9.own(own9), Me9.heap(h)), Nt.Exp.load{Rt.L(0n), 0n}, [Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, j)]) == Some{v} : Maybe<&2, Nt.Wd>}, SsQ.Here.holds(Dp9.own(own9), Me9.heap(h), Re.Tree.of(a0), v)))) ->
   Says(own9, h, Ds.Val.strict(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}), Ss.Helper.steps(x), n, Strict(own9, x, n, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, j), Me9.heap(h))):
   (+v, (ld, +hv)) = o
@@ -273,7 +273,7 @@ def none.says(+own9: Dp9.Deep(), +b: Bool, +x: Ss.Fix, +h: Sf.Given, +live0: SfN
   Says(own9, h, Fl.Val.odd{Rf.Unit.name()}, Ss.Helper.steps(x), n, Strict(own9, x, n, w, Me9.heap(h))):
   odd.says(own9, x, h, live0, Ss.Helper.steps(x), n, Strict(own9, x, n, w, Me9.heap(h)), none.run(own9, b, x, n, w, Me9.heap(h), t1, t2))
 
-def value.says(+own9: Dp9.Deep(), v: Fl.Val, +j: Sv.Ad, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: SfN.Ok(own9, x, h), +n: Nat, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +hw: SsQ.Here.holds(Dp9.own(own9), Me9.heap(h), Re.Tree.of(v), Sv.Val.word(v, j))) ->
+def value.says(+own9: Dp9.Deep(), v: Fl.Val, +j: Sv.Ad, +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +h: Sf.Given, +live0: SfN.Ok(own9, x, h), +n: Nat, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +hw: SsQ.Here.holds(Dp9.own(own9), Me9.heap(h), Re.Tree.of(v), Sv.Val.word(v, j))) ->
   Says(own9, h, Ds.Val.strict(v), Ss.Helper.steps(x), n, Strict(own9, x, n, Sv.Val.word(v, j), Me9.heap(h))):
   match v:
     case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
@@ -309,7 +309,7 @@ def value.says(+own9: Dp9.Deep(), v: Fl.Val, +j: Sv.Ad, +x: Ss.Fix, +fine: Ss.Fi
     case Fl.Val.con{+c1, +c2}:
       none.says(own9, False{}, x, h, live0, n, Sv.Val.word(Fl.Val.con{c1, c2}, j), Rf.quan.no(Fl.Val.con{c1, c2}, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(Fl.Val.con{c1, c2}, Bk.Quan.Q2{}, j, term, {==}))
 
-def strict.apart(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +other: {Maybe.is_some(&2, Fl.View, Fl.Val.view(v)) == False{} : Bool}, +w: Nt.Wd,
+def strict.apart(+own9: Dp9.Deep(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Dp9.own(own9), x), +h: Ss.Here, +live: SsQ.Here.live(Dp9.own(own9), x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +other: {Maybe.is_some(&2, Fl.View, Fl.Val.view(v)) == False{} : Bool}, +w: Nt.Wd,
   +holds: SsQ.Here.holds(Dp9.own(own9), h, Re.Tree.of(v), w), +a: Nat, +k: Nat, +past: Ds.Here.apart(h, a, k), +n: Nat) ->
   Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, SsQ.Helper.run(Dp9.own(own9), x, n, Rt.Rt.strict(), [w], h)),
     Hp.Ex(List<&2, Nt.Wd>, m => Gc.And({SsQ.Helper.run(Dp9.own(own9), x, n, Rt.Rt.strict(), [w], h) == Nt.Res.ret{Sv.Val.cell(Ds.Val.strict(v), Rt.Strict.fields(), False{}), SsQ.Here.state(Dp9.own(own9), Ds.Here.with(h, m))} : Nt.Res},

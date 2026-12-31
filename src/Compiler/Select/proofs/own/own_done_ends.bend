@@ -17,29 +17,29 @@ import ./rt_fields.bend as RfQ
 import ../sim_run.bend as Sr
 import ./own_done_spec.bend as DsN
 import ../done_spec.bend as Ds
-import ../../../Flow/spec.bend as Fs
 import ../../../Flow/impl.bend as Fl
+import ../../../Flow/spec.bend as Fs
 import ./own_done_goal.bend as DnN
 import ../rel.bend as Re
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Session/impl.bend as Sn
 import ../rt_kit.bend as Rk
+import ../../../../Session/impl.bend as Sn
 import ../done_parts.bend as Dp
 import ./sim_arm.bend as SmQ
-import ../done_read.bend as Dr
 import ../../../../Shared/shared.bend as Sd
+import ../done_read.bend as Dr
 import ./own_ctor_open.bend as CoN
-import ../done_loop.bend as Do
-import ../sim_val.bend as Sv
 import ../sim_arm.bend as Sm
+import ../sim_val.bend as Sv
+import ../done_loop.bend as Do
 import ./last_read.bend as Lr
 import ./own_byte.bend as BtN
 import ../ctor_open.bend as Co
-import ../done_ask.bend as Da
 import ../done_cases.bend as Dc
+import ../done_ask.bend as Da
 import ./last_ask.bend as Lk
 
-def frame(+own9: Ls.Lane(), x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, tight: Ls.Here.tight(own9, x, h)) -> DlN.Frame(own9, x, h, Le.Free.at(own9, x, h), None{}):
+def frame(+own9: Ls.Lane(), x: Ss.Fix, fine: SsQ.Fix.fine(Ls.own(own9), x), h: Ss.Here, tight: Ls.Here.tight(own9, x, h)) -> DlN.Frame(own9, x, h, Le.Free.at(own9, x, h), None{}):
   match x fine h tight:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old} Tuple{+live, +room}:
       (Me9.spare.here(y, layout, r, room), (Le.past(own9, y, layout, q, max, r, g, new, old, Ls.live.out(own9, y, q, max, st, ps, m, r, g, new, old, live), room), ({==}, Unit{})))
@@ -64,19 +64,19 @@ def keep.frame(+own9: Ls.Lane(), x: Ss.Fix, c: Ss.Here, +a: Nat, +w: Nt.Wd, +t: 
     case Ss.Fix{+y, _, _, _, _} Ss.Here{+m, Gc.Regs{_, _, _, _, _, _, _, _}, _, +new, +old} Tuple{s, Tuple{p, Tuple{e, _}}}:
       (s, (p, (e, h)))
 
-def free.exp(+own9: Ls.Lane(), x: Ss.Fix, fine: Ss.Fix.fine(x), c: Ss.Here, live: Ls.Here.live(own9, x, c), +a: Nat, +ls: List<&2, Nt.Wd>, e: DlN.Here.free(own9, x, c, a)) -> {Nt.State.exp(SsQ.Here.state(Ls.own(own9), c), Le.Exp.free(own9, Me9.Layout.of(x)), ls) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}:
+def free.exp(+own9: Ls.Lane(), x: Ss.Fix, fine: SsQ.Fix.fine(Ls.own(own9), x), c: Ss.Here, live: Ls.Here.live(own9, x, c), +a: Nat, +ls: List<&2, Nt.Wd>, e: DlN.Here.free(own9, x, c, a)) -> {Nt.State.exp(SsQ.Here.state(Ls.own(own9), c), Le.Exp.free(own9, Me9.Layout.of(x)), ls) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}:
   match x fine c:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old}:
       %e : {Nt.State.exp(Ow.state(Ls.own(own9), m, r, g), Le.Exp.free(own9, y), ls) == Some{Nt.Wd.adr{_}} : Maybe<&2, Nt.Wd>}
       Le.exp(own9, y, layout, q, max, m, r, g, new, old, Ls.live.out(own9, y, q, max, st, ps, m, r, g, new, old, live), ls)
 
-def out.exps(+own9: Ls.Lane(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +c: Ss.Here, +live: Ls.Here.live(own9, x, c), +a: Nat, +free: DlN.Here.free(own9, x, c, a), +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +w: Nt.Wd, +s: Nt.Wd, +ev: {Nt.State.exp(SsQ.Here.state(Ls.own(own9), c), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}) ->
+def out.exps(+own9: Ls.Lane(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Ls.own(own9), x), +c: Ss.Here, +live: Ls.Here.live(own9, x, c), +a: Nat, +free: DlN.Here.free(own9, x, c, a), +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +w: Nt.Wd, +s: Nt.Wd, +ev: {Nt.State.exp(SsQ.Here.state(Ls.own(own9), c), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}) ->
   {Nt.State.exps(SsQ.Here.state(Ls.own(own9), c), [e, Le.Exp.free(own9, Me9.Layout.of(x)), Rt.N(0n), Rt.W(s)], ls) == Some{[w, Nt.Wd.adr{a}, Nt.Wd.num{0n}, s]} : Maybe<&2, List<&2, Nt.Wd>>}:
   RkQ.exps.con(Ls.own(own9), c, e, [Le.Exp.free(own9, Me9.Layout.of(x)), Rt.N(0n), Rt.W(s)], ls, w, [Nt.Wd.adr{a}, Nt.Wd.num{0n}, s], ev,
     RkQ.exps.con(Ls.own(own9), c, Le.Exp.free(own9, Me9.Layout.of(x)), [Rt.N(0n), Rt.W(s)], ls, Nt.Wd.adr{a}, [Nt.Wd.num{0n}, s], free.exp(own9, x, fine, c, live, a, ls, free),
       RkQ.exps.two(Ls.own(own9), c, Rt.N(0n), Rt.W(s), ls, Nt.Wd.num{0n}, s, RkQ.exp.imm(Ls.own(own9), c, Nt.Wd.num{0n}, ls), RkQ.exp.imm(Ls.own(own9), c, s, ls))))
 
-def out.run(+own9: Ls.Lane(), +p: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +c: Ss.Here, +live: Ls.Here.live(own9, x, c), +a: Nat, +free: DlN.Here.free(own9, x, c, a), +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +w: Nt.Wd, +s: Nt.Wd, +ev: {Nt.State.exp(SsQ.Here.state(Ls.own(own9), c), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}) -> {RfQ.Runs(Ls.own(own9), x, 1n+p, Le.Out.code(own9, Me9.Layout.of(x), e, s), ls, c) == SsQ.Helper.run(Ls.own(own9), x, p, Rt.Rt.output(), [w, Nt.Wd.adr{a}, Nt.Wd.num{0n}, s], c) : Nt.Res}:
+def out.run(+own9: Ls.Lane(), +p: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(Ls.own(own9), x), +c: Ss.Here, +live: Ls.Here.live(own9, x, c), +a: Nat, +free: DlN.Here.free(own9, x, c, a), +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +w: Nt.Wd, +s: Nt.Wd, +ev: {Nt.State.exp(SsQ.Here.state(Ls.own(own9), c), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}) -> {RfQ.Runs(Ls.own(own9), x, 1n+p, Le.Out.code(own9, Me9.Layout.of(x), e, s), ls, c) == SsQ.Helper.run(Ls.own(own9), x, p, Rt.Rt.output(), [w, Nt.Wd.adr{a}, Nt.Wd.num{0n}, s], c) : Nt.Res}:
   Sr.run.jump(p, Nt.Fn.rt{Rt.Rt.output()}, [e, Le.Exp.free(own9, Me9.Layout.of(x)), Rt.N(0n), Rt.W(s)], ls, SsQ.Here.state(Ls.own(own9), c), Ss.Fix.fs(x), [w, Nt.Wd.adr{a}, Nt.Wd.num{0n}, s], out.exps(own9, x, fine, c, live, a, free, ls, e, w, s, ev))
 
 def Goal(+own9: Ls.Lane(), +x: Ss.Fix, +v: Fl.Val, +n: Nat, +r: Nt.Res) -> Data:
@@ -95,7 +95,7 @@ def goal.up(+own9: Ls.Lane(), +x: Ss.Fix, +v: Fl.Val, +z: Maybe<&2, Gc.Tree>, +s
     case Inr{Inr{o}}:
       Inr{Inr{ends(o)}}
 
-def out.goal(+own9: Ls.Lane(), n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +v: Fl.Val, +z: Maybe<&2, Gc.Tree>, +u: Fl.Val, +good: Ss.T(Fl.Val.is_term(u) && Re.Val.is_good(u, Re.Place.value{})), +c: Ss.Here, +live: Ls.Here.live(own9, x, c), +a: Nat, +frame: DlN.Frame(own9, x, c, a, z), +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +w: Nt.Wd, +s: Nt.Wd, +ev: {Nt.State.exp(SsQ.Here.state(Ls.own(own9), c), e, ls) == Some{w} : Maybe<&2, Nt.Wd>},
+def out.goal(+own9: Ls.Lane(), n: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(Ls.own(own9), x), +v: Fl.Val, +z: Maybe<&2, Gc.Tree>, +u: Fl.Val, +good: Ss.T(Fl.Val.is_term(u) && Re.Val.is_good(u, Re.Place.value{})), +c: Ss.Here, +live: Ls.Here.live(own9, x, c), +a: Nat, +frame: DlN.Frame(own9, x, c, a, z), +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +w: Nt.Wd, +s: Nt.Wd, +ev: {Nt.State.exp(SsQ.Here.state(Ls.own(own9), c), e, ls) == Some{w} : Maybe<&2, Nt.Wd>},
   +holds: SsQ.Here.holds(Ls.own(own9), c, Re.Tree.of(u), w), +need: Unit, +le: Gc.Le(Ds.Val.size(u), Ds.Val.size(v)), ends: (@+r: Nt.Res -> DnN.Out(own9, x, z, s, Nil{}, Fs.Val.bytes(u), r) -> DsN.Ended(own9, x, Fs.Val.turn(v), r))) ->
   Goal(own9, x, v, n, RfQ.Runs(Ls.own(own9), x, n, Le.Out.code(own9, Me9.Layout.of(x), e, s), ls, c)):
   match n:
@@ -115,7 +115,7 @@ def halt.ends(+own9: Ls.Lane(), bs: Maybe<&2, List<&2, Word(8n)>>, +x: Ss.Fix, +
       %Equal.sym(Fs.Turn, Fs.Val.turn(v), Fs.Turn.none{}, Me9.turn.none(v, Fs.Turn.none{}, eb, ask)) : DsN.Ended(own9, x, _, r)
       (s, er)
 
-def halt.goal(+own9: Ls.Lane(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +c: Ss.Here, +live: Ls.Here.live(own9, x, c), +a: Nat, +frame: DlN.Frame(own9, x, c, a, None{}), +need: Unit, +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +holds: SsQ.Here.holds(Ls.own(own9), c, Re.Tree.of(v), w), +ask: {Fs.Val.ask(Fs.Val.live(v)) == Fs.Turn.none{} : Fs.Turn}) -> Goal(own9, x, v, n, RfQ.Runs(Ls.own(own9), x, n, Le.Out.code(own9, Me9.Layout.of(x), Rt.L(0n), Nt.Status.ok()), [w, v0, u], c)):
+def halt.goal(+own9: Ls.Lane(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Ls.own(own9), x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +c: Ss.Here, +live: Ls.Here.live(own9, x, c), +a: Nat, +frame: DlN.Frame(own9, x, c, a, None{}), +need: Unit, +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +holds: SsQ.Here.holds(Ls.own(own9), c, Re.Tree.of(v), w), +ask: {Fs.Val.ask(Fs.Val.live(v)) == Fs.Turn.none{} : Fs.Turn}) -> Goal(own9, x, v, n, RfQ.Runs(Ls.own(own9), x, n, Le.Out.code(own9, Me9.Layout.of(x), Rt.L(0n), Nt.Status.ok()), [w, v0, u], c)):
   out.goal(own9, n, x, fine, v, None{}, v, good, c, live, a, frame, [w, v0, u], Rt.L(0n), w, Nt.Status.ok(), RkQ.exp.loc(Ls.own(own9), c, 0n, [w, v0, u], w, {==}), holds, need, K.le.refl(Ds.Val.size(v)), +r => o => halt.ends(own9, Fs.Val.bytes(v), x, v, r, {==}, ask, o))
 
 def ask.ends(+own9: Ls.Lane(), bs: Maybe<&2, List<&2, Word(8n)>>, +x: Ss.Fix, +v: Fl.Val, +a: Fl.Val, +b: Fl.Val, +good: Ss.T(Fl.Val.is_term(b) && Re.Val.is_good(b, Re.Place.value{})), +r: Nt.Res, ea: {Fs.Val.bytes(a) == bs : Maybe<&2, List<&2, Word(8n)>>}, eb: {Fs.Val.bytes(v) == None{} : Maybe<&2, List<&2, Word(8n)>>}, ask: {Fs.Val.ask(Fs.Val.live(v)) == Fs.Ask.if(True{}, Fs.Val.bytes(a), b) : Fs.Turn},
@@ -137,7 +137,7 @@ def ask.run(+own9: Ls.Lane(), +x: Ss.Fix, +n: Nat, +c: Ss.Here, +w: Nt.Wd, +v0: 
       Sr.run.let(n, Nt.Exp.field{Sn.Session.name.do(), Rt.L(2n), 1n}, Nt.Ins.set{Nt.Reg.next(), Rt.L(4n), Le.Out.code(own9, Me9.Layout.of(x), Rt.L(3n), Nt.Status.more())}, [w, v0, u, w3], SsQ.Here.state(Ls.own(own9), c), Ss.Fix.fs(x), w4, e4),
       Rk.run.set(n, Nt.Reg.next(), Rt.L(4n), Le.Out.code(own9, Me9.Layout.of(x), Rt.L(3n), Nt.Status.more()), [w, v0, u, w3, w4], SsQ.Here.state(Ls.own(own9), c), Ss.Fix.fs(x), w4, RkQ.exp.loc(Ls.own(own9), c, 4n, [w, v0, u, w3, w4], w4, {==}))))
 
-def ask.last(+own9: Ls.Lane(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +c: Ss.Here, +live: Ls.Here.live(own9, x, c), +a: Nat, +frame: DlN.Frame(own9, x, c, a, None{}), +need: Unit, +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +f0: Fl.Val, +f1: Fl.Val, +w3: Nt.Wd, +w4: Nt.Wd, h3: SsQ.Here.holds(Ls.own(own9), c, Re.Tree.of(f0), w3), h4: SsQ.Here.holds(Ls.own(own9), c, Re.Tree.of(f1), w4), p0: Dp.Field(f0, v), p1: Dp.Field(f1, v),
+def ask.last(+own9: Ls.Lane(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Ls.own(own9), x), +n: Nat, +v: Fl.Val, +c: Ss.Here, +live: Ls.Here.live(own9, x, c), +a: Nat, +frame: DlN.Frame(own9, x, c, a, None{}), +need: Unit, +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +f0: Fl.Val, +f1: Fl.Val, +w3: Nt.Wd, +w4: Nt.Wd, h3: SsQ.Here.holds(Ls.own(own9), c, Re.Tree.of(f0), w3), h4: SsQ.Here.holds(Ls.own(own9), c, Re.Tree.of(f1), w4), p0: Dp.Field(f0, v), p1: Dp.Field(f1, v),
   t: Gc.And({Fs.Val.bytes(v) == None{} : Maybe<&2, List<&2, Word(8n)>>}, {Fs.Val.ask(Fs.Val.live(v)) == Fs.Ask.if(True{}, Fs.Val.bytes(f0), f1) : Fs.Turn})) -> Goal(own9, x, v, n, RfQ.Runs(Ls.own(own9), x, n, Le.Out.code(own9, Me9.Layout.of(x), Rt.L(3n), Nt.Status.more()), [w, v0, u, w3, w4], Me9.Here.keep(c, w4))):
   match p0 p1 t:
     case Tuple{g0, Tuple{s0, l0}} Tuple{g1, _} Tuple{eb, ask}:
@@ -145,19 +145,19 @@ def ask.last(+own9: Ls.Lane(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: F
         Unit{}, Me9.le.less(Ds.Val.size(f0), Ds.Val.size(v), s0),
         +r => o => ask.ends(own9, Fs.Val.bytes(f0), x, v, f0, f1, g1, r, {==}, eb, ask, o))
 
-def ask.second(+own9: Ls.Lane(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +c: Ss.Here, +live: Ls.Here.live(own9, x, c), +a: Nat, +frame: DlN.Frame(own9, x, c, a, None{}), +need: Unit, +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +k: List<&2, Word(8n)>, +f0: Fl.Val, +f1: Fl.Val, +ec: {Dr.Read(v) == Some{Fl.View{k, Fl.Val.con{f0, Fl.Val.con{f1, Fl.Val.nil{}}}}} : Maybe<&2, Fl.View>}, +ek: {Sd.Name.is_eq(k, Sn.Session.name.do()) == True{} : Bool}, +w3: Nt.Wd, e3: {Nt.State.exp(SsQ.Here.state(Ls.own(own9), c), Nt.Exp.field{Sn.Session.name.do(), Rt.L(2n), 0n}, [w, v0, u]) == Some{w3} : Maybe<&2, Nt.Wd>}, h3: SsQ.Here.holds(Ls.own(own9), c, Re.Tree.of(f0), w3), p: Gc.And(Dp.Field(f0, v), Dp.Field(f1, v)), s: SmQ.Field(Ls.own(own9), c, [w, v0, u, w3], Rt.L(2n), Sn.Session.name.do(), 1n, f1)) -> Goal(own9, x, v, n, RfQ.Runs(Ls.own(own9), x, n, Le.Ask.code(own9, Me9.Layout.of(x)), [w, v0, u], c)):
+def ask.second(+own9: Ls.Lane(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Ls.own(own9), x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +c: Ss.Here, +live: Ls.Here.live(own9, x, c), +a: Nat, +frame: DlN.Frame(own9, x, c, a, None{}), +need: Unit, +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +k: List<&2, Word(8n)>, +f0: Fl.Val, +f1: Fl.Val, +ec: {Dr.Read(v) == Some{Fl.View{k, Fl.Val.con{f0, Fl.Val.con{f1, Fl.Val.nil{}}}}} : Maybe<&2, Fl.View>}, +ek: {Sd.Name.is_eq(k, Sn.Session.name.do()) == True{} : Bool}, +w3: Nt.Wd, e3: {Nt.State.exp(SsQ.Here.state(Ls.own(own9), c), Nt.Exp.field{Sn.Session.name.do(), Rt.L(2n), 0n}, [w, v0, u]) == Some{w3} : Maybe<&2, Nt.Wd>}, h3: SsQ.Here.holds(Ls.own(own9), c, Re.Tree.of(f0), w3), p: Gc.And(Dp.Field(f0, v), Dp.Field(f1, v)), s: SmQ.Field(Ls.own(own9), c, [w, v0, u, w3], Rt.L(2n), Sn.Session.name.do(), 1n, f1)) -> Goal(own9, x, v, n, RfQ.Runs(Ls.own(own9), x, n, Le.Ask.code(own9, Me9.Layout.of(x)), [w, v0, u], c)):
   match p s:
     case Tuple{p0, p1} Tuple{+w4, Tuple{e4, h4}}:
       goal.eq(own9, x, v, n, RfQ.Runs(Ls.own(own9), x, n, Le.Ask.code(own9, Me9.Layout.of(x)), [w, v0, u], c), RfQ.Runs(Ls.own(own9), x, n, Le.Out.code(own9, Me9.Layout.of(x), Rt.L(3n), Nt.Status.more()), [w, v0, u, w3, w4], Me9.Here.keep(c, w4)), ask.run(own9, x, n, c, w, v0, u, w3, w4, e3, e4),
         ask.last(own9, x, fine, n, v, c, live, a, frame, need, w, v0, u, f0, f1, w3, w4, h3, h4, p0, p1, Le.turn(v, good, k, f0, f1, ec, ek)))
 
-def ask.first(+own9: Ls.Lane(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +c: Ss.Here, +live: Ls.Here.live(own9, x, c), +a: Nat, +frame: DlN.Frame(own9, x, c, a, None{}), +need: Unit, +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +opn: CoN.Opened(Ls.deep(own9), c, Dr.Val.read(v), u), +k: List<&2, Word(8n)>, +f0: Fl.Val, +f1: Fl.Val, +ec: {Dr.Read(v) == Some{Fl.View{k, Fl.Val.con{f0, Fl.Val.con{f1, Fl.Val.nil{}}}}} : Maybe<&2, Fl.View>}, +ek: {Sd.Name.is_eq(k, Sn.Session.name.do()) == True{} : Bool}, +label: Ss.T(Nt.Label.is(Sv.View.label(Dr.Read(v)), Sn.Session.name.do())), +at1: {Fl.Val.at(Sm.View.fields(Dr.Read(v)), 1n) == Some{f1} : Maybe<&2, Fl.Val>}, s: SmQ.Field(Ls.own(own9), c, [w, v0, u], Rt.L(2n), Sn.Session.name.do(), 0n, f0)) -> Goal(own9, x, v, n, RfQ.Runs(Ls.own(own9), x, n, Le.Ask.code(own9, Me9.Layout.of(x)), [w, v0, u], c)):
+def ask.first(+own9: Ls.Lane(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Ls.own(own9), x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +c: Ss.Here, +live: Ls.Here.live(own9, x, c), +a: Nat, +frame: DlN.Frame(own9, x, c, a, None{}), +need: Unit, +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +opn: CoN.Opened(Ls.deep(own9), c, Dr.Val.read(v), u), +k: List<&2, Word(8n)>, +f0: Fl.Val, +f1: Fl.Val, +ec: {Dr.Read(v) == Some{Fl.View{k, Fl.Val.con{f0, Fl.Val.con{f1, Fl.Val.nil{}}}}} : Maybe<&2, Fl.View>}, +ek: {Sd.Name.is_eq(k, Sn.Session.name.do()) == True{} : Bool}, +label: Ss.T(Nt.Label.is(Sv.View.label(Dr.Read(v)), Sn.Session.name.do())), +at1: {Fl.Val.at(Sm.View.fields(Dr.Read(v)), 1n) == Some{f1} : Maybe<&2, Fl.Val>}, s: SmQ.Field(Ls.own(own9), c, [w, v0, u], Rt.L(2n), Sn.Session.name.do(), 0n, f0)) -> Goal(own9, x, v, n, RfQ.Runs(Ls.own(own9), x, n, Le.Ask.code(own9, Me9.Layout.of(x)), [w, v0, u], c)):
   match s:
     case Tuple{+w3, Tuple{e3, h3}}:
       ask.second(own9, x, fine, n, v, good, c, live, a, frame, need, w, v0, u, k, f0, f1, ec, ek, w3, e3, h3, Do.fields.at(v, K.and.r(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good), k, f0, f1, ec, Me9.do.known(k, ek)),
         Lr.open.field(own9, Dr.Val.read(v), 1n, x, fine, c, live, [w, v0, u, w3], Rt.L(2n), Sn.Session.name.do(), f1, u, RkQ.exp.loc(Ls.own(own9), c, 2n, [w, v0, u, w3], u, {==}), label, at1, {==}, opn))
 
-def ask.goal(+own9: Ls.Lane(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +c: Ss.Here, +live: Ls.Here.live(own9, x, c), +a: Nat, +frame: DlN.Frame(own9, x, c, a, None{}), +need: Unit, +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +opn: CoN.Opened(Ls.deep(own9), c, Dr.Val.read(v), u), +k: List<&2, Word(8n)>, +f0: Fl.Val, +f1: Fl.Val, +ec: {Dr.Read(v) == Some{Fl.View{k, Fl.Val.con{f0, Fl.Val.con{f1, Fl.Val.nil{}}}}} : Maybe<&2, Fl.View>}, +ek: {Sd.Name.is_eq(k, Sn.Session.name.do()) == True{} : Bool}) -> Goal(own9, x, v, n, RfQ.Runs(Ls.own(own9), x, n, Le.Ask.code(own9, Me9.Layout.of(x)), [w, v0, u], c)):
+def ask.goal(+own9: Ls.Lane(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Ls.own(own9), x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +c: Ss.Here, +live: Ls.Here.live(own9, x, c), +a: Nat, +frame: DlN.Frame(own9, x, c, a, None{}), +need: Unit, +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +opn: CoN.Opened(Ls.deep(own9), c, Dr.Val.read(v), u), +k: List<&2, Word(8n)>, +f0: Fl.Val, +f1: Fl.Val, +ec: {Dr.Read(v) == Some{Fl.View{k, Fl.Val.con{f0, Fl.Val.con{f1, Fl.Val.nil{}}}}} : Maybe<&2, Fl.View>}, +ek: {Sd.Name.is_eq(k, Sn.Session.name.do()) == True{} : Bool}) -> Goal(own9, x, v, n, RfQ.Runs(Ls.own(own9), x, n, Le.Ask.code(own9, Me9.Layout.of(x)), [w, v0, u], c)):
   +label = {(%Equal.sym(Maybe<&2, Fl.View>, Dr.Read(v), Some{Fl.View{k, Fl.Val.con{f0, Fl.Val.con{f1, Fl.Val.nil{}}}}}, ec) : Ss.T(Nt.Label.is(Sv.View.label(_), Sn.Session.name.do())); ek) : Ss.T(Nt.Label.is(Sv.View.label(Dr.Read(v)), Sn.Session.name.do()))}
   +at0 = {(%Equal.sym(Maybe<&2, Fl.View>, Dr.Read(v), Some{Fl.View{k, Fl.Val.con{f0, Fl.Val.con{f1, Fl.Val.nil{}}}}}, ec) : {Fl.Val.at(Sm.View.fields(_), 0n) == Some{f0} : Maybe<&2, Fl.Val>}; {==}) : {Fl.Val.at(Sm.View.fields(Dr.Read(v)), 0n) == Some{f0} : Maybe<&2, Fl.Val>}}
   +at1 = {(%Equal.sym(Maybe<&2, Fl.View>, Dr.Read(v), Some{Fl.View{k, Fl.Val.con{f0, Fl.Val.con{f1, Fl.Val.nil{}}}}}, ec) : {Fl.Val.at(Sm.View.fields(_), 1n) == Some{f1} : Maybe<&2, Fl.Val>}; {==}) : {Fl.Val.at(Sm.View.fields(Dr.Read(v)), 1n) == Some{f1} : Maybe<&2, Fl.Val>}}
@@ -168,7 +168,7 @@ def open.eq(+own9: Ls.Lane(), +x: Ss.Fix, +n: Nat, -b: Bool, +v: Fl.Val, +c: Ss.
   %e : {RfQ.Runs(Ls.own(own9), x, n, Le.Open.code(own9, Me9.Layout.of(x)), [w, v0, u], c) == RfQ.Runs(Ls.own(own9), x, n, Sr.Pick(_, Le.Ask.code(own9, Me9.Layout.of(x)), Le.Out.code(own9, Me9.Layout.of(x), Rt.L(0n), Nt.Status.ok())), [w, v0, u], c) : Nt.Res}
   BtN.exact.if(Ls.deep(own9), x, n, Sn.Session.name.do(), 2n, 2n, Le.Ask.code(own9, Me9.Layout.of(x)), Le.Out.code(own9, Me9.Layout.of(x), Rt.L(0n), Nt.Status.ok()), [w, v0, u], c, Dr.Val.read(v), u, {==}, {==}, opn)
 
-def case.goal(+own9: Ls.Lane(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +c: Ss.Here, +live: Ls.Here.live(own9, x, c), +a: Nat, +frame: DlN.Frame(own9, x, c, a, None{}), +need: Unit, +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +holds: SsQ.Here.holds(Ls.own(own9), c, Re.Tree.of(v), w), +opn: CoN.Opened(Ls.deep(own9), c, Dr.Val.read(v), u), s: Dc.Ask.case(Dr.Read(v))) -> Goal(own9, x, v, n, RfQ.Runs(Ls.own(own9), x, n, Le.Open.code(own9, Me9.Layout.of(x)), [w, v0, u], c)):
+def case.goal(+own9: Ls.Lane(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Ls.own(own9), x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +c: Ss.Here, +live: Ls.Here.live(own9, x, c), +a: Nat, +frame: DlN.Frame(own9, x, c, a, None{}), +need: Unit, +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +holds: SsQ.Here.holds(Ls.own(own9), c, Re.Tree.of(v), w), +opn: CoN.Opened(Ls.deep(own9), c, Dr.Val.read(v), u), s: Dc.Ask.case(Dr.Read(v))) -> Goal(own9, x, v, n, RfQ.Runs(Ls.own(own9), x, n, Le.Open.code(own9, Me9.Layout.of(x)), [w, v0, u], c)):
   match s:
     case Inl{Tuple{+k, Tuple{+f0, Tuple{+f1, Tuple{+ec, ek1}}}}}:
       +ek = {ek1 : {Sd.Name.is_eq(k, Sn.Session.name.do()) == True{} : Bool}}
@@ -178,7 +178,7 @@ def case.goal(+own9: Ls.Lane(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: 
       goal.eq(own9, x, v, n, RfQ.Runs(Ls.own(own9), x, n, Le.Open.code(own9, Me9.Layout.of(x)), [w, v0, u], c), RfQ.Runs(Ls.own(own9), x, n, Le.Out.code(own9, Me9.Layout.of(x), Rt.L(0n), Nt.Status.ok()), [w, v0, u], c), open.eq(own9, x, n, False{}, v, c, w, v0, u, opn, e1),
         halt.goal(own9, x, fine, n, v, good, c, live, a, frame, need, w, v0, u, holds, Equal.trans(Fs.Turn, Fs.Val.ask(Fs.Val.live(v)), Da.Ask.of(Dr.Read(v)), Fs.Turn.none{}, Lk.ask.read(v, K.and.r(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good)), e2)))
 
-def open.goal(+own9: Ls.Lane(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +h: Ss.Here, +live: Ls.Here.live(own9, x, h), +a: Nat, +frame: DlN.Frame(own9, x, h, a, None{}), +need: Unit, +w: Nt.Wd, +v0: Nt.Wd, +holds: SsQ.Here.holds(Ls.own(own9), h, Re.Tree.of(v), w), +r: Nt.Res, g: CoN.Goes(Ls.deep(own9), x, h, a, 0n, n, Le.Open.code(own9, Me9.Layout.of(x)), [w, v0], Dr.Val.read(v), r)) -> Goal(own9, x, v, n, r):
+def open.goal(+own9: Ls.Lane(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Ls.own(own9), x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +h: Ss.Here, +live: Ls.Here.live(own9, x, h), +a: Nat, +frame: DlN.Frame(own9, x, h, a, None{}), +need: Unit, +w: Nt.Wd, +v0: Nt.Wd, +holds: SsQ.Here.holds(Ls.own(own9), h, Re.Tree.of(v), w), +r: Nt.Res, g: CoN.Goes(Ls.deep(own9), x, h, a, 0n, n, Le.Open.code(own9, Me9.Layout.of(x)), [w, v0], Dr.Val.read(v), r)) -> Goal(own9, x, v, n, r):
   match g:
     case Inl{Tuple{e, lt}}:
       Inl{(e, Me9.steps.few(n, Ds.Val.size(v), Gc.Steps(Ss.Fix.max(x)), lt))}
@@ -188,6 +188,6 @@ def open.goal(+own9: Ls.Lane(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: 
       goal.eq(own9, x, v, n, r, RfQ.Runs(Ls.own(own9), x, n, Le.Open.code(own9, Me9.Layout.of(x)), [w, v0, u], c), e, case.goal(own9, x, fine, n, v, good, c, DlN.live.with(own9, x, h, m, a, 0n, keeps, live), a, DlN.later.frame(own9, x, h, c, a, None{}, later, frame), need, w, v0, u,
         DlN.later.holds(own9, h, c, Re.Tree.of(v), w, later, holds), opn, Dc.ask.case(Dr.Read(v), Dc.read.good(v, K.and.r(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good)))))
 
-def done.goal(+own9: Ls.Lane(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +h: Ss.Here, +live: Ls.Here.live(own9, x, h), +a: Nat, +frame: DlN.Frame(own9, x, h, a, None{}), +need: Unit, +w: Nt.Wd, +v0: Nt.Wd, +holds: SsQ.Here.holds(Ls.own(own9), h, Re.Tree.of(v), w)) -> Goal(own9, x, v, n, RfQ.Runs(Ls.own(own9), x, n, Le.Done.code(own9, Me9.Layout.of(x)), [w, v0], h)):
+def done.goal(+own9: Ls.Lane(), +x: Ss.Fix, +fine: SsQ.Fix.fine(Ls.own(own9), x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +h: Ss.Here, +live: Ls.Here.live(own9, x, h), +a: Nat, +frame: DlN.Frame(own9, x, h, a, None{}), +need: Unit, +w: Nt.Wd, +v0: Nt.Wd, +holds: SsQ.Here.holds(Ls.own(own9), h, Re.Tree.of(v), w)) -> Goal(own9, x, v, n, RfQ.Runs(Ls.own(own9), x, n, Le.Done.code(own9, Me9.Layout.of(x)), [w, v0], h)):
   open.goal(own9, x, fine, n, v, good, h, live, a, frame, need, w, v0, holds, RfQ.Runs(Ls.own(own9), x, n, Le.Done.code(own9, Me9.Layout.of(x)), [w, v0], h),
     Lr.open.run(own9, x, fine, h, live, DlN.frame.spare(own9, x, h, a, None{}, frame), v, K.and.l(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good), K.and.r(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good), w, holds, a, 0n, Ds.past.apart(h, a, 0n, DlN.frame.past(own9, x, h, a, None{}, frame)), n, Rt.L(0n), Le.Open.code(own9, Me9.Layout.of(x)), [w, v0], RkQ.exp.loc(Ls.own(own9), h, 0n, [w, v0], w, {==})))

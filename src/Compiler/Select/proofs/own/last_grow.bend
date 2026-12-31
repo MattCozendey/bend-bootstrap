@@ -119,6 +119,6 @@ def grows.of(+l: Ls.Lane(), +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +linked: Gc.Fu
 # LEMMA grows
 def grows(+l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Ls.Live(l, y, q, max, r, g, new, old), +e: Nat) ->
   Grows(l, y, q, max, m, r, g, new, old, e, fs):
-  +mx = {Ow.max.eq(Ls.at(l, r), y, q, max, r, g, new, old, Ls.block(l, y, q, max, r, g, new, old, live)) : {Hp.Eng.max(g) == max : Nat}}
+  +mx = {Ow.max.eq(Ls.at(l, r, Hp.Eng.pages(g)), y, q, max, r, g, new, old, Ls.block(l, y, q, max, r, g, new, old, live)) : {Hp.Eng.max(g) == max : Nat}}
   grows.of(l, y, fs, linked, q, max, m, r, g, new, old, live, e, 2n+max, few(max),
     Rh.ensured.eng(2n+max, y, fs, Fu.ensure(y, fs, linked), Mj.fine.grow(y, fine), e, m, r, g, Ls.end.eq(l, y, q, max, r, g, new, old, live), Ls.engine(l, y, q, max, r, g, new, old, live), (%Equal.sym(Nat, Hp.Eng.max(g), max, mx) : Gc.Le(2n+_, 2n+max); K.le.refl(2n+max))))

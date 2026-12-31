@@ -19,6 +19,7 @@ import ../../../Runtime/proofs/lane_reserve.bend as Rv
 import ../../../Runtime/proofs/lane_collect.bend as Lc
 import ../../../Runtime/proofs/lane_heap.bend as Lh
 import ../../../Runtime/proofs/lane_own.bend as Lo
+import ../../../Runtime/proofs/lane_shown.bend as Sh
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../strict_fields.bend as Sf
 
@@ -37,8 +38,8 @@ def Is.deep(o: Ow.Own) -> Data:
   match o:
     case Ow.Own.all{}:
       Unit
-    case Ow.Own.lane{+q, +ks, _, _, _, _}:
-      Sp.And(Sp.Le(Nu.n24(), Lm.Start(q)), Past(ks))
+    case Ow.Own.lane{+q, +ks, _, _, _, _, +ts, _}:
+      Sp.And(Sp.Le(Nu.n24(), Lm.Start(q)), Sp.And(Past(ks), Past(ts)))
 
 def Deep() -> Data:
   Hp.Ex(Ow.Own, o => Is.deep(o))
@@ -65,7 +66,7 @@ def low.at(o: Ow.Own, d: Is.deep(o), +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q
   match o d live:
     case Ow.Own.all{} _ lv:
       Sf.hp.low(y, fine, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, lv))
-    case Ow.Own.lane{+p, _, _, _, _, _} Tuple{+low, _} Tuple{+f, Tuple{Tuple{Tuple{_, Tuple{+be, _}}, _}, _}}:
+    case Ow.Own.lane{+p, _, _, _, _, _, _, _} Tuple{+low, _} Tuple{+f, Tuple{Tuple{Tuple{Tuple{_, Tuple{+be, _}}, _}, _}, _}}:
       lane.low(y, p, r, new, old, low, be, f)
 
 def low(d: Deep(), +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), live: Ow.Live(own(d), y, q, max, r, g, new, old)) -> Sp.Le(Nu.n24(), Sp.Regs.hp(r)):
@@ -101,13 +102,18 @@ def put.lane(+m: Ow.Words(), +new: Spots(), +old: Spots(), +ks: Spots(), +v: Nt.
   (n, o) = h
   Lo.put(m, new, old, ks, [v], b, four, n, o, s)
 
+# the cells that the lane sees, and the other places
+def both(-m: Ow.Words(), -new: Spots(), -old: Spots(), -ks: Spots(), -ts: Spots(), -n: Ow.Words(), h: Lo.Keeps(m, new, old, ks, n, new, old), g: Lo.Keeps(m, new, old, ts, n, new, old)) -> Sp.And(Lo.Keeps(m, new, old, ks, n, new, old), Sh.Stays(ts, m, n)):
+  (_, (s, _)) = g
+  (h, s)
+
 def put.at(o: Ow.Own, d: Is.deep(o), +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +live: Ow.Live(o, y, q, max, r, g, new, old), +m: Ow.Words(), +v: Nt.Wd, +b: Nat, +four: Sp.Le(4n, b), +le: Sp.Le(1n+b, Nu.n24())) ->
   Ow.Keeps(o, m, new, old, Nt.Mem.put([v], m, b), new, old):
   match o d live:
     case Ow.Own.all{} _ lv:
       put.all(m, new, old, v, b, four, Sf.cells.low(y, fine, r, new, old, b, le, Wr.live.fit(y, q, max, r, g, new, old, lv)))
-    case Ow.Own.lane{+p, +ks, _, _, _, _} Tuple{+low, +hk} Tuple{+f, Tuple{Tuple{Tuple{_, Tuple{+be, _}}, _}, _}}:
-      put.lane(m, new, old, ks, v, b, four, lane.cells(y, p, r, new, old, low, be, b, le, f), past.apart(ks, b, le, hk))
+    case Ow.Own.lane{+p, +ks, _, _, _, _, +ts, _} Tuple{+low, Tuple{+hk, +ht}} Tuple{+f, Tuple{Tuple{Tuple{Tuple{_, Tuple{+be, _}}, _}, _}, _}}:
+      both(m, new, old, ks, ts, Nt.Mem.put([v], m, b), put.lane(m, new, old, ks, v, b, four, lane.cells(y, p, r, new, old, low, be, b, le, f), past.apart(ks, b, le, hk)), put.lane(m, new, old, ts, v, b, four, lane.cells(y, p, r, new, old, low, be, b, le, f), past.apart(ts, b, le, ht)))
 
 # LEMMA put
 def put(d: Deep(), +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), live: Ow.Live(own(d), y, q, max, r, g, new, old), +m: Ow.Words(), +v: Nt.Wd, +b: Nat, +four: Sp.Le(4n, b), +le: Sp.Le(1n+b, Nu.n24())) ->

@@ -30,7 +30,7 @@ import ./hoist_stay.bend as Hs
 import ../group.bend as Gb
 import ./lanes_words.bend as Lw
 import ./lanes_program.bend as Pr
-import ./lanes_host_starts.bend as Mo
+import ./lanes_module.bend as Mo
 import ./lane_named.bend as Ld
 import ./lane_named_both.bend as Lb
 import ./lane_named_sel.bend as Se
