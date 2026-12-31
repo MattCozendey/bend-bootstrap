@@ -80,7 +80,7 @@ def turns(m: Nat, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +i: U32, +vs: B.Vars(), 
       K.ff(Halted(g, fx, s, 0n, vs, v, cs), le)
     case 1n++p Tuple{Tuple{nx, never}, more}:
       turn(p, g, fx, s, i, vs, v, cs, fw, le, Tn.runs.on(vs, N.Prog.two(g), z, i, runs), view, +i2 => +us => +y => +w => +ds => +l2 => +r2 => +v2 => +s2 => n2 => turns(p, g, fx, s, i2, us, y, w, ds, more, fw, l2, r2, v2, s2, n2),
-        Ca.step(nx, g, fx, s, z, v, vs, i, never, n, st, runs))
+        Ca.step(nx, g, fx, s, z, v, vs, i, fw, never, n, st, runs))
 
 # The end of the dispatch
 # -----------------------
@@ -123,7 +123,7 @@ def behind(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, +ws: 
 def arrives.of(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +n: Nat, uses: @+k: Nat -> Ca.Uses(k, g, s), +fw: A.Fits(N.Prog.two(g)), +e: {Fs.Works(m, cs) == Tn.Loop(n, ws, u) : Tn.Mst()}, rn: B.Runs(ws, N.Prog.two(g), y, i), le: Gc.Le(1n+U32.to_nat(i), n),
   vw: S.View.of(u, 0n, N.Prog.two(g), v), t: Fr.Tail(N.Prog.two(g), cs, u), +mm: B.Memory(v), h: B.Came(True{}, g, fx, s, y, v)) -> Gives(g, fx, s, m, cs):
   (+st, x) = h
-  behind(g, fx, s, m, cs, ws, y, v, u, i, n, fw, e, rn, le, vw, t, st, Cm.came(g, fx, s, y, v, n, uses, mm, (st, x)))
+  behind(g, fx, s, m, cs, ws, y, v, u, i, n, fw, e, rn, le, vw, t, st, Cm.came(g, fx, s, y, v, n, fw, uses, mm, (st, x)))
 
 # LAW. uses: of the law of a turn, for each number of them: the steps since the call and the passes that are left
 def comes(+o: B.Says, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +r: U32, +w0: Nat, +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, g, s), +fw: A.Fits(N.Prog.two(g)), h: Fs.Comes(o, g, fx, s, r, w0, m, cs)) -> Gives(g, fx, s, m, cs):
