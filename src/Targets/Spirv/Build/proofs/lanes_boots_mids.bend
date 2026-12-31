@@ -121,6 +121,7 @@ import ../../Machine/proofs/code_kept.bend as Ckd
 import ./lanes_boots_halt.bend as Hl
 import ./lanes_open.bend as Opn
 import ./lanes_idle_says.bend as Sa
+import ../../Machine/proofs/touched_there.bend as Tth
 import ../../Model/shared/shared/tree.bend as Tr
 
 def Vs() -> Data:
@@ -296,3 +297,87 @@ def root(+j: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +o: B.Sa
   +el = link.view(tw, ds, zs, w1, u2, vw, uw, 123n, {==}, En.stays.link(tw, b, r, us, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 123n, {==}, Cl.free(b, r, 123n, {==}, {==}), Hl.own.no(b, 123n, {==}, {==}), h))
   (u2, (z, ((uw, (saved.view(tw, pc, fp, alt, spp, acc, zs, u2, uw, K.p2.fst(S.Cpu.saved(z, zs), Fin.rest(tw, b, e, q, sh, k, ds, zs), fi)), (Hl.quiet.view(tw, e, zs, u2, uw, Hl.quiet.end(tw, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, us, ds, r, w, c, zs, bs, sh, h, ca, cm, hm, fi, rq)),
     (memory.view(zs, u2, Op.shared(tw, zs, u2, uw), m1), count.zero(tw, w1, u2, bo, cz))))), Hl.now.of(j, d, g, fx, s, o, xs, z, q, sh, ds, zs, w1, u2, vw, uw, fs, nsh, hw, el, as, bo, road, st))))
+
+# What the dispatch leaves of the rest
+# ------------------------------------
+
+def whole.size(+bs: Mm.Buffers, +cs: Mm.Buffers, +b: U32, +e: {W.Size(cs, b) == W.Size(bs, b) : Maybe<&2, U32>}, h: M.Whole(bs, b)) -> M.Whole(cs, b):
+  match h:
+    case Tuple{+n, Tuple{+s, +p}}:
+      (n, (Equal.trans(Maybe<&2, U32>, W.Size(cs, b), W.Size(bs, b), Some{n}, e, s), p))
+
+def Same(+bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
+  K.P2(Bf.Sizes(bs, cs), {Me.Read(bs, 0, 2) == Me.Read(cs, 0, 2) : Maybe<&2, U32>})
+
+def same.then(+bs: Mm.Buffers, +cs: Mm.Buffers, +ds: Mm.Buffers, a: Same(bs, cs), b: Same(cs, ds)) -> Same(bs, ds):
+  match a b:
+    case Tuple{Tuple{+a0, Tuple{+a1, Tuple{+a2, +a3}}}, +a4} Tuple{Tuple{+b0, Tuple{+b1, Tuple{+b2, +b3}}}, +b4}:
+      ((Equal.trans(Maybe<&2, U32>, W.Size(ds, 0), W.Size(cs, 0), W.Size(bs, 0), b0, a0), (Equal.trans(Maybe<&2, U32>, W.Size(ds, 1), W.Size(cs, 1), W.Size(bs, 1), b1, a1), (Equal.trans(Maybe<&2, U32>, W.Size(ds, 2), W.Size(cs, 2), W.Size(bs, 2), b2, a2),
+        Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(ds, 3), Mm.Buffers.at(cs, 3), Mm.Buffers.at(bs, 3), b3, a3)))), Equal.trans(Maybe<&2, U32>, Me.Read(bs, 0, 2), Me.Read(cs, 0, 2), Me.Read(ds, 0, 2), a4, b4))
+
+def fits.after(+n: Nat, +size: U32, +kk: Nat, +two: Nat, +w: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, a: Same(bs, cs), h: M.Fits(M.Disp{n, size, kk}, two, w, bs)) -> M.Fits(M.Disp{n, size, kk}, two, w, cs):
+  match a h:
+    case Tuple{Tuple{+s0, Tuple{+s1, Tuple{+s2, +s3}}}, +s4} Tuple{+e, Tuple{+p, Tuple{Tuple{+z, +fz}, Tuple{+room, Tuple{+code, Tuple{Tuple{+t, Tuple{+ht, +hp}}, Tuple{+w1, +w2}}}}}}}:
+      (e, (p, ((Equal.trans(Maybe<&2, U32>, W.Size(cs, 0), W.Size(bs, 0), Some{size}, s0, z), fz), (room, (Equal.trans(Maybe<&2, U32>, Me.Read(cs, 3, 4), Me.Read(bs, 3, 4), Some{Gr.U(two)}, Rod.word(cs, bs, 3, 4, s3), code),
+        ((t, ((%s4 : {_ == Some{t} : Maybe<&2, U32>}; ht), hp)), (whole.size(bs, cs, 1, s1, w1), whole.size(bs, cs, 2, s2, w2))))))))
+
+def fits.memory(+n: Nat, +size: U32, +kk: Nat, +two: Nat, +w: Nat, +bs: Mm.Buffers, h: M.Fits(M.Disp{n, size, kk}, two, w, bs)) -> K.P2(M.Whole(bs, 1), K.P2(M.Whole(bs, 2), {Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>})):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+code, Tuple{_, Tuple{+w1, +w2}}}}}}}:
+      (w1, (w2, code))
+
+def read.buffer(m: Maybe<&2, Mm.Buffer>, +i: U32, +x: U32, h: {Maybe.bind(&2, Mm.Buffer, U32, m, c => Me.Read.of(c, i)) == Some{x} : Maybe<&2, U32>}) -> Sigma<&2, &2, Mm.Buffer, d => {m == Some{d} : Maybe<&2, Mm.Buffer>}>:
+  match m:
+    case None{}:
+      K.none.some(U32, Sigma<&2, &2, Mm.Buffer, d => {None{} == Some{d} : Maybe<&2, Mm.Buffer>}>, x, h)
+    case Some{+d}:
+      (d, {==})
+
+def whole.buffer(+bs: Mm.Buffers, +b: U32, h: M.Whole(bs, b)) -> Sigma<&2, &2, Mm.Buffer, d => {Mm.Buffers.at(bs, b) == Some{d} : Maybe<&2, Mm.Buffer>}>:
+  match h:
+    case Tuple{+n, Tuple{+s, _}}:
+      some.buffer(Mm.Buffers.at(bs, b), n, s)
+
+def three.of(+bs: Mm.Buffers, a: Sigma<&2, &2, Mm.Buffer, d => {Mm.Buffers.at(bs, 1) == Some{d} : Maybe<&2, Mm.Buffer>}>, b: Sigma<&2, &2, Mm.Buffer, d => {Mm.Buffers.at(bs, 2) == Some{d} : Maybe<&2, Mm.Buffer>}>, c: Sigma<&2, &2, Mm.Buffer, d => {Mm.Buffers.at(bs, 3) == Some{d} : Maybe<&2, Mm.Buffer>}>) ->
+  Sigma<&2, &2, Mm.Buffer, d1 => Sigma<&2, &2, Mm.Buffer, d2 => Sigma<&2, &2, Mm.Buffer, d3 => Md2.Three(bs, d1, d2, d3)>>>:
+  match a b c:
+    case Tuple{+d1, +e1} Tuple{+d2, +e2} Tuple{+d3, +e3}:
+      (d1, (d2, (d3, (e1, (e2, e3)))))
+
+def three(+bs: Mm.Buffers, +two: Nat, h: K.P2(M.Whole(bs, 1), K.P2(M.Whole(bs, 2), {Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}))) -> Sigma<&2, &2, Mm.Buffer, d1 => Sigma<&2, &2, Mm.Buffer, d2 => Sigma<&2, &2, Mm.Buffer, d3 => Md2.Three(bs, d1, d2, d3)>>>:
+  match h:
+    case Tuple{+w1, Tuple{+w2, +c}}:
+      three.of(bs, whole.buffer(bs, 1, w1), whole.buffer(bs, 2, w2), read.buffer(Mm.Buffers.at(bs, 3), 4, Gr.U(two), c))
+
+# the turns
+def loop.kept(+p: Nat, +vs: Vs(), +cs: Mm.Buffers, +us: Vs(), +ds: Mm.Buffers, h: {Bp.Loop(p, vs, cs) == Some{Me.St{us, ds}} : Mst()}) -> {Mm.Buffers.at(ds, 3) == Mm.Buffers.at(cs, 3) : Maybe<&2, Mm.Buffer>}:
+  Ckd.loop(p, Ma.V(Ma.Run()), Re.Loop(), 0, vs, cs, 3, Me.St{us, ds}, {==}, h)
+
+def turns.same(+two: Nat, +p: Nat, +vs: Vs(), +cs: Mm.Buffers, +us: Vs(), +ds: Mm.Buffers, +u: Mm.Buffers, +w1: Mm.Buffers, +vw: S.View.of(cs, 0n, two, u), +ww: S.View.of(ds, 0n, two, w1), +z: {Mz.Sizes(ds) == Mz.Sizes(cs) : Tr.Tree<U32>}, +hs: B.Host.stay(u, w1), +h: {Bp.Loop(p, vs, cs) == Some{Me.St{us, ds}} : Mst()}) -> Same(cs, ds):
+  ((buffer.size(cs, ds, 0, z), (buffer.size(cs, ds, 1, z), (buffer.size(cs, ds, 2, z), loop.kept(p, vs, cs, us, ds, h)))),
+    Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 2), Me.Read(u, 0, 2), Me.Read(ds, 0, 2), Equal.sym(Maybe<&2, U32>, Me.Read(u, 0, 2), Me.Read(cs, 0, 2), Ft.inside(u, cs, Sl.Slice.size(two), 2n, {==}, vw)),
+      Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 2), Me.Read(w1, 0, 2), Me.Read(ds, 0, 2), Hh.both.at(2n, 1n, u, 0, 1n, w1, {==}, hs), Ft.inside(w1, ds, Sl.Slice.size(two), 2n, {==}, ww))))
+
+# the end
+def two.nots(b: Bool, +r: En.Old, +two: Nat) -> Bw.Nots(En.Old.cells(b, r), two, 2n):
+  match b r:
+    case True{} En.Old{+sp, +lo, +rd, +v0, +v1, +v2, +v3, +v4, +a0, +a1, +a2, +a3, +a4, +q45, +q20, +q21, +q22, +q44, +q103, +q48, +ct, +y0, +w, +wk, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4, +p}:
+      ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))))))))))))
+    case False{} En.Old{+sp, +lo, +rd, +v0, +v1, +v2, +v3, +v4, +a0, +a1, +a2, +a3, +a4, +q45, +q20, +q21, +q22, +q44, +q103, +q48, +ct, +y0, +w, +wk, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4, +p}:
+      ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))))))))))))
+
+def two.may(b: Bool, +two: Nat) -> {Of.May(0n, two, b, 2n) == False{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def end.same.of(+two: Nat, +vs: Vs(), +ds: Mm.Buffers, +xv: Vs(), +zs: Mm.Buffers, +run: {T.Code(G.Group.end(), 0, vs, ds) == Some{Me.St{xv, zs}} : Mst()}, +e2: {Me.Read(ds, 0, 2) == Me.Read(zs, 0, 2) : Maybe<&2, U32>}, +e3: {Mm.Buffers.at(zs, 3) == Mm.Buffers.at(ds, 3) : Maybe<&2, Mm.Buffer>}) -> Same(ds, zs):
+  +z = Tth.sizes(G.Group.slice(G.Group.end()), 0, 0, 0, vs, ds, Mz.Sizes(ds), Me.St{xv, zs}, run, {==})
+  ((buffer.size(ds, zs, 0, z), (buffer.size(ds, zs, 1, z), (buffer.size(ds, zs, 2, z), e3))), e2)
+
+# the whole run
+def finish(+p: Nat, +vs: Vs(), +cs: Mm.Buffers, +us: Vs(), +ds: Mm.Buffers, +xv: Vs(), +zs: Mm.Buffers, +wd: U32, +hv: S.Vars.has(us, G.Vars(), wd), +lt: {U32.is_lt(0, wd) == True{} : Bool}, +l: {Bp.Loop(p, vs, cs) == Some{Me.St{us, ds}} : Mst()}, +run: {T.Code(G.Group.end(), 0, us, ds) == Some{Me.St{xv, zs}} : Mst()}) -> {Bs.Finish(p, vs, cs) == Some{Me.St{xv, zs}} : Mst()}:
+  %Equal.sym(Mst(), Bp.Loop(p, vs, cs), Some{Me.St{us, ds}}, l) : {Me.St.then(_, a => c => Me.Code.run(Il.Close(), 0, 0, 0, a, c)) == Some{Me.St{xv, zs}} : Mst()}
+  Equal.trans(Mst(), Me.Code.run(Il.Close(), 0, 0, 0, us, ds), T.Code(G.Group.end(), 0, us, ds), Some{Me.St{xv, zs}}, Il.closes(us, ds, 0, wd, hv, lt), run)
