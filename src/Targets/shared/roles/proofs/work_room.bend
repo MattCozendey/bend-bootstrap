@@ -7,7 +7,7 @@
 #
 # Three functions ask: a block of the call that runs (Work.runs of state.bend), Fun.next between two calls (Work.idle of steps.bend), and
 # Fun.reply for a call that could not be read (Work.refuses). Law is one text for all: f is the function, and its words hold the trees zs. This is
-# the statement. The proof is in work_collect.bend, and the three uses in work_asks.bend.
+# the statement. The proof is in work_collect.bend, and the three uses in work_uses.bend.
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
