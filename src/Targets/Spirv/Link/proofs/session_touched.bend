@@ -98,7 +98,7 @@ def run.may(+c: Rp.Source, +ds: List<&2, Nat>, +regs: List<&2, Nt.Wd>, +top: Nat
         regs, top, Re.Nums{ps, ls, Nil{}}, at_turn, U32.to_nat(most), Nil{}, linked, rounds, grows, Con{i, rs}, most,
         Bt.start.boot.run(regs, top, Re.Nums{ps, ls, Nil{}}, at_turn, U32.to_nat(most), Nil{}, linked, rounds, grows, Con{i, rs}, most,
           (hpl_turn, {==}), elen_regs, hrok, ht24, hmost_lt, lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen0,
-          +mb => hcd => Ss.boot.code.extract.go(Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n), ps, ls, linked, mb, elinked, hcd)),
+          +mb => hcd => Ss.boot.code.extract.go(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n, ps, ls, linked, mb, elinked, hcd)),
         +kb => _ => eoom => before.end(kb, k, start, most, Oc.Outcome.out_of_memory{}, eoom),
         +gs_b => +kb => +mb => _ => +s3_b => s2_b => sm1_b => sm2_b => r5_b => +hinv_b => hat_b =>
           +sb1_b = Ss.size_most.to.bound(mb, 1, most, hmost_lt, sm1_b)
