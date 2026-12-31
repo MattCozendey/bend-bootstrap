@@ -87,13 +87,13 @@ def Good(+n: U32, +vs: Xs(), +bs: Mm.Buffers) -> Data:
 def Good.of(i: Lp.Words, +vs: Xs(), +bs: Mm.Buffers) -> Data:
   Good(Gr.U(Lane(i)), vs, bs)
 
-def good.from(i: Lp.Words, j: Lg.Tops, +vs: Xs(), +bs: Mm.Buffers, h: Lg.Found(i, j, vs, bs), d: Lg.Done(i, vs, bs)) -> Good.of(i, vs, bs):
+def good.from(i: Lp.Words, j: Lg.Tops, +vs: Xs(), +bs: Mm.Buffers, h: Lg.Found(i, j, vs, bs), d: Lg.Done(i, 2, 0, vs, bs)) -> Good.of(i, vs, bs):
   match i j h d:
-    case Lp.W{+two, +l, +tn, +b, +p, +m, +jo, +se, +rd, +fc, +rp, +f, +r0, +p0, +r1, +p1, +r2, +p2, +r3, +p3, +r4, +p4, +r5, +p5, +r6, +p6, +r7, +p7, +v0, +v1, +v2, +v3, +v4, +v5, +v6, +v7, +w, +hd, +lf, +y, +t, +x, +o, +own, +bw, +e, +xs, +sa} Lg.Tops{+a, +o0, +o1, +wa, +ph} Tuple{Tuple{+en, Tuple{_, +ne}}, Tuple{Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+ru, _}}}}}}, _}, _}} Tuple{+ys, Tuple{+cs, Tuple{+go, Tuple{Tuple{+h1, Tuple{+h2, Tuple{+h3, Tuple{+h4, Tuple{+h5, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+h6, Tuple{+h7, _}}}}}}}}}}}}}}}}}}}}, Tuple{+lt, Tuple{+tp, Tuple{+ln, +sp}}}}}}}:
+    case Lp.W{+two, +l, +tn, +b, +p, +m, +jo, +se, +rd, +fc, +rp, +f, +r0, +p0, +r1, +p1, +r2, +p2, +r3, +p3, +r4, +p4, +r5, +p5, +r6, +p6, +r7, +p7, +v0, +v1, +v2, +v3, +v4, +v5, +v6, +v7, +w, +hd, +lf, +y, +t, +x, +o, +own, +bw, +e, +xs, +sa} Lg.Tops{+a, +o0, +o1, +wa, +ph} Tuple{Tuple{+en, Tuple{_, +ne}}, Tuple{Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+ru, _}}}}}}, _}, _}} Tuple{+ys, Tuple{+cs, Tuple{+go, Tuple{Tuple{+h1, Tuple{+h2, Tuple{+h3, Tuple{+h4, Tuple{+h5, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+h6, Tuple{+h7, _}}}}}}}}}}}}}}}}}}}}, Tuple{+lt, Tuple{+tp, Tuple{+ln, Tuple{+sp, _}}}}}}}}:
       (ys, (cs, ((go, ru), ((h1, (h2, (h3, (h4, (h5, (h6, (h7, Unit{}))))))), (lt, (tp, (Lp.many(vs, ys, en, ln), (ne, sp))))))))
 
 def good(+i: Lp.Words, +j: Lg.Tops, +vs: Xs(), +bs: Mm.Buffers, +h: Lg.Found(i, j, vs, bs)) -> Good.of(i, vs, bs):
-  good.from(i, j, vs, bs, h, Lg.passes(i, j, vs, bs, h))
+  good.from(i, j, vs, bs, h, Lg.passes(i, j, 2, 0, vs, bs, h, Lg.arrays(i, j)))
 
 # without turns
 def Rest(+n: U32, +vs: Xs(), +bs: Mm.Buffers) -> Data:
