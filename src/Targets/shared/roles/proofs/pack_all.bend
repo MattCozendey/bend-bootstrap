@@ -86,7 +86,7 @@ def packs.some(+j: Nat, +c: Nat, +b0: Nat, +m: T.Mem(), +n: T.Mem(), +z: T.Mem()
 
 # LEMMA: the message for the calls after this one is the one for all of them
 def packs.more(o: Maybe<&2, Ps.Block>, +y: Rt.Layout, +l: Gc.Lim, +max: Nat, +bn: B.Names, +t: U32, +x: Fl.Val, +pw: Nat, +rest: Ps.Calls(), +k: Nat, +ns: List<&2, Ro.Note>, +es: List<&2, Ro.Entry>, +j: Nat, +b0: Nat, +m: T.Mem(), +n: T.Mem(), +r0: Gc.Regs, +new: Lv.Spots(), +old: Lv.Spots(), +run: Nt.Res, +run2: Nt.Res,
-  +er: {run == run2 : Nt.Res}, made: Pl.Made(o, x, bn, j, b0, n), +kept: Ps.Kept(j, b0, m, n), +keeps: Ah.Keeps(m, new, old, n, new, old), h: Ps.Packs(y, l, max, bn, rest, Pl.K1(o, k), Con{Pl.Note1(o, t, k), ns}, Pl.Es1(o, k, es), Pl.J1(o, j), b0, n, r0, new, old, run2)) ->
+  +b1: Gc.Le(1n, b0), +er: {run == run2 : Nt.Res}, made: Pl.Made(o, x, bn, j, b0, n), +kept: Ps.Kept(j, b0, m, n), +keeps: Ps.Stays(Hp.Regs.free(y, r0), m, new, old, n), h: Ps.Packs(y, l, max, bn, rest, Pl.K1(o, k), Con{Pl.Note1(o, t, k), ns}, Pl.Es1(o, k, es), Pl.J1(o, j), b0, n, r0, new, old, run2)) ->
   Ps.Packs(y, l, max, bn, Con{Ps.Call{t, x, pw}, rest}, k, ns, es, j, b0, m, r0, new, old, run):
   match o made h:
     case None{} _ Inl{Tuple{+no, Tuple{+s, +e}}}:
@@ -95,14 +95,14 @@ def packs.more(o: Maybe<&2, Ps.Block>, +y: Rt.Layout, +l: Gc.Lim, +max: Nat, +bn
       Inl{(no, (s, Equal.trans(Nt.Res, run, run2, Nt.Res.ret{Nt.Status.memory(), s}, er, e)))}
     case None{} _ Inr{Tuple{+os, Tuple{+i, Tuple{+end, Tuple{+z, Tuple{+pz, Tuple{+e, Tuple{+says, Tuple{+live, Tuple{+bl, Tuple{+lj, Tuple{+kept2, +keeps2}}}}}}}}}}}}:
       Inr{(Con{None{}, os}, (i, (end, (z, (pz, ((%Equal.sym(Nt.Res, run, run2, er) : {_ == Nt.Res.ret{Nt.Status.more(), R.St(Nt.Wds.set(z, 0n, Sb.Slot(Ro.Tell.bytes(Ps.Tell(rest, os, k, Con{Ro.Note.none{t}, ns}, es)), pz)), Hp.Regs.ended(r0, end), i)} : Nt.Res}; e),
-        (says, (live, (bl, (lj, (kept.trans(j, b0, m, n, z, kept, kept2), Ah.keeps.trans(m, new, old, n, new, old, z, new, old, keeps, keeps2))))))))))))}
+        (says, (live, (bl, (lj, (kept.trans(j, b0, m, n, z, kept, kept2), Ps.stays.trans(Hp.Regs.free(y, r0), m, new, old, n, z, keeps, keeps2))))))))))))}
     case Some{Ps.Block{+p, +bs}} Tuple{Tuple{+wd, +ibs}, +eb} Inr{Tuple{+os, Tuple{+i, Tuple{+end, Tuple{+z, Tuple{+pz, Tuple{+e, Tuple{+says, Tuple{+live, Tuple{+bl, Tuple{+lj, Tuple{+kept2, +keeps2}}}}}}}}}}}}:
       +c = Nt.Byte.words(By.len(bs))
       +la = {(%K.add.assoc(c, j, b0) : Gc.Le(_, end); lj) : Gc.Le(Nat.add(c, Nat.add(j, b0)), end)}
       +lp = {(%eb : Gc.Le(Nat.add(c, _), end); la) : Gc.Le(Nat.add(c, p), end)}
       +two = {packs.some(j, c, b0, m, n, z, kept, kept.cut(j, c, b0, n, z, (%K.add.comm(c, j) : Ps.Kept(_, b0, n, z); kept2))) : Gc.And(Ps.Kept(j, b0, m, z), Ps.Kept(c, Nat.add(j, b0), n, z))}
       Inr{(Con{Some{Ps.Block{p, bs}}, os}, (i, (end, (z, (pz, ((%Equal.sym(Nt.Res, run, run2, er) : {_ == Nt.Res.ret{Nt.Status.more(), R.St(Nt.Wds.set(z, 0n, Sb.Slot(Ro.Tell.bytes(Ps.Tell(rest, os, 1n+k, Con{Ro.Note.ready{t, U32.from_nat(k)}, ns}, List.append(&2, Ro.Entry, es, [Ps.Entry(p, bs, k)]))), pz)), Hp.Regs.ended(r0, end), i)} : Nt.Res}; e),
-        (says, (live, ((((Equal.trans(T.Mem(), Hp.Mem.words(c, z, p), Hp.Mem.words(c, n, p), Nt.Bytes.words(bs), (%eb : Ps.Kept(c, _, n, z); L.snd(Ps.Kept(j, b0, m, z), Ps.Kept(c, Nat.add(j, b0), n, z), two)), wd), Sa.in.of(p, By.len(bs), end, lp)), ibs), bl), (K.le.trans(Nat.add(j, b0), Nat.add(c, Nat.add(j, b0)), end, L.le.up(c, Nat.add(j, b0)), la), (L.fst(Ps.Kept(j, b0, m, z), Ps.Kept(c, Nat.add(j, b0), n, z), two), Ah.keeps.trans(m, new, old, n, new, old, z, new, old, keeps, keeps2))))))))))))}
+        (says, (live, ((((Equal.trans(T.Mem(), Hp.Mem.words(c, Nt.Wds.set(z, 0n, Sb.Slot(Ro.Tell.bytes(Ps.Tell(rest, os, 1n+k, Con{Ro.Note.ready{t, U32.from_nat(k)}, ns}, List.append(&2, Ro.Entry, es, [Ps.Entry(p, bs, k)]))), pz)), p), Hp.Mem.words(c, z, p), Nt.Bytes.words(bs), Me.words.high(c, z, 0n, Sb.Slot(Ro.Tell.bytes(Ps.Tell(rest, os, 1n+k, Con{Ro.Note.ready{t, U32.from_nat(k)}, ns}, List.append(&2, Ro.Entry, es, [Ps.Entry(p, bs, k)]))), pz), p, K.le.trans(1n, b0, p, b1, (%eb : Gc.Le(b0, _); L.le.up(j, b0)))), Equal.trans(T.Mem(), Hp.Mem.words(c, z, p), Hp.Mem.words(c, n, p), Nt.Bytes.words(bs), (%eb : Ps.Kept(c, _, n, z); L.snd(Ps.Kept(j, b0, m, z), Ps.Kept(c, Nat.add(j, b0), n, z), two)), wd)), Sa.in.of(p, By.len(bs), end, lp)), ibs), bl), (K.le.trans(Nat.add(j, b0), Nat.add(c, Nat.add(j, b0)), end, L.le.up(c, Nat.add(j, b0)), la), (L.fst(Ps.Kept(j, b0, m, z), Ps.Kept(c, Nat.add(j, b0), n, z), two), Ps.stays.trans(Hp.Regs.free(y, r0), m, new, old, n, z, keeps, keeps2))))))))))))}
 
 # The induction
 # -------------
@@ -179,7 +179,7 @@ def step.of(ds: Ps.Calls(), h: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +l:
 def loop(ds: Ps.Calls(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b: Nat, +fs: R.Funs(), +nm: Nm.Names, +o: Nt.Ins, +linked: Gc.Funs.in(Bl.Block.funs(Wk.Code.block(b), nm, o), fs), +nf: Ns.Names.fine(nm), +us: List<&2, B.Func>, +b0: Nat, +new: Lv.Spots(), +old: Lv.Spots(), +r0: Gc.Regs, +fit: Gc.Regs.fit(y, r0, new, old),
   +fp: {Nt.Fun.find(fs, Nt.Fn.rt{Wk.Code.pack(b)}) == Some{Wk.Fun.pack(b)} : Maybe<&2, Nt.Fun>}, +fe: Sb.Has.ensure(y, fs), +ft: {Nt.Fun.find(fs, Nt.Fn.rt{Ms.Code.tell(Wk.Code.tell(b))}) == Some{Ms.Fun.tell(Wk.Code.tell(b), Wk.Code.codec(b))} : Maybe<&2, Nt.Fun>},
   +fz: {Nt.Fun.find(fs, Nt.Fn.rt{Ms.Code.size(Wk.Code.tell(b))}) == Some{Ms.Fun.size(Wk.Code.tell(b))} : Maybe<&2, Nt.Fun>}, +ff: {Nt.Fun.find(fs, Nt.Fn.rt{Ms.Code.fields(Wk.Code.tell(b))}) == Some{Ms.Fun.fields(Wk.Code.tell(b), Wk.Code.codec(b))} : Maybe<&2, Nt.Fun>}, +fw: Mf.Writes(Wk.Code.codec(b), fs),
-  +kk: Nat, +k1: Gc.Le(2n+max, kk), +k2: Gc.Le(S.Steps(Pw.V(), nm), kk), +k3: Gc.Le(Nat.add(Pe.Fields(), 7n), kk), +ns: List<&2, Ro.Note>, +es: List<&2, Ro.Entry>, +k: Nat, +j: Nat, +mid: Nat, +m: T.Mem(), +run: Nt.Res, s: Next(ds, y, l, max, Pr.Bn(nm, us), b, fs, b0, new, old, r0, kk, ns, es, k, j, mid, m, run)) -> Ps.Packs(y, l, max, Pr.Bn(nm, us), ds, k, ns, es, j, b0, m, r0, new, old, run):
+  +kk: Nat, +k1: Gc.Le(2n+max, kk), +k2: Gc.Le(S.Steps(Pw.V(), nm), kk), +b1: Gc.Le(1n, b0), +k3: Gc.Le(Nat.add(Pe.Fields(), 7n), kk), +ns: List<&2, Ro.Note>, +es: List<&2, Ro.Entry>, +k: Nat, +j: Nat, +mid: Nat, +m: T.Mem(), +run: Nt.Res, s: Next(ds, y, l, max, Pr.Bn(nm, us), b, fs, b0, new, old, r0, kk, ns, es, k, j, mid, m, run)) -> Ps.Packs(y, l, max, Pr.Bn(nm, us), ds, k, ns, es, j, b0, m, r0, new, old, run):
   match ds s:
     case Nil{} s:
       s
@@ -187,6 +187,6 @@ def loop(ds: Ps.Calls(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +m
       Inl{no}
     case Con{Ps.Call{+t, +x, +pw}, +rest} Inr{Tuple{+o1, Tuple{+i, Tuple{+end, Tuple{+n, Tuple{+w, Tuple{+h, Tuple{+e, Tuple{+p, Tuple{+er, Tuple{+inv, Tuple{+made, Tuple{+kept, +keeps}}}}}}}}}}}}}:
       +run2 = Pp.Pack(b, Nat.add(Pi.Cost(rest, 1n), 1n+kk), w, h, e, p, mid, Pl.K1(o1, k), n, Hp.Regs.ended(r0, end), i, fs)
-      packs.more(o1, y, l, max, Pr.Bn(nm, us), t, x, pw, rest, k, ns, es, j, b0, m, n, r0, new, old, run, run2, er, made, kept, keeps,
-        loop(rest, y, fine, l, max, b, fs, nm, o, linked, nf, us, b0, new, old, r0, fit, fp, fe, ft, fz, ff, fw, kk, k1, k2, k3, Con{Pl.Note1(o1, t, k), ns}, Pl.Es1(o1, k, es), Pl.K1(o1, k), Pl.J1(o1, j), mid, n, run2,
+      packs.more(o1, y, l, max, Pr.Bn(nm, us), t, x, pw, rest, k, ns, es, j, b0, m, n, r0, new, old, run, run2, b1, er, made, kept, keeps,
+        loop(rest, y, fine, l, max, b, fs, nm, o, linked, nf, us, b0, new, old, r0, fit, fp, fe, ft, fz, ff, fw, kk, k1, k2, b1, k3, Con{Pl.Note1(o1, t, k), ns}, Pl.Es1(o1, k, es), Pl.K1(o1, k), Pl.J1(o1, j), mid, n, run2,
           step.of(rest, h, y, fine, l, max, b, fs, nm, o, linked, nf, us, b0, new, old, r0, fit, fp, fe, ft, fz, ff, fw, kk, k1, k2, k3, Con{Pl.Note1(o1, t, k), ns}, Pl.Es1(o1, k, es), Pl.K1(o1, k), Pl.J1(o1, j), e, p, mid, w, n, end, i, inv)))
