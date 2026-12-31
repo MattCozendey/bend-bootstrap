@@ -29,10 +29,10 @@ def Then(-A: Data, m: Maybe<&2, A>, f: A -> Data) -> Data:
     case Some{x}:
       f(x)
 
-def When(b: Bool, +P: Data) -> Data:
+def When(b: Bool, f: Unit -> Data) -> Data:
   match b:
     case True{}:
-      P
+      f(Unit{})
     case False{}:
       Unit
 
@@ -47,7 +47,7 @@ def Fine(k: Nat, +t: Sh.Exp, +b: Sh.Code, +n: U32, +vs: List<&2, U32>, +m: Mm.Bu
     case 0n:
       Then(U32, Me.Exp.eval(t, n, vs, m), _ => Unit)
     case 1n+p:
-      Then(U32, Me.Exp.eval(t, n, vs, m), x => When(U32.is_ne(x, 0), Then(Me.St, Me.Code.run(b, n, 0, 0, vs, m), s => After(s, ws => ds => Fine(p, t, b, n, ws, ds)))))
+      Then(U32, Me.Exp.eval(t, n, vs, m), x => When(U32.is_ne(x, 0), _ => Then(Me.St, Me.Code.run(b, n, 0, 0, vs, m), s => After(s, ws => ds => Fine(p, t, b, n, ws, ds)))))
 
 # the first code, the test and a pass of the lane machine
 def Start() -> Sh.Code:
