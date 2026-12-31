@@ -197,3 +197,56 @@ def with.shown(+p: Nat, +start: U32, +size: Nat, +vs: List<&2, U32>, +bs: Mm.Buf
   gone(x, p, start, size, vs, bs, q0, two, a, b, es, id, gs, rs, u, v, k0, s0, lim, old, end, next, n, ms, qg, ks, m, notes, ss, fz, hb, vw,
     Bp.returning.at(p, two, a, b, 1n+Bw.Len(es), rs, x, ps, n, y, top, u, vs, v, qg, fq, pg, le, ground(n, v, s0, lim, b, old, end, next, qg, fq, pg, le, idl), t, sl, pk, fo, li, link.place(two, a, v, l1), place.in(y, m0, shown, notes, ss, bs, v, qg, fq, pg, e1, two, a, real, nh), place.apart(y, m0, shown, notes, ss, s0, lim, b, old, r, ly, two, a, of, fine, nh), h4, l8, en),
     hon, fq, pg, le, h64, l8, ek, ls, idl, Bs.seen(y, n, ms, two, es, id, gs, m0, m, js, ks, notes, ss, s0, lim, b, old, r, ly, bs, v, u, w, qg, wd, deep, fq, pg, l4, e1, of, fine, real, ct, hi, sm, wa, hw, ew, fl, wt))
+
+def Rg(+hp: Nat, +l: Nat, +from: Nt.Wd, +to: Nt.Wd, +top2: Nat, +full: Nat, +end: Nat, +next: Nt.Wd) -> Gc.Regs:
+  Gc.Regs{hp, l, from, to, top2, full, end, next}
+
+# the cells of the state, with the shown ones in two parts
+def Cells3(+y: Rt.Layout, +n: Lr.Nums, +ms: Lw.Marks(), +bs: Mm.Buffers, +m0: H.Mem(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +shown: H.Spots()) -> Data:
+  Gc.And(S.Cells.fine(y, S.Cells{m0, shown, notes, ss}), Gc.And(Nw.Cells.real(y, bs, S.Cells{m0, shown, notes, ss}), Se.Cells.told(n, ms, bs, S.Cells{m0, shown, notes, ss})))
+
+def c.fine(+y: Rt.Layout, +n: Lr.Nums, +ms: Lw.Marks(), +bs: Mm.Buffers, +m0: H.Mem(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +shown: H.Spots(), h: Cells3(y, n, ms, bs, m0, notes, ss, shown)) -> S.Cells.fine(y, S.Cells{m0, shown, notes, ss}):
+  (x, _) = h
+  x
+
+def c.real(+y: Rt.Layout, +n: Lr.Nums, +ms: Lw.Marks(), +bs: Mm.Buffers, +m0: H.Mem(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +shown: H.Spots(), h: Cells3(y, n, ms, bs, m0, notes, ss, shown)) -> Nw.Cells.real(y, bs, S.Cells{m0, shown, notes, ss}):
+  (_, (x, _)) = h
+  x
+
+def c.told(+y: Rt.Layout, +n: Lr.Nums, +ms: Lw.Marks(), +bs: Mm.Buffers, +m0: H.Mem(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +shown: H.Spots(), h: Cells3(y, n, ms, bs, m0, notes, ss, shown)) -> Se.Cells.told(n, ms, bs, S.Cells{m0, shown, notes, ss}):
+  (_, (_, x)) = h
+  x
+
+def list.at(+two: Nat, +a: Nat, +b: Nat, +u: Mm.Buffers, +v: Mm.Buffers, h: S.Words.both(16n, u, 1, Nat.double(Nat.add(1n+b, 0n)), v, 1, Nat.add(Nat.double(Nat.add(a, two)), 16n))) -> Bp.Listed(two, a, b, u, v):
+  %K.add.zero(1n+b) : S.Words.both(16n, u, 1, Nat.double(_), v, 1, Nat.add(Nat.double(Nat.add(a, two)), 16n))
+  h
+
+def watch.at(+b: Nat, +xs: List<&2, S.Frames()>, +m: H.Mem(), +ks: H.Spots(), +wd: Nt.Wd, +deep: Nat, h: Nw.Watched.at(xs, m, Bm.Empty.lay(), ks, Nat.add(1n+b, 0n), wd, deep)) -> Nw.Watched.at(xs, m, Bm.Empty.lay(), ks, 1n+b, wd, deep):
+  %K.add.zero(1n+b) : Nw.Watched.at(xs, m, Bm.Empty.lay(), ks, _, wd, deep)
+  h
+
+def with.parts(+p: Nat, +start: U32, +size: Nat, +vs: List<&2, U32>, +bs: Mm.Buffers, +q0: U32, +ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +es: List<&2, S.Entry>, +gs: S.Frames(), +id: Nat, +m0: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s0: Nat, +lim: Nat, +b: Nat, +old: Nat, +hp: Nat, +l: Nat, +from: Nt.Wd, +to: Nt.Wd, +top2: Nat, +full: Nat, +ly: S.Lay, +v: Mm.Buffers, +k0: Nat, +end: Nat, +next: Nt.Wd, +qg: Nat, +a: Nat, +x: S.Cpu, +u: Mm.Buffers, +m: H.Mem(), +ks: H.Spots(), +rs: U32, +w: Mm.Buffers, +wd: Nt.Wd, +deep: Nat,
+  +fz: Sc.Yes(N.fits(Nu.n32(), size)), +hb: Sc.Based(vs, start), +vw: Sc.View(v, bs, start, size), +t: Bp.Turned(two, vs), +hon: S.Vars.has(vs, G.On(), 1), +sl: Po.Slice(two, v), +h4: {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}, +en: Ro.Ends(p, two), +fq: Wa.Fits16(qg), +pg: Wa.Pages(v, qg), +le: Nl.Long(b, qg), +h64: Gc.Le(64n, b), +e1: Sc.Buffer.same(v, bs, 1),
+  +ek: {Cd.Low8(k0) == Cc.Slack8() : U32}, +ls: Cc.Lows(k0, s0, lim, Nat.add(960n, b), old, end), +idl: Cc.Idle(n, v, s0, lim, Nat.add(960n, b), old, end, next), +of: A.Of(ss, 0n, S.Space{s0, lim, Nat.add(960n, b), old, Rg(hp, l, from, to, top2, full, end, next), ly}), +c3: Cells3(y, n, ms, bs, m0, notes, ss, shown),
+  h: Parts(ps, n, y, top, two, ms, es, gs, id, S.Cells{m0, shown, notes, ss}, S.Space{s0, lim, Nat.add(960n, b), old, Rg(hp, l, from, to, top2, full, end, next), ly}, v, a, x, u, m, ks, rs, w, wd, deep), +mi: Gc.And(Sc.Buffer.same(w, u, 1), Se.Words.told(1n, n, ms, m, v, 1n))) ->
+  Gone(p, start, size, vs, bs, q0, x, es, id, gs, n, ms, two, b, rs, u, v, qg, ks, m, notes, ss, Tb.Space(k0, s0, lim, b, old, end, next)):
+  (((+l1, +nh), (+pk, +fo)), ((+li, +hi), ((+l8, +wa), (((+js, +es2), +sm), (+hw, +wt))))) = h
+  (+ew, +fl) = mi
+  +c4 = {(%es2 : Cells3(y, n, ms, bs, m0, notes, ss, _); c3) : Cells3(y, n, ms, bs, m0, notes, ss, List.append(&2, Gc.Spot, js, ks))}
+  with.shown(p, start, size, vs, bs, q0, ps, n, y, top, two, ms, es, gs, id, m0, js, ks, notes, ss, s0, lim, b, old, Rg(hp, l, from, to, top2, full, end, next), ly, v, a, x, u, m, rs, w, wd, deep, k0, end, next, qg, fz, hb, vw, t, hon, sl, h4, en, fq, pg, le, h64, e1, ek, ls, idl, of, c.fine(y, n, ms, bs, m0, notes, ss, List.append(&2, Gc.Spot, js, ks), c4), c.real(y, n, ms, bs, m0, notes, ss, List.append(&2, Gc.Spot, js, ks), c4), c.told(y, n, ms, bs, m0, notes, ss, List.append(&2, Gc.Spot, js, ks), c4), sm, l1, nh, pk, fo, list.at(two, a, b, u, v, li), hi, l8, wa, hw, ew, fl, watch.at(b, Bw.Frames(es, gs), m, ks, wd, deep, wt))
+
+def with.found(+p: Nat, +start: U32, +size: Nat, +vs: List<&2, U32>, +bs: Mm.Buffers, +q0: U32, +ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +es: List<&2, S.Entry>, +gs: S.Frames(), +id: Nat, +m0: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s0: Nat, +lim: Nat, +b: Nat, +old: Nat, +hp: Nat, +l: Nat, +from: Nt.Wd, +to: Nt.Wd, +top2: Nat, +full: Nat, +ly: S.Lay, +v: Mm.Buffers, +k0: Nat, +end: Nat, +next: Nt.Wd, +qg: Nat,
+  +fz: Sc.Yes(N.fits(Nu.n32(), size)), +hb: Sc.Based(vs, start), +vw: Sc.View(v, bs, start, size), +t: Bp.Turned(two, vs), +hon: S.Vars.has(vs, G.On(), 1), +sl: Po.Slice(two, v), +h4: {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}, +en: Ro.Ends(p, two), +fq: Wa.Fits16(qg), +pg: Wa.Pages(v, qg), +le: Nl.Long(b, qg), +h64: Gc.Le(64n, b), +e1: Sc.Buffer.same(v, bs, 1),
+  +ek: {Cd.Low8(k0) == Cc.Slack8() : U32}, +ls: Cc.Lows(k0, s0, lim, Nat.add(960n, b), old, end), +idl: Cc.Idle(n, v, s0, lim, Nat.add(960n, b), old, end, next), +of: A.Of(ss, 0n, S.Space{s0, lim, Nat.add(960n, b), old, Rg(hp, l, from, to, top2, full, end, next), ly}), +c3: Cells3(y, n, ms, bs, m0, notes, ss, shown),
+  mi: Missing(ps, n, y, top, two, ms, es, gs, id, S.Cells{m0, shown, notes, ss}, S.Space{s0, lim, Nat.add(960n, b), old, Rg(hp, l, from, to, top2, full, end, next), ly}, v), h: Found(ps, n, y, top, two, ms, es, gs, id, S.Cells{m0, shown, notes, ss}, S.Space{s0, lim, Nat.add(960n, b), old, Rg(hp, l, from, to, top2, full, end, next), ly}, v)) -> Backed(p, start, size, vs, bs, q0, es, id, gs, n, ms, two, b, v, qg, notes, ss, Tb.Space(k0, s0, lim, b, old, end, next)):
+  match h:
+    case Tuple{+a, Tuple{+x, Tuple{+u, Tuple{+m, Tuple{+ks, Tuple{+rs, Tuple{+w, Tuple{+wd, Tuple{+deep, +g}}}}}}}}}:
+      (x, (rs, (u, (ks, (m, with.parts(p, start, size, vs, bs, q0, ps, n, y, top, two, ms, es, gs, id, m0, shown, notes, ss, s0, lim, b, old, hp, l, from, to, top2, full, ly, v, k0, end, next, qg, a, x, u, m, ks, rs, w, wd, deep, fz, hb, vw, t, hon, sl, h4, en, fq, pg, le, h64, e1, ek, ls, idl, of, c3, g, mi(a)(x)(u)(m)(ks)(rs)(w)(wd)(deep)(g)))))))
+
+# LEMMA. The first lane is away from its place, and the state says what lies there: 1 + p passes take it back, and then it waits at its call beside
+def backs(+p: Nat, +start: U32, +size: Nat, +vs: List<&2, U32>, +bs: Mm.Buffers, +q0: U32, +ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +es: List<&2, S.Entry>, +be: Nc.Beside, +fs: S.Frames(), +said: List<&2, Nat>, +id: Nat, +m0: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s0: Nat, +lim: Nat, +b: Nat, +old: Nat, +hp: Nat, +l: Nat, +from: Nt.Wd, +to: Nt.Wd, +top2: Nat, +full: Nat, +ly: S.Lay, +v: Mm.Buffers, +k0: Nat, +end: Nat, +next: Nt.Wd, +qg: Nat,
+  +fz: Sc.Yes(N.fits(Nu.n32(), size)), +hb: Sc.Based(vs, start), +vw: Sc.View(v, bs, start, size), +t: Bp.Turned(two, vs), +hon: S.Vars.has(vs, G.On(), 1), +sl: Po.Slice(two, v), +h4: {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}, +en: Ro.Ends(p, two), +fq: Wa.Fits16(qg), +pg: Wa.Pages(v, qg), +le: Nl.Long(b, qg), +h64: Gc.Le(64n, b), +e1: Sc.Buffer.same(v, bs, 1),
+  +ek: {Cd.Low8(k0) == Cc.Slack8() : U32}, +ls: Cc.Lows(k0, s0, lim, Nat.add(960n, b), old, end), +idl: Cc.Idle(n, v, s0, lim, Nat.add(960n, b), old, end, next), +of: A.Of(ss, 0n, S.Space{s0, lim, Nat.add(960n, b), old, Rg(hp, l, from, to, top2, full, end, next), ly}), +c3: Cells3(y, n, ms, bs, m0, notes, ss, shown),
+  mi: Missing(ps, n, y, top, two, ms, es, Nc.Beside.frames(be, fs), id, S.Cells{m0, shown, notes, ss}, S.Space{s0, lim, Nat.add(960n, b), old, Rg(hp, l, from, to, top2, full, end, next), ly}, v), h: Nw.Root.parks(Nw.Prog{ps, n, y, top, two, ms}, es, be, fs, id, said, S.Cells{m0, shown, notes, ss}, S.Space{s0, lim, Nat.add(960n, b), old, Rg(hp, l, from, to, top2, full, end, next), ly}, v)) ->
+  Backed(p, start, size, vs, bs, q0, es, id, Nc.Beside.frames(be, fs), n, ms, two, b, v, qg, notes, ss, Tb.Space(k0, s0, lim, b, old, end, next)):
+  with.found(p, start, size, vs, bs, q0, ps, n, y, top, two, ms, es, Nc.Beside.frames(be, fs), id, m0, shown, notes, ss, s0, lim, b, old, hp, l, from, to, top2, full, ly, v, k0, end, next, qg, fz, hb, vw, t, hon, sl, h4, en, fq, pg, le, h64, e1, ek, ls, idl, of, c3, mi, parts(ps, n, y, top, two, ms, es, be, fs, id, said, m0, shown, notes, ss, S.Space{s0, lim, Nat.add(960n, b), old, Rg(hp, l, from, to, top2, full, end, next), ly}, v, h))

@@ -1,10 +1,11 @@
-STATE OF wip/lanesheap (track "lanesheap"), 31 December, 21:10 UTC. B = src/Targets/Spirv/Build/proofs, M = src/Targets/Spirv/Machine/proofs
+STATE OF wip/lanesheap (track "lanesheap"), 31 December, 21:20 UTC. B = src/Targets/Spirv/Build/proofs, M = src/Targets/Spirv/Machine/proofs
 GOAL. Laws of B/lanes_lane.bend: what one lane does in a dispatch on the GPU keeps the state of B/lanes_now.bend.
  Back.law                 the first lane takes back the place that it had parked, and then works on or is done
  Turn.law(Deed.parks{})   the turn in which the first lane parks its place, as another lane has the call that it waits for
  Turn.law(Deed.learns{})  the turn after which a lane walks down its stack once, to find its forks
 DONE, on base wip/lanesbase 2415c22c4 (own solver, small books, 0 refused, 0 unknown; the numbers are the defs found)
- back    B/lanes_back_whole `whole` 3513: from stage 11, 1 + p passes on the slice of the lane end in Home (slice and cells, B/lanes_place_slice) and in Waiting (the state at the call beside, B/lanes_waiting), for one and the same run.
+ back    B/lanes_back_from `backs` 4035: FROM N.Root.parks to the end of the way back (Backed): the join of all that follows.
+         B/lanes_back_whole `whole` 3513: from stage 11, 1 + p passes on the slice of the lane end in Home (slice and cells, B/lanes_place_slice) and in Waiting (the state at the call beside, B/lanes_waiting), for one and the same run.
          B/lanes_back_state `seen` 1209: the clauses of N.Root.parks, Cells.fine, Cells.real, Cells.told give the premise Seen of `whole`. B/lanes_back_place `returning`: they give Returning. B/lanes_back_idle `idle` 647: the registers, when the lane has
          work of its own (link 17 is 1 or 4). Parts: lanes_back_last, _clean, _top, _memory, _waits, _arrives. B/lanes_looks 907: the buffers of now have ALL words of a memory that says only what the lane may see. Of use to every track.
  parks   M/park_away `away`: Park and all passes of the way out, on words. B/lanes_place_slice `away` 2303: the passes behind that turn, on the slice.
@@ -14,12 +15,13 @@ DONE, on base wip/lanesbase 2415c22c4 (own solver, small books, 0 refused, 0 unk
 OPEN
  Back.law     `whole` with its premises from the state, then the jump that comes again. That jump, from Waiting (phase 5, Join 1), is packet's: gets and alone in B/lanes_beside_gets, B/lanes_beside_alone of wip/packet, being made general now.
               Then Saved (what the next state says). No state can be saved between the way back and that jump.
-              Named premises of `seen`: Buffer.same(w, u, 1) (the jump of Lane.jumps writes no cell); Words.told(1n, n, ms, m, v, 1n) (the word of the arrays of m is Wd.flat, so it is Unit). Both for lanescells, not asked yet.
+              Named premises (Missing in B/lanes_back_from): the jump of Lane.jumps writes no cell (Buffer.same(w, u, 1)); the word 1 of m is there (it is Wd.flat, then Unit). Told to lanescells.
+              `backs` also takes as premises: Idle and Lows, the sizes (Slice, Pages, Long, 64 <= b), Ends(p, two) (that such a p exists is not proven).
  parks        the turn itself on the slice (packet's Look and Beside), then `away`, then Over with N.Root.parks. e <= 8 there: Fc <= 8 always and Ent = Fc when a lane comes to Park (asked in 36 runs, not proven).
  learns       join with calls (wip/spirv), notes (wip/simoutput), pops (wip/simflow), last (wip/simsteps): each is asked to begin at J.Tracks with the list words free. simrow fc16189c1 has the clause Aged = 0 in L.Learns.
 NEXT
- 1. New file B/lanes_back_from.bend: take N.Root.parks apart (tuples in the order of the text), give `returning`, `seen` and the Idle clause (N.Root.idle, or lanes_back_idle when the lane has a task), and call `whole`.
- 2. When packet's files are there: its gets / alone on Waiting behind `whole`, and Goes of Back.law with M/pass_slice `lifted` for the passes.
+ 1. When packet's files are there: its gets / alone on Waiting behind `backs`, then Goes of Back.law: Gets of B/lanes_park_slice holds Sl.Went, which is the Passes of the law on the slice.
+ 2. The premises of `backs` from Backs(h, x) of B/lanes_lane.bend: Knows and Fits give the sizes, N.Root.idle gives Idle; that p exists for each two (M/park_round.bend, Ends).
  3. Turn.law(Deed.parks{}): begin at `away` of B/lanes_place_slice.bend; its premise Halfway is in M/park_away.bend (sent.of).
 TRAPS
  facbc8c6a put another text in place of B/lanes_told.bend; 7aa8dc99e repairs it. Never take the first alone. Before you make a file, look with git cat-file -e whether a branch has that name.
