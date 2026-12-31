@@ -753,9 +753,11 @@ def Nursery.put(a: Sh.Exp, c: Sh.Code) -> Sh.Code:
   Ma.Let(U0(), a, Ma.Put(0, K(Reg.start()), V(U0()), Ma.Put(0, K(16), V(U0()), Ma.Let(U0(), Ma.Add(V(U0()), Nursery.bytes()),
     Ma.Put(0, K(Reg.lim()), Ma.Sub(V(U0()), K(512)), Ma.Put(0, K(18), Ma.Sub(V(U0()), K(512)), c))))))
 
-# whether the memory has room for another nursery at the end of the old space, and for a copy of what it will hold
+# whether the memory has room for another nursery at the end of the old space, and for a copy of what it will hold. For the first lane a stop must have its memory after that too:
+# At.need says how much, as the dispatch began, and the old space may have grown since
 def Nursery.fits() -> Sh.Exp:
-  Pick(V(Me()), Ma.Lt(Ma.Add(Reg(24), Ma.Shl(Nursery.bytes(), 1)), Reg(28)), Ma.Lt(Ma.Add(M(K(At.need())), Ma.Shr(Nursery.bytes(), 15)), Reg(Pages.all())))
+  Pick(V(Me()), Ma.Lt(Ma.Add(Reg(24), Ma.Shl(Nursery.bytes(), 1)), Reg(28)),
+    Ma.And(Ma.Lt(Ma.Add(M(K(At.need())), Ma.Shr(Nursery.bytes(), 15)), Reg(Pages.all())), Ma.Lt(Ma.Add(Ma.Shr(Reg(24), 16), Ma.Shr(Nursery.bytes(), 15)), Reg(Pages.all()))))
 
 # whether from the address a on the nursery has less than a quarter of its room. a may be past its end, in the spare words
 def Cramped(a: Sh.Exp) -> Sh.Exp:

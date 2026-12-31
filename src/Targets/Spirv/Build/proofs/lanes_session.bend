@@ -197,18 +197,17 @@ def runs.at(+c: Rp.Source, +ds: List<&2, Nat>, +bs: Bodies(), +forks: Bool, +ms:
     env.of(c, ds, bs, forks, ms, m, valid, t24, o, d, Nu.labels.program(Lk2.All(bs, forks), ms, Lk2.Places(bs, forks), fit), hb), turn.block(Lk2.Nums(bs, forks, ms), m, Lk2.TurnAt(bs, forks), ht), h)
 
 def runs.of(+c: Rp.Source, +ds: List<&2, Nat>, +bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +rs: Md.Bytes(), +most: U32, +code: List<&2, U32>,
-  +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +t24: {N.fits(Nms.n24(), Lk2.Top(bs)) == True{} : Bool}, +valid: {Nt.Program.is_valid(Prog(c), ds) == True{} : Bool}, +o: Of(c, bs, forks, ms), +fits: Dp.CodeFits(code), +len: Ly.BodiesLen(bs),
-  h: Lk2.Starts(bs, forks, ms, U32.to_nat(most), Nil{}, code, rounds, grows, Con{i, rs}, most),
-  x: K.P2({code == Lo.Code(Lk2.Two(bs), Lk2.Linked(bs, forks)) : List<&2, U32>}, K.P2(Nu.DistinctKeys(Lk2.All(bs, forks)), {Lk.Labels.fit(Lk2.Labels(bs, forks)) == True{} : Bool}))) -> Runs(c, bs, forks, ms, code, nf, rounds, grows, i, rs, most):
-  (+e, (+d, +fit)) = x
+  +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +valid: {Nt.Program.is_valid(Prog(c), ds) == True{} : Bool}, +o: Of(c, bs, forks, ms), +len: Ly.BodiesLen(bs),
+  h: Lk2.Starts(bs, forks, ms, U32.to_nat(most), Nil{}, code, rounds, grows, Con{i, rs}, most), x: Lk2.Fits(bs, forks, code)) -> Runs(c, bs, forks, ms, code, nf, rounds, grows, i, rs, most):
+  ((+t24, +fits), (+e, (+d, +fit))) = x
   runs.at(c, ds, bs, forks, ms, nf, rounds, grows, i, rs, most, code, hm, t24, valid, o, d, fit, placed(bs, forks, ms, Sv.Spirv.first(code), len, d, (%e : De.Code(_, Sv.Spirv.first(code), 0); Dp.first.code(code, fits))), h)
 
 # LAW: the program that Program.code of ../group.bend makes of the bodies of a source, with or without forks, does on one lane what the source says in Native, or it has no memory for its start.
-# most: the pages that the host allows. t24 and fits: its frames and its code are not too long
+# most: the pages that the host allows
 def runs(+c: Rp.Source, +ds: List<&2, Nat>, +bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +rs: Md.Bytes(), +most: U32, +code: List<&2, U32>,
-  +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +t24: {N.fits(Nms.n24(), Lk2.Top(bs)) == True{} : Bool}, +valid: {Nt.Program.is_valid(Prog(c), ds) == True{} : Bool}, +o: Of(c, bs, forks, ms), +fits: Dp.CodeFits(code),
-  +e: {Bg.Program.code(bs, forks) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Runs(c, bs, forks, ms, code, nf, rounds, grows, i, rs, most):
+  +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +valid: {Nt.Program.is_valid(Prog(c), ds) == True{} : Bool}, +o: Of(c, bs, forks, ms),
+  +e: {Bg.Program.code(bs, forks, Lk2.Top(bs)) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Runs(c, bs, forks, ms, code, nf, rounds, grows, i, rs, most):
   +nn = Lk2.Nums(bs, forks, ms)
   +len = Fr.lens(Ly.Source.here(nn, c), bs, nn, o, Fr.source.full(c, nn))
-  runs.of(c, ds, bs, forks, ms, nf, rounds, grows, i, rs, most, code, hm, t24, valid, o, fits, len,
-    Lk2.starts(bs, forks, ms, U32.to_nat(most), Nil{}, code, rounds, grows, Con{i, rs}, most, hm, t24, len, fits, e), Lk2.code.is(bs, forks, code, e))
+  runs.of(c, ds, bs, forks, ms, nf, rounds, grows, i, rs, most, code, hm, valid, o, len,
+    Lk2.starts(bs, forks, ms, U32.to_nat(most), Nil{}, code, rounds, grows, Con{i, rs}, most, hm, len, e), Lk2.code.is(bs, forks, code, e))

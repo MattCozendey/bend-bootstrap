@@ -72,10 +72,34 @@ def code.is.of(+bs: Bodies(), +forks: Bool, +code: List<&2, U32>, h: Sigma<&2, &
   (+ws, (e, +f)) = h
   code.is.at(bs, forks, code, ws, f, Pk.bodies.code.ok(All(bs, forks), U32.from_nat(Top(bs)), ws, e))
 
-# LEMMA: the code is this, all functions have names of their own, and the labels have their room
-def code.is(+bs: Bodies(), +forks: Bool, +code: List<&2, U32>, e: {Bg.Program.code(bs, forks) == Some{code} : Maybe<&2, List<&2, U32>>}) ->
-  K.P2({code == Lo.Code(Two(bs), Linked(bs, forks)) : List<&2, U32>}, K.P2(Nu.DistinctKeys(All(bs, forks)), {Lk.Labels.fit(Labels(bs, forks)) == True{} : Bool})):
-  code.is.of(bs, forks, code, Op.map.some(List<&2, U32>, List<&2, U32>, ws => Bg.Code.skip(Bg.Code.head(ws)), Lk.Bodies.code(All(bs, forks), U32.from_nat(Top(bs))), code, e))
+# what Program.code asks of a program, and what it gives
+def Fits(+bs: Bodies(), +forks: Bool, +code: List<&2, U32>) -> Data:
+  K.P2(K.P2({N.fits(Nms.n24(), Top(bs)) == True{} : Bool}, Dp.CodeFits(code)),
+    K.P2({code == Lo.Code(Two(bs), Linked(bs, forks)) : List<&2, U32>}, K.P2(Nu.DistinctKeys(All(bs, forks)), {Lk.Labels.fit(Labels(bs, forks)) == True{} : Bool})))
+
+def code.in(+bs: Bodies(), +forks: Bool, +code: List<&2, U32>, +ws: List<&2, U32>, +lim: U32, +el: {lim == 1073725440 : U32}, +t24: {N.fits(Nms.n24(), Top(bs)) == True{} : Bool},
+  +e: {Lk.Bodies.code(All(bs, forks), U32.from_nat(Top(bs))) == Some{ws} : Maybe<&2, List<&2, U32>>},
+  h: K.P2({Nat.is_le(List.length(&2, U32, Bg.Code.skip(Bg.Code.head(ws))), U32.to_nat(lim)) == True{} : Bool}, {code == Bg.Code.skip(Bg.Code.head(ws)) : List<&2, U32>})) -> Fits(bs, forks, code):
+  (le, +x) = h
+  +y = Bg.Code.skip(Bg.Code.head(ws))
+  ((t24, (lim, (el, (%Equal.sym(List<&2, U32>, code, y, x) : {Nat.is_le(List.length(&2, U32, _), U32.to_nat(lim)) == True{} : Bool}; le)))), code.is.of(bs, forks, code, (ws, (e, Equal.sym(List<&2, U32>, code, y, x)))))
+
+def code.bind(+bs: Bodies(), +forks: Bool, +code: List<&2, U32>, +lim: U32, +el: {lim == 1073725440 : U32}, +t24: {N.fits(Nms.n24(), Top(bs)) == True{} : Bool},
+  h: Sigma<&2, &2, List<&2, U32>, ws => K.P2({Lk.Bodies.code(All(bs, forks), U32.from_nat(Top(bs))) == Some{ws} : Maybe<&2, List<&2, U32>>}, {Lk.Code.fit.in(Bg.Code.skip(Bg.Code.head(ws)), lim) == Some{code} : Maybe<&2, List<&2, U32>>})>) -> Fits(bs, forks, code):
+  (+ws, (+e, f)) = h
+  +y = Bg.Code.skip(Bg.Code.head(ws))
+  code.in(bs, forks, code, ws, lim, el, t24, e, Pk.pick.some.none(List<&2, U32>, Nat.is_le(List.length(&2, U32, y), U32.to_nat(lim)), y, code, f))
+
+def code.go(ok: Bool, +bs: Bodies(), +forks: Bool, +code: List<&2, U32>, +top: {Nat.is_le(Top(bs), U32.to_nat(16777215)) == ok : Bool}, e: {Bg.Program.code.go(ok, forks, bs, U32.from_nat(Top(bs))) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Fits(bs, forks, code):
+  match ok top e:
+    case False{} _ x: K.none.some(List<&2, U32>, Fits(bs, forks, code), code, x)
+    case True{} +t x:
+      code.bind(bs, forks, code, Lk.Code.limit(), {==}, Pk.top.fits24(Top(bs), 16777215, t),
+        Op.bind.some(List<&2, U32>, List<&2, U32>, Lk.Bodies.code(All(bs, forks), U32.from_nat(Top(bs))), ws => Lk.Code.fit.in(Bg.Code.skip(Bg.Code.head(ws)), Lk.Code.limit()), code, x))
+
+# LEMMA: the frames and the code fit, the code is this, all functions have names of their own, and the labels have their room
+def code.is(+bs: Bodies(), +forks: Bool, +code: List<&2, U32>, e: {Bg.Program.code(bs, forks, Top(bs)) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Fits(bs, forks, code):
+  code.go(Nat.is_le(Top(bs), U32.to_nat(16777215)), bs, forks, code, {==}, e)
 
 # LEMMA: each function is at its place
 def len.out(o: Cd.Out, +f: Nt.Fn, +rest: Bodies(), h: Ly.BodiesLen(rest)) -> Ly.BodiesLen(Con{Cd.Out.body(o, f, 0n), rest}):
@@ -145,7 +169,7 @@ def boot.at(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +m: Mm.Buffers, len: L
   %Equal.sym(List<&2, Cd.Word32>, Re.Body.here(Nums(bs, forks, ms), Ly.Body.ws(Boot(Top(bs), forks))), Ly.Body.ws(Boot(Top(bs), forks)), boot.plain(forks, Pages(Top(bs)), Bg.Slices.pages(U32.from_nat(Top(bs))), Nums(bs, forks, ms))) : De.Code(De.Link.words(_, Nums(bs, forks, ms), Nil{}), m, 88)
   K.p2.fst(De.Code(De.Link.words(Ly.Body.ws(Boot(Top(bs), forks)), Nums(bs, forks, Nil{}), Nil{}), m, 88), Rest(bs, forks, m), rest.of(Boot(Top(bs), forks), Turn(), bs, Nums(bs, forks, Nil{}), m, placed(bs, forks, m, len, d, h)))
 
-# LAW: the program that the compiler for lanes links from the functions bs. When its frames and its code fit, it is out of memory in 91 steps, or it comes to its first turn as Started of ./lanes_boot.bend says.
+# LAW: the program that the compiler for lanes links from the functions bs. It is out of memory in 91 steps, or it comes to its first turn as Started of ./lanes_boot.bend says.
 # ms: any marks of forks. That the number of pages of the slices is not past 32 bits is not said here: from frames of 1048572 locals on it is
 def Starts(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: List<&2, Bool>, +code: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32) -> Data:
   K.P2(K.P2(Rest(bs, forks, Sv.Spirv.first(code)), Re.Place.at(Nums(bs, forks, ms), Lk.Fn.turn(), TurnAt(bs, forks))),
@@ -179,6 +203,11 @@ def starts.of(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: Lis
   (+e, (+d, _)) = h
   starts.fits(bs, forks, ms, max, oks, code, rounds, grows, ins, most, hm, t24, len, d, e, (%e : Dp.CodeFits(_); fits))
 
+def starts.in(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: List<&2, Bool>, +code: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32, +hm: {U32.is_lt(most, 65536) == True{} : Bool},
+  +len: Ly.BodiesLen(bs), h: Fits(bs, forks, code)) -> Starts(bs, forks, ms, max, oks, code, rounds, grows, ins, most):
+  ((+t24, +fits), x) = h
+  starts.of(bs, forks, ms, max, oks, code, rounds, grows, ins, most, hm, t24, len, fits, x)
+
 def starts(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: List<&2, Bool>, +code: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32, +hm: {U32.is_lt(most, 65536) == True{} : Bool},
-  +t24: {N.fits(Nms.n24(), Top(bs)) == True{} : Bool}, +len: Ly.BodiesLen(bs), +fits: Dp.CodeFits(code), +e: {Bg.Program.code(bs, forks) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Starts(bs, forks, ms, max, oks, code, rounds, grows, ins, most):
-  starts.of(bs, forks, ms, max, oks, code, rounds, grows, ins, most, hm, t24, len, fits, code.is(bs, forks, code, e))
+  +len: Ly.BodiesLen(bs), +e: {Bg.Program.code(bs, forks, Top(bs)) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Starts(bs, forks, ms, max, oks, code, rounds, grows, ins, most):
+  starts.in(bs, forks, ms, max, oks, code, rounds, grows, ins, most, hm, len, code.is(bs, forks, code, e))

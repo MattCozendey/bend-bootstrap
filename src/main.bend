@@ -127,6 +127,7 @@ import ./Targets/Pair/proofs/link/told_pair.bend as PairToldPairProof
 import ./Targets/Pair/proofs/link/pair_p_first.bend as PairFirstProof
 import ./Targets/Pair/proofs/link/pair_p_launch.bend as PairLaunchProof
 import ./Targets/Pair/proofs/link/pair_sight.bend as PairSightProof
+import ./Targets/Pair/proofs/link/pair_told_sight.bend as PairToldSightProof
 import ./Targets/Pair/proofs/link/pair_bound.bend as PairBoundProof
 import ./Targets/Pair/proofs/link/says.bend as PairSaysProof
 import ./Targets/Pair/proofs/link/says_room.bend as PairRoomProof
@@ -468,6 +469,7 @@ import ./Targets/shared/roles/proofs/main_here.bend as RolesMainHere
 import ./Targets/Spirv/Build/proofs/lanes_back.bend as SpirvLanesBack
 import ./Targets/Spirv/Build/proofs/lanes_popped.bend as SpirvLanesPopped
 import ./Targets/Spirv/Build/proofs/lanes_beside.bend as LanesBeside
+import ./Targets/Spirv/Build/proofs/lanes_x2_right.bend as SpirvLanesRight
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)

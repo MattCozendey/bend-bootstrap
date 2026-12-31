@@ -31,7 +31,6 @@ import ./told_names.bend as Na
 import ./told_small.bend as Sm
 import ./told_stand.bend as Sd
 import ./told_mid.bend as Mi
-import ./told_free.bend as Tf
 import ./told_pair.bend as Tp
 import ./pair_state.bend as Ps
 import ./pair_parts.bend as Pp
@@ -272,6 +271,8 @@ def said(+ss: List<&2, Ro.Say<T.Bytes()>>, +l: L.Link, +h: Pp.Heap(), +ns: Bo.Na
 
 # The message of a role
 # ---------------------
+#
+# Its law is in pair_told_sight.bend. Here: what role one did not look at yet
 
 def looks.parts(x: Ne.Parts<T.Bytes()>, +l: L.Link, +w: L.Who, +ns: Nn.Notes(), +last: Ro.Last, +q: Maybe<&2, L.Body>, h: Lk.Looks(L.Who.one{}, l)) -> Lk.Looks(L.Who.one{}, Sm.Now.link(Tl.now.parts(x, l, w, ns, last, q))):
   match x:
@@ -292,48 +293,3 @@ def out.is(x: Tl.Now) -> {Sm.Now.link(x) == Pp.Now.l(Tp.out(x)) : L.Link}:
   match x:
     case Tl.Now{_, _}:
       {==}
-
-def marks.one(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +m: Tl.Message, -N: (Ro.Talk -> Type), +hr: {I.s.runs(R.Fix.l0(f), L.Who.one{}) == True{} : Bool}, +fr: Tl.Room(Tl.now(m, R.Fix.l0(f), L.Who.one{}, Sl.heap(f))), h: Tl.Right(m, R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), a, N), +mk: Ma.Marks(L.Who.one{}, R.Fix.l0(f)),
-  g: Sl.Stands(f) & Tk.Tokens(R.Fix.r(f), R.Fix.l0(f), R.Fix.d(f)) & Mi.Before(f, a, b) & Ps.Owes(f, a, L.Link.ask(R.Fix.l0(f)))) -> Tf.Marked(L.Who.one{}, Tl.now(m, R.Fix.l0(f), L.Who.one{}, Sl.heap(f))):
-  match g:
-    case Tuple{st, g1}:
-      Tf.one(f, L.Who.one{}, mk, a, b, m, N, g1, Sd.of.runs(f, L.Who.one{}, hr, st), fr, h)
-
-def marks.two(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +m: Tl.Message, -N: (Ro.Talk -> Type), +hr: {I.s.runs(R.Fix.l0(f), L.Who.two{}) == True{} : Bool}, +fr: Tl.Room(Tl.now(m, R.Fix.l0(f), L.Who.two{}, Sl.heap(f))), h: Tl.Right(m, R.Fix.r(f), False{}, R.Fix.ns(f), b, N), +mk: Ma.Marks(L.Who.one{}, R.Fix.l0(f)),
-  g: Sl.Stands(f) & Tk.Tokens(R.Fix.r(f), R.Fix.l0(f), R.Fix.d(f)) & Mi.Before(f, a, b) & Ps.Owes(f, a, L.Link.ask(R.Fix.l0(f)))) -> Tf.Marked(L.Who.one{}, Tl.now(m, R.Fix.l0(f), L.Who.two{}, Sl.heap(f))):
-  match g:
-    case Tuple{st, g1}:
-      Tf.two(f, L.Who.one{}, mk, a, b, m, N, g1, Sd.of.runs(f, L.Who.two{}, hr, st), fr, h)
-
-def marks.at(w: L.Who, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +ds: Ps.Dues, +t: Ro.Talk, +l: L.Link, +names: L.Supply, +bs: L.Dict(T.Bytes()), +a: Ro.Talk, +b: Ro.Talk, +m: Tl.Message, -N: (Ro.Talk -> Type), rl: Rk.is.role(w), g: Pp.Good(Pp.Env{r, main, ns, ds}, t, l, Ne.Heap{names, bs}, a, b), +hr: {I.s.runs(l, w) == True{} : Bool},
-  +fr: Tl.Room(Tl.now(m, l, w, Ne.Heap{names, bs})), h: Tl.Right(m, r, Pp.leads(Pp.Env{r, main, ns, ds}, w), ns, Pp.pick(w, a, b), N), +mk: Ma.Marks(L.Who.one{}, l)) -> Tf.Marked(L.Who.one{}, Tl.now(m, l, w, Ne.Heap{names, bs})):
-  match w rl g:
-    case L.Who.one{} _ Tuple{+d, Tuple{+k, Tuple{+z, Tuple{+o, Tuple{g1, _}}}}}:
-      +f = {R.Fix{r, main, t, l, L.Who.out{}, d, k, z, o, ns, names, bs} : R.Fix}
-      marks.one(f, a, b, m, N, hr, fr, h, mk, Tp.stand(f, a, b, Mi.before(f, a, b, g1)))
-    case L.Who.two{} _ Tuple{+d, Tuple{+k, Tuple{+z, Tuple{+o, Tuple{g1, _}}}}}:
-      +f = {R.Fix{r, main, t, l, L.Who.out{}, d, k, z, o, ns, names, bs} : R.Fix}
-      marks.two(f, a, b, m, N, hr, fr, h, mk, Tp.stand(f, a, b, Mi.before(f, a, b, g1)))
-    case L.Who.out{} e _:
-      Empty.absurd(Tf.Marked(L.Who.one{}, Tl.now(m, l, L.Who.out{}, Ne.Heap{names, bs})), e)
-
-# LAW: with the premises of Told of pair_parts.bend
-def told(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, e: Pp.Env, +t: Ro.Talk, +l: L.Link, h: Pp.Heap(), +a: Ro.Talk, +b: Ro.Talk, +w: L.Who, +m: Ro.Tell, +y: X, -N: (Ro.Talk -> Type), rl: Rk.is.role(w), g: Pp.Good(e, t, l, h, a, b), +hr: {I.s.runs(l, w) == True{} : Bool},
-  fr: Pp.Free(Pp.Now.l(Pp.now(~X, ~read, m, y, L.Link.taken(l, w), h, w)), Pp.Now.h(Pp.now(~X, ~read, m, y, L.Link.taken(l, w), h, w))), hm: Ro.Tell.is_right(~X, ~read, m, Pp.Env.r(e), Pp.leads(e, w), Pp.Env.ns(e), y, Pp.pick(w, a, b), N), s: Sight(l)) -> Sight(Pp.Now.l(Pp.now(~X, ~read, m, y, L.Link.taken(l, w), h, w))):
-  match e h g fr hm s:
-    case Pp.Env{+r, +main, +ns, +ds} Ne.Heap{+names, +bs} g1 fr1 hm1 Tuple{+mk, lo}:
-      +e1 = {Pp.Env{r, main, ns, ds} : Pp.Env}
-      +hp = {Ne.Heap{names, bs} : Pp.Heap()}
-      +ms = {Na.message(~X, ~read, m, y) : Tl.Message}
-      +x = {Tl.now(ms, l, w, hp) : Tl.Now}
-      +n = {Pp.now(~X, ~read, m, y, L.Link.taken(l, w), hp, w) : Pp.Now}
-      +en = {Tp.named(~X, ~read, m, y, l, hp, w) : {n == Tp.out(x) : Pp.Now}}
-      %Equal.sym(Pp.Now, n, Tp.out(x), en) : Sight(Pp.Now.l(_))
-      %out.is(x) : Sight(_)
-      Tuple{marks.at(w, r, main, ns, ds, t, l, names, bs, a, b, ms, N, rl, g1, hr, Tp.room(x, (%en : Pp.Free(Pp.Now.l(_), Pp.Now.h(_)); fr1)), Na.right(~X, ~read, m, r, Pp.leads(e1, w), ns, y, Pp.pick(w, a, b), N, hm1), mk), looks(ms, l, w, hp, lo)}
-
-# A use with real types, so that our solver checks the template above
-def real.told(+e: Pp.Env, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +a: Ro.Talk, +b: Ro.Talk, +w: L.Who, +m: Ro.Tell, -N: (Ro.Talk -> Type), rl: Rk.is.role(w), g: Pp.Good(e, t, l, h, a, b), +hr: {I.s.runs(l, w) == True{} : Bool},
-  fr: Pp.Free(Pp.Now.l(Pp.now(~Unit, ~Na.nothing, m, Unit{}, L.Link.taken(l, w), h, w)), Pp.Now.h(Pp.now(~Unit, ~Na.nothing, m, Unit{}, L.Link.taken(l, w), h, w))), hm: Ro.Tell.is_right(~Unit, ~Na.nothing, m, Pp.Env.r(e), Pp.leads(e, w), Pp.Env.ns(e), Unit{}, Pp.pick(w, a, b), N), s: Sight(l)) ->
-  Sight(Pp.Now.l(Pp.now(~Unit, ~Na.nothing, m, Unit{}, L.Link.taken(l, w), h, w))):
-  told(~Unit, ~Na.nothing, e, t, l, h, a, b, w, m, Unit{}, N, rl, g, hr, fr, hm, s)

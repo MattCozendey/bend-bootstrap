@@ -7,8 +7,6 @@
 import Base
 import ../../tuning.bend as Tune
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Shared/proofs/num.bend as N
-import ../../../../Shared/proofs/nums.bend as Nms
 import ../../../../Book/impl.bend as Bk
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/lanes.bend as Rl
@@ -21,7 +19,6 @@ import ../../Code/impl.bend as Cd
 import ../../Link/proofs/rel.bend as Re
 import ../../Link/proofs/layout.bend as Ly
 import ../../Link/proofs/fronts.bend as Fr
-import ../../Link/proofs/decode_prog.bend as Dp
 import ../../Link/proofs/boot_line.bend as Ln
 import ../../Link/proofs/ops_prim.bend as Op
 import ../group.bend as Bg
@@ -41,12 +38,12 @@ def Rts() -> List<&2, Nt.Fun>:
 def Bodies(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Cd.Body>:
   Bg.Book.bodies(rt, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds))
 
-# what the linker gets, and whether the program has a fork
+# what the linker gets, and whether the program has the machine for many lanes
 def Got(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Cd.Body>:
   Bg.Bodies.bulk(Bodies(rt, n, ds))
 
-def Forks(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>) -> Bool:
-  Bg.Bodies.fork(Bodies(rt, n, ds))
+def Many(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>) -> Bool:
+  Bool.and(Bg.Bodies.fork(Bodies(rt, n, ds)), Nat.is_le(Lk.Top(Got(rt, n, ds)), 256n))
 
 # the marks of the program with the homes hs. The first one only says that there are marks
 def Marks(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> Re.Marks():
@@ -75,26 +72,26 @@ def Does(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +forks: Bool, +c
     Se.Runs(Lf.Source(rt, n, ds, hs), Got(rt, n, ds), forks, Marks(rt, n, ds, hs), code, nf, rounds, grows, i, qs, most))>
 
 def does.of(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +os: List<&2, Nat>, +forks: Bool, +code: List<&2, U32>, +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +qs: Md.Bytes(), +most: U32,
-  +r: Lh.T(Lh.Funs.are_of(rt, Nt.Home.rt{})), valid: Valid(rt, n, ds, os), +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +t24: {N.fits(Nms.n24(), Lk.Top(Got(rt, n, ds))) == True{} : Bool}, +fits: Dp.CodeFits(code),
-  +e: {Bg.Program.code(Got(rt, n, ds), forks) == Some{code} : Maybe<&2, List<&2, U32>>}, w: Lf.Linked(rt, n, ds, Lk.Places(Got(rt, n, ds), forks), Lk.Labels(Got(rt, n, ds), forks), Nt.Fn.rt{0n})) ->
+  +r: Lh.T(Lh.Funs.are_of(rt, Nt.Home.rt{})), valid: Valid(rt, n, ds, os), +hm: {U32.is_lt(most, 65536) == True{} : Bool},
+  +e: {Bg.Program.code(Got(rt, n, ds), forks, Lk.Top(Got(rt, n, ds))) == Some{code} : Maybe<&2, List<&2, U32>>}, w: Lf.Linked(rt, n, ds, Lk.Places(Got(rt, n, ds), forks), Lk.Labels(Got(rt, n, ds), forks), Nt.Fn.rt{0n})) ->
   Does(rt, n, ds, forks, code, nf, rounds, grows, i, qs, most):
   (+hs, (+ok, f)) = w
-  (hs, (ok, Se.runs(Lf.Source(rt, n, ds, hs), os, Got(rt, n, ds), forks, Marks(rt, n, ds, hs), nf, rounds, grows, i, qs, most, code, hm, t24, valid(hs)(ok), of(rt, n, ds, hs, forks, r, ok, f), fits, e)))
+  (hs, (ok, Se.runs(Lf.Source(rt, n, ds, hs), os, Got(rt, n, ds), forks, Marks(rt, n, ds, hs), nf, rounds, grows, i, qs, most, code, hm, valid(hs)(ok), of(rt, n, ds, hs, forks, r, ok, f), e)))
 
 def does(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +os: List<&2, Nat>, +forks: Bool, +code: List<&2, U32>, +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +qs: Md.Bytes(), +most: U32,
-  +r: Lh.T(Lh.Funs.are_of(rt, Nt.Home.rt{})), valid: Valid(rt, n, ds, os), +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +t24: {N.fits(Nms.n24(), Lk.Top(Got(rt, n, ds))) == True{} : Bool}, +fits: Dp.CodeFits(code),
-  +e: {Bg.Program.code(Got(rt, n, ds), forks) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Does(rt, n, ds, forks, code, nf, rounds, grows, i, qs, most):
-  does.of(rt, n, ds, os, forks, code, nf, rounds, grows, i, qs, most, r, valid, hm, t24, fits, e, Lf.linked(rt, n, ds, Lk.Places(Got(rt, n, ds), forks), Lk.Labels(Got(rt, n, ds), forks), Nt.Fn.rt{0n}, r))
+  +r: Lh.T(Lh.Funs.are_of(rt, Nt.Home.rt{})), valid: Valid(rt, n, ds, os), +hm: {U32.is_lt(most, 65536) == True{} : Bool},
+  +e: {Bg.Program.code(Got(rt, n, ds), forks, Lk.Top(Got(rt, n, ds))) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Does(rt, n, ds, forks, code, nf, rounds, grows, i, qs, most):
+  does.of(rt, n, ds, os, forks, code, nf, rounds, grows, i, qs, most, r, valid, hm, e, Lf.linked(rt, n, ds, Lk.Places(Got(rt, n, ds), forks), Lk.Labels(Got(rt, n, ds), forks), Nt.Fn.rt{0n}, r))
 
 # LEMMA: the bytes that Fast of ../group.bend gives are the modules with such a code
 def bytes(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +out: List<&2, Word(8n)>, e: {Bg.Fast(rt, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)) == Some{out} : Maybe<&2, List<&2, Word(8n)>>}) ->
-  Sigma<&2, &2, List<&2, U32>, code => K.P2({Bg.Program.code(Got(rt, n, ds), Forks(rt, n, ds)) == Some{code} : Maybe<&2, List<&2, U32>>}, {Bg.Modules.of(Forks(rt, n, ds), code) == out : List<&2, Word(8n)>})>:
-  Op.map.some(List<&2, U32>, List<&2, Word(8n)>, ws => Bg.Modules.of(Forks(rt, n, ds), ws), Bg.Program.code(Got(rt, n, ds), Forks(rt, n, ds)), out, e)
+  Sigma<&2, &2, List<&2, U32>, code => K.P2({Bg.Program.code(Got(rt, n, ds), Many(rt, n, ds), Lk.Top(Got(rt, n, ds))) == Some{code} : Maybe<&2, List<&2, U32>>}, {Bg.Modules.bytes(Many(rt, n, ds), code) == out : List<&2, Word(8n)>})>:
+  Op.map.some(List<&2, U32>, List<&2, Word(8n)>, ws => Bg.Modules.bytes(Many(rt, n, ds), ws), Bg.Program.code(Got(rt, n, ds), Many(rt, n, ds), Lk.Top(Got(rt, n, ds))), out, e)
 
 # LAW: the program that the compiler for many lanes makes of the book ds comes to its first turn, or it has no memory for its start, and from the first turn on it does on one lane what
 # Native says of the source of a program of this book.
-# most: the pages that the host allows. t24 and fits: the frames and the code are not too long
+# most: the pages that the host allows
 def made(+n: Nat, +ds: List<&2, Bk.Def>, +os: List<&2, Nat>, +code: List<&2, U32>, +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +qs: Md.Bytes(), +most: U32,
-  valid: Valid(Rts(), n, ds, os), +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +t24: {N.fits(Nms.n24(), Lk.Top(Got(Rts(), n, ds))) == True{} : Bool}, +fits: Dp.CodeFits(code),
-  +e: {Bg.Program.code(Got(Rts(), n, ds), Forks(Rts(), n, ds)) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Does(Rts(), n, ds, Forks(Rts(), n, ds), code, nf, rounds, grows, i, qs, most):
-  does(Rts(), n, ds, os, Forks(Rts(), n, ds), code, nf, rounds, grows, i, qs, most, Lf.runtime.of(Bg.Layout()), valid, hm, t24, fits, e)
+  valid: Valid(Rts(), n, ds, os), +hm: {U32.is_lt(most, 65536) == True{} : Bool},
+  +e: {Bg.Program.code(Got(Rts(), n, ds), Many(Rts(), n, ds), Lk.Top(Got(Rts(), n, ds))) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Does(Rts(), n, ds, Many(Rts(), n, ds), code, nf, rounds, grows, i, qs, most):
+  does(Rts(), n, ds, os, Many(Rts(), n, ds), code, nf, rounds, grows, i, qs, most, Lf.runtime.of(Bg.Layout()), valid, hm, e)
