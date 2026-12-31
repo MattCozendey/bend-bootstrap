@@ -154,6 +154,24 @@ def shown.old(+b: Bool, +q: Bool, +g: Bool, +t: Bool, +m: Bool, +b3: Bool, +b0: 
   +c2 = Kn.Over(Sc.Froze(p, o), Kn.Over(Sc.Moves(b, hp, st, lm), cs))
   old.under(t, m, b3, b0, rel, Kn.Over(Sc.Nexts(q, g, o, u), c2), bs, Bool.pick(U32, q, u, o), f, nexts.old(q, g, c2, bs, o, u, (({==}, {==}), (({==}, {==}), ({==}, {==})))))
 
+# and the register of the slide starts there too
+def slid.nexts(q: Bool, g: Bool, +cs: St.Stores(), +bs: Mm.Buffers, +o: U32, +u: U32, h: Sc.Now(cs, bs, 56, o)) -> Sc.Now(Kn.Over(Sc.Nexts(q, g, o, u), cs), bs, 56, Bool.pick(U32, q, u, o)):
+  match q g:
+    case False{} _:
+      h
+    case True{} True{}:
+      {==}
+    case True{} False{}:
+      {==}
+
+def shown.slid(+b: Bool, +q: Bool, +g: Bool, +t: Bool, +m: Bool, +b3: Bool, +b0: Bool, +rel: U32, +hp: U32, +tp: U32, +st: U32, +lm: U32, +nb: U32, +cs: St.Stores(), +bs: Mm.Buffers, +f: Sc.Beyond(rel)) ->
+  Sc.Now(Sc.Shown(b, q, g, t, m, b3, b0, rel, hp, tp, st, lm, nb, cs), bs, 56, Bool.pick(U32, q, U32.add(Sc.Free(b, tp, hp), nb), Sc.Free(b, tp, hp))):
+  +p = Sc.Free(b, hp, st)
+  +o = Sc.Free(b, tp, hp)
+  +u = U32.add(o, nb)
+  +c2 = Kn.Over(Sc.Froze(p, o), Kn.Over(Sc.Moves(b, hp, st, lm), cs))
+  Sc.shorts.under(t, m, b3, b0, rel, Kn.Over(Sc.Nexts(q, g, o, u), c2), bs, 56, Bool.pick(U32, q, u, o), f, {==}, slid.nexts(q, g, c2, bs, o, u, {==}))
+
 # The numbers
 # -----------
 
@@ -343,3 +361,13 @@ def show.at(+b: Bool, +q: Bool, +g: Bool, +t: Bool, +m: Bool, +b3: Bool, +b0: Bo
     (%bytes.at(q, u, o) : Old(ds, bs, _); %top.is(b, np, hp, tp, nb, enb) : Old(ds, bs, Bool.pick(U32, q, _, S.Bytes(o))); %bytes.at(b, tp, hp) : Old(ds, bs, Bool.pick(U32, q, U32.add(_, nb), _));
       shown.old(b, q, g, t, m, b3, b0, rel, S.Bytes(hp), S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs, bs, f)),
     rest(b, q, g, t, m, b3, b0, rel, S.Bytes(hp), S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs, bs, n, base, next, f, t0, t1, re))
+
+# LAW: the slide of the lane starts where its old space does
+def slid(+b: Bool, +q: Bool, +g: Bool, +t: Bool, +m: Bool, +b3: Bool, +b0: Bool, +rel: U32, +cs: St.Stores(), +bs: Mm.Buffers, +hp: Nat, +tp: Nat, +st: U32, +lm: U32, +np: Nat, +nb: U32, +enb: {nb == S.Bytes(Mn.W(np)) : U32}, +f: Sc.Beyond(rel)) ->
+  Sc.Now(Sc.Shown(b, q, g, t, m, b3, b0, rel, S.Bytes(hp), S.Bytes(tp), st, lm, nb, cs), bs, 56, S.Bytes(Top(b, q, hp, tp, np))):
+  +ds = Sc.Shown(b, q, g, t, m, b3, b0, rel, S.Bytes(hp), S.Bytes(tp), st, lm, nb, cs)
+  +o = At(b, tp, hp)
+  %bytes.at(q, Far(np, o), o) : Sc.Now(ds, bs, 56, _)
+  %top.is(b, np, hp, tp, nb, enb) : Sc.Now(ds, bs, 56, Bool.pick(U32, q, _, S.Bytes(o)))
+  %bytes.at(b, tp, hp) : Sc.Now(ds, bs, 56, Bool.pick(U32, q, U32.add(_, nb), _))
+  shown.slid(b, q, g, t, m, b3, b0, rel, S.Bytes(hp), S.Bytes(tp), st, lm, nb, cs, bs, f)

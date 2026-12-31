@@ -30,18 +30,18 @@ def first(+b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b3: Bool, +b0: Boo
   +hq = K.p2.snd({U32.is_eq(S.Bytes(lr), S.Bytes(lm)) == b : Bool}, {Sc.Takes(0, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), S.Bytes(o), S.Bytes(en), nd, Gr.U(pa), nb) == q : Bool}, Af.in.room(b, q, g, t, mb, b3, b0, 0, nd, sh, e, lr, tp, en, Gr.U(pa), st, lm, nb, an))
   first.of(q, g, o, en, np, La.far.first(q, 0, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), o, S.Bytes(en), nd, pa, nb, np, nu, La.near.at(b, tp, e, nt, nr), hpa, {==}, hq), nn, La.longer(b, q, g, t, mb, b3, b0, 0, nd, sh, e, lr, tp, en, Gr.U(pa), st, lm, nb, np, nu, an))
 
-def helper.of(q: Bool, +g: Bool, +i: Nat, +me: U32, +p: U32, +lm: U32, +o: Nat, +en: Nat, +nd: U32, +nb: U32, +np: Nat, +nu: Rm.Nursery(nb, np), +hf: Mn.Near(Ss.Far(Nat.double(np), o)), +he: Mn.Near(en), +m: {U32.is_ne(me, 0) == True{} : Bool}, h: {Sc.Takes(me, p, lm, S.Bytes(o), S.Bytes(en), nd, 0, nb) == q : Bool},
+def helper.of(q: Bool, +g: Bool, +i: Nat, +me: U32, +p: U32, +lm: U32, +o: Nat, +en: Nat, +nd: U32, +nb: U32, +np: Nat, +nu: Rm.Nursery(nb, np), +oe: Gc.Le(o, en), +he: Mn.Near(en), +m: {U32.is_ne(me, 0) == True{} : Bool}, h: {Sc.Takes(me, p, lm, S.Bytes(o), S.Bytes(en), nd, 0, nb) == q : Bool},
   sy: {Bool.and(q, g) == False{} : Bool}) -> Fe.Fits(q, g, 1n+i, o, en, np):
   match q:
     case False{}:
       Unit{}
     case True{}:
-      (sy, Rm.other(me, p, lm, o, en, nd, 0, nb, np, nu, hf, he, h, m))
+      (sy, Rm.other(me, p, lm, o, en, nd, 0, nb, np, nu, oe, he, h, m))
 
 # LAW
-def helper(+b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b3: Bool, +b0: Bool, +i: Nat, +me: U32, +nd: U32, +sh: U32, +e: Nat, +lr: Nat, +tp: Nat, +en: Nat, +st: Nat, +lm: Nat, +np: Nat, +nb: U32, +nu: Rm.Nursery(nb, np), +nn: Mn.Near(en), +mm: {U32.is_ne(me, 0) == True{} : Bool}, +hf: Mn.Near(Ss.Far(Nat.double(np), Ss.At(b, tp, e))),
+def helper(+b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b3: Bool, +b0: Bool, +i: Nat, +me: U32, +nd: U32, +sh: U32, +e: Nat, +lr: Nat, +tp: Nat, +en: Nat, +st: Nat, +lm: Nat, +np: Nat, +nb: U32, +nu: Rm.Nursery(nb, np), +nn: Mn.Near(en), +mm: {U32.is_ne(me, 0) == True{} : Bool}, +oe: Gc.Le(Ss.At(b, tp, e), en),
   +an: Af.Answers(b, q, g, t, mb, b3, b0, me, nd, sh, e, lr, tp, en, 0, st, lm, nb)) -> Fe.Fits(q, g, 1n+i, Ss.At(b, tp, e), en, np):
   +o = Ss.At(b, tp, e)
   +p = Sc.Free(b, S.Bytes(e), S.Bytes(st))
   +hq = K.p2.snd({U32.is_eq(S.Bytes(lr), S.Bytes(lm)) == b : Bool}, {Sc.Takes(me, p, S.Bytes(lm), S.Bytes(o), S.Bytes(en), nd, 0, nb) == q : Bool}, Af.in.room(b, q, g, t, mb, b3, b0, me, nd, sh, e, lr, tp, en, 0, st, lm, nb, an))
-  helper.of(q, g, i, me, p, S.Bytes(lm), o, en, nd, nb, np, nu, hf, nn, mm, hq, La.stays(q, g, me, p, S.Bytes(lm), o, en, nd, 0, nb, np, nu, hf, nn, mm, hq, La.longer(b, q, g, t, mb, b3, b0, me, nd, sh, e, lr, tp, en, 0, st, lm, nb, np, nu, an)))
+  helper.of(q, g, i, me, p, S.Bytes(lm), o, en, nd, nb, np, nu, oe, nn, mm, hq, La.stays(q, g, me, p, S.Bytes(lm), o, en, nd, 0, nb, np, nu, oe, nn, mm, hq, La.longer(b, q, g, t, mb, b3, b0, me, nd, sh, e, lr, tp, en, 0, st, lm, nb, np, nu, an)))

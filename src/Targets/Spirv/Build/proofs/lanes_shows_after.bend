@@ -27,6 +27,7 @@ import ./lanes_show_code.bend as Sc
 import ./lanes_show_space.bend as Ss
 import ./lanes_show_room.bend as Rm
 import ./lanes_records.bend as Rs
+import ./lanes_records_kept.bend as Rk
 import ./lanes_records_links.bend as Rl
 import ./lanes_records_all.bend as Ra
 import ./lanes_shows_run.bend as Sr
@@ -34,6 +35,7 @@ import ./lanes_shows_state.bend as Sm
 import ./lanes_shows_call.bend as Ca
 import ./lanes_shows_regs.bend as Re
 import ./lanes_shows_space.bend as Sp
+import ./lanes_shows_words.bend as Sw
 import ./lanes_shows_tight.bend as Ti
 import ./lanes_shows_join.bend as Jo
 
@@ -52,7 +54,7 @@ def Parts(+n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +s: S.Space) -> Data:
 
 def parts(+m: H.Mem(), +n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +l: Nat, +c: Ssp.Call, +w: Nt.Wd, x: S.Cpu, +v: Mm.Buffers, +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, h: N.Call.at(n, ms, top, l, c, w, x, v, S.Cells{m, shown, notes, ss}, s)) -> Parts(n, ms, v, s):
   match x h:
-    case S.Cpu{+pc, +fp, +alt, +cp, +acc} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{sp, Tuple{Tuple{_, hz}, _}}}}}}}}}}}:
+    case S.Cpu{+pc, +fp, +alt, +cp, +acc} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{sp, Tuple{Tuple{_, Tuple{hz, _}}, _}}}}}}}}}}}:
       (sp, hz)
 
 # LAW, for the slice of any lane. ar: the pages after the turn; cn: a helper counts none
@@ -61,7 +63,7 @@ def shows(+es: Rs.Ones(), +b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b3
   +fq: Wa.Fits16(qq), +pg: Wa.Pages(bs, qq), +pl: Sc.Places(bs, Gr.U(lk)), +sl: Rs.Slots(es, 0, Gr.U(lk), bs, hp, Ra.Halves(qq)), +th: St.There(cs, bs), +k: Rl.Links(lk), +by: Sc.Beyond(Gr.U(lk)), +ct: Gc.Le(Rl.Count(es), 8n), +ps: Ra.Pointers(es, n, ms, ba, m),
   +et: {two == Nat.double(top) : Nat}, +ej: {Nat.double(Ln.Halves(two)) == Nat.add(64n, j) : Nat}, +el: Gc.Le(Nat.add(64n, j), lk), +j2: Gc.Le(2n, j), +wide: Gc.Le(Gc.Tree.count(Ssp.Call.trees(c)), top), +a4: Gc.Le(4n, hp), +f: H.Flat.none(m),
   +keeps: H.Keeps(m, y, shown, Ra.All.mem(es, hp, ba, m, m), y, shown), +nu: Rm.Nursery(nb, np), +qu: Ti.Quarter(nb, np),
-  +ne: Re.Nears(hp, lr, old, fr, tp, en, st, lm, base), +nr: Mn.Near(Rs.All.end(es, hp)), +ha: Mn.Near(Nat.add(Mn.T(11n, np), hp)), +he: Mn.Near(Nat.add(Mn.T(11n, np), Rs.All.end(es, hp))), +nl: Mn.Near(lm), +inn: Gc.Le(st, lm), +le: Gc.Le(Rs.All.end(es, hp), Nat.add(48n, hp)),
+  +ne: Re.Nears(hp, lr, old, fr, tp, en, st, lm, base), +nr: Mn.Near(Rs.All.end(es, hp)), +a6: Gc.Le(64n, hp), +nl: Mn.Near(lm), +inn: Ti.Inn(b, hp, st, lm), +le: Gc.Le(Rs.All.end(es, hp), Nat.add(48n, hp)),
   +far: Ss.Need(q, Ss.Far(np, Ss.At(b, tp, Rs.All.end(es, hp)))), +h32: S.Control.is(St.After(cs, bs), 32, Gr.U(pu)), +h34: S.Control.is(St.After(cs, bs), 34, al),
   +rm: {Bool.or(Bool.not(Sc.Tight(S.Bytes(lm), Sc.Free(b, S.Bytes(hp), S.Bytes(st)), nb)), Sc.Fits(me, S.Bytes(tp), S.Bytes(en), nd, al, nb)) == True{} : Bool}, +an: Answers(b, q, g, t, mb, b3, b0, me, nd, sh, Rs.All.end(es, hp), lr, tp, en, al, st, lm, nb),
   cn: Ca.Count(l, St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs), bs), St.After(cs, bs)),
@@ -76,12 +78,14 @@ def shows(+es: Rs.Ones(), +b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b3
   +sz = Ra.Halves(qq)
   +pr = parts(m, n, ms, top, l, c, w, x, v, shown, notes, ss, s, h)
   +sa = K.p2.fst(S.Space.at(n, v, s), N.Highs.zero(v), pr)
-  +hz = K.p2.snd(S.Space.at(n, v, s), N.Highs.zero(v), pr)
   +as = in.room(b, q, g, t, mb, b3, b0, me, nd, sh, e, lr, tp, en, al, st, lm, nb, an)
   +t1 = Sr.there(es, Gr.U(lk), 0, hp, cs, bs, sz, Ra.big(bs, qq, fq, pg), Sm.big.fits(bs, sz, Ra.big(bs, qq, fq, pg)), Sr.place16(bs, Gr.U(lk), pl), sl, th)
+  +tu = Jo.there(es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs, bs, qq, fq, pg, pl, sl, th)
   +hr = Re.regs(n, cs, bs, hp, lr, old, fr, to, tp, full, en, next, st, lm, base, y, Gr.U(pu), al, th, h32, h34, sa)
   Jo.call(es, b, q, g, t, mb, b3, b0, lk, hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs, bs, qq, ba, j, n, ms, top, two, l, c, w, x, m, shown, notes, notes2, ss, ss2, s,
     Sp.Tn(b, q, e, tp, np), Ss.Start(b, q, e, st, tp), Ss.Lim(b, q, e, tp, lm, np), base, Ss.Top(b, q, e, tp, np), Ss.End(b, q, g, e, tp, en, np), next, fq, pg, pl, sl, th, k, by, ct, ps, et, ej, el, j2, wide, a4, f, keeps, cn,
     Sp.space(es, b, q, g, t, mb, b3, b0, Gr.U(lk), cs, bs, sz, n, hp, lr, tp, en, pu, al, st, lm, base, np, nb, next, nu, K.p2.fst({U32.is_eq(S.Bytes(lr), S.Bytes(lm)) == b : Bool}, {Sc.Takes(me, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), S.Bytes(Ss.At(b, tp, e)), S.Bytes(en), nd, al, nb) == q : Bool}, as), by, pl, sl, t1, far, nr, ns, nl, nt, nn, nbs, hr,
-      Re.rest(es, n, Gr.U(lk), cs, bs, sz, hp, lr, old, fr, to, tp, full, en, next, st, lm, base, y, th, t1, sl, Re.highs(n, cs, bs, hp, lr, old, fr, to, tp, full, en, next, st, lm, base, y, th, ne, hz, sa), sa)),
-    Ti.tight(b, q, me, hp, e, st, lm, tp, S.Bytes(en), nd, al, nb, np, qu, nl, ha, he, le, inn, rm, K.p2.snd({U32.is_eq(S.Bytes(lr), S.Bytes(lm)) == b : Bool}, {Sc.Takes(me, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), S.Bytes(Ss.At(b, tp, e)), S.Bytes(en), nd, al, nb) == q : Bool}, as)), ar, h)
+      Re.rest(es, n, Gr.U(lk), cs, bs, sz, hp, lr, old, fr, to, tp, full, en, next, st, lm, base, y, th, t1, sl, Re.highs(n, cs, bs, hp, lr, old, fr, to, tp, full, en, next, st, lm, base, y, th, ne, sa), sa)),
+    Ti.tight(b, q, me, hp, e, st, lm, tp, S.Bytes(en), nd, al, nb, np, qu, nl, a6, Rk.end.le(es, hp), le, inn, rm, K.p2.snd({U32.is_eq(S.Bytes(lr), S.Bytes(lm)) == b : Bool}, {Sc.Takes(me, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), S.Bytes(Ss.At(b, tp, e)), S.Bytes(en), nd, al, nb) == q : Bool}, as)),
+    Sp.slide(es, b, q, g, t, mb, b3, b0, Gr.U(lk), cs, bs, n, hp, tp, S.Bytes(st), S.Bytes(lm), np, nb, nu, by, tu, far, nr, nt, Equal.trans(Maybe<&2, U32>, Me.Read(St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs), bs), 0, 57), Me.Read(v, 0, 57), Some{0},
+      K.p2.fst(Sw.Same(St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs), bs), v, 57), Unit, Sw.lows([57], es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs, bs, sz, by, sl, th, tu, (((({==}, {==}), ({==}, {==})), {==}), Unit{}))), K.p2.snd(S.Space.at(n, v, s), N.Highs.zero(v), pr))), ar, h)

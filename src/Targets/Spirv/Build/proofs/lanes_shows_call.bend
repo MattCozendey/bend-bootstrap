@@ -107,16 +107,23 @@ def ground(l: Nat, +n: Lr.Nums, +top: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +k: N
     case 1n+_ e32 Tuple{Tuple{a, b}, Tuple{Tuple{c0, d}, Tuple{f, g}}}:
       ((now(u, v, 64, 0, slot(k, u, v, 64n, {==}, low(k, 1n, two, {==}), s), a), now(u, v, 65, 0, slot(k, u, v, 65n, {==}, low(k, 2n, two, {==}), s), b)), ((now(u, v, 32, 0, e32, c0), now(u, v, 34, 0, e34, d)), (now(u, v, 36, 0, e36, f), now(u, v, 38, 0, e38, g))))
 
+def bare(l: Nat, +k: H.Mem(), h: H.Flat.none(k)) -> N.Bare(l, k):
+  match l:
+    case 0n:
+      Unit{}
+    case 1n+_:
+      h
+
 # The call
 # --------
 
 # LAW
 def call(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +l: Nat, +c: Ss.Call, +w: Nt.Wd, x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, +m: H.Mem(), +k: H.Mem(), +shown: H.Spots(), +shown2: H.Spots(), +notes: H.Spots(), +notes2: H.Spots(), +ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +s: S.Space, +s2: S.Space, +j: Nat,
   +et: {two == Nat.double(top) : Nat}, +ej: {Nat.double(Ln.Halves(two)) == Nat.add(64n, j) : Nat}, +j2: Gc.Le(2n, j), +wide: Gc.Le(Gc.Tree.count(Ss.Call.trees(c)), top), +sl: Sw.Slots(j, u, v), sm: Sw.Sames(Sw.Regs(), u, v), cn: Count(l, u, v),
-  hold: @+ws: List<&2, Nt.Wd> -> S.Holds.all(m, S.Space.lay(s), shown, Ss.Call.trees(c), ws) -> S.Holds.all(k, S.Space.lay(s2), shown2, Ss.Call.trees(c), ws), wo: Lw.Words(k, n, ms, u, 1, 0n), sp: S.Space.at(n, u, s2), ti: S.Space.is_tight(s2), ar: S.Arrays.at(l, n, u, k, s2), fl: Ah.Flats(k, N.Pages.most()),
+  hold: @+ws: List<&2, Nt.Wd> -> S.Holds.all(m, S.Space.lay(s), shown, Ss.Call.trees(c), ws) -> S.Holds.all(k, S.Space.lay(s2), shown2, Ss.Call.trees(c), ws), wo: Lw.Words(k, n, ms, u, 1, 0n), sp: S.Space.at(n, u, s2), ti: S.Space.is_tight(s2), ar: S.Arrays.at(l, n, u, k, s2), fl: Ah.Flats(k, N.Pages.most()), fn: H.Flat.none(k), sd: Ls.Has(n, Nt.Wd.adr{N.Space.old(s2)}, u, 0, 28n),
   h: N.Call.at(n, ms, top, l, c, w, x, v, S.Cells{m, shown, notes, ss}, s)) -> N.Call.at(n, ms, top, l, c, w, x, u, S.Cells{k, shown2, notes2, ss2}, s2):
   match x sm h:
-    case S.Cpu{+pc, +fp, +alt, +cp, +acc} Tuple{e0, Tuple{e1, Tuple{e5, Tuple{_, Tuple{_, Tuple{_, Tuple{e23, Tuple{_, Tuple{e27, Tuple{_, Tuple{_, Tuple{+e34, Tuple{_, Tuple{+e36, Tuple{_, Tuple{+e38, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{e57, _}}}}}}}}}}}}}}}}}}}}}}}}} Tuple{+bank, Tuple{+at, Tuple{+ws, Tuple{regs, Tuple{pl, Tuple{epc, Tuple{wh, Tuple{Tuple{ew, +ho}, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{z23, Tuple{z27, z57}}}, Tuple{_, Tuple{_, Tuple{ea, Tuple{Tuple{c0, Tuple{c1, c5}}, gr}}}}}}}}}}}}}}}:
+    case S.Cpu{+pc, +fp, +alt, +cp, +acc} Tuple{e0, Tuple{e1, Tuple{e5, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+e34, Tuple{_, Tuple{+e36, Tuple{_, Tuple{+e38, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{e57, _}}}}}}}}}}}}}}}}}}}}}}} Tuple{+bank, Tuple{+at, Tuple{+ws, Tuple{regs, Tuple{pl, Tuple{epc, Tuple{wh, Tuple{Tuple{ew, +ho}, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{z57, _}}, Tuple{_, Tuple{_, Tuple{ea, Tuple{Tuple{c0, Tuple{c1, c5}}, Tuple{gr, _}}}}}}}}}}}}}}}}:
       +le = {(%long(m, S.Space.lay(s), shown, Ss.Call.trees(c), ws, ho) : Gc.Le(_, top); wide) : Gc.Le(List.length(&2, Nt.Wd, ws), top)}
-      (bank, (at, (ws, (regs, (pl, (epc, (framed(ws, j, two, n, u, v, Fr.Fp(1n, top, bank), ej, Are.framed(bank, top, two, List.length(&2, Nt.Wd, ws), et, le), sl, wh), ((ew, hold(ws, ho)), (wo, (sp, ((ti, (now(u, v, 23, 0, e23, z23), (now(u, v, 27, 0, e27, z27), now(u, v, 57, 0, e57, z57)))),
-        (ar, (fl, (ea, ((now(u, v, 0, 0, e0, c0), (now(u, v, 1, 0, e1, c1), now(u, v, 5, 0, e5, c5))), ground(l, n, top, u, v, j, j2, sl, cn, e34, e36, e38, gr))))))))))))))))
+      (bank, (at, (ws, (regs, (pl, (epc, (framed(ws, j, two, n, u, v, Fr.Fp(1n, top, bank), ej, Are.framed(bank, top, two, List.length(&2, Nt.Wd, ws), et, le), sl, wh), ((ew, hold(ws, ho)), (wo, (sp, ((ti, (now(u, v, 57, 0, e57, z57), sd)),
+        (ar, (fl, (ea, ((now(u, v, 0, 0, e0, c0), (now(u, v, 1, 0, e1, c1), now(u, v, 5, 0, e5, c5))), (ground(l, n, top, u, v, j, j2, sl, cn, e34, e36, e38, gr), bare(l, k, fn)))))))))))))))))

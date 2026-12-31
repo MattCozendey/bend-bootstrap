@@ -137,13 +137,13 @@ def pages.in(+t: Nat, +pa: Nat, +h: Gc.Le(t, Mn.W(pa))) -> Gc.Le(Mn.Pages(t), pa
 def takes.first(+me: U32, +p: U32, +lm: U32, +o: U32, +en: U32, +nd: U32, +al: U32, +nb: U32, h: {Sc.Takes(me, p, lm, o, en, nd, al, nb) == True{} : Bool}, m: {U32.is_ne(me, 0) == False{} : Bool}) -> {U32.is_lt(U32.add(O.Right(o, 16n), O.Right(nb, 15n)), al) == True{} : Bool}:
   +a = U32.is_lt(U32.add(nd, O.Right(nb, 15n)), al)
   +b = U32.is_lt(U32.add(O.Right(o, 16n), O.Right(nb, 15n)), al)
-  +c = U32.is_lt(U32.add(o, O.Left(nb, 1n)), en)
+  +c = U32.is_lt(O.Left(nb, 1n), U32.sub(en, o))
   K.and.r(a, b, (%m : {Bool.pick(Bool, _, c, Bool.and(a, b)) == True{} : Bool}; K.and.r(Sc.Tight(lm, p, nb), Sc.Fits(me, o, en, nd, al, nb), h)))
 
-def takes.other(+me: U32, +p: U32, +lm: U32, +o: U32, +en: U32, +nd: U32, +al: U32, +nb: U32, h: {Sc.Takes(me, p, lm, o, en, nd, al, nb) == True{} : Bool}, m: {U32.is_ne(me, 0) == True{} : Bool}) -> {U32.is_lt(U32.add(o, O.Left(nb, 1n)), en) == True{} : Bool}:
+def takes.other(+me: U32, +p: U32, +lm: U32, +o: U32, +en: U32, +nd: U32, +al: U32, +nb: U32, h: {Sc.Takes(me, p, lm, o, en, nd, al, nb) == True{} : Bool}, m: {U32.is_ne(me, 0) == True{} : Bool}) -> {U32.is_lt(O.Left(nb, 1n), U32.sub(en, o)) == True{} : Bool}:
   +a = U32.is_lt(U32.add(nd, O.Right(nb, 15n)), al)
   +b = U32.is_lt(U32.add(O.Right(o, 16n), O.Right(nb, 15n)), al)
-  %m : {Bool.pick(Bool, _, U32.is_lt(U32.add(o, O.Left(nb, 1n)), en), Bool.and(a, b)) == True{} : Bool}
+  %m : {Bool.pick(Bool, _, U32.is_lt(O.Left(nb, 1n), U32.sub(en, o)), Bool.and(a, b)) == True{} : Bool}
   K.and.r(Sc.Tight(lm, p, nb), Sc.Fits(me, o, en, nd, al, nb), h)
 
 # LAW: the new nursery of the first lane is in the pages of the memory
@@ -165,12 +165,24 @@ def once(+np: Nat, +o: Nat) -> Gc.Le(Ss.Far(np, o), Ss.Far(Nat.double(np), o)):
   %Equal.sym(Nat, Mn.W(Nat.add(np, np)), Nat.add(Mn.W(np), Mn.W(np)), Mn.words.add(np, np)) : Gc.Le(Ss.Far(np, o), Nat.add(_, o))
   Li.le([Mn.W(np), o], [], Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{0n}}, Li.E.v{1n}}, Unit{}, {==})
 
-# LAW: that of another lane is in its piece, which ends two nurseries before the greatest address at least
-def other(+me: U32, +p: U32, +lm: U32, +o: Nat, +en: Nat, +nd: U32, +al: U32, +nb: U32, +np: Nat, n: Nursery(nb, np), +hf: Mn.Near(Ss.Far(Nat.double(np), o)), +he: Mn.Near(en), h: {Sc.Takes(me, p, lm, S.Bytes(o), S.Bytes(en), nd, al, nb) == True{} : Bool}, m: {U32.is_ne(me, 0) == True{} : Bool}) -> Gc.Le(Ss.Far(np, o), en):
-  (_, (_, (+e, _))) = n
+def bytes.sub(+a: Nat, +b: Nat, +h: Gc.Le(b, a)) -> {U32.sub(S.Bytes(a), S.Bytes(b)) == S.Bytes(Nat.sub(a, b)) : U32}:
+  %K.le.sub(b, a, h) : {U32.sub(S.Bytes(_), S.Bytes(b)) == S.Bytes(Nat.sub(a, b)) : U32}
+  %Mn.bytes.add(Nat.sub(a, b), b) : {U32.sub(_, S.Bytes(b)) == S.Bytes(Nat.sub(a, b)) : U32}
+  Gr.forth(S.Bytes(Nat.sub(a, b)), S.Bytes(b))
+
+# two nurseries are in 4 GB
+def two.near(+np: Nat, +h: Gc.Le(Nat.double(np), 64n)) -> Mn.Near(Mn.W(Nat.double(np))):
+  %Equal.sym(Nat, Mn.W(Nat.double(np)), T(13n, Nat.double(np)), Fm.mul.times2(13n, Nat.double(np))) : Mn.Near(_)
+  Dou.times2.le(13n, Nat.double(np), U32.to_nat(65535), K.le.trans(Nat.double(np), 64n, U32.to_nat(65535), h, {==}))
+
+# LAW: that of another lane is in its piece. o: where its old space ends, en: where its memory does
+def other(+me: U32, +p: U32, +lm: U32, +o: Nat, +en: Nat, +nd: U32, +al: U32, +nb: U32, +np: Nat, n: Nursery(nb, np), +oe: Gc.Le(o, en), +he: Mn.Near(en), h: {Sc.Takes(me, p, lm, S.Bytes(o), S.Bytes(en), nd, al, nb) == True{} : Bool}, m: {U32.is_ne(me, 0) == True{} : Bool}) -> Gc.Le(Ss.Far(np, o), en):
+  (_, (_, (+e, (_, +n2)))) = n
   +a = Ss.Far(Nat.double(np), o)
-  +l = K.lt.weak(a, en, bytes.lt(a, en, hf, he, True{}, (%Mn.bytes.add(o, Mn.W(Nat.double(np))) : {U32.is_lt(_, S.Bytes(en)) == True{} : Bool}; %e : {U32.is_lt(U32.add(S.Bytes(o), _), S.Bytes(en)) == True{} : Bool}; takes.other(me, p, lm, S.Bytes(o), S.Bytes(en), nd, al, nb, h, m))))
-  K.le.trans(Ss.Far(np, o), a, en, once(np, o), l)
+  +w = Mn.W(Nat.double(np))
+  +d = Nat.sub(en, o)
+  +l = K.lt.le(w, d, bytes.lt(w, d, two.near(np, n2), K.le.trans(d, en, Mn.T(13n, U32.to_nat(65535)), K.sub.le(en, o), he), True{}, (%bytes.sub(en, o, oe) : {U32.is_lt(S.Bytes(w), _) == True{} : Bool}; %e : {U32.is_lt(_, U32.sub(S.Bytes(en), S.Bytes(o))) == True{} : Bool}; takes.other(me, p, lm, S.Bytes(o), S.Bytes(en), nd, al, nb, h, m))))
+  K.le.trans(Ss.Far(np, o), a, en, once(np, o), (%K.le.sub(o, en, oe) : Gc.Le(Nat.add(w, o), _); Li.le([w, o, d], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}}], Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}, (l, Unit{}), {==})))
 
 # The end of the memory
 # ---------------------

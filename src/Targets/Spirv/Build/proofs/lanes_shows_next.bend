@@ -83,17 +83,24 @@ def both(+shown: H.Spots(), +qs: H.Spots(), +a: H.Mem(), +b: H.Mem(), h: N.Stay(
   (x, t) = h
   (x, stay.app(shown, qs, a, b, t, g))
 
-# LAW. m0: the memory of the state, m: that of the lane before it showed. vs: its writes, in the places ls. new, olds: the cells that it shows, ns: the notes that it makes, s2: its space then
-def next(+l: Nat, +y: Rt.Layout, +m0: H.Mem(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +s2: S.Space, +new: H.Spots(), +olds: H.Spots(), +ns: H.Spots(), +ls: H.Spots(), +vs: List<&2, S.Put>, +e: Ap.Of(ss, l, s), +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}),
-  +c: P.Cover(ls, S.Space.spans(y, s)), +g: S.Puts.in(vs, ls), w: N.Stay(N.Lane.others(l, y, S.Cells{m0, shown, notes, ss}), m, m0), f2: S.Cells.fine(y, S.Cells{S.Puts.on(vs, m), H.Show.of(S.Lay{new, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, s2)})) ->
-  Nc.Cells.next(l, y, S.Cells{m0, shown, notes, ss}, S.Cells{S.Puts.on(vs, m), H.Show.of(S.Lay{new, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, s2)}):
+# what is shown, and the places of the other lanes
+def Rest(+y: Rt.Layout, +shown: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat) -> H.Spots():
+  Con{Se.Bottom(), Ap.app(shown, S.Spaces.spans(P.Lanes.less(ss, l), y))}
+
+# LEMMA: they and the notes stay since m0, when the lane writes vs in its own places ls. The cells are those before the lane showed
+def stays(+l: Nat, +y: Rt.Layout, +m0: H.Mem(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +ls: H.Spots(), +vs: List<&2, S.Put>, +e: Ap.Of(ss, l, s), +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), +c: P.Cover(ls, S.Space.spans(y, s)), +g: S.Puts.in(vs, ls),
+  w: Gc.And(N.Stay(Rest(y, shown, ss, l), m, m0), N.Stay(notes, m, m0))) -> Gc.And(N.Stay(Rest(y, shown, ss, l), S.Puts.on(vs, m), m0), N.Stay(notes, S.Puts.on(vs, m), m0)):
+  (w1, w2) = w
   +k = S.Puts.on(vs, m)
-  +c1 = H.Spots.cells(new)
-  +c2 = H.Spots.cells(olds)
   +os = S.Spaces.spans(P.Lanes.less(ss, l), y)
-  +ps = {Con{Se.Bottom(), Ap.app(shown, os)} : H.Spots()}
-  +wd = order(l, y, m0, m, shown, notes, ss, w)
   +a = both(shown, os, k, m, stay.of(Con{Se.Bottom(), shown}, m, k, To.same.of(y, m, shown, notes, ss, l, s, e, fine, ls, c, vs, g)), stay.of(os, m, k, others(y, m, shown, notes, ss, l, s, e, fine, ls, c, vs, g)))
   +b = stay.of(notes, m, k, Re.notes.same(y, m, shown, notes, ss, l, s, e, fine, ls, c, vs, g))
-  (f2, (k, (Ap.app(c1, c2), (ns, (s2, (Equal.cong(H.Spots(), S.Cells, z => S.Cells{k, z, Ap.app(ns, notes), P.Lanes.put(ss, l, s2)}, Ap.app(c1, Ap.app(c2, shown)), Ap.app(Ap.app(c1, c2), shown), Equal.sym(H.Spots(), Ap.app(Ap.app(c1, c2), shown), Ap.app(c1, Ap.app(c2, shown)), K.app.assoc(Gc.Spot, c1, c2, shown))),
-    (stay.trans(ps, k, m, m0, a, L.fst(N.Stay(ps, m, m0), N.Stay(notes, m, m0), wd)), notes.stay(notes, k, m0, stay.trans(notes, k, m, m0, b, L.snd(N.Stay(ps, m, m0), N.Stay(notes, m, m0), wd))))))))))
+  (stay.trans(Rest(y, shown, ss, l), k, m, m0, a, w1), stay.trans(notes, k, m, m0, b, w2))
+
+# LAW. m0: the memory of the state, k: that of now. new, olds: the cells that the lane showed, ns: the notes that it made, s2: its space
+def next(+l: Nat, +y: Rt.Layout, +m0: H.Mem(), +k: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s2: S.Space, +new: H.Spots(), +olds: H.Spots(), +ns: H.Spots(), w: Gc.And(N.Stay(Rest(y, shown, ss, l), k, m0), N.Stay(notes, k, m0)),
+  f2: S.Cells.fine(y, S.Cells{k, H.Show.of(S.Lay{new, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, s2)})) -> Nc.Cells.next(l, y, S.Cells{m0, shown, notes, ss}, S.Cells{k, H.Show.of(S.Lay{new, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, s2)}):
+  (w1, w2) = w
+  +c1 = H.Spots.cells(new)
+  +c2 = H.Spots.cells(olds)
+  (f2, (k, (Ap.app(c1, c2), (ns, (s2, (Equal.cong(H.Spots(), S.Cells, z => S.Cells{k, z, Ap.app(ns, notes), P.Lanes.put(ss, l, s2)}, Ap.app(c1, Ap.app(c2, shown)), Ap.app(Ap.app(c1, c2), shown), Equal.sym(H.Spots(), Ap.app(Ap.app(c1, c2), shown), Ap.app(c1, Ap.app(c2, shown)), K.app.assoc(Gc.Spot, c1, c2, shown))), (w1, notes.stay(notes, k, m0, w2))))))))

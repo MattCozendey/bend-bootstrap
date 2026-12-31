@@ -37,7 +37,7 @@ def goes(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms:
   q: N.Scan.none(u, two), d: S.Cpu.saved(x, v), d0: S.Control.is(u, 0, 0), d1: N.Arrays.none(l, u), w: N.Task.words(own, c, k, es, Nil{}, Nil{}, v, two, S.Cells{m, shown, notes, ss}, s)) ->
   N.Lane.goes(N.Prog{bs, n, y, top, two, ms}, l, own, c, es, S.Cells{m, shown, notes, ss}, s, v):
   +cs = {S.Cells{m, shown, notes, ss} : S.Cells}
-  (x, (x, (u, (u, (m, (shown, (0n, (Nil{}, (k, (False{}, ((q, a), (({==}, ({==}, (vars(x, Gr.U(two)), {==}))), ((d, ((Inl{d0}, Inl{{==}}), d1)), (Nil{}, (Nil{}, (u, (Unit{}, ((Nil{}, {==}), ({==},
+  (x, (x, (u, (u, (m, (shown, (0n, (Nil{}, (k, (False{}, ((q, a), (({==}, ({==}, (vars(x, Gr.U(two)), {==}))), ((d, ((Inl{d0}, Inl{{==}}), d1)), (Nil{}, (Nil{}, (u, (Unit{}, ((Nil{}, {==}), (Inl{{==}},
     ((Se.held.moved(l, y, shown, cs, s, m, u, u, v, two, e1, e2, e3, _ => cb, Se.held.refl(l, y, cs, s, u, two, z, sz)), sc), w))))))))))))))))))))
 
 # the lane reads 0 in place of the arrays at its call, as Call.at says
