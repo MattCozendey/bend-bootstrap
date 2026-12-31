@@ -45,6 +45,9 @@ const INPUTS: Readonly<Record<string, readonly Input[]>> = {
   rwt: ["hello", ""],
 };
 
+// the ends without a result that both may have. A refusal on either side is a failure, also when both refuse
+const AGREED: readonly string[] = ["no_result", "out_of_memory"];
+
 // functions
 
 const getResultLabel = (result: End): string =>
@@ -86,7 +89,7 @@ const failures = cases.flatMap(({ name, input, index }) => {
   const isSame =
     wasm.kind === "result" && spirv.kind === "result"
       ? Buffer.from(wasm.bytes).equals(Buffer.from(spirv.bytes))
-      : wasm.kind === "other" && spirv.kind === "other" && wasm.detail === spirv.detail;
+      : wasm.kind === "other" && spirv.kind === "other" && wasm.detail === spirv.detail && AGREED.includes(wasm.detail);
   if (isSame) return [];
   const label = typeof input === "string" ? JSON.stringify(input) : input.file;
   return [`FAIL ${name}(${label}): wasm=${getResultLabel(wasm)} spirv=${getResultLabel(spirv)}`];

@@ -28,6 +28,7 @@ import { getFailing, getFixed, getLimited } from "./modules.ts";
 type Session = { readonly said: readonly string[]; readonly end: Outcome | Stop };
 
 type Roles = {
+  readonly coordinate?: (coordinator: Machine) => Machine;
   readonly main?: () => Machine;
   readonly helper?: () => Machine;
   readonly ordinary?: () => Machine;
@@ -37,20 +38,13 @@ type Roles = {
   readonly responses?: number;
 };
 
-// delivered: how many results main must have used, when that is known. replays: any when both ways are right
-type Want = { readonly delivered?: number; readonly falls?: string; readonly replays?: number | "any"; readonly session?: Session };
+// delivered: how many results main must have used, when that is known. ended: how many coordinators ended without a result, so that
+// the ordinary program ran in their place. replays: any when both ways are right
+type Want = { readonly delivered?: number; readonly falls?: string; readonly replays?: number | "any"; readonly ended?: number; readonly session?: Session };
 
 // constants
 
-// work.bend and all that it imports. The second book needs them at the same places, one from another: a book has the names of
-// its defs from the paths
 const WORK_FILE = "src/Targets/shared/tests/progs/work.bend";
-const FILES = [
-  WORK_FILE,
-  "src/Targets/shared/tests/progs/shared.bend",
-  "src/Compiler/bench/shared.bend",
-  "src/Shared/shared.bend",
-];
 
 const DEPTH = 6;
 const SIZE = 100;
@@ -66,6 +60,13 @@ const JUNK = new Uint8Array(Buffer.from("junk"));
 const PAGE = 65536;
 
 // functions
+
+// a file of the repo and all that it imports, one from another
+const getFiles = (file: string, seen: ReadonlySet<string> = new Set()): ReadonlySet<string> => {
+  if (seen.has(file)) return seen;
+  const imports = Array.from(readFileSync(join(REPO, file), "utf8").matchAll(/^import (\.\S+)/gm), ([, path = ""]) => join(dirname(file), path));
+  return imports.reduce<ReadonlySet<string>>((files, next) => getFiles(next, files), new Set([...seen, file]));
+};
 
 // how the program of the file ends on WASM, built in the folder
 const getWasmEnd = (folder: string, file: string, { input }: Case): End => {
@@ -136,7 +137,8 @@ const twoTest: Case = {
 
 const [oneFolder, twoFolder] = [join(work, "one"), join(work, "two")];
 [oneFolder, twoFolder].forEach((folder) => mkdirSync(folder, { recursive: true }));
-FILES.forEach((file) => {
+// at the same places, one from another: a book has the names of its defs from the paths
+getFiles(WORK_FILE).forEach((file) => {
   mkdirSync(dirname(join(twoFolder, file)), { recursive: true });
   copyFileSync(join(REPO, file), join(twoFolder, file));
 });
@@ -172,6 +174,7 @@ if (rightLeaves !== ROUNDS * 2 * LEAVES || right.said.length !== ROUNDS) stop(`t
 
 const runPair = (label: string, roles: Roles, want: Want): void => {
   const {
+    coordinate = (coordinator: Machine) => coordinator,
     main = () => getWasmMachine(splitModule),
     helper: getHelper = () => getGpu(),
     ordinary = () => getWasmMachine(roundsModule),
@@ -181,8 +184,10 @@ const runPair = (label: string, roles: Roles, want: Want): void => {
   } = roles;
   const seen: Seen = { started: 0, delivered: 0, falls: [], replays: 0 };
   const { said, ask } = getUser(responses);
+  let ended = 0;
   const end = getOutcome({
-    coordinator: () => getCoordinator({ helpers: ROUNDS, isPatient }, seen),
+    coordinator: () => coordinate(getCoordinator({ helpers: ROUNDS, isPatient }, seen)),
+    onFall: () => (ended += 1),
     roles: [() => getPacketed(main()), ...Array.from({ length: ROUNDS }, () => getHelper)],
     ordinary,
     input,
@@ -195,11 +200,12 @@ const runPair = (label: string, roles: Roles, want: Want): void => {
   const isRight =
     said.join() === session.said.join() &&
     end.kind === session.end.kind &&
-    (end.kind !== "halt" || (mix === rightMix && delivered === (seen.replays > 0 ? 0 : seen.delivered))) &&
+    (end.kind !== "halt" || (mix === rightMix && delivered === (seen.replays + ended > 0 ? 0 : seen.delivered))) &&
     (want.delivered ?? seen.delivered) === seen.delivered &&
     (falls ?? seen.falls.join()) === seen.falls.join() &&
-    (replays === "any" || seen.replays === replays);
-  check(label, isRight, `${end.kind}, ${seen.started} calls started, ${seen.delivered} delivered, falls: ${seen.falls.join() || "none"}, replays ${seen.replays}`);
+    (replays === "any" || seen.replays === replays) &&
+    ended === (want.ended ?? 0);
+  check(label, isRight, `${end.kind}, ${seen.started} calls started, ${seen.delivered} delivered, falls: ${seen.falls.join() || "none"}, replays ${seen.replays}, ends of the coordinator ${ended}`);
 };
 
 // each list of offers
@@ -231,6 +237,9 @@ runPair(
   { main: () => getWasmMachine(JUNK), ordinary: () => getFixed([{ kind: "reply", bytes: Uint8Array.of(1) }, { kind: "reply", bytes: Uint8Array.of(2) }, { kind: "no_result" }]) },
   { replays: 1, session: { said: ["01", "02"], end: { kind: "no_result" } } },
 );
+// in the middle of the run, after a request to the user
+runPair("a coordinator without memory", { coordinate: (coordinator) => getFailing(coordinator, 6, full) }, { ended: 1 });
+runPair("a coordinator without memory at its start", { coordinate: (coordinator) => getFailing(coordinator, 0, full) }, { ended: 1 });
 runPair("a user that leaves", { responses: 1 }, { session: getAlone(getWasmMachine(roundsModule), input, 1) });
 
 // copies: the first request of rounds.bend, found in the first pages that have it, stays the same while the machine goes on

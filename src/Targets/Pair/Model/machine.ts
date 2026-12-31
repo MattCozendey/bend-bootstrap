@@ -10,11 +10,14 @@ export type Site = { readonly at: number; readonly size: number };
 
 // how a step ended: at a request with its bytes, at the end of the program with its result, or without one
 export type End =
-  | { readonly kind: "reply" | "halt"; readonly bytes: Bytes }
+  | { readonly kind: "reply"; readonly bytes: Bytes }
+  | { readonly kind: "halt"; readonly bytes: Bytes }
   | {
       readonly kind:
-        "out_of_memory" | "out_of_stack" | "refused" | "no_result" | "trap" | "unsupported" | "lost";
-    };
+        "out_of_memory" | "out_of_stack" | "refused" | "no_result" | "trap" | "unsupported";
+    }
+  // the machine is gone, and the text of its fault
+  | { readonly kind: "lost"; readonly text: string };
 
 export type Machine = {
   // whether there is such a machine here
