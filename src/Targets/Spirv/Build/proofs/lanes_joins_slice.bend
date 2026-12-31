@@ -151,8 +151,7 @@ def zero(+l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x:
 # --------------------------------
 
 def status(+l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +h: Views(l, two, u, w, v, x), s: N.Status.right(v)) -> N.Status.right(x):
-  (+y, (a, b)) = s
-  (y, (zero(l, two, u, w, v, x, 0n, (Inl{{==}}, {==}), y, h, a), b))
+  zero(l, two, u, w, v, x, 0n, (Inl{{==}}, {==}), 0, h, s)
 
 def full(+l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +h: Views(l, two, u, w, v, x), s: N.Full.right(two, v)) -> N.Full.right(two, x):
   match s:

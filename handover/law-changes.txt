@@ -91,6 +91,14 @@ E. THE STATE OF THE LANES (src/Targets/Spirv/Build/proofs/lanes_now.bend)
     Found by reading the code, not by a run.
     Judged with it, 0 refused: lanes_turn_steps 1187, lanes_track 1350, lanes_follow 1207, lanes_most_turns 1412, lanes_rides 1226, lanes_solo_break 1035, lanes_solo_answer 1114,
     lanes_solo_came 2761, lanes_own_notes 781, lanes_scan_view 788, lanes_scans 2778. No whole book is judged.
+ E3 Status.right, a clause of Lanes.now for each lane from 1 on: MORE IS SAID of the word 0 of its slice, the status.
+    old  Hp.Ex(U32, x => Gc.And(S.Control.is(v, 0, x), {U32.is_eq(x, 6) == False{} : Bool}))      (it is not 6)
+    new  S.Control.is(v, 0, 0)                                                                 (it is 0)
+    Why  Sound of lanes_lane.bend (F3) says that the status is 0 while a lane works. A lane from 1 on that begins to work gets this from Status.right only, and the old text allows a 4 there. Then Knows had no proof for it.
+         Such a state is not real: only the first lane asks the host, and Wrong of ../../Machine/group.bend puts 0 in the word of a helper whose run stopped. Found by reading the code, not by a run.
+    Who makes it: the end of a lane (lanes_end_near) gives 0 for a lane from 1 on; the host (lanes_still) changes the word of the first lane only, which One.sim now says; a slice of the start is all 0.
+    Computed on the real states of the tree, where the word is 0 in each helper: lanes_real_offer 2865, lanes_boots_real 2656, lanes_solo_real 2503, lanes_arrives_real 1935, all 0 refused.
+    Judged with it, 0 refused: lanes_still_state 2348, lanes_idle_law 4668, lanes_first_hosts 564, lanes_joins_lane 1292, lanes_quits_went 1203, lanes_rest_join 4221, lanes_end_near 1226, lanes_end_banks 1621. No whole book is judged.
 
 F. WHAT A LANE THAT WORKS HAS (src/Targets/Spirv/Build/proofs/lanes_lane.bend)
  F1 Works, the premise of each Turn.law and a part of Goal: MORE IS SAID of the state between two passes. No other law gets less from it.

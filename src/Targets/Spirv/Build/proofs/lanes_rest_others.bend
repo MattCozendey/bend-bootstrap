@@ -144,9 +144,7 @@ def made(+v: Mm.Buffers, +x: Mm.Buffers, +e: Sc.Buffer.same(x, v, 0), +two: Nat,
       (y, (Ln.link(v, x, two, G.At.made(), y, e, a), b))
 
 def status(+v: Mm.Buffers, +x: Mm.Buffers, +e: Sc.Buffer.same(x, v, 0), h: N.Status.right(v)) -> N.Status.right(x):
-  match h:
-    case Tuple{+y, Tuple{a, b}}:
-      (y, (Equal.trans(Mu(), Me.Read(x, 0, 0), Me.Read(v, 0, 0), Some{y}, V.at.read(v, x, 0, 0, e), a), b))
+  Equal.trans(Mu(), Me.Read(x, 0, 0), Me.Read(v, 0, 0), Some{0}, V.at.read(v, x, 0, 0, e), h)
 
 # The records
 # -----------

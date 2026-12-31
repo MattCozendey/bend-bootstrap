@@ -326,8 +326,7 @@ def ages.at(+v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +e: U32, +a: Alike(v, u),
       Inr{(link.at(v, u, two, G.At.epoch(), e, a, m), rests.at(v, u, two, e, a, r))}
 
 def right.at(+v: Mm.Buffers, +u: Mm.Buffers, +a: Alike(v, u), h: N.Status.right(v)) -> N.Status.right(u):
-  (+x, (c, n)) = h
-  (x, (Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 0), Me.Read(v, 0, 0), Some{x}, read.at(v, u, a, 0), c), n))
+  Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 0), Me.Read(v, 0, 0), Some{0}, read.at(v, u, a, 0), h)
 
 def sound.at(+n: Lr.Nums, +v: Mm.Buffers, +u: Mm.Buffers, +a: Alike(v, u), h: Sound(n, v)) -> Sound(n, u):
   (r, b) = h
