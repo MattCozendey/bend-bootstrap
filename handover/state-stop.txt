@@ -60,6 +60,15 @@ WHAT FAILED, AND TRICKS
    compile_group.bend in its place judges the lane module with the gate unchanged.
 
 NEWS, newest first (this part rules over the text above)
+2026-12-31, the cause of keep11 on 2 lanes (6927 dispatches, one lane 3192): THE COLLECTION BEFORE AN OFFER COSTS MORE THAN THE CALL.
+ One lane 6.38 M turns; with 2 lanes lane 0 alone 14.63 M, about 400,000 more for each of its collections (if half of the 43 are its own); a round of the tree is 160,000.
+ PLAN E, sent to the supervisor, not built, waits for a yes: show cells where they are. To show, a lane moves Reg.start to its hp; only the first offer after a stop collects (checkpoint).
+   A nursery that is nearly full stays, and the lane takes a new one: lane 0 behind its top, a helper in its piece. Measure memory first: keep depth 13 with 177 pages.
+ PART A IS APPROVED (offers to any free lane), with: the law free of the choice; a bound on work taken on top while waiting; one lane pays nothing (show dispatches and turns before and after);
+   lanes go back to one lane when they do not pay. PART D: count must come down to 2% over main by itself; first idea: compile the functions once, two links.
+ ORDER: E, A, back to one lane, D, then part R.
+ WRONG IN THE COMMIT 5eff729: "at most 11% more dispatches". work even with size 3532 takes 774 in place of 508 with the small nursery. Collections 42 and 21: the gate still fails.
+
 2026-12-31, after the join commit 328554e (book 96,651 of 96,651, holds merge/main-line 7e62974):
  The plan for the 4 gate failures was sent to the supervisor; part A (offers to any free lane, for chain) waits for a yes. Do not start part R before A to C are done.
  IN WORK, part B: the end of the nursery is a register, so helpers have a small one (Helper.nursery). 8 lanes, dispatches with 2 MiB / 256 KiB / 64 KiB:
