@@ -228,10 +228,14 @@ def Break.puts(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
 def Unread(+waits: Bool, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Gc.Alt({waits == False{} : Bool}, S.Words.both(3n, v, 0, 3n, w, 0, 3n))
 
-# The program reads an answer in the first turn after it, and until then the answer stays: next, whether one waits after this break. A break without a question changes nothing that a turn reads, so it is no step of a walk:
-# else a walk could be of any length and stay where it is
-def Break.next(+v: Mm.Buffers, +next: Bool) -> Data:
-  Gc.And(S.Control.is(v, 0, 4), {next == True{} : Bool})
+# the memory got longer: the first lane had not enough for the others, and asked the host for more after its last turn (Owner.end of ../../Machine/group.bend), while the program asked nothing
+def Break.grown(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Gc.And(S.Control.is(v, 0, 0), Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Pages.are(v, 1, p), Pages.are(w, 1, q)), S.Yes(U32.is_lt(p, q))))))
+
+# The program reads an answer in the first turn after it, and until then the answer stays: waits says whether there is one, next whether there is one after this break. A break with neither a question nor more memory changes nothing
+# that a turn reads, so it is no step of a walk: else a walk could be of any length and stay where it is
+def Break.next(+waits: Bool, +v: Mm.Buffers, +w: Mm.Buffers, +next: Bool) -> Data:
+  Gc.Alt(Gc.And(S.Control.is(v, 0, 4), {next == True{} : Bool}), Gc.And(Break.grown(v, w), Gc.And({next == waits : Bool}, Unread(waits, v, w))))
 
 # An instruction that only goes on, with a mark: the lane machine does the work of Rt.slide or Rt.scan there, more than one word in a turn
 def Marked(+vs: List<&2, U32>, +v: Mm.Buffers) -> Data:
@@ -261,7 +265,7 @@ def Steps.go(j: Nat, +waits: Bool, +last: Bool, +two: Nat, +vs: List<&2, U32>, +
       Gc.And({w == v : Mm.Buffers}, Gc.And(S.Vars.cpu(vs, d), {last == waits : Bool}))
     case 1n+k:
       Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Turned(vs, v, ws, u), Steps.go(k, False{}, last, two, ws, u, d, w)))), Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Bulk(two, vs, v, ws, u), Steps.go(k, False{}, last, two, ws, u, d, w)))),
-        Hp.Ex(Mm.Buffers, u => Hp.Ex(Bool, b => Gc.And(Gc.And(Break.puts(v, u, two), Break.next(v, b)), Steps.go(k, b, last, two, vs, u, d, w))))))
+        Hp.Ex(Mm.Buffers, u => Hp.Ex(Bool, b => Gc.And(Gc.And(Break.puts(v, u, two), Break.next(waits, v, u, b)), Steps.go(k, b, last, two, vs, u, d, w))))))
 
 def Steps.on(+j: Nat, +two: Nat, +c: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +last: Bool) -> Data:
   Steps.go(j, False{}, last, two, S.Cpu.vars(c, Gr.U(two)), v, d, w)
@@ -312,7 +316,7 @@ def Walk.go(j: Nat, +waits: Bool, +last: Bool, +two: Nat, +vs: List<&2, U32>, +v
     case 1n+k:
       Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Hp.Ex(Halfs(), gs => Gc.And(Turned(vs, v, ws, u),
         Gc.And({hs == List.append(&2, Half, Turn.half(ws, u), gs) : Halfs()}, Walk.go(k, False{}, last, two, ws, u, d, w, gs)))))), Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Bulk(two, vs, v, ws, u), Walk.go(k, False{}, last, two, ws, u, d, w, hs)))),
-          Hp.Ex(Mm.Buffers, u => Hp.Ex(Bool, b => Gc.And(Gc.And(Break.puts(v, u, two), Break.next(v, b)), Walk.go(k, b, last, two, vs, u, d, w, hs))))))
+          Hp.Ex(Mm.Buffers, u => Hp.Ex(Bool, b => Gc.And(Gc.And(Break.puts(v, u, two), Break.next(waits, v, u, b)), Walk.go(k, b, last, two, vs, u, d, w, hs))))))
 
 def Walk.on(+j: Nat, +two: Nat, +c: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +last: Bool, +hs: Halfs()) -> Data:
   Walk.go(j, False{}, last, two, S.Cpu.vars(c, Gr.U(two)), v, d, w, hs)
@@ -370,7 +374,7 @@ def Within.go(j: Nat, +waits: Bool, +last: Bool, +g: Prog, +vs: List<&2, U32>, +
     case 1n+k:
       Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Hp.Ex(Halfs(), gs => Gc.And(Gc.And(Turned(vs, v, ws, u), Inside(g, ws)),
         Gc.And({hs == List.append(&2, Half, Turn.half(ws, u), gs) : Halfs()}, Within.go(k, False{}, last, g, ws, u, d, w, gs)))))), Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Bulk(Prog.two(g), vs, v, ws, u), Within.go(k, False{}, last, g, ws, u, d, w, hs)))),
-          Hp.Ex(Mm.Buffers, u => Hp.Ex(Bool, b => Gc.And(Gc.And(Break.puts(v, u, Prog.two(g)), Break.next(v, b)), Within.go(k, b, last, g, vs, u, d, w, hs))))))
+          Hp.Ex(Mm.Buffers, u => Hp.Ex(Bool, b => Gc.And(Gc.And(Break.puts(v, u, Prog.two(g)), Break.next(waits, v, u, b)), Within.go(k, b, last, g, vs, u, d, w, hs))))))
 
 # After a turn the variables still say what it did. Not 0: it gave a value to a frame, but not that of a collection, or it went to a function of a def (the mark of ../../Machine/group.bend). These are the jumps where Before
 # there leaves Goes. The other ways to the start of a function are the collection, and the jumps of the runtime
@@ -384,7 +388,7 @@ def Since.go(j: Nat, +waits: Bool, +last: Bool, +g: Prog, +vs: List<&2, U32>, +v
       Within.go(0n, waits, last, g, vs, v, d, w, hs)
     case 1n+k:
       Gc.Alt(Within.go(1n+k, waits, last, g, vs, v, d, w, hs), Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And(Turned(vs, v, ws, u), Gc.And({Turn.half(ws, u) == Nil{} : Halfs()}, Gc.Alt(Inside(g, ws), {Me.Exp.eval(Sure(), 0, ws, u) == Some{0} : Maybe<&2, U32>}))), Since.go(k, False{}, last, g, ws, u, d, w, hs)))),
-        Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Bulk(Prog.two(g), vs, v, ws, u), Since.go(k, False{}, last, g, ws, u, d, w, hs)))), Hp.Ex(Mm.Buffers, u => Hp.Ex(Bool, b => Gc.And(Gc.And(Break.puts(v, u, Prog.two(g)), Break.next(v, b)), Since.go(k, b, last, g, vs, u, d, w, hs)))))))
+        Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Bulk(Prog.two(g), vs, v, ws, u), Since.go(k, False{}, last, g, ws, u, d, w, hs)))), Hp.Ex(Mm.Buffers, u => Hp.Ex(Bool, b => Gc.And(Gc.And(Break.puts(v, u, Prog.two(g)), Break.next(waits, v, u, b)), Since.go(k, b, last, g, vs, u, d, w, hs)))))))
 
 # as Walk.on
 def Since(+j: Nat, +g: Prog, +c: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +last: Bool, +hs: Halfs()) -> Data:
