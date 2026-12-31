@@ -136,7 +136,7 @@ def push.does(~limits: Cfg.Limits, ps: List<&2, Dr.Push>, +cx: Dr.Ctx, +c: Fl.Co
         vs => hs => e1 => e2 => e3 => placed.does(Dr.World.place(~limits, w, h), cx, u => w1 => Dr.Push.codes(~limits, rest, cx, Fl.Code.push{u, as, c}, w1), h, t, lo, w, x, q, p, env, fs, F.place.go(~limits, w, h, t, lo, f),
           u => w1 => f1 => g1 => e4 => push.does(~limits, rest, cx, Fl.Code.push{Dr.Ctx.fn(cx, u), as, c}, w1, t, lo, x, q, p, env, fs, kf, hs, f1, e2, b, firsts.later(rest, R.Cx.env(x), env, kf, hs, e2, Tk.and.l(R.Later.fine(rest, R.Cx.env(x), env, kf), R.Tails(rest, R.Cx.env(x), env, kf), tl)), Tk.and.r(R.Later.fine(rest, R.Cx.env(x), env, kf), R.Tails(rest, R.Cx.env(x), env, kf), tl),
             own => calls => fs1 => b1 => Kt.step(p, x, R.Cx.start(x), q, Fl.State{Fl.Code.push{Dr.Ctx.fn(cx, u), as, c}, env, fs1}, Fl.State{c, env, Con{Fl.Frame{Dr.Ctx.fn(cx, u), vs}, fs1}},
-              Op.push.then(Dr.Ctx.fn(cx, u), as, c, env, fs1, Fs.Prog.blocks(p), vs, e1), Kt.ever.zero(x),
+              Op.push.then(Dr.Ctx.fn(cx, u), as, c, env, fs1, Fs.Prog.blocks(p), vs, e1), {==}, Kt.ever.zero(x),
               k(G.own.less(w, w1, cx, R.Cx.env(x), g1, own))(calls)(Con{Fl.Frame{Dr.Ctx.fn(cx, u), vs}, fs1})(
                 below.con(R.Cx.env(x), Dr.Ctx.fn(cx, u), h, vs, fs1, hs, gs, G.own.find(W.World.todos(w1), u, h, cx, R.Cx.env(x), e4, own), b1, e3, fp))))))
 
@@ -218,7 +218,7 @@ def box.runs(+h: Dr.Tpl, +as: List<&2, Fl.Atom>, +cx: Dr.Ctx, +u: Nat, +env: Fl.
   match i own:
     case Tuple{+vs, Tuple{+e, Tuple{way, Tuple{+m, Tuple{k, pl}}}}} Tuple{o1, Tuple{o2, Tuple{_, o4}}}:
       Kt.step(p, x, R.Cx.start(x), q, Fl.State{Fl.Code.push{Dr.Ctx.fn(cx, u), as, Fl.Code.ret{Fl.Atom.imm{Fl.Val.rfl{}}}}, env, fs}, Fl.State{Fl.Code.ret{Fl.Atom.imm{Fl.Val.rfl{}}}, env, Con{Fl.Frame{Dr.Ctx.fn(cx, u), vs}, fs}},
-        Op.push.then(Dr.Ctx.fn(cx, u), as, Fl.Code.ret{Fl.Atom.imm{Fl.Val.rfl{}}}, env, fs, Fs.Prog.blocks(p), vs, e), Kt.ever.zero(x),
+        Op.push.then(Dr.Ctx.fn(cx, u), as, Fl.Code.ret{Fl.Atom.imm{Fl.Val.rfl{}}}, env, fs, Fs.Prog.blocks(p), vs, e), {==}, Kt.ever.zero(x),
         Kt.end(p, x, R.Cx.start(x), q, Fl.State{Fl.Code.ret{Fl.Atom.imm{Fl.Val.rfl{}}}, env, Con{Fl.Frame{Dr.Ctx.fn(cx, u), vs}, fs}},
           (Fl.Val.rfl{}, ({==}, (False{}, enters.of(Dr.Ctx.fn(cx, u), h, Fl.Way.frame{}, x, q, Fl.Val.con{Fl.Val.rfl{}, vs}, fs, gs, m, way, o1, o2, o4, k, pl, b, Unit{}))))))
 

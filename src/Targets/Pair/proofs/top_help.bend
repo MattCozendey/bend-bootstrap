@@ -16,6 +16,7 @@ import ../read.bend as Rd
 import ../role.bend as Ro
 import ../top.bend as To
 import ./top_text.bend as X
+import ./top_exact.bend as Ex
 import ./top_mem.bend as M
 import ./top_heap.bend as He
 import ./top_facts.bend as Fa
@@ -78,41 +79,46 @@ def two.act(+l: L.Link, +x: N.Heap<H.Range>, +head: T.Bytes(), +ps: List<&2, H.P
 def idle.flag() -> F.Flag:
   F.Flag{False{}, False{}}
 
-def two.said(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, +n: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +y0: I.X,
-  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Ctx, +yy: I.X, +w: Ro.Tell,
+def says.next(+gg: Nat, +f: Ho.Fix, +k: Nat, +y: Ne.Y, r: Ho.Run) -> Go.Zero(gg, v => Si.Says(f, v, gg, 2n, k, y, Si.Run.rs(Ho.Run.next(r)), Si.qs(Ho.Run.next(r))), r):
+  match r:
+    case Ho.Run{Nil{}, +rs, +seen}: Tu.says.zero(gg, f, k, y, Ho.Run{Nil{}, rs, seen})
+    case Ho.Run{Con{_, +fate}, +rs, +seen}: Tu.says.zero(gg, f, k, y, Ho.Run{fate, rs, seen})
+
+def two.said(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +y0: I.X,
+  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Ctx, +yy: I.X, +w: Ro.Tell, +k: Nat, +le: Si.NLe(Si.Needs(Ho.Run.next(r), 1n), k),
   below: Si.Below(~Ctx, ~F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, Ho.Act.runs{y0, H.Pulse.reply{yy, Ro.Tell.bytes(w)}}), +no: {Ho.Run.yes(r) == False{} : Bool}, +flag: {Re.flag(l, L.Who.two{}) == Go.run.flag() : F.Flag}, +places: Te.Ps(l, Nil{}),
   keeps: F(c)(Si.Run.rs(Ho.Run.next(r)))(Ne.both(Ne.told.two(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, yy, w), Nil{})), h: Hd.Told(Ho.rest(f, Ho.Run.next(r)), t, m, w, yy, 1n, x, z)) ->
-  Go.Goal(n, f, r, t, m, +o => Si.Says(f, o, Ne.told.two(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, yy, w), Si.Run.rs(Ho.Run.next(r)), Si.qs(Ho.Run.next(r))), a, Ho.Act.runs{y0, H.Pulse.reply{yy, Ro.Tell.bytes(w)}}, To.Top.take(L.Who.two{}, l, x)):
+  Go.Goal(gg, 1n+uu, n, f, r, t, m, +v => Si.Says(f, v, gg, 2n, k, Ne.told.two(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, yy, w), Si.Run.rs(Ho.Run.next(r)), Si.qs(Ho.Run.next(r))), a, Ho.Act.runs{y0, H.Pulse.reply{yy, Ro.Tell.bytes(w)}}, To.Top.take(L.Who.two{}, l, x)):
   match h:
     case Tuple{+t2, Tuple{+m2, Tuple{+ps, Tuple{+x2, M.P3{+pub, +read, +same}}}}}:
       +b: Ho.Act = Ho.Act.runs{y0, H.Pulse.reply{yy, Ro.Tell.bytes(w)}}
       +y: Ne.Y = Ne.Y{ya, yb, l, z, la, ra, lb, rb}
       +y2: Ne.Y = Ne.told.two(y, yy, w)
-      +k: L.Link = L.Link.taken(l, L.Who.two{})
-      +k2: L.Link = Ne.heard(k, L.Who.two{}, w, yy, z)
-      +e: Re.P(l, k, L.Who.two{}, idle.flag()) = taken.flags(l, L.Who.two{}, flag)
-      +pk: Te.Ps(k, Nil{}) = Re.p.places(l, k, L.Who.two{}, idle.flag(), Nil{}, e, places)
-      +e2: Re.P(l, k2, L.Who.two{}, idle.flag()) = Equal.trans(F.Flags, F.flags(k2), F.flags(k), Mo.put(F.flags(l), L.Who.two{}, idle.flag()), Te.told.none(k, L.Who.two{}, Ne.news(w, yy, z), Hd.Tell.ns(w), Hd.Tell.last(w), Ne.quest(w, yy, z), pk), e)
+      +l1: L.Link = L.Link.taken(l, L.Who.two{})
+      +l2: L.Link = Ne.heard(l1, L.Who.two{}, w, yy, z)
+      +e: Re.P(l, l1, L.Who.two{}, idle.flag()) = taken.flags(l, L.Who.two{}, flag)
+      +pk: Te.Ps(l1, Nil{}) = Re.p.places(l, l1, L.Who.two{}, idle.flag(), Nil{}, e, places)
+      +e2: Re.P(l, l2, L.Who.two{}, idle.flag()) = Equal.trans(F.Flags, F.flags(l2), F.flags(l1), Mo.put(F.flags(l), L.Who.two{}, idle.flag()), Te.told.none(l1, L.Who.two{}, Ne.news(w, yy, z), Hd.Tell.ns(w), Hd.Tell.last(w), Ne.quest(w, yy, z), pk), e)
       +r2: Ho.Run = Ho.Run.next(r)
-      +d => Go.one(n, f, r, t, m, a, b, To.Top{To.At.takes{L.Who.two{}}, l, x}, H.Request.collect{1n}, r2, t2, m2, a, Ho.Act.idle{yy}, H.Answer.output{Pa.head(w), ps}, +o => Si.Says(f, o, y2, Si.Run.rs(r2), Si.qs(r2)),
+      d => Go.one(n, gg, uu, f, r, t, m, a, b, To.Top{To.At.takes{L.Who.two{}}, l, x}, H.Request.collect{1n}, r2, t2, m2, a, Ho.Act.idle{yy}, H.Answer.output{Pa.head(w), ps}, +v => Si.Says(f, v, gg, 2n, k, y2, Si.Run.rs(r2), Si.qs(r2)), says.next(gg, f, k, y2, r),
         Ho.said.two(f, r, t, m, a, y0, yy, w, t2, m2, ps, no, pub), Unit{}, d,
-        +j => lt => (%Equal.sym(To.Act(), To.Top.taken(L.Who.two{}, H.Answer.output{Pa.head(w), ps}, k, x), To.Top.say(k2, x2), two.act(k, x, Pa.head(w), ps, x2, Ne.news(w, yy, z), Hd.Tell.ns(w), Hd.Tell.last(w), Ne.quest(w, yy, z), pk, read)) :
-            Go.Goal(j, f, r2, t2, m2, +o => Si.Says(f, o, y2, Si.Run.rs(r2), Si.qs(r2)), a, Ho.Act.idle{yy}, _);
-          below(j)(lt)(f)(r2)(t2)(m2)(x2)(a)(Ho.Act.idle{yy})(y2)(c)(
-            Re.turn.two(ya, yb, l, z, la, ra, lb, rb, t, m, x, a, b, k2, idle.flag(), yy, Ne.more(w, yy, z), N.Entries.lend(Hd.Tell.es(w), lb), Nil{}, t2, m2, x2, Ho.Act.idle{yy}, e2, same, Tuple{{==}, {==}}, rel))(keeps)))
+        +j => lt => (%Equal.sym(To.Act(), To.Top.taken(L.Who.two{}, H.Answer.output{Pa.head(w), ps}, l1, x), To.Top.say(l2, x2), two.act(l1, x, Pa.head(w), ps, x2, Ne.news(w, yy, z), Hd.Tell.ns(w), Hd.Tell.last(w), Ne.quest(w, yy, z), pk, read)) :
+            Go.Goal(gg, uu, j, f, r2, t2, m2, +v => Si.Says(f, v, gg, 2n, k, y2, Si.Run.rs(r2), Si.qs(r2)), a, Ho.Act.idle{yy}, _);
+          Si.after.sim(~Ctx, ~F, j, gg, uu, f, r2, t2, m2, x2, a, Ho.Act.idle{yy}, y2, c, 1n, k, Si.rests.one(y2, L.Side.runs(L.Link.side(Ne.link(Ne.started(y2)), L.Who.one{})), {==}), le, below(j)(lt),
+            Re.turn.two(ya, yb, l, z, la, ra, lb, rb, t, m, x, a, b, l2, idle.flag(), yy, Ne.more(w, yy, z), N.Entries.lend(Hd.Tell.es(w), lb), Nil{}, t2, m2, x2, Ho.Act.idle{yy}, e2, same, Tuple{{==}, {==}}, rel), keeps)))
 
 # the helper is lost, or comes to an end
-def two.lost(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, +n: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +y0: I.X, +p: H.Pulse<I.X>,
-  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Ctx,
+def two.lost(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +y0: I.X, +p: H.Pulse<I.X>,
+  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Ctx, +k: Nat, +le: Si.NLe(Si.Needs(Ho.Run.next(r), 1n), k),
   below: Si.Below(~Ctx, ~F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, Ho.Act.runs{y0, p}), +yes: {Ho.Run.yes(r) == True{} : Bool},
   keeps: F(c)(Si.Run.rs(Ho.Run.next(r)))(Ne.both(Ne.dead(Ne.Y{ya, yb, l, z, la, ra, lb, rb}), Nil{}))) ->
-  Go.Goal(n, f, r, t, m, +o => Si.Says(f, o, Ne.dead(Ne.Y{ya, yb, l, z, la, ra, lb, rb}), Si.Run.rs(Ho.Run.next(r)), Si.qs(Ho.Run.next(r))), a, Ho.Act.runs{y0, p}, To.Top.take(L.Who.two{}, l, x)):
+  Go.Goal(gg, 2n+uu, n, f, r, t, m, +v => Si.Says(f, v, gg, 2n, k, Ne.dead(Ne.Y{ya, yb, l, z, la, ra, lb, rb}), Si.Run.rs(Ho.Run.next(r)), Si.qs(Ho.Run.next(r))), a, Ho.Act.runs{y0, p}, To.Top.take(L.Who.two{}, l, x)):
   +b: Ho.Act = Ho.Act.runs{y0, p}
   +y2: Ne.Y = Ne.dead(Ne.Y{ya, yb, l, z, la, ra, lb, rb})
   +r2: Ho.Run = Ho.Run.next(r)
-  +d => Go.one(n, f, r, t, m, a, b, To.Top{To.At.takes{L.Who.two{}}, l, x}, H.Request.collect{1n}, r2, t, m, a, Ho.Act.ended{y0}, H.Answer.lost{}, +o => Si.Says(f, o, y2, Si.Run.rs(r2), Si.qs(r2)),
+  d => Go.one(n, gg, 1n+uu, f, r, t, m, a, b, To.Top{To.At.takes{L.Who.two{}}, l, x}, H.Request.collect{1n}, r2, t, m, a, Ho.Act.ended{y0}, H.Answer.lost{}, +v => Si.Says(f, v, gg, 2n, k, y2, Si.Run.rs(r2), Si.qs(r2)), says.next(gg, f, k, y2, r),
     Ho.lost.two(f, r, t, m, a, y0, p, yes), Unit{}, d,
-    +j => lt => Tu.left(~Ctx, ~F, j, f, r2, t, m, x, a, b, ya, yb, l, z, la, ra, lb, rb, c, t, m, y0, yb, rb, H.Answer.lost{}, Si.lower(~Ctx, ~F, j, n, lt, below), rel, Go.rel.same(ya, yb, l, z, la, ra, lb, rb, t, m, x, a, b, rel), Unit{}, keeps))
+    +j => lt => Tu.left(~Ctx, ~F, j, gg, uu, f, r2, t, m, x, a, b, ya, yb, l, z, la, ra, lb, rb, c, t, m, y0, yb, rb, H.Answer.lost{}, k, le, Si.lower(~Ctx, ~F, j, n, lt, below), rel, Go.rel.same(ya, yb, l, z, la, ra, lb, rb, t, m, x, a, b, rel), Unit{}, keeps))
 
 def end.ends(-t: C.Table, o: Oc.Outcome) -> Tu.Ends(Ho.Ended.a(t, o)):
   match o:
@@ -126,47 +132,77 @@ def end.ends(-t: C.Table, o: Oc.Outcome) -> Tu.Ends(Ho.Ended.a(t, o)):
     case Oc.Outcome.no_result{}: Unit{}
     case Oc.Outcome.unsupported{}: Unit{}
 
-def end.fair(-t: C.Table, o: Oc.Outcome, h: Fa.Outcome.is_fair(o)) -> Tu.Fair(Ho.Ended.a(t, o)):
-  match o:
-    case Oc.Outcome.halt{_, _}: Unit{}
-    case Oc.Outcome.yield{_}: h
-    case Oc.Outcome.out_of_memory{}: Unit{}
-    case Oc.Outcome.out_of_stack{}: Unit{}
-    case Oc.Outcome.refused{}: Unit{}
-    case Oc.Outcome.trap{}: Unit{}
-    case Oc.Outcome.not_done{}: Unit{}
-    case Oc.Outcome.no_result{}: Unit{}
-    case Oc.Outcome.unsupported{}: h
-
-def two.end(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, +n: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +y0: I.X, +yy: I.X, +e: Oc.Outcome,
-  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Ctx,
-  below: Si.Below(~Ctx, ~F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}), +no: {Ho.Run.yes(r) == False{} : Bool}, fair: Fa.Outcome.is_fair(e),
+def two.end(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +y0: I.X, +yy: I.X, +e: Oc.Outcome,
+  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Ctx, +k: Nat, +le: Si.NLe(Si.Needs(Ho.Run.next(r), 1n), k),
+  below: Si.Below(~Ctx, ~F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}), +no: {Ho.Run.yes(r) == False{} : Bool}, goes: Lo.Goes(Ho.Ended.a(t, e)),
   keeps: F(c)(Si.Run.rs(Ho.Run.next(r)))(Ne.both(Ne.dead(Ne.over.two(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, yy)), Nil{}))) ->
-  Go.Goal(n, f, r, t, m, +o => Si.Says(f, o, Ne.dead(Ne.over.two(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, yy)), Si.Run.rs(Ho.Run.next(r)), Si.qs(Ho.Run.next(r))), a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}, To.Top.take(L.Who.two{}, l, x)):
+  Go.Goal(gg, 2n+uu, n, f, r, t, m, +v => Si.Says(f, v, gg, 2n, k, Ne.dead(Ne.over.two(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, yy)), Si.Run.rs(Ho.Run.next(r)), Si.qs(Ho.Run.next(r))), a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}, To.Top.take(L.Who.two{}, l, x)):
   +b: Ho.Act = Ho.Act.runs{y0, H.Pulse.end{yy, e}}
-  +k: L.Link = L.Link.died(l, L.Who.two{})
-  +y2: Ne.Y = Ne.Y{ya, yy, k, z, la, ra, lb, Nil{}}
+  +l2: L.Link = L.Link.died(l, L.Who.two{})
+  +y2: Ne.Y = Ne.Y{ya, yy, l2, z, la, ra, lb, Nil{}}
   +r2: Ho.Run = Ho.Run.next(r)
   +t2: C.Table = Ho.Ended.t(t, e)
   +m2: M.Mem() = Ho.Ended.m(t, m, e)
   +ans: H.Answer = Ho.Ended.a(t, e)
   +same: He.Same(x, z, t2, m2) = Tu.grown(e, x, z, t, m, Go.rel.same(ya, yb, l, z, la, ra, lb, rb, t, m, x, a, b, rel))
-  +w: {L.Link.died(L.Link.taken(l, L.Who.two{}), L.Who.two{}) == k : L.Link} = Ne.died.taken(l)
-  %Equal.sym(L.Link, L.Link.died(L.Link.taken(l, L.Who.two{}), L.Who.two{}), k, w) : Go.Goal(n, f, r, t, m, +o => Si.Says(f, o, Ne.Y{ya, yy, _, z, la, ra, lb, Nil{}}, Si.Run.rs(r2), Si.qs(r2)), a, b, To.Top.take(L.Who.two{}, l, x))
-  +d => Tu.one(n, f, r, t, m, a, b, To.Top{To.At.takes{L.Who.two{}}, l, x}, H.Request.collect{1n}, r2, t2, m2, a, Ho.Act.ended{y0}, ans, +o => Si.Says(f, o, y2, Si.Run.rs(r2), Si.qs(r2)),
-    Ho.ended.two(f, r, t, m, a, y0, yy, e, no), end.fair(t, e, fair), d,
-    goes => Go.one(n, f, r, t, m, a, b, To.Top{To.At.takes{L.Who.two{}}, l, x}, H.Request.collect{1n}, r2, t2, m2, a, Ho.Act.ended{y0}, ans, +o => Si.Says(f, o, y2, Si.Run.rs(r2), Si.qs(r2)),
-      Ho.ended.two(f, r, t, m, a, y0, yy, e, no), goes, d,
-      +j => lt => Tu.left(~Ctx, ~F, j, f, r2, t, m, x, a, b, ya, yb, l, z, la, ra, lb, rb, c, t2, m2, y0, yy, Nil{}, ans, Si.lower(~Ctx, ~F, j, n, lt, below), rel, same, end.ends(t, e),
-        (%w : F(c)(Si.Run.rs(r2))(Ne.both(Ne.Y{ya, yy, _, z, la, ra, lb, Nil{}}, Nil{})); keeps))))
+  +w: {L.Link.died(L.Link.taken(l, L.Who.two{}), L.Who.two{}) == l2 : L.Link} = Ne.died.taken(l)
+  %Equal.sym(L.Link, L.Link.died(L.Link.taken(l, L.Who.two{}), L.Who.two{}), l2, w) : Go.Goal(gg, 2n+uu, n, f, r, t, m, +v => Si.Says(f, v, gg, 2n, k, Ne.Y{ya, yy, _, z, la, ra, lb, Nil{}}, Si.Run.rs(r2), Si.qs(r2)), a, b, To.Top.take(L.Who.two{}, l, x))
+  d => Go.one(n, gg, 1n+uu, f, r, t, m, a, b, To.Top{To.At.takes{L.Who.two{}}, l, x}, H.Request.collect{1n}, r2, t2, m2, a, Ho.Act.ended{y0}, ans, +v => Si.Says(f, v, gg, 2n, k, y2, Si.Run.rs(r2), Si.qs(r2)), says.next(gg, f, k, y2, r),
+    Ho.ended.two(f, r, t, m, a, y0, yy, e, no), goes, d,
+    +j => lt => Tu.left(~Ctx, ~F, j, gg, uu, f, r2, t, m, x, a, b, ya, yb, l, z, la, ra, lb, rb, c, t2, m2, y0, yy, Nil{}, ans, k, le, Si.lower(~Ctx, ~F, j, n, lt, below), rel, same, end.ends(t, e),
+      (%w : F(c)(Si.Run.rs(r2))(Ne.both(Ne.Y{ya, yy, _, z, la, ra, lb, Nil{}}, Nil{})); keeps)))
+
+# too little fuel: the loop ends, and the pair
+def ended.short(+t: C.Table, +e: Oc.Outcome, h: {e == Oc.Outcome.not_done{} : Oc.Outcome}) -> {Ho.Ended.a(t, e) == H.Answer.not_done{} : H.Answer}:
+  %Equal.sym(Oc.Outcome, e, Oc.Outcome.not_done{}, h) : {Ho.Ended.a(t, _) == H.Answer.not_done{} : H.Answer}
+  {==}
+
+def taking.zero(+gg: Nat, +f: Ho.Fix, +k: Nat, +y: Ne.Y, +ts: List<&2, N.Take>, r: Ho.Run) -> Go.Zero(gg, v => Si.Taking(f, v, gg, k, y, Si.Run.rs(Ho.Run.next(r)), Si.qs(Ho.Run.next(r)), ts), r):
+  match r:
+    case Ho.Run{Nil{}, +rs, +seen}: Si.zero.if(Nat.is_le(gg, Go.Most()), v => Si.Taking(f, v, gg, k, y, rs, List.reverse(&2, T.Bytes(), seen), ts), Lo.Fin{Oc.Outcome.not_done{}, List.reverse(&2, T.Bytes(), seen)}, e => Si.Alt.cut{Tuple{{==}, Si.room.two(gg, e)}})
+    case Ho.Run{Con{_, _}, +rs, +seen}: Si.zero.if(Nat.is_le(gg, Go.Most()), v => Si.Taking(f, v, gg, k, y, rs, List.reverse(&2, T.Bytes(), seen), ts), Lo.Fin{Oc.Outcome.not_done{}, List.reverse(&2, T.Bytes(), seen)}, e => Si.Alt.cut{Tuple{{==}, Si.room.two(gg, e)}})
+
+def two.short(+n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +y0: I.X, +yy: I.X, +e: Oc.Outcome,
+  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +k: Nat, +no: {Ho.Run.yes(r) == False{} : Bool}, +ep: {Re.ran(L.Who.two{}, yb, rb) == Some{H.Pulse.end{yy, e}} : Re.MX()},
+  +runs: {L.Side.runs(L.Link.side(l, L.Who.two{})) == True{} : Bool}, +tired: {e == Oc.Outcome.not_done{} : Oc.Outcome}) ->
+  Go.Goal(gg, uu, n, f, r, t, m, +v => Si.Taking(f, v, gg, k, Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Si.Run.rs(Ho.Run.next(r)), Si.qs(Ho.Run.next(r)), [Ne.taker(L.Who.two{}, False{})]), a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}, To.Top.take(L.Who.two{}, l, x)):
+  +y: Ne.Y = Ne.Y{ya, yb, l, z, la, ra, lb, rb}
+  +y2: Ne.Y = Ne.over.two(y, yy)
+  +r2: Ho.Run = Ho.Run.next(r)
+  +ts: List<&2, N.Take> = [Ne.taker(L.Who.two{}, False{})]
+  +short: {N.Outcome.is_short(e) == True{} : Bool} = (%Equal.sym(Oc.Outcome, e, Oc.Outcome.not_done{}, tired) : {N.Outcome.is_short(_) == True{} : Bool}; {==})
+  +v0: Lo.Fin = Lo.Fin{Oc.Outcome.not_done{}, Si.qs(r2)}
+  d => Go.stops(n, gg, uu, f, r, t, m, a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}, To.Top{To.At.takes{L.Who.two{}}, l, x}, H.Request.collect{1n}, r2, Ho.Ended.t(t, e), Ho.Ended.m(t, m, e), a, Ho.Act.ended{y0},
+    +v => Si.Taking(f, v, gg, k, y, Si.Run.rs(r2), Si.qs(r2), ts), taking.zero(gg, f, k, y, ts, r),
+    (%ended.short(t, e, tired) : {Ho.does(Ho.host(f, r, t, m, a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}), H.Request.collect{1n}) == H.Response{Ho.host(f, r2, Ho.Ended.t(t, e), Ho.Ended.m(t, m, e), a, Ho.Act.ended{y0}), _} : Ho.Res()}; Ho.ended.two(f, r, t, m, a, y0, yy, e, no)), d,
+    Tu.taking.end(f, v0, gg, k, L.Who.two{}, False{}, y, Si.Run.rs(r2), Si.qs(r2), y2, e, next => Ne.end.short(y, Nil{}, next, yy, e, short, runs, ep), next => Ne.end.short(y, Nil{}, next, yy, e, short, runs, ep), next => Ne.end.short(y, Nil{}, next, yy, e, short, runs, ep),
+      (%Equal.sym(Oc.Outcome, e, Oc.Outcome.not_done{}, tired) : {v0 == Si.ended(f, _, Si.qs(r2)) : Lo.Fin}; Tu.short.ended(f, Si.qs(r2)))))
+
+def two.over(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +y0: I.X, +yy: I.X, +e: Oc.Outcome, alt: Si.Alt<Lo.Goes(Ho.Ended.a(t, e)), {e == Oc.Outcome.not_done{} : Oc.Outcome}>,
+  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Ctx, +k: Nat, +le: Si.NLe(Si.Needs(Ho.Run.next(r), 1n), k),
+  below: Si.Below(~Ctx, ~F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}), +ey: {Ho.Run.yes(r) == False{} : Bool}, +ep: {Re.ran(L.Who.two{}, yb, rb) == Some{H.Pulse.end{yy, e}} : Re.MX()},
+  +runs: {L.Side.runs(L.Link.side(l, L.Who.two{})) == True{} : Bool},
+  keeps: Fa.Took.keeps(F(c)(Si.Run.rs(Ho.Run.next(r))), Fa.take(Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{}), L.Who.two{}, False{}))) ->
+  Go.Goal(gg, 2n+uu, n, f, r, t, m, +v => Tu.Takens(f, v, gg, k, Ho.Run.next(r), Ne.Y{ya, yb, l, z, la, ra, lb, rb}), a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}, To.Top.take(L.Who.two{}, l, x)):
+  match alt:
+    case Si.Alt.live{+tired}: d => Tuple{[Ne.taker(L.Who.two{}, False{})], two.short(n, gg, 2n+uu, f, r, t, m, x, a, y0, yy, e, ya, yb, l, z, la, ra, lb, rb, k, ey, ep, runs, tired)(d)}
+    case Si.Alt.cut{+goes}:
+      +y: Ne.Y = Ne.Y{ya, yb, l, z, la, ra, lb, rb}
+      +y2: Ne.Y = Ne.dead(Ne.over.two(y, yy))
+      +v: Lo.Fin = Go.run(n, f, r, t, m, a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}, To.Top.take(L.Who.two{}, l, x))
+      +qs: Si.Bytes() = Si.qs(Ho.Run.next(r))
+      +rs: Si.Bytes() = Si.Run.rs(Ho.Run.next(r))
+      +long: {N.Outcome.is_short(e) == False{} : Bool} = Tu.goes.long(t, e, goes)
+      d => Tuple{[Ne.taker(L.Who.two{}, False{})], Tu.taking.step(f, v, gg, k, L.Who.two{}, False{}, y, y2, rs, qs, Nil{}, +ts => +cs => next => Ne.end.two(y, cs, q => Ne.takes(ts, q, next), yy, e, long, runs, ep), +ts => +cs => next => Ne.end.two(y, cs, q => Ne.takes(ts, q, next), yy, e, long, runs, ep), +ts => +cs => next => Ne.end.two(y, cs, q => Ne.takes(ts, q, next), yy, e, long, runs, ep),
+        Si.taking.none(f, v, gg, k, y2, rs, qs, two.end(~Ctx, ~F, n, gg, uu, f, r, t, m, x, a, y0, yy, e, ya, yb, l, z, la, ra, lb, rb, c, k, le, below, rel, ey, goes, Tu.kept(F(c)(rs), L.Who.two{}, False{}, y, y2, Ne.end.two(y, Nil{}, Tu.stop(), yy, e, long, runs, ep), keeps))(d)))}
 
 # the message of the helper
-def two.reply(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, +n: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +y0: I.X,
-  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Ctx, +yy: I.X, +bs: T.Bytes(), +w: Ro.Tell,
+def two.reply(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +y0: I.X,
+  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Ctx, +yy: I.X, +bs: T.Bytes(), +w: Ro.Tell, +k: Nat, +le: Si.NLe(Si.Needs(Ho.Run.next(r), 1n), k),
   below: Si.Below(~Ctx, ~F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, Ho.Act.runs{y0, H.Pulse.reply{yy, bs}}), +ey: {Ho.Run.yes(r) == False{} : Bool}, +ep: {Re.ran(L.Who.two{}, yb, rb) == Some{H.Pulse.reply{yy, bs}} : Re.MX()},
   +runs: {L.Side.runs(L.Link.side(l, L.Who.two{})) == True{} : Bool}, +places: Te.Ps(l, Nil{}), +flag: {Re.flag(l, L.Who.two{}) == Go.run.flag() : F.Flag}, fair: {bs == Ro.Tell.bytes(w) : T.Bytes()} & (Fa.Tell.is_there(yy, w) & Fa.Tell.is_own(L.Who.two{}, w)),
   keeps: Fa.Took.keeps(F(c)(Si.Run.rs(Ho.Run.next(r))), Fa.take(Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{}), L.Who.two{}, False{}))) ->
-  Go.Goal(n, f, r, t, m, +o => Si.Takes(f, o, Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Si.Run.rs(Ho.Run.next(r)), Si.qs(Ho.Run.next(r))), a, Ho.Act.runs{y0, H.Pulse.reply{yy, bs}}, To.Top.take(L.Who.two{}, l, x)):
+  Go.Goal(gg, 1n+uu, n, f, r, t, m, +v => Tu.Takens(f, v, gg, k, Ho.Run.next(r), Ne.Y{ya, yb, l, z, la, ra, lb, rb}), a, Ho.Act.runs{y0, H.Pulse.reply{yy, bs}}, To.Top.take(L.Who.two{}, l, x)):
   (+eb, more) = fair
   (there, _) = more
   +y: Ne.Y = Ne.Y{ya, yb, l, z, la, ra, lb, rb}
@@ -176,85 +212,34 @@ def two.reply(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, +n: Nat, +f: H
   +rs: Si.Bytes() = Si.Run.rs(Ho.Run.next(r))
   +ep2: {Re.ran(L.Who.two{}, yb, rb) == Some{p} : Re.MX()} = (%eb : {Re.ran(L.Who.two{}, yb, rb) == Some{H.Pulse.reply{yy, _}} : Re.MX()}; ep)
   +rel2: Re.Rel(y, t, m, x, a, Ho.Act.runs{y0, p}) = (%eb : Re.Rel(y, t, m, x, a, Ho.Act.runs{y0, H.Pulse.reply{yy, _}}); rel)
-  %Equal.sym(T.Bytes(), bs, Ro.Tell.bytes(w), eb) : Go.Goal(n, f, r, t, m, +o => Si.Takes(f, o, y, rs, qs), a, Ho.Act.runs{y0, H.Pulse.reply{yy, _}}, To.Top.take(L.Who.two{}, l, x))
-  +o: Oc.Outcome = Go.run(n, f, r, t, m, a, Ho.Act.runs{y0, p}, To.Top.take(L.Who.two{}, l, x))
-  d => Tu.takes.step(f, o, L.Who.two{}, False{}, y, y2, rs, qs, +ts => +cs => Ne.run.two(y, cs, q => Ne.takes(ts, q, Ne.says()), yy, w, runs, ep2),
-    Si.takes.none(f, o, y2, rs, qs, two.said(~Ctx, ~F, n, f, r, t, m, x, a, y0, ya, yb, l, z, la, ra, lb, rb, c, yy, w, below, rel2, ey, flag, places,
+  %Equal.sym(T.Bytes(), bs, Ro.Tell.bytes(w), eb) : Go.Goal(gg, 1n+uu, n, f, r, t, m, +v => Tu.Takens(f, v, gg, k, Ho.Run.next(r), y), a, Ho.Act.runs{y0, H.Pulse.reply{yy, _}}, To.Top.take(L.Who.two{}, l, x))
+  +v: Lo.Fin = Go.run(n, f, r, t, m, a, Ho.Act.runs{y0, p}, To.Top.take(L.Who.two{}, l, x))
+  d => Tuple{[Ne.taker(L.Who.two{}, False{})], Tu.taking.step(f, v, gg, k, L.Who.two{}, False{}, y, y2, rs, qs, Nil{}, +ts => +cs => next => Ne.run.two(y, cs, q => Ne.takes(ts, q, next), yy, w, runs, ep2), +ts => +cs => next => Ne.run.two(y, cs, q => Ne.takes(ts, q, next), yy, w, runs, ep2), +ts => +cs => next => Ne.run.two(y, cs, q => Ne.takes(ts, q, next), yy, w, runs, ep2),
+    Si.taking.none(f, v, gg, k, y2, rs, qs, two.said(~Ctx, ~F, n, gg, uu, f, r, t, m, x, a, y0, ya, yb, l, z, la, ra, lb, rb, c, yy, w, k, le, below, rel2, ey, flag, places,
       Tu.kept(F(c)(rs), L.Who.two{}, False{}, y, y2, Ne.run.two(y, Nil{}, Tu.stop(), yy, w, runs, ep2), keeps),
-      Hd.told(Ho.rest(f, Ho.Run.next(r)), t, m, w, yy, 1n, x, z, Ho.copies(f, Ho.Run.next(r), L.Who.two{}), there, Go.rel.same(ya, yb, l, z, la, ra, lb, rb, t, m, x, a, Ho.Act.runs{y0, p}, rel2)), d)))
-
-def both.fair(e: Oc.Outcome, h: Fa.Outcome.is_fair(e)) -> Fa.Outcome.is_fair(e) & Fa.Outcome.is_fair(e):
-  match e:
-    case Oc.Outcome.halt{_, _}: (Unit{}, Unit{})
-    case Oc.Outcome.yield{_}: Empty.absurd(Empty & Empty, h)
-    case Oc.Outcome.unsupported{}: Empty.absurd(Empty & Empty, h)
-    case Oc.Outcome.out_of_memory{}: (Unit{}, Unit{})
-    case Oc.Outcome.out_of_stack{}: (Unit{}, Unit{})
-    case Oc.Outcome.refused{}: (Unit{}, Unit{})
-    case Oc.Outcome.trap{}: (Unit{}, Unit{})
-    case Oc.Outcome.not_done{}: (Unit{}, Unit{})
-    case Oc.Outcome.no_result{}: (Unit{}, Unit{})
-
-def goes.long(-t: C.Table, e: Oc.Outcome, h: Lo.Goes(Ho.Ended.a(t, e))) -> {N.Outcome.is_short(e) == False{} : Bool}:
-  match e:
-    case Oc.Outcome.not_done{}: Empty.absurd({True{} == False{} : Bool}, h)
-    case Oc.Outcome.halt{_, _}: {==}
-    case Oc.Outcome.yield{_}: {==}
-    case Oc.Outcome.out_of_memory{}: {==}
-    case Oc.Outcome.out_of_stack{}: {==}
-    case Oc.Outcome.refused{}: {==}
-    case Oc.Outcome.trap{}: {==}
-    case Oc.Outcome.no_result{}: {==}
-    case Oc.Outcome.unsupported{}: {==}
-
-# the loop is not done after a helper with too little fuel
-def two.long(+n: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +y0: I.X, +yy: I.X, +e: Oc.Outcome, +l: L.Link, +no: {Ho.Run.yes(r) == False{} : Bool}, fair: Fa.Outcome.is_fair(e),
-  +d: Lo.Done(Go.run(n, f, r, t, m, a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}, To.Top.take(L.Who.two{}, l, x)))) -> {N.Outcome.is_short(e) == False{} : Bool}:
-  Tu.one(n, f, r, t, m, a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}, To.Top{To.At.takes{L.Who.two{}}, l, x}, H.Request.collect{1n}, Ho.Run.next(r), Ho.Ended.t(t, e), Ho.Ended.m(t, m, e), a, Ho.Act.ended{y0}, Ho.Ended.a(t, e), o => {N.Outcome.is_short(e) == False{} : Bool},
-    Ho.ended.two(f, r, t, m, a, y0, yy, e, no), end.fair(t, e, fair), d, goes => goes.long(t, e, goes))
-
-def two.over(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, +n: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +y0: I.X, +yy: I.X, +e: Oc.Outcome,
-  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Ctx,
-  below: Si.Below(~Ctx, ~F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}), +ey: {Ho.Run.yes(r) == False{} : Bool}, +ep: {Re.ran(L.Who.two{}, yb, rb) == Some{H.Pulse.end{yy, e}} : Re.MX()},
-  +runs: {L.Side.runs(L.Link.side(l, L.Who.two{})) == True{} : Bool}, fair: Fa.Outcome.is_fair(e) & Fa.Outcome.is_fair(e),
-  keeps: Fa.Took.keeps(F(c)(Si.Run.rs(Ho.Run.next(r))), Fa.take(Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{}), L.Who.two{}, False{}))) ->
-  Go.Goal(n, f, r, t, m, +o => Si.Takes(f, o, Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Si.Run.rs(Ho.Run.next(r)), Si.qs(Ho.Run.next(r))), a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}, To.Top.take(L.Who.two{}, l, x)):
-  (g, h) = fair
-  +y: Ne.Y = Ne.Y{ya, yb, l, z, la, ra, lb, rb}
-  +y2: Ne.Y = Ne.dead(Ne.over.two(y, yy))
-  +o: Oc.Outcome = Go.run(n, f, r, t, m, a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}, To.Top.take(L.Who.two{}, l, x))
-  +qs: Si.Bytes() = Si.qs(Ho.Run.next(r))
-  +rs: Si.Bytes() = Si.Run.rs(Ho.Run.next(r))
-  +d =>
-    +long: {N.Outcome.is_short(e) == False{} : Bool} = two.long(n, f, r, t, m, x, a, y0, yy, e, l, ey, g, d)
-    Tu.takes.step(f, o, L.Who.two{}, False{}, y, y2, rs, qs, +ts => +cs => Ne.end.two(y, cs, q => Ne.takes(ts, q, Ne.says()), yy, e, long, runs, ep),
-      Si.takes.none(f, o, y2, rs, qs, two.end(~Ctx, ~F, n, f, r, t, m, x, a, y0, yy, e, ya, yb, l, z, la, ra, lb, rb, c, below, rel, ey, h, Tu.kept(F(c)(rs), L.Who.two{}, False{}, y, y2, Ne.end.two(y, Nil{}, Tu.stop(), yy, e, long, runs, ep), keeps), d)))
+      Hd.told(Ho.rest(f, Ho.Run.next(r)), t, m, w, yy, 1n, x, z, Ho.copies(f, Ho.Run.next(r), L.Who.two{}), there, Go.rel.same(ya, yb, l, z, la, ra, lb, rb, t, m, x, a, Ho.Act.runs{y0, p}, rel2)))(d)))}
 
 # LEMMA: whatever the helper gives, and whether it is lost
-def two.at(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, yes: Bool, p: H.Pulse<I.X>, +n: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +y0: I.X,
-  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Ctx,
+def two.at(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, yes: Bool, p: H.Pulse<I.X>, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +y0: I.X,
+  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Ctx, +k: Nat, +le: Si.NLe(Si.Needs(Ho.Run.next(r), 1n), k),
   below: Si.Below(~Ctx, ~F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, Ho.Act.runs{y0, p}), +ey: {Ho.Run.yes(r) == yes : Bool}, +ep: {Re.ran(L.Who.two{}, yb, rb) == Some{p} : Re.MX()},
   +runs: {L.Side.runs(L.Link.side(l, L.Who.two{})) == True{} : Bool}, +places: Te.Ps(l, Nil{}), +flag: {Re.flag(l, L.Who.two{}) == Go.run.flag() : F.Flag}, fair: Fa.Pulse.is_fair(L.Who.two{}, Some{p}),
   keeps: Fa.Took.keeps(F(c)(Si.Run.rs(Ho.Run.next(r))), Fa.take(Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{}), L.Who.two{}, yes))) ->
-  Go.Goal(n, f, r, t, m, +o => Si.Takes(f, o, Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Si.Run.rs(Ho.Run.next(r)), Si.qs(Ho.Run.next(r))), a, Ho.Act.runs{y0, p}, To.Top.take(L.Who.two{}, l, x)):
+  Go.Goal(gg, 2n+uu, n, f, r, t, m, +v => Tu.Takens(f, v, gg, k, Ho.Run.next(r), Ne.Y{ya, yb, l, z, la, ra, lb, rb}), a, Ho.Act.runs{y0, p}, To.Top.take(L.Who.two{}, l, x)):
   match yes p:
     case True{} +p:
       +y: Ne.Y = Ne.Y{ya, yb, l, z, la, ra, lb, rb}
       +y2: Ne.Y = Ne.dead(y)
-      +o: Oc.Outcome = Go.run(n, f, r, t, m, a, Ho.Act.runs{y0, p}, To.Top.take(L.Who.two{}, l, x))
+      +v: Lo.Fin = Go.run(n, f, r, t, m, a, Ho.Act.runs{y0, p}, To.Top.take(L.Who.two{}, l, x))
       +qs: Si.Bytes() = Si.qs(Ho.Run.next(r))
       +rs: Si.Bytes() = Si.Run.rs(Ho.Run.next(r))
-      d => Tu.takes.step(f, o, L.Who.two{}, True{}, y, y2, rs, qs, +ts => +cs => Ne.lost.two(y, cs, q => Ne.takes(ts, q, Ne.says())),
-        Si.takes.none(f, o, y2, rs, qs, two.lost(~Ctx, ~F, n, f, r, t, m, x, a, y0, p, ya, yb, l, z, la, ra, lb, rb, c, below, rel, ey, Tu.kept(F(c)(rs), L.Who.two{}, True{}, y, y2, Ne.lost.two(y, Nil{}, Tu.stop()), keeps), d)))
-    case False{} H.Pulse.end{+yy, +e}: two.over(~Ctx, ~F, n, f, r, t, m, x, a, y0, yy, e, ya, yb, l, z, la, ra, lb, rb, c, below, rel, ey, ep, runs, both.fair(e, fair), keeps)
+      d => Tuple{[Ne.taker(L.Who.two{}, True{})], Tu.taking.step(f, v, gg, k, L.Who.two{}, True{}, y, y2, rs, qs, Nil{}, +ts => +cs => next => Ne.lost.two(y, cs, q => Ne.takes(ts, q, next)), +ts => +cs => next => Ne.lost.two(y, cs, q => Ne.takes(ts, q, next)), +ts => +cs => next => Ne.lost.two(y, cs, q => Ne.takes(ts, q, next)),
+        Si.taking.none(f, v, gg, k, y2, rs, qs, two.lost(~Ctx, ~F, n, gg, uu, f, r, t, m, x, a, y0, p, ya, yb, l, z, la, ra, lb, rb, c, k, le, below, rel, ey, Tu.kept(F(c)(rs), L.Who.two{}, True{}, y, y2, Ne.lost.two(y, Nil{}, Tu.stop()), keeps))(d)))}
+    case False{} H.Pulse.end{+yy, +e}: two.over(~Ctx, ~F, n, gg, uu, f, r, t, m, x, a, y0, yy, e, Tu.end.alt(t, e, fair), ya, yb, l, z, la, ra, lb, rb, c, k, le, below, rel, ey, ep, runs, keeps)
     case False{} H.Pulse.reply{+yy, +bs}:
       (+w, more) = fair
-      two.reply(~Ctx, ~F, n, f, r, t, m, x, a, y0, ya, yb, l, z, la, ra, lb, rb, c, yy, bs, w, below, rel, ey, ep, runs, places, flag, more, keeps)
+      d => two.reply(~Ctx, ~F, n, gg, uu, f, r, t, m, x, a, y0, ya, yb, l, z, la, ra, lb, rb, c, yy, bs, w, k, le, below, rel, ey, ep, runs, places, flag, more, keeps)(Go.w.less(gg, 1n+uu, n, d))
 
-def use.two.at(yes: Bool, p: H.Pulse<I.X>, +n: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +y0: I.X,
-  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(),
-  below: Si.Below(~Unit, ~Si.use.F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, Ho.Act.runs{y0, p}), +ey: {Ho.Run.yes(r) == yes : Bool}, +ep: {Re.ran(L.Who.two{}, yb, rb) == Some{p} : Re.MX()},
-  +runs: {L.Side.runs(L.Link.side(l, L.Who.two{})) == True{} : Bool}, +places: Te.Ps(l, Nil{}), +flag: {Re.flag(l, L.Who.two{}) == Go.run.flag() : F.Flag}, fair: Fa.Pulse.is_fair(L.Who.two{}, Some{p}),
-  keeps: Fa.Took.keeps(Si.use.F(Unit{})(Si.Run.rs(Ho.Run.next(r))), Fa.take(Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{}), L.Who.two{}, yes))) ->
-  Go.Goal(n, f, r, t, m, +o => Si.Takes(f, o, Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Si.Run.rs(Ho.Run.next(r)), Si.qs(Ho.Run.next(r))), a, Ho.Act.runs{y0, p}, To.Top.take(L.Who.two{}, l, x)):
-  two.at(~Unit, ~Si.use.F, yes, p, n, f, r, t, m, x, a, y0, ya, yb, l, z, la, ra, lb, rb, Unit{}, below, rel, ey, ep, runs, places, flag, fair, keeps)
+def use.two.at(yes: Bool, p: H.Pulse<I.X>, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +y0: I.X, +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +k: Nat, +le: Si.NLe(Si.Needs(Ho.Run.next(r), 1n), k), below: Si.Below(~Unit, ~Si.use.F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, Ho.Act.runs{y0, p}), +ey: {Ho.Run.yes(r) == yes : Bool}, +ep: {Re.ran(L.Who.two{}, yb, rb) == Some{p} : Re.MX()}, +runs: {L.Side.runs(L.Link.side(l, L.Who.two{})) == True{} : Bool}, +places: Te.Ps(l, Nil{}), +flag: {Re.flag(l, L.Who.two{}) == Go.run.flag() : F.Flag}, fair: Fa.Pulse.is_fair(L.Who.two{}, Some{p}), keeps: Fa.Took.keeps(Si.use.F(Unit{})(Si.Run.rs(Ho.Run.next(r))), Fa.take(Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{}), L.Who.two{}, yes))) ->
+  Go.Goal(gg, 2n+uu, n, f, r, t, m, +v => Tu.Takens(f, v, gg, k, Ho.Run.next(r), Ne.Y{ya, yb, l, z, la, ra, lb, rb}), a, Ho.Act.runs{y0, p}, To.Top.take(L.Who.two{}, l, x)):
+  two.at(~Unit, ~Si.use.F, yes, p, n, gg, uu, f, r, t, m, x, a, y0, ya, yb, l, z, la, ra, lb, rb, Unit{}, k, le, below, rel, ey, ep, runs, places, flag, fair, keeps)

@@ -17,7 +17,7 @@ import ../../../../Compiler/Select/proofs/lanes_fork.bend as Fo
 import ./lanes_state.bend as T
 import ./lanes_tasks_steps.bend as G
 import ./lanes_tasks_gets.bend as I
-import ./lanes_offer_real.bend as Of
+import ./lanes_live.bend as V
 import ./lanes_shown.bend as Sh
 import ./lanes_wrong.bend as Wr
 import ./lanes_jump_tasks.bend as J
@@ -231,16 +231,16 @@ def offer.h(o: T.Offer, f: G.Fine(Sh.Bs(), o)) -> Is.h(T.Offer.beside(o)):
       by.name(Nt.Fn.is_eq(Sh.A(), g), Nt.Fn.is_eq(Sh.F(), g), Nt.Fn.is_eq(Sh.H(), g), Nt.Fn.is_eq(Sh.G(), g), k, vs, b, h)
 
 # each offer of the program is fine
-def real.fine(k: Nat, +o: T.Offer, h: Of.Is.real(k, Sh.Bs(), Sh.Start(), o)) -> G.Fine(Sh.Bs(), o):
+def real.fine(k: Nat, +o: T.Offer, h: V.Is.real(k, Sh.Bs(), Sh.Start(), o)) -> G.Fine(Sh.Bs(), o):
   match k:
     case 0n:
       (f, _) = h
-      G.fine.of(Sh.Bs(), o, f)
+      f
     case 1n+_:
       (f, _) = h
-      G.fine.of(Sh.Bs(), o, f)
+      f
 
-def real.h(+o: T.Offer, h: Of.Real(Sh.Bs(), Sh.Start(), o)) -> Is.h(T.Offer.beside(o)):
+def real.h(+o: T.Offer, h: V.Real(Sh.Bs(), Sh.Start(), o)) -> Is.h(T.Offer.beside(o)):
   (+k, r) = h
   offer.h(o, real.fine(k, o, r))
 
@@ -276,8 +276,8 @@ def beside.takes(+o: T.Offer, h: Is.h(T.Offer.beside(o))) -> Wr.Takes(Sh.Bs(), o
   %Equal.sym(Nc.Beside, T.Offer.beside(o), Nc.Beside{Fl.Code.jump{Sh.H(), Nil{}}, e, [0n], Fl.Frame{Sh.G(), Sh.One(Fl.Val.opq{})}, [0n, 1n], Nil{}}, q) : {Rf.is_next(Fl.Step.ret(Sh.Bs(), Fl.Val.opq{}, [I.frame(_)])) == True{} : Bool}
   {==}
 
-def right() -> J.Right(Sh.Bs(), Sh.Start()):
-  (+n => q => ends.not(5n, n, Sh.Start(), Sh.Seven(), {==}, q), (+o => r => w => beside.not(T.Offer.beside(o), real.h(o, r), w), +o => r => beside.takes(o, real.h(o, r))))
+def right() -> V.Right(Sh.Bs(), Sh.Start()):
+  (+n => q => ends.not(5n, n, Sh.Start(), Sh.Seven(), {==}, q), (+o => r => w => beside.not(T.Offer.beside(o), real.h(o, r), w), +o => +fs => +y => r => _ => beside.takes(o, real.h(o, r))))
 
 # One jump after another
 # ----------------------
@@ -301,7 +301,7 @@ def At.jump(+v: Fl.Val) -> Fl.State:
   Fl.State{Fl.Code.jump{Sh.H(), Nil{}}, Sh.One(v), [Fl.Frame{Sh.G(), Sh.One(v)}]}
 
 def begin() -> All.of([Sh.Task.a(Nil{})], Nil{}):
-  (Sh.shown.check(), (Unit{}, Unit{}))
+  (Sh.shown.check(), (((Unit{}, Sh.held.a()), Unit{}), Sh.held.a()))
 
 # the first lane makes an offer of F
 def offers() -> All.of([First(Sh.Call.a())], Nil{}):
@@ -329,7 +329,7 @@ def bes.eq(n: Nat, +r: Nc.Beside, h: {Nc.Frame.beside(n, Sh.Bs(), [0n], Sh.Fr(),
       some.eq(Sh.Bes(Sh.Five()), r, h)
 
 def parks.of(h: J.Jump.gives(J.Jump.waits{None{}, 0n, Sh.Five(), 1n, Sh.Off(), T.Phase.open{}, Nil{}, Sh.Call.h(Sh.Five()), 1n, At.jump(Sh.Five()), Nil{}}, Sh.Bs(), Sh.Start(), Nil{}, [Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}, Ck())) -> All.of([Sh.Parked(), Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}):
-  (+r, (m, (_, (_, ((+n, e), _))))) = h
+  (+r, (m, (_, ((+n, e), _)))) = h
   %bes.eq(n, r, e) : All.of([T.Task{None{}, T.Hand.parks{}, T.Point.waits{1n, Sh.Off(), _, Nil{}}, Nil{}}, Other(Sh.Call.h(Fl.Val.opq{}))], Nil{})
   m
 
@@ -352,3 +352,8 @@ def gets.of(h: All.of([Sh.Parked()], [T.Said{1n, Sh.Off(), Sh.Seven()}]) & J.Lan
 # THE FIRST LANE GOES ON WITH IT, from the frame G with 5 and 7
 def gets() -> All.of([T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Sh.Call.g(Sh.Five())}, Nil{}}], Nil{}) & J.Ids.none(Nil{}, 1n):
   gets.of(said())
+
+# or nobody will say it: then the first lane makes the call H itself, with 5, and has no entry for it
+def again() -> All.of([T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Sh.Call.h(Sh.Five())}, Nil{}}, Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}):
+  Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.again{None{}, T.Hand.parks{}, 1n, Sh.Off(), Sh.Bes(Sh.Five()), Nil{}, Nil{}, 0n, Sh.Call.h(Sh.Five())}, Nil{}, [Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}, Ck(), right(), parks(),
+    (((1n, ({==}, (Nil{}, {==}))), ((Nil{}, {==}), (At.jump(Sh.Five()), ((0n, ({==}, (Nil{}, {==}))), {==})))), ({==}, ({==}, Inr{{==}}))))
