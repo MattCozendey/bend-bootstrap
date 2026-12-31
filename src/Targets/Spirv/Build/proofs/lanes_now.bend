@@ -666,7 +666,7 @@ def Mid.off(t: Turn, +o: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
 def Mid.stop(t: Turn, +o: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
   match t:
     case Turn{+g, +q, +s, +r, +e, +w}:
-      Gc.And(Stop.body(Turn{g, q, s, r, e, w}, o, a, bs), Gc.And(Read.now(Turn{g, q, s, r, e, w}, o, w0, Nil{}, bs), Gc.And(Said.first(o, Firsts(bs, Prog.two(g), r, e, w, G.Mode.stop(), 0, 0, 0)), Banks.now(bs, Prog.two(g), r, o, w))))
+      Gc.And(Stop.body(Turn{g, q, s, r, e, w}, o, a, bs), Gc.And(Gc.And(Firsts(bs, Prog.two(g), Other(r), e, w0, G.Mode.stop(), 0, 0, 0), Boards.quiet(w0, bs, Prog.two(g), Other(r), e)), Gc.And(Said.first(o, Firsts(bs, Prog.two(g), r, e, w, G.Mode.stop(), 0, 0, 0)), Banks.now(bs, Prog.two(g), r, o, w))))
 
 def Within(+t: Turn, +o: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
   Gc.Alt(Mid.on(t, o, w0, a, bs), Gc.Alt(Mid.off(t, o, w0, a, bs), Mid.stop(t, o, w0, a, bs)))

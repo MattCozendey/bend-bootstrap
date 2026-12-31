@@ -1099,8 +1099,7 @@ def u32.sub1.succ(+k: Nat) -> {U32.sub(U32.from_nat(1n+k), 1) == U32.from_nat(k)
 # General Inv update for overwriting/setting any local d < top in the current frame
 def inv.put.set.of(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +d: Nat, +w: Nt.Wd, +rl: U32, +rh: U32, +m: Mm.Buffers, +m2: Mm.Buffers,
-  +q: Nat, +hsz: {W.Size(m, 0) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>},
-  +fq: {N.fits(Nms.n16(), q) == True{} : Bool}, +hle_end: Li.Le(Fr.Frame.end(top), Q.times2(13n, q)),
+  +hr: Fr.Room(m, top),
   +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
   +hvs: Li.Le(Nv.Wds.length(vs), top),
   +hd: Li.Le(1n+d, top),
@@ -1111,14 +1110,11 @@ def inv.put.set.of(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2
   hloc: St.Words(vs, n, m, 0, Fr.Fp(Fr.Depth(cs), top, bank)),
   hcalls: Fr.Calls(cs, n, top, m)) ->
   Sp.Inv(n, top, two, s, Nt.Wds.set(vs, d, w), cs, bank, m2):
-  +hr = Wr.room.mk(m, top, q, hsz, fq, hle_end)
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
   +k = Nat.add(d, fp)
   +hlt_end : Li.Le(1n+k, Fr.Frame.end(top)) = (%K.add.comm(fp, d) : Li.Le(1n+_, Fr.Frame.end(top)); Fr.local.lt.end(sp, top, bank, d, hsp, hd))
   +hk = Fr.room.fits(m, top, k, hr, hlt_end)
-  +hki_q = K.le.trans(1n+k, Fr.Frame.end(top), Q.times2(13n, q), hlt_end, hle_end)
-  +hsz2 = Equal.trans(Maybe<&2, U32>, W.Size(m2, 0), W.Size(m, 0), Some{U32.mul(U32.from_nat(q), 16384)}, W.puts.size(m, 0, St.At(k), rl, rh, m2, 0, p), hsz)
   +hend_vs = Li.le([Nv.Wds.length(vs), top, fp, Nat.mul(1n+sp, Nat.double(top)), Nat.mul(Nms.n16(), Nat.double(top))],
     [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.v{2n}, Li.E.v{1n}}, Li.E.a{Li.E.k{Nms.n64()}, Li.E.v{3n}}}, Li.Two{Li.E.v{3n}, Li.E.v{4n}}],
     Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, Li.E.a{Li.E.k{Nms.n64()}, Li.E.v{4n}}, (hvs, (Fr.fp.end(sp, top, bank), (Fr.mul.le.l(1n+sp, Nms.n16(), Nat.double(top), hsp), Unit{}))), {==})
@@ -1132,7 +1128,7 @@ def inv.put.set.of(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2
   (St.calm.put.ctl(m, k, rl, rh, m2, two, p, hk, hge6, hcalm),
    (Fr.room.put(m, 0, St.At(k), rl, rh, m2, top, p, hr),
     (St.is.put.ctl(m, k, rl, rh, m2, n, s, p, hk, hge20, hgs_k, his),
-     (Rf.words.put.set(vs, d, m, 0, q, rl, rh, m2, n, w, fp, p, hsz2, fq, hki_q, hvs_fit, rw, hloc),
+     (Rf.words.put.space(vs, d, m, 0, Fr.Frame.end(top), rl, rh, m2, n, w, fp, p, Fr.room.put(m, 0, St.At(k), rl, rh, m2, top, p, hr), hlt_end, hvs_fit, rw, hloc),
       Fr.calls.put.above(cs, n, top, m, k, rl, rh, m2, p, hk, hsp16, hge_base, hcalls)))))
 
 # LAW: writing a local at any d < top updates Inv with Nt.Wds.set(vs, d, w)
@@ -1145,8 +1141,8 @@ def inv.put.set(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, N
   +p: W.Put(m, 0, St.At(Nat.add(d, Fr.Fp(Fr.Depth(cs), top, bank))), rl, rh, m2),
   rw: Re.Is(n, w, rl, rh), hi: Sp.Inv(n, top, two, s, vs, cs, bank, m)) ->
   Sp.Inv(n, top, two, s, Nt.Wds.set(vs, d, w), cs, bank, m2):
-  (hcalm, ((+q, (hsz, (fq, hle_end))), (his, (hloc, hcalls)))) = hi
-  inv.put.set.of(n, top, two, s, vs, cs, bank, d, w, rl, rh, m, m2, q, hsz, fq, hle_end, hgs, hvs, hd, hsp, p, rw, hcalm, his, hloc, hcalls)
+  (hcalm, (+hr, (his, (hloc, hcalls)))) = hi
+  inv.put.set.of(n, top, two, s, vs, cs, bank, d, w, rl, rh, m, m2, hr, hgs, hvs, hd, hsp, p, rw, hcalm, his, hloc, hcalls)
 
 def wds.set.len(ws: List<&2, Nt.Wd>, +w: Nt.Wd) -> {Nt.Wds.set(ws, Nv.Wds.length(ws), w) == Nt.Wds.snoc(ws, w) : List<&2, Nt.Wd>}:
   match ws:
