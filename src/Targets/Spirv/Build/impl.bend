@@ -1,6 +1,6 @@
 import Base
 import ../tuning.bend as Tune
-import ../../../Shared/shared.bend as Sd
+import ../../../Shared/wire.bend as Wi
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
@@ -70,11 +70,7 @@ def Book.bodies.of(rs: List<&2, Nt.Fun>, ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) ->
 # -----
 
 def U32.bytes(x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match x:
-    case U32{+w}:
-      +l = Sd.Word.low(16n, 16n, w)
-      +h = Sd.Word.high(16n, 16n, w)
-      Con{Sd.Word.low(8n, 8n, l), Con{Sd.Word.high(8n, 8n, l), Con{Sd.Word.low(8n, 8n, h), Con{Sd.Word.high(8n, 8n, h), r}}}}
+  Wi.Put.u32(x, r)
 
 def Words.bytes(ws: List<&2, U32>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match ws:
