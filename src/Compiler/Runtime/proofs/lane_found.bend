@@ -15,7 +15,6 @@ import ./lane_base.bend as Lb
 import ./lane_room.bend as Lm
 import ./lane_major.bend as M
 import ./lane_whole.bend as W
-import ./lane_code.bend as Lc
 
 def Funs() -> Data:
   List<&2, Nt.Fun>
@@ -55,7 +54,10 @@ def entry.lo(+y: Rt.Layout, +z: Nat, +n: Nat, few: Sp.Le(n, Nu.n24())) -> {Fu.Fu
 def entry.hi(+y: Rt.Layout, +z: Nat, +m: Nat, lt: Sp.Le(1n+m, Nu.n16())) -> {Fu.Fun.at(Rt.Runtime.funs.with(y, z), Nat.add(Nu.n111(), m)) == Some{Rt.Fun.collect(Nat.add(m, Nu.n25()))} : May()}:
   Fu.at.collect(Nu.n16(), Nu.n25(), m, lt)
 
-# the function of the lane is the one of lane_code.bend
+# it is the one of lane_code.bend as soon as lanes.bend has the word that says how many frames may be kept
+def Collect.fun(+n: Nat) -> Nt.Fun:
+  Nt.Fun{Nt.Fn.rt{Sel.Rt.collect(n)}, 2n+n, Rl.Collect.code(n)}
+
 def with.eq(b: Bool, +n: Nat, +y: Rt.Layout, +c: Nt.Ins) -> {Lb.Fun.with(Nt.Fun{Nt.Fn.rt{Sel.Rt.collect.if(b, n)}, 2n+n, c}, Lm.Room.fun(y), M.Major.fun(y)) == Nt.Fun{Nt.Fn.rt{Sel.Rt.collect.if(b, n)}, 2n+n, c} : Nt.Fun}:
   match b:
     case True{}:
@@ -63,28 +65,28 @@ def with.eq(b: Bool, +n: Nat, +y: Rt.Layout, +c: Nt.Ins) -> {Lb.Fun.with(Nt.Fun{
     case False{}:
       {==}
 
-def of.eq(+n: Nat, +y: Rt.Layout) -> {Rl.Fun.of(Rt.Fun.collect(n), y) == Lc.Collect.fun(n) : Nt.Fun}:
+def of.eq(+n: Nat, +y: Rt.Layout) -> {Rl.Fun.of(Rt.Fun.collect(n), y) == Collect.fun(n) : Nt.Fun}:
   +u = Sel.Rt.collect(n)
-  %Equal.sym(Bool, Nat.is_eq(u, u), True{}, K.eq.refl(u)) : {Rl.Fun.collect(_, 2n+n, Rl.Code.of(u, D.Fun.body(Rt.Fun.collect(n)), y), Nt.Fn.rt{u}) == Lc.Collect.fun(n) : Nt.Fun}
+  %Equal.sym(Bool, Nat.is_eq(u, u), True{}, K.eq.refl(u)) : {Rl.Fun.collect(_, 2n+n, Rl.Code.of(u, D.Fun.body(Rt.Fun.collect(n)), y), Nt.Fn.rt{u}) == Collect.fun(n) : Nt.Fun}
   {==}
 
-def in.eq(+n: Nat, +y: Rt.Layout) -> {In(y, Rt.Fun.collect(n)) == Lc.Collect.fun(n) : Nt.Fun}:
-  %Equal.sym(Nt.Fun, Rl.Fun.of(Rt.Fun.collect(n), y), Lc.Collect.fun(n), of.eq(n, y)) : {Lb.Fun.with(_, Lm.Room.fun(y), M.Major.fun(y)) == Lc.Collect.fun(n) : Nt.Fun}
+def in.eq(+n: Nat, +y: Rt.Layout) -> {In(y, Rt.Fun.collect(n)) == Collect.fun(n) : Nt.Fun}:
+  %Equal.sym(Nt.Fun, Rl.Fun.of(Rt.Fun.collect(n), y), Collect.fun(n), of.eq(n, y)) : {Lb.Fun.with(_, Lm.Room.fun(y), M.Major.fun(y)) == Collect.fun(n) : Nt.Fun}
   with.eq(Nat.is_lt(n, 25n), n, y, Rl.Collect.code(n))
 
-def found.as(+y: Rt.Layout, +fs: Funs(), +new: Sp.Funs.in(W.Funs(y), fs), +i: Nat, +n: Nat, e: {Fu.Fun.at(Rt.Runtime.funs.of(y), i) == Some{Rt.Fun.collect(n)} : May()}) -> {Nt.Fun.find(fs, Nt.Fn.rt{Sel.Rt.collect(n)}) == Some{Lc.Collect.fun(n)} : May()}:
-  Fu.find(W.Funs(y), i, Lc.Collect.fun(n), fs, new, (%in.eq(n, y) : {Fu.Fun.at(W.Funs(y), i) == Some{_} : May()}; entry(y, i, Rt.Fun.collect(n), e)))
+def found.as(+y: Rt.Layout, +fs: Funs(), +new: Sp.Funs.in(W.Funs(y), fs), +i: Nat, +n: Nat, e: {Fu.Fun.at(Rt.Runtime.funs.of(y), i) == Some{Rt.Fun.collect(n)} : May()}) -> {Nt.Fun.find(fs, Nt.Fn.rt{Sel.Rt.collect(n)}) == Some{Collect.fun(n)} : May()}:
+  Fu.find(W.Funs(y), i, Collect.fun(n), fs, new, (%in.eq(n, y) : {Fu.Fun.at(W.Funs(y), i) == Some{_} : May()}; entry(y, i, Rt.Fun.collect(n), e)))
 
-def found.at(b: Bool, +y: Rt.Layout, +fs: Funs(), +new: Sp.Funs.in(W.Funs(y), fs), +n: Nat, e: {Nat.is_lt(n, Nu.n25()) == b : Bool}, few: Sp.Le(n, Nu.n40())) -> {Nt.Fun.find(fs, Nt.Fn.rt{Sel.Rt.collect(n)}) == Some{Lc.Collect.fun(n)} : May()}:
+def found.at(b: Bool, +y: Rt.Layout, +fs: Funs(), +new: Sp.Funs.in(W.Funs(y), fs), +n: Nat, e: {Nat.is_lt(n, Nu.n25()) == b : Bool}, few: Sp.Le(n, Nu.n40())) -> {Nt.Fun.find(fs, Nt.Fn.rt{Sel.Rt.collect(n)}) == Some{Collect.fun(n)} : May()}:
   match b:
     case True{}:
       found.as(y, fs, new, Nat.add(Nu.n42(), n), n, entry.lo(y, Rt.Sweep.pages(), n, K.lt.le(n, Nu.n25(), e)))
     case False{}:
       +m = Nat.sub(n, Nu.n25())
       +q = K.le.sub(Nu.n25(), n, K.lt.not(n, Nu.n25(), e))
-      %Equal.trans(Nat, Nat.add(m, Nu.n25()), Nat.add(Nu.n25(), m), n, K.add.comm(m, Nu.n25()), q) : {Nt.Fun.find(fs, Nt.Fn.rt{Sel.Rt.collect(_)}) == Some{Lc.Collect.fun(_)} : May()}
+      %Equal.trans(Nat, Nat.add(m, Nu.n25()), Nat.add(Nu.n25(), m), n, K.add.comm(m, Nu.n25()), q) : {Nt.Fun.find(fs, Nt.Fn.rt{Sel.Rt.collect(_)}) == Some{Collect.fun(_)} : May()}
       found.as(y, fs, new, Nat.add(Nu.n111(), m), Nat.add(m, Nu.n25()), entry.hi(y, Rt.Sweep.pages(), m, (%Equal.sym(Nat, Nat.add(Nu.n25(), m), n, q) : Sp.Le(_, Nu.n40()); few)))
 
 # LEMMA: Rt.collect of n words, up to 40, is in the program of a lane
-def found(+y: Rt.Layout, +fs: Funs(), +new: Sp.Funs.in(W.Funs(y), fs), +n: Nat, few: Sp.Le(n, Nu.n40())) -> {Nt.Fun.find(fs, Nt.Fn.rt{Sel.Rt.collect(n)}) == Some{Lc.Collect.fun(n)} : May()}:
+def found(+y: Rt.Layout, +fs: Funs(), +new: Sp.Funs.in(W.Funs(y), fs), +n: Nat, few: Sp.Le(n, Nu.n40())) -> {Nt.Fun.find(fs, Nt.Fn.rt{Sel.Rt.collect(n)}) == Some{Collect.fun(n)} : May()}:
   found.at(Nat.is_lt(n, Nu.n25()), y, fs, new, n, {==}, few)
