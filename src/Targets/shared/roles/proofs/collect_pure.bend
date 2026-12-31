@@ -172,7 +172,7 @@ def Holds(+s: Ss.Slots, +m: Ws(), +r: Sp.Regs, +new: Ch.Spots(), +old: Ch.Spots(
 # collect_keeps.bend, New
 def New(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +a: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +w: Nt.Wd, +b: Nat) -> Data:
   Hp.Ex(Ch.Spots(), cs => Sp.And(Sp.Regs.fit(y, Hp.Regs.keep(r, w), Nil{}, cs), Sp.And({Sp.Regs.end(Hp.Regs.keep(r, w)) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g),
-    Sp.And(Ck.Rooms(y, Hp.Regs.keep(r, w), a), Sp.And(Ck.Spans(Hp.Regs.keep(r, w)), Sp.And(Ah.Flats(m, Hp.Eng.max(g0)), Sp.And(Trees(xs, z, vs, m, Nil{}, cs, b, w, Ss.Slots.values(s)), Ck.Lows(s, m0, m))))))))))
+    Sp.And(Ck.Rooms(y, Hp.Regs.keep(r, w), a), Sp.And(Ck.Sure(y, Hp.Regs.keep(r, w), b), Sp.And(Ah.Flats(m, Hp.Eng.max(g0)), Sp.And(Trees(xs, z, vs, m, Nil{}, cs, b, w, Ss.Slots.values(s)), Ck.Lows(s, m0, m))))))))))
 
 # what the memory has for the trees of a role
 def Raw(+max: Nat, +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +x1: Sp.Tree, +z1: Sp.Tree, +v1: Sp.Tree, +ds: List<&2, A.Blk>, +f: Nt.Wd) -> Data:

@@ -86,6 +86,10 @@ def Spans(r: Sp.Regs) -> Data:
     case Sp.Regs{_, _, +from, _, +top, _, +end, _}:
       Sp.And({from == Nt.Wd.adr{Sp.Wd.place(from)} : Nt.Wd}, Sp.And(Sp.Le(Sp.Wd.place(from), top), Sp.Le(top, end)))
 
+# and the words of the role, at b, are in the old space
+def Sure(+y: Rt.Layout, +r: Sp.Regs, +b: Nat) -> Data:
+  Sp.And(Spans(r), Sp.Le(Rt.Layout.old(y), b))
+
 def spans.of(+y: Rt.Layout, r: Sp.Regs, +cs: Ch.Spots(), +w: Nt.Wd, h: Rm.Topped(y, r, cs), te: Sp.Le(Rm.Top(r), Sp.Regs.end(r))) -> Spans(Hp.Regs.keep(r, w)):
   match r h te:
     case Sp.Regs{_, _, +from, +to, +top, _, _, _} Tuple{Tuple{e, Tuple{_, ages}}, _} te:
@@ -103,7 +107,7 @@ def wide.keep(-y: Rt.Layout, r: Sp.Regs, -w: Nt.Wd, -a: Nat, h: Rm.Wide(y, r, a)
 # the role goes on with the memory m, the registers r and w in Reg.next; its words are at b
 def New(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +ds: Arrs(), +a: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +w: Nt.Wd, +b: Nat) -> Data:
   Hp.Ex(Ch.Spots(), cs => Hp.Ex(Arrs(), es => Sp.And(Sp.Regs.fit(y, Hp.Regs.keep(r, w), Nil{}, cs), Sp.And({Sp.Regs.end(Hp.Regs.keep(r, w)) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g),
-    Sp.And(Rooms(y, Hp.Regs.keep(r, w), a), Sp.And(Spans(Hp.Regs.keep(r, w)), Sp.And(A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), es, Hp.Eng.max(g0)), Sp.And(Ch.After(xs, z, vs, ds, es, m, cs, b, w, Ss.Slots.values(s)), Lows(s, m0, m)))))))))))
+    Sp.And(Rooms(y, Hp.Regs.keep(r, w), a), Sp.And(Sure(y, Hp.Regs.keep(r, w), b), Sp.And(A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), es, Hp.Eng.max(g0)), Sp.And(Ch.After(xs, z, vs, ds, es, m, cs, b, w, Ss.Slots.values(s)), Lows(s, m0, m)))))))))))
 
 # the call of Rt.tidy ends as res: with the roots at b, or for want of memory
 def Done(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +ds: Arrs(), +a: Nat, +res: Nt.Res) -> Data:
@@ -188,7 +192,7 @@ def done.goes(+y: Rt.Layout, +s: Ss.Slots, +m: Ws(), +g: Hp.Eng, +ws: Ws(), +w: 
   +m3 = Cr.Loaded(m2, p, v, u)
   +ef = {Equal.trans(Nt.Wd, Nt.Mem.get(m3, Nt.Flat.at()), Nt.Mem.get(m2, Nt.Flat.at()), Lws.Low.flat(fl), M.get.low(Hp.Mem.words(u, m2, 1n+p), m2, v, Nt.Flat.at(), two), Lws.flat(m2, fl, lw)) : {Nt.Mem.get(m3, Nt.Flat.at()) == Lws.Low.flat(fl) : Nt.Wd}}
   (b, (m2, (rg, (h2, (end, (run, ((f2, En.cap.of(h2, end, f3, f2)), ((vb, (%ey : Sp.Le(Nat.add(_, b), end); f8)), (used.of(y, m, ws, w, n, top, v, u, K.le.trans(32n, v, Rt.Layout.start(y), l32, vv), st, m2, low, us),
-    (cs, (es, (Al.fit.keep(y, rg, Nil{}, cs, w2, f1), (Equal.trans(Nat, Sp.Regs.end(Hp.Regs.keep(rg, w2)), end, Nat.mul(Hp.Eng.pages(h2), Nt.Page.words()), Al.end.keep(rg, w2), f2), (f3, (f4, ((Al.room.keep(rg, w2, a, f6), wide.keep(y, rg, w2, a, wd)), (spans.of(y, rg, cs, w2, f9, f10), ((%Equal.sym(Nt.Wd, Nt.Mem.get(m3, Nt.Flat.at()), Lws.Low.flat(fl), ef) : A.Flat.is(_, es, Hp.Eng.max(g)); fe),
+    (cs, (es, (Al.fit.keep(y, rg, Nil{}, cs, w2, f1), (Equal.trans(Nat, Sp.Regs.end(Hp.Regs.keep(rg, w2)), end, Nat.mul(Hp.Eng.pages(h2), Nt.Page.words()), Al.end.keep(rg, w2), f2), (f3, (f4, ((Al.room.keep(rg, w2, a, f6), wide.keep(y, rg, w2, a, wd)), ((spans.of(y, rg, cs, w2, f9, f10), ob), ((%Equal.sym(Nt.Wd, Nt.Mem.get(m3, Nt.Flat.at()), Lws.Low.flat(fl), ef) : A.Flat.is(_, es, Hp.Eng.max(g)); fe),
       (Ch.after.of(xs, z, vs, ds, es, m2, cs, b, p, v, u, {==}, kc, vb, Ch.split(xs, z, vs, ys, ds, es, ls, sm, m2, cs, b, f5)), lows.of(y, s, m, ws, w, n, top, u, two, vv, st, m2, p, low))))))))))))))))))))
 
 # The second call

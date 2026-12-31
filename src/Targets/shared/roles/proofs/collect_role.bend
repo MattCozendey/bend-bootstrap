@@ -226,7 +226,7 @@ def three.ask(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +b: Nat, ask
 def row.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +ds: Ck.Arrs(), +b: Nat, +ask: Ask(y, b), +q: Nat, +fs: Cr.Fs(), +top: Nat, +at: Nat, +m: Ws(), +rg: Sp.Regs, +g: Hp.Eng, +w: Nt.Wd,
   new: Ck.New(y, s, m0, g0, Sp.Tree.nil{}, z, vs, ds, Sp.Alloc.words(b), m, rg, g, w, at)) ->
   Cd2.Ends(res => RowEnds(y, s, m0, g0, z, vs, ds, b, res), Code.row(), q, Nt.Wds.snoc(Cm.Ls2(Nt.Wds.snoc(Ls.row(b), Nt.Wd.adr{top}), Nt.Wd.adr{at}), Nt.Wd.num{0n}), Cr.St(m, Hp.Regs.keep(rg, w), g), fs):
-  (+cs, (+es, (+fit, (+pg, (+ok, (+gr, ((+room, wide), (sp, (fl, (after, lows)))))))))) = new
+  (+cs, (+es, (+fit, (+pg, (+ok, (+gr, ((+room, wide), ((sp, _), (fl, (after, lows)))))))))) = new
   +r = Hp.Regs.keep(rg, w)
   +hp = Sp.Regs.hp(r)
   +wb = Nt.Byte.words(b)
