@@ -75,11 +75,15 @@ def Links(l: Nat, +b: Bool, w: U32) -> Parts():
     case 1n++p:
       Con{Part{109n, 2n+p}, And(Banks(b, 5n, 2n+p), [Part{9n, 2n+p}])}
 
-# the words of one machine. The word 2 of the first lane has the turns, which all read
+# the words 1 and 2 of the first lane
+def Common(+j: Nat) -> Bool:
+  Nat.is_eq(j, 1n) || Nat.is_eq(j, 2n)
+
+# the words of one machine. The word 2 of the first lane has the turns, which all read. The word 1 says which module the host runs next: no lane writes it
 def Regs(l: Nat, +two: Nat) -> Parts():
   match l:
     case 0n:
-      [Part{2n, 1n}, Part{1n, 0n}, Part{Nat.add(125n, Nat.mul(32n, two)), 1n}]
+      [Part{1n, 1n}, Part{2n, 0n}, Part{Nat.add(125n, Nat.mul(32n, two)), 1n}]
     case 1n+p:
       [Part{Nat.add(128n, Nat.mul(32n, two)), 2n+p}]
 
