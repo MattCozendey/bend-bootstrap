@@ -10,7 +10,6 @@ import ../../target.bend as T
 import ../../../../Shared/proofs/kit.bend as K
 import ../cut.bend as Cu
 import ../../../../Session/impl.bend as Sn
-import ../../../../Book/impl.bend as Bk
 import ../../../../Program/impl.bend as Pg
 import ../../../../Compiler/shared.bend as Cfg
 import ../../../../Compiler/Build/program.bend as Pr
