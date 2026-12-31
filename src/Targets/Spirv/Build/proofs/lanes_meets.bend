@@ -3,7 +3,7 @@
 #
 # For each jump that ends a call (Own.next of ./lanes_next_call.bend): the state says of a lane that it made some turns since its call c (N.Since). When one more turn comes to the start of a function
 # of the program, then this is the start of the call e that the program makes there: the machine, its words, its memory and its watched forks are as N.Prog.calls says it, and Flow goes from c to e.
-# NOT EACH START IS A NEW CALL: after a collection the function starts again, and Rt.eval, Rt.apply and Rt.call go over into one another where Flow makes no step. Then the call goes on (Later), and the lane has no fork yet: so the walk of the state gets one turn longer (lanes_since.bend).
+# NOT EACH START IS A NEW CALL: after a collection the function starts again. Then the call goes on (Later), and the lane has no fork yet: so the walk of the state gets one turn longer (lanes_since.bend).
 #
 #   Next        what is so at a call d that the lane comes to from the call c, with one block of Flow
 #   First.law   a premise here, of ./lanes_turns.bend and ./lanes_block.bend. When a lane is at the start of a function, a run of c is wrong, or the lane came to the next call, or it has no fork and will come to the next call or to the end
@@ -31,9 +31,14 @@ import ./lanes_quits.bend as Qt
 # ------
 
 # From the start of the call c, where Flow is at s, to the state u, which goes over into the call d by one step: as Ends.call of ./lanes_block.bend. It is Far of ./lanes_far.bend, but for Ends.in: u may also evaluate a pair, and then
-# d is Rt.eval of its value, which is no call at the end of a block. Rt.eval, Rt.apply and Rt.call may go over into one another with no step of Flow: such a call is no new one here, for Flow stands where it was
+# d is Rt.eval of its value, which is no call at the end of a block
 def Goes(+bs: S.Blocks(), +i: Nat, +u: Fl.State, +s: Fl.Step, +d: Ss.Call) -> Data:
   Gc.And(Ss.Path(i, bs, s, u), Gc.And({Fl.State.step(bs, u) == Ss.Call.step(bs, d) : Fl.Step}, Th.Ends.in(u, d)))
+
+# or c goes over into d, and Flow stands where it was: as Ends.pass there. Rt.eval, Rt.apply and Rt.call do this, also when Rt.eval gives a value that is there to a frame. That is a new call for the lane, since the frame has its
+# value then
+def Hop(+bs: S.Blocks(), +c: Ss.Call, +d: Ss.Call) -> Data:
+  Gc.Alt(Hp.Ex(Nat, i => Hp.Ex(Fl.State, u => Goes(bs, i, u, Ss.Call.step(bs, c), d))), Gc.And({Ss.Call.step(bs, c) == Ss.Call.step(bs, d) : Fl.Step}, Th.Goes.over(c, d)))
 
 # from the call c to the call e by n blocks, each of which ends with a good call
 def Blocks(n: Nat, +bs: S.Blocks(), +c: Ss.Call, +e: Ss.Call) -> Data:
@@ -41,7 +46,7 @@ def Blocks(n: Nat, +bs: S.Blocks(), +c: Ss.Call, +e: Ss.Call) -> Data:
     case 0n:
       {c == e : Ss.Call}
     case 1n+k:
-      Hp.Ex(Ss.Call, d => Gc.And(Hp.Ex(Nat, i => Hp.Ex(Fl.State, u => Goes(bs, i, u, Ss.Call.step(bs, c), d))), Gc.And({Ss.Call.is_good(d) == True{} : Bool}, Blocks(k, bs, d, e))))
+      Hp.Ex(Ss.Call, d => Gc.And(Hop(bs, c, d), Gc.And({Ss.Call.is_good(d) == True{} : Bool}, Blocks(k, bs, d, e))))
 
 # The next call
 # -------------
@@ -242,10 +247,13 @@ def blocks.con(+n: Nat, +bs: S.Blocks(), +c: Ss.Call, +d: Ss.Call, +e: Ss.Call, 
 
 def wrong.lift(+x: Ss.Fix, +c: Ss.Call, +d: Ss.Call, h: Blocks(1n, Ss.Fix.bs(x), c, d), w: Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), d))) -> Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)):
   match h w:
-    case Tuple{+f, Tuple{Tuple{+i, Tuple{+u, Tuple{Tuple{+p, _}, Tuple{+s, _}}}}, Tuple{_, +q}}} Tuple{+k, +r}:
+    case Tuple{+f, Tuple{Inl{Tuple{+i, Tuple{+u, Tuple{Tuple{+p, _}, Tuple{+s, _}}}}}, Tuple{_, +q}}} Tuple{+k, +r}:
       +bs = Ss.Fix.bs(x)
       (Nat.add(i, 1n+k), Equal.trans(Fl.Step, Fl.State.run(Nat.add(i, 1n+k), bs, Ss.Call.step(bs, c)), Fl.State.run(k, bs, Ss.Call.step(bs, f)), Fl.Step.wrong{}, Rf.run.on(i, k, bs, Ss.Call.step(bs, c), u, Ss.Call.step(bs, f), p, s),
         (%Equal.sym(Ss.Call, f, d, q) : {Fl.State.run(k, bs, Ss.Call.step(bs, _)) == Fl.Step.wrong{} : Fl.Step}; r)))
+    case Tuple{+f, Tuple{Inr{Tuple{+s, _}}, Tuple{_, +q}}} Tuple{+k, +r}:
+      +bs = Ss.Fix.bs(x)
+      (k, (%Equal.sym(Fl.Step, Ss.Call.step(bs, c), Ss.Call.step(bs, f), s) : {Fl.State.run(k, bs, _) == Fl.Step.wrong{} : Fl.Step}; (%Equal.sym(Ss.Call, f, d, q) : {Fl.State.run(k, bs, Ss.Call.step(bs, _)) == Fl.Step.wrong{} : Fl.Step}; r)))
 
 def same.blocks(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, h: Here(g, x, l, c, z, v, cs, s)) -> {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}:
   match h:
