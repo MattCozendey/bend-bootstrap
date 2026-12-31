@@ -15,9 +15,11 @@ frames_over.bend of wip/simflow (df2f9cb9) with its four tests taken from hook_f
 DONE too: hook_found.bend: the functions of a role have its own hook under the name of the hook (Fun.answer, Fun.reply). 6665 of 6665 defs of its small book.
 Never.law (never.bend is owned by this track). Its text has the premises apart (27a14871; handover/never-apart shows why) and fine (e675c707: the proof needs a well formed q).
 Kinds.law: part 1 speaks only of the levels that are no holes (9cc003b3, decided by the supervisor); kinds_left.bend and handover/kinds-left/users.patch are for its users.
-NOW: both laws follow from ONE open fact, Turns.live of never_live.bend: never.law (with kd False) and kinds.law of kinds_live.bend (with kd True, and with kd False).
-  Turns.live is about right runs of the source program only, that is, about K and the Drive relation. simrole proves it for Never (kd False). With kd it says two things more: a frame that the run pushes
-  has terms and lists of terms, and a term comes back from a call beside. simrole was asked for these two.
+DONE: Never.law and Kinds.law with NO premise, for WASM and SPIR-V: live_laws.bend. 29487 of 29487 defs of the book of what it reaches.
+  They come from Turns.live (never_live.bend, kinds_live.bend), which turns_live.bend proves with and without the kinds. Its parts: push_kinds.bend (a frame has terms and lists of terms),
+  back_kind.bend (what comes back to the frame of a cut is a term), offer_waits.bend (the frame of a cut waits for a term). The last one stands on Drive/proofs/offer_prog.bend (each block of a
+  program), Flat/proofs/offer_plain.bend (the plain blocks) and Flat/proofs/first_push.bend (the naive code). Kept of Drive/proofs/run_sides.bend says also that a kept block pushes only frames of the last world.
+NEXT: the join. work_all.bend has Turns.live as a premise (Turns); give it Tl.wasm.turns, or give its user live_laws.bend.
   Files of Never, from the end to the start: stick_term, cut_sticks (a frame that gets stuck), never_end (the helper over the hook), never_held (from a run that goes on from a place to the call of its offer;
   gives: what the helper gives comes back in the source program), below.bend of Native/proofs, never_live (the path of a place). same_run.bend is a copy from wip/simrole edeab982.
 Small books are enough from now on: src/main.bend is near the end of the memory of the front end.
