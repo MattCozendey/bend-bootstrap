@@ -70,6 +70,10 @@ def same.right(ps: Spots(), +qs: Spots(), +m: List<&2, Nt.Wd>, +n: List<&2, Nt.W
     case Con{Sp.Spot{_, _}, +rest} Tuple{_, t}:
       same.right(rest, qs, m, n, t)
 
+def keeps.right(+ps: Spots(), +qs: Spots(), +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, k: Hp.Keeps(m, Nil{}, Kp.app(ps, qs), n, Nil{}, Kp.app(ps, qs))) -> Sh.Stays(qs, m, n):
+  (_, (sm, (_, (_, bot)))) = k
+  (same.right(ps, qs, m, n, sm), bot)
+
 # The run
 # -------
 
@@ -121,12 +125,13 @@ def scanned.of(+k: Nat, +v: Lk.Env, +lo: Nat, +hi: Nat, +at: Nat, +base: Nat, +e
   +funs: Lr.Entries(Lb.Base.funs(), y, q, Lb.Base.funs(), Lk.Env.fs(v), gs), +some: Sp.And(Sh.Cells(js), Sp.And(Sh.Closed(js, js, m), Sh.Sub(js, ks))), a: Al.All(v, Zone(lo, hi, at, base, ens, ys, Kp.app(own, js), xs, m), k, m),
   b: Al.All(v, Zone(lo, hi, at, base, ens, ys, Kp.app(own, ks), xs, m), k, m)) -> Scanned(k, v, lo, hi, at, base, ens, ys, own, ks, xs, m, us, gs):
   (+m2, (+top, (+ns, (+zs, (+run, (+new, le)))))) = a
-  (+m3, (+top3, (_, (_, (run3, ((_, (_, (_, (_, (_, (_, (_, (_, (sm, (_, (_, bot))))))))))), _)))))) = b
+  (+m3, (+top3, (_, (_, (run3, (new3, _)))))) = b
+  (_, (_, (_, (_, (_, (_, (_, (keep, _)))))))) = new3
   +z = Zone(lo, hi, at, base, ens, ys, Kp.app(own, js), xs, m)
   +e = mem.same(v, lo, hi, at, base, ens, ys, Kp.app(own, js), Kp.app(own, ks), xs, k, m, m2, top, m3, top3, run, run3)
   (js, (some, (m2, (top, (ns, (zs, (Equal.trans(Nt.Res, Lane.scan(k, v, z, m, base, at, us, gs), Lr.Res.wide(Sc.Scan(v, z, k, at, m, base), us), Nt.Res.ret{Nt.Wd.num{0n}, Lr.State.wide(Lk.Env.state(v, z, m2, top), us)}, lane.run(v, z, k, m, base, at, y, q, us, placed, gs, funs),
       Equal.cong(Nt.Res, Nt.Res, r => Lr.Res.wide(r, us), Sc.Scan(v, z, k, at, m, base), Nt.Res.ret{Nt.Wd.num{0n}, Lk.Env.state(v, z, m2, top)}, run)),
-    (new, ((%e : Sh.Stays(ks, m, _); (same.right(own, ks, m, m3, sm), bot) : Sh.Stays(ks, m, m2)), le)))))))))
+    (new, ((%e : Sh.Stays(ks, m, _); keeps.right(own, ks, m, m3, keep) : Sh.Stays(ks, m, m2)), le)))))))))
 
 def scan.go(+k: Nat, +v: Lk.Env, +lo: Nat, +hi: Nat, +at: Nat, +base: Nat, +ens: Nat, +ys: Spots(), +own: Spots(), +ks: Spots(), +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +y: Rt.Layout, +q: Lr.Places, +us: List<&2, Nt.Wd>, +placed: Lr.Placed(us, q), +gs: List<&2, Nt.Fun>,
   +funs: Lr.Entries(Lb.Base.funs(), y, q, Lb.Base.funs(), Lk.Env.fs(v), gs), +fv: Lk.Env.fine(v), +four: Sp.Le(4n, lo), +fit: Sp.Spots.fit(ys, lo, hi), +ha: Sp.Le(hi, at), +ab: Sp.Le(at, base), +fo: Sm.Spots.far(own, lo, hi, at, ens), +fk: Sm.Spots.far(ks, lo, hi, at, ens), +ck: Sh.Cells(ks),
