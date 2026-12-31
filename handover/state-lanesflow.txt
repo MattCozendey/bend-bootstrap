@@ -18,5 +18,13 @@ STATE (written by the track lanesflow)
  The flag 1 is the one of the compiler (Select/forks.bend, and Loud of Build/group.bend): Flag.fine in lanes_marks.
    Gives.up (lanes_quiet_choice): an offer without a call beside is given up at the end of the block, and the state of the lanes does not change.
  F4 DONE. lanes_end.bend: End.fine (a value), Over.fine (stuck or wrong while others work), Start.fine (the next turn). Proof lanes_end_proof, premises in lanes_shown.
- OPEN: "a hop stays inside one block" as a named def out of Select's proof of `block`. F4 for a table with both versions of a hoisted block, when stop has written them:
-   End.fine and Over.fine hold for each list of blocks, but each step of All.fine needs that Flow with one version does what Flow with the other one does.
+ lanes_real.bend: Entry.real, New.real: each offer that a lane takes is one of the program, when the own offer of each task is one. S has no word for this yet: Own.real.
+ lanes_far.bend: Goes.far: a call goes on by Flow with only what the law block says. "A hop stays inside one block" is FALSE for Array.new: Fun.fast (Select/impl.bend) makes a
+   flat array in one step, and Flow calls itself for each half. Use Goes.far for a task that is past the call beside, and for the program.
+ OPEN: lanes_hop.bend, Frame.hop: stated, NOT PROVEN, not imported in main.bend. For the block of a frame the hop is inside one block. Needed where a lane enters the frame of an offer
+   (Goes.on from Offer.enter, Waits.fine). The way to the proof: Ss.Path is built at four places only (Select/proofs/sim_end ends.step, sim_rkit run.none, sim_tail twice, walk_fast ends.back).
+   A copy of Path and Ends with Goes in it (as in lanes_hop.bend), used by the files sim_* in place of Ss.Ends, goes through all but walk_fast; there and at the law block it is made weak
+   again, so the law keeps its text. This changes about 25 files of Select/proofs by name only, and only the whole book can judge it (the small books of sim_code and sim_block do not
+   build: the shaker puts a def before its use).
+ OPEN: F4 for a table with both versions of a hoisted block, when stop has written them: End.fine and Over.fine hold for each list of blocks, but each step of All.fine needs that Flow with
+   one version does what Flow with the other one does.
