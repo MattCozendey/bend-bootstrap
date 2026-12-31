@@ -58,4 +58,12 @@ STATE OF 2026-12-31, 16:30 (newer than the parts before)
  PROVEN  each in its own book, 0 refused: lanes_over 1997, lanes_boots 2575, act 1086, last 2164 (`last`: a turn that is over gives Boots, from Done.law), host 2551, solo 2071 (any bank and width), real 2494 (the premises of
        Host.law hold together on a real state of the shader of this tree: turns.bend, 500 turns, 8 lanes, its end).
  TESTED  the new shader, no clause of Boots false: work_even 500:8, turns 4000:8; with both modules work_even 1:8 and turns 3:8,300:8. That the walk happens inside the Road was read from the code, not seen in a run.
- OPEN  Done.law needs more of N.State: a turn of a walk begins with the status 0, the host leaves the status 0, and an answer that is not read yet stays (asked of lanescells). Then the echo as a law for Apart.
+ OPEN  Done.law needs more of N.State: a turn of a walk begins with the status 0, the host leaves the status 0, and an answer that is not read yet stays (asked of lanescells).
+
+STATE OF 2026-12-31, 16:45 (newer than the parts before)
+ DRIVER  has `free` again (link3 needs that a free driver never ends with 5 between two turns). Done.law is only for a driver that is not free; for a free one with enough memory the same statement is a law of its own (codec).
+ HOST  lanes_boots_kept.bend, 2431: `host`: an answer keeps the size of control, the word 1, the code, and whole pages, at most those of the driver. `boots` and `question` give its premise, between two turns and in one.
+ TOUCHES  Machine/proofs/areas_touched.bend `touched`, 1629: for each code run with R.go of areas_run.bend, Sites finds the words that it touches from the text. echo_touched.bend 1658 and Build/proofs/lanes_echo_touched.bend 389:
+       the echo writes only the bank that the dispatch does not read, in the own part of the record. For another piece: prove {Sites(..) == list} and that the list is in the zones.
+ WORD 1  Word.law of simfacts (after a dispatch the word 1 is as before) follows from the premises of Apart.law, not from Fits alone: it comes with Apart. The pieces that are run with R.go have it by their Sites.
+ OPEN  Apart.law: the pieces one after the other. A clause that the turn is over when the status is 1, 2, 3 or 6 after a dispatch (asked of lanescells; Over.law of simfacts). First.host.law and a dispatch of the first module that keeps Solo.
