@@ -13,6 +13,7 @@ import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../target.bend as T
 import ../../../Pair/partner.bend as Pa
 import ../../../Pair/role.bend as Ro
+import ../../../Spirv/tuning.bend as Tuns
 import ../../../Wasm/tuning.bend as Tune
 import ../cut.bend as Cu
 import ./cut_ok.bend as Ck
@@ -40,6 +41,9 @@ def answer.law(~limits: Cfg.Limits) -> St.Answer.law(~limits):
   +q => +p => +i => +rs => +good => +path => +k => +t => a => +g => cut => +m => +v => h =>
     answer.with(~limits, q, good.fine(~limits, q, p, i, rs, good), path, i, rs, k, t, a, g, cut, m, v, h)
 
-# with the limits of a target, so that the solver sees it
+# with the limits of each target, so that the solver sees it
 def wasm() -> St.Answer.law(~Tune.limits()):
   answer.law(~Tune.limits())
+
+def spirv() -> St.Answer.law(~Tuns.limits()):
+  answer.law(~Tuns.limits())
