@@ -191,6 +191,7 @@ import ./Targets/Pair/proofs/make_homes.bend as PairMakeHomes
 import ./Targets/shared/roles/proofs/row_gives.bend as RolesRowGives
 import ./Targets/shared/roles/proofs/built.bend as RolesBuilt
 import ./Targets/shared/roles/proofs/run_safe.bend as RolesRunSafe
+import ./Targets/shared/roles/proofs/cut_entry.bend as RolesCutEntry
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
