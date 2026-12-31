@@ -341,13 +341,13 @@ def turn.row(+vs: Vs(), +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc
 
 # from the machine x with the buffers v, j steps lead to d and w
 def Way(+j: Nat, +two: Nat, +x: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers) -> Type:
-  @+vs: Vs() -> Row(vs, x, Gr.U(two), v) -> N.Steps.go(j, two, vs, v, d, w)
+  @+vs: Vs() -> Row(vs, x, Gr.U(two), v) -> N.Steps.go(j, False{}, False{}, two, vs, v, d, w)
 
 # LAW: no turn
 def stop(+two: Nat, +x: S.Cpu, +v: Mm.Buffers) -> Way(0n, two, x, v, x, v):
-  +vs => h => ({==}, cpu(vs, x, Gr.U(two), v, h))
+  +vs => h => ({==}, (cpu(vs, x, Gr.U(two), v, h), {==}))
 
-def more.of(+j: Nat, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +u: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +st: S.Control.is(v, 0, 0), t: Turn(vs, v, Gr.U(two), pc, fp, alt, sp, acc, u), go: Way(j, two, S.Cpu{pc, fp, alt, sp, acc}, u, d, w)) -> N.Steps.go(1n+j, two, vs, v, d, w):
+def more.of(+j: Nat, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +u: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +st: S.Control.is(v, 0, 0), t: Turn(vs, v, Gr.U(two), pc, fp, alt, sp, acc, u), go: Way(j, two, S.Cpu{pc, fp, alt, sp, acc}, u, d, w)) -> N.Steps.go(1n+j, False{}, False{}, two, vs, v, d, w):
   match t:
     case (r, (l, (+ws, (e, s)))):
       Inl{(ws, (u, ((st, e), go(ws)((r, (l, s))))))}
@@ -359,4 +359,4 @@ def more(+j: Nat, +two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32,
 
 # LAW: such a way is the steps from the start of a dispatch
 def steps(+j: Nat, +two: Nat, +x: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, go: Way(j, two, x, v, d, w)) -> N.Steps(j, two, x, v, d, w):
-  go(S.Cpu.vars(x, Gr.U(two)))(start(x, Gr.U(two), v))
+  (False{}, go(S.Cpu.vars(x, Gr.U(two)))(start(x, Gr.U(two), v)))

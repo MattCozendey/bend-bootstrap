@@ -17,6 +17,7 @@ import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Machine/proofs/group.bend as Sl
 import ./lanes_words.bend as Lw
 import ./lanes_now.bend as N
+import ./lanes_sees.bend as Se
 import ./lanes_holds.bend as H
 import ./lanes_ground.bend as E
 import ./lanes_boots_act.bend as Boa
@@ -115,14 +116,22 @@ def places(+q: Ss.Fix, +m: H.Mem(), +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: 
       +ft = {fit.of(from, to, top, full, e0, next0, olds, layout.of(q, Hm.Regs(Tu.layout(), from, to, top, full, e0, next0), g0, m, olds, ey, t)) : Fit(from, to, top, e0, olds)}
       (fine(m, from, to, top, full, end, next, olds, e0, le, ft), real(m, from, to, top, full, end, next, olds, bs, n, size, old.end(from, to, top, e0, end, olds, le, ft), en))
 
-def of.prog(g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +m: H.Mem(), +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +e0: Nat, +next0: Nt.Wd, +g0: Hp.Eng, +end: Nat, +next: Nt.Wd, +olds: H.Spots(), +e: U32, +x: S.Cpu, +v: Mm.Buffers, +bs: Mm.Buffers, eg: {N.Prog.layout(g) == Tu.layout() : Rt.Layout}) -> {E.Fix.layout(q) == N.Prog.layout(g) : Rt.Layout} -> Boa.Fits(N.Prog.two(g)) -> S.View.of(bs, 0n, N.Prog.two(g), v) -> N.Call.goes(c) -> Hm.Was(q, N.Prog.layout(g), m, from, to, top, full, e0, next0, g0, end, olds, bs) ->
+def placed.of(-A: Data, -B: Data, -C: Data, h: Gc.And(A, B), t: C) -> Gc.And(A, Gc.And(B, C)):
+  match h:
+    case (a, b):
+      (a, (b, t))
+
+def placed(+nn: Lr.Nums, +ms: Lw.Marks(), +q: Ss.Fix, +m: H.Mem(), +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +olds: H.Spots(), +e0: Nat, +next0: Nt.Wd, +g0: Hp.Eng, +bs: Mm.Buffers, +ey: {E.Fix.layout(q) == Tu.layout() : Rt.Layout}, was: Hm.Was(q, Tu.layout(), m, from, to, top, full, e0, next0, g0, end, olds, bs), told: Se.Cells.told(nn, ms, bs, Hm.Cells(m, Hm.Space(Tu.layout(), from, to, top, full, end, next, olds)))) -> Gc.And(S.Cells.fine(Tu.layout(), Hm.Cells(m, Hm.Space(Tu.layout(), from, to, top, full, end, next, olds))), Gc.And(N.Cells.real(Tu.layout(), bs, Hm.Cells(m, Hm.Space(Tu.layout(), from, to, top, full, end, next, olds))), Se.Cells.told(nn, ms, bs, Hm.Cells(m, Hm.Space(Tu.layout(), from, to, top, full, end, next, olds))))):
+  placed.of(S.Cells.fine(Tu.layout(), Hm.Cells(m, Hm.Space(Tu.layout(), from, to, top, full, end, next, olds))), N.Cells.real(Tu.layout(), bs, Hm.Cells(m, Hm.Space(Tu.layout(), from, to, top, full, end, next, olds))), Se.Cells.told(nn, ms, bs, Hm.Cells(m, Hm.Space(Tu.layout(), from, to, top, full, end, next, olds))), places(q, m, from, to, top, full, end, next, olds, e0, next0, g0, bs, ey, was), told)
+
+def of.prog(g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +m: H.Mem(), +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +e0: Nat, +next0: Nt.Wd, +g0: Hp.Eng, +end: Nat, +next: Nt.Wd, +olds: H.Spots(), +e: U32, +x: S.Cpu, +v: Mm.Buffers, +bs: Mm.Buffers, eg: {N.Prog.layout(g) == Tu.layout() : Rt.Layout}) -> {E.Fix.layout(q) == N.Prog.layout(g) : Rt.Layout} -> Boa.Fits(N.Prog.two(g)) -> S.View.of(bs, 0n, N.Prog.two(g), v) -> N.Call.goes(c) -> Hm.Was(q, N.Prog.layout(g), m, from, to, top, full, e0, next0, g0, end, olds, bs) -> Se.Cells.told(N.Prog.nums(g), Hm.Prog.marks(g), bs, Hm.Cells(m, Hm.Space(N.Prog.layout(g), from, to, top, full, end, next, olds))) ->
     Hm.Leaves(N.Prog.nums(g), N.Prog.two(g), e, m, Hm.Space(N.Prog.layout(g), from, to, top, full, end, next, olds), x, v) -> Hm.Comes(N.Prog.nums(g), Hm.Prog.marks(g), Hm.Prog.top(g), N.Prog.two(g), c, m, Hm.Space(N.Prog.layout(g), from, to, top, full, end, next, olds), x, v) -> N.Root.back(g, q, e, c, bs):
   match g eg:
     case N.Prog{+bb, +nn, +y, +tp, +two, +ms} +e1:
-      %Equal.sym(Rt.Layout, y, Tu.layout(), e1) : {E.Fix.layout(q) == _ : Rt.Layout} -> Boa.Fits(two) -> S.View.of(bs, 0n, two, v) -> N.Call.goes(c) -> Hm.Was(q, _, m, from, to, top, full, e0, next0, g0, end, olds, bs) ->
+      %Equal.sym(Rt.Layout, y, Tu.layout(), e1) : {E.Fix.layout(q) == _ : Rt.Layout} -> Boa.Fits(two) -> S.View.of(bs, 0n, two, v) -> N.Call.goes(c) -> Hm.Was(q, _, m, from, to, top, full, e0, next0, g0, end, olds, bs) -> Se.Cells.told(nn, ms, bs, Hm.Cells(m, Hm.Space(_, from, to, top, full, end, next, olds))) ->
         Hm.Leaves(nn, two, e, m, Hm.Space(_, from, to, top, full, end, next, olds), x, v) -> Hm.Comes(nn, ms, tp, two, c, m, Hm.Space(_, from, to, top, full, end, next, olds), x, v) -> N.Root.back(N.Prog{bb, nn, _, tp, two, ms}, q, e, c, bs)
-      +ey => +f => +vw => +go => +was => +lv => cm =>
-        (m, (Hm.Space(Tu.layout(), from, to, top, full, end, next, olds), (((places(q, m, from, to, top, full, end, next, olds, e0, next0, g0, bs, ey, was), (({==}, {==}), Unit{})), (echo.of(nn, two, e, m, Hm.Space(Tu.layout(), from, to, top, full, end, next, olds), x, v, bs, f, vw, lv), goes(bb, nn, tp, two, ms, q, c, m, from, to, top, full, e0, next0, g0, end, next, olds, e, x, v, bs, vw, lv, cm))), (memory(bb, nn, tp, two, ms, q, c, m, from, to, top, full, e0, next0, g0, end, next, olds, e, x, v, bs, f, vw, was, lv), go))))
+      +ey => +f => +vw => +go => +was => +to2 => +lv => cm =>
+        (m, (Hm.Space(Tu.layout(), from, to, top, full, end, next, olds), (((placed(nn, ms, q, m, from, to, top, full, end, next, olds, e0, next0, g0, bs, ey, was, to2), (({==}, {==}), Unit{})), (echo.of(nn, two, e, m, Hm.Space(Tu.layout(), from, to, top, full, end, next, olds), x, v, bs, f, vw, lv), goes(bb, nn, tp, two, ms, q, c, m, from, to, top, full, e0, next0, g0, end, next, olds, e, x, v, bs, vw, lv, cm))), (memory(bb, nn, tp, two, ms, q, c, m, from, to, top, full, e0, next0, g0, end, next, olds, e, x, v, bs, f, vw, was, lv), go))))
 
 # LAW
 def home() -> Hm.Home.law():
