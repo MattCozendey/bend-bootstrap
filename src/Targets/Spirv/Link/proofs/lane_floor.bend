@@ -10,6 +10,7 @@ import ../../Machine/proofs/group.bend as G
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/writes.bend as W
 import ../../Model/shared/memory.bend as Mm
+import ../../Machine/proofs/fetch.bend as F
 import ./frames.bend as Fr
 import ./rel.bend as Re
 
@@ -17,7 +18,7 @@ import ./rel.bend as Re
 # =====================
 #
 # The control of a lane is one slice, and nothing is known of its caller. FACT floor: the frames below it are [Floor{}]. FACT room, big: its slice has the room of all
-# frames, and more than the words of the host. two: the words of a frame (2 * top).
+# frames, when the code says how long a frame is (the word 4 of the buffer 3), and more than the words of the host. two: the words of a frame (2 * top).
 
 def floor(+n: Re.Nums, +top: Nat, +m: Mm.Buffers) -> Fr.Calls([Fr.Floor{}], n, top, m):
   (Unit{}, Unit{})
@@ -32,8 +33,8 @@ def ends(+top: Nat) -> Li.Le(Nat.double(Fr.Frame.end(top)), G.Slice.size(Nat.dou
   %Equal.sym(Nat, Nat.mul(32n, x), Nat.add(Nat.mul(16n, x), Nat.mul(16n, x)), Li.mul.add.l(16n, 16n, x)) : Li.Le(Nat.add(Fr.Frame.end(top), Fr.Frame.end(top)), Nat.add(128n, Nat.add(128n, _)))
   Li.le([Nat.mul(16n, x)], [], Li.E.a{Li.E.a{Li.E.k{64n}, Li.E.v{0n}}, Li.E.a{Li.E.k{64n}, Li.E.v{0n}}}, Li.E.a{Li.E.k{128n}, Li.E.a{Li.E.k{128n}, Li.E.a{Li.E.v{0n}, Li.E.v{0n}}}}, Unit{}, {==})
 
-def room(+m: Mm.Buffers, +top: Nat, sz: {W.Size(m, 0) == Some{Gr.U(G.Slice.size(Nat.double(top)))} : Maybe<&2, U32>}, f: {N.fits(Nms.n30(), G.Slice.size(Nat.double(top))) == True{} : Bool}) -> Fr.Room(m, top):
-  (G.Slice.size(Nat.double(top)), (sz, (f, ends(top))))
+def room(+m: Mm.Buffers, +top: Nat, sz: {W.Size(m, 0) == Some{Gr.U(G.Slice.size(Nat.double(top)))} : Maybe<&2, U32>}, f: {N.fits(Nms.n30(), G.Slice.size(Nat.double(top))) == True{} : Bool}, r4: F.At(m, 3, 4, U32.from_nat(Nat.double(top)))) -> Fr.Room(m, top):
+  ((G.Slice.size(Nat.double(top)), (sz, (f, ends(top)))), r4)
 
 def big(+m: Mm.Buffers, +top: Nat, sz: {W.Size(m, 0) == Some{Gr.U(G.Slice.size(Nat.double(top)))} : Maybe<&2, U32>}, f: {N.fits(Nms.n30(), G.Slice.size(Nat.double(top))) == True{} : Bool}) -> Lo.Big(m):
   +z = G.Slice.size(Nat.double(top))

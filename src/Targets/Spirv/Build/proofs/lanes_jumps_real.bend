@@ -43,7 +43,7 @@ def Buffers(+control: List<&2, Spot>, +cells: List<&2, Spot>) -> Mm.Buffers:
   Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}}, 1, Mm.Buffer{1572864, Words(cells), Tr.Tree.none{}}), 0, Mm.Buffer{4096, Words(control), Tr.Tree.none{}})
 
 def Vars(us: Le.Sets()) -> List<&2, U32>:
-  Le.Puts(us, Sd.Zeros(87n))
+  Le.Puts(us, Sd.Zeros(Nat.add(U32.to_nat(G.Vars()), 2n)))
 
 # Say
 # ---
@@ -80,10 +80,10 @@ def Before.buffers() -> Mm.Buffers:
   Buffers(Nil{}, [Spot{2060, 500}])
 
 def before() -> Gc.And({List.length(&2, U32, Before.vars()) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}, Gc.And(S.Vars.has(Before.vars(), Ma.Code(), J.Goto()), Gc.And(S.Vars.has(Before.vars(), Ma.XL(), 500), Gc.And(S.Vars.has(Before.vars(), Ma.XHi(), 0),
-  Gc.And(S.Vars.has(Before.vars(), Ma.YL(), 8240), Gc.And(S.Vars.has(Before.vars(), Ma.YHi(), 1536), Gc.And(S.Vars.has(Before.vars(), Ma.PD(), 0), Gc.And({Bool.and(J.Jump.is_goto(J.Goto()), U32.is_eq(0, 1920)) == False{} : Bool},
+  Gc.And(S.Vars.has(Before.vars(), Ma.YL(), 8240), Gc.And(S.Vars.has(Before.vars(), Ma.YHi(), 1536), Gc.And(S.Vars.has(Before.vars(), Ma.PD(), 0), Gc.And(S.Vars.has(Before.vars(), G.Late.var(), 0), Gc.And(S.Vars.has(Before.vars(), Ma.Left(), 0), Gc.And({Bool.and(J.Jump.is_goto(J.Goto()), U32.is_eq(0, 1920)) == False{} : Bool},
     Gc.And({Bool.and(J.Jump.is_goto(J.Goto()), U32.is_eq(J.Jump.word(J.Goto(), 500, 8240), G.Bottom.bytes())) == False{} : Bool},
-      Gc.Alt({J.Jump.is_frame(J.Jump.word(J.Goto(), 0, 1536)) == False{} : Bool}, {Me.Read(Before.buffers(), 1, U32.shrn(J.Jump.word(J.Goto(), 500, 8240), 2n)) == Some{500} : Maybe<&2, U32>})))))))))):
-  ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Inr{{==}})))))))))
+      Gc.Alt({J.Jump.is_frame(J.Jump.word(J.Goto(), 0, 1536)) == False{} : Bool}, Gc.And({Me.Read(Before.buffers(), 1, U32.shrn(J.Jump.word(J.Goto(), 500, 8240), 2n)) == Some{500} : Maybe<&2, U32>}, {J.Jump.learns(0, 0) == False{} : Bool}))))))))))))):
+  ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Inr{({==}, {==})})))))))))))
 
 # and the way is back to the frame
 def before.way() -> {J.Jump.way(J.Goto(), 500, J.Jump.word(J.Goto(), 0, 1536), 500) == J.Way.back{} : J.Way}:
