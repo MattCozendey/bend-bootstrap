@@ -248,13 +248,20 @@ def kin.moved(n: Nat, +out: Bool, +two: Nat, +a: Nat, +k: Nat, +v: Mm.Buffers, +
 # The passes
 # ----------
 
+# a word that no pass writes: it is in another buffer than the frames go to, or outside of their place there
+def Aside(+out: Bool, +two: Nat, +a: Nat, +c: U32, +x: Nat) -> Data:
+  Either<&2, &2, {U32.is_eq(Pt.To.buf(out), c) == False{} : Bool}, Pt.Off(out, two, a, 0n, x)>
+
+def Leaves(+out: Bool, +two: Nat, +a: Nat, +v: Mm.Buffers, +d: Mm.Buffers) -> Type:
+  @+c: U32 -> @+x: Nat -> Pc.Fits(x) -> Aside(out, two, a, c, x) -> {Me.Read(d, c, Gr.U(x)) == Me.Read(v, c, Gr.U(x)) : MU()}
+
 # STATEMENT. p passes that are not the last one. The others may write after each of them. E: what is to be said of the last one
-def Passes(p: Nat, +n: U32, +two: Nat, +a: Nat, E: Vals() -> Mm.Buffers -> Type, +vs: Vals(), +v: Mm.Buffers) -> Type:
+def Passes(p: Nat, +out: Bool, +n: U32, +two: Nat, +a: Nat, E: Vals() -> Mm.Buffers -> Type, +vs: Vals(), +v: Mm.Buffers) -> Type:
   match p:
     case 0n:
       E(vs)(v)
     case 1n+(+q):
-      Sigma<Vals(), ws => Sigma<Mm.Buffers, d => {Me.Code.run(G.Park.pass(), n, 0, 0, vs, v) == Some{Me.St{ws, d}} : Maybe<&2, Me.St>} & (@+e: Mm.Buffers -> Others(two, a, d, e) -> Passes(q, n, two, a, E, ws, e))>>
+      Sigma<Vals(), ws => Sigma<Mm.Buffers, d => {Me.Code.run(G.Park.pass(), n, 0, 0, vs, v) == Some{Me.St{ws, d}} : Maybe<&2, Me.St>} & Leaves(out, two, a, v, d) & (@+e: Mm.Buffers -> Others(two, a, d, e) -> Passes(q, out, n, two, a, E, ws, e))>>
 
 # before the last pass, with p passes from the word c on. z: the buffers of a lane that is alone. c1: the word to go on with
 def At(+p: Nat, +out: Bool, +two: Nat, +a: Nat, +us: Le.Sets(), +c: Nat, +z: Mm.Buffers, +v: Mm.Buffers, +c1: Nat, +ws: Vals(), +w: Mm.Buffers) -> Data:
@@ -312,17 +319,35 @@ def others.moved(+two: Nat, +a: Nat, +v: Mm.Buffers, +d: Mm.Buffers, +e: Mm.Buff
   (no, ko) = o
   (near.trans(two, a, e, d, x, no, n), kin.trans(v, d, e, k, ko))
 
-def passes.next(+p: Nat, +out: Bool, +n: U32, +two: Nat, +a: Nat, -E: Vals() -> Mm.Buffers -> Type, +us: Le.Sets(), +c: Nat, +vs: Vals(), +v: Mm.Buffers, +z: Mm.Buffers, +h: Ro.Goes(out, vs, two, a, c, v), +fi: Ro.Fine(two, a), +ne: Near(two, a, v, z), +rz: Pp.Rooms(z, two, a), +mid: Ro.Middle(1n+p, c, two),
-  next: @+e: Mm.Buffers -> K.P2(Near(two, a, e, Pp.Moved(8n, out, two, a, c, z)), Kin(v, e)) -> Ro.Goes(out, Me.With(U32, vs, G.CH(), 0, Gr.U(Nat.add(8n, c))), two, a, Nat.add(8n, c), e) -> Passes(p, n, two, a, E, Me.With(U32, vs, G.CH(), 0, Gr.U(Nat.add(8n, c))), e)) -> Passes(1n+p, n, two, a, E, vs, v):
+def off.from(+out: Bool, +two: Nat, +a: Nat, +c: Nat, +x: Nat, h: Pt.Off(out, two, a, 0n, x)) -> Pt.Off(out, two, a, c, x):
+  match h:
+    case Inl{g}:
+      Inl{K.le.trans(1n+x, Nat.add(Pt.To.at(out, two, a), 0n), Nat.add(Pt.To.at(out, two, a), c), g, K.le.mono(Pt.To.at(out, two, a), 0n, c, K.le.of_zero(c)))}
+    case Inr{g}:
+      Inr{g}
+
+# where the words go to: there are fits
+def To.fit(+out: Bool, +two: Nat, +a: Nat) -> Data:
+  Pc.Fits(Nat.add(Pt.To.at(out, two, a), Ps.Two(two)))
+
+def moved.leaves(+m: Nat, +out: Bool, +two: Nat, +a: Nat, +c: Nat, +v: Mm.Buffers, +r: Pp.Rooms(v, two, a), +ft: To.fit(out, two, a), +b: U32, +x: Nat, +fx: Pc.Fits(x), o: Aside(out, two, a, b, x)) -> {Me.Read(Pp.Moved(m, out, two, a, c, v), b, Gr.U(x)) == Me.Read(v, b, Gr.U(x)) : MU()}:
+  match o:
+    case Inl{g}:
+      Pt.buffer(m, out, two, a, c, v, r, b, Gr.U(x), g)
+    case Inr{g}:
+      Pt.word(m, out, two, a, c, v, r, b, x, fx, ft, off.from(out, two, a, c, x, g))
+
+def passes.next(+p: Nat, +out: Bool, +n: U32, +two: Nat, +a: Nat, -E: Vals() -> Mm.Buffers -> Type, +us: Le.Sets(), +c: Nat, +vs: Vals(), +v: Mm.Buffers, +z: Mm.Buffers, +h: Ro.Goes(out, vs, two, a, c, v), +fi: Ro.Fine(two, a), +ne: Near(two, a, v, z), +rz: Pp.Rooms(z, two, a), +ft: To.fit(out, two, a), +mid: Ro.Middle(1n+p, c, two),
+  next: @+e: Mm.Buffers -> K.P2(Near(two, a, e, Pp.Moved(8n, out, two, a, c, z)), Kin(v, e)) -> Ro.Goes(out, Me.With(U32, vs, G.CH(), 0, Gr.U(Nat.add(8n, c))), two, a, Nat.add(8n, c), e) -> Passes(p, out, n, two, a, E, Me.With(U32, vs, G.CH(), 0, Gr.U(Nat.add(8n, c))), e)) -> Passes(1n+p, out, n, two, a, E, vs, v):
   +ws = Me.With(U32, vs, G.CH(), 0, Gr.U(Nat.add(8n, c)))
   +d = Pp.Moved(8n, out, two, a, c, v)
   +rv = {rooms.goes(out, vs, two, a, c, v, h) : Pp.Rooms(v, two, a)}
-  (ws, (d, (Ro.one(out, vs, n, two, a, c, v, h, fi, Ro.first.lt(p, c, Ps.Two(two), mid)),
-    +e => +o => next(e)(others.moved(two, a, v, d, e, Pp.Moved(8n, out, two, a, c, z), kin.moved(8n, out, two, a, c, v, rv), near.moved(8n, out, two, a, c, v, z, rv, rz, ne), o))(goes.others(out, ws, two, a, Nat.add(8n, c), d, e, Ro.goes.next(out, vs, two, a, c, v, h, fi), o)))))
+  (ws, (d, (Ro.one(out, vs, n, two, a, c, v, h, fi, Ro.first.lt(p, c, Ps.Two(two), mid)), (+b => +x => +fx => ox => moved.leaves(8n, out, two, a, c, v, rv, ft, b, x, fx, ox),
+    +e => +o => next(e)(others.moved(two, a, v, d, e, Pp.Moved(8n, out, two, a, c, z), kin.moved(8n, out, two, a, c, v, rv), near.moved(8n, out, two, a, c, v, z, rv, rz, ne), o))(goes.others(out, ws, two, a, Nat.add(8n, c), d, e, Ro.goes.next(out, vs, two, a, c, v, h, fi), o))))))
 
 # LEMMA: the passes run, whatever the others write in between. fin: what is proven of the last one, from At
-def passes(p: Nat, +out: Bool, +n: U32, +two: Nat, +a: Nat, -E: Vals() -> Mm.Buffers -> Type, +us: Le.Sets(), +c: Nat, +vs: Vals(), +v: Mm.Buffers, +z: Mm.Buffers, +h: Ro.Goes(out, vs, two, a, c, v), +fi: Ro.Fine(two, a), +ne: Near(two, a, v, z), +rz: Pp.Rooms(z, two, a), +mid: Ro.Middle(p, c, two), +hu: Le.Has.all(us, vs), +rv: Le.Room(vs), +o: {Names.ok(us, G.CH()) == True{} : Bool},
-  fin: @+c1: Nat -> @+ws: Vals() -> @+w: Mm.Buffers -> At(p, out, two, a, us, c, z, v, c1, ws, w) -> E(ws)(w)) -> Passes(p, n, two, a, E, vs, v):
+def passes(p: Nat, +out: Bool, +n: U32, +two: Nat, +a: Nat, -E: Vals() -> Mm.Buffers -> Type, +us: Le.Sets(), +c: Nat, +vs: Vals(), +v: Mm.Buffers, +z: Mm.Buffers, +h: Ro.Goes(out, vs, two, a, c, v), +fi: Ro.Fine(two, a), +ne: Near(two, a, v, z), +rz: Pp.Rooms(z, two, a), +ft: To.fit(out, two, a), +mid: Ro.Middle(p, c, two), +hu: Le.Has.all(us, vs), +rv: Le.Room(vs), +o: {Names.ok(us, G.CH()) == True{} : Bool},
+  fin: @+c1: Nat -> @+ws: Vals() -> @+w: Mm.Buffers -> At(p, out, two, a, us, c, z, v, c1, ws, w) -> E(ws)(w)) -> Passes(p, out, n, two, a, E, vs, v):
   match p:
     case 0n:
       fin(c)(vs)(v)(({==}, (h, ((ne, kin.refl(v)), (hu, rv)))))
@@ -330,6 +355,6 @@ def passes(p: Nat, +out: Bool, +n: U32, +two: Nat, +a: Nat, -E: Vals() -> Mm.Buf
       +c8 = Nat.add(8n, c)
       +ws = Me.With(U32, vs, G.CH(), 0, Gr.U(c8))
       +z8 = Pp.Moved(8n, out, two, a, c, z)
-      passes.next(q, out, n, two, a, E, us, c, vs, v, z, h, fi, ne, rz, mid, +e => +k => +g =>
-        passes(q, out, n, two, a, E, us, c8, ws, e, z8, g, fi, K.p2.fst(Near(two, a, e, z8), Kin(v, e), k), rooms.moved(8n, out, two, a, c, z, rz), (%Ro.words.next(q, c) : Li.Le(1n+_, Ps.Two(two)); mid), has.set(us, vs, G.CH(), Gr.U(c8), o, hu), room.set(vs, G.CH(), Gr.U(c8), rv), o,
+      passes.next(q, out, n, two, a, E, us, c, vs, v, z, h, fi, ne, rz, ft, mid, +e => +k => +g =>
+        passes(q, out, n, two, a, E, us, c8, ws, e, z8, g, fi, K.p2.fst(Near(two, a, e, z8), Kin(v, e), k), rooms.moved(8n, out, two, a, c, z, rz), ft, (%Ro.words.next(q, c) : Li.Le(1n+_, Ps.Two(two)); mid), has.set(us, vs, G.CH(), Gr.U(c8), o, hu), room.set(vs, G.CH(), Gr.U(c8), rv), o,
           +c1 => +xs => +w => +t => fin(c1)(xs)(w)(at.next(q, out, two, a, us, c, z, v, e, c1, xs, w, K.p2.snd(Near(two, a, e, z8), Kin(v, e), k), t))))

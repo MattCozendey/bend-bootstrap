@@ -5,6 +5,7 @@ import ../../../../Shared/proofs/num.bend as N
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../shared/place.bend as Pl
 import ../../../shared/label.bend as Lb
+import ../../Machine/impl.bend as Ma
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
 import ../../../shared/word.bend as Wo
@@ -131,6 +132,30 @@ def Body.here(+n: Nums, ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
       Con{w, Words.here(n, rest)}
     case Nil{}:
       Nil{}
+
+# whether the program has marks
+def Marks.on(ms: Marks()) -> Bool:
+  match ms:
+    case Con{Mark.at{_}, _}:
+      True{}
+    case _:
+      False{}
+
+# the instructions as such a program has them: a jump to a function of a def has a mark too
+def Op.here(+n: Nums, o: Ma.Op, d: Cd.Word32) -> Ma.Op:
+  Bg.Op.to(o, d, Marks.on(Nums.marks(n)))
+
+def Instrs.here(+n: Nums, xs: List<&2, Cd.Instr>) -> List<&2, Cd.Instr>:
+  match xs:
+    case Nil{}:
+      Nil{}
+    case Con{Cd.Instr{o, x, y, e, +d}, rest}:
+      Con{Cd.Instr{Op.here(n, o, d), x, y, e, d}, Instrs.here(n, rest)}
+
+def Out.here(+n: Nums, o: Cd.Out) -> Cd.Out:
+  match o:
+    case Cd.Out{c, top, xs}:
+      Cd.Out{c, top, Instrs.here(n, xs)}
 
 # the body of f runs
 def Marks.at(ms: Marks(), f: Nt.Fn) -> Marks():

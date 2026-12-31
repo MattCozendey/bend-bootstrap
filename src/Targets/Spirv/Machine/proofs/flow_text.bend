@@ -83,3 +83,18 @@ def pass.other(b: Bool, +p: Nat, +two: Nat, +w: U32) -> Yes(Vars(Writes(Open(G.G
 # what a lane needs that its law asks: no code of a lane sets where the slice and the links start, once they are set
 def leaves() -> {(To.Code.leaves(G.Group.slice(G.Group.pass()), Fl.Ends()) && To.Code.leaves(G.Group.slice(G.Group.end()), Fl.Ends())) == True{} : Bool}:
   {==}
+
+# THE START: also there each place is fixed, or depends on a variable
+def start.first(b: Bool, +two: Nat, +w: U32) -> Yes(Vars(Writes(Open(G.Group.start(), b, 0n, two, w)))):
+  match b:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
+
+def start.other(b: Bool, +p: Nat, +two: Nat, +w: U32) -> Yes(Vars(Writes(Open(G.Group.start(), b, 1n+p, two, w)))):
+  match b:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
