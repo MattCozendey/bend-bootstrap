@@ -327,6 +327,7 @@ import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
 import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
 import ./Targets/shared/roles/proofs/main_step.bend as RolesMainStep
 import ./Targets/shared/roles/proofs/main_step_law.bend as RolesMainStepLaw
+import ./Targets/shared/roles/proofs/main_both.bend as RolesMainBoth
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
