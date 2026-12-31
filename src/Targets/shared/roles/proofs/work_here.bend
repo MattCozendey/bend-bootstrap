@@ -1,7 +1,7 @@
 # A helper is right, with the number of steps that is proven
 # ==========================================================
 #
-# work_step.bend has Work.step.law with the number of steps.bend, which says nothing. Here it is with the bound of ends_law.bend, for which Ends.law is
+# helper_step.bend has Work.step.law with the number of steps.bend, which says nothing. Here it is with the bound of ends_law.bend, for which Ends.law is
 # proven, so what is left is a law of the stretches (Source) and what the program of a helper is (Work.built.law). LEMMA step: the law of one step. LEMMAS
 # wasm, spirv: Work.law of both targets.
 
@@ -14,7 +14,7 @@ import ./state.bend as Sa
 import ./steps.bend as Sp
 import ./work_gives.bend as Gi
 import ./work_notes.bend as No
-import ./work_step.bend as St
+import ./helper_step.bend as St
 import ./work_law.bend as Wl
 import ./ends_law.bend as En
 

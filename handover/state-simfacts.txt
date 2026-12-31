@@ -144,14 +144,11 @@ THE HELPER ON SPIR-V (work_law.bend: spirv.step, spirv)
  and most, so it fits Wasm.law of work_step.bend (wip/rolecall) as it is. Small book: 6362 of 6362. Nothing else of the step depends on the machine:
  the machine comes in at goes / is_right of the engine (role_right, roles_right.bend). When one tuning.bend changes alone, both are refused.
 
-THE HELPER WITH THE PROVEN BOUND (work_here.bend; needs work_step.bend of wip/rolecall, so it is out of src/main.bend until both are joined)
- step: Work.step.law with `bound` of ends_law.bend, from the laws of the stretches (Source: No.Copies of work_notes.bend). wasm, spirv: Work.law of both targets,
- from Sources and Work.built.law. Work.built.law is proven: worker.wasm and worker.spirv of built.bend, wip/built 7e860400. So only Source is open.
- Judged in a copy with 050db3d7 and wip/rolecall merged, and with the use of eval.flow in enough of ends_law.bend stubbed (the small book cannot order it):
- 10710 found, 2 refused, both that stub.
- At the join: add  import ./Targets/shared/roles/proofs/work_here.bend as RolesWorkHere  to src/main.bend. On this branch alone the file does not resolve.
-
+THE HELPER WITH THE PROVEN BOUND (work_here.bend, in src/main.bend): step: Work.step.law with `bound` of ends_law.bend, from the laws of the stretches (Source:
+ No.Copies of work_notes.bend). wasm, spirv: Work.law of both targets, from Sources and Work.built.law. Work.built.law is proven (worker.wasm, worker.spirv of
+ built.bend). Small book with the use of eval.flow in enough of ends_law.bend stubbed (it has no order for it): 10711 found, 2 refused, both that stub.
+ Open in Source: Never, Kinds, Next, Stuck. Proven, but each with its own number of steps: enter_law, hook_law (Reply, Refuse), work_block, finish_right, go_law,
+ work_rest, answer_law, work_row_law. Source asks for one number for all, so each must be said for a greater number.
 
 THE MAIN WITH THE PROVEN BOUND (main_here.bend): Main.law with `bound` of ends_law.bend; Turns.law is filled by turns.wasm. Open: Main.step.law. Main.built.law is
  proven in built.bend (main.wasm, wip/built). Small book with the same stub of eval.flow: 6677 found, 2 refused, both the stub.
- 
