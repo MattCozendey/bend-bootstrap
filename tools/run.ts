@@ -142,22 +142,31 @@ const trySpirvMachine = (program: Uint8Array, isMissing = false): Machine | unde
   }
 };
 
-// the programs of a file, each after its size
-const getPrograms = (bytes: Buffer): readonly Uint8Array[] => {
-  if (bytes.length === 0) return [];
+// the programs of a file, each after its size: 1, or 4 with a pair. undefined: the file is not whole
+const getPrograms = (bytes: Buffer, programs: readonly Uint8Array[] = []): readonly Uint8Array[] | undefined => {
+  if (bytes.length === 0) return programs.length === 1 || programs.length === 4 ? programs : undefined;
   const end = bytes.length < 4 ? Infinity : 4 + bytes.readUInt32LE(0);
-  if (end > bytes.length) {
-    console.error("this is no whole file of a pair: make it again with tools/compile.ts");
-    process.exit(1);
-  }
-  return [bytes.subarray(4, end), ...getPrograms(bytes.subarray(end))];
+  return end > bytes.length ? undefined : getPrograms(bytes.subarray(end), [...programs, bytes.subarray(4, end)]);
 };
 
 const getPairEnd = (file: string): Uint8Array => {
-  const [ordinary = NONE, main, wasm = NONE, spirv = NONE] = getPrograms(readFileSync(file));
-  const helper = main === undefined ? undefined : process.env.HELPER === "wasm" ? getWasmMachine(wasm) : trySpirvMachine(spirv);
+  const programs = getPrograms(readFileSync(file));
+  if (programs === undefined) {
+    console.error(`${file} is no whole file of a pair: make it again with tools/compile.ts`);
+    return process.exit(1);
+  }
+  const [ordinary = NONE, main, wasm = NONE, spirv = NONE] = programs;
+  const isReady = existsSync(COORDINATOR);
+  const helper = main === undefined || !isReady ? undefined : process.env.HELPER === "wasm" ? getWasmMachine(wasm) : trySpirvMachine(spirv);
   if (main === undefined || !helper?.isOpen()) {
-    const why = main === undefined ? "the program has no pair" : helper === undefined ? "there is no library for SPIR-V" : "no device runs the helper";
+    const why =
+      main === undefined
+        ? "the program has no pair"
+        : !isReady
+          ? "there is no bin/coordinator.wasm (tools/selfhost.ts makes it)"
+          : helper === undefined
+            ? "there is no library for SPIR-V"
+            : "no device runs the helper";
     console.error(`${why}, so the ordinary program runs`);
     return getWasmEnd(new WebAssembly.Module(ordinary));
   }
