@@ -105,7 +105,11 @@ def In() -> Sh.Code:
 def Rest.code() -> Sh.Code:
   G.When(T0(), G.When(T1(), In()))
 
-def given.open() -> {G.Group.slice(G.Given()) == Ma.Let(G.T2(), E0(), Rest.code()) : Sh.Code}:
+# the code of G.Given on a slice
+def Code() -> Sh.Code:
+  Ma.Let(G.T2(), E0(), Rest.code())
+
+def code.is() -> {Code() == G.Group.slice(G.Given()) : Sh.Code}:
   {==}
 
 # The two questions
@@ -187,14 +191,14 @@ def open.small(+w: U32) -> S.Small(A.Open(w)):
   K.le.trans(A.Open(w), 7n, 448n, S.open.le(w), {==})
 
 def Out(+vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +l: Nat, +f: Nat, +g: Nat) -> Type:
-  Sigma<Xs(), ws => {Me.Code.run(G.Group.slice(G.Given()), Gr.U(l), 0, 0, vs, bs) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>} & Bt.Vars.has(ws, G.Fc(), Gr.U(Nat.add(f, g))) & Bt.Vars.but(Bt.Give.vars(), vs, ws)>
+  Sigma<Xs(), ws => {Me.Code.run(Code(), Gr.U(l), 0, 0, vs, bs) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>} & Bt.Vars.has(ws, G.Fc(), Gr.U(Nat.add(f, g))) & Bt.Vars.but(Bt.Give.vars(), vs, ws)>
 
 # up to the first question
 def start(+vs: Xs(), +bs: Mm.Buffers, +l: Nat, +two: Nat, +b: Bool, +xs: Xs(), +f: Nat, +w: U32, +r: L.Room(vs), +kn: L.Has.all(Kn(l, two, b, xs, f), vs), +h: {Own.word(bs, l, two, b) == Some{w} : Maybe<&2, U32>}) ->
-    {Me.Code.run(G.Group.slice(G.Given()), Gr.U(l), 0, 0, vs, bs) == Me.Code.run(Rest.code(), Gr.U(l), 0, 0, L.Puts(Us1(A.Open(w), l, two, b, xs, f), vs), bs) : Maybe<&2, Me.St>}:
+    {Me.Code.run(Code(), Gr.U(l), 0, 0, vs, bs) == Me.Code.run(Rest.code(), Gr.U(l), 0, 0, L.Puts(Us1(A.Open(w), l, two, b, xs, f), vs), bs) : Maybe<&2, Me.St>}:
   +us = Kn(l, two, b, xs, f)
   +end = Me.Code.run(Rest.code(), Gr.U(l), 0, 0, L.Puts(Us1(A.Open(w), l, two, b, xs, f), vs), bs)
-  %L.selfs(us, vs, kn) : {Me.Code.run(G.Group.slice(G.Given()), Gr.U(l), 0, 0, _, bs) == end : Maybe<&2, Me.St>}
+  %L.selfs(us, vs, kn) : {Me.Code.run(Code(), Gr.U(l), 0, 0, _, bs) == end : Maybe<&2, Me.St>}
   L.set(G.T2(), E0(), Rest.code(), Gr.U(l), us, vs, bs, Gr.U(A.Open(w)), r, {==},
     (%Equal.sym(Maybe<&2, U32>, L.Ev(E0(), Gr.U(l), us, vs, bs), V0(Own.word(bs, l, two, b)), e0.is(Gr.U(l), vs, bs, l, two, b, xs, f)) : {_ == Some{Gr.U(A.Open(w))} : Maybe<&2, U32>};
      %Equal.sym(Maybe<&2, U32>, Own.word(bs, l, two, b), Some{w}, h) : {V0(_) == Some{Gr.U(A.Open(w))} : Maybe<&2, U32>};
@@ -249,15 +253,15 @@ def fc.other(+i: U32, h: {Bt.Numbers.has(Bt.Give.vars(), i) == False{} : Bool}) 
 def but.more(+us: Xs(), +ws: Xs(), h: Bt.Vars.but([G.Fc()], us, ws)) -> Bt.Vars.but(Bt.Give.vars(), us, ws):
   +i => +g => h(i)(fc.other(i, g))
 
-def yes.all(+vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +l: Nat, +two: Nat, +g: Nat, +f: Nat, +us: Xs(), +run: {Me.Code.run(G.Group.slice(G.Given()), Gr.U(l), 0, 0, vs, bs) == Me.Code.run(M.Four(), Gr.U(l), 0, 0, us, bs) : Maybe<&2, Me.St>},
+def yes.all(+vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +l: Nat, +two: Nat, +g: Nat, +f: Nat, +us: Xs(), +run: {Me.Code.run(Code(), Gr.U(l), 0, 0, vs, bs) == Me.Code.run(M.Four(), Gr.U(l), 0, 0, us, bs) : Maybe<&2, Me.St>},
     but: Bt.Vars.but(Bt.Give.vars(), vs, us), a: M.All(l, two, g, f, us, bs, cs)) -> Out(vs, bs, cs, l, f, g):
   match a:
     case (+ws, (go, (fc, +more))):
-      (ws, (Equal.trans(Maybe<&2, Me.St>, Me.Code.run(G.Group.slice(G.Given()), Gr.U(l), 0, 0, vs, bs), Me.Code.run(M.Four(), Gr.U(l), 0, 0, us, bs), Some{Me.St{ws, cs}}, run, go), (fc, L.but.trans(Bt.Give.vars(), vs, us, ws, but, but.more(us, ws, more)))))
+      (ws, (Equal.trans(Maybe<&2, Me.St>, Me.Code.run(Code(), Gr.U(l), 0, 0, vs, bs), Me.Code.run(M.Four(), Gr.U(l), 0, 0, us, bs), Some{Me.St{ws, cs}}, run, go), (fc, L.but.trans(Bt.Give.vars(), vs, us, ws, but, but.more(us, ws, more)))))
 
 def given.yes(+vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +l: Nat, +two: Nat, +b: Bool, +e: U32, +xs: Xs(), +f: Nat, +w: U32, +r: L.Room(vs), +kn: L.Has.all(Kn(l, two, b, xs, f), vs),
     +len: Li.Le(List.length(&2, U32, xs), 64n), +inn: Li.Le(1n+l, List.length(&2, U32, xs)), +o4: Li.Le(A.Open(w), 4n), +nw: {Gr.Nth(l, xs) == w : U32}, +mk: {Bt.Marked(A.Gives(xs, l), f, bs, two, l) == Some{cs} : Maybe<&2, Mm.Buffers>},
-    +run: {Me.Code.run(G.Group.slice(G.Given()), Gr.U(l), 0, 0, vs, bs) == Me.Code.run(G.When(T1(), In()), Gr.U(l), 0, 0, L.Puts(Us1(A.Open(w), l, two, b, xs, f), vs), bs) : Maybe<&2, Me.St>}) -> Out(vs, bs, cs, l, f, A.Gives(xs, l)):
+    +run: {Me.Code.run(Code(), Gr.U(l), 0, 0, vs, bs) == Me.Code.run(G.When(T1(), In()), Gr.U(l), 0, 0, L.Puts(Us1(A.Open(w), l, two, b, xs, f), vs), bs) : Maybe<&2, Me.St>}) -> Out(vs, bs, cs, l, f, A.Gives(xs, l)):
   +n = Gr.U(l)
   +c = A.Open(w)
   +o = A.Opens(A.First(l, xs))
@@ -272,7 +276,7 @@ def given.yes(+vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +l: Nat, +two: Nat, +
   +ge = {Equal.cong(U32, Nat, x => Nat.min(A.Open(x), d), Gr.Nth(l, xs), w, nw) : {A.Gives(xs, l) == g : Nat}}
   %Equal.sym(Nat, A.Gives(xs, l), g, ge) : Out(vs, bs, cs, l, f, _)
   yes.all(vs, bs, cs, l, two, g, f, L.Puts(u5, vs),
-    Equal.trans(Maybe<&2, Me.St>, Me.Code.run(G.Group.slice(G.Given()), n, 0, 0, vs, bs), Me.Code.run(G.When(T1(), In()), n, 0, 0, L.Puts(u1, vs), bs), Me.Code.run(M.Four(), n, 0, 0, L.Puts(u5, vs), bs), run,
+    Equal.trans(Maybe<&2, Me.St>, Me.Code.run(Code(), n, 0, 0, vs, bs), Me.Code.run(G.When(T1(), In()), n, 0, 0, L.Puts(u1, vs), bs), Me.Code.run(M.Four(), n, 0, 0, L.Puts(u5, vs), bs), run,
       Equal.trans(Maybe<&2, Me.St>, Me.Code.run(G.When(T1(), In()), n, 0, 0, L.Puts(u1, vs), bs), Me.Code.run(In(), n, 0, 0, L.Puts(u1, vs), bs), Me.Code.run(M.Four(), n, 0, 0, L.Puts(u5, vs), bs),
         L.if(T1(), In(), Ma.End(), n, u1, vs, bs, 1, True{}, r, {==}, Equal.cong(Bool, Maybe<&2, U32>, x => Some{Me.Bit(x)}, U32.is_lt(Gr.U(l), Gr.U(List.length(&2, U32, xs))), True{},
           Equal.trans(Bool, U32.is_lt(Gr.U(l), Gr.U(List.length(&2, U32, xs))), Nat.is_lt(l, List.length(&2, U32, xs)), True{}, F.lt.small(l, List.length(&2, U32, xs), sl, sj), K.le.lt(l, List.length(&2, U32, xs), inn))), {==}),
@@ -281,16 +285,16 @@ def given.yes(+vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +l: Nat, +two: Nat, +
     M.all(l, two, g, f, L.Puts(u5, vs), bs, cs, K.le.trans(g, c, 4n, Mx.min.l(c, d), o4), M.at.puts(u5, vs, l, two, g, f, r, {==}, {==}, {==}, {==}, {==}), (%ge : {Bt.Marked(_, f, bs, two, l) == Some{cs} : Maybe<&2, Mm.Buffers>}; mk)))
 
 def given.no(+vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +l: Nat, +two: Nat, +b: Bool, +xs: Xs(), +f: Nat, +w: U32, +r: L.Room(vs), +kn: L.Has.all(Kn(l, two, b, xs, f), vs), +z: {A.Gives(xs, l) == 0n : Nat},
-    +mk: {Bt.Marked(A.Gives(xs, l), f, bs, two, l) == Some{cs} : Maybe<&2, Mm.Buffers>}, +run: {Me.Code.run(G.Group.slice(G.Given()), Gr.U(l), 0, 0, vs, bs) == Some{Me.St{L.Puts(Us1(A.Open(w), l, two, b, xs, f), vs), bs}} : Maybe<&2, Me.St>}) -> Out(vs, bs, cs, l, f, A.Gives(xs, l)):
+    +mk: {Bt.Marked(A.Gives(xs, l), f, bs, two, l) == Some{cs} : Maybe<&2, Mm.Buffers>}, +run: {Me.Code.run(Code(), Gr.U(l), 0, 0, vs, bs) == Some{Me.St{L.Puts(Us1(A.Open(w), l, two, b, xs, f), vs), bs}} : Maybe<&2, Me.St>}) -> Out(vs, bs, cs, l, f, A.Gives(xs, l)):
   +us = Us1(A.Open(w), l, two, b, xs, f)
   %Equal.sym(Nat, A.Gives(xs, l), 0n, z) : Out(vs, bs, cs, l, f, _)
-  (L.Puts(us, vs), ((%K.some.inj(Mm.Buffers, bs, cs, (%z : {Bt.Marked(_, f, bs, two, l) == Some{cs} : Maybe<&2, Mm.Buffers>}; mk)) : {Me.Code.run(G.Group.slice(G.Given()), Gr.U(l), 0, 0, vs, bs) == Some{Me.St{L.Puts(us, vs), _}} : Maybe<&2, Me.St>}; run),
+  (L.Puts(us, vs), ((%K.some.inj(Mm.Buffers, bs, cs, (%z : {Bt.Marked(_, f, bs, two, l) == Some{cs} : Maybe<&2, Mm.Buffers>}; mk)) : {Me.Code.run(Code(), Gr.U(l), 0, 0, vs, bs) == Some{Me.St{L.Puts(us, vs), _}} : Maybe<&2, Me.St>}; run),
     ((%Equal.sym(Nat, Nat.add(f, 0n), f, K.add.zero(f)) : Bt.Vars.has(L.Puts(us, vs), G.Fc(), Gr.U(_)); L.knows(us, vs, G.Fc(), Gr.U(f), r, {==}, {==})),
       L.but.known([L.Known{G.T2(), Gr.U(A.Open(w))}], Kn(l, two, b, xs, f), Bt.Give.vars(), vs, r, kn, {==}, {==}))))
 
 def given.if(q: Bool, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +l: Nat, +two: Nat, +b: Bool, +e: U32, +xs: Xs(), +f: Nat, +w: U32, +r: L.Room(vs), +kn: L.Has.all(Kn(l, two, b, xs, f), vs), +len: Li.Le(List.length(&2, U32, xs), 64n),
     +inn: Li.Le(1n+l, List.length(&2, U32, xs)), +o4: Li.Le(A.Open(Gr.Nth(l, xs)), 4n), +nw: {Gr.Nth(l, xs) == Bt.Counted(w, e) : U32}, +mk: {Bt.Marked(A.Gives(xs, l), f, bs, two, l) == Some{cs} : Maybe<&2, Mm.Buffers>}, +h: {Has(A.Open(w), w, e) == q : Bool},
-    +run: {Me.Code.run(G.Group.slice(G.Given()), Gr.U(l), 0, 0, vs, bs) == L.Branch(q, G.When(T1(), In()), Ma.End(), Gr.U(l), L.Puts(Us1(A.Open(w), l, two, b, xs, f), vs), bs) : Maybe<&2, Me.St>}) -> Out(vs, bs, cs, l, f, A.Gives(xs, l)):
+    +run: {Me.Code.run(Code(), Gr.U(l), 0, 0, vs, bs) == L.Branch(q, G.When(T1(), In()), Ma.End(), Gr.U(l), L.Puts(Us1(A.Open(w), l, two, b, xs, f), vs), bs) : Maybe<&2, Me.St>}) -> Out(vs, bs, cs, l, f, A.Gives(xs, l)):
   match q:
     case True{}:
       +p = U32.is_eq(U32.shrn(w, 16n), U32.and(e, 65535))
@@ -314,10 +318,17 @@ def given.word(+vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +l: Nat, +two: Nat, 
       +rd = {P.read.at(bs, P.Board(Gr.U(Nat.mul(l, Sl.Slice.size(two))), n, two, b, 0), P.At(l, two, Bt.Place(b, 0n)), w, P.board(Gr.U(Nat.mul(l, Sl.Slice.size(two))), l, two, b, 0n, sl), s) : {Own.word(bs, l, two, b) == Some{w} : Maybe<&2, U32>}}
       +re = {P.read.at(bs, U32.add(Gr.U(Nat.mul(l, Sl.Slice.size(two))), U32.add(Gr.U(Sl.Slice.links(two)), 47)), P.At(l, two, 47n), e, P.own(l, two, 47n), ep) : {Epoch.word(bs, l, two) == Some{e} : Maybe<&2, U32>}}
       given.if(q, vs, bs, cs, l, two, b, e, xs, f, w, r, kn, len, inn, o4, nw, mk, {==},
-        Equal.trans(Maybe<&2, Me.St>, Me.Code.run(G.Group.slice(G.Given()), n, 0, 0, vs, bs), Me.Code.run(Rest.code(), n, 0, 0, L.Puts(u1, vs), bs), L.Branch(q, G.When(T1(), In()), Ma.End(), n, L.Puts(u1, vs), bs), start(vs, bs, l, two, b, xs, f, w, r, kn, rd),
+        Equal.trans(Maybe<&2, Me.St>, Me.Code.run(Code(), n, 0, 0, vs, bs), Me.Code.run(Rest.code(), n, 0, 0, L.Puts(u1, vs), bs), L.Branch(q, G.When(T1(), In()), Ma.End(), n, L.Puts(u1, vs), bs), start(vs, bs, l, two, b, xs, f, w, r, kn, rd),
           L.if(T0(), G.When(T1(), In()), Ma.End(), n, u1, vs, bs, Me.Bit(q), q, r, {==}, t0(n, vs, bs, A.Open(w), l, two, b, xs, f, w, e, rd, re), L.bit.ne(q))))
+
+def Ends(+c: Sh.Code, +vs: Xs(), +cs: Mm.Buffers, +bs: Mm.Buffers, +l: Nat, +f: Nat, +g: Nat) -> Type:
+  Sigma<Xs(), ws => {Me.Code.run(c, Gr.U(l), 0, 0, vs, bs) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>} & Bt.Vars.has(ws, G.Fc(), Gr.U(Nat.add(f, g))) & Bt.Vars.but(Bt.Give.vars(), vs, ws)>
+
+def result(+vs: Xs(), +cs: Mm.Buffers, +bs: Mm.Buffers, +l: Nat, +f: Nat, +g: Nat, h: Ends(Code(), vs, cs, bs, l, f, g)) -> Ends(G.Group.slice(G.Given()), vs, cs, bs, l, f, g):
+  %code.is() : Ends(_, vs, cs, bs, l, f, g)
+  h
 
 def marks() -> Bt.Marks():
   +vs => +bs => +two => +l => +b => +e => +xs => +f => +cs => +len => +inn => +o4 => _ => +k => +bo => fc => sh => mk =>
-    given.word(vs, bs, cs, l, two, b, e, xs, f, Fs.room(vs, bs, two, l, b, e, k), known(vs, bs, l, two, b, e, xs, f, k, bo, fc), len, K.lt.le(l, List.length(&2, U32, xs), inn), o4, epoch(vs, bs, l, two, b, e, k), mk,
-      word.at(l, xs, 0n, bs, two, b, e, sh, K.lt.le(l, List.length(&2, U32, xs), inn)))
+    result(vs, cs, bs, l, f, A.Gives(xs, l), given.word(vs, bs, cs, l, two, b, e, xs, f, Fs.room(vs, bs, two, l, b, e, k), known(vs, bs, l, two, b, e, xs, f, k, bo, fc), len, K.lt.le(l, List.length(&2, U32, xs), inn), o4, epoch(vs, bs, l, two, b, e, k), mk,
+      word.at(l, xs, 0n, bs, two, b, e, sh, K.lt.le(l, List.length(&2, U32, xs), inn))))
