@@ -67,7 +67,7 @@ STATE OF 2026-12-31
 DONE.LAW OF THE LANES (task since 2026-12-31, 15:44). The text is lanesorder's (src/Targets/Spirv/Build/proofs/lanes_boots.bend, Done.law). This branch has other lanes files than the lanes tracks, so my files do not build here:
  take them by path onto wip/lanesflow eb4ad5e60 (own/*, Runtime/proofs/lane_bytes and lane_alloc) or wip/lanesorder c376f9878 (lanes_road), and judge them there. No branch but this one is pushed.
  PROVEN, each in its own book
-  src/Targets/Spirv/Build/proofs/lanes_road.bend  longer, longer.by (a road of k steps is one of more), road (a road from an invariant). 1745 found, 0 refused, on wip/lanesorder d1cab4de6 (with Looked and the mode).
+  src/Targets/Spirv/Build/proofs/lanes_road.bend  longer, longer.by (a road of k steps is one of more), road (a road from an invariant), road.on (a road is made of parts: Stretch). 1758 found, 0 refused, on wip/lanesorder 763a6352b (with Placed).
   src/Targets/Spirv/Build/proofs/lanes_done_steps.bend  Done.steps, the number of steps that Done.law gives (925). That it is enough is not proven.
   src/Compiler/Select/proofs/own/  the end of a turn in Native, for a lane whose memory may grow:
    own_byte 3526 (Rt.strict, Rt.byte), own_done_loop 4022 (Rt.output), own_done_ends 4148 (Rt.done: LEMMA done.goal; a run may end for want of memory, status memory, at any time).
