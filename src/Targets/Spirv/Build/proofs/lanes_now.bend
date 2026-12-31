@@ -1268,9 +1268,9 @@ def Others.now(t: Turn, +o: Nat, +a: S.All, +us: List<&2, S.Task>, +cs: S.Cells,
             Flags.now(List.append(&2, Nat, S.Tasks.owns(All.tasks(a)), Tasks.open(All.tasks(a))), Tasks.lefts(All.tasks(a)), bs))),
           Gc.And(Echo.now(Turn{g, q, s, r, e, w}, o, Prog.two(g), bs, bs, Cells.notes(cs), All.tasks(a), S.Said.ids(All.said(a))), Lanes.now(Nat.sub(Lanes.most(), 1n), Turn{g, q, s, r, e, w}, g, e, o, All.tasks(a), S.Said.ids(All.said(a)), cs, bs, p, k, c))))))
 
-# the memory has not got shorter since the checkpoint: it ends at the word e now, which its address does not forget. And the words of its registers forget nothing of them
-def Check.ends(+v: Mm.Buffers, +to: Nt.Wd, +full: Nat, +end: Nat) -> Data:
-  Gc.And(Hp.Ex(Nat, e => Gc.And(Cc.Adr(v, 14n, e), Gc.And(Cc.Low(e), Gc.Le(end, e)))), Gc.And(Cc.Low(Gc.Wd.place(to)), Cc.Low(full)))
+# the memory has not got shorter since the checkpoint: it ends at the word e now, which its address does not forget
+def Check.ends(+v: Mm.Buffers, +end: Nat) -> Data:
+  Hp.Ex(Nat, e => Gc.And(Cc.Adr(v, 14n, e), Gc.And(Cc.Low(e), Gc.Le(end, e))))
 
 # as S.Check.regs and S.Check.at
 def Check.regs(+y: Rt.Layout, +two: Nat, h: Ss.Here, +v: Mm.Buffers, +m: List<&2, Nt.Wd>, +b: Nat) -> Data:
@@ -1279,7 +1279,7 @@ def Check.regs(+y: Rt.Layout, +two: Nat, h: Ss.Here, +v: Mm.Buffers, +m: List<&2
       Gc.And({hp == Rt.Layout.start(y) : Nat}, Gc.And({lim == Rt.Layout.lim(y) : Nat}, Gc.And({new == Nil{} : List<&2, Gc.Spot>}, Gc.And(Gc.Le(top, b),
         Gc.And(S.Link.is(v, two, U32.add(G.At.back(), 2), S.Bytes(Gc.Wd.place(from))), Gc.And(S.Link.is(v, two, U32.add(G.At.back(), 3), S.Bytes(Gc.Wd.place(to))),
           Gc.And(S.Link.is(v, two, U32.add(G.At.back(), 4), S.Bytes(top)), Gc.And(S.Link.is(v, two, U32.add(G.At.back(), 5), S.Bytes(full)),
-            Gc.And({Hp.Mem.words(Nat.sub(top, Rt.Layout.old(y)), m, Rt.Layout.old(y)) == Hp.Mem.words(Nat.sub(top, Rt.Layout.old(y)), k, Rt.Layout.old(y)) : List<&2, Nt.Wd>}, Check.ends(v, to, full, end))))))))))
+            Gc.And({Hp.Mem.words(Nat.sub(top, Rt.Layout.old(y)), m, Rt.Layout.old(y)) == Hp.Mem.words(Nat.sub(top, Rt.Layout.old(y)), k, Rt.Layout.old(y)) : List<&2, Nt.Wd>}, Check.ends(v, end))))))))))
 
 # whether the turn does not end at c: no checkpoint is there
 def Call.goes(c: Ss.Call) -> Data:

@@ -235,7 +235,7 @@ def first.regs() -> S.Space.at(Ro.Nums(), Bs(First()), first.space()):
     (adr(First(), 20n, 1024, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (adr(First(), 21n, 263168, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (zero(First(), 22n, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (adr(First(), 25n, 263104, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), adr(First(), 27n, 1024, {==}, {==}, (({==}, Unit{}), ({==}, {==}))))))))
 
 def first.idle() -> N.Space.idle(Ro.Nums(), Bs(First()), first.space()):
-  (((reads(First(), 40, 8192, {==}), reads(First(), 41, 0, {==})), ((reads(First(), 50, 2104832, {==}), reads(First(), 51, 0, {==})), ((reads(First(), 54, 8192, {==}), reads(First(), 55, 0, {==})), ((reads(First(), 42, 2105344, {==}), reads(First(), 43, 0, {==})), (reads(First(), 28, 2162688, {==}), reads(First(), 29, 0, {==})))))), (zero(First(), 15n, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (zero(First(), 22n, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (reads(First(), 17, 0, {==}), (reads(First(), 19, 0, {==}), (reads(First(), 21, 0, {==}), (reads(First(), 23, 0, {==}), (reads(First(), 25, 0, {==}), reads(First(), 27, 0, {==})))))))))
+  (((reads(First(), 40, 8192, {==}), reads(First(), 41, 0, {==})), ((reads(First(), 50, 2104832, {==}), reads(First(), 51, 0, {==})), ((reads(First(), 54, 8192, {==}), reads(First(), 55, 0, {==})), ((reads(First(), 42, 2105344, {==}), reads(First(), 43, 0, {==})), (reads(First(), 28, 2162688, {==}), reads(First(), 29, 0, {==})))))), (zero(First(), 15n, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (zero(First(), 22n, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (reads(First(), 17, 0, {==}), (reads(First(), 19, 0, {==}), (reads(First(), 21, 0, {==}), reads(First(), 25, 0, {==})))))))
 
 def first.arrays() -> S.Arrays.at(0n, Ro.Nums(), Bs(First()), Mem(Nil{}), first.space()):
   ((Unit{}, (1n, ({==}, ({==}, ({==}, ((reads(First(), 36, 1, {==}), reads(First(), 37, 0, {==})), (reads(First(), 38, 1, {==}), reads(First(), 39, 0, {==})))))))),
@@ -336,8 +336,8 @@ def again.word() -> {[Ro.Bottom()] == Hp.Mem.words(1n, Mem(Again.mem()), U32.to_
 def again.stays() -> {Hp.Mem.words(Nat.sub(U32.to_nat(263170), Rt.Layout.old(Layout())), Mem(Again.mem()), Rt.Layout.old(Layout())) == Hp.Mem.words(Nat.sub(U32.to_nat(263170), Rt.Layout.old(Layout())), Mem(Again.mem()), Rt.Layout.old(Layout())) : List<&2, Nt.Wd>}:
   {==}
 
-def again.ends() -> N.Check.ends(Bs(Again()), At(263232), U32.to_nat(263232), U32.to_nat(270336)):
-  ((U32.to_nat(319488), ((reads(Again(), 28, 2555904, {==}), reads(Again(), 29, 0, {==})), (({==}, {==}), {==}))), (({==}, {==}), ({==}, {==})))
+def again.ends() -> N.Check.ends(Bs(Again()), U32.to_nat(270336)):
+  (U32.to_nat(319488), ((reads(Again(), 28, 2555904, {==}), reads(Again(), 29, 0, {==})), (({==}, {==}), {==})))
 
 def again.regs0() -> N.Check.regs(Layout(), 8n, First.here(Again.mem()), Bs(Again()), Mem(Again.mem()), U32.to_nat(270336)):
   ({==}, ({==}, ({==}, ({==}, (again.b444(), (again.b445(), (again.b446(), (again.b447(), (again.stays(), again.ends())))))))))
@@ -363,7 +363,7 @@ def again.regs() -> S.Space.at(Ro.Nums(), Bs(Again()), again.space()):
     (adr(Again(), 20n, 270336, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (adr(Again(), 21n, 303104, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (zero(Again(), 22n, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (adr(Again(), 25n, 303040, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), adr(Again(), 27n, 1024, {==}, {==}, (({==}, Unit{}), ({==}, {==}))))))))
 
 def again.idle() -> N.Space.idle(Ro.Nums(), Bs(Again()), again.space()):
-  (((reads(Again(), 40, 2162688, {==}), reads(Again(), 41, 0, {==})), ((reads(Again(), 50, 2424320, {==}), reads(Again(), 51, 0, {==})), ((reads(Again(), 54, 8192, {==}), reads(Again(), 55, 0, {==})), ((reads(Again(), 42, 2424832, {==}), reads(Again(), 43, 0, {==})), (reads(Again(), 28, 2555904, {==}), reads(Again(), 29, 0, {==})))))), (zero(Again(), 15n, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (zero(Again(), 22n, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (reads(Again(), 17, 0, {==}), (reads(Again(), 19, 0, {==}), (reads(Again(), 21, 0, {==}), (reads(Again(), 23, 0, {==}), (reads(Again(), 25, 0, {==}), reads(Again(), 27, 0, {==})))))))))
+  (((reads(Again(), 40, 2162688, {==}), reads(Again(), 41, 0, {==})), ((reads(Again(), 50, 2424320, {==}), reads(Again(), 51, 0, {==})), ((reads(Again(), 54, 8192, {==}), reads(Again(), 55, 0, {==})), ((reads(Again(), 42, 2424832, {==}), reads(Again(), 43, 0, {==})), (reads(Again(), 28, 2555904, {==}), reads(Again(), 29, 0, {==})))))), (zero(Again(), 15n, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (zero(Again(), 22n, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (reads(Again(), 17, 0, {==}), (reads(Again(), 19, 0, {==}), (reads(Again(), 21, 0, {==}), reads(Again(), 25, 0, {==})))))))
 
 def again.arrays() -> S.Arrays.at(0n, Ro.Nums(), Bs(Again()), Mem(Again.mem()), again.space()):
   ((Unit{}, (1n, ({==}, ({==}, ({==}, ((reads(Again(), 36, 1, {==}), reads(Again(), 37, 0, {==})), (reads(Again(), 38, 1, {==}), reads(Again(), 39, 0, {==})))))))),

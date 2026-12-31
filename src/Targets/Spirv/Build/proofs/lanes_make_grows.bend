@@ -56,7 +56,7 @@ def up(+bs: Mm.Buffers, +cs: Mm.Buffers, +a: Nat, +b: Nat, h: Grown(bs, cs, a, b
       En.later(bs, cs, a, b, x, lx, y, ly, le)
 
 # as N.Check.ends says it of the first checkpoint
-def ends(+bs: Mm.Buffers, +cs: Mm.Buffers, +a: Nat, +b: Nat, +to: Nt.Wd, +full: Nat, +end: Nat, +e: {end == a : Nat}, +lt: Cc.Low(Gc.Wd.place(to)), +lf: Cc.Low(full), h: Grown(bs, cs, a, b)) -> N.Check.ends(cs, to, full, end):
+def ends(+bs: Mm.Buffers, +cs: Mm.Buffers, +a: Nat, +b: Nat, +end: Nat, +e: {end == a : Nat}, h: Grown(bs, cs, a, b)) -> N.Check.ends(cs, end):
   match h:
     case (_, ((+y, +ly), +le)):
-      ((b, (y, (ly, (%Equal.sym(Nat, end, a, e) : Gc.Le(_, b); le)))), (lt, lf))
+      (b, (y, (ly, (%Equal.sym(Nat, end, a, e) : Gc.Le(_, b); le))))

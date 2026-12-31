@@ -90,10 +90,10 @@ def part(+j: Nat, +f: Nt.Wd, +b: Nat, +m: H.Mem(), +a: Nat, +l: Gc.Le(Old(), b),
 
 def regs(+two: Nat, +b: Nat, +m: H.Mem(), +f: Nt.Wd, +bs: Mm.Buffers, +l: Gc.Le(Old(), b), h: Ss.Here, x: N.Check.regs(Y(), two, h, bs, m, b)) -> N.Check.regs(Y(), two, h, bs, Mem(f, b, m), b):
   match h x:
-    case Ss.Here{+k, Gc.Regs{+hp, +lim, +from, +to, +top, +full, _, _}, _, +new, +old} Tuple{h1, Tuple{h2, Tuple{h3, Tuple{+tb, Tuple{l2, Tuple{l3, Tuple{l4, Tuple{l5, w}}}}}}}}:
+    case Ss.Here{+k, Gc.Regs{+hp, +lim, +from, +to, +top, +full, _, _}, _, +new, +old} Tuple{h1, Tuple{h2, Tuple{h3, Tuple{+tb, Tuple{l2, Tuple{l3, Tuple{l4, Tuple{l5, Tuple{w, en}}}}}}}}}:
       +j = {Nat.sub(top, Old()) : Nat}
       (h1, (h2, (h3, (tb, (l2, (l3, (l4, (l5, Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(j, Mem(f, b, m), Old()), Hp.Mem.words(j, m, Old()), Hp.Mem.words(j, k, Old()),
-        part(j, f, b, m, Old(), l, K.le.refl(Old()), Eg.part.le(Old(), top, b, tb, l, M.le.or(Old(), top))), w)))))))))
+        part(j, f, b, m, Old(), l, K.le.refl(Old()), Eg.part.le(Old(), top, b, tb, l, M.le.or(Old(), top))), w), en))))))))
 
 def kept.on(+q: Ss.Fix, +nn: Lr.Nums, +two: Nat, +m: H.Mem(), +f: Nt.Wd, +bs: Mm.Buffers, +c: Ss.Call, +b: Nat, +h: Ss.Here, +a: Nat, +fw: U32, +ws: H.Mem(), +l: Gc.Le(Old(), b), +oa: Gc.Le(Old(), a), +ja: Gc.Le(Nat.add(List.length(&2, Nt.Wd, ws), a), b),
   t: Eg.Kept(q, nn, Y(), two, m, bs, c, b, h, a, fw, ws)) -> Eg.Kept(q, nn, Y(), two, Mem(f, b, m), bs, c, b, h, a, fw, ws):

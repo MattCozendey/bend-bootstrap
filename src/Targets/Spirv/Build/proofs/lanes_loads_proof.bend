@@ -330,7 +330,7 @@ def called(+nn: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +s: S.Space, +tp: Nat, +a
   N.Call.at(nn, ms, tp, 0n, c, N.Call.word(c, Lo.Words(m, a, ar)), S.Cpu{U32.add(fw, 1), U32.from_nat(Lo.A(tp)), U32.from_nat(Lo.F(tp)), 1, 4294967295}, w, Hm.Cells(m, s), s):
   match k:
     case (_, (ca, (_, (_, (_, (_, (sp, (hi, (gf, (ar0, me)))))))))):
-      (True{}, (fw, (Lo.Words(m, a, ar), (({==}, (Nu.u32.from(Lo.A(tp)), Nu.u32.from(Lo.F(tp)))), (pf, (Oi.u32.inc_eq(fw), (ws, (({==}, ho), (me, (sp, ((ti, hi), (ar0, (fl, ({==}, (ca, gf)))))))))))))))
+      (True{}, (fw, (Lo.Words(m, a, ar), (({==}, (Nu.u32.from(Lo.A(tp)), Nu.u32.from(Lo.F(tp)))), (pf, (Oi.u32.inc_eq(fw), (ws, (({==}, ho), (me, (sp, ((ti, hi), (ar0, (fl, ({==}, (ca, (gf, Unit{}))))))))))))))))
 
 def comes(+nn: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +s: S.Space, +tp: Nat, +a: Nat, +fw: U32, +hf: U32, +ar: U32, +two: Nat, +pc: U32, +v: Mm.Buffers, +c: Ss.Call, +e2: {two == Nat.double(tp) : Nat}, +pf: Lr.Place.at(nn, Ss.Call.fn(c), fw), +ho: S.Holds.all(m, S.Space.lay(s), Nil{}, Ss.Call.trees(c), Lo.Words(m, a, ar)), +ti: S.Space.is_tight(s), +fl: Ah.Flats(m, N.Pages.most()), r: Arr(nn, ms, m, s, tp, a, fw, hf, ar, 4294967295, pc, v)) -> Hm.Comes(nn, ms, tp, two, c, m, s, S.Cpu{pc, U32.from_nat(Lo.F(tp)), U32.from_nat(Lo.A(tp)), 1, 4294967295}, v):
   match r:

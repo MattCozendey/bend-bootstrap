@@ -25,6 +25,9 @@ import ../../../../Compiler/Runtime/proofs/gc_fits.bend as Ft
 import ../../../../Compiler/Runtime/proofs/gc_major.bend as Mj
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Code/impl.bend as Cd
+import ../../Machine/group.bend as G
+import ../../Link/proofs/rel.bend as Lr
+import ../../Model/shared/memory.bend as Mm
 import ../../Link/proofs/boot.bend as Bo
 import ../../Link/proofs/writes.bend as Wr
 import ../../Link/proofs/exp.bend as Ex
@@ -32,6 +35,8 @@ import ../../Link/proofs/frames.bend as Fm
 import ../../Link/proofs/turn.bend as Tn
 import ./lanes_state.bend as S
 import ./lanes_clean_code.bend as Cc
+import ./lanes_ground.bend as E
+import ./lanes_now.bend as N
 import ./lanes_make_numbers.bend as Mn
 import ./lanes_make_places.bend as Mp
 import ./lanes_make_end.bend as En
@@ -141,3 +146,31 @@ def tight(q: Ss.Fix, h: Ss.Here, t: Ss.Here.tight(q, h)) -> Ss.Here.tight(q, Low
   match q h t:
     case Ss.Fix{+y, +lq, +mx, _, _} Ss.Here{+m, Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next}, Hp.Eng{+pages, +max, +oks}, +new, +old} Tuple{Tuple{Tuple{Tuple{_, Tuple{ft, Tuple{e, Tuple{p, +u}}}}, Tuple{li, mm}}, fl}, rm}:
       (((({==}, (fit(y, hp, lim, from, to, top, full, end, next, Lo(Gc.Wd.place(to)), Lo(full), new, old, ft), (e, (p, u)))), (limits(y, lq, max, oks, hp, lim, from, to, top, full, end, next, Lo(Gc.Wd.place(to)), u, li), mm)), fl), rm)
+
+# The checkpoint with the low halves
+# ----------------------------------
+
+def link(+v: Mm.Buffers, +two: Nat, +i: U32, +a: Nat, h: S.Link.is(v, two, i, S.Bytes(a))) -> S.Link.is(v, two, i, S.Bytes(Lo(a))):
+  %Equal.sym(U32, S.Bytes(Lo(a)), S.Bytes(a), same(a)) : S.Link.is(v, two, i, _)
+  h
+
+def regs(+y: Rt.Layout, +two: Nat, h: Ss.Here, +v: Mm.Buffers, +m: List<&2, Nt.Wd>, +b: Nat, c: N.Check.regs(y, two, h, v, m, b)) -> N.Check.regs(y, two, Low.here(h), v, m, b):
+  match h c:
+    case Ss.Here{+k, Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next}, +g, +new, +old} Tuple{h1, Tuple{h2, Tuple{h3, Tuple{h4, Tuple{h5, Tuple{h6, Tuple{h7, Tuple{h8, h9}}}}}}}}:
+      (h1, (h2, (h3, (h4, (h5, (link(v, two, U32.add(G.At.back(), 3), Gc.Wd.place(to), h6), (h7, (link(v, two, U32.add(G.At.back(), 5), full, h8), h9))))))))
+
+def all(h: Ss.Here, +zs: Gc.Tree, +ws: List<&2, Nt.Wd>, a: Ss.Here.all(h, zs, ws)) -> Ss.Here.all(Low.here(h), zs, ws):
+  match h a:
+    case Ss.Here{_, _, _, _, _} z:
+      z
+
+# LEMMA
+def kept(+q: Ss.Fix, +n: Lr.Nums, +y: Rt.Layout, +two: Nat, +m: List<&2, Nt.Wd>, +v: Mm.Buffers, +c: Ss.Call, +b: Nat, +h: Ss.Here, +a: Nat, +fw: U32, +ws: List<&2, Nt.Wd>, k: E.Kept(q, n, y, two, m, v, c, b, h, a, fw, ws)) -> E.Kept(q, n, y, two, m, v, c, b, Low.here(h), a, fw, ws):
+  match k:
+    case (k1, (k2, (k3, (k4, (k5, (t, (l, (g, r)))))))):
+      (k1, (k2, (k3, (k4, (k5, (tight(q, h, t), (all(h, Ss.Call.trees(c), ws, l), (g, regs(y, two, h, v, m, b, r)))))))))
+
+def sure(+y: Rt.Layout, +m: List<&2, Nt.Wd>, +b: Nat, h: Ss.Here, +a: Nat, +ws: List<&2, Nt.Wd>, s: E.Sure(y, m, b, h, a, ws)) -> E.Sure(y, m, b, Low.here(h), a, ws):
+  match h s:
+    case Ss.Here{_, Gc.Regs{_, _, _, _, _, _, _, _}, _, _, _} z:
+      z

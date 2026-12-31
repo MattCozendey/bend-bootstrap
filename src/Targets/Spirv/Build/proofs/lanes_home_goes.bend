@@ -35,11 +35,11 @@ import ./lanes_words.bend as Lw
 # The state before
 # ----------------
 
-# the registers that the checkpoint keeps are addresses, and the memory did not get smaller since. e: how many words it has now
+# the memory did not get smaller since the checkpoint. e: how many words it has now
 def Ends(h: Ss.Here, +e: Nat) -> Data:
   match h:
-    case Ss.Here{_, Gc.Regs{_, _, _, to, _, full, e0, _}, _, _, _}:
-      Gc.And(Gc.Le(e0, e), Gc.And(Cc.Low(Gc.Wd.place(to)), Cc.Low(full)))
+    case Ss.Here{_, Gc.Regs{_, _, _, _, _, _, e0, _}, _, _, _}:
+      Gc.Le(e0, e)
 
 # the words of the checkpoint are in the memory. f: the word of the arrays
 def Cells(+nn: Lr.Nums, +ms: Lw.Marks(), +y: Rt.Layout, +b: Nat, +m: H.Mem(), +f: Nt.Wd, +bs: Mm.Buffers) -> Data:
