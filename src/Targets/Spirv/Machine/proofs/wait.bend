@@ -152,7 +152,7 @@ def Ends(+w0: Mm.Buffers, +w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +ts: T.Tou
 
 # the touches of the machine on the lane 0 in a dispatch whose loop ends in k turns at most
 def Touched(+k: Nat, +m: Mm.Buffers) -> T.Touches():
-  T.Shader.touches(Ma.Machine.shader(), k, 0, m)
+  T.Touched(Ma.Machine.shader(), S.Zeros(U32.to_nat(Ma.Vars.count())), k, 0, m)
 
 # Its parts
 # ---------

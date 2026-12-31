@@ -2,11 +2,11 @@ Track lanesslice: the proof of the GPU lanes, one lane works on its slice. State
 DONE. All in src/Targets/Spirv/Machine/proofs; each number is what our own solver finds in the book of the file.
  M2  slice.bend (3456 of 3456): slice, first, turn.local, group.local. slice_view.bend (5539 of 5539): view, a slice whose words are in control has one.
  W1  group_turn.bend (3660 of 3660): turn, and for the next turn mid, turn.full, turn.own. heads.none and heads.zero: the one operation that differs, flat_get of a helper below byte 64.
- B1  wait.bend (5827 of 5827): wait, others. wait_host.bend (5850 of 5850): answered (after a question), went and ends.like (without one), module (the same with the two variables that Dispatch.words adds).
+ B1  wait.bend (5829 of 5829): wait, others. wait_host.bend (5852 of 5852): answered (after a question), went and ends.like (without one), module (the same with the two variables that Dispatch.words adds).
  The whole book with M2 and W1 (3244b36b): 113804 of 113804 defs. With B1: see the last commit messages.
 WHEN wip/stop IS MERGED
  group_turn.bend: apply handover/lanesslice-again.patch (one more premise, Own(more, Again, 0)). It was checked on e9cc857: 3663 of 3663.
- wait.bend uses T.Shader.touches of together.bend for the machine for one lane. stop has given it the start values of the variables as an argument, so Touched and touched need them: the 28 zeros.
+ wait.bend stands on the repaired together.bend already (the file of wip/lanesorder 9786fff, unchanged): 5829 of 5829, wait_host.bend 5852 of 5852.
  slice.bend is in wip/stop as it is at 24dd454. The branch here has no later change of it.
 OPEN
  1 Each program that the builder links has the premise of B1 (Touches.are_fine): it touches the words 1, 3, 46 to 49 of control only by the write of its request, word 3. Asked for by the supervisor as a fact of the builder.
