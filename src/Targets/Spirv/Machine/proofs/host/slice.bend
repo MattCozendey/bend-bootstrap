@@ -210,13 +210,13 @@ def Joined(+i: Nat, +b: Nat, +h: Sv.Spirv.Host, +ts: List<&2, Sv.Spirv.Round>, +
   Sigma<&2, &1, Nat, u => Sigma<&2, &1, Sv.Spirv.Next, y => Sigma<&2, &1, List<&2, Nat>, os => Sigma<&2, &1, K.P2(L.Le(u, b), Sr.Rel(h, os, ts, y, d)), _ =>
     @+f: Nat -> {Adv(i, Nat.add(u, 1n+f), h, x) == Adv(i, f, h, y) : Slice()}>>>>
 
-def joined(+i: Nat, +b: Nat, +h: Sv.Spirv.Host, +lc: Ln.Code, +s: Me.St, +x: Sv.Spirv.Next, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(),
+def joined(+i: Nat, +b: Nat, +h: Sv.Spirv.Host, +lc: Ln.Code, +s: Me.St, +x: Sv.Spirv.Next, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +sm: {M.Has.host(Sv.Spirv.Host.most(h)) == True{} : Bool},
   v: Served(i, b, h, lc, C.St.bs(s), x, order, ts, gs, xs)) -> Joined(i, b, h, ts, x, M.Over(Some{s}, M.Rest{ts, gs, xs, Nil{}}, Sv.Spirv.Host.most(h))):
   match v:
     case (+u, (+ds, ((+a, +t), g))):
       +os = List.drop(&2, Nat, order, u)
       (u, (Sv.Spirv.serve(Sv.Spirv.control(ds, 0), h, ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), os, ts, gs, xs, Nil{}), (os,
-        ((a, R.over(h, ds, os, ts, gs, xs, Nil{}, s, t)), +f => Equal.trans(Slice(), Adv(i, Nat.add(u, 1n+f), h, x), Adv(i, 1n+f, h, Sv.Spirv.Next.go{Sv.Spirv.State{Ds.Run.on{Nil{}, ds}, lc, os, ts, gs, xs, Nil{}}}),
+        ((a, R.over(h, ds, os, ts, gs, xs, Nil{}, s, sm, t)), +f => Equal.trans(Slice(), Adv(i, Nat.add(u, 1n+f), h, x), Adv(i, 1n+f, h, Sv.Spirv.Next.go{Sv.Spirv.State{Ds.Run.on{Nil{}, ds}, lc, os, ts, gs, xs, Nil{}}}),
           Adv(i, f, h, Sv.Spirv.serve(Sv.Spirv.control(ds, 0), h, ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), os, ts, gs, xs, Nil{})), g(1n+f), step(i, f, h, Ds.Run.on{Nil{}, ds}, lc, os, ts, gs, xs))))))
 
 # The model comes to c
@@ -373,7 +373,7 @@ def whole.of(+i: Nat, +words: Nat, +g: U32, +most: U32, +j: Nat, +k: Nat, +n: Na
     case (+u, (+y, (+os, ((+hu, r), go)))):
       later(i, words, g, most, j, k, ts, x, y, u, c0, d, c, hu, b, z, go, w, rel(i, words, g, most, k, n, lt, os, Sv.Spirv.rest(Sv.Spirv.Round, ts), y, d, c, ok, e, ih, r))
 
-def meets.at(+i: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +n: Nat, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +c: M.Cfg, +ok: {Tu.is_bad(c) == False{} : Bool},
+def meets.at(+i: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Fits(g, most), +n: Nat, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +c: M.Cfg, +ok: {Tu.is_bad(c) == False{} : Bool},
   ih: Ih(i, words, g, most, n, c), h: R.Goes(n, Sv.Spirv.turn(ts), Mm.Buffers.settle(ds), R.Later(ts, gs, xs, Nil{}), most, c)) ->
   Meets(i, words, g, most, n, ts, Next(words, g, most, ds, order, ts, gs, xs, Nil{}), M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, Nil{}}), c):
   match h:
@@ -387,10 +387,11 @@ def meets.at(+i: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), 
           {M.Steps(1n+j, _, most) == M.Over(Some{s}, R.Later(ts, gs, xs, Nil{}), most) : M.Cfg}; w), e, ih,
         (%R.most.is(words, g, most) : Joined(i, Cost(j, Sv.Spirv.groups(ts, g)), Lw.Host(words, g, most), Sv.Spirv.rest(Sv.Spirv.Round, ts), Next(words, g, most, ds, order, ts, gs, xs, Nil{}), M.Over(Some{s}, R.Later(ts, gs, xs, Nil{}), _));
           joined(i, Cost(j, Sv.Spirv.groups(ts, g)), Lw.Host(words, g, most), Ds.Code.of(Ck.Tree(words)), s, Next(words, g, most, ds, order, ts, gs, xs, Nil{}), order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs,
-            dispatch(i, words, g, most, ds, order, ts, gs, xs, j, s, few, R.groups.live(ts, g, some), R.only(ds, one), a, run))))
+            (%Equal.sym(U32, Sv.Spirv.Host.most(Lw.Host(words, g, most)), most, R.most.is(words, g, most)) : {M.Has.host(_) == True{} : Bool}; K.p2.snd(R.Yes(U32.is_lt(0, g)), {M.Has.host(most) == True{} : Bool}, some)),
+            dispatch(i, words, g, most, ds, order, ts, gs, xs, j, s, few, R.groups.live(ts, g, K.p2.fst(R.Yes(U32.is_lt(0, g)), {M.Has.host(most) == True{} : Bool}, some)), R.only(ds, one), a, run))))
 
 # LEMMA, by the most steps that the model may still take
-def meets(l: Nat, +i: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +n: Nat, +le: L.Le(n, l), +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +c: M.Cfg, +ok: {Tu.is_bad(c) == False{} : Bool},
+def meets(l: Nat, +i: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Fits(g, most), +n: Nat, +le: L.Le(n, l), +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +c: M.Cfg, +ok: {Tu.is_bad(c) == False{} : Bool},
   +e: {M.Steps(n, M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, Nil{}}), most) == c : M.Cfg}) ->
   Meets(i, words, g, most, n, ts, Next(words, g, most, ds, order, ts, gs, xs, Nil{}), M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, Nil{}}), c):
   match l:

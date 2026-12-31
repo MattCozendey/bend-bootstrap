@@ -352,16 +352,57 @@ def Jump.is_frame(+h: U32) -> Bool:
 def Jump.way(+c: U32, +xl: U32, +h: U32, +g: U32) -> Way:
   Bool.pick(Way, Jump.is_frame(h), Bool.pick(Way, Bool.and(Jump.is_goto(c), U32.is_eq(g, xl)), Way.back{}, Way.under{}), Way.none{})
 
+# whether the first lane looks now which forks are there (Learn): it was asked to (2 of its late value q), and has the turns k left
+def Jump.learns(+q: U32, +k: U32) -> Bool:
+  Bool.and(U32.is_ne(U32.shrn(q, 1n), 0), U32.is_ne(k, 0))
+
 # BEFORE A JUMP THE LANE KNOWS ITS FRAME l, h, and does what the way says. Not for a goto of the first word of a collection (1920) or to the bottom frame, the end of a turn, and
-# not when the first lane has a late value: these are other lemmas. c: the word of the instruction without its operands; d: where it goes to when that is known
+# not when a late value is there after the way (Late), or the first lane looks which forks are there before a jump with a frame (Learn): these are Before.lates.law and Before.learns.law. It may still have to look (2), when it has no turn left. c: the word of the instruction without its operands; d: where it goes to when that is known
 def Before.law() -> Type:
-  @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+c: U32 -> @+xl: U32 -> @+xh: U32 -> @+yl: U32 -> @+yh: U32 -> @+d: U32 -> @+g: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} ->
-  S.Vars.has(vs, Ma.Code(), c) -> S.Vars.has(vs, Ma.XL(), xl) -> S.Vars.has(vs, Ma.XHi(), xh) -> S.Vars.has(vs, Ma.YL(), yl) -> S.Vars.has(vs, Ma.YHi(), yh) -> S.Vars.has(vs, Ma.PD(), d) ->
+  @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+c: U32 -> @+xl: U32 -> @+xh: U32 -> @+yl: U32 -> @+yh: U32 -> @+d: U32 -> @+g: U32 -> @+q: U32 -> @+k: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} ->
+  S.Vars.has(vs, Ma.Code(), c) -> S.Vars.has(vs, Ma.XL(), xl) -> S.Vars.has(vs, Ma.XHi(), xh) -> S.Vars.has(vs, Ma.YL(), yl) -> S.Vars.has(vs, Ma.YHi(), yh) -> S.Vars.has(vs, Ma.PD(), d) -> S.Vars.has(vs, G.Late.var(), q) -> S.Vars.has(vs, Ma.Left(), k) ->
   {Bool.and(Jump.is_goto(c), U32.is_eq(xh, 1920)) == False{} : Bool} -> {Bool.and(Jump.is_goto(c), U32.is_eq(Jump.word(c, xl, yl), G.Bottom.bytes())) == False{} : Bool} ->
-  Gc.Alt({Jump.is_frame(Jump.word(c, xh, yh)) == False{} : Bool}, {Me.Read(v, 1, U32.shrn(Jump.word(c, xl, yl), 2n)) == Some{g} : Maybe<&2, U32>}) ->
+  Gc.Alt({Jump.is_frame(Jump.word(c, xh, yh)) == False{} : Bool}, Gc.And({Me.Read(v, 1, U32.shrn(Jump.word(c, xl, yl), 2n)) == Some{g} : Maybe<&2, U32>}, {Jump.learns(q, k) == False{} : Bool})) ->
   Sigma<List<&2, U32>, ws => Sets(vs, ws, [G.KL(), G.KH(), G.KF(), G.Goes()]) & S.Vars.has(ws, G.KL(), Jump.word(c, xl, yl)) & S.Vars.has(ws, G.KH(), Jump.word(c, xh, yh)) &
     S.Vars.has(ws, G.KF(), Bool.pick(U32, Jump.is_goto(c), xl, d)) & S.Vars.has(ws, G.Goes(), U32.or(Bit(Jump.is_goto(c)), U32.shrn(c, 7n))) &
-      @+ds: List<&2, U32> -> @+u: Mm.Buffers -> Runs(Way.code(Jump.way(c, xl, Jump.word(c, xh, yh), g)), ws, v, ds, u) -> S.Vars.has(ds, G.Late.var(), 0) -> Runs(G.Before(), vs, v, ds, u)>
+      @+ds: List<&2, U32> -> @+u: Mm.Buffers -> Runs(Way.code(Jump.way(c, xl, Jump.word(c, xh, yh), g)), ws, v, ds, u) -> @+p: U32 -> S.Vars.has(ds, G.Late.var(), p) -> {U32.and(p, 1) == 0 : U32} -> Runs(G.Before(), vs, v, ds, u)>
+
+# THE FIRST LANE BEGINS TO LOOK WHICH FORKS ARE THERE, at the frame l, h of its first jump. It writes no memory; the jump, whose instruction is at p, comes again after the walk
+def Learn.vars() -> List<&2, U32>:
+  [G.KL(), G.KH(), G.KF(), G.Goes(), G.Late.var(), G.CL(), G.CH(), G.J(), G.Ent(), G.Stage(), Ma.Next(), Ma.Many.var(), G.Taken()]
+
+def Learn.begins(+ws: List<&2, U32>, +l: U32, +h: U32, +p: U32) -> Data:
+  Gc.And(S.Vars.has(ws, G.KL(), l), Gc.And(S.Vars.has(ws, G.KH(), h), Gc.And(S.Vars.has(ws, G.CL(), l), Gc.And(S.Vars.has(ws, G.CH(), h), Gc.And(S.Vars.has(ws, G.KF(), 0), Gc.And(S.Vars.has(ws, G.J(), 0), Gc.And(S.Vars.has(ws, G.Ent(), 0),
+    Gc.And(S.Vars.has(ws, G.Late.var(), 0), Gc.And(S.Vars.has(ws, G.Stage(), 12), Gc.And(S.Vars.has(ws, Ma.Next(), p), Gc.And(S.Vars.has(ws, Ma.Many.var(), 0), S.Vars.has(ws, G.Taken(), 1))))))))))))
+
+def Before.learns.law() -> Type:
+  @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+c: U32 -> @+xl: U32 -> @+xh: U32 -> @+yl: U32 -> @+yh: U32 -> @+d: U32 -> @+k: U32 -> @+p: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} ->
+  S.Vars.has(vs, Ma.Code(), c) -> S.Vars.has(vs, Ma.XL(), xl) -> S.Vars.has(vs, Ma.XHi(), xh) -> S.Vars.has(vs, Ma.YL(), yl) -> S.Vars.has(vs, Ma.YHi(), yh) -> S.Vars.has(vs, Ma.PD(), d) -> S.Vars.has(vs, G.Late.var(), 2) -> S.Vars.has(vs, Ma.Left(), k) ->
+  {Bool.and(Jump.is_goto(c), U32.is_eq(xh, 1920)) == False{} : Bool} -> {Bool.and(Jump.is_goto(c), U32.is_eq(Jump.word(c, xl, yl), G.Bottom.bytes())) == False{} : Bool} -> S.Vars.has(vs, Ma.Pc(), p) -> {Jump.is_frame(Jump.word(c, xh, yh)) == True{} : Bool} -> {U32.is_ne(k, 0) == True{} : Bool} ->
+  Sigma<List<&2, U32>, ws => Runs(G.Before(), vs, v, ws, v) & Sets(vs, ws, Learn.vars()) & Learn.begins(ws, Jump.word(c, xl, yl), Jump.word(c, xh, yh), p)>
+
+# whether the lane goes on after a call whose result came late: the jump goes to a known function (g), nothing else was done (t, f), and the late value p says so
+def Jump.lates(+g: U32, +t: U32, +f: U32, +p: U32) -> Bool:
+  U32.is_ne(U32.and(g, Bit(U32.is_lt(U32.or(t, f), U32.and(p, 1)))), 0)
+
+def Late.code(b: Bool) -> Sh.Code:
+  match b:
+    case True{}:
+      G.Late()
+    case False{}:
+      Ma.End()
+
+# A LATE RESULT is looked at after the way of the jump. This is Before.law with what comes then: Late, whose law is in ./lanes_late.bend, or nothing
+def Before.lates.law() -> Type:
+  @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+c: U32 -> @+xl: U32 -> @+xh: U32 -> @+yl: U32 -> @+yh: U32 -> @+d: U32 -> @+g: U32 -> @+q: U32 -> @+k: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} ->
+  S.Vars.has(vs, Ma.Code(), c) -> S.Vars.has(vs, Ma.XL(), xl) -> S.Vars.has(vs, Ma.XHi(), xh) -> S.Vars.has(vs, Ma.YL(), yl) -> S.Vars.has(vs, Ma.YHi(), yh) -> S.Vars.has(vs, Ma.PD(), d) -> S.Vars.has(vs, G.Late.var(), q) -> S.Vars.has(vs, Ma.Left(), k) ->
+  {Bool.and(Jump.is_goto(c), U32.is_eq(xh, 1920)) == False{} : Bool} -> {Bool.and(Jump.is_goto(c), U32.is_eq(Jump.word(c, xl, yl), G.Bottom.bytes())) == False{} : Bool} ->
+  Gc.Alt({Jump.is_frame(Jump.word(c, xh, yh)) == False{} : Bool}, Gc.And({Me.Read(v, 1, U32.shrn(Jump.word(c, xl, yl), 2n)) == Some{g} : Maybe<&2, U32>}, {Jump.learns(q, k) == False{} : Bool})) ->
+  Sigma<List<&2, U32>, ws => Sets(vs, ws, [G.KL(), G.KH(), G.KF(), G.Goes()]) & S.Vars.has(ws, G.KL(), Jump.word(c, xl, yl)) & S.Vars.has(ws, G.KH(), Jump.word(c, xh, yh)) &
+    S.Vars.has(ws, G.KF(), Bool.pick(U32, Jump.is_goto(c), xl, d)) & S.Vars.has(ws, G.Goes(), U32.or(Bit(Jump.is_goto(c)), U32.shrn(c, 7n))) &
+      @+ds: List<&2, U32> -> @+u: Mm.Buffers -> Runs(Way.code(Jump.way(c, xl, Jump.word(c, xh, yh), g)), ws, v, ds, u) ->
+        @+gs: U32 -> @+t: U32 -> @+f: U32 -> @+p: U32 -> S.Vars.has(ds, G.Goes(), gs) -> S.Vars.has(ds, G.Taken(), t) -> S.Vars.has(ds, G.Fail(), f) -> S.Vars.has(ds, G.Late.var(), p) ->
+          @+es: List<&2, U32> -> @+w: Mm.Buffers -> Runs(Late.code(Jump.lates(gs, t, f, p)), ds, u, es, w) -> Runs(G.Before(), vs, v, es, w)>
 
 # Beside
 # ------

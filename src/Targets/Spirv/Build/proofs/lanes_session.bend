@@ -35,6 +35,7 @@ import ../../Link/proofs/contracts.bend as Ic
 import ../../Link/proofs/session.bend as Ss
 import ../../Link/proofs/ins.bend as In
 import ../../Link/proofs/laws.bend as Lw
+import ../../Link/proofs/valid.bend as Va
 import ../group.bend as Bg
 import ./lanes_boot.bend as Lo
 import ./lanes_linked.bend as Lk2
@@ -72,6 +73,13 @@ def placed(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +m: Mm.Buffers, len: Ly
       Lk2.rest.of(Lk2.Boot(Lk2.Top(bs), forks), Lk2.Turn(), bs, nn, m,
         (Ly.bodies.link.at(Lk2.All(bs, forks), Lk2.Places(bs, forks), Lk2.Labels(bs, forks), ms, m, 5, Lk2.lens(bs, forks, len), l), Nu.places.of(Lk2.All(bs, forks), Lk2.Labels(bs, forks), ms, d)))))
 
+def Prog(+c: Rp.Source) -> Nt.Program:
+  Rp.Source.program(~Tune.layout(), c)
+
+# the link takes the code of the source. It may read the registers of a lane
+def Valid(+c: Rp.Source, +ds: List<&2, Nat>) -> Data:
+  {Va.Program.is_valid(True{}, Prog(c), ds) == True{} : Bool}
+
 # The environment of the source
 # -----------------------------
 
@@ -83,7 +91,7 @@ def labels.of(b: Cd.Body, bt: Cd.Body, t: Cd.Body, +bs: Bodies(), +nn: Re.Nums, 
   match b bt t h:
     case Cd.Body{_, _, _, _} Cd.Body{_, _, _, _} Cd.Body{_, _, _, _} Tuple{_, Tuple{_, Tuple{_, r}}}: r
 
-def env.of(+c: Rp.Source, +ds: List<&2, Nat>, +bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +m: Mm.Buffers, +valid: {Nt.Program.is_valid(Rp.Source.program(~Tune.layout(), c), ds) == True{} : Bool},
+def env.of(+c: Rp.Source, +ds: List<&2, Nat>, +bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +m: Mm.Buffers, +hw: {Re.Marks.has_host(ms) == True{} : Bool}, +valid: Valid(c, ds),
   +t24: {N.fits(Nms.n24(), Lk2.Top(bs)) == True{} : Bool}, +o: Of(c, bs, forks, ms), +d: Nu.DistinctKeys(Lk2.All(bs, forks)),
   lab: K.P2(Nu.LabelsOk(Lk2.Labels(bs, forks)), Nu.BodiesLabels(Lk2.All(bs, forks), Lk2.Nums(bs, forks, ms))),
   p: Sigma<&2, &2, U32, at => K.P2(Ly.BodiesCode(bs, Lk2.Nums(bs, forks, ms), m, at), Nu.PlacesAt(bs, at, Lk2.Nums(bs, forks, ms)))>) ->
@@ -93,17 +101,14 @@ def env.of(+c: Rp.Source, +ds: List<&2, Nat>, +bs: Bodies(), +forks: Bool, +ms: 
   +nn = Lk2.Nums(bs, forks, ms)
   +hs = Ly.Source.here(nn, c)
   +ss = Ls.Source.bodies(c)
-  (valid, (Pk.bodies.top.ge(bs, 8n), (t24,
+  (hw, ((%Equal.sym(Bool, Re.Marks.has_host(ms), True{}, hw) : {Va.Program.is_valid(_, Rp.Source.program(~Tune.layout(), c), ds) == True{} : Bool}; valid), (Pk.bodies.top.ge(bs, 8n), (t24,
     (Fr.subs.locals(hs, ss, nn, Lk2.Top(bs), Fr.source.subs(c, nn, nn), Fr.subs.locals(bs, hs, nn, Lk2.Top(bs), Fr.fronts.subs(hs, bs, nn, nn, o), Pk.bodies.top.locals(bs, 8n))),
       (lok, (Fr.subs.labels(hs, ss, nn, Fr.source.subs(c, nn, nn), Fr.subs.labels(bs, hs, nn, Fr.fronts.subs(hs, bs, nn, nn, o), labels.of(Bg.Collects.body(), Lk2.Boot(Lk2.Top(bs), forks), Lk2.Turn(), bs, nn, lbs))),
         (Fr.same.distinct(hs, ss, Fr.subs.same(hs, ss, nn, Fr.source.subs(c, nn, nn)), Fr.same.distinct(bs, hs, Fr.subs.same(bs, hs, nn, Fr.fronts.subs(hs, bs, nn, nn, o)), distinct.of(Bg.Collects.body(), Lk2.Boot(Lk2.Top(bs), forks), Lk2.Turn(), bs, d))),
-          Fr.in(hs, bs, Lk2.Places(bs, forks), Lk2.Labels(bs, forks), ms, m, at, o, hp, hc))))))))
+          Fr.in(hs, bs, Lk2.Places(bs, forks), Lk2.Labels(bs, forks), ms, m, at, o, hp, hc)))))))))
 
 # The run
 # -------
-
-def Prog(+c: Rp.Source) -> Nt.Program:
-  Rp.Source.program(~Tune.layout(), c)
 
 def Fb(+c: Rp.Source, +nf: Nat) -> Nat:
   In.FnBound(nf, Ss.Program.funs(c))
@@ -131,7 +136,7 @@ def place(+c: Rp.Source, +nn: Re.Nums, +m: Mm.Buffers, +f: Nt.Fn, +ar: Nat, +bod
     K.p2.fst(Ss.FunMem(Nt.Fun{f, ar, body}, Ss.Program.funs(c)), {Nt.Fun.is_at(Nt.Fun{f, ar, body}, f) == True{} : Bool}, Ss.fun.find.mem(Ss.Program.funs(c), f, Nt.Fun{f, ar, body}, e)), h))
 
 def env.in(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, h: Ss.ProgEnv(c, ds, top, ps, ls, ms, m)) -> Ly.BodiesIn(Ly.Source.here(Re.Nums{ps, ls, ms}, c), Re.Nums{ps, ls, ms}, m):
-  (_, (_, (_, (_, (_, (_, (_, x))))))) = h
+  (_, (_, (_, (_, (_, (_, (_, (_, x)))))))) = h
   x
 
 # from the first turn on
@@ -168,9 +173,23 @@ def goes(+c: Rp.Source, +ds: List<&2, Nat>, +bs: Bodies(), +forks: Bool, +ms: Re
 def Found(+c: Rp.Source, +u: Nat, +ar: Nat) -> Data:
   Sigma<&2, &2, Nt.Ins, b => {Nt.Fun.find(Ss.Program.funs(c), Nt.Fn.rt{u}) == Some{Nt.Fun{Nt.Fn.rt{u}, ar, b}} : Maybe<&2, Nt.Fun>}>
 
+def valid.funs(c: Rp.Source, +ds: List<&2, Nat>, hv: Valid(c, ds)) -> K.P2(Found(c, Rt.Rt.alloc(), 1n), Found(c, Rt.Rt.run(), 2n)):
+  match c hv:
+    case Rp.Source{+rs, +ss, +ps} hv0:
+      +fs = Ss.Program.funs(Rp.Source{rs, ss, ps})
+      +b2 = Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n)
+      +b3 = Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.run()}, 2n)
+      +h12 = K.and.l(b2 && b3, Va.Fun.all_valid(True{}, fs, fs, ds), hv0)
+      (Ss.fun.is_in.find.go(Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.alloc()}), fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n, {==}, K.and.l(b2, b3, h12)),
+       Ss.fun.is_in.find.go(Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.run()}), fs, Nt.Fn.rt{Rt.Rt.run()}, 2n, {==}, K.and.r(b2, b3, h12)))
+
+def env.same3(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, +m2: Mm.Buffers, +s3: Bl.Same3(m, m2), h: Ss.ProgEnv(c, ds, top, ps, ls, ms, m)) -> Ss.ProgEnv(c, ds, top, ps, ls, ms, m2):
+  (hw, he) = h
+  (hw, Ss.prog_env.same3(c, ds, top, ps, ls, ms, m, m2, s3, he))
+
 # from the start
 def runs.on(+c: Rp.Source, +ds: List<&2, Nat>, +bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +rs: Md.Bytes(), +most: U32, +code: List<&2, U32>,
-  +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +t24: {N.fits(Nms.n24(), Lk2.Top(bs)) == True{} : Bool}, +valid: {Nt.Program.is_valid(Prog(c), ds) == True{} : Bool},
+  +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +t24: {N.fits(Nms.n24(), Lk2.Top(bs)) == True{} : Bool}, +hw: {Re.Marks.has_host(ms) == True{} : Bool}, +valid: Valid(c, ds),
   +env: Ss.ProgEnv(c, ds, Lk2.Top(bs), Lk2.Places(bs, forks), Lk2.Labels(bs, forks), ms, Sv.Spirv.first(code)),
   bl: Bl.Block(Tu.Out.xs(Lk.Turn.out()), Lk2.Nums(bs, forks, ms), Sv.Spirv.first(code), U32.add(Lk2.TurnAt(bs, forks), 1), U32.add(U32.add(Lk2.TurnAt(bs, forks), 1), 76)),
   h: Lk2.Starts(bs, forks, ms, U32.to_nat(most), Nil{}, code, rounds, grows, Con{i, rs}, most)) -> Runs(c, bs, forks, ms, code, nf, rounds, grows, i, rs, most):
@@ -179,35 +198,35 @@ def runs.on(+c: Rp.Source, +ds: List<&2, Nat>, +bs: Bodies(), +forks: Bool, +ms:
     case Tuple{Tuple{_, hp}, Inr{Tuple{+gs, Tuple{+k, Tuple{+m, Tuple{Tuple{hk, Tuple{+s3, Tuple{s2, Tuple{+z1, Tuple{z2, Tuple{r5, Tuple{inv, hat}}}}}}}, more}}}}}}:
       +nn = Lk2.Nums(bs, forks, ms)
       +a = Sv.Spirv.first(code)
-      +v = Ss.valid.funs(c, ds, valid)
+      +v = valid.funs(c, ds, valid)
       Inr{(gs, (k, (m, ((hk, (s3, more)),
         goes(c, ds, bs, forks, ms, nf, i, rs, most, Sure.Steps(k, Start(code, rounds, grows, i, rs), most), m, gs, hm, t24, hp,
-          Ss.prog_env.same3(c, ds, Lk2.Top(bs), Lk2.Places(bs, forks), Lk2.Labels(bs, forks), ms, a, m, s3, env),
+          env.same3(c, ds, Lk2.Top(bs), Lk2.Places(bs, forks), Lk2.Labels(bs, forks), ms, a, m, s3, env),
           Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), nn, a, m, U32.add(Lk2.TurnAt(bs, forks), 1), U32.add(U32.add(Lk2.TurnAt(bs, forks), 1), 76), s3, bl),
-          (inv, (r5, (Ss.flat_zero.of.none(m, Mm.Buffers.at(m, 2), {==}, s2), (Ss.size_most.to.bound(m, 1, most, hm, z1), (Ss.size_most.to.bound(m, 2, most, hm, z2), ({==}, {==})))))), hat,
+          (inv, (r5, (Ss.flat_zero.of.none(m, Mm.Buffers.at(m, 2), {==}, s2), (Ss.size_most.to.bound(m, 1, most, hm, z1), (Ss.size_most.to.bound(m, 2, most, hm, z2), ({==}, ({==}, Unit{}))))))), hat,
           K.p2.fst(Found(c, Rt.Rt.alloc(), 1n), Found(c, Rt.Rt.run(), 2n), v), K.p2.snd(Found(c, Rt.Rt.alloc(), 1n), Found(c, Rt.Rt.run(), 2n), v))))))}
 
 def runs.at(+c: Rp.Source, +ds: List<&2, Nat>, +bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +rs: Md.Bytes(), +most: U32, +code: List<&2, U32>,
-  +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +t24: {N.fits(Nms.n24(), Lk2.Top(bs)) == True{} : Bool}, +valid: {Nt.Program.is_valid(Prog(c), ds) == True{} : Bool}, +o: Of(c, bs, forks, ms),
+  +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +t24: {N.fits(Nms.n24(), Lk2.Top(bs)) == True{} : Bool}, +hw: {Re.Marks.has_host(ms) == True{} : Bool}, +valid: Valid(c, ds), +o: Of(c, bs, forks, ms),
   +d: Nu.DistinctKeys(Lk2.All(bs, forks)), +fit: {Lk.Labels.fit(Lk2.Labels(bs, forks)) == True{} : Bool}, p: At(bs, forks, ms, Sv.Spirv.first(code)), h: Lk2.Starts(bs, forks, ms, U32.to_nat(most), Nil{}, code, rounds, grows, Con{i, rs}, most)) ->
   Runs(c, bs, forks, ms, code, nf, rounds, grows, i, rs, most):
   (ht, hb) = p
   +m = Sv.Spirv.first(code)
-  runs.on(c, ds, bs, forks, ms, nf, rounds, grows, i, rs, most, code, hm, t24, valid,
-    env.of(c, ds, bs, forks, ms, m, valid, t24, o, d, Nu.labels.program(Lk2.All(bs, forks), ms, Lk2.Places(bs, forks), fit), hb), turn.block(Lk2.Nums(bs, forks, ms), m, Lk2.TurnAt(bs, forks), ht), h)
+  runs.on(c, ds, bs, forks, ms, nf, rounds, grows, i, rs, most, code, hm, t24, hw, valid,
+    env.of(c, ds, bs, forks, ms, m, hw, valid, t24, o, d, Nu.labels.program(Lk2.All(bs, forks), ms, Lk2.Places(bs, forks), fit), hb), turn.block(Lk2.Nums(bs, forks, ms), m, Lk2.TurnAt(bs, forks), ht), h)
 
 def runs.of(+c: Rp.Source, +ds: List<&2, Nat>, +bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +rs: Md.Bytes(), +most: U32, +code: List<&2, U32>,
-  +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +valid: {Nt.Program.is_valid(Prog(c), ds) == True{} : Bool}, +o: Of(c, bs, forks, ms), +len: Ly.BodiesLen(bs),
+  +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +hw: {Re.Marks.has_host(ms) == True{} : Bool}, +valid: Valid(c, ds), +o: Of(c, bs, forks, ms), +len: Ly.BodiesLen(bs),
   h: Lk2.Starts(bs, forks, ms, U32.to_nat(most), Nil{}, code, rounds, grows, Con{i, rs}, most), x: Lk2.Fits(bs, forks, code)) -> Runs(c, bs, forks, ms, code, nf, rounds, grows, i, rs, most):
   ((+t24, +fits), (+e, (+d, +fit))) = x
-  runs.at(c, ds, bs, forks, ms, nf, rounds, grows, i, rs, most, code, hm, t24, valid, o, d, fit, placed(bs, forks, ms, Sv.Spirv.first(code), len, d, (%e : De.Code(_, Sv.Spirv.first(code), 0); Dp.first.code(code, fits))), h)
+  runs.at(c, ds, bs, forks, ms, nf, rounds, grows, i, rs, most, code, hm, t24, hw, valid, o, d, fit, placed(bs, forks, ms, Sv.Spirv.first(code), len, d, (%e : De.Code(_, Sv.Spirv.first(code), 0); Dp.first.code(code, fits))), h)
 
 # LAW: the program that Program.code of ../group.bend makes of the bodies of a source, with or without forks, does on one lane what the source says in Native, or it has no memory for its start.
 # most: the pages that the host allows
 def runs(+c: Rp.Source, +ds: List<&2, Nat>, +bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +rs: Md.Bytes(), +most: U32, +code: List<&2, U32>,
-  +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +valid: {Nt.Program.is_valid(Prog(c), ds) == True{} : Bool}, +o: Of(c, bs, forks, ms),
+  +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +hw: {Re.Marks.has_host(ms) == True{} : Bool}, +valid: Valid(c, ds), +o: Of(c, bs, forks, ms),
   +e: {Bg.Program.code(bs, forks, Lk2.Top(bs)) == Some{code} : Maybe<&2, List<&2, U32>>}) -> Runs(c, bs, forks, ms, code, nf, rounds, grows, i, rs, most):
   +nn = Lk2.Nums(bs, forks, ms)
   +len = Fr.lens(Ly.Source.here(nn, c), bs, nn, o, Fr.source.full(c, nn))
-  runs.of(c, ds, bs, forks, ms, nf, rounds, grows, i, rs, most, code, hm, valid, o, len,
-    Lk2.starts(bs, forks, ms, U32.to_nat(most), Nil{}, code, rounds, grows, Con{i, rs}, most, hm, len, e), Lk2.code.is(bs, forks, code, e))
+  runs.of(c, ds, bs, forks, ms, nf, rounds, grows, i, rs, most, code, hm, hw, valid, o, len,
+    Lk2.starts(bs, forks, ms, U32.to_nat(most), Nil{}, code, rounds, grows, Con{i, rs}, most, hm, hw, len, e), Lk2.code.is(bs, forks, code, e))

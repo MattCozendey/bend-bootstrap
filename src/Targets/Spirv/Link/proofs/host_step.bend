@@ -105,6 +105,23 @@ def wake45(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, 
   (+up, (+left, (+b, (+ts, (l, h5))))) = h
   wake45.of(up, c, m, pc, fp, alt, sp, two, acc, ans, left, b, ts, io, most, g, st, one, r4c, r5, r4, nz, l, h5)
 
+# as Woke45, right after the host has served: no step is needed, and no turn of the dispatch was taken yet
+def Begun45(-c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +ans: U32,
+  -io: Sp.Streams, -most: U32) -> Data:
+  Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, List<&2, Lo.Low>, ws =>
+    Sigma<&2, &2, U32, left => Sigma<&2, &2, Nat, b => Sigma<&2, &2, List<&2, Sv.Spirv.Round>, ts =>
+      K.P2(L.Le(k, 1n), K.P2(Lo.Lows(ws, m, m2), K.P2(Aw.Calm(m2, two),
+        K.P2(Ov.Reads(m2, 0, 4, ans), K.P2(Ov.Reads(m2, 0, 5, 0),
+          Aw.First(Sure.Steps(k, c, most), m2, left, pc, fp, alt, sp, two, acc, b, Sp.Rest(ts, io)))))))>>>>>>
+
+def begun45(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +ans: U32,
+  +io: Sp.Streams, +most: U32,
+  k: Aw.Calm(m, two), r4c: Ov.Reads(m, 0, 4, ans), r5: Ov.Reads(m, 0, 5, 0),
+  h: Aw.Begun(c, m, pc, fp, alt, sp, two, acc, Sp.grants(io), Sp.inputs(io), Sp.replies(io))) ->
+  Begun45(c, m, pc, fp, alt, sp, two, acc, ans, io, most):
+  (+left, (+b, (+ts, u))) = h
+  (0n, (m, (Nil{}, (left, (b, (ts, ({==}, ({==}, (k, (r4c, (r5, u)))))))))))
+
 # Preserving control word 5 == 0 across Aw.wake
 # ---------------------------------------------
 
@@ -337,7 +354,7 @@ def next.at4(+c: Md.Cfg, +m: Mm.Buffers, +ts: List<&2, Sv.Spirv.Round>, +gs: Lis
   hkept: Ov.Kept(m, pc, fp, alt, sp, acc)) ->
   Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, List<&2, Lo.Low>, ws =>
     K.P2(Lo.Lows(ws, m, m2), K.P2(Aw.Calm(m2, two), K.P2(Ov.Reads(m2, 0, 4, ans), K.P2(Ov.Reads(m2, 0, 5, 0),
-      Aw.At(c, m2, pc, fp, alt, sp, two, acc, gs, xs, qs)))))>>:
+      Aw.Begun(c, m2, pc, fp, alt, sp, two, acc, gs, xs, qs)))))>>:
   +t = Sv.Spirv.turn(ts)
   +m2 = Md.Ready(m, t)
   +lr = Ov.ready(m, t, g)
@@ -349,9 +366,9 @@ def next.at4(+c: Md.Cfg, +m: Mm.Buffers, +ts: List<&2, Sv.Spirv.Round>, +gs: Lis
   +r4c_2 = Ov.after(m, t, 4, ans, g, {==}, {==}, r4c)
   +r5_2 = Ov.after(m, t, 5, 0, g, {==}, {==}, r5)
   +r4_2 = Equal.trans(Maybe<&2, U32>, Me.Read(m2, 3, 4), Me.Read(m, 3, 4), Some{two}, Lo.other(Ov.Given(t), m, m2, 3, 4, lr, {==}), r4)
-  +hlive = Aw.kept.move(c, Md.Next(m, Md.Rest{ts, gs, xs, qs}), Ov.Again(m, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, gs, xs, qs), ec,
-    Ov.next(m, ts, gs, xs, qs, pc, fp, alt, sp, two, acc, g, nz, one, r4, hkept))
-  (m2, (Ov.Given(t), (lr, ((g2, (r0, (one2, r4_2))), (r4c_2, (r5_2, (True{}, (U32.from_nat(t), (1n+t, (Sv.Spirv.rest(Sv.Spirv.Round, ts), (hlive, Na.bits.le(t))))))))))))
+  +hlive = Aw.fresh.move(c, Md.Next(m, Md.Rest{ts, gs, xs, qs}), Ov.Again(m, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, gs, xs, qs), ec,
+    Ov.next.fresh(m, ts, gs, xs, qs, pc, fp, alt, sp, two, acc, g, nz, one, r4, hkept))
+  (m2, (Ov.Given(t), (lr, ((g2, (r0, (one2, r4_2))), (r4c_2, (r5_2, (U32.from_nat(t), (1n+t, (Sv.Spirv.rest(Sv.Spirv.Round, ts), (hlive, Na.bits.le(t)))))))))))
 
 # Status 5 (out of memory), 6 (no result), 2 (halt), 3 (ask)
 # ----------------------------------------------------------
@@ -468,10 +485,10 @@ def serve.input.short.fin(+c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +m6: Mm.B
   hk: L.Le(k, 3n), l: Lo.Lows(ws, m, m5), w4: Hs.Wrote(m5, 4, lenx, m6),
   hnext: Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, List<&2, Lo.Low>, ws2 =>
     K.P2(Lo.Lows(ws2, m6, m2), K.P2(Aw.Calm(m2, two), K.P2(Ov.Reads(m2, 0, 4, lenx), K.P2(Ov.Reads(m2, 0, 5, 0),
-      Aw.At(Sure.Steps(k, c, most), m2, U32.add(pc, 4), fp, alt, sp, two, acc, gs, Con{x, rest}, qs)))))>>) ->
+      Aw.Begun(Sure.Steps(k, c, most), m2, U32.add(pc, 4), fp, alt, sp, two, acc, gs, Con{x, rest}, qs)))))>>) ->
   Sigma<&2, &2, Nat, k0 => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, List<&2, Lo.Low>, ws0 =>
     K.P2(L.Le(k0, 3n), K.P2(Lo.Lows(ws0, m, m2), K.P2(Aw.Calm(m2, two), K.P2(Ov.Reads(m2, 0, 4, lenx), K.P2(Ov.Reads(m2, 0, 5, 0),
-      Aw.At(Sure.Steps(k0, c, most), m2, U32.add(pc, 4), fp, alt, sp, two, acc, gs, Con{x, rest}, qs))))))>>>:
+      Aw.Begun(Sure.Steps(k0, c, most), m2, U32.add(pc, 4), fp, alt, sp, two, acc, gs, Con{x, rest}, qs))))))>>>:
   (+m2, (+ws2, (l2, (hcalm2, (r4c2, (r5_2, hat2)))))) = hnext
   +l56 : Lo.Lows([Lo.Low{4, lenx}], m5, m6) = (m6, ({==}, (w4, {==})))
   +l02 = Lo.join(ws, List.append(&2, Lo.Low, [Lo.Low{4, lenx}], ws2), m, m5, m2, l, Lo.join([Lo.Low{4, lenx}], ws2, m5, m6, m2, l56, l2))
@@ -501,7 +518,7 @@ def serve.input.short(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32,
   hs: HostServed(c, m, pc, fp, alt, sp, two, acc, 1, a, n, Sp.Streams{gs, Con{x, rest}, qs}, most)) ->
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, List<&2, Lo.Low>, ws =>
     K.P2(L.Le(k, 3n), K.P2(Lo.Lows(ws, m, m2), K.P2(Aw.Calm(m2, two), K.P2(Ov.Reads(m2, 0, 4, U32.from_nat(List.length(&2, Word(8n), x))), K.P2(Ov.Reads(m2, 0, 5, 0),
-      Aw.At(Sure.Steps(k, c, most), m2, U32.add(pc, 4), fp, alt, sp, two, acc, gs, Con{x, rest}, qs))))))>>>:
+      Aw.Begun(Sure.Steps(k, c, most), m2, U32.add(pc, 4), fp, alt, sp, two, acc, gs, Con{x, rest}, qs))))))>>>:
   (+k, (+m5, (+ws, (+ts, ((hk, _), (ec, (l, (+g5, (one5, (r5_5, (r4_5, hkept))))))))))) = hs
   +lenx = U32.from_nat(List.length(&2, Word(8n), x))
   +m6 = Sv.Spirv.with_control(m5, 4, lenx)

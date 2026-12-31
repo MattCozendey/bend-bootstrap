@@ -194,7 +194,7 @@ def works.of(+i: Nat, +words: Nat, +g: U32, +most: U32, +n: Nat, +ts: List<&2, S
       go(f)(long)
 
 # LEMMA
-def works(+i: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +n: Nat, +ds: Mm.Buffers, +os: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(),
+def works(+i: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Fits(g, most), +n: Nat, +ds: Mm.Buffers, +os: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(),
   +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: M.Rest, +er: {M.Rest.reqs(r) == Nil{} : M.Bytes()}, +e: {M.Steps(n, M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, Nil{}}), most) == M.Cfg.on{vs, m, b, r} : M.Cfg}, +f: Nat, +long: L.Le(Lw.Long(f, ts), n)) ->
   {Sl.Adv(i, f, Lw.Host(words, g, most), Sl.Next(words, g, most, ds, os, ts, gs, xs, Nil{})) == Sl.Ends(Oc.Outcome.not_done{}) : Sl.Slice()}:
   works.of(i, words, g, most, n, ts, Sl.Next(words, g, most, ds, os, ts, gs, xs, Nil{}), M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, Nil{}}), vs, m, b, r, er, f, long,
@@ -257,7 +257,7 @@ def stops.of(+i: Nat, +words: Nat, +g: U32, +most: U32, +a: Nat, +ts: List<&2, S
       K.none.some(M.Rest, Comes(i, words, g, most, Lw.Bound(1n+a, Lw.Peak(g, ts)), x, Sl.Ends(o)), q, no)
 
 # LEMMA
-def stops(+i: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +a: Nat, +ds: Mm.Buffers, +os: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(),
+def stops(+i: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Fits(g, most), +a: Nat, +ds: Mm.Buffers, +os: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(),
   +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: M.Rest, +er: {M.Rest.reqs(r) == Nil{} : M.Bytes()}, +e: {M.Steps(a, M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, Nil{}}), most) == M.Cfg.on{vs, m, b, r} : M.Cfg}, +o: Oc.Outcome,
   +end: {M.Steps(1n+a, M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, Nil{}}), most) == M.Cfg.end{o} : M.Cfg}) ->
   Comes(i, words, g, most, Lw.Bound(1n+a, Lw.Peak(g, ts)), Sl.Next(words, g, most, ds, os, ts, gs, xs, Nil{}), Sl.Ends(o)):
@@ -350,7 +350,7 @@ def asks.of(+i: Nat, +words: Nat, +g: U32, +most: U32, +bound: Nat, +a: Nat, +k:
       quiet.asked(Waits(i, words, g, most, bound, k, x, q, M.Cfg.on{ws, m3, b3, r3}), p, r3, q, e1, e2, eq)
 
 # LEMMA. After a steps no input is left and there is no request, and k steps later there is one
-def asks(+i: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +a: Nat, +k: Nat, +ds: Mm.Buffers, +os: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(),
+def asks(+i: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Fits(g, most), +a: Nat, +k: Nat, +ds: Mm.Buffers, +os: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(),
   +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: M.Rest, +ei: {M.Rest.ins(r) == Nil{} : M.Bytes()}, +er: {M.Rest.reqs(r) == Nil{} : M.Bytes()}, +e: {M.Steps(a, M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, Nil{}}), most) == M.Cfg.on{vs, m, b, r} : M.Cfg},
   +ws: List<&2, U32>, +m3: Mm.Buffers, +b3: Nat, +r3: M.Rest, +q: Pa.Bs(), +eq: {M.Rest.reqs(r3) == [q] : M.Bytes()}, +e3: {M.Steps(k, M.Cfg.on{vs, m, b, r}, most) == M.Cfg.on{ws, m3, b3, r3} : M.Cfg}) ->
   Waits(i, words, g, most, Lw.Bound(Nat.add(a, k), Lw.Peak(g, ts)), k, Sl.Next(words, g, most, ds, os, ts, gs, xs, Nil{}), q, M.Cfg.on{ws, m3, b3, r3}):

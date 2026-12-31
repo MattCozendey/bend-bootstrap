@@ -125,10 +125,14 @@ def Enter.law() -> Type:
       S.Link.is(u, two, 17, 1) & S.Vars.has(ws, G.Ripe(), 1) & S.Vars.has(ws, G.Ready(), 0) & S.Wrote(S.Cells.mem(c), m, [Gc.Spot{S.Space.watch(s, 0n), 1n}]) &
         J.Sets(vs, ws, Enter.vars()) & J.Writes(u1, u, Rest.links(two, top), [J.Root(s, 0n), U32.inc(J.Root(s, 0n))])>>>
 
-# TOP SAYS WHAT THE LAST ENTRY IS, after the lane has entered: then it tracks its task. k: the count that its memory says before
+# when the two words of the room of the watched frames were numbers, they say now that there is one frame
+def Counted(+m0: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +s: S.Space) -> Type:
+  @+k: Nat -> Nw.Room.now(m0, s, k) -> Nw.Room.now(m, s, 1n)
+
+# TOP SAYS WHAT THE LAST ENTRY IS, after the lane has entered: then it tracks its task
 def Enter.top.law() -> Type:
-  @+n: Lr.Nums -> @+ms: Lw.Marks() -> @+two: Nat -> @+lane: Nat -> @+id: Nat -> @+o: S.Offer -> @+fs: S.Frames() -> @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+c: S.Cells -> @+s: S.Space -> @+k: Nat ->
-  {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> J.Stands(lane, c, s, v) -> S.Vars.has(vs, G.On(), 1) -> Works(id, o, fs, vs, v, n, ms, two, c, s) -> Nw.Room.now(S.Cells.mem(c), s, k) ->
+  @+n: Lr.Nums -> @+ms: Lw.Marks() -> @+two: Nat -> @+lane: Nat -> @+id: Nat -> @+o: S.Offer -> @+fs: S.Frames() -> @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+c: S.Cells -> @+s: S.Space ->
+  {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> J.Stands(lane, c, s, v) -> S.Vars.has(vs, G.On(), 1) -> S.Vars.has(vs, G.Ripe(), 1) -> Works(id, o, fs, vs, v, n, ms, two, c, s) ->
   Sigma<List<&2, U32>, ws => Sigma<Mm.Buffers, u => Sigma<List<&2, Nt.Wd>, m =>
-    J.Runs(G.Top(), vs, v, ws, u) & J.Tracks(Some{S.Own{id, o, fs}}, Nil{}, Nil{}, True{}, True{}, ws, u, n, ms, two, S.Cells.with(c, m), s) & Nw.Room.now(m, s, 1n) & S.Wrote(S.Cells.mem(c), m, [J.Watch.spot(s)]) &
+    J.Runs(G.Top(), vs, v, ws, u) & J.Tracks(Some{S.Own{id, o, fs}}, Nil{}, Nil{}, True{}, True{}, ws, u, n, ms, two, S.Cells.with(c, m), s) & Counted(S.Cells.mem(c), m, s) & S.Wrote(S.Cells.mem(c), m, [J.Watch.spot(s)]) &
       J.Sets(vs, ws, J.Top.vars()) & J.Writes(v, u, Nil{}, J.Top.words(s))>>>
