@@ -535,7 +535,6 @@ import ./Targets/Spirv/Build/proofs/lanes_owner_real.bend as SpirvLanesOwnerReal
 import ./Targets/Spirv/Build/proofs/lanes_rank.bend as SpirvLanesRank
 import ./Targets/Spirv/Build/proofs/lanes_records_kept.bend as SpirvLanesRecordsKept
 import ./Targets/Spirv/Build/proofs/lanes_records_links.bend as SpirvLanesRecordsLinks
-import ./Targets/Spirv/Build/proofs/lanes_road.bend as SpirvLanesRoad
 import ./Targets/Spirv/Build/proofs/lanes_show_room.bend as SpirvLanesShowRoom
 import ./Targets/Spirv/Build/proofs/lanes_slack.bend as SpirvLanesSlack
 import ./Targets/Spirv/Build/proofs/lanes_still_end.bend as SpirvLanesStillEnd
