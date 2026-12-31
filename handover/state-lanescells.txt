@@ -13,7 +13,7 @@ RULES OF THIS PART
 STATE (2026-12-31, by lanescells)
  The text S is that of bb2cca0a (the file only). All files below are in src/Targets/Spirv/Build/proofs if no folder is named.
  C1 done: lanes_holds.bend (what a word holds), lanes_apart.bend (what one lane writes changes nothing for the others). Statements: handover/c1-statements.txt.
- C6 done for the memory: lanes_pieces.bend (change: a lane changes its memory in free places), lanes_show.bend (Show), lanes_fresh.bend (Nursery.next, Pieces.start), lanes_kept_last.bend (S.Cells.last after a change). Statements: handover/c6-statements.txt.
+ C6 done for the memory: lanes_pieces.bend (change: a lane changes its memory in free places), lanes_show.bend (Show), lanes_fresh.bend (Nursery.next, Pieces.start), lanes_last.bend (S.Cells.last after a change). Statements: handover/c6-statements.txt.
  C7 done, memory and code: lanes_clean.bend, then lanes_clean_code.bend (Freeze, Clean), lanes_fresh_code.bend (Fresh), lanes_begin.bend (both, to S.Space.at of the piece with no cell), lanes_again.bend (a later work in the same epoch).
  Tools: Machine/proofs/stores.bend (known words over unknown buffers), rows.bend (law `row`: a code of sets and writes is run by computing it; `ask` for a question). They use lets.bend of lanesboard.
  Real states: lanes_real.bend, lanes_real_code.bend, lanes_real_more.bend run each main law once on real numbers.

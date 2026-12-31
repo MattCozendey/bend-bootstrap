@@ -357,8 +357,8 @@ def Saves(+h: L.Here, +y: Me.St) -> Type:
 
 def works.saved(+h: L.Here, +y: Me.St, +k: Gc.And(L.Known(h, y), L.Stays(L.Lo.code(L.Here.l(h)), L.Here.n(h), y)), s: Saves(h, y)) -> L.Saved(False{}, h, y):
   match s:
-    case (+w, (+e, (+b, (+i, (m, (o, (f, (z, (c, g))))))))):
-      (k, (w, (e, (b, (i, (m, (o, (f, (z, (c, Inl{g}))))))))))
+    case (+w, (+e, (+b, (+i, (m, (o, (f, (z, ((c, _), g))))))))):
+      (k, (w, (e, (b, (i, (m, (o, (f, (z, ((c, Unit{}), Inl{g}))))))))))
 
 def goal(+h: L.Here, +y: Me.St, r: Ready(h, y), s: Saves(h, y)) -> L.Goal(h, y):
   match r:
