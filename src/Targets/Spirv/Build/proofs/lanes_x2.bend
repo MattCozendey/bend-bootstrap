@@ -376,21 +376,22 @@ def Under(c: Maybe<&2, Nat>, +k: Nat) -> Data:
     case None{}:
       Unit
 
-# STAND-IN, lanesorder: in the start of the program, before control has a slice for each lane (Wait.wide is 0, so the module does not change), or for ever, when the host has no pages for that. When it gets them, a Way begins
-def Early(+z: Fixed, +o: Br.Says, +s: Fl.Step, +xs: Bs(), +m: Mm.Buffers) -> Type:
-  {Me.Read(m, 0, G.Wait.wide()) == Some{0} : Maybe<&2, U32>}
-
 def Nonzero(+x: U32) -> Bool:
   Bool.not(U32.is_eq(x, 0))
 
-# before the first call of the turn at s: Solo of lanes_solo.bend, and the same when the host has not answered yet
-def Ahead(said: Bool, +k: Nat, +z: Fixed, +o: Br.Says, +s: Fl.Step, +xs: Bs(), +m: Mm.Buffers) -> Type:
+# the status, and whether the words of a question stay (keep of lanes_boots.bend). Without an answer yet they stay when there is a question
+def Kept.by(said: Bool, +keep: Bool, +v: Mm.Buffers) -> Data:
   match said:
     case True{}:
-      So.Solo(k, Fixed.driver(z), o, Fixed.g(z), s, 0, 1n, xs, m)
+      S.Control.is(v, 0, 0)
     case False{}:
-      Sigma<Mm.Buffers, v => Sigma<S.Cpu, x => Gc.And(Gc.And(S.View.of(m, 0n, Fixed.two(z), v), S.Cpu.saved(x, v)), Gc.And(Gc.And(So.Blank(v, Fixed.two(z)), Ba.Rest(Fixed.g(z), 0, 0, 1n, m)), Gc.And(Br.Kept(Nonzero(Sv.Spirv.control(v, 0)), v), Gc.And(Br.Memory(v), Br.Count.zero(v))))) &
-        So.Way(k, Fixed.driver(z), Fixed.g(z), s, Nonzero(Sv.Spirv.control(v, 0)), o, xs, x, v)>>
+      {keep == Nonzero(Sv.Spirv.control(v, 0)) : Bool}
+
+# before the first call of the turn at s: the premises of Solo of lanes_solo.bend, with Early there in place of Way. Early is a Way, or control has no slices for all lanes. Then the module does not change, and the
+# host may never give them; when it does, a Way begins
+def Ahead(+said: Bool, +k: Nat, +z: Fixed, +o: Br.Says, +s: Fl.Step, +xs: Bs(), +m: Mm.Buffers) -> Type:
+  Sigma<Mm.Buffers, v => Sigma<S.Cpu, x => Sigma<Bool, keep => Gc.And(Gc.And(S.View.of(m, 0n, Fixed.two(z), v), Gc.And(S.Cpu.saved(x, v), Kept.by(said, keep, v))), Gc.And(Gc.And(So.Blank(v, Fixed.two(z)), Ba.Rest(Fixed.g(z), 0, 0, 1n, m)), Gc.And(Br.Kept(keep, v), Gc.And(Br.Memory(v), Br.Count.zero(v))))) &
+    So.Early(k, Fixed.driver(z), Fixed.g(z), s, keep, o, xs, x, v)>>>
 
 # behind a call of the turn at s: the premises of `first` in lanes_first.bend
 def Called(g: N.Prog, +c: Ss.Call, +k: List<&2, Nt.Wd>, +x: S.Space, +m: Mm.Buffers) -> Data:
@@ -404,7 +405,7 @@ def Behind(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +m: Mm.Buffers) -> Type:
       Gc.And(Gc.And(N.Root.limits([S.Lane{0n, x}], N.Prog.layout(g), q, None{}), N.Rested(N.Prog.layout(g), None{}, 0n, 0, x)), Gc.And(Hp.Ex(U32, z => Fi.Fine(m, N.Prog.two(g), z)), Gc.And(Fi.Behind(m, N.Prog.two(g)), Called(g, c, k, x, m))))))>>>
 
 def Middle(+said: Bool, +c: Maybe<&2, Nat>, +z: Fixed, +o: Br.Says, +s: Fl.Step, +xs: Bs(), +m: Mm.Buffers) -> Type:
-  Either<Early(z, o, s, xs, m), Either<(Sigma<Nat, k => Under(c, k) & Ahead(said, k, z, o, s, xs, m)>), ({o == Br.Says.has{} : Br.Says} & Behind(Fixed.g(z), Fixed.x(z), s, m))>>
+  Either<(Sigma<Nat, k => Under(c, k) & Ahead(said, k, z, o, s, xs, m)>), ({o == Br.Says.has{} : Br.Says} & Behind(Fixed.g(z), Fixed.x(z), s, m))>
 
 # THE STATE OF THE FIRST MODULE between two dispatches. said: the host has answered. c: after so many turns the whole rest is done, if it stays here
 def First(+said: Bool, +c: Maybe<&2, Nat>, +o: Br.Says, +z: Fixed, +s: Fl.Step, +xs: Bs(), +qs: Bs(), +bs: Mm.Buffers) -> Type:

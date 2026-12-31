@@ -1,5 +1,5 @@
 X2 AND THE FOUR LAWS OF A PROGRAM WITH LANES. Track link3, 2026-12-31, on wip/lanesbase 2134c3811. B = src/Targets/Spirv/Build/proofs.
-PROVEN: B/lanes_x2_right.bend `right` : Sp.Right(w, p), from the premises below. 30,272 found, 0 refused, 0 unknown, in its own small book (handover/tools/ask2.sh). No whole book was judged here. src/main.bend imports it.
+PROVEN: B/lanes_x2_right.bend `right` : Sp.Right(w, p), from the premises below. 30,274 found, 0 refused, 0 unknown, in its own small book (handover/tools/ask2.sh). No whole book was judged here. src/main.bend imports it.
 WHAT THIS MEANS: the laws of the tracks fit together as they are written there. It does NOT mean that they are true: each premise is a statement, and stand-ins are Unit or 0.
 
 THE FILES, from the leaves up
@@ -30,8 +30,6 @@ THE PREMISES OF right, WITH THEIR OWNERS
   First.law, First.host.law, First.start.law    the first module, also when it stays alone for ever    lanesorder, lanesslice
   Fit.law                  (lanes_x2_laws.bend) with the memory of the law an input that STARTS A TURN has fewer than 2^32 bytes    codec; a fact of numbers
  Stand-ins that are left, all in lanes_x2.bend but the last one. The proofs do not look inside them
-  Early           in First: before control has its slices. It says only that Wait.wide is 0; that a Way begins when the slices come is missing    lanesorder
-                  (First itself has its text: how the rest ends if the module never changes, Rest.one, from the theorem of today; and where the program is: Early, Ahead = Solo, Behind = the premises of `first`)
   Rank, Cap       how many dispatches until the turn is over                                    simrole
   Room            Unit in the end: its clause goes into N.State (lanes_memory.bend First)          codec, lanescells
   Lives           the live words of a session are at most l, and a function asks for at most m   codec
@@ -40,6 +38,10 @@ THE PREMISES OF right, WITH THEIR OWNERS
   Done.steps      the k of Done.law as a function                                               rolecall
   Alone.steps     the dispatches of a run that stays in the first module (lanes_x2_start.bend)    lanesorder
  Limit.law (lanes_x2_right.bend): with the memory of the law there is a limit (Limited)             codec
+
+NOT A STAND-IN ANY MORE: First. Its text says how the rest ends if the module never changes (Rest.one, the theorem of today from that point on) and where the program is: Ahead, with Early of lanes_solo.bend (wip/lanesorder
+ b33469c31, that one file is taken unchanged), or Behind, the premises of `first` of lanes_first.bend.
+ First.start.law: to be joined from `runs` of lanes_session.bend (wip/lanesslice), when that file is in the base. Its premise `valid` is false today for programs with lanes; workroom writes the right one.
 
 MISFITS FOUND ON THE WAY, all told to the owners
  1 lanes_first.bend gave a last dispatch of 0 lanes; X1 needs 1. Repaired by lanesslice (r = 0, w = 1n).
