@@ -222,7 +222,7 @@ def Gives(r: Ro.Run, +as: List<&2, T.Bytes()>, q: T.Bytes(), ns: List<&2, Nat>) 
 
 # the link has the request q of main, to be said
 def Asks.at(+f: R.Fix, +y: R.Fix, +n: U32, +size: Nat, +q: T.Bytes(), +ns: List<&2, Nat>) -> Data:
-  K.P2({L.Link.ask(R.Fix.l0(y)) == Some{L.Body{n, size}} : Maybe<&2, L.Body>}, K.P2({Ne.Body.read(Tr.Tree.get(~T.Bytes(), R.Fix.b(y), n), size) == Some{q} : Body()},
+  K.P2({L.Link.ask(R.Fix.l0(y)) == Some{L.Body{n, size}} : Maybe<&2, L.Body>}, K.P2({Ro.Bytes.exact(Tr.Tree.get(~T.Bytes(), R.Fix.b(y), n), size) == Some{q} : Body()},
     K.P2(Gives(R.Fix.r(f), W.asked(R.Fix.t(f)), q, ns), K.P2({W.asked(R.Fix.t(y)) == List.append(&2, T.Bytes(), W.asked(R.Fix.t(f)), [q]) : List<&2, T.Bytes()>}, K.P2(So(R.Fix.main(f)), {W.wait(R.Fix.t(y)) == Ro.Wait.response{} : Ro.Wait})))))
 
 def Closed(x: Ro.Last, +f: R.Fix, +y: R.Fix) -> Type:
