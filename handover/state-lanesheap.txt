@@ -31,7 +31,7 @@ STATE 2026-12-31, THE PARTS OF LANE.LAW (M = src/Targets/Spirv/Machine/proofs, B
      no more frames than the memory has words, so the count fits); B/lanes_learned (the memory with the entries); B/lanes_learn_cut (the turns ended first: 24 blank words); B/lanes_learn_top (Learn.end with Top).
      M/pass_slice.bend `lifted`: a late pass (Learn or Park) that is proven on the view of a lane is the pass on its slice.
 OPEN, in this order
- 1. Turn.law(Deed.learns{}): a) the turn that begins the walk, as a whole pass on the slice: Before.learns.law of wip/workroom is about G.Before; b) `learned` on the slice, pass by pass; c) THE JUMP COMES AGAIN, in the next pass. It always
+ 1. Turn.law(Deed.learns{}): a) and b) ARE DONE: B/lanes_learn_begins `begins`, B/lanes_learn_turn `turn` (the whole Group.turn that begins the walk), B/lanes_learns_slice `passes`, `all`, and B/lanes_learns_pass `learns` (3183 found, 0 refused): from the head of that turn to Tracks, all as passes of the slice; c) THE JUMP COMES AGAIN, in the next pass. It always
     does, also with no turn left: Group.turn does a turn and then sets Run to 0. So the law ends behind this jump, at the start of the next call d. There the state can say it: N.Lane.goes says what the lane noted since its call, and the frames
     that Learn found were there before the call. In the middle, between walk and jump, no Saved holds. For c the lemma about a jump has to begin at J.Tracks in the memory as it is now, and not at Works.
  2. Park as one law with Park.look: packet has Look.law (B/lanes_park.bend). Its Has.all of Back.law is the first premise of `home` (Returning). Then Back.law and Turn.law(Deed.parks{}) of B/lanes_lane.bend.
