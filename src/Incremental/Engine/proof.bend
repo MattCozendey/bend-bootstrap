@@ -42,6 +42,8 @@ import ./proofs/turn_homes.bend as Homes
 import ./proofs/all_homes.bend as New
 import ./proofs/all_laws.bend as All
 import ../../Targets/Wasm/Build/impl.bend as Bui
+import ../../Targets/Wasm/tuning.bend as Tune
+import ../../Targets/Wasm/Link/impl.bend as Lk
 
 # The start of a session
 # ----------------------
@@ -55,7 +57,7 @@ def seed.fuel(+n: Nat, +rt: Ob.Obj) -> {Op.Seed.fuel(Ob.Obj, Op.Seed{n, rt}) == 
   {==}
 
 # the engine has no defs, and the host has nothing
-def start.module(+xs: Ls.Steps(), +n: Nat, +rt: Ob.Obj) -> {Ls.Module(xs, Op.run(Nil{}, Op.Seed{n, rt}), Tn.Turns.pieces(Nil{}, Nil{})) == Sp.Session.module(Sp.Session.steps(xs, Sp.Session{En.Engine.open(rt, n), Nil{}})) : Se.Bytes()}:
+def start.module(+xs: Ls.Steps(), +n: Nat, +rt: Ob.Obj) -> {Ls.Module(xs, Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, Op.Seed{n, rt}), Tn.Turns.pieces(Nil{}, Nil{})) == Sp.Session.module(Sp.Session.steps(xs, Sp.Session{En.Engine.open(rt, n), Nil{}})) : Se.Bytes()}:
   {==}
 
 def as.list(-a: Se.Bytes(), -b: Se.Bytes(), h: {a == b : Se.Bytes()}) -> {a == b : List<&2, Word(8n)>}:
@@ -64,8 +66,8 @@ def as.list(-a: Se.Bytes(), -b: Se.Bytes(), h: {a == b : Se.Bytes()}) -> {a == b
 # FACT: the law, for any runtime that fits into a module
 def fresh.good(+rt: Ob.Obj, +n: Nat, +xs: Ls.Steps(), +ds: List<&2, Bk.Def>, +same: Sp.Books.same(ds, Sp.Book.steps(xs, Nil{})), +room: Lc.Room(Op.Seed{n, rt})) -> {Sp.Session.module(Sp.Session.steps(xs, Sp.Session{En.Engine.open(rt, n), Nil{}})) == Bui.Book.build(rt, n, ds) : Se.Bytes()}:
   %start.module(xs, n, rt) : {_ == Bui.Book.build(rt, n, ds) : Se.Bytes()}
-  %seed.runtime(n, rt) : {Ls.Module(xs, Op.run(Nil{}, Op.Seed{n, rt}), Tn.Turns.pieces(Nil{}, Nil{})) == Bui.Book.build(_, n, ds) : Se.Bytes()}
-  %seed.fuel(n, rt) : {Ls.Module(xs, Op.run(Nil{}, Op.Seed{n, rt}), Tn.Turns.pieces(Nil{}, Nil{})) == Bui.Book.build(Op.Seed.runtime(Ob.Obj, Op.Seed{n, rt}), _, ds) : Se.Bytes()}
+  %seed.runtime(n, rt) : {Ls.Module(xs, Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, Op.Seed{n, rt}), Tn.Turns.pieces(Nil{}, Nil{})) == Bui.Book.build(_, n, ds) : Se.Bytes()}
+  %seed.fuel(n, rt) : {Ls.Module(xs, Op.run(~Tune.limits(), ~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Link.none, Nil{}, Op.Seed{n, rt}), Tn.Turns.pieces(Nil{}, Nil{})) == Bui.Book.build(Op.Seed.runtime(Ob.Obj, Op.Seed{n, rt}), _, ds) : Se.Bytes()}
   Ls.steps.good(xs, Op.Seed{n, rt}, Nil{}, ds, Nil{}, Nil{}, room, same, {==})
 
 def incremental() -> G.Incremental(~Wa.After, ~Wa.Fresh, ~Wa.Same):

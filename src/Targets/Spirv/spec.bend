@@ -66,3 +66,8 @@ law the_log_is_the_truth:
 # LAW: a client that asks often enough gets a last part
 law a_module_has_a_last_part:
   G.Client.finishes(~E.Live)
+
+# LAW, an untouched group is not optimized again: when no request touches a group of defs that use no
+# others, no side of it that the program had is among those that the next compile made
+law an_untouched_group_is_not_optimized_again:
+  G.Server.reuses(~Tune.limits(), ~E.Has, ~E.Live)

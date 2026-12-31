@@ -14,6 +14,7 @@ import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/program.bend as Pr
 import ../Link/impl.bend as Lk
 import ../Link/spec.bend as Ls
+import ../Link/proofs/coded.bend as Cdd
 import ../Build/impl.bend as Sb
 import ../Build/program.bend as Spb
 import ../Build/proofs/walk_prog.bend as Wp
@@ -22,17 +23,18 @@ import ../../shared/proofs/build.bend as Sbu
 # Cases
 # -----
 
-# P holds of any compiled program of the book ds (either fuel n with Locals.few, or fuel 0 with Locals.most)
+# P holds of any program w that is the compiled program v of the book ds, or v moved by an edit (either fuel n with Locals.few, or fuel 0 with Locals.most)
 def Progs(+ds: List<&2, Bk.Def>, -P: Sbu.Bytes() -> Type) -> Type:
-  @+n: Nat -> @+hs: List<&2, Nt.Home> -> @+hs.ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs) -> @+most: U32 -> @+w: Sbu.Bytes() ->
-    @+made: {Ls.Source.bytes(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>} ->
+  @+n: Nat -> @+hs: List<&2, Nt.Home> -> @+hs.ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs) -> @+most: U32 -> @+v: Sbu.Bytes() ->
+    @+made: {Ls.Source.bytes(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs)), most) == Some{v} : Maybe<&2, List<&2, Word(8n)>>} ->
+    @+w: Sbu.Bytes() -> @+coded: Cdd.Coded(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs)), w) ->
     @lim: ({most == Sb.Locals.few() : U32} | {n == 0n : Nat}) ->
     P(w)
 
 def with.homes(+ds: List<&2, Bk.Def>, -P: Sbu.Bytes() -> Type, +n: Nat, +most: U32, +w: Sbu.Bytes(),
   lim: {most == Sb.Locals.few() : U32} | {n == 0n : Nat}, h: Spb.Program.of(n, ds, most, w), progs: Progs(ds, P)) -> P(w):
   (+hs, (+a, +b)) = h
-  progs(n, hs, a, most, w, b, lim)
+  progs(n, hs, a, most, w, b, w, Cdd.fresh(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Pr.Book.prog(~Tune.limits(), n, ds, hs)), most, w, b), lim)
 
 def book.all(+ds: List<&2, Bk.Def>, -P: Sbu.Bytes() -> Type, +n: Nat, -q: Sbu.Bytes(), progs: Progs(ds, P),
   quick: @no: {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), Sb.Locals.most()) == None{} : Maybe<&2, List<&2, Word(8n)>>} -> P(q)) ->

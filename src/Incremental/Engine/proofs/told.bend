@@ -8,11 +8,7 @@
 import Base
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Targets/Wasm/Object/impl.bend as Ob
-import ../../../Targets/Wasm/Link/impl.bend as Lk
-import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Shared/proofs/kit.bend as K
-import ../impl.bend as En
 import ../core.bend as Co
 import ../../../Targets/shared/backend.bend as Be
 import ../../../Targets/shared/parts.bend as Pt
@@ -25,25 +21,25 @@ import ../../../Targets/shared/proofs/turns.bend as Tu
 # rt: the runtime that the engine was opened with
 
 # what the linker makes of the turn t after the turns us
-def Out(t: Tu.Turn<Ob.Obj, Ob.Obj>, us: Tu.Turns(Ob.Obj, Ob.Obj), rt: Ob.Obj) -> Be.LinkOut<Lk.Linked, Lk.Patch>:
-  Tu.Turns.out(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~En.Link.none, ~En.Link.step, t, us, rt)
+def Out(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~emp: R -> L, ~lnk: L -> R -> List<&2, Be.Edit<O>> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>, t: Tu.Turn<R, O>, us: Tu.Turns(R, O), rt: R) -> Be.LinkOut<L, P>:
+  Tu.Turns.out(~R, ~O, ~L, ~P, ~emp, ~lnk, t, us, rt)
 
-def Linked(ts: Tu.Turns(Ob.Obj, Ob.Obj), rt: Ob.Obj) -> Lk.Linked:
-  Tu.Turns.linked(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~En.Link.none, ~En.Link.step, ts, rt)
+def Linked(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~emp: R -> L, ~lnk: L -> R -> List<&2, Be.Edit<O>> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>, ts: Tu.Turns(R, O), rt: R) -> L:
+  Tu.Turns.linked(~R, ~O, ~L, ~P, ~emp, ~lnk, ts, rt)
 
-def Asked(+t: Tu.Turn<Ob.Obj, Ob.Obj>, us: Tu.Turns(Ob.Obj, Ob.Obj), +rt: Ob.Obj) -> Data:
-  Tu.Asked(~Ob.Obj, ~Ob.Obj, ~Ob.Obj.of, ~Lk.Runtime.with, t, us, rt)
+def Asked(~R: Data, ~O: Data, ~mk: List<&2, Nt.Fun> -> O, ~str: R -> List<&2, Nt.Fun> -> R, +t: Tu.Turn<R, O>, us: Tu.Turns(R, O), +rt: R) -> Data:
+  Tu.Asked(~R, ~O, ~mk, ~str, t, us, rt)
 
-def Right(ts: Tu.Turns(Ob.Obj, Ob.Obj), +rt: Ob.Obj) -> Data:
-  Tu.Right(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Ob.Obj.of, ~Lk.Runtime.with, ~En.Link.none, ~En.Link.step, ts, rt)
+def Right(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~mk: List<&2, Nt.Fun> -> O, ~str: R -> List<&2, Nt.Fun> -> R, ~emp: R -> L, ~lnk: L -> R -> List<&2, Be.Edit<O>> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>, ts: Tu.Turns(R, O), +rt: R) -> Data:
+  Tu.Right(~R, ~O, ~L, ~P, ~mk, ~str, ~emp, ~lnk, ts, rt)
 
 # the homes that the turns us ask to look at again
-def Odd(us: Tu.Turns(Ob.Obj, Ob.Obj), rt: Ob.Obj) -> List<&2, Nt.Home>:
+def Odd(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~emp: R -> L, ~lnk: L -> R -> List<&2, Be.Edit<O>> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>, us: Tu.Turns(R, O), rt: R) -> List<&2, Nt.Home>:
   match us:
     case Nil{}:
       Nil{}
     case Con{u, rest}:
-      Tu.Out.odd(Lk.Linked, Lk.Patch, Out(u, rest, rt))
+      Tu.Out.odd(L, P, Out(~R, ~O, ~L, ~P, ~emp, ~lnk, u, rest, rt))
 
 # Users
 # -----
@@ -57,25 +53,25 @@ def Uses(hs: List<&2, Nt.Home>, +k: List<&2, Word(8n)>, +us: Tu.Users()) -> Data
       K.P2({Co.Names.has(Co.Home.users(i, us), k) == True{} : Bool}, Uses(rest, k, us))
 
 # each home is among the users of the homes that its object names
-def Used(g: G.Reg(Ob.Obj), +us: Tu.Users()) -> Data:
+def Used(~O: Data, ~hom: O -> List<&2, Nt.Home>, g: G.Reg(O), +us: Tu.Users()) -> Data:
   match g:
     case Nil{}:
       Unit
     case Con{Pt.Part{h, o}, rest}:
-      K.P2(Uses(Bui.Obj.homes(o), Be.Home.name(h), us), Used(rest, us))
+      K.P2(Uses(hom(o), Be.Home.name(h), us), Used(~O, ~hom, rest, us))
 
 # the users that the turn t gives. The first turn needs none
-def Known(+t: Tu.Turn<Ob.Obj, Ob.Obj>, us: Tu.Turns(Ob.Obj, Ob.Obj)) -> Data:
+def Known(~R: Data, ~O: Data, ~hom: O -> List<&2, Nt.Home>, +t: Tu.Turn<R, O>, us: Tu.Turns(R, O)) -> Data:
   match us:
     case Nil{}:
       Unit
     case Con{u, rest}:
-      Used(Tu.Turns.homes(Ob.Obj, Ob.Obj, Con{t, Con{u, rest}}), Tu.Turn.users(Ob.Obj, Ob.Obj, t))
+      Used(~O, ~hom, Tu.Turns.homes(R, O, Con{t, Con{u, rest}}), Tu.Turn.users(R, O, t))
 
 # each turn hands on what the one before asked for, and knows the users
-def Told(ts: Tu.Turns(Ob.Obj, Ob.Obj), +rt: Ob.Obj) -> Data:
+def Told(~R: Data, ~O: Data, ~L: Data, ~P: Data, ~hom: O -> List<&2, Nt.Home>, ~emp: R -> L, ~lnk: L -> R -> List<&2, Be.Edit<O>> -> Nm.Trie<List<&2, List<&2, Word(8n)>>> -> List<&2, Nt.Home> -> Be.LinkOut<L, P>, ts: Tu.Turns(R, O), +rt: R) -> Data:
   match ts:
     case Nil{}:
       Unit
     case Con{+t, +us}:
-      K.P2({Tu.Turn.odd(Ob.Obj, Ob.Obj, t) == Odd(us, rt) : List<&2, Nt.Home>}, K.P2(Known(t, us), Told(us, rt)))
+      K.P2({Tu.Turn.odd(R, O, t) == Odd(~R, ~O, ~L, ~P, ~emp, ~lnk, us, rt) : List<&2, Nt.Home>}, K.P2(Known(~R, ~O, ~hom, t, us), Told(~R, ~O, ~L, ~P, ~hom, ~emp, ~lnk, us, rt)))
