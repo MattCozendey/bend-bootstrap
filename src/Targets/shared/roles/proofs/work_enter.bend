@@ -92,7 +92,7 @@ def Entered(+r: Sa.Role, +t: Ro.Talk, +us: Wd.Us(), +k: U32, +o: Pa.Offer, +i: N
     Gc.And(Left(b, n, m), Gc.And(Ss.Here.room(h, m0), Sa.Work.runs(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h))))))))
 
 def Enters(+r: Sa.Role, +t: Ro.Talk, +us: Wd.Us(), +k: U32, +o: Pa.Offer, +i: Nat, +c: Ss.Call, +ds: Wd.Calls(), +vs: Wd.Vals(), +qs: Th.Nexts(), +m0: Nat, +c0: Nt.Ins, +b: Nat, +n: Nat, +e: Nt.Res) -> Data:
-  Either<&2, &2, St.Work.next(r, t, us, St.Runs.near(qs, i), b, n, e), Entered(r, t, us, k, o, i, c, ds, vs, qs, m0, c0, b, n, e)>
+  Either<&2, &2, Br.Short(r, t, us, St.Runs.near(qs, i), b, n, e), Entered(r, t, us, k, o, i, c, ds, vs, qs, m0, c0, b, n, e)>
 
 def one.less(+p: Nat) -> St.Fuel(1n, 1n+p, p):
   (K.lt.next(p), K.le.refl(1n+p))
@@ -102,7 +102,7 @@ def asked(+r: Sa.Role, +fine: Fine(r), +t: Ro.Talk, +us: Wd.Us(), +k: U32, +o: P
   +b: Nat, +p: Nat, +e: Nt.Res, h: Br.Asked(r, t, us, k, o, i, c, ds, vs, qs, m0, b, p, e)) -> Enters(r, t, us, k, o, i, c, ds, vs, qs, m0, c0, 1n+b, 1n+p, e):
   match h:
     case Inl{w}:
-      Inl{Wd.later(r, t, us, St.Runs.near(qs, i), 1n, b, 1n+p, p, e, one.less(p), w)}
+      Inl{Br.short.later(r, t, us, St.Runs.near(qs, i), 1n, b, 1n+p, p, e, one.less(p), w)}
     case Inr{Tuple{+ws, Tuple{+h2, Tuple{+m, Tuple{+q, Tuple{+fu, Tuple{+ro, +w}}}}}}}:
       Inr{(Br.Named(c), (ws, (h2, (m, (Equal.trans(Nt.Res, e, Ss.Go.run(m, Br.Named(c), ws, Ss.Here.state(h2), Me.Role.funs(r)), Nt.Ins.run(m, c0, ws, Ss.Here.state(h2), Me.Role.funs(r)), q, runs.code(r, fine, t, us, k, o, i, c, ds, vs, qs, Br.Named(c), ws, h2, w, m0, small, c0, found, m, ro)),
         (Inr{Wd.fuel.on(1n, b, 1n+p, p, m, one.less(p), fu)}, (ro, w)))))))}
