@@ -1,7 +1,7 @@
 # A call of a lane goes on by Flow: the statements
 # ================================================
 #
-# UNFINISHED: definitions and statements only. N.Lane.goes says of a lane that it was at the call c, j turns ago. What a lane comes to next stands on two laws, and neither has a proof or an owner yet.
+# N.Lane.goes says of a lane that it was at the call c, j turns ago. What a lane comes to next stands on two laws. Block.law is proven in lane_law.bend; Turns.law is UNFINISHED: the statement only.
 #   Block.law   the function of the call runs in Native, in the memory of a lane, up to the next call d, as Flow does. The law `block` of ../../../../Compiler/Select/proofs/sim_spec.bend says this
 #               for a memory with the places of Rt.Layout and no shown cell. A lane has places of its own, cells that are shown, frames that it watches, and the collector of
 #               ../../../../Compiler/Runtime/lanes.bend
@@ -163,7 +163,7 @@ def Where.fine(p: Where, +zs: Gc.Tree) -> Data:
     case Where{_, _, _, _, +k, +far}:
       Gc.And(Gc.Le(k, 24n), Gc.And(Far.small(far), Gc.And(Gc.Le(Gc.Tree.count(zs), 958n), Ak.Pure(zs))))
 
-# LAW, open: as the law `round` of ../../../../Compiler/Select/proofs/sim_round.bend, for a lane: each call but the last one of a turn runs until the next one, or stops, as Flow does. b: the steps that are enough.
+# LAW, proven in lane_law.bend: as the law `round` of ../../../../Compiler/Select/proofs/sim_round.bend, for a lane: each call but the last one of a turn runs until the next one, or stops, as Flow does. b: the steps that are enough.
 # Nothing is asked of the answers of the engine in h: the next call is for these answers
 def Block.law() -> Type:
   @+x: Ss.Fix -> @+p: Where -> @+h: Ss.Here -> @+zs: Gc.Tree -> @+c: Ss.Call -> @+ws: Words() -> @+o: Ss.Go -> @+n: Nat -> @+b: Nat -> Ss.Fix.fine(x) -> Fix.lanes(x) -> Where.fine(p, zs) -> Ss.T(Rd.Call.goes(c)) -> {Ss.Call.is_good(c) == True{} : Bool} ->
