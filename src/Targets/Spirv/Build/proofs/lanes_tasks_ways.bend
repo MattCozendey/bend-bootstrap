@@ -13,7 +13,7 @@ import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/sim_path.bend as P
 import ../../../../Compiler/Select/proofs/lanes_flag.bend as Fg
-import ./lanes_tasks.bend as S
+import ./lanes_state.bend as T
 
 def Code.of(s: Fl.State) -> Fl.Code:
   match s:
@@ -26,7 +26,7 @@ def Start(r: Nc.Beside, fs: P.Fs()) -> Fl.State:
     case Nc.Beside{c, e, _, g, _, js}:
       Fl.State{c, e, Con{g, P.On(js, fs)}}
 
-def start.go(r: Nc.Beside, +fs: P.Fs()) -> {S.Beside.go(r, fs) == Fl.Step.next{Start(r, fs)} : Fl.Step}:
+def start.go(r: Nc.Beside, +fs: P.Fs()) -> {T.Beside.go(r, fs) == Fl.Step.next{Start(r, fs)} : Fl.Step}:
   match r:
     case Nc.Beside{_, _, _, _, _, _}:
       {==}

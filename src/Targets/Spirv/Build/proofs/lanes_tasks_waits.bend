@@ -27,45 +27,45 @@ import ./lanes_tasks_steps.bend as G
 # The entries, with what they hold
 # --------------------------------
 
-def entry.keep(e: T.Entry, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, h: S.Entry.fine(bs, s, p, e)) -> S.Entry.fine(bs, s, p, e) & E.Entry.is_low(S.Point.stay(p), e):
+def entry.keep(e: T.Entry, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, h: T.Entry.fine(bs, s, p, e)) -> T.Entry.fine(bs, s, p, e) & E.Entry.is_low(T.Point.stay(p), e):
   match e:
     case T.Entry{+i, +o, T.Phase.self{+r}, +fs}:
       (a, (b, (c, (d, f)))) = h
-      +g = {B.on.over(S.Point.stay(p), Nc.Beside.frames(r, fs), f) : P.Over(S.Point.stay(p), Nc.Beside.frames(r, fs))}
-      ((a, (b, (c, (d, B.over.on(S.Point.stay(p), Nc.Beside.frames(r, fs), g))))), g)
+      +g = {B.on.over(T.Point.stay(p), Nc.Beside.frames(r, fs), f) : P.Over(T.Point.stay(p), Nc.Beside.frames(r, fs))}
+      ((a, (b, (c, (d, B.over.on(T.Point.stay(p), Nc.Beside.frames(r, fs), g))))), g)
     case T.Entry{+i, +o, T.Phase.open{}, +fs}:
       (a, f) = h
-      +g = {B.on.over(S.Point.stay(p), Con{T.Offer.frame(o), fs}, f) : P.Over(S.Point.stay(p), Con{T.Offer.frame(o), fs})}
-      ((a, B.over.on(S.Point.stay(p), Con{T.Offer.frame(o), fs}, g)), g)
+      +g = {B.on.over(T.Point.stay(p), Con{T.Offer.frame(o), fs}, f) : P.Over(T.Point.stay(p), Con{T.Offer.frame(o), fs})}
+      ((a, B.over.on(T.Point.stay(p), Con{T.Offer.frame(o), fs}, g)), g)
     case T.Entry{+i, +o, T.Phase.given{}, +fs}:
       (a, f) = h
-      +g = {B.on.over(S.Point.stay(p), Con{T.Offer.frame(o), fs}, f) : P.Over(S.Point.stay(p), Con{T.Offer.frame(o), fs})}
-      ((a, B.over.on(S.Point.stay(p), Con{T.Offer.frame(o), fs}, g)), g)
+      +g = {B.on.over(T.Point.stay(p), Con{T.Offer.frame(o), fs}, f) : P.Over(T.Point.stay(p), Con{T.Offer.frame(o), fs})}
+      ((a, B.over.on(T.Point.stay(p), Con{T.Offer.frame(o), fs}, g)), g)
     case T.Entry.closed{+f, +fs}:
-      +g = {B.on.over(S.Point.stay(p), Con{f, fs}, h) : P.Over(S.Point.stay(p), Con{f, fs})}
-      (B.over.on(S.Point.stay(p), Con{f, fs}, g), g)
+      +g = {B.on.over(T.Point.stay(p), Con{f, fs}, h) : P.Over(T.Point.stay(p), Con{f, fs})}
+      (B.over.on(T.Point.stay(p), Con{f, fs}, g), g)
 
 def Kept(+n: Nat, +fs: P.Fs(), +es: List<&2, T.Entry>, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +e: T.Entry) -> Type:
-  E.Below(n, fs, es) & S.Entries.fine(es, bs, s, p, n) & S.Entry.fine(bs, s, p, e)
+  E.Below(n, fs, es) & T.Entries.fine(es, bs, s, p, n) & T.Entry.fine(bs, s, p, e)
 
-def kept.nil(+n: Nat, +f: Fl.Frame, +fs: P.Fs(), +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +e: T.Entry, +q: {S.Point.stay(p) == Con{f, fs} : P.Fs()}, +a: Gc.Le(n, E.Len(T.Entry.under(e))), k: S.Entry.fine(bs, s, p, e) & E.Entry.is_low(S.Point.stay(p), e)) -> Kept(n, fs, Nil{}, bs, s, p, e):
+def kept.nil(+n: Nat, +f: Fl.Frame, +fs: P.Fs(), +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +e: T.Entry, +q: {T.Point.stay(p) == Con{f, fs} : P.Fs()}, +a: Gc.Le(n, E.Len(T.Entry.under(e))), k: T.Entry.fine(bs, s, p, e) & E.Entry.is_low(T.Point.stay(p), e)) -> Kept(n, fs, Nil{}, bs, s, p, e):
   (b, +l) = k
-  ((K.le.trans(n, E.Len(T.Entry.under(e)), E.Len(fs), a, E.le.down(E.Len(T.Entry.under(e)), E.Len(fs), K.le.trans(1n+E.Len(T.Entry.under(e)), S.Entry.depth(e), 1n+E.Len(fs), E.under.depth(e), E.depth.fits(e, Con{f, fs}, (%q : E.Entry.is_low(_, e); l))))), Unit{}), (Unit{}, b))
+  ((K.le.trans(n, E.Len(T.Entry.under(e)), E.Len(fs), a, E.le.down(E.Len(T.Entry.under(e)), E.Len(fs), K.le.trans(1n+E.Len(T.Entry.under(e)), T.Entry.depth(e), 1n+E.Len(fs), E.under.depth(e), E.depth.fits(e, Con{f, fs}, (%q : E.Entry.is_low(_, e); l))))), Unit{}), (Unit{}, b))
 
-def kept.con(+n: Nat, +f: Fl.Frame, +fs: P.Fs(), +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +e: T.Entry, +x: T.Entry, +rest: List<&2, T.Entry>, +q: {S.Point.stay(p) == Con{f, fs} : P.Fs()}, +a: Gc.Le(n, E.Len(T.Entry.under(x))),
-  k: S.Entry.fine(bs, s, p, x) & E.Entry.is_low(S.Point.stay(p), x), ih: Kept(S.Entry.depth(x), fs, rest, bs, s, p, e)) -> Kept(n, fs, Con{x, rest}, bs, s, p, e):
+def kept.con(+n: Nat, +f: Fl.Frame, +fs: P.Fs(), +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +e: T.Entry, +x: T.Entry, +rest: List<&2, T.Entry>, +q: {T.Point.stay(p) == Con{f, fs} : P.Fs()}, +a: Gc.Le(n, E.Len(T.Entry.under(x))),
+  k: T.Entry.fine(bs, s, p, x) & E.Entry.is_low(T.Point.stay(p), x), ih: Kept(T.Entry.depth(x), fs, rest, bs, s, p, e)) -> Kept(n, fs, Con{x, rest}, bs, s, p, e):
   (b, +l) = k
   (c, (d, g)) = ih
   (E.below.con(n, f, fs, x, rest, a, (%q : E.Entry.is_low(_, x); l), c), ((a, (b, d)), g))
 
-def kept(es: List<&2, T.Entry>, +n: Nat, +f: Fl.Frame, +fs: P.Fs(), +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +e: T.Entry, +q: {S.Point.stay(p) == Con{f, fs} : P.Fs()}, h: S.Entries.fine(List.append(&2, T.Entry, es, [e]), bs, s, p, n)) -> Kept(n, fs, es, bs, s, p, e):
+def kept(es: List<&2, T.Entry>, +n: Nat, +f: Fl.Frame, +fs: P.Fs(), +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +e: T.Entry, +q: {T.Point.stay(p) == Con{f, fs} : P.Fs()}, h: T.Entries.fine(List.append(&2, T.Entry, es, [e]), bs, s, p, n)) -> Kept(n, fs, es, bs, s, p, e):
   match es:
     case Nil{}:
       (a, (b, _)) = h
       kept.nil(n, f, fs, bs, s, p, e, q, a, entry.keep(e, bs, s, p, b))
     case Con{+x, +rest}:
       (a, (b, c)) = h
-      kept.con(n, f, fs, bs, s, p, e, x, rest, q, a, entry.keep(x, bs, s, p, b), kept(rest, S.Entry.depth(x), f, fs, bs, s, p, e, q, c))
+      kept.con(n, f, fs, bs, s, p, e, x, rest, q, a, entry.keep(x, bs, s, p, b), kept(rest, T.Entry.depth(x), f, fs, bs, s, p, e, q, c))
 
 # The way from the frame of the offer to the call beside
 # ------------------------------------------------------
@@ -124,12 +124,12 @@ def ret.zero(f: Fl.Frame, +n: Nat, +bs: P.Bls(), +x: Fl.Val, +fs: P.Fs(), +t: Fl
 
 # the start of the call c, and the way from there to the call beside r
 def Way(+bs: P.Bls(), +c: Ss.Call, +r: Nc.Beside, +fs: P.Fs()) -> Data:
-  Gc.And(Ss.Above(0n, bs, Ss.Call.step(bs, c), fs), E.Up(bs, Ss.Call.step(bs, c), S.Beside.go(r, fs), fs))
+  Gc.And(Ss.Above(0n, bs, Ss.Call.step(bs, c), fs), E.Up(bs, Ss.Call.step(bs, c), T.Beside.go(r, fs), fs))
 
 def way.with(+bs: P.Bls(), +f: Fl.Frame, +x: Fl.Val, +r: Nc.Beside, +fs: P.Fs(), w: W.Way(bs, Fl.Step.ret(bs, x, Con{f, fs}), W.Start(r, fs))) -> Way(bs, Ss.Give.call(x, Con{f, fs}), r, fs):
   (+n, +g) = w
-  %Equal.sym(Fl.Step, Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), Fl.Step.ret(bs, x, Con{f, fs}), C.give.step(bs, x, Con{f, fs})) : Gc.And(Ss.Above(0n, bs, _, fs), E.Up(bs, _, S.Beside.go(r, fs), fs))
-  %Equal.sym(Fl.Step, S.Beside.go(r, fs), Fl.Step.next{W.Start(r, fs)}, W.start.go(r, fs)) : Gc.And(Ss.Above(0n, bs, Fl.Step.ret(bs, x, Con{f, fs}), fs), E.Up(bs, Fl.Step.ret(bs, x, Con{f, fs}), _, fs))
+  %Equal.sym(Fl.Step, Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), Fl.Step.ret(bs, x, Con{f, fs}), C.give.step(bs, x, Con{f, fs})) : Gc.And(Ss.Above(0n, bs, _, fs), E.Up(bs, _, T.Beside.go(r, fs), fs))
+  %Equal.sym(Fl.Step, T.Beside.go(r, fs), Fl.Step.next{W.Start(r, fs)}, W.start.go(r, fs)) : Gc.And(Ss.Above(0n, bs, Fl.Step.ret(bs, x, Con{f, fs}), fs), E.Up(bs, Fl.Step.ret(bs, x, Con{f, fs}), _, fs))
   (ret.zero(f, n, bs, x, fs, W.Start(r, fs), g), goes.up(n, bs, Fl.Step.ret(bs, x, Con{f, fs}), W.Start(r, fs), fs, g, ret.zero(f, n, bs, x, fs, W.Start(r, fs), g)))
 
 def way(+k: Nat, +bs: P.Bls(), +f: Fl.Frame, +x: Fl.Val, +r: Nc.Beside, +fs: P.Fs(), +at: {Nc.Frame.beside(k, bs, [0n], f, x) == Some{r} : W.MB()}) -> Way(bs, Ss.Give.call(x, Con{f, fs}), r, fs):
@@ -178,14 +178,14 @@ def not.enter(-X: Type, +o: T.Offer, +gs: P.Fs(), +f: Fl.Frame, +fs: P.Fs(), +x:
   +t = {Equal.cong(P.Fs(), P.Fs(), z => Lp.rest(z), Con{f, fs}, Con{T.Offer.frame(o), gs}, e) : {fs == gs : P.Fs()}}
   E.no.longer(X, E.Len(gs), K.le.trans(1n+E.Len(gs), E.Len(Nc.Beside.frames(T.Offer.beside(o), gs)), E.Len(gs), E.beside.len(T.Offer.beside(o), gs), (%t : Gc.Le(E.Len(Nc.Beside.frames(T.Offer.beside(o), gs)), E.Len(_)); n)))
 
-def own.waits.with(+bs: P.Bls(), +o: T.Offer, +gs: P.Fs(), +f: Fl.Frame, +fs: P.Fs(), +x: Fl.Val, +id: Nat, +o1: T.Offer, +r: Nc.Beside, a: T.Offer.fine(bs, o), c: S.Comes.above(bs, S.Beside.go(T.Offer.beside(o), gs), Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), Nc.Beside.frames(T.Offer.beside(o), gs)),
+def own.waits.with(+bs: P.Bls(), +o: T.Offer, +gs: P.Fs(), +f: Fl.Frame, +fs: P.Fs(), +x: Fl.Val, +id: Nat, +o1: T.Offer, +r: Nc.Beside, a: T.Offer.fine(bs, o), c: T.Comes.above(bs, T.Beside.go(T.Offer.beside(o), gs), Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), Nc.Beside.frames(T.Offer.beside(o), gs)),
   w: Way(bs, Ss.Give.call(x, Con{f, fs}), r, fs), +v: P.Over(fs, Nc.Beside.frames(T.Offer.beside(o), gs))) -> G.OwnIn(bs, o, gs, T.Point.waits{id, o1, r, fs}):
   (z, u) = w
-  (a, Inr{(E.self.on(bs, S.Beside.go(T.Offer.beside(o), gs), Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), S.Beside.go(r, fs), Nc.Beside.frames(T.Offer.beside(o), gs), c, E.zero.down(bs, Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), fs, Nc.Beside.frames(T.Offer.beside(o), gs), z, v),
-    E.up.down(bs, Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), S.Beside.go(r, fs), fs, Nc.Beside.frames(T.Offer.beside(o), gs), u, v)), B.over.on(fs, Nc.Beside.frames(T.Offer.beside(o), gs), v))})
+  (a, Inr{(E.self.on(bs, T.Beside.go(T.Offer.beside(o), gs), Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), T.Beside.go(r, fs), Nc.Beside.frames(T.Offer.beside(o), gs), c, E.zero.down(bs, Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), fs, Nc.Beside.frames(T.Offer.beside(o), gs), z, v),
+    E.up.down(bs, Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), T.Beside.go(r, fs), fs, Nc.Beside.frames(T.Offer.beside(o), gs), u, v)), B.over.on(fs, Nc.Beside.frames(T.Offer.beside(o), gs), v))})
 
 def own.waits.if(+bs: P.Bls(), +o: T.Offer, +gs: P.Fs(), +f: Fl.Frame, +fs: P.Fs(), +x: Fl.Val, +id: Nat, +o1: T.Offer, +r: Nc.Beside, a: T.Offer.fine(bs, o), +n: Gc.Le(E.Len(Nc.Beside.frames(T.Offer.beside(o), gs)), E.Len(fs)), +w: Way(bs, Ss.Give.call(x, Con{f, fs}), r, fs),
-  e: Either<{T.Point.call{Ss.Give.call(x, Con{f, fs})} == T.Point.call{T.Offer.enter(o, gs)} : T.Point}, S.Comes.above(bs, S.Beside.go(T.Offer.beside(o), gs), Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), Nc.Beside.frames(T.Offer.beside(o), gs)) &
+  e: Either<{T.Point.call{Ss.Give.call(x, Con{f, fs})} == T.Point.call{T.Offer.enter(o, gs)} : T.Point}, T.Comes.above(bs, T.Beside.go(T.Offer.beside(o), gs), Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), Nc.Beside.frames(T.Offer.beside(o), gs)) &
     T.On(T.Call.frames(Ss.Give.call(x, Con{f, fs})), Nc.Beside.frames(T.Offer.beside(o), gs))>) -> G.OwnIn(bs, o, gs, T.Point.waits{id, o1, r, fs}):
   match e:
     case Inl{+q}:
@@ -194,27 +194,27 @@ def own.waits.if(+bs: P.Bls(), +o: T.Offer, +gs: P.Fs(), +f: Fl.Frame, +fs: P.Fs
       +v = {E.over.drop(f, fs, Nc.Beside.frames(T.Offer.beside(o), gs), (%B.give.frames(x, Con{f, fs}) : P.Over(_, Nc.Beside.frames(T.Offer.beside(o), gs)); B.on.over(T.Call.frames(Ss.Give.call(x, Con{f, fs})), Nc.Beside.frames(T.Offer.beside(o), gs), l)), n) : P.Over(fs, Nc.Beside.frames(T.Offer.beside(o), gs))}
       own.waits.with(bs, o, gs, f, fs, x, id, o1, r, a, c, w, v)
 
-def own.waits(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +f: Fl.Frame, +fs: P.Fs(), +x: Fl.Val, +id: Nat, +o1: T.Offer, +r: Nc.Beside, +n: Gc.Le(T.Own.depth(own), E.Len(fs)), +w: Way(bs, Ss.Give.call(x, Con{f, fs}), r, fs), k: S.Task.comes(bs, s, own, T.Point.call{Ss.Give.call(x, Con{f, fs})})) ->
-  S.Task.comes(bs, s, own, T.Point.waits{id, o1, r, fs}):
+def own.waits(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +f: Fl.Frame, +fs: P.Fs(), +x: Fl.Val, +id: Nat, +o1: T.Offer, +r: Nc.Beside, +n: Gc.Le(T.Own.depth(own), E.Len(fs)), +w: Way(bs, Ss.Give.call(x, Con{f, fs}), r, fs), k: T.Task.comes(bs, s, own, T.Point.call{Ss.Give.call(x, Con{f, fs})})) ->
+  T.Task.comes(bs, s, own, T.Point.waits{id, o1, r, fs}):
   match own:
     case None{}:
       (_, u) = w
-      Cc.chain(bs, s, Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), S.Beside.go(r, fs), k, G.up.comes(bs, Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), S.Beside.go(r, fs), fs, u))
+      Cc.chain(bs, s, Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), T.Beside.go(r, fs), k, G.up.comes(bs, Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), T.Beside.go(r, fs), fs, u))
     case Some{T.Own{_, +o, +gs}}:
       (a, e) = k
       own.waits.if(bs, o, gs, f, fs, x, id, o1, r, a, n, w, e)
 
 # The program is wrong before it comes to the call beside
 def own.wrong.if(+bs: P.Bls(), +o: T.Offer, +gs: P.Fs(), +f: Fl.Frame, +fs: P.Fs(), +x: Fl.Val, +n: Gc.Le(E.Len(Nc.Beside.frames(T.Offer.beside(o), gs)), E.Len(fs)), h: C.Reaches(bs, Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), Fl.Step.wrong{}),
-  e: Either<{T.Point.call{Ss.Give.call(x, Con{f, fs})} == T.Point.call{T.Offer.enter(o, gs)} : T.Point}, S.Comes.above(bs, S.Beside.go(T.Offer.beside(o), gs), Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), Nc.Beside.frames(T.Offer.beside(o), gs)) &
-    T.On(T.Call.frames(Ss.Give.call(x, Con{f, fs})), Nc.Beside.frames(T.Offer.beside(o), gs))>) -> T.Comes(bs, S.Beside.go(T.Offer.beside(o), gs), Fl.Step.wrong{}):
+  e: Either<{T.Point.call{Ss.Give.call(x, Con{f, fs})} == T.Point.call{T.Offer.enter(o, gs)} : T.Point}, T.Comes.above(bs, T.Beside.go(T.Offer.beside(o), gs), Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), Nc.Beside.frames(T.Offer.beside(o), gs)) &
+    T.On(T.Call.frames(Ss.Give.call(x, Con{f, fs})), Nc.Beside.frames(T.Offer.beside(o), gs))>) -> T.Comes(bs, T.Beside.go(T.Offer.beside(o), gs), Fl.Step.wrong{}):
   match e:
     case Inl{+q}:
-      not.enter(T.Comes(bs, S.Beside.go(T.Offer.beside(o), gs), Fl.Step.wrong{}), o, gs, f, fs, x, n, point.eq(Ss.Give.call(x, Con{f, fs}), T.Offer.enter(o, gs), q))
+      not.enter(T.Comes(bs, T.Beside.go(T.Offer.beside(o), gs), Fl.Step.wrong{}), o, gs, f, fs, x, n, point.eq(Ss.Give.call(x, Con{f, fs}), T.Offer.enter(o, gs), q))
     case Inr{Tuple{c, _}}:
-      Cc.chain(bs, S.Beside.go(T.Offer.beside(o), gs), Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), Fl.Step.wrong{}, B.above.comes(bs, S.Beside.go(T.Offer.beside(o), gs), Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), Nc.Beside.frames(T.Offer.beside(o), gs), c), h)
+      Cc.chain(bs, T.Beside.go(T.Offer.beside(o), gs), Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), Fl.Step.wrong{}, B.above.comes(bs, T.Beside.go(T.Offer.beside(o), gs), Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), Nc.Beside.frames(T.Offer.beside(o), gs), c), h)
 
-def own.wrong(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +f: Fl.Frame, +fs: P.Fs(), +x: Fl.Val, +n: Gc.Le(T.Own.depth(own), E.Len(fs)), h: C.Reaches(bs, Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), Fl.Step.wrong{}), k: S.Task.comes(bs, s, own, T.Point.call{Ss.Give.call(x, Con{f, fs})})) -> S.Task.wrong(bs, s, own):
+def own.wrong(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +f: Fl.Frame, +fs: P.Fs(), +x: Fl.Val, +n: Gc.Le(T.Own.depth(own), E.Len(fs)), h: C.Reaches(bs, Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), Fl.Step.wrong{}), k: T.Task.comes(bs, s, own, T.Point.call{Ss.Give.call(x, Con{f, fs})})) -> S.Task.wrong(bs, s, own):
   match own:
     case None{}:
       Cc.chain(bs, s, Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), Fl.Step.wrong{}, k, h)
@@ -225,7 +225,7 @@ def own.wrong(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +f: Fl.Frame, +f
 # THE FRAME OF AN OFFER GOT ITS VALUE
 # -----------------------------------
 
-def suits(h: T.Hand, +bs: P.Bls(), +id: Nat, +o: T.Offer, +r: Nc.Beside, +fs: P.Fs(), a: {S.Hand.is_away(h) == True{} : Bool}, k: T.Offer.fine(bs, o) & Nc.Beside.is_like(T.Offer.beside(o), r) & G.Good(Nc.Beside.frames(r, fs))) -> S.Point.suits(bs, T.Point.waits{id, o, r, fs}, h):
+def suits(h: T.Hand, +bs: P.Bls(), +id: Nat, +o: T.Offer, +r: Nc.Beside, +fs: P.Fs(), a: {S.Hand.is_away(h) == True{} : Bool}, k: T.Offer.fine(bs, o) & Nc.Beside.is_like(T.Offer.beside(o), r) & G.Good(Nc.Beside.frames(r, fs))) -> T.Point.suits(bs, T.Point.waits{id, o, r, fs}, h):
   match h:
     case T.Hand.runs{_}:
       K.ff(Empty, a)
@@ -237,28 +237,28 @@ def suits(h: T.Hand, +bs: P.Bls(), +id: Nat, +o: T.Offer, +r: Nc.Beside, +fs: P.
       k
 
 def Waiting(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +h: T.Hand, +id: Nat, +o: T.Offer, +fs: P.Fs(), +es: List<&2, T.Entry>, +p: T.Phase, +d: Ss.Call) -> Type:
-  Sigma<Nc.Beside, r => S.Task.fine(bs, s, T.Task{own, h, T.Point.waits{id, o, r, fs}, T.Entries.less(List.append(&2, T.Entry, es, [T.Entry{id, o, p, fs}]), id)}) &
-    S.Comes.above(bs, S.Beside.go(r, fs), Ss.Call.step(bs, d), Nc.Beside.frames(r, fs)) & T.On(T.Call.frames(d), Nc.Beside.frames(r, fs))>
+  Sigma<Nc.Beside, r => T.Task.fine(bs, s, T.Task{own, h, T.Point.waits{id, o, r, fs}, T.Entries.less(List.append(&2, T.Entry, es, [T.Entry{id, o, p, fs}]), id)}) &
+    T.Comes.above(bs, T.Beside.go(r, fs), Ss.Call.step(bs, d), Nc.Beside.frames(r, fs)) & T.On(T.Call.frames(d), Nc.Beside.frames(r, fs))>
 
 def waits.entries(+bs: P.Bls(), +s: Fl.Step, +n: Nat, +f: Fl.Frame, +x: Fl.Val, +id: Nat, +o: T.Offer, +r: Nc.Beside, +fs: P.Fs(), +es: List<&2, T.Entry>, +p: T.Phase, w: Way(bs, Ss.Give.call(x, Con{f, fs}), r, fs), l: S.Entries.low(es, fs),
-  h: S.Entries.fine(es, bs, s, T.Point.call{Ss.Give.call(x, Con{f, fs})}, n)) -> S.Entries.fine(T.Entries.less(List.append(&2, T.Entry, es, [T.Entry{id, o, p, fs}]), id), bs, s, T.Point.waits{id, o, r, fs}, n):
+  h: T.Entries.fine(es, bs, s, T.Point.call{Ss.Give.call(x, Con{f, fs})}, n)) -> T.Entries.fine(T.Entries.less(List.append(&2, T.Entry, es, [T.Entry{id, o, p, fs}]), id), bs, s, T.Point.waits{id, o, r, fs}, n):
   (z, u) = w
-  %Equal.sym(List<&2, T.Entry>, T.Entries.less(List.append(&2, T.Entry, es, [T.Entry{id, o, p, fs}]), id), T.Entries.less(es, id), E.less.last(es, id, o, p, fs)) : S.Entries.fine(_, bs, s, T.Point.waits{id, o, r, fs}, n)
+  %Equal.sym(List<&2, T.Entry>, T.Entries.less(List.append(&2, T.Entry, es, [T.Entry{id, o, p, fs}]), id), T.Entries.less(es, id), E.less.last(es, id, o, p, fs)) : T.Entries.fine(_, bs, s, T.Point.waits{id, o, r, fs}, n)
   E.less.fine(es, n, bs, s, T.Point.waits{id, o, r, fs}, id, E.entries.on(es, n, bs, s, T.Point.call{Ss.Give.call(x, Con{f, fs})}, T.Point.waits{id, o, r, fs}, fs, h, l, z, u, E.over.refl(fs)))
 
 def waits.is(+k: Nat, +bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +g: Nt.Fn, +vs: Fl.Val, +b: Nc.Beside, +x: Fl.Val, +fs: P.Fs(), +es: List<&2, T.Entry>, +id: Nat, +p: T.Phase, +i: Nat, +u: Fl.State, +d: Ss.Call, +h: T.Hand, +away: {S.Hand.is_away(h) == True{} : Bool},
   +found: {Nc.Frame.beside(k, bs, [0n], Fl.Frame{g, vs}, Fl.Val.opq{}) == Some{b} : W.MB()}, +hop: G.Jump(bs, i, u, Ss.Call.step(bs, Ss.Give.call(x, Con{Fl.Frame{g, vs}, fs})), d), +good: {Ss.Call.is_good(d) == True{} : Bool},
-  own0: S.Task.comes(bs, s, own, T.Point.call{Ss.Give.call(x, Con{Fl.Frame{g, vs}, fs})}), +n: Gc.Le(T.Own.depth(own), E.Len(fs)), l: S.Entries.low(es, fs), e: S.Entries.fine(es, bs, T.Task.start(bs, s, own), T.Point.call{Ss.Give.call(x, Con{Fl.Frame{g, vs}, fs})}, T.Own.depth(own)),
+  own0: T.Task.comes(bs, s, own, T.Point.call{Ss.Give.call(x, Con{Fl.Frame{g, vs}, fs})}), +n: Gc.Le(T.Own.depth(own), E.Len(fs)), l: S.Entries.low(es, fs), e: T.Entries.fine(es, bs, T.Task.start(bs, s, own), T.Point.call{Ss.Give.call(x, Con{Fl.Frame{g, vs}, fs})}, T.Own.depth(own)),
   +r: Nc.Beside, +at: {Nc.Frame.beside(k, bs, [0n], Fl.Frame{g, vs}, x) == Some{r} : W.MB()}, like: Nc.Beside.is_like(b, r), +way0: G.In(bs, r, fs, d)) -> Waiting(bs, s, own, h, id, T.Offer{Fl.Frame{g, vs}, b}, fs, es, p, d):
   (+up, +ov) = way0
   (r, ((own.waits(own, bs, s, Fl.Frame{g, vs}, fs, x, id, T.Offer{Fl.Frame{g, vs}, b}, r, n, way(k, bs, Fl.Frame{g, vs}, x, r, fs, at), own0),
       (suits(h, bs, id, T.Offer{Fl.Frame{g, vs}, b}, r, fs, away, ((k, found), (like, G.good.over(T.Call.frames(d), Nc.Beside.frames(r, fs), G.good.frames(d, good), ov)))),
         waits.entries(bs, T.Task.start(bs, s, own), T.Own.depth(own), Fl.Frame{g, vs}, x, id, T.Offer{Fl.Frame{g, vs}, b}, r, fs, es, p, way(k, bs, Fl.Frame{g, vs}, x, r, fs, at), l, e))),
-    (E.up.to(bs, S.Beside.go(r, fs), Ss.Call.step(bs, d), Nc.Beside.frames(r, fs), up), B.over.on(T.Call.frames(d), Nc.Beside.frames(r, fs), ov))))
+    (E.up.to(bs, T.Beside.go(r, fs), Ss.Call.step(bs, d), Nc.Beside.frames(r, fs), up), B.over.on(T.Call.frames(d), Nc.Beside.frames(r, fs), ov))))
 
 def waits.or(+k: Nat, +bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +g: Nt.Fn, +vs: Fl.Val, +b: Nc.Beside, +x: Fl.Val, +fs: P.Fs(), +es: List<&2, T.Entry>, +id: Nat, +p: T.Phase, +i: Nat, +u: Fl.State, +d: Ss.Call, +h: T.Hand, +away: {S.Hand.is_away(h) == True{} : Bool},
   +found: {Nc.Frame.beside(k, bs, [0n], Fl.Frame{g, vs}, Fl.Val.opq{}) == Some{b} : W.MB()}, +hop: G.Jump(bs, i, u, Ss.Call.step(bs, Ss.Give.call(x, Con{Fl.Frame{g, vs}, fs})), d), +good: {Ss.Call.is_good(d) == True{} : Bool},
-  own0: S.Task.comes(bs, s, own, T.Point.call{Ss.Give.call(x, Con{Fl.Frame{g, vs}, fs})}), +n: Gc.Le(T.Own.depth(own), E.Len(fs)), l: S.Entries.low(es, fs), e: S.Entries.fine(es, bs, T.Task.start(bs, s, own), T.Point.call{Ss.Give.call(x, Con{Fl.Frame{g, vs}, fs})}, T.Own.depth(own)),
+  own0: T.Task.comes(bs, s, own, T.Point.call{Ss.Give.call(x, Con{Fl.Frame{g, vs}, fs})}), +n: Gc.Le(T.Own.depth(own), E.Len(fs)), l: S.Entries.low(es, fs), e: T.Entries.fine(es, bs, T.Task.start(bs, s, own), T.Point.call{Ss.Give.call(x, Con{Fl.Frame{g, vs}, fs})}, T.Own.depth(own)),
   w: Cc.Ends(k, bs, [0n], b, g, vs, x)) -> Either<S.Task.wrong(bs, s, own), Waiting(bs, s, own, h, id, T.Offer{Fl.Frame{g, vs}, b}, fs, es, p, d)>:
   match w:
     case Inl{Tuple{_, run}}:
@@ -267,15 +267,15 @@ def waits.or(+k: Nat, +bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +g: Nt.
       Inr{waits.is(k, bs, s, own, g, vs, b, x, fs, es, id, p, i, u, d, h, away, found, hop, good, own0, n, l, e, r, at, like, G.in.of(bs, r, fs, u, d, G.inside(k, bs, Fl.Frame{g, vs}, x, r, fs, i, u, d, at, hop)))}
 
 def waits.kept(o: T.Offer, +bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +x: Fl.Val, +fs: P.Fs(), +es: List<&2, T.Entry>, +id: Nat, +p: T.Phase, +i: Nat, +u: Fl.State, +d: Ss.Call, +h: T.Hand, +away: {S.Hand.is_away(h) == True{} : Bool},
-  +hop: G.Jump(bs, i, u, Ss.Call.step(bs, Ss.Give.call(x, Con{T.Offer.frame(o), fs})), d), +good: {Ss.Call.is_good(d) == True{} : Bool}, a: S.Task.comes(bs, s, own, T.Point.call{Ss.Give.call(x, Con{T.Offer.frame(o), fs})}), f: G.Fine(bs, o),
-  b: E.Below(T.Own.depth(own), fs, es), e: S.Entries.fine(es, bs, T.Task.start(bs, s, own), T.Point.call{Ss.Give.call(x, Con{T.Offer.frame(o), fs})}, T.Own.depth(own))) -> Either<S.Task.wrong(bs, s, own), Waiting(bs, s, own, h, id, o, fs, es, p, d)>:
+  +hop: G.Jump(bs, i, u, Ss.Call.step(bs, Ss.Give.call(x, Con{T.Offer.frame(o), fs})), d), +good: {Ss.Call.is_good(d) == True{} : Bool}, a: T.Task.comes(bs, s, own, T.Point.call{Ss.Give.call(x, Con{T.Offer.frame(o), fs})}), f: G.Fine(bs, o),
+  b: E.Below(T.Own.depth(own), fs, es), e: T.Entries.fine(es, bs, T.Task.start(bs, s, own), T.Point.call{Ss.Give.call(x, Con{T.Offer.frame(o), fs})}, T.Own.depth(own))) -> Either<S.Task.wrong(bs, s, own), Waiting(bs, s, own, h, id, o, fs, es, p, d)>:
   match o:
     case T.Offer{Fl.Frame{+g, +vs}, +b0}:
       (+k, +found) = f
       (+n, l) = b
       waits.or(k, bs, s, own, g, vs, b0, x, fs, es, id, p, i, u, d, h, away, found, hop, good, a, n, l, e, forked(k, bs, g, vs, b0, x, found))
 
-def offered(p: T.Phase, +bs: P.Bls(), +s: Fl.Step, +q: T.Point, +id: Nat, +o: T.Offer, +fs: P.Fs(), w: {S.Phase.is_self(p) == False{} : Bool}, h: S.Entry.fine(bs, s, q, T.Entry{id, o, p, fs})) -> G.Fine(bs, o):
+def offered(p: T.Phase, +bs: P.Bls(), +s: Fl.Step, +q: T.Point, +id: Nat, +o: T.Offer, +fs: P.Fs(), w: {S.Phase.is_self(p) == False{} : Bool}, h: T.Entry.fine(bs, s, q, T.Entry{id, o, p, fs})) -> G.Fine(bs, o):
   match p:
     case T.Phase.self{_}:
       K.ft(G.Fine(bs, o), w)
@@ -287,13 +287,13 @@ def offered(p: T.Phase, +bs: P.Bls(), +s: Fl.Step, +q: T.Point, +id: Nat, +o: T.
       G.fine.of(bs, o, a)
 
 def waits.with(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +x: Fl.Val, +fs: P.Fs(), +es: List<&2, T.Entry>, +id: Nat, +o: T.Offer, +p: T.Phase, +i: Nat, +u: Fl.State, +d: Ss.Call, +h: T.Hand, w: {S.Phase.is_self(p) == False{} : Bool}, +away: {S.Hand.is_away(h) == True{} : Bool},
-  +hop: G.Jump(bs, i, u, Ss.Call.step(bs, Ss.Give.call(x, Con{T.Offer.frame(o), fs})), d), +good: {Ss.Call.is_good(d) == True{} : Bool}, a: S.Task.comes(bs, s, own, T.Point.call{Ss.Give.call(x, Con{T.Offer.frame(o), fs})}),
+  +hop: G.Jump(bs, i, u, Ss.Call.step(bs, Ss.Give.call(x, Con{T.Offer.frame(o), fs})), d), +good: {Ss.Call.is_good(d) == True{} : Bool}, a: T.Task.comes(bs, s, own, T.Point.call{Ss.Give.call(x, Con{T.Offer.frame(o), fs})}),
   k: Kept(T.Own.depth(own), fs, es, bs, T.Task.start(bs, s, own), T.Point.call{Ss.Give.call(x, Con{T.Offer.frame(o), fs})}, T.Entry{id, o, p, fs})) -> Either<S.Task.wrong(bs, s, own), Waiting(bs, s, own, h, id, o, fs, es, p, d)>:
   (b, (e, f)) = k
   waits.kept(o, bs, s, own, x, fs, es, id, p, i, u, d, h, away, hop, good, a, offered(p, bs, T.Task.start(bs, s, own), T.Point.call{Ss.Give.call(x, Con{T.Offer.frame(o), fs})}, id, o, fs, w, f), b, e)
 
 def waits.whole(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +l: Nat, +x: Fl.Val, +fs: P.Fs(), +es: List<&2, T.Entry>, +id: Nat, +o: T.Offer, +p: T.Phase, +i: Nat, +u: Fl.State, +d: Ss.Call, +h: T.Hand, w: {S.Phase.is_self(p) == False{} : Bool}, +away: {S.Hand.is_away(h) == True{} : Bool},
-  k: S.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{Ss.Give.call(x, Con{T.Offer.frame(o), fs})}, List.append(&2, T.Entry, es, [T.Entry{id, o, p, fs}])}),
+  k: T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{Ss.Give.call(x, Con{T.Offer.frame(o), fs})}, List.append(&2, T.Entry, es, [T.Entry{id, o, p, fs}])}),
   +hop: G.Jump(bs, i, u, Ss.Call.step(bs, Ss.Give.call(x, Con{T.Offer.frame(o), fs})), d), +good: {Ss.Call.is_good(d) == True{} : Bool}) -> Either<S.Task.wrong(bs, s, own), Waiting(bs, s, own, h, id, o, fs, es, p, d)>:
   (a, (_, b)) = k
   waits.with(bs, s, own, x, fs, es, id, o, p, i, u, d, h, w, away, hop, good, a, kept(es, T.Own.depth(own), T.Offer.frame(o), fs, bs, T.Task.start(bs, s, own), T.Point.call{Ss.Give.call(x, Con{T.Offer.frame(o), fs})}, T.Entry{id, o, p, fs}, B.give.frames(x, Con{T.Offer.frame(o), fs}), b))

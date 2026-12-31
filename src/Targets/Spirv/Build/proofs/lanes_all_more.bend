@@ -33,7 +33,7 @@ def ids.join(xs: L.Names(), +ys: L.Names()) -> {S.Names.ids(L.Join(xs, ys)) == L
   match xs:
     case Nil{}:
       {==}
-    case Con{S.Name{+id, _}, +rest}:
+    case Con{T.Named{+id, _}, +rest}:
       Equal.cong(L.Nums(), L.Nums(), z => Con{id, z}, S.Names.ids(L.Join(rest, ys)), L.On(S.Names.ids(rest), S.Names.ids(ys)), ids.join(rest, ys))
 
 def ids.entries(es: List<&2, T.Entry>) -> {S.Names.ids(S.Entries.names(es)) == T.Entries.ids(es) : L.Nums()}:
@@ -85,14 +85,14 @@ def ids.last(es: List<&2, T.Entry>, +id: Nat, +o: T.Offer, +q: T.Phase, +fs: T.F
     case Con{T.Entry{+j, _, _, _}, +rest}:
       Equal.cong(L.Nums(), L.Nums(), z => Con{j, z}, T.Entries.ids(List.append(&2, T.Entry, rest, [T.Entry{id, o, q, fs}])), L.On(T.Entries.ids(rest), [id]), ids.last(rest, id, o, q, fs))
 
-def names.last(es: List<&2, T.Entry>, +id: Nat, +o: T.Offer, +q: T.Phase, +fs: T.Frames()) -> {S.Entries.names(List.append(&2, T.Entry, es, [T.Entry{id, o, q, fs}])) == L.Join(S.Entries.names(es), [S.Name{id, o}]) : L.Names()}:
+def names.last(es: List<&2, T.Entry>, +id: Nat, +o: T.Offer, +q: T.Phase, +fs: T.Frames()) -> {S.Entries.names(List.append(&2, T.Entry, es, [T.Entry{id, o, q, fs}])) == L.Join(S.Entries.names(es), [T.Named{id, o}]) : L.Names()}:
   match es:
     case Nil{}:
       {==}
     case Con{T.Entry.closed{_, _}, +rest}:
       names.last(rest, id, o, q, fs)
     case Con{T.Entry{+j, +p, _, _}, +rest}:
-      Equal.cong(L.Names(), L.Names(), z => Con{S.Name{j, p}, z}, S.Entries.names(List.append(&2, T.Entry, rest, [T.Entry{id, o, q, fs}])), L.Join(S.Entries.names(rest), [S.Name{id, o}]), names.last(rest, id, o, q, fs))
+      Equal.cong(L.Names(), L.Names(), z => Con{T.Named{j, p}, z}, S.Entries.names(List.append(&2, T.Entry, rest, [T.Entry{id, o, q, fs}])), L.Join(S.Entries.names(rest), [T.Named{id, o}]), names.last(rest, id, o, q, fs))
 
 # a ++ ((w ++ [id]) ++ b) is (a ++ w) ++ (id : b)
 def last.shift(+a: L.Nums(), +w: L.Nums(), +id: Nat, +b: L.Nums()) -> {L.On(a, L.On(L.On(w, [id]), b)) == L.On(L.On(a, w), Con{id, b}) : L.Nums()}:
@@ -132,22 +132,22 @@ def part.c(+xs: P.Ts(), +t: T.Task, +ys: P.Ts(), +ss: List<&2, T.Said>) -> S.All
   %Equal.sym(L.Names(), P.Named(S.Tasks.at(xs, t, ys), ss), L.Join(S.Tasks.names(xs), L.Join(S.Task.names(t), P.Named(ys, ss))), P.named.at(xs, t, ys, ss)) : S.All.has(P.Named(ys, ss), _)
   L.all.trans(P.Named(ys, ss), L.Join(S.Task.names(t), P.Named(ys, ss)), L.Join(S.Tasks.names(xs), L.Join(S.Task.names(t), P.Named(ys, ss))), L.all.r(S.Task.names(t), P.Named(ys, ss)), L.all.r(S.Tasks.names(xs), L.Join(S.Task.names(t), P.Named(ys, ss))))
 
-def one.has(+n: S.Name, +zs: L.Names(), h: S.Has(zs, n)) -> S.All.has([n], zs):
+def one.has(+n: T.Named, +zs: L.Names(), h: S.Has(zs, n)) -> S.All.has([n], zs):
   (h, Unit{})
 
-def offer.names(+own: Maybe<&2, T.Own>, +h: T.Hand, +p: T.Point, +es: List<&2, T.Entry>, +id: Nat, +o: T.Offer, +q: T.Phase, +fs: T.Frames(), +zs: L.Names(), +a: S.All.has(S.Task.names(T.Task{own, h, p, es}), zs)) -> S.All.has(S.Task.names(T.Task{own, h, p, With(es, id, o, q, fs)}), Con{S.Name{id, o}, zs}):
-  +b = {L.all.weak(S.Task.names(T.Task{own, h, p, es}), S.Name{id, o}, zs, a) : S.All.has(S.Task.names(T.Task{own, h, p, es}), Con{S.Name{id, o}, zs})}
-  +c = {L.all.trans(L.Join(S.Point.names(p), S.Entries.names(es)), S.Task.names(T.Task{own, h, p, es}), Con{S.Name{id, o}, zs}, L.all.r(S.Own.names(own), L.Join(S.Point.names(p), S.Entries.names(es))), b) : S.All.has(L.Join(S.Point.names(p), S.Entries.names(es)), Con{S.Name{id, o}, zs})}
-  %Equal.sym(L.Names(), S.Entries.names(With(es, id, o, q, fs)), L.Join(S.Entries.names(es), [S.Name{id, o}]), names.last(es, id, o, q, fs)) : S.All.has(L.Join(S.Own.names(own), L.Join(S.Point.names(p), _)), Con{S.Name{id, o}, zs})
-  L.all.join(S.Own.names(own), L.Join(S.Point.names(p), L.Join(S.Entries.names(es), [S.Name{id, o}])), Con{S.Name{id, o}, zs}, L.all.trans(S.Own.names(own), S.Task.names(T.Task{own, h, p, es}), Con{S.Name{id, o}, zs}, L.all.l(S.Own.names(own), L.Join(S.Point.names(p), S.Entries.names(es))), b),
-    L.all.join(S.Point.names(p), L.Join(S.Entries.names(es), [S.Name{id, o}]), Con{S.Name{id, o}, zs}, L.all.trans(S.Point.names(p), L.Join(S.Point.names(p), S.Entries.names(es)), Con{S.Name{id, o}, zs}, L.all.l(S.Point.names(p), S.Entries.names(es)), c),
-      L.all.join(S.Entries.names(es), [S.Name{id, o}], Con{S.Name{id, o}, zs}, L.all.trans(S.Entries.names(es), L.Join(S.Point.names(p), S.Entries.names(es)), Con{S.Name{id, o}, zs}, L.all.r(S.Point.names(p), S.Entries.names(es)), c), (Inl{{==}}, Unit{}))))
+def offer.names(+own: Maybe<&2, T.Own>, +h: T.Hand, +p: T.Point, +es: List<&2, T.Entry>, +id: Nat, +o: T.Offer, +q: T.Phase, +fs: T.Frames(), +zs: L.Names(), +a: S.All.has(S.Task.names(T.Task{own, h, p, es}), zs)) -> S.All.has(S.Task.names(T.Task{own, h, p, With(es, id, o, q, fs)}), Con{T.Named{id, o}, zs}):
+  +b = {L.all.weak(S.Task.names(T.Task{own, h, p, es}), T.Named{id, o}, zs, a) : S.All.has(S.Task.names(T.Task{own, h, p, es}), Con{T.Named{id, o}, zs})}
+  +c = {L.all.trans(L.Join(S.Point.names(p), S.Entries.names(es)), S.Task.names(T.Task{own, h, p, es}), Con{T.Named{id, o}, zs}, L.all.r(S.Own.names(own), L.Join(S.Point.names(p), S.Entries.names(es))), b) : S.All.has(L.Join(S.Point.names(p), S.Entries.names(es)), Con{T.Named{id, o}, zs})}
+  %Equal.sym(L.Names(), S.Entries.names(With(es, id, o, q, fs)), L.Join(S.Entries.names(es), [T.Named{id, o}]), names.last(es, id, o, q, fs)) : S.All.has(L.Join(S.Own.names(own), L.Join(S.Point.names(p), _)), Con{T.Named{id, o}, zs})
+  L.all.join(S.Own.names(own), L.Join(S.Point.names(p), L.Join(S.Entries.names(es), [T.Named{id, o}])), Con{T.Named{id, o}, zs}, L.all.trans(S.Own.names(own), S.Task.names(T.Task{own, h, p, es}), Con{T.Named{id, o}, zs}, L.all.l(S.Own.names(own), L.Join(S.Point.names(p), S.Entries.names(es))), b),
+    L.all.join(S.Point.names(p), L.Join(S.Entries.names(es), [T.Named{id, o}]), Con{T.Named{id, o}, zs}, L.all.trans(S.Point.names(p), L.Join(S.Point.names(p), S.Entries.names(es)), Con{T.Named{id, o}, zs}, L.all.l(S.Point.names(p), S.Entries.names(es)), c),
+      L.all.join(S.Entries.names(es), [T.Named{id, o}], Con{T.Named{id, o}, zs}, L.all.trans(S.Entries.names(es), L.Join(S.Point.names(p), S.Entries.names(es)), Con{T.Named{id, o}, zs}, L.all.r(S.Point.names(p), S.Entries.names(es)), c), (Inl{{==}}, Unit{}))))
 
 def offer.named(+xs: P.Ts(), +own: Maybe<&2, T.Own>, +h: T.Hand, +p: T.Point, +es: List<&2, T.Entry>, +ys: P.Ts(), +ss: List<&2, T.Said>, +id: Nat, +o: T.Offer, +q: T.Phase, +fs: T.Frames()) ->
-  S.All.has(P.Named(S.Tasks.at(xs, T.Task{own, h, p, With(es, id, o, q, fs)}, ys), ss), Con{S.Name{id, o}, P.Named(S.Tasks.at(xs, T.Task{own, h, p, es}, ys), ss)}):
+  S.All.has(P.Named(S.Tasks.at(xs, T.Task{own, h, p, With(es, id, o, q, fs)}, ys), ss), Con{T.Named{id, o}, P.Named(S.Tasks.at(xs, T.Task{own, h, p, es}, ys), ss)}):
   +t : T.Task = T.Task{own, h, p, es}
   +zs = P.Named(S.Tasks.at(xs, t, ys), ss)
-  named.all(xs, T.Task{own, h, p, With(es, id, o, q, fs)}, ys, ss, Con{S.Name{id, o}, zs}, L.all.weak(S.Tasks.names(xs), S.Name{id, o}, zs, part.a(xs, t, ys, ss)), offer.names(own, h, p, es, id, o, q, fs, zs, part.b(xs, t, ys, ss)), L.all.weak(P.Named(ys, ss), S.Name{id, o}, zs, part.c(xs, t, ys, ss)))
+  named.all(xs, T.Task{own, h, p, With(es, id, o, q, fs)}, ys, ss, Con{T.Named{id, o}, zs}, L.all.weak(S.Tasks.names(xs), T.Named{id, o}, zs, part.a(xs, t, ys, ss)), offer.names(own, h, p, es, id, o, q, fs, zs, part.b(xs, t, ys, ss)), L.all.weak(P.Named(ys, ss), T.Named{id, o}, zs, part.c(xs, t, ys, ss)))
 
 def lead.entries(own: Maybe<&2, T.Own>, h: T.Hand, +p: T.Point, +es: List<&2, T.Entry>, +us: List<&2, T.Entry>, +ys: P.Ts(), a: T.Tasks.lead(Con{T.Task{own, h, p, es}, ys})) -> T.Tasks.lead(Con{T.Task{own, h, p, us}, ys}):
   match own h:
@@ -198,12 +198,12 @@ def lanes.same(+xs: P.Ts(), +own: Maybe<&2, T.Own>, +h: T.Hand, +p: T.Point, +es
     Equal.sym(L.Nums(), T.Tasks.lanes(S.Tasks.at(xs, T.Task{own, h, p, us}, ys)), L.On(T.Tasks.lanes(xs), L.On(T.Hand.lane(h), T.Tasks.lanes(ys))), P.lanes.at(xs, T.Task{own, h, p, us}, ys)))
 
 def offer.whole(+bs: T.Blocks(), +s: Fl.Step, +xs: P.Ts(), +own: Maybe<&2, T.Own>, +h: T.Hand, +p: T.Point, +es: List<&2, T.Entry>, +ys: P.Ts(), +ss: List<&2, T.Said>, +ck: Maybe<&2, Ss.Call>, +id: Nat, +o: T.Offer, +q: T.Phase, +fs: T.Frames(),
-  a: S.All.fine(bs, s, T.All{S.Tasks.at(xs, T.Task{own, h, p, es}, ys), ss, ck}), +n: Zero(S.Names.ids(P.Named(S.Tasks.at(xs, T.Task{own, h, p, es}, ys), ss)), id), k: Tk.Task.fine(bs, s, T.Task{own, h, p, With(es, id, o, q, fs)})) -> S.All.fine(bs, s, T.All{S.Tasks.at(xs, T.Task{own, h, p, With(es, id, o, q, fs)}, ys), ss, ck}):
+  a: T.All.fine(bs, s, T.All{S.Tasks.at(xs, T.Task{own, h, p, es}, ys), ss, ck}), +n: Zero(S.Names.ids(P.Named(S.Tasks.at(xs, T.Task{own, h, p, es}, ys), ss)), id), k: T.Task.fine(bs, s, T.Task{own, h, p, With(es, id, o, q, fs)})) -> T.All.fine(bs, s, T.All{S.Tasks.at(xs, T.Task{own, h, p, With(es, id, o, q, fs)}, ys), ss, ck}):
   (h1, (h2, ((c1, (c2, (c3, (c4, c5)))), (h4, h5)))) = a
   +w = With(es, id, o, q, fs)
   (P.fine.swap(xs, T.Task{own, h, p, es}, T.Task{own, h, p, w}, ys, bs, s, h1, k), (h2, ((lead.at(xs, own, h, p, es, w, ys, c1), (help.rest(xs, own, h, p, es, w, ys, c2), ((%lanes.same(xs, own, h, p, es, w, ys) : L.Once(_); c3),
-      ((%P.owns.swap(xs, T.Task{own, h, p, es}, T.Task{own, h, p, w}, ys, {==}) : L.Once(L.On(_, T.Said.ids(ss))); c4), offer.wants(xs, own, h, p, es, ys, id, o, q, fs, wants.none(S.Tasks.at(xs, T.Task{own, h, p, es}, ys), id, zero.join.l(S.Tasks.names(S.Tasks.at(xs, T.Task{own, h, p, es}, ys)), S.Saids.names(ss), id, n)), c5))))),
-    (L.one.sub(P.Named(S.Tasks.at(xs, T.Task{own, h, p, w}, ys), ss), Con{S.Name{id, o}, P.Named(S.Tasks.at(xs, T.Task{own, h, p, es}, ys), ss)}, offer.named(xs, own, h, p, es, ys, ss, id, o, q, fs), L.one.more(P.Named(S.Tasks.at(xs, T.Task{own, h, p, es}, ys), ss), id, o, n, h4)), h5))))
+      ((%P.owns.swap(xs, T.Task{own, h, p, es}, T.Task{own, h, p, w}, ys, {==}) : L.Once(L.On(_, T.Said.ids(ss))); c4), offer.wants(xs, own, h, p, es, ys, id, o, q, fs, wants.none(S.Tasks.at(xs, T.Task{own, h, p, es}, ys), id, zero.join.l(S.Tasks.names(S.Tasks.at(xs, T.Task{own, h, p, es}, ys)), T.Saids.named(ss), id, n)), c5))))),
+    (P.text.to(S.Tasks.at(xs, T.Task{own, h, p, w}, ys), ss, L.one.sub(P.Named(S.Tasks.at(xs, T.Task{own, h, p, w}, ys), ss), Con{T.Named{id, o}, P.Named(S.Tasks.at(xs, T.Task{own, h, p, es}, ys), ss)}, offer.named(xs, own, h, p, es, ys, ss, id, o, q, fs), L.one.more(P.Named(S.Tasks.at(xs, T.Task{own, h, p, es}, ys), ss), id, o, n, P.text.of(S.Tasks.at(xs, T.Task{own, h, p, es}, ys), ss, h4)))), h5))))
 
 def offer() -> S.Offer.fine():
   +bs => +s => +xs => +own => +h => +p => +es => +ys => +ss => +ck => +id => +o => +q => +fs => a => +n => k => offer.whole(bs, s, xs, own, h, p, es, ys, ss, ck, id, o, q, fs, a, n, k)
@@ -227,15 +227,15 @@ def add.wants(+t: T.Task, +ts: P.Ts(), +id: Nat, +o: T.Offer, +fs: T.Frames(), +
   %P.wants.con(t, ts) : L.Once(_)
   h
 
-def add.named(+t: T.Task, +ts: P.Ts(), +ss: List<&2, T.Said>, +id: Nat, +o: T.Offer, +fs: T.Frames(), +l: Nat, h: S.Has(S.Tasks.names(Con{t, ts}), S.Name{id, o})) -> S.All.has(P.Named(Con{t, Con{T.Task.new(id, o, fs, l), ts}}, ss), P.Named(Con{t, ts}, ss)):
+def add.named(+t: T.Task, +ts: P.Ts(), +ss: List<&2, T.Said>, +id: Nat, +o: T.Offer, +fs: T.Frames(), +l: Nat, h: S.Has(S.Tasks.names(Con{t, ts}), T.Named{id, o})) -> S.All.has(P.Named(Con{t, Con{T.Task.new(id, o, fs, l), ts}}, ss), P.Named(Con{t, ts}, ss)):
   +zs = P.Named(Con{t, ts}, ss)
-  named.all([t], T.Task.new(id, o, fs, l), ts, ss, zs, L.all.join(S.Task.names(t), Nil{}, zs, part.b(Nil{}, t, ts, ss), Unit{}), (L.has.l(S.Tasks.names(Con{t, ts}), S.Saids.names(ss), S.Name{id, o}, h), Unit{}), part.c(Nil{}, t, ts, ss))
+  named.all([t], T.Task.new(id, o, fs, l), ts, ss, zs, L.all.join(S.Task.names(t), Nil{}, zs, part.b(Nil{}, t, ts, ss), Unit{}), (L.has.l(S.Tasks.names(Con{t, ts}), T.Saids.named(ss), T.Named{id, o}, h), Unit{}), part.c(Nil{}, t, ts, ss))
 
-def add.whole(+bs: T.Blocks(), +s: Fl.Step, +t: T.Task, +ts: P.Ts(), +ss: List<&2, T.Said>, +ck: Maybe<&2, Ss.Call>, +id: Nat, +o: T.Offer, +fs: T.Frames(), +l: Nat, a: S.All.fine(bs, s, T.All{Con{t, ts}, ss, ck}), h: S.Has(S.Tasks.names(Con{t, ts}), S.Name{id, o}), k: Tk.Task.fine(bs, s, T.Task.new(id, o, fs, l)),
-  +n: Zero(T.Tasks.lanes(Con{t, ts}), l), +m: Zero(L.On(T.Tasks.owns(Con{t, ts}), T.Said.ids(ss)), id)) -> S.All.fine(bs, s, T.All{Con{t, Con{T.Task.new(id, o, fs, l), ts}}, ss, ck}):
+def add.whole(+bs: T.Blocks(), +s: Fl.Step, +t: T.Task, +ts: P.Ts(), +ss: List<&2, T.Said>, +ck: Maybe<&2, Ss.Call>, +id: Nat, +o: T.Offer, +fs: T.Frames(), +l: Nat, a: T.All.fine(bs, s, T.All{Con{t, ts}, ss, ck}), h: S.Has(S.Tasks.names(Con{t, ts}), T.Named{id, o}), k: T.Task.fine(bs, s, T.Task.new(id, o, fs, l)),
+  +n: Zero(T.Tasks.lanes(Con{t, ts}), l), +m: Zero(L.On(T.Tasks.owns(Con{t, ts}), T.Said.ids(ss)), id)) -> T.All.fine(bs, s, T.All{Con{t, Con{T.Task.new(id, o, fs, l), ts}}, ss, ck}):
   ((h0, h1), (h2, ((c1, (c2, (c3, (c4, c5)))), (h4, h5)))) = a
   ((h0, (k, h1)), (h2, ((P.lead.task(t, ts, Con{T.Task.new(id, o, fs, l), ts}, c1), (c2, (add.lanes(t, ts, id, o, fs, l, n, c3), (add.owns(t, ts, ss, id, o, fs, l, m, c4), add.wants(t, ts, id, o, fs, l, c5))))),
-    (L.one.sub(P.Named(Con{t, Con{T.Task.new(id, o, fs, l), ts}}, ss), P.Named(Con{t, ts}, ss), add.named(t, ts, ss, id, o, fs, l, h), h4), h5))))
+    (P.text.to(Con{t, Con{T.Task.new(id, o, fs, l), ts}}, ss, L.one.sub(P.Named(Con{t, Con{T.Task.new(id, o, fs, l), ts}}, ss), P.Named(Con{t, ts}, ss), add.named(t, ts, ss, id, o, fs, l, h), P.text.of(Con{t, ts}, ss, h4))), h5))))
 
 def add() -> S.Add.fine():
   +bs => +s => +t => +ts => +ss => +ck => +id => +o => +fs => +l => a => h => k => +n => +m => add.whole(bs, s, t, ts, ss, ck, id, o, fs, l, a, h, k, n, m)
@@ -276,25 +276,25 @@ def owns.said(+xs: P.Ts(), +id: Nat, +o: T.Offer, +fs: T.Frames(), +h: T.Hand, +
 def named.gone(+xs: P.Ts(), +w: T.Task, +ys: P.Ts(), +ss: List<&2, T.Said>, +us: L.Names(), +a: S.All.has(us, P.Named(S.Tasks.at(xs, w, ys), ss))) -> S.All.has(L.Join(S.Tasks.names(P.Join(xs, ys)), us), P.Named(S.Tasks.at(xs, w, ys), ss)):
   +zs = P.Named(S.Tasks.at(xs, w, ys), ss)
   %Equal.sym(L.Names(), S.Tasks.names(P.Join(xs, ys)), L.Join(S.Tasks.names(xs), S.Tasks.names(ys)), P.names.app(xs, ys)) : S.All.has(L.Join(_, us), zs)
-  L.all.join(L.Join(S.Tasks.names(xs), S.Tasks.names(ys)), us, zs, L.all.join(S.Tasks.names(xs), S.Tasks.names(ys), zs, part.a(xs, w, ys, ss), L.all.trans(S.Tasks.names(ys), P.Named(ys, ss), zs, L.all.l(S.Tasks.names(ys), S.Saids.names(ss)), part.c(xs, w, ys, ss))), a)
+  L.all.join(L.Join(S.Tasks.names(xs), S.Tasks.names(ys)), us, zs, L.all.join(S.Tasks.names(xs), S.Tasks.names(ys), zs, part.a(xs, w, ys, ss), L.all.trans(S.Tasks.names(ys), P.Named(ys, ss), zs, L.all.l(S.Tasks.names(ys), T.Saids.named(ss)), part.c(xs, w, ys, ss))), a)
 
-def saids.in(+xs: P.Ts(), +w: T.Task, +ys: P.Ts(), +ss: List<&2, T.Said>) -> S.All.has(S.Saids.names(ss), P.Named(S.Tasks.at(xs, w, ys), ss)):
-  L.all.trans(S.Saids.names(ss), P.Named(ys, ss), P.Named(S.Tasks.at(xs, w, ys), ss), L.all.r(S.Tasks.names(ys), S.Saids.names(ss)), part.c(xs, w, ys, ss))
+def saids.in(+xs: P.Ts(), +w: T.Task, +ys: P.Ts(), +ss: List<&2, T.Said>) -> S.All.has(T.Saids.named(ss), P.Named(S.Tasks.at(xs, w, ys), ss)):
+  L.all.trans(T.Saids.named(ss), P.Named(ys, ss), P.Named(S.Tasks.at(xs, w, ys), ss), L.all.r(S.Tasks.names(ys), T.Saids.named(ss)), part.c(xs, w, ys, ss))
 
 def end.whole(+bs: T.Blocks(), +s: Fl.Step, +t: T.Task, +xs: P.Ts(), +ys: P.Ts(), +ss: List<&2, T.Said>, +ck: Maybe<&2, Ss.Call>, +id: Nat, +o: T.Offer, +fs: T.Frames(), +h: T.Hand, +p: T.Point, +es: List<&2, T.Entry>, +y: Fl.Val,
-  a: S.All.fine(bs, s, T.All{Con{t, S.Tasks.at(xs, T.Task{Some{T.Own{id, o, fs}}, h, p, es}, ys)}, ss, ck}), k: Tk.Said.one(bs, o, y)) -> S.All.fine(bs, s, T.All{Con{t, P.Join(xs, ys)}, Con{T.Said{id, o, y}, ss}, ck}):
+  a: T.All.fine(bs, s, T.All{Con{t, S.Tasks.at(xs, T.Task{Some{T.Own{id, o, fs}}, h, p, es}, ys)}, ss, ck}), k: T.Said.one(bs, o, y)) -> T.All.fine(bs, s, T.All{Con{t, P.Join(xs, ys)}, Con{T.Said{id, o, y}, ss}, ck}):
   ((h0, h1), (h2, ((c1, (c2, (c3, (c4, c5)))), (h4, h5)))) = a
   +w : T.Task = T.Task{Some{T.Own{id, o, fs}}, h, p, es}
   ((h0, P.fine.less(xs, w, ys, bs, s, h1)), ((k, h2), ((P.lead.task(t, S.Tasks.at(xs, w, ys), P.Join(xs, ys), c1), (P.help.less(xs, w, ys, c2), (lanes.gone(Con{t, xs}, w, ys, c3), (owns.said(Con{t, xs}, id, o, fs, h, p, es, ys, T.Said.ids(ss), c4), wants.gone(Con{t, xs}, w, ys, c5))))),
-    (L.one.sub(P.Named(P.Join(Con{t, xs}, ys), Con{T.Said{id, o, y}, ss}), P.Named(S.Tasks.at(Con{t, xs}, w, ys), ss), named.gone(Con{t, xs}, w, ys, ss, Con{S.Name{id, o}, S.Saids.names(ss)}, (P.named.of(Con{t, xs}, w, ys, ss, S.Name{id, o}, Inl{{==}}), saids.in(Con{t, xs}, w, ys, ss))), h4), h5))))
+    (P.text.to(Con{t, P.Join(xs, ys)}, Con{T.Said{id, o, y}, ss}, L.one.sub(P.Named(P.Join(Con{t, xs}, ys), Con{T.Said{id, o, y}, ss}), P.Named(S.Tasks.at(Con{t, xs}, w, ys), ss), named.gone(Con{t, xs}, w, ys, ss, Con{T.Named{id, o}, T.Saids.named(ss)}, (P.named.of(Con{t, xs}, w, ys, ss, T.Named{id, o}, Inl{{==}}), saids.in(Con{t, xs}, w, ys, ss))), P.text.of(Con{t, S.Tasks.at(xs, w, ys)}, ss, h4))), h5))))
 
 def end() -> S.End.fine():
   +bs => +s => +t => +xs => +ys => +ss => +ck => +id => +o => +fs => +h => +p => +es => +y => a => k => end.whole(bs, s, t, xs, ys, ss, ck, id, o, fs, h, p, es, y, a, k)
 
-def drop.whole(+bs: T.Blocks(), +s: Fl.Step, +t: T.Task, +xs: P.Ts(), +w: T.Task, +ys: P.Ts(), +ss: List<&2, T.Said>, +ck: Maybe<&2, Ss.Call>, a: S.All.fine(bs, s, T.All{Con{t, S.Tasks.at(xs, w, ys)}, ss, ck})) -> S.All.fine(bs, s, T.All{Con{t, P.Join(xs, ys)}, ss, ck}):
+def drop.whole(+bs: T.Blocks(), +s: Fl.Step, +t: T.Task, +xs: P.Ts(), +w: T.Task, +ys: P.Ts(), +ss: List<&2, T.Said>, +ck: Maybe<&2, Ss.Call>, a: T.All.fine(bs, s, T.All{Con{t, S.Tasks.at(xs, w, ys)}, ss, ck})) -> T.All.fine(bs, s, T.All{Con{t, P.Join(xs, ys)}, ss, ck}):
   ((h0, h1), (h2, ((c1, (c2, (c3, (c4, c5)))), (h4, h5)))) = a
   ((h0, P.fine.less(xs, w, ys, bs, s, h1)), (h2, ((P.lead.task(t, S.Tasks.at(xs, w, ys), P.Join(xs, ys), c1), (P.help.less(xs, w, ys, c2), (lanes.gone(Con{t, xs}, w, ys, c3), (owns.gone(Con{t, xs}, w, ys, T.Said.ids(ss), c4), wants.gone(Con{t, xs}, w, ys, c5))))),
-    (L.one.sub(P.Named(P.Join(Con{t, xs}, ys), ss), P.Named(S.Tasks.at(Con{t, xs}, w, ys), ss), named.gone(Con{t, xs}, w, ys, ss, S.Saids.names(ss), saids.in(Con{t, xs}, w, ys, ss)), h4), h5))))
+    (P.text.to(Con{t, P.Join(xs, ys)}, ss, L.one.sub(P.Named(P.Join(Con{t, xs}, ys), ss), P.Named(S.Tasks.at(Con{t, xs}, w, ys), ss), named.gone(Con{t, xs}, w, ys, ss, T.Saids.named(ss), saids.in(Con{t, xs}, w, ys, ss)), P.text.of(Con{t, S.Tasks.at(xs, w, ys)}, ss, h4))), h5))))
 
 def drop() -> S.Drop.fine():
   +bs => +s => +t => +xs => +w => +ys => +ss => +ck => a => drop.whole(bs, s, t, xs, w, ys, ss, ck, a)

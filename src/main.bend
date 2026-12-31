@@ -123,9 +123,13 @@ import ./Compiler/Runtime/proofs/lane_gather.bend as LaneGather
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
 import ./Targets/Spirv/Build/proofs/lanes_real_code.bend as LanesRealCode
 import ./Targets/Spirv/Build/proofs/lanes_last.bend as LanesLast
+import ./Targets/Spirv/Build/proofs/lanes_main_proof.bend as LanesMain
+import ./Targets/Spirv/Build/proofs/lanes_close.bend as LanesClose
 import ./Targets/Spirv/Machine/proofs/together.bend as LanesTogether
 import ./Targets/Spirv/Machine/proofs/together_try.bend as LanesInEachOrder
 import ./Targets/Spirv/Machine/proofs/touched.bend as LanesTouched
+import ./Targets/Spirv/Machine/proofs/zones.bend as LaneZones
+import ./Targets/Spirv/Machine/proofs/slice_touched.bend as LaneSliceTouched
 import ./Targets/Spirv/Build/proofs/lanes_shown.bend as LanesShown
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory

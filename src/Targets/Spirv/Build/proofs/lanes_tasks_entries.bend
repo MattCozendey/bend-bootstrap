@@ -26,11 +26,11 @@ def Len(fs: P.Fs()) -> Nat:
 def Up(+bs: P.Bls(), +s: Fl.Step, +t: Fl.Step, +fs: P.Fs()) -> Data:
   Hp.Ex(Nat, n => Gc.And({Fl.State.run(n, bs, s) == t : Fl.Step}, Ss.Above(Nat.sub(n, 1n), bs, s, fs)))
 
-def up.of(+bs: P.Bls(), +s: Fl.Step, +t: Fl.Step, +fs: P.Fs(), a: S.Comes.above(bs, s, t, fs)) -> Up(bs, s, t, fs):
+def up.of(+bs: P.Bls(), +s: Fl.Step, +t: Fl.Step, +fs: P.Fs(), a: T.Comes.above(bs, s, t, fs)) -> Up(bs, s, t, fs):
   (+n, (q, b)) = a
   (n, (q, b))
 
-def up.to(+bs: P.Bls(), +s: Fl.Step, +t: Fl.Step, +fs: P.Fs(), a: Up(bs, s, t, fs)) -> S.Comes.above(bs, s, t, fs):
+def up.to(+bs: P.Bls(), +s: Fl.Step, +t: Fl.Step, +fs: P.Fs(), a: Up(bs, s, t, fs)) -> T.Comes.above(bs, s, t, fs):
   (+n, (q, b)) = a
   (n, (q, b))
 
@@ -105,7 +105,7 @@ def low.of(e: T.Entry, +fs: P.Fs(), o: S.Entry.low(fs, e)) -> Entry.is_low(fs, e
     case T.Entry.closed{+f, +gs}:
       B.on.over(fs, Con{f, gs}, o)
 
-def held.len(e: T.Entry) -> {Len(Entry.held(e)) == S.Entry.depth(e) : Nat}:
+def held.len(e: T.Entry) -> {Len(Entry.held(e)) == T.Entry.depth(e) : Nat}:
   match e:
     case T.Entry{+i, +o1, T.Phase.self{+r}, +gs}:
       {==}
@@ -122,7 +122,7 @@ def beside.len(r: Nc.Beside, +fs: P.Fs()) -> Gc.Le(1n+Len(fs), Len(Nc.Beside.fra
       %Equal.sym(Nat, Len(P.On(js, fs)), Nat.add(Len(js), Len(fs)), K.len.app(Fl.Frame, js, fs)) : Gc.Le(1n+Len(fs), 1n+_)
       K.le.both(Len(fs), Nat.add(Len(js), Len(fs)), K.le.right(Len(js), Len(fs)))
 
-def under.depth(e: T.Entry) -> Gc.Le(1n+Len(T.Entry.under(e)), S.Entry.depth(e)):
+def under.depth(e: T.Entry) -> Gc.Le(1n+Len(T.Entry.under(e)), T.Entry.depth(e)):
   match e:
     case T.Entry{+i, +o1, T.Phase.self{+r}, +gs}:
       beside.len(r, gs)
@@ -143,7 +143,7 @@ def le.pred(+a: Nat, +b: Nat, h: Gc.Le(1n+a, b)) -> Gc.Le(a, b):
 # ------------------------------
 
 # the way from the start of a call that a task runs itself
-def self.on(+bs: P.Bls(), +s: Fl.Step, +m: Fl.Step, +t: Fl.Step, +gs: P.Fs(), a: S.Comes.above(bs, s, m, gs), +z: Ss.Above(0n, bs, m, gs), b: Up(bs, m, t, gs)) -> S.Comes.above(bs, s, t, gs):
+def self.on(+bs: P.Bls(), +s: Fl.Step, +m: Fl.Step, +t: Fl.Step, +gs: P.Fs(), a: T.Comes.above(bs, s, m, gs), +z: Ss.Above(0n, bs, m, gs), b: Up(bs, m, t, gs)) -> T.Comes.above(bs, s, t, gs):
   B.chain(bs, s, m, t, gs, a, z, up.to(bs, m, t, gs, b))
 
 def up.down(+bs: P.Bls(), +s: Fl.Step, +t: Fl.Step, +hs: P.Fs(), +fs: P.Fs(), a: Up(bs, s, t, hs), o: P.Over(hs, fs)) -> Up(bs, s, t, fs):
@@ -156,52 +156,52 @@ def zero.down(+bs: P.Bls(), +m: Fl.Step, +hs: P.Fs(), +fs: P.Fs(), z: Ss.Above(0
   P.above.down(0n, bs, m, hs, js, fs, e, z)
 
 # The task goes from the point p to the point q and takes none of the frames ws on its way, and the entry waits for frames among ws
-def entry.on(e: T.Entry, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +q: T.Point, +ws: P.Fs(), h: S.Entry.fine(bs, s, p, e), +l: Entry.is_low(ws, e),
-  +z: Ss.Above(0n, bs, T.Point.step(bs, p), ws), +w: Up(bs, T.Point.step(bs, p), T.Point.step(bs, q), ws), +v: P.Over(S.Point.stay(q), ws)) -> S.Entry.fine(bs, s, q, e):
+def entry.on(e: T.Entry, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +q: T.Point, +ws: P.Fs(), h: T.Entry.fine(bs, s, p, e), +l: Entry.is_low(ws, e),
+  +z: Ss.Above(0n, bs, T.Point.step(bs, p), ws), +w: Up(bs, T.Point.step(bs, p), T.Point.step(bs, q), ws), +v: P.Over(T.Point.stay(q), ws)) -> T.Entry.fine(bs, s, q, e):
   match e:
     case T.Entry{+i, +o, T.Phase.self{+r}, +fs}:
       (a, (b, (c, (d, _)))) = h
       +gs = Nc.Beside.frames(r, fs)
-      (a, (b, (c, (self.on(bs, S.Beside.go(r, fs), T.Point.step(bs, p), T.Point.step(bs, q), gs, d, zero.down(bs, T.Point.step(bs, p), ws, gs, z, l), up.down(bs, T.Point.step(bs, p), T.Point.step(bs, q), ws, gs, w, l)),
-        B.over.on(S.Point.stay(q), gs, over.trans(S.Point.stay(q), ws, gs, v, l))))))
+      (a, (b, (c, (self.on(bs, T.Beside.go(r, fs), T.Point.step(bs, p), T.Point.step(bs, q), gs, d, zero.down(bs, T.Point.step(bs, p), ws, gs, z, l), up.down(bs, T.Point.step(bs, p), T.Point.step(bs, q), ws, gs, w, l)),
+        B.over.on(T.Point.stay(q), gs, over.trans(T.Point.stay(q), ws, gs, v, l))))))
     case T.Entry{+i, +o, T.Phase.open{}, +fs}:
       (a, _) = h
-      (a, B.over.on(S.Point.stay(q), Con{T.Offer.frame(o), fs}, over.trans(S.Point.stay(q), ws, Con{T.Offer.frame(o), fs}, v, l)))
+      (a, B.over.on(T.Point.stay(q), Con{T.Offer.frame(o), fs}, over.trans(T.Point.stay(q), ws, Con{T.Offer.frame(o), fs}, v, l)))
     case T.Entry{+i, +o, T.Phase.given{}, +fs}:
       (a, _) = h
-      (a, B.over.on(S.Point.stay(q), Con{T.Offer.frame(o), fs}, over.trans(S.Point.stay(q), ws, Con{T.Offer.frame(o), fs}, v, l)))
+      (a, B.over.on(T.Point.stay(q), Con{T.Offer.frame(o), fs}, over.trans(T.Point.stay(q), ws, Con{T.Offer.frame(o), fs}, v, l)))
     case T.Entry.closed{+f, +fs}:
-      B.over.on(S.Point.stay(q), Con{f, fs}, over.trans(S.Point.stay(q), ws, Con{f, fs}, v, l))
+      B.over.on(T.Point.stay(q), Con{f, fs}, over.trans(T.Point.stay(q), ws, Con{f, fs}, v, l))
 
-def entries.on(es: List<&2, T.Entry>, +n: Nat, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +q: T.Point, +ws: P.Fs(), h: S.Entries.fine(es, bs, s, p, n), l: S.Entries.low(es, ws),
-  +z: Ss.Above(0n, bs, T.Point.step(bs, p), ws), +w: Up(bs, T.Point.step(bs, p), T.Point.step(bs, q), ws), +v: P.Over(S.Point.stay(q), ws)) -> S.Entries.fine(es, bs, s, q, n):
+def entries.on(es: List<&2, T.Entry>, +n: Nat, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +q: T.Point, +ws: P.Fs(), h: T.Entries.fine(es, bs, s, p, n), l: S.Entries.low(es, ws),
+  +z: Ss.Above(0n, bs, T.Point.step(bs, p), ws), +w: Up(bs, T.Point.step(bs, p), T.Point.step(bs, q), ws), +v: P.Over(T.Point.stay(q), ws)) -> T.Entries.fine(es, bs, s, q, n):
   match es:
     case Nil{}:
       Unit{}
     case Con{+e, +rest}:
       (a, (b, c)) = h
       (l0, l1) = l
-      (a, (entry.on(e, bs, s, p, q, ws, b, low.of(e, ws, l0), z, w, v), entries.on(rest, S.Entry.depth(e), bs, s, p, q, ws, c, l1, z, w, v)))
+      (a, (entry.on(e, bs, s, p, q, ws, b, low.of(e, ws, l0), z, w, v), entries.on(rest, T.Entry.depth(e), bs, s, p, q, ws, c, l1, z, w, v)))
 
 # All entries but the last one
 # ----------------------------
 
 # an entry holds frames of the task
-def entry.held(e: T.Entry, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, h: S.Entry.fine(bs, s, p, e)) -> Entry.is_low(S.Point.stay(p), e):
+def entry.held(e: T.Entry, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, h: T.Entry.fine(bs, s, p, e)) -> Entry.is_low(T.Point.stay(p), e):
   match e:
     case T.Entry{+i, +o, T.Phase.self{+r}, +fs}:
       (_, (_, (_, (_, a)))) = h
-      B.on.over(S.Point.stay(p), Nc.Beside.frames(r, fs), a)
+      B.on.over(T.Point.stay(p), Nc.Beside.frames(r, fs), a)
     case T.Entry{+i, +o, T.Phase.open{}, +fs}:
       (_, a) = h
-      B.on.over(S.Point.stay(p), Con{T.Offer.frame(o), fs}, a)
+      B.on.over(T.Point.stay(p), Con{T.Offer.frame(o), fs}, a)
     case T.Entry{+i, +o, T.Phase.given{}, +fs}:
       (_, a) = h
-      B.on.over(S.Point.stay(p), Con{T.Offer.frame(o), fs}, a)
+      B.on.over(T.Point.stay(p), Con{T.Offer.frame(o), fs}, a)
     case T.Entry.closed{+f, +fs}:
-      B.on.over(S.Point.stay(p), Con{f, fs}, h)
+      B.on.over(T.Point.stay(p), Con{f, fs}, h)
 
-def depth.fits(+e: T.Entry, +gs: P.Fs(), l: Entry.is_low(gs, e)) -> Gc.Le(S.Entry.depth(e), Len(gs)):
+def depth.fits(+e: T.Entry, +gs: P.Fs(), l: Entry.is_low(gs, e)) -> Gc.Le(T.Entry.depth(e), Len(gs)):
   %held.len(e) : Gc.Le(_, Len(gs))
   over.len(gs, Entry.held(e), l)
 
@@ -209,39 +209,39 @@ def depth.fits(+e: T.Entry, +gs: P.Fs(), l: Entry.is_low(gs, e)) -> Gc.Le(S.Entr
 def Below(+n: Nat, +fs: P.Fs(), +es: List<&2, T.Entry>) -> Type:
   Gc.Le(n, Len(fs)) & S.Entries.low(es, fs)
 
-def below.con(+n: Nat, +f: Fl.Frame, +fs: P.Fs(), +e: T.Entry, +rest: List<&2, T.Entry>, a: Gc.Le(n, Len(T.Entry.under(e))), l: Entry.is_low(Con{f, fs}, e), ih: Below(S.Entry.depth(e), fs, rest)) -> Below(n, fs, Con{e, rest}):
+def below.con(+n: Nat, +f: Fl.Frame, +fs: P.Fs(), +e: T.Entry, +rest: List<&2, T.Entry>, a: Gc.Le(n, Len(T.Entry.under(e))), l: Entry.is_low(Con{f, fs}, e), ih: Below(T.Entry.depth(e), fs, rest)) -> Below(n, fs, Con{e, rest}):
   (+d, r) = ih
-  (K.le.trans(n, Len(T.Entry.under(e)), Len(fs), a, K.le.trans(Len(T.Entry.under(e)), S.Entry.depth(e), Len(fs), le.pred(Len(T.Entry.under(e)), S.Entry.depth(e), under.depth(e)), d)),
-    (low.to(e, fs, over.drop(f, fs, Entry.held(e), l, (%Equal.sym(Nat, Len(Entry.held(e)), S.Entry.depth(e), held.len(e)) : Gc.Le(_, Len(fs)); d))), r))
+  (K.le.trans(n, Len(T.Entry.under(e)), Len(fs), a, K.le.trans(Len(T.Entry.under(e)), T.Entry.depth(e), Len(fs), le.pred(Len(T.Entry.under(e)), T.Entry.depth(e), under.depth(e)), d)),
+    (low.to(e, fs, over.drop(f, fs, Entry.held(e), l, (%Equal.sym(Nat, Len(Entry.held(e)), T.Entry.depth(e), held.len(e)) : Gc.Le(_, Len(fs)); d))), r))
 
-def below(es: List<&2, T.Entry>, +n: Nat, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +f: Fl.Frame, +fs: P.Fs(), +e: T.Entry, +q: {S.Point.stay(p) == Con{f, fs} : P.Fs()}, h: S.Entries.fine(List.append(&2, T.Entry, es, [e]), bs, s, p, n)) -> Below(n, fs, es):
+def below(es: List<&2, T.Entry>, +n: Nat, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +f: Fl.Frame, +fs: P.Fs(), +e: T.Entry, +q: {T.Point.stay(p) == Con{f, fs} : P.Fs()}, h: T.Entries.fine(List.append(&2, T.Entry, es, [e]), bs, s, p, n)) -> Below(n, fs, es):
   match es:
     case Nil{}:
       (a, (b, _)) = h
-      (K.le.trans(n, Len(T.Entry.under(e)), Len(fs), a, le.down(Len(T.Entry.under(e)), Len(fs), K.le.trans(1n+Len(T.Entry.under(e)), S.Entry.depth(e), 1n+Len(fs), under.depth(e), depth.fits(e, Con{f, fs}, (%q : Entry.is_low(_, e); entry.held(e, bs, s, p, b)))))), Unit{})
+      (K.le.trans(n, Len(T.Entry.under(e)), Len(fs), a, le.down(Len(T.Entry.under(e)), Len(fs), K.le.trans(1n+Len(T.Entry.under(e)), T.Entry.depth(e), 1n+Len(fs), under.depth(e), depth.fits(e, Con{f, fs}, (%q : Entry.is_low(_, e); entry.held(e, bs, s, p, b)))))), Unit{})
     case Con{+x, +rest}:
       (a, (b, c)) = h
-      below.con(n, f, fs, x, rest, a, (%q : Entry.is_low(_, x); entry.held(x, bs, s, p, b)), below(rest, S.Entry.depth(x), bs, s, p, f, fs, e, q, c))
+      below.con(n, f, fs, x, rest, a, (%q : Entry.is_low(_, x); entry.held(x, bs, s, p, b)), below(rest, T.Entry.depth(x), bs, s, p, f, fs, e, q, c))
 
-def last.con(+n: Nat, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +e: T.Entry, +x: T.Entry, +rest: List<&2, T.Entry>, a: Gc.Le(n, Len(T.Entry.under(x))), b: S.Entry.fine(bs, s, p, x), ih: S.Entries.fine(rest, bs, s, p, S.Entry.depth(x)) & S.Entry.fine(bs, s, p, e)) ->
-  S.Entries.fine(Con{x, rest}, bs, s, p, n) & S.Entry.fine(bs, s, p, e):
+def last.con(+n: Nat, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +e: T.Entry, +x: T.Entry, +rest: List<&2, T.Entry>, a: Gc.Le(n, Len(T.Entry.under(x))), b: T.Entry.fine(bs, s, p, x), ih: T.Entries.fine(rest, bs, s, p, T.Entry.depth(x)) & T.Entry.fine(bs, s, p, e)) ->
+  T.Entries.fine(Con{x, rest}, bs, s, p, n) & T.Entry.fine(bs, s, p, e):
   (c, d) = ih
   ((a, (b, c)), d)
 
 # the last one, and the others
-def last(es: List<&2, T.Entry>, +n: Nat, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +e: T.Entry, h: S.Entries.fine(List.append(&2, T.Entry, es, [e]), bs, s, p, n)) -> S.Entries.fine(es, bs, s, p, n) & S.Entry.fine(bs, s, p, e):
+def last(es: List<&2, T.Entry>, +n: Nat, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +e: T.Entry, h: T.Entries.fine(List.append(&2, T.Entry, es, [e]), bs, s, p, n)) -> T.Entries.fine(es, bs, s, p, n) & T.Entry.fine(bs, s, p, e):
   match es:
     case Nil{}:
       (_, (b, _)) = h
       (Unit{}, b)
     case Con{+x, +rest}:
       (a, (b, c)) = h
-      last.con(n, bs, s, p, e, x, rest, a, b, last(rest, S.Entry.depth(x), bs, s, p, e, c))
+      last.con(n, bs, s, p, e, x, rest, a, b, last(rest, T.Entry.depth(x), bs, s, p, e, c))
 
 # Fewer entries
 # -------------
 
-def entries.down(es: List<&2, T.Entry>, +n: Nat, +m: Nat, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, l: Gc.Le(n, m), h: S.Entries.fine(es, bs, s, p, m)) -> S.Entries.fine(es, bs, s, p, n):
+def entries.down(es: List<&2, T.Entry>, +n: Nat, +m: Nat, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, l: Gc.Le(n, m), h: T.Entries.fine(es, bs, s, p, m)) -> T.Entries.fine(es, bs, s, p, n):
   match es:
     case Nil{}:
       Unit{}
@@ -249,15 +249,15 @@ def entries.down(es: List<&2, T.Entry>, +n: Nat, +m: Nat, +bs: P.Bls(), +s: Fl.S
       (a, (b, c)) = h
       (K.le.trans(n, m, Len(T.Entry.under(x)), l, a), (b, c))
 
-def less.if(b: Bool, +e: T.Entry, +rest: List<&2, T.Entry>, +n: Nat, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +a: Gc.Le(n, Len(T.Entry.under(e))), f: S.Entry.fine(bs, s, p, e), ih: S.Entries.fine(rest, bs, s, p, S.Entry.depth(e))) ->
-  S.Entries.fine(Bool.pick(List<&2, T.Entry>, b, rest, Con{e, rest}), bs, s, p, n):
+def less.if(b: Bool, +e: T.Entry, +rest: List<&2, T.Entry>, +n: Nat, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +a: Gc.Le(n, Len(T.Entry.under(e))), f: T.Entry.fine(bs, s, p, e), ih: T.Entries.fine(rest, bs, s, p, T.Entry.depth(e))) ->
+  T.Entries.fine(Bool.pick(List<&2, T.Entry>, b, rest, Con{e, rest}), bs, s, p, n):
   match b:
     case True{}:
-      entries.down(rest, n, S.Entry.depth(e), bs, s, p, K.le.trans(n, Len(T.Entry.under(e)), S.Entry.depth(e), a, le.pred(Len(T.Entry.under(e)), S.Entry.depth(e), under.depth(e))), ih)
+      entries.down(rest, n, T.Entry.depth(e), bs, s, p, K.le.trans(n, Len(T.Entry.under(e)), T.Entry.depth(e), a, le.pred(Len(T.Entry.under(e)), T.Entry.depth(e), under.depth(e))), ih)
     case False{}:
       (a, (f, ih))
 
-def less.fine(es: List<&2, T.Entry>, +n: Nat, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +id: Nat, h: S.Entries.fine(es, bs, s, p, n)) -> S.Entries.fine(T.Entries.less(es, id), bs, s, p, n):
+def less.fine(es: List<&2, T.Entry>, +n: Nat, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, +id: Nat, h: T.Entries.fine(es, bs, s, p, n)) -> T.Entries.fine(T.Entries.less(es, id), bs, s, p, n):
   match es:
     case Nil{}:
       Unit{}
@@ -266,7 +266,7 @@ def less.fine(es: List<&2, T.Entry>, +n: Nat, +bs: P.Bls(), +s: Fl.Step, +p: T.P
       (a, (b, less.fine(rest, 1n+Len(fs), bs, s, p, id, c)))
     case Con{T.Entry{+j, +o, +q, +fs}, +rest}:
       (a, (b, c)) = h
-      less.if(Nat.is_eq(j, id), T.Entry{j, o, q, fs}, T.Entries.less(rest, id), n, bs, s, p, a, b, less.fine(rest, S.Entry.depth(T.Entry{j, o, q, fs}), bs, s, p, id, c))
+      less.if(Nat.is_eq(j, id), T.Entry{j, o, q, fs}, T.Entries.less(rest, id), n, bs, s, p, a, b, less.fine(rest, T.Entry.depth(T.Entry{j, o, q, fs}), bs, s, p, id, c))
 
 # the last one is one of those that go
 def less.last(es: List<&2, T.Entry>, +id: Nat, +o: T.Offer, +p: T.Phase, +fs: P.Fs()) -> {T.Entries.less(List.append(&2, T.Entry, es, [T.Entry{id, o, p, fs}]), id) == T.Entries.less(es, id) : List<&2, T.Entry>}:
