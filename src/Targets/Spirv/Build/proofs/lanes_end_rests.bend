@@ -77,6 +77,8 @@ import ./lanes_still_state.bend as As
 import ../../Machine/proofs/banks_steps_text.bend as X
 import ./lanes_end_ran.bend as Ra
 import ./lanes_end_host.bend as Ho
+import ./lanes_end_ids.bend as Id
+import ./lanes_end_stay.bend as Stay
 import ../../Machine/proofs/slice_view.bend as Sv
 
 def Vs() -> Data:
@@ -183,3 +185,105 @@ def helper(+i: Nat, +two: Nat, +b: Bool, +w: Nat, +vs: Vs(), +bs: Mm.Buffers, +y
       +eb = {bank.of(r, 1n+i, two, b, us, ds, nu) : {Er.Rep.bank(r) == b : Bool}}
       +lt = {left(r, Shn.Rep.own(r, en, jo, rd), 1n+i, two, b, yb, cs, q, eb, le) : Left(r, Shn.Rep.own(r, en, jo, rd), 1n+i, two, b, yb, cs, q)}
       helper.of(i, two, b, w, vs, bs, yb, us, ds, r, en, jo, rd, cs, q, hl, g, e, run, b6, hk, nu, lt, Co.counted(1n+i, two, b, w, Er.Vars(r, Ln.Halves(two), us), cs, K.le.of_zero(i), hl, Et.longs.move(two, yb, cs, size.of(r, Shn.Rep.own(r, en, jo, rd), 1n+i, two, b, yb, cs, q, lt), g), L.room.puts(V.Un(R.State.us(Er.Rep.after(r)), Areas(two)), us, rm), Va.fix(r, 1n+i, two, b, w, us, rm, Va.fixes(1n+i, two, b, w, us, f))))
+
+# The first lane
+# --------------
+
+# with the words w and the variables v that Owner.end reads. 2^c lanes take part. x: the state at the end
+def Firsts(+two: Nat, +b: Bool, +c: Nat, +vs: Vs(), +bs: Mm.Buffers, +yb: Mm.Buffers, +us: Vs(), +ds: Mm.Buffers, +r: Er.Rep, +en: U32, +jo: U32, +rd: U32, +cs: Mm.Buffers, +w: Fw.Words, +v: Fw.Vals, +z: Mm.Buffers) -> Data:
+  Gc.And(Ends(0n, two, b, Bn.Pow(c), vs, bs, yb, us, ds, r, en, jo, rd, cs, z), Gc.And(Ho.Tells(w, v, two, b, c, yb, cs, z), Gc.And(Ho.Stays(two, yb, z, 123n), Gc.And(Ho.Stays(two, yb, z, 49n), Ho.Stays(two, yb, z, 20n)))))
+
+# the last code of the first lane
+def last(+vs: Vs(), +cs: Mm.Buffers, +hm: Ef.Has(vs, G.Me(), Gr.U(0n))) -> {T.Code(Ef.Last(), Gr.U(0n), vs, cs) == T.Code(G.Owner.end(), Gr.U(0n), vs, cs) : Maybe<&2, Me.St>}:
+  %Equal.sym(Maybe<&2, U32>, Me.At(U32, vs, G.Me(), 0), Some{0}, hm) : {Maybe.bind(&2, U32, Me.St, _, x => Me.St.then(Bool.pick(Maybe<&2, Me.St>, U32.is_ne(x, 0), T.Code(Co.Own.put(), 0, vs, cs), T.Code(G.Owner.end(), 0, vs, cs)), us => ds => Some{Me.St{us, ds}})) == T.Code(G.Owner.end(), 0, vs, cs) : Maybe<&2, Me.St>}
+  T.whole(T.Code(G.Owner.end(), 0, vs, cs))
+
+# the other words of a link, from the state that the lane saved
+def ended.classes(w: Fw.Words, v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, h: Fw.Ended(w, v, two, b, c, bs, cs, 2, 0)) -> X.Classes.turned(6n, bs, cs, two, 0n, Bn.Pow(c)):
+  match w v h:
+    case Fw.Words{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _} Fw.Vals{_, _, _, _, _} Tuple{_, Tuple{t, _}}:
+      t
+
+# a link that neither the end of the board nor the words for the others change
+def stays(+two: Nat, +b: Bool, +q: Nat, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +hq: Gc.Le(1n+q, 128n), +n1: {Q.Has(Ne.Two(b), q) == False{} : Bool}, +n2: {Q.Has(Fw.Own.xs(b), q) == False{} : Bool}, +bt: Ew.But(0n, Ne.Two(b), two, yb, cs), +m: Fw.Mine(Sl.Slice.size(two), 0n, two, b, cs, z)) -> Ho.Stays(two, yb, z, q):
+  +n = {Nat.add(Sl.Slice.links(two), q) : Nat}
+  +j = {Em.At.word(0n, two, n) : U32}
+  Equal.trans(Maybe<&2, U32>, Me.Read(z, 0, j), Me.Read(cs, 0, j), Me.Read(yb, 0, j), Cc.same.link(q, two, b, cs, z, hq, n2, m), Em.same(0n, Ne.Two(b), two, yb, cs, n, {==}, Sl.link.word(two, q, hq), Em.sub.link(two, q, Ne.Two(b), n1), bt))
+
+def Three(b: Bool) -> Data:
+  Gc.And(Gc.And({Q.Has(Ne.Two(b), 123n) == False{} : Bool}, {Q.Has(Fw.Own.xs(b), 123n) == False{} : Bool}), Gc.And(Gc.And({Q.Has(Ne.Two(b), 49n) == False{} : Bool}, {Q.Has(Fw.Own.xs(b), 49n) == False{} : Bool}), Gc.And(Gc.And({Q.Has(Ne.Two(b), 20n) == False{} : Bool}, {Q.Has(Fw.Own.xs(b), 20n) == False{} : Bool}), {Q.Has(Fw.Own.xs(b), 48n) == False{} : Bool})))
+
+def three(b: Bool) -> Three(b):
+  match b:
+    case True{}:
+      (({==}, {==}), (({==}, {==}), (({==}, {==}), {==})))
+    case False{}:
+      (({==}, {==}), (({==}, {==}), (({==}, {==}), {==})))
+
+# The mode of the variable is the word of the mode
+# -----------------------------------------------
+
+def Mode(+two: Nat, +vs: Vs(), +bs: Mm.Buffers) -> Data:
+  Hp.Ex(U32, m => Gc.And(Ef.Has(vs, G.Mode(), m), S.Link.is(bs, two, G.At.mode(), m)))
+
+def own.mode(o: Va.Own, +two: Nat, +us: Vs(), +m: U32, a: Ef.Has(us, G.Mode(), m), h: L.Has.all(V.Un(Va.Own.facts(o), Areas(two)), us)) -> {m == Ho.Vals.m(Va.Own.vals(o)) : U32}:
+  match o h:
+    case Va.Own{+m1, _, _, _, _} Tuple{x, _}:
+      K.some.inj(U32, m, m1, Equal.trans(Maybe<&2, U32>, Some{m}, Me.At(U32, us, G.Mode(), 0), Some{m1}, Equal.sym(Maybe<&2, U32>, Me.At(U32, us, G.Mode(), 0), Some{m}, a), x))
+
+def mode(+o: Va.Own, +two: Nat, +b: Bool, +w: Nat, +vs: Vs(), +bs: Mm.Buffers, +us: Vs(), +ds: Mm.Buffers, +yb: Mm.Buffers, +fx: Ef.Fix(0n, two, b, w, vs), +gb: Et.Longs(two, bs), +e: {T.Code(Ef.Front(), Gr.U(0n), vs, bs) == Some{Me.St{us, ds}} : Maybe<&2, Me.St>}, +b6: Ew.But(0n, St.Six.xs(), two, ds, yb), +h: L.Has.all(V.Un(Va.Own.facts(o), Areas(two)), us), x: Mode(two, vs, bs)) -> S.Link.is(yb, two, G.At.mode(), Ho.Vals.m(Va.Own.vals(o))):
+  match x:
+    case Tuple{+m, Tuple{+a, +l}}:
+      +hu = {Ru.keep(G.Mode(), m, Gr.U(0n), vs, bs, us, ds, {==}, e, a) : Ef.Has(us, G.Mode(), m)}
+      +s1 = {Stay.own(two, b, w, vs, bs, us, ds, 49n, {==}, {==}, Et.all.fits(two, bs, gb), fx, e) : Ho.Stays(two, bs, ds, 49n)}
+      +s2 = {Em.same(0n, St.Six.xs(), two, ds, yb, Nat.add(Sl.Slice.links(two), 49n), {==}, Sl.link.word(two, 49n, {==}), Em.sub.link(two, 49n, St.Six.xs(), {==}), b6) : Ho.Stays(two, ds, yb, 49n)}
+      %own.mode(o, two, us, m, hu, h) : S.Link.is(yb, two, G.At.mode(), _)
+      Ho.stay(two, ds, yb, 49n, m, s2, Ho.stay(two, bs, ds, 49n, m, s1, l))
+
+def shared.last(+n: U32, +vs: Vs(), +cs: Mm.Buffers, +us: Vs(), +z: Mm.Buffers, +e: {T.Code(G.Owner.end(), n, vs, cs) == Some{Me.St{us, z}} : Maybe<&2, Me.St>}) -> Sc.Shared.same(z, cs):
+  (Dr.dry(G.Owner.end(), 1, {==})(n)(vs)(cs)(us)(z)(e), (Dr.dry(G.Owner.end(), 2, {==})(n)(vs)(cs)(us)(z)(e), Dr.dry(G.Owner.end(), 3, {==})(n)(vs)(cs)(us)(z)(e)))
+
+def first.of(+o: Va.Own, +two: Nat, +b: Bool, +c: Nat, +vs: Vs(), +bs: Mm.Buffers, +yb: Mm.Buffers, +us: Vs(), +ds: Mm.Buffers, +r: Er.Rep, +en: U32, +jo: U32, +rd: U32, +cs: Mm.Buffers, +q: U32, +w: Fw.Words, +hc: Gc.Le(c, 6n), +g: Et.Longs(two, yb), +rm: L.Room(Er.Vars(r, Ln.Halves(two), us)), +e: {T.Code(Ef.Front(), Gr.U(0n), vs, bs) == Some{Me.St{us, ds}} : Maybe<&2, Me.St>}, +run: {Lane.Run(Lane.End(), Gr.U(0n), Me.St{vs, bs}) == T.Code(Ef.Last(), Gr.U(0n), Er.Vars(r, Ln.Halves(two), us), cs) : Maybe<&2, Me.St>}, +b6: Ew.But(0n, St.Six.xs(), two, ds, yb),
+  +hk: Gc.Le(Shn.Rep.k(r), 8n), +nu: Ra.Numbers(r, 0n, two, b, us, ds), +hm: Ef.Has(Er.Vars(r, Ln.Halves(two), us), G.Me(), Gr.U(0n)), +ha: L.Has.all(Fw.Facts(Va.Own.vals(o), two, b, c), Er.Vars(r, Ln.Halves(two), us)), +al: C.All(Fw.Cells(w), 0, Fw.Links(two), cs), +mo: S.Link.is(yb, two, G.At.mode(), Ho.Vals.m(Va.Own.vals(o))), h: Left(r, Shn.Rep.own(r, en, jo, rd), 0n, two, b, yb, cs, q), +t3: Three(b),
+    x: Hp.Ex(Mm.Buffers, z => Fw.Ran(w, Va.Own.vals(o), two, b, c, Er.Vars(r, Ln.Halves(two), us), cs, z))) -> Hp.Ex(Mm.Buffers, z => Firsts(two, b, c, vs, bs, yb, us, ds, r, en, jo, rd, cs, w, Va.Own.vals(o), z)):
+  match h t3 x:
+    case Tuple{+ce, Tuple{+af, Tuple{+s1, Tuple{+ow, Tuple{+s0, Tuple{+bt, Tuple{+sz, +sh}}}}}}} Tuple{Tuple{+p1, +p2}, Tuple{Tuple{+p3, +p4}, Tuple{Tuple{+p5, +p6}, +p7}}} Tuple{+z, +ra}:
+      +vv = {Va.Own.vals(o) : Fw.Vals}
+      +ws = {Er.Vars(r, Ln.Halves(two), us) : Vs()}
+      +sm = {Et.small(two, yb, g) : Sw.Small(two)}
+      +gc = {Et.longs.move(two, yb, cs, sz, g) : Et.Longs(two, cs)}
+      +xv = {L.Puts(Tx.Told(b), ws) : Vs()}
+      +rn = {K.p2.fst({Fw.Run(ws, cs) == Some{Me.St{xv, z}} : Maybe<&2, Me.St>}, Gc.And(C.All(Fw.After(w, vv, two, b, c), 0, Fw.Links(two), z), Fw.Ended(w, vv, two, b, c, cs, z, 2, 0)), ra) : {T.Code(G.Owner.end(), Gr.U(0n), ws, cs) == Some{Me.St{xv, z}} : Maybe<&2, Me.St>}}
+      +ed = {K.p2.snd(C.All(Fw.After(w, vv, two, b, c), 0, Fw.Links(two), z), Fw.Ended(w, vv, two, b, c, cs, z, 2, 0), K.p2.snd({Fw.Run(ws, cs) == Some{Me.St{xv, z}} : Maybe<&2, Me.St>}, Gc.And(C.All(Fw.After(w, vv, two, b, c), 0, Fw.Links(two), z), Fw.Ended(w, vv, two, b, c, cs, z, 2, 0)), ra)) : Fw.Ended(w, vv, two, b, c, cs, z, 2, 0)}
+      +sz2 = {Sz.sizes(G.Owner.end(), 0, {==})(Gr.U(0n))(ws)(cs)(xv)(z)(rn) : {W.Size(z, 0) == W.Size(cs, 0) : Maybe<&2, U32>}}
+      +sy = {Equal.trans(Maybe<&2, U32>, W.Size(z, 0), W.Size(cs, 0), W.Size(yb, 0), sz2, sz) : {W.Size(z, 0) == W.Size(yb, 0) : Maybe<&2, U32>}}
+      +mi = {Fw.mine(w, vv, 0n, two, b, c, ws, cs, z, hc, rm, gc, ha, al, {==}, ra) : Fw.Mine(Sl.Slice.size(two), 0n, two, b, cs, z)}
+      +an = {Ne.first(w, vv, two, b, c, ws, yb, cs, z, sm, sy, shared.trans(z, cs, yb, shared.last(Gr.U(0n), ws, cs, xv, z, rn), sh), bt, (hc, (rm, (gc, (ha, (al, ra)))))) : As.Ended(0n, Bool.not(b), two, yb, z)}
+      +sl = {slot.keep(0n, two, 48n, U32.xor(q, 1), cs, z, Cc.same.link(48n, two, b, cs, z, {==}, p7, mi), s1) : Bt.Slot.is(z, two, 0n, 48n, U32.xor(q, 1))}
+      (z, (((xv, Equal.trans(Maybe<&2, Me.St>, Lane.Run(Lane.End(), Gr.U(0n), Me.St{vs, bs}), T.Code(Ef.Last(), Gr.U(0n), ws, cs), Some{Me.St{xv, z}}, run, Equal.trans(Maybe<&2, Me.St>, T.Code(Ef.Last(), Gr.U(0n), ws, cs), T.Code(G.Owner.end(), Gr.U(0n), ws, cs), Some{Me.St{xv, z}}, last(ws, cs, hm), rn))), ((e, b6), (((hk, (ce, ow)), nu),
+        ((af, (sz2, (Cc.five.first(5n, two, b, cs, z, {==}, mi), view(0n, two, cs, {==}, gc)))), (an, (Ba.own(64n, 0n, Bool.not(b), two, q, yb, z, {==}, an, s0, sl), Ba.classes.first(6n, b, two, Bn.Pow(c), yb, cs, z, {==}, bt, ended.classes(w, vv, two, b, c, cs, z, ed)))))))),
+          ((Cc.far(Fw.Cells(w), two, b, yb, cs, Cc.clear.far(w, b), Ew.back(0n, Ne.Two(b), two, yb, cs, bt), al), (ed, mo)), (stays(two, b, 123n, yb, cs, z, {==}, p1, p2, bt, mi), (stays(two, b, 49n, yb, cs, z, {==}, p3, p4, bt, mi), stays(two, b, 20n, yb, cs, z, {==}, p5, p6, bt, mi))))))
+
+def me.of(+two: Nat, +b: Bool, +w: Nat, +ws: Vs(), h: Ef.Fix(0n, two, b, w, ws)) -> Ef.Has(ws, G.Me(), Gr.U(0n)):
+  match h:
+    case (a, _):
+      a
+
+def first.run(+two: Nat, +b: Bool, +c: Nat, +vs: Vs(), +bs: Mm.Buffers, +yb: Mm.Buffers, +us: Vs(), +ds: Mm.Buffers, +r: Er.Rep, +en: U32, +jo: U32, +rd: U32, +cs: Mm.Buffers, +q: U32, +hc: Gc.Le(c, 6n), +g: Et.Longs(two, yb), +gb: Et.Longs(two, bs), +fx: Ef.Fix(0n, two, b, Bn.Pow(c), vs), +mo: Mode(two, vs, bs), +h: Ra.Half(0n, two, b, Bn.Pow(c), vs, bs, yb, us, ds, r, en, jo, rd, cs, q), x: Hp.Ex(Fw.Words, w => C.All(Fw.Cells(w), 0, Fw.Links(two), cs)), y: Hp.Ex(Va.Own, o => L.Has.all(V.Un(Va.Own.facts(o), Areas(two)), us))) -> Hp.Ex(Fw.Words, w => Hp.Ex(Fw.Vals, v => Hp.Ex(Mm.Buffers, z => Firsts(two, b, c, vs, bs, yb, us, ds, r, en, jo, rd, cs, w, v, z)))):
+  match h x y:
+    case Tuple{Tuple{+e, Tuple{+run, +b6}}, Tuple{Tuple{+f, Tuple{+rm, _}}, Tuple{Tuple{+hk, +nu}, +le}}} Tuple{+w, +al} Tuple{+o, +ho}:
+      +ws = {Er.Vars(r, Ln.Halves(two), us) : Vs()}
+      +lt = {left(r, Shn.Rep.own(r, en, jo, rd), 0n, two, b, yb, cs, q, bank.of(r, 0n, two, b, us, ds, nu), le) : Left(r, Shn.Rep.own(r, en, jo, rd), 0n, two, b, yb, cs, q)}
+      +gc = {Et.longs.move(two, yb, cs, size.of(r, Shn.Rep.own(r, en, jo, rd), 0n, two, b, yb, cs, q, lt), g) : Et.Longs(two, cs)}
+      +rm2 = {L.room.puts(V.Un(R.State.us(Er.Rep.after(r)), Areas(two)), us, rm) : L.Room(ws)}
+      +fi = {Va.fix(r, 0n, two, b, Bn.Pow(c), us, rm, Va.fixes(0n, two, b, Bn.Pow(c), us, f)) : Ef.Fix(0n, two, b, Bn.Pow(c), ws)}
+      +ha = {Va.own.of(r, o, two, b, c, us, rm, fi, ho) : L.Has.all(Fw.Facts(Va.Own.vals(o), two, b, c), ws)}
+      (w, (Va.Own.vals(o), first.of(o, two, b, c, vs, bs, yb, us, ds, r, en, jo, rd, cs, q, w, hc, g, rm2, e, run, b6, hk, nu, me.of(two, b, Bn.Pow(c), ws, fi), ha, al, mode(o, two, b, Bn.Pow(c), vs, bs, us, ds, yb, fx, gb, e, b6, ho, mo), lt, three(b),
+        Fw.ran(w, Va.Own.vals(o), two, b, c, ws, cs, hc, Et.small(two, yb, g), rm2, ha, al))))
+
+# LEMMA
+def first(+two: Nat, +b: Bool, +c: Nat, +vs: Vs(), +bs: Mm.Buffers, +yb: Mm.Buffers, +us: Vs(), +ds: Mm.Buffers, +r: Er.Rep, +en: U32, +jo: U32, +rd: U32, +cs: Mm.Buffers, +q: U32, +hc: Gc.Le(c, 6n), +g: Et.Longs(two, yb), +gb: Et.Longs(two, bs), +fx: Ef.Fix(0n, two, b, Bn.Pow(c), vs), +mo: Mode(two, vs, bs), h: Ra.Half(0n, two, b, Bn.Pow(c), vs, bs, yb, us, ds, r, en, jo, rd, cs, q)) -> Hp.Ex(Fw.Words, w => Hp.Ex(Fw.Vals, v => Hp.Ex(Mm.Buffers, z => Firsts(two, b, c, vs, bs, yb, us, ds, r, en, jo, rd, cs, w, v, z)))):
+  match h:
+    case ((+e, (+run, +b6)), ((+f, (+rm, +gd)), ((+hk, +nu), +le))):
+      +lt = {left(r, Shn.Rep.own(r, en, jo, rd), 0n, two, b, yb, cs, q, bank.of(r, 0n, two, b, us, ds, nu), le) : Left(r, Shn.Rep.own(r, en, jo, rd), 0n, two, b, yb, cs, q)}
+      first.run(two, b, c, vs, bs, yb, us, ds, r, en, jo, rd, cs, q, hc, g, gb, fx, mo, ((e, (run, b6)), ((f, (rm, gd)), ((hk, nu), le))), Fw.words(two, cs, Et.longs.move(two, yb, cs, size.of(r, Shn.Rep.own(r, en, jo, rd), 0n, two, b, yb, cs, q, lt), g)), Va.owns(us, Areas(two), rm))
