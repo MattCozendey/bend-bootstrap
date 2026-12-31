@@ -1,5 +1,5 @@
 THE JOIN OF LANE.LAW. Track simrow, 2026-12-31, on wip/lanesbase 4f8f42c5. B = src/Targets/Spirv/Build/proofs, M = src/Targets/Spirv/Machine/proofs.
-B/lanes_lane.bend: the texts. B/lanes_lane_proof.bend: `lane` gives L.Lane.law from the laws below. Small book: 2876 found, 2 refused, 0 unknown. The two are not of the join: pass.is and turns.stays of
+B/lanes_lane.bend: the texts. B/lanes_lane_proof.bend: `lane` gives L.Lane.law from the laws below. Small book: 2888 found, 2 refused, 0 unknown. The two are not of the join: pass.is and turns.stays of
 M/passes_step.bend do not fit the new code (Learn); lanesheap has them (1184e11aa). So Pa.Ends.law, which the join uses, is open on this base. No premise of the join has a proof yet.
 Two passes of the lane are joined by STATES, so each owner proves one kind of pass alone, and no proof looks at the pass before or after it.
 
@@ -16,12 +16,11 @@ THE PREMISES, with their owners as the supervisor said on 2026-12-31 at 16:14. W
   Start.law                                            lanesboard (M/start, epoch, banks_*, reads), lanesheap (start_all), packet (Echo)
   Decide.law   owner                                   packet2 with lanesboard; Pieces.answer: built
                enters, leaves                          lanesboard
-               away, ended, works                      spirv; packet says that it takes them
-               idle                                    spirv; simfacts says that it has the whole run (M/idle_run)
+               away, ended, works                      spirv
+               idle                                    simfacts
   Back.law                                             lanesheap
-  Turn.law     fails, lates, beside with the word 3    packet
+  Turn.law     fails, lates, beside, gets              packet
                pops, pushes, notes, skips, joins       simflow
-               gets, beside                            simspirv (?), not in the list of the supervisor
                says, adopts, leaves                    lanesboard
                arrays                                  simwasm
                last                                    simsteps
@@ -32,9 +31,13 @@ THE PREMISES, with their owners as the supervisor said on 2026-12-31 at 16:14. W
                shows                                   spirv
                plain, inner, calls                     lanesflow and turnsend, with simspirv (Turns.law)
                bulk                                    lanesproof
-  End.law      the end of a lane gives the state       simrow, in work: B/lanes_still.bend, lanes_still_lane.bend
+  End.law      the end of a lane gives the state       simrow. The half on the state is proven: within of B/lanes_still_end.bend, 2417 found, 0 refused, on 284f0c0a7 of wip/lanesbase with the
+                                                       clauses below. Open: that the code gives A.Ended and Tells
+TEXTS CHANGED ON 2026-12-31: Knows says Learns (Late.var is at most 1, or the mode is new and Ent = Join = 0). Boarded says what the boards show, and no run. Decides speaks of the state when the entries are saved
+(Kept.code): after a stop the lane has forgotten them. End.law and Lane.law take that w0 is at most 64.
 Since and Went are the texts of simrole now (B/lanes_went.bend). That both stay at the end of a lane is a law for simrole.
-CLAUSES that End.law needs and lanes_now.bend did not have on 4f8f42c5 (asked of lanescells): each lane of S.Cells is one of 64; 1 + k <= 8 in N.Lane.gone; k < 4 in N.Task.due.
+CLAUSES that End.law needs and lanes_now.bend did not have on 4f8f42c5 (asked of lanescells): each lane of S.Cells is one of 64; 1 + k <= 8 in N.Lane.gone; k < 4 in N.Task.due. And N.Status.now
+should compare the words 0 to 4 of control, not 5: the end of the first lane writes 0 to the word 5 when the status is not 0, and the walk that asked the question kept the old one.
 
 FOUND
  1. RIGHT COMES TOO FEW TIMES in Lane.law of B/lanes_main.bend. M.Right is a function, and a function can be used once, but a lane uses it at each jump. L.Lane.law takes it 3 + k times (k: the passes that the loop may have). Right of
