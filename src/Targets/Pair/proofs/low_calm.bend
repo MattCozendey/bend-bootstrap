@@ -22,6 +22,7 @@ import ../storage.bend as M
 import ../low.bend as Lo
 import ./low_ops.bend as Op
 import ./low_core.bend as Co
+import ../packet.bend as Q
 import ./low_waits.bend as Wa
 import ./low_named.bend as Na
 import ./low_quiet.bend as Qu
@@ -267,3 +268,105 @@ def fresh.calm(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive:
   match t:
     case Lo.Tabs{+table, +held, +slots, +marks, +top, +size, +links, +rt, +ops}:
       issued.calm(~X, ~read, ~drive, ~restore, f, g, Ct.Table.issue(table, None{}, 0n, n), Tn.Tree.nat.add(~Nat, held, Ct.Table.dest(table), top), slots, marks, 1n+top, size, links, rt, ops, w)
+
+def part.calm(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, +f: Co.Fix<X>, +g: Raw.Raw.Host<X>, x: Lo.Named, +head: T.Bytes(), -more: Lo.Tabs -> H.Part -> Lo.Did, w: CalmN(~X, ~read, ~drive, ~restore, f, g, x), ih: @+t: Lo.Tabs -> @+p: H.Part -> Lost(~X, ~read, ~drive, ~restore, f, g, t) -> CalmD(~X, ~read, ~drive, ~restore, f, g, more(t)(p))) -> CalmD(~X, ~read, ~drive, ~restore, f, g, Lo.Low.part(x, head, more)):
+  match x:
+    case Lo.Named{+t, +r}: ih(t)(H.Part{r, head})(w)
+
+def apart.calm(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, +f: Co.Fix<X>, +g: Raw.Raw.Host<X>, b: Bool, +a: Nat, +n: Nat, +k: Nat, +t: Lo.Tabs, w: Lost(~X, ~read, ~drive, ~restore, f, g, t)) -> CalmN(~X, ~read, ~drive, ~restore, f, g, Lo.Low.apart(b, a, n, k, t)):
+  match b:
+    case True{}: w
+    case False{}: fresh.calm(~X, ~read, ~drive, ~restore, f, g, Lo.Tabs.push(t, [n, a, k, 5n]), n, push.dead(~X, ~read, ~drive, ~restore, f, g, t, Raw.Raw.copy{k, a, n}, {==}, w))
+
+def parts.calm(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, entries: List<&2, Q.Entry>, +f: Co.Fix<X>, +g: Raw.Raw.Host<X>, +k: Nat, +head: T.Bytes(), +t: Lo.Tabs, +rev: List<&2, H.Part>, w: Lost(~X, ~read, ~drive, ~restore, f, g, t)) -> CalmD(~X, ~read, ~drive, ~restore, f, g, Lo.Low.parts(entries, k, head, t, rev)):
+  match entries:
+    case Nil{}: w
+    case Con{Q.Entry{+a, +n, +h}, +tail}:
+      part.calm(~X, ~read, ~drive, ~restore, f, g, Lo.Low.apart(Lo.Low.is_bare(a, n, h), a, n, k, t), h, u => p => Lo.Low.parts(tail, k, head, u, Con{p, rev}), apart.calm(~X, ~read, ~drive, ~restore, f, g, Lo.Low.is_bare(a, n, h), a, n, k, t, w),
+        +t => +p => w => parts.calm(~X, ~read, ~drive, ~restore, tail, f, g, k, head, t, Con{p, rev}, w))
+
+def packet.calm(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, +f: Co.Fix<X>, +g: Raw.Raw.Host<X>, +k: Nat, p: Maybe<&2, Q.Packet>, +t: Lo.Tabs, w: Lost(~X, ~read, ~drive, ~restore, f, g, t)) -> CalmD(~X, ~read, ~drive, ~restore, f, g, Lo.Low.packet(k, p, t)):
+  match p:
+    case None{}: Unit{}
+    case Some{Q.Packet{+head, +parts}}: parts.calm(~X, ~read, ~drive, ~restore, parts, f, g, k, head, Lo.Tabs.set(t, k, Lo.Slot.idle{}), Nil{}, set.calm(~X, ~read, ~drive, ~restore, f, g, t, k, Lo.Slot.idle{}, w))
+
+def stopped.calm(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, +f: Co.Fix<X>, +g: Raw.Raw.Host<X>, ns: List<&2, Nat>, +t: Lo.Tabs, w: Lost(~X, ~read, ~drive, ~restore, f, g, t)) -> CalmD(~X, ~read, ~drive, ~restore, f, g, Lo.Low.stopped(ns, t)):
+  match ns:
+    case Nil{}: Unit{}
+    case Con{0n, _}: Unit{}
+    case Con{1n, Nil{}}: Unit{}
+    case Con{1n, Con{+n, Nil{}}}: named.calm(~X, ~read, ~drive, ~restore, f, g, Lo.Tabs.fresh(t, n), r => H.Answer.halt{r}, fresh.calm(~X, ~read, ~drive, ~restore, f, g, t, n, w))
+    case Con{1n, Con{_, Con{_, _}}}: Unit{}
+    case Con{2n, Nil{}}: w
+    case Con{2n, Con{_, _}}: Unit{}
+    case Con{3n, Nil{}}: w
+    case Con{3n, Con{_, _}}: Unit{}
+    case Con{4n, Nil{}}: w
+    case Con{4n, Con{_, _}}: Unit{}
+    case Con{5n, Nil{}}: w
+    case Con{5n, Con{_, _}}: Unit{}
+    case Con{6n, Nil{}}: w
+    case Con{6n, Con{_, _}}: Unit{}
+    case Con{7n, Nil{}}: w
+    case Con{7n, Con{_, _}}: Unit{}
+    case Con{8n+_, _}: Unit{}
+
+def collected.calm(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, +f: Co.Fix<X>, +g: Raw.Raw.Host<X>, +k: Nat, ns: List<&2, Nat>, +t: Lo.Tabs, w: Lost(~X, ~read, ~drive, ~restore, f, g, t)) -> CalmD(~X, ~read, ~drive, ~restore, f, g, Lo.Low.collected(k, ns, t)):
+  match ns:
+    case Nil{}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Nil{}, Lo.Tabs.set(t, k, Lo.Slot.ended{}), set.calm(~X, ~read, ~drive, ~restore, f, g, t, k, Lo.Slot.ended{}, w))
+    case Con{0n, Nil{}}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, [0n], Lo.Tabs.set(t, k, Lo.Slot.ended{}), set.calm(~X, ~read, ~drive, ~restore, f, g, t, k, Lo.Slot.ended{}, w))
+    case Con{0n, Con{_, +bs}}: packet.calm(~X, ~read, ~drive, ~restore, f, g, k, Q.Packet.read(Lo.Numbers.bytes(bs)), t, w)
+    case Con{1n, +r}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{1n, r}, Lo.Tabs.set(t, k, Lo.Slot.ended{}), set.calm(~X, ~read, ~drive, ~restore, f, g, t, k, Lo.Slot.ended{}, w))
+    case Con{2n, +r}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{2n, r}, Lo.Tabs.set(t, k, Lo.Slot.ended{}), set.calm(~X, ~read, ~drive, ~restore, f, g, t, k, Lo.Slot.ended{}, w))
+    case Con{3n, +r}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{3n, r}, Lo.Tabs.set(t, k, Lo.Slot.ended{}), set.calm(~X, ~read, ~drive, ~restore, f, g, t, k, Lo.Slot.ended{}, w))
+    case Con{4n, +r}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{4n, r}, Lo.Tabs.set(t, k, Lo.Slot.ended{}), set.calm(~X, ~read, ~drive, ~restore, f, g, t, k, Lo.Slot.ended{}, w))
+    case Con{5n, +r}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{5n, r}, Lo.Tabs.set(t, k, Lo.Slot.ended{}), set.calm(~X, ~read, ~drive, ~restore, f, g, t, k, Lo.Slot.ended{}, w))
+    case Con{6n, +r}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{6n, r}, Lo.Tabs.set(t, k, Lo.Slot.ended{}), set.calm(~X, ~read, ~drive, ~restore, f, g, t, k, Lo.Slot.ended{}, w))
+    case Con{7n, +r}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{7n, r}, Lo.Tabs.set(t, k, Lo.Slot.ended{}), set.calm(~X, ~read, ~drive, ~restore, f, g, t, k, Lo.Slot.ended{}, w))
+    case Con{8n, +r}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{8n, r}, Lo.Tabs.set(t, k, Lo.Slot.ended{}), set.calm(~X, ~read, ~drive, ~restore, f, g, t, k, Lo.Slot.ended{}, w))
+    case Con{9n, Nil{}}: set.calm(~X, ~read, ~drive, ~restore, f, g, t, k, Lo.Slot.ended{}, w)
+    case Con{9n, Con{+a, +r}}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{9n, Con{a, r}}, Lo.Tabs.set(t, k, Lo.Slot.ended{}), set.calm(~X, ~read, ~drive, ~restore, f, g, t, k, Lo.Slot.ended{}, w))
+    case Con{10n+(+j), +r}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{10n+j, r}, Lo.Tabs.set(t, k, Lo.Slot.ended{}), set.calm(~X, ~read, ~drive, ~restore, f, g, t, k, Lo.Slot.ended{}, w))
+
+# LAW: what low makes of an answer
+def hears.calm(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, +f: Co.Fix<X>, +g: Raw.Raw.Host<X>, q: Lo.Wait, ns: Maybe<&2, List<&2, Nat>>, +t: Lo.Tabs, w: Lost(~X, ~read, ~drive, ~restore, f, g, t)) -> CalmD(~X, ~read, ~drive, ~restore, f, g, Lo.Low.hears(q, ns, t)):
+  match q ns:
+    case Lo.Wait.start{_} None{}: Unit{}
+    case Lo.Wait.choice{_} None{}: Unit{}
+    case Lo.Wait.ended{} None{}: Unit{}
+    case Lo.Wait.collect{_} None{}: Unit{}
+    case Lo.Wait.ask{} None{}: Unit{}
+    case Lo.Wait.restore{} None{}: Unit{}
+    case Lo.Wait.start{+k} Some{Nil{}}: Unit{}
+    case Lo.Wait.start{+k} Some{Con{0n, Nil{}}}: set.calm(~X, ~read, ~drive, ~restore, f, g, t, k, Lo.Slot.gone{}, w)
+    case Lo.Wait.start{+k} Some{Con{0n, Con{_, _}}}: Unit{}
+    case Lo.Wait.start{+k} Some{Con{1n, Nil{}}}: set.calm(~X, ~read, ~drive, ~restore, f, g, t, k, Lo.Slot.idle{}, w)
+    case Lo.Wait.start{+k} Some{Con{1n, Con{_, _}}}: Unit{}
+    case Lo.Wait.start{+k} Some{Con{2n+_, _}}: Unit{}
+    case Lo.Wait.choice{+k} Some{Nil{}}: Unit{}
+    case Lo.Wait.choice{+k} Some{Con{_, Nil{}}}: Unit{}
+    case Lo.Wait.choice{+k} Some{Con{_, Con{+m, Nil{}}}}: mark.calm(~X, ~read, ~drive, ~restore, f, g, t, k, m, w)
+    case Lo.Wait.choice{+k} Some{Con{_, Con{_, Con{_, _}}}}: Unit{}
+    case Lo.Wait.ended{} Some{Nil{}}: Unit{}
+    case Lo.Wait.ended{} Some{Con{_, Nil{}}}: w
+    case Lo.Wait.ended{} Some{Con{_, Con{_, _}}}: Unit{}
+    case Lo.Wait.collect{+k} Some{+ns}: collected.calm(~X, ~read, ~drive, ~restore, f, g, k, ns, t, w)
+    case Lo.Wait.ask{} Some{Nil{}}: Unit{}
+    case Lo.Wait.ask{} Some{Con{0n, Nil{}}}: w
+    case Lo.Wait.ask{} Some{Con{0n, Con{_, _}}}: Unit{}
+    case Lo.Wait.ask{} Some{Con{1n, Nil{}}}: Unit{}
+    case Lo.Wait.ask{} Some{Con{1n, Con{+n, Nil{}}}}: named.calm(~X, ~read, ~drive, ~restore, f, g, Lo.Tabs.fresh(t, n), r => H.Answer.region{r}, fresh.calm(~X, ~read, ~drive, ~restore, f, g, t, n, w))
+    case Lo.Wait.ask{} Some{Con{1n, Con{_, Con{_, _}}}}: Unit{}
+    case Lo.Wait.ask{} Some{Con{2n+_, _}}: Unit{}
+    case Lo.Wait.restore{} Some{Nil{}}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Nil{}, t, w)
+    case Lo.Wait.restore{} Some{Con{0n, +r}}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{0n, r}, t, w)
+    case Lo.Wait.restore{} Some{Con{1n, +r}}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{1n, r}, t, w)
+    case Lo.Wait.restore{} Some{Con{2n, +r}}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{2n, r}, t, w)
+    case Lo.Wait.restore{} Some{Con{3n, +r}}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{3n, r}, t, w)
+    case Lo.Wait.restore{} Some{Con{4n, +r}}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{4n, r}, t, w)
+    case Lo.Wait.restore{} Some{Con{5n, +r}}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{5n, r}, t, w)
+    case Lo.Wait.restore{} Some{Con{6n, +r}}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{6n, r}, t, w)
+    case Lo.Wait.restore{} Some{Con{7n, +r}}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{7n, r}, t, w)
+    case Lo.Wait.restore{} Some{Con{8n, Nil{}}}: w
+    case Lo.Wait.restore{} Some{Con{8n, Con{+a, +r}}}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{8n, Con{a, r}}, t, w)
+    case Lo.Wait.restore{} Some{Con{9n+(+j), +r}}: stopped.calm(~X, ~read, ~drive, ~restore, f, g, Con{9n+j, r}, t, w)

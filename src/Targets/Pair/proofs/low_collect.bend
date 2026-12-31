@@ -40,7 +40,8 @@ def numbers.back(bs: T.Bytes()) -> {Lo.Numbers.bytes(Raw.Raw.numbers(bs)) == bs 
   match bs:
     case Nil{}: {==}
     case Con{+b, +rest}:
-      %Equal.sym(T.Bytes(), Lo.Numbers.bytes(Raw.Raw.numbers(rest)), rest, numbers.back(rest)) : {Con{Sd.Word.from_nat(8n, Word.to_nat(8n, b)), _} == Con{b, rest} : T.Bytes()}
+      %Equal.sym(T.Bytes(), Lo.Numbers.bytes(Raw.Raw.numbers(rest)), rest, numbers.back(rest)) : {Con{Lo.Number.byte(Word.to_nat(8n, b)), _} == Con{b, rest} : T.Bytes()}
+      %Equal.sym(Word(8n), Lo.Number.byte(Word.to_nat(8n, b)), Sd.Word.from_nat(8n, Word.to_nat(8n, b)), Op.byte.is(Word.to_nat(8n, b))) : {Con{_, rest} == Con{b, rest} : T.Bytes()}
       Equal.cong(Word(8n), T.Bytes(), z => Con{z, rest}, Sd.Word.from_nat(8n, Word.to_nat(8n, b)), b, Q2.inc.to(8n, b))
 
 # The port
