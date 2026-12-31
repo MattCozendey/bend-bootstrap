@@ -30,12 +30,13 @@ def Spots() -> Data:
 # What stays
 # ----------
 
-# what the reader has to know when the row is a call
+# what the reader has to know when the row is a call: that it takes no call (main), or how it finds the cut (a helper)
 def Ext(x: B.Item, +o: Nt.Ins, +fs: List<&2, Nt.Fun>, +ns: Nm.Names, +us: List<&2, B.Func>, +d: Nat, +cs: List<&2, Cu.Cut>, +r: Gc.Regs, +y: Rt.Layout, +n: Nat, +s: Nat) -> Data:
   match x:
     case B.Item.val{_}: Unit
     case B.Item.hole{}: Empty
-    case B.Item.call{_}: Gc.And(Cs.Room(y, r, n, s), Gc.And({o == Wk.Read.call(d) : Nt.Ins}, Gc.And({Nt.Fun.find(fs, Nt.Fn.rt{Wk.Code.part(d)}) == Some{Cs.Part.fun(d, cs, ns)} : Maybe<&2, Nt.Fun>}, Cs.Cuts.named(cs, ns, us))))
+    case B.Item.call{_}: Gc.Alt(Gc.And({cs == Nil{} : List<&2, Cu.Cut>}, {o == Bl.No() : Nt.Ins}),
+      Gc.And(Cs.Room(y, r, n, s), Gc.And({o == Wk.Read.call(d) : Nt.Ins}, Gc.And({Nt.Fun.find(fs, Nt.Fn.rt{Wk.Code.part(d)}) == Some{Cs.Part.fun(d, cs, ns)} : Maybe<&2, Nt.Fun>}, Cs.Cuts.named(cs, ns, us)))))
 
 # all: the bytes of the whole row; the block ends at the place e of it, and has n words, which mean x. u: the reader knows each word. d, cs: the number of the function that
 # knows the frames, and their cuts

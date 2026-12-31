@@ -14,6 +14,7 @@ import ../../../../Compiler/Runtime/proofs/gc_fits.bend as Ft
 import ../../../../Compiler/Runtime/proofs/gc_ops.bend as O
 import ../../../Pair/body.bend as B
 import ../worker.bend as Wk
+import ../block.bend as Bl
 import ./block_items.bend as I
 import ./block_leaf.bend as Lf
 import ./read_state.bend as St
@@ -29,6 +30,11 @@ def start(+c: St.Ctx, +p: Nat, +h: Nat, +i: Nat, +sp: Nat, +m: I.Mem(), +b0: Wor
   go: Do.Does(Wk.Read.call(d), 1n+p, [Nt.Wd.adr{St.C.a(c)}, Nt.Wd.num{i}, Nt.Wd.num{St.C.e(c)}, Nt.Wd.adr{sp}, Nt.Wd.u32{lw}, Nt.Wd.u32{Lf.Bits(15)}, Nt.Wd.u32{cw}], Hp.State.of(m, St.Rg(c, h), St.C.g(c)), St.C.fs(c), res)) -> {Rc.Run(c, 2n+p, h, i, sp, m) == res : Nt.Res}:
   Rc.start(c, 1n+p, h, i, sp, m, b0, b1, b2, b3, b4, b5, b6, b7, lw, Lf.Bits(15), cw, elo, et, ec, site, res,
     Inr{({==}, Inr{({==}, Inr{({==}, Inr{({==}, Inr{({==}, Inr{({==}, Inr{({==}, Inr{({==}, Inl{({==}, (%Equal.sym(Nt.Ins, St.C.o(c), Wk.Read.call(d), eo) : Do.Does(_, 1n+p, [Nt.Wd.adr{St.C.a(c)}, Nt.Wd.num{i}, Nt.Wd.num{St.C.e(c)}, Nt.Wd.adr{sp}, Nt.Wd.u32{lw}, Nt.Wd.u32{Lf.Bits(15)}, Nt.Wd.u32{cw}], Hp.State.of(m, St.Rg(c, h), St.C.g(c)), St.C.fs(c), res); go))})})})})})})})})})
+
+# FACT: a reader that takes no call gives none
+def quit(+c: St.Ctx, +p: Nat, +h: Nat, +i: Nat, +sp: Nat, +m: I.Mem(), +b0: Word(8n), +b1: Word(8n), +b2: Word(8n), +b3: Word(8n), +b4: Word(8n), +b5: Word(8n), +b6: Word(8n), +b7: Word(8n), +lw: Word(32n), +cw: Word(32n), +elo: {B.Bytes.word(b0, b1, b2, b3) == U32{lw} : U32}, +et: {Sd.Byte.to_u32(b4) == 15 : U32}, +ec: {U32.shrn(B.Bytes.word(b4, b5, b6, b7), 8n) == U32{cw} : U32}, +site: Rc.Site(c, i, sp, m, b0, b1, b2, b3, b4, b5, b6, b7), +eo: {St.C.o(c) == Bl.No() : Nt.Ins}) -> {Rc.Run(c, 2n+p, h, i, sp, m) == Nt.Res.ret{Nt.Wd.none{}, Hp.State.of(m, St.Rg(c, h), St.C.g(c))} : Nt.Res}:
+  Rc.start(c, 1n+p, h, i, sp, m, b0, b1, b2, b3, b4, b5, b6, b7, lw, Lf.Bits(15), cw, elo, et, ec, site, Nt.Res.ret{Nt.Wd.none{}, Hp.State.of(m, St.Rg(c, h), St.C.g(c))},
+    Inr{({==}, Inr{({==}, Inr{({==}, Inr{({==}, Inr{({==}, Inr{({==}, Inr{({==}, Inr{({==}, Inl{({==}, (%Equal.sym(Nt.Ins, St.C.o(c), Bl.No(), eo) : Do.Does(_, 1n+p, [Nt.Wd.adr{St.C.a(c)}, Nt.Wd.num{i}, Nt.Wd.num{St.C.e(c)}, Nt.Wd.adr{sp}, Nt.Wd.u32{lw}, Nt.Wd.u32{Lf.Bits(15)}, Nt.Wd.u32{cw}], Hp.State.of(m, St.Rg(c, h), St.C.g(c)), St.C.fs(c), Nt.Res.ret{Nt.Wd.none{}, Hp.State.of(m, St.Rg(c, h), St.C.g(c))}); (Nt.Wd.none{}, ({==}, {==}))))})})})})})})})})})
 
 # the words for the function that knows the frames
 def args(+w: Nt.Wd, +k: Nat, -x: Maybe<&2, Nt.Wd>, e: {x == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}) -> {Nt.Wds.cons(Some{w}, Nt.Wds.cons(x, Some{Nil{}})) == Some{[w, Nt.Wd.num{k}]} : Maybe<&2, List<&2, Nt.Wd>>}:

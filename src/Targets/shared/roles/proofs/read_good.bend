@@ -286,16 +286,62 @@ def end.st(g: Maybe<&2, B.Item>) -> Bool:
     case Some{i}: Item.ok(i)
     case None{}: False{}
 
+# FACT: what the law reads is good, and is the one thing that is left
+def kept.if(t: Bool, +i: B.Item, +x: B.Item, +e1: {B.Item.is_good(i) == t : Bool}, e: {Bool.pick(Maybe<&2, B.Item>, t, Some{i}, None{}) == Some{x} : Maybe<&2, B.Item>}) -> Gc.And({i == x : B.Item}, {B.Item.is_good(i) == True{} : Bool}):
+  match t e1 e:
+    case True{} f1 e2: (K.some.inj(B.Item, i, x, e2), f1)
+    case False{} _ e2: K.none.some(B.Item, Gc.And({i == x : B.Item}, {B.Item.is_good(i) == True{} : Bool}), x, e2)
+
+def kept(+i: B.Item, +x: B.Item, e: {Bool.pick(Maybe<&2, B.Item>, B.Item.is_good(i), Some{i}, None{}) == Some{x} : Maybe<&2, B.Item>}) -> Gc.And({i == x : B.Item}, {B.Item.is_good(i) == True{} : Bool}):
+  kept.if(B.Item.is_good(i), i, x, {==}, e)
+
+def Kept(+i: B.Item, +x: B.Item) -> Data:
+  Gc.And({i == x : B.Item}, {B.Item.is_good(i) == True{} : Bool})
+
+def kept.fst(-i: B.Item, -x: B.Item, h: Kept(i, x)) -> {i == x : B.Item}:
+  (a, _) = h
+  a
+
+def kept.is(+i: B.Item, +x: B.Item, e: {Bool.pick(Maybe<&2, B.Item>, B.Item.is_good(i), Some{i}, None{}) == Some{x} : Maybe<&2, B.Item>}) -> {i == x : B.Item}:
+  kept.fst(i, x, kept(i, x, e))
+
+def ok.of(i: B.Item, h: {B.Item.is_good(i) == True{} : Bool}) -> {Item.ok(i) == True{} : Bool}:
+  match i h:
+    case B.Item.val{_} e: e
+    case B.Item.hole{} _: {==}
+    case B.Item.call{Pa.Offer{_, _, _}} e: e
+
+def kept.ok.of(+i: B.Item, +x: B.Item, h: Kept(i, x)) -> {Item.ok(x) == True{} : Bool}:
+  (+a, b) = h
+  %a : {Item.ok(_) == True{} : Bool}
+  ok.of(i, b)
+
+def kept.ok(+i: B.Item, +x: B.Item, e: {Bool.pick(Maybe<&2, B.Item>, B.Item.is_good(i), Some{i}, None{}) == Some{x} : Maybe<&2, B.Item>}) -> {Item.ok(x) == True{} : Bool}:
+  kept.ok.of(i, x, kept(i, x, e))
+
+def end.good(st: B.Stack(), rest: B.Cells(), +x: B.Item, e: {B.Got.end(Some{B.Got{st, rest}}) == Some{x} : Maybe<&2, B.Item>}) -> {Item.ok(x) == True{} : Bool}:
+  match st rest e:
+    case Con{+i, Nil{}} Nil{} e1: kept.ok(i, x, e1)
+    case Nil{} _ e1: K.none.some(B.Item, {Item.ok(x) == True{} : Bool}, x, e1)
+    case Con{_, Nil{}} Con{_, _} e1: K.none.some(B.Item, {Item.ok(x) == True{} : Bool}, x, e1)
+    case Con{_, Con{_, _}} _ e1: K.none.some(B.Item, {Item.ok(x) == True{} : Bool}, x, e1)
+
+def end.off(+i: B.Item, +e: {B.Item.is_good(i) == False{} : Bool}) -> {end.st(Bool.pick(Maybe<&2, B.Item>, B.Item.is_good(i), Some{i}, None{})) == False{} : Bool}:
+  %Equal.sym(Bool, B.Item.is_good(i), False{}, e) : {end.st(Bool.pick(Maybe<&2, B.Item>, _, Some{i}, None{})) == False{} : Bool}
+  {==}
+
 def end.bad(st: B.Stack(), rest: B.Cells(), h: Bad(st)) -> {end.st(B.Got.end(Some{B.Got{st, rest}})) == False{} : Bool}:
   match st rest h:
     case Nil{} _ _: {==}
-    case Con{B.Item.val{+v}, Nil{}} Nil{} e: Equal.trans(Bool, Good(v), Good(v) && True{}, False{}, Equal.sym(Bool, Good(v) && True{}, Good(v), K.and.t(Good(v))), e)
+    case Con{B.Item.val{+v}, Nil{}} Nil{} e: end.off(B.Item.val{v}, Equal.trans(Bool, Good(v), Good(v) && True{}, False{}, Equal.sym(Bool, Good(v) && True{}, Good(v), K.and.t(Good(v))), e))
     case Con{B.Item.val{_}, Nil{}} Con{_, _} _: {==}
     case Con{B.Item.val{_}, Con{_, _}} _ _: {==}
-    case Con{B.Item.call{Pa.Offer{_, +vs, _}}, Nil{}} Nil{} e: Equal.trans(Bool, Held(vs), Held(vs) && True{}, False{}, Equal.sym(Bool, Held(vs) && True{}, Held(vs), K.and.t(Held(vs))), e)
+    case Con{B.Item.call{Pa.Offer{+f, +vs, +hs}}, Nil{}} Nil{} e: end.off(B.Item.call{Pa.Offer{f, vs, hs}}, Equal.trans(Bool, Held(vs), Held(vs) && True{}, False{}, Equal.sym(Bool, Held(vs) && True{}, Held(vs), K.and.t(Held(vs))), e))
     case Con{B.Item.call{_}, Nil{}} Con{_, _} _: {==}
     case Con{B.Item.call{_}, Con{_, _}} _ _: {==}
-    case Con{B.Item.hole{}, _} _ _: {==}
+    case Con{B.Item.hole{}, Nil{}} Nil{} _: {==}
+    case Con{B.Item.hole{}, Nil{}} Con{_, _} _: {==}
+    case Con{B.Item.hole{}, Con{_, _}} _ _: {==}
 
 # FACT: such a stack never ends as a good value
 def go.bad(left: B.Cells(), +bn: B.Names, +kids: B.Vals(), g: Got(), h: Got.bad(g)) -> {end.st(B.Body.go(left, bn, kids, g)) == False{} : Bool}:
@@ -309,6 +355,24 @@ def go.bad(left: B.Cells(), +bn: B.Names, +kids: B.Vals(), g: Got(), h: Got.bad(
 
 def Means(+left: B.Cells(), +bn: B.Names, +kids: B.Vals(), +g: Got(), +x: B.Item) -> Data:
   {B.Body.go(left, bn, kids, g) == Some{x} : Maybe<&2, B.Item>}
+
+# FACT: a row that means something means something good
+def go.good(left: B.Cells(), +bn: B.Names, +kids: B.Vals(), g: Got(), +x: B.Item, m: Means(left, bn, kids, g, x)) -> {Item.ok(x) == True{} : Bool}:
+  match left g m:
+    case Nil{} Some{B.Got{+st, +rest}} e: end.good(st, rest, x, e)
+    case Nil{} None{} e: K.none.some(B.Item, {Item.ok(x) == True{} : Bool}, x, e)
+    case Con{_, _} None{} e: K.none.some(B.Item, {Item.ok(x) == True{} : Bool}, x, e)
+    case Con{_, _} Some{B.Got{+st, Nil{}}} e: end.good(st, Nil{}, x, e)
+    case Con{_, +more} Some{B.Got{+st, Con{B.Cell{+lo, +hi}, +rest}}} e:
+      go.good(more, bn, kids, B.Word.read(bn, kids, B.Word.tag(hi), B.Word.count(hi), lo, st, rest), x, e)
+
+def read.good(+bn: B.Names, +kids: B.Vals(), ws: Maybe<&2, B.Cells()>, +x: B.Item, h: {B.Body.read(bn, kids, ws) == Some{x} : Maybe<&2, B.Item>}) -> {Item.ok(x) == True{} : Bool}:
+  match ws h:
+    case Some{+xs} e: go.good(xs, bn, kids, Some{B.Got{Nil{}, xs}}, x, e)
+    case None{} e: K.none.some(B.Item, {Item.ok(x) == True{} : Bool}, x, e)
+
+def body.good(+bn: B.Names, +kids: B.Vals(), +bs: List<&2, Word(8n)>, +x: B.Item, h: {B.Body.is(bn, kids, bs) == Some{x} : Maybe<&2, B.Item>}) -> {Item.ok(x) == True{} : Bool}:
+  read.good(bn, kids, B.Cells.of(bs), x, h)
 
 def not.bad(-d: Data, +left: B.Cells(), +bn: B.Names, +kids: B.Vals(), +g: Got(), +x: B.Item, +good: {Item.ok(x) == True{} : Bool}, +m: Means(left, bn, kids, g, x), h: Got.bad(g)) -> d:
   K.ft(d, Equal.trans(Bool, True{}, end.st(B.Body.go(left, bn, kids, g)), False{}, Equal.sym(Bool, end.st(B.Body.go(left, bn, kids, g)), True{},
@@ -450,7 +514,7 @@ def Alone(+t: Pa.Offer, +st: B.Stack(), +cs: B.Cells(), +x: B.Item) -> Data:
 # FACT: a call on the stack is the last word and what the row means
 def alone(cs: B.Cells(), st: B.Stack(), +bn: B.Names, +kids: B.Vals(), +t: Pa.Offer, +x: B.Item, m: Means(cs, bn, kids, Some{B.Got{Con{B.Item.call{t}, st}, cs}}, x)) -> Alone(t, st, cs, x):
   match cs st m:
-    case Nil{} Nil{} e: ({==}, ({==}, K.some.inj(B.Item, x, B.Item.call{t}, Equal.sym(Maybe<&2, B.Item>, Some{B.Item.call{t}}, Some{x}, e))))
+    case Nil{} Nil{} e: ({==}, ({==}, Equal.sym(B.Item, B.Item.call{t}, x, kept.is(B.Item.call{t}, x, e))))
     case Nil{} Con{+i, +s} e: K.none.some(B.Item, Alone(t, Con{i, s}, Nil{}, x), x, e)
     case Con{B.Cell{+lo, +hi}, +rest} +s e:
       K.none.some(B.Item, Alone(t, s, Con{B.Cell{lo, hi}, rest}, x), x, Equal.trans(Maybe<&2, B.Item>, None{}, B.Body.go(rest, bn, kids, B.Word.read(bn, kids, B.Word.tag(hi), B.Word.count(hi), lo, Con{B.Item.call{t}, s}, rest)), Some{x},
