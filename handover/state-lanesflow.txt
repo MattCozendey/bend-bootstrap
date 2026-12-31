@@ -9,3 +9,11 @@ RULES OF THIS PART
  Files of your own beside S or T (or where the thing you prove stands), with a name that says what they prove; import the last one of your files in src/main.bend.
  Six other sessions prove the other parts at the same time; the names are in handover/lemmas.txt under WHO. Before you prove a fact outside your part, look there who has it, and ask that session.
  The lanes are not used by the product yet, so no law of today changes. No review sweep, no question to the owner.
+
+STATE (written by the track lanesflow)
+ All files are in src/Targets/Spirv/Build/proofs/. Judge: bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/NAME (small book, seconds). The last whole book was 66af269: 114,145 of 114,145. Later commits are judged only by small books.
+ F2 DONE. One task: lanes_tasks.bend (statements), proofs in lanes_tasks_*.bend. All tasks: lanes_all.bend (statements), proofs in lanes_all_lists, _proof, _more. Premises shown on a program: lanes_shown.bend.
+ F3 DONE. lanes_marks (Word.fine, Table.fine: bits and table), lanes_walk (Walk.fine: the last frame with flag 2 is the G of the call beside), lanes_quiet (Quiet.fine: a quiet frame has a call beside, or the helper does what the owner does to the end of the block),
+   lanes_quiet_choice (Quiet.choice: at the time of the offer it is settled which of the two; so S needs no case for a frame without a call beside), lanes_flags_shown (premises on a program).
+   The test of the flag 1 is still the one in lanes_flags.bend. wip/stop 2335a561 has the same text in Select/forks.bend: when that commit is merged, take Fk.Code.way, Fk.Block.is_quiet there and add the test to Table in lanes_marks.
+ OPEN: F4. A named def "a hop stays inside one block, and is wrong or stuck only there" (the law `block` gives only a Path). Waits.fine should also give Frame.beside of its r.

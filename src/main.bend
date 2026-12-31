@@ -100,6 +100,8 @@ import ./Targets/Spirv/Machine/proofs/together.bend as LanesTogether
 import ./Targets/Spirv/Build/proofs/lanes_shown.bend as LanesShown
 import ./Targets/Spirv/Build/proofs/lanes_walk.bend as LanesWalk
 import ./Targets/Spirv/Build/proofs/lanes_marks.bend as LanesMarks
+import ./Targets/Spirv/Build/proofs/lanes_quiet_choice.bend as LanesQuiet
+import ./Targets/Spirv/Build/proofs/lanes_flags_shown.bend as LanesFlagsShown
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath
