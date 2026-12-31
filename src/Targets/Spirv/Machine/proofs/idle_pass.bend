@@ -14,6 +14,10 @@ import ./leave_end.bend as Le
 import ./work_start_text.bend as W
 import ./work_start.bend as Ws
 import ./decides_text.bend as Dt
+import ./decides.bend as Dd
+import ./decide_text.bend as D
+import ./takes_text.bend as X
+import ../../../../Shared/proofs/half.bend as H
 
 # A lane without work stops
 # =========================
@@ -107,3 +111,41 @@ def stops.of(+vs: List<&2, U32>, +bs: Mm.Buffers, +links: Nat, +s: U32, +n: U32,
 
 def stops() -> Stops():
   +vs => +bs => +links => +s => +n => +me => +sa => +hz => +fi => +r => +ha => +al => stops.of(vs, bs, links, s, n, me, sa, hz, fi, r, ha, al)
+
+# The whole pass
+# --------------
+#
+# Group.decide for such a lane: it has no entries (Fc is 0), so it looks at no record. ws: the variables after the first part of Work.start (../proofs/takes_text.bend), in which it gives nothing and takes nothing.
+
+# b: the bank. pc: the pages of a piece. en: the number of the entries. rd, lt: the bits of the results
+def Decides(+s: U32, +me: U32, +b: Bool, +pc: U32, +en: U32, +rd: U32, +lt: U32) -> V.Facts():
+  Con{V.Fact{G.Ent(), A.Num{en}}, Con{V.Fact{G.Me(), A.Num{me}}, Con{V.Fact{G.Piece(), A.Num{pc}}, D.Facts(s, b, 0, rd, lt)}}}
+
+# the variables when Work.start begins. f: the free lanes, as the first lane said. p: the word of the pieces
+def Decided(+vs: List<&2, U32>, +me: U32, +pc: U32, +en: U32, +rd: U32, +f: U32, +p: U32) -> List<&2, U32>:
+  L.Puts([L.Known{G.Lo(), Dt.Low(p, me, pc)}, L.Known{G.Ready(), rd}, L.Known{G.Aged(), en}, L.Known{G.Allowed(), f}, L.Known{G.Stage(), 0}], vs)
+
+# STATEMENT. r0 to p7: the words of the entries
+def Passes() -> Type:
+  @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+ws: List<&2, U32> -> @+links: Nat -> @+s: U32 -> @+n: U32 -> @+me: U32 -> @+sa: U32 -> @+b: Bool -> @+pc: U32 -> @+en: U32 -> @+rd: U32 -> @+lt: U32 -> @+f: U32 -> @+p: U32 ->
+    @+r0: U32 -> @+p0: U32 -> @+r1: U32 -> @+p1: U32 -> @+r2: U32 -> @+p2: U32 -> @+r3: U32 -> @+p3: U32 -> @+r4: U32 -> @+p4: U32 -> @+r5: U32 -> @+p5: U32 -> @+r6: U32 -> @+p6: U32 -> @+r7: U32 -> @+p7: U32 ->
+    {U32.is_ne(me, 0) == True{} : Bool} -> {Me.Read(bs, 0, Dt.Said(links, G.At.pieces(), b)) == Some{p} : Maybe<&2, U32>} -> {Me.Read(bs, 0, Dt.Said(links, G.At.free.said(), b)) == Some{f} : Maybe<&2, U32>} -> A.Areas.fine(W.Areas(links)) -> L.Room(vs) ->
+      L.Has.all(V.Un(Decides(s, me, b, pc, en, rd, lt), W.Areas(links)), vs) -> V.All(D.Words(r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), W.Areas(links), s, bs) -> V.All(Words(sa), W.Areas(links), s, bs) ->
+        {T.Code(X.First(), n, Decided(vs, me, pc, en, rd, f, p), bs) == Some{Me.St{ws, bs}} : Maybe<&2, Me.St>} -> L.Room(ws) -> L.Has.all(V.Un(Facts(s, me), W.Areas(links)), ws) ->
+          {T.Code(G.Group.decide(), n, vs, bs) == Some{Me.St{Me.With(U32, ws, Ma.Run(), 0, 0), bs}} : Maybe<&2, Me.St>}
+
+def lent(+me: U32, h: {U32.is_ne(me, 0) == True{} : Bool}) -> {W.Is.lent(me, 0) == True{} : Bool}:
+  %Equal.sym(U32, U32.or(me, 0), me, H.u32.or.zero(me)) : {U32.is_ne(_, 0) == True{} : Bool}
+  h
+
+def rest(+vs: List<&2, U32>, +bs: Mm.Buffers, +ws: List<&2, U32>, +links: Nat, +s: U32, +n: U32, +me: U32, +sa: U32, +hm: {U32.is_ne(me, 0) == True{} : Bool}, +fi: A.Areas.fine(W.Areas(links)), +aw: V.All(Words(sa), W.Areas(links), s, bs), +e: {T.Code(X.First(), n, vs, bs) == Some{Me.St{ws, bs}} : Maybe<&2, Me.St>},
+    +rw: L.Room(ws), +hw: L.Has.all(V.Un(Facts(s, me), W.Areas(links)), ws)) -> {T.Code(Dt.Rest(), n, vs, bs) == Some{Me.St{Me.With(U32, ws, Ma.Run(), 0, 0), bs}} : Maybe<&2, Me.St>}:
+  Equal.trans(Maybe<&2, Me.St>, T.Goes(T.Code(G.Work.start(), n, vs, bs), Dt.Last(), n), T.Goes(T.Code(W.Second(), n, ws, bs), Dt.Last(), n), Some{Me.St{Me.With(U32, ws, Ma.Run(), 0, 0), bs}},
+    Equal.cong(Maybe<&2, Me.St>, Maybe<&2, Me.St>, m => T.Goes(m, Dt.Last(), n), T.Code(G.Work.start(), n, vs, bs), T.Code(W.Second(), n, ws, bs), Ws.goes()(vs)(bs)(ws)(bs)(n)(e)),
+    stops.of(ws, bs, links, s, n, me, sa, lent(me, hm), fi, rw, hw, aw))
+
+def passes() -> Passes():
+  +vs => +bs => +ws => +links => +s => +n => +me => +sa => +b => +pc => +en => +rd => +lt => +f => +p => +r0 => +p0 => +r1 => +p1 => +r2 => +p2 => +r3 => +p3 => +r4 => +p4 => +r5 => +p5 => +r6 => +p6 => +r7 => +p7 => +hm => +hp => +hf => +fi => +r => +ha => +al => +aw => +e => +rw => +hw =>
+    Equal.trans(Maybe<&2, Me.St>, T.Code(G.Group.decide(), n, vs, bs), T.Code(Dt.Rest(), n, Decided(vs, me, pc, en, rd, f, p), bs), Some{Me.St{Me.With(U32, ws, Ma.Run(), 0, 0), bs}},
+      Dd.helper()(vs)(bs)(links)(s)(n)(b)(0)(rd)(lt)(r0)(p0)(r1)(p1)(r2)(p2)(r3)(p3)(r4)(p4)(r5)(p5)(r6)(p6)(r7)(p7)(0)(0)(0)(0)(0)(0)(0)(0)(en)(me)(pc)(f)(p)(hm)(hp)(Inl{{==}})(Inl{{==}})(Inl{{==}})(Inl{{==}})(Inl{{==}})(Inl{{==}})(Inl{{==}})(Inl{{==}})(hf)(fi)(r)(ha)(al),
+      rest(Decided(vs, me, pc, en, rd, f, p), bs, ws, links, s, n, me, sa, hm, fi, aw, e, rw, hw))
