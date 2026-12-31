@@ -9,9 +9,13 @@
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/order.bend as O
+import ../../../../Book/impl.bend as Bk
+import ../../../../Compiler/Code/impl.bend as Co
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Compiler/Select/proofs/sim_path.bend as P
@@ -19,11 +23,16 @@ import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Code/impl.bend as Cd
 import ../../Link/proofs/rel.bend as Lr
+import ../../Link/proofs/state.bend as Ls
+import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/group.bend as G
 import ./lanes_state.bend as T
+import ./lanes_words.bend as Lw
 import ./lanes_tasks.bend as S
 import ./lanes_tasks_entries.bend as E
 import ./lanes_now.bend as N
 import ./lanes_jump_tasks.bend as J
+import ./lanes_jumps.bend as Ju
 import ./lanes_jump_fine.bend as F
 
 def Words() -> Data:
@@ -243,6 +252,274 @@ def pops(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +c: Ss.Call, +es: J.Entries(),
   below(bs, own, c, es, [e], K.le.trans(1n+J.Entries.deep(es, k), T.Entry.depth(e), J.Len(T.Call.frames(c)), under.snoc(es, e, k, T.Call.frames(c), nest),
     (%deep.snoc(es, e, k) : Gc.Le(_, J.Len(T.Call.frames(c))); %last.all(own, all, Nil{}) : Gc.Le(_, J.Len(T.Call.frames(c))); some.le(Watched(own, all, Nil{}), m, y, shown, a, w, J.Len(T.Call.frames(c)), h))))
 
+# A call that takes no frame
+# --------------------------
+
+# all of js wait in the step t, or t gives a value to them
+def Keep(+bs: P.Bls(), +js: P.Fs(), +t: Fl.Step) -> Data:
+  Gc.Alt(P.Over(Ss.Step.frames(t), js), Hp.Ex(Fl.Val, v => {t == Fl.Step.ret(bs, v, js) : Fl.Step}))
+
+def keep.start(+bs: P.Bls(), ok: Bool, +c: Fl.Code, +vs: Fl.Val, +js: P.Fs(), +fs: P.Fs(), n: F.Next(Fl.Step.start(ok, c, vs, fs)), h: P.Over(fs, js)) -> Keep(bs, js, Fl.Step.start(ok, c, vs, fs)):
+  match ok:
+    case True{}:
+      Inl{h}
+    case False{}:
+      K.ff(Keep(bs, js, Fl.Step.wrong{}), n)
+
+def keep.enter(+bs: P.Bls(), b: Maybe<&2, Fl.Block>, +w: Fl.Way, +vs: Fl.Val, +js: P.Fs(), +fs: P.Fs(), n: F.Next(Fl.Step.enter(b, w, vs, fs)), h: P.Over(fs, js)) -> Keep(bs, js, Fl.Step.enter(b, w, vs, fs)):
+  match b:
+    case Some{Fl.Block{_, +w2, +m, +c}}:
+      keep.start(bs, Fl.Way.is_eq(w2, w) && Nat.is_eq(m, Fl.Val.length(vs)), c, vs, js, fs, n, h)
+    case None{}:
+      K.ff(Keep(bs, js, Fl.Step.wrong{}), n)
+
+def keep.app.if(+bs: P.Bls(), same: Bool, +ok: Bool, +c: Fl.Code, +vs: Fl.Val, +js: P.Fs(), +fs: P.Fs(), n: F.Next(Fl.Step.app.if(same, ok, c, vs, fs)), h: P.Over(fs, js)) -> Keep(bs, js, Fl.Step.app.if(same, ok, c, vs, fs)):
+  match same:
+    case True{}:
+      keep.start(bs, ok, c, vs, js, fs, n, h)
+    case False{}:
+      K.ff(Keep(bs, js, Fl.Step.stuck{}), n)
+
+def keep.fun(+bs: P.Bls(), b: Maybe<&2, Fl.Block>, +d: Bool, +vs: Fl.Val, +js: P.Fs(), +fs: P.Fs(), n: F.Next(Fl.Step.app.enter(b, d, vs, fs)), h: P.Over(fs, js)) -> Keep(bs, js, Fl.Step.app.enter(b, d, vs, fs)):
+  match b:
+    case Some{Fl.Block{_, Fl.Way.fun{+d2}, +m, +c}}:
+      keep.app.if(bs, Nt.Bool.is_eq(d, d2), Nat.is_eq(m, Fl.Val.length(vs)), c, vs, js, fs, n, h)
+    case Some{Fl.Block{_, Fl.Way.run{}, +m, +c}}:
+      K.ff(Keep(bs, js, Fl.Step.wrong{}), n)
+    case Some{Fl.Block{_, Fl.Way.exp{}, +m, +c}}:
+      K.ff(Keep(bs, js, Fl.Step.wrong{}), n)
+    case Some{Fl.Block{_, Fl.Way.frame{}, +m, +c}}:
+      K.ff(Keep(bs, js, Fl.Step.wrong{}), n)
+    case None{}:
+      K.ff(Keep(bs, js, Fl.Step.wrong{}), n)
+
+def keep.app(f: Fl.Val, +bs: P.Bls(), +d: Bool, +x: Fl.Val, +js: P.Fs(), +fs: P.Fs(), n: F.Next(Fl.Step.app(bs, d, f, x, fs)), h: P.Over(fs, js)) -> Keep(bs, js, Fl.Step.app(bs, d, f, x, fs)):
+  match f:
+    case Fl.Val.fun{+g, +vs}:
+      keep.fun(bs, Fl.Block.find(bs, g), d, Fl.Val.con{x, vs}, js, fs, n, h)
+    case Fl.Val.lab{+z0}:
+      K.ff(Keep(bs, js, Fl.Step.stuck{}), n)
+    case Fl.Val.rfl{}:
+      K.ff(Keep(bs, js, Fl.Step.stuck{}), n)
+    case Fl.Val.opq{}:
+      K.ff(Keep(bs, js, Fl.Step.stuck{}), n)
+    case Fl.Val.tup{+z0, +z1, +z2}:
+      K.ff(Keep(bs, js, Fl.Step.stuck{}), n)
+    case Fl.Val.ctor{+z0, +z1}:
+      K.ff(Keep(bs, js, Fl.Step.stuck{}), n)
+    case Fl.Val.nat{+z0}:
+      K.ff(Keep(bs, js, Fl.Step.stuck{}), n)
+    case Fl.Val.u32{+z0}:
+      K.ff(Keep(bs, js, Fl.Step.stuck{}), n)
+    case Fl.Val.word{+z0, +z1}:
+      K.ff(Keep(bs, js, Fl.Step.stuck{}), n)
+    case Fl.Val.odd{+z0}:
+      K.ff(Keep(bs, js, Fl.Step.stuck{}), n)
+    case Fl.Val.exp{+z0, +z1}:
+      K.ff(Keep(bs, js, Fl.Step.stuck{}), n)
+    case Fl.Val.nil{}:
+      K.ff(Keep(bs, js, Fl.Step.stuck{}), n)
+    case Fl.Val.con{+z0, +z1}:
+      K.ff(Keep(bs, js, Fl.Step.stuck{}), n)
+
+def keep.ret(+bs: P.Bls(), +v: Fl.Val, +fs: P.Fs()) -> Keep(bs, fs, Fl.Step.ret(bs, v, fs)):
+  Inr{(v, {==})}
+
+def keep.if(dead: Bool, t: Bool, +bs: P.Bls(), +f: Fl.Val, +x: Fl.Val, +js: P.Fs(), +ws: P.Fs(), n: F.Next(Fl.Step.apply.if(dead, t, bs, f, x, ws)), +o: P.Over(ws, js)) -> Keep(bs, js, Fl.Step.apply.if(dead, t, bs, f, x, ws)):
+  match dead t:
+    case True{} True{}:
+      keep.app(f, bs, True{}, x, js, ws, n, o)
+    case True{} False{}:
+      keep.app(f, bs, True{}, x, js, ws, n, o)
+    case False{} False{}:
+      keep.app(f, bs, False{}, x, js, ws, n, o)
+    case False{} True{}:
+      Inl{F.over.one(Fl.Frame{Fl.Rt.app(), Fl.Val.con{f, Fl.Val.nil{}}}, ws, js, o)}
+
+def keep.apply(+bs: P.Bls(), +t: Bool, +f: Fl.Val, xs: Fl.Val, +fs: P.Fs(), n: F.Next(Fl.Step.apply(bs, t, f, xs, fs))) -> Keep(bs, fs, Fl.Step.apply(bs, t, f, xs, fs)):
+  match xs:
+    case Fl.Val.nil{}:
+      keep.ret(bs, f, fs)
+    case Fl.Val.con{Fl.Val.lab{+q}, Fl.Val.con{+x, +rest}}:
+      keep.if(Sd.Name.is_eq(q, Co.Name.quan(True{})), t, bs, f, x, fs, Fl.Step.apply.rest(t, rest, fs), n, F.over.rest(t, rest, fs))
+    case Fl.Val.con{Fl.Val.lab{+q}, Fl.Val.lab{+z0}}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.lab{+q}, Fl.Val.rfl{}}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.lab{+q}, Fl.Val.opq{}}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.lab{+q}, Fl.Val.tup{+z0, +z1, +z2}}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.lab{+q}, Fl.Val.ctor{+z0, +z1}}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.lab{+q}, Fl.Val.nat{+z0}}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.lab{+q}, Fl.Val.u32{+z0}}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.lab{+q}, Fl.Val.word{+z0, +z1}}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.lab{+q}, Fl.Val.odd{+z0}}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.lab{+q}, Fl.Val.fun{+z0, +z1}}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.lab{+q}, Fl.Val.exp{+z0, +z1}}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.lab{+q}, Fl.Val.nil{}}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.rfl{}, +x}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.opq{}, +x}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.tup{+z0, +z1, +z2}, +x}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.ctor{+z0, +z1}, +x}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.nat{+z0}, +x}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.u32{+z0}, +x}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.word{+z0, +z1}, +x}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.odd{+z0}, +x}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.fun{+z0, +z1}, +x}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.exp{+z0, +z1}, +x}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.nil{}, +x}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.con{Fl.Val.con{+z0, +z1}, +x}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.lab{+z0}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.rfl{}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.opq{}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.tup{+z0, +z1, +z2}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.ctor{+z0, +z1}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.nat{+z0}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.u32{+z0}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.word{+z0, +z1}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.odd{+z0}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.fun{+z0, +z1}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+    case Fl.Val.exp{+z0, +z1}:
+      K.ff(Keep(bs, fs, Fl.Step.wrong{}), n)
+
+def keep.pair(+bs: P.Bls(), dead: Bool, +q: Bk.Quan, +a: Fl.Val, +b: Fl.Val, +fs: P.Fs()) -> Keep(bs, fs, Fl.Step.eval.pair(dead, q, a, b, fs)):
+  match dead:
+    case True{}:
+      Inl{([Fl.Frame{Fl.Rt.pair_b(q), Fl.Val.con{a, Fl.Val.nil{}}}], {==})}
+    case False{}:
+      Inl{([Fl.Frame{Fl.Rt.pair_a(q), Fl.Val.con{b, Fl.Val.nil{}}}], {==})}
+
+def keep.two(+bs: P.Bls(), t: Maybe<&2, Fl.Two>, +v: Fl.Val, +fs: P.Fs(), n: F.Next(Fl.Step.eval.two(bs, t, v, fs))) -> Keep(bs, fs, Fl.Step.eval.two(bs, t, v, fs)):
+  match t:
+    case Some{Fl.Two{+q, +a, +b}}:
+      keep.pair(bs, Co.Quan.is_dead(q), q, a, b, fs)
+    case None{}:
+      keep.ret(bs, v, fs)
+
+def keep.eval(data: Bool, +bs: P.Bls(), v: Fl.Val, +fs: P.Fs(), n: F.Next(Fl.Step.eval.if(data, bs, v, fs))) -> Keep(bs, fs, Fl.Step.eval.if(data, bs, v, fs)):
+  match data v:
+    case True{} +v0:
+      keep.ret(bs, v0, fs)
+    case False{} Fl.Val.exp{+f, +vs}:
+      keep.enter(bs, Fl.Block.find(bs, f), Fl.Way.exp{}, vs, fs, fs, n, (Nil{}, {==}))
+    case False{} Fl.Val.lab{+z0}:
+      keep.two(bs, Fl.Val.two(Fl.Val.lab{z0}), Fl.Val.lab{z0}, fs, n)
+    case False{} Fl.Val.rfl{}:
+      keep.two(bs, Fl.Val.two(Fl.Val.rfl{}), Fl.Val.rfl{}, fs, n)
+    case False{} Fl.Val.opq{}:
+      keep.two(bs, Fl.Val.two(Fl.Val.opq{}), Fl.Val.opq{}, fs, n)
+    case False{} Fl.Val.tup{+z0, +z1, +z2}:
+      keep.two(bs, Fl.Val.two(Fl.Val.tup{z0, z1, z2}), Fl.Val.tup{z0, z1, z2}, fs, n)
+    case False{} Fl.Val.ctor{+z0, +z1}:
+      keep.two(bs, Fl.Val.two(Fl.Val.ctor{z0, z1}), Fl.Val.ctor{z0, z1}, fs, n)
+    case False{} Fl.Val.nat{+z0}:
+      keep.two(bs, Fl.Val.two(Fl.Val.nat{z0}), Fl.Val.nat{z0}, fs, n)
+    case False{} Fl.Val.u32{+z0}:
+      keep.two(bs, Fl.Val.two(Fl.Val.u32{z0}), Fl.Val.u32{z0}, fs, n)
+    case False{} Fl.Val.word{+z0, +z1}:
+      keep.two(bs, Fl.Val.two(Fl.Val.word{z0, z1}), Fl.Val.word{z0, z1}, fs, n)
+    case False{} Fl.Val.odd{+z0}:
+      keep.two(bs, Fl.Val.two(Fl.Val.odd{z0}), Fl.Val.odd{z0}, fs, n)
+    case False{} Fl.Val.fun{+z0, +z1}:
+      keep.two(bs, Fl.Val.two(Fl.Val.fun{z0, z1}), Fl.Val.fun{z0, z1}, fs, n)
+    case False{} Fl.Val.nil{}:
+      keep.two(bs, Fl.Val.two(Fl.Val.nil{}), Fl.Val.nil{}, fs, n)
+    case False{} Fl.Val.con{+z0, +z1}:
+      keep.two(bs, Fl.Val.two(Fl.Val.con{z0, z1}), Fl.Val.con{z0, z1}, fs, n)
+
+def keep.block(w: Fl.Way, vs: Fl.Val, +bs: P.Bls(), +f: Nt.Fn, +fs: P.Fs(), n: F.Next(Ss.Call.step(bs, Ss.Call.block{f, w, vs, fs})), no: {J.Call.gives(Ss.Call.block{f, w, vs, fs}) == False{} : Bool}) -> Keep(bs, T.Call.frames(Ss.Call.block{f, w, vs, fs}), Ss.Call.step(bs, Ss.Call.block{f, w, vs, fs})):
+  match w vs:
+    case Fl.Way.run{} +v0:
+      keep.enter(bs, Fl.Block.find(bs, f), Fl.Way.run{}, v0, fs, fs, n, (Nil{}, {==}))
+    case Fl.Way.exp{} +v0:
+      keep.enter(bs, Fl.Block.find(bs, f), Fl.Way.exp{}, v0, fs, fs, n, (Nil{}, {==}))
+    case Fl.Way.fun{+d} +v0:
+      keep.fun(bs, Fl.Block.find(bs, f), d, v0, fs, fs, n, (Nil{}, {==}))
+    case Fl.Way.frame{} Fl.Val.con{+a, +b}:
+      K.ft(Keep(bs, Con{Fl.Frame{f, b}, fs}, Ss.Call.step(bs, Ss.Call.block{f, Fl.Way.frame{}, Fl.Val.con{a, b}, fs})), no)
+    case Fl.Way.frame{} Fl.Val.lab{+z0}:
+      keep.enter(bs, Fl.Block.find(bs, f), Fl.Way.frame{}, Fl.Val.lab{z0}, fs, fs, n, (Nil{}, {==}))
+    case Fl.Way.frame{} Fl.Val.rfl{}:
+      keep.enter(bs, Fl.Block.find(bs, f), Fl.Way.frame{}, Fl.Val.rfl{}, fs, fs, n, (Nil{}, {==}))
+    case Fl.Way.frame{} Fl.Val.opq{}:
+      keep.enter(bs, Fl.Block.find(bs, f), Fl.Way.frame{}, Fl.Val.opq{}, fs, fs, n, (Nil{}, {==}))
+    case Fl.Way.frame{} Fl.Val.tup{+z0, +z1, +z2}:
+      keep.enter(bs, Fl.Block.find(bs, f), Fl.Way.frame{}, Fl.Val.tup{z0, z1, z2}, fs, fs, n, (Nil{}, {==}))
+    case Fl.Way.frame{} Fl.Val.ctor{+z0, +z1}:
+      keep.enter(bs, Fl.Block.find(bs, f), Fl.Way.frame{}, Fl.Val.ctor{z0, z1}, fs, fs, n, (Nil{}, {==}))
+    case Fl.Way.frame{} Fl.Val.nat{+z0}:
+      keep.enter(bs, Fl.Block.find(bs, f), Fl.Way.frame{}, Fl.Val.nat{z0}, fs, fs, n, (Nil{}, {==}))
+    case Fl.Way.frame{} Fl.Val.u32{+z0}:
+      keep.enter(bs, Fl.Block.find(bs, f), Fl.Way.frame{}, Fl.Val.u32{z0}, fs, fs, n, (Nil{}, {==}))
+    case Fl.Way.frame{} Fl.Val.word{+z0, +z1}:
+      keep.enter(bs, Fl.Block.find(bs, f), Fl.Way.frame{}, Fl.Val.word{z0, z1}, fs, fs, n, (Nil{}, {==}))
+    case Fl.Way.frame{} Fl.Val.odd{+z0}:
+      keep.enter(bs, Fl.Block.find(bs, f), Fl.Way.frame{}, Fl.Val.odd{z0}, fs, fs, n, (Nil{}, {==}))
+    case Fl.Way.frame{} Fl.Val.fun{+z0, +z1}:
+      keep.enter(bs, Fl.Block.find(bs, f), Fl.Way.frame{}, Fl.Val.fun{z0, z1}, fs, fs, n, (Nil{}, {==}))
+    case Fl.Way.frame{} Fl.Val.exp{+z0, +z1}:
+      keep.enter(bs, Fl.Block.find(bs, f), Fl.Way.frame{}, Fl.Val.exp{z0, z1}, fs, fs, n, (Nil{}, {==}))
+    case Fl.Way.frame{} Fl.Val.nil{}:
+      keep.enter(bs, Fl.Block.find(bs, f), Fl.Way.frame{}, Fl.Val.nil{}, fs, fs, n, (Nil{}, {==}))
+
+# FACT: a call that gives no value to a frame keeps its frames, or its step gives a value v to them: this is the jump Jump.values
+def keep(c: Ss.Call, +bs: P.Bls(), n: F.Next(Ss.Call.step(bs, c)), no: {J.Call.gives(c) == False{} : Bool}) -> Keep(bs, T.Call.frames(c), Ss.Call.step(bs, c)):
+  match c:
+    case Ss.Call.done{+v}:
+      K.ff(Keep(bs, Nil{}, Fl.Step.done{v}), n)
+    case Ss.Call.block{+f, +w, +vs, +fs}:
+      keep.block(w, vs, bs, f, fs, n, no)
+    case Ss.Call.eval{+v, +fs}:
+      keep.eval(Fl.Val.is_data(v), bs, v, fs, n)
+    case Ss.Call.apply{+t, +f, +p, +fs}:
+      keep.apply(bs, t, f, p, fs, n)
+    case Ss.Call.call{+t, +q, +f, +x, +fs}:
+      keep.if(Sd.Name.is_eq(q, Co.Name.quan(True{})), t, bs, f, x, fs, fs, n, (Nil{}, {==}))
+
+def past.keep(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +c: Ss.Call, +es: J.Entries(), +more: J.Entries(), h: Keep(bs, T.Call.frames(c), Ss.Call.step(bs, c))) ->
+  Gc.Alt(J.Runs.past(bs, own, c, es, more), Hp.Ex(Fl.Val, v => {Ss.Call.step(bs, c) == Fl.Step.ret(bs, v, T.Call.frames(c)) : Fl.Step})):
+  match h:
+    case Inl{o}:
+      Inl{Inl{E.over.len(S.Call.rest(bs, c), T.Call.frames(c), o)}}
+    case Inr{w}:
+      Inr{w}
+
+# FACT: so its entries stay, or it is Jump.values
+def frees(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +c: Ss.Call, +es: J.Entries(), n: F.Next(Ss.Call.step(bs, c)), no: {J.Call.gives(c) == False{} : Bool}) ->
+  Gc.Alt(J.Runs.past(bs, own, c, es, Nil{}), Hp.Ex(Fl.Val, v => {Ss.Call.step(bs, c) == Fl.Step.ret(bs, v, T.Call.frames(c)) : Fl.Step})):
+  past.keep(bs, own, c, es, Nil{}, keep(c, bs, n, no))
+
 # From the state
 # --------------
 
@@ -276,6 +553,163 @@ def low.apart(+n: Lr.Nums, +t: Nt.Cell, +d: Bool, +x: Nat, +o: Bool, +u: Nt.Wd, 
   +z = Lr.Lo(n, Cd.Wd.ref(Nt.Wd.ptr{t, d, x, o}))
   +e = {Equal.trans(U32, l, z, lo, low.ptr(n, t, d, x, o, w, l, h, p, b), Equal.sym(U32, lo, z, low.ptr(n, t, d, x, o, w, lo, hi, p, (%q : Lr.Is(n, _, lo, hi); a)))) : {l == lo : U32}}
   K.ft(Empty, Equal.trans(Bool, True{}, U32.is_eq(l, lo), False{}, (%e : {True{} == U32.is_eq(l, _) : Bool}; Equal.sym(Bool, U32.is_eq(l, l), True{}, same.word(l))), no))
+
+# What Back does
+# --------------
+#
+# Back compares KL, the low half of the word of the frame that gets the value, with Watch, the low half of the last watched word.
+
+def is.raw(w: Nt.Wd) -> Bool:
+  match w:
+    case Nt.Wd.raw{_}:
+      True{}
+    case _:
+      False{}
+
+def not.raw(+t: Nt.Cell, +d: Bool, +a: Nat, +o: Bool, -G: Type, e: {Nt.Wd.raw{Nil{}} == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}) -> G:
+  K.ft(G, Equal.cong(Nt.Wd, Bool, z => is.raw(z), Nt.Wd.raw{Nil{}}, Nt.Wd.ptr{t, d, a, o}, e))
+
+# the word k of the memory is a pointer: then the buffer has it
+def has(ws: Words(), k: Nat, +i: Nat, +t: Nt.Cell, +d: Bool, +a: Nat, +o: Bool, +n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, h: Lw.Words(ws, n, ms, v, 1, i), +e: {Nt.Mem.get(ws, k) == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}) -> Lw.Has(n, ms, Nt.Wd.ptr{t, d, a, o}, v, 1, Nat.add(k, i)):
+  match ws k:
+    case Nil{} 0n:
+      not.raw(t, d, a, o, Lw.Has(n, ms, Nt.Wd.ptr{t, d, a, o}, v, 1, i), e)
+    case Nil{} 1n+(+p):
+      not.raw(t, d, a, o, Lw.Has(n, ms, Nt.Wd.ptr{t, d, a, o}, v, 1, 1n+Nat.add(p, i)), e)
+    case Con{+x, +rest} 0n:
+      (b, _) = h
+      %e : Lw.Has(n, ms, _, v, 1, i)
+      b
+    case Con{+x, +rest} 1n+(+p):
+      (_, r) = h
+      %K.add.succ(p, i) : Lw.Has(n, ms, Nt.Wd.ptr{t, d, a, o}, v, 1, _)
+      has(rest, p, 1n+i, t, d, a, o, n, ms, v, r, e)
+
+def read.one(+x: Maybe<&2, U32>, +a: U32, +b: U32, +p: {x == Some{a} : Maybe<&2, U32>}, +q: {x == Some{b} : Maybe<&2, U32>}) -> {a == b : U32}:
+  K.some.inj(U32, a, b, Equal.trans(Maybe<&2, U32>, Some{a}, x, Some{b}, Equal.sym(Maybe<&2, U32>, x, Some{a}, p), q))
+
+def word.no(+k: Nat, +t: Nt.Cell, +d: Bool, +a: Nat, +o: Bool, +n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +l: U32, +h: U32, +x: U32, +b: Lr.Is(n, Nt.Wd.ptr{t, d, a, o}, l, h),
+  +r: {Me.Read(v, 1, Ls.At(Nat.add(k, 0n))) == Some{x} : Maybe<&2, U32>}, +no: {U32.is_eq(l, x) == False{} : Bool}, c: Lw.Has(n, ms, Nt.Wd.ptr{t, d, a, o}, v, 1, Nat.add(k, 0n))) -> Empty:
+  (+lo, (+hi, (+i, (+g, _)))) = c
+  low.apart(n, t, d, a, o, Nt.Wd.ptr{t, d, a, o}, Nt.Wd.ptr{t, d, a, o}, lo, hi, l, h, {==}, i, b, (%read.one(Me.Read(v, 1, Ls.At(Nat.add(k, 0n))), x, lo, r, g) : {U32.is_eq(l, _) == False{} : Bool}; no), {==})
+
+# the word k is not w, when its low half in the buffer is not l
+def word.not(+m: Words(), +k: Nat, +t: Nt.Cell, +d: Bool, +a: Nat, +o: Bool, +n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +l: U32, +h: U32, +x: U32, ws: Lw.Words(m, n, ms, v, 1, 0n), +b: Lr.Is(n, Nt.Wd.ptr{t, d, a, o}, l, h),
+  +r: {Me.Read(v, 1, Ls.At(Nat.add(k, 0n))) == Some{x} : Maybe<&2, U32>}, +no: {U32.is_eq(l, x) == False{} : Bool}, +q: {Nt.Mem.get(m, k) == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}) -> Empty:
+  word.no(k, t, d, a, o, n, ms, v, l, h, x, b, r, no, has(m, k, 0n, t, d, a, o, n, ms, v, ws, q))
+
+# the last one of 1+p words from a on is the word a + p
+def apart.last(xs: Lists(), p: Nat, +x: P.Fs(), +m: Words(), +a: Nat, +w: Nt.Wd, +e: {List.length(&2, P.Fs(), xs) == p : Nat}, no: {Nt.Mem.get(m, Nat.add(p, a)) == w : Nt.Wd} -> Empty) -> Apart(Con{x, xs}, m, a, w):
+  match xs p:
+    case Nil{} 0n:
+      no
+    case Nil{} 1n+(+q):
+      K.zero.succ(Apart([x], m, a, w), q, e)
+    case Con{+z, +rest} 0n:
+      K.zero.succ(Apart(Con{x, Con{z, rest}}, m, a, w), List.length(&2, P.Fs(), rest), Equal.sym(Nat, 1n+List.length(&2, P.Fs(), rest), 0n, e))
+    case Con{+z, +rest} 1n+(+q):
+      apart.last(rest, q, z, m, 1n+a, w, K.succ.inj(List.length(&2, P.Fs(), rest), q, e), k => no((%K.add.succ(q, a) : {Nt.Mem.get(m, _) == w : Nt.Wd}; k)))
+
+def len.noted(xs: List<&2, T.Noted>) -> {List.length(&2, P.Fs(), T.Watched.noted(xs)) == List.length(&2, T.Noted, xs) : Nat}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{T.Noted{+f, +fs}, +rest}:
+      Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, P.Fs(), T.Watched.noted(rest)), List.length(&2, T.Noted, rest), len.noted(rest))
+
+def len.entries(es: J.Entries(), +ws: Lists()) -> {List.length(&2, P.Fs(), T.Watched.entries(es, ws)) == Nat.add(List.length(&2, T.Entry, es), List.length(&2, P.Fs(), ws)) : Nat}:
+  match es:
+    case Nil{}:
+      {==}
+    case Con{+e, +rest}:
+      Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, P.Fs(), T.Watched.entries(rest, ws)), Nat.add(List.length(&2, T.Entry, rest), List.length(&2, P.Fs(), ws)), len.entries(rest, ws))
+
+# the lane watches as many frames as it counts
+def len.all(own: Maybe<&2, T.Own>, +es: J.Entries(), +xs: List<&2, T.Noted>) -> {List.length(&2, P.Fs(), Watched(own, es, xs)) == Ju.Count(own, es, xs) : Nat}:
+  match own:
+    case None{}:
+      %len.noted(xs) : {List.length(&2, P.Fs(), T.Watched.entries(es, T.Watched.noted(xs))) == Nat.add(List.length(&2, T.Entry, es), _) : Nat}
+      len.entries(es, T.Watched.noted(xs))
+    case Some{T.Own{+i, T.Offer{+f, +b}, +fs}}:
+      %len.noted(xs) : {1n+List.length(&2, P.Fs(), T.Watched.entries(es, T.Watched.noted(xs))) == 1n+Nat.add(List.length(&2, T.Entry, es), _) : Nat}
+      Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, P.Fs(), T.Watched.entries(es, T.Watched.noted(xs))), Nat.add(List.length(&2, T.Entry, es), List.length(&2, P.Fs(), T.Watched.noted(xs))), len.entries(es, T.Watched.noted(xs)))
+
+# where the last watched word is
+def place(+p: Nat, s: T.Space) -> {Nat.add(Nat.add(p, T.Space.watch(s, 0n)), 0n) == T.Space.watch(s, p) : Nat}:
+  match s:
+    case T.Space{+a, +b, +base, +old, +r, +y}:
+      +q = Nat.sub(base, 959n)
+      Equal.trans(Nat, Nat.add(Nat.add(p, Nat.add(q, 0n)), 0n), Nat.add(p, Nat.add(q, 0n)), Nat.add(q, p), K.add.zero(Nat.add(p, Nat.add(q, 0n))),
+        Equal.trans(Nat, Nat.add(p, Nat.add(q, 0n)), Nat.add(p, q), Nat.add(q, p), Equal.cong(Nat, Nat, z => Nat.add(p, z), Nat.add(q, 0n), q, K.add.zero(q)), K.add.comm(p, q)))
+
+# the lane says which word it watches last, and this one is not the word that the value goes to
+def last.apart(ws: Lists(), c: Nat, +k: Nat, +m: Words(), +t: Nt.Cell, +d: Bool, +a: Nat, +o: Bool, +n: Lr.Nums, +ms: Lw.Marks(), +vs: List<&2, U32>, +v: Mm.Buffers, +two: Nat, +s: T.Space, +l: U32, +h: U32, +x: U32, +e: {List.length(&2, P.Fs(), ws) == c : Nat},
+  la: Ju.Last(c, k, vs, v, two, s), hw: T.Vars.has(vs, G.Watch(), x), +mw: Lw.Words(m, n, ms, v, 1, 0n), +b: Lr.Is(n, Nt.Wd.ptr{t, d, a, o}, l, h), +no: {U32.is_eq(l, x) == False{} : Bool}) -> Apart(ws, m, T.Space.watch(s, 0n), Nt.Wd.ptr{t, d, a, o}):
+  match ws c:
+    case Nil{} +c0:
+      Unit{}
+    case Con{+y, +rest} 0n:
+      K.zero.succ(Apart(Con{y, rest}, m, T.Space.watch(s, 0n), Nt.Wd.ptr{t, d, a, o}), List.length(&2, P.Fs(), rest), Equal.sym(Nat, 1n+List.length(&2, P.Fs(), rest), 0n, e))
+    case Con{+y, +rest} 1n+(+p):
+      (+u, (+r, (+g, _))) = la
+      +ux = {read.one(Me.At(U32, vs, G.Watch(), 0), u, x, g, hw) : {u == x : U32}}
+      +rd = {(%Equal.sym(Nat, Nat.add(Nat.add(p, T.Space.watch(s, 0n)), 0n), T.Space.watch(s, p), place(p, s)) : {Me.Read(v, 1, Ls.At(_)) == Some{x} : Maybe<&2, U32>}; %ux : {Me.Read(v, 1, Ls.At(T.Space.watch(s, p))) == Some{_} : Maybe<&2, U32>}; r) :
+        {Me.Read(v, 1, Ls.At(Nat.add(Nat.add(p, T.Space.watch(s, 0n)), 0n))) == Some{x} : Maybe<&2, U32>}}
+      apart.last(rest, p, y, m, T.Space.watch(s, 0n), Nt.Wd.ptr{t, d, a, o}, K.succ.inj(List.length(&2, P.Fs(), rest), p, e), q => word.not(m, Nat.add(p, T.Space.watch(s, 0n)), t, d, a, o, n, ms, v, l, h, x, mw, b, rd, no, q))
+
+# FACT: Back finds another frame than the last one that the lane watches (Back.past of lanes_jumps.bend), so it changes nothing, and each entry stays.
+# x: Watch; l, h: the halves of the word of the frames of c, which is a pointer
+def back.stays(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +c: Ss.Call, +es: J.Entries(), +xs: List<&2, T.Noted>, +t: Nt.Cell, +d: Bool, +a: Nat, +o: Bool, +k: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +vs: List<&2, U32>, +v: Mm.Buffers, +two: Nat, cs: T.Cells, +s: T.Space,
+  +l: U32, +h: U32, +x: U32, up: Up(xs, J.Entries.deep(es, T.Own.depth(own))), g: At(own, c, Nt.Wd.ptr{t, d, a, o}, es, xs, cs, s), la: Ju.Last(Ju.Count(own, es, xs), k, vs, v, two, s), hw: T.Vars.has(vs, G.Watch(), x), mw: Lw.Words(T.Cells.mem(cs), n, ms, v, 1, 0n),
+  b: Lr.Is(n, Nt.Wd.ptr{t, d, a, o}, l, h), no: {U32.is_eq(l, x) == False{} : Bool}) -> J.Runs.past(bs, own, c, es, Nil{}):
+  match cs:
+    case T.Cells{+m, +shown, +notes, +ss}:
+      stays(bs, own, c, es, xs, m, T.Space.lay(s), shown, T.Space.watch(s, 0n), Nt.Wd.ptr{t, d, a, o}, up, g,
+        last.apart(Watched(own, es, xs), Ju.Count(own, es, xs), k, m, t, d, a, o, n, ms, vs, v, two, s, l, h, x, len.all(own, es, xs), la, hw, mw, b, no))
+
+# After Pop the lane has the entries as, and more went away
+def Left(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +c: Ss.Call, +es: J.Entries(), +as: J.Entries()) -> Data:
+  Hp.Ex(J.Entries(), more => Gc.And({es == List.append(&2, T.Entry, as, more) : J.Entries()}, J.Runs.past(bs, own, c, as, more)))
+
+def app.nil(es: J.Entries()) -> {es == List.append(&2, T.Entry, es, Nil{}) : J.Entries()}:
+  match es:
+    case Nil{}:
+      {==}
+    case Con{+e, +rest}:
+      Equal.cong(J.Entries(), J.Entries(), z => Con{e, z}, rest, List.append(&2, T.Entry, rest, Nil{}), app.nil(rest))
+
+def is.none(xs: List<&2, T.Noted>) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{_, _}:
+      False{}
+
+def snoc.some(ys: List<&2, T.Noted>, +z: T.Noted) -> {False{} == is.none(List.append(&2, T.Noted, ys, [z])) : Bool}:
+  match ys:
+    case Nil{}:
+      {==}
+    case Con{_, _}:
+      {==}
+
+def left.noted(xs: List<&2, T.Noted>, +ys: List<&2, T.Noted>, +z: T.Noted, +bs: T.Blocks(), +own: Maybe<&2, T.Own>, +c: Ss.Call, +es: J.Entries(), +m: Words(), +y: T.Lay, +shown: List<&2, Gc.Spot>, +a: Nat, +w: Nt.Wd, +e: {xs == List.append(&2, T.Noted, ys, [z]) : List<&2, T.Noted>},
+  up: Up(xs, J.Entries.deep(es, T.Own.depth(own))), h: N.Watched.at(Watched(own, es, xs), m, y, shown, a, w, J.Len(T.Call.frames(c)))) -> J.Runs.past(bs, own, c, es, Nil{}):
+  match xs:
+    case Nil{}:
+      K.ff(J.Runs.past(bs, own, c, es, Nil{}), Equal.trans(Bool, False{}, is.none(List.append(&2, T.Noted, ys, [z])), True{}, snoc.some(ys, z), Equal.sym(Bool, True{}, is.none(List.append(&2, T.Noted, ys, [z])), Equal.cong(List<&2, T.Noted>, Bool, q => is.none(q), Nil{}, List.append(&2, T.Noted, ys, [z]), e))))
+    case Con{+x, +rest}:
+      forgets(bs, own, c, es, x, rest, m, y, shown, a, w, up, h)
+
+# FACT: Back finds the last frame that the lane watches, and the lane forgets it (Pops of lanes_jumps.bend, for Back.pops)
+def back.pops(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +c: Ss.Call, +w: Nt.Wd, +es: J.Entries(), +xs: List<&2, T.Noted>, +as: J.Entries(), +ys: List<&2, T.Noted>, cs: T.Cells, +s: T.Space, +nest: F.Nest(es, T.Own.depth(own), T.Call.frames(c)), +up: Up(xs, J.Entries.deep(es, T.Own.depth(own))), +g: At(own, c, w, es, xs, cs, s),
+  p: Ju.Popped(es, xs, as, ys)) -> Left(bs, own, c, es, as):
+  match cs p:
+    case T.Cells{+m, +shown, +notes, +ss} Inl{Tuple{+e, Tuple{+z, +q}}}:
+      %Equal.sym(J.Entries(), as, es, e) : Left(bs, own, c, es, _)
+      (Nil{}, (app.nil(es), left.noted(xs, ys, z, bs, own, c, es, m, T.Space.lay(s), shown, T.Space.watch(s, 0n), w, q, up, g)))
+    case T.Cells{+m, +shown, +notes, +ss} Inr{Tuple{Tuple{+q, _}, Tuple{+e, +r}}}:
+      ([e], (r, pops(bs, own, c, as, e, m, T.Space.lay(s), shown, T.Space.watch(s, 0n), w, (%r : F.Nest(_, T.Own.depth(own), T.Call.frames(c)); nest),
+        (%r : N.Watched.at(Watched(own, _, Nil{}), m, T.Space.lay(s), shown, T.Space.watch(s, 0n), w, J.Len(T.Call.frames(c))); %q : N.Watched.at(Watched(own, es, _), m, T.Space.lay(s), shown, T.Space.watch(s, 0n), w, J.Len(T.Call.frames(c))); g))))
 
 # Why Up is there
 # ---------------
