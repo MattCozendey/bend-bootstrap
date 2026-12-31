@@ -81,7 +81,7 @@ THE NUMBER OF THE FIRST LANE IS IN THE STATE (it replaces Since of lanes_went.be
  Left(most, f): gathers: most - n. on: 1 + most + (most - n). to: 1 + most + most + n. Top(most) = 1 + 3 * most. So each turn makes it less, and so do to begin that collection and to come to the call.
  Seen(two, a, bs): what a turn that failed starts from again (At.ground is 0), or a.   After and Before of lanes_lane.bend have the number, Near and Went.
  For this a step of a walk is narrower: Break.next (only an answer at status 4 leaves the lane at its place), Unmarked (a turn is not at a mark of a bulk copy), and N.Sure (before a fork no turn comes to a function by a jump that is sure).
-NO CALL TAKES MORE THAN Most(t) TURNS: Build/proofs/lanes_turns.bend (1,404 found, 0 refused). t: any number that no size of a buffer exceeds.
+NO CALL TAKES MORE THAN Most(t) TURNS: Build/proofs/lanes_most_turns.bend (1,404 found, 0 refused). t: any number that no size of a buffer exceeds.
  since, steps: a walk N.Since or N.Steps from the start of a call has at most Most(t) steps, when Stops(h, two, vs, v): all walks from there end after h steps, whatever the host answers.
  How: a walk that sees one state two times could go round for ever, and Stops says that none does; so it has at most as many steps as there are states (lanes_turn_steps.bend, state_key.bend).
 WENT AT THE END OF A DISPATCH: lanes_went_ends.bend (on, plain, back, halt).
