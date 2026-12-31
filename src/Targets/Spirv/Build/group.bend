@@ -65,14 +65,16 @@ def Loud.is(f: Maybe<&2, Nt.Fn>, g: Nt.Fn) -> Bool:
     case None{}:
       False{}
 
+# ws: an even number of words, two for each constant and four for each instruction. So a function that a jump names is never taken with the
+# word after it, which can be the low half of a constant
 def Words.flags(ws: List<&2, Cd.Word32>, +t: Bt.BitTree<Fk.Entry>, +u: Loud(), +gs: List<&2, Nc.Rejoin>) -> List<&2, Cd.Word32>:
   match ws:
-    case Nil{}:
-      Nil{}
     case Con{Cd.Word32.fn{+g}, Con{Cd.Word32.k{+x}, rest}}:
       Con{Cd.Word32.fn{g}, Con{Cd.Word32.k{Bool.pick(U32, High.is_frame(x), U32.or(x, U32.or(Flag.of(Bool.and(Entry.is_some(Fk.Frames.at(t, g)), Loud.is(Bt.BitTree.get32(Nt.Fn, u, U32.from_nat(Sl.Fn.num(g))), g)), 1), Flag.of(Rejoins.has(gs, g), 2))), x)}, Words.flags(rest, t, u, gs)}}
-    case Con{w, rest}:
-      Con{w, Words.flags(rest, t, u, gs)}
+    case Con{l, Con{h, rest}}:
+      Con{l, Con{h, Words.flags(rest, t, u, gs)}}
+    case vs:
+      vs
 
 # whether the first word x is of a jump that says where it goes
 def Word.is_jump(+x: U32) -> Bool:
@@ -88,10 +90,11 @@ def Words.marks(ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
     case vs:
       vs
 
-def Body.marks(ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
+# the words ws of a body: how many values it has, and then its code
+def Body.flags(ws: List<&2, Cd.Word32>, +t: Bt.BitTree<Fk.Entry>, +u: Loud(), +gs: List<&2, Nc.Rejoin>) -> List<&2, Cd.Word32>:
   match ws:
     case Con{n, rest}:
-      Con{n, Words.marks(rest)}
+      Con{n, Words.marks(Words.flags(rest, t, u, gs))}
     case Nil{}:
       Nil{}
 
@@ -100,7 +103,7 @@ def Bodies.flags(bs: List<&2, Cd.Body>, +t: Bt.BitTree<Fk.Entry>, +u: Loud()) ->
     case Nil{}:
       Nil{}
     case Con{Cd.Body{+f, top, n, ws}, rest}:
-      Con{Cd.Body{f, top, n, Body.marks(Words.flags(ws, t, u, Fk.Frames.first(t, f)))}, Bodies.flags(rest, t, u)}
+      Con{Cd.Body{f, top, n, Body.flags(ws, t, u, Fk.Frames.first(t, f))}, Bodies.flags(rest, t, u)}
 
 # Frames in time
 # --------------
@@ -133,19 +136,21 @@ def Hoist.at(h: Maybe<&2, Hoist>, f: Nt.Fn) -> Maybe<&2, Hoist>:
 def Hoists.get(+t: Hoists(), +f: Nt.Fn) -> Maybe<&2, Hoist>:
   Hoist.at(Bt.BitTree.get32(Hoist, t, U32.from_nat(Sl.Fn.num(f))), f)
 
-def Atom.is_early(a: Fl.Atom) -> Bool:
+def Atom.is_early(a: Fl.Atom, n: Nat) -> Bool:
   match a:
-    case Fl.Atom.loc{i}:
-      Bool.not(Nat.is_eq(i, 0n))
+    case Fl.Atom.loc{0n}:
+      False{}
+    case Fl.Atom.loc{1n+p}:
+      Nat.is_lt(1n+p, n)
     case Fl.Atom.imm{_}:
       True{}
 
-def Atoms.are_early(as: List<&2, Fl.Atom>) -> Bool:
+def Atoms.are_early(as: List<&2, Fl.Atom>, +n: Nat) -> Bool:
   match as:
     case Nil{}:
       True{}
     case Con{a, rest}:
-      Bool.and(Atom.is_early(a), Atoms.are_early(rest))
+      Bool.and(Atom.is_early(a, n), Atoms.are_early(rest, n))
 
 def Hoists.add(ok: Bool, +u: Nat, h: Hoist, t: Hoists()) -> Hoists():
   match ok:
@@ -159,9 +164,9 @@ def Hoists.all(bs: List<&2, Fl.Block>, t: Hoists()) -> Hoists():
   match bs:
     case Nil{}:
       t
-    case Con{Fl.Block{+f, Fl.Way.frame{}, _, Fl.Code.push{g, +as, _}}, rest}:
+    case Con{Fl.Block{+f, Fl.Way.frame{}, n, Fl.Code.push{g, +as, _}}, rest}:
       +u = Sl.Fn.num(f)
-      Hoists.all(rest, Hoists.add(Bool.and(Nt.Nat.fits(u), Atoms.are_early(as)), u, Hoist{f, g, as}, t))
+      Hoists.all(rest, Hoists.add(Bool.and(Nt.Nat.fits(u), Atoms.are_early(as, n)), u, Hoist{f, g, as}, t))
     case Con{_, rest}:
       Hoists.all(rest, t)
 
@@ -171,9 +176,9 @@ def Hoists.of(bs: List<&2, Fl.Block>, +all: Hoists(), +forks: Bt.BitTree<Fk.Entr
   match bs:
     case Nil{}:
       t
-    case Con{Fl.Block{+f, Fl.Way.frame{}, _, Fl.Code.push{+g, +as, _}}, rest}:
+    case Con{Fl.Block{+f, Fl.Way.frame{}, n, Fl.Code.push{+g, +as, _}}, rest}:
       +u = Sl.Fn.num(f)
-      Hoists.of(rest, all, forks, Hoists.add(Bool.and(Bool.and(Nt.Nat.fits(u), Entry.is_some(Fk.Frames.at(forks, g))), Bool.and(Atoms.are_early(as), Maybe.is_none(&2, Hoist, Hoists.get(all, g)))), u, Hoist{f, g, as}, t))
+      Hoists.of(rest, all, forks, Hoists.add(Bool.and(Bool.and(Nt.Nat.fits(u), Entry.is_some(Fk.Frames.at(forks, g))), Bool.and(Atoms.are_early(as, n), Maybe.is_none(&2, Hoist, Hoists.get(all, g)))), u, Hoist{f, g, as}, t))
     case Con{_, rest}:
       Hoists.of(rest, all, forks, t)
 
@@ -192,7 +197,7 @@ def Atoms.before(as: List<&2, Fl.Atom>, +bs: List<&2, Fl.Atom>) -> List<&2, Fl.A
     case Con{a, rest}:
       Con{Atom.before(a, bs), Atoms.before(rest, bs)}
 
-# the name of the new block of f. A home has fewer blocks than 2^20
+# the name of the new block of f. There are new blocks only when all numbers of blocks are below 2^20 (Blocks.are_low)
 def Fn.early(f: Nt.Fn) -> Nt.Fn:
   match f:
     case Nt.Fn.def{s, k, u}:
@@ -385,8 +390,23 @@ def Blocks.left(bs: List<&2, Fl.Block>, +t: Hoists(), r: Loud()) -> Loud():
     case Con{Fl.Block{+f, w, n, c}, rest}:
       Blocks.left(rest, t, Early.add(Block.early(Fl.Block{f, w, n, c}, t), f, r))
 
+def Blocks.are_low(bs: List<&2, Fl.Block>) -> Bool:
+  match bs:
+    case Nil{}:
+      True{}
+    case Con{Fl.Block{+f, _, _, _}, rest}:
+      +u = Sl.Fn.num(f)
+      Bool.and(Bool.and(Nt.Nat.fits(u), U32.is_lt(U32.from_nat(u), 1048576)), Blocks.are_low(rest))
+
+def Blocks.hoists.if(low: Bool, +bs: List<&2, Fl.Block>) -> Hoists():
+  match low:
+    case False{}:
+      Bt.BitTree.none{}
+    case True{}:
+      Hoists.of(bs, Hoists.all(bs, Bt.BitTree.none{}), Fk.Frames.index(bs, Bt.BitTree.none{}), Bt.BitTree.none{})
+
 def Blocks.hoists(+bs: List<&2, Fl.Block>) -> Hoists():
-  Hoists.of(bs, Hoists.all(bs, Bt.BitTree.none{}), Fk.Frames.index(bs, Bt.BitTree.none{}), Bt.BitTree.none{})
+  Blocks.hoists.if(Blocks.are_low(bs), bs)
 
 # The code of such a block starts with an instruction that only goes on behind the next four words, and that has a mark and the number 3. The first one of these words is
 # the new function (../Machine/group.bend, Bulk). It is one turn more for one lane

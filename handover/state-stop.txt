@@ -1,6 +1,39 @@
 STATE OF THE TRACK "STOP" (3a-lanes, shared stop), 2026-12-31. Branch wip/stop, newest notes are below under NEWS and in handover/stop/lemmas.txt
 Read before: 3a-lanes.txt (the design at its end). All paths are relative to the root of the repo.
 
+NEWS 2026-12-31, 15:30 (what stands below under NEWS is older)
+ WORDS: "product" = tests/lanes.ts unchanged, with compile_group.bend in the place of tests/compile.bend: small module first, lane module when the driver has it. "Lane machine first" = the same with
+ one line changed by hand (Wait.shader is Group.shader): a second run, NOT the gate. All reports up to 15:00 today that say "gate 31 of 31" (e9cc8574, 45221530, 2d30bc6c, 26f1fe67, 5990bb6d) mean the second.
+ PRODUCT, seed 7, llvmpipe, warm driver cache: 2d30bc6c, d5fb29a4 (PR head), 385d4080: the same 9 FAIL lines, table below. cfc3a0b5 had one more: keep depth 13, 177 pages, 51,230 dispatches.
+ With today's one-lane module as tests/compile.bend has it: 12 lines (2d30bc6c and d5fb29a4): the 9, keep at 177 pages (22,472, limit 7547), and two of getStopFailures ("collections of work even",
+ "more stops of work even"): NaN, as a program for one lane never offers and the host then says null for both numbers. main (44b0df73) has no tests/lanes.ts.
+ COMMITS AFTER 26f1fe67 (each repairs a fault that was seen in a run unless it says otherwise)
+  5990bb6d hoist's memory: one checkpoint in a turn. Three faults until 385d4080: keep at 177 pages (a stop counted the cells before the checkpoint too), the last stop of a turn ran out of memory, and
+           Rt.major lost cells when only the young part moves (found by lanesmajor, computed). Do not join 5990bb6d to cfc3a0b5
+  5bde6ebf lanes that come and go made one stop after the other (bitonic12, --rounds 1000:4,500:1 did not end). Older than the checkpoint
+  cfc3a0b5 Rt.major; the echo of a lane that was away for an odd number of dispatches wrote the bank that is read (found by lanesorder); the flag of a lane that leaves had the same gap (by reading)
+  385d4080 the two memory faults. The code that the lanes tracks prove against
+  3de775fe the lane machine learns the forks on the stack when it comes (Learn); no pieces from epoch 2^32 - 8 on; one lane when a function has more than 256 values (n is at most 104 in the 24 programs
+           of src/Compiler/bench/progs and tests/progs, 98 in those of Targets/shared/tests/progs)
+  820b205e a lane that stops for a wrong number of words (status 6) has failed (found by turnsend)
+ CHECKED at 385d4080: book 111,251 of 111,251; random limits seeds 801 (small nurseries), 802, 803 (product): 7116 runs, 0 bad; forced way back 252 runs, 0 bad (25 parked, 32 in a stop, 57 with offers);
+  state_cases.sh 80 runs, 0 bad. At 3de775fe: random limits 911 (HOSTBIN=spvwait: the module comes at dispatch 7) 858 runs, 912 (product) 2435 runs, 0 bad.
+ COMPILE STEPS, both modules, main line / 2d30bc6c / before the repairs of cfc3a0b5: count 1120.3 / 1005.6 / 1028.2 M; bitonic 1613 / 1493.6 / 1513.3 M; arrays - / 1613.9 / 1487.2 M. Not measured on the head
+FOR THE OWNER: THE 9 LINES (product, llvmpipe). Limits are as they were. work, size 883, --turns 2000; one lane alone needs about 947
+  case, lanes          limit   385d4080   module at dispatch 7 (host waits)
+  even, 8              290     600        139
+  even, 32             113     629        54
+  chain, 8             518     949        163
+  chain, 32            340     949        163
+  argument, 8          290     910        not measured on 8 lanes; 54 on 32
+  constructor, 8       289     651        not measured on 8 lanes; 54 on 32
+  pair, 8              289     747        not measured on 8 lanes; 54 on 32
+  four, 8              302     864        not measured on 8 lanes; 156 on 32
+  even, no option      lanes   one lane   161 dispatches (it got lanes)
+  The counts of 385d4080 change from run to run by hundreds: they say when the module came. CAUSE, shown with a host that prints it: the lane module is asked for at dispatch 8, llvmpipe has it 200 to 400 ms
+  later, also with a warm cache, and these runs end after 250 to 500 ms. With a wait of at most 500 ms in the host (tried in a copy, not taken) runs without options take 430 to 830 ms, not about 200.
+  A real driver was not measured: there is none here.
+
 (a) THE LANE MODULE ON LLVMPIPE (Linux, 4 cores, shared machine)
  The compiler of tests/compile_group.bend builds in about 25 s (loaded machine), 16.8 MB. The solver was not run on anything (no source change).
  As it is, it cannot run here: Boot.out asks for 1700 + 63 x 64 = 5,732 pages at once, llvmpipe gives 2,048 for a buffer. So all runs below are a TRIAL VARIANT
@@ -64,9 +97,9 @@ NEWS, newest first (this part rules over the text above)
  TEXT of part R: Machine/proofs/together.bend, Build/proofs/lanes_state.bend (definitions only, not imported by src/main.bend), and handover/stop/lemmas.txt.
  PARKING (8d62eed): the first lane parks its place in shown cells and does other work while it waits (Park.*, Patience 64 dispatches). work8 on 8 lanes: 496 dispatches.
  FAULT in 8d62eed, repaired in bb61973e: after a lane was cancelled in a collection, At.copy and the registers of the first lane stayed as they were. Clean starts them again. Do not join 8d62eed.
- e9cc8574: 111,199 of 111,199 in the book; gate 31 of 31 parts, 0 failures (seed 7). Lane module 102,275 words: Tops marks that the entries changed, Top.late works it out once at the end of the turn.
+ e9cc8574: 111,199 of 111,199 in the book; lane machine first: 31 of 31 parts, 0 failures (seed 7); the product form was not gated. Lane module 102,275 words: Tops marks that the entries changed, Top.late works it out once at the end of the turn.
  DO NOT JOIN e9cc8574 or 85b1ec9a: the parked first lane could come back with Fail set, and then left its jumps out (handover/stop/fail_case.sh shows it: 2 of 2 wrong there, right before and after).
- 85b1ec9a: Code.is_short in Build/group.bend: a call with a number below 64 that stands in the program makes no fork. count 1005.6 M steps (main line 1120.3), deep 1013.3 M. Gate 0 failures.
+ 85b1ec9a: Code.is_short in Build/group.bend: a call with a number below 64 that stands in the program makes no fork. count 1005.6 M steps (main line 1120.3), deep 1013.3 M. Lane machine first: 0 failures; the product form was not gated.
  FOR THE OWNER: a program whose only forks are calls with a small constant number gets no lanes.
  LESSON: a smaller module can cost MORE compile steps, as the collections of the compiler come at another moment (1274 M to 1341 M). Bool.pick works out both sides: never recurse in it.
  COLD START: with an empty driver cache llvmpipe builds the lane module at its first dispatch, over the 1.5 s of the host: exit 1. The host is not ours; the supervisor knows.
