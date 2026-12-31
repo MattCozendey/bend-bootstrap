@@ -24,6 +24,7 @@ import ../pays.bend as Py
 import ./field_spec.bend as S
 import ./slots_table.bend as T
 import ./slots_run.bend as R
+import ./tail_run.bend as Tr
 import ./row_bytes.bend as Rb
 import ./message_fields.bend as Mf
 import ./said_base.bend as Sb
@@ -49,10 +50,24 @@ def off.does(+pays: Py.Pays, +d: Nat, +n: Nat, +ws: T.Mem(), +k: Nt.Wd, +f: Nt.F
       +s = {R.St(Oo.Mem(pays, m, r, d), Oo.Regs(pays, r, d), g) : Nt.State}
       Oo.bad.does(pays, Nt.Ins.goto{Rt.L(n), Op.Args(n)}, m, r, g, end, pg, low, ls, q, fs, Off(pays, d, n, ws, f, m, r, g, q, fs), d, dist, sums, (ws, (Nt.Wd.hdr{2n+n, f}, (Op.args.exp(ws, n, s, ls, ew, gs), (Os.loc.exp(s, ls, n, Nt.Wd.hdr{2n+n, f}, ia), {==})))))
 
+# the way ends as that of the rest does
+def off.ends(+pays: Py.Pays, +d: Nat, +n: Nat, +ws: T.Mem(), +k: Nt.Wd, +f: Nt.Fn, +name: Nt.Wd, +mask: Nt.Wd, +h: Nt.Fn, +ls: T.Mem(), has: Op.Call.has(Op.Call{ws, k, f, name, mask, h}, n, ls), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +low: Gc.Le(39n, end), +q: Nat, +fs: R.Funs(), +dist: Oo.Dist(pays, m, d), +sums: Oo.Sums(pays, Gc.Regs.hp(r))) ->
+  Tr.Ends(Op.Off(pays, n), q, ls, R.St(m, r, g), fs, Off(pays, d, n, ws, f, m, r, g, q, fs), off.does(pays, d, n, ws, k, f, name, mask, h, ls, has, m, r, g, end, pg, low, q, fs, dist, sums), Nt.Wd.hdr{2n+n, f}, ws, R.St(Oo.Mem(pays, m, r, d), Oo.Regs(pays, r, d), g)):
+  match has:
+    case Tuple{+ew, Tuple{+gs, Tuple{_, Tuple{+ia, _}}}}:
+      +s = {R.St(Oo.Mem(pays, m, r, d), Oo.Regs(pays, r, d), g) : Nt.State}
+      Oo.bad.ends(pays, Nt.Ins.goto{Rt.L(n), Op.Args(n)}, m, r, g, end, pg, low, ls, q, fs, Off(pays, d, n, ws, f, m, r, g, q, fs), d, dist, sums, (ws, (Nt.Wd.hdr{2n+n, f}, (Op.args.exp(ws, n, s, ls, ew, gs), (Os.loc.exp(s, ls, n, Nt.Wd.hdr{2n+n, f}, ia), {==})))),
+        Nt.Wd.hdr{2n+n, f}, ws, s, ({==}, ({==}, {==})))
+
 # LEMMA: the writer gave none
 def none.does(+b: Nat, +pays: Py.Pays, +d: Nat, +n: Nat, +ws: T.Mem(), +k: Nt.Wd, +f: Nt.Fn, +name: Nt.Wd, +mask: Nt.Wd, +h: Nt.Fn, +ls: T.Mem(), +has: Op.Call.has(Op.Call{ws, k, f, name, mask, h}, n, ls), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +low: Gc.Le(39n, end), +q: Nat, +fs: R.Funs(),
   +ie: Of.Is(ls, 9n+n, Nt.Wd.none{}), +dist: Oo.Dist(pays, m, d), +sums: Oo.Sums(pays, Gc.Regs.hp(r))) -> Do.Does(Op.After(b, pays, n), q, ls, R.St(m, r, g), fs, Off(pays, d, n, ws, f, m, r, g, q, fs)):
   Inl{(Ao.test.at(Nt.Test.none{}, Nt.Wds.get(ls, 9n+n), Some{Nt.Wd.none{}}, Nt.Wd.none{}, Nt.Wd.none{}, Some{True{}}, ie, {==}, {==}), off.does(pays, d, n, ws, k, f, name, mask, h, ls, has, m, r, g, end, pg, low, q, fs, dist, sums))}
+
+# the way ends as that of the rest does
+def none.ends(+b: Nat, +pays: Py.Pays, +d: Nat, +n: Nat, +ws: T.Mem(), +k: Nt.Wd, +f: Nt.Fn, +name: Nt.Wd, +mask: Nt.Wd, +h: Nt.Fn, +ls: T.Mem(), +has: Op.Call.has(Op.Call{ws, k, f, name, mask, h}, n, ls), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +low: Gc.Le(39n, end), +q: Nat, +fs: R.Funs(), +ie: Of.Is(ls, 9n+n, Nt.Wd.none{}), +dist: Oo.Dist(pays, m, d), +sums: Oo.Sums(pays, Gc.Regs.hp(r))) ->
+  Tr.Ends(Op.After(b, pays, n), q, ls, R.St(m, r, g), fs, Off(pays, d, n, ws, f, m, r, g, q, fs), none.does(b, pays, d, n, ws, k, f, name, mask, h, ls, has, m, r, g, end, pg, low, q, fs, ie, dist, sums), Nt.Wd.hdr{2n+n, f}, ws, R.St(Oo.Mem(pays, m, r, d), Oo.Regs(pays, r, d), g)):
+  off.ends(pays, d, n, ws, k, f, name, mask, h, ls, has, m, r, g, end, pg, low, q, fs, dist, sums)
 
 # the state after the message
 def Out(+m: T.Mem(), +p: Nat, +bs: S.Bytes(), +k: Nat, +t: Nat, +w: Nt.Wd, +r: Gc.Regs, +g: Hp.Eng, +j: Nat, +a: Nat, +c: Nat, +xs: T.Slots()) -> Nt.State:

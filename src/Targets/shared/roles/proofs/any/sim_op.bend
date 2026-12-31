@@ -28,36 +28,36 @@ import ./sim_test.bend as St9
 import ../../../../../Compiler/Select/proofs/sim_op.bend as Own9
 import ../closed.bend as Cl
 
-def with.op(+gs: Cl.Funs(), +x: Ss.Fix, -y: Nat, -k: Nat, -n: Nat, +s: Fl.State, +l: Ph.Inner(s), -m: Maybe<&2, Fl.Val>, -b: Bool, -f: Fl.Val -> Fl.Step, -r: Nt.Res, o: Own9.Has(Ss.Fix.bs(x), s, m, b, f),
-  go: @+v: Fl.Val -> {m == Some{v} : Maybe<&2, Fl.Val>} -> Ss.T(b) -> Ss9.Ends(gs, x, y, k, n, f(v), r)) -> Ss9.Ends(gs, x, y, k, n, Fl.Step.next{s}, r):
+def with.op(+gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, -y: Nat, -k: Nat, -n: Nat, +s: Fl.State, +l: Ph.Inner(s), -m: Maybe<&2, Fl.Val>, -b: Bool, -f: Fl.Val -> Fl.Step, -r: Nt.Res, o: Own9.Has(Ss.Fix.bs(x), s, m, b, f),
+  go: @+v: Fl.Val -> {m == Some{v} : Maybe<&2, Fl.Val>} -> Ss.T(b) -> Ss9.Ends(gs, h0, x, y, k, n, f(v), r)) -> Ss9.Ends(gs, h0, x, y, k, n, Fl.Step.next{s}, r):
   match o:
     case Inl{e}:
-      Sn9.ends.wrong(gs, x, y, k, n, s, r, e)
+      Sn9.ends.wrong(gs, h0, x, y, k, n, s, r, e)
     case Inr{Tuple{+v, Tuple{+ev, Tuple{fine, es}}}}:
-      Sn9.ends.go(gs, x, y, k, n, s, l, f(v), r, r, es, {==}, go(v, ev, fine))
+      Sn9.ends.go(gs, h0, x, y, k, n, s, l, f(v), r, r, es, {==}, go(v, ev, fine))
 
 def step.op(+gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +pt: Sp.Pt, +o: Fl.Op, +d: Fl.Code,
   go: @+v: Fl.Val -> {Fl.Op.run(o, Sp.Pt.e(pt)) == Some{v} : Maybe<&2, Fl.Val>} -> Ss.T(Fl.Op.is_fine(o, Sp.Pt.e(pt))) ->
     Sn9.Pt.goal(gs, x, n, d, pt, v, Sl.Op.ins(o, Sp.Pt.env(pt), Sp.Pt.n(pt), Sn.Pt.bind(pt, d)))) ->
-  Ss9.Ends(gs, x, Sn.Code.steps(x), 1n, n, Sn.Pt.step(pt, Fl.Code.op{o, d}),
+  Ss9.Ends(gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, n, Sn.Pt.step(pt, Fl.Code.op{o, d}),
     Sn9.Pt.run(gs, x, pt, n, Sn.Gen.code(Sl.Gen.with(Sl.Code.gen(d, Sl.Env.snoc(Sp.Pt.env(pt), Sp.Pt.loc(pt)), Sp.Pt.k(pt), 1n+Sp.Pt.n(pt)), Fl.Op.room(o), i => Sl.Op.ins(o, Sp.Pt.env(pt), Sp.Pt.n(pt), i))))):
   +s = {Fl.State{Fl.Code.op{o, d}, Sp.Pt.e(pt), Sp.Pt.fs(pt)} : Fl.State}
-  St9.ends.with(gs, x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(d, Sl.Env.snoc(Sp.Pt.env(pt), Sp.Pt.loc(pt)), Sp.Pt.k(pt), 1n+Sp.Pt.n(pt)), Fl.Op.room(o),
+  St9.ends.with(gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(d, Sl.Env.snoc(Sp.Pt.env(pt), Sp.Pt.loc(pt)), Sp.Pt.k(pt), 1n+Sp.Pt.n(pt)), Fl.Op.room(o),
     i => Sl.Op.ins(o, Sp.Pt.env(pt), Sp.Pt.n(pt), i), Sp.Pt.ls(pt), Sp.Pt.state(pt), gs,
-    with.op(gs, x, Sn.Code.steps(x), 1n, n, s, {==}, Fl.Op.run(o, Sp.Pt.e(pt)), Fl.Op.is_fine(o, Sp.Pt.e(pt)), v => Sn.Pt.next(pt, d, v),
+    with.op(gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, n, s, {==}, Fl.Op.run(o, Sp.Pt.e(pt)), Fl.Op.is_fine(o, Sp.Pt.e(pt)), v => Sn.Pt.next(pt, d, v),
       Sn9.Pt.run(gs, x, pt, n, Sl.Op.ins(o, Sp.Pt.env(pt), Sp.Pt.n(pt), Sn.Pt.bind(pt, d))),
       Own9.has.step(Fl.Op.run(o, Sp.Pt.e(pt)), Fl.Op.is_fine(o, Sp.Pt.e(pt)), Ss.Fix.bs(x), s, v => Sn.Pt.next(pt, d, v), {==}, {==}), go))
 
 def cell.point(+gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +d: Fl.Code, +a: Nat, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(a, room)), +v: Fl.Val, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +tree: {Gc.Tree.cell{t, Nt.Cell.is_data(t, ws), zs} == Re.Tree.of(v) : Gc.Tree},
   +len: {Nv.Wds.length(ws) == a : Nat}, good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), ih: Sn9.Continue(gs, x, n, d, room),
   +w: Nt.Wd, +i: Ss.Here, live: Ss.Here.live(x, i), after: Ss.Here.after(Nv.Wds.length(ws), Sp.Pt.h(pt), i), +holds: Ss.Here.holds(i, Gc.Tree.cell{t, Nt.Cell.is_data(t, ws), zs}, w)) ->
-  Ss9.Ends(gs, x, Sn.Code.steps(x), 1n, n, Sn.Pt.next(pt, d, v), Nt.Ins.run(n, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), w), Ss.Here.state(i), gs)):
+  Ss9.Ends(gs, i, x, Sn.Code.steps(x), 1n, n, Sn.Pt.next(pt, d, v), Nt.Ins.run(n, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), w), Ss.Here.state(i), gs)):
   Sa9.bind.point(gs, x, n, d, a, room, pt, at, v, i, live, (%len : Ss.Here.after(_, Sp.Pt.h(pt), i); after), w, (%tree : Ss.Here.holds(i, _, w); holds), good, ih)
 
 def cell.op(+gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +d: Fl.Code, +a: Nat, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(a, room)), +v: Fl.Val, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree,
   exps: {Nt.State.exps(Sp.Pt.state(pt), es, Sp.Pt.ls(pt)) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, +all: Ss.Here.all(Sp.Pt.h(pt), zs, ws), +shape: Hp.Cell.shape(t, ws), +tree: {Gc.Tree.cell{t, Nt.Cell.is_data(t, ws), zs} == Re.Tree.of(v) : Gc.Tree},
   +len: {Nv.Wds.length(ws) == a : Nat}, good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), ih: Sn9.Continue(gs, x, n, d, room)) -> Sn9.Pt.goal(gs, x, n, d, pt, v, Nt.Ins.cell{t, es, Sn.Pt.bind(pt, d)}):
-  Sa9.cell.use(gs, x, Sn.Code.steps(x), 1n, n, Sn.Pt.next(pt, d, v), t, es, Sn.Pt.bind(pt, d), Sp.Pt.ls(pt), Sp.Pt.h(pt), gs, ws, zs, exps,
+  Sa9.cell.use(gs, x, fine, Sn.Code.steps(x), 1n, n, Sn.Pt.next(pt, d, v), t, es, Sn.Pt.bind(pt, d), Sp.Pt.ls(pt), Sp.Pt.h(pt), Sa.at.live(x, Nat.add(a, room), pt, at), gs, ws, zs, exps,
     Sh.cell(x, fine, Sp.Pt.h(pt), Sa.at.live(x, Nat.add(a, room), pt, at), t, ws, zs, all, shape, (%Equal.sym(Nat, Nv.Wds.length(ws), a, len) : Ss.Here.room(Sp.Pt.h(pt), _); Sa.at.room(x, a, room, pt, at, (%len : Ss.T(Nat.is_lt(0n, _)); Sh.shape.some(t, ws, shape))))),
     +w => +i => +live => +after => +holds => cell.point(gs, x, n, d, a, room, pt, at, v, t, ws, zs, tree, len, good, ih, w, i, live, after, holds))
 
@@ -108,7 +108,7 @@ def fun.go(+gs: Cl.Funs(), as: List<&2, Fl.Atom>, +x: Ss.Fix, +fine: Ss.Fix.fine
   match as:
     case Nil{}:
       %K.some.inj(Fl.Val, Fl.Val.nil{}, vs, ev) : Sn9.Pt.goal(gs, x, n, d, pt, Fl.Val.fun{f, _}, Sl.Hold.cell(Sp.Pt.exps(pt, Nil{}), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Sn.Pt.bind(pt, d)))
-      St9.ends.same(gs, x, Sn.Code.steps(x), 1n, n, Sn.Pt.next(pt, d, Fl.Val.fun{f, Fl.Val.nil{}}), Sn9.Pt.run(gs, x, pt, n, Sl.Hold.cell(Sp.Pt.exps(pt, Nil{}), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Sn.Pt.bind(pt, d))), Nt.Ins.run(n, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), Nt.Wd.fun{f}), Sp.Pt.state(pt), gs), Sr.run.let(n, Nt.Exp.imm{Nt.Wd.fun{f}}, Sn.Pt.bind(pt, d), Sp.Pt.ls(pt), Sp.Pt.state(pt), gs, Nt.Wd.fun{f}, Se.exp.imm(Sp.Pt.h(pt), Nt.Wd.fun{f}, Sp.Pt.ls(pt))),
+      St9.ends.same(gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, n, Sn.Pt.next(pt, d, Fl.Val.fun{f, Fl.Val.nil{}}), Sn9.Pt.run(gs, x, pt, n, Sl.Hold.cell(Sp.Pt.exps(pt, Nil{}), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Sn.Pt.bind(pt, d))), Nt.Ins.run(n, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), Nt.Wd.fun{f}), Sp.Pt.state(pt), gs), Sr.run.let(n, Nt.Exp.imm{Nt.Wd.fun{f}}, Sn.Pt.bind(pt, d), Sp.Pt.ls(pt), Sp.Pt.state(pt), gs, Nt.Wd.fun{f}, Se.exp.imm(Sp.Pt.h(pt), Nt.Wd.fun{f}, Sp.Pt.ls(pt))),
         Sa9.bind.point(gs, x, n, d, 1n, room, pt, at, Fl.Val.fun{f, Fl.Val.nil{}}, Sp.Pt.h(pt), Sa.at.live(x, Nat.add(1n, room), pt, at), Own9.after.same(1n, Sp.Pt.h(pt)), Nt.Wd.fun{f}, Sp.leaf.here(Sp.Pt.h(pt), Nt.Wd.fun{f}, {==}), {==}, ih))
     case Con{+a, +rest}:
       fun.pair(gs, x, fine, n, f, a, rest, d, room, pt, at, vs, ev, H.hold.con(a, rest, 1n, fits), ih)
@@ -147,7 +147,7 @@ def exp.go(+gs: Cl.Funs(), as: List<&2, Fl.Atom>, +x: Ss.Fix, +fine: Ss.Fix.fine
   match as:
     case Nil{}:
       %K.some.inj(Fl.Val, Fl.Val.nil{}, vs, ev) : Sn9.Pt.goal(gs, x, n, d, pt, Fl.Val.exp{f, _}, Sl.Hold.cell(Sp.Pt.exps(pt, Nil{}), Nt.Wd.exp{f}, Nt.Cell.exp{}, f, Sn.Pt.bind(pt, d)))
-      St9.ends.same(gs, x, Sn.Code.steps(x), 1n, n, Sn.Pt.next(pt, d, Fl.Val.exp{f, Fl.Val.nil{}}), Sn9.Pt.run(gs, x, pt, n, Sl.Hold.cell(Sp.Pt.exps(pt, Nil{}), Nt.Wd.exp{f}, Nt.Cell.exp{}, f, Sn.Pt.bind(pt, d))), Nt.Ins.run(n, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), Nt.Wd.exp{f}), Sp.Pt.state(pt), gs), Sr.run.let(n, Nt.Exp.imm{Nt.Wd.exp{f}}, Sn.Pt.bind(pt, d), Sp.Pt.ls(pt), Sp.Pt.state(pt), gs, Nt.Wd.exp{f}, Se.exp.imm(Sp.Pt.h(pt), Nt.Wd.exp{f}, Sp.Pt.ls(pt))),
+      St9.ends.same(gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, n, Sn.Pt.next(pt, d, Fl.Val.exp{f, Fl.Val.nil{}}), Sn9.Pt.run(gs, x, pt, n, Sl.Hold.cell(Sp.Pt.exps(pt, Nil{}), Nt.Wd.exp{f}, Nt.Cell.exp{}, f, Sn.Pt.bind(pt, d))), Nt.Ins.run(n, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), Nt.Wd.exp{f}), Sp.Pt.state(pt), gs), Sr.run.let(n, Nt.Exp.imm{Nt.Wd.exp{f}}, Sn.Pt.bind(pt, d), Sp.Pt.ls(pt), Sp.Pt.state(pt), gs, Nt.Wd.exp{f}, Se.exp.imm(Sp.Pt.h(pt), Nt.Wd.exp{f}, Sp.Pt.ls(pt))),
         Sa9.bind.point(gs, x, n, d, 1n, room, pt, at, Fl.Val.exp{f, Fl.Val.nil{}}, Sp.Pt.h(pt), Sa.at.live(x, Nat.add(1n, room), pt, at), Own9.after.same(1n, Sp.Pt.h(pt)), Nt.Wd.exp{f}, Sp.leaf.here(Sp.Pt.h(pt), Nt.Wd.exp{f}, {==}), {==}, ih))
     case Con{+a, +rest}:
       exp.pair(gs, x, fine, n, f, a, rest, d, room, pt, at, vs, ev, H.hold.con(a, rest, 1n, fits), ih)
@@ -165,25 +165,25 @@ def sim.exp(+gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +f: Nt.F
 
 def frame.point(+gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +d: Fl.Code, +a: Nat, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(a, room)), +f: Nt.Fn, +vs: Fl.Val, good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), ih: Sn9.Continue(gs, x, n, d, room),
   +w: Nt.Wd, +i: Ss.Here, live: Ss.Here.live(x, i), after: Ss.Here.after(a, Sp.Pt.h(pt), i), +holds: Ss.Here.holds(i, Re.Frames.tree(Con{Fl.Frame{f, vs}, Sp.Pt.fs(pt)}), w)) ->
-  Ss9.Ends(gs, x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Sp.Pt.e(pt), Con{Fl.Frame{f, vs}, Sp.Pt.fs(pt)}}}, Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(d, Sp.Pt.env(pt), Sp.Pt.loc(pt), 1n+Sp.Pt.n(pt))), Nt.Wds.snoc(Sp.Pt.ls(pt), w), Ss.Here.state(i), gs)):
+  Ss9.Ends(gs, i, x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Sp.Pt.e(pt), Con{Fl.Frame{f, vs}, Sp.Pt.fs(pt)}}}, Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(d, Sp.Pt.env(pt), Sp.Pt.loc(pt), 1n+Sp.Pt.n(pt))), Nt.Wds.snoc(Sp.Pt.ls(pt), w), Ss.Here.state(i), gs)):
   +p1 = Sp.Pt.local(pt, w, i)
   ih(Sp.Pt.frame(p1, Sp.Pt.loc(pt), Fl.Frame{f, vs}), Sp.at.frame(x, room, p1, Sp.at.local(x, a, room, pt, at, w, i, live, after), Sp.Pt.loc(pt), f, vs, Sp.at.last(x, Nat.add(a, room), pt, at, w, i, Re.Frames.tree(Con{Fl.Frame{f, vs}, Sp.Pt.fs(pt)}), holds), good))
 
 def push.made(+gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +d: Fl.Code, +a: Nat, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(a, room)), +f: Nt.Fn, +vs: Fl.Val, good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), ih: Sn9.Continue(gs, x, n, d, room), +ws: List<&2, Nt.Wd>, +zs: Gc.Tree,
   tree: {Gc.Tree.cell{Nt.Cell.frame{}, Nt.Cell.is_data(Nt.Cell.frame{}, ws), zs} == Re.Frames.tree(Con{Fl.Frame{f, vs}, Sp.Pt.fs(pt)}) : Gc.Tree}, len: {Nv.Wds.length(ws) == a : Nat},
   +w: Nt.Wd, +i: Ss.Here, live: Ss.Here.live(x, i), after: Ss.Here.after(Nv.Wds.length(ws), Sp.Pt.h(pt), i), holds: Ss.Here.holds(i, Gc.Tree.cell{Nt.Cell.frame{}, Nt.Cell.is_data(Nt.Cell.frame{}, ws), zs}, w)) ->
-  Ss9.Ends(gs, x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Sp.Pt.e(pt), Con{Fl.Frame{f, vs}, Sp.Pt.fs(pt)}}}, Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(d, Sp.Pt.env(pt), Sp.Pt.loc(pt), 1n+Sp.Pt.n(pt))), Nt.Wds.snoc(Sp.Pt.ls(pt), w), Ss.Here.state(i), gs)):
+  Ss9.Ends(gs, i, x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Sp.Pt.e(pt), Con{Fl.Frame{f, vs}, Sp.Pt.fs(pt)}}}, Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(d, Sp.Pt.env(pt), Sp.Pt.loc(pt), 1n+Sp.Pt.n(pt))), Nt.Wds.snoc(Sp.Pt.ls(pt), w), Ss.Here.state(i), gs)):
   frame.point(gs, x, n, d, a, room, pt, at, f, vs, good, ih, w, i, live, (%len : Ss.Here.after(_, Sp.Pt.h(pt), i); after), (%tree : Ss.Here.holds(i, _, w); holds))
 
 def push.go(+gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +f: Nt.Fn, +as: List<&2, Fl.Atom>, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(Nat.add(2n, List.length(&2, Fl.Atom, as)), room)), +vs: Fl.Val, +lv: {Fl.Val.length(vs) == List.length(&2, Fl.Atom, as) : Nat}, high: Gc.Le(Nat.add(2n, List.length(&2, Fl.Atom, as)), Nt.Cell.limit()),
-  w1: Sa.Atoms.word(pt, as, vs), w2: Se.Evals(Sp.Pt.k(pt), Re.Frames.tree(Sp.Pt.fs(pt)), Sp.Pt.ls(pt), Sp.Pt.h(pt)), ih: Sn9.Continue(gs, x, n, d, room)) -> Ss9.Ends(gs, x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Sp.Pt.e(pt), Con{Fl.Frame{f, vs}, Sp.Pt.fs(pt)}}}, Sn9.Pt.run(gs, x, pt, n, Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Con{Sp.Pt.k(pt), Sp.Pt.exps(pt, as)}}, Sn.Gen.code(Sl.Code.gen(d, Sp.Pt.env(pt), Sp.Pt.loc(pt), 1n+Sp.Pt.n(pt)))})):
+  w1: Sa.Atoms.word(pt, as, vs), w2: Se.Evals(Sp.Pt.k(pt), Re.Frames.tree(Sp.Pt.fs(pt)), Sp.Pt.ls(pt), Sp.Pt.h(pt)), ih: Sn9.Continue(gs, x, n, d, room)) -> Ss9.Ends(gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Sp.Pt.e(pt), Con{Fl.Frame{f, vs}, Sp.Pt.fs(pt)}}}, Sn9.Pt.run(gs, x, pt, n, Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Con{Sp.Pt.k(pt), Sp.Pt.exps(pt, as)}}, Sn.Gen.code(Sl.Code.gen(d, Sp.Pt.env(pt), Sp.Pt.loc(pt), 1n+Sp.Pt.n(pt)))})):
   match w1 w2:
     case Tuple{+good, Tuple{+ws, Tuple{g, +all}}} Tuple{+wk, Tuple{gk, hk}}:
       +lw = Equal.trans(Nat, Nv.Wds.length(ws), Fl.Val.length(vs), List.length(&2, Fl.Atom, as), Sa.all.length(Sp.Pt.h(pt), vs, ws, good, all), lv)
       +ys = {Con{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}, Con{wk, ws}} : List<&2, Nt.Wd>}
       +zs = {Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Gc.Tree.con{Re.Frames.tree(Sp.Pt.fs(pt)), Re.Val.tree(vs, True{})}} : Gc.Tree}
       +len = {Equal.cong(Nat, Nat, x => 2n+x, Nv.Wds.length(ws), List.length(&2, Fl.Atom, as), lw) : {Nv.Wds.length(ys) == Nat.add(2n, List.length(&2, Fl.Atom, as)) : Nat}}
-      Sa9.cell.use(gs, x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Sp.Pt.e(pt), Con{Fl.Frame{f, vs}, Sp.Pt.fs(pt)}}}, Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Con{Sp.Pt.k(pt), Sp.Pt.exps(pt, as)}}, Sn.Gen.code(Sl.Code.gen(d, Sp.Pt.env(pt), Sp.Pt.loc(pt), 1n+Sp.Pt.n(pt))), Sp.Pt.ls(pt), Sp.Pt.h(pt), gs, ys, zs,
+      Sa9.cell.use(gs, x, fine, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Sp.Pt.e(pt), Con{Fl.Frame{f, vs}, Sp.Pt.fs(pt)}}}, Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Con{Sp.Pt.k(pt), Sp.Pt.exps(pt, as)}}, Sn.Gen.code(Sl.Code.gen(d, Sp.Pt.env(pt), Sp.Pt.loc(pt), 1n+Sp.Pt.n(pt))), Sp.Pt.ls(pt), Sp.Pt.h(pt), Sa.at.live(x, Nat.add(Nat.add(2n, List.length(&2, Fl.Atom, as)), room), pt, at), gs, ys, zs,
         Sc.exps.con(Sp.Pt.h(pt), Nt.Exp.imm{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Con{Sp.Pt.k(pt), Sp.Pt.exps(pt, as)}, Sp.Pt.ls(pt), Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}, Con{wk, ws}, Se.exp.imm(Sp.Pt.h(pt), Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}, Sp.Pt.ls(pt)), Sc.exps.con(Sp.Pt.h(pt), Sp.Pt.k(pt), Sp.Pt.exps(pt, as), Sp.Pt.ls(pt), wk, ws, gk, g)),
         Sh.cell(x, fine, Sp.Pt.h(pt), Sa.at.live(x, Nat.add(Nat.add(2n, List.length(&2, Fl.Atom, as)), room), pt, at), Nt.Cell.frame{}, ys, zs,
           Sa.all.con(Sp.Pt.h(pt), Gc.Tree.leaf{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Gc.Tree.con{Re.Frames.tree(Sp.Pt.fs(pt)), Re.Val.tree(vs, True{})}, Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}, Con{wk, ws}, Sp.leaf.here(Sp.Pt.h(pt), Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}, {==}), Sa.all.con(Sp.Pt.h(pt), Re.Frames.tree(Sp.Pt.fs(pt)), Re.Val.tree(vs, True{}), wk, ws, hk, all)),
@@ -193,13 +193,13 @@ def push.go(+gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +f: Nt.F
           Own9.frames.eq(Nat.add(2n, List.length(&2, Fl.Atom, as)), f, vs, Sp.Pt.fs(pt), Equal.cong(Nat, Nat, x => 2n+x, List.length(&2, Fl.Atom, as), Fl.Val.length(vs), Equal.sym(Nat, Fl.Val.length(vs), List.length(&2, Fl.Atom, as), lv))), len, w, i, live, after, holds))
 
 def push.op(+gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +f: Nt.Fn, +as: List<&2, Fl.Atom>, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(Nat.add(2n, List.length(&2, Fl.Atom, as)), room)), +vs: Fl.Val, +ev: {Fl.Atom.vals(Sp.Pt.e(pt), as) == Some{vs} : Maybe<&2, Fl.Val>},
-  p: K.P2(Vd.T(Fl.Atoms.fit(as)), Gc.Le(Nat.add(2n, List.length(&2, Fl.Atom, as)), Nt.Cell.limit())), ih: Sn9.Continue(gs, x, n, d, room)) -> Ss9.Ends(gs, x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Sp.Pt.e(pt), Con{Fl.Frame{f, vs}, Sp.Pt.fs(pt)}}}, Sn9.Pt.run(gs, x, pt, n, Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Con{Sp.Pt.k(pt), Sp.Pt.exps(pt, as)}}, Sn.Gen.code(Sl.Code.gen(d, Sp.Pt.env(pt), Sp.Pt.loc(pt), 1n+Sp.Pt.n(pt)))})):
+  p: K.P2(Vd.T(Fl.Atoms.fit(as)), Gc.Le(Nat.add(2n, List.length(&2, Fl.Atom, as)), Nt.Cell.limit())), ih: Sn9.Continue(gs, x, n, d, room)) -> Ss9.Ends(gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Sp.Pt.e(pt), Con{Fl.Frame{f, vs}, Sp.Pt.fs(pt)}}}, Sn9.Pt.run(gs, x, pt, n, Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Con{Sp.Pt.k(pt), Sp.Pt.exps(pt, as)}}, Sn.Gen.code(Sl.Code.gen(d, Sp.Pt.env(pt), Sp.Pt.loc(pt), 1n+Sp.Pt.n(pt)))})):
   (fits, high) = p
   push.go(gs, x, fine, n, f, as, d, room, pt, at, vs, Sa.vals.length(as, Sp.Pt.e(pt), vs, ev), high, Sa.atoms.word(as, pt, x, fine, Nat.add(Nat.add(2n, List.length(&2, Fl.Atom, as)), room), at, fits, vs, ev), Sn.frame.word(pt, x, fine, Nat.add(Nat.add(2n, List.length(&2, Fl.Atom, as)), room), at), ih)
 
 def sim.push(+gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +f: Nt.Fn, +as: List<&2, Fl.Atom>, +d: Fl.Code, +room: Nat, +p: Sp.Pt, +at: Sp.At(x, p, Nat.add(Nat.add(2n, List.length(&2, Fl.Atom, as)), room)), +fits: Vd.T(Fl.Atoms.hold(as, 2n)), ih: Sn9.Continue(gs, x, n, d, room)) -> Sn9.Sim(gs, x, n, Fl.Code.push{f, as, d}, p):
   +s = {Fl.State{Fl.Code.push{f, as, d}, Sp.Pt.e(p), Sp.Pt.fs(p)} : Fl.State}
-  St9.ends.with(gs, x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(d, Sp.Pt.env(p), Sp.Pt.loc(p), 1n+Sp.Pt.n(p)), Nat.add(2n, List.length(&2, Fl.Atom, as)), i => Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Con{Sp.Pt.k(p), Sp.Pt.exps(p, as)}}, i}, Sp.Pt.ls(p), Sp.Pt.state(p), gs,
-    with.op(gs, x, Sn.Code.steps(x), 1n, n, s, {==}, Fl.Atom.vals(Sp.Pt.e(p), as), True{}, vs => Fl.Step.next{Fl.State{d, Sp.Pt.e(p), Con{Fl.Frame{f, vs}, Sp.Pt.fs(p)}}}, Sn9.Pt.run(gs, x, p, n, Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Con{Sp.Pt.k(p), Sp.Pt.exps(p, as)}}, Sn.Gen.code(Sl.Code.gen(d, Sp.Pt.env(p), Sp.Pt.loc(p), 1n+Sp.Pt.n(p)))}),
+  St9.ends.with(gs, Sp.Pt.h(p), x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(d, Sp.Pt.env(p), Sp.Pt.loc(p), 1n+Sp.Pt.n(p)), Nat.add(2n, List.length(&2, Fl.Atom, as)), i => Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Con{Sp.Pt.k(p), Sp.Pt.exps(p, as)}}, i}, Sp.Pt.ls(p), Sp.Pt.state(p), gs,
+    with.op(gs, Sp.Pt.h(p), x, Sn.Code.steps(x), 1n, n, s, {==}, Fl.Atom.vals(Sp.Pt.e(p), as), True{}, vs => Fl.Step.next{Fl.State{d, Sp.Pt.e(p), Con{Fl.Frame{f, vs}, Sp.Pt.fs(p)}}}, Sn9.Pt.run(gs, x, p, n, Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, as)), f}}, Con{Sp.Pt.k(p), Sp.Pt.exps(p, as)}}, Sn.Gen.code(Sl.Code.gen(d, Sp.Pt.env(p), Sp.Pt.loc(p), 1n+Sp.Pt.n(p)))}),
       Own9.has.step(Fl.Atom.vals(Sp.Pt.e(p), as), True{}, Ss.Fix.bs(x), s, vs => Fl.Step.next{Fl.State{d, Sp.Pt.e(p), Con{Fl.Frame{f, vs}, Sp.Pt.fs(p)}}}, {==}, {==}),
       +vs => +ev => _ => push.op(gs, x, fine, n, f, as, d, room, p, at, vs, ev, Own9.push.high(as, fits), ih)))

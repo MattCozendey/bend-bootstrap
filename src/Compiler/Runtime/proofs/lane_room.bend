@@ -320,7 +320,7 @@ def room.exp(+y: Rt.Layout, +a: Nat, +top: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.m
   {Nt.Wds.cons(Nt.Exp.op.run(Nt.Op.plus{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{top}, Nt.Wd.num{a}), Some{Nt.Wd.num{Rt.Layout.spare(y)}}), Some{Nil{}}) == Some{[Nt.Wd.adr{Rm.Room.arg(y, a, top)}]} : Maybe<&2, List<&2, Nt.Wd>>}:
   +s = Rt.Layout.spare(y)
   Ps.one(Nt.Exp.op.run(Nt.Op.plus{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{top}, Nt.Wd.num{a}), Some{Nt.Wd.num{s}}), Nt.Wd.adr{Rm.Room.arg(y, a, top)},
-    Mv.with(Nt.Op.plus{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{top}, Nt.Wd.num{a}), Nt.Wd.adr{Nat.add(a, top)}, Nt.Wd.num{s}, Some{Nt.Wd.adr{Rm.Room.arg(y, a, top)}}, O.plus(top, a, Rm.room.fit(a, top, end, c, ask, te)),
+    Mv.with(Nt.Op.plus{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{top}, Nt.Wd.num{a}), Nt.Wd.adr{Nat.add(a, top)}, Nt.Wd.num{s}, Some{Nt.Wd.adr{Rm.Room.arg(y, a, top)}}, O.plus(top, a, Rm.room.fit(a, top, end, c, Ft.wide.up(a, ask), te)),
       O.plus(Nat.add(a, top), s, Ft.near(Nat.add(s, Nat.add(a, top)), end, c, Rm.room.sum(s, a, top, end, U32.to_nat(Sp.Ask.most()), se, ask, te)))))
 
 # a room at the end of the old space
@@ -338,7 +338,7 @@ def room.big(+k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +lq
       +f = Ft.near(Nat.add(a, Start(q)), end, c, Rm.room.two(a, Start(q), end, U32.to_nat(Sp.Ask.most()), ask, se))
       (e, (D.fun.run(Room.fun(y), k, [Nt.Wd.adr{r}, Nt.Wd.num{a}], St(m, rg, g, us), fs, R.Res.wide(Rm.Got.res(e), us), found, {==},
           Inl{(test.room(m, rg, g, us, q, r, a, True{}, placed, f, O.lt.yes(Lim(q), Nat.add(a, Start(q)), lt)), ([Nt.Wd.adr{arg}], (Nt.Wd.num{0n}, (St(m, rg1, h, us), (room.exp(y, a, top, end, c, ask, te, sp0), (run,
-            Inr{({==}, (Nt.Wd.adr{top}, ({==}, (Nt.Wd.adr{Nat.add(a, top)}, (O.plus(top, a, Rm.room.fit(a, top, end, c, ask, te)), (Nt.Wd.adr{r}, ({==}, {==})))))))}))))))}),
+            Inr{({==}, (Nt.Wd.adr{top}, ({==}, (Nt.Wd.adr{Nat.add(a, top)}, (O.plus(top, a, Rm.room.fit(a, top, end, c, Ft.wide.up(a, ask), te)), (Nt.Wd.adr{r}, ({==}, {==})))))))}))))))}),
         (wf, (same, (Inr{(apart.big(y, q, a, top, lt, hs, M.le.or(Start(q), top)), (K.le.trans(Old(q), top, Nat.add(a, top), ot, L.le.up(a, top)), ({==}, (fit, (K.le.trans(top, Nat.add(a, top), arg, L.le.up(a, top), L.le.up(Rt.Layout.spare(y), Nat.add(a, top))), le)))))}, (pg2, (Re.engine.later(g, h, gr, ok), (gr, (holds,
           (K.le.refl(Nat.add(a, top)), (Rm.bounds(y, lq, g, a, top, Nat.add(a, top), from, to, top, full, end, end2, next, b, as, up, K.le.refl(Nat.add(a, top))),
             (K.le.trans(Nat.add(Sp.Tree.count(xs), r), top, end2, rn, K.le.trans(top, end, end2, te, up)), ((fit, Inr{K.le.refl(top)}), (K.le.trans(top, end, end2, te, up), dense))))))))))))))

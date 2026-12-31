@@ -15,7 +15,7 @@ PAIR.IS_ROLE: pair_role.bend, def role, gives it from ~ps (St.Parts), ~first (Pp
    the talk after a message that waits   proven   pair_waits.bend heard                     packet
 
 COORDINATOR.IS_EXACT: proofs/top_exact.bend has the text. spirv has it from Facts and Begins of proofs/top_facts.bend, for one F
- Facts (1), Facts (2), Begins           open     needs the parts above for F                                     rolecall
+ Facts (1), Facts (2), Begins           open     There.law (proofs/top_there.bend) and Once.law (proofs/top_once.bend) are proven; next Solo in each state, then runs or Ready     rolecall
  Facts (3), the message                 proven   proofs/top_goes.bend Said.law, from: Solo, main, main runs or Ready, Asks      linkgo
    main runs or Ready                   proven   solo_ready.bend Started.law, from the invariant, Homes, Marks, Looks and G.Asks
    Solo, Marks, Looks in each state     proven for each step of the link (homes_step, marks_step, looks_step); for the pair: in F      rolecall
