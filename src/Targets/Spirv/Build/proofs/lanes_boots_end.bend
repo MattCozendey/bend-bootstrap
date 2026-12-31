@@ -57,6 +57,7 @@ import ./lanes_idle_after.bend as Af
 import ./lanes_boots_opens.bend as Op
 import ./lanes_boots_near.bend as Ne
 import ../../Machine/proofs/cells.bend as C2
+import ./lanes_still.bend as Q2
 import ./lanes_idle_slice.bend as Ls
 import ./lanes_idle_whole.bend as Wh
 import ./lanes_idle_prelude.bend as Pe
@@ -328,3 +329,149 @@ def buffer(+two: Nat, +b: Bool, +r: Old, +vs: Vs(), +bs: Mm.Buffers, +v: Of.Vals
 
 def buffers(+two: Nat, +b: Bool, +r: Old, +vs: Vs(), +bs: Mm.Buffers, +v: Of.Vals, +k: Nat, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +h: Whole(two, b, r, vs, bs, v, k, w, c, zs)) -> K.P2({Mm.Buffers.at(zs, 1) == Mm.Buffers.at(bs, 1) : Maybe<&2, Mm.Buffer>}, K.P2({Mm.Buffers.at(zs, 2) == Mm.Buffers.at(bs, 2) : Maybe<&2, Mm.Buffer>}, {Mm.Buffers.at(zs, 3) == Mm.Buffers.at(bs, 3) : Maybe<&2, Mm.Buffer>})):
   (buffer(two, b, r, vs, bs, v, k, w, c, zs, 1, {==}, {==}, {==}, {==}, h), (buffer(two, b, r, vs, bs, v, k, w, c, zs, 2, {==}, {==}, {==}, {==}, h), buffer(two, b, r, vs, bs, v, k, w, c, zs, 3, {==}, {==}, {==}, {==}, h)))
+
+# Words that no list has
+# ----------------------
+
+# the lists have words of the machine below 16 only, and the word 42, which stays
+def Lows(ps: V.Cells()) -> Bool:
+  match ps:
+    case Nil{}:
+      True{}
+    case Con{V.Cell{0n, +q, _}, rest}:
+      (Nat.is_lt(U32.to_nat(q), 16n) || Nat.is_eq(U32.to_nat(q), 42n)) && Lows(rest)
+    case Con{V.Cell{1n, _, _}, rest}:
+      Lows(rest)
+    case Con{V.Cell{2n+_, _, _}, _}:
+      False{}
+
+def lows(b: Bool, +r: Old) -> {Lows(Old.cells(b, r)) == True{} : Bool}:
+  match b r:
+    case True{} Old{+sp, +lo, +rd, +v0, +v1, +v2, +v3, +v4, +a0, +a1, +a2, +a3, +a4, +q45, +q20, +q21, +q22, +q44, +q103, +q48, +ct, +y0, +w, +wk, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4, +p}:
+      {==}
+    case False{} Old{+sp, +lo, +rd, +v0, +v1, +v2, +v3, +v4, +a0, +a1, +a2, +a3, +a4, +q45, +q20, +q21, +q22, +q44, +q103, +q48, +ct, +y0, +w, +wk, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4, +p}:
+      {==}
+
+def low.not(z: Bool, +q: Nat, +p: Nat, +h: Gc.Le(16n, p), +nold: {Nat.is_eq(p, 42n) == False{} : Bool}, +e: {Nat.is_lt(q, 16n) == z : Bool}, o: {(z || Nat.is_eq(q, 42n)) == True{} : Bool}) -> {Nat.is_eq(p, q) == False{} : Bool}:
+  match z:
+    case True{}:
+      Ne.above(q, p, K.le.trans(1n+q, 16n, p, K.lt.le(q, 16n, e), h))
+    case False{}:
+      %Equal.sym(Nat, q, 42n, K.eq.nat(q, 42n, o)) : {Nat.is_eq(p, _) == False{} : Bool}
+      nold
+
+def nots.low(ps: V.Cells(), +two: Nat, +p: Nat, +h: Gc.Le(16n, p), +g: Gc.Le(1n+p, Sl.Slice.links(two)), +nold: {Nat.is_eq(p, 42n) == False{} : Bool}, +ok: {Lows(ps) == True{} : Bool}) -> Bw.Nots(ps, two, p):
+  match ps:
+    case Nil{}:
+      Unit{}
+    case Con{V.Cell{0n, +q, +x}, +rest}:
+      +a = Nat.is_lt(U32.to_nat(q), 16n) || Nat.is_eq(U32.to_nat(q), 42n)
+      (low.not(Nat.is_lt(U32.to_nat(q), 16n), U32.to_nat(q), p, h, nold, {==}, K.and.l(a, Lows(rest), ok)), nots.low(rest, two, p, h, g, nold, K.and.r(a, Lows(rest), ok)))
+    case Con{V.Cell{1n, +q, +x}, +rest}:
+      +o = Sl.Slice.links(two)
+      (K.lt.ne(p, Nat.add(o, U32.to_nat(q)), K.le.lt(p, Nat.add(o, U32.to_nat(q)), K.le.trans(1n+p, o, Nat.add(o, U32.to_nat(q)), g, K.le.add(o, U32.to_nat(q))))), nots.low(rest, two, p, h, g, nold, ok))
+    case Con{V.Cell{2n+(+n), +q, +x}, +rest}:
+      K.ff(Bw.Nots(Con{V.Cell{2n+n, q, x}, rest}, two, p), ok)
+
+# the word i behind the machine is in none
+def Free.link(ps: V.Cells(), +i: Nat) -> Bool:
+  match ps:
+    case Nil{}:
+      True{}
+    case Con{V.Cell{0n, +q, _}, rest}:
+      Nat.is_lt(U32.to_nat(q), 128n) && Free.link(rest, i)
+    case Con{V.Cell{1n, +q, _}, rest}:
+      Bool.not(Nat.is_eq(i, U32.to_nat(q))) && Free.link(rest, i)
+    case Con{V.Cell{2n+_, _, _}, _}:
+      False{}
+
+def nots.link(ps: V.Cells(), +two: Nat, +i: Nat, +ok: {Free.link(ps, i) == True{} : Bool}) -> Bw.Nots(ps, two, Nat.add(Sl.Slice.links(two), i)):
+  match ps:
+    case Nil{}:
+      Unit{}
+    case Con{V.Cell{0n, +q, +x}, +rest}:
+      (Ne.high.not(two, i, U32.to_nat(q), K.lt.le(U32.to_nat(q), 128n, K.and.l(Nat.is_lt(U32.to_nat(q), 128n), Free.link(rest, i), ok))), nots.link(rest, two, i, K.and.r(Nat.is_lt(U32.to_nat(q), 128n), Free.link(rest, i), ok)))
+    case Con{V.Cell{1n, +q, +x}, +rest}:
+      (Ne.of.left(two, i, U32.to_nat(q), Ne.not.of(Nat.is_eq(i, U32.to_nat(q)), K.and.l(Bool.not(Nat.is_eq(i, U32.to_nat(q))), Free.link(rest, i), ok))), nots.link(rest, two, i, K.and.r(Bool.not(Nat.is_eq(i, U32.to_nat(q))), Free.link(rest, i), ok)))
+    case Con{V.Cell{2n+(+n), +q, +x}, +rest}:
+      K.ff(Bw.Nots(Con{V.Cell{2n+n, q, x}, rest}, two, Nat.add(Sl.Slice.links(two), i)), ok)
+
+def sub.low(p: Nat, o: Nat, h: Gc.Le(1n+p, o)) -> {Nat.sub(p, o) == 0n : Nat}:
+  match p o h:
+    case 0n 0n _:
+      {==}
+    case 0n 1n+_ _:
+      {==}
+    case 1n+q 0n h:
+      K.ff({Nat.sub(1n+q, 0n) == 0n : Nat}, h)
+    case 1n+q 1n+m h:
+      sub.low(q, m, h)
+
+def no.zero(b: Bool) -> {Q2.Has(Of.Own.xs(b), 0n) == False{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+# what the last words may change
+def may.low(b: Bool, +two: Nat, +p: Nat, +h: {Q2.Is.host(p) == False{} : Bool}, +g: Gc.Le(1n+p, Sl.Slice.links(two))) -> {Of.May(0n, two, b, p) == False{} : Bool}:
+  %Equal.sym(Bool, Q2.Is.host(p), False{}, h) : {_ || Q2.Has(Of.Own.xs(b), Nat.sub(p, Sl.Slice.links(two))) == False{} : Bool}
+  %Equal.sym(Nat, Nat.sub(p, Sl.Slice.links(two)), 0n, sub.low(p, Sl.Slice.links(two), g)) : {Q2.Has(Of.Own.xs(b), _) == False{} : Bool}
+  no.zero(b)
+
+def may.link(+b: Bool, +two: Nat, +i: Nat, +h: {Q2.Has(Of.Own.xs(b), i) == False{} : Bool}) -> {Of.May(0n, two, b, Nat.add(Sl.Slice.links(two), i)) == False{} : Bool}:
+  %Equal.sym(Nat, Nat.sub(Nat.add(Sl.Slice.links(two), i), Sl.Slice.links(two)), i, K.sub.add(Sl.Slice.links(two), i)) : {Q2.Has(Of.Own.xs(b), _) == False{} : Bool}
+  h
+
+def All.low(xs: List<&2, Nat>) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{+x, rest}:
+      Nat.is_lt(x, 16n) && All.low(rest)
+
+def none.of(xs: List<&2, Nat>, +p: Nat, +h: Gc.Le(16n, p), +ok: {All.low(xs) == True{} : Bool}) -> {Q2.Has(xs, p) == False{} : Bool}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+x, +rest}:
+      %Equal.sym(Bool, Nat.is_eq(p, x), False{}, Ne.above(x, p, K.le.trans(1n+x, 16n, p, K.lt.le(x, 16n, K.and.l(Nat.is_lt(x, 16n), All.low(rest), ok)), h))) : {_ || Q2.Has(rest, p) == False{} : Bool}
+      none.of(rest, p, h, K.and.r(Nat.is_lt(x, 16n), All.low(rest), ok))
+
+def host.up(+p: Nat, +h: Gc.Le(16n, p)) -> {Q2.Is.host(p) == False{} : Bool}:
+  none.of([0n, 3n, 4n, 5n, 13n, 14n, 15n], p, h, {==})
+
+def reads.of(+two: Nat, +bs: Mm.Buffers, +c: Mm.Buffers, +q: U32, +x: U32, h: V.Holds(0n, q, x, RS(two), 0, bs), g: V.Holds(0n, q, x, RS(two), 0, c)) -> {Me.Read(bs, 0, q) == Me.Read(c, 0, q) : Maybe<&2, U32>}:
+  Equal.trans(Maybe<&2, U32>, Me.Read(bs, 0, q), Some{x}, Me.Read(c, 0, q), Bs.reg.of(two, q, x, bs, h), Equal.sym(Maybe<&2, U32>, Me.Read(c, 0, q), Some{x}, Bs.reg.of(two, q, x, c, g)))
+
+# where the old space starts
+def old.same(b: Bool, r: Old, +two: Nat, +bs: Mm.Buffers, +c: Mm.Buffers, x: V.All(Old.cells(b, r), RS(two), 0, bs), y: V.All(New.cells(b, r), RS(two), 0, c)) -> Ne.Reads(bs, c, 42n):
+  match b r x y:
+    case True{} Old{+sp, +lo, +rd, +v0, +v1, +v2, +v3, +v4, +a0, +a1, +a2, +a3, +a4, +q45, +q20, +q21, +q22, +q44, +q103, +q48, +ct, +y0, +w, +wk, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4, +p} +x +y:
+      reads.of(two, bs, c, 42, old, V.find(Old.cells(True{}, Old{sp, lo, rd, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 0n, 42, A.Num{old}, RS(two), 0, bs, x, {==}), V.find(New.cells(True{}, Old{sp, lo, rd, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 0n, 42, A.Num{old}, RS(two), 0, c, y, {==}))
+    case False{} Old{+sp, +lo, +rd, +v0, +v1, +v2, +v3, +v4, +a0, +a1, +a2, +a3, +a4, +q45, +q20, +q21, +q22, +q44, +q103, +q48, +ct, +y0, +w, +wk, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4, +p} +x +y:
+      reads.of(two, bs, c, 42, old, V.find(Old.cells(False{}, Old{sp, lo, rd, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 0n, 42, A.Num{old}, RS(two), 0, bs, x, {==}), V.find(New.cells(False{}, Old{sp, lo, rd, v0, v1, v2, v3, v4, a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, w, wk, fl, ep, old, o0, o1, o2, o3, o4, p}), 0n, 42, A.Num{old}, RS(two), 0, c, y, {==}))
+
+def old.at(+two: Nat, +b: Bool, +r: Old, +vs: Vs(), +bs: Mm.Buffers, +v: Of.Vals, +k: Nat, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, h: Whole(two, b, r, vs, bs, v, k, w, c, zs)) -> Ne.Reads(bs, c, 42n):
+  match h:
+    case Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+al, _}}}}}}, Tuple{_, Tuple{_, Tuple{+new, _}}}}:
+      old.same(b, r, two, bs, c, al, new)
+
+def stays.old(+two: Nat, +b: Bool, +r: Old, +vs: Vs(), +bs: Mm.Buffers, +v: Of.Vals, +k: Nat, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +h: Whole(two, b, r, vs, bs, v, k, w, c, zs)) -> Ne.Reads(bs, zs, 42n):
+  Equal.trans(Maybe<&2, U32>, Me.Read(bs, 0, 42), Me.Read(c, 0, 42), Me.Read(zs, 0, 42), old.at(two, b, r, vs, bs, v, k, w, c, zs, h), Equal.sym(Maybe<&2, U32>, Me.Read(zs, 0, 42), Me.Read(c, 0, 42), last.kept(two, b, r, vs, bs, v, k, w, c, zs, 0n, 42n, {==}, {==}, may.low(b, two, 42n, {==}, {==}), h)))
+
+# LEMMA. From the word 16 on the machine stays, but for what the next lemma says
+def stays.low.if(z: Bool, +two: Nat, +b: Bool, +r: Old, +vs: Vs(), +bs: Mm.Buffers, +v: Of.Vals, +k: Nat, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +p: Nat, +h16: Gc.Le(16n, p), +lt: Gc.Le(1n+p, Sl.Slice.links(two)), +e: {Nat.is_eq(p, 42n) == z : Bool}, +h: Whole(two, b, r, vs, bs, v, k, w, c, zs)) -> Ne.Reads(bs, zs, p):
+  match z:
+    case True{}:
+      %Equal.sym(Nat, p, 42n, K.eq.nat(p, 42n, e)) : Ne.Reads(bs, zs, _)
+      stays.old(two, b, r, vs, bs, v, k, w, c, zs, h)
+    case False{}:
+      quiet(two, b, r, vs, bs, v, k, w, c, zs, p, K.le.trans(1n+p, Sl.Slice.links(two), Sl.Slice.size(two), lt, Ne.links.start(two)), nots.low(Old.cells(b, r), two, p, h16, lt, e, lows(b, r)), may.low(b, two, p, host.up(p, h16), lt), h)
+
+def stays.low(+two: Nat, +b: Bool, +r: Old, +vs: Vs(), +bs: Mm.Buffers, +v: Of.Vals, +k: Nat, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +p: Nat, +h16: Gc.Le(16n, p), +lt: Gc.Le(1n+p, Sl.Slice.links(two)), +h: Whole(two, b, r, vs, bs, v, k, w, c, zs)) -> Ne.Reads(bs, zs, p):
+  stays.low.if(Nat.is_eq(p, 42n), two, b, r, vs, bs, v, k, w, c, zs, p, h16, lt, {==}, h)
+
+def stays.link(+two: Nat, +b: Bool, +r: Old, +vs: Vs(), +bs: Mm.Buffers, +v: Of.Vals, +k: Nat, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +i: Nat, +hi: Gc.Le(1n+i, 128n), +f: {Free.link(Old.cells(b, r), i) == True{} : Bool}, +g: {Q2.Has(Of.Own.xs(b), i) == False{} : Bool}, +h: Whole(two, b, r, vs, bs, v, k, w, c, zs)) -> Ne.Reads(bs, zs, Nat.add(Sl.Slice.links(two), i)):
+  quiet(two, b, r, vs, bs, v, k, w, c, zs, Nat.add(Sl.Slice.links(two), i), Sl.link.word(two, i, hi), nots.link(Old.cells(b, r), two, i, f), may.link(b, two, i, g), h)
