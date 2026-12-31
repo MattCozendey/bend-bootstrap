@@ -70,7 +70,7 @@ const VERSIONS: readonly Version[] = [
     file: "Spirv",
     name: "spirvVersion",
     files: ["Targets/Spirv/spec"],
-    defs: { "Targets/Spirv/Model/impl": ["Spirv.Driver.arms", "Spirv.Driver", "Spirv.Driver.is_open", "Spirv.grants", "Spirv.memory"] },
+    defs: { "Targets/Spirv/Model/impl": ["Spirv.Round.arms", "Spirv.Round", "Spirv.Driver.arms", "Spirv.Driver", "Spirv.Driver.is_open", "Spirv.grants", "Spirv.memory"] },
     types: { "Targets/Spirv/spec": ["right"] },
     apart: true,
   },
@@ -96,7 +96,7 @@ const VERSIONS: readonly Version[] = [
     defs: {
       "Targets/Wasm/impl": ["Compiler.compile"],
       "Targets/Wasm/Build/impl": ["Bytes.build", "Book.build"],
-      "Targets/shared/build": ["Bytes.build.qvvvvvv_1", "Bytes.build.read.qvvvvvv_1", "Bytes.build.of.qvvvvvv_1"],
+      "Targets/shared/build": ["Bytes.build.qvvvvvvv_1", "Bytes.build.read.qvvvvvvv_1", "Bytes.build.of.qvvvvvvv_1"],
       "Compiler/Build/impl": ["Bytes.are_few", "Bytes.few.go"],
     },
     types: { "Targets/Wasm/impl": ["Compiler.fuel"] },
@@ -111,6 +111,7 @@ const VERSIONS: readonly Version[] = [
       [BASE]: ["U32.lit4294967295"],
       "Shared/shared": ["Byte.to_u32", "Word.pad"],
       "Compiler/Native/impl": ["Nat.fits"],
+      "Targets/Wasm/Build/impl": ["Known.fresh"],
       "Shared/ctrl": ["If.qv_3"],
       "Session/Server/impl": ["Cmd.read", "Made.arms", "Made", "Made.put", "Mades.put", "Reply.put", "Live.run", "Server.session.qvvv_1"],
       "Session/Server/core": [

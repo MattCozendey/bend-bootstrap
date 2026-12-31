@@ -125,9 +125,14 @@ end
 -- The log of a compile
 -- --------------------
 
--- Known.of(n, ds): what the compiler knows of the book ds, with the fuel n for its optimizer
+-- Known.of(~Tune.limits(), n, ds): what the compiler knows of the book ds, with the fuel n for its optimizer. The book has
+-- the def with the limits of WASM in it as a copy, whose name ends in .qv_1
 def knownOf (n : Nat) (ds : Term) : Term :=
-  App Q2 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Known.of") (Form.nat n)) ds
+  App Q2 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Known.of.qv_1") (Form.nat n)) ds
+
+-- Known.fresh(n, ds): the same by its name in Targets/Wasm/Build/impl.bend, as the laws of the server have it
+def knownFresh (n ds : Term) : Term :=
+  App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_impl_3a_Known.fresh") n) ds
 
 -- Known.out(Known.of(n, ds), s, d): what it makes of the side s of the def d
 def outOf (n : Nat) (ds s d : Term) : Term :=
@@ -154,10 +159,10 @@ def outObjOf (kn s d : Term) : Term :=
 def logPermOf (a b : Term) : Term :=
   App Q1 (App Q1 (Ref "Targets_2f_Wasm_2f_Build_2f_spec_3a_Log.Perm") a) b
 
--- Known.replay(Known.of(0n, ds), s, lg, d): the functions that log lg gives when replayed on
--- the source of d, with no fuel
-def replayLogOf (ds s lg d : Term) : Term :=
-  App Q2 (App Q1 (App Q1 (App Q2 (Ref "Targets_2f_Wasm_2f_Build_2f_spec_3a_Known.replay") (knownOf 0 ds)) s) lg) d
+-- Known.replay(kn, s, lg, d): the functions that log lg gives when replayed on the source of d. The laws give it what the
+-- compiler knows with no fuel
+def replayLogOf (kn s lg d : Term) : Term :=
+  App Q2 (App Q1 (App Q1 (App Q2 (Ref "Targets_2f_Wasm_2f_Build_2f_spec_3a_Known.replay") kn) s) lg) d
 
 -- Out.obj(..): its functions
 def objectOf (n : Nat) (ds s d : Term) : Term :=
@@ -174,7 +179,7 @@ sound theorem the_log_is_the_truth (hc : Book.check B = .ok ())
     (hd : Has B d (Ref "Book_2f_impl_3a_Def")) :
     ∃ lg, (Value B lg ∧ Has B lg logType) ∧
       (∃ q, Has B q (logPermOf (outLogOf (knownOf n ds) s d) lg)) ∧
-      ∀ w, Plain w → (Runs B (replayLogOf ds s lg d) w ↔ Runs B (Form.some (objectOf n ds s d)) w) := by
+      ∀ w, Plain w → (Runs B (replayLogOf (knownOf 0 ds) s lg d) w ↔ Runs B (Form.some (objectOf n ds s d)) w) := by
   have hT : Contains B baseTypes := fun d m => Law.holds h d (by simp [logLaw, m])
   have hS : Contains B existsVersion := fun d m => Law.holds h d (by simp [logLaw, m])
   have hP := Law.holds h «baseVersion.Pair» (by simp [logLaw, baseVersion])
@@ -404,9 +409,9 @@ end
 -- Origins
 -- -------
 
--- Obj.of(Runtime.funs()): the functions of the runtime
+-- Obj.of(Runtime.funs(~Tune.layout())): the functions of the runtime, with the layout of WASM's memory
 def runtimeFunctions : Term :=
-  App Q1 (Ref "Targets_2f_Wasm_2f_Object_2f_impl_3a_Obj.of") (Ref "Compiler_2f_Runtime_2f_impl_3a_Runtime.funs")
+  App Q1 (Ref "Targets_2f_Wasm_2f_Object_2f_impl_3a_Obj.of") (Ref "Compiler_2f_Runtime_2f_impl_3a_Runtime.funs.qv_1")
 
 -- Module.functions(Book.build(rt, n, ds)): the functions of the module of the book ds, read back from its
 -- bytes, each with the origin that its name says
@@ -634,7 +639,7 @@ theorem tells_law {t n : Term} {value : Bool} (hc : Book.Sound B) (h : tellsLaw.
     ((∃ (d lg : Term) (w : List UInt8), Runs B (defOf k (bookAfter before)) (Form.some d) ∧
       (Value B lg ∧ Has B lg logType) ∧
       (∃ q, Has B q (logPermOf (outLogOf (usedOf n (bookAfter before)) (sideOf value) d) lg)) ∧
-      (∀ v, Plain v → (Runs B (replayLogOf (bookAfter before) (sideOf value) lg d) v ↔
+      (∀ v, Plain v → (Runs B (replayLogOf (knownFresh (Form.nat 0) (bookAfter before)) (sideOf value) lg d) v ↔
         Runs B (Form.some (outObjOf (usedOf n (bookAfter before)) (sideOf value) d)) v)) ∧
       Runs B X (bytes w) ∧ Runs B (tellLogOf lg) (bytes w)) ∨
     ∃ w : List UInt8, Runs B X (bytes w) ∧ Runs B unknownOf (bytes w) ∧
@@ -676,11 +681,11 @@ theorem tells_law {t n : Term} {value : Bool} (hc : Book.Sound B) (h : tellsLaw.
     have q2_env := q2.1
     obtain ⟨tR, er, -, her, q3⟩ := q2.sigma hc hE
     have eqr : Proved B _ (Eql _ _ _) := ⟨q2_env, ⟨er, her⟩, tR⟩
-    have hreplay : ∀ v, Plain v → (Runs B (replayLogOf (bookAfter before) (sideOf value) lg d) v ↔
+    have hreplay : ∀ v, Plain v → (Runs B (replayLogOf (knownFresh (Form.nat 0) (bookAfter before)) (sideOf value) lg d) v ↔
         Runs B (Form.some (outObjOf (usedOf n (bookAfter before)) (sideOf value) d)) v) := by
       intro v hv
       exact eqr.eq hc hv
-        (hX := by simp only [replayLogOf, knownOf, bookAfter, sideOf, Term.sub, Env.sub, ctor, list, List.foldr,
+        (hX := by simp only [replayLogOf, knownFresh, bookAfter, sideOf, Term.sub, Env.sub, ctor, list, List.foldr,
           Form.nat, plain_texts.sub, plain_bool.sub, plain_bytes.sub, hts, hns, hds, hlgs])
         (hZ := by simp only [Form.some, outObjOf, objectType, usedOf, bookAfter, sideOf, runtimeOf, own, Term.sub, Env.sub, ctor,
           list, List.foldr, plain_texts.sub, plain_bool.sub, plain_bytes.sub, hts, hns, hds, hlgs])
@@ -704,7 +709,7 @@ sound theorem the_server_tells_the_log {t n : Nat} {value : Bool} (hc : Book.che
     (∃ (d lg : Term) (w : List UInt8), Runs B (defOf k (bookAfter before)) (Form.some d) ∧
       (Value B lg ∧ Has B lg logType) ∧
       (∃ q, Has B q (logPermOf (outLogOf (usedOf (Form.nat n) (bookAfter before)) (sideOf value) d) lg)) ∧
-      (∀ v, Plain v → (Runs B (replayLogOf (bookAfter before) (sideOf value) lg d) v ↔
+      (∀ v, Plain v → (Runs B (replayLogOf (knownFresh (Form.nat 0) (bookAfter before)) (sideOf value) lg d) v ↔
         Runs B (Form.some (outObjOf (usedOf (Form.nat n) (bookAfter before)) (sideOf value) d)) v)) ∧
       Runs B (lastOf (servesOf (Form.nat t) (Form.nat n) (logAfter before quiet value k))) (bytes w) ∧
       Runs B (tellLogOf lg) (bytes w)) ∨
