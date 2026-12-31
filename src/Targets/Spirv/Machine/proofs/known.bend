@@ -342,17 +342,20 @@ def Exp.known(e: Sh.Exp, +env: Env, +nz: Us()) -> Fact:
     case _ _:
       Fact.none{}
 
+# an entry stays when both have it
 def Vars.or(xs: List<&2, Var>, ys: List<&2, Var>) -> List<&2, Var>:
   match xs ys:
     case Con{Var{+i, f}, a} Con{Var{+j, g}, b}:
-      Con{Var{i, Bool.pick(Fact, U32.is_eq(i, j), Fact.or(f, g), Fact.none{})}, Vars.or(a, b)}
+      +rest = Vars.or(a, b)
+      Bool.pick(List<&2, Var>, U32.is_eq(i, j), Con{Var{i, Fact.or(f, g)}, rest}, rest)
     case _ _:
       Nil{}
 
 def Cells.or(xs: List<&2, Cell>, ys: List<&2, Cell>) -> List<&2, Cell>:
   match xs ys:
     case Con{Cell{+ks, +d, f}, a} Con{Cell{+js, +e, g}, b}:
-      Con{Cell{ks, d, Bool.pick(Fact, Bool.and(U32.is_eq(d, e), Equals(ks, js)), Fact.or(f, g), Fact.none{})}, Cells.or(a, b)}
+      +rest = Cells.or(a, b)
+      Bool.pick(List<&2, Cell>, Bool.and(U32.is_eq(d, e), Equals(ks, js)), Con{Cell{ks, d, Fact.or(f, g)}, rest}, rest)
     case _ _:
       Nil{}
 
