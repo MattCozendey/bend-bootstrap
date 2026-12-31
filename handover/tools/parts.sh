@@ -6,7 +6,7 @@ import re,sys,glob
 b=sys.argv[1]+'/src/Targets/Pair/proofs/'
 for p in glob.glob(b+'link/pair_*.bend')+glob.glob(b+'top_*.bend'):
     s=open(p).read(); o=s
-    s=re.sub(r'~ps: Parts\(\), ','',s); s=s.replace('(~ps, ','('); s=re.sub(r', ~ps: (?:St\.)?Parts\([^)]*\)','',s); s=s.replace(', ~ps)',')').replace(' ~ps, ',' ')
+    s=re.sub(r'~ps: (?:Tk\.)?Parts\(\), ','',s); s=s.replace('(~ps, ','('); s=re.sub(r', ~ps: (?:St\.)?Parts\([^)]*\)','',s); s=s.replace(', ~ps)',')').replace(' ~ps, ',' ')
     if p.endswith('pair_step.bend'):
         s=re.sub(r'(?m)^(def p\.[a-z._]+\(.*:)\n  .*$',r'\1\n  Unit{}',s)
     if s!=o: open(p,'w').write(s)
