@@ -1,4 +1,18 @@
 Track workroom: the pair proof, how a helper asks for room
+MAIN.BLOCK.LAW (steps.bend), the newest part (P = src/Targets/shared/roles/proofs)
+- Done up to the end of the code of a call: P/main_comes.bend, comes (wasm, spirv). From Main.is_of, Main.runs and Now.is_call, for each n: the call names no block of the main (Foreign), is wrong in
+  Flow, traps, the step ends (no steps left, no memory), or the main is at the code of the call at most 3 steps later, Main.runs holds there again, and Does says what the code does:
+  for a block Ends of any/site.bend (the next call, or the offer of it), for Rt.eval, Rt.apply and Rt.call a Round of any/sim_round.bend.
+- Open, taken by simflow: from there to Main.goes and Main.offers.
+- The files, in the order of their imports: any/site.bend (a code with its sites: run, At, Ends, Offered), any/site_end.bend, any/sim_*.bend and any/walk_*.bend (now about a code with its sites; a helper is the
+  case with no waiters), any/sim_block.bend (site.body and site.fast; plain.body and fast.body as before), site_home.bend (one home), site_homes.bend (all homes), main_there.bend (each block is there in a
+  main, as one function or as two codes), main_walk.bend (from the words of a call to its code, with a collection), main_calls.bend (all calls), main_comes.bend (the main of the builder).
+- A main has TWO codes for a function with a site: the first one with no sites, and a second one with them when the mark is in the way. Only the second one can offer.
+- any/sim_end.bend stays as it was for the functions of the runtime.
+- A small book that says "expected a def whose body comes before its use": put the files of proofs in the root in the order in which src/main.bend reaches them.
+- The whole book needs the front end of handover/tools/front.sh (FRONT=..): bin/front.wasm has no memory left for it. 7eeb2849: 120207 of 120208, and the one (work_block_room.asks) is repaired.
+- For the review sweep: the files of any/ named above were proven code before.
+
 All in src/Targets/shared/roles/proofs/ unless it says otherwise. "Small": our own solver on the book of what the file reaches (handover/tools/ask2.sh).
 
 DONE
