@@ -19,7 +19,10 @@ DONE: Never.law and Kinds.law with NO premise, for WASM and SPIR-V: live_laws.be
   They come from Turns.live (never_live.bend, kinds_live.bend), which turns_live.bend proves with and without the kinds. Its parts: push_kinds.bend (a frame has terms and lists of terms),
   back_kind.bend (what comes back to the frame of a cut is a term), offer_waits.bend (the frame of a cut waits for a term). The last one stands on Drive/proofs/offer_prog.bend (each block of a
   program), Flat/proofs/offer_plain.bend (the plain blocks) and Flat/proofs/first_push.bend (the naive code). Kept of Drive/proofs/run_sides.bend says also that a kept block pushes only frames of the last world.
-NEXT: the join. work_all.bend has Turns.live as a premise (Turns); give it Tl.wasm.turns, or give its user live_laws.bend.
+DONE for the lanes: roles/proofs/frames_alive.bend: ANY frame that waits in a state of a turn goes on with some value and is not wrong, also when the call above it never ends; 25883 of 25883.
+  Spirv/Build/proofs/lanes_live_turn.bend gives from it Live of lanes_live.bend (wip/lanesmajor 7b8147a5) for each turn of a compiled program, 25961 of 25961 on a scratch merge of both branches.
+  It does not compile on wip/built alone, so src/main.bend does not import it here: import it where both are merged. lanesmajor proves Right from Live, simflow carries it through the join.
+THE JOIN of the roles: simrow takes the premise off work_all.bend. work_all.bend has Turns.live as a premise (Turns); give it Tl.wasm.turns, or give its user live_laws.bend.
   Files of Never, from the end to the start: stick_term, cut_sticks (a frame that gets stuck), never_end (the helper over the hook), never_held (from a run that goes on from a place to the call of its offer;
   gives: what the helper gives comes back in the source program), below.bend of Native/proofs, never_live (the path of a place). same_run.bend is a copy from wip/simrole edeab982.
 Small books are enough from now on: src/main.bend is near the end of the memory of the front end.
