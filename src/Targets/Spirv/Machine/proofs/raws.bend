@@ -1122,17 +1122,25 @@ def sw.ok.b() -> {SwOk(Ma.Turn()) == True{} : Bool}:
     K.and.i(Nat.is_eq(K.len(U32, Sh.Cases.words(Ma.Ops.cases(Ma.Ops.all()), 0, 0)), Nu.n142()), Bool.and(SwOk(Ma.Ops.cases(Ma.Ops.all())), SwOk(Ma.Tested(Ks.Turn.tail()))),
       hlen, K.and.i(SwOk(Ma.Ops.cases(Ma.Ops.all())), SwOk(Ma.Tested(Ks.Turn.tail())), sw.ok.all(), {==})))
 
-def head.out.ok() -> Out.ok(HeadOut(), 120, r => Head.raws(Consts.raws(Ks.KS(), 18, Globals.raws(r)))):
-  h1 = head.parses(Sh.Out{120, Nil{}}, 120, r => r, ({==}, parses.nil()))
-  h2 = consts.parses(Ks.KS(), 18, Sh.Head.put(Sh.Out{120, Nil{}}), 120, r => Head.raws(r), h1)
-  globals.parses(Sh.Consts.put(Ks.KS(), 18, Sh.Head.put(Sh.Out{120, Nil{}})), 120, r => Head.raws(Consts.raws(Ks.KS(), 18, r)), h2)
+# over any constants ks and any output o, so that a checker does not write the head of the machine out
+def head.any.ok(+ks: List<&2, U32>, +id: U32, +n: U32, +o: Sh.Out, h: Out.ok(o, n, r => r)) -> Out.ok(Sh.Globals.put(Sh.Consts.put(ks, id, Sh.Head.put(o))), n, r => Head.raws(Consts.raws(ks, id, Globals.raws(r)))):
+  globals.parses(Sh.Consts.put(ks, id, Sh.Head.put(o)), n, r => Head.raws(Consts.raws(ks, id, r)),
+    consts.parses(ks, id, Sh.Head.put(o), n, r => Head.raws(r), head.parses(o, n, r => r, h)))
+
+# u: with a variable in its context a checker compares by name
+def head.out.is(-u: Unit) -> {Sh.Globals.put(Sh.Consts.put(Ks.KS(), 18, Sh.Head.put(Sh.Out{120, Nil{}}))) == HeadOut() : Sh.Out}:
+  {==}
+
+def head.out.ok(-u: Unit) -> Out.ok(HeadOut(), 120, r => Head.raws(Consts.raws(Ks.KS(), 18, Globals.raws(r)))):
+  %head.out.is(Unit{}) : Out.ok(_, 120, r => Head.raws(Consts.raws(Ks.KS(), 18, Globals.raws(r))))
+  head.any.ok(Ks.KS(), 18, 120, Sh.Out{120, Nil{}}, ({==}, parses.nil()))
 
 def shader.out.ok(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code,
   +swa: {SwOk(a) == True{} : Bool}, +swb: {SwOk(b) == True{} : Bool}, +swc: {SwOk(c) == True{} : Bool}) ->
   Out.ok(Shader.out(a, t, b, c), Shader.end(a, t, b, c, 120),
     r => Head.raws(Consts.raws(Ks.KS(), 18, Globals.raws(Main.raws(Ma.Vars.count(), a, t, b, c, Ks.Ids0(), 120, r))))):
   main.parses(Ma.Vars.count(), a, t, b, c, Ks.Ids0(), HeadOut(), 120,
-    r => Head.raws(Consts.raws(Ks.KS(), 18, Globals.raws(r))), swa, swb, swc, head.out.ok())
+    r => Head.raws(Consts.raws(Ks.KS(), 18, Globals.raws(r))), swa, swb, swc, head.out.ok(Unit{}))
 
 def shader.raws.eq(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code,
   +swa: {SwOk(a) == True{} : Bool}, +swb: {SwOk(b) == True{} : Bool}, +swc: {SwOk(c) == True{} : Bool}) ->

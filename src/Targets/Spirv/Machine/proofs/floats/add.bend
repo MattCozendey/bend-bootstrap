@@ -2039,22 +2039,36 @@ def pure.add(+x: U32, +y: U32) -> {Add(x, y) == U32{F32.Float32.add(Me.Word.of(x
 # Laws
 # ----
 
+# the word that turns the sign, for add and for sub
+def turn.add() -> {0 == O.Left(Me.Bit(U32.is_eq(71, 72)), Nms.n31()) : U32}:
+  {==}
+
+def turn.sub() -> {2147483648 == O.Left(Me.Bit(U32.is_eq(72, 72)), Nms.n31()) : U32}:
+  {==}
+
+def bits.sub(+x: U32, +y: U32) -> {U32{F32.Float32.add(Me.Word.of(x), Fl.Float.neg(Nms.n23(), 8n, Me.Word.of(y)))} == Lw.Bits(F32.Flo.sub{}, x, y) : U32}:
+  {==}
+
 def run.body(+o: St.Frame, +m: Mm.Buffers, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
   +c: U32, +hc: {St.Frame.code(o) == c : U32}, +r: U32, +e: {Add(x1, U32.xor(y1, O.Left(Me.Bit(U32.is_eq(c, 72)), Nms.n31()))) == r : U32}) ->
   St.Ends(o, m, r, R.Run(Ma.Let(Ma.YL(), Ma.Xor(Ma.Y(), Ma.Shl(Ma.Eq(Ma.V(Ma.Code()), Ma.K(72)), 31)), Ma.Float.add()), 0, 0, St.V(o, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m)):
   R.set(e0 => St.Ends(o, m, r, e0), Ma.YL(), Ma.Xor(Ma.Y(), Ma.Shl(Ma.Eq(Ma.V(Ma.Code()), Ma.K(72)), 31)), Ma.Float.add(), 0, 0,
     St.V(o, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m, U32.xor(y1, O.Left(Me.Bit(U32.is_eq(c, 72)), Nms.n31())),
     (%Equal.sym(U32, St.Frame.code(o), c, hc) : {Some{U32.xor(y1, O.Left(Me.Bit(U32.is_eq(_, 72)), Nms.n31()))} == Some{U32.xor(y1, O.Left(Me.Bit(U32.is_eq(c, 72)), Nms.n31()))} : Maybe<&2, U32>}; {==}),
-    run.add(o, m, x1, x2, U32.xor(y1, O.Left(Me.Bit(U32.is_eq(c, 72)), Nms.n31())), y2, x1, u, w, fs, fe, fm, r, e))
+    St.with.yl(e0 => St.Ends(o, m, r, e0), o, x1, x2, y1, y2, x1, u, w, fs, fe, fm, U32.xor(y1, O.Left(Me.Bit(U32.is_eq(c, 72)), Nms.n31())), m, Ma.Float.add(),
+      run.add(o, m, x1, x2, U32.xor(y1, O.Left(Me.Bit(U32.is_eq(c, 72)), Nms.n31())), y2, x1, u, w, fs, fe, fm, r, e)))
 
 # LAW: add gives Float32.add
 def add() -> Lw.Law(F32.Flo.add{}):
   Fls.turn(F32.Flo.add{}, +o => +m => +x1 => +x2 => +y1 => +y2 => +u => +w => +fs => +fe => +fm => hc =>
     run.body(o, m, x1, x2, y1, y2, u, w, fs, fe, fm, 71, hc, Lw.Bits(F32.Flo.add{}, x1, y1),
-      (%Equal.sym(U32, U32.xor(y1, 0), y1, xor.zero(y1)) : {Add(x1, _) == Lw.Bits(F32.Flo.add{}, x1, y1) : U32}; pure.add(x1, y1))))
+      (%turn.add() : {Add(x1, U32.xor(y1, _)) == Lw.Bits(F32.Flo.add{}, x1, y1) : U32};
+       %Equal.sym(U32, U32.xor(y1, 0), y1, xor.zero(y1)) : {Add(x1, _) == Lw.Bits(F32.Flo.add{}, x1, y1) : U32}; pure.add(x1, y1))))
 
 # LAW: sub gives Float32.sub
 def sub() -> Lw.Law(F32.Flo.sub{}):
   Fls.turn(F32.Flo.sub{}, +o => +m => +x1 => +x2 => +y1 => +y2 => +u => +w => +fs => +fe => +fm => hc =>
     run.body(o, m, x1, x2, y1, y2, u, w, fs, fe, fm, 72, hc, Lw.Bits(F32.Flo.sub{}, x1, y1),
-      (%neg.word(y1) : {Add(x1, U32.xor(y1, 2147483648)) == U32{F32.Float32.add(Me.Word.of(x1), _)} : U32}; pure.add(x1, U32.xor(y1, 2147483648)))))
+      (%turn.sub() : {Add(x1, U32.xor(y1, _)) == Lw.Bits(F32.Flo.sub{}, x1, y1) : U32};
+       %bits.sub(x1, y1) : {Add(x1, U32.xor(y1, 2147483648)) == _ : U32};
+       %neg.word(y1) : {Add(x1, U32.xor(y1, 2147483648)) == U32{F32.Float32.add(Me.Word.of(x1), _)} : U32}; pure.add(x1, U32.xor(y1, 2147483648)))))

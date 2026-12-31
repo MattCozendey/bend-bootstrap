@@ -171,3 +171,18 @@ def after(-P: R.End() -> Data, +o: Frame, +m: Mm.Buffers, +r: U32, +e: R.End(), 
 
 # Setting one variable
 # --------------------
+
+def yl.is(+o: Frame, +xl: U32, +xh: U32, +y0: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, +v: U32) ->
+  {V(o, xl, xh, v, yh, rl, u, w, fs, fe, fm) == Me.With(U32, V(o, xl, xh, y0, yh, rl, u, w, fs, fe, fm), Ma.YL(), 0, v) : List<&2, U32>}:
+  {==}
+
+# a new word for YL. The run d is a variable, so that a checker compares two states and not two runs
+def with.yl(-P: R.End() -> Data, +o: Frame, +xl: U32, +xh: U32, +y0: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, +v: U32, +m: Mm.Buffers, +d: Sh.Code,
+  h: P(R.Run(d, 0, 0, V(o, xl, xh, v, yh, rl, u, w, fs, fe, fm), m))) -> P(R.Run(d, 0, 0, Me.With(U32, V(o, xl, xh, y0, yh, rl, u, w, fs, fe, fm), Ma.YL(), 0, v), m)):
+  %yl.is(o, xl, xh, y0, yh, rl, u, w, fs, fe, fm, v) : P(R.Run(d, 0, 0, _, m))
+  h
+
+# one assignment. ws: the variables after it. The run d is a variable, as above
+def step.set(-P: R.End() -> Data, +v: U32, +e: Sh.Exp, +d: Sh.Code, +vs: List<&2, U32>, +ws: List<&2, U32>, +m: Mm.Buffers, +x: U32, h: R.Is(e, vs, m, x), ew: {ws == Me.With(U32, vs, v, 0, x) : List<&2, U32>},
+  next: P(R.Run(d, 0, 0, ws, m))) -> P(R.Run(Sh.Code.set{v, e, d}, 0, 0, vs, m)):
+  R.set(P, v, e, d, 0, 0, vs, m, x, h, (%ew : P(R.Run(d, 0, 0, _, m)); next))

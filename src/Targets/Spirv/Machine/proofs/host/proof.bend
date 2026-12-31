@@ -50,7 +50,11 @@ def sums(+u: Nat, +x: Nat, +c: Nat, +j: Nat, +k: Nat, +p: Nat, +q: Nat, +h1: L.L
   %Equal.sym(Nat, Nat.mul(Nat.add(j, k), t), Nat.add(Nat.mul(j, t), Nat.mul(k, t)), Li.mul.add.l(j, k, t)) : L.Le(Nat.add(1n+u, Nat.mul(k, t)), Nat.add(t, _))
   sum(u, x, c, Nat.mul(j, c), p, q, Nat.mul(j, t), Nat.mul(k, t), h1, h2, h3, On.mul.le(j, c, t, Li.lin([c, q], [], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n28()}, Li.Ex.add{Li.Ex.k{Nu.n28()}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}}, {==}, {==})))
 
+def n71.is() -> {71n == Nu.n71() : Nat}:
+  {==}
+
 def bound.open(+m: Nat, +g: U32) -> {Lw.Bound(m, g) == Nat.mul(m, 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(g), Nu.n71()))) : Nat}:
+  %n71.is() : {Lw.Bound(m, g) == Nat.mul(m, 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(g), _))) : Nat}
   {==}
 
 def bound.def(+m: Nat, +g: U32) -> {Lw.Bound(m, g) == Nat.mul(m, 1n+Nat.add(28n+Nat.add(Nu.n28(), T.Cost(1n)), Nat.mul(U32.to_nat(g), Nu.n71()))) : Nat}:
@@ -102,9 +106,16 @@ def groups.cost(+a: Nat, +b: Nat, h: L.Le(a, b)) -> L.Le(Nat.mul(a, Nu.n71()), N
   %Equal.sym(Nat, Nat.mul(Nat.add(a, Nat.sub(b, a)), Nu.n71()), Nat.add(Nat.mul(a, Nu.n71()), Nat.mul(Nat.sub(b, a), Nu.n71())), Li.mul.add.l(a, Nat.sub(b, a), Nu.n71())) : L.Le(Nat.mul(a, Nu.n71()), _)
   K.le.add(Nat.mul(a, Nu.n71()), Nat.mul(Nat.sub(b, a), Nu.n71()))
 
+# over any s, so that a checker does not count the steps of a turn to move a 1
+def le.one(+s: Nat, +a: Nat, +b: Nat, h: L.Le(Nat.add(1n+s, a), Nat.add(1n+s, b))) -> L.Le(1n+Nat.add(s, a), 1n+Nat.add(s, b)):
+  h
+
 def bound.width(+k: Nat, +g: U32, +h: U32, +le: L.Le(U32.to_nat(g), U32.to_nat(h))) -> L.Le(Lw.Bound(k, g), Lw.Bound(k, h)):
+  %Equal.sym(Nat, Lw.Bound(k, g), Nat.mul(k, 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(g), Nu.n71()))), bound.open(k, g)) : L.Le(_, Lw.Bound(k, h))
+  %Equal.sym(Nat, Lw.Bound(k, h), Nat.mul(k, 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(h), Nu.n71()))), bound.open(k, h)) : L.Le(Nat.mul(k, 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(g), Nu.n71()))), _)
   On.mul.le(k, 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(g), Nu.n71())), 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(h), Nu.n71())),
-    K.le.mono(1n+Lw.Single(), Nat.mul(U32.to_nat(g), Nu.n71()), Nat.mul(U32.to_nat(h), Nu.n71()), groups.cost(U32.to_nat(g), U32.to_nat(h), le)))
+    le.one(Lw.Single(), Nat.mul(U32.to_nat(g), Nu.n71()), Nat.mul(U32.to_nat(h), Nu.n71()),
+      K.le.mono(1n+Lw.Single(), Nat.mul(U32.to_nat(g), Nu.n71()), Nat.mul(U32.to_nat(h), Nu.n71()), groups.cost(U32.to_nat(g), U32.to_nat(h), le))))
 
 def bound(+g: U32, +w: U32, +j: Nat, +k: Nat, +u: Nat, +h: L.Le(u, Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Nat.mul(K.pred(U32.to_nat(w)), Nu.n71()))), +le: L.Le(U32.to_nat(w), U32.to_nat(g))) -> L.Le(Nat.add(1n+u, Lw.Bound(k, g)), Lw.Bound(1n+Nat.add(j, k), g)):
   +t : Nat = 1n+Nat.add(28n+Nat.add(Nu.n28(), T.Cost(1n)), Nat.mul(U32.to_nat(g), Nu.n71()))
