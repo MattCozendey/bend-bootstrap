@@ -326,6 +326,12 @@ def turn.else(+n: Lr.Nums, +q: Nat, +fp: U32, +rel: U32, +pc: U32, +lo: Nat, +hi
   %Equal.cong(Me.St, Mm.Buffers, s => C.St.bs(s), Me.St{zs, m2}, Me.St{ws, u}, ends(ps, v, zs, m2, ws, u, does, r)) : Ts.Else(v, _, fp, rel, lo, hi, base, end)
   els
 
+# the buffer of the arrays stays as it is
+def turn.arrays(+n: Lr.Nums, +q: Nat, +fp: U32, +rel: U32, +pc: U32, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +ps: Vs(), +v: Mm.Buffers, +left: U32, +run: U32, +s: Ts.Kept, +k: Nat, +ws: Vs(), +u: Mm.Buffers, +r: Runs(ps, v, ws, u), h: Tn.Nexts(n, q, fp, rel, pc, lo, hi, base, end, e, ps, v, left, run, s, k)) -> {Mm.Buffers.at(u, 2) == Mm.Buffers.at(v, 2) : Maybe<&2, Mm.Buffer>}:
+  (+zs, (+m2, (_, (_, ((+does, (_, (_, (_, ar)))), _))))) = h
+  %Equal.cong(Me.St, Mm.Buffers, s => C.St.bs(s), Me.St{zs, m2}, Me.St{ws, u}, ends(ps, v, zs, m2, ws, u, does, r)) : {Mm.Buffers.at(_, 2) == Mm.Buffers.at(v, 2) : Maybe<&2, Mm.Buffer>}
+  ar
+
 def turn.way(+n: Lr.Nums, +two: Nat, +q: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +s: Ts.Kept, +k: Nat, +d1: S.Cpu, +ps: Vs(), +ws: Vs(), +ys: Vs(), +m: Vs(), +u: Mm.Buffers, +left: U32, +run: U32, +room: Room(q, end), +z: S.Control.is(v, 0, 0), +zero: {Ts.Among(Ts.Writes(fp, Rel(two)), 0) == False{} : Bool},
   +f: Fixed(ps, fp, alt, sp, acc), +c: S.Vars.cpu(ws, d1), +r: Runs(ps, v, Full(ws, ys, m), u), els2: Ts.Else(v, u, fp, Rel(two), lo, hi, base, end), h: Tn.Nexts(n, q, fp, Rel(two), pc, lo, hi, base, end, e, ps, v, left, run, s, k)) -> After(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, s, k, d1, u):
   (+zs, (+m2, (+s2, (+k2, ((+does, (+mask, _)), (+way, _)))))) = h
