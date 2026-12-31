@@ -69,5 +69,15 @@ D. WHAT IS STILL A PREMISE AT THE TOP (P/proofs/right_join.bend of wip/codec 835
  pair         Pr.Wasm.pair, Pr.Spirv.pair: Pair.is_role of P/nest.bend. OPEN there.
  Until both are closed the final law is NOT proven. Their texts are of the tracks of the link and of the coordinator and are not compared here; nest.bend changed (56bbaf2e, 98618ed3).
 
+E. THE STATE OF THE LANES (src/Targets/Spirv/Build/proofs/lanes_now.bend)
+ E1 Root.parks, the parked place of the first lane: LESS IS SAID of two numbers
+    old  Lane.jumps(g, 0n, None{}, es, r, fs, x, u, Se.Cells.seen(cs, m, ks), Space.clean(s))
+    new  Hp.Ex(Nat, end => Hp.Ex(Nt.Wd, next => Lane.jumps(g, 0n, None{}, es, r, fs, x, u, Se.Cells.seen(cs, m, ks), Space.clean(s, end, next))))
+         Space.clean(s, end, next) has start, lim, base and old of s, as before. Its registers end and next were those of s, and now they are the two numbers.
+    Why  s is the space of the first lane NOW. While the place is parked, this lane works for another task, and its memory can grow: then end and next of s are new, but u, the machine of the time of the parking, is the old one.
+         So the old text did not follow for the next state without a proof that the parked turn does not read these registers.
+    The way back asks for no more than before: `backs` of lanes_back_from.bend has the same premises (4045 found, 0 refused). It takes end and next of now from the words of the lane, and the words of the place never named them.
+    STILL TO SEE: the pass after the way back (the kind gets) must run the turn of u from the slice of now. The two slices differ in other words too, so that proof needs a turn that does not read them in any case; end and next are two of them.
+
 NOT CHECKED: changes before c772d27d and d60b14f9; the texts of the laws of the lanes; whether shake.ts, which found the defs of the statement, can miss one (its small books are
 judged, but no proof says that it keeps each def that a statement names).
