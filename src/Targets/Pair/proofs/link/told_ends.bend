@@ -8,7 +8,6 @@ import ../../../../Shared/proofs/taut.bend as Tt
 import ../../../shared/target.bend as T
 import ../../role.bend as Ro
 import ../../link.bend as L
-import ../../nest.bend as Ne
 import ./inv.bend as I
 import ./whole.bend as W
 import ./every.bend as Ev
@@ -144,7 +143,7 @@ def Reads(q: Tl.Body(), -got: Tl.Body()) -> Data:
 def Pending(x: Ro.Last, q: Tl.Body(), e: Maybe<&2, L.Body>, +y: R.Fix) -> Data:
   match x e:
     case Ro.Last.ask{_} Some{L.Body{+n0, +sz}}:
-      K.P2({L.Link.ask(R.Fix.l0(y)) == None{} : Maybe<&2, L.Body>}, Reads(q, Ne.Body.read(Tr.Tree.get(~T.Bytes(), R.Fix.b(y), n0), sz)))
+      K.P2({L.Link.ask(R.Fix.l0(y)) == None{} : Maybe<&2, L.Body>}, Reads(q, Ro.Bytes.exact(Tr.Tree.get(~T.Bytes(), R.Fix.b(y), n0), sz)))
     case Ro.Last.ask{_} None{}:
       Empty
     case _ None{}:

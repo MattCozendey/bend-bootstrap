@@ -12,7 +12,6 @@ import ../../body.bend as Bo
 import ../../partner.bend as Pa
 import ../../role.bend as Ro
 import ../../link.bend as L
-import ../../nest.bend as Ne
 import ./inv.bend as I
 import ./whole.bend as W
 import ./every.bend as Ev
@@ -30,7 +29,7 @@ def MB() -> Data:
 
 # what stands at an address
 def at(b: Bytes(), a: Nat, n: Nat) -> MB():
-  Ne.Body.read(Tr.Tree.get(~T.Bytes(), b, U32.from_nat(a)), n)
+  Ro.Bytes.exact(Tr.Tree.get(~T.Bytes(), b, U32.from_nat(a)), n)
 
 # Entries.read for these bytes
 def reads(es: List<&2, Ro.Entry>, +ns: Bo.Names, +b: Bytes(), s: Maybe<&2, Ro.Sent>) -> Maybe<&2, Ro.Sent>:
@@ -68,7 +67,7 @@ def Weighed(m: MB(), -s: Maybe<&2, Nat>) -> Data:
 def Weighs(-h: I.Ranks(), -b: Bytes()) -> Data:
   Ev.Every(n => Weighed(Tr.Tree.get(~T.Bytes(), b, n), Tr.Tree.get(~Nat, h, n)))
 
-def read.is(m: MB(), +size: Nat, h: {Maybe.map(&2, T.Bytes(), Nat, bs => Ro.size(bs), m) == Some{size} : Maybe<&2, Nat>}) -> {Ne.Body.read(m, size) == m : MB()}:
+def read.is(m: MB(), +size: Nat, h: {Maybe.map(&2, T.Bytes(), Nat, bs => Ro.size(bs), m) == Some{size} : Maybe<&2, Nat>}) -> {Ro.Bytes.exact(m, size) == m : MB()}:
   match m:
     case None{}:
       {==}
@@ -77,7 +76,7 @@ def read.is(m: MB(), +size: Nat, h: {Maybe.map(&2, T.Bytes(), Nat, bs => Ro.size
       %Equal.sym(Bool, Nat.is_eq(Ro.size(bs), Ro.size(bs)), True{}, K.eq.refl(Ro.size(bs))) : {Bool.pick(MB(), _, Some{bs}, None{}) == Some{bs} : MB()}
       {==}
 
-def weighed.map(m: MB(), -s: Maybe<&2, Nat>, +size: Nat, h: Weighed(m, s), e: {s == Some{size} : Maybe<&2, Nat>}) -> {Ne.Body.read(m, size) == m : MB()}:
+def weighed.map(m: MB(), -s: Maybe<&2, Nat>, +size: Nat, h: Weighed(m, s), e: {s == Some{size} : Maybe<&2, Nat>}) -> {Ro.Bytes.exact(m, size) == m : MB()}:
   match m:
     case None{}:
       {==}
@@ -85,7 +84,7 @@ def weighed.map(m: MB(), -s: Maybe<&2, Nat>, +size: Nat, h: Weighed(m, s), e: {s
       read.is(Some{bs}, size, Equal.trans(Maybe<&2, Nat>, Some{Ro.size(bs)}, s, Some{size}, Equal.sym(Maybe<&2, Nat>, s, Some{Ro.size(bs)}, h), e))
 
 def sized(+b: Bytes(), +h: I.Ranks(), +n: U32, +size: Nat, +hw: Weighs(h, b), e: {Tr.Tree.get(~Nat, h, n) == Some{size} : Maybe<&2, Nat>}) -> Sized(b, n, size):
-  %Equal.sym(U32, U32.from_nat(U32.to_nat(n)), n, Na.from.to(n)) : {Ne.Body.read(Tr.Tree.get(~T.Bytes(), b, _), size) == Tr.Tree.get(~T.Bytes(), b, n) : MB()}
+  %Equal.sym(U32, U32.from_nat(U32.to_nat(n)), n, Na.from.to(n)) : {Ro.Bytes.exact(Tr.Tree.get(~T.Bytes(), b, _), size) == Tr.Tree.get(~T.Bytes(), b, n) : MB()}
   weighed.map(Tr.Tree.get(~T.Bytes(), b, n), Tr.Tree.get(~Nat, h, n), size, Ev.out(j => Weighed(Tr.Tree.get(~T.Bytes(), b, j), Tr.Tree.get(~Nat, h, j)), hw, n), e)
 
 # The blocks of the cut
