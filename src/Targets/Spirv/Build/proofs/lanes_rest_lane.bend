@@ -4,6 +4,8 @@
 # For ./lanes_rest.bend. x has the control of v (e). So each clause on control holds of x when it held of v, and Lane.goes and Lane.leaves only need what the lane holds (Se.Lane.held) anew.
 
 import Base
+import ../../Link/proofs/state.bend as Ls
+import ../../Link/proofs/rel.bend as Lr
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -160,13 +162,22 @@ def jumps(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Es(), +q: Nc.Beside, 
     case N.Prog{_, _, _, _, _, _} Tuple{+c, Tuple{S.Cpu{+r1, +r2, +r3, +r4, +r5}, Tuple{+w, Tuple{b1, Tuple{b2, Tuple{b3, Tuple{b4, Tuple{+k, Tuple{b5, b6}}}}}}}}}:
       (c, (S.Cpu{r1, r2, r3, r4, r5}, (w, (b1, (b2, (b3, (b4, (k, (b5, b6)))))))))
 
+def has.on(+n: Lr.Nums, +a: Nt.Wd, +i: Nat, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(v, x), h: Ls.Has(n, a, v, 0, i)) -> Ls.Has(n, a, x, 0, i):
+  (+lo, (+hi, (z, (a1, a2)))) = h
+  (lo, (hi, (z, (Equal.trans(Mu(), Me.Read(x, 0, Ls.At(i)), Me.Read(v, 0, Ls.At(i)), Some{lo}, Vi.at.read(v, x, 0, Ls.At(i), e), a1), Equal.trans(Mu(), Me.Read(x, 0, U32.add(Ls.At(i), 1)), Me.Read(v, 0, U32.add(Ls.At(i), 1)), Some{hi}, Vi.at.read(v, x, 0, U32.add(Ls.At(i), 1), e), a2)))))
+
+def space.regs(+n: Lr.Nums, s: S.Space, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(v, x), h: N.Space.regs(n, v, s)) -> N.Space.regs(n, x, s):
+  match s h:
+    case S.Space{+start, _, +base, _, _, _} Tuple{a, b}:
+      (has.on(n, Nt.Wd.adr{start}, 20n, v, x, e, a), has.on(n, Nt.Wd.adr{base}, 27n, v, x, e, b))
+
 # LAW. The same for a lane that leaves its task
 def leaves(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Es(), +q: Nc.Beside, +fs: S.Frames(), +id: Nat, +n: H.Mem(), +sh: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +n2: H.Mem(), +sh2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +p: S.Space, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(v, x),
   h: N.Lane.leaves(g, l, own, es, q, fs, id, S.Cells{n, sh, ns, ss}, p, v), h2: @+ks: H.Spots() -> @+m: H.Mem() -> @+t: Mm.Buffers -> Se.Lane.held(l, N.Prog.layout(g), ks, S.Cells{n, sh, ns, ss}, p, m, t, v, N.Prog.two(g)) -> Se.Lane.held(l, N.Prog.layout(g), ks, S.Cells{n2, sh2, ns2, ss2}, p, m, t, x, N.Prog.two(g))) ->
   N.Lane.leaves(g, l, own, es, q, fs, id, S.Cells{n2, sh2, ns2, ss2}, p, x):
   match h:
-    case Tuple{+a, Tuple{+u, Tuple{+m, Tuple{+ks, Tuple{b1, Tuple{b2, Tuple{a3, Tuple{a4, Tuple{l1, Tuple{l2, Tuple{Tuple{l3, Tuple{l4, l5}}, l6}}}}}}}}}}}:
+    case Tuple{+a, Tuple{+u, Tuple{+m, Tuple{+ks, Tuple{b1, Tuple{b2, Tuple{a3, Tuple{a4, Tuple{l1, Tuple{l2, Tuple{Tuple{l3, Tuple{l4, l5}}, Tuple{l6, l7}}}}}}}}}}}}:
       +two = N.Prog.two(g)
       +k = Gr.U(Nat.add(S.Own.count(own), 1n+List.length(&2, S.Entry, es)))
       (a, (u, (m, (ks, (h2(ks)(m)(u)(b1), (right(4n, u, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e, b2), (saved(a, v, x, e, a3), (jumps(g, l, own, es, q, fs, a, u, m, ks, ns, ss, ns2, ss2, p, a4),
-        (link(v, x, two, 17, 4, e, l1), (link(v, x, two, 21, 1, e, l2), ((link(v, x, two, 20, k, e, l3), (link(v, x, two, 44, k, e, l4), link(v, x, two, 45, k, e, l5))), waits(two, own, es, id, v, x, e, l6))))))))))))
+        (link(v, x, two, 17, 4, e, l1), (link(v, x, two, 21, 1, e, l2), ((link(v, x, two, 20, k, e, l3), (link(v, x, two, 44, k, e, l4), link(v, x, two, 45, k, e, l5))), (waits(two, own, es, id, v, x, e, l6), space.regs(N.Prog.nums(g), p, v, x, e, l7)))))))))))))

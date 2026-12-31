@@ -83,7 +83,7 @@ def gives() -> Gives.law():
     gives.of(vs, bs, two, l, n, b, id, alt, t0, t1, kl, kh, v, e, sm, fi, r, ha, vw, hl, hp, ho, hv, h6, h7, ht, g2, g3, g4, g5, Ln.there(bs, two, l, v, 17n, {==}, sm, vw), Ln.there(bs, two, l, v, 104n, {==}, sm, vw), Ln.there(bs, two, l, v, 105n, {==}, sm, vw))
 
 # So the value of the offer is said as N.Said.now asks: the next dispatch reads it in its bank, and in the other bank the word is there, or this lane still has to write it. o: the lanes that had their turn
-def said.now(+cs: Mm.Buffers, +two: Nat, +l: Nat, +b: Bool, +id: Nat, +kl: U32, +kh: U32, +e: U32, +o: Nat, +hl: Li.Le(1n+l, N.Lanes.most()), h: Given(cs, two, l, b, id, kl, kh, e)) -> Gc.And(N.Word.comes(cs, two, e, o, id, U32.add(2, Me.Bit(Bool.not(b))), 2), N.Word.comes(cs, two, e, 0n, id, U32.add(2, Me.Bit(b)), 2)):
+def said.now(+cs: Mm.Buffers, +two: Nat, +l: Nat, +b: Bool, +id: Nat, +kl: U32, +kh: U32, +e: U32, +o: Nat, +hl: Li.Le(1n+l, N.Lanes.most()), q: N.Word.quiet(cs, id, U32.add(2, Me.Bit(b))), h: Given(cs, two, l, b, id, kl, kh, e)) -> Gc.And(N.Word.comes(cs, two, e, o, id, U32.add(2, Me.Bit(Bool.not(b))), 2), N.Word.comes(cs, two, e, 0n, id, U32.add(2, Me.Bit(b)), 2)):
   match h:
     case ((+n1, _), (+u, (+vw, (_, (+ep, (+ec, +ev)))))):
-      (Inl{n1}, Inr{(l, (Li.le.zero(l), (hl, ((u, (vw, ep)), ((u, (vw, ec)), (u, (vw, ev)))))))})
+      (Inl{n1}, Inr{(q, (l, (Li.le.zero(l), (hl, ((u, (vw, ep)), ((u, (vw, ec)), (u, (vw, ev))))))))})

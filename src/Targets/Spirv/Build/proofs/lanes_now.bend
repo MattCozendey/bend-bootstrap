@@ -137,9 +137,13 @@ def Echo.waits(+bs: Mm.Buffers, +two: Nat, +e: U32, +o: Nat, +id: Nat, +i: U32, 
   Hp.Ex(Nat, l => Gc.And(Gc.Le(o, l), Gc.And(Gc.Le(1n+l, Lanes.most()), Gc.And(Lane.link(bs, two, l, G.At.epoch(), e),
     Gc.And(Lane.link(bs, two, l, G.At.echo(), U32.add(S.Bytes(id), U32.shln(i, 2n))), Lane.link(bs, two, l, U32.inc(G.At.echo()), x))))))
 
-# the word i of the record is x, or a lane from o on has still to write it
+# the word i of the record id says that there is no value
+def Word.quiet(+bs: Mm.Buffers, +id: Nat, +i: U32) -> Data:
+  Hp.Ex(U32, x => Gc.And(S.Note.is(bs, id, i, x), Gc.Alt({x == 0 : U32}, {x == 3 : U32})))
+
+# the word i of the record is x, or a lane from o on has still to write it, and the word says yet that there is no value
 def Word.comes(+bs: Mm.Buffers, +two: Nat, +e: U32, +o: Nat, +id: Nat, +i: U32, +x: U32) -> Data:
-  Gc.Alt(S.Note.is(bs, id, i, x), Echo.waits(bs, two, e, o, id, i, x))
+  Gc.Alt(S.Note.is(bs, id, i, x), Gc.And(Word.quiet(bs, id, i), Echo.waits(bs, two, e, o, id, i, x)))
 
 # the value of an offer: the bank r has the word for sure when the lane that said it was in the last dispatch
 def Said.now(t: Turn, +o: Nat, cs: S.Cells, +bs: Mm.Buffers, x: S.Said) -> Data:
@@ -153,10 +157,6 @@ def Saids.now(ss: List<&2, S.Said>, +t: Turn, +o: Nat, +cs: S.Cells, +bs: Mm.Buf
       Unit
     case Con{x, rest}:
       Gc.And(Said.now(t, o, cs, bs, x), Saids.now(rest, t, o, cs, bs))
-
-# the word i of the record id says that there is no value
-def Word.quiet(+bs: Mm.Buffers, +id: Nat, +i: U32) -> Data:
-  Hp.Ex(U32, x => Gc.And(S.Note.is(bs, id, i, x), Gc.Alt({x == 0 : U32}, {x == 3 : U32})))
 
 def Record.quiet(+bs: Mm.Buffers, +id: Nat) -> Data:
   Gc.And(Word.quiet(bs, id, 2), Word.quiet(bs, id, 3))
@@ -719,12 +719,18 @@ def Lane.jumps(g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>,
       Hp.Ex(Ss.Call, c => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, w => Gc.And(Makes(bs, r, fs, c), Gc.And({Ss.Call.is_good(c) == True{} : Bool},
         Gc.And(S.Turns(1n, Gr.U(two), x, u, z, w), Gc.And(Scan.none(u, two), Hp.Ex(Nt.Wd, k => Gc.And(Call.at(n, ms, top, l, c, k, z, w, cs2, s), Waits.words(own, c, k, es, gs, cs2, s))))))))))
 
+# where the space of a lane starts, and its watched frames, in the registers of the lane
+def Space.regs(+n: Lr.Nums, +v: Mm.Buffers, s: S.Space) -> Data:
+  match s:
+    case S.Space{+start, _, +base, _, _, _}:
+      Gc.And(Ls.Has(n, Nt.Wd.adr{start}, v, 0, 20n), Ls.Has(n, Nt.Wd.adr{base}, v, 0, 27n))
+
 # as S.Lane.leaves. m, ks: as in Lane.goes
 def Lane.leaves(+g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +r: Nc.Beside, +fs: S.Frames(), +id: Nat, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
   +two = Prog.two(g)
   +k = Gr.U(Nat.add(S.Own.count(own), 1n+List.length(&2, S.Entry, es)))
   Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Gc.And(Se.Lane.held(l, Prog.layout(g), ks, cs, s, m, u, v, two), Gc.And(Scan.same(u, v, two), Gc.And(S.Cpu.saved(x, v), Gc.And(Lane.jumps(g, l, own, es, r, fs, x, u, Se.Cells.seen(cs, m, ks), s),
-    Gc.And(S.Link.is(v, two, 17, 4), Gc.And(S.Link.is(v, two, 21, 1), Gc.And(Gc.And(S.Link.is(v, two, 20, k), Gc.And(S.Link.is(v, two, 44, k), S.Link.is(v, two, 45, k))), Waits.at(v, two, own, es, id))))))))))))
+    Gc.And(S.Link.is(v, two, 17, 4), Gc.And(S.Link.is(v, two, 21, 1), Gc.And(Gc.And(S.Link.is(v, two, 20, k), Gc.And(S.Link.is(v, two, 44, k), S.Link.is(v, two, 45, k))), Gc.And(Waits.at(v, two, own, es, id), Space.regs(Prog.nums(g), v, s)))))))))))))
 
 # the memory of the first lane when it comes back to its place: all that it showed stays, and all else is free (Clean of ../../Machine/group.bend)
 def Space.clean(s: S.Space) -> S.Space:
