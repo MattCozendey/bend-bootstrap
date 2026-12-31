@@ -39,14 +39,9 @@ def under.law() -> J.Under.law():
 # Back
 # ----
 
-def op(+o: Sh.Bin, +a: Sh.Exp, +b: Sh.Exp, +vs: List<&2, U32>, +v: Mm.Buffers, +x: U32, +y: U32, +z: U32, ha: R.Is(a, vs, v, x), hb: R.Is(b, vs, v, y), hz: {Me.Bin.eval(o, x, y) == Some{z} : Maybe<&2, U32>}) -> R.Is(Sh.Exp.op{o, a, b}, vs, v, z):
-  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(a, 0, vs, v), Some{x}, ha) : {Maybe.bind(&2, U32, U32, _, +c => Maybe.bind(&2, U32, U32, Me.Exp.eval(b, 0, vs, v), d => Me.Bin.eval(o, c, d))) == Some{z} : Maybe<&2, U32>}
-  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(b, 0, vs, v), Some{y}, hb) : {Maybe.bind(&2, U32, U32, _, d => Me.Bin.eval(o, x, d)) == Some{z} : Maybe<&2, U32>}
-  hz
-
 # whether two words are the same, as the machine asks it
 def eq(+i: U32, +b: Sh.Exp, +vs: List<&2, U32>, +v: Mm.Buffers, +x: U32, +y: U32, +c: Bool, ha: R.Is(G.V(i), vs, v, x), hb: R.Is(b, vs, v, y), +hc: {U32.is_eq(x, y) == c : Bool}) -> R.Is(Ma.Eq(G.V(i), b), vs, v, Me.Bit(c)):
-  op(Sh.Bin.eq{}, G.V(i), b, vs, v, x, y, Me.Bit(c), ha, hb, Equal.cong(Bool, Maybe<&2, U32>, z => Some{Me.Bit(z)}, U32.is_eq(x, y), c, hc))
+  R.bin(Sh.Bin.eq{}, G.V(i), b, vs, v, x, y, Me.Bit(c), ha, hb, Equal.cong(Bool, Maybe<&2, U32>, z => Some{Me.Bit(z)}, U32.is_eq(x, y), c, hc))
 
 def joined(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +hole: Bool, +enters: Bool, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +two: Nat, cs: S.Cells, +s: S.Space, h: J.Tracks(own, es, xs, hole, enters, vs, v, n, two, cs, s)) -> S.Vars.has(vs, G.Join(), J.Bit(enters)):
   match cs h:
