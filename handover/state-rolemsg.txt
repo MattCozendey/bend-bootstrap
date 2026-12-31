@@ -89,5 +89,13 @@ THE BYTES, DONE: lanes_read.bend (7,256), `read`: what the host reads from the b
   If the shader changes: group_ids.bend anew, and in group_valid and group_walk 171 constants, 88 variables, 277, 278, 282 and the bound 21111 (tuples of base.words and base.vars have 171 and 88 entries).
   The solver checks the last def of a book first and keeps what it computed: a heavy {==} may be found only thanks to its neighbours. Judge it alone.
   Base now: wip/lanesslice c715f7804 (turn_out repaired), wip/link3 2ea5b61fd, wip/simspirv 35e7c52e.
-NEXT: Linked of lanes_x2.bend with N.Loaded (wip/lanesbase 3fad10b31) and `made`; Valid for the runtime of the lanes when workroom names it.
-  shake.ts had lost the line that skips a comment in the first column: a match with such a comment in it lost its last cases in the small book. It is back; other branches need it too.
+THE STATE HAS THE PROGRAM, DONE (merge of wip/lanesbase 3fad10b31):
+  FALSE CLAUSE: Loaded of lanes_program.bend gives ProgEnv marks without a leading Mark.at, so it asks plain jumps, and the compiler marks each jump of a def to a def. lanes_loaded_case.bend (1,149): no_jump, marked.
+    That Loaded is then False of one program is an argument from the two, not a def. REPAIR, with lanescells: There(ms) in the ProgEnv clause only.
+  lanes_loaded.bend (14,641) has the repaired text as a copy. `linked`: the code of Program.code is Linked with a program hs of the book, joined. `loaded`: Linked and is_valid give Loaded for each memory with the
+    same buffer 3. `whole`: one hs has Linked, Runs (as `made`) and Loaded, with the premises of `made` (Valid, most below 2^16). lanes_linked_prog.bend (7,791): Linked(g, code, q) for a N.Prog, for lanes_x2.bend.
+  When the repaired text is in lanes_program.bend: take the copy away and use Pr.Loaded.
+  FOUND BY READING, told to link3: Made.fine of lanes_x2.bend asks two <= 256, but the compiler tests top <= 256 and two is double(top), so 512.
+  Loaded(q) -> Module(x) is simspirv's.
+NEXT: Valid for the runtime of the lanes when workroom names it.
+  shake.ts had lost the line that skips a comment in the first column: a match with such a comment in it lost its last cases in the small book. It is back; a merge of wip/lanesbase takes it away again (seen as one refused def, walk_sel.op.has).
