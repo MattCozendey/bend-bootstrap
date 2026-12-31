@@ -30,7 +30,7 @@ def collects.at(~G: Data, g: G, a: H.Answer, more: G -> H.Answer -> Bool) -> Boo
 def collects.next(~G: Data, r: H.Response<G>, more: G -> H.Answer -> Bool) -> Bool:
   match r:
     case H.Response{g, a}:
-      collects.at(~G, g, H.Answer.checked(a), more)
+      collects.at(~G, g, a, more)
 
 # the loop sends a collect of the slot k
 def Loop.collects(~C: Data, ~next: C -> H.Answer -> H.Action<C>, ~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, n: Nat, +h: H.Host<E, X>, act: H.Action<C>, +k: Nat) -> Bool:
@@ -105,7 +105,7 @@ def response.same(~C: Data, ~next: C -> H.Answer -> H.Action<C>, ~E: Data, ~X: D
     case H.Response{+g, +a}:
       %Equal.sym(H.Response<H.Host<E, X>>, ra, F.Response.waits(~E, ~X, H.Response{g, a}, k, x, p0), ea) : S.Ex(H.Host<E, X>, g1 => S.Ex(H.Answer, a1 => K.P2({H.Response.next(~H.Host<E, X>, _, host => reply => H.Loop(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, n, host, next(c)(reply))) == H.Response{F.Host.waits(~E, ~X, g1, k, x, p0), a1} : H.Response<H.Host<E, X>>}, {H.Response.next(~H.Host<E, X>, rb, host => reply => H.Loop(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, n, host, next(c)(reply))) == H.Response{F.Host.waits(~E, ~X, g1, k, x, p), a1} : H.Response<H.Host<E, X>>})))
       %Equal.sym(H.Response<H.Host<E, X>>, rb, F.Response.waits(~E, ~X, H.Response{g, a}, k, x, p), eb) : S.Ex(H.Host<E, X>, g1 => S.Ex(H.Answer, a1 => K.P2({H.Response.next(~H.Host<E, X>, F.Response.waits(~E, ~X, H.Response{g, a}, k, x, p0), host => reply => H.Loop(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, n, host, next(c)(reply))) == H.Response{F.Host.waits(~E, ~X, g1, k, x, p0), a1} : H.Response<H.Host<E, X>>}, {H.Response.next(~H.Host<E, X>, _, host => reply => H.Loop(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, n, host, next(c)(reply))) == H.Response{F.Host.waits(~E, ~X, g1, k, x, p), a1} : H.Response<H.Host<E, X>>})))
-      answer.same(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, H.Answer.checked(a), n, g, c, k, x, p0, p, (%ea : {collects.next(~H.Host<E, X>, _, host => reply => Loop.collects(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, n, host, next(c)(reply), k)) == False{} : Bool}; nc),
+      answer.same(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, a, n, g, c, k, x, p0, p, (%ea : {collects.next(~H.Host<E, X>, _, host => reply => Loop.collects(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, n, host, next(c)(reply), k)) == False{} : Bool}; nc),
         +b => no => go(g)(b)(port.after(~E, ~X, g, k, x, p0, pins, (%ea : Re.Waits(~X, E, S.Response.host(H.Host<E, X>, _), k, x, p0, pins); w)))(no))
 
 # LEMMA: while the slot k runs and the loop never collects it, its result changes nothing: every other answer, the end of the loop and the rest of the host are the same for each result, be it a reply, a halt or a trap
@@ -113,11 +113,11 @@ def uncollected.is_unseen(~C: Data, ~next: C -> H.Answer -> H.Action<C>, ~E: Dat
   +nc: {Loop.collects(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, n, F.Host.waits(~E, ~X, h, k, x, p0), act, k) == False{} : Bool}) -> Same(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, n, h, act, k, x, p0, p):
   match n act:
     case 0n H.Action.done{+a}:
-      (h, (H.Answer.checked(a), ({==}, {==})))
+      (h, (a, ({==}, {==})))
     case 0n H.Action.send{_, _}:
       (h, (H.Answer.not_done{}, ({==}, {==})))
     case 1n+_ H.Action.done{+a}:
-      (h, (H.Answer.checked(a), ({==}, {==})))
+      (h, (a, ({==}, {==})))
     case 1n+(+m) H.Action.send{+c, +q}:
       +no = Bo.or.f.l(S.Request.is_collect(q, k), collects.next(~H.Host<E, X>, H.Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, F.Host.waits(~E, ~X, h, k, x, p0), q), host => reply => Loop.collects(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, m, host, next(c)(reply), k)), nc)
       response.same(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, hidden.rest(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, k, x, q, Hi.result.is_hidden(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, k, x, q, pins, runs, no)), H.Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, F.Host.waits(~E, ~X, h, k, x, p0), q), H.Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, F.Host.waits(~E, ~X, h, k, x, p), q), m, c, k, x, p0, p, pins,

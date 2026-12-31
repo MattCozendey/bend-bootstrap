@@ -22,11 +22,17 @@ import ../../../Shared/proofs/tree_nat.bend as Tp
 import ../../../Shared/proofs/tree_nat_all.bend as Ta
 import ../../../Shared/proofs/kit.bend as K
 
-def Moved(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~restore: X -> Nat -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -e: G.Env(X), -g: G.Env(X)) -> Data:
+def Moved(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -e: G.Env(X), -g: G.Env(X)) -> Data:
   S.Moved<G.Env(X), X, s => c => M.change(~X, ~T.Bytes(), s, c), s => k => ps => pulse => B.publish(~X, ~read, s, k, ps, pulse), s => q => B.ask(~X, s, q), s => q => B.external(~X, ~restore, s, q), e, g>
 
 def grown.to(-X: Data, -ok: G.Put -> Data, -c: G.Core<X>, -r: H.Response<G.Env(X)>, -g: G.Env(X), -a: H.Answer, by: {r == H.Response{g, a} : H.Response<G.Env(X)>}, h: G.Grown(X, ok, c, G.After(X, r))) -> G.Grown(X, ok, c, G.Env.core(X, g)):
   %by : G.Grown(X, ok, c, G.After(X, _))
+  h
+
+# the same for a publication, whose rule speaks of its answer
+def published.to(-X: Data, -read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, -k: Nat, -p: H.Pulse<X>, -c: G.Core<X>, -r: H.Response<G.Env(X)>, -g: G.Env(X), -a: H.Answer, by: {r == H.Response{g, a} : H.Response<G.Env(X)>},
+  h: G.Grown(X, G.Shown(X, read, k, p, G.Lost(X, r)), c, G.After(X, r))) -> G.Grown(X, G.Shown(X, read, k, p, S.Answer.is_lost(a)), c, G.Env.core(X, g)):
+  %by : G.Grown(X, G.Shown(X, read, k, p, G.Lost(X, _)), c, G.After(X, _))
   h
 
 def grown.fine(-X: Data, -sized: X -> Data, -ok: G.Put -> Data, +c: G.Core<X>, -g: G.Core<X>, h: F.Core.fine(X, sized, c), r: G.Grown(X, ok, c, g)) -> F.Core.fine(X, sized, g):
@@ -34,19 +40,19 @@ def grown.fine(-X: Data, -sized: X -> Data, -ok: G.Put -> Data, +c: G.Core<X>, -
     case Tuple{ps, hs}:
       F.grows.fine(ps, X, sized, ok, c, g, hs, h)
 
-def changed.fine(~X: Data, -sized: X -> Data, r: Maybe<&2, C.Changed>, p: M.Plan<X, T.Bytes()>, l: C.Links(), t: C.Table, m: Tr.Tree<Maybe<&2, T.Bytes()>>, rs: List<&2, T.Bytes()>, seen: List<&2, T.Bytes()>, -g: G.Env(X),
+def changed.fine(~X: Data, -sized: X -> Data, r: Maybe<&2, C.Changed>, p: M.Plan<X, T.Bytes()>, l: C.Net, t: C.Table, m: Tr.Tree<Maybe<&2, T.Bytes()>>, rs: List<&2, T.Bytes()>, seen: List<&2, T.Bytes()>, -g: G.Env(X),
   by: {Maybe.map(&2, C.Changed, G.Env(X), x => M.changed(~X, ~T.Bytes(), M.Env{p, l, M.Mail{t, m}, rs, seen}, x), r) == Some{g} : Maybe<&2, G.Env(X)>}, hr: D.Changed.fine(r), h: F.Fine(X, sized, M.Env{p, l, M.Mail{t, m}, rs, seen})) ->
   F.Fine(X, sized, g):
   match r p hr h:
     case None{} _ _ _:
       K.none.some(G.Env(X), F.Fine(X, sized, g), g, by)
-    case Some{C.Changed{t2, ls}} M.Plan{r1, r2, r3, r4, r5, r6} Tuple{ht, _} Tuple{roles, _}:
-      %K.some.inj(G.Env(X), M.Env{M.Plan{r1, r2, r3, r4, r5, r6}, l, M.Mail{t2, C.Tree.release(~T.Bytes(), ls, m)}, rs, seen}, g, by) : F.Fine(X, sized, _)
+    case Some{C.Changed{t2, ls}} M.Plan{r1, r2, r3, r4, r5} Tuple{ht, _} Tuple{roles, _}:
+      %K.some.inj(G.Env(X), M.Env{M.Plan{r1, r2, r3, r4, r5}, l, M.Mail{t2, C.Tree.release(~T.Bytes(), ls, m)}, rs, seen}, g, by) : F.Fine(X, sized, _)
       Tuple{roles, ht}
 
 def table.of(-X: Data, -sized: X -> Data, p: M.Plan<X, T.Bytes()>, -t: C.Table, -m: Tr.Tree<Maybe<&2, T.Bytes()>>, h: F.Core.fine(X, sized, G.Core{p, M.Mail{t, m}})) -> F.Table.fine(t):
   match p h:
-    case M.Plan{_, _, _, _, _, _} Tuple{_, ht}:
+    case M.Plan{_, _, _, _, _} Tuple{_, ht}:
       ht
 
 def change.keeps(~X: Data, -sized: X -> Data, e: G.Env(X), +c: H.Change, -g: G.Env(X), by: {M.change(~X, ~T.Bytes(), e, c) == Some{g} : Maybe<&2, G.Env(X)>}, +h: F.Fine(X, sized, e)) -> F.Fine(X, sized, g):
@@ -55,7 +61,7 @@ def change.keeps(~X: Data, -sized: X -> Data, e: G.Env(X), +c: H.Change, -g: G.E
       changed.fine(~X, sized, C.Table.change(t, c), p, l, t, m, rs, seen, g, by, D.change.fine(t, c, table.of(X, sized, p, t, m, h)), h)
 
 # LAW: each request keeps Fine. This is Table.keeps
-def keeps(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~restore: X -> Nat -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -sized: X -> Data,
+def keeps(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -sized: X -> Data,
   +e: G.Env(X), +g: G.Env(X), m: Moved(~X, ~read, ~restore, e, g), h: F.Fine(X, sized, e)) -> F.Fine(X, sized, g):
   match m:
     case S.Moved.change{+c, by}:
@@ -64,8 +70,8 @@ def keeps(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~restore: X 
       grown.fine(X, sized, G.Lone, G.Env.core(X, e), G.Env.core(X, g), h, grown.to(X, G.Lone, G.Env.core(X, e), B.ask(~X, e, bs), g, a, by, G.ask(~X, e, bs)))
     case S.Moved.other{+q, a, by}:
       grown.fine(X, sized, G.Lone, G.Env.core(X, e), G.Env.core(X, g), h, grown.to(X, G.Lone, G.Env.core(X, e), B.external(~X, ~restore, e, q), g, a, by, G.external(~X, ~restore, e, q)))
-    case S.Moved.publish{+k, +ps, +p, a, by}:
-      grown.fine(X, sized, G.Shown(X, read, k, p), G.Env.core(X, e), G.Env.core(X, g), h, grown.to(X, G.Shown(X, read, k, p), G.Env.core(X, e), B.publish(~X, ~read, e, k, ps, p), g, a, by, G.publish(~X, ~read, e, k, ps, p)))
+    case S.Moved.publish{+k, +ps, +p, +a, by}:
+      grown.fine(X, sized, G.Shown(X, read, k, p, S.Answer.is_lost(a)), G.Env.core(X, e), G.Env.core(X, g), h, published.to(X, read, k, p, G.Env.core(X, e), B.publish(~X, ~read, e, k, ps, p), g, a, by, G.publish(~X, ~read, e, k, ps, p)))
 
 # Which ranges are new
 # --------------------
@@ -198,19 +204,19 @@ def lone.adds(+z: Unit, +p: G.Put, +o: Maybe<&2, Nat>, +a: Nat, +n: Nat, h: K.P2
       Empty.absurd(Lone.adds(z, o, a, n), no)
 
 type Turn<-X: Data> is Data:
-  Turn{slot: Nat, pulse: H.Pulse<X>}
+  Turn{slot: Nat, pulse: H.Pulse<X>, lost: Bool}
 
 def Turn.ok(-X: Data, -read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, z: Turn<X>, p: G.Put) -> Data:
   match z:
-    case Turn{k, q}:
-      G.Shown(X, read, k, q, p)
+    case Turn{k, q, l}:
+      G.Shown(X, read, k, q, l, p)
 
 def Turn.adds(-X: Data, -read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, z: Turn<X>, o: Maybe<&2, Nat>, +a: Nat, +n: Nat) -> Data:
   match z o:
-    case Turn{_, _} None{}:
+    case Turn{_, _, _} None{}:
       Unit
-    case Turn{k, q} Some{j}:
-      K.P2({j == k : Nat}, Fa.Pulse.shows(X, read, q, a, n))
+    case Turn{k, q, l} Some{j}:
+      K.P2({j == k : Nat}, K.P2({l == False{} : Bool}, Fa.Pulse.shows(X, read, q, a, n)))
 
 def shows.part(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~closed: Rd.Closed(X, read), q: H.Pulse<X>, +a: Nat, +n: Nat, +off: Nat, +size: Nat, h: Fa.Pulse.shows(X, read, q, a, n), fits: {Nat.is_le(Nat.add(off, size), n) == True{} : Bool}) ->
   Fa.Pulse.shows(X, read, q, Nat.add(a, off), size):
@@ -222,13 +228,13 @@ def shows.part(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~closed
 
 def turn.adds(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~closed: Rd.Closed(X, read), +z: Turn<X>, +p: G.Put, +o: Maybe<&2, Nat>, +a: Nat, +n: Nat, h: K.P2(Unit, Turn.ok(X, read, z, p)), part: Part(p, o, a, n)) -> Turn.adds(X, read, z, o, a, n):
   match z p h part:
-    case Turn{_, _} G.Put{None{}, _, _, _} _ eo:
+    case Turn{_, _, _} G.Put{None{}, _, _, _} _ eo:
       %eo : Turn.adds(X, read, z, _, a, n)
       Unit{}
-    case Turn{+k, +q} G.Put{Some{+j}, +a0, +n0, _} Tuple{_, Tuple{ej, shows}} Tuple{eo, Tuple{+off, Tuple{ea, fits}}}:
-      %eo : Turn.adds(X, read, Turn{k, q}, _, a, n)
-      %ea : K.P2({j == k : Nat}, Fa.Pulse.shows(X, read, q, _, n))
-      Tuple{ej, shows.part(~X, ~read, ~closed, q, a0, n0, off, n, shows, fits)}
+    case Turn{+k, +q, +l} G.Put{Some{+j}, +a0, +n0, _} Tuple{_, Tuple{ej, Tuple{nl, shows}}} Tuple{eo, Tuple{+off, Tuple{ea, fits}}}:
+      %eo : Turn.adds(X, read, Turn{k, q, l}, _, a, n)
+      %ea : K.P2({j == k : Nat}, K.P2({l == False{} : Bool}, Fa.Pulse.shows(X, read, q, _, n)))
+      Tuple{ej, Tuple{nl, shows.part(~X, ~read, ~closed, q, a0, n0, off, n, shows, fits)}}
 
 def registry.is(~X: Data, e: G.Env(X)) -> {Core.live(X, G.Env.core(X, e)) == M.registry(~X, ~T.Bytes(), e) : H.Regions()}:
   match e:
@@ -243,7 +249,7 @@ def named.env(~X: Data, +e: G.Env(X), +o: Maybe<&2, Nat>, +a: Nat, +n: Nat, -add
   %registry.is(~X, e) : S.Any(S.Named(_, o, a, n), adds)
   h
 
-def changed.back(~X: Data, r: Maybe<&2, C.Changed>, p: M.Plan<X, T.Bytes()>, l: C.Links(), +t: C.Table, m: Tr.Tree<Maybe<&2, T.Bytes()>>, rs: List<&2, T.Bytes()>, seen: List<&2, T.Bytes()>, -g: G.Env(X),
+def changed.back(~X: Data, r: Maybe<&2, C.Changed>, p: M.Plan<X, T.Bytes()>, l: C.Net, +t: C.Table, m: Tr.Tree<Maybe<&2, T.Bytes()>>, rs: List<&2, T.Bytes()>, seen: List<&2, T.Bytes()>, -g: G.Env(X),
   by: {Maybe.map(&2, C.Changed, G.Env(X), x => M.changed(~X, ~T.Bytes(), M.Env{p, l, M.Mail{t, m}, rs, seen}, x), r) == Some{g} : Maybe<&2, G.Env(X)>}, hr: Bk.change.back(C.Table.live(t), r), +o: Maybe<&2, Nat>, +a: Nat, +n: Nat,
   h: S.Named(M.registry(~X, ~T.Bytes(), g), o, a, n)) -> S.Named(C.Table.live(t), o, a, n):
   match r:
@@ -260,13 +266,13 @@ def change.named(~X: Data, e: G.Env(X), +c: H.Change, -g: G.Env(X), by: {M.chang
       changed.back(~X, C.Table.change(t, c), p, l, t, m, rs, seen, g, by, Bk.change.table(t, c), o, a, n, h)
 
 # LAW: each range after a request was there before, or is one that the request may add. This is Table.back
-def Adds(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: G.Env(X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>,
-  ~restore: X -> Nat -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -e: G.Env(X), -g: G.Env(X), m: Moved(~X, ~read, ~restore, e, g), o: Maybe<&2, Nat>, +a: Nat, +n: Nat) -> Data:
+def Adds(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: G.Env(X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>,
+  ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -e: G.Env(X), -g: G.Env(X), m: Moved(~X, ~read, ~restore, e, g), o: Maybe<&2, Nat>, +a: Nat, +n: Nat) -> Data:
   Fa.Moved.adds(G.Env(X), X, s => M.registry(~X, ~T.Bytes(), s), s => c => M.change(~X, ~T.Bytes(), s, c), s => i => j => M.route(~X, ~T.Bytes(), s, i, j), read, s => i => j => B.local(~X, s, i, j),
     s => k => M.start(~X, ~T.Bytes(), s, k), drive, s => k => ps => pulse => B.publish(~X, ~read, s, k, ps, pulse), s => q => B.ask(~X, s, q), s => q => B.external(~X, ~restore, s, q), e, g, m, o, a, n)
 
-def adds.ask(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: G.Env(X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>,
-  ~restore: X -> Nat -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -e: G.Env(X), -g: G.Env(X), -bs: T.Bytes(), -b: H.Answer, -by: {B.ask(~X, e, bs) == H.Response{g, b} : H.Response<G.Env(X)>},
+def adds.ask(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: G.Env(X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>,
+  ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -e: G.Env(X), -g: G.Env(X), -bs: T.Bytes(), -b: H.Answer, -by: {B.ask(~X, e, bs) == H.Response{g, b} : H.Response<G.Env(X)>},
   o: Maybe<&2, Nat>, +a: Nat, +n: Nat, h: S.Any(S.Named(M.registry(~X, ~T.Bytes(), e), o, a, n), Lone.adds(Unit{}, o, a, n))) ->
   S.Any(S.Named(M.registry(~X, ~T.Bytes(), e), o, a, n), Adds(~X, ~read, ~drive, ~restore, e, g, S.Moved.ask{bs, b, by}, o, a, n)):
   match o:
@@ -275,8 +281,8 @@ def adds.ask(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: G
     case Some{_}:
       h
 
-def adds.other(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: G.Env(X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>,
-  ~restore: X -> Nat -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -e: G.Env(X), -g: G.Env(X), -q: H.Request, -b: H.Answer, -by: {B.external(~X, ~restore, e, q) == H.Response{g, b} : H.Response<G.Env(X)>},
+def adds.other(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: G.Env(X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>,
+  ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -e: G.Env(X), -g: G.Env(X), -q: H.Request, -b: H.Answer, -by: {B.external(~X, ~restore, e, q) == H.Response{g, b} : H.Response<G.Env(X)>},
   o: Maybe<&2, Nat>, +a: Nat, +n: Nat, h: S.Any(S.Named(M.registry(~X, ~T.Bytes(), e), o, a, n), Lone.adds(Unit{}, o, a, n))) ->
   S.Any(S.Named(M.registry(~X, ~T.Bytes(), e), o, a, n), Adds(~X, ~read, ~drive, ~restore, e, g, S.Moved.other{q, b, by}, o, a, n)):
   match o:
@@ -285,9 +291,9 @@ def adds.other(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive:
     case Some{_}:
       h
 
-def adds.publish(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: G.Env(X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>,
-  ~restore: X -> Nat -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -e: G.Env(X), -g: G.Env(X), -k: Nat, -ps: H.Ports(), -p: H.Pulse<X>, -b: H.Answer, -by: {B.publish(~X, ~read, e, k, ps, p) == H.Response{g, b} : H.Response<G.Env(X)>},
-  o: Maybe<&2, Nat>, +a: Nat, +n: Nat, h: S.Any(S.Named(M.registry(~X, ~T.Bytes(), e), o, a, n), Turn.adds(X, read, Turn{k, p}, o, a, n))) ->
+def adds.publish(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: G.Env(X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>,
+  ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -e: G.Env(X), -g: G.Env(X), -k: Nat, -ps: H.Ports(), -p: H.Pulse<X>, -b: H.Answer, -by: {B.publish(~X, ~read, e, k, ps, p) == H.Response{g, b} : H.Response<G.Env(X)>},
+  o: Maybe<&2, Nat>, +a: Nat, +n: Nat, h: S.Any(S.Named(M.registry(~X, ~T.Bytes(), e), o, a, n), Turn.adds(X, read, Turn{k, p, S.Answer.is_lost(b)}, o, a, n))) ->
   S.Any(S.Named(M.registry(~X, ~T.Bytes(), e), o, a, n), Adds(~X, ~read, ~drive, ~restore, e, g, S.Moved.publish{k, ps, p, b, by}, o, a, n)):
   match o:
     case None{}:
@@ -295,8 +301,8 @@ def adds.publish(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~driv
     case Some{_}:
       h
 
-def back(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~closed: Rd.Closed(X, read), ~drive: G.Env(X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>,
-  ~restore: X -> Nat -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, +e: G.Env(X), +g: G.Env(X), m: Moved(~X, ~read, ~restore, e, g), +o: Maybe<&2, Nat>, +a: Nat, +n: Nat,
+def back(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~closed: Rd.Closed(X, read), ~drive: G.Env(X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>,
+  ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, +e: G.Env(X), +g: G.Env(X), m: Moved(~X, ~read, ~restore, e, g), +o: Maybe<&2, Nat>, +a: Nat, +n: Nat,
   h: S.Named(M.registry(~X, ~T.Bytes(), g), o, a, n)) -> S.Any(S.Named(M.registry(~X, ~T.Bytes(), e), o, a, n), Adds(~X, ~read, ~drive, ~restore, e, g, m, o, a, n)):
   match m:
     case S.Moved.change{+c, by}:
@@ -310,9 +316,9 @@ def back(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~closed: Rd.C
         grown.back(~Unit, ~(z => p => G.Lone(p)), ~(z => o => a => n => Lone.adds(z, o, a, n)), ~lone.adds, X, Unit{}, G.Env.core(X, e), G.Env.core(X, g), o, a, n,
           grown.to(X, G.Lone, G.Env.core(X, e), B.external(~X, ~restore, e, q), g, b, by, G.external(~X, ~restore, e, q)), named.core(~X, g, o, a, n, h))))
     case S.Moved.publish{+k, +ps, +p, +b, +by}:
-      adds.publish(~X, ~read, ~drive, ~restore, e, g, k, ps, p, b, by, o, a, n, named.env(~X, e, o, a, n, Turn.adds(X, read, Turn{k, p}, o, a, n),
-        grown.back(~Turn<X>, ~(z => p => Turn.ok(X, read, z, p)), ~(z => o => a => n => Turn.adds(X, read, z, o, a, n)), ~turn.adds(~X, ~read, ~closed), X, Turn{k, p}, G.Env.core(X, e), G.Env.core(X, g), o, a, n,
-          grown.to(X, G.Shown(X, read, k, p), G.Env.core(X, e), B.publish(~X, ~read, e, k, ps, p), g, b, by, G.publish(~X, ~read, e, k, ps, p)), named.core(~X, g, o, a, n, h))))
+      adds.publish(~X, ~read, ~drive, ~restore, e, g, k, ps, p, b, by, o, a, n, named.env(~X, e, o, a, n, Turn.adds(X, read, Turn{k, p, S.Answer.is_lost(b)}, o, a, n),
+        grown.back(~Turn<X>, ~(z => p => Turn.ok(X, read, z, p)), ~(z => o => a => n => Turn.adds(X, read, z, o, a, n)), ~turn.adds(~X, ~read, ~closed), X, Turn{k, p, S.Answer.is_lost(b)}, G.Env.core(X, e), G.Env.core(X, g), o, a, n,
+          published.to(X, read, k, p, G.Env.core(X, e), B.publish(~X, ~read, e, k, ps, p), g, b, by, G.publish(~X, ~read, e, k, ps, p)), named.core(~X, g, o, a, n, h))))
 
 # Private bytes
 # -------------
@@ -406,7 +412,7 @@ def hit.misses(+live: H.Regions(), +ls: List<&2, Nat>, +a: Nat, +n: Nat, h: D.Hi
       %adds : D.Misses(ls, _)
       D.misses(ls, live, j, g, y, m, x, at, K.le.trans(x, Nat.add(x, n), m, K.le.add(x, n), fits), hs)
 
-def changed.stays(~X: Data, r: Maybe<&2, C.Changed>, +p: M.Plan<X, T.Bytes()>, +l: C.Links(), +t: C.Table, +m: Tr.Tree<Maybe<&2, T.Bytes()>>, +rs: List<&2, T.Bytes()>, +seen: List<&2, T.Bytes()>, -g: G.Env(X),
+def changed.stays(~X: Data, r: Maybe<&2, C.Changed>, +p: M.Plan<X, T.Bytes()>, +l: C.Net, +t: C.Table, +m: Tr.Tree<Maybe<&2, T.Bytes()>>, +rs: List<&2, T.Bytes()>, +seen: List<&2, T.Bytes()>, -g: G.Env(X),
   by: {Maybe.map(&2, C.Changed, G.Env(X), x => M.changed(~X, ~T.Bytes(), M.Env{p, l, M.Mail{t, m}, rs, seen}, x), r) == Some{g} : Maybe<&2, G.Env(X)>}, hr: D.Changed.fine(r), +a: Nat, +n: Nat,
   h: S.Named(M.registry(~X, ~T.Bytes(), g), None{}, a, n)) -> {Core.bytes(X, G.Env.core(X, g), a) == D.Bytes(m, a) : Maybe<&2, T.Bytes()>}:
   match r hr:
@@ -438,7 +444,7 @@ def local.same(~X: Data, +e: G.Env(X), +g: G.Env(X), +a: Nat, +n: Nat, h: {Core.
     Equal.sym(Maybe<&2, T.Bytes()>, B.local(~X, e, a, n), Cut(Core.bytes(X, G.Env.core(X, e), a), n), local.is(~X, e, a, n)))
 
 # LAW: private bytes with a range before and after a request are the same. This is Private.stays
-def stays(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~restore: X -> Nat -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -sized: X -> Data,
+def stays(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -sized: X -> Data,
   +e: G.Env(X), +g: G.Env(X), m: Moved(~X, ~read, ~restore, e, g), +hf: F.Fine(X, sized, e), +a: Nat, +n: Nat, h0: S.Named(M.registry(~X, ~T.Bytes(), e), None{}, a, n), h1: S.Named(M.registry(~X, ~T.Bytes(), g), None{}, a, n)) ->
   {B.local(~X, g, a, n) == B.local(~X, e, a, n) : Maybe<&2, T.Bytes()>}:
   match m:
@@ -448,9 +454,9 @@ def stays(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~restore: X 
       local.same(~X, e, g, a, n, grown.stays(X, G.Lone, G.Env.core(X, e), G.Env.core(X, g), a, grown.to(X, G.Lone, G.Env.core(X, e), B.ask(~X, e, bs), g, b, by, G.ask(~X, e, bs)), env.under(~X, sized, e, a, n, hf, h0)))
     case S.Moved.other{+q, b, by}:
       local.same(~X, e, g, a, n, grown.stays(X, G.Lone, G.Env.core(X, e), G.Env.core(X, g), a, grown.to(X, G.Lone, G.Env.core(X, e), B.external(~X, ~restore, e, q), g, b, by, G.external(~X, ~restore, e, q)), env.under(~X, sized, e, a, n, hf, h0)))
-    case S.Moved.publish{+k, +ps, +p, b, by}:
-      local.same(~X, e, g, a, n, grown.stays(X, G.Shown(X, read, k, p), G.Env.core(X, e), G.Env.core(X, g), a,
-        grown.to(X, G.Shown(X, read, k, p), G.Env.core(X, e), B.publish(~X, ~read, e, k, ps, p), g, b, by, G.publish(~X, ~read, e, k, ps, p)), env.under(~X, sized, e, a, n, hf, h0)))
+    case S.Moved.publish{+k, +ps, +p, +b, by}:
+      local.same(~X, e, g, a, n, grown.stays(X, G.Shown(X, read, k, p, S.Answer.is_lost(b)), G.Env.core(X, e), G.Env.core(X, g), a,
+        published.to(X, read, k, p, G.Env.core(X, e), B.publish(~X, ~read, e, k, ps, p), g, b, by, G.publish(~X, ~read, e, k, ps, p)), env.under(~X, sized, e, a, n, hf, h0)))
 
 # The first table
 # ---------------
@@ -461,32 +467,32 @@ def clean.at(+o: Nat, +a: Nat, +n: Nat, h: S.Named(Tr.Tree.none{}, Some{o}, a, n
       K.none.some(H.Backing, Empty, H.Backing{Some{o}, v, a, n}, eq)
 
 # LAW: the first table of a pair has no range of a machine
-def pair.clean(~X: Data, a: X, b: Maybe<&2, X>, l: R.Links, p: H.Policy, ordinary: X, fuel: Nat, i: T.Bytes(), rs: List<&2, T.Bytes()>) ->
-  Fa.Table.clean(M.registry(~X, ~T.Bytes(), M.pair(~X, ~T.Bytes(), a, b, l, p, ordinary, fuel, i, rs))):
+def pair.clean(~X: Data, a: X, b: Maybe<&2, X>, l: R.Links, fate: List<&2, Bool>, ordinary: X, i: T.Bytes(), rs: List<&2, T.Bytes()>) ->
+  Fa.Table.clean(M.registry(~X, ~T.Bytes(), M.pair(~X, ~T.Bytes(), a, b, l, fate, ordinary, i, rs))):
   +o => +x => +n => h => clean.at(o, x, n, h)
 
 # LAW: nor has that of a pair with a third machine
-def nested.clean(~X: Data, a: X, b: Maybe<&2, X>, c: Maybe<&2, X>, l: R.Links, p: H.Policy, m: R.Links, q: H.Policy, ordinary: X, fuel: Nat, i: T.Bytes(), rs: List<&2, T.Bytes()>) ->
-  Fa.Table.clean(M.registry(~X, ~T.Bytes(), M.nested(~X, ~T.Bytes(), a, b, c, l, p, m, q, ordinary, fuel, i, rs))):
+def nested.clean(~X: Data, a: X, b: Maybe<&2, X>, c: Maybe<&2, X>, l: R.Links, m: R.Links, fate: List<&2, Bool>, ordinary: X, i: T.Bytes(), rs: List<&2, T.Bytes()>) ->
+  Fa.Table.clean(M.registry(~X, ~T.Bytes(), M.nested(~X, ~T.Bytes(), a, b, c, l, m, fate, ordinary, i, rs))):
   +o => +x => +n => h => clean.at(o, x, n, h)
 
 # The forms of the host
 # ---------------------
 
-def table.keeps(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: G.Env(X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>,
-  ~restore: X -> Nat -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -sized: X -> Data) ->
+def table.keeps(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: G.Env(X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>,
+  ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -sized: X -> Data) ->
   Fa.Table.keeps(G.Env(X), X, s => M.registry(~X, ~T.Bytes(), s), s => c => M.change(~X, ~T.Bytes(), s, c), s => i => j => M.route(~X, ~T.Bytes(), s, i, j), read, s => i => j => B.local(~X, s, i, j),
     s => k => M.start(~X, ~T.Bytes(), s, k), drive, s => k => ps => pulse => B.publish(~X, ~read, s, k, ps, pulse), s => q => B.ask(~X, s, q), s => q => B.external(~X, ~restore, s, q), s => F.Fine(X, sized, s)):
   +e => +g => +m => h => keeps(~X, ~read, ~restore, sized, e, g, m, h)
 
-def table.back(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~closed: Rd.Closed(X, read), ~drive: G.Env(X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>,
-  ~restore: X -> Nat -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -sized: X -> Data) ->
+def table.back(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~closed: Rd.Closed(X, read), ~drive: G.Env(X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>,
+  ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -sized: X -> Data) ->
   Fa.Table.back(G.Env(X), X, s => M.registry(~X, ~T.Bytes(), s), s => c => M.change(~X, ~T.Bytes(), s, c), s => i => j => M.route(~X, ~T.Bytes(), s, i, j), read, s => i => j => B.local(~X, s, i, j),
     s => k => M.start(~X, ~T.Bytes(), s, k), drive, s => k => ps => pulse => B.publish(~X, ~read, s, k, ps, pulse), s => q => B.ask(~X, s, q), s => q => B.external(~X, ~restore, s, q), s => F.Fine(X, sized, s)):
   +e => +g => +m => h => +o => +a => +n => named => back(~X, ~read, ~closed, ~drive, ~restore, e, g, m, o, a, n, named)
 
-def private.stays(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: G.Env(X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>,
-  ~restore: X -> Nat -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -sized: X -> Data) ->
+def private.stays(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: G.Env(X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>,
+  ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome, -sized: X -> Data) ->
   Fa.Private.stays(G.Env(X), X, s => M.registry(~X, ~T.Bytes(), s), s => c => M.change(~X, ~T.Bytes(), s, c), s => i => j => M.route(~X, ~T.Bytes(), s, i, j), read, s => i => j => B.local(~X, s, i, j),
     s => k => M.start(~X, ~T.Bytes(), s, k), drive, s => k => ps => pulse => B.publish(~X, ~read, s, k, ps, pulse), s => q => B.ask(~X, s, q), s => q => B.external(~X, ~restore, s, q), s => F.Fine(X, sized, s)):
   +e => +g => +m => h => +a => +n => h0 => h1 => stays(~X, ~read, ~restore, sized, e, g, m, h, a, n, h0, h1)
