@@ -132,10 +132,10 @@ def one(xs: X.Bs(), fl: L.Fit.law(), module: L.Module.law(), +z: X.Fixed, +t: Na
 # All of them
 # -----------
 
-def Fits(+q: Nat, +o: Br.Says, +z: X.Fixed, +ds: Mm.Buffers) -> Data:
-  Br.Host.fits(q, o, X.Fixed.driver(z), Br.Host.said(ds))
+def Fits(+q: Nat, +o: Br.Says, +z: X.Fixed, +s: Fl.Step, +ds: Mm.Buffers) -> Data:
+  Br.Host.fits(q, o, X.Fixed.driver(z), X.Fixed.g(z), s, Br.Host.said(ds))
 
-def by.one(o: Br.Says, fl: L.Fit.law(), module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +i: Nat, +left: Maybe<&2, Nat>, +w: X.Pos, +el: {left == X.Pos.left(w) : Maybe<&2, Nat>}, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +ds: Mm.Buffers, +gr: X.Grants(X.Run.free(X.Fixed.run(z)), gs), +fine: X.Fixed.fine(z), +fw: Gc.And(L.Epoch.few(e), X.Lanes.fine(w0)), +wh: X.Says.where(o, z, t, n, us, asked, k, j, s, xs, qs), +cn: X.Counts(left, X.Place.boots{o, i}, z, s, xs), +fg: Fits(1n, o, z, ds), h: L.Boots.keeps(Br.Host.does(1n, ds, o, xs, Sv.Spirv.answer(gs), X.Fixed.most(z), Sv.Spirv.turn(ts)), z, X.Turn.of(z, s, X.Bank(odd), e, w0), i)) -> X.Hosted(z, w, Sv.Spirv.serve(1, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)):
+def by.one(o: Br.Says, fl: L.Fit.law(), module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +i: Nat, +left: Maybe<&2, Nat>, +w: X.Pos, +el: {left == X.Pos.left(w) : Maybe<&2, Nat>}, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +ds: Mm.Buffers, +gr: X.Grants(X.Run.free(X.Fixed.run(z)), gs), +fine: X.Fixed.fine(z), +fw: Gc.And(L.Epoch.few(e), X.Lanes.fine(w0)), +wh: X.Says.where(o, z, t, n, us, asked, k, j, s, xs, qs), +cn: X.Counts(left, X.Place.boots{o, i}, z, s, xs), +fg: Fits(1n, o, z, s, ds), h: L.Boots.keeps(Br.Host.does(1n, ds, o, xs, Sv.Spirv.answer(gs), X.Fixed.most(z), Sv.Spirv.turn(ts)), z, X.Turn.of(z, s, X.Bank(odd), e, w0), i)) -> X.Hosted(z, w, Sv.Spirv.serve(1, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)):
   match o:
     case Br.Says.gives{Fs.Turn.halt{+a}}:
       Empty.absurd(X.Hosted(z, w, Sv.Spirv.serve(1, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)), fg)
@@ -152,7 +152,7 @@ def by.one(o: Br.Says, fl: L.Fit.law(), module: L.Module.law(), +z: X.Fixed, +t:
     case Br.Says.has{}:
       Empty.absurd(X.Hosted(z, w, Sv.Spirv.serve(1, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)), fg)
 
-def by.two(o: Br.Says, module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +i: Nat, +left: Maybe<&2, Nat>, +w: X.Pos, +el: {left == X.Pos.left(w) : Maybe<&2, Nat>}, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +ds: Mm.Buffers, +gr: X.Grants(X.Run.free(X.Fixed.run(z)), gs), +fine: X.Fixed.fine(z), +fw: Gc.And(L.Epoch.few(e), X.Lanes.fine(w0)), +wh: X.Says.where(o, z, t, n, us, asked, k, j, s, xs, qs), +cn: X.Counts(left, X.Place.boots{o, i}, z, s, xs), +fg: Fits(2n, o, z, ds), h: L.Boots.keeps(Br.Host.does(2n, ds, o, xs, Sv.Spirv.answer(gs), X.Fixed.most(z), Sv.Spirv.turn(ts)), z, X.Turn.of(z, s, X.Bank(odd), e, w0), i)) -> X.Hosted(z, w, Sv.Spirv.serve(2, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)):
+def by.two(o: Br.Says, module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +i: Nat, +left: Maybe<&2, Nat>, +w: X.Pos, +el: {left == X.Pos.left(w) : Maybe<&2, Nat>}, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +ds: Mm.Buffers, +gr: X.Grants(X.Run.free(X.Fixed.run(z)), gs), +fine: X.Fixed.fine(z), +fw: Gc.And(L.Epoch.few(e), X.Lanes.fine(w0)), +wh: X.Says.where(o, z, t, n, us, asked, k, j, s, xs, qs), +cn: X.Counts(left, X.Place.boots{o, i}, z, s, xs), +fg: Fits(2n, o, z, s, ds), h: L.Boots.keeps(Br.Host.does(2n, ds, o, xs, Sv.Spirv.answer(gs), X.Fixed.most(z), Sv.Spirv.turn(ts)), z, X.Turn.of(z, s, X.Bank(odd), e, w0), i)) -> X.Hosted(z, w, Sv.Spirv.serve(2, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)):
   match o:
     case Br.Says.gives{Fs.Turn.halt{+a}}:
       two(z, t, n, us, asked, k, j, s, xs, qs, order, ts, gs, ds, w, fine, a, wh, fg)
@@ -169,7 +169,7 @@ def by.two(o: Br.Says, module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, +u
     case Br.Says.has{}:
       Empty.absurd(X.Hosted(z, w, Sv.Spirv.serve(2, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)), fg)
 
-def by.three(o: Br.Says, module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +i: Nat, +left: Maybe<&2, Nat>, +w: X.Pos, +el: {left == X.Pos.left(w) : Maybe<&2, Nat>}, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +ds: Mm.Buffers, +gr: X.Grants(X.Run.free(X.Fixed.run(z)), gs), +fine: X.Fixed.fine(z), +fw: Gc.And(L.Epoch.few(e), X.Lanes.fine(w0)), +wh: X.Says.where(o, z, t, n, us, asked, k, j, s, xs, qs), +cn: X.Counts(left, X.Place.boots{o, i}, z, s, xs), +fg: Fits(3n, o, z, ds), h: L.Boots.keeps(Br.Host.does(3n, ds, o, xs, Sv.Spirv.answer(gs), X.Fixed.most(z), Sv.Spirv.turn(ts)), z, X.Turn.of(z, s, X.Bank(odd), e, w0), i)) -> X.Hosted(z, w, Sv.Spirv.serve(3, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)):
+def by.three(o: Br.Says, module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +i: Nat, +left: Maybe<&2, Nat>, +w: X.Pos, +el: {left == X.Pos.left(w) : Maybe<&2, Nat>}, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +ds: Mm.Buffers, +gr: X.Grants(X.Run.free(X.Fixed.run(z)), gs), +fine: X.Fixed.fine(z), +fw: Gc.And(L.Epoch.few(e), X.Lanes.fine(w0)), +wh: X.Says.where(o, z, t, n, us, asked, k, j, s, xs, qs), +cn: X.Counts(left, X.Place.boots{o, i}, z, s, xs), +fg: Fits(3n, o, z, s, ds), h: L.Boots.keeps(Br.Host.does(3n, ds, o, xs, Sv.Spirv.answer(gs), X.Fixed.most(z), Sv.Spirv.turn(ts)), z, X.Turn.of(z, s, X.Bank(odd), e, w0), i)) -> X.Hosted(z, w, Sv.Spirv.serve(3, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)):
   match o:
     case Br.Says.gives{Fs.Turn.halt{+a}}:
       Empty.absurd(X.Hosted(z, w, Sv.Spirv.serve(3, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)), fg)
@@ -186,7 +186,13 @@ def by.three(o: Br.Says, module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, 
     case Br.Says.has{}:
       Empty.absurd(X.Hosted(z, w, Sv.Spirv.serve(3, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)), fg)
 
-def by.six(o: Br.Says, module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +i: Nat, +left: Maybe<&2, Nat>, +w: X.Pos, +el: {left == X.Pos.left(w) : Maybe<&2, Nat>}, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +ds: Mm.Buffers, +gr: X.Grants(X.Run.free(X.Fixed.run(z)), gs), +fine: X.Fixed.fine(z), +fw: Gc.And(L.Epoch.few(e), X.Lanes.fine(w0)), +wh: X.Says.where(o, z, t, n, us, asked, k, j, s, xs, qs), +cn: X.Counts(left, X.Place.boots{o, i}, z, s, xs), +fg: Fits(6n, o, z, ds), h: L.Boots.keeps(Br.Host.does(6n, ds, o, xs, Sv.Spirv.answer(gs), X.Fixed.most(z), Sv.Spirv.turn(ts)), z, X.Turn.of(z, s, X.Bank(odd), e, w0), i)) -> X.Hosted(z, w, Sv.Spirv.serve(6, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)):
+# the turn gets stuck after its input, so it ended without a value
+def stuck.ends(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), wh: X.Goes.where(z, t, n, us, asked, k, j, s, xs, qs), h: Br.Stuck(X.Fixed.g(z), s)) -> X.Ended(z, t, n, us, asked, k, j, Fs.Turn.none{}):
+  match wh h:
+    case Tuple{+at, Tuple{+es, _}} Tuple{+m, +e}:
+      Tuple{at, Tuple{m, (%es : {Fs.Step.turn(Fl.State.run(m, X.Fixed.blocks(z), _)) == Fs.Turn.none{} : Fs.Turn}; (%Equal.sym(Fl.Step, Fl.State.run(m, X.Fixed.blocks(z), s), Fl.Step.stuck{}, e) : {Fs.Step.turn(_) == Fs.Turn.none{} : Fs.Turn}; {==}))}}
+
+def by.six(o: Br.Says, module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +i: Nat, +left: Maybe<&2, Nat>, +w: X.Pos, +el: {left == X.Pos.left(w) : Maybe<&2, Nat>}, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +ds: Mm.Buffers, +gr: X.Grants(X.Run.free(X.Fixed.run(z)), gs), +fine: X.Fixed.fine(z), +fw: Gc.And(L.Epoch.few(e), X.Lanes.fine(w0)), +wh: X.Says.where(o, z, t, n, us, asked, k, j, s, xs, qs), +cn: X.Counts(left, X.Place.boots{o, i}, z, s, xs), +fg: Fits(6n, o, z, s, ds), h: L.Boots.keeps(Br.Host.does(6n, ds, o, xs, Sv.Spirv.answer(gs), X.Fixed.most(z), Sv.Spirv.turn(ts)), z, X.Turn.of(z, s, X.Bank(odd), e, w0), i)) -> X.Hosted(z, w, Sv.Spirv.serve(6, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)):
   match o:
     case Br.Says.gives{Fs.Turn.halt{+a}}:
       Empty.absurd(X.Hosted(z, w, Sv.Spirv.serve(6, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)), fg)
@@ -201,9 +207,9 @@ def by.six(o: Br.Says, module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, +u
     case Br.Says.wants{}:
       Empty.absurd(X.Hosted(z, w, Sv.Spirv.serve(6, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)), fg)
     case Br.Says.has{}:
-      Empty.absurd(X.Hosted(z, w, Sv.Spirv.serve(6, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)), fg)
+      Inl{Tuple{Oc.Outcome.no_result{}, Tuple{{==}, En.none(z, t, n, us, asked, k, j, fine, stuck.ends(z, t, n, us, asked, k, j, s, xs, qs, wh, fg))}}}
 
-def five(o: Br.Says, +z: X.Fixed, +ds: Mm.Buffers, fg: Fits(5n, o, z, ds)) -> {X.Run.free(X.Fixed.run(z)) == False{} : Bool}:
+def five(o: Br.Says, +z: X.Fixed, +s: Fl.Step, +ds: Mm.Buffers, fg: Fits(5n, o, z, s, ds)) -> {X.Run.free(X.Fixed.run(z)) == False{} : Bool}:
   match o:
     case Br.Says.gives{Fs.Turn.halt{_}}:
       fg
@@ -220,7 +226,7 @@ def five(o: Br.Says, +z: X.Fixed, +ds: Mm.Buffers, fg: Fits(5n, o, z, ds)) -> {X
     case Br.Says.has{}:
       fg
 
-def by(q: Nat, fl: L.Fit.law(), module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +i: Nat, +left: Maybe<&2, Nat>, +w: X.Pos, +el: {left == X.Pos.left(w) : Maybe<&2, Nat>}, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +ds: Mm.Buffers, +gr: X.Grants(X.Run.free(X.Fixed.run(z)), gs), +fine: X.Fixed.fine(z), +fw: Gc.And(L.Epoch.few(e), X.Lanes.fine(w0)), +o: Br.Says, +wh: X.Says.where(o, z, t, n, us, asked, k, j, s, xs, qs), +cn: X.Counts(left, X.Place.boots{o, i}, z, s, xs), +fg: Fits(q, o, z, ds), h: L.Boots.keeps(Br.Host.does(q, ds, o, xs, Sv.Spirv.answer(gs), X.Fixed.most(z), Sv.Spirv.turn(ts)), z, X.Turn.of(z, s, X.Bank(odd), e, w0), i)) -> X.Hosted(z, w, Sv.Spirv.serve(U32.from_nat(q), X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)):
+def by(q: Nat, fl: L.Fit.law(), module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +i: Nat, +left: Maybe<&2, Nat>, +w: X.Pos, +el: {left == X.Pos.left(w) : Maybe<&2, Nat>}, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +ds: Mm.Buffers, +gr: X.Grants(X.Run.free(X.Fixed.run(z)), gs), +fine: X.Fixed.fine(z), +fw: Gc.And(L.Epoch.few(e), X.Lanes.fine(w0)), +o: Br.Says, +wh: X.Says.where(o, z, t, n, us, asked, k, j, s, xs, qs), +cn: X.Counts(left, X.Place.boots{o, i}, z, s, xs), +fg: Fits(q, o, z, s, ds), h: L.Boots.keeps(Br.Host.does(q, ds, o, xs, Sv.Spirv.answer(gs), X.Fixed.most(z), Sv.Spirv.turn(ts)), z, X.Turn.of(z, s, X.Bank(odd), e, w0), i)) -> X.Hosted(z, w, Sv.Spirv.serve(U32.from_nat(q), X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)):
   match q:
     case 0n:
       zero(module, z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, i, left, w, el, order, ts, gs, ds, gr, fine, fw, o, wh, cn, h)
@@ -233,7 +239,7 @@ def by(q: Nat, fl: L.Fit.law(), module: L.Module.law(), +z: X.Fixed, +t: Nat, +n
     case 4n:
       four(module, z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, i, left, w, el, order, ts, gs, ds, gr, fine, fw, o, wh, cn, h)
     case 5n:
-      Ho.out(z, w, five(o, z, ds, fg))
+      Ho.out(z, w, five(o, z, s, ds, fg))
     case 6n:
       by.six(o, module, z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, i, left, w, el, order, ts, gs, ds, gr, fine, fw, wh, cn, fg, h)
     case 7n++m0:
@@ -258,4 +264,4 @@ def host(fl: L.Fit.law(), module: L.Module.law(), rule: L.Boots.host.law(), +z: 
     case Tuple{Tuple{bo, +sz}, Tuple{+wh, Tuple{+fine, Tuple{Tuple{+fw, +ct}, +cn}}}}:
       +tw = {Se.twice(ds) : {Mm.Buffers.settle(Mm.Buffers.settle(ds)) == Mm.Buffers.settle(ds) : Mm.Buffers}}
       done(fl, module, z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, i, left, order, ts, gs, ds, gr, fine, fw, o, wh, cn,
-        rule.use(z, s, X.Bank(odd), e, w0, i, o, xs, Sv.Spirv.answer(gs), Sv.Spirv.turn(ts), ds, rule(z)(s)(X.Bank(odd))(e)(w0)(i)(o)(xs)(Sv.Spirv.answer(gs))(Sv.Spirv.turn(ts))(ds), fine, Ho.gives(z, gs, gr), bo, Tuple{(%tw : X.Sized(X.Fixed.two(z), X.Fixed.most(z), _); sz), (%tw : S.Control.is(_, 1, 1); ct)}))
+        rule.use(z, s, X.Bank(odd), e, w0, i, o, xs, Sv.Spirv.answer(gs), Sv.Spirv.turn(ts), ds, rule(z)(s)(X.Bank(odd))(e)(w0)(i)(o)(xs)(Sv.Spirv.answer(gs))(Sv.Spirv.turn(ts))(ds), fine, Ho.gives(z, gs, gr), bo, Tuple{(%tw : X.Sized(z, _); sz), (%tw : S.Control.is(_, 1, 1); ct)}))

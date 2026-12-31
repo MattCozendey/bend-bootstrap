@@ -1,0 +1,6 @@
+STATE OF THE TRACK simrole (branch wip/simrole)
+DONE   Turns.live for both kinds (joined by built at def2d1fca). The number of dispatches of a turn with lanes: Rank, Cap, went, begins, answered, turned of Build/proofs/lanes_rank.bend (2,709 found, 0 refused).
+TEXT   Went and Since for Lane.law: Build/proofs/lanes_went.bend, last changed at a047b967a.
+READ   handover/progress.txt: the parts of the number, the files, what is open and one question to the state.
+NOW    turns (lanes_turns.bend, 1,698), S.Call.is_own exact (lanes_own.bend), Jump.said, and the first lemmas for Went (lanes_went_steps.bend).
+NEXT   Went with simrow. The whole book of this branch is not judged; each file named there is, in its small book.

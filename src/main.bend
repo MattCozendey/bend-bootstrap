@@ -249,6 +249,7 @@ import ./Targets/Spirv/Build/proofs/lanes_walk.bend as LanesWalk
 import ./Targets/Spirv/Build/proofs/lanes_owners.bend as LanesOwners
 import ./Targets/Spirv/Build/proofs/lanes_boots_host.bend as LanesBootsHost
 import ./Targets/Spirv/Build/proofs/lanes_solo_real.bend as LanesSolo
+import ./Targets/Spirv/Build/proofs/lanes_solo_first.bend as LanesSoloFirst
 import ./Targets/Spirv/Build/proofs/lanes_boots_real.bend as LanesBootsReal
 import ./Targets/Spirv/Build/proofs/lanes_boots_last.bend as LanesBootsLast
 import ./Targets/Spirv/Build/proofs/lanes_boots_kept.bend as LanesBootsKept
@@ -256,6 +257,13 @@ import ./Targets/Spirv/Machine/proofs/echo_touched.bend as LanesEchoTouched
 import ./Targets/Spirv/Machine/proofs/together_seq.bend as LanesSeq
 import ./Targets/Spirv/Build/proofs/lanes_echo_touched.bend as LanesEchoOwner
 import ./Targets/Spirv/Build/proofs/lanes_boots_deal.bend as LanesBootsDeal
+import ./Targets/Spirv/Build/proofs/lanes_arrives_real.bend as LanesArrivesReal
+import ./Targets/Spirv/Build/proofs/lanes_solo_on.bend as LanesSoloOn
+import ./Targets/Spirv/Build/proofs/lanes_since.bend as LanesSince
+import ./Targets/Spirv/Build/proofs/lanes_track.bend as LanesTrack
+import ./Targets/Spirv/Machine/proofs/lane_union.bend as LanesLaneUnion
+import ./Targets/Spirv/Build/proofs/lanes_main_stay.bend as LanesMainStay
+import ./Targets/Spirv/Build/proofs/lanes_stay_real.bend as LanesStayReal
 import ./Targets/Spirv/Build/proofs/lanes_marks.bend as LanesMarks
 import ./Targets/Spirv/Build/proofs/lanes_quiet_choice.bend as LanesQuiet
 import ./Targets/Spirv/Build/proofs/lanes_flags_shown.bend as LanesFlagsShown
@@ -516,6 +524,7 @@ import ./Targets/Pair/proofs/top_proof.bend as PairExactProof
 import ./Targets/Pair/proofs/right_join.bend as PairRightJoin
 import ./Targets/Spirv/Build/proofs/lanes_beside.bend as LanesBeside
 import ./Targets/Spirv/Build/proofs/lanes_x2_right.bend as SpirvLanesRight
+import ./Targets/Spirv/Build/proofs/lanes_x2_first.bend as SpirvLanesFirstStart
 import ./Targets/Spirv/Build/proofs/lanes_x2_legal.bend as SpirvLanesLegal
 import ./Targets/Spirv/Build/proofs/lanes_x2_bytes.bend as SpirvLanesBytes
 import ./Compiler/Native/proofs/off.bend as CompOff
@@ -531,7 +540,6 @@ import ./Targets/Spirv/Build/proofs/lanes_home_real.bend as SpirvLanesHomeReal
 import ./Targets/Spirv/Build/proofs/lanes_idle_mid.bend as SpirvLanesIdleMid
 import ./Targets/Spirv/Build/proofs/lanes_lane_vars.bend as SpirvLanesLaneVars
 import ./Targets/Spirv/Build/proofs/lanes_left_pass.bend as SpirvLanesLeftPass
-import ./Targets/Spirv/Build/proofs/lanes_module.bend as SpirvLanesModule
 import ./Targets/Spirv/Build/proofs/lanes_opens.bend as SpirvLanesOpens
 import ./Targets/Spirv/Build/proofs/lanes_owner_real.bend as SpirvLanesOwnerReal
 import ./Targets/Spirv/Build/proofs/lanes_rank.bend as SpirvLanesRank

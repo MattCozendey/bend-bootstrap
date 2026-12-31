@@ -30,6 +30,7 @@ import ./lanes_boots.bend as Br
 import ./lanes_loop.bend as Lo
 import ./lanes_x2.bend as X
 import ./lanes_x2_laws.bend as L
+import ./lanes_x2_lives.bend as Lv
 
 import ./lanes_x2_step.bend as St
 import ./lanes_x2_works.bend as Wk
@@ -56,7 +57,7 @@ def Dispatches() -> Type:
   First.law() & L.Module.law() & L.Works.law() & L.Boots.law() & L.Done.law()
 
 def Hosts() -> Type:
-  First.host.law() & L.Fit.law() & L.Module.law() & L.Works.host.law() & L.Boots.host.law()
+  First.host.law() & L.Module.law() & L.Works.host.law() & L.Boots.host.law()
 
 def dispatch.at(+z: X.Fixed, w: X.Pos, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +bs: Mm.Buffers, l: Dispatches(), h: X.Held(True{}, z, w, On.Fresh(bs, Sv.Spirv.turn(ts)))) -> X.Dispatched(z, w, order, ts, gs, X.Goes(z, w, order, ts, gs, bs)):
   match w l:
@@ -71,9 +72,9 @@ def host.at(+z: X.Fixed, w: X.Pos, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: 
   match w l:
     case X.Pos{X.Place.first{+o, +c}, +t, +n, +us, +asked, +k, +j, +s, +xs, +qs, +odd, +e, +w0, +left} Tuple{first, _}:
       first(z)(o)(c)(t)(n)(us)(asked)(k)(j)(s)(xs)(qs)(odd)(e)(w0)(left)(order)(ts)(gs)(ds)(gr)(h)
-    case X.Pos{X.Place.boots{+o, +i}, +t, +n, +us, +asked, +k, +j, +s, +xs, +qs, +odd, +e, +w0, +left} Tuple{_, Tuple{fl, Tuple{module, Tuple{_, boots}}}}:
-      Inl{Se2.host(fl, module, boots, z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, o, i, left, order, ts, gs, ds, gr, h)}
-    case X.Pos{X.Place.works{+c}, +t, +n, +us, +asked, +k, +j, +s, +xs, +qs, +odd, +e, +w0, +left} Tuple{_, Tuple{_, Tuple{module, Tuple{works, _}}}}:
+    case X.Pos{X.Place.boots{+o, +i}, +t, +n, +us, +asked, +k, +j, +s, +xs, +qs, +odd, +e, +w0, +left} Tuple{_, Tuple{module, Tuple{_, boots}}}:
+      Inl{Se2.host(Lv.fit(), module, boots, z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, o, i, left, order, ts, gs, ds, gr, h)}
+    case X.Pos{X.Place.works{+c}, +t, +n, +us, +asked, +k, +j, +s, +xs, +qs, +odd, +e, +w0, +left} Tuple{_, Tuple{module, Tuple{works, _}}}:
       Inl{Ho.host(module, works, z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left, order, ts, gs, ds, gr, h)}
 
 # LAW: Dispatch.law of lanes_x2.bend

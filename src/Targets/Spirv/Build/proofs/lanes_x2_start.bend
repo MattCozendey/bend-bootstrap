@@ -127,22 +127,30 @@ def rest.of(us: X.Bs(), +z: X.Fixed, +p: Nat, +tr: Se3.Session.Trace, +e: Traced
 # The first module at the start
 # -----------------------------
 
-# STAND-IN, lanesorder: how many dispatches a run takes at most that stays in the first module, with the start, when each turn ends in p steps of Flow
-def Alone.steps(+m: X.Size, +i: T.Bytes(), +rs: X.Bs(), +p: Nat) -> Nat:
-  0n
-
-def Alone(c: Maybe<&2, Nat>, +z: X.Fixed) -> Data:
-  match c:
+# what is known of the run: nothing, or its trace
+def Ran(t: Maybe<&2, Se3.Session.Trace>, +z: X.Fixed) -> Data:
+  match t:
     case None{}:
       Unit
-    case Some{+a}:
-      Hp.Ex(Nat, p => Hp.Ex(Se3.Session.Trace, tr => Gc.And(Traced(z, p, tr), {a == Alone.steps(X.Fixed.size(z), X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z)), p) : Nat})))
+    case Some{+tr}:
+      Hp.Ex(Nat, p => Traced(z, p, tr))
 
-# LAW, lanesorder: the first buffers, with a round of 1 + n turns
+# with a trace there is a number of dispatches
+def Count(t: Maybe<&2, Se3.Session.Trace>, +c: Maybe<&2, Nat>) -> Data:
+  match t:
+    case None{}:
+      {c == None{} : Maybe<&2, Nat>}
+    case Some{_}:
+      Hp.Ex(Nat, a => {c == Some{a} : Maybe<&2, Nat>})
+
+# the first buffers, with a round of 1 + n turns
+def First.at(+z: X.Fixed, +c: Maybe<&2, Nat>, +n: Nat) -> Type:
+  X.First(True{}, c, Br.Says.wants{}, z, X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, Nil{}, On.Fresh(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), n)) &
+    S.Control.is(Mm.Buffers.settle(On.Fresh(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), n)), 1, 0)
+
+# LAW: the state of the first module holds at the start. c is one number for all drivers of a size: the run is over in so many dispatches when it stays in the first module (lanes_x2_first.bend)
 def First.start.law() -> Type:
-  @+z: X.Fixed -> @+c: Maybe<&2, Nat> -> @+n: Nat -> X.Fixed.fine(z) -> Alone(c, z) ->
-    X.First(True{}, c, Br.Says.wants{}, z, X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, Nil{}, On.Fresh(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), n)) &
-      S.Control.is(Mm.Buffers.settle(On.Fresh(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), n)), 1, 0)
+  @+z: X.Fixed -> @+t: Maybe<&2, Se3.Session.Trace> -> X.Fixed.fine(z) -> Ran(t, z) -> Sigma<Maybe<&2, Nat>, c => Count(t, c) & (@+n: Nat -> First.at(z, c, n))>
 
 def Pos.first(+z: X.Fixed, +c: Maybe<&2, Nat>, +left: Maybe<&2, Nat>) -> X.Pos:
   X.Pos{X.Place.first{Br.Says.wants{}, c}, 0n, 0n, X.Run.rs(X.Fixed.run(z)), Nil{}, None{}, X.Run.i(X.Fixed.run(z)), X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, Nil{}, False{}, 0, 1n, left}
@@ -154,8 +162,7 @@ def First.x(+z: X.Fixed, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows())
   Sv.Spirv.dispatch(X.Fixed.host(z), Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), order, ts, gs, Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, Nil{})
 
 def inv.of(+z: X.Fixed, +c: Maybe<&2, Nat>, +left: Maybe<&2, Nat>, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +fine: X.Fixed.fine(z), +gr: X.Grants(X.Run.free(X.Fixed.run(z)), gs), +cn: Counted(left, c, z),
-  h: X.First(True{}, c, Br.Says.wants{}, z, X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, Nil{}, On.Fresh(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), Sv.Spirv.turn(ts))) &
-      S.Control.is(Mm.Buffers.settle(On.Fresh(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), Sv.Spirv.turn(ts))), 1, 0)) -> X.Inv(z, X.Fixed.host(z), X.Fixed.b(z), Pos.first(z, c, left), First.x(z, order, ts, gs)):
+  h: First.at(z, c, Sv.Spirv.turn(ts))) -> X.Inv(z, X.Fixed.host(z), X.Fixed.b(z), Pos.first(z, c, left), First.x(z, order, ts, gs)):
   match h:
     case Tuple{st, +ct}:
       Tuple{Tuple{{==}, {==}}, Tuple{order, Tuple{ts, Tuple{gs, Tuple{Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), Tuple{Tuple{st, Tuple{Inl{Tuple{{==}, Tuple{{==}, {==}}}}, Tuple{fine, Tuple{Tuple{Tuple{{==}, Tuple{{==}, {==}}}, ct}, cn}}}}, Tuple{{==}, gr}}}}}}}

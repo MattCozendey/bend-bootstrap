@@ -200,33 +200,33 @@ def Root.in(ts: W.Tasks(), +bs: C.Bs(), +o: Nat) -> Data:
     case _:
       {False{} == True{} : Bool}
 
-def Inv(+bs: C.Bs(), +a: S.All, +o: Nat, +t: T.Rows(), +most: Nat) -> Data:
-  K.P2(Root.in(N.All.tasks(a), bs, o), K.P2(F.Jobs.in(S.Tasks.rest(N.All.tasks(a)), bs, t), K.P2(C.Named.in(W.Free(a), bs, t), Under(o, t, most))))
+def Inv(+bs: C.Bs(), +a: S.All, +la: F.Ids(), +o: Nat, +t: T.Rows(), +most: Nat) -> Data:
+  K.P2(Root.in(N.All.tasks(a), bs, o), K.P2(F.Jobs.in(S.Tasks.rest(N.All.tasks(a)), bs, t), K.P2(C.Named.in(W.Free(a, la), bs, t), Under(o, t, most))))
 
 # what a step makes of it
-def After(+must: Bool, +bs: C.Bs(), +b: S.All, +o: Nat, +t: T.Rows(), +n: Nat, +most: Nat) -> Data:
-  Sigma<&2, &2, Nat, d => Sigma<&2, &2, T.Rows(), t2 => K.P2(Inv(bs, b, d, t2, most), Fell(must, n, d, o, t2, t, S.Tasks.owns(S.Tasks.rest(N.All.tasks(b)))))>>
+def After(+must: Bool, +bs: C.Bs(), +b: S.All, +lb: F.Ids(), +o: Nat, +t: T.Rows(), +n: Nat, +most: Nat) -> Data:
+  Sigma<&2, &2, Nat, d => Sigma<&2, &2, T.Rows(), t2 => K.P2(Inv(bs, b, lb, d, t2, most), Fell(must, n, d, o, t2, t, S.Tasks.owns(S.Tasks.rest(N.All.tasks(b)))))>>
 
-def after.of(+must: Bool, +bs: C.Bs(), +h: S.Hand, +q: S.Point, +es: List<&2, S.Entry>, +us: W.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +o: Nat, +t: T.Rows(), +n: Nat, +most: Nat, x: Out(must, bs, q, es, us, W.Had(S.All{Con{S.Task{None{}, h, q, es}, us}, ss, ck}), o, t, n, most)) ->
-  After(must, bs, S.All{Con{S.Task{None{}, h, q, es}, us}, ss, ck}, o, t, n, most):
+def after.of(+must: Bool, +bs: C.Bs(), +h: S.Hand, +q: S.Point, +es: List<&2, S.Entry>, +us: W.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +lb: F.Ids(), +o: Nat, +t: T.Rows(), +n: Nat, +most: Nat, x: Out(must, bs, q, es, us, W.Had(S.All{Con{S.Task{None{}, h, q, es}, us}, ss, ck}, lb), o, t, n, most)) ->
+  After(must, bs, S.All{Con{S.Task{None{}, h, q, es}, us}, ss, ck}, lb, o, t, n, most):
   (+d, (+t2, (a, (b, (c, (e, f)))))) = x
   (d, (t2, ((a, (b, (c, e))), f)))
 
-def Steps(+must: Bool, +bs: C.Bs(), +a: S.All, +b: S.All, +n: Nat) -> Data:
-  K.P2(W.Root.went(N.All.tasks(a), N.All.tasks(b), bs, W.Had(a), W.Had(b), n), K.P2(K.P2(S.All.once(b), W.Jobs.went(S.Tasks.rest(N.All.tasks(b)), bs, S.Tasks.rest(N.All.tasks(a)), W.Free(a), W.Had(a), W.Had(b))),
-    F.Must(must, S.Tasks.rest(N.All.tasks(b)), bs, S.Tasks.rest(N.All.tasks(a)), W.Free(a), W.Had(a), W.Had(b))))
+def Steps(+must: Bool, +bs: C.Bs(), +a: S.All, +la: F.Ids(), +b: S.All, +lb: F.Ids(), +n: Nat) -> Data:
+  K.P2(W.Root.went(N.All.tasks(a), N.All.tasks(b), bs, W.Had(a, la), W.Had(b, lb), n), K.P2(K.P2(S.All.once(b), W.Jobs.went(S.Tasks.rest(N.All.tasks(b)), bs, S.Tasks.rest(N.All.tasks(a)), W.Free(a, la), W.Had(a, la), W.Had(b, lb))),
+    F.Must(must, S.Tasks.rest(N.All.tasks(b)), bs, S.Tasks.rest(N.All.tasks(a)), W.Free(a, la), W.Had(a, la), W.Had(b, lb))))
 
-def forward.of(+must: Bool, +bs: C.Bs(), +h: S.Hand, +p: S.Point, +es: List<&2, S.Entry>, +rs: W.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +h1: S.Hand, +q: S.Point, +es1: List<&2, S.Entry>, +us: W.Tasks(), +ss1: List<&2, S.Said>, +ck1: Maybe<&2, Ss.Call>,
-  +o: Nat, +t: T.Rows(), +n: Nat, +most: Nat, x: Inv(bs, S.All{Con{S.Task{None{}, h, p, es}, rs}, ss, ck}, o, t, most), y: Steps(must, bs, S.All{Con{S.Task{None{}, h, p, es}, rs}, ss, ck}, S.All{Con{S.Task{None{}, h1, q, es1}, us}, ss1, ck1}, n)) ->
-  After(must, bs, S.All{Con{S.Task{None{}, h1, q, es1}, us}, ss1, ck1}, o, t, n, most):
+def forward.of(+must: Bool, +bs: C.Bs(), +h: S.Hand, +p: S.Point, +es: List<&2, S.Entry>, +rs: W.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +h1: S.Hand, +q: S.Point, +es1: List<&2, S.Entry>, +us: W.Tasks(), +ss1: List<&2, S.Said>, +ck1: Maybe<&2, Ss.Call>, +la: F.Ids(), +lb: F.Ids(),
+  +o: Nat, +t: T.Rows(), +n: Nat, +most: Nat, x: Inv(bs, S.All{Con{S.Task{None{}, h, p, es}, rs}, ss, ck}, la, o, t, most), y: Steps(must, bs, S.All{Con{S.Task{None{}, h, p, es}, rs}, ss, ck}, la, S.All{Con{S.Task{None{}, h1, q, es1}, us}, ss1, ck1}, lb, n)) ->
+  After(must, bs, S.All{Con{S.Task{None{}, h1, q, es1}, us}, ss1, ck1}, lb, o, t, n, most):
   (le, (j, (+f, un))) = x
   ((z, (_, (go, w))), (((_, (hp, (_, (on, _)))), g), m)) = y
-  +had = {W.Had(S.All{Con{S.Task{None{}, h, p, es}, rs}, ss, ck}) : F.Ids()}
-  +had1 = {W.Had(S.All{Con{S.Task{None{}, h1, q, es1}, us}, ss1, ck1}) : F.Ids()}
+  +had = {W.Had(S.All{Con{S.Task{None{}, h, p, es}, rs}, ss, ck}, la) : F.Ids()}
+  +had1 = {W.Had(S.All{Con{S.Task{None{}, h1, q, es1}, us}, ss1, ck1}, lb) : F.Ids()}
   +two = {F.named.left(W.Entries.free(es, had), W.Tasks.free(rs, had), bs, t, f) : K.P2(C.Named.in(W.Entries.free(es, had), bs, t), C.Named.in(W.Tasks.free(rs, had), bs, t))}
-  after.of(must, bs, h1, q, es1, us, ss1, ck1, o, t, n, most, out.of(must, bs, q, h1, es1, us, had1, S.Said.ids(ss1), {==}, W.Entries.free(es, had), o, t, n, most, w, K.p2.fst(C.Named.in(W.Entries.free(es, had), bs, t), C.Named.in(W.Tasks.free(rs, had), bs, t), two), un,
+  after.of(must, bs, h1, q, es1, us, ss1, ck1, lb, o, t, n, most, out.of(must, bs, q, h1, es1, us, had1, F.Cat(S.Said.ids(ss1), lb), {==}, W.Entries.free(es, had), o, t, n, most, w, K.p2.fst(C.Named.in(W.Entries.free(es, had), bs, t), C.Named.in(W.Tasks.free(rs, had), bs, t), two), un,
     (%go : Root(bs, _, n, o); root(n, o, S.Point.step(bs, p), bs, z, le)),
-    F.fold(us, must, bs, rs, W.Free(S.All{Con{S.Task{None{}, h, p, es}, rs}, ss, ck}), had, had1, t, Nil{}, S.Said.ids(ss1), t, {==}, on, hp, g, m, T.keep.all(t, Nil{}), j, K.p2.snd(C.Named.in(W.Entries.free(es, had), bs, t), C.Named.in(W.Tasks.free(rs, had), bs, t), two), f)))
+    F.fold(us, must, bs, rs, W.Free(S.All{Con{S.Task{None{}, h, p, es}, rs}, ss, ck}, la), had, had1, t, Nil{}, F.Cat(S.Said.ids(ss1), lb), t, {==}, F.Cat(S.Tasks.owns(us), S.Said.ids(ss1)), S.Said.ids(ss1), {==}, on, hp, g, m, T.keep.all(t, Nil{}), j, K.p2.snd(C.Named.in(W.Entries.free(es, had), bs, t), C.Named.in(W.Tasks.free(rs, had), bs, t), two), f)))
 
 def lead.no(-G: Type, h: S.Hand, +own: S.Own, +q: S.Point, +es: List<&2, S.Entry>, +us: W.Tasks(), l: S.Tasks.lead(Con{S.Task{Some{own}, h, q, es}, us})) -> G:
   match h:
@@ -240,19 +240,19 @@ def lead.no(-G: Type, h: S.Hand, +own: S.Own, +q: S.Point, +es: List<&2, S.Entry
       Empty.absurd(G, l)
 
 # FACT
-def forward(+must: Bool, +bs: C.Bs(), a: S.All, b: S.All, +o: Nat, +t: T.Rows(), +n: Nat, +most: Nat, x: Inv(bs, a, o, t, most), y: Steps(must, bs, a, b, n)) -> After(must, bs, b, o, t, n, most):
+def forward(+must: Bool, +bs: C.Bs(), a: S.All, b: S.All, +la: F.Ids(), +lb: F.Ids(), +o: Nat, +t: T.Rows(), +n: Nat, +most: Nat, x: Inv(bs, a, la, o, t, most), y: Steps(must, bs, a, la, b, lb, n)) -> After(must, bs, b, lb, o, t, n, most):
   match a b:
     case S.All{Con{S.Task{None{}, +h, +p, +es}, +rs}, +ss, +ck} S.All{Con{S.Task{None{}, +h1, +q, +es1}, +us}, +ss1, +ck1}:
-      forward.of(must, bs, h, p, es, rs, ss, ck, h1, q, es1, us, ss1, ck1, o, t, n, most, x, y)
+      forward.of(must, bs, h, p, es, rs, ss, ck, h1, q, es1, us, ss1, ck1, la, lb, o, t, n, most, x, y)
     case S.All{Con{S.Task{Some{_}, _, _, _}, _}, _, _} +b0:
       (z, _) = x
-      K.ff(After(must, bs, b0, o, t, n, most), z)
+      K.ff(After(must, bs, b0, lb, o, t, n, most), z)
     case S.All{Nil{}, _, _} +b0:
       (z, _) = x
-      K.ff(After(must, bs, b0, o, t, n, most), z)
+      K.ff(After(must, bs, b0, lb, o, t, n, most), z)
     case S.All{Con{S.Task{None{}, _, _, _}, _}, _, _} S.All{Nil{}, +ss1, +ck1}:
       (z, _) = y
-      K.ff(After(must, bs, S.All{Nil{}, ss1, ck1}, o, t, n, most), z)
+      K.ff(After(must, bs, S.All{Nil{}, ss1, ck1}, lb, o, t, n, most), z)
     case S.All{Con{S.Task{None{}, _, _, _}, _}, _, _} S.All{Con{S.Task{Some{+w}, +h1, +q, +es1}, +us}, +ss1, +ck1}:
       (_, (((l, _), _), _)) = y
-      lead.no(After(must, bs, S.All{Con{S.Task{Some{w}, h1, q, es1}, us}, ss1, ck1}, o, t, n, most), h1, w, q, es1, us, l)
+      lead.no(After(must, bs, S.All{Con{S.Task{Some{w}, h1, q, es1}, us}, ss1, ck1}, lb, o, t, n, most), h1, w, q, es1, us, l)

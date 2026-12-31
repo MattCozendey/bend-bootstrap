@@ -6,7 +6,7 @@
 #   Way        at each step the turn is one of either module. After one of ../../Machine/impl.bend it is a Way again; after one of the lanes it is a Road, since no program goes back to the first module
 #   switch     a Way, and only words that are 0 behind the machines, give Boots at the start of the first dispatch with many lanes
 # A Way begins when control has a slice for each lane. Before that the start of the program asks for pages of control itself, which Way does not allow, and Wait.wide is still 0, so the module does not change.
-# lanes_solo_host.bend: an answer of the host keeps a Way. Open: that there is a Way once control has the slices, and that a dispatch of the first module keeps it.
+# lanes_solo_host.bend: an answer of the host keeps a Way. lanes_solo_first.bend: a dispatch of the first module makes it shorter, or the first call comes. Open: that there is a Way once control has the slices.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -43,18 +43,18 @@ def Near(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
 # The way
 # -------
 
-# a turn of the first module. It writes none of the words behind the machine
+# a turn of the first module. It writes none of the words behind the machine. With a question the high half of the answer is 0: no program of the link writes that register, so it is 0 from the start on or since the last answer
 def Way.turn(-P: B.Later(), +two: Nat, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) -> Type:
   @+i: U32 -> @+vs: B.Vars() -> B.Runs(vs, two, z, i) ->
     Sigma<B.Vars(), ws => Sigma<S.Cpu, y => Sigma<Mm.Buffers, w => Sigma<U32, q =>
       Gc.And({Me.Code.run(Ma.Turn(), 0, 0, 0, vs, u) == Some{Me.St{ws, w}} : Maybe<&2, Me.St>}, Gc.And(B.Ran(ws, two, y, i, q),
-        Gc.And(S.Control.is(w, 0, q), Gc.And(S.Words.both(128n, u, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two)), B.Count.zero(w))))) & P(Bool.not(U32.is_eq(q, 0)), o, xs, y, w)>>>>
+        Gc.And(S.Control.is(w, 0, q), Gc.And(S.Words.both(128n, u, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two)), Gc.And(B.Count.zero(w), B.Kept(Bool.not(U32.is_eq(q, 0)), w)))))) & P(Bool.not(U32.is_eq(q, 0)), o, xs, y, w)>>>>
 
 # as B.Road.at. P: after an answer or a turn of the first module, R: after a turn of the lanes
-def Way.at(-P: B.Later(), -R: B.Later(), +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: B.Says) -> Type:
+def Way.at(-P: B.Later(), -R: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: B.Says) -> Type:
   match q o:
     case 0n B.Says.has{}:
-      Either<B.Arrives(g, s, z, u), (Way.turn(P, N.Prog.two(g), B.Says.has{}, xs, z, u) & B.Road.turn(R, N.Prog.two(g), B.Says.has{}, xs, z, u))>
+      Either<B.Arrives(g, fx, s, z, u), (Way.turn(P, N.Prog.two(g), B.Says.has{}, xs, z, u) & B.Road.turn(R, N.Prog.two(g), B.Says.has{}, xs, z, u))>
     case 0n +o0:
       Way.turn(P, N.Prog.two(g), o0, xs, z, u) & B.Road.turn(R, N.Prog.two(g), o0, xs, z, u)
     case 1n B.Says.wants{}:
@@ -69,16 +69,18 @@ def Way.at(-P: B.Later(), -R: B.Later(), +d: B.Driver, +g: N.Prog, +s: Fl.Step, 
       {B.Driver.free(d) == False{} : Bool}
     case 6n B.Says.gives{Fs.Turn.none{}}:
       Unit
+    case 6n B.Says.has{}:
+      B.Stuck(g, s)
     case _ _:
       Empty
 
 # WITHIN k STEPS of either module, as B.Road
-def Way(k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
+def Way(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
   match k:
     case 0n:
       Empty
     case 1n+p:
-      @+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) -> Way.at(keep2 => o2 => ys => y => w => Way(p, d, g, s, keep2, o2, ys, y, w), keep2 => o2 => ys => y => w => B.Road(p, d, g, s, keep2, o2, ys, y, w), d, g, s, xs, z, u, B.Status(u), o)
+      B.Placed(z) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) -> Way.at(keep2 => o2 => ys => y => w => Way(p, d, g, fx, s, keep2, o2, ys, y, w), keep2 => o2 => ys => y => w => B.Road(p, d, g, fx, s, keep2, o2, ys, y, w), d, g, fx, s, xs, z, u, B.Status(u), o))
 
 # Before control has the slices
 # -----------------------------
@@ -92,10 +94,10 @@ def Early.pages(-P: B.Later(), +d: B.Driver, +o: B.Says, +xs: Md.Bytes(), +z: S.
     Gc.And(Gc.And(S.Yes(U32.is_lt(a, 3)), B.Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, B.Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & P(True{}, o, xs, z, B.Served(w))>>>
 
 # as Way.at, but only the first module runs
-def Early.at(-P: B.Later(), +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: B.Says) -> Type:
+def Early.at(-P: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: B.Says) -> Type:
   match q o:
     case 0n B.Says.has{}:
-      Either<B.Arrives(g, s, z, u), Way.turn(P, N.Prog.two(g), B.Says.has{}, xs, z, u)>
+      Either<B.Arrives(g, fx, s, z, u), Way.turn(P, N.Prog.two(g), B.Says.has{}, xs, z, u)>
     case 0n +o0:
       Way.turn(P, N.Prog.two(g), o0, xs, z, u)
     case 1n B.Says.wants{}:
@@ -110,17 +112,19 @@ def Early.at(-P: B.Later(), +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes
       {B.Driver.free(d) == False{} : Bool}
     case 6n B.Says.gives{Fs.Turn.none{}}:
       Unit
+    case 6n B.Says.has{}:
+      B.Stuck(g, s)
     case _ _:
       Empty
 
 # WITHIN k STEPS a Way begins, or the first module comes to the next first call with the word still 0, or the run ends
-def Early(k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
+def Early(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
   match k:
     case 0n:
       Empty
     case 1n+p:
-      Either<Way(1n+p, d, g, s, keep, o, xs, z, v), (S.Control.is(v, G.Wait.wide(), 0) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) ->
-        Early.at(keep2 => o2 => ys => y => w => Early(p, d, g, s, keep2, o2, ys, y, w), d, g, s, xs, z, u, B.Status(u), o)))>
+      Either<Way(1n+p, d, g, fx, s, keep, o, xs, z, v), (S.Control.is(v, G.Wait.wide(), 0) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) ->
+        Early.at(keep2 => o2 => ys => y => w => Early(p, d, g, fx, s, keep2, o2, ys, y, w), d, g, fx, s, xs, z, u, B.Status(u), o)))>
 
 # The start of the lanes
 # ----------------------
@@ -130,9 +134,9 @@ def Blank(+v: Mm.Buffers, +two: Nat) -> Data:
   Gc.And(B.Root.quiet(two, 0, v), Gc.And(S.Link.is(v, two, G.At.asks(), 0), S.Link.is(v, two, G.At.short(), 0)))
 
 # The first dispatch with many lanes comes next, and the program is k steps before its call. v: the slice of the first lane. r: the bank that the next dispatch reads, w: as if so many lanes had been in the last one. X1 asks for one: then r is 0, as all words are 0
-def Solo(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +s: Fl.Step, +r: U32, +w: Nat, +xs: Md.Bytes(), +bs: Mm.Buffers) -> Type:
+def Solo(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +r: U32, +w: Nat, +xs: Md.Bytes(), +bs: Mm.Buffers) -> Type:
   Sigma<Mm.Buffers, v => Sigma<S.Cpu, z => Sigma<Bool, keep => Gc.And(Gc.And(S.View.of(Mm.Buffers.settle(bs), 0n, N.Prog.two(g), v), Gc.And(S.Cpu.saved(z, v), S.Control.is(v, 0, 0))),
-    Gc.And(Gc.And(Blank(v, N.Prog.two(g)), A.Rest(g, r, 0, w, Mm.Buffers.settle(bs))), Gc.And(B.Kept(keep, v), Gc.And(B.Memory(v), B.Count.zero(v))))) & Way(k, d, g, s, keep, o, xs, z, v)>>>
+    Gc.And(Gc.And(Blank(v, N.Prog.two(g)), A.Rest(g, r, 0, w, Mm.Buffers.settle(bs))), Gc.And(B.Kept(keep, v), Gc.And(B.Memory(v), B.Count.zero(v))))) & Way(k, d, g, fx, s, keep, o, xs, z, v)>>>
 
 # A Way is a Road
 # ---------------
@@ -153,64 +157,64 @@ def near(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, n: B.Near(keep,
   +m = Nat.sub(Sl.Slice.links(two), 39n)
   (a, (b, ((c1, (c2, (part(7n, m, v, u, 39n, 0n, {==}, c3), part(Nat.sub(Sl.Slice.links(two), 50n), m, v, u, 39n, 11n, K.le.refl(m), c3)))), r)))
 
-def Goes(+p: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step) -> B.Later():
-  keep => o => xs => z => v => Way(p, d, g, s, keep, o, xs, z, v)
+def Goes(+p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step) -> B.Later():
+  keep => o => xs => z => v => Way(p, d, g, fx, s, keep, o, xs, z, v)
 
-def At(+p: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, +q: Nat, +o: B.Says) -> Type:
-  Way.at(Goes(p, d, g, s), Bh.Later(p, d, g, s), d, g, s, xs, z, u, q, o)
+def At(+p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, +q: Nat, +o: B.Says) -> Type:
+  Way.at(Goes(p, d, g, fx, s), Bh.Later(p, d, g, fx, s), d, g, fx, s, xs, z, u, q, o)
 
-def To(+p: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, +q: Nat, +o: B.Says) -> Type:
-  B.Road.at(Bh.Later(p, d, g, s), d, g, s, xs, z, u, q, o)
+def To(+p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, +q: Nat, +o: B.Says) -> Type:
+  B.Road.at(Bh.Later(p, d, g, fx, s), d, g, fx, s, xs, z, u, q, o)
 
 # the steps after this one, as a list of what a step may need: a function is used once, so each case gets its own
-def Next(+p: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step) -> Type:
-  @+keep: Bool -> @+o: B.Says -> @+xs: Md.Bytes() -> @+z: S.Cpu -> @+v: Mm.Buffers -> Way(p, d, g, s, keep, o, xs, z, v) -> B.Road(p, d, g, s, keep, o, xs, z, v)
+def Next(+p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step) -> Type:
+  @+keep: Bool -> @+o: B.Says -> @+xs: Md.Bytes() -> @+z: S.Cpu -> @+v: Mm.Buffers -> Way(p, d, g, fx, s, keep, o, xs, z, v) -> B.Road(p, d, g, fx, s, keep, o, xs, z, v)
 
-def input.of(+p: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +z: S.Cpu, +u: Mm.Buffers, +x: List<&2, Word(8n)>, +rest: Md.Bytes(), r: Next(p, d, g, s),
-  h: Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w => Gc.And(B.Asked(u, a, n), Gc.And({Sv.Spirv.put(u, a, n, x) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & Way(p, d, g, s, True{}, B.Wants(x, n), B.Inputs(x, n, rest), z, B.Served(w))>>>) ->
-  Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w => Gc.And(B.Asked(u, a, n), Gc.And({Sv.Spirv.put(u, a, n, x) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & B.Road(p, d, g, s, True{}, B.Wants(x, n), B.Inputs(x, n, rest), z, B.Served(w))>>>:
+def input.of(+p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +u: Mm.Buffers, +x: List<&2, Word(8n)>, +rest: Md.Bytes(), r: Next(p, d, g, fx, s),
+  h: Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w => Gc.And(B.Asked(u, a, n), Gc.And({Sv.Spirv.put(u, a, n, x) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & Way(p, d, g, fx, s, True{}, B.Wants(x, n), B.Inputs(x, n, rest), z, B.Served(w))>>>) ->
+  Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w => Gc.And(B.Asked(u, a, n), Gc.And({Sv.Spirv.put(u, a, n, x) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & B.Road(p, d, g, fx, s, True{}, B.Wants(x, n), B.Inputs(x, n, rest), z, B.Served(w))>>>:
   (+a, (+n, (+w, (y, f)))) = h
   (a, (n, (w, (y, r(True{})(B.Wants(x, n))(B.Inputs(x, n, rest))(z)(B.Served(w))(f)))))
 
-def pages.of(+p: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, +x: Maybe<&2, Nat>, r: Next(p, d, g, s),
-  h: Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w => Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), B.Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, B.Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & Way(p, d, g, s, True{}, o, xs, z, B.Served(w))>>>) ->
-  Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w => Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), B.Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, B.Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & B.Road(p, d, g, s, True{}, o, xs, z, B.Served(w))>>>:
+def pages.of(+p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, +x: Maybe<&2, Nat>, r: Next(p, d, g, fx, s),
+  h: Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w => Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), B.Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, B.Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & Way(p, d, g, fx, s, True{}, o, xs, z, B.Served(w))>>>) ->
+  Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w => Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), B.Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, B.Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & B.Road(p, d, g, fx, s, True{}, o, xs, z, B.Served(w))>>>:
   (+a, (+n, (+w, (y, f)))) = h
   (a, (n, (w, (y, r(True{})(o)(xs)(z)(B.Served(w))(f)))))
 
-def by.input(xs: Md.Bytes(), +p: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +z: S.Cpu, +u: Mm.Buffers, r: Next(p, d, g, s), h: B.Road.input(Goes(p, d, g, s), xs, z, u)) -> B.Road.input(Bh.Later(p, d, g, s), xs, z, u):
+def by.input(xs: Md.Bytes(), +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +u: Mm.Buffers, r: Next(p, d, g, fx, s), h: B.Road.input(Goes(p, d, g, fx, s), xs, z, u)) -> B.Road.input(Bh.Later(p, d, g, fx, s), xs, z, u):
   match xs h:
     case Nil{} _:
       Unit{}
     case Con{+x, +rest} f:
-      e => input.of(p, d, g, s, z, u, x, rest, r, f(e))
+      e => input.of(p, d, g, fx, s, z, u, x, rest, r, f(e))
 
-def by.start(+p: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: At(p, d, g, s, xs, z, u, 0n, B.Says.has{})) -> To(p, d, g, s, xs, z, u, 0n, B.Says.has{}):
+def by.start(+p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: At(p, d, g, fx, s, xs, z, u, 0n, B.Says.has{})) -> To(p, d, g, fx, s, xs, z, u, 0n, B.Says.has{}):
   match h:
     case Inl{a}:
       Inl{a}
     case Inr{Tuple{_, t}}:
       Inr{t}
 
-def by.zero(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: At(p, d, g, s, xs, z, u, 0n, o)) -> To(p, d, g, s, xs, z, u, 0n, o):
+def by.zero(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: At(p, d, g, fx, s, xs, z, u, 0n, o)) -> To(p, d, g, fx, s, xs, z, u, 0n, o):
   match o h:
     case B.Says.has{} x:
-      by.start(p, d, g, s, xs, z, u, x)
+      by.start(p, d, g, fx, s, xs, z, u, x)
     case B.Says.wants{} Tuple{_, t}:
       t
     case B.Says.gives{+y} Tuple{_, t}:
       t
 
-def by.one(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, r: Next(p, d, g, s), h: At(p, d, g, s, xs, z, u, 1n, o)) -> To(p, d, g, s, xs, z, u, 1n, o):
+def by.one(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, r: Next(p, d, g, fx, s), h: At(p, d, g, fx, s, xs, z, u, 1n, o)) -> To(p, d, g, fx, s, xs, z, u, 1n, o):
   match o h:
     case B.Says.wants{} f:
-      by.input(xs, p, d, g, s, z, u, r, f)
+      by.input(xs, p, d, g, fx, s, z, u, r, f)
     case B.Says.has{} no:
       no
     case B.Says.gives{+y} no:
       no
 
-def by.three(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, r: Next(p, d, g, s), h: At(p, d, g, s, xs, z, u, 3n, o)) -> To(p, d, g, s, xs, z, u, 3n, o):
+def by.three(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, r: Next(p, d, g, fx, s), h: At(p, d, g, fx, s, xs, z, u, 3n, o)) -> To(p, d, g, fx, s, xs, z, u, 3n, o):
   match o h:
     case B.Says.gives{Fs.Turn.ask{+req, +f}} Tuple{y, w}:
       (y, r(False{})(B.Says.wants{})(xs)(z)(B.Served(u))(w))
@@ -227,10 +231,10 @@ def by.three(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.
     case B.Says.has{} no:
       no
 
-def by.last(n: Nat, o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: At(p, d, g, s, xs, z, u, 7n+n, o)) -> To(p, d, g, s, xs, z, u, 7n+n, o):
+def by.last(n: Nat, o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: At(p, d, g, fx, s, xs, z, u, 7n+n, o)) -> To(p, d, g, fx, s, xs, z, u, 7n+n, o):
   h
 
-def by.same(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: At(p, d, g, s, xs, z, u, 2n, o)) -> To(p, d, g, s, xs, z, u, 2n, o):
+def by.same(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: At(p, d, g, fx, s, xs, z, u, 2n, o)) -> To(p, d, g, fx, s, xs, z, u, 2n, o):
   match o h:
     case B.Says.gives{Fs.Turn.halt{+out}} y:
       y
@@ -247,7 +251,7 @@ def by.same(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.B
     case B.Says.has{} y:
       y
 
-def by.six(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: At(p, d, g, s, xs, z, u, 6n, o)) -> To(p, d, g, s, xs, z, u, 6n, o):
+def by.six(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: At(p, d, g, fx, s, xs, z, u, 6n, o)) -> To(p, d, g, fx, s, xs, z, u, 6n, o):
   match o h:
     case B.Says.gives{Fs.Turn.halt{+out}} y:
       y
@@ -264,34 +268,34 @@ def by.six(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.By
     case B.Says.has{} y:
       y
 
-def at(q: Nat, +o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, r: Next(p, d, g, s), h: At(p, d, g, s, xs, z, u, q, o)) -> To(p, d, g, s, xs, z, u, q, o):
+def at(q: Nat, +o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, r: Next(p, d, g, fx, s), h: At(p, d, g, fx, s, xs, z, u, q, o)) -> To(p, d, g, fx, s, xs, z, u, q, o):
   match q h:
     case 0n x:
-      by.zero(o, p, d, g, s, xs, z, u, x)
+      by.zero(o, p, d, g, fx, s, xs, z, u, x)
     case 1n x:
-      by.one(o, p, d, g, s, xs, z, u, r, x)
+      by.one(o, p, d, g, fx, s, xs, z, u, r, x)
     case 2n x:
-      by.same(o, p, d, g, s, xs, z, u, x)
+      by.same(o, p, d, g, fx, s, xs, z, u, x)
     case 3n x:
-      by.three(o, p, d, g, s, xs, z, u, r, x)
+      by.three(o, p, d, g, fx, s, xs, z, u, r, x)
     case 4n f:
-      +x => gv => pages.of(p, d, g, s, o, xs, z, u, x, r, f(x)(gv))
+      +x => gv => pages.of(p, d, g, fx, s, o, xs, z, u, x, r, f(x)(gv))
     case 5n x:
       x
     case 6n x:
-      by.six(o, p, d, g, s, xs, z, u, x)
+      by.six(o, p, d, g, fx, s, xs, z, u, x)
     case 7n++n x:
-      by.last(n, o, p, d, g, s, xs, z, u, x)
+      by.last(n, o, p, d, g, fx, s, xs, z, u, x)
 
 # LEMMA: each step of a Way with the lanes is one of a Road
-def road(k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, w: Way(k, d, g, s, keep, o, xs, z, v)) -> B.Road(k, d, g, s, keep, o, xs, z, v):
+def road(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, w: Way(k, d, g, fx, s, keep, o, xs, z, v)) -> B.Road(k, d, g, fx, s, keep, o, xs, z, v):
   match k w:
     case 0n no:
       no
-    case 1n++p f:
-      +u => n => at(B.Status(u), o, p, d, g, s, xs, z, u, +keep2 => +o2 => +ys => +y => +w2 => h => road(p, d, g, s, keep2, o2, ys, y, w2, h), f(u)(near(keep, N.Prog.two(g), v, u, n)))
+    case 1n++p Tuple{t, f}:
+      (t, +u => n => at(B.Status(u), o, p, d, g, fx, s, xs, z, u, +keep2 => +o2 => +ys => +y => +w2 => h => road(p, d, g, fx, s, keep2, o2, ys, y, w2, h), f(u)(near(keep, N.Prog.two(g), v, u, n))))
 
 # LEMMA: before the first call the first module leaves Boots, with the epoch 0
-def switch(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +w: Nat, +xs: Md.Bytes(), +bs: Mm.Buffers, h: Solo(k, d, o, g, s, r, w, xs, bs)) -> B.Boots(True{}, k, d, o, N.Turn{g, q, s, r, 0, w}, xs, bs):
+def switch(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +w: Nat, +xs: Md.Bytes(), +bs: Mm.Buffers, h: Solo(k, d, o, g, q, s, r, w, xs, bs)) -> B.Boots(True{}, k, d, o, N.Turn{g, q, s, r, 0, w}, xs, bs):
   (+v, (+z, (+keep, (((x, (c, st)), (((y, (a, b)), t), (kept, (m, n)))), way)))) = h
-  ((v, (z, ((x, (c, (y, (m, n)))), ((st, ((0, (a, Inl{{==}})), Inl{(0, (b, {==}))})), (keep, (kept, road(k, d, g, s, keep, o, xs, z, v, way))))))), A.rest.to(N.Turn{g, q, s, r, 0, w}, g, r, 0, w, Mm.Buffers.settle(bs), t))
+  ((v, (z, ((x, (c, (y, (m, n)))), ((st, ((0, (a, Inl{{==}})), Inl{(0, (b, {==}))})), (keep, (kept, road(k, d, g, q, s, keep, o, xs, z, v, way))))))), A.rest.to(N.Turn{g, q, s, r, 0, w}, g, r, 0, w, Mm.Buffers.settle(bs), t))
