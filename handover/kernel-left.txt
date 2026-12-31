@@ -11,10 +11,11 @@ CAUSES
 4. A + value under a match keeps the constructor without its annotation; the same value by a let has it. Write the constructor out in the types.
 
 CURED, JUDGED (07f5a33d, 178399 of 178399 defs): together_try, 152 rest.main of pair_main, asks_role, the 34 Layout.fits of the roles.
-CURED, COUNTED, NOT JUDGED (this commit): pair_main ends.falls, rank.falls, rank.most; outs_msg last.of, ended, empty; outs_last add; told_ends named.are; pair_falls leaves.
-CHANGED, NEITHER COUNTED NOR JUDGED (this commit): outs_msg heard, says_cancel shut and cancel.at; collect_mark far.fits, collect_start/main_mark/turn_mark sum.fits, end_ask
-nine.fits, work_then made.sum/most.is/least.small, steps and main_wrap pays.fine; offer_law full.next, offer_whole offer.run/full.does/full.ends; enter_helper role.enter;
-role_fine main/worker, Spirv roles_fine main/worker, enter_funs linked.with; lane_due held/known/tidy, lane_real known/tidy, lane_tidied tidy.go.
+CURED, JUDGED IN ONE BOOK (a32210af2: 178457 of 178457 defs, our solver; it stays on wip/engine until the kernel work at the end):
+  counted cheap: pair_main ends.falls, rank.falls, rank.most; outs_msg last.of, ended, empty; outs_last add; told_ends named.are; pair_falls leaves.
+  not counted again: outs_msg heard, says_cancel shut and cancel.at; collect_mark far.fits, collect_start/main_mark/turn_mark sum.fits, end_ask nine.fits, work_then made.sum/most.is/
+  least.small, steps and main_wrap pays.fine; offer_law full.next, offer_whole offer.run/full.does/full.ends; enter_helper role.enter; role_fine main/worker, Spirv roles_fine
+  main/worker, enter_funs linked.with; lane_due held/known/tidy, lane_real known/tidy, lane_tidied tidy.go.
 
 LEFT, REFUSED (400M in one comparison)
   Spirv/Machine: flow_text pass.first, pass.other; width floor (Floors by {==}); width_touched wide; board_case_run reads.last; width widens.of (399.7M, just below)
