@@ -123,3 +123,49 @@ def fresh.later(+n: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, +lo: U32, +pc: U32
   +us = Known(lo, pc, rel)
   ended(n, vs, bs, lo, pc, rel, Nil{}, r, t, Unit{},
     Ro.ask(False{}, Ma.Eq(G.Made(), G.K(0)), Make.code(), Ma.End(), Ma.End(), n, us, vs, Nil{}, bs, Asks(m, e), r, {==}, Unit{}, asks(n, vs, bs, lo, pc, rel, m, e, hm, he), asks.no(m, e, eq)))
+
+# What Clean starts from
+# ----------------------
+
+# a slice that no work has used: the high halves of its registers are 0
+def Blank(+n: Lr.Nums, +bs: Mm.Buffers, +next: Nt.Wd) -> Data:
+  K.P2(Ls.Has(n, next, bs, 0, 15n), K.P2(Ls.Has(n, Nt.Wd.num{0n}, bs, 0, 22n), K.P2(K.P2(Cc.Read(bs, 17, 0), K.P2(Cc.Read(bs, 19, 0), K.P2(Cc.Read(bs, 21, 0), K.P2(Cc.Read(bs, 23, 0), K.P2(Cc.Read(bs, 25, 0), Cc.Read(bs, 27, 0)))))),
+    K.P2(Cc.Read(bs, 29, 0), K.P2(Cc.Read(bs, 41, 0), K.P2(Cc.Read(bs, 43, 0), K.P2(Cc.Read(bs, 51, 0), Cc.Read(bs, 55, 0))))))))
+
+# the numbers of the machine are those of the layout: s words before the first nursery, o up to the old space, q up to the end of the room, j in a piece
+def Sizes(+s: Nat, +o: Nat, +q: Nat, +j: Nat, +pc: U32) -> Data:
+  K.P2({Cd.Low8(s) == G.Start.bytes() : U32}, K.P2({Cd.Low8(o) == G.Helper.old() : U32}, K.P2({Cd.Low8(q) == U32.sub(G.Helper.old(), 512) : U32}, {Cd.Low8(j) == O.Left(pc, 16n) : U32})))
+
+def place.low(+b: Nat, +s: Nat, +x: U32, e: {Cd.Low8(s) == x : U32}) -> {Some{U32.add(Cd.Low8(b), x)} == Some{Cd.Low8(Nat.add(s, b))} : Maybe<&2, U32>}:
+  %e : {Some{U32.add(Cd.Low8(b), _)} == Some{Cd.Low8(Nat.add(s, b))} : Maybe<&2, U32>}
+  Equal.cong(U32, Maybe<&2, U32>, y => Some{y}, U32.add(Cd.Low8(b), Cd.Low8(s)), Cd.Low8(Nat.add(s, b)), Ce.low8.add(b, s))
+
+# only the word that says for which epoch the piece is made is past the registers
+def skip(+lo: U32, +pc: U32, +rel: U32, +e: U32, +bs: Mm.Buffers, +i: U32, +x: U32, h64: {U32.is_le(64, U32.add(rel, G.At.made())) == True{} : Bool}, low: {U32.is_le(64, i) == False{} : Bool}, h: Cc.Read(bs, i, x)) -> {St.Get(Marked(rel, e), bs, 0, i) == Some{x} : Maybe<&2, U32>}:
+  %Equal.sym(Bool, U32.is_eq(U32.add(rel, G.At.made()), i), False{}, Cc.far(U32.add(rel, G.At.made()), i, h64, low)) : {Bool.pick(Maybe<&2, U32>, _, Some{U32.add(e, 1)}, Me.Read(bs, 0, i)) == Some{x} : Maybe<&2, U32>}
+  h
+
+def not.far(+rel: U32, +e: U32, +i: U32, h64: {U32.is_le(64, U32.add(rel, G.At.made())) == True{} : Bool}, low: {U32.is_le(64, i) == False{} : Bool}) -> {St.Not(Marked(rel, e), 0, i) == True{} : Bool}:
+  %Equal.sym(Bool, U32.is_eq(U32.add(rel, G.At.made()), i), False{}, Cc.far(U32.add(rel, G.At.made()), i, h64, low)) : {Bool.and(Bool.not(_), True{}) == True{} : Bool}
+  {==}
+
+# LAW: the first work of a lane in its piece, which starts at the word b, leaves the places of that piece
+def fresh.idle(+n: Lr.Nums, +bs: Mm.Buffers, +pc: U32, +rel: U32, +e: U32, +b: Nat, +s: Nat, +o: Nat, +q: Nat, +j: Nat, +next: Nt.Wd, +t: St.There(Freshed(Cd.Low8(b), pc, rel, e), bs), +f: {U32.is_le(64, U32.add(rel, G.At.made())) == True{} : Bool},
+  z: Sizes(s, o, q, j, pc), blank: Blank(n, bs, next)) -> Cc.Idle(n, St.After(Freshed(Cd.Low8(b), pc, rel, e), bs), Nat.add(s, b), Nat.add(q, b), Nat.add(s, b), Nat.add(o, b), Nat.add(j, b), next):
+  (+z1, (+z2, (+z3, +z4))) = z
+  (nx, (ze, ((+h17, (+h19, (+h21, (+h23, (+h25, +h27))))), (+h29, (+h41, (+h43, (+h51, +h55))))))) = blank
+  +lo = Cd.Low8(b)
+  +cs = Freshed(lo, pc, rel, e)
+  +ds = St.After(cs, bs)
+  (((Cc.now(cs, bs, 40, Cd.Low8(Nat.add(s, b)), t, place.low(b, s, G.Start.bytes(), z1)), Cc.now(cs, bs, 41, 0, t, skip(lo, pc, rel, e, bs, 41, 0, f, {==}, h41))),
+    ((Cc.now(cs, bs, 50, Cd.Low8(Nat.add(q, b)), t, place.low(b, q, U32.sub(G.Helper.old(), 512), z3)), Cc.now(cs, bs, 51, 0, t, skip(lo, pc, rel, e, bs, 51, 0, f, {==}, h51))),
+    ((Cc.now(cs, bs, 54, Cd.Low8(Nat.add(s, b)), t, place.low(b, s, G.Start.bytes(), z1)), Cc.now(cs, bs, 55, 0, t, skip(lo, pc, rel, e, bs, 55, 0, f, {==}, h55))),
+    ((Cc.now(cs, bs, 42, Cd.Low8(Nat.add(o, b)), t, place.low(b, o, G.Helper.old(), z2)), Cc.now(cs, bs, 43, 0, t, skip(lo, pc, rel, e, bs, 43, 0, f, {==}, h43))),
+    (Cc.now(cs, bs, 28, Cd.Low8(Nat.add(j, b)), t, place.low(b, j, O.Left(pc, 16n), z4)), Cc.now(cs, bs, 29, 0, t, skip(lo, pc, rel, e, bs, 29, 0, f, {==}, h29))))))),
+    (Cc.has.kept(n, next, bs, ds, 15n, St.kept(cs, bs, 0, 30, t, not.far(rel, e, 30, f, {==})), St.kept(cs, bs, 0, 31, t, not.far(rel, e, 31, f, {==})), nx), (Cc.has.kept(n, Nt.Wd.num{0n}, bs, ds, 22n, St.kept(cs, bs, 0, 44, t, not.far(rel, e, 44, f, {==})), St.kept(cs, bs, 0, 45, t, not.far(rel, e, 45, f, {==})), ze),
+    (Cc.now(cs, bs, 17, 0, t, skip(lo, pc, rel, e, bs, 17, 0, f, {==}, h17)),
+    (Cc.now(cs, bs, 19, 0, t, skip(lo, pc, rel, e, bs, 19, 0, f, {==}, h19)),
+    (Cc.now(cs, bs, 21, 0, t, skip(lo, pc, rel, e, bs, 21, 0, f, {==}, h21)),
+    (Cc.now(cs, bs, 23, 0, t, skip(lo, pc, rel, e, bs, 23, 0, f, {==}, h23)),
+    (Cc.now(cs, bs, 25, 0, t, skip(lo, pc, rel, e, bs, 25, 0, f, {==}, h25)),
+    Cc.now(cs, bs, 27, 0, t, skip(lo, pc, rel, e, bs, 27, 0, f, {==}, h27))))))))))
