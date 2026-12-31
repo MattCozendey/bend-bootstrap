@@ -39,7 +39,11 @@ STATE
       src/Targets/shared/roles/proofs/turns_live.bend: turns(~limits, given: Given(~limits)) -> Turns.live(~limits, False{}). 25,303 of 25,303, nothing stubbed, ON A SCRATCH MERGE with wip/built 852b62217.
       It needs never_live.bend of wip/built, which is not here: it does not compile on this branch, and nothing imports it.
       Given is a function to d gifts (Gifts), since a function can be used only once. When the gift is a def, Given follows by induction on d.
-   L1 (list frames, Naive/proofs): given to this track by simrole and built. OPEN.
+   L1 PROVEN: Naive/proofs/kept_frames.bend and way.bend: Got says that the first frame waits for a list just when the gift is one. way.bend 2,933 of 2,933, live_next.bend with it 16,561 of 16,561, nothing stubbed.
+   live_walk.bend says since 4f5e198ac the state BEFORE the value goes to the frame (Comes, Last): a ret, an eval, an apply or a min on just these frames (over_run.bend: last).
+      With wip/simrole eabfbae95 live_walk.bend and over_run.bend conflict (add/add): that branch has their first version, unchanged; take the ones of this branch. Then live_next.bend: 16,639 of 16,639.
+      With wip/built 50f3de52d turns_live.bend: 25,345 of 25,345. Ask.back of never_live.bend gets 11 fields soon: two patterns of turns_live.bend (ask.live, step.ask).
+   OPEN in Turns.live without the kinds: G2 and G3, the work of simrole.
 
 HOW TO CHECK: tools/check.ts cannot judge a file that needs Compiler/proofs/core.bend alone (a_program_is_valid~memory has no use there). Copy src, let flow.eval and eval.flow of core.bend call themselves, shake it
 (handover/tools/shake.ts): the only refusals must be these two. Then the whole book, which counts. compile.ts and then `;` hides its failure: look for the .bendtt.
