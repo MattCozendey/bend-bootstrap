@@ -28,6 +28,8 @@ import ./talk_slots.bend as Ts
 import ./queue_facts.bend as Qf
 import ./queue_links.bend as Ql
 import ./queue_run.bend as Qr
+import ./queue_spec.bend as Q
+import ./queue_stays.bend as Sy
 import ./queue_submit.bend as Qs
 import ../main.bend as Ma
 import ../../../../Compiler/Runtime/impl.bend as Rt
