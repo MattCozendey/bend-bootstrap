@@ -40,6 +40,8 @@ import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
 import ./lanes_over.bend as La
+import ./lanes_offer_real.bend as Of
+import ./lanes_sees.bend as Se
 
 def Vars() -> Data:
   List<&2, U32>
@@ -138,11 +140,12 @@ def One(+m: List<&2, Nt.Wd>, +x: S.Space) -> S.Cells:
   S.Cells{m, Nil{}, Nil{}, [S.Lane{0n, x}]}
 
 # the first lane is at a call of the turn that starts at s, in the memory of one lane
-def Arrives(g: N.Prog, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Type:
+def Arrives(g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Type:
   match g:
     case N.Prog{+bs, +n, +y, +top, +two, +ms}:
-      Sigma<Ss.Call, c => S.Comes(bs, s, Ss.Call.step(bs, c)) & {Ss.Call.is_good(c) == True{} : Bool} & S.Control.is(v, 0, 0) & Gc.And(N.Scan.none(v, two), Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(S.Space, x => Hp.Ex(Nt.Wd, w =>
-        Gc.And(N.Prog.calls(N.Prog{bs, n, y, top, two, ms}, 0n, c, w, z, v, One(m, x), x), Gc.And(Gc.And(S.Cells.fine(y, One(m, x)), N.Cells.real(y, v, One(m, x))), Gc.And(N.Spaces.order([S.Lane{0n, x}], y), N.Room.now(m, x, 0n))))))))>
+      Sigma<Ss.Call, c => S.Comes(bs, s, Ss.Call.step(bs, c)) & Of.Held(S.Call.frames(c), None{}, bs, s) & {Ss.Call.is_good(c) == True{} : Bool} & S.Control.is(v, 0, 0) & Gc.And(N.Scan.none(v, two), Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(S.Space, x => Hp.Ex(Nt.Wd, w =>
+        Gc.And(N.Prog.calls(N.Prog{bs, n, y, top, two, ms}, 0n, c, w, z, v, One(m, x), x), Gc.And(Gc.And(S.Cells.fine(y, One(m, x)), Gc.And(N.Cells.real(y, v, One(m, x)), Se.Cells.told(n, ms, v, One(m, x)))), Gc.And(Gc.And(N.Spaces.order([S.Lane{0n, x}], y), N.Room.now(m, x, 0n)),
+          Gc.And(N.Spaces.pages([S.Lane{0n, x}], y), Gc.And(N.Root.limits([S.Lane{0n, x}], y, fx, None{}), N.Rested(y, None{}, 0n, 0, x))))))))))>
 
 # The road
 # --------
@@ -242,10 +245,10 @@ def Stuck(+g: N.Prog, +s: Fl.Step) -> Data:
   Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Fl.Step.stuck{} : Fl.Step})
 
 # q: the status. It fits what the turn gives. The run may end for want of memory (5), but not with a free driver
-def Road.at(-P: Later(), +d: Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: Says) -> Type:
+def Road.at(-P: Later(), +d: Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: Says) -> Type:
   match q o:
     case 0n Says.has{}:
-      Either<Arrives(g, s, z, u), Road.turn(P, N.Prog.two(g), Says.has{}, xs, z, u)>
+      Either<Arrives(g, fx, s, z, u), Road.turn(P, N.Prog.two(g), Says.has{}, xs, z, u)>
     case 0n +o0:
       Road.turn(P, N.Prog.two(g), o0, xs, z, u)
     case 1n Says.wants{}:
@@ -272,12 +275,12 @@ def Placed(z: S.Cpu) -> Data:
       {U32.is_eq(fp, 0) == False{} : Bool}
 
 # WITHIN k STEPS, from the registers z and the buffers v, whatever changes between two of them. s: where the next turn starts
-def Road(k: Nat, +d: Driver, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
+def Road(k: Nat, +d: Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
   match k:
     case 0n:
       Empty
     case 1n+p:
-      Placed(z) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) -> Road.at(keep2 => o2 => ys => y => w => Road(p, d, g, s, keep2, o2, ys, y, w), d, g, s, xs, z, u, Status(u), o))
+      Placed(z) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) -> Road.at(keep2 => o2 => ys => y => w => Road(p, d, g, fx, s, keep2, o2, ys, y, w), d, g, fx, s, xs, z, u, Status(u), o))
 
 # The state
 # ---------
@@ -312,16 +315,16 @@ def Kept(+keep: Bool, +v: Mm.Buffers) -> Data:
   Gc.Alt({keep == False{} : Bool}, S.Control.is(v, 5, 0))
 
 # The first lane, at most k steps before the call. said: whether the host has answered. Else the status is that of the program, or the first lane has asked for itself
-def Root.now(said: Bool, +k: Nat, +d: Driver, +g: N.Prog, +s: Fl.Step, +o: Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
+def Root.now(said: Bool, +k: Nat, +d: Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
   match said:
     case True{}:
-      Gc.And(S.Control.is(v, 0, 0), Gc.And(Asks.said(N.Prog.two(g), v), Gc.Alt(Short.is(N.Prog.two(g), v, False{}), Pages.said(v, 1)))) & Sigma<Bool, keep => Kept(keep, v) & Road(k, d, g, s, keep, o, xs, z, v)>
+      Gc.And(S.Control.is(v, 0, 0), Gc.And(Asks.said(N.Prog.two(g), v), Gc.Alt(Short.is(N.Prog.two(g), v, False{}), Pages.said(v, 1)))) & Sigma<Bool, keep => Kept(keep, v) & Road(k, d, g, fx, s, keep, o, xs, z, v)>
     case False{}:
-      Either<(Gc.And(Short.is(N.Prog.two(g), v, False{}), Hp.Ex(U32, q => Gc.And(S.Control.is(v, 0, q), Gc.And(Kept(Bool.not(U32.is_eq(q, 0)), v), Asks.open(N.Prog.two(g), v, q))))) & Road(k, d, g, s, Bool.not(U32.is_eq(Sv.Spirv.control(v, 0), 0)), o, xs, z, v)),
-        (Gc.And(Own.asks(N.Prog.two(g), v), S.Link.is(v, N.Prog.two(g), G.At.asks(), 0)) & Road(k, d, g, s, False{}, o, xs, z, Served(v)))>
+      Either<(Gc.And(Short.is(N.Prog.two(g), v, False{}), Hp.Ex(U32, q => Gc.And(S.Control.is(v, 0, q), Gc.And(Kept(Bool.not(U32.is_eq(q, 0)), v), Asks.open(N.Prog.two(g), v, q))))) & Road(k, d, g, fx, s, Bool.not(U32.is_eq(Sv.Spirv.control(v, 0), 0)), o, xs, z, v)),
+        (Gc.And(Own.asks(N.Prog.two(g), v), S.Link.is(v, N.Prog.two(g), G.At.asks(), 0)) & Road(k, d, g, fx, s, False{}, o, xs, z, Served(v)))>
 
-def Root(+said: Bool, +k: Nat, +d: Driver, +g: N.Prog, +s: Fl.Step, +e: U32, +o: Says, +xs: Md.Bytes(), +bs: Mm.Buffers) -> Type:
-  Sigma<Mm.Buffers, v => Sigma<S.Cpu, z => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), Gc.And(S.Cpu.saved(z, v), Gc.And(Root.quiet(N.Prog.two(g), e, v), Gc.And(Memory(v), Count.zero(v))))) & Root.now(said, k, d, g, s, o, xs, z, v)>>
+def Root(+said: Bool, +k: Nat, +d: Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +e: U32, +o: Says, +xs: Md.Bytes(), +bs: Mm.Buffers) -> Type:
+  Sigma<Mm.Buffers, v => Sigma<S.Cpu, z => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), Gc.And(S.Cpu.saved(z, v), Gc.And(Root.quiet(N.Prog.two(g), e, v), Gc.And(Memory(v), Count.zero(v))))) & Root.now(said, k, d, g, fx, s, o, xs, z, v)>>
 
 # the other lanes after the first o: none has work, or shows anything. All slices are in the first 2^30 words
 def Others(+t: N.Turn, +g: N.Prog, +r: U32, +e: U32, +o: Nat, +bs: Mm.Buffers) -> Data:
@@ -332,13 +335,13 @@ def Others(+t: N.Turn, +g: N.Prog, +r: U32, +e: U32, +o: Nat, +bs: Mm.Buffers) -
 def Boots(+said: Bool, +k: Nat, +d: Driver, +o: Says, t: N.Turn, +xs: Md.Bytes(), +bs: Mm.Buffers) -> Type:
   match t:
     case N.Turn{+g, +q, +s, +r, +e, +w}:
-      Root(said, k, d, g, s, e, o, xs, Mm.Buffers.settle(bs)) & Gc.And(Others(N.Turn{g, q, s, r, e, w}, g, r, e, w, Mm.Buffers.settle(bs)), Gc.And(N.Firsts(Mm.Buffers.settle(bs), N.Prog.two(g), r, e, w, 0, 0, 0, 0), N.Banks.now(Mm.Buffers.settle(bs), N.Prog.two(g), r, w, w)))
+      Root(said, k, d, g, q, s, e, o, xs, Mm.Buffers.settle(bs)) & Gc.And(Others(N.Turn{g, q, s, r, e, w}, g, r, e, w, Mm.Buffers.settle(bs)), Gc.And(N.Firsts(Mm.Buffers.settle(bs), N.Prog.two(g), r, e, w, 0, 0, 0, 0), N.Banks.now(Mm.Buffers.settle(bs), N.Prog.two(g), r, w, w)))
 
 # after the first l lanes of a dispatch, l at least 1, when the call did not come in it. w0: how many lanes the last dispatch had
 def Mid(+k: Nat, +d: Driver, +o: Says, t: N.Turn, +xs: Md.Bytes(), +l: Nat, +w0: Nat, +bs: Mm.Buffers) -> Type:
   match t:
     case N.Turn{+g, +q, +s, +r, +e, +w}:
-      Root(False{}, k, d, g, s, e, o, xs, bs) & Gc.And(Others(N.Turn{g, q, s, r, e, w}, g, r, e, l, bs), Gc.And(Gc.And(N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, 0, 0, 0, 0), N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e)),
+      Root(False{}, k, d, g, q, s, e, o, xs, bs) & Gc.And(Others(N.Turn{g, q, s, r, e, w}, g, r, e, l, bs), Gc.And(Gc.And(N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, 0, 0, 0, 0), N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e)),
         Gc.And(N.Firsts(bs, N.Prog.two(g), r, e, w, 0, 0, 0, 0), N.Banks.now(bs, N.Prog.two(g), r, l, w))))
 
 # The laws
