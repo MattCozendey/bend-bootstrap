@@ -314,12 +314,17 @@ H['exec.ret.of']=qual(RETDONE)+qual(re.sub(r'(?<![\w.])InsRun\(','HopRun(',swap_
 def jump_true(n,p):
     F='f' if 'jump' in n else 'g'
     p=p.replace('+ear = K.eq.nat(ar, Nv.Wds.length(ws_args), et)','+ear = K.eq.nat(ar, Nv.Wds.length(ws_args), et)')
+    # the end is at the place of the function: what may stand before its code comes with the next function
+    c='f' if F=='f' else 'g'; b0='Ct.Exps.budget(es)' if F=='f' else 'b1'
+    x=p.index('          j2 : Is.JumpOut5('); y=p.index('          with.jump5(',x); p=p[:x]+p[y:]
+    p=re.sub(r'with\.jump5\(Nat\.add\('+re.escape(b0)+r', 2n\)',lambda _:'with.jump5('+b0,p).replace('ws_args, st, to_'+c+', mc,','ws_args, st, at_'+c+', mc,')
+    p=re.sub(r'(?<![\w.])j2,','jo,',p).replace('=> hl_'+c+' =>','=> _ =>')
     i=p.rindex('              +eo1 : EnvOk('); j=p.rindex('              out.lift('); k=p.rindex('                +oks =>'); l=p.rindex('                go_callee(')
     b1='Ct.Exps.budget(es)' if F=='f' else 'b1'; bg='body_f' if F=='f' else 'body_g'; I_='Nt.Ins.jump{f, es}' if F=='f' else 'Nt.Ins.goto{e, es}'; at='at_f' if F=='f' else 'at_g'; hpl='hpl_f' if F=='f' else 'hpl_g'
     er=p[k:l].rstrip()
     assert er.endswith(','); er=er[:-1]
     er=er.replace('InsRun(p, %s, ws_args, st, ev, oks)'%bg,'Ho.tail(p, %s, ws_args, I.St.nt(st, ev, oks))'%F)
-    hle='K.le.add(%s, FnBound(p, Env.fs(ev)))'%b1
+    hle='K.le.trans(%s, Nat.add(%s, 2n), Nat.add(Nat.add(%s, 2n), FnBound(p, Env.fs(ev))), K.le.add(%s, 2n), K.le.add(Nat.add(%s, 2n), FnBound(p, Env.fs(ev))))'%((b1,)*5)
     return p[:i]+f'''              out.end({b1}, InsBound(1n+p, {I_}, Env.fs(ev)), 1n+p, ev, cl, {I_}, vs, st, mc, Nt.Wd.flat{{Con{{Nt.Wd.fun{{{F}}}, ws_args}}, 1n+p}}, k1, m1,
                 {hle}, hk1, s3_1,
 {er},
