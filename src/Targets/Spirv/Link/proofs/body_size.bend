@@ -219,17 +219,27 @@ def regs.size(+regs: List<&2, Nt.Wd>, +n: U32, +el: {List.length(&2, Nt.Wd, regs
   size.is(Lk.Boot.out.of(regs, n), Small(U32.is_lt(1, n), Nat.add(48n, Fill(8n, 8n))), Lk.Fn.boot(), 0n,
     boot.weight(regs, n, U32.from_nat(Rt.Start.pages(~Tune.layout())), Last(), U32.is_lt(1, n), el, {==}))
 
+def most.size(+b: Bool, +e: {U32.is_lt(1, 2) == b : Bool}) -> {Lk.Body.size(Cd.Out.body(Lk.Boot.out.of(Lk.Box.regs(Lk.Box{}), 2), Lk.Fn.boot(), 0n)) == U32.from_nat(1n+Small(b, Nat.add(48n, Fill(8n, 8n)))) : U32}:
+  %e : {Lk.Body.size(Cd.Out.body(Lk.Boot.out.of(Lk.Box.regs(Lk.Box{}), 2), Lk.Fn.boot(), 0n)) == U32.from_nat(1n+Small(_, Nat.add(48n, Fill(8n, 8n)))) : U32}
+  regs.size(Lk.Box.regs(Lk.Box{}), 2, {==})
+
 def Boot.of(n: U32) -> Cd.Body:
   Cd.Out.body(Lk.Boot.out.of(Lk.Box.regs(Lk.Box{}), n), Lk.Fn.boot(), 0n)
 
+# the size of the largest boot, by its weight: a checker that builds it to compare its size never ends
 def Boot.most() -> Nat:
-  U32.to_nat(Lk.Body.size(Boot.of(2)))
+  U32.to_nat(U32.from_nat(1n+Small(True{}, Nat.add(48n, Fill(8n, 8n)))))
+
+# it is that of the boot that the linker measures. u: with a variable at hand a checker does not write out both numbers
+def most.is(-u: Unit) -> {U32.to_nat(Lk.Body.size(Cd.Out.body(Lk.Boot.out.of(Lk.Box.regs(Lk.Box{}), 2), Lk.Fn.boot(), 0n))) == Boot.most() : Nat}:
+  %Equal.sym(U32, Lk.Body.size(Cd.Out.body(Lk.Boot.out.of(Lk.Box.regs(Lk.Box{}), 2), Lk.Fn.boot(), 0n)), U32.from_nat(1n+Small(True{}, Nat.add(48n, Fill(8n, 8n)))), most.size(True{}, {==})) : {U32.to_nat(_) == Boot.most() : Nat}
+  {==}
 
 # only the second request makes boot longer
 def boot.le(+n: U32) -> {Nat.is_le(U32.to_nat(Lk.Body.size(Boot.of(n))), Boot.most()) == True{} : Bool}:
   +w = Nat.add(48n, Fill(8n, 8n))
-  le.of(Lk.Body.size(Boot.of(n)), Lk.Body.size(Boot.of(2)), U32.from_nat(1n+Small(U32.is_lt(1, n), w)), U32.from_nat(1n+Small(U32.is_lt(1, 2), w)),
-    regs.size(Lk.Box.regs(Lk.Box{}), n, {==}), regs.size(Lk.Box.regs(Lk.Box{}), 2, {==}), small.le(U32.is_lt(1, n)))
+  le.of(Lk.Body.size(Boot.of(n)), U32.from_nat(1n+Small(True{}, w)), U32.from_nat(1n+Small(U32.is_lt(1, n), w)), U32.from_nat(1n+Small(True{}, w)),
+    regs.size(Lk.Box.regs(Lk.Box{}), n, {==}), {==}, small.le(U32.is_lt(1, n)))
 
 def pick.le(room: Bool, +x: Nat, +m: Nat, e: {Nat.is_le(x, m) == True{} : Bool}) -> {Nat.is_le(x, Bool.pick(Nat, room, m, x)) == True{} : Bool}:
   match room:

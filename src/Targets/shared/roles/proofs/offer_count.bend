@@ -20,6 +20,7 @@ import ../cut.bend as Cu
 import ./block_known.bend as Kn
 import ../../../../Shared/proofs/u32.bend as U
 import ./block_load.bend as Ld
+import ../../../Wasm/Link/proofs/limit.bend as Lim
 
 # the first word of a frame says that it has m words
 def Few(+m: Nat) -> Data:
@@ -95,12 +96,18 @@ def made(s: Nt.State, +ws: List<&2, Nt.Wd>, h: {Is.made(Nt.State.cell(s, Nt.Cell
     case Nt.State{_, Con{Nt.Wd.raw{_}, _}, _, _, _} e: K.ff(Head(ws), e)
     case Nt.State{_, Con{Nt.Wd.hdr{_, _}, _}, _, _, _} e: K.ff(Head(ws), e)
 
-# the only place that computes with the limit
+# for any number x, so that a checker does not count to the limit
+def fits.short(+x: Nat, h: {N.fits(Nu.n18(), x) == True{} : Bool}) -> {N.fits(24n, x) == True{} : Bool}:
+  N.fits.more(Nu.n18(), 6n, x, h)
+
+def fits.whole(+x: Nat, h: {N.fits(Nu.n18(), x) == True{} : Bool}) -> {N.fits(Nu.n32(), x) == True{} : Bool}:
+  N.fits.more(Nu.n18(), 14n, x, h)
+
 def limit.fits() -> {N.fits(24n, Nt.Cell.limit()) == True{} : Bool}:
-  {==}
+  fits.short(Nt.Cell.limit(), Lim.limit.cell())
 
 def limit.more() -> {N.fits(Nu.n32(), Nt.Cell.limit()) == True{} : Bool}:
-  N.fits.more(24n, 8n, Nt.Cell.limit(), limit.fits())
+  fits.whole(Nt.Cell.limit(), Lim.limit.cell())
 
 # FACT: then the count of its values has 24 bits
 def Counted(+m: Nat) -> Data:
