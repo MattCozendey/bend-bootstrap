@@ -51,9 +51,10 @@ def Space(+m: Mm.Buffers, +b: U32, +e: Nat) -> Data:
 def Room(+m: Mm.Buffers, +top: Nat) -> Data:
   K.P2(Space(m, 0, Frame.end(top)), F.At(m, 3, 4, U32.from_nat(Nat.double(top))))
 
-# One pending call frame on the stack
+# One pending call frame on the stack. Floor: nothing is known of the caller. A lane starts at the depth 1, and has none
 type Saved is Data:
   Saved{pc: U32, bank: Bool, vs: List<&2, Nt.Wd>}
+  Floor{}
 
 def Call.at(+n: Re.Nums, +top: Nat, +d: Nat, c: Saved, +m: Mm.Buffers) -> Data:
   match c:
@@ -61,6 +62,8 @@ def Call.at(+n: Re.Nums, +top: Nat, +d: Nat, c: Saved, +m: Mm.Buffers) -> Data:
       K.P2(Li.Le(Nv.Wds.length(vs), top),
         K.P2(W.Holds(m, 0, St.At(Nat.add(Nms.n32(), d)), pc, U32.from_nat(Fp(d, top, bank))),
           St.Words(vs, n, m, 0, Fp(d, top, bank))))
+    case Floor{}:
+      Unit
 
 def Depth(cs: List<&2, Saved>) -> Nat:
   List.length(&2, Saved, cs)
@@ -298,6 +301,10 @@ def calls.low(cs: List<&2, Saved>, +n: Re.Nums, +top: Nat, +vs: List<&2, Lo.Low>
         (St.holds.low(vs, m, m2, 0, St.At(Nat.add(Nms.n32(), d)), pc, U32.from_nat(Fp(d, top, bank)), l, St.at.far.lo(Nat.add(Nms.n32(), d), hd, h6), St.at.far.hi(Nat.add(Nms.n32(), d), hd, h6), hh),
          St.words.low.ctl(ws, vs, n, m, m2, Fp(d, top, bank), l, h6f, hf, hw))),
        calls.low(rest, n, top, vs, m, m2, l, hr, Li.le([d], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nms.n16()}}], Li.E.v{0n}, Li.E.k{Nms.n16()}, (hd16, Unit{}), {==}), more))
+    case Con{Floor{}, +rest} Tuple{_, more}:
+      +d : Nat = List.length(&2, Saved, rest)
+      +hd16 = hsp
+      (Unit{}, calls.low(rest, n, top, vs, m, m2, l, hr, Li.le([d], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nms.n16()}}], Li.E.v{0n}, Li.E.k{Nms.n16()}, (hd16, Unit{}), {==}), more))
 
 # LAW: writing to buffer 0 at slot k >= Base(len(cs), top) leaves Calls unchanged
 def calls.put.above(cs: List<&2, Saved>, +n: Re.Nums, +top: Nat, +m: Mm.Buffers, +k: Nat, +l0: U32, +h0: U32, +m2: Mm.Buffers,
@@ -326,4 +333,11 @@ def calls.put.above(cs: List<&2, Saved>, +n: Re.Nums, +top: Nat, +m: Mm.Buffers,
           St.apart.at.lh(0, k, Nat.add(Nms.n32(), d), hk, hd), St.apart.at.hh(0, k, Nat.add(Nms.n32(), d), hk, hd, hne), hh),
          St.words.put.above(ws, m, 0, k, l0, h0, m2, n, Fp(d, top, bank), p, hk, hwk, hw))),
        calls.put.above(rest, n, top, m, k, l0, h0, m2, p, hk,
+         Li.le([d], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nms.n16()}}], Li.E.v{0n}, Li.E.k{Nms.n16()}, (hsp, Unit{}), {==}), hle_rest, more))
+    case Con{Floor{}, +rest} Tuple{_, more}:
+      +d : Nat = List.length(&2, Saved, rest)
+      +hle_rest = Li.le([Nat.mul(d, Nat.double(top)), Nat.double(top), k],
+        [Li.Two{Li.E.a{Li.E.k{Nms.n64()}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}}, Li.E.v{2n}}],
+        Li.E.a{Li.E.k{Nms.n64()}, Li.E.v{0n}}, Li.E.v{2n}, (hle, Unit{}), {==})
+      (Unit{}, calls.put.above(rest, n, top, m, k, l0, h0, m2, p, hk,
          Li.le([d], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nms.n16()}}], Li.E.v{0n}, Li.E.k{Nms.n16()}, (hsp, Unit{}), {==}), hle_rest, more))
