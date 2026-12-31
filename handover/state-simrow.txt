@@ -26,8 +26,7 @@ SECOND TASK, the chain of a main (Main.step.law of steps.bend):
  main_paid      the numbers: Steps = row + (1 + Cap) * b + the End.steps, the same for each place; paid: what Main.paid gives; short.not, row.not: a step that is due has enough.
                 Premise Turns.law: with the bound of a session each turn of its run ends (no proof yet). 4,320 of 4,320.
  main_pulse     pulse: how the step ends (Fate, no chain) is a right pulse, with room for a message: Most = 66 * the bytes of the largest memory. 1,702 of 1,702.
- main_chain NEEDS a change of steps.bend that is NOT in this branch yet: Now.is_placed(c, rs) in Main.goes after Main.runs (Empty for Now.call{Call.done{_}} with a row, else Unit).
- With it the small book of main_chain is 6,360 of 6,360 defs. Without it main_chain does not check, so src/main.bend does not import it.
+ Now.is_placed(c, rs) is in Main.goes of steps.bend since d9b85493, by the word of the owner. now_placed.bend gives it for the calls that a stretch comes to. Small book of main_chain 6,361 of 6,361 defs.
 
 THIRD TASK, the premises of a main from Main.is_of: main_wrap.bend. FACTS join.wasm, join.spirv: Join.law; act.wasm, act.spirv: Act.law, all four cases of Rest; no premise.
  The new turn (Rest.new, Rest.asked) is simsteps' main_anew.bend. Small book 10,695 of 10,695 defs, on this branch.
