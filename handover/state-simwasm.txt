@@ -22,6 +22,11 @@ STATE of wip/simwasm: 8a, 8b (WASM) and 15 are done. Files in src/Targets/shared
   20 closed   enter_law.bend (wasm, spirv): Work.enter.law with no premise, from alloc_any.bend of codec.
   Labels      label_{in,vals,steps,table,turn}.bend: each label of a value at run time is in Nm.Prog.names(p): steps (states), start and asks (turns), places (frames at a path), offers.
               label_in, label_vals, label_steps are prog_{homes,vals,within}.bend of Compiler/Drive/proofs for labels. Two names of quantities in Labels.known (names.bend) are needed for it.
+  LANES, arrays in a helper (base 2b7d948f6 of wip/lanesbase; on this branch nothing imports or judges these files; small books on that base):
+              Machine/proofs/heads_turn.bend 1011: flat_get below the word 16 in a helper is the turn of the machine on arrays that are 0 (heads, pass). Build/proofs/lanes_walk_more.bend 1197: more (N.Walk one turn longer),
+              any (a turn depends only on the registers and Two). Build/proofs/lanes_walk_quiet.bend 1344: quiet (each operation but `new` adds no fork), walk, heads. For the kinds plain and arrays.
+              WAITS for lanescells: the state must say that the first 17 words of buffer 2 are 0 at the END of the walk of a helper (Lane.goes). Now only Arrays.at says it, for the start of the call.
+              Not done: from the buffers w of the walk to the view of the lane (View.same leaves buffer 2 out), and Rests (simrow: Saved and End.law of lanes_lane_end.bend).
 
 Track simwasm: a role as a WASM module is the role in the low language (Native). TASKS, in this order:
   8a goes.map: a simulation between two machines X carries Role.goes over; write its statement first and send it to me AND push it at once, since the track simspirv uses the same one.
