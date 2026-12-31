@@ -100,10 +100,14 @@ def Pieces.noted(k: Nat, +l: Nat, +p: U32, +c: U32, +notes: H.Spots()) -> Data:
     case 1n+j:
       Gc.And(N.Notes.have(notes, N.Piece.spot(l, p, c)), Pieces.noted(j, 1n+l, p, c, notes))
 
+# the last piece ends 8 pages or more before the end of all addresses
+def Pieces.low(+p: U32, +k: U32, +c: U32) -> Data:
+  Gc.Le(Nat.add(8n, Nat.add(Nat.mul(U32.to_nat(k), N.Piece.pages(c)), U32.to_nat(p))), U32.to_nat(65535))
+
 # the pieces are there, and the lanes may come. s: the memory of the first lane
 def Pieces.now(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +p: U32, +k: U32, +cl: U32, +cs: S.Cells, +s: S.Space, +bs: Mm.Buffers) -> Data:
   Gc.And(Gc.And(S.Cells.fine(N.Prog.layout(g), cs), Gc.And(N.Spaces.order([S.Lane{0n, s}], N.Prog.layout(g)), N.Cells.real(N.Prog.layout(g), bs, cs))), Gc.And(Gc.And(S.Space.at(N.Prog.nums(g), bs, s), S.Arrays.at(0n, N.Prog.nums(g), bs, S.Cells.mem(cs), s)),
-    Gc.And(N.Memory.now(g, q, cs, bs, G.Mode.many(), Some{c}), Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.many()), N.Pieces.are(bs, N.Prog.two(g), G.Mode.many(), p, k, cl)), Pieces.noted(U32.to_nat(k), 0n, p, cl, N.Cells.notes(cs))))))
+    Gc.And(N.Memory.now(g, q, cs, bs, G.Mode.many(), Some{c}), Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.many()), N.Pieces.are(bs, N.Prog.two(g), G.Mode.many(), p, k, cl)), Gc.And(Pieces.noted(U32.to_nat(k), 0n, p, cl, N.Cells.notes(cs)), Pieces.low(p, k, cl))))))
 
 def Piece.words(+c: U32) -> Nat:
   Nat.mul(N.Piece.pages(c), N.Page.words())
