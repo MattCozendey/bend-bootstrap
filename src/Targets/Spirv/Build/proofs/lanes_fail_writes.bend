@@ -2581,11 +2581,15 @@ def headed(+vs: Xs(), +v: Mm.Buffers, +b: U32, +rl: U32, +n: U32, +xs: Xs(), +u:
     case Tuple{+h1, +h2} Inl{Tuple{Tuple{+f1, Tuple{+f2, Tuple{+f3, Tuple{+f4, Tuple{+f5, Tuple{+f6, Tuple{+f7, Tuple{+f8, Tuple{f9, _}}}}}}}}}, Tuple{Inr{+c}, _}}}:
       headed.at(vs, v, b, rl, n, xs, u, s, h1, h2, k, r, (f1, (f2, (f3, (f4, (f5, (f6, (f7, f8))))))), value(Me.At(U32, xs, Ma.Code(), 0), f9), c)
 
+# the variables behind the head
+def head(+vs: Xs(), +v: Mm.Buffers, +b: U32, +rl: U32, +n: U32, +xs: Xs(), +u: Mm.Buffers, +hr: Gc.And(S.Vars.has(vs, G.Rel(), rl), S.Vars.has(vs, G.Base(), b)), +h: Rests(vs), +e: {Me.Code.run(Head(), n, 0, 0, vs, v) == Some{Me.St{xs, u}} : End()}) -> Now(Amb{vs, v, b, rl}, [St{True{}, Nil{}, Ins(Some{0})}], xs, u):
+  %head.good() : Now(Amb{vs, v, b, rl}, _, xs, u)
+  sound(Head(), [St{True{}, Nil{}, Ins(None{})}], Amb{vs, v, b, rl}, n, 0, 0, vs, v, Me.St{xs, u}, hr, Inl{(h, (Inr{(stays(Kept(), vs), Pl.from.none(Words(b, rl), v))}, Unit{}))}, e)
+
 def turned(+vs: Xs(), +v: Mm.Buffers, +b: U32, +rl: U32, +n: U32, +s: Me.St, +hr: Gc.And(S.Vars.has(vs, G.Rel(), rl), S.Vars.has(vs, G.Base(), b)), +h: Rests(vs), k: @+xs: Xs() -> @+u: Mm.Buffers -> {Me.Code.run(Head(), n, 0, 0, vs, v) == Some{Me.St{xs, u}} : End()} -> Calm(xs), p: Parts(Head(), G.Group.slice(Gt.Group.sw()), n, vs, v, s)) -> Fine(Amb{vs, v, b, rl}, s):
   match p:
     case Tuple{Me.St{+xs, +u}, Tuple{+e, r}}:
-      headed(vs, v, b, rl, n, xs, u, s, hr, k(xs)(u)(e), r, (%head.good() : Now(Amb{vs, v, b, rl}, _, xs, u);
-        sound(Head(), [St{True{}, Nil{}, Ins(None{})}], Amb{vs, v, b, rl}, n, 0, 0, vs, v, Me.St{xs, u}, hr, Inl{(h, (Inr{(stays(Kept(), vs), Pl.from.none(Words(b, rl), v))}, Unit{}))}, e)))
+      headed(vs, v, b, rl, n, xs, u, s, hr, k(xs)(u)(e), r, head(vs, v, b, rl, n, xs, u, hr, h, e))
 
 # LEMMA TURN WROTE. vs, v: the variables and the buffers of a lane between two turns; b, rl: where its slice and its links begin; s: after a turn. Fail is 0, or the turn wrote no more than Words, and Kept is as before
 def turn.wrote(+vs: Xs(), +v: Mm.Buffers, +b: U32, +rl: U32, +n: U32, +s: Me.St, +hr: Gc.And(S.Vars.has(vs, G.Rel(), rl), S.Vars.has(vs, G.Base(), b)), +h: Rests(vs), +r: {Me.Code.run(G.Group.slice(G.Group.turn()), n, 0, 0, vs, v) == Some{s} : End()}, k: @+xs: Xs() -> @+u: Mm.Buffers -> {Me.Code.run(Head(), n, 0, 0, vs, v) == Some{Me.St{xs, u}} : End()} -> Calm(xs)) -> Fine(Amb{vs, v, b, rl}, s):
