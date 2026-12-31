@@ -1437,11 +1437,15 @@ def Owner.end() -> Sh.Code:
             Ma.Put(0, K(Host.others()), Ma.Add(Counts(), K(1)), Ma.Put(0, K(U32.inc(Host.others())), K(U32.sub(Lanes(), 1)),
               Bump(Host.turns(), Ma.Sub(V(Turns()), V(Ma.Left())), Ma.End())))))))))))
 
+# a jump with a wrong number of words ends the program (6). The work of an offer ends without a value then, and the host must not hear of it
+def Wrong() -> Sh.Code:
+  When(Ma.And(Ma.Ne(Lent(), K(0)), Ma.Eq(Sh.Exp.at{0, K(0)}, K(6))), Ma.Put(0, K(0), K(0), Ma.Let(Fail(), K(1), Ma.End())))
+
 def Group.end() -> Sh.Code:
-  Seq(When(Ma.And(V(Fail()), Ma.Ne(Lent(), K(0))), Seq(Drops(K(0)), Ma.Let(Ent(), K(0), Ma.Let(Fc(), K(0), Ma.Let(Ripe(), K(0), Ma.Let(Join(), K(0), Say(K(3), Ma.End()))))))),
+  Seq(Wrong(), Seq(When(Ma.And(V(Fail()), Ma.Ne(Lent(), K(0))), Seq(Drops(K(0)), Ma.Let(Ent(), K(0), Ma.Let(Fc(), K(0), Ma.Let(Ripe(), K(0), Ma.Let(Join(), K(0), Say(K(3), Ma.End()))))))),
     Seq(Ma.Machine.save(), When(V(On()), Seq(Report(),
       Hold(K(45), V(Ripe()), Hold(K(20), V(Ent()), Hold(K(21), V(Join()), Hold(K(22), V(Spec()), Hold(K(44), V(Fc()), Hold(K(At.ready()), V(Ready()), Hold(K(At.parity()), Ma.Xor(M(K(At.parity())), K(1)),
-        Sh.Code.if{V(Me()), Ma.Put(0, Ma.Sub(Ma.Add(Counts(), V(Me())), V(Base())), M(K(At.count())), Ma.End()), Owner.end(), Ma.End()})))))))))))
+        Sh.Code.if{V(Me()), Ma.Put(0, Ma.Sub(Ma.Add(Counts(), V(Me())), V(Base())), M(K(At.count())), Ma.End()), Owner.end(), Ma.End()}))))))))))))
 
 def Group.index(b: U32, i: Sh.Exp) -> Sh.Exp:
   match b:
@@ -1481,12 +1485,11 @@ def Group.words() -> List<&2, U32>:
 # --------------------------------------
 #
 # The driver needs a long time to build the module above. So a program with forks has two modules, and starts in the one of
-# ./impl.bend, with the same code. At the end of the first dispatch that uses all its turns, and of each eighth one after it, that one
-# asks whether the other module is ready. The first forks of a program are its largest, and the other module does not see those that
-# are there when it comes. When it is ready, the next dispatch but one runs it, and it goes on from the same state. The turns are those of
+# ./impl.bend, with the same code. At the end of each eighth dispatch, that one asks whether the other module is
+# ready. When it is, the next dispatch but one runs it, and it goes on from the same state. The turns are those of
 # ./impl.bend, so waiting costs nothing in a turn. The question has no dispatch of its own.
 
-# registers: how many of these dispatches there were; the words 4 and 5 of control, which the answer may not change, as the program may still
+# registers: how many dispatches there were; the words 4 and 5 of control, which the answer may not change, as the program may still
 # read them; whether it asked; and whether control has a slice for each lane, as the start of the program says
 def Wait.count() -> U32:
   46
@@ -1505,10 +1508,10 @@ def Wait.start() -> Sh.Code:
     Ma.Put(0, K(4), Sh.Exp.at{0, K(Wait.kept())}, Ma.Put(0, K(5), Sh.Exp.at{0, K(U32.inc(Wait.kept()))}, Ma.End())))))
 
 def Wait.end() -> Sh.Code:
-  When(Ma.And(Ma.And(Ma.Eq(Sh.Exp.at{0, K(0)}, K(0)), Ma.Eq(Sh.Exp.at{0, K(1)}, K(0))), Sh.Exp.at{0, K(Wait.wide())}),
-    Ma.Put(0, K(Wait.count()), Ma.Add(Sh.Exp.at{0, K(Wait.count())}, K(1)), When(Ma.Eq(Ma.And(Sh.Exp.at{0, K(Wait.count())}, K(7)), K(1)),
+  Ma.Put(0, K(Wait.count()), Ma.Add(Sh.Exp.at{0, K(Wait.count())}, K(1)),
+    When(Ma.And(Ma.And(Ma.Eq(Sh.Exp.at{0, K(0)}, K(0)), Ma.Eq(Sh.Exp.at{0, K(1)}, K(0))), Ma.And(Sh.Exp.at{0, K(Wait.wide())}, Ma.Eq(Ma.And(Sh.Exp.at{0, K(Wait.count())}, K(7)), K(0)))),
       Ma.Put(0, K(Wait.kept()), Sh.Exp.at{0, K(4)}, Ma.Put(0, K(U32.inc(Wait.kept())), Sh.Exp.at{0, K(5)}, Ma.Put(0, K(Wait.asked()), K(1),
-        Ma.Put(0, K(3), K(1), Ma.Put(0, K(0), K(7), Ma.End()))))))))
+        Ma.Put(0, K(3), K(1), Ma.Put(0, K(0), K(7), Ma.End())))))))
 
 def Wait.shader() -> Sh.Shader:
   Sh.Shader{Ma.Vars.count(),

@@ -12,7 +12,7 @@ const names = only?.split(",") ?? Object.keys(SMALL);
 const run = (k: string, n: string, args: string[]) => {
   const c = all[n]!, input = join(T, n);
   writeFileSync(input, c.input);
-  const p = Bun.spawnSync([join(D, "spvhost"), "--stats", ...args, join(D, `${basename(c.file, ".bend")}.${k}.spirv`), input], { timeout: 100_000, stdout: "pipe", stderr: "pipe" });
+  const p = Bun.spawnSync([join(D, process.env.HOSTBIN ?? "spvhost"), "--stats", ...args, join(D, `${basename(c.file, ".bend")}.${k}.spirv`), input], { timeout: 100_000, stdout: "pipe", stderr: "pipe" });
   const said = p.stderr.toString().trim().split("\n").at(-1) ?? "";
   let s: any = {}; try { s = JSON.parse(said); } catch {}
   return { ok: p.exitCode === 0 && Buffer.from(c.want).equals(p.stdout), oom: /out of memory/i.test(said), code: p.exitCode, said: said.slice(0, 150), stops: s.stops ?? 0, n: s.dispatches?.length, pages: Math.max(...(s.pages ?? [0])) };
