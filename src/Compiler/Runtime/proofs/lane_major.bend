@@ -356,7 +356,7 @@ def dense.low(dn: Bool, +start: Nat, +lim: Nat, +o2: Nat, +d: Nat, +m: List<&2, 
 # what is known before the scan: the cells ys from b to t move; rest are the lane's own cells that do not, with their mark; js are shown cells, closed, and enough for the roots
 def Moving(+y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +dn: Bool, +ks: Spots(), +m0: List<&2, Nt.Wd>, +m1: List<&2, Nt.Wd>, +us: List<&2, Nt.Wd>, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +b: Nat, +t: Nat, +full: Nat, +end: Nat, +ys: Spots(), +rest: Spots(), +js: Spots()) -> Data:
   Sp.And(R.Placed(us, R.Places{start, lim, o}), Sp.And(Lm.Alone(lq, y, R.Places{start, lim, Olds(y, b, o)}), Sp.And(Lm.Places.fine(y, R.Places{start, lim, Olds(y, b, o)}, end), Sp.And({end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g),
-    Sp.And(Sp.And(Sp.Le(4n, Olds(y, b, o)), Sp.Le(Dest(y, b), t)), Sp.And(Yo.Shut(rest, Olds(y, b, o), Dest(y, b)), Sp.And(Sp.And(Sh.Cells(js), Sp.And(Sh.Closed(js, js, m0), Sh.Sub(js, ks))), Sp.And(Sp.And(Sh.High(ks), Sh.Stays(ks, m0, m1)),
+    Sp.And(Sp.And(Sp.Le(4n, Olds(y, b, o)), Sp.Le(Dest(y, b), t)), Sp.And(Yo.Shut(rest, Olds(y, b, o), Dest(y, b)), Sp.And(Sp.And(Sh.Cells(js), Sp.And(Sh.Closed(js, js, m1), Sh.Sub(js, ks))), Sp.And(Sp.And(Sh.High(ks), Sh.Stays(ks, m0, m1)),
       Sp.And(Fresh(dn, Olds(y, b, o), Dest(y, b)), Sp.And(Sp.Le(Nat.add(Mk.Size(ys), Nat.add(Sp.Tree.count(xs), t)), end), Sp.And(Counted(lq, y, ys, Sp.Tree.count(xs), b, o, t), Sp.And(Re.Bound(y, lq, g, full), Mj.Later(y, lq, b, a, t, end))))))))))))))
 
 def Zone.of(+b: Nat, +t: Nat, +ys: Spots(), +old: Spots(), +xs: Sp.Tree, +fl: Nt.Wd, +m1: List<&2, Nt.Wd>) -> In.Zone:
@@ -394,10 +394,12 @@ def after.slide(+y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl
   +ages = Yo.join(qs, rest, o2, d, Nat.add(n, d), Nat.add(u, d), fq, shut, L.le.up(n, d))
   +od = L.fst(Sp.Le(o2, d), Sp.Le(d, Nat.add(u, d)), Wr.aged.from(own, o2, Nat.add(u, d), d, ages))
   +ho = high.app(qs, rest, high.fit(qs, Nat.add(n, d), Nat.add(u, d), K.le.trans(4n, d, Nat.add(n, d), K.le.trans(4n, o2, d, four, od), L.le.up(n, d)), fq), high.shut(rest, o2, d, four, shut))
-  +s0 = stays.trans(ks, m0, m2, m3, stays.trans(ks, m0, m1, m2, st, sm), s3)
+  +s3b = {s3 : Sh.Stays(ks, m2, m3)}
+  +s0 = stays.trans(ks, m0, m2, m3, stays.trans(ks, m0, m1, m2, st, sm), s3b)
+  +s1 = stays.trans(ks, m1, m2, m3, sm, s3b)
   +eq = {K.app.assoc(Sp.Spot, qs, rest, js) : {Kp.app(Kp.app(qs, rest), js) == Kp.app(qs, Kp.app(rest, js)) : Spots()}}
-  +seex = sees.of(xs, m0, m3, own, js, ks, d, cj, cl, sj, hk, ho, s0, (%Equal.sym(Spots(), Kp.app(own, js), Kp.app(qs, Kp.app(rest, js)), eq) : Sp.Holds.list(xs, m3, Nil{}, _, d); hx))
-  +seez = sees.of(zs, m0, m3, own, js, ks, d, cj, cl, sj, hk, ho, s0, (%Equal.sym(Spots(), Kp.app(own, js), Kp.app(qs, Kp.app(rest, js)), eq) : Sp.Holds.list(zs, m3, Nil{}, _, d); hz))
+  +seex = sees.of(xs, m1, m3, own, js, ks, d, cj, cl, sj, hk, ho, s1, (%Equal.sym(Spots(), Kp.app(own, js), Kp.app(qs, Kp.app(rest, js)), eq) : Sp.Holds.list(xs, m3, Nil{}, _, d); hx))
+  +seez = sees.of(zs, m1, m3, own, js, ks, d, cj, cl, sj, hk, ho, s1, (%Equal.sym(Spots(), Kp.app(own, js), Kp.app(qs, Kp.app(rest, js)), eq) : Sp.Holds.list(zs, m3, Nil{}, _, d); hz))
   +euz = Lw.sub.of(t, cz, top, Equal.trans(Nat, Nat.add(t, cz), Nat.add(cz, t), top, K.add.comm(t, cz), sum))
   +nz = L.le.less(t, n, cz, L.lin([t, n, cz, top], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{0n}, L.V{2n}}, [L.F{L.P{L.V{1n}, L.V{0n}}, L.V{3n}}, L.F{L.V{3n}, L.P{L.V{2n}, L.V{0n}}}], (ntop, (L.eq.le(top, Nat.add(cz, t), sum), Unit{})), {==}))
   +ud = K.le.trans(Nat.add(u, d), top, end, (%eu : Sp.Le(Nat.add(u, d), _); K.le.mono(u, d, t, dt)), te)
