@@ -95,8 +95,15 @@ def double.twice(n: Nat) -> {Nat.double(n) == Nat.add(n, n) : Nat}:
       %Equal.sym(Nat, Nat.add(p, 1n+p), 1n+Nat.add(p, p), K.add.succ(p, p)) : {Nat.double(1n+p) == 1n+_ : Nat}
       Equal.cong(Nat, Nat, x => 1n+1n+x, Nat.double(p), Nat.add(p, p), double.twice(p))
 
+# for any limit l, so that a checker does not count to the real one
+def four.fits(+l: Nat, h: {N.fits(30n, l) == True{} : Bool}) -> {N.fits(Nu.n32(), Z.Four(l)) == True{} : Bool}:
+  Dou.fits.times2(2n, 30n, l, h)
+
+def small.at(+l: Nat, +n: Nat, +h: Z.Le(n, Z.Four(l)), f: {N.fits(30n, l) == True{} : Bool}) -> P.Small(n):
+  N.fits.le(Nu.n32(), n, Z.Four(l), h, four.fits(l, f))
+
 def four.small(+n: Nat, +h: Z.Le(n, Z.Four(Sz.Lim()))) -> P.Small(n):
-  N.fits.le(Nu.n32(), n, Z.Four(Sz.Lim()), h, Dou.fits.times2(2n, 30n, Sz.Lim(), Z.low.fits(Ff.Lim(), Z.High(Ff.Lim()), {==})))
+  small.at(U32.to_nat(Ff.Lim()), n, h, Z.low.fits(Ff.Lim(), Z.High(Ff.Lim()), {==}))
 
 def under.two(+a: Nat, +b: Nat, +h: Sg.Twice(a, b), +le: Z.Le(Nat.add(5n, b), Sz.Lim())) -> Sg.Twice(a, Sz.Lim()):
   K.le.trans(a, Nat.double(b), Nat.double(Sz.Lim()), h, K.double.le(b, Sz.Lim(), K.le.trans(b, Nat.add(5n, b), Sz.Lim(), K.le.right(5n, b), le)))
