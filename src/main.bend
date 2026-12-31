@@ -152,6 +152,7 @@ import ./Targets/Spirv/Machine/proofs/flow_text.bend as LaneControlProof
 import ./Targets/Spirv/Machine/proofs/flow_rest.bend as LaneControlRest
 import ./Targets/Spirv/Machine/proofs/dispatch_deal.bend as LaneDispatchDeal
 import ./Targets/Spirv/Machine/proofs/begin_touched.bend as LaneBeginTouched
+import ./Targets/Spirv/Machine/proofs/rows_touched.bend as RowsTouched
 import ./Targets/Spirv/Build/proofs/lanes_walk.bend as LanesWalk
 import ./Targets/Spirv/Build/proofs/lanes_owners.bend as LanesOwners
 import ./Targets/Spirv/Build/proofs/lanes_marks.bend as LanesMarks
