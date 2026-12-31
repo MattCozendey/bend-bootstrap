@@ -121,3 +121,22 @@ STATE OF 2026-12-31, 21:30 (newer than the parts before)
  UNION  Machine/proofs/lane_union.bend `lane` 861: the first code, each pass and the last code in the zones zs give the whole lane in zs, as Stay.law asks for one lane.
  ORDER FROM THE SUPERVISOR  first the call that comes in the first module, with Behind of link3; then Stay.law from Touches, with a list of the kinds that are missing and their owners; then Early.
        Take the commit of lanesslice when its hash comes: Alone in lanes_main.bend and together_goal.bend changes from equal sizes to a view on the touched words.
+
+STATE OF 2026-12-31, 21:00 of the clock of the messages (newer than the parts before). B = src/Targets/Spirv/Build/proofs, M = src/Targets/Spirv/Machine/proofs. Every count is a small book of its own, 0 refused. No whole book was judged.
+ BEHIND A CALL, FIRST MODULE  B/lanes_solo_call.bend 2076: the state Stands (some turns ago the machine was at a call, and the walk since then stays in it), Fresh (the same, and no answer waits), Next.law, OPEN: one more turn. It is the bridge
+       from Turns.law (turnsend) and Meets.law (simsteps, lanes_meets.bend), and it waits for the common base. A care: Stands of lanes_turns.bend asks for a Fix with 65536 pages, else it says nothing.
+       B/lanes_solo_on.bend 2673 `comes`, `starts`: a dispatch behind a call. lanes_solo_goes.bend 2501 `serve`: the host behind a call, for the status 0 and 4. lanes_solo_state.bend 3113 `state`: from there N.State. lanes_solo_kept.bend 713
+       and M/code_kept.bend 914: nobody writes the program. lanes_solo_call_real.bend 1919: the premises of Next.law on a written-out state.
+ CAME  (rolecall) the link cannot say that the machine is at the first call: Road.at, Way.at and Early.at say that it was at a call some steps ago, or none (B.Came, lanes_boots.bend 3453). LEMMA came of lanes_solo_came.bend 2350: from there
+       to the state where the lane is, by Next.law once for each step.
+ COUNT.ZERO  (rolecall) was false for a dispatch that ends between the turns that write Reg.start and Reg.base. Early.count has the case that Reg.base is 0; when a Way begins, Early gives B.Count.zero.
+ ARRIVES  B/lanes_arrives_real.bend 1895: Arrives and Came on a written-out state.
+ STAY, THE NEW FORM  Stay.law of lanes_main_stay.bend is not to be proven any more. In its place, from laws on ONE lane:
+       B/lanes_stay_lane.bend 3918, LAW lane: a lane ends with the state behind it (After of lanes_lane.bend) and all that it touched is in its zones zs, from Start.law, Decide.law, Back.law, Turn.law, End.law of that file. They are the
+         laws of lanes_lane.bend, and each one also says that its passes stay in zs (Within) and keeps Mine, what the owner knows of the lane alone. The state is used once.
+       B/lanes_stay_dispatch.bend 4171, LAW dispatch: a dispatch gives the state between two dispatches in each order, the word 1 stays, and Moves says how far the first lane came (Went, Since). So this is also the join of L.Lane.law with
+         the dispatch, which nobody had. Open premises: One.law (above), Deal.law and Out.law of lanes_stay_one.bend, Close.law, Rest.law.
+       WHY MINE: a cell that a lane before this one shows in the same dispatch is in the state of now, and the state does not say that this lane does not read it. Mine says the lane's own clause for the cells of the start: Tasks.own and
+         Slot.own of lanes_rest_all.bend are such clauses, for any cells.
+ TAKEN BY PATH, unchanged, found on this base  from wip/lanesproof 60d8282b4: M/turn_touches.bend 1238, M/note_code.bend, B/lanes_own_view.bend, B/lanes_saved.bend 2383.
+ NEXT  the texts of Mine, Asks and Of on the common base (the state has new clauses there); then Deal.law from lanes_deal.bend and lanes_owners.bend, Out.law; the bridge to Next.law; Early.
