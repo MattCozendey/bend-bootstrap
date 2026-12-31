@@ -91,7 +91,7 @@ const isFound = (roots: readonly string[], folder: string): boolean => {
 
 const files = process.argv.slice(2).map((file) => getPosixPath(relative(REPO, resolve(file))));
 if (files.length === 0) {
-  console.error("usage: bun run check FILE.bend ..");
+  console.error("usage: bun run solvercheck FILE.bend ..");
   process.exit(1);
 }
 const paths = [...new Bun.Glob("src/**/*.bend").scanSync(REPO)].map(getPosixPath).filter((path) => !path.includes("/tests/"));

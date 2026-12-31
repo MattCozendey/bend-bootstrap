@@ -46,7 +46,7 @@ These rules hold for every language.
 - **2.1.4** A file over 1000 lines can be fine. Ask me before you split one.
 - **2.1.5** Our own folder structure should be basically the same `experimental-bend-spec` skill
   states.
-- **2.1.6** While proving Bend, always use preflight.ts and bend-synth (`bun run synth prove <file.bend> <def>`) as the first step of every proof; check a file with our own solver, `bun run check FILE.bend ..` (natively on Windows too); and see what is left to prove with `tools/bend-synth/remaining.sh`.
+- **2.1.6** While proving Bend, always use preflight.ts and bend-synth (`bun run synth prove <file.bend> <def>`) as the first step of every proof; check a file with our own solver, `bun run solvercheck FILE.bend ..` (natively on Windows too); and see what is left to prove with `tools/bend-synth/remaining.sh`.
 - **2.1.7** To judge the book, use our own solver: `FRESH=1 bun tools/verdict.ts WORK` (README 5.4). Use `KERNEL=1` only when there is no accepted book yet, or when our solver does not find a def.
 
 ### 2.2 Documentation
