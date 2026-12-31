@@ -1,0 +1,65 @@
+PART R: THE PROOF THAT MANY LANES DO WHAT ONE PROGRAM SAYS. The list of its lemmas. 2026-12-31, track stop (branch wip/stop)
+
+TEXT (Bend, definitions only, both in our solver: 247 of 247 and 1452 of 1452 of their small books):
+  T  src/Targets/Spirv/Machine/proofs/together.bend     what a lane touches; no two lanes touch one word; the lanes one after the other
+  S  src/Targets/Spirv/Build/proofs/lanes_state.bend     the state of all lanes between two dispatches: Tasks (Flow), Cells (memory), Words (buffers), and All.at that joins them
+No text of a law, a model or the contract changes. The law of the end is the one of Link/spec.bend and Spirv/spec.bend, said of the program for many lanes: an outcome has no address in it.
+
+THE FIVE QUESTIONS
+ 1 Who owns the open offers of a lane that left: the TASK owns them, not the lane. A task is the program itself, or the call beside of one offer. A lane that leaves writes its task into shown words
+   (S Left.at); the lane that goes on takes the whole task with all its offers. All.once: each task has one lane at most, each offer one worker or one value at most, one task at most wants its value.
+ 2 No atomic operation decides who goes on. The order of the dispatches does (S Hand.next, Hand.taken). The task says "I leave" in dispatch d (record words 6, 7), the worker says "here is the value" in dispatch k (words 2, 3).
+     k < d       the task sees the value at its jump in d and does not leave.
+     k = d       neither sees the other. In d + 1 the task sees the value and goes on; the worker is free already.
+     k > d       the worker sees in k that the task has left, writes no value and goes on in place of it. The task saw no value in d + 1 and is free.
+   So for each k and d exactly one goes on. The worker checks the bank of k - 1 at its end, the task that of d at the start of d + 1. The schedule k = d is in the gate's cases many times (all cases with several stops of a lane).
+   The first lane never leaves: it parks, and stays the only one that may go on with the program.
+ 3 The sentence of the model: at the start of each dispatch Buffers.settle forgets all marks, so a dispatch sees every write of the ones before; and within a dispatch a word that one lane writes and another one touches gives None
+   (Model/shared/memory.bend). We use only that: no release, acquire or atomic. Lemma M1 needs the second part, all banks the first one.
+ 4 Why no old result is used after a stop: the first lane writes the new epoch e + 1 into the bank that all others read in the next dispatch, before they touch a cell; a lane with another epoch forgets its work (Epoch.see). A result is only
+   read through a record that is in a list of offers, and those lists start empty in the new epoch (All.stop). Boards carry the epoch. So "said" words of the old epoch are in no list. A stop between "left" and "goes on" loses the task of a helper, never the program.
+ 5 Only the first lane may run the call beside itself while another lane has it. Any other lane leaves. Then the value of the other one is still right, and the first lane may take it late (S Phase.self, Entry.fine): it goes on after the call.
+
+THE ATOMIC STEP is one dispatch: from All.at with a to All.at with b, where b comes from a by some of: a call of a task (Flow), Task.new, Task.waits, Task.gets, Task.alone, Said, Entries.less, All.stop, All.back.
+
+LEMMAS. Size in lines, a guess. FREE: needs only finished text. "code may change": points 4 and D may change the program under it; all others will not move.
+FLOW, no code of a lane
+ F1 Blocks.hoist keeps each run                                                                          TAKEN (wip/lanesproof)
+ F2 each step of a task keeps All.fine. One def for each function of S from Task.with to All.back, and for "a call goes on by Flow".  ~600  FREE
+    Base: the law a_fork_needs_both_calls (Native/calls.bend) gives gives, is_one, is_needed. New: the frames below do not count, and Above of a longer run.
+ F3 the flags: a header with the flag 1 is a frame with Frame.beside == Some for the hole 0; the flag 2 is on the frame g of such a one, and the last frame with it above F is that g (Below, five steps)  ~500  FREE
+    from Select/forks.bend, Bodies.flags and Words.flags of Build/group.bend.
+ F4 the end: a task with own == None that ends with v is the turn's end; a turn keeps nothing of the lanes (Wish 2 at the bottom frame).  ~200  needs F2
+SHADERS, no code of a lane
+ M1 a dispatch of w lanes with T.Lanes.apart ends in each order, and leaves T.Lanes.run(w, 0, ..); and each lane alone does the same words as in it.  ~1200  FREE. The base is Model/shared/proofs/order.bend (any_order, for quiet lanes) and Shader/proofs/whole.bend
+ M2 the shader of a slice: Group.slice(c) on lane l is c on lane 0 of S.View.of, for each code c without Exp.lane.  ~500  FREE. Machine/proofs/group.bend has the numbers
+ M3 the module of a shader with many words is right: Shader/proofs/whole.bend says it when Shader.ok holds. For the lane machine that is a computation of 120,000 words: find out if the solver does it, else in parts.  ~300 and time  code may change; FREE as an experiment
+ M4 the writer from the end on gives the same bytes: Shader.back, Back.bytes, Module.bytes, Two.bytes = the words of Sh.Dispatch.words and Words.bytes.  ~250  FREE
+MEMORY
+ C1 S.Holds: a word holds the same tree when only cells outside of new, old and shown change; Show makes nursery and old space shown (no array); a lane's cells point only to its own and to shown ones.  ~500  FREE
+ C2 the collector in registers (Compiler/Runtime/lanes.bend): the laws collect, enter, alloc of gc_*.bend for S.Space in place of the layout, with shown cells, which stay.  ~2500  FREE. In parts:
+    a Ins.at: a function of the runtime with Reg.start = start(y) and so on is the old one (~300). b Slide, c Gather, d Room, e Major when not in a stop, f Collect with the watched frames, g the sweep of arrays (no array is shown)
+ C3 a collection in a stop: Major from Layout.start: all that the program needs comes to one old space that fits one lane, with the gaps.  ~900  needs C2 b, e
+ C4 Bulk = Rt.scan and Rt.slide                                                                          TAKEN (wip/lanesproof). NEW since 8d62eed: at the start of either function At.follow and At.copy are 0 (commit "clean registers"); this is a premise, C7 keeps it
+ C5 the checkpoint: S.Check.at holds from Pieces.make to the next stop, and Back.go gives a state of one lane with Lim.fits. So many lanes run out of memory only where one lane may.  ~600  needs C1
+ C6 the pieces: Pieces.make, Pieces.start, Nursery.next, Settle keep S.Cells.fine: each word has one writer.  ~500  FREE
+ C7 Clean and Fresh: from any registers of a lane whose work is forgotten to S.Space.fit with an empty nursery.  ~200  FREE
+WORDS
+ W1 one turn of the lane machine that has nothing to do with forks is the turn of Ma.Turn on the slice: for each Op but the five of Group.op.  ~800  FREE; needs M2 as a statement
+ W2 the numbers: Banks.fine, Epoch.fine are kept by a dispatch with any number of lanes, also when fewer or more come (Peer.begin, At.away).  ~500  FREE
+ W3 the board: all lanes find the same assignment: Bits.*, Offers.*, Bits.find, Given, Work.start. An offer goes to one free lane at most, and who gives knows it.  ~700  FREE (the counting of bits is arithmetic only)
+ W4 Jumps: Before, Back, Under, Beside, Note, Pushed, Late, Leave, Finish, Adopt, Say: one lemma each: from Lane.runs at a call to Lane.runs at the next one, with the step of the task.  ~2500  needs F2, F3, C1; code may change (point D: when Top runs, what Drop does)
+ W5 the first lane's place: Park, Park.pass, Park.look, Park back: S.Root.parks.  ~500  needs C1, C7; code may change (how many words in a pass)
+ W6 Owner.start, Owner.end, Halt, Epoch.next, Back.go, Pieces.ask/answer: the host sees what one lane shows it, plus the counts and the offer word.  ~800  needs C3, C5, C6
+ W7 T.Lanes.apart for the lane machine: what lane l touches in a dispatch is in its slice, its spans, its notes, or a word that nobody writes in this dispatch.  ~1500  needs S, W3, C6; code may change. The hardest one: begin when W4 stands still
+ W8 a dispatch does not go on for ever, and the program goes on: between two stops and within Patience + 3 dispatches the first task makes a call. For the laws "a run ends".  ~500  needs W4 to W6
+THE FIRST MODULE
+ B1 Wait.shader is the machine of today with the question of status 7 at the end of each eighth dispatch: the answer changes no word that the program reads.  ~500  FREE
+ B2 the change of the module: a state of the first module is All.at with one task, no space but that of lane 0, Mode.none.  ~400  needs S
+ B3 Link and Build for the program with flags, marks, the table of collects and the mark of Bulk: Boot.out, Collects.body, Code.skip.  ~1000  needs C4; code may change (point D)
+MAIN LINE
+ X1 a dispatch keeps All.at: M1, W7, W1 to W6.  ~800     X2 all dispatches of a session, with the host: the four laws of Link/spec.bend.  ~1000     This track, or the one that did Link/proofs/session.bend
+
+BEGIN WITH: C2 (largest and alone), M1, W3, F2, W2, C1, M2. Each works from T or S alone. When a definition of S is false or not what a proof can give, tell stop: the text changes, not the truth.
+WHAT IS NOT IN THE TEXT YET, and is easy to miss: modes and requests of the first lane (W6 will add them), the counts that the host reads, the state in the middle of a stop.
+FOUND WHILE WRITING IT: a lane whose work was cancelled in the middle of a collection kept the rest of a half copied cell and, for the first lane, half set registers. Fixed (Clean).
