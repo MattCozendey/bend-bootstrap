@@ -122,8 +122,8 @@ def end.same(y: Me.St) -> {C.St.bs(y) == T.St.buffers(y) : Mm.Buffers}:
       {==}
 
 def alone(+n: U32) -> G.Alone(Small(), Begin(), 0n, Ds.Code.of(Module()), Bound(), n, Lane(n), Mm.Buffers.settle(Start())):
-  u => z => x => h => Wt.plain(Bound(), Ds.Code.of(Module()), Lw.Who(n), T.Touched(Small(), Begin(), 0n, n, Mm.Buffers.settle(u)), T.St.buffers(x), Lane(n), Mm.Buffers.settle(u),
-    lane(n, u, T.St.buffers(x), x, z, h, end.same(x)))
+  u => z => _ => x => h => Wt.plain(Bound(), Ds.Code.of(Module()), Lw.Who(n), T.Touched(Small(), Begin(), 0n, n, Mm.Buffers.settle(u)), T.St.buffers(x), Lane(n), Mm.Buffers.settle(u),
+    lane(n, u, T.St.buffers(x), x, K.p2.fst({Ma.Sizes(Mm.Buffers.settle(Start())) == Ma.Sizes(u) : Tr.Tree<U32>}, Ma.All(T.Touched(Small(), Begin(), 0n, n, Mm.Buffers.settle(Start())), n, Mm.Buffers.settle(Start()), u), z), h, end.same(x)))
 
 # what the lane n leaves is written out here, as in Lw.Stands: a name for it would make the kernel run the dispatch to see that the two are the same
 def stands(+n: U32, +ws: List<&2, U32>, +h: {T.Run(Small(), Begin(), 0n, n, Mm.Buffers.settle(Start())) == Some{Me.St{ws, Lw.Alone.gives(T.Run(Small(), Begin(), 0n, n, Mm.Buffers.settle(Start())), Mm.Buffers.settle(Start()))}} : Maybe<&2, Me.St>}) ->

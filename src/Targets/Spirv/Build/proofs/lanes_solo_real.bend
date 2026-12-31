@@ -4,6 +4,7 @@
 # As lanes_boots_real.bend, with the same program, but with 4194304 turns in each dispatch: so the program ends in its 22nd dispatch, when the first module still runs. These are the words of control that are not 0 after it. The words 46
 # and 47, where Wait.shader counts and keeps, are not here, as the law speaks of the machine without them. Behind the machine all words are 0, and so are the slices of the other lanes. The Way has one step left.
 
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as Nm
@@ -217,7 +218,7 @@ def zero(+c: Nat, +hc: Yes(Nat.is_lt(c, 128n)), e: Yes(T(0n, c, 0))) -> S.Link.i
 
 def root.quiet() -> B.Root.quiet(Two(), 0, V(0n)):
   ((zero(17n, {==}, {==}), (zero(20n, {==}, {==}), (zero(21n, {==}, {==}), (zero(44n, {==}, {==}), zero(45n, {==}, {==}))))),
-    ((zero(119n, {==}, {==}), ((0, (zero(49n, {==}, {==}), Inr{{==}})), (zero(47n, {==}, {==}), {==}))), ((0, (zero(100n, {==}, {==}), {==})), (zero(124n, {==}, {==}), (zero(125n, {==}, {==}), zero(127n, {==}, {==}))))))
+    (((zero(119n, {==}, {==}), zero(104n, {==}, {==})), ((0, (zero(49n, {==}, {==}), Inr{{==}})), (zero(47n, {==}, {==}), {==}))), ((0, (zero(100n, {==}, {==}), {==})), (zero(124n, {==}, {==}), (zero(125n, {==}, {==}), zero(127n, {==}, {==}))))))
 
 def memory.at() -> {Mm.Buffers.at(V(0n), 1) == Mm.Buffers.at(Bs(), 1) : Maybe<&2, Mm.Buffer>}:
   H.memory.same(V(0n), Bs(), Two(), view(0n, {==}))
@@ -229,26 +230,26 @@ def count() -> B.Count.zero(V(0n)):
   Inr{(8192, (reg(54n, 8192, {==}, {==}), Equal.trans(Maybe<&2, U32>, Me.Read(V(0n), 1, 128), Me.Read(Bs(), 1, 128), Some{0},
     Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, m => Maybe.bind(&2, Mm.Buffer, U32, m, c => Me.Read.of(c, 128)), Mm.Buffers.at(V(0n), 1), Mm.Buffers.at(Bs(), 1), memory.at()), {==})))}
 
-def ends(+d: B.Driver, +g: N.Prog, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +six: S.Control.is(v, 0, 6), n: So.Near(keep, N.Prog.two(g), v, u)) -> So.Way.at(So.Goes(0n, d, g, s), H.Later(0n, d, g, s), d, g, s, xs, z, u, B.Status(u), Lr.Ended()):
+def ends(+d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +six: S.Control.is(v, 0, 6), n: So.Near(keep, N.Prog.two(g), v, u)) -> So.Way.at(So.Goes(0n, d, g, fx, s), H.Later(0n, d, g, fx, s), d, g, fx, s, xs, z, u, B.Status(u), Lr.Ended()):
   (e, _) = n
-  %Lr.status(v, u, six, e) : So.Way.at(So.Goes(0n, d, g, s), H.Later(0n, d, g, s), d, g, s, xs, z, u, _, Lr.Ended())
+  %Lr.status(v, u, six, e) : So.Way.at(So.Goes(0n, d, g, fx, s), H.Later(0n, d, g, fx, s), d, g, fx, s, xs, z, u, _, Lr.Ended())
   Unit{}
 
 # the Way has one step: the status is 6 in all buffers that are near
-def way(+d: B.Driver, +g: N.Prog, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +six: S.Control.is(v, 0, 6), t: B.Placed(z)) -> So.Way(1n, d, g, s, keep, Lr.Ended(), xs, z, v):
-  (t, +u => n => ends(d, g, keep, s, xs, z, v, u, six, n))
+def way(+d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +six: S.Control.is(v, 0, 6), t: B.Placed(z)) -> So.Way(1n, d, g, fx, s, keep, Lr.Ended(), xs, z, v):
+  (t, +u => n => ends(d, g, fx, keep, s, xs, z, v, u, six, n))
 
-def asks.of(+d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, w: S.View.of(Mm.Buffers.settle(cs), 0n, N.Prog.two(g), v), c: S.Cpu.saved(z, v), q: So.Blank(v, N.Prog.two(g)), r: A.Rest(g, 0, 0, 1n, Mm.Buffers.settle(cs)), m: B.Memory(v), k: B.Count.zero(v),
-  +six: S.Control.is(v, 0, 6), five: S.Control.is(v, 5, 0), t: B.Placed(z)) -> Sh.Asks(1n, d, Lr.Ended(), g, s, 0, 1n, xs, cs):
-  (v, (z, (((w, c), ((q, r), ((6, (six, Inr{five})), (m, k)))), way(d, g, H.Keep(Sv.Spirv.control(v, 0)), s, xs, z, v, six, t))))
+def asks.of(+d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, w: S.View.of(Mm.Buffers.settle(cs), 0n, N.Prog.two(g), v), c: S.Cpu.saved(z, v), q: So.Blank(v, N.Prog.two(g)), r: A.Rest(g, 0, 0, 1n, Mm.Buffers.settle(cs)), m: B.Memory(v), k: B.Count.zero(v),
+  +six: S.Control.is(v, 0, 6), five: S.Control.is(v, 5, 0), t: B.Placed(z)) -> Sh.Asks(1n, d, Lr.Ended(), g, fx, s, 0, 1n, xs, cs):
+  (v, (z, (((w, c), ((q, r), ((6, (six, Inr{five})), (m, k)))), way(d, g, fx, H.Keep(Sv.Spirv.control(v, 0)), s, xs, z, v, six, t))))
 
 def saved() -> S.Cpu.saved(Lr.Cpu(), V(0n)):
   (reg(6n, 316, {==}, {==}), (reg(7n, 64, {==}, {==}), (reg(8n, 113, {==}, {==}), (reg(9n, 0, {==}, {==}), reg(10n, 4294967295, {==}, {==})))))
 
 # THE STATE: the premise of the law
-def state(+s: Fl.Step, +xs: Md.Bytes()) -> Sh.Asks(1n, Lr.Driver(), Lr.Ended(), Lr.Prog(), s, 0, 1n, xs, Bs()):
-  asks.of(Lr.Driver(), Lr.Prog(), s, xs, Lr.Cpu(), V(0n), Bs(), view(0n, {==}), saved(), (root.quiet(), (zero(89n, {==}, {==}), zero(123n, {==}, {==}))), rest(), memory(), count(), reg(0n, 6, {==}, {==}), reg(5n, 0, {==}, {==}), {==})
+def state(+s: Fl.Step, +xs: Md.Bytes()) -> Sh.Asks(1n, Lr.Driver(), Lr.Ended(), Lr.Prog(), Lr.Fix(), s, 0, 1n, xs, Bs()):
+  asks.of(Lr.Driver(), Lr.Prog(), Lr.Fix(), s, xs, Lr.Cpu(), V(0n), Bs(), view(0n, {==}), saved(), (root.quiet(), (zero(89n, {==}, {==}), zero(123n, {==}, {==}))), rest(), memory(), count(), reg(0n, 6, {==}, {==}), reg(5n, 0, {==}, {==}), {==})
 
 # ALL PREMISES OF Host.law of lanes_solo_host.bend HOLD TOGETHER
-def premises(+s: Fl.Step, +xs: Md.Bytes(), +x: Nat) -> Gc.And(S.Yes(U32.is_lt(B.Driver.most(Lr.Driver()), 65536)), B.Driver.gives(Lr.Driver(), Some{x})) & Sh.Asks(1n, Lr.Driver(), Lr.Ended(), Lr.Prog(), s, 0, 1n, xs, Bs()):
+def premises(+s: Fl.Step, +xs: Md.Bytes(), +x: Nat) -> Gc.And(S.Yes(U32.is_lt(B.Driver.most(Lr.Driver()), 65536)), B.Driver.gives(Lr.Driver(), Some{x})) & Sh.Asks(1n, Lr.Driver(), Lr.Ended(), Lr.Prog(), Lr.Fix(), s, 0, 1n, xs, Bs()):
   (({==}, Inr{{==}}), state(s, xs))

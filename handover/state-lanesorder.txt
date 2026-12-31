@@ -113,3 +113,11 @@ STATE OF 2026-12-31, 21:00 (newer than the parts before)
  TEXT  lanes_boots.bend: B.Turn.law has the premise 1 <= w0, as M.X1.law (simfacts: false for 0). B.Road says that the frame register is not 0 (Placed), as Way does.
  TOUCHES  the one type is Touches of Machine/proofs/turn_touches.bend (wip/lanesproof 68d573686).
  NEXT  Comes joined with the calls (Behind of link3). Early: an answer with pages for control, and that a Way begins then. From the Touches of each kind of turn to Stay.law. The race test on the newest group shader.
+
+STATE OF 2026-12-31, 21:30 (newer than the parts before)
+ RACE TEST AGAIN  on the group shader of wip/stop e21fa79bc (sha256 of its SPIR-V words begins with 14040125a3228215): work_even, work_four, work_chain, work8, keep, keep11, turns; 1 to 64 lanes; work8 with at most 170, 180, 200 and 300 pages.
+       0 races, nobody writes the word 1, each output that has a wanted one is right. One turns run ended with "no result", as it should.
+ TEXT  B.Root.quiet says that At.echo of the first lane is 0 (asked for by simfacts: else the start of a dispatch writes a record). The reader of real states had asked for this word all the time, and it was never false.
+ UNION  Machine/proofs/lane_union.bend `lane` 861: the first code, each pass and the last code in the zones zs give the whole lane in zs, as Stay.law asks for one lane.
+ ORDER FROM THE SUPERVISOR  first the call that comes in the first module, with Behind of link3; then Stay.law from Touches, with a list of the kinds that are missing and their owners; then Early.
+       Take the commit of lanesslice when its hash comes: Alone in lanes_main.bend and together_goal.bend changes from equal sizes to a view on the touched words.
