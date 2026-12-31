@@ -24,7 +24,7 @@ def Grew(-l: L.Link, -m: L.Link, +c: U32, +y: L.Call) -> Data:
 
 # a question that does not see the list
 def Blind(-B: Data, -q: L.Call -> Maybe<&2, B>) -> Type:
-  @-a: U32 -> @-b: L.Who -> @-c: U32 -> @-d: Maybe<&2, U32> -> @-e: Maybe<&2, U32> -> @-f: Bool -> @-g: L.Runs -> @-h: L.Answer -> @-p: L.Marks() -> @-i: L.Marks() -> {q(L.Call{a, b, c, d, e, f, g, h, p, i}) == q(L.Call{a, b, c, d, e, f, g, h, Tr.Tree.none{}, i}) : Maybe<&2, B>}
+  @-a: U32 -> @-b: L.Who -> @-c: U32 -> @-d: Maybe<&2, U32> -> @-e: Maybe<&2, U32> -> @f: Bool -> @g: L.Runs -> @h: L.Answer -> @-p: L.Marks() -> @-i: L.Marks() -> {q(L.Call{a, b, c, d, e, f, g, h, p, i}) == q(L.Call{a, b, c, d, e, f, g, h, Tr.Tree.none{}, i}) : Maybe<&2, B>}
 
 def by.look(-B: Data, m: «MC», -q: L.Call -> Maybe<&2, B>, e: Blind(B, q)) -> {I.by(L.Call, B, m, q) == I.by(L.Call, B, I.by(L.Call, L.Call, m, bare), q) : Maybe<&2, B>}:
   match m:
