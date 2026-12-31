@@ -90,13 +90,13 @@ def Ends(due: Bool, +deep: Nat, +run: Ro.Run) -> Type:
 def first.turn(+t: Nat, +m: Nat, +k: Maybe<&2, Fl.Val>, +j: T.Bytes(), +us: Bs(), +asked: Bs(), +i: T.Bytes(), +rs: Bs(), e: {Sa.Place{t, m, k, j, us, asked} == Sa.Place{0n, 0n, None{}, i, rs, Nil{}} : Sa.Place}) -> {t == 0n : Nat}:
   Equal.cong(Sa.Place, Nat, x => Place.turn(x), Sa.Place{t, m, k, j, us, asked}, Sa.Place{0n, 0n, None{}, i, rs, Nil{}}, e)
 
-def goes.in(+deep: Nat, +q: Fs.Prog, +y: T.Bytes(), +i: T.Bytes(), +rs: Bs(), +t: Nat, +m: Nat, +k: Maybe<&2, Fl.Val>, +j: T.Bytes(), +us: Bs(), +asked: Bs(), +x: Fl.Step, h: Sa.Run.at(Ro.Run{q, y, i, rs}, Sa.Place{t, m, k, j, us, asked}, x),
-  no: Sp.Turns.end(deep, Ro.Run{q, y, i, rs})) -> Mc.In(Turns(rs), deep, Sp.Far{t, m, 1n}):
+def goes.in(+deep: Nat, +q: Fs.Prog, +y: T.Bytes(), +i: T.Bytes(), +rs: Bs(), +t: Nat, +m: Nat, +k: Maybe<&2, Fl.Val>, +j: T.Bytes(), +us: Bs(), +asked: Bs(), +x: Fl.Step, +kind: Nat, +few: Mc.Le(kind, 5n), h: Sa.Run.at(Ro.Run{q, y, i, rs}, Sa.Place{t, m, k, j, us, asked}, x),
+  no: Sp.Turns.end(deep, Ro.Run{q, y, i, rs})) -> Mc.In(Turns(rs), deep, Sp.Far{t, m, kind}):
   (+n, h1) = h
   (+a, h2) = h1
   (_, real) = h2
   (K.le.succ(t, Len(rs), turns.le(t, Len(rs), Len(us), turns.len(t, n, Fs.Prog.blocks(q), None{}, i, rs, us, asked, k, j, a))),
-    (Mc.deep.of(m, deep, Fs.Prog.blocks(q), Fl.Step.next{Fs.Turn.start(k, j)}, real, no(t)(n)(us)(asked)(k)(j)(a)), {==}))
+    (Mc.deep.of(m, deep, Fs.Prog.blocks(q), Fl.Step.next{Fs.Turn.start(k, j)}, real, no(t)(n)(us)(asked)(k)(j)(a)), few))
 
 # FACT: the bounds of Far
 def far.in(+deep: Nat, +q: Fs.Prog, +y: T.Bytes(), +i: T.Bytes(), +rs: Bs(), o: Sa.Place, s: Sa.Rest, +ws: Ws(), h: Sa.Rest.is_at(s, Ro.Run{q, y, i, rs}, o, ws), no: Sp.Turns.end(deep, Ro.Run{q, y, i, rs})) ->
@@ -107,8 +107,8 @@ def far.in(+deep: Nat, +q: Fs.Prog, +y: T.Bytes(), +i: T.Bytes(), +rs: Bs(), o: 
       ({==}, (K.le.of_zero(deep), {==}))
     case Sa.Place{+t, +m, +k, +j, +us, +asked} Sa.Rest.asked{_} Tuple{_, Tuple{+n, Tuple{_, Tuple{+bs, Tuple{_, Tuple{a, _}}}}}}:
       (turns.le(t, Len(rs), Len(us), turns.len(t, n, Fs.Prog.blocks(q), None{}, i, rs, us, bs, k, j, a)), (K.le.of_zero(deep), {==}))
-    case Sa.Place{+t, +m, +k, +j, +us, +asked} Sa.Rest.offered{+c} +h1: goes.in(deep, q, y, i, rs, t, m, k, j, us, asked, Ss.Call.step(Fs.Prog.blocks(q), Sa.Call.on(c, Sa.Rows.real(ws))), h1, no)
-    case Sa.Place{+t, +m, +k, +j, +us, +asked} Sa.Rest.waits{+v} +h1: goes.in(deep, q, y, i, rs, t, m, k, j, us, asked, Ss.Call.step(Fs.Prog.blocks(q), Ss.Give.call(v, Sa.Rows.real(ws))), h1, no)
+    case Sa.Place{+t, +m, +k, +j, +us, +asked} Sa.Rest.offered{+c} +h1: goes.in(deep, q, y, i, rs, t, m, k, j, us, asked, Ss.Call.step(Fs.Prog.blocks(q), Sa.Call.on(c, Sa.Rows.real(ws))), 1n, {==}, h1, no)
+    case Sa.Place{+t, +m, +k, +j, +us, +asked} Sa.Rest.waits{+v} +h1: goes.in(deep, q, y, i, rs, t, m, k, j, us, asked, Ss.Call.step(Fs.Prog.blocks(q), Ss.Give.call(v, Sa.Rows.real(ws))), 4n, {==}, h1, no)
 
 # At the last turn
 # ----------------

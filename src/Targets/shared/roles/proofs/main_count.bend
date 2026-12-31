@@ -19,15 +19,15 @@ def Rank(d: Nat, c: Nat, x: Nat) -> Nat:
   Nat.add(Nat.mul(d, c), x)
 
 def Block(+deep: Nat) -> Nat:
-  Nat.mul(1n+deep, 3n)
+  Nat.mul(1n+deep, 6n)
 
 def Left(+turns: Nat, +deep: Nat, a: Sp.Far) -> Nat:
   match a:
-    case Sp.Far{t, m, k}: Rank(Nat.sub(turns, t), Block(deep), Rank(Nat.sub(deep, m), 3n, Nat.sub(2n, k)))
+    case Sp.Far{t, m, k}: Rank(Nat.sub(turns, t), Block(deep), Rank(Nat.sub(deep, m), 6n, Nat.sub(5n, k)))
 
 def In(+turns: Nat, +deep: Nat, a: Sp.Far) -> Data:
   match a:
-    case Sp.Far{t, m, k}: K.P2(Le(t, turns), K.P2(Le(m, deep), Le(k, 2n)))
+    case Sp.Far{t, m, k}: K.P2(Le(t, turns), K.P2(Le(m, deep), Le(k, 5n)))
 
 # Numbers
 # -------
@@ -65,24 +65,24 @@ def sub.none(a: Nat, t: Nat, h: Le(Nat.sub(a, t), 0n)) -> Le(a, t):
     case 1n++b 1n++n: sub.none(b, n, h)
 
 # what is left in a turn is less than a block
-def turn.small(+deep: Nat, +m: Nat, +k: Nat) -> Le(1n+Rank(Nat.sub(deep, m), 3n, Nat.sub(2n, k)), Block(deep)):
-  %K.add.zero(Block(deep)) : Le(1n+Rank(Nat.sub(deep, m), 3n, Nat.sub(2n, k)), _)
-  rank.block(Nat.sub(deep, m), 1n+deep, 3n, Nat.sub(2n, k), 0n, K.sub.le(deep, m), K.sub.le(2n, k))
+def turn.small(+deep: Nat, +m: Nat, +k: Nat) -> Le(1n+Rank(Nat.sub(deep, m), 6n, Nat.sub(5n, k)), Block(deep)):
+  %K.add.zero(Block(deep)) : Le(1n+Rank(Nat.sub(deep, m), 6n, Nat.sub(5n, k)), _)
+  rank.block(Nat.sub(deep, m), 1n+deep, 6n, Nat.sub(5n, k), 0n, K.sub.le(deep, m), K.sub.le(5n, k))
 
 # FACT
 def less(+turns: Nat, +deep: Nat, a: Sp.Far, b: Sp.Far, l: Sp.Far.less(a, b), i: In(turns, deep, b)) -> Le(1n+Left(turns, deep, b), Left(turns, deep, a)):
   match a b l i:
     case Sp.Far{+t, +m, +k} Sp.Far{+u, +n, +j} Inl{h} Tuple{x, _}:
-      rank.block(Nat.sub(turns, u), Nat.sub(turns, t), Block(deep), Rank(Nat.sub(deep, n), 3n, Nat.sub(2n, j)), Rank(Nat.sub(deep, m), 3n, Nat.sub(2n, k)), sub.less(turns, t, u, h, x), turn.small(deep, n, j))
+      rank.block(Nat.sub(turns, u), Nat.sub(turns, t), Block(deep), Rank(Nat.sub(deep, n), 6n, Nat.sub(5n, j)), Rank(Nat.sub(deep, m), 6n, Nat.sub(5n, k)), sub.less(turns, t, u, h, x), turn.small(deep, n, j))
     case Sp.Far{+t, +m, +k} Sp.Far{+u, +n, +j} Inr{Tuple{e, Inl{h}}} Tuple{_, Tuple{y, _}}:
       %e : Le(1n+Left(turns, deep, Sp.Far{_, n, j}), Left(turns, deep, Sp.Far{t, m, k}))
-      rank.rest(Nat.sub(turns, t), Block(deep), Rank(Nat.sub(deep, n), 3n, Nat.sub(2n, j)), Rank(Nat.sub(deep, m), 3n, Nat.sub(2n, k)),
-        rank.block(Nat.sub(deep, n), Nat.sub(deep, m), 3n, Nat.sub(2n, j), Nat.sub(2n, k), sub.less(deep, m, n, h, y), K.sub.le(2n, j)))
+      rank.rest(Nat.sub(turns, t), Block(deep), Rank(Nat.sub(deep, n), 6n, Nat.sub(5n, j)), Rank(Nat.sub(deep, m), 6n, Nat.sub(5n, k)),
+        rank.block(Nat.sub(deep, n), Nat.sub(deep, m), 6n, Nat.sub(5n, j), Nat.sub(5n, k), sub.less(deep, m, n, h, y), K.sub.le(5n, j)))
     case Sp.Far{+t, +m, +k} Sp.Far{+u, +n, +j} Inr{Tuple{e, Inr{Tuple{f, h}}}} Tuple{_, Tuple{_, z}}:
       %e : Le(1n+Left(turns, deep, Sp.Far{_, n, j}), Left(turns, deep, Sp.Far{t, m, k}))
       %f : Le(1n+Left(turns, deep, Sp.Far{t, _, j}), Left(turns, deep, Sp.Far{t, m, k}))
-      rank.rest(Nat.sub(turns, t), Block(deep), Rank(Nat.sub(deep, m), 3n, Nat.sub(2n, j)), Rank(Nat.sub(deep, m), 3n, Nat.sub(2n, k)),
-        rank.rest(Nat.sub(deep, m), 3n, Nat.sub(2n, j), Nat.sub(2n, k), sub.less(2n, k, j, h, z)))
+      rank.rest(Nat.sub(turns, t), Block(deep), Rank(Nat.sub(deep, m), 6n, Nat.sub(5n, j)), Rank(Nat.sub(deep, m), 6n, Nat.sub(5n, k)),
+        rank.rest(Nat.sub(deep, m), 6n, Nat.sub(5n, j), Nat.sub(5n, k), sub.less(5n, k, j, h, z)))
 
 # a rank that is 0 has no block
 def rank.none(d: Nat, +deep: Nat, +x: Nat, h: Le(Rank(d, Block(deep), x), 0n)) -> Le(d, 0n):
@@ -97,7 +97,7 @@ def Far.turn(a: Sp.Far) -> Nat:
 # FACT
 def none(+turns: Nat, +deep: Nat, a: Sp.Far, h: Le(Left(turns, deep, a), 0n)) -> Le(turns, Far.turn(a)):
   match a:
-    case Sp.Far{+t, +m, +k}: sub.none(turns, t, rank.none(Nat.sub(turns, t), deep, Rank(Nat.sub(deep, m), 3n, Nat.sub(2n, k)), h))
+    case Sp.Far{+t, +m, +k}: sub.none(turns, t, rank.none(Nat.sub(turns, t), deep, Rank(Nat.sub(deep, m), 6n, Nat.sub(5n, k)), h))
 
 # The steps of a turn
 # -------------------
