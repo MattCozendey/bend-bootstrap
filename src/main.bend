@@ -464,6 +464,7 @@ import ./Targets/Spirv/Build/proofs/lanes_back.bend as SpirvLanesBack
 import ./Targets/Spirv/Build/proofs/lanes_popped.bend as SpirvLanesPopped
 import ./Targets/Spirv/Build/proofs/lanes_x2_right.bend as SpirvLanesRight
 import ./Targets/Spirv/Build/proofs/lanes_x2_legal.bend as SpirvLanesLegal
+import ./Targets/Spirv/Build/proofs/lanes_x2_bytes.bend as SpirvLanesBytes
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)

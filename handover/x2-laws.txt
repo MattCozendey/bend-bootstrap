@@ -16,7 +16,7 @@ THE FILES, from the leaves up
 
 THE PREMISES OF right, WITH THEIR OWNERS
  Data
-  Decodes(w, m)            the bytes are the two modules and the code                              simoutput has the lemma (two_modules.bend shaders); validity of the two real shaders: lanesslice
+  Decodes(w, m)            PROVEN from Built and "the code fits": lanes_x2_bytes.bend `decodes`, for Modules.bytes(True, code), from simoutput's `shaders`
   Made.fine(m, q)          the lanes run the blocks of q; at most 256 registers; Built (STAND-IN)   what Build/group.bend makes: lanesslice, simspirv
  Laws, lanes_x2_laws.bend
   Module.law               what the host starts for the module of many lanes, n * r <= b           lanesslice (needs a count by the kind of a pass)
