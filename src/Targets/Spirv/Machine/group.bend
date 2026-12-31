@@ -241,8 +241,16 @@ def Allowed() -> U32:
 def Piece() -> U32:
   70
 
-def Vars() -> U32:
+# what a lane does in a pass of the loop before its first turn: from 1 to 8, it reads the board of 8 lanes; 9, it decides. 0: turns
+def Stage() -> U32:
   78
+
+# the bits of these 8 lanes: free, and the three of their offers
+def Eight(i: U32) -> U32:
+  U32.add(79, i)
+
+def Vars() -> U32:
+  83
 
 # no pieces; the host was asked for them; they are there; no lanes in this turn; a stop, whose collection has not ended
 def Mode.none() -> U32:
@@ -1032,21 +1040,31 @@ def Board(i: Sh.Exp, w: Sh.Exp) -> Sh.Exp:
 def Board.sum() -> Sh.Code:
   Ma.Let(T2(), Ma.Add(V(T2()), Ma.And(Ma.Shr(V(T()), 5), K(2047))), Ma.Let(U0(), Ma.Join(V(U0()), Ma.And(Ma.Shr(V(T()), 1), K(1))), Ma.End()))
 
-# the bit b of T, as that of the lane i in the variable v
+# the bit b of T, as that of the lane i of these 8 in the variable v
 def Board.bit(+v: U32, b: U32, i: U32, c: Sh.Code) -> Sh.Code:
-  Ma.Let(v, Ma.Join(V(v), Ma.Shl(Ma.And(Ma.Shr(V(T()), b), K(1)), U32.and(i, 31))), c)
+  Ma.Let(v, Ma.Join(V(v), Ma.Shl(Ma.And(Ma.Shr(V(T()), b), K(1)), i)), c)
 
-# read the board of the lane i, for the bits of the lanes. J: how many lanes count; the first lane also adds up the pages
+# read the board of the lane CH + i
 def Board.see(+i: U32) -> Sh.Code:
-  When(Ma.Lt(K(i), V(J())), Ma.Let(T(), Board(K(i), K(0)), When(Ma.Eq(Ma.Shr(V(T()), 16), Ma.And(M(K(At.epoch())), K(65535))),
-    Bool.pick(Sh.Code, U32.is_lt(i, 32),
-      Board.bit(FL(), 0, i, Board.bit(OL(), 2, i, Board.bit(PL(), 3, i, Board.bit(QL(), 4, i, Board.sum())))),
-      Board.bit(FH(), 0, i, Board.bit(OH(), 2, i, Board.bit(PH(), 3, i, Board.bit(QH(), 4, i, Board.sum()))))))))
+  When(Ma.Lt(Ma.Add(V(CH()), K(i)), V(J())), Ma.Let(T(), Board(Ma.Add(V(CH()), K(i)), K(0)), When(Ma.Eq(Ma.Shr(V(T()), 16), Ma.And(M(K(At.epoch())), K(65535))),
+    Board.bit(Eight(0), 0, i, Board.bit(Eight(1), 2, i, Board.bit(Eight(2), 3, i, Board.bit(Eight(3), 4, i, Board.sum())))))))
 
-# the board, for a lane that is free or has an offer, and for the first one. A lane counts that is in this dispatch, was in the last one, and has a piece
-def Board.all() -> Sh.Code:
-  Ma.Let(J(), First(Ma.Add(K(At.width()), V(Bank()))), Ma.Let(J(), Pick(Ma.Lt(Width(), V(J())), Width(), V(J())), Ma.Let(T2(), K(0), Ma.Let(U0(), K(0),
-    Ma.Let(FL(), K(0), Ma.Let(FH(), K(0), Ma.Let(OL(), K(0), Ma.Let(OH(), K(0), Ma.Let(PL(), K(0), Ma.Let(PH(), K(0), Ma.Let(QL(), K(0), Ma.Let(QH(), K(0), Each(~(i => Board.see(i)), 64n, 0)))))))))))))
+# the bits of these 8 lanes in their place in the words l and h
+def Board.join(+l: U32, +h: U32, +e: U32, c: Sh.Code) -> Sh.Code:
+  +x = Ma.Shift(Sh.Bin.shl{}, V(e), V(CH()))
+  +low = Ma.Lt(V(CH()), K(32))
+  Ma.Let(l, Ma.Join(V(l), Ma.Or0(low, x)), Ma.Let(h, Ma.Join(V(h), Pick(low, K(0), x)), c))
+
+# read the board, for a lane that is free or has an offer, and for the first one. J: how many lanes count: those that are in this dispatch and were
+# in the last one. The first lane also adds up the pages
+def Board.begin() -> Sh.Code:
+  Ma.Let(J(), First(Ma.Add(K(At.width()), V(Bank()))), Ma.Let(J(), Pick(Ma.Lt(Width(), V(J())), Width(), V(J())), Ma.Let(T2(), K(0), Ma.Let(U0(), K(0), Ma.Let(Stage(), K(1),
+    Ma.Let(FL(), K(0), Ma.Let(FH(), K(0), Ma.Let(OL(), K(0), Ma.Let(OH(), K(0), Ma.Let(PL(), K(0), Ma.Let(PH(), K(0), Ma.Let(QL(), K(0), Ma.Let(QH(), K(0), Ma.End())))))))))))))
+
+def Board.pass() -> Sh.Code:
+  Ma.Let(CH(), Ma.Shl(Ma.Sub(V(Stage()), K(1)), 3), Ma.Let(Eight(0), K(0), Ma.Let(Eight(1), K(0), Ma.Let(Eight(2), K(0), Ma.Let(Eight(3), K(0),
+    Seq(Each(~(i => Board.see(i)), 8n, 0), Board.join(FL(), FH(), Eight(0), Board.join(OL(), OH(), Eight(1), Board.join(PL(), PH(), Eight(2), Board.join(QL(), QH(), Eight(3),
+      Ma.Let(Stage(), Pick(Ma.Lt(Ma.Add(V(CH()), K(8)), V(J())), Ma.Add(V(Stage()), K(1)), K(9)), Ma.End())))))))))))
 
 # how many of the bits l, h there are; and those before the one of this lane
 def Bits.count(l: Sh.Exp, h: Sh.Exp) -> Sh.Exp:
@@ -1130,7 +1148,7 @@ def Leave.end() -> Sh.Code:
 
 def Helper.start() -> Sh.Code:
   Ma.Let(Lo(), Ma.Shl(Ma.Add(Ma.And(First(Ma.Add(K(At.pieces()), V(Bank()))), K(65535)), Ma.Mul(Ma.Sub(V(Me()), K(1)), V(Piece()))), 16), 
-    Seq(When(Ma.And(Board(V(Me()), K(0)), K(29)), Seq(Board.all(), Seq(Given(), When(Bits.mine(V(FL()), V(FH())), Ma.Let(T2(), Bits.before(V(FL()), V(FH())), When(Ma.Lt(V(T2()), Offers.all()), Seq(Bits.find(), Ma.Let(T(), Board(V(J()), Ma.Add(V(T2()), K(1))), Enter())))))))),
+    Seq(When(Ma.And(Board(V(Me()), K(0)), K(29)), Seq(Given(), When(Bits.mine(V(FL()), V(FH())), Ma.Let(T2(), Bits.before(V(FL()), V(FH())), When(Ma.Lt(V(T2()), Offers.all()), Seq(Bits.find(), Ma.Let(T(), Board(V(J()), Ma.Add(V(T2()), K(1))), Enter()))))))),
       Seq(When(Ma.Eq(M(K(17)), K(4)), Leave.end()),
       Seq(When(Ma.Eq(M(K(17)), K(1)), When(Rec(M(K(At.own())), Ma.Add(K(9), V(Bank()))), Seq(Drops(K(0)), Hold(K(17), K(0), Ma.Let(Ent(), K(0), Ma.Let(Fc(), K(0), Ma.Let(Ripe(), K(0), Ma.Let(Join(), K(0), Ma.End())))))))),
       Ma.Let(Ma.Run(), Ma.Eq(M(K(17)), K(1)), Ma.End())))))
@@ -1157,19 +1175,28 @@ def Wishes() -> Sh.Code:
 
 # the first lane at the start of a dispatch
 def Owner.start() -> Sh.Code:
-  Seq(Ma.Let(Mode(), M(K(At.mode())), Ma.Let(Piece(), Ma.Shift(Sh.Bin.shr{}, K(Helper.pages()), M(K(At.class()))), Ma.End())),
-    Seq(When(Ma.Eq(V(Mode()), K(Mode.many())), Seq(Board.all(), Hold(K(At.used()), V(T2()), Hold(K(U32.add(At.used(), 1)), V(U0()), Hold(K(At.free()), Bits.count(V(FL()), V(FH())), Seq(Given(), When(Ma.Ge(M(K(At.many())), Width()), Hold(K(At.away.now()), K(1), Ma.End())))))))),
+  Seq(When(Ma.Eq(V(Mode()), K(Mode.many())), Hold(K(At.used()), V(T2()), Hold(K(U32.add(At.used(), 1)), V(U0()), Hold(K(At.free()), Bits.count(V(FL()), V(FH())), Seq(Given(), When(Ma.Ge(M(K(At.many())), Width()), Hold(K(At.away.now()), K(1), Ma.End()))))))),
     Seq(When(Ma.Eq(V(Mode()), K(Mode.asked())), Pieces.answer()),
     Seq(When(Ma.Eq(M(K(At.short())), K(2)), Sh.Code.if{Ma.Lt(Reg(Pages.all()), Sh.Exp.at{0, K(4)}), Ma.Put(0, K(Pages.all()), Sh.Exp.at{0, K(4)}, Hold(K(At.short()), K(0), Ma.End())), Hold(K(At.short()), K(3), Ma.End()), Ma.End()}),
-    When(Ma.Eq(V(Mode()), K(Mode.many())), Wishes())))))
+    When(Ma.Eq(V(Mode()), K(Mode.many())), Wishes()))))
 
+# what a lane reads first; then the board, when it needs that
 def Group.start() -> Sh.Code:
-  Seq(Ma.Machine.resume(V(Turns())), Ma.Let(Rel(), Ma.Add(K(128), Ma.Shl(V(Ma.Two()), 5)), Seq(When(Ma.Eq(V(Me()), K(0)), Ma.Let(Ma.Run(), Ma.Eq(Sh.Exp.at{0, K(0)}, K(0)), Ma.End())),
-    When(V(On()), Ma.Let(Ent(), M(K(20)), Ma.Let(Join(), M(K(21)), Ma.Let(Spec(), M(K(22)), Ma.Let(Ready(), M(K(At.ready())), Ma.Let(Fc(), M(K(44)), Ma.Let(Ripe(), M(K(45)), Ma.Let(Bank(), M(K(At.parity())),
-      Seq(When(V(Me()), Ma.Let(Bank(), Ma.Xor(V(Bank()), First(Ma.Add(K(At.away()), Sh.Exp.ones{Ma.Sub(V(Pr.Peer.parent_bit()), K(1))}))),
-          Seq(Epoch.see(), Seq(When(M(K(At.echo())), Ma.Put(1, Ma.Shr(M(K(At.echo())), 2), M(K(U32.add(At.echo(), 1))), Hold(K(At.echo()), K(0), Ma.End()))), Ma.Let(Piece(), Ma.Shift(Sh.Bin.shr{}, K(Helper.pages()), Ma.Shr(First(Ma.Add(K(At.pieces()), V(Bank()))), 24)), Ma.End()))))),
-        Ma.Let(Allowed(), First(Ma.Add(K(At.free.said()), V(Bank()))), Ma.Let(Aged(), V(Ent()), Seq(Each(~(i => Heard(i)), Entries(), 0), Seq(Sh.Code.if{V(Me()), Helper.start(), Owner.start(), Ma.End()},
-          When(Ma.And(V(Ma.Run()), Ma.Ne(Reg(Reg.start()), K(0))), Seq(When(Ma.Eq(V(Me()), K(0)), Ma.Let(Flat(), Ma.Ne(Sh.Exp.at{2, K(0)}, K(0)), Ma.End())), Seq(Lates(), Top())))))))))))))))))))
+  Seq(Ma.Machine.resume(V(Turns())), Ma.Let(Rel(), Ma.Add(K(128), Ma.Shl(V(Ma.Two()), 5)), When(V(On()), Ma.Let(Ma.Run(), K(1), Ma.Let(Stage(), K(9),
+    Ma.Let(Ent(), M(K(20)), Ma.Let(Join(), M(K(21)), Ma.Let(Spec(), M(K(22)), Ma.Let(Ready(), M(K(At.ready())), Ma.Let(Fc(), M(K(44)), Ma.Let(Ripe(), M(K(45)), Ma.Let(Bank(), M(K(At.parity())),
+      Sh.Code.if{V(Me()), Ma.Let(Bank(), Ma.Xor(V(Bank()), First(Ma.Add(K(At.away()), Sh.Exp.ones{Ma.Sub(V(Pr.Peer.parent_bit()), K(1))}))),
+          Seq(Epoch.see(), Seq(When(M(K(At.echo())), Ma.Put(1, Ma.Shr(M(K(At.echo())), 2), M(K(U32.add(At.echo(), 1))), Hold(K(At.echo()), K(0), Ma.End()))),
+            Ma.Let(Piece(), Ma.Shift(Sh.Bin.shr{}, K(Helper.pages()), Ma.Shr(First(Ma.Add(K(At.pieces()), V(Bank()))), 24)), Ma.Let(T(), Ma.And(Board(V(Me()), K(0)), K(29)), Ma.End()))))),
+        Ma.Let(Mode(), M(K(At.mode())), Ma.Let(Piece(), Ma.Shift(Sh.Bin.shr{}, K(Helper.pages()), M(K(At.class()))), Ma.Let(T(), Ma.Eq(V(Mode()), K(Mode.many())), Ma.End()))),
+        When(V(T()), Board.begin())}))))))))))))
+
+# then what it does in this dispatch, by what it read
+def Group.decide() -> Sh.Code:
+  Ma.Let(Stage(), K(0), Ma.Let(Allowed(), First(Ma.Add(K(At.free.said()), V(Bank()))), Ma.Let(Aged(), V(Ent()), Seq(Each(~(i => Heard(i)), Entries(), 0), Seq(Sh.Code.if{V(Me()), Helper.start(), Owner.start(), Ma.End()},
+    When(Ma.And(V(Ma.Run()), Ma.Ne(Reg(Reg.start()), K(0))), Seq(When(Ma.Eq(V(Me()), K(0)), Ma.Let(Flat(), Ma.Ne(Sh.Exp.at{2, K(0)}, K(0)), Ma.End())), Seq(Lates(), Top()))))))))
+
+def Group.pass() -> Sh.Code:
+  Sh.Code.if{V(Stage()), Sh.Code.if{Ma.Lt(V(Stage()), K(9)), Board.pass(), Group.decide(), Ma.End()}, Group.turn(), Ma.End()}
 
 # the board of this lane, for the next dispatch
 def Report() -> Sh.Code:
@@ -1225,7 +1252,7 @@ def Group.wide(d: Sh.Code) -> Sh.Code:
 def Group.shader() -> Sh.Shader:
   Sh.Shader{Vars(),
     Group.wide(Ma.Let(Me(), Sh.Exp.lane{}, Ma.Let(Base(), Ma.Mul(Sh.Exp.lane{}, Group.pitch()), Ma.Let(Turns(), Sh.Exp.at{0, K(2)}, Group.slice(Group.start()))))),
-    V(Ma.Run()), Group.slice(Group.turn()),
+    V(Ma.Run()), Group.slice(Group.pass()),
     When(Ma.Lt(Sh.Exp.lane{}, Width()), Group.slice(Group.end()))}
 
 def Group.words() -> List<&2, U32>:
