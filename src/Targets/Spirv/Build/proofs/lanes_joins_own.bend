@@ -87,13 +87,36 @@ def insert(zs: Tasks(), +u: S.Task, +ys: Tasks(), +i: Fs.Far(), +l: Nat, +t: N.T
     case Con{S.Task{_, _, _, _}, +rest} +u r Tuple{a, b}:
       (a, insert(rest, u, ys, i, l, t, said, cs, bs, r, b))
 
-# the place of the program, which the first lane had parked
-def Parked(l: Nat, xs: Tasks(), +i: Fs.Far(), +t: N.Turn, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers) -> Data:
+# the place of the program, when the first lane had parked it and works for another task
+def Parks(l: Nat, u: S.Task, +i: Fs.Far(), +t: N.Turn, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers) -> Data:
+  match l u:
+    case 0n S.Task{+own, S.Hand.parks{}, +p, +es}:
+      N.Task.now.far(i, t, 1n, said, cs, bs, S.Task{own, S.Hand.parks{}, p, es})
+    case _ _:
+      Unit
+
+def Parked(+l: Nat, xs: Tasks(), +i: Fs.Far(), +t: N.Turn, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers) -> Data:
   match xs:
     case Nil{}:
       Unit
     case Con{u, _}:
-      Qu.Parked(l, i, t, said, cs, bs, u)
+      Parks(l, u, i, t, said, cs, bs)
+
+def own.tasks(t0: S.Task, l: Nat, +more: Tasks(), +i: Fs.Far(), +t: N.Turn, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, le: S.Tasks.lead(Con{t0, more}), he: S.Tasks.help(more), +n: No(S.Nats.has(S.Tasks.lanes(Con{t0, more}), l)), pk: Parks(l, t0, i, t, said, cs, bs)) -> Fs.Tasks.own(Con{t0, more}, i, l, t, said, cs, bs):
+  match t0 l le he n pk:
+    case S.Task{None{}, S.Hand.parks{}, +p, +es} 0n le he +n pk:
+      Qu.own.tasks(S.Task{None{}, S.Hand.parks{}, p, es}, 0n, more, i, t, said, cs, bs, le, he, n, pk)
+    case S.Task{None{}, S.Hand.runs{+k}, +p, +es} 0n _ he +n _:
+      +x = Qu.or.two(Nat.is_eq(0n, k), S.Nats.has(S.Tasks.lanes(more), 0n), n)
+      (Inl{Qu.not.it(Nat.is_eq(0n, k), K.p2.fst(No(Nat.is_eq(0n, k)), No(S.Nats.has(S.Tasks.lanes(more), 0n)), x))}, Qu.none.own(more, i, 0n, t, said, cs, bs, he, K.p2.snd(No(Nat.is_eq(0n, k)), No(S.Nats.has(S.Tasks.lanes(more), 0n)), x)))
+    case S.Task{None{}, S.Hand.leaves{+k}, +p, +es} 0n le _ _ _:
+      Empty.absurd(Fs.Tasks.own(Con{S.Task{None{}, S.Hand.leaves{k}, p, es}, more}, i, 0n, t, said, cs, bs), le)
+    case S.Task{None{}, S.Hand.left{}, +p, +es} 0n le _ _ _:
+      Empty.absurd(Fs.Tasks.own(Con{S.Task{None{}, S.Hand.left{}, p, es}, more}, i, 0n, t, said, cs, bs), le)
+    case S.Task{Some{+w}, +h, +p, +es} 0n le _ _ _:
+      Empty.absurd(Fs.Tasks.own(Con{S.Task{Some{w}, h, p, es}, more}, i, 0n, t, said, cs, bs), le)
+    case +t1 1n+(+j) le he +n _:
+      Qu.own.tasks(t1, 1n+j, more, i, t, said, cs, bs, le, he, n, Unit{})
 
 def own.of(xs: Tasks(), +l: Nat, +ys: Tasks(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +i: Fs.Far(), +t: N.Turn, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, le: S.Tasks.lead(Al.Tasks.at(xs, Nc.Runs(l, own, c, es), ys)), he: S.Tasks.help(S.Tasks.rest(Al.Tasks.at(xs, Nc.Runs(l, own, c, es), ys))),
   +n: No(S.Nats.has(S.Tasks.lanes(List.append(&2, S.Task, xs, ys)), l)), pk: Parked(l, xs, i, t, said, cs, bs), +r: N.Task.now.far(i, t, 1n+l, said, cs, bs, Nc.Runs(l, own, c, es))) -> Fs.Tasks.own(Al.Tasks.at(xs, Nc.Runs(l, own, c, es), ys), i, l, t, said, cs, bs):
@@ -101,7 +124,7 @@ def own.of(xs: Tasks(), +l: Nat, +ys: Tasks(), +own: Maybe<&2, S.Own>, +c: Ss.Ca
     case Nil{} _ he +n _:
       (Inr{r}, Qu.none.own(ys, i, l, t, said, cs, bs, he, n))
     case Con{+t0, +zs} le he +n pk:
-      insert(Con{t0, zs}, Nc.Runs(l, own, c, es), ys, i, l, t, said, cs, bs, (Inr{r}, Unit{}), Qu.own.tasks(t0, l, List.append(&2, S.Task, zs, ys), i, t, said, cs, bs, out.lead(t0, zs, Nc.Runs(l, own, c, es), ys, le), out.help(zs, Nc.Runs(l, own, c, es), ys, he), n, pk))
+      insert(Con{t0, zs}, Nc.Runs(l, own, c, es), ys, i, l, t, said, cs, bs, (Inr{r}, Unit{}), own.tasks(t0, l, List.append(&2, S.Task, zs, ys), i, t, said, cs, bs, out.lead(t0, zs, Nc.Runs(l, own, c, es), ys, le), out.help(zs, Nc.Runs(l, own, c, es), ys, he), n, pk))
 
 def tops(a: S.All, h: S.All.once(a)) -> Gc.And(S.Tasks.lead(N.All.tasks(a)), S.Tasks.help(S.Tasks.rest(N.All.tasks(a)))):
   match a h:
