@@ -113,13 +113,13 @@ def full.is(r: Er.Rep, +v: Mm.Buffers, +two: Nat, h: Sh.Has(v, two, Sh.Rep.sees(
 
 # the word of the pieces, for the lane 1 + i: it says where its piece starts, or there is none
 def Where(+r: Er.Rep, +i: Nat, +p: U32, +k: U32, +c: U32, +ks: S.Cells) -> Data:
-  Gc.Alt(Gc.And({Rep.lo(r) == O.Left(Gr.U(Pg.Page(i, p, c)), 16n) : U32}, Gc.And(Gc.Le(N.Piece.pages(c), 64n), {U32.and(O.Right(Rep.p(r), 16n), 255) == k : U32})), Gc.And({S.Spaces.of(N.Cells.lanes(ks), 1n+i) == None{} : Maybe<&2, S.Space>}, {Rep.p(r) == 0 : U32}))
+  Gc.Alt(Gc.And({Rep.lo(r) == O.Left(Gr.U(Pg.Page(i, p, c)), 16n) : U32}, Gc.And(Gc.Le(N.Piece.pages(c), 64n), Gc.And({U32.and(O.Right(Rep.p(r), 16n), 255) == k : U32}, Gc.Le(U32.to_nat(k), 63n)))), Gc.And({S.Spaces.of(N.Cells.lanes(ks), 1n+i) == None{} : Maybe<&2, S.Space>}, {Rep.p(r) == 0 : U32}))
 
-def where.told(+r: Er.Rep, +i: Nat, +p: U32, +k: U32, +c: U32, +ks: S.Cells, +x: U32, +hi: Gc.Le(i, 448n), +ex: {Rep.p(r) == x : U32}, +lo: {Rep.lo(r) == Pg.Lo.of(x, i) : U32}, +t: Pi.Told(x, p, k, c), u: Gc.And({O.Right(64, U32.to_nat(U32.and(c, 31))) == Gr.U(N.Piece.pages(c)) : U32}, Gc.Le(N.Piece.pages(c), 64n))) -> Where(r, i, p, k, c, ks):
+def where.told(+r: Er.Rep, +i: Nat, +p: U32, +k: U32, +c: U32, +ks: S.Cells, +x: U32, +hi: Gc.Le(i, 448n), +ex: {Rep.p(r) == x : U32}, +lo: {Rep.lo(r) == Pg.Lo.of(x, i) : U32}, +t: Pi.Told(x, p, k, c), +hk: Gc.Le(U32.to_nat(k), 63n), u: Gc.And({O.Right(64, U32.to_nat(U32.and(c, 31))) == Gr.U(N.Piece.pages(c)) : U32}, Gc.Le(N.Piece.pages(c), 64n))) -> Where(r, i, p, k, c, ks):
   match u:
     case (+a, +b):
       +t2 = {K.p2.fst({U32.and(O.Right(x, 16n), 255) == k : U32}, {O.Right(x, 24n) == c : U32}, K.p2.snd({U32.and(x, 65535) == p : U32}, Pi.Has(x, k, c), t)) : {U32.and(O.Right(x, 16n), 255) == k : U32}}
-      Inl{(Equal.trans(U32, Rep.lo(r), Pg.Lo.of(x, i), O.Left(Gr.U(Pg.Page(i, p, c)), 16n), lo, Pg.lo.of(x, i, p, k, c, hi, a, t)), (b, (%Equal.sym(U32, Rep.p(r), x, ex) : {U32.and(O.Right(_, 16n), 255) == k : U32}; t2)))}
+      Inl{(Equal.trans(U32, Rep.lo(r), Pg.Lo.of(x, i), O.Left(Gr.U(Pg.Page(i, p, c)), 16n), lo, Pg.lo.of(x, i, p, k, c, hi, a, t)), (b, ((%Equal.sym(U32, Rep.p(r), x, ex) : {U32.and(O.Right(_, 16n), 255) == k : U32}; t2), hk)))}
 
 def none.other(c: S.Cells, +i: Nat, h: Hp.Ex(S.Space, s => {N.Cells.lanes(c) == [S.Lane{0n, s}] : List<&2, S.Lane>})) -> {S.Spaces.of(N.Cells.lanes(c), 1n+i) == None{} : Maybe<&2, S.Space>}:
   match h:
@@ -133,7 +133,7 @@ def where.of(+r: Er.Rep, +i: Nat, +p: U32, +k: U32, +c: U32, +ks: S.Cells, +yb: 
     case Inl{Tuple{+w, Tuple{+hp, Tuple{+hk, +hc}}}}:
       +x = {N.Pieces.word(G.Mode.many(), p, k, c) : U32}
       +e = {Id.link.one(yb, two, U32.add(G.At.pieces(), b), Rep.p(r), x, a, w) : {Rep.p(r) == x : U32}}
-      where.told(r, i, p, k, c, ks, x, hi, e, (%e : {Rep.lo(r) == Pg.Lo.of(_, i) : U32}; lo), (%Pi.many(p, k, c) : Pi.Told(_, p, k, c); Pi.told(p, k, c, hp, hk, hc)), Pg.piece(c, hc))
+      where.told(r, i, p, k, c, ks, x, hi, e, (%e : {Rep.lo(r) == Pg.Lo.of(_, i) : U32}; lo), (%Pi.many(p, k, c) : Pi.Told(_, p, k, c); Pi.told(p, k, c, hp, hk, hc)), hk, Pg.piece(c, hc))
     case Inr{Tuple{w, s}}:
       Inr{(none.other(ks, i, s), Id.link.one(yb, two, U32.add(G.At.pieces(), b), Rep.p(r), 0, a, w))}
 
@@ -225,10 +225,55 @@ def pages(+g: N.Prog, +e: U32, +i: Nat, +ks: S.Cells, +yb: Mm.Buffers, +v: Mm.Bu
 # Whether there is a piece for the lane, when it says that it is free
 # -------------------------------------------------------------------
 
-def under.if(b: Bool, +m: Nat, +k: U32, +hm: {U32.to_nat(Gr.U(m)) == m : Nat}, +hk: {U32.is_lt(k, 4294967295) == True{} : Bool}, +e: {U32.is_lt(Gr.U(m), U32.add(k, 1)) == b : Bool}) -> Gc.Alt(Gc.Le(m, U32.to_nat(k)), {b == False{} : Bool}):
+def none.under(b: Bool, +i: Nat, +hm: {U32.to_nat(Gr.U(1n+i)) == 1n+i : Nat}, +e: {U32.is_lt(Gr.U(1n+i), 1) == b : Bool}) -> {b == False{} : Bool}:
+  match b:
+    case True{}:
+      K.ff({True{} == False{} : Bool}, K.lt.le(1n+i, 1n, (%hm : {Nat.is_lt(_, 1n) == True{} : Bool}; Equal.trans(Bool, Nat.is_lt(U32.to_nat(Gr.U(1n+i)), 1n), U32.is_lt(Gr.U(1n+i), 1), True{}, Equal.sym(Bool, U32.is_lt(Gr.U(1n+i), 1), Nat.is_lt(U32.to_nat(Gr.U(1n+i)), 1n), Nt.lt.to(Gr.U(1n+i), 1)), e))))
+    case False{}:
+      {==}
+
+def under.if(b: Bool, +m: Nat, +k: U32, +hm: {U32.to_nat(Gr.U(m)) == m : Nat}, +hk: {U32.is_lt(k, 64) == True{} : Bool}, +e: {U32.is_lt(Gr.U(m), U32.add(k, 1)) == b : Bool}) -> Gc.Alt(Gc.Le(m, U32.to_nat(k)), {b == False{} : Bool}):
   match b:
     case True{}:
       +f = {(%Oi.u32.inc_eq(k) : {Nat.is_lt(U32.to_nat(Gr.U(m)), U32.to_nat(_)) == True{} : Bool}; Equal.trans(Bool, Nat.is_lt(U32.to_nat(Gr.U(m)), U32.to_nat(U32.add(k, 1))), U32.is_lt(Gr.U(m), U32.add(k, 1)), True{}, Equal.sym(Bool, U32.is_lt(Gr.U(m), U32.add(k, 1)), Nat.is_lt(U32.to_nat(Gr.U(m)), U32.to_nat(U32.add(k, 1))), Nt.lt.to(Gr.U(m), U32.add(k, 1))), e)) : {Nat.is_lt(U32.to_nat(Gr.U(m)), U32.to_nat(U32.inc(k))) == True{} : Bool}}
-      Inl{K.lt.le(m, 1n+U32.to_nat(k), (%Nt.inc.to(k, 4294967295, hk) : {Nat.is_lt(m, _) == True{} : Bool}; %hm : {Nat.is_lt(_, U32.to_nat(U32.inc(k))) == True{} : Bool}; f))}
+      Inl{K.lt.le(m, 1n+U32.to_nat(k), (%Nt.inc.to(k, 64, hk) : {Nat.is_lt(m, _) == True{} : Bool}; %hm : {Nat.is_lt(_, U32.to_nat(U32.inc(k))) == True{} : Bool}; f))}
     case False{}:
       Inr{{==}}
+
+def Is.under(+m: Nat, +y: U32) -> Bool:
+  U32.is_lt(Gr.U(m), U32.add(U32.and(O.Right(y, 16n), 255), 1))
+
+# a lane without a place among the pieces is not free
+def not.under(r: Er.Rep, +m: Nat, +me: {Rep.me(r) == Gr.U(m) : U32}, +e: {Is.under(m, Rep.p(r)) == False{} : Bool}) -> {Sh.Is.free(Sh.Rep.sees(r)) == False{} : Bool}:
+  match r me e:
+    case Er.Rep{+b, +me, +as, +rp, +k, +sp, +lo, +w, +wk, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4, +p} +e1 +e:
+      +x1 = U32.is_ne(U32.or(me, as), 0)
+      +x2 = U32.is_eq(wk, 0) && (U32.is_eq(me, 0) || U32.is_eq(fl, 0))
+      %Equal.sym(Bool, U32.is_lt(me, U32.add(U32.and(O.Right(p, 16n), 255), 1)), False{}, (%Equal.sym(U32, me, Gr.U(m), e1) : {U32.is_lt(_, U32.add(U32.and(O.Right(p, 16n), 255), 1)) == False{} : Bool}; e)) : {x1 && (x2 && _) == False{} : Bool}
+      %Equal.sym(Bool, Bool.and(x2, False{}), False{}, K.and.f(x2)) : {x1 && _ == False{} : Bool}
+      K.and.f(x1)
+
+def Free(+r: Er.Rep, +i: Nat, +k: U32) -> Data:
+  Gc.Alt(Gc.Le(1n+i, U32.to_nat(k)), {Sh.Is.free(Sh.Rep.sees(r)) == False{} : Bool})
+
+def free.of(+r: Er.Rep, +i: Nat, +k: U32, +me: {Rep.me(r) == Gr.U(1n+i) : U32}, h: Gc.Alt(Gc.Le(1n+i, U32.to_nat(k)), {Is.under(1n+i, Rep.p(r)) == False{} : Bool})) -> Free(r, i, k):
+  match h:
+    case Inl{a}:
+      Inl{a}
+    case Inr{a}:
+      Inr{not.under(r, 1n+i, me, a)}
+
+def small(+k: U32, +h: Gc.Le(U32.to_nat(k), 63n)) -> {U32.is_lt(k, 64) == True{} : Bool}:
+  %Equal.sym(Bool, U32.is_lt(k, 64), Nat.is_lt(U32.to_nat(k), U32.to_nat(64)), Nt.lt.to(k, 64)) : {_ == True{} : Bool}
+  K.le.lt(U32.to_nat(k), 64n, h)
+
+def number(+i: Nat, +hi: Gc.Le(2n+i, 64n)) -> {U32.to_nat(Gr.U(1n+i)) == 1n+i : Nat}:
+  Mn.small.to(1n+i, K.le.trans(1n+i, 64n, U32.to_nat(65535), K.le.trans(1n+i, 2n+i, 64n, K.le.succ(1n+i, 1n+i, K.le.refl(1n+i)), hi), {==}))
+
+# LEMMA. A lane that says that it is free has a piece
+def free(+r: Er.Rep, +i: Nat, +p: U32, +k: U32, +c: U32, +ks: S.Cells, +me: {Rep.me(r) == Gr.U(1n+i) : U32}, +hi: Gc.Le(2n+i, 64n), w: Where(r, i, p, k, c, ks)) -> Free(r, i, k):
+  match w:
+    case Inl{Tuple{_, Tuple{_, Tuple{+e, +hk}}}}:
+      free.of(r, i, k, me, (%Equal.sym(U32, U32.and(O.Right(Rep.p(r), 16n), 255), k, e) : Gc.Alt(Gc.Le(1n+i, U32.to_nat(k)), {U32.is_lt(Gr.U(1n+i), U32.add(_, 1)) == False{} : Bool}); under.if(U32.is_lt(Gr.U(1n+i), U32.add(k, 1)), 1n+i, k, number(i, hi), small(k, hk), {==})))
+    case Inr{Tuple{_, +e}}:
+      Inr{not.under(r, 1n+i, me, (%Equal.sym(U32, Rep.p(r), 0, e) : {Is.under(1n+i, _) == False{} : Bool}; none.under(U32.is_lt(Gr.U(1n+i), 1), i, number(i, hi), {==})))}
