@@ -1,0 +1,61 @@
+SECOND SESSION ON THE LINK (branch wip/packet2, started from wip/packet at the proof of L1). Read this, then the state of wip/packet below, then section 3 of plan-proof.txt
+(git show origin/handover/2026-12-30:handover/3b-pair/plan-proof.txt).
+ YOURS: L4 (what the outside said: from Says.hear(t) and Claims.hold to Link.says), then L3 (what a role said: from Tell.is_right to Link.told, by induction on the notes).
+ NOT YOURS: L2, L7, L9, P5, Partner: the session on wip/packet. Put your proofs in files of their own (says_*.bend, told_*.bend), and do not change a file that is there: the other session does that too.
+ If you need a new clause of the invariant or a change of inv.bend, whole.bend or dsl.py, tell the supervisor and the reason; do not change it alone.
+ Law texts and the invariant stay. nest.bend changed since (a step takes in none, one or both roles; it is in merge/main-line 1f43b0e6): L3 and L4 do not depend on it.
+
+STATE OF wip/packet
+Goal: Pair.is_role (last def of src/Targets/Pair/nest.bend). Order: L5 (close, stops, over, tidy), then L1, L2, L3 (handover/3b-pair/plan-proof.txt of the branch handover/2026-12-30, section 3).
+The scripts are files now: handover/scripts (WORKTREE = root of the repo, SCRATCH = a folder outside of git: replace both).
+
+1. CHECKED BY OUR SOLVER, each on the reduced book of the file ("N found, 0 refused, 0 unknown", no def missing; NOT with tools/check.ts, for no file)
+ src/Targets/Pair/proofs/link/: tables, every, supply, keys, opens, atoms, laws, gets, edits, inv with whole, stop_new (4174 defs: all 37 clauses of Local for one operation, 5 s).
+ src/Shared/proofs/taut.bend. L8 (fields, commands, message) earlier. src/main.bend imports ended.bend, which reaches all of them.
+2. FOUND OUT ABOUT OUR SOLVER
+ Ev.Every, W.Sides and W.Spots must be types of their own, not defs that open to pairs. Else (a) the compiler compares two of them by all 2^32 parts and runs out of memory, (b) the solver does not take
+ "+old: W.Spots(..)" as a type that can be used twice, since it opens to P(x) with a P that has no type. Do the same for each new def that takes a property.
+ PROGRAM=bin/solver.wasm (ask.sh sets it) asks the solver that is there: 5 s for a file. Without it each run compiles the solver again, 20 s.
+
+3. THE INVARIANT AND THE TEST (steps 2 and 4 of the task: done, with the limits below)
+ inv.bend: clauses is.*, one record Local. whole.bend: S (state), Core(s, x) and Inv(s) = Core with X.none + Waiting + Asked, with Every, Fit, Once.
+ x: I.X{stops, tidies, freed, parts, over, dies}: what may be wrong in the middle of a step. All empty = the plain invariant.
+ The test imports the clauses of Local (I.fails.at). Role.at, Node.at, Counts, Supplies are Data in whole.bend; the test asks the same with Bool equality, so these are the same terms compared, not the same def.
+ In the test the texts of the bodies in Asked are compared by their lengths only.
+ Runs of the test with the new definition, steps (w) and single operations (wo):
+   main pair, w: 273 + 222 + 400 seeds, 0 failures. main pair, wo: 89 + 51 + 100, 0 failures.
+   helper pair, w: 15 + 13 + 8 seen, wo: 3 + 6 + 8. Helper seeds are slow (about 0.2 a second), so this is a SMALL sample. (The 3,471 helper seeds of before were with the older clauses.)
+   Two failures, both of wo, helper: seed 1052 and seed 1103, "op 5 rank". Cause for 1052: the test counted the depth through parents that are gone. After the repair (depth stops at a call that is not open) seeds 1050-1053 pass. 1103 was run again alone with the repaired test: 0 failures.
+   The clause "stopped" was made weaker (x.parts) after these runs. With X.none it is the same clause.
+ Weak places: "no room for a new call" is noticed by the clause silent (8 of 30 main seeds, 5 of 10 helper seeds). "Do not stop the parts" is noticed by stopped/goes (3 of 60 main, 3 of 9 helper), only by the single operations, not by whole steps in 150 + 11 seeds.
+
+4. L5: DONE FOR stop, close, over, ended. All found by our solver on the reduced book of each file. With over.bend imported in src/main.bend the whole book had 96,994 of 96,994 defs.
+ Files (src/Targets/Pair/proofs/link), in their order:
+  answer, answer_value, stop_new, stop_at, stop_no, to_tidy, out_no, to_part, part_no, bare_no, tidy_no, to_close, closed, tidy, bare_at, bare_stop, free_*, leave_*, shut, shut_part: one small step each, all clauses of Local (l5.py).
+  facts, direct, roots: facts that follow from the clauses, and are no clauses (GOALS in l5.py).
+  totals: the sum over a tree after add and del. rest, rest_out, rest_steps, rest_use: Fits, Node.at, Counts, Supplies after each step. Count has two numbers: p = parts that nobody lists, o = listed calls that are no part.
+  traces: Turn(l, m, cut, done): what the talks see. cut: calls that are not open any longer, done: calls that nobody has any longer. All other fields of the link stay (calm).
+  stops (mkstops.py), free (mkfree.py), close (mkclose.py), over (mkover.py), ended (mkended.py): the loops and the defs of link.bend.
+ X has these lists: stops, tidies, freed, outs, parts, bares. Each one has its clause in dsl.py (ends, offs, outs, outed, alone, bares), so a loop knows what it did. With X.none they say nothing, but "alone": the outside waits for nothing by its name.
+ The test (mktest.py, .cache/judge*.bend) still has the X of before: it must get the three new lists, and the clause alone was not run on random links.
+  wake (Link.wake), ends (mkends.py: Link.ended for any call, end_all, and close_all of all offers of one role), dies and end_side (mkdie.py: the clauses after Side.end).
+  sees: Role.at and Out.at out of the traces. role.open.one: an offer is closed. role.open.over: all that was offered for a call is gone. role.work.turn, out.open.turn, out.work.one.
+ The last judged whole book: commit 2e58162e, our solver finds 97678 of 97678 defs. src/main.bend imports ended, wake, ends, dies and sees.
+
+5. DONE SINCE THEN, AND NEXT
+ L5, L6, Link.died and L1 (the row of a role) are proven. The files of L1, in their order (src/Targets/Pair/proofs/link):
+   blocks (bytes of a body say its item), cut, cuts, cut_go (Link.cut is right for a talk), tokens (a claim is used once), talks, talk_steps, talk_over, talk_says, talk_rows, talk_begin (what a step does to the four tables of a talk),
+   hears (a row that is heard, without the end), waits (which command ends a wait), rows (what stays: Keeps), row_start, line (Ok: the record of a row in the making), row_shut, row_cut, row_answer, row_cancel, row_submit (one command each),
+   needs, still, fresh (three facts that each step of the link keeps), row_line (Line.go and Line.queue), row_end (Link.line), row_go (evict, start; the last law is `launch`).
+ Next: L2 (the message to the outside, the same with notes and entries), L3 (Link.told), L4 (Link.says), L7, L9, P5, Partner. See plan-proof.txt.
+ Not proven yet: the size of a row (for P5), and that something is always done when it can be.
+
+6. LEARNED
+ {a == b} rewrite: "%e : Motive(_); body", e: x == y, the goal has y at _, x is then to prove. Inside an argument put it in parentheses.
+ Local values need a type: +n = {.. : T}. No destructuring of a computed value: a helper def with a parameter. Match in the order of the parameters, before local values.
+ is, if are keywords (also as def names). Name the field of Some{+v} freshly. + when used twice, else "the live check does not hold". A def before its use. "expected a fresh name": a type and a constructor or alias have one name.
+ "an application past its head's known type": usually a def that does not exist, or a wrong number of arguments.
+ A table of proofs for all numbers: every.bend. Tautologies: taut.by(n, facts, goal, bools, proofs, Unit{}, {==}); the order of the Bools matters much (emit.order picks it).
+ The machine: use heavy.sh there; a killed run is no verdict, look for the line "N found, ..".
+
+7. SCRIPTS. handover/scripts. gen/many.sh OPS writes and asks the ops, 4 at a time. ask.sh NAME asks one file. Order after a change of a clause in dsl.py: mkinv, mkgets, l5 (all ops), then the mk*.py of the loops.

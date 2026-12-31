@@ -36,8 +36,22 @@ def with(+q: St.Mid, +zs: L.Us(), +rs: L.Us(), +os: L.Us(), +ps: L.Us()) -> St.M
   St.Mid{St.Mid.d(q), St.Mid.g(q), St.Mid.h(q), zs, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}
 
 # after a step: the link is fine, and so much changed for the talks
+# b: a call that is done can have a new value
+def Thens(+b: Bool, +l: L.Link, +m: L.Link, +q: St.Mid, +cs: L.Us(), -p: Nat, -o: Nat, -cut: L.Us(), -done: L.Us()) -> Data:
+  K.P2(St.Fine(m, q, cs, p, o), Tc.Turns(b, l, m, cut, done))
+
 def Then(+l: L.Link, +m: L.Link, +q: St.Mid, +cs: L.Us(), -p: Nat, -o: Nat, -cut: L.Us(), -done: L.Us()) -> Data:
-  K.P2(St.Fine(m, q, cs, p, o), Tc.Turn(l, m, cut, done))
+  Thens(False{}, l, m, q, cs, p, o, cut, done)
+
+def thens.fine(-b: Bool, +l: L.Link, +m: L.Link, +q: St.Mid, +cs: L.Us(), -p: Nat, -o: Nat, -cut: L.Us(), -done: L.Us(), h: Thens(b, l, m, q, cs, p, o, cut, done)) -> St.Fine(m, q, cs, p, o):
+  match h:
+    case Tuple{f, _}:
+      f
+
+def thens.turn(+b: Bool, +l: L.Link, +m: L.Link, +q: St.Mid, +cs: L.Us(), -p: Nat, -o: Nat, -cut: L.Us(), -done: L.Us(), h: Thens(b, l, m, q, cs, p, o, cut, done)) -> Tc.Turns(b, l, m, cut, done):
+  match h:
+    case Tuple{_, t}:
+      t
 
 def then.fine(+l: L.Link, +m: L.Link, +q: St.Mid, +cs: L.Us(), -p: Nat, -o: Nat, -cut: L.Us(), -done: L.Us(), h: Then(l, m, q, cs, p, o, cut, done)) -> St.Fine(m, q, cs, p, o):
   match h:
@@ -217,7 +231,7 @@ def none.goal(q: Tc.Four, +k: U32) -> Data:
 def none.each(+q: Tc.Four, +hs: none.know(q), +k: U32) -> none.goal(q, k):
   match q hs:
     case Tc.Four{+l, _, +cs, _} Tuple{+hs, +hn}:
-      Tuple{{==}, Tuple{Equal.sym(Maybe<&2, Tc.Has>, Tb.pick(Tc.Has, I.has(cs, k), None{}, Tc.has(l, k)), Tc.has(l, k), Ev.out(j => {Tb.pick(Tc.Has, I.has(cs, j), None{}, Tc.has(l, j)) == Tc.has(l, j) : Maybe<&2, Tc.Has>}, hs, k)), Tuple{Ev.out(j => Tc.Gone(Tc.Has, I.has(cs, j), Tc.new(l, j), Tc.new(l, j)), hn, k), Tc.less.of(Tc.Val, I.has(cs, k), Tc.val(l, k), Tc.val(l, k), Tc.few.same(Tc.Val, Tc.val(l, k)))}}}
+      Tuple{{==}, Tuple{Equal.sym(Maybe<&2, Tc.Has>, Tb.pick(Tc.Has, I.has(cs, k), None{}, Tc.has(l, k)), Tc.has(l, k), Ev.out(j => {Tb.pick(Tc.Has, I.has(cs, j), None{}, Tc.has(l, j)) == Tc.has(l, j) : Maybe<&2, Tc.Has>}, hs, k)), Tuple{Ev.out(j => Tc.Gone(Tc.Has, I.has(cs, j), Tc.new(l, j), Tc.new(l, j)), hn, k), Tc.few.same(Tc.Val, Tc.val(l, k))}}}
 
 type First is Data:
   First{l: L.Link, c: U32}
@@ -311,6 +325,11 @@ def none.free(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +rs: L.Us(), +os: L.
 def freed.tidied(m: Maybe<&2, L.Call>, l: L.Link, +c: U32) -> L.Link:
   L.Link.tidy(freed(m, l, c), c)
 
+def thens.more(+b0: Bool, +l: L.Link, +a: L.Link, +m: L.Link, +q: St.Mid, -p: Nat, -o: Nat, +cut: L.Us(), +done: L.Us(), t: Tc.Turns(b0, l, a, cut, done), g: Then(a, m, q, Nil{}, p, o, Nil{}, Nil{})) -> Thens(b0, l, m, q, Nil{}, p, o, cut, done):
+  match g:
+    case Tuple{f, u}:
+      Tuple{f, Tc.turns.then(b0, l, a, m, cut, done, Nil{}, Nil{}, t, Tc.turn.weak(b0, a, m, Nil{}, Nil{}, u))}
+
 def then.more(+l: L.Link, +a: L.Link, +m: L.Link, +q: St.Mid, -p: Nat, -o: Nat, +cut: L.Us(), +done: L.Us(), t: Tc.Turn(l, a, cut, done), g: Then(a, m, q, Nil{}, p, o, Nil{}, Nil{})) -> Then(l, m, q, Nil{}, p, o, cut, done):
   match g:
     case Tuple{f, u}:
@@ -326,7 +345,7 @@ def free.new(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +rs: L.Us(), +os: L.U
   +g = {Tuple{Fn.free_new(l, St.Mid.d(q), St.Mid.g(q), c, node, w1, t0, under, root, is_open, w0, ans, parts, away, Nil{}, zs, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q), h, old),
     Rs.rest.back(j, w0, root, c, St.Mid.h(q), p, o, Rs.rest.work(m, w0, c, St.Mid.h(q), p, o, Rs.rest.put(l, St.Mid.h(q), c, L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, p, o, p, o, h, {==}, Rs.fits.of(l, St.Mid.h(q), p, o, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}, h, r),
       Rs.step.same(W.count(~Unit, parts), I.one_if(is_open && Maybe.is_some(&2, U32, under)), p, o), r)))} : St.Fine(b, with(q, Con{c, zs}, rs, os, ps), Nil{}, p, o)}
-  +t = {Tc.turn.then(l, j, b, Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, m, j, Nil{}, [c], Nil{}, Nil{}, Tc.turn.put(False{}, True{}, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, h, St.turn.opn(is_open, node, w1, t0, under, root, L.Runs.new{w0}, L.Runs.none{}, ans, ans, parts, away), {==}, {==}, Unit{}), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c)) : Tc.Turn(l, b, Nil{}, [c])}
+  +t = {Tc.turn.then(l, j, b, Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, m, j, Nil{}, [c], Nil{}, Nil{}, Tc.turn.put(False{}, True{}, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, h, St.turn.opn(is_open, node, w1, t0, under, root, L.Runs.new{w0}, L.Runs.none{}, ans, ans, parts, away), {==}, {==}, Tc.val.runs(is_open, node, w1, t0, under, root, L.Runs.new{w0}, L.Runs.none{}, ans, parts, away)), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c)) : Tc.Turn(l, b, Nil{}, [c])}
   +hr = {or.true(Bool.not(I.c.open(b, c) && (I.c.silent(b, c) && Bool.not(I.c.goes(b, c)))), I.x.freed(b, I.X{Nil{}, Con{c, zs}, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c), Equal.trans(Bool, I.of(b, c, y => I.there(U32, L.Call.root(y), (+r) => I.has(rs, r))), I.of(l, c, y => I.there(U32, L.Call.root(y), (+r) => I.has(rs, r))), True{}, root.free(l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, w0, root, rs, h, {==}), rooted(l, q, c, zs, rs, os, ps, L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}, h, old))) : {Bool.not(I.c.open(b, c) && (I.c.silent(b, c) && Bool.not(I.c.goes(b, c)))) || I.x.freed(b, I.X{Nil{}, Con{c, zs}, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c) == True{} : Bool}}
   then.more(l, b, L.Link.tidy(b, c), with(q, zs, rs, os, ps), p, o, Nil{}, [c], t, tidy.one(I.call(b, c), b, q, c, zs, rs, os, ps, p, o, {==}, g, hr))
 
@@ -340,7 +359,7 @@ def free.at(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +rs: L.Us(), +os: L.Us
   +g = {Tuple{Fa.free_at(l, St.Mid.d(q), St.Mid.g(q), c, node, w1, t0, under, root, is_open, w0, ans, parts, away, Nil{}, zs, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q), h, old),
     Rs.rest.back(j, w0, root, c, St.Mid.h(q), p, o, Rs.rest.work(m, w0, c, St.Mid.h(q), p, o, Rs.rest.put(l, St.Mid.h(q), c, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, p, o, p, o, h, {==}, Rs.fits.of(l, St.Mid.h(q), p, o, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, h, r),
       Rs.step.same(W.count(~Unit, parts), I.one_if(is_open && Maybe.is_some(&2, U32, under)), p, o), r)))} : St.Fine(b, with(q, Con{c, zs}, rs, os, ps), Nil{}, p, o)}
-  +t = {Tc.turn.then(l, j, b, Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, m, j, Nil{}, [c], Nil{}, Nil{}, Tc.turn.put(False{}, True{}, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, h, St.turn.opn(is_open, node, w1, t0, under, root, L.Runs.at{w0}, L.Runs.none{}, ans, ans, parts, away), {==}, {==}, Unit{}), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c)) : Tc.Turn(l, b, Nil{}, [c])}
+  +t = {Tc.turn.then(l, j, b, Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, m, j, Nil{}, [c], Nil{}, Nil{}, Tc.turn.put(False{}, True{}, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, h, St.turn.opn(is_open, node, w1, t0, under, root, L.Runs.at{w0}, L.Runs.none{}, ans, ans, parts, away), {==}, {==}, Tc.val.runs(is_open, node, w1, t0, under, root, L.Runs.at{w0}, L.Runs.none{}, ans, parts, away)), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c)) : Tc.Turn(l, b, Nil{}, [c])}
   +hr = {or.true(Bool.not(I.c.open(b, c) && (I.c.silent(b, c) && Bool.not(I.c.goes(b, c)))), I.x.freed(b, I.X{Nil{}, Con{c, zs}, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c), Equal.trans(Bool, I.of(b, c, y => I.there(U32, L.Call.root(y), (+r) => I.has(rs, r))), I.of(l, c, y => I.there(U32, L.Call.root(y), (+r) => I.has(rs, r))), True{}, root.free(l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, w0, root, rs, h, {==}), rooted(l, q, c, zs, rs, os, ps, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, h, old))) : {Bool.not(I.c.open(b, c) && (I.c.silent(b, c) && Bool.not(I.c.goes(b, c)))) || I.x.freed(b, I.X{Nil{}, Con{c, zs}, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c) == True{} : Bool}}
   then.more(l, b, L.Link.tidy(b, c), with(q, zs, rs, os, ps), p, o, Nil{}, [c], t, tidy.one(I.call(b, c), b, q, c, zs, rs, os, ps, p, o, {==}, g, hr))
 
@@ -354,7 +373,7 @@ def free.stop(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +rs: L.Us(), +os: L.
   +g = {Tuple{Fs.free_stop(l, St.Mid.d(q), St.Mid.g(q), c, node, w1, t0, under, root, is_open, w0, ans, parts, away, Nil{}, zs, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q), h, old),
     Rs.rest.back(j, w0, root, c, St.Mid.h(q), p, o, Rs.rest.work(m, w0, c, St.Mid.h(q), p, o, Rs.rest.put(l, St.Mid.h(q), c, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, p, o, p, o, h, {==}, Rs.fits.of(l, St.Mid.h(q), p, o, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, h, r),
       Rs.step.same(W.count(~Unit, parts), I.one_if(is_open && Maybe.is_some(&2, U32, under)), p, o), r)))} : St.Fine(b, with(q, Con{c, zs}, rs, os, ps), Nil{}, p, o)}
-  +t = {Tc.turn.then(l, j, b, Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, m, j, Nil{}, [c], Nil{}, Nil{}, Tc.turn.put(False{}, True{}, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, h, St.turn.opn(is_open, node, w1, t0, under, root, L.Runs.stop{w0}, L.Runs.none{}, ans, ans, parts, away), {==}, {==}, Unit{}), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c)) : Tc.Turn(l, b, Nil{}, [c])}
+  +t = {Tc.turn.then(l, j, b, Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, m, j, Nil{}, [c], Nil{}, Nil{}, Tc.turn.put(False{}, True{}, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, h, St.turn.opn(is_open, node, w1, t0, under, root, L.Runs.stop{w0}, L.Runs.none{}, ans, ans, parts, away), {==}, {==}, Tc.val.runs(is_open, node, w1, t0, under, root, L.Runs.stop{w0}, L.Runs.none{}, ans, parts, away)), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c)) : Tc.Turn(l, b, Nil{}, [c])}
   +hr = {or.true(Bool.not(I.c.open(b, c) && (I.c.silent(b, c) && Bool.not(I.c.goes(b, c)))), I.x.freed(b, I.X{Nil{}, Con{c, zs}, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c), Equal.trans(Bool, I.of(b, c, y => I.there(U32, L.Call.root(y), (+r) => I.has(rs, r))), I.of(l, c, y => I.there(U32, L.Call.root(y), (+r) => I.has(rs, r))), True{}, root.free(l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, w0, root, rs, h, {==}), rooted(l, q, c, zs, rs, os, ps, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, h, old))) : {Bool.not(I.c.open(b, c) && (I.c.silent(b, c) && Bool.not(I.c.goes(b, c)))) || I.x.freed(b, I.X{Nil{}, Con{c, zs}, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c) == True{} : Bool}}
   then.more(l, b, L.Link.tidy(b, c), with(q, zs, rs, os, ps), p, o, Nil{}, [c], t, tidy.one(I.call(b, c), b, q, c, zs, rs, os, ps, p, o, {==}, g, hr))
 
