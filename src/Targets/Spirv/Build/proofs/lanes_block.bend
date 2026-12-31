@@ -37,6 +37,11 @@ import ./lane_named.bend as Nm
 import ./lanes_apart.bend as Ap
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
+import ./lanes_last.bend as La
+import ../../../../Compiler/Native/proofs/checked_passes.bend as Pc
+import ../../../../Compiler/Native/proofs/checked_hop.bend as Hc
+import ../../../../Compiler/Native/proofs/hop.bend as Ho
+import ../../../../Compiler/Select/impl.bend as Sl
 
 def Spots() -> Data:
   List<&2, Gc.Spot>
@@ -187,8 +192,55 @@ def Cells.same(p: Where, h: Ss.Here, +i: Nat, +c: Ss.Call, +ws: Words(), +d: Ss.
     case Where{_, _, _, +w, _, _} Ss.Here{+m, _, _, _, _} Ss.Here{+n, _, _, _, _}:
       Same.cells(w, i, c, ws, m, d, us, n)
 
+# The last function on the way
+# ---------------------------
+#
+# A lane that has made a frame on its way is at no start of a function before its next call: only the last function on the way makes frames, and these are frames of the next call
+
+# the function f with the words ws has the code c
+def Code.is(+x: Ss.Fix, +f: Nt.Fn, +ws: Words(), +c: Nt.Ins) -> Data:
+  {Nt.Fun.code(Nt.Fun.find(Lane.fs(x), f), List.length(&2, Nt.Wd, ws)) == Some{c} : Maybe<&2, Nt.Ins>}
+
+# from the function f to the function f1, by no step or by some functions that make no frame
+def Without(+x: Ss.Fix, +p: Where, +n: Nat, +f: Nt.Fn, +ws: Words(), +h: Ss.Here, +j: Nat, +f1: Nt.Fn, +us: Words(), +k: Ss.Here) -> Data:
+  Gc.Alt(Gc.And({n == j : Nat}, Gc.And({f == f1 : Nt.Fn}, Gc.And({ws == us : Words()}, {h == k : Ss.Here}))),
+    Hp.Ex(Nt.Ins, c => Gc.And(Code.is(x, f, ws, c), Pc.Passes(La.Frames.only(Nil{}), n, c, ws, Lane.state(p, h), Lane.fs(x), Ps.Stop{j, f1, us, Lane.state(p, k)}))))
+
+def Here.mem(k: Ss.Here) -> Words():
+  match k:
+    case Ss.Here{m, _, _, _, _}:
+      m
+
+# The run of o with the words ws, which comes to o2 with the words us in the memory k where the call d is, comes there from a function f1 at once. f1 makes frames of d alone, and what is before it makes none
+def Next.call(+x: Ss.Fix, +p: Where, +h: Ss.Here, +n: Nat, +o: Ss.Go, +ws: Words(), +d: Ss.Call, +j: Nat, +o2: Ss.Go, +us: Words(), +k: Ss.Here) -> Data:
+  Hp.Ex(Nt.Fn, f => Hp.Ex(Nt.Fn, f2 => Hp.Ex(Nat, j1 => Hp.Ex(Nt.Fn, f1 => Hp.Ex(Words(), vs => Hp.Ex(Ss.Here, h1 => Hp.Ex(Nt.Ins, c => Hp.Ex(List<&2, Nat>, as =>
+    Gc.And(Gc.And({Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, {Ss.Go.fn(o2) == Some{f2} : Maybe<&2, Nt.Fn>}), Gc.And(Without(x, p, n, f, ws, h, j1, f1, vs, h1), Gc.And(Code.is(x, f1, vs, c),
+      Gc.And({Hc.run(La.Frames.only(as), j1, c, vs, Lane.state(p, h1), Lane.fs(x)) == Ho.tail(j, f2, us, Lane.state(p, k)) : Nt.Res}, La.News(as, d, Here.mem(k), N.Call.word(d, us), 0n)))))))))))))
+
+# the last function of a run that ends with r, as Ho.run says it
+def Last.is(r: Nt.Res) -> Nt.Res:
+  match r:
+    case Nt.Res.ret{w, s}:
+      Ho.done(w, s)
+    case r0:
+      r0
+
+# The code c ends the run with r: at once, or it goes on with Rt.output, which does (a block that finds that a word does not hold its number: it may have made a frame before). Rt.output is no start of N.Enters
+def Quits.with(+x: Ss.Fix, +p: Where, +j: Nat, +c: Nt.Ins, +vs: Words(), +h: Ss.Here, +r: Nt.Res) -> Data:
+  Gc.Alt({Ho.run(j, c, vs, Lane.state(p, h), Lane.fs(x)) == Last.is(r) : Nt.Res}, Hp.Ex(Nat, i => Hp.Ex(Words(), us => Hp.Ex(Ss.Here, k => Hp.Ex(Nt.Ins, d =>
+    Gc.And({Ho.run(j, c, vs, Lane.state(p, h), Lane.fs(x)) == Ho.tail(i, Nt.Fn.rt{Sl.Rt.output()}, us, Lane.state(p, k)) : Nt.Res}, Gc.And(Code.is(x, Nt.Fn.rt{Sl.Rt.output()}, us, d), {Ho.run(i, d, us, Lane.state(p, k), Lane.fs(x)) == Last.is(r) : Nt.Res})))))))
+
+# the run ends with r before a next call: no function before the one that ends it makes a frame
+def Next.end(+x: Ss.Fix, +p: Where, +h: Ss.Here, +n: Nat, +o: Ss.Go, +ws: Words(), +r: Nt.Res) -> Data:
+  Hp.Ex(Nt.Fn, f => Hp.Ex(Nat, j1 => Hp.Ex(Nt.Fn, f1 => Hp.Ex(Words(), vs => Hp.Ex(Ss.Here, h1 => Hp.Ex(Nt.Ins, c => Gc.And({Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, Gc.And(Without(x, p, n, f, ws, h, j1, f1, vs, h1),
+    Gc.And(Code.is(x, f1, vs, c), Quits.with(x, p, j1, c, vs, h1, r))))))))))
+
+# or there is no function o for so many words. No lane is at such a call: a run comes only to a function that is there (Goes.on)
+def Ends.last(+x: Ss.Fix, +p: Where, +h: Ss.Here, +n: Nat, +o: Ss.Go, +ws: Words(), +r: Nt.Res) -> Data:
+  Gc.Alt(Next.end(x, p, h, n, o, ws, r), Hp.Ex(Nt.Fn, f => Gc.And({Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, {Nt.Fun.code(Nt.Fun.find(Lane.fs(x), f), List.length(&2, Nt.Wd, ws)) == None{} : Maybe<&2, Nt.Ins>})))
+
 def Is.next(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +d: Ss.Call, +j: Nat, +n: Nat, +o: Ss.Go, +ws: Words()) -> Data:
-  Hp.Ex(Ss.Go, o2 => Hp.Ex(Words(), us => Hp.Ex(Ss.Here, k => Hp.Ex(Nat, i => Gc.And(Gc.And(Kept(p, c, zs, i), Cells.same(p, h, i, c, ws, d, us, k)), Calls.at(x, p, h, zs, d, j, o2, us, k, i, n, o, ws))))))
+  Hp.Ex(Ss.Go, o2 => Hp.Ex(Words(), us => Hp.Ex(Ss.Here, k => Hp.Ex(Nat, i => Gc.And(Gc.And(Kept(p, c, zs, i), Gc.And(Cells.same(p, h, i, c, ws, d, us, k), Next.call(x, p, h, n, o, ws, d, j, o2, us, k))), Calls.at(x, p, h, zs, d, j, o2, us, k, i, n, o, ws))))))
 
 # as Rd.Round.next: Flow gets to a state s, whose next step is the call d
 def Ends.call(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Words()) -> Data:
@@ -230,12 +282,12 @@ def Where.fine(p: Where, +zs: Gc.Tree) -> Data:
       Gc.And(Gc.Le(k, 24n), Gc.And(Far.small(far), Gc.And(Gc.Le(Gc.Tree.count(zs), 958n), Gc.And(Watches(zs), Ak.Pure(zs)))))
 
 # LAW, proven in lane_law.bend: as the law `round` of ../../../../Compiler/Select/proofs/sim_round.bend, for a lane: each call but the last one of a turn runs until the next one, or stops, as Flow does. b: the steps that are enough.
-# Nothing is asked of the answers of the engine in h: the next call is for these answers
+# Nothing is asked of the answers of the engine in h: the next call is for these answers. Next.call and Ends.last: which functions on the way make frames
 def Block.law() -> Type:
   @+x: Ss.Fix -> @+p: Where -> @+h: Ss.Here -> @+zs: Gc.Tree -> @+c: Ss.Call -> @+ws: Words() -> @+o: Ss.Go -> @+n: Nat -> @+b: Nat -> Nm.Fix.fine(x) -> Fix.lanes(x) -> Where.fine(p, zs) -> Ss.T(Rd.Call.goes(c)) -> {Ss.Call.is_good(c) == True{} : Bool} ->
     Lane.tight(x, p, h, zs) -> Lane.all(p, h, Ss.Call.trees(c), ws) -> {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>} -> {Ss.Go.suits(o, c) == True{} : Bool} -> {b == Nat.add(3n, Gc.Steps(Ss.Fix.max(x))) : Nat} ->
-      Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Gc.Alt(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))),
-        Gc.Alt(Ss.Ends.more(b, n, Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))), Gc.Alt(Ss.Ends.memory(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))),
+      Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Gc.Alt(Gc.And(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))), Ends.last(x, p, h, n, o, ws, Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x)))),
+        Gc.Alt(Ss.Ends.more(b, n, Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))), Gc.Alt(Gc.And(Ss.Ends.memory(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))), Ends.last(x, p, h, n, o, ws, Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x)))),
           Gc.Alt(Ends.call(x, p, h, zs, c, n, o, ws), Ends.pass(x, p, h, zs, c, n, o, ws))))))
 
 # The same in the module
