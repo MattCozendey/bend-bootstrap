@@ -64,6 +64,8 @@ import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../Machine/impl.bend as Ma
 import ./lanes_steps.bend as T
+import ./lanes_clean.bend as Cl
+import ./lanes_pieces.bend as P
 import ./lanes_atop.bend as At
 import ./lanes_note_law.bend as Nl
 import ./lanes_enter_top.bend as Et
@@ -282,3 +284,69 @@ def made(+n: Lr.Nums, +ms: Lw.Marks(), +i: Nat, +p: U32, +c: U32, +cs: S.Cells, 
   made.of(n, ms, two, top, i, p, c, id, o, fs, vs, v, cs, start, lim, base, old, end, next, l, h, w, at, t, sz, rel.of(vs, i, p, c, two, me, kn), of, sh,
     Eb0.made(n, ms, i, p, c, cs, start, lim, base, old, hp, li, from, to, tp, lm, end, next, la, us, v0, two, me, e, s1, named.stands(1n+i, cs, s0, v, two, id, sz, st), named.words(S.Cells.mem(cs), n, ms, v, two, id, sz, wo), nu, me.of(us, i, p, c, two, me, kz), nz, named.room(vs, l, h, r), piece.of(us, i, p, c, two, me, kz),
       link(v, two, id, G.At.made(), U32.inc(e), sz, {==}, hd), link(v, two, id, G.At.epoch(), e, sz, {==}, hep), named.idle(n, v, start, lim, base, old, end, next, two, id, sz, ix), a, b, d, f, ee, g))
+
+# The piece of the lane is a note
+# -------------------------------
+
+def Fresh(+i: Nat, +p: U32, +c: U32, +two: Nat, +e: U32, +v: Mm.Buffers) -> Mm.Buffers:
+  Be.Begun(Tune.layout(), Eb0.Nurs(), Eb0.Upto(), En.Place(i, p, c), Gr.U(N.Piece.pages(c)), Eb0.Rel(two), e, v)
+
+def Room(+i: Nat, +p: U32, +c: U32, +next: Nt.Wd) -> S.Space:
+  Ef.Mine(Eb0.Slack(), Eb0.Nurs(), En.Place(i, p, c), En.Words(c), next)
+
+def fresh.own(+i: Nat, +p: U32, +c: U32, +two: Nat, +e: U32, +v: Mm.Buffers, +x: U32, +q: Nat, +sz: Eb0.Sized(v, two), +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), +le: Td2.Long(Ef.Head(En.Place(i, p, c)), q), h: S.Link.is(v, two, G.At.own(), x)) -> Gc.And(Eb0.Sized(Fresh(i, p, c, two, e, v), two), S.Link.is(Fresh(i, p, c, two, e, v), two, G.At.own(), x)):
+  +y = Tune.layout()
+  +b = En.Place(i, p, c)
+  +pc = Gr.U(N.Piece.pages(c))
+  +f = fits.of(v, two, sz)
+  +cs = Fc.Freshed(Cd.Low8(b), pc, Eb0.Rel(two), e)
+  +t = {Eb0.freshed(v, two, b, pc, e, q, sz, fq, pg, le) : St.There(cs, v)}
+  +v1 = Be.Placed(b, pc, Eb0.Rel(two), e, v)
+  +s1 = {Eb0.sized(cs, v, two, t, sz) : Eb0.Sized(v1, two)}
+  +a1 = Nat.add(Rt.Layout.start(y), b)
+  +a2 = Nat.add(Eb0.Upto(), b)
+  +a3 = Nat.add(Nat.add(Eb0.Nurs(), Rt.Layout.start(y)), b)
+  +u = Eb0.cleaned(v1, two, a1, a2, a3, s1)
+  (Eb0.sized(Be.Cleaned(a1, a2, a3, Eb0.Rel(two)), v1, two, u, s1), keeps.own(Be.Cleaned(a1, a2, a3, Eb0.Rel(two)), v1, two, x, u, cleaned.past(two, a1, a2, a3, f), keeps.own(cs, v, two, x, t, freshed.past(two, Cd.Low8(b), pc, e, f), h)))
+
+# what is shown is in no piece
+def shown.new(+m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +rs: Gc.Regs, +x: Nat, +z: Nat, +z0: Gc.Tree, +w: Nt.Wd, +hb: Gc.Le(64n, b), +fine: S.Cells.fine(Tune.layout(), S.Cells{m, shown, notes, ss}), +of: Ap.Of(ss, l, S.Space{start, lim, Nat.add(960n, b), old, rs, S.Lay{Nil{}, Nil{}}}), h: S.Holds(m, S.Lay{Nil{}, Nil{}}, shown, z0, w)) -> S.Holds(Td2.Mem(m, b, x, z), S.Lay{Nil{}, Nil{}}, shown, z0, w):
+  +s = {S.Space{start, lim, Nat.add(960n, b), old, rs, S.Lay{Nil{}, Nil{}}} : S.Space}
+  +w1 = {Nt.Wd.num{x} : Nt.Wd}
+  +w2 = {Nt.Wd.num{z} : Nt.Wd}
+  H.keep(m, S.Lay{Nil{}, Nil{}}, shown, Et.Mem(m, b, w1, w2), S.Lay{Nil{}, Nil{}}, shown, z0, w, Wa.keeps(Tune.layout(), m, shown, notes, ss, l, s, of, fine, Et.Puts(b, w1, w2), Et.area(start, lim, b, old, rs, S.Lay{Nil{}, Nil{}}, w1, w2)), Et.grows(m, b, w1, w2, hb), h)
+
+def got.shown(+n: Lr.Nums, +ms: Lw.Marks(), +i: Nat, +p: U32, +c: U32, +mm: H.Mem(), +shown: H.Spots(), +xs: H.Spots(), +ys: H.Spots(), +ss: List<&2, S.Lane>, +next: Nt.Wd, +u: Mm.Buffers, +x: Nat, +z: Nat, +f: Fl.Frame, +fs: S.Frames(), +w: Nt.Wd, k: E.Has(n, ms, 1n+i, Ef.Got(mm, shown, xs, ys, ss, i, En.Place(i, p, c), Room(i, p, c, next), x, z), Room(i, p, c, next), u),
+  h: S.Holds(mm, S.Lay{Nil{}, Nil{}}, shown, Re.Frames.tree(Con{f, fs}), w)) -> E.Shown(Ef.Got(mm, shown, xs, ys, ss, i, En.Place(i, p, c), Room(i, p, c, next), x, z), f, fs, w):
+  ((fi, (of, _)), _) = k
+  +y = Tune.layout()
+  +b = En.Place(i, p, c)
+  +old = Cl.Piece.old(y, Eb0.Nurs(), b)
+  +lim = Nat.sub(old, Rt.Layout.spare(y))
+  shown.new(mm, shown, Ap.app(xs, ys), P.Lanes.put(ss, 1n+i, Room(i, p, c, next)), 1n+i, Cl.Piece.base(y, b), lim, Ef.Head(b), old, Shw.Regs.empty(Eb0.Slack(), Cl.Piece.base(y, b), lim, old, Nat.add(En.Words(c), b), next), x, z, Re.Frames.tree(Con{f, fs}), w, K.le.add(64n, b), fi, of, h)
+
+def Newly(+n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +i: Nat, +p: U32, +c: U32, +id: Nat, +o: S.Offer, +fs: S.Frames(), +vs: Xs(), +v: Mm.Buffers, +mm: H.Mem(), +shown: H.Spots(), +xs: H.Spots(), +ys: H.Spots(), +ss: List<&2, S.Lane>, +next: Nt.Wd, +e: U32, +w: Nt.Wd, +at: U32) -> Type:
+  Sigma<&2, &1, Nat, x => Sigma<&2, &1, Nat, z =>
+    Gc.And(Ec.Numbers(Td2.Mem(mm, Ef.Head(En.Place(i, p, c)), x, z), Room(i, p, c, next)), E.Has(n, ms, 1n+i, Ef.Got(mm, shown, xs, ys, ss, i, En.Place(i, p, c), Room(i, p, c, next), x, z), Room(i, p, c, next), Fresh(i, p, c, two, e, E.Named(v, two, id)))) &
+      Lx.Goal(n, ms, two, top, id, o, fs, vs, v, Ef.Got(mm, shown, xs, ys, ss, i, En.Place(i, p, c), Room(i, p, c, next), x, z), Room(i, p, c, next), Fresh(i, p, c, two, e, E.Named(v, two, id)), w, at)>>
+
+def new.of(+n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +i: Nat, +p: U32, +c: U32, +id: Nat, +o: S.Offer, +fs: S.Frames(), +vs: Xs(), +v: Mm.Buffers, +mm: H.Mem(), +shown: H.Spots(), +xs: H.Spots(), +ys: H.Spots(), +ss: List<&2, S.Lane>, +next: Nt.Wd, +e: U32, +l: U32, +h: U32, +w: Nt.Wd, +at: U32, +t: Top(two, top), +sz: Eb0.Sized(v, two), +hr: S.Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), +of: Offered(n, vs, v, two, id, o, l, h, w, at),
+  +sh: S.Holds(mm, S.Lay{Nil{}, Nil{}}, shown, Re.Frames.tree(Con{S.Offer.frame(o), fs}), w), +ow: Gc.And(Eb0.Sized(Fresh(i, p, c, two, e, E.Named(v, two, id)), two), S.Link.is(Fresh(i, p, c, two, e, E.Named(v, two, id)), two, G.At.own(), S.Bytes(id))), k: Eb0.Newly(n, ms, i, p, c, mm, shown, xs, ys, ss, next, E.Named.vars(vs, l, h), E.Named(v, two, id), two, e)) -> Newly(n, ms, two, top, i, p, c, id, o, fs, vs, v, mm, shown, xs, ys, ss, next, e, w, at):
+  (+ran, (+x, (+z, (+nu, +has)))) = k
+  +u1 = Fresh(i, p, c, two, e, E.Named(v, two, id))
+  +c1 = Ef.Got(mm, shown, xs, ys, ss, i, En.Place(i, p, c), Room(i, p, c, next), x, z)
+  (x, (z, ((nu, has), goal(n, ms, two, top, 1n+i, id, o, fs, vs, v, c1, Room(i, p, c, next), Cd.Low8(Nat.add(Nat.add(Eb0.Nurs(), Rt.Layout.start(Tune.layout())), En.Place(i, p, c))), u1, l, h, w, at, t, sz, K.p2.fst(Eb0.Sized(u1, two), S.Link.is(u1, two, G.At.own(), S.Bytes(id)), ow), hr, of, ran, K.p2.snd(Eb0.Sized(u1, two), S.Link.is(u1, two, G.At.own(), S.Bytes(id)), ow), has,
+    got.shown(n, ms, i, p, c, mm, shown, xs, ys, ss, next, u1, x, z, S.Offer.frame(o), fs, w, has, sh)))))
+
+# LEMMA: Enter for a lane 1 + i in its first work of the epoch e
+def new(+n: Lr.Nums, +ms: Lw.Marks(), +i: Nat, +p: U32, +c: U32, +mm: H.Mem(), +shown: H.Spots(), +xs: H.Spots(), +ys: H.Spots(), +ss: List<&2, S.Lane>, +next: Nt.Wd, +vs: Xs(), +v: Mm.Buffers, +two: Nat, +top: Nat, +me: U32, +e: U32, +m: U32, +q: Nat, +id: Nat, +o: S.Offer, +fs: S.Frames(), +l: U32, +h: U32, +w: Nt.Wd, +at: U32,
+  +t: Top(two, top), +sz: Eb0.Sized(v, two), +hc: Mn.Class(c), +nz: {U32.is_ne(me, 0) == True{} : Bool}, +r: Le.Room(vs), +kn: Le.Has.all(Mine(i, p, c, two, me), vs), +hd: S.Link.is(v, two, G.At.made(), m), +lt: {U32.is_lt(m, U32.inc(e)) == True{} : Bool}, +hep: S.Link.is(v, two, G.At.epoch(), e), +bk: Fc.Blank(n, v, next), +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q),
+  +le: Td2.Long(Ef.Head(En.Place(i, p, c)), q), +fine: S.Cells.fine(Tune.layout(), S.Cells{mm, shown, Ap.app(xs, Con{N.Piece.spot(i, p, c), ys}), ss}), +wo: Lw.Words(mm, n, ms, v, 1, 0n), +g: Gc.Le(Nat.add(8n, Nat.add(N.Piece.pages(c), En.Page(i, p, c))), N.Pages.most()), +of: Offered(n, vs, v, two, id, o, l, h, w, at), +sh: S.Holds(mm, S.Lay{Nil{}, Nil{}}, shown, Re.Frames.tree(Con{S.Offer.frame(o), fs}), w)) ->
+  Newly(n, ms, two, top, i, p, c, id, o, fs, vs, v, mm, shown, xs, ys, ss, next, e, w, at):
+  +v0 = E.Named(v, two, id)
+  +us = E.Named.vars(vs, l, h)
+  +kz = {named.vars(vs, l, h, i, p, c, two, me, r, kn) : Le.Has.all(Mine(i, p, c, two, me), us)}
+  +s1 = named.sized(v, two, id, sz)
+  +pg1 = {Equal.trans(Maybe<&2, U32>, W.Size(v0, 1), W.Size(v, 1), Some{U32.mul(U32.from_nat(q), 16384)}, named.size(v, two, id, 1, sz), pg) : Wa.Pages(v0, q)}
+  new.of(n, ms, two, top, i, p, c, id, o, fs, vs, v, mm, shown, xs, ys, ss, next, e, l, h, w, at, t, sz, rel.of(vs, i, p, c, two, me, kn), of, sh, fresh.own(i, p, c, two, e, v0, S.Bytes(id), q, s1, fq, pg1, le, named.own(v, two, id, sz)),
+    Eb0.new(n, ms, i, p, c, mm, shown, xs, ys, ss, next, us, v0, two, me, e, m, q, s1, hc, me.of(us, i, p, c, two, me, kz), nz, named.room(vs, l, h, r), piece.of(us, i, p, c, two, me, kz), link(v, two, id, G.At.made(), m, sz, {==}, hd), lt, link(v, two, id, G.At.epoch(), e, sz, {==}, hep), named.blank(n, v, next, two, id, sz, bk), fq, pg1, le, fine, named.words(mm, n, ms, v, two, id, sz, wo), g))
