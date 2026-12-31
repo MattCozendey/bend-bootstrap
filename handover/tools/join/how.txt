@@ -1,0 +1,7 @@
+The whole book is too large for the front end (4 GB). To judge a tree in parts, from the root of a checkout:
+  bun handover/tools/join/missing.ts        imports of files that do not exist
+  bun handover/tools/join/refs.ts           ALIAS.name where the file has no such name (the cause of "an application past its head's known type")
+  bun handover/tools/join/split.ts 3        writes src/root_1.bend .. src/root_3.bend, which together reach each file of src/main.bend, in its order. Never commit them
+  for each: UNCHECKED=1 bun tools/compile.ts src/root_1.bend .cache/r1.bendtt
+            FRESH=1 THREADS=2 bun src/Solver/scripts/host.ts bin/solver.wasm .cache/r1.bendtt .cache/r1.bytes .cache/r1.log
+A part of up to about 63 MB of source passes in 4 GB. When all parts find all their defs, each def of the tree is found.
