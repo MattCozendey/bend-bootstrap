@@ -3,3 +3,6 @@ OWNER, 31 December 2026
 - Slower programs are accepted up to 10% against main for each program (it was 2%). So keep +4.2, share +3.8, bitonic +3.6 pass, and the trial wip/stop-slices is not needed.
 - The PR branch claude/pensive-turing-ksfraf may be pushed once our solver finds every definition of the whole book.
 - Our own solver checks and searches. Lean, the verdict and making proofs cheap for the kernel come last.
+- Everything stays in this one PR, the proof for many lanes too. Do not propose a split again.
+- No review sweep for this PR. The review is: all proofs check, and the GPU tests run on the owner's machine.
+- Order of the end: our solver finds the whole book, push to the PR branch, then Lean (cheap proofs, final binaries, frozen list), and then the owner runs the GPU tests, on the final binaries.
