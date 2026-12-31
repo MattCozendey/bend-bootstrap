@@ -210,11 +210,11 @@ NAMES IN A PROGRAM FOR LANES, on wip/lanesbase 3fad10b31. Our solver, small book
   lane_named_both     297   a home with its new blocks has such names
   lane_named_sel      926   the selection of a home with its new blocks gives what the builder links; a new block is never Array.new
   lane_named_ok       740   are_ok of all blocks, with the premise Fits: the new blocks fit
-  lane_named_bridge  2015   With(q): q with its new blocks. fine: Fix.fine(With(q)). module: N.Loaded(q) gives Module(With(q)). Premises: Ss.Fix.fine(q) and Asked(q)
-  lane_named_real           the premises on one home
-  Asked(q) IS NOT IN THE STATE YET: (1) Fits: no test of the compiler asks it (handover/new_room.bend; asked of stop). (2) Fews: less than 2^20 blocks in a home; Blocks.are_low allows 2^20 exactly.
-  Module is empty for a real lane until is_valid allows the registers 12 to 23 (workroom).
-  OPEN: lanesflow's files take Ss.Fix.fine by name.
+  lane_named_bridge  2082   With(q): q with its new blocks. fine: Fix.fine(With(q)). module: N.Loaded(q) gives Module(With(q)). Premise: Ss.Fix.fine(q), and nothing more
+  lane_named_real    1072   the premise on one home
+  Asked(q) IS GONE (merge of wip/stop 20549f2bd): Blocks.hoists gives new blocks only to a home with less than 2^20 blocks, and only when they fit. A home without the table is as before.
+  The same change broke table.inv of hoist_table and few of hoist_act; both repaired (hoist_push 1349, hoist_run 1412).
+  NOT OF MINE, refused before the merge too: op.has of src/Compiler/Build/proofs/walk_sel.bend (seen in the small book of lanes_front). both_act, both_enter, both_find, both_spec give no book: they name defs of hoist_spec that are gone; nothing imports them for a proof of the lanes but both_find (its other defs are used).
 WAY.ENTERS (Decide.law), mine; lanesboard has nothing of it. On wip/lanesboard 6189a7f29. All 0 refused, 0 unknown, small books.
   The code, all of it:
     Machine/proofs/enter_ends   956   behind Enter, Work.start gives Run 1 and nothing else

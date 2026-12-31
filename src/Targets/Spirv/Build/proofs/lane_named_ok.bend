@@ -36,6 +36,10 @@ def News(ps: Pts()) -> Pts():
     case Con{Fs.Part{h, +bs}, rest}:
       Con{Fs.Part{h, Se.Both(bs, Gb.Blocks.hoists(bs))}, News(rest)}
 
+# what is asked of the program without new blocks
+def Good(+st: Bs(), +ps: Pts()) -> Data:
+  K.P2(F.Named(st, ps), F.T(Fs.Blocks.are_ok(List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps)), Fs.Prog.blocks(Fs.Prog{st, ps}))))
+
 def Old(+st: Bs(), +ps: Pts()) -> Bs():
   Fs.Prog.blocks(Fs.Prog{st, ps})
 
@@ -119,7 +123,7 @@ def parts.keep(ps: Pts(), +f: Nt.Fn, +x: Fl.Block, +n: F.T(Fs.Parts.are_named(ps
       or.keep(Fl.Block.find(bs, f), Fl.Block.find(bs, f), Fl.Block.find(rs, f), Fl.Block.find(On.On(ns, qs), f), x, {==}, (%F.block.app(bs, rs, f) : {_ == Some{x} : May()}; e),
         +e2 => part.keep(bs, ns, rs, qs, h, f, x, Lb.news.ofs(bs, t, h, 0n, Fo.named.of(h, bs, rest, n), Fo.named.rt(h, bs, rest, n)), rest.apart(rest, h, Fo.named.rest(h, bs, rest, n), Fo.named.no(h, bs, rest, n)), e2, parts.keep(rest, f, x, Fo.named.rest(h, bs, rest, n), e2)))
 
-def keep(+st: Bs(), +ps: Pts(), +f: Nt.Fn, +x: Fl.Block, g: Se.Good(st, ps), +e: {Fl.Block.find(Old(st, ps), f) == Some{x} : May()}) -> {Fl.Block.find(All(st, ps), f) == Some{x} : May()}:
+def keep(+st: Bs(), +ps: Pts(), +f: Nt.Fn, +x: Fl.Block, g: Good(st, ps), +e: {Fl.Block.find(Old(st, ps), f) == Some{x} : May()}) -> {Fl.Block.find(All(st, ps), f) == Some{x} : May()}:
   ((_, +n), _) = g
   +pre = Fo.Pre(st)
   %Fo.pre.eq(st, News(ps)) : {Fl.Block.find(_, f) == Some{x} : May()}
@@ -130,7 +134,7 @@ def keep(+st: Bs(), +ps: Pts(), +f: Nt.Fn, +x: Fl.Block, g: Se.Good(st, ps), +e:
 # The jumps of the old blocks
 # ---------------------------
 
-def take.if(m: May(), +f: Nt.Fn, +n: Nat, +st: Bs(), +ps: Pts(), +g: Se.Good(st, ps), +e: {Fl.Block.find(Old(st, ps), f) == m : May()}, +j: F.T(Fs.Block.takes(Fl.Block.find(Old(st, ps), f), n))) -> F.T(Fs.Block.takes(Fl.Block.find(All(st, ps), f), n)):
+def take.if(m: May(), +f: Nt.Fn, +n: Nat, +st: Bs(), +ps: Pts(), +g: Good(st, ps), +e: {Fl.Block.find(Old(st, ps), f) == m : May()}, +j: F.T(Fs.Block.takes(Fl.Block.find(Old(st, ps), f), n))) -> F.T(Fs.Block.takes(Fl.Block.find(All(st, ps), f), n)):
   match m:
     case None{}:
       K.ff(F.T(Fs.Block.takes(Fl.Block.find(All(st, ps), f), n)), (%e : F.T(Fs.Block.takes(_, n)); j))
@@ -138,7 +142,7 @@ def take.if(m: May(), +f: Nt.Fn, +n: Nat, +st: Bs(), +ps: Pts(), +g: Se.Good(st,
       %Equal.sym(May(), Fl.Block.find(All(st, ps), f), Some{x}, keep(st, ps, f, x, g, e)) : F.T(Fs.Block.takes(_, n))
       (%e : F.T(Fs.Block.takes(_, n)); j)
 
-def code.keep(c: Fl.Code, +st: Bs(), +ps: Pts(), +g: Se.Good(st, ps), +j: F.T(Fs.Code.jumps(c, Old(st, ps)))) -> F.T(Fs.Code.jumps(c, All(st, ps))):
+def code.keep(c: Fl.Code, +st: Bs(), +ps: Pts(), +g: Good(st, ps), +j: F.T(Fs.Code.jumps(c, Old(st, ps)))) -> F.T(Fs.Code.jumps(c, All(st, ps))):
   match c:
     case Fl.Code.op{+x0, +x1}:
       code.keep(x1, st, ps, g, j)
@@ -189,14 +193,14 @@ def code.keep(c: Fl.Code, +st: Bs(), +ps: Pts(), +g: Se.Good(st, ps), +j: F.T(Fs
     case Fl.Code.stuck{}:
       {==}
 
-def block.keep(b: Fl.Block, +st: Bs(), +ps: Pts(), +g: Se.Good(st, ps), +j: F.T(Fs.Block.is_ok(b, Old(st, ps)))) -> F.T(Fs.Block.is_ok(b, All(st, ps))):
+def block.keep(b: Fl.Block, +st: Bs(), +ps: Pts(), +g: Good(st, ps), +j: F.T(Fs.Block.is_ok(b, Old(st, ps)))) -> F.T(Fs.Block.is_ok(b, All(st, ps))):
   match b:
     case Fl.Block{+f, +w, +n, +c}:
       +b0 = {Fl.Block{f, w, n, c} : Fl.Block}
       +a = Fl.Block.fits(b0, Fs.Room.most())
       K.and.i(a, Fs.Code.jumps(c, All(st, ps)), K.and.l(a, Fs.Code.jumps(c, Old(st, ps)), j), code.keep(c, st, ps, g, K.and.r(a, Fs.Code.jumps(c, Old(st, ps)), j)))
 
-def blocks.keep(bs: Bs(), +st: Bs(), +ps: Pts(), +g: Se.Good(st, ps), +j: F.T(Fs.Blocks.are_ok(bs, Old(st, ps)))) -> F.T(Fs.Blocks.are_ok(bs, All(st, ps))):
+def blocks.keep(bs: Bs(), +st: Bs(), +ps: Pts(), +g: Good(st, ps), +j: F.T(Fs.Blocks.are_ok(bs, Old(st, ps)))) -> F.T(Fs.Blocks.are_ok(bs, All(st, ps))):
   match bs:
     case Nil{}:
       {==}
@@ -273,7 +277,7 @@ def entry.no(y: Gb.Hoist, +f: Nt.Fn, +n: Nat, +st: Bs(), +ps: Pts(), +bs: Bs(), 
       +fb = {lies.name(bs, h, st, ps, f, b, w, (%en : {Fl.Block.find(bs, _) == Some{b} : May()}; eb)) : {Fl.Block.find(Old(st, ps), f) == Some{b} : May()}}
       K.ff(Empty, Equal.trans(Bool, False{}, Fs.Block.takes(Some{b}, n), True{}, Equal.sym(Bool, Fs.Block.takes(Some{b}, n), False{}, Frame.not(b, n, Gb.Hoist{f0, g, as}, es)), (%fb : F.T(Fs.Block.takes(_, n)); j)))
 
-def jump.if(m: Maybe<&2, Gb.Hoist>, +f: Nt.Fn, +as: List<&2, Fl.Atom>, +t: Gb.Hoists(), +st: Bs(), +ps: Pts(), +g: Se.Good(st, ps), +bs: Bs(), +h: Nt.Home, +w: Lies(bs, h, st, ps), +et: {Gb.Blocks.hoists(bs) == t : Gb.Hoists()}, +e: {Gb.Hoists.get(t, f) == m : Maybe<&2, Gb.Hoist>}, +j: F.T(Fs.Block.takes(Fl.Block.find(Old(st, ps), f), List.length(&2, Fl.Atom, as)))) -> F.T(Fs.Code.jumps(Gb.Hoist.jump(m, f, as), All(st, ps))):
+def jump.if(m: Maybe<&2, Gb.Hoist>, +f: Nt.Fn, +as: List<&2, Fl.Atom>, +t: Gb.Hoists(), +st: Bs(), +ps: Pts(), +g: Good(st, ps), +bs: Bs(), +h: Nt.Home, +w: Lies(bs, h, st, ps), +et: {Gb.Blocks.hoists(bs) == t : Gb.Hoists()}, +e: {Gb.Hoists.get(t, f) == m : Maybe<&2, Gb.Hoist>}, +j: F.T(Fs.Block.takes(Fl.Block.find(Old(st, ps), f), List.length(&2, Fl.Atom, as)))) -> F.T(Fs.Code.jumps(Gb.Hoist.jump(m, f, as), All(st, ps))):
   match m:
     case None{}:
       take.if(Fl.Block.find(Old(st, ps), f), f, List.length(&2, Fl.Atom, as), st, ps, g, {==}, j)
@@ -287,7 +291,7 @@ def push.ok(m: Maybe<&2, Gb.Hoist>, +f: Nt.Fn, +as: List<&2, Fl.Atom>, +c: Fl.Co
     case Some{Gb.Hoist{_, _, _}}:
       j
 
-def code.hoist(c: Fl.Code, +t: Gb.Hoists(), +st: Bs(), +ps: Pts(), +g: Se.Good(st, ps), +bs: Bs(), +h: Nt.Home, +w: Lies(bs, h, st, ps), +et: {Gb.Blocks.hoists(bs) == t : Gb.Hoists()}, +j: F.T(Fs.Code.jumps(c, Old(st, ps)))) -> F.T(Fs.Code.jumps(Gb.Code.hoist(c, t), All(st, ps))):
+def code.hoist(c: Fl.Code, +t: Gb.Hoists(), +st: Bs(), +ps: Pts(), +g: Good(st, ps), +bs: Bs(), +h: Nt.Home, +w: Lies(bs, h, st, ps), +et: {Gb.Blocks.hoists(bs) == t : Gb.Hoists()}, +j: F.T(Fs.Code.jumps(c, Old(st, ps)))) -> F.T(Fs.Code.jumps(Gb.Code.hoist(c, t), All(st, ps))):
   match c:
     case Fl.Code.op{+x0, +x1}:
       code.hoist(x1, t, st, ps, g, bs, h, w, et, j)
@@ -420,7 +424,7 @@ def Fits(ps: Pts()) -> Data:
     case Con{Fs.Part{_, +bs}, rest}:
       K.P2(F.T(Fit(Gb.Blocks.early(bs, Gb.Blocks.hoists(bs)))), Fits(rest))
 
-def block.new(b: Fl.Block, +t: Gb.Hoists(), +st: Bs(), +ps: Pts(), +g: Se.Good(st, ps), +bs: Bs(), +h: Nt.Home, +w: Lies(bs, h, st, ps), +et: {Gb.Blocks.hoists(bs) == t : Gb.Hoists()}, +j: F.T(Fs.Block.is_ok(b, Old(st, ps)))) -> F.T(Fs.Block.jumps(Gb.Block.hoist(b, t), All(st, ps))):
+def block.new(b: Fl.Block, +t: Gb.Hoists(), +st: Bs(), +ps: Pts(), +g: Good(st, ps), +bs: Bs(), +h: Nt.Home, +w: Lies(bs, h, st, ps), +et: {Gb.Blocks.hoists(bs) == t : Gb.Hoists()}, +j: F.T(Fs.Block.is_ok(b, Old(st, ps)))) -> F.T(Fs.Block.jumps(Gb.Block.hoist(b, t), All(st, ps))):
   match b:
     case Fl.Block{+f, +v, +n, +c}:
       +m = Gb.Hoists.get(t, f)
@@ -439,7 +443,7 @@ def add.ok(e: Gb.Early, +b: Fl.Block, +t: Gb.Hoists(), +r: Bs(), +all: Bs(), +j:
     case Gb.Early.block{}:
       more(Gb.Block.hoist(b, t), r, all, j, f, k)
 
-def news.ok(cs: Bs(), +t: Gb.Hoists(), +st: Bs(), +ps: Pts(), +g: Se.Good(st, ps), +bs: Bs(), +h: Nt.Home, +w: Lies(bs, h, st, ps), +et: {Gb.Blocks.hoists(bs) == t : Gb.Hoists()}, +j: F.T(Fs.Blocks.are_ok(cs, Old(st, ps))), +f: F.T(Fit(Gb.Blocks.early(cs, t)))) -> F.T(Fs.Blocks.are_ok(Gb.Blocks.early(cs, t), All(st, ps))):
+def news.ok(cs: Bs(), +t: Gb.Hoists(), +st: Bs(), +ps: Pts(), +g: Good(st, ps), +bs: Bs(), +h: Nt.Home, +w: Lies(bs, h, st, ps), +et: {Gb.Blocks.hoists(bs) == t : Gb.Hoists()}, +j: F.T(Fs.Blocks.are_ok(cs, Old(st, ps))), +f: F.T(Fit(Gb.Blocks.early(cs, t)))) -> F.T(Fs.Blocks.are_ok(Gb.Blocks.early(cs, t), All(st, ps))):
   match cs:
     case Nil{}:
       {==}
@@ -476,7 +480,7 @@ def ok.r(xs: Bs(), +ys: Bs(), +all: Bs(), +a: F.T(Fs.Blocks.are_ok(On.On(xs, ys)
     case Con{+x, +rest}:
       ok.r(rest, ys, all, K.and.r(Fs.Block.is_ok(x, all), Fs.Blocks.are_ok(On.On(rest, ys), all), a))
 
-def parts.ok(qs: Pts(), +pre: Bs(), +st: Bs(), +ps: Pts(), +g: Se.Good(st, ps), +n: F.T(Fs.Parts.are_named(qs)), fr: Fo.Free(pre, qs), +eq: {Old(st, ps) == On.On(pre, Fs.Parts.blocks(qs)) : Bs()}, +j: F.T(Fs.Blocks.are_ok(Fs.Parts.blocks(qs), Old(st, ps))), f: Fits(qs)) -> F.T(Fs.Blocks.are_ok(Fs.Parts.blocks(News(qs)), All(st, ps))):
+def parts.ok(qs: Pts(), +pre: Bs(), +st: Bs(), +ps: Pts(), +g: Good(st, ps), +n: F.T(Fs.Parts.are_named(qs)), fr: Fo.Free(pre, qs), +eq: {Old(st, ps) == On.On(pre, Fs.Parts.blocks(qs)) : Bs()}, +j: F.T(Fs.Blocks.are_ok(Fs.Parts.blocks(qs), Old(st, ps))), f: Fits(qs)) -> F.T(Fs.Blocks.are_ok(Fs.Parts.blocks(News(qs)), All(st, ps))):
   match qs fr f:
     case Nil{} _ _:
       {==}
@@ -491,8 +495,8 @@ def parts.ok(qs: Pts(), +pre: Bs(), +st: Bs(), +ps: Pts(), +g: Se.Good(st, ps), 
           Equal.trans(Bs(), Old(st, ps), On.On(pre, On.On(bs, rs)), On.On(On.On(pre, bs), rs), eq, Equal.sym(Bs(), On.On(On.On(pre, bs), rs), On.On(pre, On.On(bs, rs)), K.app.assoc(Fl.Block, pre, bs, rs))), ok.r(bs, rs, Old(st, ps), j), f2))
 
 # LEMMA
-def ok(+st: Bs(), +ps: Pts(), +g: Se.Good(st, ps), f: Fits(ps)) -> F.T(Fs.Blocks.are_ok(List.append(&2, Fl.Block, st, Fs.Parts.blocks(News(ps))), All(st, ps))):
-  ((+a, +n), (_, +j)) = g
+def ok(+st: Bs(), +ps: Pts(), +g: Good(st, ps), f: Fits(ps)) -> F.T(Fs.Blocks.are_ok(List.append(&2, Fl.Block, st, Fs.Parts.blocks(News(ps))), All(st, ps))):
+  ((+a, +n), +j) = g
   +bs = Fs.Parts.blocks(ps)
   ok.app(st, Fs.Parts.blocks(News(ps)), All(st, ps), blocks.keep(st, st, ps, g, ok.l(st, bs, Old(st, ps), j)),
     parts.ok(ps, Fo.Pre(st), st, ps, g, n, Fo.pre.free(ps, st, a, n), Equal.sym(Bs(), On.On(Fo.Pre(st), bs), Old(st, ps), Fo.pre.eq(st, ps)), ok.r(st, bs, Old(st, ps), j), f))

@@ -334,12 +334,16 @@ def alike(b: Fl.Block, +bs: Bs(), +t: Gb.Hoists(), +h: Nt.Home, +u: Nat, +v: Nat
 def May() -> Data:
   Maybe<&2, Fl.Block>
 
-def Fews(ps: List<&2, Fs.Part>) -> Data:
+# if g is the home h, it has so few
+def Near(+bs: Bs(), +g: Nt.Home, +h: Nt.Home) -> Data:
+  Gc.Alt({Nt.Home.is_eq(h, g) == False{} : Bool}, Few(bs))
+
+def Nears(ps: List<&2, Fs.Part>, +h: Nt.Home) -> Data:
   match ps:
     case Nil{}:
       Unit
-    case Con{Fs.Part{_, +bs}, rest}:
-      K.P2(Few(bs), Fews(rest))
+    case Con{Fs.Part{+g, +bs}, rest}:
+      K.P2(Near(bs, g, h), Nears(rest, h))
 
 def New(+h: Nt.Home, +i: Nat) -> Nt.Fn:
   Nt.Home.fn(h, Nat.add(Bf.Big(), i))
@@ -347,18 +351,20 @@ def New(+h: Nt.Home, +i: Nat) -> Nt.Fn:
 def few.le(+m: Nat, +l: Gc.Le(1n+m, Bf.Big())) -> Gc.Le(Nat.add(0n, m), Bf.Big()):
   K.lt.weak(m, Bf.Big(), K.le.lt(m, Bf.Big(), l))
 
-def part.if(q: Bool, +bs: Bs(), +g: Nt.Home, +h: Nt.Home, +i: Nat, +o: F.T(Fs.Blocks.are_of(bs, g, 0n)), +l: Few(bs), +e: {Nt.Home.is_eq(h, g) == q : Bool}) -> {Fl.Block.find(bs, New(h, i)) == None{} : May()}:
-  match q:
-    case True{}:
-      He.big.none(bs, h, 0n, Bf.Big(), i, (%Equal.sym(Nt.Home, h, g, Sam.home.eq(h, g, e)) : F.T(Fs.Blocks.are_of(bs, _, 0n)); o), few.le(List.length(&2, Fl.Block, bs), l))
-    case False{}:
+def part.if(q: Bool, +bs: Bs(), +g: Nt.Home, +h: Nt.Home, +i: Nat, +o: F.T(Fs.Blocks.are_of(bs, g, 0n)), l: Near(bs, g, h), +e: {Nt.Home.is_eq(h, g) == q : Bool}) -> {Fl.Block.find(bs, New(h, i)) == None{} : May()}:
+  match q l:
+    case True{} Inl{+n}:
+      K.ft({Fl.Block.find(bs, New(h, i)) == None{} : May()}, Equal.trans(Bool, True{}, Nt.Home.is_eq(h, g), False{}, Equal.sym(Bool, Nt.Home.is_eq(h, g), True{}, e), n))
+    case True{} Inr{+l0}:
+      He.big.none(bs, h, 0n, Bf.Big(), i, (%Equal.sym(Nt.Home, h, g, Sam.home.eq(h, g, e)) : F.T(Fs.Blocks.are_of(bs, _, 0n)); o), few.le(List.length(&2, Fl.Block, bs), l0))
+    case False{} _:
       Fo.find.none(bs, h, Nat.add(Bf.Big(), i), Fo.apart.of(bs, g, 0n, o, h, (%Equal.sym(Bool, Nt.Home.is_eq(h, g), False{}, e) : F.T(Bool.not(_)); {==})))
 
 def app.none(+xs: Bs(), +ys: Bs(), +f: Nt.Fn, +a: {Fl.Block.find(xs, f) == None{} : May()}, +b: {Fl.Block.find(ys, f) == None{} : May()}) -> {Fl.Block.find(List.append(&2, Fl.Block, xs, ys), f) == None{} : May()}:
   Equal.trans(May(), Fl.Block.find(List.append(&2, Fl.Block, xs, ys), f), Maybe.or(&2, Fl.Block, Fl.Block.find(xs, f), Fl.Block.find(ys, f)), None{}, F.block.app(xs, ys, f),
     Equal.trans(May(), Maybe.or(&2, Fl.Block, Fl.Block.find(xs, f), Fl.Block.find(ys, f)), Fl.Block.find(ys, f), None{}, Fo.or.none(Fl.Block, Fl.Block.find(xs, f), Fl.Block.find(ys, f), a), b))
 
-def parts.none(ps: List<&2, Fs.Part>, +h: Nt.Home, +i: Nat, +n: F.T(Fs.Parts.are_named(ps)), l: Fews(ps)) -> {Fl.Block.find(Fs.Parts.blocks(ps), New(h, i)) == None{} : May()}:
+def parts.none(ps: List<&2, Fs.Part>, +h: Nt.Home, +i: Nat, +n: F.T(Fs.Parts.are_named(ps)), l: Nears(ps, h)) -> {Fl.Block.find(Fs.Parts.blocks(ps), New(h, i)) == None{} : May()}:
   match ps l:
     case Nil{} _:
       {==}
@@ -366,10 +372,11 @@ def parts.none(ps: List<&2, Fs.Part>, +h: Nt.Home, +i: Nat, +n: F.T(Fs.Parts.are
       app.none(bs, Fs.Parts.blocks(rest), New(h, i), part.if(Nt.Home.is_eq(h, g), bs, g, h, i, Fo.named.of(g, bs, rest, n), a, {==}), parts.none(rest, h, i, Fo.named.rest(g, bs, rest, n), b))
 
 # what is asked of the program without new blocks
-def Good(+st: Bs(), +ps: List<&2, Fs.Part>) -> Data:
-  K.P2(F.Named(st, ps), K.P2(Fews(ps), F.T(Fs.Blocks.are_ok(List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps)), Fs.Prog.blocks(Fs.Prog{st, ps})))))
+# and of the home whose new blocks are looked at
+def Good(+st: Bs(), +ps: List<&2, Fs.Part>, +h: Nt.Home) -> Data:
+  K.P2(F.Named(st, ps), K.P2(Nears(ps, h), F.T(Fs.Blocks.are_ok(List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps)), Fs.Prog.blocks(Fs.Prog{st, ps})))))
 
-def prog.none(+st: Bs(), +ps: List<&2, Fs.Part>, +h: Nt.Home, +i: Nat, +r: Lb.Own(h), g: Good(st, ps)) -> {Fl.Block.find(Fs.Prog.blocks(Fs.Prog{st, ps}), New(h, i)) == None{} : May()}:
+def prog.none(+st: Bs(), +ps: List<&2, Fs.Part>, +h: Nt.Home, +i: Nat, +r: Lb.Own(h), g: Good(st, ps, h)) -> {Fl.Block.find(Fs.Prog.blocks(Fs.Prog{st, ps}), New(h, i)) == None{} : May()}:
   ((+a, +n), (l, _)) = g
   %Fo.pre.eq(st, ps) : {Fl.Block.find(_, New(h, i)) == None{} : May()}
   app.none(Fo.Pre(st), Fs.Parts.blocks(ps), New(h, i), Fo.find.none(Fo.Pre(st), h, Nat.add(Bf.Big(), i), Fo.apart.app(F.Prog.rt(), st, h, Fo.rt.apart(h, r), Fo.apart.of(st, Nt.Home.rt{}, Fs.Prog.start(), a, h, r))), parts.none(ps, h, i, n, l))
@@ -450,13 +457,13 @@ def add.plain(e: Gb.Early, +x: Fl.Block, +t: Gb.Hoists(), +ns: Bs(), +h: Nt.Home
       %Equal.sym(Nt.Fun, Fun(h, all, Gb.Block.hoist(x, t)), Sl.Block.fun(Gb.Block.hoist(x, t)), a) : {Con{_, Sl.Funs.walk(ns, h, all)} == Con{Sl.Block.fun(Gb.Block.hoist(x, t)), Sl.Blocks.each(ns)} : List<&2, Nt.Fun>}
       Equal.cong(List<&2, Nt.Fun>, List<&2, Nt.Fun>, z => Con{Sl.Block.fun(Gb.Block.hoist(x, t)), z}, Sl.Funs.walk(ns, h, all), Sl.Blocks.each(ns), k)
 
-def new.none(+x: Fl.Block, +i: Nat, +bs: Bs(), +t: Gb.Hoists(), +h: Nt.Home, +u: Nat, +v: Nat, +st: Bs(), +ps: List<&2, Fs.Part>, +o: F.T(Fs.Blocks.are_of(bs, h, 0n)), +r: Lb.Own(h), +l: Few(bs), +g: Good(st, ps), +ok: F.T(Fs.Blocks.are_ok(bs, Fs.Prog.blocks(Fs.Prog{st, ps}))),
+def new.none(+x: Fl.Block, +i: Nat, +bs: Bs(), +t: Gb.Hoists(), +h: Nt.Home, +u: Nat, +v: Nat, +st: Bs(), +ps: List<&2, Fs.Part>, +o: F.T(Fs.Blocks.are_of(bs, h, 0n)), +r: Lb.Own(h), +l: Few(bs), +g: Good(st, ps, h), +ok: F.T(Fs.Blocks.are_ok(bs, Fs.Prog.blocks(Fs.Prog{st, ps}))),
   +a: F.T(Fl.Block.is_at(x, Nt.Home.fn(h, i)))) -> {Sl.Walk.is(Sl.Walk.new{u, v}, h, On.On(bs, Gb.Blocks.early(bs, t)), Gb.Block.hoist(x, t)) == False{} : Bool}:
   +b = Gb.Block.hoist(x, t)
   Equal.trans(Bool, Sl.Walk.is(Sl.Walk.new{u, v}, h, On.On(bs, Gb.Blocks.early(bs, t)), b), Sl.Walk.is(Sl.Walk.new{u, v}, h, bs, b), False{}, alike(b, bs, t, h, u, v, o, r, l),
     new.if(Sl.Walk.is(Sl.Walk.new{u, v}, h, bs, b), bs, Fs.Prog.blocks(Fs.Prog{st, ps}), h, i, b, u, v, ok, Lb.new.at(x, t, h, i, a, r), prog.none(st, ps, h, i, r, g), {==}))
 
-def news(cs: Bs(), +i: Nat, +bs: Bs(), +t: Gb.Hoists(), +h: Nt.Home, +st: Bs(), +ps: List<&2, Fs.Part>, +c: F.T(Fs.Blocks.are_of(cs, h, i)), +o: F.T(Fs.Blocks.are_of(bs, h, 0n)), +r: Lb.Own(h), +l: Few(bs), +g: Good(st, ps), +ok: F.T(Fs.Blocks.are_ok(bs, Fs.Prog.blocks(Fs.Prog{st, ps})))) ->
+def news(cs: Bs(), +i: Nat, +bs: Bs(), +t: Gb.Hoists(), +h: Nt.Home, +st: Bs(), +ps: List<&2, Fs.Part>, +c: F.T(Fs.Blocks.are_of(cs, h, i)), +o: F.T(Fs.Blocks.are_of(bs, h, 0n)), +r: Lb.Own(h), +l: Few(bs), +g: Good(st, ps, h), +ok: F.T(Fs.Blocks.are_ok(bs, Fs.Prog.blocks(Fs.Prog{st, ps})))) ->
   {Sl.Funs.walk(Gb.Blocks.early(cs, t), h, On.On(bs, Gb.Blocks.early(bs, t))) == Sl.Blocks.each(Gb.Blocks.early(cs, t)) : List<&2, Nt.Fun>}:
   match cs:
     case Nil{}:
@@ -530,7 +537,7 @@ def open.one(b: Fl.Block) -> {Sl.Blocks.are_open([b]) == False{} : Bool}:
       one.name(f, n, w, d)
 
 # the walk over all of them
-def walked(+bs: Bs(), +t: Gb.Hoists(), +h: Nt.Home, +st: Bs(), +ps: List<&2, Fs.Part>, +o: F.T(Fs.Blocks.are_of(bs, h, 0n)), +r: Lb.Own(h), +l: Few(bs), +g: Good(st, ps), +ok: F.T(Fs.Blocks.are_ok(bs, Fs.Prog.blocks(Fs.Prog{st, ps})))) ->
+def walked(+bs: Bs(), +t: Gb.Hoists(), +h: Nt.Home, +st: Bs(), +ps: List<&2, Fs.Part>, +o: F.T(Fs.Blocks.are_of(bs, h, 0n)), +r: Lb.Own(h), +l: Few(bs), +g: Good(st, ps, h), +ok: F.T(Fs.Blocks.are_ok(bs, Fs.Prog.blocks(Fs.Prog{st, ps})))) ->
   {Sl.Funs.walk(Both(bs, t), h, Both(bs, t)) == List.append(&2, Nt.Fun, Sl.Funs.walk(bs, h, bs), Sl.Blocks.each(Gb.Blocks.early(bs, t))) : List<&2, Nt.Fun>}:
   +ns = Gb.Blocks.early(bs, t)
   +all = Both(bs, t)
@@ -601,7 +608,7 @@ def alike.if(q: Bool, +bs: Bs(), +ns: Bs(), +h: Nt.Home, +e: {Sl.Blocks.home(On.
       each.app(bs, ns)
 
 # LEMMA
-def home(bs: Bs(), +t: Gb.Hoists(), +h: Nt.Home, +st: Bs(), +ps: List<&2, Fs.Part>, +o: F.T(Fs.Blocks.are_of(bs, h, 0n)), +r: Lb.Own(h), +l: Few(bs), +g: Good(st, ps), +ok: F.T(Fs.Blocks.are_ok(bs, Fs.Prog.blocks(Fs.Prog{st, ps})))) ->
+def home(bs: Bs(), +t: Gb.Hoists(), +h: Nt.Home, +st: Bs(), +ps: List<&2, Fs.Part>, +o: F.T(Fs.Blocks.are_of(bs, h, 0n)), +r: Lb.Own(h), +l: Few(bs), +g: Good(st, ps, h), +ok: F.T(Fs.Blocks.are_ok(bs, Fs.Prog.blocks(Fs.Prog{st, ps})))) ->
   {Sl.Blocks.sel(Both(bs, t)) == List.append(&2, Nt.Fun, Sl.Blocks.sel(bs), Sl.Blocks.each(Gb.Blocks.early(bs, t))) : List<&2, Nt.Fun>}:
   match bs:
     case Nil{}:

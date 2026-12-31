@@ -79,8 +79,5 @@ def old.ok() -> Ss.T(Fs.Blocks.are_ok(List.append(&2, Fl.Block, Start(), Fs.Part
 def old.fine() -> Ss.Fix.fine(Q()):
   (layout.of(La.layout()), (({==}, {==}), old.ok()))
 
-def asked() -> Br.Asked(Q()):
-  (({==}, Unit{}), ({==}, Unit{}))
-
 def with.fine() -> Ld.Fix.fine(Br.With(Q())):
-  Br.fine(Q(), old.fine(), asked())
+  Br.fine(Q(), old.fine())
