@@ -71,7 +71,7 @@ def own.to(-l: L.Link, -d: I.Items(), w: L.Who, -u: Ro.Talk, h: Own(l, d, w, u))
     case L.Who.out{}:
       h
 
-# another side: a role that lives waits as its talk says
+# another side: a role that lives waits as its talk says. The outside never ends
 def Seat(+l: L.Link, -d: I.Items(), v: L.Who, -u: Ro.Talk) -> Data:
   match v:
     case L.Who.one{}:
@@ -79,7 +79,7 @@ def Seat(+l: L.Link, -d: I.Items(), v: L.Who, -u: Ro.Talk) -> Data:
     case L.Who.two{}:
       Sk.Rl(l, d, L.Who.two{}, u)
     case L.Who.out{}:
-      Me.Talks(l, d, u)
+      K.P2(Me.Talks(l, d, u), R.Awake(l, L.Who.out{}))
 
 def talk(p: P, v: L.Who) -> Ro.Talk:
   match p v:
@@ -157,6 +157,30 @@ def Bonds(+p: P, +l: L.Link, +z: Z, -u: Ro.Talk) -> Type:
 # After a step of w
 # -----------------
 
+def idle.of(s: L.Side) -> {L.Side.is_idle(s) == (Bool.not(L.Side.runs(s)) && Bool.not(L.Side.is_dead(s))) : Bool}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, False{}, False{}}:
+      {==}
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, False{}, True{}}:
+      {==}
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, True{}, False{}}:
+      {==}
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, True{}, True{}}:
+      {==}
+
+# the same flags
+def awake.eq(+l: L.Link, +m: L.Link, +v: L.Who, er: {I.s.runs(m, v) == I.s.runs(l, v) : Bool}, ed: {I.s.dead(m, v) == I.s.dead(l, v) : Bool}, h: R.Awake(l, v)) -> R.Awake(m, v):
+  %Equal.sym(Bool, L.Side.is_idle(L.Link.side(m, v)), Bool.not(I.s.runs(m, v)) && Bool.not(I.s.dead(m, v)), idle.of(L.Link.side(m, v))) : So(_)
+  %Equal.sym(Bool, I.s.runs(m, v), I.s.runs(l, v), er) : So(Bool.not(_) && Bool.not(I.s.dead(m, v)))
+  %Equal.sym(Bool, I.s.dead(m, v), I.s.dead(l, v), ed) : So(Bool.not(I.s.runs(l, v)) && Bool.not(_))
+  %idle.of(L.Link.side(l, v)) : So(_)
+  h
+
+def out.pair(+l: L.Link, +m: L.Link, +d: I.Items(), +w: L.Who, +u: Ro.Talk, +e: {L.Who.is_same(w, L.Who.out{}) == False{} : Bool}, +q: R.Quiet(l, m, w), +o: Ta.Others(d, l, m, w), h: K.P2(Me.Talks(l, d, u), R.Awake(l, L.Who.out{}))) -> K.P2(Me.Talks(m, d, u), R.Awake(m, L.Who.out{})):
+  match h:
+    case Tuple{+a, b}:
+      Tuple{Rk.out(l, m, d, w, u, e, o, a), awake.eq(l, m, L.Who.out{}, Rk.runs.eq(l, m, w, L.Who.out{}, e, q), Rk.dead.eq(l, m, w, L.Who.out{}, e, q), b)}
+
 def seat.at(v: L.Who, +l: L.Link, +m: L.Link, +d: I.Items(), +g: I.Ranks(), +w: L.Who, +u: Ro.Talk, +e: {L.Who.is_same(w, v) == False{} : Bool}, +q: R.Quiet(l, m, w), +o: Ta.Others(d, l, m, w), +old: W.Spots(y => I.Local(m, d, g, I.X.none(), y)), h: Seat(l, d, v, u)) -> Seat(m, d, v, u):
   match v:
     case L.Who.one{}:
@@ -164,7 +188,7 @@ def seat.at(v: L.Who, +l: L.Link, +m: L.Link, +d: I.Items(), +g: I.Ranks(), +w: 
     case L.Who.two{}:
       Rk.role(l, m, d, g, w, L.Who.two{}, u, Unit{}, e, q, o, old, h)
     case L.Who.out{}:
-      Rk.out(l, m, d, w, u, e, o, h)
+      out.pair(l, m, d, w, u, e, q, o, h)
 
 def seat.if(b: Bool, +l: L.Link, +m: L.Link, +d: I.Items(), +g: I.Ranks(), +w: L.Who, +v: L.Who, +u: Ro.Talk, +e: {L.Who.is_same(w, v) == b : Bool}, +q: R.Quiet(l, m, w), +o: Ta.Others(d, l, m, w), +old: W.Spots(y => I.Local(m, d, g, I.X.none(), y)), h: W.Unless(b, Seat(l, d, v, u))) -> W.Unless(b, Seat(m, d, v, u)):
   match b:
@@ -214,6 +238,11 @@ def re.pair(+l: L.Link, +d: I.Items(), +g: I.Ranks(), +x: I.X, +old: W.Spots(y =
     case Tuple{a, b}:
       Tuple{f(a), b}
 
+def re.out(+l: L.Link, +d: I.Items(), +g: I.Ranks(), +x: I.X, +old: W.Spots(y => I.Local(l, d, g, x, y)), +d2: I.Items(), +kd: Rb.Items(l, d, d2), +u: Ro.Talk, h: K.P2(Me.Talks(l, d, u), R.Awake(l, L.Who.out{}))) -> K.P2(Me.Talks(l, d2, u), R.Awake(l, L.Who.out{})):
+  match h:
+    case Tuple{a, b}:
+      Tuple{re.own(l, d, g, x, old, d2, kd, L.Who.out{}, u, a), b}
+
 def re.seat(v: L.Who, +l: L.Link, +d: I.Items(), +g: I.Ranks(), +x: I.X, +old: W.Spots(y => I.Local(l, d, g, x, y)), +d2: I.Items(), +kd: Rb.Items(l, d, d2), +u: Ro.Talk, h: Seat(l, d, v, u)) -> Seat(l, d2, v, u):
   match v:
     case L.Who.one{}:
@@ -221,7 +250,7 @@ def re.seat(v: L.Who, +l: L.Link, +d: I.Items(), +g: I.Ranks(), +x: I.X, +old: W
     case L.Who.two{}:
       Lt.unless.map(I.s.dead(l, L.Who.two{}), K.P2(Ta.Talks(l, d, L.Who.two{}, u), So(I.is.waiting(I.s.runs(l, L.Who.two{}), L.Side.wait(L.Link.side(l, L.Who.two{})), W.wait(u), W.open(u), l))), K.P2(Ta.Talks(l, d2, L.Who.two{}, u), So(I.is.waiting(I.s.runs(l, L.Who.two{}), L.Side.wait(L.Link.side(l, L.Who.two{})), W.wait(u), W.open(u), l))), z => re.pair(l, d, g, x, old, d2, kd, L.Who.two{}, u, y => re.own(l, d, g, x, old, d2, kd, L.Who.two{}, u, y), z), h)
     case L.Who.out{}:
-      re.own(l, d, g, x, old, d2, kd, L.Who.out{}, u, h)
+      re.out(l, d, g, x, old, d2, kd, u, h)
 
 def re.if(b: Bool, +l: L.Link, +d: I.Items(), +g: I.Ranks(), +x: I.X, +old: W.Spots(y => I.Local(l, d, g, x, y)), +d2: I.Items(), +kd: Rb.Items(l, d, d2), +v: L.Who, +u: Ro.Talk, h: W.Unless(b, Seat(l, d, v, u))) -> W.Unless(b, Seat(l, d2, v, u)):
   match b:

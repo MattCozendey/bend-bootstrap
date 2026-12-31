@@ -128,3 +128,9 @@ Na9 ../../../../Shared/proofs/nat.bend
 Fo ./fork_look.bend
 Fb ./fork_born.bend
 Ac ./add_call.bend
+Fe ./fork_end.bend
+Sd ./sends.bend
+Ar ./add_near.bend
+An1 ./answer.bend
+Sn1 ./stop_no.bend
+Tn1 ./tidy_no.bend
