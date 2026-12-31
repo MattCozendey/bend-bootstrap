@@ -298,7 +298,7 @@ def walks.of(+t: Nat, +n: Nat, +j: Nat, +h: Nat, +two: Nat, +vs: Vs(), +v: Mm.Bu
 def walks(+t: Nat, +j: Nat, +h: Nat, +two: Nat, +x: S.Cpu, +v: Mm.Buffers, y: Walks(t, j, two, S.Cpu.vars(x, Gr.U(two)), v), f: Stops(h, two, S.Cpu.vars(x, Gr.U(two)), v)) -> Gc.Le(j, Most(t)):
   walks.of(t, Count(), j, h, two, S.Cpu.vars(x, Gr.U(two)), v, vars.len(x, Gr.U(two)), y, f)
 
-# FACT: the turns since the start of a call (N.Lane.goes), and those of a stop or of the way back (N.Halts.at, N.Lane.comes)
+# FACT: the turns since the start of a call (N.Lane.goes), and those of a stop (N.Halts.at)
 def since(+t: Nat, +bt: Big(t), +j: Nat, +h: Nat, +g: N.Prog, +x: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +la: Bool, +hs: N.Halfs(), y: N.Since(j, g, x, v, d, w, la, hs), f: Stops(h, N.Prog.two(g), S.Cpu.vars(x, Gr.U(N.Prog.two(g))), v)) -> Gc.Le(j, Most(t)):
   walks(t, j, h, N.Prog.two(g), x, v, since.go(t, bt, j, False{}, la, g, S.Cpu.vars(x, Gr.U(N.Prog.two(g))), v, d, w, hs, y), f)
 

@@ -133,15 +133,15 @@ def goes.words(ix: Maybe<&2, N.Far>, g: N.Prog, l: Nat, +own: Maybe<&2, S.Own>, 
 
 def comes.words(ix: Maybe<&2, N.Far>, g: N.Prog, l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Le.Es(), +cs: S.Cells, +p: S.Space, +v: Mm.Buffers, h: N.Lane.comes.far(ix, g, l, own, c, es, cs, p, v)) -> Gc.And(N.Entries.count(v, N.Prog.two(g), S.Own.count(own), es), S.Own.at(own, v, N.Prog.two(g))):
   match ix g l h:
-    case None{} N.Prog{_, _, _, _, +two, _} _ Tuple{Tuple{_, Tuple{+e1, +e2}}, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, a}}}}}}}}}}:
+    case None{} N.Prog{_, _, _, _, +two, _} _ Tuple{Tuple{_, Tuple{+e1, +e2}}, Tuple{_, Tuple{_, Tuple{_, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, a}}}}}}}}:
       %Equal.sym(Maybe<&2, S.Own>, own, None{}, e1) : Gc.And(N.Entries.count(v, two, S.Own.count(_), es), S.Own.at(_, v, two))
       %Equal.sym(Le.Es(), es, Nil{}, e2) : Gc.And(N.Entries.count(v, two, 0n, _), Unit)
       words(None{}, c, k, Nil{}, Nil{}, Nil{}, v, two, cs, p, a)
-    case Some{_} N.Prog{_, _, _, _, +two, _} 0n Tuple{Tuple{_, Tuple{+e1, +e2}}, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, Tuple{_, a}}}}}}}}}}}:
+    case Some{_} N.Prog{_, _, _, _, +two, _} 0n Tuple{Tuple{_, Tuple{+e1, +e2}}, Tuple{_, Tuple{_, Tuple{_, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, Tuple{_, a}}}}}}}}}:
       %Equal.sym(Maybe<&2, S.Own>, own, None{}, e1) : Gc.And(N.Entries.count(v, two, S.Own.count(_), es), S.Own.at(_, v, two))
       %Equal.sym(Le.Es(), es, Nil{}, e2) : Gc.And(N.Entries.count(v, two, 0n, _), Unit)
       words(None{}, c, k, Nil{}, Nil{}, Nil{}, v, two, cs, p, a)
-    case Some{_} N.Prog{_, _, _, _, +two, _} 1n+_ Tuple{Tuple{_, Tuple{+e1, +e2}}, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, a}}}}}}}}}}:
+    case Some{_} N.Prog{_, _, _, _, +two, _} 1n+_ Tuple{Tuple{_, Tuple{+e1, +e2}}, Tuple{_, Tuple{_, Tuple{_, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, a}}}}}}}}:
       %Equal.sym(Maybe<&2, S.Own>, own, None{}, e1) : Gc.And(N.Entries.count(v, two, S.Own.count(_), es), S.Own.at(_, v, two))
       %Equal.sym(Le.Es(), es, Nil{}, e2) : Gc.And(N.Entries.count(v, two, 0n, _), Unit)
       words(None{}, c, k, Nil{}, Nil{}, Nil{}, v, two, cs, p, a)

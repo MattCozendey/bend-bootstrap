@@ -2,7 +2,7 @@
 # =========================================================
 #
 # Turn.law(Deed.again{}) of lanes_lane.bend, up to what the state says of the other lanes: one pass, after it the loop stops, the lane has its variables (Known), and when it saves its words, the program is at the call of its checkpoint, with one
-# lane (N.Root.back). Goes.law of lanes_home_goes.bend says of the checkpoint what has to be there before.
+# lane (N.Root.back; Goes.law says N.Root.aside, which has more). Goes.law of lanes_home_goes.bend says of the checkpoint what has to be there before.
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt

@@ -227,7 +227,7 @@ def fewer(+i: Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd:
 # When the first lane has begun an epoch
 # --------------------------------------
 #
-# Then the state is Open.off.far of ./lanes_lane.bend: the tasks that count are those of the other lanes, and the program is said alone (Root.new). Only the task t of the program and the checkpoint are in it, so it is the same for both
+# Then the state is Open.off.far of ./lanes_lane.bend: the tasks that count are those of the other lanes, and the program is said alone (Root.stood). Only the task t of the program and the checkpoint are in it, so it is the same for both
 
 def Off.but(t: N.Turn, +l: Nat, +w0: Nat, +ts: Re.Tasks(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32) -> Data:
   match t:
@@ -236,25 +236,25 @@ def Off.but(t: N.Turn, +l: Nat, +w0: Nat, +ts: Re.Tasks(), +cs: S.Cells, +bs: Mm
         Gc.And(Gc.And(Gc.And(N.Boards.known(Nat.sub(l, 1n), bs, N.Prog.two(g), r, e), N.Board.quiet(bs, N.Prog.two(g), r, U32.inc(e), 0n)), N.Firsts(bs, N.Prog.two(g), r, U32.inc(e), w, 0, 0, 0, 0)),
           Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), U32.inc(e)), N.Root.now(bs, N.Prog.two(g))), Gc.And(N.Banks.now(bs, N.Prog.two(g), r, l, w), Gc.And(S.Yes(U32.is_lt(e, 4294967294)), S.Yes(U32.is_lt(U32.inc(e), 4294967294)))))))
 
-def Program(+i: Far(), t: N.Turn, +a: S.All, +bs: Mm.Buffers) -> Data:
+def Program(+i: Far(), t: N.Turn, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
   match t:
     case N.Turn{+g, +q, _, +r, +e, _}:
-      N.Root.new.far(i, g, q, r, e, a, bs)
+      N.Root.stood.far(i, g, q, r, e, a, cs, bs)
 
 def But.off(+i: Far(), +t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32) -> Data:
   Gc.And(Cells.but(Two.prog(t), cs, bs), Gc.And(N.Tasks.now.far(None{}, Re.Tasks.but(S.Tasks.rest(N.All.tasks(a)), l), t, 1n+l, S.Said.ids(N.All.said(a)), cs, bs), Gc.And(Records.but(t, l, a, cs, bs),
-    Gc.And(Lanes.but(t, l, a, cs, bs, p, k, c), Gc.And(Off.but(t, l, w0, N.All.tasks(a), cs, bs, p, k, c), Program(i, t, a, bs))))))
+    Gc.And(Lanes.but(t, l, a, cs, bs, p, k, c), Gc.And(Off.but(t, l, w0, N.All.tasks(a), cs, bs, p, k, c), Program(i, t, a, cs, bs))))))
 
-def program(+i: Far(), +g: N.Prog, +q: Ss.Fix, +r: U32, +e: U32, +t: S.Task, +xs: Re.Tasks(), +ys: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +bs: Mm.Buffers, h: N.Root.new.far(i, g, q, r, e, S.All{Con{t, xs}, ss, ck}, bs)) -> N.Root.new.far(i, g, q, r, e, S.All{Con{t, ys}, ss, ck}, bs):
+def program(+i: Far(), +g: N.Prog, +q: Ss.Fix, +r: U32, +e: U32, +t: S.Task, +xs: Re.Tasks(), +ys: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +bs: Mm.Buffers, h: N.Root.stood.far(i, g, q, r, e, S.All{Con{t, xs}, ss, ck}, cs, bs)) -> N.Root.stood.far(i, g, q, r, e, S.All{Con{t, ys}, ss, ck}, cs, bs):
   match ck h:
-    case None{} Inl{x}:
-      Inl{x}
-    case None{} Inr{Tuple{+d, Tuple{_, Tuple{e1, _}}}}:
-      K.ft(N.Root.new.far(i, g, q, r, e, S.All{Con{t, ys}, ss, None{}}, bs), Equal.cong(Maybe<&2, Ss.Call>, Bool, x => Maybe.is_none(&2, Ss.Call, x), None{}, Some{d}, e1))
-    case Some{+c0} Inl{x}:
-      Inl{x}
-    case Some{+c0} Inr{x}:
-      Inr{x}
+    case None{} Tuple{+b, Tuple{ap, Inl{x}}}:
+      (b, (ap, Inl{x}))
+    case None{} Tuple{_, Tuple{_, Inr{Tuple{+d, Tuple{_, Tuple{e1, _}}}}}}:
+      K.ft(N.Root.stood.far(i, g, q, r, e, S.All{Con{t, ys}, ss, None{}}, cs, bs), Equal.cong(Maybe<&2, Ss.Call>, Bool, x => Maybe.is_none(&2, Ss.Call, x), None{}, Some{d}, e1))
+    case Some{+c0} Tuple{+b, Tuple{ap, Inl{x}}}:
+      (b, (ap, Inl{x}))
+    case Some{+c0} Tuple{+b, Tuple{ap, Inr{x}}}:
+      (b, (ap, Inr{x}))
 
 # LEMMA: for another lane than the first one
 def fewer.off(+i: Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +j: Nat, +w0: Nat, +t0: S.Task, +xs: Re.Tasks(), +ys: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32,
@@ -267,4 +267,4 @@ def fewer.off(+i: Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, 
       +us = {Con{t0, ys} : Re.Tasks()}
       (cs, (p, (k, (c, (((c1, ((c2, c3), on)), (tasks(ys, None{}, 1n+j, t, S.Said.ids(ss), cs, bs, ow, (%y1 : N.Tasks.now.far(None{}, _, t, 2n+j, S.Said.ids(ss), cs, bs); ta)), (sa, (records(g, q, s, r, e, wd, 1n+j, ts, us, ss, ck, cs, bs, f, n, lf, re), (echo.old(1n+j, ts, us, f, t, N.Prog.two(g), bs, N.Cells.notes(cs), S.Said.ids(ss), ec),
         Ot.fill(Nat.sub(N.Lanes.most(), 1n), t, g, e, j, us, S.Said.ids(ss), 2n+j, cs, bs, p, k, c, lanes(Nat.sub(N.Lanes.most(), 1n), ts, us, 1n+j, y, f, t, g, e, 2n+j, S.Said.ids(ss), cs, bs, p, k, c, la), so)))))),
-          ((read(g, q, s, r, e, wd, 1n+j, w0, ts, us, bs, y, x1), (Wh.deal(g, q, s, r, e, wd, 1n+j, w0, ts, us, cs, bs, y, x2), x3)), ((program(i, g, q, r, e, t0, xs, ys, ss, ck, bs, pr), z1), z2)))))))
+          ((read(g, q, s, r, e, wd, 1n+j, w0, ts, us, bs, y, x1), (Wh.deal(g, q, s, r, e, wd, 1n+j, w0, ts, us, cs, bs, y, x2), x3)), ((program(i, g, q, r, e, t0, xs, ys, ss, ck, cs, bs, pr), z1), z2)))))))
