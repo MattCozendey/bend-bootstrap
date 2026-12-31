@@ -476,7 +476,7 @@ def come.home(+n: U32, +two: Nat, +a: Nat, +b: Nat, +r0: Nat, +r: Nat, +e: Nat, 
   come.of(n, two, a, b, r0, r, e, f, rp, rd, fp, al, ac, pc, u, ws, w, xs, vm, m, hm, na, rt, hs, tp, hb,
     Equal.trans(Maybe<&2, Me.St>, Me.Code.run(G.Park.pass(), n, 0, 0, ws, w), Me.Code.run(Tu.Back(), n, 0, 0, v2, m), Me.Code.run(Bk.Last(), n, 0, 0, vm, g), run,
       Bk.back(v2, n, m, two, a, b, r, e, f, rp, rd, fp, al, ac, pc, ground.nums(two, a, b, r, m, gm), (turned.two(two, c, ws, hu), (lk, tops.base(two, b, r, m, tm))), hm, away.of(two, a, b, r, na), says.of(two, a, r0, xs, u, m, rt))),
-    hw, Tq.last(n, two, b, r, e, f, rp, rd, vm, g, le, hs, h4, tp, fw))
+    hw, Tq.last(n, two, b, r, e, f, rp, rd, vm, g, K.le.trans(e, 8n, 24n, le, {==}), hs, h4, tp, fw))
 
 # LEMMA: the last pass, whatever the others wrote before it. v: the buffers that the first pass of the way back found
 def come(+q: Nat, +n: U32, +two: Nat, +a: Nat, +b: Nat, +r0: Nat, +r: Nat, +e: Nat, +f: U32, +rp: U32, +rd: U32, +fp: U32, +al: U32, +ac: U32, +pc: U32, +u: Mm.Buffers, +v: Mm.Buffers, +c1: Nat, +ws: Vals(), +w: Mm.Buffers, +gd: Ground(two, a, b, r, v), +pl: Aw.Place(two, a, r0, Eight(e, f, rp, rd, fp, al, ac, pc), u, v), +lk: {Me.Read(v, 0, Gr.U(Po.L(two, 119n))) == Some{Gr.U(Nat.mul(8n, a))} : MU()},

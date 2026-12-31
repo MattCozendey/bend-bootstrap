@@ -116,22 +116,22 @@ def far.of(-a: Nt.Res, -b: Nt.Res, -w: Nt.Wd, -s: Nt.State, +q: Nat, e: {b == Nt
       %e : {a == Pg.Res.paged(_, q) : Nt.Res}
       z
 
-def call.some(+n: Nat, +y: Rt.Layout, +fs: Cl.Funs(), has: Has(y, fs), +k: Nat, +u: Nat, +in: Cl.T(Cl.has(Cs(), u)), +ws: Words(), +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +us: Words(), o: Ok(Some{n}, g), +w: Nt.Wd, +m2: Words(), +r2: Gc.Regs, +h: Hp.Eng,
-  +run: {Gc.Fn.run(k, Nt.Fn.rt{u}, ws, Lm.St(m, r, g, us), fs) == Nt.Res.ret{w, Lm.St(m2, r2, h, us)} : Nt.Res}) -> {Gc.Fn.run(k, Nt.Fn.rt{u}, ws, Lm.St(m, r, Eng(Some{n}, g), us), fs) == Nt.Res.ret{w, Lm.St(m2, r2, Eng(Some{n}, h), us)} : Nt.Res}:
+def call.some(+n: Nat, +y: Rt.Layout, +fs: Cl.Funs(), has: Has(y, fs), +k: Nat, +u: Nat, +in: Cl.T(Cl.has(Cs(), u)), +ws: Words(), +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +us: Words(), o: Ok(Some{n}, g), +w: Nt.Wd, +m2: Words(), +r2: Gc.Regs, +h: Hp.Eng, +vs2: Words(),
+  +run: {Gc.Fn.run(k, Nt.Fn.rt{u}, ws, Lm.St(m, r, g, us), fs) == Nt.Res.ret{w, Lm.St(m2, r2, h, vs2)} : Nt.Res}) -> {Gc.Fn.run(k, Nt.Fn.rt{u}, ws, Lm.St(m, r, Eng(Some{n}, g), us), fs) == Nt.Res.ret{w, Lm.St(m2, r2, Eng(Some{n}, h), vs2)} : Nt.Res}:
   (+ag, +some) = has
   (+e, (+l, _)) = o
   +f0 = Rl.Runtime.funs(y)
   +s = Lm.St(m, r, g, us)
   +t = Lm.St(m, r, Eng(Some{n}, g), us)
-  +run0 = {Equal.trans(Nt.Res, Gc.Fn.run(k, Nt.Fn.rt{u}, ws, s, f0), Gc.Fn.run(k, Nt.Fn.rt{u}, ws, s, fs), Nt.Res.ret{w, Lm.St(m2, r2, h, us)}, Cl.helper(k, u, Cs(), f0, fs, ag, ws, s, in), run) : {Gc.Fn.run(k, Nt.Fn.rt{u}, ws, s, f0) == Nt.Res.ret{w, Lm.St(m2, r2, h, us)} : Nt.Res}}
-  Equal.trans(Nt.Res, Gc.Fn.run(k, Nt.Fn.rt{u}, ws, t, fs), Gc.Fn.run(k, Nt.Fn.rt{u}, ws, t, f0), Nt.Res.ret{w, Lm.St(m2, r2, Eng(Some{n}, h), us)}, Equal.sym(Nt.Res, Gc.Fn.run(k, Nt.Fn.rt{u}, ws, t, f0), Gc.Fn.run(k, Nt.Fn.rt{u}, ws, t, fs), Cl.helper(k, u, Cs(), f0, fs, ag, ws, t, in)),
-    far.of(Gc.Fn.run(k, Nt.Fn.rt{u}, ws, t, f0), Gc.Fn.run(k, Nt.Fn.rt{u}, ws, s, f0), w, Lm.St(m2, r2, h, us), n, run0, Pd.call(k, Nt.Fn.rt{u}, ws, s, f0, Hp.Eng.pages(g), n, l, Pd.funs(y, some), ({==}, Equal.sym(Nat, Hp.Eng.pages(g), Hp.Eng.max(g), e)))))
+  +run0 = {Equal.trans(Nt.Res, Gc.Fn.run(k, Nt.Fn.rt{u}, ws, s, f0), Gc.Fn.run(k, Nt.Fn.rt{u}, ws, s, fs), Nt.Res.ret{w, Lm.St(m2, r2, h, vs2)}, Cl.helper(k, u, Cs(), f0, fs, ag, ws, s, in), run) : {Gc.Fn.run(k, Nt.Fn.rt{u}, ws, s, f0) == Nt.Res.ret{w, Lm.St(m2, r2, h, vs2)} : Nt.Res}}
+  Equal.trans(Nt.Res, Gc.Fn.run(k, Nt.Fn.rt{u}, ws, t, fs), Gc.Fn.run(k, Nt.Fn.rt{u}, ws, t, f0), Nt.Res.ret{w, Lm.St(m2, r2, Eng(Some{n}, h), vs2)}, Equal.sym(Nt.Res, Gc.Fn.run(k, Nt.Fn.rt{u}, ws, t, f0), Gc.Fn.run(k, Nt.Fn.rt{u}, ws, t, fs), Cl.helper(k, u, Cs(), f0, fs, ag, ws, t, in)),
+    far.of(Gc.Fn.run(k, Nt.Fn.rt{u}, ws, t, f0), Gc.Fn.run(k, Nt.Fn.rt{u}, ws, s, f0), w, Lm.St(m2, r2, h, vs2), n, run0, Pd.call(k, Nt.Fn.rt{u}, ws, s, f0, Hp.Eng.pages(g), n, l, Pd.funs(y, some), ({==}, Equal.sym(Nat, Hp.Eng.pages(g), Hp.Eng.max(g), e)))))
 
 # LEMMA: a function of the collector that ends in the pages of the piece ends alike in the whole memory
-def call(far: Maybe<&2, Nat>, +y: Rt.Layout, +fs: Cl.Funs(), +has: Has(y, fs), +k: Nat, +u: Nat, +in: Cl.T(Cl.has(Cs(), u)), +ws: Words(), +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +us: Words(), +o: Ok(far, g), +w: Nt.Wd, +m2: Words(), +r2: Gc.Regs, +h: Hp.Eng,
-  +run: {Gc.Fn.run(k, Nt.Fn.rt{u}, ws, Lm.St(m, r, g, us), fs) == Nt.Res.ret{w, Lm.St(m2, r2, h, us)} : Nt.Res}) -> {Gc.Fn.run(k, Nt.Fn.rt{u}, ws, Lm.St(m, r, Eng(far, g), us), fs) == Nt.Res.ret{w, Lm.St(m2, r2, Eng(far, h), us)} : Nt.Res}:
+def call(far: Maybe<&2, Nat>, +y: Rt.Layout, +fs: Cl.Funs(), +has: Has(y, fs), +k: Nat, +u: Nat, +in: Cl.T(Cl.has(Cs(), u)), +ws: Words(), +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +us: Words(), +o: Ok(far, g), +w: Nt.Wd, +m2: Words(), +r2: Gc.Regs, +h: Hp.Eng, +vs2: Words(),
+  +run: {Gc.Fn.run(k, Nt.Fn.rt{u}, ws, Lm.St(m, r, g, us), fs) == Nt.Res.ret{w, Lm.St(m2, r2, h, vs2)} : Nt.Res}) -> {Gc.Fn.run(k, Nt.Fn.rt{u}, ws, Lm.St(m, r, Eng(far, g), us), fs) == Nt.Res.ret{w, Lm.St(m2, r2, Eng(far, h), vs2)} : Nt.Res}:
   match far:
     case None{}:
       run
     case Some{+n}:
-      call.some(n, y, fs, has, k, u, in, ws, m, r, g, us, o, w, m2, r2, h, run)
+      call.some(n, y, fs, has, k, u, in, ws, m, r, g, us, o, w, m2, r2, h, vs2, run)

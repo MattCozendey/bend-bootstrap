@@ -133,10 +133,10 @@ def Body.here(+n: Nums, ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
     case Nil{}:
       Nil{}
 
-# whether the program has marks
+# whether the jumps have marks: the program has marks, and the body of a def runs. The runtime and the start come to the program without them
 def Marks.on(ms: Marks()) -> Bool:
   match ms:
-    case Con{Mark.at{_}, _}:
+    case Con{Mark.at{Nt.Fn.def{_, _, _}}, _}:
       True{}
     case _:
       False{}

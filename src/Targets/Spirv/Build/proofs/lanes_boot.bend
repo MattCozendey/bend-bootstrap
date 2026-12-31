@@ -407,6 +407,15 @@ def entry(+x: U32, +y: U32, +tl: List<&2, U32>, +two: U32, +rounds: List<&2, Sv.
 # The start
 # ---------
 
+# no jump of the start has a mark: the turn is not a function of a def
+def lines.here(ds: List<&2, Ln.Do>, +nn: Re.Nums) -> {Re.Instrs.here(nn, Ln.Lines(ds)) == Ln.Lines(ds) : List<&2, Cd.Instr>}:
+  match ds:
+    case Nil{}: {==}
+    case Con{Ln.Do.ask{+b, +r}, +rest}: Equal.cong(List<&2, Cd.Instr>, List<&2, Cd.Instr>, xs => Con{Ln.Ins(Ln.Do.ask{b, r}, U32.from_nat(2n+Ln.Len(rest))), xs}, Re.Instrs.here(nn, Ln.Lines(rest)), Ln.Lines(rest), lines.here(rest, nn))
+    case Con{Ln.Do.less{+k, +on}, +rest}: Equal.cong(List<&2, Cd.Instr>, List<&2, Cd.Instr>, xs => Con{Ln.Ins(Ln.Do.less{k, on}, U32.from_nat(2n+Ln.Len(rest))), xs}, Re.Instrs.here(nn, Ln.Lines(rest)), Ln.Lines(rest), lines.here(rest, nn))
+    case Con{Ln.Do.set{+i, +x}, +rest}: Equal.cong(List<&2, Cd.Instr>, List<&2, Cd.Instr>, xs => Con{Ln.Ins(Ln.Do.set{i, x}, U32.from_nat(2n+Ln.Len(rest))), xs}, Re.Instrs.here(nn, Ln.Lines(rest)), Ln.Lines(rest), lines.here(rest, nn))
+    case Con{Ln.Do.said{+i}, +rest}: Equal.cong(List<&2, Cd.Instr>, List<&2, Cd.Instr>, xs => Con{Ln.Ins(Ln.Do.said{i}, U32.from_nat(2n+Ln.Len(rest))), xs}, Re.Instrs.here(nn, Ln.Lines(rest)), Ln.Lines(rest), lines.here(rest, nn))
+
 # the code of the start in the memory gives its steps
 def block.of(+n: U32, +all: U32, +forks: Bool, +nn: Re.Nums, +m: Mm.Buffers, +at: U32, h: De.Code(De.Link.words(Re.Body.here(nn, La.Body.ws(Cd.Out.body(Bg.Boot.out(n, all, forks), Lk.Fn.boot(), 0n))), nn, Nil{}), m, at)) ->
   Sigma<&2, &2, U32, kc => Bl.Block(Ln.Lines(Steps(On(), n, all, forks)), nn, m, U32.add(at, 1), kc)>:
@@ -415,7 +424,8 @@ def block.of(+n: U32, +all: U32, +forks: Bool, +nn: Re.Nums, +m: Mm.Buffers, +at
   +e = Equal.trans(Cd.Out, Bg.Boot.out(n, all, forks), Ln.Line(ds), o, boot.is(n, all, forks), Ln.line.is(ds))
   +r = La.out.body.block(U32.from_nat(2n+Ln.Len(ds)), 0n, Ln.Lines(ds), Lk.Fn.boot(), 0n, nn, m, at,
     Equal.cong(Nat, U32, x => U32.from_nat(x), 2n+Ln.Len(ds), List.length(&2, Cd.Instr, Ln.Lines(ds)), Equal.sym(Nat, List.length(&2, Cd.Instr, Ln.Lines(ds)), 2n+Ln.Len(ds), Ln.lines.len(ds))),
-    (%e : De.Code(De.Link.words(Re.Body.here(nn, La.Body.ws(Cd.Out.body(_, Lk.Fn.boot(), 0n))), nn, Nil{}), m, at); h))
+    (%Equal.sym(List<&2, Cd.Instr>, Re.Instrs.here(nn, Ln.Lines(ds)), Ln.Lines(ds), lines.here(ds, nn)) : De.Code(De.Link.words(Re.Body.here(nn, La.Body.ws(Cd.Out.body(Cd.Out{U32.from_nat(2n+Ln.Len(ds)), 0n, _}, Lk.Fn.boot(), 0n))), nn, Nil{}), m, at);
+     %e : De.Code(De.Link.words(Re.Body.here(nn, La.Body.ws(Cd.Out.body(_, Lk.Fn.boot(), 0n))), nn, Nil{}), m, at); h))
   +kc = U32.add(U32.add(at, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, Ln.Lines(ds))), 2n))
   (kc, K.p2.snd(F.At(m, 3, at, 0), Bl.Block(Ln.Lines(ds), nn, m, U32.add(at, 1), kc), r))
 
