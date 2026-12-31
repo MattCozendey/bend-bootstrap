@@ -275,8 +275,8 @@ def memory() -> B.Memory(V(0n)):
   (10551296, (Equal.trans(Maybe<&2, U32>, W.Size(V(0n), 1), W.Size(Bs(), 1), Some{10551296}, Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, m => W.Size.of(m), Mm.Buffers.at(V(0n), 1), Mm.Buffers.at(Bs(), 1), memory.at()), {==}), ({==}, {==})))
 
 def count() -> B.Count.zero(V(0n)):
-  Inr{(reg(54n, 8192, {==}, {==}), Equal.trans(Maybe<&2, U32>, Me.Read(V(0n), 1, 128), Me.Read(Bs(), 1, 128), Some{0},
-    Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, m => Maybe.bind(&2, Mm.Buffer, U32, m, c => Me.Read.of(c, 128)), Mm.Buffers.at(V(0n), 1), Mm.Buffers.at(Bs(), 1), memory.at()), {==}))}
+  Inr{(reg(54n, 8192, {==}, {==}), (Equal.trans(Maybe<&2, U32>, Me.Read(V(0n), 1, 128), Me.Read(Bs(), 1, 128), Some{0},
+    Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, m => Maybe.bind(&2, Mm.Buffer, U32, m, c => Me.Read.of(c, 128)), Mm.Buffers.at(V(0n), 1), Mm.Buffers.at(Bs(), 1), memory.at()), {==}), H.arrays.there(Bs(), V(0n), H.arrays.view(V(0n), Bs(), Two(), view(0n, {==})), (0, {==}))))}
 
 # the Road has one step: the status is 6 in all buffers that are near. v: the slice of the first lane, of which only this counts
 def status(+v: Mm.Buffers, +u: Mm.Buffers, +six: S.Control.is(v, 0, 6), e: {Me.Read(v, 0, 0) == Me.Read(u, 0, 0) : Maybe<&2, U32>}) -> {6n == B.Status(u) : Nat}:

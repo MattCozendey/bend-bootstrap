@@ -86,9 +86,9 @@ def Near(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
         Gc.And(Memory.near(v, u), Gc.And(Grown(v, u, 2), {Mm.Buffers.at(v, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>})))))))
 
 # The first lane writes how many frames it watches into the memory at the start of each dispatch, once it has registers (Top of ../../Machine/group.bend): that is 0, and the word is 0 already. The register of
-# its watched frames is the one of the start: so with whole pages both words that Top writes are there (simfacts)
+# its watched frames is the one of the start: so with whole pages both words that Top writes are there. The arrays have their first word then too: the program asks for it before it has registers, and the start of each dispatch reads it (simfacts)
 def Count.zero(+v: Mm.Buffers) -> Data:
-  Gc.Alt(S.Control.is(v, G.Reg.start(), 0), Gc.And(S.Control.is(v, G.Reg.base(), G.Start.bytes()), {Me.Read(v, 1, 128) == Some{0} : Maybe<&2, U32>}))
+  Gc.Alt(S.Control.is(v, G.Reg.start(), 0), Gc.And(S.Control.is(v, G.Reg.base(), G.Start.bytes()), Gc.And({Me.Read(v, 1, 128) == Some{0} : Maybe<&2, U32>}, Hp.Ex(U32, x => {Me.Read(v, 2, 0) == Some{x} : Maybe<&2, U32>}))))
 
 # A turn of the first lane
 # ------------------------
