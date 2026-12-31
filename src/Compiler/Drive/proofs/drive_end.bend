@@ -228,7 +228,7 @@ def end.does(~limits: Cfg.Limits, e: Dr.End, +ps: List<&2, Dr.Push>, +cx: Dr.Ctx
         u => w1 => f1 => _ => e1 => push.does(~limits, ps, cx, Fl.Code.push{Dr.Ctx.fn(cx, u), as, Fl.Code.ret{Fl.Atom.imm{Fl.Val.rfl{}}}}, w1, t, lo, x, q, p, env, fs, R.Cx.frames(x), gs, f1, d, b,
           own => calls => fs2 => b2 => box.runs(h, as, cx, u, env, fs2, x, gs, q, p, i, G.own.find(W.World.todos(w1), u, h, cx, R.Cx.env(x), e1, own), b2)))
     case Dr.End.stuck{}:
-      own => calls => Kt.end(p, x, R.Cx.start(x), q, Fl.State{Fl.Code.stuck{}, env, fs}, ({==}, i))
+      own => calls => Kt.end(p, x, R.Cx.start(x), q, Fl.State{Fl.Code.stuck{}, env, fs}, ({==}, (i, Kt.stands.of(R.Cx.env(x), False{}, fs, R.Cx.frames(x), b))))
     case Dr.End.none{}:
       Unit{}
 

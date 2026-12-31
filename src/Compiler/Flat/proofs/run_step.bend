@@ -85,7 +85,7 @@ def lvs.sized(ls: List<&2, Ps.Lv>, +xs: Cd.Val, +E: D.Env, +env: Fl.Val, i: Re.L
     case Con{+l, +rest}:
       Se.con.use(xs, l, rest, E, env, z => F.Sized(Con{l, rest}), i, y => ys => a => r => (lv.good(l, E, env, y, a), lvs.sized(rest, ys, E, env, r)))
 
-def here.sized(-c: Cd.Code, +ls: List<&2, Ps.Lv>, -n: Nat, -g: Bool, +x: R.Cx, -n0: Nat, +env: Fl.Val, -fs: List<&2, Fl.Frame>, h: C.Here(c, ls, n, g, x, n0, env, fs)) -> F.Sized(ls):
+def here.sized(-c: Cd.Code, +ls: List<&2, Ps.Lv>, -n: Nat, +g: Bool, +x: R.Cx, -n0: Nat, +env: Fl.Val, -fs: List<&2, Fl.Frame>, h: C.Here(c, ls, n, g, x, n0, env, fs)) -> F.Sized(ls):
   En.here.use(c, ls, n, g, x, n0, env, fs, F.Sized(ls), h, m => xs => kf => l => e => i => s => b => lvs.sized(ls, xs, R.Cx.env(x), env, i))
 
 # The shapes of the atoms
@@ -261,7 +261,7 @@ def pap.join(+k: List<&2, Word(8n)>, +q0: Bool, +a1: Cd.Atom, +c2: Cd.Code, +p: 
   %Equal.sym(Cd.Code, c2, Cd.Code.ret{Cd.Atom.loc{List.length(&2, Ps.Lv, ls)}}, e) : N.Runs(p, x, n0, q, Fl.State{C.Code.plain(Cd.Code.pap{k, q0, a1, _}, Fa.Place{h, ns}, ls, n, u), env, fs})
   pap.end(k, q0, a1, List.length(&2, Ps.Lv, ls), p, x, h, ns, trees, ls, n, u, g, (%e : Sp.Part(Cd.Code.pap{k, q0, a1, _}, p, R.Cx.env(x), h, ns, ls, n, u, g); a), hf, ka, n0, q, env, fs, (%e : C.Here(Cd.Code.pap{k, q0, a1, _}, ls, n, g, x, n0, env, fs); hr))
 
-def push.use(-f: Cd.Code, -as: List<&2, Cd.Atom>, -c2: Cd.Code, -site: Nt.Fn, -v: Nat, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, -g: Bool, -G: Type, a: Sp.Push(f, as, c2, site, v, p, E, h, ns, ls, n, u, g),
+def push.use(-f: Cd.Code, -as: List<&2, Cd.Atom>, -c2: Cd.Code, -site: Nt.Fn, -v: Nat, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, +g: Bool, -G: Type, a: Sp.Push(f, as, c2, site, v, p, E, h, ns, ls, n, u, g),
   k: @+vs: List<&2, K.Sh> -> @+ea: {K.Atoms.held(as, D.Env.defs(E), Re.Lvs.shs(ls)) == Some{vs} : Maybe<&2, List<&2, K.Sh>>} -> @+eg: {Ps.Code.gives(f) == g : Bool} -> @+o: Si.Owned(E, site, Fl.Way.frame{}, f, Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), Ps.Code.gives(c2), Ps.Code.gives(f)) ->
     @+b: Sp.Part(c2, p, E, h, ns, ls, n, 1n+v, Ps.Code.gives(c2)) -> G) -> G:
   match a:

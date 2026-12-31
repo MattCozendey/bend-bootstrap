@@ -10,7 +10,7 @@ DONE
  7  turns_flow.bend (771 of 771), turns_gives.bend: FACTS halts, asks, back. The whole book with 3, 5 and 7: 111,447 of 111,447 defs.
  6  tree_one.bend (356 of 356), word_one.bend (714 of 714). "On terms Tree.of is one to one" is false with functions, which keep lists too (FACT two.terms). The writer sends no function, so it is said of
     values without them. FACTS levels, fun.tree, frame.tree (Levels.same gives one tree), term, level, and word (one word holds the tree of one value, flat arrays too).
-WHOLE BOOK WITH ALL OF IT: BOOK
+WHOLE BOOK WITH ALL OF IT at cae1e24: 111,541 of 111,541 defs
 TOOL  ask2.sh can not judge turns_gives.bend: the book of the Build proofs comes out in a wrong order. Judge it with the whole book.
 NEXT  the decision on lemma 3. Then nothing is left on this list.
 

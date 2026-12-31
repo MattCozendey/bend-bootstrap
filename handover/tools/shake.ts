@@ -58,6 +58,10 @@ for (const [p, s] of kept) {
   writeFileSync(join(to, p), ["import Base", ...im, "", ...cs.map((c) => c.text + "\n")].join("\n"));
 }
 const lawFiles = new Set([...kept].flatMap(([p, s]) => [...s].filter((c) => c.kind === "law").map((c) => proofs.get(`${p}:${c.name}`)?.[0]).filter((x): x is string => !!x)));
-const all = [...[...lawFiles].filter((p) => !roots.includes(p)), ...roots];
+// the order of the whole book: a proof comes before what uses its law
+const order = new Map<string, number>(); const seen = new Set<string>();
+const visit = (p: string) => { if (seen.has(p) || !existsSync(join(from, p))) return; seen.add(p); for (const q of get(p).imports.values()) visit(q); order.set(p, order.size); };
+visit("src/main.bend");
+const all = [...[...lawFiles].sort((a, b) => (order.get(a) ?? 1e9) - (order.get(b) ?? 1e9)).filter((p) => !roots.includes(p)), ...roots];
 writeFileSync(join(to, "root.bend"), ["import Base", ...all.map((p, i) => `import ./${p} as M${i}`), ""].join("\n"));
 console.log(`shaken: ${kept.size} files, ${n} chunks, ${lawFiles.size} files of proofs${missing.length ? `, OPEN: ${missing.join(" ")}` : ""}`);
