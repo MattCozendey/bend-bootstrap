@@ -113,6 +113,7 @@ HW=f"{{Tt.so(I.c.from(l, e, v) && I.s.named(l, v, e), I.s.runs(l, v) || I.x.over
 flat('to_part',xt(),xt(ps='Con{e, ps}'),[(['v'],so(an(a('F',e,'v'),a('Nm','v',e)),orr(a('Rn','v'),a('Xo','v'))),f"Ge.side(v => {HW}, hw, {{v}})")],
  [f"+hw: W.Sides(v => {HW})"],xold={'Xp':lambda A,j:A('ps0',j)},xch={'Xp':more('ps')})
 flat('part_no',xt(ps='Con{e, ps}'),xt(),[([],no(a('O',e)),'ho')],[hb('ho','Bool.not(I.c.open(l, e))')],xold={'Xp':con('ps','e')},xch={'Xp':plain('ps')})
+flat('to_bare',xt(),xt(bs='Con{e, bs}'),[(['j'],no(a('Pt',e,'j')),"Ev.out(j => {Bool.not(I.c.part(l, e, j)) == True{} : Bool}, hb, {j})")],['+hb: Ev.Every(j => {Bool.not(I.c.part(l, e, j)) == True{} : Bool})'],xold={'Xb':lambda A,j:A('bs0',j)},xch={'Xb':more('bs')})
 flat('bare_no',xt(bs='Con{e, bs}'),xt(),[],[],xold={'Xb':con('bs','e')},xch={'Xb':plain('bs')})
 flat('tidy_no',xt('Nil{}',zs='Con{e, zs}'),xt('Nil{}'),[([],orr(no(a('P',e)),a('O',e),no(a('Z',e))),'hp'),([],orr(no(an(a('O',e),a('An',e),no(a('G',e)))),a('Xr',e)),'hr')],
  [hb('hp','Bool.not(I.c.has(l, e)) || (I.c.open(l, e) || Bool.not(I.c.idle(l, e)))'),hb('hr',f"Bool.not(I.c.open(l, e) && (I.c.silent(l, e) && Bool.not(I.c.goes(l, e)))) || I.x.freed(l, {xt('Nil{}',zs='Con{e, zs}')}, e)")],
