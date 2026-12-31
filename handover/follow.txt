@@ -1,0 +1,33 @@
+follow: are the steps of a lane steps of the host model?
+========================================================
+
+WANTED. For each walk of a lane (N.Walk of Build/proofs/lanes_now.bend, no marked turn in it) there are rounds and grants so that the steps of
+Machine/proofs/host/model.bend (Md.Steps) are this walk. Then `follows` of Link/proofs/ins_turns.bend speaks of the walk that the lane really had.
+
+FALSE AS SAID. The pages may grow without a question of the program. Read in the texts of wip/lanesbase a41d38b76; no run was made of it.
+  1. The first lane is short of memory: At.short is 1 (Early and Short of Machine/group.bend; only while there are pieces, Mode.many).
+  2. The dispatch ends with the status 0. Owner.end then writes the status 4, the buffer 1 and the number of pages itself, and At.short is 2.
+  3. The host grows the buffer 1 (Spirv.grow) and says the pages in the word 4.
+  4. Owner.start puts them into the word 34 (Pages.all), a register of the program: "When(Ma.Eq(M(K(At.short())), K(2)), .."
+  Between two turns of the program the word 34 changed, and the buffer 1 is longer. N.Break.puts allows this (Answer.puts says nothing at the status 0,
+  Page.puts allows the word 34 to change, Longer allows the buffer 1 to grow). In Md.Steps the end of a dispatch with the status 0 is Next: it changes only
+  the words 0 and 2. The word 34 changes there by a turn only. So no rounds and grants give these steps.
+  It matters: with the greater word 34 the program does not ask the host at its next cell, where the model still asks. The two have another number of steps.
+
+ONE CLAUSE IS MISSING IN Answer.puts. It says that the word 4 has the pages of the buffer now, and Longer that these are no fewer than before. The host
+  gives as many as there were, or at least the n more that were asked for (Host::grow of Model/host/src/machine.rs, Spirv.grown of Model/impl.bend), and the
+  walk needs it: a number between the two is no answer of the model for any grant.
+
+WAYS
+  A. The host model may grow at the end of a dispatch with the status 0 too: one more list in the rest of the host (a gift for each such end, none at the end
+     of the list), so that the runs with one lane are those with no gift and the four laws stay as they are. The wake lemmas (host/awake.bend, host_step.bend)
+     then give, beside the low words that changed, "or the word 34 and the size of the buffer 1 grew". The invariant of the link holds for more pages already
+     (St.Counts: some q, at least the pages in use). By reading, only grow.bend uses the exact value of the word 34 over more than one turn.
+  B. In the shader: the answer to the question of the lane itself goes to a word of the lane, and to the word 34 only when the program asks. A change of
+     the shader, so this one is for the owner.
+  C. Leave the model, and give `follow` for walks without such an end only. It is not enough for Turns.law: the first lane has such ends in real runs.
+  I would take A. It does not weaken a law, and it says what the host does.
+
+WHAT EACH WAY NEEDS: a turn of the model is the same turn in the lane when the words that differ are none that it reads. The variables: Ts.turn of
+  Machine/proofs/turn_same.bend. The words: lemma code of Machine/proofs/wait.bend. The reads of 2 and 4 to 10: Turn.may (handover/answer-first).
+  A lane that is not the first one has longer buffers when others grew, so there "the same buffers" must become "all that the model has, the lane has too".
