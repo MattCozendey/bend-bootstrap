@@ -12,6 +12,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/impl.bend as Sl
 import ./frames_over.bend as Fo
+import ./hook_free.bend as Hk
 import ./free_recode.bend as A
 
 def T(b: Bool) -> Data:
@@ -24,17 +25,17 @@ def Atms() -> Data:
   List<&2, Fl.Atom>
 
 def Ok(+c: Fl.Code) -> Data:
-  T(Fo.Code.free(c))
+  T(Hk.Code.free(c))
 
 def Ok.all(+bs: Bls()) -> Data:
-  T(Fo.Blocks.free(bs))
+  T(Hk.Blocks.free(bs))
 
 def Helds.free(ws: List<&2, Sl.Held>) -> Bool:
   match ws:
     case Nil{}:
       True{}
     case Con{Sl.Held{f, _}, rest}:
-      Fo.Fn.free(f) && Helds.free(rest)
+      Hk.Fn.free(f) && Helds.free(rest)
 
 def Ok.held(+ws: List<&2, Sl.Held>) -> Data:
   T(Helds.free(ws))
@@ -58,7 +59,7 @@ def helds(ws: List<&2, Sl.Held>, +c: Fl.Code, +e: Ok.held(ws), +w: Ok(c)) -> Ok(
     case Nil{}:
       w
     case Con{Sl.Held{+f, +as}, +rest}:
-      helds(rest, Fl.Code.push{f, as, c}, K.and.r(Fo.Fn.free(f), Helds.free(rest), e), K.and.i(Fo.Fn.free(f), Fo.Code.free(c), K.and.l(Fo.Fn.free(f), Helds.free(rest), e), w))
+      helds(rest, Fl.Code.push{f, as, c}, K.and.r(Hk.Fn.free(f), Helds.free(rest), e), K.and.i(Hk.Fn.free(f), Hk.Code.free(c), K.and.l(Hk.Fn.free(f), Helds.free(rest), e), w))
 
 def got(g: Sl.Got, -go: List<&2, Fl.Atom> -> Nat -> Fl.Code, k: @+as: Atms() -> @+m: Nat -> Ok(go(as, m))) -> Ok(Sl.Got.code(g, go)):
   match g:
@@ -103,9 +104,9 @@ def all.get(all: Bls(), u: Nat, +g: Ok.all(all)) -> T(Fo.May.free(List.get(&2, F
     case Nil{} _:
       {==}
     case Con{+b, +rest} 0n:
-      K.and.l(Fo.Block.free(b), Fo.Blocks.free(rest), g)
+      K.and.l(Hk.Block.free(b), Hk.Blocks.free(rest), g)
     case Con{+b, +rest} 1n+(+p):
-      all.get(rest, p, K.and.r(Fo.Block.free(b), Fo.Blocks.free(rest), g))
+      all.get(rest, p, K.and.r(Hk.Block.free(b), Hk.Blocks.free(rest), g))
 
 def at.if(z: Bool, +b: Maybe<&2, Fl.Block>, g: T(Fo.May.free(b))) -> T(Fo.May.free(Sl.Block.at.if(z, b))):
   match z:
@@ -150,19 +151,19 @@ def held(ws: List<&2, Sl.Held>, -old: Fl.Code, +h: Nt.Home, +all: Bls(), +g: Ok.
     case Nil{}:
       o
     case Con{Sl.Held{+f, +as}, +rest}:
-      ret(Sl.Frame.code(Sl.Block.at(all, f, h), 1n+List.length(&2, Fl.Atom, as)), old, c => go(c, as, rest), o, frame(Sl.Block.at(all, f, h), 1n+List.length(&2, Fl.Atom, as), at(all, f, h, g)), d => w => k(d, as, rest, K.and.r(Fo.Fn.free(f), Helds.free(rest), e), w))
+      ret(Sl.Frame.code(Sl.Block.at(all, f, h), 1n+List.length(&2, Fl.Atom, as)), old, c => go(c, as, rest), o, frame(Sl.Block.at(all, f, h), 1n+List.length(&2, Fl.Atom, as), at(all, f, h, g)), d => w => k(d, as, rest, K.and.r(Hk.Fn.free(f), Helds.free(rest), e), w))
 
 def next(x: Sl.Next, +n: Nat, +m: Fl.Code, -go: List<&2, Sl.Known> -> Sl.Sym -> Nat -> Fl.Code, +w: Ok(m), k: @+a: List<&2, Sl.Known> -> @+s: Sl.Sym -> @+i: Nat -> Ok(go(a, s, i))) -> Ok(Sl.Next.code(x, n, m, go)):
   match x:
     case Sl.Next.jump{}:
       w
     case Sl.Next.size{+a}:
-      both(Fo.Code.free(go([Sl.Known.u32{n}], Sl.Sym.pair(a, Sl.Loc(n)), 1n+n)), Fo.Code.free(m), k([Sl.Known.u32{n}], Sl.Sym.pair(a, Sl.Loc(n)), 1n+n), w)
+      both(Hk.Code.free(go([Sl.Known.u32{n}], Sl.Sym.pair(a, Sl.Loc(n)), 1n+n)), Hk.Code.free(m), k([Sl.Known.u32{n}], Sl.Sym.pair(a, Sl.Loc(n)), 1n+n), w)
     case Sl.Next.get{+a, _, _}:
-      both(Fo.Code.free(go(Nil{}, Sl.Sym.pair(a, Sl.Loc(n)), 1n+n)), Fo.Code.free(m), k(Nil{}, Sl.Sym.pair(a, Sl.Loc(n)), 1n+n), w)
+      both(Hk.Code.free(go(Nil{}, Sl.Sym.pair(a, Sl.Loc(n)), 1n+n)), Hk.Code.free(m), k(Nil{}, Sl.Sym.pair(a, Sl.Loc(n)), 1n+n), w)
     case Sl.Next.set{_, _, _, _}:
       -c = go(Nil{}, Sl.Sym.pair(Sl.Loc(1n+n), Sl.Loc(n)), 2n+n)
-      both(Bool.and(Fo.Code.free(c), Fo.Code.free(m)), Fo.Code.free(m), both(Fo.Code.free(c), Fo.Code.free(m), k(Nil{}, Sl.Sym.pair(Sl.Loc(1n+n), Sl.Loc(n)), 2n+n), w), w)
+      both(Bool.and(Hk.Code.free(c), Hk.Code.free(m)), Hk.Code.free(m), both(Hk.Code.free(c), Hk.Code.free(m), k(Nil{}, Sl.Sym.pair(Sl.Loc(1n+n), Sl.Loc(n)), 2n+n), w), w)
 
 # The joined code
 # ---------------
@@ -172,11 +173,11 @@ def join(~limits: Cfg.Limits, z: Nat, c: Fl.Code, +n: Nat, +env: List<&2, Sl.Sym
     case +z0 Fl.Code.op{+o, +d}:
       got(Sl.Gots.of(Sl.Op.atoms(o), env, n), +as => +m => Fl.Code.op{Sl.Op.on(o, as), Sl.Code.join(~limits, z0, d, 1n+m, Sl.Syms.more(env, 1n, m), Con{Sl.Known.op{m, Sl.Op.on(o, as)}, ks}, ws, h, all)}, as => m => join(~limits, z0, d, 1n+m, Sl.Syms.more(env, 1n, m), Con{Sl.Known.op{m, Sl.Op.on(o, as)}, ks}, ws, h, all, g, e, w))
     case +z0 Fl.Code.push{+f, +bs, +d}:
-      got(Sl.Gots.of(bs, env, n), +as => +m => Sl.Code.join(~limits, z0, d, m, env, ks, Con{Sl.Held{f, as}, ws}, h, all), as => m => join(~limits, z0, d, m, env, ks, Con{Sl.Held{f, as}, ws}, h, all, g, K.and.i(Fo.Fn.free(f), Helds.free(ws), K.and.l(Fo.Fn.free(f), Fo.Code.free(d), w), e), K.and.r(Fo.Fn.free(f), Fo.Code.free(d), w)))
+      got(Sl.Gots.of(bs, env, n), +as => +m => Sl.Code.join(~limits, z0, d, m, env, ks, Con{Sl.Held{f, as}, ws}, h, all), as => m => join(~limits, z0, d, m, env, ks, Con{Sl.Held{f, as}, ws}, h, all, g, K.and.i(Hk.Fn.free(f), Helds.free(ws), K.and.l(Hk.Fn.free(f), Hk.Code.free(d), w), e), K.and.r(Hk.Fn.free(f), Hk.Code.free(d), w)))
     case +z0 Fl.Code.norm{+a, +d}:
       sym(Sl.Env.sym(env, a), k => as => Sl.Code.join(~limits, z0, d, n, List.append(&2, Sl.Sym, env, [Sl.Sym.ctor{k, as}]), ks, ws, h, all), u => Sl.Got.code(Sl.Gots.of([a], env, n), +as => +m => Fl.Code.norm{Sl.Atoms.nth(as, 0n), Sl.Code.join(~limits, z0, d, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all)}), k => as => join(~limits, z0, d, n, List.append(&2, Sl.Sym, env, [Sl.Sym.ctor{k, as}]), ks, ws, h, all, g, e, w), got(Sl.Gots.of([a], env, n), +as => +m => Fl.Code.norm{Sl.Atoms.nth(as, 0n), Sl.Code.join(~limits, z0, d, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all)}, as => m => join(~limits, z0, d, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all, g, e, w)))
     case +z0 Fl.Code.arm{+a, +k, +r, +x, +o, +y}:
-      sym(Sl.Env.sym(env, a), j => as => Sl.Arm.code(j, as, k, r, bs => Sl.Code.join(~limits, z0, x, n, List.append(&2, Sl.Sym, env, bs), ks, ws, h, all), u => Sl.Code.join(~limits, z0, o, n, env, ks, ws, h, all), u => Sl.Code.join(~limits, z0, y, n, env, ks, ws, h, all)), u => Sl.Got.code(Sl.Gots.of([a], env, n), +as => +m => Fl.Code.arm{Sl.Atoms.nth(as, 0n), k, r, Sl.Code.join(~limits, z0, x, Nat.add(r, m), Sl.Syms.more(env, r, m), ks, ws, h, all), Sl.Code.join(~limits, z0, o, m, env, ks, ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}), j => as => pick(Sd.Name.same(j, k), Nat.is_eq(List.length(&2, Fl.Atom, as), r), u => Sl.Code.join(~limits, z0, x, n, List.append(&2, Sl.Sym, env, Sl.Syms.atoms(as)), ks, ws, h, all), u => Sl.Code.join(~limits, z0, o, n, env, ks, ws, h, all), u => Sl.Code.join(~limits, z0, y, n, env, ks, ws, h, all), join(~limits, z0, x, n, List.append(&2, Sl.Sym, env, Sl.Syms.atoms(as)), ks, ws, h, all, g, e, K.and.l(Fo.Code.free(x), Fo.Code.free(o), K.and.l(Bool.and(Fo.Code.free(x), Fo.Code.free(o)), Fo.Code.free(y), A.arm.l(Fo.Code.free(x), Fo.Code.free(o), Fo.Code.free(y), w)))), join(~limits, z0, o, n, env, ks, ws, h, all, g, e, K.and.r(Fo.Code.free(x), Fo.Code.free(o), K.and.l(Bool.and(Fo.Code.free(x), Fo.Code.free(o)), Fo.Code.free(y), A.arm.l(Fo.Code.free(x), Fo.Code.free(o), Fo.Code.free(y), w)))), join(~limits, z0, y, n, env, ks, ws, h, all, g, e, K.and.r(Bool.and(Fo.Code.free(x), Fo.Code.free(o)), Fo.Code.free(y), A.arm.l(Fo.Code.free(x), Fo.Code.free(o), Fo.Code.free(y), w)))), got(Sl.Gots.of([a], env, n), +as => +m => Fl.Code.arm{Sl.Atoms.nth(as, 0n), k, r, Sl.Code.join(~limits, z0, x, Nat.add(r, m), Sl.Syms.more(env, r, m), ks, ws, h, all), Sl.Code.join(~limits, z0, o, m, env, ks, ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}, as => m => A.arm.r(Fo.Code.free(Sl.Code.join(~limits, z0, x, Nat.add(r, m), Sl.Syms.more(env, r, m), ks, ws, h, all)), Fo.Code.free(Sl.Code.join(~limits, z0, o, m, env, ks, ws, h, all)), Fo.Code.free(Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)), K.and.i(Bool.and(Fo.Code.free(Sl.Code.join(~limits, z0, x, Nat.add(r, m), Sl.Syms.more(env, r, m), ks, ws, h, all)), Fo.Code.free(Sl.Code.join(~limits, z0, o, m, env, ks, ws, h, all))), Fo.Code.free(Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)), K.and.i(Fo.Code.free(Sl.Code.join(~limits, z0, x, Nat.add(r, m), Sl.Syms.more(env, r, m), ks, ws, h, all)), Fo.Code.free(Sl.Code.join(~limits, z0, o, m, env, ks, ws, h, all)), join(~limits, z0, x, Nat.add(r, m), Sl.Syms.more(env, r, m), ks, ws, h, all, g, e, K.and.l(Fo.Code.free(x), Fo.Code.free(o), K.and.l(Bool.and(Fo.Code.free(x), Fo.Code.free(o)), Fo.Code.free(y), A.arm.l(Fo.Code.free(x), Fo.Code.free(o), Fo.Code.free(y), w)))), join(~limits, z0, o, m, env, ks, ws, h, all, g, e, K.and.r(Fo.Code.free(x), Fo.Code.free(o), K.and.l(Bool.and(Fo.Code.free(x), Fo.Code.free(o)), Fo.Code.free(y), A.arm.l(Fo.Code.free(x), Fo.Code.free(o), Fo.Code.free(y), w))))), join(~limits, z0, y, m, env, ks, ws, h, all, g, e, K.and.r(Bool.and(Fo.Code.free(x), Fo.Code.free(o)), Fo.Code.free(y), A.arm.l(Fo.Code.free(x), Fo.Code.free(o), Fo.Code.free(y), w)))))))
+      sym(Sl.Env.sym(env, a), j => as => Sl.Arm.code(j, as, k, r, bs => Sl.Code.join(~limits, z0, x, n, List.append(&2, Sl.Sym, env, bs), ks, ws, h, all), u => Sl.Code.join(~limits, z0, o, n, env, ks, ws, h, all), u => Sl.Code.join(~limits, z0, y, n, env, ks, ws, h, all)), u => Sl.Got.code(Sl.Gots.of([a], env, n), +as => +m => Fl.Code.arm{Sl.Atoms.nth(as, 0n), k, r, Sl.Code.join(~limits, z0, x, Nat.add(r, m), Sl.Syms.more(env, r, m), ks, ws, h, all), Sl.Code.join(~limits, z0, o, m, env, ks, ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}), j => as => pick(Sd.Name.same(j, k), Nat.is_eq(List.length(&2, Fl.Atom, as), r), u => Sl.Code.join(~limits, z0, x, n, List.append(&2, Sl.Sym, env, Sl.Syms.atoms(as)), ks, ws, h, all), u => Sl.Code.join(~limits, z0, o, n, env, ks, ws, h, all), u => Sl.Code.join(~limits, z0, y, n, env, ks, ws, h, all), join(~limits, z0, x, n, List.append(&2, Sl.Sym, env, Sl.Syms.atoms(as)), ks, ws, h, all, g, e, K.and.l(Hk.Code.free(x), Hk.Code.free(o), K.and.l(Bool.and(Hk.Code.free(x), Hk.Code.free(o)), Hk.Code.free(y), A.arm.l(Hk.Code.free(x), Hk.Code.free(o), Hk.Code.free(y), w)))), join(~limits, z0, o, n, env, ks, ws, h, all, g, e, K.and.r(Hk.Code.free(x), Hk.Code.free(o), K.and.l(Bool.and(Hk.Code.free(x), Hk.Code.free(o)), Hk.Code.free(y), A.arm.l(Hk.Code.free(x), Hk.Code.free(o), Hk.Code.free(y), w)))), join(~limits, z0, y, n, env, ks, ws, h, all, g, e, K.and.r(Bool.and(Hk.Code.free(x), Hk.Code.free(o)), Hk.Code.free(y), A.arm.l(Hk.Code.free(x), Hk.Code.free(o), Hk.Code.free(y), w)))), got(Sl.Gots.of([a], env, n), +as => +m => Fl.Code.arm{Sl.Atoms.nth(as, 0n), k, r, Sl.Code.join(~limits, z0, x, Nat.add(r, m), Sl.Syms.more(env, r, m), ks, ws, h, all), Sl.Code.join(~limits, z0, o, m, env, ks, ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}, as => m => A.arm.r(Hk.Code.free(Sl.Code.join(~limits, z0, x, Nat.add(r, m), Sl.Syms.more(env, r, m), ks, ws, h, all)), Hk.Code.free(Sl.Code.join(~limits, z0, o, m, env, ks, ws, h, all)), Hk.Code.free(Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)), K.and.i(Bool.and(Hk.Code.free(Sl.Code.join(~limits, z0, x, Nat.add(r, m), Sl.Syms.more(env, r, m), ks, ws, h, all)), Hk.Code.free(Sl.Code.join(~limits, z0, o, m, env, ks, ws, h, all))), Hk.Code.free(Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)), K.and.i(Hk.Code.free(Sl.Code.join(~limits, z0, x, Nat.add(r, m), Sl.Syms.more(env, r, m), ks, ws, h, all)), Hk.Code.free(Sl.Code.join(~limits, z0, o, m, env, ks, ws, h, all)), join(~limits, z0, x, Nat.add(r, m), Sl.Syms.more(env, r, m), ks, ws, h, all, g, e, K.and.l(Hk.Code.free(x), Hk.Code.free(o), K.and.l(Bool.and(Hk.Code.free(x), Hk.Code.free(o)), Hk.Code.free(y), A.arm.l(Hk.Code.free(x), Hk.Code.free(o), Hk.Code.free(y), w)))), join(~limits, z0, o, m, env, ks, ws, h, all, g, e, K.and.r(Hk.Code.free(x), Hk.Code.free(o), K.and.l(Bool.and(Hk.Code.free(x), Hk.Code.free(o)), Hk.Code.free(y), A.arm.l(Hk.Code.free(x), Hk.Code.free(o), Hk.Code.free(y), w))))), join(~limits, z0, y, m, env, ks, ws, h, all, g, e, K.and.r(Bool.and(Hk.Code.free(x), Hk.Code.free(o)), Hk.Code.free(y), A.arm.l(Hk.Code.free(x), Hk.Code.free(o), Hk.Code.free(y), w)))))))
     case +z0 Fl.Code.open{+a, +d}:
       got(Sl.Gots.of([a], env, n), +as => +m => Fl.Code.open{Sl.Atoms.nth(as, 0n), Sl.Code.join(~limits, z0, d, 2n+m, Sl.Syms.more(env, 2n, m), ks, ws, h, all)}, as => m => join(~limits, z0, d, 2n+m, Sl.Syms.more(env, 2n, m), ks, ws, h, all, g, e, w))
     case +z0 Fl.Code.split{+q, +a, +d}:
@@ -190,19 +191,19 @@ def join(~limits: Cfg.Limits, z: Nat, c: Fl.Code, +n: Nat, +env: List<&2, Sl.Sym
     case +z0 Fl.Code.rfl{+a, +d}:
       got(Sl.Gots.of([a], env, n), +as => +m => Fl.Code.rfl{Sl.Atoms.nth(as, 0n), Sl.Code.join(~limits, z0, d, m, env, ks, ws, h, all)}, as => m => join(~limits, z0, d, m, env, ks, ws, h, all, g, e, w))
     case +z0 Fl.Code.mat{+a, +k, +x, +y}:
-      got(Sl.Gots.of([a], env, n), +as => +m => Fl.Code.mat{Sl.Atoms.nth(as, 0n), k, Sl.Code.join(~limits, z0, x, m, env, ks, ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}, as => m => K.and.i(Fo.Code.free(Sl.Code.join(~limits, z0, x, m, env, ks, ws, h, all)), Fo.Code.free(Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)), join(~limits, z0, x, m, env, ks, ws, h, all, g, e, K.and.l(Fo.Code.free(x), Fo.Code.free(y), w)), join(~limits, z0, y, m, env, ks, ws, h, all, g, e, K.and.r(Fo.Code.free(x), Fo.Code.free(y), w))))
+      got(Sl.Gots.of([a], env, n), +as => +m => Fl.Code.mat{Sl.Atoms.nth(as, 0n), k, Sl.Code.join(~limits, z0, x, m, env, ks, ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}, as => m => K.and.i(Hk.Code.free(Sl.Code.join(~limits, z0, x, m, env, ks, ws, h, all)), Hk.Code.free(Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)), join(~limits, z0, x, m, env, ks, ws, h, all, g, e, K.and.l(Hk.Code.free(x), Hk.Code.free(y), w)), join(~limits, z0, y, m, env, ks, ws, h, all, g, e, K.and.r(Hk.Code.free(x), Hk.Code.free(y), w))))
     case +z0 Fl.Code.more{+a, +x, +y}:
-      got(Sl.Gots.of([a], env, n), +as => +m => Fl.Code.more{Sl.Atoms.nth(as, 0n), Sl.Code.join(~limits, z0, x, m, env, ks, ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}, as => m => K.and.i(Fo.Code.free(Sl.Code.join(~limits, z0, x, m, env, ks, ws, h, all)), Fo.Code.free(Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)), join(~limits, z0, x, m, env, ks, ws, h, all, g, e, K.and.l(Fo.Code.free(x), Fo.Code.free(y), w)), join(~limits, z0, y, m, env, ks, ws, h, all, g, e, K.and.r(Fo.Code.free(x), Fo.Code.free(y), w))))
+      got(Sl.Gots.of([a], env, n), +as => +m => Fl.Code.more{Sl.Atoms.nth(as, 0n), Sl.Code.join(~limits, z0, x, m, env, ks, ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}, as => m => K.and.i(Hk.Code.free(Sl.Code.join(~limits, z0, x, m, env, ks, ws, h, all)), Hk.Code.free(Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)), join(~limits, z0, x, m, env, ks, ws, h, all, g, e, K.and.l(Hk.Code.free(x), Hk.Code.free(y), w)), join(~limits, z0, y, m, env, ks, ws, h, all, g, e, K.and.r(Hk.Code.free(x), Hk.Code.free(y), w))))
     case +z0 Fl.Code.num{+t, +a, +x, +y}:
-      got(Sl.Gots.of([a], env, n), +as => +m => Sl.Bool.code(Nat.is_lt(z0, Cfg.limit(~Sl.Join.limit(limits))) && (Sl.Num.is_u32(t) && Sl.Atom.is_u32(ks, Sl.Atoms.nth(as, 0n))), u => Sl.Code.join(~limits, z0, x, m, env, ks, ws, h, all), u => Fl.Code.num{t, Sl.Atoms.nth(as, 0n), Sl.Code.join(~limits, z0, x, m, env, Sl.Known.num(ks, t, Sl.Atoms.nth(as, 0n)), ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}), as => m => bool(Nat.is_lt(z0, Cfg.limit(~Sl.Join.limit(limits))) && (Sl.Num.is_u32(t) && Sl.Atom.is_u32(ks, Sl.Atoms.nth(as, 0n))), u => Sl.Code.join(~limits, z0, x, m, env, ks, ws, h, all), u => Fl.Code.num{t, Sl.Atoms.nth(as, 0n), Sl.Code.join(~limits, z0, x, m, env, Sl.Known.num(ks, t, Sl.Atoms.nth(as, 0n)), ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}, join(~limits, z0, x, m, env, ks, ws, h, all, g, e, K.and.l(Fo.Code.free(x), Fo.Code.free(y), w)), K.and.i(Fo.Code.free(Sl.Code.join(~limits, z0, x, m, env, Sl.Known.num(ks, t, Sl.Atoms.nth(as, 0n)), ws, h, all)), Fo.Code.free(Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)), join(~limits, z0, x, m, env, Sl.Known.num(ks, t, Sl.Atoms.nth(as, 0n)), ws, h, all, g, e, K.and.l(Fo.Code.free(x), Fo.Code.free(y), w)), join(~limits, z0, y, m, env, ks, ws, h, all, g, e, K.and.r(Fo.Code.free(x), Fo.Code.free(y), w)))))
+      got(Sl.Gots.of([a], env, n), +as => +m => Sl.Bool.code(Nat.is_lt(z0, Cfg.limit(~Sl.Join.limit(limits))) && (Sl.Num.is_u32(t) && Sl.Atom.is_u32(ks, Sl.Atoms.nth(as, 0n))), u => Sl.Code.join(~limits, z0, x, m, env, ks, ws, h, all), u => Fl.Code.num{t, Sl.Atoms.nth(as, 0n), Sl.Code.join(~limits, z0, x, m, env, Sl.Known.num(ks, t, Sl.Atoms.nth(as, 0n)), ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}), as => m => bool(Nat.is_lt(z0, Cfg.limit(~Sl.Join.limit(limits))) && (Sl.Num.is_u32(t) && Sl.Atom.is_u32(ks, Sl.Atoms.nth(as, 0n))), u => Sl.Code.join(~limits, z0, x, m, env, ks, ws, h, all), u => Fl.Code.num{t, Sl.Atoms.nth(as, 0n), Sl.Code.join(~limits, z0, x, m, env, Sl.Known.num(ks, t, Sl.Atoms.nth(as, 0n)), ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}, join(~limits, z0, x, m, env, ks, ws, h, all, g, e, K.and.l(Hk.Code.free(x), Hk.Code.free(y), w)), K.and.i(Hk.Code.free(Sl.Code.join(~limits, z0, x, m, env, Sl.Known.num(ks, t, Sl.Atoms.nth(as, 0n)), ws, h, all)), Hk.Code.free(Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)), join(~limits, z0, x, m, env, Sl.Known.num(ks, t, Sl.Atoms.nth(as, 0n)), ws, h, all, g, e, K.and.l(Hk.Code.free(x), Hk.Code.free(y), w)), join(~limits, z0, y, m, env, ks, ws, h, all, g, e, K.and.r(Hk.Code.free(x), Hk.Code.free(y), w)))))
     case +z0 Fl.Code.test{+r, +a, +b, +x, +y}:
-      got(Sl.Gots.of([a, b], env, n), +as => +m => Fl.Code.test{r, Sl.Atoms.nth(as, 0n), Sl.Atoms.nth(as, 1n), Sl.Code.join(~limits, z0, x, m, env, ks, ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}, as => m => K.and.i(Fo.Code.free(Sl.Code.join(~limits, z0, x, m, env, ks, ws, h, all)), Fo.Code.free(Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)), join(~limits, z0, x, m, env, ks, ws, h, all, g, e, K.and.l(Fo.Code.free(x), Fo.Code.free(y), w)), join(~limits, z0, y, m, env, ks, ws, h, all, g, e, K.and.r(Fo.Code.free(x), Fo.Code.free(y), w))))
+      got(Sl.Gots.of([a, b], env, n), +as => +m => Fl.Code.test{r, Sl.Atoms.nth(as, 0n), Sl.Atoms.nth(as, 1n), Sl.Code.join(~limits, z0, x, m, env, ks, ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}, as => m => K.and.i(Hk.Code.free(Sl.Code.join(~limits, z0, x, m, env, ks, ws, h, all)), Hk.Code.free(Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)), join(~limits, z0, x, m, env, ks, ws, h, all, g, e, K.and.l(Hk.Code.free(x), Hk.Code.free(y), w)), join(~limits, z0, y, m, env, ks, ws, h, all, g, e, K.and.r(Hk.Code.free(x), Hk.Code.free(y), w))))
     case +z0 Fl.Code.len{+a, +x, +y}:
-      got(Sl.Gots.of([a], env, n), +as => +m => Fl.Code.len{Sl.Atoms.nth(as, 0n), Sl.Code.join(~limits, z0, x, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}, as => m => K.and.i(Fo.Code.free(Sl.Code.join(~limits, z0, x, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all)), Fo.Code.free(Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)), join(~limits, z0, x, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all, g, e, K.and.l(Fo.Code.free(x), Fo.Code.free(y), w)), join(~limits, z0, y, m, env, ks, ws, h, all, g, e, K.and.r(Fo.Code.free(x), Fo.Code.free(y), w))))
+      got(Sl.Gots.of([a], env, n), +as => +m => Fl.Code.len{Sl.Atoms.nth(as, 0n), Sl.Code.join(~limits, z0, x, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}, as => m => K.and.i(Hk.Code.free(Sl.Code.join(~limits, z0, x, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all)), Hk.Code.free(Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)), join(~limits, z0, x, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all, g, e, K.and.l(Hk.Code.free(x), Hk.Code.free(y), w)), join(~limits, z0, y, m, env, ks, ws, h, all, g, e, K.and.r(Hk.Code.free(x), Hk.Code.free(y), w))))
     case +z0 Fl.Code.at{+a, +k, +i, +x, +y}:
-      got(Sl.Gots.of([a, k, i], env, n), +as => +m => Fl.Code.at{Sl.Atoms.nth(as, 0n), Sl.Atoms.nth(as, 1n), Sl.Atoms.nth(as, 2n), Sl.Code.join(~limits, z0, x, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}, as => m => K.and.i(Fo.Code.free(Sl.Code.join(~limits, z0, x, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all)), Fo.Code.free(Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)), join(~limits, z0, x, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all, g, e, K.and.l(Fo.Code.free(x), Fo.Code.free(y), w)), join(~limits, z0, y, m, env, ks, ws, h, all, g, e, K.and.r(Fo.Code.free(x), Fo.Code.free(y), w))))
+      got(Sl.Gots.of([a, k, i], env, n), +as => +m => Fl.Code.at{Sl.Atoms.nth(as, 0n), Sl.Atoms.nth(as, 1n), Sl.Atoms.nth(as, 2n), Sl.Code.join(~limits, z0, x, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}, as => m => K.and.i(Hk.Code.free(Sl.Code.join(~limits, z0, x, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all)), Hk.Code.free(Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)), join(~limits, z0, x, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all, g, e, K.and.l(Hk.Code.free(x), Hk.Code.free(y), w)), join(~limits, z0, y, m, env, ks, ws, h, all, g, e, K.and.r(Hk.Code.free(x), Hk.Code.free(y), w))))
     case +z0 Fl.Code.put{+a, +k, +i, +v, +x, +y}:
-      got(Sl.Gots.of([a, k, i, v], env, n), +as => +m => Fl.Code.put{Sl.Atoms.nth(as, 0n), Sl.Atoms.nth(as, 1n), Sl.Atoms.nth(as, 2n), Sl.Atoms.nth(as, 3n), Sl.Code.join(~limits, z0, x, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}, as => m => K.and.i(Fo.Code.free(Sl.Code.join(~limits, z0, x, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all)), Fo.Code.free(Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)), join(~limits, z0, x, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all, g, e, K.and.l(Fo.Code.free(x), Fo.Code.free(y), w)), join(~limits, z0, y, m, env, ks, ws, h, all, g, e, K.and.r(Fo.Code.free(x), Fo.Code.free(y), w))))
+      got(Sl.Gots.of([a, k, i, v], env, n), +as => +m => Fl.Code.put{Sl.Atoms.nth(as, 0n), Sl.Atoms.nth(as, 1n), Sl.Atoms.nth(as, 2n), Sl.Atoms.nth(as, 3n), Sl.Code.join(~limits, z0, x, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all), Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)}, as => m => K.and.i(Hk.Code.free(Sl.Code.join(~limits, z0, x, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all)), Hk.Code.free(Sl.Code.join(~limits, z0, y, m, env, ks, ws, h, all)), join(~limits, z0, x, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all, g, e, K.and.l(Hk.Code.free(x), Hk.Code.free(y), w)), join(~limits, z0, y, m, env, ks, ws, h, all, g, e, K.and.r(Hk.Code.free(x), Hk.Code.free(y), w))))
     case 0n Fl.Code.ret{+a}:
       got(Sl.Gots.of([a], env, n), +as => +m => Sl.Helds.code(ws, Fl.Code.ret{Sl.Atoms.nth(as, 0n)}), as => m => helds(ws, Fl.Code.ret{Sl.Atoms.nth(as, 0n)}, e, {==}))
     case 1n+(+p) Fl.Code.ret{+a}:
@@ -237,7 +238,7 @@ def walk(t: Sl.Walk, +c: Fl.Code, w: Ok(c)) -> Ok(Sl.Walk.code(t, c)):
       w
 
 # FACT: the pushes of a joined block
-def block(~limits: Cfg.Limits, b: Fl.Block, +h: Nt.Home, +all: Bls(), +g: Ok.all(all), +w: T(Fo.Block.free(b))) -> T(Fo.Block.free(Sl.Block.join(~limits, b, h, all))):
+def block(~limits: Cfg.Limits, b: Fl.Block, +h: Nt.Home, +all: Bls(), +g: Ok.all(all), +w: T(Hk.Block.free(b))) -> T(Hk.Block.free(Sl.Block.join(~limits, b, h, all))):
   match b:
     case Fl.Block{+f, +k, +n, +c}:
       +d = Sl.Code.join(~limits, Cfg.limit(~Sl.Join.limit(limits)), c, n, Sl.Syms.atoms(Sl.Locs.from(n, 0n)), Nil{}, Nil{}, h, all)

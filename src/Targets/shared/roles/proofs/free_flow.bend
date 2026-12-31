@@ -14,14 +14,19 @@ import ../../../../Compiler/Flow/spec.bend as Fs
 import ../../../../Compiler/Recode/impl.bend as Rc
 import ../../../../Compiler/Select/impl.bend as Sl
 import ../../../../Compiler/Select/proofs/join_spec.bend as J
+import ../../../Pair/role.bend as Ro
+import ../../../Spirv/tuning.bend as Tuns
 import ../../../Wasm/tuning.bend as Tune
 import ../cut.bend as Cu
+import ./answer_law.bend as Al
 import ./cut_ok.bend as Ck
 import ./frames_over.bend as Fo
+import ./hook_free.bend as Hk
 import ./free_join.bend as Fj
 import ./free_recode.bend as Fr
 import ./helper_answer.bend as Ha
 import ./role_fine.bend as Rf
+import ./steps.bend as St
 import ./valid_hook.bend as Vh
 
 def T(b: Bool) -> Data:
@@ -34,30 +39,30 @@ def Pts() -> Data:
   List<&2, Fs.Part>
 
 def Free(+bs: Bls()) -> Data:
-  T(Fo.Blocks.free(bs))
+  T(Hk.Blocks.free(bs))
 
 # Lists of blocks
 # ---------------
 
-def hd(+b: Fl.Block, +r: Bls(), +h: Free(Con{b, r})) -> T(Fo.Block.free(b)):
-  K.and.l(Fo.Block.free(b), Fo.Blocks.free(r), h)
+def hd(+b: Fl.Block, +r: Bls(), +h: Free(Con{b, r})) -> T(Hk.Block.free(b)):
+  K.and.l(Hk.Block.free(b), Hk.Blocks.free(r), h)
 
 def tl(+b: Fl.Block, +r: Bls(), +h: Free(Con{b, r})) -> Free(r):
-  K.and.r(Fo.Block.free(b), Fo.Blocks.free(r), h)
+  K.and.r(Hk.Block.free(b), Hk.Blocks.free(r), h)
 
 def app(as: Bls(), +bs: Bls(), +h: Free(as), +g: Free(bs)) -> Free(List.append(&2, Fl.Block, as, bs)):
   match as:
     case Nil{}:
       g
     case Con{+a, +r}:
-      K.and.i(Fo.Block.free(a), Fo.Blocks.free(List.append(&2, Fl.Block, r, bs)), hd(a, r, h), app(r, bs, tl(a, r, h), g))
+      K.and.i(Hk.Block.free(a), Hk.Blocks.free(List.append(&2, Fl.Block, r, bs)), hd(a, r, h), app(r, bs, tl(a, r, h), g))
 
 def left(as: Bls(), +bs: Bls(), +h: Free(List.append(&2, Fl.Block, as, bs))) -> Free(as):
   match as:
     case Nil{}:
       {==}
     case Con{+a, +r}:
-      K.and.i(Fo.Block.free(a), Fo.Blocks.free(r), hd(a, List.append(&2, Fl.Block, r, bs), h), left(r, bs, tl(a, List.append(&2, Fl.Block, r, bs), h)))
+      K.and.i(Hk.Block.free(a), Hk.Blocks.free(r), hd(a, List.append(&2, Fl.Block, r, bs), h), left(r, bs, tl(a, List.append(&2, Fl.Block, r, bs), h)))
 
 def right(as: Bls(), +bs: Bls(), +h: Free(List.append(&2, Fl.Block, as, bs))) -> Free(bs):
   match as:
@@ -74,7 +79,7 @@ def join.go(~limits: Cfg.Limits, bs: Bls(), +h: Nt.Home, +all: Bls(), +g: Free(a
     case Nil{}:
       {==}
     case Con{+b, +r}:
-      K.and.i(Fo.Block.free(Sl.Block.join(~limits, b, h, all)), Fo.Blocks.free(Sl.Blocks.join.go(~limits, r, h, all)), Fj.block(~limits, b, h, all, g, hd(b, r, w)), join.go(~limits, r, h, all, g, tl(b, r, w)))
+      K.and.i(Hk.Block.free(Sl.Block.join(~limits, b, h, all)), Hk.Blocks.free(Sl.Blocks.join.go(~limits, r, h, all)), Fj.block(~limits, b, h, all, g, hd(b, r, w)), join.go(~limits, r, h, all, g, tl(b, r, w)))
 
 def joined.if(z: Bool, +js: Bls(), +bs: Bls(), +j: Free(js), +w: Free(bs)) -> Free(Sl.Joined.if(z, js, bs)):
   match z:
@@ -90,21 +95,21 @@ def open.if(~limits: Cfg.Limits, o: Bool, +bs: Bls(), +w: Free(bs)) -> Free(Sl.O
     case False{}:
       w
 
-def code.or(z: Bool, +c: Fl.Code, +n: Nat, +d: Fl.Code, +m: U32, +w: T(Fo.Code.free(c)), +e: {(Rc.Same.code(c, Rc.Mode.same{}, d, Rc.Levels.from(n, 0n), n, Nil{}) && Sl.Code.is_small(d, m)) == z : Bool}) -> T(Fo.Code.free(Sl.Code.or(z, d, c))):
+def code.or(z: Bool, +c: Fl.Code, +n: Nat, +d: Fl.Code, +m: U32, +w: T(Hk.Code.free(c)), +e: {(Rc.Same.code(c, Rc.Mode.same{}, d, Rc.Levels.from(n, 0n), n, Nil{}) && Sl.Code.is_small(d, m)) == z : Bool}) -> T(Hk.Code.free(Sl.Code.or(z, d, c))):
   match z:
     case True{}:
       Fr.walk(c, Rc.Mode.same{}, d, Rc.Levels.from(n, 0n), n, Nil{}, K.and.l(Rc.Same.code(c, Rc.Mode.same{}, d, Rc.Levels.from(n, 0n), n, Nil{}), Sl.Code.is_small(d, m), e), w)
     case False{}:
       w
 
-def near.if(z: Bool, +c: Fl.Code, +n: Nat, +m: U32, +w: T(Fo.Code.free(c))) -> T(Fo.Code.free(Sl.Code.near.if(z, c, n, m))):
+def near.if(z: Bool, +c: Fl.Code, +n: Nat, +m: U32, +w: T(Hk.Code.free(c))) -> T(Hk.Code.free(Sl.Code.near.if(z, c, n, m))):
   match z:
     case True{}:
       code.or(Rc.Same.code(c, Rc.Mode.same{}, Sl.Code.near(c, n), Rc.Levels.from(n, 0n), n, Nil{}) && Sl.Code.is_small(Sl.Code.near(c, n), m), c, n, Sl.Code.near(c, n), m, w, {==})
     case False{}:
       w
 
-def recode.one(b: Fl.Block, +m: U32, w: T(Fo.Block.free(b))) -> T(Fo.Block.free(Sl.Block.recode(b, m))):
+def recode.one(b: Fl.Block, +m: U32, w: T(Hk.Block.free(b))) -> T(Hk.Block.free(Sl.Block.recode(b, m))):
   match b:
     case Fl.Block{+f, +k, +n, +c}:
       near.if(Sl.Code.wraps(c, False{}), c, n, m, w)
@@ -114,7 +119,7 @@ def recode.all(bs: Bls(), +m: U32, +w: Free(bs)) -> Free(Sl.Blocks.recode(bs, m)
     case Nil{}:
       {==}
     case Con{+b, +r}:
-      K.and.i(Fo.Block.free(Sl.Block.recode(b, m)), Fo.Blocks.free(Sl.Blocks.recode(r, m)), recode.one(b, m, hd(b, r, w)), recode.all(r, m, tl(b, r, w)))
+      K.and.i(Hk.Block.free(Sl.Block.recode(b, m)), Hk.Blocks.free(Sl.Blocks.recode(r, m)), recode.one(b, m, hd(b, r, w)), recode.all(r, m, tl(b, r, w)))
 
 def recode.if(o: Bool, +bs: Bls(), +m: U32, +w: Free(bs)) -> Free(Sl.Open.recode(o, bs, m)):
   match o:
@@ -140,35 +145,35 @@ def parts(~limits: Cfg.Limits, ps: Pts(), +w: Free(Fs.Parts.blocks(ps))) -> Free
 def May(m: Maybe<&2, Fl.Code>) -> Data:
   match m:
     case Some{+c}:
-      T(Fo.Code.free(c))
+      T(Hk.Code.free(c))
     case None{}:
       Unit
 
-def when(z: Bool, +d: Fl.Code, w: T(Fo.Code.free(d))) -> May(Cu.Code.when(z, d)):
+def when(z: Bool, +d: Fl.Code, w: T(Hk.Code.free(d))) -> May(Cu.Code.when(z, d)):
   match z:
     case True{}:
       w
     case False{}:
       Unit{}
 
-def map(m: Maybe<&2, Fl.Code>, -f: Fl.Code -> Fl.Code, k: @+d: Fl.Code -> T(Fo.Code.free(d)) -> T(Fo.Code.free(f(d))), h: May(m)) -> May(Maybe.map(&2, Fl.Code, Fl.Code, f, m)):
+def map(m: Maybe<&2, Fl.Code>, -f: Fl.Code -> Fl.Code, k: @+d: Fl.Code -> T(Hk.Code.free(d)) -> T(Hk.Code.free(f(d))), h: May(m)) -> May(Maybe.map(&2, Fl.Code, Fl.Code, f, m)):
   match m:
     case Some{+c}:
       k(c, h)
     case None{}:
       Unit{}
 
-def bind(hs: Maybe<&2, Nc.Holes()>, more: Nc.Holes() -> Maybe<&2, Fl.Code>, -f: Fl.Code -> Fl.Code, g: @+i: Nc.Holes() -> May(more(i)), k: @+d: Fl.Code -> T(Fo.Code.free(d)) -> T(Fo.Code.free(f(d)))) -> May(Cu.Code.bind(hs, more, f)):
+def bind(hs: Maybe<&2, Nc.Holes()>, more: Nc.Holes() -> Maybe<&2, Fl.Code>, -f: Fl.Code -> Fl.Code, g: @+i: Nc.Holes() -> May(more(i)), k: @+d: Fl.Code -> T(Hk.Code.free(d)) -> T(Hk.Code.free(f(d)))) -> May(Cu.Code.bind(hs, more, f)):
   match hs:
     case Some{+i}:
       map(more(i), f, k, g(i))
     case None{}:
       Unit{}
 
-def cut(c: Fl.Code, +n: Nat, +hs: Nc.Holes(), +w: T(Fo.Code.free(c))) -> May(Cu.Code.cut(c, n, hs, Cu.End.call{})):
+def cut(c: Fl.Code, +n: Nat, +hs: Nc.Holes(), +w: T(Hk.Code.free(c))) -> May(Cu.Code.cut(c, n, hs, Cu.End.call{})):
   match c:
     case Fl.Code.push{+g, +as, +d}:
-      when(Cu.Reads.is_last(Nc.Code.scan(d, n, hs, Nil{})), d, K.and.r(Fo.Fn.free(g), Fo.Code.free(d), w))
+      when(Cu.Reads.is_last(Nc.Code.scan(d, n, hs, Nil{})), d, K.and.r(Hk.Fn.free(g), Hk.Code.free(d), w))
     case Fl.Code.op{+o, +d}:
       bind(Nc.Op.holes(o, n, hs), h => Cu.Code.cut(d, 1n+n, h, Cu.End.call{}), r => Fl.Code.op{o, r}, i => cut(d, 1n+n, i, w), r => x => x)
     case Fl.Code.open{+a, +d}:
@@ -219,7 +224,7 @@ def cut(c: Fl.Code, +n: Nat, +hs: Nc.Holes(), +w: T(Fo.Code.free(c))) -> May(Cu.
 def May.cut(m: Maybe<&2, Cu.Cut>) -> Data:
   match m:
     case Some{Cu.Cut{_, _, _, +b}}:
-      T(Fo.Block.free(b))
+      T(Hk.Block.free(b))
     case None{}:
       Unit
 
@@ -230,14 +235,14 @@ def cut.when(m: Maybe<&2, Fl.Code>, +f: Nt.Fn, +n: Nat, +c: Fl.Code, +g: Nt.Fn, 
     case None{}:
       Unit{}
 
-def cut.of(z: Bool, +f: Nt.Fn, +n: Nat, +c: Fl.Code, +g: Nt.Fn, +w: T(Fo.Code.free(c))) -> May.cut(Cu.Cut.of(z, f, n, c, g, Cu.End.call{})):
+def cut.of(z: Bool, +f: Nt.Fn, +n: Nat, +c: Fl.Code, +g: Nt.Fn, +w: T(Hk.Code.free(c))) -> May.cut(Cu.Cut.of(z, f, n, c, g, Cu.End.call{})):
   match z:
     case True{}:
       cut.when(Cu.Code.cut(c, n, [0n], Cu.End.call{}), f, n, c, g, cut(c, n, [0n], w))
     case False{}:
       Unit{}
 
-def cut.block(b: Fl.Block, +g: Nt.Fn, w: T(Fo.Block.free(b))) -> May.cut(Cu.Block.cut(b, g, Cu.End.call{})):
+def cut.block(b: Fl.Block, +g: Nt.Fn, w: T(Hk.Block.free(b))) -> May.cut(Cu.Block.cut(b, g, Cu.End.call{})):
   match b:
     case Fl.Block{+f, Fl.Way.frame{}, +n, +c}:
       cut.of(Nat.is_le(n, 31n), f, n, c, g, w)
@@ -254,7 +259,7 @@ def Cuts.free(cs: List<&2, Cu.Cut>) -> Data:
 def add(m: Maybe<&2, Cu.Cut>, +u: Nat, -more: Nat -> List<&2, Cu.Cut>, h: May.cut(m), k: @+v: Nat -> Cuts.free(more(v))) -> Cuts.free(Cu.Cuts.add(m, u, more)):
   match m:
     case Some{Cu.Cut{_, _, _, +b}}:
-      Fj.both(Fo.Block.free(b), Fo.Blocks.free(Cu.Cuts.blocks(more(1n+u))), h, k(1n+u))
+      Fj.both(Hk.Block.free(b), Hk.Blocks.free(Cu.Cuts.blocks(more(1n+u))), h, k(1n+u))
     case None{}:
       k(u)
 
@@ -270,7 +275,7 @@ def cuts.app(as: List<&2, Cu.Cut>, +bs: List<&2, Cu.Cut>, +h: Cuts.free(as), +g:
     case Nil{}:
       g
     case Con{Cu.Cut{_, _, _, +b}, +r}:
-      K.and.i(Fo.Block.free(b), Fo.Blocks.free(Cu.Cuts.blocks(List.append(&2, Cu.Cut, r, bs))), hd(b, Cu.Cuts.blocks(r), h), cuts.app(r, bs, tl(b, Cu.Cuts.blocks(r), h), g))
+      K.and.i(Hk.Block.free(b), Hk.Blocks.free(Cu.Cuts.blocks(List.append(&2, Cu.Cut, r, bs))), hd(b, Cu.Cuts.blocks(r), h), cuts.app(r, bs, tl(b, Cu.Cuts.blocks(r), h), g))
 
 def cuts(ps: Pts(), +u: Nat, +w: Free(Fs.Parts.blocks(ps))) -> Cuts.free(Cu.Parts.cuts(ps, u, Cu.End.call{})):
   match ps:
@@ -293,7 +298,7 @@ def parts.app(ps: Pts(), +qs: Pts(), +h: Free(Fs.Parts.blocks(ps)), +g: Free(Fs.
 
 # the blocks of the runtime are known: they push no hook
 def front(+as: Bls(), +w: Free(as)) -> Free(List.append(&2, Fl.Block, Fl.Rt.blocks(), List.append(&2, Fl.Block, Fl.Rt.lists(), Con{Fl.Rt.thunk(), as}))):
-  app(Fl.Rt.blocks(), List.append(&2, Fl.Block, Fl.Rt.lists(), Con{Fl.Rt.thunk(), as}), {==}, app(Fl.Rt.lists(), Con{Fl.Rt.thunk(), as}, {==}, K.and.i(Fo.Block.free(Fl.Rt.thunk()), Fo.Blocks.free(as), {==}, w)))
+  app(Fl.Rt.blocks(), List.append(&2, Fl.Block, Fl.Rt.lists(), Con{Fl.Rt.thunk(), as}), {==}, app(Fl.Rt.lists(), Con{Fl.Rt.thunk(), as}, {==}, K.and.i(Hk.Block.free(Fl.Rt.thunk()), Hk.Blocks.free(as), {==}, w)))
 
 def back(+as: Bls(), +w: Free(List.append(&2, Fl.Block, Fl.Rt.blocks(), List.append(&2, Fl.Block, Fl.Rt.lists(), Con{Fl.Rt.thunk(), as})))) -> Free(as):
   tl(Fl.Rt.thunk(), as, right(Fl.Rt.lists(), Con{Fl.Rt.thunk(), as}, right(Fl.Rt.blocks(), List.append(&2, Fl.Block, Fl.Rt.lists(), Con{Fl.Rt.thunk(), as}), w)))
@@ -323,6 +328,17 @@ def ready.of(p: Fs.Prog, +bs: Bls(), +f: Free(bs), h: Rf.Prog.has(p, Cu.End.call
 def ready(~limits: Cfg.Limits, +p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +a: T(Ck.Apart(p)), +w: Free(Fs.Prog.blocks(p))) -> Fo.Ready(Fs.Prog.blocks(Rf.Flow(~limits, p, Cu.End.call{}))):
   ready.of(p, Fs.Prog.blocks(Rf.Flow(~limits, p, Cu.End.call{})), flow(~limits, p, w), Rf.has(~limits, p, Cu.End.call{}, Rf.flow(~limits, p, Cu.End.call{}, ok, a)))
 
-# with the limits of the WASM target
-def ready.wasm(+p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +a: T(Ck.Apart(p)), +w: Free(Fs.Prog.blocks(p))) -> Fo.Ready(Fs.Prog.blocks(Rf.Flow(~Tune.limits(), p, Cu.End.call{}))):
-  ready(~Tune.limits(), p, ok, a, w)
+def fine(~limits: Cfg.Limits, +q: Fs.Prog, +w: Free(Fs.Prog.blocks(q)), h: Al.Fine(q)) -> Fo.Ready(Fs.Prog.blocks(Rf.Flow(~limits, q, Cu.End.call{}))):
+  (+ok, +a) = h
+  ready(~limits, q, ok, a, w)
+
+# FACT: for the program of a run
+def run(~limits: Cfg.Limits, +q: Fs.Prog, +p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +good: St.Run.good(~limits, Ro.Run{q, p, i, rs})) -> Fo.Ready(Fs.Prog.blocks(Rf.Flow(~limits, q, Cu.End.call{}))):
+  fine(~limits, q, Hk.run(~limits, q, p, i, rs, good), Al.good.fine(~limits, q, p, i, rs, good))
+
+# with the limits of each target, so that the solver sees it
+def wasm(+q: Fs.Prog, +p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +good: St.Run.good(~Tune.limits(), Ro.Run{q, p, i, rs})) -> Fo.Ready(Fs.Prog.blocks(Rf.Flow(~Tune.limits(), q, Cu.End.call{}))):
+  run(~Tune.limits(), q, p, i, rs, good)
+
+def spirv(+q: Fs.Prog, +p: List<&2, Word(8n)>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +good: St.Run.good(~Tuns.limits(), Ro.Run{q, p, i, rs})) -> Fo.Ready(Fs.Prog.blocks(Rf.Flow(~Tuns.limits(), q, Cu.End.call{}))):
+  run(~Tuns.limits(), q, p, i, rs, good)

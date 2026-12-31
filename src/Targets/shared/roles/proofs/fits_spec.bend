@@ -18,8 +18,19 @@ def Val.fits(x: Fl.Val) -> Bool:
     case Fl.Val.con{_, b}: Tail.fits(b)
     case _: True{}
 
+# no function, no thunk and no constructor that fits no test, however deep
+def Val.is_own(x: Fl.Val) -> Bool:
+  match x:
+    case Fl.Val.odd{_}: False{}
+    case Fl.Val.fun{_, _}: False{}
+    case Fl.Val.exp{_, _}: False{}
+    case Fl.Val.con{a, b}: Val.is_own(a) && Val.is_own(b)
+    case Fl.Val.tup{_, a, b}: Val.is_own(a) && Val.is_own(b)
+    case Fl.Val.ctor{_, vs}: Val.is_own(vs)
+    case _: True{}
+
 def Entries.fit(es: List<&2, S.Entry>) -> Data:
   match es:
     case Nil{}: Unit
-    case Con{S.Entry.val{x}, rest}: Gc.And({Val.fits(x) == True{} : Bool}, Entries.fit(rest))
+    case Con{S.Entry.val{+x}, rest}: Gc.And(Gc.And({Val.fits(x) == True{} : Bool}, {Val.is_own(x) == True{} : Bool}), Entries.fit(rest))
     case Con{_, rest}: Entries.fit(rest)
