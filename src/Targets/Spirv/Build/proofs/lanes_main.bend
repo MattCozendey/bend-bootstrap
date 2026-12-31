@@ -6,7 +6,8 @@
 #   Module.law   M3                    the lanes of the model run the shader
 #   any_order    M1, proven            ../../Machine/proofs/together_law.bend
 #   Apart.law    W7                    no two lanes touch one word that one of them writes
-#   Open.law     W2                    the state between two dispatches is the one before the first lane
+#   Open.law     W3, F2                before the first lane, each offer of the board has its lane
+#                                      (Close.law: lanes_close.bend)
 #   Lane.law     W1 W3 W4 W5 W6, C, F  a lane that has its turn
 #   Alone.law    the same, W8          and each lane that is alone ends
 #   Rest.law     W2                    a lane that takes no part
@@ -129,13 +130,13 @@ def Turn.last(t: N.Turn, +w0: Nat) -> N.Turn:
     case N.Turn{g, q, s, r, e, _}:
       N.Turn{g, q, s, N.Other(r), e, w0}
 
-# the marks of the model are gone between two dispatches: nothing of the state is about them
+# before the first lane: the offers of the board get their lanes, all at once. A lane that gives one may forget it in the same dispatch, before the other lane has had its turn
 def Open.law() -> Type:
-  @+t: N.Turn -> @+d: Disp -> @+w0: Nat -> @+bs: Mm.Buffers -> Fits(d, Turn.two(t), Turn.w(t), bs) -> Answered(Turn.two(t), bs) -> N.State(Turn.last(t, w0), bs) ->
-    N.Mid(t, 0n, w0, Mm.Buffers.settle(bs)) & Fits(d, Turn.two(t), Turn.w(t), Mm.Buffers.settle(bs)) & Answered(Turn.two(t), Mm.Buffers.settle(bs))
+  @+t: N.Turn -> @+d: Disp -> @+w0: Nat -> @+a: S.All -> @+bs: Mm.Buffers -> Fits(d, Turn.two(t), Turn.w(t), bs) -> Answered(Turn.two(t), bs) -> N.Means(t, a) -> N.Between(Turn.last(t, w0), a, bs) -> N.Mid(t, 0n, w0, bs)
 
+# and after the last one
 def Close.law() -> Type:
-  @+t: N.Turn -> @+w0: Nat -> @+bs: Mm.Buffers -> N.Mid(t, Turn.w(t), w0, bs) -> Sigma<U32, e => N.State(Turn.next(t, e), bs)>
+  @+t: N.Turn -> @+w0: Nat -> @+a: S.All -> @+bs: Mm.Buffers -> Gc.Le(1n, Turn.w(t)) -> N.Means(t, a) -> N.Within(t, Turn.w(t), w0, a, bs) -> Sigma<U32, e => Sigma<S.All, a1 => N.Means(t, a1) & N.Between(Turn.next(t, e), a1, bs)>>
 
 # what all lanes touch, from the buffers before the first one on
 def Apart.law() -> Type:
@@ -161,7 +162,7 @@ def Starts(+d: Disp, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +bs: Mm.Buffers) -> 
 # A DISPATCH KEEPS THE STATE: whatever the order of the steps of its lanes, it ends, and leaves the state of all lanes for the same turn of the program
 def X1.law() -> Type:
   @+t: N.Turn -> @+d: Disp -> @+w0: Nat -> @+bs: Mm.Buffers -> @+ls: Od.Lanes() -> @+c: Ln.Code -> @+r: Nat -> @+order: List<&2, Nat> ->
-    N.State(Turn.last(t, w0), bs) -> Fits(d, Turn.two(t), Turn.w(t), bs) -> Answered(Turn.two(t), bs) -> Starts(d, ls, c, r, Mm.Buffers.settle(bs)) ->
+    N.State(Turn.last(t, w0), bs) -> Fits(d, Turn.two(t), Turn.w(t), Mm.Buffers.settle(bs)) -> Answered(Turn.two(t), Mm.Buffers.settle(bs)) -> Starts(d, ls, c, r, Mm.Buffers.settle(bs)) ->
       Sigma<Mm.Buffers, u => Od.Done(Nat.mul(Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sigma<U32, e => N.State(Turn.next(t, e), u)>>
 
 # a law that is used for each lane comes as many times: a function can be used once

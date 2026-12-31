@@ -9,6 +9,7 @@
 #   later    no lane knows a later epoch than the first one
 #   stops    a stop takes several dispatches, and in between S.Cells.fine is false
 #   talks    the host answers in the middle of a function
+#   boards   a board has only 16 bits of its epoch
 #   twice    a proof uses the state more than once, so all but S.All.fine is Data here. In that one only the value of an offer (S.Said.one) is a function
 #
 # A lane that has not had its turn in this dispatch is like one that is away: so the state after the first o lanes (Now) is the state after the dispatch when o is all of them.
@@ -335,6 +336,44 @@ def Lanes.now(k: Nat, +g: S.Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task>, +said
         Gc.And(S.Link.is(v, Prog.two(g), G.At.epoch(), e), Gc.And(Echo.now(Prog.two(g), v, S.Tasks.wants(ts), said), Gc.And(Gc.Alt(S.Yes(S.Nats.has(S.Tasks.lanes(ts), 1n+l)), Lane.free(Prog.two(g), o, 1n+l, v, bs, said)),
           Piece.now(g, e, l, cs, bs, v, p, n, c, S.Nats.has(S.Tasks.lanes(ts), 1n+l)))))))), Lanes.now(l, g, e, o, ts, said, cs, bs, p, n, c))
 
+# The boards
+# ----------
+
+# The bits from 16 on of a board are those of its epoch: the one that the lane had in that dispatch
+def Board.epoch(+w: U32, +e: U32) -> Data:
+  {U32.shrn(w, 16n) == U32.and(e, 65535) : U32}
+
+# A lane that was in the last dispatch knew the epoch e, or the one before it when the first lane began e in that dispatch. No other epoch is there: with S.Board.fine a
+# board of an epoch 2^16 stops ago would count
+def Board.now(+bs: Mm.Buffers, +two: Nat, +r: U32, +e: U32, +ts: List<&2, S.Task>, +l: Nat) -> Data:
+  Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, l, two, v), Hp.Ex(U32, w => Gc.And(S.Link.is(v, two, U32.add(109, U32.mul(5, r)), w),
+    Gc.Alt(Gc.And(Board.epoch(w, U32.sub(e, 1)), S.Yes(U32.is_lt(0, e))), Gc.And(Board.epoch(w, e), Hp.Ex(S.Board, x => Gc.And({w == S.Board.word(x, e) : U32}, Gc.And(S.Board.ids.fine(x, ts, l),
+      S.Board.records(S.Board.offers(x), v, two, U32.add(110, U32.mul(5, r))))))))))))
+
+# the first k lanes
+def Boards.now(k: Nat, +bs: Mm.Buffers, +two: Nat, +r: U32, +e: U32, +ts: List<&2, S.Task>) -> Data:
+  match k:
+    case 0n:
+      Unit
+    case 1n++p:
+      Gc.And(Board.now(bs, two, r, e, ts, p), Boards.now(p, bs, two, r, e, ts))
+
+# the lane l shows nothing in the epoch e
+def Board.quiet(+bs: Mm.Buffers, +two: Nat, +r: U32, +e: U32, +l: Nat) -> Data:
+  Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, l, two, v), Hp.Ex(U32, w => Gc.And(S.Link.is(v, two, U32.add(109, U32.mul(5, r)), w),
+    Gc.Alt(Gc.And(Board.epoch(w, U32.sub(e, 1)), S.Yes(U32.is_lt(0, e))), Gc.And(Board.epoch(w, e), {U32.and(w, 29) == 0 : U32}))))))
+
+def Boards.quiet(k: Nat, +bs: Mm.Buffers, +two: Nat, +r: U32, +e: U32) -> Data:
+  match k:
+    case 0n:
+      Unit
+    case 1n++p:
+      Gc.And(Board.quiet(bs, two, r, e, p), Boards.quiet(p, bs, two, r, e))
+
+# in each mode but the one with many lanes the program is alone, and nobody shows anything
+def Mode.now(+bs: Mm.Buffers, +two: Nat, +r: U32, +e: U32, +ts: List<&2, S.Task>, +o: Nat, +m: U32) -> Data:
+  Gc.Alt({m == G.Mode.many() : U32}, Gc.And(S.Tasks.are_one(ts), Boards.quiet(o, bs, two, r, e)))
+
 # Words of the first lane for all others
 # --------------------------------------
 
@@ -406,7 +445,7 @@ def Check.at(g: S.Prog, +q: Ss.Fix, cs: S.Cells, +v: Mm.Buffers, ck: Maybe<&2, S
 def Body(t: Turn, +o: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32) -> Data:
   match t:
     case Turn{+g, +q, +s, +r, +e, +w}:
-      Gc.And(Others.now(Turn{g, q, s, r, e, w}, o, a, All.tasks(a), cs, bs, p, k, c), Gc.And(S.Boards.of(o, bs, Prog.two(g), r, e, All.tasks(a)), Gc.And(S.Mode.fine(bs, Prog.two(g), r, e, All.tasks(a), o), Gc.And(Check.at(g, q, cs, bs, All.check(a)),
+      Gc.And(Others.now(Turn{g, q, s, r, e, w}, o, a, All.tasks(a), cs, bs, p, k, c), Gc.And(Boards.now(o, bs, Prog.two(g), r, e, All.tasks(a)), Gc.And(Mode.now(bs, Prog.two(g), r, e, All.tasks(a), o, m), Gc.And(Check.at(g, q, cs, bs, All.check(a)),
         Gc.And(S.Link.is(bs, Prog.two(g), G.At.epoch(), e), Gc.And(S.Link.is(bs, Prog.two(g), G.At.mode(), m), Gc.And(Pieces.are(bs, Prog.two(g), m, p, k, c), S.Yes(U32.is_lt(e, 4294967294)))))))))
 
 # ALL LANES AT WORK, between two dispatches, of which the last one had w lanes
@@ -467,7 +506,7 @@ def Stop.body(t: Turn, +o: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
   match t:
     case Turn{+g, _, _, +r, +e, _}:
       Gc.And(Hp.Ex(Ss.Call, c => Gc.And({a == Alone(c) : S.All}, Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 0n, Prog.two(g), v), Halts.at(g, c, v))))),
-        Gc.And(Lanes.now(Nat.sub(Lanes.most(), 1n), g, e, o, Nil{}, Nil{}, S.Cells{Nil{}, Nil{}, Nil{}, Nil{}}, bs, 0, 0, 0), Gc.And(S.Boards.are_quiet(Nat.sub(o, 1n), bs, Prog.two(g), r, e),
+        Gc.And(Lanes.now(Nat.sub(Lanes.most(), 1n), g, e, o, Nil{}, Nil{}, S.Cells{Nil{}, Nil{}, Nil{}, Nil{}}, bs, 0, 0, 0), Gc.And(Boards.quiet(o, bs, Prog.two(g), r, e),
           Gc.And(S.Link.is(bs, Prog.two(g), G.At.epoch(), e), Gc.And(S.Link.is(bs, Prog.two(g), G.At.mode(), G.Mode.stop()), S.Yes(U32.is_lt(e, 4294967294)))))))
 
 def Stops.now(t: Turn, +a: S.All, +bs: Mm.Buffers) -> Data:
@@ -485,8 +524,9 @@ def Means(t: Turn, a: S.All) -> Type:
     case Turn{+g, _, +s, _, _, _}:
       S.All.fine(Prog.blocks(g), s, a)
 
+# The next dispatch begins with buffers without marks, so the state is said of those
 def State(+t: Turn, +bs: Mm.Buffers) -> Type:
-  Sigma<S.All, a => Means(t, a) & Between(t, a, bs)>
+  Sigma<S.All, a => Means(t, a) & Between(t, a, Mm.Buffers.settle(bs))>
 
 # In the middle of a dispatch
 # ---------------------------
@@ -504,7 +544,7 @@ def Read.now(t: Turn, +o: Nat, +w0: Nat, +ts: List<&2, S.Task>, +bs: Mm.Buffers)
   match t:
     case Turn{+g, _, _, +r, +e, +w}:
       Gc.And(Hp.Ex(U32, m => Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c => Firsts(bs, Prog.two(g), Other(r), e, w0, m, p, k, c))))),
-        Hp.Ex(List<&2, S.Task>, ts0 => Gc.And(S.Boards.of(w0, bs, Prog.two(g), Other(r), e, ts0), Offers.same(Nat.sub(w, o), o, ts0, ts))))
+        Hp.Ex(List<&2, S.Task>, ts0 => Gc.And(Boards.now(w0, bs, Prog.two(g), Other(r), e, ts0), Offers.same(Nat.sub(w, o), o, ts0, ts))))
 
 # the first lane has written its words for the next dispatch, once it had its turn
 def Said.first(+o: Nat, f: Data) -> Data:
@@ -527,12 +567,20 @@ def Root.new(+g: S.Prog, +e: U32, +a: S.All, +bs: Mm.Buffers) -> Data:
   Gc.Alt(Hp.Ex(Ss.Call, c => Gc.And({S.All.stop(a) == Alone(c) : S.All}, Gc.And(Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 0n, Prog.two(g), v), Halts.at(g, c, v))), S.Link.is(bs, Prog.two(g), G.At.mode(), G.Mode.stop())))),
     Hp.Ex(Ss.Call, c => Gc.And({S.All.back(a) == Alone(c) : S.All}, Gc.And({All.check(a) == Some{c} : Maybe<&2, Ss.Call>}, Gc.And(Root.back(g, U32.inc(e), c, bs), S.Link.is(bs, Prog.two(g), G.At.mode(), G.Mode.off()))))))
 
+# the lanes from 1 to k wrote their boards in the epoch e
+def Boards.known(k: Nat, +bs: Mm.Buffers, +two: Nat, +r: U32, +e: U32) -> Data:
+  match k:
+    case 0n:
+      Unit
+    case 1n++p:
+      Gc.And(Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 1n+p, two, v), Hp.Ex(U32, w => Gc.And(S.Link.is(v, two, U32.add(109, U32.mul(5, r)), w), Board.epoch(w, e))))), Boards.known(p, bs, two, r, e))
+
 # THE FIRST LANE STOPPED THE OTHERS in this dispatch. They do not know it yet, and go on in the epoch e: nobody asks for what they do
 def Mid.off(t: Turn, +o: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
   match t:
     case Turn{+g, +q, +s, +r, +e, +w}:
       Hp.Ex(S.Cells, cs => Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c =>
-        Gc.And(Gc.Le(1n, o), Gc.And(Others.now(Turn{g, q, s, r, e, w}, o, a, S.Tasks.rest(All.tasks(a)), cs, bs, p, k, c), Gc.And(S.Boards.of(o, bs, Prog.two(g), r, e, S.Tasks.rest(All.tasks(a))), Gc.And(Read.now(Turn{g, q, s, r, e, w}, o, w0, All.tasks(a), bs),
+        Gc.And(Gc.Le(1n, o), Gc.And(Others.now(Turn{g, q, s, r, e, w}, o, a, S.Tasks.rest(All.tasks(a)), cs, bs, p, k, c), Gc.And(Gc.And(Boards.known(Nat.sub(o, 1n), bs, Prog.two(g), r, e), Board.quiet(bs, Prog.two(g), r, U32.inc(e), 0n)), Gc.And(Read.now(Turn{g, q, s, r, e, w}, o, w0, All.tasks(a), bs),
           Gc.And(Root.new(g, e, a, bs), Gc.And(S.Link.is(bs, Prog.two(g), G.At.epoch(), U32.inc(e)), Gc.And(Firsts(bs, Prog.two(g), r, U32.inc(e), w, 0, 0, 0, 0), Gc.And(Banks.now(bs, Prog.two(g), r, o, w), S.Yes(U32.is_lt(U32.inc(e), 4294967294))))))))))))))
 
 # in a stop that began in a dispatch before
