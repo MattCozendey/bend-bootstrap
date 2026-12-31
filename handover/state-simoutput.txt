@@ -9,7 +9,7 @@ THE CHECKPOINT BEGINS AND ENDS: lanes_ground_start.bend, 1284 of 1284 in its sma
   held.start: Held after Pieces.make for a first checkpoint. clear.made: Clear after it, for the first one and for more pieces. held.same: Held stays when the words of the checkpoint and the bottom frame do (a refusal).
   last.end: after the last stop (At.last = 1) the ground is 0, so there is no checkpoint: Check.at of None. It is said of the end of Collected (Ends; collected.of says that it is that code).
   No array: Machine/proofs/arrays_seen.bend (916 of 916): a walk over the code; a turn keeps "Flat is 1 or the word 0 of the arrays is 0"; none.read takes that to Flat.none of the memory.
-A TURN KEEPS THE CHECKPOINT: lanes_ground_turn.bend, turn (Turn.law), 925 of 925 in its small book. keeps (Keeps.law) says it of N.Check.now. One lemma for each Deed of lane-law-join.txt but Pieces.make, Halt, a stop and Back.go.
+A TURN KEEPS THE CHECKPOINT: lanes_ground_turn.bend, turn (Turn.law), found in the book of 973 in its small book. keeps (Keeps.law) says it of N.Check.now. One lemma for each Deed of lane-law-join.txt but Pieces.make, Halt, a stop and Back.go.
   To use it, a kind of turn shows Goes: S.Wrote in the lane's places, the notes, and from its old space on; new cells and notes start behind a nursery or an old space; the watched frames stay where they were; nursery and old space only go up;
   a lane that comes is behind lo, where the pieces start. And that the words Marks() of the first slice are the same. It gives Checked, and `now` gives N.Check.now. Memory.now has two clauses more (Spaces.pages, Root.limits): not here.
 PIECES.MAKE GIVES THE CHECKPOINT: the law makes of built (26a217442, merged here) on the new text: lanes_make_proof.bend 2430 of 2430, two real states lanes_make_real.bend 2625 of 2625.
@@ -22,7 +22,13 @@ ALL OF N.Memory.now FOR EACH TURN: lanes_ground_memory.bend, memory (961 of 961)
 ON THE SECOND LIST OF CLAUSES (wip/lanesbase 3fad10b31): Goes asks two things more: the end of the first nursery never goes back (Rises), and without pieces a turn makes no note. Check.kept of None says too that there are no notes.
 NOT MINE, refused on 3fad10b31 too: lanes_boots_act rests.to, quiet.to; lanes_still_lane left.at, join.now; lanes_still_task status; lanes_still_state has, lanes, low; lanes_areas front.own; lanes_areas_real left; lanes_given_up free.of;
   first_module does not compile (sim_min: min.go).
-OPEN: that each step of a lane gives S.Wrote (Lane.law), and Goes and Grows for each kind of turn.
+THE KINDS OF TURNS, for N.Memory.now: lanes_goes.bend (1010 of 1010). within: a turn inside of a function. called: the turn that comes to the next call, where the lane has other registers and cells (P.Lanes.put). Both may lose notes.
+  lanes_goes_forks.bend (1028 of 1028): noted.memory for notes and pushes (Note.law, Pushed.law), popped.memory for pops and skips (Back.pops.law): what these laws of lanes_jumps.bend write is in the places of the lane. joins
+  (Back.enters.law) writes nothing in the memory: within, with Ap.wrote.refl.
+GAP FOR THE ORDINARY TURN (plain, inner, calls): within and called ask for S.Wrote(memory now, memory then, places of the lane). Nobody gives it. 1. The walk of turnsend says which words of CONTROL a turn may touch, not which of the memory.
+  2. The clause N.Stay(N.Lane.others(l, y, cs), ..) of N.Lane.goes, and with it Turns.law and Where.is of lanes_block.bend, name the bottom frame, the shown cells, the notes and the places of other lanes, but not the words of the checkpoint
+  (Layout.old up to b): the words of its call are no cell and no note. So Check.at does not follow from it. Block.law itself holds for any list ks that is apart from the lane, so it can take these words too.
+OPEN: the gap, and Grows for a collection between two calls (Regs.go of lanes_goes.bend: whole pages, and Em.First for the first lane).
   Real states: handover/checkpoint-clauses.rs. 8 runs without a refusal, and work8 with at most 80, 120 and 140 pages and keep11 with 80, where the first lane goes back to the checkpoint in a stop: no clause is false.
   66 to 96 pages, one lane against eight (keep11, work8, 500:1 and 500:8): no size is enough for one lane and not for eight. The reader does not ask for "no array".
 
