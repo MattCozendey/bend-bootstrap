@@ -127,6 +127,8 @@ import ./Targets/shared/roles/proofs/value_joined.bend as RolesValueJoined
 import ./Targets/shared/roles/proofs/value_main.bend as RolesValueMain
 import ./Targets/shared/roles/proofs/value_show.bend as RolesValueShow
 import ./Targets/shared/roles/proofs/closed.bend as RolesClosed
+import ./Targets/shared/roles/proofs/main_turn.bend as MainTurnProof
+import ./Targets/shared/roles/proofs/main_end.bend as MainEndProof
 import ./Targets/Wasm/proofs/role_try.bend as RoleWasmProof
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof

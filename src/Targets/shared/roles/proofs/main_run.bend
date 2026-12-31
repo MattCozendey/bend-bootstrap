@@ -21,9 +21,9 @@ import ./closed.bend as Cl
 # The functions
 # -------------
 
-# norm, split, min, ensure, box, fields, chain, byte, bits, bit, strict
+# the helpers of any/fine.bend, then ensure, byte, bits, bit and strict
 def Hs() -> Cl.Us():
-  [1n, 2n, 3n, 8n, 18n, 19n, 20n, 28n, 29n, 30n, 31n]
+  [1n, 2n, 3n, 18n, 19n, 20n, 40n, 41n, 69n, 70n, 71n, 72n, 73n, 74n, 75n, 76n, 77n, 78n, 79n, 80n, 81n, 82n, 83n, 84n, 85n, 86n, 87n, 88n, 89n, 90n, 91n, 96n, 99n, 100n, 102n, 104n, 105n, 106n, 107n, 108n, 109n, 110n, 8n, 28n, 29n, 30n, 31n]
 
 # gs has them as the program x has them
 def Same.funs(+gs: Cl.Funs(), +x: Ss.Fix) -> Data:

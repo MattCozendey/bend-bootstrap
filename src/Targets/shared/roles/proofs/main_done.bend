@@ -1,9 +1,7 @@
-# Rt.done of a main
-# =================
+# A main ends a step with a request, and there is memory for it
+# =============================================================
 #
-# LEMMA done: when the program of a main has its last value, the step ends as Flow ends the turn: with the bytes of the result, with a
-# request (the message that the pair reads, whose bytes are in the memory, and the function for the answer in Reg.next), or with no result. The
-# cells and the words l stay in a step that ends with a request.
+# LEMMA ask.goes: Rt.ensure makes room for the message, and the step ends with it, or there is no memory.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
