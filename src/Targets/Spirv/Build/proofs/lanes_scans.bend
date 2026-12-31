@@ -42,6 +42,16 @@ import ../../Link/proofs/turn_vars.bend as Tv
 import ../../Link/proofs/turn_bulk.bend as Tb
 import ../../Link/proofs/turn_row.bend as Rw
 import ../../Link/proofs/turn_next.bend as Tn
+import ../../Link/proofs/turn_mem.bend as Tm
+import ../../Link/proofs/turn.bend as Tt
+import ../../Link/proofs/boot.bend as Bt
+import ../../Link/proofs/boot_line.bend as Bl
+import ../../Link/proofs/grow.bend as Gw
+import ../../../../Shared/proofs/nat.bend as Na
+import ../../../../Shared/proofs/u32.bend as U321
+import ../../Machine/proofs/floats/numbers.bend as Fn
+import ../../../../Shared/proofs/double.bend as Dou
+import ./lanes_boots_host.bend as Bh
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 
@@ -113,6 +123,12 @@ def Cpu.fp(d: S.Cpu) -> U32:
 def From(+vs: Vs(), +d: S.Cpu) -> Data:
   Gc.And(Gt.Full(vs), S.Vars.cpu(vs, d))
 
+# the variables of a machine that starts at d
+def vars(+two: Nat, d: S.Cpu) -> From(S.Cpu.vars(d, Gu.U(two)), d):
+  match d:
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc}:
+      ({==}, ({==}, ({==}, ({==}, ({==}, {==})))))
+
 # after it the lane is there again with less work, or the scan is over
 def After(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +d: S.Cpu, +s: Ts.Kept, +k: Nat, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
   Gc.Alt(Gc.And({d1 == d : S.Cpu}, Hp.Ex(Ts.Kept, s2 => Hp.Ex(Nat, k2 => Gc.And(At(n, two, lo, hi, base, end, e, d, u, s2, k2), Tn.Shorter(k, k2, s, s2))))), Gc.And({d1 == Cpu.next(d) : S.Cpu}, Over(n, two, end, e, d, u)))
@@ -125,8 +141,8 @@ def Turn.law() -> Type:
 
 # FACT goes: there is such a turn
 def Goes.law() -> Type:
-  @+n: Lr.Nums -> @+two: Nat -> @+lo: Nat -> @+hi: Nat -> @+base: Nat -> @+end: Nat -> @+e: Ps.Pass -> @+d: S.Cpu -> @+v: Mm.Buffers -> @+s: Ts.Kept -> @+k: Nat -> @+vs: Vs() ->
-    Fit(two, Cpu.fp(d)) -> Order(lo, hi, base, end) -> At(n, two, lo, hi, base, end, e, d, v, s, k) -> From(vs, d) -> Hp.Ex(Vs(), ws => Hp.Ex(Mm.Buffers, u => N.Bulk(two, vs, v, ws, u)))
+  @+n: Lr.Nums -> @+two: Nat -> @+lo: Nat -> @+hi: Nat -> @+base: Nat -> @+end: Nat -> @+e: Ps.Pass -> @+pc: U32 -> @+fp: U32 -> @+alt: U32 -> @+sp: U32 -> @+acc: U32 -> @+v: Mm.Buffers -> @+s: Ts.Kept -> @+k: Nat -> @+vs: Vs() ->
+    Fit(two, fp) -> Order(lo, hi, base, end) -> At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, v, s, k) -> From(vs, S.Cpu{pc, fp, alt, sp, acc}) -> Hp.Ex(Vs(), ws => Hp.Ex(Mm.Buffers, u => Gc.And(N.Bulk(two, vs, v, ws, u), Hp.Ex(S.Cpu, d1 => S.Vars.cpu(ws, d1)))))
 
 # A lane with more variables
 # --------------------------
@@ -366,3 +382,246 @@ def turn.open(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat,
 def turn() -> Turn.law():
   +n => +two => +lo => +hi => +base => +end => +e => +pc => +fp => +alt => +sp => +acc => +v => +s => +k => +vs => +ws => +u => +d1 => +fit => +ord => h => fr => b => +c =>
     turn.open(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, s, k, vs, ws, u, d1, fit, ord, h, fr, b, c)
+
+# FACT goes
+# ---------
+
+# the own variables of the lane
+def Owns(+two: Nat) -> Vs():
+  Me.With(U32, Me.With(U32, Zeros(60n), G.Rel(), Ma.Vars.count(), Rel(two)), G.On(), Ma.Vars.count(), 1)
+
+def owns(+two: Nat) -> Gc.And(N.More.has(Owns(two), G.On(), 1), Gc.And(N.More.has(Owns(two), G.Rel(), Rel(two)), Gc.And(N.More.has(Owns(two), G.Goes(), 0), N.More.has(Owns(two), G.Again(), 0)))):
+  ({==}, ({==}, ({==}, {==})))
+
+def shape.len(xs: Vs(), +ys: Vs()) -> {List.length(&2, U32, Gt.Lane.vars(Gt.Shape(xs), ys)) == List.length(&2, U32, Gt.Lane.vars(xs, ys)) : Nat}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{_, +rest}:
+      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, U32, Gt.Lane.vars(Gt.Shape(rest), ys)), List.length(&2, U32, Gt.Lane.vars(rest, ys)), shape.len(rest, ys))
+
+def owns.size(+two: Nat, +vs: Vs(), +full: Gt.Full(vs)) -> Size(Gt.Lane.vars(vs, Owns(two))):
+  %shape.len(vs, Owns(two)) : Yes(Nat.is_lt(U32.to_nat(G.Vars()), _))
+  %Equal.sym(Vs(), Gt.Shape(vs), Gt.First(), full) : Yes(Nat.is_lt(U32.to_nat(G.Vars()), List.length(&2, U32, Gt.Lane.vars(_, Owns(two)))))
+  {==}
+
+def len.none(vs: Vs()) -> {List.length(&2, U32, vs) == List.length(&2, U32, Gt.Lane.vars(Gt.Shape(vs), Nil{})) : Nat}:
+  match vs:
+    case Nil{}:
+      {==}
+    case Con{_, +rest}:
+      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, U32, rest), List.length(&2, U32, Gt.Lane.vars(Gt.Shape(rest), Nil{})), len.none(rest))
+
+def full.len(+vs: Vs(), +full: Gt.Full(vs)) -> {List.length(&2, U32, vs) == 28n : Nat}:
+  Equal.trans(Nat, List.length(&2, U32, vs), List.length(&2, U32, Gt.Lane.vars(Gt.Shape(vs), Nil{})), 28n, len.none(vs), (%Equal.sym(Vs(), Gt.Shape(vs), Gt.First(), full) : {List.length(&2, U32, Gt.Lane.vars(_, Nil{})) == 28n : Nat}; {==}))
+
+# the first n of more than n variables
+def Cut(+n: Nat, +zs: Vs()) -> Data:
+  Hp.Ex(Vs(), ws => Hp.Ex(Vs(), ys => Gc.And({zs == Gt.Lane.vars(ws, ys) : Vs()}, {List.length(&2, U32, ws) == n : Nat})))
+
+def cut.con(+n: Nat, +y: U32, +rest: Vs(), h: Cut(n, rest)) -> Cut(1n+n, Con{y, rest}):
+  (+ws, (+ys, (+e, +l))) = h
+  (Con{y, ws}, (ys, (Equal.cong(Vs(), Vs(), t => Con{y, t}, rest, Gt.Lane.vars(ws, ys), e), Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, U32, ws), n, l))))
+
+def cut(n: Nat, zs: Vs(), +l: Li.Le(n, List.length(&2, U32, zs))) -> Cut(n, zs):
+  match n zs:
+    case 0n +zs0:
+      (Nil{}, (zs0, ({==}, {==})))
+    case 1n+(+p) Nil{}:
+      K.ff(Cut(1n+p, Nil{}), l)
+    case 1n+(+p) Con{+y, +rest}:
+      cut.con(p, y, rest, cut(p, rest, l))
+
+def there(+ws: Vs(), +m: Nat, +i: U32, +e: {Bs.inc(m, 0) == i : U32}, +l: {List.length(&2, U32, ws) == 28n : Nat}, +k: Yes(Nat.is_lt(m, 28n))) -> Bs.Some.at(ws, i, 0):
+  %e : Bs.Some.at(ws, _, 0)
+  Bs.there(m, ws, 0, (%Equal.sym(Nat, List.length(&2, U32, ws), 28n, l) : Yes(Nat.is_lt(m, _)); k))
+
+def cpu.some(+ws: Vs(), a: Bs.Some.at(ws, Ma.Pc(), 0), b: Bs.Some.at(ws, Ma.Fp(), 0), c: Bs.Some.at(ws, Ma.Alt(), 0), d: Bs.Some.at(ws, Ma.Sp(), 0), e: Bs.Some.at(ws, Ma.Acc(), 0)) -> Hp.Ex(S.Cpu, d1 => S.Vars.cpu(ws, d1)):
+  match a b c d e:
+    case Tuple{+a1, ha} Tuple{+b1, hb} Tuple{+c1, hc} Tuple{+d1, hd} Tuple{+e1, he}:
+      (S.Cpu{a1, b1, c1, d1, e1}, (ha, (hb, (hc, (hd, he)))))
+
+def cpu.there(+ws: Vs(), +l: {List.length(&2, U32, ws) == 28n : Nat}) -> Hp.Ex(S.Cpu, d1 => S.Vars.cpu(ws, d1)):
+  cpu.some(ws, there(ws, U32.to_nat(Ma.Pc()), Ma.Pc(), {==}, l, {==}), there(ws, U32.to_nat(Ma.Fp()), Ma.Fp(), {==}, l, {==}), there(ws, U32.to_nat(Ma.Alt()), Ma.Alt(), {==}, l, {==}), there(ws, U32.to_nat(Ma.Sp()), Ma.Sp(), {==}, l, {==}), there(ws, U32.to_nat(Ma.Acc()), Ma.Acc(), {==}, l, {==}))
+
+def Went(+two: Nat, +vs: Vs(), +v: Mm.Buffers) -> Data:
+  Hp.Ex(Vs(), ws => Hp.Ex(Mm.Buffers, u => Gc.And(N.Bulk(two, vs, v, ws, u), Hp.Ex(S.Cpu, d1 => S.Vars.cpu(ws, d1)))))
+
+def goes.cut(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +full: Gt.Full(vs), +pc: U32, +z: S.Control.is(v, 0, 0), +hp: S.Vars.has(vs, Ma.Pc(), pc), +mk: {Me.Read(v, 3, pc) == Some{189} : Mu()}, +zs: Vs(), +u: Mm.Buffers, +r: Runs(Gt.Lane.vars(vs, Owns(two)), v, zs, u), h: Cut(28n, zs)) -> Went(two, vs, v):
+  (+ws, (+ys, (+e, +l))) = h
+  (ws, (u, ((Owns(two), (ys, ((z, (pc, (189, (hp, (mk, ({==}, {==})))))), (owns(two), (Equal.trans(Nat, List.length(&2, U32, ws), 28n, List.length(&2, U32, vs), l, Equal.sym(Nat, List.length(&2, U32, vs), 28n, full.len(vs, full))),
+    (%e : Runs(Gt.Lane.vars(vs, Owns(two)), v, _, u); r)))))), cpu.there(ws, l))))
+
+def goes.next(+n: Lr.Nums, +two: Nat, +q: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +v: Mm.Buffers, +s: Ts.Kept, +k: Nat, +vs: Vs(), +full: Gt.Full(vs), +z: S.Control.is(v, 0, 0), +hp: S.Vars.has(vs, Ma.Pc(), pc), +mk: {Me.Read(v, 3, pc) == Some{189} : Mu()}, +left: U32, +run: U32,
+  h: Tn.Nexts(n, q, fp, Rel(two), pc, lo, hi, base, end, e, Gt.Lane.vars(vs, Owns(two)), v, left, run, s, k)) -> Went(two, vs, v):
+  (+zs, (+u, (_, (_, ((+does, (+mask, _)), _))))) = h
+  goes.cut(two, vs, v, full, pc, z, hp, mk, zs, u, does, cut(28n, zs, K.le.trans(28n, 87n, List.length(&2, U32, zs), {==}, K.lt.le(U32.to_nat(G.Vars()), List.length(&2, U32, zs), Mt.same.size(Mt.Changed(), Gt.Lane.vars(vs, Owns(two)), zs, mask, owns.size(two, vs, full))))))
+
+def goes.here(+n: Lr.Nums, +two: Nat, +q: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +v: Mm.Buffers, +s: Ts.Kept, +k: Nat, +vs: Vs(), +full: Gt.Full(vs), +room: Room(q, end), +fit: Fit(two, fp), +ord: Order(lo, hi, base, end), +z: S.Control.is(v, 0, 0), +hp: S.Vars.has(vs, Ma.Pc(), pc), +mk: {Me.Read(v, 3, pc) == Some{189} : Mu()},
+  h: Hp.Ex(U32, left => Hp.Ex(U32, run => Tn.Here(n, q, fp, Rel(two), pc, lo, hi, base, end, e, Gt.Lane.vars(vs, Owns(two)), v, left, run, s, k)))) -> Went(two, vs, v):
+  (+fq, +le) = room
+  ((+differ, +apart), _) = fit
+  (+a, (+b, +c)) = ord
+  (+left, (+run, +h1)) = h
+  goes.next(n, two, q, lo, hi, base, end, e, pc, fp, v, s, k, vs, full, z, hp, mk, left, run, Tn.next()(n)(q)(fp)(Rel(two))(pc)(lo)(hi)(base)(end)(e)(Gt.Lane.vars(vs, Owns(two)))(v)(left)(run)(s)(k)(fq)(le)(a)(b)(c)(differ)(apart)(h1))
+
+def goes.open(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +s: Ts.Kept, +k: Nat, +vs: Vs(), +fit: Fit(two, fp), +ord: Order(lo, hi, base, end), h: At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, v, s, k), fr: From(vs, S.Cpu{pc, fp, alt, sp, acc})) -> Went(two, vs, v):
+  (+q, (+room, (+z, (+mr, +rest)))) = h
+  (+full, (+c1, (+c2, _))) = fr
+  +ps = Gt.Lane.vars(vs, Owns(two))
+  +sz = owns.size(two, vs, full)
+  goes.here(n, two, q, lo, hi, base, end, e, pc, fp, v, s, k, vs, full, room, fit, ord, z, c1, K.p2.fst({Me.Read(v, 3, pc) == Some{189} : Mu()}, {Me.Read(v, 3, U32.add(pc, 1)) == Some{2} : Mu()}, K.p2.fst(K.P2({Me.Read(v, 3, pc) == Some{189} : Mu()}, {Me.Read(v, 3, U32.add(pc, 1)) == Some{2} : Mu()}), K.P2({Me.Read(v, 3, U32.add(pc, 2)) == Some{0} : Mu()}, {Me.Read(v, 3, U32.add(pc, 3)) == Some{4} : Mu()}), K.p2.fst(Mt.Marked(v, pc, 2), Tn.Reads(v, fp), mr))),
+    here(n, q, fp, Rel(two), pc, lo, hi, base, end, e, ps, v, s, k, Gt.at.app(vs, Owns(two), Ma.Pc(), 0, pc, c1), Gt.at.app(vs, Owns(two), Ma.Fp(), 0, fp, c2), Gt.own(vs, Owns(two), G.On(), 1, full, {==}, {==}), Gt.own(vs, Owns(two), G.Goes(), 0, full, {==}, {==}), Gt.own(vs, Owns(two), G.Again(), 0, full, {==}, {==}), Gt.own(vs, Owns(two), G.Rel(), Rel(two), full, {==}, {==}), sz, mr, rest,
+      Bs.var.at(U32.to_nat(Ma.Left()), ps, Ma.Left(), {==}, {==}, sz), Bs.var.at(U32.to_nat(Ma.Run()), ps, Ma.Run(), {==}, {==}, sz)))
+
+def goes() -> Goes.law():
+  +n => +two => +lo => +hi => +base => +end => +e => +pc => +fp => +alt => +sp => +acc => +v => +s => +k => +vs => +fit => +ord => h => fr => goes.open(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, s, k, vs, fit, ord, h, fr)
+
+# The end of a dispatch between two turns
+# ---------------------------------------
+
+# the memory has p pages
+def Pages(+v: Mm.Buffers, +p: U32) -> Data:
+  Gc.And(Yes(U32.is_lt(p, 65536)), {W.Size(v, 1) == Some{U32.mul(p, 16384)} : Mu()})
+
+# what the host puts are pages, and no fewer than before
+def Grown(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Pages(v, p), Pages(w, q)), Yes(U32.is_le(p, q)))))
+
+def More.of(+a: Nat, +b: Nat) -> Data:
+  Hp.Ex(Nat, x => {b == Nat.add(a, x) : Nat})
+
+def more.up(+a: Nat, +b: Nat, h: More.of(a, b)) -> More.of(1n+a, 1n+b):
+  (+x, +e) = h
+  (x, Equal.cong(Nat, Nat, n => 1n+n, b, Nat.add(a, x), e))
+
+def more.of(a: Nat, b: Nat, +l: Gc.Le(a, b)) -> More.of(a, b):
+  match a b:
+    case 0n +b0:
+      (b0, {==})
+    case 1n+(+p) 0n:
+      K.ff(More.of(1n+p, 0n), l)
+    case 1n+(+p) 1n+(+q):
+      more.up(p, q, more.of(p, q, l))
+
+def Kept(+v: Mm.Buffers, +w: Mm.Buffers, +i: U32) -> Data:
+  {Me.Read(w, 0, i) == Me.Read(v, 0, i) : Mu()}
+
+def kept.at(+v: Mm.Buffers, +w: Mm.Buffers, +i: U32, +m: Nat, +e: {U32.to_nat(i) == m : Nat}, h: {Me.Read(v, 0, Gu.U(m)) == Me.Read(w, 0, Gu.U(m)) : Mu()}) -> Kept(v, w, i):
+  %Na.from.to(i) : Kept(v, w, _)
+  %Equal.sym(Nat, U32.to_nat(i), m, e) : Kept(v, w, U32.from_nat(_))
+  %Equal.sym(U32, U32.from_nat(m), Gu.U(m), Nm.u32.from(m)) : Kept(v, w, _)
+  Equal.sym(Mu(), Me.Read(v, 0, Gu.U(m)), Me.Read(w, 0, Gu.U(m)), h)
+
+def kept.low(+v: Mm.Buffers, +w: Mm.Buffers, +i: U32, +l: Gc.Lt(U32.to_nat(i), 34n), +b: S.Words.both(23n, v, 0, 11n, w, 0, 11n), h: More.of(11n, U32.to_nat(i))) -> Kept(v, w, i):
+  (+x, +e) = h
+  kept.at(v, w, i, Nat.add(11n, x), e, Bh.both.at(23n, x, v, 0, 11n, w, (%e : Yes(Nat.is_lt(_, 34n)); l), b))
+
+def kept.high(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +i: U32, +l: Gc.Lt(U32.to_nat(i), Sl.Slice.size(two)), +b: S.Words.both(Nat.sub(Sl.Slice.size(two), 39n), v, 0, 39n, w, 0, 39n), h: More.of(39n, U32.to_nat(i))) -> Kept(v, w, i):
+  (+x, +e) = h
+  kept.at(v, w, i, Nat.add(39n, x), e, Bh.both.at(Nat.sub(Sl.Slice.size(two), 39n), x, v, 0, 39n, w, (%e : Yes(Nat.is_lt(_, Sl.Slice.size(two))); l), b))
+
+def kept.of(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +i: U32, +a: S.Words.both(23n, v, 0, 11n, w, 0, 11n), +b: S.Words.both(Nat.sub(Sl.Slice.size(two), 39n), v, 0, 39n, w, 0, 39n), h: Stays(two, i)) -> Kept(v, w, i):
+  match h:
+    case Inl{Tuple{+g, +l}}:
+      kept.low(v, w, i, l, a, more.of(11n, U32.to_nat(i), g))
+    case Inr{Tuple{+g, +l}}:
+      kept.high(two, v, w, i, l, b, more.of(39n, U32.to_nat(i), g))
+
+def Kept.all(xs: Vs(), +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  match xs:
+    case Nil{}:
+      Unit
+    case Con{+i, rest}:
+      Gc.And(Kept(v, w, i), Kept.all(rest, v, w))
+
+def kept.all(xs: Vs(), +two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +a: S.Words.both(23n, v, 0, 11n, w, 0, 11n), +b: S.Words.both(Nat.sub(Sl.Slice.size(two), 39n), v, 0, 39n, w, 0, 39n), h: Stay.all(xs, two)) -> Kept.all(xs, v, w):
+  match xs h:
+    case Nil{} _:
+      Unit{}
+    case Con{+i, +rest} Tuple{s, more}:
+      (kept.of(two, v, w, i, a, b, s), kept.all(rest, two, v, w, a, b, more))
+
+# the memory has what it had
+def longer(+v: Mm.Buffers, +w: Mm.Buffers, h: N.Longer(v, w, 1), +o: U32, +x: U32, +r: {Me.Read(v, 1, o) == Some{x} : Mu()}) -> {Me.Read(w, 1, o) == Some{x} : Mu()}:
+  (+z, (+hz, +b)) = h
+  +l = {Tt.read.lt.size.of(Mm.Buffers.at(v, 1), o, z, x, hz, r) : Yes(U32.is_lt(o, z))}
+  +g = Bh.both.at(U32.to_nat(z), U32.to_nat(o), v, 1, 0n, w, (%Na.lt.to(o, z) : Yes(_); l), b)
+  Equal.trans(Mu(), Me.Read(w, 1, o), Me.Read(v, 1, o), Some{x}, (%Na.from.to(o) : {Me.Read(w, 1, _) == Me.Read(v, 1, _) : Mu()}; %Equal.sym(U32, U32.from_nat(U32.to_nat(o)), Gu.U(U32.to_nat(o)), Nm.u32.from(U32.to_nat(o))) : {Me.Read(w, 1, _) == Me.Read(v, 1, _) : Mu()};
+    Equal.sym(Mu(), Me.Read(v, 1, Gu.U(U32.to_nat(o))), Me.Read(w, 1, Gu.U(U32.to_nat(o))), g)), r)
+
+def word.long(+n: Lr.Nums, +x: Nt.Wd, +v: Mm.Buffers, +w: Mm.Buffers, +i: Nat, +g: N.Longer(v, w, 1), h: Ls.Has(n, x, v, 1, i)) -> Ls.Has(n, x, w, 1, i):
+  (+lo, (+hi, (r, (+a, +b)))) = h
+  (lo, (hi, (r, (longer(v, w, g, Ls.At(i), lo, a), longer(v, w, g, U32.add(Ls.At(i), 1), hi, b)))))
+
+def words.long(xs: List<&2, Nt.Wd>, +n: Lr.Nums, +v: Mm.Buffers, +w: Mm.Buffers, +i: Nat, +g: N.Longer(v, w, 1), h: Ls.Words(xs, n, v, 1, i)) -> Ls.Words(xs, n, w, 1, i):
+  match xs h:
+    case Nil{} _:
+      Unit{}
+    case Con{+x, +rest} Tuple{a, more}:
+      (word.long(n, x, v, w, i, g, a), words.long(rest, n, v, w, 1n+i, g, more))
+
+def Div(+a: U32) -> Data:
+  {U32.div(U32.mul(a, 16384), 16384) == a : U32}
+
+def pages.one(+a: U32, +b: U32, +la: Div(a), +lb: Div(b), +e: {U32.mul(a, 16384) == U32.mul(b, 16384) : U32}) -> {a == b : U32}:
+  Equal.trans(U32, a, U32.div(U32.mul(a, 16384), 16384), b, Equal.sym(U32, U32.div(U32.mul(a, 16384), 16384), a, la), (%Equal.sym(U32, U32.mul(a, 16384), U32.mul(b, 16384), e) : {U32.div(_, 16384) == b : U32}; lb))
+
+def pages.up(+q: Nat, +p: U32, +t: U32, +fq: {Nm.fits(Nms.n16(), q) == True{} : Bool}, +same: {p == U32.from_nat(q) : U32}, +pt: Yes(U32.is_le(p, t))) -> Gc.Le(q, U32.to_nat(t)):
+  %U321.to.from(q, Fn.small(Nms.n16(), q, {==}, fq)) : Gc.Le(_, U32.to_nat(t))
+  %same : Gc.Le(U32.to_nat(_), U32.to_nat(t))
+  %Na.le.to(p, t) : Yes(_)
+  pt
+
+# there is room for as many cells
+def Roomy(+w: Mm.Buffers, +end: Nat) -> Data:
+  Hp.Ex(Nat, q2 => Gc.And(Room(q2, end), {W.Size(w, 1) == Some{U32.mul(U32.from_nat(q2), 16384)} : Mu()}))
+
+def room.more(+q: Nat, +end: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +r: Room(q, end), +z: {W.Size(v, 1) == Some{U32.mul(U32.from_nat(q), 16384)} : Mu()}, h: Grown(v, w)) -> Roomy(w, end):
+  (+fq, +le) = r
+  (+p, (+t, (((+lp, +zp), (+lt, +zt)), +pt))) = h
+  +same = pages.one(p, U32.from_nat(q), Bl.pages.back(p, lp), Gw.div.mul.page(q, fq), K.some.inj(U32, U32.mul(p, 16384), U32.mul(U32.from_nat(q), 16384), Equal.trans(Mu(), Some{U32.mul(p, 16384)}, W.Size(v, 1), Some{U32.mul(U32.from_nat(q), 16384)}, Equal.sym(Mu(), W.Size(v, 1), Some{U32.mul(p, 16384)}, zp), z)))
+  (U32.to_nat(t), ((Bt.u32.lt_most.fits16(t, lt), K.le.trans(end, Q.times2(13n, q), Q.times2(13n, U32.to_nat(t)), le, Dou.times2.le(13n, q, U32.to_nat(t), pages.up(q, p, t, fq, same, pt)))),
+    (%Equal.sym(U32, U32.from_nat(U32.to_nat(t)), t, Na.from.to(t)) : {W.Size(w, 1) == Some{U32.mul(_, 16384)} : Mu()}; zt)))
+
+# FACT host: the lane is where it was, with the same work left
+def Host.law() -> Type:
+  @+n: Lr.Nums -> @+two: Nat -> @+lo: Nat -> @+hi: Nat -> @+base: Nat -> @+end: Nat -> @+e: Ps.Pass -> @+pc: U32 -> @+fp: U32 -> @+alt: U32 -> @+sp: U32 -> @+acc: U32 -> @+v: Mm.Buffers -> @+w: Mm.Buffers -> @+s: Ts.Kept -> @+k: Nat ->
+    Fit(two, fp) -> At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, v, s, k) -> N.Break.puts(v, w, two) -> Grown(v, w) -> At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, w, s, k)
+
+def held(+v: Mm.Buffers, +w: Mm.Buffers, +i: U32, +x: U32, e: Kept(v, w, i), h: {Me.Read(v, 0, i) == Some{x} : Mu()}) -> {Me.Read(w, 0, i) == Some{x} : Mu()}:
+  Equal.trans(Mu(), Me.Read(w, 0, i), Me.Read(v, 0, i), Some{x}, e, h)
+
+def there.held(+v: Mm.Buffers, +w: Mm.Buffers, +i: U32, +e: Kept(v, w, i), h: Tn.There(v, i)) -> Tn.There(w, i):
+  (+x, r) = h
+  (x, held(v, w, i, x, e, r))
+
+def control.held(s: Ts.Kept, +v: Mm.Buffers, +w: Mm.Buffers, +fp: U32, +rel: U32, +lo: Nat, +hi: Nat, a: Kept(v, w, 20), b: Kept(v, w, 22), c: Kept(v, w, 24), d: Kept(v, w, Ts.Local(fp)), e: Kept(v, w, Ts.Follow(rel)), f: Kept(v, w, Ts.Many(rel)), g: Kept(v, w, Ts.From(rel)), i: Kept(v, w, Ts.Into(rel)), h: Ts.Control(v, fp, rel, lo, hi, s)) -> Ts.Control(w, fp, rel, lo, hi, s):
+  match s h:
+    case Ts.Kept{_, +top, +x, +last, +k, _, _} Tuple{Tuple{h1, h2}, Tuple{Tuple{h3, h4}, Tuple{Tuple{h5, h6}, Tuple{+y, Tuple{+z, Tuple{Tuple{h7, h8}, rest}}}}}}:
+      ((held(v, w, 20, Cd.Low8(lo), a, h1), held(v, w, 22, Cd.Low8(hi), b, h2)), ((held(v, w, 24, Cd.Low8(top), c, h3), held(v, w, Ts.Local(fp), Cd.Low8(x), d, h4)), ((held(v, w, Ts.Follow(rel), Me.Bit(last), e, h5), held(v, w, Ts.Many(rel), U32.from_nat(k), f, h6)),
+        (y, (z, ((held(v, w, Ts.From(rel), y, g, h7), held(v, w, Ts.Into(rel), z, i, h8)), rest))))))
+
+def code.held(+v: Mm.Buffers, +w: Mm.Buffers, +i: U32, +x: U32, +e: Tm.Same(v, w, 3), h: {Me.Read(v, 3, i) == Some{x} : Mu()}) -> {Me.Read(w, 3, i) == Some{x} : Mu()}:
+  Equal.trans(Mu(), Me.Read(w, 3, i), Me.Read(v, 3, i), Some{x}, Tm.same.read(v, w, 3, i, e), h)
+
+def marked.held(+v: Mm.Buffers, +w: Mm.Buffers, +pc: U32, +e: Tm.Same(v, w, 3), h: Mt.Marked(v, pc, 2)) -> Mt.Marked(w, pc, 2):
+  ((a, b), (c, d)) = h
+  ((code.held(v, w, pc, 189, e, a), code.held(v, w, U32.add(pc, 1), 2, e, b)), (code.held(v, w, U32.add(pc, 2), 0, e, c), code.held(v, w, U32.add(pc, 3), 4, e, d)))
+
+def host.new(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +w: Mm.Buffers, +s: Ts.Kept, +k: Nat, +z: S.Control.is(w, 0, 0), +c3: Tm.Same(v, w, 3), +long: N.Longer(v, w, 1), all: Kept.all(Words(two, fp), v, w), mk: Mt.Marked(v, pc, 2), rd: Tn.Reads(v, fp),
+  cells: Ls.Words(Ts.Kept.words(s), n, v, 1, 0n), big: {Nm.fits(Nms.n31(), Nv.Wds.length(Ts.Kept.words(s))) == True{} : Bool}, ctl: Ts.Control(v, fp, Rel(two), lo, hi, s), rest: Gc.And(Gc.And(Ts.Rest(lo, hi, base, s), Sp.Inv(Ts.Kept.pass(s), base, end)), Rw.Ends(k, Ts.Kept.pass(s), lo, hi, end, e)), r: Roomy(w, end)) -> At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, w, s, k):
+  (a, (b, (c, (d, (+d1, (+l2, (+l3, (f, (g, (i, (j, _))))))))))) = all
+  (r1, (r2, r3)) = rd
+  (+q, (room, size)) = r
+  (q, (room, (z, ((marked.held(v, w, pc, c3, mk), (there.held(v, w, B.Local(fp, 2), l2, r1), (there.held(v, w, U32.add(B.Local(fp, 2), 1), l3, r2), there.held(v, w, U32.add(B.Local(fp, 0), 1), d1, r3)))),
+    (((words.long(Ts.Kept.words(s), n, v, w, 0n, long, cells), (size, big)), control.held(s, v, w, fp, Rel(two), lo, hi, a, b, c, d, f, g, i, j, ctl)), rest)))))
+
+def host.open(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +w: Mm.Buffers, +s: Ts.Kept, +k: Nat, fit: Fit(two, fp), h: At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, v, s, k), b: N.Break.puts(v, w, two), g: Grown(v, w)) -> At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, w, s, k):
+  (_, (stay, _)) = fit
+  (+q, (+room, (_, ((mk, rd), (((cells, (+size, big)), ctl), rest))))) = h
+  (+z, (+low, (_, (_, (_, (+high, (_, (_, (+long, (_, +c3)))))))))) = b
+  host.new(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, w, s, k, z, c3, long, kept.all(Words(two, fp), two, v, w, low, high, stay), mk, rd, cells, big, ctl, rest, room.more(q, end, v, w, room, size, g))
+
+def host() -> Host.law():
+  +n => +two => +lo => +hi => +base => +end => +e => +pc => +fp => +alt => +sp => +acc => +v => +w => +s => +k => fit => h => b => g => host.open(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, w, s, k, fit, h, b, g)
