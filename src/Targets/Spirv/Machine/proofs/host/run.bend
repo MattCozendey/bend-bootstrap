@@ -57,16 +57,17 @@ def shader(+j: Nat, +m: Mm.Buffers, +vs: List<&2, U32>, +m1: Mm.Buffers, +g: {M.
 # the dispatch ends after j turns, with k steps left of n
 def Whole(+n: Nat, +t: Nat, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg) -> Data:
   Sigma<&2, &2, Nat, +j => Sigma<&2, &2, Me.St, +s => Sigma<&2, &2, Nat, +k => K.P2(K.P2(L.Le(j, 1n+t), {S.Shader.run(Ma.Machine.shader(), j, 0, M.Ready(m, t)) == Some{s} : Maybe<&2, Me.St>}),
-    K.P2({n == 1n+Nat.add(j, k) : Nat}, {M.Steps(k, M.Over(Some{s}, r, most), most) == c : M.Cfg}))>>>
+    K.P2({n == 1n+Nat.add(j, k) : Nat}, K.P2({M.Steps(1n+j, M.On(M.Load(M.Ready(m, t)), 1n+t, r), most) == M.Over(Some{s}, r, most) : M.Cfg}, {M.Steps(k, M.Over(Some{s}, r, most), most) == c : M.Cfg})))>>>
 
 def Goes(+n: Nat, +t: Nat, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg) -> Data:
-  K.P2({Sv.Spirv.control(m, 1) == 0 : U32}, Either<&2, &2, Whole(n, t, m, r, most, c), K.P2(L.Le(n, 1n+t), Yes(Tu.is_on(c)))>)
+  K.P2({Sv.Spirv.control(m, 1) == 0 : U32}, Either<&2, &2, Whole(n, t, m, r, most, c), K.P2(L.Le(n, 1n+t), {Tu.rest.of(c) == Some{r} : Maybe<&2, M.Rest>})>)
 
 def whole(+n: Nat, +t: Nat, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg, +vs: List<&2, U32>, +m1: Mm.Buffers, +one: {Sv.Spirv.control(m, 1) == 0 : U32}, +g: {M.Load(M.Ready(m, t)) == Some{Me.St{vs, m1}} : Maybe<&2, Me.St>},
   h: Tu.Split(n, 1n+t, vs, m1, r, most, c)) -> Goes(n, t, m, r, most, c):
   match h:
-    case Inl{(+j, (+s, (+k, ((a, e), d))))}:
-      (one, Inl{(j, (s, (k, ((a, Equal.trans(Maybe<&2, Me.St>, S.Shader.run(Ma.Machine.shader(), j, 0, M.Ready(m, t)), Tu.Tail(j, vs, m1), Some{s}, shader(j, M.Ready(m, t), vs, m1, g), e)), d))))})
+    case Inl{(+j, (+s, (+k, ((a, e), (d, (w, z))))))}:
+      (one, Inl{(j, (s, (k, ((a, Equal.trans(Maybe<&2, Me.St>, S.Shader.run(Ma.Machine.shader(), j, 0, M.Ready(m, t)), Tu.Tail(j, vs, m1), Some{s}, shader(j, M.Ready(m, t), vs, m1, g), e)), (d,
+        ((%Equal.sym(Maybe<&2, Me.St>, M.Load(M.Ready(m, t)), Some{Me.St{vs, m1}}, g) : {M.Steps(1n+j, M.On(_, 1n+t, r), most) == M.Over(Some{s}, r, most) : M.Cfg}; w), z))))))})
     case Inr{o}:
       (one, Inr{o})
 

@@ -181,11 +181,11 @@ def Major.code(+y: Rt.Layout) -> Nt.Ins:
         Nt.Ins.call{Rt.Rt.scan(), [Rt.L(3n)], Nt.Ins.call{Rt.Rt.slide(), [Rt.L(3n), to],
           Nt.Ins.let{Rt.Span(Rt.L(3n), top), Nt.Ins.set{Nt.Reg.top(), Rt.Plus(to, u),
             Nt.Ins.set{Nt.Reg.full(), Nt.Exp.if{Nt.Test.eq{}, Rt.L(4n), old, Rt.Plus(Rt.Plus(top, Rt.Op1(Nt.Op.half{}, u)), slack), Rt.Reg(Nt.Reg.full())},
-              Nt.Ins.set{Reg.old(), Nt.Exp.if{Nt.Test.eq{}, Rt.L(4n), old, to, old}, Nt.Ins.set{Nt.Reg.to(), wide, Rt.Go(Rt.Rt.room(), [to, Rt.L(2n)])}}}}}}}}}}})}}}
+              Nt.Ins.set{Reg.old(), Nt.Exp.if{Nt.Test.eq{}, Rt.L(4n), old, to, old}, Nt.Ins.set{Nt.Reg.from(), to, Nt.Ins.set{Nt.Reg.to(), wide, Rt.Go(Rt.Rt.room(), [to, Rt.L(2n)])}}}}}}}}}}}})}}}
 
-# Rt.room, for the nursery of this lane
+# Rt.room, for the nursery of this lane, which may start past its end, in the spare words
 def Room.code(+y: Rt.Layout) -> Nt.Ins:
-  Rt.Lt(Rt.Span(Nt.Exp.reg{Reg.start()}, Nt.Exp.reg{Reg.lim()}), Rt.L(1n),
+  Rt.Lt(Nt.Exp.reg{Reg.lim()}, Rt.Plus(Nt.Exp.reg{Reg.start()}, Rt.L(1n)),
     Nt.Ins.call{Rt.Rt.ensure(), [Rt.Plus(Rt.Plus(Rt.Reg(Nt.Reg.top()), Rt.L(1n)), Rt.N(Rt.Layout.spare(y)))], Rt.If1(Nt.Test.none{}, Rt.L(2n), Rt.Ret(Nt.Wd.none{}),
       Nt.Ins.set{Nt.Reg.hp(), Rt.Reg(Nt.Reg.top()), Nt.Ins.set{Nt.Reg.lim(), Rt.Plus(Rt.Reg(Nt.Reg.top()), Rt.L(1n)), Nt.Ins.ret{Rt.L(0n)}}})},
     Nt.Ins.ret{Rt.L(0n)})

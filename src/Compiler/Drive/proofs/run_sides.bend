@@ -33,22 +33,24 @@ import ./prog_opt.bend as O
 # ------------------------
 
 # the blocks and the world of r, when no block failed: lo blocks came first. t: what is known of
-# the defs; l: of this one as a loop
+# the defs; l: of this one as a loop. The code of these blocks pushes only frames of w
 def Kept(~limits: Cfg.Limits, r: Dr.Blocks, -o: Nt.Home, -d: Cd.Def, -t: Nm.Trie<Fc.Info>, -lo: Nat) -> Data:
   match r:
     case Dr.Blocks{Some{bs}, +w, _}:
-      R.P2(R.True(S.Todos.go_down(S.World.todos(w), Dr.World.count(w), lo)), Sigma<&2, &2, Dr.Loop, l => Sigma<&2, &2, List<&2, Fl.Block>, bs0 => O.Known.blocks(~limits, bs, S.World.todos(w), o, d, Dr.Infos{t, l}, lo, w, bs0, Dr.World.count(w))>>)
+      R.P2(R.True(S.Todos.go_down(S.World.todos(w), Dr.World.count(w), lo)), Sigma<&2, &2, Dr.Loop, l => Sigma<&2, &2, List<&2, Fl.Block>, bs0 => R.P2(O.Known.blocks(~limits, bs, S.World.todos(w), o, d, Dr.Infos{t, l}, lo, w, bs0, Dr.World.count(w)), O.Blocks.to(bs, Dr.Ctx{o, d, Dr.Infos{t, l}}, S.World.todos(w)))>>)
     case Dr.Blocks{None{}, _, _}:
       Unit
 
-def kept.of(~limits: Cfg.Limits, r: Dr.Blocks, +o: Nt.Home, -d: Cd.Def, -t: Nm.Trie<Fc.Info>, +l: Dr.Loop, +lo: Nat, +t0: Dr.Tpl, -w0: Dr.World, +bs0: List<&2, Fl.Block>, a: Wr.All.fits(~limits, r, Dr.Ctx{o, d, Dr.Infos{t, l}}, lo, t0, w0, bs0), h: L.Down(bs0, o, lo)) -> Kept(~limits, r, o, d, t, lo):
+def kept.of(~limits: Cfg.Limits, r: Dr.Blocks, +o: Nt.Home, +d: Cd.Def, +t: Nm.Trie<Fc.Info>, +l: Dr.Loop, +lo: Nat, +t0: Dr.Tpl, +w0: Dr.World, +bs0: List<&2, Fl.Block>, a: Wr.All.fits(~limits, r, Dr.Ctx{o, d, Dr.Infos{t, l}}, lo, t0, w0, bs0), h: L.Down(bs0, o, lo), j: O.Blocks.to(bs0, Dr.Ctx{o, d, Dr.Infos{t, l}}, S.World.todos(w0))) -> Kept(~limits, r, o, d, t, lo):
   match r:
     case Dr.Blocks{Some{+bs}, +w, _}:
       match a:
-        case (f, (_, (+new, (+q, m0)))):
+        case (f, (+g, (+new, (+q, m0)))):
           +m = {m0 : S.Blocks.made(~limits, new, S.World.todos(w), Dr.Ctx{o, d, Dr.Infos{t, l}}, lo, w)}
           +u = {Wr.good.down(w, t0, lo, f) : R.True(S.Todos.go_down(S.World.todos(w), Dr.World.count(w), lo))}
-          (u, (l, (bs0, ((new, (q, m)), (%Equal.sym(List<&2, Fl.Block>, bs, List.append(&2, Fl.Block, new, bs0), q) : L.Down(_, o, Dr.World.count(w)); O.made.down(~limits, new, S.World.todos(w), bs0, o, d, Dr.Infos{t, l}, lo, w, Dr.World.count(w), m, u, h))))))
+          (u, (l, (bs0, (((new, (q, m)), (%Equal.sym(List<&2, Fl.Block>, bs, List.append(&2, Fl.Block, new, bs0), q) : L.Down(_, o, Dr.World.count(w)); O.made.down(~limits, new, S.World.todos(w), bs0, o, d, Dr.Infos{t, l}, lo, w, Dr.World.count(w), m, u, h))),
+            (%Equal.sym(List<&2, Fl.Block>, bs, List.append(&2, Fl.Block, new, bs0), q) : O.Blocks.to(_, Dr.Ctx{o, d, Dr.Infos{t, l}}, S.World.todos(w));
+              O.all.to(~limits, new, S.World.todos(w), bs0, Dr.Ctx{o, d, Dr.Infos{t, l}}, lo, w, u, m, O.blocks.more(bs0, w0, w, lo, (g, u), Dr.Ctx{o, d, Dr.Infos{t, l}}, j)))))))
     case Dr.Blocks{None{}, _, _}:
       Unit{}
 
@@ -63,8 +65,8 @@ def rounds.kept(~limits: Cfg.Limits, n: Nat, r: Dr.Blocks, +o: Nt.Home, +d: Cd.D
       Unit{}
     case 1n+(+p) Dr.Blocks{Some{+bs0}, +w0, +h0}:
       match a:
-        case (f, (h, _)):
-          kept.of(~limits, Dr.Rounds.run(~limits, 1n+p, Dr.Ctx{o, d, Dr.Infos{t, l}}, lo, Dr.Blocks{Some{bs0}, w0, h0}), o, d, t, l, lo, t0, w0, bs0, Wr.rounds.all(~limits, 1n+p, Dr.Ctx{o, d, Dr.Infos{t, l}}, lo, bs0, w0, h0, t0, f), h)
+        case (f, (h, j)):
+          kept.of(~limits, Dr.Rounds.run(~limits, 1n+p, Dr.Ctx{o, d, Dr.Infos{t, l}}, lo, Dr.Blocks{Some{bs0}, w0, h0}), o, d, t, l, lo, t0, w0, bs0, Wr.rounds.all(~limits, 1n+p, Dr.Ctx{o, d, Dr.Infos{t, l}}, lo, bs0, w0, h0, t0, f), h, j)
 
 def plain.kept(~limits: Cfg.Limits, +i: Fc.Info, +d: Cd.Def, +t: Nm.Trie<Fc.Info>, +l: Dr.Loop, +or: Dr.Oracle, +z: Nat) ->
   Kept(~limits, Dr.Rounds.run(~limits, Dr.Drive.depth(z), Dr.Ctx{Dr.Def.home(d), d, Dr.Infos{t, l}}, 1n, Dr.Worker.run(~limits, i, Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d)), Dr.Ctx{Dr.Def.home(d), d, Dr.Infos{t, l}}, Dr.Def.world(1n, z), Dr.Chooser{or, Nil{}})), Dr.Def.home(d), d, t, 1n):

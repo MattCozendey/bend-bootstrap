@@ -37,6 +37,14 @@ const TERM_KINDS = KINDS.map((tag) => {
   const [token, parts] = TERMS[tag];
   return { tag, hasQuan, hasName, end: [token], parts: tag === "Var" || tag === "Enu" ? 0 : parts - Number(hasQuan) - Number(hasName) };
 });
+// the kinds that stand for more than one (src/Front/Short/ids.bend): n times the constructor Succ around a term, a constructor with no
+// fields, and the label UNIT that ends the fields of a constructor. A byte from VARS on is a variable
+const [SUCCS, BARE, END] = [21, 22, 23] as const;
+const VARS = 128;
+const [SUCC, UNIT_NAME] = [Buffer.from("Succ"), Buffer.from("()")] as const;
+const Q1 = 1;
+const SUCC_ENDS: readonly number[] = [];
+const UNIT_LABEL: Term = ["Lab", "()"];
 const DEF_ENDS: ReadonlyMap<number, readonly number[]> = new Map([
   [KINDS.length, [TOKEN.false, TOKEN.def, TOKEN.defs]],
   [KINDS.length + 1, [TOKEN.true, TOKEN.def, TOKEN.defs]],
@@ -72,7 +80,7 @@ const getReader = (short: Uint8Array): Reader => {
 // buffer, with the bytes of each name made once
 export const getLongBook = (short: Uint8Array): Uint8Array => {
   const { names, isEnd, getByte, getNumber } = getReader(short);
-  const nameBytes = names.map((name) => {
+  const getNameBytes = (name: Uint8Array): Uint8Array => {
     const bytes = new Uint8Array(UNIT * (name.length + 1));
     bytes[0] = TOKEN.word;
     for (let i = 0; i < name.length; i++) {
@@ -80,7 +88,9 @@ export const getLongBook = (short: Uint8Array): Uint8Array => {
       bytes[UNIT * (i + 1) + 1] = name[name.length - 1 - i] ?? 0;
     }
     return bytes;
-  });
+  };
+  const nameBytes = names.map(getNameBytes);
+  const [succ, unit] = [SUCC, UNIT_NAME].map((name) => Uint8Array.of(...getNameBytes(name), TERMS.Lab[0], 0)) as [Uint8Array, Uint8Array];
   let out = new Uint8Array(Math.max(FIRST_ROOM, 8 * short.length));
   let size = 0;
   const room = (more: number): void => {
@@ -95,15 +105,34 @@ export const getLongBook = (short: Uint8Array): Uint8Array => {
     out[size + 1] = 0;
     size += UNIT;
   };
-  const writeName = (number: number): void => {
-    const bytes = nameBytes[number] ?? fail("name of this number");
+  const writeBytes = (bytes: Uint8Array): void => {
     room(bytes.length);
     out.set(bytes, size);
     size += bytes.length;
   };
+  const writeName = (number: number): void => writeBytes(nameBytes[number] ?? fail("name of this number"));
   // what is open: how many parts each still has, and what ends it (a kind, or a def by DEF_ENDS)
   const parts: number[] = [];
   const ends: (readonly number[])[] = [];
+  // how many times Succ is around the one part of each that is open with SUCC_ENDS
+  const succs: number[] = [];
+  // a part ends, and so does each that has it as its last one
+  const close = (): void => {
+    while (parts.length > 0) {
+      const left = (parts[parts.length - 1] ?? 0) - 1;
+      parts[parts.length - 1] = left;
+      if (left > 0) return;
+      parts.pop();
+      const end = ends.pop() ?? [];
+      if (end !== SUCC_ENDS) for (const token of end) write(token);
+      else
+        for (let i = succs.pop() ?? 0; i > 0; i--) {
+          writeBytes(unit);
+          write(TERMS.Tup[0]);
+          write(TERMS.Tup[0]);
+        }
+    }
+  };
   write(TOKEN.noDefs);
   while (!isEnd()) {
     const byte = getByte();
@@ -114,7 +143,41 @@ export const getLongBook = (short: Uint8Array): Uint8Array => {
       ends.push(defEnd);
       continue;
     }
-    const kind = parts.length === 0 ? undefined : TERM_KINDS[byte % 32];
+    if (parts.length === 0) return fail(`kind ${byte}`);
+    if (byte >= VARS) {
+      write(TOKEN.zero);
+      for (let i = byte - VARS; i > 0; i--) write(TOKEN.succ);
+      write(TERMS.Var[0]);
+      close();
+      continue;
+    }
+    if (byte === SUCCS) {
+      const n = getNumber();
+      for (let i = 0; i < n; i++) {
+        write(Q1);
+        writeBytes(succ);
+        write(Q1);
+      }
+      parts.push(1);
+      ends.push(SUCC_ENDS);
+      succs.push(n);
+      continue;
+    }
+    if (byte === BARE) {
+      write(Q1);
+      writeName(getNumber());
+      write(TERMS.Lab[0]);
+      writeBytes(unit);
+      write(TERMS.Tup[0]);
+      close();
+      continue;
+    }
+    if (byte === END) {
+      writeBytes(unit);
+      close();
+      continue;
+    }
+    const kind = TERM_KINDS[byte % 32];
     if (kind === undefined) return fail(`kind ${byte}`);
     if (kind.hasQuan) write(Math.floor(byte / 32));
     if (kind.hasName) writeName(getNumber());
@@ -130,13 +193,12 @@ export const getLongBook = (short: Uint8Array): Uint8Array => {
         write(TOKEN.cons);
       }
     }
-    parts.push(kind.parts);
-    ends.push(kind.end);
-    // what has all its parts ends, and is a part of what is open before it
-    while (parts.length > 0 && parts[parts.length - 1] === 0) {
-      for (const token of ends.pop() ?? []) write(token);
-      parts.pop();
-      if (parts.length > 0) parts[parts.length - 1] = (parts[parts.length - 1] ?? 0) - 1;
+    if (kind.parts > 0) {
+      parts.push(kind.parts);
+      ends.push(kind.end);
+    } else {
+      for (const token of kind.end) write(token);
+      close();
     }
   }
   if (parts.length > 0) fail("end");
@@ -150,6 +212,15 @@ export function* readShortBook(short: Uint8Array): Generator<Def> {
   const getName = (): Name => texts[getNumber()] ?? fail("name of this number");
   const getTerm = (): Term => {
     const byte = getByte();
+    if (byte >= VARS) return ["Var", byte - VARS];
+    if (byte === END) return UNIT_LABEL;
+    if (byte === BARE) return ["Tup", Q1, ["Lab", getName()], UNIT_LABEL];
+    if (byte === SUCCS) {
+      const n = getNumber();
+      let term = getTerm();
+      for (let i = 0; i < n; i++) term = ["Tup", Q1, ["Lab", "Succ"], ["Tup", Q1, term, UNIT_LABEL]];
+      return term;
+    }
     const { tag, hasQuan, hasName, parts } = TERM_KINDS[byte % 32] ?? fail(`kind ${byte}`);
     if (tag === "Var") return [tag, getNumber()];
     if (tag === "Enu") return [tag, Array.from({ length: getNumber() }, getName)];

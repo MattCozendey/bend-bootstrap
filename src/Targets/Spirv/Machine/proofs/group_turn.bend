@@ -13,6 +13,7 @@ import ../impl.bend as Ma
 import ../group.bend as G
 import ./ks.bend as Ks
 import ./run.bend as R
+import ./floats/common.bend as Fc
 import ./slice.bend as Sc
 
 # A turn that has nothing to do with forks
@@ -78,10 +79,14 @@ def Mine.test() -> Sh.Exp:
   Ma.And(Ma.Ne(Ma.V(G.Me()), Ma.K(0)), Ma.Ge(Ma.Sub(Ma.X(), Ma.V(G.Lo())), Ma.Shl(Ma.V(G.Piece()), 16)))
 
 def Arrays.test() -> Sh.Exp:
-  Ma.And(Ma.Ne(Ma.V(G.Me()), Ma.K(0)), Ma.Lt(Ma.X(), Ma.K(64)))
+  Ma.And(Ma.Ne(G.Lent(), Ma.K(0)), Ma.Lt(Ma.X(), Ma.K(64)))
 
 def Asked.test() -> Sh.Exp:
   Ma.And(Ma.Eq(Ma.V(Ma.PD()), Ma.K(5)), Ma.Join(Ma.Eq(Ma.V(G.Mode()), Ma.K(G.Mode.many())), Ma.Eq(Ma.V(G.Mode()), Ma.K(G.Mode.stop()))))
+
+# whether the program asks for pages: turn.asks is for that
+def Pages.test() -> Sh.Exp:
+  Ma.Eq(Ma.V(Ma.PD()), Ma.K(4))
 
 def Return.test() -> Sh.Exp:
   Ma.And(G.Safe(), Ma.Ne(G.Lent(), Ma.K(0)))
@@ -117,7 +122,7 @@ def Op.quiet(o: Ma.Op, +us: Vars(), +v: Mm.Buffers, +ws: Vars(), +u: Mm.Buffers)
     case Ma.Op.flat_set{}:
       Zero(G.Lent(), us, v)
     case Ma.Op.host{}:
-      K.P2(Zero(Ma.V(G.Me()), us, v), Zero(Asked.test(), us, v))
+      K.P2(Zero(Ma.V(G.Me()), us, v), K.P2(Zero(Asked.test(), us, v), Zero(Pages.test(), us, v)))
     case Ma.Op.return{}:
       Zero(Return.test(), us, v)
     case _:
@@ -639,9 +644,36 @@ def op(o: Ma.Op, +k: U32, +i: U32, +vs: Vars(), +more: Vars(), +v: Mm.Buffers, +
       wide.run(Ma.Op.code(Ma.Op.call_one{}), k, i, vs, more, v, ws, u, {==}, full, run)
     case Ma.Op.return{} z:
       skip(Return.test(), G.Hold(Ma.K(G.At.full()), Ma.Ne(Ma.V(G.Me()), Ma.K(0)), G.GiveUp()), Ma.Op.code(Ma.Op.return{}), k, i, Lane.vars(vs, more), v, Lane.vars(ws, more), u, z, wide.run(Ma.Op.code(Ma.Op.return{}), k, i, vs, more, v, ws, u, {==}, full, run))
-    case Ma.Op.host{} Tuple{z1, z2}:
-      skip(Ma.V(G.Me()), Sh.Code.if{Ma.Eq(Ma.V(Ma.PD()), Ma.K(4)), Ma.Put(0, Ma.K(4), Ma.K(0), Ma.Put(0, Ma.K(5), Ma.K(0), Ma.End())), G.GiveUp(), Ma.End()}, Sh.Code.if{Asked.test(), G.Back.go(), Ma.Op.code(Ma.Op.host{}), Ma.End()}, k, i, Lane.vars(vs, more), v, Lane.vars(ws, more), u, z1,
-        skip(Asked.test(), G.Back.go(), Ma.Op.code(Ma.Op.host{}), k, i, Lane.vars(vs, more), v, Lane.vars(ws, more), u, z2, wide.run(Ma.Op.code(Ma.Op.host{}), k, i, vs, more, v, ws, u, {==}, full, run)))
+    case Ma.Op.host{} Tuple{z1, Tuple{z2, z3}}:
+      skip(Ma.V(G.Me()), Sh.Code.if{Ma.Eq(Ma.V(Ma.PD()), Ma.K(4)), Ma.Put(0, Ma.K(4), Ma.K(0), Ma.Put(0, Ma.K(5), Ma.K(0), Ma.End())), G.GiveUp(), Ma.End()}, Sh.Code.if{Asked.test(), G.Back.go(), G.Seq(G.When(Pages.test(), G.Hold(Ma.K(G.At.asks()), Ma.X(), Ma.End())), Ma.Op.code(Ma.Op.host{})), Ma.End()}, k, i, Lane.vars(vs, more), v, Lane.vars(ws, more), u, z1,
+        skip(Asked.test(), G.Back.go(), G.Seq(G.When(Pages.test(), G.Hold(Ma.K(G.At.asks()), Ma.X(), Ma.End())), Ma.Op.code(Ma.Op.host{})), k, i, Lane.vars(vs, more), v, Lane.vars(ws, more), u, z2,
+          both(G.When(Pages.test(), G.Hold(Ma.K(G.At.asks()), Ma.X(), Ma.End())), Ma.Op.code(Ma.Op.host{}), k, i, Lane.vars(vs, more), v, Lane.vars(vs, more), v, Lane.vars(ws, more), u,
+            leave(Pages.test(), G.Hold(Ma.K(G.At.asks()), Ma.X(), Ma.End()), k, i, Lane.vars(vs, more), v, 0, z3, {==}), wide.run(Ma.Op.code(Ma.Op.host{}), k, i, vs, more, v, ws, u, {==}, full, run))))
+
+def Pages.word(+us: Vars(), +v: Mm.Buffers, +v2: Mm.Buffers) -> Data:
+  Sigma<&2, &2, U32, j => K.P2(R.Is(Ma.Add(Ma.V(G.Rel()), Ma.K(G.At.asks())), us, v, j), Sigma<&2, &2, U32, x => K.P2(R.Is(Ma.X(), us, v, x), {Me.Write(v, 0, j, x) == Some{v2} : Maybe<&2, Mm.Buffers>})>)>
+
+# what the first lane has to do with the request for pages: v2 is v with X, the buffer that is to grow, in the word At.asks of its slice
+def Pages(+us: Vars(), +v: Mm.Buffers, +v2: Mm.Buffers) -> Data:
+  K.P2(Zero(Ma.V(G.Me()), us, v), K.P2(R.Is(Ma.V(Ma.PD()), us, v, 4), Pages.word(us, v, v2)))
+
+# a value that is 4 is not 5
+def asked.no(+us: Vars(), +v: Mm.Buffers, +d: R.Is(Ma.V(Ma.PD()), us, v, 4), +y: U32, h: R.Is(Ma.Join(Ma.Eq(Ma.V(G.Mode()), Ma.K(G.Mode.many())), Ma.Eq(Ma.V(G.Mode()), Ma.K(G.Mode.stop()))), us, v, y)) -> Zero(Asked.test(), us, v):
+  R.bin(Sh.Bin.and{}, Ma.Eq(Ma.V(Ma.PD()), Ma.K(5)), Ma.Join(Ma.Eq(Ma.V(G.Mode()), Ma.K(G.Mode.many())), Ma.Eq(Ma.V(G.Mode()), Ma.K(G.Mode.stop()))), us, v, 0, y, 0,
+    R.bin(Sh.Bin.eq{}, Ma.V(Ma.PD()), Ma.K(5), us, v, 4, 5, 0, d, {==}, {==}), h, Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, U32.and(0, y), 0, Fc.zero.and(y)))
+
+# the operation host then does what the machine does on v2
+def op.asks(+k: U32, +i: U32, +vs: Vars(), +more: Vars(), +v: Mm.Buffers, +v2: Mm.Buffers, +ws: Vars(), +u: Mm.Buffers, +full: Full(vs), +z: Zero(Asked.test(), Lane.vars(vs, more), v), p: Pages(Lane.vars(vs, more), v, v2), run: Runs(Ma.Op.code(Ma.Op.host{}), k, i, vs, v2, ws, u)) ->
+  Runs(G.Group.op(Ma.Op.host{}), k, i, Lane.vars(vs, more), v, Lane.vars(ws, more), u):
+  match p:
+    case Tuple{+z1, Tuple{+d, Tuple{+j, Tuple{+hj, Tuple{+x, Tuple{+hx, +w}}}}}}:
+      +us = Lane.vars(vs, more)
+      skip(Ma.V(G.Me()), Sh.Code.if{Ma.Eq(Ma.V(Ma.PD()), Ma.K(4)), Ma.Put(0, Ma.K(4), Ma.K(0), Ma.Put(0, Ma.K(5), Ma.K(0), Ma.End())), G.GiveUp(), Ma.End()}, Sh.Code.if{Asked.test(), G.Back.go(), G.Seq(G.When(Pages.test(), G.Hold(Ma.K(G.At.asks()), Ma.X(), Ma.End())), Ma.Op.code(Ma.Op.host{})), Ma.End()}, k, i, us, v, Lane.vars(ws, more), u, z1,
+        skip(Asked.test(), G.Back.go(), G.Seq(G.When(Pages.test(), G.Hold(Ma.K(G.At.asks()), Ma.X(), Ma.End())), Ma.Op.code(Ma.Op.host{})), k, i, us, v, Lane.vars(ws, more), u, z,
+          both(G.When(Pages.test(), G.Hold(Ma.K(G.At.asks()), Ma.X(), Ma.End())), Ma.Op.code(Ma.Op.host{}), k, i, us, v, us, v2, Lane.vars(ws, more), u,
+            take(Pages.test(), G.Hold(Ma.K(G.At.asks()), Ma.X(), Ma.End()), k, i, us, v, 1, us, v2, R.bin(Sh.Bin.eq{}, Ma.V(Ma.PD()), Ma.K(4), us, v, 4, 4, 1, d, {==}, {==}), {==},
+              R.put(q => {q == Some{Me.St{us, v2}} : R.End()}, 0, Ma.Add(Ma.V(G.Rel()), Ma.K(G.At.asks())), Ma.X(), Ma.End(), k, i, us, v, j, x, v2, hj, hx, w, {==})),
+            wide.run(Ma.Op.code(Ma.Op.host{}), k, i, vs, more, v2, ws, u, {==}, full, run))))
 
 # the own variables but Flat stay
 def more.op(o: Ma.Op, +more: Vars(), +j: U32, +x: U32, +n: {U32.is_eq(G.Flat(), j) == False{} : Bool}, +goes: Own(more, j, x)) -> Own(Op.more(o, more), j, x):
@@ -927,7 +959,7 @@ def chosen(+cs: Sh.Code, +d: Sh.Code, +k: U32, +vs: Vars(), +v: Mm.Buffers, +ws:
   R.switch(q => {q == R.Run(d, 0, 0, ws, u) : R.End()}, Ma.And(Ma.V(Ma.Code()), Ma.K(127)), cs, d, 0, 0, vs, v, k, a, R.then(q => {q == R.Run(d, 0, 0, ws, u) : R.End()}, R.Run(cs, k, 0, vs, v), d, 0, 0, ws, u, h, {==}))
 
 def Group.tail() -> Sh.Code:
-  G.Seq(G.When(Ma.V(G.Goes()), G.Jumps()), Ma.Tested(Ks.Turn.tail()))
+  G.Seq(G.When(Ma.Join(Ma.V(G.Goes()), Ma.V(G.Again())), G.Seq(G.When(Ma.V(G.Goes()), G.Jumps()), G.Top.late())), Ma.Tested(Ks.Turn.tail()))
 
 def Group.sw() -> Sh.Code:
   Sh.Code.switch{Ma.And(Ma.V(Ma.Code()), Ma.K(127)), G.Group.cases(Ma.Ops.all()), Group.tail()}
@@ -935,35 +967,48 @@ def Group.sw() -> Sh.Code:
 def group.split() -> {G.Group.turn() == Ks.Seq(Ks.Turn.head(), Group.sw()) : Sh.Code}:
   {==}
 
-def turn.of(+k: U32, +vs: Vars(), +more: Vars(), +v: Mm.Buffers, +xs: Vars(), +y: Mm.Buffers, +ys: Vars(), +z: Mm.Buffers, +ws: Vars(), +u: Mm.Buffers, +full: Full(vs), +goes: Own(more, G.Goes(), 0), +h: Runs(Ks.Turn.head(), 0, 0, vs, v, xs, y),
+# what the machine does after its operation
+def turn.last(+k: U32, +vs: Vars(), +v: Mm.Buffers, +xs: Vars(), +y: Mm.Buffers, +ys: Vars(), +z: Mm.Buffers, +h: Runs(Ks.Turn.head(), 0, 0, vs, v, xs, y), +a: R.Is(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), xs, y, k), +c: Runs(Ma.Ops.cases(Ma.Ops.all()), k, 0, xs, y, ys, z)) ->
+  {R.Run(Ma.Turn(), 0, 0, vs, v) == R.Run(Ma.Tested(Ks.Turn.tail()), 0, 0, ys, z) : R.End()}:
+  +td = Ma.Tested(Ks.Turn.tail())
+  %Equal.sym(Sh.Code, Ma.Turn(), Ks.Seq(Ks.Turn.head(), Ks.Turn.sw()), Ks.turn.split()) : {R.Run(_, 0, 0, vs, v) == R.Run(td, 0, 0, ys, z) : R.End()}
+  Equal.trans(R.End(), R.Run(Ks.Seq(Ks.Turn.head(), Ks.Turn.sw()), 0, 0, vs, v), R.Run(Ks.Turn.sw(), 0, 0, xs, y), R.Run(td, 0, 0, ys, z), after(Ks.Turn.sw(), vs, v, xs, y, h), chosen(Ma.Ops.cases(Ma.Ops.all()), td, k, xs, y, ys, z, a, c))
+
+# after the head comes the operation, and after that the end of the turn
+def turn.by(+k: U32, +vs: Vars(), +more: Vars(), +v: Mm.Buffers, +xs: Vars(), +y: Mm.Buffers, +ys: Vars(), +own2: Vars(), +z: Mm.Buffers, +ws: Vars(), +u: Mm.Buffers, +full: Full(vs), +f2: Full(ys), +goes: Own(own2, G.Goes(), 0), +again: Own(own2, G.Again(), 0),
+  +h: Runs(Ks.Turn.head(), 0, 0, vs, v, xs, y), +a: R.Is(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), xs, y, k), +c: Runs(G.Group.cases(Ma.Ops.all()), k, 0, Lane.vars(xs, more), y, Lane.vars(ys, own2), z), +last: Runs(Ma.Tested(Ks.Turn.tail()), 0, 0, ys, z, ws, u)) ->
+  Runs(G.Group.turn(), 0, 0, Lane.vars(vs, more), v, Lane.vars(ws, own2), u):
+  +td = Ma.Tested(Ks.Turn.tail())
+  %Equal.sym(Sh.Code, G.Group.turn(), Ks.Seq(Ks.Turn.head(), Group.sw()), group.split()) : Runs(_, 0, 0, Lane.vars(vs, more), v, Lane.vars(ws, own2), u)
+  K.trans3(R.End(), R.Run(Ks.Seq(Ks.Turn.head(), Group.sw()), 0, 0, Lane.vars(vs, more), v), R.Run(Group.sw(), 0, 0, Lane.vars(xs, more), y), R.Run(Group.tail(), 0, 0, Lane.vars(ys, own2), z), Some{Me.St{Lane.vars(ws, own2), u}},
+    after(Group.sw(), Lane.vars(vs, more), v, Lane.vars(xs, more), y, wide.run(Ks.Turn.head(), 0, 0, vs, more, v, xs, y, {==}, full, h)),
+    chosen(G.Group.cases(Ma.Ops.all()), Group.tail(), k, Lane.vars(xs, more), y, Lane.vars(ys, own2), z, wide.exp(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), xs, more, y, k, a), c),
+    both(G.When(Ma.Join(Ma.V(G.Goes()), Ma.V(G.Again())), G.Seq(G.When(Ma.V(G.Goes()), G.Jumps()), G.Top.late())), td, 0, 0, Lane.vars(ys, own2), z, Lane.vars(ys, own2), z, Lane.vars(ws, own2), u,
+      leave(Ma.Join(Ma.V(G.Goes()), Ma.V(G.Again())), G.Seq(G.When(Ma.V(G.Goes()), G.Jumps()), G.Top.late()), 0, 0, Lane.vars(ys, own2), z, 0,
+        R.bin(Sh.Bin.or{}, Ma.V(G.Goes()), Ma.V(G.Again()), Lane.vars(ys, own2), z, 0, 0, 0, own(ys, own2, G.Goes(), 0, f2, {==}, goes), own(ys, own2, G.Again(), 0, f2, {==}, again), {==}), {==}),
+      wide.run(td, 0, 0, ys, own2, z, ws, u, {==}, f2, last)))
+
+def turn.of(+k: U32, +vs: Vars(), +more: Vars(), +v: Mm.Buffers, +xs: Vars(), +y: Mm.Buffers, +ys: Vars(), +z: Mm.Buffers, +ws: Vars(), +u: Mm.Buffers, +full: Full(vs), +goes: Own(more, G.Goes(), 0), +again: Own(more, G.Again(), 0), +h: Runs(Ks.Turn.head(), 0, 0, vs, v, xs, y),
   +a: R.Is(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), xs, y, k), +c: Runs(Ma.Ops.cases(Ma.Ops.all()), k, 0, xs, y, ys, z), quiet: Ops.quiet(Ma.Ops.all(), k, 0, Lane.vars(xs, more), y, Lane.vars(ys, more), z), run: Runs(Ma.Turn(), 0, 0, vs, v, ws, u)) ->
   Runs(G.Group.turn(), 0, 0, Lane.vars(vs, more), v, Lane.vars(ws, Ops.more(Ma.Ops.all(), k, 0, more)), u):
   +own2 = Ops.more(Ma.Ops.all(), k, 0, more)
   +td = Ma.Tested(Ks.Turn.tail())
   +f1 = wide.full(Ks.Turn.head(), 0, 0, vs, v, xs, y, {==}, full, h)
   +f2 = wide.full(Ma.Ops.cases(Ma.Ops.all()), k, 0, xs, y, ys, z, {==}, f1, c)
-  +last = Equal.trans(R.End(), R.Run(td, 0, 0, ys, z), R.Run(Ma.Turn(), 0, 0, vs, v), Some{Me.St{ws, u}},
-    Equal.sym(R.End(), R.Run(Ma.Turn(), 0, 0, vs, v), R.Run(td, 0, 0, ys, z),
-      (%Equal.sym(Sh.Code, Ma.Turn(), Ks.Seq(Ks.Turn.head(), Ks.Turn.sw()), Ks.turn.split()) : {R.Run(_, 0, 0, vs, v) == R.Run(td, 0, 0, ys, z) : R.End()};
-        Equal.trans(R.End(), R.Run(Ks.Seq(Ks.Turn.head(), Ks.Turn.sw()), 0, 0, vs, v), R.Run(Ks.Turn.sw(), 0, 0, xs, y), R.Run(td, 0, 0, ys, z), after(Ks.Turn.sw(), vs, v, xs, y, h), chosen(Ma.Ops.cases(Ma.Ops.all()), td, k, xs, y, ys, z, a, c)))), run)
-  %Equal.sym(Sh.Code, G.Group.turn(), Ks.Seq(Ks.Turn.head(), Group.sw()), group.split()) : Runs(_, 0, 0, Lane.vars(vs, more), v, Lane.vars(ws, own2), u)
-  K.trans3(R.End(), R.Run(Ks.Seq(Ks.Turn.head(), Group.sw()), 0, 0, Lane.vars(vs, more), v), R.Run(Group.sw(), 0, 0, Lane.vars(xs, more), y), R.Run(Group.tail(), 0, 0, Lane.vars(ys, own2), z), Some{Me.St{Lane.vars(ws, own2), u}},
-    after(Group.sw(), Lane.vars(vs, more), v, Lane.vars(xs, more), y, wide.run(Ks.Turn.head(), 0, 0, vs, more, v, xs, y, {==}, full, h)),
-    chosen(G.Group.cases(Ma.Ops.all()), Group.tail(), k, Lane.vars(xs, more), y, Lane.vars(ys, own2), z, wide.exp(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), xs, more, y, k, a), ops(Ma.Ops.all(), k, 0, xs, more, y, ys, z, f1, goes, {==}, quiet, c)),
-    both(G.When(Ma.V(G.Goes()), G.Jumps()), td, 0, 0, Lane.vars(ys, own2), z, Lane.vars(ys, own2), z, Lane.vars(ws, own2), u,
-      leave(Ma.V(G.Goes()), G.Jumps(), 0, 0, Lane.vars(ys, own2), z, 0, own(ys, own2, G.Goes(), 0, f2, {==}, more.ops(Ma.Ops.all(), k, 0, more, G.Goes(), 0, {==}, goes)), {==}),
-      wide.run(td, 0, 0, ys, own2, z, ws, u, {==}, f2, last)))
+  turn.by(k, vs, more, v, xs, y, ys, own2, z, ws, u, full, f2, more.ops(Ma.Ops.all(), k, 0, more, G.Goes(), 0, {==}, goes), more.ops(Ma.Ops.all(), k, 0, more, G.Again(), 0, {==}, again), h, a,
+    ops(Ma.Ops.all(), k, 0, xs, more, y, ys, z, f1, goes, {==}, quiet, c), Equal.trans(R.End(), R.Run(td, 0, 0, ys, z), R.Run(Ma.Turn(), 0, 0, vs, v), Some{Me.St{ws, u}},
+      Equal.sym(R.End(), R.Run(Ma.Turn(), 0, 0, vs, v), R.Run(td, 0, 0, ys, z), turn.last(k, vs, v, xs, y, ys, z, h, a, c)), run))
 
 def Group.boards() -> Sh.Code:
   Sh.Code.if{Ma.Lt(Ma.V(G.Stage()), Ma.K(9)), G.Board.pass(), Sh.Code.if{Ma.Eq(Ma.V(G.Stage()), Ma.K(9)), G.Group.decide(), G.Park.pass(), Ma.End()}, Ma.End()}
 
 # on the view: a pass of the loop is a turn
-def pass(+vs: Vars(), +more: Vars(), +v: Mm.Buffers, m: Mid, +ws: Vars(), +u: Mm.Buffers, +full: Full(vs), +goes: Own(more, G.Goes(), 0), +stage: Own(more, G.Stage(), 0), mid: Mid.is(vs, v, m), quiet: Mid.quiet(m, more), run: Runs(Ma.Turn(), 0, 0, vs, v, ws, u)) ->
+def pass(+vs: Vars(), +more: Vars(), +v: Mm.Buffers, m: Mid, +ws: Vars(), +u: Mm.Buffers, +full: Full(vs), +goes: Own(more, G.Goes(), 0), +again: Own(more, G.Again(), 0), +stage: Own(more, G.Stage(), 0), mid: Mid.is(vs, v, m), quiet: Mid.quiet(m, more), run: Runs(Ma.Turn(), 0, 0, vs, v, ws, u)) ->
   Runs(G.Group.pass(), 0, 0, Lane.vars(vs, more), v, Lane.vars(ws, Mid.more(m, more)), u):
   match m mid:
     case Mid{+k, +xs, +y, +ys, +z} Tuple{h, (a, c)}:
       skip(Ma.V(G.Stage()), Group.boards(), G.Group.turn(), 0, 0, Lane.vars(vs, more), v, Lane.vars(ws, Ops.more(Ma.Ops.all(), k, 0, more)), u, own(vs, more, G.Stage(), 0, full, {==}, stage),
-        turn.of(k, vs, more, v, xs, y, ys, z, ws, u, full, goes, h, a, c, quiet, run))
+        turn.of(k, vs, more, v, xs, y, ys, z, ws, u, full, goes, again, h, a, c, quiet, run))
 
 def pass.local() -> Sc.Yes(Sc.Code.is_local(G.Group.pass())):
   K.and.l(Sc.Code.is_local(G.Group.pass()), Sc.Code.is_local(G.Group.end()), K.and.r(Sc.Code.is_local(G.Group.start()), Sc.Code.is_local(G.Group.pass()) && Sc.Code.is_local(G.Group.end()), Sc.group.local()))
@@ -971,11 +1016,29 @@ def pass.local() -> Sc.Yes(Sc.Code.is_local(G.Group.pass())):
 # LEMMA W1: a turn of the machine on the view of a lane, whose operation has nothing to do with forks, is one of the lane on its slice. It is a pass of
 # the loop. q: a word of control
 def turn(+l: U32, +vs: Vars(), +more: Vars(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +m: Mid, +ws: Vars(), +u: Mm.Buffers, +q: U32,
-  +fits: Sc.Yes(N.fits(Nu.n32(), size)), +full: Full(vs), +goes: Own(more, G.Goes(), 0), +stage: Own(more, G.Stage(), 0), +base: Own(more, G.Base(), start), +view: Sc.View(v, bs, start, size),
+  +fits: Sc.Yes(N.fits(Nu.n32(), size)), +full: Full(vs), +goes: Own(more, G.Goes(), 0), +again: Own(more, G.Again(), 0), +stage: Own(more, G.Stage(), 0), +base: Own(more, G.Base(), start), +view: Sc.View(v, bs, start, size),
   +mid: Mid.is(vs, v, m), +quiet: Mid.quiet(m, more), run: {R.Run(Ma.Turn(), 0, 0, vs, v) == Some{Me.St{ws, u}} : R.End()}) ->
   Sc.Ends(Me.Code.run(G.Group.slice(G.Group.pass()), l, 0, 0, Lane.vars(vs, more), bs), start, size, bs, Lane.vars(ws, Mid.more(m, more)), u, q):
   Sc.slice(G.Group.pass(), l, 0, 0, 0, Lane.vars(vs, more), v, bs, start, size, Lane.vars(ws, Mid.more(m, more)), u, q, fits, pass.local(), own(vs, more, G.Base(), start, full, {==}, base), view,
-    pass(vs, more, v, m, ws, u, full, goes, stage, mid, quiet, run))
+    pass(vs, more, v, m, ws, u, full, goes, again, stage, mid, quiet, run))
+
+# LEMMA: a turn of the first lane whose operation asks the host for pages. It says in its slice which buffer is to grow, which gives v2 from v, and then does what the machine does on v2.
+# h and h2: the head of the turn is the same on v and on v2. y: whether this dispatch may stop the lane
+def turn.asks(+l: U32, +vs: Vars(), +more: Vars(), +v: Mm.Buffers, +v2: Mm.Buffers, +xs: Vars(), +ys: Vars(), +z: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +ws: Vars(), +u: Mm.Buffers, +q: U32, +y: U32,
+  +fits: Sc.Yes(N.fits(Nu.n32(), size)), +full: Full(vs), +goes: Own(more, G.Goes(), 0), +again: Own(more, G.Again(), 0), +stage: Own(more, G.Stage(), 0), +base: Own(more, G.Base(), start), +view: Sc.View(v, bs, start, size),
+  +h: Runs(Ks.Turn.head(), 0, 0, vs, v, xs, v), +h2: Runs(Ks.Turn.head(), 0, 0, vs, v2, xs, v2), +a: R.Is(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), xs, v, 70), +a2: R.Is(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), xs, v2, 70), +c: Runs(Ma.Op.code(Ma.Op.host{}), 70, 70, xs, v2, ys, z),
+  +mode: R.Is(Ma.Join(Ma.Eq(Ma.V(G.Mode()), Ma.K(G.Mode.many())), Ma.Eq(Ma.V(G.Mode()), Ma.K(G.Mode.stop()))), Lane.vars(xs, more), v, y), +pages: Pages(Lane.vars(xs, more), v, v2), run: {R.Run(Ma.Turn(), 0, 0, vs, v2) == Some{Me.St{ws, u}} : R.End()}) ->
+  Sc.Ends(Me.Code.run(G.Group.slice(G.Group.pass()), l, 0, 0, Lane.vars(vs, more), bs), start, size, bs, Lane.vars(ws, more), u, q):
+  +td = Ma.Tested(Ks.Turn.tail())
+  +us = Lane.vars(xs, more)
+  +f1 = wide.full(Ks.Turn.head(), 0, 0, vs, v, xs, v, {==}, full, h)
+  +f2 = wide.full(Ma.Op.code(Ma.Op.host{}), 70, 70, xs, v2, ys, z, {==}, f1, c)
+  +no = K.p2.fst(R.Is(Ma.V(Ma.PD()), us, v, 4), Pages.word(us, v, v2), K.p2.snd(Zero(Ma.V(G.Me()), us, v), K.P2(R.Is(Ma.V(Ma.PD()), us, v, 4), Pages.word(us, v, v2)), pages))
+  +last = Equal.trans(R.End(), R.Run(td, 0, 0, ys, z), R.Run(Ma.Turn(), 0, 0, vs, v2), Some{Me.St{ws, u}},
+    Equal.sym(R.End(), R.Run(Ma.Turn(), 0, 0, vs, v2), R.Run(td, 0, 0, ys, z), turn.last(70, vs, v2, xs, v2, ys, z, h2, a2, c)), run)
+  Sc.slice(G.Group.pass(), l, 0, 0, 0, Lane.vars(vs, more), v, bs, start, size, Lane.vars(ws, more), u, q, fits, pass.local(), own(vs, more, G.Base(), start, full, {==}, base), view,
+    skip(Ma.V(G.Stage()), Group.boards(), G.Group.turn(), 0, 0, Lane.vars(vs, more), v, Lane.vars(ws, more), u, own(vs, more, G.Stage(), 0, full, {==}, stage),
+      turn.by(70, vs, more, v, xs, v, ys, more, z, ws, u, full, f2, goes, again, h, a, op.asks(70, 70, xs, more, v, v2, ys, z, f1, asked.no(us, v, no, y, mode), pages, c), last)))
 
 # For the next turn
 # -----------------

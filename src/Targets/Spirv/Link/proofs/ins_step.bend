@@ -216,10 +216,10 @@ def at.cfg.on(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U3
   hat: Aw.At(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs)) ->
   Sigma<&2, &2, List<&2, U32>, vs_on => Sigma<&2, &2, Mm.Buffers, mb_on =>
     Sigma<&2, &2, Nat, b_on => Sigma<&2, &2, Md.Rest, r_on =>
-      {c == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg}>>>>:
+      K.P2({Md.Rest.reqs(r_on) == qs : Md.Bytes()}, {c == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg})>>>>:
   (+up, (+left, (+b, (+ts, ((+o, ec), _))))) = hat
   (Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, pc, fp, alt, sp, two, acc, m}, o),
-    (m, (b, (Md.Rest{ts, gs, xs, qs}, ec))))
+    (m, (b, (Md.Rest{ts, gs, xs, qs}, ({==}, ec)))))
 
 # OpenAllTrue composition lemmas
 # ------------------------------
@@ -5408,18 +5408,17 @@ def jump.put5(es: List<&2, Nt.Exp>, ws: List<&2, Nt.Wd>,
       Empty.absurd(JumpOut5(Ct.Exps.budget(Con{ea, Con{eb, Con{ec, ed}}}), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, Con{wb, Nil{}}}), cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most), h0)
 
 # 4c.4 End-to-end goto.put.ok5 and goto.put.wrong5 (unified via GotoMode)
-def TrapOut5(+bound: Nat, -c: Md.Cfg, +most: U32) -> Data:
+def TrapOut5(+bound: Nat, -c: Md.Cfg, -qs: Md.Bytes(), +most: U32) -> Data:
   Sigma<&2, &2, Nat, k =>
-    K.P2(L.Le(k, bound), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg})>
+    K.P2(L.Le(k, bound), Hs.Stop(c, k, Oc.Outcome.no_result{}, qs, most))>
 
-def trap.out5.chain(+b1: Nat, +b2: Nat, +bt: Nat, +c: Md.Cfg, +k1: Nat, +most: U32,
+def trap.out5.chain(+b1: Nat, +b2: Nat, +bt: Nat, +c: Md.Cfg, +k1: Nat, +qs: Md.Bytes(), +most: U32,
   +hle: L.Le(Nat.add(b1, b2), bt), +hk1: L.Le(k1, b1),
-  h2: TrapOut5(b2, Md.Steps(k1, c, most), most)) -> TrapOut5(bt, c, most):
+  h2: TrapOut5(b2, Md.Steps(k1, c, most), qs, most)) -> TrapOut5(bt, c, qs, most):
   (+k2, (+hk2, hend)) = h2
   (Nat.add(k1, k2),
     (K.le.trans(Nat.add(k1, k2), Nat.add(b1, b2), bt, Ct.le.add(k1, b1, k2, b2, hk1, hk2), hle),
-     Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), c, most), Md.Steps(k2, Md.Steps(k1, c, most), most), Md.Cfg.end{Oc.Outcome.no_result{}},
-       Hs.steps.add(k1, k2, c, most), hend)))
+     Hs.stop.after(k1, k2, c, Oc.Outcome.no_result{}, qs, most, hend)))
 
 type GotoMode is Data:
   GotoMode.ok{}
@@ -5440,7 +5439,7 @@ def GotoMode.Out(gm: GotoMode, +bound: Nat, +n: Re.Nums, +top: Nat, +two: U32, +
   -io: Sp.Streams, +most: U32) -> Data:
   match gm:
     case GotoMode.ok{}: JumpOut5(bound, n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, place, c, m, acc, io, most)
-    case GotoMode.wrong{_}: TrapOut5(bound, c, most)
+    case GotoMode.wrong{_}: TrapOut5(bound, c, Sp.replies(io), most)
 
 def goto_mode.chain(gm: GotoMode, +b1: Nat, +b2: Nat, +bt: Nat, +n: Re.Nums, +top: Nat, +two: U32, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
   +ws_out: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +place: U32, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +acc: U32,
@@ -5450,7 +5449,7 @@ def goto_mode.chain(gm: GotoMode, +b1: Nat, +b2: Nat, +bt: Nat, +n: Re.Nums, +to
   GotoMode.Out(gm, bt, n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, place, c, m, acc, io, most):
   match gm h2:
     case GotoMode.ok{} h: jump.out5.chain(b1, b2, bt, n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, place, c, k1, m, m1, acc, io, most, hle, hk1, s3_1, h)
-    case GotoMode.wrong{_} h: trap.out5.chain(b1, b2, bt, c, k1, most, hle, hk1, h)
+    case GotoMode.wrong{_} h: trap.out5.chain(b1, b2, bt, c, k1, Sp.replies(io), most, hle, hk1, h)
 
 def goto_mode.args(+gm: GotoMode, +b1: Nat, +b2: Nat, +bt: Nat, +n: Re.Nums, +top: Nat, +two: U32, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
   +vs: List<&2, Nt.Wd>, +acc_mid: List<&2, Nt.Wd>, +ws_out: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +place: U32, +r2: Cd.Out,
@@ -5492,7 +5491,7 @@ def goto_mode.nil_fin(gm: GotoMode, +g: Nt.Exp, +n: Re.Nums, +top: Nat, +two: U3
           Md.Steps(k1, c, most), m1, pc1, kc1, acc, io, most, htop, Ic.state_inv.gs8(n, top, two, ws_m, gs_r, pg, U32.to_nat(most), vs, cs, bank, m1, most, hsi1), hvs, hacc, hsp,
           hi1, Ic.state_inv.r5(n, top, two, ws_m, gs_r, pg, U32.to_nat(most), vs, cs, bank, m1, most, hsi1), hwords1, hg1, hat1a, hb1a, at1))
     case GotoMode.wrong{+fa} hat1a ne:
-      trap.out5.chain(Ex.Exp.budget(g), 3n, Nat.add(Ex.Exp.budget(g), 3n), c, k1, most, K.le.refl(Nat.add(Ex.Exp.budget(g), 3n)), hk1,
+      trap.out5.chain(Ex.Exp.budget(g), 3n, Nat.add(Ex.Exp.budget(g), 3n), c, k1, Sp.replies(io), most, K.le.refl(Nat.add(Ex.Exp.budget(g), 3n)), hk1,
         Ct.goto.wrong.step(n, top, two, Nt.State{ws_m, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, rg, place, gh, arity, fa, Ex.Out.xs(r),
           Md.Steps(k1, c, most), m1, pc1, kc1, acc, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, htop, hsp, hi1, hg1, hat1a, ne, hb1a, at1))
 
@@ -5529,10 +5528,10 @@ def goto_mode.one_fin(gm: GotoMode, +g: Nt.Exp, +y: Nt.Exp, +wy: Nt.Wd, +n: Re.N
           (%Equal.sym(Md.Cfg, Md.Steps(Nat.add(k1, k2), c, most), Md.Steps(k2, Md.Steps(k1, c, most), most), Hs.steps.add(k1, k2, c, most)) :
             Sp.InFrame(_, m2, pc2, sp, top, bank, two, acc, io); at2)))
     case GotoMode.wrong{+fa} hat2a ne:
-      +h23 = trap.out5.chain(Ex.Exp.budget(y), 3n, Nat.add(Ex.Exp.budget(y), 3n), Md.Steps(k1, c, most), k2, most, K.le.refl(Nat.add(Ex.Exp.budget(y), 3n)), hk2,
+      +h23 = trap.out5.chain(Ex.Exp.budget(y), 3n, Nat.add(Ex.Exp.budget(y), 3n), Md.Steps(k1, c, most), k2, Sp.replies(io), most, K.le.refl(Nat.add(Ex.Exp.budget(y), 3n)), hk2,
         Ct.goto_one.wrong.step(n, top, two, Nt.State{ws_m, gs_r, pg, U32.to_nat(most), Nil{}}, vs, cs, bank, rg, ry, Nv.Wds.length(acc_vs), place, gh, yl, yh, arity, fa, Ex.Out.xs(r),
           Md.Steps(k2, Md.Steps(k1, c, most), most), m2, pc2, kc2, acc, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, htop, hsp, hfi, hg_nc, hy_nc, hi2, hg2, hy2, hat2a, ne, hb2a, at2))
-      trap.out5.chain(Ex.Exp.budget(g), Nat.add(Ex.Exp.budget(y), 3n), Nat.add(Ex.Exp.budget(g), Ct.Exps.budget([y])), c, k1, most,
+      trap.out5.chain(Ex.Exp.budget(g), Nat.add(Ex.Exp.budget(y), 3n), Nat.add(Ex.Exp.budget(g), Ct.Exps.budget([y])), c, k1, Sp.replies(io), most,
         Li.le([Ex.Exp.budget(g), Ex.Exp.budget(y)], [], Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.k{3n}}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.a{Li.E.v{1n}, Li.E.k{2n}}, Li.E.k{3n}}}, Unit{}, {==}), hk1, h23)
 
 def goto.put.mode5.nil(+gm: GotoMode, +n: Re.Nums, +top: Nat, +two: U32, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
@@ -5850,7 +5849,7 @@ def goto.put.wrong5(es: List<&2, Nt.Exp>, ws: List<&2, Nt.Wd>,
   hwords: St.Words(acc_vs, n, m, 0, Fr.Alt(Fr.Depth(cs), top, bank)),
   hb: Bl.Block(Ex.Out.xs(Cd.Goto.put(es, g, Cd.Word32.k{arity}, Nv.Wds.length(acc_vs), t, r)), n, m, pc, kc),
   at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, gs, xs, qs)) ->
-  TrapOut5(Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(es)), c, most):
+  TrapOut5(Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(es)), c, qs, most):
   goto.put.mode5(GotoMode.wrong{f_arity}, es, ws, n, top, two, ws_m, gs_r, pg, vs, acc_vs, cs, bank, g, wg, place, arity, t, r, c, m, pc, kc, acc, Sp.Streams{gs, xs, qs}, most, nv,
     htop, hvs_t, ht_top, htop_o, hlen, hlim, hsp, hbool, hu, hvg, hv, evg, hev, elo, hat, ne, hiw, hsi, hwords, hb, at)
 
@@ -6737,7 +6736,7 @@ def step.trap(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.W
   +hsi: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, U32.to_nat(most), vs, cs, bank, m, most),
   hb: Bl.Block(Ex.Out.xs(Cd.Host.put(6, Cd.Ref.any{}, Cd.Ref.any{}, r)), n, m, pc, kc),
   at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs)) ->
-  TrapOut5(3n, c, most):
+  TrapOut5(3n, c, qs, most):
   +two = U32.from_nat(Nat.double(top))
   +hb_ct : Bl.Block(Ct.Out.xs(Cd.Host.put(6, Cd.Ref.any{}, Cd.Ref.any{}, r)), n, m, pc, kc) =
     (%out.xs.ex_ct(Cd.Host.put(6, Cd.Ref.any{}, Cd.Ref.any{}, r)) : Bl.Block(_, n, m, pc, kc); hb)
