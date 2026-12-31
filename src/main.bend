@@ -267,6 +267,7 @@ import ./Targets/Spirv/Build/proofs/lanes_halt_numbers.bend as LanesHaltNumbers
 import ./Targets/Spirv/Build/proofs/lanes_halt_run.bend as LanesHaltRun
 import ./Targets/Spirv/Build/proofs/lanes_halt_regs.bend as LanesHaltRegs
 import ./Targets/Spirv/Build/proofs/lanes_halt_means.bend as LanesHaltMeans
+import ./Targets/Spirv/Build/proofs/lanes_halt_memory.bend as LanesHaltMemory
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath
