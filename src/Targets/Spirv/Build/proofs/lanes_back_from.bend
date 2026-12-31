@@ -250,3 +250,50 @@ def backs(+p: Nat, +start: U32, +size: Nat, +vs: List<&2, U32>, +bs: Mm.Buffers,
   mi: Missing(ps, n, y, top, two, ms, es, Nc.Beside.frames(be, fs), id, S.Cells{m0, shown, notes, ss}, S.Space{s0, lim, Nat.add(960n, b), old, Rg(hp, l, from, to, top2, full, end, next), ly}, v), h: Nw.Root.parks(Nw.Prog{ps, n, y, top, two, ms}, es, be, fs, id, said, S.Cells{m0, shown, notes, ss}, S.Space{s0, lim, Nat.add(960n, b), old, Rg(hp, l, from, to, top2, full, end, next), ly}, v)) ->
   Backed(p, start, size, vs, bs, q0, es, id, Nc.Beside.frames(be, fs), n, ms, two, b, v, qg, notes, ss, Tb.Space(k0, s0, lim, b, old, end, next)):
   with.found(p, start, size, vs, bs, q0, ps, n, y, top, two, ms, es, Nc.Beside.frames(be, fs), id, m0, shown, notes, ss, s0, lim, b, old, hp, l, from, to, top2, full, ly, v, k0, end, next, qg, fz, hb, vw, t, hon, sl, h4, en, fq, pg, le, h64, e1, ek, ls, idl, of, c3, mi, parts(ps, n, y, top, two, ms, es, be, fs, id, said, m0, shown, notes, ss, S.Space{s0, lim, Nat.add(960n, b), old, Rg(hp, l, from, to, top2, full, end, next), ly}, v, h))
+
+# How many passes
+# ---------------
+
+# 8 words in a pass: q passes before the last one, for 1 + n words
+def Near(+n: Nat) -> Data:
+  Hp.Ex(Nat, q => Gc.And(Gc.Le(Ro.Words(q), n), Gc.Le(1n+n, Nat.add(8n, Ro.Words(q)))))
+
+def one.more(+n: Nat, h: Near(n)) -> Near(8n+n):
+  (+q, (a, b)) = h
+  (1n+q, (a, b))
+
+def near(n: Nat) -> Near(n):
+  match n:
+    case 0n:
+      (0n, ({==}, {==}))
+    case 1n:
+      (0n, ({==}, {==}))
+    case 2n:
+      (0n, ({==}, {==}))
+    case 3n:
+      (0n, ({==}, {==}))
+    case 4n:
+      (0n, ({==}, {==}))
+    case 5n:
+      (0n, ({==}, {==}))
+    case 6n:
+      (0n, ({==}, {==}))
+    case 7n:
+      (0n, ({==}, {==}))
+    case 8n+(+m):
+      one.more(m, near(m))
+
+def ends.of(+two: Nat, +n: Nat, +e: {Nat.mul(2n, two) == 1n+n : Nat}, h: Near(n)) -> Hp.Ex(Nat, q => Ro.Ends(q, two)):
+  (+q, (a, b)) = h
+  (q, ((%Equal.sym(Nat, Nat.mul(2n, two), 1n+n, e) : Gc.Le(1n+Ro.Words(q), _); a), (%Equal.sym(Nat, Nat.mul(2n, two), 1n+n, e) : Gc.Le(_, Nat.add(Ro.Words(q), 8n)); (%K.add.comm(8n, Ro.Words(q)) : Gc.Le(1n+n, _); b))))
+
+def twice.one(+k: Nat) -> {Nat.mul(2n, 1n+k) == 1n+Nat.add(k, Nat.add(1n+k, 0n)) : Nat}:
+  {==}
+
+# LEMMA: for each program there is a number of passes
+def ends(two: Nat, h: Gc.Le(1n, two)) -> Hp.Ex(Nat, q => Ro.Ends(q, two)):
+  match two h:
+    case 0n h:
+      K.ff(Hp.Ex(Nat, q => Ro.Ends(q, 0n)), h)
+    case 1n+(+k) _:
+      ends.of(1n+k, Nat.add(k, Nat.add(1n+k, 0n)), twice.one(k), near(Nat.add(k, Nat.add(1n+k, 0n))))
