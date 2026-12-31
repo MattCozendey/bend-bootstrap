@@ -203,8 +203,8 @@ def asks(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Si
 
 def pieces(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +z: U32, +p: U32, +k: U32, +c: U32, +m: Q.Sim(b, r, two, v, u), h: N.Pieces.are(v, two, z, p, k, c)) -> N.Pieces.are(u, two, z, p, k, c):
   match h:
-    case Inl{Tuple{a, Tuple{a1, Tuple{a2, a3}}}}:
-      Inl{(a, (Q.link(b, r, two, v, u, 54n, p, m, {==}, {==}, a1), (Q.link(b, r, two, v, u, 55n, k, m, {==}, {==}, a2), Q.link(b, r, two, v, u, 100n, c, m, {==}, {==}, a3))))}
+    case Inl{Tuple{a, Tuple{a1, Tuple{Tuple{a2, a4}, a3}}}}:
+      Inl{(a, (Q.link(b, r, two, v, u, 54n, p, m, {==}, {==}, a1), ((Q.link(b, r, two, v, u, 55n, k, m, {==}, {==}, a2), a4), Q.link(b, r, two, v, u, 100n, c, m, {==}, {==}, a3))))}
     case Inr{a}:
       Inr{a}
 
