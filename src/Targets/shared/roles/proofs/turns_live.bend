@@ -63,9 +63,9 @@ def ask.live(~limits: Cfg.Limits, a: Nl.Ask, +d: Nat, +p: Fs.Prog, +r: Fl.Step, 
     case Nl.Ask.push{+n, +g, +as, +c, +e, +vs, +fs}:
       (_, q2) = q
       (Unit{}, got.live(~limits, d, p, x, Fl.Frame{g, vs}, fs, Ln.push(~limits, 1n+n, r, p, x, c, e, Fl.Frame{g, vs}, fs, h, q2, gift), ih))
-    case Nl.Ask.back{+n, +g, +as, +c, +e, +vs, +fs, +hs, +m, +v}:
+    case Nl.Ask.back{+n, +g, +as, +c, +e, +vs, +fs, +m, +a2, +u, +v}:
       (z, _) = q
-      K.ff(Nl.Says(False{}, Nl.Ask.back{n, g, as, c, e, vs, fs, hs, m, v}) & Sigma<Fl.Val, y => Nl.Live(False{}, d, Bls(p), Fl.Step.ret(Bls(p), y, Con{Fl.Frame{g, vs}, fs}))>, z)
+      K.ff(Nl.Says(False{}, Nl.Ask.back{n, g, as, c, e, vs, fs, m, a2, u, v}) & Sigma<Fl.Val, y => Nl.Live(False{}, d, Bls(p), Fl.Step.ret(Bls(p), y, Con{Fl.Frame{g, vs}, fs}))>, z)
 
 # LEMMA
 def live(~limits: Cfg.Limits, d: Nat, +p: Fs.Prog, gs: Gifts(~limits, p, d), +r: Fl.Step, +x: R.Cx, +h: Lv.Right(~limits, r, p, x)) -> Nl.Live(False{}, d, Bls(p), r):
@@ -124,9 +124,9 @@ def step.ask(a: Nl.Ask, +d: Nat, +bs: List<&2, Fl.Block>, +s: Fl.State, +z: {is_
       push.no(Nl.Says(False{}, Nl.Ask.push{0n, g, as, c, e, vs, fs}) & Sigma<Fl.Val, y => Nl.Live(False{}, d, bs, Fl.Step.ret(bs, y, Con{Fl.Frame{g, vs}, fs}))>, Fl.Step.next{s}, g, as, c, e, fs, z, q1)
     case Nl.Ask.push{1n+(+m), +g, +as, +c, +e, +vs, +fs}:
       l(Nl.Ask.push{m, g, as, c, e, vs, fs})(q)
-    case Nl.Ask.back{+n, +g, +as, +c, +e, +vs, +fs, +hs, +m, +v}:
+    case Nl.Ask.back{+n, +g, +as, +c, +e, +vs, +fs, +m, +a2, +u, +v}:
       (w, _) = q
-      K.ff(Nl.Says(False{}, Nl.Ask.back{n, g, as, c, e, vs, fs, hs, m, v}) & Sigma<Fl.Val, y => Nl.Live(False{}, d, bs, Fl.Step.ret(bs, y, Con{Fl.Frame{g, vs}, fs}))>, w)
+      K.ff(Nl.Says(False{}, Nl.Ask.back{n, g, as, c, e, vs, fs, m, a2, u, v}) & Sigma<Fl.Val, y => Nl.Live(False{}, d, bs, Fl.Step.ret(bs, y, Con{Fl.Frame{g, vs}, fs}))>, w)
 
 # a state that is no push is live when the step after it is
 def step.live(d: Nat, +bs: List<&2, Fl.Block>, +s: Fl.State, +z: {is_push(Fl.Step.next{s}) == False{} : Bool}, l: Nl.Live(False{}, d, bs, Fl.State.step(bs, s))) -> Nl.Live(False{}, d, bs, Fl.Step.next{s}):
