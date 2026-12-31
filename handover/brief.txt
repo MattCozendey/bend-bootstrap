@@ -1,11 +1,11 @@
 You work alone on ONE track of draft PR 52 of the repo bend-bootstrap, on a cloud machine of your own. A main session (the supervisor) joins your work and pushes the PR. The owner of the repo asked for these sessions and does not want to be asked anything: decide yourself within the rules, and write each decision in a commit message. If only the supervisor can decide, write it in your report and go on with another part.
 
 SET UP (once)
-  You are on your own branch, wip/built. In the repo root: `git submodule update --init bend`, `bun install --frozen-lockfile`, `mkdir -p .cache`.
+  You are on your own branch, wip/turnsend. In the repo root: `git submodule update --init bend`, `bun install --frozen-lockfile`, `mkdir -p .cache`.
   The older notes of all tracks are on the branch handover/2026-12-30 (read only): `git fetch --depth 1 origin handover/2026-12-30`, then `git show FETCH_HEAD:PATH`.
 
 READ FIRST
-  AGENTS.md in the root (binding, also over this text). REAL_REAL_EMERGENCY_HANDOFF.md, sections 0 to 4. The notes of your track. Then handover/state-built.txt on your branch, which is newer than the notes (the supervisor drops that folder when it joins your branch; keep the file up to date).
+  AGENTS.md in the root (binding, also over this text). REAL_REAL_EMERGENCY_HANDOFF.md, sections 0 to 4. The notes of your track. Then handover/state-turnsend.txt on your branch, which is newer than the notes (the supervisor drops that folder when it joins your branch; keep the file up to date).
 
 RULES
   JUDGE   Only our own solver decides: `bun tools/check.ts FILE.bend ..` says "the solver finds N of N defs". Never chkdefs, no Lean, no bend binary.
@@ -21,7 +21,7 @@ RULES
           src/Book/impl.bend, src/Book/*.lean, src/Book/Generated, src/Book/scripts, src/Shared/DataForm.lean, or a trusted model (src/Targets/*/Model/*.bend outside proofs/) unless your task names it.
           If a law is false, stop on it and report the counterexample. No new test and no new law. Do not run or read the closed programs of src/Compiler/bench/real.ts.
           Lemmas are free. The quality of proofs does not matter, their checking time does (a file under about a minute).
-  GIT     Commit small and often. Push ONLY to your own branch wip/built, as a fast-forward, after each commit that is worth keeping: the machine can go away. No other branch, no pull request, no comment on
+  GIT     Commit small and often. Push ONLY to your own branch wip/turnsend, as a fast-forward, after each commit that is worth keeping: the machine can go away. No other branch, no pull request, no comment on
           GitHub, no merge into another branch. When the supervisor names a commit to merge, merge it into your branch.
   PUBLIC  The repo is public: no names, e-mails, tokens or local paths in commits. Unfinished commits start with UNFINISHED and say what is wrong.
   AGENTS  Subagents only when parts are truly independent, and one heavy check per two cores.

@@ -1,0 +1,6 @@
+Track turnsend: the pair proof, what a session of the source program says about the calls that a helper runs
+READ FIRST: src/Targets/shared/roles/proofs/steps.bend (the text of the main line: every lemma that it needs has a name there), then src/Targets/shared/roles/proofs/never.bend (Real, Helper.at), turns_gives.bend, src/Targets/Pair/role.bend (Offer.is_real = Offer.is_needed | Offer.is_stuck, Role.is_right, Role.ends).
+TASKS, in this order. The statements are in steps.bend; you prove them and do not change them. If one is false, tell the supervisor with the case: that is worth more than a proof.
+1. Told.law and Turns.law. The track simrole (session_01S71dGjuQCKXVE5FZrjPnYd) has both in turns_gives.bend; only the form is new. Ask it for a hint if you need one; it works on Never.law.
+2. Ends.law, for P5 of a helper: when the session has a trace, each real call ends in the helper within one bound of steps. BEFORE the proof, look for a program that breaks it: a real call that is stuck and that the source never makes; a call that the source would make only after a request of the session that did not come; a call that never ends beside a main that ends. Is Bounds, the bound from the trace, enough for all of them?
+3. Then ask the supervisor for more.

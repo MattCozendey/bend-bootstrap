@@ -1,7 +1,0 @@
-Track built: the pair proof, what the builder of the roles gives, and that a good program is never wrong
-READ FIRST: src/Targets/shared/roles/proofs/state.bend (the state of a role) and src/Targets/shared/roles/proofs/steps.bend (the text of the main line: every lemma that it needs has a name there), then src/Targets/shared/roles/proofs/role_fine.bend, role_blocks.bend, src/Targets/Pair/make.bend.
-TASKS, in this order. The statements are in steps.bend; you prove them and do not change them. If one is false or cannot be proven as it is, tell the supervisor and rolecall with the case.
-1. Main.built.law and Work.built.law: what Ma.Prog.main and Wo.Prog.worker give for a program fulfils Main.is_of (Main.built, Main.fits) and Work.is_of (Work.built), for each memory and limits of the two targets. role_fine.bend has one part, role_blocks.bend (main.has, work.has) another one.
-   The open point in it: Names.small (each frame number has 32 bits). Find out where it comes from: a limit that the builder checks, a law of the ordinary compiler, or the size of the book (Book.are_few). If nothing gives it, say so at once: that is a hole and not your fault.
-2. Safe.law: Fs.Safe for the program of a book, that is, a run that is good is never wrong. The proof of the ordinary compiler (src/Compiler, src/Targets/Wasm, Drive/proofs) needs the same fact: look there first, do not prove it a second time.
-3. Then ask the supervisor for more.
