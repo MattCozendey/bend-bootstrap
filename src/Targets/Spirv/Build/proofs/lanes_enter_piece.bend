@@ -151,3 +151,60 @@ def noted.of(+i: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +q: Na
   ((+hn, (_, +ho)), +pl) = rc
   fresh.goes(i, n, ms, two, top, p, c, id, o, fs, vs0, us, v, bs, m, shown, notes, ss, e, at, b, q, vs, k, lt, md, Es3.fresh.of(i, n, ms, two, top, p, k, c, id, o, fs, vs0, us, v, bs, m, shown, notes, ss, e, at, b, lt, md, mk, q, sm, vw, en, pc, ln, hd, lm, bl, fq, pg, st, td, hn, ho,
     Es3.have.has(notes, En.Place(i, p, c), En.Words(c), hh), Eh.shown.in(m, shown, notes, ss, q, st), Em.split(notes, N.Piece.spot(i, p, c), hh), r), en, pa)
+
+def noted(+i: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +q: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +e: U32, +vs: Xs(), +vs0: Xs(), +us: Xs(), +p: U32, +k: U32, +c: U32, +id: Nat, +o: S.Offer, +fs: S.Frames(), +at: U32, +b: Bool, +lt: U32, +md: U32, +mk: U32, +cx: Ctx(i, n, ms, two, top, q, v, bs, m, shown, notes, ss, e), +rc: Rec(n, m, shown, notes, ss, id, o, fs, at), +en: Ew.Enters(i, two, b, p, k, c, lt, md, vs0, bs, id, us), +pa: Passes(i, vs, vs0, bs, lt), +pc: Es3.Pieces(i, p, k, c),
+  +hd: S.Link.is(v, two, G.At.made(), mk), +lm: {U32.is_lt(mk, U32.inc(e)) == True{} : Bool}, +bl: Fc.Blank(n, v, Nt.Wd.raw{Nil{}}), +hh: N.Notes.have(notes, N.Piece.spot(i, p, c))) -> Goal(i, vs, bs):
+  noted.of(i, n, ms, two, top, q, v, bs, m, shown, notes, ss, e, vs, vs0, us, p, k, c, id, o, fs, at, b, lt, md, mk, cx, rc, reads(i, n, ms, two, top, q, v, bs, m, shown, notes, ss, e, id, o, fs, at, b, cx, rc), en, pa, pc, hd, lm, bl, hh)
+
+# LEMMA: the lane has a room, idle, and its piece is in it
+def Room(+n: Lr.Nums, +v: Mm.Buffers, +ss: List<&2, S.Lane>, +i: Nat, +p: U32, +c: U32, +a: Nat, +x: Nat, +s: S.Space) -> Data:
+  Gc.And(Ap.Of(ss, 1n+i, s), Gc.And(Gc.And(N.Space.idle(n, v, s), Eh.Counts(n, v, s, a, x)), Gc.And(Gc.Le(1n+Ap.Space.old(s), N.Space.last(s)), {N.Space.last(s) == Nat.add(En.Words(c), En.Place(i, p, c)) : Nat})))
+
+def had.at(+i: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +q: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +e: U32, +vs: Xs(), +vs0: Xs(), +us: Xs(), +p: U32, +k: U32, +c: U32, +id: Nat, +o: S.Offer, +fs: S.Frames(), +at: U32, +b: Bool, +lt: U32, +md: U32, +start: Nat, +lim: Nat, +j: Nat, +old: Nat, +hp: Nat, +li: Nat, +from: Nt.Wd, +to: Nt.Wd, +tp: Nat, +lm: Nat, +end: Nat, +next: Nt.Wd, +la: S.Lay, +a: Nat, +x: Nat, cx: Ctx(i, n, ms, two, top, q, v, bs, m, shown, notes, ss, e), rc: Rec(n, m, shown, notes, ss, id, o, fs, at), ro: Room(n, v, ss, i, p, c, a, x, Eh.Had(start, lim, j, old, hp, li, from, to, tp, lm, end, next, la)), +r: Es3.Reads(n, v, id, o, b, Nt.Mem.get(m, id), at), +en: Ew.Enters(i, two, b, p, k, c, lt, md, vs0, bs, id, us), +pa: Passes(i, vs, vs0, bs, lt), +pc: Es3.Pieces(i, p, k, c),
+  +hd: S.Link.is(v, two, G.At.made(), U32.inc(e)), +b64: Gc.Le(64n, j), +ly: Eh.Lies(start, lim, j, old, end, Dp.Total(q))) -> Goal(i, vs, bs):
+  ((+sm, +vw), ((+fq, +pg), ((+nm, +st), (+td, +ln)))) = cx
+  ((+hn, (_, +ho)), +pl) = rc
+  (+of, ((+ix, +ct), (+f, +ee))) = ro
+  again.goes(i, n, ms, two, top, p, c, id, o, fs, vs0, us, v, bs, m, shown, notes, ss, start, lim, j, old, end, next, a, x, at, b, q, vs, k, lt, md,
+    Eh.again.of(i, n, ms, two, top, p, k, c, id, o, fs, vs0, us, v, bs, m, shown, notes, ss, e, at, b, lt, md, q, start, lim, j, old, hp, li, from, to, tp, lm, end, next, la, a, x, sm, vw, en, pc, ln, hd, fq, pg, st, td, hn, ho, nm, of, b64, ix, ct, f, ee, ly, r), en, pa)
+
+# where the room lies
+def lies(+start: Nat, +lim: Nat, +j: Nat, +old: Nat, +hp: Nat, +li: Nat, +from: Nt.Wd, +to: Nt.Wd, +tp: Nat, +lm: Nat, +end: Nat, +next: Nt.Wd, +la: S.Lay, +q: Nat, +l: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, st: Dp.Stands(Tune.layout(), m, shown, notes, ss, q), +of: Ap.Of(ss, l, Eh.Had(start, lim, j, old, hp, li, from, to, tp, lm, end, next, la)), +fi: S.Space.fit(Tune.layout(), Eh.Had(start, lim, j, old, hp, li, from, to, tp, lm, end, next, la))) -> Eh.Lies(start, lim, j, old, end, Dp.Total(q)):
+  ((_, (+re, (+od, _))), (+w, _)) = st
+  +y = Tune.layout()
+  +t = Dp.Total(q)
+  +s = Eh.Had(start, lim, j, old, hp, li, from, to, tp, lm, end, next, la)
+  +sp = S.Spaces.spans(ss, y)
+  +r1 = {K.p2.snd(N.Places.real(shown), N.Places.real(Ap.app(notes, sp)), Ar.real.app(shown, Ap.app(notes, sp), re)) : N.Places.real(Ap.app(notes, sp))}
+  +r2 = {K.p2.snd(N.Places.real(notes), N.Places.real(sp), Ar.real.app(notes, sp, r1)) : N.Places.real(sp)}
+  Eh.lies.of(start, lim, j, old, hp, li, from, to, tp, lm, end, next, la, t, l, Ar.near(y, s, fi), Eh.within.of(ss, y, l, s, t, of, Dp.within.right(notes, sp, 0n, t, Dp.within.right(shown, Ap.app(notes, sp), 0n, t, w))), Ar.real.of(ss, y, l, s, of, r2), Ar.order.of(ss, y, l, s, of, od))
+
+def ctx.stands(+i: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +q: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +e: U32, cx: Ctx(i, n, ms, two, top, q, v, bs, m, shown, notes, ss, e)) -> Dp.Stands(Tune.layout(), m, shown, notes, ss, q):
+  (_, (_, ((_, st), _))) = cx
+  st
+
+def stands.fits(+m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +q: Nat, st: Dp.Stands(Tune.layout(), m, shown, notes, ss, q)) -> S.Spaces.fit(ss, Tune.layout()):
+  (((f, _), _), _) = st
+  f
+
+def far(+start: Nat, +lim: Nat, +base: Nat, +old: Nat, +hp: Nat, +li: Nat, +from: Nt.Wd, +to: Nt.Wd, +tp: Nat, +lm: Nat, +end: Nat, +next: Nt.Wd, la: S.Lay, h: S.Space.fit(Tune.layout(), Eb0.Space.of(start, lim, base, old, hp, li, from, to, tp, lm, end, next, la))) -> Gc.Le(1024n, base):
+  match la h:
+    case S.Lay{+new, +olds} Tuple{x, _}:
+      x
+
+def had.base(+i: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +q: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +e: U32, +vs: Xs(), +vs0: Xs(), +us: Xs(), +p: U32, +k: U32, +c: U32, +id: Nat, +o: S.Offer, +fs: S.Frames(), +at: U32, +b: Bool, +lt: U32, +md: U32, +start: Nat, +lim: Nat, +j: Nat, +old: Nat, +hp: Nat, +li: Nat, +from: Nt.Wd, +to: Nt.Wd, +tp: Nat, +lm: Nat, +end: Nat, +next: Nt.Wd, +la: S.Lay, +base: Nat, +a: Nat, +x: Nat, +cx: Ctx(i, n, ms, two, top, q, v, bs, m, shown, notes, ss, e), +rc: Rec(n, m, shown, notes, ss, id, o, fs, at), +ro: Room(n, v, ss, i, p, c, a, x, Eb0.Space.of(start, lim, base, old, hp, li, from, to, tp, lm, end, next, la)), +en: Ew.Enters(i, two, b, p, k, c, lt, md, vs0, bs, id, us), +pa: Passes(i, vs, vs0, bs, lt), +pc: Es3.Pieces(i, p, k, c),
+  +hd: S.Link.is(v, two, G.At.made(), U32.inc(e)), +f0: S.Space.fit(Tune.layout(), Eb0.Space.of(start, lim, base, old, hp, li, from, to, tp, lm, end, next, la)), +eb: {base == 960n+j : Nat}) -> Goal(i, vs, bs):
+  +s = Eh.Had(start, lim, j, old, hp, li, from, to, tp, lm, end, next, la)
+  +r2 = {(%eb : Room(n, v, ss, i, p, c, a, x, Eb0.Space.of(start, lim, _, old, hp, li, from, to, tp, lm, end, next, la)); ro) : Room(n, v, ss, i, p, c, a, x, s)}
+  +f2 = {(%eb : S.Space.fit(Tune.layout(), Eb0.Space.of(start, lim, _, old, hp, li, from, to, tp, lm, end, next, la)); f0) : S.Space.fit(Tune.layout(), s)}
+  +st = {ctx.stands(i, n, ms, two, top, q, v, bs, m, shown, notes, ss, e, cx) : Dp.Stands(Tune.layout(), m, shown, notes, ss, q)}
+  +of = K.p2.fst(Ap.Of(ss, 1n+i, s), Gc.And(Gc.And(N.Space.idle(n, v, s), Eh.Counts(n, v, s, a, x)), Gc.And(Gc.Le(1n+Ap.Space.old(s), N.Space.last(s)), {N.Space.last(s) == Nat.add(En.Words(c), En.Place(i, p, c)) : Nat})), r2)
+  had.at(i, n, ms, two, top, q, v, bs, m, shown, notes, ss, e, vs, vs0, us, p, k, c, id, o, fs, at, b, lt, md, start, lim, j, old, hp, li, from, to, tp, lm, end, next, la, a, x, cx, rc, r2, reads(i, n, ms, two, top, q, v, bs, m, shown, notes, ss, e, id, o, fs, at, b, cx, rc), en, pa, pc, hd, far(start, lim, 960n+j, old, hp, li, from, to, tp, lm, end, next, la, f2), lies(start, lim, j, old, hp, li, from, to, tp, lm, end, next, la, q, 1n+i, m, shown, notes, ss, st, of, f2))
+
+def had(+i: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +q: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +e: U32, +vs: Xs(), +vs0: Xs(), +us: Xs(), +p: U32, +k: U32, +c: U32, +id: Nat, +o: S.Offer, +fs: S.Frames(), +at: U32, +b: Bool, +lt: U32, +md: U32, s: S.Space, +a: Nat, +x: Nat, +cx: Ctx(i, n, ms, two, top, q, v, bs, m, shown, notes, ss, e), +rc: Rec(n, m, shown, notes, ss, id, o, fs, at), +ro: Room(n, v, ss, i, p, c, a, x, s), +en: Ew.Enters(i, two, b, p, k, c, lt, md, vs0, bs, id, us), +pa: Passes(i, vs, vs0, bs, lt), +pc: Es3.Pieces(i, p, k, c),
+  +hd: S.Link.is(v, two, G.At.made(), U32.inc(e)), +f0: S.Space.fit(Tune.layout(), s)) -> Goal(i, vs, bs):
+  match s:
+    case S.Space{+start, +lim, +base, +old, Gc.Regs{+hp, +li, +from, +to, +tp, +lm, +end, +next}, +la}:
+      +le = {K.le.trans(960n, 1024n, base, {==}, far(start, lim, base, old, hp, li, from, to, tp, lm, end, next, la, f0)) : Gc.Le(960n, base)}
+      +j = Nat.sub(base, 960n)
+      had.base(i, n, ms, two, top, q, v, bs, m, shown, notes, ss, e, vs, vs0, us, p, k, c, id, o, fs, at, b, lt, md, start, lim, j, old, hp, li, from, to, tp, lm, end, next, la, base, a, x, cx, rc, ro, en, pa, pc, hd, f0, Equal.sym(Nat, 960n+j, base, K.le.sub(960n, base, le)))
