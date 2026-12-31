@@ -1,7 +1,7 @@
 # X2: all dispatches of a run
 # ===========================
 #
-# UNFINISHED: First, Room, Rank, Cap, Done.steps, Fixed.fine are stand-ins for texts of other tracks, each with its owner. The invariant of lanes_loop.bend for the module with lanes, and a step of it from named premises. A place of the run is one of three:
+# UNFINISHED: Room, Calls, Done.steps, Dispatch.most, Linked, Lives are stand-ins for texts of other tracks, each with its owner. The invariant of lanes_loop.bend for the module with lanes, and a step of it from named premises. A place of the run is one of three:
 #   first   the module that every program starts with (Wait.shader), with one lane, as long as the driver says that the other one is not ready. Its state: lanesorder, lanesslice
 #   boots   one lane between the last call of a turn and the first call of the next one, or at the start: lanes_boots.bend of lanesorder. The word says how far it is with the host
 #   works   all lanes at work for a turn: N.State of lanes_now.bend, with what the first lane asks the host for
@@ -51,6 +51,8 @@ import ../../Machine/proofs/wait.bend as Wa
 import ../../Machine/proofs/host/model.bend as Md
 import ./lanes_four.bend as R
 import ./lanes_loop.bend as Lo
+import ./lanes_rank.bend as Rk
+import ./lanes_went.bend as We
 
 def Bs() -> Data:
   List<&2, T.Bytes()>
@@ -296,9 +298,9 @@ def Source(r: R.Run, +pages: Word(64n), +lim: Gc.Lim) -> Data:
     case R.Run{+q, +i, +rs, +free}:
       Hp.Ex(Nat, n => Hp.Ex(List<&2, Bk.Def>, ds => Hp.Ex(List<&2, Nt.Home>, hs => Gc.And(Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), Gc.And({Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, Gc.And({q == Joined(n, ds, hs) : Fs.Prog}, Gc.And(Ample.if(free, ds, i, rs, pages), Limited(free, lim, q, i, rs, pages))))))))
 
-# what is true of the program, whatever the run is. Modules.of of Build/group.bend gives many lanes only to code with at most 256 registers
+# what is true of the program, whatever the run is. Bodies.bytes.in of ../group.bend gives many lanes only to code whose largest function has at most 256 values, and a register has two words
 def Made.fine(+m: Made, +q: Fs.Prog) -> Data:
-  Gc.And({Fs.Prog.blocks(q) == N.Prog.blocks(Made.g(m)) : S.Blocks()}, Gc.And(Gc.Le(N.Prog.two(Made.g(m)), 256n), Built(m, q)))
+  Gc.And({Fs.Prog.blocks(q) == N.Prog.blocks(Made.g(m)) : S.Blocks()}, Gc.And(Gc.Le(N.Prog.two(Made.g(m)), 512n), Built(m, q)))
 
 def Fixed.source(z: Fixed) -> Data:
   match z:
@@ -415,10 +417,20 @@ def First(+said: Bool, +c: Maybe<&2, Nat>, +o: Br.Says, +z: Fixed, +s: Fl.Step, 
 def Room(free: Bool, +t: N.Turn, +bs: Mm.Buffers) -> Data:
   Unit
 
-# STAND-IN for the text of simrole (handover/progress.txt): at most n dispatches from here on until the turn is over, where a is what the lanes do
-def Rank(+z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers, +n: Nat) -> Data:
-  Unit
+# What a number of dispatches may depend on: the program, and the most pages of a buffer. One number has to do for all drivers of a size, so nothing of their choices is here, and not how many lanes they start
+type Size is Data:
+  Size{g: N.Prog, x: Ss.Fix, most: U32}
 
+def Fixed.size(+z: Fixed) -> Size:
+  Size{Fixed.g(z), Fixed.x(z), Fixed.most(z)}
+
+# STAND-IN, simrole: the most turns of the machine that one call takes
+def Calls(+m: Size) -> Nat:
+  0n
+
+# at most n dispatches from here on until the turn is over, where a is what the lanes do. r: the turns that the first lane has left in its call
+def Rank(+z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers, +n: Nat) -> Data:
+  Hp.Ex(Nat, r => Gc.And(We.Since(t, Calls(Fixed.size(z)), a, r, bs), Rk.Rank(t, Calls(Fixed.size(z)), a, r, bs, n)))
 def Ranked(c: Maybe<&2, Nat>, +z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers) -> Data:
   match c:
     case Some{+n}:
@@ -430,16 +442,9 @@ def Ranked(c: Maybe<&2, Nat>, +z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers)
 def Work(+z: Fixed, +t: N.Turn, +bs: Mm.Buffers, +c: Maybe<&2, Nat>) -> Type:
   Sigma<S.All, a => N.Means(t, a) & Gc.And(N.Between(t, a, Mm.Buffers.settle(bs)), Ranked(c, z, t, a, Mm.Buffers.settle(bs)))>
 
-# What a number of dispatches may depend on: the program, and the most pages of a buffer. One number has to do for all drivers of a size, so nothing of their choices is here, and not how many lanes they start
-type Size is Data:
-  Size{g: N.Prog, x: Ss.Fix, most: U32}
-
-def Fixed.size(+z: Fixed) -> Size:
-  Size{Fixed.g(z), Fixed.x(z), Fixed.most(z)}
-
-# STAND-IN, simrole: the rank at the start of a turn that ends in b steps of Flow
+# how many dispatches a turn takes at most that ends in b steps of Flow
 def Cap(+m: Size, +b: Nat) -> Nat:
-  0n
+  Rk.Cap(b, Calls(m))
 
 # STAND-IN, lanesorder: the number k of Br.Done.law, as a function
 def Done.steps(+m: Size, +s: Fl.Step, +v: Fl.Val, +xs: Bs()) -> Nat:
