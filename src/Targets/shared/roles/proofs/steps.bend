@@ -641,11 +641,11 @@ def Ends.law(~limits: Cfg.Limits, ~bound: Bounds(~limits)) -> Type:
   @+gives: {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} ->
   @+u: Pa.Offer -> Nv.Real(q, i, rs, u) -> @+g: Nt.Fn -> Nv.Is.cut(q, g, u) -> {Step.is_next(Nv.Helper.at(~limits, q, g, u, bound(q, p, i, rs, good, ns, tr, gives))) == False{} : Bool}
 
-# THE KINDS OF THE VALUES of a program of a book: each level of a frame of its run is a term or a list of terms, and what the helper of a call that the
-# run has itself gives to its hook is a term
+# THE KINDS OF THE VALUES of a program of a book: each level of a frame of its run that is no hole is a term or a list of terms, and what the helper of
+# a call that the run has itself gives to its hook is a term. A hole has a made-up value, and it never goes over (kinds_left.bend)
 def Kinds.law(~limits: Cfg.Limits) -> Type:
   (@+q: Fs.Prog -> @+p: T.Bytes() -> @+i: T.Bytes() -> @+rs: List<&2, T.Bytes()> -> @+good: Run.good(~limits, Ro.Run{q, p, i, rs}) ->
-    @+path: Pa.Path -> @+f: Nt.Fn -> @+vs: Fl.Val -> @+gs: Nc.Holes() -> {Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{Pa.Place{Fl.Frame{f, vs}, gs}} : Maybe<&2, Pa.Place>} -> Ss.T(Sa.Levels.are_kinds(vs))) &
+    @+path: Pa.Path -> @+f: Nt.Fn -> @+vs: Fl.Val -> @+gs: Nc.Holes() -> {Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{Pa.Place{Fl.Frame{f, vs}, gs}} : Maybe<&2, Pa.Place>} -> Ss.T(Sa.Levels.are_kinds(Ro.Values.left(vs, gs, 1n)))) &
   (@+q: Fs.Prog -> @+p: T.Bytes() -> @+i: T.Bytes() -> @+rs: List<&2, T.Bytes()> -> @+good: Run.good(~limits, Ro.Run{q, p, i, rs}) ->
     @+u: Pa.Offer -> Nv.Real(q, i, rs, u) -> @+g: Nt.Fn -> Nv.Is.cut(q, g, u) -> @+m: Nat -> @+v: Fl.Val ->
     {Nv.Helper.at(~limits, q, g, u, m) == Ss.Call.step(Fs.Prog.blocks(Rf.Flow(~limits, q, Cu.End.call{})), Ss.Give.call(v, [Sa.Hook.frame()])) : Fl.Step} -> Ss.T(Fl.Val.is_term(v)))
