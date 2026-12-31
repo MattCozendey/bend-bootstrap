@@ -1,4 +1,4 @@
-STATE OF THE TRACK simrole (branch wip/simrole), 31 December, 21:07 UTC. Base merged: wip/lanesbase 2415c22c4. P = src/Targets/Spirv/Build/proofs
+STATE OF THE TRACK simrole (branch wip/simrole), 31 December, 21:20 UTC. Base merged: wip/lanesbase 812813aca. P = src/Targets/Spirv/Build/proofs
 
 GOAL  That a turn with many lanes ends: a number (Rank) falls with each dispatch.
  P/lanes_rank.bend    Rank(t, turns, a, r, bs, n): at most n dispatches are left. went: what the lanes did (Went) makes n smaller.
@@ -12,17 +12,20 @@ DONE (small books, all 0 refused)
  lanes_went_still 1064: Went stays at the end of a lane. For End.law of simrow (premise Still there)
  lanes_sure_real 1837: a written-out state. N.Lane.goes holds with a walk of 2 turns: one jump is sure (N.Sure) and comes to no start, one comes to the start and is not sure. The code there is made for this, it is no compiled program.
 
+ lanes_went_next 1174: next, next.seen: Went when a turn ends a call and the entries of the task stay (joins, passes, ...). Premises: Steps (Flow from c to e: 1 step or more, or Goes.over), Same and Asks (the words, lanes_went_still), once.
+ lanes_rank 2247 with the part Passes: a call that goes over into another one with 0 steps of Flow is progress. Cap has 16 parts.
+
 OPEN
  Stops at the start of each call (premise of since and steps in lanes_most_turns): all walks end, whatever the host answers. From Turns.law, owner turnsend.
  Went in Lane.law: with simrow (lanes_lane.bend: After, Before). The number through lanes_open, lanes_close, lanes_still_*, lanes_main_proof: not begun.
- Count for the kind `joins`, then the other kinds (asked by the supervisor 20:57): not begun. Count is in P/lanes_jumps.bend:77. Look in the message of the supervisor's branch wip/orchestrator for the statement.
+ Count for the kinds that change the entries (pops, skips, notes, pushes, stops ...): not begun. For joins simflow puts next.seen into lanes_joins_law.bend; Steps for joins must come from Comes.law (simsteps).
  Refused on the base, not mine: lanes_boots_act quiet.to, rests.to; lanes_halt_real places, watched; lanes_home_real (6); lanes_enter_again_real premises; lanes_enter_first_real cleaned; lanes_real_more (3, 1 unknown);
   lanes_linked code.is, starts; Machine/proofs back, back_flat, halt, wishes: parts; pieces want.asks, want.goes, want.no; pieces_make make; group_ok ok.after; walk_sel op.has; turn_out run.turn.alloc, turn.after.alloc.write; lanes_rest_* (8, lanesproof).
   No book: lane_law, lane_start, lanes_rest_join, both_act, Targets/Spirv/proof.
 
 NEXT
- 1. Count for `joins`: read the statement of the kinds in P/lanes_lane.bend (Jumps, Deed) and P/lanes_jumps.bend (Count, Tracks), then prove how many entries there are behind the jump.
- 2. The same for the other kinds.
+ 1. lanes_went_next.bend for es before and fs after: owns, wants, had, task are the places where es is the same now. An offer that goes leaves Had when it was lost: look at lanes_lost.bend (Kept) for that.
+ 2. The stops: At.mode, At.last fall (Place).
  3. With simrow: put lanes_went_still (still) in place of Still in lanes_end_law.bend.
 
 TRAPS

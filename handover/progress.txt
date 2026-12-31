@@ -85,6 +85,8 @@ NO CALL TAKES MORE THAN Most(t) TURNS: Build/proofs/lanes_most_turns.bend (1,404
  since, steps: a walk N.Since or N.Steps from the start of a call has at most Most(t) steps, when Stops(h, two, vs, v): all walks from there end after h steps, whatever the host answers.
  How: a walk that sees one state two times could go round for ever, and Stops says that none does; so it has at most as many steps as there are states (lanes_turn_steps.bend, state_key.bend).
 WENT AT THE END OF A DISPATCH: lanes_went_ends.bend (on, plain, back, halt).
+WENT WHEN THE NEXT CALL BEGINS: lanes_went_next.bend (1,174 found, 0 refused). next, next.seen: the task went from the call c to the call e, by steps of Flow or by Goes.over, with the same entries.
+ The part Passes (After of lanes_went.bend): how often the call can still go over into another one with no step of Flow, at most 2. The turns left begin again there, so without it nothing fell.
 WENT AT THE END OF A LANE: lanes_went_still.bend (1,064 found, 0 refused). still: when the words of Same stay from v to u, and At.short stays or goes from 1 to 2 by the first lane (Asks), Went up to v gives Went up to u, for the same number.
 S.Call.is_own is exact (lanes_own.bend), and Jump.said asks where the walk was. So a real value Val.opq is no hole any more.
 LEMMAS FOR Went: lanes_went_steps.bend: changed, gone, taken, stay (one task changes, the others stay), and quiet, forth: a step.
