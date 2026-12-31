@@ -71,11 +71,11 @@ def word(+id: Nat, +w: Nat, b: Bool, +f4: Wa.Fit31(4n+id), +f5: Wa.Fit31(5n+id),
       %Equal.sym(U32, U32.add(Ls.At(id), 10), Ls.At(j), ten(id)) : {T.Miss([a, U32.inc(a)], _) == True{} : Bool}
       misses(a, Ls.At(j), low(a, j, Wa.off.at(a, w, j, fw, f5, ne, Inl{{==}})), low(U32.add(a, 1), j, Wa.off.at(U32.add(a, 1), w, j, fw, f5, ne, Inr{{==}})))
 
-def kept(+u1: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +top: Nat, +s: S.Space, +id: Nat, +b: Bool, +m: {T.Miss([Ls.At(S.Space.watch(s, 0n)), U32.inc(Ls.At(S.Space.watch(s, 0n)))], U32.add(Ls.At(id), U32.add(9, Me.Bit(b)))) == True{} : Bool}, x: S.Note.is(u1, id, U32.add(9, Me.Bit(b)), 0),
-  w: J.Writes(u1, u, E.Rest.links(two, top), [J.Root(s, 0n), U32.inc(J.Root(s, 0n))])) -> S.Note.is(u, id, U32.add(9, Me.Bit(b)), 0):
+def kept(+u1: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +top: Nat, +s: S.Space, +id: Nat, +b: Bool, +a: U32, +m: {T.Miss([Ls.At(S.Space.watch(s, 0n)), U32.inc(Ls.At(S.Space.watch(s, 0n)))], U32.add(Ls.At(id), U32.add(9, Me.Bit(b)))) == True{} : Bool}, x: S.Note.is(u1, id, U32.add(9, Me.Bit(b)), a),
+  w: J.Writes(u1, u, E.Rest.links(two, top), [J.Root(s, 0n), U32.inc(J.Root(s, 0n))])) -> S.Note.is(u, id, U32.add(9, Me.Bit(b)), a):
   +i = U32.add(Ls.At(id), U32.add(9, Me.Bit(b)))
-  Equal.trans(Maybe<&2, U32>, Me.Read(u, 1, i), Me.Read(u1, 1, i), Some{0}, T.stay(u1, u, E.Rest.links(two, top), [J.Root(s, 0n), U32.inc(J.Root(s, 0n))], 1, i, ({==}, m), w), x)
+  Equal.trans(Maybe<&2, U32>, Me.Read(u, 1, i), Me.Read(u1, 1, i), Some{a}, T.stay(u1, u, E.Rest.links(two, top), [J.Root(s, 0n), U32.inc(J.Root(s, 0n))], 1, i, ({==}, m), w), x)
 
 # LEMMA. h: the record is apart from the first watched frame of the lane; x: the word when the lane has its memory
 def quiet(+u1: Mm.Buffers, +two: Nat, +top: Nat, +s: S.Space, +id: Nat, +b: Bool, +f4: Wa.Fit31(4n+id), +f5: Wa.Fit31(5n+id), +fw: Wa.Fit31(S.Space.watch(s, 0n)), +h: Gc.Alt(Gc.Le(6n+id, S.Space.watch(s, 0n)), Gc.Le(1n+S.Space.watch(s, 0n), id)), +x: S.Note.is(u1, id, U32.add(9, Me.Bit(b)), 0)) -> Ep.Quiet(u1, two, top, s, id, b):
-  +u => w => kept(u1, u, two, top, s, id, b, word(id, S.Space.watch(s, 0n), b, f4, f5, fw, h), x, w)
+  +u => w => kept(u1, u, two, top, s, id, b, 0, word(id, S.Space.watch(s, 0n), b, f4, f5, fw, h), x, w)

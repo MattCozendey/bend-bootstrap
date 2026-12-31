@@ -43,6 +43,18 @@ import ../../Machine/proofs/rows.bend as Ro
 import ./lanes_steps.bend as Sp
 import ../../../../Shared/proofs/numop.bend as Q
 import ./lanes_takes_on.bend as To
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../Link/proofs/rel.bend as Lr
+import ../../Machine/proofs/passes.bend as Pa
+import ../../Machine/proofs/board_text.bend as Bt
+import ../../Code/impl.bend as Cd
+import ../../../../Compiler/Native/impl.bend as Nt
+import ./lanes_words.bend as Lw
+import ./lanes_enter.bend as E
+import ./lanes_enter_control.bend as Cc
+import ./lanes_enter_places.bend as Pl
+import ./lanes_enter_pass.bend as Ep
+import ./lanes_decide_enter.bend as De
 
 def Xs() -> Data:
   List<&2, U32>
@@ -201,3 +213,79 @@ def joined(+l: Nat, +two: Nat, +n: U32, +vs: Xs(), +bs: Mm.Buffers, +us: Xs(), +
   +work = {Equal.trans(May(), T.Code(G.Work.start(), n, vs, bs), T.Code(W.Second(), n, ws, cs), Some{Me.St{Idle(ws), ds}}, one, Equal.trans(May(), T.Code(W.Second(), n, ws, cs), T.Code(W.Part(), n, ws, cs), Some{Me.St{Idle(ws), ds}}, two2, three)) : {T.Code(G.Work.start(), n, vs, bs) == Some{Me.St{Idle(ws), ds}} : May()}}
   Equal.trans(May(), T.Code(Y.Rest(), n, vs, bs), T.Code(Y.Last(), n, Idle(ws), ds), Some{Me.St{Idle(ws), ds}}, Equal.cong(May(), May(), m => T.Goes(m, Y.Last(), n), T.Code(G.Work.start(), n, vs, bs), Some{Me.St{Idle(ws), ds}}, work),
     rests(l, two, n, Idle(ws), ds, Quit(u, two), b, me, md, lt, fl, sa, sm, wv, g40, g65, idle.room(ws, r), ends(Idle(ws), two, s, b, me, md, lt, fl, L.knows([L.Known{Ma.Run(), 0}], Fails(ws), Ma.Run(), 0, rf, {==}, {==}), idle.same(ws, two, s, b, me, md, lt, fl, r, sf))))
+
+# On the slice
+# ------------
+
+# another link is not this word
+def link.if(q: Bool, +two: Nat, +i: U32, +e: {U32.is_eq(J.Link.word(two, 17), J.Link.word(two, i)) == q : Bool}, +no: {U32.is_eq(17, i) == False{} : Bool}) -> {q == False{} : Bool}:
+  match q:
+    case False{}:
+      {==}
+    case True{}:
+      +a = Gr.U(Sl.Slice.links(two))
+      +c = {Equal.trans(U32, U32.add(17, a), U32.add(a, 17), U32.add(i, a), Gr.comm(17, a), Equal.trans(U32, U32.add(a, 17), U32.add(a, i), U32.add(i, a), Q.eq.of(U32.add(a, 17), U32.add(a, i), e), Gr.comm(a, i))) : {U32.add(17, a) == U32.add(i, a) : U32}}
+      Equal.trans(Bool, True{}, U32.is_eq(17, i), False{}, Equal.sym(Bool, U32.is_eq(17, i), True{}, (%Gr.cancel(17, i, a, c) : {U32.is_eq(17, _) == True{} : Bool}; {==})), no)
+
+def free.of(+j: U32, +i: U32, e: {U32.is_eq(j, i) == False{} : Bool}) -> Sp.Free(0, i, [j], Nil{}):
+  %Equal.sym(Bool, U32.is_eq(j, i), False{}, e) : K.P2({Bool.or(Bool.not(U32.is_eq(0, 0)), Bool.and(Bool.not(_), True{})) == True{} : Bool}, {Bool.or(Bool.not(U32.is_eq(1, 0)), True{}) == True{} : Bool})
+  ({==}, {==})
+
+def link.free(+two: Nat, +i: U32, +no: {U32.is_eq(17, i) == False{} : Bool}) -> Sp.Free(0, J.Link.word(two, i), [J.Link.word(two, 17)], Nil{}):
+  free.of(J.Link.word(two, 17), J.Link.word(two, i), link.if(U32.is_eq(J.Link.word(two, 17), J.Link.word(two, i)), two, i, {==}, no))
+
+def reg.free(+two: Nat, +sm: Sw.Small(two)) -> Sp.Free(0, 40, [J.Link.word(two, 17)], Nil{}):
+  free.of(J.Link.word(two, 17), 40, Cc.place.ne(J.Link.word(two, 17), 0n, 64n, 40n, {==}, {==}, {==}, Pl.link.place(Sl.Slice.links(two), 17n, {==}, {==}, K.p2.snd(Sc.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), Sc.Yes(Nu.fits(Nm.n30(), Sl.Slice.size(two))), sm))))
+
+def rel.of(+ws: Xs(), +two: Nat, +s: U32, +b: Bool, +me: U32, +md: U32, +lt: U32, +fl: U32, h: L.Has.all(V.Un(To.Vars(s, b, me, md, lt, fl), To.Rs(two)), ws)) -> S.Vars.has(ws, G.Rel(), Gr.U(Sl.Slice.links(two))):
+  (_, (_, (_, (_, (_, (_, (_, (x, _)))))))) = h
+  %Ln.halves(two) : S.Vars.has(ws, G.Rel(), Gr.U(_))
+  %Gr.zero(Gr.U(Nat.double(Ln.Halves(two)))) : S.Vars.has(ws, G.Rel(), _)
+  x
+
+def gone.on(+l: Nat, +two: Nat, +n: U32, +vs: Xs(), +bs: Mm.Buffers, +us: Xs(), +ws: Xs(), +cs: Mm.Buffers, +u: Mm.Buffers, +id: Nat, +b: Bool, +x: U32, +me: U32, +md: U32, +lt: U32, +fl: U32, +sa: U32, +sm: Sw.Small(two), +nz: {U32.is_eq(me, 0) == False{} : Bool}, +hx: {U32.is_ne(x, 0) == True{} : Bool}, +r: L.Room(ws),
+    +fi: Ar.Areas.fine(O.Areas(Ln.Halves(two), id)), +ha: L.Has.all(V.Un(To.Vars(Ln.Start(l, two), b, me, md, lt, fl), To.Rs(two)), ws), se: Seen(u, two, id, b, x, sa), +first: {T.Code(X.First(), n, vs, bs) == T.Code(G.Enter(), n, us, bs) : May()}, +a: {T.Code(G.Enter(), n, us, bs) == Some{Me.St{ws, cs}} : May()}, +vw: S.View.of(cs, l, two, u),
+    k: @+q: U32 -> Sc.Kept(Ln.Start(l, two), Sl.Slice.size(two), bs, cs, q), h: To.Ran(T.Code(Ov.Gone(), n, ws, cs), l, two, cs, Fails(ws), Quit(u, two))) -> To.Ran(T.Code(Y.Rest(), n, vs, bs), l, two, bs, Idle(ws), Quit(u, two)):
+  (+h17, (+ho, (+h9, (+h65, +h40)))) = se
+  (+ds, h1) = h
+  (+c, h2) = h1
+  (+wv, h3) = h2
+  (_, g) = h3
+  +s = Ln.Start(l, two)
+  +e = joined(l, two, n, vs, bs, us, ws, cs, ds, u, id, b, x, me, md, lt, fl, sa, sm, nz, hx, r, fi, ha, h17, ho, h9, quit.five(u, two, h17), quit.stays(u, two, h17, 0, J.Link.word(two, G.At.own()), S.Bytes(id), link.free(two, G.At.own(), {==}), ho), quit.stays(u, two, h17, 1, U32.add(Ls.At(id), U32.add(9, Me.Bit(b))), x, ({==}, {==}), h9),
+    quit.stays(u, two, h17, 0, J.Link.word(two, 65), 3, link.free(two, 65, {==}), h65), quit.stays(u, two, h17, 0, 40, sa, reg.free(two, sm), h40), first, a, vw, c, wv)
+  (ds, (e, (wv, (base(Idle(ws), two, s, b, me, md, lt, fl, idle.same(ws, two, s, b, me, md, lt, fl, r, same(ws, two, s, b, me, md, lt, fl, ha))), +q => Sc.kept.trans(Sc.Slice.has(s, Sl.Slice.size(two), q), bs, cs, ds, q, k(q), g(q))))))
+
+def entered.on(+l: Nat, +two: Nat, +n: U32, +vs: Xs(), +bs: Mm.Buffers, +us: Xs(), +ws: Xs(), +u: Mm.Buffers, +id: Nat, +b: Bool, +x: U32, +me: U32, +md: U32, +lt: U32, +fl: U32, +sa: U32, +sm: Sw.Small(two), +nz: {U32.is_eq(me, 0) == False{} : Bool}, +hx: {U32.is_ne(x, 0) == True{} : Bool}, +r: L.Room(ws),
+    +fi: Ar.Areas.fine(O.Areas(Ln.Halves(two), id)), +ha: L.Has.all(V.Un(To.Vars(Ln.Start(l, two), b, me, md, lt, fl), To.Rs(two)), ws), +se: Seen(u, two, id, b, x, sa), +first: {T.Code(X.First(), n, vs, bs) == T.Code(G.Enter(), n, us, bs) : May()}, h: To.Ran(T.Code(G.Enter(), n, us, bs), l, two, bs, ws, u)) -> To.Ran(T.Code(Y.Rest(), n, vs, bs), l, two, bs, Idle(ws), Quit(u, two)):
+  (+cs, h1) = h
+  (+a, h2) = h1
+  (+vw, h3) = h2
+  (+ba, k) = h3
+  gone.on(l, two, n, vs, bs, us, ws, cs, u, id, b, x, me, md, lt, fl, sa, sm, nz, hx, r, fi, ha, se, first, a, vw, k, To.ran(Ov.Gone(), l, n, two, ws, u, cs, Fails(ws), Quit(u, two), sm, {==}, ba, vw, gone(u, two, ws, r, rel.of(ws, two, Ln.Start(l, two), b, me, md, lt, fl, ha), K.p2.fst(S.Link.is(u, two, 17, 1), K.P2(S.Link.is(u, two, G.At.own(), S.Bytes(id)), K.P2(S.Note.is(u, id, U32.add(9, Me.Bit(b)), x), K.P2(S.Link.is(u, two, 65, 3), {Me.Read(u, 0, 40) == Some{sa} : Maybe<&2, U32>}))), se))))
+
+# LEMMA. As To.takes, for a record that nobody needs: from the board to the end of Group.decide
+def drops(+l: Nat, +two: Nat, +n: U32, +vs: Xs(), +v: Mm.Buffers, +bs: Mm.Buffers, +us: Xs(), +ws: Xs(), +u: Mm.Buffers, +id: Nat, +b: Bool, +x: U32, +me: U32, +md: U32, +lt: U32, +fl: U32, +sa: U32, +sm: Sw.Small(two), +vw: S.View.of(bs, l, two, v),
+    +nz: {U32.is_eq(me, 0) == False{} : Bool}, +hx: {U32.is_ne(x, 0) == True{} : Bool}, +r: L.Room(ws), +fi: Ar.Areas.fine(O.Areas(Ln.Halves(two), id)), +ba: Sc.Based(us, Ln.Start(l, two)), +ha: L.Has.all(V.Un(To.Vars(Ln.Start(l, two), b, me, md, lt, fl), To.Rs(two)), ws), +se: Seen(u, two, id, b, x, sa),
+    +first: {T.Code(X.First(), n, vs, bs) == T.Code(G.Enter(), n, us, bs) : May()}, +enter: J.Runs(G.Enter(), us, v, ws, u)) -> To.Ran(T.Code(Y.Rest(), n, vs, bs), l, two, bs, Idle(ws), Quit(u, two)):
+  entered.on(l, two, n, vs, bs, us, ws, u, id, b, x, me, md, lt, fl, sa, sm, nz, hx, r, fi, ha, se, first, To.ran(G.Enter(), l, n, two, us, v, bs, ws, u, sm, {==}, ba, vw, enter))
+
+# LEMMA: the whole pass, as De.pass
+def pass(+l: Nat, +two: Nat, +n: U32, +vs: Xs(), +v: Mm.Buffers, +bs: Mm.Buffers, +us: Xs(), +ws: Xs(), +u: Mm.Buffers, +id: Nat, +b: Bool, +x: U32, +me: U32, +md: U32, +lt: U32, +fl: U32, +sa: U32, +pc: U32, +en: U32, +rd: U32, +lt0: U32, +f: U32, +p: U32,
+    +sm: Sw.Small(two), +vw: S.View.of(bs, l, two, v), +nz: {U32.is_ne(me, 0) == True{} : Bool}, +r0: L.Room(vs), +hs: Bt.Vars.has(vs, G.Stage(), 9), +hp: {Me.Read(bs, 0, Y.Said(Ln.Halves(two), G.At.pieces(), b)) == Some{p} : Maybe<&2, U32>}, +hf: {Me.Read(bs, 0, Y.Said(Ln.Halves(two), G.At.free.said(), b)) == Some{f} : Maybe<&2, U32>},
+    +ha0: L.Has.all(V.Un(De.Vars(Ln.Start(l, two), b, me, pc, en, rd, lt0), To.Rs(two)), vs), +hx: {U32.is_ne(x, 0) == True{} : Bool}, +r: L.Room(ws), +fi: Ar.Areas.fine(O.Areas(Ln.Halves(two), id)), +ba: Sc.Based(us, Ln.Start(l, two)), +ha: L.Has.all(V.Un(To.Vars(Ln.Start(l, two), b, me, md, lt, fl), To.Rs(two)), ws), +se: Seen(u, two, id, b, x, sa),
+    +first: {T.Code(X.First(), n, De.Met(vs, en, f, rd, p, me, pc), bs) == T.Code(G.Enter(), n, us, bs) : May()}, +enter: J.Runs(G.Enter(), us, v, ws, u)) -> To.Ran(Me.Code.run(Pa.Pass(), n, 0, 0, vs, bs), l, two, bs, Idle(ws), Quit(u, two)):
+  %Equal.sym(May(), Me.Code.run(Pa.Pass(), n, 0, 0, vs, bs), T.Code(Y.Rest(), n, De.Met(vs, en, f, rd, p, me, pc), bs), De.start(l, two, n, vs, bs, v, b, me, pc, en, rd, lt0, f, p, sm, vw, r0, nz, hs, hp, hf, ha0)) : To.Ran(_, l, two, bs, Idle(ws), Quit(u, two))
+  drops(l, two, n, De.Met(vs, en, f, rd, p, me, pc), v, bs, us, ws, u, id, b, x, me, md, lt, fl, sa, sm, vw, De.not.zero(me, nz), hx, r, fi, ba, ha, se, first, enter)
+
+# With the state
+# --------------
+
+# LEMMA: what Enter.law gives is enough. x: the word of the record, that Enter does not write (./lanes_enter_quiet.bend)
+def seen(+id: Nat, +o: S.Offer, +fs: S.Frames(), +ws: Xs(), +u: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +c: S.Cells, +s: S.Space, +b: Bool, +x: U32, +h: E.Works(id, o, fs, ws, u, n, ms, two, c, s), h17: S.Link.is(u, two, 17, 1), h9: S.Note.is(u, id, U32.add(9, Me.Bit(b)), x)) -> Seen(u, two, id, b, x, Cd.Low8(Ep.Space.start(s))):
+  +ow = Ep.own.links(id, o, fs, ws, u, n, ms, two, c, s, h)
+  (h17, (K.p2.snd(S.Link.is(u, two, 65, 3), S.Link.is(u, two, G.At.own(), S.Bytes(id)), ow), (h9, (K.p2.fst(S.Link.is(u, two, 65, 3), S.Link.is(u, two, G.At.own(), S.Bytes(id)), ow), Ep.start(n, u, s, Ep.space.of(id, o, fs, ws, u, n, ms, two, c, s, h))))))
+
+# LEMMA: the loop of the dispatch ends there: this is Stopped of ./lanes_lane.bend
+def stopped(+ws: Xs(), +n: U32, +ds: Mm.Buffers, +r: L.Room(ws)) -> {Me.Exp.eval(Pa.Test(), n, Idle(ws), ds) == Some{0} : Maybe<&2, U32>}:
+  L.knows([L.Known{Ma.Run(), 0}], Fails(ws), Ma.Run(), 0, fails.room(ws, r), {==}, {==})
