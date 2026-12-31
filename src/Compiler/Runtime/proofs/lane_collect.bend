@@ -83,7 +83,7 @@ def Fits(+y: Rt.Layout, +q: R.Places, r: Sp.Regs, +new: Spots(), +old: Spots()) 
 
 # what does not change: the places and the registers of the lane, the shown cells, which are apart from its words, and the place w of the number of frames, 960 words before its base
 def Place(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +w: Nat, +most: Nat) -> Data:
-  Sp.And(Sp.And(R.Placed(us, q), Sp.And({Nt.Wds.get(us, 6n) == Some{Nt.Wd.num{0n}} : Maybe<&2, Nt.Wd>}, {Nt.Wds.get(us, 11n) == Some{Nt.Wd.adr{Nat.add(Rl.Watch.back(), w)}} : Maybe<&2, Nt.Wd>})),
+  Sp.And(Sp.And(R.Placed(us, q), Sp.And({Nt.Wds.get(us, 6n) == Some{Nt.Wd.num{0n}} : Maybe<&2, Nt.Wd>}, Sp.And({Nt.Wds.get(us, 11n) == Some{Nt.Wd.adr{Nat.add(Rl.Watch.back(), w)}} : Maybe<&2, Nt.Wd>}, {Nt.Wds.get(us, 12n) == Some{Nt.Wd.adr{Lm.Old(q)}} : Maybe<&2, Nt.Wd>}))),
     Sp.And(Lm.Alone(lq, y, q), Sp.And(Sp.And(Sp.Le(4n, w), Sp.And(Sp.Le(Nat.add(Rl.Watch.back(), w), Lm.Start(q)), Sp.And(Rv.Before(y, q), Sp.Le(1n+Rt.Layout.start(y), Lm.Old(q))))),
       Sp.And(Sp.And(Sh.Cells(ks), Sh.High(ks)), Sp.And(Hp.Spots.apart(ks, w, Rl.Watch.back()), Sm.Spots.far(ks, Lm.Start(q), Nat.add(Rt.Layout.spare(y), Lm.Lim(q)), Lm.Old(q), most))))))
 

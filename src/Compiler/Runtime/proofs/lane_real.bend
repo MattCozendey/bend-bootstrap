@@ -41,7 +41,7 @@ def Shown() -> List<&2, Sp.Spot>:
 
 def Regs(+y: Rt.Layout) -> Words():
   +n = {Nt.Wd.num{0n} : Nt.Wd}
-  [n, n, n, n, Nt.Wd.adr{Rt.Layout.start(y)}, Nt.Wd.adr{Rt.Layout.old(y)}, n, n, n, Nt.Wd.adr{Rt.Layout.lim(y)}]
+  [n, n, n, n, Nt.Wd.adr{Rt.Layout.start(y)}, Nt.Wd.adr{Rt.Layout.old(y)}, n, n, n, Nt.Wd.adr{Rt.Layout.lim(y)}, n, n, Nt.Wd.adr{Rt.Layout.old(y)}]
 
 # the memory of arrays has none yet
 def Flat() -> Nt.Wd:
@@ -62,7 +62,7 @@ def Steps(+y: Rt.Layout) -> Nat:
   8n+Nat.double(Nat.double(End(y)))
 
 def known(+y: Rt.Layout, +fine: Sp.Layout.fine(y)) -> G.Known(y, R.Places.of(y), Sp.Lim.none{}, W.Funs(y), M.Major.fun(y), Regs(y), Shown(), Roots(), 1n):
-  (fine, (Sw.in.onto(W.Funs(y), Nil{}, {==}), ((Cr.few.of(Sp.Lim.none{}, 1n, {==}), (Unit{}, Nm.lit.le(1, Sp.Ask.most(), {==}))), (({==}, ({==}, {==})), ({==}, (Unit{}, (Unit{}, ({==}, Unit{}))))))))
+  (fine, (Sw.in.onto(W.Funs(y), Nil{}, {==}), ((Cr.few.of(Sp.Lim.none{}, 1n, {==}), (Unit{}, Nm.lit.le(1, Sp.Ask.most(), {==}))), (({==}, ({==}, {==})), ({==}, ((Unit{}, {==}), (Unit{}, ({==}, Unit{}))))))))
 
 def room(+p: Nat, +o: Nat, +h: Sp.Le(o, Nat.mul(p, Nt.Page.words()))) -> Sp.Le(2n+o, Nat.mul(1n+p, Nt.Page.words())):
   +w = Nt.Page.words()
