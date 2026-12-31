@@ -17,6 +17,8 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Native/proofs/view.bend as Nv
 import ../../Native/proofs/checked.bend as Ck
+import ../../Native/proofs/checked_same.bend as Cs
+import ../../Native/proofs/leg.bend as Lg
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
@@ -136,6 +138,14 @@ def State.put.of(+own9: Ow.Own, w: Maybe<&2, Nt.Wd>, +s: Nt.State, +a: Nat) -> M
 
 def State.cell(+own9: Ow.Own, +s: Nt.State, +t: Nt.Cell, +ws: Words()) -> Nt.Made:
   Ck.State.cell(rule(own9), s, t, ws)
+
+# leg.bend, run
+def Leg.run(+own9: Ow.Own, n: Nat, c: Nt.Ins, +ls: Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
+  Cs.Run(rule(own9), n, c, ls, s, fs)
+
+# FACT: a run in the places of the lane that is not wrong is the run
+def leg.same(+own9: Ow.Own, +n: Nat, +c: Nt.Ins, +ls: Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Cs.Sub(Leg.run(own9, n, c, ls, s, fs), Lg.run(n, c, ls, s, fs)):
+  Cs.leg(rule(own9), n, c, ls, s, fs)
 
 # arr_row.bend, State.at
 def State.at(+own9: Ow.Own, s: Nt.State, +a: Nat) -> Maybe<&2, Nt.Wd>:

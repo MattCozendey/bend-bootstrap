@@ -61,8 +61,8 @@ def hand(f,n,t):
         if n=='space.each': return arg(t,'space.regs','Gv9.room(own9, y, q, max, r, g, new, old, live, Nv.Wds.length(ws), room)')
         if n=='cell.mem': return t.replace('w, u, e)','w, u, Gv9.cell.plain(own9, Ow.state(own9, m, Gc.Regs{hp, lim, from, to, top, full, end, next}, Hp.Eng{pages, max, oks}), t, ws, w, u, e))')
     if k==('sim_spec','memory.of'):
-        t=param(t.replace('Gv9.Ins.run(own9, n, c, ls, s, gs)','Nt.Ins.run(n, c, ls, s, gs)'),'+ek: {Leg0.run(own9, n, c, ls, s, gs) == Leg.run(n, c, ls, s, gs) : Nt.Res}')
-        return t[:t.index('  match ex:')]+"""  Me0.memory.of(gs, x, t, r, n, c, ls, s, Equal.trans(Nt.Res, r, Leg0.run(own9, n, c, ls, s, gs), Leg.run(n, c, ls, s, gs), e, ek), ex, why)
+        t=param(t.replace('Gv9.Ins.run(own9, n, c, ls, s, gs)','Nt.Ins.run(n, c, ls, s, gs)'),'+ek: {Gv9.Leg.run(own9, n, c, ls, s, gs) == Leg.run(n, c, ls, s, gs) : Nt.Res}')
+        return t[:t.index('  match ex:')]+"""  Me0.memory.of(gs, x, t, r, n, c, ls, s, Equal.trans(Nt.Res, r, Gv9.Leg.run(own9, n, c, ls, s, gs), Leg.run(n, c, ls, s, gs), e, ek), ex, why)
 """
     if k==('sim_prim','prim.large'): return arg(t,'Ss9Q0.memory.of','memory.same(own9, gs, q, Nt.Wds.snoc(Sp.Pt.ls(pt), Nt.Wd.none{}), SpQ.Pt.state(own9, pt))')
     if f=='own_rt_split' and n=='field.word':
@@ -116,7 +116,7 @@ def hand(f,n,t):
 def extra(f):
     # defs before the others of the file f
     if f=='sim_prim': return """# the jump of an end with no memory loads nothing
-def memory.same(+own9: Ow.Own, +gs: Cl.Funs(), +q: Nat, +ls: List<&2, Nt.Wd>, s: Nt.State) -> {Leg0.run(own9, 1n+q, Sl.Ins.memory(), ls, s, gs) == Leg.run(1n+q, Sl.Ins.memory(), ls, s, gs) : Nt.Res}:
+def memory.same(+own9: Ow.Own, +gs: Cl.Funs(), +q: Nat, +ls: List<&2, Nt.Wd>, s: Nt.State) -> {Gv9.Leg.run(own9, 1n+q, Sl.Ins.memory(), ls, s, gs) == Leg.run(1n+q, Sl.Ins.memory(), ls, s, gs) : Nt.Res}:
   match s:
     case Nt.State{_, _, _, _, _}:
       {==}

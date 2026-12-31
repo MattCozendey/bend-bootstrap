@@ -4,6 +4,7 @@
 import re,os,glob,collections,shutil
 OUT='src/Targets/Spirv/Build/proofs/seen/'
 NT='src/Compiler/Native/impl.bend'; OW='src/Compiler/Runtime/proofs/own_heap.bend'; GS='src/Compiler/Runtime/proofs/own_seen.bend'
+LEG='src/Compiler/Native/proofs/leg.bend'
 O=[p for p in sorted(glob.glob('src/Compiler/Select/proofs/own/*.bend')+glob.glob('src/Targets/Spirv/Build/proofs/lane/*.bend')) if os.path.basename(p)!='all.bend']
 P='own9'
 C={}
@@ -35,7 +36,7 @@ for p in O+[q for q in sorted(glob.glob('src/Compiler/*/proofs/*.bend')) if 1]:
     for m in re.finditer(r'(?m)^def (([A-Z]\w*)\.([\w.]+))\(',open(p).read()):
         im=D(p)[1]
         if m[2] in im and os.path.exists(im[m[2]]) and D(im[m[2]])[0].get(m[3],'').startswith('law'): proof.setdefault((im[m[2]],m[3]),[]).append((p,m[1]))
-prim={(NT,n) for n in 'State.exp State.exps State.test Exp.run Exp.runs Exp.load.run Exp.field.run Exp.field.if Exp.byte.run Mem.load Mem.byte Ins.run State.store State.put State.put.of State.cell'.split()}|{('src/Compiler/Runtime/proofs/arr_row.bend','State.at')}
+prim={(NT,n) for n in 'State.exp State.exps State.test Exp.run Exp.runs Exp.load.run Exp.field.run Exp.field.if Exp.byte.run Mem.load Mem.byte Ins.run State.store State.put State.put.of State.cell'.split()}|{('src/Compiler/Runtime/proofs/arr_row.bend','State.at'),(LEG,'run')}
 stop={(OW,n) for n in('load','locs.run','store','cell','Cell.made')}
 seen={}; todo=[(p,n) for p in O for n in D(p)[0]]
 for x in todo: seen[x]=None
@@ -53,7 +54,7 @@ exec(open('handover/inside/seen_hand.py').read())
 T={x for x in force if x in seen}; todo=[x for x in prim|stop if x in seen]+sorted(T); assert T==force
 while todo:
     for b in back[todo.pop()]:
-        if b not in T and b[0] not in (NT,OW) and not drop(b): T.add(b); todo.append(b)
+        if b not in T and b[0] not in (NT,OW) and b not in prim and not drop(b): T.add(b); todo.append(b)
 def name(p):
     b=os.path.basename(p)[:-5]; d=os.path.basename(os.path.dirname(p))
     return ('' if d=='lane' else d+'_')+b if d in('own','lane','any') else 'plain_'+b
@@ -72,7 +73,7 @@ for f in sorted({p for p,_ in T}):
                 if p!=f: r=h+'0.'+w; used[h+'0']=OUT+name(p)+'.bend'; assert (p,w) in T,(f,n); add=None if (p,w) in has else P
                 if add and p==f and t.startswith('law '): r+=':\n  for '+add; add=None; e+=1
             elif w[0]=='{': r='Me0.'+m[0]; used['Me0']=f
-            elif (p,w) in prim or (p,w) in stop: r='Gv9.'+w; used['Gv9']=GS; add=P if (p,w) in prim else None
+            elif (p,w) in prim or (p,w) in stop: r='Gv9.'+('Leg.run' if p==LEG else w); used['Gv9']=GS; add=P if (p,w) in prim else None
             elif (p,w) in T:
                 if p==f: r=m[0]
                 else: r=h+'0.'+w; used[h+'0']=OUT+name(p)+'.bend'
