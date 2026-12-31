@@ -1,0 +1,26 @@
+STATE of wip/linkgo (31 December, 21:20 UTC)
+GOAL  The four laws of Link/proofs hold for the run that a lane of the group really has. Three parts:
+  Follow.law (src/Targets/Spirv/Build/proofs/lanes_follow.bend): model steps and lane acts go side by side (Par), and behind the way the lane goes on as the model.
+  The guarded steps (src/Targets/Spirv/Machine/proofs/host/sure.bend): the steps for which the link is proven, for each host.
+  Then Turn.law for asks and returns of a lane (lanes_asks_walk.bend, asks_turn.bend).
+DONE  on 6f51692f7, the one link for all. Judged with our solver, each as a small book:
+  Whole link + all ruled_* + lanes_pushes: 13373 found, 0 refused. Users, all 0 refused: role_step 9595, role_right 12106, role_goes 11122, first_module 46646,
+  lanes_boots_real 2505, lanes_pushes 971, lanes_solo 2081, lanes_linked 2627, lanes_boots_last 2189, lanes_boot 2378, lanes_boots_host 2561, lanes_behind 8416.
+  Three changes in host/sure.bend, all only for the host Md.Unasked (many lanes), so the laws for one lane are as they were:
+    1 pages come to a number of pages (Goal: the groups of the next round, behind the last round the number of inputs), at each turn that looks, not only the first;
+    2 behind a dispatch that ended with no question Next is 1, so no turn may read the words 4 and 5 there (After, Late);
+    3 a turn that reads the word 38 is checked (Turn.counts); it has its own rule may_arrays.bend. A last turn of a dispatch is taken as if one more came (Full, Shut).
+OPEN  Follow.law: text agreed with turnsend, NO proof. Owner: this track.
+  Fo.Answers for the real host (the answer stands in the word 34 or 38; arrays keep their size unless asked for): lanescells.
+  Marked turns (N.Bulk): no way of Follow.law; workroom.
+NEXT  1 sure.bend: Told.at and Counted must also ask that the number is below 65536 (else 16384 * x wraps and two numbers give one size). Then grow.bend: told.of, counted.of.
+  2 lanes_follow.bend: Turn.both on Su.Full / Su.Shut; the word 38 may differ like 34 (lane = pages of the buffer 2); a helper keeps the words 4 and 5; what turnsend asks: each turn of the
+    model ends its dispatch (Run is 0 behind it), so every round has one turn; N.Break.next of the base.
+  3 The proof. Copy LEMMA code of Machine/proofs/wait.bend with buffers 1 and 2 that may be longer (N.Longer), and the touches the same. Then turn.all of lanes_track.bend and `determinism` for the
+    given turn of the lane. Schedule: each round one turn; Goal = pages of the lane at that turn; answers Some{q - p - y}, or None when refused; behind the way the inputs are as many as the lane has pages.
+TRAPS A computed value can not be taken apart with (a, b) = f(x): use K.p2.fst / snd or a helper. S.Turns is a function and may be used once. `Kind` is a keyword.
+  Never compare sizes in U32 without a bound on the pages. merge-base after a merge misleads. The file bend/ is a link here: never commit it.
+  Do not edit ruled_*.bend, answers.bend, pages.bend, arrays.bend, decode_{answers,pages,arrays}.bend: they are made.
+HOW   Make the copies: python3 handover/tools/answers.py ; python3 handover/tools/ruled/gen.py
+  Judge small books: bun handover/tools/shake.ts <out> <files>, then src/solver on the flat book (handover/tools/ask2.sh NAME FILE.. does both). A pass is "N found, 0 refused, 0 unknown".
+  Whole link: ask2.sh with the files of Link/proofs, host/*.bend and the ruled_*.bend (about 70 s).

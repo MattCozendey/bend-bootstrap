@@ -22,7 +22,7 @@ exec(open('handover/tools/ruled/cell.py').read())
 AL={m:{a:path(p) for p,a in R[m][0]} for m in MODS}
 MOF={os.path.normpath(D+m+'.bend'):m for m in MODS}
 AW='src/Targets/Spirv/Machine/proofs/host/awake.bend'; AC='src/Targets/Spirv/Machine/proofs/host/act.bend'
-AWS=('going','going.first','going.read','ending','looks','Looked','Takes') # what host/rule.bend has of host/awake.bend, for steps that keep the rule
+AWS=('going','going.first','going.read','going.counts','ending','looks','Looked','Takes') # what host/rule.bend has of host/awake.bend, for steps that keep the rule
 TOK=re.compile(r'(?<![\w.])[A-Za-z_][\w]*(?:\.\w+)*')
 def deps(m,k):
     out=set(); code=R[m][1][k]
@@ -73,7 +73,7 @@ def copy(m,k):
         return t+o
     p=re.sub(r'(?<![\w.])([A-Za-z_]\w*(?:\.\w+)*)(\(?)',f,p)
     for a,q in AL[m].items():
-        if q==AW: p=re.sub(r'\b'+a+r'\.(going\.first|going\.read|going|ending|looks|Looked|Takes)\(',lambda w:'Qr.'+w[1].replace('going.read','going.pages')+'(ru, ',p)
+        if q==AW: p=re.sub(r'\b'+a+r'\.(going\.first|going\.read|going\.counts|going|ending|looks|Looked|Takes)\(',lambda w:'Qr.'+w[1].replace('going.read','going.pages').replace('going.counts','going.arrays')+'(ru, ',p)
         if q==AC: p=re.sub(r'\b'+a+r'\.(over|Served)\(',r'Qr.\1(ru, ',p)
     return POST.get((m,k),lambda x:x)(overs(p))
 n=0
