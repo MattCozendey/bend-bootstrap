@@ -38,6 +38,7 @@ import ../../Machine/proofs/group.bend as Sl2
 import ./lanes_state.bend as S
 import ./lanes_clean_code.bend as Cc
 import ./lanes_words.bend as Lw
+import ./lanes_sees.bend as Se
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
 import ./lanes_real.bend as R
@@ -493,13 +494,6 @@ def banks.old(n: Nat, +h: Yes(Olds(n))) -> N.Banks.next(Nat.add(n, 3n), Bs(), 8n
       %Equal.sym(Nat, Nat.add(p, 3n), 3n+p, K.add.comm(p, 3n)) : Gc.And(S.Bank.of(Bs(), 8n, N.Bank.next(0, 4n, 4n, 1n+_), 1n+_), N.Banks.next(Nat.add(p, 3n), Bs(), 8n, 0, 4n, 4n))
       (bank.next(4n+p, bank(4n+p, old.slice(4n+p, o), bank.parity(4n+p, w), bank.away(4n+p, w)), next.zero(p)), banks.old(p, K.and.r(Old(4n+p), Olds(p), h)))
 
-def stay(ps: List<&2, Gc.Spot>, +m: List<&2, Nt.Wd>) -> N.Stay(ps, m, m):
-  match ps:
-    case Nil{}:
-      Unit{}
-    case Con{Gc.Spot{+a, +n}, rest}:
-      ({==}, stay(rest, m))
-
 # The first lane
 # --------------
 
@@ -777,9 +771,9 @@ def root.call() -> N.Call.at(Nums(), Marks(), 4n, 0n, Sn.Call.a(), Frame(), Cpu(
 
 # what N.Lane.goes says, for a lane that is at its call now, in any memory m
 def now(+l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +m: List<&2, Nt.Wd>, +shown: List<&2, Gc.Spot>, +notes: List<&2, Gc.Spot>, +ss: List<&2, S.Lane>, +s: S.Space, +v: Mm.Buffers, +x: S.Cpu, +k: Nt.Wd,
-  a: N.Call.at(Nums(), Marks(), 4n, l, c, k, x, v, S.Cells{m, shown, notes, ss}, s), b: S.Vars.cpu(S.Cpu.vars(x, Gr.U(8n)), x), d: S.Cpu.saved(x, v), d0: S.Control.is(v, 0, 0), d1: N.Arrays.none(l, v), e: S.View.same(l, v, v, 8n), q: N.Scan.none(v, 8n), w: N.Task.words(own, c, k, es, Nil{}, Nil{}, v, 8n, S.Cells{m, shown, notes, ss}, s)) ->
+  a: N.Call.at(Nums(), Marks(), 4n, l, c, k, x, v, S.Cells{m, shown, notes, ss}, s), b: S.Vars.cpu(S.Cpu.vars(x, Gr.U(8n)), x), d: S.Cpu.saved(x, v), d0: S.Control.is(v, 0, 0), d1: N.Arrays.none(l, v), e: {W.Size(v, 1) == Some{294912} : Maybe<&2, U32>}, q: N.Scan.none(v, 8n), w: N.Task.words(own, c, k, es, Nil{}, Nil{}, v, 8n, S.Cells{m, shown, notes, ss}, s)) ->
   N.Lane.goes(Prog(), l, own, c, es, S.Cells{m, shown, notes, ss}, s, v):
-  (x, (x, (v, (v, (m, (0n, (Nil{}, (k, ((q, a), (({==}, ({==}, b)), ((d, (Inl{d0}, d1)), (stay(N.Lane.others(l, Layout(), S.Cells{m, shown, notes, ss}), m), (Nil{}, (Nil{}, (v, (Unit{}, ((Nil{}, {==}), ({==}, ((e, both.self(4n, v, 0, Nat.add(Sl2.Slice.links(8n), 96n))), w)))))))))))))))))))
+  (x, (x, (v, (v, (m, (shown, (0n, (Nil{}, (k, (False{}, ((q, a), (({==}, ({==}, (b, {==}))), ((d, ((Inl{d0}, Inl{{==}}), d1)), (Nil{}, (Nil{}, (v, (Unit{}, ((Nil{}, {==}), ({==}, ((Se.held.refl(l, Layout(), S.Cells{m, shown, notes, ss}, s, v, 8n, 294912, e), both.self(4n, v, 0, Nat.add(Sl2.Slice.links(8n), 96n))), w))))))))))))))))))))
 
 def saved(+l: Nat, +v: Yes(Slice(l)), +pc: U32, a: Yes(Is(U32.add(Start(l), 6), pc)), b: Yes(Is(U32.add(Start(l), 7), 72)), c: Yes(Is(U32.add(Start(l), 8), 76)), d: Yes(Is(U32.add(Start(l), 9), 1)), e: Yes(Is(U32.add(Start(l), 10), 4294967295))) -> S.Cpu.saved(Cpu(pc), V(l)):
   (at(l, 6, pc, v, {==}, a), (at(l, 7, 72, v, {==}, b), (at(l, 8, 76, v, {==}, c), (at(l, 9, 1, v, {==}, d), at(l, 10, 4294967295, v, {==}, e)))))
@@ -789,7 +783,7 @@ def root.words() -> N.Task.words(None{}, Sn.Call.a(), Frame(), Entries(), Nil{},
 
 def root.goes() -> N.Lane.goes(Prog(), 0n, None{}, Sn.Call.a(), Entries(), Cs(), Root(), V(0n)):
   now(0n, None{}, Sn.Call.a(), Entries(), Mem(), Shown(), Notes(), N.Cells.lanes(Cs()), Root(), V(0n), Cpu(6), Frame(), root.call(), ({==}, ({==}, ({==}, ({==}, {==})))), saved(0n, {==}, 6, {==}, {==}, {==}, {==}, {==}), root(0n, 0, 0, {==}, {==}, {==}), Unit{},
-    (({==}, ({==}, {==})), both.self(368n, V(0n), 0, 16n)), (root(0n, 480, 0, {==}, {==}, {==}), root(0n, 481, 0, {==}, {==}, {==})), root.words())
+    {==}, (root(0n, 480, 0, {==}, {==}, {==}), root(0n, 481, 0, {==}, {==}, {==})), root.words())
 
 def root.task() -> N.Task.goes(Prog(), 1, Nil{}, Cs(), Bs(), Task()):
   (records(), (V(0n), (view(0n, {==}), (root(0n, 431, 1, {==}, {==}, {==}), ((root(0n, 401, 0, {==}, {==}, {==}), (root(0n, 503, 0, {==}, {==}, {==}), (0, (root(0n, 487, 0, {==}, {==}, {==}), (Unit{}, (Inl{{==}}, {==})))))), (Root(), ({==}, Inl{root.goes()})))))))
@@ -826,7 +820,7 @@ def help.words() -> N.Task.words(Some{Help.own()}, Help.call(), Frame(), Nil{}, 
 
 def help.goes() -> N.Lane.goes(Prog(), 1n, Some{Help.own()}, Help.call(), Nil{}, Cs(), Help(), V(1n)):
   now(1n, Some{Help.own()}, Help.call(), Nil{}, Mem(), Shown(), Notes(), N.Cells.lanes(Cs()), Help(), V(1n), Cpu(106), Frame(), help.call(), ({==}, ({==}, ({==}, ({==}, {==})))), saved(1n, {==}, 106, {==}, {==}, {==}, {==}, {==}), root(1n, 0, 0, {==}, {==}, {==}), zeros(),
-    ({==}, ({==}, both.self(368n, V(1n), 0, 16n))), (root(1n, 480, 0, {==}, {==}, {==}), root(1n, 481, 0, {==}, {==}, {==})), help.words())
+    {==}, (root(1n, 480, 0, {==}, {==}, {==}), root(1n, 481, 0, {==}, {==}, {==})), help.words())
 
 def help.task() -> N.Task.goes(Prog(), 1, Nil{}, Cs(), Bs(), Work()):
   (Unit{}, (V(1n), (view(1n, {==}), (root(1n, 431, 1, {==}, {==}, {==}), ((root(1n, 401, 1, {==}, {==}, {==}), (Unit{}, (0, (root(1n, 487, 0, {==}, {==}, {==}), ({==}, {==}))))), (Help(), ({==}, Inl{help.goes()})))))))
@@ -910,7 +904,7 @@ def olds() -> Yes(Olds(60n)):
 
 # the first lane, and what the lanes from 1 on have
 def others() -> N.Others.now(Turn(), 4n, All(), Tasks(), Cs(), Bs(), 1, 2, 3):
-  (((cells(), places()), ((({==}, {==}), (({==}, {==}), Unit{})), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{root.task()}, (Inl{help.task()}, Unit{})), (Unit{}, (((Inr{((0, ({==}, {==})), (0, ({==}, {==})))}, Unit{}), (Unit{}, (Inr{({==}, {==})}, Unit{}))), (Inl{reads(488, 0, {==})}, lanes(60n, olds()))))))
+  (((cells(), (places(), Se.spots.told(Con{Se.Bottom(), List.append(&2, Gc.Spot, Shown(), Notes())}, Nums(), Marks(), Mem(), V(0n), Bs(), {==}, memory(0n)))), (((({==}, {==}), (({==}, {==}), Unit{})), ({==}, ({==}, Unit{}))), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{root.task()}, (Inl{help.task()}, Unit{})), (Unit{}, (((Inr{((0, ({==}, {==})), (0, ({==}, {==})))}, Unit{}), (Unit{}, (Inr{({==}, {==})}, Unit{}))), (Inl{reads(488, 0, {==})}, lanes(60n, olds()))))))
 
 def board.word(+l: Nat, +x: S.Board, +v: Yes(Slice(l)), e: Yes(Is(U32.add(Start(l), 493), S.Board.word(x, 1)))) -> N.Lane.link(Bs(), 8n, l, 109, S.Board.word(x, 1)):
   (V(l), (view(l, v), at(l, 493, S.Board.word(x, 1), v, {==}, e)))

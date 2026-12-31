@@ -185,19 +185,19 @@ def piece.pages(+c: U32, h: Class(c)) -> {Pt.Piece.of(c) == Gr.U(N.Piece.pages(c
 def Nursery.pages(+c: U32) -> Nat:
   U32.to_nat(U32.shrn(32, U32.to_nat(c)))
 
-def nursery.words(+c: U32, h: Class(c)) -> {Mk.Nursery.words(c) == T(13n, Nursery.pages(c)) : Nat}:
+def nursery.words(+c: U32, h: Class(c)) -> {N.Nursery.words(c) == T(13n, Nursery.pages(c)) : Nat}:
   match h:
     case Inl{e}:
-      %Equal.sym(U32, c, 0, e) : {Mk.Nursery.words(_) == T(13n, Nursery.pages(_)) : Nat}
+      %Equal.sym(U32, c, 0, e) : {N.Nursery.words(_) == T(13n, Nursery.pages(_)) : Nat}
       Bo.u32.to_nat.pow2(18n, {==})
     case Inr{Inl{e}}:
-      %Equal.sym(U32, c, 1, e) : {Mk.Nursery.words(_) == T(13n, Nursery.pages(_)) : Nat}
+      %Equal.sym(U32, c, 1, e) : {N.Nursery.words(_) == T(13n, Nursery.pages(_)) : Nat}
       Bo.u32.to_nat.pow2(17n, {==})
     case Inr{Inr{Inl{e}}}:
-      %Equal.sym(U32, c, 2, e) : {Mk.Nursery.words(_) == T(13n, Nursery.pages(_)) : Nat}
+      %Equal.sym(U32, c, 2, e) : {N.Nursery.words(_) == T(13n, Nursery.pages(_)) : Nat}
       Bo.u32.to_nat.pow2(16n, {==})
     case Inr{Inr{Inr{e}}}:
-      %Equal.sym(U32, c, 3, e) : {Mk.Nursery.words(_) == T(13n, Nursery.pages(_)) : Nat}
+      %Equal.sym(U32, c, 3, e) : {N.Nursery.words(_) == T(13n, Nursery.pages(_)) : Nat}
       Bo.u32.to_nat.pow2(15n, {==})
 
 def nursery.bytes(+c: U32, h: Class(c)) -> {Pt.Nb(c) == O.Left(Gr.U(Nursery.pages(c)), 16n) : U32}:
