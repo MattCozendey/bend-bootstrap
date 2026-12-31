@@ -75,15 +75,15 @@ def real.cells(ps: H.Spots(), +lo: Nat, +hi: Nat, +l4: Gc.Le(4n, lo), h: Ap.With
       Unit{}
     case Con{Gc.Spot{_, 0n}, rest} Tuple{_, t}:
       real.cells(rest, lo, hi, l4, t)
-    case Con{Gc.Spot{+a, 1n+(+n)}, rest} Tuple{Tuple{l, _}, t}:
-      ((K.le.trans(4n, lo, a, l4, l), K.le.of_zero(n)), real.cells(rest, lo, hi, l4, t))
+    case Con{Gc.Spot{+a, 1n+_}, rest} Tuple{Tuple{l, _}, t}:
+      (K.le.trans(4n, lo, a, l4, l), real.cells(rest, lo, hi, l4, t))
 
 def real.pieces(n: Nat, +b: Nat, +p: Nat, +l4: Gc.Le(4n, b), +l1: Gc.Le(1n, p)) -> N.Places.real(Fr.Pieces(n, b, p)):
   match n:
     case 0n:
       Unit{}
     case 1n+m:
-      ((l4, l1), real.pieces(m, Nat.add(p, b), p, K.le.trans(4n, b, Nat.add(p, b), l4, K.le.right(p, b)), l1))
+      (l4, real.pieces(m, Nat.add(p, b), p, K.le.trans(4n, b, Nat.add(p, b), l4, K.le.right(p, b)), l1))
 
 # between the words lo and hi, whole
 def widen(+ps: H.Spots(), +lo: Nat, +hi: Nat, +top: Nat, +le: Gc.Le(hi, top), h: Ap.Within(ps, lo, hi)) -> Ap.Within(ps, 0n, top):
