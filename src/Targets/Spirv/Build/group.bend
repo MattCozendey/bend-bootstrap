@@ -76,25 +76,54 @@ def Words.flags(ws: List<&2, Cd.Word32>, +t: Bt.BitTree<Fk.Entry>, +u: Loud(), +
     case vs:
       vs
 
-# whether the first word x is of a jump that says where it goes
-def Word.is_jump(+x: U32) -> Bool:
-  U32.is_lt(U32.sub(U32.and(x, 255), 62), 3)
+# the operation o, or a jump with a mark: the machine does the same, and sees that it goes to a function of a def
+def Op.mark(o: Ma.Op, z: Bool) -> Ma.Op:
+  match o:
+    case Ma.Op.jump{}:
+      Bool.pick(Ma.Op, z, Ma.Op.no{Ma.Op.jump{}}, Ma.Op.jump{})
+    case Ma.Op.jump_one{}:
+      Bool.pick(Ma.Op, z, Ma.Op.no{Ma.Op.jump_one{}}, Ma.Op.jump_one{})
+    case Ma.Op.jump_two{}:
+      Bool.pick(Ma.Op, z, Ma.Op.no{Ma.Op.jump_two{}}, Ma.Op.jump_two{})
+    case p:
+      p
 
-# the instructions ws, with a mark on each jump to a function of a def
-def Words.marks(ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
-  match ws:
-    case Con{Cd.Word32.k{+o}, Con{a, Con{b, Con{Cd.Word32.fn{Nt.Fn.def{s, k, u}}, rest}}}}:
-      Con{Cd.Word32.k{Bool.pick(U32, Word.is_jump(o), U32.or(o, 128), o)}, Con{a, Con{b, Con{Cd.Word32.fn{Nt.Fn.def{s, k, u}}, Words.marks(rest)}}}}
-    case Con{o, Con{a, Con{b, Con{d, rest}}}}:
-      Con{o, Con{a, Con{b, Con{d, Words.marks(rest)}}}}
-    case vs:
-      vs
+def Op.to(o: Ma.Op, d: Cd.Word32, z: Bool) -> Ma.Op:
+  match d:
+    case Cd.Word32.fn{Nt.Fn.def{_, _, _}}:
+      Op.mark(o, z)
+    case _:
+      o
+
+def Instrs.mark(xs: List<&2, Cd.Instr>) -> List<&2, Cd.Instr>:
+  match xs:
+    case Nil{}:
+      Nil{}
+    case Con{Cd.Instr{o, x, y, e, +d}, rest}:
+      Con{Cd.Instr{Op.to(o, d, True{}), x, y, e, d}, Instrs.mark(rest)}
+
+def Out.mark(o: Cd.Out) -> Cd.Out:
+  match o:
+    case Cd.Out{n, top, xs}:
+      Cd.Out{n, top, Instrs.mark(xs)}
+
+def Fun.body(f: Nt.Fun) -> Cd.Body:
+  match f:
+    case Nt.Fun{g, +n, c}:
+      Cd.Out.body(Out.mark(Cd.Ins.code(c, n, Cd.Out{0, n, Nil{}})), g, n)
+
+def Funs.bodies(fs: List<&2, Nt.Fun>) -> List<&2, Cd.Body>:
+  match fs:
+    case Nil{}:
+      Nil{}
+    case Con{f, rest}:
+      Con{Fun.body(f), Funs.bodies(rest)}
 
 # the words ws of a body: how many values it has, and then its code
 def Body.flags(ws: List<&2, Cd.Word32>, +t: Bt.BitTree<Fk.Entry>, +u: Loud(), +gs: List<&2, Nc.Rejoin>) -> List<&2, Cd.Word32>:
   match ws:
     case Con{n, rest}:
-      Con{n, Words.marks(Words.flags(rest, t, u, gs))}
+      Con{n, Words.flags(rest, t, u, gs)}
     case Nil{}:
       Nil{}
 
@@ -529,7 +558,7 @@ def Blocks.loud(bs: List<&2, Fl.Block>, t: Loud()) -> Loud():
 # the blocks bs as for one lane, and the new ones es
 def Obj.of.in(+bs: List<&2, Fl.Block>, +es: List<&2, Fl.Block>) -> List<&2, Cd.Body>:
   +all = List.append(&2, Fl.Block, bs, es)
-  Bodies.flags(Bui.Obj.of(List.append(&2, Nt.Fun, Sl.Blocks.sel(bs), Sl.Blocks.each(es))), Fk.Frames.index(all, Bt.BitTree.none{}), Blocks.loud(all, Bt.BitTree.none{}))
+  Bodies.flags(Funs.bodies(List.append(&2, Nt.Fun, Sl.Blocks.sel(bs), Sl.Blocks.each(es))), Fk.Frames.index(all, Bt.BitTree.none{}), Blocks.loud(all, Bt.BitTree.none{}))
 
 def Obj.of.hoists(+bs: List<&2, Fl.Block>, +t: Hoists()) -> List<&2, Cd.Body>:
   Bodies.left(Obj.of.in(bs, Blocks.early(bs, t)), Blocks.left(bs, t, Bt.BitTree.none{}))
@@ -697,10 +726,17 @@ def Bodies.bulk(bs: List<&2, Cd.Body>) -> List<&2, Cd.Body>:
     case Con{b, rest}:
       Con{Bulk.of(b), Bodies.bulk(rest)}
 
-def Program.code(+bs: List<&2, Cd.Body>, forks: Bool) -> Maybe<&2, List<&2, U32>>:
-  +n = U32.from_nat(Lk.Bodies.top(bs, 8n))
-  Maybe.map(&2, List<&2, U32>, List<&2, U32>, ws => Code.skip(Code.head(ws)),
-    Lk.Bodies.code(Con{Collects.body(), Con{Cd.Out.body(Boot.out(Lk.Frames.pages(n), Slices.pages(n), forks), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}}, n))
+# the code of a program, under the two conditions of Program.code in ../Link/impl.bend: no function has more values than that allows, and the code is not too large
+def Program.code.go(ok: Bool, forks: Bool, +bs: List<&2, Cd.Body>, +n: U32) -> Maybe<&2, List<&2, U32>>:
+  match ok:
+    case True{}:
+      Maybe.bind(&2, List<&2, U32>, List<&2, U32>, Lk.Bodies.code(Con{Collects.body(), Con{Cd.Out.body(Boot.out(Lk.Frames.pages(n), Slices.pages(n), forks), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}}, n),
+        ws => Lk.Code.fit.in(Code.skip(Code.head(ws)), Lk.Code.limit()))
+    case False{}:
+      None{}
+
+def Program.code(+bs: List<&2, Cd.Body>, forks: Bool, +top: Nat) -> Maybe<&2, List<&2, U32>>:
+  Program.code.go(Nat.is_le(top, U32.to_nat(16777215)), forks, bs, U32.from_nat(top))
 
 # Modules
 # -------
@@ -742,15 +778,6 @@ def Module.bytes(o: Sh.Out, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 def Two.bytes(+a: Sh.Out, +b: Sh.Out, code: List<&2, U32>) -> List<&2, Word(8n)>:
   Bui.U32.bytes(2, Bui.U32.bytes(Module.size(a), Bui.U32.bytes(Module.size(b), Module.bytes(a, Module.bytes(b, Bui.Words.bytes(code, Nil{}))))))
 
-# whether the largest function has at most 256 values. In a pass the first lane copies 8 words of its frames when it parks, and all passes of a dispatch must fit
-# in the steps that a lane has. The code says this number (../Machine/impl.bend)
-def Code.is_small(code: List<&2, U32>) -> Bool:
-  match code:
-    case Con{_, Con{_, Con{_, Con{_, Con{n, _}}}}}:
-      U32.is_lt(n, 257)
-    case _:
-      False{}
-
 # a program without a fork has the machine for one lane only
 def Modules.bytes(forks: Bool, code: List<&2, U32>) -> List<&2, Word(8n)>:
   match forks:
@@ -759,14 +786,17 @@ def Modules.bytes(forks: Bool, code: List<&2, U32>) -> List<&2, Word(8n)>:
     case False{}:
       Bui.Code.bytes(Ma.Machine.words(), code)
 
-def Modules.of(forks: Bool, +code: List<&2, U32>) -> List<&2, Word(8n)>:
-  Modules.bytes(Bool.and(forks, Code.is_small(code)), code)
+# In a pass the first lane copies 8 words of its frames when it parks, and all passes of a dispatch must fit in the steps that a lane has. So there are many lanes only
+# when the largest function has at most 256 values. Then the pages of all slices are far from 2^32 too
+def Bodies.bytes.of(+many: Bool, bs: List<&2, Cd.Body>, top: Nat) -> Maybe<&2, List<&2, Word(8n)>>:
+  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Modules.bytes(many, ws), Program.code(bs, many, top))
 
-def Bodies.bytes.of(+forks: Bool, bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
-  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Modules.of(forks, ws), Program.code(bs, forks))
+def Bodies.bytes.in(forks: Bool, +bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
+  +top = Lk.Bodies.top(bs, 8n)
+  Bodies.bytes.of(Bool.and(forks, Nat.is_le(top, 256n)), bs, top)
 
 def Bodies.bytes(+bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
-  Bodies.bytes.of(Bodies.fork(bs), Bodies.bulk(bs))
+  Bodies.bytes.in(Bodies.fork(bs), Bodies.bulk(bs))
 
 def Fast(rs: List<&2, Nt.Fun>, ds: Nm.Trie<Bk.Def>, kn: Bd.Known) -> Maybe<&2, List<&2, Word(8n)>>:
   Bodies.bytes(Book.bodies(rs, ds, kn))
