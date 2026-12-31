@@ -3,7 +3,7 @@
 #
 # LAW step: for each right row the pulse of a helper is right, and it stands for the new talk. This is Work.step.law of steps.bend, from the laws of the
 # stretches. One list of real calls gives the message (work_one.bend). Each note for a value, and each list of calls that are left, takes the laws once more
-# (work_notes.bend, work_after.bend).
+# (work_notes.bend, work_ended.bend).
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -43,7 +43,7 @@ import ./queue_facts.bend as Qf
 import ./queue_calls.bend as Qa
 import ./queue_ends.bend as Qe
 import ./work_notes.bend as No
-import ./work_after.bend as Af
+import ./work_ended.bend as Af
 import ./work_ends.bend as En
 import ./work_size.bend as Si
 import ../../../Pair/proofs/link/commands.bend as Cm
