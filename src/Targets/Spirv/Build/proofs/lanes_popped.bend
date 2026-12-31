@@ -157,7 +157,7 @@ def Topped(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted
 
 # zs: the variables after Back, with Again still 0. Back sets it, and Top.late begins with 0
 def Held(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32) -> Type:
-  Sigma<List<&2, U32>, zs => Sigma<Mm.Buffers, u => J.Runs(G.Back(), vs, v, Me.With(U32, zs, G.Again(), 0, 1), u) & J.Sets(vs, zs, [G.Ent()]) & S.Vars.has(zs, G.Again(), 0) &
+  Sigma<List<&2, U32>, zs => Sigma<Mm.Buffers, u => J.Runs(G.Back(), vs, v, Me.With(U32, zs, G.Again(), 0, 1), u) & J.Sets(vs, zs, [G.Ent()]) & S.Vars.has(zs, G.Again(), 0) & J.Writes(v, u, Nil{}, J.Dropped(es, b)) &
     @+js: List<&2, U32> -> Idle(js) -> @+qs: List<&2, U32> -> J.Sets(zs, qs, js) -> Topped(own, es, xs, qs, v, u, n, ms, two, cs, s, b)>>
 
 def topped.of(+q: Bool, +o: Bool, +id: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +as: List<&2, S.Entry>, +ys: List<&2, S.Noted>, +qs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay,
@@ -224,8 +224,8 @@ def finish(+q: Bool, +o: Bool, +id: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S
   +back: {Me.Code.run(G.Back(), 0, 0, 0, vs, v) == Po.Popped(vs, Gr.U(J.Count(own, as, ys)), St.After(Td.Cs(q, o, id), v)) : R.End()}, +fw: At.Fewer(J.Offered(own, as), J.Count(own, as, ys), T.D(vs, G.Ripe()))) ->
   Held(own, es, xs, vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}, Td.Bank(o)):
   +zs = {Po.Less(Gr.U(J.Count(own, as, ys))) : Le.Sets()}
-  (Le.Puts(zs, vs), (St.After(Td.Cs(q, o, id), v), (back, ((zs, ({==}, ({==}, {==}))), (Le.knows(zs, vs, G.Again(), 0, room, {==}, ha),
-    +js => idle => +qs => j => later(q, o, id, own, es, xs, as, ys, vs, v, n, ms, two, m, shown, notes, ss, start, lim, b, old, r, y, lane, p, k, k1, c0, x0, room, hc, hk, sp, lo, fine, of, fq, pg, le, hb, hr, ho, hf, hj, ha, hown, hoff, hwa, hsp, hwo, e0, f0, wh, nd, pp, fw, js, qs, idle, j))))))
+  (Le.Puts(zs, vs), (St.After(Td.Cs(q, o, id), v), (back, ((zs, ({==}, ({==}, {==}))), (Le.knows(zs, vs, G.Again(), 0, room, {==}, ha), ((Td.Cs(q, o, id), ({==}, (there(q, o, id, v, p, notes, fq, pg, wh), told.writes(q, o, id, es, nd)))),
+    +js => idle => +qs => j => later(q, o, id, own, es, xs, as, ys, vs, v, n, ms, two, m, shown, notes, ss, start, lim, b, old, r, y, lane, p, k, k1, c0, x0, room, hc, hk, sp, lo, fine, of, fq, pg, le, hb, hr, ho, hf, hj, ha, hown, hoff, hwa, hsp, hwo, e0, f0, wh, nd, pp, fw, js, qs, idle, j)))))))
 
 # Which entry goes
 # ----------------
@@ -775,7 +775,8 @@ def pops.of(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Note
   (+u, h2) = h1
   (+back, h3) = h2
   (+j, h4) = h3
-  (+ha, next) = h4
+  (+ha, h5) = h4
+  (_, next) = h5
   pops.end(own, es, xs, vs, v, zs, u, n, ms, two, cs, s, b, back, j, ha, next(Nil{})(({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))(zs)(T.sets.none(zs, Nil{})))
 
 # LEMMA

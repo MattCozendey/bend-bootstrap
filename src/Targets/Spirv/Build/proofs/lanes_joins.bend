@@ -88,7 +88,7 @@ def Known() -> List<&2, U32>:
 
 # what Before says of the variables, for a return
 def Before.end(+vs: List<&2, U32>, +v: Mm.Buffers, +yl: U32, +yh: U32) -> Type:
-  Sigma<List<&2, U32>, ws => J.Sets(vs, ws, Known()) & S.Vars.has(ws, G.Taken(), 0) & S.Vars.has(ws, G.KL(), yl) & S.Vars.has(ws, G.KH(), yh) &
+  Sigma<List<&2, U32>, ws => J.Sets(vs, ws, Known()) & S.Vars.has(ws, G.Taken(), 0) & S.Vars.has(ws, G.Goes(), 1) & S.Vars.has(ws, G.KL(), yl) & S.Vars.has(ws, G.KH(), yh) &
     @+ds: List<&2, U32> -> @+u: Mm.Buffers -> J.Runs(G.Back(), ws, v, ds, u) -> @+p: U32 -> S.Vars.has(ds, G.Late.var(), p) -> {U32.and(p, 1) == 0 : U32} -> J.Runs(G.Before(), Lj.Start(vs), v, ds, u)>
 
 def frame.way(b: Bool, +g: U32, +c: Bool, +e: {b == True{} : Bool}, +f: {c == True{} : Bool}) -> {Bool.pick(J.Way, b, Bool.pick(J.Way, Bool.and(True{}, c), J.Way.back{}, J.Way.under{}), J.Way.none{}) == J.Way.back{} : J.Way}:
@@ -113,9 +113,9 @@ def before.from(+vs: List<&2, U32>, +v: Mm.Buffers, +xl: U32, +yl: U32, +yh: U32
   (a, h3) = h2
   (b, h4) = h3
   (_, h5) = h4
-  (_, run) = h5
-  (ws, (T.sets.then(vs, Lj.Start(vs), ws, Begun(), Found(), start(vs), j), (T.sets.stay(Lj.Start(vs), ws, Found(), G.Taken(), 0, T.room(Lj.Start(vs), long.sets(vs, Lj.Start(vs), Begun(), l, start(vs))), {==}, j, taken(vs, T.room(vs, l))), (a, (b,
-    +ds => +u => r => run(ds)(u)((%Equal.sym(J.Way, J.Jump.way(J.Goto(), xl, yh, xl), J.Way.back{}, frame.way(J.Jump.is_frame(yh), xl, U32.is_eq(xl, xl), f, Q.eq.same(xl))) : J.Runs(J.Way.code(_), ws, v, ds, u); r)))))))
+  (go, run) = h5
+  (ws, (T.sets.then(vs, Lj.Start(vs), ws, Begun(), Found(), start(vs), j), (T.sets.stay(Lj.Start(vs), ws, Found(), G.Taken(), 0, T.room(Lj.Start(vs), long.sets(vs, Lj.Start(vs), Begun(), l, start(vs))), {==}, j, taken(vs, T.room(vs, l))), (go, (a, (b,
+    +ds => +u => r => run(ds)(u)((%Equal.sym(J.Way, J.Jump.way(J.Goto(), xl, yh, xl), J.Way.back{}, frame.way(J.Jump.is_frame(yh), xl, U32.is_eq(xl, xl), f, Q.eq.same(xl))) : J.Runs(J.Way.code(_), ws, v, ds, u); r))))))))
 
 # LEMMA: Before is Back
 def before(+vs: List<&2, U32>, +v: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +q: U32, +k: U32, +l: {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}, h: Returns(vs, v, xl, xh, yl, yh, q, k)) -> Before.end(vs, v, yl, yh):
@@ -135,7 +135,7 @@ def Joined.vars() -> List<&2, U32>:
 
 # ds: after Before. The lane tracks the same task, and is in the frame of its last entry; and whatever the operation does from ds on, that is what Jumps does
 def Joined(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space) -> Type:
-  Sigma<List<&2, U32>, ds => J.Sets(vs, ds, Joined.vars()) & J.Tracks(own, es, xs, False{}, True{}, ds, v, n, ms, two, cs, s) &
+  Sigma<List<&2, U32>, ds => J.Sets(vs, ds, Joined.vars()) & S.Vars.has(ds, G.Goes(), 1) & J.Tracks(own, es, xs, False{}, True{}, ds, v, n, ms, two, cs, s) &
     @+ws: List<&2, U32> -> @+w: Mm.Buffers -> Moves(ds, v, ws, w) -> J.Runs(G.Jumps(), vs, v, Me.With(U32, ws, G.Goes(), 0, 0), w)>
 
 def whole(+vs: List<&2, U32>, +v: Mm.Buffers, +ds: List<&2, U32>, +ws: List<&2, U32>, +w: Mm.Buffers, +l: {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}, +j: J.Sets(vs, ds, Joined.vars()), hc: S.Vars.has(vs, Ma.Code(), J.Goto()), hs: S.Vars.has(vs, Ma.Sp(), 1), hf: S.Vars.has(vs, G.Fail(), 0),
@@ -150,7 +150,7 @@ def join.at(+vs: List<&2, U32>, +ds: List<&2, U32>, +ws: List<&2, U32>, +l: {Lis
   T.sets.then(vs, ws, ds, Known(), [G.Join()], j, g)
 
 def joined(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +yl: U32, +yh: U32, +q: U32, +ws: List<&2, U32>, +l: {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat},
-  +j: J.Sets(vs, ws, Known()), +tk: S.Vars.has(ws, G.Taken(), 0), run: @+ds: List<&2, U32> -> @+u: Mm.Buffers -> J.Runs(G.Back(), ws, v, ds, u) -> @+p: U32 -> S.Vars.has(ds, G.Late.var(), p) -> {U32.and(p, 1) == 0 : U32} -> J.Runs(G.Before(), Lj.Start(vs), v, ds, u),
+  +j: J.Sets(vs, ws, Known()), +tk: S.Vars.has(ws, G.Taken(), 0), +go: S.Vars.has(ws, G.Goes(), 1), run: @+ds: List<&2, U32> -> @+u: Mm.Buffers -> J.Runs(G.Back(), ws, v, ds, u) -> @+p: U32 -> S.Vars.has(ds, G.Late.var(), p) -> {U32.and(p, 1) == 0 : U32} -> J.Runs(G.Before(), Lj.Start(vs), v, ds, u),
   +hc: S.Vars.has(vs, Ma.Code(), J.Goto()), +hs: S.Vars.has(vs, Ma.Sp(), 1), +hf: S.Vars.has(vs, G.Fail(), 0), +hq: S.Vars.has(vs, G.Late.var(), q), +ev: {U32.and(q, 1) == 0 : U32},
   b: Sigma<List<&2, U32>, ds => J.Runs(G.Back(), ws, v, ds, v) & J.Tracks(own, es, xs, False{}, True{}, ds, v, n, ms, two, cs, s) & J.Sets(ws, ds, [G.Join()])>) -> Joined(own, es, xs, vs, v, n, ms, two, cs, s):
   (+ds, b1) = b
@@ -158,17 +158,18 @@ def joined(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted
   (t, +g) = b2
   +jj = {join.at(vs, ds, ws, l, j, g) : J.Sets(vs, ds, Joined.vars())}
   +rw = {T.room(ws, long.sets(vs, ws, Known(), l, j)) : Le.Room(ws)}
-  (ds, (jj, (t, +zs => +w => m => whole(vs, v, ds, zs, w, l, jj, hc, hs, hf, T.sets.stay(ws, ds, [G.Join()], G.Taken(), 0, rw, {==}, g, tk), run(ds)(v)(back)(q)(T.sets.stay(vs, ds, Joined.vars(), G.Late.var(), q, T.room(vs, l), {==}, jj, hq))(ev), m))))
+  (ds, (jj, (T.sets.stay(ws, ds, [G.Join()], G.Goes(), 1, rw, {==}, g, go), (t, +zs => +w => m => whole(vs, v, ds, zs, w, l, jj, hc, hs, hf, T.sets.stay(ws, ds, [G.Join()], G.Taken(), 0, rw, {==}, g, tk), run(ds)(v)(back)(q)(T.sets.stay(vs, ds, Joined.vars(), G.Late.var(), q, T.room(vs, l), {==}, jj, hq))(ev), m)))))
 
 def joins.from(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +yl: U32, +yh: U32, +q: U32, +l: {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat},
   t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s), +la: J.Last.is(vs, 1, yl), +hc: S.Vars.has(vs, Ma.Code(), J.Goto()), +hs: S.Vars.has(vs, Ma.Sp(), 1), +hf: S.Vars.has(vs, G.Fail(), 0), +hq: S.Vars.has(vs, G.Late.var(), q), +ev: {U32.and(q, 1) == 0 : U32}, b: Before.end(vs, v, yl, yh)) -> Joined(own, es, xs, vs, v, n, ms, two, cs, s):
   (+ws, b1) = b
   (+j, b2) = b1
-  (+tk, b3) = b2
+  (+tk, b2a) = b2
+  (+go, b3) = b2a
   (kl, b4) = b3
   (kh, run) = b4
   +r = {T.room(vs, l) : Le.Room(vs)}
-  joined(own, es, xs, vs, v, n, ms, two, cs, s, yl, yh, q, ws, l, j, tk, run, hc, hs, hf, hq, ev, Ba.back.enters.law()(own)(es)(xs)(ws)(v)(n)(ms)(two)(cs)(s)(f)(fs)(yl)(yh)(long.sets(vs, ws, Known(), l, j))(tracks(own, es, xs, False{}, False{}, vs, ws, Known(), v, n, ms, two, cs, s, r, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))), j, t))(kl)(kh)((T.sets.stay(vs, ws, Known(), G.Phase(), 1, r, {==}, j, K.p2.fst(S.Vars.has(vs, G.Phase(), 1), S.Vars.has(vs, G.Watch(), yl), la)), T.sets.stay(vs, ws, Known(), G.Watch(), yl, r, {==}, j, K.p2.snd(S.Vars.has(vs, G.Phase(), 1), S.Vars.has(vs, G.Watch(), yl), la)))))
+  joined(own, es, xs, vs, v, n, ms, two, cs, s, yl, yh, q, ws, l, j, tk, go, run, hc, hs, hf, hq, ev, Ba.back.enters.law()(own)(es)(xs)(ws)(v)(n)(ms)(two)(cs)(s)(f)(fs)(yl)(yh)(long.sets(vs, ws, Known(), l, j))(tracks(own, es, xs, False{}, False{}, vs, ws, Known(), v, n, ms, two, cs, s, r, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))), j, t))(kl)(kh)((T.sets.stay(vs, ws, Known(), G.Phase(), 1, r, {==}, j, K.p2.fst(S.Vars.has(vs, G.Phase(), 1), S.Vars.has(vs, G.Watch(), yl), la)), T.sets.stay(vs, ws, Known(), G.Watch(), yl, r, {==}, j, K.p2.snd(S.Vars.has(vs, G.Phase(), 1), S.Vars.has(vs, G.Watch(), yl), la)))))
 
 # LEMMA
 def joins(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +xl: U32, +xh: U32, +yl: U32, +yh: U32, +q: U32, +k: U32,
