@@ -244,9 +244,17 @@ def first.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U
 def first(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.first(l, d, g, x, v, c, k, r) == True{} : Bool}:
   first.of(l, d, g, x, v, c, k, r, spot(y => I.Local(l, d, g, x, y), h, v, c, k, r))
 
-def near.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.near(l, d, g, x, v, c, k, r) == True{} : Bool}:
+def firsts.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.firsts(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}:
+      y
+
+def firsts(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.firsts(l, d, g, x, v, c, k, r) == True{} : Bool}:
+  firsts.of(l, d, g, x, v, c, k, r, spot(y => I.Local(l, d, g, x, y), h, v, c, k, r))
+
+def near.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.near(l, d, g, x, v, c, k, r) == True{} : Bool}:
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def near(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.near(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -254,7 +262,7 @@ def near(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Lo
 
 def goes.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.goes(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def goes(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.goes(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -262,7 +270,7 @@ def goes(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Lo
 
 def stopped.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.stopped(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def stopped(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.stopped(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -270,7 +278,7 @@ def stopped(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I
 
 def silent.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.silent(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def silent(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.silent(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -278,7 +286,7 @@ def silent(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.
 
 def named.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.named(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def named(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.named(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -286,7 +294,7 @@ def named(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.L
 
 def awaits.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.awaits(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def awaits(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.awaits(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -294,7 +302,7 @@ def awaits(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.
 
 def dead.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.dead(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def dead(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.dead(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -302,7 +310,7 @@ def dead(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Lo
 
 def word.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.word(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def word(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.word(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -310,7 +318,7 @@ def word(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Lo
 
 def key_node.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.key_node(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def key_node(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.key_node(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -318,7 +326,7 @@ def key_node(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => 
 
 def cell_node.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.cell_node(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def cell_node(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.cell_node(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -326,7 +334,7 @@ def cell_node(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y =>
 
 def node_cell.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.node_cell(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def node_cell(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.node_cell(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -334,7 +342,7 @@ def node_cell(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y =>
 
 def call_node.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.call_node(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def call_node(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.call_node(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -342,7 +350,7 @@ def call_node(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y =>
 
 def answer_node.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.answer_node(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def answer_node(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.answer_node(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -350,7 +358,7 @@ def answer_node(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y 
 
 def offer.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.offer(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def offer(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.offer(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -358,7 +366,7 @@ def offer(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.L
 
 def value.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.value(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def value(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.value(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -366,7 +374,7 @@ def value(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.L
 
 def item.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.item(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def item(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.item(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -374,7 +382,7 @@ def item(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Lo
 
 def kids.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.kids(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def kids(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.kids(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -382,7 +390,7 @@ def kids(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Lo
 
 def ends.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.ends(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def ends(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.ends(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -390,7 +398,7 @@ def ends(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Lo
 
 def offs.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.offs(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def offs(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.offs(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -398,7 +406,7 @@ def offs(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Lo
 
 def outs.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.outs(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def outs(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.outs(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -406,7 +414,7 @@ def outs(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Lo
 
 def outed.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.outed(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def outed(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.outed(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -414,7 +422,7 @@ def outed(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.L
 
 def alone.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.alone(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def alone(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.alone(l, d, g, x, v, c, k, r) == True{} : Bool}:
@@ -422,7 +430,7 @@ def alone(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.L
 
 def bares.of(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, -v: L.Who, -c: U32, -k: U32, -r: U32, h: I.Local(l, d, g, x, I.Spots{v, c, k, r})) -> {I.is.bares(l, d, g, x, v, c, k, r) == True{} : Bool}:
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       y
 
 def bares(-l: L.Link, -d: I.Items(), -g: I.Ranks(), -x: I.X, h: W.Spots(y => I.Local(l, d, g, x, y)), +v: L.Who, +c: U32, +k: U32, +r: U32) -> {I.is.bares(l, d, g, x, v, c, k, r) == True{} : Bool}:
