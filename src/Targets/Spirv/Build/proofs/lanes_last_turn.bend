@@ -92,11 +92,11 @@ def alone.mode(+vs: List<&2, U32>, +v: Mm.Buffers, +u: Mm.Buffers, +n: Lr.Nums, 
 # The turn
 # --------
 
-# After the head: the return to the bottom frame, with a value for the frame yh. As Jo.Returns
+# After the head: the return to the bottom frame. As Jo.Returns, but nothing is asked of yh
 def Returns(+xs: List<&2, U32>, +xl: U32, +xh: U32, +yh: U32, +q: U32, +k: U32) -> Data:
   Gc.And(Gc.And(S.Vars.has(xs, Ma.Code(), J.Goto()), Gc.And(S.Vars.has(xs, Ma.XL(), xl), Gc.And(S.Vars.has(xs, Ma.XHi(), xh), Gc.And(S.Vars.has(xs, Ma.YL(), G.Bottom.bytes()), S.Vars.has(xs, Ma.YHi(), yh))))),
     Gc.And(Gc.And(S.Vars.has(xs, G.Late.var(), q), Gc.And(S.Vars.has(xs, Ma.Left(), k), Gc.And(S.Vars.has(xs, Ma.Sp(), 1), S.Vars.has(xs, G.Fail(), 0)))),
-      Gc.And({U32.is_eq(xh, 1920) == False{} : Bool}, Gc.And({J.Jump.is_frame(yh) == True{} : Bool}, Gc.And({J.Jump.learns(q, k) == False{} : Bool}, {U32.and(q, 1) == 0 : U32})))))
+      Gc.And({U32.is_eq(xh, 1920) == False{} : Bool}, Gc.And({J.Jump.learns(q, k) == False{} : Bool}, {U32.and(q, 1) == 0 : U32}))))
 
 # what Jumps sets here
 def Jump.vars() -> List<&2, U32>:
@@ -205,7 +205,7 @@ def mark(+xs: List<&2, U32>, +v: Mm.Buffers, +g: U32, +yh: U32, +rx: Le.Room(xs)
 def known(+vs: List<&2, U32>, +v: Mm.Buffers, +xs: List<&2, U32>, +xl: U32, +xh: U32, +yh: U32, +p: U32, +m: U32, +q: U32, +e: U32, +alt: U32, +fp: U32, +k: U32, +g: U32, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space,
   +l: Pt.Long(vs), +tr: Alone(vs, v, n, ms, two, cs, s), +head: J.Runs(Ks.Turn.head(), vs, v, xs, v), +jx: J.Sets(vs, xs, Pt.Head.vars()), +mk: R.Is(Pt.Mark(), xs, v, g), +gn: {U32.is_eq(g, 0) == False{} : Bool}, +x1: S.Vars.has(xs, Ma.PD(), p), +x2: S.Vars.has(xs, Ma.PE(), e), +x3: S.Vars.has(xs, Ma.Alt(), alt), +x4: S.Vars.has(xs, Ma.Fp(), fp),
   +a1: S.Vars.has(xs, Ma.Code(), J.Goto()), +a2: S.Vars.has(xs, Ma.XL(), xl), +a3: S.Vars.has(xs, Ma.XHi(), xh), +a4: S.Vars.has(xs, Ma.YL(), G.Bottom.bytes()), +a5: S.Vars.has(xs, Ma.YHi(), yh), +b1: S.Vars.has(xs, G.Late.var(), q), +b2: S.Vars.has(xs, Ma.Left(), k), +b3: S.Vars.has(xs, Ma.Sp(), 1), +b4: S.Vars.has(xs, G.Fail(), 0),
-  +c1: {U32.is_eq(xh, 1920) == False{} : Bool}, +c2: {J.Jump.is_frame(yh) == True{} : Bool}, +c3: {J.Jump.learns(q, k) == False{} : Bool}, +c4: {U32.and(q, 1) == 0 : U32}, +hm: S.Vars.has(vs, G.Mode(), m), +again: S.Vars.has(vs, G.Again(), 0), +th: La.There(v, two, xl, m, p), +sl: Pt.Slot(v, two, alt, e), quiet: La.Quiet(Pt.On(xs, g), v), f: Free(vs, two)) -> Ended(vs, v, xl, m, e, alt, fp, n, ms, two, cs, s):
+  +c1: {U32.is_eq(xh, 1920) == False{} : Bool}, +c3: {J.Jump.learns(q, k) == False{} : Bool}, +c4: {U32.and(q, 1) == 0 : U32}, +hm: S.Vars.has(vs, G.Mode(), m), +again: S.Vars.has(vs, G.Again(), 0), +th: La.There(v, two, xl, m, p), +sl: Pt.Slot(v, two, alt, e), quiet: La.Quiet(Pt.On(xs, g), v), f: Free(vs, two)) -> Ended(vs, v, xl, m, e, alt, fp, n, ms, two, cs, s):
   match f:
     case Tuple{+f1, Tuple{+f2, Tuple{+f3, +f4}}}:
       +y0 = {Pt.On(xs, g) : List<&2, U32>}
@@ -221,11 +221,11 @@ def known(+vs: List<&2, U32>, +v: Mm.Buffers, +xs: List<&2, U32>, +xl: U32, +xh:
         La.run(y0, v, two, xl, xh, yh, m, 4294967295, q, k, p, e, alt, fp, ly, (T.sets.stay(xs, y0, go, Ma.Code(), J.Goto(), rx, {==}, o, a1), (T.sets.stay(xs, y0, go, Ma.XL(), xl, rx, {==}, o, a2), (T.sets.stay(xs, y0, go, Ma.XHi(), xh, rx, {==}, o, a3), (T.sets.stay(xs, y0, go, Ma.YL(), G.Bottom.bytes(), rx, {==}, o, a4), (T.sets.stay(xs, y0, go, Ma.YHi(), yh, rx, {==}, o, a5),
           (T.sets.stay(vs, y0, b, G.On(), 1, rv, {==}, jy, f1), (T.sets.stay(vs, y0, b, G.Mode(), m, rv, {==}, jy, hm), (T.sets.stay(vs, y0, b, G.Rel(), Gr.U(Sl.Slice.links(two)), rv, {==}, jy, f2), (T.sets.stay(vs, y0, b, G.Join(), 0, rv, {==}, jy, f3), (T.sets.stay(vs, y0, b, G.Watch(), 4294967295, rv, {==}, jy, f4), (T.sets.stay(xs, y0, go, G.Late.var(), q, rx, {==}, o, b1),
             (T.sets.stay(xs, y0, go, Ma.Left(), k, rx, {==}, o, b2), (T.sets.stay(xs, y0, go, Ma.Sp(), 1, rx, {==}, o, b3), (T.sets.stay(xs, y0, go, G.Fail(), 0, rx, {==}, o, b4), (T.sets.stay(xs, y0, go, Ma.PD(), p, rx, {==}, o, x1), (T.sets.stay(xs, y0, go, Ma.PE(), e, rx, {==}, o, x2), (T.sets.stay(xs, y0, go, Ma.Alt(), alt, rx, {==}, o, x3), T.sets.stay(xs, y0, go, Ma.Fp(), fp, rx, {==}, o, x4)))))))))))))))))),
-          th, (c1, (c2, ({==}, (c3, c4)))), quiet))
+          th, (c1, ({==}, (c3, c4))), quiet))
 
 # LEMMA. xs: after the head. m: the mode, p: the words that the function xl takes. quiet: no lane is to stop, and none is to show its calls, after the operation
 def turn(+vs: List<&2, U32>, +v: Mm.Buffers, +xs: List<&2, U32>, +xl: U32, +xh: U32, +yh: U32, +p: U32, +m: U32, +q: U32, +e: U32, +alt: U32, +fp: U32, +k: U32, +g: U32, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space,
   +l: Pt.Long(vs), +tr: Alone(vs, v, n, ms, two, cs, s), hd: Pt.Reads(vs, v, xs, xl, p, e, alt, fp, g), re: Returns(xs, xl, xh, yh, q, k), +hm: S.Vars.has(vs, G.Mode(), m), +again: S.Vars.has(vs, G.Again(), 0), +th: La.There(v, two, xl, m, p), +sl: Pt.Slot(v, two, alt, e), quiet: La.Quiet(Pt.On(xs, g), v)) -> Ended(vs, v, xl, m, e, alt, fp, n, ms, two, cs, s):
   match hd re:
-    case Tuple{Tuple{+head, +jx}, Tuple{Tuple{+mk, +gn}, Tuple{+rd, Tuple{+x1, Tuple{+x2, Tuple{+x3, +x4}}}}}} Tuple{Tuple{+a1, Tuple{+a2, Tuple{+a3, Tuple{+a4, +a5}}}}, Tuple{Tuple{+b1, Tuple{+b2, Tuple{+b3, +b4}}}, Tuple{+c1, Tuple{+c2, Tuple{+c3, +c4}}}}}:
-      known(vs, v, xs, xl, xh, yh, p, m, q, e, alt, fp, k, g, n, ms, two, cs, s, l, tr, head, jx, mk, gn, x1, x2, x3, x4, a1, a2, a3, a4, a5, b1, b2, b3, b4, c1, c2, c3, c4, hm, again, th, sl, quiet, free(vs, v, n, ms, two, cs, s, tr))
+    case Tuple{Tuple{+head, +jx}, Tuple{Tuple{+mk, +gn}, Tuple{+rd, Tuple{+x1, Tuple{+x2, Tuple{+x3, +x4}}}}}} Tuple{Tuple{+a1, Tuple{+a2, Tuple{+a3, Tuple{+a4, +a5}}}}, Tuple{Tuple{+b1, Tuple{+b2, Tuple{+b3, +b4}}}, Tuple{+c1, Tuple{+c3, +c4}}}}:
+      known(vs, v, xs, xl, xh, yh, p, m, q, e, alt, fp, k, g, n, ms, two, cs, s, l, tr, head, jx, mk, gn, x1, x2, x3, x4, a1, a2, a3, a4, a5, b1, b2, b3, b4, c1, c3, c4, hm, again, th, sl, quiet, free(vs, v, n, ms, two, cs, s, tr))
