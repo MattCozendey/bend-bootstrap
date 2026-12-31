@@ -37,6 +37,10 @@ def Ask() -> Sh.Exp:
 def Notes(+g: U32, +e: U32, +l: U32, +w: U32, +md: U32) -> Bool:
   Bool.and(Uw.Bit(g), Bool.and(U32.is_ne(l, w), Bool.and(Bool.and(True{}, U32.is_ne(md, G.Mode.off())), Bool.and(U32.is_lt(e, G.Entries.most()), True{}))))
 
+# the bit of the forks in the flags g
+def Flag(+g: U32) -> Bool:
+  Uw.Bit(g)
+
 def both(+a: Bool, +b: Bool) -> {Me.Bin.eval(Sh.Bin.and{}, Me.Bit(a), Me.Bit(b)) == Some{Me.Bit(Bool.and(a, b))} : Maybe<&2, U32>}:
   Equal.cong(U32, Maybe<&2, U32>, x => Some{x}, U32.and(Me.Bit(a), Me.Bit(b)), Me.Bit(Bool.and(a, b)), Wo.bit.and(a, b))
 
