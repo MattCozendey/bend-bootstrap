@@ -91,4 +91,4 @@ STATE OF 2026-12-31, 19:30 (newer than the parts before)
  X1 WITH ONE LAW LESS  Build/proofs/lanes_main_stay.bend 4016, all found: `dispatch` and `x1` give M.X1.law from Open, Lane, Rest, Close and Stay.law; M.Apart.law and M.Alone.law are not needed. The word 1 of control stays too (`dispatch`).
  Stay.law, OPEN  the state before the first lane has a deal in which no two parts meet, nobody writes the word 1, and one after the other each lane stays in what the deal gives it, with the buffers that the lanes before it left.
        So Lane.law needs no form for a lane alone. What it takes from the pass laws: the words that a lane touches are in its zones, and a later lane does not reach a cell that an earlier one shows in the same dispatch.
- REPAIRED  lanes_areas.bend 617 (front.own) and lanes_areas_real.bend 1016 (left): a place of the state has one fact now, not two.
+ REPAIRED  lanes_areas.bend 617 (front.own) and lanes_areas_real.bend 1017 (left): a place of the state has one fact now, not two.
