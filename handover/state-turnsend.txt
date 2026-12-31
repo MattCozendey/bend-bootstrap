@@ -30,6 +30,12 @@ STATE
    ends_role.bend    these together: the helper of a call that the program comes to ends in Time steps
    ends_law.bend     the offer has such a call; a frame that is stuck before its call (Nv.Stuck) cannot be there, since the program would be stuck too
 
+4. Turns.live (never_live.bend of wip/built), a part of the work of simrole (handover/live.txt of wip/simrole d09a4c8):
+   W1, W2, W3 PROVEN: src/Compiler/Drive/proofs/live_walk.bend (here.step, right.run, never, walk; wasm.* and spirv.*). 16,170 of 16,170 defs, nothing stubbed, ON THE TREE OF wip/simrole d09a4c8 with over_run.bend.
+      This branch has no live.bend and older Drive proofs, so the file does not compile HERE, and nothing imports it. simrole takes it with src/Compiler/Native/proofs/over_run.bend.
+   turns_known.bend: each turn that comes in a session is one of K, with Nu.Waits and B.Waiting. 24,580 of 24,580, nothing stubbed, on this branch.
+
 HOW TO CHECK: tools/check.ts cannot judge a file that needs Compiler/proofs/core.bend alone (a_program_is_valid~memory has no use there). Copy src, let flow.eval and eval.flow of core.bend call themselves, shake it
 (handover/tools/shake.ts): the only refusals must be these two. Then the whole book, which counts. compile.ts and then `;` hides its failure: look for the .bendtt.
 The whole book: compile.ts (6 minutes), then FRESH=1 THREADS=2 bun src/Solver/scripts/host.ts bin/solver.wasm BOOK.bendtt BYTES VLOG (2 to 3 minutes). Not solve.ts: it has one thread and did not end in 24 minutes.
+handover/tools/shake.ts is the one of wip/simrole now: it puts the files of proofs in the order of the whole book, so files that reach the Drive proofs can be judged alone with nothing stubbed (not ends_law.bend).
