@@ -17,3 +17,17 @@ STATE 2026-12-31
  NO PREMISE LEFT of the kind "no sweep is due": the sweep of one lane is proven to leave the words past the old space too (arr_heap.bend: Past, in Shift).
  WHOLE BOOK: 116379 of 116379 defs at 6c94fe39. lane_reserve of lanesmajor is not in src/main.bend yet, so not in this count (its small book: 6633 of 6633).
  PROVEN FILES THAT I CHANGED, for the review at the end (no law, no executed code): gc_all, gc_done, gc_fresh, gc_gather, gc_inv, gc_look, gc_low, gc_major, gc_pass, gc_scan, gc_sim, gc_tidy, arr_heap, arr_heal, arr_marks, arr_sweep, all in src/Compiler/Runtime/proofs.
+
+STATE 2026-12-31, THE PARTS OF LANE.LAW (M = src/Targets/Spirv/Machine/proofs, B = src/Targets/Spirv/Build/proofs). Base: lanesbase 2b7d948f6, by the merge of wip/packet 3c217a07e. Own solver, small books, 0 refused each.
+ W8  Pa.Ends.law, the same statement on the program with Learn: M/passes_start.bend `ends` (4597). passes_modes: a lane walks down its stack at most once in a dispatch. passes_walk: a pass of the walk.
+ G2  the first code has a meaning: M/start_all.bend `starts` (5514). It asks of the state Sm.Lane.ready; its last clause: word 104 of the lane (the echo) is 0, or that record is in the memory. Say writes 104, Epoch.see sets it 0.
+ G3  the last code has a meaning: M/end_means.bend `ends` (5659), from Ending. It asks for Fair: the lane did not fail and its status word is not 6 (or it is the first lane at its place), OR the records of its offers and its
+     own record are in the memory.
+ D9  Park. M/park_away.bend `away` (5269): Park and all passes of the way out. M/park_home.bend `home` (5448, 5537 after the merge): all passes of the way back, with Clean and Top. In both the other lanes may write between the passes
+     what they want but the slice, the parked place and the sizes (park_among.bend, Others). A lane that is alone: take the same buffers for Others.
+ learns  M/learn_step.bend (5371), M/learn_walk.bend (5413) `steps`: m steps of the walk go m frames down. KF counts the forks; the second time those with a number below 24 become entries (All.noted).
+OPEN, in this order
+ 1. learns: a whole pass (four steps, then the question), all passes, Learn.end with Top. Top of park_top.bend is proven for 8 entries, the walk finds up to 24: the bound there has to go to 24. Then on the slice (lemma `slice` of
+    M/slice.bend), and Turn.law(Deed.learns{}) of B/lanes_lane.bend (wip/simrow).
+ 2. Park as one law with Park.look: packet has Look.law (B/lanes_park.bend). Its Has.all of Back.law is the first premise of `home` (Returning). Then Back.law and Turn.law(Deed.parks{}) of B/lanes_lane.bend, by Saved of lanes_lane_end.bend.
+ 3. src/main.bend does not import start_all, end_means, park_away, park_home, learn_walk yet. Then the whole book.
