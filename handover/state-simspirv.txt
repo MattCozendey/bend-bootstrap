@@ -183,16 +183,17 @@ THE LINK WITH THE FLAGS OF FORKS (Turns.law in lanes_block.bend). Read only, not
      word alone, so the state holds where there is no code. Turns.law needs BodiesIn of the flagged program, and that x (Ss.Fix) and g (N.Prog) are of the same source. Lane.law needs it from its state too.
      This is read, not refuted in the solver.
 
-THE FLAGS IN THE LINK, the way that I take (base wip/w35 50f6d183, commit 69fac634). Done: Nums has the field ms (handover/tools/link_marks.ts). Not done: all below.
-  1. A header of a function f does not always have the same flags: they depend on the body that pushes it (the flag 2 by Fk.Frames.first of that body, both by the tables of its def). In one body they are always
-     the same. So a mark also says the body: Mark{c, f, fork, beside}, and Look(ms, c, f) gives the two flags, none when there is no mark. The high half of a header is right when there is a body c with these flags:
-     this is exact, and no weaker than lanes_words.bend now.
-  2. While a body runs, Nums must know which one: an element Mark.at{c} at the front of ms, that Look skips. Lr.Hi of a constant [fn f, high of a header] has the flags of Look(ms, c, f). Then an operand of the code and
-     the word of Native go together as now, and RefMatch, exp.place.match and all that stands on them keep their text.
-  3. Block (block.bend) says the words of an instruction with these constants, and the bit 128 in the first word of a jump. All other code comes through Block, but for BodiesIn in layout.bend, which has to split the
-     flagged words of a body into instructions: Words.flags looks at two words side by side, so a lemma has to say that the word of an instruction is never the high half of a header (its low 8 bits are the number of an op, never 128).
-  4. A jump goes to another body, so the state goes from one Nums to the other: Is, Has, Words, Calls and Inv do not look at Mark.at. Six small inductions.
-  Files: rel, block, layout, decode (the bit 128), control (RefVal, RefHolds), exp (RefMatch, ok.is.whole), ins (the jumps), ops_tag (size), tests, cells (one place).
+THE FLAGS IN THE LINK, done (60d57925). The four laws of the link have the same text; with no marks (Nil) all is as before.
+  rel.bend     Mark{c, f, fork, beside}: a header of f that the body of c writes. Mark.at{c}: this body runs. Marks.bits: the flags; a body with no mark for f has those of another mark of f, and with no mark of f there are none.
+               Header: some body c wrote it. Hi.word, Pool, Words.here, Body.here: the constants of the body that runs. Op.here: a jump to a function of a def is no{jump}, whose number is that of the jump and 128.
+  head.bend    the high half of a header is its kind and flags of 0 to 3 (flags.all); words.plain, body.plain: no marks, no change
+  alike.bend   the state does not see Mark.at (inv.like); the bodies are the same ones when another function runs (source.like)
+  jump_marks.bend   the machine does with no{jump} what it does with jump
+  layout.bend  BodyIn has the words of the body as its own marks give them; Source.here; source.plain
+  ins.bend     exec.sub: go into the code of f with Mark.at{f} and come back
+  lanes_words.bend is this relation now: Lw.Is(n, ms, ..) = Lr.Is(Lw.Marked(n, ms), ..)
+  Build/group.bend marks the instruction (Op.mark), no more the word. The same words as before on the sample below, by our solver; in general by reading.
+  OPEN: that the bodies of Bg.Obj.of are Source.here with the marks of Lw.Bodies.marks (needed where a program of lanes starts), and Turns.law with the new text of lanescells.
 
 A FAULT OF THE LANE COMPILER, found while the link got its flags. Build/group.bend, Words.flags. It took each function that stands before a number for a header. The last instruction of a body ends with the
   function that it jumps to, and the word after it is the low half of the first constant of the body. So a jump to a frame that is a fork, whose first value is a U32 or a Nat as 10112 (x & 8191 = 1920, x > 8191),
@@ -200,5 +201,5 @@ A FAULT OF THE LANE COMPILER, found while the link got its flags. Build/group.be
     0 run 1:    push 1 [loc 0]; jump 0 [loc 0]        1 frame 2:  push 2 [loc 0]; jump 0 [loc 1]
     2 frame 2:  ret (loc 1)                           3 run 1:    jump 1 [u32 10112, loc 0]
   Without the flags 10112 is in the words one time; with them it was 10113. Not shown: a source of Bend that gives such blocks.
-  Repaired: Words.flags goes on by two words, after the first word of the body (Body.flags). A constant has two words and an instruction four, so only constants are looked at. On the same blocks 10112 stays
-  and the flags of the headers are the same. lanes_marks 358 of 358. lanes_words.bend: plain.to and plain.from are refused, not by this but as Lr.Is of a header has flags now (be075174); they fall away with its new Mark.
+  Repaired in 70726483: Words.flags goes on by two words, after the first word of the body (Body.flags). A constant has two words and an instruction four, so only constants are looked at. On the same blocks 10112 stays
+  and the flags of the headers are the same. lanes_marks 358 of 358.
