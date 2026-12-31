@@ -144,7 +144,7 @@ def of.ends(+r: Sa.Role, +t: Ro.Talk, +us: Wd.Us(), +k: U32, +o: Pa.Offer, +i: N
 
 # FACT: the call c asks for a words
 def asks(+y: Rt.Layout, +r: Sa.Role, +ra: Wr.Role.asks(y, r), +t: Ro.Talk, +us: Wd.Us(), +k: U32, +o: Pa.Offer, +i: Nat, +c: Ss.Call, +ds: Wd.Calls(), +vs: Wd.Vals(), +qs: Th.Nexts(), +g: Ss.Go, +ws: Ws(), +h: Ss.Here, +few: Gc.Le(Gc.Tree.count(Ss.Call.trees(c)), 40n),
-  +w: Sa.Work.runs(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h), +a: Nat, +la: Gc.Le(Nat.add(42n, a), U32.to_nat(Gc.Ask.most())), +n: Nat) ->
+  +w: Sa.Work.runs(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h), +a: Nat, +la: Gc.Le(a, U32.to_nat(Gc.Ask.most())), +n: Nat) ->
   Asked(r, t, us, k, o, i, c, ds, vs, qs, a, Wr.Steps(r), n, Gc.Fn.run(n, Nt.Fn.rt{Sl.Rt.collect(Gc.Tree.count(Ss.Call.trees(c)))}, Cl.Ls(ws, a, Ss.Call.fn(c)), Ss.Here.state(h), Wr.Role.funs(r))):
   of.ends(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h, few, w, a, n, Gc.Fn.run(n, Nt.Fn.rt{Sl.Rt.collect(Gc.Tree.count(Ss.Call.trees(c)))}, Cl.Ls(ws, a, Ss.Call.fn(c)), Ss.Here.state(h), Wr.Role.funs(r)),
     Wc.proof()(y)(r)(ra)(t)([Th.Call{k, o}])(ds)(vs)(qs)(Ss.Call.fn(c))(Ss.Call.trees(c))(Rp.call(c))(few)(ws)(h)(holding(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h, w))(based(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h, w))(a)(la)(n))

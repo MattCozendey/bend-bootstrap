@@ -128,7 +128,7 @@ import ./Targets/shared/roles/proofs/helper_answer.bend as RolesHelperAnswer
 import ./Targets/shared/roles/proofs/answer_law.bend as RolesAnswerLaw
 import ./Targets/shared/roles/proofs/queue_proof.bend as RolesQueueProof
 import ./Targets/shared/roles/proofs/free_flow.bend as RolesFreeFlow
-import ./Targets/shared/roles/proofs/work_role.bend as RolesWorkRole
+import ./Targets/shared/roles/proofs/helper_known.bend as RolesHelperKnown
 import ./Targets/shared/roles/proofs/work_step.bend as RolesWorkStep
 import ./Targets/shared/roles/proofs/work_found.bend as RolesWorkFound
 import ./Targets/shared/roles/proofs/work_place.bend as RolesWorkPlace
@@ -169,9 +169,16 @@ import ./Targets/shared/roles/proofs/collect_talk.bend as RolesCollectTalk
 import ./Targets/shared/roles/proofs/collect_site.bend as RolesCollectSite
 import ./Targets/shared/roles/proofs/collect_here.bend as RolesCollectSiteHere
 import ./Targets/shared/roles/proofs/asks_role.bend as RolesAsks
+import ./Targets/shared/roles/proofs/alloc_any.bend as RolesAllocAny
+import ./Targets/shared/roles/proofs/alloc_here.bend as RolesAllocHere
 import ./Targets/shared/roles/proofs/collect_laid.bend as RolesCollectLaid
 import ./Targets/shared/roles/proofs/collect_main.bend as RolesCollectMain
 import ./Targets/shared/roles/proofs/collect_work.bend as RolesCollectWork
+import ./Targets/shared/roles/proofs/work_few.bend as RolesWorkFew
+import ./Targets/shared/roles/proofs/work_collect.bend as RolesWorkCollect
+import ./Targets/shared/roles/proofs/work_uses.bend as RolesWorkUses
+import ./Targets/shared/roles/proofs/work_room_next.bend as RolesWorkRoomNext
+import ./Targets/shared/roles/proofs/work_role.bend as RolesWorkRole
 import ./Targets/shared/roles/proofs/said_wait.bend as RolesSaidWait
 import ./Targets/shared/roles/proofs/said_ask.bend as RolesSaidAsk
 import ./Targets/shared/roles/proofs/offer_whole.bend as RolesOfferWhole
