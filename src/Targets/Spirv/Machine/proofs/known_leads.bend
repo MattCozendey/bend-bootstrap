@@ -75,7 +75,7 @@ def Env.lead(a: Maybe<&2, Kn.Env>, b: Kn.Env) -> Bool:
       False{}
 
 # whether each run of c that starts as a says ends as b says
-def Code.leads(+c: Sh.Code, +a: Kn.Env, +b: Kn.Env, +fs: List<&2, Kn.Far>, +nz: Us()) -> Bool:
+def Code.leads(+c: Sh.Code, +a: Kn.Env, +b: Kn.Env, +fs: List<&2, Kn.Far>, +nz: Kn.Side) -> Bool:
   Env.lead(Kn.Code.known(c, a, fs, nz), b)
 
 # Proofs
@@ -170,8 +170,8 @@ def ends(s: Me.St, a: Kn.Env, b: Kn.Env, +m: Mm.Buffers, +ss: Us(), +g: Yes(Env.
     case Me.St{+vs, +bs} Kn.Env{+v, +w} Kn.Env{+v2, +w2} Tuple{Tuple{+x, +y}, e}:
       ((vars(v2, v, vs, ss, K.and.l(Vars.lead(v, v2), Cells.lead(w, w2), g), x), cells(w2, w, bs, ss, K.and.r(Vars.lead(v, v2), Cells.lead(w, w2), g), y)), e)
 
-def leads.of(r: Maybe<&2, Kn.Env>, +c: Sh.Code, +v: List<&2, Kn.Var>, +w: List<&2, Kn.Cell>, +b: Kn.Env, +fs: List<&2, Kn.Far>, +nz: Us(), +n: U32, +vs: Us(), +m: Mm.Buffers, +ss: Us(), +s: Me.St, +q: {Kn.Code.known(c, Kn.Env{v, w}, fs, nz) == r : Maybe<&2, Kn.Env>}, +g: Yes(Env.lead(r, b)), +h: {Me.Code.run(c, n, 0, 0, vs, m) == Some{s} : R.End()},
-  +hv: Kn.Vars.hold(v, vs, ss), +hw: Kn.Cells.hold(w, m, ss), +o: Kn.Fars.hold(fs, ss), +z: Kn.Not.zero(nz, ss)) -> Kl.Ends(b, m, s, ss):
+def leads.of(r: Maybe<&2, Kn.Env>, +c: Sh.Code, +v: List<&2, Kn.Var>, +w: List<&2, Kn.Cell>, +b: Kn.Env, +fs: List<&2, Kn.Far>, +nz: Kn.Side, +n: U32, +vs: Us(), +m: Mm.Buffers, +ss: Us(), +s: Me.St, +q: {Kn.Code.known(c, Kn.Env{v, w}, fs, nz) == r : Maybe<&2, Kn.Env>}, +g: Yes(Env.lead(r, b)), +h: {Me.Code.run(c, n, 0, 0, vs, m) == Some{s} : R.End()},
+  +hv: Kn.Vars.hold(v, vs, ss), +hw: Kn.Cells.hold(w, m, ss), +o: Kn.Fars.hold(fs, ss), +z: Kn.Side.holds(nz, ss)) -> Kl.Ends(b, m, s, ss):
   match r:
     case None{}:
       K.ff(Kl.Ends(b, m, s, ss), g)
@@ -179,7 +179,7 @@ def leads.of(r: Maybe<&2, Kn.Env>, +c: Sh.Code, +v: List<&2, Kn.Var>, +w: List<&
       ends(s, a, b, m, ss, g, Kl.code(c, v, w, fs, nz, n, 0, 0, vs, m, ss, s, a, h, q, hv, hw, o, z))
 
 # LAW: when Code.leads, which the solver can compute, then each run of c that starts as a says ends as b says, and the program is the same
-def leads(+c: Sh.Code, a: Kn.Env, +b: Kn.Env, +fs: List<&2, Kn.Far>, +nz: Us(), +n: U32, +vs: Us(), +m: Mm.Buffers, +ss: Us(), +s: Me.St, +g: Yes(Code.leads(c, a, b, fs, nz)), +h: {Me.Code.run(c, n, 0, 0, vs, m) == Some{s} : R.End()}, i: Kn.Env.holds(a, vs, m, ss), +o: Kn.Fars.hold(fs, ss), +z: Kn.Not.zero(nz, ss)) -> Kl.Ends(b, m, s, ss):
+def leads(+c: Sh.Code, a: Kn.Env, +b: Kn.Env, +fs: List<&2, Kn.Far>, +nz: Kn.Side, +n: U32, +vs: Us(), +m: Mm.Buffers, +ss: Us(), +s: Me.St, +g: Yes(Code.leads(c, a, b, fs, nz)), +h: {Me.Code.run(c, n, 0, 0, vs, m) == Some{s} : R.End()}, i: Kn.Env.holds(a, vs, m, ss), +o: Kn.Fars.hold(fs, ss), +z: Kn.Side.holds(nz, ss)) -> Kl.Ends(b, m, s, ss):
   match a i:
     case Kn.Env{+v, +w} Tuple{+hv, +hw}:
       leads.of(Kn.Code.known(c, Kn.Env{v, w}, fs, nz), c, v, w, b, fs, nz, n, vs, m, ss, s, {==}, g, h, hv, hw, o, z)

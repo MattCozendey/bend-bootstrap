@@ -377,7 +377,7 @@ def at.if(z: Bool, +b: U32, +xs: Cells(), +f: Kn.Fact, +j: U32, +m: Mm.Buffers, 
     case False{}:
       Unit{}
 
-def exp(e: Sh.Exp, +v: Vars(), +c: Cells(), +nz: Us(), +n: U32, +vs: Us(), +m: Mm.Buffers, +ss: Us(), +x: U32, +g: {Me.Exp.eval(e, n, vs, m) == Some{x} : Mu()}, +hv: Kn.Vars.hold(v, vs, ss), +hc: Kn.Cells.hold(c, m, ss), +z: Kn.Not.zero(nz, ss)) -> Kn.Is(Kn.Exp.known(e, Kn.Env{v, c}, nz), x, ss):
+def exp(e: Sh.Exp, +v: Vars(), +c: Cells(), +nz: Kn.Side, +n: U32, +vs: Us(), +m: Mm.Buffers, +ss: Us(), +x: U32, +g: {Me.Exp.eval(e, n, vs, m) == Some{x} : Mu()}, +hv: Kn.Vars.hold(v, vs, ss), +hc: Kn.Cells.hold(c, m, ss), +z: Kn.Side.holds(nz, ss)) -> Kn.Is(Kn.Exp.known(e, Kn.Env{v, c}, nz), x, ss):
   match e:
     case Sh.Exp.k{+k}:
       Inl{Equal.trans(U32, x, k, U32.add(0, k), Equal.sym(U32, k, x, K.some.inj(U32, k, x, g)), Equal.sym(U32, U32.add(0, k), k, G.zero.l(k)))}
@@ -389,7 +389,7 @@ def exp(e: Sh.Exp, +v: Vars(), +c: Cells(), +nz: Us(), +n: U32, +vs: Us(), +m: M
     case Sh.Exp.op{+o, +a, +b}:
       X.given(U32, U32, Kn.Is(Kn.Exp.known(Sh.Exp.op{o, a, b}, Kn.Env{v, c}, nz), x, ss), Me.Exp.eval(a, n, vs, m), +y => Maybe.bind(&2, U32, U32, Me.Exp.eval(b, n, vs, m), w => Me.Bin.eval(o, y, w)), x, g,
         +y => +p => +q => X.given(U32, U32, Kn.Is(Kn.Exp.known(Sh.Exp.op{o, a, b}, Kn.Env{v, c}, nz), x, ss), Me.Exp.eval(b, n, vs, m), w => Me.Bin.eval(o, y, w), x, q,
-          +w => +p2 => +q2 => Kf.bin(o, Kn.Exp.known(a, Kn.Env{v, c}, nz), Kn.Exp.known(b, Kn.Env{v, c}, nz), y, w, x, ss, exp(a, v, c, nz, n, vs, m, ss, y, p, hv, hc, z), exp(b, v, c, nz, n, vs, m, ss, w, p2, hv, hc, z), q2)))
+          +w => +p2 => +q2 => Kf.side(nz, o, Kn.Exp.known(a, Kn.Env{v, c}, nz), Kn.Exp.known(b, Kn.Env{v, c}, nz), y, w, x, ss, exp(a, v, c, nz, n, vs, m, ss, y, p, hv, hc, z), exp(b, v, c, nz, n, vs, m, ss, w, p2, hv, hc, z), q2, z)))
     case Sh.Exp.ones{_}:
       Unit{}
     case Sh.Exp.lane{}:
@@ -399,7 +399,7 @@ def exp(e: Sh.Exp, +v: Vars(), +c: Cells(), +nz: Us(), +n: U32, +vs: Us(), +m: M
         +u => +p => +q => X.given(U32, U32, Kn.Is(Kn.Exp.known(Sh.Exp.pick{t, a, b}, Kn.Env{v, c}, nz), x, ss), Me.Exp.eval(a, n, vs, m), +y => Maybe.bind(&2, U32, U32, Me.Exp.eval(b, n, vs, m), w => Some{Me.Pick(u, y, w)}), x, q,
           +y => +p2 => +q2 => X.given(U32, U32, Kn.Is(Kn.Exp.known(Sh.Exp.pick{t, a, b}, Kn.Env{v, c}, nz), x, ss), Me.Exp.eval(b, n, vs, m), w => Some{Me.Pick(u, y, w)}, x, q2,
             +w => +p3 => +q3 => (%K.some.inj(U32, Me.Pick(u, y, w), x, q3) : Kn.Is(Kn.Exp.known(Sh.Exp.pick{t, a, b}, Kn.Env{v, c}, nz), _, ss);
-              Kf.pick(Kn.Fact.test(Kn.Exp.known(t, Kn.Env{v, c}, nz), nz), u, Kn.Exp.known(a, Kn.Env{v, c}, nz), Kn.Exp.known(b, Kn.Env{v, c}, nz), y, w, ss, Kf.test(Kn.Exp.known(t, Kn.Env{v, c}, nz), nz, u, ss, z, exp(t, v, c, nz, n, vs, m, ss, u, p, hv, hc, z)),
+              Kf.pick(Kn.Fact.test(Kn.Exp.known(t, Kn.Env{v, c}, nz), Kn.Side.nz(nz)), u, Kn.Exp.known(a, Kn.Env{v, c}, nz), Kn.Exp.known(b, Kn.Env{v, c}, nz), y, w, ss, Kf.test(Kn.Exp.known(t, Kn.Env{v, c}, nz), Kn.Side.nz(nz), u, ss, Kf.side.nz(nz, ss, z), exp(t, v, c, nz, n, vs, m, ss, u, p, hv, hc, z)),
                 exp(a, v, c, nz, n, vs, m, ss, y, p2, hv, hc, z), exp(b, v, c, nz, n, vs, m, ss, w, p3, hv, hc, z))))))
 
 # Two ends
@@ -558,15 +558,15 @@ def branch(t: Kn.Test, +u: U32, +ka: Maybe<&2, Kn.Env>, +kb: Maybe<&2, Kn.Env>, 
         +y => +p => +q => both.map(kb, y, x, m, s, ss, q, u, ra, rb, h, +p3 => ia(y)(p)(p3), ib))
 
 # the code after a branch
-def next(x: Kn.Env, +d: Sh.Code, +fs: List<&2, Kn.Far>, +nz: Us(), +n: U32, +k: U32, +i: U32, +us: Us(), +cs: Mm.Buffers, +m: Mm.Buffers, +ss: Us(), +s: Me.St, +env2: Kn.Env, +q: {Me.Code.run(d, n, k, i, us, cs) == Some{s} : R.End()}, +g: {Kn.Code.known(d, x, fs, nz) == Some{env2} : Maybe<&2, Kn.Env>}, +o: Kn.Fars.hold(fs, ss), +z: Kn.Not.zero(nz, ss),
+def next(x: Kn.Env, +d: Sh.Code, +fs: List<&2, Kn.Far>, +nz: Kn.Side, +n: U32, +k: U32, +i: U32, +us: Us(), +cs: Mm.Buffers, +m: Mm.Buffers, +ss: Us(), +s: Me.St, +env2: Kn.Env, +q: {Me.Code.run(d, n, k, i, us, cs) == Some{s} : R.End()}, +g: {Kn.Code.known(d, x, fs, nz) == Some{env2} : Maybe<&2, Kn.Env>}, +o: Kn.Fars.hold(fs, ss), +z: Kn.Side.holds(nz, ss),
   h: Ends(x, m, Me.St{us, cs}, ss), go: @+v: Vars() -> @+w: Cells() -> @+g: {Kn.Code.known(d, Kn.Env{v, w}, fs, nz) == Some{env2} : Maybe<&2, Kn.Env>} -> @+hv: Kn.Vars.hold(v, us, ss) -> @+hw: Kn.Cells.hold(w, cs, ss) -> Ends(env2, cs, s, ss)) -> Ends(env2, m, s, ss):
   match x h:
     case Kn.Env{+v, +w} Tuple{Tuple{+a, +b}, +e}:
       ends.then(s, env2, m, cs, ss, e, go(v)(w)(g)(a)(b))
 
 # LAW: when the run of c ends, it ends as Code.known says. ss: the words that the symbols stand for
-def code(c: Sh.Code, +v: Vars(), +w: Cells(), +fs: List<&2, Kn.Far>, +nz: Us(), +n: U32, +k: U32, +i: U32, +vs: Us(), +m: Mm.Buffers, +ss: Us(), +s: Me.St, +env2: Kn.Env, +h: {Me.Code.run(c, n, k, i, vs, m) == Some{s} : R.End()}, +g: {Kn.Code.known(c, Kn.Env{v, w}, fs, nz) == Some{env2} : Maybe<&2, Kn.Env>},
-  +hv: Kn.Vars.hold(v, vs, ss), +hw: Kn.Cells.hold(w, m, ss), +o: Kn.Fars.hold(fs, ss), +z: Kn.Not.zero(nz, ss)) -> Ends(env2, m, s, ss):
+def code(c: Sh.Code, +v: Vars(), +w: Cells(), +fs: List<&2, Kn.Far>, +nz: Kn.Side, +n: U32, +k: U32, +i: U32, +vs: Us(), +m: Mm.Buffers, +ss: Us(), +s: Me.St, +env2: Kn.Env, +h: {Me.Code.run(c, n, k, i, vs, m) == Some{s} : R.End()}, +g: {Kn.Code.known(c, Kn.Env{v, w}, fs, nz) == Some{env2} : Maybe<&2, Kn.Env>},
+  +hv: Kn.Vars.hold(v, vs, ss), +hw: Kn.Cells.hold(w, m, ss), +o: Kn.Fars.hold(fs, ss), +z: Kn.Side.holds(nz, ss)) -> Ends(env2, m, s, ss):
   match c:
     case Sh.Code.end{}:
       %K.some.inj(Me.St, Me.St{vs, m}, s, h) : Ends(env2, m, _, ss)
@@ -589,8 +589,8 @@ def code(c: Sh.Code, +v: Vars(), +w: Cells(), +fs: List<&2, Kn.Far>, +nz: Us(), 
     case Sh.Code.if{+t, +a, +b, +d}:
       X.given(U32, Me.St, Ends(env2, m, s, ss), Me.Exp.eval(t, n, vs, m), x => Me.St.then(Bool.pick(R.End(), U32.is_ne(x, 0), Me.Code.run(a, n, k, i, vs, m), Me.Code.run(b, n, k, i, vs, m)), us => cs => Me.Code.run(d, n, k, i, us, cs)), s, h,
         +u => +p => +q => C.ran(Ends(env2, m, s, ss), Bool.pick(R.End(), U32.is_ne(u, 0), Me.Code.run(a, n, k, i, vs, m), Me.Code.run(b, n, k, i, vs, m)), us => cs => Me.Code.run(d, n, k, i, us, cs), s, q,
-          +us => +cs => +p2 => +q2 => X.given(Kn.Env, Kn.Env, Ends(env2, m, s, ss), Kn.Env.branch(Kn.Fact.test(Kn.Exp.known(t, Kn.Env{v, w}, nz), nz), Kn.Code.known(a, Kn.Env{v, w}, fs, nz), Kn.Code.known(b, Kn.Env{v, w}, fs, nz)), +x => Kn.Code.known(d, x, fs, nz), env2, g,
+          +us => +cs => +p2 => +q2 => X.given(Kn.Env, Kn.Env, Ends(env2, m, s, ss), Kn.Env.branch(Kn.Fact.test(Kn.Exp.known(t, Kn.Env{v, w}, nz), Kn.Side.nz(nz)), Kn.Code.known(a, Kn.Env{v, w}, fs, nz), Kn.Code.known(b, Kn.Env{v, w}, fs, nz)), +x => Kn.Code.known(d, x, fs, nz), env2, g,
             +x => +g2 => +g3 => next(x, d, fs, nz, n, k, i, us, cs, m, ss, s, env2, q2, g3, o, z,
-              branch(Kn.Fact.test(Kn.Exp.known(t, Kn.Env{v, w}, nz), nz), u, Kn.Code.known(a, Kn.Env{v, w}, fs, nz), Kn.Code.known(b, Kn.Env{v, w}, fs, nz), Me.Code.run(a, n, k, i, vs, m), Me.Code.run(b, n, k, i, vs, m), x, m, Me.St{us, cs}, ss, Kf.test(Kn.Exp.known(t, Kn.Env{v, w}, nz), nz, u, ss, z, exp(t, v, w, nz, n, vs, m, ss, u, p, hv, hw, z)), g2, p2,
+              branch(Kn.Fact.test(Kn.Exp.known(t, Kn.Env{v, w}, nz), Kn.Side.nz(nz)), u, Kn.Code.known(a, Kn.Env{v, w}, fs, nz), Kn.Code.known(b, Kn.Env{v, w}, fs, nz), Me.Code.run(a, n, k, i, vs, m), Me.Code.run(b, n, k, i, vs, m), x, m, Me.St{us, cs}, ss, Kf.test(Kn.Exp.known(t, Kn.Env{v, w}, nz), Kn.Side.nz(nz), u, ss, Kf.side.nz(nz, ss, z), exp(t, v, w, nz, n, vs, m, ss, u, p, hv, hw, z)), g2, p2,
                 +e => +p3 => +q3 => code(a, v, w, fs, nz, n, k, i, vs, m, ss, Me.St{us, cs}, e, q3, p3, hv, hw, o, z), +e => +p3 => +q3 => code(b, v, w, fs, nz, n, k, i, vs, m, ss, Me.St{us, cs}, e, q3, p3, hv, hw, o, z)),
               +v1 => +w1 => +g4 => +h1 => +h2 => code(d, v1, w1, fs, nz, n, k, i, us, cs, ss, s, env2, q2, g4, h1, h2, o, z)))))

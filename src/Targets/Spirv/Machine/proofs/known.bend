@@ -184,6 +184,113 @@ def Op.known(o: Sh.Bin, +a: Fact, +b: Fact) -> Fact:
     case +p:
       Op.plain(p, a, b)
 
+# Rules
+# -----
+
+def Bin.no(o: Sh.Bin) -> U32:
+  match o:
+    case Sh.Bin.add{}:
+      0
+    case Sh.Bin.sub{}:
+      1
+    case Sh.Bin.mul{}:
+      2
+    case Sh.Bin.div{}:
+      3
+    case Sh.Bin.mod{}:
+      4
+    case Sh.Bin.and{}:
+      5
+    case Sh.Bin.or{}:
+      6
+    case Sh.Bin.xor{}:
+      7
+    case Sh.Bin.shl{}:
+      8
+    case Sh.Bin.shr{}:
+      9
+    case Sh.Bin.eq{}:
+      10
+    case Sh.Bin.ne{}:
+      11
+    case Sh.Bin.lt{}:
+      12
+    case Sh.Bin.ge{}:
+      13
+
+def Bin.of(n: U32) -> Sh.Bin:
+  match n:
+    case 0:
+      Sh.Bin.add{}
+    case 1:
+      Sh.Bin.sub{}
+    case 2:
+      Sh.Bin.mul{}
+    case 3:
+      Sh.Bin.div{}
+    case 4:
+      Sh.Bin.mod{}
+    case 5:
+      Sh.Bin.and{}
+    case 6:
+      Sh.Bin.or{}
+    case 7:
+      Sh.Bin.xor{}
+    case 8:
+      Sh.Bin.shl{}
+    case 9:
+      Sh.Bin.shr{}
+    case 10:
+      Sh.Bin.eq{}
+    case 11:
+      Sh.Bin.ne{}
+    case 12:
+      Sh.Bin.lt{}
+    case _:
+      Sh.Bin.ge{}
+
+# the operation n of d after ks and of e after js gives f after rs. So a result that no list can say has a name
+type Rule is Data:
+  Rule{n: U32, ks: List<&2, U32>, d: U32, js: List<&2, U32>, e: U32, rs: List<&2, U32>, f: U32}
+
+# nz: the symbols that are not 0
+type Side is Data:
+  Side{nz: List<&2, U32>, rules: List<&2, Rule>}
+
+def Side.nz(sd: Side) -> Us():
+  match sd:
+    case Side{nz, _}:
+      nz
+
+def Side.rules(sd: Side) -> List<&2, Rule>:
+  match sd:
+    case Side{_, rs}:
+      rs
+
+def Rules.at(rs: List<&2, Rule>, +n: U32, +ks: Us(), +d: U32, +js: Us(), +e: U32) -> Fact:
+  match rs:
+    case Nil{}:
+      Fact.none{}
+    case Con{Rule{m, as, a, bs, b, +zs, +z}, rest}:
+      Bool.pick(Fact, Bool.and(Bool.and(U32.is_eq(m, n), Bool.and(U32.is_eq(a, d), U32.is_eq(b, e))), Bool.and(Equals(as, ks), Equals(bs, js))), Fact.one{zs, [z]}, Rules.at(rest, n, ks, d, js, e))
+
+def Rules.find(rs: List<&2, Rule>, +n: U32, a: Fact, b: Fact) -> Fact:
+  match a b:
+    case Fact.one{+ks, Con{+d, Nil{}}} Fact.one{+js, Con{+e, Nil{}}}:
+      Rules.at(rs, n, ks, d, js, e)
+    case _ _:
+      Fact.none{}
+
+def Fact.first(f: Fact, g: Fact) -> Fact:
+  match f:
+    case Fact.one{ks, ds}:
+      Fact.one{ks, ds}
+    case Fact.none{}:
+      g
+
+def Op.side(+o: Sh.Bin, +a: Fact, +b: Fact, sd: Side) -> Fact:
+  Fact.first(Rules.find(Side.rules(sd), Bin.no(o), a, b), Op.known(o, a, b))
+
 # Tests
 # -----
 
@@ -327,7 +434,7 @@ def Cells.put(+fs: List<&2, Far>, xs: List<&2, Cell>, +i: Fact, +g: Fact) -> Lis
 # A code
 # ------
 
-def Exp.known(e: Sh.Exp, +env: Env, +nz: Us()) -> Fact:
+def Exp.known(e: Sh.Exp, +env: Env, +nz: Side) -> Fact:
   match e env:
     case Sh.Exp.k{+x} _:
       Fact.one{Nil{}, [x]}
@@ -336,9 +443,9 @@ def Exp.known(e: Sh.Exp, +env: Env, +nz: Us()) -> Fact:
     case Sh.Exp.at{+b, +i} Env{+vars, +cells}:
       Bool.pick(Fact, U32.is_eq(b, 0), Cells.get(cells, Exp.known(i, Env{vars, cells}, nz)), Fact.none{})
     case Sh.Exp.op{+o, +x, +y} +env1:
-      Op.known(o, Exp.known(x, env1, nz), Exp.known(y, env1, nz))
+      Op.side(o, Exp.known(x, env1, nz), Exp.known(y, env1, nz), nz)
     case Sh.Exp.pick{+c, +x, +y} +env1:
-      Fact.pick(Fact.test(Exp.known(c, env1, nz), nz), Exp.known(x, env1, nz), Exp.known(y, env1, nz))
+      Fact.pick(Fact.test(Exp.known(c, env1, nz), Side.nz(nz)), Exp.known(x, env1, nz), Exp.known(y, env1, nz))
     case _ _:
       Fact.none{}
 
@@ -384,7 +491,7 @@ def Env.branch(t: Test, a: Maybe<&2, Env>, b: Maybe<&2, Env>) -> Maybe<&2, Env>:
       Maybe.bind(&2, Env, Env, a, +x => Maybe.map(&2, Env, Env, y => Env.or(x, y), b))
 
 # what is known after c. There is nothing to say when c has a switch, or writes a word of the program
-def Code.known(c: Sh.Code, +env: Env, +fs: List<&2, Far>, +nz: Us()) -> Maybe<&2, Env>:
+def Code.known(c: Sh.Code, +env: Env, +fs: List<&2, Far>, +nz: Side) -> Maybe<&2, Env>:
   match c:
     case Sh.Code.end{}:
       Some{env}
@@ -393,7 +500,7 @@ def Code.known(c: Sh.Code, +env: Env, +fs: List<&2, Far>, +nz: Us()) -> Maybe<&2
     case Sh.Code.put{+b, +at, +e, +d}:
       Bool.pick(Maybe<&2, Env>, U32.is_eq(b, 3), None{}, Code.known(d, Env.put(env, fs, b, Exp.known(at, env, nz), Exp.known(e, env, nz)), fs, nz))
     case Sh.Code.if{+t, +a, +b, +d}:
-      Maybe.bind(&2, Env, Env, Env.branch(Fact.test(Exp.known(t, env, nz), nz), Code.known(a, env, fs, nz), Code.known(b, env, fs, nz)), +x => Code.known(d, x, fs, nz))
+      Maybe.bind(&2, Env, Env, Env.branch(Fact.test(Exp.known(t, env, nz), Side.nz(nz)), Code.known(a, env, fs, nz), Code.known(b, env, fs, nz)), +x => Code.known(d, x, fs, nz))
     case _:
       None{}
 
@@ -447,3 +554,15 @@ def Not.zero(nz: Us(), +ss: Us()) -> Data:
       Unit
     case Con{+k, rest}:
       K.P2(Yes(U32.is_ne(U32.add(Sum([k], ss), 0), 0)), Not.zero(rest, ss))
+
+def Rules.hold(rs: List<&2, Rule>, +ss: Us()) -> Data:
+  match rs:
+    case Nil{}:
+      Unit
+    case Con{Rule{+n, +ks, +d, +js, +e, +zs, +z}, rest}:
+      K.P2({Me.Bin.eval(Bin.of(n), U32.add(Sum(ks, ss), d), U32.add(Sum(js, ss), e)) == Some{U32.add(Sum(zs, ss), z)} : Maybe<&2, U32>}, Rules.hold(rest, ss))
+
+def Side.holds(sd: Side, +ss: Us()) -> Data:
+  match sd:
+    case Side{+nz, +rs}:
+      K.P2(Not.zero(nz, ss), Rules.hold(rs, ss))

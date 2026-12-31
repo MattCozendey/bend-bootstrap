@@ -355,6 +355,111 @@ def bin(o: Sh.Bin, +a: Kn.Fact, +b: Kn.Fact, +x: U32, +y: U32, +r: U32, +ss: Us(
     case Sh.Bin.shr{}:
       plain(Sh.Bin.shr{}, a, b, x, y, r, ss, h, g, v)
 
+# Rules
+# -----
+
+def bin.of(o: Sh.Bin) -> {Kn.Bin.of(Kn.Bin.no(o)) == o : Sh.Bin}:
+  match o:
+    case Sh.Bin.add{}:
+      {==}
+    case Sh.Bin.sub{}:
+      {==}
+    case Sh.Bin.mul{}:
+      {==}
+    case Sh.Bin.div{}:
+      {==}
+    case Sh.Bin.mod{}:
+      {==}
+    case Sh.Bin.and{}:
+      {==}
+    case Sh.Bin.or{}:
+      {==}
+    case Sh.Bin.xor{}:
+      {==}
+    case Sh.Bin.shl{}:
+      {==}
+    case Sh.Bin.shr{}:
+      {==}
+    case Sh.Bin.eq{}:
+      {==}
+    case Sh.Bin.ne{}:
+      {==}
+    case Sh.Bin.lt{}:
+      {==}
+    case Sh.Bin.ge{}:
+      {==}
+
+def rule.if(z: Bool, +m: U32, +o: Sh.Bin, +as: Us(), +a: U32, +bs: Us(), +b: U32, +zs: Us(), +w: U32, +ks: Us(), +d: U32, +js: Us(), +e: U32, +g: Kn.Fact, +x: U32, +y: U32, +r: U32, +ss: Us(),
+  +q: {Bool.and(Bool.and(U32.is_eq(m, Kn.Bin.no(o)), Bool.and(U32.is_eq(a, d), U32.is_eq(b, e))), Bool.and(Kn.Equals(as, ks), Kn.Equals(bs, js))) == z : Bool}, +p: {x == U32.add(Kn.Sum(ks, ss), d) : U32}, +p2: {y == U32.add(Kn.Sum(js, ss), e) : U32}, +v: {Me.Bin.eval(o, x, y) == Some{r} : Mu()},
+  +u: {Me.Bin.eval(Kn.Bin.of(m), U32.add(Kn.Sum(as, ss), a), U32.add(Kn.Sum(bs, ss), b)) == Some{U32.add(Kn.Sum(zs, ss), w)} : Mu()}, h: Kn.Is(g, r, ss)) -> Kn.Is(Bool.pick(Kn.Fact, z, Kn.Fact.one{zs, [w]}, g), r, ss):
+  match z:
+    case True{}:
+      +l = K.and.l(Bool.and(U32.is_eq(m, Kn.Bin.no(o)), Bool.and(U32.is_eq(a, d), U32.is_eq(b, e))), Bool.and(Kn.Equals(as, ks), Kn.Equals(bs, js)), q)
+      +l2 = K.and.r(U32.is_eq(m, Kn.Bin.no(o)), Bool.and(U32.is_eq(a, d), U32.is_eq(b, e)), l)
+      +k = K.and.r(Bool.and(U32.is_eq(m, Kn.Bin.no(o)), Bool.and(U32.is_eq(a, d), U32.is_eq(b, e))), Bool.and(Kn.Equals(as, ks), Kn.Equals(bs, js)), q)
+      Inl{K.some.inj(U32, r, U32.add(Kn.Sum(zs, ss), w), Equal.trans(Mu(), Some{r}, Me.Bin.eval(o, x, y), Some{U32.add(Kn.Sum(zs, ss), w)}, Equal.sym(Mu(), Me.Bin.eval(o, x, y), Some{r}, v),
+        (%Equal.sym(U32, x, U32.add(Kn.Sum(ks, ss), d), p) : {Me.Bin.eval(o, _, y) == Some{U32.add(Kn.Sum(zs, ss), w)} : Mu()};
+          %Equal.sym(U32, y, U32.add(Kn.Sum(js, ss), e), p2) : {Me.Bin.eval(o, U32.add(Kn.Sum(ks, ss), d), _) == Some{U32.add(Kn.Sum(zs, ss), w)} : Mu()};
+          %equals(as, ks, K.and.l(Kn.Equals(as, ks), Kn.Equals(bs, js), k)) : {Me.Bin.eval(o, U32.add(Kn.Sum(_, ss), d), U32.add(Kn.Sum(js, ss), e)) == Some{U32.add(Kn.Sum(zs, ss), w)} : Mu()};
+          %equals(bs, js, K.and.r(Kn.Equals(as, ks), Kn.Equals(bs, js), k)) : {Me.Bin.eval(o, U32.add(Kn.Sum(as, ss), d), U32.add(Kn.Sum(_, ss), e)) == Some{U32.add(Kn.Sum(zs, ss), w)} : Mu()};
+          %Q.eq.of(a, d, K.and.l(U32.is_eq(a, d), U32.is_eq(b, e), l2)) : {Me.Bin.eval(o, U32.add(Kn.Sum(as, ss), _), U32.add(Kn.Sum(bs, ss), e)) == Some{U32.add(Kn.Sum(zs, ss), w)} : Mu()};
+          %Q.eq.of(b, e, K.and.r(U32.is_eq(a, d), U32.is_eq(b, e), l2)) : {Me.Bin.eval(o, U32.add(Kn.Sum(as, ss), a), U32.add(Kn.Sum(bs, ss), _)) == Some{U32.add(Kn.Sum(zs, ss), w)} : Mu()};
+          %bin.of(o) : {Me.Bin.eval(_, U32.add(Kn.Sum(as, ss), a), U32.add(Kn.Sum(bs, ss), b)) == Some{U32.add(Kn.Sum(zs, ss), w)} : Mu()};
+          %Q.eq.of(m, Kn.Bin.no(o), K.and.l(U32.is_eq(m, Kn.Bin.no(o)), Bool.and(U32.is_eq(a, d), U32.is_eq(b, e)), l)) : {Me.Bin.eval(Kn.Bin.of(_), U32.add(Kn.Sum(as, ss), a), U32.add(Kn.Sum(bs, ss), b)) == Some{U32.add(Kn.Sum(zs, ss), w)} : Mu()};
+          u)))}
+    case False{}:
+      h
+
+def rule.at(rs: List<&2, Kn.Rule>, +o: Sh.Bin, +ks: Us(), +d: U32, +js: Us(), +e: U32, +x: U32, +y: U32, +r: U32, +ss: Us(), +p: {x == U32.add(Kn.Sum(ks, ss), d) : U32}, +p2: {y == U32.add(Kn.Sum(js, ss), e) : U32}, +v: {Me.Bin.eval(o, x, y) == Some{r} : Mu()}, h: Kn.Rules.hold(rs, ss)) ->
+  Kn.Is(Kn.Rules.at(rs, Kn.Bin.no(o), ks, d, js, e), r, ss):
+  match rs h:
+    case Nil{} _:
+      Unit{}
+    case Con{Kn.Rule{+m, +as, +a, +bs, +b, +zs, +w}, +rest} Tuple{+u, more}:
+      rule.if(Bool.and(Bool.and(U32.is_eq(m, Kn.Bin.no(o)), Bool.and(U32.is_eq(a, d), U32.is_eq(b, e))), Bool.and(Kn.Equals(as, ks), Kn.Equals(bs, js))), m, o, as, a, bs, b, zs, w, ks, d, js, e, Kn.Rules.at(rest, Kn.Bin.no(o), ks, d, js, e), x, y, r, ss, {==}, p, p2, v, u,
+        rule.at(rest, o, ks, d, js, e, x, y, r, ss, p, p2, v, more))
+
+def one(+x: U32, +d: U32, +s: U32, h: Kn.Has([d], x, s)) -> {x == U32.add(s, d) : U32}:
+  match h:
+    case Inl{e}:
+      e
+    case Inr{n}:
+      Empty.absurd({x == U32.add(s, d) : U32}, n)
+
+def rule(a: Kn.Fact, b: Kn.Fact, +rs: List<&2, Kn.Rule>, +o: Sh.Bin, +x: U32, +y: U32, +r: U32, +ss: Us(), h: Kn.Is(a, x, ss), g: Kn.Is(b, y, ss), +v: {Me.Bin.eval(o, x, y) == Some{r} : Mu()}, w: Kn.Rules.hold(rs, ss)) -> Kn.Is(Kn.Rules.find(rs, Kn.Bin.no(o), a, b), r, ss):
+  match a b:
+    case Kn.Fact.none{} _:
+      Unit{}
+    case Kn.Fact.one{_, Nil{}} _:
+      Unit{}
+    case Kn.Fact.one{_, Con{_, Con{_, _}}} _:
+      Unit{}
+    case Kn.Fact.one{_, Con{_, Nil{}}} Kn.Fact.none{}:
+      Unit{}
+    case Kn.Fact.one{_, Con{_, Nil{}}} Kn.Fact.one{_, Nil{}}:
+      Unit{}
+    case Kn.Fact.one{_, Con{_, Nil{}}} Kn.Fact.one{_, Con{_, Con{_, _}}}:
+      Unit{}
+    case Kn.Fact.one{+ks, Con{+d, Nil{}}} Kn.Fact.one{+js, Con{+e, Nil{}}}:
+      rule.at(rs, o, ks, d, js, e, x, y, r, ss, one(x, d, Kn.Sum(ks, ss), h), one(y, e, Kn.Sum(js, ss), g), v, w)
+
+def first(f: Kn.Fact, +g: Kn.Fact, +r: U32, +ss: Us(), h: Kn.Is(f, r, ss), k: Kn.Is(g, r, ss)) -> Kn.Is(Kn.Fact.first(f, g), r, ss):
+  match f:
+    case Kn.Fact.none{}:
+      k
+    case Kn.Fact.one{_, _}:
+      h
+
+def side(sd: Kn.Side, +o: Sh.Bin, +a: Kn.Fact, +b: Kn.Fact, +x: U32, +y: U32, +r: U32, +ss: Us(), +h: Kn.Is(a, x, ss), +g: Kn.Is(b, y, ss), +v: {Me.Bin.eval(o, x, y) == Some{r} : Mu()}, w: Kn.Side.holds(sd, ss)) -> Kn.Is(Kn.Op.side(o, a, b, sd), r, ss):
+  match sd w:
+    case Kn.Side{+nz, +rs} Tuple{_, z}:
+      first(Kn.Rules.find(rs, Kn.Bin.no(o), a, b), Kn.Op.known(o, a, b), r, ss, rule(a, b, rs, o, x, y, r, ss, h, g, v, z), bin(o, a, b, x, y, r, ss, h, g, v))
+
+def side.nz(sd: Kn.Side, +ss: Us(), w: Kn.Side.holds(sd, ss)) -> Kn.Not.zero(Kn.Side.nz(sd), ss):
+  match sd w:
+    case Kn.Side{_, _} Tuple{z, _}:
+      z
+
 # Tests
 # -----
 
