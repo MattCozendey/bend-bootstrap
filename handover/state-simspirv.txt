@@ -230,6 +230,10 @@ WAY.ENTERS (Decide.law), mine; lanesboard has nothing of it. On wip/lanesboard 6
     lanes_enter_first          1546   first: a lane whose piece was a note has it as its memory; the notes lose the piece, the cells get a lane. lanes_enter_first_real 1624: the lemma used on a real state
     lanes_enter_counted        1992   Top gives Room.now(m, s, 1) as soon as the two words that count are numbers (Counted of Enter.top.law asks a small number, which a new piece has not)
     lanes_enter_memory         1670   made and new: the run of Begin with the memory after it, for both cases, as Enter.law asks. split: a piece that is one of the notes is between the others
+    lanes_enter_numbers         800   the lane reads p, k and c from one word (Pieces.word): Lo is the first byte of Piece.spot(l, p, c), Piece its pages, and its end is theirs. Asks p < 65536, k < 256, c < 4
+    lanes_enter_begins         1873   made and new: Begin and the memory after it from the size of the slice, the bound of the pages, the links 86 and 47, and the registers (Cc.Idle, Fc.Blank). lanes_enter_begins_real 1869: `new` used on a real state
+                                      WHAT made AND new STILL ASK OF THE STATE: k <= 63; Fc.Blank of a lane whose piece is not made; the two words that count are numbers. All three sent to lanescells, not in 4864bf752.
+                                      For made also old < end (strict): the state has only old <= end. It counts only when the memory has exactly 65536 pages less 8 behind this piece; not asked yet
     lanes_enter_quiet           763   Enter writes neither the word 9 nor the word 10 of the record: Quiet of lanes_enter_pass, from the places (note.front of lanes_areas) and the word before
     lanes_enter_drops          2294   the offer was dropped before the lane takes it (decided: no clause on the words 9 and 10, but a case of its own). pass: the whole pass of stage 9 on the slice: after Enter 17 is 5, Fail 1, Run 0,
                                       and no other word changes. stopped: the loop ends there. seen: from what Enter.law gives. lanes_enter_drops_real 778: the words on a real state

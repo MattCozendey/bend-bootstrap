@@ -477,6 +477,7 @@ import ./Targets/Spirv/Build/proofs/lanes_takes_on.bend as LanesTakesOn
 import ./Targets/Spirv/Build/proofs/lanes_enter_again_real.bend as LanesEnterAgainReal
 import ./Targets/Spirv/Build/proofs/lanes_enter_first_real.bend as LanesEnterFirstReal
 import ./Targets/Spirv/Build/proofs/lanes_enter_drops_real.bend as LanesEnterDropsReal
+import ./Targets/Spirv/Build/proofs/lanes_enter_begins_real.bend as LanesEnterBeginsReal
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
