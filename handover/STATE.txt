@@ -1,0 +1,33 @@
+STATE OF wip/workroom (track: the link for lanes, and the marked turns of the collector). For someone who knows nothing. Longer: handover/state-workroom.txt
+
+GOAL
+1. The one link (src/Targets/Spirv/Link/proofs): the SPIR-V code of a program does what Native does, also for a lane without a host (valid, session, ins, ins_step, ins_hop, ins_walk, ins_turns, ruled_*).
+2. Marked turns: in Rt.scan and Rt.slide a lane does many steps of the loop in one turn (N.Bulk of Build/proofs/lanes_now.bend). turnsend's Turns.law (Build/proofs/lanes_turns.bend) needs: each piece of such turns can be
+   ended in bulk, and there the state of the link (Ic.StateInv of Link/proofs/contracts.bend, H.SI in ins_hop.bend) holds with the words that Native has.
+DONE
+- The link: f3f7823c6 = 6f51692f7 (linkgo's join) + lanes_scans. BUILDS whole (402 MB); the whole book was NOT judged. Its parts: 13218 found, 0 refused (linkgo).
+- Build/proofs/lanes_scans.bend, 2746 found, 0 refused on the link; 2759, 0 refused on the common base 2415c22c4. On the slice of a lane alone, for Rt.scan:
+  turn (a marked turn does a part of the scan, or ends it), goes (there always is a next one), host (an end of a dispatch between two of them changes nothing), LAW piece (from any place the lane can go on in bulk to the end),
+  LAW inside (after each act the status is 0 and no Safe word changes).
+- Machine/proofs/puts.bend, 393 found, 0 refused (not in src/main.bend yet): a code that puts nothing into a buffer leaves it as it is; no code changes the size of a buffer; Scan.bulk and Slide.bulk do not write the buffers 2 and 3.
+OPEN
+- The same for Rt.scan on Ic.StateInv, for any callers cs. Mine. turnsend waits for it.
+- The same for Rt.slide. Mine. Machine/proofs/marked_slide.bend and Link/proofs/slide_spec.bend have one turn of it.
+- lanes_turns.bend is not imported in src/main.bend of the link: with lanes_track.bend it needs the newer lanes_now.bend (N.Since, N.Enters) and lanes_walk_more.bend (317793989). codec joins these; import it again there.
+NEXT
+1. Link/proofs/turn_next.bend, `Next`: add {Mm.Buffers.at(m2, 2) == Mm.Buffers.at(m, 2)}. In next.row, `does` is the run of Gr.Scan.bulk(): Puts.keeps gives it. Then fit the patterns on Tn.Nexts in lanes_scans.bend (turn.else, turn.way, goes.next).
+2. New file Link/proofs/scan_state.bend (it must not import ins.bend: ins.bend shall use it). From Ic.StateInv(n, top, two, words of s, gs with the register top = adr(up of s), pg, max, [adr(x of s)], cs, bank, v, most) and lanes_scans At, over
+   one N.Bulk, to the same for s2, or for e at Over. Only the cells, the words 24 (top) and the local 0 are new; for each other word use turn.else of lanes_scans again (it is a function: call it anew for each word).
+   Needed: the word 1 of Native's memory (the arrays) stays in S.Pass.steps and Kept.pass, since lo and base are over 1; and Fit of lanes_scans from Fr.Fp (Link/proofs/frames.bend).
+   The words 1 and 5 of control: a marked turn keeps them; N.Break.puts says nothing of them, so over a host act they are a premise.
+3. The same two files for Rt.slide.
+TRAPS
+- "A plain run of the loop with the same buffers at the end" is FALSE: the plain run writes its frame from the local 1 on and the frames above it.
+- 6f51692f7 alone does not build whole. f6a399dc2 neither. Do not take lanes_walk_more.bend into the link: its new version does not fit the lanes_now.bend there.
+- tools/compile.ts goes by the name of the output: only NAME.bendtt is a book. Another ending gives a small module and no error.
+- ins_hop, ins_walk, ins_turns and ruled_* are written by handover/tools/ins_hop/{gen,walk,turns}.py and handover/tools/ruled/gen.py: after a change of ins.bend or its parts run them in this order, do not edit the files.
+- lanes_make.bend and its parts do not fit, and src/main.bend does not reach them. In Bend `where` is a keyword; a match takes the parameters in their order; a function cannot be used twice.
+HOW (from the root of the repo; the folder bend must be the submodule)
+- One file: T=900 bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/lanes_scans 8     -> "N found, 0 refused, 0 unknown". No such line is not a pass.
+- Before: bun tools/bend-synth/preflight.ts FILE.bend
+- Whole: UNCHECKED=1 bun tools/compile.ts src/main.bend .cache/ask/whole.bendtt     (7 minutes, 4 GB)
