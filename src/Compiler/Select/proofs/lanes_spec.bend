@@ -183,9 +183,9 @@ def Goes(+bs: List<&2, Fl.Block>, +i: Nat, +c: Ss.Call, +d: Ss.Call, +fs: Frames
 
 # the call b is still at work after n steps, and its next step makes the call d. Whatever frames wait below it
 def Makes(+bs: List<&2, Fl.Block>, +b: Nc.Beside, +d: Ss.Call) -> Type:
-  Sigma<Nat, n => (@+f: Fl.Frame -> @+fs: Frames() ->
-    (Nc.Stage.holds(Nc.Stage.more{}, bs, Con{f, fs}, Fl.State.run(n, bs, Nc.Beside.start(b, Nc.Beside.values(b), Con{f, fs}))) &
-      {Fl.State.run(1n+n, bs, Nc.Beside.start(b, Nc.Beside.values(b), Con{f, fs})) == Ss.Call.step(bs, Call.over(d, Con{f, fs})) : Fl.Step}))>
+  Sigma<Nat, n =>
+    ((@+f: Fl.Frame -> @+fs: Frames() -> Nc.Stage.holds(Nc.Stage.more{}, bs, Con{f, fs}, Fl.State.run(n, bs, Nc.Beside.start(b, Nc.Beside.values(b), Con{f, fs})))) &
+      (@+f: Fl.Frame -> @+fs: Frames() -> {Fl.State.run(1n+n, bs, Nc.Beside.start(b, Nc.Beside.values(b), Con{f, fs})) == Ss.Call.step(bs, Call.over(d, Con{f, fs})) : Fl.Step}))>
 
 # NO ARRAY WORD CROSSES: the word w that is taken holds the value y in cells ps, and none of its words is one of a flat array
 def Crosses(a: At, +y: Fl.Val) -> Data:
@@ -309,7 +309,7 @@ law lanes_give_the_answer_of_one_lane:
   for +a: At
   for +c: Ss.Call
   for +v: Fl.Val
-  for +runs: Trace.is(Has, bs, ns, t, a, c, Nil{})
+  for runs: Trace.is(Has, bs, ns, t, a, c, Nil{})
   for ends: {Trace.call(t, c) == Ss.Call.done{v} : Ss.Call}
   At.is(Has, Trace.at(t, a), Ss.Call.done{v}) &
     Either<Wrong(bs, c), Sigma<Nat, n => {Fl.State.run(n, bs, Ss.Call.step(bs, c)) == Fl.Step.done{v} : Fl.Step}>>
