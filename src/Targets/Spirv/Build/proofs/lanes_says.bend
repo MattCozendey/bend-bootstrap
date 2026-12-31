@@ -11,7 +11,7 @@ import ./lanes_follow.bend as Fo
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/may_memory.bend as Mo
-import ../../Machine/proofs/may_answer.bend as An
+import ../../Machine/proofs/may_loose.bend as Ls
 import ../../Shader/proofs/meaning.bend as Me
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../../Machine/proofs/host/rule.bend as Ru
@@ -66,7 +66,7 @@ def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Bu
 # What holds at each step of the way
 # ----------------------------------
 #
-#   touches     a turn touches in the memory only what q allows, and in control only what a turn of the first module may (../../Machine/proofs/may_answer.bend)
+#   touches     a turn touches in the memory only what q allows, and in control only what a turn of the first module may (../../Machine/proofs/may_loose.bend)
 #   places      the places ps have the same words in the memory after the step. A word that the memory has not got yet may come with new pages
 #   status      after a turn the machine asks nothing (0), or for pages (4) of the memory or of the flat arrays, and its frame is not 0. A turn that ends the run may leave the status of this end
 #   asked       behind the steps that the lane has made, the host puts something only when the machine asks: with no question open the next step is a turn
@@ -117,7 +117,7 @@ def Step.says(a: Tr.Act, +old: Bool, +mark: Bool, +more: Bool, +q: Ck.Rule, +two
   match a:
     case Tr.Act.turn{}:
       Gc.And(Status(d1, u, more),
-        Hp.Ex(Tr.Vs(), vs => Gc.And(Tr.From(two, vs, d), Gc.And({An.Touches.may(Gr.U(two), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)) == True{} : Bool}, Mo.Yes(Mo.Touches.may(q, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)))))))
+        Hp.Ex(Tr.Vs(), vs => Gc.And(Tr.From(two, vs, d), Gc.And({Ls.Touches.may(Gr.U(two), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)) == True{} : Bool}, Mo.Yes(Mo.Touches.may(q, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)))))))
     case Tr.Act.bulk{_, _}:
       Bool.pick(Data, old || mark, Unit, Empty)
     case Tr.Act.host{_}:
