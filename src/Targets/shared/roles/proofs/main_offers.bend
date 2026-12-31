@@ -272,3 +272,56 @@ def runs(+x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +cs: Cuts(), +q: Fs.
     (%er : {Sa.Rows.mines(_) == Sa.Rows.mines(rs) : List<&2, Th.Mine>}; Equal.trans(List<&2, Th.Mine>, Sa.Rows.mines(Rc.Rows.push(js, rs0)), Sa.Rows.mines(rs0), Sa.Rows.mines(rs), Nc.push.mines(js, rs0), em)),
     (%call.on(d0, Sa.Rows.role(b, rs0), Sa.Rows.role(b, rs0), Sa.Rows.role(b, rs2), erole, ends) : Sa.Call.at(x, _, Ss.Go.jump{Ss.Call.fn(dr)}, xs, h); call),
     si, Ck.talks.more(t, p, 1n+k, Nc.runs.talks(x, gs, b, s, cs, q, run, p, n0, rs, t, o0, ws0, h0, w)))
+
+# From the end of the code
+# ------------------------
+
+# what the main and the program have. cs0: the cuts whose frames can wait in this block
+def Known(~limits: Cfg.Limits, +names: B.Names, +x: Ss.Fix, +b: Nat, +s: Sl.Slots, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fb: List<&2, B.Func>, +cs0: Cuts()) -> Data:
+  Gc.And(Gc.And(Je.Ok(Fs.Prog{st, ps}), Gc.And(Rc.Has(Js.New(~limits, Fs.Prog{st, ps}), Ss.Fix.bs(x)), Sc.Fits(Si.Count(x), s))),
+    Gc.And(Gc.And({names == Ns.Names.of(Nm.Prog.names(Fs.Prog{st, ps}), fb) : B.Names}, C.Cuts.named(Cu.Parts.cuts(ps, 0n, Cu.End.value{}), Nm.Prog.names(Fs.Prog{st, ps}), fb)), Sh.Mid(cs0, Cu.Parts.cuts(ps, 0n, Cu.End.value{}))))
+
+def all.own(+st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +ok: Je.Ok(Fs.Prog{st, ps})) -> Cp.All.own(Cu.Parts.cuts(ps, 0n, Cu.End.value{})):
+  Cp.parts.own(ps, 0n, Cu.End.value{}, Jb.ok.parts(st, ps, Fs.Prog.blocks(Fs.Prog{st, ps}), ok))
+
+def not.own(+st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +ok: Je.Ok(Fs.Prog{st, ps}), +ns: Nm.Names, +j: Nat, w: Ma.Waiter, h: Waits(Cu.Parts.cuts(ps, 0n, Cu.End.value{}), ns, Nt.Fn.rt{j}, w)) -> Empty:
+  match w h:
+    case Ma.Waiter{_, +x, +m, +g} Tuple{+n, Tuple{+y, Tuple{+l, Tuple{+c, Tuple{+i, _}}}}}:
+      K.ff(Empty, own.in(Cu.Parts.cuts(ps, 0n, Cu.End.value{}), Nt.Fn.rt{j}, n, m, Fl.Block{g, y, l, c}, all.own(st, ps, ok), i))
+
+def no.join(+st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +ok: Je.Ok(Fs.Prog{st, ps}), +cs0: Cuts(), +ns: Nm.Names, +j: Nat, +w: Ma.Waiter, +m: Sh.Mid(cs0, Cu.Parts.cuts(ps, 0n, Cu.End.value{})), h: {Ma.Waits.find(Ma.Cuts.waits(cs0, ns), Nt.Fn.rt{j}) == Some{w} : Maybe<&2, Ma.Waiter>}) -> Empty:
+  not.own(st, ps, ok, ns, j, w, waits.mid(cs0, Cu.Parts.cuts(ps, 0n, Cu.End.value{}), ns, Nt.Fn.rt{j}, w, m, waits(cs0, ns, Nt.Fn.rt{j}, w, h)))
+
+# the frame f is a place, its waiter comes from a cut, and the offer is right
+def put(+names: B.Names, +x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +w0: Bytes(), +i: Bytes(), +us: List<&2, Bytes()>, +p: Sa.Place, +n0: Sa.Now, +rs: Nc.Rows(), +t: Ro.Talk, +n: Nat, +m: Nat, +e: Nt.Res, +k: Nat, +d: Ss.Call, +f: Nt.Fn, +vs: Fl.Val, +rest: Nc.Rows(), +path: Pa.Path,
+  +f2: Nt.Fn, +nm: Word(32n), +mk: Word(32n), +g: Nt.Fn, +xs: Nc.Wds(), +h: Ss.Here, +fu: Rd.Fuel(n, 1n, m), +ends: Ends(d), +few: Gc.Lt(List.length(&2, Nt.Wd, xs), Ma.Args.most()), +fn: {B.Names.fn(names, U32{nm}) == Some{f} : Maybe<&2, Nt.Fn>},
+  +er: {e == Gc.Fn.run(m, Nt.Fn.rt{Ma.Code.offer(b, List.length(&2, Nt.Wd, xs), Size(b, Fs.Prog{st, ps}))}, List.append(&2, Nt.Wd, xs, Kx.Extra(List.length(&2, Nt.Wd, xs), Ss.Call.fn(d), Ma.Waiter{f2, U32{nm}, U32{mk}, g})), Ss.Here.state(h), gs) : Nt.Res},
+  +rn: Sa.Main.runs(Sa.Role{x, gs, b, s, Cu.Parts.cuts(ps, 0n, Cu.End.value{}), Fs.Prog{st, ps}}, Ro.Run{Fs.Prog{st, ps}, w0, i, us}, Pu.Place.more(p, 1n+k), Sa.Now.call{d}, Con{Sa.Row{Fl.Frame{f, vs}, None{}}, rest}, t, Ss.Go.jump{Ss.Call.fn(d)}, xs, h), mr: Th.Mines.right(Ro.Run{Fs.Prog{st, ps}, w0, i, us}, Sa.Rows.mines(rest)),
+  o: Oh.Offered(Fs.Prog{st, ps}, w0, i, us, f, g, vs, U32{mk}, path)) -> Sp.Main.offers(names, Sa.Role{x, gs, b, s, Cu.Parts.cuts(ps, 0n, Cu.End.value{}), Fs.Prog{st, ps}}, Ro.Run{Fs.Prog{st, ps}, w0, i, us}, t, Sp.Runs.far(p, n0, rs), 1n, n, e):
+  (+at, (+j, +hf)) = o
+  made(names, x, gs, b, s, Cu.Parts.cuts(ps, 0n, Cu.End.value{}), Fs.Prog{st, ps}, w0, i, us, p, n0, rs, t, n, m, e, k, d, f, vs, rest, path, j, f2, nm, mk, g, xs, h, fu, ends, few, fn, at, hf, er, rn, mr)
+
+def placed(+names: B.Names, +x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +ok: Je.Ok(Fs.Prog{st, ps}), +w0: Bytes(), +i: Bytes(), +us: List<&2, Bytes()>, all: Nh.All(Fs.Prog.blocks(Fs.Prog{st, ps}), i, us), +p: Sa.Place, +n0: Sa.Now, +rs: Nc.Rows(), +t: Ro.Talk, +n: Nat, +m: Nat, +e: Nt.Res, +k: Nat, +d: Ss.Call,
+  +f: Nt.Fn, +vs: Fl.Val, +rest: Nc.Rows(), +f2: Nt.Fn, +nm: Word(32n), +mk: Word(32n), +g: Nt.Fn, +n1: Nat, +y: Fl.Way, +l: Nat, +c: Fl.Code, +inn: Cr.Is.in(Cu.Parts.cuts(ps, 0n, Cu.End.value{}), Cu.Cut{f, n1, U32{mk}, Fl.Block{g, y, l, c}}), +fn: {B.Names.fn(names, U32{nm}) == Some{f} : Maybe<&2, Nt.Fn>},
+  place: Pu.Is.place(Ro.Run{Fs.Prog{st, ps}, w0, i, us}, Fl.Frame{f, vs}), +xs: Nc.Wds(), +h: Ss.Here, +fu: Rd.Fuel(n, 1n, m), +ends: Ends(d), +few: Gc.Lt(List.length(&2, Nt.Wd, xs), Ma.Args.most()),
+  +er: {e == Gc.Fn.run(m, Nt.Fn.rt{Ma.Code.offer(b, List.length(&2, Nt.Wd, xs), Size(b, Fs.Prog{st, ps}))}, List.append(&2, Nt.Wd, xs, Kx.Extra(List.length(&2, Nt.Wd, xs), Ss.Call.fn(d), Ma.Waiter{f2, U32{nm}, U32{mk}, g})), Ss.Here.state(h), gs) : Nt.Res},
+  +rn: Sa.Main.runs(Sa.Role{x, gs, b, s, Cu.Parts.cuts(ps, 0n, Cu.End.value{}), Fs.Prog{st, ps}}, Ro.Run{Fs.Prog{st, ps}, w0, i, us}, Pu.Place.more(p, 1n+k), Sa.Now.call{d}, Con{Sa.Row{Fl.Frame{f, vs}, None{}}, rest}, t, Ss.Go.jump{Ss.Call.fn(d)}, xs, h), mr: Th.Mines.right(Ro.Run{Fs.Prog{st, ps}, w0, i, us}, Sa.Rows.mines(rest))) ->
+  Sp.Main.offers(names, Sa.Role{x, gs, b, s, Cu.Parts.cuts(ps, 0n, Cu.End.value{}), Fs.Prog{st, ps}}, Ro.Run{Fs.Prog{st, ps}, w0, i, us}, t, Sp.Runs.far(p, n0, rs), 1n, n, e):
+  (+path, +pl) = place
+  put(names, x, gs, b, s, st, ps, w0, i, us, p, n0, rs, t, n, m, e, k, d, f, vs, rest, path, f2, nm, mk, g, xs, h, fu, ends, few, fn, er, rn, mr, Oh.held(Fs.Prog{st, ps}, ok, w0, i, us, f, g, vs, n1, U32{mk}, y, l, c, path, inn, pl, all))
+
+def right(+names: B.Names, +x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +ok: Je.Ok(Fs.Prog{st, ps}), +fb: List<&2, B.Func>, +en: {names == Ns.Names.of(Nm.Prog.names(Fs.Prog{st, ps}), fb) : B.Names}, +nd: C.Cuts.named(Cu.Parts.cuts(ps, 0n, Cu.End.value{}), Nm.Prog.names(Fs.Prog{st, ps}), fb),
+  +w0: Bytes(), +i: Bytes(), +us: List<&2, Bytes()>, all: Nh.All(Fs.Prog.blocks(Fs.Prog{st, ps}), i, us), +p: Sa.Place, +n0: Sa.Now, +rs: Nc.Rows(), +t: Ro.Talk, +n: Nat, +m: Nat, +e: Nt.Res, +k: Nat, +d: Ss.Call, +f: Nt.Fn, +vs: Fl.Val, +rest: Nc.Rows(), w: Ma.Waiter, +wt: Waits(Cu.Parts.cuts(ps, 0n, Cu.End.value{}), Nm.Prog.names(Fs.Prog{st, ps}), f, w),
+  place: {Pu.Fn.is_own(f) == True{} : Bool} -> Pu.Is.place(Ro.Run{Fs.Prog{st, ps}, w0, i, us}, Fl.Frame{f, vs}), +xs: Nc.Wds(), +h: Ss.Here, +fu: Rd.Fuel(n, 1n, m), +ends: Ends(d), +few: Gc.Lt(List.length(&2, Nt.Wd, xs), Ma.Args.most()),
+  +er: {e == Gc.Fn.run(m, Nt.Fn.rt{Ma.Code.offer(b, List.length(&2, Nt.Wd, xs), Size(b, Fs.Prog{st, ps}))}, List.append(&2, Nt.Wd, xs, Kx.Extra(List.length(&2, Nt.Wd, xs), Ss.Call.fn(d), w)), Ss.Here.state(h), gs) : Nt.Res},
+  +rn: Sa.Main.runs(Sa.Role{x, gs, b, s, Cu.Parts.cuts(ps, 0n, Cu.End.value{}), Fs.Prog{st, ps}}, Ro.Run{Fs.Prog{st, ps}, w0, i, us}, Pu.Place.more(p, 1n+k), Sa.Now.call{d}, Con{Sa.Row{Fl.Frame{f, vs}, None{}}, rest}, t, Ss.Go.jump{Ss.Call.fn(d)}, xs, h), mr: Th.Mines.right(Ro.Run{Fs.Prog{st, ps}, w0, i, us}, Sa.Rows.mines(rest))) ->
+  Sp.Main.offers(names, Sa.Role{x, gs, b, s, Cu.Parts.cuts(ps, 0n, Cu.End.value{}), Fs.Prog{st, ps}}, Ro.Run{Fs.Prog{st, ps}, w0, i, us}, t, Sp.Runs.far(p, n0, rs), 1n, n, e):
+  match w wt:
+    case Ma.Waiter{+f2, U32{+nm}, U32{+mk}, +g} Tuple{+n1, Tuple{+y, Tuple{+l, Tuple{+c, Tuple{+inn, +ex}}}}}:
+      +cs = Cu.Parts.cuts(ps, 0n, Cu.End.value{})
+      +ns = Nm.Prog.names(Fs.Prog{st, ps})
+      +blk = {Fl.Block{g, y, l, c} : Fl.Block}
+      +own = {own.in(cs, f, n1, U32{mk}, blk, all.own(st, ps, ok), inn) : Cp.T(Pu.Fn.is_own(f))}
+      +fn = {Equal.trans(Maybe<&2, Nt.Fn>, B.Names.fn(names, U32{nm}), B.Funcs.find(fb, U32{nm}), Some{f}, (%Equal.sym(B.Names, names, Ns.Names.of(ns, fb), en) : {B.Names.fn(_, U32{nm}) == B.Funcs.find(fb, U32{nm}) : Maybe<&2, Nt.Fn>}; names.fn(ns, fb, U32{nm})),
+        (%Equal.sym(U32, U32{nm}, Nm.Names.frame(ns, f), ex) : {B.Funcs.find(fb, _) == Some{f} : Maybe<&2, Nt.Fn>}; named.in(cs, ns, fb, f, n1, U32{mk}, blk, nd, inn))) : {B.Names.fn(names, U32{nm}) == Some{f} : Maybe<&2, Nt.Fn>}}
+      placed(names, x, gs, b, s, st, ps, ok, w0, i, us, all, p, n0, rs, t, n, m, e, k, d, f, vs, rest, f2, nm, mk, g, n1, y, l, c, inn, fn, place(own), xs, h, fu, ends, few, er, rn, mr)
