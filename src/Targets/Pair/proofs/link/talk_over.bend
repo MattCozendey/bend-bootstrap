@@ -37,17 +37,25 @@ import ./talk_steps.bend as Ts
 def So(b: Bool) -> Data:
   {b == True{} : Bool}
 
+# the sides stay
+def side.turn(-b: Bool, +l: L.Link, +m: L.Link, -cut: L.Us(), -done: L.Us(), +w: L.Who, t: Tc.Turns(b, l, m, cut, done)) -> {Tc.calm.side(L.Link.side(m, w)) == Tc.calm.side(L.Link.side(l, w)) : Tc.CalmSide}:
+  match t:
+    case Tuple{e, _}:
+      %En.side.calm(m, w) : {_ == Tc.calm.side(L.Link.side(l, w)) : Tc.CalmSide}
+      %En.side.calm(l, w) : {En.calm.at(Tc.calm(m), w) == _ : Tc.CalmSide}
+      Equal.cong(Tc.Calm, Tc.CalmSide, z => En.calm.at(z, w), Tc.calm(m), Tc.calm(l), e)
+
 type Over is Data:
-  Over{d: I.Items(), l: L.Link, m: L.Link, g: I.Ranks(), x: I.X, y: I.X, cut: L.Us(), c: U32, n: U32, w: L.Who, r: Maybe<&2, U32>, v: L.Who}
+  Over{b0: Bool, d: I.Items(), l: L.Link, m: L.Link, g: I.Ranks(), x: I.X, y: I.X, cut: L.Us(), c: U32, n: U32, w: L.Who, r: Maybe<&2, U32>, v: L.Who}
 
 def over.know(q: Over) -> Data:
   match q:
-    case Over{d, l, m, g, x, y, +cut, c, n, w, r, v}:
-      K.P2(Se.Fine(l, d, g, x), K.P2(Se.Fine(m, d, g, y), K.P2(Se.Parts(l, cut, c), K.P2({Tc.has(l, c) == Some{Tc.Has{n, w, r}} : Maybe<&2, Tc.Has>}, K.P2(Tc.Turn(l, m, cut, [c]), {L.Who.is_same(w, v) == False{} : Bool})))))
+    case Over{+b0, d, l, m, g, x, y, +cut, c, n, w, r, v}:
+      K.P2(Se.Fine(l, d, g, x), K.P2(Se.Fine(m, d, g, y), K.P2(Se.Parts(l, cut, c), K.P2({Tc.has(l, c) == Some{Tc.Has{n, w, r}} : Maybe<&2, Tc.Has>}, K.P2(Tc.Turns(b0, l, m, cut, [c]), {L.Who.is_same(w, v) == False{} : Bool})))))
 
 def over.goal(q: Over, +k: U32) -> Data:
   match q:
-    case Over{d, l, m, _, _, _, _, _, _, _, _, v}:
+    case Over{_, d, l, m, _, _, _, _, _, _, _, _, v}:
       Ta.Same.at(d, l, m, v, k)
 
 def who(m: Maybe<&2, Tc.Has>, w: L.Who) -> Bool:
@@ -146,23 +154,23 @@ def out.none(+d: I.Items(), +l: L.Link, +g: I.Ranks(), +x: I.X, +hl: Se.Fine(l, 
     (%Equal.sym(Maybe<&2, Tc.Has>, Tc.has(l, c), Some{Tc.Has{n, w, r}}, hc) : {I.by(Tc.Has, Ro.Open, _, z => Se.see.out(d, l, z)) == None{} : Maybe<&2, Ro.Open>};
       %Equal.sym(Bool, L.Who.is_same(w, L.Who.out{}), False{}, e) : {Bool.pick(Maybe<&2, Ro.Open>, _, I.opened(Se.see.ticket(l, r), Ro.Item.offer(I.item(d, n))), None{}) == None{} : Maybe<&2, Ro.Open>}; {==}))
 
-def over.role(+d: I.Items(), +l: L.Link, +m: L.Link, +g: I.Ranks(), +x: I.X, +y: I.X, +cut: L.Us(), +c: U32, +n: U32, +w: L.Who, +r: Maybe<&2, U32>, +v: L.Who, +k: U32, +h: over.know(Over{d, l, m, g, x, y, cut, c, n, w, r, v})) -> {Ta.role4(d, m, v, k) == Ta.role4(d, l, v, k) : Ta.Four}:
+def over.role(+b0: Bool, +d: I.Items(), +l: L.Link, +m: L.Link, +g: I.Ranks(), +x: I.X, +y: I.X, +cut: L.Us(), +c: U32, +n: U32, +w: L.Who, +r: Maybe<&2, U32>, +v: L.Who, +k: U32, +h: over.know(Over{b0, d, l, m, g, x, y, cut, c, n, w, r, v})) -> {Ta.role4(d, m, v, k) == Ta.role4(d, l, v, k) : Ta.Four}:
   match h:
     case Tuple{+hl, Tuple{+hm, Tuple{+hp, Tuple{+hc, Tuple{+t, +e}}}}}:
-      +s = {En.side.turn(l, m, cut, [c], v, t) : {Tc.calm.side(L.Link.side(m, v)) == Tc.calm.side(L.Link.side(l, v)) : Tc.CalmSide}}
-      +u = {Ov.turn.every(l, m, cut, [c], t) : Se.Turns(l, m, cut, [c])}
+      +s = {side.turn(b0, l, m, cut, [c], v, t) : {Tc.calm.side(L.Link.side(m, v)) == Tc.calm.side(L.Link.side(l, v)) : Tc.CalmSide}}
+      +u = {Se.looks(b0, l, m, cut, [c], t) : Se.Turns(l, m, cut, [c])}
       Ta.four.eq(I.role.got(d, m, v, k), I.role.got(d, l, v, k), I.role.sent(d, m, v, k), I.role.sent(d, l, v, k), I.role.open(d, m, v, k), I.role.open(d, l, v, k), I.role.work(d, m, v, k), I.role.work(d, l, v, k), Ta.got.calm(d, l, m, v, k, s), Ta.sent.calm(d, l, m, v, k, s),
         Equal.trans(Maybe<&2, Ro.Open>, I.role.open(d, m, v, k), Se.cut.at(Ro.Open, Se.tick(l, v, k), l, cut, z => Se.see.open(d, z)), I.role.open(d, l, v, k), Se.role.open.turn(l, m, d, g, x, y, hl, hm, cut, [c], u, v, k),
           Equal.trans(Maybe<&2, Ro.Open>, Se.cut.at(Ro.Open, Se.tick(l, v, k), l, cut, z => Se.see.open(d, z)), Se.by.tick(Ro.Open, Se.tick(l, v, k), l, z => Se.see.open(d, z)), I.role.open(d, l, v, k), cut.none(Se.tick(l, v, k), Ro.Open, l, d, g, x, cut, c, n, w, r, v, k, hl, hp, hc, e, {==}, z => Se.see.open(d, z)),
             Equal.sym(Maybe<&2, Ro.Open>, I.role.open(d, l, v, k), Se.by.tick(Ro.Open, Se.tick(l, v, k), l, z => Se.see.open(d, z)), Se.role.open(l, d, g, x, hl, v, k)))),
         pick.this(Pa.Offer, c, k, I.role.work(d, m, v, k), z => I.role.work(d, l, v, z), work.none(d, l, c, n, w, r, v, hc, e), Se.role.work.turn(l, m, d, cut, [c], u, v, k)))
 
-def over.out(+d: I.Items(), +l: L.Link, +m: L.Link, +g: I.Ranks(), +x: I.X, +y: I.X, +cut: L.Us(), +c: U32, +n: U32, +w: L.Who, +r: Maybe<&2, U32>, +k: U32, +h: over.know(Over{d, l, m, g, x, y, cut, c, n, w, r, L.Who.out{}})) -> {Ta.out4(d, m, k) == Ta.out4(d, l, k) : Ta.Four}:
+def over.out(+b0: Bool, +d: I.Items(), +l: L.Link, +m: L.Link, +g: I.Ranks(), +x: I.X, +y: I.X, +cut: L.Us(), +c: U32, +n: U32, +w: L.Who, +r: Maybe<&2, U32>, +k: U32, +h: over.know(Over{b0, d, l, m, g, x, y, cut, c, n, w, r, L.Who.out{}})) -> {Ta.out4(d, m, k) == Ta.out4(d, l, k) : Ta.Four}:
   match h:
     case Tuple{+hl, Tuple{+hm, Tuple{+hp, Tuple{+hc, Tuple{+t, +e}}}}}:
       +v = {L.Who.out{} : L.Who}
-      +s = {En.side.turn(l, m, cut, [c], v, t) : {Tc.calm.side(L.Link.side(m, v)) == Tc.calm.side(L.Link.side(l, v)) : Tc.CalmSide}}
-      +u = {Ov.turn.every(l, m, cut, [c], t) : Se.Turns(l, m, cut, [c])}
+      +s = {side.turn(b0, l, m, cut, [c], v, t) : {Tc.calm.side(L.Link.side(m, v)) == Tc.calm.side(L.Link.side(l, v)) : Tc.CalmSide}}
+      +u = {Se.looks(b0, l, m, cut, [c], t) : Se.Turns(l, m, cut, [c])}
       Ta.four.eq(I.out.got(d, m, k), I.out.got(d, l, k), I.out.sent(d, m, k), I.out.sent(d, l, k), I.out.open(d, m, k), I.out.open(d, l, k), I.out.work(d, m, k), I.out.work(d, l, k), Ta.sent.calm(d, l, m, v, k, s), Ta.got.calm(d, l, m, v, k, s),
         pick.this(Ro.Open, c, k, I.out.open(d, m, k), z => I.out.open(d, l, z), out.none(d, l, g, x, hl, c, n, w, r, hc, e), Se.out.open.turn(l, m, d, g, x, y, hl, hm, cut, [c], u, k)),
         Equal.trans(Maybe<&2, Pa.Offer>, I.out.work(d, m, k), Se.cut.at(Pa.Offer, Se.tick(l, v, k), l, cut, z => Se.see.offer(d, z)), I.out.work(d, l, k), Se.out.work.turn(l, m, d, g, x, y, hl, hm, cut, [c], u, k),
@@ -171,28 +179,28 @@ def over.out(+d: I.Items(), +l: L.Link, +m: L.Link, +g: I.Ranks(), +x: I.X, +y: 
 
 def over.each(+q: Over, +h: over.know(q), +k: U32) -> over.goal(q, k):
   match q:
-    case Over{+d, +l, +m, +g, +x, +y, +cut, +c, +n, +w, +r, L.Who.one{}}:
-      over.role(d, l, m, g, x, y, cut, c, n, w, r, L.Who.one{}, k, h)
-    case Over{+d, +l, +m, +g, +x, +y, +cut, +c, +n, +w, +r, L.Who.two{}}:
-      over.role(d, l, m, g, x, y, cut, c, n, w, r, L.Who.two{}, k, h)
-    case Over{+d, +l, +m, +g, +x, +y, +cut, +c, +n, +w, +r, L.Who.out{}}:
-      over.out(d, l, m, g, x, y, cut, c, n, w, r, k, h)
+    case Over{+b0, +d, +l, +m, +g, +x, +y, +cut, +c, +n, +w, +r, L.Who.one{}}:
+      over.role(b0, d, l, m, g, x, y, cut, c, n, w, r, L.Who.one{}, k, h)
+    case Over{+b0, +d, +l, +m, +g, +x, +y, +cut, +c, +n, +w, +r, L.Who.two{}}:
+      over.role(b0, d, l, m, g, x, y, cut, c, n, w, r, L.Who.two{}, k, h)
+    case Over{+b0, +d, +l, +m, +g, +x, +y, +cut, +c, +n, +w, +r, L.Who.out{}}:
+      over.out(b0, d, l, m, g, x, y, cut, c, n, w, r, k, h)
 
-def over.if(b: Bool, +d: I.Items(), +l: L.Link, +m: L.Link, +g: I.Ranks(), +x: I.X, +y: I.X, +cut: L.Us(), +c: U32, +n: U32, +w: L.Who, +r: Maybe<&2, U32>, +v: L.Who, +h: K.P2(Se.Fine(l, d, g, x), K.P2(Se.Fine(m, d, g, y), K.P2(Se.Parts(l, cut, c), K.P2({Tc.has(l, c) == Some{Tc.Has{n, w, r}} : Maybe<&2, Tc.Has>}, Tc.Turn(l, m, cut, [c]))))), +e: {L.Who.is_same(w, v) == b : Bool}) -> W.Unless(b, Ev.Every(k => Ta.Same.at(d, l, m, v, k))):
+def over.if(+b0: Bool, b: Bool, +d: I.Items(), +l: L.Link, +m: L.Link, +g: I.Ranks(), +x: I.X, +y: I.X, +cut: L.Us(), +c: U32, +n: U32, +w: L.Who, +r: Maybe<&2, U32>, +v: L.Who, +h: K.P2(Se.Fine(l, d, g, x), K.P2(Se.Fine(m, d, g, y), K.P2(Se.Parts(l, cut, c), K.P2({Tc.has(l, c) == Some{Tc.Has{n, w, r}} : Maybe<&2, Tc.Has>}, Tc.Turns(b0, l, m, cut, [c]))))), +e: {L.Who.is_same(w, v) == b : Bool}) -> W.Unless(b, Ev.Every(k => Ta.Same.at(d, l, m, v, k))):
   match b h:
     case True{} _:
       Unit{}
     case False{} Tuple{+hl, Tuple{+hm, Tuple{+hp, Tuple{+hc, +t}}}}:
-      Ev.in(~Over, ~over.know, ~over.goal, ~over.each, Over{d, l, m, g, x, y, cut, c, n, w, r, v}, Tuple{hl, Tuple{hm, Tuple{hp, Tuple{hc, Tuple{t, e}}}}})
+      Ev.in(~Over, ~over.know, ~over.goal, ~over.each, Over{b0, d, l, m, g, x, y, cut, c, n, w, r, v}, Tuple{hl, Tuple{hm, Tuple{hp, Tuple{hc, Tuple{t, e}}}}})
 
 # LAW: the others see nothing of it
-def others.over(+d: I.Items(), +l: L.Link, +m: L.Link, +g: I.Ranks(), +x: I.X, +y: I.X, +cut: L.Us(), +c: U32, +n: U32, +w: L.Who, +r: Maybe<&2, U32>, +h: K.P2(Se.Fine(l, d, g, x), K.P2(Se.Fine(m, d, g, y), K.P2(Se.Parts(l, cut, c), K.P2({Tc.has(l, c) == Some{Tc.Has{n, w, r}} : Maybe<&2, Tc.Has>}, Tc.Turn(l, m, cut, [c])))))) -> Ta.Others(d, l, m, w):
-  W.Three{over.if(L.Who.is_same(w, L.Who.one{}), d, l, m, g, x, y, cut, c, n, w, r, L.Who.one{}, h, {==}), over.if(L.Who.is_same(w, L.Who.two{}), d, l, m, g, x, y, cut, c, n, w, r, L.Who.two{}, h, {==}), over.if(L.Who.is_same(w, L.Who.out{}), d, l, m, g, x, y, cut, c, n, w, r, L.Who.out{}, h, {==})}
+def others.over(+b0: Bool, +d: I.Items(), +l: L.Link, +m: L.Link, +g: I.Ranks(), +x: I.X, +y: I.X, +cut: L.Us(), +c: U32, +n: U32, +w: L.Who, +r: Maybe<&2, U32>, +h: K.P2(Se.Fine(l, d, g, x), K.P2(Se.Fine(m, d, g, y), K.P2(Se.Parts(l, cut, c), K.P2({Tc.has(l, c) == Some{Tc.Has{n, w, r}} : Maybe<&2, Tc.Has>}, Tc.Turns(b0, l, m, cut, [c])))))) -> Ta.Others(d, l, m, w):
+  W.Three{over.if(b0, L.Who.is_same(w, L.Who.one{}), d, l, m, g, x, y, cut, c, n, w, r, L.Who.one{}, h, {==}), over.if(b0, L.Who.is_same(w, L.Who.two{}), d, l, m, g, x, y, cut, c, n, w, r, L.Who.two{}, h, {==}), over.if(b0, L.Who.is_same(w, L.Who.out{}), d, l, m, g, x, y, cut, c, n, w, r, L.Who.out{}, h, {==})}
 
 # LAW: what the role w sees
-def own.over(+d: I.Items(), +l: L.Link, +m: L.Link, +g: I.Ranks(), +x: I.X, +y: I.X, +cut: L.Us(), +c: U32, +n: U32, +w: L.Who, +r: Maybe<&2, U32>, +k: U32, +hl: Se.Fine(l, d, g, x), +hm: Se.Fine(m, d, g, y), +hp: Se.Parts(l, cut, c), +t: Tc.Turn(l, m, cut, [c])) ->
+def own.over(+b0: Bool, +d: I.Items(), +l: L.Link, +m: L.Link, +g: I.Ranks(), +x: I.X, +y: I.X, +cut: L.Us(), +c: U32, +n: U32, +w: L.Who, +r: Maybe<&2, U32>, +k: U32, +hl: Se.Fine(l, d, g, x), +hm: Se.Fine(m, d, g, y), +hp: Se.Parts(l, cut, c), +t: Tc.Turns(b0, l, m, cut, [c])) ->
   {Ta.role4(d, m, w, k) == Ta.Four{I.role.got(d, l, w, k), I.role.sent(d, l, w, k), Op.left(I.role.open(d, l, w, k), c), Tb.pick(Pa.Offer, I.has([c], k), None{}, I.role.work(d, l, w, k))} : Ta.Four}:
-  +s = {En.side.turn(l, m, cut, [c], w, t) : {Tc.calm.side(L.Link.side(m, w)) == Tc.calm.side(L.Link.side(l, w)) : Tc.CalmSide}}
-  +u = {Ov.turn.every(l, m, cut, [c], t) : Se.Turns(l, m, cut, [c])}
+  +s = {side.turn(b0, l, m, cut, [c], w, t) : {Tc.calm.side(L.Link.side(m, w)) == Tc.calm.side(L.Link.side(l, w)) : Tc.CalmSide}}
+  +u = {Se.looks(b0, l, m, cut, [c], t) : Se.Turns(l, m, cut, [c])}
   Ta.four.eq(I.role.got(d, m, w, k), I.role.got(d, l, w, k), I.role.sent(d, m, w, k), I.role.sent(d, l, w, k), I.role.open(d, m, w, k), Op.left(I.role.open(d, l, w, k), c), I.role.work(d, m, w, k), Tb.pick(Pa.Offer, I.has([c], k), None{}, I.role.work(d, l, w, k)), Ta.got.calm(d, l, m, w, k, s), Ta.sent.calm(d, l, m, w, k, s),
     Se.role.open.over(l, m, d, g, x, y, hl, hm, cut, [c], u, c, hp, w, k), Se.role.work.turn(l, m, d, cut, [c], u, w, k))

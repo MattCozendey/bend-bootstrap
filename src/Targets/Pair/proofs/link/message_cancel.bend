@@ -95,7 +95,7 @@ def one.pick(+c: U32, +k: U32, -m: Maybe<&2, Ro.Open>) -> {Tb.pick(Ro.Open, I.ha
 def drop.each(+q: Dr, +h: drop.know(q), +k: U32) -> drop.goal(q, k):
   match q h:
     case Dr{+l, +m, +d, +g, +x, +c} Tuple{+hl, Tuple{+hm, +t}}:
-      +u = {Ov.turn.every(l, m, Nil{}, [c], t) : Se.Turns(l, m, Nil{}, [c])}
+      +u = {Se.looks(False{}, l, m, Nil{}, [c], t) : Se.Turns(l, m, Nil{}, [c])}
       +e = {Es.side.turn(l, m, Nil{}, [c], L.Who.out{}, t) : {Tc.calm.side(L.Link.side(m, L.Who.out{})) == Tc.calm.side(L.Link.side(l, L.Who.out{})) : Tc.CalmSide}}
       Ta.four.eq(I.out.got(d, m, k), I.out.got(d, l, k), I.out.sent(d, m, k), I.out.sent(d, l, k), I.out.open(d, m, k), Tb.pick(Ro.Open, U32.is_eq(c, k), None{}, I.out.open(d, l, k)), I.out.work(d, m, k), I.out.work(d, l, k),
         Ta.sent.calm(d, l, m, L.Who.out{}, k, e), Ta.got.calm(d, l, m, L.Who.out{}, k, e), Equal.trans(Maybe<&2, Ro.Open>, I.out.open(d, m, k), Tb.pick(Ro.Open, I.has([c], k), None{}, I.out.open(d, l, k)), Tb.pick(Ro.Open, U32.is_eq(c, k), None{}, I.out.open(d, l, k)), Se.out.open.turn(l, m, d, g, x, x, hl, hm, Nil{}, [c], u, k), one.pick(c, k, I.out.open(d, l, k))),
@@ -118,7 +118,7 @@ def gone(+f: R.Fix, +l: L.Link, +row: I.Row, +u: Ro.Talk, +c: U32, +node: U32, +
   +hm = {Fr.fine.spots(m, R.mid(Ot.outside(f), True{}, row), Nil{}, 0n, 0n, fm) : St.Spots(m, R.mid(Ot.outside(f), True{}, row), Nil{})}
   +hc = {Tc.ask.at(Tc.Has, l, c, L.Call{node, w1, j, under, root, is_open, L.Runs.stop{L.Who.out{}}, ans, parts, away}, Tc.Call.has, hx) : {Tc.has(l, c) == Some{Tc.Has{node, L.Who.out{}, root}} : Maybe<&2, Tc.Has>}}
   +hp = {(%en : Se.Parts(l, _, c); Ev.in(~Rd.Pt, ~Rd.part.know, ~Rd.part.goal, ~Rd.part.each, Rd.Pt{Ot.outside(f), l, row, c, L.Call{node, w1, j, under, root, is_open, L.Runs.stop{L.Who.out{}}, ans, parts, away}}, Tuple{old, Tuple{hx, hf}})) : Se.Parts(l, Nil{}, c)}
-  Tuple{Tuple{R.keeps.turn(Ot.outside(f), l, m, True{}, row, True{}, row, Nil{}, [c], k, fm, t, To.others.over(R.Fix.d(f), l, m, R.Fix.g(f), I.X{Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Some{L.Who.out{}}, I.Due{None{}, Some{row}}}, I.X{Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Some{L.Who.out{}}, I.Due{None{}, Some{row}}}, Nil{}, c, node, L.Who.out{}, root, Tuple{old, Tuple{hm, Tuple{hp, Tuple{hc, t}}}})),
+  Tuple{Tuple{R.keeps.turn(Ot.outside(f), l, m, True{}, row, True{}, row, Nil{}, [c], k, fm, t, To.others.over(False{}, R.Fix.d(f), l, m, R.Fix.g(f), I.X{Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Some{L.Who.out{}}, I.Due{None{}, Some{row}}}, I.X{Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Some{L.Who.out{}}, I.Due{None{}, Some{row}}}, Nil{}, c, node, L.Who.out{}, root, Tuple{old, Tuple{hm, Tuple{hp, Tuple{hc, t}}}})),
     Me.talks(R.Fix.d(f), l, m, u, Me.Do.drop{c}, ht, Ev.in(~Dr, ~drop.know, ~drop.goal, ~drop.each, Dr{l, m, R.Fix.d(f), R.Fix.g(f), I.X{Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Some{L.Who.out{}}, I.Due{None{}, Some{row}}}, c}, Tuple{old, Tuple{hm, t}}), Unit{})}, t}
 
 # The command

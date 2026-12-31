@@ -93,7 +93,7 @@ def work.case(h: Maybe<&2, Tc.Has>, b: Bool, +c: U32, -d: I.Items(), v: L.Who, e
       K.ft({None{} == I.by(Tc.Has, Pa.Offer, Some{Tc.Has{n, L.Who.two{}, r}}, z => Se.see.work(d, v1, z)) : Maybe<&2, Pa.Offer>}, no.out(I.is_at(r, c), eb))
 
 def role(+l: L.Link, +m: L.Link, +d: I.Items(), +g: I.Ranks(), +x: I.X, +y: I.X, +c: U32, +node: U32, +j: U32, +under: Maybe<&2, U32>, +root: Maybe<&2, U32>, +runs: L.Runs, +ans: L.Answer, +parts: L.Marks(), +away: L.Marks(), +v: L.Who, +k: U32, +e: {L.Who.is_same(L.Who.out{}, v) == False{} : Bool}, +hx: {I.call(l, c) == Some{L.Call{node, L.Who.out{}, j, under, root, True{}, runs, ans, parts, away}} : Maybe<&2, L.Call>}, +hf: Ks.Fit(Unit, away), +hl: Se.Fine(l, d, g, x), +hm: Se.Fine(m, d, g, y), +hc: {Se.tick(l, L.Who.out{}, j) == Some{c} : Maybe<&2, U32>}, +tt: Tc.Turn(l, m, [c], Fr.undone(Tr.Tree.keys(~Unit, away)))) -> {Ta.role4(d, m, v, k) == Ta.role4(d, l, v, k) : Ta.Four}:
-  +t = {Ov.turn.every(l, m, [c], Fr.undone(Tr.Tree.keys(~Unit, away)), tt) : Se.Turns(l, m, [c], Fr.undone(Tr.Tree.keys(~Unit, away)))}
+  +t = {Se.looks(False{}, l, m, [c], Fr.undone(Tr.Tree.keys(~Unit, away)), tt) : Se.Turns(l, m, [c], Fr.undone(Tr.Tree.keys(~Unit, away)))}
   +es = {En.side.turn(l, m, [c], Fr.undone(Tr.Tree.keys(~Unit, away)), v, tt) : {Tc.calm.side(L.Link.side(m, v)) == Tc.calm.side(L.Link.side(l, v)) : Tc.CalmSide}}
   Ta.four.eq(I.role.got(d, m, v, k), I.role.got(d, l, v, k), I.role.sent(d, m, v, k), I.role.sent(d, l, v, k), I.role.open(d, m, v, k), I.role.open(d, l, v, k), I.role.work(d, m, v, k), I.role.work(d, l, v, k),
     Ta.got.calm(d, l, m, v, k, es), Ta.sent.calm(d, l, m, v, k, es),
@@ -224,7 +224,7 @@ def open.case(h: Maybe<&2, Tc.Has>, b: Bool, +l: L.Link, +d: I.Items(), +g: I.Ra
 
 # LAW: what the outside sees of it
 def out(+l: L.Link, +m: L.Link, +d: I.Items(), +g: I.Ranks(), +x: I.X, +y: I.X, +c: U32, +node: U32, +j: U32, +under: Maybe<&2, U32>, +root: Maybe<&2, U32>, +runs: L.Runs, +ans: L.Answer, +parts: L.Marks(), +away: L.Marks(), +k: U32, +hx: {I.call(l, c) == Some{L.Call{node, L.Who.out{}, j, under, root, True{}, runs, ans, parts, away}} : Maybe<&2, L.Call>}, +hf: Ks.Fit(Unit, away), +hl: Se.Fine(l, d, g, x), +hm: Se.Fine(m, d, g, y), +hc: {Se.tick(l, L.Who.out{}, j) == Some{c} : Maybe<&2, U32>}, +tt: Tc.Turn(l, m, [c], Fr.undone(Tr.Tree.keys(~Unit, away)))) -> {Ta.out4(d, m, k) == Rt.stopped4(Ta.out4(d, l, k), j, U32.is_eq(j, k)) : Ta.Four}:
-  +t = {Ov.turn.every(l, m, [c], Fr.undone(Tr.Tree.keys(~Unit, away)), tt) : Se.Turns(l, m, [c], Fr.undone(Tr.Tree.keys(~Unit, away)))}
+  +t = {Se.looks(False{}, l, m, [c], Fr.undone(Tr.Tree.keys(~Unit, away)), tt) : Se.Turns(l, m, [c], Fr.undone(Tr.Tree.keys(~Unit, away)))}
   +es = {En.side.turn(l, m, [c], Fr.undone(Tr.Tree.keys(~Unit, away)), L.Who.out{}, tt) : {Tc.calm.side(L.Link.side(m, L.Who.out{})) == Tc.calm.side(L.Link.side(l, L.Who.out{})) : Tc.CalmSide}}
   +hj = {(%Equal.sym(Maybe<&2, Tc.Opn>, Tc.opn(l, c), Some{Tc.Opn{node, L.Who.out{}, j, under, root}}, Tc.ask.at(Tc.Opn, l, c, L.Call{node, L.Who.out{}, j, under, root, True{}, runs, ans, parts, away}, Tc.Call.opn, hx)) : {I.by(Tc.Opn, U32, _, Se.Opn.t) == Some{j} : Maybe<&2, U32>}; {==}) : {I.by(Tc.Opn, U32, Tc.opn(l, c), Se.Opn.t) == Some{j} : Maybe<&2, U32>}}
   Ta.four.eq(I.out.got(d, m, k), I.out.got(d, l, k), I.out.sent(d, m, k), I.out.sent(d, l, k), I.out.open(d, m, k), Op.left(I.out.open(d, l, k), j), I.out.work(d, m, k), Tb.pick(Pa.Offer, U32.is_eq(j, k), None{}, I.out.work(d, l, k)),
