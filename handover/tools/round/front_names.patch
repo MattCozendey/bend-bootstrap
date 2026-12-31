@@ -1,5 +1,5 @@
---- /home/user/bend-bootstrap/.cache/tree/src/front.bend	2026-12-31 19:18:54.237102616 +0000
-+++ src/front.bend	2026-12-31 20:12:05.610704902 +0000
+--- src/front.bend
++++ src/front.bend
 @@ -30,6 +30,7 @@
  import ./Front/Emit/kernel.bend as Kr
  import ./Front/Emit/pack.bend as Pk
