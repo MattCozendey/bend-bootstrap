@@ -1,3 +1,19 @@
+STATE of wip/simwasm: 8a, 8b (WASM) and 15 are done. Files in src/Targets/shared/roles/proofs unless the text says other.
+  8a goes_map.bend: goes.map, goes.quits. 8b src/Targets/Wasm/proofs/role_{turn,read,step,goes,right,try}.bend: right has the form of Role.is_right.
+  15 Rt.turn     main_mark.bend (mark.run, mark.marked, mark.keeps, mark.tight, mark.other), main_turn.bend (turn: the first step of Flow, in the heap Mark.here(h, d); here.fits
+                 gives its premise on the address). It takes one step.
+     Rt.done     main_end.bend, LEMMA done: with Funs(gs, x, b), a good value v, a heap that is tight, and at least Done.steps(max, v) steps, the step ends as Flow.turn says:
+                 halt (status ok, the bytes), none, or Asked: the message Tell.bytes(Tell{[], [], Last.ask{Spot{8 a, n}}}), State.look (main_look.bend) finds the request there, Reg.next holds
+                 the function for the answer. Kept(h, k, l): the cells and the words l stay. Or there is no memory, and then the limit q is Lim.none.
+     l           Mr.Lw{a, k} (main_run.bend): any words from 24 on and below hp, so the low words of a main and its slots, in one range or in two uses.
+     premises    Dg.Need(q, 9 + words of the value): with a memory limit there are 9 words more than the ordinary program asks for (the message). Nothing when q is Lim.none.
+                 Mf.Writes(codec): the writer of fields is in the list. LEMMA real gives the other parts of Funs for the list of Main.of.
+     below it    main_{run,ctor,byte,put,grow,loop,ends,look,tell,done}.bend: the done_* files of Select for a list gs and with the words l. main_loop says it up to the code q at the end of the list.
+  src/Compiler/Select/proofs: strict.apart, byte.apart (each range apart from the words of Rt.strict stays). The text of the laws is as it was.
+  For state.bend  Cell.read gives some bytes for n = 0 at each address; the host needs the test of State.look (main_look.bend). Cell.look of role_read.bend is the same.
+  The small book  handover/tools/ask2.sh cannot make one for main_ends and main_end: put gc_more first in shake.ts, and give no proof to ask.other of done_cases and ask.read of done_ask.
+  Not done        8c, and the use of these lemmas in Main.runs and Main.rests.
+
 Track simwasm: a role as a WASM module is the role in the low language (Native). TASKS, in this order:
   8a goes.map: a simulation between two machines X carries Role.goes over; write its statement first and send it to me AND push it at once, since the track simspirv uses the same one.
   8b for WASM: one step of the module (the drive of src/Targets/Pair/Model for WASM) with the row bs is Cell.drive of state.bend, and the reads of memory are the same. The ordinary laws say this for a whole run of a module: use them, look at src/Targets/Wasm/proofs and Build.

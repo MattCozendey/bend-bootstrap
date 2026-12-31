@@ -31,6 +31,11 @@ import ../../../../Compiler/Select/proofs/turn_spec.bend as Ts
 import ../../../../Compiler/Select/proofs/run_open.bend as Op
 import ../pays.bend as Py
 import ../main.bend as Ma
+import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
+import ../../../../Compiler/Runtime/proofs/gc_free.bend as Fr
+import ../../../../Compiler/Runtime/proofs/gc_cells.bend as Ce
+import ../../../../Compiler/Runtime/proofs/gc_write.bend as Wr
+import ../../../../Compiler/Select/proofs/done_ends.bend as De
 import ./closed.bend as Cl
 import ./state.bend as S
 import ./main_mark.bend as Mm
@@ -217,3 +222,19 @@ def turn(+f: Maybe<&2, Fl.Val>, +gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x
     Equal.trans(Nt.Res, Nt.Ins.run(n, Body(d), [w], Ss.Here.state(h), gs), Nt.Ins.run(n, set, ls, Ss.Here.state(h), gs), Nt.Ins.run(n, Code(), ls, Ss.Here.state(h2), gs),
       Sr.run.let(n, Rt.Reg(Nt.Reg.next()), set, [w], Ss.Here.state(h), gs, u, Op.reg.next(h, [w])), here.mark(n, x, fine, h, live, d, Code(), ls, gs, fit)),
     code(f, gs, x, fine, n, i, h2, Mm.mark.tight(x, h, live, d), good, u, Mm.mark.keeps(x, fine, h, lv, d, Op.Next.tree(f), u, hn), w, Mm.mark.keeps(x, fine, h, lv, d, Re.Tree.of(Fs.Bytes.val(i)), w, holds), Mm.mark.keeps(x, fine, h, lv, d, Re.Frames.tree(Nil{}), Ts.Turn.frame(), hk)))
+
+# The premise of the mark
+# -----------------------
+
+def fits.sum(+d: Nat, +hp: Nat, +room: Nat, +most: Nat, +end: Nat, +cap: Nat, +ask: Nat, a: Gc.Le(d, ask), b: Gc.Le(Nat.add(room, hp), most), c: Gc.Le(most, end), e: Gc.Le(end, cap)) -> Gc.Le(Nat.add(d, hp), Nat.add(ask, Nat.add(cap, cap))):
+  L.lin([d, hp, room, most, end, cap, ask], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{6n}, L.P{L.V{5n}, L.V{5n}}}, [L.F{L.V{0n}, L.V{6n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}, L.F{L.V{3n}, L.V{4n}}, L.F{L.V{4n}, L.V{5n}}], (a, (b, (c, (e, Unit{})))), {==})
+
+# LEMMA: the address has 32 bits for each distance d that a function may ask for
+def here.fits(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, tight: Ss.Here.tight(x, h), +d: Nat, +few: Gc.Le(d, U32.to_nat(Gc.Ask.most()))) -> Here.fits(h, d):
+  match x fine h tight:
+    case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old} Tuple{+lv, +room}:
+      +live = Sh.live.out(y, q, max, st, ps, m, r, g, new, old, lv)
+      +end = Gc.Regs.end(r)
+      +most = Hp.Regs.most(y, r)
+      Fr.near.live(y, q, max, r, g, new, old, live, Mm.Far(r, d), fits.sum(d, Gc.Regs.hp(r), Fl.Split.room(), most, end, Nat.mul(Hp.Eng.max(g), Nt.Page.words()), U32.to_nat(Gc.Ask.most()), few, De.spare.here(y, layout, r, room),
+        L.snd(Gc.Le(4n, end), Gc.Le(most, end), Ce.end.of(y, layout, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, live))), Fr.end.cap(y, q, max, r, g, new, old, live)))
