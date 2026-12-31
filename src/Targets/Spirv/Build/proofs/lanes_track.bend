@@ -16,10 +16,12 @@ import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
+import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Shader/proofs/exp.bend as X
 import ../../Shader/proofs/code.bend as C
 import ../../Machine/impl.bend as Ma
+import ../../Machine/group.bend as G
 import ../../Machine/proofs/ks.bend as Ks
 import ../../Machine/proofs/run.bend as R
 import ../../Machine/proofs/group_turn.bend as Gt
@@ -31,10 +33,10 @@ import ./lanes_walk_more.bend as Wm
 # A turn from other variables
 # ---------------------------
 #
-# As turn of ../../Machine/proofs/turn_same.bend, and the instruction and the result are the same too: the head of the turn sets them
+# As turn of ../../Machine/proofs/turn_same.bend, and the instruction, its operands and the result are the same too: the head of the turn sets them
 
 def More() -> Ts.Mask():
-  [False{}, False{}, True{}, False{}, True{}, True{}, True{}, True{}, True{}, True{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, True{}, True{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}]
+  [False{}, False{}, True{}, False{}, True{}, True{}, True{}, True{}, True{}, True{}, False{}, False{}, False{}, False{}, True{}, True{}, True{}, True{}, True{}, True{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}]
 
 def more.no() -> {Ts.Mask.meet(More(), Ts.Ends(Ts.Code.flow(Ts.No(), Ts.Seen()))) == More() : Ts.Mask()}:
   {==}
@@ -234,6 +236,34 @@ def same(as: Acts(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Bu
       one.known(d1, u, hs, d2, w, ks, d, v, h, k)
     case Con{+a, +rest} Tuple{+e1, Tuple{+y1, Tuple{+g1, Tuple{+l1, Tuple{s1, Tuple{+q1, r1}}}}}} Tuple{+e2, Tuple{+y2, Tuple{+g2, Tuple{+l2, Tuple{s2, Tuple{+q2, r2}}}}}}:
       same.con(rest, two, d1, u, hs, d2, w, ks, e1, y1, g1, l1, e2, y2, g2, l2, q1, q2, r2, step.one(a, two, d, v, e1, y1, g1, e2, y2, g2, s1, s2), r3 => same(rest, two, e1, y1, d1, u, l1, d2, w, l2, r1, r3))
+
+# A jump that is sure
+# -------------------
+#
+# After a turn the variables still say what it did. sure: it gave a value to a frame, but not that of a collection, or it went to a function of a def (the mark of ../group.bend). These are the jumps where Before of
+# ../../Machine/group.bend leaves Goes. The other ways to the start of a function are the collection, and the jumps of the runtime
+
+def Sure() -> Sh.Exp:
+  Ma.Join(Ma.And(G.Op.is(Ma.Op.goto_one{}), Ma.Ne(Ma.XH(), Ma.K(1920))), Ma.And(Ma.Shr(Ma.V(Ma.Code()), 7), Ma.Join(Ma.Eq(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Ma.K(Ma.Op.number(Ma.Op.jump_one{}))), Ma.Eq(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Ma.K(Ma.Op.number(Ma.Op.jump_two{}))))))
+
+# the turn from the machine d is a jump that is sure (b), or not
+def Jumps(+b: Bool, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  Hp.Ex(Vs(), vs => Hp.Ex(Vs(), ws => Hp.Ex(Mm.Buffers, u => Hp.Ex(U32, x => Gc.And(From(two, vs, d), Gc.And(N.Turned(vs, v, ws, u), Gc.And(R.Is(Sure(), ws, u, x), {U32.is_ne(x, 0) == b : Bool})))))))
+
+def jumps.of(-X: Type, +us: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +xs: Vs(), +w: Mm.Buffers, +x: U32, +y: U32, +a: R.Is(Sure(), ws, u, x), +b: R.Is(Sure(), xs, w, y), +p: {U32.is_ne(x, 0) == True{} : Bool}, +q: {U32.is_ne(y, 0) == False{} : Bool}, +run: {R.Run(Ma.Turn(), 0, 0, us, v) == Some{Me.St{xs, w}} : R.End()}, h: Ts.Same(More(), R.Run(Ma.Turn(), 0, 0, us, v), Me.St{ws, u})) -> X:
+  match h:
+    case Tuple{+ys, Tuple{+r, Tuple{+q1, _}}}:
+      +e = {K.some.inj(Me.St, Me.St{ys, u}, Me.St{xs, w}, Equal.trans(R.End(), Some{Me.St{ys, u}}, R.Run(Ma.Turn(), 0, 0, us, v), Some{Me.St{xs, w}}, Equal.sym(R.End(), R.Run(Ma.Turn(), 0, 0, us, v), Some{Me.St{ys, u}}, r), run)) : {Me.St{ys, u} == Me.St{xs, w} : Me.St}}
+      +ey = {Equal.cong(Me.St, Vs(), s => St.vars(s), Me.St{ys, u}, Me.St{xs, w}, e) : {ys == xs : Vs()}}
+      +eu = {Equal.cong(Me.St, Mm.Buffers, s => St.bufs(s), Me.St{ys, u}, Me.St{xs, w}, e) : {u == w : Mm.Buffers}}
+      +a2 = {(%eu : R.Is(Sure(), xs, _, x); (%ey : R.Is(Sure(), _, u, x); Ts.value(Sure(), More(), ws, ys, u, x, {==}, q1, a))) : R.Is(Sure(), xs, w, x)}
+      K.ft(X, Equal.trans(Bool, True{}, U32.is_ne(x, 0), False{}, Equal.sym(Bool, U32.is_ne(x, 0), True{}, p), (%Equal.sym(U32, x, y, at.one(x, y, Me.Exp.eval(Sure(), 0, xs, w), a2, b)) : {U32.is_ne(_, 0) == False{} : Bool}; q)))
+
+# LEMMA: not both
+def jumps.not(-X: Type, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, h: Jumps(True{}, two, d, v), k: Jumps(False{}, two, d, v)) -> X:
+  match h k:
+    case Tuple{+vs, Tuple{+ws, Tuple{+u, Tuple{+x, Tuple{Tuple{+f1, Tuple{+c1, +t1}}, Tuple{Tuple{_, +r1}, Tuple{+a, +p}}}}}}} Tuple{+us, Tuple{+xs, Tuple{+w, Tuple{+y, Tuple{Tuple{+f2, Tuple{+c2, +t2}}, Tuple{Tuple{_, +r2}, Tuple{+b, +q}}}}}}}:
+      jumps.of(X, us, v, ws, u, xs, w, x, y, a, b, p, q, r2, turn.all(vs, us, v, Me.St{ws, u}, Wm.agree(vs, us, d, Gr.U(two), f1, f2, c1, c2, t1, t2), f1, f2, r1))
 
 # The turns that the state speaks of
 # ----------------------------------
