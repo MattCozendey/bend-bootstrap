@@ -101,6 +101,14 @@ def Label.funs(left: List<&2, Nm.Name()>, +ks: List<&2, Nm.Name()>, +ns: Nm.Name
       Bool.pick(List<&2, Nt.Fun>, List.is_empty(&2, Nm.Name(), ks), Nil{},
         Con{Rt.Def(u, 1n, Label.tests(Label.most(), ks, ns, 1n+u)), Label.funs(rest, Names.drop(Label.most(), ks), ns, 1n+u)})
 
+# the function u gives the number of its label, or none when it is not one of ks
+def Label.all(ks: List<&2, Nm.Name()>, +ns: Nm.Names, +u: Nat) -> List<&2, Nt.Fun>:
+  match ks:
+    case Nil{}:
+      [Rt.Def(u, 1n, Rt.Ret(Nt.Wd.none{}))]
+    case Con{+k, +rest}:
+      Label.funs(Con{k, rest}, Con{k, rest}, ns, u)
+
 # The writer
 # ----------
 #
@@ -352,4 +360,4 @@ def Block.funs(+b: Nat, +ns: Nm.Names, offer: Nt.Ins) -> List<&2, Nt.Fun>:
   match ns:
     case Nm.Names{_, _, +ks, _}:
       Con{Fun.next(b), Con{Fun.push(b), Con{Fun.last(b), Con{Rt.Def(Code.name(b), 1n, Name.tests(24n, 1, Names.numbered(ks, ns))),
-        Con{Fun.read(b, offer), Con{Fun.ctor(b), Con{Fun.bits(b), Label.funs(ks, ks, ns, Code.label(b))}}}}}}}
+        Con{Fun.read(b, offer), Con{Fun.ctor(b), Con{Fun.bits(b), Label.all(ks, ns, Code.label(b))}}}}}}}
