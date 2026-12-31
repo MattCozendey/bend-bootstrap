@@ -7,30 +7,24 @@
 import Base
 import ../../../../Shared/bittree.bend as Bt
 import ../../../../Shared/ctrl.bend as Ct
-import ../../../../Shared/proofs/bools.bend as Bls
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Shared/proofs/num.bend as N
-import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../shared/backend.bend as Be
 import ../../../shared/label.bend as Lb
 import ../../../shared/place.bend as Pl
-import ../../Build/impl.bend as C
-import ../../Build/proofs/status.bend as St
 import ../../Code/impl.bend as Cd
 import ../edit.bend as Ed
+import ../host.bend as Ho
 import ../impl.bend as Lk
 import ../relocate.bend as Rl
 import ../relocation.bend as Re
-import ./body_size.bend as B
 import ./cells_link.bend as L
 import ./cells_row.bend as R
 import ./cells_same.bend as Sa
 import ./edit.bend as J
 import ./first_row.bend as Fi
 import ./first_slots.bend as S
-import ./patches.bend as Pa
 import ./pieces.bend as P
 import ./pieces_tree.bend as T
 import ./slot_sums.bend as Su
@@ -151,18 +145,18 @@ def Out() -> Data:
   Be.LinkOut<Ed.Linked, Ed.Patch>
 
 # when the step fits, the host has a moved program
-def Moves(out: Out(), +top: U32, +tail: Fi.Bodies(), +h: J.Host) -> Type:
+def Moves(out: Out(), +top: U32, +tail: Fi.Bodies(), +h: Ho.Host) -> Type:
   match out:
     case Be.LinkOut{+ps, _, _, +fits}:
-      {fits == True{} : Bool} -> Re.Moved(top, tail, J.Host.bytes(J.Host.applies(ps, h)))
+      {fits == True{} : Bool} -> Re.Moved(top, tail, Ho.Host.bytes(Ho.Host.applies(ps, h)))
 
-def moves.if(f: Bool, +ps: List<&2, Ed.Patch>, +l: Ed.Linked, +top: U32, +tail: Fi.Bodies(), +h: J.Host, m: ({f == True{} : Bool} -> Re.Moved(top, tail, J.Host.bytes(J.Host.applies(ps, h))))) ->
+def moves.if(f: Bool, +ps: List<&2, Ed.Patch>, +l: Ed.Linked, +top: U32, +tail: Fi.Bodies(), +h: Ho.Host, m: ({f == True{} : Bool} -> Re.Moved(top, tail, Ho.Host.bytes(Ho.Host.applies(ps, h))))) ->
   Moves(Be.LinkOut{Ct.If(~List<&2, Ed.Patch>, f, u => ps, u => Nil{}), l, Nil{}, f}, top, tail, h):
   match f:
     case True{}:
       m
     case False{}:
-      e => K.ff(Re.Moved(top, tail, J.Host.bytes(h)), e)
+      e => K.ff(Re.Moved(top, tail, Ho.Host.bytes(h)), e)
 
 def adds.count(xs: P.Fs(), +ps: Pl.Places, +idx: Tr.Indexed(ps)) -> {Ed.Places.count(Pl.Places.adds(S.Parts(xs), ps)) == Nat.add(R.Len(xs), Ed.Places.count(ps)) : Nat}:
   match xs:
