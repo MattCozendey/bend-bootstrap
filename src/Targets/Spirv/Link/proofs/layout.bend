@@ -789,137 +789,48 @@ def BodiesIn(bs: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers) -> Data:
     case Con{b, rest}:
       K.P2(BodyIn(n, m, b), BodiesIn(rest, n, m))
 
+# the same without anything in front
+def Plains(bs: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers) -> Data:
+  match bs:
+    case Nil{}:
+      Unit
+    case Con{Cd.Body{+f, _, _, ws}, rest}:
+      K.P2(Sigma<&2, &2, U32, at_f => K.P2(Re.Place.at(n, f, at_f), De.Code(De.Link.words(Re.Body.here(Re.Nums.at(n, f), ws), Re.Nums.at(n, f), Nil{}), m, at_f))>, Plains(rest, n, m))
+
+def plains.in(bs: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, h: Plains(bs, n, m)) -> BodiesIn(bs, n, m):
+  match bs h:
+    case Nil{} _:
+      Unit{}
+    case Con{Cd.Body{_, _, _, _}, +rest} Tuple{Tuple{+at, Tuple{hp, hc}}, hr}:
+      ((at, (hp, Inl{hc})), plains.in(rest, n, m, hr))
+
 def bodies.places.code(bs: List<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, +at: U32,
-  hp: Ln.PlacesAt(bs, at, Re.Nums{ps, ls, ms}), hc: BodiesCode(Bodies.at(Re.Nums{ps, ls, ms}, bs), Re.Nums{ps, ls, ms}, m, at)) -> BodiesIn(bs, Re.Nums{ps, ls, ms}, m):
+  hp: Ln.PlacesAt(bs, at, Re.Nums{ps, ls, ms}), hc: BodiesCode(Bodies.at(Re.Nums{ps, ls, ms}, bs), Re.Nums{ps, ls, ms}, m, at)) -> Plains(bs, Re.Nums{ps, ls, ms}, m):
   match bs hp hc:
     case Nil{} _ _:
       Unit{}
     case Con{Cd.Body{_, _, +len, _}, +rest} Tuple{hp0, hpr} Tuple{hc0, hcr}:
-      ((at, (hp0, Inl{hc0})), bodies.places.code(rest, ps, ls, ms, m, U32.add(at, len), hpr, hcr))
-
-# The bodies with something in front
-# ----------------------------------
-#
-# The compiler for many lanes puts the front on some bodies of each home, and the instruction for the collector on two bodies of the runtime. So a list
-# of bodies is related to the linked one body by body.
-
-def Body.fn(b: Cd.Body) -> Nt.Fn:
-  match b:
-    case Cd.Body{f, _, _, _}:
-      f
-
-# c is b as the linker gets it: that of a def as it is or with Words.left, that of the runtime as Bulk.of gives it
-def Fronted(+b: Cd.Body, +c: Cd.Body) -> Data:
-  Either<&2, &2, K.P2({Fn.is_def(Body.fn(b)) == True{} : Bool}, Sigma<&2, &2, Bool, q => {c == Bg.Body.left(q, b) : Cd.Body}>), K.P2({Fn.is_def(Body.fn(b)) == False{} : Bool}, {c == Bg.Bulk.of(b) : Cd.Body})>
-
-def Fronts(bs: List<&2, Cd.Body>, cs: List<&2, Cd.Body>) -> Data:
-  match bs cs:
-    case Nil{} Nil{}:
-      Unit
-    case Con{+b, bs1} Con{+c, cs1}:
-      K.P2(Fronted(b, c), Fronts(bs1, cs1))
-    case _ _:
-      Empty
-
-# what the linker gives for the bodies cs from the place at on
-def There(+cs: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, +at: U32) -> Data:
-  K.P2(Ln.PlacesAt(cs, at, n), BodiesCode(cs, n, m, at))
-
-# the body b is there, and the bodies cs behind it from some place on
-def First(+b: Cd.Body, +cs: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers) -> Data:
-  K.P2(BodyIn(n, m, b), Sigma<&2, &2, U32, to => There(cs, n, m, to)>)
-
-def first.plain(+f: Nt.Fn, +top: Nat, +len: U32, +ws: List<&2, Cd.Word32>, +cs: List<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, +at: U32,
-  h: There(Con{Body.at(Re.Nums{ps, ls, ms}, Cd.Body{f, top, len, ws}), cs}, Re.Nums{ps, ls, ms}, m, at)) -> First(Cd.Body{f, top, len, ws}, cs, Re.Nums{ps, ls, ms}, m):
-  match h:
-    case Tuple{Tuple{p, pr}, Tuple{c, cr}}:
-      ((at, (p, Inl{c})), (U32.add(at, len), (pr, cr)))
-
-def first.left(q: Bool, +f: Nt.Fn, +top: Nat, +len: U32, +ws: List<&2, Cd.Word32>, +cs: List<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, +at: U32, +d: {Fn.is_def(f) == True{} : Bool},
-  h: There(Con{Bg.Body.left(q, Body.at(Re.Nums{ps, ls, ms}, Cd.Body{f, top, len, ws})), cs}, Re.Nums{ps, ls, ms}, m, at)) -> First(Cd.Body{f, top, len, ws}, cs, Re.Nums{ps, ls, ms}, m):
-  match q h:
-    case False{} h0:
-      first.plain(f, top, len, ws, cs, ps, ls, ms, m, at, h0)
-    case True{} Tuple{Tuple{p, pr}, Tuple{c, cr}}:
-      ((at, (p, Inr{Inl{(d, c)}})), (U32.add(at, Cd.Words.count(Bg.Words.left(Re.Body.here(Re.Nums.at(Re.Nums{ps, ls, ms}, f), ws), f))), (pr, cr)))
-
-# which instruction Bulk.of puts before the code of f, if any
-def Which(+f: Nt.Fn) -> Data:
-  Either<&2, &2, {Bg.Bulk.number(f) == 0 : U32}, Sigma<&2, &2, Nat, k => K.P2(Li.Le(k, 3n), K.P2({Fn.is_bulk(f) == True{} : Bool}, K.P2({Bg.Bulk.number(f) == U32.from_nat(k) : U32}, {U32.is_eq(U32.from_nat(k), 0) == False{} : Bool})))>>
-
-def which(f: Nt.Fn) -> Which(f):
-  match f:
-    case Nt.Fn.def{_, _, _}: Inl{{==}}
-    case Nt.Fn.rt{0n}: Inl{{==}}
-    case Nt.Fn.rt{1n}: Inl{{==}}
-    case Nt.Fn.rt{2n}: Inl{{==}}
-    case Nt.Fn.rt{3n}: Inl{{==}}
-    case Nt.Fn.rt{4n}: Inl{{==}}
-    case Nt.Fn.rt{5n}: Inl{{==}}
-    case Nt.Fn.rt{6n}: Inl{{==}}
-    case Nt.Fn.rt{7n}: Inl{{==}}
-    case Nt.Fn.rt{8n}: Inl{{==}}
-    case Nt.Fn.rt{9n}: Inl{{==}}
-    case Nt.Fn.rt{10n}: Inl{{==}}
-    case Nt.Fn.rt{11n}: Inr{(2n, ({==}, ({==}, ({==}, {==}))))}
-    case Nt.Fn.rt{12n}: Inr{(1n, ({==}, ({==}, ({==}, {==}))))}
-    case Nt.Fn.rt{13n+_}: Inl{{==}}
-
-def first.skip(+f: Nt.Fn, +k: Nat, +l: Li.Le(k, 3n), +b: {Fn.is_bulk(f) == True{} : Bool}, +top: Nat, +len: U32, +ws: List<&2, Cd.Word32>, +cs: List<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, +at: U32,
-  h: There(Con{Bg.Bulk.body(U32.from_nat(k), Body.at(Re.Nums{ps, ls, ms}, Cd.Body{f, top, len, ws})), cs}, Re.Nums{ps, ls, ms}, m, at)) -> First(Cd.Body{f, top, len, ws}, cs, Re.Nums{ps, ls, ms}, m):
-  match h:
-    case Tuple{Tuple{p, pr}, Tuple{c, cr}}:
-      ((at, (p, Inr{Inr{(k, (l, (b, c)))}})), (U32.add(at, U32.add(len, 4)), (pr, cr)))
-
-def first.bulk(+f: Nt.Fn, w: Which(f), +top: Nat, +len: U32, +ws: List<&2, Cd.Word32>, +cs: List<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, +at: U32,
-  h: There(Con{Bg.Bulk.if(Bg.Bulk.number(f), Body.at(Re.Nums{ps, ls, ms}, Cd.Body{f, top, len, ws})), cs}, Re.Nums{ps, ls, ms}, m, at)) -> First(Cd.Body{f, top, len, ws}, cs, Re.Nums{ps, ls, ms}, m):
-  match w:
-    case Inl{+e}:
-      +n = {Re.Nums{ps, ls, ms} : Re.Nums}
-      first.plain(f, top, len, ws, cs, ps, ls, ms, m, at, (%e : There(Con{Bg.Bulk.if(_, Body.at(n, Cd.Body{f, top, len, ws})), cs}, n, m, at); h))
-    case Inr{Tuple{+k, Tuple{+l, Tuple{+b, Tuple{+e, +z}}}}}:
-      +n = {Re.Nums{ps, ls, ms} : Re.Nums}
-      first.skip(f, k, l, b, top, len, ws, cs, ps, ls, ms, m, at,
-        (%z : There(Con{Bool.pick(Cd.Body, _, Body.at(n, Cd.Body{f, top, len, ws}), Bg.Bulk.body(U32.from_nat(k), Body.at(n, Cd.Body{f, top, len, ws}))), cs}, n, m, at);
-          %e : There(Con{Bg.Bulk.if(_, Body.at(n, Cd.Body{f, top, len, ws})), cs}, n, m, at); h))
-
-def first.of(+b: Cd.Body, +c: Cd.Body, +cs: List<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, +at: U32, r: Fronted(Body.at(Re.Nums{ps, ls, ms}, b), c), h: There(Con{c, cs}, Re.Nums{ps, ls, ms}, m, at)) -> First(b, cs, Re.Nums{ps, ls, ms}, m):
-  match b r:
-    case Cd.Body{+f, +top, +len, +ws} Inl{Tuple{d, Tuple{+q, e}}}:
-      first.left(q, f, top, len, ws, cs, ps, ls, ms, m, at, d, (%e : There(Con{_, cs}, Re.Nums{ps, ls, ms}, m, at); h))
-    case Cd.Body{+f, +top, +len, +ws} Inr{Tuple{_, e}}:
-      first.bulk(f, which(f), top, len, ws, cs, ps, ls, ms, m, at, (%e : There(Con{_, cs}, Re.Nums{ps, ls, ms}, m, at); h))
-
-def first.then(+b: Cd.Body, +bs: List<&2, Cd.Body>, +cs: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, h: First(b, cs, n, m), go: @+to: U32 -> There(cs, n, m, to) -> BodiesIn(bs, n, m)) -> BodiesIn(Con{b, bs}, n, m):
-  (y, z) = h
-  (+to, t) = z
-  (y, go(to)(t))
-
-# LAW: the bodies bs are there when the linked ones are bs with these fronts
-def fronts.code(bs: List<&2, Cd.Body>, cs: List<&2, Cd.Body>, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers, +at: U32, r: Fronts(Bodies.at(Re.Nums{ps, ls, ms}, bs), cs), h: There(cs, Re.Nums{ps, ls, ms}, m, at)) -> BodiesIn(bs, Re.Nums{ps, ls, ms}, m):
-  match bs cs r h:
-    case Nil{} Nil{} _ _:
-      Unit{}
-    case Nil{} Con{_, _} r0 _:
-      Empty.absurd(Unit, r0)
-    case Con{+b, +bs1} Nil{} r0 _:
-      Empty.absurd(BodiesIn(Con{b, bs1}, Re.Nums{ps, ls, ms}, m), r0)
-    case Con{+b, +bs1} Con{+c, +cs1} Tuple{x, +rr} h0:
-      first.then(b, bs1, cs1, Re.Nums{ps, ls, ms}, m, first.of(b, c, cs1, ps, ls, ms, m, at, x, h0), +to => t => fronts.code(bs1, cs1, ps, ls, ms, m, to, rr, t))
+      ((at, (hp0, hc0)), bodies.places.code(rest, ps, ls, ms, m, U32.add(at, len), hpr, hcr))
 
 # LAW: Bodies.link with Bodies.places yields Place.at and De.Code at the same offset for every body
 def bodies.link.marked(+bs: List<&2, Cd.Body>, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers,
   hlen: BodiesLen(bs), hdist: Ln.DistinctKeys(bs),
   hc: De.Code(Lk.Bodies.link(Bodies.at(Re.Nums{Lk.Bodies.places(bs), ls, ms}, bs), Lk.Bodies.places(bs), ls), m, 5)) ->
-  BodiesIn(bs, Re.Nums{Lk.Bodies.places(bs), ls, ms}, m):
+  Plains(bs, Re.Nums{Lk.Bodies.places(bs), ls, ms}, m):
   +ps = Lk.Bodies.places(bs)
   bodies.places.code(bs, ps, ls, ms, m, 5,
     Ln.places.of(bs, ls, ms, hdist),
     bodies.link.at(Bodies.at(Re.Nums{ps, ls, ms}, bs), ps, ls, ms, m, 5, bodies.at.len(bs, Re.Nums{ps, ls, ms}, hlen), hc))
 
+def bodies.link.plains(+bs: List<&2, Cd.Body>, +ls: Lb.Labels, +m: Mm.Buffers,
+  hlen: BodiesLen(bs), hdist: Ln.DistinctKeys(bs),
+  hc: De.Code(Lk.Bodies.link(bs, Lk.Bodies.places(bs), ls), m, 5)) ->
+  Plains(bs, Re.Nums{Lk.Bodies.places(bs), ls, Nil{}}, m):
+  +ps = Lk.Bodies.places(bs)
+  bodies.link.marked(bs, ls, Nil{}, m, hlen, hdist, (%Equal.sym(List<&2, Cd.Body>, Bodies.at(Re.Nums{ps, ls, Nil{}}, bs), bs, bodies.at.plain(bs, ps, ls)) : De.Code(Lk.Bodies.link(_, ps, ls), m, 5); hc))
+
 def bodies.link.places(+bs: List<&2, Cd.Body>, +ls: Lb.Labels, +m: Mm.Buffers,
   hlen: BodiesLen(bs), hdist: Ln.DistinctKeys(bs),
   hc: De.Code(Lk.Bodies.link(bs, Lk.Bodies.places(bs), ls), m, 5)) ->
   BodiesIn(bs, Re.Nums{Lk.Bodies.places(bs), ls, Nil{}}, m):
-  +ps = Lk.Bodies.places(bs)
-  bodies.link.marked(bs, ls, Nil{}, m, hlen, hdist, (%Equal.sym(List<&2, Cd.Body>, Bodies.at(Re.Nums{ps, ls, Nil{}}, bs), bs, bodies.at.plain(bs, ps, ls)) : De.Code(Lk.Bodies.link(_, ps, ls), m, 5); hc))
+  plains.in(bs, Re.Nums{Lk.Bodies.places(bs), ls, Nil{}}, m, bodies.link.plains(bs, ls, m, hlen, hdist, hc))
