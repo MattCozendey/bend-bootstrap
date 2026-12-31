@@ -16,6 +16,7 @@ import ../impl.bend as Ma
 import ../group.bend as G
 import ./checks.bend as Ck
 import ./ks.bend as Ks
+import ./group_turn.bend as Gt
 
 # The shader of the lane machine is right
 # =======================================
@@ -28,31 +29,31 @@ def Yes(b: Bool) -> Data:
 
 def Constants() -> List<&2, U32>:
   [0, 1, 64, 256, 4, 5, 2, 8, 16, 4294967295, 151, 7, 6, 9, 10, 128, 20, 21, 22, 103, 44, 45, 48, 90, 50, 47, 96, 97, 87, 104, 80, 81, 84, 17, 105, 52,
-    24, 31, 109, 29, 49, 119, 100, 82, 3, 65535, 2047, 32, 107, 65, 106, 55, 34, 54, 57, 89, 42, 62, 2105344, 4194304, 18, 63, 101, 2104832, 40, 255, 15,
-    102, 86, 8192, 1919, 270336, 269824, 28, 524288, 26, 1918, 384, 121, 120, 122, 11, 67, 69, 71, 73, 75, 77, 79, 1920, 12, 13, 14, 66, 19, 68, 70, 23,
-    72, 25, 74, 27, 76, 78, 30, 33, 35, 36, 37, 38, 39, 127, 4294967288, 4294967231, 8336, 8208, 656, 3344, 16777215, 2192, 16777216, 98, 99, 56, 1664,
-    400, 60, 61, 59, 58, 88, 262144, 2097152, 512, 192, 41, 131071, 2147483648, 2147483647, 2139095040, 8388607, 254, 2143289344, 1000, 132, 126, 873,
-    8388608, 1048576, 131072, 65536, 32768, 16384, 4096, 2048, 1024, 367, 1258291200, 1065353216, 150, 158, 91, 92, 93, 94, 95]
+    24, 31, 109, 29, 49, 119, 100, 82, 3, 65535, 2047, 32, 107, 65, 123, 30, 106, 55, 34, 54, 57, 89, 42, 62, 2105344, 4194304, 18, 63, 101, 2104832, 40,
+    255, 15, 102, 86, 8192, 1919, 270336, 269824, 28, 524288, 26, 1918, 384, 121, 120, 122, 11, 67, 69, 71, 73, 75, 77, 79, 1920, 66, 19, 68, 70, 23, 72,
+    25, 74, 27, 76, 12, 13, 78, 14, 33, 35, 36, 37, 38, 39, 127, 4294967288, 4294967231, 8336, 8208, 656, 3344, 16777215, 2192, 16777216, 98, 99, 56,
+    1664, 400, 60, 61, 59, 58, 88, 262144, 2097152, 512, 320, 192, 41, 131071, 2147483648, 2147483647, 2139095040, 8388607, 254, 2143289344, 1000, 132,
+    126, 873, 8388608, 1048576, 131072, 65536, 32768, 16384, 4096, 2048, 1024, 367, 1258291200, 1065353216, 150, 158, 91, 92, 93, 94, 95]
 
 def Ids() -> Sh.Ids:
-  Sh.Ids{Constants(), 184}
+  Sh.Ids{Constants(), 186}
 
 def ids() -> {Tt.Shader.ids(G.Group.shader()) == Ids() : Sh.Ids}:
   {==}
 
 # the variable with the number of groups, which is the last id before the code; the label of the first block; and the last id of the steps that start a dispatch
 def Wide() -> U32:
-  270
+  273
 
 def Label() -> U32:
-  271
+  274
 
 def Last() -> U32:
-  274
+  277
 
 # what S.Shader.ok looks at in a lane
 def F0() -> F.Fix:
-  Ck.Fix0(Ids(), Label(), S.Made.ss(86n, Ck.First()))
+  Ck.Fix0(Ids(), Label(), S.Made.ss(87n, Ck.First()))
 
 def A() -> Sh.Code:
   Ks.A(G.Group.shader())
@@ -65,7 +66,7 @@ def Z() -> Sh.Code:
 
 # the label of the loop, the first id of a pass, and the first one of the end
 def Loop() -> U32:
-  Tt.Code.next(A(), 275)
+  Tt.Code.next(A(), 278)
 
 def Pass() -> U32:
   U32.inc(Tt.Exp.next(Ma.V(Ma.Run()), U32.add(Loop(), 4)))
@@ -76,7 +77,7 @@ def End() -> U32:
 def ok.vars() -> Yes(C.Vars.ok(F0())):
   {==}
 
-def ok.start() -> Yes(C.Code.ok(A(), False{}, F0(), 275)):
+def ok.start() -> Yes(C.Code.ok(A(), False{}, F0(), 278)):
   {==}
 
 def ok.loop.head() -> Yes(X.Exp.ok(Ma.V(Ma.Run()), F0(), U32.add(Loop(), 4), Nil{}) && (F.New(Tt.Exp.next(Ma.V(Ma.Run()), U32.add(Loop(), 4)), F.Fix.n0(F0()), [Tt.Exp.id(Ma.V(Ma.Run()), F.Fix.ids(F0()), U32.add(Loop(), 4))]) && E.Const.ok(F0(), 0))):
@@ -158,8 +159,97 @@ def ok.decide() -> Yes(C.Code.ok(Then(Late()), False{}, F0(), N3())):
 def ok.park() -> Yes(C.Code.ok(Else(Late()), False{}, F0(), Tt.Code.next(Then(Late()), N3()))):
   {==}
 
-def ok.turn() -> Yes(C.Code.ok(Turn(), False{}, F0(), Tt.Code.next(Boards(), N1()))):
+# A turn, in its parts
+# --------------------
+
+def Slice(c: Sh.Code) -> Sh.Code:
+  G.Group.slice(c)
+
+def Cases(os: List<&2, Ma.Op>) -> Sh.Code:
+  Slice(G.Group.cases(os))
+
+def Select() -> Sh.Exp:
+  Ma.And(Ma.V(Ma.Code()), Ma.K(127))
+
+# what comes after the operation
+def Late.part() -> Sh.Code:
+  Slice(Gt.Group.tail())
+
+def All() -> Sh.Code:
+  Ks.Seq(Cases(Ks.Ops1()), Ks.Seq(Cases(Ks.Ops2()), Ks.Seq(Cases(Ks.Ops3()), Cases(Ks.Ops4()))))
+
+def turn.parts() -> {Turn() == Ks.Seq(Slice(Ks.Turn.head()), Sh.Code.switch{Select(), All(), Late.part()}) : Sh.Code}:
   {==}
+
+# where the head of a turn begins, the switch, the parts of its cases, and what comes after them
+def T1() -> U32:
+  Tt.Code.next(Boards(), N1())
+
+def T2() -> U32:
+  Tt.Code.next(Slice(Ks.Turn.head()), T1())
+
+def T3() -> U32:
+  Tt.Cases.count(All(), U32.inc(Tt.Exp.next(Select(), T2())))
+
+def T4() -> U32:
+  Tt.Code.next(Cases(Ks.Ops1()), T3())
+
+def T5() -> U32:
+  Tt.Code.next(Cases(Ks.Ops2()), T4())
+
+def T6() -> U32:
+  Tt.Code.next(Cases(Ks.Ops3()), T5())
+
+def T7() -> U32:
+  Tt.Code.next(All(), T3())
+
+def ok.head() -> Yes(C.Code.ok(Slice(Ks.Turn.head()), False{}, F0(), T1())):
+  {==}
+
+def ok.select() -> Yes(X.Exp.ok(Select(), F0(), T2(), Nil{})):
+  {==}
+
+def ok.ops1() -> Yes(C.Code.ok(Cases(Ks.Ops1()), True{}, F0(), T3())):
+  {==}
+
+def ok.ops2() -> Yes(C.Code.ok(Cases(Ks.Ops2()), True{}, F0(), T4())):
+  {==}
+
+def ok.ops3() -> Yes(C.Code.ok(Cases(Ks.Ops3()), True{}, F0(), T5())):
+  {==}
+
+def ok.ops4() -> Yes(C.Code.ok(Cases(Ks.Ops4()), True{}, F0(), T6())):
+  {==}
+
+def ok.after() -> Yes(C.Code.ok(Late.part(), False{}, F0(), T7())):
+  {==}
+
+# a chain of cases after another one
+def ok.chain(c: Sh.Code, +k: Sh.Code, +f: F.Fix, +n: U32, +hc: Yes(C.Code.ok(c, True{}, f, n)), hk: Yes(C.Code.ok(k, True{}, f, Tt.Code.next(c, n)))) -> Yes(C.Code.ok(Ks.Seq(c, k), True{}, f, n)):
+  match c:
+    case Sh.Code.end{}:
+      hk
+    case Sh.Code.case{+a, +rest}:
+      +na = Tt.Code.next(a, n)
+      +c1 = C.Code.ok(a, False{}, f, n)
+      +c2 = C.Code.ok(rest, True{}, f, na)
+      K.and.i(c1, C.Code.ok(Ks.Seq(rest, k), True{}, f, na), K.and.l(c1, c2, hc), ok.chain(rest, k, f, na, K.and.r(c1, c2, hc), hk))
+    case Sh.Code.set{+v, +e, +d}:
+      K.ff(Yes(C.Code.ok(Ks.Seq(Sh.Code.set{v, e, d}, k), True{}, f, n)), hc)
+    case Sh.Code.put{+b, +i, +e, +d}:
+      K.ff(Yes(C.Code.ok(Ks.Seq(Sh.Code.put{b, i, e, d}, k), True{}, f, n)), hc)
+    case Sh.Code.if{+t, +a, +b, +d}:
+      K.ff(Yes(C.Code.ok(Ks.Seq(Sh.Code.if{t, a, b, d}, k), True{}, f, n)), hc)
+    case Sh.Code.switch{+e, +cs, +d}:
+      K.ff(Yes(C.Code.ok(Ks.Seq(Sh.Code.switch{e, cs, d}, k), True{}, f, n)), hc)
+
+def ok.all() -> Yes(C.Code.ok(All(), True{}, F0(), T3())):
+  ok.chain(Cases(Ks.Ops1()), Ks.Seq(Cases(Ks.Ops2()), Ks.Seq(Cases(Ks.Ops3()), Cases(Ks.Ops4()))), F0(), T3(), ok.ops1(),
+    ok.chain(Cases(Ks.Ops2()), Ks.Seq(Cases(Ks.Ops3()), Cases(Ks.Ops4())), F0(), T4(), ok.ops2(), ok.chain(Cases(Ks.Ops3()), Cases(Ks.Ops4()), F0(), T5(), ok.ops3(), ok.ops4())))
+
+def ok.turn() -> Yes(C.Code.ok(Turn(), False{}, F0(), T1())):
+  Ck.ok.code.eq(Turn(), Ks.Seq(Slice(Ks.Turn.head()), Sh.Code.switch{Select(), All(), Late.part()}), False{}, F0(), T1(), turn.parts(),
+    Ck.ok.seq(Slice(Ks.Turn.head()), Sh.Code.switch{Select(), All(), Late.part()}, F0(), T1(), ok.head(), Ck.ok.sw(Select(), All(), Late.part(), F0(), T2(), ok.select(), ok.all(), ok.after())))
 
 def ok.end() -> Yes(C.Code.ok(Z(), False{}, F0(), End())):
   {==}
@@ -218,6 +308,6 @@ def rest.fresh(+ps: List<&2, Sx.Phi>, +code: List<&2, Sx.Ins>, +g: Sx.Merge, +x:
       %Equal.sym(Tr.Tree<Unit>, Ck.Units(t), Tr.Tree.set(Unit, Tr.Tree.none{}, Label(), Unit{}), Ck.units.with(Sx.Block{Label(), ps, code, g, x}, Tr.Tree.none{})) : {Ck.Fresh.u(Tail(Ck.Shader.labels(G.Group.shader(), Last())), _) == True{} : Bool};
       fresh.rest()))
 
-# LEMMA: a lane whose code has these blocks, after a first one with the label 271, finds each of them
+# LEMMA: a lane whose code has these blocks, after a first one with the label 274, finds each of them
 def placed(+f: F.Fix, +ps: List<&2, Sx.Phi>, +code: List<&2, Sx.Ins>, +g: Sx.Merge, +x: Sx.Term, c: {La.Code.blocks(F.Fix.c(f)) == Ds.Blocks.by_label(Con{Sx.Block{Label(), ps, code, g, x}, Rest()}, Tr.Tree.none{}) : La.Blocks()}) -> C.Placed(Rest(), f):
   La.placed.go(Rest(), La.With(Sx.Block{Label(), ps, code, g, x}, Tr.Tree.none{}), f, Ds.Blocks.by_label(Rest(), La.With(Sx.Block{Label(), ps, code, g, x}, Tr.Tree.none{})), {==}, c, rest.fresh(ps, code, g, x))
