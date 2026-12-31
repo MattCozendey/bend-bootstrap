@@ -1,0 +1,19 @@
+C6 and C7, statements at the level of S.Cells. Files: src/Targets/Spirv/Build/proofs/lanes_pieces.bend, lanes_clean.bend
+The code (Nursery.next, Pieces.start, Settle, Clean, Fresh, Show) gives registers. What the registers say is a function on S.Space here; each keeps S.Cells.fine. That the code computes that function comes after it.
+
+Lanes.put(ss, l, s): the lane l has the memory s now.       Last(c, e): shown, notes and all spans end at e or before.
+Space.show(y, k, s)   Show: the nursery starts at hp, the old space at top; no cell is left in either; in a room at the end of the old space, that ends at hp and the nursery is the old one
+Space.next(y, k, n, e, s)   Nursery.next: a nursery of n words at top, the old space behind it, the memory ends at e
+Space.move(y, k, a, e, s)   Pieces.start: the old space starts at a, the memory ends at e
+Space.clean(y, k, s)  Clean           Space.fresh(y, k, o, a, e)  Fresh, in a piece from a to e whose nursery has o words
+(k: Slack())
+
+C6
+show.fine    the cells of the lane end at h, the new notes ns (records, what a lane left, a parked place) lie from h to hp
+             -> Cells.fine(shown, notes, ss) but for ns -> Cells.fine(Show.of(lay, shown), ns ++ notes, Lanes.put(ss, l, Space.show s))
+next.fine    no cell in the lane, top + n <= e, and e = end, or the lane is the last one (Last) -> Cells.fine -> Cells.fine with Space.next
+pieces.fine  one lane, which is the last one, top <= b, pieces of p words each from b on -> Cells.fine with each piece as a note, and Space.move
+settle.fine  = next.fine, or nothing changes
+C7
+clean.fine   Cells.fine -> Cells.fine with Space.clean, which has no cell, and hp = start
+fresh.fine   the note of the piece of l, and l has no memory yet -> Cells.fine with that note away and the lane l with Space.fresh. So the first work of a lane in an epoch starts with S.Space.fit and an empty nursery
