@@ -46,6 +46,14 @@ def Check.right(l: Nat, +g: N.Prog, +q: Ss.Fix, +cs2: S.Cells, +w: Mm.Buffers, +
     case 1n+_:
       Unit
 
+# For the clause that only the first lane has memory (N.Alone.first). The first lane has a space after the turn. Another lane takes its piece only when it saw the pieces: then the word of the pieces that it reads is not 0
+def Alone.right(l: Nat, +g: N.Prog, +r: U32, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers) -> Data:
+  match l:
+    case 0n:
+      Hp.Ex(S.Space, s => {S.Spaces.of(N.Cells.lanes(cs2), 0n) == Some{s} : Maybe<&2, S.Space>})
+    case 1n+_:
+      Gc.Alt({gone == Nil{} : Re.Spots()}, Hp.Ex(U32, x => Gc.And(S.Link.is(u, N.Prog.two(g), U32.add(G.At.pieces(), N.Other(r)), x), {U32.is_eq(x, 0) == False{} : Bool})))
+
 # LAW, open. The checkpoint, the pages and the limits. Grows: what the turn does to the spaces, from its owner
 def Memory.law() -> Type:
   @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) ->
@@ -59,12 +67,19 @@ def Root.law() -> Type:
 # LAW, open. Where the pieces are
 def Pieces.law() -> Type:
   @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) ->
-    @+m: U32 -> @+p: U32 -> @+k: U32 -> @+c: U32 -> N.Pieces.are(u, N.Prog.two(g), m, p, k, c) -> N.Pieces.are(w, N.Prog.two(g), m, p, k, c)
+    @+q: Ss.Fix -> @+ck: Maybe<&2, Ss.Call> -> @+r: U32 -> Grows(l, g, q, gone, cs, cs2, ck) -> Alone.right(l, g, r, gone, cs, cs2, u) -> Re.Back.fine(l, g, rs, gone, cs, u) ->
+      @+m: U32 -> @+p: U32 -> @+k: U32 -> @+c: U32 -> S.Link.is(u, N.Prog.two(g), G.At.mode(), m) -> N.Pieces.are(u, N.Prog.two(g), m, p, k, c, cs) -> N.Pieces.are(w, N.Prog.two(g), m, p, k, c, cs2)
+
+# LAW, open. Where the pieces were when the last dispatch ended
+def Read.law() -> Type:
+  @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) ->
+    @+q: Ss.Fix -> @+ck: Maybe<&2, Ss.Call> -> @+r: U32 -> S.Yes(U32.is_lt(r, 2)) -> Grows(l, g, q, gone, cs, cs2, ck) -> Alone.right(l, g, r, gone, cs, cs2, u) ->
+      @+p: U32 -> @+k: U32 -> @+c: U32 -> N.Read.pieces(u, N.Prog.two(g), N.Other(r), p, k, c, cs) -> N.Read.pieces(w, N.Prog.two(g), N.Other(r), p, k, c, cs2)
 
 # LAW, open. The first lane without a task, when another lane has the turn
 def Idle.law() -> Type:
   @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) ->
-    @+ts: Re.Tasks() -> {Nat.is_eq(l, 0n) == False{} : Bool} -> N.Root.idle(g, ts, cs, u) -> N.Root.idle(g, ts, cs2, w)
+    N.Cells.real(N.Prog.layout(g), u, cs) -> @+ts: Re.Tasks() -> {Nat.is_eq(l, 0n) == False{} : Bool} -> N.Root.idle(g, ts, cs, u) -> N.Root.idle(g, ts, cs2, w)
 
 # LAW, open. One word of the first lane that the state names, as the epoch and the mode
 def Word.law() -> Type:
