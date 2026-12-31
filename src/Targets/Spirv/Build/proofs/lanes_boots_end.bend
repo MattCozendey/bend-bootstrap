@@ -154,13 +154,24 @@ def Told(+two: Nat, +b: Bool, +r: Old, +vs: Vs(), +bs: Mm.Buffers, +c: Mm.Buffer
 def first.le(+two: Nat) -> Gc.Le(Sl.Slice.size(two), Nat.mul(64n, Sl.Slice.size(two))):
   K.le.add(Sl.Slice.size(two), Nat.mul(63n, Sl.Slice.size(two)))
 
+# a word behind the slice
+def nots.past(ps: V.Cells(), +two: Nat, +j: Nat, +le: Gc.Le(Sl.Slice.size(two), j), +h: L.Yes(Bw.In(ps))) -> Bw.Nots(ps, two, j):
+  match ps:
+    case Nil{}:
+      Unit{}
+    case Con{V.Cell{+r, +q, +x}, +rest}:
+      +i = K.and.l(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), Bw.In(rest), h)
+      +o = Ap.Off(two, r, q)
+      (Ap.more.ne(Nat.is_eq(j, o), j, o, {==}, K.le.trans(1n+o, Sl.Slice.size(two), j, Ap.off.in(two, r, q, K.lt.le(U32.to_nat(q), 128n, No.lt.nat(q, 128, K.and.r(Nat.is_lt(r, 2n), U32.is_lt(q, 128), i)))), le)),
+        nots.past(rest, two, j, le, K.and.r(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), Bw.In(rest), h)))
+
 # the count of the lanes is behind all slices
-def counts(ps: V.Cells(), +two: Nat, +f: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(two))) == True{} : Bool}, +fs: Bw.Fits(Sl.Slice.size(two)), +h: L.Yes(Ap.Ins(ps, Ln.Areas(Ln.Halves(two))))) -> R.Miss(ps, RS(two), 0, 0, Ie.Count.at(0, 0, Gr.U(two))):
+def counts(+ps: V.Cells(), +two: Nat, +f: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(two))) == True{} : Bool}, +fs: Bw.Fits(Sl.Slice.size(two)), +h: L.Yes(Bw.In(ps))) -> R.Miss(ps, RS(two), 0, 0, Ie.Count.at(0, 0, Gr.U(two))):
   +j = Nat.add(Nat.mul(64n, Sl.Slice.size(two)), 0n)
   +z = Sl.Slice.size(two)
   +fj = {(%Equal.sym(Nat, Nat.add(Nat.mul(64n, z), 0n), Nat.mul(64n, z), K.add.zero(Nat.mul(64n, z))) : Bw.Fits(_); Nu.fits.more(Nm.n30(), 2n, Nat.mul(64n, z), f)) : Bw.Fits(j)}
   %Equal.sym(U32, Ie.Count.at(0, 0, Gr.U(two)), Gr.U(j), Wd.count.is(two, 0n)) : R.Miss(ps, RS(two), 0, 0, _)
-  Ap.misses(ps, 0n, two, j, fs, fj, Inr{Inl{K.le.trans(z, Nat.mul(64n, z), j, first.le(two), K.le.add(Nat.mul(64n, z), 0n))}}, h)
+  Bw.misses(ps, two, j, fs, fj, h, nots.past(ps, two, j, K.le.trans(z, Nat.mul(64n, z), j, first.le(two), K.le.add(Nat.mul(64n, z), 0n)), h))
 
 # q: a word behind the machine
 def piece.miss(+ps: V.Cells(), +two: Nat, +q: U32, +hq: {A.Has(RS(two), 1n, q) == True{} : Bool}, +sm: Sw.Small(two), +f: L.Yes(Ie.Free(ps, 1n, q, RS(two))), +e: {A.Buf(RS(two), 1n) == 0 : U32}) -> R.Miss(ps, RS(two), 0, 0, U32.add(Gr.U(Nat.double(Y.Halves(two))), q)):
@@ -176,7 +187,7 @@ def pieces.miss(b: Bool, +r: Old, +two: Nat, +sm: Sw.Small(two)) -> R.Miss(Old.c
     case False{} Old{+sp, +lo, +rd, +v0, +v1, +v2, +v3, +v4, +a0, +a1, +a2, +a3, +a4, +q45, +q20, +q21, +q22, +q44, +q103, +q48, +ct, +y0, +w, +wk, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4, +p}:
       piece.miss(Ie.Words(a0, a1, a2, a3, a4, q45, q20, q21, q22, q44, q103, q48, ct, y0, False{}, w, wk, fl, ep, old, o0, o1, o2, o3, o4), two, 52, {==}, sm, {==}, {==})
 
-def ins(b: Bool, +r: Old, +two: Nat) -> L.Yes(Ap.Ins(Old.cells(b, r), Ln.Areas(Ln.Halves(two)))):
+def ins(b: Bool, +r: Old, +two: Nat) -> L.Yes(Bw.In(Old.cells(b, r))):
   match b r:
     case True{} Old{+sp, +lo, +rd, +v0, +v1, +v2, +v3, +v4, +a0, +a1, +a2, +a3, +a4, +q45, +q20, +q21, +q22, +q44, +q103, +q48, +ct, +y0, +w, +wk, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4, +p}:
       {==}
@@ -299,7 +310,7 @@ def slice.words(n: Nat, +two: Nat, +b: Bool, +r: Old, +vs: Vs(), +bs: Mm.Buffers
       +le = Ls.inside(1n+q1, two, p, hq, hn)
       +fj = Nu.fits.more(Nm.n30(), 2n, j, Nu.fits.le(Nm.n30(), j, Nat.mul(64n, z), K.le.trans(j, 1n+j, Nat.mul(64n, z), K.le.succ(j, j, K.le.refl(j)), le), f30))
       +up = K.le.trans(z, Nat.mul(1n+q1, z), j, K.le.add(z, Nat.mul(q1, z)), K.le.add(Nat.mul(1n+q1, z), p))
-      (Equal.trans(Maybe<&2, U32>, Me.Read(zs, 0, Gr.U(j)), Me.Read(c, 0, Gr.U(j)), Me.Read(bs, 0, Gr.U(j)), last.kept(two, b, r, vs, bs, v, k, w, c, zs, 1n+q1, p, hq, hn, {==}, h), first.kept(two, b, r, vs, bs, v, k, w, c, zs, j, Ap.misses(Old.cells(b, r), 0n, two, j, fs, fj, Inr{Inl{up}}, ins(b, r, two)), h)),
+      (Equal.trans(Maybe<&2, U32>, Me.Read(zs, 0, Gr.U(j)), Me.Read(c, 0, Gr.U(j)), Me.Read(bs, 0, Gr.U(j)), last.kept(two, b, r, vs, bs, v, k, w, c, zs, 1n+q1, p, hq, hn, {==}, h), first.kept(two, b, r, vs, bs, v, k, w, c, zs, j, Bw.misses(Old.cells(b, r), two, j, fs, fj, ins(b, r, two), nots.past(Old.cells(b, r), two, j, up, ins(b, r, two))), h)),
         slice.words(p, two, b, r, vs, bs, v, k, w, c, zs, q1, hq, K.le.trans(p, 1n+p, z, K.le.succ(p, p, K.le.refl(p)), hn), h))
 
 def slices(m: Nat, +two: Nat, +b: Bool, +r: Old, +vs: Vs(), +bs: Mm.Buffers, +v: Of.Vals, +k: Nat, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +hm: Gc.Le(m, 64n), +h: Whole(two, b, r, vs, bs, v, k, w, c, zs)) -> Af.Slices.kept(m, 0n, two, bs, zs):

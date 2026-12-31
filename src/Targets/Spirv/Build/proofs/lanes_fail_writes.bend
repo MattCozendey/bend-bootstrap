@@ -2096,21 +2096,35 @@ def Zero(m: Maybe<&2, U32>) -> Bool:
     case Some{x}:
       U32.is_eq(x, 0)
 
-# a way that did more than Clean has Fail 0
+def Is.one.may(m: Maybe<&2, U32>) -> Bool:
+  match m:
+    case None{}:
+      False{}
+    case Some{x}:
+      U32.is_eq(x, 1)
+
+def Fits(cl: Bool, +m: Maybe<&2, U32>) -> Bool:
+  match cl:
+    case True{}:
+      Zero(m) || Is.one.may(m)
+    case False{}:
+      Zero(m)
+
+# a way has Fail 0, or it has Fail 1 and did no more than Clean
 def Good(xs: Sts()) -> Bool:
   match xs:
     case Nil{}:
       True{}
     case Con{St{cl, _, +fs}, rest}:
-      (cl || Zero(Look(fs, G.Fail()))) && Good(rest)
+      Fits(cl, Look(fs, G.Fail())) && Good(rest)
 
 # between two turns, when these tests are 0; j: what is known of Join; me: of the number of the lane, and of the parked place
 def Start(+gs: Grds(), +j: Maybe<&2, U32>, +me: Maybe<&2, U32>) -> Sts():
   [St{True{}, gs, [Fact{G.Fail(), Some{0}}, Fact{G.Again(), Some{0}}, Fact{G.Goes(), Some{0}}, Fact{G.Taken(), None{}}, Fact{Ma.Many.var(), Some{0}}, Fact{G.Join(), j}, Fact{G.Me(), me}, Fact{G.Aside(), me}]}]
 
-# LEMMA: Fail is 0, or no more was written
+# LEMMA: Fail is 0, or it is 1 and no more was written
 def Fine(+a: Amb, +s: Me.St) -> Data:
-  Gc.Alt(S.Vars.has(C.St.vs(s), G.Fail(), 0), Clean(a, C.St.vs(s), C.St.bs(s)))
+  Gc.Alt(S.Vars.has(C.St.vs(s), G.Fail(), 0), Gc.And(S.Vars.has(C.St.vs(s), G.Fail(), 1), Clean(a, C.St.vs(s), C.St.bs(s))))
 
 def zero.may(m: Maybe<&2, U32>, h: Yes(Zero(m))) -> {m == Some{0} : Mu()}:
   match m h:
@@ -2118,6 +2132,13 @@ def zero.may(m: Maybe<&2, U32>, h: Yes(Zero(m))) -> {m == Some{0} : Mu()}:
       K.ff({None{} == Some{0} : Mu()}, h)
     case Some{+x} h:
       Equal.cong(U32, Mu(), z => Some{z}, x, 0, Uu.u32.eq(x, 0, h))
+
+def one.may(m: Maybe<&2, U32>, h: Yes(Is.one.may(m))) -> {m == Some{1} : Mu()}:
+  match m h:
+    case None{} h:
+      K.ff({None{} == Some{1} : Mu()}, h)
+    case Some{+x} h:
+      Equal.cong(U32, Mu(), z => Some{z}, x, 1, Uu.u32.eq(x, 1, h))
 
 def fact.has(+j: U32, m: Maybe<&2, U32>, +x: U32, +us: Xs(), e: {m == Some{x} : Mu()}, h: Fact.now(Fact{j, m}, us)) -> S.Vars.has(us, j, x):
   match m e h:
@@ -2141,12 +2162,12 @@ def look.at(fs: Facts(), +i: U32, +x: U32, +us: Xs(), e: {Look(fs, i) == Some{x}
     case Con{Fact{+j, +m}, +rest} e Tuple{b, r}:
       look.at.if(U32.is_eq(j, i), j, m, i, x, us, rest, {==}, e, b, k => look.at(rest, i, x, us, k, r))
 
-def good.one(cl: Bool, +fs: Facts(), +a: Amb, +s: Me.St, g: Yes(cl || Zero(Look(fs, G.Fail()))), f: Facts.now(fs, C.St.vs(s)), c: Gc.Alt(No(cl), Clean(a, C.St.vs(s), C.St.bs(s)))) -> Fine(a, s):
+def good.one(cl: Bool, +fs: Facts(), +a: Amb, +s: Me.St, +g: Yes(Fits(cl, Look(fs, G.Fail()))), +f: Facts.now(fs, C.St.vs(s)), c: Gc.Alt(No(cl), Clean(a, C.St.vs(s), C.St.bs(s)))) -> Fine(a, s):
   match cl c:
     case True{} Inl{e}:
       K.ft(Fine(a, s), e)
     case True{} Inr{x}:
-      Inr{x}
+      or.case(Zero(Look(fs, G.Fail())), Is.one.may(Look(fs, G.Fail())), Fine(a, s), g, z => Inl{look.at(fs, G.Fail(), 0, C.St.vs(s), zero.may(Look(fs, G.Fail()), z), f)}, o => Inr{(look.at(fs, G.Fail(), 1, C.St.vs(s), one.may(Look(fs, G.Fail()), o), f), x)})
     case False{} _:
       Inl{look.at(fs, G.Fail(), 0, C.St.vs(s), zero.may(Look(fs, G.Fail()), g), f)}
 
@@ -2155,9 +2176,9 @@ def good(xs: Sts(), +a: Amb, +s: Me.St, g: Yes(Good(xs)), h: Now(a, xs, C.St.vs(
     case Nil{} _ e:
       Empty.absurd(Fine(a, s), e)
     case Con{St{+cl, +gs, +fs}, +rest} +g Inl{Tuple{f, Tuple{c, _}}}:
-      good.one(cl, fs, a, s, K.and.l(cl || Zero(Look(fs, G.Fail())), Good(rest), g), f, c)
+      good.one(cl, fs, a, s, K.and.l(Fits(cl, Look(fs, G.Fail())), Good(rest), g), f, c)
     case Con{St{+cl, _, +fs}, +rest} +g Inr{r}:
-      good(rest, a, s, K.and.r(cl || Zero(Look(fs, G.Fail())), Good(rest), g), r)
+      good(rest, a, s, K.and.r(Fits(cl, Look(fs, G.Fail())), Good(rest), g), r)
 
 # One instruction, and the end of the turn
 # ----------------------------------------
@@ -2537,8 +2558,8 @@ def fine.then(+vs: Xs(), +v: Mm.Buffers, +b: U32, +rl: U32, +xs: Xs(), +u: Mm.Bu
   match c h:
     case _ Inl{z}:
       Inl{z}
-    case Tuple{p, q} Inr{Tuple{k, l}}:
-      Inr{(stay.then(Kept(), vs, xs, C.St.vs(s), p, k), Pl.from.then(Words(b, rl), v, u, C.St.bs(s), q, l))}
+    case Tuple{p, q} Inr{Tuple{o, Tuple{k, l}}}:
+      Inr{(o, (stay.then(Kept(), vs, xs, C.St.vs(s), p, k), Pl.from.then(Words(b, rl), v, u, C.St.bs(s), q, l)))}
 
 # between two turns, before the head
 def Rests(+vs: Xs()) -> Data:
