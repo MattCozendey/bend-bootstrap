@@ -112,5 +112,5 @@ def fits.of(+u: Mm.Buffers, +w: Mm.Buffers, +sz: {W.Size(w, 1) == W.Size(u, 1) :
 # LAW. u: before the pass, w: after it
 def step(+g: N.Prog, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +ro: Re.Room(N.Prog.two(g)), +k: Sa.Keeps(Re.Zones(g, 0n, cs, Nil{}, Fz.Links(), Nil{}), u, w), +f: S.Cells.fine(N.Prog.layout(g), cs), +o: N.Spaces.order(N.Cells.lanes(cs), N.Prog.layout(g)), +fw: N.Spaces.few(N.Cells.lanes(cs)),
   +re: N.Cells.real(N.Prog.layout(g), u, cs), +mf: Re.Memory.fits(u)) -> Re.Step(g, 0n, Nil{}, Fz.Links(), Nil{}, cs, cs, u, w):
-  +sz = {Rr.size.keeps(Re.Zones(g, 0n, cs, Nil{}, Fz.Links(), Nil{}), u, w, 1, k, {==}) : {W.Size(w, 1) == W.Size(u, 1) : Maybe<&2, U32>}}
+  +sz = {Rr.size.keeps(Re.Zones(g, 0n, cs, Nil{}, Fz.Links(), Nil{}), u, w, 1, k) : {W.Size(w, 1) == W.Size(u, 1) : Maybe<&2, U32>}}
   (({==}, ro), (k, (cells(N.Prog.layout(g), cs, f, o, fw), ((Inl{{==}}, Unit{}), (Fz.fine(), (ends(g, cs, u, w, sz, re), fits.of(u, w, sz, mf)))))))

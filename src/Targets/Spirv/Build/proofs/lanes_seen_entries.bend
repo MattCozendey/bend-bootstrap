@@ -120,11 +120,20 @@ def told(b: Bool, +id: Nat, +nr: Mn.Near(id)) -> {U32.add(O.Right(S.Bytes(id), 2
       %Equal.sym(U32, O.Right(S.Bytes(id), 2n), Gr.U(Nat.double(id)), address(id, nr)) : {U32.add(_, 3) == Gr.U(At(id, 3n)) : U32}
       number(id, 3n)
 
+def not.two(+x: U32, h: Gc.Alt({x == 0 : U32}, {x == 3 : U32})) -> {U32.is_eq(x, 2) == False{} : Bool}:
+  match h:
+    case Inl{+e}:
+      %Equal.sym(U32, x, 0, e) : {U32.is_eq(_, 2) == False{} : Bool}
+      {==}
+    case Inr{+e}:
+      %Equal.sym(U32, x, 3, e) : {U32.is_eq(_, 2) == False{} : Bool}
+      {==}
+
 def quiet.if(z: Bool, +bs: Mm.Buffers, +id: Nat, +q: Nat, +y: U32, +ez: {U32.is_eq(y, 2) == z : Bool}, +r: {Me.Read(bs, 1, Gr.U(At(id, q))) == Some{y} : Maybe<&2, U32>}, h: N.Word.quiet(bs, id, Gr.U(q))) -> {z == False{} : Bool}:
   match h:
     case (+x, (+a, +c)):
       +e = {K.some.inj(U32, x, y, Equal.trans(Maybe<&2, U32>, Some{x}, Me.Read(bs, 1, Gr.U(At(id, q))), Some{y}, Equal.sym(Maybe<&2, U32>, Me.Read(bs, 1, Gr.U(At(id, q))), Some{x}, (%note(id, q) : {Me.Read(bs, 1, _) == Some{x} : Maybe<&2, U32>}; a)), r)) : {x == y : U32}}
-      Equal.trans(Bool, z, U32.is_eq(y, 2), False{}, Equal.sym(Bool, U32.is_eq(y, 2), z, ez), (%e : {U32.is_eq(_, 2) == False{} : Bool}; c))
+      Equal.trans(Bool, z, U32.is_eq(y, 2), False{}, Equal.sym(Bool, U32.is_eq(y, 2), z, ez), (%e : {U32.is_eq(_, 2) == False{} : Bool}; not.two(x, c)))
 
 def one.quiet(b: Bool, +bs: Mm.Buffers, +id: Nat, h: N.Record.quiet(bs, id)) -> N.Word.quiet(bs, id, Gr.U(Told.at(b))):
   match b h:
@@ -291,11 +300,11 @@ def in.size(+id: Nat, +n: U32, +m: U32, +bs: Mm.Buffers, +ns: List<&2, Gc.Spot>,
   (n, (e, ((%K.some.inj(U32, m, n, Equal.trans(Maybe<&2, U32>, Some{m}, W.Size(bs, 1), Some{n}, Equal.sym(Maybe<&2, U32>, W.Size(bs, 1), Some{m}, f), e)) : Up.Paged(_); wh), Li2.within.has(ns, id, S.Record.words(), 0n, U32.to_nat(U32.shrn(n, 1n)), w, h))))
 
 # the record of an offer that counts is in the memory
-def in.memory(+a: S.All, cs: S.Cells, +y: Rt.Layout, +bs: Mm.Buffers, +id: Nat, h: Cp.Notes(a, cs, y, bs), i: S.Yes(S.Nats.has(Co.Numbers(a), id))) -> In.memory(id, bs):
+def in.memory(+a: S.All, cs: S.Cells, +y: Rt.Layout, +bs: Mm.Buffers, +id: Nat, h: Cp.Notes(a, cs, y, bs), i: S.Yes(S.Nats.has(N.Numbers(a), id))) -> In.memory(id, bs):
   match cs h:
     case S.Cells{_, +shown, +notes, +ss} Tuple{no, Tuple{Tuple{_, Tuple{+n, Tuple{+e, w}}}, Tuple{+m, Tuple{+f, wh}}}}:
       in.size(id, n, m, bs, notes, e, f, wh, Cp.middle(shown, notes, S.Spaces.spans(ss, y), U32.to_nat(U32.shrn(n, 1n)), Li2.within.app(shown, List.append(&2, Gc.Spot, notes, S.Spaces.spans(ss, y)), 0n, U32.to_nat(U32.shrn(n, 1n)), w)),
-        Cp.noted.at(Co.Numbers(a), id, notes, no, i))
+        Cp.noted.at(N.Numbers(a), id, notes, no, i))
 
 def some.of(+bs: Mm.Buffers, +id: Nat, +q: Nat, h: Sigma<&2, &2, U32, y => {Me.Read(bs, 1, Gr.U(At(id, q))) == Some{y} : Maybe<&2, U32>}>) -> Hp.Ex(U32, y => {Me.Read(bs, 1, Gr.U(At(id, q))) == Some{y} : Maybe<&2, U32>}):
   h
