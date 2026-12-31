@@ -2,8 +2,7 @@ Track simrow: the row that a helper gets. Lemma 16.
 STATE, 2026-12-31: PROVEN. Files of this track, all in src/Targets/shared/roles/proofs, in the order in which they use each other:
  read_above     a reader never lowers Reg.hp
  help_state     what is known while a row is read (Env, Now, Inv), and which words can change
- help_read      the reader of a block, for a helper;  help_slot, help_block  the slot and the block of one slice
- help_handle    handle.run: Fun.handle reads its slices as Slices.read does
+ help_read, help_slot, help_block   small facts of the row;  help_handle  its fields, and handle.run: the bridge to commands_handle.bend
  help_known     Worker.has stays when only cells change
  help_loop      Loop: what holds between two commands. settle: Loop again after a change of cells
  help_commands  a command starts with its tag;  help_evict  hints and evict
@@ -30,10 +29,8 @@ SECOND TASK, the chain of a main (Main.step.law of steps.bend):
  main_chain NEEDS a change of steps.bend that is NOT in this branch yet: Now.is_placed(c, rs) in Main.goes after Main.runs (Empty for Now.call{Call.done{_}} with a row, else Unit).
  With it the small book of main_chain is 6,360 of 6,360 defs. Without it main_chain does not check, so src/main.bend does not import it.
 
-THE TWO PROOFS OF Fun.handle: help_handle.bend (handle.run, for the row of a helper) and commands_handle.bend of wip/roles (Handle.is_right of commands_handle_spec.bend, for the row of a main).
- commands_handle asks for less: steps and words of the slices only (help_handle: of the whole row), any reader (Taker). It says more: how far Reg.hp goes. It does not say
- that Flats (the flat arrays) stays, which Inv of help_state has. It asks for all functions of the commands (Funs.in), help_handle for those that it calls.
- So commands_handle stays. help_handle can go when Held gives Flats and help_rows takes its result; help_block, help_slot and help_read stay as long as others use them.
+Fun.handle HAS ONE PROOF: commands_handle.bend, taken as it is from wip/roles abedcf9e. help_handle.bend is the bridge to it (handle.run in the words of help_state.bend).
+ The word of the flat arrays (1) stays by Lows of Held, so Held did not change. The steps and the words of the slices come from their bytes (sizes).
 
 COMMON
   Files of your own in src/Targets/shared/roles/proofs (or where the text says). Do not change files that others own: state.bend (wip/sim), talk_held.bend and talk_slots.bend (wip/roles), block_* and call_* (wip/rolecall), collect_* (wip/codec).

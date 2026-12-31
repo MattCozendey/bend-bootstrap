@@ -4,62 +4,24 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/impl.bend as Nt
-import ../../../../Compiler/Flow/impl.bend as Fl
-import ../../../../Compiler/Select/impl.bend as Sl
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
-import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
-import ../../../../Compiler/Runtime/proofs/gc_mem.bend as Me
-import ../../../../Compiler/Runtime/proofs/gc_does.bend as Do
-import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
-import ../../../../Compiler/Select/proofs/rel.bend as Re
-import ../../../../Compiler/Select/proofs/sim_spec.bend as Sm
 import ../../../../Compiler/Select/proofs/turn_bytes.bend as By
-import ../../../../Compiler/Select/proofs/turn_spec.bend as Tn
-import ../../../Pair/body.bend as B
 import ../../../Pair/role.bend as Pr
 import ../names.bend as Nm
 import ../codec.bend as Cd
 import ../slots.bend as Ss
 import ../commands.bend as Cm
-import ../main.bend as Ma
 import ../worker.bend as Wk
 import ./field_spec.bend as Fs
-import ./slots_table.bend as T
-import ./slots_run.bend as R
-import ./slots_number.bend as Nu
 import ./row_bytes.bend as Rb
-import ./talk_held.bend as H
-import ./talk_slots.bend as Ts
-import ./mark.bend as Mk
-import ./state.bend as Sa
-import ./work_row_spec.bend as W
-import ./commands_held.bend as Hd
 import ./commands_evict.bend as Ev
-import ./help_state.bend as Cs
-import ./help_slot.bend as Sl2
-import ./help_block.bend as Bk
 import ./help_handle.bend as Hh
-import ./help_known.bend as Kn
-import ../../../../Compiler/Runtime/proofs/gc_funs.bend as Fu
-import ../../../Pair/partner.bend as Pa
-import ./slots_free.bend as Fe
+import ./commands_handle_spec.bend as Hn
 import ./says_row.bend as Sr
-import ./queue_spec.bend as Q
-import ./queue_laws.bend as Ql
-import ./commands_kids.bend as Kd
-import ./help_read.bend as Rd
 import ./help_loop.bend as Lo
-import ./help_commands.bend as Co
-import ./help_evict.bend as Et
-import ./help_queue.bend as Hq
 import ./names_spec.bend as Ns
-import ./read_words.bend as Rw
-import ../../../../Compiler/Runtime/proofs/gc_ops.bend as O
-import ../../../../Compiler/Select/proofs/sim_heap.bend as Sh
-import ./help_submit.bend as Hs
-import ./help_end.bend as He
 import ../block.bend as Bl
 import ../message.bend as Msg
 import ../collect.bend as Col
@@ -124,13 +86,12 @@ def resume.at(n: Nat, j: Nat, +b: Nat, +i: Nat, +gs: Fs2(), +lt: Gc.Le(1n+j, n),
       %K.add.succ(k, i) : {Nt.Fun.find(gs, Nt.Fn.rt{Wk.Code.resume(b, _)}) == Some{Wk.Fun.resume(b, _)} : Maybe<&2, Nt.Fun>}
       resume.at(m, k, b, 1n+i, gs, lt, g)
 
-def linked.with(+s: Lo.Sta, +fine: Ns.Names.fine(Lo.S.ns(s)), +cuts: C.Cuts.named(Lo.S.cs(s), Lo.S.ns(s), Lo.S.us(s)), +hpart: {Nt.Fun.find(Lo.S.gs(s), Nt.Fn.rt{Wk.Code.part(Lo.S.b(s))}) == Some{C.Part.fun(Lo.S.b(s), Lo.S.cs(s), Lo.S.ns(s))} : Maybe<&2, Nt.Fun>},
-  +hcom: {Nt.Fun.find(Lo.S.gs(s), Nt.Fn.rt{Wk.Code.commands(Lo.S.b(s))}) == Some{Wk.Fun.commands(Lo.S.b(s))} : Maybe<&2, Nt.Fun>}, +hq: Gc.Funs.in(Con{Wk.Fun.next(Lo.S.b(s), Ss.Slots{Lo.S.a(s), Lo.S.c(s)}), Con{Wk.Fun.submit(Lo.S.b(s), Ss.Slots{Lo.S.a(s), Lo.S.c(s)}), Con{Wk.Fun.cancel(Lo.S.b(s), Ss.Slots{Lo.S.a(s), Lo.S.c(s)}), Ss.Slots.funs(Wk.Code.slots(Lo.S.b(s)), Ss.Slots{Lo.S.a(s), Lo.S.c(s)})}}}, Lo.S.gs(s)),
-  +hbl: Gc.Funs.in(Bl.Block.funs(Wk.Code.block(Lo.S.b(s)), Lo.S.ns(s), Wk.Read.call(Lo.S.b(s))), Lo.S.gs(s)), hcod: Gc.Funs.in(Cd.Codec.funs(Wk.Code.codec(Lo.S.b(s))), Lo.S.gs(s)),
+def linked.with(+s: Lo.Sta, +hcom: {Nt.Fun.find(Lo.S.gs(s), Nt.Fn.rt{Wk.Code.commands(Lo.S.b(s))}) == Some{Wk.Fun.commands(Lo.S.b(s))} : Maybe<&2, Nt.Fun>}, +hq: Gc.Funs.in(Con{Wk.Fun.next(Lo.S.b(s), Ss.Slots{Lo.S.a(s), Lo.S.c(s)}), Con{Wk.Fun.submit(Lo.S.b(s), Ss.Slots{Lo.S.a(s), Lo.S.c(s)}), Con{Wk.Fun.cancel(Lo.S.b(s), Ss.Slots{Lo.S.a(s), Lo.S.c(s)}), Ss.Slots.funs(Wk.Code.slots(Lo.S.b(s)), Ss.Slots{Lo.S.a(s), Lo.S.c(s)})}}}, Lo.S.gs(s)),
+  +hd: Hn.Linked(Hh.Kit(Lo.Still(s)), Hh.View(Lo.Still(s))), hcod: Gc.Funs.in(Cd.Codec.funs(Wk.Code.codec(Lo.S.b(s))), Lo.S.gs(s)),
   ws: Gc.Funs.in(Cm.Commands.funs(Cm.Ways{Wk.Code.values(Lo.S.b(s)), Wk.Code.codec(Lo.S.b(s)), Wk.Code.block(Lo.S.b(s)), Wk.Code.slots(Lo.S.b(s)), Ss.Slots{Lo.S.a(s), Lo.S.c(s)}}), Lo.S.gs(s)), ss: Gc.Funs.in(Ss.Slots.funs(Wk.Code.slots(Lo.S.b(s)), Ss.Slots{Lo.S.a(s), Lo.S.c(s)}), Lo.S.gs(s))) -> Lo.Linked(s):
   match hcod ws ss:
     case Tuple{+read, _} Tuple{+wha, Tuple{+wki, Tuple{+wev, _}}} Tuple{+sput, Tuple{+sfree, Tuple{+strim, _}}}:
-      ((hcom, hq), ((wev, (read, (sfree, strim))), (wha, ((wki, read), ((sput, (sfree, strim)), (hbl, (fine, Inr{({==}, (hpart, cuts))})))))))
+      ((hcom, hq), ((wev, (read, (sfree, strim))), (read, hd)))
 
 # FACT: a row uses functions that a helper has
 def linked.of(+s: Lo.Sta, +y: Rt.Layout, +ea: {Ss.Slots{Lo.S.a(s), Lo.S.c(s)} == Ss.Slots.of(y) : Ss.Slots}, +fine: Ns.Names.fine(Lo.S.ns(s)), +cuts: C.Cuts.named(Lo.S.cs(s), Lo.S.ns(s), Lo.S.us(s)), e: Each(Lo.S.b(s), y, Lo.S.ns(s), Wk.Cuts.parts(Lo.S.cs(s), Lo.S.ns(s)), Lo.S.gs(s))) -> Lo.Linked(s):
@@ -140,8 +101,9 @@ def linked.of(+s: Lo.Sta, +y: Rt.Layout, +ea: {Ss.Slots{Lo.S.a(s), Lo.S.c(s)} ==
       +gs = Lo.S.gs(s)
       +sl = {Ss.Slots{Lo.S.a(s), Lo.S.c(s)} : Ss.Slots}
       +ee = {Equal.sym(Ss.Slots, sl, Ss.Slots.of(y), ea) : {Ss.Slots.of(y) == sl : Ss.Slots}}
-      linked.with(s, fine, cuts, hpart, hcom, (%ee : Gc.Funs.in(Con{Wk.Fun.next(b, _), Con{Wk.Fun.submit(b, _), Con{Wk.Fun.cancel(b, _), Ss.Slots.funs(Wk.Code.slots(b), _)}}}, gs); (hnext, (hsub, (hcan, hsl)))), hbl, hcod,
-        (%ee : Gc.Funs.in(Cm.Commands.funs(Cm.Ways{Wk.Code.values(b), Wk.Code.codec(b), Wk.Code.block(b), Wk.Code.slots(b), _}), gs); hways), (%ee : Gc.Funs.in(Ss.Slots.funs(Wk.Code.slots(b), _), gs); hsl))
+      +ways = {(%ee : Gc.Funs.in(Cm.Commands.funs(Cm.Ways{Wk.Code.values(b), Wk.Code.codec(b), Wk.Code.block(b), Wk.Code.slots(b), _}), gs); hways) : Gc.Funs.in(Cm.Commands.funs(Cm.Ways{Wk.Code.values(b), Wk.Code.codec(b), Wk.Code.block(b), Wk.Code.slots(b), sl}), gs)}
+      +slots = {(%ee : Gc.Funs.in(Ss.Slots.funs(Wk.Code.slots(b), _), gs); hsl) : Gc.Funs.in(Ss.Slots.funs(Wk.Code.slots(b), sl), gs)}
+      linked.with(s, hcom, (%ee : Gc.Funs.in(Con{Wk.Fun.next(b, _), Con{Wk.Fun.submit(b, _), Con{Wk.Fun.cancel(b, _), Ss.Slots.funs(Wk.Code.slots(b), _)}}}, gs); (hnext, (hsub, (hcan, hsl)))), ((ways, (hcod, slots)), (fine, ((hpart, hbl), cuts))), hcod, ways, slots)
 
 # How long a row is
 # -----------------

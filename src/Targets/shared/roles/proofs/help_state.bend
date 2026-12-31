@@ -7,18 +7,14 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/impl.bend as Nt
-import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
-import ../../../../Compiler/Runtime/proofs/gc_mem.bend as Me
 import ../../../../Compiler/Runtime/proofs/gc_write.bend as Wr
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
-import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Compiler/Select/proofs/turn_bytes.bend as By
 import ../../../Pair/body.bend as B
-import ../../../Pair/role.bend as Pr
 import ../names.bend as Nm
 import ../cut.bend as Cu
 import ../slots.bend as Ss
@@ -87,10 +83,6 @@ def E.ns(x: Env) -> Nm.Names:
 def E.us(x: Env) -> List<&2, B.Func>:
   match x:
     case Env{_, _, _, _, _, _, _, _, _, us, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: us
-
-def E.o(x: Env) -> Nt.Ins:
-  match x:
-    case Env{_, _, _, _, _, _, _, _, _, _, o, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: o
 
 def E.d(x: Env) -> Nat:
   match x:
@@ -170,8 +162,6 @@ def fine.place(+x: Env, h: Env.fine(x)) -> R.Place(E.a(x), E.c(x), E.end(x), E.g
 def fine.room(+x: Env, h: Env.fine(x)) -> S.Room(E.all(x), E.e(x), E.end(x), E.g(x)): (_, (_, (_, (a, _)))) = h; a
 def fine.past(+x: Env, h: Env.fine(x)) -> Gc.Le(E.top(x), E.e(x)): (_, (_, (_, (_, (a, _))))) = h; a
 def fine.row(+x: Env, h: Env.fine(x)) -> Gc.Le(Nat.add(E.words(x), E.e(x)), Gc.Regs.hp(E.r(x))): (_, (_, (_, (_, (_, (a, _)))))) = h; a
-def fine.some(+x: Env, h: Env.fine(x)) -> Gc.Le(1n+Rt.Layout.start(E.y(x)), Gc.Regs.hp(E.r(x))): (_, (_, (_, (_, (_, (_, a)))))) = h; a
-
 def place.low(+a: Nat, +c: Nat, +end: Nat, +g: Hp.Eng, h: R.Place(a, c, end, g)) -> Gc.Le(32n, a):
   (_, (_, (a1, _))) = h
   a1
@@ -201,26 +191,6 @@ def Inv(+x: Env, n: Now) -> Data:
     case Now{+h, +m, +new, +old, +ss, +xs}:
       Gc.And(Gc.And(Gc.Le(Gc.Regs.hp(E.r(x)), h), Live(x, h, new, old)), Gc.And(Hd.Evens(E.k(x), E.ss0(x), ss), Mem.ok(x, m, new, old, ss, xs)))
 
-def N.h(n: Now) -> Nat:
-  match n:
-    case Now{h, _, _, _, _, _}: h
-
-def N.m(n: Now) -> T.Mem():
-  match n:
-    case Now{_, m, _, _, _, _}: m
-
-def N.ss(n: Now) -> H.Seens():
-  match n:
-    case Now{_, _, _, _, ss, _}: ss
-
-def N.xs(n: Now) -> T.Slots():
-  match n:
-    case Now{_, _, _, _, _, xs}: xs
-
-def Now.state(+x: Env, n: Now) -> Nt.State:
-  match n:
-    case Now{h, m, _, _, _, _}: R.St(m, Hp.Regs.at(E.r(x), h), E.g(x))
-
 # One word
 # --------
 
@@ -233,10 +203,6 @@ def most.at(+y: Rt.Layout, r: Gc.Regs, +h: Nat) -> {Hp.Regs.most(y, Hp.Regs.at(r
     case Gc.Regs{_, _, _, _, _, _, _, _}: {==}
 
 def hp.at(r: Gc.Regs, +h: Nat) -> {Gc.Regs.hp(Hp.Regs.at(r, h)) == h : Nat}:
-  match r:
-    case Gc.Regs{_, _, _, _, _, _, _, _}: {==}
-
-def at.at(r: Gc.Regs, +h: Nat, +i: Nat) -> {Hp.Regs.at(Hp.Regs.at(r, h), i) == Hp.Regs.at(r, i) : Gc.Regs}:
   match r:
     case Gc.Regs{_, _, _, _, _, _, _, _}: {==}
 
@@ -303,73 +269,8 @@ def mem.one(+x: Env, +fine: Env.fine(x), +h: Nat, +up: Gc.Le(Gc.Regs.hp(E.r(x)),
 def low.free(+x: Env, +h: Nat, +b: Nat, +i: {Hd.Is.its(b) == True{} : Bool}, +lo: Gc.Le(4n, b), +lt: Gc.Le(1n+b, 31n)) -> Free(x, h, b):
   Inl{(i, (lo, lt))}
 
-# The words of the children
-# -------------------------
-
-def kid.ok(y: Maybe<&2, Nt.Wd>, +x: Env, +fine: Env.fine(x), +h: Nat, +up: Gc.Le(Gc.Regs.hp(E.r(x)), h), +m: T.Mem(), +new: Spots(), +old: Spots(), +ss: H.Seens(), +xs: T.Slots(), +live: Live(x, h, new, old), +b: Nat, +f: Free(x, h, b), ok: Mem.ok(x, m, new, old, ss, xs)) ->
-  Mem.ok(x, Kd.Kid.mem(y, m, b), new, old, ss, xs):
-  match y:
-    case None{}: ok
-    case Some{+w}: mem.one(x, fine, h, up, m, new, old, ss, xs, live, b, w, f, ok)
-
-# FACT: the children go to the words from b on
-def kids.ok(ns: List<&2, U32>, +x: Env, +fine: Env.fine(x), +h: Nat, +up: Gc.Le(Gc.Regs.hp(E.r(x)), h), +bs: S.Bytes(), +m: T.Mem(), +new: Spots(), +old: Spots(), +ss: H.Seens(), +xs: T.Slots(), +live: Live(x, h, new, old), +b: Nat, +hb: Gc.Le(h, b),
-  +le: Gc.Le(Nat.add(Ev.len(ns), b), Hp.Regs.most(E.y(x), E.r(x))), ok: Mem.ok(x, m, new, old, ss, xs)) -> Mem.ok(x, Kd.Kids.mem(ns, bs, xs, m, b), new, old, ss, xs):
-  match ns le:
-    case Nil{} _: mem.one(x, fine, h, up, m, new, old, ss, xs, live, 24n, Nt.Wd.num{By.len(bs)}, low.free(x, h, 24n, {==}, {==}, {==}), ok)
-    case Con{+v, +rest} +le:
-      +most = Hp.Regs.most(E.y(x), E.r(x))
-      +n = Ev.len(rest)
-      +bs2 = S.Plus(bs, S.Field(v))
-      +y = {Kd.Here(T.At(xs, Nu.Cell(v))) : Maybe<&2, Nt.Wd>}
-      +m1 = {Ev.Read.mem(v, bs, m) : T.Mem()}
-      +m2 = {Kd.Kid.mem(y, m1, b) : T.Mem()}
-      kids.ok(rest, x, fine, h, up, bs2, m2, new, old, ss, xs, live, 1n+b, K.le.trans(h, b, 1n+b, hb, L.le.up(1n, b)), (%Equal.sym(Nat, Nat.add(n, 1n+b), 1n+Nat.add(n, b), K.add.succ(n, b)) : Gc.Le(_, most); le),
-        kid.ok(y, x, fine, h, up, m1, new, old, ss, xs, live, b, Inr{(hb, K.le.trans(1n+b, 1n+Nat.add(n, b), most, L.le.up(n, b), le))}, mem.one(x, fine, h, up, m, new, old, ss, xs, live, 24n, Nt.Wd.num{By.len(bs2)}, low.free(x, h, 24n, {==}, {==}, {==}), ok)))
-
-# New cells
-# ---------
-
-def first.words(n: Nat, +k: Nat, +m: T.Mem(), +o: T.Mem(), +e: Nat, +le: Gc.Le(Nat.add(n, e), k), +f: Hd.First(k, m, o)) -> {Hp.Mem.words(n, o, e) == Hp.Mem.words(n, m, e) : T.Mem()}:
-  match n:
-    case 0n: {==}
-    case 1n+(+p):
-      Me.words.eq(Nt.Mem.get(o, e), Nt.Mem.get(m, e), Hp.Mem.words(p, o, 1n+e), Hp.Mem.words(p, m, 1n+e), Hd.first.at(k, e, m, o, K.le.trans(1n+e, 1n+Nat.add(p, e), k, L.le.up(p, e), le), f),
-        first.words(p, k, m, o, 1n+e, (%Equal.sym(Nat, Nat.add(p, 1n+e), 1n+Nat.add(p, e), K.add.succ(p, e)) : Gc.Le(_, k); le), f))
-
-# FACT: a run that leaves the words below h alone, and makes cells there. The value of the row is still known
-def mem.first(+x: Env, +fine: Env.fine(x), +h: Nat, +up: Gc.Le(Gc.Regs.hp(E.r(x)), h), +m: T.Mem(), +new: Spots(), +old: Spots(), +ss: H.Seens(), +xs: T.Slots(), +o: T.Mem(), +new2: Spots(), +old2: Spots(), +f: Hd.First(h, m, o), +k: Ah.Keeps(m, new, old, o, new2, old2), ok: Mem.ok(x, m, new, old, ss, xs)) ->
-  Mem.ok(x, o, new2, old2, ss, xs):
-  (flats, (table, (words, (keeps, lows)))) = ok
-  +row = {K.le.trans(Nat.add(E.words(x), E.e(x)), Gc.Regs.hp(E.r(x)), h, fine.row(x, fine), up) : Gc.Le(Nat.add(E.words(x), E.e(x)), h)}
-  +eh = {K.le.trans(E.e(x), Nat.add(E.words(x), E.e(x)), h, L.le.up(E.words(x), E.e(x)), row) : Gc.Le(E.e(x), h)}
-  +th = {K.le.trans(E.top(x), E.e(x), h, fine.past(x, fine), eh) : Gc.Le(E.top(x), h)}
-  +ah = {Kd.past.low(E.a(x), E.c(x), h, th) : Gc.Le(E.a(x), h)}
-  +one = {K.le.trans(2n, 32n, h, {==}, K.le.trans(32n, E.a(x), h, fine.low(x, fine), ah)) : Gc.Le(2n, h)}
-  (Ah.flats.move(m, o, E.max(x), Hd.first.at(h, 1n, m, o, one, f), flats), (Hd.table.first(ss, xs, h, m, new, old, o, new2, old2, E.a(x), E.c(x), fine.low(x, fine), th, f, k, table),
-    (Equal.trans(T.Mem(), Hp.Mem.words(E.words(x), o, E.e(x)), Hp.Mem.words(E.words(x), m, E.e(x)), Nt.Bytes.words(E.all(x)), first.words(E.words(x), h, m, o, E.e(x), row, f), words),
-      (Ah.keeps.trans(E.m0(x), E.new0(x), E.old0(x), m, new, old, o, new2, old2, keeps, k), Hd.lows.trans(E.a(x), E.m0(x), m, o, lows, Hd.lows.first(E.a(x), h, m, o, ah, f))))))
-
-# Room
-# ----
-
-# FACT: words that no cell takes
-def live.up(+x: Env, +fine: Env.fine(x), +h: Nat, +new: Spots(), +old: Spots(), +i: Nat, +le: Gc.Le(h, i), +most: Gc.Le(i, Hp.Regs.most(E.y(x), E.r(x))), +live: Live(x, h, new, old)) -> Live(x, i, new, old):
-  %at.at(E.r(x), h, i) : Hp.Live(E.y(x), E.l(x), E.max(x), _, E.g(x), new, old)
-  Hp.up(E.y(x), fine.layout(x, fine), E.l(x), E.max(x), Hp.Regs.at(E.r(x), h), E.g(x), new, old, live, i, (%Equal.sym(Nat, Gc.Regs.hp(Hp.Regs.at(E.r(x), h)), h, hp.at(E.r(x), h)) : Gc.Le(_, i); le),
-    (%Equal.sym(Nat, Hp.Regs.most(E.y(x), Hp.Regs.at(E.r(x), h)), Hp.Regs.most(E.y(x), E.r(x)), most.at(E.y(x), E.r(x), h)) : Gc.Le(i, _); most))
-
 # A slot
 # ------
-
-def words.put(k: Nat, +j: Nat, +m: T.Mem(), +a: Nat, +c: Nat, +n: Nat, +i: Nat, +s: T.Slot(), +e: Nat, +hi: Gc.Le(1n+i, c), +far: R.Far(j, n, i), +lo: Gc.Le(32n, a), +h: Gc.Le(Nat.add(c, Nat.add(a, c)), e)) ->
-  {Hp.Mem.words(k, R.Put.mem(j, m, a, c, n, i, s), e) == Hp.Mem.words(k, m, e) : T.Mem()}:
-  match k:
-    case 0n: {==}
-    case 1n+(+p):
-      +o = {R.Put.mem(j, m, a, c, n, i, s) : T.Mem()}
-      Me.words.eq(Nt.Mem.get(o, e), Nt.Mem.get(m, e), Hp.Mem.words(p, o, 1n+e), Hp.Mem.words(p, m, 1n+e), Fe.put.same(j, m, a, c, n, i, s, e, hi, far, Ev.out.of(e, a, c, lo, h)),
-        words.put(p, j, m, a, c, n, i, s, 1n+e, hi, far, lo, K.le.trans(Nat.add(c, Nat.add(a, c)), e, 1n+e, h, L.le.up(1n, e))))
 
 def table.few(+ss: H.Seens(), +xs: T.Slots(), -m: T.Mem(), -new: Spots(), -old: Spots(), +a: Nat, +c: Nat, h: H.Table(ss, xs, m, new, old, a, c)) -> Gc.Le(T.Len(xs), c):
   ((_, (hc, _)), _) = h
@@ -377,20 +278,6 @@ def table.few(+ss: H.Seens(), +xs: T.Slots(), -m: T.Mem(), -new: Spots(), -old: 
 
 def one.below(+a: Nat, +c: Nat, +lo: Gc.Le(32n, a)) -> Fe.Out(1n, a, c):
   Ev.out.low(1n, a, c, lo, {==})
-
-# FACT: the slot i gets the value of s, which is that of x
-def mem.put(+x: Env, +fine: Env.fine(x), +h: Nat, +m: T.Mem(), +new: Spots(), +old: Spots(), +ss: H.Seens(), +xs: T.Slots(), +live: Live(x, h, new, old), +j: Nat, +i: Nat, +s: Ts.X(), +w: T.Slot(), +hi: Gc.Le(1n+i, E.c(x)), +far: R.Far(j, T.Len(xs), i),
-  +held: H.Seen.held(s, w, m, new, old), ok: Mem.ok(x, m, new, old, ss, xs)) -> Mem.ok(x, R.Put.mem(j, m, E.a(x), E.c(x), T.Len(xs), i, w), new, old, Ts.Put(ss, i, s), T.Put(xs, i, w)):
-  (flats, (table, (row, (keeps, lows)))) = ok
-  +a = E.a(x)
-  +c = E.c(x)
-  +n = {R.Put.mem(j, m, a, c, T.Len(xs), i, w) : T.Mem()}
-  +lo = {fine.low(x, fine) : Gc.Le(32n, a)}
-  +low = {live.low(x, fine, h, new, old, live) : Ts.Low(new, old, E.top(x))}
-  (Ah.flats.move(m, n, E.max(x), Fe.put.same(j, m, a, c, T.Len(xs), i, w, 1n, hi, far, one.below(a, c, lo)), flats), (Ts.table.put(j, ss, xs, m, new, old, a, c, i, s, w, lo, hi, far, low, held, table),
-    (Equal.trans(T.Mem(), Hp.Mem.words(E.words(x), n, E.e(x)), Hp.Mem.words(E.words(x), m, E.e(x)), Nt.Bytes.words(E.all(x)), words.put(E.words(x), j, m, a, c, T.Len(xs), i, w, E.e(x), hi, far, lo, fine.past(x, fine)), row),
-      (Ah.keeps.trans(E.m0(x), E.new0(x), E.old0(x), m, new, old, n, new, old, keeps, Ts.quiet.put(j, m, new, old, a, c, T.Len(xs), i, w, lo, hi, far, low)),
-        Hd.lows.trans(a, E.m0(x), m, n, lows, Hd.lows.put(a, j, m, a, c, T.Len(xs), i, w, hi, far, K.le.refl(a)))))))
 
 # FACT: the slot i is free
 def mem.free(+x: Env, +fine: Env.fine(x), +h: Nat, +m: T.Mem(), +new: Spots(), +old: Spots(), +ss: H.Seens(), +xs: T.Slots(), +live: Live(x, h, new, old), +t: Bool, +i: Nat, +lt: {Nat.is_lt(i, T.Len(xs)) == t : Bool}, ok: Mem.ok(x, m, new, old, ss, xs)) ->
