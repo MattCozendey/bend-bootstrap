@@ -63,6 +63,8 @@ import ./Targets/Wasm/Model/proofs/facts.bend as WasmFactsProof
 import ./Targets/Wasm/Model/proofs/restores.bend as WasmRestoreProof
 import ./Targets/Spirv/Model/proofs/drive.bend as SpirvGuardProof
 import ./Targets/Pair/Model/proofs/follows.bend as PairFollowsProof
+import ./Targets/Pair/proofs/own_loop.bend as PairOwnLoopProof
+import ./Targets/Pair/proofs/own_ships.bend as PairOwnShipsProof
 import ./Targets/Pair/proofs/packet.bend as PairPacketProof
 import ./Targets/Pair/proofs/slots.bend as PairSlotsProof
 import ./Targets/Pair/proofs/link/commands.bend as PairCommandsProof
@@ -70,6 +72,8 @@ import ./Targets/Pair/proofs/link/message.bend as PairMessageProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
+import ./Compiler/Select/proofs/lanes_path.bend as LanesPath
+import ./Compiler/Select/proofs/lanes_flag.bend as LanesFlag
 import ./Targets/shared/proofs/reach.bend as ReachProof
 import ./Targets/shared/roles/proofs/field_write.bend as RolesFieldWrite
 import ./Targets/shared/roles/proofs/field_read.bend as RolesFieldRead
