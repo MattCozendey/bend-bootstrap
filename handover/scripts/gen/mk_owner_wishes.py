@@ -47,7 +47,7 @@ def Most(+w: U32, +less: U32, +ep: U32) -> U32:
 
 # whether a stop pays now
 def Pays(+x: U32, +many: U32, +used2: U32, +full: U32, +live: U32, +most: U32) -> Bool:
-  U32.is_lt(U32.add(U32.add(live, U32.shrn(G.Stop.bytes(), 1n)), O.Left(many, 18n)), O.Right(x, 1n)) || ((U32.is_ne(U32.add(full, used2), 0) || U32.is_lt(many, most)) && U32.is_lt(O.Right(live, 1n), x))
+  U32.is_lt(U32.add(U32.add(O.Right(live, 1n), U32.shrn(G.Stop.bytes(), 2n)), O.Left(many, 17n)), O.Right(x, 2n)) || ((U32.is_ne(U32.add(full, used2), 0) || U32.is_lt(many, most)) && U32.is_lt(O.Right(live, 1n), x))
 
 # x: the bytes. q: a stop pays. little: a stop needs all pages that there are, or more. no: the host refused more; new: it was not asked
 def Wished(+q: Bool, +live: U32, +x: U32) -> V.Facts():
@@ -117,7 +117,7 @@ for n,m in[(x,y) for x in("True{}","False{}") for y in("True{}","False{}")]:
     out+=f"    case False{{}} {n} {m}:\n      "+go("False{}",cond,inner,END,END,U,P1,vc,zz,zz,f"yes(U32.is_ge({ND}, all), False{{}}, e1)","{==}","{==}")+"\n"
 X="Filled(top, base, many, used, pc, cl)"
 QQ=f"Pays({X}, many, used2, full, live, Most(w, less, ep))"
-a=f"U32.is_lt(U32.add(U32.add(live, U32.shrn(G.Stop.bytes(), 1n)), O.Left(many, 18n)), O.Right({X}, 1n))"; c="U32.is_ne(U32.add(full, used2), 0)"; d="U32.is_lt(many, Most(w, less, ep))"; e=f"U32.is_lt(O.Right(live, 1n), {X})"
+a=f"U32.is_lt(U32.add(U32.add(O.Right(live, 1n), U32.shrn(G.Stop.bytes(), 2n)), O.Left(many, 17n)), O.Right({X}, 2n))"; c="U32.is_ne(U32.add(full, used2), 0)"; d="U32.is_lt(many, Most(w, less, ep))"; e=f"U32.is_lt(O.Right(live, 1n), {X})"
 ZZ=f"After(U32.is_ge({ND}, all), U32.is_eq(short, 3), U32.is_eq(short, 0), {QQ}, {xa})"
 out+=f'''
 # LAW: the end of Owner.start, with pieces
