@@ -8,9 +8,9 @@ import ../../../../Shared/proofs/taut.bend as Tt
 import ../../role.bend as Ro
 import ../../link.bend as L
 import ./inv.bend as I
-import ./sizes.bend as Sz
 import ./goes.bend as G
 import ./goes_end.bend as Ge
+import ./finds.bend as Fi
 import ./outs.bend as Tu
 import ./outs_less.bend as Le0
 import ./outs_row.bend as O
@@ -25,17 +25,11 @@ def Out.link(x: L.Out) -> L.Link:
     case L.Out{l, _}:
       l
 
-# whether the pair waits after the message, or main is woken next
-def Rests(x: L.Out) -> Bool:
-  match x:
-    case L.Out{+l, Ro.Tell{_, _, last}}:
-      G.Last.waits(last) || G.Act.wakes(L.Link.act(l, L.Who.one{}))
-
 # LAW: main has started or not. When it waits, and has asked what it waits for, the message leaves one of these
 def Last.law(+l: L.Link) -> Type:
   {L.Link.main(l) == True{} : Bool} -> G.Stuck(l) -> G.Asks(l) ->
     G.Alt<Tu.Le(1n+Tu.of(Out.link(L.Link.out_of(l, True{}))), Tu.of(l)), K.P2(Tu.Le(Tu.of(Out.link(L.Link.out_of(l, True{}))), Tu.of(l)),
-      G.Alt<Tu.Le(1n+H.of(Out.link(L.Link.out_of(l, True{}))), H.of(l)), K.P2(Tu.Le(H.of(Out.link(L.Link.out_of(l, True{}))), H.of(l)), So(Rests(L.Link.out_of(l, True{}))))>)>
+      G.Alt<Tu.Le(1n+H.of(Out.link(L.Link.out_of(l, True{}))), H.of(l)), K.P2(Tu.Le(H.of(Out.link(L.Link.out_of(l, True{}))), H.of(l)), So(Fi.Rests(L.Link.out_of(l, True{}))))>)>
 
 # The end of a message
 # --------------------
@@ -114,29 +108,12 @@ def closed(y: L.Line, +i: Bool) -> K.P2({L.Link.calls(Out.link(L.Line.out(y, i))
       Tuple{Equal.trans(Tu.Calls(), L.Link.calls(L.Link.ask_said(p)), L.Link.calls(p), L.Link.calls(n), Ge.said.calls(p), Ge.rest.calls(L.Link.main(n), n, i)),
         Equal.trans(L.Dict(U32), H.has(L.Link.ask_said(p)), H.has(p), H.has(n), said.has(p), rest.has(L.Link.main(n), n, i))}
 
-# nothing is less than 0
-def zero(a: Bool, b: Bool, +n: Nat, h: So(a || (b || Nat.is_lt(n, 0n)))) -> So(a || b):
-  match a b:
-    case True{} _:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      K.lt.zero(So(False{}), n, h)
-
-# without a word
-def bare(r: L.Rest, h: So(G.Out.moves(L.Said.end(L.Said{Nil{}, Nil{}}, r), 0n))) -> So(Rests(L.Said.end(L.Said{Nil{}, Nil{}}, r))):
-  match r:
-    case L.Rest{+l, +on}:
-      +p = {L.Link.ask_said(l) : L.Link}
-      zero(G.Last.waits(L.Last.of(L.Link.ask(l), on)), G.Act.wakes(L.Link.act(p, L.Who.one{})), Sz.turns(p), h)
-
 # The whole message
 # -----------------
 
 # w, b: the calls and the blocks before
 def Left(-w: Nat, -b: Nat, +x: L.Out) -> Data:
-  G.Alt<Tu.Le(1n+Tu.of(Out.link(x)), w), K.P2(Tu.Le(Tu.of(Out.link(x)), w), G.Alt<Tu.Le(1n+H.of(Out.link(x)), b), K.P2(Tu.Le(H.of(Out.link(x)), b), So(Rests(x)))>)>
+  G.Alt<Tu.Le(1n+Tu.of(Out.link(x)), w), K.P2(Tu.Le(Tu.of(Out.link(x)), w), G.Alt<Tu.Le(1n+H.of(Out.link(x)), b), K.P2(Tu.Le(H.of(Out.link(x)), b), So(Fi.Rests(x)))>)>
 
 def calls.of(-m: L.Link, -n: L.Link, e: {L.Link.calls(m) == L.Link.calls(n) : Tu.Calls()}) -> {Tu.of(m) == Tu.of(n) : Nat}:
   Equal.cong(Tu.Calls(), Nat, z => Tu.total(z), L.Link.calls(m), L.Link.calls(n), e)
@@ -161,7 +138,7 @@ def same(+w: Nat, +y: L.Line, e: {Tu.of(L.Line.link(y)) == w : Nat}) -> Tu.Le(Tu
   eq.le(Tu.of(Out.link(L.Line.out(y, True{}))), w, Equal.trans(Nat, Tu.of(Out.link(L.Line.out(y, True{}))), Tu.of(L.Line.link(y)), w,
     calls.of(Out.link(L.Line.out(y, True{})), L.Line.link(y), K.p2.fst({L.Link.calls(Out.link(L.Line.out(y, True{}))) == L.Link.calls(L.Line.link(y)) : Tu.Calls()}, {H.has(Out.link(L.Line.out(y, True{}))) == H.has(L.Line.link(y)) : L.Dict(U32)}, closed(y, True{}))), e))
 
-def stayed(+w: Nat, +b: Nat, +y: L.Line, +e: {Tu.of(L.Line.link(y)) == w : Nat}, h: G.Alt<Tu.Le(1n+H.of(L.Line.link(y)), b), K.P2({H.of(L.Line.link(y)) == b : Nat}, So(Rests(L.Line.out(y, True{}))))>) -> Left(w, b, L.Line.out(y, True{})):
+def stayed(+w: Nat, +b: Nat, +y: L.Line, +e: {Tu.of(L.Line.link(y)) == w : Nat}, h: G.Alt<Tu.Le(1n+H.of(L.Line.link(y)), b), K.P2({H.of(L.Line.link(y)) == b : Nat}, So(Fi.Rests(L.Line.out(y, True{}))))>) -> Left(w, b, L.Line.out(y, True{})):
   match h:
     case G.Alt.l{i}:
       G.Alt.r{Tuple{same(w, y, e), G.Alt.l{(%Equal.sym(Nat, H.of(Out.link(L.Line.out(y, True{}))), H.of(L.Line.link(y)), block(y)) : Tu.Le(1n+_, b); i)}}}
@@ -212,8 +189,8 @@ def empty(+l: L.Link, +m: L.Link, +room: Nat, +o: Bool, +y: L.Line, +ek: {Tu.of(
       %Ge.kept.line(m, room, o) : Left(Tu.of(l), H.of(l), L.Line.out(_, True{}))
       stayed(Tu.of(l), H.of(l), z, Equal.trans(Nat, Tu.of(n), Tu.of(Ge.unheard(m)), Tu.of(l), calls.of(n, Ge.unheard(m), kept.calls(m, room, o)), ek),
         G.Alt.r{Tuple{Equal.trans(Nat, H.of(n), H.of(Ge.unheard(m)), H.of(l), has.of(n, Ge.unheard(m), kept.has(m, room, o)), eb),
-          bare(L.Rest.all(L.Link.rest(L.Link.main(n), n, True{}), Bool.not(L.News.is_some(L.Side.news(L.Link.side(n, L.Who.out{}))))), Ge.quiet.of(0n, l, n, room, o, Equal.trans(Ge.Facts, Ge.facts(n), Ge.facts(m), Ge.facts(l), K.p2.fst({Ge.facts(n) == Ge.facts(m) : Ge.Facts}, {L.Side.news(L.Link.side(n, L.Who.out{})) == L.News.none() : L.News}, k), Equal.cong(Ge.Own, Ge.Facts, z => Ge.Own.facts(z), Ge.own(m), Ge.own(l), e)),
-            K.p2.snd({Ge.facts(n) == Ge.facts(m) : Ge.Facts}, {L.Side.news(L.Link.side(n, L.Who.out{})) == L.News.none() : L.News}, k), hm, st, u))}})
+          Fi.quiet.of(l, n, room, o, Equal.trans(Ge.Facts, Ge.facts(n), Ge.facts(m), Ge.facts(l), K.p2.fst({Ge.facts(n) == Ge.facts(m) : Ge.Facts}, {L.Side.news(L.Link.side(n, L.Who.out{})) == L.News.none() : L.News}, k), Equal.cong(Ge.Own, Ge.Facts, z => Ge.Own.facts(z), Ge.own(m), Ge.own(l), e)),
+            K.p2.snd({Ge.facts(n) == Ge.facts(m) : Ge.Facts}, {L.Side.news(L.Link.side(n, L.Who.out{})) == L.News.none() : L.News}, k), hm, st, u)}})
 
 def same.calls(+l: L.Link, +m: L.Link, e: Ge.Same(l, m)) -> {Tu.of(Ge.unheard(m)) == Tu.of(l) : Nat}:
   calls.of(Ge.unheard(m), l, Equal.trans(Tu.Calls(), L.Link.calls(Ge.unheard(m)), L.Link.calls(m), L.Link.calls(l), unheard.calls(m), Equal.cong(Ge.Own, Tu.Calls(), z => Ge.Own.calls(z), Ge.own(m), Ge.own(l), e)))
