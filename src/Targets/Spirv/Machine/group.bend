@@ -1375,4 +1375,4 @@ def Wait.shader() -> Sh.Shader:
     Sh.Code.if{Sh.Exp.lane{}, Ma.End(), Seq(Ma.Machine.save(), Wait.end()), Ma.End()}}
 
 def Wait.words() -> List<&2, U32>:
-  Sh.Shader.words(Wait.shader())
+  Sh.Dispatch.words(Wait.shader())
