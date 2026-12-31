@@ -225,7 +225,10 @@ WAY.ENTERS (Decide.law), mine; lanesboard has nothing of it. On wip/lanesboard 6
     lanes_enter_begin           498   `first` and `later` as the premise Begin of Enter.law
   With the state:
     lanes_enter_pass           2652   entered: Enter.law and Enter.top.law, one after the other, on the slice: Tracks, Cpu, Trees, what was written (Done)
-  OPEN, all from the state Before(h, ..) of Decides: (1) the offer: the word of the board is the record of an open offer, with its frame (Opens.now, Board.now). (2) the memory of the lane: the premises of first and later, and
+    lanes_enter_offer           668   the offer is that of the task that Deal.now gives the lane: record, frame, word on the board. The list of the tasks does not change in the pass
+  OPEN, all from the state Before(h, ..) of Decides: (1) done.
+  MISSING IN THE STATE: Task.due has to say of the lane that its words 17, 44, 45 are 0 and that its room is idle (or not made in this epoch). A lane with a due task counts as busy, so nobody asks it. Sent to lanescells.
+  (2) the memory of the lane: the premises of first and later, and
   J.Stands (Lanes.now, Piece.now). (3) Quiet: nobody has given the record up, and Enter does not write there. (4) the state after it: Saved with the task on this lane; the frame for the other lanes is lanes_still*.bend of simrow.
   No example with written words for `entered` yet; those of its two laws are in lanes_enter_real.bend.
 MARKS: Module(n, ms, ..) is to be used with a leading Mark.at (rolemsg: Loaded lacks it; env of lane_named_bridge.bend is for any list).
