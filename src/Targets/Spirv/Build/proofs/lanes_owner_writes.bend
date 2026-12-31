@@ -26,6 +26,9 @@ import ../../Machine/proofs/known.bend as Kn
 import ../../Machine/proofs/known_law.bend as Kl
 import ../../Machine/proofs/known_writes.bend as Kw
 import ../../Machine/proofs/decides_text.bend as De
+import ../../Machine/proofs/areas.bend as Ar
+import ../../Machine/proofs/top_text.bend as To
+import ./lanes_links.bend as Ln
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_make_numbers.bend as Mn
@@ -233,3 +236,13 @@ def marks(g: Nat, +f: Nat, +two: Nat, +a: U32, +bs: Mm.Buffers, +cs: Mm.Buffers,
       Kw.wrote.none(Marks.places(), Symbols(Rel(two), a), bs)
     case 1n+(+p):
       mark(Bt.Hold.go(bs, two, 0n, Nat.add(65n, Nat.double(f)), 1), p, f, two, a, bs, cs, le.first(p, f, hf), {==}, h, +ds => q => marks(p, 1n+f, two, a, ds, cs, le.next(p, f, hf), q))
+
+# As the laws on the pass have it
+# -------------------------------
+
+# the word of control that says where the space of the first lane ends, when its watched frames start at the word a
+def Space.end(+two: Nat, +a: Nat) -> U32:
+  Ar.Real(Ar.Ptr{2n, 1920}, To.Areas(Ln.Halves(two), a))
+
+def Wrote(+zs: Kw.Places(), +two: Nat, +a: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
+  Kw.Wrote(zs, Symbols(Rel(two), Space.end(two, a)), bs, cs)

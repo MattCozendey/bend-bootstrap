@@ -9,8 +9,15 @@ THIRD TASK: the Way "owner" of Decide.law (Build/proofs/lanes_lane.bend). BEGUN.
         Build/proofs/lanes_first_writes.bend 1039 (writes in the first slice leave the boards of all lanes), Machine/proofs/owner_gives.bend 1497 (Work.start), Machine/proofs/owner_marks.bend 372, Build/proofs/lanes_owner_work.bend 1172, Build/proofs/lanes_owner_last.bend 1454
         Build/proofs/lanes_owner_real.bend 3020: all premises hold together on the memory of lanes_real_offer.bend. There the board of the first lane has no new offer; the case that it marks offers is not shown on a memory with all premises
         generators: mk_lanes_owner_last.py, mk_lanes_owner_done.py, mk_lanes_owner_real.py. Three false variants of the statements are refused, as they must be
-  next  THE STATE: from Decides to Saved (lanes_lane.bend of wip/simrow). (1) the premises of lanes_owner_done from Decides and N.Within. (2) Works, Over from its Goal: Knows, Watches. (3) Open after Save.code: the clauses of N stay when the words of
-        Lo.End.words, the marks and the two words of Top change. simrow has such lemmas for the end of a lane (lanes_still*.bend): copy them with other lists of words. Its clauses are in the base since 3fad10b3.
+  THE STATE HALF, UNDER WAY (small books, base wip/lanesbase 3fad10b31, all 0 refused). B = src/Targets/Spirv/Build/proofs, M = src/Targets/Spirv/Machine/proofs
+        what the pass writes: M/known_writes.bend 668 (a code writes only at known places: a list of words), B/lanes_owner_writes.bend 1280 (Owner.start, the marks, the last entry, Save.code). lanes_owner_pass 2015 and lanes_owner_done 3098
+          say it for the pass (Wrote); lanes_owner_real 3379. B/lanes_owner_keeps.bend 1319: the variables that the pass keeps (Kept), and Me 0, Aside 0
+        Save.code after it: B/lanes_save_plain.bend 741 (of wip/spirv, with lanes_steps_known, lanes_show_code)
+        the variables at the start: B/lanes_stays.bend 346, B/lanes_first_vars.bend 734. The entries: B/lanes_seen_entries.bend 907, B/lanes_heard.bend 347 (Ready), B/lanes_marked.bend 660 (the marks, for any lane)
+        the tasks: B/lanes_give.bend 984 (Tasks.give), lanes_lists 801, lanes_lined 784 (Lines), lanes_counted 1858 (Law), lanes_counted_proof 2399 (counted), the last one only with handover/now-reached.patch on lanes_now.bend
+        generators: mk_lanes_owner_pass.py, mk_lanes_owner_done.py
+  next  (1) the premises of lanes_owner_done from Decides and N.Within. (2) Knows and Watches at the end. (3) Open after Save.code: lanes_rest_*.bend of wip/lanesproof with the lane 0 and the words of B/lanes_owner_writes.bend, but boards and root from
+        `counted`. Their zones do not have the words 0, 3, 4 of control, which the pass writes when it asks the host again. (4) Went, Since, Question.open. First merge the last commit of wip/lanescells, when the supervisor names it.
   found Decides missed a clause: the variables of Group.start (Fail 0 ..); repaired by simrow (d42c1d5b). In Mode.asked the state says nothing of At.many and At.less, which the real Went needs; the supervisor has it.
 
 Track packet2, second task: Owner.start in Mode.asked. DONE, small books only.

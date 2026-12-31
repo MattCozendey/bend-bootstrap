@@ -29,6 +29,8 @@ import ../../Machine/proofs/owner_marks.bend as Mk
 import ./lanes_owner_pass.bend as Po
 import ./lanes_owner_work.bend as Ow
 import ./lanes_owner_last.bend as La
+import ./lanes_owner_writes.bend as Lw
+import ./lanes_now.bend as N
 
 # THE PASS IN WHICH THE FIRST LANE DECIDES, at its place, from its start to its end
 # ==================================================================================
@@ -53,8 +55,8 @@ def Count(+g: Nat, +xs: List<&2, U32>) -> Data:
 # STATEMENT. The pass is a run. From bs to ds: Owner.start, which ends as e says. From ds to cs: the marks. From cs to es: the last entry, unless the lane asks the host again. ws: the variables before the last part, ws2: at the end
 def Goal({bv}{PP}) -> Data:
   Hp.Ex(Lo.End, e => Hp.Ex(Nat, kk => Hp.Ex(Mm.Buffers, ds => Hp.Ex(Nat, g => Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, cs => Hp.Ex(List<&2, U32>, ws2 => Hp.Ex(Mm.Buffers, es => Gc.And({{Me.Code.run(Pa.Pass(), 0, 0, 0, vs, bs) == Some{{Me.St{{ws2, es}}}} : Maybe<&2, Me.St>}},
-    Gc.And(Gc.And(Nr.Near(kk, Rs(two), 0, Lo.End.words(e), bs, ds), Gc.And(Lo.Common(two, bs, ds, Lo.End.mode(e, m)), Lo.End.says(e, 0, {MET}, two, bs, ds, m, t2, u0, fl, fh))),
-      Gc.And(Gc.And(Count(g, xs), {{Bt.Marked(g, f, ds, two, 0n) == Some{{cs}} : Maybe<&2, Mm.Buffers>}}), Gc.And(L.Has.all({VG}, ws),
+    Gc.And(Gc.And(Nr.Near(kk, Rs(two), 0, Lo.End.words(e), bs, ds), Gc.And(Lw.Wrote(Lw.Start.places(), two, a, bs, ds), Gc.And(Lo.Common(two, bs, ds, Lo.End.mode(e, m)), Lo.End.says(e, 0, {MET}, two, bs, ds, m, t2, u0, fl, fh)))),
+      Gc.And(Gc.And(Count(g, xs), Gc.And({{Bt.Marked(g, f, ds, two, 0n) == Some{{cs}} : Maybe<&2, Mm.Buffers>}}, Lw.Wrote(Lw.Last.places(), two, a, cs, es))), Gc.And(L.Has.all({VG}, ws),
         Gc.Alt(Gc.And({{Ow.End.runs(e) == False{{}} : Bool}}, La.Quits(ws, cs, ws2, es)), Gc.And({{Ow.End.runs(e) == True{{}} : Bool}}, La.Tops(ws, cs, ws2, es, two, a, o0, o1, wt, x, k, Lo.End.mode(e, m), Ow.End.runs(e), Gr.U(Nat.add(f, g)), {RV}, lt, rp, sp, fx, b)))))))))))))))
 
 def Law() -> Type:
@@ -149,21 +151,39 @@ def sorted({mv}, +fc: U32, +ws: List<&2, U32>, +hf: Bt.Vars.has(ws, G.Fc(), fc),
 
 '''
 mid="+e: Lo.End, +kk: Nat, +ds: Mm.Buffers, "; mida="e, kk, ds, "
-hyp=f"+sm: Sw.Small(two), +fit: Fa.Fit(two), +hf: Li.Le(f, 8n), +hk: {{Nat.is_lt(k, 9n) == True{{}} : Bool}}, +gi: Ar.Areas.fine(La.Ts(two, a)), +al: V.All(To.Words(k, o0, o1, wt, po), La.Ts(two, a), 0, bs), +hst: S.Control.is(bs, G.Reg.start(), sa), +hs: {{U32.is_ne(sa, 0) == True{{}} : Bool}}, +hx: {{Me.Read(bs, 2, 0) == Some{{x}} : Maybe<&2, U32>}}, +run: {{Me.Code.run(Pa.Pass(), 0, 0, 0, vs, bs) == T.Code(De.Rest(), 0, {WA}, ds) : Maybe<&2, Me.St>}}, +n: Nr.Near(kk, Rs(two), 0, Lo.End.words(e), bs, ds), +cs1: Gc.And(Lo.Common(two, bs, ds, Lo.End.mode(e, m)), Lo.End.says(e, 0, {MET}, two, bs, ds, m, t2, u0, fl, fh))"
+hyp=f"+sm: Sw.Small(two), +fit: Fa.Fit(two), +hf: Li.Le(f, 8n), +hk: {{Nat.is_lt(k, 9n) == True{{}} : Bool}}, +gi: Ar.Areas.fine(La.Ts(two, a)), +al: V.All(To.Words(k, o0, o1, wt, po), La.Ts(two, a), 0, bs), +hst: S.Control.is(bs, G.Reg.start(), sa), +hs: {{U32.is_ne(sa, 0) == True{{}} : Bool}}, +hx: {{Me.Read(bs, 2, 0) == Some{{x}} : Maybe<&2, U32>}}, +run: {{Me.Code.run(Pa.Pass(), 0, 0, 0, vs, bs) == T.Code(De.Rest(), 0, {WA}, ds) : Maybe<&2, Me.St>}}, +n: Nr.Near(kk, Rs(two), 0, Lo.End.words(e), bs, ds), +cs1: Gc.And(Lw.Wrote(Lw.Start.places(), two, a, bs, ds), Gc.And(Lo.Common(two, bs, ds, Lo.End.mode(e, m)), Lo.End.says(e, 0, {MET}, two, bs, ds, m, t2, u0, fl, fh)))"
 hya="sm, fit, hf, hk, gi, al, hst, hs, hx, run, n, cs1"
 wk="+g: Nat, +ws: List<&2, U32>, +cs: Mm.Buffers, "; wka="g, ws, cs, "
 wh=f"+cg: Count(g, xs), +mk: {{Bt.Marked(g, f, ds, two, 0n) == Some{{cs}} : Maybe<&2, Mm.Buffers>}}, +hv: L.Has.all({VG}, ws), +rr: {{Me.Code.run(Pa.Pass(), 0, 0, 0, vs, bs) == T.Code(De.Last(), 0, ws, cs) : Maybe<&2, Me.St>}}"
 EA=f"ws, cs, two, a, o0, o1, wt, x, k, Lo.End.mode(e, m), Ow.End.runs(e), Gr.U(Nat.add(f, g)), {RV}, lt, rp, sp, fx, b"
-out+=f'''def end.of({bv}{PP}, {mid}{wk}+n: Nr.Near(kk, Rs(two), 0, Lo.End.words(e), bs, ds), +cs1: Gc.And(Lo.Common(two, bs, ds, Lo.End.mode(e, m)), Lo.End.says(e, 0, {MET}, two, bs, ds, m, t2, u0, fl, fh)), {wh}, h: La.Ended({EA})) -> Goal({ba}{PA}):
+out+='''def base.of(+k: Nat, +o0: U32, +o1: U32, +wt: Ar.Val, +ph: U32, +two: Nat, +a: Nat, +cs: Mm.Buffers, h: V.All(To.Words(k, o0, o1, wt, Ar.Num{ph}), La.Ts(two, a), 0, cs)) -> S.Control.is(cs, G.Reg.base(), Lw.Space.end(two, a)):
+  match h:
+    case ((e, _), _):
+      e
+
+def lasting(+two: Nat, +a: Nat, +f: Nat, +g: Nat, +k: Nat, +md: U32, +ru: Bool, +fc: U32, +rv: U32, +lt: U32, +rp: U32, +sp: U32, +fx: U32, +b: Bool, +ws: List<&2, U32>, +cs: Mm.Buffers, +ws2: List<&2, U32>, +es: Mm.Buffers, +cb: S.Control.is(cs, G.Reg.base(), Lw.Space.end(two, a)), +run: {T.Code(De.Last(), 0, ws, cs) == Some{Me.St{ws2, es}} : Maybe<&2, Me.St>},
+    h: L.Has.all(La.Vars(two, k, md, ru, fc, rv, lt, rp, sp, fx, b), ws)) -> Lw.Wrote(Lw.Last.places(), two, a, cs, es):
+  match h:
+    case (_, (_, (+m, (_, (_, (+l, (+s, _))))))):
+      Lw.last(two, Lw.Space.end(two, a), 0, ws, cs, ws2, es, m, rel(two, ws, l), s, cb, run)
+
+# from the run of Owner.start
+def starting(+two: Nat, +a: Nat, +b: Bool, +f: Nat, +k: Nat, +lt: U32, +fx: U32, +rp: U32, +sp: U32, +ws: List<&2, U32>, +bs: Mm.Buffers, +ws1: List<&2, U32>, +ds: Mm.Buffers, +ak: N.Asks.now(bs, two), +run: {T.Code(G.Owner.start(), 0, ws, bs) == Some{Me.St{ws1, ds}} : Maybe<&2, Me.St>}, h: L.Has.all(Stay(two, b, f, k, lt, fx, rp, sp), ws)) -> Lw.Wrote(Lw.Start.places(), two, a, bs, ds):
+  match h:
+    case (+m, (_, (+l, (+s, _)))):
+      Lw.start.of(two, Lw.Space.end(two, a), 0, ws, bs, ws1, ds, m, rel(two, ws, l), s, ak, run)
+
+'''
+out+=f'''def end.of({bv}{PP}, {mid}{wk}+cb: S.Control.is(cs, G.Reg.base(), Lw.Space.end(two, a)), +n: Nr.Near(kk, Rs(two), 0, Lo.End.words(e), bs, ds), +cs1: Gc.And(Lw.Wrote(Lw.Start.places(), two, a, bs, ds), Gc.And(Lo.Common(two, bs, ds, Lo.End.mode(e, m)), Lo.End.says(e, 0, {MET}, two, bs, ds, m, t2, u0, fl, fh))), {wh}, h: La.Ended({EA})) -> Goal({ba}{PA}):
   match h:
     case (+ws2, (+es, (+run, alt))):
-      (e, (kk, (ds, (g, (ws, (cs, (ws2, (es, (Equal.trans(Maybe<&2, Me.St>, Me.Code.run(Pa.Pass(), 0, 0, 0, vs, bs), T.Code(De.Last(), 0, ws, cs), Some{{Me.St{{ws2, es}}}}, rr, run), ((n, cs1), ((cg, mk), (hv, alt))))))))))))
+      (e, (kk, (ds, (g, (ws, (cs, (ws2, (es, (Equal.trans(Maybe<&2, Me.St>, Me.Code.run(Pa.Pass(), 0, 0, 0, vs, bs), T.Code(De.Last(), 0, ws, cs), Some{{Me.St{{ws2, es}}}}, rr, run), ((n, cs1), ((cg, (mk, lasting(two, a, f, g, k, Lo.End.mode(e, m), Ow.End.runs(e), Gr.U(Nat.add(f, g)), {RV}, lt, rp, sp, fx, b, ws, cs, ws2, es, cb, run, hv))), (hv, alt))))))))))))
 
 def end.last({bv}{PP}, {mid}{wk}{hyp}, {wh}, +le: Li.Le(Nat.add(f, g), 31n), +rm: L.Room(ws), +u: Mm.Buffers, +uw: S.View.of(cs, 0n, two, u), l: La.Lasts(k, o0, o1, wt, two, a, cs)) -> Goal({ba}{PA}):
   match l:
     case (+ph, +al2):
       +pt = {{(sm, (n, (le, mk))) : La.Path(two, bs, ds, cs, e, kk, g, f)}}
-      end.of({ba}{PA}, {mida}{wka}n, cs1, cg, mk, hv, rr, La.ended(Ow.End.runs(e), ws, cs, two, a, o0, o1, wt, x, k, Lo.End.mode(e, m), Gr.U(Nat.add(f, g)), {RV}, lt, rp, sp, fx, b, ph, sa,
+      end.of({ba}{PA}, {mida}{wka}base.of(k, o0, o1, wt, ph, two, a, cs, al2), n, cs1, cg, mk, hv, rr, La.ended(Ow.End.runs(e), ws, cs, two, a, o0, o1, wt, x, k, Lo.End.mode(e, m), Gr.U(Nat.add(f, g)), {RV}, lt, rp, sp, fx, b, ph, sa,
         Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, G.Reg.start()), Me.Read(bs, 0, G.Reg.start()), Some{{sa}}, La.control(two, bs, ds, cs, e, kk, g, f, G.Reg.start(), {{==}}, {{==}}, K.p2.snd(La.Control.free(e, two, G.Reg.base()), La.Control.free(e, two, G.Reg.start()), La.frees(e, two)), pt), hst), hs, hk,
         Equal.trans(Maybe<&2, U32>, Me.Read(cs, 2, 0), Me.Read(bs, 2, 0), Some{{x}}, La.memory(two, bs, ds, cs, e, kk, g, f, 2, 0, {{==}}, pt), hx), sm, rm, gi, u, uw, al2, hv))
 
@@ -202,10 +222,10 @@ def end.start({bv}{PP}, {mid}{hyp}, {pre}, s: Sigma<&2, &2, Mm.Buffers, u => Sw.
 
 '''
 end2=hyp.split(", +run:")[0]; end2a="sm, fit, hf, hk, gi, al, hst, hs, hx"
-out+=f'''def end.pass({bv}{PP}, {end2}, {pre}, +vw: S.View.of(bs, 0n, two, v), h: Po.Goal(0, vs, two, bs, m, t2, u0, fl, fh, w, b, {FC}, rd, lt, {', '.join(rs)}, {', '.join(vv)}, {EN}, fr)) -> Goal({ba}{PA}):
+out+=f'''def end.pass({bv}{PP}, {end2}, {pre}, +vw: S.View.of(bs, 0n, two, v), +ak: N.Asks.now(bs, two), h: Po.Goal(0, vs, two, bs, m, t2, u0, fl, fh, w, b, {FC}, rd, lt, {', '.join(rs)}, {', '.join(vv)}, {EN}, fr)) -> Goal({ba}{PA}):
   match h:
-    case (+e, (+kk, (+ds, (+run, (+n, +cs1))))):
-      end.start({ba}{PA}, {mida}{end2a}, run, n, cs1, rv0, hr, hm, hstay, hz, hb, Sw.view.move(0n, two, v, bs, ds, sm, vw, size.near(two, e, kk, bs, ds, sm, n)))
+    case (+e, (+kk, (+ds, (+run, ((+ru, +n), +cs1))))):
+      end.start({ba}{PA}, {mida}{end2a}, run, n, (starting(two, a, b, f, k, lt, fx, rp, sp, {MET}, bs, {WA}, ds, ak, ru, K.p2.fst(L.Has.all(Stay(two, b, f, k, lt, fx, rp, sp), {MET}), L.Has.all(Seen(k, {RV}), {MET}), met(vs, two, b, f, k, lt, fx, rp, sp, {RV}, fr, rv0, hstay))), cs1), rv0, hr, hm, hstay, hz, hb, Sw.view.move(0n, two, v, bs, ds, sm, vw, size.near(two, e, kk, bs, ds, sm, n)))
 
 def done.of({bv}{PP}, h: Premises({ba}{PA})) -> Goal({ba}{PA}):
   match h:
@@ -218,8 +238,8 @@ def done() -> Law():
 lop="(+sm, (+r, (_, (+vw, _))))"
 dp=f'''def done.pass({bv}{PP}, {end2.replace("+sm: Sw.Small(two), ","")}, +hr: Bt.Vars.has(vs, Ma.Run(), 1), +ht: Bt.Vars.has(vs, Ma.Two(), Gr.U(two)), +ha: Bt.Vars.has(vs, G.Aside(), 0), +hx1: Bt.Vars.has(vs, G.Flat(), fx), +hrp: Bt.Vars.has(vs, G.Ripe(), rp), +hsp: Bt.Vars.has(vs, G.Spec(), sp), +hz: Bt.Slot.is(bs, two, 0n, 47n, ep), +hb: Og.Board(vs, bs, two, b, ep, xs, f, wb), +po0: {POP}, h: {POP}) -> Goal({ba}{PA}):
   match h:
-    case ((_, ((+z0, (+z1, (_, (+z3, (+z4, (+z5, (+z6, (_, (+z8, _))))))))), _)), (_, (+sm, (+r, ((_, (_, (_, (+hm, _)))), (+vw, _)))))):
-      end.pass({ba}{PA}, {end2a}, r, hr, hm, {tup(["z1","hx1","z3","z4","z5","z8","z0","hrp","hsp","ht","ha","z6"])}, hz, hb, vw, Po.decides.of(0, vs, two, bs, v, m, cl, t2, u0, fl, fh, w, b, {FC}, rd, lt, {', '.join(rs)}, {', '.join(vv)}, {EN}, fr, po0))
+    case ((_, ((+z0, (+z1, (_, (+z3, (+z4, (+z5, (+z6, (_, (+z8, _))))))))), _)), (_, (+sm, (+r, ((_, (_, (_, (+hm, _)))), (+vw, (_, (_, (_, (+ak, _)))))))))):
+      end.pass({ba}{PA}, {end2a}, r, hr, hm, {tup(["z1","hx1","z3","z4","z5","z8","z0","hrp","hsp","ht","ha","z6"])}, hz, hb, vw, ak, Po.decides.of(0, vs, two, bs, v, m, cl, t2, u0, fl, fh, w, b, {FC}, rd, lt, {', '.join(rs)}, {', '.join(vv)}, {EN}, fr, po0))
 
 '''
 out=out.replace("def done.of(",dp+"def done.of(",1)
