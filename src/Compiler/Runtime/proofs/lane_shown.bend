@@ -13,6 +13,7 @@ import ../../Native/proofs/view.bend as Nv
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
 import ./gc_keep.bend as Kp
+import ./gc_write.bend as Wr
 import ./gc_young.bend as Yo
 
 def Spots() -> Data:
@@ -754,3 +755,52 @@ def closed.stay(vs: Spots(), +ks: Spots(), +m: List<&2, Nt.Wd>, +n: List<&2, Nt.
       Unit{}
     case Con{Sp.Spot{+a, +k}, rest} Tuple{s0, s1} Tuple{Tuple{+xs, Tuple{+e, Tuple{b, g}}}, t}:
       ((xs, (e, (b, stay(xs, m, n, ks, st, Sp.At.list{a}, (%Equal.sym(Nat, Sp.Tree.count(xs), k, e) : {Hp.Mem.words(_, n, a) == Hp.Mem.words(_, m, a) : List<&2, Nt.Wd>}; s0), g)))), closed.stay(rest, ks, m, n, st, s1, t))
+
+# The cells that move, and the others
+# -----------------------------------
+
+def Turns(+xs: Sp.Tree, +m: List<&2, Nt.Wd>, +ns: Spots(), +ps: Spots(), +ks: Spots()) -> Type:
+  @+a: Nat -> Sees.list(xs, m, Nil{}, Kp.app(ns, ps), ks, a) -> Sees.list(xs, m, ns, ps, ks, a)
+
+def turn.old(+t: Nt.Cell, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +ns: Spots(), +ps: Spots(), +ks: Spots(), +lo: Nat, +b: Nat, +hi: Nat, +fit: Sp.Spots.fit(ns, b, hi), +shut: Yo.Shut(ps, lo, b), +a: Nat, +some: Sp.Le(1n, Sp.Tree.count(xs)),
+  has: Sp.Alt(Sp.Spots.has(ns, a, Sp.Tree.count(xs)), Sp.Spots.has(ps, a, Sp.Tree.count(xs))), kids: Sees.list(xs, m, Nil{}, Sp.Spots.gen(Kp.app(ns, ps), a), ks, a), ih: Turns(xs, m, ns, ps, ks)) -> Where(t, xs, m, ns, ps, ks, a):
+  match has:
+    case Inl{+g}:
+      Inl{(g, ih(a, (%Yo.gen.over(ns, ps, lo, b, b, hi, a, fit, shut, Wr.has.start(ns, b, hi, a, Sp.Tree.count(xs), fit, g)) : Sees.list(xs, m, Nil{}, _, ks, a); kids)))}
+    case Inr{+g}:
+      Inr{Inl{(g, (%Yo.gen.under(ns, ps, b, hi, a, fit, Yo.shut.below(ps, lo, b, a, Sp.Tree.count(xs), some, shut, g)) : Sees.list(xs, m, Nil{}, _, ks, a); kids))}}
+
+def turn.where(+t: Nt.Cell, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +ns: Spots(), +ps: Spots(), +ks: Spots(), +lo: Nat, +b: Nat, +hi: Nat, +fit: Sp.Spots.fit(ns, b, hi), +shut: Yo.Shut(ps, lo, b), +a: Nat, +some: Sp.Le(1n, Sp.Tree.count(xs)),
+  wh: Where(t, xs, m, Nil{}, Kp.app(ns, ps), ks, a), ih: Turns(xs, m, ns, ps, ks)) -> Where(t, xs, m, ns, ps, ks, a):
+  match wh:
+    case Inl{(f, _)}:
+      match f:
+    case Inr{Inl{(has, kids)}}:
+      turn.old(t, xs, m, ns, ps, ks, lo, b, hi, fit, shut, a, some, Yo.has.either(ns, ps, a, Sp.Tree.count(xs), has), kids, ih)
+    case Inr{Inr{f}}:
+      Inr{Inr{f}}
+
+def turn.cell(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +ns: Spots(), +ps: Spots(), +ks: Spots(), +lo: Nat, +b: Nat, +hi: Nat, +fit: Sp.Spots.fit(ns, b, hi), +shut: Yo.Shut(ps, lo, b), +w: Nt.Wd,
+  h: Cell.of(t, d, xs, m, Nil{}, Kp.app(ns, ps), ks, w), ih: Turns(xs, m, ns, ps, ks)) -> Sees.at(Sp.Tree.cell{t, d, xs}, m, ns, ps, ks, Sp.At.word{w}):
+  (+a, (+o, (e, (size, (+some, wh))))) = h
+  cell.out(t, d, xs, m, ns, ps, ks, a, o, w, e, (size, (some, turn.where(t, xs, m, ns, ps, ks, lo, b, hi, fit, shut, a, some, wh, ih))))
+
+# LEMMA: ns are the cells that move, and ps those of the lane that do not. None of these, and no shown cell, points to one of ns (as gc_young.bend: turn)
+def turn(x: Sp.Tree, +m: List<&2, Nt.Wd>, +ns: Spots(), +ps: Spots(), +ks: Spots(), +lo: Nat, +b: Nat, +hi: Nat, +fit: Sp.Spots.fit(ns, b, hi), +shut: Yo.Shut(ps, lo, b), p: Sp.At, h: Sees.at(x, m, Nil{}, Kp.app(ns, ps), ks, p)) -> Sees.at(x, m, ns, ps, ks, p):
+  match x p h:
+    case Sp.Tree.leaf{_} Sp.At.word{_} g:
+      g
+    case Sp.Tree.cell{+t, +d, +xs} Sp.At.word{+w} g:
+      turn.cell(t, d, xs, m, ns, ps, ks, lo, b, hi, fit, shut, w, cell.inv(t, d, xs, m, Nil{}, Kp.app(ns, ps), ks, w, g), +a => h0 => turn(xs, m, ns, ps, ks, lo, b, hi, fit, shut, Sp.At.list{a}, h0))
+    case Sp.Tree.nil{} Sp.At.list{_} _:
+      Unit{}
+    case Sp.Tree.con{+z, +xs} Sp.At.list{+a} Tuple{g, gs}:
+      (turn(z, m, ns, ps, ks, lo, b, hi, fit, shut, Sp.At.word{Nt.Mem.get(m, a)}, g), turn(xs, m, ns, ps, ks, lo, b, hi, fit, shut, Sp.At.list{1n+a}, gs))
+    case Sp.Tree.leaf{_} Sp.At.list{_} g:
+      match g:
+    case Sp.Tree.cell{_, _, _} Sp.At.list{_} g:
+      match g:
+    case Sp.Tree.nil{} Sp.At.word{_} g:
+      match g:
+    case Sp.Tree.con{_, _} Sp.At.word{_} g:
+      match g:
