@@ -307,6 +307,7 @@ import ./Targets/shared/roles/proofs/word_one.bend as RolesWordOne
 import ./Targets/shared/roles/proofs/role_form.bend as RolesForm
 import ./Compiler/Naive/proofs/good.bend as NaiveGood
 import ./Targets/Pair/proofs/prog_ok.bend as PairProgOk
+import ./Compiler/Drive/proofs/live_gift.bend as DriveLiveGift
 import ./Targets/shared/roles/proofs/work_row_law.bend as RolesWorkRowLaw
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
@@ -359,3 +360,5 @@ import ./Targets/shared/roles/proofs/main_step_law.bend as RolesMainStepLaw
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
+import ./Targets/shared/roles/proofs/turns_live.bend as RolesTurnsLive
+import ./Targets/shared/roles/proofs/push_kinds.bend as RolesPushKinds

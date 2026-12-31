@@ -34,6 +34,10 @@ import ./simq.bend as Sq
 import ./rawk.bend as Rk
 import ./good.bend as G
 import ./kept.bend as Kp
+import ../../Drive/impl.bend as Dr
+import ../../Drive/proofs/den.bend as D
+import ../../Drive/proofs/waits.bend as Wt
+import ../../../Shared/proofs/kit.bend as Ktp
 import ./kept_frames.bend as Kf
 import ./kept_kinds.bend as Kk
 import ./const_kind.bend as Kn
@@ -656,13 +660,82 @@ def ty.wp(+ds: List<&2, Bk.Def>, +fs: Fms(), h: Kk.Fk(fs, ds, Kk.tm())) -> Ki.Wp
 # The frames that wait
 # --------------------
 
+# a type for the first of the frames fs, from the kinds
+# -----------------------------------------------------
+
+def True(b: Bool) -> Data:
+  {b == True{} : Bool}
+
+def No(b: Bool) -> Data:
+  {b == False{} : Bool}
+
+# a level that has the value of a term is none where the code waits for a list
+def level.no(w: Bool, h: True(Bool.or(Bool.not(w), False{}))) -> No(w):
+  match w:
+    case True{}:
+      K.ff(No(True{}), h)
+    case False{}:
+      {==}
+
+def last.nil(+c: Cd.Code, +l: Nat, h: True(Bool.and(Bool.or(Bool.not(Dr.List.waits(c, l)), False{}), True{}))) -> No(Dr.List.waits(c, l)):
+  level.no(Dr.List.waits(c, l), Ktp.and.l(Bool.or(Bool.not(Dr.List.waits(c, l)), False{}), True{}, h))
+
+# the type after the values vs, from the level l on
+def last.no(vs: Cd.Val, +c: Cd.Code, +l: Nat, h: True(Wt.Fits(c, Cd.Val.snoc(vs, Cd.Val.opq{}), l))) -> No(Dr.List.waits(c, Nat.add(D.Val.count(vs), l))):
+  match vs:
+    case Cd.Val.con{+a, +b}:
+      %K.add_succ(D.Val.count(b), l) : No(Dr.List.waits(c, _))
+      last.no(b, c, 1n+l, Ktp.and.r(Bool.or(Bool.not(Dr.List.waits(c, l)), Bool.not(Ks.Val.is_term(a))), Wt.Fits(c, Cd.Val.snoc(b, Cd.Val.opq{}), 1n+l), h))
+    case Cd.Val.lab{_}:
+      last.nil(c, l, h)
+    case Cd.Val.rfl{}:
+      last.nil(c, l, h)
+    case Cd.Val.opq{}:
+      last.nil(c, l, h)
+    case Cd.Val.tup{_, _, _}:
+      last.nil(c, l, h)
+    case Cd.Val.fun{_, _, _}:
+      last.nil(c, l, h)
+    case Cd.Val.exp{_, _}:
+      last.nil(c, l, h)
+    case Cd.Val.pap{_, _, _}:
+      last.nil(c, l, h)
+    case Cd.Val.nil{}:
+      last.nil(c, l, h)
+
+# a frame that can go on with a type waits for no list
+def type.no(fs: Fms(), +kd: List<&2, Cd.Def>, w: Ki.Wp(Cd.Step.ret(Cd.Val.opq{}, fs), kd)) -> No(D.Top.waits(fs)):
+  match fs:
+    case Nil{}:
+      {==}
+    case Con{Cd.Frame{+f, +vs}, +rest}:
+      %Ktp.add.zero(D.Val.count(vs)) : No(Dr.List.waits(f, _))
+      last.no(vs, f, 0n, Ktp.and.r(Wt.Tops(f, rest), Wt.Fits(f, Cd.Val.snoc(vs, Cd.Val.opq{}), 0n), Wt.takes.of(Cd.State{f, Cd.Val.snoc(vs, Cd.Val.opq{}), rest}, kd, w)))
+
+# Gifts
+# -----
+
+# the frames fs go on with the gift g, and they wait for a list just when it is one
+def Goes(+ds: List<&2, Bk.Def>, +g: Kf.Gift, -fs: Fms()) -> Data:
+  K.P2(Nx<ds, Cd.Step.ret(Kf.Gift.val(g), fs)>, K.P2(Ki.Wp(Cd.Step.ret(Kf.Gift.val(g), fs), Nv.Book.code(ds)), {D.Top.waits(fs) == Kf.Gift.is_list(g) : Bool}))
+
 # the frame f over rest can go on with a type, or with a list of types
 def Got(+ds: List<&2, Bk.Def>, -f: Cd.Frame, -rest: Fms()) -> Data:
-  Sigma<&2, &2, Kf.Gift, g => K.P2(Nx<ds, Cd.Step.ret(Kf.Gift.val(g), Con{f, rest})>, Ki.Wp(Cd.Step.ret(Kf.Gift.val(g), Con{f, rest}), Nv.Book.code(ds)))>
+  Sigma<&2, &2, Kf.Gift, g => Goes(ds, g, Con{f, rest})>
 
-def at.got(+ds: List<&2, Bk.Def>, -f: Cd.Frame, -rest: Fms(), a: Kf.At(ds, f, rest)) -> Got(ds, f, rest):
-  (g, (+c, (+ok, (hg, e)))) = a
-  (g, (%e : K.P2(Nx<ds, _>, Ki.Wp(_, Nv.Book.code(ds))); (cf.nx(c, ds, ok), Kk.gives.wp(c, ds, ok, hg))))
+def goes.type(+ds: List<&2, Bk.Def>, +fs: Fms(), x: Nx<ds, Cd.Step.ret(Cd.Val.opq{}, fs)>, +w: Ki.Wp(Cd.Step.ret(Cd.Val.opq{}, fs), Nv.Book.code(ds))) -> Goes(ds, Kf.Gift.term{}, fs):
+  (x, (w, type.no(fs, Nv.Book.code(ds), w)))
+
+def goes.of(g: Kf.Gift, +ds: List<&2, Bk.Def>, +fs: Fms(), x: Nx<ds, Cd.Step.ret(Kf.Gift.val(g), fs)>, +w: Ki.Wp(Cd.Step.ret(Kf.Gift.val(g), fs), Nv.Book.code(ds)), l: Kf.Lists(g, fs)) -> Goes(ds, g, fs):
+  match g:
+    case Kf.Gift.term{}:
+      goes.type(ds, fs, x, w)
+    case Kf.Gift.list{_}:
+      (x, (w, l))
+
+def at.got(+ds: List<&2, Bk.Def>, +f: Cd.Frame, +rest: Fms(), a: Kf.At(ds, f, rest)) -> Got(ds, f, rest):
+  (+g, (+c, (+ok, (hg, (+e, l))))) = a
+  (g, goes.of(g, ds, Con{f, rest}, (%e : Nx<ds, _>; cf.nx(c, ds, ok)), (%e : Ki.Wp(_, Nv.Book.code(ds)); Kk.gives.wp(c, ds, ok, hg)), l))
 
 def one(top: Fms(), +ds: List<&2, Bk.Def>, +g: Cd.Frame, +fs: Fms(), +f: Cd.Frame, +rest: Fms(), +e: {Con{g, fs} == List.append(&2, Cd.Frame, top, Con{f, rest}) : Fms()}, a: Got(ds, g, fs), ih: @+t: Fms() -> {fs == List.append(&2, Cd.Frame, t, Con{f, rest}) : Fms()} -> Got(ds, f, rest)) -> Got(ds, f, rest):
   match top:
@@ -747,8 +820,8 @@ def dd.in(+ds: List<&2, Bk.Def>, +f0: S.Fr, +fs: List<&2, S.Fr>, +ho: S.DdOk(f0,
   match h:
     case Hd.of{+g, +L, +lf, +q}:
       one(top, ds, g, L, f, rest, (%q : {_ == List.append(&2, Cd.Frame, top, Con{f, rest}) : Fms()}; e),
-        (Kf.Gift.term{}, (%q : K.P2(Nx<ds, Cd.Step.ret(Cd.Val.opq{}, _)>, Ki.Wp(Cd.Step.ret(Cd.Val.opq{}, _), Nv.Book.code(ds)));
-          (dd.nx(f0, ds, Kf.Type.g(), fs, {==}, ho, hf), ty.wp(ds, S.kfr(Nv.Sigs.of(ds), f0, S.kfs(Nv.Sigs.of(ds), fs, Nil{})), dd.k(f0, ds, S.kfs(Nv.Sigs.of(ds), fs, Nil{}), ho, Kk.frs.k(fs, ds, hf)))))), +t => e2 => lf.in(L, ds, t, f, rest, lf, e2))
+        (Kf.Gift.term{}, (%q : Goes(ds, Kf.Gift.term{}, _);
+          goes.type(ds, S.kfr(Nv.Sigs.of(ds), f0, S.kfs(Nv.Sigs.of(ds), fs, Nil{})), dd.nx(f0, ds, Kf.Type.g(), fs, {==}, ho, hf), ty.wp(ds, S.kfr(Nv.Sigs.of(ds), f0, S.kfs(Nv.Sigs.of(ds), fs, Nil{})), dd.k(f0, ds, S.kfs(Nv.Sigs.of(ds), fs, Nil{}), ho, Kk.frs.k(fs, ds, hf)))))), +t => e2 => lf.in(L, ds, t, f, rest, lf, e2))
 
 def bs.in(B: Bs, +ds: List<&2, Bk.Def>, +hb: BsOk(B, ds), +top: Fms(), +f: Cd.Frame, +rest: Fms(), e: {Bs.fs(Nv.Sigs.of(ds), B) == List.append(&2, Cd.Frame, top, Con{f, rest}) : Fms()}) -> Got(ds, f, rest):
   match B:
@@ -764,7 +837,7 @@ def xs.in(xs: List<&2, Ex>, +ds: List<&2, Bk.Def>, +B: Bs, +hx: ExsOk(xs, B, ds)
       bs.in(B, ds, hb, top, f, rest, e)
     case Con{+x, +r}:
       (+h1, +h2) = hx
-      one(top, ds, Ex.fr(Nv.Sigs.of(ds), x), Exs.fs(Nv.Sigs.of(ds), r, B), f, rest, e, (Kf.Gift.term{}, (ex.nx(x, ds, Kf.Type.g(), r, B, (ty.ok(need(Con{x, r}, B)), ({==}, ((h1, h2), hb)))), ty.wp(ds, Exs.fs(Nv.Sigs.of(ds), Con{x, r}, B), exs.k(Con{x, r}, ds, B, (h1, h2), hb)))), +t => e2 => xs.in(r, ds, B, h2, hb, t, f, rest, e2))
+      one(top, ds, Ex.fr(Nv.Sigs.of(ds), x), Exs.fs(Nv.Sigs.of(ds), r, B), f, rest, e, (Kf.Gift.term{}, goes.type(ds, Exs.fs(Nv.Sigs.of(ds), Con{x, r}, B), ex.nx(x, ds, Kf.Type.g(), r, B, (ty.ok(need(Con{x, r}, B)), ({==}, ((h1, h2), hb)))), ty.wp(ds, Exs.fs(Nv.Sigs.of(ds), Con{x, r}, B), exs.k(Con{x, r}, ds, B, (h1, h2), hb)))), +t => e2 => xs.in(r, ds, B, h2, hb, t, f, rest, e2))
 
 def ls.in(-L: Fms(), +ds: List<&2, Bk.Def>, +top: Fms(), +f: Cd.Frame, +rest: Fms(), l: Ls<ds, L>, e: {L == List.append(&2, Cd.Frame, top, Con{f, rest}) : Fms()}) -> Got(ds, f, rest):
   match l:

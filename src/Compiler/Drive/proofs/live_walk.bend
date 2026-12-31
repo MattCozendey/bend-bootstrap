@@ -2,7 +2,8 @@
 # ======================================
 #
 # live.bend says when the program is right at any state: K is beside it. FACT here.step: the next state is right too. FACT right.run: so are all that come, and
-# none is wrong (never). FACT walk: the program is above a frame f, right. Then it comes to a value for f, or K had the frame f too, with some frames above it.
+# none is wrong (never). FACT walk: the program is above a frame f, right. Then it comes to a right state that gives f a value, or K had the frame
+# f too, with some frames above it.
 
 import Base
 import ../../shared.bend as Cfg
@@ -26,6 +27,7 @@ import ./run_pos.bend as Ps
 import ./run_spec.bend as S
 import ./run_steps.bend as M
 import ./tab_kit.bend as K
+import ../../../Shared/proofs/kit.bend as Kt
 
 def Bs(+p: Fs.Prog) -> List<&2, Fl.Block>:
   Fs.Prog.blocks(p)
@@ -35,6 +37,11 @@ def State.frames(s: Fl.State) -> List<&2, Fl.Frame>:
   match s:
     case Fl.State{_, _, fs}:
       fs
+
+def State.code(s: Fl.State) -> Fl.Code:
+  match s:
+    case Fl.State{c, _, _}:
+      c
 
 def next.state(r: Fl.Step, d: Fl.State) -> Fl.State:
   match r:
@@ -155,9 +162,17 @@ def Frs() -> Data:
 def On(+top: Frs(), +f: Fl.Frame, +fs: Frs()) -> Frs():
   List.append(&2, Fl.Frame, top, Con{f, fs})
 
+# the state t has the frames fs, and its instruction is one that can end with a value: it gives v to fs
+def Last(-t: Fl.State, -p: Fs.Prog, -v: Fl.Val, -fs: Frs()) -> Data:
+  R.P3({State.frames(t) == fs : Frs()}, {Ov.Is.end(State.code(t)) == True{} : Bool}, {Fl.State.step(Fs.Prog.blocks(p), t) == Fl.Step.ret(Fs.Prog.blocks(p), v, fs) : Fl.Step})
+
 # from the step r on, the frame f gets a value
 def Gives(-r: Fl.Step, -p: Fs.Prog, -f: Fl.Frame, -fs: Frs()) -> Data:
-  Sigma<&2, &2, Nat, k => Sigma<&2, &2, Fl.Val, v => {Fl.State.run(k, Fs.Prog.blocks(p), r) == Fl.Step.ret(Fs.Prog.blocks(p), v, Con{f, fs}) : Fl.Step}>>
+  Sigma<&2, &2, Nat, k => Sigma<&2, &2, Fl.State, t => Sigma<&2, &2, Fl.Val, v => R.P2({Fl.State.run(k, Fs.Prog.blocks(p), r) == Fl.Step.next{t} : Fl.Step}, Last(t, p, v, Con{f, fs}))>>>
+
+# the same, and the state t is right
+def Comes(-r: Fl.Step, -p: Fs.Prog, -x: R.Cx, -f: Fl.Frame, -fs: Frs()) -> Data:
+  Sigma<&2, &2, Nat, k => Sigma<&2, &2, Fl.State, t => Sigma<&2, &2, Fl.Val, v => R.P3({Fl.State.run(k, Fs.Prog.blocks(p), r) == Fl.Step.next{t} : Fl.Step}, Lv.Here(Fl.Step.next{t}, p, x), Last(t, p, v, Con{f, fs}))>>>
 
 # K had the frame f, with some frames above it
 def Kept(-x: R.Cx, -f: Fl.Frame, -fs: Frs()) -> Data:
@@ -166,11 +181,14 @@ def Kept(-x: R.Cx, -f: Fl.Frame, -fs: Frs()) -> Data:
 def Walked(-r: Fl.Step, -p: Fs.Prog, -x: R.Cx, -f: Fl.Frame, -fs: Frs()) -> Data:
   N.Alt(Gives(r, p, f, fs), Kept(x, f, fs))
 
+def Went(-r: Fl.Step, -p: Fs.Prog, -x: R.Cx, -f: Fl.Frame, -fs: Frs()) -> Data:
+  N.Alt(Comes(r, p, x, f, fs), Kept(x, f, fs))
+
 def walked.up(b: Bool, -s: Fl.State, -p: Fs.Prog, -x: R.Cx, -f: Fl.Frame, -fs: Frs(), h: R.Data.if(b, Gives(Fl.State.step(Fs.Prog.blocks(p), s), p, f, fs), Kept(x, f, fs))) -> Walked(Fl.Step.next{s}, p, x, f, fs):
   match b:
     case True{}:
-      (+k, (+v, e)) = h
-      (True{}, (1n+k, (v, e)))
+      (+k, g) = h
+      (True{}, (1n+k, g))
     case False{}:
       (False{}, h)
 
@@ -466,6 +484,18 @@ def state.stands(~limits: Cfg.Limits, e: Fl.State, +p: Fs.Prog, +x: R.Cx, +real:
 # The walk
 # --------
 
+def nil.on(top: Frs(), -f: Fl.Frame, -fs: Frs(), z: {Ov.is_nil(top) == True{} : Bool}) -> {On(top, f, fs) == Con{f, fs} : Frs()}:
+  match top:
+    case Nil{}:
+      {==}
+    case Con{+g, +more}:
+      K.ff({On(Con{g, more}, f, fs) == Con{f, fs} : Frs()}, z)
+
+# the state e above the frame f gives it the value v
+def last.gives(+e: Fl.State, +p: Fs.Prog, +f: Fl.Frame, +fs: Frs(), +top: Frs(), +v: Fl.Val, k: {State.frames(e) == On(top, f, fs) : Frs()}, +z: {Ov.Quits(State.code(e), top) == True{} : Bool}, i: {Fl.State.step(Bs(p), e) == Fl.Step.ret(Bs(p), v, Con{f, fs}) : Fl.Step}) ->
+  Gives(Fl.Step.next{e}, p, f, fs):
+  (0n, (e, (v, ({==}, (Equal.trans(Frs(), State.frames(e), On(top, f, fs), Con{f, fs}, k, nil.on(top, f, fs, K.and.r(Ov.Is.end(State.code(e)), Ov.is_nil(top), z))), (K.and.l(Ov.Is.end(State.code(e)), Ov.is_nil(top), z), i))))))
+
 # the program is above the frame f at the end e of a block. The next step
 def next.walked(~limits: Cfg.Limits, r: Fl.Step, +e: Fl.State, +p: Fs.Prog, +x: R.Cx, +real: N.Real(x), +n: Nat, +q: Nat, +f: Fl.Frame, +fs: Frs(), +top: Frs(), +z: {Fl.State.step(Bs(p), e) == r : Fl.Step}, k: {State.frames(e) == On(top, f, fs) : Frs()}, g: N.End.right(e, x, n, q),
   o: S.Step.right(r, p, x, n, q), a: Ov.Above(r, Con{f, fs})) -> Kept(x, f, fs):
@@ -482,22 +512,22 @@ def next.walked(~limits: Cfg.Limits, r: Fl.Step, +e: Fl.State, +p: Fs.Prog, +x: 
       (top, (%k : N.Stands(x, _); state.stands(~limits, e, p, x, real, n, q, g, z)))
 
 def end.walked(~limits: Cfg.Limits, b: Bool, +e: Fl.State, +p: Fs.Prog, +x: R.Cx, +real: N.Real(x), +n: Nat, +q: Nat, +f: Fl.Frame, +fs: Frs(), +top: Frs(), k: {State.frames(e) == On(top, f, fs) : Frs()}, g: N.End.right(e, x, n, q), o: S.Step.right(Fl.State.step(Bs(p), e), p, x, n, q),
-  a: Ov.If(b, Ov.Gets(Bs(p), Fl.State.step(Bs(p), e), Con{f, fs}), Ov.Above(Fl.State.step(Bs(p), e), Con{f, fs}))) -> Walked(Fl.Step.next{e}, p, x, f, fs):
+  a: Ov.If(b, Kt.P2({Ov.Quits(State.code(e), top) == True{} : Bool}, Ov.Gets(Bs(p), Fl.State.step(Bs(p), e), Con{f, fs})), Ov.Above(Fl.State.step(Bs(p), e), Con{f, fs}))) -> Walked(Fl.Step.next{e}, p, x, f, fs):
   match b:
     case True{}:
-      (+v, i) = a
-      (True{}, (1n, (v, i)))
+      (z, (+v, i)) = a
+      (True{}, last.gives(e, p, f, fs, top, v, k, z, i))
     case False{}:
       (False{}, next.walked(~limits, Fl.State.step(Bs(p), e), e, p, x, real, n, q, f, fs, top, {==}, k, g, o, a))
 
-def frames.split(e: Fl.State, +bs: List<&2, Fl.Block>, +f: Fl.Frame, +fs: Frs(), +top: Frs(), k: {State.frames(e) == On(top, f, fs) : Frs()}) -> Ov.Splits(bs, Fl.State.step(bs, e), Con{f, fs}):
+def frames.split(e: Fl.State, +bs: List<&2, Fl.Block>, +f: Fl.Frame, +fs: Frs(), +top: Frs(), k: {State.frames(e) == On(top, f, fs) : Frs()}) -> Ov.Splits(bs, Ov.Quits(State.code(e), top), Fl.State.step(bs, e), Con{f, fs}):
   match e:
     case Fl.State{+c, +env, +js}:
-      %Equal.sym(Frs(), js, On(top, f, fs), k) : Ov.Splits(bs, Fl.State.step(bs, Fl.State{c, env, _}), Con{f, fs})
+      %Equal.sym(Frs(), js, On(top, f, fs), k) : Ov.Splits(bs, Ov.Quits(c, top), Fl.State.step(bs, Fl.State{c, env, _}), Con{f, fs})
       Ov.split(c, bs, env, top, f, fs)
 
 def end.split(~limits: Cfg.Limits, +e: Fl.State, +p: Fs.Prog, +x: R.Cx, +real: N.Real(x), +n: Nat, +q: Nat, +f: Fl.Frame, +fs: Frs(), +top: Frs(), k: {State.frames(e) == On(top, f, fs) : Frs()}, g: N.End.right(e, x, n, q), o: S.Step.right(Fl.State.step(Bs(p), e), p, x, n, q),
-  a: Ov.Splits(Bs(p), Fl.State.step(Bs(p), e), Con{f, fs})) -> Walked(Fl.Step.next{e}, p, x, f, fs):
+  a: Ov.Splits(Bs(p), Ov.Quits(State.code(e), top), Fl.State.step(Bs(p), e), Con{f, fs})) -> Walked(Fl.Step.next{e}, p, x, f, fs):
   (+b, h) = a
   end.walked(~limits, b, e, p, x, real, n, q, f, fs, top, k, g, o, h)
 
@@ -522,19 +552,19 @@ def up(-s: Fl.State, -p: Fs.Prog, -x: R.Cx, -f: Fl.Frame, -fs: Frs(), h: Walked(
   (b, g) = h
   walked.up(b, s, p, x, f, fs, g)
 
-def step.walked(~limits: Cfg.Limits, b: Bool, +j: Nat, +s: Fl.State, +e: Fl.State, +p: Fs.Prog, +x: R.Cx, +f: Fl.Frame, +fs: Frs(), i: L.In(Fl.State.step(Bs(p), s), R.Cx.env(x), p),
-  a: Ov.If(b, Ov.Gets(Bs(p), Fl.State.step(Bs(p), s), Con{f, fs}), Ov.Above(Fl.State.step(Bs(p), s), Con{f, fs})), h: {Fl.State.run(j, Bs(p), Fl.State.step(Bs(p), s)) == Fl.Step.next{e} : Fl.Step}, ih: Later(~limits, j, e, p, x, f, fs)) -> Walked(Fl.Step.next{s}, p, x, f, fs):
+def step.walked(~limits: Cfg.Limits, b: Bool, +j: Nat, +s: Fl.State, +e: Fl.State, +p: Fs.Prog, +x: R.Cx, +f: Fl.Frame, +fs: Frs(), +top: Frs(), k: {State.frames(s) == On(top, f, fs) : Frs()}, i: L.In(Fl.State.step(Bs(p), s), R.Cx.env(x), p),
+  a: Ov.If(b, Kt.P2({Ov.Quits(State.code(s), top) == True{} : Bool}, Ov.Gets(Bs(p), Fl.State.step(Bs(p), s), Con{f, fs})), Ov.Above(Fl.State.step(Bs(p), s), Con{f, fs})), h: {Fl.State.run(j, Bs(p), Fl.State.step(Bs(p), s)) == Fl.Step.next{e} : Fl.Step}, ih: Later(~limits, j, e, p, x, f, fs)) -> Walked(Fl.Step.next{s}, p, x, f, fs):
   match b:
     case True{}:
-      (+v, g) = a
-      (True{}, (1n, (v, g)))
+      (z, (+v, g)) = a
+      (True{}, last.gives(s, p, f, fs, top, v, k, z, g))
     case False{}:
       up(s, p, x, f, fs, above.walked(~limits, Fl.State.step(Bs(p), s), j, e, p, x, f, fs, i, a, h, ih))
 
-def step.split(~limits: Cfg.Limits, +j: Nat, +s: Fl.State, +e: Fl.State, +p: Fs.Prog, +x: R.Cx, +f: Fl.Frame, +fs: Frs(), i: L.In(Fl.State.step(Bs(p), s), R.Cx.env(x), p), a: Ov.Splits(Bs(p), Fl.State.step(Bs(p), s), Con{f, fs}),
+def step.split(~limits: Cfg.Limits, +j: Nat, +s: Fl.State, +e: Fl.State, +p: Fs.Prog, +x: R.Cx, +f: Fl.Frame, +fs: Frs(), +top: Frs(), k: {State.frames(s) == On(top, f, fs) : Frs()}, i: L.In(Fl.State.step(Bs(p), s), R.Cx.env(x), p), a: Ov.Splits(Bs(p), Ov.Quits(State.code(s), top), Fl.State.step(Bs(p), s), Con{f, fs}),
   h: {Fl.State.run(j, Bs(p), Fl.State.step(Bs(p), s)) == Fl.Step.next{e} : Fl.Step}, ih: Later(~limits, j, e, p, x, f, fs)) -> Walked(Fl.Step.next{s}, p, x, f, fs):
   (+b, g) = a
-  step.walked(~limits, b, j, s, e, p, x, f, fs, i, g, h, ih)
+  step.walked(~limits, b, j, s, e, p, x, f, fs, top, k, i, g, h, ih)
 
 # to the end e of the block, and one step more
 def runs.walked(~limits: Cfg.Limits, j: Nat, +s: Fl.State, +e: Fl.State, +p: Fs.Prog, +x: R.Cx, +w: L.Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), +n: Nat, +q: Nat, +f: Fl.Frame, +fs: Frs(), +top: Frs(), +i: S.Within(s, S.Env.names(R.Cx.env(x)), p),
@@ -544,7 +574,7 @@ def runs.walked(~limits: Cfg.Limits, j: Nat, +s: Fl.State, +e: Fl.State, +p: Fs.
       +g2 = {(%Equal.sym(Fl.State, s, e, next.inj(s, e, h)) : N.End.right(_, x, n, q); g) : N.End.right(s, x, n, q)}
       end.split(~limits, s, p, x, real, n, q, f, fs, top, k, g2, S.end.step(p, x, L.whole.has(~limits, p, R.Cx.env(x), w), real, s, i, n, q, g2), frames.split(s, Bs(p), f, fs, top, k))
     case 1n+(+m):
-      step.split(~limits, m, s, e, p, x, f, fs, L.in.step(~limits, p, R.Cx.env(x), w, s, i), frames.split(s, Bs(p), f, fs, top, k), h,
+      step.split(~limits, m, s, e, p, x, f, fs, top, k, L.in.step(~limits, p, R.Cx.env(x), w, s, i), frames.split(s, Bs(p), f, fs, top, k), h,
         +t => +top2 => i2 => k2 => h2 => runs.walked(~limits, m, t, e, p, x, w, real, n, q, f, fs, top2, i2, k2, h2, g))
 
 def eval.kept(s: Fl.State, +x: R.Cx, +n: Nat, +f: Fl.Frame, +fs: Frs(), +top: Frs(), k: {State.frames(s) == On(top, f, fs) : Frs()}, h: S.Evals.at(s, x, n)) -> Kept(x, f, fs):
@@ -561,11 +591,26 @@ def alt.walked(~limits: Cfg.Limits, b: Bool, +s: Fl.State, +p: Fs.Prog, +x: R.Cx
     case False{}:
       (False{}, eval.kept(s, x, n, f, fs, top, k, h))
 
-# FACT W3: a run that is above the frame f gives it a value, or K had it
-def walk(~limits: Cfg.Limits, +s: Fl.State, +p: Fs.Prog, +x: R.Cx, +w: L.Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), +top: Frs(), +f: Fl.Frame, +fs: Frs(), +k: {State.frames(s) == On(top, f, fs) : Frs()}, h: Lv.Here(Fl.Step.next{s}, p, x)) ->
-  Walked(Fl.Step.next{s}, p, x, f, fs):
+# the state before the value is right too
+def walked.went(~limits: Cfg.Limits, b: Bool, +s: Fl.State, +p: Fs.Prog, +x: R.Cx, +w: L.Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), +f: Fl.Frame, +fs: Frs(), h: Lv.Here(Fl.Step.next{s}, p, x),
+  z: R.Data.if(b, Gives(Fl.Step.next{s}, p, f, fs), Kept(x, f, fs))) -> Went(Fl.Step.next{s}, p, x, f, fs):
+  match b:
+    case True{}:
+      (+k, (+t, (+v, (+e, l)))) = z
+      (True{}, (k, (t, (v, (e, ((%e : Lv.Here(_, p, x); here.run(~limits, k, Fl.Step.next{s}, p, x, w, real, i, h)), l))))))
+    case False{}:
+      (False{}, z)
+
+def went.of(~limits: Cfg.Limits, +s: Fl.State, +p: Fs.Prog, +x: R.Cx, +w: L.Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), +f: Fl.Frame, +fs: Frs(), h: Lv.Here(Fl.Step.next{s}, p, x), z: Walked(Fl.Step.next{s}, p, x, f, fs)) ->
+  Went(Fl.Step.next{s}, p, x, f, fs):
+  (b, g) = z
+  walked.went(~limits, b, s, p, x, w, real, i, f, fs, h, g)
+
+# FACT W3: a run that is above the frame f comes to a right state that gives f a value, or K had f
+def walk(~limits: Cfg.Limits, +s: Fl.State, +p: Fs.Prog, +x: R.Cx, +w: L.Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), +top: Frs(), +f: Fl.Frame, +fs: Frs(), +k: {State.frames(s) == On(top, f, fs) : Frs()}, +h: Lv.Here(Fl.Step.next{s}, p, x)) ->
+  Went(Fl.Step.next{s}, p, x, f, fs):
   (+n, (+q, (+b, g))) = h
-  alt.walked(~limits, b, s, p, x, w, real, n, q, f, fs, top, i, k, g)
+  went.of(~limits, s, p, x, w, real, i, f, fs, (n, (q, (b, g))), alt.walked(~limits, b, s, p, x, w, real, n, q, f, fs, top, i, k, g))
 
 # With the limits of the targets, so that the solver sees them
 # ------------------------------------------------------------
@@ -577,7 +622,7 @@ def wasm.never(-p: Fs.Prog, -x: R.Cx, h: Lv.Right(~Tune.limits(), Fl.Step.wrong{
   never(~Tune.limits(), p, x, h)
 
 def wasm.walk(+s: Fl.State, +p: Fs.Prog, +x: R.Cx, +w: L.Whole(~Tune.limits(), p, R.Cx.env(x)), +real: N.Real(x), +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), +top: Frs(), +f: Fl.Frame, +fs: Frs(), +k: {State.frames(s) == On(top, f, fs) : Frs()}, h: Lv.Here(Fl.Step.next{s}, p, x)) ->
-  Walked(Fl.Step.next{s}, p, x, f, fs):
+  Went(Fl.Step.next{s}, p, x, f, fs):
   walk(~Tune.limits(), s, p, x, w, real, i, top, f, fs, k, h)
 
 def spirv.run(+n: Nat, +r: Fl.Step, +p: Fs.Prog, +x: R.Cx, h: Lv.Right(~Tus.limits(), r, p, x)) -> Lv.Right(~Tus.limits(), Fl.State.run(n, Bs(p), r), p, x):
@@ -587,5 +632,5 @@ def spirv.never(-p: Fs.Prog, -x: R.Cx, h: Lv.Right(~Tus.limits(), Fl.Step.wrong{
   never(~Tus.limits(), p, x, h)
 
 def spirv.walk(+s: Fl.State, +p: Fs.Prog, +x: R.Cx, +w: L.Whole(~Tus.limits(), p, R.Cx.env(x)), +real: N.Real(x), +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), +top: Frs(), +f: Fl.Frame, +fs: Frs(), +k: {State.frames(s) == On(top, f, fs) : Frs()}, h: Lv.Here(Fl.Step.next{s}, p, x)) ->
-  Walked(Fl.Step.next{s}, p, x, f, fs):
+  Went(Fl.Step.next{s}, p, x, f, fs):
   walk(~Tus.limits(), s, p, x, w, real, i, top, f, fs, k, h)
