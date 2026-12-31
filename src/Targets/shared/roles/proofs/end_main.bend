@@ -211,6 +211,20 @@ def text.read(s: Nt.State, +g: Nt.Program, +a: Nat, +n: Nat, +bs: T.Bytes(), e: 
     case Nt.State{_, _, _, _, _}:
       e
 
+def len.size(bs: T.Bytes()) -> {Ro.size(bs) == By.len(bs) : Nat}:
+  match bs:
+    case Nil{}:
+      {==}
+    case Con{_, rest}:
+      Equal.cong(Nat, Nat, n => 1n+n, Ro.size(rest), By.len(rest), len.size(rest))
+
+# all of the bytes are there
+def exact.text(-x: Maybe<&2, T.Bytes()>, +bs: T.Bytes(), e: {x == Some{bs} : Maybe<&2, T.Bytes()>}) -> {Ro.Bytes.exact(x, By.len(bs)) == Some{bs} : Maybe<&2, T.Bytes()>}:
+  %Equal.sym(Maybe<&2, T.Bytes()>, x, Some{bs}, e) : {Ro.Bytes.exact(_, By.len(bs)) == Some{bs} : Maybe<&2, T.Bytes()>}
+  %len.size(bs) : {Bool.pick(Maybe<&2, T.Bytes()>, Nat.is_eq(Ro.size(bs), _), Some{bs}, None{}) == Some{bs} : Maybe<&2, T.Bytes()>}
+  %Equal.sym(Bool, Nat.is_eq(Ro.size(bs), Ro.size(bs)), True{}, K.eq.refl(Ro.size(bs))) : {Bool.pick(Maybe<&2, T.Bytes()>, _, Some{bs}, None{}) == Some{bs} : Maybe<&2, T.Bytes()>}
+  {==}
+
 def low.same(+k: Nat, +m0: Lo.Ws(), k2: Ss.Here, p: Lo.Safe(k, m0, Ss.Here.state(k2))) -> Lo.Same(k, m0, Lh.Here.mem(k2)):
   match k2 p:
     case Ss.Here{+m, +r, +g, +new, +old} Tuple{_, same}:
@@ -294,7 +308,7 @@ def after.rests(r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +req: T.Byt
 def ask.in(ns: List<&2, Nat>, +y: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +q: Fs.Prog, +got: Ro.Blocks(), +sent: Ro.Blocks(), +lent: List<&2, Ro.Spot>, +w: Ro.Wait, +open: Ro.Table(Ro.Open), +work: Ro.Table(Pa.Offer), +rest: List<&2, T.Bytes()>, +asked: List<&2, T.Bytes()>, +req: T.Bytes(), +s: Nt.State, +g: Nt.Program, +a: Nat, -next: Ro.Talk -> Type,
   +e: {Ea.Text(s, a, By.len(req)) == Some{req} : Maybe<&2, T.Bytes()>}, gives: {Sn.Session.gives(y, i, List.take(&2, T.Bytes(), rs, List.length(&2, T.Bytes(), asked)), ns) == Some{Sn.Session.Trace.yield{List.append(&2, T.Bytes(), asked, [req])}} : Maybe<&2, Sn.Session.Trace>}, n: next(Talk.after(Ro.Talk{got, sent, lent, w, open, work, rest, asked}, req))) ->
   Ro.Last.is_right(~Sa.Cell, ~Sa.Cell.read, Ro.Last.ask{Ro.Spot{a, By.len(req)}}, Ro.Run{q, y, i, rs}, True{}, Sa.Cell.at(s, g), Ro.Talk{got, sent, lent, w, open, work, rest, asked}, next):
-  ({==}, (req, (ns, (text.read(s, g, a, By.len(req), req, e), (gives, n)))))
+  ({==}, (req, (ns, (exact.text(Sa.Cell.read(Sa.Cell.at(s, g), a, By.len(req)), req, text.read(s, g, a, By.len(req), req, e)), (gives, n)))))
 
 def ask.right(run: Ro.Run, t: Ro.Talk, p: Sa.Place, +req: T.Bytes(), +s: Nt.State, +g: Nt.Program, +a: Nat, -f: Fl.Val, -next: Ro.Talk -> Type, talk: Sa.Main.talks(t, p), +e: {Ea.Text(s, a, By.len(req)) == Some{req} : Maybe<&2, T.Bytes()>}, told: Run.told(run, Fs.Turn.ask{req, f}, p), n: next(Talk.after(t, req))) ->
   Ro.Last.is_right(~Sa.Cell, ~Sa.Cell.read, Ro.Last.ask{Ro.Spot{a, By.len(req)}}, run, True{}, Sa.Cell.at(s, g), t, next):

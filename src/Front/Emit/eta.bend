@@ -8,6 +8,7 @@ import ../Eval/key.bend as K
 import ./state.bend as S
 import ./scope.bend as Sc
 import ../../Shared/tree.bend as Tr
+import ../../Shared/ctrl.bend as Ct
 
 # Long forms
 # ==========
@@ -50,10 +51,46 @@ def Nat.fold(m: Maybe<&2, U32>, t: T.Term) -> T.Term:
     case None{}:
       t
 
+# n times Succ around t
+def Nat.around(n: Nat, t: T.Term) -> T.Term:
+  match n:
+    case 0n:
+      t
+    case 1n+n:
+      Nat.around(n, T.Ctr{X.K.Succ, T.Term.args1(t)})
+
+# the heap when the term x was found to be the large number v: the heap h of before, where a cell has the number at once
+def Num.heap(x: T.Term, v: U32, +h: H.Heap) -> H.Heap:
+  match x:
+    case T.Adr{+a}:
+      Ct.If(~H.Heap, H.Heap.is_frozen(h, a), u => h, u => H.Heap.put(h, a, H.Rdy{T.Num{v}}))
+    case _:
+      h
+
+# t is what x is, and h the heap before. The steps that led to a large number leave nothing. All else that was computed stays, since
+# the terms that go out later show it
+def Datum.known(+t: T.Term, x: T.Term, h: H.Heap) -> S.C(T.Term):
+  match t:
+    case T.Num{+v}:
+      S.C.if(T.Term, U32.is_gt(v, 4096), u => S.C.bind(Unit, T.Term, S.C.set_heap(Num.heap(x, v, h)), u => S.C.pure(T.Term, T.Num{v})),
+        u => S.C.pure(T.Term, T.Num{v}))
+    case t:
+      S.C.pure(T.Term, t)
+
 type Dj is Data:
   Dj.term{t: T.Term}
   Dj.of{t: T.Term, x: T.Term}
   Dj.args{xs: T.Term}
+  # n times Succ around x, and the same with the weak head normal form t of x
+  Dj.num{n: U32, x: T.Term}
+  Dj.num_of{n: U32, t: T.Term, x: T.Term}
+
+def Num.after(+n: U32, t: T.Term) -> T.Term:
+  match t:
+    case T.Num{v}:
+      T.Num{U32.add(n, v)}
+    case t:
+      Nat.around(U32.to_nat(n), t)
 
 # x with its data computed: constructors down, a Nat as its number, a datatype at its head
 def Datum.go(n: Nat, j: Dj) -> S.C(T.Term):
@@ -61,12 +98,28 @@ def Datum.go(n: Nat, j: Dj) -> S.C(T.Term):
     case 0n _:
       S.C.pure(T.Term, T.Hol{})
     case 1n+p Dj.term{+x}:
-      S.C.bind(T.Term, T.Term, S.C.wnf(x), w => Datum.go(p, Dj.of{w, x}))
+      do S.C<T.Term>:
+        h : H.Heap <- S.C.heap
+        w : T.Term <- S.C.wnf(x)
+        t : T.Term <- Datum.go(p, Dj.of{w, x})
+        Datum.known(t, x, h)
+    case 1n++p Dj.of{T.Ctr{+k, T.Arg{+y, T.End{}}}, _}:
+      S.C.if(T.Term, U32.is_eq(k, X.K.Succ), u => Datum.go(p, Dj.num{1, y}),
+        u => S.C.bind(T.Term, T.Term, Datum.go(p, Dj.args{T.Term.args1(y)}), ys => S.C.pure(T.Term, T.Ctr{k, ys})))
     case 1n+p Dj.of{T.Ctr{k, xs}, _}:
       do S.C<T.Term>:
         +ys : T.Term <- Datum.go(p, Dj.args{xs})
         +t : T.Term = T.Ctr{k, ys}
         return Nat.fold(Nat.of_parts(t), t)
+    case 1n+p Dj.num{n, +x}:
+      S.C.bind(T.Term, T.Term, S.C.wnf(x), w => Datum.go(p, Dj.num_of{n, w, x}))
+    case 1n++p Dj.num_of{+n, T.Ctr{+k, T.Arg{+y, T.End{}}}, +x}:
+      S.C.if(T.Term, U32.is_eq(k, X.K.Succ), u => Datum.go(p, Dj.num{U32.add(n, 1), y}),
+        u => S.C.bind(T.Term, T.Term, Datum.go(p, Dj.args{T.Term.args1(y)}), ys => S.C.pure(T.Term, Nat.around(U32.to_nat(n), T.Ctr{k, ys}))))
+    case 1n+_ Dj.num_of{n, T.Num{v}, _}:
+      S.C.pure(T.Term, T.Num{U32.add(n, v)})
+    case 1n+p Dj.num_of{+n, w, x}:
+      S.C.bind(T.Term, T.Term, Datum.go(p, Dj.of{w, x}), t => S.C.pure(T.Term, Num.after(n, t)))
     case 1n+_ Dj.of{T.Adt{k, xs, r}, _}:
       S.C.pure(T.Term, T.Adt{k, xs, r})
     case 1n+_ Dj.of{+w, x}:

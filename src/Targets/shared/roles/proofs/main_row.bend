@@ -413,7 +413,7 @@ def row.go(w: Ms.Built, +names: B.Names, r: Sa.Role, h: Fx.Here, qn: Nat, +t: Ro
   match w r h qn built steps there:
     case +w Sa.Role{Fx.Fix{+y, +q, +max, +st, +ps}, +gs, +b, Sz.Slots{+a, +c}, +cs, +qr} +h 0n _ _ _:
       fuel.none(By.len(Ro.Says.bytes(sy)), c, Ms.Row.goes(w, Sa.Role{Fx.Fix{y, q, max, st, ps}, gs, b, Sz.Slots{a, c}, cs, qr}, run, u, pl, s, rs, sy, h, 0n, Gc.Fn.run(0n, Nt.Fn.rt{Rt.Rt.run()}, [Nt.Wd.adr{e}, Nt.Wd.num{By.len(Ro.Says.bytes(sy))}], Fx.Here.state(h), gs)), le)
-    case Ms.Built{+y0, +ns, +pays} Sa.Role{Fx.Fix{+y, +q, +max, +st, +ps}, +gs, +b, Sz.Slots{+a, +c}, +cs, +qr} Fx.Here{+m, +r, +g, +new, +old} 1n+(+d) Tuple{Tuple{+ey, Tuple{+es, +fit}}, Tuple{Tuple{_, Tuple{+nf, Tuple{+us, +en}}}, Tuple{Tuple{+fine, _}, Tuple{+found, +funs}}}} +hs +th:
+    case Ms.Built{+y0, +ns, +pays} Sa.Role{Fx.Fix{+y, +q, +max, +st, +ps}, +gs, +b, Sz.Slots{+a, +c}, +cs, +qr} Fx.Here{+m, +r, +g, +new, +old} 1n+(+d) Tuple{Tuple{+ey, Tuple{+es, +fit}}, Tuple{Tuple{_, Tuple{+nf, Tuple{+us, Tuple{+en, _}}}}, Tuple{Tuple{+fine, _}, Tuple{+found, +funs}}}} +hs +th:
       +p = {Mc.Prog{b, pays, gs, ns, us} : Mc.Prog}
       +v = {Env0(y, q, max, r, g, a, c, e, Sr.Says.row(sy)) : V.Env}
       +x = {Ctx(p, v, s, cs, run, pl, rs, m, Ms.Says.input(sy)) : Mx.Cx}

@@ -30,6 +30,7 @@ import ./slots_run.bend as R
 import ./talk_held.bend as Th
 import ./state.bend as St
 import ./steps.bend as Sb
+import ./now_placed.bend as Np
 import ./main_row_spec.bend as Ms
 import ./main_end_spec.bend as Me
 import ./main_mark.bend as Mm
@@ -70,7 +71,7 @@ def ends(r: St.Role, +names: B.Names, +run: Ro.Run, +t: Ro.Talk, +tt: Nat, +k1: 
   match r g:
     case St.Role{+x, +gs, +b, +s, +cs, +q} Inl{+w}: Inl{Inr{Inl{Inr{Inl{w}}}}}
     case St.Role{+x, +gs, +b, +s, +cs, +q} Inr{Tuple{+c, Tuple{+o, Tuple{+ws, Tuple{+h, Tuple{+ee, +runs}}}}}}:
-      Inr{Inl{(St.Place{tt, 1n, k1, j, us, asked}, (St.Now.call{c}, (Nil{}, (o, (ws, (h, (u, (ee, (fu, (Inr{({==}, Inl{{==}})}, (runs, Unit{})))))))))))}}
+      Inr{Inl{(St.Place{tt, 1n, k1, j, us, asked}, (St.Now.call{c}, (Nil{}, (o, (ws, (h, (u, (ee, (fu, (Inr{({==}, Inl{{==}})}, (runs, (Np.placed.nil(c), Unit{}))))))))))))}}
 
 # from Fun.act to Rt.turn
 def turns(x: Ss.Fix, +gs: R.Funs(), +b: Nat, sl: Sl2.Slots, h: Ss.Here, +fa: Mg.Name(gs, Ma.Fun.act(b)), in: Mr.Slots.fine(x, sl), live: Ss.Here.live(x, h), e30: St.Low.at(h, Ma.Rest.at(), 0n), +u: Nat) ->

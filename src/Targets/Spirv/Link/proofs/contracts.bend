@@ -10,6 +10,7 @@ import ../../../../Compiler/Runtime/program.bend as Rp
 import ../../Shader/proofs/lane.bend as L
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../Machine/proofs/host/model.bend as Md
+import ../../Machine/proofs/host/sure.bend as Sure
 import ../../Machine/proofs/host/over.bend as Ov
 import ../../../shared/place.bend as Pl
 import ../../../shared/label.bend as Lb
@@ -31,9 +32,9 @@ import ../../../../Shared/proofs/nums.bend as Nu
 # condition. Keeping these projections here avoids converting witnesses
 # each time a simulated call returns to the driver.
 
-def ProgEnv(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +m: Mm.Buffers) -> Data:
+def ProgEnv(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers) -> Data:
   +bs = Ls.Source.bodies(c)
-  +n : Re.Nums = Re.Nums{ps, ls}
+  +n : Re.Nums = Re.Nums{ps, ls, ms}
   K.P2({Nt.Program.is_valid(Rp.Source.program(~Tune.layout(), c), ds) == True{} : Bool},
     K.P2(Li.Le(8n, top),
       K.P2({N.fits(Nu.n24(), top) == True{} : Bool},
@@ -41,7 +42,7 @@ def ProgEnv(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: L
             K.P2(Ln.LabelsOk(ls),
               K.P2(Ln.BodiesLabels(bs, n),
                 K.P2(Ln.DistinctKeys(bs),
-                  Ly.BodiesIn(bs, n, m))))))))
+                  Ly.BodiesIn(Ly.Source.here(n, c), n, m))))))))
 
 def StateInv(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
   +pg: Nat, +max: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
@@ -63,13 +64,14 @@ def AllTrue(bs: List<&2, Bool>) -> Data:
 def OpenAllTrue(+gs: List<&2, Maybe<&2, Nat>>, +oks: List<&2, Bool>) -> Data:
   Bool.pick(Data, Sv.Spirv.grants(gs), AllTrue(oks), Unit)
 
+# a call that takes more steps made no request so far: the host still has those of qs
 def CallMore(+nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
-  +pg: Nat, +fs: List<&2, Nt.Fun>, -c: Md.Cfg, +gs: List<&2, Maybe<&2, Nat>>, +most: U32, +oks: List<&2, Bool>) -> Data:
+  +pg: Nat, +fs: List<&2, Nt.Fun>, -c: Md.Cfg, +gs: List<&2, Maybe<&2, Nat>>, -qs: Md.Bytes(), +most: U32, +oks: List<&2, Bool>) -> Data:
   K.P2(OpenAllTrue(gs, oks),
     K.P2({Nt.Ins.run(nf, body, vs_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, fs) == Nt.Res.more{} : Nt.Res},
       Sigma<&2, &2, Nat, k => Sigma<&2, &2, List<&2, U32>, vs_on => Sigma<&2, &2, Mm.Buffers, mb_on =>
         Sigma<&2, &2, Nat, b_on => Sigma<&2, &2, Md.Rest, r_on =>
-          K.P2(L.Le(nf, k), {Md.Steps(k, c, most) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg})>>>>>))
+          K.P2(L.Le(nf, k), K.P2({Md.Rest.reqs(r_on) == qs : Md.Bytes()}, {Sure.Steps(k, c, most) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg}))>>>>>))
 
 def Program.funs(c: Rp.Source) -> List<&2, Nt.Fun>:
   match c:

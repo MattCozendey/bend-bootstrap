@@ -55,50 +55,97 @@ def Flag.of(b: Bool, x: U32) -> U32:
 def High.is_frame(+x: U32) -> Bool:
   Bool.and(U32.is_eq(U32.and(x, 8191), 1920), U32.is_lt(8191, x))
 
-def Words.flags(ws: List<&2, Cd.Word32>, +t: Bt.BitTree<Fk.Entry>, +gs: List<&2, Nc.Rejoin>) -> List<&2, Cd.Word32>:
+def Loud() -> Data:
+  Bt.BitTree<Nt.Fn>
+
+def Loud.is(f: Maybe<&2, Nt.Fn>, g: Nt.Fn) -> Bool:
+  match f:
+    case Some{h}:
+      Nt.Fn.is_eq(h, g)
+    case None{}:
+      False{}
+
+# ws: an even number of words, two for each constant and four for each instruction. So a function that a jump names is never taken with the
+# word after it, which can be the low half of a constant
+def Words.flags(ws: List<&2, Cd.Word32>, +t: Bt.BitTree<Fk.Entry>, +u: Loud(), +gs: List<&2, Nc.Rejoin>) -> List<&2, Cd.Word32>:
   match ws:
-    case Nil{}:
-      Nil{}
     case Con{Cd.Word32.fn{+g}, Con{Cd.Word32.k{+x}, rest}}:
-      Con{Cd.Word32.fn{g}, Con{Cd.Word32.k{Bool.pick(U32, High.is_frame(x), U32.or(x, U32.or(Flag.of(Entry.is_some(Fk.Frames.at(t, g)), 1), Flag.of(Rejoins.has(gs, g), 2))), x)}, Words.flags(rest, t, gs)}}
-    case Con{w, rest}:
-      Con{w, Words.flags(rest, t, gs)}
-
-# whether the first word x is of a jump that says where it goes
-def Word.is_jump(+x: U32) -> Bool:
-  U32.is_lt(U32.sub(U32.and(x, 255), 62), 3)
-
-# the instructions ws, with a mark on each jump to a function of a def
-def Words.marks(ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
-  match ws:
-    case Con{Cd.Word32.k{+o}, Con{a, Con{b, Con{Cd.Word32.fn{Nt.Fn.def{s, k, u}}, rest}}}}:
-      Con{Cd.Word32.k{Bool.pick(U32, Word.is_jump(o), U32.or(o, 128), o)}, Con{a, Con{b, Con{Cd.Word32.fn{Nt.Fn.def{s, k, u}}, Words.marks(rest)}}}}
-    case Con{o, Con{a, Con{b, Con{d, rest}}}}:
-      Con{o, Con{a, Con{b, Con{d, Words.marks(rest)}}}}
+      Con{Cd.Word32.fn{g}, Con{Cd.Word32.k{Bool.pick(U32, High.is_frame(x), U32.or(x, U32.or(Flag.of(Bool.and(Entry.is_some(Fk.Frames.at(t, g)), Loud.is(Bt.BitTree.get32(Nt.Fn, u, U32.from_nat(Sl.Fn.num(g))), g)), 1), Flag.of(Rejoins.has(gs, g), 2))), x)}, Words.flags(rest, t, u, gs)}}
+    case Con{l, Con{h, rest}}:
+      Con{l, Con{h, Words.flags(rest, t, u, gs)}}
     case vs:
       vs
 
-def Body.marks(ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
+# the operation o, or a jump with a mark: the machine does the same, and sees that it goes to a function of a def
+def Op.mark(o: Ma.Op, z: Bool) -> Ma.Op:
+  match o:
+    case Ma.Op.jump{}:
+      Bool.pick(Ma.Op, z, Ma.Op.no{Ma.Op.jump{}}, Ma.Op.jump{})
+    case Ma.Op.jump_one{}:
+      Bool.pick(Ma.Op, z, Ma.Op.no{Ma.Op.jump_one{}}, Ma.Op.jump_one{})
+    case Ma.Op.jump_two{}:
+      Bool.pick(Ma.Op, z, Ma.Op.no{Ma.Op.jump_two{}}, Ma.Op.jump_two{})
+    case p:
+      p
+
+def Op.to(o: Ma.Op, d: Cd.Word32, z: Bool) -> Ma.Op:
+  match d:
+    case Cd.Word32.fn{Nt.Fn.def{_, _, _}}:
+      Op.mark(o, z)
+    case _:
+      o
+
+def Instrs.mark(xs: List<&2, Cd.Instr>) -> List<&2, Cd.Instr>:
+  match xs:
+    case Nil{}:
+      Nil{}
+    case Con{Cd.Instr{o, x, y, e, +d}, rest}:
+      Con{Cd.Instr{Op.to(o, d, True{}), x, y, e, d}, Instrs.mark(rest)}
+
+def Out.mark(o: Cd.Out) -> Cd.Out:
+  match o:
+    case Cd.Out{n, top, xs}:
+      Cd.Out{n, top, Instrs.mark(xs)}
+
+def Fun.body(f: Nt.Fun) -> Cd.Body:
+  match f:
+    case Nt.Fun{g, +n, c}:
+      Cd.Out.body(Out.mark(Cd.Ins.code(c, n, Cd.Out{0, n, Nil{}})), g, n)
+
+def Funs.bodies(fs: List<&2, Nt.Fun>) -> List<&2, Cd.Body>:
+  match fs:
+    case Nil{}:
+      Nil{}
+    case Con{f, rest}:
+      Con{Fun.body(f), Funs.bodies(rest)}
+
+# the words ws of a body: how many values it has, and then its code
+def Body.flags(ws: List<&2, Cd.Word32>, +t: Bt.BitTree<Fk.Entry>, +u: Loud(), +gs: List<&2, Nc.Rejoin>) -> List<&2, Cd.Word32>:
   match ws:
     case Con{n, rest}:
-      Con{n, Words.marks(rest)}
+      Con{n, Words.flags(rest, t, u, gs)}
     case Nil{}:
       Nil{}
 
-def Bodies.flags(bs: List<&2, Cd.Body>, +t: Bt.BitTree<Fk.Entry>) -> List<&2, Cd.Body>:
+def Bodies.flags(bs: List<&2, Cd.Body>, +t: Bt.BitTree<Fk.Entry>, +u: Loud()) -> List<&2, Cd.Body>:
   match bs:
     case Nil{}:
       Nil{}
     case Con{Cd.Body{+f, top, n, ws}, rest}:
-      Con{Cd.Body{f, top, n, Body.marks(Words.flags(ws, t, Fk.Frames.first(t, f)))}, Bodies.flags(rest, t)}
+      Con{Cd.Body{f, top, n, Body.flags(ws, t, u, Fk.Frames.first(t, f))}, Bodies.flags(rest, t, u)}
 
 # Frames in time
 # --------------
 #
 # A frame f waits for a value, and the first thing that its block does then may be to push a frame g that does not use this value. Then
-# g is pushed before f, with the same words: the same frames are there when the value comes. So a fork is there, and can be offered,
+# many lanes push g before f, with the same words: the same frames are there when the value comes. So a fork is there, and can be offered,
 # as soon as the program is sure to come to it. This holds for each push of f, and for each jump to it with a value that is there already.
-# Only blocks of one home do these
+# Only blocks of one home do these.
+#
+# But all these g are on the stack at once then, which takes more memory than one lane needs. So the program has its blocks as they are, and
+# more blocks with new names: for such an f the block without its first push, and for each other block p that pushes such an f, or jumps to it, one
+# that does it in this way. When there is a checkpoint, the machine goes to the new block of p in place of p (../Machine/group.bend). It never does so
+# for f, as the frame below it says whether g is there already.
 
 # what the block of f pushes first: g with the values as, whose level 0 is not among them
 type Hoist is Data:
@@ -118,19 +165,21 @@ def Hoist.at(h: Maybe<&2, Hoist>, f: Nt.Fn) -> Maybe<&2, Hoist>:
 def Hoists.get(+t: Hoists(), +f: Nt.Fn) -> Maybe<&2, Hoist>:
   Hoist.at(Bt.BitTree.get32(Hoist, t, U32.from_nat(Sl.Fn.num(f))), f)
 
-def Atom.is_early(a: Fl.Atom) -> Bool:
+def Atom.is_early(a: Fl.Atom, n: Nat) -> Bool:
   match a:
-    case Fl.Atom.loc{i}:
-      Bool.not(Nat.is_eq(i, 0n))
+    case Fl.Atom.loc{0n}:
+      False{}
+    case Fl.Atom.loc{1n+p}:
+      Nat.is_lt(1n+p, n)
     case Fl.Atom.imm{_}:
       True{}
 
-def Atoms.are_early(as: List<&2, Fl.Atom>) -> Bool:
+def Atoms.are_early(as: List<&2, Fl.Atom>, +n: Nat) -> Bool:
   match as:
     case Nil{}:
       True{}
     case Con{a, rest}:
-      Bool.and(Atom.is_early(a), Atoms.are_early(rest))
+      Bool.and(Atom.is_early(a, n), Atoms.are_early(rest, n))
 
 def Hoists.add(ok: Bool, +u: Nat, h: Hoist, t: Hoists()) -> Hoists():
   match ok:
@@ -144,22 +193,23 @@ def Hoists.all(bs: List<&2, Fl.Block>, t: Hoists()) -> Hoists():
   match bs:
     case Nil{}:
       t
-    case Con{Fl.Block{+f, Fl.Way.frame{}, _, Fl.Code.push{g, +as, _}}, rest}:
+    case Con{Fl.Block{+f, Fl.Way.frame{}, n, Fl.Code.push{g, +as, _}}, rest}:
       +u = Sl.Fn.num(f)
-      Hoists.all(rest, Hoists.add(Bool.and(Nt.Nat.fits(u), Atoms.are_early(as)), u, Hoist{f, g, as}, t))
+      Hoists.all(rest, Hoists.add(Bool.and(Nt.Nat.fits(u), Atoms.are_early(as, n)), u, Hoist{f, g, as}, t))
     case Con{_, rest}:
       Hoists.all(rest, t)
 
-# those of them that do: not the ones whose g could do it too, as the block of g is another one then
-def Hoists.of(bs: List<&2, Fl.Block>, +all: Hoists(), t: Hoists()) -> Hoists():
+# those of them that do: only where g is a fork, as else nobody could take anything earlier, and not the ones whose g could do it too, as the block of g is
+# another one then
+def Hoists.of(bs: List<&2, Fl.Block>, +all: Hoists(), +forks: Bt.BitTree<Fk.Entry>, t: Hoists()) -> Hoists():
   match bs:
     case Nil{}:
       t
-    case Con{Fl.Block{+f, Fl.Way.frame{}, _, Fl.Code.push{+g, +as, _}}, rest}:
+    case Con{Fl.Block{+f, Fl.Way.frame{}, n, Fl.Code.push{+g, +as, _}}, rest}:
       +u = Sl.Fn.num(f)
-      Hoists.of(rest, all, Hoists.add(Bool.and(Nt.Nat.fits(u), Bool.and(Atoms.are_early(as), Maybe.is_none(&2, Hoist, Hoists.get(all, g)))), u, Hoist{f, g, as}, t))
+      Hoists.of(rest, all, forks, Hoists.add(Bool.and(Bool.and(Nt.Nat.fits(u), Entry.is_some(Fk.Frames.at(forks, g))), Bool.and(Atoms.are_early(as, n), Maybe.is_none(&2, Hoist, Hoists.get(all, g)))), u, Hoist{f, g, as}, t))
     case Con{_, rest}:
-      Hoists.of(rest, all, t)
+      Hoists.of(rest, all, forks, t)
 
 # the value of the level i of a frame with the values bs, before it waits
 def Atom.before(a: Fl.Atom, +bs: List<&2, Fl.Atom>) -> Fl.Atom:
@@ -176,10 +226,18 @@ def Atoms.before(as: List<&2, Fl.Atom>, +bs: List<&2, Fl.Atom>) -> List<&2, Fl.A
     case Con{a, rest}:
       Con{Atom.before(a, bs), Atoms.before(rest, bs)}
 
+# the name of the new block of f. There are new blocks only when a home has fewer than 2^20 blocks, all with numbers below that (Blocks.hoists)
+def Fn.early(f: Nt.Fn) -> Nt.Fn:
+  match f:
+    case Nt.Fn.def{s, k, u}:
+      Nt.Fn.def{s, k, Nat.add(U32.to_nat(1048576), u)}
+    case Nt.Fn.rt{u}:
+      Nt.Fn.rt{u}
+
 def Hoist.push(h: Maybe<&2, Hoist>, f: Nt.Fn, +as: List<&2, Fl.Atom>, c: Fl.Code) -> Fl.Code:
   match h:
     case Some{Hoist{_, g, bs}}:
-      Fl.Code.push{g, Atoms.before(bs, as), Fl.Code.push{f, as, c}}
+      Fl.Code.push{g, Atoms.before(bs, as), Fl.Code.push{Fn.early(f), as, c}}
     case None{}:
       Fl.Code.push{f, as, c}
 
@@ -201,7 +259,7 @@ def Atoms.within(as: List<&2, Fl.Atom>, +bs: List<&2, Fl.Atom>) -> List<&2, Fl.A
 def Hoist.jump(h: Maybe<&2, Hoist>, f: Nt.Fn, +as: List<&2, Fl.Atom>) -> Fl.Code:
   match h:
     case Some{Hoist{_, g, bs}}:
-      Fl.Code.push{g, Atoms.within(bs, as), Fl.Code.jump{f, as}}
+      Fl.Code.push{g, Atoms.within(bs, as), Fl.Code.jump{Fn.early(f), as}}
     case None{}:
       Fl.Code.jump{f, as}
 
@@ -263,26 +321,264 @@ def Body.hoist(w: Fl.Way, h: Maybe<&2, Hoist>, c: Fl.Code) -> Fl.Code:
     case _ _ d:
       d
 
+# whether the code pushes such a frame, or jumps to one
+def Code.does(c: Fl.Code, +t: Hoists()) -> Bool:
+  match c:
+    case Fl.Code.push{+f, _, d}:
+      Ct.Or.then(Maybe.is_some(&2, Hoist, Hoists.get(t, f)), u => Code.does(d, t))
+    case Fl.Code.jump{+f, _}:
+      Maybe.is_some(&2, Hoist, Hoists.get(t, f))
+    case Fl.Code.open{_, d}:
+      Code.does(d, t)
+    case Fl.Code.split{_, _, d}:
+      Code.does(d, t)
+    case Fl.Code.unpair{_, d}:
+      Code.does(d, t)
+    case Fl.Code.pair{_, _, d}:
+      Code.does(d, t)
+    case Fl.Code.data{_, d}:
+      Code.does(d, t)
+    case Fl.Code.rfl{_, d}:
+      Code.does(d, t)
+    case Fl.Code.norm{_, d}:
+      Code.does(d, t)
+    case Fl.Code.op{_, d}:
+      Code.does(d, t)
+    case Fl.Code.mat{_, _, h, m}:
+      Ct.Or.then(Code.does(h, t), u => Code.does(m, t))
+    case Fl.Code.more{_, h, m}:
+      Ct.Or.then(Code.does(h, t), u => Code.does(m, t))
+    case Fl.Code.num{_, _, h, m}:
+      Ct.Or.then(Code.does(h, t), u => Code.does(m, t))
+    case Fl.Code.test{_, _, _, h, m}:
+      Ct.Or.then(Code.does(h, t), u => Code.does(m, t))
+    case Fl.Code.len{_, h, m}:
+      Ct.Or.then(Code.does(h, t), u => Code.does(m, t))
+    case Fl.Code.at{_, _, _, h, m}:
+      Ct.Or.then(Code.does(h, t), u => Code.does(m, t))
+    case Fl.Code.put{_, _, _, _, h, m}:
+      Ct.Or.then(Code.does(h, t), u => Code.does(m, t))
+    case Fl.Code.arm{_, _, _, h, o, m}:
+      Ct.Or.then(Code.does(h, t), u => Ct.Or.then(Code.does(o, t), v => Code.does(m, t)))
+    case Fl.Code.ret{_}:
+      False{}
+    case Fl.Code.eval{_}:
+      False{}
+    case Fl.Code.app{_, _, _}:
+      False{}
+    case Fl.Code.apply{_, _, _}:
+      False{}
+    case Fl.Code.min{_, _}:
+      False{}
+    case Fl.Code.stuck{}:
+      False{}
+
+# whether a block has a new one, and whether the machine may go there in place of it
+type Early is Data:
+  Early.none{}
+  Early.frame{}
+  Early.block{}
+
+def Block.early(b: Fl.Block, +t: Hoists()) -> Early:
+  match b:
+    case Fl.Block{+f, _, _, c}:
+      Bool.pick(Unit -> Early, Maybe.is_some(&2, Hoist, Hoists.get(t, f)), u => Early.frame{}, u => Bool.pick(Early, Code.does(c, t), Early.block{}, Early.none{}))(Unit{})
+
 def Block.hoist(b: Fl.Block, +t: Hoists()) -> Fl.Block:
   match b:
     case Fl.Block{+f, +w, n, c}:
-      Fl.Block{f, w, n, Code.hoist(Body.hoist(w, Hoists.get(t, f), c), t)}
+      Fl.Block{Fn.early(f), w, n, Code.hoist(Body.hoist(w, Hoists.get(t, f), c), t)}
 
-def Blocks.hoist.in(bs: List<&2, Fl.Block>, +t: Hoists()) -> List<&2, Fl.Block>:
+def Blocks.add(e: Early, b: Fl.Block, +t: Hoists(), r: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
+  match e:
+    case Early.none{}:
+      r
+    case _:
+      Con{Block.hoist(b, t), r}
+
+# the new blocks of bs
+def Blocks.early(bs: List<&2, Fl.Block>, +t: Hoists()) -> List<&2, Fl.Block>:
   match bs:
     case Nil{}:
       Nil{}
-    case Con{b, rest}:
-      Con{Block.hoist(b, t), Blocks.hoist.in(rest, t)}
+    case Con{+b, rest}:
+      Blocks.add(Block.early(b, t), b, t, Blocks.early(rest, t))
 
-def Blocks.hoist(+bs: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
-  Blocks.hoist.in(bs, Hoists.of(bs, Hoists.all(bs, Bt.BitTree.none{}), Bt.BitTree.none{}))
+# the blocks that the machine may leave for new ones
+def Early.add(e: Early, +f: Nt.Fn, t: Loud()) -> Loud():
+  match e:
+    case Early.block{}:
+      Bt.BitTree.set32(Nt.Fn, t, U32.from_nat(Sl.Fn.num(f)), f)
+    case _:
+      t
 
-def Obj.of.in(+bs: List<&2, Fl.Block>) -> List<&2, Cd.Body>:
-  Bodies.flags(Bui.Obj.of(Sl.Blocks.sel(bs)), Fk.Frames.index(bs, Bt.BitTree.none{}))
+def Blocks.left(bs: List<&2, Fl.Block>, +t: Hoists(), r: Loud()) -> Loud():
+  match bs:
+    case Nil{}:
+      r
+    case Con{Fl.Block{+f, w, n, c}, rest}:
+      Blocks.left(rest, t, Early.add(Block.early(Fl.Block{f, w, n, c}, t), f, r))
+
+def Blocks.are_low(bs: List<&2, Fl.Block>) -> Bool:
+  match bs:
+    case Nil{}:
+      True{}
+    case Con{Fl.Block{+f, _, _, _}, rest}:
+      +u = Sl.Fn.num(f)
+      Bool.and(Bool.and(Nt.Nat.fits(u), U32.is_lt(U32.from_nat(u), 1048576)), Blocks.are_low(rest))
+
+def Blocks.hoists.if(low: Bool, +bs: List<&2, Fl.Block>) -> Hoists():
+  match low:
+    case False{}:
+      Bt.BitTree.none{}
+    case True{}:
+      Hoists.of(bs, Hoists.all(bs, Bt.BitTree.none{}), Fk.Frames.index(bs, Bt.BitTree.none{}), Bt.BitTree.none{})
+
+def Hoists.if(fit: Bool, t: Hoists()) -> Hoists():
+  match fit:
+    case True{}:
+      t
+    case False{}:
+      Bt.BitTree.none{}
+
+# a new block pushes more than the old one, so it may be too large for a block where that is not
+def Hoists.fit(+bs: List<&2, Fl.Block>, +t: Hoists()) -> Hoists():
+  Hoists.if(Dr.Blocks.fit(Blocks.early(bs, t)), t)
+
+def Blocks.hoists(+bs: List<&2, Fl.Block>) -> Hoists():
+  Hoists.fit(bs, Blocks.hoists.if(Bool.and(Nat.is_lt(List.length(&2, Fl.Block, bs), U32.to_nat(1048576)), Blocks.are_low(bs)), bs))
+
+# The code of such a block starts with an instruction that only goes on behind the next four words, and that has a mark and the number 3. The first one of these words is
+# the new function (../Machine/group.bend, Bulk). It is one turn more for one lane
+def Words.left(ws: List<&2, Cd.Word32>, f: Nt.Fn) -> List<&2, Cd.Word32>:
+  match ws:
+    case Con{n, rest}:
+      Con{n, Con{Cd.Word32.k{U32.or(Ma.Op.number(Ma.Op.go{}), 128)}, Con{Cd.Word32.k{3}, Con{Cd.Word32.k{0}, Con{Cd.Word32.k{8}, Con{Cd.Word32.fn{Fn.early(f)}, Con{Cd.Word32.k{0}, Con{Cd.Word32.k{0}, Con{Cd.Word32.k{0}, rest}}}}}}}}}
+    case vs:
+      vs
+
+def Body.left(ok: Bool, b: Cd.Body) -> Cd.Body:
+  match ok b:
+    case True{} Cd.Body{+f, top, _, ws}:
+      Cd.Body.of(f, top, Words.left(ws, f))
+    case False{} b0:
+      b0
+
+def Bodies.left(bs: List<&2, Cd.Body>, +t: Loud()) -> List<&2, Cd.Body>:
+  match bs:
+    case Nil{}:
+      Nil{}
+    case Con{Cd.Body{+f, top, n, ws}, rest}:
+      Con{Body.left(Loud.is(Bt.BitTree.get32(Nt.Fn, t, U32.from_nat(Sl.Fn.num(f))), f), Cd.Body{f, top, n, ws}), Bodies.left(rest, t)}
+
+# Forks that pay
+# --------------
+#
+# A frame is no fork when each call that it waits for gets a number below 64 that stands in the program: such a call is short. This choice is free, and a
+# program without a fork that pays gets the module for one lane only
+
+def Atom.is_small(a: Fl.Atom) -> Bool:
+  match a:
+    case Fl.Atom.imm{Fl.Val.nat{n}}:
+      Nat.is_lt(n, 64n)
+    case _:
+      False{}
+
+def Atoms.is_small(as: List<&2, Fl.Atom>) -> Bool:
+  match as:
+    case Nil{}:
+      False{}
+    case Con{a, rest}:
+      Bool.or(Atom.is_small(a), Atoms.is_small(rest))
+
+def Code.is_short(c: Fl.Code) -> Bool:
+  match c:
+    case Fl.Code.op{_, d}:
+      Code.is_short(d)
+    case Fl.Code.jump{_, as}:
+      Atoms.is_small(as)
+    case _:
+      False{}
+
+def Loud.add(short: Bool, +f: Nt.Fn, t: Loud()) -> Loud():
+  match short:
+    case True{}:
+      t
+    case False{}:
+      Bt.BitTree.set32(Nt.Fn, t, U32.from_nat(Sl.Fn.num(f)), f)
+
+# the frames that wait for a call that may be long
+def Code.loud(c: Fl.Code, t: Loud()) -> Loud():
+  match c:
+    case Fl.Code.push{f, _, +d}:
+      Code.loud(d, Loud.add(Code.is_short(d), f, t))
+    case Fl.Code.open{_, d}:
+      Code.loud(d, t)
+    case Fl.Code.split{_, _, d}:
+      Code.loud(d, t)
+    case Fl.Code.unpair{_, d}:
+      Code.loud(d, t)
+    case Fl.Code.pair{_, _, d}:
+      Code.loud(d, t)
+    case Fl.Code.data{_, d}:
+      Code.loud(d, t)
+    case Fl.Code.rfl{_, d}:
+      Code.loud(d, t)
+    case Fl.Code.norm{_, d}:
+      Code.loud(d, t)
+    case Fl.Code.op{_, d}:
+      Code.loud(d, t)
+    case Fl.Code.mat{_, _, h, m}:
+      Code.loud(m, Code.loud(h, t))
+    case Fl.Code.more{_, h, m}:
+      Code.loud(m, Code.loud(h, t))
+    case Fl.Code.num{_, _, h, m}:
+      Code.loud(m, Code.loud(h, t))
+    case Fl.Code.test{_, _, _, h, m}:
+      Code.loud(m, Code.loud(h, t))
+    case Fl.Code.len{_, h, m}:
+      Code.loud(m, Code.loud(h, t))
+    case Fl.Code.at{_, _, _, h, m}:
+      Code.loud(m, Code.loud(h, t))
+    case Fl.Code.put{_, _, _, _, h, m}:
+      Code.loud(m, Code.loud(h, t))
+    case Fl.Code.arm{_, _, _, h, o, m}:
+      Code.loud(m, Code.loud(o, Code.loud(h, t)))
+    case Fl.Code.ret{_}:
+      t
+    case Fl.Code.eval{_}:
+      t
+    case Fl.Code.app{_, _, _}:
+      t
+    case Fl.Code.apply{_, _, _}:
+      t
+    case Fl.Code.jump{_, _}:
+      t
+    case Fl.Code.min{_, _}:
+      t
+    case Fl.Code.stuck{}:
+      t
+
+def Blocks.loud(bs: List<&2, Fl.Block>, t: Loud()) -> Loud():
+  match bs:
+    case Nil{}:
+      t
+    case Con{Fl.Block{_, _, _, c}, rest}:
+      Blocks.loud(rest, Code.loud(c, t))
+
+# the blocks bs as for one lane, and the new ones es
+def Obj.of.in(+bs: List<&2, Fl.Block>, +es: List<&2, Fl.Block>) -> List<&2, Cd.Body>:
+  +all = List.append(&2, Fl.Block, bs, es)
+  Bodies.flags(Funs.bodies(List.append(&2, Nt.Fun, Sl.Blocks.sel(bs), Sl.Blocks.each(es))), Fk.Frames.index(all, Bt.BitTree.none{}), Blocks.loud(all, Bt.BitTree.none{}))
+
+def Obj.of.hoists(+bs: List<&2, Fl.Block>, +t: Hoists()) -> List<&2, Cd.Body>:
+  Bodies.left(Obj.of.in(bs, Blocks.early(bs, t)), Blocks.left(bs, t, Bt.BitTree.none{}))
+
+def Obj.of.blocks(+bs: List<&2, Fl.Block>) -> List<&2, Cd.Body>:
+  Obj.of.hoists(bs, Blocks.hoists(bs))
 
 def Obj.of(bs: List<&2, Fl.Block>) -> List<&2, Cd.Body>:
-  Obj.of.in(Blocks.hoist(Sl.Home.blocks(~Tune.limits(), bs)))
+  Obj.of.blocks(Sl.Home.blocks(~Tune.limits(), bs))
 
 # Walk
 # ----
@@ -336,14 +632,14 @@ def Slices.pages(+n: U32) -> U32:
 
 # as in ../Link/impl.bend, where a program ends that does not get what one lane needs. n: the pages of control for one lane.
 # Then it asks for the slices of the others, goes on with any answer, and keeps for ../Machine/group.bend whether it got them. A program
-# without forks asks for none
+# without forks asks for none. The last two instructions of turn are the jump to the program, and the end without memory
 def Boot.out(+n: U32, +all: U32, forks: Bool) -> Cd.Out:
   +y = Layout()
   +pages = U32.from_nat(Rt.Layout.pages(y))
   +turn = Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End()))
   +more = Bool.pick(Cd.Out, forks, Cd.Host.put(Cd.Status.pages(), Cd.Const(0, 0), Cd.Const(U32.sub(all, n), 0),
-    Cd.Test(Ma.Op.no{Ma.Op.lt{}}, Lk.Reg.answer(), Cd.Const(all, 0), 1, Cd.Reg.put(U32.shrn(Gr.Wait.wide(), 1n), Cd.Const(1, 0), turn))), turn)
-  +o1 = Lk.Regs.fill(Rp.Start.regs(~Tune.layout()), 8, Lk.Regs.fill([Nt.Wd.adr{Rt.Layout.start(y)}, Nt.Wd.adr{Rt.Layout.old(y)}], 20, Lk.Regs.fill([Nt.Wd.adr{Rt.Layout.lim(y)}], 25, Lk.Regs.fill([Nt.Wd.adr{Rt.Layout.start(y)}], 27, more))))
+    Cd.Test(Ma.Op.no{Ma.Op.lt{}}, Lk.Reg.answer(), Cd.Const(all, 0), 2, Cd.Reg.put(U32.shrn(Gr.Wait.wide(), 1n), Cd.Const(1, 0), turn))), turn)
+  +o1 = Lk.Regs.fill(Rp.Start.regs(~Tune.layout()), 8, Lk.Regs.fill([Nt.Wd.adr{Rt.Layout.start(y)}, Nt.Wd.adr{Rt.Layout.old(y)}], 20, Lk.Regs.fill([Nt.Wd.adr{Rt.Layout.lim(y)}], 25, Lk.Regs.fill([Nt.Wd.adr{Rt.Layout.start(y)}, Nt.Wd.adr{Rt.Layout.old(y)}], 27, more))))
   +o2 = Lk.Pages.ask(1, pages, pages, Cd.Reg.put(16, Cd.Const(pages, 0), Cd.Reg.put(17, Lk.Reg.answer(),
     Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(), o1))))))
   Bool.pick(Cd.Out, U32.is_lt(1, n), Lk.Pages.ask(0, U32.sub(n, 1), n, o2), o2)
@@ -441,10 +737,17 @@ def Bodies.bulk(bs: List<&2, Cd.Body>) -> List<&2, Cd.Body>:
     case Con{b, rest}:
       Con{Bulk.of(b), Bodies.bulk(rest)}
 
-def Program.code(+bs: List<&2, Cd.Body>, forks: Bool) -> Maybe<&2, List<&2, U32>>:
-  +n = U32.from_nat(Lk.Bodies.top(bs, 8n))
-  Maybe.map(&2, List<&2, U32>, List<&2, U32>, ws => Code.skip(Code.head(ws)),
-    Lk.Bodies.code(Con{Collects.body(), Con{Cd.Out.body(Boot.out(Lk.Frames.pages(n), Slices.pages(n), forks), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}}, n))
+# the code of a program, under the two conditions of Program.code in ../Link/impl.bend: no function has more values than that allows, and the code is not too large
+def Program.code.go(ok: Bool, forks: Bool, +bs: List<&2, Cd.Body>, +n: U32) -> Maybe<&2, List<&2, U32>>:
+  match ok:
+    case True{}:
+      Maybe.bind(&2, List<&2, U32>, List<&2, U32>, Lk.Bodies.code(Con{Collects.body(), Con{Cd.Out.body(Boot.out(Lk.Frames.pages(n), Slices.pages(n), forks), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}}, n),
+        ws => Lk.Code.fit.in(Code.skip(Code.head(ws)), Lk.Code.limit()))
+    case False{}:
+      None{}
+
+def Program.code(+bs: List<&2, Cd.Body>, forks: Bool, +top: Nat, +most: U32) -> Maybe<&2, List<&2, U32>>:
+  Program.code.go(Nat.is_le(top, U32.to_nat(Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215))), forks, bs, U32.from_nat(top))
 
 # Modules
 # -------
@@ -494,17 +797,27 @@ def Modules.bytes(forks: Bool, code: List<&2, U32>) -> List<&2, Word(8n)>:
     case False{}:
       Bui.Code.bytes(Ma.Machine.words(), code)
 
-def Bodies.bytes.of(+forks: Bool, bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
-  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Modules.bytes(forks, ws), Program.code(bs, forks))
+# In a pass the first lane copies 8 words of its frames when it parks, and all passes of a dispatch must fit in the steps that a lane has. So there are many lanes only
+# when the largest function has at most 256 values. Then the pages of all slices are far from 2^32 too
+def Bodies.bytes.of(+many: Bool, bs: List<&2, Cd.Body>, top: Nat, most: U32) -> Maybe<&2, List<&2, Word(8n)>>:
+  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Modules.bytes(many, ws), Program.code(bs, many, top, most))
 
-def Bodies.bytes(+bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
-  Bodies.bytes.of(Bodies.fork(bs), Bodies.bulk(bs))
+def Bodies.bytes.in(forks: Bool, +bs: List<&2, Cd.Body>, most: U32) -> Maybe<&2, List<&2, Word(8n)>>:
+  +top = Lk.Bodies.top(bs, 8n)
+  Bodies.bytes.of(Bool.and(forks, Nat.is_le(top, 256n)), bs, top, most)
 
+def Bodies.bytes(+bs: List<&2, Cd.Body>, most: U32) -> Maybe<&2, List<&2, Word(8n)>>:
+  Bodies.bytes.in(Bodies.fork(bs), Bodies.bulk(bs), most)
+
+# first with the optimizer and few values, then without it and with as many as a driver allows, as ./impl.bend does
 def Fast(rs: List<&2, Nt.Fun>, ds: Nm.Trie<Bk.Def>, kn: Bd.Known) -> Maybe<&2, List<&2, Word(8n)>>:
-  Bodies.bytes(Book.bodies(rs, ds, kn))
+  Bodies.bytes(Book.bodies(rs, ds, kn), Bui.Locals.few())
+
+def Plain(rs: List<&2, Nt.Fun>, ds: Nm.Trie<Bk.Def>, kn: Bd.Known) -> Maybe<&2, List<&2, Word(8n)>>:
+  Bodies.bytes(Book.bodies(rs, ds, kn), Bui.Locals.most())
 
 def Status(rs: List<&2, Nt.Fun>, s: Nt.Wd) -> List<&2, Word(8n)>:
-  Maybe.default(&2, List<&2, Word(8n)>, Bodies.bytes(Bui.Funs.bodies(rs, Bui.Funs.bodies(Tb.Status.funs(s), Nil{}))), Nil{})
+  Maybe.default(&2, List<&2, Word(8n)>, Bodies.bytes(Bui.Funs.bodies(rs, Bui.Funs.bodies(Tb.Status.funs(s), Nil{})), Bui.Locals.few()), Nil{})
 
 def Own.funs(o: Bd.Own) -> List<&2, Nt.Fun>:
   match o:
@@ -512,4 +825,4 @@ def Own.funs(o: Bd.Own) -> List<&2, Nt.Fun>:
       Rl.Runtime.funs(Layout())
 
 def Compiler.compile(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Tb.Bytes.build(~Tune.limits(), ~Bd.Own, ~List<&2, Nt.Fun>, ~Own.funs, ~Fast, ~Fast, ~Status, Bd.Own{}, 1000n, p)
+  Tb.Bytes.build(~Tune.limits(), ~Bd.Own, ~List<&2, Nt.Fun>, ~Own.funs, ~Fast, ~Plain, ~Status, Bd.Own{}, 1000n, p)

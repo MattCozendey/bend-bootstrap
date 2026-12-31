@@ -65,8 +65,9 @@ def Is.cut(+q: Fs.Prog, +g: Nt.Fn, u: Pa.Offer) -> Data:
 
 # THE FACT, for the program q of the book of the bytes p. apart: no home of q has the name of the cuts or of the hook. With a def of the empty name the name of
 # a cut would find a block of the program. The builder makes no role of such a program
+# fine: q is well formed. Homes.are_ok gives it only with a bound on the bytes of the book; Run.good of steps.bend has it
 def Never(~limits: Cfg.Limits) -> Type:
   @+n: Nat -> @+ds: List<&2, Bk.Def> -> @+hs: List<&2, Nt.Home> -> @+q: Fs.Prog -> @+p: T.Bytes() ->
-    @+read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>} -> @+ok: Pr.Homes.are_ok(~limits, n, ds, hs) -> @+eq: {q == Pr.Book.prog(~limits, n, ds, hs) : Fs.Prog} -> @+apart: {Ok.Apart(q) == True{} : Bool} ->
+    @+read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>} -> @+ok: Pr.Homes.are_ok(~limits, n, ds, hs) -> @+eq: {q == Pr.Book.prog(~limits, n, ds, hs) : Fs.Prog} -> @+apart: {Ok.Apart(q) == True{} : Bool} -> @+fine: {Fs.Prog.is_ok(q) == True{} : Bool} ->
     @+i: T.Bytes() -> @+rs: Bs() -> @+u: Pa.Offer -> @+real: Real(q, i, rs, u) -> @+g: Nt.Fn -> @+cut: Is.cut(q, g, u) -> @+m: Nat ->
       {Helper.at(~limits, q, g, u, m) == Fl.Step.wrong{} : Fl.Step} -> Empty

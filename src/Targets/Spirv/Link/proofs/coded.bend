@@ -77,33 +77,33 @@ def code.fits(+code: List<&2, U32>, e: {Lk.Code.fit.in(code, Lk.Box.limit(Lk.Box
   (1073725440, ({==}, fit.le(Nat.is_le(List.length(&2, U32, code), U32.to_nat(1073725440)), code, e)))
 
 # a function with more words after its own
-def pad.boots(b: Cd.Body, +gap: Nat, +rest: Bodies(), +ps: Pl.Places, +ls: Lb.Labels) -> Ss.Boots(b, ps, ls, Lk.Bodies.link(Con{Rl.Body.pad(b, gap), rest}, ps, ls)):
+def pad.boots(b: Cd.Body, +gap: Nat, +rest: Bodies(), +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks()) -> Ss.Boots(b, ps, ls, Lk.Bodies.link(Con{Rl.Body.pad(b, gap), rest}, ps, ls)):
   match b:
     case Cd.Body{_, _, _, +ws}:
       +zeros = List.replicate(Cd.Word32, gap, Cd.Word32.k{0})
-      +n = {Re.Nums{ps, ls} : Re.Nums}
+      +n = {Re.Nums{ps, ls, ms} : Re.Nums}
       (De.Link.words(zeros, n, Lk.Bodies.link(rest, ps, ls)), Bl.link.append(ws, zeros, n, Lk.Bodies.link(rest, ps, ls)))
 
-def boots.pad(+b: Cd.Body, +ordered: Bodies(), gaps: List<&2, Nat>, +ps: Pl.Places, +ls: Lb.Labels) -> Ss.Boots(b, ps, ls, Lk.Bodies.link(Rl.Bodies.pad(Con{b, ordered}, gaps), ps, ls)):
+def boots.pad(+b: Cd.Body, +ordered: Bodies(), gaps: List<&2, Nat>, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks()) -> Ss.Boots(b, ps, ls, Lk.Bodies.link(Rl.Bodies.pad(Con{b, ordered}, gaps), ps, ls)):
   match gaps:
     case Nil{}:
       Ss.boots.link(b, ordered, ps, ls, Lk.Bodies.link(Con{b, ordered}, ps, ls), {==})
     case Con{+g, +ns}:
-      pad.boots(b, g, Rl.Bodies.pad(ordered, ns), ps, ls)
+      pad.boots(b, g, Rl.Bodies.pad(ordered, ns), ps, ls, ms)
 
 # each function of the program is at its place
 def inside(+b: Cd.Body, +tail: Bodies(), +ordered: Bodies(), +gaps: List<&2, Nat>, +ls: Lb.Labels, +m: Mm.Buffers, +order: Rl.Order<tail, ordered>,
   hlen: Ly.BodiesLen(Con{b, tail}), hdist: Ln.DistinctKeys(Con{b, tail}),
   hc: De.Code(Lk.Bodies.link(Rl.Bodies.pad(Con{b, ordered}, gaps), Lk.Bodies.places(Rl.Bodies.pad(Con{b, ordered}, gaps)), ls), m, 5)) ->
-  Ly.BodiesIn(Con{b, tail}, Re.Nums{Lk.Bodies.places(Rl.Bodies.pad(Con{b, ordered}, gaps)), ls}, m):
+  Ly.BodiesIn(Con{b, tail}, Re.Nums{Lk.Bodies.places(Rl.Bodies.pad(Con{b, ordered}, gaps)), ls, Nil{}}, m):
   +xs = {Con{b, tail} : Bodies()}
   +ys = {Con{b, ordered} : Bodies()}
   +keep = {Rl.Order.keep{b, tail, ordered, {==}, {==}, order} : Rl.Order<xs, ys>}
   +placed = Rl.Bodies.pad(ys, gaps)
-  +n = {Re.Nums{Lk.Bodies.places(placed), ls} : Re.Nums}
+  +n = {Re.Nums{Lk.Bodies.places(placed), ls, Nil{}} : Re.Nums}
   Mv.inside.order(xs, ys, keep, n, m,
-    Mv.inside.pad(ys, gaps, n, m,
-      Ly.bodies.link.places(placed, ls, m, Mv.length.pad(ys, gaps, Mv.length.order(xs, ys, keep, hlen)), Mv.distinct.pad(ys, gaps, Mv.distinct.order(xs, ys, keep, hdist)), hc)))
+    Ly.plains.in(ys, n, m, Mv.inside.pad(ys, gaps, n, m,
+      Ly.bodies.link.plains(placed, ls, m, Mv.length.pad(ys, gaps, Mv.length.order(xs, ys, keep, hlen)), Mv.distinct.pad(ys, gaps, Mv.distinct.order(xs, ys, keep, hdist)), hc))))
 
 # Rl.Boot is the boot of the fresh link
 def Regs() -> List<&2, Nt.Wd>: Lk.Box.regs(Lk.Box{})
@@ -128,7 +128,7 @@ def moved.at(+c: Rp.Source, +ds: List<&2, Nat>, +w: Bytes(), +top: Nat, +etop: {
   +two = U32.mul(2, U32.from_nat(top))
   +hlim = {(%Equal.sym(List<&2, U32>, Bt.EntryCode(two, linked), code, ec) : Dp.CodeFits(_); ef) : Dp.CodeFits(Bt.EntryCode(two, linked))}
   +m = Sv.Spirv.first(Bt.EntryCode(two, linked))
-  (Regs(), (top, (ps, (ls, (linked, ({==}, (etop, (boots.pad(b, ordered, gaps, ps, ls),
+  (Regs(), (top, (ps, (ls, (linked, ({==}, (etop, (boots.pad(b, ordered, gaps, ps, ls, Nil{}),
     Ss.compiled.prog.at(c, ds, w, top, b, Turn(), ps, ls, linked, valid, {==}, {==},
       inside(b, tail, ordered, gaps, ls, m, order, Ss.bodies.len.at(Regs(), top, c), hdist, Ss.code.drop5(two, linked, m, Dp.first.code(Bt.EntryCode(two, linked), hlim))),
       (%Equal.sym(List<&2, U32>, Bt.EntryCode(two, linked), code, ec) : {w == Ls.Code.bytes(Ma.Machine.words(), _) : Bytes()}; ew),
