@@ -68,7 +68,7 @@ def add.none(a: Nat, b: Nat, h: {Nat.add(a, b) == 0n : Nat}) -> K.P2({a == 0n : 
 # What a scan lists
 # -----------------
 
-def Few(-s: Nc.Reads, +p: Nat, +ws: Sc.Ws(), +g: Nt.Fn) -> Data:
+def Few(s: Nc.Reads, +p: Nat, +ws: Sc.Ws(), +g: Nt.Fn) -> Data:
   Le(N(Sc.W(s), g), Nat.add(p, N(ws, g)))
 
 def use.count(b: Bool, -s: Nc.Reads, +ws: Sc.Ws(), +p: Nat, +g: Nt.Fn, h: Few(s, p, ws, g)) -> Few(Nc.Reads.use(b, s, ws), p, ws, g):
@@ -86,7 +86,7 @@ def op.count(+b: Bool, m: Maybe<&2, Nc.Holes()>, more: Nc.Holes() -> Nc.Reads, +
     case None{}:
       K.le.right(p, N(ws, g))
 
-def push.more(+o: Nat, +p: Nat, +w: Nat, -n: Nat, h: Le(n, Nat.add(p, w))) -> Le(n, Nat.add(Nat.add(o, p), w)):
+def push.more(+o: Nat, +p: Nat, +w: Nat, +n: Nat, h: Le(n, Nat.add(p, w))) -> Le(n, Nat.add(Nat.add(o, p), w)):
   le.right(o, p, w, n, K.le.trans(n, Nat.add(p, w), Nat.add(o, Nat.add(p, w)), h, K.le.right(o, Nat.add(p, w))))
 
 def push.count(s: Nc.Reads, +f: Nt.Fn, -as: List<&2, Fl.Atom>, -hs: Nc.Holes(), +ws: Sc.Ws(), +p: Nat, +g: Nt.Fn, h: Few(s, p, ws, g)) -> Few(Nc.Reads.push(f, as, hs, s, ws), Nat.add(One(f, g), p), ws, g):
@@ -100,12 +100,24 @@ def push.count(s: Nc.Reads, +f: Nt.Fn, -as: List<&2, Fl.Atom>, -hs: Nc.Holes(), 
     case Nc.Reads{False{}, False{}, +rs}:
       push.more(One(f, g), p, N(ws, g), N(rs, g), h)
 
-def two.count(h: Sc.Ws() -> Nc.Reads, m: Nc.Reads, +ws: Sc.Ws(), +ph: Nat, +pm: Nat, +g: Nt.Fn, ch: @+us: Sc.Ws() -> Few(h(us), ph, us, g), cm: Few(m, pm, ws, g)) -> Few(Nc.Reads.both(h, m), Nat.add(ph, pm), ws, g):
-  %Equal.sym(Sc.Ws(), Sc.W(Nc.Reads.both(h, m)), Sc.W(h(Sc.W(m))), Wt.both.waits(h, m)) : Le(N(_, g), Nat.add(Nat.add(ph, pm), N(ws, g)))
-  le.right(ph, pm, N(ws, g), N(Sc.W(h(Sc.W(m))), g), K.le.trans(N(Sc.W(h(Sc.W(m))), g), Nat.add(ph, N(Sc.W(m), g)), Nat.add(ph, Nat.add(pm, N(ws, g))), ch(Sc.W(m)), K.le.mono(ph, N(Sc.W(m), g), Nat.add(pm, N(ws, g)), cm)))
-
 def Rest(o: Fl.Code, m: Fl.Code, +n: Nat, +hs: Nc.Holes(), +ws: Sc.Ws()) -> Nc.Reads:
   Nc.Reads.both(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws))
+
+# the scans that a node joins: of one code, or of the two last codes of a node with three
+type Src is Data:
+  Src.one{c: Fl.Code, k: Nat}
+  Src.rest{o: Fl.Code, m: Fl.Code, n: Nat}
+
+def Src.scan(s: Src, +hs: Nc.Holes(), +ws: Sc.Ws()) -> Nc.Reads:
+  match s:
+    case Src.one{c, +k}:
+      Nc.Code.scan(c, k, hs, ws)
+    case Src.rest{o, m, +n}:
+      Rest(o, m, n, hs, ws)
+
+def two.count(+h: Src, +m: Nc.Reads, +hs: Nc.Holes(), +ws: Sc.Ws(), +ph: Nat, +pm: Nat, +g: Nt.Fn, ch: @+us: Sc.Ws() -> Few(Src.scan(h, hs, us), ph, us, g), cm: Few(m, pm, ws, g)) -> Few(Nc.Reads.both(u => Src.scan(h, hs, u), m), Nat.add(ph, pm), ws, g):
+  %Equal.sym(Sc.Ws(), Sc.W(Nc.Reads.both(u => Src.scan(h, hs, u), m)), Sc.W(Src.scan(h, hs, Sc.W(m))), Wt.both.waits(u => Src.scan(h, hs, u), m)) : Le(N(_, g), Nat.add(Nat.add(ph, pm), N(ws, g)))
+  le.right(ph, pm, N(ws, g), N(Sc.W(Src.scan(h, hs, Sc.W(m))), g), K.le.trans(N(Sc.W(Src.scan(h, hs, Sc.W(m))), g), Nat.add(ph, N(Sc.W(m), g)), Nat.add(ph, Nat.add(pm, N(ws, g))), ch(Sc.W(m)), K.le.mono(ph, N(Sc.W(m), g), Nat.add(pm, N(ws, g)), cm)))
 
 # a name is listed at most as often as it is pushed
 def scan.count(c: Fl.Code, +n: Nat, +hs: Nc.Holes(), +ws: Sc.Ws(), +g: Nt.Fn) -> Few(Nc.Code.scan(c, n, hs, ws), P(c, g), ws, g):
@@ -130,29 +142,29 @@ def scan.count(c: Fl.Code, +n: Nat, +hs: Nc.Holes(), +ws: Sc.Ws(), +g: Nt.Fn) ->
       use.count(Nc.Atom.is_there(a, hs), Nc.Code.scan(d, 1n+n, hs, ws), ws, P(d, g), g, scan.count(d, 1n+n, hs, ws, g))
     case Fl.Code.mat{+a, +z, +h, +m}:
       use.count(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, Nat.add(P(h, g), P(m, g)), g,
-        two.count(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), ws, P(h, g), P(m, g), g, +us => scan.count(h, n, hs, us, g), scan.count(m, n, hs, ws, g)))
+        two.count(Src.one{h, n}, Nc.Code.scan(m, n, hs, ws), hs, ws, P(h, g), P(m, g), g, +us => scan.count(h, n, hs, us, g), scan.count(m, n, hs, ws, g)))
     case Fl.Code.more{+a, +h, +m}:
       use.count(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, Nat.add(P(h, g), P(m, g)), g,
-        two.count(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), ws, P(h, g), P(m, g), g, +us => scan.count(h, n, hs, us, g), scan.count(m, n, hs, ws, g)))
+        two.count(Src.one{h, n}, Nc.Code.scan(m, n, hs, ws), hs, ws, P(h, g), P(m, g), g, +us => scan.count(h, n, hs, us, g), scan.count(m, n, hs, ws, g)))
     case Fl.Code.num{+z, +a, +h, +m}:
       use.count(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, Nat.add(P(h, g), P(m, g)), g,
-        two.count(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), ws, P(h, g), P(m, g), g, +us => scan.count(h, n, hs, us, g), scan.count(m, n, hs, ws, g)))
+        two.count(Src.one{h, n}, Nc.Code.scan(m, n, hs, ws), hs, ws, P(h, g), P(m, g), g, +us => scan.count(h, n, hs, us, g), scan.count(m, n, hs, ws, g)))
     case Fl.Code.test{+z, +a, +b, +h, +m}:
       use.count(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(b, hs), Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, Nat.add(P(h, g), P(m, g)), g,
-        two.count(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws), ws, P(h, g), P(m, g), g, +us => scan.count(h, n, hs, us, g), scan.count(m, n, hs, ws, g)))
+        two.count(Src.one{h, n}, Nc.Code.scan(m, n, hs, ws), hs, ws, P(h, g), P(m, g), g, +us => scan.count(h, n, hs, us, g), scan.count(m, n, hs, ws, g)))
     case Fl.Code.len{+a, +h, +m}:
       use.count(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, Nat.add(P(h, g), P(m, g)), g,
-        two.count(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), ws, P(h, g), P(m, g), g, +us => scan.count(h, 1n+n, hs, us, g), scan.count(m, n, hs, ws, g)))
+        two.count(Src.one{h, 1n+n}, Nc.Code.scan(m, n, hs, ws), hs, ws, P(h, g), P(m, g), g, +us => scan.count(h, 1n+n, hs, us, g), scan.count(m, n, hs, ws, g)))
     case Fl.Code.at{+a, +k, +i, +h, +m}:
       use.count(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, Nat.add(P(h, g), P(m, g)), g,
-        two.count(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), ws, P(h, g), P(m, g), g, +us => scan.count(h, 1n+n, hs, us, g), scan.count(m, n, hs, ws, g)))
+        two.count(Src.one{h, 1n+n}, Nc.Code.scan(m, n, hs, ws), hs, ws, P(h, g), P(m, g), g, +us => scan.count(h, 1n+n, hs, us, g), scan.count(m, n, hs, ws, g)))
     case Fl.Code.put{+a, +k, +i, +x, +h, +m}:
       use.count(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs) && Nc.Atom.is_there(x, hs), Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), ws, Nat.add(P(h, g), P(m, g)), g,
-        two.count(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws), ws, P(h, g), P(m, g), g, +us => scan.count(h, 1n+n, hs, us, g), scan.count(m, n, hs, ws, g)))
+        two.count(Src.one{h, 1n+n}, Nc.Code.scan(m, n, hs, ws), hs, ws, P(h, g), P(m, g), g, +us => scan.count(h, 1n+n, hs, us, g), scan.count(m, n, hs, ws, g)))
     case Fl.Code.arm{+a, +z, +r, +h, +o, +m}:
       use.count(Nc.Atom.is_there(a, hs), Nc.Reads.both(u => Nc.Code.scan(h, Nat.add(r, n), hs, u), Rest(o, m, n, hs, ws)), ws, Nat.add(P(h, g), Nat.add(P(o, g), P(m, g))), g,
-        two.count(u => Nc.Code.scan(h, Nat.add(r, n), hs, u), Rest(o, m, n, hs, ws), ws, P(h, g), Nat.add(P(o, g), P(m, g)), g, +us => scan.count(h, Nat.add(r, n), hs, us, g),
-          two.count(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, ws), ws, P(o, g), P(m, g), g, +us => scan.count(o, n, hs, us, g), scan.count(m, n, hs, ws, g))))
+        two.count(Src.one{h, Nat.add(r, n)}, Rest(o, m, n, hs, ws), hs, ws, P(h, g), Nat.add(P(o, g), P(m, g)), g, +us => scan.count(h, Nat.add(r, n), hs, us, g),
+          two.count(Src.one{o, n}, Nc.Code.scan(m, n, hs, ws), hs, ws, P(o, g), P(m, g), g, +us => scan.count(o, n, hs, us, g), scan.count(m, n, hs, ws, g))))
     case Fl.Code.ret{_}:
       K.le.refl(N(ws, g))
     case Fl.Code.eval{_}:
@@ -196,15 +208,15 @@ def unused(b: Bool, -s: Sc.Ws() -> Nc.Reads, +p: Nat, +g: Nt.Fn, t: A.F(b), h: F
       (+ws, le) = h
       none.of(p, N(ws, g), le)
 
-def left.full(h: Sc.Ws() -> Nc.Reads, m: Sc.Ws() -> Nc.Reads, +ph: Nat, +pm: Nat, +g: Nt.Fn, cm: @+us: Sc.Ws() -> Few(m(us), pm, us, g), f: Full.of(ws => Nc.Reads.both(h, m(ws)), Nat.add(ph, pm), g)) -> Full.of(h, ph, g):
+def left.full(+h: Src, +m: Src, +hs: Nc.Holes(), +ph: Nat, +pm: Nat, +g: Nt.Fn, cm: @+us: Sc.Ws() -> Few(Src.scan(m, hs, us), pm, us, g), f: Full.of(ws => Nc.Reads.both(u => Src.scan(h, hs, u), Src.scan(m, hs, ws)), Nat.add(ph, pm), g)) -> Full.of(ws => Src.scan(h, hs, ws), ph, g):
   (+ws, le) = f
-  (Sc.W(m(ws)), K.le.trans(Nat.add(ph, N(Sc.W(m(ws)), g)), Nat.add(ph, Nat.add(pm, N(ws, g))), N(Sc.W(h(Sc.W(m(ws)))), g), K.le.mono(ph, N(Sc.W(m(ws)), g), Nat.add(pm, N(ws, g)), cm(ws)),
-    le.left(ph, pm, N(ws, g), N(Sc.W(h(Sc.W(m(ws)))), g), (%Wt.both.waits(h, m(ws)) : Le(Nat.add(Nat.add(ph, pm), N(ws, g)), N(_, g)); le))))
+  (Sc.W(Src.scan(m, hs, ws)), K.le.trans(Nat.add(ph, N(Sc.W(Src.scan(m, hs, ws)), g)), Nat.add(ph, Nat.add(pm, N(ws, g))), N(Sc.W(Src.scan(h, hs, Sc.W(Src.scan(m, hs, ws)))), g), K.le.mono(ph, N(Sc.W(Src.scan(m, hs, ws)), g), Nat.add(pm, N(ws, g)), cm(ws)),
+    le.left(ph, pm, N(ws, g), N(Sc.W(Src.scan(h, hs, Sc.W(Src.scan(m, hs, ws)))), g), (%Wt.both.waits(u => Src.scan(h, hs, u), Src.scan(m, hs, ws)) : Le(Nat.add(Nat.add(ph, pm), N(ws, g)), N(_, g)); le))))
 
-def right.full(h: Sc.Ws() -> Nc.Reads, m: Sc.Ws() -> Nc.Reads, +ph: Nat, +pm: Nat, +g: Nt.Fn, ch: @+us: Sc.Ws() -> Few(h(us), ph, us, g), f: Full.of(ws => Nc.Reads.both(h, m(ws)), Nat.add(ph, pm), g)) -> Full.of(m, pm, g):
+def right.full(+h: Src, +m: Src, +hs: Nc.Holes(), +ph: Nat, +pm: Nat, +g: Nt.Fn, ch: @+us: Sc.Ws() -> Few(Src.scan(h, hs, us), ph, us, g), f: Full.of(ws => Nc.Reads.both(u => Src.scan(h, hs, u), Src.scan(m, hs, ws)), Nat.add(ph, pm), g)) -> Full.of(ws => Src.scan(m, hs, ws), pm, g):
   (+ws, le) = f
-  (ws, le.cancel(ph, Nat.add(pm, N(ws, g)), N(Sc.W(m(ws)), g), K.le.trans(Nat.add(ph, Nat.add(pm, N(ws, g))), N(Sc.W(h(Sc.W(m(ws)))), g), Nat.add(ph, N(Sc.W(m(ws)), g)),
-    le.left(ph, pm, N(ws, g), N(Sc.W(h(Sc.W(m(ws)))), g), (%Wt.both.waits(h, m(ws)) : Le(Nat.add(Nat.add(ph, pm), N(ws, g)), N(_, g)); le)), ch(Sc.W(m(ws))))))
+  (ws, le.cancel(ph, Nat.add(pm, N(ws, g)), N(Sc.W(Src.scan(m, hs, ws)), g), K.le.trans(Nat.add(ph, Nat.add(pm, N(ws, g))), N(Sc.W(Src.scan(h, hs, Sc.W(Src.scan(m, hs, ws)))), g), Nat.add(ph, N(Sc.W(Src.scan(m, hs, ws)), g)),
+    le.left(ph, pm, N(ws, g), N(Sc.W(Src.scan(h, hs, Sc.W(Src.scan(m, hs, ws)))), g), (%Wt.both.waits(u => Src.scan(h, hs, u), Src.scan(m, hs, ws)) : Le(Nat.add(Nat.add(ph, pm), N(ws, g)), N(_, g)); le)), ch(Sc.W(Src.scan(m, hs, ws))))))
 
 def Full.kid(y: Ac.Kid, +n: Nat, +hs: Nc.Holes(), +g: Nt.Fn) -> Data:
   match y:
@@ -277,53 +289,53 @@ def kid.full(c: Fl.Code, i: Nat, +y: Ac.Kid, +n: Nat, +hs: Nc.Holes(), +g: Nt.Fn
     case Fl.Code.norm{_, _} 1n+_:
       K.none.some(Ac.Kid, Full.kid(y, n, hs, g), y, e)
     case Fl.Code.mat{+a, +z, +h, +m} 0n:
-      full.move(Ac.Kid{h, 0n}, y, n, hs, g, e, left.full(u => Nc.Code.scan(h, n, hs, u), u => Nc.Code.scan(m, n, hs, u), P(h, g), P(m, g), g, +us => scan.count(m, n, hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
+      full.move(Ac.Kid{h, 0n}, y, n, hs, g, e, left.full(Src.one{h, n}, Src.one{m, n}, hs, P(h, g), P(m, g), g, +us => scan.count(m, n, hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
     case Fl.Code.mat{+a, +z, +h, +m} 1n:
-      full.move(Ac.Kid{m, 0n}, y, n, hs, g, e, right.full(u => Nc.Code.scan(h, n, hs, u), u => Nc.Code.scan(m, n, hs, u), P(h, g), P(m, g), g, +us => scan.count(h, n, hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
+      full.move(Ac.Kid{m, 0n}, y, n, hs, g, e, right.full(Src.one{h, n}, Src.one{m, n}, hs, P(h, g), P(m, g), g, +us => scan.count(h, n, hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
     case Fl.Code.mat{_, _, _, _} 2n+_:
       K.none.some(Ac.Kid, Full.kid(y, n, hs, g), y, e)
     case Fl.Code.more{+a, +h, +m} 0n:
-      full.move(Ac.Kid{h, 0n}, y, n, hs, g, e, left.full(u => Nc.Code.scan(h, n, hs, u), u => Nc.Code.scan(m, n, hs, u), P(h, g), P(m, g), g, +us => scan.count(m, n, hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
+      full.move(Ac.Kid{h, 0n}, y, n, hs, g, e, left.full(Src.one{h, n}, Src.one{m, n}, hs, P(h, g), P(m, g), g, +us => scan.count(m, n, hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
     case Fl.Code.more{+a, +h, +m} 1n:
-      full.move(Ac.Kid{m, 0n}, y, n, hs, g, e, right.full(u => Nc.Code.scan(h, n, hs, u), u => Nc.Code.scan(m, n, hs, u), P(h, g), P(m, g), g, +us => scan.count(h, n, hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
+      full.move(Ac.Kid{m, 0n}, y, n, hs, g, e, right.full(Src.one{h, n}, Src.one{m, n}, hs, P(h, g), P(m, g), g, +us => scan.count(h, n, hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
     case Fl.Code.more{_, _, _} 2n+_:
       K.none.some(Ac.Kid, Full.kid(y, n, hs, g), y, e)
     case Fl.Code.num{+z, +a, +h, +m} 0n:
-      full.move(Ac.Kid{h, 0n}, y, n, hs, g, e, left.full(u => Nc.Code.scan(h, n, hs, u), u => Nc.Code.scan(m, n, hs, u), P(h, g), P(m, g), g, +us => scan.count(m, n, hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
+      full.move(Ac.Kid{h, 0n}, y, n, hs, g, e, left.full(Src.one{h, n}, Src.one{m, n}, hs, P(h, g), P(m, g), g, +us => scan.count(m, n, hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
     case Fl.Code.num{+z, +a, +h, +m} 1n:
-      full.move(Ac.Kid{m, 0n}, y, n, hs, g, e, right.full(u => Nc.Code.scan(h, n, hs, u), u => Nc.Code.scan(m, n, hs, u), P(h, g), P(m, g), g, +us => scan.count(h, n, hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
+      full.move(Ac.Kid{m, 0n}, y, n, hs, g, e, right.full(Src.one{h, n}, Src.one{m, n}, hs, P(h, g), P(m, g), g, +us => scan.count(h, n, hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
     case Fl.Code.num{_, _, _, _} 2n+_:
       K.none.some(Ac.Kid, Full.kid(y, n, hs, g), y, e)
     case Fl.Code.test{+z, +a, +b, +h, +m} 0n:
-      full.move(Ac.Kid{h, 0n}, y, n, hs, g, e, left.full(u => Nc.Code.scan(h, n, hs, u), u => Nc.Code.scan(m, n, hs, u), P(h, g), P(m, g), g, +us => scan.count(m, n, hs, us, g), used(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(b, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
+      full.move(Ac.Kid{h, 0n}, y, n, hs, g, e, left.full(Src.one{h, n}, Src.one{m, n}, hs, P(h, g), P(m, g), g, +us => scan.count(m, n, hs, us, g), used(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(b, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
     case Fl.Code.test{+z, +a, +b, +h, +m} 1n:
-      full.move(Ac.Kid{m, 0n}, y, n, hs, g, e, right.full(u => Nc.Code.scan(h, n, hs, u), u => Nc.Code.scan(m, n, hs, u), P(h, g), P(m, g), g, +us => scan.count(h, n, hs, us, g), used(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(b, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
+      full.move(Ac.Kid{m, 0n}, y, n, hs, g, e, right.full(Src.one{h, n}, Src.one{m, n}, hs, P(h, g), P(m, g), g, +us => scan.count(h, n, hs, us, g), used(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(b, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
     case Fl.Code.test{_, _, _, _, _} 2n+_:
       K.none.some(Ac.Kid, Full.kid(y, n, hs, g), y, e)
     case Fl.Code.len{+a, +h, +m} 0n:
-      full.move(Ac.Kid{h, 1n}, y, n, hs, g, e, left.full(u => Nc.Code.scan(h, 1n+n, hs, u), u => Nc.Code.scan(m, n, hs, u), P(h, g), P(m, g), g, +us => scan.count(m, n, hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
+      full.move(Ac.Kid{h, 1n}, y, n, hs, g, e, left.full(Src.one{h, 1n+n}, Src.one{m, n}, hs, P(h, g), P(m, g), g, +us => scan.count(m, n, hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
     case Fl.Code.len{+a, +h, +m} 1n:
-      full.move(Ac.Kid{m, 0n}, y, n, hs, g, e, right.full(u => Nc.Code.scan(h, 1n+n, hs, u), u => Nc.Code.scan(m, n, hs, u), P(h, g), P(m, g), g, +us => scan.count(h, 1n+n, hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
+      full.move(Ac.Kid{m, 0n}, y, n, hs, g, e, right.full(Src.one{h, 1n+n}, Src.one{m, n}, hs, P(h, g), P(m, g), g, +us => scan.count(h, 1n+n, hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
     case Fl.Code.len{_, _, _} 2n+_:
       K.none.some(Ac.Kid, Full.kid(y, n, hs, g), y, e)
     case Fl.Code.at{+a, +k, +i, +h, +m} 0n:
-      full.move(Ac.Kid{h, 1n}, y, n, hs, g, e, left.full(u => Nc.Code.scan(h, 1n+n, hs, u), u => Nc.Code.scan(m, n, hs, u), P(h, g), P(m, g), g, +us => scan.count(m, n, hs, us, g), used(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
+      full.move(Ac.Kid{h, 1n}, y, n, hs, g, e, left.full(Src.one{h, 1n+n}, Src.one{m, n}, hs, P(h, g), P(m, g), g, +us => scan.count(m, n, hs, us, g), used(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
     case Fl.Code.at{+a, +k, +i, +h, +m} 1n:
-      full.move(Ac.Kid{m, 0n}, y, n, hs, g, e, right.full(u => Nc.Code.scan(h, 1n+n, hs, u), u => Nc.Code.scan(m, n, hs, u), P(h, g), P(m, g), g, +us => scan.count(h, 1n+n, hs, us, g), used(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
+      full.move(Ac.Kid{m, 0n}, y, n, hs, g, e, right.full(Src.one{h, 1n+n}, Src.one{m, n}, hs, P(h, g), P(m, g), g, +us => scan.count(h, 1n+n, hs, us, g), used(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
     case Fl.Code.at{_, _, _, _, _} 2n+_:
       K.none.some(Ac.Kid, Full.kid(y, n, hs, g), y, e)
     case Fl.Code.put{+a, +k, +i, +x, +h, +m} 0n:
-      full.move(Ac.Kid{h, 1n}, y, n, hs, g, e, left.full(u => Nc.Code.scan(h, 1n+n, hs, u), u => Nc.Code.scan(m, n, hs, u), P(h, g), P(m, g), g, +us => scan.count(m, n, hs, us, g), used(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs) && Nc.Atom.is_there(x, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
+      full.move(Ac.Kid{h, 1n}, y, n, hs, g, e, left.full(Src.one{h, 1n+n}, Src.one{m, n}, hs, P(h, g), P(m, g), g, +us => scan.count(m, n, hs, us, g), used(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs) && Nc.Atom.is_there(x, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
     case Fl.Code.put{+a, +k, +i, +x, +h, +m} 1n:
-      full.move(Ac.Kid{m, 0n}, y, n, hs, g, e, right.full(u => Nc.Code.scan(h, 1n+n, hs, u), u => Nc.Code.scan(m, n, hs, u), P(h, g), P(m, g), g, +us => scan.count(h, 1n+n, hs, us, g), used(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs) && Nc.Atom.is_there(x, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
+      full.move(Ac.Kid{m, 0n}, y, n, hs, g, e, right.full(Src.one{h, 1n+n}, Src.one{m, n}, hs, P(h, g), P(m, g), g, +us => scan.count(h, 1n+n, hs, us, g), used(Nc.Atom.is_there(a, hs) && Nc.Atom.is_there(k, hs) && Nc.Atom.is_there(i, hs) && Nc.Atom.is_there(x, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, 1n+n, hs, u), Nc.Code.scan(m, n, hs, ws)), Nat.add(P(h, g), P(m, g)), g, t, h0)))
     case Fl.Code.put{_, _, _, _, _, _} 2n+_:
       K.none.some(Ac.Kid, Full.kid(y, n, hs, g), y, e)
     case Fl.Code.arm{+a, +z, +r, +h, +o, +m} 0n:
-      full.move(Ac.Kid{h, r}, y, n, hs, g, e, left.full(u => Nc.Code.scan(h, Nat.add(r, n), hs, u), u => Rest(o, m, n, hs, u), P(h, g), Nat.add(P(o, g), P(m, g)), g, +us => two.count(u => Nc.Code.scan(o, n, hs, u), Nc.Code.scan(m, n, hs, us), us, P(o, g), P(m, g), g, +vs => scan.count(o, n, hs, vs, g), scan.count(m, n, hs, us, g)), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, Nat.add(r, n), hs, u), Rest(o, m, n, hs, ws)), Nat.add(P(h, g), Nat.add(P(o, g), P(m, g))), g, t, h0)))
+      full.move(Ac.Kid{h, r}, y, n, hs, g, e, left.full(Src.one{h, Nat.add(r, n)}, Src.rest{o, m, n}, hs, P(h, g), Nat.add(P(o, g), P(m, g)), g, +us => two.count(Src.one{o, n}, Nc.Code.scan(m, n, hs, us), hs, us, P(o, g), P(m, g), g, +vs => scan.count(o, n, hs, vs, g), scan.count(m, n, hs, us, g)), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, Nat.add(r, n), hs, u), Rest(o, m, n, hs, ws)), Nat.add(P(h, g), Nat.add(P(o, g), P(m, g))), g, t, h0)))
     case Fl.Code.arm{+a, +z, +r, +h, +o, +m} 1n:
-      full.move(Ac.Kid{o, 0n}, y, n, hs, g, e, left.full(u => Nc.Code.scan(o, n, hs, u), u => Nc.Code.scan(m, n, hs, u), P(o, g), P(m, g), g, +us => scan.count(m, n, hs, us, g), right.full(u => Nc.Code.scan(h, Nat.add(r, n), hs, u), u => Rest(o, m, n, hs, u), P(h, g), Nat.add(P(o, g), P(m, g)), g, +us => scan.count(h, Nat.add(r, n), hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, Nat.add(r, n), hs, u), Rest(o, m, n, hs, ws)), Nat.add(P(h, g), Nat.add(P(o, g), P(m, g))), g, t, h0))))
+      full.move(Ac.Kid{o, 0n}, y, n, hs, g, e, left.full(Src.one{o, n}, Src.one{m, n}, hs, P(o, g), P(m, g), g, +us => scan.count(m, n, hs, us, g), right.full(Src.one{h, Nat.add(r, n)}, Src.rest{o, m, n}, hs, P(h, g), Nat.add(P(o, g), P(m, g)), g, +us => scan.count(h, Nat.add(r, n), hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, Nat.add(r, n), hs, u), Rest(o, m, n, hs, ws)), Nat.add(P(h, g), Nat.add(P(o, g), P(m, g))), g, t, h0))))
     case Fl.Code.arm{+a, +z, +r, +h, +o, +m} 2n:
-      full.move(Ac.Kid{m, 0n}, y, n, hs, g, e, right.full(u => Nc.Code.scan(o, n, hs, u), u => Nc.Code.scan(m, n, hs, u), P(o, g), P(m, g), g, +us => scan.count(o, n, hs, us, g), right.full(u => Nc.Code.scan(h, Nat.add(r, n), hs, u), u => Rest(o, m, n, hs, u), P(h, g), Nat.add(P(o, g), P(m, g)), g, +us => scan.count(h, Nat.add(r, n), hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, Nat.add(r, n), hs, u), Rest(o, m, n, hs, ws)), Nat.add(P(h, g), Nat.add(P(o, g), P(m, g))), g, t, h0))))
+      full.move(Ac.Kid{m, 0n}, y, n, hs, g, e, right.full(Src.one{o, n}, Src.one{m, n}, hs, P(o, g), P(m, g), g, +us => scan.count(o, n, hs, us, g), right.full(Src.one{h, Nat.add(r, n)}, Src.rest{o, m, n}, hs, P(h, g), Nat.add(P(o, g), P(m, g)), g, +us => scan.count(h, Nat.add(r, n), hs, us, g), used(Nc.Atom.is_there(a, hs), ws => Nc.Reads.both(u => Nc.Code.scan(h, Nat.add(r, n), hs, u), Rest(o, m, n, hs, ws)), Nat.add(P(h, g), Nat.add(P(o, g), P(m, g))), g, t, h0))))
     case Fl.Code.arm{_, _, _, _, _, _} 3n+_:
       K.none.some(Ac.Kid, Full.kid(y, n, hs, g), y, e)
     case Fl.Code.ret{_} _:
@@ -865,7 +877,7 @@ def push.good(+o: Nat, +p: Nat, +w: Nat, h: Le(Nat.add(Nat.add(o, p), w), Nat.ad
   none.of(p, w, le.cancel(o, Nat.add(p, w), w, le.left(o, p, w, Nat.add(o, w), h)))
 
 # s: what is listed after the push
-def full.good(s: Nc.Reads, -f: Nt.Fn, -as: List<&2, Fl.Atom>, -hs: Nc.Holes(), +ws: Sc.Ws(), +p: Nat, +g: Nt.Fn, b: A.T(Nc.Reads.is_beside(s)), h: Le(Nat.add(Nat.add(One(f, g), p), N(ws, g)), N(Sc.W(Nc.Reads.push(f, as, hs, s, ws)), g))) -> {p == 0n : Nat}:
+def full.good(s: Nc.Reads, +f: Nt.Fn, -as: List<&2, Fl.Atom>, -hs: Nc.Holes(), +ws: Sc.Ws(), +p: Nat, +g: Nt.Fn, b: A.T(Nc.Reads.is_beside(s)), h: Le(Nat.add(Nat.add(One(f, g), p), N(ws, g)), N(Sc.W(Nc.Reads.push(f, as, hs, s, ws)), g))) -> {p == 0n : Nat}:
   match s:
     case Nc.Reads{True{}, True{}, _}:
       push.good(One(f, g), p, N(ws, g), h)
@@ -878,8 +890,8 @@ def full.good(s: Nc.Reads, -f: Nt.Fn, -as: List<&2, Fl.Atom>, -hs: Nc.Holes(), +
 
 def full.skip(s: Nc.Reads, -f: Nt.Fn, -as: List<&2, Fl.Atom>, -hs: Nc.Holes(), -ws: Sc.Ws(), -x: Nat, -g: Nt.Fn, b: A.F(Nc.Reads.is_beside(s)), h: Le(x, N(Sc.W(Nc.Reads.push(f, as, hs, s, ws)), g))) -> Le(x, N(Sc.W(s), g)):
   match s:
-    case Nc.Reads{True{}, True{}, _}:
-      K.ft(Le(x, N(Sc.W(Nc.Reads{True{}, True{}, Nil{}}), g)), b)
+    case Nc.Reads{True{}, True{}, rs}:
+      K.ft(Le(x, N(rs, g)), b)
     case Nc.Reads{True{}, False{}, _}:
       h
     case Nc.Reads{False{}, True{}, _}:
