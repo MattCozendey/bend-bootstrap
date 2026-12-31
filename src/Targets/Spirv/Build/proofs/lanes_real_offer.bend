@@ -949,7 +949,7 @@ def olds() -> Yes(Olds(60n)):
 
 # the first lane, and what the lanes from 1 on have
 def others() -> N.Others.now(Turn(), 4n, All(), Tasks(), Cs(), Bs(), 1, 2, 3):
-  (((cells(), (places(), Se.spots.told(Con{Se.Bottom(), List.append(&2, Gc.Spot, Shown(), Notes())}, Nums(), Marks(), Mem(), V(0n), Bs(), {==}, memory(0n)))), (((({==}, {==}), (({==}, {==}), Unit{})), ({==}, ({==}, Unit{}))), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{root.task()}, (Inl{help.task()}, Unit{})), (Unit{}, ((((Inr{((0, ({==}, {==})), (0, ({==}, {==})))}, Unit{}), (Inl{({==}, {==})}, (Inl{({==}, {==})}, Unit{}))), (Unit{}, (Inr{({==}, {==})}, Unit{}))), (Inl{reads(488, 0, {==})}, lanes(60n, olds()))))))
+  (((cells(), (places(), Se.spots.told(Con{Se.Bottom(), List.append(&2, Gc.Spot, Shown(), Notes())}, Nums(), Marks(), Mem(), V(0n), Bs(), {==}, memory(0n)))), (((({==}, {==}), (({==}, {==}), Unit{})), ({==}, ({==}, Unit{}))), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{root.task()}, (Inl{help.task()}, Unit{})), (Unit{}, ((((Inr{((0, ({==}, Inl{{==}})), (0, ({==}, Inl{{==}})))}, Unit{}), (Inl{({==}, {==})}, (Inl{({==}, {==})}, Unit{}))), (Unit{}, (Inr{({==}, {==})}, Unit{}))), (Inl{reads(488, 0, {==})}, lanes(60n, olds()))))))
 
 def board.word(+l: Nat, +x: S.Board, +v: Yes(Slice(l)), e: Yes(Is(U32.add(Start(l), 493), S.Board.word(x, 1)))) -> N.Lane.link(Bs(), 8n, l, 109, S.Board.word(x, 1)):
   (V(l), (view(l, v), at(l, 493, S.Board.word(x, 1), v, {==}, e)))
@@ -1024,7 +1024,7 @@ def check.told() -> N.Check.told(Some{Sn.Call.a()}, Prog(), Cs(), Bs(), U32.to_n
   (2002n, (reads(446, 16016, {==}), ({==}, Tb.kept(Check.words(), Lw.Marked(Nums(), Marks()), V(0n), Bs(), 1536n, {==}, raws(463n, 0n, 1536n, [Frame(), Head(), Bottom()], {==}, (mem.ptr(0n, 1999n, ({==}, {==})), (mem.head(0n), (mem.bottom(0n), Unit{}))))))))
 
 def check.ends() -> N.Check.ends(Bs(), Nt.Wd.adr{1600n}, 0n, U32.to_nat(147456)):
-  ((U32.to_nat(147456), ((reads(28, 1179648, {==}), reads(29, 0, {==})), (({==}, {==}), {==}))), (({==}, {==}), ({==}, {==})))
+  ((U32.to_nat(147456), ((reads(28, 1179648, {==}), reads(29, 0, {==})), (Rc.low(147456, U32.to_nat(147456), {==}, {==}), {==}))), (({==}, {==}), ({==}, {==})))
 
 def check() -> N.Check.now(Prog(), Fix(), Cs(), Bs(), G.Mode.many(), Some{Sn.Call.a()}):
   (U32.to_nat(8192), ((Check.here(), (1999n, (5, (Root.args(), ((reads(508, 65536, {==}), {==}), (reads(442, 15992, {==}), (reads(443, 5, {==}), ({==}, ({==}, (check.tight(), (check.holds(), (Unit{}, (({==}, ({==}, ({==}, ({==}, (reads(444, 12288, {==}), (reads(445, 12800, {==}), (reads(446, 16016, {==}), (reads(447, 0, {==}), ({==}, check.ends()))))))))), (({==}, ({==}, {==})), ({==}, {==}))))))))))))))), ((((({==}, {==}), (({==}, {==}), Unit{})), check.apart()), check.shown()), ((0n, (reads(509, 0, {==}), Inl{{==}})), (reads(511, 0, {==}), (Inl{{==}}, ((3, (reads(484, 3, {==}), {==})), check.told())))))))
