@@ -32,3 +32,6 @@ I have not tried either. a) is what lanesheap and lanesmajor did for the collect
 ALSO: M.Right (no call beside of a real offer is wrong): lanesflow after Block.law. Owners as the supervisor decided at 11:32.
 A FAULT OF THE CODE, found by lanesorder: M.Apart.law is false as the code stands. A lane that was away for an odd number of dispatches writes its echo (the word 2 or 3 of a record) into the bank that this dispatch
 reads, where a lane that waits reads it. N.Said.now allows this state. stop decides how the code changes; then the state says that an echo is never written into the bank that the dispatch reads.
+
+THE MODULE (M3): M.Starts is proven for the lane machine of 622b05cd, lanes_starts.bend of lanesslice (2421 of 2421). It and group_ok, group_tree, group_lanes, group_starts have constants of the shader, so they are made again when
+the shader changes, and they are not in src/main.bend. For it, Fits says that control has fewer than 2^30 words; machine.rs gives at most 65535 pages of 16384 words.
