@@ -252,9 +252,6 @@ import ./Targets/shared/roles/proofs/work_one.bend as RolesWorkOne
 import ./Targets/shared/roles/proofs/helper_step.bend as RolesHelperStep
 import ./Targets/shared/roles/proofs/next_law.bend as RolesNextLaw
 import ./Targets/shared/roles/proofs/work_blocks.bend as RolesWorkBlocks
-import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
-import ./Targets/shared/roles/proofs/now_placed.bend as RolesNowPlaced
-import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
 import ./Targets/shared/roles/proofs/commands_held.bend as RolesCommandsHeld
 import ./Targets/shared/roles/proofs/commands_state.bend as RolesCommandsState
 import ./Targets/shared/roles/proofs/commands_read.bend as RolesCommandsRead
@@ -401,9 +398,12 @@ import ./Targets/shared/roles/proofs/main_whole.bend as RolesMainWhole
 import ./Targets/shared/roles/proofs/main_block_done.bend as RolesMainBlockDone
 import ./Targets/shared/roles/proofs/turns_live.bend as RolesTurnsLive
 import ./Targets/shared/roles/proofs/push_kinds.bend as RolesPushKinds
+import ./Targets/shared/roles/proofs/now_placed.bend as RolesNowPlaced
+import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
 import ./Targets/shared/roles/proofs/live_laws.bend as RolesLiveLaws
 import ./Targets/shared/roles/proofs/work_all.bend as RolesWorkAll
 import ./Targets/shared/roles/proofs/work_here.bend as RolesWorkHere
+import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
 import ./Targets/shared/roles/proofs/main_step.bend as RolesMainStep
 import ./Targets/shared/roles/proofs/main_step_law.bend as RolesMainStepLaw
 import ./Targets/shared/roles/proofs/main_here.bend as RolesMainHere
