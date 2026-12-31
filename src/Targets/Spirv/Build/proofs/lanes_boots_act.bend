@@ -175,9 +175,9 @@ def None.cells() -> S.Cells:
 def Free(+v: Mm.Buffers, +two: Nat) -> Data:
   Gc.And(S.Link.is(v, two, 17, 0), Gc.And(S.Link.is(v, two, 44, 0), S.Link.is(v, two, 45, 0)))
 
-# what N.Lane.has says of a lane without work: it has nothing to say, it waits for nothing, and it did not use its piece in this epoch
+# what N.Lane.has says of a lane without work: it has nothing to say, it waits for nothing, it did not use its piece in this epoch, and its word full is 0 or 1
 def Rests(+v: Mm.Buffers, +two: Nat, +e: U32) -> Data:
-  Gc.And(S.Link.is(v, two, G.At.echo(), 0), Gc.And(Free(v, two), Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, two, G.At.made(), x), S.Yes(U32.is_lt(x, U32.inc(e))))>))
+  Gc.And(N.Full.right(two, v), Gc.And(S.Link.is(v, two, G.At.echo(), 0), Gc.And(Free(v, two), Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, two, G.At.made(), x), S.Yes(U32.is_lt(x, U32.inc(e))))>)))
 
 def rests.echo(+t: N.Turn, +o: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +two: Nat, h: N.Echo.now(t, o, two, v, bs, Nil{}, Nil{}, Nil{})) -> S.Link.is(v, two, G.At.echo(), 0):
   match h:
@@ -192,7 +192,7 @@ def rests.free(+v: Mm.Buffers, +bs: Mm.Buffers, +two: Nat, +l: Nat, h: Gc.Alt(S.
       K.ff(Free(v, two), no)
     case Inr{Inl{z}}:
       z
-    case Inr{Inr{Tuple{_, Tuple{+id, Tuple{+k, Tuple{_, Tuple{_, Tuple{no, _}}}}}}}}:
+    case Inr{Inr{Tuple{_, Tuple{+id, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, Tuple{no, _}}}}}}}}}:
       Empty.absurd(Free(v, two), no)
 
 def Made(+v: Mm.Buffers, +two: Nat, +e: U32) -> Data:
@@ -206,12 +206,12 @@ def rests.piece(+g: N.Prog, +e: U32, +l: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, +
       m
 
 def rests.of(+t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +l: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, h: N.Lane.has(t, g, e, o, Nil{}, Nil{}, None.cells(), bs, v, 0, 0, 0, l)) -> Rests(v, N.Prog.two(g), e):
-  (a, (b, c)) = h
-  (rests.echo(t, o, v, bs, N.Prog.two(g), a), (rests.free(v, bs, N.Prog.two(g), 1n+l, b), rests.piece(g, e, l, bs, v, False{}, c)))
+  (f, (a, (b, c))) = h
+  (f, (rests.echo(t, o, v, bs, N.Prog.two(g), a), (rests.free(v, bs, N.Prog.two(g), 1n+l, b), rests.piece(g, e, l, bs, v, False{}, c))))
 
 def rests.to(+t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +l: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, h: Rests(v, N.Prog.two(g), e)) -> N.Lane.has(t, g, e, o, Nil{}, Nil{}, None.cells(), bs, v, 0, 0, 0, l):
-  (a, (b, c)) = h
-  (Inl{a}, (Inr{Inl{b}}, Inr{(c, ({==}, Inl{K.le.of_zero(l)}))}))
+  (f, (a, (b, c))) = h
+  (f, (Inl{a}, (Inr{Inl{b}}, Inr{(c, ({==}, Inl{K.le.of_zero(l)}))})))
 
 # each lane from 1 to k has a slice, and has an older epoch or no work
 def Quiet(k: Nat, +two: Nat, +e: U32, +bs: Mm.Buffers) -> Data:
@@ -225,8 +225,8 @@ def quiet.of(k: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +bs: Mm.Buffers, 
   match k h:
     case 0n _:
       Unit{}
-    case 1n++l Tuple{Tuple{+v, Tuple{+w, Inl{old}}}, rest}:
-      ((v, (w, Inl{old})), quiet.of(l, t, g, e, o, bs, rest))
+    case 1n++l Tuple{Tuple{+v, Tuple{+w, Inl{Tuple{x, Tuple{m, _}}}}}, rest}:
+      ((v, (w, Inl{(x, m)})), quiet.of(l, t, g, e, o, bs, rest))
     case 1n++l Tuple{Tuple{+v, Tuple{+w, Inr{Tuple{+z, has}}}}, rest}:
       ((v, (w, Inr{(z, rests.of(t, g, e, o, l, bs, v, has))})), quiet.of(l, t, g, e, o, bs, rest))
 
@@ -234,8 +234,8 @@ def quiet.to(k: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +bs: Mm.Buffers, 
   match k h:
     case 0n _:
       Unit{}
-    case 1n++l Tuple{Tuple{+v, Tuple{+w, Inl{old}}}, rest}:
-      ((v, (w, Inl{old})), quiet.to(l, t, g, e, o, bs, rest))
+    case 1n++l Tuple{Tuple{+v, Tuple{+w, Inl{Tuple{x, m}}}}, rest}:
+      ((v, (w, Inl{(x, (m, ({==}, Inl{K.le.of_zero(l)})))})), quiet.to(l, t, g, e, o, bs, rest))
     case 1n++l Tuple{Tuple{+v, Tuple{+w, Inr{Tuple{+z, has}}}}, rest}:
       ((v, (w, Inr{(z, rests.to(t, g, e, o, l, bs, v, has))})), quiet.to(l, t, g, e, o, bs, rest))
 
@@ -247,9 +247,16 @@ def free.at(+v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +a: Alike(v, u), h: Free(
   (p, (q, r)) = h
   (link.at(v, u, two, 17, 0, a, p), (link.at(v, u, two, 44, 0, a, q), link.at(v, u, two, 45, 0, a, r)))
 
+def full.at(+v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +a: Alike(v, u), h: N.Full.right(two, v)) -> N.Full.right(two, u):
+  match h:
+    case Inl{x}:
+      Inl{link.at(v, u, two, G.At.full(), 0, a, x)}
+    case Inr{x}:
+      Inr{link.at(v, u, two, G.At.full(), 1, a, x)}
+
 def rests.at(+v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +e: U32, +a: Alike(v, u), h: Rests(v, two, e)) -> Rests(u, two, e):
-  (p, (q, r)) = h
-  (link.at(v, u, two, G.At.echo(), 0, a, p), (free.at(v, u, two, a, q), made.at(v, u, two, e, a, r)))
+  (f, (p, (q, r))) = h
+  (full.at(v, u, two, a, f), (link.at(v, u, two, G.At.echo(), 0, a, p), (free.at(v, u, two, a, q), made.at(v, u, two, e, a, r))))
 
 def Ages(+v: Mm.Buffers, +two: Nat, +e: U32) -> Data:
   Gc.Alt(Gc.And(Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, two, G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))>, Made(v, two, e)), Gc.And(S.Link.is(v, two, G.At.epoch(), e), Rests(v, two, e)))

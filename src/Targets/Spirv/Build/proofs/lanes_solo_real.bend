@@ -143,7 +143,7 @@ def Rested(+l: Nat) -> Data:
 
 # the words of the lane that count are 0
 def Old(+l: Nat) -> Bool:
-  Nat.is_le(1n+l, 64n) && (Is(U32.add(Start(l), Gr.U(0n)), 0) && (T(l, 47n, 0) && (T(l, 104n, 0) && (T(l, 17n, 0) && (T(l, 44n, 0) && (T(l, 45n, 0) && (T(l, 86n, 0) && (T(l, 48n, 0) && Is(U32.add(3264, U32.add(90, S.Class(l))), 0)))))))))
+  Nat.is_le(1n+l, 64n) && (Is(U32.add(Start(l), Gr.U(0n)), 0) && (T(l, 47n, 0) && (T(l, 104n, 0) && (T(l, 17n, 0) && (T(l, 44n, 0) && (T(l, 45n, 0) && ((T(l, 86n, 0) && T(l, 87n, 0)) && (T(l, 48n, 0) && Is(U32.add(3264, U32.add(90, S.Class(l))), 0)))))))))
 
 def Olds(n: Nat) -> Bool:
   match n:
@@ -168,13 +168,13 @@ def first(+c: U32, +x: U32, e: Yes(Is(U32.add(3264, c), x))) -> S.Link.is(Bs(), 
   Lo.one(Me.Read(Bs(), 0, U32.add(3264, c)), x, e)
 
 # another lane has no work, and the other bank is not used
-def old.of(+l: Nat, x: Gc.And(Gc.And(Yes(Nat.is_le(1n+l, 64n)), Gc.And(Yes(Is(U32.add(Start(l), Gr.U(0n)), 0)), Yes(T(l, 47n, 0)))), Gc.And(Gc.And(Yes(T(l, 104n, 0)), Gc.And(Yes(T(l, 17n, 0)), Yes(T(l, 44n, 0)))), Gc.And(Gc.And(Yes(T(l, 45n, 0)), Yes(T(l, 86n, 0))), Gc.And(Yes(T(l, 48n, 0)), Yes(Is(U32.add(3264, U32.add(90, S.Class(l))), 0))))))) -> Gc.And(Rested(l), S.Bank.of(Bs(), Two(), 0, l)):
-  ((+hl, (b, c)), ((d, (e, f)), ((g, m), (i, j)))) = x
-  ((V(l), ((view(l, hl), (0, (at(l, 0n, 0, hl, {==}, b), {==}))), Inr{(link(l, 47n, 0, hl, {==}, c), (link(l, 104n, 0, hl, {==}, d), ((link(l, 17n, 0, hl, {==}, e), (link(l, 44n, 0, hl, {==}, f), link(l, 45n, 0, hl, {==}, g))), (0, (link(l, 86n, 0, hl, {==}, m), {==})))))})),
+def old.of(+l: Nat, x: Gc.And(Gc.And(Yes(Nat.is_le(1n+l, 64n)), Gc.And(Yes(Is(U32.add(Start(l), Gr.U(0n)), 0)), Yes(T(l, 47n, 0)))), Gc.And(Gc.And(Yes(T(l, 104n, 0)), Gc.And(Yes(T(l, 17n, 0)), Yes(T(l, 44n, 0)))), Gc.And(Gc.And(Yes(T(l, 45n, 0)), Yes(T(l, 86n, 0) && T(l, 87n, 0))), Gc.And(Yes(T(l, 48n, 0)), Yes(Is(U32.add(3264, U32.add(90, S.Class(l))), 0))))))) -> Gc.And(Rested(l), S.Bank.of(Bs(), Two(), 0, l)):
+  ((+hl, (b, c)), ((d, (e, f)), ((g, +m), (i, j)))) = x
+  ((V(l), ((view(l, hl), (0, (at(l, 0n, 0, hl, {==}, b), {==}))), Inr{(link(l, 47n, 0, hl, {==}, c), (Inl{link(l, 87n, 0, hl, {==}, K.and.r(T(l, 86n, 0), T(l, 87n, 0), m))}, (link(l, 104n, 0, hl, {==}, d), ((link(l, 17n, 0, hl, {==}, e), (link(l, 44n, 0, hl, {==}, f), link(l, 45n, 0, hl, {==}, g))), (0, (link(l, 86n, 0, hl, {==}, K.and.l(T(l, 86n, 0), T(l, 87n, 0), m)), {==}))))))})),
     (V(l), (view(l, hl), (0, (0, (link(l, 48n, 0, hl, {==}, i), (first(U32.add(90, S.Class(l)), 0, j), {==})))))))
 
 def old(+l: Nat, +h: Yes(Old(l))) -> Gc.And(Rested(l), S.Bank.of(Bs(), Two(), 0, l)):
-  old.of(l, nine(Nat.is_le(1n+l, 64n), Is(U32.add(Start(l), Gr.U(0n)), 0), T(l, 47n, 0), T(l, 104n, 0), T(l, 17n, 0), T(l, 44n, 0), T(l, 45n, 0), T(l, 86n, 0), T(l, 48n, 0), Is(U32.add(3264, U32.add(90, S.Class(l))), 0), h))
+  old.of(l, nine(Nat.is_le(1n+l, 64n), Is(U32.add(Start(l), Gr.U(0n)), 0), T(l, 47n, 0), T(l, 104n, 0), T(l, 17n, 0), T(l, 44n, 0), T(l, 45n, 0), T(l, 86n, 0) && T(l, 87n, 0), T(l, 48n, 0), Is(U32.add(3264, U32.add(90, S.Class(l))), 0), h))
 
 def quiet(n: Nat, +h: Yes(Olds(n))) -> A.Quiet(n, Two(), 0, Bs()):
   match n:
