@@ -1008,6 +1008,7 @@ def ExecFn(+c_src: Rp.Source, +nf: Nat, +fb: Nat) -> Type:
   @+vs_args: List<&2, Nt.Wd> -> @+vs_caller: List<&2, Nt.Wd> -> @+bank: Bool -> @+pc_call: U32 ->
   @+ws: List<&2, Nt.Wd> -> @+gs_r: List<&2, Nt.Wd> -> @+pg: Nat ->
   @+cfg: Md.Cfg -> @+m: Mm.Buffers -> @+gs: List<&2, Maybe<&2, Nat>> -> @+xs: Md.Bytes() -> @+qs: Md.Bytes() -> @+most: U32 ->
+  {Ly.Fn.is_bulk(Nt.Fn.rt{u}) == False{} : Bool} ->
   {U32.is_lt(most, 65536) == True{} : Bool} ->
   ProgEnv(c_src, ds, top, ps, ls, ms, m) ->
   Re.Place.at(Re.Nums{ps, ls, ms}, Nt.Fn.rt{u}, at_f) ->
@@ -2354,7 +2355,7 @@ def turn.after.alloc.write(ok: Bool, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec
                         [Nt.Wd.adr{2n+a0}, Nt.Wd.num{List.length(&2, Word(8n), x)}],
                         [Fr.Saved{pc8, bank, [Nt.Wd.num{List.length(&2, Word(8n), x)}, Nt.Wd.adr{2n+a0}]}],
                         False{}, m1, m_r, most, sm_tr, fz1, sb1_1, sb2_1, hpg1, hgs1, hinv_r, r5_r)
-                      hcall_run = (exec_run(ds)(top)(ps)(ls)(ms)(Rt.Rt.run())(at_run)(body_run)([Nt.Wd.adr{2n+a0}, Nt.Wd.num{List.length(&2, Word(8n), x)}])([Nt.Wd.num{List.length(&2, Word(8n), x)}, Nt.Wd.adr{2n+a0}])(bank)(pc8)(Nt.Mem.put(Nt.Bytes.words(x), ws1, 2n+a0))(gs1)(pg1)(Sure.Steps(k_tr, cfg1, most))(m_r)(gs_1)(rs)(qs)(most)(hmost_lt)(henv_r)(hpl_run)(hfind_run)(hd2_run)(hvc_run)(hsi_r)(hat_r))
+                      hcall_run = (exec_run(ds)(top)(ps)(ls)(ms)(Rt.Rt.run())(at_run)(body_run)([Nt.Wd.adr{2n+a0}, Nt.Wd.num{List.length(&2, Word(8n), x)}])([Nt.Wd.num{List.length(&2, Word(8n), x)}, Nt.Wd.adr{2n+a0}])(bank)(pc8)(Nt.Mem.put(Nt.Bytes.words(x), ws1, 2n+a0))(gs1)(pg1)(Sure.Steps(k_tr, cfg1, most))(m_r)(gs_1)(rs)(qs)(most)({==})(hmost_lt)(henv_r)(hpl_run)(hfind_run)(hd2_run)(hvc_run)(hsi_r)(hat_r))
                       +ec_tr : {Sure.Steps(Nat.add(k_pre, k_tr), cfg0, most) == Sure.Steps(k_tr, cfg1, most) : Md.Cfg} =
                         Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k_pre, k_tr), cfg0, most), Sure.Steps(k_tr, Sure.Steps(k_pre, cfg0, most), most), Sure.Steps(k_tr, cfg1, most),
                           Hs.steps.add(k_pre, k_tr, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Sure.Steps(k_tr, c, most), Sure.Steps(k_pre, cfg0, most), cfg1, ecfg))
@@ -2672,7 +2673,7 @@ def run.turn.alloc(+fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_pair: ExecPair(c_
                       +hsi_a = state_inv.same_mem(n, top, two, ws, gs_r, pg, U32.to_nat(most),
                         [Nt.Wd.num{List.length(&2, Word(8n), x)}], [Fr.Saved{pc2, bank, [Nt.Wd.num{List.length(&2, Word(8n), x)}]}],
                         False{}, m, m_a, most, sm_ta, fz, sb1, sb2, hpg1, hgs, hinv_a, r5_a)
-                      hcall_alloc = (exec_alloc(ds)(top)(ps)(ls)(ms)(Rt.Rt.alloc())(at_alloc)(body_alloc)([Nt.Wd.num{List.length(&2, Word(8n), x)}])([Nt.Wd.num{List.length(&2, Word(8n), x)}])(bank)(pc2)(ws)(gs_r)(pg)(Sure.Steps(k_ta, cfg, most))(m_a)(gs)(Bool.pick(Md.Bytes(), Nat.is_eq(List.length(&2, Word(8n), x), 0n), rs, Con{x, rs}))(qs)(most)(hmost_lt)(henv_a)(hpl_alloc)(hfind_alloc)(hd2_alloc)(hvc_alloc)(hsi_a)(hat_a))
+                      hcall_alloc = (exec_alloc(ds)(top)(ps)(ls)(ms)(Rt.Rt.alloc())(at_alloc)(body_alloc)([Nt.Wd.num{List.length(&2, Word(8n), x)}])([Nt.Wd.num{List.length(&2, Word(8n), x)}])(bank)(pc2)(ws)(gs_r)(pg)(Sure.Steps(k_ta, cfg, most))(m_a)(gs)(Bool.pick(Md.Bytes(), Nat.is_eq(List.length(&2, Word(8n), x), 0n), rs, Con{x, rs}))(qs)(most)({==})(hmost_lt)(henv_a)(hpl_alloc)(hfind_alloc)(hd2_alloc)(hvc_alloc)(hsi_a)(hat_a))
                       turn.after.alloc.call(fb, nf, c_src, exec_run, ds, top, ps, ls, ms, at_turn, at_run, body_alloc, body_run,
                         ws, gs_r, pg, bank, x, rs, cfg, Sure.Steps(k_ta, cfg, most), m_a, pc2, pc3, kc3, gs, qs, most,
                         k_ta, hmost_lt, htop24, htop5, hlen_fit, hpl_turn, hpl_run, hfind_run,
@@ -2979,14 +2980,13 @@ def with.bodies.in.all(A: Type, +b1: Cd.Body, b2: Cd.Body, +bs: List<&2, Cd.Body
   (_, (hb2, hbs)) = h
   k(hb2)(hbs)
 
-def with.out.body.in(A: Type, o: Cd.Out, +f: Nt.Fn, +ar: Nat, +n: Re.Nums, +m: Mm.Buffers, +no: {Ly.Fn.is_def(f) == False{} : Bool},
+def with.out.body.in(A: Type, o: Cd.Out, +f: Nt.Fn, +ar: Nat, +n: Re.Nums, +m: Mm.Buffers, +no: {Ly.Fn.is_def(f) == False{} : Bool}, +nb: {Ly.Fn.is_bulk(f) == False{} : Bool},
   h: Ly.BodyIn(n, m, Cd.Out.body(o, f, ar)),
   k: @+at_f: U32 -> Re.Place.at(n, f, at_f) -> De.Code(De.Link.words(Re.Body.here(Re.Nums.at(n, f), Ly.Body.ws(Cd.Out.body(o, f, ar))), Re.Nums.at(n, f), Nil{}), m, at_f) -> A) -> A:
   match o h k:
-    case Cd.Out{+c0, +t0, +x0} h0 k0:
+    case Cd.Out{+c0, +t0, +x0} Tuple{+at_f, Tuple{hpl, hcd}} k0:
       +o1 = {Cd.Out{c0, t0, x0} : Cd.Out}
-      (+at_f, (hpl, hcd)) = h0
-      k0(at_f)(hpl)(Ly.codes.plain(f, Re.Nums.at(n, f), m, at_f, Re.Body.here(Re.Nums.at(n, f), Ly.Body.ws(Cd.Out.body(o1, f, ar))), no, hcd))
+      k0(at_f)(hpl)(Ly.codes.plain(f, Re.Nums.at(n, f), m, at_f, Re.Body.here(Re.Nums.at(n, f), Ly.Body.ws(Cd.Out.body(o1, f, ar))), no, nb, hcd))
 
 def code.fst(b1: Cd.Body, +rest: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32,
   h: Ly.BodiesCode(Con{b1, rest}, n, m, pc)) ->
@@ -3109,7 +3109,7 @@ def compiled.prog.at(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n
         (%Equal.sym(List<&2, Cd.Body>, Ly.Source.here(Re.Nums{ps, ls, Nil{}}, c_src), Ls.Source.bodies(c_src), Ly.source.plain(c_src, ps, ls)) :
           Ly.BodiesIn(_, Re.Nums{ps, ls, Nil{}}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked))); hbin_raw)
       with.out.body.in(CompiledProgOf(c_src, ds, w, top, ps, ls, linked), Lk.Turn.out(), Lk.Fn.turn(), 0n,
-        Re.Nums{ps, ls, Nil{}}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), {==},
+        Re.Nums{ps, ls, Nil{}}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), {==}, {==},
         (%eb_turn : Ly.BodyIn(Re.Nums{ps, ls, Nil{}}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), _); hb_turn),
         +at_turn => hpl_turn => hcd_turn =>
           with.valid.funs(CompiledProgOf(c_src, ds, w, top, ps, ls, linked), c_src, valid.funs(c_src, ds, valid),
