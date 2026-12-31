@@ -15,7 +15,13 @@ STATUS (written by the session on wip/simsteps)
     d) main_answer.answer: the hook gives the value of the offer. 1 step.   e) main_joined.join: Fun.join with room 3: settled, as c); open: the message wait{[n]} and Main.rests, or no memory (Want).
     Steps: settle and hook leave u >= 2 + slots; the message u >= 5 and 2 + max pages.
   Premises that the state of a main must give: Same(run, pg); Loose (Free.at with small numbers); Pays.fine (small numbers of pays.bend); room 3 at Fun.act and Fun.join (lemma 9).
-  LEMMA 17 IS OPEN. work_resume.resume is done (part c). work_calls and work_counts are its parts; work_start and work_reply come.
+  LEMMA 17 IS PROVEN in small books (the first line of the last commit says whether the whole book has it).
+    a) work_start.start: from the jump of Fun.next into Ins.start, 1 step to Work.runs at First.call (Jobs.at with 0 steps), or to the hook with the word of Done.tree(None). Room 2.
+    b) work_reply.reply (after a value) and reply.none (no value): from the hook, 1 step to Fun.next, or to Fun.finish(nil) with 64 calls. Then Work.between holds. Room 5.
+    c) work_on.resumed: from the cell of Stop.tree, 1 step to Work.runs at the call d.
+  Premises that the state of a helper must give: Work.counts of work_counts.bend (Done.at = length of ds and below 64, Turns.at small, Made.at small, Base.at an address <= Reg.hp, the bottom frame);
+    Works.good (the values of the calls us are good); in b) the value is a term (Ss.T(Fl.Val.is_term v)); room 2 and 5 (lemma 9).
+  state.bend takes Wd.u32 from block_spec.bend, the slots and messages take it from field_spec.bend: two names of one function. wd.same of work_reply.bend goes from one to the other.
   handover/tools/whole.sh judges the whole book and lists the defs of main_* and work_* that are not in it.
 
 THE OPEN LEMMAS OF THE SIMULATION (P3, P4, P5 of the law Role.is_right in src/Targets/Pair/role.bend). Sizes are guesses, in lines.
