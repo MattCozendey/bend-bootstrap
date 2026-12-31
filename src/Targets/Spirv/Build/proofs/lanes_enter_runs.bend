@@ -409,7 +409,7 @@ def Real(t: N.Turn, +a: S.All) -> Data:
 def Seen(+h: La.Here, +x: Me.St) -> Data:
   Gc.And(Gc.And(Gc.And(La.Var(x, G.Stage(), 9), Gc.And(La.Var(x, Ma.Run(), 1), La.Fresh(h, x))), Gc.And(La.Known(h, x), Gc.And(La.Loaded(h, x), Gc.And(La.Boarded(h, x), Gc.And(La.Echoed(h, x), Gc.And(N.Lane.link(C.St.bs(x), La.Here.two(h), La.Here.l(h), G.At.epoch(), La.Turn.e(La.Here.t(h))),
     Gc.And(Mn2.Fits(La.Here.d(h), La.Here.two(h), Mn2.Turn.w(La.Here.t(h)), C.St.bs(x)), Mn2.Ready(La.Here.l(h), La.Here.two(h), C.St.bs(x))))))))),
-    Gc.And(Real(La.Here.t(h), La.Here.a(h)), Hp.Ex(Me.St, y => Gc.And({La.Does(La.Kept.code(), La.Here.n(h), x) == Some{y} : Maybe<&2, Me.St>}, Gc.And(N.Within.far(Some{La.Here.j(h)}, La.Here.t(h), La.Here.l(h), La.Here.w0(h), La.Here.a(h), C.St.bs(y)), We.Near(La.Here.most(h), La.Here.j(h)))))))
+    Gc.And(Real(La.Here.t(h), La.Here.a(h)), Hp.Ex(Me.St, y => Gc.And({La.Does(La.Kept.code(), La.Here.n(h), x) == Some{y} : Maybe<&2, Me.St>}, Gc.And(N.Within.far(Some{La.Here.j(h)}, La.Here.t(h), La.Here.l(h), La.Here.w0(h), La.Here.a(h), C.St.bs(y)), Gc.And(We.Near(La.Here.most(h), La.Here.j(h)), La.Since(h, C.St.bs(y))))))))
 
 def real.of(t: N.Turn, +a: S.All, m: N.Means(t, a)) -> Real(t, a) & N.Means(t, a):
   match t m:
@@ -417,7 +417,7 @@ def real.of(t: N.Turn, +a: S.All, m: N.Means(t, a)) -> Real(t, a) & N.Means(t, a
       (rr, (f, rr))
 
 def both.of(+h: La.Here, +x: Me.St, +a: Gc.And(Gc.And(La.Var(x, G.Stage(), 9), Gc.And(La.Var(x, Ma.Run(), 1), La.Fresh(h, x))), Gc.And(La.Known(h, x), Gc.And(La.Loaded(h, x), Gc.And(La.Boarded(h, x), Gc.And(La.Echoed(h, x), Gc.And(N.Lane.link(C.St.bs(x), La.Here.two(h), La.Here.l(h), G.At.epoch(), La.Turn.e(La.Here.t(h))),
-    Gc.And(Mn2.Fits(La.Here.d(h), La.Here.two(h), Mn2.Turn.w(La.Here.t(h)), C.St.bs(x)), Mn2.Ready(La.Here.l(h), La.Here.two(h), C.St.bs(x))))))))), +y: Me.St, +e: {La.Does(La.Kept.code(), La.Here.n(h), x) == Some{y} : Maybe<&2, Me.St>}, +w: Gc.And(N.Within.far(Some{La.Here.j(h)}, La.Here.t(h), La.Here.l(h), La.Here.w0(h), La.Here.a(h), C.St.bs(y)), We.Near(La.Here.most(h), La.Here.j(h))),
+    Gc.And(Mn2.Fits(La.Here.d(h), La.Here.two(h), Mn2.Turn.w(La.Here.t(h)), C.St.bs(x)), Mn2.Ready(La.Here.l(h), La.Here.two(h), C.St.bs(x))))))))), +y: Me.St, +e: {La.Does(La.Kept.code(), La.Here.n(h), x) == Some{y} : Maybe<&2, Me.St>}, +w: Gc.And(N.Within.far(Some{La.Here.j(h)}, La.Here.t(h), La.Here.l(h), La.Here.w0(h), La.Here.a(h), C.St.bs(y)), Gc.And(We.Near(La.Here.most(h), La.Here.j(h)), La.Since(h, C.St.bs(y)))),
   m: Real(La.Here.t(h), La.Here.a(h)) & N.Means(La.Here.t(h), La.Here.a(h))) -> Seen(h, x) & La.Decides(h, x):
   (+rr, mm) = m
   ((a, (rr, (y, (e, w)))), (a, (y, (e, (mm, w)))))

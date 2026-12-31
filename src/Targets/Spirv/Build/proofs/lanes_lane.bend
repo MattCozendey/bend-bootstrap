@@ -394,6 +394,14 @@ def Echoed(+h: Here, +x: Me.St) -> Data:
 def Before(+h: Here, +u: Mm.Buffers) -> Type:
   N.Means(Here.t(h), Here.a(h)) & Gc.And(N.Within.far(Some{Here.j(h)}, Here.t(h), Here.l(h), Here.w0(h), Here.a(h), u), We.Near(Here.most(h), Here.j(h)))
 
+# from the start of the lane to the buffers u nothing moved that counts, and no buffer got longer or shorter: the lane wrote its clock, its epoch, what it still had to say, and the entries that a stop took. No lane made progress, also not the first one
+def Since(+h: Here, +u: Mm.Buffers) -> Data:
+  Gc.And(Bo.Sizes(Here.bs(h), u), We.Went(Here.t(h), 1n+Here.l(h), We.Seen(Here.two(h), Here.a(h), Here.bs(h)), We.Left(Here.most(h), Here.j(h)), Here.bs(h), We.Seen(Here.two(h), Here.a(h), u), We.Left(Here.most(h), Here.j(h)), u))
+
+# as Before, in the buffers u that the lane has written since
+def Came(+h: Here, +u: Mm.Buffers) -> Type:
+  N.Means(Here.t(h), Here.a(h)) & Gc.And(N.Within.far(Some{Here.j(h)}, Here.t(h), Here.l(h), Here.w0(h), Here.a(h), u), Gc.And(We.Near(Here.most(h), Here.j(h)), Since(h, u)))
+
 # the machine is as it was saved, with all turns to go, and nothing happened yet: Group.start set these variables, and to read the boards leaves them
 def Fresh.code() -> Sh.Code:
   Ma.Let(G.Early.var(), Ma.Join(G.V(G.Me()), G.M(G.K(G.At.ground()))), Ma.End())
@@ -413,7 +421,7 @@ def Fresh(+h: Here, +x: Me.St) -> Data:
 def Decides(+h: Here, +x: Me.St) -> Type:
   Gc.And(Gc.And(Var(x, G.Stage(), 9), Gc.And(Var(x, Ma.Run(), 1), Fresh(h, x))), Gc.And(Known(h, x), Gc.And(Loaded(h, x), Gc.And(Boarded(h, x), Gc.And(Echoed(h, x), Gc.And(N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), G.At.epoch(), Turn.e(Here.t(h))),
     Gc.And(M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), C.St.bs(x)), M.Ready(Here.l(h), Here.two(h), C.St.bs(x))))))))) &
-    Sigma<&2, &1, Me.St, y => {Does(Kept.code(), Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} & Before(h, C.St.bs(y))>
+    Sigma<&2, &1, Me.St, y => {Does(Kept.code(), Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} & Came(h, C.St.bs(y))>
 
 # The laws
 # --------
