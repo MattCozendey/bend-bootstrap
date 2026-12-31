@@ -60,6 +60,14 @@ WHAT FAILED, AND TRICKS
    compile_group.bend in its place judges the lane module with the gate unchanged.
 
 NEWS, newest first (this part rules over the text above)
+2026-12-31, PLAN E IS BUILT as a prototype (the supervisor agreed), Show in Machine/group.bend. Dispatches with 2000 turns, before (328554e) / now, one lane in brackets:
+ keep11 2 lanes 7328 / 2493 (3198), 8 lanes 3037 / 1127.  work8 2 lanes 3930 / 2146 (3828), 8 lanes 513 / 556.  keep13 8 lanes, much memory 12,919 / 9322 (22,572), 6 stops.
+ GATE: the collections pass now (8 and 30). Left: chain on 8 and 32 lanes (960, 961; limits 519, 341): part A. keep13 with 177 pages: 22,573, as no piece of 64 pages fits (limit 7573).
+ Random limits: 289 runs, 0 bad. Way back forced: 7 of 7 right, 6 of them end out of memory without it.
+ NEXT: smaller pieces for little memory (keep13, 177 pages), then A, back to one lane, D. The whole book is NOT judged after 328554e.
+ D, first numbers for count: 1264.2 M steps, 1142.6 M without the words of the first module (Wait.words), today's module 973.1 M, main 1120.3 M. So the words of the first module cost 121.6 M.
+ A TRAP: stat.sh and others that make a file for comparison while others read it said "exit 0" for right results. It is moved into place now.
+
 2026-12-31, the cause of keep11 on 2 lanes (6927 dispatches, one lane 3192): THE COLLECTION BEFORE AN OFFER COSTS MORE THAN THE CALL.
  One lane 6.38 M turns; with 2 lanes lane 0 alone 14.63 M, about 400,000 more for each of its collections (if half of the 43 are its own); a round of the tree is 160,000.
  PLAN E, sent to the supervisor, not built, waits for a yes: show cells where they are. To show, a lane moves Reg.start to its hp; only the first offer after a stop collects (checkpoint).
