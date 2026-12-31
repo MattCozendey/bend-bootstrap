@@ -21,6 +21,13 @@ export const getFront = (file: string, out: string, unchecked = true) => ({
   stdout: "ignore" as const,
 });
 
+// our parser writes the book of only the defs that the main of the file needs. It is for a program that imports laws and not their
+// proofs, so it has no way by `bend -o`
+export const getReached = (file: string, out: string) => {
+  const front = getFront(file, out);
+  return { ...front, env: { ...front.env, REACH: "1" } };
+};
+
 // the command that makes the book of the file, with its defs checked by who makes it
 export const getLowering = (file: string, out: string) => (isBend() ? getBend(file, out) : getFront(file, out, false));
 
