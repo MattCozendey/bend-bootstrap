@@ -767,3 +767,60 @@ def flat.keeps(o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max
       (k, w)
     case Own.lane{_, +ks, _, _, _} Tuple{_, Tuple{_, Tuple{Tuple{_, hi}, _}}}:
       (k, (only.stays(ks, m, n, hi, s), w))
+
+# What an engine says
+# -------------------
+
+def pages.most(g: Hp.Eng, e: En.Engine(g)) -> Sp.Le(Hp.Eng.pages(g), U32.to_nat(Sp.Pages.most())):
+  match g e:
+    case Hp.Eng{+p, +m, _} Tuple{a, b}:
+      K.le.trans(p, m, U32.to_nat(Sp.Pages.most()), a, b)
+
+def max.most(g: Hp.Eng, e: En.Engine(g)) -> Sp.Le(Hp.Eng.max(g), U32.to_nat(Sp.Pages.most())):
+  match g e:
+    case Hp.Eng{_, _, _} Tuple{_, b}:
+      b
+
+def cap(+g: Hp.Eng, e: En.Engine(g)) -> Ft.Cap(Sp.Pages.most(), Top(g)):
+  Ft.cap.of(Sp.Pages.most(), Hp.Eng.pages(g), pages.most(g, e))
+
+# The word of the memory of arrays
+# --------------------------------
+
+def One(+new: Spots(), +old: Spots()) -> Data:
+  Sp.And(Hp.Spots.apart(new, 1n, 1n), Hp.Spots.apart(old, 1n, 1n))
+
+def lane.one(+y: Rt.Layout, +q: R.Places, r: Sp.Regs, +new: Spots(), +old: Spots(), +lo: Sp.Le(4n, Lm.Start(q)), +be: Rv.Before(y, q), f: Lc.Fits(y, q, r, new, old)) -> One(new, old):
+  match r f:
+    case Sp.Regs{+hp, _, +from, +to, +top, _, _, _} Inl{Tuple{_, Tuple{+fn, Tuple{+m, Tuple{fo, _}}}}}:
+      +st = Lm.Start(q)
+      (Hp.apart.below(new, st, hp, fn, 1n, 1n, K.le.trans(2n, 4n, st, {==}, lo)),
+        Wr.old.below(from, to, old, Lm.Old(q), top, fo, 1n, 1n, past.four(st, hp, Lm.Old(q), lo, Wr.fit.le(new, st, hp, fn), K.le.trans(hp, Nat.add(Rt.Layout.spare(y), Lm.Lim(q)), Lm.Old(q), m, be))))
+    case Sp.Regs{+hp, _, +from, +to, _, _, _, _} Inr{Tuple{_, Tuple{+sl, Tuple{_, Tuple{+e, Tuple{fo, _}}}}}}:
+      ((%Equal.sym(Spots(), new, Nil{}, e) : Hp.Spots.apart(_, 1n, 1n); Unit{}),
+        Wr.old.below(from, to, old, Lm.Old(q), hp, fo, 1n, 1n, past.four(Lm.Start(q), Nat.add(Rt.Layout.spare(y), Lm.Lim(q)), Lm.Old(q), lo, sl, be)))
+
+def one(o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +live: Live(o, y, q, max, r, g, new, old)) -> One(new, old):
+  match o live:
+    case Own.all{} +lv:
+      Al.below(y, Top(g), r, new, old, Inl{((Al.grow.of(y, fine), Ce.ended(y, q, max, r, g, new, old, lv)), Wr.live.fit(y, q, max, r, g, new, old, lv))}, 1n, 1n, K.le.trans(2n, 4n, Rt.Layout.start(y), {==}, Ce.start.four(y, fine)))
+    case Own.lane{+p, +ks, +ens, _, _} Tuple{+f, Tuple{Tuple{+ap, _}, _}}:
+      lane.one(y, p, r, new, old, L.fst(Sp.Le(4n, Lm.Start(p)), Sp.And(Rv.Before(y, p), Sp.And(Sh.Cells(ks), Sm.Spots.far(ks, Lm.Start(p), Nat.add(Rt.Layout.spare(y), Lm.Lim(p)), Lm.Old(p), ens))), ap), before.of(y, p, ks, ens, ap), f)
+
+# fewer lists of cells
+def narrow(o: Own, +m: Words(), +new: Spots(), +old: Spots(), +n: Words(), +new2: Spots(), +old2: Spots(), h: Keeps(o, m, new, old, n, new2, old2)) -> Keeps(o, m, new, old, n, new, old):
+  match o h:
+    case Own.all{} Tuple{Tuple{sn, Tuple{so, Tuple{_, Tuple{_, sb}}}}, g}:
+      ((sn, (so, (Kp.more.refl(new), (Kp.more.refl(old), sb)))), g)
+    case Own.lane{_, _, _, _, _} Tuple{Tuple{sn, Tuple{so, Tuple{_, Tuple{_, sb}}}}, g}:
+      ((sn, (so, (Kp.more.refl(new), (Kp.more.refl(old), sb)))), g)
+
+def wide(o: Own, +m: Words(), +new: Spots(), +old: Spots(), +n: Words(), +new2: Spots(), +old2: Spots(), h: Keeps(o, m, new, old, n, new2, old2)) -> Keeps(o, n, new, old, n, new2, old2):
+  match o h:
+    case Own.all{} Tuple{Tuple{_, Tuple{_, Tuple{mn, Tuple{mo, _}}}}, _}:
+      ((Kp.same.refl(new, n), (Kp.same.refl(old, n), (mn, (mo, {==})))), Ah.grows.refl(n))
+    case Own.lane{_, +ks, _, _, _} Tuple{Tuple{_, Tuple{_, Tuple{mn, Tuple{mo, _}}}}, _}:
+      ((Kp.same.refl(new, n), (Kp.same.refl(old, n), (mn, (mo, {==})))), ((Kp.same.refl(ks, n), {==}), Ah.grows.refl(n)))
+
+def leaf.holds(+o: Own, +v: Nt.Wd, +m: Words(), +new: Spots(), +old: Spots(), +p: {Sp.Wd.is_plain(v) == True{} : Bool}) -> Holds(o, Sp.Tree.leaf{v}, m, new, old, v):
+  Inl{leaf.sees(o, v, m, new, old, v, ({==}, p))}
