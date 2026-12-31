@@ -49,6 +49,10 @@ import ../Machine/proofs/tail.bend as Tl
 import ../Machine/proofs/host/live.bend as Lv
 import ../../shared/place.bend as Pl
 import ../../shared/label.bend as Lb
+import ../Link/proofs/session.bend as Ss
+import ../Link/proofs/boot.bend as Bt
+import ../Link/proofs/decode_prog.bend as De
+import ../Shader/proofs/lane.bend as L
 import ../Link/proofs/turn_out.bend as To
 import ./role_read.bend as Rr
 import ./role_step.bend as Rs
@@ -113,3 +117,85 @@ def live.reads(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls
   %Equal.sym(Rs.Res(), x, Sd.Live(words, g, most, db, os, ts, gs), ex) : {Sh.Spirv.read(_, a, n) == Some{out} : Maybe<&2, T.Bytes()>}
   Equal.trans(Maybe<&2, T.Bytes()>, Sh.Spirv.read(Sd.Live(words, g, most, db, os, ts, gs), a, n), Maybe.bind(&2, Mm.Buffer, T.Bytes(), Mm.Buffers.at(Mm.Buffers.settle(db), 1), b => Sh.Spirv.slice(a, n, b)), Some{out}, Ld.reads(words, g, most, db, os, ts, gs, a, n),
     (%same : {Maybe.bind(&2, Mm.Buffer, T.Bytes(), _, b => Sh.Spirv.slice(a, n, b)) == Some{out} : Maybe<&2, T.Bytes()>}; Rr.slice.is(a, n, ws, pg, out, Re.Nums{ps, ls}, m, hw, hc, e1)))
+# A new machine
+# -------------
+
+def Words() -> Nat:
+  List.length(&2, U32, Ma.Machine.words())
+
+def Group(k: Word(16n)) -> U32:
+  U32.inc(U32{Sd2.Word.pad(16n, 16n, k)})
+
+# the machine of the module of c, before its first row
+def New(+due: Bool, +fx: Nat, +fy: Nat, +x: Rs.Res(), +y: St.Cell) -> Data:
+  Sigma<&2, &2, Rp.Source, c => Sigma<&2, &2, List<&2, Nat>, ds => Sigma<&2, &2, T.Bytes(), w => Sigma<&2, &2, Word(64n), m => Sigma<&2, &2, Sr.Grows(), grows => Sigma<&2, &2, List<&2, Sv.Spirv.Round>, ts => Sigma<&2, &2, Word(16n), groups => Sigma<&2, &2, List<&2, Nat>, os => Sigma<&2, &2, List<&2, Bool>, oks =>
+    K.P2({x == Sh.Spirv.Resident.new{w, Sv.Spirv.Driver{m, grows, True{}, ts, groups, os}} : Rs.Res()}, K.P2({y == Rs.Low(c, Nil{}, Rp.Start.regs(~Tune.layout()), Rt.Start.pages(~Tune.layout()), Sv.Spirv.most(m), oks) : St.Cell}, K.P2(Ss.CompiledProg(c, ds, w), Rs.Fits(due, fx, fy, c))))>>>>>>>>>
+
+def opened.of(+ms: List<&2, U32>, +code: List<&2, U32>, +w: T.Bytes(), +i: Nat, +f: Nat, +ok: Bool, +m: Word(64n), +grows: Sr.Grows(), +ts: List<&2, Sv.Spirv.Round>, +groups: Word(16n), +os: List<&2, Nat>, +bs: T.Bytes(),
+  ep: {Maybe.bind(&2, List<&2, U32>, Sv.Spirv.Program, Sv.Spirv.words(w), ws => Sv.Spirv.program(ws)) == Some{Sv.Spirv.Program{[Sv.Spirv.Part{Ck.Tree(List.length(&2, U32, ms)), Ds.Code.of(Ck.Tree(List.length(&2, U32, ms)))}], code}} : Maybe<&2, Sv.Spirv.Program>}) ->
+  {Sh.Spirv.drive(Gs.Slot(i), Sh.Spirv.Window.local{}, f, Sh.Spirv.Resident.new{w, Sv.Spirv.Driver{m, grows, ok, ts, groups, os}}, bs) ==
+    Bool.pick(Sc.Slice(), ok, Sc.Adv(i, f, Lw.Host(List.length(&2, U32, ms), Group(groups), Sv.Spirv.most(m)), Rs.Here(List.length(&2, U32, ms), Group(groups), Sv.Spirv.most(m), Sv.Spirv.first(code), os, ts, grows, bs)), Sc.Ends(Oc.Outcome.refused{})) : Sc.Slice()}:
+  match ok:
+    case True{}:
+      %Equal.sym(Maybe<&2, Sv.Spirv.Program>, Maybe.bind(&2, List<&2, U32>, Sv.Spirv.Program, Sv.Spirv.words(w), ws => Sv.Spirv.program(ws)), Some{Sv.Spirv.Program{[Sv.Spirv.Part{Ck.Tree(List.length(&2, U32, ms)), Ds.Code.of(Ck.Tree(List.length(&2, U32, ms)))}], code}}, ep) :
+        {Sh.Spirv.start(Gs.Slot(i), Sh.Spirv.Window.local{}, _, True{}, f, m, groups, os, ts, grows, bs) == Sc.Adv(i, f, Lw.Host(List.length(&2, U32, ms), Group(groups), Sv.Spirv.most(m)), Rs.Here(List.length(&2, U32, ms), Group(groups), Sv.Spirv.most(m), Sv.Spirv.first(code), os, ts, grows, bs)) : Sc.Slice()}
+      {==}
+    case False{}:
+      %Equal.sym(Maybe<&2, Sv.Spirv.Program>, Maybe.bind(&2, List<&2, U32>, Sv.Spirv.Program, Sv.Spirv.words(w), ws => Sv.Spirv.program(ws)), Some{Sv.Spirv.Program{[Sv.Spirv.Part{Ck.Tree(List.length(&2, U32, ms)), Ds.Code.of(Ck.Tree(List.length(&2, U32, ms)))}], code}}, ep) :
+        {Sh.Spirv.start(Gs.Slot(i), Sh.Spirv.Window.local{}, _, False{}, f, m, groups, os, ts, grows, bs) == Sc.Ends(Oc.Outcome.refused{}) : Sc.Slice()}
+      {==}
+
+# the module decodes to the machine with its code
+def opened(+code: List<&2, U32>, +w: T.Bytes(), +i: Nat, +f: Nat, +ok: Bool, +m: Word(64n), +grows: Sr.Grows(), +ts: List<&2, Sv.Spirv.Round>, +groups: Word(16n), +os: List<&2, Nat>, +bs: T.Bytes(), +ew: {w == Ls.Code.bytes(Ma.Machine.words(), code) : T.Bytes()}, hlim: De.CodeFits(code)) ->
+  {Sh.Spirv.drive(Gs.Slot(i), Sh.Spirv.Window.local{}, f, Sh.Spirv.Resident.new{w, Sv.Spirv.Driver{m, grows, ok, ts, groups, os}}, bs) ==
+    Bool.pick(Sc.Slice(), ok, Sc.Adv(i, f, Lw.Host(Words(), Group(groups), Sv.Spirv.most(m)), Rs.Here(Words(), Group(groups), Sv.Spirv.most(m), Sv.Spirv.first(code), os, ts, grows, bs)), Sc.Ends(Oc.Outcome.refused{})) : Sc.Slice()}:
+  opened.of(Ma.Machine.words(), code, w, i, f, ok, m, grows, ts, groups, os, bs,
+    (%Equal.sym(T.Bytes(), w, Ls.Code.bytes(Ma.Machine.words(), code), ew) : {Maybe.bind(&2, List<&2, U32>, Sv.Spirv.Program, Sv.Spirv.words(_), ws => Sv.Spirv.program(ws)) == Some{Sv.Spirv.Program{[Sv.Spirv.Part{Ck.Tree(Words()), Ds.Code.of(Ck.Tree(Words()))}], code}} : Maybe<&2, Sv.Spirv.Program>}; De.program.machine(code, hlim)))
+
+def time.less(due: Bool, +a: Nat, +b: Nat, +f: Nat, h: L.Le(a, b), g: Rs.Time(due, b, f)) -> Rs.Time(due, a, f):
+  match due:
+    case True{}:
+      K.le.trans(a, b, f, h, g)
+    case False{}:
+      Unit{}
+
+# a host that gives up at once: what it owes for any step of the low language
+def Ended(due: Bool, +s: Sc.Slice()) -> Data:
+  Gs.Pulse.quits(Rs.Res(), due, s)
+
+def ended.same(+due: Bool, +fx: Nat, +fy: Nat, m: Rs.Pulse(), +a: Rs.Res(), +o: Oc.Outcome, h: G.Quits(due, o)) -> Rs.Same(x => y => Rs.Live(due, fx, fy, x, y), due, m, Some{H.Pulse.end{a, o}}):
+  match m:
+    case None{}:
+      Unit{}
+    case Some{H.Pulse.end{_, _}}:
+      Inr{Inr{h}}
+    case Some{H.Pulse.reply{_, _}}:
+      h
+
+def ended.owes(+due: Bool, +fx: Nat, +fy: Nat, +long: Nat, +mo: Nat, +f: Nat, +ts: List<&2, Sv.Spirv.Round>, +bs: T.Bytes(), +y: St.Cell, s: Sc.Slice(), met: Ro.Due.is_met(Ro.Due{due, fx, long, mo}, f, Ro.size(bs)), h: Ended(due, s)) -> Rs.Owes(due, fx, fy, long, mo, bs, y, s):
+  match s:
+    case None{}:
+      Empty.absurd(Rs.Owes(due, fx, fy, long, mo, bs, y, None{}), h)
+    case Some{H.Pulse.reply{+a, +q}}:
+      Empty.absurd(Rs.Owes(due, fx, fy, long, mo, bs, y, Some{H.Pulse.reply{a, q}}), h)
+    case Some{H.Pulse.end{+a, +o}}:
+      (0n, (Rs.Fuel(due, fy, f, ts), (Rs.fuel.met(due, fx, fy, f, ts, long, mo, Ro.size(bs), met), ended.same(due, fx, fy, Pg.drive(Gs.Slot(0n), False{}, Rs.Fuel(due, fy, f, ts), y, bs), a, o, h))))
+
+# the boot found no memory
+def seen.ends(+due: Bool, +i: Nat, +f: Nat, +h: Sv.Spirv.Host, +x: Sv.Spirv.Next, w: Rs.Seen(i, f, h, x, Sc.Ends(Oc.Outcome.out_of_memory{}), due)) -> Ended(due, Sc.Adv(i, f, h, x)):
+  match w:
+    case Inl{+e}:
+      %Equal.sym(Sc.Slice(), Sc.Adv(i, f, h, x), Sc.Ends(Oc.Outcome.out_of_memory{}), e) : Ended(due, _)
+      Inl{{==}}
+    case Inr{(+e, +d)}:
+      %Equal.sym(Sc.Slice(), Sc.Adv(i, f, h, x), Sc.Ends(Oc.Outcome.not_done{}), e) : Ended(due, _)
+      Inr{({==}, d)}
+
+def boot.none(+top: Nat, +linked: List<&2, U32>, +due: Bool, +i: Nat, +f: Nat, +m: Word(64n), +grows: Sr.Grows(), +ts: List<&2, Sv.Spirv.Round>, +groups: Word(16n), +os: List<&2, Nat>, +bs: T.Bytes(), +t: Rs.Time(due, Lw.Bound(Nu.n48(), O.Page.never()), f),
+  h: Bt.BootOom.of(Nu.n48(), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), ts, grows, [bs]), Nil{}, Sv.Spirv.most(m))) -> Ended(due, Sc.Adv(i, f, Lw.Host(Words(), Group(groups), Sv.Spirv.most(m)), Rs.Here(Words(), Group(groups), Sv.Spirv.most(m), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, bs))):
+  (+kb, (+hk, ((+d, (+vs, (+mb, (+b, (+r, (+ek, (+hq, +on))))))), +e))) = h
+  seen.ends(due, i, f, Lw.Host(Words(), Group(groups), Sv.Spirv.most(m)), Rs.Here(Words(), Group(groups), Sv.Spirv.most(m), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, bs),
+    Rs.seen(due, i, f, Words(), Group(groups), Sv.Spirv.most(m), Lw.Bound(1n+d, Lw.Peak(Group(groups), ts)), Rs.Here(Words(), Group(groups), Sv.Spirv.most(m), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, bs), Sc.Ends(Oc.Outcome.out_of_memory{}),
+      time.less(due, Lw.Bound(1n+d, Lw.Peak(Group(groups), ts)), Lw.Bound(Nu.n48(), O.Page.never()), f, Ss.lw.bound.mono(O.Page.never(), {==}, 1n+d, Nu.n48(), Lw.Peak(Group(groups), ts), (%ek : L.Le(_, Nu.n48()); hk)), t),
+      Sd.stops(i, Words(), Group(groups), Sv.Spirv.most(m), De.machine.single.le(), De.groups.pos(groups), d, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, [bs], vs, mb, b, r, hq, on, Oc.Outcome.out_of_memory{},
+        (%ek : {Md.Steps(_, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), ts, grows, [bs]), Sv.Spirv.most(m)) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg}; e))))
