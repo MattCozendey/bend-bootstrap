@@ -10,9 +10,10 @@ import { FRONT, getResult } from "../../../Front/host.ts";
 import { getSources } from "../../../Front/sources.ts";
 import { getLongBook } from "../../../Front/short.ts";
 import { getMachine } from "../../../Compiler/bench/programs.ts";
-import { compile, getMade, getModule, getPieces, getSession, getTurn, type Pieces, type Session } from "../../../Session/host.ts";
+import { compile, getMade, getModule, getSession, getTurn, type Pieces, type Session } from "../../../Session/host.ts";
 import { getArgs, getPosixPath, REPO, run, SEED } from "../../../Shared/shared.ts";
 import { getBookBytes, readBook, type Def, type Term } from "../../../Solver/scripts/protocol.ts";
+import { getPieces } from "../host.ts";
 
 // types
 
@@ -303,11 +304,6 @@ const isBody = ({ at, size, refs }: Selected, source: Buffer, code: Buffer, star
     return source.subarray((at + lo) * 4, (at + hi) * 4).equals(code.subarray((start + lo) * 4, (start + hi) * 4));
   });
 
-const getInitial = (): Pieces => {
-  const rows = getPieces();
-  return new Map(["M", "H", "F"].map((kind) => [kind, rows.get(kind)!]));
-};
-
 const getEdit = (session: Session, before: Pieces, commands: readonly Bytes[], label: string) => {
   const start = performance.now();
   commands.forEach((q) => {
@@ -326,7 +322,7 @@ const getSequence = (
   forced: boolean, round: number,
 ): Sequence => {
   const session = getSession(server);
-  const initial = getInitial();
+  const initial = getPieces();
   type State = {
     readonly pieces: Pieces;
     readonly runs: readonly Run[];
@@ -479,7 +475,7 @@ const results = cases.map(([count, callers]) => {
     const edit = Buffer.concat([Buffer.from("U"), getBytes([after!.def])]);
     const getSmall = (server: WebAssembly.Module) => {
       const session = getSession(server);
-      const first = getEdit(session, getInitial(), [open], "small load");
+      const first = getEdit(session, getPieces(), [open], "small load");
       const { module, editMs, joinMs, bytes, made } = getEdit(session, first.pieces, [edit], "small edit");
       return { module, editMs, joinMs, bytes, made };
     };
