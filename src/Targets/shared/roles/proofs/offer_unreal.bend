@@ -1,10 +1,10 @@
-# A frame with a cut whose offer is not real
-# ==========================================
+# A frame with a cut whose offer no place needs
+# =============================================
 #
 # COUNTEREXAMPLE to "a frame with a cut has an offer". The program q is well formed and never wrong. It pushes the frame F with a label as its
 # value, and then it calls L, which never ends. The code of F takes the label for a pair, and only then it pushes G and calls H. So F has a cut
-# (Cut.site is right), but the run beside gets stuck before the push: Place.offer is none for all k, and no offer of q is real. A main offers a
-# call each time that it pushes a frame with a cut, so here it would offer one that Pair/role.bend does not allow.
+# (Cut.site is right), but the run beside gets stuck before the push: Place.offer is none for all k, and no place of q needs an offer. A main offers a
+# call each time that it pushes a frame with a cut, so also here. For such a call Pair/role.bend has Offer.is_stuck.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -165,7 +165,7 @@ def no.offer(m: MP(), +k: Nat, +t: Pa.Offer, h: Is.p(m), e: {Maybe.bind(&2, Pa.P
       K.none.some(Pa.Offer, Empty, t, (%offer.none(k) : {_ == Some{t} : Maybe<&2, Pa.Offer>}; (%h : {Pa.Place.offer(k, bs(), _) == Some{t} : Maybe<&2, Pa.Offer>}; e)))
 
 # FACT: no offer is real in any run of q
-def unreal(+p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +o: Pa.Offer, r: Ro.Offer.is_real(Ro.Run{q(), p, i, rs}, o)) -> Empty:
+def unreal(+p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +o: Pa.Offer, r: Ro.Offer.is_needed(Ro.Run{q(), p, i, rs}, o)) -> Empty:
   (+path, (+k, (+t, (a, _)))) = r
   (_, (_, e)) = a
   no.offer(Pa.Path.fork(bs(), path, i, rs), k, t, path.p(path, i, rs), e)
