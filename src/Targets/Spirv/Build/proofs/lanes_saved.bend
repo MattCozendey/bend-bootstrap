@@ -8,8 +8,8 @@
 #   the variables of the lane after the turn, and that it can save them
 # The rest of the state is the work of this lemma: all other clauses speak of words that are the same.
 #
-# It speaks only of names of ./lanes_now.bend. On the text of 3fad10b31 it asks too much of the other lanes: N.Lane.goes of another lane has its whole memory in it (S.View.same), and so has N.Halts.at of the first lane, which began a stop in this dispatch while the others go on (N.Mid.off). It is meant for the text with
-# handover/lane-sees.patch of wip/simflow, where a lane speaks only of what it sees, and for the same change in N.Halts.at, which that patch does not have.
+# The state says of each lane only what it sees (Se.Lane.held in N.Lane.goes): held.keeps of ./lanes_sees.bend is the half on the other lanes. OPEN in the text: N.Halts.at still has the whole memory in it (S.View.same), and
+# in N.Mid.off the first lane is in a stop while the others write their cells. Until that clause says less, this law cannot be proven for a lane other than the first one in that state.
 
 import Base
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
