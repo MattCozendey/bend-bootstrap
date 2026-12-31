@@ -1,0 +1,245 @@
+Track simflow: the source program and the program of a role make the same run, in Flow. TASKS, in this order:
+  1 (write its statement first and send it to me), then 4, then 2.
+  For 1 read: a_joined_turn_goes_the_same (join_spec), Entry, R and Seg of join_run, value_joined.bend, unjoined.bend. Main.runs of state.bend says what the simulation needs from it: Run.at with Now.on(n, Rows.real(rs)) after each block.
+COMMON
+  Files of your own in src/Targets/shared/roles/proofs (or where the text says). Do not change files that others own: state.bend (wip/sim), talk_held.bend and talk_slots.bend (wip/roles), block_* and call_* (wip/rolecall), collect_* (wip/codec).
+  If a statement below or a def of state.bend is false or not what you can prove, send me the case at once and go on with the next one: then the text changes, not the truth. If the executed code is wrong, that is the most important report.
+  handover/tools/ask2.sh NAME judges the small book of one file in about a minute. The whole book decides; do it when a task is done, with your files imported in src/main.bend.
+  state.bend at this commit is through preflight; its check by the solver was still running when this was written.
+
+STATE OF 1, 4, 2 (all in src/Targets/shared/roles/proofs; the small books of handover/tools/ask2.sh have no refused def)
+  1 joined_call.bend   the_program_comes_to_the_call: New comes from the call c, in any i steps, to an end u of a block that calls d
+                       -> the raw blocks are wrong from c, or J.To: they come to an end of a block that calls d, and then to Call.step(Raw, d).
+  4 role_call.bend     a_block_goes_the_same: the same for a main at Now n with the rows rs. The new rows are Rows.push(js, rs0), js the pushed frames.
+                       the_source_does_it_too: for any two lists of frames below, both empty or none (for a helper).
+                       block.above makes the premise Above from the Path of law block.
+  2 push_place.bend    a_frame_is_a_place, a_frame_of_a_call_is_a_place; run.to: Run.at holds again after each block.
+    cut_place.bend     a_cut_is_a_place: the same with Cuts.has in place of "the frame is of a def". It is the second part of Held.fine.
+  How: Seg of Select/proofs/join_run.bend and Recode/proofs/run.bend has one more part, Meet of Select/proofs/join_tail.bend. This is proven code: it needs the review sweep.
+  STILL OWED for these laws, not proven:
+    Has(New(q), Fix.bs(x)) of role_call.bend: role_has.bend proves it (a_role_has_the_blocks) for a role with the start st and stubs, and the homes ps and more.
+      That Fix.bs(x) of a real role has this form is part of lemma 5.
+  AFTER 1, 4, 2
+    law round (Select/proofs/sim_round.bend) is stronger: Round.next also says Ends.in(s, d), Round.pass also Goes.over(c, d). The old and the new text are in the message of 3042a36.
+      Tail.call(s) == Some{d} alone is false in Round.next: a pair whose first part is Data goes to Rt.eval. That is the second case of Ends.in.
+    next_call.bend     the_next_call: which call follows, in any blocks.
+    source_call.bend   the_source_follows: a role goes from the call c on fs to d; then the source goes from c on gs to d, or it is wrong, or it gets stuck. For blocks, eval, apply and call.
+    any/sim_round and 10 more: the copies of the runtime calls for any list of functions. handover/tools/any/gen_any.py makes them again.
+    role_round.bend    call.next, apply.next, eval.next: law round for a role, with the source beside it.
+    hook_source.bend   the_answer_follows: a value comes to a frame with an offer, whose answer is y. The frame gets stuck and its cut too, or both go on from the frame that it pushed.
+      right.of: from Run.at and Fs.Safe, the run is never wrong from there on.
+    stick_same.bend, cut_stuck.bend   Step.sticks: with all values, and for the cut.
+    helper_ends.bend, helper_answer.bend   answer: a helper that gives v to its hook for an offer of the run itself: the call of this offer gives v in the source program. It asks for Ck.Apart(q).
+    answer_law.bend    Answer.law of steps.bend, in its own text.
+  WORK.BLOCK.LAW AND STUCK.LAW of steps.bend, the present task
+    job_next.bend      the side of Flow: Jobs.at at the next call (goes, same), and Works.wrong of a wrong run.
+    frames_over.bend   Call.over of the next call (next, same). It asks for Ready(bs): the hook is there, and Blocks.free(bs): no code pushes a frame of the hook.
+      OPEN: Blocks.free for the program of a book, and through Select's join and the cuts. Fs.Prog.is_ok does not say it.
+    WAITS for any/ with Since (the author of state.bend): the heap at the next call. Do not edit any/ and role_round.bend until it is there.
+  FOR THE REVIEW SWEEP, proven code that changed: Select/proofs join_run, join_turn, join_last, join_ins, join_next, join_block, join_spec1, join_after, sim_round, sim_rkit, sim_rstart, sim_rapply,
+    sim_rapply2, sim_rcall, sim_reval, sim_rsplit, run_goes, run_says; Recode/proofs run, turn, last, ins, near, write.
+  JUDGED: the whole book at 82eb2100, 115,308 of 115,308 defs. Later commits: small books, see their messages.
+
+THE OPEN LEMMAS OF THE SIMULATION (P3, P4, P5 of the law Role.is_right in src/Targets/Pair/role.bend). Sizes are guesses, in lines.
+The relation of states is Bend text: src/Targets/shared/roles/proofs/state.bend (Main.runs, Work.runs, Main.rests, Work.rests, Main.state, Work.state; Cell, Cell.drive, Cell.read).
+The slots: talk_held.bend (Main.has, Worker.has), with the lemmas of talk_slots.bend.
+Rule for each lemma on code: say how many steps it takes, or a bound from the row, the slots and the memory. P5 (a role goes on) needs it.
+
+FLOW ONLY
+ 1 joined block = source program, at each call: from Call.step(New q, c), one block comes to the call d => the raw blocks come from Call.step(Raw q, c) to Call.step(Raw q, d) in some number of steps.
+   The join laws of today compare only the ends of a turn. Also for the push of a site inside the block. ~1000. Needs none.
+ 2 a frame F that the raw run of a turn pushes at step i: Path.fork(blocks q, that path, i, rs) == Some{Place{F, [0n]}}. ~300. Needs none.
+ 3 a cut of F (Cut.site, mask) and Code.cut == Some => Place.offer(k, blocks q, Place{F, [0n]}) == Some{real}, and the row that main sends is Offer.same as it. ~500. Needs none.
+ 4 the frames of Rows.role(b, rs) and Rows.real(rs) differ only by joins: a block that does not return to them runs the same on both. ~300. Needs none.
+ 5 Role{x, gs, b, s, cs, q} of Prog.main and Prog.worker: Fix.fine with cuts, hook and the five stubs, Hv.Fine(gs), and the stubs change no run. ~700. Needs valid_* (done).
+ 6 trees: Levels.same gives one tree; on terms Tree.of is one to one; a word holds only one tree. ~400. Needs none.
+ 7 Turns.at to the end => some ns: Session.gives(p, i, rs, ns) == Some{halt{asked, out}}; and back for P5, with one fuel for all turns. ~400. Needs the Build laws.
+NATIVE
+ 8 a) goes.map: a simulation between two machines X carries Role.goes over (~150). b) WASM: the thread model (src/Targets/Wasm) = Cell.drive (~500). c) SPIR-V (~800). Needs only state.bend.
+ 9 collections of both roles keep Call.at, Reg.next and the slots; main gets its mark again; the helper goes on or makes the cell Stop.tree. The session codec, with collect_*.bend.
+10 blocks of a main up to a site, second codes too (Site.ins). ~700. The author of state.bend (branch wip/sim).
+11 blocks of a helper, from any/sim_block. ~200. The author of state.bend.
+12 row of a main: Fun.commands and Fun.input, from Main.rests to just before Fun.act, with Main.has of the new talk and Low.Word = the list of bytes. ~600. The author of talk_held.bend (wip/roles).
+13 Fun.act, resume, settle, answer, join: from there to the next call of the program, or the wait message. ~600. Needs 12 only as a statement.
+14 Fun.offer, Fun.levels: the session rolemsg. Goes on with A, or Main.rests with Rest.offered.
+15 Rt.turn, Fun.output, Rt.done in the list of a main. ~400.
+16 row of a helper: commands, submit, cancel, Ins.go. ~500. wip/roles and wip/rolecall.
+17 Fun.next, Ins.start, Fun.reply, Fun.resume: from Work.rests to the first block, and from the hook to the next call. ~400. (Fun.next up to the jump of Ins.start is at wip/rolecall.)
+18 Fun.finish, Fun.pack: the session rolemsg. Work.rests after it.
+MAIN LINE, the author of state.bend
+19 one step of each role is Pulse.is_right, then P3 and P4 by induction, P5 with a count of steps, then Role.is_right for main and worker on both targets.
+
+===== NOTES OF THE AUTHOR OF THE SIMULATION (older than state.bend) =====
+STATE-SIM  proofs S3, S4, S5 of the roles (P3, P4, P5). Branch wip/sim, worktree wt/sim. Written 2026-12-31. Statements are in Bend words, short.
+
+0. RESULT OF THE DESIGN
+ The cut of a frame function moves from the Native code to the Flow code. Then a role is the ordinary compiler run on a program q' that is q with one more home:
+   q' = q + Part{Cut.home, one new block for each frame F that can wait}.   Cut.home is a name that no home of q has (test; else no role program).
+   helper: F' = the straight code of F up to its first push{g, as, d}, then d.             Way.fun{False}, n values, the levels of F stay.
+   main:   F" = the same straight code, then push{g, as, app(answer)}.                      Way.frame, n values, reads the words of the frame cell of F.
+ F' as a value is fun{F', captured}. So the call of a helper is LITERALLY a turn of q': Fs.Turn.start(Some{fun{F', vs}}, []), with the static bottom frame.
+ answer is a function of the role (f, x, k): it takes the value of the last offer from its slot and gives it to k. No new level, no shift of locals.
+ GONE: Exp.shift, Ins.shift, Cut.ins, Fun.cut, End.frame/value on Native, the reply frame in the nursery, "part before the push of g by name".
+ NEW: ordinary laws hold for q' as they are: a_joined_turn_goes_the_same, block (sim_spec), validity of all functions of the homes, among them F' and F".
+
+ WHY the old cut had to go: it took the first push of g in the JOINED code of F, by the NAME g, but the law (Offer.gives, Place.offer) speaks of the RAW code. After joining,
+ the push that the law means can be gone (B and g in place), and the first push of the name g can be a later one. Then the helper gives the value of another call.
+
+ WHICH FRAMES CAN WAIT (Cut.site): straight code (no branch) to the first push{g, as, d}, where d reads no hole 0, makes a call, and has no further push with a call after it.
+   The last condition is new. Without it a real offer of the same frame with MORE holes (a place Path.next) can mean a later push: the row is right, and the helper would run the
+   wrong B. With it each offer of F that the law calls real is at this push.
+ MASK: the bit i is set when the site is no site with the holes [i, 0]. It is the same test as Place.needs, so the holes of an offer are EQUAL to Offer.holes (is_like asks for equal).
+
+1. CHANGES AFTER THE DESIGN (commits ec19123d and 9966f4d0)
+ HOOK  q' has a second new home "hook" (Side.value, no name) with one block Block{Hook.fn, frame or fun False, 1 value, stuck}. A role puts its own function there (main: Fun.answer f x k;
+    helper: Fun.reply v k). So Flow is right up to the hook, and what comes after it is said of the role. Read "answer" and "the static bottom frame" of section 0 as this hook.
+    Names: cuts = (Side.call, no name), hook = (Side.value, no name): they differ in the side. Parts.are_apart asks that no part has either, else the role program is None.
+    Lemmas cut_names.homes.apart, parts.apart.
+ GIVES (was M1)  Offer.gives promises for frames f fs with Beside.is_safe: exs u: Level.is_like(v, u) & Beside.gives(b, u). No premise in the final law.
+ Four checks of the new text:
+  1 is_safe from Fs.Safe: for the frames of r (g of r, then js and fs). b and r have one run up to the holes (Beside.is_one), so b wrong gives r wrong. Lemma value_safe.call.safe.
+  2 control: lost.book, y accepted and y+1 refused; is_like accepts v and [v], nothing deeper.
+  3 chain: b is found with the offer's own holes gaps(t), 0 is always in them, and the lemmas say nothing of the kind of place. So Path.next needs no case. main offers only Path.turn places.
+  4 main reads a slot only in the hook, after A came back to the join frame. Collections only move the word; no offer, child or output takes a slot value before that. A helper makes no offers.
+ M2 the codec laws, as parameters: a word that the reader gives holds the value that Blocks.add gives; what the writer writes is read as the value that the word holds.
+
+2. INVARIANT, one for both roles. Three levels, each with its own small relation:
+   raw Flow of q  --join (Entry/R of join_run)-->  joined Flow of q'  --sim (Here.holds, Call.trees)-->  Native role
+ State of a role between two calls of functions:  At(x, h, c): the word list of the call c in the heap h (Is.call of sim_spec), with c a Ss.Call of New(q').
+ Between two steps:                               the same call c, kept in a cell of Reg.next (its words), or none.
+ Roots: words of c, Reg.next, slots. `Kept(h, zs, ws)`: the word i of the slots holds the tree i of zs. A tree is Tree.of(v) for ANY v, so a new readable tag changes nothing here.
+
+ HELPER  Work(t, v...) for the running ticket and each ticket of the queue: a tree z with
+     for each real place t of the program with is_like(o, t):  the turn Goes(m, New q', Some{fun{F', values t}}, []) is at the call c for some m.
+   "for each": values that differ only as [v] and v have one tree (Level.is_like), so one Native run stands for all of them.
+ MAIN    frames of c = frames of the run without helpers, with a join mark over each frame that waits:  Frame{join, [F"]} :: Frame{F, vs} :: fs. This IS a Flow frame list, with the
+   cells that the code makes ([hdr, frame below, code of F"]). Erased(c) = c without the marks. Trace(c): some n: run(n, Raw q, turn) is at Erased(c), by R of join_run.
+   Slot of the ticket j (from the bottom) belongs to the mark j: open, local, or value y with Offer.gives(o_j, y) or a word that is not readable (then the role ends with status 2).
+
+3. REUSED
+   join_spec.a_joined_turn_goes_the_same, join_run.Entry/R/Seg    raw and joined, for turns and for a state at the start of a block
+   calls.a_fork_needs_both_calls, partner.an_offer_is_enough       the call beside with holes, and the owner goes on with its value
+   sim_spec.block, sim_block.plain.body/fast.body                  a block in Native, from its entry with room
+   sim_heap, gc_* , arr_hold                                       the heap; lanes_path (a hop is the same on all frames)
+ NO CHANGE in proven files. The proofs of a block (closure of sim_block.plain.body and fast.body) speak of the list Fix.fs(x). Only 376 defs (3377 lines, 33 files) depend on it.
+   N1 a script makes a copy of these defs with any list gs that has the functions of the runtime. N2 closed.helper: such a function runs the same in gs and in Fix.fs(x), so the laws on it move over.
+   N3 helper: its blocks are plain functions of Select, so the copy says it with gs = the list of the role. N4 main: the code up to the last jump, then Fun.site.
+
+4. LEMMAS, in this order. files in src/Targets/shared/roles/proofs
+ cut_spec.bend (statements)
+ A more.blocks    find(Raw q', f) == find(Raw q, f), or f is a new block; is_ok(q) -> is_ok(q')
+ B run.more       run(n, Raw q, s) == run(n, Raw q', s), or some m: run(m, Raw q, s) == wrong
+ C cut.found      Code.cut(c, n, hs0, e) == Some{c'}, holes hs with all of hs0, Beside.find(k, bs, St(c, e, []), hs) == Some{b}:
+                  b is at the cut, js = [], and St(c', e, fs) comes to St(d, values b, fs) (helper) or to St(app answer, values b, g::fs) (main)
+ D frames.more    run(n, bs, St(c, e, [])) == done{v}  ->  for all f fs some m: run(m, bs, St(c, e, f::fs)) == ret(bs, v, f::fs)
+ E P4 a, Flow     fine(q), t real, Goes(n, Raw q', Some{fun{F', values t}}, []) == done{v}  ->  exs b: Offer.beside(k, Raw q, t) == Some{b} & Beside.gives(Raw q, b, v)
+ F P4 a, joined   the same with New(q') for Raw q'  (E + a_joined_turn_goes_the_same)
+ G mask           the static mask is Offer.holes; an offer of main at a site of its trace is Offer.is_real   (P3 b)
+ H P3 a, Flow     x comes back to F{vs}, y with Offer.gives: the run without helpers is wrong, or comes to ret(y, g::fs), where F" comes too (E's twin, from Beside.is_needed)
+ I trees          Tree.of is one to one on terms, so the value of the word is the v of E
+ J role functions one lemma for each function: commands, submit, cancel, next, reply, finish, pack; act, settle, answer, join, resume, offer, output
+ K steps          Pulse.is_right for one step, then Role.goes by induction on the driver's rows
+ L ends d e f, P5 fuel: main at most 2 * offers + asks + 1 steps; helper: a step ends after 64 answers or 4 collections with no answer
+
+5. STATE (files in proofs/; check one with a copy of the tree without the laws that nothing in its book proves)
+ proven, N of N    cut_quiet 19171, cut_found 19248 (C), value_flow 19820, value_safe 27758, value_show 19842, value_helper + value_main 28018 (E and H, Flow), unjoined 37490, value_joined 38291 (base of F), closed 2774 (N2),
+                   more_run (B), cut_names. Top files: value_main, value_show, value_joined, unjoined, cut_names, closed.
+ changed 833fd227  the home of the cuts is NOT joined by Select (a cut calls nothing of its own home). The modules are the same byte for byte (WASM). valid_hook must read Sl.Home.blocks(cuts) without join; use unjoined.ok.
+ F, how            the end of a run is compared (Ended), no states. Helper: the hook is replaced by the block that gives its value (value_show). Main: value_joined.same.ret on both sides of the hook.
+ NOT proven        F for the program of a role, G, I, J, K, L, P5. The part of point 4 that says which Native functions read a slot. No SPIR-V run of the new cut.
+ next              N1, N3 (functions of the helper), G, I
+
+6. WBOOK (trial program) .cache/merge/out/wbook.bend of wt/sim; it runs here at 8ddea589. The input is ONE byte (0 ordinary, 1 main, 3 helper, 2 names), then the book in data form. An empty output means None (Prog.main) or a link error.
+ Build: UNCHECKED=1 REACH=1 bun tools/compile.ts scratch/wbook.bend made/wbook.book, then runModule("bin/seed.wasm", book, wasm). The books of work and keep are made by the same tools/compile.ts. No page limit is set. The cause of "no_result" elsewhere is not known to me.
+
+WORK.BLOCK.LAW AND STUCK.LAW (done, 505e4974): both in the text of a8c8f1ab, with ~(r => Steps(r, 3n)), instances wasm and spirv
+  work_block.bend block.law, work_stuck.bend stuck.law. Small books 16370 and 16124, no refused def. The chain: enter, turn, and again while the rank goes down.
+  Below them, each with no refused def in its small book:
+  free_flow.bend run: from Run.good alone, the blocks of a helper push no hook and have it (Ready of frames_over.bend), for both targets.
+  run_keeps.bend what a helper keeps from h0 to h; work_round.bend and work_turn.bend from the end of a call to an end of Work.next or a call of a lower rank;
+  work_block_room.bend no room at c; work_enter.bend a call runs its code with the room; work_step.bend one call in both forms; work_bodies.bend the bodies of any/.
+  helper_known.bend known and enters, from Work.is_of alone; work_found.bend eval, apply and call in the helper; work_place.bend Covers from Role.asks.
+  A call can pass to the hook without a step of Flow. Near is not less then: replied of work_any.bend (Reply.law) starts at the same Near.
+TOOLS
+  handover/tools/roles.sh: one book of all roles files of src/main.bend, 3 minutes. src/main.bend itself is out of the memory of the front end since 505e4974.
+  handover/tools/shake.ts orders the files of proofs by the defs that use a law. One cycle is left (gc_keep and gc_write), and it does no harm.
+
+MAIN.OFFERS (done, bcc98a06b): main_offers.bend `offers` (wasm: `wasm.offers`), small book 4943 of 4943
+  From Nc.Runs at h0, Nc.From (the call block{f,w,vs,Nil} over the rows rs0), Path, Tail.call(s) == Some{d}, Fuel(n, 1n, m), Facts (tight, all, is_good, Since) and
+  Offered of any/site.bend for d  ->  Main.offers(names, r, run, t, Runs.far(p, n0, rs), 1n, n, e).
+  Known: Je.Ok, Has, Fits, the names (names == Names.of(ns, fb) AND Cuts.named(cuts, ns, fb)), Mid. Also needed: Nh.All (from Turns.live(~limits, False)) and Right of the source.
+  Ms.Main.built without Cuts.named is too weak: with us = Nil no name has a function, and Offer.at asks one. The track built changes it.
+  Below: offer_held.bend (Cuts.at, Held.fine), stick_or.bend (code with a cut comes to its push, or sticks, or is wrong), rows_wrong.bend (role wrong, then the source too).
+MAIN.GOES (done): main_next_call.bend `goes`, main_passes.bend `passes`, source_call.bend `Passes`. The track workroom uses them in main_block.bend.
+MAIN.BLOCK.LAW (done by the track workroom, ecd177ac7, merged here): main_block_done.bend wasm and spirv, no premise. Judged again on this tree: small book 39741 of 39741.
+  main_block.bend uses main_offers.bend of this track. src/main.bend is the version of workroom: it loads main_block_done.bend, and that one reaches the files above.
+  The joint book (roles.sh) does not pass the front end: turns_law.bend asks there first for prog.complete with the numbers of a target, and the chain of templates is 65 long
+  (the limit is 64). src/main.bend is not hit: Targets/Wasm/proof.bend and Targets/Spirv/proof.bend come first and ask from a lower depth. workroom: ecd177ac7 whole passed the front end.
+
+LANES, PIECE D (done, small book 3337 of 3337): src/Targets/Spirv/Build/proofs/lanes_joined.bend, each fact with an instance for SPIR-V
+  ret, call, at      no run of the blocks of p is wrong from a value that comes to frames, a call, one step  ->  no run after Select's join is
+  live.ret/call/at   the same for Live(k, ..): also each frame that waits at a call has a value with which it goes on so, k times
+  offer              for one value x of its frame no run is wrong before the join  ->  the call beside of the offer is not wrong on all frames after it
+  offer.takes        the frame of the call beside takes a value after the join
+  Live speaks of frames at a call d (Tail.call(u) == Some{d}), not at each state: inside a block the join pushes at other places.
+  OPEN, track lanesmajor: Live of the blocks of p from K, and that a frame that waits is at such a call.
+  Live is the text of lanes_live.bend (track lanesmajor) now, and its live.right gives Right. lanes_joined.bend: 3384 of 3384.
+
+LANES, RUNS.PAST (done, small book 1405 of 1405): src/Targets/Spirv/Build/proofs/lanes_past.bend
+  at       the watched words of N.Task.words, for a call that does not enter the frame of the own work
+  stays    the last watched word is not the word of the frames of the call  ->  Runs.past(bs, own, c, es, [])
+  forgets  the last watched frame is a noted one, and the lane forgets it   ->  Runs.past(bs, own, c, es, [])
+  pops     it is that of the entry e, and the lane forgets e                ->  Runs.past(bs, own, c, es, [e])
+  low.apart  the lane compares low halves; when they differ, the words do
+  PREMISE that the state does not give: Up(xs, deep of es), a noted frame is above the last entry and above the notes before it. N.Noted.fine says only that it is a frame of the call.
+  Without it the statement is false: Low.call and low.past at the end of the file. Forks.at of lanes_block.bend has the same order (its number k), so Noted.fine can have it too.
+  frees      a call that gives no value to a frame, and goes on: Runs.past(bs, own, c, es, []), or its step gives a value to its frames, and this is Jump.values
+  back.stays KL is not Watch (Back.past of lanes_jumps.bend, proven): each entry stays. From J.Last, Lw.Words, the watched words, and Up
+  back.pops  the lane forgets its last note or entry (Popped of lanes_jumps.bend): es = as ++ more, and Runs.past(bs, own, c, as, more)
+  jump       all in one, for link3: N.Task.words at the call c and Did (what the code did: no Back, another frame, or Popped) give one J.Jump k with J.Jump.task(k) the task, Which (runs with the
+             entries as, or values) and Asks(k). asks.all takes Asks to J.Jump.asks for any other tasks and values
+  OPEN: the code of Back does Popped (Back.pops.law) and Back.enters.law, track simspirv. The place in the join of Lane.law, track link3.
+  A stuck call: Fr.Far keeps it out. A helper at the first call of its work: that is Jump.enters.
+  THE ORDER Up ON REAL RUNS: handover/trials/lanes of the commit 5024f59a (from wip/trials 81bda305, with one more clause in look.rs). After each dispatch, for each lane that runs and is not in the runtime,
+  the walk down from each watched frame comes to the one before it. work_even, work8, work_chain, work_four, keep, keep11 at 300:8 and at 300:8,500:2: 88463 notes and 68669 entries, none wrong,
+  each output right. With the frames exchanged the clause is false each time, so the reader sees it.
+
+LANES, BACK, NOTE, PUSHED (done). Statements: lanes_jumps.bend. The base is 2b7d948f6 of wip/lanesbase
+  Back.enters  lanes_back.bend back.enters.law 1095 of 1095        Back.pops  lanes_popped.bend back.pops.law 2302 of 2302
+  Note         lanes_noted.bend note.law 2131 of 2131              Pushed     lanes_pushed.bend pushed.law 2158 of 2158
+  Pushed.still, Under, Back.past, Back.finish hold as before (lanes_note 974, lanes_jumps_proof 1093)
+  REAL STATES  lanes_note_real.bend 1365 of 1365: all premises of Note, Pushed and Back.pops in a state that there is, each with its computed run
+  TEXTS CHANGED, each was false or empty before:
+    Tracks     it said that Fc is the number of ALL offers. The state (N.Entries.count) has the number of those before the first open one. In real runs they differ in most states
+               (11791 of 15148 in work8 500:8), so no law with Tracks said anything there. Now: a number k with Split (es == ds ++ os, no open one in ds, os waits, k = own + |ds|), Fc = k,
+               and Ripe counts all (Ripe.is, as the word 45 of the state). Last has this k. A proof opens one pair more: (k, (vars, (last, ..)))
+    Note, Pushed, Back.pops   Top writes a second word too, how many words a collection may keep (Top.words); Room.now of the state holds before and after
+    Back.pops  premises: Frame.word (with no entry Watch is 4294967295, and l could be it), the bank 0 or 1, Kept (each record is a note of 6 words that the buffer reaches)
+  OPEN         Beside.gets and Beside.alone have the same faults in their texts; track packet writes them. Enter.top has them too (lanes_enter.bend); track workroom
+  REAL RUNS    handover/pops-clauses.rs, clauses for the reader of wip/trials: none is false in 7 runs, each output right
+  FILES  lanes_top.bend the run of Top; lanes_topped.bend its memory; lanes_atop.bend `top` and `tops.of`: the task of a lane after Top, from ANY change of its entries;
+         lanes_pop.bend the run of Pop and Drop; lanes_told.bend the memory after Drop; lanes_note_law.bend only places and lists now
+  lanes_past.bend 1415 of 1415: jump takes N.Noted.fine of the state, no premise Up. lanes_joined 3387 of 3387
+  MEASURED (base 4f8f42c5)  the new Tracks as clauses of the reader (handover/pops-clauses.rs): none false in 12 runs, also with 7 to 60 turns for each dispatch; each output right. The old text is false in
+               99300 states of work8 60:8 and in 11791 of 15148 of work8 500:8. In the modes none and asked, where the first lane is alone, it was read too: none false.
+               The reader sees words between two dispatches. Watch, Phase and On are no words, so Last is not measured: it is what Top is proven to do.
+
+TURN.LAW for notes, pushes, pops, skips and joins (lanes_lane.bend, text of simrow d42c1d5b)
+  DONE    lanes_kinds.bend, 1105 of 1105: from Deed.of(n, x) == q, what each test said: is.pushes, is.notes, is.pops, is.skips, is.joins (which instruction, no Due, Soon, Learn or late value, a frame, Join, Watch, Phase)
+  DONE    lanes_joins.bend joins, 1515 of 1515, and lanes_pops.bend pops, 2592 of 2592: from the marked return on, all of Jumps (and Top.late). Before is Back (Jo.before), Back, the operation, Top.
+          They give the run, the words that are written, the variables that are set, and Tracks for the task with the entries as they are then
+          Jo.tracks: Tracks whatever other variables are set. lanes_popped.bend 2312 of 2312 is changed: Held says that other variables may change between Back and Top (P.Idle); Back.pops.law is as it was
+  PREMISES, to be given from the turn: Jo.Returns (the words of the instruction, no late value, no Learn, a frame), Jo.Moves (the run of goto_one from there, Goes 1, no Due, no Soon: is.joins and is.pops of
+          lanes_kinds have the last ones as answers), in lanes_pops Goes too (goto_one sets only Goto.vars and writes no buffer)
+  DONE    lanes_goes.bend goes, 705 of 705: the run of goto_one, which gives Goes (and Moves, its second part) but for `no lane is to stop or to show`
+  NEXT    skips (Back forgets the entry because Join is on, and may look at the frame again), then notes and pushes from note.law and pushed.law with the same steps; then G.Group.turn as in lanes_turn_marked of simsteps
+  NEEDS   from simwasm: a walk gets one turn longer, and one turn of the walk is one of the lane on what it sees (lanes_walk_more, lanes_own_view, lanes_own_notes on wip/simwasm)
+          from nobody yet: the clauses of the OTHER lanes stay when this lane writes in its cells. N.Lane.goes of each lane names the whole memory (S.View.same), so its walk must be run on the changed memory. Each
+          Turn.law whose turn writes a cell needs it
+  KEPT, a premise of Back.pops: lanes_kept.bend kept, 646 of 646, gives it from S.Records.at and N.Cells.real of the state, for what the lane sees and its number of pages. No clause of the state is missing for it.
+  DECIDED, and written: the narrow text of N.Lane.goes, N.Lane.leaves and N.Root.parks. lanes_sees.bend has the text and its laws (827 defs with what follows it), and it is in the state since a41d38b76 of wip/lanescells. A lane holds m and ks, the memory and the shown cells of the time of its call. They are tied to now at the bottom frame, ks and its own spans;
+          for the first lane also at all from its old space on. LAW held.keeps: what others write, show or give back changes nothing. spots.wrote: one write in a place of others.
+          Cells.told, once in Others.now and Root.back: the buffer has the words of the memory of the state at the bottom frame, the shown cells and the notes. For who takes a value or a task
+          Root.parks said nothing of the code and the arrays (buffers 3 and 2): now they are those of the lane that parked
+          REAL STATE  lanes_real_offer.bend. REAL RUNS  handover/sees-clauses.rs: none false in 12 runs. A lane with a memory was away 3531 times, and found its places as before
+          Not the form "all but the places of others": it is false when a lane gives a place back
