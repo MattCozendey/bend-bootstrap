@@ -40,12 +40,12 @@ def No(b: Bool) -> Data:
 
 # what the clauses on control need of Re.Step
 def Pre(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(Re.Room(N.Prog.two(g)), Gc.And(Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), Re.Links.miss(ls)))
+  Gc.And(Re.Room(N.Prog.two(g)), Gc.And(Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), Gc.And(Re.Links.miss(ls), Re.Links.fine(ls))))
 
-def pre(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w)) -> Pre(g, l, rs, ls, gone, cs, u, w):
+def pre(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), miss: Re.Links.miss(ls)) -> Pre(g, l, rs, ls, gone, cs, u, w):
   match st:
-    case Tuple{Tuple{_, r}, Tuple{k, Tuple{_, Tuple{_, m}}}}:
-      (r, (k, m))
+    case Tuple{Tuple{_, r}, Tuple{k, Tuple{_, Tuple{_, Tuple{m, _}}}}}:
+      (r, (k, (miss, m)))
 
 # The numbers
 # -----------
@@ -210,7 +210,7 @@ def miss.no(ls: List<&2, U32>, +i: U32, +a: Nat, +two: Nat, +q: U32, +e: {U32.to
   match ls f:
     case Nil{} _:
       {==}
-    case Con{+c, +rest} Tuple{Tuple{+n, _}, r}:
+    case Con{+c, +rest} Tuple{+n, r}:
       Ms.or.no(Zo.Zone.has(Own(a, two, U32.to_nat(c), 1n), T.Touch{True{}, 0, i}), Has(Re.Link.zones(rest, a, two), i),
         links.no(i, a, two, U32.to_nat(q), U32.to_nat(c), 1n, e, far.ne(U32.to_nat(q), U32.to_nat(c), ne.if(Nat.is_eq(U32.to_nat(q), U32.to_nat(c)), q, c, {==}, h, n))),
         miss.no(rest, i, a, two, q, e, h, r))
@@ -270,13 +270,13 @@ def link.in(+two: Nat, +q: Nat, h: Gc.Le(1n+q, 128n)) -> Gc.Le(1n+Nat.add(Sl.Sli
 def Place(+two: Nat, +k: Nat, +q: U32) -> U32:
   Gr.U(At(Nat.mul(k, Sl.Slice.size(two)), two, U32.to_nat(q)))
 
-def word.if(b: Bool, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +k: Nat, +q: U32, +hk: Gc.Le(1n+k, 64n), +hq: Named(q), +e: {Nat.is_eq(k, l) == b : Bool}, +room: Re.Room(N.Prog.two(g)), +ks: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), +m: Re.Links.miss(ls)) -> Sp.Same(u, w, 0, Place(N.Prog.two(g), k, q)):
+def word.if(b: Bool, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +k: Nat, +q: U32, +hk: Gc.Le(1n+k, 64n), +hq: Named(q), +e: {Nat.is_eq(k, l) == b : Bool}, +room: Re.Room(N.Prog.two(g)), +ks: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), +m: Re.Links.miss(ls), +fi: Re.Links.fine(ls)) -> Sp.Same(u, w, 0, Place(N.Prog.two(g), k, q)):
   match b:
     case False{}:
       +two = N.Prog.two(g)
       +p = Nat.add(Sl.Slice.links(two), U32.to_nat(q))
       %Equal.sym(U32, Gr.U(Nat.add(Nat.mul(k, Sl.Slice.size(two)), p)), U32.add(Gr.U(Nat.mul(k, Sl.Slice.size(two))), Gr.U(p)), Gr.nat(Nat.mul(k, Sl.Slice.size(two)), p)) : Sp.Same(u, w, 0, _)
-      V.word(g, l, rs, ls, gone, cs, u, w, k, p, m, room, hk, e, link.in(two, U32.to_nat(q), below(q, hq)), ks)
+      V.word(g, l, rs, ls, gone, cs, u, w, k, p, fi, room, hk, e, link.in(two, U32.to_nat(q), below(q, hq)), ks)
     case True{}:
       +two = N.Prog.two(g)
       +p = Nat.add(Sl.Slice.links(two), U32.to_nat(q))
@@ -287,8 +287,8 @@ def word.if(b: Bool, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +g
 # LEMMA
 def word(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +k: Nat, +q: U32, +hk: Gc.Le(1n+k, 64n), +hq: Named(q), h: Pre(g, l, rs, ls, gone, cs, u, w)) -> Sp.Same(u, w, 0, Place(N.Prog.two(g), k, q)):
   match h:
-    case Tuple{r, Tuple{a, m}}:
-      word.if(Nat.is_eq(k, l), g, l, rs, ls, gone, cs, u, w, k, q, hk, hq, {==}, r, a, m)
+    case Tuple{r, Tuple{a, Tuple{m, f}}}:
+      word.if(Nat.is_eq(k, l), g, l, rs, ls, gone, cs, u, w, k, q, hk, hq, {==}, r, a, m, f)
 
 def same.size(+u: Mm.Buffers, +w: Mm.Buffers, +b: U32, +j: U32, h: Sp.Same(u, w, b, j)) -> {W.Size(w, b) == W.Size(u, b) : Maybe<&2, U32>}:
   match h:
