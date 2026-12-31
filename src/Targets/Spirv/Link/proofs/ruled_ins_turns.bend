@@ -14,7 +14,7 @@ import ./rel.bend as Re
 import ./frames.bend as Fr
 import ./block.bend as Bl
 import ./cells.bend as Ce
-import ./control.bend as Ct
+import ./ruled_control.bend as Ctq
 import ./ins.bend as I
 import ./ruled_ins.bend as Iq
 import ./ins_hop.bend as H
@@ -45,7 +45,7 @@ def Returns(+nr: Ck.Rule, +k: Nat, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: O
   Sigma<&2, &2, Mm.Buffers, m => Sigma<&2, &2, Bool, up => Sigma<&2, &2, U32, left => Sigma<&2, &2, Lv.Other, o => Sigma<&2, &2, Bool, bank => Sigma<&2, &2, U32, pc => Sigma<&2, &2, Nt.Fn, f => Sigma<&2, &2, List<&2, Nt.Wd>, us => Sigma<&2, &2, U32, kc => Sigma<&2, &2, Cd.Ref, re => Sigma<&2, &2, List<&2, Cd.Instr>, xs =>
     K.P2(Way(nr, k, vs, v, b, ts, gs, ev, Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, pc, U32.from_nat(Fr.Fp(1n, I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n, I.Env.top(ev), bank)), 1, I.Env.two(ev), 4294967295, m}, o), m),
       K.P2(Bl.Same3(v, m), K.P2(H.SI(I.Env.at(ev, f), H.Low(), bank, us, st, m), K.P2(Bl.Block(Con{Cd.Instr{Ma.Op.return{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{0}}, xs}, I.Env.n(I.Env.at(ev, f)), m, pc, kc),
-        Ct.RefHolds(re, I.Env.n(I.Env.at(ev, f)), w, m, Fr.Fp(1n, I.Env.top(ev), bank))))))>>>>>>>>>>>
+        Ctq.RefHolds(Iq.Host(nr), re, I.Env.n(I.Env.at(ev, f)), w, m, Fr.Fp(1n, I.Env.top(ev), bank))))))>>>>>>>>>>>
 
 def Fails(+nr: Ck.Rule, +k: Nat, +vs: Hw.Vs(), +v: Mm.Buffers, +most: U32, +b: Nat, +ts: Own.Rounds(), +gs: Own.Grants(), +qs: Md.Bytes()) -> Data:
   Sigma<&2, &2, Hw.Vs(), ws => Sigma<&2, &2, Mm.Buffers, m => Sigma<&2, &2, Nat, b0 => Sigma<&2, &2, Md.Rest, r => K.P2(Hw.Walk(k, vs, v, most, ws, m), K.P2({Md.Step(Md.Cfg.on{ws, m, b0, r}, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg}, {Kt.Steps.kept(Iq.Host(nr), k, Hw.Start(vs, v, b, ts, gs, qs), most) == True{} : Bool}))>>>>

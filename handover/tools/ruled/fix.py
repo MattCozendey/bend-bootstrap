@@ -12,11 +12,7 @@ def args(s,i):
             d-=1
             if d==0: out.append(s[b:j].strip()); return out,j
         elif s[j]==',' and d==1: out.append(s[b:j].strip()); b=j+1
-def at(i,n,pf,fp='U32.from_nat(fp)'):
-    'the proof that the instruction ins, of the number n, makes no cell. i: m, pc, e, d, x1, x2, y1, y2'
-    m,pc,rest=i.split(', ',2)
-    return f'Qu.other({m}, {pc}, {fp}, {n}, {rest}, ins, {pf})'
-A=lambda n,pf,rest: at('m2, pc, '+rest,n,pf)
+A=lambda n,pf,rest: (n,pf,rest) # the number of the instruction ins, that it is calm, and e, d, x1, x2, y1, y2
 TURN={ # the turns that are not said by one of does.bend
  ('ins_step','arg_dest.step1.put'):A('Own.ArgDest.code1(d)','Qo.dest.one(d)','ee, U32.from_nat(i), xl, xh, yl, yh'),
  ('ins_step','arg_dest.step2.put2'):A('Own.ArgDest.code2(d)','Qo.dest.two(d)','ee, U32.from_nat(i), xl, xh, yl, yh'),
@@ -34,11 +30,15 @@ def change(m,k,p):
     while True:
         x=re.compile(r'(?<![\w.])Qr\.(none|one|both)\(').search(p,i)
         if not x: break
-        a,j=args(p,x.end()-1); pf='oo' if a[1]=='op' else '{==}'
+        a,j=args(p,x.end()-1); pf='oo' if a[1]=='op' else '({==}, {==})'
         p=p[:j]+', '+pf+p[j:]; i=x.end()
     if (m,k) in TURN:
         x=re.search(r'(?<![\w.])Aw\.going\(',p); a,j=args(p,x.end()-1); t=a[-1]
-        h=p[:j].rindex(t); p=p[:h]+'(Qr.fine.other(ru, '+', '.join(a[2:9])+', '+TURN[(m,k)]+'),\n      '+t+')'+p[h+len(t):]
+        n,pf,rest=TURN[(m,k)]; two,pc,fp,alt,sp,acc,mm=a[2:9]; w=f'Qr.ins.plain(Qr.Rule.zo(ru), {mm}, {pc}, {fp}, {n}, {rest}, ins)'
+        fine=f'Qr.fine.calm(ru, {n}, {two}, {pc}, {fp}, {alt}, {sp}, {acc}, {rest}, {mm}, ins, {pf})'
+        if pf=='oo': fine=f'Qo.fine(ru, {n}, {two}, {pc}, {fp}, {alt}, {sp}, {acc}, {rest}, {mm}, ins, oo(x1)(x2)(y1)(y2)(vx)(vy))'
+        h=p[:j].rindex(t); p=p[:h]+'('+fine+',\n      '+re.sub(r'(?<![\w.])ins(?![\w.])',w,t)+')'+p[h+len(t):]
+        p=p.replace('  (vx, d5) = d4\n  (vy, ins0) = d5\n','  (+vx, d5) = d4\n  (+vy, ins0) = d5\n')
         p=re.sub(r'(?m)(?<!\+)\bins(\)+ = (?:hins|d5))',r'+ins\1',p); p=re.sub(r'(?m)^  ins: S\.Ins',r'  +ins: S.Ins',p)
     if m=='step' and k=='Advance': p=p.replace('S.Turns(','Qr.Turns(ru, ')
     # the first turn of a dispatch may read the answer of the host
@@ -47,23 +47,27 @@ def change(m,k,p):
         x=re.compile(r'(?<![\w.])Aw\.going\.first\(').search(p,i)
         if not x: break
         a,j=args(p,x.end()-1); t=a[-1]; y=args(t,t.index('('))[0]; assert t.startswith('An.does_none(')
-        h=p[:j].rindex(t); q='(Qr.fine.other(ru, '+', '.join(a[2:9])+', Qr.answer.other('+', '.join([y[13],y[2],y[3],y[0]]+y[7:13]+[y[26-1],'{==}'])+')), '+t+')'
+        h=p[:j].rindex(t); w=', '.join([y[13],y[2],y[3],y[0]]+y[7:13]); w=f'Qr.answer.plain(Qr.Rule.zo(ru), {w}, {y[25]})'; at_=t.rindex(y[25]) if 0 else re.search(r'(?<![\w.])'+y[25]+r'(?![\w.])',t).start()
+        q='(Qr.fine.answer(ru, '+', '.join(y[:14])+f', {y[25]}, ({{==}}, {{==}})), '+t[:at_]+w+t[at_+len(y[25]):]+')'
         p=p[:h]+q+p[h+len(t):]; i=x.end()
         p=re.sub(r'(?m)^  ins: An\.step_Ins',r'  +ins: An.step_Ins',p)
     if m=='grow':
-        p=p.replace('def step.val.scratch.put(+op: U32, ','def step.val.scratch.put(+op: U32, +oo: Qu.Is(op), ')
-        p=re.sub(r'(?<!def )(?<![\w.])step\.val\.scratch\.put\((\d+), ',r'step.val.scratch.put(\1, {==}, ',p)
+        p=p.replace('def step.val.scratch.put(+op: U32, ','def step.val.scratch.put(+op: U32, +oo: Qr.Calm(op), ')
+        p=re.sub(r'(?<!def )(?<![\w.])step\.val\.scratch\.put\((\d+), ',r'step.val.scratch.put(\1, ({==}, {==}), ',p)
     if m=='exp':
-        if k in GIVE: p=p.replace('+op: Ma.Op,','+op: Ma.Op, +oo: Qo.Plain(op),')
-        def arg(n):
-            n=n.strip()
-            return {'op':'oo','p':'co2'}.get(n,'co1' if n=='o' and k=='calc.put' else '{==}')
-        q=p; i=0
-        while True:
+        if k in GIVE:
+            if '+yh: U32, ' not in p: sys.exit('no yh: '+k)
+            p=p.replace('+yh: U32, ','+yh: U32, oo: Qo.Seen(ru, op, x, y, xl, xh, yl, yh), ',1)
+        i=0
+        while True: # what the operation of the turn does (Seen of ruled_ops.bend)
             x=re.compile(r'(?<![\w.])(give\.step(?:\.put|\.woke|\.exact)?)\((?!\+)').search(p,i)
             if not x: break
-            a,j=args(p,x.end()-1); e=x.end()+len(a[0])
-            p=p[:e]+', '+arg(a[0] if not (k=='calc.put' and a[0]=='o') else 'o')+p[e:]; i=e
+            a,j=args(p,x.end()-1); q=R['exp'][1][x[1]]; ns=[z[1] for y in args(q,q.index('('))[0] if (z:=re.match(r'[+-]?([\w.]+): ',y))]; h=dict(zip(ns,a))
+            on=', '.join(h[y] for y in('x','y','xl','xh','yl','yh'))
+            o={'op':'oo','Ma.Op.load{}':f"Tz.load.seen(ru, x, i, {h['xl']}, {h['xh']}, nax, pz)",'Ma.Op.byte{}':f'Tz.byte.seen(ru, {on}, nax, nay, pz)'}.get(a[0])
+            if o is None: o=f"Qo.seen(ru, {a[0]}, {on}, "+({'o':'co1','p':'co2'}[a[0]] if k=='calc.put' else '({==}, {==})')+')'
+            c=ns.index('yh')+1; a=a[:c]+[o]+a[c:]
+            p=p[:x.end()]+', '.join(a)+p[j:]; i=x.end()
         if k=='calc.put':
             p=p.replace('def calc.put(c: Cd.Calc, ','def calc.put(c: Cd.Calc, co: Qo.Calc.ok(c), ')
             p=p.replace('match c cr hb:','match c co cr hb:').replace('Cd.Calc{+o, +x, +y} cr0','Cd.Calc{+o, +x, +y} +co1 cr0').replace('Cd.Calc.two{+o, +x, +y, +p, +z} cr0','Cd.Calc.two{+o, +x, +y, +p, +z} Tuple{+co1, +co2} cr0')
@@ -81,12 +85,15 @@ def Lows(as: List<&2, Nat>) -> List<&2, U32>:
     case Con{+a, rest}:
       Con{Cd.Low8(a), Lows(rest)}
 
-def Host(nr: Ck.Rule) -> Qr.Rule:
+def Forks(nr: Ck.Rule) -> Maybe<&2, List<&2, U32>>:
   match nr:
     case Ck.Rule{_, _, _, _, Some{as}}:
-      Qr.Rule{Some{Lows(as)}}
+      Some{Lows(as)}
     case Ck.Rule{_, _, _, _, None{}}:
-      Qr.Rule{None{}}
+      None{}
+
+def Host(+nr: Ck.Rule) -> Qr.Rule:
+  Qr.Rule{Forks(nr), nr}
 
 def among.if(b: Bool, +o: Bool, +c: Bool, +a: Nat, +h: Nat, +eb: {Nat.is_eq(a, h) == b : Bool}, +e: {(b || o) == True{} : Bool}, r: {o == True{} : Bool} -> {c == True{} : Bool}) -> {Bool.or(U32.is_eq(Cd.Low8(a), Cd.Low8(h)), c) == True{} : Bool}:
   match b:
@@ -206,6 +213,7 @@ def ins_text(m,k,p):
     IQ='' if m=='ins' else 'Iq.'; OW='Own.' if m=='ins' else 'I.'
     if k in EV:
         def wrap(t):
+            if ('ins_step',re.match(r'Is\.([\w.]+)\(',t)[1]) in CK: return t # it takes the run that keeps the rule
             for n,w in EV[k]: t=re.sub(r'(?<![\w.])'+n+r'(?![\w.])',IQ+w.replace('Own.',OW),t)
             return t
         p=calls(p,r'(?<![\w.])Is\.(?:step\.[\w.]+|exps\.runs\.eval|ret\.code5|exp\.need\.of_code|goto\.put\.\w+|jump\.put5|call\.put5)\(',wrap)
@@ -230,12 +238,14 @@ def ins_text(m,k,p):
         h,b=p.split('case True{} +et:\n',1)
         b=re.sub(r'(K\.and\.[lr]\([^\n]*?, )et\)',r'\1ek)',b)
         p=h+'case True{} +et:\n      +ek = K.and.r(Ck.Put.ok(nr, b), '+IQ+'Has(b, '+OW.replace('Own.','')+'St.pg(st)), et)\n'+b
+        PG=OW.replace('Own.','')+'St.pg(st)'
+        p=calls(p,r'(?<![\w.])Is\.step\.(?:store|put)\(',lambda t:t[:-1]+', K.and.l(Ck.Put.ok(nr, b), '+IQ+'Has(b, '+PG+'), et))')
     if k=='exec.cell.ok':
         h,b=p.split('case True{} +et:\n',1)
         b=re.sub(r'(K\.and\.[lr]\([^\n]*?, )et\)',r'\1ek)',b)
         n='List.length(&2, Nt.Wd, vals)'; c=f'Ck.Cell.ok(nr, ct, h, {n})'
         p=h+f'case True{{}} +et:\n      +ek = K.and.r({c}, {IQ}Room(ct, vals, h, pg), et)\n      +hq = {IQ}cell.host(nr, ct, h, K.and.l(Ck.Fork.ok(nr, ct, h), Ck.Puts.ok(nr, h, {n}), K.and.l({c}, {IQ}Room(ct, vals, h, pg), et)))\n'+b
-        p=calls(p,r'(?<![\w.])Is\.step\.cell\(',lambda t:t[:-1]+', hq)' if not t.endswith(', {==})') else t[:-5]+'hq)')
+        p=calls(p,r'(?<![\w.])Is\.step\.cell\(',lambda t:t[:-1]+f', hq, K.and.r(Ck.Fork.ok(nr, ct, h), Ck.Puts.ok(nr, h, {n}), K.and.l({c}, {IQ}Room(ct, vals, h, pg), et)))')
     if k=='state.cell.gs.split':
         h,b=p.split('  match gs_r:'); q='Ck.Cell.ok(nr, ct, Ck.State.next(Nt.State{ws, %s, pg, max, oks}), List.length(&2, Nt.Wd, vals))'; a='CELL(Nt.State{ws, %s, pg, max, oks}, ct, vals)'; w='Con{w, gs_rest}'
         b=b.replace('Nt.State.cell(','CELL(').replace('case Nil{}: Inr{{==}}','case Nil{}: Inr{picked('+q%'Nil{}'+', '+a%'Nil{}'+', {==})}').replace('er => Inr{er}','er => Inr{picked('+q%w+', '+a%w+', er)}')

@@ -11,6 +11,7 @@ import ./tail.bend as T
 import ./may_memory.bend as My
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ./operand_memory.bend as Om
+import ./answers.bend as An
 import ./together.bend as T0
 
 # GENERATED from step.bend by handover/tools/ruled/memory.py: the same for the words of the memory (./may_memory.bend)
@@ -20,6 +21,27 @@ def Ins(+zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: 
     K.P2(K.P2(F.At(m, 3, pc, c), K.P2(F.At(m, 3, U32.add(pc, 1), a), K.P2(F.At(m, 3, U32.add(pc, 2), b), F.At(m, 3, U32.add(pc, 3), d)))),
       K.P2(K.P2({U32.and(c, 255) == n : U32}, K.P2({O.Right(c, 12n) == e : U32}, K.P2({U32.and(O.Right(c, 8n), 3) == O.Mode.number(p) : U32}, {U32.and(O.Right(c, 10n), 3) == O.Mode.number(q) : U32}))),
         K.P2(K.P2(O.Arg(p, a, e, pc, fp, m, xl, xh), Om.Arg.fine(p, zo, e)), K.P2(O.Arg(q, b, e, pc, fp, m, yl, yh), Om.Arg.fine(q, zo, e)))))>>>>>
+
+def Ins.got(+zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32) -> Data:
+  Sigma<&2, &2, U32, c => Sigma<&2, &2, U32, a => Sigma<&2, &2, U32, b => Sigma<&2, &2, O.Mode, p => Sigma<&2, &2, O.Mode, q =>
+    K.P2(K.P2(F.At(m, 3, pc, c), K.P2(F.At(m, 3, U32.add(pc, 1), a), K.P2(F.At(m, 3, U32.add(pc, 2), b), F.At(m, 3, U32.add(pc, 3), d)))),
+      K.P2(K.P2({U32.and(c, 255) == n : U32}, K.P2({O.Right(c, 12n) == e : U32}, K.P2({U32.and(O.Right(c, 8n), 3) == O.Mode.number(p) : U32}, {U32.and(O.Right(c, 10n), 3) == O.Mode.number(q) : U32}))),
+        K.P2(K.P2(Om.Got(p, a, e, pc, fp, m, xl, xh), Om.Arg.fine(p, zo, e)), K.P2(Om.Got(q, b, e, pc, fp, m, yl, yh), Om.Arg.fine(q, zo, e)))))>>>>>
+
+# the instruction of a turn that may read the answer of the host
+def Ins.answer(+zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32) -> Data:
+  Sigma<&2, &2, U32, c => Sigma<&2, &2, U32, a => Sigma<&2, &2, U32, b => Sigma<&2, &2, O.Mode, p => Sigma<&2, &2, O.Mode, q =>
+    K.P2(K.P2(F.At(m, 3, pc, c), K.P2(F.At(m, 3, U32.add(pc, 1), a), K.P2(F.At(m, 3, U32.add(pc, 2), b), F.At(m, 3, U32.add(pc, 3), d)))),
+      K.P2(K.P2({U32.and(c, 255) == n : U32}, K.P2({O.Right(c, 12n) == e : U32}, K.P2({U32.and(O.Right(c, 8n), 3) == O.Mode.number(p) : U32}, {U32.and(O.Right(c, 10n), 3) == O.Mode.number(q) : U32}))),
+        K.P2(K.P2(An.operand_Arg(p, a, e, pc, fp, m, xl, xh), Om.Arg.fine(p, zo, e)), K.P2(An.operand_Arg(q, b, e, pc, fp, m, yl, yh), Om.Arg.fine(q, zo, e)))))>>>>>
+
+def ins.got(+zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, i: Ins(zo, m, pc, fp, n, e, d, xl, xh, yl, yh)) -> Ins.got(zo, m, pc, fp, n, e, d, xl, xh, yl, yh):
+  (+c, (+a, (+b, (+p, (+q, (h, (g, ((x, zx), (y, zy))))))))) = i
+  (c, (a, (b, (p, (q, (h, (g, ((Om.got(p, a, e, pc, fp, m, xl, xh, x), zx), (Om.got(q, b, e, pc, fp, m, yl, yh, y), zy)))))))))
+
+def answer.got(+zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, i: Ins.answer(zo, m, pc, fp, n, e, d, xl, xh, yl, yh)) -> Ins.got(zo, m, pc, fp, n, e, d, xl, xh, yl, yh):
+  (+c, (+a, (+b, (+p, (+q, (h, (g, ((x, zx), (y, zy))))))))) = i
+  (c, (a, (b, (p, (q, (h, (g, ((Om.got.answer(p, a, e, pc, fp, m, xl, xh, x), zx), (Om.got.answer(q, b, e, pc, fp, m, yl, yh, y), zy)))))))))
 
 def Op.memory(+zo: Ck.Rule, +n: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +e: U32, +d: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +m: Mm.Buffers, +run: U32, +left: U32, +pa: U32, +pb: U32, +ok: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32) -> Data:
   My.Fine(zo, Ma.Ops.cases(Ma.Ops.all()), U32.and(n, 127), 0, [run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, n, e, pa, pb, d, xl, xh, yl, yh, xl, xh, 0, fp, ok, u, w, fs, fe, fm], m)
@@ -45,7 +67,7 @@ def rest(+zo: Ck.Rule, +n: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U
     My.both(T0.Code.touches(cs, 0, k, 0, vs, m), T0.After(Me.Code.run(cs, 0, k, 0, vs, m), ws => ds => T0.Code.touches(Ma.Tested(T.Last()), 0, 0, 0, ws, ds)), zo, h,
       My.after(Me.Code.run(cs, 0, k, 0, vs, m), ws => ds => T0.Code.touches(Ma.Tested(T.Last()), 0, 0, 0, ws, ds), zo, +ws => +ds => _ => last(zo, ws, ds))))
 
-def turn(+zo: Ck.Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +run: U32, +left: U32, +next: U32, +code: U32, +pe: U32, +pa: U32, +pb: U32, +pd: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +rh: U32, +many: U32, +to: U32, +ok: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, i: Ins(zo, m, pc, fp, n, e1, d1, x1, x2, y1, y2),
+def turn(+zo: Ck.Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +run: U32, +left: U32, +next: U32, +code: U32, +pe: U32, +pa: U32, +pb: U32, +pd: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +rh: U32, +many: U32, +to: U32, +ok: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, i: Ins.got(zo, m, pc, fp, n, e1, d1, x1, x2, y1, y2),
   go: @+pa: U32 -> @+pb: U32 -> @+u: U32 -> @+w: U32 -> K.P2(Unit, Rest.memory(zo, n, pc, fp, alt, sp, two, acc, e1, d1, x1, x2, y1, y2, m, run, left, pa, pb, ok, u, w, fs, fe, fm))) -> K.P2(Unit, My.Fine(zo, Ma.Turn(), 0, 0, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m)):
   (+c, i1) = i
   (+a, i2) = i1
