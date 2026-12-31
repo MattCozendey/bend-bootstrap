@@ -56,11 +56,12 @@ WHAT IS NEEDED FROM Lane.law (now it says only that the state is there again; th
  The invariant beside it: the weight of the first task and Work together are at most 25 * 3^N; a stop sets Work to the entries of the first task, which are at most 24, each with fewer steps than the task has left.
 OPEN  Went in Lane.law (lanescells and the owners of D1, D2, D5, D8, D9), the number of turns of one call (f: from D1 and D2), then Rank(t, bs, n) for Falls of link3
 
-WENT IS WRITTEN AND JUDGED: Build/proofs/lanes_went.bend (1,388 of 1,388). Went(t, l, a, r, bs, b, q, u) is a chain of steps (Step), each progress or not; a chain of the first lane has progress in it.
+WENT IS WRITTEN AND JUDGED: Build/proofs/lanes_went.bend (1,389 of 1,389). Went(t, l, a, r, bs, b, q, u) is a chain of steps (Step), each progress or not; a chain of the first lane has progress in it.
  after, first.then, then.first, other.then: two Went one after the other are one. none, one: nothing at all, and one step.   Since(t, most, a, r, bs): the first lane has r turns left in its call. lanes_now.bend is not changed.
  The weight of a job is 3^r with r from Flow (ends_above.bend). The calls beside of all offers of one task are separate stretches of what the task has left, so their weights together are at most that of the task: a task with 1 or more
  steps may bring any new offers. The bound of Work is 3^N, and a stop makes it 0.
 CHECKED ON REAL RUNS: 130 runs, 57,000 dispatches of wip/stop 820b205e8, with a trace of the words of the first lane: the parts Off, Pages, Class, Less never rise within a turn; Short never falls back while the program is parked;
  no dispatch is without a turn or a change of Place or Hand, but for the first ones of a program, before control has the slices of the lanes. One case to know: a parked lane may take a job and end it in one dispatch, so At.idle stays: Jobs.fell holds then.
  For the turns before the slices are there (Wait.shader and the first words of control) the number of the first module counts, not this one.
+ The turns left count the way on which the host gives no more memory; a gift makes Room fall, which counts before them.
 NEXT  lanes_rank.bend: Ranked(t, z, a, r, bs, n) and Cap; a Step that is progress makes n fall, any other one keeps it; the start of a turn has Cap
