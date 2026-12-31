@@ -16,6 +16,7 @@ import ../../../../Compiler/Select/forks.bend as Fk
 import ../../Code/impl.bend as Cd
 import ../../Link/proofs/rel.bend as Re
 import ../group.bend as Bg
+import ../../../../Compiler/Build/program.bend as Bp
 import ./lanes_words.bend as Lw
 import ../../../shared/place.bend as Pl
 import ../../../shared/label.bend as Lb
@@ -566,20 +567,13 @@ def Homes.flags(hs: Homes()) -> Bodies():
     case Con{Home{_, bs, +t, +u}, rest}:
       List.append(&2, Cd.Body, Bg.Bodies.flags(bs, t, u), Homes.flags(rest))
 
-def Fn.home(f: Nt.Fn) -> Nt.Home:
-  match f:
-    case Nt.Fn.def{s, k, _}:
-      Nt.Home.def{s, k}
-    case Nt.Fn.rt{_}:
-      Nt.Home.rt{}
-
 # each body is of the home h
 def Bodies.are_of(bs: Bodies(), +h: Nt.Home) -> Bool:
   match bs:
     case Nil{}:
       True{}
     case Con{Cd.Body{f, _, _, _}, rest}:
-      Bool.and(Nt.Home.is_eq(Fn.home(f), h), Bodies.are_of(rest, h))
+      Bool.and(Nt.Home.is_eq(Bp.Fn.home(f), h), Bodies.are_of(rest, h))
 
 def Homes.have(hs: Homes(), +g: Nt.Home) -> Bool:
   match hs:
@@ -600,20 +594,20 @@ def T(b: Bool) -> Data:
   {b == True{} : Bool}
 
 # names of two homes are not the same
-def apart(z: Bool, +d: Nt.Fn, +c: Nt.Fn, +h: Nt.Home, +g: Nt.Home, +q: {Nt.Fn.is_eq(d, c) == z : Bool}, +a: T(Nt.Home.is_eq(Fn.home(d), h)), +b: T(Nt.Home.is_eq(Fn.home(c), g)), +n: {Nt.Home.is_eq(h, g) == False{} : Bool}) -> {z == False{} : Bool}:
+def apart(z: Bool, +d: Nt.Fn, +c: Nt.Fn, +h: Nt.Home, +g: Nt.Home, +q: {Nt.Fn.is_eq(d, c) == z : Bool}, +a: T(Nt.Home.is_eq(Bp.Fn.home(d), h)), +b: T(Nt.Home.is_eq(Bp.Fn.home(c), g)), +n: {Nt.Home.is_eq(h, g) == False{} : Bool}) -> {z == False{} : Bool}:
   match z:
     case False{}:
       {==}
     case True{}:
-      +e = {Equal.trans(Nt.Home, h, Fn.home(d), g, Equal.sym(Nt.Home, Fn.home(d), h, Same.home.eq(Fn.home(d), h, a)), Equal.trans(Nt.Home, Fn.home(d), Fn.home(c), g, Equal.cong(Nt.Fn, Nt.Home, x => Fn.home(x), d, c, Same.fn.eq(d, c, q)), Same.home.eq(Fn.home(c), g, b))) : {h == g : Nt.Home}}
+      +e = {Equal.trans(Nt.Home, h, Bp.Fn.home(d), g, Equal.sym(Nt.Home, Bp.Fn.home(d), h, Same.home.eq(Bp.Fn.home(d), h, a)), Equal.trans(Nt.Home, Bp.Fn.home(d), Bp.Fn.home(c), g, Equal.cong(Nt.Fn, Nt.Home, x => Bp.Fn.home(x), d, c, Same.fn.eq(d, c, q)), Same.home.eq(Bp.Fn.home(c), g, b))) : {h == g : Nt.Home}}
       K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, Nt.Home.is_eq(h, g), False{}, (%e : {True{} == Nt.Home.is_eq(h, _) : Bool}; Equal.sym(Bool, Nt.Home.is_eq(h, h), True{}, Same.home.refl(h))), n))
 
-def not.in(bs: Bodies(), +h: Nt.Home, +c: Nt.Fn, +g: Nt.Home, +a: T(Bodies.are_of(bs, h)), +b: T(Nt.Home.is_eq(Fn.home(c), g)), +n: {Nt.Home.is_eq(h, g) == False{} : Bool}) -> Not.in(bs, c):
+def not.in(bs: Bodies(), +h: Nt.Home, +c: Nt.Fn, +g: Nt.Home, +a: T(Bodies.are_of(bs, h)), +b: T(Nt.Home.is_eq(Bp.Fn.home(c), g)), +n: {Nt.Home.is_eq(h, g) == False{} : Bool}) -> Not.in(bs, c):
   match bs:
     case Nil{}:
       Unit{}
     case Con{Cd.Body{+d, _, _, _}, +rest}:
-      (apart(Nt.Fn.is_eq(d, c), d, c, h, g, {==}, K.and.l(Nt.Home.is_eq(Fn.home(d), h), Bodies.are_of(rest, h), a), b, n), not.in(rest, h, c, g, K.and.r(Nt.Home.is_eq(Fn.home(d), h), Bodies.are_of(rest, h), a), b, n))
+      (apart(Nt.Fn.is_eq(d, c), d, c, h, g, {==}, K.and.l(Nt.Home.is_eq(Bp.Fn.home(d), h), Bodies.are_of(rest, h), a), b, n), not.in(rest, h, c, g, K.and.r(Nt.Home.is_eq(Bp.Fn.home(d), h), Bodies.are_of(rest, h), a), b, n))
 
 def others.and(ms: Re.Marks(), +ns: Re.Marks(), +c: Nt.Fn, g: Others(ms, c), h: Others(ns, c)) -> Others(And(ms, ns), c):
   match ms:
@@ -633,7 +627,7 @@ def or.false(a: Bool, b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> K.P2({a 
       K.ft(K.P2({True{} == False{} : Bool}, {b == False{} : Bool}), h)
 
 # the marks of homes that are not g
-def homes.others(hs: Homes(), +c: Nt.Fn, +g: Nt.Home, +o: T(Homes.are_once(hs)), +b: T(Nt.Home.is_eq(Fn.home(c), g)), +n: {Homes.have(hs, g) == False{} : Bool}) -> Others(Homes.marks(hs), c):
+def homes.others(hs: Homes(), +c: Nt.Fn, +g: Nt.Home, +o: T(Homes.are_once(hs)), +b: T(Nt.Home.is_eq(Bp.Fn.home(c), g)), +n: {Homes.have(hs, g) == False{} : Bool}) -> Others(Homes.marks(hs), c):
   match hs:
     case Nil{}:
       Unit{}
@@ -666,9 +660,9 @@ def fits.first(cs: Bodies(), +bs: Bodies(), +h: Nt.Home, +t: Forks(), +u: Bg.Lou
       Unit{}
     case Con{Cd.Body{+f, _, _, +ws}, +ds}:
       (x, r) = m
-      +i = K.and.l(Nt.Home.is_eq(Fn.home(f), h), Bodies.are_of(ds, h), a)
+      +i = K.and.l(Nt.Home.is_eq(Bp.Fn.home(f), h), Bodies.are_of(ds, h), a)
       ((x, agrees.and(Lw.Bodies.marks(bs, t, u), Homes.marks(rest), f, t, u, Fk.Frames.first(t, f), home.agrees(bs, f, t, u), others.agree(Homes.marks(rest), f, t, u, Fk.Frames.first(t, f), homes.others(rest, f, h, o, i, n)))),
-        fits.first(ds, bs, h, t, u, rest, K.and.r(Nt.Home.is_eq(Fn.home(f), h), Bodies.are_of(ds, h), a), o, n, r))
+        fits.first(ds, bs, h, t, u, rest, K.and.r(Nt.Home.is_eq(Bp.Fn.home(f), h), Bodies.are_of(ds, h), a), o, n, r))
 
 def body.after(ms: Re.Marks(), +ns: Re.Marks(), +ws: Ws(), +c: Nt.Fn, h: Body.marked(ws, ns, c)) -> Body.marked(ws, And(ms, ns), c):
   match ms:
@@ -685,9 +679,9 @@ def fits.after(cs: Bodies(), +bs: Bodies(), +h: Nt.Home, +g: Nt.Home, +t0: Forks
     case Con{Cd.Body{+f, _, _, +ws}, +ds}:
       (x, r) = m
       (y, z) = x
-      +i = K.and.l(Nt.Home.is_eq(Fn.home(f), g), Bodies.are_of(ds, g), a)
+      +i = K.and.l(Nt.Home.is_eq(Bp.Fn.home(f), g), Bodies.are_of(ds, g), a)
       ((body.after(Lw.Bodies.marks(bs, t0, u0), ns, ws, f, y), agrees.and(Lw.Bodies.marks(bs, t0, u0), ns, f, t, u, Fk.Frames.first(t, f), others.agree(Lw.Bodies.marks(bs, t0, u0), f, t, u, Fk.Frames.first(t, f), home.others(bs, f, t0, u0, not.in(bs, h, f, g, b, i, n))), z)),
-        fits.after(ds, bs, h, g, t0, u0, ns, t, u, K.and.r(Nt.Home.is_eq(Fn.home(f), g), Bodies.are_of(ds, g), a), b, n, r))
+        fits.after(ds, bs, h, g, t0, u0, ns, t, u, K.and.r(Nt.Home.is_eq(Bp.Fn.home(f), g), Bodies.are_of(ds, g), a), b, n, r))
 
 def ne.sym(z: Bool, +h: Nt.Home, +g: Nt.Home, +q: {Nt.Home.is_eq(h, g) == z : Bool}, +n: {Nt.Home.is_eq(g, h) == False{} : Bool}) -> {z == False{} : Bool}:
   match z:
