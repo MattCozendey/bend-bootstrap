@@ -13,63 +13,11 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Compiler/Select/proofs/turn_bytes.bend as By
-import ../../../../Compiler/Flow/spec.bend as Fs
 import ../../../../Shared/shared.bend as Sd
 import ../../../Pair/body.bend as B
-import ../../proofs/label_laws.bend as Ll
 import ../names.bend as Nm
 import ../block.bend as Bl
-
-# Names
-# -----
-
-def Labels.of(ks: List<&2, Nm.Name()>, +ns: Nm.Names) -> List<&2, B.Label>:
-  match ks:
-    case Nil{}:
-      Nil{}
-    case Con{+k, rest}:
-      Con{B.Label{Nm.Names.label(ns, k), k}, Labels.of(rest, ns)}
-
-# the names that the law reads with, for the numbers of ns. fs: those of functions, which only the word
-# of an offer has
-def Names.of(ns: Nm.Names, fs: List<&2, B.Func>) -> B.Names:
-  match ns:
-    case Nm.Names{+ls, +gs, +ks, +us}:
-      B.Names{Labels.of(ks, Nm.Names{ls, gs, ks, us}), fs}
-
-# each of ks is what its number says, and the number has at most 24 bits
-def Labels.apart(ks: List<&2, Nm.Name()>, +all: List<&2, B.Label>, +ns: Nm.Names) -> Data:
-  match ks:
-    case Nil{}:
-      Unit
-    case Con{+k, rest}:
-      +n = Nm.Names.label(ns, k)
-      Gc.And({B.Labels.find(all, n) == Some{k} : Maybe<&2, Nm.Name()>}, Gc.And({U32.is_lt(n, 16777216) == True{} : Bool}, Labels.apart(rest, all, ns)))
-
-def Names.fine(ns: Nm.Names) -> Data:
-  match ns:
-    case Nm.Names{+ls, +gs, +ks, +us}:
-      +n = {Nm.Names{ls, gs, ks, us} : Nm.Names}
-      Labels.apart(ks, Labels.of(ks, n), n)
-
-def Names.count(ns: Nm.Names) -> Nat:
-  match ns:
-    case Nm.Names{_, _, ks, _}:
-      List.length(&2, Nm.Name(), ks)
-
-# fewer than 2^23 labels share the low 22 bits of their hash with one before them. Both linkers refuse a program that has
-# more (Labels.fit of the Link of Spirv, for one). The build of a role must do this for ns, too: with 2^23 + 1 of them two
-# labels have one number, and the writer would put the name of another label
-def Names.few(ns: Nm.Names) -> Data:
-  match ns:
-    case Nm.Names{+ls, _, _, _}:
-      Ll.Few(ls)
-
-# LAW: then the names of a program are so
-law names.fine:
-  for +p: Fs.Prog
-  for +few: Names.few(Nm.Prog.names(p))
-  Names.fine(Nm.Prog.names(p))
+import ./names_spec.bend as Ns
 
 # Values
 # ------
@@ -179,45 +127,10 @@ def Wrote(i: Maybe<&2, B.Item>, +bn: B.Names, +kids: B.Vals(), +m: List<&2, Nt.W
 
 # enough steps for a row of at most k words
 def Steps(+k: Nat, +ns: Nm.Names) -> Nat:
-  Nat.add(Nat.mul(4n, k), Nat.add(4n, Names.count(ns)))
+  Nat.add(Nat.mul(4n, k), Nat.add(4n, Ns.Names.count(ns)))
 
 def Count(es: List<&2, Entry>) -> Nat:
   List.length(&2, Entry, es)
-
-# LAW: the writer gives none, or a block that means its entries. n: how many more words it may have.
-#
-# Each value of an entry is good: no list is inside of a list. The law round of Select (sim_round.bend) gives this for each
-# value of a run: each call that a call goes over into is good, too (Is.call). What a block of the other role has is what that
-# role wrote here, from good values
-law block.write:
-  for +fs: List<&2, Nt.Fun>
-  for +b: Nat
-  for +ns: Nm.Names
-  for +linked: Gc.Funs.in(Bl.Block.funs(b, ns), fs)
-  for +fine: Names.fine(ns)
-  for +us: List<&2, B.Func>
-  for +kids: B.Vals()
-  for +y: Rt.Layout
-  for +fit: Gc.Layout.fine(y)
-  for +q: Gc.Lim
-  for +max: Nat
-  for +m: List<&2, Nt.Wd>
-  for +r: Gc.Regs
-  for +g: Hp.Eng
-  for +new: List<&2, Gc.Spot>
-  for +old: List<&2, Gc.Spot>
-  for +live: Hp.Live(y, q, max, r, g, new, old)
-  for +es: List<&2, Entry>
-  for +n: Nat
-  for +a: Nat
-  for +z: Nat
-  for +at: Entries.at(es, m, new, old, z, Nat.add(Nat.double(Count(es)), z))
-  for +low: Gc.Le(Nat.add(Nat.add(Count(es), n), a), z)
-  for +room: Room(Nat.add(Nat.double(Nat.add(Count(es), n)), Nat.sub(z, a)), a, new, old, Gc.Regs.end(r))
-  for +k: Nat
-  for +steps: Gc.Le(Steps(Nat.add(Count(es), n), ns), k)
-  Wrote(Entries.item(es, Names.of(ns, us), kids), Names.of(ns, us), kids, m, new, old, r, g, a, Nat.add(Count(es), n),
-    Gc.Fn.run(k, Nt.Fn.rt{Bl.Code.next(b)}, [Nt.Wd.adr{a}, Nt.Wd.num{0n}, Nt.Wd.adr{Nat.add(Nat.double(Count(es)), z)}, Nt.Wd.adr{z}, Nt.Wd.num{n}], Hp.State.of(m, r, g), fs))
 
 # When it gives a block
 # ---------------------
@@ -284,45 +197,8 @@ def Entries.words(es: List<&2, Entry>) -> Nat:
     case Con{_, rest}:
       1n+Entries.words(rest)
 
-def Names.keys(ns: Nm.Names) -> List<&2, Nm.Name()>:
-  match ns:
-    case Nm.Names{_, _, ks, _}:
-      ks
-
 def Gives(+r: Nt.Res) -> Data:
   Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.State, s => Gc.And({r == Nt.Res.ret{w, s} : Nt.Res}, {Nt.Wd.is_none(w) == False{} : Bool})))
-
-# LAW: it gives a block when the entries can go over and there are enough words
-law block.writes:
-  for +fs: List<&2, Nt.Fun>
-  for +b: Nat
-  for +ns: Nm.Names
-  for +linked: Gc.Funs.in(Bl.Block.funs(b, ns), fs)
-  for +fine: Names.fine(ns)
-  for +us: List<&2, B.Func>
-  for +kids: B.Vals()
-  for +y: Rt.Layout
-  for +fit: Gc.Layout.fine(y)
-  for +q: Gc.Lim
-  for +max: Nat
-  for +m: List<&2, Nt.Wd>
-  for +r: Gc.Regs
-  for +g: Hp.Eng
-  for +new: List<&2, Gc.Spot>
-  for +old: List<&2, Gc.Spot>
-  for +live: Hp.Live(y, q, max, r, g, new, old)
-  for +es: List<&2, Entry>
-  for +n: Nat
-  for +a: Nat
-  for +z: Nat
-  for +at: Entries.at(es, m, new, old, z, Nat.add(Nat.double(Count(es)), z))
-  for +low: Gc.Le(Nat.add(Nat.add(Count(es), n), a), z)
-  for +room: Room(Nat.add(Nat.double(Nat.add(Count(es), n)), Nat.sub(z, a)), a, new, old, Gc.Regs.end(r))
-  for +k: Nat
-  for +steps: Gc.Le(Steps(Nat.add(Count(es), n), ns), k)
-  for +go: Entries.go(es, Names.keys(ns), m, new, old, Nat.add(Nat.double(Count(es)), z))
-  for +few: Gc.Le(Entries.words(es), Nat.add(Count(es), n))
-  Gives(Gc.Fn.run(k, Nt.Fn.rt{Bl.Code.next(b)}, [Nt.Wd.adr{a}, Nt.Wd.num{0n}, Nt.Wd.adr{Nat.add(Nat.double(Count(es)), z)}, Nt.Wd.adr{z}, Nt.Wd.num{n}], Hp.State.of(m, r, g), fs))
 
 # The reader
 # ----------
@@ -354,44 +230,6 @@ def Took(+x: Fl.Val, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, 
     Gc.And({r == Nt.Res.ret{w, Hp.State.of(n, Hp.Regs.at(s, h), g)} : Nt.Res}, Gc.And(Gc.Le(h, Nat.add(k, Gc.Regs.hp(s))), Gc.And(Hp.Live(y, q, max, Hp.Regs.at(s, h), g, new2, old2),
       Gc.And(Ah.Keeps(m, new, old, n, new2, old2), Gc.Alt({w == Nt.Wd.none{} : Nt.Wd}, Ah.Holds(Re.Tree.of(x), n, new2, old2, w)))))))))))
 
-# LAW: for a block bs of n words that the law reads as the value x, wherever it stands in the row, the reader gives none, or a
-# word that holds x
-law block.read:
-  for +fs: List<&2, Nt.Fun>
-  for +b: Nat
-  for +ns: Nm.Names
-  for +linked: Gc.Funs.in(Bl.Block.funs(b, ns), fs)
-  for +fine: Names.fine(ns)
-  for +us: List<&2, B.Func>
-  for +kids: B.Vals()
-  for +y: Rt.Layout
-  for +fit: Gc.Layout.fine(y)
-  for +q: Gc.Lim
-  for +max: Nat
-  for +m: List<&2, Nt.Wd>
-  for +r: Gc.Regs
-  for +g: Hp.Eng
-  for +new: List<&2, Gc.Spot>
-  for +old: List<&2, Gc.Spot>
-  for +live: Hp.Live(y, q, max, r, g, new, old)
-  for +xs: List<&2, Word(8n)>
-  for +bs: List<&2, Word(8n)>
-  for +zs: List<&2, Word(8n)>
-  for +a: Nat
-  for +n: Nat
-  for +size: {By.len(bs) == Nat.mul(8n, n) : Nat}
-  for +there: By.words(List.append(&2, Word(8n), xs, List.append(&2, Word(8n), bs, zs)), m, a)
-  for +s: Nat
-  for +t: Nat
-  for +places: Places(y, m, r, new, old, n, a, By.len(List.append(&2, Word(8n), xs, List.append(&2, Word(8n), bs, zs))), s, t, List.length(&2, Fl.Val, kids))
-  for +held: Kids.at(kids, m, new, old, t)
-  for +x: Fl.Val
-  for +means: {B.Body.is(Names.of(ns, us), kids, bs) == Some{B.Item.val{x}} : Maybe<&2, B.Item>}
-  for +good: {Re.Val.is_good(x, Re.Place.value{}) == True{} : Bool}
-  for +k: Nat
-  for +steps: Gc.Le(Nat.add(Nat.mul(16n, n), 32n), k)
-  Took(x, y, q, max, m, new, old, r, g, n, Gc.Fn.run(k, Nt.Fn.rt{Bl.Code.read(b)}, [Nt.Wd.adr{a}, Nt.Wd.num{By.len(xs)}, Nt.Wd.num{Nat.add(By.len(xs), By.len(bs))}, Nt.Wd.adr{s}], Hp.State.of(m, r, g), fs))
-
 # a word of a row that the reader knows: no function, no thunk, no array and no offer
 def Tag.is_known(+t: Nat) -> Bool:
   Bool.not(Bool.or(Nat.is_eq(t, 10n), Bool.or(Nat.is_eq(t, 11n), Bool.or(Nat.is_eq(t, 15n), Nat.is_eq(t, 16n)))))
@@ -402,41 +240,3 @@ def Cells.are_known(cs: B.Cells()) -> Bool:
       True{}
     case Con{B.Cell{_, hi}, rest}:
       Tag.is_known(B.Word.tag(hi)) && Cells.are_known(rest)
-
-# LAW: it gives the value when it knows each word
-law block.reads:
-  for +fs: List<&2, Nt.Fun>
-  for +b: Nat
-  for +ns: Nm.Names
-  for +linked: Gc.Funs.in(Bl.Block.funs(b, ns), fs)
-  for +fine: Names.fine(ns)
-  for +us: List<&2, B.Func>
-  for +kids: B.Vals()
-  for +y: Rt.Layout
-  for +fit: Gc.Layout.fine(y)
-  for +q: Gc.Lim
-  for +max: Nat
-  for +m: List<&2, Nt.Wd>
-  for +r: Gc.Regs
-  for +g: Hp.Eng
-  for +new: List<&2, Gc.Spot>
-  for +old: List<&2, Gc.Spot>
-  for +live: Hp.Live(y, q, max, r, g, new, old)
-  for +xs: List<&2, Word(8n)>
-  for +bs: List<&2, Word(8n)>
-  for +zs: List<&2, Word(8n)>
-  for +a: Nat
-  for +n: Nat
-  for +size: {By.len(bs) == Nat.mul(8n, n) : Nat}
-  for +there: By.words(List.append(&2, Word(8n), xs, List.append(&2, Word(8n), bs, zs)), m, a)
-  for +s: Nat
-  for +t: Nat
-  for +places: Places(y, m, r, new, old, n, a, By.len(List.append(&2, Word(8n), xs, List.append(&2, Word(8n), bs, zs))), s, t, List.length(&2, Fl.Val, kids))
-  for +held: Kids.at(kids, m, new, old, t)
-  for +x: Fl.Val
-  for +means: {B.Body.is(Names.of(ns, us), kids, bs) == Some{B.Item.val{x}} : Maybe<&2, B.Item>}
-  for +good: {Re.Val.is_good(x, Re.Place.value{}) == True{} : Bool}
-  for +k: Nat
-  for +steps: Gc.Le(Nat.add(Nat.mul(16n, n), 32n), k)
-  for +known: {Cells.are_known(Maybe.default(&2, B.Cells(), B.Cells.of(bs), Nil{})) == True{} : Bool}
-  Gives(Gc.Fn.run(k, Nt.Fn.rt{Bl.Code.read(b)}, [Nt.Wd.adr{a}, Nt.Wd.num{By.len(xs)}, Nt.Wd.num{Nat.add(By.len(xs), By.len(bs))}, Nt.Wd.adr{s}], Hp.State.of(m, r, g), fs))

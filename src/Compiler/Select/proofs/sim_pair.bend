@@ -146,7 +146,7 @@ def sim.open(+x: Ss.Fix, +fine: Ss.Fix.fine(x), n: Nat, +b: Fl.Atom, +d: Fl.Code
     case 1n+(+p) Sp.Pt{+env, +k, +m, +ls, +h, +e, +fs}:
       +s = {Fl.State{Fl.Code.open{b, d}, e, fs} : Fl.State}
       St.ends.with(x, Sn.Code.steps(x), 1n, 1n+p, Fl.Step.next{s}, Sl.Code.gen(d, Sl.Env.with(Sl.Exp.locs(2n, m, Nil{}), env), k, 2n+m), 0n, i => Nt.Ins.call{Sl.Rt.head(), [Sl.Atom.exp(env, b)], Nt.Ins.call{Sl.Rt.tail(), [Sl.Atom.exp(env, b)], i}}, ls, Ss.Here.state(h), Ss.Fix.fs(x),
-        St.with.any(x, fine, Sn.Code.steps(x), 1n, 1n+p, Sp.Pt{env, k, m, ls, h, e, fs}, room, at, b, fits, s, v => Fl.Step.open(v, d, e, fs), Nt.Ins.run(1n+p, Nt.Ins.call{Sl.Rt.head(), [Sl.Atom.exp(env, b)], Nt.Ins.call{Sl.Rt.tail(), [Sl.Atom.exp(env, b)], Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.locs(2n, m, Nil{}), env), k, 2n+m))}}, ls, Ss.Here.state(h), Ss.Fix.fs(x)),
+        St.with.any(x, fine, Sn.Code.steps(x), 1n, 1n+p, Sp.Pt{env, k, m, ls, h, e, fs}, room, at, b, fits, s, {==}, v => Fl.Step.open(v, d, e, fs), Nt.Ins.run(1n+p, Nt.Ins.call{Sl.Rt.head(), [Sl.Atom.exp(env, b)], Nt.Ins.call{Sl.Rt.tail(), [Sl.Atom.exp(env, b)], Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.locs(2n, m, Nil{}), env), k, 2n+m))}}, ls, Ss.Here.state(h), Ss.Fix.fs(x)),
           Sn.any.step(Fl.Atom.val(e, b), Ss.Fix.bs(x), s, v => Fl.Step.open(v, d, e, fs), {==}, {==}),
           +v => +a => ev => given => open.given(v, x, fine, p, b, fits, d, room, Sp.Pt{env, k, m, ls, h, e, fs}, at, a, ev, given, ih)))
 
@@ -287,7 +287,7 @@ def split.given(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +c: Bool, +b: Fl.Ato
 def sim.split(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +c: Bool, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +p: Sp.Pt, +at: Sp.At(x, p, Nat.add(Fl.Split.room(), room)), +fits: Ss.T(Fl.Atom.fits(b)), ih: Sn.Continue(x, n, d, room)) -> Sn.Sim(x, n, Fl.Code.split{c, b, d}, p):
   +s = {Fl.State{Fl.Code.split{c, b, d}, Sp.Pt.e(p), Sp.Pt.fs(p)} : Fl.State}
   St.ends.with(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, Sp.Pt.n(p), 0n), Sp.Pt.env(p)), Sp.Pt.k(p), 1n+Sp.Pt.n(p)), Fl.Split.room(), i => Sl.Ins.pair(Sp.Pt.exp(p, b), Nt.Ins.if{Sl.Test.first(c), Sp.Pt.loc(p), Sl.Exp.any(), i, Sl.Ins.stuck()}), Sp.Pt.ls(p), Sp.Pt.state(p), Ss.Fix.fs(x),
-    St.with.one(x, fine, Sn.Code.steps(x), 1n, n, p, Nat.add(Fl.Split.room(), room), at, b, fits, s, v => Fl.Step.split(c, Fl.Val.two(v), d, Sp.Pt.e(p), Sp.Pt.fs(p)), Sn.Pt.run(x, p, n, Sl.Ins.pair(Sp.Pt.exp(p, b), Nt.Ins.if{Sl.Test.first(c), Sp.Pt.loc(p), Sl.Exp.any(), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, Sp.Pt.n(p), 0n), Sp.Pt.env(p)), Sp.Pt.k(p), 1n+Sp.Pt.n(p))), Sl.Ins.stuck()})),
+    St.with.one(x, fine, Sn.Code.steps(x), 1n, n, p, Nat.add(Fl.Split.room(), room), at, b, fits, s, {==}, v => Fl.Step.split(c, Fl.Val.two(v), d, Sp.Pt.e(p), Sp.Pt.fs(p)), Sn.Pt.run(x, p, n, Sl.Ins.pair(Sp.Pt.exp(p, b), Nt.Ins.if{Sl.Test.first(c), Sp.Pt.loc(p), Sl.Exp.any(), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, Sp.Pt.n(p), 0n), Sp.Pt.env(p)), Sp.Pt.k(p), 1n+Sp.Pt.n(p))), Sl.Ins.stuck()})),
       Sn.one.step(Sp.Pt.val(p, b), Ss.Fix.bs(x), s, v => Fl.Step.split(c, Fl.Val.two(v), d, Sp.Pt.e(p), Sp.Pt.fs(p)), {==}, {==}),
       +v => +a => ev => term => given => split.given(x, fine, n, c, b, d, room, p, at, v, a, term, given, ih)))
 
@@ -370,7 +370,7 @@ def unpair.given(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +b: Fl.Atom, +d: Fl
 def sim.unpair(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +p: Sp.Pt, +at: Sp.At(x, p, Nat.add(Fl.Split.room(), room)), +fits: Ss.T(Fl.Atom.fits(b)), ih: Sn.Continue(x, n, d, room)) -> Sn.Sim(x, n, Fl.Code.unpair{b, d}, p):
   +s = {Fl.State{Fl.Code.unpair{b, d}, Sp.Pt.e(p), Sp.Pt.fs(p)} : Fl.State}
   St.ends.with(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(d, Sl.Env.with(Con{Nt.Exp.loc{1n+Sp.Pt.n(p)}, Sl.Exp.loads(2n, Sp.Pt.n(p), 0n)}, Sp.Pt.env(p)), Sp.Pt.k(p), 2n+Sp.Pt.n(p)), Fl.Split.room(), i => Sl.Ins.pair(Sp.Pt.exp(p, b), Nt.Ins.let{Sl.Exp.flag(Sp.Pt.loc(p)), i}), Sp.Pt.ls(p), Sp.Pt.state(p), Ss.Fix.fs(x),
-    St.with.one(x, fine, Sn.Code.steps(x), 1n, n, p, Nat.add(Fl.Split.room(), room), at, b, fits, s, v => Fl.Step.unpair(Fl.Val.two(v), d, Sp.Pt.e(p), Sp.Pt.fs(p)), Sn.Pt.run(x, p, n, Sl.Ins.pair(Sp.Pt.exp(p, b), Nt.Ins.let{Sl.Exp.flag(Sp.Pt.loc(p)), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Con{Nt.Exp.loc{1n+Sp.Pt.n(p)}, Sl.Exp.loads(2n, Sp.Pt.n(p), 0n)}, Sp.Pt.env(p)), Sp.Pt.k(p), 2n+Sp.Pt.n(p)))})),
+    St.with.one(x, fine, Sn.Code.steps(x), 1n, n, p, Nat.add(Fl.Split.room(), room), at, b, fits, s, {==}, v => Fl.Step.unpair(Fl.Val.two(v), d, Sp.Pt.e(p), Sp.Pt.fs(p)), Sn.Pt.run(x, p, n, Sl.Ins.pair(Sp.Pt.exp(p, b), Nt.Ins.let{Sl.Exp.flag(Sp.Pt.loc(p)), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Con{Nt.Exp.loc{1n+Sp.Pt.n(p)}, Sl.Exp.loads(2n, Sp.Pt.n(p), 0n)}, Sp.Pt.env(p)), Sp.Pt.k(p), 2n+Sp.Pt.n(p)))})),
       Sn.one.step(Sp.Pt.val(p, b), Ss.Fix.bs(x), s, v => Fl.Step.unpair(Fl.Val.two(v), d, Sp.Pt.e(p), Sp.Pt.fs(p)), {==}, {==}),
       +v => +a => ev => term => given => unpair.given(x, fine, n, b, d, room, p, at, v, a, term, given, ih)))
 
@@ -494,7 +494,7 @@ def norm.given(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +b: Fl.Atom, +d: Fl.C
 def sim.norm(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +p: Sp.Pt, +at: Sp.At(x, p, Nat.add(Fl.Norm.room(), room)), +fits: Ss.T(Fl.Atom.fits(b)), ih: Sn.Continue(x, n, d, room)) -> Sn.Sim(x, n, Fl.Code.norm{b, d}, p):
   +s = {Fl.State{Fl.Code.norm{b, d}, Sp.Pt.e(p), Sp.Pt.fs(p)} : Fl.State}
   St.ends.with(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(d, Sl.Env.snoc(Sp.Pt.env(p), Sp.Pt.loc(p)), Sp.Pt.k(p), 1n+Sp.Pt.n(p)), Fl.Norm.room(), i => Sl.Ins.norm(Sp.Pt.exp(p, b), i), Sp.Pt.ls(p), Sp.Pt.state(p), Ss.Fix.fs(x),
-    St.with.one(x, fine, Sn.Code.steps(x), 1n, n, p, Nat.add(Fl.Norm.room(), room), at, b, fits, s, v => Fl.Step.bind(Fl.Val.norm(v), d, Sp.Pt.e(p), Sp.Pt.fs(p)), Sn.Pt.run(x, p, n, Sl.Ins.norm(Sp.Pt.exp(p, b), Sn.Pt.bind(p, d))),
+    St.with.one(x, fine, Sn.Code.steps(x), 1n, n, p, Nat.add(Fl.Norm.room(), room), at, b, fits, s, {==}, v => Fl.Step.bind(Fl.Val.norm(v), d, Sp.Pt.e(p), Sp.Pt.fs(p)), Sn.Pt.run(x, p, n, Sl.Ins.norm(Sp.Pt.exp(p, b), Sn.Pt.bind(p, d))),
       Sn.one.step(Sp.Pt.val(p, b), Ss.Fix.bs(x), s, v => Fl.Step.bind(Fl.Val.norm(v), d, Sp.Pt.e(p), Sp.Pt.fs(p)), {==}, {==}),
       +v => +a => ev => term => given => norm.given(x, fine, n, b, d, room, p, at, v, a, term, given, ih)))
 
@@ -573,6 +573,6 @@ def pair.given(+x: Ss.Fix, +n: Nat, +c: Bool, +b: Fl.Atom, +d: Fl.Code, +room: N
 def sim.pair(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +c: Bool, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +p: Sp.Pt, +at: Sp.At(x, p, room), +fits: Ss.T(Fl.Atom.fits(b)), ih: Sn.Continue(x, n, d, room)) -> Sn.Sim(x, n, Fl.Code.pair{c, b, d}, p):
   +s = {Fl.State{Fl.Code.pair{c, b, d}, Sp.Pt.e(p), Sp.Pt.fs(p)} : Fl.State}
   St.ends.with(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, Sp.Pt.n(p), 0n), Sp.Pt.env(p)), Sp.Pt.k(p), 1n+Sp.Pt.n(p)), 0n, i => Nt.Ins.let{Sp.Pt.exp(p, b), Nt.Ins.if{Sl.Test.first(c), Sp.Pt.loc(p), Sl.Exp.any(), i, Sl.Ins.stuck()}}, Sp.Pt.ls(p), Sp.Pt.state(p), Ss.Fix.fs(x),
-    St.with.one(x, fine, Sn.Code.steps(x), 1n, n, p, room, at, b, fits, s, v => Fl.Step.split(c, Fl.Val.pair(v), d, Sp.Pt.e(p), Sp.Pt.fs(p)), Sn.Pt.run(x, p, n, Nt.Ins.let{Sp.Pt.exp(p, b), Nt.Ins.if{Sl.Test.first(c), Sp.Pt.loc(p), Sl.Exp.any(), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, Sp.Pt.n(p), 0n), Sp.Pt.env(p)), Sp.Pt.k(p), 1n+Sp.Pt.n(p))), Sl.Ins.stuck()}}),
+    St.with.one(x, fine, Sn.Code.steps(x), 1n, n, p, room, at, b, fits, s, {==}, v => Fl.Step.split(c, Fl.Val.pair(v), d, Sp.Pt.e(p), Sp.Pt.fs(p)), Sn.Pt.run(x, p, n, Nt.Ins.let{Sp.Pt.exp(p, b), Nt.Ins.if{Sl.Test.first(c), Sp.Pt.loc(p), Sl.Exp.any(), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, Sp.Pt.n(p), 0n), Sp.Pt.env(p)), Sp.Pt.k(p), 1n+Sp.Pt.n(p))), Sl.Ins.stuck()}}),
       Sn.one.step(Sp.Pt.val(p, b), Ss.Fix.bs(x), s, v => Fl.Step.split(c, Fl.Val.pair(v), d, Sp.Pt.e(p), Sp.Pt.fs(p)), {==}, {==}),
       +v => +a => ev => term => given => pair.given(x, n, c, b, d, room, p, at, v, a, term, given, ih)))

@@ -54,7 +54,7 @@ def Fuel(+n: Nat, +k: Nat, +p: Nat) -> Data:
 # Flow gets to a state s, whose next step is the call d. The words of the bottom frame are
 # not among those of s
 def Round.next(+x: Ss.Fix, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
-  Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Ss.Call, d => Hp.Ex(Nat, p => Gc.And({Fl.State.run(i, Ss.Fix.bs(x), t) == Fl.Step.next{s} : Fl.Step},
+  Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Ss.Call, d => Hp.Ex(Nat, p => Gc.And(Ss.Path(i, Ss.Fix.bs(x), t, s),
     Gc.And({Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step}, Gc.And(Gc.Le(Call.words(d), 2n+Fs.State.words(s)),
       Gc.And(Fuel(n, k, p), Ss.Is.call(x, d, p, r)))))))))
 
