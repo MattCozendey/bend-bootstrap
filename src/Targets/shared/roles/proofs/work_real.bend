@@ -23,6 +23,7 @@ import ./role_fine.bend as Rf
 import ./never.bend as Nv
 import ./state.bend as Sa
 import ./steps.bend as Sp
+import ./kinds_left.bend as Kl
 
 # Kinds
 # -----
@@ -207,7 +208,7 @@ def Bs(~limits: Cfg.Limits, +q: Fs.Prog) -> List<&2, Fl.Block>:
 # the two halves of Kinds.law
 def Kinds.frame(~limits: Cfg.Limits) -> Type:
   @+q: Fs.Prog -> @+p: T.Bytes() -> @+i: T.Bytes() -> @+rs: List<&2, T.Bytes()> -> @+good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}) ->
-    @+path: Pa.Path -> @+f: Nt.Fn -> @+vs: Fl.Val -> @+gs: Nc.Holes() -> {Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{Pa.Place{Fl.Frame{f, vs}, gs}} : Maybe<&2, Pa.Place>} -> Ss.T(Sa.Levels.are_kinds(vs))
+    @+path: Pa.Path -> @+f: Nt.Fn -> @+vs: Fl.Val -> @+gs: Nc.Holes() -> {Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{Pa.Place{Fl.Frame{f, vs}, gs}} : Maybe<&2, Pa.Place>} -> Ss.T(Sa.Levels.are_kinds(Ro.Values.left(vs, gs, 1n)))
 
 def Kinds.value(~limits: Cfg.Limits) -> Type:
   @+q: Fs.Prog -> @+p: T.Bytes() -> @+i: T.Bytes() -> @+rs: List<&2, T.Bytes()> -> @+good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}) ->
@@ -219,24 +220,23 @@ def Wrong(~limits: Cfg.Limits, +q: Fs.Prog, +u: Pa.Offer) -> Data:
   Gc.Alt(Sa.Job.wrong(Nv.Prog.cuts(q), Bs(~limits, q), u), Gc.Alt(Sa.Job.loose(Nv.Prog.cuts(q), Bs(~limits, q), u), Sa.Offer.mixed(u)))
 
 def needed.kinds(~limits: Cfg.Limits, first: Kinds.frame(~limits), +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: Nv.Bs(), +good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}), +u: Pa.Offer, +path: Pa.Path, +k: Nat,
-  h: Hp.Ex(Pa.Place, x => Gc.And({Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{x} : Maybe<&2, Pa.Place>}, {Pa.Place.offer(k, Fs.Prog.blocks(q), x) == Some{u} : Maybe<&2, Pa.Offer>}))) -> Ss.T(Sa.Levels.are_kinds(Offer.vals(u))):
+  h: Hp.Ex(Pa.Place, x => Gc.And({Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{x} : Maybe<&2, Pa.Place>}, {Pa.Place.offer(k, Fs.Prog.blocks(q), x) == Some{u} : Maybe<&2, Pa.Offer>}))) -> Ss.T(Sa.Levels.are_kinds(Kl.Offer.vals(u))):
   match h:
     case Tuple{Pa.Place{Fl.Frame{+f, +vs}, +gs}, Tuple{+e, +a}}:
-      +x = {Pa.Place{Fl.Frame{f, vs}, gs} : Pa.Place}
-      kinds.offer(k, Fs.Prog.blocks(q), x, u, Pa.Place.beside(k, Fs.Prog.blocks(q), x), a, first(q, p, i, rs, good, path, f, vs, gs, e))
+      Kl.offer(k, Fs.Prog.blocks(q), f, vs, gs, u, a, first(q, p, i, rs, good, path, f, vs, gs, e))
 
 # the levels of the frame of a call that the run has
-def real.kinds(~limits: Cfg.Limits, first: Kinds.frame(~limits), +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: Nv.Bs(), +good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}), +u: Pa.Offer, r: Nv.Real(q, i, rs, u)) -> Ss.T(Sa.Levels.are_kinds(Offer.vals(u))):
+def real.kinds(~limits: Cfg.Limits, first: Kinds.frame(~limits), +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: Nv.Bs(), +good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}), +u: Pa.Offer, r: Nv.Real(q, i, rs, u)) -> Ss.T(Sa.Levels.are_kinds(Kl.Offer.vals(u))):
   match u r:
     case +u1 Inl{Tuple{+path, Tuple{+k, +e}}}: needed.kinds(~limits, first, q, p, i, rs, good, u1, path, k, bind.inv(Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs), k, Fs.Prog.blocks(q), u1, e))
-    case Pa.Offer{+f, +us, +hs} Inr{Tuple{+path, Tuple{+vs, Tuple{+gs, Tuple{+k, Tuple{+e, Tuple{_, Tuple{+eu, _}}}}}}}}:
+    case Pa.Offer{+f, +us, +hs} Inr{Tuple{+path, Tuple{+vs, Tuple{+gs, Tuple{+k, Tuple{+e, Tuple{+ih, Tuple{+eu, _}}}}}}}}:
       %Equal.sym(Fl.Val, us, Ro.Values.left(vs, hs, 1n), eu) : Ss.T(Sa.Levels.are_kinds(_))
-      kinds.left(vs, hs, 1n, first(q, p, i, rs, good, path, f, vs, gs, e))
+      Kl.stuck(vs, gs, hs, 1n, ih, first(q, p, i, rs, good, path, f, vs, gs, e))
 
 # never.bend, for a run that is good
 def never(~limits: Cfg.Limits, nv: Nv.Never(~limits), +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: Nv.Bs(), good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}), +u: Pa.Offer, +r: Nv.Real(q, i, rs, u), +g: Nt.Fn, +cut: Nv.Is.cut(q, g, u), +m: Nat, e: {Nv.Helper.at(~limits, q, g, u, m) == Fl.Step.wrong{} : Fl.Step}) -> Empty:
   match good:
-    case Tuple{+n, Tuple{+ds, Tuple{+hs, Tuple{+read, Tuple{+ok, Tuple{+eq, Tuple{_, +apart}}}}}}}: nv(n, ds, hs, q, p, read, ok, eq, apart, i, rs, u, r, g, cut, m, e)
+    case Tuple{+n, Tuple{+ds, Tuple{+hs, Tuple{+read, Tuple{+ok, Tuple{+eq, Tuple{+fine, +apart}}}}}}}: nv(n, ds, hs, q, p, read, ok, eq, apart, fine, i, rs, u, r, g, cut, m, e)
 
 def fine.with(~limits: Cfg.Limits, nv: Nv.Never(~limits), first: Kinds.frame(~limits), second: Kinds.value(~limits), +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: Nv.Bs(), +good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}), u: Pa.Offer, +r: Nv.Real(q, i, rs, u), h: Wrong(~limits, q, u)) -> Empty:
   match u r h:
