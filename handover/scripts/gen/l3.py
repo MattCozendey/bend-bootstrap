@@ -91,16 +91,24 @@ HF=[('hn','Bool.not(I.c.has(l, e))',[],no(a('P',e)),None),
    an(no(a('W','w1','out')),same(C('ri0'),no(a('M'))),same(C('ui0'),no(an(a('M'),a('W','w1','one'))))),None)]
 HR2='{Tt.so(I.is_at(under, k), Tt.same(I.is_at(root, r), Tt.pick(I.c.from(l, k, L.Who.out{}), U32.is_eq(k, r), I.c.root(l, k, r)))) == True{} : Bool}'
 pre=[(vs,f,n if not q else f"Ev.out(j => {{{t} == True{{}} : Bool}}, {n}, {{j}})") for n,t,vs,f,q in HF]+[(['k','r'],so(C('u0','k'),same(C('r0','r'),ite(a('F','k','out'),a('E','k','r'),a('R','k','r')))),f"Ev.out(r => {HR2}, Ev.out(k => Ev.Every(r => {HR2}), hr, {{k}}), {{r}})")]
-op_=Oper('told_call',SP.replace("+l: L.Link, ","+l: L.Link, +d: I.Items(), +g: I.Ranks(), ")+", +ov: Maybe<&2, L.Who>, +di: I.Due"+f", +old: W.Spots(y => I.Local(l, d, g, {X0}, y)), "+", ".join(EV(n,t) if q else hb(n,t) for n,t,_,_,q in HF)+f", +hr: Ev.Every(k => Ev.Every(r => {HR2}))",[],[born(),opened2(),hung()],{},pre,
+op_=Oper('told_came',SP.replace("+l: L.Link, ","+l: L.Link, +d: I.Items(), +g: I.Ranks(), ")+", +ov: Maybe<&2, L.Who>, +di: I.Due"+f", +old: W.Spots(y => I.Local(l, d, g, {X0}, y)), "+", ".join(EV(n,t) if q else hb(n,t) for n,t,_,_,q in HF)+f", +hr: Ev.Every(k => Ev.Every(r => {HR2}))",[],[born(),opened2()],{},pre,
  xx='',xt=(X0,X1),sparams=SP,sargs="l, e, s0, node, w1, t0, under, root",ctx=dict(CT,of0='Maybe.is_some(&2, Pa.Offer, Ro.Item.offer(I.item(d, node)))'),consts=['e','w1','t0','node'],rs='Nil{}',
  xold={'Xr':lambda A,j:(F,f"Ed.freed.none(l, {uterm(j)})"),**{n:(lambda A,j:F) for n in ('Xs','Xt','Xp','Xa','Xb','Xf')}},
- xch={'Xp':lambda A,j:(orr(E(e,j),F),'{==}'),'Xt':lambda A,j:(orr(E(e,j),F),'{==}'),'Xr':lambda A,j:(F,f"Ed.freed.none({op_.T(3)}, {uterm(j)})"),**{n:(lambda A,j:(F,'{==}')) for n in ('Xs','Xa','Xb','Xf')}})
+ xch={'Xp':lambda A,j:(orr(E(e,j),F),'{==}'),'Xt':lambda A,j:(orr(E(e,j),F),'{==}'),'Xr':lambda A,j:(F,f"Ed.freed.none({op_.T(2)}, {uterm(j)})"),**{n:(lambda A,j:(F,'{==}')) for n in ('Xs','Xa','Xb','Xf')}})
 add(op_)
+# its parent lists it
+XH="I.X{Nil{}, zs, Nil{}, Nil{}, ps, Nil{}, ov, di}"
+oh=Oper('told_hang',"+l: L.Link, +d: I.Items(), +g: I.Ranks(), +e: U32, +under: Maybe<&2, U32>, +zs: L.Us(), +ps: L.Us(), +ov: Maybe<&2, L.Who>, +di: I.Due"+f", +old: W.Spots(y => I.Local(l, d, g, {XH}, y)), "+hb('ho','I.c.open(l, e)')+", "+EV('hu','Tt.so(I.is_at(under, j), I.c.under(l, e, j))'),[],[hung()],{},
+ [([],a('O',e),'ho'),(['j'],so(C('u0','j'),a('U',e,'j')),"Ev.out(j => {Tt.so(I.is_at(under, j), I.c.under(l, e, j)) == True{} : Bool}, hu, {j})")],
+ xx='',xt=(XH,XH),sparams="+l: L.Link, +e: U32, +under: Maybe<&2, U32>",sargs="l, e, under",ctx=CT,consts=['e'],rs='Nil{}',
+ xold={'Xr':lambda A,j:(F,f"Ed.freed.none(l, {uterm(j)})"),**{n:(lambda A,j:F) for n in ('Xs','Xa','Xb','Xf')}},
+ xch={'Xr':lambda A,j:(F,f"Ed.freed.none({oh.T(1)}, {uterm(j)})"),**{n:(lambda A,j:(F,'{==}')) for n in ('Xs','Xa','Xb','Xf')}})
+add(oh); USES['told_hang']='import ./build.bend as Nb\n'
 # e stays: its parent lists it, and nobody waits in vain
 flat('told_part',xt(ps='Con{e, ps}'),xt(),[(['k'],so(an(a('O',e),a('U',e,'k')),a('Pt','k',e)),"Ev.out(j => {Tt.so(I.c.open(l, e) && I.c.under(l, e, j), I.c.part(l, j, e)) == True{} : Bool}, hl, {k})"),
   (['k'],so(an(a('O',e),a('U',e,'k'),a('Sp','k')),no(a('An',e))),"Ev.out(j => {Tt.so(I.c.open(l, e) && (I.c.under(l, e, j) && I.c.stops(l, j)), Bool.not(I.c.silent(l, e))) == True{} : Bool}, hs, {k})")],
  [EV('hl','Tt.so(I.c.open(l, e) && I.c.under(l, e, j), I.c.part(l, j, e))'),EV('hs','Tt.so(I.c.open(l, e) && (I.c.under(l, e, j) && I.c.stops(l, j)), Bool.not(I.c.silent(l, e)))')],xold={'Xp':con('ps','e')},xch={'Xp':plain('ps')})
-USES['told_call']='import ./build.bend as Nb\n'
+USES['told_came']='import ./build.bend as Nb\n'
 src=open('l5.py').read(); i=src.index("    HEAD='''"); l4.HEAD=src[i+len("    HEAD='''"):src.index("'''",i+15)]
 if __name__=='__main__':
     for nm in sys.argv[1:]: go(nm)

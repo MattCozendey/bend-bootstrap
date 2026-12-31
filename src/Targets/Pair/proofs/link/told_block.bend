@@ -20,6 +20,7 @@ import ./supply.bend as Su
 import ./traces.bend as Tc
 import ./look.bend as Lo
 import ./rest.bend as Re
+import ./rest_steps.bend as Rs
 import ./stops.bend as St
 import ./free.bend as Fr
 import ./release_run.bend as Rn
