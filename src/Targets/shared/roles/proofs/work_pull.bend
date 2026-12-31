@@ -273,3 +273,22 @@ def pull.data(ss: List<&2, Ro.Say<T.Bytes()>>, +run: Ro.Run, +ns: B.Names, +t: R
 # FACT
 def pull(+run: Ro.Run, +ns: B.Names, +ss: List<&2, Ro.Say<T.Bytes()>>, +t: Ro.Talk, +u: Ro.Talk, +cs: Li.Claims(), +ws: Li.Tab(), +e: {Ro.Says.hear(ss, False{}, ns, t) == Some{Ro.Heard{u, cs}} : Maybe<&2, Ro.Heard>}, +st: Sa.Works.stand(run, Sa.Talk.work(t)), own: Owns(run, cs), +same: Sa.Works.same(Sa.Talk.work(u), ws)) -> Pull(run, t, u, ws):
   pull.data(ss, run, ns, t, u, cs, ws, e, st, own, same)
+
+# The calls alone
+# ---------------
+
+def stand.go(+run: Ro.Run, +t: Ro.Talk, +t1: Ro.Talk, +u: Ro.Talk, +c1: Li.Claims(), +c2: Li.Claims(), +rest: List<&2, Ro.Say<T.Bytes()>>, +ns: B.Names, +m: Li.Moved(Sa.Talk.work(t), Sa.Talk.work(t1), c1), +st: Sa.Works.stand(run, Sa.Talk.work(t)), +e2: {Hears(rest, ns, t1) == Some{Ro.Heard{u, c2}} : Maybe<&2, Ro.Heard>}, own: Gc.And(Owns(run, c1), Owns(run, c2)),
+  more: @+t1: Ro.Talk -> @+c2: Li.Claims() -> {Hears(rest, ns, t1) == Some{Ro.Heard{u, c2}} : Maybe<&2, Ro.Heard>} -> Sa.Works.stand(run, Sa.Talk.work(t1)) -> Owns(run, c2) -> Sa.Works.stand(run, Sa.Talk.work(u))) -> Sa.Works.stand(run, Sa.Talk.work(u)):
+  (o1, o2) = own
+  more(t1)(c2)(e2)(stand.moved(run, Sa.Talk.work(t), Sa.Talk.work(t1), c1, m, st, o1))(o2)
+
+def stand.more(+run: Ro.Run, +ns: B.Names, +s: Ro.Say<T.Bytes()>, +t: Ro.Talk, +u: Ro.Talk, +cs: Li.Claims(), +st: Sa.Works.stand(run, Sa.Talk.work(t)), +own: Owns(run, cs), +rest: List<&2, Ro.Say<T.Bytes()>>, h: Parts(Ro.Say.hear(s, False{}, ns, t), rest, ns, u, cs),
+  more: @+t1: Ro.Talk -> @+c2: Li.Claims() -> {Hears(rest, ns, t1) == Some{Ro.Heard{u, c2}} : Maybe<&2, Ro.Heard>} -> Sa.Works.stand(run, Sa.Talk.work(t1)) -> Owns(run, c2) -> Sa.Works.stand(run, Sa.Talk.work(u))) -> Sa.Works.stand(run, Sa.Talk.work(u)):
+  (+t1, (+c1, (+c2, (+e1, (+e2, +ec))))) = h
+  stand.go(run, t, t1, u, c1, c2, rest, ns, say.moved(s, ns, t, t1, c1, e1), st, e2, owns.split(run, c1, c2, (%Equal.sym(Li.Claims(), List.append(&2, Ro.Claim, c1, c2), cs, ec) : Owns(run, _); own)), more)
+
+# FACT: the run has the calls of the new talk itself
+def stand(ss: List<&2, Ro.Say<T.Bytes()>>, +run: Ro.Run, +ns: B.Names, +t: Ro.Talk, +u: Ro.Talk, +cs: Li.Claims(), +e: {Hears(ss, ns, t) == Some{Ro.Heard{u, cs}} : Maybe<&2, Ro.Heard>}, +st: Sa.Works.stand(run, Sa.Talk.work(t)), +own: Owns(run, cs)) -> Sa.Works.stand(run, Sa.Talk.work(u)):
+  match ss e:
+    case Nil{} +e1: (%Equal.sym(Li.Tab(), Sa.Talk.work(u), Sa.Talk.work(t), ready.of(t, u, cs, e1)) : Sa.Works.stand(run, _); st)
+    case Con{+s, +rest} +e1: stand.more(run, ns, s, t, u, cs, st, own, rest, next.of(Ro.Say.hear(s, False{}, ns, t), rest, ns, u, cs, e1), t1 => c2 => a => b => c => stand(rest, run, ns, t1, u, c2, a, b, c))
