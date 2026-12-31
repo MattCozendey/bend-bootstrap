@@ -14,4 +14,5 @@ STATE (newest last)
  Task 1 is proven for the link: sizes_row.bend (Row.law), sizes_out.bend (Message.law), dues.bend (few; role: the due of the pair gives the due of each role; pair: is_kept; last: request and names come out of one message of the first role).
    lower files: turns, lessens (each step of the link in a row, without the invariant), tally, tally_row, tally_evict, most (bytes at most).
    left for L9 (nest.bend): Shapes.fit and Word.fits of the state (the heap has at most the bytes that the link counts), and that the word of the user is not longer than the row it came in.
- 2. goes.bend: the statements of task 2 (Act.law, Start.law, End.law, Wake.law). Not proven yet.
+ The last judged whole book: commit bcb7fd9e plus goes_act.bend, our solver finds 112125 of 112125 defs, and all defs of task 1 are in it. A single check of dues.bend ends with main.fine~memory, so only the whole book judges it.
+ 2. goes.bend: the statements of task 2. Proven: Act.law (goes_act), Start.law (goes_row, goes_start, goes_main), Wake.law (goes_wake, goes_due). Open: End.law, then the marks in Side.near as an invariant of its own, then the way from the wake to the start of main (Link.clean and the start of role two come between).

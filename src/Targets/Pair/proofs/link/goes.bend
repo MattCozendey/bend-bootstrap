@@ -130,7 +130,7 @@ def End.law(+l: L.Link) -> Type:
 
 # an open offer of main without an answer, that main waits for
 def Awaited(-l: L.Link, +c: U32) -> Data:
-  K.P2(So(I.c.open(l, c) && (I.c.from(l, c, L.Who.one{}) && I.c.silent(l, c))), So(L.Wait.is_any(L.Side.wait(one(l))) || I.s.awaits(l, L.Who.one{}, c)))
+  K.P2(So(I.c.open(l, c) && (I.c.from(l, c, L.Who.one{}) && I.c.silent(l, c))), So(L.Wait.is_any(L.Side.wait(one(l))) || (I.s.named(l, L.Who.one{}, c) && I.s.awaits(l, L.Who.one{}, c))))
 
 def Wake.law(+l: L.Link, +c: U32) -> Type:
   Mine(l) -> So(L.Side.is_idle(one(l))) -> Awaited(l, c) -> So(L.Side.runs(one(Launch.link(L.Link.launch(L.Link.wake(l, c), L.Who.one{})))))
