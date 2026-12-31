@@ -141,9 +141,9 @@ def room.exp(+b: Nat, +small: Sp.Le(Sp.Alloc.words(b), U32.to_nat(Sp.Ask.most())
 
 # the row of b bytes is at hp, in no cell, and all that the role has is there
 def Row(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +ds: Ck.Arrs(), +b: Nat, +hp: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng) -> Data:
-  Hp.Ex(Ch.Spots(), cs => Hp.Ex(Ck.Arrs(), es => Hp.Ex(Nat, at => Hp.Ex(Nt.Wd, w => Sp.And(Sp.Regs.fit(y, r, Nil{}, cs), Sp.And({Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g),
+  Hp.Ex(Ch.Spots(), cs => Hp.Ex(Ck.Arrs(), es => Hp.Ex(Nat, at => Hp.Ex(Nt.Wd, w => Sp.And(Sp.Regs.fit(y, r, Nil{}, cs), Sp.And({Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g), Sp.And(Ck.Spans(r),
     Sp.And(A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), es, Hp.Eng.max(g0)), Sp.And({Sp.Regs.next(r) == w : Nt.Wd}, Sp.And(Ch.After(Sp.Tree.nil{}, z, vs, ds, es, m, cs, at, w, Ss.Slots.values(s)), Sp.And(Ck.Lows(s, m0, m),
-      Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), hp), Sp.Regs.end(r)), Hp.Spots.apart(cs, hp, Nt.Byte.words(b)))))))))))))))
+      Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), hp), Sp.Regs.end(r)), Hp.Spots.apart(cs, hp, Nt.Byte.words(b))))))))))))))))
 
 def RowEnds(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +ds: Ck.Arrs(), +b: Nat, +res: Nt.Res) -> Data:
   Sp.Alt(Hp.Ex(Nt.State, t => Sp.And({res == Nt.Res.ret{Nt.Wd.none{}, t} : Nt.Res}, Cd2.Stopped(y, g0, t))),
@@ -158,6 +158,11 @@ def at.regs(r: Sp.Regs, +w: Nt.Wd, +a: Nat) -> Sp.And({Sp.Regs.end(Hp.Regs.at(Hp
   match r:
     case Sp.Regs{_, _, _, _, _, _, _, _}:
       ({==}, {==})
+
+def spans.at(r: Sp.Regs, -a: Nat, h: Ck.Spans(r)) -> Ck.Spans(Hp.Regs.at(r, a)):
+  match r h:
+    case Sp.Regs{_, _, _, _, _, _, _, _} h:
+      h
 
 def room.most(+y: Rt.Layout, r: Sp.Regs, +w: Nat, +a: Nat, +le: Sp.Le(w, a), h: Sp.Regs.room(r, a)) -> Sp.Le(Nat.add(w, Sp.Regs.hp(r)), Hp.Regs.most(y, r)):
   match r h:
@@ -184,7 +189,7 @@ def row.does(+q: Nat, +ls: Ws(), +b: Nat, +e1: Cm.Is(ls, 1n, Nt.Wd.num{Nt.Byte.w
 def row.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +ds: Ck.Arrs(), +b: Nat, +q: Nat, +fs: Cr.Fs(), +top: Nat, +at: Nat, +m: Ws(), +rg: Sp.Regs, +g: Hp.Eng, +w: Nt.Wd,
   new: Ck.New(y, s, m0, g0, Sp.Tree.nil{}, z, vs, ds, Sp.Alloc.words(b), m, rg, g, w, at)) ->
   Cd2.Ends(res => RowEnds(y, s, m0, g0, z, vs, ds, b, res), Code.row(), q, Nt.Wds.snoc(Cm.Ls2(Nt.Wds.snoc(Ls.row(b), Nt.Wd.adr{top}), Nt.Wd.adr{at}), Nt.Wd.num{0n}), Cr.St(m, Hp.Regs.keep(rg, w), g), fs):
-  (+cs, (+es, (+fit, (+pg, (+ok, (+gr, (+room, (fl, (after, lows))))))))) = new
+  (+cs, (+es, (+fit, (+pg, (+ok, (+gr, (+room, (sp, (fl, (after, lows)))))))))) = new
   +r = Hp.Regs.keep(rg, w)
   +hp = Sp.Regs.hp(r)
   +wb = Nt.Byte.words(b)
@@ -195,8 +200,8 @@ def row.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +s: Ss.Slots, +m0: Ws(), +g0
   +ea = L.fst({Sp.Regs.end(Hp.Regs.at(r, a)) == end : Nat}, {Sp.Regs.next(Hp.Regs.at(r, a)) == w : Nt.Wd}, at.regs(rg, w, a))
   +en = L.snd({Sp.Regs.end(Hp.Regs.at(r, a)) == end : Nat}, {Sp.Regs.next(Hp.Regs.at(r, a)) == w : Nt.Wd}, at.regs(rg, w, a))
   (Nt.Res.ret{Nt.Wd.adr{hp}, Cr.St(m, Hp.Regs.at(r, a), g)}, (row.does(q, Nt.Wds.snoc(Cm.Ls2(Nt.Wds.snoc(Ls.row(b), Nt.Wd.adr{top}), Nt.Wd.adr{at}), Nt.Wd.num{0n}), b, {==}, {==}, m, r, g, fs, Ft.below(a, end, En.cap.of(g, end, ok, pg), ae)),
-    Inr{(hp, (m, (Hp.Regs.at(r, a), (g, ({==}, (cs, (es, (at, (w, (Wr.fit.move(y, fine, r, Nil{}, cs, fit, a, L.le.up(wb, hp), le), (Equal.trans(Nat, Sp.Regs.end(Hp.Regs.at(r, a)), end, Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), ea, pg), (ok, (gr, (fl, (en, (after, (lows,
-      ((%Equal.sym(Nat, Sp.Regs.end(Hp.Regs.at(r, a)), end, ea) : Sp.Le(a, _); ae), apart.old(y, r, cs, hp, wb, Hp.apart.hp(y, fine, r, Nil{}, cs, fit, hp, wb, K.le.refl(hp), Inl{le}))))))))))))))))))))}))
+    Inr{(hp, (m, (Hp.Regs.at(r, a), (g, ({==}, (cs, (es, (at, (w, (Wr.fit.move(y, fine, r, Nil{}, cs, fit, a, L.le.up(wb, hp), le), (Equal.trans(Nat, Sp.Regs.end(Hp.Regs.at(r, a)), end, Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), ea, pg), (ok, (gr, (spans.at(r, a, sp), (fl, (en, (after, (lows,
+      ((%Equal.sym(Nat, Sp.Regs.end(Hp.Regs.at(r, a)), end, ea) : Sp.Le(a, _); ae), apart.old(y, r, cs, hp, wb, Hp.apart.hp(y, fine, r, Nil{}, cs, fit, hp, wb, K.le.refl(hp), Inl{le})))))))))))))))))))))}))
 
 # the stop of a row
 def row.stop(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +ds: Ck.Arrs(), +b: Nat) -> Cd2.Full(res => RowEnds(y, s, m0, g0, z, vs, ds, b, res), y, g0, Nt.Wd.none{}):
