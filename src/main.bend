@@ -232,6 +232,8 @@ import ./Targets/Spirv/Build/proofs/lanes_quiet_choice.bend as LanesQuiet
 import ./Targets/Spirv/Build/proofs/lanes_flags_shown.bend as LanesFlagsShown
 import ./Targets/Spirv/Build/proofs/two_modules.bend as SpirvTwoModules
 import ./Targets/Spirv/Build/proofs/lanes_ground.bend as LanesGround
+import ./Targets/Spirv/Build/proofs/lanes_ground_start.bend as LanesGroundStart
+import ./Targets/Spirv/Machine/proofs/arrays_seen.bend as LaneArraysSeen
 import ./Targets/Spirv/Build/proofs/lanes_jump_shown.bend as LanesJumpShown
 import ./Targets/Spirv/Build/proofs/lanes_live_proof.bend as LanesLiveProof
 import ./Targets/Spirv/Build/proofs/lanes_halt_places.bend as LanesHaltPlaces

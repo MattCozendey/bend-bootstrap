@@ -19,6 +19,8 @@
                 if m(l, 104) != 0 { is("E2 an echo is past the ground", m(l, 104) >= g, format!("lane {l}: {:#x} {g:#x}", m(l, 104))) } } }
               let p = m(0, 119); if p != 0 { is("E2 the parked place is past the ground", p >= g, format!("{p:#x} {g:#x}")) } }
         }
+        let was = SEEN.with(|x| { let mut x = x.borrow_mut(); let w = *x.get("E2 ground before").unwrap_or(&0); x.insert("E2 ground before".into(), g as u64); let e = *x.get("E2 mode before").unwrap_or(&0); x.insert("E2 mode before".into(), m(0, 49) as u64); (w, e) });
+        if was.0 != 0 && g == 0 { hit(&format!("E2 the checkpoint went: mode {} to {}", was.1, m(0, 49)), format!("ground {:#x}", was.0)) }
         if g == 0 { hit("E2 no checkpoint", format!("mode {mode}")) }
         is("E3 status 5 has no checkpoint", st != 5 || g == 0, format!("{g:#x}"));
     }

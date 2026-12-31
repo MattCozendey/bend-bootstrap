@@ -6,8 +6,14 @@ M4 OF THE LANES: src/Targets/Spirv/Build/proofs/two_modules.bend: the host reads
 E2 AND E3 OF THE LANES (lanes-memory.txt of codec): src/Targets/Spirv/Build/proofs/lanes_ground.bend, on the text of wip/lanescells bcd93ec45. 1346 of 1346 in its small book. In no whole book yet.
   Held = N.Check.at and four facts that it lacks: the words of the call are below the ground; the bottom frame is as it was; no array at the checkpoint; Clear: also the notes and the watched frames are apart from it.
   N.Check.now has to take Held and Clear. Then e2 keeps Held for all that a lane writes in its places and the notes, clear.inside and clear.past keep Clear, back gives the call in the memory of now, e3 and e3.helper: status 5.
-  OPEN: that each step of a lane gives S.Wrote (Lane.law); the last stop of a turn (At.last = 1), which moves the checkpoint and must not be refused after that; that Pieces.make starts with Held.
-  Real states: handover/checkpoint-clauses.rs, 8 runs, none false. The reader does not ask for "no array".
+THE CHECKPOINT BEGINS AND ENDS: lanes_ground_start.bend, 1283 of 1283 in its small book, on wip/lanescells 2b7d948f6 and wip/built e5859ac76.
+  held.start: Held after Pieces.make for a first checkpoint. clear.made: Clear after it, for the first one and for more pieces. held.same: Held stays when the words of the checkpoint and the bottom frame do (a refusal).
+  last.end: after the last stop (At.last = 1) the ground is 0, so there is no checkpoint: Check.at of None. It is said of the end of Collected (Ends; collected.of says that it is that code).
+  No array: Machine/proofs/arrays_seen.bend (916 of 916): a walk over the code; a turn keeps "Flat is 1 or the word 0 of the arrays is 0"; none.read takes that to Flat.none of the memory.
+OPEN: the words of the call end below Reg.top after a collection (Comes here; Got.is has only Reg.end): the collector has to say it. That each step of a lane gives S.Wrote (Lane.law).
+  A refusal: Got.is, case full, has Stays since wip/lanesmajor 16308292d; the last stop needs a law of its own (lanesmajor). The join with makes of lanes_make_proof.bend (wip/built e9c0348de) is not done.
+  Real states: handover/checkpoint-clauses.rs. 8 runs without a refusal, and work8 with at most 80, 120 and 140 pages and keep11 with 80, where the first lane goes back to the checkpoint in a stop: no clause is false.
+  66 to 96 pages, one lane against eight (keep11, work8, 500:1 and 500:8): no size is enough for one lane and not for eight. The reader does not ask for "no array".
 
 JUDGED: a4a421d6 in parts: root_2 of 3 (split.ts of wip/jointools): 116566 of 116566. root_1 and root_3 are NOT judged: the supervisor judges the next join.
   945f0f79 compiles as one book of 136089 defs. The solver gave no verdict on it (0 answered; it takes books of up to about 131000 defs).
