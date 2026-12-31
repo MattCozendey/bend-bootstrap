@@ -240,6 +240,7 @@ import ./Targets/Spirv/Build/proofs/lanes_owners.bend as LanesOwners
 import ./Targets/Spirv/Build/proofs/lanes_boots_host.bend as LanesBootsHost
 import ./Targets/Spirv/Build/proofs/lanes_solo.bend as LanesSolo
 import ./Targets/Spirv/Build/proofs/lanes_boots_real.bend as LanesBootsReal
+import ./Targets/Spirv/Build/proofs/lanes_boots_last.bend as LanesBootsLast
 import ./Targets/Spirv/Build/proofs/lanes_marks.bend as LanesMarks
 import ./Targets/Spirv/Build/proofs/lanes_quiet_choice.bend as LanesQuiet
 import ./Targets/Spirv/Build/proofs/lanes_flags_shown.bend as LanesFlagsShown
@@ -263,6 +264,7 @@ import ./Targets/Spirv/Machine/proofs/host/walk.bend as HostWalkProof
 import ./Targets/Spirv/Build/proofs/lanes_halt_cells.bend as LanesHaltCells
 import ./Targets/Spirv/Build/proofs/lanes_halt_moves.bend as LanesHaltMoves
 import ./Targets/Spirv/Build/proofs/lanes_halt_into.bend as LanesHaltInto
+import ./Targets/Spirv/Build/proofs/lanes_halt_ground.bend as LanesHaltGround
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath
@@ -458,6 +460,8 @@ import ./Targets/shared/roles/proofs/push_kinds.bend as RolesPushKinds
 import ./Targets/shared/roles/proofs/frames_alive.bend as RolesFramesAlive
 import ./Targets/Spirv/Build/proofs/lanes_joined.bend as SpirvLanesJoined
 import ./Targets/Spirv/Build/proofs/lanes_past.bend as SpirvLanesPast
+import ./Targets/Spirv/Build/proofs/lanes_back.bend as SpirvLanesBack
+import ./Targets/Spirv/Build/proofs/lanes_popped.bend as SpirvLanesPopped
 import ./Targets/shared/roles/proofs/now_placed.bend as RolesNowPlaced
 import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
 import ./Targets/shared/roles/proofs/live_laws.bend as RolesLiveLaws
@@ -467,8 +471,6 @@ import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
 import ./Targets/shared/roles/proofs/main_step.bend as RolesMainStep
 import ./Targets/shared/roles/proofs/main_step_law.bend as RolesMainStepLaw
 import ./Targets/shared/roles/proofs/main_here.bend as RolesMainHere
-import ./Targets/Spirv/Build/proofs/lanes_back.bend as SpirvLanesBack
-import ./Targets/Spirv/Build/proofs/lanes_popped.bend as SpirvLanesPopped
 import ./Targets/Spirv/Build/proofs/lanes_beside.bend as LanesBeside
 import ./Targets/Spirv/Build/proofs/lanes_x2_right.bend as SpirvLanesRight
 import ./Targets/Spirv/Build/proofs/lanes_x2_legal.bend as SpirvLanesLegal

@@ -2,7 +2,7 @@
 # ==========================
 #
 # run is Ins.run of ../impl.bend, but it does not go into the function of a jump: its result says which one comes, with which words and steps (jump, goto), or what the word at the end is (done). They are written as a word of
-# Nt.Res, so what is known of the parts of Ins.run holds for these runs too. FACT last: Ins.run is this run, and then the function that comes. FACT passes: a run that ends with the function of g passes g (./passes.bend).
+# Nt.Res, so what is known of the parts of Ins.run holds for these runs too. FACT last: Ins.run is this run, and then the function that comes. FACT passes: a run whose first jump is to the function of g, or to one that passes g, passes g (./passes.bend).
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
@@ -411,9 +411,9 @@ def last(n: Nat, c: Nt.Ins, +ls: P.Wds(), +s: Nt.State, +fs: P.Fs()) -> Ends(fs,
 # The function that comes
 # -----------------------
 
-# the run goes on with the function f, which has a code: this is g
+# the run goes on with the function f, which has a code: this is g, or g comes later
 def Found(+p: Nat, +f: Nt.Fn, +ws: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop) -> Data:
-  Sigma<&2, &2, Nt.Ins, b => P.And({Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, ws)) == Some{b} : Maybe<&2, Nt.Ins>}, {P.Stop{p, f, ws, s} == g : P.Stop})>
+  P.Enter(p, f, ws, s, fs, g, b => P.Passes(p, b, ws, s, fs, g))
 
 def Hits.goto(+p: Nat, us: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop) -> Data:
   match us:
@@ -678,13 +678,9 @@ def one.byte(w: Maybe<&2, Nt.Wd>, -f: Word(8n) -> Nt.Res, -G: Word(8n) -> Data, 
     case None{}:
       Empty.absurd(P.In.byte(None{}, G), h)
 
-def found(+p: Nat, +f: Nt.Fn, +ws: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop, h: Found(p, f, ws, s, fs, g)) -> P.Enter(p, f, ws, s, fs, g, b => P.Passes(p, b, ws, s, fs, g)):
-  (b, (e, q)) = h
-  (b, (e, (True{}, q)))
-
 def named(+p: Nat, +x: Nt.Wd, +ws: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop, h: Hits(goto(p, x, ws, s), fs, g)) -> Sigma<&2, &2, Nt.Fn, f => P.And({Nt.Wd.fn(x) == Some{f} : Maybe<&2, Nt.Fn>}, P.Enter(p, f, ws, s, fs, g, b => P.Passes(p, b, ws, s, fs, g)))>:
   (+f, (a, k)) = h
-  (f, (a, found(p, f, ws, s, fs, g, k)))
+  (f, (a, k))
 
 def end(w: Maybe<&2, Nt.Wd>, +s: Nt.State, +fs: P.Fs(), +g: P.Stop, h: Hits(Nt.Res.word(w, x => done(x, s)), fs, g)) -> Empty:
   match w:
@@ -693,7 +689,7 @@ def end(w: Maybe<&2, Nt.Wd>, +s: Nt.State, +fs: P.Fs(), +g: P.Stop, h: Hits(Nt.R
     case None{}:
       h
 
-# FACT: a run whose first jump is the one of g passes g
+# FACT: a run whose first jump is the one of g, or comes to g, passes g
 def passes(n: Nat, c: Nt.Ins, +ls: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop, h: Hits(run(n, c, ls, s, fs), fs, g)) -> P.Passes(n, c, ls, s, fs, g):
   match n c:
     case +n0 Nt.Ins.let{+e, +d}:
@@ -727,7 +723,7 @@ def passes(n: Nat, c: Nt.Ins, +ls: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Sto
     case 0n Nt.Ins.jump{+f, +es}:
       h
     case 1n+(+p) Nt.Ins.jump{+f, +es}:
-      one.words(Nt.State.exps(s, es, ls), +ws => jump(p, f, ws, s), +ws => P.Enter(p, f, ws, s, fs, g, b => P.Passes(p, b, ws, s, fs, g)), fs, g, h, +ws => k => found(p, f, ws, s, fs, g, k))
+      one.words(Nt.State.exps(s, es, ls), +ws => jump(p, f, ws, s), +ws => P.Enter(p, f, ws, s, fs, g, b => P.Passes(p, b, ws, s, fs, g)), fs, g, h, +ws => k => k)
     case 0n Nt.Ins.goto{+i, +es}:
       h
     case 1n+(+p) Nt.Ins.goto{+i, +es}:

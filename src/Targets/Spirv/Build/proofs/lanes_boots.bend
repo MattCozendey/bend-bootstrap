@@ -2,11 +2,11 @@
 # ==============================================================================
 #
 # N.State of lanes_now.bend says of the program that some turns ago it was at a call. At the start there is no call yet, and after the last one (Ss.Call.done) the program is at none any more: there the code of the
-# runtime asks for pages, says the request, takes the response and makes the list of its bytes. Then the first lane has no entry, the mode is none and no other lane has work, but the lanes are dispatched all the
+# runtime asks for pages, says the request, takes the response and makes the list of its bytes. Then the first lane has no entry, no lanes are asked for and no other lane has work, but the lanes are dispatched all the
 # same. This is the state then:
 #   Road       within k steps the first lane says what the turn gives, when it has not yet, and comes to the first call of the next one, or the run ends. A step is a turn of the first lane, or an answer of the host
 #   Boots      the state between two dispatches; Mid: after the first o lanes of one
-#   Turn.law   a dispatch keeps Boots, or comes to N.State. Host.law: an answer keeps Boots, and what the host gets is what the turn gives. Done.law: after the last call N.State becomes Boots
+#   Turn.law   a dispatch keeps Boots, or comes to the state of all lanes (La.Ends). Host.law: an answer keeps Boots, and what the host gets is what the turn gives. Done.law: after the last call N.State becomes Boots
 #
 # The Road goes forward, and N.Steps goes back to a call that was. Behind the start is nothing that Flow knows, and the first lane may still get pages that it asked for itself (At.short). So the Road is for each
 # such change of the buffers. It also says that the dispatches come to an end: k gets less.
@@ -39,6 +39,7 @@ import ../../Machine/proofs/host/model.bend as Md
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
+import ./lanes_over.bend as La
 
 def Vars() -> Data:
   List<&2, U32>
@@ -94,11 +95,19 @@ def Count.zero(+v: Mm.Buffers) -> Data:
 def Own.is(+more: Vars(), +i: U32, +x: U32) -> Data:
   {Me.At(U32, more, i, Ma.Vars.count()) == Some{x} : Maybe<&2, U32>}
 
-# the own variables of the first lane between two of these turns: no entry, no frame that it waits for, no work of its own, and the mode none
-def Idle(+two: Nat, +more: Vars()) -> Data:
-  Gc.And(Gc.And(Own.is(more, G.Me(), 0), Gc.And(Own.is(more, G.On(), 1), Gc.And(Own.is(more, G.Rel(), Gr.U(Sl.Slice.links(two))), Gc.And(Own.is(more, G.Mode(), G.Mode.none()), Own.is(more, G.Stage(), 0))))),
+# the mode of the first lane: it has not seen yet which forks are there, or it knows that there are none
+def Calm.mode(+m: U32) -> Data:
+  Gc.Alt({m == G.Mode.none() : U32}, {m == G.Mode.new() : U32})
+
+# In the mode new a dispatch begins with 2 in Late.var, when the first lane has registers: then it looks for forks at its next jump with a frame, when it has a turn more
+def Looks(+m: U32, +more: Vars()) -> Data:
+  Gc.And({m == G.Mode.new() : U32}, Own.is(more, G.Late.var(), 2))
+
+# the own variables of the first lane between two of these turns: no entry, no frame that it waits for, no work of its own, and the mode m
+def Idle(+two: Nat, +m: U32, +more: Vars()) -> Data:
+  Gc.And(Gc.And(Own.is(more, G.Me(), 0), Gc.And(Own.is(more, G.On(), 1), Gc.And(Own.is(more, G.Rel(), Gr.U(Sl.Slice.links(two))), Gc.And(Own.is(more, G.Mode(), m), Own.is(more, G.Stage(), 0))))),
     Gc.And(Gc.And(Own.is(more, G.Ent(), 0), Gc.And(Own.is(more, G.Fc(), 0), Gc.And(Own.is(more, G.Ripe(), 0), Own.is(more, G.Aged(), 0)))),
-      Gc.And(Gc.And(Own.is(more, G.Goes(), 0), Gc.And(Own.is(more, G.Again(), 0), Gc.And(Own.is(more, G.Join(), 0), Gc.And(Own.is(more, G.Late.var(), 0), Own.is(more, G.Fail(), 0))))),
+      Gc.And(Gc.And(Own.is(more, G.Goes(), 0), Gc.And(Own.is(more, G.Again(), 0), Gc.And(Own.is(more, G.Join(), 0), Gc.And(Gc.Alt(Own.is(more, G.Late.var(), 0), Looks(m, more)), Own.is(more, G.Fail(), 0))))),
         Gc.And(Gc.And(Own.is(more, G.Aside(), 0), Gc.And(Own.is(more, G.Wish(), 0), Own.is(more, G.Early.var(), 0))), Gc.Alt(Own.is(more, G.Watch(), 0), Own.is(more, G.Watch(), 4294967295))))))
 
 def Full(+xs: Vars(), +n: U32) -> Data:
@@ -113,9 +122,9 @@ def Ran(+ws: Vars(), +two: Nat, +z: S.Cpu, +i: U32, +q: U32) -> Data:
   Gc.And(Full(ws, Ma.Vars.count()), Gc.And(S.Vars.cpu(ws, z), Gc.And(S.Vars.has(ws, Ma.Two(), Gr.U(two)),
     Gc.Alt(Gc.And(S.Yes(U32.is_eq(q, 0) && U32.is_lt(0, i)), Gc.And(S.Vars.has(ws, Ma.Run(), 1), S.Vars.has(ws, Ma.Left(), U32.sub(i, 1)))), Gc.And(S.Yes(Bool.not(U32.is_eq(q, 0) && U32.is_lt(0, i))), S.Vars.has(ws, Ma.Run(), 0))))))
 
-# The word At.asks is 0 before a turn. After it the word says which buffer is to grow, when that is the question
+# The word At.asks is 0 before a turn. After it the word says which buffer is to grow, when the question is for pages
 def Asks.open(+two: Nat, +u: Mm.Buffers, +q: U32) -> Data:
-  Hp.Ex(U32, x => Gc.And(S.Link.is(u, two, G.At.asks(), x), Gc.Alt({x == 0 : U32}, Gc.And(S.Yes(U32.is_lt(x, 3)), Gc.And({q == 4 : U32}, S.Control.is(u, 3, x))))))
+  Hp.Ex(U32, x => Gc.And(S.Link.is(u, two, G.At.asks(), x), Gc.Alt(Gc.And({x == 0 : U32}, {U32.is_eq(q, 4) == False{} : Bool}), Gc.And(Gc.Alt({x == 1 : U32}, {x == 2 : U32}), Gc.And({q == 4 : U32}, S.Control.is(u, 3, x))))))
 
 # such a turn writes none of the words behind the machine but the four of the collector in bulk, and At.asks
 def Links.stay(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
@@ -144,23 +153,14 @@ type Says is Data:
   Says.wants{}
   Says.has{}
 
-# What the driver is like. free: it never refuses pages up to most, which is what the program needs at the most
+# What the driver is like: it gives no more than so many pages, and may refuse each request. That a run with enough memory never ends for want of it is a law of its own, and not part of this state
 type Driver is Data:
-  Driver{free: Bool, most: U32}
+  Driver{most: U32}
 
 def Driver.most(d: Driver) -> U32:
   match d:
-    case Driver{_, most}:
+    case Driver{most}:
       most
-
-def Driver.free(d: Driver) -> Bool:
-  match d:
-    case Driver{free, _}:
-      free
-
-# the answer x for a request for pages is one of this driver
-def Driver.gives(+d: Driver, +x: Maybe<&2, Nat>) -> Data:
-  Gc.Alt({Driver.free(d) == False{} : Bool}, S.Yes(Maybe.is_some(&2, Nat, x)))
 
 # o: as in Says, the input that the host still has, the registers and the buffers, after some more steps. keep: as in Near
 def Later() -> Type:
@@ -181,12 +181,29 @@ def Inputs(+x: List<&2, Word(8n)>, +n: U32, +xs: Md.Bytes()) -> Md.Bytes():
 def Wants(+x: List<&2, Word(8n)>, +n: U32) -> Says:
   Bool.pick(Says, Sv.Spirv.is_short(x, n), Says.wants{}, Says.has{})
 
-# the next step is a turn: in each dispatch, with each number of turns that is left, the first lane does the same
+# a turn of the first lane, with the variables vs and more: it leaves what it should, and P goes on from there
+def Turned(-P: Later(), +two: Nat, +m: U32, +o: Says, +xs: Md.Bytes(), +i: U32, +vs: Vars(), +more: Vars(), +u: Mm.Buffers) -> Type:
+  Sigma<Vars(), ws => Sigma<Vars(), ys => Sigma<S.Cpu, y => Sigma<Mm.Buffers, w => Sigma<U32, q =>
+    Gc.And({Me.Code.run(G.Group.turn(), 0, 0, 0, List.append(&2, U32, vs, more), u) == Some{Me.St{List.append(&2, U32, ws, ys), w}} : Maybe<&2, Me.St>}, Gc.And(Ran(ws, two, y, i, q), Gc.And(Idle(two, m, ys),
+      Gc.And(S.Control.is(w, 0, q), Gc.And(Links.stay(two, u, w), Gc.And(Asks.open(two, w, q), Count.zero(w))))))) & P(Bool.not(U32.is_eq(q, 0)), o, xs, y, w)>>>>>
+
+# such a walk writes the mode, and none of the other words behind the machine but the four of the collector in bulk
+def Links.look(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  +o = Sl.Slice.links(two)
+  Gc.And(Gc.And(S.Words.both(49n, v, 0, o, u, 0, o), Gc.And(S.Link.is(u, two, G.At.mode(), G.Mode.none()), S.Words.both(46n, v, 0, Nat.add(o, 50n), u, 0, Nat.add(o, 50n)))), Gc.And(S.Words.both(24n, v, 0, Nat.add(o, 100n), u, 0, Nat.add(o, 100n)), S.Words.both(4n, v, 0, Nat.add(o, 124n), u, 0, Nat.add(o, 124n))))
+
+# The first lane looks for forks: the jump, which begins the walk (Learn of ../../Machine/group.bend) and does nothing else, then one pass of the walk, as no frame is there but the bottom one. After that the mode is none, the
+# lane is where it was, and does the same jump again. ls, bs: after the jump. ws, ys, w: after the walk
+def Looked(-P: Later(), +two: Nat, +o: Says, +xs: Md.Bytes(), +z: S.Cpu, +i: U32, +vs: Vars(), +more: Vars(), +u: Mm.Buffers) -> Type:
+  Sigma<Vars(), ls => Sigma<Mm.Buffers, bs => Sigma<Vars(), ws => Sigma<Vars(), ys => Sigma<Mm.Buffers, w =>
+    Gc.And(Gc.And({Me.Code.run(G.Group.turn(), 0, 0, 0, List.append(&2, U32, vs, more), u) == Some{Me.St{ls, bs}} : Maybe<&2, Me.St>}, Gc.And(S.Vars.has(ls, Ma.Run(), 1), S.Vars.has(ls, G.Stage(), 12))),
+      Gc.And({Me.Code.run(G.Learn.pass(), 0, 0, 0, ls, bs) == Some{Me.St{List.append(&2, U32, ws, ys), w}} : Maybe<&2, Me.St>}, Gc.And(Runs(ws, two, z, U32.sub(i, 1)), Gc.And(Idle(two, G.Mode.none(), ys), Gc.And(Links.look(two, u, w), Count.zero(w)))))) &
+      Turned(P, two, G.Mode.none(), o, xs, U32.sub(i, 1), ws, ys, w)>>>>>
+
+# the next step is a turn: in each dispatch, with each number of turns that is left and in both modes, the first lane does the same
 def Road.turn(-P: Later(), +two: Nat, +o: Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) -> Type:
-  @+i: U32 -> @+vs: Vars() -> @+more: Vars() -> Runs(vs, two, z, i) -> Idle(two, more) -> S.Link.is(u, two, G.At.asks(), 0) ->
-    Sigma<Vars(), ws => Sigma<Vars(), ys => Sigma<S.Cpu, y => Sigma<Mm.Buffers, w => Sigma<U32, q =>
-      Gc.And({Me.Code.run(G.Group.turn(), 0, 0, 0, List.append(&2, U32, vs, more), u) == Some{Me.St{List.append(&2, U32, ws, ys), w}} : Maybe<&2, Me.St>}, Gc.And(Ran(ws, two, y, i, q), Gc.And(Idle(two, ys),
-        Gc.And(S.Control.is(w, 0, q), Gc.And(Links.stay(two, u, w), Gc.And(Asks.open(two, w, q), Count.zero(w))))))) & P(Bool.not(U32.is_eq(q, 0)), o, xs, y, w)>>>>>
+  @+i: U32 -> @+m: U32 -> @+vs: Vars() -> @+more: Vars() -> Calm.mode(m) -> Runs(vs, two, z, i) -> Idle(two, m, more) -> S.Link.is(u, two, G.At.asks(), 0) ->
+    Either<Turned(P, two, m, o, xs, i, vs, more, u), (Gc.And(S.Yes(U32.is_lt(0, i)), Looks(m, more)) & Looked(P, two, o, xs, z, i, vs, more, u))>
 
 # the next step is the host's answer with the input
 def Road.input(-P: Later(), xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) -> Type:
@@ -197,9 +214,9 @@ def Road.input(-P: Later(), xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) -> Type:
       {Sv.Spirv.input.fits(List.length(&2, Word(8n), x)) == True{} : Bool} -> Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w =>
         Gc.And(Asked(u, a, n), Gc.And({Sv.Spirv.put(u, a, n, x) == Some{w} : Maybe<&2, Mm.Buffers>}, Count.zero(w))) & P(True{}, Wants(x, n), Inputs(x, n, rest), z, Served(w))>>>
 
-# the next step is the host's answer with pages, or without them, for the memory (1) or the arrays (2). x: what the driver gives. When the driver is free, the program asks for no more than it needs
+# the next step is the host's answer with pages, or without them, for the memory (1) or the arrays (2). x: what the driver gives
 def Road.pages(-P: Later(), +d: Driver, +o: Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) -> Type:
-  @+x: Maybe<&2, Nat> -> Driver.gives(d, x) -> Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w =>
+  @+x: Maybe<&2, Nat> -> Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w =>
     Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, Count.zero(w))) & P(True{}, o, xs, z, Served(w))>>>
 
 # the question is these bytes
@@ -209,7 +226,7 @@ def Saying(+u: Mm.Buffers, +x: List<&2, Word(8n)>) -> Data:
 def Status(+u: Mm.Buffers) -> Nat:
   U32.to_nat(Sv.Spirv.control(u, 0))
 
-# q: the status. It fits what the turn gives. The run may end for want of memory (5), but not with a free driver
+# q: the status. It fits what the turn gives. The run may end for want of memory (5)
 def Road.at(-P: Later(), +d: Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: Says) -> Type:
   match q o:
     case 0n Says.has{}:
@@ -225,7 +242,7 @@ def Road.at(-P: Later(), +d: Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +
     case 4n +o0:
       Road.pages(P, d, o0, xs, z, u)
     case 5n _:
-      {Driver.free(d) == False{} : Bool}
+      Unit
     case 6n Says.gives{Fs.Turn.none{}}:
       Unit
     case _ _:
@@ -246,10 +263,10 @@ def Road(k: Nat, +d: Driver, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: Says, +xs
 def Memory(+v: Mm.Buffers) -> Data:
   Hp.Ex(U32, n => Gc.And({W.Size(v, 1) == Some{n} : Maybe<&2, U32>}, Up.Paged(n)))
 
-# The words of the first lane for itself: no work, no entries, no parked place, no checkpoint, the mode none, and the epoch e
+# The words of the first lane for itself: no work, no entries, no parked place, no checkpoint, one of the two modes, and the epoch e
 def Root.quiet(+two: Nat, +e: U32, +v: Mm.Buffers) -> Data:
   Gc.And(Gc.And(S.Link.is(v, two, 17, 0), Gc.And(S.Link.is(v, two, 20, 0), Gc.And(S.Link.is(v, two, 21, 0), Gc.And(S.Link.is(v, two, 44, 0), S.Link.is(v, two, 45, 0))))),
-    Gc.And(Gc.And(S.Link.is(v, two, G.At.park(), 0), Gc.And(S.Link.is(v, two, G.At.mode(), G.Mode.none()), Gc.And(S.Link.is(v, two, G.At.epoch(), e), S.Yes(U32.is_lt(e, 4294967294))))),
+    Gc.And(Gc.And(S.Link.is(v, two, G.At.park(), 0), Gc.And(Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), Calm.mode(m))), Gc.And(S.Link.is(v, two, G.At.epoch(), e), S.Yes(U32.is_lt(e, 4294967294))))),
       Gc.And(Hp.Ex(U32, c => Gc.And(S.Link.is(v, two, G.At.class(), c), S.Yes(U32.is_lt(c, 4)))), Gc.And(S.Link.is(v, two, G.At.ground(), 0), Gc.And(S.Link.is(v, two, G.At.hole(), 0), S.Link.is(v, two, G.At.last(), 0))))))
 
 # the word 4 says how many pages the buffer b has: the answer of the host
@@ -312,12 +329,12 @@ def Sizes(+bs: Mm.Buffers, +u: Mm.Buffers) -> Data:
 def Pages.most(+v: Mm.Buffers, +most: U32) -> Data:
   Hp.Ex(U32, n => Hp.Ex(U32, m => Gc.And(Gc.And({W.Size(v, 1) == Some{n} : Maybe<&2, U32>}, {W.Size(v, 2) == Some{m} : Maybe<&2, U32>}), Gc.And(Gc.Le(U32.to_nat(U32.shrn(n, 14n)), U32.to_nat(most)), Gc.Le(U32.to_nat(U32.shrn(m, 14n)), U32.to_nat(most))))))
 
-# A DISPATCH KEEPS THE STATE, with fewer steps to go, or the call came in it. As M.X1.law. No buffer gets longer in it
+# A DISPATCH KEEPS THE STATE, with fewer steps to go, or the call came in it, and then the turn may even be over (La.Ends). As M.X1.law. No buffer gets longer in it, and no lane writes the word 1, which names the module (LAW module of ../../Machine/proofs/flow_rest.bend)
 def Turn.law() -> Type:
   @+t: N.Turn -> @+d: M.Disp -> @+w0: Nat -> @+k: Nat -> @+h: Driver -> @+o: Says -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> @+ls: Od.Lanes() -> @+c: Ln.Code -> @+r: Nat -> @+order: List<&2, Nat> ->
     M.Right(t) -> Boots(True{}, k, h, o, M.Turn.last(t, w0), xs, bs) -> M.Few(M.Turn.two(t), Mm.Buffers.settle(bs)) -> M.Fits(d, M.Turn.two(t), M.Turn.w(t), Mm.Buffers.settle(bs)) -> M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)) ->
-      Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sizes(bs, u) & N.Question.now(Mm.Buffers.settle(u), M.Turn.two(t)) &
-        Either<(Sigma<Nat, j => S.Yes(Nat.is_lt(j, k)) & Boots(False{}, j, h, o, t, xs, u)>), (Sigma<U32, e => {o == Says.has{} : Says} & N.State(M.Turn.next(t, e), u)>)>>
+      Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sizes(bs, u) & {Me.Read(u, 0, 1) == Me.Read(bs, 0, 1) : Maybe<&2, U32>} & N.Question.now(Mm.Buffers.settle(u), M.Turn.two(t)) &
+        Either<(Sigma<Nat, j => S.Yes(Nat.is_lt(j, k)) & Boots(False{}, j, h, o, t, xs, u)>), (Sigma<U32, e => {o == Says.has{} : Says} & La.Ends(M.Turn.next(t, e), u)>)>>
 
 # What the host does with the status q, as Serve of ../../Machine/proofs/host/model.bend: the buffers for the next dispatch, the end of the run, or what the specs do not define
 type Served.to is Data:
@@ -375,9 +392,8 @@ def Host.keeps(h: Served.to, +k: Nat, +d: Driver, +t: N.Turn) -> Type:
 def Host.said(+bs: Mm.Buffers) -> Maybe<&2, List<&2, Word(8n)>>:
   Sv.Spirv.said(bs, Sv.Spirv.control(bs, 3), Sv.Spirv.control(bs, 4))
 
-# What the host gets with the status q is what the turn gives. y: the bytes that it reads. It asks for the input only when the host has all that the turn before gave, and it does not have it yet. A run does not
-# end for want of memory with a free driver
-def Host.fits(q: Nat, o: Says, +d: Driver, +y: Maybe<&2, List<&2, Word(8n)>>) -> Data:
+# What the host gets with the status q is what the turn gives. y: the bytes that it reads. It asks for the input only when the host has all that the turn before gave, and it does not have it yet
+def Host.fits(q: Nat, o: Says, +y: Maybe<&2, List<&2, Word(8n)>>) -> Data:
   match q o:
     case 0n _:
       Unit
@@ -390,7 +406,7 @@ def Host.fits(q: Nat, o: Says, +d: Driver, +y: Maybe<&2, List<&2, Word(8n)>>) ->
     case 4n _:
       Unit
     case 5n _:
-      {Driver.free(d) == False{} : Bool}
+      Unit
     case 6n Says.gives{Fs.Turn.none{}}:
       Unit
     case _ _:
@@ -398,8 +414,8 @@ def Host.fits(q: Nat, o: Says, +d: Driver, +y: Maybe<&2, List<&2, Word(8n)>>) ->
 
 # AN ANSWER KEEPS THE STATE, for each driver. The host allows fewer than 2^16 pages, as addresses have 32 bits
 def Host.law() -> Type:
-  @+t: N.Turn -> @+k: Nat -> @+d: Driver -> @+o: Says -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> @+x: Maybe<&2, Nat> -> @+n: Nat -> S.Yes(U32.is_lt(Driver.most(d), 65536)) -> Driver.gives(d, x) ->
-    Boots(False{}, k, d, o, t, xs, bs) -> Host.fits(Status(bs), o, d, Host.said(bs)) & Host.keeps(Host.does(Status(bs), bs, o, xs, x, Driver.most(d), n), k, d, t)
+  @+t: N.Turn -> @+k: Nat -> @+d: Driver -> @+o: Says -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> @+x: Maybe<&2, Nat> -> @+n: Nat -> S.Yes(U32.is_lt(Driver.most(d), 65536)) ->
+    Boots(False{}, k, d, o, t, xs, bs) -> Host.fits(Status(bs), o, Host.said(bs)) & Host.keeps(Host.does(Status(bs), bs, o, xs, x, Driver.most(d), n), k, d, t)
 
 # where the next turn starts, when the turn y ended and the host has xs
 def Start.next(y: Fs.Turn, xs: Md.Bytes(), s: Fl.Step) -> Fl.Step:
