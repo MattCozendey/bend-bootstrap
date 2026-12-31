@@ -217,6 +217,13 @@ import ./Targets/Spirv/Build/proofs/lanes_live_proof.bend as LanesLiveProof
 import ./Targets/Spirv/Build/proofs/lanes_halt_places.bend as LanesHaltPlaces
 import ./Targets/Spirv/Build/proofs/lanes_halt_trees.bend as LanesHaltTrees
 import ./Targets/Spirv/Build/proofs/lanes_halt_real.bend as LanesHaltReal
+import ./Targets/Spirv/Build/proofs/lanes_quits.bend as LanesQuits
+import ./Compiler/Native/proofs/passes.bend as NativePasses
+import ./Targets/Spirv/Machine/proofs/group_quits.bend as LaneQuitsProof
+import ./Targets/Spirv/Machine/proofs/spots.bend as LaneSpots
+import ./Targets/Spirv/Machine/proofs/spots_far.bend as LaneSpotsFar
+import ./Targets/Spirv/Machine/proofs/group_back.bend as LaneBackProof
+import ./Targets/Spirv/Machine/proofs/host/walk.bend as HostWalkProof
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath
@@ -353,6 +360,8 @@ import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
 import ./Targets/shared/roles/proofs/turns_gives.bend as RolesTurnsGives
 import ./Targets/shared/roles/proofs/turns_law.bend as RolesTurnsLaw
 import ./Targets/shared/roles/proofs/ends_law.bend as RolesEndsLaw
+import ./Targets/shared/roles/proofs/turns_known.bend as RolesTurnsKnown
+import ./Compiler/Drive/proofs/live_next.bend as DriveLiveNext
 import ./Targets/shared/roles/proofs/tree_one.bend as RolesTreeOne
 import ./Targets/shared/roles/proofs/word_one.bend as RolesWordOne
 import ./Targets/shared/roles/proofs/role_form.bend as RolesForm
