@@ -3,6 +3,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../impl.bend as Ma
 import ../group.bend as G
+import ./board_text.bend as Bt
 import ./lets.bend as L
 import ./writes.bend as Wr
 import ./cells.bend as C
@@ -200,3 +201,36 @@ def bit(q: Bool) -> {U32.is_ne(Me.Bit(q), 0) == q : Bool}:
       {==}
     case False{}:
       {==}
+
+def look.on(q: Bool, +vs: Xs(), +x: U32, +s: U32, h: {Bool.not(q) == True{} : Bool}, hs: Bt.Vars.has(vs, G.Base(), s)) -> {Bool.pick(Maybe<&2, U32>, q, Some{x}, Me.At(U32, vs, G.Base(), 0)) == Some{s} : Maybe<&2, U32>}:
+  match q:
+    case True{}:
+      K.ff(({Some{x} == Some{s} : Maybe<&2, U32>}), h)
+    case False{}:
+      hs
+
+# a variable gets a value that is known from somewhere else, for instance from the words of another lane
+def reads(+i: U32, +e: Sh.Exp, +d: Sh.Code, +n: U32, +vs: Xs(), +fs: V.Facts(), +ps: V.Cells(), +bs: Mm.Buffers, +rs: A.Areas(), +s: U32, +b: U32, +j: U32, +x: U32, he: {V.Num(e, n, vs, bs) == Some{x} : Maybe<&2, U32>}, +hm: {R.May(i) == True{} : Bool},
+    +ha: L.Has.all(V.Un(fs, rs), vs), +hs: Bt.Vars.has(vs, G.Base(), s), +al: V.All(ps, rs, s, bs), +mi: R.Miss(ps, rs, s, b, j)) -> Until(Code(Sh.Code.set{i, e, d}, n, vs, bs), d, R.State{[V.Fact{i, A.Num{x}}], ps}, n, vs, fs, bs, rs, s, b, j):
+  +ho = {K.and.l(L.Ok(i), Bool.not(U32.is_eq(i, G.Base())), hm) : {L.Ok(i) == True{} : Bool}}
+  +hn = {K.and.r(L.Ok(i), Bool.not(U32.is_eq(i, G.Base())), hm) : {Bool.not(U32.is_eq(i, G.Base())) == True{} : Bool}}
+  (bs, ((%Equal.sym(Maybe<&2, U32>, V.Num(e, n, vs, bs), Some{x}, he) : {Maybe.bind(&2, U32, Me.St, _, x => Code(d, n, Me.With(U32, vs, i, 0, x), bs)) == Code(d, n, Me.With(U32, vs, i, 0, x), bs) : Maybe<&2, Me.St>}; {==}),
+    ((ha, ((%Equal.sym(Bool, L.Ok(i), True{}, ho) : {_ && True{} == True{} : Bool}; {==}), (look.on(U32.is_eq(i, G.Base()), vs, x, s, hn, hs), al))), (mi, ({==}, {==})))))
+
+# the last piece is one that a computation runs
+def ends.from(+m: Maybe<&2, Me.St>, +q: Maybe<&2, Me.St>, z: R.State, +vs: Xs(), +fs: V.Facts(), +bs: Mm.Buffers, +ds: Mm.Buffers, +rs: A.Areas(), +s: U32, +b: U32, +j: U32, +e: {m == q : Maybe<&2, Me.St>}, kp: C.Kept(bs, ds, b, j), x: R.Ends(q, z, vs, fs, ds, rs, s, b, j)) -> R.Ends(m, z, vs, fs, bs, rs, s, b, j):
+  match z kp x:
+    case R.State{+us, +ps} Tuple{a1, a2} Tuple{+cs, (run, (su, (mi, (b1, b2))))}:
+      (cs, (Equal.trans(Maybe<&2, Me.St>, m, q, Some{Me.St{L.Puts(V.Un(us, rs), vs), cs}}, e, run), (su, (mi, (Equal.trans(Maybe<&2, U32>, Me.Read(cs, b, j), Me.Read(ds, b, j), Me.Read(bs, b, j), b1, a1), Equal.trans(Maybe<&2, U32>, Wr.Size(cs, b), Wr.Size(ds, b), Wr.Size(bs, b), b2, a2))))))
+
+def on.end.of(+m: Maybe<&2, Me.St>, +c: Sh.Code, +u1: V.Facts(), +p1: V.Cells(), +z: R.State, +n: U32, +vs: Xs(), +fs: V.Facts(), +bs: Mm.Buffers, +rs: A.Areas(), +s: U32, +b: U32, +j: U32, +r: L.Room(vs), +fi: A.Areas.fine(rs), +h: {R.Go(c, u1, fs, p1, rs) == Some{z} : Maybe<&2, R.State>},
+    x: Until(m, c, R.State{u1, p1}, n, vs, fs, bs, rs, s, b, j)) -> R.Ends(m, z, vs, fs, bs, rs, s, b, j):
+  match x:
+    case (+cs, (+run, (+su, (+mi, +kp)))):
+      ends.from(m, R.Run(c, n, u1, vs, cs, rs), z, vs, fs, bs, cs, rs, s, b, j, run, kp, R.go(c, n, u1, vs, fs, p1, cs, z, rs, s, b, j, r, fi, su, mi, h))
+
+def on.end(+m: Maybe<&2, Me.St>, +c: Sh.Code, z1: R.State, +z: R.State, +n: U32, +vs: Xs(), +fs: V.Facts(), +bs: Mm.Buffers, +rs: A.Areas(), +s: U32, +b: U32, +j: U32, +r: L.Room(vs), +fi: A.Areas.fine(rs), h: {R.Go(c, R.State.us(z1), fs, R.State.ps(z1), rs) == Some{z} : Maybe<&2, R.State>},
+    x: Until(m, c, z1, n, vs, fs, bs, rs, s, b, j)) -> R.Ends(m, z, vs, fs, bs, rs, s, b, j):
+  match z1:
+    case R.State{+u1, +p1}:
+      on.end.of(m, c, u1, p1, z, n, vs, fs, bs, rs, s, b, j, r, fi, h, x)
