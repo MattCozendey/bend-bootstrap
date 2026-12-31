@@ -19,8 +19,8 @@ const NUMBERS = 6;
 export const NUMBERS_AT = 4 * WORDS;
 // the states. The host sets RUN and OVER, and the thread IDLE
 export const [IDLE, RUN, OVER] = [0, 1, 2] as const;
-// by the status of a step
-export const ENDS = ["halt", "out_of_memory", "no_result", "reply", "refused", "trap", "out_of_stack", "unsupported"] as const;
+// by the status of a step. fault: of the host itself, and thread.ts wrote it to the standard error
+export const ENDS = ["halt", "out_of_memory", "no_result", "reply", "refused", "trap", "out_of_stack", "fault"] as const;
 
 // the parts of steps that ran on when their machine was stopped, and whether each one still does
 let left: readonly { readonly words: Int32Array; readonly kept: readonly unknown[] }[] = [];
@@ -61,6 +61,7 @@ export const getWasmMachine = (module: Uint8Array): Machine => {
       while (Atomics.load(words, STATE) === RUN) Atomics.wait(words, STATE, RUN);
       kept = [];
       const kind = ENDS[words[STATUS]!]!;
+      if (kind === "fault") throw Error("WASM machine: a fault of its thread");
       return kind === "halt" || kind === "reply" ? { kind, bytes: getCopy({ at: numbers[FROM]!, size: numbers[SIZE]! }) } : { kind };
     },
     read: (sites) => (sites.every(({ at, size }) => at + size <= numbers[LENGTH]!) ? sites.map(getCopy) : undefined),

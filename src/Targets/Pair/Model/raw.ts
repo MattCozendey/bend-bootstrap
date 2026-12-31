@@ -17,6 +17,8 @@ export type Plan = {
   readonly input: Bytes;
   readonly ask: (request: Uint8Array) => Bytes | undefined;
   readonly choose: Choice;
+  // gets the end of a coordinator that ended without a result, before the ordinary program runs in its place
+  readonly onFall?: (end: End["kind"]) => void;
 };
 
 // how a run ends
@@ -35,6 +37,8 @@ type Host = {
   readonly slots: Map<number, Slot>;
   readonly held: Map<number, Bytes>;
   readonly asked: Asked[];
+  // how the last replay ended, and how many requests had been sent then
+  replayed: { readonly count: number; readonly end: Outcome } | undefined;
   top: number;
   input: Uint8Array[];
   // the bytes after the last part of the input, which become one part
@@ -62,7 +66,7 @@ const hold = (host: Host, bytes: Bytes): void => {
 };
 
 // what an end answers. The bytes of a result get a new handle
-const getStop = (host: Host, end: End | { readonly kind: "yield" }): readonly number[] | undefined => {
+const getStop = (host: Host, end: End | Outcome): readonly number[] | undefined => {
   if (end.kind === "unsupported") return undefined;
   if (end.kind === "halt") hold(host, end.bytes);
   const stop = STOPS.indexOf(end.kind);
@@ -70,7 +74,7 @@ const getStop = (host: Host, end: End | { readonly kind: "yield" }): readonly nu
 };
 
 // sends the request, and gives the response
-const getResponse = ({ plan, asked }: Host, request: Uint8Array): Bytes | undefined => {
+const getResponse = (plan: Plan, asked: Asked[], request: Uint8Array): Bytes | undefined => {
   const response = plan.ask(request);
   asked.push({ request, response });
   return response;
@@ -81,8 +85,7 @@ const failLost = (text: string): never => {
   throw Error(`a lost machine: ${text}`);
 };
 
-const getReplay = (host: Host): readonly number[] | undefined => {
-  const { plan, asked } = host;
+const getReplay = ({ plan, asked }: Host): Outcome => {
   const old = [...asked];
   const machine = plan.ordinary();
   try {
@@ -91,17 +94,26 @@ const getReplay = (host: Host): readonly number[] | undefined => {
       machine.step([input]);
       const end = machine.collect();
       const saved = old[count];
-      if (end.kind === "halt" && saved !== undefined) return undefined;
+      if (end.kind === "halt" && saved !== undefined) return UNSUPPORTED;
       if (end.kind === "lost") return failLost(end.text);
-      if (end.kind !== "reply") return getStop(host, end);
-      if (saved !== undefined && Buffer.compare(saved.request, end.bytes) !== 0) return undefined;
-      const response = saved === undefined ? getResponse(host, end.bytes) : saved.response;
-      if (response === undefined) return count + 1 < old.length ? undefined : getStop(host, { kind: "yield" });
+      if (end.kind !== "reply") return end;
+      if (saved !== undefined && Buffer.compare(saved.request, end.bytes) !== 0) return UNSUPPORTED;
+      const response = saved === undefined ? getResponse(plan, asked, end.bytes) : saved.response;
+      if (response === undefined) return count + 1 < old.length ? UNSUPPORTED : { kind: "yield" };
       input = response;
     }
   } finally {
     machine.stop();
   }
+};
+
+// the end of the ordinary program. After a replay it is the same as long as nobody sent a request
+const getOrdinaryEnd = (host: Host): Outcome => {
+  if (host.replayed?.count !== host.asked.length) {
+    const end = getReplay(host);
+    host.replayed = { count: host.asked.length, end };
+  }
+  return host.replayed!.end;
 };
 
 const flushBytes = (host: Host): void => {
@@ -188,13 +200,13 @@ const OPERATIONS: readonly ((host: Host, a: number, b: number, c: number) => rea
   (host, handle, at, size) => {
     const request = getTaken(host, handle, at, size);
     if (request === undefined) return undefined;
-    const response = getResponse(host, request);
+    const response = getResponse(host.plan, host.asked, request);
     if (response === undefined) return [0];
     hold(host, response);
     return [1, response.length];
   },
   // replay
-  getReplay,
+  (host) => getStop(host, getOrdinaryEnd(host)),
   // offer: the mark is how long the slot ran so far, in microseconds
   ({ plan, slots }, slot) => [plan.choose(slot) ? 1 : 0, Math.floor((slots.get(slot)?.ran ?? 0) * 1000)],
   // ended
@@ -233,10 +245,10 @@ const getEnd = (host: Host, numbers: readonly number[] | undefined): Outcome => 
   return numbers?.length !== 1 || kind === undefined || kind === "halt" || kind === "reply" || kind === "lost" ? UNSUPPORTED : { kind };
 };
 
-// runs the pair, and gives how it ended
-export const getOutcome = (plan: Plan): Outcome => {
+// the end of the run with the coordinator, or nothing when that ended without a result. All machines are gone then, and all values
+const getCoordinated = (host: Host): Outcome | undefined => {
+  const { plan } = host;
   const coordinator = plan.coordinator();
-  const host: Host = { plan, slots: new Map(), held: new Map([[0, plan.input]]), asked: [], top: 1, input: [], bytes: [] };
   try {
     let answers: readonly number[] | undefined = [plan.input.length];
     while (answers !== undefined) {
@@ -244,12 +256,25 @@ export const getOutcome = (plan: Plan): Outcome => {
       const end = coordinator.collect();
       if (end.kind === "halt") return getEnd(host, getFields(end.bytes));
       if (end.kind === "lost") return failLost(end.text);
-      if (end.kind !== "reply") return { kind: end.kind };
+      if (end.kind !== "reply") {
+        plan.onFall?.(end.kind);
+        return undefined;
+      }
       answers = getAnswers(host, getFields(end.bytes));
     }
     return UNSUPPORTED;
   } finally {
     coordinator.stop();
     host.slots.forEach(stop);
+    host.held.clear();
   }
+};
+
+// runs the pair, and gives how it ended
+export const getOutcome = (plan: Plan): Outcome => {
+  const host: Host = { plan, slots: new Map(), held: new Map([[0, plan.input]]), asked: [], replayed: undefined, top: 1, input: [], bytes: [] };
+  const end = getCoordinated(host);
+  if (end !== undefined) return end;
+  const last = host.asked.at(-1);
+  return last !== undefined && last.response === undefined ? { kind: "yield" } : getOrdinaryEnd(host);
 };
