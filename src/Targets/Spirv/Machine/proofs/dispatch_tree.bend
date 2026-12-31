@@ -502,8 +502,22 @@ def tree(+n: U32, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +ks: List<&
           module.of(Front(id), cs, Inputs(id), words, mr, [f], en, funs.main(n, a, t, b, c, ids, id, l, Env.of(Front(id), cs, Inputs(id)), env.types(Front(id), cs, Inputs(id), te), sa, sb, sc))))
 
 # The words of a whole shader
-def words(+n: U32, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code) -> {Sh.Dispatch.words(Sh.Shader{n, a, t, b, c}) == Sh.Dispatch.put(n, a, t, b, c, Tt.Shader.ks(Sh.Shader{n, a, t, b, c})) : List<&2, U32>}:
+def words.of(+s: Sh.Shader, +n: U32, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +ks: List<&2, U32>, +es: {s == Sh.Shader{n, a, t, b, c} : Sh.Shader}, +ek: {Tt.Shader.ks(s) == ks : List<&2, U32>}) ->
+  {Sh.Dispatch.words(s) == Sh.Dispatch.put(n, a, t, b, c, ks) : List<&2, U32>}:
+  %ek : {Sh.Dispatch.words(s) == Sh.Dispatch.put(n, a, t, b, c, _) : List<&2, U32>}
+  %Equal.sym(Sh.Shader, s, Sh.Shader{n, a, t, b, c}, es) : {Sh.Dispatch.words(_) == Sh.Dispatch.put(n, a, t, b, c, Tt.Shader.ks(_)) : List<&2, U32>}
   {==}
+
+# LAW: as tree, for the words of the shader s
+def shader(+s: Sh.Shader, +n: U32, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +ks: List<&2, U32>, +id: U32, +es: {s == Sh.Shader{n, a, t, b, c} : Sh.Shader}, +ek: {Tt.Shader.ks(s) == ks : List<&2, U32>},
+  +ei: {U32.add(U32.add(U32.add(18, U32.from_nat(List.length(&2, U32, ks))), n), 2) == id : U32}, +fits: {N.fits(32n, Nat.add(18n, K.len(U32, ks))) == True{} : Bool},
+  +sa: {Td.StructOk(a, False{}) == True{} : Bool}, +sb: {Td.StructOk(b, False{}) == True{} : Bool}, +sc: {Td.StructOk(c, False{}) == True{} : Bool},
+  +wa: {Rw.SwOk(a) == True{} : Bool}, +wb: {Rw.SwOk(b) == True{} : Bool}, +wc: {Rw.SwOk(c) == True{} : Bool},
+  reads: Reads(id), adds: Adds(id), +facts: Facts(id)) ->
+  {De.Module.decode(Sh.Dispatch.words(s), [1852399981, 0]) == Some{Module(List.length(&2, U32, Sh.Dispatch.words(s)), n, a, t, b, c, ks, id)} : Maybe<&2, Sx.Module>}:
+  %Equal.sym(List<&2, U32>, Sh.Dispatch.words(s), Sh.Dispatch.put(n, a, t, b, c, ks), words.of(s, n, a, t, b, c, ks, es, ek)) :
+    {De.Module.decode(_, [1852399981, 0]) == Some{Module(List.length(&2, U32, _), n, a, t, b, c, ks, id)} : Maybe<&2, Sx.Module>}
+  tree(n, a, t, b, c, ks, id, ei, fits, sa, sb, sc, wa, wb, wc, reads, adds, facts)
 
 # the premises on the head hold for each id that is computed, such as this one
 def reads.one() -> Reads(270):
