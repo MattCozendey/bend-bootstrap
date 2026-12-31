@@ -2,7 +2,6 @@
 # ==================================================================
 #
 # Told.goes_on of top_facts.bend for a pair that is known (top_take.bend) and whose outside is only the user (top_home.bend). FACT goes.
-# It needs one thing of the state that Good of pair_parts.bend does not say yet: Sight.law.
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
@@ -35,15 +34,10 @@ import ./link/pair_goes.bend as Pg
 import ./link/pair_say.bend as Sa
 import ./link/pair_parts.bend as Pp
 import ./link/pair_step.bend as St
+import ./link/pair_sight.bend as Sh
 
 def So(b: Bool) -> Data:
   {b == True{} : Bool}
-
-# What the state owes: what role one sees is right, when the pair is main
-# -----------------------------------------------------------------------
-
-def Sight.law() -> Type:
-  @+r: Ro.Run -> @+ns: B.Names -> @+cap: Nat -> @+t: Ro.Talk -> @+l: L.Link -> @+h: Pp.Heap() -> @+a: Ro.Talk -> @+b: Ro.Talk -> Pp.Good(Tk.env(r, ns, cap), t, l, h, a, b) -> Pf.Sight(l) & Pp.Good(Tk.env(r, ns, cap), t, l, h, a, b)
 
 # The asked body
 # --------------
@@ -141,18 +135,23 @@ def said(+r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, +l: L.Link, +h: S.Hea
   match k:
     case Tuple{p, g}: (p, asks(L.Link.out_of(l, il), r, ns, cap, t, l, h, a, b, Sa.Say(Unit{})(Tk.env(r, ns, cap))(S.covers())(t)(l)(h)(a)(b)(il)(g)(w)))
 
-def needs.at(~si: Sight.law(), +y: L.Link, +r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: S.Heap(), +ha: N.Held, +hb: N.Held, +il: Bool, q: Pg.Rests(y), o: So0.Homes(L.Link.calls(l)), +el: {Pp.Launch.link(L.Link.launch(y, L.Who.one{})) == l : L.Link},
+def needs.at(+y: L.Link, +r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: S.Heap(), +ha: N.Held, +hb: N.Held, +il: Bool, q: Pg.Rests(y), sg: Pf.Sight(l), o: So0.Homes(L.Link.calls(l)), +el: {Pp.Launch.link(L.Link.launch(y, L.Who.one{})) == l : L.Link},
   s: S.Stage(r, ns, cap, t, a, b, l, h, ha, hb) & St.No.word(l, L.Who.one{})) -> Needs(l, h, il):
   match s:
-    case Tuple{Tuple{+ta, Tuple{+tb, Tuple{g, _}}}, +w}: said(r, ns, cap, t, l, h, ta, tb, il, w, ends(y, r, ns, cap, t, l, h, ta, tb, q, o, el, si(r)(ns)(cap)(t)(l)(h)(ta)(tb)(g)))
+    case Tuple{Tuple{+ta, Tuple{+tb, Tuple{g, _}}}, +w}: said(r, ns, cap, t, l, h, ta, tb, il, w, ends(y, r, ns, cap, t, l, h, ta, tb, q, o, el, (sg, g)))
 
 def one.start(+r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: S.Heap(), +ha: N.Held, +hb: N.Held, s: S.Stage(r, ns, cap, t, a, b, S.l2(l), h, ha, S.h2(l, hb, h))) ->
   S.Stage(r, ns, cap, t, a, b, S.l1(l), h, S.h1(l, ha, h), S.h2(l, hb, h)) & St.No.word(S.l1(l), L.Who.one{}):
   St.launch.one(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~Rc.Reach.never{}, ~Rc.Reach.never{}, ~Rc.Reach.never{}, ~Rc.Reach.never{}, 1n, None{}, Tk.env(r, ns, cap), t, a, b, S.l2(l), h, ha, S.h2(l, hb, h), S.covers(), s)
 
-def needs(~si: Sight.law(), +r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: S.Heap(), +ha: N.Held, +hb: N.Held, +il: Bool, o: So0.Homes(L.Link.calls(S.l1(l))), s: Rested(r, ns, cap, t, a, b, S.l2(l), h, ha, S.h2(l, hb, h))) -> Needs(S.l1(l), h, il):
+def needs(+r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: S.Heap(), +ha: N.Held, +hb: N.Held, +il: Bool, sg: Pf.Sight(S.l1(l)), o: So0.Homes(L.Link.calls(S.l1(l))), s: Rested(r, ns, cap, t, a, b, S.l2(l), h, ha, S.h2(l, hb, h))) -> Needs(S.l1(l), h, il):
   match s:
-    case Tuple{q, s1}: needs.at(~si, S.l2(l), r, ns, cap, t, a, b, S.l1(l), h, S.h1(l, ha, h), S.h2(l, hb, h), il, q, o, {==}, one.start(r, ns, cap, t, a, b, l, h, ha, hb, s1))
+    case Tuple{q, s1}: needs.at(S.l2(l), r, ns, cap, t, a, b, S.l1(l), h, S.h1(l, ha, h), S.h2(l, hb, h), il, q, sg, o, {==}, one.start(r, ns, cap, t, a, b, l, h, ha, hb, s1))
+
+# what main sees stays right when the roles start
+def seen(+r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: S.Heap(), +ha: N.Held, +hb: N.Held, +il: Bool, o: So0.Homes(L.Link.calls(S.l1(l))), s: S.Seen(r, ns, cap, t, a, b, L.Link.clean(l), h, ha, hb)) -> Needs(S.l1(l), h, il):
+  match s:
+    case Tuple{+g, s1}: needs(r, ns, cap, t, a, b, l, h, ha, hb, il, Sh.launch(S.l2(l), L.Who.one{}, Sh.launch(L.Link.clean(l), L.Who.two{}, g)), o, rested(r, ns, cap, t, a, b, S.l2(l), h, ha, S.h2(l, hb, h), S.stage.two(r, ns, cap, t, a, b, l, h, ha, hb, s1)))
 
 # The pair
 # --------
@@ -170,11 +169,11 @@ def told(+x: X.P(), +il: Bool, +y: X.P(), +e: {Fa.started(x) == y : X.P()}, +h: 
       Go.said(x, il)((%j : So0.Solo(Fa.link(_)); Ho.solo(L.Who.one{}, Fa.link(y), h)))((%j : So(L.Link.main(Fa.link(_))); m))((%j : Pg.After(Fa.link(_)); k))((%j : Go.Asks(L.Link.out_of(Fa.link(_), il), N.Both.heap(~I.X, ~I.X, _)); q))
 
 # FACT
-def goes(~si: Sight.law(), +r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, x: X.P(), +il: Bool, hf: S.Has.room(x), +o: Hm.Homed(x), s: Tk.Known(1n, r, ns, cap, cs, t, x)) -> Nx.Goes(N.Both.say(~I.X, ~I.X, x, Nil{}, il)):
+def goes(+r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, x: X.P(), +il: Bool, hf: S.Has.room(x), +o: Hm.Homed(x), s: Tk.Known(1n, r, ns, cap, cs, t, x)) -> Nx.Goes(N.Both.say(~I.X, ~I.X, x, Nil{}, il)):
   match x hf o s:
     case N.Both{+a, +b, +l, +h, +ha, +hb, +cz} hf1 +o1 s1:
       +x1 = {N.Both{a, b, l, h, ha, hb, cz} : X.P()}
       +y = {N.Both{a, b, S.l1(l), h, S.h1(l, ha, h), S.h2(l, hb, h), cz} : X.P()}
       +e = {S.started.is(a, b, l, h, ha, hb, cz) : {Fa.started(x1) == y : X.P()}}
       +ho = {(%e : Hm.Homed(_); Hm.started(x1, o1)) : Hm.Homed(y)}
-      same(N.Both.say(~I.X, ~I.X, x1, Nil{}, il), told(x1, il, y, e, ho, needs(~si, r, ns, cap, t, a, b, l, h, ha, hb, il, Ho.homes(L.Who.one{}, S.l1(l), ho), rested(r, ns, cap, t, a, b, S.l2(l), h, ha, S.h2(l, hb, h), S.stage.two(r, ns, cap, t, a, b, l, h, ha, hb, S.stage.none(r, ns, cap, cs, t, a, b, l, h, ha, hb, cz, hf1, s1))))))
+      same(N.Both.say(~I.X, ~I.X, x1, Nil{}, il), told(x1, il, y, e, ho, seen(r, ns, cap, t, a, b, l, h, ha, hb, il, Ho.homes(L.Who.one{}, S.l1(l), ho), S.stage.seen(r, ns, cap, cs, t, a, b, l, h, ha, hb, cz, hf1, s1))))

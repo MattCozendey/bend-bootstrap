@@ -33,6 +33,7 @@ import ./link/pair_state.bend as Ps
 import ./link/pair_law.bend as Pl
 import ./link/pair_parts.bend as Pp
 import ./link/pair_step.bend as St
+import ./link/pair_sight.bend as Sh
 
 # The pair with its parts
 # -----------------------
@@ -79,17 +80,33 @@ def clean.full(+l: L.Link, +h: Heap(), hf: {Full(l, h) == False{} : Bool}) -> {S
   %Equal.sym(U32, Fu.top(L.Link.clean(l)), Fu.top(l), Fu.clean(l)) : {U32.is_eq(_, 4294967295) || N.Heap.is_full(T.Bytes(), h) == False{} : Bool}
   hf
 
+def Seen(+r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: Heap(), +ha: N.Held, +hb: N.Held) -> Type:
+  Sh.Sight(l) & Stage(r, ns, cap, t, a, b, l, h, ha, hb)
+
+def seen(+r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: Heap(), +ha: N.Held, +hb: N.Held, +ta: Ro.Talk, +tb: Ro.Talk, g: St.Right(Unit, Tk.env(r, ns, cap), t, l, h, ta, tb),
+  z: St.Side_a(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, l, 1n, 1n, None{}, Tk.env(r, ns, cap), a, ha, ta) & St.Side_b(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, l, 1n, 1n, None{}, Tk.env(r, ns, cap), b, hb, tb)) -> Seen(r, ns, cap, t, a, b, l, h, ha, hb):
+  match g:
+    case Tuple{g1, Tuple{+e, _}}: (e, (ta, (tb, (g1, z))))
+
+def second(-P: Data, -B: Type, h: P & B) -> B:
+  (_, b) = h
+  b
+
 # the state that is no longer full or not
 def opened(+r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: Heap(), +ha: N.Held, +hb: N.Held, +cz: List<&2, N.Choice>, hf: {St.full(l, h) == False{} : Bool},
-  s: St.Known(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, 1n, 1n, None{}, cs, Tk.env(r, ns, cap), t, N.Both{a, b, l, h, ha, hb, cz})) -> Stage(r, ns, cap, t, a, b, l, h, ha, hb):
+  s: St.Known(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, 1n, 1n, None{}, cs, Unit, Tk.env(r, ns, cap), t, N.Both{a, b, l, h, ha, hb, cz})) -> Seen(r, ns, cap, t, a, b, l, h, ha, hb):
   match s:
-    case Tuple{+ta, Tuple{+tb, Tuple{g, Tuple{_, Tuple{_, Tuple{sa, sb}}}}}}: (ta, (tb, (St.good.open(St.full(l, h), Pp.Good(Tk.env(r, ns, cap), t, l, h, ta, tb), hf, g), (sa, sb))))
+    case Tuple{+ta, Tuple{+tb, Tuple{g, Tuple{_, Tuple{_, z}}}}}: seen(r, ns, cap, t, a, b, l, h, ha, hb, ta, tb, St.good.open(St.full(l, h), St.Right(Unit, Tk.env(r, ns, cap), t, l, h, ta, tb), hf, g), z)
 
-# before the first start
+# before the first start, with what main sees
+def stage.seen(+r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: Heap(), +ha: N.Held, +hb: N.Held, +cz: List<&2, N.Choice>, hf: {Full(l, h) == False{} : Bool},
+  s: Tk.Known(1n, r, ns, cap, cs, t, N.Both{a, b, l, h, ha, hb, cz})) -> Seen(r, ns, cap, t, a, b, L.Link.clean(l), h, ha, hb):
+  opened(r, ns, cap, cs, t, a, b, L.Link.clean(l), h, ha, hb, cz, clean.full(l, h, hf),
+    St.cleaned(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, N.Both{a, b, l, h, ha, hb, cz}, l, 1n, None{}, cs, Unit, Tk.env(r, ns, cap), t, St.less(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, 1n, None{}, cs, Unit, Tk.env(r, ns, cap), t, N.Both{a, b, l, h, ha, hb, cz}, s)))
+
 def stage.none(+r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, +a: I.X, +b: I.X, +l: L.Link, +h: Heap(), +ha: N.Held, +hb: N.Held, +cz: List<&2, N.Choice>, hf: {Full(l, h) == False{} : Bool},
   s: Tk.Known(1n, r, ns, cap, cs, t, N.Both{a, b, l, h, ha, hb, cz})) -> Stage(r, ns, cap, t, a, b, L.Link.clean(l), h, ha, hb):
-  opened(r, ns, cap, cs, t, a, b, L.Link.clean(l), h, ha, hb, cz, clean.full(l, h, hf),
-    St.cleaned(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, N.Both{a, b, l, h, ha, hb, cz}, l, 1n, None{}, cs, Tk.env(r, ns, cap), t, St.less(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, 1n, None{}, cs, Tk.env(r, ns, cap), t, N.Both{a, b, l, h, ha, hb, cz}, s)))
+  second(Sh.Sight(L.Link.clean(l)), Stage(r, ns, cap, t, a, b, L.Link.clean(l), h, ha, hb), stage.seen(r, ns, cap, cs, t, a, b, l, h, ha, hb, cz, hf, s))
 
 def first(-A: Type, -P: Data, h: A & P) -> A:
   (a, _) = h

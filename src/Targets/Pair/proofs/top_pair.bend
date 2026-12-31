@@ -122,9 +122,9 @@ def once(c: S.Ctx, +rs: Bs(), +x: X.P(), +hf: Ta.Has.room(x), h: S.State(1n, c, 
 def Msg(+x: X.P(), +il: Bool) -> Tk.Pulses():
   N.Both.say(~I.X, ~I.X, x, Nil{}, il)
 
-def goes(~si: Mo.Sight.law(), c: S.Ctx, +rs: Bs(), +x: X.P(), +hf: Ta.Has.room(x), +il: Bool, h: Full(1n, c, rs, x)) -> So(To.said(Msg(x, il))):
+def goes(c: S.Ctx, +rs: Bs(), +x: X.P(), +hf: Ta.Has.room(x), +il: Bool, h: Full(1n, c, rs, x)) -> So(To.said(Msg(x, il))):
   match c h:
-    case S.Ctx{+r, +ns, +cap} Tuple{Tuple{+t, Tuple{+cs, Tuple{_, k}}}, +o}: To.said.complete(Msg(x, il), Mo.goes(~si, r, ns, cap, cs, t, x, il, hf, o, k))
+    case S.Ctx{+r, +ns, +cap} Tuple{Tuple{+t, Tuple{+cs, Tuple{_, k}}}, +o}: To.said.complete(Msg(x, il), Mo.goes(r, ns, cap, cs, t, x, il, hf, o, k))
 
 # After the next row
 # ------------------
@@ -188,16 +188,16 @@ def Two(+c: S.Ctx, +rs: Bs(), +x: X.P()) -> Type:
 def is_fine(+x: X.P(), +w: L.Who) -> Bool:
   Bool.not(L.Side.runs(L.Link.side(Fa.link(Fa.started(x)), w))) || Maybe.is_some(&2, H.Pulse<I.X>, Fa.step(Fa.started(x), w))
 
-def two.of(~si: Mo.Sight.law(), +c: S.Ctx, +rs: Bs(), +x: X.P(), +hf: Ta.Has.room(x), h: F(c)(rs)(x)) -> Two(c, rs, x):
+def two.of(+c: S.Ctx, +rs: Bs(), +x: X.P(), +hf: Ta.Has.room(x), h: F(c)(rs)(x)) -> Two(c, rs, x):
   cut(To.launch(Row.two(x), heap(x)), F(c)(rs)(x), Two(c, rs, x), To.launch(Row.two(x), heap(x)), {==}, f => there.two(c, rs, x, hf, state.of(1n, c, rs, x, f(1n))), +a => f1 =>
     cut(To.launch(Row.one(x), heap(x)), F(c)(rs)(x), Two(c, rs, x), To.launch(Row.one(x), heap(x)), {==}, f => there.one(c, rs, x, hf, state.of(1n, c, rs, x, f(1n))), +b => f2 =>
       cut(is_fine(x, L.Who.one{}), F(c)(rs)(x), Two(c, rs, x), is_fine(x, L.Who.one{}), {==}, f => fine(c, rs, x, hf, L.Who.one{}, Unit{}, state.of(1n, c, rs, x, f(1n))), +d => f3 =>
         cut(is_fine(x, L.Who.two{}), F(c)(rs)(x), Two(c, rs, x), is_fine(x, L.Who.two{}), {==}, f => fine(c, rs, x, hf, L.Who.two{}, Unit{}, state.of(1n, c, rs, x, f(1n))), +e => f4 =>
           cut(To.once(Fa.gone(x)), F(c)(rs)(x), Two(c, rs, x), To.once(Fa.gone(x)), {==}, f => once(c, rs, x, hf, state.of(1n, c, rs, x, f(1n))), +o => f5 =>
-            cut(To.said(Msg(x, True{})), F(c)(rs)(x), Two(c, rs, x), To.said(Msg(x, True{})), {==}, f => goes(~si, c, rs, x, hf, True{}, f(1n)), +gt => f6 =>
-              cut(To.said(Msg(x, False{})), F(c)(rs)(x), Two(c, rs, x), To.said(Msg(x, False{})), {==}, f => goes(~si, c, rs, x, hf, False{}, f(1n)), +gf => f7 =>
+            cut(To.said(Msg(x, True{})), F(c)(rs)(x), Two(c, rs, x), To.said(Msg(x, True{})), {==}, f => goes(c, rs, x, hf, True{}, f(1n)), +gt => f6 =>
+              cut(To.said(Msg(x, False{})), F(c)(rs)(x), Two(c, rs, x), To.said(Msg(x, False{})), {==}, f => goes(c, rs, x, hf, False{}, f(1n)), +gf => f7 =>
                 (To.launch.sound(Row.two(x), heap(x), a), (To.launch.sound(Row.one(x), heap(x), b), (d, (e, (To.once.sound(Fa.gone(x), o), +il => says.if(c, rs, x, il, gt, gf, f7)))))), f6), f5), f4), f3), f2), f1), h)
 
 # LAW
-def facts(~si: Mo.Sight.law(), +c: S.Ctx) -> Fa.Facts(F(c)):
-  (+rs => +x => +w => +is_lost => h => one.if(S.runs(x, w), c, rs, x, w, is_lost, {==}, h), +rs => +x => +hf => h => two.of(~si, c, rs, x, hf, h))
+def facts(+c: S.Ctx) -> Fa.Facts(F(c)):
+  (+rs => +x => +w => +is_lost => h => one.if(S.runs(x, w), c, rs, x, w, is_lost, {==}, h), +rs => +x => +hf => h => two.of(c, rs, x, hf, h))
