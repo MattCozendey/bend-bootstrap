@@ -16,3 +16,8 @@ HOW THE PROOF GOES
  top_sim: the statement for the fuel g (Sim), and a request to the user. top_turn, top_help, top_main, top_one, top_pick: whose step is taken in. top_flat: the pair without a choice left, and the full pair. top_full: no number is taken by the start and the message.
  top_says, top_all, top_whole: one step, then all the fuel. top_begin: the three requests before it. top_into: the pair of two roles is a pair of machines of the host.
  A proof argument (~is_a) of a template must not speak of another template with a type argument: its copies are not convertible. So I.wrap has its type erased.
+
+WHERE IT STANDS (newest last)
+ top_proof.bend is the law without a premise: given (top_law.bend) with begins (top_begins.bend) and facts (top_pair.bend) of rolecall. top_main, one, pick, all, whole, begin and law import the facts, since the front end cannot write a proof as a ~ argument.
+ One law of the state is open: Sight.law of top_moves_on.bend (packet2). Until it is there, top_pair.bend has ~si, and top_main and all above it do not compile. So main.bend has no import of top_proof.bend yet. When ~si is gone: add `import ./Targets/Pair/proofs/top_proof.bend as PairTopProof` to main.bend.
+ Judged with the stub: `bash handover/tools/parts.sh handover/facts/use_exact.bend`: 39505 found, 1 refused, and that is the stub.
