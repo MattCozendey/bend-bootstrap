@@ -7,6 +7,7 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as Li
@@ -17,6 +18,7 @@ import ../../Machine/proofs/assign.bend as As
 import ../../Machine/proofs/board_text.bend as Bt
 import ../../Machine/proofs/slot_view.bend as Sw
 import ./lanes_state.bend as S
+import ./lanes_fresh_code.bend as Fc
 import ./lanes_boards.bend as B
 import ./lanes_bridge.bend as Br
 import ./lanes_now.bend as N
@@ -164,8 +166,11 @@ def still.of(+bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32, +l: Nat, +xs: List<&2
       still(bs, two, b, e, l, w, sm, (%K.add.zero(l) : Bt.Slot.is(bs, two, _, Bt.Place(U32.is_eq(b, 1), 0n), w); sl), (%ex : {As.Free(_) == True{} : Bool}; fr), (%K.add.zero(l) : N.Lined(bs, two, b, e, _); h))
 
 # its registers
+def Blank(+g: N.Prog, +v: Mm.Buffers) -> Data:
+  Fc.Blank(N.Prog.nums(g), v, Nt.Wd.raw{Nil{}})
+
 def One(+l: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task>, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32) -> Data:
-  Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+l, N.Prog.two(g), v), N.Status.right(v)), Gc.Alt(Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))), Gc.And(N.Made.before(v, N.Prog.two(g), e), N.Piece.free(l, cs, p, n, c))),
+  Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+l, N.Prog.two(g), v), Gc.And(N.Status.right(v), Blank(g, v))), Gc.Alt(Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))), Gc.And(N.Made.before(v, N.Prog.two(g), e), N.Piece.free(l, cs, p, n, c))),
     Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), N.Lane.has(t, g, e, o, ts, said, cs, bs, v, p, n, c, l)))))
 
 def lane.if(q: Bool, +k: Nat, +l: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task>, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32, +eq: {Nat.is_eq(l, k) == q : Bool}, a: One(k, t, g, e, o, ts, said, cs, bs, p, n, c), h: Gc.Le(1n+l, 1n+k), next: Gc.Le(1n+l, k) -> One(l, t, g, e, o, ts, said, cs, bs, p, n, c)) ->
@@ -184,21 +189,21 @@ def lane.at(k: Nat, +l: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: List
     case 1n+(+q) Tuple{b, +more}:
       lane.if(Nat.is_eq(l, q), q, l, t, g, e, o, ts, said, cs, bs, p, n, c, {==}, b, h, z => lane.at(q, l, t, g, e, o, ts, said, cs, bs, p, n, c, more, z))
 
-def room.piece(+g: N.Prog, +e: U32, +l: Nat, cs: S.Cells, +bs: Mm.Buffers, +v: Mm.Buffers, +p: U32, +k: U32, +c: U32, +busy: Bool, +no: {busy == False{} : Bool}, h: N.Piece.now(g, e, l, cs, bs, v, p, k, c, busy)) -> N.Room.idle(N.Prog.nums(g), N.Prog.two(g), e, 1n+l, cs, v):
+def room.piece(+g: N.Prog, +e: U32, +l: Nat, cs: S.Cells, +bs: Mm.Buffers, +v: Mm.Buffers, +p: U32, +k: U32, +c: U32, +busy: Bool, +no: {busy == False{} : Bool}, bl: Blank(g, v), h: N.Piece.now(g, e, l, cs, bs, v, p, k, c, busy)) -> N.Room.idle(N.Prog.nums(g), N.Prog.two(g), e, 1n+l, cs, v):
   match cs h:
-    case S.Cells{+m0, +shown, +notes, +ss} Inl{(_, (+s, (eq, (_, Inl{z}))))}:
+    case S.Cells{+m0, +shown, +notes, +ss} Inl{(_, (+s, (eq, (_, (_, Inl{z})))))}:
       K.ff(N.Room.idle(N.Prog.nums(g), N.Prog.two(g), e, 1n+l, S.Cells{m0, shown, notes, ss}, v), Equal.trans(Bool, False{}, busy, True{}, Equal.sym(Bool, busy, False{}, no), z))
-    case S.Cells{_, _, _, _} Inl{(_, (+s, (eq, (_, Inr{z}))))}:
+    case S.Cells{_, _, _, _} Inl{(_, (+s, (eq, (_, (_, Inr{z})))))}:
       Inr{(s, (eq, z))}
     case S.Cells{_, _, _, _} Inr{(m, _)}:
-      Inl{m}
+      Inl{(m, bl)}
 
 def room.one(+l: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task>, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32, +no: {S.Nats.has(S.Tasks.lanes(ts), 1n+l) == False{} : Bool}, h: One(l, t, g, e, o, ts, said, cs, bs, p, n, c)) -> N.Room.at(1n+l, N.Prog.nums(g), N.Prog.two(g), e, cs, bs):
   match h:
-    case (+v, ((vw, _), Inl{(_, (m, _))})):
-      (v, (vw, Inl{m}))
-    case (+v, ((vw, _), Inr{(_, (_, (_, (_, pc))))})):
-      (v, (vw, room.piece(g, e, l, cs, bs, v, p, n, c, S.Nats.has(S.Tasks.lanes(ts), 1n+l), no, pc)))
+    case (+v, ((vw, (_, bl)), Inl{(_, (m, _))})):
+      (v, (vw, Inl{(m, bl)}))
+    case (+v, ((vw, (_, bl)), Inr{(_, (_, (_, (_, pc))))})):
+      (v, (vw, room.piece(g, e, l, cs, bs, v, p, n, c, S.Nats.has(S.Tasks.lanes(ts), 1n+l), no, bl, pc)))
 
 def room.root(+g: N.Prog, +e: U32, +ts: List<&2, S.Task>, +cs: S.Cells, +bs: Mm.Buffers, +no: {S.Nats.has(S.Tasks.lanes(ts), 0n) == False{} : Bool}, h: N.Root.idle(g, ts, cs, bs)) -> N.Room.at(0n, N.Prog.nums(g), N.Prog.two(g), e, cs, bs):
   match h:

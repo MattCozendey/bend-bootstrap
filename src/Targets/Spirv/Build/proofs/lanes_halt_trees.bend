@@ -421,7 +421,7 @@ def collect(+ps: Spots(), +qs: Spots(), +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +s
   +prog: Program(y, fs, Gc.Tree.count(Ss.Call.trees(c)), a), +eng: Engine(y, m, r, g, ds), +places: N.Halted.places(y, shown, news, olds, start, lim, base, o, z, gaps, r), +named: P.Named(us, start, lim, base, o, z, gaps),
   +holds: S.Holds.all(m, S.Lay{news, olds}, shown, Ss.Call.trees(c), ws), watched: N.Halted.watched(c, N.Call.word(c, ws), xs, m, shown, Space(start, lim, base, o, r, news, olds)), +cp: Sh.Cells(ps), +wi: Ap.Within(ps, base, start), +cq: Sh.Cells(qs), +wq: Ap.Within(qs, base, o)) ->
   Collected(ps, y, fs, Kp.app(qs, shown), start, lim, base, z, r, us, m, g, ds, c, ws, xs, a, f):
-  (_, (marked, +frames)) = watched
+  (_, ((marked, _), +frames)) = watched
   +dir = engine.dir(y, m, r, g, ds, eng)
   +sub = Sh.sub.right(shown, qs, shown, Sh.sub.refl(shown))
   collect.go(ps, y, fs, Kp.app(qs, shown), news, olds, start, lim, base, o, z, gaps, r, us, m, g, ds, c, ws, xs, a, f, prog, eng,
