@@ -67,12 +67,24 @@ def Shape.fits(-h: Heap(), +n: U32, x: Maybe<&2, L.Shape>) -> Data:
 def Shapes.fit(-h: Heap(), -l: L.Link) -> Data:
   Ev.Every(n => Shape.fits(h, n, I.shape(l, n)))
 
+# the word of the user has exactly the bytes that the link counts for it
+def Body.exact(-h: Heap(), b: L.Body) -> Data:
+  match b:
+    case L.Body{+n, +size}:
+      {Ro.size(Ne.Body.of(~T.Bytes(), ~Nil{}, h, L.Body{n, size})) == size : Nat}
+
+def exact.fits(+h: Heap(), b: L.Body, e: Body.exact(h, b)) -> Body.fits(h, b):
+  match b e:
+    case L.Body{+n, +size} +e1:
+      %e1 : Le(Ro.size(Ne.Body.of(~T.Bytes(), ~Nil{}, h, L.Body{n, size})), _)
+      K.le.refl(Ro.size(Ne.Body.of(~T.Bytes(), ~Nil{}, h, L.Body{n, size})))
+
 def Word.fits(-h: Heap(), x: Maybe<&2, Ro.Say<L.Body>>) -> Data:
   match x:
     case Some{Ro.Say.begin{b}}:
-      Body.fits(h, b)
+      Body.exact(h, b)
     case Some{Ro.Say.response{b}}:
-      Body.fits(h, b)
+      Body.exact(h, b)
     case _:
       {x == None{} : Maybe<&2, Ro.Say<L.Body>>}
 

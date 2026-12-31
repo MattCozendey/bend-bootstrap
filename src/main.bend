@@ -164,9 +164,11 @@ import ./Targets/Pair/proofs/link/pair_p_hear.bend as PairHearProof
 import ./Targets/Pair/proofs/link/homes_step.bend as PairHomeStepProof
 import ./Targets/Pair/proofs/link/solo_owns.bend as PairSoloOwnsProof
 import ./Targets/Pair/proofs/link/solo_ready.bend as PairSoloReadyProof
+import ./Targets/Pair/proofs/link/pair_join.bend as PairJoinProof
 import ./Targets/Pair/proofs/top_goes.bend as PairTopGoesProof
 import ./Targets/Pair/proofs/read_size.bend as PairReadSizeProof
 import ./Targets/Pair/proofs/top_law.bend as PairTopProof
+import ./Targets/Pair/proofs/top_proof.bend as PairExactProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Runtime/proofs/lane_regs.bend as LaneRegs
 import ./Compiler/Runtime/proofs/lane_base.bend as LaneBase
@@ -471,6 +473,7 @@ import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
 import ./Targets/shared/roles/proofs/main_step.bend as RolesMainStep
 import ./Targets/shared/roles/proofs/main_step_law.bend as RolesMainStepLaw
 import ./Targets/shared/roles/proofs/main_here.bend as RolesMainHere
+import ./Targets/Pair/proofs/right_join.bend as PairRightJoin
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
