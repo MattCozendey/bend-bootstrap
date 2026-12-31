@@ -105,8 +105,8 @@ def under(+j: U32, +y: U32, +i: U32, +x: U32, +cs: St.Stores(), +v: Mm.Buffers, 
 
 def said(+vs: List<&2, U32>, +v: Mm.Buffers, +r: U32, +id: Nat, +b: U32, +x: U32, +t: St.There(All(r, id, b, x), v), run: J.Runs(G.Say(Ma.K(x), Ma.End()), vs, v, vs, St.After(All(r, id, b, x), v))) ->
   Sigma<Mm.Buffers, u => J.Runs(G.Say(Ma.K(x), Ma.End()), vs, v, vs, u) & S.Note.is(u, id, U32.add(2, J.Other(b)), x) & {Me.Read(u, 0, U32.add(r, G.At.echo())) == Some{Back(id, b)} : Maybe<&2, U32>} &
-    {Me.Read(u, 0, U32.add(r, U32.inc(G.At.echo()))) == Some{x} : Maybe<&2, U32>} & {Me.Read(u, 0, U32.add(r, 17)) == Some{0} : Maybe<&2, U32>} & J.Only(v, u, 1, [Note.at(id, b)]) &
-      J.Only(v, u, 0, [U32.add(r, G.At.echo()), U32.add(r, U32.inc(G.At.echo())), U32.add(r, 17)]) & J.Only(v, u, 2, Nil{}) & J.Only(v, u, 3, Nil{})>:
+    {Me.Read(u, 0, U32.add(r, U32.inc(G.At.echo()))) == Some{x} : Maybe<&2, U32>} & {Me.Read(u, 0, U32.add(r, 17)) == Some{0} : Maybe<&2, U32>} &
+      J.Writes(v, u, [U32.add(r, G.At.echo()), U32.add(r, U32.inc(G.At.echo())), U32.add(r, 17)], [Note.at(id, b)])>:
   +cs = {All(r, id, b, x) : St.Stores()}
   +e = U32.add(r, G.At.echo())
   +f = U32.add(r, U32.inc(G.At.echo()))
@@ -115,7 +115,7 @@ def said(+vs: List<&2, U32>, +v: Mm.Buffers, +r: U32, +id: Nat, +b: U32, +x: U32
     (got(cs, v, 0, e, Back(id, b), t, under(g, 0, e, Back(id, b), Three(r, id, b, x), v, T.far(r, 17, G.At.echo(), {==}), under(f, x, e, Back(id, b), Two(r, id, b, x), v, T.far(r, U32.inc(G.At.echo()), G.At.echo(), {==}), top(0, e, Back(id, b), One(id, b, x), v, {==})))),
     (got(cs, v, 0, f, x, t, under(g, 0, f, x, Three(r, id, b, x), v, T.far(r, 17, U32.inc(G.At.echo()), {==}), top(0, f, x, Two(r, id, b, x), v, {==}))),
     (got(cs, v, 0, g, 0, t, top(0, g, 0, Three(r, id, b, x), v, {==})),
-    (T.only(cs, v, 1, t), (+i => h => T.only(cs, v, 0, t)(i)(T.turn(U32.is_eq(e, i), U32.is_eq(f, i), U32.is_eq(g, i), h)), (T.only(cs, v, 2, t), T.only(cs, v, 3, t))))))))))
+    (cs, ({==}, (t, (Inl{({==}, Inr{Inr{Inl{{==}}}})}, (Inl{({==}, Inr{Inl{{==}}})}, (Inl{({==}, Inl{{==}})}, (Inr{({==}, Inl{{==}})}, Unit{})))))))))))))
 
 # LEMMA
 def say.law() -> J.Say.law():

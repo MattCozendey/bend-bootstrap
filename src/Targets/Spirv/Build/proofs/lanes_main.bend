@@ -9,11 +9,9 @@
 #   Open.law     W3, F2                before the first lane, each offer of the board has its lane
 #   Lane.law     W1 W3 W4 W5 W6, C, F  a lane that has its turn
 #   Alone.law    the same, W8          and each lane that is alone ends
+#   Right        no owner yet          the program is not wrong, and no call beside of one of its offers is. The state says of each offer that it is one of the program
 #   Rest.law     W2                    a lane that takes no part
 #   Close.law    proven, lanes_close   and after the last lane it is the state between two dispatches again
-
-# NOT HERE: that no lane runs into a wrong call. A helper runs the call beside before the program needs it, so that the program is not wrong says nothing of it; the lemmas on tasks
-# (lanes_tasks.bend, Task.wrong) have this as a second case. Lane.law can hold only once the state says of each offer that it is one of the program.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -37,6 +35,7 @@ import ../../Machine/proofs/together_goal.bend as Tg
 import ../../Machine/proofs/together_order.bend as Or
 import ../../Machine/proofs/together_law.bend as Tl
 import ./lanes_state.bend as S
+import ./lanes_offer_real.bend as Of
 import ./lanes_now.bend as N
 
 # The dispatch
@@ -109,12 +108,20 @@ def Turn.w(t: N.Turn) -> Nat:
 # The premises
 # ------------
 
+# From the start s of the turn the program never comes to a wrong step, and nor does the call beside of an offer of the program, which may be one that the program never needs. A helper
+# runs it, so the lemmas on tasks (lanes_tasks.bend, Task.wrong) need both
+def Right(t: N.Turn) -> Type:
+  match t:
+    case N.Turn{+g, _, +s, _, _, _}:
+      (@+n: Nat -> {Fl.State.run(n, N.Prog.blocks(g), s) == Fl.Step.wrong{} : Fl.Step} -> Empty) &
+        (@+o: S.Offer -> Of.Real(N.Prog.blocks(g), s, o) -> @+fs: S.Frames() -> @+n: Nat -> {Fl.State.run(n, N.Prog.blocks(g), S.Beside.go(S.Offer.beside(o), fs)) == Fl.Step.wrong{} : Fl.Step} -> Empty)
+
 # the lane l has its turn after those before it
 def Lane.after(+t: N.Turn, +d: Disp, +l: Nat, +w0: Nat, +bs: Mm.Buffers) -> Type:
   Sigma<&2, &1, Me.St, x => {Run(d, l, bs) == Some{x} : Maybe<&2, Me.St>} & N.Mid(t, 1n+l, w0, T.St.buffers(x)) & Fits(d, Turn.two(t), Turn.w(t), T.St.buffers(x))>
 
 def Lane.law() -> Type:
-  @+t: N.Turn -> @+d: Disp -> @+l: Nat -> @+w0: Nat -> @+bs: Mm.Buffers -> Gc.Le(1n+l, Turn.w(t)) -> Fits(d, Turn.two(t), Turn.w(t), bs) -> Ready(l, Turn.two(t), bs) -> N.Mid(t, l, w0, bs) -> Lane.after(t, d, l, w0, bs)
+  @+t: N.Turn -> @+d: Disp -> @+l: Nat -> @+w0: Nat -> @+bs: Mm.Buffers -> Right(t) -> Gc.Le(1n+l, Turn.w(t)) -> Fits(d, Turn.two(t), Turn.w(t), bs) -> Ready(l, Turn.two(t), bs) -> N.Mid(t, l, w0, bs) -> Lane.after(t, d, l, w0, bs)
 
 # each lane that is alone comes to its end: the premise of M1 is for the buffers before the first lane
 def Alone.law() -> Type:
@@ -171,13 +178,13 @@ def X1.law() -> Type:
     N.State(Turn.last(t, w0), bs) -> Fits(d, Turn.two(t), Turn.w(t), Mm.Buffers.settle(bs)) -> Answered(Turn.two(t), Mm.Buffers.settle(bs)) -> Starts(d, ls, c, r, Mm.Buffers.settle(bs)) ->
       Sigma<Mm.Buffers, u => Od.Done(Nat.mul(Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sigma<U32, e => N.State(Turn.next(t, e), u)>>
 
-# a law that is used for each lane comes as many times: a function can be used once
-def Lane.laws(n: Nat) -> Type:
+# a law that is used for each lane comes as many times: a function can be used once. The same for the fact Right
+def Lane.laws(n: Nat, +t: N.Turn) -> Type:
   match n:
     case 0n:
       Unit
     case 1n+p:
-      Lane.law() & Lane.laws(p)
+      Lane.law() & Right(t) & Lane.laws(p, t)
 
 def Rest.laws(n: Nat) -> Type:
   match n:

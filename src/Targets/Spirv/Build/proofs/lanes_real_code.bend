@@ -92,11 +92,11 @@ def lows() -> Cc.Lows(R.Slack(), Start(), Lim(), Start(), Old(), Nat.add(R.Piece
   (low(279552, Start(), {==}, {==}), (low(312256, Lim(), {==}, {==}), (low(279552, Start(), {==}, {==}), (low(312320, Old(), {==}, {==}), (low(344064, Nat.add(R.Piece(), Base()), {==}, {==}), low(377856, Nat.add(R.Slack(), Old()), {==}, {==}))))))
 
 def Run() -> Data:
-  {Me.Code.run(G.Seq(G.Fresh(), G.Clean()), 1, 0, 0, Le.Puts(Fc.Known(Cd.Low8(R.At(0n)), 8, Rel()), Sd.Zeros(84n)), Buffers()) == Some{Me.St{Le.Puts(Cc.Frozen.vars(Cd.Low8(Nat.add(Nat.add(R.Words(), Rt.Layout.start(Tune.layout())), R.At(0n))), Cc.Known(Rel())), Le.Puts(Fc.Known(Cd.Low8(R.At(0n)), 8, Rel()), Sd.Zeros(84n))), Be.Begun(Tune.layout(), R.Words(), Room(), R.At(0n), 8, Rel(), 1, Buffers())}} : Maybe<&2, Me.St>}
+  {Me.Code.run(G.Seq(G.Fresh(), G.Clean()), 1, 0, 0, Le.Puts(Fc.Known(Cd.Low8(R.At(0n)), 8, Rel()), Sd.Zeros(U32.to_nat(G.Vars()))), Buffers()) == Some{Me.St{Le.Puts(Cc.Frozen.vars(Cd.Low8(Nat.add(Nat.add(R.Words(), Rt.Layout.start(Tune.layout())), R.At(0n))), Cc.Known(Rel())), Le.Puts(Fc.Known(Cd.Low8(R.At(0n)), 8, Rel()), Sd.Zeros(U32.to_nat(G.Vars())))), Be.Begun(Tune.layout(), R.Words(), Room(), R.At(0n), 8, Rel(), 1, Buffers())}} : Maybe<&2, Me.St>}
 
 # the registers of the lane 1 after its Fresh and its Clean
 def begins() -> S.Space.at(Names(), Be.Begun(Tune.layout(), R.Words(), Room(), R.At(0n), 8, Rel(), 1, Buffers()), R.Mem(0n)):
   K.p2.snd(Run(), S.Space.at(Names(), Be.Begun(Tune.layout(), R.Words(), Room(), R.At(0n), 8, Rel(), 1, Buffers()), R.Mem(0n)),
-    Be.first(Names(), Tune.layout(), 1, Sd.Zeros(84n), Buffers(), 8, Rel(), 0, 1, R.At(0n), R.Slack(), R.Words(), Room(), R.Piece(), Nt.Wd.num{0n}, {==}, places(), cleaned(), {==}, {==}, {==}, {==}, {==}, {==}, ({==}, ({==}, ({==}, {==}))),
+    Be.first(Names(), Tune.layout(), 1, Sd.Zeros(U32.to_nat(G.Vars())), Buffers(), 8, Rel(), 0, 1, R.At(0n), R.Slack(), R.Words(), Room(), R.Piece(), Nt.Wd.num{0n}, {==}, places(), cleaned(), {==}, {==}, {==}, {==}, {==}, {==}, ({==}, ({==}, ({==}, {==}))),
       blank(), {==}, {==},
       lows()))
