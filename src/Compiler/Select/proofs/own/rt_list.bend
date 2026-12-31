@@ -20,7 +20,6 @@ import ../sim_pt.bend as Sp
 import ./sim_val.bend as SvQ
 import ../../impl.bend as Sl
 import ../../../../Shared/proofs/kit.bend as K
-import ./sim_pt.bend as SpQ
 
 def gives(+own9: Ow.Own, +x: Ss.Fix, +n: Nat, +u: Nat, +e: Nt.Exp, +w: Nt.Wd, +v: Nt.Wd, +h: Ss.Here, found: {Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{u}) == Some{Nt.Fun{Nt.Fn.rt{u}, 1n, Nt.Ins.ret{e}}} : Maybe<&2, Nt.Fun>},
   g: {Nt.State.exp(SsQ.Here.state(own9, h), e, [w]) == Some{v} : Maybe<&2, Nt.Wd>}) -> {SsQ.Helper.run(own9, x, n, u, [w], h) == Nt.Res.ret{v, SsQ.Here.state(own9, h)} : Nt.Res}:
@@ -110,7 +109,7 @@ def cons.of(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here
       RkQ.gives.eq(own9, x, 2n, h, Re.List.tree(b, Re.Tree.of(a), Re.Tree.of(b)), Nt.Ins.run(n, Me9.Cons.code(), [v, w], SsQ.Here.state(own9, h), Ss.Fix.fs(x)), Nt.Ins.run(n, Me9.Cons.cell(), [v, w], SsQ.Here.state(own9, h), Ss.Fix.fs(x)),
         cons.test(own9, n, False{}, h, v, w, Ss.Fix.fs(x), (%Equal.sym(Nt.Wd, w, Sv.Tree.word(Re.Tree.of(b), j), ew) : {Nt.Test.run(Nt.Test.nil{}, _, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}; t : {Nt.Test.run(Nt.Test.nil{}, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>})),
         RkQ.cell.last(own9, x, fine, n, Nt.Cell.con{}, [Rt.L(0n), Rt.L(1n)], 2n, [v, w], h, live, [v, w], Re.Pair.trees(Re.Tree.of(a), Re.Tree.of(b)), Re.List.tree(b, Re.Tree.of(a), Re.Tree.of(b)),
-          RkQ.exps.two(own9, h, Rt.L(0n), Rt.L(1n), [v, w], v, w, RkQ.exp.loc(own9, h, 0n, [v, w], v, {==}), RkQ.exp.loc(own9, h, 1n, [v, w], w, {==})), RkQ.all.two(own9, h, Re.Tree.of(a), Re.Tree.of(b), v, w, one, two), {==}, room,
+          RkQ.exps.two(own9, h, Rt.L(0n), Rt.L(1n), [v, w], v, w, RkQ.exp.loc(own9, h, 0n, [v, w], v, {==}), RkQ.exp.loc(own9, h, 1n, [v, w], w, {==})), RkQ.all.two(own9, h, Re.Tree.of(a), Re.Tree.of(b), v, w, one, two), Unit{}, {==}, room,
           Equal.sym(Gc.Tree, Re.List.tree(b, Re.Tree.of(a), Re.Tree.of(b)), Rk.List.cell(Re.Tree.of(a), Re.Tree.of(b)), tree), +w2 => {==}))
 
 def cons.run(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, 2n), +a: Fl.Val, +b: Fl.Val, +v: Nt.Wd, +w: Nt.Wd, +one: SsQ.Here.holds(own9, h, Re.Tree.of(a), v), +two: SsQ.Here.holds(own9, h, Re.Tree.of(b), w), +n: Nat,

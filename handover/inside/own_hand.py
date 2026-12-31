@@ -77,7 +77,7 @@ over={
   match own9 live:
     case Ow.Own.all{} live0:
       Me9.live.after(y, q, max, r, p, a, oks, ans, new, old, live0, d)
-    case Ow.Own.lane{_, _, _, _, _, _, _, _} live0:
+    case Ow.Own.lane{_, _, _, _, _, _, _, _, _, _} live0:
       live0
 """),
  ('sim_flat','goes.of'): sub(('  +live: Ow.Live(','  +fl: Ah.Flats(m, max), +live: Ow.Live('),('only: As.Only(m, n)','+only: As.Only(m, n)'),('more: A.Dir.after(ds, xs)','+more: A.Dir.after(ds, xs)'),

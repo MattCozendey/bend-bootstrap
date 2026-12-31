@@ -16,6 +16,7 @@ import ../../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../../Compiler/Select/impl.bend as Sl
 import ../../../../shared/roles/proofs/any/sim_spec.bend as Me9
 import ../../../../../Compiler/Native/proofs/leg.bend as Leg
+import ../../../../../Compiler/Select/proofs/own/frames_good.bend as SgQ
 
 # as Ends.stuck and Ends.memory of Select/proofs/sim_spec.bend, where r is the run up to its first jump
 def Ends.stuck(+gs: Cl.Funs(), x: Own9.Fix, t: Fl.Step, r: Nt.Res) -> Data:
@@ -45,7 +46,7 @@ def Go.leg(+p: Nat, o: Own9.Go, ws: List<&2, Nt.Wd>, s: Nt.State) -> Nt.Res:
 
 def Is.call(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Own9.Here, +x: Own9.Fix, +c: Own9.Call, +p: Nat, r: Nt.Res) -> Data:
   Hp.Ex(Own9.Go, o => Hp.Ex(List<&2, Nt.Wd>, ws => Hp.Ex(Own9.Here, h => Gc.And({r == Go.leg(p, o, ws, Own9Q.Here.state(own9, h)) : Nt.Res},
-    Gc.And(Gc.And({Own9.Go.fn(o) == Some{Own9.Call.fn(c)} : Maybe<&2, Nt.Fn>}, Own9.T(Own9.Go.suits(o, c))), Gc.And(Own9Q.Here.tight(own9, x, h), Gc.And(Own9Q.Here.all(own9, h, Own9.Call.trees(c), ws), Gc.And(Own9.T(Own9.Call.is_good(c)), NwQ.Since(own9, x, h0, h)))))))))
+    Gc.And(Gc.And({Own9.Go.fn(o) == Some{Own9.Call.fn(c)} : Maybe<&2, Nt.Fn>}, Own9.T(Own9.Go.suits(o, c))), Gc.And(Own9Q.Here.tight(own9, x, h), Gc.And(Own9Q.Here.all(own9, h, Own9.Call.trees(c), ws), Gc.And(Own9.T(SgQ.Call.good(own9, c)), NwQ.Since(own9, x, h0, h)))))))))
 
 def Ends.call(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Own9.Here, +x: Own9.Fix, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
   Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Own9.Call, c => Hp.Ex(Nat, p => Gc.And(Own9.Path(i, Own9.Fix.bs(x), t, s),

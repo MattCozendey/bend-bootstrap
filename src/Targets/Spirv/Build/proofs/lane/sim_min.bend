@@ -35,6 +35,7 @@ import ../../../../../Compiler/Select/proofs/sim_two.bend as Sw
 import ../../../../../Compiler/Native/proofs/leg.bend as Leg
 import ../../../../../Compiler/Select/proofs/leg_run.bend as Lr
 import ./leg_test.bend as LtQ
+import ../../../../../Compiler/Select/proofs/own/frames_good.bend as SgQ
 
 def min.none(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +p: Nat, +a: Fl.Atom, +b: Fl.Atom, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, room), +u: Fl.Val, +v: Fl.Val, +i: Sv.Ad, +j: Sv.Ad, +g1: {SpQ.Pt.eval(own9, pt, a) == Some{Sv.Val.word(u, i)} : Maybe<&2, Nt.Wd>}, +g2: {SpQ.Pt.eval(own9, pt, b) == Some{Sv.Val.word(v, j)} : Maybe<&2, Nt.Wd>}, step: {Fl.State.step(Ss.Fix.bs(x), Fl.State{Fl.Code.min{a, b}, Sp.Pt.e(pt), Sp.Pt.fs(pt)}) == Fl.Step.stuck{} : Fl.Step}, r: Ss.Fails(Ss9Q.Helper.run(own9, gs, x, p, Sl.Rt.min(), [Sv.Val.word(u, i), Sv.Val.word(v, j)], Sp.Pt.h(pt)))) -> Ss9Q.Ends(own9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, 1n+p, Fl.Step.next{Fl.State{Fl.Code.min{a, b}, Sp.Pt.e(pt), Sp.Pt.fs(pt)}}, Sn9Q.Pt.run(own9, gs, x, pt, 1n+p, Own9.Min.ins(pt, a, b))):
   match r:
@@ -47,7 +48,7 @@ def min.none(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +p: Nat, +a: Fl.Atom, +b
             Lr.run.ret(1n+p, Nt.Exp.imm{Nt.Status.none()}, Nt.Wds.snoc(Sp.Pt.ls(pt), Nt.Wd.none{}), s2, gs, Nt.Status.none(), Own9.imm.exp(s2, Nt.Status.none(), Nt.Wds.snoc(Sp.Pt.ls(pt), Nt.Wd.none{}))))))
 
 def min.give(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +s: Fl.State, +c: List<&2, Word(8n)>, +ea: Nt.Exp, +k: Nt.Exp, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +live: SsQ.Here.tight(own9, x, h), +g: {Nt.State.exp(SsQ.Here.state(own9, h), ea, ls) == Some{Nt.Wd.lab{c}} : Maybe<&2, Nt.Wd>}, +holds: SsQ.Here.holds(own9, h, Gc.Tree.leaf{Nt.Wd.lab{c}}, Nt.Wd.lab{c}),
-  +fs: List<&2, Fl.Frame>, +gf: Ss.T(Re.Frames.are_good(fs)), kw: SeQ.Evals(own9, k, Re.Frames.tree(fs), ls, h), step: {Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.ret(Ss.Fix.bs(x), Fl.Val.lab{c}, fs) : Fl.Step}, tail: {Ss.Tail.call(s) == Some{Ss.Give.call(Fl.Val.lab{c}, fs)} : Maybe<&2, Ss.Call>}) ->
+  +fs: List<&2, Fl.Frame>, +gf: Ss.T(SgQ.Frames.good(own9, fs)), kw: SeQ.Evals(own9, k, Re.Frames.tree(fs), ls, h), step: {Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.ret(Ss.Fix.bs(x), Fl.Val.lab{c}, fs) : Fl.Step}, tail: {Ss.Tail.call(s) == Some{Ss.Give.call(Fl.Val.lab{c}, fs)} : Maybe<&2, Ss.Call>}) ->
   Ss9Q.Ends(own9, gs, h, x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Leg.run(n, Sl.Ins.give(ea, k), ls, SsQ.Here.state(own9, h), gs)):
   match kw:
     case Tuple{+wk, Tuple{gk, hk}}:

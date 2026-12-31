@@ -47,8 +47,6 @@ import ../sim_open.bend as Op
 import ../../../Flow/proofs/view.bend as Fv
 import ../sim_val.bend as Sv
 import ./sim_val.bend as SvQ
-import ./sim_open.bend as OpQ
-import ./sim_flat.bend as SfQ
 
 def load.fits(+own9: Ow.Own, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Ow.Live(own9, y, q, max, r, g, new, old), +b: Nat, +v: Nt.Wd,
   e: {Nt.Mem.load.if(Nt.Mem.has(b, Hp.Eng.pages(g)), m, b) == Some{v} : Maybe<&2, Nt.Wd>}) -> {Nt.Nat.fits(b) == True{} : Bool}:
@@ -473,7 +471,7 @@ def pair.tree(+own9: Ow.Own, +x: Ss.Fix, +h: Ss.Here, +u: Fl.Val, +rest: Fl.Val,
 def pair.here(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, 2n), +u: Fl.Val, +rest: Fl.Val, +v: Nt.Wd, +t: Nt.Wd, +hu: SsQ.Here.holds(own9, h, Re.Tree.of(u), v), +hr: SsQ.Here.holds(own9, h, Re.Tree.of(rest), t),
   +t1: Ss.T(Fl.Val.is_term(u)), +g1: Ss.T(Re.Val.is_good(u, Re.Place.value{})), +t2: Ss.T(Fl.Val.is_term(rest)), +g2: Ss.T(Re.Val.is_good(rest, Re.Place.value{}))) -> Pair.here(own9, x, h, u, rest, v, t):
   pair.tree(own9, x, h, u, rest, v, t, Rl.pair.tree(u, rest, v, t, RlQ.data.of(own9, h, u, v, hu, t1, g1), RlQ.data.of(own9, h, rest, t, hr, t2, g2)),
-    ShQ.cell(own9, x, fine, h, live, Nt.Cell.pair{Bk.Quan.Q1{}}, [v, t], Re.Pair.trees(Re.Tree.of(u), Re.Tree.of(rest)), RkQ.all.two(own9, h, Re.Tree.of(u), Re.Tree.of(rest), v, t, hu, hr), {==}, room))
+    ShQ.cell(own9, x, fine, h, live, Nt.Cell.pair{Bk.Quan.Q1{}}, [v, t], Re.Pair.trees(Re.Tree.of(u), Re.Tree.of(rest)), RkQ.all.two(own9, h, Re.Tree.of(u), Re.Tree.of(rest), v, t, hu, hr), Unit{}, {==}, room))
 
 def lab.holds(+own9: Ow.Own, +h: Ss.Here, +k: List<&2, Word(8n)>) -> SsQ.Here.holds(own9, h, Re.Tree.of(Fl.Val.lab{k}), Nt.Wd.lab{k}):
   SpQ.flat.holds(own9, Fl.Val.lab{k}, h, {==})

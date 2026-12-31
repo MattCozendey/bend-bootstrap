@@ -20,8 +20,7 @@ import ../../../Native/proofs/view.bend as Nv
 import ./sim_val.bend as SvQ
 import ./sim_env.bend as SeQ
 import ../sim_env.bend as Se
-import ./sim_heap.bend as ShQ
-import ./sim_test.bend as StQ
+import ./frames_good.bend as SgQ
 
 def at.live(+own9: Ow.Own, -x: Ss.Fix, -a: Nat, -pt: Sp.Pt, at: SpQ.At(own9, x, pt, a)) -> SsQ.Here.live(own9, x, Sp.Pt.h(pt)):
   match at:
@@ -33,7 +32,7 @@ def at.good(+own9: Ow.Own, -x: Ss.Fix, -a: Nat, -pt: Sp.Pt, at: SpQ.At(own9, x, 
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{ge, _}}}}}}:
       ge
 
-def at.top(+own9: Ow.Own, -x: Ss.Fix, -a: Nat, -pt: Sp.Pt, at: SpQ.At(own9, x, pt, a)) -> Ss.T(Re.Frames.are_good(Sp.Pt.fs(pt))):
+def at.top(+own9: Ow.Own, -x: Ss.Fix, -a: Nat, -pt: Sp.Pt, at: SpQ.At(own9, x, pt, a)) -> Ss.T(SgQ.Frames.good(own9, Sp.Pt.fs(pt))):
   match at:
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, gs}}}}}}:
       gs

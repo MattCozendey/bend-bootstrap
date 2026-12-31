@@ -80,7 +80,7 @@ def same.cell(+own9: Ow.Own, +gs: Cl.Funs(), +u: Fl.Val, +x: Ss.Fix, +fine: SsQ.
   +f1 = Own9Q.if.run(own9, False{}, Sp.Pt.h(pt), Nt.Test.pair{Bk.Quan.Q2{}}, y, Sl.Exp.any(), Nt.Exp.load{y, 1n}, y, Sp.Pt.ls(pt), w, Own9Q.test.q2(own9, Sp.Pt.h(pt), y, Sp.Pt.ls(pt), w, False{}, g, t), g)
   Sa9Q.cell.use(own9, gs, x, fine, Sn.Code.steps(x), 1n, n, Sn.Pt.next(pt, d, u), Nt.Cell.pair{Bk.Quan.Q1{}}, [Own9.Field(y, 0n), Own9.Field(y, 1n)], Nt.Ins.let{Own9.Last(y, Sp.Pt.n(pt)), Own9.Rest(d, pt)}, Sp.Pt.ls(pt), Sp.Pt.h(pt), SaQ.at.live(own9, x, Nat.add(2n, room), pt, at), gs, [w, w], zs,
     ScQ.exps.con(own9, Sp.Pt.h(pt), Own9.Field(y, 0n), [Own9.Field(y, 1n)], Sp.Pt.ls(pt), w, [w], f0, ScQ.exps.one(own9, Sp.Pt.h(pt), Own9.Field(y, 1n), Sp.Pt.ls(pt), w, f1)),
-    ShQ.cell(own9, x, fine, Sp.Pt.h(pt), SaQ.at.live(own9, x, Nat.add(2n, room), pt, at), Nt.Cell.pair{Bk.Quan.Q1{}}, [w, w], zs, SoQ.all.two(own9, Sp.Pt.h(pt), Re.Tree.of(u), Re.Tree.of(u), w, w, holds, holds), {==}, SaQ.at.room(own9, x, 2n, room, pt, at, {==})),
+    ShQ.cell(own9, x, fine, Sp.Pt.h(pt), SaQ.at.live(own9, x, Nat.add(2n, room), pt, at), Nt.Cell.pair{Bk.Quan.Q1{}}, [w, w], zs, SoQ.all.two(own9, Sp.Pt.h(pt), Re.Tree.of(u), Re.Tree.of(u), w, w, holds, holds), Unit{}, {==}, SaQ.at.room(own9, x, 2n, room, pt, at, {==})),
     +wc => +i => +live => +after => _ => same.end(own9, gs, x, n, a, d, room, pt, at, u, tq2, wc, i, live, after, Own9Q.given.next(own9, x, fine, a, room, pt, at, fits, u, eu, wc, i, live, after), ih))
 
 def whole.same(+own9: Ow.Own, +gs: Cl.Funs(), +u: Fl.Val, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)),
@@ -124,7 +124,7 @@ def two.made(+own9: Ow.Own, +gs: Cl.Funs(), +u1: Fl.Val, +u2: Fl.Val, +x: Ss.Fix
     Sa.pair.data(Bk.Quan.Q1{}, u1, u2, w1, w2, SaQ.word.is_data(own9, u1, w1, Sp.Pt.h(pt), K.and.l(T1, T2, g2), K.and.r(T1 && T2, G1, g3), h1), SaQ.word.is_data(own9, u2, w2, Sp.Pt.h(pt), K.and.r(T1, T2, g2), K.and.r(T1 && T2 && G1, G2, good), h2)))
   Sa9Q.cell.use(own9, gs, x, fine, Sn.Code.steps(x), 1n, n, Sn.Pt.next(pt, d, Fl.Val.tup{Bk.Quan.Q1{}, u1, u2}), Nt.Cell.pair{Bk.Quan.Q1{}}, [Own9.Field(y, 0n), Own9.Field(y, 1n)], Nt.Ins.let{Own9.Last(y, Sp.Pt.n(pt)), Own9.Rest(d, pt)}, Sp.Pt.ls(pt), Sp.Pt.h(pt), SaQ.at.live(own9, x, Nat.add(2n, room), pt, at), gs, [w1, w2], zs,
     ScQ.exps.con(own9, Sp.Pt.h(pt), Own9.Field(y, 0n), [Own9.Field(y, 1n)], Sp.Pt.ls(pt), w1, [w2], f0, ScQ.exps.one(own9, Sp.Pt.h(pt), Own9.Field(y, 1n), Sp.Pt.ls(pt), w2, f1)),
-    ShQ.cell(own9, x, fine, Sp.Pt.h(pt), SaQ.at.live(own9, x, Nat.add(2n, room), pt, at), Nt.Cell.pair{Bk.Quan.Q1{}}, [w1, w2], zs, SoQ.all.two(own9, Sp.Pt.h(pt), Re.Tree.of(u1), Re.Tree.of(u2), w1, w2, h1, h2), {==}, SaQ.at.room(own9, x, 2n, room, pt, at, {==})),
+    ShQ.cell(own9, x, fine, Sp.Pt.h(pt), SaQ.at.live(own9, x, Nat.add(2n, room), pt, at), Nt.Cell.pair{Bk.Quan.Q1{}}, [w1, w2], zs, SoQ.all.two(own9, Sp.Pt.h(pt), Re.Tree.of(u1), Re.Tree.of(u2), w1, w2, h1, h2), Unit{}, {==}, SaQ.at.room(own9, x, 2n, room, pt, at, {==})),
     +wc => +i => +live => +after => hc => two.end(own9, gs, u1, u2, x, n, a, d, room, pt, at, wc, i, live, after, (%tree : SsQ.Here.holds(own9, i, _, wc); hc), good,
       Own9Q.given.next(own9, x, fine, a, room, pt, at, fits, Fl.Val.tup{Bk.Quan.Q2{}, u1, u2}, eu, wc, i, live, after), ih))
 

@@ -23,9 +23,6 @@ import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../sim_heap.bend as Sh
 import ../../../../Shared/proofs/kit.bend as K
 import ../sim_pt.bend as Sp
-import ./sim_pt.bend as SpQ
-import ./sim_ctor.bend as ScQ
-import ./tree_spec.bend as TsQ
 
 def node.tree(+own9: Ow.Own, +h: Ss.Here, +a: Fl.Val, +c: Fl.Val, +fa: Tk.Fine(a), +fc: Tk.Fine(c), +wa: Nt.Wd, +wc: Nt.Wd, +ha: SsQ.Here.holds(own9, h, Re.Tree.of(a), wa), +hc: SsQ.Here.holds(own9, h, Re.Tree.of(c), wc)) ->
   {Gc.Tree.cell{Me9.Node.cell(), Nt.Cell.is_data(Me9.Node.cell(), [wa, wc]), Re.Val.tree(Me9.Node.list(a, c), True{})} == Re.Tree.of(W.Node(a, c)) : Gc.Tree}:
@@ -39,7 +36,7 @@ def node.goes(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +b: Nat, 
   +zs = {Re.Val.tree(Me9.Node.list(a, c), True{}) : Gc.Tree}
   +ws = {[wa, wc] : List<&2, Nt.Wd>}
   RkQ.cell.goes(own9, x, b, n, Me9.Node.cell(), [ea, ec], d, ls, h, ws, zs, z, RkQ.exps.two(own9, h, ea, ec, ls, wa, wc, ga, gc),
-    ShQ.cell(own9, x, fine, h, live, Me9.Node.cell(), ws, zs, RkQ.all.two(own9, h, Re.Tree.of(a), Re.Tree.of(c), wa, wc, ha, hc), ({==}, ({==}, {==})), room),
+    ShQ.cell(own9, x, fine, h, live, Me9.Node.cell(), ws, zs, RkQ.all.two(own9, h, Re.Tree.of(a), Re.Tree.of(c), wa, wc, ha, hc), Unit{}, ({==}, ({==}, {==})), room),
     +w => +k => +live2 => +after => +holds => go(w, k, live2, after, (%node.tree(own9, h, a, c, fa, fc, wa, wc, ha, hc) : SsQ.Here.holds(own9, k, _, w); holds)))
 
 def Goal(+own9: Ow.Own, +x: Ss.Fix, +ps: List<&2, Me9.Step>, +h: Ss.Here, +u: Fl.Val, +r: Nt.Res) -> Data:

@@ -140,11 +140,11 @@ def cell.of(+own9: Ow.Own, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, F
     (made.state(own9, y, m, r, g, new, old, t, ws, e), (made.live(own9, y, q, max, st, ps, m, r, g, new, old, ws, live, Ow.flats.next(own9, m, new, old, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), Hp.New.add(Ow.small(own9, y, r), Gc.Spot{Gc.Regs.hp(r), Nv.Wds.length(ws)}, new), Hp.Old.add(Ow.small(own9, y, r), Gc.Spot{Gc.Regs.hp(r), Nv.Wds.length(ws)}, old), max, keeps, flats, Ah.flats.put(ws, m, Gc.Regs.hp(r), max, low, Ow.flats.arr(own9, m, max, flats)))), (made.after(own9, y, m, r, g, new, old, ws, keeps),
       made.holds(own9, y, m, r, g, new, old, ws, Gc.Tree.cell{t, d, zs}, Nt.Wd.ptr{t, d, Gc.Regs.hp(r), True{}}, holds))))))
 
-def cell(+own9: Ow.Own, x: Ss.Fix, fine: SsQ.Fix.fine(own9, x), h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +holds: SsQ.Here.all(own9, h, zs, ws), +shape: Hp.Cell.shape(t, ws),
+def cell(+own9: Ow.Own, x: Ss.Fix, fine: SsQ.Fix.fine(own9, x), h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +holds: SsQ.Here.all(own9, h, zs, ws), +fr9: Ow.Fresh(own9, t, zs), +shape: Hp.Cell.shape(t, ws),
   +room: Ss.Here.room(h, Nv.Wds.length(ws))) -> Made.here(own9, x, h, t, ws, zs):
   match x fine h:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old}:
-      cell.of(own9, y, q, max, st, ps, m, r, g, new, old, t, ws, zs, Ow.low.of(own9, y, layout, q, max, r, g, new, old, live.out(own9, y, q, max, st, ps, m, r, g, new, old, live)), live.flats(own9, y, q, max, st, ps, m, r, g, new, old, live), Ow.cell(own9, y, layout, q, max, m, r, g, new, old, live.out(own9, y, q, max, st, ps, m, r, g, new, old, live), t, ws, zs, holds, shape, Me9.cell.most(y, r, Nv.Wds.length(ws), room)))
+      cell.of(own9, y, q, max, st, ps, m, r, g, new, old, t, ws, zs, Ow.low.of(own9, y, layout, q, max, r, g, new, old, live.out(own9, y, q, max, st, ps, m, r, g, new, old, live)), live.flats(own9, y, q, max, st, ps, m, r, g, new, old, live), Ow.cell(own9, y, layout, q, max, m, r, g, new, old, live.out(own9, y, q, max, st, ps, m, r, g, new, old, live), t, ws, zs, holds, fr9, shape, Me9.cell.most(y, r, Nv.Wds.length(ws), room)))
 
 def pointer.cell(+own9: Ow.Own, h: Ss.Here, +t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +w: Nt.Wd, holds: Here.cell(own9, h, t, d, zs, w)) -> Hp.Ex(Nat, a => Hp.Ex(Bool, u => {w == Nt.Wd.ptr{t, d, a, u} : Nt.Wd})):
   match h:

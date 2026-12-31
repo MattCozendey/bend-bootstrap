@@ -24,9 +24,6 @@ import ../../../Runtime/impl.bend as Rt
 import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../../Program/impl.bend as Pg
 import ../sim_heap.bend as Sh
-import ./sim_pt.bend as SpQ
-import ./sim_atoms.bend as SaQ
-import ./rt_kit.bend as RkQ
 
 def Links(+own9: Ow.Own, v: Fl.Val, +t: Nt.Wd, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +lo: Nat, +hi: Nat) -> Data:
   match v:
@@ -141,7 +138,7 @@ def link.step(+own9: Ow.Own, x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +need: Nat
       +k = {Ss.Here{mc, rc, gc, nc, oc} : Ss.Here}
       link.new(own9, y, layout, q, max, st, ps, need, m, r, g, new, old, ShQ.live.out(own9, y, q, max, st, ps, m, r, g, new, old, live0), mc, rc, gc, nc, oc, keeps, eg, b, er, low, nd, room, u, rest, v, t, hv, wr, links,
         Me9.pair.tree(u, rest, v, t, data.of(own9, k, u, v, hf, t1, g1), data.of(own9, k, rest, t, ht, t2, g2)),
-        ShQ.live.flats(own9, y, q, max, st, ps, mc, rc, gc, nc, oc, live), Ow.cell(own9, y, layout, q, max, mc, rc, gc, nc, oc, ShQ.live.out(own9, y, q, max, st, ps, mc, rc, gc, nc, oc, live), Nt.Cell.pair{Bk.Quan.Q1{}}, [v, t], Re.Pair.trees(Re.Tree.of(u), Re.Tree.of(rest)), (hf, (ht, Unit{})), {==}, Me9.link.room(y, need, Gc.Regs.hp(r), rc, r, b, er, nd, room)))
+        ShQ.live.flats(own9, y, q, max, st, ps, mc, rc, gc, nc, oc, live), Ow.cell(own9, y, layout, q, max, mc, rc, gc, nc, oc, ShQ.live.out(own9, y, q, max, st, ps, mc, rc, gc, nc, oc, live), Nt.Cell.pair{Bk.Quan.Q1{}}, [v, t], Re.Pair.trees(Re.Tree.of(u), Re.Tree.of(rest)), (hf, (ht, Unit{})), Unit{}, {==}, Me9.link.room(y, need, Gc.Regs.hp(r), rc, r, b, er, nd, room)))
 
 def link.none(+own9: Ow.Own, x: Ss.Fix, h: Ss.Here, +live: SsQ.Here.live(own9, x, h)) -> Linked(own9, x, Fl.Split.room(), h, h, Fl.Val.lab{Pg.Program.name.unit()}, Nt.Wd.lab{Pg.Program.name.unit()}):
   match h:

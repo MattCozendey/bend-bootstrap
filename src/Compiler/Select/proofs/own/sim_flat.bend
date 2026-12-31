@@ -26,7 +26,7 @@ def live.after(own9: Ow.Own, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +r: Gc.Regs, 
   match own9 live:
     case Ow.Own.all{} live0:
       Me9.live.after(y, q, max, r, p, a, oks, ans, new, old, live0, d)
-    case Ow.Own.lane{_, _, _, _, _, _, _, _} live0:
+    case Ow.Own.lane{_, _, _, _, _, _, _, _, _, _} live0:
       live0
 
 def goes.of(+own9: Ow.Own, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Gc.Layout.fine(y), +m: List<&2, Nt.Wd>, +r: Gc.Regs, +p: Nat, +a: Nat, +oks: List<&2, Bool>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>,
