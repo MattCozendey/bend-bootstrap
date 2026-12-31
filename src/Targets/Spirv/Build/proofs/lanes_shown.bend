@@ -216,3 +216,17 @@ def shown.turn() -> Ep.Ended(Bs(), Start(), Seven(), Last(), [Helper()], Nil{}, 
 
 def shown.next() -> T.All.fine(Bs(), Start(), E.Alone(Call.a())):
   Ep.start()(Bs(), Call.a(), {==})
+
+# Another program, whose only block gets stuck
+def Stuck.bs() -> T.Blocks():
+  [Fl.Block{A(), Fl.Way.run{}, 0n, Fl.Code.stuck{}}]
+
+def Stuck.call() -> Ss.Call:
+  Ss.Call.block{A(), Fl.Way.run{}, Fl.Val.nil{}, Nil{}}
+
+def Stuck.start() -> Fl.Step:
+  Ss.Call.step(Stuck.bs(), Stuck.call())
+
+def shown.over() -> T.Comes(Stuck.bs(), Stuck.start(), Fl.Step.stuck{}) &
+  (@+n: Nat -> @+e: Fl.Step -> {Fl.State.run(n, Stuck.bs(), Stuck.start()) == e : Fl.Step} -> {E.Step.is_over(e) == True{} : Bool} -> {e == Fl.Step.stuck{} : Fl.Step}):
+  Ep.over()(Stuck.bs(), Stuck.start(), Nil{}, T.Hand.runs{0n}, Stuck.call(), Nil{}, Nil{}, Nil{}, None{}, 0n, Fl.State{Fl.Code.stuck{}, Fl.Val.nil{}, Nil{}}, Ep.start()(Stuck.bs(), Stuck.call(), {==}), {==}, {==})

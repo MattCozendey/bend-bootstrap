@@ -15,5 +15,8 @@ STATE (written by the track lanesflow)
  F2 DONE. One task: lanes_tasks.bend (statements), proofs in lanes_tasks_*.bend. All tasks: lanes_all.bend (statements), proofs in lanes_all_lists, _proof, _more. Premises shown on a program: lanes_shown.bend.
  F3 DONE. lanes_marks (Word.fine, Table.fine: bits and table), lanes_walk (Walk.fine: the last frame with flag 2 is the G of the call beside), lanes_quiet (Quiet.fine: a quiet frame has a call beside, or the helper does what the owner does to the end of the block),
    lanes_quiet_choice (Quiet.choice: at the time of the offer it is settled which of the two; so S needs no case for a frame without a call beside), lanes_flags_shown (premises on a program).
-   The test of the flag 1 is still the one in lanes_flags.bend. wip/stop 2335a561 has the same text in Select/forks.bend: when that commit is merged, take Fk.Code.way, Fk.Block.is_quiet there and add the test to Table in lanes_marks.
- OPEN: F4. A named def "a hop stays inside one block, and is wrong or stuck only there" (the law `block` gives only a Path). Waits.fine should also give Frame.beside of its r.
+ The flag 1 is the one of the compiler (Select/forks.bend, and Loud of Build/group.bend): Flag.fine in lanes_marks.
+   Gives.up (lanes_quiet_choice): an offer without a call beside is given up at the end of the block, and the state of the lanes does not change.
+ F4 DONE. lanes_end.bend: End.fine (a value), Over.fine (stuck or wrong while others work), Start.fine (the next turn). Proof lanes_end_proof, premises in lanes_shown.
+ OPEN: "a hop stays inside one block" as a named def out of Select's proof of `block`. F4 for a table with both versions of a hoisted block, when stop has written them:
+   End.fine and Over.fine hold for each list of blocks, but each step of All.fine needs that Flow with one version does what Flow with the other one does.

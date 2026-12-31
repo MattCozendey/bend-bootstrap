@@ -9,6 +9,7 @@ import ../../../../Compiler/Native/calls.bend as Nc
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_path.bend as P
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/lanes_flag.bend as Fg
 import ../../../../Compiler/Native/proofs/alike.bend as A
 import ./lanes_tasks_ways.bend as W
@@ -17,6 +18,7 @@ import ./lanes_flags.bend as Lf
 import ./lanes_walk.bend as Lw
 import ./lanes_quiet.bend as S
 import ./lanes_quiet_proof.bend as Qp
+import ./lanes_quiet_choice.bend as Qc
 import ../../../../Compiler/Native/impl.bend as Nt
 
 def Seven() -> Fl.Val:
@@ -50,3 +52,7 @@ def last() -> {Lw.Walk.last(G7(), Lw.Marks(Block())) == Some{G7()} : Maybe<&2, P
 def walk() -> Sigma<P.Fs(), us => {G7() == P.On(us, Nil{}) : P.Fs()} & (@+gs: P.Fs() -> {Lw.Walk.last(us, Lw.Marks(Block())) == Some{gs} : Maybe<&2, P.Fs()>} ->
   Sigma<Nc.Beside, r => {Nc.Frame.beside(2n, Lf.Both(Lf.Back()), [0n], Fl.Frame{Lf.F(), Held(True{})}, Seven()) == Some{r} : W.MB()} & {Nc.Beside.frames(r, Nil{}) == P.On(gs, Nil{}) : P.Fs()}>)>:
   Lw.walk()(Lf.Both(Lf.Back()), Lf.F(), Held(True{}), Seven(), Block(), Nil{}, 2n, Call(), {==}, {==})
+
+# With False the offer of F is given up at the end of the block
+def gives.up() -> Hp.Ex(Fl.State, v => Hp.Ex(Ss.Call, e => Gc.And(Fg.Goes(1n, Lf.Both(Lf.Back()), Fl.Step.ret(Lf.Both(Lf.Back()), Fl.Val.opq{}, [Fl.Frame{Lf.F(), Held(False{})}]), v), {Ss.Tail.call(v) == Some{e} : Maybe<&2, Ss.Call>}))):
+  Qc.gives.up()(Lf.Both(Lf.Back()), Lf.F(), Held(False{}), Block(), {==}, {==}, {==}, Seven(), Nil{}, 1n, End(), Ss.Call.done{Seven()}, {==}, {==})

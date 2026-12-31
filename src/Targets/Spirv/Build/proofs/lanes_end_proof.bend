@@ -8,6 +8,9 @@ import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/rel.bend as Re
+import ../../../../Compiler/Select/proofs/lanes_flag.bend as Fg
+import ../../../../Compiler/Native/proofs/calls.bend as Cc
+import ./lanes_tasks_above.bend as B
 import ./lanes_state.bend as T
 import ./lanes_all.bend as S
 import ./lanes_end.bend as E
@@ -246,3 +249,61 @@ def end() -> E.End.fine():
 
 def start() -> E.Start.fine():
   +bs => +c => +g => ((((0n, {==}), (g, Unit{})), Unit{}), (Unit{}, (({==}, (Unit{}, ({==}, ({==}, {==})))), (Unit{}, Unit{}))))
+
+# An end without a value
+# ----------------------
+
+def not.over(-G: Type, +t: Fl.State, +e: Fl.Step, h: {Fl.Step.next{t} == e : Fl.Step}, o: {E.Step.is_over(e) == True{} : Bool}) -> G:
+  K.ff(G, Equal.trans(Bool, False{}, E.Step.is_over(e), True{}, Equal.cong(Fl.Step, Bool, z => E.Step.is_over(z), Fl.Step.next{t}, e, h), o))
+
+def one.end(n: Nat, m: Nat, +bs: T.Blocks(), s: Fl.Step, +a: Fl.Step, +b: Fl.Step, h: {Fl.State.run(n, bs, s) == a : Fl.Step}, g: {Fl.State.run(m, bs, s) == b : Fl.Step}, p: {E.Step.is_over(a) == True{} : Bool}, q: {E.Step.is_over(b) == True{} : Bool}) -> {a == b : Fl.Step}:
+  match n m s:
+    case 1n+(+k) 1n+(+j) Fl.Step.next{+t}:
+      one.end(k, j, bs, Fl.State.step(bs, t), a, b, h, g, p, q)
+    case 0n +j Fl.Step.next{+t}:
+      not.over({a == b : Fl.Step}, t, a, h, p)
+    case 1n+(+k) 0n Fl.Step.next{+t}:
+      not.over({a == b : Fl.Step}, t, b, g, q)
+    case 0n 0n Fl.Step.done{+x}:
+      Equal.trans(Fl.Step, a, Fl.Step.done{x}, b, Equal.sym(Fl.Step, Fl.Step.done{x}, a, h), g)
+    case 0n 1n+(+l) Fl.Step.done{+x}:
+      Equal.trans(Fl.Step, a, Fl.Step.done{x}, b, Equal.sym(Fl.Step, Fl.Step.done{x}, a, h), g)
+    case 1n+(+k) 0n Fl.Step.done{+x}:
+      Equal.trans(Fl.Step, a, Fl.Step.done{x}, b, Equal.sym(Fl.Step, Fl.Step.done{x}, a, h), g)
+    case 1n+(+k) 1n+(+l) Fl.Step.done{+x}:
+      Equal.trans(Fl.Step, a, Fl.Step.done{x}, b, Equal.sym(Fl.Step, Fl.Step.done{x}, a, h), g)
+    case 0n 0n Fl.Step.stuck{}:
+      Equal.trans(Fl.Step, a, Fl.Step.stuck{}, b, Equal.sym(Fl.Step, Fl.Step.stuck{}, a, h), g)
+    case 0n 1n+(+l) Fl.Step.stuck{}:
+      Equal.trans(Fl.Step, a, Fl.Step.stuck{}, b, Equal.sym(Fl.Step, Fl.Step.stuck{}, a, h), g)
+    case 1n+(+k) 0n Fl.Step.stuck{}:
+      Equal.trans(Fl.Step, a, Fl.Step.stuck{}, b, Equal.sym(Fl.Step, Fl.Step.stuck{}, a, h), g)
+    case 1n+(+k) 1n+(+l) Fl.Step.stuck{}:
+      Equal.trans(Fl.Step, a, Fl.Step.stuck{}, b, Equal.sym(Fl.Step, Fl.Step.stuck{}, a, h), g)
+    case 0n 0n Fl.Step.wrong{}:
+      Equal.trans(Fl.Step, a, Fl.Step.wrong{}, b, Equal.sym(Fl.Step, Fl.Step.wrong{}, a, h), g)
+    case 0n 1n+(+l) Fl.Step.wrong{}:
+      Equal.trans(Fl.Step, a, Fl.Step.wrong{}, b, Equal.sym(Fl.Step, Fl.Step.wrong{}, a, h), g)
+    case 1n+(+k) 0n Fl.Step.wrong{}:
+      Equal.trans(Fl.Step, a, Fl.Step.wrong{}, b, Equal.sym(Fl.Step, Fl.Step.wrong{}, a, h), g)
+    case 1n+(+k) 1n+(+l) Fl.Step.wrong{}:
+      Equal.trans(Fl.Step, a, Fl.Step.wrong{}, b, Equal.sym(Fl.Step, Fl.Step.wrong{}, a, h), g)
+
+def over.of(+bs: T.Blocks(), +s: Fl.Step, +e: Fl.Step, h: T.Comes(bs, s, e), +q: {E.Step.is_over(e) == True{} : Bool}) ->
+  T.Comes(bs, s, e) & (@+n: Nat -> @+a: Fl.Step -> {Fl.State.run(n, bs, s) == a : Fl.Step} -> {E.Step.is_over(a) == True{} : Bool} -> {a == e : Fl.Step}):
+  (+m, +g) = h
+  ((m, g), +n => +a => k => p => one.end(n, m, bs, s, a, e, k, g, p, q))
+
+def task.comes(+bs: T.Blocks(), +s: Fl.Step, +h: T.Hand, +c: Ss.Call, +es: List<&2, T.Entry>, a: T.Task.fine(bs, s, T.Task{None{}, h, T.Point.call{c}, es})) -> T.Comes(bs, s, Ss.Call.step(bs, c)):
+  (w, _) = a
+  w
+
+def all.comes(+bs: T.Blocks(), +s: Fl.Step, +xs: S.Tasks(), +h: T.Hand, +c: Ss.Call, +es: List<&2, T.Entry>, +ys: S.Tasks(), +ss: List<&2, T.Said>, +ck: Maybe<&2, Ss.Call>,
+  a: T.All.fine(bs, s, T.All{S.Tasks.at(xs, T.Task{None{}, h, T.Point.call{c}, es}, ys), ss, ck})) -> T.Comes(bs, s, Ss.Call.step(bs, c)):
+  (f, _) = a
+  task.comes(bs, s, h, c, es, tasks.at(xs, T.Task{None{}, h, T.Point.call{c}, es}, ys, bs, s, f))
+
+def over() -> E.Over.fine():
+  +bs => +s => +xs => +h => +c => +es => +ys => +ss => +ck => +i => +u => a => +g => +q =>
+    over.of(bs, s, Fl.State.step(bs, u), Cc.chain(bs, s, Ss.Call.step(bs, c), Fl.State.step(bs, u), all.comes(bs, s, xs, h, c, es, ys, ss, ck, a),
+      B.above.comes(bs, Ss.Call.step(bs, c), Fl.State.step(bs, u), Ss.Step.frames(Ss.Call.step(bs, c)), B.goes.above(i, bs, Ss.Call.step(bs, c), u, Fl.State.step(bs, u), Ss.Step.frames(Ss.Call.step(bs, c)), g, (Nil{}, {==}), {==}))), q)

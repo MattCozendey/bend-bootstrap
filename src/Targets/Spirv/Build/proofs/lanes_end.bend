@@ -7,6 +7,7 @@
 import Base
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Compiler/Select/proofs/lanes_flag.bend as Fg
 import ./lanes_state.bend as T
 import ./lanes_all.bend as S
 
@@ -25,3 +26,18 @@ def End.fine() -> Type:
 # STATEMENT: the next turn starts at the call c with one lane
 def Start.fine() -> Type:
   @+bs: T.Blocks() -> @+c: Ss.Call -> {Ss.Call.is_good(c) == True{} : Bool} -> T.All.fine(bs, Ss.Call.step(bs, c), Alone(c))
+
+def Step.is_over(s: Fl.Step) -> Bool:
+  match s:
+    case Fl.Step.next{_}:
+      False{}
+    case _:
+      True{}
+
+# STATEMENT: the program ends without a value. In the block of its call c Flow gets stuck, or is wrong. Then this is how Flow ends, and it ends in no other way. The
+# machine returns no word to its start code then, whose status the host takes for the last one: it makes no dispatch after it. So the work of the other lanes counts
+# for nothing, and no state of the lanes is needed after it. Work for an offer that ends like this is given up: Drop.fine of lanes_all.bend
+def Over.fine() -> Type:
+  @+bs: T.Blocks() -> @+s: Fl.Step -> @+xs: S.Tasks() -> @+h: T.Hand -> @+c: Ss.Call -> @+es: List<&2, T.Entry> -> @+ys: S.Tasks() -> @+ss: List<&2, T.Said> -> @+ck: Maybe<&2, Ss.Call> -> @+i: Nat -> @+u: Fl.State ->
+    T.All.fine(bs, s, T.All{S.Tasks.at(xs, T.Task{None{}, h, T.Point.call{c}, es}, ys), ss, ck}) -> Fg.Goes(i, bs, Ss.Call.step(bs, c), u) -> {Step.is_over(Fl.State.step(bs, u)) == True{} : Bool} ->
+      T.Comes(bs, s, Fl.State.step(bs, u)) & (@+n: Nat -> @+e: Fl.Step -> {Fl.State.run(n, bs, s) == e : Fl.Step} -> {Step.is_over(e) == True{} : Bool} -> {e == Fl.State.step(bs, u) : Fl.Step})

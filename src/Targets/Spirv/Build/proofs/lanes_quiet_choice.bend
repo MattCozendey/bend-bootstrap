@@ -17,6 +17,7 @@ import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_path.bend as P
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/lanes_flag.bend as Fg
 import ./lanes_state.bend as T
 import ./lanes_tasks_ways.bend as W
@@ -430,3 +431,37 @@ def chosen(m: W.MB(), +bs: P.Bls(), +f: Nt.Fn, +vs: Fl.Val, +a: Fl.Block, +e: {F
 
 def choice() -> Quiet.choice():
   +bs => +f => +vs => +a => +e => +q => chosen(Nc.Frame.beside(Block.size(a), bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{}), bs, f, vs, a, e, q, {==})
+
+# An offer that is given up
+# -------------------------
+
+# STATEMENT: the frame f has the flag 1 and no call beside. When the owner makes the call d at the end of the block, a helper that took the offer comes to a
+# call too, after as many steps. There the machine gives the offer up. No task, entry or value of the state of the lanes speaks of this work, so the
+# state is the same before and after
+def Gives.up() -> Type:
+  @+bs: P.Bls() -> @+f: Nt.Fn -> @+vs: Fl.Val -> @+a: Fl.Block -> {Fl.Block.find(bs, f) == Some{a} : Maybe<&2, Fl.Block>} -> A.T(Fk.Block.is_quiet(a)) -> {Nc.Frame.beside(Block.size(a), bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{}) == None{} : W.MB()} ->
+    @+x: Fl.Val -> @+js: P.Fs() -> @+j: Nat -> @+t: Fl.State -> @+d: Ss.Call -> Fg.Goes(j, bs, Fl.Step.ret(bs, x, Con{Fl.Frame{f, vs}, js}), t) -> {Ss.Tail.call(t) == Some{d} : Maybe<&2, Ss.Call>} ->
+      Hp.Ex(Fl.State, v => Hp.Ex(Ss.Call, e => Gc.And(Fg.Goes(j, bs, Fl.Step.ret(bs, Fl.Val.opq{}, Con{Fl.Frame{f, vs}, js}), v), {Ss.Tail.call(v) == Some{e} : Maybe<&2, Ss.Call>})))
+
+def some.of(m: Maybe<&2, Ss.Call>, n: Maybe<&2, Ss.Call>, +d: Ss.Call, h: {Maybe.is_some(&2, Ss.Call, m) == Maybe.is_some(&2, Ss.Call, n) : Bool}, q: {n == Some{d} : Maybe<&2, Ss.Call>}) -> Hp.Ex(Ss.Call, e => {m == Some{e} : Maybe<&2, Ss.Call>}):
+  match m n:
+    case Some{+e} _:
+      (e, {==})
+    case None{} Some{_}:
+      K.ff(Hp.Ex(Ss.Call, e => {None{} == Some{e} : Maybe<&2, Ss.Call>}), h)
+    case None{} None{}:
+      K.none.some(Ss.Call, Hp.Ex(Ss.Call, e => {None{} == Some{e} : Maybe<&2, Ss.Call>}), d, q)
+
+def call.put(+bs: P.Bls(), +f: Nt.Fn, +vs: Fl.Val, +js: P.Fs(), +j: Nat, +v: Fl.State, +g: Fg.Goes(j, bs, Fl.Step.ret(bs, Fl.Val.opq{}, Con{Fl.Frame{f, vs}, js}), v), h: Hp.Ex(Ss.Call, e => {Ss.Tail.call(v) == Some{e} : Maybe<&2, Ss.Call>})) ->
+  Hp.Ex(Fl.State, v => Hp.Ex(Ss.Call, e => Gc.And(Fg.Goes(j, bs, Fl.Step.ret(bs, Fl.Val.opq{}, Con{Fl.Frame{f, vs}, js}), v), {Ss.Tail.call(v) == Some{e} : Maybe<&2, Ss.Call>}))):
+  (+e, p) = h
+  (v, (e, (g, p)))
+
+def call.of(+bs: P.Bls(), +f: Nt.Fn, +vs: Fl.Val, +js: P.Fs(), +j: Nat, +t: Fl.State, +d: Ss.Call, w: Twin(bs, f, vs, js, j, t), q: {Ss.Tail.call(t) == Some{d} : Maybe<&2, Ss.Call>}) ->
+  Hp.Ex(Fl.State, v => Hp.Ex(Ss.Call, e => Gc.And(Fg.Goes(j, bs, Fl.Step.ret(bs, Fl.Val.opq{}, Con{Fl.Frame{f, vs}, js}), v), {Ss.Tail.call(v) == Some{e} : Maybe<&2, Ss.Call>}))):
+  (+v, (+g, (_, (_, (_, h))))) = w
+  call.put(bs, f, vs, js, j, v, g, some.of(Ss.Tail.call(v), Ss.Tail.call(t), d, h, q))
+
+def gives.up() -> Gives.up():
+  +bs => +f => +vs => +a => +e => +q => +n => +x => +js => +j => +t => +d => g => c =>
+    call.of(bs, f, vs, js, j, t, d, left.out(Twin(bs, f, vs, js, j, t), Nc.Frame.beside(j, bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{}), Qp.quiet()(bs, f, vs, x, a, js, j, t, e, q, g), never(j, bs, f, vs, a, e, n)), c)

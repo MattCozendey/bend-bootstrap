@@ -18,6 +18,7 @@ import ../../../../Compiler/Native/proofs/reach.bend as Re
 import ../../../../Compiler/Native/proofs/same.bend as Sa
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/proofs/sim_path.bend as P
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/sim_atoms.bend as Sm
 import ../../../../Compiler/Select/proofs/lanes_flag.bend as Fg
 import ../../../../Compiler/Select/forks.bend as Fk
@@ -555,11 +556,243 @@ def stay.keeps(+c: Fl.Code, +hs: Nc.Holes(), w: Q.Sort(c, hs), +l: A.F(Ex.Leaver
       %Equal.sym(Fl.Code, c, Fl.Code.push{g, as, d}, q) : Keeps(bs, _, e, u, fs, gs)
       push.keeps(bs, g, as, d, hs, e, u, fs, gs, s)
 
+# The call at the end
+# -------------------
+
+def Calls.some(m: Maybe<&2, Ss.Call>) -> Bool:
+  Maybe.is_some(&2, Ss.Call, m)
+
+def Alike(+m: Maybe<&2, Ss.Call>, +n: Maybe<&2, Ss.Call>) -> Data:
+  {Calls.some(m) == Calls.some(n) : Bool}
+
+def map.alike(m: A.MV(), n: A.MV(), -f: Fl.Val -> Ss.Call, -g: Fl.Val -> Ss.Call, h: Both(m, n)) -> Alike(Maybe.map(&2, Fl.Val, Ss.Call, g, n), Maybe.map(&2, Fl.Val, Ss.Call, f, m)):
+  match m n:
+    case Some{_} Some{_}:
+      {==}
+    case None{} None{}:
+      {==}
+    case Some{_} None{}:
+      Equal.sym(Bool, True{}, False{}, h)
+    case None{} Some{_}:
+      Equal.sym(Bool, False{}, True{}, h)
+
+def app.tail(f: Fl.Val, x: A.MV(), y: A.MV(), +d: Bool, +fs: P.Fs(), +gs: P.Fs(), h: Both(x, y)) -> Alike(Maybe.bind(&2, Fl.Val, Ss.Call, y, z => Ss.App.call(d, f, z, gs)), Maybe.bind(&2, Fl.Val, Ss.Call, x, z => Ss.App.call(d, f, z, fs))):
+  match f x y:
+    case Fl.Val.lab{_} Some{_} Some{_}:
+      {==}
+    case Fl.Val.lab{_} None{} None{}:
+      {==}
+    case Fl.Val.lab{_} Some{_} None{}:
+      {==}
+    case Fl.Val.lab{_} None{} Some{_}:
+      {==}
+    case Fl.Val.rfl{} Some{_} Some{_}:
+      {==}
+    case Fl.Val.rfl{} None{} None{}:
+      {==}
+    case Fl.Val.rfl{} Some{_} None{}:
+      {==}
+    case Fl.Val.rfl{} None{} Some{_}:
+      {==}
+    case Fl.Val.opq{} Some{_} Some{_}:
+      {==}
+    case Fl.Val.opq{} None{} None{}:
+      {==}
+    case Fl.Val.opq{} Some{_} None{}:
+      {==}
+    case Fl.Val.opq{} None{} Some{_}:
+      {==}
+    case Fl.Val.tup{_, _, _} Some{_} Some{_}:
+      {==}
+    case Fl.Val.tup{_, _, _} None{} None{}:
+      {==}
+    case Fl.Val.tup{_, _, _} Some{_} None{}:
+      {==}
+    case Fl.Val.tup{_, _, _} None{} Some{_}:
+      {==}
+    case Fl.Val.ctor{_, _} Some{_} Some{_}:
+      {==}
+    case Fl.Val.ctor{_, _} None{} None{}:
+      {==}
+    case Fl.Val.ctor{_, _} Some{_} None{}:
+      {==}
+    case Fl.Val.ctor{_, _} None{} Some{_}:
+      {==}
+    case Fl.Val.nat{_} Some{_} Some{_}:
+      {==}
+    case Fl.Val.nat{_} None{} None{}:
+      {==}
+    case Fl.Val.nat{_} Some{_} None{}:
+      {==}
+    case Fl.Val.nat{_} None{} Some{_}:
+      {==}
+    case Fl.Val.u32{_} Some{_} Some{_}:
+      {==}
+    case Fl.Val.u32{_} None{} None{}:
+      {==}
+    case Fl.Val.u32{_} Some{_} None{}:
+      {==}
+    case Fl.Val.u32{_} None{} Some{_}:
+      {==}
+    case Fl.Val.word{_, _} Some{_} Some{_}:
+      {==}
+    case Fl.Val.word{_, _} None{} None{}:
+      {==}
+    case Fl.Val.word{_, _} Some{_} None{}:
+      {==}
+    case Fl.Val.word{_, _} None{} Some{_}:
+      {==}
+    case Fl.Val.odd{_} Some{_} Some{_}:
+      {==}
+    case Fl.Val.odd{_} None{} None{}:
+      {==}
+    case Fl.Val.odd{_} Some{_} None{}:
+      {==}
+    case Fl.Val.odd{_} None{} Some{_}:
+      {==}
+    case Fl.Val.fun{_, _} Some{_} Some{_}:
+      {==}
+    case Fl.Val.fun{_, _} None{} None{}:
+      {==}
+    case Fl.Val.fun{_, _} Some{_} None{}:
+      Equal.sym(Bool, True{}, False{}, h)
+    case Fl.Val.fun{_, _} None{} Some{_}:
+      Equal.sym(Bool, False{}, True{}, h)
+    case Fl.Val.exp{_, _} Some{_} Some{_}:
+      {==}
+    case Fl.Val.exp{_, _} None{} None{}:
+      {==}
+    case Fl.Val.exp{_, _} Some{_} None{}:
+      {==}
+    case Fl.Val.exp{_, _} None{} Some{_}:
+      {==}
+    case Fl.Val.nil{} Some{_} Some{_}:
+      {==}
+    case Fl.Val.nil{} None{} None{}:
+      {==}
+    case Fl.Val.nil{} Some{_} None{}:
+      {==}
+    case Fl.Val.nil{} None{} Some{_}:
+      {==}
+    case Fl.Val.con{_, _} Some{_} Some{_}:
+      {==}
+    case Fl.Val.con{_, _} None{} None{}:
+      {==}
+    case Fl.Val.con{_, _} Some{_} None{}:
+      {==}
+    case Fl.Val.con{_, _} None{} Some{_}:
+      {==}
+
+def app.calls(f: A.MV(), +x: A.MV(), +y: A.MV(), +d: Bool, +fs: P.Fs(), +gs: P.Fs(), h: Both(x, y)) ->
+  Alike(Maybe.bind(&2, Fl.Val, Ss.Call, f, g => Maybe.bind(&2, Fl.Val, Ss.Call, y, z => Ss.App.call(d, g, z, gs))), Maybe.bind(&2, Fl.Val, Ss.Call, f, g => Maybe.bind(&2, Fl.Val, Ss.Call, x, z => Ss.App.call(d, g, z, fs)))):
+  match f:
+    case Some{+g}:
+      app.tail(g, x, y, d, fs, gs, h)
+    case None{}:
+      {==}
+
+def apply.calls(f: A.MV(), x: A.MV(), +t: Bool, +fs: P.Fs(), +gs: P.Fs()) ->
+  Alike(Maybe.bind(&2, Fl.Val, Ss.Call, f, g => Maybe.map(&2, Fl.Val, Ss.Call, xs => Ss.Call.apply{t, g, xs, gs}, x)), Maybe.bind(&2, Fl.Val, Ss.Call, f, g => Maybe.map(&2, Fl.Val, Ss.Call, xs => Ss.Call.apply{t, g, xs, fs}, x))):
+  match f x:
+    case Some{_} Some{_}:
+      {==}
+    case Some{_} None{}:
+      {==}
+    case None{} _:
+      {==}
+
+def min.call(s: Fl.Step, +fs: P.Fs(), +gs: P.Fs()) -> Alike(Ss.Min.call(s, gs), Ss.Min.call(s, fs)):
+  match s:
+    case Fl.Step.done{_}:
+      {==}
+    case Fl.Step.next{_}:
+      {==}
+    case Fl.Step.stuck{}:
+      {==}
+    case Fl.Step.wrong{}:
+      {==}
+
+def min.calls(f: A.MV(), x: A.MV(), +fs: P.Fs(), +gs: P.Fs()) -> Alike(Maybe.bind(&2, Fl.Val, Ss.Call, f, y => Maybe.bind(&2, Fl.Val, Ss.Call, x, z => Ss.Min.call(Fl.Step.min(y, z, Nil{}, Nil{}), gs))),
+  Maybe.bind(&2, Fl.Val, Ss.Call, f, y => Maybe.bind(&2, Fl.Val, Ss.Call, x, z => Ss.Min.call(Fl.Step.min(y, z, Nil{}, Nil{}), fs)))):
+  match f x:
+    case Some{+y} Some{+z}:
+      min.call(Fl.Step.min(y, z, Nil{}, Nil{}), fs, gs)
+    case Some{_} None{}:
+      {==}
+    case None{} _:
+      {==}
+
+def Eval(+v: Fl.Val, +fs: P.Fs()) -> Ss.Call:
+  Ss.Eval.call(Fl.Val.is_data(v), v, fs)
+
+def Tails(+c: Fl.Code, +e: Fl.Val, +u: Fl.Val, +fs: P.Fs(), +gs: P.Fs()) -> Data:
+  Alike(Ss.Tail.call(Fl.State{c, u, gs}), Ss.Tail.call(Fl.State{c, e, fs}))
+
+def tails(c: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +fs: P.Fs(), +gs: P.Fs(), +s: A.Same(hs, e, u), +ok: Q.Ok(c, Fl.Val.length(e), hs)) -> Tails(c, e, u, fs, gs):
+  match c:
+    case Fl.Code.ret{+a0}:
+      map.alike(Fl.Atom.val(e, a0), Fl.Atom.val(u, a0), v => Ss.Give.call(v, fs), v => Ss.Give.call(v, gs), Te.atom.some(e, u, a0, A.same.length(hs, e, u, s)))
+    case Fl.Code.eval{+a0}:
+      map.alike(Fl.Atom.val(e, a0), Fl.Atom.val(u, a0), v => Eval(v, fs), v => Eval(v, gs), Te.atom.some(e, u, a0, A.same.length(hs, e, u, s)))
+    case Fl.Code.app{+a0, +a1, +a2}:
+      %Te.atom.same(hs, e, u, a1, s, ok) : Alike(Maybe.bind(&2, Fl.Val, Ss.Call, _, g => Maybe.bind(&2, Fl.Val, Ss.Call, Fl.Atom.val(u, a2), z => Ss.App.call(a0, g, z, gs))), Ss.Tail.call(Fl.State{Fl.Code.app{a0, a1, a2}, e, fs}))
+      app.calls(Fl.Atom.val(e, a1), Fl.Atom.val(e, a2), Fl.Atom.val(u, a2), a0, fs, gs, Te.atom.some(e, u, a2, A.same.length(hs, e, u, s)))
+    case Fl.Code.apply{+a0, +a1, +a2}:
+      %Te.atom.same(hs, e, u, a1, s, K.and.l(Nc.Atom.is_there(a1, hs), Nc.Atom.is_there(a2, hs), ok)) :
+        Alike(Maybe.bind(&2, Fl.Val, Ss.Call, _, g => Maybe.map(&2, Fl.Val, Ss.Call, xs => Ss.Call.apply{a0, g, xs, gs}, Fl.Atom.val(u, a2))), Ss.Tail.call(Fl.State{Fl.Code.apply{a0, a1, a2}, e, fs}))
+      %Te.atom.same(hs, e, u, a2, s, K.and.r(Nc.Atom.is_there(a1, hs), Nc.Atom.is_there(a2, hs), ok)) :
+        Alike(Maybe.bind(&2, Fl.Val, Ss.Call, Fl.Atom.val(e, a1), g => Maybe.map(&2, Fl.Val, Ss.Call, xs => Ss.Call.apply{a0, g, xs, gs}, _)), Ss.Tail.call(Fl.State{Fl.Code.apply{a0, a1, a2}, e, fs}))
+      apply.calls(Fl.Atom.val(e, a1), Fl.Atom.val(e, a2), a0, fs, gs)
+    case Fl.Code.jump{+a0, +a1}:
+      map.alike(Fl.Atom.vals(e, a1), Fl.Atom.vals(u, a1), vs => Ss.Call.block{a0, Fl.Way.run{}, vs, fs}, vs => Ss.Call.block{a0, Fl.Way.run{}, vs, gs}, Te.atoms.some(e, u, a1, A.same.length(hs, e, u, s)))
+    case Fl.Code.min{+a0, +a1}:
+      %Te.atom.same(hs, e, u, a0, s, K.and.l(Nc.Atom.is_there(a0, hs), Nc.Atom.is_there(a1, hs), ok)) :
+        Alike(Maybe.bind(&2, Fl.Val, Ss.Call, _, y => Maybe.bind(&2, Fl.Val, Ss.Call, Fl.Atom.val(u, a1), z => Ss.Min.call(Fl.Step.min(y, z, Nil{}, Nil{}), gs))), Ss.Tail.call(Fl.State{Fl.Code.min{a0, a1}, e, fs}))
+      %Te.atom.same(hs, e, u, a1, s, K.and.r(Nc.Atom.is_there(a0, hs), Nc.Atom.is_there(a1, hs), ok)) :
+        Alike(Maybe.bind(&2, Fl.Val, Ss.Call, Fl.Atom.val(e, a0), y => Maybe.bind(&2, Fl.Val, Ss.Call, _, z => Ss.Min.call(Fl.Step.min(y, z, Nil{}, Nil{}), gs))), Ss.Tail.call(Fl.State{Fl.Code.min{a0, a1}, e, fs}))
+      min.calls(Fl.Atom.val(e, a0), Fl.Atom.val(e, a1), fs, gs)
+    case Fl.Code.stuck{}:
+      {==}
+    case Fl.Code.op{_, _}:
+      {==}
+    case Fl.Code.push{_, _, _}:
+      {==}
+    case Fl.Code.open{_, _}:
+      {==}
+    case Fl.Code.split{_, _, _}:
+      {==}
+    case Fl.Code.unpair{_, _}:
+      {==}
+    case Fl.Code.pair{_, _, _}:
+      {==}
+    case Fl.Code.data{_, _}:
+      {==}
+    case Fl.Code.rfl{_, _}:
+      {==}
+    case Fl.Code.mat{_, _, _, _}:
+      {==}
+    case Fl.Code.norm{_, _}:
+      {==}
+    case Fl.Code.arm{_, _, _, _, _, _}:
+      {==}
+    case Fl.Code.more{_, _, _}:
+      {==}
+    case Fl.Code.num{_, _, _, _}:
+      {==}
+    case Fl.Code.test{_, _, _, _, _}:
+      {==}
+    case Fl.Code.len{_, _, _}:
+      {==}
+    case Fl.Code.at{_, _, _, _, _}:
+      {==}
+    case Fl.Code.put{_, _, _, _, _, _}:
+      {==}
+
 # Every step
 # ----------
 
-def next(c: Fl.Code, +bs: P.Bls(), +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +fs: P.Fs(), +gs: P.Fs(), +s: A.Same(hs, e, u), +ts: Te.Terms(True{}, e, u), +l: A.T(S.Frames.are_like(fs, gs)), +ok: Q.Ok(c, Fl.Val.length(e), hs)) ->
-  S.Next.fine(bs, Fl.State{c, e, fs}, Fl.State{c, u, gs}):
+def step.next(c: Fl.Code, +bs: P.Bls(), +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +fs: P.Fs(), +gs: P.Fs(), +s: A.Same(hs, e, u), +ts: Te.Terms(True{}, e, u), +l: A.T(S.Frames.are_like(fs, gs)), +ok: Q.Ok(c, Fl.Val.length(e), hs)) ->
+  A.T(S.Next.if(S.Code.is_eval(c), bs, Fl.State{c, e, fs}, Fl.State{c, u, gs})):
   match c:
     case Fl.Code.ret{+a0}:
       ret.keeps(bs, a0, hs, e, u, fs, gs, s, ts, l)
@@ -609,3 +842,7 @@ def next(c: Fl.Code, +bs: P.Bls(), +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +fs:
       stay.keeps(Fl.Code.at{a0, a1, a2, a3, a4}, hs, Q.sort(Fl.Code.at{a0, a1, a2, a3, a4}, Fl.Val.length(e), hs, ok), {==}, bs, e, u, fs, gs, s, ts)
     case Fl.Code.put{+a0, +a1, +a2, +a3, +a4, +a5}:
       stay.keeps(Fl.Code.put{a0, a1, a2, a3, a4, a5}, hs, Q.sort(Fl.Code.put{a0, a1, a2, a3, a4, a5}, Fl.Val.length(e), hs, ok), {==}, bs, e, u, fs, gs, s, ts)
+
+def next(+c: Fl.Code, +bs: P.Bls(), +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +fs: P.Fs(), +gs: P.Fs(), +s: A.Same(hs, e, u), +ts: Te.Terms(True{}, e, u), +l: A.T(S.Frames.are_like(fs, gs)), +ok: Q.Ok(c, Fl.Val.length(e), hs)) ->
+  S.Next.fine(bs, Fl.State{c, e, fs}, Fl.State{c, u, gs}):
+  (step.next(c, bs, hs, e, u, fs, gs, s, ts, l, ok), tails(c, hs, e, u, fs, gs, s, ok))

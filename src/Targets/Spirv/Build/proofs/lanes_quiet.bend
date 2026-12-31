@@ -13,6 +13,7 @@ import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_path.bend as P
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/lanes_flag.bend as Fg
 import ./lanes_tasks_ways.bend as W
 import ./lanes_tasks_above.bend as B
@@ -68,9 +69,10 @@ def Code.is_eval(c: Fl.Code) -> Bool:
       False{}
 
 # the next step of the helper in the state v, against that of the owner in t. A hole that is evaluated is at the end of the block: there the helper gives up,
-# so its step says nothing
+# so its step says nothing.
+# At the end of the block it makes a call when the owner makes one
 def Next.fine(+bs: P.Bls(), +t: Fl.State, +v: Fl.State) -> Data:
-  A.T(Next.if(Code.is_eval(W.Code.of(t)), bs, t, v))
+  Gc.And(A.T(Next.if(Code.is_eval(W.Code.of(t)), bs, t, v)), {Maybe.is_some(&2, Ss.Call, Ss.Tail.call(v)) == Maybe.is_some(&2, Ss.Call, Ss.Tail.call(t)) : Bool})
 
 # STATEMENT: j steps of the owner inside the block a of the frame f after it got x, down to the state t
 def Quiet.fine() -> Type:
