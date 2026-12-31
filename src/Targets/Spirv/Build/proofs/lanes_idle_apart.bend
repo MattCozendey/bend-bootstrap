@@ -24,9 +24,46 @@ import ../../Machine/proofs/park_pass.bend as Pp
 import ./lanes_links.bend as Ln
 import ./lanes_boots_act.bend as Act
 
+# the words of a slice that a lane without work may write, from its start on: those below 16, the words 40 and 42 (where the old space starts and ends), and those behind the first 128
+def May(+o: Nat) -> Bool:
+  Bool.or(Nat.is_lt(o, 16n), Bool.or(Nat.is_eq(o, 40n), Bool.or(Nat.is_eq(o, 42n), Nat.is_le(128n, o))))
+
+# another word of the slice
+def Own(+l: Nat, +two: Nat, +j: Nat) -> Data:
+  Sigma<&2, &2, Nat, p => K.P2({j == Nat.add(Nat.mul(l, Sl.Slice.size(two)), p) : Nat}, {May(p) == False{} : Bool})>
+
 # before the slice of the lane l, or behind it
-def Out(+l: Nat, +two: Nat, +j: Nat) -> Data:
+def Past(+l: Nat, +two: Nat, +j: Nat) -> Data:
   Either<&2, &2, Li.Le(1n+j, Nat.mul(l, Sl.Slice.size(two))), Li.Le(Nat.add(Nat.mul(l, Sl.Slice.size(two)), Sl.Slice.size(two)), j)>
+
+# one of those, or one of those words of it
+def Out(+l: Nat, +two: Nat, +j: Nat) -> Data:
+  Either<&2, &2, Li.Le(1n+j, Nat.mul(l, Sl.Slice.size(two))), Either<&2, &2, Li.Le(Nat.add(Nat.mul(l, Sl.Slice.size(two)), Sl.Slice.size(two)), j), Own(l, two, j)>>
+
+# a cell of the area r that the lane may write
+def Fair(r: Nat, +q: U32) -> Bool:
+  match r:
+    case 0n:
+      May(U32.to_nat(q))
+    case 1n+_:
+      True{}
+
+def may.link(+two: Nat, +i: Nat) -> {May(Nat.add(Sl.Slice.links(two), i)) == True{} : Bool}:
+  K.le.of_zero(Nat.add(Nat.mul(32n, two), i))
+
+def own.ne(b: Bool, +m: Nat, +p: Nat, +o: Nat, +e: {Nat.is_eq(Nat.add(m, p), Nat.add(m, o)) == b : Bool}, +h: {May(p) == False{} : Bool}, +g: {May(o) == True{} : Bool}) -> {b == False{} : Bool}:
+  match b:
+    case True{}:
+      K.ff({True{} == False{} : Bool}, Equal.trans(Bool, False{}, May(p), True{}, Equal.sym(Bool, May(p), False{}, h), (%Equal.sym(Nat, p, o, Li.cancel(m, p, o, Equal.trans(Nat, Nat.add(p, m), Nat.add(m, p), Nat.add(o, m), K.add.comm(p, m), Equal.trans(Nat, Nat.add(m, p), Nat.add(m, o), Nat.add(o, m), K.eq.nat(Nat.add(m, p), Nat.add(m, o), e), K.add.comm(m, o))))) : {May(_) == True{} : Bool}; g)))
+    case False{}:
+      {==}
+
+def past(+l: Nat, +two: Nat, +j: Nat, h: Past(l, two, j)) -> Out(l, two, j):
+  match h:
+    case Inl{a}:
+      Inl{a}
+    case Inr{a}:
+      Inr{Inl{a}}
 
 def less.ne(b: Bool, +x: Nat, +y: Nat, +e: {Nat.is_eq(x, y) == b : Bool}, h: Li.Le(1n+x, y)) -> {b == False{} : Bool}:
   match b:
@@ -78,12 +115,16 @@ def at(+two: Nat, +l: Nat, r: Nat, +q: U32, h: {Nat.is_lt(r, 2n) == True{} : Boo
     case 2n+(+p):
       no.two({Ar.Addr(Ln.Areas(Ln.Halves(two)), Ln.Start(l, two), 2n+p, q) == Gr.U(Nat.add(Nat.mul(l, Sl.Slice.size(two)), Off(two, 2n+p, q))) : U32}, p, h)
 
-def ne(+l: Nat, +two: Nat, +j: Nat, +o: Nat, +ho: Li.Le(1n+o, Sl.Slice.size(two)), h: Out(l, two, j)) -> {Nat.is_eq(j, Nat.add(Nat.mul(l, Sl.Slice.size(two)), o)) == False{} : Bool}:
+def ne(+l: Nat, +two: Nat, +j: Nat, +o: Nat, +ho: Li.Le(1n+o, Sl.Slice.size(two)), +g: {May(o) == True{} : Bool}, h: Out(l, two, j)) -> {Nat.is_eq(j, Nat.add(Nat.mul(l, Sl.Slice.size(two)), o)) == False{} : Bool}:
   match h:
     case Inl{+a}:
       +m = Nat.mul(l, Sl.Slice.size(two))
       less.ne(Nat.is_eq(j, Nat.add(m, o)), j, Nat.add(m, o), {==}, K.le.trans(1n+j, m, Nat.add(m, o), a, K.le.add(m, o)))
-    case Inr{+a}:
+    case Inr{Inr{Tuple{+p, Tuple{+ej, +np}}}}:
+      +m = Nat.mul(l, Sl.Slice.size(two))
+      %Equal.sym(Nat, j, Nat.add(m, p), ej) : {Nat.is_eq(_, Nat.add(m, o)) == False{} : Bool}
+      own.ne(Nat.is_eq(Nat.add(m, p), Nat.add(m, o)), m, p, o, {==}, np, g)
+    case Inr{Inl{+a}}:
       +m = Nat.mul(l, Sl.Slice.size(two))
       more.ne(Nat.is_eq(j, Nat.add(m, o)), j, Nat.add(m, o), {==}, Li.lin([m, o, Sl.Slice.size(two), j], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{3n}, {==}, (ho, (a, {==}))))
 
@@ -93,7 +134,7 @@ def Ins(ps: V.Cells(), +rs: Ar.Areas()) -> Bool:
     case Nil{}:
       True{}
     case Con{V.Cell{+r, +q, _}, rest}:
-      (Nat.is_lt(r, 2n) && U32.is_lt(q, 128)) && Ins(rest, rs)
+      ((Nat.is_lt(r, 2n) && U32.is_lt(q, 128)) && Fair(r, q)) && Ins(rest, rs)
 
 def buf(+two: Nat, r: Nat, h: {Nat.is_lt(r, 2n) == True{} : Bool}) -> {Ar.Buf(Ln.Areas(Ln.Halves(two)), r) == 0 : U32}:
   match r:
@@ -104,7 +145,14 @@ def buf(+two: Nat, r: Nat, h: {Nat.is_lt(r, 2n) == True{} : Bool}) -> {Ar.Buf(Ln
     case 2n+(+p):
       no.two({Ar.Buf(Ln.Areas(Ln.Halves(two)), 2n+p) == 0 : U32}, p, h)
 
-def one(+l: Nat, +two: Nat, +r: Nat, +q: U32, +j: Nat, +fs: Sc.Yes(Nu.fits(Nm.n32(), Nat.add(Nat.mul(l, Sl.Slice.size(two)), Sl.Slice.size(two)))), +fj: Sc.Yes(Nu.fits(Nm.n32(), j)), +o: Out(l, two, j), +hr: {Nat.is_lt(r, 2n) == True{} : Bool}, +hq: {U32.is_lt(q, 128) == True{} : Bool}) ->
+def fair(+two: Nat, r: Nat, +q: U32, h: {Fair(r, q) == True{} : Bool}) -> {May(Off(two, r, q)) == True{} : Bool}:
+  match r h:
+    case 0n x:
+      x
+    case 1n+_ _:
+      K.le.of_zero(Nat.add(Nat.mul(32n, two), U32.to_nat(q)))
+
+def one(+l: Nat, +two: Nat, +r: Nat, +q: U32, +j: Nat, +fs: Sc.Yes(Nu.fits(Nm.n32(), Nat.add(Nat.mul(l, Sl.Slice.size(two)), Sl.Slice.size(two)))), +fj: Sc.Yes(Nu.fits(Nm.n32(), j)), +o: Out(l, two, j), +hr: {Nat.is_lt(r, 2n) == True{} : Bool}, +hq: {U32.is_lt(q, 128) == True{} : Bool}, +hf: {Fair(r, q) == True{} : Bool}) ->
     {W.Apart(Ar.Buf(Ln.Areas(Ln.Halves(two)), r), Ar.Addr(Ln.Areas(Ln.Halves(two)), Ln.Start(l, two), r, q), 0, Gr.U(j)) == True{} : Bool}:
   +m = Nat.mul(l, Sl.Slice.size(two))
   +x = Nat.add(m, Off(two, r, q))
@@ -112,7 +160,7 @@ def one(+l: Nat, +two: Nat, +r: Nat, +q: U32, +j: Nat, +fs: Sc.Yes(Nu.fits(Nm.n3
   +fx = Nu.fits.le(Nm.n32(), x, Nat.add(m, Sl.Slice.size(two)), Li.lin([m, Off(two, r, q), Sl.Slice.size(two)], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, {==}, (hi, {==})), fs)
   %Equal.sym(U32, Ar.Addr(Ln.Areas(Ln.Halves(two)), Ln.Start(l, two), r, q), Gr.U(x), at(two, l, r, q, hr)) : {W.Apart(Ar.Buf(Ln.Areas(Ln.Halves(two)), r), _, 0, Gr.U(j)) == True{} : Bool}
   %Equal.sym(U32, Ar.Buf(Ln.Areas(Ln.Halves(two)), r), 0, buf(two, r, hr)) : {W.Apart(_, Gr.U(x), 0, Gr.U(j)) == True{} : Bool}
-  %Equal.sym(Bool, U32.is_eq(Gr.U(j), Gr.U(x)), False{}, Pp.other.word(j, x, fj, fx, ne(l, two, j, Off(two, r, q), hi, o))) : {Bool.not(U32.is_eq(0, 0)) || Bool.not(_) == True{} : Bool}
+  %Equal.sym(Bool, U32.is_eq(Gr.U(j), Gr.U(x)), False{}, Pp.other.word(j, x, fj, fx, ne(l, two, j, Off(two, r, q), hi, fair(two, r, q, hf), o))) : {Bool.not(U32.is_eq(0, 0)) || Bool.not(_) == True{} : Bool}
   {==}
 
 # LEMMA
@@ -122,8 +170,9 @@ def misses(ps: V.Cells(), +l: Nat, +two: Nat, +j: Nat, +fs: Sc.Yes(Nu.fits(Nm.n3
       Unit{}
     case Con{V.Cell{+r, +q, +v}, +rest}:
       +rs = Ln.Areas(Ln.Halves(two))
-      +a = K.and.l(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), Ins(rest, rs), h)
-      (one(l, two, r, q, j, fs, fj, o, K.and.l(Nat.is_lt(r, 2n), U32.is_lt(q, 128), a), K.and.r(Nat.is_lt(r, 2n), U32.is_lt(q, 128), a)), misses(rest, l, two, j, fs, fj, o, K.and.r(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), Ins(rest, rs), h)))
+      +c = K.and.l((Nat.is_lt(r, 2n) && U32.is_lt(q, 128)) && Fair(r, q), Ins(rest, rs), h)
+      +a = K.and.l(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), Fair(r, q), c)
+      (one(l, two, r, q, j, fs, fj, o, K.and.l(Nat.is_lt(r, 2n), U32.is_lt(q, 128), a), K.and.r(Nat.is_lt(r, 2n), U32.is_lt(q, 128), a), K.and.r(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), Fair(r, q), c)), misses(rest, l, two, j, fs, fj, o, K.and.r((Nat.is_lt(r, 2n) && U32.is_lt(q, 128)) && Fair(r, q), Ins(rest, rs), h)))
 
 # The slices of two lanes
 # -----------------------
@@ -146,7 +195,7 @@ def above(p: Nat, l: Nat, e: {Nat.is_lt(p, l) == False{} : Bool}, n: {Nat.is_eq(
       above(p, l, e, n)
 
 # the word i of the slice of another lane
-def other(b: Bool, +l: Nat, +p: Nat, +two: Nat, +i: Nat, +e: {Nat.is_lt(p, l) == b : Bool}, +n: {Nat.is_eq(p, l) == False{} : Bool}, +hi: Li.Le(1n+i, Sl.Slice.size(two))) -> Out(l, two, Nat.add(Nat.mul(p, Sl.Slice.size(two)), i)):
+def other(b: Bool, +l: Nat, +p: Nat, +two: Nat, +i: Nat, +e: {Nat.is_lt(p, l) == b : Bool}, +n: {Nat.is_eq(p, l) == False{} : Bool}, +hi: Li.Le(1n+i, Sl.Slice.size(two))) -> Past(l, two, Nat.add(Nat.mul(p, Sl.Slice.size(two)), i)):
   match b:
     case True{}:
       +z = Sl.Slice.size(two)

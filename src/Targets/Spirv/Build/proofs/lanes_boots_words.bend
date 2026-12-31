@@ -62,8 +62,8 @@ def misses(ps: V.Cells(), +two: Nat, +j: Nat, +fs: Fits(Sl.Slice.size(two)), +fj
       Unit{}
     case Con{V.Cell{+r, +q, +v}, +rest} Tuple{+a, more}:
       +rs = Ln.Areas(Ln.Halves(two))
-      +i = K.and.l(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), Ap.Ins(rest, rs), h)
-      (one(two, r, q, j, fs, fj, a, K.and.l(Nat.is_lt(r, 2n), U32.is_lt(q, 128), i), K.and.r(Nat.is_lt(r, 2n), U32.is_lt(q, 128), i)), misses(rest, two, j, fs, fj, K.and.r(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), Ap.Ins(rest, rs), h), more))
+      +i = K.and.l(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), Ap.Fair(r, q), K.and.l((Nat.is_lt(r, 2n) && U32.is_lt(q, 128)) && Ap.Fair(r, q), Ap.Ins(rest, rs), h))
+      (one(two, r, q, j, fs, fj, a, K.and.l(Nat.is_lt(r, 2n), U32.is_lt(q, 128), i), K.and.r(Nat.is_lt(r, 2n), U32.is_lt(q, 128), i)), misses(rest, two, j, fs, fj, K.and.r((Nat.is_lt(r, 2n) && U32.is_lt(q, 128)) && Ap.Fair(r, q), Ap.Ins(rest, rs), h), more))
 
 # What the host's answer changes
 # ------------------------------

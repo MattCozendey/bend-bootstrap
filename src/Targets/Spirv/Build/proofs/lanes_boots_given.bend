@@ -162,8 +162,8 @@ def after.all(ps: V.Cells(), +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +fs: B
       Unit{}
     case Con{V.Cell{+r, +q, +v}, +rest} Tuple{+a, more} Tuple{+b, mores}:
       +rs = Ln.Areas(Ln.Halves(two))
-      +j = K.and.l(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), Ap.Ins(rest, rs), i)
-      (after.one(two, bs, cs, fs, p, r, q, A.Real(v, RS(two)), K.and.l(Nat.is_lt(r, 2n), U32.is_lt(q, 128), j), K.and.r(Nat.is_lt(r, 2n), U32.is_lt(q, 128), j), a, b), after.all(rest, two, bs, cs, fs, p, K.and.r(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), Ap.Ins(rest, rs), i), more, mores))
+      +j = K.and.l(Nat.is_lt(r, 2n) && U32.is_lt(q, 128), Ap.Fair(r, q), K.and.l((Nat.is_lt(r, 2n) && U32.is_lt(q, 128)) && Ap.Fair(r, q), Ap.Ins(rest, rs), i))
+      (after.one(two, bs, cs, fs, p, r, q, A.Real(v, RS(two)), K.and.l(Nat.is_lt(r, 2n), U32.is_lt(q, 128), j), K.and.r(Nat.is_lt(r, 2n), U32.is_lt(q, 128), j), a, b), after.all(rest, two, bs, cs, fs, p, K.and.r((Nat.is_lt(r, 2n) && U32.is_lt(q, 128)) && Ap.Fair(r, q), Ap.Ins(rest, rs), i), more, mores))
 
 def freed.hold(+two: Nat, +bs: Mm.Buffers, +q: U32, +x: U32, +g: {A.Has(RS(two), 1n, q) == True{} : Bool}, h: {Me.Read(bs, 0, U32.add(A.First(RS(two), 1n), q)) == Some{x} : Maybe<&2, U32>}) -> V.Holds(1n, q, x, RS(two), 0, bs):
   ((%Equal.sym(U32, U32.add(0, U32.add(A.First(RS(two), 1n), q)), U32.add(A.First(RS(two), 1n), q), Gr.zero.l(U32.add(A.First(RS(two), 1n), q))) : {Me.Read(bs, 0, _) == Some{x} : Maybe<&2, U32>}; h), g)

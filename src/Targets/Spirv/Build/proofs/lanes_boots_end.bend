@@ -160,7 +160,7 @@ def counts(ps: V.Cells(), +two: Nat, +f: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slic
   +z = Sl.Slice.size(two)
   +fj = {(%Equal.sym(Nat, Nat.add(Nat.mul(64n, z), 0n), Nat.mul(64n, z), K.add.zero(Nat.mul(64n, z))) : Bw.Fits(_); Nu.fits.more(Nm.n30(), 2n, Nat.mul(64n, z), f)) : Bw.Fits(j)}
   %Equal.sym(U32, Ie.Count.at(0, 0, Gr.U(two)), Gr.U(j), Wd.count.is(two, 0n)) : R.Miss(ps, RS(two), 0, 0, _)
-  Ap.misses(ps, 0n, two, j, fs, fj, Inr{K.le.trans(z, Nat.mul(64n, z), j, first.le(two), K.le.add(Nat.mul(64n, z), 0n))}, h)
+  Ap.misses(ps, 0n, two, j, fs, fj, Inr{Inl{K.le.trans(z, Nat.mul(64n, z), j, first.le(two), K.le.add(Nat.mul(64n, z), 0n))}}, h)
 
 # q: a word behind the machine
 def piece.miss(+ps: V.Cells(), +two: Nat, +q: U32, +hq: {A.Has(RS(two), 1n, q) == True{} : Bool}, +sm: Sw.Small(two), +f: L.Yes(Ie.Free(ps, 1n, q, RS(two))), +e: {A.Buf(RS(two), 1n) == 0 : U32}) -> R.Miss(ps, RS(two), 0, 0, U32.add(Gr.U(Nat.double(Y.Halves(two))), q)):

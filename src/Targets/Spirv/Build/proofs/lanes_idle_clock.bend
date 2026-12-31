@@ -113,7 +113,7 @@ def other.ne(z: Bool, +two: Nat, +l: Nat, +q: Nat, +i: Nat, +ez: {Nat.is_eq(q, l
       %Equal.sym(Nat, q, l, K.eq.nat(q, l, ez)) : {Nat.is_eq(Nat.add(Nat.mul(_, Sl.Slice.size(two)), Nat.add(Sl.Slice.links(two), i)), Clock(two, l)) == False{} : Bool}
       Equal.trans(Bool, Nat.is_eq(Nat.add(m, Nat.add(Sl.Slice.links(two), i)), Clock(two, l)), Nat.is_eq(Nat.add(Sl.Slice.links(two), i), Nat.add(Sl.Slice.links(two), 23n)), False{}, left(m, Nat.add(Sl.Slice.links(two), i), Nat.add(Sl.Slice.links(two), 23n)), Equal.trans(Bool, Nat.is_eq(Nat.add(Sl.Slice.links(two), i), Nat.add(Sl.Slice.links(two), 23n)), Nat.is_eq(i, 23n), False{}, left(Sl.Slice.links(two), i, 23n), ni))
     case False{}:
-      Ap.ne(l, two, Nat.add(Nat.mul(q, Sl.Slice.size(two)), Nat.add(Sl.Slice.links(two), i)), Nat.add(Sl.Slice.links(two), 23n), Wd.links.in(two, 23n, {==}), Ap.other(Nat.is_lt(q, l), l, q, two, Nat.add(Sl.Slice.links(two), i), {==}, ez, Wd.links.in(two, i, hi)))
+      Ap.ne(l, two, Nat.add(Nat.mul(q, Sl.Slice.size(two)), Nat.add(Sl.Slice.links(two), i)), Nat.add(Sl.Slice.links(two), 23n), Wd.links.in(two, 23n, {==}), Ap.may.link(two, 23n), Ap.past(l, two, Nat.add(Nat.mul(q, Sl.Slice.size(two)), Nat.add(Sl.Slice.links(two), i)), Ap.other(Nat.is_lt(q, l), l, q, two, Nat.add(Sl.Slice.links(two), i), {==}, ez, Wd.links.in(two, i, hi))))
 
 def own.ne(+two: Nat, +l: Nat, +i: Nat, +hi: Li.Le(1n+i, 128n)) -> {Nat.is_eq(Nat.add(Nat.mul(l, Sl.Slice.size(two)), i), Clock(two, l)) == False{} : Bool}:
   +y = Nat.add(Sl.Slice.links(two), 23n)

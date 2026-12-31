@@ -119,7 +119,7 @@ def asleep(+xs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +l: Nat, +f30
 
 # the word jn of another lane is not the clock
 def far(+bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +l: Nat, +f30: Wd.Fits(two), +l1: Li.Le(1n, l), +lt: Li.Le(1n+l, 64n), +p: Ck.Put(bs, cs, two, l), +jn: Nat, +o: Ap.Out(l, two, jn), +hj: Li.Le(1n+jn, Nat.mul(64n, Sl.Slice.size(two)))) -> Ce.Kept(bs, cs, 0, Gr.U(jn)):
-  Ck.kept(bs, cs, two, l, f30, l1, lt, p, jn, K.le.trans(jn, Nat.mul(64n, Sl.Slice.size(two)), Nat.add(Nat.mul(64n, Sl.Slice.size(two)), 64n), K.le.trans(jn, 1n+jn, Nat.mul(64n, Sl.Slice.size(two)), K.le.succ(jn, jn, K.le.refl(jn)), hj), K.le.add(Nat.mul(64n, Sl.Slice.size(two)), 64n)), Ap.ne(l, two, jn, Nat.add(Sl.Slice.links(two), 23n), Wd.links.in(two, 23n, {==}), o))
+  Ck.kept(bs, cs, two, l, f30, l1, lt, p, jn, K.le.trans(jn, Nat.mul(64n, Sl.Slice.size(two)), Nat.add(Nat.mul(64n, Sl.Slice.size(two)), 64n), K.le.trans(jn, 1n+jn, Nat.mul(64n, Sl.Slice.size(two)), K.le.succ(jn, jn, K.le.refl(jn)), hj), K.le.add(Nat.mul(64n, Sl.Slice.size(two)), 64n)), Ap.ne(l, two, jn, Nat.add(Sl.Slice.links(two), 23n), Wd.links.in(two, 23n, {==}), Ap.may.link(two, 23n), o))
 
 def turns(+bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +l: Nat, +f30: Wd.Fits(two), +l1: Li.Le(1n, l), +lt: Li.Le(1n+l, 64n), +p: Ck.Put(bs, cs, two, l), +tn: U32, +h: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>}) -> {Me.Read(cs, 0, 2) == Some{tn} : Maybe<&2, U32>}:
   Nw.read.kept(bs, cs, 2, 2, tn, {==}, far(bs, cs, two, l, f30, l1, lt, p, 2n, Wd.before(two, l, 2n, l1, {==}), K.le.trans(3n, Sl.Slice.size(two), Nat.mul(64n, Sl.Slice.size(two)), {==}, Wd.slice.most(two))), h)

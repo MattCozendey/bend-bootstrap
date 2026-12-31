@@ -24,6 +24,7 @@ import ../../Machine/proofs/wait_host.bend as Wh
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_boots.bend as B
+import ../../Link/proofs/rel.bend as Lr
 import ./lanes_boots_act.bend as A
 import ./lanes_boots_host.bend as Bh
 
@@ -102,16 +103,16 @@ def root(+bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +i: U32, +x: U32, +fine: T
   Equal.trans(Maybe<&2, U32>, S.Link(cs, two, i), S.Link(bs, two, i), Some{x}, link.word(i, two, bs, cs, fine, f, j), h)
 
 # LEMMA: the lanes from 1 to k are as they were
-def quiet.lane(+bs: Mm.Buffers, +cs: Mm.Buffers, +l: Nat, +two: Nat, +e: U32, +v: Mm.Buffers, h: A.Ages(v, two, e), c: N.Status.right(v), n: View.new(bs, cs, l, two, v)) -> Sigma<&2, &2, Mm.Buffers, u => Gc.And(Gc.And(S.View.of(cs, 1n+l, two, u), N.Status.right(u)), A.Ages(u, two, e))>:
-  (+u, (w, +s)) = n
-  (u, ((w, A.right.at(v, u, s, c)), A.ages.at(v, u, two, e, s, h)))
+def quiet.lane(+n: Lr.Nums, +bs: Mm.Buffers, +cs: Mm.Buffers, +l: Nat, +two: Nat, +e: U32, +v: Mm.Buffers, h: A.Ages(v, two, e), c: A.Sound(n, v), nw: View.new(bs, cs, l, two, v)) -> Sigma<&2, &2, Mm.Buffers, u => Gc.And(Gc.And(S.View.of(cs, 1n+l, two, u), A.Sound(n, u)), A.Ages(u, two, e))>:
+  (+u, (w, +s)) = nw
+  (u, ((w, A.sound.at(n, v, u, s, c)), A.ages.at(v, u, two, e, s, h)))
 
-def quiet(k: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +e: U32, +fine: Tail(two, bs, cs), +f: A.Fits(two), +hk: Gc.Le(1n+k, 64n), h: A.Quiet(k, two, e, bs)) -> A.Quiet(k, two, e, cs):
+def quiet(k: Nat, +n: Lr.Nums, +bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +e: U32, +fine: Tail(two, bs, cs), +f: A.Fits(two), +hk: Gc.Le(1n+k, 64n), h: A.Quiet(k, n, two, e, bs)) -> A.Quiet(k, n, two, e, cs):
   match k h:
     case 0n _:
       Unit{}
     case 1n++l Tuple{Tuple{+v, Tuple{Tuple{+w, c}, x}}, rest}:
-      (quiet.lane(bs, cs, l, two, e, v, x, c, view(bs, cs, l, two, v, fine, f, hk, w)), quiet(l, bs, cs, two, e, fine, f, A.below(l, hk), rest))
+      (quiet.lane(n, bs, cs, l, two, e, v, x, c, view(bs, cs, l, two, v, fine, f, hk, w)), quiet(l, n, bs, cs, two, e, fine, f, A.below(l, hk), rest))
 
 def board.lane(+bs: Mm.Buffers, +cs: Mm.Buffers, +l: Nat, +two: Nat, +r: U32, +e: U32, +v: Mm.Buffers, h: A.Shows.none(v, two, r, e), n: View.new(bs, cs, l, two, v)) -> N.Board.quiet(cs, two, r, e, 1n+l):
   (+w, (x, y)) = h
@@ -177,4 +178,4 @@ def firsts(+bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +r: U32, +e: U32, +w: Na
 def rest(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +fine: Tail(N.Prog.two(g), bs, cs), +z: First(N.Prog.two(g), cs), h: A.Rest(g, r, e, w, bs)) -> A.Rest(g, r, e, w, cs):
   (((+f, +hw), (ls, b)), (fs, (+lt, ks))) = h
   +two = N.Prog.two(g)
-  (((f, hw), (quiet(63n, bs, cs, two, e, fine, f, {==}, ls), boards(w, bs, cs, two, r, e, fine, f, lt, hw, z, b))), (firsts(bs, cs, two, r, e, w, fine, f, lt, fs), banks(bs, cs, two, r, w, w, fine, f, (lt, ks))))
+  (((f, hw), (quiet(63n, N.Prog.nums(g), bs, cs, two, e, fine, f, {==}, ls), boards(w, bs, cs, two, r, e, fine, f, lt, hw, z, b))), (firsts(bs, cs, two, r, e, w, fine, f, lt, fs), banks(bs, cs, two, r, w, w, fine, f, (lt, ks))))

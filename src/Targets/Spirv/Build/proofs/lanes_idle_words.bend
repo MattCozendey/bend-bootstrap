@@ -103,7 +103,7 @@ def before(+two: Nat, +l: Nat, +j: Nat, +l1: Li.Le(1n, l), +h: Li.Le(1n+j, Sl.Sl
 
 # the counts are behind it
 def count.out(+two: Nat, +l: Nat, +l64: Li.Le(1n+l, 64n)) -> Ap.Out(l, two, Nat.add(Nat.mul(64n, Sl.Slice.size(two)), l)):
-  Inr{K.le.trans(Nat.add(Nat.mul(l, Sl.Slice.size(two)), Sl.Slice.size(two)), Nat.mul(64n, Sl.Slice.size(two)), Nat.add(Nat.mul(64n, Sl.Slice.size(two)), l), slice.in(two, l, l64), K.le.add(Nat.mul(64n, Sl.Slice.size(two)), l))}
+  Inr{Inl{K.le.trans(Nat.add(Nat.mul(l, Sl.Slice.size(two)), Sl.Slice.size(two)), Nat.mul(64n, Sl.Slice.size(two)), Nat.add(Nat.mul(64n, Sl.Slice.size(two)), l), slice.in(two, l, l64), K.le.add(Nat.mul(64n, Sl.Slice.size(two)), l))}}
 
 def swap.back(+s: U32, +q: U32) -> {U32.add(s, U32.sub(q, s)) == q : U32}:
   Equal.trans(U32, U32.add(s, U32.sub(q, s)), U32.add(U32.sub(q, s), s), q, Gr.comm(s, U32.sub(q, s)), Gr.back(q, s))
