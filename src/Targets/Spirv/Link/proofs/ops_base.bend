@@ -107,7 +107,7 @@ def CalcOk(c: Cd.Calc, +n: Re.Nums, +x: Cd.Ref, +y: Cd.Ref, +xl: U32, +xh: U32, 
 # Bool label hypothesis: False -> 64, True -> 65
 def BoolLabels(n: Re.Nums) -> Data:
   match n:
-    case Re.Nums{_, ls}:
+    case Re.Nums{_, ls, +ms}:
       K.P2({Lk.Label.of(Nt.Name.bool(False{}), ls) == 64 : U32},
            {Lk.Label.of(Nt.Name.bool(True{}), ls) == 65 : U32})
 

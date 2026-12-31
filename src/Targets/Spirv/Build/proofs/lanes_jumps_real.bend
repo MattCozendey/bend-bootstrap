@@ -105,7 +105,7 @@ def Start() -> S.Space:
     Gc.Regs{U32.to_nat(1024), U32.to_nat(263104), Nt.Wd.adr{U32.to_nat(475136)}, Nt.Wd.adr{U32.to_nat(540672)}, U32.to_nat(475136), U32.to_nat(540672), U32.to_nat(786432), Nt.Wd.num{0n}}, S.Lay{Nil{}, Nil{}}}
 
 def Names() -> Lr.Nums:
-  Lr.Nums{Pl.Places.none(), Lb.Labels.none()}
+  Lr.Nums{Pl.Places.none(), Lb.Labels.none(), Nil{}}
 
 # the address of the word a, at the word i of control
 def adr(+a: Nat, +i: Nat, z: {0 == Lr.Hi(Names(), Cd.Wd.ref(Nt.Wd.adr{a})) : U32}, f: {Nt.Wd.fit(Nt.Wd.adr{a}) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}, h: W.Holds(Back.buffers(), 0, Ls.At(i), Cd.Low8(a), 0)) -> Ls.Has(Names(), Nt.Wd.adr{a}, Back.buffers(), 0, i):

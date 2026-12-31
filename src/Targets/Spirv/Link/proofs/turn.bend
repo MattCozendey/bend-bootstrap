@@ -77,13 +77,13 @@ def Out.xs(o: Cd.Out) -> List<&2, Cd.Instr>:
 
 def num.k(n: Re.Nums, +x: U32) -> {Re.Number(n, Cd.Word32.k{x}) == x : U32}:
   match n:
-    case Re.Nums{_, _}:
+    case Re.Nums{_, _, _}:
       {==}
 
 def fn.number.eq(n: Re.Nums, +f: Nt.Fn, +at_f: U32, hpl: Re.Place.at(n, f, at_f)) ->
   {Re.Number(n, Cd.Word32.fn{f}) == at_f : U32}:
   match n hpl:
-    case Re.Nums{+ps, _} +hpl0:
+    case Re.Nums{+ps, _, +ms} +hpl0:
       %Equal.sym(Maybe<&2, U32>, Pl.Places.get(ps, Lk.Fn.key(f), 5), Some{at_f}, hpl0) : {Lk.Found(_) == at_f : U32}
       {==}
 
@@ -734,6 +734,8 @@ def calls.write.buf(cs: List<&2, Fr.Saved>, +n: Re.Nums, +top: Nat, +m: Mm.Buffe
           St.apart.buf(b0, j0, 0, St.At(Nat.add(Nms.n32(), d)), hb0), St.apart.buf(b0, j0, 0, U32.add(St.At(Nat.add(Nms.n32(), d)), 1), hb0), hh),
          words.write.buf(ws, m, b0, j0, v, m2, n, 0, Fr.Fp(d, top, bank), hw, hb0, hws))),
        calls.write.buf(rest, n, top, m, b0, j0, v, m2, hw, hb0, more))
+    case Con{Fr.Floor{}, +rest} Tuple{_, more}:
+      (Unit{}, calls.write.buf(rest, n, top, m, b0, j0, v, m2, hw, hb0, more))
 
 def words.write1.below(ws: List<&2, Nt.Wd>, +m: Mm.Buffers, +b: U32, +k: Nat, +lo: U32, +m2: Mm.Buffers, +n: Re.Nums, +i: Nat,
   +hw: Wrote(m, b, St.At(k), lo, m2), +hk: {N.fits(Nms.n31(), k) == True{} : Bool},
@@ -1750,14 +1752,14 @@ def code4.nums(n: Re.Nums, +a: U32, +b: U32, +c: U32, +d: U32, +m: Mm.Buffers, +
   hc: De.Code(De.Link.words([Cd.Word32.k{a}, Cd.Word32.k{b}, Cd.Word32.k{c}, Cd.Word32.k{d}], n, Nil{}), m, pc)) ->
   De.Code([a, b, c, d], m, pc):
   match n hc:
-    case Re.Nums{_, _} hc0:
+    case Re.Nums{_, _, _} hc0:
       hc0
 
 def code4.fn.nums(n: Re.Nums, +a: U32, +f: Nt.Fn, +m: Mm.Buffers, +pc: U32,
   hc: De.Code(De.Link.words([Cd.Word32.k{a}, Cd.Word32.k{0}, Cd.Word32.k{0}, Cd.Word32.fn{f}], n, Nil{}), m, pc)) ->
   De.Code([a, 0, 0, Re.Number(n, Cd.Word32.fn{f})], m, pc):
   match n hc:
-    case Re.Nums{_, _} hc0:
+    case Re.Nums{_, _, _} hc0:
       hc0
 
 def test.op.num(neg: Bool) -> {Ma.Op.number(Bool.pick(Ma.Op, neg, Ma.Op.no{Ma.Op.eq{}}, Ma.Op.eq{})) == Mt.Test(0, neg) : U32}:
@@ -3118,7 +3120,7 @@ def modes.instr.d(mx: Cd.Mode, my: Cd.Mode, +op: U32, +e: U32, +d: U32, n: Re.Nu
   hc: De.Code(De.Link.words(Cd.Modes.instr(mx, my, op, e, Cd.Word32.k{d}, Nil{}), n, Nil{}), m, pc)) ->
   F.At(m, 3, U32.add(pc, 3), d):
   match mx my n hc:
-    case Cd.Mode{_, _, _, _} Cd.Mode{_, _, _, _} Re.Nums{_, _} Tuple{_, Tuple{_, Tuple{_, Tuple{hd, _}}}}:
+    case Cd.Mode{_, _, _, _} Cd.Mode{_, _, _, _} Re.Nums{_, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{hd, _}}}}:
       %u32.add111(pc) : F.At(m, 3, _, d)
       hd
 
@@ -3588,18 +3590,18 @@ def out.block.cast(+o: Cd.Out, +xs_out: List<&2, Cd.Instr>, +xs: List<&2, Cd.Ins
   eq_xs: {xs == xs_out : List<&2, Cd.Instr>},
   ecnt: {cnt == U32.from_nat(List.length(&2, Cd.Instr, xs)) : U32},
   eoff: {U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n) == off : U32},
-  hc: De.Code(De.Link.words(La.Body.ws(Cd.Out.body(o, f, arity)), n, Nil{}), m, at_f)) ->
+  hc: De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(o, f, arity))), n, Nil{}), m, at_f)) ->
   Bl.Block(xs_out, n, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), off)):
   %eq_xs : Bl.Block(_, n, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), off))
   %eoff : Bl.Block(xs, n, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), _))
   K.p2.snd(F.At(m, 3, at_f, U32.from_nat(arity)),
     Bl.Block(xs, n, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n))),
     La.out.body.block(cnt, top, xs, f, arity, n, m, at_f, ecnt,
-      (%eo : De.Code(De.Link.words(La.Body.ws(Cd.Out.body(_, f, arity)), n, Nil{}), m, at_f); hc)))
+      (%eo : De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(_, f, arity))), n, Nil{}), m, at_f); hc)))
 
 # LAW: De.Code of Cd.Out.body(Turn.out(), Fn.turn(), 0n) at at_turn yields Bl.Block(Out.xs(Turn.out()), ..., at_turn + 1, at_turn + 77)
 def turn.out.block(+n: Re.Nums, +m: Mm.Buffers, +at_turn: U32,
-  hc: De.Code(De.Link.words(La.Body.ws(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n)), n, Nil{}), m, at_turn)) ->
+  hc: De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n))), n, Nil{}), m, at_turn)) ->
   Bl.Block(Out.xs(Lk.Turn.out()), n, m, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)):
   out.block.cast(Lk.Turn.out(), Out.xs(Lk.Turn.out()), Turn.xs0(), 19, 5n, Lk.Fn.turn(), 0n, 76, n, m, at_turn,
     turn.out.eq(), turn.xs0.out.eq(), turn.xs0.cnt.eq(), turn.xs0.shln.eq(), hc)

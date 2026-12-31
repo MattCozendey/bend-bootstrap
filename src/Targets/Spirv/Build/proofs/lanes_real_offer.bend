@@ -56,11 +56,11 @@ def End.fn() -> Nt.Fn:
 
 # the code of A, of F and of the bottom frame, from the word 5 on: 100 words each
 def Nums() -> Lr.Nums:
-  Lr.Nums{Pl.Places.add(Pl.Places.add(Pl.Places.add(Pl.Places.none(), Lk.Fn.key(Sn.A()), 100), Lk.Fn.key(Sn.F()), 100), Lk.Fn.key(End.fn()), 100), Lb.Labels.none()}
+  Lr.Nums{Pl.Places.add(Pl.Places.add(Pl.Places.add(Pl.Places.none(), Lk.Fn.key(Sn.A()), 100), Lk.Fn.key(Sn.F()), 100), Lk.Fn.key(End.fn()), 100), Lb.Labels.none(), Nil{}}
 
 # F is a fork
 def Marks() -> Lw.Marks():
-  [Lw.Mark{Sn.F(), True{}, False{}}]
+  [Lr.Mark{Sn.A(), Sn.F(), True{}, False{}}]
 
 def Prog() -> N.Prog:
   N.Prog{Sn.Bs(), Nums(), Tune.layout(), 4n, 8n, Marks()}
@@ -518,7 +518,7 @@ def raws(n: Nat, +l: Nat, +i: Nat, +ws: List<&2, Nt.Wd>, +h: Yes(Mems(n, i)), k:
         raws(p, l, 1n+i, ws, K.and.r(Bool.and(a, b), Mems(p, 1n+i), h), k))
 
 def mem.done(+l: Nat) -> Lw.Has(Nums(), Marks(), Done(), V(l), 1, 2n):
-  (Lo(Done()), (Hi(Done()), ((False{}, (False{}, ({==}, (({==}, {==}), ({==}, {==}))))), ({==}, {==}))))
+  (Lo(Done()), (Hi(Done()), ((Nt.Fn.rt{0n}, (({==}, {==}), ({==}, {==}))), ({==}, {==}))))
 
 def mem.none(+l: Nat) -> Lw.Has(Nums(), Marks(), Nt.Wd.none{}, V(l), 1, 3n):
   (Lo(Nt.Wd.none{}), (Hi(Nt.Wd.none{}), ((({==}, Unit{}), ({==}, {==})), ({==}, {==}))))
@@ -531,7 +531,7 @@ def mem.bottom(+l: Nat) -> Lw.Has(Nums(), Marks(), Bottom(), V(l), 1, 2001n):
 
 # the header of F, with its flag
 def mem.head(+l: Nat) -> Lw.Has(Nums(), Marks(), Head(), V(l), 1, 2000n):
-  (Lo(Head()), (Head.high(), ((True{}, (False{}, ({==}, (({==}, {==}), ({==}, {==}))))), ({==}, {==}))))
+  (Lo(Head()), (Head.high(), ((Nt.Fn.rt{0n}, (({==}, {==}), ({==}, {==}))), ({==}, {==}))))
 
 def words.t0(+l: Nat) -> Words(l, Tail.s0(), 8257n):
   (mem.ptr(l, 8257n, ({==}, {==})), Unit{})
