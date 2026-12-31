@@ -133,7 +133,7 @@ type Dig is Data:
 def dig.know(q: Dig) -> Data:
   match q:
     case Dig{+s, +t, +h, n, y, _}:
-      K.P2(Nodes(s, t, h), {Re.shape(s, n) == Some{y} : Maybe<&2, L.Shape>})
+      K.P2(Nodes(s, t, h), K.P2({Re.shape(s, n) == Some{y} : Maybe<&2, L.Shape>}, {L.Shape.users(y) == 0n : Nat}))
 
 def dig.goal(q: Dig, +j: U32) -> Data:
   match q:
@@ -142,8 +142,8 @@ def dig.goal(q: Dig, +j: U32) -> Data:
 
 def dig.each(+q: Dig, +hs: dig.know(q), +j: U32) -> dig.goal(q, j):
   match q hs:
-    case Dig{+s, +t, +h, +n, +y, _} Tuple{+old, +hy}:
-      Rr.node.dug(s, I.sum(~L.Call, ~I.call.uses, t, j), h, n, y, j, hy, Ev.out(i => Re.Node.of(s, I.sum(~L.Call, ~I.call.uses, t, i), h, i), old, j))
+    case Dig{+s, +t, +h, +n, +y, _} Tuple{+old, Tuple{+hy, hu}}:
+      Rr.node.dug(s, I.sum(~L.Call, ~I.call.uses, t, j), h, n, y, j, hy, hu, Ev.out(i => Re.Node.of(s, I.sum(~L.Call, ~I.call.uses, t, i), h, i), old, j))
 
 def told.know(q: Dig) -> Data:
   match q:
@@ -171,12 +171,10 @@ def bodies.same(s: Re.Seen, -r: L.Us(), +j: U32) -> {Re.bodies(Rr.dropped(s, r),
     case Re.Seen{_, _, _, _, _, _, _, _, _, _, _, _, _}:
       {==}
 
-def lost.is(b: Bool, -s: Re.Seen, +n: U32, +j: U32, -z: Maybe<&2, Nat>, -u: Nat, e: {U32.is_eq(n, j) == b : Bool}, hy: {Re.shape(s, n) == None{} : Maybe<&2, L.Shape>}, h: W.Node.is(Re.shape(s, j), z, Nat.add(I.one_if(b), u))) -> W.Node.is(Re.shape(s, j), z, u):
+def lost.is(b: Bool, -s: Re.Seen, +n: U32, +j: U32, -z: Maybe<&2, Nat>, -u: Nat, e: {U32.is_eq(n, j) == b : Bool}, +hy: {Re.shape(s, n) == None{} : Maybe<&2, L.Shape>}, h: W.Node.is(Re.shape(s, j), z, Nat.add(I.one_if(b), u))) -> W.Node.is(Re.shape(s, j), z, u):
   match b:
     case True{}:
-      %Q.eq.of(n, j, e) : W.Node.is(Re.shape(s, _), z, u)
-      %Equal.sym(Maybe<&2, L.Shape>, Re.shape(s, n), None{}, hy) : W.Node.is(_, z, u)
-      Unit{}
+      Rl.succ.zero(W.Node.is(Re.shape(s, j), z, u), u, (%hy : W.Node.is(_, z, 1n+u); %Equal.sym(U32, n, j, Q.eq.of(n, j, e)) : W.Node.is(Re.shape(s, _), z, 1n+u); h))
     case False{}:
       h
 
@@ -448,7 +446,7 @@ def bury.few.each(+q: Again, +h: again.know(q), +j: U32) -> bury.few(q, j):
         Tc.Few(L.Shape, Tc.bone(Unit{}, _), Tc.bone(Unit{}, I.shape(l, j)))
       few.if(U32.is_eq(n, j), L.Link.shapes(l), n, j, y, None{}, I.shape(l, j), {==}, h, {==}, Unit{})
 
-def buried(+l: L.Link, +n: U32, +y: L.Shape, +q: St.Mid, +cs: L.Us(), -p: Nat, -o: Nat, +hy: {I.shape(l, n) == Some{y} : Maybe<&2, L.Shape>}, hf: Un.Free(l, n), ha: Un.Alone(l, n), f: St.Fine(l, q, cs, p, o)) -> Kept(l, L.Link.bury(Some{y}, l, n), q, cs, p, o):
+def buried(+l: L.Link, +n: U32, +y: L.Shape, +q: St.Mid, +cs: L.Us(), -p: Nat, -o: Nat, +hy: {I.shape(l, n) == Some{y} : Maybe<&2, L.Shape>}, hu: {L.Shape.users(y) == 0n : Nat}, hf: Un.Free(l, n), ha: Un.Alone(l, n), f: St.Fine(l, q, cs, p, o)) -> Kept(l, L.Link.bury(Some{y}, l, n), q, cs, p, o):
   match f:
     case Tuple{+old, Tuple{+r, g}}:
       +m = {L.Link.bury(Some{y}, l, n) : L.Link}
@@ -459,7 +457,7 @@ def buried(+l: L.Link, +n: U32, +y: L.Shape, +q: St.Mid, +cs: L.Us(), -p: Nat, -
           Tuple{(%Equal.sym(Re.Seen, Re.seen(m), Rr.dug(s, n, y), Rr.bury.seen(l, n, y)) : Re.Table(_, L.Link.calls(m), St.Mid.h(q), p, o);
               %Equal.sym(L.Dict(L.Call), L.Link.calls(m), t, calls.eq(l, m, e)) : Re.Table(Rr.dug(s, n, y), _, St.Mid.h(q), p, o);
               table.with(s, Rr.dug(s, n, y), t, St.Mid.h(q), p, o, dug.spare(s, n, y), v => dug.views(s, n, y, v),
-                Ev.in(~Dig, ~dig.know, ~dig.goal, ~dig.each, Dig{s, t, St.Mid.h(q), n, y, Nil{}}, Tuple{nodes.of(s, t, St.Mid.h(q), p, o, r), hy}), r)),
+                Ev.in(~Dig, ~dig.know, ~dig.goal, ~dig.each, Dig{s, t, St.Mid.h(q), n, y, Nil{}}, Tuple{nodes.of(s, t, St.Mid.h(q), p, o, r), Tuple{hy, hu}}), r)),
             fitted(l, m, e, g)}}, Tuple{e, Ev.in(~Again, ~again.know, ~bury.few, ~bury.few.each, Again{l, n, y, Nil{}, 0}, hy)}}
 
 def node.at(-l: L.Link, +q: St.Mid, -cs: L.Us(), -p: Nat, -o: Nat, +n: U32, f: St.Fine(l, q, cs, p, o)) -> Re.Node.of(Re.seen(l), Re.users(l, n), St.Mid.h(q), n):
@@ -489,14 +487,14 @@ def alone.is(+l: L.Link, +n: U32, h: K.P2(Un.So(Bool.not(L.Link.holds(l, L.Who.o
     case Tuple{a, Tuple{b, c}}:
       W.Three{a, b, c}
 
-def settle.if(b: Bool, +l: L.Link, +n: U32, +y: L.Shape, +q: St.Mid, +cs: L.Us(), -p: Nat, -o: Nat, +hy: {I.shape(l, n) == Some{y} : Maybe<&2, L.Shape>}, hu: {L.Shape.users(y) == 0n : Nat},
+def settle.if(b: Bool, +l: L.Link, +n: U32, +y: L.Shape, +q: St.Mid, +cs: L.Us(), -p: Nat, -o: Nat, +hy: {I.shape(l, n) == Some{y} : Maybe<&2, L.Shape>}, +hu: {L.Shape.users(y) == 0n : Nat},
   e: {(L.Link.holds(l, L.Who.one{}, n) || L.Link.holds(l, L.Who.two{}, n)) || L.Link.holds(l, L.Who.out{}, n) == b : Bool}, +f: St.Fine(l, q, cs, p, o)) -> Kept(l, L.Link.settle.if(b, l, n), q, cs, p, o):
   match b:
     case True{}:
       kept.self(l, q, cs, p, o, f)
     case False{}:
       %Equal.sym(Maybe<&2, L.Shape>, I.shape(l, n), Some{y}, hy) : Kept(l, L.Link.bury(_, l, n), q, cs, p, o)
-      buried(l, n, y, q, cs, p, o, hy, Rl.free(l, St.Mid.h(q), n, zero.of(l, q, cs, p, o, n, y, hy, hu, f)),
+      buried(l, n, y, q, cs, p, o, hy, hu, Rl.free(l, St.Mid.h(q), n, zero.of(l, q, cs, p, o, n, y, hy, hu, f)),
         alone.is(l, n, alone.of(L.Link.holds(l, L.Who.one{}, n), L.Link.holds(l, L.Who.two{}, n), L.Link.holds(l, L.Who.out{}, n), e)), f)
 
 # a node with no users is buried when nobody holds it

@@ -169,10 +169,11 @@ def spare.add(~V: Data, ns: L.Us(), +a: U32, +n: U32, +d: L.Dict(V), +x: V, h: S
         Tuple{kr, spare.add(~V, rest, a, n, d, x, sr, nr)}}}
 
 # LAW: after it was taken, the supply is right for the numbers with the new one
-def take(~V: Data, s: L.Supply, +d: L.Dict(V), +x: V, h: Free(~V, s, d), ne: Fa(U32.is_eq(L.Supply.next(s), 4294967295))) ->
+def take(~V: Data, s: L.Supply, +d: L.Dict(V), +x: V, h: Free(~V, s, d), +ne: Fa(U32.is_eq(L.Supply.next(s), 4294967295))) ->
   Free(~V, L.Supply.take(s), Tr.Tree.add(~V, d, L.Supply.next(s), x)):
   match s h:
     case L.Supply{+top, Nil{}} Tuple{+b, _}:
+      %Equal.sym(Bool, U32.is_eq(top, 4294967295), False{}, ne) : Free(~V, L.Supply{Bool.pick(U32, _, top, U32.inc(top)), Nil{}}, Tr.Tree.add(~V, d, top, x))
       +lt = {(%Oi.u32.inc_eq(top) : Tr2(U32.is_lt(top, _)); Oi.u32.lt_inc(top, lt.max(top, ne))) : Tr2(U32.is_lt(top, U32.inc(top)))}
       Tuple{below.add(~V, top, U32.inc(top), top, d, x, b, Or.lt.le(top, U32.inc(top), lt), lt), Unit{}}
     case L.Supply{+top, Con{+n, +rest}} Tuple{+b, Tuple{+lt, Tuple{no, Tuple{ap, sp}}}}:
@@ -287,3 +288,20 @@ def real(+s: L.Supply, +d: L.Dict(U32), +x: U32, +h: Free(~U32, s, d), +no: Fa(L
 def real.give(+s: L.Supply, +d: L.Dict(U32), +n: U32, +x: U32, +h: Free(~U32, s, d), +yes: Tr2(L.Dict.has(~U32, d, n))) ->
   K.P2(Free(~U32, L.Supply.give(s, n), Tr.Tree.del(~U32, d, n)), Free(~U32, s, Tr.Tree.add(~U32, d, n, x))):
   Tuple{give(~U32, s, n, d, h, yes), put(~U32, s, n, d, x, h, yes)}
+
+# A full supply stays full
+# ------------------------
+
+def full.top(b: Bool, +top: U32, e: {U32.is_eq(top, 4294967295) == b : Bool}, h: Fa(U32.is_eq(Bool.pick(U32, b, top, U32.inc(top)), 4294967295))) -> Fa(U32.is_eq(top, 4294967295)):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      e
+
+def full.take(s: L.Supply, h: Fa(L.Supply.is_full(L.Supply.take(s)))) -> Fa(L.Supply.is_full(s)):
+  match s:
+    case L.Supply{+top, Nil{}}:
+      full.top(U32.is_eq(top, 4294967295), top, {==}, h)
+    case L.Supply{+top, Con{_, _}}:
+      h

@@ -125,9 +125,9 @@ def Node.is(x: Maybe<&2, L.Shape>, -size: Maybe<&2, Nat>, -uses: Nat) -> Data:
     case Some{+y}:
       K.P2({L.Shape.users(y) == uses : Nat}, {size == Some{Shape.size(y)} : Maybe<&2, Nat>})
     case None{}:
-      Unit
+      {uses == 0n : Nat}
 
-# the bytes of a node are there. Its count is what uses it
+# the bytes of a node are there. Its count is what uses it, and nothing uses a number that is no node
 def Node.at(-l: L.Link, -h: I.Ranks(), +n: U32) -> Data:
   K.P2(Node.is(I.shape(l, n), Tr.Tree.get(~Nat, h, n), I.uses(l, n)), {I.body.uses(l, n) == I.one_if(L.Dict.has(~Nat, h, n)) : Nat})
 

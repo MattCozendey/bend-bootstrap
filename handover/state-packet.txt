@@ -36,11 +36,17 @@ The scripts are files now: handover/scripts (WORKTREE = root of the repo, SCRATC
  The last judged whole book: commit 2e58162e, our solver finds 97678 of 97678 defs. src/main.bend imports ended, wake, ends, dies and sees.
 
 5. DONE SINCE THEN, AND NEXT
- L5, L6, Link.died and L1 (the row of a role) are proven. The files of L1, in their order (src/Targets/Pair/proofs/link):
+ L5, L6, Link.died, L1 (the row of a role) and L2 (the message to the outside) are proven. The last judged whole book: commit 07fd40a, our solver finds 112222 of 112222 defs. src/main.bend imports all of it.
+ The files of L1, in their order (src/Targets/Pair/proofs/link):
    blocks (bytes of a body say its item), cut, cuts, cut_go (Link.cut is right for a talk), tokens (a claim is used once), talks, talk_steps, talk_over, talk_says, talk_rows, talk_begin (what a step does to the four tables of a talk),
-   hears (a row that is heard, without the end), waits (which command ends a wait), rows (what stays: Keeps), row_start, line (Ok: the record of a row in the making), row_shut, row_cut, row_answer, row_cancel, row_submit (one command each),
-   needs, still, fresh (three facts that each step of the link keeps), row_line (Line.go and Line.queue), row_end (Link.line), row_go (evict, start; the last law is `launch`).
- Next: L2 (the message to the outside, the same with notes and entries), L3 (Link.told), L4 (Link.says), L7, L9, P5, Partner. See plan-proof.txt.
+   hears, waits, rows (what stays: Keeps), row_start, line, row_shut, row_cut, row_answer, row_cancel, row_submit, needs, still, fresh, row_line, row_end (Link.line), row_go (evict, start; the last law is `launch`).
+ The files of L2, in their order: entries (what the law reads), notes (the notes from left to right), starts, out_shut, outside, message_make, message_note, message_cut, message_start, message_submit, message_answer, message_cancel,
+   out_over, message_line, message_end, to_look, near (Link.near), out_waits, stuck (is.waiting), rest_word (Link.rest), roles (what another role sees), left (what no step of a row changes), words (the words of the user),
+   out_law (the last law is `message`: Link.out_of says a right message). Files with a .tpl in handover/scripts/gen are written by tpl.py out of it; mkmsgline.py, mkleft.py and l5.py write the others.
+ A FAULT IN link.bend, REPAIRED: Supply.take of the last number gave top = 0 (U32.inc goes round), so is_full at the end of the step was False. One message can offer that many calls: tickets are U32, and two roles have 2^32 each. Then the number 0 is given twice,
+   and with a call in the hands of the outside the ticket 0 is offered twice (Told.fork refuses it). Now a full supply stays full, and the step ends with out_of_memory (supply.bend: full.take).
+ whole.bend: Node.is says for a number that is no node that nothing uses it (the list loose, too). L3 needs that for a new node.
+ Next: L3 (Link.told), L4 (Link.says), L7, L9, P5, Partner. See plan-proof.txt.
  Not proven yet: the size of a row (for P5), and that something is always done when it can be.
 
 6. LEARNED
