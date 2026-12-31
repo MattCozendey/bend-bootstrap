@@ -987,7 +987,7 @@ def road.act(k: Nat, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U32, +e: U32, +
 # -----------
 
 def Done(+k: Nat, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +o: B.Says, +xs: Md.Bytes(), +cs: Mm.Buffers, +x: Maybe<&2, Nat>, +most: U32) -> Type:
-  B.Host.fits(n, o, dr, B.Host.said(cs)) & Answer(k, dr, g, s, r, e, w, Host.does(n, cs, o, xs, x, most))
+  B.Host.fits(n, o, dr, g, s, B.Host.said(cs)) & Answer(k, dr, g, s, r, e, w, Host.does(n, cs, o, xs, x, most))
 
 # the question is not for pages
 def open.calm(+two: Nat, +v: Mm.Buffers, +q: U32, +n: {U32.is_eq(q, 4) == False{} : Bool}, s: B.Short.is(two, v, False{}), h: B.Asks.open(two, v, q)) -> Calm(two, v):
@@ -1096,8 +1096,8 @@ def asks.none(o: B.Says, +k: Nat, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U3
       never(Done(1n+k, dr, g, s, r, e, w, 6n, B.Says.gives{Fs.Turn.more{}}, xs, cs, x, most), no)
     case B.Says.wants{} no:
       never(Done(1n+k, dr, g, s, r, e, w, 6n, B.Says.wants{}, xs, cs, x, most), no)
-    case B.Says.has{} no:
-      never(Done(1n+k, dr, g, s, r, e, w, 6n, B.Says.has{}, xs, cs, x, most), no)
+    case B.Says.has{} f:
+      (f, Unit{})
 
 def go(n: Nat, +k: Nat, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, +x: Maybe<&2, Nat>, +most: U32, +hm: S.Yes(U32.is_lt(most, 65536)), +em: {B.Driver.most(dr) == most : U32}, +gv: B.Driver.gives(dr, x), +q: U32, +eq: {U32.to_nat(q) == 1n+n : Nat}, +h: Side(g, r, e, w, z, v, cs),
   mem: B.Memory(v), c: B.Count.zero(v), short: B.Short.is(N.Prog.two(g), v, False{}), op: B.Asks.open(N.Prog.two(g), v, q), five: S.Control.is(v, 5, 0), t: B.Road.at(Later(k, dr, g, s), dr, g, s, xs, z, v, 1n+n, o)) -> Done(1n+k, dr, g, s, r, e, w, 1n+n, o, xs, cs, x, most):
@@ -1407,13 +1407,13 @@ def keeps.of(h: B.Served.to, +k: Nat, +dr: B.Driver, +g: N.Prog, +q: Ss.Fix, +s:
       no
 
 def keeps(+k: Nat, +dr: B.Driver, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +x: Maybe<&2, Nat>, +most: U32, +n: Nat, d: Done(k, dr, g, s, r, e, w, B.Status(bs), o, xs, Mm.Buffers.settle(bs), x, most)) ->
-  B.Host.fits(B.Status(bs), o, dr, B.Host.said(bs)) & B.Host.keeps(B.Host.does(B.Status(bs), bs, o, xs, x, most, n), k, dr, N.Turn{g, q, s, r, e, w}):
+  B.Host.fits(B.Status(bs), o, dr, g, s, B.Host.said(bs)) & B.Host.keeps(B.Host.does(B.Status(bs), bs, o, xs, x, most, n), k, dr, N.Turn{g, q, s, r, e, w}):
   (f, a) = d
-  ((%said.plain(bs) : B.Host.fits(B.Status(bs), o, dr, _); f), (%does.again(B.Status(bs), bs, o, xs, x, most, n) : B.Host.keeps(_, k, dr, N.Turn{g, q, s, r, e, w});
+  ((%said.plain(bs) : B.Host.fits(B.Status(bs), o, dr, g, s, _); f), (%does.again(B.Status(bs), bs, o, xs, x, most, n) : B.Host.keeps(_, k, dr, N.Turn{g, q, s, r, e, w});
     keeps.of(Host.does(B.Status(bs), bs, o, xs, x, most), k, dr, g, q, s, r, e, w, n, (%does.plain(B.Status(bs), bs, o, xs, x, most) : Answer(k, dr, g, s, r, e, w, _); a))))
 
 def host.of(t: N.Turn, +k: Nat, +dr: B.Driver, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +x: Maybe<&2, Nat>, +n: Nat, +hm: S.Yes(U32.is_lt(B.Driver.most(dr), 65536)), +gv: B.Driver.gives(dr, x), h: B.Boots(False{}, k, dr, o, t, xs, bs)) ->
-  B.Host.fits(B.Status(bs), o, dr, B.Host.said(bs)) & B.Host.keeps(B.Host.does(B.Status(bs), bs, o, xs, x, B.Driver.most(dr), n), k, dr, t):
+  B.Host.told(t, B.Status(bs), o, dr, B.Host.said(bs)) & B.Host.keeps(B.Host.does(B.Status(bs), bs, o, xs, x, B.Driver.most(dr), n), k, dr, t):
   match t h:
     case N.Turn{+g, +q, +s, +r, +e, +w} b:
       keeps(k, dr, g, q, s, r, e, w, o, xs, bs, x, B.Driver.most(dr), n, (%status.plain(bs) : Done(k, dr, g, s, r, e, w, _, o, xs, Mm.Buffers.settle(bs), x, B.Driver.most(dr)); settled(k, dr, g, s, r, e, w, o, xs, Mm.Buffers.settle(bs), x, B.Driver.most(dr), hm, {==}, gv, boots.of(k, o, dr, g, q, s, r, e, w, xs, bs, b))))

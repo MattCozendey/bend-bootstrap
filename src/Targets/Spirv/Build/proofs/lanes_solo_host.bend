@@ -64,7 +64,7 @@ def Keeps(h: B.Served.to, +k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U3
 # AN ANSWER KEEPS THE STATE, and what the host gets is what the turn gives. As B.Host.law
 def Host.law() -> Type:
   @+k: Nat -> @+d: B.Driver -> @+o: B.Says -> @+g: N.Prog -> @+s: Fl.Step -> @+r: U32 -> @+w: Nat -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> @+x: Maybe<&2, Nat> -> @+n: Nat -> S.Yes(U32.is_lt(B.Driver.most(d), 65536)) -> B.Driver.gives(d, x) ->
-    Asks(k, d, o, g, s, r, w, xs, bs) -> B.Host.fits(B.Status(bs), o, d, B.Host.said(bs)) & Keeps(B.Host.does(B.Status(bs), bs, o, xs, x, B.Driver.most(d), n), k, d, g, s, r, w)
+    Asks(k, d, o, g, s, r, w, xs, bs) -> B.Host.fits(B.Status(bs), o, d, g, s, B.Host.said(bs)) & Keeps(B.Host.does(B.Status(bs), bs, o, xs, x, B.Driver.most(d), n), k, d, g, s, r, w)
 
 # The Way goes on
 # ---------------
@@ -139,7 +139,7 @@ def Fed(+k: Nat, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U32, +e: U32, +w: N
   Answer(k, dr, g, s, r, e, w, Bh.Host.on(m, o, xs))
 
 def Done(+k: Nat, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +o: B.Says, +xs: Md.Bytes(), +cs: Mm.Buffers, +x: Maybe<&2, Nat>, +most: U32) -> Type:
-  B.Host.fits(n, o, dr, B.Host.said(cs)) & Answer(k, dr, g, s, r, e, w, Bh.Host.does(n, cs, o, xs, x, most))
+  B.Host.fits(n, o, dr, g, s, B.Host.said(cs)) & Answer(k, dr, g, s, r, e, w, Bh.Host.does(n, cs, o, xs, x, most))
 
 def ready.of(+k: Nat, +o: B.Says, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, +keep: Bool, st: S.Control.is(v, 0, 0), told: Mute(N.Prog.two(g), v), kept: B.Kept(keep, v), m: B.Memory(v), c: B.Count.zero(v),
   h: Bh.Side(g, r, e, w, z, v, cs), road: So.Way(k, dr, g, s, keep, o, xs, z, v)) -> Body(k, o, dr, g, s, r, e, w, xs, cs):
@@ -281,8 +281,8 @@ def asks.none(o: B.Says, +k: Nat, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U3
       Bh.never(Done(1n+k, dr, g, s, r, e, w, 6n, B.Says.gives{Fs.Turn.more{}}, xs, cs, x, most), no)
     case B.Says.wants{} no:
       Bh.never(Done(1n+k, dr, g, s, r, e, w, 6n, B.Says.wants{}, xs, cs, x, most), no)
-    case B.Says.has{} no:
-      Bh.never(Done(1n+k, dr, g, s, r, e, w, 6n, B.Says.has{}, xs, cs, x, most), no)
+    case B.Says.has{} f:
+      (f, Unit{})
 
 def go(n: Nat, +k: Nat, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, +x: Maybe<&2, Nat>, +most: U32, +hm: S.Yes(U32.is_lt(most, 65536)), +em: {B.Driver.most(dr) == most : U32}, +gv: B.Driver.gives(dr, x), +h: Bh.Side(g, r, e, w, z, v, cs),
   mem: B.Memory(v), c: B.Count.zero(v), calm: Mute(N.Prog.two(g), v), five: S.Control.is(v, 5, 0), t: So.Way.at(So.Goes(k, dr, g, s), Bh.Later(k, dr, g, s), dr, g, s, xs, z, v, 1n+n, o)) -> Done(1n+k, dr, g, s, r, e, w, 1n+n, o, xs, cs, x, most):
@@ -354,9 +354,9 @@ def keeps.of(h: B.Served.to, +k: Nat, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r
       no
 
 def keeps(+k: Nat, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U32, +w: Nat, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +x: Maybe<&2, Nat>, +most: U32, +n: Nat, d: Done(k, dr, g, s, r, 0, w, B.Status(bs), o, xs, Mm.Buffers.settle(bs), x, most)) ->
-  B.Host.fits(B.Status(bs), o, dr, B.Host.said(bs)) & Keeps(B.Host.does(B.Status(bs), bs, o, xs, x, most, n), k, dr, g, s, r, w):
+  B.Host.fits(B.Status(bs), o, dr, g, s, B.Host.said(bs)) & Keeps(B.Host.does(B.Status(bs), bs, o, xs, x, most, n), k, dr, g, s, r, w):
   (f, a) = d
-  ((%Bh.said.plain(bs) : B.Host.fits(B.Status(bs), o, dr, _); f), (%Bh.does.again(B.Status(bs), bs, o, xs, x, most, n) : Keeps(_, k, dr, g, s, r, w);
+  ((%Bh.said.plain(bs) : B.Host.fits(B.Status(bs), o, dr, g, s, _); f), (%Bh.does.again(B.Status(bs), bs, o, xs, x, most, n) : Keeps(_, k, dr, g, s, r, w);
     keeps.of(Bh.Host.does(B.Status(bs), bs, o, xs, x, most), k, dr, g, s, r, w, n, (%Bh.does.plain(B.Status(bs), bs, o, xs, x, most) : Answer(k, dr, g, s, r, 0, w, _); a))))
 
 def by.now(+k: Nat, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, +x: Maybe<&2, Nat>, +most: U32, +hm: S.Yes(U32.is_lt(most, 65536)), +em: {B.Driver.most(dr) == most : U32}, +gv: B.Driver.gives(dr, x), +h: Bh.Side(g, r, e, w, z, v, cs), mem: B.Memory(v), c: B.Count.zero(v),

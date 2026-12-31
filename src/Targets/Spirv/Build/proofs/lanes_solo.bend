@@ -69,6 +69,8 @@ def Way.at(-P: B.Later(), -R: B.Later(), +d: B.Driver, +g: N.Prog, +s: Fl.Step, 
       {B.Driver.free(d) == False{} : Bool}
     case 6n B.Says.gives{Fs.Turn.none{}}:
       Unit
+    case 6n B.Says.has{}:
+      B.Stuck(g, s)
     case _ _:
       Empty
 
@@ -110,6 +112,8 @@ def Early.at(-P: B.Later(), +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes
       {B.Driver.free(d) == False{} : Bool}
     case 6n B.Says.gives{Fs.Turn.none{}}:
       Unit
+    case 6n B.Says.has{}:
+      B.Stuck(g, s)
     case _ _:
       Empty
 

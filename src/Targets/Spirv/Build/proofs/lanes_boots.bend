@@ -236,6 +236,11 @@ def Saying(+u: Mm.Buffers, +x: List<&2, Word(8n)>) -> Data:
 def Status(+u: Mm.Buffers) -> Nat:
   U32.to_nat(Sv.Spirv.control(u, 0))
 
+# The turn that starts at s, with the answer of the host in it, gets stuck: Flow has no rule for it, and no result. A turn may end with a value that is no function, like Do{[], 0}, and ask for an input. When the program has got it, it says that it
+# has no result (6). A program whose types are right never does so (found by rolecall)
+def Stuck(+g: N.Prog, +s: Fl.Step) -> Data:
+  Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Fl.Step.stuck{} : Fl.Step})
+
 # q: the status. It fits what the turn gives. The run may end for want of memory (5), but not with a free driver
 def Road.at(-P: Later(), +d: Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: Says) -> Type:
   match q o:
@@ -255,6 +260,8 @@ def Road.at(-P: Later(), +d: Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +
       {Driver.free(d) == False{} : Bool}
     case 6n Says.gives{Fs.Turn.none{}}:
       Unit
+    case 6n Says.has{}:
+      Stuck(g, s)
     case _ _:
       Empty
 
@@ -410,7 +417,7 @@ def Host.said(+bs: Mm.Buffers) -> Maybe<&2, List<&2, Word(8n)>>:
 
 # What the host gets with the status q is what the turn gives. y: the bytes that it reads. It asks for the input only when the host has all that the turn before gave, and it does not have it yet. A run does not
 # end for want of memory with a free driver
-def Host.fits(q: Nat, o: Says, +d: Driver, +y: Maybe<&2, List<&2, Word(8n)>>) -> Data:
+def Host.fits(q: Nat, o: Says, +d: Driver, +g: N.Prog, +s: Fl.Step, +y: Maybe<&2, List<&2, Word(8n)>>) -> Data:
   match q o:
     case 0n _:
       Unit
@@ -426,13 +433,20 @@ def Host.fits(q: Nat, o: Says, +d: Driver, +y: Maybe<&2, List<&2, Word(8n)>>) ->
       {Driver.free(d) == False{} : Bool}
     case 6n Says.gives{Fs.Turn.none{}}:
       Unit
+    case 6n Says.has{}:
+      Stuck(g, s)
     case _ _:
       Empty
+
+def Host.told(t: N.Turn, +q: Nat, +o: Says, +d: Driver, +y: Maybe<&2, List<&2, Word(8n)>>) -> Data:
+  match t:
+    case N.Turn{+g, _, +s, _, _, _}:
+      Host.fits(q, o, d, g, s, y)
 
 # AN ANSWER KEEPS THE STATE, for each driver. The host allows fewer than 2^16 pages, as addresses have 32 bits
 def Host.law() -> Type:
   @+t: N.Turn -> @+k: Nat -> @+d: Driver -> @+o: Says -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> @+x: Maybe<&2, Nat> -> @+n: Nat -> S.Yes(U32.is_lt(Driver.most(d), 65536)) -> Driver.gives(d, x) ->
-    Boots(False{}, k, d, o, t, xs, bs) -> Host.fits(Status(bs), o, d, Host.said(bs)) & Host.keeps(Host.does(Status(bs), bs, o, xs, x, Driver.most(d), n), k, d, t)
+    Boots(False{}, k, d, o, t, xs, bs) -> Host.told(t, Status(bs), o, d, Host.said(bs)) & Host.keeps(Host.does(Status(bs), bs, o, xs, x, Driver.most(d), n), k, d, t)
 
 # where the next turn starts, when the turn y ended and the host has xs
 def Start.next(y: Fs.Turn, xs: Md.Bytes(), s: Fl.Step) -> Fl.Step:
