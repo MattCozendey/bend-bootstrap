@@ -67,7 +67,7 @@ def Slots(+y: Rt.Layout, +s: Ss.Slots, +m: Ws(), +u: Nat) -> Data:
 
 # the roots are not too many, and a words are asked for
 def Asks(+n: Nat, +a: Nat) -> Data:
-  Sp.And(Gc.Few(Lq(), n), Sp.Le(a, U32.to_nat(Sp.Ask.most())))
+  Sp.And(Gc.Few(Lq(), n), Sp.Le(a, U32.to_nat(Ft.Ask.wide())))
 
 # After it
 # --------
@@ -280,6 +280,6 @@ def out.pre(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y
 def out.run(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +ws: Ws(), +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +ds: Arrs(), +a: Nat, heap: Heap(y, r, g, new, old, k),
   +hold: Holds(s, m, r, new, old, ws, xs, z, vs), +arr: Arrays(m, g, xs, z, vs, ds), +sl: Slots(y, s, m, Sp.Tree.count(vs)), +asks: Asks(Sp.Tree.count(Ch.Roots(xs, z, vs)), a)) -> Out(y, s, k, fs, m, r, g, ws, xs, z, vs, ds, a):
   (+fine, (+fit, (+pg, (+ok, +much)))) = heap
-  +few = {L.fst(Gc.Few(Lq(), Sp.Tree.count(Ch.Roots(xs, z, vs))), Sp.Le(a, U32.to_nat(Sp.Ask.most())), asks) : Gc.Few(Lq(), Sp.Tree.count(Ch.Roots(xs, z, vs)))}
+  +few = {L.fst(Gc.Few(Lq(), Sp.Tree.count(Ch.Roots(xs, z, vs))), Sp.Le(a, U32.to_nat(Ft.Ask.wide())), asks) : Gc.Few(Lq(), Sp.Tree.count(Ch.Roots(xs, z, vs)))}
   out.pre(y, s, k, fs, core, m, r, g, new, old, ws, xs, z, vs, ds, a, fine, ok, much, hold, arr, sl, asks,
     Rs.reserve.run(2n+k, y, fine, Lq(), fs, core, Cm.Size(Sp.Tree.count(xs), Sp.Tree.count(vs)), (%size.eq(xs, z, vs) : Gc.Few(Lq(), _); few), m, r, g, new, old, pg, ok, Ti.enough.much(g, 2n+k, much.up(g, k, much)), Unit{}, fit, Unit{}))

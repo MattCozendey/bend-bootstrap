@@ -22,6 +22,7 @@ import ./gc_list.bend as Li
 import ./gc_down.bend as Dw
 import ./gc_done.bend as Dn
 import ./gc_low.bend as Lw
+import ./gc_went.bend as Gw
 import ./lane_slide.bend as Ls
 
 # Cells that stay
@@ -263,3 +264,23 @@ def slid.list(+xs: Sp.Tree, +zs: Sp.Tree, +x: Nat, +lo: Nat, +at: Nat, +top: Nat
   +mv = moves.of(n, n, x, at, top, tt, sum, m, at, m3, lo, slid.words(n, x, lo, at, top, m), slides.of(zs, x, lo, at, top, m, ns, rest, four, la, fit, fr, hz))
   +sim = {(fa, (fit, (fo, (places.down(ns, top, qs, rest, Nat.sub(at, x), Nat.sub(top, x), n, x, lo, at, top, m, m3, ex, sum, fit, K.le.refl(top), Kp.more.refl(qs), (fq, fr), mv), keeps)))) : Sm.Sim(at, top, top, f, m, m3, ns, rest, cs)}
   Sm.sim.at(xs, at, top, top, f, m, m3, ns, rest, cs, sim, Sp.At.list{at}, Sp.At.list{lo}, W.moves.take(n, Sp.Tree.count(xs), at, top, f, m, at, m3, lo, le, mv), hx)
+
+# and each pointer that the roots reach went where the marks say
+def slid.went(+xs: Sp.Tree, +zs: Sp.Tree, +x: Nat, +lo: Nat, +at: Nat, +top: Nat, +m: List<&2, Nt.Wd>, +ns: List<&2, Sp.Spot>, +rest: List<&2, Sp.Spot>, +four: Sp.Le(4n, lo), +ex: {Nat.add(x, lo) == at : Nat}, +fit: Sp.Spots.fit(ns, at, top), +fr: Sm.Spots.far(rest, lo, top, lo, top),
+  +hz: Sp.Holds.list(zs, m, ns, rest, at), +sum: {Nat.add(Sp.Tree.count(zs), at) == top : Nat}, +hx: Sp.Holds.list(xs, m, ns, rest, at), +le: Sp.Le(Sp.Tree.count(xs), Sp.Tree.count(zs))) ->
+  Gw.Went(xs, m, at, Slid(Sp.Tree.count(zs), x, lo, at, top, m), lo):
+  +n = Sp.Tree.count(zs)
+  +m3 = Slid(n, x, lo, at, top, m)
+  +qs = Lw.Shift.spots(x, ns)
+  +cs = Kp.app(qs, rest)
+  +f = Dw.Marks.mem(n, x, at)
+  +la = {(%ex : Sp.Le(lo, _); L.le.up(x, lo)) : Sp.Le(lo, at)}
+  +fa = K.le.trans(4n, lo, at, four, la)
+  +tt = Wr.fit.le(ns, at, top, fit)
+  +fo = off.up(rest, lo, at, top, la, Sm.off.far(rest, lo, top, lo, top, fr))
+  +xl = {(%ex : Sp.Le(x, _); K.le.add(x, lo)) : Sp.Le(x, at)}
+  +fq = Lw.fit.shift(ns, x, at, top, xl, K.le.trans(x, at, top, xl, tt), fit)
+  +keeps = Dn.keeps.wide(qs, rest, m, m3, slid.keeps(n, x, lo, at, top, m, rest, four, la, sum, fr))
+  +mv = moves.of(n, n, x, at, top, tt, sum, m, at, m3, lo, slid.words(n, x, lo, at, top, m), slides.of(zs, x, lo, at, top, m, ns, rest, four, la, fit, fr, hz))
+  +sim = {(fa, (fit, (fo, (places.down(ns, top, qs, rest, Nat.sub(at, x), Nat.sub(top, x), n, x, lo, at, top, m, m3, ex, sum, fit, K.le.refl(top), Kp.more.refl(qs), (fq, fr), mv), keeps)))) : Sm.Sim(at, top, top, f, m, m3, ns, rest, cs)}
+  Gw.sim(xs, at, top, top, f, m, m3, ns, rest, cs, sim, at, lo, W.moves.take(n, Sp.Tree.count(xs), at, top, f, m, at, m3, lo, le, mv), hx)

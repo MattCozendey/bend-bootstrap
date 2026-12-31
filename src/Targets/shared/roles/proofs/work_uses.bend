@@ -89,7 +89,7 @@ def runs.of(+x: Ss.Fix, +gs: List<&2, Nt.Fun>, +b: Nat, +s: Sl.Slots, +cs: List<
 
 # LEMMA: when the function of a call that runs asks for room
 def runs(+y: Rt.Layout, r: Sa.Role, +asks: Wr.Role.asks(y, r), +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +u: Pa.Offer, +i: Nat, +c: Ss.Call, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +o: Ss.Go, +ws: Ws(), +h: Ss.Here, at0: Sa.Work.runs(r, t, us, k, u, i, c, ds, vs, qs, o, ws, h), +few: Gc.Lt(Gc.Tree.count(Ss.Call.trees(c)), Wo.Words.most()),
-  +a: Nat, +la: Gc.Le(Nat.add(42n, a), U32.to_nat(Gc.Ask.most())), +n: Nat) -> Ends(r, n, Asked(r, Ss.Call.fn(c), Ss.Call.trees(c), ws, a, h, n), Runs(r, t, us, k, u, i, c, ds, vs, qs, a, n, Asked(r, Ss.Call.fn(c), Ss.Call.trees(c), ws, a, h, n)), Closes(r, t, us, [Th.Call{k, u}], Sa.Stop.at{c}, ds, vs, qs, n, Asked(r, Ss.Call.fn(c), Ss.Call.trees(c), ws, a, h, n))):
+  +a: Nat, +la: Gc.Le(a, U32.to_nat(Gc.Ask.most())), +n: Nat) -> Ends(r, n, Asked(r, Ss.Call.fn(c), Ss.Call.trees(c), ws, a, h, n), Runs(r, t, us, k, u, i, c, ds, vs, qs, a, n, Asked(r, Ss.Call.fn(c), Ss.Call.trees(c), ws, a, h, n)), Closes(r, t, us, [Th.Call{k, u}], Sa.Stop.at{c}, ds, vs, qs, n, Asked(r, Ss.Call.fn(c), Ss.Call.trees(c), ws, a, h, n))):
   match r asks at0:
     case Sa.Role{+x, +gs, +b, +s, +cs, +q} +asks Tuple{+keeps, Tuple{Tuple{+jobs, +df}, Tuple{+nx, Tuple{Tuple{_, Tuple{+tight, Tuple{+all, +good}}}, Tuple{Tuple{+cnt, Tuple{+turns, +base}}, +talk}}}}}:
       +zs = Ss.Call.trees(c)
@@ -132,7 +132,7 @@ def word.call(+m: Nat, +f: Nt.Fn, +c: Nt.Ins, +z: Nt.State, +fs: List<&2, Nt.Fun
 
 # LEMMA: when Fun.next asks for room
 def idle(+y: Rt.Layout, r: Sa.Role, +asks: Wr.Role.asks(y, r), +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +h: Ss.Here, at0: St.Work.idle(r, t, us, ds, vs, qs, h),
-  +a: Nat, +la: Gc.Le(Nat.add(42n, a), U32.to_nat(Gc.Ask.most())), +n: Nat) -> Ends(r, n, Asked(r, Nt.Fn.rt{Wo.Code.next(Wr.Role.first(r))}, Gc.Tree.nil{}, Nil{}, a, h, n), Idles(r, t, us, ds, vs, qs, a, n, Asked(r, Nt.Fn.rt{Wo.Code.next(Wr.Role.first(r))}, Gc.Tree.nil{}, Nil{}, a, h, n)), Closes(r, t, us, Nil{}, Sa.Stop.next{}, ds, vs, qs, n, Asked(r, Nt.Fn.rt{Wo.Code.next(Wr.Role.first(r))}, Gc.Tree.nil{}, Nil{}, a, h, n))):
+  +a: Nat, +la: Gc.Le(a, U32.to_nat(Gc.Ask.most())), +n: Nat) -> Ends(r, n, Asked(r, Nt.Fn.rt{Wo.Code.next(Wr.Role.first(r))}, Gc.Tree.nil{}, Nil{}, a, h, n), Idles(r, t, us, ds, vs, qs, a, n, Asked(r, Nt.Fn.rt{Wo.Code.next(Wr.Role.first(r))}, Gc.Tree.nil{}, Nil{}, a, h, n)), Closes(r, t, us, Nil{}, Sa.Stop.next{}, ds, vs, qs, n, Asked(r, Nt.Fn.rt{Wo.Code.next(Wr.Role.first(r))}, Gc.Tree.nil{}, Nil{}, a, h, n))):
   match r asks at0:
     case Sa.Role{+x, +gs, +b, +s, +cs, +q} +asks Tuple{+keeps, Tuple{+df, Tuple{+nx, Tuple{+tight, Tuple{Tuple{+cnt, +turns}, +talk}}}}}:
       idles.of(x, gs, b, s, cs, q, t, us, ds, vs, qs, df, talk, a, n, Asked(Sa.Role{x, gs, b, s, cs, q}, Nt.Fn.rt{Wo.Code.next(b)}, Gc.Tree.nil{}, Nil{}, a, h, n),
@@ -158,7 +158,7 @@ def refuses.of(+x: Ss.Fix, +gs: List<&2, Nt.Fun>, +b: Nat, +s: Sl.Slots, +cs: Li
 
 # LEMMA: when Fun.reply asks for room for a call that has no value
 def refuses(+y: Rt.Layout, r: Sa.Role, +asks: Wr.Role.asks(y, r), +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +u: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +o: Ss.Go, +ws: Ws(), +h: Ss.Here, at0: Sa.Work.refuses(r, t, us, k, u, ds, vs, qs, o, ws, h),
-  +a: Nat, +la: Gc.Le(Nat.add(42n, a), U32.to_nat(Gc.Ask.most())), +n: Nat) -> Ends(r, n, Asked(r, Cu.Hook.fn(), Sa.Refused.trees(), ws, a, h, n), Refuses(r, t, us, k, u, ds, vs, qs, a, n, Asked(r, Cu.Hook.fn(), Sa.Refused.trees(), ws, a, h, n)), Closes(r, t, us, [Th.Call{k, u}], Sa.Stop.refused{}, ds, vs, qs, n, Asked(r, Cu.Hook.fn(), Sa.Refused.trees(), ws, a, h, n))):
+  +a: Nat, +la: Gc.Le(a, U32.to_nat(Gc.Ask.most())), +n: Nat) -> Ends(r, n, Asked(r, Cu.Hook.fn(), Sa.Refused.trees(), ws, a, h, n), Refuses(r, t, us, k, u, ds, vs, qs, a, n, Asked(r, Cu.Hook.fn(), Sa.Refused.trees(), ws, a, h, n)), Closes(r, t, us, [Th.Call{k, u}], Sa.Stop.refused{}, ds, vs, qs, n, Asked(r, Cu.Hook.fn(), Sa.Refused.trees(), ws, a, h, n))):
   match r asks at0:
     case Sa.Role{+x, +gs, +b, +s, +cs, +q} +asks Tuple{+keeps, Tuple{+df, Tuple{+nx, Tuple{Tuple{_, Tuple{+tight, +all}}, Tuple{Tuple{+cnt, Tuple{+turns, +base}}, +talk}}}}}:
       refuses.of(x, gs, b, s, cs, q, t, us, k, u, ds, vs, qs, df, talk, a, n, Asked(Sa.Role{x, gs, b, s, cs, q}, Cu.Hook.fn(), Sa.Refused.trees(), ws, a, h, n),

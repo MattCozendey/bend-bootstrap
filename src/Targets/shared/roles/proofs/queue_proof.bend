@@ -179,7 +179,7 @@ def Lw.helper.cancel(p, fine, t, run, qs, m, knows, k, u, cl, said, e, j, past, 
 def begun(qs: H.Nexts(), +b: Nat, +a: Nat, +end: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Ts.Spots(), +old: Ts.Spots(), +cs: List<&2, Cu.Cut>, +fs: R.Funs(), +got: Pr.Blocks(), +sent: Pr.Blocks(), +lent: List<&2, Pr.Spot>, +wait: Pr.Wait, +open: Pr.Table(Pr.Open), +work: Qf.Works(), +rest: List<&2, List<&2, Word(8n)>>, +asked: List<&2, List<&2, Word(8n)>>, +eo: {open == Nil{} : Pr.Table(Pr.Open)}, +m: T.Mem(), +l: Nat, +top: Nat, +z: Nt.Res, h: Qn.Went(qs, b, a, r, g, new, old, cs, fs, got, work, m, l, top, z)) -> Q.Begun(Q.Place{b, a, end, r, g, new, old, cs, fs}, Pr.Talk{got, sent, lent, wait, open, work, rest, asked}, Q.Nexts.turn(qs), m, l, z):
   match qs h:
     case Nil{} Tuple{+n, Tuple{+k, Tuple{+ss, Tuple{+xs, Tuple{e, Tuple{Tuple{le, _}, Tuple{tb, Tuple{hs, kp}}}}}}}}: (n, (k, (e, (le, ((ss, (xs, (tb, has.of(got, sent, lent, wait, open, work, rest, asked, cs, Nil{}, Nil{}, ss, n, eo, hs)))), kp)))))
-    case Con{H.Next{+t, Some{+o}}, +more} Tuple{+n, Tuple{+k, Tuple{+w, Tuple{+st, Tuple{+ss, Tuple{+xs, Tuple{e, Tuple{Tuple{le, _}, Tuple{hv, Tuple{tb, Tuple{hs, Tuple{et, kp}}}}}}}}}}}}:
+    case Con{H.Next{+t, Some{+o}}, +more} Tuple{+n, Tuple{+k, Tuple{+w, Tuple{+st, Tuple{+ss, Tuple{+xs, Tuple{e, Tuple{Tuple{le, _}, Tuple{hv, Tuple{Tuple{_, tb}, Tuple{hs, Tuple{et, kp}}}}}}}}}}}}:
       (n, (k, (w, (1n+st, (e, (le, (hv, (((ss, (xs, (tb, has.of(got, sent, lent, wait, open, work, rest, asked, cs, [H.Call{t, o}], more, ss, Qn.Busied(n), eo, hs)))), et), kp))))))))
     case Con{H.Next{_, None{}}, +more} h1: begun(more, b, a, end, r, g, new, old, cs, fs, got, sent, lent, wait, open, work, rest, asked, eo, m, l, top, z, h1)
 

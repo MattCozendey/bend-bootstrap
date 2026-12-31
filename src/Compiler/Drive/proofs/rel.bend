@@ -22,6 +22,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Face/impl.bend as Fc
 import ../impl.bend as Dr
+import ../../Naive/proofs/kit.bend as Nk
 import ./den.bend as D
 
 # Pairs
@@ -466,11 +467,30 @@ def Run.slack(r: Dr.Run) -> Nat:
     case _:
       0n
 
+def Step.is_stuck(s: Cd.Step) -> Bool:
+  match s:
+    case Cd.Step.stuck{}:
+      True{}
+    case _:
+      False{}
+
+# K made a call from some state on the frames gs, or on more
+def Made(-x: Cx, -gs: List<&2, Cd.Frame>) -> Data:
+  Sigma<&2, &2, Nat, m => Sigma<&2, &2, Cd.State, t => Sigma<&2, &2, List<&2, Cd.Frame>, top =>
+    P2({Cx.at(x, m) == Cd.Step.next{t} : Cd.Step}, {Nk.State.after(Cx.defs(x), t) == List.append(&2, Cd.Frame, top, gs) : List<&2, Cd.Frame>})>>>
+
+# when the step p of K on the frames gs is stuck, K made it from some state
+def Had(-x: Cx, -p: Cd.Step, -gs: List<&2, Cd.Frame>) -> Data:
+  Sigma<&2, &2, Bool, b => Data.if(b, {Step.is_stuck(p) == False{} : Bool}, Made(x, gs))>
+
 # what the state holds was held by K
 def Room(r: Dr.Run, -fs: List<&2, Dr.Fr>, ev: Maybe<&2, List<&2, Dr.Sym>>, -x: Cx, -p: D.Rho(), -n: Nat) -> Data:
   match r:
     case Dr.Run.code{_, _}:
       Kept(ev, fs, x, p, n)
+    case Dr.Run.app{d, f, y}:
+      Sigma<&2, &2, List<&2, Cd.Frame>, gs =>
+        P3({D.Frs.den(Cx.defs(x), p, fs, Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, Held(x, n, 0n, Nat.add(Run.words(Dr.Run.app{d, f, y}, Cx.defs(x), p), Sp.Frames.words(gs))), Had(x, Cx.at(x, n), gs))>
     case r0:
       Sigma<&2, &2, List<&2, Cd.Frame>, gs =>
         P2({D.Frs.den(Cx.defs(x), p, fs, Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, Held(x, n, Run.slack(r0), Nat.add(Run.words(r0, Cx.defs(x), p), Sp.Frames.words(gs))))>
@@ -744,11 +764,11 @@ def End.is(e: Dr.End, -x: Cx, -env: Fl.Val, -gs: List<&2, Cd.Frame>) -> Data:
     case Dr.End.eval{a}:
       Sigma<&2, &2, Cd.Val, v => P2(Atom.term(Cx.env(x), env, a, v), Goes(x, Cd.Step.eval(v, gs), 0n, Hands(v, gs)))>
     case Dr.End.app{d, f, a}:
-      Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => P3(Atom.term(Cx.env(x), env, f, u), Atom.term(Cx.env(x), env, a, v),
-        Goes(x, Cd.Step.app(Cx.defs(x), d, u, v, gs), 0n, Nat.add(Sp.Val.words(u, False{}), Hands(v, gs))))>>
+      Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => P4(Atom.term(Cx.env(x), env, f, u), Atom.term(Cx.env(x), env, a, v),
+        Goes(x, Cd.Step.app(Cx.defs(x), d, u, v, gs), 0n, Nat.add(Sp.Val.words(u, False{}), Hands(v, gs))), Had(x, Cd.Step.app(Cx.defs(x), d, u, v, gs), gs))>>
     case Dr.End.min{a, b}:
-      Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => P3(Atom.term(Cx.env(x), env, a, u), Atom.term(Cx.env(x), env, b, v),
-        Goes(x, Cd.Step.min(u, v, gs), 0n, Nat.add(Sp.Val.words(u, False{}), Hands(v, gs))))>>
+      Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => P4(Atom.term(Cx.env(x), env, a, u), Atom.term(Cx.env(x), env, b, v),
+        Goes(x, Cd.Step.min(u, v, gs), 0n, Nat.add(Sp.Val.words(u, False{}), Hands(v, gs))), Had(x, Cd.Step.min(u, v, gs), gs))>>
     case Dr.End.call{k, as}:
       Sigma<&2, &2, Fl.Val, vs => Sigma<&2, &2, Cd.Def, d =>
         P3({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, {Cd.Def.find(Cx.defs(x), k) == Some{d} : Maybe<&2, Cd.Def>}, Calls(Call.tpl(d, Cx.env(x), k), x, vs, gs))>>

@@ -43,7 +43,7 @@ def start(z: In.Zone, +m: List<&2, Nt.Wd>, +fine: In.Zone.fine(z), +ready: Ready
   match z fine ready:
     case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl, +km} _ Tuple{Tuple{f, ek}, Tuple{e, Tuple{h, r}}}:
       (Mk.cells.start(new, m, Nil{}), ((Hp.keeps.refl(m, Nil{}, old), (f, (%Equal.sym(List<&2, Nt.Wd>, km, m, ek) : Hp.Keeps(_, Nil{}, old, m, Nil{}, old); Hp.keeps.refl(m, Nil{}, old) : Hp.Keeps(km, Nil{}, old, m, Nil{}, old)))), (Unit{}, (So.soon.same(xs, lo, hi, m, m, m, at, {==}), (K.le.refl(base), (K.le.trans(Nat.add(Mk.Left(new, m), base), Nat.add(Mk.Size(new), base), ens, L.le.right(Mk.Left(new, m), Mk.Size(new), base, Mk.left.size(new, m)), r),
-        ({==}, (e, (e, (L.le.eq(Nat.add(Sp.Tree.count(xs), at), base, e), (h, (h, (h, (In.parts.refl(xs), In.parts.refl(xs)))))))))))))))
+        ({==}, (e, (e, (L.le.eq(Nat.add(Sp.Tree.count(xs), at), base, e), (h, (h, (h, (In.parts.refl(xs), (In.parts.refl(xs), (%Equal.sym(List<&2, Nt.Wd>, km, m, ek) : In.First(_, new, old, m, xs, at); (Hp.keeps.refl(m, new, old), {==})))))))))))))))))
 
 # the whole scan: with k steps it ends with the new heap, whose words are at most those
 # of the roots' trees
