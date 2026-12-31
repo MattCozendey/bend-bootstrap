@@ -1,0 +1,44 @@
+Track rolecall: what a helper gets when it reads a row of a block that is a CALL (a frame with holes, the word of an offer). Part of P5, that is Role.is_right for main and helper.
+
+WHERE THINGS ARE
+  src/Targets/Pair/role.bend         the rules of a role: Tell, Entry, Note, Last, Role.goes, Role.is_right (read this first, whole)
+  src/Targets/Pair/read.bend         the reader of a message (Tell.read)
+  src/Targets/shared/roles/          the executed code: main.bend (Fun.offer, Fun.levels, Fun.wait ..), worker.bend (Fun.finish, Fun.pack), message.bend (Me.Tell.put, Entry, Note, Last), block.bend, slots.bend
+  roles/proofs/                      done: message_fields, message_put, message_bytes, row_bytes, block_spec (the four laws of blocks are proven: block_write.., read_laws), slots_table, slots_run, slots_free,
+                                     commands_evict, commands_kids, valid_* (S1: both programs are valid)
+  The code of the roles stands still, except for one repair that comes soon on wip/roles: Slot.ticket(e) = 2 * least(num(e), slots()), so that a number with no slot lies past the last one.
+  The value slots() (Pair/tuning.bend) can change: no lemma may name 256, 512 or 1,024.
+
+LIST OF THE ROWS AND MESSAGES (sizes are guesses)
+  1 Fun.handle for values ............ the S1/S2 helper (wip/roles)
+  2 block.read for a row that is a call .. the YOURS: block.read for a row that is a call (holes on the stack, the word of an offer, Read.call of worker.bend) gives the function cell, or none. ~700 lines. It stands on read_*.bend
+  3 Names: Says.bytes is the row of fields that commands_*.bend read .. wip/roles
+  4 The row of main, 5 the row of a helper .. wip/roles
+  6 Messages: what main says (fork, wait, ask) and what a helper says (ready, none, go) is Tell.bytes of a Tell, on message_put and message_bytes. ~300 lines. session rolemsg
+  7 Fun.offer and Fun.levels of main, against Entries of block_spec. ~500 lines, session rolemsg
+  8 Fun.finish and Fun.pack of a helper, against Entries.read. ~500 lines, after 6, session rolemsg
+  The relation between the slots and Talk.got/open/work comes as Bend text from wip/roles. Until then take it as a parameter with a clear name.
+
+TOOLS
+  handover/tools/ask2.sh NAME   a small book of what one file reaches, about 1 minute. It is for the work; the whole book decides.
+TRICKS
+  A let of a type (+x = T(..)) breaks a check: write the type out. some.inj needs its first argument relevant: turn the equation. Proof files of laws first in the root.
+
+STATE OF 2026-12-31
+  A row that is a call: DONE. Law call.read in proofs/call_laws.bend, proven in call_read.bend. For a row that the law reads as the offer of f with the values vs, a helper gets none, or the function of
+  a cut of f with as many values, which holds vs (nothing at a hole). The proof of a value and of a call is one: read_*.bend, for a B.Item (Ctx.x). St.Ext has what only a call needs.
+    call_spec forms, call_part what Code.part gives, call_cell the heap, call_run the code, read_call the word of the offer, call_names the premise `named`. handover/try_call.bend: small rows to run.
+  Premises for the callers: `room` (n + hp == s, n + s <= most): Fun.handle, on wip/roles. `named`: call_names.bend, prog, with names.few from Names.are_few.
+  `named` has no open premise: Nm.Names.are_few also tests that the number of each frame has 32 bits (Fns.are_small), and Prog.main (main.bend) and Prog.worker (worker.bend) call it before they give the
+  role; without it they give None{}. call_names.built is the fact for a role that is built. Names.funcs and Names.law (names_spec.bend) are the names of the law.
+  The modules of main and helper for work, keep and share are the same bytes before and after this test (made on WASM with the trial wbook.bend of roles-worker, not run).
+  Whole book at 117e0b1e: the solver finds 110,975 of 110,975 defs. With call_names.bend, says_row.bend and the test: 111,107 of 111,107.
+  Whole book at 9f6c2315, with the queue laws, block.fits and the good values: 111,909 of 111,909.
+  NAMES (point 3 of the list): says_row.bend, says.row: Says.bytes of a row that lies in the memory (S.Room) is Says.row, the same with each count and each size as the field of a U32 (Rb.Name).
+  CALLS THAT WAIT: queue_spec.bend and queue_laws.bend: helper.submit, helper.cancel and helper.next, all three PROVEN (queue_proof.bend). queue_facts has the queue without the memory, queue_links the write of
+  only the state of a slot, queue_run, queue_submit, queue_cancel and queue_next the runs, queue_stays the words that stay. Premises for the callers: Q.Place.fine (the slots start at 40 or more, no cell in front
+  of their end, the functions linked), Q.Place.past for submit and cancel, Q.Place.room for next (else a collection comes first). helper.next does not say which words stay.
+  GOOD VALUES: B.Got.end (Pair/body.bend) gives an item only when its values are good (B.Item.is_good). So block.read, block.reads and call.read have no premise good. call_read.main: main gives none for a call.
+  For the side that writes: law block.fits (fits_laws, block_fits): a row was given, so no value in it has an Fl.Val.odd at the end of a list (Val.fits), nor a function, a thunk or an odd anywhere (Val.is_own). block_good.given: then S.Entries.item is Some.
+  The invariant of the writer (block_mean.Cell.is_plain) says now that no word has the tag 10, 11 or 14, and T.Res has the words of the row (T.Rowed).
+  FOUND on the way and repaired on wip/roles (b1e74c98): Read.call went wrong at each offer with a value, and took a wrong number of values.

@@ -93,6 +93,14 @@ def Submitted(+p: Place, +t: Pr.Talk, +run: List<&2, Th.Call>, +k: U32, +m: T.Me
 def Canceled(+p: Place, +t: Pr.Talk, +run: List<&2, Th.Call>, +m: T.Mem(), +e: Nat, +j: Nat, +r: Nt.Res) -> Data:
   Gc.Alt(Knew(p, t, run, m, e, j, r), Hp.Ex(T.Mem(), n => Hp.Ex(Th.Nexts(), qs => Gc.And({r == Nt.Res.ret{Nt.Wd.num{0n}, Nt.State.set(Place.state(p, n), Nt.Reg.next(), Nt.Wd.nil{})} : Nt.Res}, Gc.And(Knows(p, t, Nil{}, qs, n), Gc.And(Keeps(p, m, n), Stays(m, n, e, j)))))))
 
+# all words below the slots are in n as in m, but the number of the slots (31), Ticket.at() and First.at()
+def Rests(+m: T.Mem(), +n: T.Mem()) -> Data:
+  Gc.And({Hp.Mem.words(31n, n, 0n) == Hp.Mem.words(31n, m, 0n) : T.Mem()}, Gc.And({Hp.Mem.words(3n, n, Wk.Busy.at()) == Hp.Mem.words(3n, m, Wk.Busy.at()) : T.Mem()}, {Hp.Mem.words(3n, n, Wk.Last.at()) == Hp.Mem.words(3n, m, Wk.Last.at()) : T.Mem()}))
+
+# and so are the cells
+def Left(+m: T.Mem(), +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +n: T.Mem()) -> Data:
+  Gc.And(Ah.Keeps(m, new, old, n, new, old), Rests(m, n))
+
 # the first call that somebody still needs, and those after it
 type Turn is Data:
   Turn{t: U32, o: Pa.Offer, qs: Th.Nexts()}
@@ -114,11 +122,11 @@ def Begun(+p: Place, +t: Pr.Talk, u: Maybe<&2, Turn>, +m: T.Mem(), +q: Nat, +r: 
   match p u:
     case Place{+b, +a, +end, +rs, +g, +new, +old, +cs, +fs} None{}:
       Hp.Ex(T.Mem(), n => Hp.Ex(Nat, k => Gc.And({r == Gc.Fn.run(k, Nt.Fn.rt{Wk.Code.finish(b)}, [Nt.Wd.nil{}], Hp.State.of(n, rs, g), fs) : Nt.Res}, Gc.And(Gc.Le(q, k),
-        Gc.And(Knows(Place{b, a, end, rs, g, new, old, cs, fs}, t, Nil{}, Nil{}, n), Ah.Keeps(m, new, old, n, new, old))))))
+        Gc.And(Knows(Place{b, a, end, rs, g, new, old, cs, fs}, t, Nil{}, Nil{}, n), Left(m, new, old, n))))))
     case Place{+b, +a, +end, +rs, +g, +new, +old, +cs, +fs} Some{Turn{+tk, +o, +qs}}:
       +pl = {Place{b, a, end, rs, g, new, old, cs, fs} : Place}
       Hp.Ex(T.Mem(), n => Hp.Ex(Nat, k => Hp.Ex(Nt.Wd, w => Hp.Ex(Nat, st => Gc.And({r == Nt.Ins.run(k, Wk.Ins.start(Rt.L(3n), 5n), [S.Wd.u32(tk), Nt.Wd.num{Nu.Ticket(tk)}, Nt.Wd.num{st}, w, Nt.Wd.num{0n}], Hp.State.of(n, rs, g), fs) : Nt.Res}, Gc.And(Gc.Le(q, k),
-        Gc.And(Call.held(pl, o, n, w), Gc.And(Ready(pl, t, Th.Call{tk, o}, qs, n), Ah.Keeps(m, new, old, n, new, old)))))))))
+        Gc.And(Call.held(pl, o, n, w), Gc.And(Ready(pl, t, Th.Call{tk, o}, qs, n), Left(m, new, old, n)))))))))
 
 # steps for a put, a free and a trim, whatever the table has
 def Steps() -> Nat:

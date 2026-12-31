@@ -123,11 +123,23 @@ import ./Targets/shared/roles/proofs/cut_place.bend as RolesCutPlace
 import ./Targets/shared/roles/proofs/role_has.bend as RolesRoleHas
 import ./Targets/shared/roles/proofs/next_call.bend as RolesNextCall
 import ./Targets/shared/roles/proofs/source_call.bend as RolesSourceCall
+import ./Targets/shared/roles/proofs/role_round.bend as RolesRound
+import ./Targets/shared/roles/proofs/hook_source.bend as RolesHookSource
+import ./Targets/shared/roles/proofs/helper_answer.bend as RolesHelperAnswer
+import ./Targets/shared/roles/proofs/answer_law.bend as RolesAnswerLaw
+import ./Targets/shared/roles/proofs/queue_proof.bend as RolesQueueProof
+import ./Targets/shared/roles/proofs/free_flow.bend as RolesFreeFlow
+import ./Targets/shared/roles/proofs/work_role.bend as RolesWorkRole
+import ./Targets/shared/roles/proofs/work_step.bend as RolesWorkStep
+import ./Targets/shared/roles/proofs/work_found.bend as RolesWorkFound
+import ./Targets/shared/roles/proofs/work_place.bend as RolesWorkPlace
+import ./Targets/shared/roles/proofs/frames_over.bend as RolesFramesOver
 import ./Targets/shared/roles/proofs/commands_evict.bend as RolesCommandsEvict
 import ./Targets/shared/roles/proofs/commands_kids.bend as RolesCommandsKids
 import ./Targets/shared/roles/proofs/talk_held.bend as RolesTalkHeld
 import ./Targets/shared/roles/proofs/talk_slots.bend as RolesTalkSlots
-import ./Targets/shared/roles/proofs/queue_proof.bend as RolesQueueProof
+import ./Targets/shared/roles/proofs/queue_ends.bend as RolesQueueEnds
+import ./Targets/shared/roles/proofs/work_chain.bend as RolesWorkChain
 import ./Targets/shared/roles/proofs/commands_held.bend as RolesCommandsHeld
 import ./Targets/shared/roles/proofs/commands_state.bend as RolesCommandsState
 import ./Targets/shared/roles/proofs/commands_read.bend as RolesCommandsRead
@@ -180,6 +192,16 @@ import ./Targets/shared/roles/proofs/value_joined.bend as RolesValueJoined
 import ./Targets/shared/roles/proofs/value_main.bend as RolesValueMain
 import ./Targets/shared/roles/proofs/value_show.bend as RolesValueShow
 import ./Targets/shared/roles/proofs/closed.bend as RolesClosed
+import ./Targets/shared/roles/proofs/main_act.bend as RolesMainAct
+import ./Targets/shared/roles/proofs/main_answer.bend as RolesMainAnswer
+import ./Targets/shared/roles/proofs/main_joined.bend as RolesMainJoined
+import ./Targets/shared/roles/proofs/main_pays.bend as RolesMainPays
+import ./Targets/shared/roles/proofs/work_start.bend as RolesWorkStart
+import ./Targets/shared/roles/proofs/work_on.bend as RolesWorkOn
+import ./Targets/shared/roles/proofs/work_next.bend as RolesWorkNext
+import ./Targets/shared/roles/proofs/work_go.bend as RolesWorkGo
+import ./Targets/shared/roles/proofs/work_asks.bend as RolesWorkAsks
+import ./Targets/shared/roles/proofs/work_any.bend as RolesWorkAny
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
 import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
@@ -187,6 +209,7 @@ import ./Targets/shared/roles/proofs/turns_gives.bend as RolesTurnsGives
 import ./Targets/shared/roles/proofs/tree_one.bend as RolesTreeOne
 import ./Targets/shared/roles/proofs/word_one.bend as RolesWordOne
 import ./Targets/Wasm/proofs/role_try.bend as RoleWasmProof
+import ./Targets/shared/roles/proofs/work_row_law.bend as RolesWorkRowLaw
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof
@@ -207,6 +230,10 @@ import ./Targets/Pair/right.bend as PairRight
 import ./Targets/shared/roles/proofs/role_blocks.bend as RolesRoleBlocks
 import ./Targets/Pair/proofs/make_homes.bend as PairMakeHomes
 import ./Targets/shared/roles/proofs/row_gives.bend as RolesRowGives
+import ./Targets/shared/roles/proofs/built.bend as RolesBuilt
+import ./Targets/shared/roles/proofs/run_safe.bend as RolesRunSafe
+import ./Targets/shared/roles/proofs/cut_entry.bend as RolesCutEntry
+import ./Targets/shared/roles/proofs/hook_free.bend as RolesHookFree
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)

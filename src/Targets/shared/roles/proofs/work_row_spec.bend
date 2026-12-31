@@ -58,7 +58,7 @@ def Work.new(r: Sa.Role, t: Ro.Talk, +h: Ss.Here) -> Data:
     case Sa.Role{+x, _, _, +s, _, _} Ro.Talk{+got, _, _, _, +open, +work, _, _} Ss.Here{+m, +g, +e, +new, +old}:
       Gc.And(Gc.And({got == Nil{} : Ro.Blocks()}, Gc.And({open == Nil{} : Ro.Table(Ro.Open)}, {work == Nil{} : Ro.Table(Pa.Offer)})),
         Gc.And(Gc.And(Th.Table(Nil{}, Nil{}, m, new, old, Sl.Slots.states(s), Sl.Slots.most(s)), Gc.And({Nt.Mem.get(m, Wo.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, {Nt.Mem.get(m, Wo.First.at()) == Nt.Wd.num{0n} : Nt.Wd})),
-          Gc.And(Ss.Here.live(x, Ss.Here{m, g, e, new, old}), {Mk.Regs.next(g) == Nt.Wd.nil{} : Nt.Wd})))
+          Gc.And(Ss.Here.live(x, Ss.Here{m, g, e, new, old}), Gc.And({Mk.Regs.next(g) == Nt.Wd.nil{} : Nt.Wd}, Sa.Spans.at(Ss.Here{m, g, e, new, old})))))
 
 # WHAT A HELPER HAS WHEN ITS STEP STARTS
 def Work.steps(+r: Sa.Role, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +run: List<&2, Th.Call>, +c: Sa.Stop, +qs: Th.Nexts(), +h: Ss.Here) -> Data:
@@ -89,7 +89,7 @@ def Work.goes(r: Sa.Role, +u: Ro.Talk, +us: Ro.Table(Pa.Offer), +run: List<&2, T
   match r:
     case Sa.Role{+x, +gs, +b, +s, +cs, +q}:
       Gc.And(Gc.And(Sa.Work.talk(u), Gc.And(Work.slots(Sa.Role{x, gs, b, s, cs, q}, u, run, qs, k), Sa.Stop.fine(run, c, cs, Ss.Fix.bs(x), us))),
-        Gc.And(Gc.And(Sa.Low.at(k, Wo.Done.at(), 0n), Gc.And(Sa.Low.at(k, Wo.Turns.at(), 0n), Gc.And(Ms.Low.stays(h, k, Wo.Made.at()), Sa.Made.at(run, k)))), Gc.And(Ss.Here.tight(x, k), Gc.And(Next.nil(k), Ms.Bottom.at(k)))))
+        Gc.And(Gc.And(Sa.Low.at(k, Wo.Done.at(), 0n), Gc.And(Sa.Low.at(k, Wo.Turns.at(), 0n), Gc.And(Ms.Low.stays(h, k, Wo.Made.at()), Sa.Made.at(run, k)))), Gc.And(Ss.Here.tight(x, k), Gc.And(Next.nil(k), Sa.Floor.at(k)))))
 
 # a stop with a cell goes on
 def Resumes(r: Sa.Role, +c: Sa.Stop, k: Ss.Here, +f: Nat, +e: Nt.Res) -> Data:

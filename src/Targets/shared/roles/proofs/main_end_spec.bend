@@ -50,7 +50,7 @@ def Is.fun(+gs: Cl.Funs(), +u: Nat, +f: Nt.Fun) -> Data:
 
 # the functions gs of a main with the layout y, whose own ones start at b
 def Funs.end(+x: Ss.Fix, +y: Rt.Layout, +gs: Cl.Funs(), +b: Nat, +pays: Py.Pays) -> Data:
-  Gc.And(Cl.Agree(Us(), Us(), Ss.Fix.fs(x), gs), Gc.And(Is.fun(gs, Sl.Rt.done(), Fun.off(Rt.Fun.done(y))), Gc.And(Is.fun(gs, Rt.Rt.output(), Ma.Fun.output(b, y)),
+  Gc.And(Gc.And(Cl.Agree(Us(), Us(), Ss.Fix.fs(x), gs), Gc.Le(Rt.Rt.start(), b)), Gc.And(Is.fun(gs, Sl.Rt.done(), Fun.off(Rt.Fun.done(y))), Gc.And(Is.fun(gs, Rt.Rt.output(), Ma.Fun.output(b, y)),
     Gc.And(Is.fun(gs, Rt.Rt.turn(), Ma.Fun.turn(pays)), Is.fun(gs, Cd.Code.field.write(Ma.Code.codec(b)), Cd.Fun.field.write(Ma.Code.codec(b)))))))
 
 def Fix.y(x: Ss.Fix) -> Rt.Layout:
@@ -104,6 +104,10 @@ def Told(r: Ro.Run) -> Type:
       @+t: Nat -> @+n: Nat -> @+m: Nat -> @+k: Maybe<&2, Fl.Val> -> @+j: T.Bytes() -> @+us: List<&2, T.Bytes()> -> @+asked: List<&2, T.Bytes()> ->
       Sa.Turns.at(t, n, Fs.Prog.blocks(q), None{}, i, rs, us, asked, k, j) -> Turn.told(Fs.Flow.turn(m, Fs.Prog.blocks(q), k, j), p, i, rs, asked)
 
+# WHILE THE PROGRAM RUNS, Reg.next is the mark, so the word at Rest.at is 0. Main.runs of state.bend does not say it
+def Main.goes(+r: Sa.Role, +run: Ro.Run, +p: Sa.Place, +n: Sa.Now, +rs: List<&2, Sa.Row>, +t: Ro.Talk, +o: Ss.Go, +ws: List<&2, Nt.Wd>, +h: Ss.Here) -> Data:
+  Gc.And(Sa.Main.runs(r, run, p, n, rs, t, o, ws, h), Sa.Low.at(h, Ma.Rest.at(), 0n))
+
 # How a turn starts
 # -----------------
 
@@ -129,7 +133,7 @@ def Main.opens(r: Sa.Role, +t: Ro.Talk, +s: Sa.Rest, +j: T.Bytes(), +w: Nt.Wd, +
   match r:
     case Sa.Role{+x, +gs, +b, +sl, +cs, +q}:
       Gc.And(Sa.Rest.fine(b, s, Nil{}), Gc.And(Sa.Next.holds(h, Sa.Rest.tree(b, s, Nil{})), Gc.And(Gc.And(Ss.Here.tight(x, h), Ss.Here.all(h, Re.Pair.trees(Re.Tree.of(Fs.Bytes.val(j)), Re.Frames.tree(Nil{})), [w, Ts.Turn.frame()])),
-        Main.steers(Sa.Role{x, gs, b, sl, cs, q}, t, h))))
+        Gc.And(Main.steers(Sa.Role{x, gs, b, sl, cs, q}, t, h), Sa.Low.at(h, Ma.Rest.at(), 0n)))))
 
 # the run e of 1 + n steps: the function that waits is none, and the step ends with no result. Or the first call has n steps
 def Turn.goes(r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +n: Nat, +e: Nt.Res) -> Data:
@@ -137,9 +141,9 @@ def Turn.goes(r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +n: Nat, +e: 
     case Sa.Role{+x, +gs, +b, +s, +cs, +q}:
       Gc.Alt(Hp.Ex(Nt.State, z => {e == Nt.Res.ret{Nt.Status.none(), z} : Nt.Res}),
         Hp.Ex(Ss.Call, c => Hp.Ex(Ss.Go, o => Hp.Ex(List<&2, Nt.Wd>, ws => Hp.Ex(Ss.Here, h => Gc.And({e == Ss.Go.run(n, o, ws, Ss.Here.state(h), gs) : Nt.Res},
-          Sa.Main.runs(Sa.Role{x, gs, b, s, cs, q}, run, p, Sa.Now.call{c}, Nil{}, t, o, ws, h)))))))
+          Main.goes(Sa.Role{x, gs, b, s, cs, q}, run, p, Sa.Now.call{c}, Nil{}, t, o, ws, h)))))))
 
-# HOW A TURN STARTS: Rt.turn of a main takes one step to the first call, where all of Main.runs is true
+# HOW A TURN STARTS: Rt.turn of a main takes one step to the first call, where all of Main.goes is true
 def Turn.is_right() -> Type:
   @+r: Sa.Role -> @+run: Ro.Run -> @+pays: Py.Pays -> Main.fits(r, run, pays) ->
   @+t: Ro.Talk -> @+s: Sa.Rest -> @+p: Sa.Place -> @+p1: Sa.Place -> @+j: T.Bytes() -> Rest.opens(s, run, p, j, p1) ->
@@ -184,5 +188,5 @@ def Talk.runs(t: Ro.Talk, p: Sa.Place) -> Data:
 def End.is_right() -> Type:
   @+r: Sa.Role -> @+run: Ro.Run -> @+pays: Py.Pays -> Main.fits(r, run, pays) -> Told(run) ->
   @+t: Ro.Talk -> @+p: Sa.Place -> Talk.runs(t, p) -> @+c: Sa.Now -> @+v: Fl.Val -> {Sa.Now.on(c, Nil{}) == Ss.Call.done{v} : Ss.Call} ->
-  @+o: Ss.Go -> @+ws: List<&2, Nt.Wd> -> @+h: Ss.Here -> Sa.Main.runs(r, run, p, c, Nil{}, t, o, ws, h) ->
+  @+o: Ss.Go -> @+ws: List<&2, Nt.Wd> -> @+h: Ss.Here -> Main.goes(r, run, p, c, Nil{}, t, o, ws, h) ->
   @+n: Nat -> End.goes(r, run, t, p, v, n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Role.funs(r)))

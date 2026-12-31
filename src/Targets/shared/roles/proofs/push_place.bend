@@ -27,6 +27,7 @@ import ../../../../Compiler/Select/proofs/walk_flow.bend as Wf
 import ../../../Pair/partner.bend as Pa
 import ../../../Pair/role.bend as Ro
 import ../../../shared/target.bend as Tg
+import ../../../../Compiler/Select/proofs/run_flow.bend as Rf
 import ./joined_call.bend as J
 import ./state.bend as Sa
 
@@ -680,8 +681,20 @@ def place.born(+q: Fs.Prog, +y: Tg.Bytes(), +i: Tg.Bytes(), +rs: List<&2, Tg.Byt
   (+steps, +b) = h
   (Pa.Path.turn{n, t, steps}, fork.turn(t, n, Fs.Prog.blocks(q), None{}, i, rs, us, asked, k, j, steps, Pa.Place{x, [0n]}, w, b))
 
-# LAW: where the source program is, each frame of a def that waits is a place
-def a_frame_is_a_place(r: Ro.Run, p: Sa.Place, +s: Fl.Step, +x: Fl.Frame, +own: Own(x), +at: Sa.Run.at(r, p, s), +h: At(x, s)) -> Is.place(r, x):
+# where the source program is, but not that the last step is a real one
+def Is.at(r: Ro.Run, p: Sa.Place, +s: Fl.Step) -> Data:
+  match r p:
+    case Ro.Run{+q, _, +i, +rs} Sa.Place{+t, +m, +k, +j, +us, +asked}:
+      J.Ex(Nat, +n => K.P2(Sa.Turns.at(t, n, Fs.Prog.blocks(q), None{}, i, rs, us, asked, k, j), {Fl.State.run(m, Fs.Prog.blocks(q), Fl.Step.next{Fs.Turn.start(k, j)}) == s : Fl.Step}))
+
+def is.at(r: Ro.Run, p: Sa.Place, +s: Fl.Step, at: Sa.Run.at(r, p, s)) -> Is.at(r, p, s):
+  match r p:
+    case Ro.Run{+q, +y, +i, +rs} Sa.Place{+t, +m, +k, +j, +us, +asked}:
+      match at:
+        case Tuple{+n, Tuple{w, Tuple{e, _}}}:
+          (n, (w, e))
+
+def frame.place(r: Ro.Run, p: Sa.Place, +s: Fl.Step, +x: Fl.Frame, +own: Own(x), +at: Is.at(r, p, s), +h: At(x, s)) -> Is.place(r, x):
   match r p:
     case Ro.Run{+q, +y, +i, +rs} Sa.Place{+t, +m, +k, +j, +us, +asked}:
       match at:
@@ -689,13 +702,17 @@ def a_frame_is_a_place(r: Ro.Run, p: Sa.Place, +s: Fl.Step, +x: Fl.Frame, +own: 
           +bs = Fs.Prog.blocks(q)
           place.born(q, y, i, rs, t, k, j, us, asked, n, x, w, born.turn(bs, k, j, x, born(m, bs, Fl.Step.next{Fs.Turn.start(k, j)}, x, own, (%Equal.sym(Fl.Step, Fl.State.run(m, bs, Fl.Step.next{Fs.Turn.start(k, j)}), s, e) : At(x, _); h))))
 
+# LAW: where the source program is, each frame of a def that waits is a place
+def a_frame_is_a_place(+r: Ro.Run, +p: Sa.Place, +s: Fl.Step, +x: Fl.Frame, +own: Own(x), +at: Sa.Run.at(r, p, s), +h: At(x, s)) -> Is.place(r, x):
+  frame.place(r, p, s, x, own, is.at(r, p, s, at), h)
+
 # after more steps the program is further in the same turn
 def Place.more(p: Sa.Place, n: Nat) -> Sa.Place:
   match p:
     case Sa.Place{t, m, k, j, us, asked}:
       Sa.Place{t, Nat.add(m, n), k, j, us, asked}
 
-def run.on(r: Ro.Run, p: Sa.Place, +s: Fl.Step, +m: Nat, +u: Fl.Step, +at: Sa.Run.at(r, p, s), +e: {Fl.State.run(m, Blocks(r), s) == u : Fl.Step}) -> Sa.Run.at(r, Place.more(p, m), u):
+def run.on(r: Ro.Run, p: Sa.Place, +s: Fl.Step, +m: Nat, +u: Fl.Step, +at: Is.at(r, p, s), +e: {Fl.State.run(m, Blocks(r), s) == u : Fl.Step}) -> Is.at(r, Place.more(p, m), u):
   match r p:
     case Ro.Run{+q, +y, +i, +rs} Sa.Place{+t, +m0, +k, +j, +us, +asked}:
       match at:
@@ -705,11 +722,34 @@ def run.on(r: Ro.Run, p: Sa.Place, +s: Fl.Step, +m: Nat, +u: Fl.Step, +at: Sa.Ru
           (n, (w, Equal.trans(Fl.Step, Fl.State.run(Nat.add(m0, m), bs, s0), Fl.State.run(m, bs, Fl.State.run(m0, bs, s0)), u, Wf.run.add(m0, m, bs, s0),
             (%Equal.sym(Fl.Step, Fl.State.run(m0, bs, s0), s, g) : {Fl.State.run(m, bs, _) == u : Fl.Step}; e))))
 
+def sub.zero(n: Nat) -> {Nat.sub(n, 0n) == n : Nat}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+def sub.one(+a: Nat, +b: Nat) -> {Nat.sub(Nat.add(a, 1n+b), 1n) == Nat.add(a, b) : Nat}:
+  %Equal.sym(Nat, Nat.add(a, 1n+b), 1n+Nat.add(a, b), K.add.succ(a, b)) : {Nat.sub(_, 1n) == Nat.add(a, b) : Nat}
+  sub.zero(Nat.add(a, b))
+
+# the program goes on after m steps, and then does one more
+def run.step(r: Ro.Run, p: Sa.Place, +m: Nat, +u: Fl.State, +v: Fl.Step, a: Is.at(r, Place.more(p, m), Fl.Step.next{u}), b: Is.at(r, Place.more(p, 1n+m), v)) -> Sa.Run.at(r, Place.more(p, 1n+m), v):
+  match r p:
+    case Ro.Run{+q, +y, +i, +rs} Sa.Place{+t, +m0, +k, +j, +us, +asked}:
+      match a b:
+        case Tuple{+n0, Tuple{+w0, +g0}} Tuple{+n, Tuple{+w, +g}}:
+          +bs = Fs.Prog.blocks(q)
+          +s0 = {Fl.Step.next{Fs.Turn.start(k, j)} : Fl.Step}
+          (n, (w, (g, (%Equal.sym(Nat, Nat.sub(Nat.add(m0, 1n+m), 1n), Nat.add(m0, m), sub.one(m0, m)) : Ss.T(Rf.is_next(Fl.State.run(_, bs, s0)));
+            %Equal.sym(Fl.Step, Fl.State.run(Nat.add(m0, m), bs, s0), Fl.Step.next{u}, g0) : Ss.T(Rf.is_next(_)); {==}))))
+
 # LAW: after a block the program is at its call, and has done 1+m steps more in the same turn
 def run.to(+r: Ro.Run, +p: Sa.Place, +s: Fl.Step, +d: Ss.Call, +at: Sa.Run.at(r, p, s), t: J.To(Blocks(r), s, d)) -> J.Ex(Nat, m => Sa.Run.at(r, Place.more(p, 1n+m), Ss.Call.step(Blocks(r), d))):
   match t:
-    case Tuple{+m, Tuple{+u, Tuple{_, Tuple{_, +e}}}}:
-      (m, run.on(r, p, s, 1n+m, Ss.Call.step(Blocks(r), d), at, e))
+    case Tuple{+m, Tuple{+u, Tuple{+g, Tuple{_, +e}}}}:
+      +a = is.at(r, p, s, at)
+      (m, run.step(r, p, m, u, Ss.Call.step(Blocks(r), d), run.on(r, p, s, m, Fl.Step.next{u}, a, g), run.on(r, p, s, 1n+m, Ss.Call.step(Blocks(r), d), a, e)))
 
 # The frames of a call
 # --------------------
@@ -876,4 +916,4 @@ def frames.before(u: Fl.State, +d: Ss.Call, +x: Fl.Frame, +e: {Ss.Tail.call(u) =
 def a_frame_of_a_call_is_a_place(+r: Ro.Run, +p: Sa.Place, +s: Fl.Step, +d: Ss.Call, +x: Fl.Frame, +own: Own(x), +at: Sa.Run.at(r, p, s), t: J.To(Blocks(r), s, d), +h: In(x, L.Call.frames(d))) -> Is.place(r, x):
   match t:
     case Tuple{+m, Tuple{+u, Tuple{+e, Tuple{+g, _}}}}:
-      a_frame_is_a_place(r, Place.more(p, m), Fl.Step.next{u}, x, own, run.on(r, p, s, m, Fl.Step.next{u}, at, e), frames.before(u, d, x, g, h))
+      frame.place(r, Place.more(p, m), Fl.Step.next{u}, x, own, run.on(r, p, s, m, Fl.Step.next{u}, is.at(r, p, s, at), e), frames.before(u, d, x, g, h))
