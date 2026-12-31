@@ -313,7 +313,7 @@ def at(+l: Nat, +i: U32, +x: U32, +h: Yes(Slice(l)), lt: Yes(U32.is_lt(i, 512)),
 
 # such a lane, 4 + n, has the epoch 0, the parity 0, and nobody counted that it is away
 def Old(+l: Nat) -> Bool:
-  Bool.and(Slice(l), Bool.and(Is(U32.add(Start(l), 431), 0), Bool.and(Is(U32.add(Start(l), 432), 0), Is(U32.add(384, U32.add(90, S.Class(l))), 0))))
+  Bool.and(Slice(l), Bool.and(Is(U32.add(Start(l), 431), 0), Bool.and(Is(U32.add(Start(l), 432), 0), Bool.and(Is(U32.add(384, U32.add(90, S.Class(l))), 0), Is(U32.add(Start(l), 470), 0)))))
 
 def Olds(n: Nat) -> Bool:
   match n:
@@ -322,16 +322,32 @@ def Olds(n: Nat) -> Bool:
     case 1n++p:
       Bool.and(Old(4n+p), Olds(p))
 
-def old.slice(+l: Nat, h: Yes(Old(l))) -> Yes(Slice(l)):
-  K.and.l(Slice(l), Bool.and(Is(U32.add(Start(l), 431), 0), Bool.and(Is(U32.add(Start(l), 432), 0), Is(U32.add(384, U32.add(90, S.Class(l))), 0))), h)
+def Old.a(+l: Nat) -> Bool:
+  Is(U32.add(Start(l), 431), 0)
 
-def old.words(+l: Nat, h: Yes(Old(l))) -> K.P2(Yes(Is(U32.add(Start(l), 431), 0)), K.P2(Yes(Is(U32.add(Start(l), 432), 0)), Yes(Is(U32.add(384, U32.add(90, S.Class(l))), 0)))):
-  +b = Is(U32.add(Start(l), 431), 0)
-  +c = Is(U32.add(Start(l), 432), 0)
-  +d = Is(U32.add(384, U32.add(90, S.Class(l))), 0)
-  +g = K.and.r(Slice(l), Bool.and(b, Bool.and(c, d)), h)
-  +k = K.and.r(b, Bool.and(c, d), g)
-  (K.and.l(b, Bool.and(c, d), g), (K.and.l(c, d, k), K.and.r(c, d, k)))
+def Old.b(+l: Nat) -> Bool:
+  Is(U32.add(Start(l), 432), 0)
+
+def Old.c(+l: Nat) -> Bool:
+  Is(U32.add(384, U32.add(90, S.Class(l))), 0)
+
+def Old.d(+l: Nat) -> Bool:
+  Is(U32.add(Start(l), 470), 0)
+
+def old.slice(+l: Nat, h: Yes(Old(l))) -> Yes(Slice(l)):
+  K.and.l(Slice(l), Bool.and(Old.a(l), Bool.and(Old.b(l), Bool.and(Old.c(l), Old.d(l)))), h)
+
+def old.words(+l: Nat, h: Yes(Old(l))) -> K.P2(Yes(Old.a(l)), K.P2(Yes(Old.b(l)), Yes(Old.c(l)))):
+  +g = K.and.r(Slice(l), Bool.and(Old.a(l), Bool.and(Old.b(l), Bool.and(Old.c(l), Old.d(l)))), h)
+  +k = K.and.r(Old.a(l), Bool.and(Old.b(l), Bool.and(Old.c(l), Old.d(l))), g)
+  +m = K.and.r(Old.b(l), Bool.and(Old.c(l), Old.d(l)), k)
+  (K.and.l(Old.a(l), Bool.and(Old.b(l), Bool.and(Old.c(l), Old.d(l))), g), (K.and.l(Old.b(l), Bool.and(Old.c(l), Old.d(l)), k), K.and.l(Old.c(l), Old.d(l), m)))
+
+def old.made(+l: Nat, h: Yes(Old(l))) -> Yes(Old.d(l)):
+  +g = K.and.r(Slice(l), Bool.and(Old.a(l), Bool.and(Old.b(l), Bool.and(Old.c(l), Old.d(l)))), h)
+  +k = K.and.r(Old.a(l), Bool.and(Old.b(l), Bool.and(Old.c(l), Old.d(l))), g)
+  +m = K.and.r(Old.b(l), Bool.and(Old.c(l), Old.d(l)), k)
+  K.and.r(Old.c(l), Old.d(l), m)
 
 def bank(+l: Nat, +v: Yes(Slice(l)), +p: Yes(Is(U32.add(Start(l), 432), 0)), +a: Yes(Is(U32.add(384, U32.add(90, S.Class(l))), 0))) -> S.Bank.of(Bs(), 8n, 0, l):
   (V(l), (view(l, v), (0, (0, (at(l, 432, 0, v, {==}, p), (reads(U32.add(384, U32.add(90, S.Class(l))), 0, a), {==}))))))
@@ -374,7 +390,7 @@ def Turn() -> N.Turn:
   N.Turn{Prog(), Ss.Fix{Tune.layout(), Gc.Lim.none{}, 0n, Nil{}, Nil{}}, Sn.Start(), 0, 1, 4n}
 
 def Old.lane(+l: Nat, +v: Mm.Buffers) -> Data:
-  Hp.Ex(U32, x => Gc.And(S.Link.is(v, 8n, G.At.epoch(), x), Yes(U32.is_lt(x, 1))))
+  Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, 8n, G.At.epoch(), x), Yes(U32.is_lt(x, 1)))), N.Made.before(v, 8n, 1))
 
 def Lane.kind(+l: Nat) -> Data:
   Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(Bs(), 1n+l, 8n, v), Gc.Alt(Old.lane(l, v), Gc.And(S.Link.is(v, 8n, G.At.epoch(), 1), N.Lane.has(Turn(), Prog(), 1, 4n, Tasks(), Nil{}, Cs(), Bs(), v, 1, 2, 3, l)))))
@@ -401,7 +417,7 @@ def lanes(n: Nat, +h: Yes(Olds(n))) -> N.Lanes.now(Nat.add(n, 3n), Turn(), Prog(
       +o = K.and.l(Old(4n+p), Olds(p), h)
       +v = old.slice(4n+p, o)
       %Equal.sym(Nat, Nat.add(p, 3n), 3n+p, K.add.comm(p, 3n)) : Gc.And(Lane.kind(_), N.Lanes.now(Nat.add(p, 3n), Turn(), Prog(), 1, 4n, Tasks(), Nil{}, Cs(), Bs(), 1, 2, 3))
-      ((V(4n+p), (view(4n+p, v), Inl{(0, (at(4n+p, 431, 0, v, {==}, K.p2.fst(Yes(Is(U32.add(Start(4n+p), 431), 0)), K.P2(Yes(Is(U32.add(Start(4n+p), 432), 0)), Yes(Is(U32.add(384, U32.add(90, S.Class(4n+p))), 0))), old.words(4n+p, o))), {==}))})),
+      ((V(4n+p), (view(4n+p, v), Inl{((0, (at(4n+p, 431, 0, v, {==}, K.p2.fst(Yes(Old.a(4n+p)), K.P2(Yes(Old.b(4n+p)), Yes(Old.c(4n+p))), old.words(4n+p, o))), {==})), (0, (at(4n+p, 470, 0, v, {==}, old.made(4n+p, o)), {==})))})),
         lanes(p, K.and.r(Old(4n+p), Olds(p), h)))
 
 # The boards and the banks

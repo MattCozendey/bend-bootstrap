@@ -9,7 +9,7 @@
 #   Open.law     W3, F2                before the first lane, each offer of the board has its lane
 #   Lane.law     W1 W3 W4 W5 W6, C, F  a lane that has its turn
 #   Alone.law    the same, W8          and each lane that is alone ends
-#   Right        no owner yet          the program is not wrong, and no call beside of one of its offers is. The state says of each offer that it is one of the program
+#   Right        lanesmajor            the program is not wrong, and no call beside of one of its offers is wrong on all frames (lanes_jump_tasks.bend). The state says of each offer that it is one of the program
 #   Rest.law     W2                    a lane that takes no part
 #   Close.law    proven, lanes_close   and after the last lane it is the state between two dispatches again
 
@@ -37,6 +37,7 @@ import ../../Machine/proofs/together_law.bend as Tl
 import ./lanes_state.bend as S
 import ./lanes_offer_real.bend as Of
 import ./lanes_now.bend as N
+import ./lanes_jump_tasks.bend as J
 
 # The dispatch
 # ------------
@@ -109,13 +110,11 @@ def Turn.w(t: N.Turn) -> Nat:
 # The premises
 # ------------
 
-# From the start s of the turn the program never comes to a wrong step, and nor does the call beside of an offer of the program, which may be one that the program never needs. A helper
-# runs it, so the lemmas on tasks (lanes_tasks.bend, Task.wrong) need both
+# What is true of a program that is right, from the start of the turn on: the program is never wrong, and a call beside of one of its offers is not one that is wrong on all frames
 def Right(t: N.Turn) -> Type:
   match t:
     case N.Turn{+g, _, +s, _, _, _}:
-      (@+n: Nat -> {Fl.State.run(n, N.Prog.blocks(g), s) == Fl.Step.wrong{} : Fl.Step} -> Empty) &
-        (@+o: S.Offer -> Of.Real(N.Prog.blocks(g), s, o) -> @+fs: S.Frames() -> @+n: Nat -> {Fl.State.run(n, N.Prog.blocks(g), S.Beside.go(S.Offer.beside(o), fs)) == Fl.Step.wrong{} : Fl.Step} -> Empty)
+      J.Right(N.Prog.blocks(g), s)
 
 # the lane l has its turn after those before it
 def Lane.after(+t: N.Turn, +d: Disp, +l: Nat, +w0: Nat, +bs: Mm.Buffers) -> Type:
