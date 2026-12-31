@@ -132,23 +132,23 @@ def tasks(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e
   a
 
 # the clauses that are the same in each kind
-def close(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +a: S.All, +w: Mm.Buffers, re: Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, w),
+def close(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +a: S.All, +w: Mm.Buffers, re: Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, a, w),
   h: Gc.Alt(L.Open.on.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, a, w), Gc.Alt(L.Open.off.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, a, w), L.Open.stop.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, a, w)))) -> L.Open.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, a, w):
   (qu, (ep, (le, lo))) = re
   ((h, qu), (ep, (le, lo)))
 
-def rest(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +said: List<&2, Nat>, +ow: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, mv: Move(ix, l, ow, c, es, g, e, said, cs, u, w), z: Quiet(l, u), re: Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, u)) -> Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, w):
+def rest(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +a: S.All, +said: List<&2, Nat>, +ow: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, mv: Move(ix, l, ow, c, es, g, e, said, cs, u, w), z: Quiet(l, u), re: Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, a, u)) -> Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, a, w):
   (wr, (_, (_, (co, _)))) = mv
-  Rs.rest(g, q, s, r, e, wd, l, w0, cs, Nil{}, u, w, wrote(g, l, cs, u, w, wr), zero(l, u, w, z, co), re)
+  Rs.rest(g, q, s, r, e, wd, l, w0, a, cs, Nil{}, u, w, wrote(g, l, cs, u, w, wr), zero(l, u, w, z, co), re)
 
 # LEMMA on
 def on(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +ts: Ts(), +xs: Ts(), +ys: Ts(), +sd: Said(), +ck: Check(), +ow: Maybe<&2, S.Own>, +cl: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)),
-  +eq: {ts == Tl.Tasks.at(xs, Nc.Runs(l, ow, cl, es), ys) : Ts()}, +mv: Move(Some{I.Next(l, i)}, l, ow, cl, es, g, e, S.Said.ids(sd), cs, u, w), up: On.Up(l, u, w), z: Quiet(l, u), re: Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, u), +body: L.Body.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, S.All{ts, sd, ck}, cs, u, m, p, k, c), rd: Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, cs, u, m, p, k, c)) ->
+  +eq: {ts == Tl.Tasks.at(xs, Nc.Runs(l, ow, cl, es), ys) : Ts()}, +mv: Move(Some{I.Next(l, i)}, l, ow, cl, es, g, e, S.Said.ids(sd), cs, u, w), up: On.Up(l, u, w), z: Quiet(l, u), re: Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, u), +body: L.Body.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, S.All{ts, sd, ck}, cs, u, m, p, k, c), rd: Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, cs, u, m, p, k, c)) ->
     L.Open.far(Some{I.Next(l, i)}, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, w):
   +a = {S.All{ts, sd, ck} : S.All}
   +j = {Some{I.Next(l, i)} : Maybe<&2, N.Far>}
   +pa = {parts(Some{i}, g, q, s, r, e, wd, l, a, cs, u, m, p, k, c, body) : Parts(N.Turn{g, q, s, r, e, wd}, l, ts, S.Said.ids(sd), Some{i}, cs, u, m)}
-  close(I.Next(l, i), g, q, s, r, e, wd, l, w0, a, w, rest(j, g, q, s, r, e, wd, l, w0, S.Said.ids(sd), ow, cl, es, cs, u, w, mv, z, re), Inl{On.on(i, g, q, s, r, e, wd, l, a, cs, u, w, w0, m, p, k, c, hw, h0, hr, facts(j, Some{i}, g, q, s, r, e, wd, l, ts, xs, ys, sd, ck, ow, cl, es, cs, u, w, m, eq, mv, pa), up,
+  close(I.Next(l, i), g, q, s, r, e, wd, l, w0, a, w, rest(j, g, q, s, r, e, wd, l, w0, a, S.Said.ids(sd), ow, cl, es, cs, u, w, mv, z, re), Inl{On.on(i, g, q, s, r, e, wd, l, a, cs, u, w, w0, m, p, k, c, hw, h0, hr, facts(j, Some{i}, g, q, s, r, e, wd, l, ts, xs, ys, sd, ck, ow, cl, es, cs, u, w, m, eq, mv, pa), up,
     tells(Some{i}, j, g, q, s, r, e, wd, l, ts, xs, ys, sd, ck, ow, cl, es, cs, u, w, m, eq, mv)(Rm.has(Some{i}, g, q, s, r, e, wd, l, a, cs, u, m, p, k, c, body))(tasks(Some{i}, g, q, s, r, e, wd, l, ts, S.Said.ids(sd), cs, u, m, pa)), body, rd)})
 
 # Off
@@ -171,10 +171,10 @@ def spread(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +
 
 # LEMMA off
 def off(rule: Of.Still.law(), +i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +j: Nat, +w0: Nat, +t0: S.Task, +ts: Ts(), +xs: Ts(), +ys: Ts(), +sd: Said(), +ck: Check(), +ow: Maybe<&2, S.Own>, +cl: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +on: S.All.once(S.All{Con{t0, ts}, sd, ck}),
-  +eq: {ts == Tl.Tasks.at(xs, Nc.Runs(1n+j, ow, cl, es), ys) : Ts()}, +mv: Move(None{}, 1n+j, ow, cl, es, g, e, S.Said.ids(sd), cs, u, w), re: Rs.Rest(N.Turn{g, q, s, r, e, wd}, 1n+j, w0, u), +h: Lc.Off.with(Some{i}, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{Con{t0, ts}, sd, ck}, u, cs)) ->
+  +eq: {ts == Tl.Tasks.at(xs, Nc.Runs(1n+j, ow, cl, es), ys) : Ts()}, +mv: Move(None{}, 1n+j, ow, cl, es, g, e, S.Said.ids(sd), cs, u, w), re: Rs.Rest(N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{Con{t0, ts}, sd, ck}, u), +h: Lc.Off.with(Some{i}, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{Con{t0, ts}, sd, ck}, u, cs)) ->
     L.Open.far(Some{i}, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{Con{t0, ts}, sd, ck}, w):
   +a = {S.All{Con{t0, ts}, sd, ck} : S.All}
-  close(i, g, q, s, r, e, wd, 1n+j, w0, a, w, rest(None{}, g, q, s, r, e, wd, 1n+j, w0, S.Said.ids(sd), ow, cl, es, cs, u, w, mv, Unit{}, re), Inr{Inl{spread(Some{i}, g, q, s, r, e, wd, 1n+j, w0, a, w, cs,
+  close(i, g, q, s, r, e, wd, 1n+j, w0, a, w, rest(None{}, g, q, s, r, e, wd, 1n+j, w0, a, S.Said.ids(sd), ow, cl, es, cs, u, w, mv, Unit{}, re), Inr{Inl{spread(Some{i}, g, q, s, r, e, wd, 1n+j, w0, a, w, cs,
     Of.off(rule, Some{i}, g, q, s, r, e, wd, j, w0, t0, ts, sd, ck, cs, u, w, hw, h0, hr, asks(g, j, e, S.Said.ids(sd), t0, ts, xs, ys, ow, cl, es, cs, u, w, eq, mv), helps(g, q, s, r, e, wd, j, t0, ts, xs, ys, sd, ck, ow, cl, es, cs, u, w, eq, mv)(on), h))}})
 
 # Stop
@@ -189,7 +189,7 @@ def halt.wrote(+g: N.Prog, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, h: S
   (({==}, ro), k)
 
 # LEMMA stop
-def stop(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +a: S.All, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +h0: Gc.Le(w0, 64n), +ot: S.Yes(U32.is_lt(N.Other(r), 2)), mv: Halt(I.Next(0n, i), g, q, a, ps, u, w), z: S.Control.is(u, 0, 0), re: Rs.Rest(N.Turn{g, q, s, r, e, wd}, 0n, w0, u), h: L.Open.stop.far(Some{i}, N.Turn{g, q, s, r, e, wd}, 0n, w0, a, u)) ->
+def stop(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +a: S.All, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +h0: Gc.Le(w0, 64n), +ot: S.Yes(U32.is_lt(N.Other(r), 2)), mv: Halt(I.Next(0n, i), g, q, a, ps, u, w), z: S.Control.is(u, 0, 0), re: Rs.Rest(N.Turn{g, q, s, r, e, wd}, 0n, w0, a, u), h: L.Open.stop.far(Some{i}, N.Turn{g, q, s, r, e, wd}, 0n, w0, a, u)) ->
     L.Open.far(Some{I.Next(0n, i)}, N.Turn{g, q, s, r, e, wd}, 0n, w0, a, w):
   (+wr, (co, mc)) = mv
-  close(I.Next(0n, i), g, q, s, r, e, wd, 0n, w0, a, w, Rs.rest(g, q, s, r, e, wd, 0n, w0, St.None.cells(), ps, u, w, halt.wrote(g, ps, u, w, wr), (z, co), re), Inr{Inr{St.stop(i, g, q, s, r, e, wd, w0, a, ps, u, w, h0, ot, wr, mc, h)}})
+  close(I.Next(0n, i), g, q, s, r, e, wd, 0n, w0, a, w, Rs.rest(g, q, s, r, e, wd, 0n, w0, a, St.None.cells(), ps, u, w, halt.wrote(g, ps, u, w, wr), (z, co), re), Inr{Inr{St.stop(i, g, q, s, r, e, wd, w0, a, ps, u, w, h0, ot, wr, mc, h)}})
