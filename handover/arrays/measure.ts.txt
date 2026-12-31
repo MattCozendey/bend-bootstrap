@@ -1,0 +1,28 @@
+import { compile, helper, until, value, local, session, readFileSync, type Row } from "./mhelper.ts";
+import { getCounted, getCounts } from "../../../src/Compiler/bench/counters.ts";
+import { getKeepCase, getShareCase, getWorkCase } from "../../../src/Targets/shared/tests/gates.ts";
+const S = "WORK_FOLDER"; const [variant] = process.argv.slice(2); const g = globalThis as any;
+const gen = readFileSync(`${S}/v_${variant}/made/wbook.wasm`), genI = readFileSync(`${S}/v_${variant}i/made/wbook.wasm`);
+const hex = (b: Uint8Array) => Buffer.from(b).toString("hex"); const nums = (...n: number[]) => new Uint8Array(Uint32Array.from(n).buffer);
+const all = (inst: any, c: any) => { let s = 0; getCounts(inst, c).forEach((n: number, k: number) => { s += n * c.runs[k].all; }); return s; };
+const CASES: [string, string, Uint8Array, Uint8Array | undefined][] = [
+  ...([["even", 8, 3560, 7], ["chain", 40, 1000, 12], ["four", 3, 1500, 16]] as const).map((a) => { const c = getWorkCase(...a); return ["work", a.join(" "), c.input, c.want] as any; }),
+  ...([[6, 20, 7], [8, 10, 6], [10, 6, 7], [12, 4, 7]] as const).map((a) => { const c = getKeepCase(...a); return ["keep", a.join(" "), c.input, c.want] as any; }),
+  ...([["rounds", 8, 200, 300, 7], ["rounds", 11, 100, 300, 7], ["given", 14, 0, 20000, 7], ["taken", 14, 0, 20000, 7]] as const).map((a) => { const c = getShareCase(...(a as [any, number, number, number, number])); return ["share", a.join(" "), c.input, c.want] as any; }),
+  ["gives", "d3 k8 w100", nums(3, 8, 100, 7), undefined], ["gives", "d4 k10 w40", nums(4, 10, 40, 7), undefined], ["gives", "d3 k12 w20", nums(3, 12, 20, 7), undefined],
+  ["takes", "d3 k8 w100", nums(3, 8, 100, 7), undefined], ["takes", "d4 k10 w40", nums(4, 10, 40, 7), undefined], ["takes", "d3 k12 w20", nums(3, 12, 20, 7), undefined]];
+const cache = new Map<string, any>();
+for (const [f, name, input, given] of CASES) {
+  const m = cache.get(f) ?? (() => { const book = readFileSync(`${S}/meas/made/${f}.book`); const [one, main, work, mainI] = [compile(gen, 0, book), compile(gen, 1, book), compile(gen, 3, book), compile(genI, 1, book)];
+    const c = [one, main, work].map((w) => getCounted(new Uint8Array(w))); console.log(`SIZE ${f}: ordinary ${one.length}, main ${main.length}, helper ${work.length} bytes`); return { c, mainI }; })(); cache.set(f, m);
+  const [one, main, work] = m.c; g.insts = [];
+
+  const run = (mw: Uint8Array, hw: Uint8Array) => { g.insts = []; const h = helper(hw); const hi = g.insts.at(-1); let vals = 0, none = 0, most = 0, big = 0;
+    const s = session(mw, input, (o) => { big = Math.max(big, o.row.length); const r = until(h, h.step([{ submit: [o.t % 7, o.t % 5, o.row] }]), o.t % 7); if (!r) { none++; return local(o.t); } vals++; most = Math.max(most, r.length); return value(o.t, r as Row); });
+    return { s, vals, none, most, big, mi: g.insts.at(-1), hi }; };
+  try { const a = run(main.wasm, work.wasm); const mi = all(a.mi, main), hi = all(a.hi, work);
+    const b = run(m.mainI, work.wasm); const v = new DataView(b.mi.exports.memory.buffer); const [gave, said] = [60, 61].map((k) => v.getBigUint64(8 * k, true));
+    g.insts = []; const x = new WebAssembly.Instance(new WebAssembly.Module(one.wasm), {}) as any; const at = x.exports.alloc(input.length) >>> 0; new Uint8Array(x.exports.memory.buffer).set(input, at); const st = x.exports.run(at, input.length) >>> 0; const dv = new DataView(x.exports.memory.buffer); const plain = new Uint8Array(x.exports.memory.buffer, dv.getUint32(0, true), dv.getUint32(4, true)).slice(); const oi = all(x, one);
+    const ok = st === 0 && a.s.status === 0 && hex(a.s.out) === hex(plain) && (!given || hex(plain) === hex(given)) && hex(b.s.out) === hex(plain);
+    console.log([variant, f, name, ok ? "right" : `WRONG status ${st}/${a.s.status}`, `offers ${a.s.offers.length}`, `given up ${gave} (said ${said})`, `values ${a.vals}`, `none ${a.none}`, `largest ${a.big}/${a.most}`, `ordinary ${oi}`, `main ${mi}`, `helper ${hi}`].join(" | ")); } catch (e) { console.log(variant, f, name, "FAILED", String(e).slice(0, 200)); }
+}

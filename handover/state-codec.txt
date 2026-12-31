@@ -41,7 +41,10 @@ CAPTURED VALUES (tags 10, 11): LATER WORK, decided by the supervisor. They stay 
   names.bend numbers only frames, so all functions need numbers, and the laws need a statement that ties the list us to them.
 ARRAYS IN SLOTS, from reading: slots.bend has nothing to change. Roots.save puts the values of the slots into the same place of roots as Rt.collect puts the words of a function, and those can be arrays today. Rt.tidy moves them,
   its sweep heals and marks each array between the old space and Reg.top, and Roots.load takes them back. Not run yet.
-wbook.bend on 4cbb2e17: modes 1 and 3 give no_result, with bin/seed.wasm and with a compiler built from today's source. Each part of the program links alone, and the runtime links without the parts; both together do not.
+wbook.bend: the old one is ill typed (Prog.main and Prog.worker give a Maybe now, and an unchecked build does not say so). handover/arrays/wbook.bend.txt is repaired. With it, the whole modules of main and helper for
+  work and keep are the same bytes before and after the change of Name.tests.
+MEASURED (handover/arrays: numbers.txt, measure.ts.txt, gives, takes): exact instructions of main with a real helper on WASM, one after the other. Programs without arrays: the same numbers with and without tag 16. Each role
+  module is 9,858 bytes larger. Shared values: no offer of keep, share or work was lost to sharing; keep loses 2 of 8 and 6 of 21 to size.
 SHARED VALUES: the design was sent to the supervisor, who sends the commit of main.bend and worker.bend. No code before that.
 
 THE OLDER TEXT
