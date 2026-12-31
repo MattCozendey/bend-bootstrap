@@ -3,10 +3,10 @@
 import Base
 import ../../../../shared/roles/proofs/any/fine.bend as Me9
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
-import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
-import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../../Compiler/Native/impl.bend as Nt
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 
 def helper(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Me9.Fine(gs), +x: Ss.Fix, +n: Nat, +u: Nat, +ws: List<&2, Nt.Wd>, +h: Ss.Here, +i: Cl.T(Cl.has(Me9.Us(), u))) -> {SsQ.Helper.run(own9, x, n, u, ws, h) == Gc.Fn.run(n, Nt.Fn.rt{u}, ws, SsQ.Here.state(own9, h), gs) : Nt.Res}:
