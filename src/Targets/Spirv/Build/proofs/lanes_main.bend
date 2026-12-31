@@ -7,11 +7,13 @@
 #   any_order    M1, proven            ../../Machine/proofs/together_law.bend
 #   Apart.law    W7                    no two lanes touch one word that one of them writes
 #   Open.law     W3, F2                before the first lane, each offer of the board has its lane
-#                                      (Close.law: lanes_close.bend)
 #   Lane.law     W1 W3 W4 W5 W6, C, F  a lane that has its turn
 #   Alone.law    the same, W8          and each lane that is alone ends
 #   Rest.law     W2                    a lane that takes no part
-#   Close.law    W2 W6                 and after the last lane it is the state between two dispatches again
+#   Close.law    proven, lanes_close   and after the last lane it is the state between two dispatches again
+
+# NOT HERE: that no lane runs into a wrong call. A helper runs the call beside before the program needs it, so that the program is not wrong says nothing of it; the lemmas on tasks
+# (lanes_tasks.bend, Task.wrong) have this as a second case. Lane.law can hold only once the state says of each offer that it is one of the program.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -60,9 +62,13 @@ def Fits(d: Disp, +two: Nat, +w: Nat, +bs: Mm.Buffers) -> Data:
         Gc.And(Gc.Le(Nat.add(Nat.mul(N.Lanes.most(), Sl.Slice.size(two)), N.Lanes.most()), U32.to_nat(size)), Gc.And({Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>},
           Hp.Ex(U32, t => Gc.And(S.Control.is(bs, 2, t), Gc.Le(Passes(t, two), k))))))))
 
+# a stop begins an epoch, and an epoch is a word: the turn had fewer stops than there are words, but for two
+def Few(+two: Nat, +bs: Mm.Buffers) -> Data:
+  Hp.Ex(U32, e => Gc.And(S.Link.is(bs, two, G.At.epoch(), e), S.Yes(U32.is_lt(U32.inc(e), 4294967294))))
+
 # The host has answered what the last dispatch asked: no question is open, and when that was for more memory, the word 4 says how many pages there are now
 def Answered(+two: Nat, +bs: Mm.Buffers) -> Data:
-  Gc.And(S.Control.is(bs, 0, 0), Hp.Ex(U32, m => Hp.Ex(U32, q => Gc.And(S.Link.is(bs, two, G.At.mode(), m), Gc.And(S.Link.is(bs, two, G.At.short(), q),
+  Gc.And(Gc.And(S.Control.is(bs, 0, 0), Few(two, bs)), Hp.Ex(U32, m => Hp.Ex(U32, q => Gc.And(S.Link.is(bs, two, G.At.mode(), m), Gc.And(S.Link.is(bs, two, G.At.short(), q),
     Gc.Alt(Gc.And({U32.is_eq(m, G.Mode.asked()) == False{} : Bool}, {U32.is_eq(q, 2) == False{} : Bool}),
       Hp.Ex(U32, p => Gc.And(S.Control.is(bs, 4, p), {W.Size(bs, 1) == Some{U32.mul(p, 16384)} : Maybe<&2, U32>}))))))))
 

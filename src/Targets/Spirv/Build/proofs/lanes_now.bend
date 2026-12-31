@@ -326,6 +326,11 @@ def Lane.gone(+two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +said: List<&2, Nat>) 
 def Lane.free(+two: Nat, +o: Nat, +l: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +said: List<&2, Nat>) -> Data:
   Gc.Alt(S.Link.is(v, two, 17, 0), Gc.And(Gc.Le(o, l), Lane.gone(two, v, bs, said)))
 
+# what the lane 1 + l has when it knows the epoch
+def Lane.has(+g: S.Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task>, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +v: Mm.Buffers, +p: U32, +n: U32, +c: U32, +l: Nat) -> Data:
+  Gc.And(Echo.now(Prog.two(g), v, S.Tasks.wants(ts), said), Gc.And(Gc.Alt(S.Yes(S.Nats.has(S.Tasks.lanes(ts), 1n+l)), Lane.free(Prog.two(g), o, 1n+l, v, bs, said)),
+    Piece.now(g, e, l, cs, bs, v, p, n, c, S.Nats.has(S.Tasks.lanes(ts), 1n+l))))
+
 # the lanes from 1 to k. A lane with an older epoch forgets all in its next dispatch; none has a later one
 def Lanes.now(k: Nat, +g: S.Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task>, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32) -> Data:
   match k:
@@ -333,8 +338,7 @@ def Lanes.now(k: Nat, +g: S.Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task>, +said
       Unit
     case 1n++l:
       Gc.And(Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 1n+l, Prog.two(g), v), Gc.Alt(Hp.Ex(U32, x => Gc.And(S.Link.is(v, Prog.two(g), G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))),
-        Gc.And(S.Link.is(v, Prog.two(g), G.At.epoch(), e), Gc.And(Echo.now(Prog.two(g), v, S.Tasks.wants(ts), said), Gc.And(Gc.Alt(S.Yes(S.Nats.has(S.Tasks.lanes(ts), 1n+l)), Lane.free(Prog.two(g), o, 1n+l, v, bs, said)),
-          Piece.now(g, e, l, cs, bs, v, p, n, c, S.Nats.has(S.Tasks.lanes(ts), 1n+l)))))))), Lanes.now(l, g, e, o, ts, said, cs, bs, p, n, c))
+        Gc.And(S.Link.is(v, Prog.two(g), G.At.epoch(), e), Lane.has(g, e, o, ts, said, cs, bs, v, p, n, c, l))))), Lanes.now(l, g, e, o, ts, said, cs, bs, p, n, c))
 
 # The boards
 # ----------
@@ -563,9 +567,9 @@ def Root.back(+g: S.Prog, +e: U32, +c: Ss.Call, +bs: Mm.Buffers) -> Data:
     Task.goes(g, e, S.Cells{m, Nil{}, Nil{}, [S.Lane{0n, x}]}, bs, S.Task{None{}, S.Hand.runs{0n}, S.Point.call{c}, Nil{}}))))
 
 # the first lane began the epoch 1 + e: it stopped the others at its call c, or the program is back at the call of the checkpoint
-def Root.new(+g: S.Prog, +e: U32, +a: S.All, +bs: Mm.Buffers) -> Data:
+def Root.new(+g: S.Prog, +r: U32, +e: U32, +a: S.All, +bs: Mm.Buffers) -> Data:
   Gc.Alt(Hp.Ex(Ss.Call, c => Gc.And({S.All.stop(a) == Alone(c) : S.All}, Gc.And(Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 0n, Prog.two(g), v), Halts.at(g, c, v))), S.Link.is(bs, Prog.two(g), G.At.mode(), G.Mode.stop())))),
-    Hp.Ex(Ss.Call, c => Gc.And({S.All.back(a) == Alone(c) : S.All}, Gc.And({All.check(a) == Some{c} : Maybe<&2, Ss.Call>}, Gc.And(Root.back(g, U32.inc(e), c, bs), S.Link.is(bs, Prog.two(g), G.At.mode(), G.Mode.off()))))))
+    Hp.Ex(Ss.Call, c => Gc.And({S.All.back(a) == Alone(c) : S.All}, Gc.And({All.check(a) == Some{c} : Maybe<&2, Ss.Call>}, Gc.And(Gc.And(Root.back(g, U32.inc(e), c, bs), Board.now(bs, Prog.two(g), r, U32.inc(e), All.tasks(Alone(c)), 0n)), S.Link.is(bs, Prog.two(g), G.At.mode(), G.Mode.off()))))))
 
 # the lanes from 1 to k wrote their boards in the epoch e
 def Boards.known(k: Nat, +bs: Mm.Buffers, +two: Nat, +r: U32, +e: U32) -> Data:
@@ -581,7 +585,7 @@ def Mid.off(t: Turn, +o: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
     case Turn{+g, +q, +s, +r, +e, +w}:
       Hp.Ex(S.Cells, cs => Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c =>
         Gc.And(Gc.Le(1n, o), Gc.And(Others.now(Turn{g, q, s, r, e, w}, o, a, S.Tasks.rest(All.tasks(a)), cs, bs, p, k, c), Gc.And(Gc.And(Boards.known(Nat.sub(o, 1n), bs, Prog.two(g), r, e), Board.quiet(bs, Prog.two(g), r, U32.inc(e), 0n)), Gc.And(Read.now(Turn{g, q, s, r, e, w}, o, w0, All.tasks(a), bs),
-          Gc.And(Root.new(g, e, a, bs), Gc.And(S.Link.is(bs, Prog.two(g), G.At.epoch(), U32.inc(e)), Gc.And(Firsts(bs, Prog.two(g), r, U32.inc(e), w, 0, 0, 0, 0), Gc.And(Banks.now(bs, Prog.two(g), r, o, w), S.Yes(U32.is_lt(U32.inc(e), 4294967294))))))))))))))
+          Gc.And(Root.new(g, r, e, a, bs), Gc.And(S.Link.is(bs, Prog.two(g), G.At.epoch(), U32.inc(e)), Gc.And(Firsts(bs, Prog.two(g), r, U32.inc(e), w, 0, 0, 0, 0), Gc.And(Banks.now(bs, Prog.two(g), r, o, w), Gc.And(S.Yes(U32.is_lt(e, 4294967294)), S.Yes(U32.is_lt(U32.inc(e), 4294967294)))))))))))))))
 
 # in a stop that began in a dispatch before
 def Mid.stop(t: Turn, +o: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
