@@ -127,7 +127,7 @@ def Wrote(i: Maybe<&2, B.Item>, +bn: B.Names, +kids: B.Vals(), +m: List<&2, Nt.W
 
 # enough steps for a row of at most k words
 def Steps(+k: Nat, +ns: Nm.Names) -> Nat:
-  Nat.add(Nat.mul(4n, k), Nat.add(4n, Ns.Names.count(ns)))
+  Nat.add(Nat.mul(5n, k), Nat.add(4n, Ns.Names.count(ns)))
 
 def Count(es: List<&2, Entry>) -> Nat:
   List.length(&2, Entry, es)
