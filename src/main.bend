@@ -183,6 +183,9 @@ import ./Targets/shared/roles/proofs/row_free.bend as RolesRowFree
 import ./Targets/shared/roles/proofs/collect_talk.bend as RolesCollectTalk
 import ./Targets/shared/roles/proofs/collect_site.bend as RolesCollectSite
 import ./Targets/shared/roles/proofs/collect_here.bend as RolesCollectSiteHere
+import ./Targets/shared/roles/proofs/asks_role.bend as RolesAsks
+import ./Targets/shared/roles/proofs/alloc_any.bend as RolesAllocAny
+import ./Targets/shared/roles/proofs/alloc_here.bend as RolesAllocHere
 import ./Targets/shared/roles/proofs/collect_laid.bend as RolesCollectLaid
 import ./Targets/shared/roles/proofs/collect_main.bend as RolesCollectMain
 import ./Targets/shared/roles/proofs/collect_work.bend as RolesCollectWork
