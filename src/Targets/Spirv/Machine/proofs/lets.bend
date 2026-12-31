@@ -485,3 +485,8 @@ def among(ks: List<&2, U32>, +js: List<&2, U32>, +i: U32, +a: Yes(Among(ks, js))
 
 def but.wide(+ks: List<&2, U32>, +js: List<&2, U32>, +vs: List<&2, U32>, +ws: List<&2, U32>, +a: Yes(Among(ks, js)), b: Bt.Vars.but(ks, vs, ws)) -> Bt.Vars.but(js, vs, ws):
   +i => +h => b(i)(among(ks, js, i, a, h))
+
+# one of the known values
+def got(+us: Sets(), +vs: List<&2, U32>, +i: U32, +x: U32, +r: Room(vs), +g: Yes(Sets.ok(us)), +h: Has.all(us, vs), e: {Look(us, vs, i) == Some{x} : Maybe<&2, U32>}) -> Bt.Vars.has(vs, i, x):
+  %selfs(us, vs, h) : Bt.Vars.has(_, i, x)
+  knows(us, vs, i, x, r, g, e)

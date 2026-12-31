@@ -136,7 +136,7 @@ def Begins() -> Type:
   @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+two: Nat -> @+l: Nat -> @+b: Bool -> @+e: U32 -> @+w: Nat -> @+u: Nat ->
     A.Yes(Nat.is_le(w, 64n)) -> A.Yes(Nat.is_le(u, 64n)) -> Knows(vs, bs, two, l, b, e) -> Vars.has(vs, G.Vars(), Gr.U(w)) -> Vars.has(vs, Ma.Run(), 1) -> Slot.is(bs, two, 0n, Nat.add(82n, A.One(b)), Gr.U(u)) ->
       Sigma<List<&2, U32>, ws => {Me.Code.run(G.Group.slice(G.Board.begin()), Gr.U(l), 0, 0, vs, bs) == Some{Me.St{ws, bs}} : Maybe<&2, Me.St>} & Cleared(ws) &
-        Vars.has(ws, G.J(), Gr.U(Nat.min(w, u))) & Vars.but(Con{G.J(), Read.vars()}, vs, ws)>
+        Vars.has(ws, G.J(), Gr.U(Nat.min(u, w))) & Vars.but(Con{G.J(), Read.vars()}, vs, ws)>
 
 # after some passes of the loop the lane has read the board, no word of a buffer is another one, and it decides next
 def Reads() -> Type:
