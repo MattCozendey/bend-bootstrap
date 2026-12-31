@@ -1,0 +1,78 @@
+Track lanesproof: the first two lemmas of the proof of the GPU lanes. The track stop (session_01S71dGkyjgTTWQmzQwwwE6F, branch wip/stop) wrote the program and writes now the invariant and the list of all lemmas; you begin with the two that need neither. The owner keeps the lanes in this PR.
+Read the head of src/Targets/Spirv/Machine/group.bend (the text of the design) and src/Targets/Spirv/Build/group.bend whole. handover/state-old.txt has the notes of stop, newest first.
+TASKS, in this order:
+ 1. Blocks.hoist (Build/group.bend): a frame that a block pushes first, without the value that it waits for, is pushed before the rest of the block. Statement: for each block and each state, the block and the hoisted block come to the same call with the same values, the same stack and the same memory up to the place of new cells (say exactly what differs), with at most a stated number of steps more; and a block that hoist does not change stays the same term. It must hold for every program that the builder can give, not only for the ones of the gate.
+ 2. Bulk (Machine/group.bend): Rt.scan and Rt.slide as some words in a turn, by the mark 128 on an Op.go as their first instruction. Statement: Bulk leaves memory and registers as the two functions Rt.scan and Rt.slide do, for every number of words, also 0 and the last word of a page.
+ 3. Then the lemmas that stop marks as FREE, one at a time: ask stop which one.
+ Statement first for each, pushed, a few lines to me and to stop. If hoist or Bulk is wrong for some program, that is the most important report; do not change the code of the lanes yourself, tell stop.
+ The lanes are not used by the product yet; no law of today changes.
+
+STATE OF THE TRACK lanesproof, 2026-12-31, after the merges of 63fe19c6 (wip/w34), f50e61ddc (wip/lanescells) and 2134c3811 and 3fad10b31 (wip/lanesbase) (newer than the task list above)
+
+WHOLE BOOK: 112,287 of 112,287 at 5a18c2a1 (hash 9d892a85bd970c44). 36b56277: 117,283 of 117,283. d02f2665: 117,424 of 117,424. 924328c4: 118,015 of 118,015, with Turn, Row and M4. b1ccb28a: 118,128 of 118,128, with the machine turns (C7).
+ Where 6ffec66d is merged the book does not compile without the repair of gc_back.bend and lane_collected.bend in 7357c54a: collect_run.bend uses a lemma that 6ffec66d had overwritten. 924328c4 has these two files.
+
+1. Blocks.hoist, F1 (Build/proofs). CLOSED: no premise is left.
+ hoist_spec.bend   the statement: Turns.follow (runs) and Blocks.stay (a block that is not touched). Premise: Prog.is_framed.
+ hoist_table, hoist_stay, hoist_find, hoist_enter, hoist_step, hoist_act, hoist_push, hoist_run   the proof, in this order.
+ hoist_words.bend  a well formed program that holds 9 words before hoisting and 18 after. The supervisor: nothing on memory in F1, stop chooses the way back.
+ framed_spec.bend, framed_join, framed_recode, framed_better, framed_book   the premise for the program of each book.
+ The code: Hoists.all and Hoists.of take a frame only when each level in its first push is less than n (agreed with the supervisor). 14 programs have the same bytes; count: 1,356,205,018 -> 1,356,205,470 instructions of the compiler, deep: equal.
+ Compiler/Drive/proofs/act_push.bend: one lemma for each function of Drive that gives an act.
+2. Bulk, C4
+ Machine/proofs/bulk_spec.bend    the steps of Rt.slide and Rt.scan on the cells, and the statements Slide.turn and Scan.turn.
+ Machine/proofs/bulk_slide.bend   Slide.turn. PROVEN. Its first half (variables, runs) serves Scan.turn too.
+ Link/proofs/slide_spec.bend      Slide.means: the steps on the halves of the cells are the rounds of the code on the words. PROVEN: slide_word, slide_cells, slide_means.
+ Link/proofs/slide_code.bend      turn: one turn of the shader is min(8, c) rounds of Slide.code (Slide.turn, Slide.means and slide.step of lane_slide.bend). asks.heap: in a right heap no word stops the code. PROVEN.
+ Link/proofs/slide_real.bend      a state that meets the premises.
+ Compiler/Runtime/proofs/scan_steps.bend   the steps on the words (S.Pass), and the statement Scan.code. scan_code.bend: Rt.scan, Rt.follow, Rt.move and Rt.copy do these steps. PROVEN.
+ Compiler/Runtime/proofs/scan_heap.bend    in a right heap (In.Inv) no word stops a step, and the steps end (fines). PROVEN.
+ Link/proofs/scan_spec, scan_word, scan_look, scan_cases, scan_means   what Turn needs of the halves of the words. B.Scan, Scan.means and Scan.turn are deleted (the supervisor): Turn takes their place.
+ Link/proofs/turn_spec.bend       Turn: one turn of Gr.Scan.bulk is d steps, but for the words after the first 8 of a cell. The statement says that the code ends, that nothing else changes, that a turn does something, and that a scan that is over goes on
+                                  to the next instruction. PROVEN: turn_vars, turn_mem, turn_copy, turn_ctl, turn_rest, turn_words, turn_move, turn_find, turn_bulk; two real states: turn_real.
+ Link/proofs/turn_row.bend        Row: the same with all steps that are left. Each turn takes from what is left, and the last one leaves with the words of the end. PROVEN.
+ Link/proofs/turn_heap.bend       the premise of Row holds in a right heap, and Rt.scan ends with the same words. PROVEN.
+ C7, a turn of the machine:
+ Machine/proofs/marked_turn.bend  Turn.marked: at a marked instruction Group.turn runs Bulk, takes the next instruction that Bulk leaves, counts itself, and does nothing else. For any work of Bulk. PROVEN.
+ Link/proofs/turn_next.bend       Scan.next: from one turn of the machine to the next in Rt.scan (Here), or the scan is over (Done): then At.follow and At.copy are 0 again. begin: with 0 there, a scan starts right. PROVEN; a real state: turn_real.
+ Machine/proofs/marked_slide.bend Slide.next: the same for Rt.slide. PROVEN; a real state: Link/proofs/marked_real.bend.
+ Turn.early in marked_turn.bend: the turn at the start of a block that has a new one (Go.early): to the new block when the lane wants it, else 8 words on; no memory changes. PROVEN.
+ That Clean writes 0 in both words is proven by lanescells (Build/proofs/lanes_clean_code.bend on its branch), not in this one.
+ The border of a dispatch while a scan runs. PROVEN:
+ Machine/proofs/known.bend, known_facts, known_law, known_leads   a text of what is known of variables and words, and a computation that says what a code of the shader makes of it (the law `leads`).
+ Machine/proofs/border.bend       the words that a lane keeps over the border (Kept: one more line for one more word), and the computed facts for Group.end, Group.start, Group.pass and Group.decide. Three kinds of lanes: first, aside, helper.
+ Machine/proofs/spared.bend       a run that touches a word nowhere leaves it as it is (by the touches of lanesslice).
+ Link/proofs/turn_border.bend     Border.over, Border.start, Border.pass, Border.decide, Border.again: after the border the lane is at the same instruction with the same work left (Here with the same s and k).
+ Premises that the user of these laws gives: others leave the listed words, the code and Good alone (lanes_areas of lanesboard); the parts of control are apart; a lane at work is not in FL (lanesboard); a helper reads the bank First(90 + the number of its highest bit) xor its word 48,
+  and the first lane says its epoch there (lanescells). Tested with handover/trials/lanes of wip/trials on more than 200,000 states of lanes, also with 8 lanes and then 2, 3 or 4: none is false.
+  Since Group.end begins with Wrong: the word 0 of a lane at the work of an offer is not 6 when its last turn is over (border.bend, Stop).
+ A lane at an offer that goes back to its own place (Stage 11) loses this work, as the code says.
+3. Found by reading Clean: register 17 (word 34) stays too low when a request for pages of lane 0's lent work is dropped before its answer. Told to stop and to the supervisor. Not run.
+4. M4, Build/proofs/back.bend: a program with two modules has the bytes of Sh.Dispatch.words and Words.bytes. PROVEN.
+5. Two versions of a block: hoist_both.bend of wip/rolemsg (Turns.follow, for each book). This track had proven the same as Both.swap and Both.follow, with the limit of 2^20 blocks as a premise; it is taken out again. To read it: commit 61037d76f.
+ The files hoist_* are rolemsg's. On f50e61ddc alone hoist_run.bend does not fit the code.
+6. Turn.law(Deed.bulk{}) of Build/proofs/lanes_lane.bend: this track has it. DONE of it, for every marked instruction (scan, slide, early):
+ Machine/proofs/lane_same.bend       turn: a marked turn reads of the machine's variables only the registers. turn.stays: it leaves each variable alone that its parts do not set (Leaves).
+ Build/proofs/lanes_scan_view.bend   turn: a code does on what the lane sees what it does on the buffers of the walk, with the notes, for each lane and with the four words of a scan (Scan.same).
+ Build/proofs/lanes_bulk.bend        turned: the turn is a pass of the lane on its slice, the walk (N.Walk.go) gets one step N.Bulk with the same halves, and Notes.put, View.same and Scan.same of N.Lane.goes hold again.
+ From wip/simwasm (24fe2e342): like_code, note_code, lanes_own_view, lanes_own_notes as they are, lanes_walk_more with the new N.Turned and a lemma `step` for any one step.
+ Machine/proofs/known_touches.bend   from what is known of the variables (known.bend): which words of control a code touches, computed from its text; a switch with one known number is allowed.
+ Build/proofs/lanes_bulk_touches.bend   moves, early: the premise Fine of turned. Scan and slide: when the lane noted no frame since its call. Early: always, it touches no memory.
+ Machine/proofs/known_paths.bend, known_apart.bend, scan_ends.bend; Build/proofs/lanes_scan_ends.bend   scan: after a turn at the mark of Rt.scan the machine is at the same instruction, or At.follow and At.copy are 0.
+                                     slide, early: both words stay. So where another instruction runs, as the one that asks the host (Back.go), no scan is at work, when the ordinary turns leave these two words alone.
+ OPEN: Saved(h, x) -> Saved(h, y), the ONE lemma for all kinds (the supervisor, 16:50). the STATEMENT is Saved.law of Build/proofs/lanes_saved.bend, no proof yet. What reading says:
+  N.Lane.goes of ANOTHER lane has S.View.same(l, t, v, two): its walk ends with the very buffer 1 that is there now. When this lane writes a cell of its own, that clause does not carry over: the other walk would have to be
+  run again on the changed memory, which needs all words that it touched. Not shown to be false, as the buffers of its start are "there is".
+  handover/lane-sees.patch of wip/simflow 15adcf7a5 says only the words that the lane sees (Lane.view), and held.keeps of its lanes_sees.bend is then the half on the other lanes. It fits this tree (git apply --check), and is not applied here.
+  With it Like and Touch.own of lanes_scan_view.bend must follow: a cell that the turn touches has to be in the lane's places. For scan and slide that comes from the heap (turn_heap.bend, marked_slide.bend); early touches no cell.
+  The same gap is in N.Halts.at (S.View.same(0n, w, v)): in N.Mid.off the first lane is in a stop while the others still write their cells. lane-sees.patch does not change that clause.
+  THE ONE TYPE for what a turn touches (the supervisor, 19:17): Touches(n, x, zs) of Machine/proofs/turn_touches.bend, reads and writes. stays: for Saved; wider: for Stay.law of lanesorder; slice: from the view of the lane.
+  There for it: `within` of simrow (lanes_still*), `memory` of simoutput (lanes_ground_memory.bend, 53d2d9e90) for N.Memory.now.
+ OPEN: that the walk has a next turn, which comes from the call that runs (Turns.law): a premise with a name.
+7. B2 (the change of the module): not begun. The state file of lanesslice has it too.
+
+FILES OF OTHER TRACKS THAT THIS ONE CHANGED, for the review at the end (no law changed):
+ Compiler/Drive/proofs/prog_run, prog_land, prog_opt, prog_part, prog_whole; Compiler/Flat/proofs/whole_plain; Targets/Spirv/Build/group.bend (Atom.is_early, Atoms.are_early, Hoists.all, Hoists.of); src/main.bend (imports).
+
+HOW TO CHECK FAST: from the root, `bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/hoist_run` (3 s). It takes only the defs that the file reaches, with the proofs of laws.
+ tools/check.ts cannot judge hoist_run.bend by itself: "no term was found for the type of .. main.fine~memory". The whole book has to.
