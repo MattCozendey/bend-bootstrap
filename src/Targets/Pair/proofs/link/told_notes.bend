@@ -135,24 +135,39 @@ def drop.rule(u: Ro.Talk, -k: U32, -next: Nn.Talks(), h: Ro.Told.drop(k, u, next
     case Ro.Talk{_, _, _, _, _, _, _, _}:
       h
 
+def lent.forked(t: Ro.Talk, -k: U32, -o: Ro.Open) -> {Ro.Talk.lent(Fk.forked(t, k, o)) == Ro.Talk.lent(t) : List<&2, Ro.Spot>}:
+  match t:
+    case Ro.Talk{_, _, _, _, _, _, _, _}:
+      {==}
+
+def lent.stopped(t: Ro.Talk, -k: U32) -> {Ro.Talk.lent(Sa.stopped(t, k)) == Ro.Talk.lent(t) : List<&2, Ro.Spot>}:
+  match t:
+    case Ro.Talk{_, _, _, _, _, _, _, _}:
+      {==}
+
+def lent.dropped(t: Ro.Talk, -k: U32) -> {Ro.Talk.lent(Wo.dropped(t, k)) == Ro.Talk.lent(t) : List<&2, Ro.Spot>}:
+  match t:
+    case Ro.Talk{_, _, _, _, _, _, _, _}:
+      {==}
+
 # One note
 # --------
 
 # z: the state after it. m: the link
 def Went(+f: R.Fix, +x: Ru.Cur, +m: L.Link, +e: Maybe<&2, L.Body>, next: Nn.Talks()) -> Type:
-  Sigma<Ru.Cur, z => K.P2({Ru.Cur.l(z) == m : L.Link}, {Ru.heap(z) == Ru.heap(x) : Ru.Heap()}) & next(Ru.Cur.t(z)) & Ru.Good(f, Ru.at(f, z), e)>
+  Sigma<Ru.Cur, z => K.P2({Ru.Cur.l(z) == m : L.Link}, K.P2({Ru.heap(z) == Ru.heap(x) : Ru.Heap()}, {Ro.Talk.lent(Ru.Cur.t(z)) == Ro.Talk.lent(Ru.Cur.t(x)) : List<&2, Ro.Spot>})) & next(Ru.Cur.t(z)) & Ru.Good(f, Ru.at(f, z), e)>
 
-def went.fork(+f: R.Fix, x: Ru.Cur, +m: L.Link, +e: Maybe<&2, L.Body>, -next: Nn.Talks(), +v: Ro.Talk, hn: next(v), +si: S.Since(f, Ru.at(f, x)), +hp: Hp.Heaps(Ru.at(f, x), e), h: Fo.Forked(Ru.at(f, x), m, v)) -> Went(f, x, m, e, next):
-  match x si hp h:
-    case Ru.Cur{+t, +l, +d, +g0, +h0, +a0, +names, +b} +s1 +p1 Tuple{+g1, Tuple{tk, Tuple{n, s}}}:
+def went.fork(+f: R.Fix, x: Ru.Cur, +m: L.Link, +e: Maybe<&2, L.Body>, -next: Nn.Talks(), +v: Ro.Talk, el: {Ro.Talk.lent(v) == Ro.Talk.lent(Ru.Cur.t(x)) : List<&2, Ro.Spot>}, hn: next(v), +si: S.Since(f, Ru.at(f, x)), +hp: Hp.Heaps(Ru.at(f, x), e), h: Fo.Forked(Ru.at(f, x), m, v)) -> Went(f, x, m, e, next):
+  match x el si hp h:
+    case Ru.Cur{+t, +l, +d, +g0, +h0, +a0, +names, +b} e1 +s1 +p1 Tuple{+g1, Tuple{tk, Tuple{n, s}}}:
       +y = {Ru.at(f, Ru.Cur{t, l, d, g0, h0, a0, names, b}) : R.Fix}
-      Tuple{Ru.Cur{v, m, d, g1, h0, a0, names, b}, Tuple{Tuple{{==}, {==}}, Tuple{hn, Tuple{tk, Tuple{n, Tuple{S.since.then(f, y, Fo.with(y, m, v, g1), {==}, s1, s), p1}}}}}}
+      Tuple{Ru.Cur{v, m, d, g1, h0, a0, names, b}, Tuple{Tuple{{==}, Tuple{{==}, e1}}, Tuple{hn, Tuple{tk, Tuple{n, Tuple{S.since.then(f, y, Fo.with(y, m, v, g1), {==}, s1, s), p1}}}}}}
 
-def went.done(+f: R.Fix, x: Ru.Cur, +m: L.Link, +e: Maybe<&2, L.Body>, -next: Nn.Talks(), +v: Ro.Talk, hn: next(v), +si: S.Since(f, Ru.at(f, x)), +hp: Hp.Heaps(Ru.at(f, x), e), h: Tk.Tokens(R.Fix.r(f), m, R.Fix.d(Ru.at(f, x))) & Wo.Done(Ru.at(f, x), m, v)) -> Went(f, x, m, e, next):
-  match x si hp h:
-    case Ru.Cur{+t, +l, +d, +g0, +h0, +a0, +names, +b} +s1 +p1 Tuple{tk, Tuple{n, s}}:
+def went.done(+f: R.Fix, x: Ru.Cur, +m: L.Link, +e: Maybe<&2, L.Body>, -next: Nn.Talks(), +v: Ro.Talk, el: {Ro.Talk.lent(v) == Ro.Talk.lent(Ru.Cur.t(x)) : List<&2, Ro.Spot>}, hn: next(v), +si: S.Since(f, Ru.at(f, x)), +hp: Hp.Heaps(Ru.at(f, x), e), h: Tk.Tokens(R.Fix.r(f), m, R.Fix.d(Ru.at(f, x))) & Wo.Done(Ru.at(f, x), m, v)) -> Went(f, x, m, e, next):
+  match x el si hp h:
+    case Ru.Cur{+t, +l, +d, +g0, +h0, +a0, +names, +b} e1 +s1 +p1 Tuple{tk, Tuple{n, s}}:
       +y = {Ru.at(f, Ru.Cur{t, l, d, g0, h0, a0, names, b}) : R.Fix}
-      Tuple{Ru.Cur{v, m, d, g0, h0, a0, names, b}, Tuple{Tuple{{==}, {==}}, Tuple{hn, Tuple{tk, Tuple{n, Tuple{S.since.then(f, y, Wo.with(y, m, v), {==}, s1, s), p1}}}}}}
+      Tuple{Ru.Cur{v, m, d, g0, h0, a0, names, b}, Tuple{Tuple{{==}, Tuple{{==}, e1}}, Tuple{hn, Tuple{tk, Tuple{n, Tuple{S.since.then(f, y, Wo.with(y, m, v), {==}, s1, s), p1}}}}}}
 
 def Fork.rule(+f: R.Fix, +t: Ro.Talk, +under: Maybe<&2, U32>, +k: U32, +at: U32, next: Nn.Talks()) -> Type:
   {Ro.Parent.is_ok(R.Fix.main(f), under, W.work(t)) == True{} : Bool} & {Ro.Table.get(~Ro.Open, W.open(t), k) == None{} : Maybe<&2, Ro.Open>} & Sigma<Pa.Offer, o => {Ro.Item.offer(Ro.Table.get(~Bo.Item, W.sent(t), at)) == Some{o} : Maybe<&2, Pa.Offer>} & Ro.Offer.is_real(R.Fix.r(f), o) & next(Fk.forked(t, k, Ro.Open{under, o}))>
@@ -162,7 +177,7 @@ def go.fork(+f: R.Fix, x: Ru.Cur, +e: Maybe<&2, L.Body>, +under: Maybe<&2, U32>,
   match x hs g h:
     case Ru.Cur{+t, +l, +d, +g0, +h0, +a0, +names, +b} Tuple{+hm, Tuple{+hw, Tuple{+hd, _}}} Tuple{tk, Tuple{+n, Tuple{+si, +hp}}} Tuple{+h1, Tuple{+h2, Tuple{+o, Tuple{+h3, Tuple{h4, hn}}}}}:
       +x1 = {Ru.Cur{t, l, d, g0, h0, a0, names, b} : Ru.Cur}
-      went.fork(f, x1, L.Link.fork(l, R.Fix.w(f), under, k, at), e, next, Fk.forked(t, k, Ro.Open{under, o}), hn, si, hp, Fo.fork(Ru.at(f, x1), under, k, at, o, hw, hm, hd, no, n, tk, h1, h2, h3, h4))
+      went.fork(f, x1, L.Link.fork(l, R.Fix.w(f), under, k, at), e, next, Fk.forked(t, k, Ro.Open{under, o}), lent.forked(t, k, Ro.Open{under, o}), hn, si, hp, Fo.fork(Ru.at(f, x1), under, k, at, o, hw, hm, hd, no, n, tk, h1, h2, h3, h4))
 
 def Ready.rule(+f: R.Fix, +t: Ro.Talk, +k: U32, +at: U32, next: Nn.Talks()) -> Type:
   Sigma<Pa.Offer, o => Sigma<Fl.Val, v => {Ro.Table.get(~Pa.Offer, W.work(t), k) == Some{o} : Maybe<&2, Pa.Offer>} & {Ro.Item.value(Ro.Table.get(~Bo.Item, W.sent(t), at)) == Some{v} : Maybe<&2, Fl.Val>} & Ro.Offer.gives(R.Fix.r(f), o, v) & next(Sa.stopped(t, k))>>
@@ -191,14 +206,14 @@ def go.ready(+f: R.Fix, x: Ru.Cur, +e: Maybe<&2, L.Body>, +k: U32, +at: U32, -ne
       +w = {R.Fix.w(f) : L.Who}
       +i = {L.Link.node(l, w, at) : U32}
       +kd = {Kd.kid(l, w, d, g0, Wo.X0(y), Wo.now.spots(y, n), t, Wo.now.talks(y, n), at, v, h2) : Kd.Kid(l, d, i, v)}
-      went.done(f, x1, L.Link.ended(l, k, L.Answer.value{i}), e, next, Sa.stopped(t, k), hn, si, hp, Ed.ended(y, k, L.Answer.value{i}, o, h1, n, good(l, d, i, v, kd), (%Equal.sym(Maybe<&2, Fl.Val>, Ro.Item.value(I.item(d, i)), Some{v}, value(l, d, i, v, kd)) : Tk.Gives(R.Fix.r(f), Some{o}, _); gives(R.Fix.r(f), o, v, h3)), tk))
+      went.done(f, x1, L.Link.ended(l, k, L.Answer.value{i}), e, next, Sa.stopped(t, k), lent.stopped(t, k), hn, si, hp, Ed.ended(y, k, L.Answer.value{i}, o, h1, n, good(l, d, i, v, kd), (%Equal.sym(Maybe<&2, Fl.Val>, Ro.Item.value(I.item(d, i)), Some{v}, value(l, d, i, v, kd)) : Tk.Gives(R.Fix.r(f), Some{o}, _); gives(R.Fix.r(f), o, v, h3)), tk))
 
 def go.none(m: Maybe<&2, Pa.Offer>, +f: R.Fix, +x: Ru.Cur, +e: Maybe<&2, L.Body>, +k: U32, -next: Nn.Talks(), hm: {Ro.Table.get(~Pa.Offer, W.work(Ru.Cur.t(x)), k) == m : Maybe<&2, Pa.Offer>}, hs: So(Maybe.is_some(&2, Pa.Offer, m)), g: Ru.Good(f, Ru.at(f, x), e), hn: next(Sa.stopped(Ru.Cur.t(x), k))) ->
   Went(f, x, L.Link.ended(Ru.Cur.l(x), k, L.Answer.local{}), e, next):
   match m x g:
     case Some{+o} Ru.Cur{+t, +l, +d, +g0, +h0, +a0, +names, +b} Tuple{tk, Tuple{+n, Tuple{+si, +hp}}}:
       +x1 = {Ru.Cur{t, l, d, g0, h0, a0, names, b} : Ru.Cur}
-      went.done(f, x1, L.Link.ended(l, k, L.Answer.local{}), e, next, Sa.stopped(t, k), hn, si, hp, Ed.ended(Ru.at(f, x1), k, L.Answer.local{}, o, hm, n, Unit{}, Unit{}, tk))
+      went.done(f, x1, L.Link.ended(l, k, L.Answer.local{}), e, next, Sa.stopped(t, k), lent.stopped(t, k), hn, si, hp, Ed.ended(Ru.at(f, x1), k, L.Answer.local{}, o, hm, n, Unit{}, Unit{}, tk))
     case None{} +x1 _:
       K.ff(Went(f, x1, L.Link.ended(Ru.Cur.l(x1), k, L.Answer.local{}), e, next), hs)
 
@@ -207,7 +222,7 @@ def go.drop(+f: R.Fix, x: Ru.Cur, +e: Maybe<&2, L.Body>, +k: U32, -next: Nn.Talk
   match x hs g:
     case Ru.Cur{+t, +l, +d, +g0, +h0, +a0, +names, +b} Tuple{_, Tuple{+hw, Tuple{_, +hq}}} Tuple{tk, Tuple{+n, Tuple{+si, +hp}}}:
       +x1 = {Ru.Cur{t, l, d, g0, h0, a0, names, b} : Ru.Cur}
-      went.done(f, x1, L.Link.drop(l, L.Link.by_ticket(l, R.Fix.w(f), k)), e, next, Wo.dropped(t, k), hn, si, hp, Wo.drop(Ru.at(f, x1), k, hw, hq, n, tk, hj))
+      went.done(f, x1, L.Link.drop(l, L.Link.by_ticket(l, R.Fix.w(f), k)), e, next, Wo.dropped(t, k), lent.dropped(t, k), hn, si, hp, Wo.drop(Ru.at(f, x1), k, hw, hq, n, tk, hj))
 
 def go.none.rule(+f: R.Fix, +x: Ru.Cur, +e: Maybe<&2, L.Body>, +k: U32, -next: Nn.Talks(), g: Ru.Good(f, Ru.at(f, x), e), h: {Maybe.is_some(&2, Pa.Offer, Ro.Table.get(~Pa.Offer, W.work(Ru.Cur.t(x)), k)) == True{} : Bool} & next(Sa.stopped(Ru.Cur.t(x), k))) -> Went(f, x, L.Link.ended(Ru.Cur.l(x), k, L.Answer.local{}), e, next):
   match h:
@@ -239,17 +254,17 @@ def since.good(+f: R.Fix, -y: R.Fix, -e: Maybe<&2, L.Body>, g: Ru.Good(f, y, e))
     case Tuple{tk, Tuple{n, Tuple{+si, hp}}}:
       Tuple{si, Tuple{tk, Tuple{n, Tuple{si, hp}}}}
 
-def went.more(+f: R.Fix, +x: Ru.Cur, +z: Ru.Cur, +m: L.Link, +e: Maybe<&2, L.Body>, -next: Nn.Talks(), +a: {Ru.heap(z) == Ru.heap(x) : Ru.Heap()}, h: Went(f, z, m, e, next)) -> Went(f, x, m, e, next):
+def went.more(+f: R.Fix, +x: Ru.Cur, +z: Ru.Cur, +m: L.Link, +e: Maybe<&2, L.Body>, -next: Nn.Talks(), +a: {Ru.heap(z) == Ru.heap(x) : Ru.Heap()}, +el: {Ro.Talk.lent(Ru.Cur.t(z)) == Ro.Talk.lent(Ru.Cur.t(x)) : List<&2, Ro.Spot>}, h: Went(f, z, m, e, next)) -> Went(f, x, m, e, next):
   match h:
-    case Tuple{+z2, Tuple{Tuple{b, c}, r}}:
-      Tuple{z2, Tuple{Tuple{b, Equal.trans(Ru.Heap(), Ru.heap(z2), Ru.heap(z), Ru.heap(x), c, a)}, r}}
+    case Tuple{+z2, Tuple{Tuple{b, Tuple{c, d}}, r}}:
+      Tuple{z2, Tuple{Tuple{b, Tuple{Equal.trans(Ru.Heap(), Ru.heap(z2), Ru.heap(z), Ru.heap(x), c, a), Equal.trans(List<&2, Ro.Spot>, Ro.Talk.lent(Ru.Cur.t(z2)), Ro.Talk.lent(Ru.Cur.t(z)), Ro.Talk.lent(Ru.Cur.t(x)), d, el)}}, r}}
 
 def notes.next(+f: R.Fix, +x: Ru.Cur, +rest: Nn.Notes(), +m: L.Link, +e: Maybe<&2, L.Body>, -next: Nn.Talks(), +hs: Still(f), +no: Su.Fa(L.Link.is_full(L.Link.notes(rest, R.Fix.w(f), m))),
   h: Went(f, x, m, e, u => Ro.Notes.are_right(rest, R.Fix.r(f), R.Fix.main(f), u, next)), ih: @+z: Ru.Cur -> Su.Fa(L.Link.is_full(L.Link.notes(rest, R.Fix.w(f), Ru.Cur.l(z)))) -> Ru.Good(f, Ru.at(f, z), e) -> Ro.Notes.are_right(rest, R.Fix.r(f), R.Fix.main(f), Ru.Cur.t(z), next) -> Went(f, z, L.Link.notes(rest, R.Fix.w(f), Ru.Cur.l(z)), e, next)) ->
   Went(f, x, L.Link.notes(rest, R.Fix.w(f), m), e, next):
   match h:
-    case Tuple{+z, Tuple{Tuple{+a, +b}, Tuple{hn, g}}}:
-      went.more(f, x, z, L.Link.notes(rest, R.Fix.w(f), m), e, next, b, (%a : Went(f, z, L.Link.notes(rest, R.Fix.w(f), _), e, next); ih(z)((%Equal.sym(L.Link, Ru.Cur.l(z), m, a) : Su.Fa(L.Link.is_full(L.Link.notes(rest, R.Fix.w(f), _))); no))(g)(hn)))
+    case Tuple{+z, Tuple{Tuple{+a, Tuple{+b, +el}}, Tuple{hn, g}}}:
+      went.more(f, x, z, L.Link.notes(rest, R.Fix.w(f), m), e, next, b, el, (%a : Went(f, z, L.Link.notes(rest, R.Fix.w(f), _), e, next); ih(z)((%Equal.sym(L.Link, Ru.Cur.l(z), m, a) : Su.Fa(L.Link.is_full(L.Link.notes(rest, R.Fix.w(f), _))); no))(g)(hn)))
 
 def notes.first(+n: Ro.Note, +rest: Nn.Notes(), +f: R.Fix, +x: Ru.Cur, +e: Maybe<&2, L.Body>, -next: Nn.Talks(), +hs: Still(f), +no: Su.Fa(L.Link.is_full(L.Link.notes(Con{n, rest}, R.Fix.w(f), Ru.Cur.l(x)))), g: S.Since(f, Ru.at(f, x)) & Ru.Good(f, Ru.at(f, x), e), h: Ro.Notes.are_right(Con{n, rest}, R.Fix.r(f), R.Fix.main(f), Ru.Cur.t(x), next)) ->
   Went(f, x, L.Link.note(n, R.Fix.w(f), Ru.Cur.l(x)), e, u => Ro.Notes.are_right(rest, R.Fix.r(f), R.Fix.main(f), u, next)):
@@ -262,7 +277,7 @@ def notes(ns: Nn.Notes(), +f: R.Fix, +x: Ru.Cur, +e: Maybe<&2, L.Body>, -next: N
   Went(f, x, L.Link.notes(ns, R.Fix.w(f), Ru.Cur.l(x)), e, next):
   match ns:
     case Nil{}:
-      Tuple{x, Tuple{Tuple{{==}, {==}}, Tuple{h, g}}}
+      Tuple{x, Tuple{Tuple{{==}, Tuple{{==}, {==}}}, Tuple{h, g}}}
     case Con{+n, +rest}:
       notes.next(f, x, rest, L.Link.note(n, R.Fix.w(f), Ru.Cur.l(x)), e, next, hs, no, notes.first(n, rest, f, x, e, next, hs, no, since.good(f, Ru.at(f, x), e, g), h),
         (+z) => no2 => g2 => h2 => notes(rest, f, z, e, next, hs, no2, g2, h2))

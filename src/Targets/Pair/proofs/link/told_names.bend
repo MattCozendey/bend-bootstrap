@@ -90,6 +90,16 @@ def right(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, w: Ro.Tell, 
         sent.map(t, s, u => Ro.Notes.are_right(notes, r, main, u, v => Ro.Last.is_right(~X, ~read, last, r, main, x, v, next)), u => Ro.Notes.are_right(notes, r, main, u, v => Tl.Ends(last, r, main, asked(~X, ~read, last, x), v, next)),
           (+u) => b => note.map(notes, r, main, u, v => Ro.Last.is_right(~X, ~read, last, r, main, x, v, next), v => Tl.Ends(last, r, main, asked(~X, ~read, last, x), v, next), (+v) => c => ends.is(~X, ~read, last, r, main, x, v, next, c), b), a)}}
 
+# LAW: the pair holds the blocks that it lent
+def lends(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, es: List<&2, Ro.Entry>, +x: X, +xs: List<&2, Ro.Spot>) -> {Ne.Entries.lend(es, xs) == Tl.lends(pieces(~X, ~read, es, x), xs) : List<&2, Ro.Spot>}:
+  match es:
+    case Nil{}:
+      {==}
+    case Con{Ro.Entry.block{Ro.Spot{+a, +n}, _, _}, +rest}:
+      lends(~X, ~read, rest, x, Con{Ro.Spot{a, n}, xs})
+    case Con{Ro.Entry.retire{_}, +rest}:
+      lends(~X, ~read, rest, x, xs)
+
 # The names
 # ---------
 
@@ -125,3 +135,6 @@ def real.parts(+es: List<&2, Ro.Entry>, +p: Ne.Parts<T.Bytes()>) -> {Ne.Parts.na
 
 def real.request(+last: Ro.Last, +h: Tl.Heap()) -> {Ne.Last.name(~T.Bytes(), ~Unit, ~nothing, ~Nil{}, last, Unit{}, h) == Tl.request(last, asked(~Unit, ~nothing, last, Unit{}), h) : Ne.Asked<T.Bytes()>}:
   request(~Unit, ~nothing, last, Unit{}, h)
+
+def real.lends(+es: List<&2, Ro.Entry>, +xs: List<&2, Ro.Spot>) -> {Ne.Entries.lend(es, xs) == Tl.lends(pieces(~Unit, ~nothing, es, Unit{}), xs) : List<&2, Ro.Spot>}:
+  lends(~Unit, ~nothing, es, Unit{}, xs)

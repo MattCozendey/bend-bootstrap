@@ -92,6 +92,11 @@ def waited.rest(u: Ro.Talk, -x: Ro.Wait, -as: List<&2, I.Bs()>) -> {W.rest(waite
     case Ro.Talk{_, _, _, _, _, _, _, _}:
       {==}
 
+def waited.lent(u: Ro.Talk, -x: Ro.Wait, -as: List<&2, I.Bs()>) -> {Ro.Talk.lent(waited(u, x, as)) == Ro.Talk.lent(u) : List<&2, Ro.Spot>}:
+  match u:
+    case Ro.Talk{_, _, _, _, _, _, _, _}:
+      {==}
+
 # The side after it
 # -----------------
 
