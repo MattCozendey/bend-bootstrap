@@ -274,7 +274,7 @@ def lift(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +cs: S.Cells, +d: Ss.Call
 
 def calls(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, h: Here(g, x, l, c, z, v, cs, s)) -> Hp.Ex(Nt.Wd, w => Gc.And(N.Prog.calls(g, l, c, w, z, v, cs, s), Bl.Forks.at(Nil{}, N.Prog.nums(g), c, S.Cells.mem(cs), w, 0n))):
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+w, Tuple{_, Tuple{a, _}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+w, Tuple{_, Tuple{Tuple{a, _}, _}}}}}}}}:
       (w, (a, Unit{}))
 
 # the lane at its own call

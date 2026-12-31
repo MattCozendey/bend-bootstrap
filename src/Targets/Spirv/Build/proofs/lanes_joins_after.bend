@@ -310,6 +310,6 @@ def after.of(h: L.Here, x: Me.St, +u: Me.St, +own: Maybe<&2, S.Own>, +c: Ss.Call
 def after() -> Jl.After.law():
   +h => +x => +u => +own => +c => +es => +ep => +said => +cs => +ws => +ds => +v => +w => +ws0 => +v0 => +xs => +ns => +m => +s => +e => +i => +le => +f => +wk => +su => go => tu => cm => after.of(h, x, u, own, c, es, ep, said, cs, ws, ds, v, w, ws0, v0, xs, ns, m, s, e, i, le, f, wk, su, go, tu, cm)
 
-# L.Turn.law for the kind joins, from the four parts that are left
-def joins(owns: Jl.Own.law(), lens: Jl.Lens.law(), come: Jl.Comes.law(), count: Jl.Count.law()) -> L.Turn.law(L.Deed.joins{}):
-  Jl.joins(owns, lens, come, after(), count)
+# L.Turn.law for the kind joins, from the parts that are left
+def joins(lens: Jl.Lens.law(), come: Jl.Comes.law(), count: Jl.Count.law()) -> L.Turn.law(L.Deed.joins{}):
+  Jl.joins(Jl.holds(), lens, come, after(), count)

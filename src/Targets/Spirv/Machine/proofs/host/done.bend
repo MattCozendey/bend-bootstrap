@@ -81,7 +81,7 @@ def ask(q: Maybe<&2, List<&2, Word(8n)>>, +m: Mm.Buffers, r: Md.Rest) -> Done(Md
 def pages(+m: Mm.Buffers, +a: U32, +n: U32, r: Md.Rest, +most: U32) -> Done(Md.Pages(m, a, n, r, most)):
   match r:
     case Md.Rest{+ts, +gs, +xs, +qs}:
-      next.maybe(Sv.Spirv.grow(m, a, n, Sv.Spirv.answer(gs), most), Md.Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs})
+      next.maybe(Md.Granted(m, a, n, Sv.Spirv.answer(gs), most), Md.Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs})
 
 def low(b0: Bool, b1: Bool, b2: Bool, +m: Mm.Buffers, +a: U32, +n: U32, +r: Md.Rest, +most: U32) -> Done(Md.Serve(U32{WCon{b0, WCon{b1, WCon{b2, Word.zero(Nu.n29())}}}}, m, a, n, r, most)):
   match b0 b1 b2:

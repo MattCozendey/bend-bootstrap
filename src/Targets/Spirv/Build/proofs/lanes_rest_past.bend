@@ -222,6 +222,9 @@ def low.same(ps: H.Spots(), +y: Rt.Layout, +l: Nat, +m: H.Mem(), +m2: H.Mem(), +
       Tu.low.pick(Nat.is_le(Nat.add(n, a), b), a, n, N.Shown.low(rest, b), b, m, m2, {==}, _ => Pl.wrote.words(m, m2, Writes(y, l, ss, rs, gone), a, n, writes(y, l, m, shown, ns, ss, rs, gone, u, w, a, n, r, hg, an, sp), wr),
         low.same(rest, y, l, m, m2, shown, ns, ss, rs, gone, u, w, b, r, hg, wr, tn, ts))
 
+def ends.refl(+v: Mm.Buffers) -> E.Ends.up(v, v):
+  +e => a => i => (e, (a, (i, K.le.refl(e))))
+
 # LEMMA: what the checkpoint of the call c below the word b says of the cells and of the memory
 def kept(+g: N.Prog, +q: Ss.Fix, +l: Nat, +m: H.Mem(), +m2: H.Mem(), +shown: H.Spots(), +js: H.Spots(), +ns: H.Spots(), +ns2: H.Spots(), +ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +rs: Re.Recs(), +gone: H.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +c: Ss.Call, +b: Nat, +mo: U32,
   +f: Tu.Fine(N.Prog.layout(g), shown, ns, ss), +r: Re.Recs.now(rs, S.Cells{m, shown, ns, ss}, u, w), +hg: Re.All.had(gone, ns), +h2: Re.Notes.step(ns, ns2, Re.New.places(ss, l, N.Prog.layout(g), gone)), +e: {P.Lanes.less(ss, l) == P.Lanes.less(ss2, l) : List<&2, S.Lane>}, +nw: Re.Shown.new(js, Ap.app(Re.Own.room(ss, l, N.Prog.layout(g)), gone)),
@@ -249,7 +252,7 @@ def kept(+g: N.Prog, +q: Ss.Fix, +l: Nat, +m: H.Mem(), +m2: H.Mem(), +shown: H.S
   (((spaces.past(ss, ss2, l, y, gone, b, e, c2, p, gp), P.apart.join(ns2, S.Spaces.spans(ss2, y), x, j, Tu.notes.clear(ns2, ns, ss, b, x, j, cn, Tu.past.less(ss, Nat.add(j, x), b, up, p), up, ng), spans.apart(ss, ss2, l, y, gone, x, j, e, c1, cs, Cl.had.apart(gone, ns, x, j, hg, cn)))),
     (Tu.sides.app(js, shown, ss, b, b, p, rf, nn, sd), ((%Equal.sym(H.Spots(), N.Shown.low(Ap.app(js, shown), b), lo, Tu.low.app(js, shown, ss, b, b, p, rf, nn)) : Lh.Closed(_, _, m2);
       Lh.closed.stay(lo, lo, m, m2, (hs, Pl.wrote.words(m, m2, Writes(y, l, ss, rs, gone), Rt.Bottom.frame(), 2n, low, wr)), hs, cl)), (Tu.real.app(js, shown, ss, y, b, b, old, p, rf, nn, rl), Tu.notes.past(ns2, ns, ss, b, b, p, rf, np, ng))))),
-    E.stays(g, q, m, m2, w, w, c, b, Writes(y, l, ss, rs, gone), li, writes(y, l, m, shown, ns, ss, rs, gone, u, w, x, j, r, hg, cn, cs), low, wr, hd))
+    E.stays(g, q, m, m2, w, w, c, b, Writes(y, l, ss, rs, gone), li, ends.refl(w), writes(y, l, m, shown, ns, ss, rs, gone, u, w, x, j, r, hg, cn, cs), low, wr, hd))
 
 # LEMMA: the hole stays empty
 def hole(+v: Mm.Buffers, +two: Nat, +y: Rt.Layout, +l: Nat, +b: Nat, +n: Nat, +mo: U32, +shown: H.Spots(), +js: H.Spots(), +ns: H.Spots(), +ns2: H.Spots(), +ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +gone: H.Spots(), +np: N.Notes.past(ns, b), +fu: Ro.Some.words(gone), +hg: Re.All.had(gone, ns), +h2: Re.Notes.step(ns, ns2, Re.New.places(ss, l, y, gone)),

@@ -188,8 +188,8 @@ def ends.two(+v0: Xs(), +b0: Mm.Buffers, +ws: Xs(), +cs: Mm.Buffers, +links: Nat
   +j = U32.add(s, G.Reg.start())
   +mi = {Lr.missed(X2.Words(X2.Does.works{x}, b), rs, s, cs, fi, {==}, al, off(b, x)) : R.Miss(X2.Words(X2.Does.works{x}, b), rs, s, 0, j)}
   +u = Ww.whole()(v0)(b0)(ws)(cs)(links)(0n)(own)(s)(l)(b)(me)(0)(0)(0)(w)(X2.Does.works{x})(0)(j)(Ws.goes()(v0)(b0)(ws)(cs)(l)(e))(hz)(Unit{})(hw)(fi)(r)(ha)(al)(mi)
-  Lr.ends(Po.After(b, x, True{}), l, v0, b0, ws, fs, cs, rs, s, sa, r, reg, over(b, x, ws, rs, r, hs),
-    (%hx : T.Until(T.Code(G.Work.start(), l, v0, b0), Ma.End(), Po.After(b, x, _), l, ws, fs, cs, rs, s, 0, j); %Ww.helper.look()(X2.Does.works{x})(0)(0) : T.Until(T.Code(G.Work.start(), l, v0, b0), _, Po.After(b, x, U32.is_ne(x, 0)), l, ws, fs, cs, rs, s, 0, j); u))
+  +t = {(%hx : T.Until(T.Code(G.Work.start(), l, v0, b0), Ma.End(), Po.After(b, x, _), l, ws, fs, cs, rs, s, 0, j); %Ww.helper.look()(X2.Does.works{x})(0)(0) : T.Until(T.Code(G.Work.start(), l, v0, b0), _, Po.After(b, x, U32.is_ne(x, 0)), l, ws, fs, cs, rs, s, 0, j); u) : T.Until(T.Code(G.Work.start(), l, v0, b0), Ma.End(), Po.After(b, x, True{}), l, ws, fs, cs, rs, s, 0, j)}
+  Lr.ends(Po.After(b, x, True{}), l, v0, b0, ws, fs, cs, rs, s, sa, 0, j, r, reg, over(b, x, ws, rs, r, hs), t, t)
 
 def drop(+two: Nat, +l: Nat, +tn: U32, +b: Bool, +p: U32, +m: Nat, +jo: U32, +se: U32, +rp: U32, +rv: U32, +fs: V.Facts(), +rs: A.Areas(), +ws: Xs(), h: L.Has.all(Then(two, l, tn, b, p, m, jo, se, rp, rv, fs, rs), ws)) -> K.P2(Bt.Vars.has(ws, G.Stage(), 0), L.Has.all(V.Un(fs, rs), ws)):
   match h:
