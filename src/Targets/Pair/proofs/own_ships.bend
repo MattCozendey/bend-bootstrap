@@ -3,7 +3,7 @@
 #
 # LEMMA start.is: it starts as low.bend does with the links of own_links.bend, so its routes copy.
 # FACTS ships.is_loop, ships.falls: the two laws for its operations. steps.bend sends one more request before the result; these facts
-# are about low.bend, before that.
+# are about low.bend, before that. own_shipped.bend has the law for steps.bend.
 
 import Base
 import ../Model/host.bend as H
