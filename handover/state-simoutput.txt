@@ -3,6 +3,11 @@ STATE OF THE TRACK simoutput (branch wip/simoutput). It has wip/simrow a4a421d6 
 DONE HERE: Main.enter.law (enter_main), Done.law and Told.law (done_law), the start of a turn (turn_open), Go.law in the text of steps.bend (go_law), run_pages: no run loses a page.
 M4 OF THE LANES: src/Targets/Spirv/Build/proofs/two_modules.bend: the host reads back the two modules and the code from Two.bytes, for any two shaders. 1374 of 1374.
   Its premises: the number of words of each module fits 32 bits, Spirv.part of each is a part, and the code is few (CodeFits). They are not shown here for the two real shaders.
+E2 AND E3 OF THE LANES (lanes-memory.txt of codec): src/Targets/Spirv/Build/proofs/lanes_ground.bend, on the text of wip/lanescells bcd93ec45. 1346 of 1346 in its small book. In no whole book yet.
+  Held = N.Check.at and four facts that it lacks: the words of the call are below the ground; the bottom frame is as it was; no array at the checkpoint; Clear: also the notes and the watched frames are apart from it.
+  N.Check.now has to take Held and Clear. Then e2 keeps Held for all that a lane writes in its places and the notes, clear.inside and clear.past keep Clear, back gives the call in the memory of now, e3 and e3.helper: status 5.
+  OPEN: that each step of a lane gives S.Wrote (Lane.law); the last stop of a turn (At.last = 1), which moves the checkpoint and must not be refused after that; that Pieces.make starts with Held.
+  Real states: handover/checkpoint-clauses.rs, 8 runs, none false. The reader does not ask for "no array".
 
 JUDGED: a4a421d6 in parts: root_2 of 3 (split.ts of wip/jointools): 116566 of 116566. root_1 and root_3 are NOT judged: the supervisor judges the next join.
   945f0f79 compiles as one book of 136089 defs. The solver gave no verdict on it (0 answered; it takes books of up to about 131000 defs).
