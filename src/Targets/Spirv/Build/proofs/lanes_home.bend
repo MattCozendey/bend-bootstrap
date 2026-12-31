@@ -21,6 +21,7 @@ import ../../tuning.bend as Tu
 import ./lanes_state.bend as S
 import ./lanes_words.bend as Lw
 import ./lanes_now.bend as N
+import ./lanes_sees.bend as Se
 import ./lanes_holds.bend as H
 import ./lanes_ground.bend as E
 import ./lanes_boots_act.bend as Boa
@@ -78,5 +79,5 @@ def Prog.top(g: N.Prog) -> Nat:
 # STATEMENT. The state after the way back. e: the epoch then, which is the new one
 def Home.law() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+c: Ss.Call -> @+m: H.Mem() -> @+from: Nt.Wd -> @+to: Nt.Wd -> @+top: Nat -> @+full: Nat -> @+e0: Nat -> @+next0: Nt.Wd -> @+g0: Hp.Eng -> @+end: Nat -> @+next: Nt.Wd -> @+olds: H.Spots() -> @+e: U32 -> @+x: S.Cpu -> @+v: Mm.Buffers -> @+bs: Mm.Buffers ->
-    {N.Prog.layout(g) == Tu.layout() : Rt.Layout} -> {E.Fix.layout(q) == N.Prog.layout(g) : Rt.Layout} -> Boa.Fits(N.Prog.two(g)) -> S.View.of(bs, 0n, N.Prog.two(g), v) -> N.Call.goes(c) -> Was(q, N.Prog.layout(g), m, from, to, top, full, e0, next0, g0, end, olds, bs) ->
+    {N.Prog.layout(g) == Tu.layout() : Rt.Layout} -> {E.Fix.layout(q) == N.Prog.layout(g) : Rt.Layout} -> Boa.Fits(N.Prog.two(g)) -> S.View.of(bs, 0n, N.Prog.two(g), v) -> N.Call.goes(c) -> Was(q, N.Prog.layout(g), m, from, to, top, full, e0, next0, g0, end, olds, bs) -> Se.Cells.told(N.Prog.nums(g), Prog.marks(g), bs, Cells(m, Space(N.Prog.layout(g), from, to, top, full, end, next, olds))) ->
       Leaves(N.Prog.nums(g), N.Prog.two(g), e, m, Space(N.Prog.layout(g), from, to, top, full, end, next, olds), x, v) -> Comes(N.Prog.nums(g), Prog.marks(g), Prog.top(g), N.Prog.two(g), c, m, Space(N.Prog.layout(g), from, to, top, full, end, next, olds), x, v) -> N.Root.back(g, q, e, c, bs)

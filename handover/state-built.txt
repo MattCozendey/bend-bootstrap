@@ -1,0 +1,36 @@
+TRACK built: Back.go and the pieces as laws, first of words, then in the state of all lanes (N.*.now of lanes_now.bend). Branch wip/built.
+
+M = src/Targets/Spirv/Machine/proofs, B = src/Targets/Spirv/Build/proofs. "n of n" is the small book of what the file reaches, judged by our own solver.
+
+DONE, PIECES
+  M/pieces_text, pieces, pieces_make, pieces_case           Pieces.want, ask, answer, make on words, and on real words
+  B/lanes_checkpoint(_proof)                                the places of the memory after Pieces.make
+  B/lanes_make.bend, lanes_make_proof.bend                  Makes: Pieces.make gives N.Memory.now with the mode many. 2430 of 2430
+      none.at gives also the first checkpoint with its words (Begun), for lanes_ground_start.bend
+      lanes_make_numbers, words, places, regs, space, links, memory, common, ready, shown, ends: its parts
+  B/lanes_make_real.bend                                    the law on two states that are written down, without and with a checkpoint. 2621 of 2621
+
+DONE, THE WAY BACK
+  M/back_text, back, back_case; back_flat_text, back_flat, back_flat_case      Back.go on words, without and with flat arrays
+  B/lanes_home.bend, lanes_home_proof.bend                  Home.law: N.Root.back from Was, Leaves and Comes. 1617 of 1617
+  B/lanes_ticks.bend                                        turns one after another make N.Steps. 1010 of 1010
+  B/lanes_loads.bend, _turns, _proof                        Loads.law: Back.fn(i) loads the words of the call and comes to its start: gives Comes. 2103 of 2103
+      code.is: the instructions are those of the compiler (Cd.Goto.put)
+
+  B/lanes_home_real.bend                                    both laws on one state that is written down. 2464 of 2464
+  B/lanes_home_turn.bend, lanes_home_turn_proof.bend        Turn.law: all words after the turn with Back.go, and after Save.code of lanes_lane.bend then, with and without arrays. 1671 of 1671
+  B/lanes_home_goes.bend, lanes_home_goes_proof.bend        Goes.law: from the state in which the host refused memory, the turn with Back.go and the save give N.Root.back. 3667 of 3667
+      its parts: lanes_home_memory (the memory of the way back), _kept (which words are there after the turn, which stay), _regs (registers), _cells (the memory in the buffer), _arrays, _frame (the frame of the call), _view (the slice as
+      the lane sees it), _heap (Back.law on this memory), _state (what Home.law asks), _keep (what Loads.law asks)
+  B/lanes_home_goes_real.bend                               all premises of Goes.law hold on one state that is written down. 3777 of 3777
+  B/lanes_home_pass.bend                                    the pass of the loop with the question 5 is the turn of lanes_home_turn.bend, and the loop stops. 1631 of 1631
+
+OPEN
+  2 who gives its premises: Cells, Rest and Ends of lanes_home_goes.bend at the host instruction (the walk of a stop, the turns in the mode asked). Ends needs two facts that N.Check.at does not have (asked of lanescells). Scan.none:
+    lanes_scan_ends.bend of lanesproof has the marked turns
+  3 Loader: the module has the code of Back.fn at the place that Back.go reads (from Pr.Loaded)
+  4 Turn.law(Deed.again{}) of lanes_lane.bend: the other lanes in Open.off (Re.Step, Rest.law, Fill.law of lanesproof)
+  5 Turn.law(Deed.wants{}) from Makes.law
+
+ASKED OF OTHERS
+  Whole and Comes.now of lanes_make.bend: what a collection has to give before the first pieces (old is that of the layout, no arrays, closed cells, the words of the call below top)

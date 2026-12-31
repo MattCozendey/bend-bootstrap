@@ -43,6 +43,7 @@ import ../../tuning.bend as Tu
 import ./lanes_real_offer.bend as Ro
 import ./lanes_jumps_real.bend as Jr
 import ./lanes_shown.bend as Sn
+import ./lanes_sees.bend as Se
 import ./lanes_watch.bend as Wa
 import ./lanes_home_proof.bend as Hp2
 import ./lanes_loads.bend as Lo
@@ -245,6 +246,9 @@ def was() -> Hm.Was(Mr.Fix(), Layout(), Mem(), At(263168), At(263232), U32.to_na
 def leaves() -> Hm.Leaves(Ro.Nums(), 8n, 2, Mem(), Space(), Cpu(), Bs()):
   (((reads(0, 6, 300, {==}), (reads(0, 7, 72, {==}), (reads(0, 8, 76, {==}), (reads(0, 9, 1, {==}), reads(0, 10, 4294967295, {==}))))), (reads(0, 0, 0, {==}), ({==}, {==}))), (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))), ({==}, ((3, ({==}, {==})), ({==}, (24n, ({==}, {==})))))))
 
+def told() -> Se.Cells.told(Ro.Nums(), Ro.Marks(), Bs(), Hm.Cells(Mem(), Space())):
+  (((Ro.Lo(Ro.Done()), (Ro.Hi(Ro.Done()), ((Nt.Fn.rt{0n}, (({==}, {==}), ({==}, {==}))), (reads(1, Ls.At(2n), Ro.Lo(Ro.Done()), {==}), reads(1, U32.add(Ls.At(2n), 1), Ro.Hi(Ro.Done()), {==}))))), ((Ro.Lo(Nt.Wd.none{}), (Ro.Hi(Nt.Wd.none{}), ((({==}, Unit{}), ({==}, {==})), (reads(1, Ls.At(3n), Ro.Lo(Nt.Wd.none{}), {==}), reads(1, U32.add(Ls.At(3n), 1), Ro.Hi(Nt.Wd.none{}), {==}))))), Unit{})), Unit{})
+
 def h0() -> {N.Prog.layout(Prog()) == Tu.layout() : Rt.Layout}:
   {==}
 
@@ -256,4 +260,4 @@ def h2() -> Boa.Fits(N.Prog.two(Prog())):
 
 # HOME.LAW, there: the first lane is back
 def back() -> N.Root.back(Prog(), Mr.Fix(), 2, Mr.C(), Bs()):
-  Hp2.home()(Prog())(Mr.Fix())(Mr.C())(Mem())(At(263168))(At(263232))(U32.to_nat(263170))(U32.to_nat(263232))(U32.to_nat(270336))(Nt.Wd.num{0n})(Hp.Eng{33n, 100n, Nil{}})(U32.to_nat(270336))(Nt.Wd.num{0n})(Olds())(2)(Cpu())(Bs())(Bs())(h0())(h1())(h2())(view())(Unit{})(was())(leaves())(comes())
+  Hp2.home()(Prog())(Mr.Fix())(Mr.C())(Mem())(At(263168))(At(263232))(U32.to_nat(263170))(U32.to_nat(263232))(U32.to_nat(270336))(Nt.Wd.num{0n})(Hp.Eng{33n, 100n, Nil{}})(U32.to_nat(270336))(Nt.Wd.num{0n})(Olds())(2)(Cpu())(Bs())(Bs())(h0())(h1())(h2())(view())(Unit{})(was())(told())(leaves())(comes())
