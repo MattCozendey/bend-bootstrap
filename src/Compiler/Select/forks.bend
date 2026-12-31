@@ -18,6 +18,86 @@ def Frames.add(ok: Bool, u: Nat, b: Fl.Block, ws: List<&2, Nc.Rejoin>, t: Bt.Bit
     case _ _:
       t
 
+# how often the code pushes a frame of g, on all its ways
+def Code.pushes(c: Fl.Code, +g: Nt.Fn) -> Nat:
+  match c:
+    case Fl.Code.push{f, _, d}:
+      Nat.add(Bool.pick(Nat, Nt.Fn.is_eq(f, g), 1n, 0n), Code.pushes(d, g))
+    case Fl.Code.open{_, d}:
+      Code.pushes(d, g)
+    case Fl.Code.split{_, _, d}:
+      Code.pushes(d, g)
+    case Fl.Code.unpair{_, d}:
+      Code.pushes(d, g)
+    case Fl.Code.pair{_, _, d}:
+      Code.pushes(d, g)
+    case Fl.Code.data{_, d}:
+      Code.pushes(d, g)
+    case Fl.Code.rfl{_, d}:
+      Code.pushes(d, g)
+    case Fl.Code.norm{_, d}:
+      Code.pushes(d, g)
+    case Fl.Code.op{_, d}:
+      Code.pushes(d, g)
+    case Fl.Code.mat{_, _, h, m}:
+      Nat.add(Code.pushes(h, g), Code.pushes(m, g))
+    case Fl.Code.more{_, h, m}:
+      Nat.add(Code.pushes(h, g), Code.pushes(m, g))
+    case Fl.Code.num{_, _, h, m}:
+      Nat.add(Code.pushes(h, g), Code.pushes(m, g))
+    case Fl.Code.test{_, _, _, h, m}:
+      Nat.add(Code.pushes(h, g), Code.pushes(m, g))
+    case Fl.Code.len{_, h, m}:
+      Nat.add(Code.pushes(h, g), Code.pushes(m, g))
+    case Fl.Code.at{_, _, _, h, m}:
+      Nat.add(Code.pushes(h, g), Code.pushes(m, g))
+    case Fl.Code.put{_, _, _, _, h, m}:
+      Nat.add(Code.pushes(h, g), Code.pushes(m, g))
+    case Fl.Code.arm{_, _, _, h, o, m}:
+      Nat.add(Code.pushes(h, g), Nat.add(Code.pushes(o, g), Code.pushes(m, g)))
+    case Fl.Code.ret{_}:
+      0n
+    case Fl.Code.eval{_}:
+      0n
+    case Fl.Code.app{_, _, _}:
+      0n
+    case Fl.Code.apply{_, _, _}:
+      0n
+    case Fl.Code.jump{_, _}:
+      0n
+    case Fl.Code.min{_, _}:
+      0n
+    case Fl.Code.stuck{}:
+      0n
+
+def Rejoins.count(ws: List<&2, Nc.Rejoin>, +g: Nt.Fn) -> Nat:
+  match ws:
+    case Nil{}:
+      0n
+    case Con{Nc.Rejoin{f, _}, rest}:
+      Nat.add(Bool.pick(Nat, Nt.Fn.is_eq(f, g), 1n, 0n), Rejoins.count(rest, g))
+
+def Rejoins.when(b: Bool, w: Nc.Rejoin, ws: List<&2, Nc.Rejoin>) -> List<&2, Nc.Rejoin>:
+  match b:
+    case True{}:
+      Con{w, ws}
+    case False{}:
+      ws
+
+# those of ws whose frame waits for a call beside wherever the code c pushes it. A frame says only the name of its
+# function, so one that also waits for another call would not be known from the others
+def Rejoins.sure(ws: List<&2, Nc.Rejoin>, +all: List<&2, Nc.Rejoin>, +c: Fl.Code) -> List<&2, Nc.Rejoin>:
+  match ws:
+    case Nil{}:
+      Nil{}
+    case Con{Nc.Rejoin{+g, hs}, rest}:
+      Rejoins.when(Nat.is_eq(Code.pushes(c, g), Rejoins.count(all, g)), Nc.Rejoin{g, hs}, Rejoins.sure(rest, all, c))
+
+def Block.sure(b: Fl.Block, +ws: List<&2, Nc.Rejoin>) -> List<&2, Nc.Rejoin>:
+  match b:
+    case Fl.Block{_, _, _, c}:
+      Rejoins.sure(ws, ws, c)
+
 # An initial offer knows every saved value. A later one can only lose
 # values, so it cannot make an ineligible first frame eligible.
 def Frames.index(bs: List<&2, Fl.Block>, t: Bt.BitTree<Entry>) -> Bt.BitTree<Entry>:
@@ -28,7 +108,7 @@ def Frames.index(bs: List<&2, Fl.Block>, t: Bt.BitTree<Entry>) -> Bt.BitTree<Ent
       match b:
         case Fl.Block{f, Fl.Way.frame{}, _, _}:
           +u = Sl.Fn.num(f)
-          Frames.index(rest, Frames.add(Nt.Nat.fits(u), u, b, Nc.Block.waits(b, [0n]), t))
+          Frames.index(rest, Frames.add(Nt.Nat.fits(u), u, b, Block.sure(b, Nc.Block.waits(b, [0n])), t))
         case _:
           Frames.index(rest, t)
 

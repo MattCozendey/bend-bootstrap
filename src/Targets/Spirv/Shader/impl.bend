@@ -355,7 +355,9 @@ def Main.body(a: Code, t: Exp, b: Code, c: Code, +ids: Ids, o: Out) -> Out:
   Val.out(Out.new(Code.out(a, ids, 0, 0, o)), h => o2 => Loop.put(h, t, b, c, ids, o2))
 
 def Main.put(+n: U32, a: Code, t: Exp, b: Code, c: Code, +ids: Ids, o: Out) -> Out:
-  Main.body(a, t, b, c, ids, Vars.clear(U32.to_nat(n), Ids.var(ids, 0), Ids.const(ids, 0), Main.start(n, ids, o)))
+  Val.out(Out.new(Out.ins(o, 54, [1, 13, 0, 11])), l => o1 => Val.out(Out.new(
+    Code.out(a, ids, 0, 0, Vars.clear(U32.to_nat(n), Ids.var(ids, 0), Ids.const(ids, 0), Vars.put(U32.to_nat(n), Ids.var(ids, 0), Label.put(o1, l))))),
+    h => o2 => Loop.put(h, t, b, c, ids, o2)))
 
 def Out.words(o: Out) -> List<&2, U32>:
   match o:
