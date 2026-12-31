@@ -84,7 +84,7 @@ def Works.after(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp,
   Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), m), k, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sigma<U32, e2 => Epoch.few(e2) & Left(z, X.Turn.of(z, s, r, e2, w), c, u)>>
 
 def Works.goes(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp, +w0: Nat, +c: Maybe<&2, Nat>, +bs: Mm.Buffers, +ls: Od.Lanes(), +k: Ln.Code, +m: Nat, +order: List<&2, Nat>) -> Type:
-  Legal(z, s) -> Gc.Le(1n, w0) -> X.Work(z, M.Turn.last(X.Turn.of(z, s, r, e, w), w0), bs, c) -> M.Fits(d, X.Fixed.two(z), w, Mm.Buffers.settle(bs)) -> M.Answered(X.Fixed.two(z), Mm.Buffers.settle(bs)) -> M.Starts(d, ls, k, m, Mm.Buffers.settle(bs)) ->
+  Legal(z, s) -> X.Lanes.fine(w0) -> X.Work(z, M.Turn.last(X.Turn.of(z, s, r, e, w), w0), bs, c) -> M.Fits(d, X.Fixed.two(z), w, Mm.Buffers.settle(bs)) -> M.Answered(X.Fixed.two(z), Mm.Buffers.settle(bs)) -> M.Starts(d, ls, k, m, Mm.Buffers.settle(bs)) ->
     Gc.And(Kept(z, Mm.Buffers.settle(bs)), Gc.And(X.Room(X.Run.free(X.Fixed.run(z)), M.Turn.last(X.Turn.of(z, s, r, e, w), w0), Mm.Buffers.settle(bs)), Epoch.few(e))) ->
       Works.after(z, s, r, e, w, d, w0, c, bs, ls, k, m, order)
 
@@ -172,7 +172,7 @@ def Boots.after(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp,
   Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), m), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Booted(z, s, r, e, w, k, o, xs, u)>
 
 def Boots.goes(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp, +w0: Nat, +k: Nat, +o: Br.Says, +xs: X.Bs(), +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +m: Nat, +order: List<&2, Nat>) -> Type:
-  Legal(z, s) -> Gc.Le(1n, w0) -> Br.Boots(True{}, k, X.Fixed.driver(z), o, M.Turn.last(X.Turn.of(z, s, r, e, w), w0), xs, bs) -> M.Fits(d, X.Fixed.two(z), w, Mm.Buffers.settle(bs)) -> M.Starts(d, ls, c, m, Mm.Buffers.settle(bs)) ->
+  Legal(z, s) -> X.Lanes.fine(w0) -> Br.Boots(True{}, k, X.Fixed.driver(z), o, M.Turn.last(X.Turn.of(z, s, r, e, w), w0), xs, bs) -> M.Fits(d, X.Fixed.two(z), w, Mm.Buffers.settle(bs)) -> M.Starts(d, ls, c, m, Mm.Buffers.settle(bs)) ->
     Gc.And(Kept(z, Mm.Buffers.settle(bs)), Epoch.few(e)) ->
       Boots.after(z, s, r, e, w, d, w0, k, o, xs, bs, ls, c, m, order)
 

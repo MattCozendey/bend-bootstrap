@@ -505,6 +505,8 @@ import ./Targets/Pair/proofs/top_proof.bend as PairExactProof
 import ./Targets/Pair/proofs/right_join.bend as PairRightJoin
 import ./Targets/Spirv/Build/proofs/lanes_beside.bend as LanesBeside
 import ./Targets/Spirv/Build/proofs/lanes_x2_right.bend as SpirvLanesRight
+import ./Targets/Spirv/Build/proofs/lanes_x2_legal.bend as SpirvLanesLegal
+import ./Targets/Spirv/Build/proofs/lanes_x2_bytes.bend as SpirvLanesBytes
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
