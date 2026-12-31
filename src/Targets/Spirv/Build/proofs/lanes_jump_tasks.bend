@@ -5,6 +5,7 @@
 # and lanes_offer_real.bend that the offers are of the program. Here they are one law, over what kind of jump it is. Each kind takes N.Means and gives N.Means, so one jump of the
 # machine is one of them, or some of them one after another:
 #   a call, a value for a frame that nobody watches, or for one whose entry goes away (Pop)          runs
+#   Rt.eval or Rt.apply gives back the value that it was called with, to the frame below              values
 #   the first jump of the own work, in the frame of the offer                                        enters
 #   a fork gets its record in Show                                                                   offers, closes
 #   the board says that a lane has it                                                                given
@@ -47,6 +48,8 @@ def Saids() -> Data:
 type Jump is Data:
   # from the call c to the call d. The entries more, the last ones, go away
   Jump.runs{own: Maybe<&2, T.Own>, l: Nat, c: Ss.Call, d: Ss.Call, i: Nat, u: Fl.State, es: Entries(), more: Entries()}
+  # the call c does nothing but give the value v to the frames that wait: this is the call that gives it
+  Jump.values{own: Maybe<&2, T.Own>, l: Nat, c: Ss.Call, v: Fl.Val, es: Entries()}
   # the lane is in the frame of its own offer, and comes to the call beside, where it makes the call d
   Jump.enters{id: Nat, o: T.Offer, fs: T.Frames(), l: Nat, d: Ss.Call, i: Nat, u: Fl.State, es: Entries()}
   # the frame of the last entry got the value x, and Flow comes to the call beside, where it makes the call d. Another lane has this call, so the task waits
@@ -77,6 +80,8 @@ def Jump.task(k: Jump) -> T.Task:
   match k:
     case Jump.runs{own, l, c, _, _, _, es, more}:
       T.Task{own, T.Hand.runs{l}, T.Point.call{c}, List.append(&2, T.Entry, es, more)}
+    case Jump.values{own, l, c, _, es}:
+      T.Task{own, T.Hand.runs{l}, T.Point.call{c}, es}
     case Jump.enters{+id, +o, +fs, l, _, _, _, es}:
       T.Task{Some{T.Own{id, o, fs}}, T.Hand.runs{l}, T.Point.call{T.Offer.enter(o, fs)}, es}
     case Jump.waits{own, l, x, id, +o, q, +fs, _, _, _, es}:
@@ -105,7 +110,7 @@ def Jump.task(k: Jump) -> T.Task:
 # What a jump asks
 # ----------------
 
-# a frame gets the value of this call
+# a frame gets a value with this call
 def Call.gives(c: Ss.Call) -> Bool:
   match c:
     case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.con{_, _}, _}:
@@ -132,9 +137,9 @@ def First.watches(es: Entries(), +js: T.Frames()) -> Data:
     case Con{e, _}:
       {T.Entry.watch(e) == js : T.Frames()}
 
-# No entry that stays is at the frame that gets a value now: no frame gets one, or the last one of es is below this frame, or the entry after it is at this frame
-def Runs.past(own: Maybe<&2, T.Own>, +c: Ss.Call, +es: Entries(), more: Entries()) -> Data:
-  Gc.Alt({Call.gives(c) == False{} : Bool}, Gc.Alt(Gc.Le(1n+Entries.deep(es, T.Own.depth(own)), Len(T.Call.frames(c))), First.watches(more, T.Call.frames(c))))
+# No entry that stays is at a frame that gets a value now: no frame gets one, or the last one of es is below this frame, or the entry after it is at this frame
+def Runs.past(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +c: Ss.Call, +es: Entries(), more: Entries()) -> Data:
+  Gc.Alt(Gc.Le(Len(T.Call.frames(c)), Len(S.Call.rest(bs, c))), Gc.Alt(Gc.Le(1n+Entries.deep(es, T.Own.depth(own)), Len(T.Call.frames(c))), First.watches(more, T.Call.frames(c))))
 
 # as S.Hop
 def Hop(+bs: T.Blocks(), +i: Nat, +u: Fl.State, +c: Ss.Call, +d: Ss.Call) -> Data:
@@ -183,7 +188,9 @@ def Numbers(+ts: A.Tasks(), +ss: Saids()) -> List<&2, Nat>:
 def Jump.asks(k: Jump, +bs: T.Blocks(), +ts: A.Tasks(), +ss: Saids()) -> Data:
   match k:
     case Jump.runs{+own, _, +c, +d, +i, +u, +es, +more}:
-      Gc.And(Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), Gc.And({Ss.Call.is_good(d) == True{} : Bool}, Runs.past(own, c, es, more)))
+      Gc.And(Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), Gc.And({Ss.Call.is_good(d) == True{} : Bool}, Runs.past(bs, own, c, es, more)))
+    case Jump.values{_, _, +c, +v, _}:
+      Gc.And({Ss.Call.step(bs, c) == Fl.Step.ret(bs, v, T.Call.frames(c)) : Fl.Step}, Gc.And({Call.gives(c) == False{} : Bool}, {Ss.Call.is_good(Ss.Give.call(v, T.Call.frames(c))) == True{} : Bool}))
     case Jump.enters{_, +o, +fs, _, +d, +i, +u, _}:
       Gc.And(Hop(bs, i, u, T.Offer.enter(o, fs), d), {Ss.Call.is_good(d) == True{} : Bool})
     case Jump.waits{_, _, +x, _, +o, +q, +fs, +d, +i, +u, _}:
@@ -261,6 +268,8 @@ def Jump.gives(k: Jump, +bs: T.Blocks(), +s: Fl.Step, +xs: A.Tasks(), +ys: A.Tas
   match k:
     case Jump.runs{+own, +l, _, +d, _, _, +es, _}:
       Becomes(bs, s, xs, T.Task{own, T.Hand.runs{l}, T.Point.call{d}, es}, ys, ss, ck)
+    case Jump.values{+own, +l, +c, +v, +es}:
+      Becomes(bs, s, xs, T.Task{own, T.Hand.runs{l}, T.Point.call{Ss.Give.call(v, T.Call.frames(c))}, es}, ys, ss, ck)
     case Jump.enters{+id, +o, +fs, +l, +d, _, _, +es}:
       Becomes(bs, s, xs, T.Task{Some{T.Own{id, o, fs}}, T.Hand.runs{l}, T.Point.call{d}, es}, ys, ss, ck)
     case Jump.waits{+own, +l, +x, +id, +o, _, +fs, +d, _, _, +es}:
