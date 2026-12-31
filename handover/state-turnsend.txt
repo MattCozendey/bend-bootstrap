@@ -121,3 +121,6 @@ handover/tools/shake.ts is the one of wip/simrole now: it puts the files of proo
    OPEN    1. Turn.half of lanes_now.bend after quiet steps is Nil, after Once it is the half of Made (needs the flags of the header in the memory). 2. ins_hop with the list of the forks: it takes the steps of a cell from
            quiet_ins_step.bend. The runtime functions that it calls (exec.sub of ins.bend) must make no frame. 3. That a frame made on the way is in the chain of the next call: from the code of a block. 4. Bulk: a turn with a mark
            is many turns of the model. 5. Stands of lane_start.bend from Stands of lanes_turns.bend.
+   PROVEN  Build/proofs/lanes_pushes.bend (906 of 906): Pushes, the forks that the first k steps of the model push; pushes.add; none: quiet steps are those of host/sure.bend and push none. So OPEN 1 is done but for the case of Once.
+   WAITS   ins_hop is generated ONCE more, for two things together: the list of the forks, and the zones of memory. The zones need simwasm's checked run of Native (its definition is enough). The one type for touches is
+           Touches of Machine/proofs/turn_touches.bend (lanesproof 68d573686); my part of it is Zo.Inside of the touches of Ma.Turn on the view of the lane, one list of zones for a whole way (the guard is a Bool in Turn.may).
