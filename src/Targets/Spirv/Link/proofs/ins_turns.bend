@@ -68,13 +68,13 @@ def Way(+k: Nat, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Gran
 def Comes(+k: Nat, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(), +f: Nt.Fn, +us: List<&2, Nt.Wd>, +ev: I.Env, +st: I.St) -> Data:
   Sigma<&2, &2, Mm.Buffers, m => Sigma<&2, &2, Bool, up => Sigma<&2, &2, U32, left => Sigma<&2, &2, Lv.Other, o => Sigma<&2, &2, Bool, bank => Sigma<&2, &2, U32, at_f =>
     K.P2(Way(k, vs, v, b, ts, gs, ev, Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, U32.add(at_f, 1), U32.from_nat(Fr.Fp(1n, I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n, I.Env.top(ev), bank)), 1, I.Env.two(ev), 4294967295, m}, o), m),
-      K.P2(Bl.Same3(v, m), K.P2(Re.Place.at(I.Env.n(ev), f, at_f), H.SI(ev, H.Cal{}, bank, us, st, m))))>>>>>>
+      K.P2(Bl.Same3(v, m), K.P2(Re.Place.at(I.Env.n(ev), f, at_f), H.SI(ev, H.Low(), bank, us, st, m))))>>>>>>
 
 # they bring it before the return of the word w, in the function f
 def Returns(+k: Nat, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(), +w: Nt.Wd, +ev: I.Env, +st: I.St) -> Data:
   Sigma<&2, &2, Mm.Buffers, m => Sigma<&2, &2, Bool, up => Sigma<&2, &2, U32, left => Sigma<&2, &2, Lv.Other, o => Sigma<&2, &2, Bool, bank => Sigma<&2, &2, U32, pc => Sigma<&2, &2, Nt.Fn, f => Sigma<&2, &2, List<&2, Nt.Wd>, us => Sigma<&2, &2, U32, kc => Sigma<&2, &2, Cd.Ref, re => Sigma<&2, &2, List<&2, Cd.Instr>, xs =>
     K.P2(Way(k, vs, v, b, ts, gs, ev, Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, pc, U32.from_nat(Fr.Fp(1n, I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n, I.Env.top(ev), bank)), 1, I.Env.two(ev), 4294967295, m}, o), m),
-      K.P2(Bl.Same3(v, m), K.P2(H.SI(I.Env.at(ev, f), H.Cal{}, bank, us, st, m), K.P2(Bl.Block(Con{Cd.Instr{Ma.Op.return{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{0}}, xs}, I.Env.n(I.Env.at(ev, f)), m, pc, kc),
+      K.P2(Bl.Same3(v, m), K.P2(H.SI(I.Env.at(ev, f), H.Low(), bank, us, st, m), K.P2(Bl.Block(Con{Cd.Instr{Ma.Op.return{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{0}}, xs}, I.Env.n(I.Env.at(ev, f)), m, pc, kc),
         Ct.RefHolds(re, I.Env.n(I.Env.at(ev, f)), w, m, Fr.Fp(1n, I.Env.top(ev), bank))))))>>>>>>>>>>>
 
 # after them the host ends the run with no result
@@ -142,6 +142,6 @@ def follows.of(+nf: Nat, +ev: I.Env, +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, 
 
 # FACT follows: see the top of the file
 def follows(+nf: Nat, +ev: I.Env, +hm: {U32.is_lt(I.Env.most(ev), 65536) == True{} : Bool}, +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +c: Nt.Ins, +st: I.St, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Rounds(), +gs: Grants(),
-  +pe: I.Env.pe(ev, v), +e: {Wk.Code(f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>}, h: H.Comes(f, us, ev, st, v, gs, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)))) ->
+  +pe: I.Env.pe(ev, v), +e: {Wk.Code(f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>}, h: H.Comes(f, us, ev, H.Low(), st, v, gs, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)))) ->
   Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ss.OpenAllTrue(gs, oks), @+a: Wk.Aim -> Wk.To(a, H.HopRun(nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Ends(a, vs, v, b, ts, gs, ev))>:
   follows.of(nf, ev, hx, us, c, st, vs, v, b, ts, gs, Wk.walk(nf, ev, hm)(f)(us)(c)(st)(Begin(ev, vs, v, b, ts, gs))(pe)(e)(h))

@@ -1,67 +1,75 @@
 HEAD='''# From a call of a lane to the next function
 # ==========================================
 #
-# As ./ins.bend, for the function that a lane runs. Nobody is known below it (Low), so it does not return. The run of Native is that of ../../../../Compiler/Native/proofs/hop.bend: it ends where the function goes on with another one,
+# As ./ins.bend, for the function that a lane runs. What is below it is any list of callers, so it does not return. The run of Native is that of ../../../../Compiler/Native/proofs/hop.bend: it ends where the function goes on with another one,
 # or with its last word. Then the machine is before the first instruction of the other function (Comes), or before the return with this word (Before). A call inside comes back, and ./ins.bend says all of it.
 # FACT exec.ins. The text of the instructions is that of ./ins.bend.
 
 '''
-AT=lambda bank,pc,gs='gs',c='c',m='m':f'''Aw.At({c}, {m}, {pc}, U32.from_nat(Fr.Fp(1n, Env.top(ev), {bank})), U32.from_nat(Fr.Alt(1n, Env.top(ev), {bank})), 1, Env.two(ev), 4294967295, {gs}, Env.xs(ev), Env.qs(ev))'''
-H['Cal']='''# the caller below a lane
-def Low() -> List<&2, Fr.Saved>:
-  Con{Fr.Floor{}, Nil{}}
-
+AT=lambda bank,pc,gs='gs',c='c',m='m':f'''Aw.At({c}, {m}, {pc}, U32.from_nat(Fr.Fp(1n+Cal.sp(cl), Env.top(ev), {bank})), U32.from_nat(Fr.Alt(1n+Cal.sp(cl), Env.top(ev), {bank})), U32.from_nat(1n+Cal.sp(cl)), Env.two(ev), 4294967295, {gs}, Env.xs(ev), Env.qs(ev))'''
+H['Cal']='''# what is below the function: its caller x, and the callers below. Nothing is known of the caller of a lane (Low)
 type Cal is Data:
-  Cal{}
+  Cal{x: Fr.Saved, cs: List<&2, Fr.Saved>}
+
+def Low() -> Cal:
+  Cal{Fr.Floor{}, Nil{}}
+
+def Cal.x(c: Cal) -> Fr.Saved:
+  match c:
+    case Cal{x, _}: x
 '''
-H['Cal.saved']='''def Cal.saved(c: Cal) -> List<&2, Fr.Saved>:
-  Low()
+H['Cal.cs']='''def Cal.cs(c: Cal) -> List<&2, Fr.Saved>:
+  match c:
+    case Cal{_, cs}: cs
 '''
-H['Cal.sp']='''def Cal.sp(c: Cal) -> Nat:
-  0n
+H['Cal.saved']='''def Cal.saved(+c: Cal) -> List<&2, Fr.Saved>:
+  Con{Cal.x(c), Cal.cs(c)}
 '''
-H['Cal.push']=qual('''def Cal.push(c: Cal, +pc: U32, +bank: Bool, +vs: List<&2, Nt.Wd>) -> I.Cal:
-  I.Cal{bank, pc, vs, Low()}
+H['Cal.sp']='''def Cal.sp(+c: Cal) -> Nat:
+  List.length(&2, Fr.Saved, Cal.cs(c))
+'''
+H['Cal.push']=qual('''def Cal.push(+c: Cal, +pc: U32, +bank: Bool, +vs: List<&2, Nt.Wd>) -> I.Cal:
+  I.Cal{bank, pc, vs, Cal.saved(c)}
 
 def HopRun(+nf: Nat, +c: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +ev: Env, +oks: List<&2, Bool>) -> Nt.Res:
   Ho.run(nf, c, vs, St.nt(st, ev, oks), Env.fs(ev))
 ''')
-for n in ('Cal.bank','Cal.pc','Cal.vs','Cal.cs'): H[n]=''
+for n in ('Cal.bank','Cal.pc','Cal.vs'): H[n]=''
 H['EnvOk']=qual('''def EnvOk(+ev: Env, +cl: Cal, +m: Mm.Buffers, +d: Nat) -> Data:
   K.P2({U32.is_lt(Env.most(ev), 65536) == True{} : Bool},
     K.P2(Env.pe(ev, m), Li.Le(Nat.add(d, 1n+Cal.sp(cl)), 15n)))
 
 # the machine is before the return of the word w
-def Before(+w: Nt.Wd, +ev: Env, +st: St, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, -c: Md.Cfg) -> Data:
+def Before(+w: Nt.Wd, +ev: Env, +cl: Cal, +st: St, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, -c: Md.Cfg) -> Data:
   Sigma<&2, &2, Bool, bank => Sigma<&2, &2, List<&2, Nt.Wd>, vs => Sigma<&2, &2, U32, pc => Sigma<&2, &2, U32, kc => Sigma<&2, &2, Cd.Ref, re => Sigma<&2, &2, List<&2, Cd.Instr>, xs =>
-    K.P2(SI(ev, Cal{}, bank, vs, st, m), K.P2(Bl.Block(Con{Cd.Instr{Ma.Op.return{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{0}}, xs}, Env.n(ev), m, pc, kc),
-      K.P2(Ct.RefHolds(re, Env.n(ev), w, m, Fr.Fp(1n, Env.top(ev), bank)), '''+AT('bank','pc')+''')))>>>>>>
+    K.P2(SI(ev, cl, bank, vs, st, m), K.P2(Bl.Block(Con{Cd.Instr{Ma.Op.return{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{0}}, xs}, Env.n(ev), m, pc, kc),
+      K.P2(Ct.RefHolds(re, Env.n(ev), w, m, Fr.Fp(1n+Cal.sp(cl), Env.top(ev), bank)), '''+AT('bank','pc')+''')))>>>>>>
 
 # the machine is before the first instruction of the function f, with the words us
-def Comes(+f: Nt.Fn, +us: List<&2, Nt.Wd>, +ev: Env, +st: St, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, -c: Md.Cfg) -> Data:
-  Sigma<&2, &2, Bool, bank => Sigma<&2, &2, U32, at_f => K.P2(Re.Place.at(Env.n(ev), f, at_f), K.P2(SI(ev, Cal{}, bank, us, st, m), '''+AT('bank','U32.add(at_f, 1)')+'''))>>
+def Comes(+f: Nt.Fn, +us: List<&2, Nt.Wd>, +ev: Env, +cl: Cal, +st: St, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, -c: Md.Cfg) -> Data:
+  Sigma<&2, &2, Bool, bank => Sigma<&2, &2, U32, at_f => K.P2(Re.Place.at(Env.n(ev), f, at_f), K.P2(SI(ev, cl, bank, us, st, m), '''+AT('bank','U32.add(at_f, 1)')+'''))>>
 
 # where the machine is at the end w of a run of hop.bend
-def There.word(ws: List<&2, Nt.Wd>, +ev: Env, +st: St, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, -c: Md.Cfg) -> Data:
+def There.word(ws: List<&2, Nt.Wd>, +ev: Env, +cl: Cal, +st: St, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, -c: Md.Cfg) -> Data:
   match ws:
     case Con{+w, _}:
-      Before(w, ev, st, m, gs, c)
+      Before(w, ev, cl, st, m, gs, c)
     case Nil{}:
       Empty
 
-def There.fun(ws: List<&2, Nt.Wd>, +ev: Env, +st: St, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, -c: Md.Cfg) -> Data:
+def There.fun(ws: List<&2, Nt.Wd>, +ev: Env, +cl: Cal, +st: St, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, -c: Md.Cfg) -> Data:
   match ws:
     case Con{Nt.Wd.fun{+f}, +us}:
-      Comes(f, us, ev, st, m, gs, c)
+      Comes(f, us, ev, cl, st, m, gs, c)
     case _:
       Empty
 
-def There.at(n: Nat, +ws: List<&2, Nt.Wd>, +ev: Env, +st: St, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, -c: Md.Cfg) -> Data:
+def There.at(n: Nat, +ws: List<&2, Nt.Wd>, +ev: Env, +cl: Cal, +st: St, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, -c: Md.Cfg) -> Data:
   match n:
     case 0n:
-      There.word(ws, ev, st, m, gs, c)
+      There.word(ws, ev, cl, st, m, gs, c)
     case 1n+_:
-      There.fun(ws, ev, st, m, gs, c)
+      There.fun(ws, ev, cl, st, m, gs, c)
 
 # a function that comes has one step less, and it took a step of the machine
 def Spent.at(n: Nat, +nf: Nat, +k: Nat) -> Data:
@@ -131,10 +139,10 @@ def spent.add(w: Nt.Wd, +nf: Nat, +nf2: Nat, +k1: Nat, +k2: Nat, +hmore: L.Le(nf
     case Nt.Wd.raw{_}:
       Unit{}
 
-def There(w: Nt.Wd, +ev: Env, +st: St, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, -c: Md.Cfg) -> Data:
+def There(w: Nt.Wd, +ev: Env, +cl: Cal, +st: St, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, -c: Md.Cfg) -> Data:
   match w:
     case Nt.Wd.flat{+ws, +n}:
-      There.at(n, ws, ev, st, m, gs, c)
+      There.at(n, ws, ev, cl, st, m, gs, c)
     case _:
       Empty
 ''')
@@ -158,7 +166,7 @@ H['ExecOut']=qual('''def HopEnd(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body
         K.P2(L.Le(k, bound),
           K.P2(Gw.GrantsKept(Mch.gs(mc), gs2),
             K.P2(Ss.OpenAllTrue(Mch.gs(mc), oks),
-              K.P2(Bl.Same3(Mch.m(mc), m2), K.P2(Spent(w_out, nf, k), There(w_out, ev, St{ws2, gs_r2, pg2}, m2, gs2, Sure.Steps(k, Mch.cfg(mc), Env.most(ev)))))))),
+              K.P2(Bl.Same3(Mch.m(mc), m2), K.P2(Spent(w_out, nf, k), There(w_out, ev, cl, St{ws2, gs_r2, pg2}, m2, gs2, Sure.Steps(k, Mch.cfg(mc), Env.most(ev)))))))),
         @+tail: List<&2, Bool> ->
           {HopRun(nf, body, vs, st, ev, List.append(&2, Bool, oks, tail)) ==
            Nt.Res.ret{w_out, Nt.State{ws2, gs_r2, pg2, U32.to_nat(Env.most(ev)), tail}} : Nt.Res})>>>>>>>
@@ -186,20 +194,20 @@ STR='Sp.Streams{Mch.gs(mc), Env.xs(ev), Env.qs(ev)}'
 H['out.ret']=qual('''def out.end(+b1: Nat, +bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +w_out: Nt.Wd, +k: Nat, +m2: Mm.Buffers,
   +hle: L.Le(b1, bound), +hk: L.Le(k, b1), s3: Bl.Same3(Mch.m(mc), m2),
   er: @+tail: List<&2, Bool> -> {HopRun(nf, body, vs, st, ev, tail) == Nt.Res.ret{w_out, St.nt(st, ev, tail)} : Nt.Res},
-  sp: Spent(w_out, nf, k), th: There(w_out, ev, St{St.ws(st), St.gs_r(st), St.pg(st)}, m2, Mch.gs(mc), Sure.Steps(k, Mch.cfg(mc), Env.most(ev)))) ->
+  sp: Spent(w_out, nf, k), th: There(w_out, ev, cl, St{St.ws(st), St.gs_r(st), St.pg(st)}, m2, Mch.gs(mc), Sure.Steps(k, Mch.cfg(mc), Env.most(ev)))) ->
   ExecOut(bound, nf, ev, cl, body, vs, st, mc):
   (Nil{}, Inr{Inr{Inr{(w_out, (St.ws(st), (St.gs_r(st), (St.pg(st), (k, (m2, (Mch.gs(mc),
     ((K.le.trans(k, b1, bound, hk, hle), (Gw.grants.kept.same(Mch.gs(mc)), (Ss.open_all_true.nil(Mch.gs(mc)), (s3, (sp, th))))),
      er))))))))}}})
 
 # before the return of w, after b steps at most
-def Arrives(+b: Nat, +w: Nt.Wd, +ev: Env, +st: St, +mc: Mch) -> Data:
-  Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m1 => K.P2(L.Le(k, b), K.P2(Bl.Same3(Mch.m(mc), m1), Before(w, ev, St{St.ws(st), St.gs_r(st), St.pg(st)}, m1, Mch.gs(mc), Sure.Steps(k, Mch.cfg(mc), Env.most(ev)))))>>
+def Arrives(+b: Nat, +w: Nt.Wd, +ev: Env, +cl: Cal, +st: St, +mc: Mch) -> Data:
+  Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m1 => K.P2(L.Le(k, b), K.P2(Bl.Same3(Mch.m(mc), m1), Before(w, ev, cl, St{St.ws(st), St.gs_r(st), St.pg(st)}, m1, Mch.gs(mc), Sure.Steps(k, Mch.cfg(mc), Env.most(ev)))))>>
 
 def ret.before(+ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +e: Nt.Exp, +we: Nt.Wd, +t: Nat, +r: Cd.Out,
   +hsp: Li.Le(2n+Cal.sp(cl), Nu.n16()), +hsi: SI(ev, cl, bank, vs, st, Mch.m(mc)),
   hn: Ex.NeedRes(e, True{}, t, Cd.Put(Ma.Op.return{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, 0n, r), Env.n(ev), Env.top(ev), Env.two(ev), St.nt(st, ev, Nil{}), vs, Cal.saved(cl), bank, we, Ex.Exp.budget(e),
-    Mch.cfg(mc), Mch.m(mc), pc, 4294967295, '''+STR+''', Env.most(ev))) -> Arrives(Ex.Exp.budget(e), we, ev, st, mc):
+    Mch.cfg(mc), Mch.m(mc), pc, 4294967295, '''+STR+''', Env.most(ev))) -> Arrives(Ex.Exp.budget(e), we, ev, cl, st, mc):
   (+k1, (+m1, (+kc1, (+el, (+eh, (+hk1, (+s3_1, (+sm1, (_, (_, (+hi1, (rwe, (rme, (rbe, (nae, (_, (_, (+hut, (_, (+hb1, at1)))))))))))))))))))) = hn
   +re = Cd.Exp.ref(e, True{}, t)
   +r1 = Cd.Put(Ma.Op.return{}, re, Cd.Ref.any{}, 0n, r)
@@ -207,25 +215,25 @@ def ret.before(+ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +
   +ins0 : Cd.Instr = Cd.Instr{Ma.Op.return{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{0}}
   +hb1a : Bl.Block(Con{ins0, Ex.Out.xs(r)}, Env.n(ev), m1, pc1, kc1) = (%Ex.out.xs.ins(r, ins0) : Bl.Block(_, Env.n(ev), m1, pc1, kc1); hb1)
   +hsi1 = Is.state_inv.of_exp(Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), U32.to_nat(Env.most(ev)), vs, vs, Cal.saved(cl), bank, Mch.m(mc), m1, Env.most(ev), sm1, hi1, hsi)
-  +he1 = Is.ref_holds.of_match(re, Env.n(ev), Env.top(ev), 1n, bank, we, el, eh, m1, Sp.inv.room(Env.n(ev), Env.top(ev), Env.two(ev), St.nt(st, ev, Nil{}), vs, Cal.saved(cl), bank, m1, hi1), hsp,
+  +he1 = Is.ref_holds.of_match(re, Env.n(ev), Env.top(ev), 1n+Cal.sp(cl), bank, we, el, eh, m1, Sp.inv.room(Env.n(ev), Env.top(ev), Env.two(ev), St.nt(st, ev, Nil{}), vs, Cal.saved(cl), bank, m1, hi1), hsp,
     Is.ref_bound.mono(re, Cd.Exp.next(e, True{}, t), Env.top(ev), hut, rbe), rwe, rme, nae)
   (k1, (m1, (hk1, (s3_1, (bank, (vs, (pc1, (kc1, (re, (Ex.Out.xs(r), (hsi1, (hb1a, (he1, at1)))))))))))))
 
 def NoneRes(b: Bool, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +w: Nt.Wd, +st: St, +q0: Cd.Out, +mc: Mch) -> Data:
   match b:
     case True{}:
-      Arrives(4n, Nt.Status.none(), ev, st, mc)
+      Arrives(4n, Nt.Status.none(), ev, cl, st, mc)
     case False{}:
       Step5R(2n, ev, cl, bank, Nt.Wds.snoc(vs, w), st, q0, mc)
 
 def none.true(+ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +w: Nt.Wd, +st: St, +mc: Mch, +q0: Cd.Out, +pc1: U32, +k1: Nat, +m1: Mm.Buffers, +hk1: L.Le(k1, 2n), +s3_1: Bl.Same3(Mch.m(mc), m1), +hsi1: SI(ev, cl, bank, Nt.Wds.snoc(vs, w), st, m1),
-  at1: AtF(ev, cl, bank, Mch.step0(mc, ev, k1, m1), pc1), peel: Sigma<&2, &2, U32, kc1 => Blk(ev, FixP1(q0), m1, pc1, kc1)>) -> Arrives(4n, Nt.Status.none(), ev, st, mc):
+  at1: AtF(ev, cl, bank, Mch.step0(mc, ev, k1, m1), pc1), peel: Sigma<&2, &2, U32, kc1 => Blk(ev, FixP1(q0), m1, pc1, kc1)>) -> Arrives(4n, Nt.Status.none(), ev, cl, st, mc):
   (+kc1, hbp1) = peel
   +n = Env.n(ev)
   +ins0 : Cd.Instr = Cd.Instr{Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0, Cd.Word32.k{0}}
   +hbp1a : Bl.Block(Con{ins0, Ex.Out.xs(q0)}, n, m1, pc1, kc1) = (%Ex.out.xs.ins(q0, ins0) : Bl.Block(_, n, m1, pc1, kc1); hbp1)
   +rnone : Re.Is(n, Nt.Status.none(), 2, 0) = (({==}, Unit{}), (Equal.sym(U32, Re.Number(n, Cd.Word32.k{2}), 2, Ex.number.k(n, 2)), Equal.sym(U32, Re.Number(n, Cd.Word32.k{0}), 0, Ex.number.k(n, 0))))
-  +he_none : Ct.RefHolds(Cd.Wd.ref(Nt.Status.none()), n, Nt.Status.none(), m1, Fr.Fp(1n, Env.top(ev), bank)) =
+  +he_none : Ct.RefHolds(Cd.Wd.ref(Nt.Status.none()), n, Nt.Status.none(), m1, Fr.Fp(1n+Cal.sp(cl), Env.top(ev), bank)) =
     (2, (0, (rnone, (Equal.sym(U32, Re.Number(n, Cd.Word32.k{2}), 2, Ex.number.k(n, 2)), Equal.sym(U32, Re.Number(n, Cd.Word32.k{0}), 0, Ex.number.k(n, 0))))))
   (k1, (m1, (K.le.trans(k1, 2n, 4n, hk1, {==}), (s3_1, (bank, (Nt.Wds.snoc(vs, w), (pc1, (kc1, (Cd.Wd.ref(Nt.Status.none()), (Ex.Out.xs(q0), (hsi1, (hbp1a, (he_none, at1)))))))))))))
 
@@ -262,7 +270,7 @@ def none.check(+b: Bool, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, 
   +n = Env.n(ev)
   +top = Env.top(ev)
   +t = Nv.Wds.length(vs)
-  +fp = Fr.Fp(1n, top, bank)
+  +fp = Fr.Fp(1n+Cal.sp(cl), top, bank)
   +p1 = FixP1(q0)
   +htop = Li.le([t, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.k{1n}, Li.E.v{1n}, (hvs_top, Unit{}), {==})
   +hvs1 : Li.Le(Nv.Wds.length(Nt.Wds.snoc(vs, w)), top) =
@@ -291,7 +299,7 @@ def swap_ret(p):
             K.p2.fst(Ex.ExpOk(Is.ScrubExp(e), Env.n(ev)), Is.InstrWordsOk(Ex.Out.xs(r), Env.n(ev)), Is.need.ok.one(e, True{}, t, Ma.Op.return{}, Cd.Ref.any{}, 0, Cd.Word32.k{0}, r, Env.n(ev), t, env_ok.bools(ev), hve, hiw)), eve,
             Ic.state_inv.inv('''+SIA('vs','Mch.m(mc)')+''', hsi), hb, at)))
 '''
-RETDONE='''def ret.done(+nf: Nat, +e: Nt.Exp, +we: Nt.Wd, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +eve: {ExpRun(e, vs, st) == Some{we} : Maybe<&2, Nt.Wd>}, h: Arrives(Ex.Exp.budget(e), we, ev, st, mc)) ->
+RETDONE='''def ret.done(+nf: Nat, +e: Nt.Exp, +we: Nt.Wd, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +eve: {ExpRun(e, vs, st) == Some{we} : Maybe<&2, Nt.Wd>}, h: Arrives(Ex.Exp.budget(e), we, ev, cl, st, mc)) ->
   ExecOut(InsBound(nf, Nt.Ins.ret{e}, Env.fs(ev)), nf, ev, cl, Nt.Ins.ret{e}, vs, st, mc):
   (+k, (+m1, (+hk, (+s3, b)))) = h
   out.end(Ex.Exp.budget(e), InsBound(nf, Nt.Ins.ret{e}, Env.fs(ev)), nf, ev, cl, Nt.Ins.ret{e}, vs, st, mc, Nt.Wd.flat{Con{we, Nil{}}, 0n}, k, m1,
@@ -337,7 +345,7 @@ def lift4(p):
     a=q.index('             (hsi2,\n'); b=q.index('at2))))),')
     q=q[:a]+'''             (spent.add(w_out, nf, nf2, k1, k2, hmore, enf, hs2), (%Equal.sym(Md.Cfg, Sure.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
                 Sure.Steps(k2, Sure.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Hs.steps.add(k1, k2, Mch.cfg(mc), Env.most(ev))) :
-                There(w_out, ev, St{ws3, gs_r3, pg3}, m2, gs2, _);
+                There(w_out, ev, cl, St{ws3, gs_r3, pg3}, m2, gs2, _);
               ht2)))))),'''+q[b+len('at2))))),'):]
     q=q.replace('      +sp0 = Cal.sp(cl)\n','')
     return p[:i]+q
@@ -353,7 +361,7 @@ def ret_check(p):
     i=p.index('    case Some{True{}} +etrue:'); j=p.index('    case Some{False{}} +efalse:')
     t=p[i:j]
     a=t.index('      with.ret5('); b=t.index('        +k3 => +m3')
-    t=t[:a]+'''      with.arrives(4n, Nt.Status.none(), ev, st2, Mch.step(Mch.step0(mc, ev, k1, m2), ev, k2, m2, gs2),
+    t=t[:a]+'''      with.arrives(4n, Nt.Status.none(), ev, cl, st2, Mch.step(Mch.step0(mc, ev, k1, m2), ev, k2, m2, gs2),
         ExecOut(bound, 1n+p, ev, cl, body, vs, st, mc),
         none.check(True{}, ev, cl, bank, vs, w_out, st2, q0, Mch.step(Mch.step0(mc, ev, k1, m2), ev, k2, m2, gs2), U32.add(pc_call, 4), kc_tr, hvs_top, hsp, hbool, hu, etrue, hsi2, hb_tr2, at2),
 '''+t[b:]
@@ -363,7 +371,7 @@ def ret_check(p):
     t=t[:a]+'''              (Unit{}, (%Equal.sym(Md.Cfg, Sure.Steps(Nat.add(k12, k3), Mch.cfg(mc), Env.most(ev)),
                  Sure.Steps(k3, Sure.Steps(k2, Sure.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Env.most(ev)),
                  steps.add2(k1, k2, k3, Mch.cfg(mc), Env.most(ev))) :
-                 Before(Nt.Status.none(), ev, St{St.ws(st2), St.gs_r(st2), St.pg(st2)}, m3, gs2, _);
+                 Before(Nt.Status.none(), ev, cl, St{St.ws(st2), St.gs_r(st2), St.pg(st2)}, m3, gs2, _);
                ht3)))))),'''+t[b+len('at3))))),'):]
     t=t.replace('Nt.Res.ret{Nt.Status.none(), St.nt(st2, ev, tail)}','Ho.done(Nt.Status.none(), St.nt(st2, ev, tail))')
     f=p[j:]
@@ -371,8 +379,8 @@ def ret_check(p):
     f=f[:a]+'''        none.check(False{}, ev, cl, bank, vs, w_out, st2, q0, Mch.step(Mch.step0(mc, ev, k1, m2), ev, k2, m2, gs2), U32.add(pc_call, 4), kc_tr, hvs_top, hsp, hbool, hu, efalse, hsi2, hb_tr2, at2),
 '''+f[b:]
     p=p[:i]+t+f
-    return '''def with.arrives(+b: Nat, +w: Nt.Wd, +ev: Env, +st: St, +mc: Mch, R: Type, h: Arrives(b, w, ev, st, mc),
-  k: @+k1: Nat -> @+m1: Mm.Buffers -> L.Le(k1, b) -> Bl.Same3(Mch.m(mc), m1) -> Before(w, ev, St{St.ws(st), St.gs_r(st), St.pg(st)}, m1, Mch.gs(mc), Sure.Steps(k1, Mch.cfg(mc), Env.most(ev))) -> R) -> R:
+    return '''def with.arrives(+b: Nat, +w: Nt.Wd, +ev: Env, +cl: Cal, +st: St, +mc: Mch, R: Type, h: Arrives(b, w, ev, cl, st, mc),
+  k: @+k1: Nat -> @+m1: Mm.Buffers -> L.Le(k1, b) -> Bl.Same3(Mch.m(mc), m1) -> Before(w, ev, cl, St{St.ws(st), St.gs_r(st), St.pg(st)}, m1, Mch.gs(mc), Sure.Steps(k1, Mch.cfg(mc), Env.most(ev))) -> R) -> R:
   (+k1, (+m1, (hk, (s3, b1)))) = h
   k(k1)(m1)(hk)(s3)(b1)
 

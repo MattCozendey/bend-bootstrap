@@ -48,17 +48,17 @@ def Holds(+ev: I.Env, +st: I.St, +v: Mm.Buffers) -> Data:
 def Stands(+ev: I.Env, +st: I.St, +v: Mm.Buffers) -> Data:
   K.P2(Slice(I.Env.top(ev), v), K.P2(Quiet(I.Env.two(ev), v), Holds(ev, st, v)))
 
-def state(+ev: I.Env, +st: I.St, +v: Mm.Buffers, +bank: Bool, +us: List<&2, Nt.Wd>, h: Stands(ev, st, v), ws: St.Words(us, I.Env.n(ev), v, 0, Fr.Fp(1n, I.Env.top(ev), bank))) -> H.SI(ev, H.Cal{}, bank, us, st, v):
+def state(+ev: I.Env, +st: I.St, +v: Mm.Buffers, +bank: Bool, +us: List<&2, Nt.Wd>, h: Stands(ev, st, v), ws: St.Words(us, I.Env.n(ev), v, 0, Fr.Fp(1n, I.Env.top(ev), bank))) -> H.SI(ev, H.Low(), bank, us, st, v):
   ((+sz, +fit), ((r0, (r1, (r5, +r4))), (sis, rest))) = h
   (((Fl.big(v, I.Env.top(ev), sz, fit), (r0, (r1, r4))), (Fl.room(v, I.Env.top(ev), sz, fit, r4), (sis, (ws, Fl.floor(I.Env.n(ev), I.Env.top(ev), v))))), (r5, rest))
 
 # up: whether the lane is in a dispatch, with left turns after the next one
 def start(+ev: I.Env, +st: I.St, +v: Mm.Buffers, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +bank: Bool, +at_f: U32, +up: Bool, +left: U32, +o: Lv.Other, +b: Nat, +ts: Tu.Rounds(), +gs: Tu.Grants(), +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()},
   h: Stands(ev, st, v), ws: St.Words(us, I.Env.n(ev), v, 0, Fr.Fp(1n, I.Env.top(ev), bank)), pl: Re.Place.at(I.Env.n(ev), f, at_f), bu: Bool.pick(Data, up, L.Le(1n+U32.to_nat(left), b), Unit)) ->
-  H.Comes(f, us, ev, st, v, gs, Hw.Start(Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, U32.add(at_f, 1), U32.from_nat(Fr.Fp(1n, I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n, I.Env.top(ev), bank)), 1, I.Env.two(ev), 4294967295, v}, o), v, b, ts, gs, I.Env.qs(ev))):
-  %hx : H.Comes(f, us, ev, st, v, gs, Md.Cfg.on{Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, U32.add(at_f, 1), U32.from_nat(Fr.Fp(1n, I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n, I.Env.top(ev), bank)), 1, I.Env.two(ev), 4294967295, v}, o), v, b, Md.Rest{ts, gs, _, I.Env.qs(ev)}})
+  H.Comes(f, us, ev, H.Low(), st, v, gs, Hw.Start(Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, U32.add(at_f, 1), U32.from_nat(Fr.Fp(1n, I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n, I.Env.top(ev), bank)), 1, I.Env.two(ev), 4294967295, v}, o), v, b, ts, gs, I.Env.qs(ev))):
+  %hx : H.Comes(f, us, ev, H.Low(), st, v, gs, Md.Cfg.on{Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, U32.add(at_f, 1), U32.from_nat(Fr.Fp(1n, I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n, I.Env.top(ev), bank)), 1, I.Env.two(ev), 4294967295, v}, o), v, b, Md.Rest{ts, gs, _, I.Env.qs(ev)}})
   (bank, (at_f, (pl, (state(ev, st, v, bank, us, h, ws), (up, (left, (b, (ts, ((o, {==}), bu)))))))))
 
-def stays(+ev: I.Env, +st: I.St, +v: Mm.Buffers, +bank: Bool, +us: List<&2, Nt.Wd>, +sl: Slice(I.Env.top(ev), v), h: H.SI(ev, H.Cal{}, bank, us, st, v)) -> K.P2(Stands(ev, st, v), St.Words(us, I.Env.n(ev), v, 0, Fr.Fp(1n, I.Env.top(ev), bank))):
+def stays(+ev: I.Env, +st: I.St, +v: Mm.Buffers, +bank: Bool, +us: List<&2, Nt.Wd>, +sl: Slice(I.Env.top(ev), v), h: H.SI(ev, H.Low(), bank, us, st, v)) -> K.P2(Stands(ev, st, v), St.Words(us, I.Env.n(ev), v, 0, Fr.Fp(1n, I.Env.top(ev), bank))):
   (((_, (r0, (r1, r4))), (_, (sis, (ws, _)))), (r5, rest)) = h
   ((sl, ((r0, (r1, (r5, r4))), (sis, rest))), ws)
