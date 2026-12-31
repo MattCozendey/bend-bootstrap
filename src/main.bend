@@ -265,6 +265,8 @@ import ./Targets/Spirv/Build/proofs/lanes_notes_held.bend as LanesNotesHeld
 import ./Targets/Spirv/Build/proofs/lanes_notes_jump.bend as LanesNotesJump
 import ./Targets/Spirv/Build/proofs/lanes_jump_steps.bend as LanesJumpSteps
 import ./Targets/Spirv/Build/proofs/lanes_jump_op.bend as LanesJumpOp
+import ./Targets/Spirv/Build/proofs/lanes_frame_first.bend as LanesFrameFirst
+import ./Targets/Spirv/Build/proofs/lanes_call_mark.bend as LanesCallMark
 import ./Targets/Spirv/Build/proofs/lanes_make_ground.bend as LanesMakeGround
 import ./Targets/Spirv/Build/proofs/lanes_make_real.bend as LanesMakeReal
 import ./Targets/Spirv/Build/proofs/lanes_whole.bend as LanesWhole
