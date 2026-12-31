@@ -528,6 +528,7 @@ import ./Targets/Spirv/Build/proofs/lanes_enter_told.bend as LanesEnterTold
 import ./Targets/Spirv/Build/proofs/lanes_enter_deal.bend as LanesEnterDeal
 import ./Targets/Spirv/Build/proofs/lanes_enter_seen.bend as LanesEnterSeen
 import ./Targets/Spirv/Build/proofs/lanes_enter_runs.bend as LanesEnterRuns
+import ./Targets/Spirv/Build/proofs/lanes_enter_fn.bend as LanesEnterFn
 import ./Targets/Spirv/Build/proofs/lanes_top_phase.bend as LanesTopPhase
 import ./Targets/Spirv/Build/proofs/lanes_left_given.bend as LanesLeftGiven
 import ./Compiler/Select/proofs/own/all.bend as SelectOwnAll

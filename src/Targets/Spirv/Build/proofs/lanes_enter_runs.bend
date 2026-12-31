@@ -1,8 +1,8 @@
 # How the pass runs in which a lane takes an offer
 # ================================================
 #
-# For Decide.law(Way.enters{}) of ./lanes_lane.bend: from what is known when the lane decides (Seen) to Good or Rest of ./lanes_left_law.bend. One premise is left, Place.law: the function of the frame of an offer is one of the program, so the
-# module has a place for it.
+# For Decide.law(Way.enters{}) of ./lanes_lane.bend: from what is known when the lane decides (Seen) to Good or Rest of ./lanes_left_law.bend. Its premise Place.law, that the module has a place for the function of the frame of an offer, is proven in
+# ./lanes_enter_fn.bend.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -155,7 +155,7 @@ def Len(+xs: Xs()) -> Nat:
 # The function of an offer
 # ------------------------
 
-# OPEN: the frame of an offer waits where a block of the program ends, so its function is one of the program, which the module has
+# The frame of an offer waits where a block of the program ends, so its function is one of the program, which the module has
 def Place.law() -> Type:
   @+q: Ss.Fix -> @+pb: S.Blocks() -> @+n: Lr.Nums -> @+y: Rt.Layout -> @+top: Nat -> @+two: Nat -> @+ms: Lw.Marks() -> @+ds: Mm.Buffers -> Pr.Loaded(q, pb, n, y, top, two, ms, ds) -> @+o: S.Offer -> Ts.Fine(pb, o) -> Dl.Placed(n, o)
 

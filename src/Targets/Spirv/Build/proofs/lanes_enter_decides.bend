@@ -1,7 +1,7 @@
 # A lane that takes an offer decides
 # ==================================
 #
-# Decide.law(Way.enters{}) of ./lanes_lane.bend, from two premises: Place.law of ./lanes_enter_runs.bend, which gives how the pass runs, and that the state is right after it (After.law). In the pass the lane enters the frame of the offer and has turns
+# Decide.law(Way.enters{}) of ./lanes_lane.bend, from one premise, that the state is right after it (After.law); how the pass runs is ./lanes_enter_runs.bend. In the pass the lane enters the frame of the offer and has turns
 # (Ll.Good), or the offer was dropped before it and the lane rests (Ll.Rest).
 
 import Base
@@ -15,6 +15,7 @@ import ./lanes_lane.bend as La
 import ./lanes_left_law.bend as Ll
 import ./lanes_main.bend as M
 import ./lanes_enter_runs.bend as Rn
+import ./lanes_enter_fn.bend as Fnp
 
 def Xs() -> Data:
   List<&2, U32>
@@ -35,6 +36,6 @@ def go(place: Rn.Place.law(), after: After.law(), +h: La.Here, x: Me.St, right: 
     case Me.St{+vs, +bs} +e Tuple{s, d}:
       pick(h, vs, bs, Rn.runs(place)(h)(Me.St{vs, bs})(le)(e)(s), after(h)(Me.St{vs, bs})(right)(le)(e)(d))
 
-# LEMMA: Decide.law of this way, from the place of a function and the state after the pass
-def enters(place: Rn.Place.law(), after: After.law()) -> La.Decide.law(La.Way.enters{}):
-  +h => +x => right => +le => +e => d => go(place, after, h, x, right, le, e, Rn.both(h, x, d))
+# LEMMA: Decide.law of this way, from the state after the pass
+def enters(after: After.law()) -> La.Decide.law(La.Way.enters{}):
+  +h => +x => right => +le => +e => d => go(Fnp.place(), after, h, x, right, le, e, Rn.both(h, x, d))
