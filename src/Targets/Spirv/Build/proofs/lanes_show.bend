@@ -104,16 +104,16 @@ def sub.within(+lo: Nat, +mid: Nat, +hi: Nat, a: Gc.Le(lo, mid), b: Gc.Le(mid, h
   ((a, sub.end(mid, hi, b)), Unit{})
 
 # what lies between lo and hi lies in the place for that
-def sub.cover(+ps: H.Spots(), +lo: Nat, +hi: Nat, +qs: H.Spots(), h: Ap.Within(ps, lo, hi), le: Gc.Le(lo, hi), in: Ap.In(qs, lo, Nat.sub(hi, lo))) -> P.Cover(ps, qs):
+def sub.cover(+ps: H.Spots(), +lo: Nat, +hi: Nat, +qs: H.Spots(), h: Ap.Within(ps, lo, hi), le: Gc.Le(lo, hi), in: S.In(qs, lo, Nat.sub(hi, lo))) -> P.Cover(ps, qs):
   P.cover.within(ps, lo, hi, qs, h, in, le)
 
-def in.first(+a: Nat, +n: Nat, +qs: H.Spots()) -> Ap.In(Con{Gc.Spot{a, n}, qs}, a, n):
+def in.first(+a: Nat, +n: Nat, +qs: H.Spots()) -> S.In(Con{Gc.Spot{a, n}, qs}, a, n):
   Inl{(K.le.refl(a), K.le.refl(Nat.add(n, a)))}
 
-def in.second(+b: Nat, +j: Nat, +a: Nat, +n: Nat, +qs: H.Spots()) -> Ap.In(Con{Gc.Spot{b, j}, Con{Gc.Spot{a, n}, qs}}, a, n):
+def in.second(+b: Nat, +j: Nat, +a: Nat, +n: Nat, +qs: H.Spots()) -> S.In(Con{Gc.Spot{b, j}, Con{Gc.Spot{a, n}, qs}}, a, n):
   Inr{in.first(a, n, qs)}
 
-def in.third(+b: Nat, +j: Nat, +c: Nat, +k: Nat, +a: Nat, +n: Nat) -> Ap.In([Gc.Spot{b, j}, Gc.Spot{c, k}, Gc.Spot{a, n}], a, n):
+def in.third(+b: Nat, +j: Nat, +c: Nat, +k: Nat, +a: Nat, +n: Nat) -> S.In([Gc.Spot{b, j}, Gc.Spot{c, k}, Gc.Spot{a, n}], a, n):
   Inr{Inr{in.first(a, n, Nil{})}}
 
 # The three places of a lane, w before its nursery, the nursery x and the old space z, after a change: the nursery had the cells c1, then the notes n1, and has the place x1
@@ -164,8 +164,9 @@ def own.of(ss: List<&2, S.Lane>, +l: Nat, +s: S.Space, +y: Rt.Layout, e: Ap.Of(s
       own.pick(Nat.is_eq(k, l), rest, l, s0, s, y, e, (P.Split.a(p, q, r), f0), i => own.of(rest, l, s, y, i, P.Split.b(p, q, r), f1))
 
 # its spans have no overlap, and its registers fit
-def own(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +s: S.Space, e: Ap.Of(ss, l, s), fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss})) -> Gc.And(P.Are(S.Space.spans(y, s)), S.Space.fit(y, s)):
-  (fit, are) = fine
+def own(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +s: S.Space, e: Ap.Of(ss, l, s), +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss})) -> Gc.And(P.Are(S.Space.spans(y, s)), S.Space.fit(y, s)):
+  (fit, _) = fine
+  +are = Ap.places.are(y, m, shown, notes, ss, fine)
   +all = P.Spans(ss, y)
   +r = P.are.split(shown, Ap.app(notes, all), P.are.of(Ap.app(shown, Ap.app(notes, all)), are))
   own.of(ss, l, s, y, e, P.Split.b(notes, all, P.are.split(notes, all, P.Split.b(shown, Ap.app(notes, all), r))), fit)
@@ -215,6 +216,7 @@ def Watch(+base: Nat) -> Gc.Spot:
 def show.small(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +hp: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd,
   +new: H.Spots(), +olds: H.Spots(), +p: Nat, +ns: H.Spots(), +e: Ap.Of(ss, l, S.Space{start, lim, base, old, Gc.Regs{hp, lim, from, to, top, full, end, next}, S.Lay{new, olds}}),
   +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), low: Gc.Le(Rt.Layout.start(y), base), +fn: Gc.Spots.fit(new, start, hp), +fo: Gc.Spots.aged(olds, old, top, Gc.Wd.place(from)), +te: Gc.Le(top, end), +fs: Gc.Spots.fit(ns, hp, p), +near: Gc.Le(p, Near(y, lim)),
+  +last: S.Cells.last(y, H.Show.of(S.Lay{new, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, Space.empty(k, p, lim, base, top, end, next))),
   own: P.Are(S.Space.spans(y, S.Space{start, lim, base, old, Gc.Regs{hp, lim, from, to, top, full, end, next}, S.Lay{new, olds}}))) ->
   S.Cells.fine(y, S.Cells{m, H.Show.of(S.Lay{new, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, Space.empty(k, p, lim, base, top, end, next))}):
   ((+wx, (+wz, _)), ((+xz, _), _)) = own
@@ -257,12 +259,14 @@ def show.small(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H
   P.change(y, m, shown, notes, ss, l, s2, Ap.app(c1, c2), ns, qs, fits(y, m, shown, notes, ss, fine), P.world(y, m, shown, notes, ss, l, fine), P.free.own(y, m, shown, notes, ss, l, s, e, fine),
     P.cover.app(c1, c2, qs, sub.cover(c1, start, Near(y, lim), qs, wn2, sn, jx), sub.cover(c2, old, end, qs, wo2, oe, jz)), sub.cover(ns, start, Near(y, lim), qs, ws2, sn, jx),
     (in.first(Nat.sub(base, S.Watch.words()), S.Watch.words(), [Sub(start, Near(y, lim)), Sub(old, end)]), P.cover.app(x1, z1, qs, sub.cover(x1, start, Near(y, lim), qs, wx2, sn, jx), sub.cover(z1, old, end, qs, wz2, oe, jz))),
-    (%K.app.nil(Gc.Spot, ns) : P.Are(Ap.app(Ap.app(c1, c2), Ap.app(_, S.Space.spans(y, s2)))); are), empty.fit(y, k, p, lim, base, top, end, next, low, near, te))
+    (%K.app.nil(Gc.Spot, ns) : P.Are(Ap.app(Ap.app(c1, c2), Ap.app(_, S.Space.spans(y, s2)))); are), empty.fit(y, k, p, lim, base, top, end, next, low, near, te),
+    (%Equal.sym(H.Spots(), Ap.app(Ap.app(c1, c2), shown), Ap.app(c1, Ap.app(c2, shown)), K.app.assoc(Gc.Spot, c1, c2, shown)) : S.Cells.last(y, _, Ap.app(ns, notes), P.Lanes.put(ss, l, s2)); last))
 
 # a lane that is in a room at the end of its old space, up to hp: the notes are behind that, and the old space goes on at p. The nursery is the old one, and empty
 def show.room(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +hp: Nat, +r: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd,
   +olds: H.Spots(), +p: Nat, +ns: H.Spots(), +e: Ap.Of(ss, l, S.Space{start, lim, base, old, Gc.Regs{hp, r, from, to, top, full, end, next}, S.Lay{Nil{}, olds}}),
   +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), low: Gc.Le(Rt.Layout.start(y), base), +sn: Gc.Le(start, Near(y, lim)), +fo: Gc.Spots.aged(olds, old, hp, Gc.Wd.place(from)), +fs: Gc.Spots.fit(ns, hp, p), +pe: Gc.Le(p, end),
+  +last: S.Cells.last(y, H.Show.of(S.Lay{Nil{}, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, Space.empty(k, start, lim, base, p, end, next))),
   own: P.Are(S.Space.spans(y, S.Space{start, lim, base, old, Gc.Regs{hp, r, from, to, top, full, end, next}, S.Lay{Nil{}, olds}}))) ->
   S.Cells.fine(y, S.Cells{m, H.Show.of(S.Lay{Nil{}, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, Space.empty(k, start, lim, base, p, end, next))}):
   ((+wx, (+wz, _)), ((+xz, _), _)) = own
@@ -293,4 +297,4 @@ def show.room(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.
     side(c2, z1, old, p, end, Ap.within.up(c2, old, hp, p, hps, wo), sub.within(p, p, end, K.le.refl(p), pe)), side(ns, z1, hp, p, end, ws, sub.within(p, p, end, K.le.refl(p), pe)))
   P.change(y, m, shown, notes, ss, l, s2, c2, ns, qs, fits(y, m, shown, notes, ss, fine), P.world(y, m, shown, notes, ss, l, fine), P.free.own(y, m, shown, notes, ss, l, s, e, fine),
     sub.cover(c2, old, end, qs, wo2, oe, jz), sub.cover(ns, old, end, qs, ws2, oe, jz), (in.first(Nat.sub(base, S.Watch.words()), S.Watch.words(), [Sub(start, Near(y, lim)), Sub(old, end)]), (jx, sub.cover(z1, old, end, qs, wz2, oe, jz))),
-    are, empty.fit(y, k, start, lim, base, p, end, next, low, sn, pe))
+    are, empty.fit(y, k, start, lim, base, p, end, next, low, sn, pe), last)

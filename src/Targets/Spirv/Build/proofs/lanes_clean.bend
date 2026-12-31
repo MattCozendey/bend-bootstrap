@@ -20,7 +20,8 @@ import ./lanes_fresh.bend as Fr
 
 # LAW (Clean): the nursery and the old space of the lane start again, with no cell. All that it showed stays
 def clean.fine(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +hp: Nat, +r: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +next2: Nt.Wd, +lay: S.Lay,
-  +e: Ap.Of(ss, l, S.Space{start, lim, base, old, Gc.Regs{hp, r, from, to, top, full, end, next}, lay}), +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), low: Gc.Le(Rt.Layout.start(y), base), sn: Gc.Le(start, Sh.Near(y, lim)), oe: Gc.Le(old, end)) ->
+  +e: Ap.Of(ss, l, S.Space{start, lim, base, old, Gc.Regs{hp, r, from, to, top, full, end, next}, lay}), +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), low: Gc.Le(Rt.Layout.start(y), base), sn: Gc.Le(start, Sh.Near(y, lim)), oe: Gc.Le(old, end),
+  +last2: S.Cells.last(y, shown, notes, P.Lanes.put(ss, l, Sh.Space.empty(k, start, lim, base, old, end, next2)))) ->
   S.Cells.fine(y, S.Cells{m, shown, notes, P.Lanes.put(ss, l, Sh.Space.empty(k, start, lim, base, old, end, next2))}):
   +s = {S.Space{start, lim, base, old, Gc.Regs{hp, r, from, to, top, full, end, next}, lay} : S.Space}
   +s2 = Sh.Space.empty(k, start, lim, base, old, end, next2)
@@ -30,7 +31,7 @@ def clean.fine(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H
   +cov = {(Sh.in.first(Nat.sub(base, S.Watch.words()), S.Watch.words(), [Gc.Spot{start, j}, Gc.Spot{old, i}]), (Sh.in.second(Nat.sub(base, S.Watch.words()), S.Watch.words(), start, j, [Gc.Spot{old, i}]),
     (Sh.in.third(Nat.sub(base, S.Watch.words()), S.Watch.words(), start, j, old, i), Unit{}))) : P.Cover(qs, qs)}
   P.change(y, m, shown, notes, ss, l, s2, Nil{}, Nil{}, qs, Sh.fits(y, m, shown, notes, ss, fine), P.world(y, m, shown, notes, ss, l, fine), P.free.own(y, m, shown, notes, ss, l, s, e, fine), Unit{}, Unit{}, cov,
-    L.fst(P.Are(S.Space.spans(y, s)), S.Space.fit(y, s), Sh.own(y, m, shown, notes, ss, l, s, e, fine)), Sh.empty.fit(y, k, start, lim, base, old, end, next2, low, sn, oe))
+    L.fst(P.Are(S.Space.spans(y, s)), S.Space.fit(y, s), Sh.own(y, m, shown, notes, ss, l, s, e, fine)), Sh.empty.fit(y, k, start, lim, base, old, end, next2, low, sn, oe), last2)
 
 # Fresh
 # -----
@@ -78,14 +79,14 @@ def World.free(+y: Rt.Layout, +shown: H.Spots(), +xs: H.Spots(), +q: Gc.Spot, +y
   Gc.And(P.World(y, shown, Ap.app(xs, ys), ss, l), P.Free([q], y, shown, Ap.app(xs, ys), ss, l))
 
 def world.free(+y: Rt.Layout, +shown: H.Spots(), +xs: H.Spots(), +b: Nat, +j: Nat, +ys: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, w: P.World(y, shown, Ap.app(xs, Con{Gc.Spot{b, j}, ys}), ss, l)) -> World.free(y, shown, xs, Gc.Spot{b, j}, ys, ss, l):
-  (w1, (+w2, (w3, (w4, (w5, w6))))) = w
+  (w1, (+w2, (w3, (w4, (w5, (w6, (+o1, (+o2, +o3)))))))) = w
   +q = {Gc.Spot{b, j} : Gc.Spot}
   +os = P.Spans(P.Lanes.less(ss, l), y)
   +ns = Ap.app(xs, Con{q, ys})
   +r = left.drop(xs, q, ys, shown, Ap.apart.sym(shown, ns, w4))
   +o = left.drop(xs, q, ys, os, w6)
-  ((w1, (are.drop(xs, q, ys, w2), (w3, (Ap.apart.sym(Ap.app(xs, ys), shown, L.snd(Ap.Apart([q], shown), Ap.Apart(Ap.app(xs, ys), shown), r)), (w5, L.snd(Ap.Apart([q], os), Ap.Apart(Ap.app(xs, ys), os), o)))))),
-    (L.fst(Ap.Apart([q], shown), Ap.Apart(Ap.app(xs, ys), shown), r), ((mid.apart(xs, b, j, ys, w2), Unit{}), L.fst(Ap.Apart([q], os), Ap.Apart(Ap.app(xs, ys), os), o))))
+  ((w1, (are.drop(xs, q, ys, w2), (w3, (Ap.apart.sym(Ap.app(xs, ys), shown, L.snd(Ap.Apart([q], shown), Ap.Apart(Ap.app(xs, ys), shown), r)), (w5, (L.snd(Ap.Apart([q], os), Ap.Apart(Ap.app(xs, ys), os), o), (o1, (apart.drop(xs, q, ys, 0n, 4n, o2), o3)))))))),
+    (L.fst(Ap.Apart([q], shown), Ap.Apart(Ap.app(xs, ys), shown), r), ((mid.apart(xs, b, j, ys, w2), Unit{}), (L.fst(Ap.Apart([q], os), Ap.Apart(Ap.app(xs, ys), os), o), (mid.head(xs, b, j, ys, 0n, 4n, o2) , Unit{})))))
 
 # where the parts of a piece of j words from b on start: its first nursery, and its old space
 def Piece.base(+y: Rt.Layout, +b: Nat) -> Nat:
@@ -109,7 +110,8 @@ def le.cancel(+w: Nat, +b: Nat, +t: Nat, +h: Gc.Le(Nat.add(w, b), t)) -> Gc.Le(b
 
 # LAW (Fresh, then Clean): the piece of the lane l is a note, and the lane takes it. Its work starts with no cell, with hp at the start of its nursery, and S.Space.fit holds
 def fresh.fine(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +xs: H.Spots(), +ys: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +h: Nat, +b: Nat, +j: Nat, +next: Nt.Wd, +fine: S.Cells.fine(y, S.Cells{m, shown, Ap.app(xs, Con{Gc.Spot{b, j}, ys}), ss}),
-  +ws: Gc.Le(S.Watch.words(), Rt.Layout.start(y)), +sh: Gc.Le(Rt.Layout.spare(y), h), +hj: Gc.Le(Nat.add(h, Rt.Layout.start(y)), j)) ->
+  +ws: Gc.Le(S.Watch.words(), Rt.Layout.start(y)), +sh: Gc.Le(Rt.Layout.spare(y), h), +hj: Gc.Le(Nat.add(h, Rt.Layout.start(y)), j),
+  +last2: S.Cells.last(y, shown, Ap.app(xs, ys), P.Lanes.put(ss, l, Piece.space(y, k, h, b, j, next)))) ->
   S.Cells.fine(y, S.Cells{m, shown, Ap.app(xs, ys), P.Lanes.put(ss, l, Piece.space(y, k, h, b, j, next))}):
   +base = Piece.base(y, b)
   +old = Piece.old(y, h, b)
@@ -134,4 +136,4 @@ def fresh.fine(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +xs: H.Sp
   +are = {(%Equal.sym(Nat, Sh.Near(y, lim), old, nr) : P.Are([Sh.Watch(base), Sh.Sub(base, _), Sh.Sub(old, end)]);
     Fr.three.are(Sh.Watch(base), Sh.Sub(base, old), Sh.Sub(old, end), ((Inl{bw}, Unit{}), Unit{}), ((Inl{K.le.trans(Nat.add(S.Watch.words(), Nat.sub(base, S.Watch.words())), base, old, bw, bo)}, Unit{}), Unit{}), ((Inl{Sh.sub.end(base, old, bo)}, Unit{}), Unit{}))) : P.Are(S.Space.spans(y, s2))}
   P.change(y, m, shown, Ap.app(xs, ys), ss, l, s2, Nil{}, Nil{}, q, Sh.fits(y, m, shown, ns, ss, fine), L.fst(P.World(y, shown, Ap.app(xs, ys), ss, l), P.Free(q, y, shown, Ap.app(xs, ys), ss, l), w), L.snd(P.World(y, shown, Ap.app(xs, ys), ss, l), P.Free(q, y, shown, Ap.app(xs, ys), ss, l), w),
-    Unit{}, Unit{}, cov, are, Sh.empty.fit(y, k, base, lim, base, old, end, next, K.le.add(Rt.Layout.start(y), b), (%Equal.sym(Nat, Sh.Near(y, lim), old, nr) : Gc.Le(base, _); bo), oe))
+    Unit{}, Unit{}, cov, are, Sh.empty.fit(y, k, base, lim, base, old, end, next, K.le.add(Rt.Layout.start(y), b), (%Equal.sym(Nat, Sh.Near(y, lim), old, nr) : Gc.Le(base, _); bo), oe), last2)

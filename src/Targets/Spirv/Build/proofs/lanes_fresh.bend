@@ -38,22 +38,27 @@ def below.apart(ps: H.Spots(), +a: Nat, +n: Nat, h: Below(ps, a)) -> Hp.Spots.ap
     case Con{Gc.Spot{+x, +k}, rest} Tuple{c, t}:
       (Inr{c}, below.apart(rest, a, n, t))
 
+# the old space of a lane lies past the words 0 to 3, as it lies past the frames that the lane watches
+def watch.low(+base: Nat, +a: Nat, h: Below([Sh.Watch(base)], a)) -> Gc.Le(4n, a):
+  (w, _) = h
+  K.le.trans(4n, S.Watch.words(), a, {==}, K.le.trans(S.Watch.words(), Nat.add(S.Watch.words(), Nat.sub(base, S.Watch.words())), a, K.le.add(S.Watch.words(), Nat.sub(base, S.Watch.words())), w))
+
 # the place from a on, however large, is free for the lane
-def last.free(+y: Rt.Layout, +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +a: Nat, +n: Nat, h: Last(y, shown, notes, ss, l, a)) -> P.Free([Gc.Spot{a, n}], y, shown, notes, ss, l):
+def last.free(+y: Rt.Layout, +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +a: Nat, +n: Nat, h: Last(y, shown, notes, ss, l, a), w: Gc.Le(4n, a)) -> P.Free([Gc.Spot{a, n}], y, shown, notes, ss, l):
   (h1, (h2, h3)) = h
-  ((below.apart(shown, a, n, h1), Unit{}), ((below.apart(notes, a, n, h2), Unit{}), (below.apart(P.Spans(P.Lanes.less(ss, l), y), a, n, h3), Unit{})))
+  ((below.apart(shown, a, n, h1), Unit{}), ((below.apart(notes, a, n, h2), Unit{}), ((below.apart(P.Spans(P.Lanes.less(ss, l), y), a, n, h3), Unit{}), (Inl{w}, Unit{}))))
 
 def free.con(+q: Gc.Spot, +qs: H.Spots(), +y: Rt.Layout, +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, h: P.Free([q], y, shown, notes, ss, l), g: P.Free(qs, y, shown, notes, ss, l)) -> P.Free(Con{q, qs}, y, shown, notes, ss, l):
   match q h g:
-    case Gc.Spot{+a, +n} Tuple{Tuple{h1, _}, Tuple{Tuple{h2, _}, Tuple{h3, _}}} Tuple{g1, Tuple{g2, g3}}:
-      ((h1, g1), ((h2, g2), (h3, g3)))
+    case Gc.Spot{+a, +n} Tuple{Tuple{h1, _}, Tuple{Tuple{h2, _}, Tuple{Tuple{h3, _}, Tuple{h4, _}}}} Tuple{g1, Tuple{g2, Tuple{g3, g4}}}:
+      ((h1, g1), ((h2, g2), ((h3, g3), (h4, g4))))
 
 # the parts of the free places of a lane
 def free.three(+w: Gc.Spot, +x: Gc.Spot, +z: Gc.Spot, +y: Rt.Layout, +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, h: P.Free([w, x, z], y, shown, notes, ss, l)) ->
   Gc.And(P.Free([w], y, shown, notes, ss, l), Gc.And(P.Free([x], y, shown, notes, ss, l), P.Free([z], y, shown, notes, ss, l))):
   match w x z h:
-    case Gc.Spot{_, _} Gc.Spot{_, _} Gc.Spot{_, _} Tuple{Tuple{a1, Tuple{a2, a3}}, Tuple{Tuple{b1, Tuple{b2, b3}}, Tuple{c1, Tuple{c2, c3}}}}:
-      (((a1, Unit{}), ((b1, Unit{}), (c1, Unit{}))), (((a2, Unit{}), ((b2, Unit{}), (c2, Unit{}))), ((a3), ((b3), (c3)))))
+    case Gc.Spot{_, _} Gc.Spot{_, _} Gc.Spot{_, _} Tuple{Tuple{a1, Tuple{a2, a3}}, Tuple{Tuple{b1, Tuple{b2, b3}}, Tuple{Tuple{c1, Tuple{c2, c3}}, Tuple{d1, Tuple{d2, d3}}}}}:
+      (((a1, Unit{}), ((b1, Unit{}), ((c1, Unit{}), (d1, Unit{})))), (((a2, Unit{}), ((b2, Unit{}), ((c2, Unit{}), (d2, Unit{})))), (a3, (b3, (c3, d3)))))
 
 def F(+q: Gc.Spot, +y: Rt.Layout, +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat) -> Data:
   P.Free([q], y, shown, notes, ss, l)
@@ -88,7 +93,8 @@ def next.are(+w: Gc.Spot, +a: Nat, +c: Nat, +e: Nat, +ac: Gc.Le(a, c), +ce: Gc.L
 
 # LAW (Nursery.next): the lane l has no cell, and takes a nursery of n words from the start a of its old space on, which goes on behind it, up to e. all from a to e is free for it
 def next.go(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +base: Nat, +a: Nat, +n: Nat, +e: Nat, +next: Nt.Wd, +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), low: Gc.Le(Rt.Layout.start(y), base),
-  +sn: Gc.Le(Rt.Layout.spare(y), Nat.add(n, a)), +ne: Gc.Le(Nat.add(n, a), e), fw: F(Sh.Watch(base), y, shown, notes, ss, l), fz: F(Sh.Sub(a, e), y, shown, notes, ss, l), wz: Ap.Apart([Sh.Sub(a, e)], [Sh.Watch(base)])) ->
+  +sn: Gc.Le(Rt.Layout.spare(y), Nat.add(n, a)), +ne: Gc.Le(Nat.add(n, a), e), fw: F(Sh.Watch(base), y, shown, notes, ss, l), fz: F(Sh.Sub(a, e), y, shown, notes, ss, l), wz: Ap.Apart([Sh.Sub(a, e)], [Sh.Watch(base)]),
+  +last2: S.Cells.last(y, shown, notes, P.Lanes.put(ss, l, Sh.Space.empty(k, a, Nat.sub(Nat.add(n, a), Rt.Layout.spare(y)), base, Nat.add(n, a), e, next)))) ->
   S.Cells.fine(y, S.Cells{m, shown, notes, P.Lanes.put(ss, l, Sh.Space.empty(k, a, Nat.sub(Nat.add(n, a), Rt.Layout.spare(y)), base, Nat.add(n, a), e, next))}):
   +c = Nat.add(n, a)
   +lim = Nat.sub(c, Rt.Layout.spare(y))
@@ -96,7 +102,7 @@ def next.go(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Sp
   +ac = K.le.right(n, a)
   +ae = K.le.trans(a, c, e, ac, ne)
   +qs = {[Sh.Watch(base), Sh.Sub(a, e)] : H.Spots()}
-  +iz = {Inr{Sh.in.first(a, Nat.sub(e, a), Nil{})} : Ap.In(qs, a, Nat.sub(e, a))}
+  +iz = {Inr{Sh.in.first(a, Nat.sub(e, a), Nil{})} : S.In(qs, a, Nat.sub(e, a))}
   +nr = near.is(y, n, a, sn)
   +cov = {(%Equal.sym(Nat, Sh.Near(y, lim), c, nr) : P.Cover([Sh.Watch(base), Sh.Sub(a, _), Sh.Sub(c, e)], qs);
     (Sh.in.first(Nat.sub(base, S.Watch.words()), S.Watch.words(), [Sh.Sub(a, e)]), (P.in.part(qs, a, e, a, Nat.sub(c, a), K.le.refl(a), K.le.trans(Nat.add(Nat.sub(c, a), a), c, e, Sh.sub.end(a, c, ac), ne), ae, iz),
@@ -104,7 +110,7 @@ def next.go(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Sp
   +are = {(%Equal.sym(Nat, Sh.Near(y, lim), c, nr) : P.Are([Sh.Watch(base), Sh.Sub(a, _), Sh.Sub(c, e)]); next.are(Sh.Watch(base), a, c, e, ac, ne, wz)) : P.Are(S.Space.spans(y, s2))}
   +fr = free.con(Sh.Watch(base), [Sh.Sub(a, e)], y, shown, notes, ss, l, fw, fz)
   P.change(y, m, shown, notes, ss, l, s2, Nil{}, Nil{}, qs, Sh.fits(y, m, shown, notes, ss, fine), P.world(y, m, shown, notes, ss, l, fine), fr, Unit{}, Unit{}, cov, are,
-    Sh.empty.fit(y, k, a, lim, base, c, e, next, low, (%Equal.sym(Nat, Sh.Near(y, lim), c, nr) : Gc.Le(a, _); ac), ne))
+    Sh.empty.fit(y, k, a, lim, base, c, e, next, low, (%Equal.sym(Nat, Sh.Near(y, lim), c, nr) : Gc.Le(a, _); ac), ne), last2)
 
 
 def base.low(+y: Rt.Layout, +k: Nat, +hp: Nat, +lim: Nat, +base: Nat, +a: Nat, +end: Nat, +next: Nt.Wd, h: S.Space.fit(y, Sh.Space.empty(k, hp, lim, base, a, end, next))) -> Gc.Le(Rt.Layout.start(y), base):
@@ -118,23 +124,25 @@ def three.wz(+w: Gc.Spot, +x: Gc.Spot, +a: Nat, +n: Nat, h: P.Are([w, x, Gc.Spot
 
 # in the memory that the lane has: a helper in its piece, and the first lane too
 def next.fine(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +hp: Nat, +lim: Nat, +base: Nat, +a: Nat, +end: Nat, +next: Nt.Wd, +n: Nat,
-  +e: Ap.Of(ss, l, Sh.Space.empty(k, hp, lim, base, a, end, next)), +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), sn: Gc.Le(Rt.Layout.spare(y), Nat.add(n, a)), ne: Gc.Le(Nat.add(n, a), end)) ->
+  +e: Ap.Of(ss, l, Sh.Space.empty(k, hp, lim, base, a, end, next)), +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), sn: Gc.Le(Rt.Layout.spare(y), Nat.add(n, a)), ne: Gc.Le(Nat.add(n, a), end),
+  +last2: S.Cells.last(y, shown, notes, P.Lanes.put(ss, l, Sh.Space.empty(k, a, Nat.sub(Nat.add(n, a), Rt.Layout.spare(y)), base, Nat.add(n, a), end, next)))) ->
   S.Cells.fine(y, S.Cells{m, shown, notes, P.Lanes.put(ss, l, Sh.Space.empty(k, a, Nat.sub(Nat.add(n, a), Rt.Layout.spare(y)), base, Nat.add(n, a), end, next))}):
   +s = Sh.Space.empty(k, hp, lim, base, a, end, next)
   +x = Sh.Sub(hp, Sh.Near(y, lim))
   +f = free.lane(y, k, m, shown, notes, ss, l, hp, lim, base, a, end, next, e, fine)
   +o = Sh.own(y, m, shown, notes, ss, l, s, e, fine)
   next.go(y, k, m, shown, notes, ss, l, base, a, n, end, next, fine, base.low(y, k, hp, lim, base, a, end, next, L.snd(P.Are(S.Space.spans(y, s)), S.Space.fit(y, s), o)), sn, ne, L.fst(F(Sh.Watch(base), y, shown, notes, ss, l), Gc.And(F(Sh.Sub(hp, Sh.Near(y, lim)), y, shown, notes, ss, l), F(Sh.Sub(a, end), y, shown, notes, ss, l)), f), L.snd(F(Sh.Sub(hp, Sh.Near(y, lim)), y, shown, notes, ss, l), F(Sh.Sub(a, end), y, shown, notes, ss, l), L.snd(F(Sh.Watch(base), y, shown, notes, ss, l), Gc.And(F(Sh.Sub(hp, Sh.Near(y, lim)), y, shown, notes, ss, l), F(Sh.Sub(a, end), y, shown, notes, ss, l)), f)),
-    three.wz(Sh.Watch(base), x, a, Nat.sub(end, a), L.fst(P.Are(S.Space.spans(y, s)), S.Space.fit(y, s), o)))
+    three.wz(Sh.Watch(base), x, a, Nat.sub(end, a), L.fst(P.Are(S.Space.spans(y, s)), S.Space.fit(y, s), o)), last2)
 
 # the first lane, whose memory gets longer, up to e
 def next.last(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +hp: Nat, +lim: Nat, +base: Nat, +a: Nat, +end: Nat, +next: Nt.Wd, +n: Nat, +e2: Nat,
-  +e: Ap.Of(ss, l, Sh.Space.empty(k, hp, lim, base, a, end, next)), +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), last: Last(y, shown, notes, ss, l, a), wa: Below([Sh.Watch(base)], a), sn: Gc.Le(Rt.Layout.spare(y), Nat.add(n, a)), ne: Gc.Le(Nat.add(n, a), e2)) ->
+  +e: Ap.Of(ss, l, Sh.Space.empty(k, hp, lim, base, a, end, next)), +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), last: Last(y, shown, notes, ss, l, a), +wa: Below([Sh.Watch(base)], a), sn: Gc.Le(Rt.Layout.spare(y), Nat.add(n, a)), ne: Gc.Le(Nat.add(n, a), e2),
+  +last2: S.Cells.last(y, shown, notes, P.Lanes.put(ss, l, Sh.Space.empty(k, a, Nat.sub(Nat.add(n, a), Rt.Layout.spare(y)), base, Nat.add(n, a), e2, next)))) ->
   S.Cells.fine(y, S.Cells{m, shown, notes, P.Lanes.put(ss, l, Sh.Space.empty(k, a, Nat.sub(Nat.add(n, a), Rt.Layout.spare(y)), base, Nat.add(n, a), e2, next))}):
   +s = Sh.Space.empty(k, hp, lim, base, a, end, next)
   +f = free.lane(y, k, m, shown, notes, ss, l, hp, lim, base, a, end, next, e, fine)
   next.go(y, k, m, shown, notes, ss, l, base, a, n, e2, next, fine, base.low(y, k, hp, lim, base, a, end, next, L.snd(P.Are(S.Space.spans(y, s)), S.Space.fit(y, s), Sh.own(y, m, shown, notes, ss, l, s, e, fine))), sn, ne,
-    L.fst(F(Sh.Watch(base), y, shown, notes, ss, l), Gc.And(F(Sh.Sub(hp, Sh.Near(y, lim)), y, shown, notes, ss, l), F(Sh.Sub(a, end), y, shown, notes, ss, l)), f), last.free(y, shown, notes, ss, l, a, Nat.sub(e2, a), last), (below.apart([Sh.Watch(base)], a, Nat.sub(e2, a), wa), Unit{}))
+    L.fst(F(Sh.Watch(base), y, shown, notes, ss, l), Gc.And(F(Sh.Sub(hp, Sh.Near(y, lim)), y, shown, notes, ss, l), F(Sh.Sub(a, end), y, shown, notes, ss, l)), f), last.free(y, shown, notes, ss, l, a, Nat.sub(e2, a), last, watch.low(base, a, wa)), (below.apart([Sh.Watch(base)], a, Nat.sub(e2, a), wa), Unit{}), last2)
 
 # The pieces
 # ----------
@@ -200,7 +208,8 @@ def pieces.join(+w: Gc.Spot, +x: Gc.Spot, +ps: H.Spots(), +u: Nat, +e: Nat, +a: 
 # behind them, up to e. Each piece is a note, until its lane takes it
 def pieces.fine(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +hp: Nat, +lim: Nat, +base: Nat, +a: Nat, +end: Nat, +next: Nt.Wd, +n: Nat, +b: Nat, +p: Nat, +e2: Nat,
   +e: Ap.Of(ss, l, Sh.Space.empty(k, hp, lim, base, a, end, next)), +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), last: Last(y, shown, notes, ss, l, a), +wa: Below([Sh.Watch(base)], a), +na: Below([Sh.Sub(hp, Sh.Near(y, lim))], a),
-  +hn: Gc.Le(hp, Sh.Near(y, lim)), +ab: Gc.Le(a, b), +ue: Gc.Le(Pieces.end(n, b, p), e2)) ->
+  +hn: Gc.Le(hp, Sh.Near(y, lim)), +ab: Gc.Le(a, b), +ue: Gc.Le(Pieces.end(n, b, p), e2),
+  +last2: S.Cells.last(y, shown, Ap.app(Pieces(n, b, p), notes), P.Lanes.put(ss, l, Sh.Space.empty(k, hp, lim, base, Pieces.end(n, b, p), e2, next)))) ->
   S.Cells.fine(y, S.Cells{m, shown, Ap.app(Pieces(n, b, p), notes), P.Lanes.put(ss, l, Sh.Space.empty(k, hp, lim, base, Pieces.end(n, b, p), e2, next))}):
   +s = Sh.Space.empty(k, hp, lim, base, a, end, next)
   +u = Pieces.end(n, b, p)
@@ -223,7 +232,7 @@ def pieces.fine(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: 
   +cv = P.cover.within([Sh.Sub(u, e2)], a, e2, [Gc.Spot{a, j}], wu, i1, ae)
   +fr = free.con(Sh.Watch(base), [x, Gc.Spot{a, j}], y, shown, notes, ss, l, L.fst(F(Sh.Watch(base), y, shown, notes, ss, l), Gc.And(F(x, y, shown, notes, ss, l), F(Sh.Sub(a, end), y, shown, notes, ss, l)), f),
     free.con(x, [Gc.Spot{a, j}], y, shown, notes, ss, l, L.fst(F(x, y, shown, notes, ss, l), F(Sh.Sub(a, end), y, shown, notes, ss, l),
-      L.snd(F(Sh.Watch(base), y, shown, notes, ss, l), Gc.And(F(x, y, shown, notes, ss, l), F(Sh.Sub(a, end), y, shown, notes, ss, l)), f)), last.free(y, shown, notes, ss, l, a, j, last)))
+      L.snd(F(Sh.Watch(base), y, shown, notes, ss, l), Gc.And(F(x, y, shown, notes, ss, l), F(Sh.Sub(a, end), y, shown, notes, ss, l)), f)), last.free(y, shown, notes, ss, l, a, j, last, watch.low(base, a, wa))))
   +cw = Sh.in.first(Nat.sub(base, S.Watch.words()), S.Watch.words(), [x, Gc.Spot{a, j}])
   +cx = Sh.in.second(Nat.sub(base, S.Watch.words()), S.Watch.words(), hp, Nat.sub(Sh.Near(y, lim), hp), [Gc.Spot{a, j}])
   +wz = {(below.apart([Sh.Watch(base)], a, j, wa), Unit{}) : Ap.Apart([Gc.Spot{a, j}], [Sh.Watch(base)])}
@@ -231,4 +240,4 @@ def pieces.fine(+y: Rt.Layout, +k: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: 
   +are = pieces.join(Sh.Watch(base), x, ps, u, e2, a, j, cq, cv, wz, xz, watch.near(Sh.Watch(base), x, Sh.Sub(a, end), L.fst(P.Are(S.Space.spans(y, s)), S.Space.fit(y, s), o)), pieces.are(n, b, p),
     Sh.side(ps, [Sh.Sub(u, e2)], b, u, e2, pieces.within(n, b, p), Sh.sub.within(u, u, e2, K.le.refl(u), ue)))
   P.change(y, m, shown, notes, ss, l, s2, Nil{}, ps, qs, Sh.fits(y, m, shown, notes, ss, fine), P.world(y, m, shown, notes, ss, l, fine), fr, Unit{}, cp, (cw, (cx, cu)), are,
-    Sh.empty.fit(y, k, hp, lim, base, u, e2, next, base.low(y, k, hp, lim, base, a, end, next, L.snd(P.Are(S.Space.spans(y, s)), S.Space.fit(y, s), o)), hn, ue))
+    Sh.empty.fit(y, k, hp, lim, base, u, e2, next, base.low(y, k, hp, lim, base, a, end, next, L.snd(P.Are(S.Space.spans(y, s)), S.Space.fit(y, s), o)), hn, ue), last2)

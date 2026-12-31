@@ -1,6 +1,7 @@
 # mkmore.py: the steps of below_row.tpl that say nothing, for the flags (flags_more.bend) and for the full supply (grows_more.bend)
 import re,os
 R0=os.path.dirname(os.path.abspath(__file__))+'/'
+if __name__=="__main__": pass
 s=open(R0+'below_row.tpl').read()
 def cut(a,b): i=s.index(a); return s[i:s.index(b,i)]
 ops=cut('# Blocks that go\n','# The cells of a row that go')
