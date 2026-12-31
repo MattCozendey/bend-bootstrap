@@ -1,3 +1,8 @@
+UNFINISHED. The owner's order of 31 December: all about Lean waits for the very end. OPEN, in this order:
+  1. the verdict on trusted.bend with pairs_are_right (its last def): not there yet
+  2. compare src/Joining/Generated/Pair.lean and the law terms of src/Solver/Pair.lean with that book, by src/Joining/generate.ts (entry "Pair"). It gives all of Generated but Exists.lean
+  3. Lean itself: there is none on this machine, so nothing of the Lean text was ever checked. CI reads it
+
 trusted_pair: what Bend has, what Lean says, and where the text trusts more than today. Track simfacts, 2026-12-31.
 NO LEAN HAS READ src/Solver/Pair.lean. There is none on our machines. CI judges it once, at the end.
 
@@ -13,10 +18,9 @@ THE CHAIN IN BEND (src/Targets/Pair/proofs)
                    pairs:  for the bytes o that the main of src/pair.bend gives for a book p: o is empty, or it is main, the helper on WASM and the helper on SPIR-V, each
                    after its size, and the four laws hold for both pairs with the ordinary module of p
  Our solver, small books: said.bend 55,139 of 55,139 (one def of it was changed after that), trusted.bend with said.bend in it 56,280 of 56,280.
- NOT THERE YET: pairs has the two statements of right.bend as premises. When both are defs with no premise, the last def of trusted.bend is
-   def pairs_are_right(+p: T.Bytes(), +m: Nat, +w: T.Bytes(), +made: {Bui.Bytes.build(m, p) == w : T.Bytes()}) -> Pairs(p, w, Pr.main(p)):
-     pairs(p, m, w, made, <the def of Wasm.is_right>, <the def of Spirv.is_right>)
- Lean asks for it by this name and type.
+ pairs_are_right is there now, the last def of trusted.bend, with no premise about a proof: it is pairs with wasm and spirv of right_join.bend (the final laws, on the PR at
+   merge/main-line f7c03ea21). Lean asks for it by this name and type. The laws wasm.any and spirv.any, for each ordinary module that is right, are not used: trusted_pair speaks of the module
+   that seed.wasm writes. NOT JUDGED HERE YET: the small book of trusted.bend with this def is 411 MB, and our solver has said nothing of it after 45 minutes
 
 THE STATEMENTS THAT trusted_pair TAKES FROM THE BOOK (pairLaws in src/Solver/Pair.lean)
  trusted.bend  pairs_are_right, Wasm.enough, Spirv.enough; and that Wasm.answered, Wasm.heard, Spirv.answered, Spirv.heard and Wasm.run_session (Wasm/Model/impl.bend)
@@ -28,9 +32,9 @@ THE STATEMENTS THAT trusted_pair TAKES FROM THE BOOK (pairLaws in src/Solver/Pai
  The law terms in Pair.lean were compared by a script with the defs of the book that our front end wrote, for both helpers: they are equal.
 
 THE LEAN SIDE
- src/Joining/generate.ts            the entry "Pair". It stops while pairs_are_right is not in the book
+ src/Joining/generate.ts            the entry "Pair": the list of what is generated is below
  src/Joining/Generated/Pair.lean    the copy. Made HERE by a script that does what Defs.lean does, since there is no Lean. The script gave Sessions.lean again, def for def.
-                                    pairs_are_right was written from the type of pairs without its two premises. Run generate.ts before CI, and look that nothing changes
+                                    NOT compared again on the book with pairs_are_right. Run generate.ts before CI, and look that nothing changes
  src/Solver/Pair.lean               trusted_pair. In src/Solver and not in src/Joining, as trusted_front: it uses the walk of names of src/Solver/Whole/Program.lean, and that
                                     imports Joining, so src/Joining.lean could not import it
  src/Joining/scripts/Trusted.lean   with COORDINATOR and PAIR (books of src/coordinator.bend and src/pair.bend) it checks pairLaws and Pair.missing. Without them it is as before
@@ -39,7 +43,7 @@ THE LEAN SIDE
  book with trusted.bend: 715 of 715 defs of the coordinator and 5,030 of 5,030 of pair.bend are defs of our book, their mains are the ones named, and no name is outside.
 
 AT THE END, IN THIS ORDER (it needs Lean; WORK is any folder)
- 0 pairs_are_right is in trusted.bend (above), and the whole book is found
+ 0 the whole book is found with pairs_are_right in it
  1 UNCHECKED=1 bun tools/compile.ts src/main.bend WORK/main.bendtt
  2 bun src/Joining/generate.ts WORK/main.bendtt          writes all of src/Joining/Generated but Exists.lean: Pair.lean, and Spirv.lean, which is old now
  3 git diff src/Joining/Generated                         Pair.lean: nothing but the breaks of long lines may differ. Spirv.lean: Spirv.Round gets the field ready: Bool

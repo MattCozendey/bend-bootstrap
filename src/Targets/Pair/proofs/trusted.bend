@@ -30,6 +30,7 @@ import ./right_top.bend as To
 import ./ship_right.bend as S
 import ./coord_same.bend as C
 import ./said.bend as D
+import ./right_join.bend as Rj
 
 def Bs() -> Data:
   List<&2, T.Bytes()>
@@ -310,3 +311,7 @@ def pairs.at(+p: T.Bytes(), +m: Nat, few: Bool, r: Maybe<List<&2, Bk.Def>>, +e: 
 def pairs(+p: T.Bytes(), +m: Nat, +w: T.Bytes(), +made: {Bui.Bytes.build(m, p) == w : T.Bytes()}, wasm: R.Wasm.is_right(), spirv: R.Spirv.is_right()) -> Pairs(p, w, Pr.main(p)):
   %made : Pairs(p, _, Pr.main(p))
   pairs.at(p, m, Bd.Bytes.are_few(p, 0), Bk.Book.read(p), {==}, {==}, wasm, spirv)
+
+# LAW: the pair of each book. Lean asks for it by this name and type (../../../Solver/Pair.lean)
+def pairs_are_right(+p: T.Bytes(), +m: Nat, +w: T.Bytes(), +made: {Bui.Bytes.build(m, p) == w : T.Bytes()}) -> Pairs(p, w, Pr.main(p)):
+  pairs(p, m, w, made, Rj.wasm(), Rj.spirv())
