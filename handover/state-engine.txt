@@ -1,6 +1,6 @@
 STATE OF TRACK 3c-log, ENGINE HALF (branch wip/engine, starts at e603c66d). Written 31 December.
 Read with it: .cache/merge/3c-log.txt and .cache/merge/3c-log/ (scratch/gen2.py, scratch/gen2_files.json, laws-3c.txt, border/border.bend, spirv-link-border.txt).
-LAST COMMIT 8699f380 (UNFINISHED only since our solver has not judged it; preflight finds no issue in the two files).
+TASK A IS DONE: 8699f380 is judged by our solver, see below.
 
 TASK A. fresh.of in src/Incremental/Engine/proofs/turn_compile.bend
   Cause, measured (see the meter below) on the flat book of e603c66d: exactly ONE comparison is dear. All others in the def take under 5,000 steps.
@@ -11,9 +11,7 @@ TASK A. fresh.of in src/Incremental/Engine/proofs/turn_compile.bend
     NOTE: a lemma with ~ link and {==} alone does NOT help. In the flat book the ~ arguments are filled in, so it is compared with the real linker. The spelling must agree.
   Measured on the old book with the new def and the lemma put in by hand: fresh.of 18,799 steps in all, 4,580 in the largest comparison; first.out 931; fresh 4,405; the other
     four defs of the file under 1,500. So the cuts (2) and (3) of the task (Good, makes, own, stay in defs of their own) are not needed for the cost. Not done.
-  NOT CHECKED: our own solver on the new text. The run waited for a place and never started.
-  NEXT STEP: bun tools/check.ts src/Incremental/Engine/proofs/turn_compile.bend  (12 KB file, but its book is large: several minutes). Then a commit without UNFINISHED.
-    first.out is a template: it is in the book only by its use in fresh.of. The number of defs must grow by one instance.
+  CHECKED: our own solver finds 94,164 of 94,164 defs of the whole book (src/main.bend). tools/check.ts on the file alone gives no book (no user of a template of walk_prog).
   Watch: the CI run 163776816039 was cancelled after 7,342 of 94,162 defs, with fresh.of as the only failure. So other defs can still run out of fuel there. The meter can say which:
     ALL=60 SHOWN=1000000 ./meter BOOK.bendtt 20000000 > all.out      (one process, a few minutes, at most 3 GB; not run over the whole book yet)
     First sign, defs 60,000 to 60,300 only: Targets/Wasm/Build/proofs/plain_names.bend short.le and digits.some go over 3 GB in the meter, already in the pass that unfolds no def.
