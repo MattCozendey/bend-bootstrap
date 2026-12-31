@@ -41,6 +41,15 @@ def change(m,k,p):
         h=p[:j].rindex(t); p=p[:h]+'(Qr.fine.other(ru, '+', '.join(a[2:9])+', '+TURN[(m,k)]+'),\n      '+t+')'+p[h+len(t):]
         p=re.sub(r'(?m)(?<!\+)\bins(\)+ = (?:hins|d5))',r'+ins\1',p); p=re.sub(r'(?m)^  ins: S\.Ins',r'  +ins: S.Ins',p)
     if m=='step' and k=='Advance': p=p.replace('S.Turns(','Qr.Turns(ru, ')
+    # the first turn of a dispatch may read the answer of the host
+    i=0
+    while True:
+        x=re.compile(r'(?<![\w.])Aw\.going\.first\(').search(p,i)
+        if not x: break
+        a,j=args(p,x.end()-1); t=a[-1]; y=args(t,t.index('('))[0]; assert t.startswith('An.does_none(')
+        h=p[:j].rindex(t); q='(Qr.fine.other(ru, '+', '.join(a[2:9])+', Qr.answer.other('+', '.join([y[13],y[2],y[3],y[0]]+y[7:13]+[y[26-1],'{==}'])+')), '+t+')'
+        p=p[:h]+q+p[h+len(t):]; i=x.end()
+        p=re.sub(r'(?m)^  ins: An\.step_Ins',r'  +ins: An.step_Ins',p)
     if m=='grow':
         p=p.replace('def step.val.scratch.put(+op: U32, ','def step.val.scratch.put(+op: U32, +oo: Qu.Is(op), ')
         p=re.sub(r'(?<!def )(?<![\w.])step\.val\.scratch\.put\((\d+), ',r'step.val.scratch.put(\1, {==}, ',p)
