@@ -10,8 +10,8 @@ import ../../src/Targets/shared/roles/proofs/run_safe.bend as X
 import ../../src/Targets/shared/roles/proofs/built.bend as Y
 
 def main() -> Sp.Safe.law(~Tune.limits()) & Sp.Safe.law(~Stu.limits()):
-  a = Y.main.wasm
-  b = Y.main.spirv
-  c = Y.worker.wasm
-  d = Y.worker.spirv
+  a = Y.main.wasm()
+  b = Y.main.spirv()
+  c = Y.worker.wasm()
+  d = Y.worker.spirv()
   (X.wasm(), X.spirv())

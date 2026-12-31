@@ -2,16 +2,12 @@
 # =====================================================
 #
 # FACT main, worker: what Prog.main and Prog.worker give for the program of a book is what the laws of the stretches take (Main.is_of and
-# Work.is_of of steps.bend). few: the book is one that the compiler takes (Bd.Bytes.are_few). The laws of the pair have this premise too
-# (../../../Pair/right.bend). A program with a larger book can have a block that asks for more words than one block may.
+# Work.is_of of steps.bend): Main.built.law and Work.built.law. fits: what the memory of the target gives.
 # The builder looks at all numbers of names itself (Names.are_few): the labels, the frames, and that the number of a frame has 32 bits.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Book/impl.bend as Bk
 import ../../../../Compiler/shared.bend as Cfg
-import ../../../../Compiler/Build/impl.bend as Bd
-import ../../../../Compiler/Build/program.bend as Pr
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Flow/spec.bend as Fs
@@ -30,7 +26,6 @@ import ../../../Wasm/tuning.bend as Tune
 import ../../../Spirv/tuning.bend as Stu
 import ../../label.bend as Lb
 import ../../target.bend as T
-import ../../proofs/build.bend as Bu
 import ../codec.bend as Cd
 import ../cut.bend as Cu
 import ../main.bend as Ma
@@ -70,12 +65,10 @@ def Pts() -> Data:
 # The program of a book
 # ---------------------
 
-# FACT: the program of a book that the compiler takes is well formed
-def ok(~limits: Cfg.Limits, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}), +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}) -> V.T(Fs.Prog.is_ok(q)):
+def ok(~limits: Cfg.Limits, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs})) -> V.T(Fs.Prog.is_ok(q)):
   match good:
-    case Tuple{+n, Tuple{+ds, Tuple{+hs, Tuple{+read, Tuple{+closed, +e}}}}}:
-      %Equal.sym(Fs.Prog, q, Pr.Book.prog(~limits, n, ds, hs), e) : V.T(Fs.Prog.is_ok(_))
-      Bu.ok(~limits, n, ds, hs, closed, Bu.small(p, ds, read, few))
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}:
+      x
 
 # What the builder looks at
 # -------------------------
@@ -144,8 +137,8 @@ def field.in(+b: Nat, +y: Rt.Layout, +ns: Nm.Names, +gs: Funs(), h: Gc.Funs.in(V
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}}}}}}}}}}:
       x
 
-def main.has(+b: Nat, +y: Rt.Layout, +ns: Nm.Names, +st: List<&2, Fl.Block>, +qs: Pts(), +as: Funs(), +bs: Funs(), +h: Gc.Funs.in(Vm.Gl(b, y, ns), Rf.Fcat(Rf.Fcat(Tm.Funs(b, y), as), bs))) -> Main.funs(y, ns, b, st, qs, Rf.Fcat(Rf.Fcat(Tm.Funs(b, y), as), bs)):
-  (h, ({==}, (agree(b, y, st, qs, as, bs), ({==}, ({==}, ({==}, field.in(b, y, ns, Rf.Fcat(Rf.Fcat(Tm.Funs(b, y), as), bs), h)))))))
+def main.has(+b: Nat, +y: Rt.Layout, +ns: Nm.Names, +st: List<&2, Fl.Block>, +qs: Pts(), +as: Funs(), +bs: Funs(), +low: Gc.Le(Rt.Rt.start(), b), +h: Gc.Funs.in(Vm.Gl(b, y, ns), Rf.Fcat(Rf.Fcat(Tm.Funs(b, y), as), bs))) -> Main.funs(y, ns, b, st, qs, Rf.Fcat(Rf.Fcat(Tm.Funs(b, y), as), bs)):
+  (h, ({==}, ((agree(b, y, st, qs, as, bs), low), ({==}, ({==}, ({==}, field.in(b, y, ns, Rf.Fcat(Rf.Fcat(Tm.Funs(b, y), as), bs), h)))))))
 
 def Work.funs(+y: Rt.Layout, +ns: Nm.Names, +b: Nat, +ps: Pts(), +gs: Funs()) -> Data:
   Gc.And({Nt.Fun.find(gs, Nt.Fn.rt{Rt.Rt.run()}) == Some{Wo.Fun.run(b)} : Maybe<&2, Nt.Fun>}, Gc.Funs.in(Vw.Gl(b, y, ns, Vw.Qs(ps, ns)), gs))
@@ -162,7 +155,7 @@ def main.with(~memory: Rt.Layout, ~limits: Cfg.Limits, +st: List<&2, Fl.Block>, 
       +b = Ba.At(ss)
       Rf.src.some(Ma.Main.of(~memory, ~limits, ~Tu.pays(), ss, ps, b, ns, Vm.Blocks(b, ns)), src, r => Main.funs(memory, ns, b, s2, qs, Rf.Src.funs(~memory, r)), e,
         (%Vm.source.eq(~memory, ~limits, ss, ps, b, ns) : Main.funs(memory, ns, b, s2, qs, Rf.Src.funs(~memory, _));
-          main.has(b, memory, ns, s2, qs, Rf.Fcat(ss, Vm.Gl(b, memory, ns)), Nt.Parts.funs(Vm.Hs(~limits, ps, b, memory, ns)), h)))
+          main.has(b, memory, ns, s2, qs, Rf.Fcat(ss, Vm.Gl(b, memory, ns)), Nt.Parts.funs(Vm.Hs(~limits, ps, b, memory, ns)), K.le.of_zero(R.Len(ss)), h)))
     case False{} e:
       K.none.some(Rup.Source, Main.funs(memory, ns, Ba.At(Se.Home.funs(~limits, st)), s2, qs, Rf.Src.funs(~memory, src)), src, e)
 
@@ -229,23 +222,23 @@ def work.of(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: Fits(memory), +src: 
       work.join(~memory, ~limits, src, max, st, ps, p, i, rs, good, e, slots, Rf.worker(~memory, ~limits, lay, q, ok, src, e, Gc.Lim.none{}, max), names.fine(q, n1), Cn.built(st, ps, Cu.End.call{}, n1),
         work.with(~memory, ~limits, st, ps, ns, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns), src, work.in(~memory, ~limits, fit, st, ps, ns, ok, K.and.l(Cu.Parts.are_apart(ps), Nm.Names.are_few(ns), few)), e))
 
-# FACT: Main.built.law of steps.bend, for a book that the compiler takes
-def main(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: Fits(memory), +src: Rup.Source, +max: Nat, q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}), +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool},
+# FACT: Main.built.law of steps.bend
+def main(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: Fits(memory), +src: Rup.Source, +max: Nat, q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}),
   +e: {Ma.Prog.main(~memory, ~limits, ~Tu.pays(), q) == Some{src} : Maybe<&2, Rup.Source>}) -> Sp.Main.is_of(~memory, ~limits, src, max, Ns.Names.law(Nm.Prog.names(q)), Rf.Main.role(~memory, ~limits, q, src, Gc.Lim.none{}, max), Ro.Run{q, p, i, rs}):
   match q:
     case Fs.Prog{+st, +ps}:
       +ss = Se.Home.funs(~limits, st)
       +ns = Nm.Prog.names(Fs.Prog{st, ps})
-      main.of(~memory, ~limits, fits, src, max, st, ps, p, i, rs, good, ok(~limits, Fs.Prog{st, ps}, p, i, rs, good, few), Vr.main.few(~memory, ~limits, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns), ss, ps, Ba.At(ss), ns, src, e), e)
+      main.of(~memory, ~limits, fits, src, max, st, ps, p, i, rs, good, ok(~limits, Fs.Prog{st, ps}, p, i, rs, good), Vr.main.few(~memory, ~limits, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns), ss, ps, Ba.At(ss), ns, src, e), e)
 
 # FACT: and Work.built.law
-def worker(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: Fits(memory), +src: Rup.Source, +max: Nat, q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}), +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool},
+def worker(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: Fits(memory), +src: Rup.Source, +max: Nat, q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}),
   +e: {Wo.Prog.worker(~memory, ~limits, ~Tu.pays(), q) == Some{src} : Maybe<&2, Rup.Source>}) -> Sp.Work.is_of(~memory, ~limits, src, max, Ns.Names.law(Nm.Prog.names(q)), Rf.Work.role(~memory, ~limits, q, src, Gc.Lim.none{}, max), Ro.Run{q, p, i, rs}):
   match q:
     case Fs.Prog{+st, +ps}:
       +ss = Se.Home.funs(~limits, st)
       +ns = Nm.Prog.names(Fs.Prog{st, ps})
-      work.of(~memory, ~limits, fits, src, max, st, ps, p, i, rs, good, ok(~limits, Fs.Prog{st, ps}, p, i, rs, good, few), Vr.worker.few(~memory, ~limits, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns), ss, ps, Ba.At(ss), ns, src, e), e)
+      work.of(~memory, ~limits, fits, src, max, st, ps, p, i, rs, good, ok(~limits, Fs.Prog{st, ps}, p, i, rs, good), Vr.worker.few(~memory, ~limits, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns), ss, ps, Ba.At(ss), ns, src, e), e)
 
 # With the numbers of the targets
 # -------------------------------
@@ -256,18 +249,14 @@ def fits.wasm() -> Fits(Tune.layout()):
 def fits.spirv() -> Fits(Stu.layout()):
   ({==}, (Gl.fine(Sl.Layout.role(Stu.layout()), {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (({==}, ({==}, {==})), ({==}, ({==}, {==})))))
 
-def main.wasm(+src: Rup.Source, +max: Nat, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +good: Sp.Run.good(~Tune.limits(), Ro.Run{q, p, i, rs}), +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool},
-  +e: {Ma.Prog.main(~Tune.layout(), ~Tune.limits(), ~Tu.pays(), q) == Some{src} : Maybe<&2, Rup.Source>}) -> Sp.Main.is_of(~Tune.layout(), ~Tune.limits(), src, max, Ns.Names.law(Nm.Prog.names(q)), Rf.Main.role(~Tune.layout(), ~Tune.limits(), q, src, Gc.Lim.none{}, max), Ro.Run{q, p, i, rs}):
-  main(~Tune.layout(), ~Tune.limits(), fits.wasm(), src, max, q, p, i, rs, good, few, e)
+def main.wasm() -> Sp.Main.built.law(~Tune.layout(), ~Tune.limits()):
+  src => max => q => p => i => rs => good => e => main(~Tune.layout(), ~Tune.limits(), fits.wasm(), src, max, q, p, i, rs, good, e)
 
-def worker.wasm(+src: Rup.Source, +max: Nat, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +good: Sp.Run.good(~Tune.limits(), Ro.Run{q, p, i, rs}), +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool},
-  +e: {Wo.Prog.worker(~Tune.layout(), ~Tune.limits(), ~Tu.pays(), q) == Some{src} : Maybe<&2, Rup.Source>}) -> Sp.Work.is_of(~Tune.layout(), ~Tune.limits(), src, max, Ns.Names.law(Nm.Prog.names(q)), Rf.Work.role(~Tune.layout(), ~Tune.limits(), q, src, Gc.Lim.none{}, max), Ro.Run{q, p, i, rs}):
-  worker(~Tune.layout(), ~Tune.limits(), fits.wasm(), src, max, q, p, i, rs, good, few, e)
+def worker.wasm() -> Sp.Work.built.law(~Tune.layout(), ~Tune.limits()):
+  src => max => q => p => i => rs => good => e => worker(~Tune.layout(), ~Tune.limits(), fits.wasm(), src, max, q, p, i, rs, good, e)
 
-def main.spirv(+src: Rup.Source, +max: Nat, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +good: Sp.Run.good(~Stu.limits(), Ro.Run{q, p, i, rs}), +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool},
-  +e: {Ma.Prog.main(~Stu.layout(), ~Stu.limits(), ~Tu.pays(), q) == Some{src} : Maybe<&2, Rup.Source>}) -> Sp.Main.is_of(~Stu.layout(), ~Stu.limits(), src, max, Ns.Names.law(Nm.Prog.names(q)), Rf.Main.role(~Stu.layout(), ~Stu.limits(), q, src, Gc.Lim.none{}, max), Ro.Run{q, p, i, rs}):
-  main(~Stu.layout(), ~Stu.limits(), fits.spirv(), src, max, q, p, i, rs, good, few, e)
+def main.spirv() -> Sp.Main.built.law(~Stu.layout(), ~Stu.limits()):
+  src => max => q => p => i => rs => good => e => main(~Stu.layout(), ~Stu.limits(), fits.spirv(), src, max, q, p, i, rs, good, e)
 
-def worker.spirv(+src: Rup.Source, +max: Nat, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +good: Sp.Run.good(~Stu.limits(), Ro.Run{q, p, i, rs}), +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool},
-  +e: {Wo.Prog.worker(~Stu.layout(), ~Stu.limits(), ~Tu.pays(), q) == Some{src} : Maybe<&2, Rup.Source>}) -> Sp.Work.is_of(~Stu.layout(), ~Stu.limits(), src, max, Ns.Names.law(Nm.Prog.names(q)), Rf.Work.role(~Stu.layout(), ~Stu.limits(), q, src, Gc.Lim.none{}, max), Ro.Run{q, p, i, rs}):
-  worker(~Stu.layout(), ~Stu.limits(), fits.spirv(), src, max, q, p, i, rs, good, few, e)
+def worker.spirv() -> Sp.Work.built.law(~Stu.layout(), ~Stu.limits()):
+  src => max => q => p => i => rs => good => e => worker(~Stu.layout(), ~Stu.limits(), fits.spirv(), src, max, q, p, i, rs, good, e)

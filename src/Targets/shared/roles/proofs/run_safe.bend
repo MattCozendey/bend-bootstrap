@@ -24,7 +24,7 @@ def safe.of(~limits: Cfg.Limits, +q: Fs.Prog, +i: T.Bytes(), +rs: List<&2, T.Byt
 # FACT: Safe.law of steps.bend
 def safe(~limits: Cfg.Limits, run: Ro.Run, good: Sp.Run.good(~limits, run), wrong: Sp.Run.wrong(run)) -> Empty:
   match run good wrong:
-    case Ro.Run{+q, +p, +i, +rs} Tuple{+n, Tuple{+ds, Tuple{+hs, Tuple{_, Tuple{+closed, +e}}}}} Tuple{+m, w}:
+    case Ro.Run{+q, +p, +i, +rs} Tuple{+n, Tuple{+ds, Tuple{+hs, Tuple{_, Tuple{+closed, Tuple{+e, _}}}}}} Tuple{+m, w}:
       safe.of(~limits, q, i, rs, n, ds, hs, closed, e, m, w)
 
 # With the numbers of the targets

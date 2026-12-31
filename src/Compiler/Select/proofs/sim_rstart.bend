@@ -39,13 +39,13 @@ def fuel.shift(+a: Nat, +p: Nat, +p1: Nat, few: Gc.Le(a, 2n), h: Rd.Fuel(p, 1n, 
 
 def next.shift(+x: Ss.Fix, +a: Nat, +p: Nat, +t: Fl.Step, +r: Nt.Res, few: Gc.Le(a, 2n), h: Rd.Round.next(x, 1n, p, t, r)) -> Rd.Round.next(x, 3n, Nat.add(a, p), t, r):
   match h:
-    case Tuple{+i, Tuple{+s, Tuple{+d, Tuple{+p1, Tuple{e1, Tuple{e2, Tuple{w, Tuple{fuel, mk}}}}}}}}:
-      (i, (s, (d, (p1, (e1, (e2, (w, (fuel.shift(a, p, p1, few, fuel), mk))))))))
+    case Tuple{+i, Tuple{+s, Tuple{+d, Tuple{+p1, Tuple{e1, Tuple{e2, Tuple{to, Tuple{w, Tuple{fuel, mk}}}}}}}}}:
+      (i, (s, (d, (p1, (e1, (e2, (to, (w, (fuel.shift(a, p, p1, few, fuel), mk)))))))))
 
 def pass.shift(+x: Ss.Fix, +a: Nat, +p: Nat, +c: Ss.Call, +r: Nt.Res, few: Gc.Le(a, 2n), h: Rd.Round.pass(x, 1n, p, c, r)) -> Rd.Round.pass(x, 3n, Nat.add(a, p), c, r):
   match h:
-    case Tuple{+d, Tuple{+p1, Tuple{e1, Tuple{rk, Tuple{w, Tuple{fuel, mk}}}}}}:
-      (d, (p1, (e1, (rk, (w, (fuel.shift(a, p, p1, few, fuel), mk))))))
+    case Tuple{+d, Tuple{+p1, Tuple{e1, Tuple{to, Tuple{rk, Tuple{w, Tuple{fuel, mk}}}}}}}:
+      (d, (p1, (e1, (to, (rk, (w, (fuel.shift(a, p, p1, few, fuel), mk)))))))
 
 # the code runs after a <= 2 steps
 def round.shift(+x: Ss.Fix, +a: Nat, +p: Nat, +c: Ss.Call, +r: Nt.Res, +few: Gc.Le(a, 2n), h: Rd.Round(x, Sn.Code.steps(x), 1n, p, c, r)) -> Rd.Round(x, Nat.add(3n, Gc.Steps(Ss.Fix.max(x))), 3n, Nat.add(a, p), c, r):
@@ -69,8 +69,8 @@ def call.good(+x: Ss.Fix, +c: Ss.Call, +p: Nat, -r: Nt.Res, h: Ss.Is.call(x, c, 
       good
 
 def call.of(+x: Ss.Fix, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res, +i: Nat, +s: Fl.State, +d: Ss.Call, +p: Nat, e1: Ss.Path(i, Ss.Fix.bs(x), t, s), e2: {Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step},
-  e3: {Ss.Tail.call(s) == Some{d} : Maybe<&2, Ss.Call>}, fuel: Rd.Fuel(n, k, p), +mk: Ss.Is.call(x, d, p, r)) -> Rd.Round.next(x, k, n, t, r):
-  (i, (s, (d, (p, (e1, (e2, (Wo.tail(s, d, e3, call.good(x, d, p, r, mk)), (fuel, mk))))))))
+  +e3: {Ss.Tail.call(s) == Some{d} : Maybe<&2, Ss.Call>}, fuel: Rd.Fuel(n, k, p), +mk: Ss.Is.call(x, d, p, r)) -> Rd.Round.next(x, k, n, t, r):
+  (i, (s, (d, (p, (e1, (e2, (Inl{e3}, (Wo.tail(s, d, e3, call.good(x, d, p, r, mk)), (fuel, mk)))))))))
 
 def call.next(+x: Ss.Fix, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res, h: Ss.Ends.call(x, k, n, t, r)) -> Rd.Round.next(x, k, n, t, r):
   match h:
