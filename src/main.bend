@@ -174,6 +174,7 @@ import ./Targets/shared/roles/proofs/alloc_any.bend as RolesAllocAny
 import ./Targets/shared/roles/proofs/cut_way.bend as RolesCutWay
 import ./Targets/shared/roles/proofs/since_here.bend as RolesSinceHere
 import ./Targets/shared/roles/proofs/cut_role.bend as RolesCutRole
+import ./Targets/shared/roles/proofs/main_there.bend as RolesMainThere
 import ./Targets/shared/roles/proofs/cut_step.bend as RolesCutStep
 import ./Targets/shared/roles/proofs/cut_law.bend as RolesCutLaw
 import ./Targets/shared/roles/proofs/cut_done.bend as RolesCutDone
