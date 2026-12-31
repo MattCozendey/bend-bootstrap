@@ -14,7 +14,6 @@ import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
 import ./gc_lin.bend as L
 import ./gc_mem.bend as M
-import ./gc_keep.bend as Kp
 import ./gc_write.bend as Wr
 import ./gc_does.bend as D
 import ./gc_ops.bend as O
@@ -26,6 +25,7 @@ import ./gc_ensure.bend as En
 import ./gc_reach.bend as Re
 import ./gc_room.bend as Rm
 import ./lane_regs.bend as R
+import ./lane_shown.bend as Sh
 
 # Places
 # ------
@@ -75,20 +75,20 @@ def Topped(+q: R.Places, rg: Sp.Regs, +cs: List<&2, Sp.Spot>) -> Data:
       Sp.And(Sp.Regs.aged(from, to, cs, Old(q), top), Sp.Alt({lim == Lim(q) : Nat}, Sp.Le(top, hp)))
 
 # when dn is True, each word of the old space holds a tree, and the n roots at r are some of them
-def Dense(dn: Bool, +q: R.Places, +m: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>, +top: Nat, +n: Nat, +r: Nat, +xs: Sp.Tree) -> Data:
+def Dense(dn: Bool, +q: R.Places, +m: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>, +ks: List<&2, Sp.Spot>, +top: Nat, +n: Nat, +r: Nat, +xs: Sp.Tree) -> Data:
   match dn:
     case True{}:
-      Hp.Ex(Sp.Tree, zs => Sp.And(Sp.Holds.list(zs, m, Nil{}, cs, Old(q)), Sp.And({Nat.add(Sp.Tree.count(zs), Old(q)) == top : Nat}, Sp.And(Sp.Le(Old(q), r), Sp.And(Sp.Le(Nat.add(n, r), top), In.Parts(zs, xs))))))
+      Hp.Ex(Sp.Tree, zs => Sp.And(Sh.Sees.list(zs, m, Nil{}, cs, ks, Old(q)), Sp.And({Nat.add(Sp.Tree.count(zs), Old(q)) == top : Nat}, Sp.And(Sp.Le(Old(q), r), Sp.And(Sp.Le(Nat.add(n, r), top), In.Parts(zs, xs))))))
     case False{}:
       Unit
 
-# What a lane keeps: the places are q, the memory of arrays is fl, the cells ks stay and had their words in m0, the engine was g0; and there is room for a words
+# What a lane keeps: the places are q, the memory of arrays is fl, the shown cells ks have the words that they had in m0, the engine was g0; and there is room for a words
 def Got.is(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +m0: List<&2, Nt.Wd>, +g0: Hp.Eng, +xs: Sp.Tree, +a: Nat, e: Rm.Got) -> Data:
   match e:
     case Rm.Got.goes{+r, +m, +rg, +g, +cs}:
-      Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Sp.And(Hp.Spots.same(ks, m0, m), Sp.And(Fit(y, q, rg, Nil{}, cs), Sp.And({Sp.Regs.end(rg) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g),
-        Sp.And(Sp.Holds.list(xs, m, Nil{}, Kp.app(cs, ks), r), Sp.And(Sp.Regs.room(rg, a), Sp.And(Sp.Lim.bounds(y, lq, rg), Sp.And(Sp.Le(Nat.add(Sp.Tree.count(xs), r), Sp.Regs.end(rg)), Sp.And(Topped(q, rg, cs), Sp.And(Sp.Le(Rm.Top(rg), Sp.Regs.end(rg)),
-          Dense(dn, q, m, Kp.app(cs, ks), Rm.Top(rg), Sp.Tree.count(xs), r, xs)))))))))))))
+      Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Sp.And(Sh.Stays(ks, m0, m), Sp.And(Fit(y, q, rg, Nil{}, cs), Sp.And({Sp.Regs.end(rg) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g),
+        Sp.And(Sh.Sees.list(xs, m, Nil{}, cs, ks, r), Sp.And(Sp.Regs.room(rg, a), Sp.And(Sp.Lim.bounds(y, lq, rg), Sp.And(Sp.Le(Nat.add(Sp.Tree.count(xs), r), Sp.Regs.end(rg)), Sp.And(Topped(q, rg, cs), Sp.And(Sp.Le(Rm.Top(rg), Sp.Regs.end(rg)),
+          Dense(dn, q, m, cs, ks, Rm.Top(rg), Sp.Tree.count(xs), r, xs)))))))))))))
     case Rm.Got.full{_, _, +g}:
       Sp.And(En.Grown(g0, g), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, En.Stopped(y, g0, g)))
 
@@ -145,8 +145,8 @@ def Roomed(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks:
 
 # what is there before it: us are the registers from 8 on, m0 is the memory before the collection
 def Before(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +m0: List<&2, Nt.Wd>, +r: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +s: Rm.Rest, +g: Hp.Eng, +us: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>, +xs: Sp.Tree) -> Data:
-  Sp.And(R.Placed(us, q), Sp.And(Alone(lq, y, q), Sp.And(Places.fine(y, q, Sp.Regs.end(Rest.regs(q, s))), Sp.And(Sp.Holds.list(xs, m, Nil{}, Kp.app(cs, ks), r), Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd},
-    Sp.And(Hp.Spots.same(ks, m0, m), Sp.And(Dense(dn, q, m, Kp.app(cs, ks), Rm.Rest.top(s), Sp.Tree.count(xs), r, xs), Rest.is(y, q, s, lq, g, cs, r, xs, a))))))))
+  Sp.And(R.Placed(us, q), Sp.And(Alone(lq, y, q), Sp.And(Places.fine(y, q, Sp.Regs.end(Rest.regs(q, s))), Sp.And(Sh.Sees.list(xs, m, Nil{}, cs, ks, r), Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd},
+    Sp.And(Sh.Stays(ks, m0, m), Sp.And(Dense(dn, q, m, cs, ks, Rm.Rest.top(s), Sp.Tree.count(xs), r, xs), Rest.is(y, q, s, lq, g, cs, r, xs, a))))))))
 
 # the place start + a, and whether it is past the end of the nursery
 def test.room(+m: List<&2, Nt.Wd>, +rg: Sp.Regs, +g: Hp.Eng, +us: List<&2, Nt.Wd>, +q: R.Places, +r: Nat, +a: Nat, +b: Bool, placed: R.Placed(us, q), fit: {Nt.Nat.fits(Nat.add(a, Start(q))) == True{} : Bool},
