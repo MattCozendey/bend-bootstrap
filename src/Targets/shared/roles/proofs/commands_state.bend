@@ -178,6 +178,9 @@ def place.low(+a: Nat, +c: Nat, +end: Nat, +g: Hp.Eng, h: R.Place(a, c, end, g))
 def fine.low(+x: Env, +h: Env.fine(x)) -> Gc.Le(32n, E.a(x)):
   place.low(E.a(x), E.c(x), E.end(x), E.g(x), fine.place(x, h))
 
+def past.a(+x: Env, +fine: Env.fine(x)) -> Gc.Le(E.a(x), E.e(x)):
+  Kd.past.low(E.a(x), E.c(x), E.e(x), fine.past(x, fine))
+
 # What moves
 # ----------
 
