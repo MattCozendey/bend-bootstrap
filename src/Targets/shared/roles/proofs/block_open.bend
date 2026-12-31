@@ -26,7 +26,8 @@ law block.write:
   for +fs: List<&2, Nt.Fun>
   for +b: Nat
   for +ns: Nm.Names
-  for +linked: Gc.Funs.in(Bl.Block.funs(b, ns), fs)
+  for +o: Nt.Ins
+  for +linked: Gc.Funs.in(Bl.Block.funs(b, ns, o), fs)
   for +fine: Ns.Names.fine(ns)
   for +us: List<&2, B.Func>
   for +kids: B.Vals()
@@ -57,7 +58,8 @@ law block.writes:
   for +fs: List<&2, Nt.Fun>
   for +b: Nat
   for +ns: Nm.Names
-  for +linked: Gc.Funs.in(Bl.Block.funs(b, ns), fs)
+  for +o: Nt.Ins
+  for +linked: Gc.Funs.in(Bl.Block.funs(b, ns, o), fs)
   for +fine: Ns.Names.fine(ns)
   for +us: List<&2, B.Func>
   for +kids: B.Vals()
@@ -90,7 +92,8 @@ law block.read:
   for +fs: List<&2, Nt.Fun>
   for +b: Nat
   for +ns: Nm.Names
-  for +linked: Gc.Funs.in(Bl.Block.funs(b, ns), fs)
+  for +o: Nt.Ins
+  for +linked: Gc.Funs.in(Bl.Block.funs(b, ns, o), fs)
   for +fine: Ns.Names.fine(ns)
   for +us: List<&2, B.Func>
   for +kids: B.Vals()
@@ -127,7 +130,8 @@ law block.reads:
   for +fs: List<&2, Nt.Fun>
   for +b: Nat
   for +ns: Nm.Names
-  for +linked: Gc.Funs.in(Bl.Block.funs(b, ns), fs)
+  for +o: Nt.Ins
+  for +linked: Gc.Funs.in(Bl.Block.funs(b, ns, o), fs)
   for +fine: Ns.Names.fine(ns)
   for +us: List<&2, B.Func>
   for +kids: B.Vals()

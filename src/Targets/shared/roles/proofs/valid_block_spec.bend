@@ -1,7 +1,5 @@
-# roles: the law on the functions of blocks that is still open
-# ===========================================================
-#
-# Our own solver takes no file that imports an open law. So it is apart from valid_spec.bend until it is proven.
+# roles: the functions that write and read blocks are valid code
+# =============================================================
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -29,12 +27,15 @@ def ones(ks: List<&2, Nm.Name()>) -> List<&2, Nat>:
 def Block.depths(ns: Nm.Names) -> List<&2, Nat>:
   Con{2n, Con{2n, Con{2n, Con{1n, Con{2n, Con{2n, Con{2n, ones(Ns.Names.keys(ns))}}}}}}}
 
+# LAW: they are valid when the code o for the word of an offer is, in its place in the reader, which has bound 7 locals
 law block.valid:
   for +b: Nat
   for +ns: Nm.Names
+  for +o: Nt.Ins
   for +some: Gc.Le(1n, Ns.Names.count(ns))
   for +fs: List<&2, Nt.Fun>
   for +ds: List<&2, Nat>
-  for +linked: Gc.Funs.in(Bl.Block.funs(b, ns), fs)
+  for +linked: Gc.Funs.in(Bl.Block.funs(b, ns, o), fs)
   for +depths: Depths.at(Block.depths(ns), b, ds)
-  {Nt.Fun.all_valid(Bl.Block.funs(b, ns), fs, ds) == True{} : Bool}
+  for +offer: {Nt.Ins.is_valid(o, 7n, fs, ds, Nt.Fn.depth(Nt.Fn.rt{Bl.Code.read(b)}, ds)) == True{} : Bool}
+  {Nt.Fun.all_valid(Bl.Block.funs(b, ns, o), fs, ds) == True{} : Bool}
