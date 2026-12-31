@@ -57,7 +57,7 @@ WHAT IS NEEDED FROM Lane.law (now it says only that the state is there again; th
 OPEN  Went in Lane.law (lanescells and the owners of D1, D2, D5, D8, D9), the number of turns of one call (f: from D1 and D2), then Rank(t, bs, n) for Falls of link3
 
 WENT IS WRITTEN AND JUDGED: Build/proofs/lanes_went.bend (1,389 of 1,389). Went(t, l, a, r, bs, b, q, u) is a chain of steps (Step), each progress or not; a chain of the first lane has progress in it.
- after, first.then, then.first, other.then: two Went one after the other are one. none, one: nothing at all, and one step.   Since(t, most, a, r, bs): the first lane has r turns left in its call. lanes_now.bend is not changed.
+ after, first.then, then.first, other.then: two Went one after the other are one. none, one: nothing at all, and one step.
  The weight of a job is 3^r with r from Flow (ends_above.bend). The calls beside of all offers of one task are separate stretches of what the task has left, so their weights together are at most that of the task: a task with 1 or more
  steps may bring any new offers. The bound of Work is 3^N, and a stop makes it 0.
 CHECKED ON REAL RUNS: 130 runs, 57,000 dispatches of wip/stop 820b205e8, with a trace of the words of the first lane: the parts Off, Pages, Class, Less never rise within a turn; Short never falls back while the program is parked;
@@ -65,9 +65,9 @@ CHECKED ON REAL RUNS: 130 runs, 57,000 dispatches of wip/stop 820b205e8, with a 
  For the turns before the slices are there (Wait.shader and the first words of control) the number of the first module counts, not this one.
  The turns left count the way on which the host gives no more memory; a gift makes Room fall, which counts before them.
 THE NUMBER IS PROVEN (all in src/Targets/Spirv/Build/proofs, 0 refused): lanes_rank.bend 2,709 found.
- Rank(t, turns, a, r, bs, n): at most n dispatches are left. turns: no call takes more. r: the turns left in the call (Since)
+ Rank(t, turns, a, r, bs, n): at most n dispatches are left. turns: Top(most) of lanes_went.bend, where no call takes more than most turns. r: Left(most, f), f the number of the first lane (below)
  went      Rank and Went(t, l, a, r, bs, b, q, u) and q <= turns give Leads: Rank(b, q, u, m) with m < n for l = 0, and m <= n for another lane
- since     Since gives q <= turns
+ near      Near(most, f) says Left(most, f) <= Top(most) (lanes_went.bend)
  begins    at the start of a turn of b steps of Flow, with the program alone at a call: Rank with n = Cap(b, turns)
  answered  the host answers (Answers): the same n
  turned    another bank, epoch or width: the same n
@@ -75,10 +75,16 @@ THE NUMBER IS PROVEN (all in src/Targets/Spirv/Build/proofs, 0 refused): lanes_r
  The way: left.bend, left_beside.bend, left_offer.bend (Native: an offer costs less than its task has left), lanes_table, lanes_costs, lanes_fold (the jobs), lanes_forward, lanes_gone (one step), lanes_rank.
 WENT CHANGED, for its provers: S.All.once(b); a task that did a step has begun (S.Call.is_own is false), has at most 8 entries, and its open offers wait on its frames: lanes_opens.bend new gives this from S.Task.fine.
  Lost: an offer with the flag 3 in its record is free no more (found by packet). The way back is from the checkpoint, also at the value of the program (Again).
-THE NUMBER turns IS THERE: Build/proofs/lanes_turns.bend (1,698 found, 0 refused).
- Most(two, n1, n2, n3): for buffers of memory, arrays and code with at most so many words. since: from Since with any bound, Since with Most.of(two, bs), another r. wide: a greater bound. most.le: greater buffers, a greater bound.
- How: a way to the next call that sees one state two times has a shorter one; so it has at most as many turns as there are states. Two states are one when the variables, the sizes and the words are the same (picture.bend: no code sees more).
- It needs only that there is a way at all. It says nothing of how long a call really is.
+THE NUMBER OF THE FIRST LANE IS IN THE STATE (it replaces Since of lanes_went.bend, which was false when a call begins again after a collection).
+ N.Far (lanes_now.bend): on{n}: n turns since the start of the call; to{n}: n turns before it, on the way back; gathers{n}: n turns since it began to collect for a call that it then makes again.
+ Each clause that knows the walk of a lane has a form .far with an index i: Maybe Far. None asks for nothing, and the plain name of the clause is its form with None.
+ Left(most, f): gathers: most - n. on: 1 + most + (most - n). to: 1 + most + most + n. Top(most) = 1 + 3 * most. So each turn makes it less, and so do to begin that collection and to come to the call.
+ Seen(two, a, bs): what a turn that failed starts from again (At.ground is 0), or a.   After and Before of lanes_lane.bend have the number, Near and Went.
+ For this a step of a walk is narrower: Break.next (only an answer at status 4 leaves the lane at its place), Unmarked (a turn is not at a mark of a bulk copy), and N.Sure (before a fork no turn comes to a function by a jump that is sure).
+NO CALL TAKES MORE THAN Most(t) TURNS: Build/proofs/lanes_turns.bend (1,404 found, 0 refused). t: any number that no size of a buffer exceeds.
+ since, steps: a walk N.Since or N.Steps from the start of a call has at most Most(t) steps, when Stops(h, two, vs, v): all walks from there end after h steps, whatever the host answers.
+ How: a walk that sees one state two times could go round for ever, and Stops says that none does; so it has at most as many steps as there are states (lanes_turn_steps.bend, state_key.bend).
+WENT AT THE END OF A DISPATCH: lanes_went_ends.bend (on, plain, back, halt).
 S.Call.is_own is exact (lanes_own.bend), and Jump.said asks where the walk was. So a real value Val.opq is no hole any more.
 LEMMAS FOR Went: lanes_went_steps.bend: changed, gone, taken, stay (one task changes, the others stay), and quiet, forth: a step.
-OPEN  Went in Lane.law. One thing to see there: r falls with a turn only when the way that Since names begins with the turn that the lane does. Turned gives one state only; for Bulk and an answer of the host this is not shown.
+OPEN  Went in Lane.law with simrow. Stops at the start of each call: from Turns.law. The number (the forms .far) through lanes_open, lanes_close, lanes_still_* and lanes_main_proof.
