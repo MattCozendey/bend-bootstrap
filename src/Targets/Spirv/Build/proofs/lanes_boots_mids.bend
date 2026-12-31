@@ -381,3 +381,41 @@ def end.same.of(+two: Nat, +vs: Vs(), +ds: Mm.Buffers, +xv: Vs(), +zs: Mm.Buffer
 def finish(+p: Nat, +vs: Vs(), +cs: Mm.Buffers, +us: Vs(), +ds: Mm.Buffers, +xv: Vs(), +zs: Mm.Buffers, +wd: U32, +hv: S.Vars.has(us, G.Vars(), wd), +lt: {U32.is_lt(0, wd) == True{} : Bool}, +l: {Bp.Loop(p, vs, cs) == Some{Me.St{us, ds}} : Mst()}, +run: {T.Code(G.Group.end(), 0, us, ds) == Some{Me.St{xv, zs}} : Mst()}) -> {Bs.Finish(p, vs, cs) == Some{Me.St{xv, zs}} : Mst()}:
   %Equal.sym(Mst(), Bp.Loop(p, vs, cs), Some{Me.St{us, ds}}, l) : {Me.St.then(_, a => c => Me.Code.run(Il.Close(), 0, 0, 0, a, c)) == Some{Me.St{xv, zs}} : Mst()}
   Equal.trans(Mst(), Me.Code.run(Il.Close(), 0, 0, 0, us, ds), T.Code(G.Group.end(), 0, us, ds), Some{Me.St{xv, zs}}, Il.closes(us, ds, 0, wd, hv, lt), run)
+
+# The middle of the dispatch
+# --------------------------
+
+def mid.pack(b: Bool, +j: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +e: U32, +xs: Md3.Bytes(), +w: Nat, +w0: Nat, +zs: Mm.Buffers, root: B.Root(False{}, j, d, g, fx, s, e, o, xs, zs), +f30: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(N.Prog.two(g)))) == True{} : Bool},
+  la: N.Lanes.now(63n, N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, w}, g, e, 1n, Nil{}, Nil{}, Act.None.cells(), zs, 0, 0, 0), bn: N.Board.quiet(zs, N.Prog.two(g), Me.Bit(Bool.not(b)), e, 0n), fo: N.Firsts(zs, N.Prog.two(g), Me.Bit(b), e, w0, 0, 0, 0, 0), bo: N.Boards.quiet(w0, zs, N.Prog.two(g), Me.Bit(b), e),
+  fn: N.Firsts(zs, N.Prog.two(g), Me.Bit(Bool.not(b)), e, w, 0, 0, 0, 0), bk: N.Banks.now(zs, N.Prog.two(g), Me.Bit(Bool.not(b)), 1n, w)) -> B.Mid(j, d, o, N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, w}, xs, 1n, w0, zs):
+  match b la bn fo bo fn bk:
+    case True{} la bn fo bo fn bk:
+      (root, (((f30, {==}), (la, (bn, Unit{}))), ((fo, bo), (fn, bk))))
+    case False{} la bn fo bo fn bk:
+      (root, (((f30, {==}), (la, (bn, Unit{}))), ((fo, bo), (fn, bk))))
+
+def Out(+p: Nat, +vs: Vs(), +cs: Mm.Buffers, +j: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +b: Bool, +e: U32, +xs: Md3.Bytes(), +w: Nat, +w0: Nat, +n: Nat, +size: U32, +kk: Nat) -> Type:
+  Sigma<&2, &1, Vs(), xv => Sigma<&2, &1, Mm.Buffers, zs => {Bs.Finish(p, vs, cs) == Some{Me.St{xv, zs}} : Mst()} & B.Mid(j, d, o, N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, w}, xs, 1n, w0, zs) & M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), w, zs)>>
+
+# what the last dispatch left, in bs: the words of the other lanes, both banks
+def Before(+g: N.Prog, +b: Bool, +e: U32, +w0: Nat, +k: Nat, +bs: Mm.Buffers) -> Data:
+  K.P2(Act.Quiet(63n, N.Prog.nums(g), N.Prog.two(g), e, bs), K.P2(N.Firsts(bs, N.Prog.two(g), Me.Bit(b), e, w0, 0, 0, 0, 0), K.P2(K.P2(Gc.Le(1n, w0), Gc.Le(w0, 64n)), K.P2(N.Boards.quiet(w0, bs, N.Prog.two(g), Me.Bit(b), e), K.P2(N.Board.quiet(bs, N.Prog.two(g), Me.Bit(b), e, 0n), K.P2(N.Banks.now(bs, N.Prog.two(g), Me.Bit(Bool.not(b)), 0n, Bn.Pow(k)), B.Root.quiet(N.Prog.two(g), e, bs)))))))
+
+def pow.one(+k: Nat, h: K.P2(Li.Le(1n, Bn.Pow(k)), Unit)) -> Li.Le(1n, Bn.Pow(k)):
+  K.p2.fst(Li.Le(1n, Bn.Pow(k)), Unit, h)
+
+def mid.of(+p: Nat, +vs0: Vs(), +cs0: Mm.Buffers, +j: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +b: Bool, +e: U32, +xs: Md3.Bytes(), +w0: Nat, +n: Nat, +size: U32, +kk: Nat, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +us: Vs(), +ds: Mm.Buffers, +r: En.Old, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +sh: U32, +w1: Mm.Buffers, +u2: Mm.Buffers, +bs: Mm.Buffers, +xv: Vs(), +d1: Mm.Buffer, +d2: Mm.Buffer, +d3: Mm.Buffer,
+  +fin: {Bs.Finish(p, vs0, cs0) == Some{Me.St{xv, zs}} : Mst()}, +fz: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), Bn.Pow(k), zs), +hk: Gc.Le(k, 6n), +p1: Li.Le(1n, Bn.Pow(k)), +f30: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(N.Prog.two(g)))) == True{} : Bool}, +sm: Sw.Small(N.Prog.two(g)), +fs: Bw.Fits(Sl.Slice.size(N.Prog.two(g))), +sz: {W.Size(zs, 0) == W.Size(bs, 0) : Maybe<&2, U32>}, +sl: Af.Slices.kept(64n, 0n, N.Prog.two(g), bs, zs), +th: Md2.Three(zs, d1, d2, d3),
+  +vw: S.View.of(ds, 0n, N.Prog.two(g), w1), +uw: S.View.of(zs, 0n, N.Prog.two(g), u2), +h: En.Whole(N.Prog.two(g), b, r, us, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs), +ca: Hl.Carried(Hl.Asked.links(), N.Prog.two(g), bs, ds), +cm: B.Calm.mode(md), +hm: S.Link.is(ds, N.Prog.two(g), G.At.mode(), md), +nsh: {U32.is_eq(sh, 2) == False{} : Bool}, +hw: S.Control.is(w1, 0, q), +as: B.Asks.open(N.Prog.two(g), w1, q), +cz: B.Count.zero(w1), +m1: M.Whole(zs, 1),
+  be: Before(g, b, e, w0, k, bs), fi: Hl.Fin(N.Prog.two(g), b, e, q, sh, k, pc, fp, alt, spp, acc, ds, zs), road: B.Road(j, d, g, fx, s, Sot.Asked(q), o, xs, S.Cpu{pc, fp, alt, spp, acc}, w1)) -> Out(p, vs0, cs0, j, d, o, g, fx, s, b, e, xs, Bn.Pow(k), w0, n, size, kk):
+  match be fi:
+    case Tuple{+qu, Tuple{+fo, Tuple{Tuple{_, +w64}, Tuple{+bq, Tuple{+b0, Tuple{+bk, +rq}}}}}} Tuple{+sv, Tuple{+ls, Tuple{+brd, Tuple{+fn, Tuple{+cl, Tuple{+t48, +st}}}}}}:
+      +tw = N.Prog.two(g)
+      +rn = Me.Bit(Bool.not(b))
+      +vl = {Of.Vals{md, tn, lf, 0, 0} : Of.Vals}
+      +fi2 = {(sv, (ls, (brd, (fn, (cl, (t48, st)))))) : Hl.Fin(tw, b, e, q, sh, k, pc, fp, alt, spp, acc, ds, zs)}
+      +ob = board.old(b, tw, e, md, tn, lf, k, us, ds, r, w, c, zs, u2, bs, uw, ca, h, b0)
+      (xv, (zs, (fin, (mid.pack(b, j, d, o, g, fx, s, e, xs, Bn.Pow(k), w0, zs, root(j, d, g, fx, s, o, xs, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, us, ds, r, w, c, zs, sh, w1, u2, bs, vw, uw, fs, h, ca, cm, hm, nsh, hw, as, cz, m1, rq, fi2, st, road), f30,
+        Act.quiet.to(63n, N.Turn{g, fx, s, rn, e, Bn.Pow(k)}, g, e, 1n, zs, Md2.lanes(63n, N.Prog.nums(g), bs, zs, d1, d2, d3, tw, e, {==}, sl, th, qu)), board.new(b, tw, e, zs, u2, uw, brd),
+        Cl.firsts.old(b, tw, r, us, ds, vl, k, w, c, zs, e, w0, h, firsts.carry(b, tw, bs, ds, e, w0, ca, fo)), Md2.boards(w0, bs, zs, d1, d2, d3, tw, Me.Bit(b), e, w64, sl, th, ob, bq), fn,
+        Md2.banks(bs, zs, tw, k, rn, sm, sz, hk, p1, sl, turned(True{}, tw, bs, ds, zs, 48n, {==}, ca, t48), classes(tw, k, bs, ds, zs, ca, cl), bk)), fz))))
