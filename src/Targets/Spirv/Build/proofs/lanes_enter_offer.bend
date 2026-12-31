@@ -123,8 +123,8 @@ def Turn.w(t: N.Turn) -> Nat:
 # the lane l has no work and nothing to say, and its memory is idle or not made
 def Waits(t: N.Turn, +l: Nat, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
   match t:
-    case N.Turn{+g, _, _, _, +e, _}:
-      N.Lane.waits(N.Prog.nums(g), N.Prog.two(g), e, l, cs, bs)
+    case N.Turn{+g, _, _, +r, +e, _}:
+      N.Lane.waits(N.Prog.nums(g), N.Prog.layout(g), N.Prog.two(g), N.Other(r), e, l, cs, bs)
 
 # the lane l has the task that enters the frame of the offer f, and the board of the lane j says its record as the offer k
 def Task(+t: N.Turn, +l: Nat, +cs: S.Cells, +bs: Mm.Buffers, +ts: List<&2, S.Task>, +j: Nat, +k: Nat, +id: Nat, +f: S.Offer, +fs: S.Frames()) -> Data:
@@ -152,12 +152,12 @@ def Got(+t: N.Turn, +l: Nat, +cs: S.Cells, +bs: Mm.Buffers, +ts: List<&2, S.Task
 def Read(+t: N.Turn, +xs: Xs(), +bs: Mm.Buffers) -> Data:
   Bt.Shown(xs, 0n, bs, N.Turn.two(t), U32.is_eq(N.Other(Turn.r(t)), 1), Turn.e(t))
 
-def due.of(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat, +m: Nat, +cs: S.Cells, +bs: Mm.Buffers, +ts: List<&2, S.Task>, +xs: Xs(), +ys: Xs(), +i: Nat, +h: Nat, +j: Nat, +k: Nat, +id: Nat, +f: S.Offer, +fs: S.Frames(), +wa: N.Lane.waits(N.Prog.nums(g), N.Prog.two(g), e, m, cs, bs), +sx: Read(N.Turn{g, q, s, r, e, w}, xs, bs), +sy: Read(N.Turn{g, q, s, r, e, w}, ys, bs),
+def due.of(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat, +m: Nat, +cs: S.Cells, +bs: Mm.Buffers, +ts: List<&2, S.Task>, +xs: Xs(), +ys: Xs(), +i: Nat, +h: Nat, +j: Nat, +k: Nat, +id: Nat, +f: S.Offer, +fs: S.Frames(), +wa: N.Lane.waits(N.Prog.nums(g), N.Prog.layout(g), N.Prog.two(g), N.Other(r), e, m, cs, bs), +sx: Read(N.Turn{g, q, s, r, e, w}, xs, bs), +sy: Read(N.Turn{g, q, s, r, e, w}, ys, bs),
   +a: A.Takes(xs, l, i, h), +in: N.Task.in(ts, S.Task.new(id, f, fs, m)), +la: {S.Tasks.lanes([S.Task.new(id, f, fs, m)]) == [l] : List<&2, Nat>}, +rc: S.Record.at(cs, id, S.Offer.frame(f), fs), +tk: A.Takes(ys, m, j, k), +sl: Bt.Slot.is(bs, N.Prog.two(g), j, Bt.Place(U32.is_eq(N.Other(r), 1), 1n+k), S.Bytes(id))) -> Got(N.Turn{g, q, s, r, e, w}, l, cs, bs, ts, i, h):
   +t0 = {N.Turn{g, q, s, r, e, w} : N.Turn}
   +ml = {head.eq(m, l, la) : {m == l : Nat}}
   +tk2 = {(%ml : A.Takes(ys, _, j, k); tk) : A.Takes(ys, l, j, k)}
-  +wa2 = {(%ml : N.Lane.waits(N.Prog.nums(g), N.Prog.two(g), e, _, cs, bs); wa) : N.Lane.waits(N.Prog.nums(g), N.Prog.two(g), e, l, cs, bs)}
+  +wa2 = {(%ml : N.Lane.waits(N.Prog.nums(g), N.Prog.layout(g), N.Prog.two(g), N.Other(r), e, _, cs, bs); wa) : N.Lane.waits(N.Prog.nums(g), N.Prog.layout(g), N.Prog.two(g), N.Other(r), e, l, cs, bs)}
   +in2 = {(%ml : N.Task.in(ts, S.Task.new(id, f, fs, _)); in) : N.Task.in(ts, S.Task.new(id, f, fs, l))}
   (id, (f, (fs, moved(t0, l, cs, bs, ts, i, h, j, k, id, f, fs, same(xs, ys, bs, N.Prog.two(g), U32.is_eq(N.Other(r), 1), e, l, i, h, j, k, sx, sy, a, tk2), (wa2, (in2, (rc, sl)))))))
 

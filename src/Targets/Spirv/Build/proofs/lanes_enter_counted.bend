@@ -120,7 +120,7 @@ def made(+n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +lane: Nat, +id: Nat, +f: Fl.F
       (last, (Wa.own0(own, v, u, e0, two, (l64, (l65, l102))), (Unit{},
       (Wa.stay([Con{f, fs}], m, y, shown, Et.Puts(b, w1, w2), Nl.Spot(b, 0n), kp, Et.grows(m, b, w1, w2, hb), Et.misses(b, w1, w2), wa),
       (Wa.space0(n, v, u, e0, s, sp), wo))))))),
-    (At.now(Td2.Mem(m, b, 1n, z), start, lim, b, old, r, y, 1n, (Wa.fst({Nt.Mem.get(Td2.Mem(m, b, 1n, z), b) == Nt.Wd.num{1n} : Nt.Wd}, {Nt.Mem.get(Td2.Mem(m, b, 1n, z), Td2.Late(b)) == Nt.Wd.num{z} : Nt.Wd}, fd), (z, (Wa.snd({Nt.Mem.get(Td2.Mem(m, b, 1n, z), b) == Nt.Wd.num{1n} : Nt.Wd}, {Nt.Mem.get(Td2.Mem(m, b, 1n, z), Td2.Late(b)) == Nt.Wd.num{z} : Nt.Wd}, fd), hz)))),
+    (At.now(Td2.Mem(m, b, 1n, z), start, lim, b, old, r, y, 1n, (Wa.fst({Nt.Mem.get(Td2.Mem(m, b, 1n, z), b) == Nt.Wd.num{1n} : Nt.Wd}, {Nt.Mem.get(Td2.Mem(m, b, 1n, z), Td2.Late(b)) == Nt.Wd.num{z} : Nt.Wd}, fd), (z, (Wa.snd({Nt.Mem.get(Td2.Mem(m, b, 1n, z), b) == Nt.Wd.num{1n} : Nt.Wd}, {Nt.Mem.get(Td2.Mem(m, b, 1n, z), Td2.Late(b)) == Nt.Wd.num{z} : Nt.Wd}, fd), (hz, {==}))))),
     (Et.wrote(m, b, w1, w2), ((us, ({==}, (ok, so))), At.writes(v, vs, b, 1n, t)))))))))
 
 def read(+n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +lane: Nat, +id: Nat, +f: Fl.Frame, +be: Nc.Beside, +fs: S.Frames(), +vs: List<&2, U32>, +v: Mm.Buffers, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +q: Nat, +room: Le.Room(vs), +ho: S.Vars.has(vs, G.On(), 1), +hrp: S.Vars.has(vs, G.Ripe(), 1), +hb: Gc.Le(64n, b),

@@ -703,6 +703,29 @@ import ./Targets/Spirv/Build/proofs/lanes_went_still.bend as SpirvLanesWentStill
 import ./Targets/Spirv/Build/proofs/seen_far/all.bend as SpirvAllFile
 import ./Targets/Spirv/Build/proofs/lane_law_shown.bend as SpirvLaneLawShown
 import ./Targets/Spirv/Build/proofs/lane_watches.bend as SpirvLaneWatches
+import ./Targets/Spirv/Build/proofs/lanes_enter_decides.bend as LanesEnterDecides
+import ./Targets/Spirv/Build/proofs/lanes_enter_ready.bend as LanesEnterReady
+import ./Targets/Spirv/Build/proofs/lanes_enter_outcome.bend as LanesEnterOutcome
+import ./Targets/Spirv/Build/proofs/lanes_enter_starts.bend as LanesEnterStarts
+import ./Targets/Spirv/Build/proofs/lanes_enter_whole.bend as LanesEnterWhole
+import ./Targets/Spirv/Build/proofs/lanes_gather.bend as LanesGather
+import ./Targets/Spirv/Build/proofs/lanes_kept_back.bend as LanesKeptBack
+import ./Targets/Spirv/Build/proofs/lanes_enter_vars.bend as LanesEnterVars
+import ./Targets/Spirv/Build/proofs/lanes_due_places.bend as LanesDuePlaces
+import ./Targets/Spirv/Build/proofs/lanes_enter_state.bend as LanesEnterState
+import ./Targets/Spirv/Build/proofs/lanes_enter_had.bend as LanesEnterHad
+import ./Targets/Spirv/Build/proofs/lanes_enter_back.bend as LanesEnterBack
+import ./Targets/Spirv/Build/proofs/lanes_enter_piece.bend as LanesEnterPiece
+import ./Targets/Spirv/Build/proofs/lanes_enter_table.bend as LanesEnterTable
+import ./Targets/Spirv/Build/proofs/lanes_enter_all.bend as LanesEnterAll
+import ./Targets/Spirv/Build/proofs/lanes_enter_links.bend as LanesEnterLinks
+import ./Targets/Spirv/Build/proofs/lanes_enter_told.bend as LanesEnterTold
+import ./Targets/Spirv/Build/proofs/lanes_enter_deal.bend as LanesEnterDeal
+import ./Targets/Spirv/Build/proofs/lanes_enter_seen.bend as LanesEnterSeen
+import ./Targets/Spirv/Build/proofs/lanes_enter_runs.bend as LanesEnterRuns
+import ./Targets/Spirv/Build/proofs/lanes_enter_fn.bend as LanesEnterFn
+import ./Targets/Spirv/Build/proofs/lanes_top_phase.bend as LanesTopPhase
+import ./Targets/Spirv/Build/proofs/lanes_left_given.bend as LanesLeftGiven
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
