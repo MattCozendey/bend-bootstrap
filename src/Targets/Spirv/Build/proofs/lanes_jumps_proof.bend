@@ -46,7 +46,7 @@ def eq(+i: U32, +b: Sh.Exp, +vs: List<&2, U32>, +v: Mm.Buffers, +x: U32, +y: U32
 
 def joined(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +hole: Bool, +enters: Bool, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, cs: S.Cells, +s: S.Space, h: J.Tracks(own, es, xs, hole, enters, vs, v, n, ms, two, cs, s)) -> S.Vars.has(vs, G.Join(), J.Bit(enters)):
   match cs h:
-    case S.Cells{_, _, _, _} Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, e}}}}, _}:
+    case S.Cells{_, _, _, _} Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, e}}}}, _}}:
       e
 
 def Tail() -> Sh.Code:
