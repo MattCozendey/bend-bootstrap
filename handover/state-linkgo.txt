@@ -11,3 +11,7 @@ STATE (newest last)
  tool: `bash handover/tools/ask2.sh Targets/Pair/proofs/link/NAME` judges the shaken book of one file in a few seconds. The verdict that counts stays tools/check.ts (4 minutes for a file with nest.bend) or the whole book.
  1. sizes.bend: the statements of the bound (Row.law, Message.law, Few). Not proven yet. cap alone is no bound: see the head of the file.
  FOUND: Pair.is_role is false as stated for a role whose read gives another number of bytes than its entry says. handover/evidence/lengths.bend, all defs found by our solver. Role.is_right needs the length in Entries.read and Told.ask.
+ Task 1 is proven for the link: sizes_row.bend (Row.law), sizes_out.bend (Message.law), dues.bend (few; role: the due of the pair gives the due of each role; pair: is_kept; last: request and names come out of one message of the first role).
+   lower files: turns, lessens (each step of the link in a row, without the invariant), tally, tally_row, tally_evict, most (bytes at most).
+   left for L9 (nest.bend): Shapes.fit and Word.fits of the state (the heap has at most the bytes that the link counts), and that the word of the user is not longer than the row it came in.
+ 2. goes.bend: the statements of task 2 (Act.law, Start.law, End.law, Wake.law). Not proven yet.
