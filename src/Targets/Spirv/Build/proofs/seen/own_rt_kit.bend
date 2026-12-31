@@ -72,11 +72,11 @@ def cell.goes(+own9: Ow.Own, +x: Ss.Fix, +b: Nat, +n: Nat, +t: Nt.Cell, +es: Lis
     Sr0.run.cell(own9, n, t, es, c, ls, SsQ.Here.state(own9, h), Ss.Fix.fs(x), ws, w, SsQ.Here.state(own9, k), exps, e), Me0.gives.after(own9, x, Nv.Wds.length(ws), b, h, k, z, Gv9.Ins.run(own9, n, c, Nt.Wds.snoc(ls, w), SsQ.Here.state(own9, k), Ss.Fix.fs(x)), after, go(w, k, live, after, holds)))
 
 def cell.last(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +z: Gc.Tree,
-  exps: {Gv9.State.exps(own9, SsQ.Here.state(own9, h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, all: SsQ.Here.all(own9, h, zs, ws), shape: Hp.Cell.shape(t, ws), room: Ss.Here.room(h, Nv.Wds.length(ws)),
+  exps: {Gv9.State.exps(own9, SsQ.Here.state(own9, h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, all: SsQ.Here.all(own9, h, zs, ws), +fr9: Ow.Fresh(own9, t, zs), shape: Hp.Cell.shape(t, ws), room: Ss.Here.room(h, Nv.Wds.length(ws)),
   +tree: {Gc.Tree.cell{t, Nt.Cell.is_data(t, ws), zs} == z : Gc.Tree}, get: @+w: Nt.Wd -> {Nt.Wds.get(Nt.Wds.snoc(ls, w), i) == Some{w} : Maybe<&2, Nt.Wd>}) ->
   SsQ.Gives(own9, x, Nv.Wds.length(ws), h, z, Gv9.Ins.run(own9, n, Nt.Ins.cell{t, es, Nt.Ins.ret{Nt.Exp.loc{i}}}, ls, SsQ.Here.state(own9, h), Ss.Fix.fs(x))):
   %K.add.zero(Nv.Wds.length(ws)) : SsQ.Gives(own9, x, _, h, z, Gv9.Ins.run(own9, n, Nt.Ins.cell{t, es, Nt.Ins.ret{Nt.Exp.loc{i}}}, ls, SsQ.Here.state(own9, h), Ss.Fix.fs(x)))
-  cell.goes(own9, x, 0n, n, t, es, Nt.Ins.ret{Nt.Exp.loc{i}}, ls, h, ws, zs, z, exps, ShQ0.cell(own9, x, fine, h, live, t, ws, zs, all, shape, room),
+  cell.goes(own9, x, 0n, n, t, es, Nt.Ins.ret{Nt.Exp.loc{i}}, ls, h, ws, zs, z, exps, ShQ0.cell(own9, x, fine, h, live, t, ws, zs, all, fr9, shape, room),
     +w => +k => +live2 => +after => +holds => Me0.gives.eq(own9, x, 0n, k, z, Gv9.Ins.run(own9, n, Nt.Ins.ret{Nt.Exp.loc{i}}, Nt.Wds.snoc(ls, w), SsQ.Here.state(own9, k), Ss.Fix.fs(x)), Nt.Res.ret{w, SsQ.Here.state(own9, k)},
       Sr0.run.ret(own9, n, Nt.Exp.loc{i}, Nt.Wds.snoc(ls, w), SsQ.Here.state(own9, k), Ss.Fix.fs(x), w, exp.loc(own9, k, i, Nt.Wds.snoc(ls, w), w, get(w))), Me0.gives.old(own9, x, 0n, k, z, w, live2, (%tree : SsQ.Here.holds(own9, k, _, w); holds : SsQ.Here.holds(own9, k, z, w)))))
 
