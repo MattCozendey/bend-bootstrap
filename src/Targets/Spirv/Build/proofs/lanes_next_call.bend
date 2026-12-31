@@ -18,8 +18,14 @@ import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Shader/proofs/code.bend as C
+import ../../Machine/proofs/writes.bend as W
+import ../../Machine/proofs/group.bend as Sl
+import ../../Link/proofs/rel.bend as Lr
+import ./lanes_words.bend as Lw
+import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Machine/group.bend as G
 import ./lanes_state.bend as S
+import ./lanes_ticks.bend as Ti
 import ./lanes_all.bend as Al
 import ./lanes_now.bend as N
 import ./lanes_sees.bend as Se
@@ -101,3 +107,94 @@ def Next.law() -> Type:
       Gc.And(We.Since(L.Here.t(h), L.Here.most(h), With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck), j, C.St.bs(w)),
         We.Step(Nat.is_eq(L.Here.l(h), 0n), L.Here.t(h), With(xs, Runs(L.Here.l(h), own, c, es), ys, ss, ck), i, u, With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck), j, C.St.bs(w))) ->
         L.Saved(True{}, h, y)
+
+# The walk of no turns
+# --------------------
+
+def Size(+v: Mm.Buffers) -> Data:
+  Hp.Ex(U32, n => {W.Size(v, 1) == Some{n} : Maybe<&2, U32>})
+
+def rest.refl(l: Nat, s: S.Space, +v: Mm.Buffers, +m: H.Mem(), +n: Lr.Nums, h: S.Arrays.at(l, n, v, m, s)) -> Se.Rest.both(l, s, v, v):
+  match l s h:
+    case 0n S.Space{_, _, _, +old, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{+q, Tuple{_, Tuple{_, Tuple{+z, _}}}}}}}:
+      (Se.words.refl(4n, v, 1, 0n), ({==}, (U32.mul(U32.from_nat(q), 16384), (z, (z, Se.words.refl(Nat.sub(U32.to_nat(U32.mul(U32.from_nat(q), 16384)), Nat.double(old)), v, 1, Nat.double(old)))))))
+    case 1n+_ _ _:
+      Unit{}
+
+def none.of(l: Nat, s: S.Space, +v: Mm.Buffers, +m: H.Mem(), +n: Lr.Nums, h: S.Arrays.at(l, n, v, m, s)) -> N.Arrays.none(l, v):
+  match l h:
+    case 0n _:
+      Unit{}
+    case 1n+_ h:
+      h
+
+def arrays(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +l: Nat, +e: Ss.Call, +k: Nt.Wd, x: S.Cpu, +v: Mm.Buffers, cs: S.Cells, +s: S.Space, h: N.Call.at(n, ms, top, l, e, k, x, v, cs, s)) -> S.Arrays.at(l, n, v, S.Cells.mem(cs), s):
+  match x cs h:
+    case S.Cpu{_, _, _, _, _} S.Cells{_, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+a, _}}}}}}}}}}}}:
+      a
+
+def vars(+x: S.Cpu, +two: U32, +v: Mm.Buffers) -> S.Vars.cpu(S.Cpu.vars(x, two), x):
+  Ti.cpu(S.Cpu.vars(x, two), x, two, v, Ti.start(x, two, v))
+
+def walk(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +cs: S.Cells, +s: S.Space, +m: H.Mem(), +ks: H.Spots(), +k: Nt.Wd, +x: S.Cpu, +v: Mm.Buffers, h: At.start(g, l, own, e, es, xs, cs, s, m, ks, k, x, v)) -> N.Lane.goes(g, l, own, e, es, cs, s, v):
+  match g h:
+    case N.Prog{+bs, +n, +y, +top, +two, +ms} Tuple{Tuple{+sc, +cp}, Tuple{+ca, Tuple{+me, Tuple{+nf, +tw}}}}:
+      +mm = S.Cells.mem(Se.Cells.seen(cs, m, ks))
+      +a = {arrays(n, ms, top, l, e, k, x, v, Se.Cells.seen(cs, m, ks), s, ca) : S.Arrays.at(l, n, v, S.Cells.mem(Se.Cells.seen(cs, m, ks)), s)}
+      +view = {(Se.spots.refl(Con{Se.Bottom(), ks}, v), (Se.spots.refl(S.Space.spans(y, s), v), (rest.refl(l, s, v, mm, n, a), ({==}, Se.words.refl(Nat.sub(Sl.Slice.links(two), 16n), v, 0, 16n))))) : Se.Lane.view(l, y, ks, s, v, v, two)}
+      (x, (x, (v, (v, (m, (ks, (0n, (Nil{}, (k, (False{}, ((sc, ca), (({==}, ({==}, (vars(x, Gr.U(two), v), {==}))), ((cp, ((Inr{Se.words.refl(5n, v, 0, 0n)}, Inl{{==}}), none.of(l, s, v, mm, n, a))),
+        (xs, (Nil{}, (v, (nf, ((Nil{}, {==}), ({==}, (((me, view), Se.words.refl(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n))), tw))))))))))))))))))))
+
+# LAW
+def anew() -> Anew.law():
+  +g => +l => +own => +e => +es => +xs => +cs => +s => +m => +ks => +k => +x => +v => h => walk(g, l, own, e, es, xs, cs, s, m, ks, k, x, v, h)
+
+def goes(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, h: Task.start(g, ep, said, cs, bs, l, own, e, es)) -> N.Task.goes(g, ep, said, cs, bs, Runs(l, own, e, es)):
+  match h:
+    case Tuple{re, Tuple{+v, Tuple{vo, Tuple{ek, Tuple{ow, Tuple{+s, Tuple{sp, Tuple{+xs, Tuple{+m, Tuple{+ks, Tuple{+k, Tuple{+x, at}}}}}}}}}}}}:
+      (re, (v, (vo, (ek, (ow, (s, (sp, Inl{walk(g, l, own, e, es, xs, cs, s, m, ks, k, x, v, at)})))))))
+
+# LAW
+def task() -> Task.law():
+  +g => +ep => +said => +cs => +bs => +l => +own => +e => +es => h => goes(g, ep, said, cs, bs, l, own, e, es, h)
+
+def goes.on(+h: L.Here, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +e: Ss.Call, +fs: List<&2, S.Entry>, +u: Mm.Buffers, +w: Mm.Buffers, k: Own.next(h, own, c, es, e, fs, u, w)) -> Own.goes(h, Runs(L.Here.l(h), own, c, es), Runs(L.Here.l(h), own, e, fs), u, w):
+  +ep => +said => +cs => a => goes(Prog.of(L.Here.t(h)), ep, said, cs, w, L.Here.l(h), own, e, fs, k(ep, said, cs, a))
+
+# The state
+# ---------
+
+def went(moved: Bool, l: Nat, +t: N.Turn, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers, +c: S.All, +i: Nat, +v: Mm.Buffers, h: L.Went.now(moved, t, l, a, r, bs, b, q, u), k: We.Step(Nat.is_eq(l, 0n), t, b, q, u, c, i, v)) -> We.Went(t, l, a, r, bs, c, i, v):
+  match moved l h:
+    case True{} 0n h:
+      We.first.then(0n, t, a, r, bs, b, q, u, c, i, v, h, We.one(True{}, t, b, q, u, c, i, v, k))
+    case True{} 1n+(+p) h:
+      We.other.then(p, t, a, r, bs, b, q, u, c, i, v, h, We.one(False{}, t, b, q, u, c, i, v, k))
+    case False{} 0n Inl{h}:
+      We.first.then(0n, t, a, r, bs, b, q, u, c, i, v, h, We.one(True{}, t, b, q, u, c, i, v, k))
+    case False{} 0n Inr{h}:
+      We.then.first(0n, t, a, r, bs, b, q, u, c, i, v, h, We.one(True{}, t, b, q, u, c, i, v, k))
+    case False{} 1n+(+p) Inl{h}:
+      We.other.then(p, t, a, r, bs, b, q, u, c, i, v, h, We.one(False{}, t, b, q, u, c, i, v, k))
+    case False{} 1n+(+p) Inr{h}:
+      We.other.then(p, t, a, r, bs, b, q, u, c, i, v, h, We.one(False{}, t, b, q, u, c, i, v, k))
+
+def Mu() -> Data:
+  Maybe<&2, U32>
+
+def sizes(+a: Mm.Buffers, +b: Mm.Buffers, +c: Mm.Buffers, h: Bo.Sizes(a, b), k: Bo.Sizes(b, c)) -> Bo.Sizes(a, c):
+  match h k:
+    case Tuple{h0, Tuple{h1, Tuple{h2, h3}}} Tuple{k0, Tuple{k1, Tuple{k2, k3}}}:
+      (Equal.trans(Mu(), W.Size(c, 0), W.Size(b, 0), W.Size(a, 0), k0, h0), (Equal.trans(Mu(), W.Size(c, 1), W.Size(b, 1), W.Size(a, 1), k1, h1), (Equal.trans(Mu(), W.Size(c, 2), W.Size(b, 2), W.Size(a, 2), k2, h2), Equal.trans(Mu(), W.Size(c, 3), W.Size(b, 3), W.Size(a, 3), k3, h3))))
+
+def saved(moved: Bool, +h: L.Here, +y: Me.St, +w: Me.St, +u: Mm.Buffers, +xs: List<&2, S.Task>, +ys: List<&2, S.Task>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +e: Ss.Call, +fs: List<&2, S.Entry>, +i: Nat, +j: Nat,
+  aa: Is(moved, h, With(xs, Runs(L.Here.l(h), own, c, es), ys, ss, ck), i, u), kn: Gc.And(L.Known(h, y), L.Stays(L.Lo.code(L.Here.l(h)), L.Here.n(h), y)), sv: {L.Does(L.Save.code(), L.Here.n(h), y) == Some{w} : Maybe<&2, Me.St>}, nx: Own.next(h, own, c, es, e, fs, u, C.St.bs(w)),
+  ot: Others(h, Runs(L.Here.l(h), own, c, es), Runs(L.Here.l(h), own, e, fs), With(xs, Runs(L.Here.l(h), own, c, es), ys, ss, ck), With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck), u, C.St.bs(w)), me: N.Means(L.Here.t(h), With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck)), fi: Gc.And(M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), C.St.bs(w)), Bo.Sizes(u, C.St.bs(w))),
+  ti: Gc.And(We.Since(L.Here.t(h), L.Here.most(h), With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck), j, C.St.bs(w)), We.Step(Nat.is_eq(L.Here.l(h), 0n), L.Here.t(h), With(xs, Runs(L.Here.l(h), own, c, es), ys, ss, ck), i, u, With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck), j, C.St.bs(w)))) -> L.Saved(True{}, h, y):
+  match aa fi ti:
+    case Tuple{_, Tuple{op, Tuple{_, Tuple{sz, Tuple{_, we}}}}} Tuple{fit, sz2} Tuple{sn, st}:
+      (kn, (w, (sv, (With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck), (j, (me, (ot(goes.on(h, own, c, es, e, fs, u, C.St.bs(w), nx), op), (fit, (sizes(L.Here.bs(h), u, C.St.bs(w), sz, sz2), (sn, went(moved, L.Here.l(h), L.Here.t(h), L.Here.a(h), L.Here.j(h), L.Here.bs(h), With(xs, Runs(L.Here.l(h), own, c, es), ys, ss, ck), i, u, With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck), j, C.St.bs(w), we, st)))))))))))
+
+# LAW
+def next() -> Next.law():
+  moved => +h => +y => +w => +u => +xs => +ys => +ss => +ck => +own => +c => +es => +e => +fs => +i => +j => aa => kn => sv => nx => ot => me => fi => ti => saved(moved, h, y, w, u, xs, ys, ss, ck, own, c, es, e, fs, i, j, aa, kn, sv, nx, ot, me, fi, ti)
