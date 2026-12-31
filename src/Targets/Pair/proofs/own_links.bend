@@ -3,7 +3,7 @@
 #
 # LEMMA is_free: a guard that forbids nothing changes no step of X, which is a resident WASM machine or a resident SPIR-V machine.
 # LEMMA copies: each route of the links that ship copies, since their reach is never in both ways. This is a property of the choice of the
-# links, not of the machines: a link with the reach between or always is not of this kind. real_ships.bend says that steps.bend starts
+# links, not of the machines: a link with the reach between or always is not of this kind. own_ships.bend says that steps.bend starts
 # with these links.
 
 import Base
