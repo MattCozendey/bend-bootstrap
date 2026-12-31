@@ -1,3 +1,13 @@
+W4, STATE (2026-12-31, second part)
+ DEFECT OF S, REPORTED: Lr.Is gives the header of a frame the high half High.hdr(m), whose first bit is 0, and the module writes the flags of the forks there (Build/group.bend, Words.flags). So no state of S
+  holds a frame that is a fork: lanes_no_fork.bend, no.fork (1000 of 1000). The case "noted" of Note.law and Pushed.law is empty until S is repaired. Delete lanes_no_fork.bend then.
+ PROVEN: Under, Back.past, Back.finish (lanes_jumps_proof.bend), Say (lanes_say.bend), Pushed.still (lanes_note.bend), Note (lanes_note_law.bend, 1912 of 1912), Pushed (lanes_pushed.bend, 1944 of 1944).
+ REAL STATES (lanes_jumps_real.bend): only Say. Note and Pushed cannot have one before the repair. Open for Under, Back.past, Back.finish, Pushed.still.
+ STATEMENTS CHANGED: Stands is a new premise of Note, Pushed, Back.pops and the three of Beside: they were false without it.
+ TOOLS: lanes_steps.bend (runs with known variables, go.*), lanes_watch.bend (what the lane writes at its watched frames changes nothing that it holds; control stays), lanes_frame.bend (the header of a held frame),
+  lanes_note_run.bend (the run of Note and Top on any values).
+ NOT DONE: Before; Back.enters, Back.pops, Beside (after stop); Back while Join is 1; Beside when the record says 3; the link to Lane.runs. No whole book.
+
 W4, THE JUMPS OF A LANE (task of 2026-12-31, 10:33). Files: src/Targets/Spirv/Build/proofs/lanes_jumps.bend (13 statements, X.law) and lanes_jumps_proof.bend. Neither is in src/main.bend.
   PROVEN   Under, Back.past, Back.finish (small book: 1037 of 1037).
   OPEN     Note, Pushed, Pushed.still, Say, Back.enters, Back.pops, Before, Beside.own, Beside.gets, Beside.alone. Not stated: Back while Join is 1 (Back.first), and the branch of Beside that says 3 (never a value).
