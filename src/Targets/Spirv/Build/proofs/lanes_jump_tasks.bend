@@ -28,12 +28,14 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/lanes_flag.bend as Fg
+import ../../../../Compiler/Select/proofs/lanes_fork.bend as Fo
 import ./lanes_state.bend as T
 import ./lanes_tasks.bend as S
 import ./lanes_all.bend as A
 import ./lanes_far.bend as Fr
 import ./lanes_offer_real.bend as Of
 import ./lanes_now.bend as N
+import ./lanes_wrong.bend as Wr
 
 def Entries() -> Data:
   List<&2, T.Entry>
@@ -219,10 +221,13 @@ def Jump.asks(k: Jump, +bs: T.Blocks(), +ts: A.Tasks(), +ss: Saids()) -> Data:
 def Means(+bs: T.Blocks(), +s: Fl.Step, +a: T.All) -> Type:
   T.All.fine(bs, s, a) & N.Owns.real(N.All.tasks(a), bs, s)
 
-# neither the program nor the call beside of one of its offers is wrong, as Right of lanes_main.bend
+# What is true of a program that is right. From its start s it never comes to a wrong step. And for each offer o of it: the call beside is not one that is wrong on all frames,
+# before it gives its value (Beside.is_wrong of Compiler/Select/proofs/lanes_fork.bend); and the frame of the call beside takes a value. The run of a helper after this value
+# goes on with a hole, and may be wrong there: so nothing is said of it. That such a program is there: lanes_jump_shown.bend
 def Right(+bs: T.Blocks(), +s: Fl.Step) -> Type:
   (@+n: Nat -> {Fl.State.run(n, bs, s) == Fl.Step.wrong{} : Fl.Step} -> Empty) &
-    (@+o: T.Offer -> Of.Real(bs, s, o) -> @+fs: T.Frames() -> @+n: Nat -> {Fl.State.run(n, bs, T.Beside.go(T.Offer.beside(o), fs)) == Fl.Step.wrong{} : Fl.Step} -> Empty)
+    (@+o: T.Offer -> Of.Real(bs, s, o) -> Fo.Beside.is_wrong(bs, T.Offer.beside(o)) -> Empty) &
+      (@+o: T.Offer -> Of.Real(bs, s, o) -> Wr.Takes(bs, o))
 
 # the hand of a task that begins to wait: the first lane parks the program, and a helper leaves
 def Hand.waits(own: Maybe<&2, T.Own>, +l: Nat) -> T.Hand:
