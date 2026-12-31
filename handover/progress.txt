@@ -38,4 +38,20 @@ THE FORM (link3, wip/link3 5349bcaa8, lanes_loop.bend Falls, ends): the number n
  Rank(t, bs, n): at most n dispatches from N.State(t, bs) on until the turn is over.   Fall: after a dispatch and the answer of the host Rank(t2, bs2, m), m < n.
  Start: Rank(t, bs, Cap(b)); b: the steps of Flow of a turn (turns_gives.bend back). Cap reads the program, b, the layout and the most pages only.
  The six parts above become n by a base: n = the parts as digits, each below the base; as each dispatch makes one of them smaller and only later ones larger, n falls.
-NEXT 1 the digits and their fall (arithmetic, no state)   2 Work: 3^r on S.All, for each step of a task   3 Rank on N.State, which needs from Lane.law the steps of Flow and the turns that a lane did
+DONE (proven, small books, nothing stubbed)
+ Build/proofs/lanes_digits.bend   falls: when one part falls and those before it stay, the number falls; most: the bound; three, step, push: the weights 3^r
+ Build/proofs/lanes_jobs.bend     Work as a sum of jobs: step, push, drop, many
+ Compiler/Native/proofs/ends_above.bend   above: a run of Flow that ends gives a value to each frame below its start, after some steps, and fewer steps are left then. So each call beside of an offer in a run that ends has an end
+
+WHAT IS NEEDED FROM Lane.law (now it says only that the state is there again; then the same state could come for ever). Went(a, a1, l), for the ghosts before and after the turn of the lane l:
+ other lanes (1 <= l):  the first task is the same task at the same point, the words of the parts 1, 2 and 4 are the same, and the jobs only do step, push and drop (lanes_jobs.bend). A task that is lost is a drop: so nothing says that each
+   offer that is given has a worker
+ the first lane:  ONE of these. The parts are in the order 1 to 6; what is not named may change only in a part that comes later
+   a  mode off by Back.go                                   part 1 falls
+   b  more pages, or a refusal is taken (Pieces.answer, At.short 2 to 3)    part 2 falls
+   c  its task went on by n steps of Flow, 1 <= n; or it took the value of an offer (the run comes to that place in 1 step or more)     part 3 falls
+   d  it learnt the forks, parked, came back, or a stop went on by a phase (127: 2, 1; mode stop, none)                                part 4 falls
+   e  it did a step of a job, or left, lost or ended one, or took one (17: 0 to 1, the job is counted already; the hand falls), or was idle        part 5 falls
+   f  only turns of the machine: the task is at the same Ss.Call, and j of N.Walk (turns since that call) grew. The turns that the call has in all are a number of the call and of the memory            part 6 falls
+ The invariant beside it: the weight of the first task and Work together are at most 25 * 3^N; a stop sets Work to the entries of the first task, which are at most 24, each with fewer steps than the task has left.
+OPEN  Went in Lane.law (lanescells and the owners of D1, D2, D5, D8, D9), the number of turns of one call (f: from D1 and D2), then Rank(t, bs, n) for Falls of link3

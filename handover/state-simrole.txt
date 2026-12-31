@@ -1,3 +1,5 @@
+NOW: PROGRESS of the lanes (P). Read handover/progress.txt. Turns.live with and without the kinds is closed and joined (wip/built def2d1fca: live_laws.bend). The whole book is judged by the supervisor.
+
 WITH THE KINDS (kd True): fact (a) is roles/proofs/push_kinds.bend. Fact (b), roles/proofs/back_kind.bend, is open: turnsend (the running half) and built (the static half).
 handover/turns_kd.txt is turns_live.bend for each kd. It needs back_kind.bend: term(~limits, n, g, as, c, e, vs, fs, m, a2, u, v, r, p, x, h, q). When that stands, copy it over turns_live.bend.
 With a stub for term, only the stub is refused (25,974 found).
