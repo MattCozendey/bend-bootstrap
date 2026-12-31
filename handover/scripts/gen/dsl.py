@@ -63,6 +63,7 @@ CL=[
  ('cancel','v will hear that nobody needs the call',so(an(a('S',c,v),no(a('Xd',v))),orr(a('Qc',v,c),a('Rc',v,c)))),
  ('heard','v will hear the answer',so(an(O(c),a('F',c,v),no(a('An',c)),no(a('Xd',v))),orr(a('Qa',v,c),a('Ra',v,c)))),
  ('first','an answer that v waits for by its name comes first',so(an(no(a('Rn',v)),no(a('Xo',v)),no(a('Xd',v)),O(c),a('F',c,v),no(a('An',c)),a('Aws',v,c)),orr(a('Fs',v,c),a('Rf',v,c)))),
+ ('firsts','an answer that comes first is one that v waits for',so(orr(a('Fs',v,c),a('Rf',v,c)),a('Aws',v,c))),
  ('near','an offer that the other role has is near',so(an(no(a('W',v,'out')),no(a('Xd',v)),O(c),a('F',c,v),a('An',c),a('Nr0',c)),a('Nr',v,c))),
  ('goes','an open offer without an answer is with somebody',so(an(O(c),a('An',c)),orr(a('G',c),a('Xt',c),a('Xr',c)))),
  ('stopped','a part of a call that nobody needs has its answer',so(an(O(c),a('U',c,k),a('Sp',k)),orr(no(a('An',c)),a('Xs',c),a('Xp',c)))),

@@ -341,7 +341,7 @@ def side_op(name,txt,vals,params,hyps,pre,xt_,xold,xch,ctx,kp=None):
     add(Oper(name,params+f", +old: W.Spots(y => I.Local(l, d, g, {xt_[0]}, y))"+''.join(', '+h for h in hyps),[],[st],{},pre,xx='',xt=xt_,sparams=params.split(', +d:')[0]+', +w0: L.Who'+(', +n1: L.News' if '+n1' in params else ''),sargs='l, w0'+(', n1' if '+n1' in params else ''),ctx=ctx,consts=['w0'],xold=xold,xch=xch))
 EV=lambda n,f:f"+{n}: Ev.Every(j => {{{f} == True{{}} : Bool}})"
 UH=[('hqa','Tt.so(I.s.answers(l, w0, j), I.has(qa, j))',so(a('Qa','w0','j'),C('qa0','j'))),('hqs','Tt.so(I.s.submits(l, w0, j), I.has(qs, j))',so(a('Qs','w0','j'),C('qs0','j'))),
- ('hqc','Tt.so(I.s.cancels(l, w0, j), I.has(qc, j))',so(a('Qc','w0','j'),C('qc0','j'))),('hqf','Tt.so(I.s.first(l, w0, j), I.has(qf, j))',so(a('Fs','w0','j'),C('qf0','j')))]
+ ('hqc','Tt.so(I.s.cancels(l, w0, j), I.has(qc, j))',so(a('Qc','w0','j'),C('qc0','j'))),('hqf','Tt.same(I.s.first(l, w0, j), I.has(qf, j))',same(a('Fs','w0','j'),C('qf0','j')))]
 RN=RP.replace(', +e: U32','')
 side_op('unheard',lambda s:f"L.Side.unheard({s})",dict({n:((lambda A,*x:F),(lambda n:(lambda s,*w:f"Qu.none.{n}({', '.join((s,)+w)})"))(n)) for n in ('Qa','Qs','Qc','Fs','Wd')}),RN,[EV(n,t) for n,t,_ in UH],
  [(['j'],f,f"Ev.out(j => {{{t} == True{{}} : Bool}}, {n}, {{j}})") for n,t,f in UH],(xr(row=False),xr()),rows(off=True),pfy(rows()),dict(CT,**CR))
