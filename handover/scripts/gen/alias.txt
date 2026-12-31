@@ -137,3 +137,6 @@ Sw9 ./says_law.bend
 Ps9 ./pair_state.bend
 Sp9 ./pair_say.bend
 Pl9 ./pair_look.bend
+Pr9 ./pair_free.bend
+Du9 ./dues.bend
+Sz9 ./sizes.bend

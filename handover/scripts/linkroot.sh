@@ -3,7 +3,7 @@
 cd WORKTREE; python3 - <<'P'
 import os,re,glob
 P='src/Targets/Pair/proofs/link/'
-fs=sorted(f for f in glob.glob(P+'*.bend') if 'zz_root' not in f); used=set()
+fs=sorted(f for f in glob.glob(P+'*.bend') if 'zz_root' not in f and 'pair_role' not in f and 'pair_step' not in f and 'told_pair' not in f and 'told_mid' not in f and 'told_stand' not in f); used=set()
 for f in fs:
   for m in re.finditer(r'^import \./(\S+)',open(f).read(),re.M): used.add(m.group(1))
 tops=[os.path.basename(f) for f in fs if os.path.basename(f) not in used]; print(len(fs),'files',tops)
