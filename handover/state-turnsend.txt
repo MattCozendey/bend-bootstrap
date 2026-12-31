@@ -7,7 +7,7 @@ TASKS, in this order. The statements are in steps.bend; you prove them and do no
 
 STATE
 1. Told.law and Turns.law: PROVEN, src/Targets/shared/roles/proofs/turns_law.bend (told.wasm, turns.wasm; the bound of the turns is `bound`), imported in src/main.bend.
-   Whole book of the merge 7e88db4: the solver finds 115,739 of 115,739 defs, and all defs of the file are in it. The later merges (c98579c9, b1ce3b8a) changed state.bend and steps.bend; no whole book of them yet.
+   Whole book of the merge 7e88db4: 115,739 of 115,739 defs. Whole book of the merge 95ac7d1 (with 646ede7, Run.good with Apart): 116,056 of 116,056. All defs of the file are in both.
    The bound of Turns.law is not yet one for Ends.law too: Work.step.law and Main.step.law need to agree on it when Ends.law is there (a larger number of steps is still right: turns_flow.raise).
 2. Kinds.law (new, before Ends.law): OPEN, no proof written. Text in steps.bend: part 1 the levels of the frame at each Pa.Path.fork, part 2 what a helper gives to its hook.
    FOUND  a frame of the plain code (Nt.Side.tree) can get a LIST: bench/progs/inc.bend with n = 0. So "each value that comes to a frame is a term" is false; the law does not say it.
@@ -17,8 +17,21 @@ STATE
           (from def.kinds of Flat/proofs/run_kind.bend), and no odd level in a push. Difficulty: a block of Flat gets lists as parameters, so each function needs a table entry that says which ones.
           In the other way, by simulation, Lvs.are of Flat/proofs/run_env.bend says already that each level of a plain block is a term or a list; but it speaks of real runs, with no holes. simrole is asked.
    PART 2 Code.cut takes no code with a push whose rest makes a call, so the call beside is a jump, app, apply or eval, which gives a term in the plain code (Kd of Code/proofs/kinds.bend).
-3. Ends.law: read, no counterexample found, not started. A place of a run with a trace is in a turn that ends, so the call that its frame waits for gives a value, and the frame comes to the call beside; that one ends too.
-   Stuck is not possible there: the frame would get stuck in a turn that ends.
+3. Ends.law: OPEN. No counterexample found by reading; two lemmas are proven, each file alone (nothing uses them yet, they are not in src/main.bend, no whole book has them).
+   frames_more.bend  run: a run that comes to a state on its own frames (also on none) does so with more frames below. For Path.child, whose run starts on no frames. 1,039 of 1,039.
+   cut_short.bend    found: as cut_found.bend, and the cut comes to its call in at most Long(c2) steps, the instructions of the cut. 1,218 of 1,218.
+   PLAN, for the blocks bs of the program and the number b of steps of turns_law.bend:
+   a  Good(place F{f, vs}, holes hs): some x, ws, fs with Same(hs, opq :: vs, x :: ws), and the run from ret(bs, x, F{f, ws} :: fs) is done after b steps. For each Path.fork, by induction on the path.
+      turn:  the turn ends (turns_gives.Enough), so the call above the pushed frame comes back: One of one.bend, whose stage can only be back.
+      child: a_fork_needs_both_calls takes the real run to the call beside with the real values. Where that run is at the push: same_run.bend of simrole (Runs), and frames_more for the run on no frames. Take the frame
+             Low.frame of sim_path.bend below: a value that comes to it is wrong, so the stage back cannot be.
+      next:  the call beside comes back in the same way. That 0 is a hole of the place: path.ok of Pair/proofs/partner.bend.
+   b  Stuck: the real frame gets stuck too (stick_same.same and ends), against Good.
+   c  Needed: an_offer_is_enough gives the call r of the offer, like the real one. The cut comes to r in Long(c2) steps, r comes back to the hook in b steps or less, and the hook is stuck one step later.
+   OPEN PROBLEM  Nv.Helper.at runs the JOINED and recoded blocks (Rf.Flow: Sl.Home.blocks). The laws for these (join_run.Seg, Recode/proofs, value_joined) give SOME number of steps, not a bound, and Ends.law needs one bound
+      for all calls. Idea: one Seg takes at least one step of bs, and the joined run stays in one block in it, so its steps are at most the size of that block; then the bound is (size of the largest block + c) * steps.
+      Not looked at: if Ta.Meet in Seg says enough for that, and the same for the recoded blocks.
+   The bound of Turns.law and this one must become one number: the larger one (turns_flow.raise).
 
 HOW TO CHECK: tools/check.ts cannot judge a file that needs Compiler/proofs/core.bend alone (a_program_is_valid~memory has no use there). Copy src, let flow.eval and eval.flow of core.bend call themselves, shake it
 (handover/tools/shake.ts): the only refusals must be these two. Then the whole book, which counts. compile.ts and then `;` hides its failure: look for the .bendtt.
