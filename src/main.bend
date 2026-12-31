@@ -62,6 +62,7 @@ import ./Targets/Spirv/Machine/proofs/slice_view.bend as LaneViewProof
 import ./Targets/Spirv/Machine/proofs/bulk_slide.bend as BulkSlideProof
 import ./Targets/Spirv/Machine/proofs/group_turn.bend as LaneTurnProof
 import ./Targets/Spirv/Machine/proofs/wait_host.bend as LaneWaitProof
+import ./Targets/Spirv/Link/proofs/session_touched.bend as LinkTouchedProof
 import ./Targets/Spirv/Link/proofs/slide_code.bend as SlideCodeProof
 import ./Targets/Spirv/Link/proofs/slide_real.bend as SlideRealProof
 import ./Targets/Spirv/Machine/proofs/dispatch_tree.bend as LaneTreeProof
