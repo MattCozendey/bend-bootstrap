@@ -16,6 +16,7 @@ import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/lanes.bend as Rl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Runtime/proofs/gc_went.bend as Gw
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Compiler/Runtime/proofs/arr_kept.bend as Ak
 import ../../../../Compiler/Runtime/proofs/arr_spec.bend as A
@@ -132,8 +133,62 @@ def Kept(p: Where, +c: Ss.Call, +zs: Gc.Tree, +i: Nat) -> Data:
     case Where{_, _, _, _, +k, _}:
       Gc.Alt({i == Gc.Tree.count(zs) : Nat}, {i == Lq.Keep(k, Gc.Tree.count(Ss.Call.trees(c)), Gc.Tree.count(zs)) : Nat})
 
+# The same cells
+# --------------
+#
+# The machine compares pointers to frames, so the trees are not enough: the next call has the cells of the frames that waited. ss: how a collection moved the pointers, and nothing when there was none
+
+# the word w of a frame, and those of the n frames below it
+def Downs(n: Nat, +m: Words(), +w: Nt.Wd) -> Words():
+  match n:
+    case 0n:
+      [w]
+    case 1n+p:
+      Con{w, Downs(p, m, N.Frame.next(m, w))}
+
+def Moved(+ss: Gw.Steps(), ws: Words()) -> Words():
+  match ws:
+    case Nil{}:
+      Nil{}
+    case Con{+w, rest}:
+      Con{Gw.Steps.word(ss, w), Moved(ss, rest)}
+
+# the frames that wait while the function of the call c runs, and the word of the first one: a frame that gets its value is taken
+def Call.below(c: Ss.Call) -> S.Frames():
+  match c:
+    case Ss.Call.done{_}:
+      Nil{}
+    case Ss.Call.block{_, _, _, fs}:
+      fs
+    case Ss.Call.eval{_, fs}:
+      fs
+    case Ss.Call.apply{_, _, _, fs}:
+      fs
+    case Ss.Call.call{_, _, _, _, fs}:
+      fs
+
+def Call.under(c: Ss.Call, +m: Words(), +w: Nt.Wd) -> Nt.Wd:
+  match c:
+    case Ss.Call.block{_, Fl.Way.frame{}, _, _}:
+      N.Frame.next(m, w)
+    case _:
+      w
+
+def Len(fs: S.Frames()) -> Nat:
+  List.length(&2, Fl.Frame, fs)
+
+# from the call c in the memory m to the call d in the memory n: the i watched words point to the same cells as before, and so do the frames of d where those that waited are
+def Same.cells(+ws0: Nat, +i: Nat, +c: Ss.Call, +ws: Words(), +m: Words(), +d: Ss.Call, +us: Words(), +n: Words()) -> Data:
+  Hp.Ex(Gw.Steps(), ss => Gc.And(Gc.Le(Len(Call.below(c)), Len(S.Call.frames(d))), Gc.And({Hp.Mem.words(i, n, 1n+ws0) == Moved(ss, Hp.Mem.words(i, m, 1n+ws0)) : Words()},
+    {Downs(Len(Call.below(c)), n, N.Frame.down(Nat.sub(Len(S.Call.frames(d)), Len(Call.below(c))), n, N.Call.word(d, us))) == Moved(ss, Downs(Len(Call.below(c)), m, Call.under(c, m, N.Call.word(c, ws)))) : Words()})))
+
+def Cells.same(p: Where, h: Ss.Here, +i: Nat, +c: Ss.Call, +ws: Words(), +d: Ss.Call, +us: Words(), k: Ss.Here) -> Data:
+  match p h k:
+    case Where{_, _, _, +w, _, _} Ss.Here{+m, _, _, _, _} Ss.Here{+n, _, _, _, _}:
+      Same.cells(w, i, c, ws, m, d, us, n)
+
 def Is.next(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +d: Ss.Call, +j: Nat, +n: Nat, +o: Ss.Go, +ws: Words()) -> Data:
-  Hp.Ex(Ss.Go, o2 => Hp.Ex(Words(), us => Hp.Ex(Ss.Here, k => Hp.Ex(Nat, i => Gc.And(Kept(p, c, zs, i), Calls.at(x, p, h, zs, d, j, o2, us, k, i, n, o, ws))))))
+  Hp.Ex(Ss.Go, o2 => Hp.Ex(Words(), us => Hp.Ex(Ss.Here, k => Hp.Ex(Nat, i => Gc.And(Gc.And(Kept(p, c, zs, i), Cells.same(p, h, i, c, ws, d, us, k)), Calls.at(x, p, h, zs, d, j, o2, us, k, i, n, o, ws))))))
 
 # as Rd.Round.next: Flow gets to a state s, whose next step is the call d
 def Ends.call(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Words()) -> Data:
