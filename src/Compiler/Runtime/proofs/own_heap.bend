@@ -34,6 +34,8 @@ import ./lane_reserve.bend as Rv
 import ./lane_collect.bend as Lc
 import ./lane_heap.bend as Lh
 import ./lane_own.bend as Lo
+import ./lane_marked.bend as Mk
+import ./lane_marked_own.bend as Mw
 import ./gc_alive.bend as Al
 import ./gc_locals.bend as Ll
 import ../../Select/impl.bend as Sl
@@ -46,8 +48,8 @@ def Words() -> Data:
 
 type Own is Data:
   Own.all{}
-  # its places; the cells that it sees and never writes; where the shown cells of the side of the old space begin; its registers and the memory at the start; its registers behind the first eight; ts: other places where it never writes; pg: how many pages there are
-  Own.lane{q: R.Places, ks: Spots(), ens: Nat, r0: Sp.Regs, m0: Words(), us: Words(), ts: Spots(), pg: Nat}
+  # its places; the cells that it sees and never writes; where the shown cells of the side of the old space begin; its registers and the memory at the start; its registers behind the first eight; ts: other places where it never writes; pg: how many pages there are; wb: the word of each frame with dp others below it, in all that the memory holds
+  Own.lane{q: R.Places, ks: Spots(), ens: Nat, r0: Sp.Regs, m0: Words(), us: Words(), ts: Spots(), pg: Nat, dp: Nat, wb: Nt.Wd}
 
 # the words of the memory
 def Top(+g: Hp.Eng) -> Nat:
@@ -60,7 +62,7 @@ def us(o: Own) -> Words():
   match o:
     case Own.all{}:
       Nil{}
-    case Own.lane{_, _, _, _, _, us, +ts, +pg}:
+    case Own.lane{_, _, _, _, _, us, _, _, _, _}:
       us
 
 def regs(+o: Own, r: Sp.Regs) -> Words():
@@ -88,19 +90,19 @@ def locs.run(+o: Own, vs: Words(), +i: Nat, +es: List<&2, Nt.Exp>, +vs2: Words()
 # What a word holds
 # -----------------
 
-def Sees(o: Own, z: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), w: Nt.Wd) -> Data:
+def Sees(o: Own, +z: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), w: Nt.Wd) -> Data:
   match o:
     case Own.all{}:
       Sp.Holds(z, m, new, old, w)
-    case Own.lane{_, +ks, _, _, _, _, _, _}:
-      Lo.Sees(z, m, new, old, ks, w)
+    case Own.lane{_, +ks, _, _, _, _, _, _, +dp, +wb}:
+      Mw.Sees(z, m, new, old, ks, dp, wb, w)
 
 def Sees.all(o: Own, zs: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), ws: Words()) -> Data:
   match o:
     case Own.all{}:
       Sp.Holds.all(zs, m, new, old, ws)
-    case Own.lane{_, +ks, _, _, _, _, _, _}:
-      Lc.Sees.all(zs, m, new, old, ks, ws)
+    case Own.lane{_, +ks, _, _, _, _, _, _, +dp, +wb}:
+      Mw.Sees.all(zs, m, new, old, ks, dp, wb, ws)
 
 def Holds(+o: Own, z: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), w: Nt.Wd) -> Data:
   Ah.Stand.of(Sees(o, z, m, new, old, w), y => Sees(o, y, m, new, old, w), m, z)
@@ -136,14 +138,14 @@ def Keeps(o: Own, +m: Words(), +new: Spots(), +old: Spots(), +n: Words(), +new2:
   match o:
     case Own.all{}:
       Ah.Keeps(m, new, old, n, new2, old2)
-    case Own.lane{_, +ks, _, _, _, _, +ts, _}:
+    case Own.lane{_, +ks, _, _, _, _, +ts, _, +dp, +wb}:
       Sp.And(Lo.Keeps(m, new, old, ks, n, new2, old2), Sh.Stays(ts, m, n))
 
 def keeps.refl(o: Own, +m: Words(), +new: Spots(), +old: Spots()) -> Keeps(o, m, new, old, m, new, old):
   match o:
     case Own.all{}:
       Ah.keeps.refl(m, new, old)
-    case Own.lane{_, +ks, _, _, _, _, +ts, _}:
+    case Own.lane{_, +ks, _, _, _, _, +ts, _, +dp, +wb}:
       ((Hp.keeps.refl(m, new, old), ((Kp.same.refl(ks, m), {==}), Ah.grows.refl(m))), (Kp.same.refl(ts, m), {==}))
 
 def lane.trans(+ks: Spots(), +m: Words(), +new: Spots(), +old: Spots(), +n: Words(), +new2: Spots(), +old2: Spots(), +p: Words(), +new3: Spots(), +old3: Spots(),
@@ -157,7 +159,7 @@ def keeps.trans(o: Own, +m: Words(), +new: Spots(), +old: Spots(), +n: Words(), 
   match o a b:
     case Own.all{} a0 b0:
       Ah.keeps.trans(m, new, old, n, new2, old2, p, new3, old3, a0, b0)
-    case Own.lane{_, +ks, _, _, _, _, +ts, _} Tuple{a0, a1} Tuple{b0, b1}:
+    case Own.lane{_, +ks, _, _, _, _, +ts, _, +dp, +wb} Tuple{a0, a1} Tuple{b0, b1}:
       (lane.trans(ks, m, new, old, n, new2, old2, p, new3, old3, a0, b0), Lm.stays.trans(ts, m, n, p, a1, b1))
 
 # only the lists of cells grow
@@ -165,15 +167,15 @@ def keeps.more(o: Own, +m: Words(), +new: Spots(), +old: Spots(), +new2: Spots()
   match o:
     case Own.all{}:
       (k, Ah.grows.refl(m))
-    case Own.lane{_, +ks, _, _, _, _, +ts, _}:
+    case Own.lane{_, +ks, _, _, _, _, +ts, _, +dp, +wb}:
       ((k, ((Kp.same.refl(ks, m), {==}), Ah.grows.refl(m))), (Kp.same.refl(ts, m), {==}))
 
 def keep(o: Own, +z: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), +n: Words(), +new2: Spots(), +old2: Spots(), k: Keeps(o, m, new, old, n, new2, old2), +w: Nt.Wd, h: Holds(o, z, m, new, old, w)) -> Holds(o, z, n, new2, old2, w):
   match o k h:
     case Own.all{} k0 h0:
       Ah.keep(z, m, new, old, n, new2, old2, k0, w, h0)
-    case Own.lane{_, +ks, _, _, _, _, _, _} Tuple{k0, _} h0:
-      Lo.keep(z, m, new, old, ks, n, new2, old2, k0, w, h0)
+    case Own.lane{_, +ks, _, _, _, _, _, _, +dp, +wb} Tuple{k0, _} h0:
+      Mw.keep(z, m, new, old, ks, dp, wb, n, new2, old2, k0, w, h0)
 
 def keep.all(+o: Own, zs: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), +n: Words(), +new2: Spots(), +old2: Spots(), +k: Keeps(o, m, new, old, n, new2, old2), ws: Words(), h: Holds.all(o, zs, m, new, old, ws)) -> Holds.all(o, zs, n, new2, old2, ws):
   match zs ws h:
@@ -189,6 +191,36 @@ def keep.all(+o: Own, zs: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), +n
       Empty.absurd(Holds.all(o, Sp.Tree.leaf{v}, n, new2, old2, ws0), e)
     case Sp.Tree.cell{+t, +d, +xs} +ws0 e:
       Empty.absurd(Holds.all(o, Sp.Tree.cell{t, d, xs}, n, new2, old2, ws0), e)
+
+# a new cell is no frame that is known by its word
+def Fresh.at(o: Own, +xs: Sp.Tree) -> Data:
+  match o:
+    case Own.all{}:
+      Unit
+    case Own.lane{_, _, _, _, _, _, _, _, +dp, _}:
+      {Nat.is_eq(dp, Mk.Depth(xs)) == False{} : Bool}
+
+def Fresh(+o: Own, t: Nt.Cell, +xs: Sp.Tree) -> Data:
+  match t:
+    case Nt.Cell.frame{}:
+      Fresh.at(o, xs)
+    case _:
+      Unit
+
+def fresh.lane(t: Nt.Cell, +q: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +ts: Spots(), +pg: Nat, +dp: Nat, +wb: Nt.Wd, +xs: Sp.Tree, h: Fresh(Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, t, xs)) -> Mw.Fresh(t, xs, dp):
+  match t:
+    case Nt.Cell.frame{}:
+      h
+    case Nt.Cell.pair{_}:
+      Unit{}
+    case Nt.Cell.con{}:
+      Unit{}
+    case Nt.Cell.fun{}:
+      Unit{}
+    case Nt.Cell.exp{}:
+      Unit{}
+    case Nt.Cell.ctor{_, _}:
+      Unit{}
 
 # LEMMAS: arr_hold.bend, words.hold, holds.words and keep.list
 def words.hold(+o: Own, xs: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), a: Nat, h: Holds.list(o, xs, m, new, old, a)) -> Holds.all(o, xs, m, new, old, Hp.Mem.words(Sp.Tree.count(xs), m, a)):
@@ -226,51 +258,51 @@ def leaf(o: Own, +v: Nt.Wd, +m: Words(), +new: Spots(), +old: Spots(), +w: Nt.Wd
   match o h:
     case Own.all{} h0:
       Ah.leaf(v, m, new, old, w, h0)
-    case Own.lane{_, +ks, _, _, _, _, _, _} h0:
-      Lo.leaf(v, m, new, old, ks, w, h0)
+    case Own.lane{_, +ks, _, _, _, _, _, _, +dp, +wb} h0:
+      Mw.leaf.word(v, m, new, old, ks, dp, wb, w, h0)
 
 def open(o: Own, +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), +w: Nt.Wd, h: Holds(o, Sp.Tree.cell{t, d, xs}, m, new, old, w)) -> Sp.Alt(Ah.Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(o, t, d, xs, m, new, old, w)):
   match o h:
     case Own.all{} h0:
       Ah.open(t, d, xs, m, new, old, w, h0)
-    case Own.lane{_, +ks, _, _, _, _, _, _} h0:
-      Lo.open(t, d, xs, m, new, old, ks, w, h0)
+    case Own.lane{_, +ks, _, _, _, _, _, _, +dp, +wb} h0:
+      Mw.open(t, d, xs, m, new, old, ks, dp, wb, w, h0)
 
 def solid(o: Own, +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), +w: Nt.Wd, +so: {Ah.Cell.is_solid(t) == True{} : Bool}, h: Holds(o, Sp.Tree.cell{t, d, xs}, m, new, old, w)) -> Cell(o, t, d, xs, m, new, old, w):
   match o h:
     case Own.all{} h0:
       Ah.solid(t, d, xs, m, new, old, w, so, h0)
-    case Own.lane{_, +ks, _, _, _, _, _, _} h0:
-      Lo.solid(t, d, xs, m, new, old, ks, w, so, h0)
+    case Own.lane{_, +ks, _, _, _, _, _, _, +dp, +wb} h0:
+      Mw.solid(t, d, xs, m, new, old, ks, dp, wb, w, so, h0)
 
 def pointer(o: Own, +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), +w: Nt.Wd, h: Cell(o, t, d, xs, m, new, old, w)) -> Hp.Ex(Nat, a => Hp.Ex(Bool, u => {w == Nt.Wd.ptr{t, d, a, u} : Nt.Wd})):
   match o h:
     case Own.all{} h0:
       Ah.pointer(t, d, xs, m, new, old, w, h0)
-    case Own.lane{_, +ks, _, _, _, _, _, _} h0:
-      Lo.pointer(t, d, xs, m, new, old, ks, w, h0)
+    case Own.lane{_, +ks, _, _, _, _, _, _, +dp, +wb} h0:
+      Mw.pointer(t, d, xs, m, new, old, ks, dp, wb, w, h0)
 
 def ptr.of(o: Own, +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), +w: Nt.Wd, p: Sees(o, Sp.Tree.cell{t, d, xs}, m, new, old, w)) -> Hp.Ex(Nat, a => Hp.Ex(Bool, u => {w == Nt.Wd.ptr{t, d, a, u} : Nt.Wd})):
   match o p:
     case Own.all{} +p0:
       Ah.ptr.of(t, d, xs, m, new, old, w, p0)
-    case Own.lane{_, +ks, _, _, _, _, _, _} p0:
-      Lo.ptr.of(t, d, xs, m, new, old, ks, w, Sh.cell.inv(t, d, xs, m, new, old, ks, w, p0))
+    case Own.lane{_, +ks, _, _, _, _, _, _, +dp, +wb} p0:
+      Mw.ptr.of(t, d, xs, m, new, old, ks, dp, wb, w, p0)
 
 # a leaf, for each heap the same
 def sees.leaf(o: Own, +v: Nt.Wd, +m: Words(), +new: Spots(), +old: Spots(), +w: Nt.Wd, h: Sees(o, Sp.Tree.leaf{v}, m, new, old, w)) -> Sp.Holds(Sp.Tree.leaf{v}, m, new, old, w):
   match o h:
     case Own.all{} h0:
       h0
-    case Own.lane{_, _, _, _, _, _, _, _} h0:
+    case Own.lane{_, _, _, _, _, _, _, _, +dp, +wb} Tuple{h0, _}:
       h0
 
 def leaf.sees(o: Own, +v: Nt.Wd, +m: Words(), +new: Spots(), +old: Spots(), +w: Nt.Wd, h: Sp.Holds(Sp.Tree.leaf{v}, m, new, old, w)) -> Sees(o, Sp.Tree.leaf{v}, m, new, old, w):
   match o:
     case Own.all{}:
       h
-    case Own.lane{_, _, _, _, _, _, _, _}:
-      h
+    case Own.lane{_, _, _, _, _, _, _, _, +dp, +wb}:
+      (h, Unit{})
 
 # the words of a list, in the terms of each of the two
 def all.all(zs: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), ws: Words(), h: Holds.all(Own.all{}, zs, m, new, old, ws)) -> Ah.Holds.all(zs, m, new, old, ws):
@@ -303,12 +335,12 @@ def all.back(zs: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), ws: Words()
     case Sp.Tree.cell{+t, +d, +xs} +ws0 e:
       Empty.absurd(Holds.all(Own.all{}, Sp.Tree.cell{t, d, xs}, m, new, old, ws0), e)
 
-def all.lane(zs: Sp.Tree, +q: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +ts: Spots(), +pg: Nat, +m: Words(), +new: Spots(), +old: Spots(), ws: Words(), h: Holds.all(Own.lane{q, ks, ens, r0, m0, us, ts, pg}, zs, m, new, old, ws)) -> Lo.Holds.all(zs, m, new, old, ks, ws):
+def all.lane(zs: Sp.Tree, +q: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +ts: Spots(), +pg: Nat, +dp: Nat, +wb: Nt.Wd, +m: Words(), +new: Spots(), +old: Spots(), ws: Words(), h: Holds.all(Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, zs, m, new, old, ws)) -> Lo.Holds.all(zs, m, new, old, ks, ws):
   match zs ws h:
     case Sp.Tree.nil{} Nil{} _:
       Unit{}
     case Sp.Tree.con{+x, +rest} Con{+w, +more} Tuple{a, b}:
-      (a, all.lane(rest, q, ks, ens, r0, m0, us, ts, pg, m, new, old, more, b))
+      (Mw.plain(x, m, new, old, ks, dp, wb, w, a), all.lane(rest, q, ks, ens, r0, m0, us, ts, pg, dp, wb, m, new, old, more, b))
     case Sp.Tree.nil{} Con{+w, +more} e:
       Empty.absurd(Lo.Holds.all(Sp.Tree.nil{}, m, new, old, ks, Con{w, more}), e)
     case Sp.Tree.con{+x, +rest} Nil{} e:
@@ -318,45 +350,60 @@ def all.lane(zs: Sp.Tree, +q: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +
     case Sp.Tree.cell{+t, +d, +xs} +ws0 e:
       Empty.absurd(Lo.Holds.all(Sp.Tree.cell{t, d, xs}, m, new, old, ks, ws0), e)
 
-def lane.back(zs: Sp.Tree, +q: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +ts: Spots(), +pg: Nat, +m: Words(), +new: Spots(), +old: Spots(), ws: Words(), h: Lo.Holds.all(zs, m, new, old, ks, ws)) -> Holds.all(Own.lane{q, ks, ens, r0, m0, us, ts, pg}, zs, m, new, old, ws):
+def all.mark(zs: Sp.Tree, +q: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +ts: Spots(), +pg: Nat, +dp: Nat, +wb: Nt.Wd, +m: Words(), +new: Spots(), +old: Spots(), ws: Words(), h: Holds.all(Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, zs, m, new, old, ws)) -> Mw.Holds.all(zs, m, new, old, ks, dp, wb, ws):
   match zs ws h:
     case Sp.Tree.nil{} Nil{} _:
       Unit{}
     case Sp.Tree.con{+x, +rest} Con{+w, +more} Tuple{a, b}:
-      (a, lane.back(rest, q, ks, ens, r0, m0, us, ts, pg, m, new, old, more, b))
+      (a, all.mark(rest, q, ks, ens, r0, m0, us, ts, pg, dp, wb, m, new, old, more, b))
     case Sp.Tree.nil{} Con{+w, +more} e:
-      Empty.absurd(Holds.all(Own.lane{q, ks, ens, r0, m0, us, ts, pg}, Sp.Tree.nil{}, m, new, old, Con{w, more}), e)
+      Empty.absurd(Mw.Holds.all(Sp.Tree.nil{}, m, new, old, ks, dp, wb, Con{w, more}), e)
     case Sp.Tree.con{+x, +rest} Nil{} e:
-      Empty.absurd(Holds.all(Own.lane{q, ks, ens, r0, m0, us, ts, pg}, Sp.Tree.con{x, rest}, m, new, old, Nil{}), e)
+      Empty.absurd(Mw.Holds.all(Sp.Tree.con{x, rest}, m, new, old, ks, dp, wb, Nil{}), e)
     case Sp.Tree.leaf{+v} +ws0 e:
-      Empty.absurd(Holds.all(Own.lane{q, ks, ens, r0, m0, us, ts, pg}, Sp.Tree.leaf{v}, m, new, old, ws0), e)
+      Empty.absurd(Mw.Holds.all(Sp.Tree.leaf{v}, m, new, old, ks, dp, wb, ws0), e)
     case Sp.Tree.cell{+t, +d, +xs} +ws0 e:
-      Empty.absurd(Holds.all(Own.lane{q, ks, ens, r0, m0, us, ts, pg}, Sp.Tree.cell{t, d, xs}, m, new, old, ws0), e)
+      Empty.absurd(Mw.Holds.all(Sp.Tree.cell{t, d, xs}, m, new, old, ks, dp, wb, ws0), e)
+
+def lane.back(zs: Sp.Tree, +q: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +ts: Spots(), +pg: Nat, +dp: Nat, +wb: Nt.Wd, +m: Words(), +new: Spots(), +old: Spots(), ws: Words(), h: Mw.Holds.all(zs, m, new, old, ks, dp, wb, ws)) -> Holds.all(Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, zs, m, new, old, ws):
+  match zs ws h:
+    case Sp.Tree.nil{} Nil{} _:
+      Unit{}
+    case Sp.Tree.con{+x, +rest} Con{+w, +more} Tuple{a, b}:
+      (a, lane.back(rest, q, ks, ens, r0, m0, us, ts, pg, dp, wb, m, new, old, more, b))
+    case Sp.Tree.nil{} Con{+w, +more} e:
+      Empty.absurd(Holds.all(Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, Sp.Tree.nil{}, m, new, old, Con{w, more}), e)
+    case Sp.Tree.con{+x, +rest} Nil{} e:
+      Empty.absurd(Holds.all(Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, Sp.Tree.con{x, rest}, m, new, old, Nil{}), e)
+    case Sp.Tree.leaf{+v} +ws0 e:
+      Empty.absurd(Holds.all(Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, Sp.Tree.leaf{v}, m, new, old, ws0), e)
+    case Sp.Tree.cell{+t, +d, +xs} +ws0 e:
+      Empty.absurd(Holds.all(Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, Sp.Tree.cell{t, d, xs}, m, new, old, ws0), e)
 
 def all.each(o: Own, +zs: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), +ws: Words(), h: Holds.all(o, zs, m, new, old, ws)) -> Holds.each(o, zs, m, new, old, ws):
   match o h:
     case Own.all{} h0:
       Ah.all.each(zs, m, new, old, ws, all.all(zs, m, new, old, ws, h0))
-    case Own.lane{+q, +ks, +ens, +r0, +m0, +us, +ts, +pg} h0:
-      Lo.all.each(zs, m, new, old, ks, ws, all.lane(zs, q, ks, ens, r0, m0, us, ts, pg, m, new, old, ws, h0))
+    case Own.lane{+q, +ks, +ens, +r0, +m0, +us, +ts, +pg, +dp, +wb} h0:
+      Mw.all.each(zs, m, new, old, ks, dp, wb, ws, all.mark(zs, q, ks, ens, r0, m0, us, ts, pg, dp, wb, m, new, old, ws, h0))
 
-def arr.lane(z: Sp.Tree, +q: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +ts: Spots(), +pg: Nat, +m: Words(), +new: Spots(), +old: Spots(), +ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +u: Bool, +dir: Ah.Dir.of(m, ds), +h: A.Arr(ds, a, s, k, z)) -> Holds(Own.lane{q, ks, ens, r0, m0, us, ts, pg}, z, m, new, old, Nt.Wd.arr{a, s, k, u}):
+def arr.lane(z: Sp.Tree, +q: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +ts: Spots(), +pg: Nat, +dp: Nat, +wb: Nt.Wd, +m: Words(), +new: Spots(), +old: Spots(), +ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +u: Bool, +dir: Ah.Dir.of(m, ds), +h: A.Arr(ds, a, s, k, z)) -> Holds(Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, z, m, new, old, Nt.Wd.arr{a, s, k, u}):
   match z:
     case Sp.Tree.cell{+t, +d, +xs}:
-      Inr{(ds, (dir, (Sp.Tree.leaf{Nt.Wd.arr{a, s, k, u}}, (h, ({==}, Ah.arr.fits(m, ds, a, s, k, Sp.Tree.cell{t, d, xs}, dir, h))))))}
+      Inr{(ds, (dir, (Sp.Tree.leaf{Nt.Wd.arr{a, s, k, u}}, (h, (({==}, Ah.arr.fits(m, ds, a, s, k, Sp.Tree.cell{t, d, xs}, dir, h)), Unit{})))))}
     case Sp.Tree.leaf{+w}:
-      K.ff(Holds(Own.lane{q, ks, ens, r0, m0, us, ts, pg}, Sp.Tree.leaf{w}, m, new, old, Nt.Wd.arr{a, s, k, u}), Ah.arr.cell(ds, a, s, k, Sp.Tree.leaf{w}, h))
+      K.ff(Holds(Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, Sp.Tree.leaf{w}, m, new, old, Nt.Wd.arr{a, s, k, u}), Ah.arr.cell(ds, a, s, k, Sp.Tree.leaf{w}, h))
     case Sp.Tree.nil{}:
-      K.ff(Holds(Own.lane{q, ks, ens, r0, m0, us, ts, pg}, Sp.Tree.nil{}, m, new, old, Nt.Wd.arr{a, s, k, u}), Ah.arr.cell(ds, a, s, k, Sp.Tree.nil{}, h))
+      K.ff(Holds(Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, Sp.Tree.nil{}, m, new, old, Nt.Wd.arr{a, s, k, u}), Ah.arr.cell(ds, a, s, k, Sp.Tree.nil{}, h))
     case Sp.Tree.con{+x, +y}:
-      K.ff(Holds(Own.lane{q, ks, ens, r0, m0, us, ts, pg}, Sp.Tree.con{x, y}, m, new, old, Nt.Wd.arr{a, s, k, u}), Ah.arr.cell(ds, a, s, k, Sp.Tree.con{x, y}, h))
+      K.ff(Holds(Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, Sp.Tree.con{x, y}, m, new, old, Nt.Wd.arr{a, s, k, u}), Ah.arr.cell(ds, a, s, k, Sp.Tree.con{x, y}, h))
 
 def arr.in(o: Own, +z: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), +ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +u: Bool, +dir: Ah.Dir.of(m, ds), +h: A.Arr(ds, a, s, k, z)) -> Holds(o, z, m, new, old, Nt.Wd.arr{a, s, k, u}):
   match o:
     case Own.all{}:
       Ah.arr.in(z, m, new, old, ds, a, s, k, u, dir, h)
-    case Own.lane{+q, +ks, +ens, +r0, +m0, +us, +ts, +pg}:
-      arr.lane(z, q, ks, ens, r0, m0, us, ts, pg, m, new, old, ds, a, s, k, u, dir, h)
+    case Own.lane{+q, +ks, +ens, +r0, +m0, +us, +ts, +pg, +dp, +wb}:
+      arr.lane(z, q, ks, ens, r0, m0, us, ts, pg, dp, wb, m, new, old, ds, a, s, k, u, dir, h)
 
 # The heap
 # --------
@@ -383,7 +430,7 @@ def Live(o: Own, +y: Rt.Layout, +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, 
   match o:
     case Own.all{}:
       Hp.Live(y, q, max, r, g, new, old)
-    case Own.lane{+p, +ks, +ens, +r0, _, _, +ts, +pg}:
+    case Own.lane{+p, +ks, +ens, +r0, _, _, +ts, +pg, +dp, +wb}:
       Sp.And(Lc.Fits(y, p, r, new, old), Sp.And(Fixed(y, p, ks, ens, r0, max, r, g), Kept(y, p, ts, ens, pg, g)))
 
 # where a new cell goes
@@ -391,21 +438,21 @@ def small(o: Own, +y: Rt.Layout, +r: Sp.Regs) -> Bool:
   match o:
     case Own.all{}:
       Hp.Regs.is_small(y, r)
-    case Own.lane{+q, _, _, _, _, _, _, _}:
+    case Own.lane{+q, _, _, _, _, _, _, _, +dp, +wb}:
       Lh.Small(q, r)
 
 def Flats(o: Own, +m: Words(), +max: Nat) -> Data:
   match o:
     case Own.all{}:
       Ah.Flats(m, max)
-    case Own.lane{_, +ks, _, _, +m0, +us, +ts, +pg}:
+    case Own.lane{_, +ks, _, _, +m0, +us, +ts, +pg, +dp, +wb}:
       Sp.And(Ah.Flats(m, max), Sp.And(Sh.Stays(ks, m0, m), Sh.Stays(ts, m0, m)))
 
 def flats.arr(o: Own, +m: Words(), +max: Nat, h: Flats(o, m, max)) -> Ah.Flats(m, max):
   match o h:
     case Own.all{} h0:
       h0
-    case Own.lane{_, _, _, _, _, _, _, _} Tuple{f, _}:
+    case Own.lane{_, _, _, _, _, _, _, _, +dp, +wb} Tuple{f, _}:
       f
 
 # the memory n after m
@@ -413,7 +460,7 @@ def flats.next(o: Own, +m: Words(), +new: Spots(), +old: Spots(), +n: Words(), +
   match o k h:
     case Own.all{} _ _:
       f
-    case Own.lane{_, +ks, _, _, +m0, +us, +ts, +pg} Tuple{Tuple{_, Tuple{s, _}}, s2} Tuple{_, Tuple{t, t2}}:
+    case Own.lane{_, +ks, _, _, +m0, +us, +ts, +pg, +dp, +wb} Tuple{Tuple{_, Tuple{s, _}}, s2} Tuple{_, Tuple{t, t2}}:
       (f, (Lm.stays.trans(ks, m0, m, n, t, s), Lm.stays.trans(ts, m0, m, n, t2, s2)))
 
 # Bounds
@@ -451,28 +498,28 @@ def top.of(o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Na
   match o live:
     case Own.all{} +lv:
       ended.top(r, g, Hp.Regs.most(y, r), Ce.ended(y, q, max, r, g, new, old, lv), Ce.end.of(y, fine, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, lv)))
-    case Own.lane{+p, +ks, +ens, _, _, _, _, _} Tuple{+f, Tuple{Tuple{Tuple{+ap, Tuple{+le, +et}}, _}, _}}:
+    case Own.lane{+p, +ks, +ens, _, _, _, _, _, +dp, +wb} Tuple{+f, Tuple{Tuple{Tuple{+ap, Tuple{+le, +et}}, _}, _}}:
       lane.top(y, p, r, new, old, ks, ens, ap, le, Top(g), et, f, lane.most(y, p, r, new, old, f))
 
 def low.of(o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +live: Live(o, y, q, max, r, g, new, old)) -> Sp.Le(4n, Sp.Regs.hp(r)):
   match o live:
     case Own.all{} +lv:
       Ce.low.of(y, fine, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, lv))
-    case Own.lane{+p, +ks, +ens, _, _, _, _, _} Tuple{+f, Tuple{Tuple{Tuple{+ap, Tuple{+le, _}}, _}, _}}:
+    case Own.lane{+p, +ks, +ens, _, _, _, _, _, +dp, +wb} Tuple{+f, Tuple{Tuple{Tuple{+ap, Tuple{+le, _}}, _}, _}}:
       Lo.hp.low(y, p, r, new, old, ks, ens, ap, le, f, 0n, lane.most(y, p, r, new, old, f))
 
 def engine(o: Own, +y: Rt.Layout, +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), live: Live(o, y, q, max, r, g, new, old)) -> Reach(g):
   match o live:
     case Own.all{} lv:
       reach.of(g, Gr.live.engine(y, q, max, r, g, new, old, lv))
-    case Own.lane{_, _, _, _, _, _, _, _} Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{e, _}}}, _}}:
+    case Own.lane{_, _, _, _, _, _, _, _, +dp, +wb} Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{e, _}}}, _}}:
       e
 
 def max.eq(o: Own, -y: Rt.Layout, -q: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: Spots(), -old: Spots(), live: Live(o, y, q, max, r, g, new, old)) -> {Hp.Eng.max(g) == max : Nat}:
   match o live:
     case Own.all{} Tuple{_, Tuple{_, e}}:
       e
-    case Own.lane{_, _, _, _, _, _, _, _} Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, e}}}}, _}}:
+    case Own.lane{_, _, _, _, _, _, _, _, +dp, +wb} Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, e}}}}, _}}:
       e
 
 def all.put(+m: Words(), +new: Spots(), +old: Spots(), +vs: Words(), +a: Nat, h: Sp.And(Sp.Le(4n, a), Sp.And(Hp.Spots.apart(new, a, Nv.Wds.length(vs)), Hp.Spots.apart(old, a, Nv.Wds.length(vs))))) -> Sp.And(Sp.Le(4n, a), Ah.Keeps(m, new, old, Nt.Mem.put(vs, m, a), new, old)):
@@ -508,7 +555,7 @@ def put(o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, 
   match o live:
     case Own.all{} +lv:
       all.put(m, new, old, vs, a, Hp.apart.hp(y, fine, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, lv), a, Nv.Wds.length(vs), past, Inl{room}))
-    case Own.lane{+p, +ks, +ens, _, _, _, +ts, _} Tuple{+f, Tuple{Tuple{Tuple{+ap, Tuple{+le, _}}, _}, Tuple{Tuple{+ap2, _}, _}}}:
+    case Own.lane{+p, +ks, +ens, _, _, _, +ts, _, +dp, +wb} Tuple{+f, Tuple{Tuple{Tuple{+ap, Tuple{+le, _}}, _}, Tuple{Tuple{+ap2, _}, _}}}:
       lane.both(m, new, old, ks, ts, vs, a, lane.put(y, p, ks, ens, ap, r, new, old, le, f, m, vs, a, past, room, lane.most(y, p, r, new, old, f)), lane.put(y, p, ts, ens, ap2, r, new, old, le, f, m, vs, a, past, room, lane.most(y, p, r, new, old, f)))
 
 # LEMMA: gc_heap.bend, store
@@ -533,7 +580,7 @@ def up(o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +
   match o live:
     case Own.all{} +lv:
       Hp.up(y, fine, q, max, r, g, new, old, lv, a, past, room)
-    case Own.lane{+p, +ks, +ens, +r0, _, _, _, _} Tuple{f, Tuple{x, z}}:
+    case Own.lane{+p, +ks, +ens, +r0, _, _, _, _, +dp, +wb} Tuple{f, Tuple{x, z}}:
       (Lh.fits.move(y, p, r, new, old, f, a, past, room), (fixed.at(y, p, ks, ens, r0, max, r, g, a, x), z))
 
 def up.cell(o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +live: Live(o, y, q, max, r, g, new, old), +n: Nat, +some: Sp.Le(1n, n), +a: Nat, +past: Sp.Le(Nat.add(n, Sp.Regs.hp(r)), a), +room: Sp.Le(a, Hp.Regs.most(y, r))) ->
@@ -541,7 +588,7 @@ def up.cell(o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: N
   match o live:
     case Own.all{} +lv:
       Hp.up.cell(y, fine, q, max, r, g, new, old, lv, n, some, a, past, room)
-    case Own.lane{+p, +ks, +ens, +r0, _, _, _, _} Tuple{f, Tuple{x, z}}:
+    case Own.lane{+p, +ks, +ens, +r0, _, _, _, _, +dp, +wb} Tuple{f, Tuple{x, z}}:
       (Lh.fits.cell(y, p, r, new, old, f, n, some, a, past, room), (fixed.at(y, p, ks, ens, r0, max, r, g, a, x), z))
 
 # Cells
@@ -564,8 +611,8 @@ def flagged(o: Own, -y: Rt.Layout, -q: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.En
   match o live h:
     case Own.all{} _ h0:
       Z.all.flagged(xs, m, new, old, ws, h0)
-    case Own.lane{_, +ks, _, _, _, _, _, _} Tuple{_, Tuple{Tuple{Tuple{Tuple{_, Tuple{_, Tuple{+c, _}}}, _}, _}, _}} h0:
-      Z.all.flagged(xs, m, new, Kp.app(old, ks), ws, Lh.all.gc(xs, m, new, old, ks, c, ws, h0))
+    case Own.lane{_, +ks, _, _, _, _, _, _, +dp, +wb} Tuple{_, Tuple{Tuple{Tuple{Tuple{_, Tuple{_, Tuple{+c, _}}}, _}, _}, _}} h0:
+      Z.all.flagged(xs, m, new, Kp.app(old, ks), ws, Lh.all.gc(xs, m, new, old, ks, c, ws, Mw.all.plain(xs, m, new, old, ks, dp, wb, ws, h0)))
 
 # a program alone has no register behind the first eight
 def all.state(+m: Words(), r: Sp.Regs, +g: Hp.Eng) -> {Hp.State.of(m, r, g) == state(Own.all{}, m, r, g) : Nt.State}:
@@ -584,19 +631,19 @@ def stays.of(-m: Words(), -new: Spots(), -old: Spots(), -ts: Spots(), -vs: Words
   (_, (_, (s, _))) = g
   s
 
-def lane.made(+y: Rt.Layout, +p: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +ts: Spots(), +pg: Nat, +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), x: Fixed(y, p, ks, ens, r0, max, r, g), z: Kept(y, p, ts, ens, pg, g), +t: Nt.Cell, +ws: Words(), +xs: Sp.Tree, s: Sh.Stays(ts, m, Nt.Mem.put(ws, m, Sp.Regs.hp(r))),
-  h: Lo.Cell.made(y, p, ks, us, m, r, g, new, old, t, ws, xs)) -> Cell.made(Own.lane{p, ks, ens, r0, m0, us, ts, pg}, y, q, max, m, r, g, new, old, t, ws, xs):
+def lane.made(+y: Rt.Layout, +p: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +ts: Spots(), +pg: Nat, +dp: Nat, +wb: Nt.Wd, +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), x: Fixed(y, p, ks, ens, r0, max, r, g), z: Kept(y, p, ts, ens, pg, g), +t: Nt.Cell, +ws: Words(), +xs: Sp.Tree, s: Sh.Stays(ts, m, Nt.Mem.put(ws, m, Sp.Regs.hp(r))),
+  h: Mw.Cell.made(y, p, ks, dp, wb, us, m, r, g, new, old, t, ws, xs)) -> Cell.made(Own.lane{p, ks, ens, r0, m0, us, ts, pg, dp, wb}, y, q, max, m, r, g, new, old, t, ws, xs):
   (e, (f, (k, v))) = h
   +n = Nat.add(Nv.Wds.length(ws), Sp.Regs.hp(r))
   (e, ((f, (fixed.at(y, p, ks, ens, r0, max, r, g, n, x), z)), ((k, s), v)))
 
-def lane.cell(+y: Rt.Layout, +p: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +ts: Spots(), +pg: Nat, +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +f: Lc.Fits(y, p, r, new, old), +x: Fixed(y, p, ks, ens, r0, max, r, g), +z: Kept(y, p, ts, ens, pg, g), +t: Nt.Cell, +ws: Words(), +xs: Sp.Tree,
-  h: Lo.Holds.all(xs, m, new, old, ks, ws), +shape: Hp.Cell.shape(t, ws), +room: Sp.Le(Nat.add(Nv.Wds.length(ws), Sp.Regs.hp(r)), Hp.Regs.most(y, r))) -> Cell.made(Own.lane{p, ks, ens, r0, m0, us, ts, pg}, y, q, max, m, r, g, new, old, t, ws, xs):
+def lane.cell(+y: Rt.Layout, +p: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +ts: Spots(), +pg: Nat, +dp: Nat, +wb: Nt.Wd, +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +f: Lc.Fits(y, p, r, new, old), +x: Fixed(y, p, ks, ens, r0, max, r, g), +z: Kept(y, p, ts, ens, pg, g), +t: Nt.Cell, +ws: Words(), +xs: Sp.Tree,
+  h: Mw.Holds.all(xs, m, new, old, ks, dp, wb, ws), +fr: Mw.Fresh(t, xs, dp), +shape: Hp.Cell.shape(t, ws), +room: Sp.Le(Nat.add(Nv.Wds.length(ws), Sp.Regs.hp(r)), Hp.Regs.most(y, r))) -> Cell.made(Own.lane{p, ks, ens, r0, m0, us, ts, pg, dp, wb}, y, q, max, m, r, g, new, old, t, ws, xs):
   ((+ap, (+le, +et)), _) = x
   ((+ap2, _), _) = z
   +hp = Sp.Regs.hp(r)
   +hm = {lane.most(y, p, r, new, old, f) : Sp.Le(hp, Hp.Regs.most(y, r))}
-  lane.made(y, p, ks, ens, r0, m0, us, ts, pg, q, max, m, r, g, new, old, x, z, t, ws, xs, stays.of(m, new, old, ts, ws, hp, lane.put(y, p, ts, ens, ap2, r, new, old, le, f, m, ws, hp, K.le.refl(hp), room, hm)), Lo.cell(y, p, ks, ens, ap, us, m, r, g, new, old, f, le, et, t, ws, xs, h, shape, room))
+  lane.made(y, p, ks, ens, r0, m0, us, ts, pg, dp, wb, q, max, m, r, g, new, old, x, z, t, ws, xs, stays.of(m, new, old, ts, ws, hp, lane.put(y, p, ts, ens, ap2, r, new, old, le, f, m, ws, hp, K.le.refl(hp), room, hm)), Mw.cell(y, p, ks, dp, wb, ens, ap, us, m, r, g, new, old, f, le, et, t, ws, xs, Mw.all.each(xs, m, new, old, ks, dp, wb, ws, h), fr, shape, room))
 
 # LEMMA: gc_new.bend, cell.test, for the words of a list
 def cell.test(+o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +live: Live(o, y, q, max, r, g, new, old),
@@ -606,21 +653,21 @@ def cell.test(+o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max
 
 # LEMMA: arr_hold.bend, cell
 def cell(o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +live: Live(o, y, q, max, r, g, new, old), +t: Nt.Cell, +ws: Words(), +xs: Sp.Tree,
-  h: Holds.all(o, xs, m, new, old, ws), +shape: Hp.Cell.shape(t, ws), +room: Sp.Le(Nat.add(Nv.Wds.length(ws), Sp.Regs.hp(r)), Hp.Regs.most(y, r))) -> Cell.made(o, y, q, max, m, r, g, new, old, t, ws, xs):
-  match o live h:
-    case Own.all{} +lv h0:
+  h: Holds.all(o, xs, m, new, old, ws), +fr: Fresh(o, t, xs), +shape: Hp.Cell.shape(t, ws), +room: Sp.Le(Nat.add(Nv.Wds.length(ws), Sp.Regs.hp(r)), Hp.Regs.most(y, r))) -> Cell.made(o, y, q, max, m, r, g, new, old, t, ws, xs):
+  match o live h fr:
+    case Own.all{} +lv h0 _:
       all.made(y, q, max, m, r, g, new, old, t, ws, xs, Ah.cell(y, fine, q, max, m, r, g, new, old, lv, t, ws, xs, all.all(xs, m, new, old, ws, h0), shape, room))
-    case Own.lane{+p, +ks, +ens, +r0, +m0, +us, +ts, +pg} Tuple{+f, Tuple{+x, +z}} h0:
-      lane.cell(y, p, ks, ens, r0, m0, us, ts, pg, q, max, m, r, g, new, old, f, x, z, t, ws, xs, all.lane(xs, p, ks, ens, r0, m0, us, ts, pg, m, new, old, ws, h0), shape, room)
+    case Own.lane{+p, +ks, +ens, +r0, +m0, +us, +ts, +pg, +dp, +wb} Tuple{+f, Tuple{+x, +z}} h0 f0:
+      lane.cell(y, p, ks, ens, r0, m0, us, ts, pg, dp, wb, q, max, m, r, g, new, old, f, x, z, t, ws, xs, all.mark(xs, p, ks, ens, r0, m0, us, ts, pg, dp, wb, m, new, old, ws, h0), fresh.lane(t, p, ks, ens, r0, m0, us, ts, pg, dp, wb, xs, f0), shape, room)
 
 def before.of(-y: Rt.Layout, -q: R.Places, -ks: Spots(), -ens: Nat, ap: Lh.Apart(y, q, ks, ens)) -> Rv.Before(y, q):
   (_, (b, _)) = ap
   b
 
-def lane.load(+y: Rt.Layout, +p: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +max: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +f: Lc.Fits(y, p, r, new, old), +x0: Fixed(y, p, ks, ens, r0, max, r, g), +hm: Sp.Le(Sp.Regs.hp(r), Hp.Regs.most(y, r)),
-  +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +w: Nt.Wd, h: Lo.Cell(t, d, xs, m, new, old, ks, w), +i: Nat, +x: Sp.Tree, +at: {Hp.Tree.at(xs, i) == Some{x} : Maybe<&2, Sp.Tree>}) -> Lo.Loaded(m, Hp.Eng.pages(g), new, old, ks, t, w, i, x):
+def lane.load(+y: Rt.Layout, +p: R.Places, +ks: Spots(), +dp: Nat, +wb: Nt.Wd, +ens: Nat, +r0: Sp.Regs, +max: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +f: Lc.Fits(y, p, r, new, old), +x0: Fixed(y, p, ks, ens, r0, max, r, g), +hm: Sp.Le(Sp.Regs.hp(r), Hp.Regs.most(y, r)),
+  +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +w: Nt.Wd, h: Mw.Cell(t, d, xs, m, new, old, ks, dp, wb, w), +i: Nat, +x: Sp.Tree, +at: {Hp.Tree.at(xs, i) == Some{x} : Maybe<&2, Sp.Tree>}) -> Mw.Loaded(m, Hp.Eng.pages(g), new, old, ks, dp, wb, t, w, i, x):
   ((+ap, (+le, +et)), ((+un, _), _)) = x0
-  Lo.load(y, p, ks, m, r, Hp.Eng.pages(g), new, old, f, before.of(y, p, ks, ens, ap), et, un, L.fst(Sp.Le(4n, Top(g)), Sp.Le(Hp.Regs.most(y, r), Top(g)), lane.top(y, p, r, new, old, ks, ens, ap, le, Top(g), et, f, hm)), t, d, xs, w, h, i, x, at)
+  Mw.load(y, p, ks, dp, wb, m, r, Hp.Eng.pages(g), new, old, f, before.of(y, p, ks, ens, ap), et, un, L.fst(Sp.Le(4n, Top(g)), Sp.Le(Hp.Regs.most(y, r), Top(g)), lane.top(y, p, r, new, old, ks, ens, ap, le, Top(g), et, f, hm)), t, d, xs, w, h, i, x, at)
 
 # LEMMA: arr_hold.bend, load
 def load(o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +live: Live(o, y, q, max, r, g, new, old),
@@ -629,8 +676,8 @@ def load(o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat,
   match o live h:
     case Own.all{} +lv h0:
       Ah.load(y, fine, q, max, m, r, g, new, old, lv, t, d, xs, w, h0, i, x, at)
-    case Own.lane{+p, +ks, +ens, +r0, +m0, +us, +ts, +pg} Tuple{+f, Tuple{+x0, _}} h0:
-      lane.load(y, p, ks, ens, r0, max, m, r, g, new, old, f, x0, lane.most(y, p, r, new, old, f), t, d, xs, w, h0, i, x, at)
+    case Own.lane{+p, +ks, +ens, +r0, +m0, +us, +ts, +pg, +dp, +wb} Tuple{+f, Tuple{+x0, _}} h0:
+      lane.load(y, p, ks, dp, wb, ens, r0, max, m, r, g, new, old, f, x0, lane.most(y, p, r, new, old, f), t, d, xs, w, h0, i, x, at)
 
 def list.all(+xs: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), +a: Nat, h: Holds.list(Own.all{}, xs, m, new, old, a)) -> Ah.Holds.list(xs, m, new, old, a):
   Ah.holds.words(xs, m, new, old, a, all.all(xs, m, new, old, Hp.Mem.words(Sp.Tree.count(xs), m, a), words.hold(Own.all{}, xs, m, new, old, a, h)))
@@ -649,24 +696,31 @@ def lane.up.raw(+p: R.Places, +r: Sp.Regs, +m: Words(), +new: Spots(), +old: Spo
   Lh.word.out(t, d, ys, m, Hp.New.add(sm, Sp.Spot{a, n}, new), Hp.Old.add(sm, Sp.Spot{a, n}, old), ks, a, ub,
     ((%e : {Nt.Op.size.of(t, Nt.Mem.get(m, a)) == Some{Nt.Wd.num{_}} : Maybe<&2, Nt.Wd>}; size), (one, Lh.cell.where(sm, t, ys, m, new, old, ks, a, Lm.Old(p), from, to, one, alt, Lh.sees.words(ys, m, new, old, ks, a, (%e : Lc.Sees.all(ys, m, new, old, ks, Hp.Mem.words(_, m, a)); h))))))
 
-def lane.up(+p: R.Places, +r: Sp.Regs, +m: Words(), +new: Spots(), +old: Spots(), +ks: Spots(), +t: Nt.Cell, +d: Bool, +ub: Bool, +xs: Sp.Tree, +size: {Nt.Op.size.of(t, Nt.Mem.get(m, Sp.Regs.hp(r))) == Some{Nt.Wd.num{Sp.Tree.count(xs)}} : Maybe<&2, Nt.Wd>}, +some: Sp.Le(1n, Sp.Tree.count(xs)),
-  wh: Hp.Ex(Nt.Wd, from => Hp.Ex(Nt.Wd, to => Sp.Alt({Lh.Small(p, r) == True{} : Bool}, Sp.And({new == Nil{} : Spots()}, Sp.Regs.aged(from, to, old, Lm.Old(p), Sp.Regs.hp(r)))))), h: Lo.Holds.each(xs, m, new, old, ks, Hp.Mem.words(Sp.Tree.count(xs), m, Sp.Regs.hp(r)))) ->
-  Lo.Holds(Sp.Tree.cell{t, d, xs}, m, Hp.New.add(Lh.Small(p, r), Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, new), Hp.Old.add(Lh.Small(p, r), Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, old), ks, Nt.Wd.ptr{t, d, Sp.Regs.hp(r), ub}):
+# with the mark
+def lane.up.mark(+p: R.Places, +r: Sp.Regs, +m: Words(), +new: Spots(), +old: Spots(), +ks: Spots(), +dp: Nat, +wb: Nt.Wd, +t: Nt.Cell, +d: Bool, +ub: Bool, +ys: Sp.Tree, +k: Nat, +c: {Sp.Tree.count(ys) == k : Nat}, +size: {Nt.Op.size.of(t, Nt.Mem.get(m, Sp.Regs.hp(r))) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}, +some: Sp.Le(1n, k),
+  wh: Hp.Ex(Nt.Wd, from => Hp.Ex(Nt.Wd, to => Sp.Alt({Lh.Small(p, r) == True{} : Bool}, Sp.And({new == Nil{} : Spots()}, Sp.Regs.aged(from, to, old, Lm.Old(p), Sp.Regs.hp(r)))))), +h: Mw.Sees.all(ys, m, new, old, ks, dp, wb, Hp.Mem.words(k, m, Sp.Regs.hp(r))), fr: Mw.Fresh(t, ys, dp)) ->
+  Mw.Sees(Sp.Tree.cell{t, d, ys}, m, Hp.New.add(Lh.Small(p, r), Sp.Spot{Sp.Regs.hp(r), k}, new), Hp.Old.add(Lh.Small(p, r), Sp.Spot{Sp.Regs.hp(r), k}, old), ks, dp, wb, Nt.Wd.ptr{t, d, Sp.Regs.hp(r), ub}):
+  (lane.up.raw(p, r, m, new, old, ks, t, d, ub, ys, k, c, size, some, wh, Mw.all.plain(ys, m, new, old, ks, dp, wb, Hp.Mem.words(k, m, Sp.Regs.hp(r)), h)),
+    Mw.cell.mark(t, d, ys, dp, wb, m, Sp.Regs.hp(r), ub, fr, (%Equal.sym(Nat, Sp.Tree.count(ys), k, c) : Mk.All(ys, dp, wb, m, Hp.Mem.words(_, m, Sp.Regs.hp(r))); Mw.all.marks(ys, m, new, old, ks, dp, wb, Hp.Mem.words(k, m, Sp.Regs.hp(r)), h))))
+
+def lane.up(+p: R.Places, +r: Sp.Regs, +m: Words(), +new: Spots(), +old: Spots(), +ks: Spots(), +dp: Nat, +wb: Nt.Wd, +t: Nt.Cell, +d: Bool, +ub: Bool, +xs: Sp.Tree, +size: {Nt.Op.size.of(t, Nt.Mem.get(m, Sp.Regs.hp(r))) == Some{Nt.Wd.num{Sp.Tree.count(xs)}} : Maybe<&2, Nt.Wd>}, +some: Sp.Le(1n, Sp.Tree.count(xs)),
+  wh: Hp.Ex(Nt.Wd, from => Hp.Ex(Nt.Wd, to => Sp.Alt({Lh.Small(p, r) == True{} : Bool}, Sp.And({new == Nil{} : Spots()}, Sp.Regs.aged(from, to, old, Lm.Old(p), Sp.Regs.hp(r)))))), h: Mw.Holds.each(xs, m, new, old, ks, dp, wb, Hp.Mem.words(Sp.Tree.count(xs), m, Sp.Regs.hp(r))), +fr: Mw.Fresh(t, xs, dp)) ->
+  Mw.Holds(Sp.Tree.cell{t, d, xs}, m, Hp.New.add(Lh.Small(p, r), Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, new), Hp.Old.add(Lh.Small(p, r), Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, old), ks, dp, wb, Nt.Wd.ptr{t, d, Sp.Regs.hp(r), ub}):
   match h:
     case Inl{q}:
-      Inl{lane.up.raw(p, r, m, new, old, ks, t, d, ub, xs, Sp.Tree.count(xs), {==}, size, some, wh, q)}
+      Inl{lane.up.mark(p, r, m, new, old, ks, dp, wb, t, d, ub, xs, Sp.Tree.count(xs), {==}, size, some, wh, q, fr)}
     case Inr{Tuple{+ds, Tuple{dir, Tuple{+ys, Tuple{+rep, q}}}}}:
-      Inr{(ds, (dir, (Sp.Tree.cell{t, d, ys}, (Ah.rep.cell(ds, t, d, xs, ys, rep), lane.up.raw(p, r, m, new, old, ks, t, d, ub, ys, Sp.Tree.count(xs), Ah.less.count(xs, ys, Ah.rep.less(ds, xs, ys, rep)), size, some, wh, q)))))}
+      Inr{(ds, (dir, (Sp.Tree.cell{t, d, ys}, (Ah.rep.cell(ds, t, d, xs, ys, rep), lane.up.mark(p, r, m, new, old, ks, dp, wb, t, d, ub, ys, Sp.Tree.count(xs), Ah.less.count(xs, ys, Ah.rep.less(ds, xs, ys, rep)), size, some, wh, q, Mw.fresh.rep(ds, t, xs, ys, dp, rep, fr))))))}
 
 # LEMMA: arr_hold.bend, up.holds: the words at hp are a cell
 def up.holds(o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +live: Live(o, y, q, max, r, g, new, old), +t: Nt.Cell, +d: Bool, +ub: Bool, +xs: Sp.Tree,
-  h: Holds.list(o, xs, m, new, old, Sp.Regs.hp(r)), +size: {Nt.Op.size.of(t, Nt.Mem.get(m, Sp.Regs.hp(r))) == Some{Nt.Wd.num{Sp.Tree.count(xs)}} : Maybe<&2, Nt.Wd>}, +some: Sp.Le(1n, Sp.Tree.count(xs))) ->
+  h: Holds.list(o, xs, m, new, old, Sp.Regs.hp(r)), +size: {Nt.Op.size.of(t, Nt.Mem.get(m, Sp.Regs.hp(r))) == Some{Nt.Wd.num{Sp.Tree.count(xs)}} : Maybe<&2, Nt.Wd>}, +some: Sp.Le(1n, Sp.Tree.count(xs)), +fr: Fresh(o, t, xs)) ->
   Holds(o, Sp.Tree.cell{t, d, xs}, m, Hp.New.add(small(o, y, r), Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, new), Hp.Old.add(small(o, y, r), Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, old), Nt.Wd.ptr{t, d, Sp.Regs.hp(r), ub}):
-  match o live h:
-    case Own.all{} +lv h0:
-      Ah.up.holds(y, fine, q, max, m, r, g, new, old, lv, t, d, ub, xs, list.all(xs, m, new, old, Sp.Regs.hp(r), h0), size, some)
-    case Own.lane{+p, +ks, +ens, +r0, +m0, +us, +ts, +pg} Tuple{+f, _} h0:
-      lane.up(p, r, m, new, old, ks, t, d, ub, xs, size, some, Lh.room.of(y, p, r, new, old, f), Lo.all.each(xs, m, new, old, ks, Hp.Mem.words(Sp.Tree.count(xs), m, Sp.Regs.hp(r)), all.lane(xs, p, ks, ens, r0, m0, us, ts, pg, m, new, old, Hp.Mem.words(Sp.Tree.count(xs), m, Sp.Regs.hp(r)), words.hold(Own.lane{p, ks, ens, r0, m0, us, ts, pg}, xs, m, new, old, Sp.Regs.hp(r), h0))))
+  match o live h size some fr:
+    case Own.all{} +lv h0 +z0 +s0 _:
+      Ah.up.holds(y, fine, q, max, m, r, g, new, old, lv, t, d, ub, xs, list.all(xs, m, new, old, Sp.Regs.hp(r), h0), z0, s0)
+    case Own.lane{+p, +ks, +ens, +r0, +m0, +us, +ts, +pg, +dp, +wb} Tuple{+f, _} h0 +z0 +s0 f0:
+      lane.up(p, r, m, new, old, ks, dp, wb, t, d, ub, xs, z0, s0, Lh.room.of(y, p, r, new, old, f), Mw.all.each(xs, m, new, old, ks, dp, wb, Hp.Mem.words(Sp.Tree.count(xs), m, Sp.Regs.hp(r)), all.mark(xs, p, ks, ens, r0, m0, us, ts, pg, dp, wb, m, new, old, Hp.Mem.words(Sp.Tree.count(xs), m, Sp.Regs.hp(r)), words.hold(Own.lane{p, ks, ens, r0, m0, us, ts, pg, dp, wb}, xs, m, new, old, Sp.Regs.hp(r), h0))), fresh.lane(t, p, ks, ens, r0, m0, us, ts, pg, dp, wb, xs, f0))
 
 def pages(+g: Hp.Eng) -> {Top(g) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}:
   {==}
@@ -674,12 +728,12 @@ def pages(+g: Hp.Eng) -> {Top(g) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : 
 # The words of a cell
 # -------------------
 
-def Sees.list(o: Own, zs: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), +a: Nat) -> Data:
+def Sees.list(o: Own, +zs: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), +a: Nat) -> Data:
   match o:
     case Own.all{}:
       Sp.Holds.list(zs, m, new, old, a)
-    case Own.lane{_, +ks, _, _, _, _, _, _}:
-      Sh.Sees.list(zs, m, new, old, ks, a)
+    case Own.lane{_, +ks, _, _, _, _, _, _, +dp, +wb}:
+      Sp.And(Sh.Sees.list(zs, m, new, old, ks, a), Mk.At(zs, dp, wb, m, Sp.At.list{a}))
 
 # the words from a on hold the trees ys, and end in the first top words
 def Row(+o: Own, +m: Words(), +top: Nat, +t: Nt.Cell, +ys: Sp.Tree, +a: Nat) -> Data:
@@ -745,23 +799,23 @@ def lane.old(+y: Rt.Layout, +q: R.Places, r: Sp.Regs, +new: Spots(), +old: Spots
       past.four(Lm.Start(q), Lm.Old(q), a, lo, K.le.trans(Lm.Start(q), Nat.add(Rt.Layout.spare(y), Lm.Lim(q)), Lm.Old(q), sl, be),
         L.fst(Sp.Le(Lm.Old(q), a), Sp.Le(Nat.add(k, a), hp), Wr.aged.has(old, Lm.Old(q), hp, Sp.Wd.place(from), a, k, some, Wr.old.aged(from, to, old, Lm.Old(q), hp, fo), has)))
 
-def lane.row(+y: Rt.Layout, +p: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +ts: Spots(), +pg: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +f: Lc.Fits(y, p, r, new, old), +lo: Sp.Le(4n, Lm.Start(p)), +be: Rv.Before(y, p), +et: Sp.Le(Sp.Regs.end(r), Top(g)), +un: Lh.Under(ks, Top(g)), +hi: Sh.High(ks), +m: Words(), +k: List<&2, Word(8n)>, +n: Nat, +ys: Sp.Tree, +a: Nat,
-  +z: {Nt.Op.size.of(Nt.Cell.ctor{k, n}, Nt.Mem.get(m, a)) == Some{Nt.Wd.num{Sp.Tree.count(ys)}} : Maybe<&2, Nt.Wd>}, +so: Sp.Le(1n, Sp.Tree.count(ys)), w: Sh.Where(Nt.Cell.ctor{k, n}, ys, m, new, old, ks, a)) -> Row(Own.lane{p, ks, ens, r0, m0, us, ts, pg}, m, Top(g), Nt.Cell.ctor{k, n}, ys, a):
+def lane.row(+y: Rt.Layout, +p: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +ts: Spots(), +pg: Nat, +dp: Nat, +wb: Nt.Wd, +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +f: Lc.Fits(y, p, r, new, old), +lo: Sp.Le(4n, Lm.Start(p)), +be: Rv.Before(y, p), +et: Sp.Le(Sp.Regs.end(r), Top(g)), +un: Lh.Under(ks, Top(g)), +hi: Sh.High(ks), +m: Words(), +k: List<&2, Word(8n)>, +n: Nat, +ys: Sp.Tree, +a: Nat,
+  +z: {Nt.Op.size.of(Nt.Cell.ctor{k, n}, Nt.Mem.get(m, a)) == Some{Nt.Wd.num{Sp.Tree.count(ys)}} : Maybe<&2, Nt.Wd>}, +so: Sp.Le(1n, Sp.Tree.count(ys)), w: Sh.Where(Nt.Cell.ctor{k, n}, ys, m, new, old, ks, a), mk: Mk.At(ys, dp, wb, m, Sp.At.list{a})) -> Row(Own.lane{p, ks, ens, r0, m0, us, ts, pg, dp, wb}, m, Top(g), Nt.Cell.ctor{k, n}, ys, a):
   match w:
     case Inl{Tuple{+has, l}}:
-      (z, (so, ((lane.new(y, p, r, new, old, lo, f, a, Sp.Tree.count(ys), has), K.le.trans(Nat.add(Sp.Tree.count(ys), a), Sp.Regs.end(r), Top(g), Lh.new.end(y, p, r, new, old, be, f, a, Sp.Tree.count(ys), has), et)), (new, (old, l)))))
+      (z, (so, ((lane.new(y, p, r, new, old, lo, f, a, Sp.Tree.count(ys), has), K.le.trans(Nat.add(Sp.Tree.count(ys), a), Sp.Regs.end(r), Top(g), Lh.new.end(y, p, r, new, old, be, f, a, Sp.Tree.count(ys), has), et)), (new, (old, (l, mk))))))
     case Inr{Inl{Tuple{+has, l}}}:
-      (z, (so, ((lane.old(y, p, r, new, old, lo, be, f, a, Sp.Tree.count(ys), so, has), K.le.trans(Nat.add(Sp.Tree.count(ys), a), Sp.Regs.end(r), Top(g), Lh.old.end(y, p, r, new, old, f, a, Sp.Tree.count(ys), so, has), et)), (Nil{}, (Sp.Spots.gen(old, a), l)))))
+      (z, (so, ((lane.old(y, p, r, new, old, lo, be, f, a, Sp.Tree.count(ys), so, has), K.le.trans(Nat.add(Sp.Tree.count(ys), a), Sp.Regs.end(r), Top(g), Lh.old.end(y, p, r, new, old, f, a, Sp.Tree.count(ys), so, has), et)), (Nil{}, (Sp.Spots.gen(old, a), (l, mk))))))
     case Inr{Inr{Inl{Tuple{+has, Tuple{_, l}}}}}:
-      (z, (so, ((K.le.trans(2n, 4n, a, {==}, high.has(ks, a, Sp.Tree.count(ys), hi, has)), Lh.under.has(ks, Top(g), a, Sp.Tree.count(ys), un, has)), (Nil{}, (Nil{}, l)))))
+      (z, (so, ((K.le.trans(2n, 4n, a, {==}, high.has(ks, a, Sp.Tree.count(ys), hi, has)), Lh.under.has(ks, Top(g), a, Sp.Tree.count(ys), un, has)), (Nil{}, (Nil{}, (l, mk))))))
     case Inr{Inr{Inr{Tuple{e, _}}}}:
-      frame.not(Row(Own.lane{p, ks, ens, r0, m0, us, ts, pg}, m, Top(g), Nt.Cell.ctor{k, n}, ys, a), k, n, e)
+      frame.not(Row(Own.lane{p, ks, ens, r0, m0, us, ts, pg, dp, wb}, m, Top(g), Nt.Cell.ctor{k, n}, ys, a), k, n, e)
 
-def lane.row.of(+y: Rt.Layout, +p: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +ts: Spots(), +pg: Nat, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +f: Lc.Fits(y, p, r, new, old), x: Fixed(y, p, ks, ens, r0, max, r, g), +m: Words(), +k: List<&2, Word(8n)>, +n: Nat, +ys: Sp.Tree, +a: Nat,
-  c: Sh.Cell.in(Nt.Cell.ctor{k, n}, ys, m, new, old, ks, a)) -> Row(Own.lane{p, ks, ens, r0, m0, us, ts, pg}, m, Top(g), Nt.Cell.ctor{k, n}, ys, a):
+def lane.row.of(+y: Rt.Layout, +p: R.Places, +ks: Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +ts: Spots(), +pg: Nat, +dp: Nat, +wb: Nt.Wd, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +f: Lc.Fits(y, p, r, new, old), x: Fixed(y, p, ks, ens, r0, max, r, g), +m: Words(), +k: List<&2, Word(8n)>, +n: Nat, +ys: Sp.Tree, +a: Nat,
+  c: Sh.Cell.in(Nt.Cell.ctor{k, n}, ys, m, new, old, ks, a), mk: Mk.At(ys, dp, wb, m, Sp.At.list{a})) -> Row(Own.lane{p, ks, ens, r0, m0, us, ts, pg, dp, wb}, m, Top(g), Nt.Cell.ctor{k, n}, ys, a):
   ((+ap, (_, et)), ((un, hi), _)) = x
   (z, (so, w)) = c
-  lane.row(y, p, ks, ens, r0, m0, us, ts, pg, r, g, new, old, f, L.fst(Sp.Le(4n, Lm.Start(p)), Sp.And(Rv.Before(y, p), Sp.And(Sh.Cells(ks), Sm.Spots.far(ks, Lm.Start(p), Nat.add(Rt.Layout.spare(y), Lm.Lim(p)), Lm.Old(p), ens))), ap), before.of(y, p, ks, ens, ap), et, un, hi, m, k, n, ys, a, z, so, w)
+  lane.row(y, p, ks, ens, r0, m0, us, ts, pg, dp, wb, r, g, new, old, f, L.fst(Sp.Le(4n, Lm.Start(p)), Sp.And(Rv.Before(y, p), Sp.And(Sh.Cells(ks), Sm.Spots.far(ks, Lm.Start(p), Nat.add(Rt.Layout.spare(y), Lm.Lim(p)), Lm.Old(p), ens))), ap), before.of(y, p, ks, ens, ap), et, un, hi, m, k, n, ys, a, z, so, w, mk)
 
 # LEMMA: the words of a cell of a constructor, which a pointer sees
 def row(o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +live: Live(o, y, q, max, r, g, new, old), +m: Words(), +t: Nt.Cell, +d: Bool, +k: List<&2, Word(8n)>, +n: Nat, +e: Bool, +ys: Sp.Tree, +a: Nat, +u: Bool,
@@ -769,16 +823,16 @@ def row(o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, 
   match o live h:
     case Own.all{} +lv Tuple{e1, Tuple{e2, c}}:
       (e1, (e2, all.row(y, fine, q, max, r, g, new, old, lv, m, k, n, ys, a, c)))
-    case Own.lane{+p, +ks, +ens, +r0, +m0, +us, +ts, +pg} Tuple{+f, Tuple{+x, _}} Tuple{e1, Tuple{e2, c}}:
-      (e1, (e2, lane.row.of(y, p, ks, ens, r0, m0, us, ts, pg, max, r, g, new, old, f, x, m, k, n, ys, a, c)))
+    case Own.lane{+p, +ks, +ens, +r0, +m0, +us, +ts, +pg, +dp, +wb} Tuple{+f, Tuple{+x, _}} Tuple{Tuple{e1, Tuple{e2, c}}, Tuple{_, mk}}:
+      (e1, (e2, lane.row.of(y, p, ks, ens, r0, m0, us, ts, pg, dp, wb, max, r, g, new, old, f, x, m, k, n, ys, a, c, mk)))
 
 # a list of trees in memory, one by one, and no word holds a list
 def list.con(o: Own, +x: Sp.Tree, +rest: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), +a: Nat, h: Sees.list(o, Sp.Tree.con{x, rest}, m, new, old, a)) -> Sp.And(Sees(o, x, m, new, old, Nt.Mem.get(m, a)), Sees.list(o, rest, m, new, old, 1n+a)):
   match o h:
     case Own.all{} h0:
       h0
-    case Own.lane{_, _, _, _, _, _, _, _} h0:
-      h0
+    case Own.lane{_, _, _, _, _, _, _, _, +dp, +wb} Tuple{Tuple{a1, a2}, Tuple{b1, b2}}:
+      ((a1, b1), (a2, b2))
 
 def Lists(z: Sp.Tree) -> Bool:
   match z:
@@ -795,10 +849,10 @@ def list.not(o: Own, -X: Data, z: Sp.Tree, +m: Words(), +new: Spots(), +old: Spo
     case Own.all{} Sp.Tree.con{_, _} _ h0: Empty.absurd(X, h0)
     case Own.all{} Sp.Tree.leaf{_} e0 _: K.ff(X, e0)
     case Own.all{} Sp.Tree.cell{_, _, _} e0 _: K.ff(X, e0)
-    case Own.lane{_, _, _, _, _, _, _, _} Sp.Tree.nil{} _ h0: Empty.absurd(X, h0)
-    case Own.lane{_, _, _, _, _, _, _, _} Sp.Tree.con{_, _} _ h0: Empty.absurd(X, h0)
-    case Own.lane{_, _, _, _, _, _, _, _} Sp.Tree.leaf{_} e0 _: K.ff(X, e0)
-    case Own.lane{_, _, _, _, _, _, _, _} Sp.Tree.cell{_, _, _} e0 _: K.ff(X, e0)
+    case Own.lane{_, _, _, _, _, _, _, _, +dp, +wb} Sp.Tree.nil{} _ Tuple{h0, _}: Empty.absurd(X, h0)
+    case Own.lane{_, _, _, _, _, _, _, _, +dp, +wb} Sp.Tree.con{_, _} _ Tuple{h0, _}: Empty.absurd(X, h0)
+    case Own.lane{_, _, _, _, _, _, _, _, +dp, +wb} Sp.Tree.leaf{_} e0 _: K.ff(X, e0)
+    case Own.lane{_, _, _, _, _, _, _, _, +dp, +wb} Sp.Tree.cell{_, _, _} e0 _: K.ff(X, e0)
 
 def word.not(o: Own, -X: Data, z: Sp.Tree, +m: Words(), +new: Spots(), +old: Spots(), +a: Nat, e: {Lists(z) == False{} : Bool}, h: Sees.list(o, z, m, new, old, a)) -> X:
   match o z e h:
@@ -806,10 +860,10 @@ def word.not(o: Own, -X: Data, z: Sp.Tree, +m: Words(), +new: Spots(), +old: Spo
     case Own.all{} Sp.Tree.con{_, _} e0 _: K.ff(X, Equal.sym(Bool, True{}, False{}, e0))
     case Own.all{} Sp.Tree.leaf{_} _ h0: Empty.absurd(X, h0)
     case Own.all{} Sp.Tree.cell{_, _, _} _ h0: Empty.absurd(X, h0)
-    case Own.lane{_, _, _, _, _, _, _, _} Sp.Tree.nil{} e0 _: K.ff(X, Equal.sym(Bool, True{}, False{}, e0))
-    case Own.lane{_, _, _, _, _, _, _, _} Sp.Tree.con{_, _} e0 _: K.ff(X, Equal.sym(Bool, True{}, False{}, e0))
-    case Own.lane{_, _, _, _, _, _, _, _} Sp.Tree.leaf{_} _ h0: Empty.absurd(X, h0)
-    case Own.lane{_, _, _, _, _, _, _, _} Sp.Tree.cell{_, _, _} _ h0: Empty.absurd(X, h0)
+    case Own.lane{_, _, _, _, _, _, _, _, +dp, +wb} Sp.Tree.nil{} e0 _: K.ff(X, Equal.sym(Bool, True{}, False{}, e0))
+    case Own.lane{_, _, _, _, _, _, _, _, +dp, +wb} Sp.Tree.con{_, _} e0 _: K.ff(X, Equal.sym(Bool, True{}, False{}, e0))
+    case Own.lane{_, _, _, _, _, _, _, _, +dp, +wb} Sp.Tree.leaf{_} _ Tuple{h0, _}: Empty.absurd(X, h0)
+    case Own.lane{_, _, _, _, _, _, _, _, +dp, +wb} Sp.Tree.cell{_, _, _} _ Tuple{h0, _}: Empty.absurd(X, h0)
 
 def high.one(ps: Spots(), h: Sh.High(ps)) -> Hp.Spots.apart(ps, 1n, 1n):
   match ps h:
@@ -832,7 +886,7 @@ def flat.keeps(o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max
   match o live:
     case Own.all{} _:
       (k, w)
-    case Own.lane{_, +ks, _, _, _, _, +ts, _} Tuple{_, Tuple{Tuple{_, Tuple{Tuple{_, hi}, _}}, Tuple{Tuple{_, hi2}, _}}}:
+    case Own.lane{_, +ks, _, _, _, _, +ts, _, +dp, +wb} Tuple{_, Tuple{Tuple{_, Tuple{Tuple{_, hi}, _}}, Tuple{Tuple{_, hi2}, _}}}:
       ((k, (only.stays(ks, m, n, hi, s), w)), only.stays(ts, m, n, hi2, s))
 
 # What an engine says
@@ -874,7 +928,7 @@ def one(o: Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, 
   match o live:
     case Own.all{} +lv:
       Al.below(y, Top(g), r, new, old, Inl{((Al.grow.of(y, fine), Ce.ended(y, q, max, r, g, new, old, lv)), Wr.live.fit(y, q, max, r, g, new, old, lv))}, 1n, 1n, K.le.trans(2n, 4n, Rt.Layout.start(y), {==}, Ce.start.four(y, fine)))
-    case Own.lane{+p, +ks, +ens, _, _, _, _, _} Tuple{+f, Tuple{Tuple{Tuple{+ap, _}, _}, _}}:
+    case Own.lane{+p, +ks, +ens, _, _, _, _, _, +dp, +wb} Tuple{+f, Tuple{Tuple{Tuple{+ap, _}, _}, _}}:
       lane.one(y, p, r, new, old, L.fst(Sp.Le(4n, Lm.Start(p)), Sp.And(Rv.Before(y, p), Sp.And(Sh.Cells(ks), Sm.Spots.far(ks, Lm.Start(p), Nat.add(Rt.Layout.spare(y), Lm.Lim(p)), Lm.Old(p), ens))), ap), before.of(y, p, ks, ens, ap), f)
 
 # fewer lists of cells
@@ -882,14 +936,14 @@ def narrow(o: Own, +m: Words(), +new: Spots(), +old: Spots(), +n: Words(), +new2
   match o h:
     case Own.all{} Tuple{Tuple{sn, Tuple{so, Tuple{_, Tuple{_, sb}}}}, g}:
       ((sn, (so, (Kp.more.refl(new), (Kp.more.refl(old), sb)))), g)
-    case Own.lane{_, _, _, _, _, _, _, _} Tuple{Tuple{Tuple{sn, Tuple{so, Tuple{_, Tuple{_, sb}}}}, g}, h1}:
+    case Own.lane{_, _, _, _, _, _, _, _, +dp, +wb} Tuple{Tuple{Tuple{sn, Tuple{so, Tuple{_, Tuple{_, sb}}}}, g}, h1}:
       (((sn, (so, (Kp.more.refl(new), (Kp.more.refl(old), sb)))), g), h1)
 
 def wide(o: Own, +m: Words(), +new: Spots(), +old: Spots(), +n: Words(), +new2: Spots(), +old2: Spots(), h: Keeps(o, m, new, old, n, new2, old2)) -> Keeps(o, n, new, old, n, new2, old2):
   match o h:
     case Own.all{} Tuple{Tuple{_, Tuple{_, Tuple{mn, Tuple{mo, _}}}}, _}:
       ((Kp.same.refl(new, n), (Kp.same.refl(old, n), (mn, (mo, {==})))), Ah.grows.refl(n))
-    case Own.lane{_, +ks, _, _, _, _, +ts, _} Tuple{Tuple{Tuple{_, Tuple{_, Tuple{mn, Tuple{mo, _}}}}, _}, _}:
+    case Own.lane{_, +ks, _, _, _, _, +ts, _, +dp, +wb} Tuple{Tuple{Tuple{_, Tuple{_, Tuple{mn, Tuple{mo, _}}}}, _}, _}:
       (((Kp.same.refl(new, n), (Kp.same.refl(old, n), (mn, (mo, {==})))), ((Kp.same.refl(ks, n), {==}), Ah.grows.refl(n))), (Kp.same.refl(ts, n), {==}))
 
 def leaf.holds(+o: Own, +v: Nt.Wd, +m: Words(), +new: Spots(), +old: Spots(), +p: {Sp.Wd.is_plain(v) == True{} : Bool}) -> Holds(o, Sp.Tree.leaf{v}, m, new, old, v):

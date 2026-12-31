@@ -19,6 +19,7 @@ import ../impl.bend as Lk
 import ./rel.bend as Re
 import ./tests.bend as Te
 import ./ops_tag.bend as Ot
+import ./head.bend as Hd
 import ./cells.bend as Ce
 import ./slide_word.bend as Sw
 
@@ -33,14 +34,16 @@ def known(+xh: U32, +yh: U32, +m: Nat, +k: U32, +d: Bool, +u: Bool, +hk25: {N.fi
   %Equal.sym(U32, U32.and(Wo.High(k, Cd.Ptr.flags(d, u, m)), 15), U32.from_nat(m), Ot.high.and15(k, d, u, m, hk25, hlt)) : {Me.Pick(_, _, O.Right(xh, 13n)) == U32.from_nat(m) : U32}
   Ot.pick.nz(m, O.Right(xh, 13n), hgt, hlt)
 
-def of.header(+n: Re.Nums, +xl: U32, +xh: U32, +yh: U32, +m: Nat, +f: Nt.Fn, +k: U32, +d: Bool, +u: Bool, hx: Re.Whole(n, Nt.Wd.hdr{m, f}, xl, xh), +hk25: {N.fits(Nms.n25(), U32.to_nat(k)) == True{} : Bool}, +eyh: {yh == Wo.High(k, Cd.Ptr.flags(d, u, 0n)) : U32}) -> SizeOf(yh, xh, m):
-  (ok, both) = hx
-  (_, hm) = ok
-  (_, exh) = both
-  %Equal.sym(U32, yh, Wo.High(k, Cd.Ptr.flags(d, u, 0n)), eyh) : SizeOf(_, xh, m)
-  %Equal.sym(U32, U32.and(Wo.High(k, Cd.Ptr.flags(d, u, 0n)), 15), 0, Ot.high.and15(k, d, u, 0n, hk25, {==})) : {Me.Pick(_, _, O.Right(xh, 13n)) == U32.from_nat(m) : U32}
-  %Equal.sym(U32, xh, Wo.High.hdr(m), Equal.trans(U32, xh, Re.Number(n, Cd.Word32.k{Wo.High.hdr(m)}), Wo.High.hdr(m), exh, Te.num.k(n, Wo.High.hdr(m)))) : {Me.Pick(0, 0, O.Right(_, 13n)) == U32.from_nat(m) : U32}
-  Ot.hdr.shr13(m, hm)
+def of.shape(+xh: U32, +yh: U32, +m: Nat, +k: U32, +d: Bool, +u: Bool, h: Hd.Shape(m, xh), +hk25: {N.fits(Nms.n25(), U32.to_nat(k)) == True{} : Bool}, +eyh: {yh == Wo.High(k, Cd.Ptr.flags(d, u, 0n)) : U32}) -> SizeOf(yh, xh, m):
+  match h:
+    case Tuple{+g, Tuple{+hm, Tuple{+sh, _}}}:
+      %Equal.sym(U32, yh, Wo.High(k, Cd.Ptr.flags(d, u, 0n)), eyh) : SizeOf(_, xh, m)
+      %Equal.sym(U32, U32.and(Wo.High(k, Cd.Ptr.flags(d, u, 0n)), 15), 0, Ot.high.and15(k, d, u, 0n, hk25, {==})) : {Me.Pick(_, _, O.Right(xh, 13n)) == U32.from_nat(m) : U32}
+      Ot.shape.shr13(m, xh, g, hm, sh)
+
+# a header has flags too, by the body that wrote it
+def of.header(+n: Re.Nums, +xl: U32, +xh: U32, +yh: U32, +m: Nat, +f: Nt.Fn, +k: U32, +d: Bool, +u: Bool, hx: Re.Header(n, m, f, xl, xh), +hk25: {N.fits(Nms.n25(), U32.to_nat(k)) == True{} : Bool}, +eyh: {yh == Wo.High(k, Cd.Ptr.flags(d, u, 0n)) : U32}) -> SizeOf(yh, xh, m):
+  of.shape(xh, yh, m, k, d, u, Hd.shape(n, m, f, xl, xh, hx), hk25, eyh)
 
 def Has.size(+yh: U32, +xh: U32, w: Nt.Wd) -> Data:
   match w:
