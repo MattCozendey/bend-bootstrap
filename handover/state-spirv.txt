@@ -1,7 +1,7 @@
 STATE of the track spirv-link, 31 December. Done: S1 to S8 are found by our own solver, in the whole book of src/main.bend.
 Branch wip/spirv, last commit of the source: 4fb0136. All paths are relative to the root of the repo. P = src/Targets/Spirv/Link/proofs.
 
-PROVEN  whole book: 95,617 of 95,617 defs (compile src/main.bend, then src/Solver/scripts/host.ts with 2 threads)
+PROVEN  whole book: 97,200 of 97,200 defs, with b601bae9 merged (compile src/main.bend, then src/Solver/scripts/host.ts with 2 threads)
   S6  turns.fit    P/turns_fit.bend     a step fits exactly when the fresh program does, after any turns that all fit
   S7  turns.moved  P/turns_moved.bend   after these turns the host has the fresh program, moved
   S8  plain.host   P/plain_status.bend  a host gets the plain or the status program when a program does not fit
