@@ -97,6 +97,10 @@ import ./Targets/Pair/proofs/link/dues.bend as PairDuesProof
 import ./Targets/Pair/proofs/link/goes_act.bend as PairActProof
 import ./Targets/Pair/proofs/link/goes_due.bend as PairWakeRunsProof
 import ./Targets/Pair/proofs/link/goes_end.bend as PairGoesOnProof
+import ./Targets/Pair/proofs/link/goes_on.bend as PairStartsProof
+import ./Targets/Pair/proofs/link/marks_told.bend as PairMarksProof
+import ./Targets/Pair/proofs/link/looks_call.bend as PairLooksToldProof
+import ./Targets/Pair/proofs/link/looks_step.bend as PairLooksProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
