@@ -1,0 +1,28 @@
+# sim_atoms.bend of Compiler/Select/proofs, with Flow in one block all the time: Ends of sim_spec.bend here. Made by a script
+
+import Base
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../../Compiler/Select/proofs/sim_pt.bend as Sp
+import ../../../../../Compiler/Native/impl.bend as Nt
+import ../../../../../Compiler/Select/proofs/rel.bend as Re
+import ./sim_end.bend as Sn9
+import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../../Compiler/Select/proofs/sim_heap.bend as Sh
+import ../../../../../Compiler/Native/proofs/view.bend as Nv
+import ./sim_spec.bend as Ss9
+import ./sim_test.bend as St9
+import ../../../../../Compiler/Select/proofs/sim_run.bend as Sr
+
+def bind.point(+x: Ss.Fix, +n: Nat, +d: Fl.Code, +a: Nat, +room: Nat, +pt: Sp.Pt, +at: Sp.At(x, pt, Nat.add(a, room)), +v: Fl.Val, +i: Ss.Here, live: Ss.Here.live(x, i), after: Ss.Here.after(a, Sp.Pt.h(pt), i), +w: Nt.Wd,
+  +holds: Ss.Here.holds(i, Re.Tree.of(v), w), good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), ih: Sn9.Continue(x, n, d, room)) -> Sn9.Sim(x, n, d, Sp.Pt.value(Sp.Pt.local(pt, w, i), Sp.Pt.loc(pt), v)):
+  +p1 = Sp.Pt.local(pt, w, i)
+  ih(Sp.Pt.value(p1, Sp.Pt.loc(pt), v), Sp.at.value(x, room, p1, Sp.at.local(x, a, room, pt, at, w, i, live, after), Sp.Pt.loc(pt), v, Sp.at.last(x, Nat.add(a, room), pt, at, w, i, Re.Tree.of(v), holds), good))
+
+def cell.use(-x: Ss.Fix, -y: Nat, -k: Nat, +n: Nat, -s: Fl.Step, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +fs: List<&2, Nt.Fun>, +ws: List<&2, Nt.Wd>, -zs: Gc.Tree,
+  exps: {Nt.State.exps(Ss.Here.state(h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, made: Sh.Made.here(x, h, t, ws, zs),
+  go: @+w: Nt.Wd -> @+i: Ss.Here -> Ss.Here.live(x, i) -> Ss.Here.after(Nv.Wds.length(ws), h, i) -> Ss.Here.holds(i, Gc.Tree.cell{t, Nt.Cell.is_data(t, ws), zs}, w) ->
+    Ss9.Ends(x, y, k, n, s, Nt.Ins.run(n, c, Nt.Wds.snoc(ls, w), Ss.Here.state(i), fs))) -> Ss9.Ends(x, y, k, n, s, Nt.Ins.run(n, Nt.Ins.cell{t, es, c}, ls, Ss.Here.state(h), fs)):
+  match made:
+    case Tuple{+w, Tuple{+i, Tuple{g, Tuple{live, Tuple{after, holds}}}}}:
+      St9.ends.same(x, y, k, n, s, Nt.Ins.run(n, Nt.Ins.cell{t, es, c}, ls, Ss.Here.state(h), fs), Nt.Ins.run(n, c, Nt.Wds.snoc(ls, w), Ss.Here.state(i), fs), Sr.run.cell(n, t, es, c, ls, Ss.Here.state(h), fs, ws, w, Ss.Here.state(i), exps, g), go(w, i, live, after, holds))

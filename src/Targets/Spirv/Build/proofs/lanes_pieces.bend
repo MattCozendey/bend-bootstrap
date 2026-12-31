@@ -120,9 +120,9 @@ def Cover(ps: H.Spots(), +qs: H.Spots()) -> Data:
     case Nil{}:
       Unit
     case Con{Gc.Spot{+a, +n}, rest}:
-      Gc.And(Ap.In(qs, a, n), Cover(rest, qs))
+      Gc.And(S.In(qs, a, n), Cover(rest, qs))
 
-def in.cover(qs: H.Spots(), +a: Nat, +n: Nat, +ls: H.Spots(), g: Ap.In(qs, a, n), +h: Ap.Apart(qs, ls)) -> Hp.Spots.apart(ls, a, n):
+def in.cover(qs: H.Spots(), +a: Nat, +n: Nat, +ls: H.Spots(), g: S.In(qs, a, n), +h: Ap.Apart(qs, ls)) -> Hp.Spots.apart(ls, a, n):
   match qs g h:
     case Nil{} e _:
       match e:
@@ -146,7 +146,7 @@ def cover.app(xs: H.Spots(), +ys: H.Spots(), +qs: H.Spots(), h: Cover(xs, qs), g
     case Con{Gc.Spot{_, _}, rest} Tuple{c, t}:
       (c, cover.app(rest, ys, qs, t, g))
 
-def in.part(qs: H.Spots(), +lo: Nat, +hi: Nat, +a: Nat, +n: Nat, +l: Gc.Le(lo, a), +r: Gc.Le(Nat.add(n, a), hi), +le: Gc.Le(lo, hi), g: Ap.In(qs, lo, Nat.sub(hi, lo))) -> Ap.In(qs, a, n):
+def in.part(qs: H.Spots(), +lo: Nat, +hi: Nat, +a: Nat, +n: Nat, +l: Gc.Le(lo, a), +r: Gc.Le(Nat.add(n, a), hi), +le: Gc.Le(lo, hi), g: S.In(qs, lo, Nat.sub(hi, lo))) -> S.In(qs, a, n):
   match qs g:
     case Nil{} e:
       match e:
@@ -156,7 +156,7 @@ def in.part(qs: H.Spots(), +lo: Nat, +hi: Nat, +a: Nat, +n: Nat, +l: Gc.Le(lo, a
       Inr{in.part(rest, lo, hi, a, n, l, r, le, t)}
 
 # ps lies between lo and hi, and there is a place for all that
-def cover.within(ps: H.Spots(), +lo: Nat, +hi: Nat, +qs: H.Spots(), h: Ap.Within(ps, lo, hi), +g: Ap.In(qs, lo, Nat.sub(hi, lo)), +le: Gc.Le(lo, hi)) -> Cover(ps, qs):
+def cover.within(ps: H.Spots(), +lo: Nat, +hi: Nat, +qs: H.Spots(), h: Ap.Within(ps, lo, hi), +g: S.In(qs, lo, Nat.sub(hi, lo)), +le: Gc.Le(lo, hi)) -> Cover(ps, qs):
   match ps h:
     case Nil{} _:
       Unit{}
@@ -318,28 +318,67 @@ def put.fit(ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, +s: S.Space, +f: S.Spa
 
 # the places qs belong to nobody but the lane l
 def Free(+qs: H.Spots(), +y: Rt.Layout, +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat) -> Data:
-  Gc.And(Ap.Apart(qs, shown), Gc.And(Ap.Apart(qs, notes), Ap.Apart(qs, Spans(Lanes.less(ss, l), y))))
+  Gc.And(Ap.Apart(qs, shown), Gc.And(Ap.Apart(qs, notes), Gc.And(Ap.Apart(qs, Spans(Lanes.less(ss, l), y)), Hp.Spots.apart(qs, 0n, 4n))))
 
 # all that S.Cells.fine says of the others
 def World(+y: Rt.Layout, +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat) -> Data:
   +os = Spans(Lanes.less(ss, l), y)
-  Gc.And(Are(shown), Gc.And(Are(notes), Gc.And(Are(os), Gc.And(Ap.Apart(shown, notes), Gc.And(Ap.Apart(shown, os), Ap.Apart(notes, os))))))
+  Gc.And(Are(shown), Gc.And(Are(notes), Gc.And(Are(os), Gc.And(Ap.Apart(shown, notes), Gc.And(Ap.Apart(shown, os), Gc.And(Ap.Apart(notes, os),
+    Gc.And(Hp.Spots.apart(shown, 0n, 4n), Gc.And(Hp.Spots.apart(notes, 0n, 4n), Hp.Spots.apart(os, 0n, 4n)))))))))
 
-def world(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss})) -> World(y, shown, notes, ss, l):
-  (_, are) = fine
+def less.low(ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, h: Hp.Spots.apart(Spans(ss, y), 0n, 4n)) -> Hp.Spots.apart(Spans(Lanes.less(ss, l), y), 0n, 4n):
+  L.fst(Hp.Spots.apart(Spans(Lanes.less(ss, l), y), 0n, 4n), Unit, less.apart(ss, l, y, [S.Low.words()], (h, Unit{})))
+
+def lows(+shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, h: Hp.Spots.apart(Ap.app(shown, Ap.app(notes, Spans(ss, y))), 0n, 4n)) ->
+  Gc.And(Hp.Spots.apart(shown, 0n, 4n), Gc.And(Hp.Spots.apart(notes, 0n, 4n), Hp.Spots.apart(Spans(Lanes.less(ss, l), y), 0n, 4n))):
+  +all = Spans(ss, y)
+  +r = Ap.apart.app(shown, Ap.app(notes, all), 0n, 4n, h)
+  +q = Ap.apart.app(notes, all, 0n, 4n, L.snd(Hp.Spots.apart(shown, 0n, 4n), Hp.Spots.apart(Ap.app(notes, all), 0n, 4n), r))
+  (L.fst(Hp.Spots.apart(shown, 0n, 4n), Hp.Spots.apart(Ap.app(notes, all), 0n, 4n), r), (L.fst(Hp.Spots.apart(notes, 0n, 4n), Hp.Spots.apart(all, 0n, 4n), q), less.low(ss, l, y, L.snd(Hp.Spots.apart(notes, 0n, 4n), Hp.Spots.apart(all, 0n, 4n), q))))
+
+def world(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss})) -> World(y, shown, notes, ss, l):
+  +are = Ap.places.are(y, m, shown, notes, ss, fine)
+  +low = Ap.places.low(y, m, shown, notes, ss, fine)
   +all = Spans(ss, y)
   +r = are.split(shown, Ap.app(notes, all), are.of(Ap.app(shown, Ap.app(notes, all)), are))
   +q = are.split(notes, all, Split.b(shown, Ap.app(notes, all), r))
   +c = Ap.apart.right(shown, notes, all, Split.c(shown, Ap.app(notes, all), r))
   (Split.a(shown, Ap.app(notes, all), r), (Split.a(notes, all, q), (less.are(ss, l, y, Split.b(notes, all, q)), (L.fst(Ap.Apart(shown, notes), Ap.Apart(shown, all), c),
-    (less.apart(ss, l, y, shown, L.snd(Ap.Apart(shown, notes), Ap.Apart(shown, all), c)), less.apart(ss, l, y, notes, Split.c(notes, all, q)))))))
+    (less.apart(ss, l, y, shown, L.snd(Ap.Apart(shown, notes), Ap.Apart(shown, all), c)), (less.apart(ss, l, y, notes, Split.c(notes, all, q)), lows(shown, notes, ss, l, y, low)))))))
+
+def low.one(+a: Nat, +n: Nat, +x: Nat, +k: Nat, +l: Gc.Le(x, a), +r: Gc.Le(Nat.add(n, a), Nat.add(k, x)), h: Gc.Alt(Gc.Le(4n, x), Gc.Le(Nat.add(k, x), 0n))) -> Gc.Alt(Gc.Le(4n, a), Gc.Le(Nat.add(n, a), 0n)):
+  match h:
+    case Inl{e}:
+      Inl{K.le.trans(4n, x, a, e, l)}
+    case Inr{e}:
+      Inr{K.le.trans(Nat.add(n, a), Nat.add(k, x), 0n, r, e)}
+
+def in.low(qs: H.Spots(), +a: Nat, +n: Nat, g: S.In(qs, a, n), h: Hp.Spots.apart(qs, 0n, 4n)) -> Gc.Alt(Gc.Le(4n, a), Gc.Le(Nat.add(n, a), 0n)):
+  match qs g h:
+    case Nil{} e _:
+      match e:
+    case Con{Gc.Spot{+x, +k}, _} Inl{Tuple{+l, +r}} Tuple{c, _}:
+      low.one(a, n, x, k, l, r, c)
+    case Con{Gc.Spot{_, _}, rest} Inr{t} Tuple{_, u}:
+      in.low(rest, a, n, t, u)
+
+# what lies in places that are apart from the words 0 to 3 is so too
+def cover.low(ps: H.Spots(), +qs: H.Spots(), g: Cover(ps, qs), +h: Hp.Spots.apart(qs, 0n, 4n)) -> Hp.Spots.apart(ps, 0n, 4n):
+  match ps g:
+    case Nil{} _:
+      Unit{}
+    case Con{Gc.Spot{+a, +n}, rest} Tuple{c, t}:
+      (in.low(qs, a, n, c, h), cover.low(rest, qs, t, h))
+
+def put.low(+ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, +s: S.Space, h: Hp.Spots.apart(S.Space.spans(y, s), 0n, 4n), g: Hp.Spots.apart(Spans(Lanes.less(ss, l), y), 0n, 4n)) -> Hp.Spots.apart(Spans(Lanes.put(ss, l, s), y), 0n, 4n):
+  L.fst(Hp.Spots.apart(Spans(Lanes.put(ss, l, s), y), 0n, 4n), Unit, put.apart(ss, l, y, s, [S.Low.words()], (h, Unit{}), (g, Unit{})))
 
 # LAW: a lane shows the places cs, leaves the notes ns, and has the memory s now. All that lies in the places qs, which were free for it, and has no overlap
 def change(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +s: S.Space, +cs: H.Spots(), +ns: H.Spots(), +qs: H.Spots(), fits: S.Spaces.fit(ss, y), w: World(y, shown, notes, ss, l),
-  free: Free(qs, y, shown, notes, ss, l), +a: Cover(cs, qs), +b: Cover(ns, qs), +c: Cover(S.Space.spans(y, s), qs), are: Are(Ap.app(cs, Ap.app(ns, S.Space.spans(y, s)))), fit: S.Space.fit(y, s)) ->
+  free: Free(qs, y, shown, notes, ss, l), +a: Cover(cs, qs), +b: Cover(ns, qs), +c: Cover(S.Space.spans(y, s), qs), are: Are(Ap.app(cs, Ap.app(ns, S.Space.spans(y, s)))), fit: S.Space.fit(y, s), last: S.Cells.last(y, Ap.app(cs, shown), Ap.app(ns, notes), Lanes.put(ss, l, s))) ->
   S.Cells.fine(y, S.Cells{m, Ap.app(cs, shown), Ap.app(ns, notes), Lanes.put(ss, l, s)}):
-  (w1, (w2, (w3, (+w4, (+w5, +w6))))) = w
-  (+f1, (+f2, +f3)) = free
+  (w1, (w2, (w3, (+w4, (+w5, (+w6, (o1, (o2, o3)))))))) = w
+  (+f1, (+f2, (+f3, +f4))) = free
   +sp = S.Space.spans(y, s)
   +os = Spans(Lanes.less(ss, l), y)
   +pu = Spans(Lanes.put(ss, l, s), y)
@@ -355,15 +394,23 @@ def change(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss
   +head = apart.both(ps, ms, pu,
     apart.left(cs, shown, ms, apart.both(cs, ns, notes, cn, cover.apart(cs, qs, notes, a, f2)), apart.both(shown, ns, notes, Ap.apart.sym(ns, shown, cover.apart(ns, qs, shown, b, f1)), w4)),
     apart.left(cs, shown, pu, put.apart(ss, l, y, s, cs, cp, cover.apart(cs, qs, os, a, f3)), put.apart(ss, l, y, s, shown, Ap.apart.sym(sp, shown, cover.apart(sp, qs, shown, c, f1)), w5)))
-  (put.fit(ss, l, y, s, fit, fits), are.is(Ap.app(ps, Ap.app(ms, pu)), are.join(ps, Ap.app(ms, pu), are.join(cs, shown, Split.a(cs, Ap.app(ns, sp), r), w1, cover.apart(cs, qs, shown, a, f1)), tail, head)))
+  +body = are.join(ps, Ap.app(ms, pu), are.join(cs, shown, Split.a(cs, Ap.app(ns, sp), r), w1, cover.apart(cs, qs, shown, a, f1)), tail, head)
+  +low = apart.join(ps, Ap.app(ms, pu), 0n, 4n, apart.join(cs, shown, 0n, 4n, cover.low(cs, qs, a, f4), o1), apart.join(ms, pu, 0n, 4n, apart.join(ns, notes, 0n, 4n, cover.low(ns, qs, b, f4), o2), put.low(ss, l, y, s, cover.low(sp, qs, c, f4), o3)))
+  (put.fit(ss, l, y, s, fit, fits), (last, are.is(Con{S.Low.words(), Ap.app(ps, Ap.app(ms, pu))}, (low, body))))
+
+def own.low(+shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, +s: S.Space, e: Ap.Of(ss, l, s), h: Hp.Spots.apart(Ap.app(shown, Ap.app(notes, Spans(ss, y))), 0n, 4n)) -> Hp.Spots.apart(S.Space.spans(y, s), 0n, 4n):
+  +all = Spans(ss, y)
+  +q = L.snd(Hp.Spots.apart(notes, 0n, 4n), Hp.Spots.apart(all, 0n, 4n), Ap.apart.app(notes, all, 0n, 4n, L.snd(Hp.Spots.apart(shown, 0n, 4n), Hp.Spots.apart(Ap.app(notes, all), 0n, 4n), Ap.apart.app(shown, Ap.app(notes, all), 0n, 4n, h))))
+  L.fst(Hp.Spots.apart(S.Space.spans(y, s), 0n, 4n), Unit, Ap.spans.of(ss, y, l, s, [S.Low.words()], e, (q, Unit{})))
 
 # the spans of a lane are free for it
-def free.own(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +s: S.Space, +e: Ap.Of(ss, l, s), fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss})) -> Free(S.Space.spans(y, s), y, shown, notes, ss, l):
-  (_, are) = fine
+def free.own(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +s: S.Space, +e: Ap.Of(ss, l, s), +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss})) -> Free(S.Space.spans(y, s), y, shown, notes, ss, l):
+  +are = Ap.places.are(y, m, shown, notes, ss, fine)
+  +low = Ap.places.low(y, m, shown, notes, ss, fine)
   +all = Spans(ss, y)
   +sp = S.Space.spans(y, s)
   +r = are.split(shown, Ap.app(notes, all), are.of(Ap.app(shown, Ap.app(notes, all)), are))
   +q = are.split(notes, all, Split.b(shown, Ap.app(notes, all), r))
   +c = Ap.apart.right(shown, notes, all, Split.c(shown, Ap.app(notes, all), r))
   (Ap.apart.sym(shown, sp, Ap.spans.of(ss, y, l, s, shown, e, L.snd(Ap.Apart(shown, notes), Ap.Apart(shown, all), c))),
-    (Ap.apart.sym(notes, sp, Ap.spans.of(ss, y, l, s, notes, e, Split.c(notes, all, q))), less.own(ss, l, y, s, e, Split.b(notes, all, q))))
+    (Ap.apart.sym(notes, sp, Ap.spans.of(ss, y, l, s, notes, e, Split.c(notes, all, q))), (less.own(ss, l, y, s, e, Split.b(notes, all, q)), own.low(shown, notes, ss, l, y, s, e, low))))
