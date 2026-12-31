@@ -13,7 +13,7 @@ import ./names_spec.bend as Ns
 import ./valid_block_spec.bend as Bs
 import ./valid_codec.bend as Vc
 import ./valid_deep.bend as D
-import ./valid_exact.bend as Ex
+import ./valid_block.bend as Bv
 import ./valid_need.bend as N
 import ./valid_role.bend as R
 
@@ -58,38 +58,38 @@ def blocks.numbers(+b: Nat, ns: Nm.Names, +o: Nt.Ins) -> R.Numbers(Bl.Block.funs
     case Nm.Names{+x, +y, +ks, +z}:
       ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, all.numbers(ks, Nm.Names{x, y, ks, z}, 7n+b))))))))
 
-def ones.pairs(gs: Funs()) -> D.Pairs(gs, Ex.Ones(gs)):
+def ones.pairs(gs: Funs()) -> D.Pairs(gs, Bs.ones(gs)):
   match gs:
     case Nil{}:
       Unit{}
     case Con{_, +rest}:
       ones.pairs(rest)
 
-def ones.small(gs: Funs()) -> D.Smalls(Ex.Ones(gs)):
+def ones.small(gs: Funs()) -> D.Smalls(Bs.ones(gs)):
   match gs:
     case Nil{}:
       Unit{}
     case Con{_, +rest}:
       ({==}, ones.small(rest))
 
-def blocks.pairs(+b: Nat, ns: Nm.Names, +o: Nt.Ins) -> D.Pairs(Bl.Block.funs(b, ns, o), Ex.depths.of(ns, b)):
+def blocks.pairs(+b: Nat, ns: Nm.Names, +o: Nt.Ins) -> D.Pairs(Bl.Block.funs(b, ns, o), Bs.Block.depths(ns, b)):
   match ns:
     case Nm.Names{+x, +y, +ks, +z}:
       ones.pairs(Bl.Label.all(ks, Nm.Names{x, y, ks, z}, 7n+b))
 
-def blocks.small(+b: Nat, ns: Nm.Names) -> D.Smalls(Ex.depths.of(ns, b)):
+def blocks.small(+b: Nat, ns: Nm.Names) -> D.Smalls(Bs.Block.depths(ns, b)):
   match ns:
     case Nm.Names{+x, +y, +ks, +z}:
       ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ones.small(Bl.Label.all(ks, Nm.Names{x, y, ks, z}, 7n+b)))))))))
 
 # o: the code for the word of an offer
-def blocks.are(+b: Nat, +ns: Nm.Names, +o: Nt.Ins, +some: Gc.Le(1n, Ns.Names.count(ns)), +fs: Funs(), +ds: Nats(), +linked: Gc.Funs.in(Bl.Block.funs(b, ns, o), fs), +d: Bs.Depths.at(Ex.depths.of(ns, b), b, ds),
-  +offer: V.T(Nt.Ins.is_valid(o, 7n, fs, ds, Nt.Fn.depth(Nt.Fn.rt{Bl.Code.read(b)}, ds)))) -> N.Are(Bl.Block.funs(b, ns, o), Ex.depths.of(ns, b), fs, ds):
+def blocks.are(+b: Nat, +ns: Nm.Names, +o: Nt.Ins, +some: Gc.Le(1n, Ns.Names.count(ns)), +fs: Funs(), +ds: Nats(), +linked: Gc.Funs.in(Bl.Block.funs(b, ns, o), fs), +d: Bs.Depths.at(Bs.Block.depths(ns, b), b, ds),
+  +offer: V.T(Nt.Ins.is_valid(o, 7n, fs, ds, Nt.Fn.depth(Nt.Fn.rt{Bl.Code.read(b)}, ds)))) -> N.Are(Bl.Block.funs(b, ns, o), Bs.Block.depths(ns, b), fs, ds):
   +gs = Bl.Block.funs(b, ns, o)
-  +es = Ex.depths.of(ns, b)
-  D.are.of(gs, es, fs, ds, D.bounds.of(gs, es, b, ds, R.numbers.named(gs, b, blocks.numbers(b, ns, o)), blocks.pairs(b, ns, o), d), Ex.by.names(b, ns, o, some, fs, ds, linked, d, offer))
+  +es = Bs.Block.depths(ns, b)
+  D.are.of(gs, es, fs, ds, D.bounds.of(gs, es, b, ds, R.numbers.named(gs, b, blocks.numbers(b, ns, o)), blocks.pairs(b, ns, o), d), Bv.by.names(b, ns, o, some, fs, ds, linked, d, offer))
 
-def read.first(+b: Nat, ns: Nm.Names, +more: Nats()) -> {List.get(&2, Nat, List.append(&2, Nat, Ex.depths.of(ns, b), more), 4n) == Some{2n} : Maybe<&2, Nat>}:
+def read.first(+b: Nat, ns: Nm.Names, +more: Nats()) -> {List.get(&2, Nat, List.append(&2, Nat, Bs.Block.depths(ns, b), more), 4n) == Some{2n} : Maybe<&2, Nat>}:
   match ns:
     case Nm.Names{+x, +y, +ks, +z}:
       {==}
