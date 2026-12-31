@@ -725,6 +725,15 @@ def Module.bytes(o: Sh.Out, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 def Two.bytes(+a: Sh.Out, +b: Sh.Out, code: List<&2, U32>) -> List<&2, Word(8n)>:
   Bui.U32.bytes(2, Bui.U32.bytes(Module.size(a), Bui.U32.bytes(Module.size(b), Module.bytes(a, Module.bytes(b, Bui.Words.bytes(code, Nil{}))))))
 
+# whether the largest function has at most 256 values. In a pass the first lane copies 8 words of its frames when it parks, and all passes of a dispatch must fit
+# in the steps that a lane has. The code says this number (../Machine/impl.bend)
+def Code.is_small(code: List<&2, U32>) -> Bool:
+  match code:
+    case Con{_, Con{_, Con{_, Con{_, Con{n, _}}}}}:
+      U32.is_lt(n, 257)
+    case _:
+      False{}
+
 # a program without a fork has the machine for one lane only
 def Modules.bytes(forks: Bool, code: List<&2, U32>) -> List<&2, Word(8n)>:
   match forks:
@@ -733,8 +742,11 @@ def Modules.bytes(forks: Bool, code: List<&2, U32>) -> List<&2, Word(8n)>:
     case False{}:
       Bui.Code.bytes(Ma.Machine.words(), code)
 
+def Modules.of(forks: Bool, +code: List<&2, U32>) -> List<&2, Word(8n)>:
+  Modules.bytes(Bool.and(forks, Code.is_small(code)), code)
+
 def Bodies.bytes.of(+forks: Bool, bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
-  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Modules.bytes(forks, ws), Program.code(bs, forks))
+  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Modules.of(forks, ws), Program.code(bs, forks))
 
 def Bodies.bytes(+bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
   Bodies.bytes.of(Bodies.fork(bs), Bodies.bulk(bs))
