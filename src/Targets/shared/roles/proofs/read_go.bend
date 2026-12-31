@@ -84,7 +84,7 @@ def two(+c: St.Ctx, +q: Nat, +h: Nat, +i: Nat, +bs: Sp.Bytes(), +j: Nat, +st: B.
   (_, ((_, (_, +s)), _)) = ok
   L.lin([Nat.mul(16n, j), Nat.double(St.Len(st)), q], L.C{2n}, L.V{2n}, [L.F{L.P{L.V{0n}, L.P{L.V{1n}, L.C{2n}}}, L.V{2n}}], (s, Unit{}), {==})
 
-def step(+c: St.Ctx, +nn: I.Cond(St.C.u(c), Empty), +q: Nat, next: Sp.Next(c, 1n+q), +h: Nat, +i: Nat, bs: Sp.Bytes(), j: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), e: {By.len(bs) == Nat.mul(8n, j) : Nat}, +ok: Sp.Ok(c, 2n+q, h, i, bs, j, st, m, new, old)) -> Sp.Res(c, Rc.Run(c, 2n+q, h, i, Nat.add(St.Len(st), St.C.s(c)), m)):
+def step(+c: St.Ctx, +q: Nat, next: Sp.Next(c, 1n+q), +h: Nat, +i: Nat, bs: Sp.Bytes(), j: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), e: {By.len(bs) == Nat.mul(8n, j) : Nat}, +ok: Sp.Ok(c, 2n+q, h, i, bs, j, st, m, new, old)) -> Sp.Res(c, Rc.Run(c, 2n+q, h, i, Nat.add(St.Len(st), St.C.s(c)), m)):
   match bs j e ok:
     case Nil{} 0n _ +o1: at.end(c, 1n+q, h, i, st, m, new, old, o1)
     case Con{_, +r} 0n e1 _: K.zero.succ(Sp.Res(c, Rc.Run(c, 2n+q, h, i, Nat.add(St.Len(st), St.C.s(c)), m)), By.len(r), Equal.sym(Nat, 1n+By.len(r), 0n, e1))
@@ -96,14 +96,14 @@ def step(+c: St.Ctx, +nn: I.Cond(St.C.u(c), Empty), +q: Nat, next: Sp.Next(c, 1n
     case Con{+x0, Con{+x1, Con{+x2, Con{+x3, Con{+x4, Nil{}}}}}} 1n+(+j1) +e1 _: few(Sp.Res(c, Rc.Run(c, 2n+q, h, i, Nat.add(St.Len(st), St.C.s(c)), m)), 5n, j1, {==}, e1)
     case Con{+x0, Con{+x1, Con{+x2, Con{+x3, Con{+x4, Con{+x5, Nil{}}}}}}} 1n+(+j1) +e1 _: few(Sp.Res(c, Rc.Run(c, 2n+q, h, i, Nat.add(St.Len(st), St.C.s(c)), m)), 6n, j1, {==}, e1)
     case Con{+x0, Con{+x1, Con{+x2, Con{+x3, Con{+x4, Con{+x5, Con{+x6, Nil{}}}}}}}} 1n+(+j1) +e1 _: few(Sp.Res(c, Rc.Run(c, 2n+q, h, i, Nat.add(St.Len(st), St.C.s(c)), m)), 7n, j1, {==}, e1)
-    case Con{+b0, Con{+b1, Con{+b2, Con{+b3, Con{+b4, Con{+b5, Con{+b6, Con{+b7, +rest}}}}}}}} 1n+(+j1) _ +o1: Wo.word(c, q, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j1, st, m, new, old, o1, next, nn)
+    case Con{+b0, Con{+b1, Con{+b2, Con{+b3, Con{+b4, Con{+b5, Con{+b6, Con{+b7, +rest}}}}}}}} 1n+(+j1) _ +o1: Wo.word(c, q, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j1, st, m, new, old, o1, next)
 
 # FACT: the reader, from any word on
-def go(k: Nat, +c: St.Ctx, +nn: I.Cond(St.C.u(c), Empty), +q: Nat, +le: Gc.Le(q, k), +h: Nat, +i: Nat, +bs: Sp.Bytes(), +j: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +ok: Sp.Ok(c, q, h, i, bs, j, st, m, new, old)) -> Sp.Res(c, Rc.Run(c, q, h, i, Nat.add(St.Len(st), St.C.s(c)), m)):
+def go(k: Nat, +c: St.Ctx, +q: Nat, +le: Gc.Le(q, k), +h: Nat, +i: Nat, +bs: Sp.Bytes(), +j: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +ok: Sp.Ok(c, q, h, i, bs, j, st, m, new, old)) -> Sp.Res(c, Rc.Run(c, q, h, i, Nat.add(St.Len(st), St.C.s(c)), m)):
   match k q le ok:
     case _ 0n _ +o1: K.ff(Sp.Res(c, Rc.Run(c, 0n, h, i, Nat.add(St.Len(st), St.C.s(c)), m)), two(c, 0n, h, i, bs, j, st, m, new, old, o1))
     case _ 1n _ +o1: K.ff(Sp.Res(c, Rc.Run(c, 1n, h, i, Nat.add(St.Len(st), St.C.s(c)), m)), two(c, 1n, h, i, bs, j, st, m, new, old, o1))
     case 0n 2n+(+p) le1 _: K.ff(Sp.Res(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m)), le1)
     case 1n+(+k1) 2n+(+p) +le1 +o1:
-      step(c, nn, p, +q2 => +le2 => +h2 => +i2 => +bs2 => +j2 => +st2 => +m2 => +new2 => +old2 => +ok2 => go(k1, c, nn, q2, K.le.trans(q2, 1n+p, k1, le2, le1), h2, i2, bs2, j2, st2, m2, new2, old2, ok2),
+      step(c, p, +q2 => +le2 => +h2 => +i2 => +bs2 => +j2 => +st2 => +m2 => +new2 => +old2 => +ok2 => go(k1, c, q2, K.le.trans(q2, 1n+p, k1, le2, le1), h2, i2, bs2, j2, st2, m2, new2, old2, ok2),
         h, i, bs, j, st, m, new, old, size(c, 2n+p, h, i, bs, j, st, m, new, old, o1), o1)

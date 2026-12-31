@@ -172,6 +172,6 @@ def ok(+fs: List<&2, Nt.Fun>, +b: Nat, +ns: Nm.Names, +o: Nt.Ins, +linked: Gc.Fu
 def Lw.block.read(fs, b, ns, o, linked, fine, us, kids, y, fit, q, max, m, r, g, new, old, live, xs, bs, zs, a, n, size, there, s, t, places, held, x, means, good, k, steps):
   +c = ctx(fs, b, ns, o, linked, fine, us, kids, y, fit, q, max, m, r, g, new, old, live, xs, bs, zs, a, n, size, there, s, t, places, held, x, means, good)
   +res = {L.fst(S.Took(x, y, q, max, m, new, old, r, g, n, Rc.Run(c, k, Gc.Regs.hp(r), By.len(xs), s, m)), Unit,
-    Go.go(k, c, Unit{}, k, K.le.refl(k), Gc.Regs.hp(r), By.len(xs), bs, n, Nil{}, m, new, old, ok(fs, b, ns, o, linked, fine, us, kids, y, fit, q, max, m, r, g, new, old, live, xs, bs, zs, a, n, size, there, s, t, places, held, x, means, good, k, steps))) : S.Took(x, y, q, max, m, new, old, r, g, n, Rc.Run(c, k, Gc.Regs.hp(r), By.len(xs), s, m))}
+    Go.go(k, c, k, K.le.refl(k), Gc.Regs.hp(r), By.len(xs), bs, n, Nil{}, m, new, old, ok(fs, b, ns, o, linked, fine, us, kids, y, fit, q, max, m, r, g, new, old, live, xs, bs, zs, a, n, size, there, s, t, places, held, x, means, good, k, steps))) : S.Took(x, y, q, max, m, new, old, r, g, n, Rc.Run(c, k, Gc.Regs.hp(r), By.len(xs), s, m))}
   %St.at.own(r) : S.Took(x, y, q, max, m, new, old, r, g, n, Gc.Fn.run(k, Nt.Fn.rt{Bl.Code.read(b)}, [Nt.Wd.adr{a}, Nt.Wd.num{By.len(xs)}, Nt.Wd.num{Nat.add(By.len(xs), By.len(bs))}, Nt.Wd.adr{s}], Hp.State.of(m, _, g), fs))
   res
