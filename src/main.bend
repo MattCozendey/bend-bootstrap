@@ -46,6 +46,9 @@ import ./Front/Gate/proof.bend as GateProof
 import ./Front/Load/proofs.bend as LoadProof
 import ./Demand/proof.bend as DemandProof
 import ./front.bend as Front
+import ./Targets/Spirv/Link/proofs/first_row.bend as Checked0
+import ./Targets/Spirv/Link/proofs/homes.bend as Checked1
+import ./Targets/Spirv/Link/relocation.bend as Checked2
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
