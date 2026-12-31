@@ -56,8 +56,8 @@ def Amid(t: N.Turn, +l: Nat, +w0: Nat, +bs: Mm.Buffers) -> Data:
 # and of the first lane
 def Root.of(+said: Bool, +k: Nat, +d: B.Driver, +o: B.Says, t: N.Turn, +xs: Md.Bytes(), +bs: Mm.Buffers) -> Type:
   match t:
-    case N.Turn{+g, _, +s, _, +e, _}:
-      B.Root(said, k, d, g, s, e, o, xs, bs)
+    case N.Turn{+g, +q, +s, _, +e, _}:
+      B.Root(said, k, d, g, q, s, e, o, xs, bs)
 
 # the first lane came nearer to the call, or the call came
 def First.gives(+t: N.Turn, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers) -> Type:
@@ -103,7 +103,7 @@ def boots.of(t: N.Turn, +said: Bool, +k: Nat, +d: B.Driver, +o: B.Says, +xs: Md.
 def mid.boots(t: N.Turn, +k: Nat, +d: B.Driver, +o: B.Says, +xs: Md.Bytes(), +w0: Nat, +bs: Mm.Buffers, +cl: Tl.Clean(bs), h: B.Mid(k, d, o, t, xs, M.Turn.w(t), w0, bs)) -> B.Boots(False{}, k, d, o, t, xs, bs):
   match t h:
     case N.Turn{+g, +q, +s, +r, +e, +w} Tuple{root, Tuple{+others, Tuple{_, Tuple{+firsts, +banks}}}}:
-      %Equal.sym(Mm.Buffers, Mm.Buffers.settle(bs), bs, cl) : B.Root(False{}, k, d, g, s, e, o, xs, _) & Gc.And(B.Others(N.Turn{g, q, s, r, e, w}, g, r, e, w, _), Gc.And(N.Firsts(_, N.Prog.two(g), r, e, w, 0, 0, 0, 0), N.Banks.now(_, N.Prog.two(g), r, w, w)))
+      %Equal.sym(Mm.Buffers, Mm.Buffers.settle(bs), bs, cl) : B.Root(False{}, k, d, g, q, s, e, o, xs, _) & Gc.And(B.Others(N.Turn{g, q, s, r, e, w}, g, r, e, w, _), Gc.And(N.Firsts(_, N.Prog.two(g), r, e, w, 0, 0, 0, 0), N.Banks.now(_, N.Prog.two(g), r, w, w)))
       (root, (others, (firsts, banks)))
 
 # Sizes
@@ -297,7 +297,7 @@ def came(+t: N.Turn, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +u: Mm.
 def Aside(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat, +w0: Nat, +bs: Mm.Buffers) -> Data:
   Gc.And(B.Others(N.Turn{g, q, s, r, e, w}, g, r, e, l, bs), Gc.And(Gc.And(N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, 0, 0, 0, 0), N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e)), Gc.And(N.Firsts(bs, N.Prog.two(g), r, e, w, 0, 0, 0, 0), N.Banks.now(bs, N.Prog.two(g), r, l, w))))
 
-def mid.back(+k: Nat, +d: B.Driver, +o: B.Says, +xs: Md.Bytes(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat, +w0: Nat, +bs: Mm.Buffers, +a: Aside(g, q, s, r, e, w, l, w0, bs), h: N.Question.now(bs, N.Prog.two(g)) & B.Root(False{}, k, d, g, s, e, o, xs, bs)) ->
+def mid.back(+k: Nat, +d: B.Driver, +o: B.Says, +xs: Md.Bytes(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat, +w0: Nat, +bs: Mm.Buffers, +a: Aside(g, q, s, r, e, w, l, w0, bs), h: N.Question.now(bs, N.Prog.two(g)) & B.Root(False{}, k, d, g, q, s, e, o, xs, bs)) ->
   N.Question.now(bs, M.Turn.two(N.Turn{g, q, s, r, e, w})) & B.Mid(k, d, o, N.Turn{g, q, s, r, e, w}, xs, l, w0, bs):
   match h:
     case Tuple{+x, root}:
@@ -312,7 +312,7 @@ def near(+t: N.Turn, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(
 def mid.asked(t: N.Turn, +k: Nat, +d: B.Driver, +o: B.Says, +xs: Md.Bytes(), +l: Nat, +w0: Nat, +bs: Mm.Buffers, h: B.Mid(k, d, o, t, xs, l, w0, bs)) -> N.Question.now(bs, M.Turn.two(t)) & B.Mid(k, d, o, t, xs, l, w0, bs):
   match t h:
     case N.Turn{+g, +q, +s, +r, +e, +w} Tuple{root, Tuple{Tuple{Tuple{+f, +o1}, +o2}, +more}}:
-      mid.back(k, d, o, xs, g, q, s, r, e, w, l, w0, bs, (((f, o1), o2), more), Bq.question(k, d, g, s, e, o, xs, bs, f, root))
+      mid.back(k, d, o, xs, g, q, s, r, e, w, l, w0, bs, (((f, o1), o2), more), Bq.question(k, d, g, q, s, e, o, xs, bs, f, root))
 
 def after.end(+t: N.Turn, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +u: Mm.Buffers, +cl: Tl.Clean(u), +w1: Gc.Le(1n, M.Turn.w(t)), close: M.Close.law(), over: Over.law(), y: After(t, w0, k, h, o, xs, u)) ->
   N.Question.now(Mm.Buffers.settle(u), M.Turn.two(t)) & Goal.gives(t, k, h, o, xs, u):

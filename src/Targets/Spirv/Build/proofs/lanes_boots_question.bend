@@ -4,6 +4,7 @@
 # N.Question.now of lanes_now.bend, from what Boots of lanes_boots.bend says of the first lane before the host has answered.
 
 import Base
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as Nu
 import ../../../../Shared/proofs/nums.bend as Nm
@@ -87,7 +88,7 @@ def program(+bs: Mm.Buffers, +two: Nat, +q: U32, +a: U32, +p: U32, +m: U32, +v: 
       (q, (a, (a, (p, (m, ((c0, (Act.view.read(v, bs, two, 3, a, f, vw, c3), (la, (lp, lm)))), (Inr{Inr{(q4, (({==}, below(a, a12)), (np, calm(m, cm))))}}, (fv, Inr{Inr{Inr{(cm, l20)}}}))))))))
 
 # LEMMA. The state stays for more use
-def question(+k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +e: U32, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +f: Act.Fits(N.Prog.two(g)), h: B.Root(False{}, k, d, g, s, e, o, xs, bs)) -> N.Question.now(bs, N.Prog.two(g)) & B.Root(False{}, k, d, g, s, e, o, xs, bs):
+def question(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +e: U32, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +f: Act.Fits(N.Prog.two(g)), h: B.Root(False{}, k, d, g, fx, s, e, o, xs, bs)) -> N.Question.now(bs, N.Prog.two(g)) & B.Root(False{}, k, d, g, fx, s, e, o, xs, bs):
   match h:
     case (+v, (+z, (Tuple{+vw, Tuple{+cpu, Tuple{Tuple{Tuple{+l17, Tuple{+l20, +l21}}, Tuple{Tuple{+pk, Tuple{Tuple{+m, Tuple{+hm, +cm}}, +ep}}, +more}}, +mem}}}, Inl{Tuple{Tuple{Tuple{+p, Tuple{+hp, +np}}, Tuple{+q, Tuple{+c0, Tuple{+kp, Tuple{+a, Tuple{+ha, +alt}}}}}}, road}}))):
       +two = N.Prog.two(g)
