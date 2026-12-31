@@ -21,6 +21,7 @@ import ../../Machine/proofs/work_start_text.bend as W
 import ../../Machine/proofs/work_over_text.bend as O
 import ../../Machine/proofs/enter_ends.bend as Ee
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/half.bend as Hf
 import ../../../../Shared/proofs/nums.bend as Nm
 import ../../../../Shared/proofs/num.bend as Nu
 import ../../Link/proofs/state.bend as Ls
@@ -123,3 +124,109 @@ def ran.of(+m: Maybe<&2, Me.St>, +l: Nat, +two: Nat, +bs: Mm.Buffers, +ws: List<
 def ran(+c: Sh.Code, +l: Nat, +n: U32, +two: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +bs: Mm.Buffers, +ws: List<&2, U32>, +u: Mm.Buffers, +sm: Sw.Small(two), +ok: Sc.Yes(Sc.Code.is_local(c)), +ba: Sc.Based(vs, Ln.Start(l, two)), +vw: S.View.of(bs, l, two, v), +h: J.Runs(c, vs, v, ws, u)) -> Ran(T.Code(c, n, vs, bs), l, two, bs, ws, u):
   ran.of(T.Code(c, n, vs, bs), l, two, bs, ws, u, Sc.slice(c, n, 0, 0, 0, vs, v, bs, Ln.Start(l, two), Sl.Slice.size(two), ws, u, 0, Ln.fits(two, sm), ok, ba, vw, h),
     +q => Sc.slice(c, n, 0, 0, 0, vs, v, bs, Ln.Start(l, two), Sl.Slice.size(two), ws, u, q, Ln.fits(two, sm), ok, ba, vw, h))
+
+# Work.start and the end
+# ----------------------
+
+def note(+bs: Mm.Buffers, +two: Nat, +l: Nat, +id: Nat, +q: U32, +x: U32, h: S.Note.is(bs, id, q, x), +g: {Ar.Has(O.Areas(Ln.Halves(two), id), 2n, q) == True{} : Bool}) -> V.Holds(2n, q, x, O.Areas(Ln.Halves(two), id), Ln.Start(l, two), bs):
+  ((%Ls.at.u(id) : {Me.Read(bs, 1, U32.add(_, q)) == Some{x} : Maybe<&2, U32>}; h), g)
+
+# a link of the slice, beside the area of a record
+def own(+cs: Mm.Buffers, +two: Nat, +l: Nat, +id: Nat, +u: Mm.Buffers, +i: Nat, +q: U32, +x: U32, +sm: Sw.Small(two), +vw: S.View.of(cs, l, two, u), +e: {Gr.U(i) == q : U32}, h: S.Link.is(u, two, q, x), g: {Ar.Has(D.Areas(Ln.Halves(two)), 1n, q) == True{} : Bool}) -> V.Holds(1n, q, x, O.Areas(Ln.Halves(two), id), Ln.Start(l, two), cs):
+  at(cs, two, l, u, i, q, x, sm, vw, e, h, g)
+
+def nine(b: Bool, +half: Nat, +id: Nat) -> {Ar.Has(O.Areas(half, id), 2n, U32.add(9, Me.Bit(b))) == True{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+# what the lane has in its variables after Enter
+def Vars(+s: U32, +b: Bool, +me: U32, +md: U32, +lt: U32, +fl: U32) -> V.Facts():
+  Con{V.Fact{G.Stage(), Ar.Num{0}}, Con{V.Fact{G.Flat(), Ar.Num{fl}}, Con{V.Fact{G.Mode(), Ar.Num{md}}, Con{V.Fact{G.Me(), Ar.Num{me}}, Con{V.Fact{G.Aside(), Ar.Num{0}}, Con{V.Fact{G.Fail(), Ar.Num{0}}, Con{V.Fact{G.Wish(), Ar.Num{0}}, D.Facts(s, b, 1, 0, lt)}}}}}}}
+
+def Rs(+two: Nat) -> Ar.Areas():
+  D.Areas(Ln.Halves(two))
+
+def with.run(+ws: List<&2, U32>, +two: Nat, +s: U32, +b: Bool, +me: U32, +md: U32, +lt: U32, +fl: U32, +r: L.Room(ws), +ha: L.Has.all(V.Un(Vars(s, b, me, md, lt, fl), Rs(two)), ws)) -> L.Has.all(V.Un(Vars(s, b, me, md, lt, fl), Rs(two)), Ee.Runs(ws)):
+  L.keep(V.Un(Vars(s, b, me, md, lt, fl), Rs(two)), [L.Known{Ma.Run(), 1}], [Ma.Run()], ws, r, {==}, {==}, ha, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))
+
+def is.run(+ws: List<&2, U32>, +r: L.Room(ws)) -> S.Vars.has(Ee.Runs(ws), Ma.Run(), 1):
+  L.knows([L.Known{Ma.Run(), 1}], ws, Ma.Run(), 1, r, {==}, {==})
+
+def to.last(+ws: List<&2, U32>, +two: Nat, +s: U32, +b: Bool, +me: U32, +md: U32, +lt: U32, +fl: U32, +hr: S.Vars.has(ws, Ma.Run(), 1), h: L.Has.all(V.Un(Vars(s, b, me, md, lt, fl), Rs(two)), ws)) -> L.Has.all(V.Un(Known.vars(s, b, me, md, lt, fl), Rs(two)), ws):
+  (a, (c, (d, (e, (_, (_, (_, rest))))))) = h
+  (a, (hr, (e, (c, (d, rest)))))
+
+def to.over(+ws: List<&2, U32>, +two: Nat, +id: Nat, +s: U32, +b: Bool, +me: U32, +md: U32, +lt: U32, +fl: U32, h: L.Has.all(V.Un(Vars(s, b, me, md, lt, fl), Rs(two)), ws)) -> L.Has.all(V.Un(Ee.Facts(s, b, me, 0, 0), O.Areas(Ln.Halves(two), id)), ws):
+  (_, (_, (_, (e, (f, (g, (w, (x, (y, (z, _)))))))))) = h
+  (e, (x, (y, (z, (f, (g, (w, Unit{})))))))
+
+def to.base(+ws: List<&2, U32>, +two: Nat, +s: U32, +b: Bool, +me: U32, +md: U32, +lt: U32, +fl: U32, h: L.Has.all(V.Un(Vars(s, b, me, md, lt, fl), Rs(two)), ws)) -> Sc.Based(ws, s):
+  (_, (_, (_, (_, (_, (_, (_, (_, (y, _))))))))) = h
+  y
+
+# Flat and Late.var have what the end of the decision gives them
+def known.id(+ws: List<&2, U32>, +two: Nat, +s: U32, +b: Bool, +me: U32, +md: U32, +lt: U32, +fl: U32, h: L.Has.all(V.Un(Vars(s, b, me, md, lt, fl), Rs(two)), ws)) -> {Y.Known(ws, fl, lt) == ws : List<&2, U32>}:
+  (_, (c, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (q, _))))))))))))) = h
+  L.selfs([L.Known{G.Late.var(), lt}, L.Known{G.Flat(), fl}], ws, (q, (c, Unit{})))
+
+def lent(+me: U32, +nz: {U32.is_eq(me, 0) == False{} : Bool}) -> {W.Is.lent(me, 0) == True{} : Bool}:
+  %Equal.sym(U32, U32.or(me, 0), me, Hf.u32.or.zero(me)) : {Bool.not(U32.is_eq(_, 0)) == True{} : Bool}
+  %Equal.sym(Bool, U32.is_eq(me, 0), False{}, nz) : {Bool.not(_) == True{} : Bool}
+  {==}
+
+# The join
+# --------
+
+# what the lane sees after Enter: it works, on the record id that nobody has given up, its first entry is its own work, and its room starts at sa
+def Seen(+u: Mm.Buffers, +two: Nat, +id: Nat, +b: Bool, +sa: U32) -> Data:
+  K.P2(S.Link.is(u, two, 17, 1), K.P2(S.Link.is(u, two, G.At.own(), S.Bytes(id)), K.P2(S.Note.is(u, id, U32.add(9, Me.Bit(b)), 0), K.P2(S.Link.is(u, two, 65, 3), K.P2({Me.Read(u, 0, 40) == Some{sa} : Maybe<&2, U32>}, {U32.is_ne(sa, 0) == True{} : Bool})))))
+
+def after(+m: Maybe<&2, Me.St>, +l: Nat, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +us: List<&2, U32>, +xs: List<&2, U32>, +y: Mm.Buffers, +c: Sh.Code, +n: U32, +e: {m == T.Code(c, n, us, cs) : Maybe<&2, Me.St>}, k: @+q: U32 -> Sc.Kept(Ln.Start(l, two), Sl.Slice.size(two), bs, cs, q), h: Ran(T.Code(c, n, us, cs), l, two, cs, xs, y)) -> Ran(m, l, two, bs, xs, y):
+  (+ds, h1) = h
+  (a, h2) = h1
+  (vw, h3) = h2
+  (ba, g) = h3
+  (ds, (Equal.trans(Maybe<&2, Me.St>, m, T.Code(c, n, us, cs), Some{Me.St{xs, ds}}, e, a), (vw, (ba, +q => Sc.kept.trans(Sc.Slice.has(Ln.Start(l, two), Sl.Slice.size(two), q), bs, cs, ds, q, k(q), g(q))))))
+
+# a word of a record is the same for all lanes
+def other(+u: Mm.Buffers, +cs: Mm.Buffers, +l: Nat, +two: Nat, +j: U32, +x: U32, vw: S.View.of(cs, l, two, u), h: {Me.Read(u, 1, j) == Some{x} : Maybe<&2, U32>}) -> {Me.Read(cs, 1, j) == Some{x} : Maybe<&2, U32>}:
+  (_, (_, (e, _))) = vw
+  Sc.read.other(1, u, cs, j, x, e, h)
+
+def ptr(+two: Nat, +id: Nat) -> {Ar.Real(Ar.Ptr{2n, 0}, O.Areas(Ln.Halves(two), id)) == S.Bytes(id) : U32}:
+  Gr.zero(S.Bytes(id))
+
+def over.words(+cs: Mm.Buffers, +l: Nat, +two: Nat, +id: Nat, +u: Mm.Buffers, +b: Bool, +sa: U32, +sm: Sw.Small(two), +vw: S.View.of(cs, l, two, u), h: Seen(u, two, id, b, sa)) -> V.All(O.Words(b, 0, 1), O.Areas(Ln.Halves(two), id), Ln.Start(l, two), cs):
+  (h17, (ho, (h9, _))) = h
+  (own(cs, two, l, id, u, 17n, 17, 1, sm, vw, {==}, h17, {==}), ((%Equal.sym(U32, Ar.Real(Ar.Ptr{2n, 0}, O.Areas(Ln.Halves(two), id)), S.Bytes(id), ptr(two, id)) : V.Holds(1n, G.At.own(), _, O.Areas(Ln.Halves(two), id), Ln.Start(l, two), cs); own(cs, two, l, id, u, 102n, G.At.own(), S.Bytes(id), sm, vw, {==}, ho, {==})), (note(cs, two, l, id, U32.add(9, Me.Bit(b)), 0, other(u, cs, l, two, U32.add(Ls.At(id), U32.add(9, Me.Bit(b))), 0, vw, h9), nine(b, Ln.Halves(two), id)), Unit{})))
+
+def ends(+l: Nat, +two: Nat, +n: U32, +ws: List<&2, U32>, +cs: Mm.Buffers, +u: Mm.Buffers, +id: Nat, +b: Bool, +me: U32, +md: U32, +lt: U32, +fl: U32, +sa: U32, +sm: Sw.Small(two), +vw: S.View.of(cs, l, two, u), +nz: {U32.is_eq(me, 0) == False{} : Bool}, +r: L.Room(ws),
+    +ha: L.Has.all(V.Un(Vars(Ln.Start(l, two), b, me, md, lt, fl), Rs(two)), ws), h: Seen(u, two, id, b, sa)) -> {T.Code(Y.Last(), n, Ee.Runs(ws), cs) == T.Code(G.Top(), n, Ee.Runs(ws), cs) : Maybe<&2, Me.St>}:
+  (_, (_, (_, (h65, (h40, hs))))) = h
+  +s = Ln.Start(l, two)
+  +hb = with.run(ws, two, s, b, me, md, lt, fl, r, ha)
+  %known.id(Ee.Runs(ws), two, s, b, me, md, lt, fl, hb) : {T.Code(Y.Last(), n, Ee.Runs(ws), cs) == T.Code(G.Top(), n, _, cs) : Maybe<&2, Me.St>}
+  last(l, two, n, Ee.Runs(ws), cs, u, b, me, md, lt, fl, sa, sm, vw, nz, hs, h40, h65, L.room.puts([L.Known{Ma.Run(), 1}], ws, r), to.last(Ee.Runs(ws), two, s, b, me, md, lt, fl, is.run(ws, r), hb))
+
+def from(+l: Nat, +two: Nat, +n: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, +us: List<&2, U32>, +ws: List<&2, U32>, +u: Mm.Buffers, +xs: List<&2, U32>, +y: Mm.Buffers, +id: Nat, +b: Bool, +me: U32, +md: U32, +lt: U32, +fl: U32, +sa: U32, +sm: Sw.Small(two), +nz: {U32.is_eq(me, 0) == False{} : Bool}, +r: L.Room(ws),
+    +fi: Ar.Areas.fine(O.Areas(Ln.Halves(two), id)), +ha: L.Has.all(V.Un(Vars(Ln.Start(l, two), b, me, md, lt, fl), Rs(two)), ws), +se: Seen(u, two, id, b, sa), +ok: Sc.Yes(Sc.Code.is_local(G.Top())),
+    +first: {T.Code(X.First(), n, vs, bs) == T.Code(G.Enter(), n, us, bs) : Maybe<&2, Me.St>}, +top: J.Runs(G.Top(), Ee.Runs(ws), u, xs, y), h: Ran(T.Code(G.Enter(), n, us, bs), l, two, bs, ws, u)) -> Ran(T.Code(Y.Rest(), n, vs, bs), l, two, bs, xs, y):
+  (+cs, h1) = h
+  (+a, h2) = h1
+  (+vw, h3) = h2
+  (_, k) = h3
+  +s = Ln.Start(l, two)
+  +e1 = Ee.entered()(vs, bs, us, bs, ws, cs, Ln.Halves(two), id, s, n, b, me, 0, 0, first, a, lent(me, nz), {==}, fi, Ln.fine(two, sm), r, to.over(ws, two, id, s, b, me, md, lt, fl, ha), over.words(cs, l, two, id, u, b, sa, sm, vw, se))
+  +e2 = ends(l, two, n, ws, cs, u, id, b, me, md, lt, fl, sa, sm, vw, nz, r, ha, se)
+  +e = Equal.trans(Maybe<&2, Me.St>, T.Code(Y.Rest(), n, vs, bs), T.Code(Y.Last(), n, Ee.Runs(ws), cs), T.Code(G.Top(), n, Ee.Runs(ws), cs), e1, e2)
+  after(T.Code(Y.Rest(), n, vs, bs), l, two, bs, cs, Ee.Runs(ws), xs, y, G.Top(), n, e, k, ran(G.Top(), l, n, two, Ee.Runs(ws), u, cs, xs, y, sm, ok, to.base(Ee.Runs(ws), two, s, b, me, md, lt, fl, with.run(ws, two, s, b, me, md, lt, fl, r, ha)), vw, top))
+
+# LEMMA. The lane l > 0 takes the offer whose record is id. first: the board gives it to the lane (Enters of ../../Machine/proofs/takes_text.bend); enter: Enter.law; top: Enter.top.law. Then Work.start and all behind it
+# in Group.decide run to where Top ends, on the slice of the lane
+def takes(+l: Nat, +two: Nat, +n: U32, +vs: List<&2, U32>, +v: Mm.Buffers, +bs: Mm.Buffers, +us: List<&2, U32>, +ws: List<&2, U32>, +u: Mm.Buffers, +xs: List<&2, U32>, +y: Mm.Buffers, +id: Nat, +b: Bool, +me: U32, +md: U32, +lt: U32, +fl: U32, +sa: U32, +sm: Sw.Small(two), +vw: S.View.of(bs, l, two, v),
+    +nz: {U32.is_eq(me, 0) == False{} : Bool}, +r: L.Room(ws), +fi: Ar.Areas.fine(O.Areas(Ln.Halves(two), id)), +ba: Sc.Based(us, Ln.Start(l, two)), +ha: L.Has.all(V.Un(Vars(Ln.Start(l, two), b, me, md, lt, fl), Rs(two)), ws), +se: Seen(u, two, id, b, sa),
+    +first: {T.Code(X.First(), n, vs, bs) == T.Code(G.Enter(), n, us, bs) : Maybe<&2, Me.St>}, +enter: J.Runs(G.Enter(), us, v, ws, u), +top: J.Runs(G.Top(), Ee.Runs(ws), u, xs, y)) -> Ran(T.Code(Y.Rest(), n, vs, bs), l, two, bs, xs, y):
+  from(l, two, n, vs, bs, us, ws, u, xs, y, id, b, me, md, lt, fl, sa, sm, nz, r, fi, ha, se, {==}, first, top, ran(G.Enter(), l, n, two, us, v, bs, ws, u, sm, {==}, ba, vw, enter))
