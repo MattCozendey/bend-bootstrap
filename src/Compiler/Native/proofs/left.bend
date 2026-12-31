@@ -4,7 +4,7 @@
 # Left(bs, gs, s, k): the run from the step s stays above the frames gs for k steps, and then it has given them a value. FACT move: after n steps that stay above gs, so many fewer are left. FACT inner: a frame f above gs gets its value
 # first, and then fewer steps are left. FACT cut: a run on some frames goes the same with gs below, and stays above gs.
 #
-# Starts(bs, gs): the block of the first frame is there, and starts with a value for each of its levels. Without this a value for gs could be stuck.
+# Starts(bs, gs): the block of the first frame is there, and starts with a value for each of its levels. Without this a value for gs could be stuck. With no frames in gs the value is that of the program.
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
@@ -68,9 +68,10 @@ def Stays(+bs: Bs(), +gs: Fs(), +s: Fl.Step, i: Nat) -> Data:
 def Starts(+bs: Bs(), gs: Fs()) -> Data:
   match gs:
     case Con{Fl.Frame{+g, +vs}, _}:
-      Sigma<&2, &2, Fl.Code, c => {Fl.Block.find(bs, g) == Some{Fl.Block{g, Fl.Way.frame{}, 1n+Fl.Val.length(vs), c}} : Maybe<&2, Fl.Block>}>
+      Sigma<&2, &2, Nt.Fn, f => Sigma<&2, &2, Fl.Way, w => Sigma<&2, &2, Nat, n => Sigma<&2, &2, Fl.Code, c =>
+        K.P2({Fl.Block.find(bs, g) == Some{Fl.Block{f, w, n, c}} : Maybe<&2, Fl.Block>}, {Bool.and(Fl.Way.is_eq(w, Fl.Way.frame{}), Nat.is_eq(n, 1n+Fl.Val.length(vs))) == True{} : Bool})>>>>
     case Nil{}:
-      No()
+      Unit
 
 # Lengths
 # -------
@@ -103,16 +104,6 @@ def long.no(-G: Type, +us: Fs(), +hs: Fs(), +r: Fs(), e: {r == On(us, hs) : Fs()
 # A value for gs
 # --------------
 
-def way.frame() -> {Fl.Way.is_eq(Fl.Way.frame{}, Fl.Way.frame{}) == True{} : Bool}:
-  {==}
-
-def same(n: Nat) -> {Nat.is_eq(n, n) == True{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      same(p)
-
 # a value for gs starts the block of the first one, on the others
 def Begun(+bs: Bs(), +y: Fl.Val, gs: Fs()) -> Data:
   match gs:
@@ -128,14 +119,17 @@ def start.of(ok: Bool, +c: Fl.Code, +e: Fl.Val, +fs: Fs(), h: {ok == True{} : Bo
     case False{}:
       K.ff({Fl.Step.start(False{}, c, e, fs) == Fl.Step.next{Fl.State{c, e, fs}} : Fl.Step}, h)
 
-def begun(+bs: Bs(), +y: Fl.Val, gs: Fs(), h: Starts(bs, gs)) -> Begun(bs, y, gs):
-  match gs:
-    case Con{Fl.Frame{+g, +vs}, +rest}:
-      (+c, +e) = h
-      (c, (Fl.Val.con{y, vs}, (%Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(bs, g), Some{Fl.Block{g, Fl.Way.frame{}, 1n+Fl.Val.length(vs), c}}, e) : {Fl.Step.enter(_, Fl.Way.frame{}, Fl.Val.con{y, vs}, rest) == Fl.Step.next{Fl.State{c, Fl.Val.con{y, vs}, rest}} : Fl.Step};
-        start.of(Bool.and(Fl.Way.is_eq(Fl.Way.frame{}, Fl.Way.frame{}), Nat.is_eq(1n+Fl.Val.length(vs), Fl.Val.length(Fl.Val.con{y, vs}))), c, Fl.Val.con{y, vs}, rest, same(Fl.Val.length(vs))))))
-    case Nil{}:
-      h
+def begun(+bs: Bs(), +y: Fl.Val, +g: Nt.Fn, +vs: Fl.Val, +rest: Fs(), h: Starts(bs, Con{Fl.Frame{g, vs}, rest})) -> Begun(bs, y, Con{Fl.Frame{g, vs}, rest}):
+  (+f, (+w, (+n, (+c, (e, o))))) = h
+  (c, (Fl.Val.con{y, vs}, (%Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(bs, g), Some{Fl.Block{f, w, n, c}}, e) : {Fl.Step.enter(_, Fl.Way.frame{}, Fl.Val.con{y, vs}, rest) == Fl.Step.next{Fl.State{c, Fl.Val.con{y, vs}, rest}} : Fl.Step};
+    start.of(Bool.and(Fl.Way.is_eq(w, Fl.Way.frame{}), Nat.is_eq(n, 1n+Fl.Val.length(vs))), c, Fl.Val.con{y, vs}, rest, o))))
+
+def Is.next(s: Fl.Step) -> Bool:
+  match s:
+    case Fl.Step.next{_}:
+      True{}
+    case _:
+      False{}
 
 def st(r: Fl.Step, z: Fl.State) -> Fl.State:
   match r:
@@ -155,29 +149,32 @@ def not.begun(-G: Type, +bs: Bs(), +y: Fl.Val, +g: Fl.Frame, +rest: Fs(), +hs: F
 # a state above hs is no value for gs, when hs has as many frames as gs or more
 def not.given(-G: Type, +bs: Bs(), +y: Fl.Val, gs: Fs(), +hs: Fs(), +t: Fl.State, h: Starts(bs, gs), +l: Le(Len(gs), Len(hs)), u: Up(t, hs), e: {Fl.Step.next{t} == Fl.Step.ret(bs, y, gs) : Fl.Step}) -> G:
   match gs:
-    case Con{+g, +rest}:
-      not.begun(G, bs, y, g, rest, hs, t, begun(bs, y, Con{g, rest}, h), l, u, e)
+    case Con{Fl.Frame{+g, +vs}, +rest}:
+      not.begun(G, bs, y, Fl.Frame{g, vs}, rest, hs, t, begun(bs, y, g, vs, rest, h), l, u, e)
     case Nil{}:
-      K.ff(G, h)
+      K.ft(G, Equal.cong(Fl.Step, Bool, z => Is.next(z), Fl.Step.next{t}, Fl.Step.done{y}, e))
 
-def Is.next(s: Fl.Step) -> Bool:
+# stuck or wrong
+def Is.bad(s: Fl.Step) -> Bool:
   match s:
-    case Fl.Step.next{_}:
+    case Fl.Step.stuck{}:
+      True{}
+    case Fl.Step.wrong{}:
       True{}
     case _:
       False{}
 
-def other.begun(-G: Type, +bs: Bs(), +y: Fl.Val, +g: Fl.Frame, +rest: Fs(), +s: Fl.Step, n: {Is.next(s) == False{} : Bool}, b: Begun(bs, y, Con{g, rest}), e: {s == Fl.Step.ret(bs, y, Con{g, rest}) : Fl.Step}) -> G:
+def other.begun(-G: Type, +bs: Bs(), +y: Fl.Val, +g: Fl.Frame, +rest: Fs(), +s: Fl.Step, n: {Is.bad(s) == True{} : Bool}, b: Begun(bs, y, Con{g, rest}), e: {s == Fl.Step.ret(bs, y, Con{g, rest}) : Fl.Step}) -> G:
   (+c, (+v, f)) = b
-  K.ft(G, (%Equal.trans(Fl.Step, s, Fl.Step.ret(bs, y, Con{g, rest}), Fl.Step.next{Fl.State{c, v, rest}}, e, f) : {Is.next(_) == False{} : Bool}; n))
+  K.ff(G, (%Equal.trans(Fl.Step, s, Fl.Step.ret(bs, y, Con{g, rest}), Fl.Step.next{Fl.State{c, v, rest}}, e, f) : {Is.bad(_) == True{} : Bool}; n))
 
-# a step that is no state is no value for gs
-def other.given(-G: Type, +bs: Bs(), +y: Fl.Val, gs: Fs(), +s: Fl.Step, n: {Is.next(s) == False{} : Bool}, h: Starts(bs, gs), e: {s == Fl.Step.ret(bs, y, gs) : Fl.Step}) -> G:
+# a step that is stuck or wrong is no value for gs
+def other.given(-G: Type, +bs: Bs(), +y: Fl.Val, gs: Fs(), +s: Fl.Step, n: {Is.bad(s) == True{} : Bool}, h: Starts(bs, gs), e: {s == Fl.Step.ret(bs, y, gs) : Fl.Step}) -> G:
   match gs:
-    case Con{+g, +rest}:
-      other.begun(G, bs, y, g, rest, s, n, begun(bs, y, Con{g, rest}, h), e)
+    case Con{Fl.Frame{+g, +vs}, +rest}:
+      other.begun(G, bs, y, Fl.Frame{g, vs}, rest, s, n, begun(bs, y, g, vs, rest, h), e)
     case Nil{}:
-      K.ff(G, h)
+      K.ff(G, (%e : {Is.bad(_) == True{} : Bool}; n))
 
 # Fewer steps
 # -----------
@@ -229,13 +226,13 @@ def gets.now(+bs: Bs(), +gs: Fs(), +hs: Fs(), +t: Fl.State, +k: Nat, +x: Fl.Val,
 def Below(+k: Nat, +bs: Bs(), +gs: Fs(), +hs: Fs()) -> Type:
   @+t: Fl.State -> Up(t, hs) -> Left(bs, gs, Fl.Step.next{t}, k) -> Gets(bs, gs, hs, Fl.Step.next{t}, k)
 
-def other.left(-G: Type, k: Nat, +s: Fl.Step, +bs: Bs(), +gs: Fs(), n: {Is.next(s) == False{} : Bool}, b: Starts(bs, gs), h: Left(bs, gs, s, k)) -> G:
+def other.left(-G: Type, k: Nat, +s: Fl.Step, +bs: Bs(), +gs: Fs(), n: {Is.bad(s) == True{} : Bool}, b: Starts(bs, gs), h: Left(bs, gs, s, k)) -> G:
   match k s:
     case 0n +s0:
       (+y, e) = h
       other.given(G, bs, y, gs, s0, n, b, e)
     case 1n+_ Fl.Step.next{_}:
-      K.ft(G, n)
+      K.ff(G, n)
     case 1n+_ Fl.Step.done{_}:
       K.ff(G, h)
     case 1n+_ Fl.Step.stuck{}:

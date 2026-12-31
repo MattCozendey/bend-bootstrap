@@ -152,7 +152,7 @@ def back.zero(+i: Nat, +j: Nat, +m: Nat, +bs: L.Bs(), +g2: Fl.Frame, +fs2: L.Fs(
   %Equal.sym(Nat, i, 0n, ei) : Here(bs, Con{g2, fs2}, Fl.State.run(j, bs, t), _)
   (y, (%ej : {Fl.State.run(_, bs, t) == Fl.Step.ret(bs, y, Con{g2, fs2}) : Fl.Step}; ht))
 
-def ended.no(-G: Type, +z: Fl.Step, n: {L.Is.next(z) == False{} : Bool}, +bs: L.Bs(), +gs: L.Fs(), +k: Nat, +m: Nat, +s: Fl.Step, +b: L.Starts(bs, gs), e: {Fl.State.run(m, bs, s) == z : Fl.Step}, r: Rest(k, m, bs, gs, s)) -> G:
+def ended.no(-G: Type, +z: Fl.Step, n: {L.Is.bad(z) == True{} : Bool}, +bs: L.Bs(), +gs: L.Fs(), +k: Nat, +m: Nat, +s: Fl.Step, +b: L.Starts(bs, gs), e: {Fl.State.run(m, bs, s) == z : Fl.Step}, r: Rest(k, m, bs, gs, s)) -> G:
   (+d, (_, h)) = r
   L.other.left(G, d, z, bs, gs, n, b, (%e : L.Left(bs, gs, _, d); h))
 
