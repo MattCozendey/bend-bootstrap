@@ -135,6 +135,17 @@ def read.none(-G: Type, es: List<&2, Ro.Entry>, +ns: B.Names, +x: Sa.Cell, +s: R
     case Con{Ro.Entry.block{Ro.Spot{_, _}, _, _}, _} +e1: K.none.some(Ro.Sent, G, s, e1)
     case Con{Ro.Entry.retire{_}, _} +e1: K.none.some(Ro.Sent, G, s, e1)
 
+def exact.if(b: Bool, +cs: T.Bytes(), +bs: T.Bytes(), e: {Bool.pick(Res(), b, Some{cs}, None{}) == Some{bs} : Res()}) -> {Some{cs} == Some{bs} : Res()}:
+  match b e:
+    case True{} e1: e1
+    case False{} e1: K.none.some(T.Bytes(), {Some{cs} == Some{bs} : Res()}, bs, e1)
+
+# bytes of the exact length are bytes
+def exact.read(m: Res(), +n: Nat, +bs: T.Bytes(), +e: {Ro.Bytes.exact(m, n) == Some{bs} : Res()}) -> {m == Some{bs} : Res()}:
+  match m e:
+    case Some{+cs} +e1: exact.if(Nat.is_eq(Ro.size(cs), n), cs, bs, e1)
+    case None{} e1: e1
+
 def There(+m: Res()) -> Data:
   Hp.Ex(T.Bytes(), bs => {m == Some{bs} : Res()})
 
@@ -154,23 +165,23 @@ def fits.block(+rest: List<&2, Ro.Entry>, +n: Nat, +cap: Nat, +l: Gc.Le(n, cap),
 def fits.skip(+rest: List<&2, Ro.Entry>, +cap: Nat, +h: Fits(rest, cap)) -> Gc.Le(Ro.Entries.size(rest), Nat.mul(1n+List.length(&2, Ro.Entry, rest), cap)):
   K.le.trans(Ro.Entries.size(rest), Nat.mul(List.length(&2, Ro.Entry, rest), cap), Nat.mul(1n+List.length(&2, Ro.Entry, rest), cap), h, L.le.up(cap, Nat.mul(List.length(&2, Ro.Entry, rest), cap)))
 
-def there.long(+z: Nt.State, +p: Nt.Program, +a: Nat, +n: Nat, +most: Nat, +l: Gc.Le(Pages(z), most), h: There(Sa.Cell.read(Sa.Cell.at(z, p))(a)(n))) -> Gc.Le(n, Bytes.of(most)):
+def there.long(+z: Nt.State, +p: Nt.Program, +a: Nat, +n: Nat, +most: Nat, +l: Gc.Le(Pages(z), most), h: There(Ro.Bytes.exact(Sa.Cell.read(Sa.Cell.at(z, p))(a)(n), n))) -> Gc.Le(n, Bytes.of(most)):
   (+bs, +e) = h
-  cell.long(z, p, a, n, bs, most, l, e)
+  cell.long(z, p, a, n, bs, most, l, exact.read(Sa.Cell.read(Sa.Cell.at(z, p))(a)(n), n, bs, e))
 
 def block.fits(c: Maybe<&2, Ro.Blocks()>, +a: Nat, +n: Nat, +k: U32, +kids: List<&2, U32>, +rest: List<&2, Ro.Entry>, +ns: B.Names, +z: Nt.State, +p: Nt.Program, +sent: Ro.Blocks(), +lent: List<&2, Ro.Spot>, +s: Ro.Sent, +most: Nat, +l: Gc.Le(Pages(z), most),
-  +ec: {Ro.Blocks.add(ns, sent, k, kids, Sa.Cell.read(Sa.Cell.at(z, p))(a)(n)) == c : Maybe<&2, Ro.Blocks()>}, +e: {Read(rest, ns, Sa.Cell.at(z, p), Ro.Sent.with(lent, c)) == Some{s} : Maybe<&2, Ro.Sent>},
+  +ec: {Ro.Blocks.add(ns, sent, k, kids, Ro.Bytes.exact(Sa.Cell.read(Sa.Cell.at(z, p))(a)(n), n)) == c : Maybe<&2, Ro.Blocks()>}, +e: {Read(rest, ns, Sa.Cell.at(z, p), Ro.Sent.with(lent, c)) == Some{s} : Maybe<&2, Ro.Sent>},
   more: @+s0: Ro.Sent -> {Read(rest, ns, Sa.Cell.at(z, p), Some{s0}) == Some{s} : Maybe<&2, Ro.Sent>} -> Fits(rest, Bytes.of(most))) -> Gc.Le(Nat.add(n, Ro.Entries.size(rest)), Nat.mul(1n+List.length(&2, Ro.Entry, rest), Bytes.of(most))):
   match c ec e:
     case None{} _ +e1: read.none(Gc.Le(Nat.add(n, Ro.Entries.size(rest)), Nat.mul(1n+List.length(&2, Ro.Entry, rest), Bytes.of(most))), rest, ns, Sa.Cell.at(z, p), s, e1)
-    case Some{+b} +ec1 +e1: fits.block(rest, n, Bytes.of(most), there.long(z, p, a, n, most, l, add.some(Ro.Blocks.values(sent, kids), Sa.Cell.read(Sa.Cell.at(z, p))(a)(n), ns, sent, k, b, ec1)), more(Ro.Sent{b, lent})(e1))
+    case Some{+b} +ec1 +e1: fits.block(rest, n, Bytes.of(most), there.long(z, p, a, n, most, l, add.some(Ro.Blocks.values(sent, kids), Ro.Bytes.exact(Sa.Cell.read(Sa.Cell.at(z, p))(a)(n), n), ns, sent, k, b, ec1)), more(Ro.Sent{b, lent})(e1))
 
 # FACT: all blocks of a message that can be read
 def entries.fits(es: List<&2, Ro.Entry>, +ns: B.Names, +z: Nt.State, +p: Nt.Program, s0: Ro.Sent, +s: Ro.Sent, +most: Nat, +l: Gc.Le(Pages(z), most), +e: {Read(es, ns, Sa.Cell.at(z, p), Some{s0}) == Some{s} : Maybe<&2, Ro.Sent>}) -> Fits(es, Bytes.of(most)):
   match es s0 e:
     case Nil{} _ _: {==}
     case Con{Ro.Entry.block{Ro.Spot{+a, +n}, +k, +kids}, +rest} Ro.Sent{+sent, +lent} +e1:
-      block.fits(Ro.Blocks.add(ns, sent, k, kids, Sa.Cell.read(Sa.Cell.at(z, p))(a)(n)), a, n, k, kids, rest, ns, z, p, sent, Con{Ro.Spot{a, n}, lent}, s, most, l, {==}, e1, +s1 => +e2 => entries.fits(rest, ns, z, p, s1, s, most, l, e2))
+      block.fits(Ro.Blocks.add(ns, sent, k, kids, Ro.Bytes.exact(Sa.Cell.read(Sa.Cell.at(z, p))(a)(n), n)), a, n, k, kids, rest, ns, z, p, sent, Con{Ro.Spot{a, n}, lent}, s, most, l, {==}, e1, +s1 => +e2 => entries.fits(rest, ns, z, p, s1, s, most, l, e2))
     case Con{Ro.Entry.retire{+k}, +rest} Ro.Sent{+sent, +lent} +e1: fits.skip(rest, Bytes.of(most), entries.fits(rest, ns, z, p, Ro.Sent{Ro.Table.del(~B.Item, sent, k), lent}, s, most, l, e1))
 
 # The pages of a helper

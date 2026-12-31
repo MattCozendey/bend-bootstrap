@@ -120,7 +120,7 @@ def reads.go(cs: Ps.Calls(), os: Ps.Outs(), +k: Nat, +sent: Ro.Blocks(), +lent: 
     case Con{Ps.Call{+t, +x, +w}, +rest} Con{Some{Ps.Block{+p, +bs}}, +more} Tuple{Tuple{Tuple{+hw, +hi}, +hb}, +h2}:
       Equal.trans(Maybe<&2, Ro.Sent>, Read(Con{Ps.Entry(p, bs, k), Ents(rest, more, 1n+k)}, bn, At(prog, m, r, g), Some{Ro.Sent{sent, lent}}), Read(Ents(rest, more, 1n+k), bn, At(prog, m, r, g), Some{Ro.Sent{Ro.Table.put(~B.Item, sent, Key(k), Item(x)), Con{Spot(p, bs), lent}}}),
         Some{Put(rest, more, 1n+k, Ro.Table.put(~B.Item, sent, Key(k), Item(x)), Con{Spot(p, bs), lent})},
-        Rc.entry.read(Ents(rest, more, 1n+k), bn, At(prog, m, r, g), sent, lent, Nat.mul(8n, p), By.len(bs), Key(k), bs, Item(x), Rc.cell.read(bs, p, prog, m, r, g, hw, hi), hb),
+        Rc.entry.read(Ents(rest, more, 1n+k), bn, At(prog, m, r, g), sent, lent, Nat.mul(8n, p), By.len(bs), Key(k), bs, Item(x), Rc.cell.read(bs, p, prog, m, r, g, hw, hi), K.eq.refl(By.len(bs)), hb),
         reads.go(rest, more, 1n+k, Ro.Table.put(~B.Item, sent, Key(k), Item(x)), Con{Spot(p, bs), lent}, bn, prog, m, r, g, h2))
     case Con{Ps.Call{+t, +x, +w}, +rest} Con{None{}, +more} h1: reads.go(rest, more, k, sent, lent, bn, prog, m, r, g, h1)
     case Con{Ps.Call{+t, +x, +w}, +rest} Nil{} _: {==}
