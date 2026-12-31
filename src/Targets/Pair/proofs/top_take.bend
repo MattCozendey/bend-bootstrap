@@ -24,9 +24,6 @@ import ./link/pair_parts.bend as Pp
 import ./link/pair_step.bend as St
 import ./link/pair_talk.bend as Pt
 
-def Parts() -> Type:
-  St.Parts(~I.X, ~I.X, ~I.read, ~I.read)
-
 def Pulses() -> Data:
   Maybe<&2, H.Pulse<X.P()>>
 
@@ -133,7 +130,7 @@ def env(+r: Ro.Run, +ns: B.Names, +cap: Nat) -> Pp.Env:
 
 # known, for n steps of each role. cs: the choices, which nothing here uses
 def Known(+n: Nat, +r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, x: X.P()) -> Type:
-  St.Known(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, 1n+n, n, None{}, cs, env(r, ns, cap), t, x)
+  St.Known(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, 1n+n, n, None{}, cs, Unit, env(r, ns, cap), t, x)
 
 # no count of the steps begins
 def Same(-tq: Maybe<&2, Nat>, -m: L.Link) -> Data:
@@ -156,13 +153,13 @@ def went(w: L.Who, is_lost: Bool, +live: H.Live, +l: L.Link, -tq: Maybe<&2, Nat>
     case L.Who.out{} True{} g: went.act(L.Link.act(l, L.Who.out{}), tq, m, g)
     case L.Who.out{} False{} g: went.act(L.Link.act(l, L.Who.out{}), tq, m, g)
 
-def after(+n: Nat, +r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, +tq: Maybe<&2, Nat>, +y: X.P(), +e: {tq == None{} : Maybe<&2, Nat>}, h: St.Known(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, 1n+n, n, tq, cs, env(r, ns, cap), t, y)) -> Right(says(Ro.Tell.bytes(go()))(y), r, ns, t, z => Known(n, r, ns, cap, cs, t, z)):
-  goes(r, ns, t, y, z => Known(n, r, ns, cap, cs, t, z), (%e : St.Known(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, 1n+n, n, _, cs, env(r, ns, cap), t, y); h))
+def after(+n: Nat, +r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, +tq: Maybe<&2, Nat>, +y: X.P(), +e: {tq == None{} : Maybe<&2, Nat>}, h: St.Known(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, 1n+n, n, tq, cs, Unit, env(r, ns, cap), t, y)) -> Right(says(Ro.Tell.bytes(go()))(y), r, ns, t, z => Known(n, r, ns, cap, cs, t, z)):
+  goes(r, ns, t, y, z => Known(n, r, ns, cap, cs, t, z), (%e : St.Known(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, 1n+n, n, _, cs, Unit, env(r, ns, cap), t, y); h))
 
 # LAW
-def take(~ps: Parts(), +n: Nat, +r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, +x: X.P(), +w: L.Who, +is_lost: Bool, h: Known(n, r, ns, cap, cs, t, x)) -> Fa.Took.keeps(y => Known(n, r, ns, cap, cs, t, y), Fa.take(x, w, is_lost)):
+def take(+n: Nat, +r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, +x: X.P(), +w: L.Who, +is_lost: Bool, h: Known(n, r, ns, cap, cs, t, x)) -> Fa.Took.keeps(y => Known(n, r, ns, cap, cs, t, y), Fa.take(x, w, is_lost)):
   +bs = {Ro.Tell.bytes(go()) : T.Bytes()}
   +tk = {N.Take{w, Fa.live(w), False{}, is_lost} : N.Take}
   none(w, is_lost, y => Known(n, r, ns, cap, cs, t, y), bs, Fa.live(w), x, back(take.with(w, is_lost, bs, Fa.live(w), x), r, ns, t, y => Known(n, r, ns, cap, cs, t, y),
-    St.take(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~ps, tk, 0n, 0n, x, n, None{}, tq => m => Same(tq, m), y => _ => Known(n, r, ns, cap, cs, t, y), cs, env(r, ns, cap), Unit{}, t, says(bs),
+    St.take(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, tk, 0n, 0n, x, n, None{}, tq => m => Same(tq, m), y => _ => Known(n, r, ns, cap, cs, t, y), cs, Unit, env(r, ns, cap), Unit{}, t, says(bs),
       +tq => +y => +e => s => after(n, r, ns, cap, cs, t, tq, y, e, s), +tq => +m => g => went(w, is_lost, Fa.live(w), Fa.link(x), tq, m, g), h)))

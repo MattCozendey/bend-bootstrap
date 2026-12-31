@@ -153,6 +153,7 @@ import ./Targets/Pair/proofs/link/pair_join.bend as PairJoinProof
 import ./Targets/Pair/proofs/top_goes.bend as PairTopGoesProof
 import ./Targets/Pair/proofs/read_size.bend as PairReadSizeProof
 import ./Targets/Pair/proofs/top_law.bend as PairTopProof
+import ./Targets/Pair/proofs/top_proof.bend as PairExactProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Runtime/proofs/lane_regs.bend as LaneRegs
 import ./Compiler/Runtime/proofs/lane_base.bend as LaneBase
