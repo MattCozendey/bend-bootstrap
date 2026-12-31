@@ -14,15 +14,18 @@ import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/fetch.bend as F
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../Machine/proofs/host/model.bend as Md
+import ../../Machine/proofs/host/sure.bend as Sure
 import ../../Machine/proofs/host/awake.bend as Aw
 import ../../Code/impl.bend as Cd
 import ../../../shared/place.bend as Pl
 import ../../../shared/label.bend as Lb
 import ../impl.bend as Lk
+import ../spec.bend as Ls
 import ./step.bend as Sp
 import ./contracts.bend as Ic
 import ./buffers.bend as Bf
 import ./rel.bend as Re
+import ./alike.bend as Al
 import ./frames.bend as Fr
 import ./block.bend as Bl
 import ./nums.bend as Ln
@@ -142,7 +145,7 @@ def fn.depth.le14(f: Nt.Fn, +ds: List<&2, Nat>) -> Li.Le(Nt.Fn.depth(f, ds), 14n
 def number.fn.eq(n: Re.Nums, +f: Nt.Fn, +at_f: U32, hpl: Re.Place.at(n, f, at_f)) ->
   {Re.Number(n, Cd.Word32.fn{f}) == at_f : U32}:
   match n hpl:
-    case Re.Nums{+ps, _} h0:
+    case Re.Nums{+ps, _, +ms} h0:
       %Equal.sym(Maybe<&2, U32>, Pl.Places.get(ps, Lk.Fn.key(f), 5), Some{at_f}, h0) :
         {Maybe.default(&2, U32, _, 0) == at_f : U32}
       {==}
@@ -150,7 +153,7 @@ def number.fn.eq(n: Re.Nums, +f: Nt.Fn, +at_f: U32, hpl: Re.Place.at(n, f, at_f)
 def place.at.unique(n: Re.Nums, +f: Nt.Fn, +a: U32, +b: U32,
   ha: Re.Place.at(n, f, a), hb: Re.Place.at(n, f, b)) -> {a == b : U32}:
   match n ha hb:
-    case Re.Nums{+ps, _} ha0 hb0:
+    case Re.Nums{+ps, _, +ms} ha0 hb0:
       K.some.inj(U32, a, b, K.sym_trans(Maybe<&2, U32>, Pl.Places.get(ps, Lk.Fn.key(f), 5), Some{a}, Some{b}, ha0, hb0))
 
 def wd.fn.elo.hit(+n: Re.Nums, +f: Nt.Fn, +g: Nt.Fn, +at_g: U32, +lo: U32,
@@ -169,6 +172,12 @@ def wd.fn.elo.hit_is(+n: Re.Nums, +w: Nt.Wd, +f: Nt.Fn, +g: Nt.Fn, +at_g: U32, +
     case Tuple{_, Tuple{elo, _}}:
       wd.fn.elo.hit(n, f, g, at_g, lo, h0, hpl, Equal.trans(U32, lo, Re.Lo(n, Cd.Wd.ref(w)), Re.Number(n, Cd.Word32.fn{f}), elo, elo_eq))
 
+def wd.fn.elo.hdr(+n: Re.Nums, +m: Nat, +f: Nt.Fn, +g: Nt.Fn, +at_g: U32, +lo: U32, +hi: U32,
+  h0: {Some{f} == Some{g} : Maybe<&2, Nt.Fn>}, hpl: Re.Place.at(n, g, at_g), hre: Re.Header(n, m, f, lo, hi)) -> {lo == at_g : U32}:
+  match hre:
+    case Tuple{_, Tuple{_, Tuple{elo, _}}}:
+      wd.fn.elo.hit(n, f, g, at_g, lo, h0, hpl, elo)
+
 def wd.fn.elo(w: Nt.Wd, +n: Re.Nums, +g: Nt.Fn, +at_g: U32,
   hfn: {Nt.Wd.fn(w) == Some{g} : Maybe<&2, Nt.Fn>},
   +hpl: Re.Place.at(n, g, at_g),
@@ -184,7 +193,7 @@ def wd.fn.elo(w: Nt.Wd, +n: Re.Nums, +g: Nt.Fn, +at_g: U32,
       +f => h0 => hre0 => wd.fn.elo.hit_is(n, Nt.Wd.fun{f}, f, g, at_g, lo, hi, h0, hpl, {==}, hre0),
       +f => h0 => hre0 => wd.fn.elo.hit_is(n, Nt.Wd.exp{f}, f, g, at_g, lo, hi, h0, hpl, {==}, hre0)),
     {==},
-    +m => +f => h0 => hre0 => wd.fn.elo.hit_is(n, Nt.Wd.hdr{m, f}, f, g, at_g, lo, hi, h0, hpl, {==}, hre0))(hfn)(hre)
+    +m => +f => h0 => hre0 => wd.fn.elo.hdr(n, m, f, g, at_g, lo, hi, h0, hpl, hre0))(hfn)(hre)
 
 def u32.ne.of_nat_ne.if(b: Bool, +x: Nat, +y: Nat,
   eb: {U32.is_eq(U32.from_nat(x), U32.from_nat(y)) == b : Bool},
@@ -229,13 +238,13 @@ def same3.trans(+m0: Mm.Buffers, +m1: Mm.Buffers, +m2: Mm.Buffers,
   Bf.trans(3, m2, m1, m0, s12, s01)
 
 def steps.add2(+k1: Nat, +k2: Nat, +k3: Nat, +c: Md.Cfg, +most: U32) ->
-  {Md.Steps(Nat.add(Nat.add(k1, k2), k3), c, most) == Md.Steps(k3, Md.Steps(k2, Md.Steps(k1, c, most), most), most) : Md.Cfg}:
-  Equal.trans(Md.Cfg, Md.Steps(Nat.add(Nat.add(k1, k2), k3), c, most),
-    Md.Steps(k3, Md.Steps(Nat.add(k1, k2), c, most), most),
-    Md.Steps(k3, Md.Steps(k2, Md.Steps(k1, c, most), most), most),
+  {Sure.Steps(Nat.add(Nat.add(k1, k2), k3), c, most) == Sure.Steps(k3, Sure.Steps(k2, Sure.Steps(k1, c, most), most), most) : Md.Cfg}:
+  Equal.trans(Md.Cfg, Sure.Steps(Nat.add(Nat.add(k1, k2), k3), c, most),
+    Sure.Steps(k3, Sure.Steps(Nat.add(k1, k2), c, most), most),
+    Sure.Steps(k3, Sure.Steps(k2, Sure.Steps(k1, c, most), most), most),
     Hs.steps.add(Nat.add(k1, k2), k3, c, most),
-    Equal.cong(Md.Cfg, Md.Cfg, z => Md.Steps(k3, z, most), Md.Steps(Nat.add(k1, k2), c, most),
-      Md.Steps(k2, Md.Steps(k1, c, most), most), Hs.steps.add(k1, k2, c, most)))
+    Equal.cong(Md.Cfg, Md.Cfg, z => Sure.Steps(k3, z, most), Sure.Steps(Nat.add(k1, k2), c, most),
+      Sure.Steps(k2, Sure.Steps(k1, c, most), most), Hs.steps.add(k1, k2, c, most)))
 
 def bool.not_eq.false(+b: Nat, h: {Bool.not(Nat.is_eq(b, 1n)) == True{} : Bool}) -> {Nat.is_eq(b, 1n) == False{} : Bool}:
   K.not.t(Nat.is_eq(b, 1n), h)
@@ -249,42 +258,46 @@ def snoc.valid_le(+vs: List<&2, Nt.Wd>, +w: Nt.Wd, +top: Nat, h: Li.Le(1n+Nv.Wds
 # ------------------------------------------------------------
 
 type Env is Data:
-  Env{c: Rp.Source, ds: List<&2, Nat>, top: Nat, ps: Pl.Places, ls: Lb.Labels, xs: Md.Bytes(), qs: Md.Bytes(), most: U32}
+  Env{c: Rp.Source, ds: List<&2, Nat>, top: Nat, ps: Pl.Places, ls: Lb.Labels, xs: Md.Bytes(), qs: Md.Bytes(), most: U32, ms: Re.Marks()}
 
 def Env.c(e: Env) -> Rp.Source:
   match e:
-    case Env{c, _, _, _, _, _, _, _}: c
+    case Env{c, _, _, _, _, _, _, _, _}: c
 
 def Env.ds(e: Env) -> List<&2, Nat>:
   match e:
-    case Env{_, ds, _, _, _, _, _, _}: ds
+    case Env{_, ds, _, _, _, _, _, _, _}: ds
 
 def Env.top(e: Env) -> Nat:
   match e:
-    case Env{_, _, top, _, _, _, _, _}: top
+    case Env{_, _, top, _, _, _, _, _, _}: top
 
 def Env.ps(e: Env) -> Pl.Places:
   match e:
-    case Env{_, _, _, ps, _, _, _, _}: ps
+    case Env{_, _, _, ps, _, _, _, _, _}: ps
 
 def Env.ls(e: Env) -> Lb.Labels:
   match e:
-    case Env{_, _, _, _, ls, _, _, _}: ls
+    case Env{_, _, _, _, ls, _, _, _, _}: ls
 
 def Env.xs(e: Env) -> Md.Bytes():
   match e:
-    case Env{_, _, _, _, _, xs, _, _}: xs
+    case Env{_, _, _, _, _, xs, _, _, _}: xs
 
 def Env.qs(e: Env) -> Md.Bytes():
   match e:
-    case Env{_, _, _, _, _, _, qs, _}: qs
+    case Env{_, _, _, _, _, _, qs, _, _}: qs
 
 def Env.most(e: Env) -> U32:
   match e:
-    case Env{_, _, _, _, _, _, _, most}: most
+    case Env{_, _, _, _, _, _, _, most, _}: most
+
+def Env.ms(e: Env) -> Re.Marks():
+  match e:
+    case Env{_, _, _, _, _, _, _, _, ms}: ms
 
 def Env.n(+e: Env) -> Re.Nums:
-  Re.Nums{Env.ps(e), Env.ls(e)}
+  Re.Nums{Env.ps(e), Env.ls(e), Env.ms(e)}
 
 def Env.fs(+e: Env) -> List<&2, Nt.Fun>:
   Ss.Program.funs(Env.c(e))
@@ -293,7 +306,11 @@ def Env.two(+e: Env) -> U32:
   U32.from_nat(Nat.double(Env.top(e)))
 
 def Env.pe(+e: Env, +m: Mm.Buffers) -> Data:
-  Ss.ProgEnv(Env.c(e), Env.ds(e), Env.top(e), Env.ps(e), Env.ls(e), m)
+  Ic.ProgEnv(Env.c(e), Env.ds(e), Env.top(e), Env.ps(e), Env.ls(e), Env.ms(e), m)
+
+# the code of f runs
+def Env.at(+e: Env, +f: Nt.Fn) -> Env:
+  Env{Env.c(e), Env.ds(e), Env.top(e), Env.ps(e), Env.ls(e), Env.xs(e), Env.qs(e), Env.most(e), Re.Marks.at(Env.ms(e), f)}
 
 type Cal is Data:
   Cal{bank: Bool, pc: U32, vs: List<&2, Nt.Wd>, cs: List<&2, Fr.Saved>}
@@ -367,10 +384,10 @@ def Mch.gs(mc: Mch) -> List<&2, Maybe<&2, Nat>>:
     case Mch{_, _, g}: g
 
 def Mch.step(+mc: Mch, +ev: Env, +k: Nat, +m1: Mm.Buffers, +gs1: List<&2, Maybe<&2, Nat>>) -> Mch:
-  Mch{Md.Steps(k, Mch.cfg(mc), Env.most(ev)), m1, gs1}
+  Mch{Sure.Steps(k, Mch.cfg(mc), Env.most(ev)), m1, gs1}
 
 def Mch.step0(+mc: Mch, +ev: Env, +k: Nat, +m1: Mm.Buffers) -> Mch:
-  Mch{Md.Steps(k, Mch.cfg(mc), Env.most(ev)), m1, Mch.gs(mc)}
+  Mch{Sure.Steps(k, Mch.cfg(mc), Env.most(ev)), m1, Mch.gs(mc)}
 
 # Short predicate aliases (all `Data` except `ExecRet`/`ExecOut`)
 def ExpRun(+e: Nt.Exp, +vs: List<&2, Nt.Wd>, +st: St) -> Maybe<&2, Nt.Wd>:
@@ -470,7 +487,7 @@ def ExecRet(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, +vs: List<
               K.P2(Bl.Same3(Mch.m(mc), m2),
                 K.P2(Ss.StateInv(Env.n(ev), Env.top(ev), Env.two(ev), ws2, gs_r2, pg2, U32.to_nat(Env.most(ev)),
                        Nt.Wds.snoc(Cal.vs(cl), w_out), Cal.cs(cl), Cal.bank(cl), m2, Env.most(ev)),
-                  Aw.At(Md.Steps(k, Mch.cfg(mc), Env.most(ev)), m2, U32.add(Cal.pc(cl), 4),
+                  Aw.At(Sure.Steps(k, Mch.cfg(mc), Env.most(ev)), m2, U32.add(Cal.pc(cl), 4),
                     U32.from_nat(Fr.Fp(sp0, Env.top(ev), Cal.bank(cl))),
                     U32.from_nat(Fr.Alt(sp0, Env.top(ev), Cal.bank(cl))),
                     U32.from_nat(sp0), Env.two(ev), 4294967295, gs2, Env.xs(ev), Env.qs(ev))))))),
@@ -500,7 +517,7 @@ def with.ret5(+b: Nat, +ev: Env, +cl: Cal, +w_out: Nt.Wd, +st: St, +mc: Mch, R: 
   k: @+k1: Nat -> @+m1: Mm.Buffers -> L.Le(k1, b) -> Bl.Same3(Mch.m(mc), m1) ->
     Ss.StateInv(Env.n(ev), Env.top(ev), Env.two(ev), St.ws(st), St.gs_r(st), St.pg(st), U32.to_nat(Env.most(ev)),
       Nt.Wds.snoc(Cal.vs(cl), w_out), Cal.cs(cl), Cal.bank(cl), m1, Env.most(ev)) ->
-    Aw.At(Md.Steps(k1, Mch.cfg(mc), Env.most(ev)), m1, U32.add(Cal.pc(cl), 4),
+    Aw.At(Sure.Steps(k1, Mch.cfg(mc), Env.most(ev)), m1, U32.add(Cal.pc(cl), 4),
       U32.from_nat(Fr.Fp(Cal.sp(cl), Env.top(ev), Cal.bank(cl))),
       U32.from_nat(Fr.Alt(Cal.sp(cl), Env.top(ev), Cal.bank(cl))),
       U32.from_nat(Cal.sp(cl)), Env.two(ev), 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev)) -> R) -> R:
@@ -598,7 +615,7 @@ def dat.same3(+cl: Cal, +m: Mm.Buffers, +m1: Mm.Buffers, +s3: Bl.Same3(m, m1), h
 def env_ok.same3(+ev: Env, +cl: Cal, +m: Mm.Buffers, +m1: Mm.Buffers, +d: Nat,
   +s3: Bl.Same3(m, m1), eo: EnvOk(ev, cl, m, d)) -> EnvOk(ev, cl, m1, d):
   (hm, (hpe, (hdat, (hvc, hd)))) = eo
-  (hm, (Ss.prog_env.same3(Env.c(ev), Env.ds(ev), Env.top(ev), Env.ps(ev), Env.ls(ev), m, m1, s3, hpe),
+  (hm, (Ss.prog_env.same3(Env.c(ev), Env.ds(ev), Env.top(ev), Env.ps(ev), Env.ls(ev), Env.ms(ev), m, m1, s3, hpe),
     (dat.same3(cl, m, m1, s3, hdat), (hvc, hd))))
 
 def env_ok.most(+ev: Env, +cl: Cal, +m: Mm.Buffers, +d: Nat, eo: EnvOk(ev, cl, m, d)) -> {U32.is_lt(Env.most(ev), 65536) == True{} : Bool}:
@@ -645,26 +662,26 @@ def env_ok.inj(+ev: Env, +cl: Cal, +m: Mm.Buffers, +d: Nat, eo: EnvOk(ev, cl, m,
 
 def lookup.prog_env(+ev: Env, +m: Mm.Buffers, +f: Nt.Fn, +f0: Nt.Fn, +ar: Nat, +body: Nt.Ins,
   +henv: Env.pe(ev, m), +hfind: {Nt.Fun.find(Env.fs(ev), f) == Some{Nt.Fun{f0, ar, body}} : Maybe<&2, Nt.Fun>}) ->
-  K.P2({f0 == f : Nt.Fn}, Is.ProgBody(Env.fs(ev), Env.ds(ev), Env.top(ev), Env.n(ev), m, f, ar, body)):
-  Is.prog_env.lookup(Env.c(ev), Env.ds(ev), Env.top(ev), Env.ps(ev), Env.ls(ev), m, f, f0, ar, body, henv, hfind)
+  K.P2({f0 == f : Nt.Fn}, Is.ProgBody(Env.fs(ev), Env.ds(ev), Env.top(ev), Env.n(Env.at(ev, f)), m, f, ar, body)):
+  Is.prog_env.lookup(Env.c(ev), Env.ds(ev), Env.top(ev), Env.ps(ev), Env.ls(ev), Env.ms(ev), m, f, f0, ar, body, henv, hfind)
 
 def any_takes.prog_env(+ev: Env, +m: Mm.Buffers, +k: Nat, +henv: Env.pe(ev, m),
   +hany: {Nt.Fun.any_takes(Env.fs(ev), k) == True{} : Bool}) ->
   K.P2({Nat.is_lt(k, Nt.Fun.limit()) == True{} : Bool}, Li.Le(k, Env.top(ev))):
-  Is.prog_env.any_takes(Env.c(ev), Env.ds(ev), Env.top(ev), Env.ps(ev), Env.ls(ev), m, k, henv, hany)
+  Is.prog_env.any_takes(Env.c(ev), Env.ds(ev), Env.top(ev), Env.ps(ev), Env.ls(ev), Env.ms(ev), m, k, henv, hany)
 
 def ProgBodyKc(+body: Nt.Ins, +ar: Nat, +at_f: U32) -> U32:
   U32.add(U32.add(at_f, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, Ex.Out.xs(Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}})))), 2n))
 
 def with.prog_body(+ev: Env, +m: Mm.Buffers, +f: Nt.Fn, +f0: Nt.Fn, +ar: Nat, +body: Nt.Ins, R: Type,
-  lu: K.P2({f0 == f : Nt.Fn}, Is.ProgBody(Env.fs(ev), Env.ds(ev), Env.top(ev), Env.n(ev), m, f, ar, body)),
+  lu: K.P2({f0 == f : Nt.Fn}, Is.ProgBody(Env.fs(ev), Env.ds(ev), Env.top(ev), Env.n(Env.at(ev, f)), m, f, ar, body)),
   k: @+at_f: U32 -> Re.Place.at(Env.n(ev), f, at_f) ->
     {Nat.is_lt(ar, Nt.Fun.limit()) == True{} : Bool} ->
     {Nt.Ins.is_valid(body, ar, Env.fs(ev), Env.ds(ev), Nt.Fn.depth(f, Env.ds(ev))) == True{} : Bool} ->
     BTop(ev, Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}})) ->
-    Iwo(ev, Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}})) ->
+    Iwo(Env.at(ev, f), Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}})) ->
     F.At(m, 3, at_f, U32.from_nat(ar)) ->
-    Blk(ev, Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}}), m, U32.add(at_f, 1), ProgBodyKc(body, ar, at_f)) -> R) -> R:
+    Blk(Env.at(ev, f), Cd.Ins.code(body, ar, Cd.Out{0, ar, Nil{}}), m, U32.add(at_f, 1), ProgBodyKc(body, ar, at_f)) -> R) -> R:
   (_, (+at_f, (hpl, (hlt, (hvi, (htop, (hiw, (hfat, hb)))))))) = lu
   k(at_f)(hpl)(hlt)(hvi)(htop)(hiw)(hfat)(hb)
 
@@ -767,7 +784,7 @@ def out.more.on(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, +vs: L
   +hk: L.Le(nf, k), em: {InsRun(nf, body, vs, st, ev, Nil{}) == Nt.Res.more{} : Nt.Res},
   on: Sigma<&2, &2, List<&2, U32>, vs_on => Sigma<&2, &2, Mm.Buffers, mb_on =>
     Sigma<&2, &2, Nat, b_on => Sigma<&2, &2, Md.Rest, r_on =>
-      K.P2({Md.Rest.reqs(r_on) == Env.qs(ev) : Md.Bytes()}, {Md.Steps(k, Mch.cfg(mc), Env.most(ev)) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg})>>>>) ->
+      K.P2({Md.Rest.reqs(r_on) == Env.qs(ev) : Md.Bytes()}, {Sure.Steps(k, Mch.cfg(mc), Env.most(ev)) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg})>>>>) ->
   ExecOut(bound, nf, ev, cl, body, vs, st, mc):
   (+vs_on, (+mb_on, (+b_on, (+r_on, hon)))) = on
   (Nil{}, Inr{Inl{(Ss.open_all_true.nil(Mch.gs(mc)), (em, (k, (vs_on, (mb_on, (b_on, (r_on, (hk, hon))))))))}})
@@ -779,7 +796,7 @@ def out.more.at(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +bank: Bool,
   at: AtF(ev, cl, bank, Mch.step0(mc, ev, k, m1), pc1)) ->
   ExecOut(bound, nf, ev, cl, body, vs, st, mc):
   out.more.on(bound, nf, ev, cl, body, vs, st, mc, k, hk, em,
-    Is.at.cfg.on(Md.Steps(k, Mch.cfg(mc), Env.most(ev)), m1, pc1,
+    Is.at.cfg.on(Sure.Steps(k, Mch.cfg(mc), Env.most(ev)), m1, pc1,
       U32.from_nat(Fr.Fp(1n+Cal.sp(cl), Env.top(ev), bank)),
       U32.from_nat(Fr.Alt(1n+Cal.sp(cl), Env.top(ev), bank)),
       U32.from_nat(1n+Cal.sp(cl)), Env.two(ev), 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), at))
@@ -825,8 +842,8 @@ def out.lift_ex(+b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +nf2: Nat, +ev: Env, 
           InsRun(nf2, body2, vs2, st2, ev, oks2), Nt.Res.more{}, erun(oks2), em),
          (Nat.add(k1, k2), (vs_on, (mb_on, (b_on, (r_on,
            (K.le.trans(nf, Nat.add(k1, nf2), Nat.add(k1, k2), hmore, Ct.le.add(k1, k1, nf2, k2, K.le.refl(k1), hk2)),
-            (hq, Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
-              Md.Steps(k2, Md.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Md.Cfg.on{vs_on, mb_on, b_on, r_on},
+            (hq, Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
+              Sure.Steps(k2, Sure.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Md.Cfg.on{vs_on, mb_on, b_on, r_on},
               Hs.steps.add(k1, k2, Mch.cfg(mc), Env.most(ev)), hon))))))))))}})
     case Tuple{+oks2, Inr{Inr{Inl{Tuple{ho2, Tuple{et, Tuple{+k2, Tuple{+hk2, hend}}}}}}}}:
       (List.append(&2, Bool, oks1, oks2), Inr{Inr{Inl{(Ss.open_all_true.app(Mch.gs(mc), gs1, oks1, oks2, hgr1, ho1, ho2),
@@ -843,8 +860,8 @@ def out.lift_ex(+b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +nf2: Nat, +ev: Env, 
            (Ss.open_all_true.app(Mch.gs(mc), gs1, oks1, oks2, hgr1, ho1, ho2),
             (same3.trans(Mch.m(mc), m1, m2, s3_2, s3_1),
              (hsi2,
-              %Equal.sym(Md.Cfg, Md.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
-                Md.Steps(k2, Md.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Hs.steps.add(k1, k2, Mch.cfg(mc), Env.most(ev))) :
+              %Equal.sym(Md.Cfg, Sure.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
+                Sure.Steps(k2, Sure.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Hs.steps.add(k1, k2, Mch.cfg(mc), Env.most(ev))) :
                 Aw.At(_, m2, U32.add(Cal.pc(cl), 4), U32.from_nat(Fr.Fp(sp0, Env.top(ev), Cal.bank(cl))),
                   U32.from_nat(Fr.Alt(sp0, Env.top(ev), Cal.bank(cl))), U32.from_nat(sp0), Env.two(ev), 4294967295, gs2, Env.xs(ev), Env.qs(ev));
               at2))))),
@@ -891,6 +908,31 @@ def out.weaken(+b1: Nat, +b2: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, 
     case Tuple{+oks, Inr{Inr{Inr{Tuple{+w_out, Tuple{+ws2, Tuple{+gs_r2, Tuple{+pg2, Tuple{+k, Tuple{+m2, Tuple{+gs2, Tuple{Tuple{+hk, rest}, er}}}}}}}}}}}}:
       (oks, Inr{Inr{Inr{(w_out, (ws2, (gs_r2, (pg2, (k, (m2, (gs2, ((K.le.trans(k, b1, b2, hk, hle), rest), er))))))))}}})
 
+# Into the code of f and back
+# ---------------------------
+
+def si.like(+ev: Env, +f: Nt.Fn, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +m: Mm.Buffers, h: SI(ev, cl, bank, vs, st, m)) -> SI(Env.at(ev, f), cl, bank, vs, st, m):
+  (hi, rest) = h
+  (Al.inv.like(Env.top(ev), Env.two(ev), Nt.State{St.ws(st), St.gs_r(st), St.pg(st), U32.to_nat(Env.most(ev)), Nil{}}, vs, Cal.saved(cl), bank,
+    Env.ps(ev), Env.ls(ev), Env.ms(ev), Re.Marks.at(Env.ms(ev), f), Al.like.at(Env.ms(ev), f), m, hi), rest)
+
+def env_ok.like(+ev: Env, +f: Nt.Fn, +cl: Cal, +m: Mm.Buffers, +d: Nat, h: EnvOk(ev, cl, m, d)) -> EnvOk(Env.at(ev, f), cl, m, d):
+  (hm, ((hv, (h8, (h24, (hl, (hk, (hb, (hd, hin))))))), rest)) = h
+  +bs = Ls.Source.bodies(Env.c(ev))
+  (hm, ((hv, (h8, (h24, (hl, (hk, (Al.bodies.labels.like(bs, Env.ps(ev), Env.ls(ev), Env.ms(ev), Re.Marks.at(Env.ms(ev), f), hb),
+    (hd, Al.source.like(Env.c(ev), f, Env.ps(ev), Env.ls(ev), Env.ms(ev), m, hin)))))))), rest))
+
+def out.back(+b: Nat, +nf: Nat, +ev: Env, +f: Nt.Fn, +cl: Cal, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch,
+  sub: ExecOut(b, nf, Env.at(ev, f), cl, body, vs, st, mc)) -> ExecOut(b, nf, ev, cl, body, vs, st, mc):
+  match sub:
+    case Tuple{+oks, Inl{hw}}: (oks, Inl{hw})
+    case Tuple{+oks, Inr{Inl{hm}}}: (oks, Inr{Inl{hm}})
+    case Tuple{+oks, Inr{Inr{Inl{ht}}}}: (oks, Inr{Inr{Inl{ht}}})
+    case Tuple{+oks, Inr{Inr{Inr{Tuple{+w_out, Tuple{+ws2, Tuple{+gs_r2, Tuple{+pg2, Tuple{+k, Tuple{+m2, Tuple{+gs2, Tuple{Tuple{hk, Tuple{hg, Tuple{ho, Tuple{h3, Tuple{Tuple{hi, more}, hat}}}}}, er}}}}}}}}}}}}:
+      (oks, Inr{Inr{Inr{(w_out, (ws2, (gs_r2, (pg2, (k, (m2, (gs2, ((hk, (hg, (ho, (h3, ((
+        Al.inv.like(Env.top(ev), Env.two(ev), Nt.State{ws2, gs_r2, pg2, U32.to_nat(Env.most(ev)), Nil{}}, Nt.Wds.snoc(Cal.vs(cl), w_out), Cal.cs(cl), Cal.bank(cl),
+          Env.ps(ev), Env.ls(ev), Re.Marks.at(Env.ms(ev), f), Env.ms(ev), Al.like.back(Env.ms(ev), f), m2, hi), more), hat))))), er))))))))}}})
+
 def out.chain_call(+b1: Nat, +b_cal: Nat, +b_d: Nat, +bound: Nat, +p: Nat, +ev: Env, +cl: Cal, +bank: Bool,
   +body: Nt.Ins, +body_f: Nt.Ins, +d_ins: Nt.Ins,
   +vs: List<&2, Nt.Wd>, +vs_args: List<&2, Nt.Wd>, +st: St, +pc_call: U32, +mc: Mch, +k1: Nat, +m1: Mm.Buffers,
@@ -919,8 +961,8 @@ def out.chain_call(+b1: Nat, +b_cal: Nat, +b_d: Nat, +bound: Nat, +p: Nat, +ev: 
           InsRun(p, body_f, vs_args, st, ev, oks1), Nt.Res.more{}, em)),
         (Nat.add(k1, k2), (vs_on, (mb_on, (b_on, (r_on,
           (Ct.le.add(1n, k1, p, k2, hge1, hk2),
-           (hq, Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
-             Md.Steps(k2, Md.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Md.Cfg.on{vs_on, mb_on, b_on, r_on},
+           (hq, Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
+             Sure.Steps(k2, Sure.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Md.Cfg.on{vs_on, mb_on, b_on, r_on},
              Hs.steps.add(k1, k2, Mch.cfg(mc), Env.most(ev)), hon))))))))))}})
     case Tuple{+oks1, Inr{Inr{Inl{Tuple{ho1, Tuple{et, Tuple{+k2, Tuple{+hk2, hend}}}}}}}}:
       (oks1, Inr{Inr{Inl{(ho1, (Equal.trans(Nt.Res, InsRun(1n+p, body, vs, st, ev, oks1),
@@ -938,7 +980,7 @@ def out.chain_call(+b1: Nat, +b_cal: Nat, +b_d: Nat, +bound: Nat, +p: Nat, +ev: 
       +k12 = Nat.add(k1, k2)
       sub_d = cont_d(w_out)(st2)(k2)(m2)(gs2)(s3_2)(hsi2)(at2)
       sub_d2 : ExecOut(b_d, 1n+p, ev, cl, d_ins, Nt.Wds.snoc(vs, w_out), st2, Mch.step(mc, ev, k12, m2, gs2)) =
-        (%Equal.sym(Md.Cfg, Md.Steps(k12, Mch.cfg(mc), Env.most(ev)), Md.Steps(k2, Md.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Hs.steps.add(k1, k2, Mch.cfg(mc), Env.most(ev))) :
+        (%Equal.sym(Md.Cfg, Sure.Steps(k12, Mch.cfg(mc), Env.most(ev)), Sure.Steps(k2, Sure.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Hs.steps.add(k1, k2, Mch.cfg(mc), Env.most(ev))) :
           ExecOut(b_d, 1n+p, ev, cl, d_ins, Nt.Wds.snoc(vs, w_out), st2, Mch{_, m2, gs2}); sub_d)
       +hle_d = K.le.trans(Nat.add(Nat.add(b1, b_cal), b_d), Nat.add(b1, Nat.add(b_cal, b_d)), bound,
         Li.le([b1, b_cal, b_d], [], Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.v{2n}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}, Unit{}, {==}), hle)
@@ -995,7 +1037,7 @@ def out.chain_fix.ret_check(tb: Maybe<&2, Bool>,
         ExecOut(bound, 1n+p, ev, cl, body, vs, st, mc),
         Is.step.fix.none_check(Env.n(ev), Env.top(ev), St.ws(st2), St.gs_r(st2), St.pg(st2), vs, w_out,
           Cal.pc(cl), Cal.bank(cl), Cal.vs(cl), Cal.cs(cl), bank, q0, True{},
-          Md.Steps(k2, Md.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), m2, U32.add(pc_call, 4), kc_tr, 4294967295,
+          Sure.Steps(k2, Sure.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), m2, U32.add(pc_call, 4), kc_tr, 4294967295,
           gs2, Env.xs(ev), Env.qs(ev), Env.most(ev), hvs_top, hvs2_top, hsp, hbool, hu, etrue, hdat2, hsi2, hb_tr2, at2),
         +k3 => +m3 => +hk3 => s3_3 => hsi3 => at3 =>
           +k12 = Nat.add(k1, k2)
@@ -1006,8 +1048,8 @@ def out.chain_fix.ret_check(tb: Maybe<&2, Bool>,
           (oks1, Inr{Inr{Inr{(Nt.Status.none(), (St.ws(st2), (St.gs_r(st2), (St.pg(st2), (Nat.add(k12, k3), (m3, (gs2,
             ((hk_tot, (hgr1, (ho1, (same3.trans(Mch.m(mc), m2, m3, s3_3, s3_12),
               (hsi3,
-               %Equal.sym(Md.Cfg, Md.Steps(Nat.add(k12, k3), Mch.cfg(mc), Env.most(ev)),
-                 Md.Steps(k3, Md.Steps(k2, Md.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Env.most(ev)),
+               %Equal.sym(Md.Cfg, Sure.Steps(Nat.add(k12, k3), Mch.cfg(mc), Env.most(ev)),
+                 Sure.Steps(k3, Sure.Steps(k2, Sure.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Env.most(ev)),
                  steps.add2(k1, k2, k3, Mch.cfg(mc), Env.most(ev))) :
                  Aw.At(_, m3, U32.add(Cal.pc(cl), 4), U32.from_nat(Fr.Fp(sp0, Env.top(ev), Cal.bank(cl))),
                    U32.from_nat(Fr.Alt(sp0, Env.top(ev), Cal.bank(cl))), U32.from_nat(sp0), Env.two(ev), 4294967295, gs2, Env.xs(ev), Env.qs(ev));
@@ -1025,14 +1067,14 @@ def out.chain_fix.ret_check(tb: Maybe<&2, Bool>,
         ExecOut(bound, 1n+p, ev, cl, body, vs, st, mc),
         Is.step.fix.none_check(Env.n(ev), Env.top(ev), St.ws(st2), St.gs_r(st2), St.pg(st2), vs, w_out,
           Cal.pc(cl), Cal.bank(cl), Cal.vs(cl), Cal.cs(cl), bank, q0, False{},
-          Md.Steps(k2, Md.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), m2, U32.add(pc_call, 4), kc_tr, 4294967295,
+          Sure.Steps(k2, Sure.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), m2, U32.add(pc_call, 4), kc_tr, 4294967295,
           gs2, Env.xs(ev), Env.qs(ev), Env.most(ev), hvs_top, hvs2_top, hsp, hbool, hu, efalse, hdat2, hsi2, hb_tr2, at2),
         +k3 => +m3 => +pc3 => +kc3 => +hk3 => +s3_3 => hb3 => hsi3 => at3 =>
           +k123 = Nat.add(Nat.add(k1, k2), k3)
           sub_d = cont_d(k3)(m3)(pc3)(kc3)(s3_3)(hsi3)(hb3)(at3)
           sub_d2 : ExecOut(b_d, 1n+p, ev, cl, d_ins, Nt.Wds.snoc(vs, w_out), st2, Mch.step(mc, ev, k123, m3, gs2)) =
-            (%Equal.sym(Md.Cfg, Md.Steps(k123, Mch.cfg(mc), Env.most(ev)),
-              Md.Steps(k3, Md.Steps(k2, Md.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Env.most(ev)),
+            (%Equal.sym(Md.Cfg, Sure.Steps(k123, Mch.cfg(mc), Env.most(ev)),
+              Sure.Steps(k3, Sure.Steps(k2, Sure.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Env.most(ev)),
               steps.add2(k1, k2, k3, Mch.cfg(mc), Env.most(ev))) :
               ExecOut(b_d, 1n+p, ev, cl, d_ins, Nt.Wds.snoc(vs, w_out), st2, Mch{_, m3, gs2}); sub_d)
           +hle_d = K.le.trans(Nat.add(Nat.add(Nat.add(b1, b_cal), 4n), b_d), Nat.add(b1, Nat.add(b_cal, Nat.add(4n, b_d))), bound,
@@ -1084,8 +1126,8 @@ def out.chain_fix(+b1: Nat, +b_cal: Nat, +b_d: Nat, +bound: Nat, +p: Nat, +ev: E
           InsRun(p, body_f, vs_args, st, ev, oks1), Nt.Res.more{}, em)),
         (Nat.add(k1, k2), (vs_on, (mb_on, (b_on, (r_on,
           (Ct.le.add(1n, k1, p, k2, hge1, hk2),
-           (hq, Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
-             Md.Steps(k2, Md.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Md.Cfg.on{vs_on, mb_on, b_on, r_on},
+           (hq, Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
+             Sure.Steps(k2, Sure.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Md.Cfg.on{vs_on, mb_on, b_on, r_on},
              Hs.steps.add(k1, k2, Mch.cfg(mc), Env.most(ev)), hon))))))))))}})
     case Tuple{+oks1, Inr{Inr{Inl{Tuple{ho1, Tuple{et, Tuple{+k2, Tuple{+hk2, hend}}}}}}}}:
       (oks1, Inr{Inr{Inl{(ho1, (Equal.trans(Nt.Res, InsRun(1n+p, body, vs, st, ev, oks1),
@@ -1408,7 +1450,7 @@ def GoSame(+nf: Nat, +d_ins: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool
 def GoCallee(+p: Nat, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +u: Nat) -> Type:
   @+ws_args: List<&2, Nt.Wd> -> @+body_f: Nt.Ins -> @+at_f: U32 -> @+pc_c: U32 -> @+k1: Nat -> @+m1: Mm.Buffers -> @+kc_f: U32 ->
     EnvOk(ev, Cal.push(cl, pc_c, bank, vs), m1, Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev))) ->
-    CodeOk(ev, body_f, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, ws_args, m1, U32.add(at_f, 1), kc_f, Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev))) ->
+    CodeOk(Env.at(ev, Nt.Fn.rt{u}), body_f, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, ws_args, m1, U32.add(at_f, 1), kc_f, Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev))) ->
     SI(ev, Cal.push(cl, pc_c, bank, vs), False{}, ws_args, st, m1) ->
     AtF(ev, Cal.push(cl, pc_c, bank, vs), False{}, Mch.step0(mc, ev, k1, m1), U32.add(at_f, 1)) ->
     ExecOut(InsBound(p, body_f, Env.fs(ev)), p, ev, Cal.push(cl, pc_c, bank, vs), body_f, ws_args, st, Mch.step0(mc, ev, k1, m1))
@@ -1416,7 +1458,7 @@ def GoCallee(+p: Nat, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st
 def GoTail(+p: Nat, +ev: Env, +cl: Cal, +bank: Bool, +st: St, +mc: Mch) -> Type:
   @+ws_args: List<&2, Nt.Wd> -> @+g: Nt.Fn -> @+body_g: Nt.Ins -> @+at_g: U32 -> @+k1: Nat -> @+m1: Mm.Buffers -> @+kc_g: U32 ->
     EnvOk(ev, cl, m1, Nt.Fn.depth(g, Env.ds(ev))) ->
-    CodeOk(ev, body_g, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, ws_args, m1, U32.add(at_g, 1), kc_g, Nt.Fn.depth(g, Env.ds(ev))) ->
+    CodeOk(Env.at(ev, g), body_g, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, ws_args, m1, U32.add(at_g, 1), kc_g, Nt.Fn.depth(g, Env.ds(ev))) ->
     SI(ev, cl, Bool.not(bank), ws_args, st, m1) ->
     AtF(ev, cl, Bool.not(bank), Mch.step0(mc, ev, k1, m1), U32.add(at_g, 1)) ->
     ExecOut(InsBound(p, body_g, Env.fs(ev)), p, ev, cl, body_g, ws_args, st, Mch.step0(mc, ev, k1, m1))
@@ -2475,12 +2517,12 @@ def exec.call.arity(ok: Bool, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: N
             +k1 => +m1 => +pc_c => +kc_a => +hge1 => +hk1 => +s3_1 => hdat_c => hbd_1 => hsi_1 => at_1 =>
               +eo_cal : EnvOk(ev, Cal.push(cl, pc_c, bank, vs), m1, Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev))) =
                 (env_ok.most(ev, cl, Mch.m(mc), d, eo),
-                 (Ss.prog_env.same3(Env.c(ev), Env.ds(ev), Env.top(ev), Env.ps(ev), Env.ls(ev), Mch.m(mc), m1, s3_1, env_ok.pe(ev, cl, Mch.m(mc), d, eo)),
+                 (Ss.prog_env.same3(Env.c(ev), Env.ds(ev), Env.top(ev), Env.ps(ev), Env.ls(ev), Env.ms(ev), Mch.m(mc), m1, s3_1, env_ok.pe(ev, cl, Mch.m(mc), d, eo)),
                   (hdat_c, (hvs1, hd_sp_f))))
               sub_f = out.weaken(InsBound(p, body_f, Env.fs(ev)), FnBound(p, Env.fs(ev)), p, ev, Cal.push(cl, pc_c, bank, vs), body_f, ws_args, st, Mch.step0(mc, ev, k1, m1),
                 fn.bound.find(p, Env.fs(ev), Nt.Fn.rt{u}, f0, ar, body_f, hfind),
                 go_callee(ws_args)(body_f)(at_f)(pc_c)(k1)(m1)(ProgBodyKc(body_f, Nv.Wds.length(ws_args), at_f))(eo_cal)(
-                  prog_body.code_ok(ev, Mch.m(mc), m1, Nt.Fn.rt{u}, ar, body_f, at_f, ws_args, s3_1, ear, hvi_f, htop_f, hiw_f, hb_f))(hsi_1)(at_1))
+                  prog_body.code_ok(Env.at(ev, Nt.Fn.rt{u}), Mch.m(mc), m1, Nt.Fn.rt{u}, ar, body_f, at_f, ws_args, s3_1, ear, hvi_f, htop_f, hiw_f, hb_f))(hsi_1)(at_1))
               out.chain_call(Ct.Exps.budget(es), FnBound(p, Env.fs(ev)), InsBound(1n+p, d_ins, Env.fs(ev)), InsBound(1n+p, Nt.Ins.call{u, es, d_ins}, Env.fs(ev)),
                 p, ev, cl, bank, Nt.Ins.call{u, es, d_ins}, body_f, d_ins, vs, ws_args, st, pc_c, mc, k1, m1,
                 K.le.refl(InsBound(1n+p, Nt.Ins.call{u, es, d_ins}, Env.fs(ev))), hge1, hk1, s3_1,
@@ -2594,7 +2636,7 @@ def exec.fix.true(ma: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: N
       +vs2 = Nt.Wds.snoc(vs, wa)
       +st_let =
         Is.step.let(Env.n(ev), Env.top(ev), St.ws(st), St.gs_r(st), St.pg(st), vs, Cal.saved(cl), bank,
-          a, wa, gm, Md.Steps(k_t, Mch.cfg(mc), Env.most(ev)), m_t, pc_t, kc_t, 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), Env.most(ev), t,
+          a, wa, gm, Sure.Steps(k_t, Mch.cfg(mc), Env.most(ev)), m_t, pc_t, kc_t, 4294967295, Mch.gs(mc), Env.xs(ev), Env.qs(ev), Env.most(ev), t,
           hvs_top, ht_h0, hsp, env_ok.bools(ev), env_ok.inj(ev, cl, Mch.m(mc), d, eo), hva, eva, hiw_h0, hsi_t, hb_t, at_t)
       +hiw_q0 = Is.oe.iwo(gm, q0, fix.oe.gm_q(u, es, t, q0), Env.n(ev),
         iwo_step5.iwo(Ex.Exp.budget(a), ev, cl, bank, vs2, st, gm, gm, Mch.step0(mc, ev, k_t, m_t), st_let))
@@ -2619,8 +2661,8 @@ def exec.fix.true(ma: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: N
               +hle = Li.le([bt, ba2, Nat.max(ba2, b_cal), InsBound(nf, d_ins, Env.fs(ev))], [Li.Two{Li.E.v{1n}, Li.E.v{2n}}],
                 Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.v{3n}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}}, (Mx.max.l(ba2, b_cal), Unit{}), {==})
               +at_all : AtF(ev, cl, bank, Mch.step0(mc, ev, k_all, m_g), pc_g) =
-                (%Equal.sym(Md.Cfg, Md.Steps(k_all, Mch.cfg(mc), Env.most(ev)),
-                  Md.Steps(k_g, Md.Steps(k_a, Md.Steps(k_t, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Env.most(ev)),
+                (%Equal.sym(Md.Cfg, Sure.Steps(k_all, Mch.cfg(mc), Env.most(ev)),
+                  Sure.Steps(k_g, Sure.Steps(k_a, Sure.Steps(k_t, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Env.most(ev)),
                   steps.add2(k_t, k_a, k_g, Mch.cfg(mc), Env.most(ev))) :
                   AtF(ev, cl, bank, Mch{_, m_g, Mch.gs(mc)}, pc_g); at_g)
               out.lift(b1, InsBound(nf, d_ins, Env.fs(ev)), InsBound(nf, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Env.fs(ev)), nf, nf, ev, cl,
@@ -2720,12 +2762,12 @@ def exec.fix.false.arity(ok: Bool, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp,
             +k1 => +m1 => +pc_c => +kc_tr => +hge1 => +hk1 => +s3_1 => hdat_c => hb_tr1 => hsi_1 => at_1 =>
               +eo_cal : EnvOk(ev, Cal.push(cl, pc_c, bank, vs), m1, Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev))) =
                 (env_ok.most(ev, cl, m_t, d, eo_t),
-                 (Ss.prog_env.same3(Env.c(ev), Env.ds(ev), Env.top(ev), Env.ps(ev), Env.ls(ev), m_t, m1, s3_1, env_ok.pe(ev, cl, m_t, d, eo_t)),
+                 (Ss.prog_env.same3(Env.c(ev), Env.ds(ev), Env.top(ev), Env.ps(ev), Env.ls(ev), Env.ms(ev), m_t, m1, s3_1, env_ok.pe(ev, cl, m_t, d, eo_t)),
                   (hdat_c, (hvs1, hd_sp_f))))
               sub_f = out.weaken(InsBound(p, body_f, Env.fs(ev)), FnBound(p, Env.fs(ev)), p, ev, Cal.push(cl, pc_c, bank, vs), body_f, ws_args, st, Mch.step0(mc_t, ev, k1, m1),
                 fn.bound.find(p, Env.fs(ev), Nt.Fn.rt{u}, f0, ar, body_f, hfind),
                 go_callee(ws_args)(body_f)(at_f)(pc_c)(k1)(m1)(ProgBodyKc(body_f, Nv.Wds.length(ws_args), at_f))(eo_cal)(
-                  prog_body.code_ok(ev, m_t, m1, Nt.Fn.rt{u}, ar, body_f, at_f, ws_args, s3_1, ear, hvi_f, htop_f, hiw_f, hb_f))(hsi_1)(at_1))
+                  prog_body.code_ok(Env.at(ev, Nt.Fn.rt{u}), m_t, m1, Nt.Fn.rt{u}, ar, body_f, at_f, ws_args, s3_1, ear, hvi_f, htop_f, hiw_f, hb_f))(hsi_1)(at_1))
               +bt = Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))
               +ba2 = Nat.add(Ex.Exp.budget(a), 2n)
               +b_cf = Nat.add(Ct.Exps.budget(es), Nat.add(FnBound(p, Env.fs(ev)), 4n))
@@ -2993,7 +3035,7 @@ def exec.jump.arity(ok: Bool, +p: Nat, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +r: Cd.
             +k1 => +m1 => +hge1 => +hk1 => +s3_1 => hsi_1 => at_1 =>
               +eo1 : EnvOk(ev, cl, m1, Nt.Fn.depth(f, Env.ds(ev))) =
                 (env_ok.most(ev, cl, Mch.m(mc), d, eo),
-                 (Ss.prog_env.same3(Env.c(ev), Env.ds(ev), Env.top(ev), Env.ps(ev), Env.ls(ev), Mch.m(mc), m1, s3_1, env_ok.pe(ev, cl, Mch.m(mc), d, eo)),
+                 (Ss.prog_env.same3(Env.c(ev), Env.ds(ev), Env.top(ev), Env.ps(ev), Env.ls(ev), Env.ms(ev), Mch.m(mc), m1, s3_1, env_ok.pe(ev, cl, Mch.m(mc), d, eo)),
                   (dat.same3(cl, Mch.m(mc), m1, s3_1, env_ok.dat(ev, cl, Mch.m(mc), d, eo)),
                    (env_ok.hvc(ev, cl, Mch.m(mc), d, eo), hd_sp_f))))
               out.lift(Ct.Exps.budget(es), InsBound(p, body_f, Env.fs(ev)), InsBound(1n+p, Nt.Ins.jump{f, es}, Env.fs(ev)), 1n+p, p, ev, cl,
@@ -3011,7 +3053,7 @@ def exec.jump.arity(ok: Bool, +p: Nat, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +r: Cd.
                   Equal.cong(Bool, Nt.Res, k => Nt.Res.code(Nt.Fun.code.if(k, body_f), b => InsRun(p, b, ws_args, st, ev, oks)),
                     Nat.is_eq(ar, Nv.Wds.length(ws_args)), True{}, et)),
                 go_callee(ws_args)(f)(body_f)(at_f)(k1)(m1)(ProgBodyKc(body_f, Nv.Wds.length(ws_args), at_f))(eo1)(
-                  prog_body.code_ok(ev, Mch.m(mc), m1, f, ar, body_f, at_f, ws_args, s3_1, ear, hvi_f, htop_f, hiw_f, hb_f))(hsi_1)(at_1))))
+                  prog_body.code_ok(Env.at(ev, f), Mch.m(mc), m1, f, ar, body_f, at_f, ws_args, s3_1, ear, hvi_f, htop_f, hiw_f, hb_f))(hsi_1)(at_1))))
 
 def exec.jump.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +r: Cd.Out,
   +ws_args: List<&2, Nt.Wd>, +ev: Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
@@ -3167,7 +3209,7 @@ def exec.goto.arity(ok: Bool, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +r: Cd
             +k1 => +m1 => +hge1 => +hk1 => +s3_1 => hsi_1 => at_1 =>
               +eo1 : EnvOk(ev, cl, m1, Nt.Fn.depth(g, Env.ds(ev))) =
                 (env_ok.most(ev, cl, Mch.m(mc), d, eo),
-                 (Ss.prog_env.same3(Env.c(ev), Env.ds(ev), Env.top(ev), Env.ps(ev), Env.ls(ev), Mch.m(mc), m1, s3_1, env_ok.pe(ev, cl, Mch.m(mc), d, eo)),
+                 (Ss.prog_env.same3(Env.c(ev), Env.ds(ev), Env.top(ev), Env.ps(ev), Env.ls(ev), Env.ms(ev), Mch.m(mc), m1, s3_1, env_ok.pe(ev, cl, Mch.m(mc), d, eo)),
                   (dat.same3(cl, Mch.m(mc), m1, s3_1, env_ok.dat(ev, cl, Mch.m(mc), d, eo)),
                    (env_ok.hvc(ev, cl, Mch.m(mc), d, eo), hd_sp_g))))
               out.lift(b1, InsBound(p, body_g, Env.fs(ev)), InsBound(1n+p, Nt.Ins.goto{e, es}, Env.fs(ev)), 1n+p, p, ev, cl,
@@ -3183,7 +3225,7 @@ def exec.goto.arity(ok: Bool, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +r: Cd
                   Equal.cong(Bool, Nt.Res, k => Nt.Res.goto.if(k, body_g, b => InsRun(p, b, ws_args, st, ev, oks)),
                     Nat.is_eq(ar, Nv.Wds.length(ws_args)), True{}, et)),
                 go_callee(ws_args)(g)(body_g)(at_g)(k1)(m1)(ProgBodyKc(body_g, Nv.Wds.length(ws_args), at_g))(eo1)(
-                  prog_body.code_ok(ev, Mch.m(mc), m1, g, ar, body_g, at_g, ws_args, s3_1, ear, hvi_g, htop_g, hiw_g, hb_g))(hsi_1)(at_1))))
+                  prog_body.code_ok(Env.at(ev, g), Mch.m(mc), m1, g, ar, body_g, at_g, ws_args, s3_1, ear, hvi_g, htop_g, hiw_g, hb_g))(hsi_1)(at_1))))
 
 def exec.goto.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +r: Cd.Out,
   +ws_args: List<&2, Nt.Wd>, +wg: Nt.Wd, +g: Nt.Fn,
@@ -3281,6 +3323,14 @@ def exec.goto.of(mws: Maybe<&2, List<&2, Nt.Wd>>, me: Maybe<&2, Nt.Wd>, +p: Nat,
 
 # Section 5: Single-Match `exec.ins` & Top-Level `exec.fn`
 # --------------------------------------------------------
+
+# run the code of f with its own headers
+def exec.sub(+p: Nat, +ev: Env, +f: Nt.Fn, +cl: Cal, +bank: Bool, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +d: Nat,
+  eo: EnvOk(ev, cl, Mch.m(mc), d), si: SI(ev, cl, bank, vs, st, Mch.m(mc)),
+  run: @+eo2: EnvOk(Env.at(ev, f), cl, Mch.m(mc), d) -> @+si2: SI(Env.at(ev, f), cl, bank, vs, st, Mch.m(mc)) -> ExecOut(InsBound(p, body, Env.fs(ev)), p, Env.at(ev, f), cl, body, vs, st, mc)) ->
+  ExecOut(InsBound(p, body, Env.fs(ev)), p, ev, cl, body, vs, st, mc):
+  out.back(InsBound(p, body, Env.fs(ev)), p, ev, f, cl, body, vs, st, mc,
+    run(env_ok.like(ev, f, cl, Mch.m(mc), d, eo))(si.like(ev, f, cl, bank, vs, st, Mch.m(mc), si)))
 
 def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
   +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch, +pc: U32, +kc: U32, +d: Nat,
@@ -3425,8 +3475,9 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
       exec.call.of(ExpsRun(es, vs, st), p, u, es, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         {==}, eo, hvs_top, htop0, hves, hd_lt, hiw0, hsi, hb0, at,
         +ws_args => +body_f => +at_f => +pc_c => +k1 => +m1 => +kc_f => eo1 => co1 => hsi_1 => at_1 =>
-          exec.ins(p, body_f, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, ev, Cal.push(cl, pc_c, bank, vs), False{}, ws_args, st,
-            Mch.step0(mc, ev, k1, m1), U32.add(at_f, 1), kc_f, Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), eo1, co1, hsi_1, at_1),
+          exec.sub(p, ev, Nt.Fn.rt{u}, Cal.push(cl, pc_c, bank, vs), False{}, body_f, ws_args, st, Mch.step0(mc, ev, k1, m1), Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), eo1, hsi_1,
+            +eo2 => +hsi2 => exec.ins(p, body_f, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, Env.at(ev, Nt.Fn.rt{u}), Cal.push(cl, pc_c, bank, vs), False{}, ws_args, st,
+              Mch.step0(mc, ev, k1, m1), U32.add(at_f, 1), kc_f, Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), eo2, co1, hsi2, at_1)),
         +w_out => +st2 => +k1 => +k2 => +m2 => +pc_c => +kc_a => +gs2 => +s3 => pc0 => hsi2 => at2 =>
           exec.ins(1n+p, d_ins, r, ev, cl, bank, Nt.Wds.snoc(vs, w_out), st2, Mch.step(Mch.step0(mc, ev, k1, m2), ev, k2, m2, gs2),
             U32.add(pc_c, 4), kc_a, d, env_ok.same3(ev, cl, Mch.m(mc), m2, d, s3, eo),
@@ -3482,8 +3533,9 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
           exec.fix.false.exps(ExpsRun(es, vs, st), p, o, x, y, a, u, es, d_ins, r, ev, cl, bank, vs, st, mc, k_t, m_t, pc_t, kc_t, d,
             {==}, hk_t, s3_t, ef_st, eo_t, hvs_top, hves, hd_lt, ht_m0, hiw_m0, hsi_t, hb_t, at_t,
             +ws_args => +body_f => +at_f => +pc_c => +k1 => +m1 => +kc_f => eo1 => co1 => hsi_1 => at_1 =>
-              exec.ins(p, body_f, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, ev, Cal.push(cl, pc_c, bank, vs), False{}, ws_args, st,
-                Mch.step0(Mch.step0(mc, ev, k_t, m_t), ev, k1, m1), U32.add(at_f, 1), kc_f, Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), eo1, co1, hsi_1, at_1),
+              exec.sub(p, ev, Nt.Fn.rt{u}, Cal.push(cl, pc_c, bank, vs), False{}, body_f, ws_args, st, Mch.step0(Mch.step0(mc, ev, k_t, m_t), ev, k1, m1), Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), eo1, hsi_1,
+                +eo2 => +hsi2 => exec.ins(p, body_f, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, Env.at(ev, Nt.Fn.rt{u}), Cal.push(cl, pc_c, bank, vs), False{}, ws_args, st,
+                  Mch.step0(Mch.step0(mc, ev, k_t, m_t), ev, k1, m1), U32.add(at_f, 1), kc_f, Nt.Fn.depth(Nt.Fn.rt{u}, Env.ds(ev)), eo2, co1, hsi2, at_1)),
             +w_out => +st2 => +k1 => +k2 => +k3 => +m3 => +pc3 => +kc3 => +gs2 => +s3 => pc0 => hsi3 => at3 =>
               exec.ins(1n+p, d_ins, r, ev, cl, bank, Nt.Wds.snoc(vs, w_out), st2,
                 Mch.step(Mch.step(Mch.step(Mch.step0(mc, ev, k_t, m3), ev, k1, m3, Mch.gs(mc)), ev, k2, m3, gs2), ev, k3, m3, gs2),
@@ -3500,8 +3552,9 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
       exec.jump.of(ExpsRun(es, vs, st), p, f, es, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         {==}, eo, hvs_top, htop0, hves, hd_le, hiw0, hsi, hb0, at,
         +ws_args => +g => +body_f => +at_f => +k1 => +m1 => +kc_f => eo1 => co1 => hsi_1 => at_1 =>
-          exec.ins(p, body_f, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, ev, cl, Bool.not(bank), ws_args, st,
-            Mch.step0(mc, ev, k1, m1), U32.add(at_f, 1), kc_f, Nt.Fn.depth(g, Env.ds(ev)), eo1, co1, hsi_1, at_1))
+          exec.sub(p, ev, g, cl, Bool.not(bank), body_f, ws_args, st, Mch.step0(mc, ev, k1, m1), Nt.Fn.depth(g, Env.ds(ev)), eo1, hsi_1,
+            +eo2 => +hsi2 => exec.ins(p, body_f, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, Env.at(ev, g), cl, Bool.not(bank), ws_args, st,
+              Mch.step0(mc, ev, k1, m1), U32.add(at_f, 1), kc_f, Nt.Fn.depth(g, Env.ds(ev)), eo2, co1, hsi2, at_1)))
     case 0n Nt.Ins.goto{+e, +es} Tuple{_, Tuple{_, Tuple{_, Tuple{_, _}}}}:
       out.more.at(InsBound(0n, Nt.Ins.goto{e, es}, Env.fs(ev)), 0n, ev, cl, bank, Nt.Ins.goto{e, es}, vs, st, mc, 0n, Mch.m(mc), pc, {==}, {==}, at)
     case 1n++p Nt.Ins.goto{+e, +es} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}}:
@@ -3516,8 +3569,9 @@ def exec.ins(nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Env, +cl: Cal, +bank: Bool,
       exec.goto.of(ExpsRun(es, vs, st), ExpRun(e, vs, st), p, e, es, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         {==}, {==}, eo, hvs_top, htop0, hve, hves, hany, hd14, hiw0, hsi, hb0, at,
         +ws_args => +g => +body_g => +at_g => +k1 => +m1 => +kc_g => eo1 => co1 => hsi_1 => at_1 =>
-          exec.ins(p, body_g, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, ev, cl, Bool.not(bank), ws_args, st,
-            Mch.step0(mc, ev, k1, m1), U32.add(at_g, 1), kc_g, Nt.Fn.depth(g, Env.ds(ev)), eo1, co1, hsi_1, at_1))
+          exec.sub(p, ev, g, cl, Bool.not(bank), body_g, ws_args, st, Mch.step0(mc, ev, k1, m1), Nt.Fn.depth(g, Env.ds(ev)), eo1, hsi_1,
+            +eo2 => +hsi2 => exec.ins(p, body_g, Cd.Out{0, Nv.Wds.length(ws_args), Nil{}}, Env.at(ev, g), cl, Bool.not(bank), ws_args, st,
+              Mch.step0(mc, ev, k1, m1), U32.add(at_g, 1), kc_g, Nt.Fn.depth(g, Env.ds(ev)), eo2, co1, hsi2, at_1)))
 
 # Top-Level Entry Point (`exec.fn` matching `Ss.ExecFn`)
 # ------------------------------------------------------
@@ -3528,7 +3582,7 @@ def exec.fn(+c_src: Rp.Source, +nf: Nat) -> Ss.ExecFn(c_src, nf, FnBound(nf, Ss.
   +ws => +gs_r => +pg =>
   +cfg => +m => +gs => +xs => +qs => +most =>
   +hmost => +henv => +hpl => +hfind => +hdat => +hvc_top => +hsi0 => hat0 =>
-    +ev : Env = Env{c_src, ds, top, ps, ls, xs, qs, most}
+    +ev : Env = Env{c_src, ds, top, ps, ls, xs, qs, most, Nil{}}
     +cl : Cal = Cal{bank, pc_call, vs_caller, Nil{}}
     +st : St = St{ws, gs_r, pg}
     +mc : Mch = Mch{cfg, m, gs}

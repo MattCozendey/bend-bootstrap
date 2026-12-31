@@ -65,33 +65,65 @@ def Loud.is(f: Maybe<&2, Nt.Fn>, g: Nt.Fn) -> Bool:
     case None{}:
       False{}
 
+# ws: an even number of words, two for each constant and four for each instruction. So a function that a jump names is never taken with the
+# word after it, which can be the low half of a constant
 def Words.flags(ws: List<&2, Cd.Word32>, +t: Bt.BitTree<Fk.Entry>, +u: Loud(), +gs: List<&2, Nc.Rejoin>) -> List<&2, Cd.Word32>:
   match ws:
-    case Nil{}:
-      Nil{}
     case Con{Cd.Word32.fn{+g}, Con{Cd.Word32.k{+x}, rest}}:
       Con{Cd.Word32.fn{g}, Con{Cd.Word32.k{Bool.pick(U32, High.is_frame(x), U32.or(x, U32.or(Flag.of(Bool.and(Entry.is_some(Fk.Frames.at(t, g)), Loud.is(Bt.BitTree.get32(Nt.Fn, u, U32.from_nat(Sl.Fn.num(g))), g)), 1), Flag.of(Rejoins.has(gs, g), 2))), x)}, Words.flags(rest, t, u, gs)}}
-    case Con{w, rest}:
-      Con{w, Words.flags(rest, t, u, gs)}
-
-# whether the first word x is of a jump that says where it goes
-def Word.is_jump(+x: U32) -> Bool:
-  U32.is_lt(U32.sub(U32.and(x, 255), 62), 3)
-
-# the instructions ws, with a mark on each jump to a function of a def
-def Words.marks(ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
-  match ws:
-    case Con{Cd.Word32.k{+o}, Con{a, Con{b, Con{Cd.Word32.fn{Nt.Fn.def{s, k, u}}, rest}}}}:
-      Con{Cd.Word32.k{Bool.pick(U32, Word.is_jump(o), U32.or(o, 128), o)}, Con{a, Con{b, Con{Cd.Word32.fn{Nt.Fn.def{s, k, u}}, Words.marks(rest)}}}}
-    case Con{o, Con{a, Con{b, Con{d, rest}}}}:
-      Con{o, Con{a, Con{b, Con{d, Words.marks(rest)}}}}
+    case Con{l, Con{h, rest}}:
+      Con{l, Con{h, Words.flags(rest, t, u, gs)}}
     case vs:
       vs
 
-def Body.marks(ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
+# the operation o, or a jump with a mark: the machine does the same, and sees that it goes to a function of a def
+def Op.mark(o: Ma.Op, z: Bool) -> Ma.Op:
+  match o:
+    case Ma.Op.jump{}:
+      Bool.pick(Ma.Op, z, Ma.Op.no{Ma.Op.jump{}}, Ma.Op.jump{})
+    case Ma.Op.jump_one{}:
+      Bool.pick(Ma.Op, z, Ma.Op.no{Ma.Op.jump_one{}}, Ma.Op.jump_one{})
+    case Ma.Op.jump_two{}:
+      Bool.pick(Ma.Op, z, Ma.Op.no{Ma.Op.jump_two{}}, Ma.Op.jump_two{})
+    case p:
+      p
+
+def Op.to(o: Ma.Op, d: Cd.Word32, z: Bool) -> Ma.Op:
+  match d:
+    case Cd.Word32.fn{Nt.Fn.def{_, _, _}}:
+      Op.mark(o, z)
+    case _:
+      o
+
+def Instrs.mark(xs: List<&2, Cd.Instr>) -> List<&2, Cd.Instr>:
+  match xs:
+    case Nil{}:
+      Nil{}
+    case Con{Cd.Instr{o, x, y, e, +d}, rest}:
+      Con{Cd.Instr{Op.to(o, d, True{}), x, y, e, d}, Instrs.mark(rest)}
+
+def Out.mark(o: Cd.Out) -> Cd.Out:
+  match o:
+    case Cd.Out{n, top, xs}:
+      Cd.Out{n, top, Instrs.mark(xs)}
+
+def Fun.body(f: Nt.Fun) -> Cd.Body:
+  match f:
+    case Nt.Fun{g, +n, c}:
+      Cd.Out.body(Out.mark(Cd.Ins.code(c, n, Cd.Out{0, n, Nil{}})), g, n)
+
+def Funs.bodies(fs: List<&2, Nt.Fun>) -> List<&2, Cd.Body>:
+  match fs:
+    case Nil{}:
+      Nil{}
+    case Con{f, rest}:
+      Con{Fun.body(f), Funs.bodies(rest)}
+
+# the words ws of a body: how many values it has, and then its code
+def Body.flags(ws: List<&2, Cd.Word32>, +t: Bt.BitTree<Fk.Entry>, +u: Loud(), +gs: List<&2, Nc.Rejoin>) -> List<&2, Cd.Word32>:
   match ws:
     case Con{n, rest}:
-      Con{n, Words.marks(rest)}
+      Con{n, Words.flags(rest, t, u, gs)}
     case Nil{}:
       Nil{}
 
@@ -100,7 +132,7 @@ def Bodies.flags(bs: List<&2, Cd.Body>, +t: Bt.BitTree<Fk.Entry>, +u: Loud()) ->
     case Nil{}:
       Nil{}
     case Con{Cd.Body{+f, top, n, ws}, rest}:
-      Con{Cd.Body{f, top, n, Body.marks(Words.flags(ws, t, u, Fk.Frames.first(t, f)))}, Bodies.flags(rest, t, u)}
+      Con{Cd.Body{f, top, n, Body.flags(ws, t, u, Fk.Frames.first(t, f))}, Bodies.flags(rest, t, u)}
 
 # Frames in time
 # --------------
@@ -133,7 +165,6 @@ def Hoist.at(h: Maybe<&2, Hoist>, f: Nt.Fn) -> Maybe<&2, Hoist>:
 def Hoists.get(+t: Hoists(), +f: Nt.Fn) -> Maybe<&2, Hoist>:
   Hoist.at(Bt.BitTree.get32(Hoist, t, U32.from_nat(Sl.Fn.num(f))), f)
 
-# whether a block of n values has a, and not as the value that it waits for
 def Atom.is_early(a: Fl.Atom, n: Nat) -> Bool:
   match a:
     case Fl.Atom.loc{0n}:
@@ -195,7 +226,7 @@ def Atoms.before(as: List<&2, Fl.Atom>, +bs: List<&2, Fl.Atom>) -> List<&2, Fl.A
     case Con{a, rest}:
       Con{Atom.before(a, bs), Atoms.before(rest, bs)}
 
-# the name of the new block of f. A home has fewer blocks than 2^20
+# the name of the new block of f. There are new blocks only when all numbers of blocks are below 2^20 (Blocks.are_low)
 def Fn.early(f: Nt.Fn) -> Nt.Fn:
   match f:
     case Nt.Fn.def{s, k, u}:
@@ -388,8 +419,23 @@ def Blocks.left(bs: List<&2, Fl.Block>, +t: Hoists(), r: Loud()) -> Loud():
     case Con{Fl.Block{+f, w, n, c}, rest}:
       Blocks.left(rest, t, Early.add(Block.early(Fl.Block{f, w, n, c}, t), f, r))
 
+def Blocks.are_low(bs: List<&2, Fl.Block>) -> Bool:
+  match bs:
+    case Nil{}:
+      True{}
+    case Con{Fl.Block{+f, _, _, _}, rest}:
+      +u = Sl.Fn.num(f)
+      Bool.and(Bool.and(Nt.Nat.fits(u), U32.is_lt(U32.from_nat(u), 1048576)), Blocks.are_low(rest))
+
+def Blocks.hoists.if(low: Bool, +bs: List<&2, Fl.Block>) -> Hoists():
+  match low:
+    case False{}:
+      Bt.BitTree.none{}
+    case True{}:
+      Hoists.of(bs, Hoists.all(bs, Bt.BitTree.none{}), Fk.Frames.index(bs, Bt.BitTree.none{}), Bt.BitTree.none{})
+
 def Blocks.hoists(+bs: List<&2, Fl.Block>) -> Hoists():
-  Hoists.of(bs, Hoists.all(bs, Bt.BitTree.none{}), Fk.Frames.index(bs, Bt.BitTree.none{}), Bt.BitTree.none{})
+  Blocks.hoists.if(Blocks.are_low(bs), bs)
 
 # The code of such a block starts with an instruction that only goes on behind the next four words, and that has a mark and the number 3. The first one of these words is
 # the new function (../Machine/group.bend, Bulk). It is one turn more for one lane
@@ -512,7 +558,7 @@ def Blocks.loud(bs: List<&2, Fl.Block>, t: Loud()) -> Loud():
 # the blocks bs as for one lane, and the new ones es
 def Obj.of.in(+bs: List<&2, Fl.Block>, +es: List<&2, Fl.Block>) -> List<&2, Cd.Body>:
   +all = List.append(&2, Fl.Block, bs, es)
-  Bodies.flags(Bui.Obj.of(List.append(&2, Nt.Fun, Sl.Blocks.sel(bs), Sl.Blocks.each(es))), Fk.Frames.index(all, Bt.BitTree.none{}), Blocks.loud(all, Bt.BitTree.none{}))
+  Bodies.flags(Funs.bodies(List.append(&2, Nt.Fun, Sl.Blocks.sel(bs), Sl.Blocks.each(es))), Fk.Frames.index(all, Bt.BitTree.none{}), Blocks.loud(all, Bt.BitTree.none{}))
 
 def Obj.of.hoists(+bs: List<&2, Fl.Block>, +t: Hoists()) -> List<&2, Cd.Body>:
   Bodies.left(Obj.of.in(bs, Blocks.early(bs, t)), Blocks.left(bs, t, Bt.BitTree.none{}))
@@ -575,13 +621,13 @@ def Slices.pages(+n: U32) -> U32:
 
 # as in ../Link/impl.bend, where a program ends that does not get what one lane needs. n: the pages of control for one lane.
 # Then it asks for the slices of the others, goes on with any answer, and keeps for ../Machine/group.bend whether it got them. A program
-# without forks asks for none
+# without forks asks for none. The last two instructions of turn are the jump to the program, and the end without memory
 def Boot.out(+n: U32, +all: U32, forks: Bool) -> Cd.Out:
   +y = Layout()
   +pages = U32.from_nat(Rt.Layout.pages(y))
   +turn = Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End()))
   +more = Bool.pick(Cd.Out, forks, Cd.Host.put(Cd.Status.pages(), Cd.Const(0, 0), Cd.Const(U32.sub(all, n), 0),
-    Cd.Test(Ma.Op.no{Ma.Op.lt{}}, Lk.Reg.answer(), Cd.Const(all, 0), 1, Cd.Reg.put(U32.shrn(Gr.Wait.wide(), 1n), Cd.Const(1, 0), turn))), turn)
+    Cd.Test(Ma.Op.no{Ma.Op.lt{}}, Lk.Reg.answer(), Cd.Const(all, 0), 2, Cd.Reg.put(U32.shrn(Gr.Wait.wide(), 1n), Cd.Const(1, 0), turn))), turn)
   +o1 = Lk.Regs.fill(Rp.Start.regs(~Tune.layout()), 8, Lk.Regs.fill([Nt.Wd.adr{Rt.Layout.start(y)}, Nt.Wd.adr{Rt.Layout.old(y)}], 20, Lk.Regs.fill([Nt.Wd.adr{Rt.Layout.lim(y)}], 25, Lk.Regs.fill([Nt.Wd.adr{Rt.Layout.start(y)}, Nt.Wd.adr{Rt.Layout.old(y)}], 27, more))))
   +o2 = Lk.Pages.ask(1, pages, pages, Cd.Reg.put(16, Cd.Const(pages, 0), Cd.Reg.put(17, Lk.Reg.answer(),
     Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(), o1))))))
@@ -725,6 +771,15 @@ def Module.bytes(o: Sh.Out, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 def Two.bytes(+a: Sh.Out, +b: Sh.Out, code: List<&2, U32>) -> List<&2, Word(8n)>:
   Bui.U32.bytes(2, Bui.U32.bytes(Module.size(a), Bui.U32.bytes(Module.size(b), Module.bytes(a, Module.bytes(b, Bui.Words.bytes(code, Nil{}))))))
 
+# whether the largest function has at most 256 values. In a pass the first lane copies 8 words of its frames when it parks, and all passes of a dispatch must fit
+# in the steps that a lane has. The code says this number (../Machine/impl.bend)
+def Code.is_small(code: List<&2, U32>) -> Bool:
+  match code:
+    case Con{_, Con{_, Con{_, Con{_, Con{n, _}}}}}:
+      U32.is_lt(n, 257)
+    case _:
+      False{}
+
 # a program without a fork has the machine for one lane only
 def Modules.bytes(forks: Bool, code: List<&2, U32>) -> List<&2, Word(8n)>:
   match forks:
@@ -733,8 +788,11 @@ def Modules.bytes(forks: Bool, code: List<&2, U32>) -> List<&2, Word(8n)>:
     case False{}:
       Bui.Code.bytes(Ma.Machine.words(), code)
 
+def Modules.of(forks: Bool, +code: List<&2, U32>) -> List<&2, Word(8n)>:
+  Modules.bytes(Bool.and(forks, Code.is_small(code)), code)
+
 def Bodies.bytes.of(+forks: Bool, bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
-  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Modules.bytes(forks, ws), Program.code(bs, forks))
+  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Modules.of(forks, ws), Program.code(bs, forks))
 
 def Bodies.bytes(+bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
   Bodies.bytes.of(Bodies.fork(bs), Bodies.bulk(bs))

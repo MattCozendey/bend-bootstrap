@@ -152,12 +152,12 @@ def up.at(+n: Nat, +i: Nat, +v: H.Backing, h: Under(n, i, v)) -> Under(1n+n, i, 
   match h:
     case Tuple{lt, free}: Tuple{K.lt.succ(i, n, lt), free}
 
-def up(+c: Up, +i: Nat, +v: H.Backing, at: {Tn.Tree.nat.get(~H.Backing, Up.tree(c), i) == Some{v} : Maybe<&2, H.Backing>}, h: Up.old(c, i, v)) -> Up.new(c, i, v):
+def up(+c: Up, +i: Nat, +v: H.Backing, h: Up.old(c, i, v)) -> Up.new(c, i, v):
   match c:
     case Up{_, +n}: up.at(n, i, v, h)
 
 def under.up(+live: H.Regions(), +next: Nat, h: Ta.All(H.Backing, live, i => b => Under(next, i, b))) -> Ta.All(H.Backing, live, i => b => Under(1n+next, i, b)):
-  Tg.map.got(~H.Backing, ~Up, ~Up.tree, ~(c => i => v => Up.old(c, i, v)), ~(c => i => v => Up.new(c, i, v)), ~up, Up{live, next}, h)
+  Tg.map.got(~H.Backing, ~Up, ~Up.tree, ~(c => i => v => Up.old(c, i, v)), ~(c => i => v => Up.new(c, i, v)), ~(+c => +i => +v => at => h => up(c, i, v, h)), Up{live, next}, h)
 
 def under.add(+live: H.Regions(), +next: Nat, +k: Nat, +v: H.Backing, lt: Under(next, k, v), h: Ta.All(H.Backing, live, i => b => Under(next, i, b))) -> Ta.All(H.Backing, Tn.Tree.nat.add(~H.Backing, live, k, v), i => b => Under(next, i, b)):
   Ta.set.all(~H.Backing, live, i => b => Under(next, i, b), k, Some{v}, Tuple{lt, Unit{}}, h)
@@ -363,11 +363,11 @@ def dropped.old(+t: C.Table, +m: Mem(), +rs: List<&2, H.Range>, q: H.Range, +bs:
 def Up.free(c: Up, i: Nat, v: H.Backing) -> Data:
   Co.Free(i, v)
 
-def free.one(+c: Up, +i: Nat, +v: H.Backing, at: {Tn.Tree.nat.get(~H.Backing, Up.tree(c), i) == Some{v} : Maybe<&2, H.Backing>}, h: Up.old(c, i, v)) -> Up.free(c, i, v):
+def free.one(+c: Up, +i: Nat, +v: H.Backing, h: Up.old(c, i, v)) -> Up.free(c, i, v):
   match c:
     case Up{_, +n}: K.p2.snd(Lt(i, n), Co.Free(i, v), h)
 
 # LEMMA
 def ok.free(t: C.Table, h: Ok(t)) -> Ta.All(H.Backing, C.Table.live(t), Co.Free):
   match t h:
-    case C.Table{+live, _, +next, _, _} P3{_, un, _}: Tg.map.got(~H.Backing, ~Up, ~Up.tree, ~(c => i => v => Up.old(c, i, v)), ~(c => i => v => Up.free(c, i, v)), ~free.one, Up{live, next}, un)
+    case C.Table{+live, _, +next, _, _} P3{_, un, _}: Tg.map.got(~H.Backing, ~Up, ~Up.tree, ~(c => i => v => Up.old(c, i, v)), ~(c => i => v => Up.free(c, i, v)), ~(+c => +i => +v => at => h => free.one(c, i, v, h)), Up{live, next}, un)

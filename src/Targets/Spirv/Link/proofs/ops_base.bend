@@ -18,6 +18,7 @@ import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/words.bend as Mw
 import ../../Machine/proofs/tail.bend as T
 import ../../Machine/proofs/step.bend as S
+import ../../Machine/proofs/may.bend as My
 import ../../Machine/proofs/does.bend as D
 import ../../Machine/proofs/values.bend as V
 import ../../../../Shared/proofs/u32_group.bend as Gr
@@ -52,6 +53,7 @@ def OpTurn(+o: Ma.Op, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +rh: U32
   @+two: U32 -> @+pc: U32 -> @+fp: U32 -> @+alt: U32 -> @+sp: U32 -> @+acc: U32 -> @+e: U32 -> @+d: U32 -> @+m: Mm.Buffers -> @+m2: Mm.Buffers ->
     S.Ins(m, pc, fp, Ma.Op.number(o), e, d, xl, xh, yl, yh) ->
     {T.Puts(m, 0, S.Place(fp, d), rl, rh) == Some{m2} : Maybe<&2, Mm.Buffers>} ->
+    My.Yes(My.Puts(two, S.Place(fp, d))) ->
     S.Turns(two, pc, fp, alt, sp, acc, m, False{}, U32.add(pc, 4), fp, alt, sp, acc, m2)
 
 # Convert any V.Value lemma (from values.bend / results.bend) to OpTurn
@@ -59,9 +61,9 @@ def plain.turn(+o: Ma.Op, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +rh:
   +hp: S.Plain(Ma.Op.number(o)),
   hv: @+m: Mm.Buffers -> V.Value(Ma.Op.number(o), xl, xh, yl, yh, m, rl, rh)) ->
   OpTurn(o, xl, xh, yl, yh, rl, rh):
-  +two => +pc => +fp => +alt => +sp => +acc => +e => +d => +m => +m2 => ins => hw =>
+  +two => +pc => +fp => +alt => +sp => +acc => +e => +d => +m => +m2 => ins => hw => +pl =>
     D.one(Ma.Op.number(o), two, pc, fp, alt, sp, acc, e, d, xl, xh, yl, yh, m, False{}, U32.add(pc, 4), fp, alt, sp, acc, d, rl, rh, fp, m, m2,
-      ins, hv(m)(two)(pc)(fp)(alt)(sp)(acc)(e)(d), hp, hw)
+      ins, hv(m)(two)(pc)(fp)(alt)(sp)(acc)(e)(d), hp, hw, pl)
 
 # Pair with Type second component
 def DT2(-A: Data, -B: Type) -> Type:
@@ -107,7 +109,7 @@ def CalcOk(c: Cd.Calc, +n: Re.Nums, +x: Cd.Ref, +y: Cd.Ref, +xl: U32, +xh: U32, 
 # Bool label hypothesis: False -> 64, True -> 65
 def BoolLabels(n: Re.Nums) -> Data:
   match n:
-    case Re.Nums{_, ls}:
+    case Re.Nums{_, ls, +ms}:
       K.P2({Lk.Label.of(Nt.Name.bool(False{}), ls) == 64 : U32},
            {Lk.Label.of(Nt.Name.bool(True{}), ls) == 65 : U32})
 

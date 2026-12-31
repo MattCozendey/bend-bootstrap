@@ -35,6 +35,7 @@ import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../../Shared/proofs/numop.bend as Q
 import ./lanes_state.bend as S
 import ./lanes_words.bend as Lw
+import ./lanes_now.bend as Nw
 
 # Running a piece of the turn
 # ---------------------------
@@ -129,12 +130,24 @@ def Stands(+l: Nat, +c: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
 # Note and Pushed
 # ---------------
 
+# the variables that Top sets
+def Top.vars() -> List<&2, U32>:
+  [G.Aged(), G.Fc(), G.Ripe(), G.Spec(), G.Ready(), G.Watch(), G.Phase()]
+
+# the words that Top writes: how many frames are watched, and how many words a collection may keep
+def Top.words(+s: S.Space) -> List<&2, U32>:
+  [U32.sub(Root(s, 0n), 2), Root(s, 958n)]
+
+# the watched frames, with these two words: only this lane has them
+def Watch.spot(+s: S.Space) -> Gc.Spot:
+  Gc.Spot{Nat.sub(S.Space.watch(s, 0n), 1n), S.Watch.words()}
+
 # what Note, and Top after it, may change: variables, and words of the watched frames
 def Note.vars() -> List<&2, U32>:
-  [G.U0(), G.Ent(), G.Again(), G.Aged(), G.Fc(), G.Ripe(), G.Spec(), G.Ready(), G.Watch(), G.Phase()]
+  Con{G.Ent(), Con{G.U0(), List.append(&2, U32, Top.vars(), [G.Again()])}}
 
 def Note.words(+s: S.Space, +i: Nat) -> List<&2, U32>:
-  [Root(s, i), U32.inc(Root(s, i)), U32.sub(Root(s, 0n), 2)]
+  Con{Root(s, i), Con{U32.inc(Root(s, i)), Top.words(s)}}
 
 # the list with one more fork, or the same one
 def Noted.next(+xs: List<&2, S.Noted>, +f: Fl.Frame, +fs: S.Frames(), +ys: List<&2, S.Noted>) -> Data:
@@ -143,20 +156,20 @@ def Noted.next(+xs: List<&2, S.Noted>, +f: Fl.Frame, +fs: S.Frames(), +ys: List<
 # after the code c the lane tracks the same task, with ys in place of xs
 def Notes(c: Sh.Code, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +js: List<&2, U32>) -> Type:
   Sigma<List<&2, U32>, ws => Sigma<Mm.Buffers, u => Sigma<List<&2, S.Noted>, ys => Sigma<List<&2, Nt.Wd>, m =>
-    Runs(c, vs, v, ws, u) & Noted.next(xs, f, fs, ys) & Room(own, es, ys) & Tracks(own, es, ys, False{}, False{}, ws, u, n, ms, two, S.Cells.with(cs, m), s) &
-      S.Wrote(S.Cells.mem(cs), m, [Gc.Spot{Nat.sub(S.Space.watch(s, 0n), 1n), 25n}]) & Sets(vs, ws, js) & Writes(v, u, Nil{}, Note.words(s, Count(own, es, xs)))>>>>
+    Runs(c, vs, v, ws, u) & Noted.next(xs, f, fs, ys) & Room(own, es, ys) & Tracks(own, es, ys, False{}, False{}, ws, u, n, ms, two, S.Cells.with(cs, m), s) & Nw.Room.now(m, s, Count(own, es, ys)) &
+      S.Wrote(S.Cells.mem(cs), m, [Watch.spot(s)]) & Sets(vs, ws, js) & Writes(v, u, Nil{}, Note.words(s, Count(own, es, xs)))>>>>
 
 # A FORK IS NOTED before a jump goes on under it, or it is left out: the task does not change
 def Note.law() -> Type:
   @+lane: Nat -> @+own: Maybe<&2, S.Own> -> @+es: List<&2, S.Entry> -> @+xs: List<&2, S.Noted> -> @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+n: Lr.Nums -> @+ms: Lw.Marks() -> @+two: Nat -> @+cs: S.Cells -> @+s: S.Space ->
-  @+f: Fl.Frame -> @+fs: S.Frames() -> @+l: U32 -> @+h: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> Room(own, es, xs) -> Stands(lane, cs, s, v) -> Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s) ->
+  @+f: Fl.Frame -> @+fs: S.Frames() -> @+l: U32 -> @+h: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> Room(own, es, xs) -> Stands(lane, cs, s, v) -> Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s) -> Nw.Room.now(S.Cells.mem(cs), s, Count(own, es, xs)) ->
   S.Vars.has(vs, G.KL(), l) -> S.Vars.has(vs, G.KH(), h) -> S.Vars.has(vs, G.Again(), 0) -> Frame.word(n, cs, s, f, fs, l, h) ->
   Notes(G.Seq(G.Note(), G.Top.late()), own, es, xs, vs, v, n, ms, two, cs, s, f, fs, Note.vars())
 
 # A NEW FRAME that is a fork is noted at once. The result of Op.new is in RL and RH
 def Pushed.law() -> Type:
   @+lane: Nat -> @+own: Maybe<&2, S.Own> -> @+es: List<&2, S.Entry> -> @+xs: List<&2, S.Noted> -> @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+n: Lr.Nums -> @+ms: Lw.Marks() -> @+two: Nat -> @+cs: S.Cells -> @+s: S.Space ->
-  @+f: Fl.Frame -> @+fs: S.Frames() -> @+l: U32 -> @+h: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> Room(own, es, xs) -> Stands(lane, cs, s, v) -> Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s) ->
+  @+f: Fl.Frame -> @+fs: S.Frames() -> @+l: U32 -> @+h: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> Room(own, es, xs) -> Stands(lane, cs, s, v) -> Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s) -> Nw.Room.now(S.Cells.mem(cs), s, Count(own, es, xs)) ->
   S.Vars.has(vs, Ma.RL(), l) -> S.Vars.has(vs, Ma.RH(), h) -> S.Vars.has(vs, G.Again(), 0) -> Frame.word(n, cs, s, f, fs, l, h) ->
   Notes(G.Seq(G.Pushed(), G.Top.late()), own, es, xs, vs, v, n, ms, two, cs, s, f, fs, Con{G.KL(), Con{G.KH(), Note.vars()}})
 
@@ -206,11 +219,41 @@ def Dropped(es: List<&2, S.Entry>, +b: U32) -> List<&2, U32>:
     case Con{S.Entry{+id, _, _, _}, rest}:
       Con{U32.add(Ls.At(id), U32.add(9, Other(b))), Dropped(rest, b)}
 
-# the lane forgets its last entry. The words of the records may change, but only those of offers that it had
+# the record of each offer is a note, and the buffer reaches it
+def Kept.one(e: S.Entry, +notes: List<&2, Gc.Spot>, +v: Mm.Buffers) -> Data:
+  match e:
+    case S.Entry.closed{_, _}:
+      Unit
+    case S.Entry{+id, _, _, _}:
+      Gc.And(Gc.Spots.has(notes, id, S.Record.words()), Reaches(v, 5n+id))
+
+def Kept(es: List<&2, S.Entry>, +notes: List<&2, Gc.Spot>, +v: Mm.Buffers) -> Data:
+  match es:
+    case Nil{}:
+      Unit
+    case Con{+e, rest}:
+      Gc.And(Kept.one(e, notes, v), Kept(rest, notes, v))
+
+def Kept.in(es: List<&2, S.Entry>, c: S.Cells, +v: Mm.Buffers) -> Data:
+  match c:
+    case S.Cells{_, _, +notes, _}:
+      Kept(es, notes, v)
+
+# the words of the records where a lane says that it needs a value no more
+def Told.spots(es: List<&2, S.Entry>) -> List<&2, Gc.Spot>:
+  match es:
+    case Nil{}:
+      Nil{}
+    case Con{S.Entry.closed{_, _}, rest}:
+      Told.spots(rest)
+    case Con{S.Entry{+id, _, _, _}, rest}:
+      Con{Gc.Spot{4n+id, 2n}, Told.spots(rest)}
+
+# the lane forgets its last entry. What it writes: that it needs the value of this entry no more, and the words of Top
 def Pops(c: Sh.Code, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32) -> Type:
   Sigma<List<&2, U32>, ws => Sigma<Mm.Buffers, u => Sigma<List<&2, S.Entry>, as => Sigma<List<&2, S.Noted>, ys => Sigma<List<&2, Nt.Wd>, m =>
-    Runs(c, vs, v, ws, u) & Popped(es, xs, as, ys) & Tracks(own, as, ys, False{}, False{}, ws, u, n, ms, two, S.Cells.with(cs, m), s) &
-      Sets(vs, ws, Con{G.Join(), Con{G.T2(), Note.vars()}}) & Writes(v, u, Nil{}, Con{U32.sub(Root(s, 0n), 2), Dropped(es, b)})>>>>>
+    Runs(c, vs, v, ws, u) & Popped(es, xs, as, ys) & Tracks(own, as, ys, False{}, False{}, ws, u, n, ms, two, S.Cells.with(cs, m), s) & Nw.Room.now(m, s, Count(own, as, ys)) &
+      S.Wrote(S.Cells.mem(cs), m, Con{Watch.spot(s), Told.spots(es)}) & Sets(vs, ws, Con{G.Ent(), Top.vars()}) & Writes(v, u, Nil{}, List.append(&2, U32, Dropped(es, b), Top.words(s)))>>>>>
 
 # the phase of the last entry, and whether the frame l is the one that it watches
 def Last.is(+vs: List<&2, U32>, +x: U32, +w: U32) -> Data:
@@ -237,10 +280,12 @@ def Back.enters.law() -> Type:
   @+f: Fl.Frame -> @+fs: S.Frames() -> @+l: U32 -> @+h: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s) -> S.Vars.has(vs, G.KL(), l) -> S.Vars.has(vs, G.KH(), h) -> Last.is(vs, 1, l) ->
   Sigma<List<&2, U32>, ws => Runs(G.Back(), vs, v, ws, v) & Tracks(own, es, xs, False{}, True{}, ws, v, n, ms, two, cs, s) & Sets(vs, ws, [G.Join()])>
 
-# IT GOES TO THE FRAME OF ANOTHER ENTRY: the frame has its value, so it is no fork any more. A call that the lane ran itself has ended
+# IT GOES TO THE FRAME OF ANOTHER ENTRY: the frame has its value, so it is no fork any more. A call that the lane ran itself has ended.
+# l is the word of a frame: with no entry Watch is the word that says that there is none
 def Back.pops.law() -> Type:
   @+lane: Nat -> @+own: Maybe<&2, S.Own> -> @+es: List<&2, S.Entry> -> @+xs: List<&2, S.Noted> -> @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+n: Lr.Nums -> @+ms: Lw.Marks() -> @+two: Nat -> @+cs: S.Cells -> @+s: S.Space ->
-  @+f: Fl.Frame -> @+fs: S.Frames() -> @+l: U32 -> @+h: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> Room(own, es, xs) -> Stands(lane, cs, s, v) -> Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s) -> S.Vars.has(vs, G.KL(), l) -> S.Vars.has(vs, G.KH(), h) -> S.Vars.has(vs, G.Again(), 0) -> @+b: U32 -> S.Vars.has(vs, G.Bank(), b) -> Records.there(es, v, b) ->
+  @+f: Fl.Frame -> @+fs: S.Frames() -> @+l: U32 -> @+h: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> Room(own, es, xs) -> Stands(lane, cs, s, v) -> Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s) ->
+  Nw.Room.now(S.Cells.mem(cs), s, Count(own, es, xs)) -> S.Vars.has(vs, G.KL(), l) -> S.Vars.has(vs, G.KH(), h) -> Frame.word(n, cs, s, f, fs, l, h) -> S.Vars.has(vs, G.Again(), 0) -> @+b: U32 -> S.Vars.has(vs, G.Bank(), b) -> Gc.Alt({b == 0 : U32}, {b == 1 : U32}) -> Kept.in(es, cs, v) ->
   @+x: U32 -> Last.is(vs, x, l) -> {U32.is_eq(x, 1) == False{} : Bool} -> {U32.is_eq(x, 3) == False{} : Bool} -> Pops(G.Seq(G.Back(), G.Top.late()), own, es, xs, vs, v, n, ms, two, cs, s, b)
 
 # THE OWN WORK HAS ITS VALUE: Finish starts in the same state

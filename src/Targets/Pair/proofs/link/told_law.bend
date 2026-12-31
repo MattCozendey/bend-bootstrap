@@ -58,7 +58,7 @@ def reads(ps: List<&2, Piece>, +ns: Bo.Names, s: Maybe<&2, Ro.Sent>) -> Maybe<&2
     case Nil{} now:
       now
     case Con{Piece{Ro.Entry.block{Ro.Spot{+a, +n}, k, kids}, bs}, rest} Some{Ro.Sent{sent, lent}}:
-      reads(rest, ns, Ro.Sent.with(Con{Ro.Spot{a, n}, lent}, Ro.Blocks.add(ns, sent, k, kids, bs)))
+      reads(rest, ns, Ro.Sent.with(Con{Ro.Spot{a, n}, lent}, Ro.Blocks.add(ns, sent, k, kids, Ro.Bytes.exact(bs, n))))
     case Con{Piece{Ro.Entry.retire{k}, _}, rest} Some{Ro.Sent{sent, lent}}:
       reads(rest, ns, Some{Ro.Sent{Ro.Table.del(~Bo.Item, sent, k), lent}})
     case Con{_, _} None{}:
@@ -69,8 +69,8 @@ def Ends(x: Ro.Last, +r: Ro.Run, main: Bool, q: Body(), t: Ro.Talk, next: Nn.Tal
   match x:
     case Ro.Last.go{}:
       next(t)
-    case Ro.Last.ask{_}:
-      Ro.Told.ask(r, main, t, q, next)
+    case Ro.Last.ask{Ro.Spot{_, +n}}:
+      Ro.Told.ask(r, main, t, Ro.Bytes.exact(q, n), next)
     case Ro.Last.wait{ts}:
       Ro.Told.wait(ts, t, next)
 
@@ -79,35 +79,6 @@ def Right(m: Message, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +t: Ro.Talk, next:
   match m:
     case Message{ps, notes, last, q}:
       Sigma<Ro.Sent, s => {reads(ps, ns, Some{Ro.Talk.sent(t)}) == Some{s} : Maybe<&2, Ro.Sent>} & Ro.Sent.next(t, s, u => Ro.Notes.are_right(notes, r, main, u, v => Ends(last, r, main, q, v, next)))>
-
-# a place of n bytes has n bytes
-def Sized.at(bs: Body(), +n: Nat) -> Data:
-  match bs:
-    case Some{b}:
-      {Ro.size(b) == n : Nat}
-    case None{}:
-      Unit
-
-def Sized.piece(p: Piece) -> Data:
-  match p:
-    case Piece{Ro.Entry.block{Ro.Spot{_, n}, _, _}, bs}:
-      Sized.at(bs, n)
-    case Piece{Ro.Entry.retire{_}, _}:
-      Unit
-
-def Sized.all(ps: List<&2, Piece>) -> Data:
-  match ps:
-    case Nil{}:
-      Unit
-    case Con{p, rest}:
-      K.P2(Sized.piece(p), Sized.all(rest))
-
-def Sized(m: Message) -> Data:
-  match m:
-    case Message{ps, _, Ro.Last.ask{Ro.Spot{_, n}}, q}:
-      K.P2(Sized.all(ps), Sized.at(q, n))
-    case Message{ps, _, _, _}:
-      Sized.all(ps)
 
 # What the pair does with it
 # --------------------------
@@ -162,9 +133,9 @@ def Heaped(+f: R.Fix) -> Data:
 def Stands(+f: R.Fix) -> Data:
   K.P2(St.Fine(R.Fix.l0(f), Rw.base(f), Nil{}, 0n, 0n), K.P2(Bl.Blocks(R.Fix.l0(f), R.mean(f)), K.P2(Heaped(f), Ta.Talks(R.Fix.l0(f), R.Fix.d(f), R.Fix.w(f), R.Fix.t(f)))))
 
-# w ran, and it has no word of the user left. Only main waited for the user before that
+# w lives, and it has no word of the user left. Only main waited for the user before that. The outside never ends
 def Ran(+f: R.Fix) -> Data:
-  K.P2({L.Side.user(L.Link.side(R.Fix.l0(f), R.Fix.w(f))) == None{} : Maybe<&2, Ro.Say<L.Body>>}, K.P2(So(I.s.runs(R.Fix.l0(f), R.Fix.w(f))), K.P2(So(Bool.not(I.s.dead(R.Fix.l0(f), R.Fix.w(f)))), K.P2(So(Bool.not(L.Who.is_same(R.Fix.w(f), L.Who.out{}))), K.P2(So(Tt.so(I.s.waits_user(R.Fix.l0(f), R.Fix.w(f)), R.Fix.main(f))), {W.wait(R.Fix.t(f)) == Ro.Wait.none{} : Ro.Wait})))))
+  K.P2({L.Side.user(L.Link.side(R.Fix.l0(f), R.Fix.w(f))) == None{} : Maybe<&2, Ro.Say<L.Body>>}, K.P2(So(Bool.not(I.s.dead(R.Fix.l0(f), R.Fix.w(f)))), K.P2(So(Bool.not(L.Who.is_same(R.Fix.w(f), L.Who.out{}))), K.P2(So(Tt.so(I.s.waits_user(R.Fix.l0(f), R.Fix.w(f)), R.Fix.main(f))), K.P2({W.wait(R.Fix.t(f)) == Ro.Wait.none{} : Ro.Wait}, So(Bool.not(I.s.dead(R.Fix.l0(f), L.Who.out{}))))))))
 
 # no request waits when there comes one
 def Quiet(m: Message, -l: L.Link) -> Data:
@@ -248,16 +219,36 @@ def after(+f: R.Fix, v: Ro.Talk, l: L.Link, d: I.Items(), h: I.Ranks(), o: I.Ran
     case Ne.Heap{names, b}:
       R.Fix{R.Fix.r(f), R.Fix.main(f), v, l, R.Fix.w(f), d, g, h, o, R.Fix.ns(f), names, b}
 
-def Told.at(+f: R.Fix, +last: Ro.Last, +y: R.Fix, next: Nn.Talks()) -> Type:
-  next(R.Fix.t(y)) & Tk.Tokens(R.Fix.r(f), R.Fix.l0(y), R.Fix.d(y)) & Closed(last, f, y) & K.P2(Stands(y), K.P2(R.Awake(R.Fix.l0(y), R.Fix.w(f)), K.P2(Ln.Waits(R.Fix.l0(y), R.Fix.w(f), R.Fix.t(y)), K.P2(Beside(f, y), {W.rest(R.Fix.t(y)) == W.rest(R.Fix.t(f)) : List<&2, I.Bs()>}))))
+# Ne.Entries.lend for these pieces
+def lends(ps: List<&2, Piece>, xs: List<&2, Ro.Spot>) -> List<&2, Ro.Spot>:
+  match ps:
+    case Nil{}:
+      xs
+    case Con{Piece{Ro.Entry.block{at, _, _}, _}, rest}:
+      lends(rest, Con{at, xs})
+    case Con{Piece{Ro.Entry.retire{_}, _}, rest}:
+      lends(rest, xs)
+
+def Message.ps(m: Message) -> List<&2, Piece>:
+  match m:
+    case Message{ps, _, _, _}:
+      ps
+
+# no word of the user is left for w
+def Wordless(-l: L.Link, -w: L.Who) -> Data:
+  {L.Side.user(L.Link.side(l, w)) == None{} : Maybe<&2, Ro.Say<L.Body>>}
+
+# ps: the blocks, that w lent to the pair
+def Told.at(+f: R.Fix, +ps: List<&2, Piece>, +last: Ro.Last, +y: R.Fix, next: Nn.Talks()) -> Type:
+  next(R.Fix.t(y)) & {Ro.Talk.lent(R.Fix.t(y)) == lends(ps, Ro.Talk.lent(R.Fix.t(f))) : List<&2, Ro.Spot>} & Tk.Tokens(R.Fix.r(f), R.Fix.l0(y), R.Fix.d(y)) & Closed(last, f, y) & K.P2(Stands(y), K.P2(R.Awake(R.Fix.l0(y), R.Fix.w(f)), K.P2(Ln.Waits(R.Fix.l0(y), R.Fix.w(f), R.Fix.t(y)), K.P2(Beside(f, y), K.P2(Wordless(R.Fix.l0(y), R.Fix.w(f)), {W.rest(R.Fix.t(y)) == W.rest(R.Fix.t(f)) : List<&2, I.Bs()>})))))
 
 # the pair took the message in, and v is the talk after it
-def Told(+f: R.Fix, +last: Ro.Last, x: Now, next: Nn.Talks()) -> Type:
+def Told(+f: R.Fix, +ps: List<&2, Piece>, +last: Ro.Last, x: Now, next: Nn.Talks()) -> Type:
   match x:
     case Now{+l, +hp}:
-      Sigma<Ro.Talk, v => Sigma<I.Items(), d => Sigma<I.Ranks(), h => Sigma<I.Ranks(), o => Sigma<I.Ranks(), g => Told.at(f, last, after(f, v, l, d, h, o, g, hp), next)>>>>>
+      Sigma<Ro.Talk, v => Sigma<I.Items(), d => Sigma<I.Ranks(), h => Sigma<I.Ranks(), o => Sigma<I.Ranks(), g => Told.at(f, ps, last, after(f, v, l, d, h, o, g, hp), next)>>>>>
 
 # LAW, proven in told.bend: when a role that ran says a right message, the link after it is right for the talk after it, and the others see nothing of it
 def Law(-u: Unit) -> Type:
-  @+f: R.Fix -> @+m: Message -> @-N: Nn.Talks() -> Rc.Mains(f) -> Stands(f) -> Ran(f) -> Quiet(m, R.Fix.l0(f)) -> Sized(m) -> Tk.Tokens(R.Fix.r(f), R.Fix.l0(f), R.Fix.d(f)) ->
-    Room(now(m, R.Fix.l0(f), R.Fix.w(f), heap(f))) -> Right(m, R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), R.Fix.t(f), N) -> Told(f, Message.last(m), now(m, R.Fix.l0(f), R.Fix.w(f), heap(f)), N)
+  @+f: R.Fix -> @+m: Message -> @-N: Nn.Talks() -> Rc.Mains(f) -> Stands(f) -> Ran(f) -> Quiet(m, R.Fix.l0(f)) -> Tk.Tokens(R.Fix.r(f), R.Fix.l0(f), R.Fix.d(f)) ->
+    Room(now(m, R.Fix.l0(f), R.Fix.w(f), heap(f))) -> Right(m, R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), R.Fix.t(f), N) -> Told(f, Message.ps(m), Message.last(m), now(m, R.Fix.l0(f), R.Fix.w(f), heap(f)), N)
