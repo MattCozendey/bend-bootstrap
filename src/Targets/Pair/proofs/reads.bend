@@ -117,9 +117,9 @@ def spirv.closed(x: V.Spirv.Resident, +a: Nat, +n: Nat, +off: Nat, +size: Nat, +
 def closed.at(x: I.X, +a: Nat, +n: Nat, +off: Nat, +size: Nat, +bs: T.Bytes(), h: {I.read(x, a, n) == Some{bs} : Maybe<&2, T.Bytes()>},
   fits: {Nat.is_le(Nat.add(off, size), n) == True{} : Bool}) -> S.Ex(T.Bytes(), out => {I.read(x, Nat.add(a, off), size) == Some{out} : Maybe<&2, T.Bytes()>}):
   match x:
-    case I.X.wasm{w}:
+    case I.X.wasm{_, w}:
       wasm.closed(w, a, n, off, size, bs, h, fits)
-    case I.X.spirv{s}:
+    case I.X.spirv{_, s}:
       spirv.closed(s, a, n, off, size, bs, h, fits)
 
 # LAW: both readers are closed under smaller ranges

@@ -93,14 +93,16 @@ def not.this(+j: Nat, +k: Nat, -q: H.Request, qe: {q == H.Request.collect{j} : H
   %qe : {S.Request.is_collect(_, k) == False{} : Bool}
   h
 
-def settle.other(~X: Data, p: H.Pulse<X>, +xs: S.Actors(X), +j: Nat, +k: Nat, +x: X, -a: MA(X), ne: {Nat.is_eq(j, k) == False{} : Bool}, h: {S.actor(~X, xs, k) == a : MA(X)}) -> {S.actor(~X, S.Actors.settle(~X, xs, j, x, p), k) == a : MA(X)}:
-  match p:
-    case H.Pulse.reply{+y, _}:
+def settle.other(~X: Data, p: H.Pulse<X>, lost: Bool, +xs: S.Actors(X), +j: Nat, +k: Nat, +x: X, -a: MA(X), ne: {Nat.is_eq(j, k) == False{} : Bool}, h: {S.actor(~X, xs, k) == a : MA(X)}) -> {S.actor(~X, S.Actors.settle(~X, xs, j, x, p, lost), k) == a : MA(X)}:
+  match p lost:
+    case H.Pulse.reply{_, _} True{}:
+      actor.other(~X, xs, j, k, Some{H.Actor.ended{x}}, a, ne, h)
+    case H.Pulse.reply{+y, _} False{}:
       actor.other(~X, xs, j, k, Some{H.Actor{y, None{}}}, a, ne, h)
-    case H.Pulse.end{_, _}:
+    case H.Pulse.end{_, _} _:
       actor.other(~X, xs, j, k, Some{H.Actor.ended{x}}, a, ne, h)
 
-def move.waits(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, +e: E, +ps: H.Ports(), +xs: S.Actors(X), +q: H.Request, -r: H.Response<H.Host<E, X>>, m: S.Move<E, X, registry, change, route, read, local, start, drive, publish, ask, external, e, ps, xs, q, r>, +k: Nat, +x: X, +p: H.Pulse<X>, +pins: List<&2, H.Pin>,
+def move.waits(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, +e: E, +ps: H.Ports(), +xs: S.Actors(X), +q: H.Request, -r: H.Response<H.Host<E, X>>, m: S.Move<E, X, registry, change, route, read, local, start, drive, publish, ask, external, as => i => S.actor(~X, as, i), as => i => b => Tn.Tree.nat.add(~H.Actor<X>, as, i, b), as => ps => S.Viewed(~X, as, ps), as => i => b => p => l => S.Actors.settle(~X, as, i, b, p, l), as => i => S.Actors.end(~X, as, i), e, ps, xs, q, r>, +k: Nat, +x: X, +p: H.Pulse<X>, +pins: List<&2, H.Pin>,
   nc: {S.Request.is_collect(q, k) == False{} : Bool}, h: Waits(~X, E, H.Host{e, ps, xs}, k, x, p, pins)) -> Waits(~X, E, S.Response.host(H.Host<E, X>, r), k, x, p, pins):
   match m:
     case S.Move.none{+a, _, er}:
@@ -126,9 +128,9 @@ def move.waits(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.
         port.other(qs, j, k, H.Port.running{ys}, Some{H.Port.running{pins}}, ne, bound.runs(registry(e1), j, ps, qs, ys, k, pins, bound, wp)))
     case S.Move.collect{_, +j, qe, +y, +z, +ys, +qs, +g, +a, _, _, freed, _, er}:
       (wa, +wp) = h
-      %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{g, qs, S.Actors.settle(~X, xs, j, y, z)}, a}, er) : Waits(~X, E, S.Response.host(H.Host<E, X>, _), k, x, p, pins)
+      %Equal.sym(H.Response<H.Host<E, X>>, r, H.Response{H.Host{g, qs, S.Actors.settle(~X, xs, j, y, z, S.Answer.is_lost(a))}, a}, er) : Waits(~X, E, S.Response.host(H.Host<E, X>, _), k, x, p, pins)
       +ne = not.this(j, k, q, qe, nc)
-      (settle.other(~X, z, xs, j, k, y, Some{H.Actor{x, Some{p}}}, ne, wa),
+      (settle.other(~X, z, S.Answer.is_lost(a), xs, j, k, y, Some{H.Actor{x, Some{p}}}, ne, wa),
         freed.runs(ys, Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{0n}), qs, k, pins, freed, port.other(ps, j, k, H.Port.idle{0n}, Some{H.Port.running{pins}}, ne, wp)))
     case S.Move.stop{_, +j, _, +idle, _, er}:
       (wa, +wp) = h
@@ -187,15 +189,15 @@ def next.wrong(~H: Data, +h: H, a: H.Answer, more: H -> H.Answer -> H.Response<H
     case H.Answer.not_done{}:
       {==}
 
-def response.wrong(~H: Data, r: H.Response<H>, more: H -> H.Answer -> H.Response<H>, w: {S.Answer.is_wrong(H.Answer.checked(S.Response.answer(H, r))) == True{} : Bool}) ->
-  {H.Response.next(~H, r, more) == H.Response{S.Response.host(H, r), H.Answer.checked(S.Response.answer(H, r))} : H.Response<H>}:
+def response.wrong(~H: Data, r: H.Response<H>, more: H -> H.Answer -> H.Response<H>, w: {S.Answer.is_wrong(S.Response.answer(H, r)) == True{} : Bool}) ->
+  {H.Response.next(~H, r, more) == H.Response{S.Response.host(H, r), S.Response.answer(H, r)} : H.Response<H>}:
   match r:
     case H.Response{+h, +a}:
-      next.wrong(~H, h, H.Answer.checked(a), more, w)
+      next.wrong(~H, h, a, more, w)
 
 # LEMMA 4a: a request with a wrong answer is the last one, whatever the coordinator does. The loop gives the host of this request back
-def wrong.is_last(~C: Data, ~next: C -> H.Answer -> H.Action<C>, ~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, +n: Nat, +h: H.Host<E, X>, +c: C, +q: H.Request, w: {S.Answer.is_wrong(H.Answer.checked(S.Response.answer(H.Host<E, X>, H.Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, q)))) == True{} : Bool}) ->
-  {H.Loop(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, 1n+n, h, H.Action.send{c, q}) == H.Response{S.Host.step(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, q), H.Answer.checked(S.Response.answer(H.Host<E, X>, H.Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, q)))} : H.Response<H.Host<E, X>>}:
+def wrong.is_last(~C: Data, ~next: C -> H.Answer -> H.Action<C>, ~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, +n: Nat, +h: H.Host<E, X>, +c: C, +q: H.Request, w: {S.Answer.is_wrong(S.Response.answer(H.Host<E, X>, H.Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, q))) == True{} : Bool}) ->
+  {H.Loop(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, 1n+n, h, H.Action.send{c, q}) == H.Response{S.Host.step(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, q), S.Response.answer(H.Host<E, X>, H.Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, q))} : H.Response<H.Host<E, X>>}:
   response.wrong(~H.Host<E, X>, H.Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, q), host => reply => H.Loop(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, n, host, next(c)(reply)), w)
 
 # A forbidden step

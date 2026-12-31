@@ -162,7 +162,7 @@ def Pulse.shows(-X: Data, -read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, p: H.P
     case H.Pulse.end{_, _}:
       Empty
 
-# The bytes that a request may add to the table: private ones, and at the collect of a reply those that the machine of this slot has now
+# The bytes that a request may add to the table: private ones, and at the collect of a reply those that the machine of this slot has now. A lost machine adds none of its own
 def Moved.adds(-E: Data, -X: Data, -registry: E -> H.Regions(), -change: E -> H.Change -> Maybe<&2, E>, -route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, -read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, -local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, -start: E -> Nat -> Maybe<&2, X>, -drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, -publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, -ask: E -> T.Bytes() -> H.Response<E>, -external: E -> H.Request -> H.Response<E>, -e: E, -g: E, m: S.Moved<E, X, change, publish, ask, external, e, g>, o: Maybe<&2, Nat>, +a: Nat, +n: Nat) -> Data:
   match m o:
     case S.Moved.change{_, _} _:
@@ -177,8 +177,8 @@ def Moved.adds(-E: Data, -X: Data, -registry: E -> H.Regions(), -change: E -> H.
       Empty
     case S.Moved.publish{_, _, _, _, _} None{}:
       Unit
-    case S.Moved.publish{k, _, p, _, _} Some{j}:
-      K.P2({j == k : Nat}, Pulse.shows(X, read, p, a, n))
+    case S.Moved.publish{k, _, p, w, _} Some{j}:
+      K.P2({j == k : Nat}, K.P2({S.Answer.is_lost(w) == False{} : Bool}, Pulse.shows(X, read, p, a, n)))
 
 # Fine is what the session knows of each table that a run comes to. It holds at the start, and each request keeps it.
 # Owed by: change, ask, external and publish

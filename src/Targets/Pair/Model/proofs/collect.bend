@@ -99,31 +99,31 @@ def results.are_hidden(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change:
 
 def Collected(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, +h: H.Host<E, X>, +k: Nat, +p: H.Pulse<X>, +x: X) -> Data:
   S.Ex(H.Ports(), ps => S.Ex(E, g => S.Ex(H.Answer, a => K.P2({publish(S.Host.env(E, X, h))(k)(ps)(p) == H.Response{g, a} : H.Response<E>},
-    {H.Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, H.Request.collect{k}) == H.Response{H.Host{g, ps, S.Actors.settle(~X, S.Host.actors(E, X, h), k, x, p)}, a} : RE(E, X)}))))
+    {H.Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, H.Request.collect{k}) == H.Response{H.Host{g, ps, S.Actors.settle(~X, S.Host.actors(E, X, h), k, x, p, S.Answer.is_lost(a))}, a} : RE(E, X)}))))
 
-def collect.reply(~E: Data, ~X: Data, r: H.Response<E>, +qs: H.Ports(), +ys: S.Actors(X), -z: RE(E, X), e: {z == H.Host.reply(~E, ~X, qs, ys, r) : RE(E, X)}) ->
-  S.Ex(E, g => S.Ex(H.Answer, a => K.P2({r == H.Response{g, a} : H.Response<E>}, {z == H.Response{H.Host{g, qs, ys}, a} : RE(E, X)}))):
+def collect.reply(~E: Data, ~X: Data, r: H.Response<E>, +qs: H.Ports(), +xs: S.Actors(X), +k: Nat, +x: X, +p: H.Pulse<X>, -z: RE(E, X), e: {z == S.Host.settled(~E, ~X, qs, xs, k, x, p, r) : RE(E, X)}) ->
+  S.Ex(E, g => S.Ex(H.Answer, a => K.P2({r == H.Response{g, a} : H.Response<E>}, {z == H.Response{H.Host{g, qs, S.Actors.settle(~X, xs, k, x, p, S.Answer.is_lost(a))}, a} : RE(E, X)}))):
   match r:
     case H.Response{+g, +a}:
       (g, (a, ({==}, e)))
 
 def collect.at(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, p: H.Pulse<X>, +e: E, +ps: H.Ports(), +xs: S.Actors(X), +k: Nat, +x: X, +qs: H.Ports(), +a: Re.MA(X), +m: Maybe<&2, H.Ports()>, cur: {a == Some{H.Actor{x, Some{p}}} : Re.MA(X)}, st: {m == Some{qs} : Maybe<&2, H.Ports()>}) ->
-  {H.Host.collect(~E, ~X, H.Host{e, ps, xs}, xs, k, a, m, publish(e)(k)) == H.Host.reply(~E, ~X, qs, S.Actors.settle(~X, xs, k, x, p), publish(e)(k)(qs)(p)) : RE(E, X)}:
+  {H.Host.collect(~E, ~X, H.Host{e, ps, xs}, xs, k, a, m, publish(e)(k)) == S.Host.settled(~E, ~X, qs, xs, k, x, p, publish(e)(k)(qs)(p)) : RE(E, X)}:
   match p:
     case H.Pulse.reply{+y, +b}:
-      %Equal.sym(Re.MA(X), a, Some{H.Actor{x, Some{H.Pulse.reply{y, b}}}}, cur) : {H.Host.collect(~E, ~X, H.Host{e, ps, xs}, xs, k, _, m, publish(e)(k)) == H.Host.reply(~E, ~X, qs, S.Actors.settle(~X, xs, k, x, H.Pulse.reply{y, b}), publish(e)(k)(qs)(H.Pulse.reply{y, b})) : RE(E, X)}
-      %Equal.sym(Maybe<&2, H.Ports()>, m, Some{qs}, st) : {H.Host.collect(~E, ~X, H.Host{e, ps, xs}, xs, k, Some{H.Actor{x, Some{H.Pulse.reply{y, b}}}}, _, publish(e)(k)) == H.Host.reply(~E, ~X, qs, S.Actors.settle(~X, xs, k, x, H.Pulse.reply{y, b}), publish(e)(k)(qs)(H.Pulse.reply{y, b})) : RE(E, X)}
-      {==}
+      %Equal.sym(Re.MA(X), a, Some{H.Actor{x, Some{H.Pulse.reply{y, b}}}}, cur) : {H.Host.collect(~E, ~X, H.Host{e, ps, xs}, xs, k, _, m, publish(e)(k)) == S.Host.settled(~E, ~X, qs, xs, k, x, H.Pulse.reply{y, b}, publish(e)(k)(qs)(H.Pulse.reply{y, b})) : RE(E, X)}
+      %Equal.sym(Maybe<&2, H.Ports()>, m, Some{qs}, st) : {H.Host.collect(~E, ~X, H.Host{e, ps, xs}, xs, k, Some{H.Actor{x, Some{H.Pulse.reply{y, b}}}}, _, publish(e)(k)) == S.Host.settled(~E, ~X, qs, xs, k, x, H.Pulse.reply{y, b}, publish(e)(k)(qs)(H.Pulse.reply{y, b})) : RE(E, X)}
+      M.landed(~E, ~X, publish(e)(k)(qs)(H.Pulse.reply{y, b}), qs, xs, k, x, y, b)
     case H.Pulse.end{+y, +o}:
-      %Equal.sym(Re.MA(X), a, Some{H.Actor{x, Some{H.Pulse.end{y, o}}}}, cur) : {H.Host.collect(~E, ~X, H.Host{e, ps, xs}, xs, k, _, m, publish(e)(k)) == H.Host.reply(~E, ~X, qs, S.Actors.settle(~X, xs, k, x, H.Pulse.end{y, o}), publish(e)(k)(qs)(H.Pulse.end{y, o})) : RE(E, X)}
-      %Equal.sym(Maybe<&2, H.Ports()>, m, Some{qs}, st) : {H.Host.collect(~E, ~X, H.Host{e, ps, xs}, xs, k, Some{H.Actor{x, Some{H.Pulse.end{y, o}}}}, _, publish(e)(k)) == H.Host.reply(~E, ~X, qs, S.Actors.settle(~X, xs, k, x, H.Pulse.end{y, o}), publish(e)(k)(qs)(H.Pulse.end{y, o})) : RE(E, X)}
-      {==}
+      %Equal.sym(Re.MA(X), a, Some{H.Actor{x, Some{H.Pulse.end{y, o}}}}, cur) : {H.Host.collect(~E, ~X, H.Host{e, ps, xs}, xs, k, _, m, publish(e)(k)) == S.Host.settled(~E, ~X, qs, xs, k, x, H.Pulse.end{y, o}, publish(e)(k)(qs)(H.Pulse.end{y, o})) : RE(E, X)}
+      %Equal.sym(Maybe<&2, H.Ports()>, m, Some{qs}, st) : {H.Host.collect(~E, ~X, H.Host{e, ps, xs}, xs, k, Some{H.Actor{x, Some{H.Pulse.end{y, o}}}}, _, publish(e)(k)) == S.Host.settled(~E, ~X, qs, xs, k, x, H.Pulse.end{y, o}, publish(e)(k)(qs)(H.Pulse.end{y, o})) : RE(E, X)}
+      M.replied(~E, ~X, publish(e)(k)(qs)(H.Pulse.end{y, o}), qs, xs, k, x, y, o)
 
 def host.collected(~E: Data, ~X: Data, ~registry: E -> H.Regions(), ~change: E -> H.Change -> Maybe<&2, E>, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>, ~drive: E -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~publish: E -> Nat -> H.Ports() -> H.Pulse<X> -> H.Response<E>, ~ask: E -> T.Bytes() -> H.Response<E>, ~external: E -> H.Request -> H.Response<E>, h: H.Host<E, X>, +k: Nat, +x: X, +p: H.Pulse<X>, +pins: List<&2, H.Pin>, st: Po.Stops(S.Host.ports(E, X, h), k), w: Re.Waits(~X, E, h, k, x, p, pins)) -> Collected(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, k, p, x):
   match h:
     case H.Host{+e, +ps, +xs}:
       (+qs, s) = st
-      (qs, collect.reply(~E, ~X, publish(e)(k)(qs)(p), qs, S.Actors.settle(~X, xs, k, x, p), H.Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, H.Host{e, ps, xs}, H.Request.collect{k}),
+      (qs, collect.reply(~E, ~X, publish(e)(k)(qs)(p), qs, xs, k, x, p, H.Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, H.Host{e, ps, xs}, H.Request.collect{k}),
         collect.at(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, p, e, ps, xs, k, x, qs, S.actor(~X, xs, k), H.Ports.stop(ps, k),
           K.p2.fst({S.actor(~X, xs, k) == Some{H.Actor{x, Some{p}}} : Re.MA(X)}, {S.port(ps, k) == Some{H.Port.running{pins}} : S.MP()}, w), s)))
 
