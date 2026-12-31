@@ -1,0 +1,5 @@
+The coordinator over the slots against nest.bend: the text (text.bend) and the trial. Copy the files to .cache/trial, then from the root:
+  bun tools/compile.ts src/coordinator.bend .cache/coord.wasm; bun tools/compile.ts .cache/trial/nest.bend .cache/trial/nest.wasm; the same for nest2.bend
+  bun .cache/trial/trial.ts MODE FIRST COUNT     nest.bend as it is.  MODE: all, or a list of noended, noask, die.  SHOW=1 prints the smallest example, STEPS=N sets the length
+  bun .cache/trial/trial2.ts MODE FIRST COUNT    a pair that takes in a list of roles in one step (none, one or two)
+Small limits: put 60n and 3 in place of U32.to_nat(16777216) and 65536 in copies of nest2.bend, steps.bend and coordinator.bend. COORD and NEST name the modules.
