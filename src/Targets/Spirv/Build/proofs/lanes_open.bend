@@ -97,20 +97,6 @@ def saids(ss: List<&2, S.Said>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e
 # Tasks
 # -----
 
-# a lane that said it leaves
-def away(+g: N.Prog, +b: U32, +e: U32, +vs: T.Nats(), +cs: S.Cells, +bs: Mm.Buffers, u: S.Task, h: N.Task.leaves(g, b, e, vs, cs, bs, u)) -> N.Task.away(0n, u):
-  match u h:
-    case S.Task{_, S.Hand.leaves{+l}, S.Point.waits{_, _, _, _}, _} _:
-      K.le.of_zero(l)
-    case S.Task{_, S.Hand.leaves{+l}, S.Point.call{_}, _} _:
-      K.le.of_zero(l)
-    case S.Task{_, S.Hand.runs{_}, _, _} z:
-      z
-    case S.Task{_, S.Hand.parks{}, _, _} z:
-      z
-    case S.Task{_, S.Hand.left{}, _, _} z:
-      z
-
 def task(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +two: {N.Other(N.Other(r)) == r : U32}, +vs: T.Nats(), +cs: S.Cells, +bs: Mm.Buffers, +u: S.Task, h: N.Task.now(N.Turn{g, q, s, N.Other(r), e, w0}, w0, vs, cs, bs, u)) ->
   N.Task.now(N.Turn{g, q, s, r, e, w}, 0n, vs, cs, bs, u):
   match h:
@@ -119,8 +105,8 @@ def task(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Na
     case Inr{Inl{a}}:
       Empty.absurd(N.Task.now(N.Turn{g, q, s, r, e, w}, 0n, vs, cs, bs, u), T.due.none(g, q, s, N.Other(r), e, w0, cs, bs, u, a))
     case Inr{Inr{Inl{+a}}}:
-      Inr{Inr{Inr{Inl{(away(g, N.Other(r), e, vs, cs, bs, u, a), a)}}}}
-    case Inr{Inr{Inr{Inl{(_, a)}}}}:
+      Inr{Inr{Inr{Inl{a}}}}
+    case Inr{Inr{Inr{Inl{a}}}}:
       Inr{Inr{Inl{(%two : N.Task.leaves(g, _, e, vs, cs, bs, u); a)}}}
     case Inr{Inr{Inr{Inr{Inl{(a, b)}}}}}:
       Inr{Inr{Inr{Inr{Inl{((%two : N.Task.left(_, cs, bs, u); b), a)}}}}}
@@ -137,13 +123,6 @@ def tasks(ts: List<&2, S.Task>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e
 
 # Lanes
 # -----
-
-def free(+two: Nat, +w0: Nat, +l: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +notes: List<&2, Gc.Spot>, +wants: List<&2, Nat>, +vs: List<&2, Nat>, h: N.Lane.free(two, w0, l, v, bs, notes, wants, vs)) -> N.Lane.free(two, 0n, l, v, bs, notes, wants, vs):
-  match h:
-    case Inl{a}:
-      Inl{a}
-    case Inr{(_, a)}:
-      Inr{(K.le.of_zero(l), a)}
 
 # WITH THE NEW TASKS
 # ------------------
@@ -269,13 +248,13 @@ def lanes.if(x: Bool, +t: S.Task, +gs: T.Gots(), +rest: T.Tasks(), +l: Nat, +e: 
     case False{}:
       Inl{e}
 
-def has.free(+g: N.Prog, +w0: Nat, +t: S.Task, +rest: T.Tasks(), +gs: T.Gots(), +vs: T.Nats(), +cs: S.Cells, +bs: Mm.Buffers, +v: Mm.Buffers, +l: Nat, h: Gc.Alt(S.Yes(S.Nats.has(S.Tasks.lanes(Con{t, rest}), 1n+l)), N.Lane.free(N.Prog.two(g), w0, 1n+l, v, bs, N.Cells.notes(cs), S.Tasks.wants(Con{t, rest}), vs))) ->
-  Gc.Alt(S.Yes(S.Nats.has(S.Tasks.lanes(V.With(t, gs, rest)), 1n+l)), N.Lane.free(N.Prog.two(g), 0n, 1n+l, v, bs, N.Cells.notes(cs), S.Tasks.wants(V.With(t, gs, rest)), vs)):
+def has.free(+g: N.Prog, +w0: Nat, +t: S.Task, +rest: T.Tasks(), +gs: T.Gots(), +vs: T.Nats(), +cs: S.Cells, +bs: Mm.Buffers, +v: Mm.Buffers, +l: Nat, h: Gc.Alt(S.Yes(S.Nats.has(S.Tasks.lanes(Con{t, rest}), 1n+l)), N.Lane.free(N.Prog.two(g), v, bs, N.Cells.notes(cs), S.Tasks.wants(Con{t, rest}), vs))) ->
+  Gc.Alt(S.Yes(S.Nats.has(S.Tasks.lanes(V.With(t, gs, rest)), 1n+l)), N.Lane.free(N.Prog.two(g), v, bs, N.Cells.notes(cs), S.Tasks.wants(V.With(t, gs, rest)), vs)):
   match h:
     case Inl{a}:
       Inl{lanes.more(t, gs, rest, 1n+l, a)}
     case Inr{a}:
-      Inr{(%Equal.sym(T.Nats(), S.Tasks.wants(V.With(t, gs, rest)), S.Tasks.wants(Con{t, rest}), V.wants.with(t, gs, rest)) : N.Lane.free(N.Prog.two(g), 0n, 1n+l, v, bs, N.Cells.notes(cs), _, vs); free(N.Prog.two(g), w0, 1n+l, v, bs, N.Cells.notes(cs), S.Tasks.wants(Con{t, rest}), vs, a))}
+      Inr{(%Equal.sym(T.Nats(), S.Tasks.wants(V.With(t, gs, rest)), S.Tasks.wants(Con{t, rest}), V.wants.with(t, gs, rest)) : N.Lane.free(N.Prog.two(g), v, bs, N.Cells.notes(cs), _, vs); a)}
 
 def has(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +t: S.Task, +rest: T.Tasks(), +gs: T.Gots(), +vs: T.Nats(), +xs: List<&2, U32>, +cs: S.Cells, +bs: Mm.Buffers, +two: Nat, +b: Bool, +hi: Nat, +f: T.Facts(gs, T.See{xs, Con{t, rest}, cs, bs, two, b, vs}, 0n, hi), +v: Mm.Buffers, +p: U32, +n: U32, +c: U32, +l: Nat,
   h: N.Lane.has(N.Turn{g, q, s, N.Other(r), e, w0}, g, e, w0, Con{t, rest}, vs, cs, bs, v, p, n, c, l)) -> N.Lane.has(N.Turn{g, q, s, r, e, w}, g, e, 0n, V.With(t, gs, rest), vs, cs, bs, v, p, n, c, l):
@@ -622,7 +601,7 @@ def once.of(+a: S.All, +bs: S.Blocks(), +s: Fl.Step, h: S.All.fine(bs, s, a)) ->
       ((x, (y, (z, u))), z)
 
 def Opened(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +bs: Mm.Buffers) -> Type:
-  Sigma<S.All, a => (S.All.fine(N.Prog.blocks(g), s, a) & N.Owns.real(N.All.tasks(a), N.Prog.blocks(g), s)) & N.Within(N.Turn{g, q, s, r, e, w}, 0n, w0, a, bs)>
+  Sigma<S.All, a => (S.All.fine(N.Prog.blocks(g), s, a) & N.All.real(a, N.Prog.blocks(g), s)) & N.Within(N.Turn{g, q, s, r, e, w}, 0n, w0, a, bs)>
 
 def sub.zero(a: Nat) -> {Nat.add(Nat.sub(a, 0n), 0n) == a : Nat}:
   match a:
@@ -635,7 +614,7 @@ def works.end(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w
   +f: T.Facts(gs, T.See{xs, Con{t, rest}, cs, bs, N.Prog.two(g), U32.is_eq(N.Other(r), 1), S.Said.ids(ss)}, 0n, w), dn: T.Dones(Nat.sub(w, 0n), 0n, xs, gs), +once: S.All.once(S.All{V.With(t, gs, rest), ss, ck}),
   h: Gc.And(N.Body(N.Turn{g, q, s, N.Other(r), e, w0}, w0, S.All{Con{t, rest}, ss, ck}, cs, bs, m, p, k, c), Gc.And(N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, m, p, k, c), N.Banks.now(bs, N.Prog.two(g), N.Other(r), w0, w0)))) -> N.Mid.on(N.Turn{g, q, s, r, e, w}, 0n, w0, S.All{V.With(t, gs, rest), ss, ck}, bs):
   match h:
-    case ((((cf, (co, _)), (ts, (sd, ((quiet, (op, fl)), (ec, ls))))), ((boards, _), (md, (chk, ((rn, id), last))))), (firsts, bk)):
+    case ((((cf, (co, _)), (ts, (sd, ((quiet, (op, fl)), (ec, ls))))), ((boards, _), ((md, dm), (chk, ((rn, id), last))))), (firsts, bk)):
       +two = back(r, h2)
       +vs = S.Said.ids(ss)
       +b = U32.is_eq(N.Other(r), 1)
@@ -644,7 +623,7 @@ def works.end(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w
             (((%Equal.sym(T.Nats(), S.Tasks.wants(V.With(t, gs, rest)), S.Tasks.wants(Con{t, rest}), V.wants.with(t, gs, rest)) : N.Records.quiet(_, vs, bs); quiet),
               (%Equal.sym(T.Nats(), N.Tasks.open(V.With(t, gs, rest)), N.Tasks.open(Con{t, rest}), V.open.with(t, gs, rest)) : Gc.And(N.Opens.now(_, N.Turn{g, q, s, r, e, w}, 0n, L.On(S.Tasks.owns(V.With(t, gs, rest)), vs), bs), N.Flags.now(L.On(S.Tasks.owns(V.With(t, gs, rest)), _), N.Tasks.lefts(V.With(t, gs, rest)), bs)); (opens(N.Tasks.open(Con{t, rest}), g, q, s, r, e, w, w0, t, rest, gs, vs, xs, cs, bs, rd, f, op), flags(t, rest, gs, xs, cs, bs, N.Prog.two(g), b, vs, w, f, fl)))),
               (echo(g, q, s, r, e, w, w0, t, rest, gs, vs, xs, cs, bs, N.Prog.two(g), b, w, f, bs, N.Cells.notes(cs), ec), lanes(Nat.sub(N.Lanes.most(), 1n), g, q, s, r, e, w, w0, t, rest, gs, vs, xs, cs, bs, N.Prog.two(g), b, w, f, p, k, c, ls)))))),
-            ((Unit{}, Unit{}), (mode(bs, N.Prog.two(g), r, N.Other(r), e, t, rest, gs, vs, xs, cs, b, w, f, w0, m, md), (chk, ((rn, idle(g, t, rest, gs, cs, bs, id)), last))))),
+            ((Unit{}, Unit{}), ((mode(bs, N.Prog.two(g), r, N.Other(r), e, t, rest, gs, vs, xs, cs, b, w, f, w0, m, md), dm), (chk, ((rn, idle(g, t, rest, gs, cs, bs, id)), last))))),
           ((((m, (p, (k, (c, firsts)))), (Con{t, rest}, (boards, offers(Nat.sub(w, 0n), 0n, t, gs, rest)))), (xs, (K.p2.fst(N.Shows(xs, bs, N.Prog.two(g), N.Other(r), e), Gc.Le(List.length(&2, U32, xs), w), rd), (len, takers(Nat.sub(w, 0n), 0n, g, q, s, r, e, w, t, rest, gs, vs, xs, cs, bs, rd, f, dn))))),
             (Inl{{==}}, banks.now(bs, N.Prog.two(g), r, w, w0, o, h2, bk))))))))))
 
@@ -652,11 +631,11 @@ def works.end(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w
 def works.dealt(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +o: Gc.Le(1n, w0), +h2: Two(r), +t: S.Task, +rest: T.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +gs: T.Gots(), +xs: List<&2, U32>, +bs: Mm.Buffers, +cs: S.Cells, +m: U32, +p: U32, +k: U32, +c: U32, +rd: Reads(g, r, e, w, bs, xs), +len: {List.length(&2, U32, xs) == Nat.min(w, w0) : Nat},
   +f: T.Facts(gs, T.See{xs, Con{t, rest}, cs, bs, N.Prog.two(g), U32.is_eq(N.Other(r), 1), S.Said.ids(ss)}, 0n, w), dn: T.Dones(Nat.sub(w, 0n), 0n, xs, gs),
   h: Gc.And(N.Body(N.Turn{g, q, s, N.Other(r), e, w0}, w0, S.All{Con{t, rest}, ss, ck}, cs, bs, m, p, k, c), Gc.And(N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, m, p, k, c), N.Banks.now(bs, N.Prog.two(g), N.Other(r), w0, w0))),
-  a: (S.All.fine(N.Prog.blocks(g), s, S.All{V.With(t, gs, rest), ss, ck}) & S.All.once(S.All{V.With(t, gs, rest), ss, ck})) & N.Owns.real(V.With(t, gs, rest), N.Prog.blocks(g), s)) -> Opened(g, q, s, r, e, w, w0, bs):
+  a: (S.All.fine(N.Prog.blocks(g), s, S.All{V.With(t, gs, rest), ss, ck}) & S.All.once(S.All{V.With(t, gs, rest), ss, ck})) & N.All.real(S.All{V.With(t, gs, rest), ss, ck}, N.Prog.blocks(g), s)) -> Opened(g, q, s, r, e, w, w0, bs):
   ((x, +once), y) = a
-  (S.All{V.With(t, gs, rest), ss, ck}, ((x, y), Inl{works.end(g, q, s, r, e, w, w0, o, h2, t, rest, ss, ck, gs, xs, bs, cs, m, p, k, c, rd, len, f, dn, once, h)}))
+  (S.All{V.With(t, gs, rest), ss, ck}, ((x, y), (Inl{works.end(g, q, s, r, e, w, w0, o, h2, t, rest, ss, ck, gs, xs, bs, cs, m, p, k, c, rd, len, f, dn, once, h)}, Inl{{==}})))
 
-def once.means(+a: S.All, +bs: S.Blocks(), +s: Fl.Step, h: S.All.fine(bs, s, a) & N.Owns.real(N.All.tasks(a), bs, s)) -> (S.All.fine(bs, s, a) & S.All.once(a)) & N.Owns.real(N.All.tasks(a), bs, s):
+def once.means(+a: S.All, +bs: S.Blocks(), +s: Fl.Step, h: S.All.fine(bs, s, a) & N.All.real(a, bs, s)) -> (S.All.fine(bs, s, a) & S.All.once(a)) & N.All.real(a, bs, s):
   (x, y) = h
   (once.of(a, bs, s, x), y)
 
@@ -708,7 +687,7 @@ def lanes.stop(k: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w
     case 1n++l Tuple{Tuple{+v, Tuple{a, Inr{Tuple{x, Tuple{ec, Tuple{Inl{z}, d}}}}}}, more}:
       ((v, (a, Inr{(x, (echo.stop(g, q, s, r, e, w, w0, bs, v, N.Cells.notes(cs), ec), (Inl{z}, d)))})), lanes.stop(l, g, q, s, r, e, w, w0, cs, bs, p, n, c, more))
     case 1n++l Tuple{Tuple{+v, Tuple{a, Inr{Tuple{x, Tuple{ec, Tuple{Inr{z}, d}}}}}}, more}:
-      ((v, (a, Inr{(x, (echo.stop(g, q, s, r, e, w, w0, bs, v, N.Cells.notes(cs), ec), (Inr{free(N.Prog.two(g), w0, 1n+l, v, bs, N.Cells.notes(cs), Nil{}, Nil{}, z)}, d)))})), lanes.stop(l, g, q, s, r, e, w, w0, cs, bs, p, n, c, more))
+      ((v, (a, Inr{(x, (echo.stop(g, q, s, r, e, w, w0, bs, v, N.Cells.notes(cs), ec), (Inr{z}, d)))})), lanes.stop(l, g, q, s, r, e, w, w0, cs, bs, p, n, c, more))
 
 def stops(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +o: Gc.Le(1n, w0), +a: S.All, +bs: Mm.Buffers, h: N.Stops.now(N.Turn{g, q, s, N.Other(r), e, w0}, a, bs)) -> N.Mid.stop(N.Turn{g, q, s, r, e, w}, 0n, w0, a, bs):
   match h:
@@ -723,19 +702,19 @@ def small.of(d: M.Disp, +two: Nat, +w: Nat, +bs: Mm.Buffers, h: M.Fits(d, two, w
     case M.Disp{_, +size, _} Tuple{_, (_, (_, (+le, _)))}:
       Sw.small(two, size, le)
 
-def opens.works(a: S.All, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +o: Gc.Le(1n, w0), +sm: Sw.Small(N.Prog.two(g)), +bs: Mm.Buffers, m: S.All.fine(N.Prog.blocks(g), s, a) & N.Owns.real(N.All.tasks(a), N.Prog.blocks(g), s), h: N.Works.now(N.Turn{g, q, s, N.Other(r), e, w0}, a, bs)) -> Opened(g, q, s, r, e, w, w0, bs):
+def opens.works(a: S.All, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +o: Gc.Le(1n, w0), +sm: Sw.Small(N.Prog.two(g)), +bs: Mm.Buffers, m: S.All.fine(N.Prog.blocks(g), s, a) & N.All.real(a, N.Prog.blocks(g), s), h: N.Works.now(N.Turn{g, q, s, N.Other(r), e, w0}, a, bs)) -> Opened(g, q, s, r, e, w, w0, bs):
   match a h:
     case S.All{Nil{}, _, _} Tuple{_, (_, (_, (_, (_, ((((_, (_, (z, _))), _), _), _)))))}:
       Empty.absurd(Opened(g, q, s, r, e, w, w0, bs), z)
     case S.All{Con{+t, +rest}, +ss, +ck} Tuple{+cs, (+u, (+p, (+k, (+c, +b))))}:
       works(g, q, s, r, e, w, w0, o, sm, t, rest, ss, ck, bs, cs, u, p, k, c, b, m)
 
-def opens.all(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +o: Gc.Le(1n, w0), +sm: Sw.Small(N.Prog.two(g)), +a: S.All, +bs: Mm.Buffers, m: S.All.fine(N.Prog.blocks(g), s, a) & N.Owns.real(N.All.tasks(a), N.Prog.blocks(g), s), h: N.Between(N.Turn{g, q, s, N.Other(r), e, w0}, a, bs)) -> Opened(g, q, s, r, e, w, w0, bs):
+def opens.all(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +o: Gc.Le(1n, w0), +sm: Sw.Small(N.Prog.two(g)), +a: S.All, +bs: Mm.Buffers, m: S.All.fine(N.Prog.blocks(g), s, a) & N.All.real(a, N.Prog.blocks(g), s), h: N.Between(N.Turn{g, q, s, N.Other(r), e, w0}, a, bs)) -> Opened(g, q, s, r, e, w, w0, bs):
   match h:
     case Inl{x}:
       opens.works(a, g, q, s, r, e, w, w0, o, sm, bs, m, x)
     case Inr{x}:
-      (a, (m, Inr{Inr{stops(g, q, s, r, e, w, w0, o, a, bs, x)}}))
+      (a, (m, (Inr{Inr{stops(g, q, s, r, e, w, w0, o, a, bs, x)}}, Inl{{==}})))
 
 def opens.turn(t: N.Turn, +d: M.Disp, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +o: Gc.Le(1n, w0), f: M.Fits(d, M.Turn.two(t), M.Turn.w(t), bs), m: N.Means(t, a), h: N.Between(M.Turn.last(t, w0), a, bs)) -> N.Mid(t, 0n, w0, bs):
   match t:
