@@ -199,9 +199,9 @@ def Fixed.driver(+z: Fixed) -> Br.Driver:
 def Program(z: Fixed) -> Data:
   Unit
 
-# what is true of the program and of the host in the whole run. An address has 32 bits, so a buffer has fewer than 2^16 pages
+# what is true of the program and of the host in the whole run. An address has 32 bits, so a buffer has fewer than 2^16 pages. Modules.of of Build/group.bend gives many lanes only to code with at most 256 registers
 def Fixed.fine(+z: Fixed) -> Data:
-  Gc.And({Fs.Prog.blocks(Run.q(Fixed.run(z))) == Fixed.blocks(z) : S.Blocks()}, Gc.And(S.Yes(U32.is_lt(Fixed.most(z), 65536)), Program(z)))
+  Gc.And({Fs.Prog.blocks(Run.q(Fixed.run(z))) == Fixed.blocks(z) : S.Blocks()}, Gc.And(S.Yes(U32.is_lt(Fixed.most(z), 65536)), Gc.And(Gc.Le(Fixed.two(z), 256n), Program(z))))
 
 # STAND-IN for the state of the first module between two dispatches (lanesorder). said: the host has answered
 def First(said: Bool, k: Nat, +d: Br.Driver, o: Br.Says, +z: Fixed, +s: Fl.Step, +xs: Bs(), +bs: Mm.Buffers) -> Type:

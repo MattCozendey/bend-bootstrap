@@ -98,12 +98,16 @@ def Answer(+q: U32, +bs: Mm.Buffers, +x: Maybe<&2, Nat>, +most: U32, +w: Mm.Buff
 def Before(+z: X.Fixed, +t: N.Turn, +a: S.All, +c: Maybe<&2, Nat>, +w: Mm.Buffers) -> Data:
   Gc.And(N.Between(t, a, w), Gc.And(X.Ranked(c, z, t, a, w), Gc.And(M.Answered(X.Fixed.two(z), w), Gc.And(X.Room(X.Run.free(X.Fixed.run(z)), t, w), Gc.And(X.Sized(X.Fixed.two(z), X.Fixed.most(z), w), S.Control.is(w, 1, 1))))))
 
+# status 5, and the driver has limits; or the host goes on with the buffers v
+def Works.host.after(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +a: S.All, +c: Maybe<&2, Nat>, +x: Maybe<&2, Nat>, +n: Nat, +bs: Mm.Buffers) -> Type:
+  Gc.And({Sv.Spirv.control(bs, 0) == 5 : U32}, {X.Run.free(X.Fixed.run(z)) == False{} : Bool}) | N.Means(X.Turn.of(z, s, r, e, w), a) & Sigma<Mm.Buffers, v => Gc.And(Answer(Sv.Spirv.control(bs, 0), bs, x, X.Fixed.most(z), v), Before(z, X.Turn.of(z, s, r, e, w), a, c, Mm.Buffers.settle(On.Fresh(v, n))))>
+
+def Works.host.goes(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +a: S.All, +c: Maybe<&2, Nat>, +x: Maybe<&2, Nat>, +n: Nat, +bs: Mm.Buffers) -> Type:
+  X.Fixed.fine(z) -> Br.Driver.gives(X.Fixed.driver(z), x) -> Epoch.few(e) -> N.Means(X.Turn.of(z, s, r, e, w), a) -> Gc.And(N.Between(X.Turn.of(z, s, r, e, w), a, Mm.Buffers.settle(bs)), X.Ranked(c, z, X.Turn.of(z, s, r, e, w), a, Mm.Buffers.settle(bs))) -> X.Asked(X.Fixed.two(z), X.Run.free(X.Fixed.run(z)), Mm.Buffers.settle(bs)) -> X.Room(X.Run.free(X.Fixed.run(z)), X.Turn.of(z, s, r, e, w), Mm.Buffers.settle(bs)) -> Kept(z, Mm.Buffers.settle(bs)) -> Works.host.after(z, s, r, e, w, a, c, x, n, bs)
+
 # LAW, codec, and simrole for the rank: bs is what the lanes left, with or without marks, and the next round has 1 + n turns. With the status 5 the run ends
 def Works.host.law() -> Type:
-  @+z: X.Fixed -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+w: Nat -> @+a: S.All -> @+c: Maybe<&2, Nat> -> @+x: Maybe<&2, Nat> -> @+n: Nat -> @+bs: Mm.Buffers -> X.Fixed.fine(z) -> Br.Driver.gives(X.Fixed.driver(z), x) -> Epoch.few(e) ->
-    N.Means(X.Turn.of(z, s, r, e, w), a) -> Gc.And(N.Between(X.Turn.of(z, s, r, e, w), a, Mm.Buffers.settle(bs)), X.Ranked(c, z, X.Turn.of(z, s, r, e, w), a, Mm.Buffers.settle(bs))) -> X.Asked(X.Fixed.two(z), X.Run.free(X.Fixed.run(z)), Mm.Buffers.settle(bs)) ->
-      X.Room(X.Run.free(X.Fixed.run(z)), X.Turn.of(z, s, r, e, w), Mm.Buffers.settle(bs)) -> X.Sized(X.Fixed.two(z), X.Fixed.most(z), Mm.Buffers.settle(bs)) -> S.Control.is(Mm.Buffers.settle(bs), 1, 1) ->
-        Gc.And({Sv.Spirv.control(bs, 0) == 5 : U32}, {X.Run.free(X.Fixed.run(z)) == False{} : Bool}) | N.Means(X.Turn.of(z, s, r, e, w), a) & Sigma<Mm.Buffers, v => Gc.And(Answer(Sv.Spirv.control(bs, 0), bs, x, X.Fixed.most(z), v), Before(z, X.Turn.of(z, s, r, e, w), a, c, Mm.Buffers.settle(On.Fresh(v, n))))>
+  @+z: X.Fixed -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+w: Nat -> @+a: S.All -> @+c: Maybe<&2, Nat> -> @+x: Maybe<&2, Nat> -> @+n: Nat -> @+bs: Mm.Buffers -> Works.host.goes(z, s, r, e, w, a, c, x, n, bs)
 
 # LAW, lanesorder: Br.Done.law with the number of steps X.Done.steps
 def Done.law() -> Type:
