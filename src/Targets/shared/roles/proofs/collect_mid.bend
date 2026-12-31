@@ -112,12 +112,11 @@ def Code(+plain: Bool, +j: Nat, +n: Nat, +s: Ss.Slots, +room: Nt.Exp, +v: Nt.Wd,
 def Size(+n: Nat, +u: Nat) -> Nat:
   1n+Nat.add(n, u)
 
-def size.exp(+m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +ls: Ws(), +n: Nat, +u: Nat, +end: Nat, +ends: Cr.Ends(g, end), +l32: Sp.Le(32n, end), +used: T.Used(m, u), +le: Sp.Le(Size(n, u), end)) ->
+def size.exp(+m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +ls: Ws(), +n: Nat, +u: Nat, +end: Nat, +ends: Cr.Ends(g, end), +l32: Sp.Le(32n, end), +used: T.Used(m, u), +fz: {Nt.Nat.fits(Size(n, u)) == True{} : Bool}) ->
   {Nt.State.exp(Cr.St(m, r, g), Co.Roots.size(n), ls) == Some{Nt.Wd.num{Size(n, u)}} : Maybe<&2, Nt.Wd>}:
   +pg = L.fst({end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Ft.Cap(Sp.Pages.most(), end), ends)
-  +cap = {L.snd({end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Ft.Cap(Sp.Pages.most(), end), ends) : Ft.Cap(Sp.Pages.most(), end)}
   %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Cr.St(m, r, g), Ss.Exp.used(), ls), Some{Nt.Wd.num{u}}, R.used.exp(m, r, g, end, pg, l32, u, ls, used)) : {Nt.Exp.op.run(Nt.Op.add{}, _, Some{Nt.Wd.num{1n+n}}) == Some{Nt.Wd.num{Size(n, u)}} : Maybe<&2, Nt.Wd>}
-  O.add(u, 1n+n, Ft.below(Size(n, u), end, cap, le))
+  O.add(u, 1n+n, fz)
 
 # what the two runs need
 def Fine(+q: Nat, +fs: Cr.Fs(), +s: Ss.Slots, +u: Nat) -> Data:
@@ -166,7 +165,7 @@ def save.does(+plain: Bool, +q: Nat, +j: Nat, +n: Nat, +pf: At.fine(plain, n), +
   Cr.roots.save(q, s, At(plain, j, n), Code.tidy(plain, j, n, s, room, v, c), ls, m, r, g, fs, found, res, p, u, end, ends, at.adr(plain, m, r, g, ls, j, n, top, pf, fp, ej), at.adr(plain, Nt.Wds.set(m, p, w0), r, g, ls, j, n, top, pf, fp, ej), used, low,
     K.le.trans(Nat.add(u, val), top, p, vt, L.le.up(n, top)), placed.end(n, u, top, end, te), hq,
     (Ti.Words(top, Size(n, u), a, Rs.Regs.full(r)), (w, (t, (tidy.exps(m1, r, g, Ls1(ls), j, n, u, room, a, top, j1,
-      size.exp(m1, r, g, Ls1(ls), n, u, end, ends, K.le.trans(32n, p, end, lp, pe), used.saved(m, w0, p, val, u, u, lp, used), K.le.trans(Size(n, u), Nat.add(Size(n, u), top), end, K.le.add(Size(n, u), top), te)), er), (run, rest))))))
+      size.exp(m1, r, g, Ls1(ls), n, u, end, ends, K.le.trans(32n, p, end, lp, pe), used.saved(m, w0, p, val, u, u, lp, used), Ft.below(Size(n, u), end, cap, K.le.trans(Size(n, u), Nat.add(Size(n, u), top), end, K.le.add(Size(n, u), top), te))), er), (run, rest))))))
 
 # LEMMA: there is no more memory
 def none.does(+plain: Bool, +q: Nat, +j: Nat, +n: Nat, +s: Ss.Slots, +v: Nt.Wd, +c: Nt.Ins, +ls: Ws(), +el: {Nv.Wds.length(ls) == 1n+j : Nat}, t: Nt.State, +fs: Cr.Fs()) -> D.Does(Code.found(plain, j, n, s, v, c), q, Ls2(ls, Nt.Wd.none{}), t, fs, Nt.Res.ret{v, t}):
