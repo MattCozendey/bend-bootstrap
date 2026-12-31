@@ -8,7 +8,10 @@ import ../../../../Compiler/Native/proofs/alike.bend as A
 import ../../../../Compiler/Native/proofs/exits.bend as Ex
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/proofs/run_flow.bend as Rf
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ../../../../Compiler/Select/proofs/sim_path.bend as P
 import ../../../../Compiler/Select/proofs/lanes_flag.bend as Fg
 import ../../../../Compiler/Select/proofs/lanes_calls.bend as C
@@ -306,6 +309,27 @@ def tail.frames(u: Fl.State, +d: Ss.Call, e: {Ss.Tail.call(u) == Some{d} : Maybe
     case Fl.State{+c, +v, +fs}:
       (%e : Has(_, fs); tail.has(c, v, fs))
 
+# as Block.law says it: u makes the call d, or it evaluates a value and d is Rt.eval of it. There is a call at the end of u, and it has the frames of d
+def in.state(+v: Fl.Val, +fs: P.Fs()) -> Hp.Ex(Ss.Call, e => Gc.And({Ss.Tail.call(Th.Eval.state(v, fs)) == Some{e} : Maybe<&2, Ss.Call>}, {T.Call.frames(e) == T.Call.frames(Ss.Call.eval{v, fs}) : P.Fs()})):
+  (Ss.Eval.call(Fl.Val.is_data(v), v, fs), ({==}, eval.frames(Fl.Val.is_data(v), v, fs)))
+
+def in.tail(+u: Fl.State, +d: Ss.Call, h: Th.Ends.in(u, d)) -> Hp.Ex(Ss.Call, e => Gc.And({Ss.Tail.call(u) == Some{e} : Maybe<&2, Ss.Call>}, {T.Call.frames(e) == T.Call.frames(d) : P.Fs()})):
+  match h:
+    case Inl{+t}:
+      (d, (t, {==}))
+    case Inr{Tuple{+v, Tuple{+fs, Tuple{+e1, +e2}}}}:
+      %Equal.sym(Fl.State, u, Th.Eval.state(v, fs), e1) : Hp.Ex(Ss.Call, e => Gc.And({Ss.Tail.call(_) == Some{e} : Maybe<&2, Ss.Call>}, {T.Call.frames(e) == T.Call.frames(d) : P.Fs()}))
+      %Equal.sym(Ss.Call, d, Ss.Call.eval{v, fs}, e2) : Hp.Ex(Ss.Call, e => Gc.And({Ss.Tail.call(Th.Eval.state(v, fs)) == Some{e} : Maybe<&2, Ss.Call>}, {T.Call.frames(e) == T.Call.frames(_) : P.Fs()}))
+      in.state(v, fs)
+
+def in.frames.of(+u: Fl.State, +d: Ss.Call, h: Hp.Ex(Ss.Call, e => Gc.And({Ss.Tail.call(u) == Some{e} : Maybe<&2, Ss.Call>}, {T.Call.frames(e) == T.Call.frames(d) : P.Fs()}))) -> {T.Call.frames(d) == frames.of(u) : P.Fs()}:
+  (+e, (+t, +q)) = h
+  %q : {_ == frames.of(u) : P.Fs()}
+  tail.frames(u, e, t)
+
+def in.frames(+u: Fl.State, +d: Ss.Call, h: Th.Ends.in(u, d)) -> {T.Call.frames(d) == frames.of(u) : P.Fs()}:
+  in.frames.of(u, d, in.tail(u, d, h))
+
 def Calls(m: Maybe<&2, Ss.Call>) -> Bool:
   match m:
     case Some{_}:
@@ -368,6 +392,14 @@ def tail.leaves(u: Fl.State, +d: Ss.Call, e: {Ss.Tail.call(u) == Some{d} : Maybe
   match u:
     case Fl.State{+c, +v, +fs}:
       leaver.of(c, v, fs, (%Equal.sym(Maybe<&2, Ss.Call>, Ss.Tail.call(Fl.State{c, v, fs}), Some{d}, e) : A.T(Calls(_)); {==}))
+
+def in.leaves.of(+u: Fl.State, +d: Ss.Call, h: Hp.Ex(Ss.Call, e => Gc.And({Ss.Tail.call(u) == Some{e} : Maybe<&2, Ss.Call>}, {T.Call.frames(e) == T.Call.frames(d) : P.Fs()}))) -> A.T(Ex.Leaver(W.Code.of(u))):
+  (+e, (+t, _)) = h
+  tail.leaves(u, e, t)
+
+def in.leaves(+u: Fl.State, +d: Ss.Call, h: Th.Ends.in(u, d)) -> A.T(Ex.Leaver(W.Code.of(u))):
+  in.leaves.of(u, d, in.tail(u, d, h))
+
 
 def state.frames(-s: Fl.Step, u: Fl.State, +fs: P.Fs(), e: {s == Fl.Step.next{u} : Fl.Step}, a: Ss.Above(0n, Nil{}, s, fs)) -> T.On(frames.of(u), fs):
   match u:
