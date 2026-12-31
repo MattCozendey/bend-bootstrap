@@ -126,11 +126,12 @@ def heard(+x: X.P(), row: List<&2, Ro.Say<T.Bytes()>>, places: Nat, rest: List<&
 def cleaned(+x: X.P()) -> X.P():
   N.Both.with_link(~I.X, ~I.X, x, L.Link.clean(link(x)))
 
-# something goes on: a role runs, or a call wakes the one who waits for it
+# main goes on: it runs, or a call wakes it that it waits for
 def Act.goes_on(a: L.Acting) -> Type:
   match a:
-    case L.Acting{_, L.Act.idle{}}: Empty
-    case _: Unit
+    case L.Acting{_, L.Act.take{L.Who.one{}}}: Unit
+    case L.Acting{_, L.Act.wake{_}}: Unit
+    case _: Empty
 
 # what the pair says when nobody but the user is outside
 def Told.goes_on(+y: X.P(), t: Maybe<&2, Ro.Tell>) -> Type:
@@ -176,7 +177,7 @@ def Facts(-F: List<&2, T.Bytes()> -> X.P() -> Type) -> Type:
   (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> @+w: L.Who -> @+is_lost: Bool -> F(rs)(x) ->
     ({L.Side.runs(L.Link.side(link(x), w)) == True{} : Bool} -> Pulse.is_fair(w, step(x, w))) & Took.keeps(F(rs), take(x, w, is_lost))) &
   # (2) each body of a row that starts is in the heap (D5), the steps that start are fine, and the pair gives each body up once.
-  # (3) After the message the asked body is in the heap, or something goes on (D6), and F holds after the next row
+  # (3) After the message the asked body is in the heap, or main goes on (D6), and F holds after the next row
   (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> F(rs)(x) ->
     Launch.is_there(L.Link.launch(link(cleaned(x)), L.Who.two{}), N.Both.heap(~I.X, ~I.X, x)) &
     Launch.is_there(L.Link.launch(link(N.Both.two(~I.X, ~I.X, cleaned(x))), L.Who.one{}), N.Both.heap(~I.X, ~I.X, x)) &

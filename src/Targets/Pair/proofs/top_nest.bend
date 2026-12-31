@@ -150,3 +150,275 @@ def say.is(+y: Y, +cs: List<&2, N.Choice>) -> {N.Both.say(~I.X, ~I.X, both(y, cs
   %Equal.sym(X.P(), Fa.started(both(y, cs)), both(started(y), cs), started.is(y, cs)) : {N.Both.out(~I.X, ~I.X, _, False{}) == said(y, cs) : MP()}
   %Equal.sym(L.Link, N.Both.link(~I.X, ~I.X, both(started(y), cs)), link(started(y)), link.is(started(y), cs)) : {N.Out.pulse(~I.X, ~I.X, L.Link.out_of(_, False{}), both(started(y), cs)) == said(y, cs) : MP()}
   out.pulse(out(y), started(y), cs)
+
+# A take
+# ------
+
+def take(w: L.Who, is_lost: Bool, y: Y, cs: List<&2, N.Choice>, next: Next()) -> MP():
+  +w = w
+  N.Both.take(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)),
+    ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, N.Take{w, Fa.live(w), False{}, is_lost}, 0n, both(y, cs), next)
+
+def Flags.main(p: F.Flags) -> Bool:
+  match p:
+    case F.Flags{_, _, _, _, main}: main
+
+def main.is(l: L.Link) -> {L.Link.main(l) == Flags.main(F.flags(l)) : Bool}:
+  match l:
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}: {==}
+
+def Is.main(-l: L.Link) -> Data:
+  {Flags.main(F.flags(l)) == True{} : Bool}
+
+# main is lost: the pair ends
+def lost.one(y: Y, +cs: List<&2, N.Choice>, -next: Next(), h: Is.main(link(y))) -> {take(L.Who.one{}, True{}, y, cs, next) == Some{H.Pulse.end{both(y, cs), Oc.Outcome.no_result{}}} : MP()}:
+  match y:
+    case Y{+a, +b, +l, +z, +la, +ra, +lb, +rb}:
+      %Equal.sym(Bool, L.Link.main(l), True{}, Equal.trans(Bool, L.Link.main(l), Flags.main(F.flags(l)), True{}, main.is(l), h)) :
+        {N.Both.end.if(~I.X, ~I.X, _ && True{}, both(Y{a, b, l, z, la, ra, lb, rb}, cs), L.Who.one{}, Oc.Outcome.no_result{}, next) == Some{H.Pulse.end{both(Y{a, b, l, z, la, ra, lb, rb}, cs), Oc.Outcome.no_result{}}} : MP()}
+      {==}
+
+def and.no(a: Bool) -> {(a && False{}) == False{} : Bool}:
+  match a:
+    case True{}: {==}
+    case False{}: {==}
+
+# the pair without its helper
+def dead(y: Y) -> Y:
+  match y:
+    case Y{a, b, l, z, la, ra, lb, rb}: Y{a, b, L.Link.died(l, L.Who.two{}), z, la, ra, lb, rb}
+
+def lost.two(y: Y, +cs: List<&2, N.Choice>, -next: Next()) -> {take(L.Who.two{}, True{}, y, cs, next) == next(both(dead(y), cs)) : MP()}:
+  match y:
+    case Y{+a, +b, +l, +z, +la, +ra, +lb, +rb}:
+      %Equal.sym(Bool, L.Link.main(l) && False{}, False{}, and.no(L.Link.main(l))) :
+        {N.Both.end.if(~I.X, ~I.X, _, both(Y{a, b, l, z, la, ra, lb, rb}, cs), L.Who.two{}, Oc.Outcome.no_result{}, next) == next(both(dead(Y{a, b, l, z, la, ra, lb, rb}), cs)) : MP()}
+      {==}
+
+# LEMMA: a take before the end of the helper changes nothing
+def died.taken(l: L.Link) -> {L.Link.died(L.Link.taken(l, L.Who.two{}), L.Who.two{}) == L.Link.died(l, L.Who.two{}) : L.Link}:
+  match l:
+    case L.Link{_, _, _, _, _, _, _, L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}, _, _, _, _, _, _}: {==}
+
+# the blocks of a message with their numbers, the heap after them, and the request
+def news(+t: Ro.Tell, +yy: I.X, +z: N.Heap<T.Bytes()>) -> Hd.Ps():
+  Hd.Parts.rev(Hd.known(t, yy, z))
+
+def more(+t: Ro.Tell, +yy: I.X, +z: N.Heap<T.Bytes()>) -> N.Heap<T.Bytes()>:
+  Hd.Parts.h(Hd.known(t, yy, z))
+
+def quest(+t: Ro.Tell, +yy: I.X, +z: N.Heap<T.Bytes()>) -> Maybe<&2, L.Body>:
+  Hd.Asked.q(Hd.asks(Hd.Tell.last(t), yy, z))
+
+# the link after the message
+def heard(l: L.Link, w: L.Who, +t: Ro.Tell, +yy: I.X, +z: N.Heap<T.Bytes()>) -> L.Link:
+  L.Link.told(l, w, news(t, yy, z), Hd.Tell.ns(t), Hd.Tell.last(t), quest(t, yy, z))
+
+def told.one(y: Y, +yy: I.X, +t: Ro.Tell) -> Y:
+  match y:
+    case Y{_, b, l, +z, la, _, lb, rb}: Y{yy, b, heard(L.Link.taken(l, L.Who.one{}), L.Who.one{}, t, yy, z), more(t, yy, z), N.Entries.lend(Hd.Tell.es(t), la), Nil{}, lb, rb}
+
+def told.two(y: Y, +yy: I.X, +t: Ro.Tell) -> Y:
+  match y:
+    case Y{a, _, l, +z, la, ra, lb, _}: Y{a, yy, heard(L.Link.taken(l, L.Who.two{}), L.Who.two{}, t, yy, z), more(t, yy, z), la, ra, N.Entries.lend(Hd.Tell.es(t), lb), Nil{}}
+
+def parts.one(p: Hd.NP(), +a: I.X, +b: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +cs: List<&2, N.Choice>, +es: List<&2, Ro.Entry>, +ns: List<&2, Ro.Note>, +x: Ro.Last, +q: Maybe<&2, L.Body>) ->
+  {N.Parts.told(~I.X, ~I.X, p, N.Both{a, b, l, z, N.Held{la, Nil{}}, N.Held{lb, rb}, cs}, L.Who.one{}, es, ns, x, q)
+    == N.Both{a, b, L.Link.told(l, L.Who.one{}, Hd.Parts.rev(p), ns, x, q), Hd.Parts.h(p), N.Held{N.Entries.lend(es, la), Nil{}}, N.Held{lb, rb}, cs} : X.P()}:
+  match p:
+    case N.Parts{_, _}: {==}
+
+def parts.two(p: Hd.NP(), +a: I.X, +b: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +cs: List<&2, N.Choice>, +es: List<&2, Ro.Entry>, +ns: List<&2, Ro.Note>, +x: Ro.Last, +q: Maybe<&2, L.Body>) ->
+  {N.Parts.told(~I.X, ~I.X, p, N.Both{a, b, l, z, N.Held{la, ra}, N.Held{lb, Nil{}}, cs}, L.Who.two{}, es, ns, x, q)
+    == N.Both{a, b, L.Link.told(l, L.Who.two{}, Hd.Parts.rev(p), ns, x, q), Hd.Parts.h(p), N.Held{la, ra}, N.Held{N.Entries.lend(es, lb), Nil{}}, cs} : X.P()}:
+  match p:
+    case N.Parts{_, _}: {==}
+
+def asked.told(k: N.Asked<T.Bytes()>, +yy: I.X, +x: X.P(), +w: L.Who, +es: List<&2, Ro.Entry>, +ns: List<&2, Ro.Note>, +e: Ro.Last) ->
+  {N.Asked.told(~I.X, ~I.X, ~I.X, ~I.read, k, yy, x, w, es, ns, e) == N.Parts.told(~I.X, ~I.X, Hd.names(es, yy, N.Parts{Hd.Asked.h(k), Nil{}}), x, w, es, ns, e, Hd.Asked.q(k)) : X.P()}:
+  match k:
+    case N.Asked{_, _}: {==}
+
+def MX() -> Data:
+  Maybe<&2, H.Pulse<I.X>>
+
+# LEMMA: main gave a message
+def run.one(y: Y, +cs: List<&2, N.Choice>, -next: Next(), +yy: I.X, t: Ro.Tell, +runs: {L.Side.runs(L.Link.side(link(y), L.Who.one{})) == True{} : Bool}, p: {Fa.step(both(y, cs), L.Who.one{}) == Some{H.Pulse.reply{yy, Ro.Tell.bytes(t)}} : MX()}) ->
+  {take(L.Who.one{}, False{}, y, cs, next) == next(both(told.one(y, yy, t), cs)) : MP()}:
+  match y t:
+    case Y{+a, +b, +l, +z, +la, +ra, +lb, +rb} Ro.Tell{+es, +ns, +x}:
+      +m: L.Link = L.Link.taken(l, L.Who.one{})
+      +bs: T.Bytes() = Ro.Tell.bytes(Ro.Tell{es, ns, x})
+      +old: Y = Y{a, b, l, z, la, ra, lb, rb}
+      +k: N.Asked<T.Bytes()> = Hd.asks(x, yy, z)
+      +put: X.P() = N.Both{yy, b, m, z, N.Held{la, Nil{}}, N.Held{lb, rb}, cs}
+      %Equal.sym(L.Acting, L.Link.act(l, L.Who.one{}), L.Acting{l, L.Act.take{L.Who.one{}}}, Mo.act.runs(l, L.Who.one{}, runs)) :
+        {N.Both.acting(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{},
+          _, both(old, cs), 0n, Fa.live(L.Who.one{}), False{}, next) == next(both(told.one(old, yy, Ro.Tell{es, ns, x}), cs)) : MP()}
+      %Equal.sym(MX(), I.step(Fa.live(L.Who.one{}), False{}, a, ra), Some{H.Pulse.reply{yy, bs}}, p) :
+        {N.Both.taken(~I.X, ~I.X, ~I.X, ~I.read, _, y => N.Both{y, b, m, z, N.Held{la, Nil{}}, N.Held{lb, rb}, cs}, L.Who.one{}, next) == next(both(told.one(old, yy, Ro.Tell{es, ns, x}), cs)) : MP()}
+      %Equal.sym(Maybe<&2, Ro.Tell>, Rd.Tell.read(bs), Some{Ro.Tell{es, ns, x}}, Me.tell.back(Ro.Tell{es, ns, x})) :
+        {N.Tell.heard(~I.X, ~I.X, ~I.X, ~I.read, _, yy, put, L.Who.one{}, next) == next(both(told.one(old, yy, Ro.Tell{es, ns, x}), cs)) : MP()}
+      %Equal.sym(X.P(), N.Asked.told(~I.X, ~I.X, ~I.X, ~I.read, k, yy, put, L.Who.one{}, es, ns, x), N.Parts.told(~I.X, ~I.X, Hd.names(es, yy, N.Parts{Hd.Asked.h(k), Nil{}}), put, L.Who.one{}, es, ns, x, Hd.Asked.q(k)), asked.told(k, yy, put, L.Who.one{}, es, ns, x)) :
+        {next(_) == next(both(told.one(old, yy, Ro.Tell{es, ns, x}), cs)) : MP()}
+      Equal.cong(X.P(), MP(), w => next(w), N.Parts.told(~I.X, ~I.X, Hd.names(es, yy, N.Parts{Hd.Asked.h(k), Nil{}}), put, L.Who.one{}, es, ns, x, Hd.Asked.q(k)), both(told.one(old, yy, Ro.Tell{es, ns, x}), cs),
+        parts.one(Hd.names(es, yy, N.Parts{Hd.Asked.h(k), Nil{}}), yy, b, m, z, la, lb, rb, cs, es, ns, x, Hd.Asked.q(k)))
+
+# LEMMA: the helper gave a message
+def run.two(y: Y, +cs: List<&2, N.Choice>, -next: Next(), +yy: I.X, t: Ro.Tell, +runs: {L.Side.runs(L.Link.side(link(y), L.Who.two{})) == True{} : Bool}, p: {Fa.step(both(y, cs), L.Who.two{}) == Some{H.Pulse.reply{yy, Ro.Tell.bytes(t)}} : MX()}) ->
+  {take(L.Who.two{}, False{}, y, cs, next) == next(both(told.two(y, yy, t), cs)) : MP()}:
+  match y t:
+    case Y{+a, +b, +l, +z, +la, +ra, +lb, +rb} Ro.Tell{+es, +ns, +x}:
+      +m: L.Link = L.Link.taken(l, L.Who.two{})
+      +bs: T.Bytes() = Ro.Tell.bytes(Ro.Tell{es, ns, x})
+      +old: Y = Y{a, b, l, z, la, ra, lb, rb}
+      +k: N.Asked<T.Bytes()> = Hd.asks(x, yy, z)
+      +put: X.P() = N.Both{a, yy, m, z, N.Held{la, ra}, N.Held{lb, Nil{}}, cs}
+      %Equal.sym(L.Acting, L.Link.act(l, L.Who.two{}), L.Acting{l, L.Act.take{L.Who.two{}}}, Mo.act.runs(l, L.Who.two{}, runs)) :
+        {N.Both.acting(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{},
+          _, both(old, cs), 0n, Fa.live(L.Who.two{}), False{}, next) == next(both(told.two(old, yy, Ro.Tell{es, ns, x}), cs)) : MP()}
+      %Equal.sym(MX(), I.step(Fa.live(L.Who.two{}), False{}, b, rb), Some{H.Pulse.reply{yy, bs}}, p) :
+        {N.Both.taken(~I.X, ~I.X, ~I.X, ~I.read, _, y => N.Both{a, y, m, z, N.Held{la, ra}, N.Held{lb, Nil{}}, cs}, L.Who.two{}, next) == next(both(told.two(old, yy, Ro.Tell{es, ns, x}), cs)) : MP()}
+      %Equal.sym(Maybe<&2, Ro.Tell>, Rd.Tell.read(bs), Some{Ro.Tell{es, ns, x}}, Me.tell.back(Ro.Tell{es, ns, x})) :
+        {N.Tell.heard(~I.X, ~I.X, ~I.X, ~I.read, _, yy, put, L.Who.two{}, next) == next(both(told.two(old, yy, Ro.Tell{es, ns, x}), cs)) : MP()}
+      %Equal.sym(X.P(), N.Asked.told(~I.X, ~I.X, ~I.X, ~I.read, k, yy, put, L.Who.two{}, es, ns, x), N.Parts.told(~I.X, ~I.X, Hd.names(es, yy, N.Parts{Hd.Asked.h(k), Nil{}}), put, L.Who.two{}, es, ns, x, Hd.Asked.q(k)), asked.told(k, yy, put, L.Who.two{}, es, ns, x)) :
+        {next(_) == next(both(told.two(old, yy, Ro.Tell{es, ns, x}), cs)) : MP()}
+      Equal.cong(X.P(), MP(), w => next(w), N.Parts.told(~I.X, ~I.X, Hd.names(es, yy, N.Parts{Hd.Asked.h(k), Nil{}}), put, L.Who.two{}, es, ns, x, Hd.Asked.q(k)), both(told.two(old, yy, Ro.Tell{es, ns, x}), cs),
+        parts.two(Hd.names(es, yy, N.Parts{Hd.Asked.h(k), Nil{}}), a, yy, m, z, la, ra, lb, cs, es, ns, x, Hd.Asked.q(k)))
+
+# the pair after the end of a role, which comes with its last state
+def over.one(y: Y, yy: I.X) -> Y:
+  match y:
+    case Y{_, b, l, z, la, _, lb, rb}: Y{yy, b, L.Link.taken(l, L.Who.one{}), z, la, Nil{}, lb, rb}
+
+def over.two(y: Y, yy: I.X) -> Y:
+  match y:
+    case Y{a, _, l, z, la, ra, lb, _}: Y{a, yy, L.Link.taken(l, L.Who.two{}), z, la, ra, lb, Nil{}}
+
+def put.main(p: F.Flags, w: L.Who, -f: F.Flag) -> {Flags.main(Mo.put(p, w, f)) == Flags.main(p) : Bool}:
+  match p w:
+    case F.Flags{_, _, _, _, _} L.Who.one{}: {==}
+    case F.Flags{_, _, _, _, _} L.Who.two{}: {==}
+    case F.Flags{_, _, _, _, _} L.Who.out{}: {==}
+
+def taken.main(+l: L.Link, +w: L.Who, h: Is.main(l)) -> {L.Link.main(L.Link.taken(l, w)) == True{} : Bool}:
+  K.trans3(Bool, L.Link.main(L.Link.taken(l, w)), Flags.main(F.flags(L.Link.taken(l, w))), Flags.main(F.flags(l)), True{}, main.is(L.Link.taken(l, w)),
+    (%Equal.sym(F.Flags, F.flags(L.Link.taken(l, w)), Mo.put(F.flags(l), w, F.Flag{False{}, Mo.Flag.dead(Mo.at(F.flags(l), w))}), Mo.taken(l, w)) : {Flags.main(_) == Flags.main(F.flags(l)) : Bool}; put.main(F.flags(l), w, F.Flag{False{}, Mo.Flag.dead(Mo.at(F.flags(l), w))})), h)
+
+# LEMMA: main ended
+def end.one(y: Y, +cs: List<&2, N.Choice>, -next: Next(), +yy: I.X, +o: Oc.Outcome, +main: Is.main(link(y)), +runs: {L.Side.runs(L.Link.side(link(y), L.Who.one{})) == True{} : Bool}, p: {Fa.step(both(y, cs), L.Who.one{}) == Some{H.Pulse.end{yy, o}} : MX()}) ->
+  {take(L.Who.one{}, False{}, y, cs, next) == Some{H.Pulse.end{both(over.one(y, yy), cs), o}} : MP()}:
+  match y:
+    case Y{+a, +b, +l, +z, +la, +ra, +lb, +rb}:
+      +m: L.Link = L.Link.taken(l, L.Who.one{})
+      +old: Y = Y{a, b, l, z, la, ra, lb, rb}
+      %Equal.sym(L.Acting, L.Link.act(l, L.Who.one{}), L.Acting{l, L.Act.take{L.Who.one{}}}, Mo.act.runs(l, L.Who.one{}, runs)) :
+        {N.Both.acting(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{},
+          _, both(old, cs), 0n, Fa.live(L.Who.one{}), False{}, next) == Some{H.Pulse.end{both(over.one(old, yy), cs), o}} : MP()}
+      %Equal.sym(MX(), I.step(Fa.live(L.Who.one{}), False{}, a, ra), Some{H.Pulse.end{yy, o}}, p) :
+        {N.Both.taken(~I.X, ~I.X, ~I.X, ~I.read, _, y => N.Both{y, b, m, z, N.Held{la, Nil{}}, N.Held{lb, rb}, cs}, L.Who.one{}, next) == Some{H.Pulse.end{both(over.one(old, yy), cs), o}} : MP()}
+      %Equal.sym(Bool, L.Link.main(m), True{}, taken.main(l, L.Who.one{}, main)) :
+        {N.Both.end.if(~I.X, ~I.X, _ && True{}, both(over.one(old, yy), cs), L.Who.one{}, o, next) == Some{H.Pulse.end{both(over.one(old, yy), cs), o}} : MP()}
+      {==}
+
+# LEMMA: the helper ended
+def end.two(y: Y, +cs: List<&2, N.Choice>, -next: Next(), +yy: I.X, +o: Oc.Outcome, +runs: {L.Side.runs(L.Link.side(link(y), L.Who.two{})) == True{} : Bool}, p: {Fa.step(both(y, cs), L.Who.two{}) == Some{H.Pulse.end{yy, o}} : MX()}) ->
+  {take(L.Who.two{}, False{}, y, cs, next) == next(both(dead(over.two(y, yy)), cs)) : MP()}:
+  match y:
+    case Y{+a, +b, +l, +z, +la, +ra, +lb, +rb}:
+      +m: L.Link = L.Link.taken(l, L.Who.two{})
+      +old: Y = Y{a, b, l, z, la, ra, lb, rb}
+      %Equal.sym(L.Acting, L.Link.act(l, L.Who.two{}), L.Acting{l, L.Act.take{L.Who.two{}}}, Mo.act.runs(l, L.Who.two{}, runs)) :
+        {N.Both.acting(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{},
+          _, both(old, cs), 0n, Fa.live(L.Who.two{}), False{}, next) == next(both(dead(over.two(old, yy)), cs)) : MP()}
+      %Equal.sym(MX(), I.step(Fa.live(L.Who.two{}), False{}, b, rb), Some{H.Pulse.end{yy, o}}, p) :
+        {N.Both.taken(~I.X, ~I.X, ~I.X, ~I.read, _, y => N.Both{a, y, m, z, N.Held{la, ra}, N.Held{lb, Nil{}}, cs}, L.Who.two{}, next) == next(both(dead(over.two(old, yy)), cs)) : MP()}
+      %Equal.sym(Bool, L.Link.main(m) && False{}, False{}, and.no(L.Link.main(m))) :
+        {N.Both.end.if(~I.X, ~I.X, _, both(over.two(old, yy), cs), L.Who.two{}, o, next) == next(both(dead(over.two(old, yy)), cs)) : MP()}
+      {==}
+
+# LEMMA: nobody waits for the call c any longer
+def wakes(y: Y, +cs: List<&2, N.Choice>, -next: Next(), +m: L.Link, +c: U32, e: {L.Link.act(link(y), L.Who.one{}) == L.Acting{m, L.Act.wake{c}} : L.Acting}) ->
+  {take(L.Who.one{}, False{}, y, cs, next) == next(both(with_link(y, L.Link.wake(m, c)), cs)) : MP()}:
+  match y:
+    case Y{+a, +b, +l, +z, +la, +ra, +lb, +rb}:
+      +old: Y = Y{a, b, l, z, la, ra, lb, rb}
+      %Equal.sym(L.Acting, L.Link.act(l, L.Who.one{}), L.Acting{m, L.Act.wake{c}}, e) :
+        {N.Both.acting(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{},
+          _, both(old, cs), 0n, Fa.live(L.Who.one{}), False{}, next) == next(both(with_link(old, L.Link.wake(m, c)), cs)) : MP()}
+      {==}
+
+# The session
+# -----------
+
+def takes(ts: List<&2, N.Take>, p: X.P(), next: Next()) -> MP():
+  N.Both.takes(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)),
+    ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ts, 0n, p, next)
+
+def taker(+w: L.Who, is_lost: Bool) -> N.Take:
+  N.Take{w, Fa.live(w), False{}, is_lost}
+
+def says() -> Next():
+  q => N.Both.say(~I.X, ~I.X, q, Nil{}, False{})
+
+def takes.more(+w: L.Who, +is_lost: Bool, +ts: List<&2, N.Take>, +y: Y, +cs: List<&2, N.Choice>) -> {takes(Con{taker(w, is_lost), ts}, both(y, cs), says()) == take(w, is_lost, y, cs, q => takes(ts, q, says())) : MP()}:
+  {==}
+
+def choice(ts: List<&2, N.Take>, n: Nat) -> N.Choice:
+  N.Choice{ts, Fa.twos(n), Nil{}}
+
+def Row() -> Data:
+  List<&2, Ro.Say<T.Bytes()>>
+
+def drive(+y: Y, +row: Row(), +ts: List<&2, N.Take>, +n: Nat, +cs: List<&2, N.Choice>) ->
+  {X.drive(both(y, Con{choice(ts, n), cs}), row) == takes(ts, Fa.heard(both(y, Con{choice(ts, n), cs}), row, n, cs), says()) : MP()}:
+  match y:
+    case Y{+a, +b, +l, +z, +la, +ra, +lb, +rb}:
+      +p: X.P() = both(Y{a, b, l, z, la, ra, lb, rb}, Con{choice(ts, n), cs})
+      %Equal.sym(Maybe<&2, Row()>, Rd.Says.all(Ro.Says.bytes(row)), Some{row}, Cm.says.back(row)) :
+        {N.Both.hear(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, _, 0n, p)
+          == takes(ts, Fa.heard(p, row, n, cs), says()) : MP()}
+      {==}
+
+# the pair after an empty row
+def quiet(y: Y, n: Nat) -> Y:
+  match y:
+    case Y{a, b, l, z, la, ra, lb, rb}: Y{a, b, L.Link.next(l, Fa.twos(n)), z, la, ra, lb, rb}
+
+def quiet.is(y: Y, -n: Nat, -c: List<&2, N.Choice>, -cs: List<&2, N.Choice>) -> {Fa.heard(both(y, c), Nil{}, n, cs) == both(quiet(y, n), cs) : X.P()}:
+  match y:
+    case Y{_, _, _, _, _, _, _, _}: {==}
+
+def kept(-A: Data, k: N.Kept<T.Bytes()>, f: N.Heap<T.Bytes()> -> U32 -> A) -> A:
+  match k:
+    case N.Kept{h, n}: f(h)(n)
+
+# the pair after the row with the word say of the user
+def worded(k: N.Kept<T.Bytes()>, y: Y, +size: Nat, say: L.Body -> Ro.Say<L.Body>) -> Y:
+  match k y:
+    case N.Kept{z, at} Y{a, b, l, _, la, ra, lb, rb}: Y{a, b, L.Link.says([say(L.Body{at, size})], L.Link.next(l, Nil{})), z, la, ra, lb, rb}
+
+def answered(+y: Y, +r: T.Bytes()) -> Y:
+  worded(N.Heap.add(~T.Bytes(), heap(y), r), y, Ro.size(r), b => Ro.Say.response{b})
+
+def begun(+y: Y, +i: T.Bytes()) -> Y:
+  worded(N.Heap.add(~T.Bytes(), heap(y), i), y, Ro.size(i), b => Ro.Say.begin{b})
+
+def named(k: N.Kept<T.Bytes()>, +y: Y, +size: Nat, -say: L.Body -> Ro.Say<L.Body>, -c: List<&2, N.Choice>, -cs: List<&2, N.Choice>) ->
+  {N.Row.heard(~I.X, ~I.X, N.Says.name(~T.Bytes(), ~Ro.size, Nil{}, N.Says.body(T.Bytes(), k, size, Nil{}, say)), both(y, c), Nil{}, cs) == both(worded(k, y, size, say), cs) : X.P()}:
+  match k y:
+    case N.Kept{_, _} Y{_, _, _, _, _, _, _, _}: {==}
+
+def heap.is(y: Y, -c: List<&2, N.Choice>) -> {N.Both.heap(~I.X, ~I.X, both(y, c)) == heap(y) : N.Heap<T.Bytes()>}:
+  match y:
+    case Y{_, _, _, _, _, _, _, _}: {==}
+
+def answered.is(+y: Y, +r: T.Bytes(), +c: List<&2, N.Choice>, +cs: List<&2, N.Choice>) -> {Fa.heard(both(y, c), [Ro.Say.response{r}], 0n, cs) == both(answered(y, r), cs) : X.P()}:
+  %Equal.sym(N.Heap<T.Bytes()>, N.Both.heap(~I.X, ~I.X, both(y, c)), heap(y), heap.is(y, c)) :
+    {N.Row.heard(~I.X, ~I.X, N.Says.name(~T.Bytes(), ~Ro.size, [Ro.Say.response{r}], N.Says{_, Nil{}}), both(y, c), Nil{}, cs) == both(answered(y, r), cs) : X.P()}
+  named(N.Heap.add(~T.Bytes(), heap(y), r), y, Ro.size(r), b => Ro.Say.response{b}, c, cs)
+
+def begun.is(+y: Y, +i: T.Bytes(), +c: List<&2, N.Choice>, +cs: List<&2, N.Choice>) -> {Fa.heard(both(y, c), [Ro.Say.begin{i}], 0n, cs) == both(begun(y, i), cs) : X.P()}:
+  %Equal.sym(N.Heap<T.Bytes()>, N.Both.heap(~I.X, ~I.X, both(y, c)), heap(y), heap.is(y, c)) :
+    {N.Row.heard(~I.X, ~I.X, N.Says.name(~T.Bytes(), ~Ro.size, [Ro.Say.begin{i}], N.Says{_, Nil{}}), both(y, c), Nil{}, cs) == both(begun(y, i), cs) : X.P()}
+  named(N.Heap.add(~T.Bytes(), heap(y), i), y, Ro.size(i), b => Ro.Say.begin{b}, c, cs)
