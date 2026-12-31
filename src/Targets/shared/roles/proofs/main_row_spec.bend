@@ -18,7 +18,6 @@ import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/turn_bytes.bend as By
-import ../../../../Compiler/Select/proofs/turn_spec.bend as Ts
 import ../../../Pair/body.bend as B
 import ../../../Pair/partner.bend as Pa
 import ../../../Pair/role.bend as Ro
@@ -47,7 +46,7 @@ def Slots.fit(+y: Rt.Layout) -> Data:
 def Pays.fit(p: Py.Pays) -> Data:
   match p:
     case Py.Pays{_, +work, _, +least, _, _}:
-      Gc.And(Sa.Small(work), {Nt.Nat.fits(least) == True{} : Bool})
+      Gc.And(Sa.Small(work), Gc.Le(least, Ma.Offer.words()))
 
 def Role.y(r: Sa.Role) -> Rt.Layout:
   match r:
@@ -84,7 +83,7 @@ def New.keeps(r: Sa.Role, t: Ro.Talk, +h: Ss.Here) -> Data:
 def Main.new(r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +rs: List<&2, Sa.Row>, +h: Ss.Here) -> Data:
   match r:
     case Sa.Role{+x, +gs, +b, +s, +cs, +q}:
-      Gc.And(Sa.Main.talk(t, Sa.Rest.new{}, p, rs), Gc.And(Sa.Rest.is_at(Sa.Rest.new{}, run, p, rs), Gc.And(New.keeps(Sa.Role{x, gs, b, s, cs, q}, t, h), Gc.And(Ss.Here.live(x, h), Sa.Next.holds(h, Gc.Tree.leaf{Nt.Wd.nil{}})))))
+      Gc.And(Sa.Main.talk(t, Sa.Rest.new{}, p, rs), Gc.And(Sa.Rest.is_at(Sa.Rest.new{}, run, p, rs), Gc.And(New.keeps(Sa.Role{x, gs, b, s, cs, q}, t, h), Gc.And(Ss.Here.live(x, h), Gc.And(Sa.Next.holds(h, Gc.Tree.leaf{Nt.Wd.nil{}}), Sa.Spans.at(h))))))
 
 # WHAT A MAIN HAS WHEN ITS STEP STARTS
 def Main.steps(r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, s: Sa.Rest, +rs: List<&2, Sa.Row>, +h: Ss.Here) -> Data:
@@ -208,7 +207,7 @@ def Main.acts(w: Built, r: Sa.Role, +run: Ro.Run, +u: Ro.Talk, +p: Sa.Place, +s:
     case Sa.Role{+x, +gs, +b, +sl, +cs, +q}:
       Gc.And(Gc.And(Talk.over(u, p), Gc.And(Rest.takes(s, i, p, Talk.rest(u)), Rest.ended(s, rs))), Gc.And(Gc.And(Sa.Rest.is_at(s, run, p, rs), Gc.And(Sa.Rest.fine(b, s, rs), Sa.Rows.fine(cs, run, rs))),
         Gc.And(Gc.And(Main.slots(Sa.Role{x, gs, b, sl, cs, q}, rs, u, k), Gc.And(Steers(s, w, h, k), Gc.And(Sa.Low.at(k, Ma.Rest.at(), Sa.Rest.number(s)), Input.at(i, k)))),
-          Gc.And(Ss.Here.live(x, k), Gc.And(Ss.Here.room(k, 3n), Gc.And(Sa.Next.holds(k, Sa.Rest.tree(b, s, rs)), Sa.Bottom.at(k)))))))
+          Gc.And(Ss.Here.live(x, k), Gc.And(Ss.Here.room(k, 3n), Gc.And(Sa.Next.holds(k, Sa.Rest.tree(b, s, rs)), Sa.Floor.at(k)))))))
 
 # rs and qs differ only by the answers of the offers
 def Rows.same(rs: List<&2, Sa.Row>, qs: List<&2, Sa.Row>) -> Data:
