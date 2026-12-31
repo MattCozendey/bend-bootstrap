@@ -174,12 +174,16 @@ def waits.two(+bs: T.Blocks(), +t: Fl.Step, +under: T.Frames(), +f: Fl.Frame, h:
   (+p, (+gs, ((+n, +a), ((+us, +b), (+vs, +c))))) = h
   ((p, (gs, ((n, a), ((us, b), (vs, c))))), (p, (gs, ((n, a), ((us, b), (vs, c))))))
 
+def waits.above.two(+bs: T.Blocks(), +t: Fl.Step, +under: T.Frames(), +f: Fl.Frame, h: Of.Waits.above(bs, t, under, f)) -> Of.Waits.above(bs, t, under, f) & Of.Waits.above(bs, t, under, f):
+  (+p, (+gs, ((+n, (+a, +d)), ((+us, +b), (+vs, +c))))) = h
+  ((p, (gs, ((n, (a, d)), ((us, b), (vs, c))))), (p, (gs, ((n, (a, d)), ((us, b), (vs, c))))))
+
 def real.zero(+bs: T.Blocks(), +s: Fl.Step, +o: T.Offer, +f: G.Fine(bs, o), w: Of.Waits(bs, s, Nil{}, T.Offer.frame(o)) & Of.Waits(bs, s, Nil{}, T.Offer.frame(o))) -> Of.Is.real(0n, bs, s, o) & Of.Is.real(0n, bs, s, o):
   (a, b) = w
   ((G.fine.to(bs, o, f), a), (G.fine.to(bs, o, f), b))
 
 def real.succ(+m: Nat, +bs: T.Blocks(), +s: Fl.Step, +o: T.Offer, +u: T.Offer, +fs: T.Frames(), +f: G.Fine(bs, o), r: Of.Is.real(m, bs, s, u) & Of.Is.real(m, bs, s, u),
-  w: Of.Waits(bs, T.Beside.go(T.Offer.beside(u), fs), Nc.Beside.frames(T.Offer.beside(u), fs), T.Offer.frame(o)) & Of.Waits(bs, T.Beside.go(T.Offer.beside(u), fs), Nc.Beside.frames(T.Offer.beside(u), fs), T.Offer.frame(o))) -> Of.Is.real(1n+m, bs, s, o) & Of.Is.real(1n+m, bs, s, o):
+  w: Of.Waits.above(bs, T.Beside.go(T.Offer.beside(u), fs), Nc.Beside.frames(T.Offer.beside(u), fs), T.Offer.frame(o)) & Of.Waits.above(bs, T.Beside.go(T.Offer.beside(u), fs), Nc.Beside.frames(T.Offer.beside(u), fs), T.Offer.frame(o))) -> Of.Is.real(1n+m, bs, s, o) & Of.Is.real(1n+m, bs, s, o):
   (a, b) = r
   (c, d) = w
   ((G.fine.to(bs, o, f), (u, (fs, (a, c)))), (G.fine.to(bs, o, f), (u, (fs, (b, d)))))
@@ -191,7 +195,7 @@ def is.two(k: Nat, +bs: T.Blocks(), +s: Fl.Step, +o: T.Offer, h: Of.Is.real(k, b
       real.zero(bs, s, o, G.fine.of(bs, o, f), waits.two(bs, s, Nil{}, T.Offer.frame(o), w))
     case 1n+(+m):
       (f, (+u, (+fs, (r, w)))) = h
-      real.succ(m, bs, s, o, u, fs, G.fine.of(bs, o, f), is.two(m, bs, s, u, r), waits.two(bs, T.Beside.go(T.Offer.beside(u), fs), Nc.Beside.frames(T.Offer.beside(u), fs), T.Offer.frame(o), w))
+      real.succ(m, bs, s, o, u, fs, G.fine.of(bs, o, f), is.two(m, bs, s, u, r), waits.above.two(bs, T.Beside.go(T.Offer.beside(u), fs), Nc.Beside.frames(T.Offer.beside(u), fs), T.Offer.frame(o), w))
 
 def real.pair(+k: Nat, +bs: T.Blocks(), +s: Fl.Step, +o: T.Offer, h: Of.Is.real(k, bs, s, o) & Of.Is.real(k, bs, s, o)) -> Of.Real(bs, s, o) & Of.Real(bs, s, o):
   (a, b) = h
