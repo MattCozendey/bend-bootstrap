@@ -17,6 +17,7 @@ import ./tuning.bend as Tune
 import ../shared/log.bend as Logs
 import ../../Session/Server/contract.bend as G
 import ./edits.bend as E
+import ./Link/relocation.bend as Rl
 
 # the memory that a SPIR-V run needs for the book p: Session.need plus 960 more bytes per node of p
 # (1024 bytes per node in all for the fixed-width shader bytecode and frame buffers)
@@ -71,3 +72,26 @@ law a_module_has_a_last_part:
 # others, no side of it that the program had is among those that the next compile made
 law an_untouched_group_is_not_optimized_again:
   G.Server.reuses(~Tune.limits(), ~E.Has, ~E.Live)
+
+# LAW, incremental equals fresh: after any steps and a compile, the host has the program that a fresh compile gives of the final book,
+# or of any book with the same defs, up to where the linker put each function (Link/relocation.bend says what Same is)
+law incremental_equals_fresh:
+  G.Incremental(~E.After, ~E.Fresh, ~Rl.Same)
+
+# LAW, incremental is right: and that program is right for any small book bytes whose book has these defs
+law incremental_is_right:
+  G.Incremental.right(~E.After, ~Right)
+
+# LAW, a client has the fresh module: a client that has sent any requests, then C, and then any others but C, has the program of a
+# fresh compile once a reply is a last part. It is that of the book as it was at C
+law a_client_has_the_fresh_module:
+  G.Client.fresh(~E.Live, ~E.Client.module, ~E.Fresh, ~Rl.Same)
+
+# LAW, a client has a right module: and that program is right for the book at C
+law a_client_has_a_right_module:
+  G.Client.right(~E.Live, ~E.Client.module, ~Right)
+
+# LAW, the server tells the log: after C the reply to a request for the log of a side says how a fresh compile made it, and it replays to
+# the code that the compile made
+law the_server_tells_the_log:
+  G.Server.tells(~Tune.limits(), ~List<&2, Cd.Body>, ~C.Obj.of, ~E.Fast, ~E.Has, ~E.Live)

@@ -1,8 +1,8 @@
-# The edit and client laws of SPIR-V, from what is open in the linker
-# ===================================================================
+# The edit and client laws of SPIR-V, from what the linker does
+# =============================================================
 #
-# S6, S7 and S8 (../Link/proofs/border_laws.bend) are premises here and not laws, since the linker has no proof of them yet. src/main.bend does not
-# reach this file. Once the three are proven, each fact here is a law of ../spec.bend without a premise.
+# S6, S7 and S8 (../Link/proofs/border_laws.bend) are premises here, so that these proofs do not open those of the linker. ./edits.bend
+# fills the laws of ../spec.bend.
 
 import Base
 import ../../../Shared/queue.bend as Qu

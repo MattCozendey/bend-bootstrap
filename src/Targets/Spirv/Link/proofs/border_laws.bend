@@ -1,7 +1,7 @@
-# What the engine needs of the SPIR-V linker (statements, no proofs)
-# ==================================================================
+# What the engine needs of the SPIR-V linker
+# ==========================================
 #
-# S6 to S8 are the premises of incremental_equals_fresh and of the laws that follow from it. They are open here.
+# S6 to S8 are the premises of ../../proofs/edit_laws.bend. Their proofs: turns_fit.bend, turns_moved.bend and plain_status.bend.
 
 import Base
 import ../../../../Book/impl.bend as Bk
@@ -18,14 +18,14 @@ import ../impl.bend as Lk
 import ../relocation.bend as Re
 import ./border.bend as Bo
 
-# OPEN: a step fits exactly when the fresh program does
+# a step fits exactly when the fresh program does
 def S6() -> Type:
   @+o: Bd.Own -> @+t: Bo.Turn() -> @+us: Bo.Turns() -> @+fe: List<&2, Be.Edit<Bo.O()>> ->
   Bo.Right(us, Bo.Own(o)) -> Bo.Asked(t, us, Bo.Own(o)) -> Bo.Fresh(fe, Con{t, us}) ->
   {Tu.Out.fits(Ed.Linked, Ed.Patch, Bo.Out(t, us, Bo.Own(o))) ==
     Maybe.is_some(&2, Re.Bytes(), C.Bodies.bytes.of(Lk.Box{}, Bo.Bodies(fe, Tu.Turn.runtime(Ed.Runtime, Bo.O(), t)), C.Locals.few())) : Bool}
 
-# OPEN: after turns that all fit, a host has the moved fresh program, whatever it had before
+# after turns that all fit, a host has the moved fresh program, whatever it had before
 def S7() -> Type:
   @+o: Bd.Own -> @+t: Bo.Turn() -> @+us: Bo.Turns() -> @+fe: List<&2, Be.Edit<Bo.O()>> -> @+h: J.Host ->
   Bo.Right(Con{t, us}, Bo.Own(o)) -> Bo.Fresh(fe, Con{t, us}) ->
@@ -33,7 +33,7 @@ def S7() -> Type:
     Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Bo.Bodies(fe, Tu.Turn.runtime(Ed.Runtime, Bo.O(), t))},
     J.Host.bytes(Bo.Host(Con{t, us}, Bo.Own(o), h)))
 
-# OPEN: when a program does not fit, a host gets the fresh one without the optimizer, whatever it had
+# when a program does not fit, a host gets the fresh one without the optimizer, whatever it had
 def S8() -> Type:
   @+o: Bd.Own -> @+ds: Nm.Trie<Bk.Def> -> @+kn: Bd.Known -> @+h: J.Host ->
   {J.Host.bytes(J.Host.applies(Ed.Plain.patches(Bo.Own(o), ds, kn), h)) ==
