@@ -146,6 +146,13 @@ def ends(+r: Ro.Run, +l: L.Link, +w: L.Who, +d: I.Items(), +g: I.Ranks(), +h: I.
 def Lead(b: Bool, w: L.Who) -> Bool:
   b && L.Who.is_same(w, L.Who.one{})
 
+def no.and(b: Bool) -> {(b && False{}) == False{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
 def word.of(a: Bool, b: Bool, c: Bool, -u: Bool, hl: {(b && c) == False{} : Bool}, h: So(Tt.so(a, b && (c && u)))) -> So(Bool.not(a)):
   match a b c:
     case False{} _ _:
