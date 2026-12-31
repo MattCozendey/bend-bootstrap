@@ -1,8 +1,10 @@
-Track simfacts: facts on trees and on sessions that the proof of a pair needs. Split off from the track simrole, which is overloaded.
-TASKS, in this order: lemma 6 (trees: Levels.same gives one tree; on terms Tree.of is one to one; a word holds only one tree), then lemma 7 (Turns.at to the end => some ns with Session.gives(p, i, rs, ns) == Some{halt{asked, out}}; and back for P5, with one fuel for all turns).
-Both speak of Flow and the session only: no code of the roles. src/Compiler/Drive/proofs has the laws on runs of a program; the Build laws are in src/Compiler/Build.
-Users: the author of the main line (state.bend) takes 6 for the kids of a cell and 7 for P3 and P5. Read how state.bend and role.bend (End.is_right, Told.ask) use them, so that the statements fit.
-After 7: ask me for more; until the answer comes, look for the next fact that state.bend names as a premise and nobody has.
+Track simfacts: facts that the proof of a pair needs. State of 2026-12-31.
+DONE  lemma 6 and 7: the files of the track simrole (tree_one, word_one, turns_flow, turns_gives). This track dropped its own proofs of them.
+DONE  P4, one value for all real calls (src/Targets/shared/roles/proofs): trees_like.bend tree.like, word.like; offer_gives.bend word.offer: a word that has the value of each real call that o
+      stands for, and a term v in it that goes over => Offer.gives(r, o, v). Judged in the books of only these files (856 and 1419 defs), not yet in the whole book.
+OPEN  "the writer gave a row for v => Val.goes(v)": asked rolecall whether its induction for Val.fits gives it.
+NEXT  1 the form of Fix.bs(x) for a_role_has_the_blocks (role_has.bend, wip/simflow 2e91ee2f), main and helper, both targets.
+      2 Homes.are_ok(n, ds, hs) for the homes of src/Targets/Pair/make.bend, for each book ds that it takes. If it is false for some ds, make.bend must refuse this book.
 COMMON
   Files of your own in src/Targets/shared/roles/proofs (or where the text says). Do not change files that others own: state.bend (wip/sim), talk_held.bend and talk_slots.bend (wip/roles), block_* and call_* (wip/rolecall), collect_* (wip/codec).
   If a statement below or a def of state.bend is false or not what you can prove, send me the case at once and go on with the next one: then the text changes, not the truth. If the executed code is wrong, that is the most important report.
