@@ -8,6 +8,7 @@
 
 import Base
 import ../../../../../Shared/proofs/kit.bend as K
+import ../../../../../Program/impl.bend as Pg
 import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../../Compiler/Flow/impl.bend as Fl
@@ -188,6 +189,32 @@ def run.goto(+p: Nat, +i: Nt.Exp, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +
   {run(1n+p, Nt.Ins.goto{i, es}, ls, s, g) == Gc.Wd.run(p, w, xs, s, fs(g)) : Nt.Res}:
   Sr.run.goto(p, i, es, ls, s, fs(g), xs, w, a, e)
 
+# a jump with no frame has no site
+def find.none(h: Hs()) -> {None{} == Ma.Helds.find(h, None{}) : Maybe<&2, Ma.Waiter>}:
+  match h:
+    case Nil{}:
+      {==}
+    case Con{Ma.Held{_, _}, _}:
+      {==}
+
+def run.memory(+n: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +g: Gs) -> {run(n, Sl.Ins.memory(), ls, s, g) == Nt.Ins.run(n, Sl.Ins.memory(), ls, s, fs(g)) : Nt.Res}:
+  %find.none(hs(g)) : {Nt.Ins.run(n, Ma.Site.jump(True{}, b(g), bs(g), _, Nt.Fn.rt{Sl.Rt.output()}, [Nt.Exp.imm{Nt.Wd.ctor{Pg.Program.name.nil()}}, Nt.Exp.imm{Nt.Wd.adr{0n}}, Nt.Exp.imm{Nt.Wd.num{0n}}, Nt.Exp.imm{Nt.Status.memory()}], 4n), ls, s, fs(g)) == Nt.Ins.run(n, Sl.Ins.memory(), ls, s, fs(g)) : Nt.Res}
+  {==}
+
+# with no steps left a jump does nothing
+def zero.of(k: Bool, w: Maybe<&2, Ma.Waiter>, +b: Nat, +bs: Nat, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +n: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: Funs()) -> {Nt.Ins.run(0n, Ma.Site.jump(k, b, bs, w, f, es, n), ls, s, fs) == Nt.Res.more{} : Nt.Res}:
+  match k w:
+    case True{} Some{Ma.Waiter{_, _, _, _}}:
+      {==}
+    case True{} None{}:
+      {==}
+    case False{} _:
+      {==}
+
+def run.zero(+f: Nt.Fn, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +s: Nt.State, +g: Gs) -> {run(0n, Nt.Ins.jump{f, es}, ls, s, g) == Nt.Res.more{} : Nt.Res}:
+  +m = List.length(&2, Nt.Exp, es)
+  zero.of(Nat.is_lt(m, Ma.Args.most()), Ma.Helds.find(hs(g), Ma.Exps.last(es)), b(g), bs(g), f, es, m, ls, s, fs(g))
+
 # The locals that are frames that can wait
 # ----------------------------------------
 
@@ -225,6 +252,21 @@ def at0(-g: Gs, -x: Ss.Fix, -p: Sp.Pt, -a: Nat, h: At(g, x, p, a)) -> Sp.At(x, p
 def ok(-g: Gs, -x: Ss.Fix, -p: Sp.Pt, -a: Nat, h: At(g, x, p, a)) -> Ok(g, p):
   (_, h) = h
   h
+
+def at.count(-g: Gs, -x: Ss.Fix, -p: Sp.Pt, -a: Nat, h: At(g, x, p, a)) -> {Len(Sp.Pt.ls(p)) == Sp.Pt.n(p) : Nat}:
+  (c, _) = h
+  (_, c) = c
+  (_, c) = c
+  (e, _) = c
+  e
+
+def ok.below(+g: Gs, +p: Sp.Pt, h: Ok(g, p)) -> Below(hs(g), Sp.Pt.n(p)):
+  (a, _) = h
+  a
+
+def ok.last(+g: Gs, +p: Sp.Pt, h: Ok(g, p)) -> Last(g, [Sp.Pt.k(p)], Sp.Pt.fs(p)):
+  (_, b) = h
+  b
 
 def below.up(h: Hs(), +n: Nat, a: Below(h, n)) -> Below(h, 1n+n):
   match h a:
