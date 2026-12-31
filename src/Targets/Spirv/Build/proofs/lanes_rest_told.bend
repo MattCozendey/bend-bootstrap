@@ -321,7 +321,7 @@ def Pre.size(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.
 
 # LEMMA. Each lane has a view of what is there now
 def view(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +k: Nat, +v: Mm.Buffers, +hk: Gc.Le(1n+k, 64n), +h: Pre(g, l, rs, ls, gone, cs, u, w), vw: S.View.of(u, k, N.Prog.two(g), v)) -> Hp.Ex(Mm.Buffers, x => S.View.of(w, k, N.Prog.two(g), x)):
-  Sw.view.move(k, N.Prog.two(g), v, u, w, Pre.small(g, l, rs, ls, gone, cs, u, w, h), vw, same.size(u, w, 0, Place(N.Prog.two(g), k, 47), word(g, l, rs, ls, gone, cs, u, w, k, 47, hk, {==}, h)))
+  Sw.view.move(k, N.Prog.two(g), v, u, w, Pre.small(g, l, rs, ls, gone, cs, u, w, h), vw, same.size(u, w, 0, Place(N.Prog.two(g), k, 109), word(g, l, rs, ls, gone, cs, u, w, k, 109, hk, {==}, h)))
 
 def nat.link(+v: Mm.Buffers, +two: Nat, +q: U32, +x: U32, h: S.Link.is(v, two, q, x)) -> S.Link.is(v, two, Gr.U(U32.to_nat(q)), x):
   %Dv.U32.nat(q) : S.Link.is(v, two, _, x)

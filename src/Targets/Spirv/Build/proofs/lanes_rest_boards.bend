@@ -452,7 +452,7 @@ def owned(ts: Re.Tasks(), +l: Nat, +id: Nat, +f: S.Offer, +fs: S.Frames(), +i: N
       %Equal.sym(S.Task, x, Mine(id, f, fs, i, p, es), e) : S.Yes(S.Nats.has(S.Tasks.owns(Re.Tasks.but(Con{_, rest}, l)), id))
       owned.head(rest, l, id, f, fs, i, p, es, ne)
     case Con{S.Task{+own, +h, +q, +zs}, +rest} Inr{r}:
-      owned.next(Re.Hand.not(S.Hand.lane(h), l), own, h, q, zs, Re.Tasks.but(rest, l), id, owned(rest, l, id, f, fs, i, p, es, ne, r))
+      owned.next(Re.Hand.not(Re.Hand.lanes(h), l), own, h, q, zs, Re.Tasks.but(rest, l), id, owned(rest, l, id, f, fs, i, p, es, ne, r))
 
 # what the turn of l is for the lanes behind it
 def Behind(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +cs2: S.Cells, +ts: Re.Tasks()) -> Data:
