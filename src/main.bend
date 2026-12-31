@@ -130,6 +130,7 @@ import ./Targets/Pair/proofs/link/falls_whole.bend as PairTurnsFallProof
 import ./Targets/Pair/proofs/link/goes_word.bend as PairWordProof
 import ./Targets/Pair/proofs/link/solo_waits.bend as PairSoloProof
 import ./Targets/Pair/proofs/link/pair_p_small.bend as PairStateQuietProof
+import ./Targets/Pair/proofs/link/pair_p_hear.bend as PairHearProof
 import ./Targets/Pair/proofs/link/homes_step.bend as PairHomeStepProof
 import ./Targets/Pair/proofs/link/solo_owns.bend as PairSoloOwnsProof
 import ./Targets/Pair/proofs/link/solo_ready.bend as PairSoloReadyProof
