@@ -11,7 +11,10 @@ import ../../../../Shared/tree_nat.bend as Tn
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../shared/target.bend as T
 import ../../../shared/reach.bend as R
+import ../../../shared/outcome.bend as Oc
 import ../host.bend as H
+import ../raw_loop.bend as Ra
+import ../../low.bend as Lo
 import ./host.bend as S
 import ./facts.bend as F
 import ./ports.bend as P
@@ -105,3 +108,16 @@ def uses() -> Unit:
   since = L.input.since(~Unit, ~Unit, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, ~Any, ~Any, ~sized, ~grows, ~keeps, ~holds, ~back, ~private, ~Any, ~clean)
   unseen = Al.launch.is_unseen(~Unit, ~next, ~Unit, ~Unit, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external)
   Unit{}
+
+# the statement of raw_loop.bend for this world
+def guarded(l: H.Live, m: Bool, x: Unit, i: T.Bytes()) -> Maybe<&2, H.Pulse<Unit>>:
+  Some{H.Pulse.reply{x, Nil{}}}
+
+def free() -> Ra.Drive.is_free(Unit, guarded):
+  +k => +t => +ps => +x => +i => safe => {==}
+
+def restore(x: Unit, i: T.Bytes(), rs: List<&2, T.Bytes()>, saved: List<&2, T.Bytes()>) -> Oc.Outcome:
+  Oc.Outcome.trap{}
+
+def raw_statement() -> Type:
+  Ra.Session.is_loop(~Unit, ~read, ~guarded, ~free, ~restore, ~Unit, ~next, ~Lo.Low<Unit>, ~Lo.Low.start(~Unit), ~Lo.Low.step(~Unit, ~next))

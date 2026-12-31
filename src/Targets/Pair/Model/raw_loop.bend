@@ -7,6 +7,7 @@
 
 import Base
 import ../../../Shared/tree.bend as Tr
+import ../../../Shared/proofs/tree_nat_all.bend as Ta
 import ../../shared/target.bend as T
 import ../../shared/outcome.bend as Oc
 import ../../shared/reach.bend as R
@@ -20,14 +21,14 @@ def MB() -> Data:
   Maybe<&2, T.Bytes()>
 
 # PREMISE 1, owed by the machine: a guard that forbids nothing changes no step
-def Drive.is_free(~X: Data, ~drive: H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>) -> Type:
+def Drive.is_free(-X: Data, -drive: H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>) -> Type:
   @+k: Nat -> @+t: H.Regions() -> @+ps: H.Ports() -> @+x: X -> @+i: T.Bytes() ->
     (@+a: Nat -> @+n: Nat -> {H.Live.safe(H.Live{k, t, ps}, a, n) == True{} : Bool}) ->
     {drive(H.Live{k, t, ps})(False{})(x)(i) == drive(H.Live{k, Tr.Tree.none{}, Tr.Tree.none{}})(False{})(x)(i) : Maybe<&2, H.Pulse<X>>}
 
-# PREMISE 2, owed by the targets, since they give the reach never: each link copies
-def Links.are_copies(ls: C.Links()) -> Type:
-  @+a: Nat -> @+b: Nat -> @r: R.Reach -> {C.Routes.get(C.Routes.of(ls, Tr.Tree.none{}), a, b) == Some{r} : Maybe<&2, R.Reach>} -> {r == R.Reach.never{} : R.Reach}
+# PREMISE 2, owed by the targets, since they give the reach never: each route that the links give copies
+def Links.are_copies(ls: C.Links()) -> Data:
+  Ta.All(Tr.Tree<Maybe<&2, R.Reach>>, C.Routes.of(ls, Tr.Tree.none{}), a => row => Ta.All(R.Reach, row, b => r => {r == R.Reach.never{} : R.Reach}))
 
 def Seen.fate(vs: List<&2, Raw.Raw.Seen>) -> List<&2, Bool>:
   match vs:
@@ -53,13 +54,13 @@ def by_loop(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> 
 
 # THE STATEMENT, for each kind of machine and each coordinator.
 # First half: when the loop ends within f requests, the host ends in the same way, and it needs at most two rounds for a request.
+# They are enough: an empty message goes out only after 1,000 requests that sent nothing, and the operations that still wait at the end take one round.
 # Second half: whatever the host does, at each number of rounds, the loop does it at some number of requests.
 def Session.is_loop(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>,
-  ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~next: C -> H.Answer -> H.Action<C>, ~S: Data,
+  ~free: Drive.is_free(X, drive), ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~next: C -> H.Answer -> H.Action<C>, ~S: Data,
   ~begin: H.Action<C> -> C.Links() -> S, ~low: S -> T.Bytes() -> H.Pulse<S>) -> Type:
-  @-free: Drive.is_free(~X, ~drive) ->
   @+roles: Tr.Tree<Maybe<&2, X>> -> @+x: X -> @+i: T.Bytes() -> @+rs: List<&2, T.Bytes()> -> @+ls: C.Links() -> @+action: H.Action<C> -> @+vs: List<&2, Raw.Raw.Seen> ->
-  @-copies: Links.are_copies(ls) ->
+  @+copies: Links.are_copies(ls) ->
     (@+f: Nat -> @+g: Nat -> {Nat.is_le(Nat.add(f, f), g) == True{} : Bool} ->
       {is_done(by_loop(~X, ~read, ~drive, ~restore, ~C, ~next, f, roles, x, i, rs, ls, action, vs)) == True{} : Bool} ->
       {by_raw(~X, ~read, ~drive, ~restore, ~C, ~S, ~begin, ~low, g, roles, x, i, rs, ls, action, vs)
