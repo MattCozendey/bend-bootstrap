@@ -153,13 +153,14 @@ def apart(+tss: List<&2, T.Touches()>, +w: Nat, +cs: Cuts(), +h: Yes(D.Deals.fin
 # A record of the memory
 # ----------------------
 
-# The 12 halves of the record of an offer: 0 and 1 its frame; 2 and 3 whether there is a result, in two banks; 4 and 5 the result; 6 and 7 whether the lane that offered has left, and
-# 9 and 10 whether nobody needs the result, in two banks each; 8 what a lane left; 11 nothing. b: the bank that this dispatch reads. works, waits: who does the work of the offer, and who
-# wants the result, as the owner of a part; 0 when nobody does any more
-def Record(+b: Bool, +works: Nat, +waits: Nat) -> C.Parts():
-  Con{C.Part{2n, 0n}, C.And(C.Banks(b, 1n, works), Con{C.Part{2n, works}, C.And(C.Banks(b, 1n, waits), Con{C.Part{1n, waits}, C.And(C.Banks(b, 1n, waits), [C.Part{1n, waits}])})})}
+# The 12 halves of the record of an offer: 0 and 1 its frame; 2 and 3 whether there is a result, in two banks; 4 and 5 the result; 6 and 7 whether the lane that offered has left, in two
+# banks; 8 what it left; 9 and 10 whether nobody needs the result, in two banks; 11 nothing. b: the bank that this dispatch reads. Each has an owner, 0 when nobody writes it any more:
+# says: the lane that does the work, or the one that said its result a dispatch ago; value: the one that does the work; left: the lane that waits, or one that was away and does not know that
+# another one has its work now; waits: the lane that waits
+def Record(+b: Bool, +says: Nat, +value: Nat, +left: Nat, +waits: Nat) -> C.Parts():
+  Con{C.Part{2n, 0n}, C.And(C.Banks(b, 1n, says), Con{C.Part{2n, value}, C.And(C.Banks(b, 1n, left), Con{C.Part{1n, waits}, C.And(C.Banks(b, 1n, waits), [C.Part{1n, waits}])})})}
 
-def record(b: Bool, +works: Nat, +waits: Nat) -> {C.Len(Record(b, works, waits)) == 12n : Nat}:
+def record(b: Bool, +says: Nat, +value: Nat, +left: Nat, +waits: Nat) -> {C.Len(Record(b, says, value, left, waits)) == 12n : Nat}:
   match b:
     case False{}:
       {==}
@@ -168,7 +169,7 @@ def record(b: Bool, +works: Nat, +waits: Nat) -> {C.Len(Record(b, works, waits))
 
 # Control, the program and a memory with a record between two lanes: its places are apart, the lane 1 may write the result, and the lane 0 only reads the bank with the flag
 def Try() -> Cuts():
-  [Cut{0, 0n, C.Control(4n, False{}, 2)}, Cut{3, 0n, [C.Part{90n, 0n}]}, Cut{1, 0n, [C.Part{6n, 0n}, C.Part{2n, 1n}]}, Cut{1, 8n, Record(False{}, 2n, 1n)}, Cut{1, 20n, [C.Part{40n, 1n}]}, Cut{1, 60n, [C.Part{40n, 2n}]}, Cut{2, 0n, [C.Part{64n, 1n}]}]
+  [Cut{0, 0n, C.Control(4n, False{}, 2)}, Cut{3, 0n, [C.Part{90n, 0n}]}, Cut{1, 0n, [C.Part{6n, 0n}, C.Part{2n, 1n}]}, Cut{1, 8n, Record(False{}, 2n, 2n, 1n, 1n)}, Cut{1, 20n, [C.Part{40n, 1n}]}, Cut{1, 60n, [C.Part{40n, 2n}]}, Cut{2, 0n, [C.Part{64n, 1n}]}]
 
 def holds() -> K.P2(Yes(D.Deals.fine(Places(Try()))), K.P2(Yes(Zo.Zones.have(D.Zones(1n, Dealt(Try())), T.Touch{True{}, 1, 12})), K.P2(Yes(Zo.Zones.have(D.Zones(0n, Dealt(Try())), T.Touch{False{}, 1, 10})), Yes(Bool.not(Zo.Zones.have(D.Zones(0n, Dealt(Try())), T.Touch{False{}, 1, 11})))))):
   ({==}, ({==}, ({==}, {==})))

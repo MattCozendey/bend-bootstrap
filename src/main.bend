@@ -120,6 +120,8 @@ import ./Compiler/Runtime/proofs/lane_real.bend as LaneReal
 import ./Compiler/Runtime/proofs/lane_real_collect.bend as LaneRealCollect
 import ./Compiler/Runtime/proofs/lane_outside.bend as LaneOutside
 import ./Compiler/Runtime/proofs/lane_due.bend as LaneDue
+import ./Compiler/Runtime/proofs/lane_real_asked.bend as LaneRealAsked
+import ./Targets/Spirv/Machine/proofs/passes_start.bend as LanePasses
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
 import ./Targets/Spirv/Build/proofs/lanes_outside.bend as LanesOutside
 import ./Targets/Spirv/Build/proofs/lanes_real_code.bend as LanesRealCode
@@ -127,8 +129,9 @@ import ./Targets/Spirv/Build/proofs/lanes_last.bend as LanesLast
 import ./Targets/Spirv/Build/proofs/lanes_main_proof.bend as LanesMain
 import ./Targets/Spirv/Build/proofs/lanes_close.bend as LanesClose
 import ./Targets/Spirv/Build/proofs/lanes_real_more.bend as LanesRealMore
-import ./Targets/Spirv/Build/proofs/lanes_real_now.bend as LanesRealNow
+import ./Targets/Spirv/Build/proofs/lanes_real_offer.bend as LanesRealOffer
 import ./Targets/Spirv/Build/proofs/lanes_block.bend as LanesBlock
+import ./Targets/Spirv/Build/proofs/lanes_open.bend as LanesOpen
 import ./Targets/Spirv/Build/proofs/lanes_say.bend as LanesSay
 import ./Targets/Spirv/Build/proofs/lanes_before.bend as LanesBefore
 import ./Targets/Spirv/Build/proofs/lanes_pushed.bend as LanesPushed
@@ -147,8 +150,12 @@ import ./Targets/Spirv/Machine/proofs/lane_turns.bend as LaneTurnsProof
 import ./Targets/Spirv/Machine/proofs/lane_deals.bend as LaneDealsProof
 import ./Targets/Spirv/Machine/proofs/deals.bend as LaneRunsProof
 import ./Targets/Spirv/Machine/proofs/cuts.bend as LaneCutsProof
-import ./Targets/Spirv/Machine/proofs/flow.bend as LaneControlProof
+import ./Targets/Spirv/Machine/proofs/flow_text.bend as LaneControlProof
+import ./Targets/Spirv/Machine/proofs/flow_rest.bend as LaneControlRest
+import ./Targets/Spirv/Machine/proofs/dispatch_deal.bend as LaneDispatchDeal
+import ./Targets/Spirv/Machine/proofs/width_touched.bend as LaneWidthTouched
 import ./Targets/Spirv/Build/proofs/lanes_walk.bend as LanesWalk
+import ./Targets/Spirv/Build/proofs/lanes_owners.bend as LanesOwners
 import ./Targets/Spirv/Build/proofs/lanes_marks.bend as LanesMarks
 import ./Targets/Spirv/Build/proofs/lanes_quiet_choice.bend as LanesQuiet
 import ./Targets/Spirv/Build/proofs/lanes_flags_shown.bend as LanesFlagsShown

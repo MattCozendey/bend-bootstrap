@@ -433,7 +433,7 @@ def back.of(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +us
   +je = {L.fst(Sp.Le(j, end), Sp.Le(Nat.add(n, b), end), two) : Sp.Le(j, end)}
   +nb = {L.snd(Sp.Le(j, end), Sp.Le(Nat.add(n, b), end), two) : Sp.Le(Nat.add(n, b), end)}
   Lc.ends.back(p, 4n+k, n, ws, Ro.all.count(xs, m, new, old, ks, ws, seex), a, f, w, j, top, b, m3, rg, h2, us, fs, end, pg2, nb, Ft.below(Nat.add(n, b), end, cap, nb), Ba.Mem(m3, w, n, j, b),
-    copy.lane(p, 4n+k, y, q, us, placed, fs, lnew, j, m3, rg, h2, Nat.add(n, b), 1n+w, Bk.copy.run(4n+k, j, m3, rg, h2, Rt.Runtime.funs.of(y), copy.found(y), Nat.add(n, b), 1n+w, end, pg2, cap, (frames.below(w, j, Lm.Start(q), b, n, small.keep(x, xs, zs, hn, hx), base, sb), all),
+    copy.lane(p, 4n+k, y, q, us, placed, fs, lnew, j, m3, rg, h2, Nat.add(n, b), 1n+w, Bk.back.run(4n+k, j, m3, rg, h2, Rt.Runtime.funs.of(y), copy.found(y), Nat.add(n, b), 1n+w, end, pg2, cap, (frames.below(w, j, Lm.Start(q), b, n, small.keep(x, xs, zs, hn, hx), base, sb), all),
       K.le.trans(2n, w, 1n+w, K.le.trans(2n, 4n, w, {==}, four), L.le.up(1n, w)), steps.for(h2, k, j, end, ok2, pg2, Cl.much.later(g, h2, k, gr2, much), je))))
 
 # LEMMA COLLECT
