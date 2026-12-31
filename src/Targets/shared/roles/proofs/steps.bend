@@ -146,12 +146,15 @@ def Far.less(a: Far, b: Far) -> Data:
     case Far{+t, +m, +k} Far{+u, +n, +j}:
       Gc.Alt(Gc.Lt(t, u), Gc.And({t == u : Nat}, Gc.Alt(Gc.Lt(m, n), Gc.And({m == n : Nat}, Gc.Lt(k, j)))))
 
-# a value for a frame with an offer comes first, then a step can end, then the program goes on
+# At one place this can come, in this order: 0 an offer, 1 the step ends with it, 2 the call goes on, 3 it gives its value to a frame with an offer,
+# 4 the step ends since there is no answer, 5 the frame goes on. A call that evaluates a finished value takes no step of Flow from 2 to 3
 def Now.stage(c: Sa.Now, rs: List<&2, Sa.Row>) -> Nat:
   match c rs:
     case Sa.Now.give{_} Con{Sa.Row{_, Some{_}}, _}:
-      0n
-    case _ _:
+      3n
+    case Sa.Now.give{_} _:
+      5n
+    case Sa.Now.call{_} _:
       2n
 
 def Runs.far(p: Sa.Place, c: Sa.Now, rs: List<&2, Sa.Row>) -> Far:
@@ -169,7 +172,7 @@ def Offers.far(p: Sa.Place) -> Far:
 def Cuts.far(p: Sa.Place) -> Far:
   match p:
     case Sa.Place{t, m, _, _, _, _}:
-      Far{t, m, 2n}
+      Far{t, m, 5n}
 
 # between two steps. After a request the program is at the start of the next turn
 def Rests.far(p: Sa.Place, s: Sa.Rest) -> Far:
@@ -181,7 +184,7 @@ def Rests.far(p: Sa.Place, s: Sa.Rest) -> Far:
     case Sa.Place{t, m, _, _, _, _} Sa.Rest.offered{_}:
       Far{t, m, 1n}
     case Sa.Place{t, m, _, _, _, _} Sa.Rest.waits{_}:
-      Far{t, m, 1n}
+      Far{t, m, 4n}
 
 # How a stretch of a main ends
 # ----------------------------
@@ -211,7 +214,7 @@ def Main.cut(+r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +a: Far, +b: Nat, +n: Nat, 
 
 # the main waits for the next row, further than a
 def Main.left(+r: Sa.Role, +run: Ro.Run, +a: Far, +h: Ss.Here) -> Ro.Talk -> Type:
-  t => Sigma<Sa.Place, p => Sigma<Sa.Rest, s => Sigma<List<&2, Sa.Row>, rs => Far.less(a, Rests.far(p, s)) & Sa.Main.rests(r, run, t, p, s, rs, h) & Th.Mines.right(run, Sa.Rows.mines(rs))>>>
+  t => Sigma<Sa.Place, p => Sigma<Sa.Rest, s => Sigma<List<&2, Sa.Row>, rs => Far.less(a, Rests.far(p, s)) & Sa.Main.between(r, run, t, p, s, rs, h) & Th.Mines.right(run, Sa.Rows.mines(rs))>>>
 
 # the message w is right with any program g beside the state: what it says is in the memory
 def Main.tells(+names: B.Names, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +a: Far, +e: Nt.Res) -> Type:
@@ -240,7 +243,7 @@ def pays.fine() -> Oo.Fine(Tu.pays()):
 # st is the state of a main before a step
 def Main.before(~memory: Rt.Layout, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +st: Nt.State) -> Data:
   Gc.Alt(Gc.And(Sa.Role.starts(memory, Ss.Fix.max(Sa.Role.fix(r)), True{}, run, t, st), Gc.And({s == Sa.Rest.new{} : Sa.Rest}, Sa.Rest.is_at(Sa.Rest.new{}, run, p, rs))),
-    Hp.Ex(Ss.Here, h => Gc.And({st == Ss.Here.state(h) : Nt.State}, Sa.Main.rests(r, run, t, p, s, rs, h))))
+    Hp.Ex(Ss.Here, h => Gc.And({st == Ss.Here.state(h) : Nt.State}, Sa.Main.between(r, run, t, p, s, rs, h))))
 
 # steps: also for the bytes of the row
 def Main.enter.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat -> Nat) -> Type:
@@ -349,7 +352,7 @@ def Join.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat) ->
   @+src: Rup.Source -> @+max: Nat -> @+names: B.Names -> @+r: Sa.Role -> @+run: Ro.Run -> Main.is_of(~memory, ~limits, src, max, names, r, run) ->
   @+t: Ro.Talk -> @+p: Sa.Place -> @+v: Fl.Val -> @+f: Fl.Frame -> @+j: Sa.Held -> @+rs: List<&2, Sa.Row> -> @+o: Ss.Go -> @+ws: List<&2, Nt.Wd> -> @+h: Ss.Here ->
   Sa.Main.runs(r, run, p, Sa.Now.give{v}, Con{Sa.Row{f, Some{j}}, rs}, t, o, ws, h) -> Th.Mines.right(run, Sa.Rows.mines(Con{Sa.Row{f, Some{j}}, rs})) ->
-  @+n: Nat -> Main.next(names, r, run, t, Offers.far(p), steps(r), n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Me.Role.funs(r)))
+  @+n: Nat -> Main.next(names, r, run, t, Runs.far(p, Sa.Now.give{v}, Con{Sa.Row{f, Some{j}}, rs}), steps(r), n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Me.Role.funs(r)))
 
 # 15: the turn ends
 # -----------------
@@ -517,12 +520,13 @@ def Work.block.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> N
   @+g: Ss.Go -> @+ws: List<&2, Nt.Wd> -> @+h: Ss.Here -> Sa.Work.runs(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h) ->
   @+n: Nat -> Work.next(r, t, us, Runs.near(qs, i), steps(r), n, Ss.Go.run(n, g, ws, Ss.Here.state(h), Me.Role.funs(r)))
 
-# Where Flow goes no further the step ends too. The states of Flow do not say it: a run of Flow that is stuck stays stuck for any number of steps
+# Where Flow goes no further the step ends too. The states of Flow do not say it: a run of Flow that is stuck stays stuck for any number of steps. A
+# function that asks for room first can close the step, and the next step gets stuck
 def Stuck.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat) -> Type:
   @+src: Rup.Source -> @+max: Nat -> @+names: B.Names -> @+r: Sa.Role -> @+run: Ro.Run -> Work.is_of(~memory, ~limits, src, max, names, r, run) ->
   @+t: Ro.Talk -> @+us: Ro.Table(Pa.Offer) -> @+k: U32 -> @+o: Pa.Offer -> @+i: Nat -> @+c: Ss.Call -> @+ds: List<&2, Th.Call> -> @+vs: List<&2, Maybe<&2, Fl.Val>> -> @+qs: Th.Nexts() ->
   @+g: Ss.Go -> @+ws: List<&2, Nt.Wd> -> @+h: Ss.Here -> Sa.Work.runs(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h) -> {Step.is_next(Ss.Call.step(Ss.Fix.bs(Sa.Role.fix(r)), c)) == False{} : Bool} ->
-  @+n: Nat -> @+e: Nt.Res -> {e == Ss.Go.run(n, g, ws, Ss.Here.state(h), Me.Role.funs(r)) : Nt.Res} -> Gc.Alt(Sa.Works.wrong(r, us), Gc.Alt(Ss.Ends.more(steps(r), n, e), Gives.up(e)))
+  @+n: Nat -> @+e: Nt.Res -> {e == Ss.Go.run(n, g, ws, Ss.Here.state(h), Me.Role.funs(r)) : Nt.Res} -> Gc.Alt(Sa.Works.wrong(r, us), Gc.Alt(Ss.Ends.more(steps(r), n, e), Gc.Alt(Gives.up(e), Work.closes(r, t, us, Runs.near(qs, i), steps(r), n, e))))
 
 # 18: the message of a helper
 # ---------------------------
