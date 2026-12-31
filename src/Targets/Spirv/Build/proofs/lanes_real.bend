@@ -11,7 +11,10 @@ import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../tuning.bend as Tune
 import ./lanes_state.bend as S
+import ../../../../Book/impl.bend as Bk
+import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ./lanes_holds.bend as H
+import ./lanes_apart.bend as Ap
 import ./lanes_show.bend as Sh
 import ./lanes_fresh.bend as Fr
 import ./lanes_clean.bend as Cl
@@ -146,3 +149,39 @@ def alone.fine() -> S.Cells.fine(Tune.layout(), S.Cells{Nil{}, Shown(), Nil{}, [
 def pieces.fine() -> S.Cells.fine(Tune.layout(), Start()):
   Fr.pieces.fine(Tune.layout(), Slack(), Nil{}, Shown(), Nil{}, [S.Lane{0n, Alone()}], 0n, U32.to_nat(1024), U32.to_nat(263104), U32.to_nat(1024), U32.to_nat(264168), U32.to_nat(270336), Nt.Wd.num{0n}, 3n, Pieces.at(), Piece(), U32.to_nat(786432),
     {==}, alone.fine(), (({==}, Unit{}), (Unit{}, Unit{})), ({==}, Unit{}), ({==}, Unit{}), {==}, {==}, {==}, ({==}, (({==}, Unit{}), (({==}, ({==}, ({==}, Unit{}))), Unit{}))))
+
+# What a word holds
+# -----------------
+#
+# A small memory: a pair of two numbers at the word 7, in a nursery, and one at the word 5 that is shown, which the first one points to.
+
+def Small.ptr(+a: Nat) -> Nt.Wd:
+  Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, True{}, a, False{}}
+
+def Small() -> H.Mem():
+  [Nt.Wd.num{0n}, Nt.Wd.raw{Nil{}}, Nt.Wd.num{0n}, Nt.Wd.num{0n}, Nt.Wd.num{0n}, Nt.Wd.nat{1n}, Nt.Wd.nat{2n}, Nt.Wd.nat{3n}, Small.ptr(5n)]
+
+def Small.pair(x: Gc.Tree, y: Gc.Tree) -> Gc.Tree:
+  Gc.Tree.cell{Nt.Cell.pair{Bk.Quan.Q1{}}, True{}, Gc.Tree.con{x, Gc.Tree.con{y, Gc.Tree.nil{}}}}
+
+def Small.tree() -> Gc.Tree:
+  Small.pair(Gc.Tree.leaf{Nt.Wd.nat{3n}}, Small.pair(Gc.Tree.leaf{Nt.Wd.nat{1n}}, Gc.Tree.leaf{Nt.Wd.nat{2n}}))
+
+def Small.lay() -> S.Lay:
+  S.Lay{[Gc.Spot{7n, 2n}], Nil{}}
+
+def small.holds() -> S.Holds(Small(), Small.lay(), [Gc.Spot{5n, 2n}], Small.tree(), Small.ptr(7n)):
+  Inl{({==}, ({==}, ({==}, ({==}, Inl{(Inl{({==}, {==})}, (({==}, {==}), (({==}, ({==}, ({==}, ({==}, Inr{Inr{Inl{(Inl{({==}, {==})}, ({==}, (({==}, {==}), (({==}, {==}), Unit{}))))}}})))), Unit{})))}))))}
+
+# the word 4 is in no cell: another one there changes nothing
+def small.keep() -> S.Holds(Nt.Wds.set(Small(), 4n, Nt.Wd.nat{9n}), Small.lay(), [Gc.Spot{5n, 2n}], Small.tree(), Small.ptr(7n)):
+  H.keep(Small(), Small.lay(), [Gc.Spot{5n, 2n}], Nt.Wds.set(Small(), 4n, Nt.Wd.nat{9n}), Small.lay(), [Gc.Spot{5n, 2n}], Small.tree(), Small.ptr(7n), ((({==}, Unit{}), (Unit{}, ((Nil{}, {==}), ((Nil{}, {==}), {==})))), (({==}, Unit{}), (Nil{}, {==}))), Inl{{==}}, small.holds())
+
+# both cells are shown
+def small.show() -> S.Holds(Small(), S.Lay{Nil{}, Nil{}}, [Gc.Spot{7n, 2n}, Gc.Spot{5n, 2n}], Small.tree(), Small.ptr(7n)):
+  H.show(Small(), Small.lay(), [Gc.Spot{5n, 2n}], Small.tree(), Small.ptr(7n), {==}, ({==}, (({==}, ({==}, Unit{})), Unit{})), small.holds())
+
+# the lane 2 of the four writes the first word of its nursery: the lane 1 holds what it held, in any memory
+def writes.keep(+m: H.Mem(), +w: Nt.Wd) -> H.Keeps(m, S.Space.lay(Busy()), Shown(), Nt.Wds.set(m, Nat.add(U32.to_nat(1024), At(1n)), w), S.Space.lay(Busy()), Shown()):
+  Ap.others(Tune.layout(), Busy(), m, Nt.Wds.set(m, Nat.add(U32.to_nat(1024), At(1n)), w), Shown(), Shown(), S.Space.spans(Tune.layout(), Mem(1n)), ({==}, Inl{({==}, (({==}, ({==}, ({==}, ({==}, {==})))), ({==}, (({==}, ({==}, ({==}, ({==}, {==})))), {==}))))}), ((Inl{{==}}, (Inl{{==}}, (Inl{{==}}, Unit{}))), ((Inl{{==}}, (Inl{{==}}, (Inl{{==}}, Unit{}))), ((Inl{{==}}, (Inl{{==}}, (Inl{{==}}, Unit{}))), Unit{}))),
+    ((Inl{{==}}, (Inl{{==}}, (Inl{{==}}, Unit{}))), Unit{}), (Inl{{==}}, (Inl{{==}}, (Inl{{==}}, Unit{}))), (Nil{}, {==}), Ap.wrote.one(m, Nat.add(U32.to_nat(1024), At(1n)), w, S.Space.spans(Tune.layout(), Mem(1n)), Inr{Inl{({==}, {==})}}))
