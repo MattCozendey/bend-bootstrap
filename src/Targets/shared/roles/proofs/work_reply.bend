@@ -197,3 +197,69 @@ def Replied(r: St.Role, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +ds: List<&2, Th.C
     case St.Role{+x, +gs, +b, +s, +cs, +q}:
       Hp.Ex(Ss.Here, h => Gc.And(Work.between(St.Role{x, gs, b, s, cs, q}, t, us, ds, vs, qs, h), Gc.Alt(Gc.And({Wk.Len(ds) == Wo.Done.most() : Nat}, {z == Gc.Fn.run(u, Nt.Fn.rt{Wo.Code.finish(b)}, [Nt.Wd.nil{}], Ss.Here.state(h), gs) : Nt.Res}),
         Gc.And(Gc.Le(1n+Wk.Len(ds), Wo.Done.most()), {z == Gc.Fn.run(u, Nt.Fn.rt{Wo.Code.next(b)}, Nil{}, Ss.Here.state(h), gs) : Nt.Res}))))
+
+# The code
+# --------
+
+def End.code(+b: Nat) -> Nt.Ins:
+  Rt.Eq(Ma.Low.get(34n), Rt.N(Wo.Done.most()), Rt.Go(Wo.Code.finish(b), [Rt.W(Nt.Wd.nil{})]), Rt.Go(Wo.Code.next(b), []))
+
+def Reply.code(+b: Nat, +pays: Py.Pays) -> Nt.Ins:
+  Nt.Ins.cell{Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{5n, Cu.Hook.fn()}), Rt.Reg(Nt.Reg.next()), Ma.Low.get(32n), Rt.L(0n), Exp.most(pays)], Nt.Ins.set{Nt.Reg.next(), Rt.L(2n), Ma.Low.put(33n, Rt.N(0n), Ma.Low.put(34n, Wo.Exp.inc(Ma.Low.get(34n)), End.code(b)))}}
+
+# with so many calls the step ends
+def End.run(full: Bool, +b: Nat, +u: Nat, +s: Nt.State, +gs: R.Funs()) -> Nt.Res:
+  match full:
+    case True{}: Gc.Fn.run(u, Nt.Fn.rt{Wo.Code.finish(b)}, [Nt.Wd.nil{}], s, gs)
+    case False{}: Gc.Fn.run(u, Nt.Fn.rt{Wo.Code.next(b)}, Nil{}, s, gs)
+
+def end.does(full: Bool, +b: Nat, +u: Nat, +h: Ss.Here, +gs: R.Funs(), +ls: T.Mem(), +d: Nat, +e: {Nt.State.exp(Ss.Here.state(h), Ma.Low.get(34n), ls) == Some{Nt.Wd.num{d}} : Maybe<&2, Nt.Wd>}, +t: {Nt.State.test(Ss.Here.state(h), Nt.Test.eq{}, Ma.Low.get(34n), Rt.N(Wo.Done.most()), ls) == Some{full} : Maybe<&2, Bool>}) ->
+  Do.Does(End.code(b), u, ls, Ss.Here.state(h), gs, End.run(full, b, u, Ss.Here.state(h), gs)):
+  match full:
+    case True{}: Inl{(t, ([Nt.Wd.nil{}], (Sc.exps.one(h, Rt.W(Nt.Wd.nil{}), ls, Nt.Wd.nil{}, Sv.exp.imm(h, Nt.Wd.nil{}, ls)), {==})))}
+    case False{}: Inr{(t, (Nil{}, (Sc.exps.nil(h, ls), {==})))}
+
+def low.ticket() -> Ke.Is.low(32n):
+  ({==}, ({==}, {==}))
+
+# the words of the cell
+def words.exp(+h: Ss.Here, +ls: T.Mem(), +nx: Nt.Wd, +k: U32, +vw: Nt.Wd, +n: U32, +pays: Py.Pays, +e1: {Nt.State.exp(Ss.Here.state(h), Rt.Reg(Nt.Reg.next()), ls) == Some{nx} : Maybe<&2, Nt.Wd>}, +e2: {Nt.State.exp(Ss.Here.state(h), Ma.Low.get(32n), ls) == Some{S.Wd.u32(k)} : Maybe<&2, Nt.Wd>}, +e3: {Nt.State.exp(Ss.Here.state(h), Rt.L(0n), ls) == Some{vw} : Maybe<&2, Nt.Wd>},
+  +e4: {Nt.State.exp(Ss.Here.state(h), Exp.most(pays), ls) == Some{S.Wd.u32(n)} : Maybe<&2, Nt.Wd>}) -> {Nt.State.exps(Ss.Here.state(h), [Rt.W(Nt.Wd.hdr{5n, Cu.Hook.fn()}), Rt.Reg(Nt.Reg.next()), Ma.Low.get(32n), Rt.L(0n), Exp.most(pays)], ls) == Some{Reply.words(nx, k, vw, n)} : Maybe<&2, T.Mem()>}:
+  Sc.exps.con(h, Rt.W(Nt.Wd.hdr{5n, Cu.Hook.fn()}), [Rt.Reg(Nt.Reg.next()), Ma.Low.get(32n), Rt.L(0n), Exp.most(pays)], ls, Nt.Wd.hdr{5n, Cu.Hook.fn()}, [nx, S.Wd.u32(k), vw, S.Wd.u32(n)], Sv.exp.imm(h, Nt.Wd.hdr{5n, Cu.Hook.fn()}, ls),
+    Sc.exps.con(h, Rt.Reg(Nt.Reg.next()), [Ma.Low.get(32n), Rt.L(0n), Exp.most(pays)], ls, nx, [S.Wd.u32(k), vw, S.Wd.u32(n)], e1, Sc.exps.con(h, Ma.Low.get(32n), [Rt.L(0n), Exp.most(pays)], ls, S.Wd.u32(k), [vw, S.Wd.u32(n)], e2, Se.two.exps(h, Rt.L(0n), Exp.most(pays), ls, vw, S.Wd.u32(n), e3, e4))))
+
+# from the hook to the test. d: how many calls were done
+def reply.does(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +b: Nat, +pays: Py.Pays, +gs: R.Funs(), +k: U32, +vw: Nt.Wd, +kw: Nt.Wd, +n: U32, +u: Nat, +zs: Gc.Tree, +d: Nat, +few: Gc.Le(1n+d, Wo.Done.most()),
+  +e32: {Nt.Mem.get(m, 32n) == S.Wd.u32(k) : Nt.Wd}, +e34: {Nt.Mem.get(m, 34n) == Nt.Wd.num{d} : Nt.Wd}, +e4: {Nt.State.exp(R.St(m, r, g), Exp.most(pays), [vw, kw]) == Some{S.Wd.u32(n)} : Maybe<&2, Nt.Wd>},
+  +ec: {Nt.State.cell(R.St(m, r, g), Nt.Cell.frame{}, Reply.words(Mk.Regs.next(r), k, vw, n)) == Nt.Made{Ws.Hook.wd(r), R.St(Nt.Mem.put(Reply.words(Mk.Regs.next(r), k, vw, n), m, Gc.Regs.hp(r)), Ke.Up(r, Reply.words(Mk.Regs.next(r), k, vw, n)), g)} : Nt.Made},
+  +cl: Cells(y, q, max, a, c, ss, xs, m, r, g, new, old, Reply.words(Mk.Regs.next(r), k, vw, n), zs)) ->
+  Do.Does(Reply.code(b, pays), u, [vw, kw], R.St(m, r, g), gs, End.run(Nat.is_eq(1n+d, Wo.Done.most()), b, u, R.St(Reply.mem(m, r, Reply.words(Mk.Regs.next(r), k, vw, n), d), Reply.regs(r, Reply.words(Mk.Regs.next(r), k, vw, n)), g), gs)):
+  match cl:
+    case Tuple{+k1, Tuple{+hw, +s1}}:
+      +ws = {Reply.words(Mk.Regs.next(r), k, vw, n) : T.Mem()}
+      +ls = {[vw, kw] : T.Mem()}
+      +w = {Ws.Hook.wd(r) : Nt.Wd}
+      +l3 = {[vw, kw, w] : T.Mem()}
+      +m1 = {Nt.Mem.put(ws, m, Gc.Regs.hp(r)) : T.Mem()}
+      +m2 = {Nt.Wds.set(m1, 33n, Nt.Wd.num{0n}) : T.Mem()}
+      +m3 = {Reply.mem(m, r, ws, d) : T.Mem()}
+      +r1 = {Ke.Up(r, ws) : Gc.Regs}
+      +r2 = {Reply.regs(r, ws) : Gc.Regs}
+      +new2 = {Ke.New(y, r, new, ws) : Ke.Spots()}
+      +old2 = {Ke.Old(y, r, old, ws) : Ke.Spots()}
+      +full = Nat.is_eq(1n+d, Wo.Done.most())
+      +h0 = {Ss.Here{m, r, g, new, old} : Ss.Here}
+      +h1 = {Ss.Here{m1, r1, g, new2, old2} : Ss.Here}
+      +h2 = {Ss.Here{m2, r2, g, new2, old2} : Ss.Here}
+      +h3 = {Ss.Here{m3, r2, g, new2, old2} : Ss.Here}
+      +z = {End.run(full, b, u, R.St(m3, r2, g), gs) : Nt.Res}
+      +l0 = {Ke.st.live(y, q, max, a, c, ss, xs, m, r, g, new, old, h) : Hp.Live(y, q, max, r, g, new, old)}
+      +live = {Hp.next(y, q, max, r1, g, new2, old2, Ke.st.live(y, q, max, a, c, ss, xs, m1, r1, g, new2, old2, s1), w) : Hp.Live(y, q, max, r2, g, new2, old2)}
+      +f1 = {Mm.small.fits(1n+d, Wa.small.of(1n+d, 64, few, {==})) : Mm.Fits(1n+d)}
+      +ed = {Equal.trans(Nt.Wd, Nt.Mem.get(m2, 34n), Nt.Mem.get(m1, 34n), Nt.Wd.num{d}, Me.get.other(m1, 33n, 34n, Nt.Wd.num{0n}, {==}), Equal.trans(Nt.Wd, Nt.Mem.get(m1, 34n), Nt.Mem.get(m, 34n), Nt.Wd.num{d}, Ke.cell.low(y, q, max, a, c, m, r, g, new, old, in, l0, ws, 34n, low.done()), e34)) : {Nt.Mem.get(m2, 34n) == Nt.Wd.num{d} : Nt.Wd}}
+      +en = {Ke.low.load(y, q, max, a, c, m3, r2, g, new2, old2, in, live, 34n, Nt.Wd.num{1n+d}, low.done(), Me.get.same(m2, 34n, Nt.Wd.num{1n+d}), l3) : R.Num(m3, r2, g, l3, Ma.Low.get(34n), 1n+d)}
+      (ws, (w, (R.St(m1, r1, g), (words.exp(h0, ls, Mk.Regs.next(r), k, vw, n, pays, Mg.next.exp(m, r, g, ls), Ke.low.load(y, q, max, a, c, m, r, g, new, old, in, l0, 32n, S.Wd.u32(k), low.ticket(), e32, ls), Mg.loc.zero(h0, vw, [kw]), e4), (ec,
+        (w, (Sv.exp.loc(h1, 2n, l3, w, {==}), (%Equal.sym(Nt.State, Nt.State.set(R.St(m1, r1, g), Nt.Reg.next(), w), R.St(m1, r2, g), Hp.set.next(m1, r1, g, w)) : Do.Does(Ma.Low.put(33n, Rt.N(0n), Ma.Low.put(34n, Wo.Exp.inc(Ma.Low.get(34n)), End.code(b))), u, l3, _, gs, z);
+          (33n, (Nt.Wd.num{0n}, (R.St(m2, r2, g), ({==}, ({==}, (Ke.low.store(y, q, max, a, c, m1, r2, g, new2, old2, in, live, 33n, Nt.Wd.num{0n}, Ws.low.busy()),
+            (34n, (Nt.Wd.num{1n+d}, (R.St(m3, r2, g), ({==}, (Mc.op.two(h2, Nt.Op.add{}, Ma.Low.get(34n), Rt.N(1n), l3, Nt.Wd.num{d}, Nt.Wd.num{1n}, Some{Nt.Wd.num{1n+d}}, Ke.low.load(y, q, max, a, c, m2, r2, g, new2, old2, in, live, 34n, Nt.Wd.num{d}, low.done(), ed, l3), Sv.exp.imm(h2, Nt.Wd.num{1n}, l3), O.add(d, 1n, f1)),
+              (Ke.low.store(y, q, max, a, c, m2, r2, g, new2, old2, in, live, 34n, Nt.Wd.num{1n+d}, low.done()), end.does(full, b, u, h3, gs, l3, 1n+d, en, R.test.of(m3, r2, g, l3, Nt.Test.eq{}, Ma.Low.get(34n), Rt.N(Wo.Done.most()), 1n+d, Wo.Done.most(), full, en, Sv.exp.imm(h3, Nt.Wd.num{Wo.Done.most()}, l3), {==}))))))))))))))))))))))
