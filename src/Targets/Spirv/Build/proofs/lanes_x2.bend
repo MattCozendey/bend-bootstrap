@@ -13,6 +13,7 @@ import ../../../../Session/impl.bend as Sn
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Compiler/Build/program.bend as Pr
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../spec.bend as Sp
 import ../../tuning.bend as Tune
 import ../../../../Shared/proofs/kit.bend as K
@@ -56,72 +57,33 @@ def Grows() -> Data:
 # What does not change in a run
 # -----------------------------
 
-# What the compiler made of the program. g, x: the program as the lanes run it, with its layout and its marks. b: at most so many steps of the host in a dispatch. parts, code: the two modules and the words of the code
+# What the compiler made of the program. g: the program as the lanes run it, with its layout and its marks. b: at most so many steps of the host in a dispatch. parts, code: the two modules and the words of the code
 type Made is Data:
-  Made{g: N.Prog, x: Ss.Fix, b: Nat, parts: List<&2, Sv.Spirv.Part>, code: List<&2, U32>}
+  Made{g: N.Prog, b: Nat, parts: List<&2, Sv.Spirv.Part>, code: List<&2, U32>}
 
-# run: the program in Flow, the input, the responses, and whether the driver is free of limits. pages, groups: the size of the driver, as Size of ../../spec.bend: one number of steps has to do for all drivers of a size
+# run: the program in Flow, the input, the responses, and whether the driver is free of limits. pages, groups: the size of the driver, as Size of ../../spec.bend: one number of steps has to do for all drivers of a size. lim: the limit of the memory that the state of the lanes says (N.Turn has it in its Fix): none with a driver that has limits
 type Fixed is Data:
-  Fixed{run: R.Run, m: Made, pages: Word(64n), groups: Word(16n)}
+  Fixed{run: R.Run, m: Made, pages: Word(64n), groups: Word(16n), lim: Gc.Lim}
 
 def Made.g(m: Made) -> N.Prog:
   match m:
-    case Made{g, _, _, _, _}:
+    case Made{g, _, _, _}:
       g
-
-def Made.x(m: Made) -> Ss.Fix:
-  match m:
-    case Made{_, x, _, _, _}:
-      x
 
 def Made.b(m: Made) -> Nat:
   match m:
-    case Made{_, _, b, _, _}:
+    case Made{_, b, _, _}:
       b
 
 def Made.parts(m: Made) -> List<&2, Sv.Spirv.Part>:
   match m:
-    case Made{_, _, _, ps, _}:
+    case Made{_, _, ps, _}:
       ps
 
 def Made.code(m: Made) -> List<&2, U32>:
   match m:
-    case Made{_, _, _, _, ws}:
+    case Made{_, _, _, ws}:
       ws
-
-def Fixed.run(z: Fixed) -> R.Run:
-  match z:
-    case Fixed{r, _, _, _}:
-      r
-
-def Fixed.m(z: Fixed) -> Made:
-  match z:
-    case Fixed{_, m, _, _}:
-      m
-
-def Fixed.g(z: Fixed) -> N.Prog:
-  Made.g(Fixed.m(z))
-
-def Fixed.x(z: Fixed) -> Ss.Fix:
-  Made.x(Fixed.m(z))
-
-def Fixed.b(z: Fixed) -> Nat:
-  Made.b(Fixed.m(z))
-
-# the most pages of a buffer
-def Fixed.most(z: Fixed) -> U32:
-  match z:
-    case Fixed{_, _, pages, _}:
-      Sv.Spirv.most(pages)
-
-# how many lanes a dispatch has when the driver says nothing
-def Fixed.groups(z: Fixed) -> U32:
-  match z:
-    case Fixed{_, _, _, k}:
-      U32.inc(U32{Sd.Word.pad(16n, 16n, k)})
-
-def Fixed.host(+z: Fixed) -> Sv.Spirv.Host:
-  Sv.Spirv.Host{Made.parts(Fixed.m(z)), Fixed.groups(z), Fixed.most(z)}
 
 def Run.q(r: R.Run) -> Fs.Prog:
   match r:
@@ -142,6 +104,50 @@ def Run.free(r: R.Run) -> Bool:
   match r:
     case R.Run{_, _, _, f}:
       f
+
+def Fixed.run(z: Fixed) -> R.Run:
+  match z:
+    case Fixed{r, _, _, _, _}:
+      r
+
+def Fixed.m(z: Fixed) -> Made:
+  match z:
+    case Fixed{_, m, _, _, _}:
+      m
+
+def Fixed.g(z: Fixed) -> N.Prog:
+  Made.g(Fixed.m(z))
+
+def Fixed.b(z: Fixed) -> Nat:
+  Made.b(Fixed.m(z))
+
+# the most pages of a buffer
+def Fixed.most(z: Fixed) -> U32:
+  match z:
+    case Fixed{_, _, pages, _, _}:
+      Sv.Spirv.most(pages)
+
+def Fixed.lim(z: Fixed) -> Gc.Lim:
+  match z:
+    case Fixed{_, _, _, _, lim}:
+      lim
+
+def Fix.of(q: Fs.Prog, y: Rt.Layout, lim: Gc.Lim, max: Nat) -> Ss.Fix:
+  match q:
+    case Fs.Prog{st, ps}:
+      Ss.Fix{y, lim, max, st, ps}
+
+def Fixed.x(+z: Fixed) -> Ss.Fix:
+  Fix.of(Run.q(Fixed.run(z)), N.Prog.layout(Fixed.g(z)), Fixed.lim(z), U32.to_nat(Fixed.most(z)))
+
+# how many lanes a dispatch has when the driver says nothing
+def Fixed.groups(z: Fixed) -> U32:
+  match z:
+    case Fixed{_, _, _, k, _}:
+      U32.inc(U32{Sd.Word.pad(16n, 16n, k)})
+
+def Fixed.host(+z: Fixed) -> Sv.Spirv.Host:
+  Sv.Spirv.Host{Made.parts(Fixed.m(z)), Fixed.groups(z), Fixed.most(z)}
 
 def Fixed.blocks(z: Fixed) -> S.Blocks():
   N.Prog.blocks(Fixed.g(z))
@@ -236,9 +242,18 @@ def Fixed.two(z: Fixed) -> Nat:
 def Fixed.driver(+z: Fixed) -> Br.Driver:
   Br.Driver{Run.free(Fixed.run(z)), Fixed.most(z)}
 
-# STAND-IN, link3 with lanesslice and simspirv: m is what Build/group.bend makes of the program q: the modules, the code with its marks, the layout, the fix, and b
-def Built(m: Made, q: Fs.Prog) -> Data:
+# STAND-IN, lanesslice: the most steps that the model takes for a dispatch of the module of many lanes, whose code has `two` registers. It has to do for each number of turns and of lanes, as Module.law says
+def Dispatch.most(+two: Nat) -> Nat:
+  0n
+
+# STAND-IN, lanesslice and simspirv: the code is that of the bodies of q, and g has the places and the numbers of its functions, their marks, and how many registers there are
+def Linked(g: N.Prog, code: List<&2, U32>, q: Fs.Prog) -> Data:
   Unit
+
+# m is what Build/group.bend makes of the program q: Wait.shader and Group.shader, as the model takes them, and the code
+def Built(+m: Made, +q: Fs.Prog) -> Data:
+  Hp.Ex(Sv.Spirv.Part, a => Hp.Ex(Sv.Spirv.Part, b => Gc.And(Gc.And({Sv.Spirv.part(G.Wait.words()) == Some{a} : Maybe<&2, Sv.Spirv.Part>}, Gc.And({Sv.Spirv.part(G.Group.words()) == Some{b} : Maybe<&2, Sv.Spirv.Part>}, {Made.parts(m) == [a, b] : List<&2, Sv.Spirv.Part>})),
+    Gc.And({Made.b(m) == Dispatch.most(N.Prog.two(Made.g(m))) : Nat}, Gc.And({N.Prog.layout(Made.g(m)) == Tune.layout() : Rt.Layout}, Linked(Made.g(m), Made.code(m), q))))))
 
 # The book bytes p with the measure ns give a trace, and a driver with so many pages has the memory that the law asks for
 def Ample(+ds: List<&2, Bk.Def>, +i: T.Bytes(), +rs: Bs(), +pages: Word(64n)) -> Data:
@@ -252,11 +267,23 @@ def Ample.if(free: Bool, +ds: List<&2, Bk.Def>, +i: T.Bytes(), +rs: Bs(), +pages
     case False{}:
       Unit
 
+# STAND-IN, codec: in each turn of the session, l words of cells live at most, and no function asks for more than m
+def Lives(+q: Fs.Prog, +i: T.Bytes(), +rs: Bs(), +l: Nat, +m: Nat) -> Data:
+  Unit
+
+# the limit that the state says: none with a driver that has limits. Else the memory is enough for it, and the program stays in it
+def Limited(free: Bool, +lim: Gc.Lim, +q: Fs.Prog, +i: T.Bytes(), +rs: Bs(), +pages: Word(64n)) -> Data:
+  match free:
+    case True{}:
+      Hp.Ex(Nat, l => Hp.Ex(Nat, m => Gc.And({lim == Gc.Lim.most{l, m} : Gc.Lim}, Gc.And(Gc.Le(Gc.Need.words(Tune.layout(), l, m), Nat.mul(U32.to_nat(Sv.Spirv.most(pages)), Nt.Page.words())), Lives(q, i, rs, l, m)))))
+    case False{}:
+      {lim == Gc.Lim.none{} : Gc.Lim}
+
 # the program is what the compiler makes of a book, and a driver that is free has memory enough
-def Source(r: R.Run, +pages: Word(64n)) -> Data:
+def Source(r: R.Run, +pages: Word(64n), +lim: Gc.Lim) -> Data:
   match r:
     case R.Run{+q, +i, +rs, +free}:
-      Hp.Ex(Nat, n => Hp.Ex(List<&2, Bk.Def>, ds => Hp.Ex(List<&2, Nt.Home>, hs => Gc.And(Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), Gc.And({q == R.Prog(n, ds, hs) : Fs.Prog}, Ample.if(free, ds, i, rs, pages))))))
+      Hp.Ex(Nat, n => Hp.Ex(List<&2, Bk.Def>, ds => Hp.Ex(List<&2, Nt.Home>, hs => Gc.And(Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), Gc.And({q == R.Prog(n, ds, hs) : Fs.Prog}, Gc.And(Ample.if(free, ds, i, rs, pages), Limited(free, lim, q, i, rs, pages)))))))
 
 # what is true of the program, whatever the run is. Modules.of of Build/group.bend gives many lanes only to code with at most 256 registers
 def Made.fine(+m: Made, +q: Fs.Prog) -> Data:
@@ -264,8 +291,8 @@ def Made.fine(+m: Made, +q: Fs.Prog) -> Data:
 
 def Fixed.source(z: Fixed) -> Data:
   match z:
-    case Fixed{+r, _, +pages, _}:
-      Source(r, pages)
+    case Fixed{+r, _, +pages, _, +lim}:
+      Source(r, pages, lim)
 
 # what is true of the program and of the host in the whole run. An address has 32 bits, so a buffer has fewer than 2^16 pages
 def Fixed.fine(+z: Fixed) -> Data:

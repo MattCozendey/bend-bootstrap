@@ -1,7 +1,7 @@
 # X2: the four laws of a program with lanes
 # =========================================
 #
-# LAW right: Sp.Right of ../../spec.bend for the bytes w that decode to what the compiler made of the book p. Premises: Made.fine and Decodes (what Build/group.bend makes, and its bytes), First.start.law, and the laws of
+# LAW right: Sp.Right of ../../spec.bend for the bytes w that decode to what the compiler made of the book p. Premises: Made.fine and Decodes (what Build/group.bend makes, and its bytes), First.start.law, Limit.law, and the laws of
 # the tracks (Laws of lanes_x2_join.bend). safe, ends and fits are the premises of lanes_four.bend.
 
 import Base
@@ -50,18 +50,18 @@ import ./lanes_x2_start.bend as Sa
 def Laws() -> Type:
   @+n: Nat -> J.Laws(n)
 
-def Of(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +k: Word(16n)) -> X.Fixed:
-  X.Fixed{R.Run{q, i, rs, free}, m, pages, k}
+def Of(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim) -> X.Fixed:
+  X.Fixed{R.Run{q, i, rs, free}, m, pages, k, lim}
 
 # the bytes are the two modules and the code
 def Decodes(+w: T.Bytes(), +m: X.Made) -> Data:
   {Maybe.bind(&2, List<&2, U32>, Sv.Spirv.Program, Sv.Spirv.words(w), ws => Sv.Spirv.program(ws)) == Some{Sv.Spirv.Program{X.Made.parts(m), X.Made.code(m)}} : Maybe<&2, Sv.Spirv.Program>}
 
 # what the host does with them
-def run.is(+w: T.Bytes(), +q: Fs.Prog, +m: X.Made, +dec: Decodes(w, m), +f: Nat, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +k: Word(16n), +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows()) ->
-  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{pages, gs, True{}, ts, k, order}) == Sv.Spirv.go(f, Sa.First.x(Of(q, m, i, rs, free, pages, k), order, ts, gs), X.Fixed.host(Of(q, m, i, rs, free, pages, k))) : Oc.Outcome}:
+def run.is(+w: T.Bytes(), +q: Fs.Prog, +m: X.Made, +dec: Decodes(w, m), +f: Nat, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows()) ->
+  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{pages, gs, True{}, ts, k, order}) == Sv.Spirv.go(f, Sa.First.x(Of(q, m, i, rs, free, pages, k, lim), order, ts, gs), X.Fixed.host(Of(q, m, i, rs, free, pages, k, lim))) : Oc.Outcome}:
   %Equal.sym(Maybe<&2, Sv.Spirv.Program>, Maybe.bind(&2, List<&2, U32>, Sv.Spirv.Program, Sv.Spirv.words(w), ws => Sv.Spirv.program(ws)), Some{Sv.Spirv.Program{X.Made.parts(m), X.Made.code(m)}}, dec) :
-    {Sv.Spirv.start(_, True{}, f, X.Fixed.groups(Of(q, m, i, rs, free, pages, k)), Sv.Spirv.most(pages), order, ts, gs, Con{i, rs}) == Sv.Spirv.go(f, Sa.First.x(Of(q, m, i, rs, free, pages, k), order, ts, gs), X.Fixed.host(Of(q, m, i, rs, free, pages, k))) : Oc.Outcome}
+    {Sv.Spirv.start(_, True{}, f, X.Fixed.groups(Of(q, m, i, rs, free, pages, k, lim)), Sv.Spirv.most(pages), order, ts, gs, Con{i, rs}) == Sv.Spirv.go(f, Sa.First.x(Of(q, m, i, rs, free, pages, k, lim), order, ts, gs), X.Fixed.host(Of(q, m, i, rs, free, pages, k, lim))) : Oc.Outcome}
   {==}
 
 # a driver that does not take the modules
@@ -75,13 +75,13 @@ def refused(+q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +o: Oc.Outcome, +e: {o == O
   Inr{Tuple{{==}, {==}}}
 
 # what is true in the whole run
-def fine(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +m: X.Made, +mf: X.Made.fine(m, R.Prog(n, ds, hs)), +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +k: Word(16n), +am: X.Ample.if(free, ds, i, rs, pages)) -> X.Fixed.fine(Of(R.Prog(n, ds, hs), m, i, rs, free, pages, k)):
+def fine(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +m: X.Made, +mf: X.Made.fine(m, R.Prog(n, ds, hs)), +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +am: Gc.And(X.Ample.if(free, ds, i, rs, pages), X.Limited(free, lim, R.Prog(n, ds, hs), i, rs, pages))) -> X.Fixed.fine(Of(R.Prog(n, ds, hs), m, i, rs, free, pages, k, lim)):
   Tuple{mf, Tuple{Pg.most(pages), Tuple{n, Tuple{ds, Tuple{hs, Tuple{ok, Tuple{{==}, am}}}}}}}
 
 # Any number of steps
 # -------------------
 
-def alt.of(+m: X.Made, +pages: Word(64n), +k: Word(16n), +r: R.Run, o: Oc.Outcome, h: Lo.Said(~X.Fixed, ~X.Good, X.Fixed{r, m, pages, k}, o)) -> Gc.Alt({o == Oc.Outcome.not_done{} : Oc.Outcome}, R.Good(r, o)):
+def alt.of(+m: X.Made, +pages: Word(64n), +k: Word(16n), +r: R.Run, o: Oc.Outcome, h: Lo.Said(~X.Fixed, ~X.Good, X.Fixed{r, m, pages, k, Gc.Lim.none{}}, o)) -> Gc.Alt({o == Oc.Outcome.not_done{} : Oc.Outcome}, R.Good(r, o)):
   match o:
     case Oc.Outcome.halt{+a, +b}:
       Inr{h}
@@ -102,9 +102,9 @@ def alt.of(+m: X.Made, +pages: Word(64n), +k: Word(16n), +r: R.Run, o: Oc.Outcom
     case Oc.Outcome.not_done{}:
       Inl{{==}}
 
-def safe.go(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +k: Word(16n), +fi: X.Fixed.fine(Of(q, m, i, rs, False{}, pages, k)), first: Sa.First.start.law(), laws: Laws(), +f: Nat, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows()) ->
-  J.Said(Of(q, m, i, rs, False{}, pages, k), Sv.Spirv.go(f, Sa.First.x(Of(q, m, i, rs, False{}, pages, k), order, ts, gs), X.Fixed.host(Of(q, m, i, rs, False{}, pages, k)))):
-  +z = {Of(q, m, i, rs, False{}, pages, k) : X.Fixed}
+def safe.go(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +k: Word(16n), +fi: X.Fixed.fine(Of(q, m, i, rs, False{}, pages, k, Gc.Lim.none{})), first: Sa.First.start.law(), laws: Laws(), +f: Nat, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows()) ->
+  J.Said(Of(q, m, i, rs, False{}, pages, k, Gc.Lim.none{}), Sv.Spirv.go(f, Sa.First.x(Of(q, m, i, rs, False{}, pages, k, Gc.Lim.none{}), order, ts, gs), X.Fixed.host(Of(q, m, i, rs, False{}, pages, k, Gc.Lim.none{})))):
+  +z = {Of(q, m, i, rs, False{}, pages, k, Gc.Lim.none{}) : X.Fixed}
   J.safe(f, laws(1n+f), z, X.Fixed.host(z), X.Fixed.b(z), Sa.Pos.first(z, None{}, None{}), Sa.First.x(z, order, ts, gs), Sa.inv.of(z, None{}, None{}, order, ts, gs, fi, Unit{}, Unit{}, first(z)(None{})(Sv.Spirv.turn(ts))(fi)(Unit{})))
 
 def safe.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +w: T.Bytes(), +m: X.Made, +mf: X.Made.fine(m, R.Prog(n, ds, hs)), +dec: Decodes(w, m), first: Sa.First.start.law(), laws: Laws(), +f: Nat, +i: T.Bytes(), +rs: X.Bs(), d: Sv.Spirv.Driver) ->
@@ -114,10 +114,10 @@ def safe.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Home
       Inr{refused(R.Prog(n, ds, hs), i, rs, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{pages, gs, False{}, ts, k, order}), run.no(w, R.Prog(n, ds, hs), m, dec, f, i, rs, pages, k, order, ts, gs))}
     case Sv.Spirv.Driver{+pages, +gs, True{}, +ts, +k, +order}:
       +q = {R.Prog(n, ds, hs) : Fs.Prog}
-      +z = {Of(q, m, i, rs, False{}, pages, k) : X.Fixed}
+      +z = {Of(q, m, i, rs, False{}, pages, k, Gc.Lim.none{}) : X.Fixed}
       +o = {Sv.Spirv.go(f, Sa.First.x(z, order, ts, gs), X.Fixed.host(z)) : Oc.Outcome}
-      %Equal.sym(Oc.Outcome, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{pages, gs, True{}, ts, k, order}), o, run.is(w, q, m, dec, f, i, rs, False{}, pages, k, order, ts, gs)) : Gc.Alt({_ == Oc.Outcome.not_done{} : Oc.Outcome}, R.Good(R.Run{q, i, rs, False{}}, _))
-      alt.of(m, pages, k, R.Run{q, i, rs, False{}}, o, safe.go(q, m, i, rs, pages, k, fine(n, ds, hs, ok, m, mf, i, rs, False{}, pages, k, Unit{}), first, laws, f, order, ts, gs))
+      %Equal.sym(Oc.Outcome, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{pages, gs, True{}, ts, k, order}), o, run.is(w, q, m, dec, f, i, rs, False{}, pages, k, Gc.Lim.none{}, order, ts, gs)) : Gc.Alt({_ == Oc.Outcome.not_done{} : Oc.Outcome}, R.Good(R.Run{q, i, rs, False{}}, _))
+      alt.of(m, pages, k, R.Run{q, i, rs, False{}}, o, safe.go(q, m, i, rs, pages, k, fine(n, ds, hs, ok, m, mf, i, rs, False{}, pages, k, Gc.Lim.none{}, Tuple{Unit{}, {==}}), first, laws, f, order, ts, gs))
 
 # LAW
 def safe(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +w: T.Bytes(), +m: X.Made, +mf: X.Made.fine(m, R.Prog(n, ds, hs)), +dec: Decodes(w, m), first: Sa.First.start.law(), laws: Laws()) -> R.Safe(w, R.Prog(n, ds, hs)):
@@ -126,23 +126,23 @@ def safe(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.a
 # One number of steps
 # -------------------
 
-def Bounded(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +k: Word(16n)) -> Type:
-  Sigma<Nat, f => @+order: List<&2, Nat> -> @+ts: X.Rounds() -> @+gs: X.Grows() -> X.Grants(free, gs) -> R.Good(R.Run{q, i, rs, free}, Sv.Spirv.go(f, Sa.First.x(Of(q, m, i, rs, free, pages, k), order, ts, gs), X.Fixed.host(Of(q, m, i, rs, free, pages, k))))>
+def Bounded(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim) -> Type:
+  Sigma<Nat, f => @+order: List<&2, Nat> -> @+ts: X.Rounds() -> @+gs: X.Grows() -> X.Grants(free, gs) -> R.Good(R.Run{q, i, rs, free}, Sv.Spirv.go(f, Sa.First.x(Of(q, m, i, rs, free, pages, k, lim), order, ts, gs), X.Fixed.host(Of(q, m, i, rs, free, pages, k, lim))))>
 
-def bounded.of(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +k: Word(16n), +fi: X.Fixed.fine(Of(q, m, i, rs, free, pages, k)), +c: Nat, +al: Sa.Alone(Some{c}, Of(q, m, i, rs, free, pages, k)), first: Sa.First.start.law(), laws: Laws(), h: Hp.Ex(Nat, n => Sa.Counted(Some{n}, Some{c}, Of(q, m, i, rs, free, pages, k)))) -> Bounded(q, m, i, rs, free, pages, k):
+def bounded.of(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +fi: X.Fixed.fine(Of(q, m, i, rs, free, pages, k, lim)), +c: Nat, +al: Sa.Alone(Some{c}, Of(q, m, i, rs, free, pages, k, lim)), first: Sa.First.start.law(), laws: Laws(), h: Hp.Ex(Nat, n => Sa.Counted(Some{n}, Some{c}, Of(q, m, i, rs, free, pages, k, lim)))) -> Bounded(q, m, i, rs, free, pages, k, lim):
   match h:
     case Tuple{+n, +cn}:
-      +z = {Of(q, m, i, rs, free, pages, k) : X.Fixed}
+      +z = {Of(q, m, i, rs, free, pages, k, lim) : X.Fixed}
       Tuple{Nat.add(Lo.Enough(X.Fixed.b(z), n), 0n), +order => +ts => +gs => +gr => J.ends(n, laws(1n+n), z, X.Fixed.host(z), X.Fixed.b(z), 0n, Sa.Pos.first(z, Some{c}, Some{n}), Sa.First.x(z, order, ts, gs),
         Sa.inv.of(z, Some{c}, Some{n}, order, ts, gs, fi, gr, cn, first(z)(Some{c})(Sv.Spirv.turn(ts))(fi)(al)), Tuple{n, Tuple{{==}, K.le.refl(n)}})}
 
-def bounded(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +k: Word(16n), +fi: X.Fixed.fine(Of(q, m, i, rs, free, pages, k)), first: Sa.First.start.law(), laws: Laws(), +p: Nat, +tr: Se3.Session.Trace, +e: Sa.Traced(Of(q, m, i, rs, free, pages, k), p, tr)) -> Bounded(q, m, i, rs, free, pages, k):
-  +z = {Of(q, m, i, rs, free, pages, k) : X.Fixed}
+def bounded(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +fi: X.Fixed.fine(Of(q, m, i, rs, free, pages, k, lim)), first: Sa.First.start.law(), laws: Laws(), +p: Nat, +tr: Se3.Session.Trace, +e: Sa.Traced(Of(q, m, i, rs, free, pages, k, lim), p, tr)) -> Bounded(q, m, i, rs, free, pages, k, lim):
+  +z = {Of(q, m, i, rs, free, pages, k, lim) : X.Fixed}
   +c = {Sa.Alone.steps(X.Fixed.size(z), i, rs, p) : Nat}
-  bounded.of(q, m, i, rs, free, pages, k, fi, c, Tuple{p, Tuple{tr, Tuple{e, {==}}}}, first, laws, Sa.counted(z, c, Sa.rest.of(rs, z, p, tr, e, 0n, p, Nil{}, None{}, i, Tuple{{==}, Tuple{{==}, {==}}})))
+  bounded.of(q, m, i, rs, free, pages, k, lim, fi, c, Tuple{p, Tuple{tr, Tuple{e, {==}}}}, first, laws, Sa.counted(z, c, Sa.rest.of(rs, z, p, tr, e, 0n, p, Nil{}, None{}, i, Tuple{{==}, Tuple{{==}, {==}}})))
 
 # the trace of Flow, with the blocks that the lanes run
-def traced(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +k: Word(16n), +fi: X.Fixed.fine(Of(q, m, i, rs, free, pages, k)), +p: Nat, +tr: Se3.Session.Trace, +e: {Fs.Flow.run(p, q, i, rs) == Nu.Trace.end(tr) : Nt.End}) -> Sa.Traced(Of(q, m, i, rs, free, pages, k), p, tr):
+def traced(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +fi: X.Fixed.fine(Of(q, m, i, rs, free, pages, k, lim)), +p: Nat, +tr: Se3.Session.Trace, +e: {Fs.Flow.run(p, q, i, rs) == Nu.Trace.end(tr) : Nt.End}) -> Sa.Traced(Of(q, m, i, rs, free, pages, k, lim), p, tr):
   match fi:
     case Tuple{Tuple{+eb, _}, _}:
       %eb : {Fs.Flow.run.of(p, _, i, rs) == Nu.Trace.end(tr) : Nt.End}
@@ -160,7 +160,7 @@ def Size.groups(m: Sp.Size) -> Word(16n):
 
 # a driver of the size
 def ends.at(+q: Fs.Prog, +w: T.Bytes(), +m: X.Made, +dec: Decodes(w, m), +i: T.Bytes(), +rs: X.Bs(), +f: Nat, d: Sv.Spirv.Driver, +pages: Word(64n), +k: Word(16n), +e: {Sp.Size.of(d) == Sp.Size{pages, k} : Sp.Size},
-  g: @+order: List<&2, Nat> -> @+ts: X.Rounds() -> @+gs: X.Grows() -> X.Grants(False{}, gs) -> R.Good(R.Run{q, i, rs, False{}}, Sv.Spirv.go(f, Sa.First.x(Of(q, m, i, rs, False{}, pages, k), order, ts, gs), X.Fixed.host(Of(q, m, i, rs, False{}, pages, k))))) -> R.Good(R.Run{q, i, rs, False{}}, Sv.Spirv.run(f, w, i, rs, d)):
+  g: @+order: List<&2, Nat> -> @+ts: X.Rounds() -> @+gs: X.Grows() -> X.Grants(False{}, gs) -> R.Good(R.Run{q, i, rs, False{}}, Sv.Spirv.go(f, Sa.First.x(Of(q, m, i, rs, False{}, pages, k, Gc.Lim.none{}), order, ts, gs), X.Fixed.host(Of(q, m, i, rs, False{}, pages, k, Gc.Lim.none{}))))) -> R.Good(R.Run{q, i, rs, False{}}, Sv.Spirv.run(f, w, i, rs, d)):
   match d:
     case Sv.Spirv.Driver{+p1, +gs, False{}, +ts, +k1, +order}:
       refused(q, i, rs, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{p1, gs, False{}, ts, k1, order}), run.no(w, q, m, dec, f, i, rs, p1, k1, order, ts, gs))
@@ -169,8 +169,8 @@ def ends.at(+q: Fs.Prog, +w: T.Bytes(), +m: X.Made, +dec: Decodes(w, m), +i: T.B
       +ek = {Equal.cong(Sp.Size, Word(16n), x => Size.groups(x), Sp.Size{p1, k1}, Sp.Size{pages, k}, e) : {k1 == k : Word(16n)}}
       %Equal.sym(Word(64n), p1, pages, ep) : R.Good(R.Run{q, i, rs, False{}}, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{_, gs, True{}, ts, k1, order}))
       %Equal.sym(Word(16n), k1, k, ek) : R.Good(R.Run{q, i, rs, False{}}, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{pages, gs, True{}, ts, _, order}))
-      +z = {Of(q, m, i, rs, False{}, pages, k) : X.Fixed}
-      %Equal.sym(Oc.Outcome, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{pages, gs, True{}, ts, k, order}), Sv.Spirv.go(f, Sa.First.x(z, order, ts, gs), X.Fixed.host(z)), run.is(w, q, m, dec, f, i, rs, False{}, pages, k, order, ts, gs)) : R.Good(R.Run{q, i, rs, False{}}, _)
+      +z = {Of(q, m, i, rs, False{}, pages, k, Gc.Lim.none{}) : X.Fixed}
+      %Equal.sym(Oc.Outcome, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{pages, gs, True{}, ts, k, order}), Sv.Spirv.go(f, Sa.First.x(z, order, ts, gs), X.Fixed.host(z)), run.is(w, q, m, dec, f, i, rs, False{}, pages, k, Gc.Lim.none{}, order, ts, gs)) : R.Good(R.Run{q, i, rs, False{}}, _)
       g(order)(ts)(gs)(Unit{})
 
 def open.ok(ok: Bool, +gs: X.Grows(), +o: {Bool.and(ok, Sv.Spirv.grants(gs)) == True{} : Bool}) -> K.P2({ok == True{} : Bool}, {Sv.Spirv.grants(gs) == True{} : Bool}):
@@ -181,8 +181,8 @@ def open.ok(ok: Bool, +gs: X.Grows(), +o: {Bool.and(ok, Sv.Spirv.grants(gs)) == 
       K.ff(K.P2({False{} == True{} : Bool}, {Sv.Spirv.grants(gs) == True{} : Bool}), o)
 
 # an open driver of the size
-def fits.at(+q: Fs.Prog, +w: T.Bytes(), +m: X.Made, +dec: Decodes(w, m), +i: T.Bytes(), +rs: X.Bs(), +f: Nat, d: Sv.Spirv.Driver, +pages: Word(64n), +k: Word(16n), +e: {Sp.Size.of(d) == Sp.Size{pages, k} : Sp.Size}, +op: {Sv.Spirv.Driver.is_open(d) == True{} : Bool},
-  g: @+order: List<&2, Nat> -> @+ts: X.Rounds() -> @+gs: X.Grows() -> X.Grants(True{}, gs) -> R.Good(R.Run{q, i, rs, True{}}, Sv.Spirv.go(f, Sa.First.x(Of(q, m, i, rs, True{}, pages, k), order, ts, gs), X.Fixed.host(Of(q, m, i, rs, True{}, pages, k))))) -> R.Good(R.Run{q, i, rs, True{}}, Sv.Spirv.run(f, w, i, rs, d)):
+def fits.at(+q: Fs.Prog, +w: T.Bytes(), +m: X.Made, +dec: Decodes(w, m), +i: T.Bytes(), +rs: X.Bs(), +f: Nat, d: Sv.Spirv.Driver, +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +e: {Sp.Size.of(d) == Sp.Size{pages, k} : Sp.Size}, +op: {Sv.Spirv.Driver.is_open(d) == True{} : Bool},
+  g: @+order: List<&2, Nat> -> @+ts: X.Rounds() -> @+gs: X.Grows() -> X.Grants(True{}, gs) -> R.Good(R.Run{q, i, rs, True{}}, Sv.Spirv.go(f, Sa.First.x(Of(q, m, i, rs, True{}, pages, k, lim), order, ts, gs), X.Fixed.host(Of(q, m, i, rs, True{}, pages, k, lim))))) -> R.Good(R.Run{q, i, rs, True{}}, Sv.Spirv.run(f, w, i, rs, d)):
   match d:
     case Sv.Spirv.Driver{+p1, +gs, False{}, +ts, +k1, +order}:
       K.ff(R.Good(R.Run{q, i, rs, True{}}, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{p1, gs, False{}, ts, k1, order})), op)
@@ -191,50 +191,61 @@ def fits.at(+q: Fs.Prog, +w: T.Bytes(), +m: X.Made, +dec: Decodes(w, m), +i: T.B
       +ek = {Equal.cong(Sp.Size, Word(16n), x => Size.groups(x), Sp.Size{p1, k1}, Sp.Size{pages, k}, e) : {k1 == k : Word(16n)}}
       %Equal.sym(Word(64n), p1, pages, ep) : R.Good(R.Run{q, i, rs, True{}}, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{_, gs, True{}, ts, k1, order}))
       %Equal.sym(Word(16n), k1, k, ek) : R.Good(R.Run{q, i, rs, True{}}, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{pages, gs, True{}, ts, _, order}))
-      +z = {Of(q, m, i, rs, True{}, pages, k) : X.Fixed}
-      %Equal.sym(Oc.Outcome, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{pages, gs, True{}, ts, k, order}), Sv.Spirv.go(f, Sa.First.x(z, order, ts, gs), X.Fixed.host(z)), run.is(w, q, m, dec, f, i, rs, True{}, pages, k, order, ts, gs)) : R.Good(R.Run{q, i, rs, True{}}, _)
+      +z = {Of(q, m, i, rs, True{}, pages, k, lim) : X.Fixed}
+      %Equal.sym(Oc.Outcome, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{pages, gs, True{}, ts, k, order}), Sv.Spirv.go(f, Sa.First.x(z, order, ts, gs), X.Fixed.host(z)), run.is(w, q, m, dec, f, i, rs, True{}, pages, k, lim, order, ts, gs)) : R.Good(R.Run{q, i, rs, True{}}, _)
       g(order)(ts)(gs)(op)
 
-def ends.with(+q: Fs.Prog, +w: T.Bytes(), +m: X.Made, +dec: Decodes(w, m), +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +k: Word(16n), h: Bounded(q, m, i, rs, False{}, pages, k)) -> Sigma<Nat, f => @+d: Sv.Spirv.Driver -> {Sp.Size.of(d) == Sp.Size{pages, k} : Sp.Size} -> R.Good(R.Run{q, i, rs, False{}}, Sv.Spirv.run(f, w, i, rs, d))>:
+def ends.with(+q: Fs.Prog, +w: T.Bytes(), +m: X.Made, +dec: Decodes(w, m), +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +k: Word(16n), h: Bounded(q, m, i, rs, False{}, pages, k, Gc.Lim.none{})) -> Sigma<Nat, f => @+d: Sv.Spirv.Driver -> {Sp.Size.of(d) == Sp.Size{pages, k} : Sp.Size} -> R.Good(R.Run{q, i, rs, False{}}, Sv.Spirv.run(f, w, i, rs, d))>:
   match h:
     case Tuple{+f, g}:
       Tuple{f, +d => +e => ends.at(q, w, m, dec, i, rs, f, d, pages, k, e, g)}
 
-def fits.with(+q: Fs.Prog, +w: T.Bytes(), +m: X.Made, +dec: Decodes(w, m), +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +k: Word(16n), h: Bounded(q, m, i, rs, True{}, pages, k)) ->
+def fits.with(+q: Fs.Prog, +w: T.Bytes(), +m: X.Made, +dec: Decodes(w, m), +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, h: Bounded(q, m, i, rs, True{}, pages, k, lim)) ->
   Sigma<Nat, f => @+d: Sv.Spirv.Driver -> {Sp.Size.of(d) == Sp.Size{pages, k} : Sp.Size} -> {Sv.Spirv.Driver.is_open(d) == True{} : Bool} -> R.Good(R.Run{q, i, rs, True{}}, Sv.Spirv.run(f, w, i, rs, d))>:
   match h:
     case Tuple{+f, g}:
-      Tuple{f, +d => +e => +op => fits.at(q, w, m, dec, i, rs, f, d, pages, k, e, op, g)}
+      Tuple{f, +d => +e => +op => fits.at(q, w, m, dec, i, rs, f, d, pages, k, lim, e, op, g)}
 
 def ends.size(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +w: T.Bytes(), +m: X.Made, +mf: X.Made.fine(m, R.Prog(n, ds, hs)), +dec: Decodes(w, m), first: Sa.First.start.law(), laws: Laws(), +i: T.Bytes(), +rs: X.Bs(), +tr: Se3.Session.Trace, z: Sp.Size, h: Sigma<Nat, a => {Fs.Flow.run(a, R.Prog(n, ds, hs), i, rs) == Nu.Trace.end(tr) : Nt.End}>) -> Sigma<Nat, f => @+d: Sv.Spirv.Driver -> {Sp.Size.of(d) == z : Sp.Size} -> R.Good(R.Run{R.Prog(n, ds, hs), i, rs, False{}}, Sv.Spirv.run(f, w, i, rs, d))>:
   match z h:
     case Sp.Size{+pages, +k} Tuple{+p, +e}:
       +q = {R.Prog(n, ds, hs) : Fs.Prog}
-      +fi = {fine(n, ds, hs, ok, m, mf, i, rs, False{}, pages, k, Unit{}) : X.Fixed.fine(Of(q, m, i, rs, False{}, pages, k))}
-      ends.with(q, w, m, dec, i, rs, pages, k, bounded(q, m, i, rs, False{}, pages, k, fi, first, laws, p, tr, traced(q, m, i, rs, False{}, pages, k, fi, p, tr, e)))
+      +fi = {fine(n, ds, hs, ok, m, mf, i, rs, False{}, pages, k, Gc.Lim.none{}, Tuple{Unit{}, {==}}) : X.Fixed.fine(Of(q, m, i, rs, False{}, pages, k, Gc.Lim.none{}))}
+      ends.with(q, w, m, dec, i, rs, pages, k, bounded(q, m, i, rs, False{}, pages, k, Gc.Lim.none{}, fi, first, laws, p, tr, traced(q, m, i, rs, False{}, pages, k, Gc.Lim.none{}, fi, p, tr, e)))
 
 # LAW
 def ends(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +w: T.Bytes(), +m: X.Made, +mf: X.Made.fine(m, R.Prog(n, ds, hs)), +dec: Decodes(w, m), first: Sa.First.start.law(), laws: Laws()) -> R.Ends(w, R.Prog(n, ds, hs)):
   +i => +rs => +tr => +z => h => ends.size(n, ds, hs, ok, w, m, mf, dec, first, laws, i, rs, tr, z, h)
 
-def fits.size(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +w: T.Bytes(), +m: X.Made, +mf: X.Made.fine(m, R.Prog(n, ds, hs)), +dec: Decodes(w, m), +p: T.Bytes(), +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, first: Sa.First.start.law(), laws: Laws(), +i: T.Bytes(), +rs: X.Bs(), +ns: List<&2, Nat>, +tr: Se3.Session.Trace, z: Sp.Size,
+# LAW, codec: with the memory of the law there is a limit that the program stays in
+def Limit.law() -> Type:
+  @+n: Nat -> @+ds: List<&2, Bk.Def> -> @+hs: List<&2, Nt.Home> -> @+i: T.Bytes() -> @+rs: X.Bs() -> @+pages: Word(64n) -> Pr.Homes.are_ok(~Tune.limits(), n, ds, hs) -> X.Ample(ds, i, rs, pages) -> Hp.Ex(Gc.Lim, lim => X.Limited(True{}, lim, R.Prog(n, ds, hs), i, rs, pages))
+
+def fits.lim(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +w: T.Bytes(), +m: X.Made, +mf: X.Made.fine(m, R.Prog(n, ds, hs)), +dec: Decodes(w, m), first: Sa.First.start.law(), laws: Laws(), +i: T.Bytes(), +rs: X.Bs(), +tr: Se3.Session.Trace, +pages: Word(64n), +k: Word(16n), +am: X.Ample(ds, i, rs, pages), +b: Nat, +e: {Fs.Flow.run(b, R.Prog(n, ds, hs), i, rs) == Nu.Trace.end(tr) : Nt.End}, h: Hp.Ex(Gc.Lim, lim => X.Limited(True{}, lim, R.Prog(n, ds, hs), i, rs, pages))) ->
+  Sigma<Nat, f => @+d: Sv.Spirv.Driver -> {Sp.Size.of(d) == Sp.Size{pages, k} : Sp.Size} -> {Sv.Spirv.Driver.is_open(d) == True{} : Bool} -> R.Good(R.Run{R.Prog(n, ds, hs), i, rs, True{}}, Sv.Spirv.run(f, w, i, rs, d))>:
+  match h:
+    case Tuple{+lim, +lm}:
+      +q = {R.Prog(n, ds, hs) : Fs.Prog}
+      +fi = {fine(n, ds, hs, ok, m, mf, i, rs, True{}, pages, k, lim, Tuple{am, lm}) : X.Fixed.fine(Of(q, m, i, rs, True{}, pages, k, lim))}
+      fits.with(q, w, m, dec, i, rs, pages, k, lim, bounded(q, m, i, rs, True{}, pages, k, lim, fi, first, laws, b, tr, traced(q, m, i, rs, True{}, pages, k, lim, fi, b, tr, e)))
+
+def fits.size(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +w: T.Bytes(), +m: X.Made, +mf: X.Made.fine(m, R.Prog(n, ds, hs)), +dec: Decodes(w, m), +p: T.Bytes(), +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, first: Sa.First.start.law(), limit: Limit.law(), laws: Laws(), +i: T.Bytes(), +rs: X.Bs(), +ns: List<&2, Nat>, +tr: Se3.Session.Trace, z: Sp.Size,
   +gv: {Se3.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Se3.Session.Trace>}, +en: {Sp.Size.is_enough(p, i, rs, ns, z) == True{} : Bool}, h: Sigma<Nat, a => {Fs.Flow.run(a, R.Prog(n, ds, hs), i, rs) == Nu.Trace.end(tr) : Nt.End}>) ->
   Sigma<Nat, f => @+d: Sv.Spirv.Driver -> {Sp.Size.of(d) == z : Sp.Size} -> {Sv.Spirv.Driver.is_open(d) == True{} : Bool} -> R.Good(R.Run{R.Prog(n, ds, hs), i, rs, True{}}, Sv.Spirv.run(f, w, i, rs, d))>:
   match z en h:
     case Sp.Size{+pages, +k} +en1 Tuple{+b, +e}:
-      +q = {R.Prog(n, ds, hs) : Fs.Prog}
-      +fi = {fine(n, ds, hs, ok, m, mf, i, rs, True{}, pages, k, Tuple{p, Tuple{ns, Tuple{tr, Tuple{rd, Tuple{gv, en1}}}}}) : X.Fixed.fine(Of(q, m, i, rs, True{}, pages, k))}
-      fits.with(q, w, m, dec, i, rs, pages, k, bounded(q, m, i, rs, True{}, pages, k, fi, first, laws, b, tr, traced(q, m, i, rs, True{}, pages, k, fi, b, tr, e)))
+      +am = {Tuple{p, Tuple{ns, Tuple{tr, Tuple{rd, Tuple{gv, en1}}}}} : X.Ample(ds, i, rs, pages)}
+      fits.lim(n, ds, hs, ok, w, m, mf, dec, first, laws, i, rs, tr, pages, k, am, b, e, limit(n)(ds)(hs)(i)(rs)(pages)(ok)(am))
 
 # LAW
-def fits(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +w: T.Bytes(), +m: X.Made, +mf: X.Made.fine(m, R.Prog(n, ds, hs)), +dec: Decodes(w, m), +p: T.Bytes(), +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, first: Sa.First.start.law(), laws: Laws()) -> R.Fits(w, p, R.Prog(n, ds, hs)):
-  +i => +rs => +ns => +tr => +z => +gv => +en => h => fits.size(n, ds, hs, ok, w, m, mf, dec, p, rd, first, laws, i, rs, ns, tr, z, gv, en, h)
+def fits(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +w: T.Bytes(), +m: X.Made, +mf: X.Made.fine(m, R.Prog(n, ds, hs)), +dec: Decodes(w, m), +p: T.Bytes(), +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, first: Sa.First.start.law(), limit: Limit.law(), laws: Laws()) -> R.Fits(w, p, R.Prog(n, ds, hs)):
+  +i => +rs => +ns => +tr => +z => +gv => +en => h => fits.size(n, ds, hs, ok, w, m, mf, dec, p, rd, first, limit, laws, i, rs, ns, tr, z, gv, en, h)
 
 # LAW: the four laws of README 2.5. The premises that are laws come four times, as each of the four uses them
 def Tracks() -> Type:
   Sa.First.start.law() & Laws()
 
-def right(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +w: T.Bytes(), +m: X.Made, +mf: X.Made.fine(m, R.Prog(n, ds, hs)), +dec: Decodes(w, m), +p: T.Bytes(), +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, t1: Tracks(), t2: Tracks(), t3: Tracks(), t4: Tracks()) -> Sp.Right(w, p):
+def right(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +w: T.Bytes(), +m: X.Made, +mf: X.Made.fine(m, R.Prog(n, ds, hs)), +dec: Decodes(w, m), +p: T.Bytes(), +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, t1: Tracks(), t2: Tracks(), t3: Tracks(), t4: Tracks(), limit: Limit.law()) -> Sp.Right(w, p):
   match t1 t2 t3 t4:
     case Tuple{a1, l1} Tuple{a2, l2} Tuple{a3, l3} Tuple{a4, l4}:
-      R.right(w, p, n, ds, hs, ok, rd, safe(n, ds, hs, ok, w, m, mf, dec, a1, l1), safe(n, ds, hs, ok, w, m, mf, dec, a2, l2), ends(n, ds, hs, ok, w, m, mf, dec, a3, l3), fits(n, ds, hs, ok, w, m, mf, dec, p, rd, a4, l4))
+      R.right(w, p, n, ds, hs, ok, rd, safe(n, ds, hs, ok, w, m, mf, dec, a1, l1), safe(n, ds, hs, ok, w, m, mf, dec, a2, l2), ends(n, ds, hs, ok, w, m, mf, dec, a3, l3), fits(n, ds, hs, ok, w, m, mf, dec, p, rd, a4, limit, l4))
