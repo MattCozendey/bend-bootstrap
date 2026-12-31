@@ -9,8 +9,12 @@ TASKS, in this order. The statements are in steps.bend; you prove them and do no
 STATE
 DONE, as stated in steps.bend, for WASM and SPIR-V: Main.built.law and Work.built.law (built.bend), Safe.law (run_safe.bend).
 DONE besides: cut_entry.bend (on cut_holes.bend): an entry of the table of the cuts of a main gives Block.is_cut with all holes of its offer, for Held.fine. hook_free.bend: no code of the program of a book pushes the hook.
-VERDICT: the whole book of src/main.bend at b3ae200, 116104 of 116104 defs. It has built, run_safe and cut_entry, and not yet hook_free.
-hook_free.bend: 4543 of 4543 defs of the book of what it reaches. frames_over.bend of wip/simflow (df2f9cb9) with its four tests taken from hook_free.bend: 784 of 784 defs of the book of what it reaches.
+DONE too: cut_own.bend: Cuts.own, no cut has the function of the hook, for each program and with no premise. 912 of 912 defs of the book of what it reaches.
+VERDICT: the whole book of src/main.bend at 1d2e7d4b, 116234 of 116234 defs. It has built, run_safe, cut_entry and hook_free. Not in it: cut_own, and the new text of Never.
+frames_over.bend of wip/simflow (df2f9cb9) with its four tests taken from hook_free.bend: 784 of 784 defs of the book of what it reaches.
+NOW: Never.law (never.bend is owned by this track). Its text has the premise apart since 27a14871; handover/never-apart shows why. NO PROOF YET. Kinds.law is simrole's.
+  Base: kept.bend (kept.run, kept.never) and kept_frames.bend (frame.at) of wip/simrole, for right states of the plain code. Open: Goes (k_frames.bend, track kframes), and the side of Flow. simrole was asked for its work and its plan.
+Small books are enough from now on: src/main.bend is near the end of the memory of the front end.
 Names.small: no hole. The builder tests it (Names.are_few has Fns.are_small, names.bend).
 OPEN
 On the text before e1daa2d0 src/main.bend and tools/check.ts wrote no book ("an unknown name"). On the merged text src/main.bend does. The cause is not known: the old text, or the limit of memory of the front end.
