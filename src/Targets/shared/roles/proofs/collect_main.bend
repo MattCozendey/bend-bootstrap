@@ -51,39 +51,103 @@ def turn.at(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, ds: Fs(), i: Nat, +d: Nt.Fun
 def find(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs), +i: Nat, +d: Nt.Fun, +e: Nt.Fun, at: {Fu.Fun.at(Rt.Runtime.funs.of(Ss.Layout.role(y)), i) == Some{d} : Maybe<&2, Nt.Fun>}, t: {Turn(b, y, pays, d) == e : Nt.Fun}) -> {Nt.Fun.find(fs, D.Fun.name(e)) == Some{e} : Maybe<&2, Nt.Fun>}:
   Fu.find(Funs(b, y, pays), i, e, fs, linked, Equal.trans(Maybe<&2, Nt.Fun>, Fu.Fun.at(Funs(b, y, pays), i), Some{Turn(b, y, pays, d)}, Some{e}, turn.at(b, y, pays, Rt.Runtime.funs.of(Ss.Layout.role(y)), i, d, at), Equal.cong(Nt.Fun, Maybe<&2, Nt.Fun>, f => Some{f}, Turn(b, y, pays, d), e, t)))
 
-# LEMMA: the collector's own functions
-def core.in(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> Sp.Funs.in(Gc.Core.funs(Ss.Layout.role(y), z()), fs):
-  (find(b, y, pays, fs, linked, 8n, Rt.Fun.ensure(Ss.Layout.role(y)), Rt.Fun.ensure(Ss.Layout.role(y)), {==}, {==}),
-    (find(b, y, pays, fs, linked, 9n, Rt.Fun.copy(), Rt.Fun.copy(), {==}, {==}),
-    (find(b, y, pays, fs, linked, 10n, Rt.Fun.move(), Rt.Fun.move(), {==}, {==}),
-    (find(b, y, pays, fs, linked, 11n, Rt.Fun.scan(), Rt.Fun.scan(), {==}, {==}),
-    (find(b, y, pays, fs, linked, 12n, Rt.Fun.slide(), Rt.Fun.slide(), {==}, {==}),
-    (find(b, y, pays, fs, linked, 13n, Rt.Fun.reserve(Ss.Layout.role(y)), Rt.Fun.reserve(Ss.Layout.role(y)), {==}, {==}),
-    (find(b, y, pays, fs, linked, 14n, Rt.Fun.reserve.from(Ss.Layout.role(y)), Rt.Fun.reserve.from(Ss.Layout.role(y)), {==}, {==}),
-    (find(b, y, pays, fs, linked, 15n, Rt.Fun.gather(Ss.Layout.role(y)), Rt.Fun.gather(Ss.Layout.role(y)), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n16(), Rt.Fun.room(Ss.Layout.role(y)), Rt.Fun.room(Ss.Layout.role(y)), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n17(), Rt.Fun.major(Ss.Layout.role(y)), Rt.Fun.major(Ss.Layout.role(y)), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n103(), Rt.Fun.follow(), Rt.Fun.follow(), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n90(), Rt.Fun.array.high(), Rt.Fun.array.high(), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n92(), Rt.Fun.tidy(Ss.Layout.role(Ss.Layout.role(y)), z()), Rt.Fun.tidy(Ss.Layout.role(Ss.Layout.role(y)), z()), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n93(), Rt.Fun.tidy.sweep(Ss.Layout.role(Ss.Layout.role(y)), z()), Rt.Fun.tidy.sweep(Ss.Layout.role(Ss.Layout.role(y)), z()), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n94(), Rt.Fun.tidy.clear(), Rt.Fun.tidy.clear(), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n95(), Rt.Fun.tidy.scan(), Rt.Fun.tidy.scan(), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n96(), Rt.Fun.tidy.next(), Rt.Fun.tidy.next(), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n97(), Rt.Fun.tidy.live(), Rt.Fun.tidy.live(), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n98(), Rt.Fun.tidy.walk(Ss.Layout.role(Ss.Layout.role(y)), z()), Rt.Fun.tidy.walk(Ss.Layout.role(Ss.Layout.role(y)), z()), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n77(), Rt.Fun.array.copy(), Rt.Fun.array.copy(), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n76(), Rt.Fun.array.room(), Rt.Fun.array.room(), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n91(), Rt.Fun.array.find.gap(), Rt.Fun.array.find.gap(), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n78(), Rt.Fun.array.all(), Rt.Fun.array.all(), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n84(), Rt.Fun.array.find(), Rt.Fun.array.find(), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n74(), Rt.Fun.array.old(), Rt.Fun.array.old(), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n88(), Rt.Fun.array.move(), Rt.Fun.array.move(), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n87(), Rt.Fun.array.put(), Rt.Fun.array.put(), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n79(), Rt.Fun.array.seal(), Rt.Fun.array.seal(), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n99(), Rt.Fun.array.take(), Rt.Fun.array.take(), {==}, {==}),
-    (find(b, y, pays, fs, linked, Nu.n101(), Rt.Fun.tidy.heal(), Rt.Fun.tidy.heal(), {==}, {==}), Unit{}))))))))))))))))))))))))))))))
+# The collector's own functions
+# -----------------------------
 
+def core.ensure(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.ensure()}) == Some{Rt.Fun.ensure(Ss.Layout.role(y))} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, 8n, Rt.Fun.ensure(Ss.Layout.role(y)), Rt.Fun.ensure(Ss.Layout.role(y)), {==}, {==})
+
+def core.copy(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.copy()}) == Some{Rt.Fun.copy()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, 9n, Rt.Fun.copy(), Rt.Fun.copy(), {==}, {==})
+
+def core.move(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.move()}) == Some{Rt.Fun.move()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, 10n, Rt.Fun.move(), Rt.Fun.move(), {==}, {==})
+
+def core.scan(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.scan()}) == Some{Rt.Fun.scan()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, 11n, Rt.Fun.scan(), Rt.Fun.scan(), {==}, {==})
+
+def core.slide(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.slide()}) == Some{Rt.Fun.slide()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, 12n, Rt.Fun.slide(), Rt.Fun.slide(), {==}, {==})
+
+def core.reserve(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.reserve()}) == Some{Rt.Fun.reserve(Ss.Layout.role(y))} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, 13n, Rt.Fun.reserve(Ss.Layout.role(y)), Rt.Fun.reserve(Ss.Layout.role(y)), {==}, {==})
+
+def core.reserve.from(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.reserve.from()}) == Some{Rt.Fun.reserve.from(Ss.Layout.role(y))} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, 14n, Rt.Fun.reserve.from(Ss.Layout.role(y)), Rt.Fun.reserve.from(Ss.Layout.role(y)), {==}, {==})
+
+def core.gather(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.gather()}) == Some{Rt.Fun.gather(Ss.Layout.role(y))} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, 15n, Rt.Fun.gather(Ss.Layout.role(y)), Rt.Fun.gather(Ss.Layout.role(y)), {==}, {==})
+
+def core.room(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.room()}) == Some{Rt.Fun.room(Ss.Layout.role(y))} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n16(), Rt.Fun.room(Ss.Layout.role(y)), Rt.Fun.room(Ss.Layout.role(y)), {==}, {==})
+
+def core.major(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.major()}) == Some{Rt.Fun.major(Ss.Layout.role(y))} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n17(), Rt.Fun.major(Ss.Layout.role(y)), Rt.Fun.major(Ss.Layout.role(y)), {==}, {==})
+
+def core.follow(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.follow()}) == Some{Rt.Fun.follow()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n103(), Rt.Fun.follow(), Rt.Fun.follow(), {==}, {==})
+
+def core.array.high(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.high()}) == Some{Rt.Fun.array.high()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n90(), Rt.Fun.array.high(), Rt.Fun.array.high(), {==}, {==})
+
+def core.tidy(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy()}) == Some{Rt.Fun.tidy(Ss.Layout.role(y), z())} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n92(), Rt.Fun.tidy(Ss.Layout.role(y), z()), Rt.Fun.tidy(Ss.Layout.role(y), z()), {==}, {==})
+
+def core.tidy.sweep(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy.sweep()}) == Some{Rt.Fun.tidy.sweep(Ss.Layout.role(y), z())} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n93(), Rt.Fun.tidy.sweep(Ss.Layout.role(y), z()), Rt.Fun.tidy.sweep(Ss.Layout.role(y), z()), {==}, {==})
+
+def core.tidy.clear(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy.clear()}) == Some{Rt.Fun.tidy.clear()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n94(), Rt.Fun.tidy.clear(), Rt.Fun.tidy.clear(), {==}, {==})
+
+def core.tidy.scan(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy.scan()}) == Some{Rt.Fun.tidy.scan()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n95(), Rt.Fun.tidy.scan(), Rt.Fun.tidy.scan(), {==}, {==})
+
+def core.tidy.next(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy.next()}) == Some{Rt.Fun.tidy.next()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n96(), Rt.Fun.tidy.next(), Rt.Fun.tidy.next(), {==}, {==})
+
+def core.tidy.live(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy.live()}) == Some{Rt.Fun.tidy.live()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n97(), Rt.Fun.tidy.live(), Rt.Fun.tidy.live(), {==}, {==})
+
+def core.tidy.walk(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy.walk()}) == Some{Rt.Fun.tidy.walk(Ss.Layout.role(y), z())} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n98(), Rt.Fun.tidy.walk(Ss.Layout.role(y), z()), Rt.Fun.tidy.walk(Ss.Layout.role(y), z()), {==}, {==})
+
+def core.array.copy(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.copy()}) == Some{Rt.Fun.array.copy()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n77(), Rt.Fun.array.copy(), Rt.Fun.array.copy(), {==}, {==})
+
+def core.array.room(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.room()}) == Some{Rt.Fun.array.room()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n76(), Rt.Fun.array.room(), Rt.Fun.array.room(), {==}, {==})
+
+def core.array.find.gap(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.find.gap()}) == Some{Rt.Fun.array.find.gap()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n91(), Rt.Fun.array.find.gap(), Rt.Fun.array.find.gap(), {==}, {==})
+
+def core.array.all(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.all()}) == Some{Rt.Fun.array.all()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n78(), Rt.Fun.array.all(), Rt.Fun.array.all(), {==}, {==})
+
+def core.array.find(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.find()}) == Some{Rt.Fun.array.find()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n84(), Rt.Fun.array.find(), Rt.Fun.array.find(), {==}, {==})
+
+def core.array.old(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.old()}) == Some{Rt.Fun.array.old()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n74(), Rt.Fun.array.old(), Rt.Fun.array.old(), {==}, {==})
+
+def core.array.move(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.move()}) == Some{Rt.Fun.array.move()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n88(), Rt.Fun.array.move(), Rt.Fun.array.move(), {==}, {==})
+
+def core.array.put(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.put()}) == Some{Rt.Fun.array.put()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n87(), Rt.Fun.array.put(), Rt.Fun.array.put(), {==}, {==})
+
+def core.array.seal(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.seal()}) == Some{Rt.Fun.array.seal()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n79(), Rt.Fun.array.seal(), Rt.Fun.array.seal(), {==}, {==})
+
+def core.array.take(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.take()}) == Some{Rt.Fun.array.take()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n99(), Rt.Fun.array.take(), Rt.Fun.array.take(), {==}, {==})
+
+def core.tidy.heal(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy.heal()}) == Some{Rt.Fun.tidy.heal()} : Maybe<&2, Nt.Fun>}:
+  find(b, y, pays, fs, linked, Nu.n101(), Rt.Fun.tidy.heal(), Rt.Fun.tidy.heal(), {==}, {==})
+
+def core.in(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> Sp.Funs.in(Gc.Core.funs(Ss.Layout.role(y), z()), fs):
+  (core.ensure(b, y, pays, fs, linked), (core.copy(b, y, pays, fs, linked), (core.move(b, y, pays, fs, linked), (core.scan(b, y, pays, fs, linked), (core.slide(b, y, pays, fs, linked), (core.reserve(b, y, pays, fs, linked), (core.reserve.from(b, y, pays, fs, linked), (core.gather(b, y, pays, fs, linked), (core.room(b, y, pays, fs, linked), (core.major(b, y, pays, fs, linked), (core.follow(b, y, pays, fs, linked), (core.array.high(b, y, pays, fs, linked), (core.tidy(b, y, pays, fs, linked), (core.tidy.sweep(b, y, pays, fs, linked), (core.tidy.clear(b, y, pays, fs, linked), (core.tidy.scan(b, y, pays, fs, linked), (core.tidy.next(b, y, pays, fs, linked), (core.tidy.live(b, y, pays, fs, linked), (core.tidy.walk(b, y, pays, fs, linked), (core.array.copy(b, y, pays, fs, linked), (core.array.room(b, y, pays, fs, linked), (core.array.find.gap(b, y, pays, fs, linked), (core.array.all(b, y, pays, fs, linked), (core.array.find(b, y, pays, fs, linked), (core.array.old(b, y, pays, fs, linked), (core.array.move(b, y, pays, fs, linked), (core.array.put(b, y, pays, fs, linked), (core.array.seal(b, y, pays, fs, linked), (core.array.take(b, y, pays, fs, linked), (core.tidy.heal(b, y, pays, fs, linked), Unit{}))))))))))))))))))))))))))))))
+
+# LEMMA: the role has them
 def core(+b: Nat, +y: Rt.Layout, +pays: Py.Pays, +fs: Fs(), +linked: Sp.Funs.in(Funs(b, y, pays), fs)) -> Gc.Core(Ss.Layout.role(y), fs):
   (z(), (core.in(b, y, pays, fs, linked), (Fu.words.some(z(), {==}), Fu.words.fit(z(), {==}))))
 
