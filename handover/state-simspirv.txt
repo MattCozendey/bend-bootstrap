@@ -3,15 +3,18 @@ STATE OF 8c: PROVEN in its small books. The whole book: see the last line of thi
                    Rg.drive is Spirv.drive with the window that src/Targets/Pair/instances.bend chooses. role_try.bend only uses the template.
   THE PREMISE IS ON Paged, NOT ON Cell  src/Targets/shared/roles/proofs/paged.bend: Cell of state.bend, but each step gets new answers of the host to its requests for pages; the slot of Live names them. Why: a SPIR-V module asks
                    the host only when it has no spare pages, so which answer a step sees depends on the driver: no list of answers from the start on is right. Main line (19): prove the step for any oks in the state, which it says already.
-                   paged_cell.bend, goes.cell: right on Paged => right on Cell with any oks from the start (with Pg.look, the same text as Cell.look of the WASM track). So ONE proof on Paged serves WASM and SPIR-V.
+                   From Paged to Cell: Wasm/proofs/role_plain.bend of wip/simfacts. So ONE proof on Paged serves WASM and SPIR-V.
   READS            Paged.look, not Cell.read: Cell.read of 0 bytes is Some{[]} at any address, but the host has None past the end of the memory. Same as on wip/simwasm.
   ENDS             A trap in the low language is no_result on SPIR-V. A driver that refuses, or has too few pages, gives up in its first step (goes.short of goes_slot.bend).
-  FILES            Pair side: goes_map.bend (from wip/simwasm, not changed), goes_slot.bend, paged.bend, paged_cell.bend. SPIR-V: proofs/role_read, role_step, role_goes, role_right, role_try; Link/proofs/turn_out;
+  FILES            Pair side: goes_map.bend (from wip/simwasm, not changed), goes_slot.bend, paged.bend. SPIR-V: proofs/role_read, role_step, role_goes, role_right, role_try; Link/proofs/turn_out;
                    Model/proofs/open; Machine/proofs/host/past, slice, stand, loads.
   PROVEN FILES THAT CHANGED (no law changed; lemmas say more now)  Link/proofs: contracts, session, host_step, control, ins_step, ins, turn, boot, grow. Machine/proofs/host: model, turns, run, proof. A turn that ends says that it made no
                    request before; a turn that asks says where, and that the cells stay from there on. No review sweep was run on them.
-  FIRST CHECK      handover/tools/ask2.sh Targets/Spirv/proofs/role_try (45 s): 11122 found of 11122. ask2.sh paged_cell (2 s): 1409 of 1409.
-  WHOLE BOOK       not judged yet when this was written: the run with these files in src/main.bend was still going.
+  FROM THE MAIN LINE  src/Targets/Pair/proofs/roles_right.bend of wip/simfacts (20572cff): Work.law and Main.law of steps.bend => the roles of a pair, on role_right.right. My own copies of these steps are deleted.
+  LIMIT            gives = takes = Never, window local. Nothing is said of a helper with Into.
+  TO DELETE AT THE END  src/Targets/Spirv/proofs/role_try.bend and its import: it only uses the template right, which roles_right.bend of wip/simfacts then does.
+  SMALL BOOK       role_try 11138 of 11138 on the base 1d8a78d3 (handover/tools/ask2.sh).
+  WHOLE BOOK       not judged yet when this was written: the run was still going.
 
 Track simspirv: a role as a SPIR-V program is the role in the low language (Native). TASK:
   8c for SPIR-V: one step of the program (the drive of src/Targets/Pair/Model for SPIR-V, with windows) with the row bs is Cell.drive of state.bend, and the reads of memory are the same. The ordinary laws say this for a whole run: look at src/Targets/Spirv/proofs, Build and Machine.

@@ -4,6 +4,7 @@
 # LEMMA right: when the program of a source is a right role in the low language, with new answers of the host in each step (paged.bend), from its start on any memory
 # with enough pages (P3 or P4) and with one fuel for all drivers of a size (P5), its SPIR-V program is a right role (Role.is_right). With fewer
 # pages, or when the driver refuses the program, it gives up in its first step.
+# Both sides of a role exchange copies here (gives and takes are Reach.never, the window is local): only such links are shipped.
 
 import Base
 import ../../../Shared/order.bend as O
