@@ -86,7 +86,7 @@ def far.next(p: Sa.Place, p1: Sa.Place, +c: Sa.Now, +f: Fl.Val, e: {Em.Place.tur
 def left.of(+r: Sa.Role, +run: Ro.Run, +p: Sa.Place, +c: Sa.Now, +f: Fl.Val, +h: Ss.Here, +u: Ro.Talk, a: Em.Main.asked(r, run, p, f, h)(u)) -> St.Main.left(r, run, St.Runs.far(p, c, Nil{}), h)(u):
   (+p1, w) = a
   (e, rests) = w
-  (p1, (Sa.Rest.asked{f}, (Nil{}, (far.next(p, p1, c, f, e), (rests, Unit{})))))
+  (p1, (Sa.Rest.asked{f}, (Nil{}, (far.next(p, p1, c, f, e), (({==}, rests), Unit{})))))
 
 def ends.of(+names: B.Names, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +c: Sa.Now, +v: Fl.Val, +max: Nat, +n: Nat, +e: Nt.Res, +em: {Es.Role.max(r) == max : Nat}, g: Em.End.goes(r, run, t, p, v, n, e)) ->
   St.Main.ends(names, r, run, t, St.Runs.far(p, c, Nil{}), Es.End.steps(max, v), n, e):
