@@ -61,7 +61,7 @@ def Most(+g: Hp.Eng) -> Nat:
 # of the program fs, whatever its function major is; of the registers us of the lane; of the roots xs and the words a that are asked for
 def Known(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +major: Nt.Fun, +us: Words(), +ks: Spots(), +xs: Sp.Tree, +a: Nat) -> Data:
   Sp.And(Sp.Layout.fine(y), Sp.And(Sp.Funs.in(Lb.Lane.funs(y, Lm.Room.fun(y), major), fs), Sp.And(Sp.And(Cr.Few(lq, Sp.Tree.count(xs)), Sp.And(Lm.Asked(lq, a), Sp.Le(a, U32.to_nat(Sp.Ask.most())))),
-    Sp.And(R.Placed(us, q), Sp.And({Nt.Wds.get(us, 6n) == Some{Nt.Wd.num{0n}} : Maybe<&2, Nt.Wd>}, Sp.And(Lm.Alone(lq, y, q), Sp.And(Sh.Cells(ks), Sh.High(ks))))))))
+    Sp.And(R.Placed(us, q), Sp.And({Nt.Wds.get(us, 6n) == Some{Nt.Wd.num{0n}} : Maybe<&2, Nt.Wd>}, Sp.And(Sp.And(Lm.Alone(lq, y, q), {Nt.Wds.get(us, 12n) == Some{Nt.Wd.adr{Lm.Old(q)}} : Maybe<&2, Nt.Wd>}), Sp.And(Sh.Cells(ks), Sh.High(ks))))))))
 
 # of the engine g, whose memory ends at end; there are k steps for each word
 def Held(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +full: Nat, +g: Hp.Eng, +end: Nat) -> Data:
@@ -387,7 +387,7 @@ def held.later(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +full: Nat, +g
 def roomed(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +was: Lm.Was, +fs: List<&2, Nt.Fun>, +major: Nt.Fun, +us: Words(), +xs: Sp.Tree, +a: Nat, +known: Known(y, q, lq, fs, major, us, ks, xs, a), +r: Nat, +m: Words(), +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +cs: Spots(),
   +held: Held(k, y, q, lq, full, g, end), +seen: Seen(Lm.Old(q), fl, dn, ks, was, xs, r, m, b, top, cs), +te: Sp.Le(top, end), dense: Lm.Dense(dn, q, m, cs, ks, top, Sp.Tree.count(xs), r, xs), asks: Rm.Asks(y, lq, a, top, full, end)) ->
   Lm.Roomed(y, q, lq, fl, dn, ks, was, 2n+k, r, a, m, Ga.Rest.after(b, c, top, full, end, next), g, us, xs, fs):
-  (+fine, (+linked, ((_, (_, +ask)), (+placed, (_, (+al, _)))))) = known
+  (+fine, (+linked, ((_, (_, +ask)), (+placed, (_, ((+al, _), _)))))) = known
   (+pg, (+ok, (+enough, (+pf, (+sp, +bd))))) = held
   ((+ages, _), (+hx, (+wf, (+st, (_, +rn))))) = seen
   Lm.room.run(1n+k, y, fine, q, lq, fl, dn, ks, was, fs, found.room(y, fs, major, linked), r, a, ask, m, Ga.Rest.after(b, c, top, full, end, next), g, us, cs, xs,
@@ -400,7 +400,7 @@ def roomed(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: B
 # such a memory is enough for Rt.major too
 def there(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +was: Lm.Was, +fs: List<&2, Nt.Fun>, +major: Nt.Fun, +us: Words(), +xs: Sp.Tree, +a: Nat, +known: Known(y, q, lq, fs, major, us, ks, xs, a), +r: Nat, +m: Words(), +b: Nat, +top: Nat, +full: Nat, +cs: Spots(),
   +seen: Seen(Lm.Old(q), fl, dn, ks, was, xs, r, m, b, top, cs), +h: Hp.Eng, +end1: Nat, +held: Held(k, y, q, lq, full, h, end1), +le: Sp.Le(Late(y, Lm.Old(q), a, top), end1)) -> Sp.And(Mj.Later(y, lq, b, a, top, end1), Re.Roomy(y, lq, h, Mj.Major.arg(Sp.Tree.count(xs), top, b))):
-  (_, (_, ((+few, _), (_, (_, (+al, _)))))) = known
+  (_, (_, ((+few, _), (_, (_, ((+al, _), _)))))) = known
   ((+ages, _), _) = seen
   (+pg1, _) = held
   +old = Lm.Old(q)
@@ -412,7 +412,7 @@ def there(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bo
 def there.room(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +was: Lm.Was, +fs: List<&2, Nt.Fun>, +major: Nt.Fun, +us: Words(), +xs: Sp.Tree, +a: Nat, +known: Known(y, q, lq, fs, major, us, ks, xs, a), +r: Nat, +m: Words(), +v: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +next: Nt.Wd, +cs: Spots(),
   +seen: Seen(Lm.Old(q), fl, dn, ks, was, xs, r, m, b, top, cs), +wh: Whole(dn, Lm.Old(q), v, b, c), +h: Hp.Eng, +end1: Nat, +held: Held(k, y, q, lq, full, h, end1), +te: Sp.Le(top, end1), +le: Sp.Le(Late(y, Lm.Old(q), a, top), end1), +lt: Sp.Le(1n+top, c)) ->
   Lm.Roomed(y, q, lq, fl, dn, ks, was, 2n+k, r, a, m, Ga.Rest.after(b, c, top, full, end1, next), h, us, xs, fs):
-  (_, (_, (_, (_, (_, (+al, _)))))) = known
+  (_, (_, (_, (_, (_, ((+al, _), _)))))) = known
   ((+ages, _), _) = seen
   +ot = Wr.aged.le(cs, Lm.Old(q), top, b, ages)
   roomed(k, y, q, lq, fl, dn, ks, was, fs, major, us, xs, a, known, r, m, b, c, top, full, end1, next, h, cs, held, seen, te, whole.far(dn, q, v, b, c, m, cs, ks, top, Sp.Tree.count(xs), r, xs, wh, lt, ot), ready.asks(y, lq, a, top, full, end1, ready.of(y, q, lq, a, top, end1, al, le, ot)))
@@ -596,7 +596,7 @@ def check.less(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +d
   +seen: Seen(Lm.Old(q), fl, dn, ks, was, xs, r, m, b, top, cs), +te: Sp.Le(top, end), +used: Nat, +us0: Used(y, lq, used, r, Sp.Tree.count(xs), top, full, end), +exp: Late.exp(y, us, Lm.Old(q), a, top), +h: Hp.Eng, +end1: Nat, +held: Held(k, y, q, lq, full, h, end1), +gr: En.Grown(g, h), +up: Sp.Le(end, end1),
   +run: {Ensure(2n+k, q, fs, us, m, b, c, top, full, end, next, g, Late(y, Lm.Old(q), a, top)) == Nt.Res.ret{Nt.Wd.none{}, Now(q, us, m, b, c, top, full, end1, next, h)} : Nt.Res}, mj: Majors(k, y, q, lq, fl, dn, ks, was, fs, us, xs, a, r, c, full, next, g)) ->
   M.Ends(y, q, lq, fl, dn, ks, was, g, xs, a, us, Code.check(y), 2n+k, Ga.Ls(r, Sp.Tree.count(xs), a, v, b, c), Now(q, us, m, b, c, top, full, end, next, g), fs):
-  (_, (_, ((+few, _), (+placed, (_, (+al, _)))))) = known
+  (_, (_, ((+few, _), (+placed, (_, ((+al, _), _)))))) = known
   ((+ages, _), _) = seen
   (+rt, (+fu, +ft)) = us0
   (+pg1, (_, (_, (_, (_, +bd1))))) = held
@@ -735,7 +735,7 @@ def gather.of(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn
   +before: Before(k, y, q, lq, fl, dn, ks, xs, r, m, v, b, c, hp, full, end, g, new, old), mj: Majors(k, y, q, lq, fl, dn, ks, Lm.Was{m, r, Nat.add(Mk.Size(new), Mk.Size(old))}, fs, us, xs, a, r, c, full, next, g),
   s: Lc.Scanned(2n+k, Scan.env(y, q, hp, full, end, next, g), Lm.Start(q), hp, r, Nat.add(Sp.Tree.count(xs), r), Need(new, Sp.Tree.count(xs), r), new, old, ks, xs, m, us, fs)) ->
   Gathered(3n+k, y, q, lq, fl, dn, ks, fs, us, xs, a, r, v, m, Gather.regs(q, b, c, hp, Nat.add(Sp.Tree.count(xs), r), full, end, next), g):
-  (_, (+linked, (_, (+placed, (_, (+al, (_, +hk))))))) = known
+  (_, (+linked, (_, (+placed, (_, ((+al, _), (_, +hk))))))) = known
   (+held, ((+four, (+fn, (+fo, +ho))), (+ee, ((+rt, +wi), (+vf, (_, (+wf, (+wh, _)))))))) = before
   (+js, ((+cj, (+cl, +sj)), (+m2, (+top, (+ns, (+zs, (+run, ((+wl, (+hx2, (_, (+fit, (_, (+tens, (_, (_, +went)))))))), (+sm, _))))))))) = s
   +n = Sp.Tree.count(xs)

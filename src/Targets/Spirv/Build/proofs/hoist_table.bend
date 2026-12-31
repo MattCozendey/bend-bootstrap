@@ -12,6 +12,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/same.bend as Same
 import ../../../../Compiler/Drive/proofs/prog_find.bend as P
 import ../../../../Compiler/Drive/proofs/run_blocks.bend as Rb
+import ../../../../Compiler/Select/forks.bend as Fk
 import ../../../../Compiler/Select/impl.bend as Sl
 import ../../../../Compiler/Select/proofs/join_blocks.bend as Jb
 import ../../../../Compiler/Flow/impl.bend as Fl
@@ -53,6 +54,23 @@ def Is.fine(+n: Nat, +f: Nt.Fn, +as: List<&2, Fl.Atom>) -> Bool:
 def Is.last(+n: Nat, +a: Gb.Hoists(), +f: Nt.Fn, +g: Nt.Fn, +as: List<&2, Fl.Atom>) -> Bool:
   Bool.and(Nt.Nat.fits(Sl.Fn.num(f)), Bool.and(Gb.Atoms.are_early(as, n), Maybe.is_none(&2, Gb.Hoist, Gb.Hoists.get(a, g))))
 
+# the forks of the home
+def Forks() -> Data:
+  Bt.BitTree<Fk.Entry>
+
+# and the frame g is a fork
+def Is.now(+n: Nat, +a: Gb.Hoists(), +k: Forks(), +f: Nt.Fn, +g: Nt.Fn, +as: List<&2, Fl.Atom>) -> Bool:
+  Bool.and(Bool.and(Nt.Nat.fits(Sl.Fn.num(f)), Gb.Entry.is_some(Fk.Frames.at(k, g))), Bool.and(Gb.Atoms.are_early(as, n), Maybe.is_none(&2, Gb.Hoist, Gb.Hoists.get(a, g))))
+
+def and.skip(x: Bool, k: Bool, y: Bool, h: T(Bool.and(Bool.and(x, k), y))) -> T(Bool.and(x, y)):
+  match x k:
+    case True{} True{}:
+      h
+    case True{} False{}:
+      K.ff(T(y), h)
+    case False{} _:
+      h
+
 def Step.all(h: Hm(), +n: Nat, t: Gb.Hoists()) -> Gb.Hoists():
   match h:
     case Some{Gb.Hoist{+f, +g, +as}}:
@@ -60,10 +78,10 @@ def Step.all(h: Hm(), +n: Nat, t: Gb.Hoists()) -> Gb.Hoists():
     case None{}:
       t
 
-def Step.of(h: Hm(), +n: Nat, +a: Gb.Hoists(), t: Gb.Hoists()) -> Gb.Hoists():
+def Step.of(h: Hm(), +n: Nat, +a: Gb.Hoists(), +k: Forks(), t: Gb.Hoists()) -> Gb.Hoists():
   match h:
     case Some{Gb.Hoist{+f, +g, +as}}:
-      Gb.Hoists.add(Is.last(n, a, f, g, as), Sl.Fn.num(f), Gb.Hoist{f, g, as}, t)
+      Gb.Hoists.add(Is.now(n, a, k, f, g, as), Sl.Fn.num(f), Gb.Hoist{f, g, as}, t)
     case None{}:
       t
 
@@ -124,7 +142,7 @@ def all.con(b: Fl.Block, +rest: Bls(), +t: Gb.Hoists()) -> {Gb.Hoists.all(Con{b,
     case Fl.Block{+f, Fl.Way.frame{}, +n, Fl.Code.stuck{}}:
       {==}
 
-def of.con(b: Fl.Block, +rest: Bls(), +a: Gb.Hoists(), +t: Gb.Hoists()) -> {Gb.Hoists.of(Con{b, rest}, a, t) == Gb.Hoists.of(rest, a, Step.of(Start(b), Size(b), a, t)) : Gb.Hoists()}:
+def of.con(b: Fl.Block, +rest: Bls(), +a: Gb.Hoists(), +fk: Forks(), +t: Gb.Hoists()) -> {Gb.Hoists.of(Con{b, rest}, a, fk, t) == Gb.Hoists.of(rest, a, fk, Step.of(Start(b), Size(b), a, fk, t)) : Gb.Hoists()}:
   match b:
     case Fl.Block{+f, Fl.Way.frame{}, +n, Fl.Code.push{+g, +as, +d}}:
       {==}
@@ -421,28 +439,28 @@ def set.inv(z: Bool, +all: Bls(), +a: Gb.Hoists(), +t: Gb.Hoists(), +y: Gb.Hoist
       %K.some.inj(Gb.Hoist, y, x, Equal.trans(Hm(), Some{y}, Get(Bt.BitTree.set32(Gb.Hoist, t, j, y), k), Some{x}, (%Equal.sym(U32, k, j, U.u32.eq(k, j, q)) : {Some{y} == Get(Bt.BitTree.set32(Gb.Hoist, t, j, y), _) : Hm()}; Equal.sym(Hm(), Get(Bt.BitTree.set32(Gb.Hoist, t, j, y), j), Some{y}, Bp.get32.set(Gb.Hoist, j, y, t))), e)) : Entry(all, a, _)
       y1
 
-def add.inv(ok: Bool, +w: Nat, +all: Bls(), +a: Gb.Hoists(), +t: Gb.Hoists(), +f: Nt.Fn, +g: Nt.Fn, +as: List<&2, Fl.Atom>, +b: Fl.Block, +q: {Is.last(Size(b), a, f, g, as) == ok : Bool}, +e: {Fl.Block.find(all, f) == Some{b} : May()}, +s: {Start(b) == Some{Gb.Hoist{f, g, as}} : Hm()}, inv: Inv(all, a, t)) -> Inv(all, a, Gb.Hoists.add(ok, w, Gb.Hoist{f, g, as}, t)):
+def add.inv(ok: Bool, +w: Nat, +all: Bls(), +a: Gb.Hoists(), +t: Gb.Hoists(), +f: Nt.Fn, +g: Nt.Fn, +as: List<&2, Fl.Atom>, +b: Fl.Block, +fk: Forks(), +q: {Is.now(Size(b), a, fk, f, g, as) == ok : Bool}, +e: {Fl.Block.find(all, f) == Some{b} : May()}, +s: {Start(b) == Some{Gb.Hoist{f, g, as}} : Hm()}, inv: Inv(all, a, t)) -> Inv(all, a, Gb.Hoists.add(ok, w, Gb.Hoist{f, g, as}, t)):
   match ok:
     case False{}:
       inv
     case True{}:
-      k => x => +h => set.inv(U32.is_eq(k, U32.from_nat(w)), all, a, t, Gb.Hoist{f, g, as}, U32.from_nat(w), k, x, {==}, h, (b, (e, (s, q))), inv)
+      k => x => +h => set.inv(U32.is_eq(k, U32.from_nat(w)), all, a, t, Gb.Hoist{f, g, as}, U32.from_nat(w), k, x, {==}, h, (b, (e, (s, and.skip(Nt.Nat.fits(Sl.Fn.num(f)), Gb.Entry.is_some(Fk.Frames.at(fk, g)), Bool.and(Gb.Atoms.are_early(as, Size(b)), Maybe.is_none(&2, Gb.Hoist, Gb.Hoists.get(a, g))), q)))), inv)
 
-def step.inv(m: Hm(), +all: Bls(), +a: Gb.Hoists(), +t: Gb.Hoists(), +b: Fl.Block, +q: {Start(b) == m : Hm()}, +e: {Fl.Block.find(all, Jb.Name.of(b)) == Some{b} : May()}, inv: Inv(all, a, t)) -> Inv(all, a, Step.of(m, Size(b), a, t)):
+def step.inv(m: Hm(), +all: Bls(), +a: Gb.Hoists(), +fk: Forks(), +t: Gb.Hoists(), +b: Fl.Block, +q: {Start(b) == m : Hm()}, +e: {Fl.Block.find(all, Jb.Name.of(b)) == Some{b} : May()}, inv: Inv(all, a, t)) -> Inv(all, a, Step.of(m, Size(b), a, fk, t)):
   match m:
     case None{}:
       inv
     case Some{Gb.Hoist{+f, +g, +as}}:
-      add.inv(Is.last(Size(b), a, f, g, as), Sl.Fn.num(f), all, a, t, f, g, as, b, {==}, (%start.name(b, f, g, as, q) : {Fl.Block.find(all, _) == Some{b} : May()}; e), q, inv)
+      add.inv(Is.now(Size(b), a, fk, f, g, as), Sl.Fn.num(f), all, a, t, f, g, as, b, fk, {==}, (%start.name(b, f, g, as, q) : {Fl.Block.find(all, _) == Some{b} : May()}; e), q, inv)
 
-def of.inv(cs: Bls(), +all: Bls(), +a: Gb.Hoists(), +t: Gb.Hoists(), s: Sub(cs, all), inv: Inv(all, a, t)) -> Inv(all, a, Gb.Hoists.of(cs, a, t)):
+def of.inv(cs: Bls(), +all: Bls(), +a: Gb.Hoists(), +fk: Forks(), +t: Gb.Hoists(), s: Sub(cs, all), inv: Inv(all, a, t)) -> Inv(all, a, Gb.Hoists.of(cs, a, fk, t)):
   match cs:
     case Nil{}:
       inv
     case Con{+b, +rest}:
       (x, y) = s
-      %Equal.sym(Gb.Hoists(), Gb.Hoists.of(Con{b, rest}, a, t), Gb.Hoists.of(rest, a, Step.of(Start(b), Size(b), a, t)), of.con(b, rest, a, t)) : Inv(all, a, _)
-      of.inv(rest, all, a, Step.of(Start(b), Size(b), a, t), y, step.inv(Start(b), all, a, t, b, {==}, x, inv))
+      %Equal.sym(Gb.Hoists(), Gb.Hoists.of(Con{b, rest}, a, fk, t), Gb.Hoists.of(rest, a, fk, Step.of(Start(b), Size(b), a, fk, t)), of.con(b, rest, a, fk, t)) : Inv(all, a, _)
+      of.inv(rest, all, a, fk, Step.of(Start(b), Size(b), a, fk, t), y, step.inv(Start(b), all, a, fk, t, b, {==}, x, inv))
 
 def none.inv(+all: Bls(), +a: Gb.Hoists()) -> Inv(all, a, Bt.BitTree.none{}):
   k => x => e => K.none.some(Gb.Hoist, Entry(all, a, x), x, (%Bp.get32.none(Gb.Hoist, k) : {_ == Some{x} : Hm()}; e))
@@ -450,8 +468,15 @@ def none.inv(+all: Bls(), +a: Gb.Hoists()) -> Inv(all, a, Bt.BitTree.none{}):
 def All(+bs: Bls()) -> Gb.Hoists():
   Gb.Hoists.all(bs, Bt.BitTree.none{})
 
+def table.if(low: Bool, +bs: Bls(), +h: Nt.Home, +o: T(Fs.Blocks.are_of(bs, h, 0n))) -> Inv(bs, All(bs), Gb.Blocks.hoists.if(low, bs)):
+  match low:
+    case False{}:
+      none.inv(bs, All(bs))
+    case True{}:
+      of.inv(bs, bs, All(bs), Fk.Frames.index(bs, Bt.BitTree.none{}), Bt.BitTree.none{}, sub.refl(bs, h, 0n, o), none.inv(bs, All(bs)))
+
 def table.inv(+bs: Bls(), +h: Nt.Home, +o: T(Fs.Blocks.are_of(bs, h, 0n))) -> Inv(bs, All(bs), H.Home.hoists(bs)):
-  of.inv(bs, bs, All(bs), Bt.BitTree.none{}, sub.refl(bs, h, 0n, o), none.inv(bs, All(bs)))
+  table.if(Gb.Blocks.are_low(bs), bs, h, o)
 
 def Hoist.name(x: Gb.Hoist) -> Nt.Fn:
   match x:

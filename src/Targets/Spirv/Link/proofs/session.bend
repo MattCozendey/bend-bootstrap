@@ -23,6 +23,7 @@ import ../../Machine/proofs/fetch.bend as F
 import ../../Machine/proofs/writes.bend as W
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../Machine/proofs/host/model.bend as Md
+import ../../Machine/proofs/host/sure.bend as Sure
 import ../../Machine/proofs/host/law.bend as Lw
 import ../../Machine/proofs/host/proof.bend as Lwp
 import ../../Machine/proofs/host/over.bend as Ov
@@ -100,7 +101,7 @@ def lw.bound.mono(+limit: U32, +full: {limit == O.Page.never() : U32}, +k1: Nat,
       (%Equal.sym(U32, limit, O.Page.never(), full) : {U32.is_le(peak, _) == True{} : Bool}; Ord.never.le(peak)))))
 
 def steps.end(k: Nat, +o: Oc.Outcome, +most: U32) ->
-  {Md.Steps(k, Md.Cfg.end{o}, most) == Md.Cfg.end{o} : Md.Cfg}:
+  {Sure.Steps(k, Md.Cfg.end{o}, most) == Md.Cfg.end{o} : Md.Cfg}:
   match k:
     case 0n:
       {==}
@@ -108,7 +109,7 @@ def steps.end(k: Nat, +o: Oc.Outcome, +most: U32) ->
       steps.end(p, o, most)
 
 def steps.bad(k: Nat, +most: U32) ->
-  {Md.Steps(k, Md.Cfg.bad{}, most) == Md.Cfg.bad{} : Md.Cfg}:
+  {Sure.Steps(k, Md.Cfg.bad{}, most) == Md.Cfg.bad{} : Md.Cfg}:
   match k:
     case 0n:
       {==}
@@ -123,7 +124,7 @@ def cfg.is_on(c: Md.Cfg) -> Bool:
       False{}
 
 def steps.prefix.on.go(c1: Md.Cfg, +d: Nat, +most: U32, +vs: List<&2, U32>, +mb: Mm.Buffers, +b: Nat, +r: Md.Rest,
-  h: {Md.Steps(d, c1, most) == Md.Cfg.on{vs, mb, b, r} : Md.Cfg}) ->
+  h: {Sure.Steps(d, c1, most) == Md.Cfg.on{vs, mb, b, r} : Md.Cfg}) ->
   Sigma<&2, &2, List<&2, U32>, vs2 => Sigma<&2, &2, Mm.Buffers, mb2 => Sigma<&2, &2, Nat, b2 => Sigma<&2, &2, Md.Rest, r2 =>
     {c1 == Md.Cfg.on{vs2, mb2, b2, r2} : Md.Cfg}>>>>:
   match c1 h:
@@ -131,32 +132,32 @@ def steps.prefix.on.go(c1: Md.Cfg, +d: Nat, +most: U32, +vs: List<&2, U32>, +mb:
       (vs2, (mb2, (b2, (r2, {==}))))
     case Md.Cfg.end{+o} h0:
       +ebad : {Md.Cfg.end{o} == Md.Cfg.on{vs, mb, b, r} : Md.Cfg} =
-        Equal.trans(Md.Cfg, Md.Cfg.end{o}, Md.Steps(d, Md.Cfg.end{o}, most), Md.Cfg.on{vs, mb, b, r},
-          Equal.sym(Md.Cfg, Md.Steps(d, Md.Cfg.end{o}, most), Md.Cfg.end{o}, steps.end(d, o, most)), h0)
+        Equal.trans(Md.Cfg, Md.Cfg.end{o}, Sure.Steps(d, Md.Cfg.end{o}, most), Md.Cfg.on{vs, mb, b, r},
+          Equal.sym(Md.Cfg, Sure.Steps(d, Md.Cfg.end{o}, most), Md.Cfg.end{o}, steps.end(d, o, most)), h0)
       +ef : {False{} == True{} : Bool} = Equal.cong(Md.Cfg, Bool, x => cfg.is_on(x), Md.Cfg.end{o}, Md.Cfg.on{vs, mb, b, r}, ebad)
       K.ff(Sigma<&2, &2, List<&2, U32>, vs2 => Sigma<&2, &2, Mm.Buffers, mb2 => Sigma<&2, &2, Nat, b2 => Sigma<&2, &2, Md.Rest, r2 =>
         {Md.Cfg.end{o} == Md.Cfg.on{vs2, mb2, b2, r2} : Md.Cfg}>>>>, ef)
     case Md.Cfg.bad{} h0:
       +ebad : {Md.Cfg.bad{} == Md.Cfg.on{vs, mb, b, r} : Md.Cfg} =
-        Equal.trans(Md.Cfg, Md.Cfg.bad{}, Md.Steps(d, Md.Cfg.bad{}, most), Md.Cfg.on{vs, mb, b, r},
-          Equal.sym(Md.Cfg, Md.Steps(d, Md.Cfg.bad{}, most), Md.Cfg.bad{}, steps.bad(d, most)), h0)
+        Equal.trans(Md.Cfg, Md.Cfg.bad{}, Sure.Steps(d, Md.Cfg.bad{}, most), Md.Cfg.on{vs, mb, b, r},
+          Equal.sym(Md.Cfg, Sure.Steps(d, Md.Cfg.bad{}, most), Md.Cfg.bad{}, steps.bad(d, most)), h0)
       +ef : {False{} == True{} : Bool} = Equal.cong(Md.Cfg, Bool, x => cfg.is_on(x), Md.Cfg.bad{}, Md.Cfg.on{vs, mb, b, r}, ebad)
       K.ff(Sigma<&2, &2, List<&2, U32>, vs2 => Sigma<&2, &2, Mm.Buffers, mb2 => Sigma<&2, &2, Nat, b2 => Sigma<&2, &2, Md.Rest, r2 =>
         {Md.Cfg.bad{} == Md.Cfg.on{vs2, mb2, b2, r2} : Md.Cfg}>>>>, ef)
 
-# LAW: if Md.Steps(k, c, most) is still running (Md.Cfg.on) and j <= k, then Md.Steps(j, c, most) is also running
+# LAW: if Sure.Steps(k, c, most) is still running (Md.Cfg.on) and j <= k, then Sure.Steps(j, c, most) is also running
 def steps.prefix.on(+j: Nat, +k: Nat, +c: Md.Cfg, +most: U32,
   +vs: List<&2, U32>, +mb: Mm.Buffers, +b: Nat, +r: Md.Rest,
   hle: L.Le(j, k),
-  hon: {Md.Steps(k, c, most) == Md.Cfg.on{vs, mb, b, r} : Md.Cfg}) ->
+  hon: {Sure.Steps(k, c, most) == Md.Cfg.on{vs, mb, b, r} : Md.Cfg}) ->
   Sigma<&2, &2, List<&2, U32>, vs2 => Sigma<&2, &2, Mm.Buffers, mb2 => Sigma<&2, &2, Nat, b2 => Sigma<&2, &2, Md.Rest, r2 =>
-    {Md.Steps(j, c, most) == Md.Cfg.on{vs2, mb2, b2, r2} : Md.Cfg}>>>>:
+    {Sure.Steps(j, c, most) == Md.Cfg.on{vs2, mb2, b2, r2} : Md.Cfg}>>>>:
   +esum : {Nat.add(j, Nat.sub(k, j)) == k : Nat} = K.le.sub(j, k, hle)
-  +h1 : {Md.Steps(Nat.sub(k, j), Md.Steps(j, c, most), most) == Md.Cfg.on{vs, mb, b, r} : Md.Cfg} =
-    Equal.trans(Md.Cfg, Md.Steps(Nat.sub(k, j), Md.Steps(j, c, most), most), Md.Steps(Nat.add(j, Nat.sub(k, j)), c, most), Md.Cfg.on{vs, mb, b, r},
-      Equal.sym(Md.Cfg, Md.Steps(Nat.add(j, Nat.sub(k, j)), c, most), Md.Steps(Nat.sub(k, j), Md.Steps(j, c, most), most), Hs.steps.add(j, Nat.sub(k, j), c, most)),
-      (%Equal.sym(Nat, Nat.add(j, Nat.sub(k, j)), k, esum) : {Md.Steps(_, c, most) == Md.Cfg.on{vs, mb, b, r} : Md.Cfg}; hon))
-  steps.prefix.on.go(Md.Steps(j, c, most), Nat.sub(k, j), most, vs, mb, b, r, h1)
+  +h1 : {Sure.Steps(Nat.sub(k, j), Sure.Steps(j, c, most), most) == Md.Cfg.on{vs, mb, b, r} : Md.Cfg} =
+    Equal.trans(Md.Cfg, Sure.Steps(Nat.sub(k, j), Sure.Steps(j, c, most), most), Sure.Steps(Nat.add(j, Nat.sub(k, j)), c, most), Md.Cfg.on{vs, mb, b, r},
+      Equal.sym(Md.Cfg, Sure.Steps(Nat.add(j, Nat.sub(k, j)), c, most), Sure.Steps(Nat.sub(k, j), Sure.Steps(j, c, most), most), Hs.steps.add(j, Nat.sub(k, j), c, most)),
+      (%Equal.sym(Nat, Nat.add(j, Nat.sub(k, j)), k, esum) : {Sure.Steps(_, c, most) == Md.Cfg.on{vs, mb, b, r} : Md.Cfg}; hon))
+  steps.prefix.on.go(Sure.Steps(j, c, most), Nat.sub(k, j), most, vs, mb, b, r, h1)
 
 # Section 2: Ic.AllTrue(oks) equivalence for Native programs (used by open-driver law)
 # ---------------------------------------------------------------------------------
@@ -984,7 +985,7 @@ def CallRet(+bound: Nat, +nf: Nat, +n: Re.Nums, +top: Nat, +two: U32, +bank: Boo
             K.P2(OpenAllTrue(gs, oks),
               K.P2(Bl.Same3(m, m2),
                 K.P2(StateInv(n, top, two, ws2, gs_r2, pg2, U32.to_nat(most), Nt.Wds.snoc(vs_caller, w_out), Nil{}, bank, m2, most),
-                  Aw.At(Md.Steps(k, c, most), m2, U32.add(pc_call, 4),
+                  Aw.At(Sure.Steps(k, c, most), m2, U32.add(pc_call, 4),
                     U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, two, 4294967295, gs2, xs, qs)))))),
         @+tail: List<&2, Bool> ->
           {Nt.Ins.run(nf, body, vs_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), List.append(&2, Bool, oks, tail)}, fs) ==
@@ -1408,25 +1409,25 @@ def tb.le.turns(rs: Md.Bytes(), +fb: Nat) -> L.Le(TurnStepBound(fb), TurnsBound(
 # CPS unpackers for Turn/Session/Boot results (avoids destructuring computed expressions)
 def with.halt(-R: Type, +b: Nat, -c: Md.Cfg, -qs: Md.Bytes(), -out: Re.Bs(), -most: U32,
   h: Tu.TurnHalt.at(b, c, qs, out, most),
-  go: @+k: Nat -> L.Le(k, b) -> {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.halt{List.reverse(&2, Re.Bs(), qs), out}} : Md.Cfg} -> R) -> R:
+  go: @+k: Nat -> L.Le(k, b) -> {Sure.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.halt{List.reverse(&2, Re.Bs(), qs), out}} : Md.Cfg} -> R) -> R:
   (+k, (hk, (_, eh))) = h
   go(k)(hk)(eh)
 
 def with.oom(-R: Type, +b: Nat, -c: Md.Cfg, -qs: Md.Bytes(), -most: U32,
   h: Tu.TurnOom.at(b, c, qs, most),
-  go: @+k: Nat -> L.Le(k, b) -> {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg} -> R) -> R:
+  go: @+k: Nat -> L.Le(k, b) -> {Sure.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg} -> R) -> R:
   (+k, (hk, (_, eo))) = h
   go(k)(hk)(eo)
 
 def with.trap(-R: Type, +b: Nat, -c: Md.Cfg, -qs: Md.Bytes(), -most: U32,
   h: Tu.TurnTrap.at(b, c, qs, most),
-  go: @+k: Nat -> L.Le(k, b) -> {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg} -> R) -> R:
+  go: @+k: Nat -> L.Le(k, b) -> {Sure.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg} -> R) -> R:
   (+k, (hk, (_, en))) = h
   go(k)(hk)(en)
 
 def with.yield(-R: Type, +b: Nat, -c: Md.Cfg, -qs: Md.Bytes(), -most: U32,
   h: Tu.TurnYield.at(b, c, qs, most),
-  go: @+k: Nat -> L.Le(k, b) -> {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.yield{List.reverse(&2, Re.Bs(), qs)}} : Md.Cfg} -> R) -> R:
+  go: @+k: Nat -> L.Le(k, b) -> {Sure.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.yield{List.reverse(&2, Re.Bs(), qs)}} : Md.Cfg} -> R) -> R:
   (+k, (hk, ey)) = h
   go(k)(hk)(ey)
 
@@ -1435,7 +1436,7 @@ def with.ask(-R: Type, +b: Nat, +n: Re.Nums, +top: Nat, +two: U32, +at_turn: U32
   h: Tu.TurnAsk.at(b, n, top, two, at_turn, bank, s_out, q, c, m, acc, io, most),
   go: @+k: Nat -> @+m2: Mm.Buffers -> L.Le(k, b) -> @+s3: Bl.Same3(m, m2) -> @+sm: Tu.SameMem(m, m2) ->
     @+r5: Ov.Reads(m2, 0, 5, 0) -> @+hinv: Sp.Inv(n, top, two, s_out, Nil{}, Nil{}, Bool.not(bank), m2) -> Hs.Posed(c, k, m2, q, io, most) ->
-    Aw.At(Md.Steps(k, c, most), m2, U32.add(at_turn, 1),
+    Aw.At(Sure.Steps(k, c, most), m2, U32.add(at_turn, 1),
       U32.from_nat(Fr.Fp(0n, top, Bool.not(bank))), U32.from_nat(Fr.Alt(0n, top, Bool.not(bank))), 0, two, acc, Sp.grants(io), Sp.inputs(io), Con{q, Sp.replies(io)}) -> R) -> R:
   (+k, (+m2, (hk, (+s3, (+sm, (+r5, (+hinv, (hp, hat)))))))) = h
   go(k)(m2)(hk)(s3)(sm)(r5)(hinv)(hp)(hat)
@@ -1522,10 +1523,10 @@ def SessionOut(+bound: Nat, +nf: Nat, +prog: Nt.Program, +x: Re.Bs(), +rs: Md.By
           K.P2({Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}), nf, prog) == Nt.End.more{} : Nt.End},
             Sigma<&2, &2, Nat, k => Sigma<&2, &2, List<&2, U32>, vs_on => Sigma<&2, &2, Mm.Buffers, mb_on =>
               Sigma<&2, &2, Nat, b_on => Sigma<&2, &2, Md.Rest, r_on =>
-                K.P2(L.Le(nf, k), {Md.Steps(k, cfg, most) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg})>>>>>),
+                K.P2(L.Le(nf, k), {Sure.Steps(k, cfg, most) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg})>>>>>),
           Sigma<&2, &2, Nat, k =>
             K.P2(L.Le(k, bound),
-              {Md.Steps(k, cfg, most) == Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}), nf, prog)))} : Md.Cfg})>>>)>
+              {Sure.Steps(k, cfg, most) == Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}), nf, prog)))} : Md.Cfg})>>>)>
 
 def with.session(-R: Type, +bound: Nat, +nf: Nat, +prog: Nt.Program, +x: Re.Bs(), +rs: Md.Bytes(),
   +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat, -cfg: Md.Cfg, +gs: List<&2, Maybe<&2, Nat>>, +qs: Md.Bytes(), +most: U32,
@@ -1535,10 +1536,10 @@ def with.session(-R: Type, +bound: Nat, +nf: Nat, +prog: Nt.Program, +x: Re.Bs()
   on_more: @+oks: List<&2, Bool> -> OpenAllTrue(gs, oks) ->
     {Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}), nf, prog) == Nt.End.more{} : Nt.End} ->
     @+k: Nat -> @+vs_on: List<&2, U32> -> @+mb_on: Mm.Buffers -> @+b_on: Nat -> @+r_on: Md.Rest ->
-    L.Le(nf, k) -> {Md.Steps(k, cfg, most) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg} -> R,
+    L.Le(nf, k) -> {Sure.Steps(k, cfg, most) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg} -> R,
   on_done: @+oks: List<&2, Bool> -> OpenAllTrue(gs, oks) -> @+k: Nat ->
     L.Le(k, bound) ->
-    {Md.Steps(k, cfg, most) == Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}), nf, prog)))} : Md.Cfg} -> R) -> R:
+    {Sure.Steps(k, cfg, most) == Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}), nf, prog)))} : Md.Cfg} -> R) -> R:
   match h:
     case Tuple{+oks, Tuple{hoat, Inl{ew}}}:
       on_wrong(oks)(hoat)(ew)
@@ -1659,7 +1660,7 @@ def turn.after.run.read0(rd: Maybe<&2, Re.Bs()>, +bound: Nat, +nf: Nat, +c_src: 
   +ws_0: List<&2, Nt.Wd>, +gs_0_r: List<&2, Nt.Wd>, +pg_0: Nat,
   +htop5: Li.Le(5n, top), +hgs2: Li.Le(Nv.Wds.length(gs2), 8n), +hpg2: Li.Le(1n, pg2),
   +hk_pre: L.Le(k_pre, b_pre), +hb_le: L.Le(Nat.add(b_pre, 9n), bound),
-  +ecfg: {Md.Steps(k_pre, cfg0, most) == cfg2 : Md.Cfg},
+  +ecfg: {Sure.Steps(k_pre, cfg0, most) == cfg2 : Md.Cfg},
   +hoat: OpenAllTrue(gs_0, oks_pre),
   +eturn: {Nt.Program.turn(nf, Rp.Source.program(~Tune.layout(), c_src), x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}) == Nt.Turn.read(rd, bs => Nt.Turn.halt{bs}) : Nt.Turn},
   erd: {Nt.Mem.read(ws2, pg2, Nt.Mem.get(ws2, 0n)) == rd : Maybe<&2, Re.Bs()>},
@@ -1700,11 +1701,11 @@ def turn.after.run.read0(rd: Maybe<&2, Re.Bs()>, +bound: Nat, +nf: Nat, +c_src: 
                 K.app.nil(Re.Bs(), List.reverse(&2, Re.Bs(), qs))))
           (oks_pre, (hoat, Inr{Inr{(Nat.add(k_pre, k_h),
             (K.le.trans(Nat.add(k_pre, k_h), Nat.add(b_pre, 9n), bound, le.add(k_pre, b_pre, k_h, 9n, hk_pre, hk_h), hb_le),
-             Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_h), cfg0, most), Md.Steps(k_h, cfg2, most),
+             Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k_pre, k_h), cfg0, most), Sure.Steps(k_h, cfg2, most),
                Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog)))},
-               Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_h), cfg0, most), Md.Steps(k_h, Md.Steps(k_pre, cfg0, most), most), Md.Steps(k_h, cfg2, most),
-                 Hs.steps.add(k_pre, k_h, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_h, c, most), Md.Steps(k_pre, cfg0, most), cfg2, ecfg)),
-               Equal.trans(Md.Cfg, Md.Steps(k_h, cfg2, most), Md.Cfg.end{Oc.Outcome.halt{List.reverse(&2, Re.Bs(), qs), out}},
+               Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k_pre, k_h), cfg0, most), Sure.Steps(k_h, Sure.Steps(k_pre, cfg0, most), most), Sure.Steps(k_h, cfg2, most),
+                 Hs.steps.add(k_pre, k_h, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Sure.Steps(k_h, c, most), Sure.Steps(k_pre, cfg0, most), cfg2, ecfg)),
+               Equal.trans(Md.Cfg, Sure.Steps(k_h, cfg2, most), Md.Cfg.end{Oc.Outcome.halt{List.reverse(&2, Re.Bs(), qs), out}},
                  Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog)))},
                  eh,
                  Equal.cong(Nt.End, Md.Cfg, e => Md.Cfg.end{Ls.End.outcome(e)},
@@ -1722,7 +1723,7 @@ def turn.after.run.read3.merge(+fb: Nat, +nf: Nat, +c_src: Rp.Source,
   +k03: Nat, +oks_pre: List<&2, Bool>,
   +ws_0: List<&2, Nt.Wd>, +gs_0_r: List<&2, Nt.Wd>, +pg_0: Nat,
   +hk03: L.Le(k03, TurnStepBound(fb)),
-  +ec03: {Md.Steps(k03, cfg0, most) == cfg3 : Md.Cfg},
+  +ec03: {Sure.Steps(k03, cfg0, most) == cfg3 : Md.Cfg},
   +hgk02: Gr.GrantsKept(gs_0, gs_2), +hoat: OpenAllTrue(gs_0, oks_pre),
   et0: @+tail: List<&2, Bool> ->
     {Nt.Program.turn(nf, Rp.Source.program(~Tune.layout(), c_src), x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), List.append(&2, Bool, oks_pre, tail)}) ==
@@ -1760,9 +1761,9 @@ def turn.after.run.read3.merge(+fb: Nat, +nf: Nat, +c_src: Rp.Source,
           Equal.cong(Nt.End, Nt.End, e => Nt.End.after(q_out, e),
             Nt.Program.turns(rest, Nt.Program.turn(nf, prog, r, Nt.State{ws2, gs2, pg2, U32.to_nat(most), oks_r}), nf, prog), Nt.End.more{}, em)),
         (Nat.add(k03, k_r), (vs_on, (mb_on, (b_on, (r_on, (le.add.l(nf, k03, k_r, hge_r),
-          Equal.trans(Md.Cfg, Md.Steps(Nat.add(k03, k_r), cfg0, most), Md.Steps(k_r, cfg3, most), Md.Cfg.on{vs_on, mb_on, b_on, r_on},
-            Equal.trans(Md.Cfg, Md.Steps(Nat.add(k03, k_r), cfg0, most), Md.Steps(k_r, Md.Steps(k03, cfg0, most), most), Md.Steps(k_r, cfg3, most),
-              Hs.steps.add(k03, k_r, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_r, c, most), Md.Steps(k03, cfg0, most), cfg3, ec03)),
+          Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k03, k_r), cfg0, most), Sure.Steps(k_r, cfg3, most), Md.Cfg.on{vs_on, mb_on, b_on, r_on},
+            Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k03, k_r), cfg0, most), Sure.Steps(k_r, Sure.Steps(k03, cfg0, most), most), Sure.Steps(k_r, cfg3, most),
+              Hs.steps.add(k03, k_r, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Sure.Steps(k_r, c, most), Sure.Steps(k03, cfg0, most), cfg3, ec03)),
             eon))))))))}}))
     case Tuple{+oks_r, Tuple{hoat_r, Inr{Inr{Tuple{+k_r, Tuple{hk_r, edone}}}}}}:
       +prog = Rp.Source.program(~Tune.layout(), c_src)
@@ -1785,11 +1786,11 @@ def turn.after.run.read3.merge(+fb: Nat, +nf: Nat, +c_src: Rp.Source,
           end.prepend.after(q_out, qs, Nt.Program.turns(rest, Nt.Program.turn(nf, prog, r, Nt.State{ws2, gs2, pg2, U32.to_nat(most), oks_r}), nf, prog)))
       (oks_all, (hoat_all, Inr{Inr{(Nat.add(k03, k_r),
         (le.add(k03, tb, k_r, TurnsBound(rest, fb), hk03, hk_r),
-         Equal.trans(Md.Cfg, Md.Steps(Nat.add(k03, k_r), cfg0, most), Md.Steps(k_r, cfg3, most),
+         Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k03, k_r), cfg0, most), Sure.Steps(k_r, cfg3, most),
            Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(Con{r, rest}, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_all}), nf, prog)))},
-           Equal.trans(Md.Cfg, Md.Steps(Nat.add(k03, k_r), cfg0, most), Md.Steps(k_r, Md.Steps(k03, cfg0, most), most), Md.Steps(k_r, cfg3, most),
-             Hs.steps.add(k03, k_r, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_r, c, most), Md.Steps(k03, cfg0, most), cfg3, ec03)),
-           Equal.trans(Md.Cfg, Md.Steps(k_r, cfg3, most),
+           Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k03, k_r), cfg0, most), Sure.Steps(k_r, Sure.Steps(k03, cfg0, most), most), Sure.Steps(k_r, cfg3, most),
+             Hs.steps.add(k03, k_r, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Sure.Steps(k_r, c, most), Sure.Steps(k03, cfg0, most), cfg3, ec03)),
+           Equal.trans(Md.Cfg, Sure.Steps(k_r, cfg3, most),
              Md.Cfg.end{Ls.End.outcome(End.prepend(Con{q_out, qs}, Nt.Program.turns(rest, Nt.Program.turn(nf, prog, r, Nt.State{ws2, gs2, pg2, U32.to_nat(most), oks_r}), nf, prog)))},
              Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(Con{r, rest}, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_all}), nf, prog)))},
              edone,
@@ -1834,7 +1835,7 @@ def turn.after.run.read3.cont(rs: Md.Bytes(), +fb: Nat,
   +k03: Nat, +oks_pre: List<&2, Bool>,
   +ws_0: List<&2, Nt.Wd>, +gs_0_r: List<&2, Nt.Wd>, +pg_0: Nat,
   +hk03: L.Le(k03, TurnStepBound(fb)),
-  +ec03: {Md.Steps(k03, cfg0, most) == cfg3 : Md.Cfg},
+  +ec03: {Sure.Steps(k03, cfg0, most) == cfg3 : Md.Cfg},
   +hgk02: Gr.GrantsKept(gs_0, gs_2), +hoat: OpenAllTrue(gs_0, oks_pre),
   +henv3: ProgEnv(c_src, ds, top, ps, ls, m3),
   hbl_turn3: Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls, Nil{}}, m3, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)),
@@ -1879,11 +1880,11 @@ def turn.after.run.read3.cont(rs: Md.Bytes(), +fb: Nat,
                   rev.con.app(q_out, qs, Nil{}), K.app.nil(Re.Bs(), List.reverse(&2, Re.Bs(), Con{q_out, qs})))))
           (oks_pre, (hoat, Inr{Inr{(Nat.add(k03, k_y),
             (le.add(k03, tb, k_y, 3n, hk03, hk_y),
-             Equal.trans(Md.Cfg, Md.Steps(Nat.add(k03, k_y), cfg0, most), Md.Steps(k_y, cfg3, most),
+             Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k03, k_y), cfg0, most), Sure.Steps(k_y, cfg3, most),
                Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(Nil{}, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog)))},
-               Equal.trans(Md.Cfg, Md.Steps(Nat.add(k03, k_y), cfg0, most), Md.Steps(k_y, Md.Steps(k03, cfg0, most), most), Md.Steps(k_y, cfg3, most),
-                 Hs.steps.add(k03, k_y, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_y, c, most), Md.Steps(k03, cfg0, most), cfg3, ec03)),
-               Equal.trans(Md.Cfg, Md.Steps(k_y, cfg3, most), Md.Cfg.end{Oc.Outcome.yield{List.reverse(&2, Re.Bs(), Con{q_out, qs})}},
+               Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k03, k_y), cfg0, most), Sure.Steps(k_y, Sure.Steps(k03, cfg0, most), most), Sure.Steps(k_y, cfg3, most),
+                 Hs.steps.add(k03, k_y, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Sure.Steps(k_y, c, most), Sure.Steps(k03, cfg0, most), cfg3, ec03)),
+               Equal.trans(Md.Cfg, Sure.Steps(k_y, cfg3, most), Md.Cfg.end{Oc.Outcome.yield{List.reverse(&2, Re.Bs(), Con{q_out, qs})}},
                  Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(Nil{}, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog)))},
                  ey,
                  Equal.cong(Nt.End, Md.Cfg, e => Md.Cfg.end{Ls.End.outcome(e)},
@@ -1909,7 +1910,7 @@ def turn.after.run.read3(rd: Maybe<&2, Re.Bs()>, +fb: Nat,
   +hpl_turn: Re.Place.at(Re.Nums{ps, ls, Nil{}}, Lk.Fn.turn(), at_turn),
   hbl_turn: Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls, Nil{}}, m2, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)),
   +hk_pre: L.Le(k_pre, b_pre), +hbp_le: L.Le(Nat.add(b_pre, 15n), TurnStepBound(fb)),
-  +ecfg: {Md.Steps(k_pre, cfg0, most) == cfg2 : Md.Cfg},
+  +ecfg: {Sure.Steps(k_pre, cfg0, most) == cfg2 : Md.Cfg},
   +hgk02: Gr.GrantsKept(gs_0, gs_2), +hoat: OpenAllTrue(gs_0, oks_pre),
   +fz2: Ce.FlatZero(m2, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(ws2, Nt.Flat.at())))),
   +sb1_2: Gr.SizeBound(m2, 1, most), +sb2_2: Gr.SizeBound(m2, 2, most),
@@ -1946,13 +1947,13 @@ def turn.after.run.read3(rd: Maybe<&2, Re.Bs()>, +fb: Nat,
         +k_a => +m3 => hk_a => +s3_a => +sm_a => +r5_3 => +hinv3 => _ => hat3 =>
           +k03 = Nat.add(k_pre, k_a)
           +hk03 : L.Le(k03, tb) = K.le.trans(k03, Nat.add(b_pre, 15n), tb, le.add(k_pre, b_pre, k_a, 15n, hk_pre, hk_a), hbp_le)
-          +ec03 : {Md.Steps(k03, cfg0, most) == Md.Steps(k_a, cfg2, most) : Md.Cfg} =
-            Equal.trans(Md.Cfg, Md.Steps(k03, cfg0, most), Md.Steps(k_a, Md.Steps(k_pre, cfg0, most), most), Md.Steps(k_a, cfg2, most),
-              Hs.steps.add(k_pre, k_a, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_a, c, most), Md.Steps(k_pre, cfg0, most), cfg2, ecfg))
+          +ec03 : {Sure.Steps(k03, cfg0, most) == Sure.Steps(k_a, cfg2, most) : Md.Cfg} =
+            Equal.trans(Md.Cfg, Sure.Steps(k03, cfg0, most), Sure.Steps(k_a, Sure.Steps(k_pre, cfg0, most), most), Sure.Steps(k_a, cfg2, most),
+              Hs.steps.add(k_pre, k_a, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Sure.Steps(k_a, c, most), Sure.Steps(k_pre, cfg0, most), cfg2, ecfg))
           hbl_turn3 = Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls, Nil{}}, m2, m3, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), s3_a, hbl_turn)
           +hsi3 = state_inv.same_mem(n, top, two, ws2, gs2, pg2, U32.to_nat(most), Nil{}, Nil{}, Bool.not(bank), m2, m3, most, sm_a, fz2, sb1_2, sb2_2, hpg2, hgs2, hinv3, r5_3)
           turn.after.run.read3.cont(rs, fb, nf, c_src, ds, top, ps, ls, at_turn, ws2, gs2, pg2, bank, x, q_out,
-            cfg0, Md.Steps(k_a, cfg2, most), m3, gs_0, gs_2, qs, most, k03, oks_pre, ws_0, gs_0_r, pg_0,
+            cfg0, Sure.Steps(k_a, cfg2, most), m3, gs_0, gs_2, qs, most, k03, oks_pre, ws_0, gs_0_r, pg_0,
             hk03, ec03, hgk02, hoat, prog_env.same3(c_src, ds, top, ps, ls, Nil{}, m2, m3, s3_a, henv2), hbl_turn3, hsi3, r5_3, hinv3, et0, hat3, next_turn))
 
 def turn.after.run.wrong(+fb: Nat, +nf: Nat, +c_src: Rp.Source, +x: Re.Bs(), +rs: Md.Bytes(),
@@ -1983,7 +1984,7 @@ def turn.after.run.code(status: Nat, +fb: Nat,
   +hpl_turn: Re.Place.at(Re.Nums{ps, ls, Nil{}}, Lk.Fn.turn(), at_turn),
   hbl_turn: Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls, Nil{}}, m2, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)),
   +hk_pre: L.Le(k_pre, b_pre), +hbp_le: L.Le(Nat.add(b_pre, 15n), TurnStepBound(fb)),
-  +ecfg: {Md.Steps(k_pre, cfg0, most) == cfg2 : Md.Cfg},
+  +ecfg: {Sure.Steps(k_pre, cfg0, most) == cfg2 : Md.Cfg},
   +hgk02: Gr.GrantsKept(gs_0, gs_2), +hoat: OpenAllTrue(gs_0, oks_pre),
   +fz2: Ce.FlatZero(m2, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(ws2, Nt.Flat.at())))),
   +sb1_2: Gr.SizeBound(m2, 1, most), +sb2_2: Gr.SizeBound(m2, 2, most),
@@ -2035,11 +2036,11 @@ def turn.after.run.code(status: Nat, +fb: Nat,
               K.le.trans(Nat.add(b_pre, 11n), Nat.add(b_pre, 15n), tb, le.add(b_pre, b_pre, 11n, 15n, K.le.refl(b_pre), {==}), hbp_le), htb_le)
           (oks_pre, (hoat, Inr{Inr{(Nat.add(k_pre, k_o),
             (K.le.trans(Nat.add(k_pre, k_o), Nat.add(b_pre, 11n), TurnsBound(rs, fb), le.add(k_pre, b_pre, k_o, 11n, hk_pre, hk_o), hb11),
-             Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_o), cfg0, most), Md.Steps(k_o, cfg2, most),
+             Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k_pre, k_o), cfg0, most), Sure.Steps(k_o, cfg2, most),
                Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog)))},
-               Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_o), cfg0, most), Md.Steps(k_o, Md.Steps(k_pre, cfg0, most), most), Md.Steps(k_o, cfg2, most),
-                 Hs.steps.add(k_pre, k_o, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_o, c, most), Md.Steps(k_pre, cfg0, most), cfg2, ecfg)),
-               Equal.trans(Md.Cfg, Md.Steps(k_o, cfg2, most), Md.Cfg.end{Oc.Outcome.out_of_memory{}},
+               Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k_pre, k_o), cfg0, most), Sure.Steps(k_o, Sure.Steps(k_pre, cfg0, most), most), Sure.Steps(k_o, cfg2, most),
+                 Hs.steps.add(k_pre, k_o, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Sure.Steps(k_o, c, most), Sure.Steps(k_pre, cfg0, most), cfg2, ecfg)),
+               Equal.trans(Md.Cfg, Sure.Steps(k_o, cfg2, most), Md.Cfg.end{Oc.Outcome.out_of_memory{}},
                  Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog)))},
                  eo,
                  Equal.cong(Nt.End, Md.Cfg, e => Md.Cfg.end{Ls.End.outcome(End.prepend(qs, e))}, Nt.End.memory{},
@@ -2072,11 +2073,11 @@ def turn.after.run.code(status: Nat, +fb: Nat,
               K.le.trans(Nat.add(b_pre, 13n), Nat.add(b_pre, 15n), tb, le.add(b_pre, b_pre, 13n, 15n, K.le.refl(b_pre), {==}), hbp_le), htb_le)
           (oks_pre, (hoat, Inr{Inr{(Nat.add(k_pre, k_n),
             (K.le.trans(Nat.add(k_pre, k_n), Nat.add(b_pre, 13n), TurnsBound(rs, fb), le.add(k_pre, b_pre, k_n, 13n, hk_pre, hk_n), hb13),
-             Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_n), cfg0, most), Md.Steps(k_n, cfg2, most),
+             Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k_pre, k_n), cfg0, most), Sure.Steps(k_n, cfg2, most),
                Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog)))},
-               Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_n), cfg0, most), Md.Steps(k_n, Md.Steps(k_pre, cfg0, most), most), Md.Steps(k_n, cfg2, most),
-                 Hs.steps.add(k_pre, k_n, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_n, c, most), Md.Steps(k_pre, cfg0, most), cfg2, ecfg)),
-               Equal.trans(Md.Cfg, Md.Steps(k_n, cfg2, most), Md.Cfg.end{Oc.Outcome.no_result{}},
+               Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k_pre, k_n), cfg0, most), Sure.Steps(k_n, Sure.Steps(k_pre, cfg0, most), most), Sure.Steps(k_n, cfg2, most),
+                 Hs.steps.add(k_pre, k_n, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Sure.Steps(k_n, c, most), Sure.Steps(k_pre, cfg0, most), cfg2, ecfg)),
+               Equal.trans(Md.Cfg, Sure.Steps(k_n, cfg2, most), Md.Cfg.end{Oc.Outcome.no_result{}},
                  Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), nf, prog)))},
                  en,
                  Equal.cong(Nt.End, Md.Cfg, e => Md.Cfg.end{Ls.End.outcome(End.prepend(qs, e))}, Nt.End.none{},
@@ -2105,7 +2106,7 @@ def turn.after.run.call(+fb: Nat,
   hbl9_r: Bl.Block(Tu.Turn.tail(), Re.Nums{ps, ls, Nil{}}, m_r, pc9, kc9),
   +epc9: {U32.add(pc8, 4) == pc9 : U32},
   +hk_pre: L.Le(k_pre, b_pre), +hbp_le: L.Le(Nat.add(Nat.add(b_pre, fb), 15n), TurnStepBound(fb)),
-  +ecfg: {Md.Steps(k_pre, cfg0, most) == cfg_r : Md.Cfg},
+  +ecfg: {Sure.Steps(k_pre, cfg0, most) == cfg_r : Md.Cfg},
   +hgk01: Gr.GrantsKept(gs_0, gs_1), +hoat1: OpenAllTrue(gs_0, oks_1),
   +henv_r: ProgEnv(c_src, ds, top, ps, ls, m_r),
   eturn: @+tail: List<&2, Bool> ->
@@ -2156,9 +2157,9 @@ def turn.after.run.call(+fb: Nat,
             turns.of.turn(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_12}), Nt.Turn.more{}, nf, prog, et_m),
             turns.more(rs, nf, prog)),
           (Nat.add(k_pre, k_m), (vs_on, (mb_on, (b_on, (r_on, (le.add.l(nf, k_pre, k_m, hge_m),
-            Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_m), cfg0, most), Md.Steps(k_m, cfg_r, most), Md.Cfg.on{vs_on, mb_on, b_on, r_on},
-              Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_m), cfg0, most), Md.Steps(k_m, Md.Steps(k_pre, cfg0, most), most), Md.Steps(k_m, cfg_r, most),
-                Hs.steps.add(k_pre, k_m, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_m, c, most), Md.Steps(k_pre, cfg0, most), cfg_r, ecfg)),
+            Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k_pre, k_m), cfg0, most), Sure.Steps(k_m, cfg_r, most), Md.Cfg.on{vs_on, mb_on, b_on, r_on},
+              Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k_pre, k_m), cfg0, most), Sure.Steps(k_m, Sure.Steps(k_pre, cfg0, most), most), Sure.Steps(k_m, cfg_r, most),
+                Hs.steps.add(k_pre, k_m, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Sure.Steps(k_m, c, most), Sure.Steps(k_pre, cfg0, most), cfg_r, ecfg)),
               eon))))))))}}))
     case Tuple{+oks_2, Inr{Inr{Inl{Tuple{hoat2, Tuple{etrap, Tuple{+k_t, Tuple{hk_t, Tuple{_, et_cfg}}}}}}}}}:
       +prog = Rp.Source.program(~Tune.layout(), c_src)
@@ -2187,11 +2188,11 @@ def turn.after.run.call(+fb: Nat,
         Inr{Inr{(Nat.add(k_pre, k_t),
           (K.le.trans(Nat.add(k_pre, k_t), Nat.add(b_pre, fb), TurnsBound(rs, fb),
              le.add(k_pre, b_pre, k_t, fb, hk_pre, hk_t), hb_tr),
-           Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_t), cfg0, most), Md.Steps(k_t, cfg_r, most),
+           Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k_pre, k_t), cfg0, most), Sure.Steps(k_t, cfg_r, most),
              Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_12}), nf, prog)))},
-             Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_t), cfg0, most), Md.Steps(k_t, Md.Steps(k_pre, cfg0, most), most), Md.Steps(k_t, cfg_r, most),
-               Hs.steps.add(k_pre, k_t, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_t, c, most), Md.Steps(k_pre, cfg0, most), cfg_r, ecfg)),
-             Equal.trans(Md.Cfg, Md.Steps(k_t, cfg_r, most), Md.Cfg.end{Oc.Outcome.no_result{}},
+             Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k_pre, k_t), cfg0, most), Sure.Steps(k_t, Sure.Steps(k_pre, cfg0, most), most), Sure.Steps(k_t, cfg_r, most),
+               Hs.steps.add(k_pre, k_t, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Sure.Steps(k_t, c, most), Sure.Steps(k_pre, cfg0, most), cfg_r, ecfg)),
+             Equal.trans(Md.Cfg, Sure.Steps(k_t, cfg_r, most), Md.Cfg.end{Oc.Outcome.no_result{}},
                Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_12}), nf, prog)))},
                et_cfg,
                Equal.cong(Nt.End, Md.Cfg, e => Md.Cfg.end{Ls.End.outcome(End.prepend(qs, e))}, Nt.End.trap{},
@@ -2214,11 +2215,11 @@ def turn.after.run.call(+fb: Nat,
       +oks_12 = List.append(&2, Bool, oks_1, oks_2)
       +k_all = Nat.add(k_pre, k_r)
       +b_all = Nat.add(b_pre, fb)
-      +ec_all : {Md.Steps(k_all, cfg0, most) == Md.Steps(k_r, cfg_r, most) : Md.Cfg} =
-        Equal.trans(Md.Cfg, Md.Steps(k_all, cfg0, most), Md.Steps(k_r, Md.Steps(k_pre, cfg0, most), most), Md.Steps(k_r, cfg_r, most),
-          Hs.steps.add(k_pre, k_r, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_r, c, most), Md.Steps(k_pre, cfg0, most), cfg_r, ecfg))
-      +hat2 : Aw.At(Md.Steps(k_r, cfg_r, most), m2, pc9, U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, two, 4294967295, gs_2, rs, qs) =
-        (%epc9 : Aw.At(Md.Steps(k_r, cfg_r, most), m2, _, U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, two, 4294967295, gs_2, rs, qs); hat2_0)
+      +ec_all : {Sure.Steps(k_all, cfg0, most) == Sure.Steps(k_r, cfg_r, most) : Md.Cfg} =
+        Equal.trans(Md.Cfg, Sure.Steps(k_all, cfg0, most), Sure.Steps(k_r, Sure.Steps(k_pre, cfg0, most), most), Sure.Steps(k_r, cfg_r, most),
+          Hs.steps.add(k_pre, k_r, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Sure.Steps(k_r, c, most), Sure.Steps(k_pre, cfg0, most), cfg_r, ecfg))
+      +hat2 : Aw.At(Sure.Steps(k_r, cfg_r, most), m2, pc9, U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, two, 4294967295, gs_2, rs, qs) =
+        (%epc9 : Aw.At(Sure.Steps(k_r, cfg_r, most), m2, _, U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, two, 4294967295, gs_2, rs, qs); hat2_0)
       +hoat12 = open_all_true.app(gs_0, gs_1, oks_1, oks_2, hgk01, hoat1, hoat2)
       Nv.wd.at.f(Nu.n16(), Nt.State -> Nt.Turn, w_st, w => t => Nt.Turn.status(w, t), _ => _ => Nt.Turn.wrong{},
         w => f =>
@@ -2232,7 +2233,7 @@ def turn.after.run.call(+fb: Nat,
         +status => et => inv =>
           turn.after.run.code(status, fb, nf, c_src, ds, top, ps, ls, at_turn, ws2, gs2, pg2,
             Nt.Wd.num{List.length(&2, Word(8n), x)}, Nt.Wd.adr{2n+a0}, bank, x, rs,
-            cfg0, Md.Steps(k_r, cfg_r, most), m2, pc9, kc9, gs_0, gs_2, qs, most,
+            cfg0, Sure.Steps(k_r, cfg_r, most), m2, pc9, kc9, gs_0, gs_2, qs, most,
             k_all, b_all, oks_12, ws_0, gs_0_r, pg_0, htop5, hgs2, hpg2, hpl_turn,
             Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls, Nil{}}, m_r, m2, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), s3_r, hbl_turn_r),
             le.add(k_pre, b_pre, k_r, fb, hk_pre, hk_r), hbp_le, ec_all,
@@ -2285,7 +2286,7 @@ def turn.after.alloc.write(ok: Bool, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec
   hbl_turn1: Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls, Nil{}}, m1, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)),
   hbl3_1: Bl.Block(Tu.Turn.xs3(), Re.Nums{ps, ls, Nil{}}, m1, pc3, kc3),
   +hk_pre: L.Le(k_pre, b_pre), +hbp_le: L.Le(Nat.add(b_pre, Nat.add(13n, Nat.add(fb, 15n))), TurnStepBound(fb)),
-  +ecfg: {Md.Steps(k_pre, cfg0, most) == cfg1 : Md.Cfg},
+  +ecfg: {Sure.Steps(k_pre, cfg0, most) == cfg1 : Md.Cfg},
   +hgk01: Gr.GrantsKept(gs_0, gs_1), +hoat1: OpenAllTrue(gs_0, oks_1),
   +henv1: ProgEnv(c_src, ds, top, ps, ls, m1),
   eok: {Nat.is_lt(1n, a) && Nt.Mem.has_bytes(a, List.length(&2, Word(8n), x), pg1) == ok : Bool},
@@ -2353,16 +2354,16 @@ def turn.after.alloc.write(ok: Bool, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec
                         [Nt.Wd.adr{2n+a0}, Nt.Wd.num{List.length(&2, Word(8n), x)}],
                         [Fr.Saved{pc8, bank, [Nt.Wd.num{List.length(&2, Word(8n), x)}, Nt.Wd.adr{2n+a0}]}],
                         False{}, m1, m_r, most, sm_tr, fz1, sb1_1, sb2_1, hpg1, hgs1, hinv_r, r5_r)
-                      hcall_run = (exec_run(ds)(top)(ps)(ls)(Rt.Rt.run())(at_run)(body_run)([Nt.Wd.adr{2n+a0}, Nt.Wd.num{List.length(&2, Word(8n), x)}])([Nt.Wd.num{List.length(&2, Word(8n), x)}, Nt.Wd.adr{2n+a0}])(bank)(pc8)(Nt.Mem.put(Nt.Bytes.words(x), ws1, 2n+a0))(gs1)(pg1)(Md.Steps(k_tr, cfg1, most))(m_r)(gs_1)(rs)(qs)(most)(hmost_lt)(henv_r)(hpl_run)(hfind_run)(hd2_run)(hvc_run)(hsi_r)(hat_r))
-                      +ec_tr : {Md.Steps(Nat.add(k_pre, k_tr), cfg0, most) == Md.Steps(k_tr, cfg1, most) : Md.Cfg} =
-                        Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_tr), cfg0, most), Md.Steps(k_tr, Md.Steps(k_pre, cfg0, most), most), Md.Steps(k_tr, cfg1, most),
-                          Hs.steps.add(k_pre, k_tr, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_tr, c, most), Md.Steps(k_pre, cfg0, most), cfg1, ecfg))
+                      hcall_run = (exec_run(ds)(top)(ps)(ls)(Rt.Rt.run())(at_run)(body_run)([Nt.Wd.adr{2n+a0}, Nt.Wd.num{List.length(&2, Word(8n), x)}])([Nt.Wd.num{List.length(&2, Word(8n), x)}, Nt.Wd.adr{2n+a0}])(bank)(pc8)(Nt.Mem.put(Nt.Bytes.words(x), ws1, 2n+a0))(gs1)(pg1)(Sure.Steps(k_tr, cfg1, most))(m_r)(gs_1)(rs)(qs)(most)(hmost_lt)(henv_r)(hpl_run)(hfind_run)(hd2_run)(hvc_run)(hsi_r)(hat_r))
+                      +ec_tr : {Sure.Steps(Nat.add(k_pre, k_tr), cfg0, most) == Sure.Steps(k_tr, cfg1, most) : Md.Cfg} =
+                        Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k_pre, k_tr), cfg0, most), Sure.Steps(k_tr, Sure.Steps(k_pre, cfg0, most), most), Sure.Steps(k_tr, cfg1, most),
+                          Hs.steps.add(k_pre, k_tr, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Sure.Steps(k_tr, c, most), Sure.Steps(k_pre, cfg0, most), cfg1, ecfg))
                       +hbp_next : L.Le(Nat.add(Nat.add(Nat.add(b_pre, 13n), fb), 15n), TurnStepBound(fb)) =
                         Li.le([b_pre, fb], [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{13n}, Li.E.a{Li.E.v{1n}, Li.E.k{15n}}}}, Li.E.a{Li.E.k{Nu.n35()}, Li.E.a{Li.E.v{1n}, Li.E.v{1n}}}}],
                           Li.E.a{Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.k{13n}}, Li.E.v{1n}}, Li.E.k{15n}},
                           Li.E.a{Li.E.k{Nu.n35()}, Li.E.a{Li.E.v{1n}, Li.E.v{1n}}}, (hbp_le, Unit{}), {==})
                       turn.after.run.call(fb, nf, c_src, ds, top, ps, ls, at_turn, body_run, ws1, gs1, pg1, a0, bank, x, rs,
-                        cfg0, Md.Steps(k_tr, cfg1, most), m_r, pc8, pc9, kc9, gs_0, gs_1, qs, most,
+                        cfg0, Sure.Steps(k_tr, cfg1, most), m_r, pc8, pc9, kc9, gs_0, gs_1, qs, most,
                         Nat.add(k_pre, k_tr), Nat.add(b_pre, 13n), oks_1, ws_0, gs_0_r, pg_0, htop5, hpl_turn,
                         Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls, Nil{}}, m1, m_r, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), s3_tr, hbl_turn1),
                         Bl.block.same3(Tu.Turn.tail(), Re.Nums{ps, ls, Nil{}}, m1, m_r, pc9, kc9, s3_tr, hbl9_1),
@@ -2397,7 +2398,7 @@ def turn.after.alloc.wd(w_al: Nt.Wd, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec
   hbl_turn1: Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls, Nil{}}, m1, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)),
   hbl3_1: Bl.Block(Tu.Turn.xs3(), Re.Nums{ps, ls, Nil{}}, m1, pc3, kc3),
   +hk_pre: L.Le(k_pre, b_pre), +hbp_le: L.Le(Nat.add(b_pre, Nat.add(13n, Nat.add(fb, 15n))), TurnStepBound(fb)),
-  +ecfg: {Md.Steps(k_pre, cfg0, most) == cfg1 : Md.Cfg},
+  +ecfg: {Sure.Steps(k_pre, cfg0, most) == cfg1 : Md.Cfg},
   +hgk01: Gr.GrantsKept(gs_0, gs_1), +hoat1: OpenAllTrue(gs_0, oks_1),
   +henv1: ProgEnv(c_src, ds, top, ps, ls, m1),
   hsi1: StateInv(Re.Nums{ps, ls, Nil{}}, top, U32.mul(2, U32.from_nat(top)), ws1, gs1, pg1, U32.to_nat(most), [Nt.Wd.num{List.length(&2, Word(8n), x)}, w_al], Nil{}, bank, m1, most),
@@ -2452,11 +2453,11 @@ def turn.after.alloc.wd(w_al: Nt.Wd, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec
                   le.add.r(5n, 13n, Nat.add(fb, 15n), {==})), hbp_le), htb_le)
           (oks_1, (hoat1, Inr{Inr{(Nat.add(k_pre, k_o),
             (K.le.trans(Nat.add(k_pre, k_o), Nat.add(b_pre, 5n), TurnsBound(rs, fb), le.add(k_pre, b_pre, k_o, 5n, hk_pre, hk_o), hb5),
-             Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_o), cfg0, most), Md.Steps(k_o, cfg1, most),
+             Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k_pre, k_o), cfg0, most), Sure.Steps(k_o, cfg1, most),
                Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_1}), nf, prog)))},
-               Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_o), cfg0, most), Md.Steps(k_o, Md.Steps(k_pre, cfg0, most), most), Md.Steps(k_o, cfg1, most),
-                 Hs.steps.add(k_pre, k_o, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_o, c, most), Md.Steps(k_pre, cfg0, most), cfg1, ecfg)),
-               Equal.trans(Md.Cfg, Md.Steps(k_o, cfg1, most), Md.Cfg.end{Oc.Outcome.out_of_memory{}},
+               Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k_pre, k_o), cfg0, most), Sure.Steps(k_o, Sure.Steps(k_pre, cfg0, most), most), Sure.Steps(k_o, cfg1, most),
+                 Hs.steps.add(k_pre, k_o, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Sure.Steps(k_o, c, most), Sure.Steps(k_pre, cfg0, most), cfg1, ecfg)),
+               Equal.trans(Md.Cfg, Sure.Steps(k_o, cfg1, most), Md.Cfg.end{Oc.Outcome.out_of_memory{}},
                  Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_1}), nf, prog)))},
                  eo,
                  Equal.cong(Nt.End, Md.Cfg, e => Md.Cfg.end{Ls.End.outcome(End.prepend(qs, e))}, Nt.End.memory{},
@@ -2487,7 +2488,7 @@ def turn.after.alloc.call(+fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_run: ExecF
   hbl3_a: Bl.Block(Tu.Turn.xs3(), Re.Nums{ps, ls, Nil{}}, m_a, pc3, kc3),
   +epc3: {U32.add(pc2, 4) == pc3 : U32},
   +hk_ta: L.Le(k_ta, 7n),
-  +ecfg: {Md.Steps(k_ta, cfg0, most) == cfg_a : Md.Cfg},
+  +ecfg: {Sure.Steps(k_ta, cfg0, most) == cfg_a : Md.Cfg},
   +henv_a: ProgEnv(c_src, ds, top, ps, ls, m_a),
   eturn: @+oks: List<&2, Bool> ->
     {Nt.Program.turn(nf, Rp.Source.program(~Tune.layout(), c_src), x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks}) ==
@@ -2534,9 +2535,9 @@ def turn.after.alloc.call(+fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_run: ExecF
           turns.of.turn(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_1}), Nt.Turn.more{}, nf, prog, et_m),
           turns.more(rs, nf, prog)),
         (Nat.add(k_ta, k_m), (vs_on, (mb_on, (b_on, (r_on, (le.add.l(nf, k_ta, k_m, hge_m),
-          Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_ta, k_m), cfg0, most), Md.Steps(k_m, cfg_a, most), Md.Cfg.on{vs_on, mb_on, b_on, r_on},
-            Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_ta, k_m), cfg0, most), Md.Steps(k_m, Md.Steps(k_ta, cfg0, most), most), Md.Steps(k_m, cfg_a, most),
-              Hs.steps.add(k_ta, k_m, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_m, c, most), Md.Steps(k_ta, cfg0, most), cfg_a, ecfg)),
+          Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k_ta, k_m), cfg0, most), Sure.Steps(k_m, cfg_a, most), Md.Cfg.on{vs_on, mb_on, b_on, r_on},
+            Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k_ta, k_m), cfg0, most), Sure.Steps(k_m, Sure.Steps(k_ta, cfg0, most), most), Sure.Steps(k_m, cfg_a, most),
+              Hs.steps.add(k_ta, k_m, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Sure.Steps(k_m, c, most), Sure.Steps(k_ta, cfg0, most), cfg_a, ecfg)),
             eon))))))))}}))
     case Tuple{+oks_1, Inr{Inr{Inl{Tuple{hoat1, Tuple{etrap, Tuple{+k_t, Tuple{hk_t, Tuple{_, et_cfg}}}}}}}}}:
       +prog = Rp.Source.program(~Tune.layout(), c_src)
@@ -2562,11 +2563,11 @@ def turn.after.alloc.call(+fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_run: ExecF
       (oks_1, (hoat1, Inr{Inr{(Nat.add(k_ta, k_t),
         (K.le.trans(Nat.add(k_ta, k_t), Nat.add(7n, fb), TurnsBound(rs, fb),
            le.add(k_ta, 7n, k_t, fb, hk_ta, hk_t), hb_tr),
-         Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_ta, k_t), cfg0, most), Md.Steps(k_t, cfg_a, most),
+         Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k_ta, k_t), cfg0, most), Sure.Steps(k_t, cfg_a, most),
            Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_1}), nf, prog)))},
-           Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_ta, k_t), cfg0, most), Md.Steps(k_t, Md.Steps(k_ta, cfg0, most), most), Md.Steps(k_t, cfg_a, most),
-             Hs.steps.add(k_ta, k_t, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_t, c, most), Md.Steps(k_ta, cfg0, most), cfg_a, ecfg)),
-           Equal.trans(Md.Cfg, Md.Steps(k_t, cfg_a, most), Md.Cfg.end{Oc.Outcome.no_result{}},
+           Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k_ta, k_t), cfg0, most), Sure.Steps(k_t, Sure.Steps(k_ta, cfg0, most), most), Sure.Steps(k_t, cfg_a, most),
+             Hs.steps.add(k_ta, k_t, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Sure.Steps(k_t, c, most), Sure.Steps(k_ta, cfg0, most), cfg_a, ecfg)),
+           Equal.trans(Md.Cfg, Sure.Steps(k_t, cfg_a, most), Md.Cfg.end{Oc.Outcome.no_result{}},
              Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_1}), nf, prog)))},
              et_cfg,
              Equal.cong(Nt.End, Md.Cfg, e => Md.Cfg.end{Ls.End.outcome(End.prepend(qs, e))}, Nt.End.trap{},
@@ -2581,19 +2582,19 @@ def turn.after.alloc.call(+fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_run: ExecF
       +tb = TurnStepBound(fb)
       +k_pre = Nat.add(k_ta, k_al)
       +b_pre = Nat.add(7n, fb)
-      +ec_pre : {Md.Steps(k_pre, cfg0, most) == Md.Steps(k_al, cfg_a, most) : Md.Cfg} =
-        Equal.trans(Md.Cfg, Md.Steps(k_pre, cfg0, most), Md.Steps(k_al, Md.Steps(k_ta, cfg0, most), most), Md.Steps(k_al, cfg_a, most),
-          Hs.steps.add(k_ta, k_al, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_al, c, most), Md.Steps(k_ta, cfg0, most), cfg_a, ecfg))
-      +hat1 : Aw.At(Md.Steps(k_al, cfg_a, most), m1, pc3, U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, two, 4294967295, gs_1,
+      +ec_pre : {Sure.Steps(k_pre, cfg0, most) == Sure.Steps(k_al, cfg_a, most) : Md.Cfg} =
+        Equal.trans(Md.Cfg, Sure.Steps(k_pre, cfg0, most), Sure.Steps(k_al, Sure.Steps(k_ta, cfg0, most), most), Sure.Steps(k_al, cfg_a, most),
+          Hs.steps.add(k_ta, k_al, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Sure.Steps(k_al, c, most), Sure.Steps(k_ta, cfg0, most), cfg_a, ecfg))
+      +hat1 : Aw.At(Sure.Steps(k_al, cfg_a, most), m1, pc3, U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, two, 4294967295, gs_1,
         Bool.pick(Md.Bytes(), Nat.is_eq(List.length(&2, Word(8n), x), 0n), rs, Con{x, rs}), qs) =
-        (%epc3 : Aw.At(Md.Steps(k_al, cfg_a, most), m1, _, U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, two, 4294967295, gs_1,
+        (%epc3 : Aw.At(Sure.Steps(k_al, cfg_a, most), m1, _, U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, two, 4294967295, gs_1,
           Bool.pick(Md.Bytes(), Nat.is_eq(List.length(&2, Word(8n), x), 0n), rs, Con{x, rs}), qs); hat1_0)
       +hbp_le : L.Le(Nat.add(b_pre, Nat.add(13n, Nat.add(fb, 15n))), tb) =
         Li.le([fb], [],
           Li.E.a{Li.E.a{Li.E.k{7n}, Li.E.v{0n}}, Li.E.a{Li.E.k{13n}, Li.E.a{Li.E.v{0n}, Li.E.k{15n}}}},
           Li.E.a{Li.E.k{Nu.n35()}, Li.E.a{Li.E.v{0n}, Li.E.v{0n}}}, Unit{}, {==})
       turn.after.alloc.wd(w_al, fb, nf, c_src, exec_run, ds, top, ps, ls, at_turn, at_run, body_run, ws1, gs1, pg1, bank, x, rs,
-        cfg0, Md.Steps(k_al, cfg_a, most), m1, pc3, kc3, gs_0, gs_1, qs, most,
+        cfg0, Sure.Steps(k_al, cfg_a, most), m1, pc3, kc3, gs_0, gs_1, qs, most,
         k_pre, b_pre, oks_1, ws_0, gs_0_r, pg_0, hmost_lt, htop24, htop5, hlen_fit, hpl_turn, hpl_run, hfind_run,
         Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls, Nil{}}, m_a, m1, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), s3_al, hbl_turn_a),
         Bl.block.same3(Tu.Turn.xs3(), Re.Nums{ps, ls, Nil{}}, m_a, m1, pc3, kc3, s3_al, hbl3_a),
@@ -2671,9 +2672,9 @@ def run.turn.alloc(+fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_pair: ExecPair(c_
                       +hsi_a = state_inv.same_mem(n, top, two, ws, gs_r, pg, U32.to_nat(most),
                         [Nt.Wd.num{List.length(&2, Word(8n), x)}], [Fr.Saved{pc2, bank, [Nt.Wd.num{List.length(&2, Word(8n), x)}]}],
                         False{}, m, m_a, most, sm_ta, fz, sb1, sb2, hpg1, hgs, hinv_a, r5_a)
-                      hcall_alloc = (exec_alloc(ds)(top)(ps)(ls)(Rt.Rt.alloc())(at_alloc)(body_alloc)([Nt.Wd.num{List.length(&2, Word(8n), x)}])([Nt.Wd.num{List.length(&2, Word(8n), x)}])(bank)(pc2)(ws)(gs_r)(pg)(Md.Steps(k_ta, cfg, most))(m_a)(gs)(Bool.pick(Md.Bytes(), Nat.is_eq(List.length(&2, Word(8n), x), 0n), rs, Con{x, rs}))(qs)(most)(hmost_lt)(henv_a)(hpl_alloc)(hfind_alloc)(hd2_alloc)(hvc_alloc)(hsi_a)(hat_a))
+                      hcall_alloc = (exec_alloc(ds)(top)(ps)(ls)(Rt.Rt.alloc())(at_alloc)(body_alloc)([Nt.Wd.num{List.length(&2, Word(8n), x)}])([Nt.Wd.num{List.length(&2, Word(8n), x)}])(bank)(pc2)(ws)(gs_r)(pg)(Sure.Steps(k_ta, cfg, most))(m_a)(gs)(Bool.pick(Md.Bytes(), Nat.is_eq(List.length(&2, Word(8n), x), 0n), rs, Con{x, rs}))(qs)(most)(hmost_lt)(henv_a)(hpl_alloc)(hfind_alloc)(hd2_alloc)(hvc_alloc)(hsi_a)(hat_a))
                       turn.after.alloc.call(fb, nf, c_src, exec_run, ds, top, ps, ls, at_turn, at_run, body_alloc, body_run,
-                        ws, gs_r, pg, bank, x, rs, cfg, Md.Steps(k_ta, cfg, most), m_a, pc2, pc3, kc3, gs, qs, most,
+                        ws, gs_r, pg, bank, x, rs, cfg, Sure.Steps(k_ta, cfg, most), m_a, pc2, pc3, kc3, gs, qs, most,
                         k_ta, hmost_lt, htop24, htop5, hlen_fit, hpl_turn, hpl_run, hfind_run,
                         block.cast(Tu.Out.xs(Lk.Turn.out()), n, Re.Nums{ps, ls, Nil{}}, m_a, m_a, pc, U32.add(at_turn, 1), kc, U32.add(U32.add(at_turn, 1), 76), {==}, {==}, {==}, {==},
                           Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), n, m, m_a, pc, kc, s3_ta, hbl_t4)),
@@ -2758,7 +2759,7 @@ def run.turn.sized(fits: Bool, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_pair:
           +hb3 : L.Le(3n, TurnsBound(rs, fb)) =
             K.le.trans(3n, tb, TurnsBound(rs, fb), le.add.r(3n, Nu.n35(), Nat.add(fb, fb), {==}), htb_le)
           (Nil{}, (open_all_true.nil(gs), Inr{Inr{(k_o, (K.le.trans(k_o, 3n, TurnsBound(rs, fb), hk_o, hb3),
-            Equal.trans(Md.Cfg, Md.Steps(k_o, cfg, most), Md.Cfg.end{Oc.Outcome.out_of_memory{}},
+            Equal.trans(Md.Cfg, Sure.Steps(k_o, cfg, most), Md.Cfg.end{Oc.Outcome.out_of_memory{}},
               Md.Cfg.end{Ls.End.outcome(End.prepend(qs, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, x, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}), nf, prog)))},
               eo,
               Equal.cong(Nt.End, Md.Cfg, e => Md.Cfg.end{Ls.End.outcome(End.prepend(qs, e))}, Nt.End.memory{},
@@ -3002,13 +3003,13 @@ def with.boot.run(A: Type, +regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_t
     Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, gs, ins),
     Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ins, Nil{}, most),
   on_oom: @+kb: Nat -> L.Le(kb, Nu.n48()) ->
-    {Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, gs, ins), most) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg} -> A,
+    {Sure.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, gs, ins), most) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg} -> A,
   on_ok: @+gs_b: List<&2, Maybe<&2, Nat>> -> @+kb: Nat -> @+mb: Mm.Buffers -> L.Le(kb, Nu.n48()) ->
     Bl.Same3(Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), mb) ->
     Bf.SameBuf2(Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), mb) ->
     Bt.SizeMost(mb, 1, most) -> Bt.SizeMost(mb, 2, most) -> Ov.Reads(mb, 0, 5, 0) ->
     Sp.Inv(n, top, U32.mul(2, U32.from_nat(top)), Bt.Boot.state.of(regs, max, oks), Nil{}, Nil{}, True{}, mb) ->
-    Aw.At(Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, gs, ins), most), mb,
+    Aw.At(Sure.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, gs, ins), most), mb,
       U32.add(at_turn, 1), U32.from_nat(Fr.Fp(0n, top, True{})), U32.from_nat(Fr.Alt(0n, top, True{})),
       0, U32.mul(2, U32.from_nat(top)), 4294967295, gs_b, ins, Nil{}) -> A) -> A:
   match h:
@@ -3027,7 +3028,7 @@ def with.boot.ok(A: Type, +regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_tu
     Bf.SameBuf2(Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), mb) ->
     Bt.SizeMost(mb, 1, most) -> Bt.SizeMost(mb, 2, most) -> Ov.Reads(mb, 0, 5, 0) ->
     Sp.Inv(n, top, U32.mul(2, U32.from_nat(top)), Bt.Boot.state.of(regs, max, oks), Nil{}, Nil{}, True{}, mb) ->
-    Aw.At(Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, gs, ins), most), mb,
+    Aw.At(Sure.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, gs, ins), most), mb,
       U32.add(at_turn, 1), U32.from_nat(Fr.Fp(0n, top, True{})), U32.from_nat(Fr.Alt(0n, top, True{})),
       0, U32.mul(2, U32.from_nat(top)), 4294967295, gs_b, ins, Nil{}) -> A) -> A:
   (+gs_b, (hgr_b, (+kb, (+mb, (hkb, (s3_b, (s2_b, (sm1_b, (sm2_b, (r5_b, (hinv_b, hat_b))))))))))) = h
@@ -3049,9 +3050,9 @@ def with.early(A: Type, +f: Nat, +code: List<&2, U32>, +i: Re.Bs(), +rs: Md.Byte
 def with.prefix.on(A: Type, +n: Nat, +cfg: Md.Cfg, +most: U32,
   h: Sigma<&2, &2, List<&2, U32>, vs2 => Sigma<&2, &2, Mm.Buffers, m2 =>
     Sigma<&2, &2, Nat, b2 => Sigma<&2, &2, Md.Rest, r2 =>
-      {Md.Steps(n, cfg, most) == Md.Cfg.on{vs2, m2, b2, r2} : Md.Cfg}>>>>,
+      {Sure.Steps(n, cfg, most) == Md.Cfg.on{vs2, m2, b2, r2} : Md.Cfg}>>>>,
   k: @+vs2: List<&2, U32> -> @+m2: Mm.Buffers -> @+b2: Nat -> @+r2: Md.Rest ->
-    {Md.Steps(n, cfg, most) == Md.Cfg.on{vs2, m2, b2, r2} : Md.Cfg} -> A) -> A:
+    {Sure.Steps(n, cfg, most) == Md.Cfg.on{vs2, m2, b2, r2} : Md.Cfg} -> A) -> A:
   (+vs2, (+m2, (+b2, (+r2, eon)))) = h
   k(vs2)(m2)(b2)(r2)(eon)
 
@@ -3436,10 +3437,10 @@ def run.ends_only.ok(ok: Bool, +fb: Nat,
                   +f0 = Lw.Long(f, rounds)
                   with.session(EndsOnlyGoal(c, w, f, i, rs, m, grows, True{}, rounds, k, order),
                     TurnsBound(rs, fb), f0, prog, i, rs, Nil{}, regs, Rt.Start.pages(~Tune.layout()),
-                    Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), gs_b, Nil{}, most,
+                    Sure.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), gs_b, Nil{}, most,
                     run.turns(rs, fb, f0, c, ds, top, ps, ls, at_turn, at_alloc, at_run, body_alloc, body_run,
                       Nil{}, regs, Rt.Start.pages(~Tune.layout()), True{}, i,
-                      Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), mb, gs_b, Nil{}, most,
+                      Sure.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), mb, gs_b, Nil{}, most,
                       hmost_lt, ht24, htop5, hpl_turn, hpl_alloc, hpl_run, hfind_alloc, hfind_run,
                       prog_env.same3(c, ds, top, ps, ls, Nil{}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), mb, s3_b, henv0),
                       Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls, Nil{}},
@@ -3457,9 +3458,9 @@ def run.ends_only.ok(ok: Bool, +fb: Nat,
                         Nt.Program.turns(rs, Nt.Program.turn(f0, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(~Tune.layout()), U32.to_nat(most), oks}), f0, prog),
                         Nt.End.wrong{}, erun_eq, ewr)})),
                     +oks => _ => _ => +kt => +vs_on => +mb_on => +b_on => +r_on => hge_t => eon =>
-                      +eon_all : {Md.Steps(Nat.add(kb, kt), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg} =
-                        Equal.trans(Md.Cfg, Md.Steps(Nat.add(kb, kt), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most),
-                          Md.Steps(kt, Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), most),
+                      +eon_all : {Sure.Steps(Nat.add(kb, kt), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg} =
+                        Equal.trans(Md.Cfg, Sure.Steps(Nat.add(kb, kt), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most),
+                          Sure.Steps(kt, Sure.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), most),
                           Md.Cfg.on{vs_on, mb_on, b_on, r_on}, Hs.steps.add(kb, kt, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), eon)
                       with.prefix.on(EndsOnlyGoal(c, w, f, i, rs, m, grows, True{}, rounds, k, order),
                         f0, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most,
@@ -3487,12 +3488,12 @@ def run.ends_only.ok(ok: Bool, +fb: Nat,
                             end.prepend.nil(Nt.Program.turns(rs, Nt.Program.turn(f0, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(~Tune.layout()), U32.to_nat(most), oks}), f0, prog)),
                             Equal.sym(Nt.End, Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks),
                               Nt.Program.turns(rs, Nt.Program.turn(f0, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(~Tune.layout()), U32.to_nat(most), oks}), f0, prog), erun_eq)))
-                      +ed_all : {Md.Steps(Nat.add(kb, kt), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most) == Md.Cfg.end{Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks))} : Md.Cfg} =
-                        Equal.trans(Md.Cfg, Md.Steps(Nat.add(kb, kt), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most),
-                          Md.Steps(kt, Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), most),
+                      +ed_all : {Sure.Steps(Nat.add(kb, kt), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most) == Md.Cfg.end{Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks))} : Md.Cfg} =
+                        Equal.trans(Md.Cfg, Sure.Steps(Nat.add(kb, kt), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most),
+                          Sure.Steps(kt, Sure.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), most),
                           Md.Cfg.end{Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks))},
                           Hs.steps.add(kb, kt, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most),
-                          Equal.trans(Md.Cfg, Md.Steps(kt, Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), most),
+                          Equal.trans(Md.Cfg, Sure.Steps(kt, Sure.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), most),
                             Md.Cfg.end{Ls.End.outcome(End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(f0, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(~Tune.layout()), U32.to_nat(most), oks}), f0, prog)))},
                             Md.Cfg.end{Ls.End.outcome(Nt.Program.run(f0, prog, i, rs, Ls.Pages(m), oks))},
                             edone, Equal.cong(Oc.Outcome, Md.Cfg, o => Md.Cfg.end{o},
@@ -3583,10 +3584,10 @@ def run.ends_when.ok(+limit: U32, +full: {limit == O.Page.never() : U32}, ok: Bo
                   +htop5 = Li.le([top], [Li.Two{Li.E.k{8n}, Li.E.v{0n}}], Li.E.k{5n}, Li.E.v{0n}, (ht8, Unit{}), {==})
                   with.session(EndsWhenInner(f, nf, c, w, i, rs, m, grows, True{}, rounds, k, order),
                     TurnsBound(rs, fb), nf, prog, i, rs, Nil{}, regs, Rt.Start.pages(~Tune.layout()),
-                    Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), gs_b, Nil{}, most,
+                    Sure.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), gs_b, Nil{}, most,
                     run.turns(rs, fb, nf, c, ds, top, ps, ls, at_turn, at_alloc, at_run, body_alloc, body_run,
                       Nil{}, regs, Rt.Start.pages(~Tune.layout()), True{}, i,
-                      Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), mb, gs_b, Nil{}, most,
+                      Sure.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), mb, gs_b, Nil{}, most,
                       hmost_lt, ht24, htop5, hpl_turn, hpl_alloc, hpl_run, hfind_alloc, hfind_run,
                       prog_env.same3(c, ds, top, ps, ls, Nil{}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), mb, s3_b, henv0),
                       Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls, Nil{}},
@@ -3644,12 +3645,12 @@ def run.ends_when.ok(+limit: U32, +full: {limit == O.Page.never() : U32}, ok: Bo
                             end.prepend.nil(Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(~Tune.layout()), U32.to_nat(most), oks}), nf, prog)),
                             Equal.sym(Nt.End, Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks),
                               Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(~Tune.layout()), U32.to_nat(most), oks}), nf, prog), erun_eq)))
-                      +ed_all : {Md.Steps(Nat.add(kb, kt), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most) == Md.Cfg.end{Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks))} : Md.Cfg} =
-                        Equal.trans(Md.Cfg, Md.Steps(Nat.add(kb, kt), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most),
-                          Md.Steps(kt, Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), most),
+                      +ed_all : {Sure.Steps(Nat.add(kb, kt), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most) == Md.Cfg.end{Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks))} : Md.Cfg} =
+                        Equal.trans(Md.Cfg, Sure.Steps(Nat.add(kb, kt), Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most),
+                          Sure.Steps(kt, Sure.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), most),
                           Md.Cfg.end{Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks))},
                           Hs.steps.add(kb, kt, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most),
-                          Equal.trans(Md.Cfg, Md.Steps(kt, Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), most),
+                          Equal.trans(Md.Cfg, Sure.Steps(kt, Sure.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), most),
                             Md.Cfg.end{Ls.End.outcome(End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(~Tune.layout()), U32.to_nat(most), oks}), nf, prog)))},
                             Md.Cfg.end{Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), oks))},
                             edone, Equal.cong(Oc.Outcome, Md.Cfg, o => Md.Cfg.end{o},
@@ -3686,7 +3687,7 @@ def run.enough.finish(+limit: U32, +full: {limit == O.Page.never() : U32}, +fb: 
   +hkb: L.Le(kb, Nu.n48()),
   known: {Ls.End.is_known(Nt.Program.run(nf, Rp.Source.program(~Tune.layout(), c), i, rs, Ls.Pages(m), Nil{})) == True{} : Bool},
   res: SessionOut(TurnsBound(rs, fb), nf, Rp.Source.program(~Tune.layout(), c), i, rs, Nil{}, regs, Rt.Start.pages(~Tune.layout()),
-    Md.Steps(kb, Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m)), gs_b, Nil{}, Sv.Spirv.most(m))) ->
+    Sure.Steps(kb, Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m)), gs_b, Nil{}, Sv.Spirv.most(m))) ->
   {Sv.Spirv.run(Lw.Bound(Nat.add(Nu.n48(), TurnsBound(rs, fb)), limit),
     w, i, rs, Sv.Spirv.Driver{m, grows, True{}, rounds, k, order}) ==
    Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(~Tune.layout(), c), i, rs, Ls.Pages(m), Nil{})) : Oc.Outcome}:
@@ -3764,12 +3765,12 @@ def run.enough.finish(+limit: U32, +full: {limit == O.Page.never() : U32}, +fb: 
             end.prepend.nil(Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(~Tune.layout()), U32.to_nat(most), oks}), nf, prog)),
             Equal.sym(Nt.End, Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{}),
               Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(~Tune.layout()), U32.to_nat(most), oks}), nf, prog), erun_eq)))
-      +ed_all : {Md.Steps(Nat.add(kb, kt), Md.Start(code, rounds, grows, Con{i, rs}), most) == Md.Cfg.end{Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{}))} : Md.Cfg} =
-        Equal.trans(Md.Cfg, Md.Steps(Nat.add(kb, kt), Md.Start(code, rounds, grows, Con{i, rs}), most),
-          Md.Steps(kt, Md.Steps(kb, Md.Start(code, rounds, grows, Con{i, rs}), most), most),
+      +ed_all : {Sure.Steps(Nat.add(kb, kt), Md.Start(code, rounds, grows, Con{i, rs}), most) == Md.Cfg.end{Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{}))} : Md.Cfg} =
+        Equal.trans(Md.Cfg, Sure.Steps(Nat.add(kb, kt), Md.Start(code, rounds, grows, Con{i, rs}), most),
+          Sure.Steps(kt, Sure.Steps(kb, Md.Start(code, rounds, grows, Con{i, rs}), most), most),
           Md.Cfg.end{Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{}))},
           Hs.steps.add(kb, kt, Md.Start(code, rounds, grows, Con{i, rs}), most),
-          Equal.trans(Md.Cfg, Md.Steps(kt, Md.Steps(kb, Md.Start(code, rounds, grows, Con{i, rs}), most), most),
+          Equal.trans(Md.Cfg, Sure.Steps(kt, Sure.Steps(kb, Md.Start(code, rounds, grows, Con{i, rs}), most), most),
             Md.Cfg.end{Ls.End.outcome(End.prepend(Nil{}, Nt.Program.turns(rs, Nt.Program.turn(nf, prog, i, Nt.State{Nil{}, regs, Rt.Start.pages(~Tune.layout()), U32.to_nat(most), oks}), nf, prog)))},
             Md.Cfg.end{Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{}))},
             edone, Equal.cong(Oc.Outcome, Md.Cfg, o => Md.Cfg.end{o},
@@ -3881,7 +3882,7 @@ def run.enough.branch(+limit: U32, +full: {limit == O.Page.never() : U32}, has33
                   run.enough.finish(limit, full, fb, nf, c, w, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), regs, eregs, i, rs, m, k, grows, rounds, order, gs_b, kb, ew, hlim, emost, h33_most, hgr_b, hkb, known,
                     run.turns(rs, fb, nf, c, ds, top, ps, ls, at_turn, at_alloc, at_run, body_alloc, body_run,
                       Nil{}, regs, Rt.Start.pages(~Tune.layout()), True{}, i,
-                      Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), mb, gs_b, Nil{}, most,
+                      Sure.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, Con{i, rs}), most), mb, gs_b, Nil{}, most,
                       hmost_lt, ht24, htop5, hpl_turn, hpl_alloc, hpl_run, hfind_alloc, hfind_run,
                       prog_env.same3(c, ds, top, ps, ls, Nil{}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), mb, s3_b, henv0),
                       Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls, Nil{}},

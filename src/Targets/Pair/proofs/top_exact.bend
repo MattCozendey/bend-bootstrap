@@ -1,7 +1,7 @@
 # The text: the coordinator over the slots does exactly what the pair of nest.bend does
 # =====================================================================================
 #
-# The proof is not here. top_law.bend proves a weaker text (top_text.bend), without the runs that are not done and without the bounds.
+# top_law.bend proves it from the facts of the link (top_facts.bend).
 # session is the pair, or any other machine, as a main alone with its user.
 
 import Base
@@ -93,7 +93,7 @@ def Cost() -> Nat:
 
 # a bound for the choices, from the number of entries that the machines show and the number of responses
 def Most(vs: Nat, rs: Nat) -> Nat:
-  Nat.add(2n, Nat.add(Nat.double(vs), rs))
+  Nat.add(2n, Nat.double(Nat.add(vs, rs)))
 
 # o: the end of the loop within g requests, and sent: what it has asked by then. r: the session within n steps
 def Run.is(r: Run, +o: Oc.Outcome, +sent: Bs(), +g: Nat, +n: Nat, +x: I.X, +i: T.Bytes(), +rs: Bs()) -> Type:
@@ -107,6 +107,11 @@ def sent(+g: Nat, +a: I.X, +b: I.X, +x: I.X, +i: T.Bytes(), +rs: Bs(), +vs: List
   Rfa.sent(~I.X, Rfa.reached(~I.X, ~I.read, ~I.step, ~I.restore, ~To.Top, ~To.Top.next, g, X.roles(a, b), x, i, rs, Re.links(), To.Top.start(St.cap(), St.slots()), vs))
 
 # THE LAW. For each number g of requests of the loop, done or not, there are choices of the pair and a number of steps that give the same. f: the fuel of each step
+#   halt: the result of main, after the same requests. yield: the user has no more responses, after the same requests.
+#   out_of_memory, out_of_stack, refused, trap, or no_result, which is also the end of a main whose machine is lost: the ordinary program runs again with the
+#     same input and responses, and goes on after the requests that the user has seen.
+#   an end of the helper, or a lost helper, is no end of the pair: main goes on alone.
+# When the module of the coordinator stops too early, the ordinary program runs again too: own_law.bend says it
 def Coordinator.is_exact(~Da: Data, ~Db: Data, ~Sa: Data, ~Sb: Data, ~A: Data, ~B: Data, ~size_a: Da -> Sa, ~size_b: Db -> Sb,
   ~start_a: T.Bytes() -> Da -> A, ~start_b: T.Bytes() -> Db -> B, ~read_a: A -> Nat -> Nat -> MB(), ~read_b: B -> Nat -> Nat -> MB(),
   ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>,
