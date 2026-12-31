@@ -27,6 +27,7 @@ import ../../../../Compiler/Select/proofs/run_flow.bend as Rf
 import ../../../Pair/partner.bend as Pa
 import ../../../Pair/role.bend as Ro
 import ../../../Pair/proofs/partner.bend as Pp
+import ../../../Spirv/tuning.bend as Tus
 import ../../../Wasm/tuning.bend as Tune
 import ../../../../Compiler/proofs/core.bend as Co2
 import ../../../../Compiler/Naive/turns.bend as Nu
@@ -384,3 +385,16 @@ def turns.wasm() -> St.Turns.law(~Tune.limits(), ~bound(~Tune.limits())):
 def run.wasm(+q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: F.Bs(), +good: St.Run.good(~Tune.limits(), Ro.Run{q, p, i, rs}), +ns: List<&2, Nat>, +tr: Sn.Session.Trace, +gives: {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) ->
   F.Ends(Fs.Flow.run.of(bound(~Tune.limits())(q)(p)(i)(rs)(good)(ns)(tr)(gives), Fs.Prog.blocks(q), i, rs)):
   run(~Tune.limits(), q, p, i, rs, good, ns, tr, gives)
+
+# With those of the SPIR-V target
+# ------------------------------
+
+def ends.spirv() -> St.Ends.law(~Tus.limits(), ~bound(~Tus.limits())):
+  ends(~Tus.limits())
+
+def turns.spirv() -> St.Turns.law(~Tus.limits(), ~bound(~Tus.limits())):
+  turns(~Tus.limits())
+
+def run.spirv(+q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: F.Bs(), +good: St.Run.good(~Tus.limits(), Ro.Run{q, p, i, rs}), +ns: List<&2, Nat>, +tr: Sn.Session.Trace, +gives: {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) ->
+  F.Ends(Fs.Flow.run.of(bound(~Tus.limits())(q)(p)(i)(rs)(good)(ns)(tr)(gives), Fs.Prog.blocks(q), i, rs)):
+  run(~Tus.limits(), q, p, i, rs, good, ns, tr, gives)

@@ -8,7 +8,7 @@ TASKS, in this order. The statements are in steps.bend; you prove them and do no
 STATE
 1. Turns.law: PROVEN, src/Targets/shared/roles/proofs/turns_law.bend (turns.wasm). Told.law: the proof is in done_law.bend of wip/simoutput, for both targets; the copy that was here is gone.
    Whole book of the merge 7e88db4: 115,739 of 115,739 defs. Whole book of the merge 95ac7d1 (with 646ede7, Run.good with Apart): 116,056 of 116,056. All defs of the file are in both.
-2. Kinds.law: OPEN, no proof written; simrole may take it (it asked for part 2). Text in steps.bend: part 1 the levels of the frame at each Pa.Path.fork, part 2 what a helper gives to its hook.
+2. Kinds.law: the track simrole has it, both parts; here no proof is written. Text in steps.bend: part 1 the levels of the frame at each Pa.Path.fork, part 2 what a helper gives to its hook.
    FOUND  a frame of the plain code (Nt.Side.tree) can get a LIST: bench/progs/inc.bend with n = 0. So "each value that comes to a frame is a term" is false; the law does not say it.
    TRIED  a scan of Flow over 25 programs of bench/progs and tests/progs, n = 0 and n = 64, 300,000 steps: no frame with a mixed or odd level, no Op.con whose tail is no list. It looked at the ordinary run only, not at child paths or holes.
    FACT   Drive/impl.bend emits no Fl.Op.con: lists come from Flat (Code.flat), Rt.lists and the frame of Rt.apply only. State.is_fine checks the head of a con, not its tail.
@@ -16,7 +16,7 @@ STATE
           (from def.kinds of Flat/proofs/run_kind.bend), and no odd level in a push. Difficulty: a block of Flat gets lists as parameters, so each function needs a table entry that says which ones.
           In the other way, by simulation, Lvs.are of Flat/proofs/run_env.bend says already that each level of a plain block is a term or a list; but it speaks of real runs, with no holes. simrole is asked.
    PART 2 Code.cut takes no code with a push whose rest makes a call, so the call beside is a jump, app, apply or eval, which gives a term in the plain code (Kd of Code/proofs/kinds.bend).
-3. Ends.law: proven in the small book (eval.flow stubbed there); THE WHOLE BOOK HAS NOT JUDGED IT YET. src/Targets/shared/roles/proofs/ends_law.bend (ends, ends.wasm), imported in src/main.bend. No text of a law changed; is_ok(q) and Apart(q) come from Run.good (merge of a11b069).
+3. Ends.law: PROVEN. Whole book of 17989d4e3: 116,472 of 116,472 defs, with ends.wasm, turns.wasm and run.wasm. The .spirv defs: only a small book of 2aeaa569d. src/Targets/shared/roles/proofs/ends_law.bend (ends, ends.wasm), imported in src/main.bend. No text of a law changed; is_ok(q) and Apart(q) come from Run.good (merge of a11b069).
    ONE BOUND for Ends.law and Turns.law: `bound` of ends_law.bend, with `turns` / `turns.wasm` for Turns.law at this bound. Use bound(~Tune.limits()) with ends.wasm and turns.wasm of ends_law.bend.
    The bound of turns_law.bend is the smaller one, for Turns.law only: do not mix the two.
    Also `run` / `run.wasm`: at this bound Flow.run.of of the whole run is not `more` (the form of main_paid.bend of simrow).
