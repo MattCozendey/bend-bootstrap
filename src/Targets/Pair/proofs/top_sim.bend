@@ -151,12 +151,13 @@ def fate.none(fate: Vs()) -> NoTake(fate, Nil{}):
     case Con{_, _}: Unit{}
 
 # the choice of a step without a take
-def takes.none(+f: Ho.Fix, +v: Lo.Fin, +gg: Nat, +m: Nat, +r: Ho.Run, +y: Ne.Y, h: Says(f, v, gg, 2n, m, y, Run.rs(r), qs(r))) -> Takes(f, v, gg, m, r, y):
-  +rs: Bytes() = Run.rs(r)
-  +qs: Bytes() = qs(r)
-  Tuple{Nil{}, Tuple{fate.none(Run.fate(r)), ends.as(f, v, gg, 2n, m, qs, cs => n => after(n, Ne.said(y, cs), rs, qs), cs => n => after(n, Ne.takes(Nil{}, Ne.both(y, cs), Ne.says()), rs, qs), Flat(y), FlatT(y, Nil{}), h,
+def taking.none(+f: Ho.Fix, +v: Lo.Fin, +gg: Nat, +m: Nat, +y: Ne.Y, +rs: Bytes(), +qs: Bytes(), h: Says(f, v, gg, 2n, m, y, rs, qs)) -> Taking(f, v, gg, m, y, rs, qs, Nil{}):
+  ends.as(f, v, gg, 2n, m, qs, cs => n => after(n, Ne.said(y, cs), rs, qs), cs => n => after(n, Ne.takes(Nil{}, Ne.both(y, cs), Ne.says()), rs, qs), Flat(y), FlatT(y, Nil{}), h,
     +cs => +n => Equal.cong(Ne.MP(), Ex.Run, z => after(n, z, rs, qs), N.Both.say(~I.X, ~I.X, Ne.both(y, cs), Nil{}, False{}), Ne.said(y, cs), Ne.say.is(y, cs)),
-    e => Equal.trans(Ne.MP(), last()(Ne.both(y, Nil{})), Ne.said(y, Nil{}), Ne.says()(Ne.both(y, Nil{})), e, Equal.sym(Ne.MP(), Ne.says()(Ne.both(y, Nil{})), Ne.said(y, Nil{}), Ne.say.is(y, Nil{}))))}}
+    e => Equal.trans(Ne.MP(), last()(Ne.both(y, Nil{})), Ne.said(y, Nil{}), Ne.says()(Ne.both(y, Nil{})), e, Equal.sym(Ne.MP(), Ne.says()(Ne.both(y, Nil{})), Ne.said(y, Nil{}), Ne.say.is(y, Nil{}))))
+
+def takes.none(+f: Ho.Fix, +v: Lo.Fin, +gg: Nat, +m: Nat, +r: Ho.Run, +y: Ne.Y, h: Says(f, v, gg, 2n, m, y, Run.rs(r), qs(r))) -> Takes(f, v, gg, m, r, y):
+  Tuple{Nil{}, Tuple{fate.none(Run.fate(r)), taking.none(f, v, gg, m, y, Run.rs(r), qs(r), h)}}
 
 # The bounds
 # ----------
