@@ -1,5 +1,19 @@
-STATE OF THE TRACK CODEC (branch wip/codec, last commit b6a09361)
+STATE OF THE TRACK CODEC (branch wip/codec), newest first
 ================================================================
+SINCE THE MOVE TO A MACHINE OF ITS OWN (this part rules over the older text below)
+- Merged e603c66d. Seed 64 of the writer runs passed, all 150 cases: 140 in tests of ten, ten as tests of one case (the ten together are too large for the solver).
+- block.write and block.writes are PROVEN: P/block_write.bend, laws in P/block_laws.bend with the text they had. block_open.bend has only block.read and block.reads now.
+- The files, in the order of their imports: block_sense, block_state (the context Ctx, the invariant Ok = Inv, Num, Mn, and one word more), block_known, block_one (entries of one word), block_run and
+  block_last (raw runs for a value with a cell), block_count (a value and its fields), block_load (the loop), block_first, block_cell (a new value with a cell), block_own (its own words), block_write.
+- It.old in block_items.bend says now that its word is a pointer (Wd.is_ptr): a flat array would fit it otherwise.
+- The count of an offer: P/offer_count.bend. The machine makes no frame with more than Cell.limit = 262,143 words (made), so the count has 24 bits (counted), and the two expressions of Fun.offer give it
+  and the flag of the law (size.is, flag.is). Only frames of at most 31 values wait at all (site.few). NOT proven: the run of Fun.offer as a whole. limit.fits takes about 7 s of the solver.
+- All counts are from the scratch copy without the open laws of other tracks. The whole book has not been judged yet, and src/main.bend imports none of these files yet.
+- Traps found: a pattern variable in an impossible case can hide a name of the goal (nat{+n}); Op.size.of does not compute for an unknown first word, so give it a case for each word;
+  "the kernel cannot say this program" names no def, so cut the file in halves (compile a root file that imports the cut file and names_fine, field_read and field_size).
+
+THE OLDER TEXT
+==============
 Paths are relative to the repo. P = src/Targets/shared/roles/proofs. <WT> = the root of the worktree, <S> = a scratch folder.
 Older notes, still true: .cache/merge/roles-codec.txt and its folder.
 
