@@ -28,6 +28,7 @@ import ../right.bend as R
 import ./own_law.bend as Ow
 import ./own_shipped.bend as Os
 import ./right_facts.bend as Rf
+import ./wasm_more.bend as Mo
 import ./right_loop.bend as L
 
 def Trs() -> Data:
@@ -436,13 +437,13 @@ def four.one(~H: Data, ~Z: Data, ~size: H -> Z, ~machine: Nat -> T.Bytes() -> H 
 
 def four.two(~H: Data, ~Z: Data, ~size: H -> Z, ~machine: Nat -> T.Bytes() -> H -> I.X, +m: Nat, +ds: List<&2, Bk.Def>, +p: T.Bytes(), +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, +a: T.Bytes(), +b: T.Bytes(), h: Tops(~H, ~Z, ~size, ~machine, m, p, a, b)) ->
   T.NoOtherFailure(R.Driver<H>, R.Size<Z>, d => R.Driver.size(~H, ~Z, ~size, d), o => Ws.Outcome.is_limit(o), f => i => rs => d => R.run(~H, ~machine, f, Both.bytes(m, p, a, b), i, rs, d), p):
-  (x, (y, (ends, more))) = h
-  +i => +rs => +ns => +tr => +s => +e => failure.at(~H, ~Z, ~size, ~machine, m, ds, p, read, a, b, i, rs, tr, (ns, e), s, (x, y), more, ends(i)(rs)(tr)((ns, e))(s), failure(m, p)(i)(rs)(ns)(tr)(Size.word(~Z, s))(e))
+  (x, (y, ends)) = h
+  +i => +rs => +ns => +tr => +s => +e => failure.at(~H, ~Z, ~size, ~machine, m, ds, p, read, a, b, i, rs, tr, (ns, e), s, (x, y), Mo.more(Module(m, p)), ends(i)(rs)(tr)((ns, e))(s), failure(m, p)(i)(rs)(ns)(tr)(Size.word(~Z, s))(e))
 
 def four.three(~H: Data, ~Z: Data, ~size: H -> Z, ~machine: Nat -> T.Bytes() -> H -> I.X, +m: Nat, +ds: List<&2, Bk.Def>, +p: T.Bytes(), +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, +a: T.Bytes(), +b: T.Bytes(), h: Tops(~H, ~Z, ~size, ~machine, m, p, a, b)) ->
   T.EnoughMemory(R.Driver<H>, R.Size<Z>, d => R.Driver.size(~H, ~Z, ~size, d), d => R.Driver.is_open(~H, d), q => i => rs => ns => s => R.Size.is_enough(~Z, q, i, rs, ns, s), f => i => rs => d => R.run(~H, ~machine, f, Both.bytes(m, p, a, b), i, rs, d), p):
-  (x, (y, (ends, more))) = h
-  +i => +rs => +ns => +tr => +s => +e => g => memory.at(~H, ~Z, ~size, ~machine, m, ds, p, read, a, b, i, rs, tr, (ns, e), s, (x, y), more, ends(i)(rs)(tr)((ns, e))(s), memory(m, p)(i)(rs)(ns)(tr)(Size.word(~Z, s))(e)(enough.of(~Z, p, i, rs, ns, s, g)))
+  (x, (y, ends)) = h
+  +i => +rs => +ns => +tr => +s => +e => g => memory.at(~H, ~Z, ~size, ~machine, m, ds, p, read, a, b, i, rs, tr, (ns, e), s, (x, y), Mo.more(Module(m, p)), ends(i)(rs)(tr)((ns, e))(s), memory(m, p)(i)(rs)(ns)(tr)(Size.word(~Z, s))(e)(enough.of(~Z, p, i, rs, ns, s, g)))
 
 def four.four(~H: Data, ~Z: Data, ~size: H -> Z, ~machine: Nat -> T.Bytes() -> H -> I.X, +m: Nat, +ds: List<&2, Bk.Def>, +p: T.Bytes(), +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, +a: T.Bytes(), +b: T.Bytes(), h: Tops(~H, ~Z, ~size, ~machine, m, p, a, b)) ->
   T.InSubset(R.Driver<H>, f => i => rs => d => R.run(~H, ~machine, f, Both.bytes(m, p, a, b), i, rs, d)):

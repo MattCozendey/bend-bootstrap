@@ -1,9 +1,10 @@
 # What the law of a pair needs of the loop of its coordinator
 # ===========================================================
 #
-# Three facts on the loop (own_law.bend) for the programs a and b of the roles, and one on the ordinary program. right_top.bend makes the law of
-# ../right.bend from them. Nothing here is proven. right: how the loop ends. asks: what the user has seen by each request of the loop, at its end or
-# not. ends: one number of requests and one fuel for all drivers of a size. more: a session that ended does so with more fuel, too.
+# Three facts on the loop (own_law.bend) for the programs a and b of the roles. right_top.bend makes the law of
+# ../right.bend from them. They are not proven here. right: how the loop ends. asks: what the user has seen by each request of the loop, at its end or
+# not. ends: one number of requests and one fuel for all drivers of a size. Wasm.more, that a session that ended does so with more
+# fuel, too, is proven in wasm_more.bend.
 
 import Base
 import ../../../Session/impl.bend as Sn
@@ -72,4 +73,4 @@ def Wasm.more(+w: T.Bytes()) -> Type:
 
 # all of them
 def Facts(~H: Data, ~Z: Data, ~size: H -> Z, ~machine: Nat -> T.Bytes() -> H -> I.X, +w: T.Bytes(), +a: T.Bytes(), +b: T.Bytes(), +p: T.Bytes()) -> Type:
-  Loop.right(~H, ~machine, w, a, b, p) & Loop.asks(~H, ~machine, w, a, b, p) & Loop.ends(~H, ~Z, ~size, ~machine, w, a, b, p) & Wasm.more(w)
+  Loop.right(~H, ~machine, w, a, b, p) & Loop.asks(~H, ~machine, w, a, b, p) & Loop.ends(~H, ~Z, ~size, ~machine, w, a, b, p)
