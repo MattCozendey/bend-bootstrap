@@ -230,6 +230,8 @@ import ./Targets/Spirv/Build/proofs/lanes_boots_host.bend as LanesBootsHost
 import ./Targets/Spirv/Build/proofs/lanes_solo.bend as LanesSolo
 import ./Targets/Spirv/Build/proofs/lanes_boots_real.bend as LanesBootsReal
 import ./Targets/Spirv/Build/proofs/lanes_boots_last.bend as LanesBootsLast
+import ./Targets/Spirv/Machine/proofs/echo_touched.bend as LanesEchoTouched
+import ./Targets/Spirv/Build/proofs/lanes_echo_touched.bend as LanesEchoOwner
 import ./Targets/Spirv/Build/proofs/lanes_marks.bend as LanesMarks
 import ./Targets/Spirv/Build/proofs/lanes_quiet_choice.bend as LanesQuiet
 import ./Targets/Spirv/Build/proofs/lanes_flags_shown.bend as LanesFlagsShown
