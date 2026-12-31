@@ -329,21 +329,21 @@ def stays.same(+k: Nat, +bs: M.Bs(), +cs: M.Bs(), +c: Fl.Code, +c2: Fl.Code, +hs
       (Cs.stuck(k, bs, cs, c, [0n], hs, v, c2, Cu.End.value{}, ks, js, i, t, z, g), Sk.ends(k, bs, Wa.St(c, v, ks), hs, g))
 
 def stays.start(ok: Bool, +k: Nat, +bs: M.Bs(), +cs: M.Bs(), +n: Nat, +c: Fl.Code, +c2: Fl.Code, +hs: Nc.Holes(), +vs: Fl.Val, +x: Fl.Val, +js: M.Fs(), +ks: M.Fs(), +i: Q.In([0n], hs), +e: {Nc.Holes.has(hs, 0n) == True{} : Bool}, +q: {Nat.is_eq(n, 1n+Fl.Val.length(vs)) == ok : Bool},
-  t: {Cu.Code.cut(c, n, [0n], Cu.End.value{}) == Some{c2} : Cs.MC()}, z: A.T(Of.is.cut(c, n, hs, Cu.End.value{})), h: Sk.Sticks(k, bs, Fl.Step.start(ok, c, Fl.Val.con{Fl.Val.opq{}, vs}, Nil{}), hs), w: Vm.Right(bs, Fl.Step.start(ok, c, Fl.Val.con{x, vs}, ks))) ->
+  t: {Cu.Code.cut(c, n, [0n], Cu.End.value{}) == Some{c2} : Cs.MC()}, z: A.T(Of.is.cut(c, 1n+Fl.Val.length(vs), hs, Cu.End.value{})), h: Sk.Sticks(k, bs, Fl.Step.start(ok, c, Fl.Val.con{Fl.Val.opq{}, vs}, Nil{}), hs), w: Vm.Right(bs, Fl.Step.start(ok, c, Fl.Val.con{x, vs}, ks))) ->
   Halts(bs, cs, Fl.Step.start(ok, c, Fl.Val.con{x, vs}, ks), Wa.St(c2, Fl.Val.con{x, vs}, js)):
   match ok:
     case True{}:
       +l = {K.eq.nat(n, 1n+Fl.Val.length(vs), q) : {n == 1n+Fl.Val.length(vs) : Nat}}
-      stays.same(k, bs, cs, c, c2, hs, Fl.Val.con{x, vs}, js, ks, i, (%l : {Cu.Code.cut(c, _, [0n], Cu.End.value{}) == Some{c2} : Cs.MC()}; t), (%l : A.T(Of.is.cut(c, _, hs, Cu.End.value{})); z),
+      stays.same(k, bs, cs, c, c2, hs, Fl.Val.con{x, vs}, js, ks, i, (%l : {Cu.Code.cut(c, _, [0n], Cu.End.value{}) == Some{c2} : Cs.MC()}; t), z,
         Sk.same(k, bs, c, hs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{x, vs}, Nil{}, ks, hole.same(hs, x, vs, e), h), w)
     case False{}:
       Sk.not.sticks(Halts(bs, cs, Fl.Step.wrong{}, Wa.St(c2, Fl.Val.con{x, vs}, js)), Ro.Step.sticks(k, bs, Fl.Step.wrong{}, hs), Ro.Step.sticks(k, bs, Fl.Step.wrong{}, hs), {==}, Sk.sticks.wrong(k, bs, hs), h)
 
-def stays(+k: Nat, +bs: M.Bs(), +cs: M.Bs(), +u: Nt.Fn, +g: Nt.Fn, +n: Nat, +c: Fl.Code, +c2: Fl.Code, +hs: Nc.Holes(), +vs: Fl.Val, +x: Fl.Val, +js: M.Fs(), +ks: M.Fs(), +e: {Ro.Holes.are_in([0n], hs) == True{} : Bool}, z: H.Cutting(bs, u, g, n, c, c2, Cu.End.value{}), y: A.T(Of.is.cut(c, n, hs, Cu.End.value{})),
+def stays(+k: Nat, +bs: M.Bs(), +cs: M.Bs(), +u: Nt.Fn, +g: Nt.Fn, +n: Nat, +c: Fl.Code, +c2: Fl.Code, +hs: Nc.Holes(), +vs: Fl.Val, +x: Fl.Val, +js: M.Fs(), +ks: M.Fs(), +e: {Ro.Holes.are_in([0n], hs) == True{} : Bool}, z: H.Cutting(bs, u, g, n, c, c2, Cu.End.value{}), y: A.T(St.Block.is_cut(Fl.Block.find(bs, u), 1n+Fl.Val.length(vs), hs)),
   h: Sk.Sticks(k, bs, Fl.Step.ret(bs, Fl.Val.opq{}, [Fl.Frame{u, vs}]), hs), w: Vm.Right(bs, Fl.Step.ret(bs, x, Con{Fl.Frame{u, vs}, ks}))) -> Stays(bs, cs, c2, u, vs, x, js, ks):
   (+d, t) = z
   %Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(bs, u), Some{Fl.Block{g, Fl.Way.frame{}, n, c}}, d) : Halts(bs, cs, Fl.Step.enter(_, Fl.Way.frame{}, Fl.Val.con{x, vs}, ks), Wa.St(c2, Fl.Val.con{x, vs}, js))
-  stays.start(Nat.is_eq(n, 1n+Fl.Val.length(vs)), k, bs, cs, n, c, c2, hs, vs, x, js, ks, in.zero(hs, e), K.and.l(Nc.Holes.has(hs, 0n), True{}, e), {==}, t, y,
+  stays.start(Nat.is_eq(n, 1n+Fl.Val.length(vs)), k, bs, cs, n, c, c2, hs, vs, x, js, ks, in.zero(hs, e), K.and.l(Nc.Holes.has(hs, 0n), True{}, e), {==}, t, (%d : A.T(St.Block.is_cut(_, 1n+Fl.Val.length(vs), hs)); y),
     (%d : Sk.Sticks(k, bs, Fl.Step.enter(_, Fl.Way.frame{}, Fl.Val.con{Fl.Val.opq{}, vs}, Nil{}), hs); h), (%d : Vm.Right(bs, Fl.Step.enter(_, Fl.Way.frame{}, Fl.Val.con{x, vs}, ks)); w))
 
 # The program is never wrong
@@ -778,7 +778,7 @@ def by.offer(+q: Fs.Prog, +w: Tg.Bytes(), +i: Tg.Bytes(), +rs: Tf.Bs(), r: Runs(
 
 def by.place(+q: Fs.Prog, +w: Tg.Bytes(), +i: Tg.Bytes(), +rs: Tf.Bs(), r: Runs(q, i, rs), +path: Pa.Path, +k: Nat, +u: Nt.Fn, +vs: Fl.Val, +g3: Nt.Fn, +us: Fl.Val, +hs: Nc.Holes(), +o: Pa.Offer, +x: Fl.Val, +y: Fl.Val,
   +pl: {Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{Pa.Place{Fl.Frame{u, vs}, [0n]}} : Maybe<&2, Pa.Place>}, h: St.Place.has(Fs.Prog.blocks(q), Pa.Place{Fl.Frame{u, vs}, [0n]}, k, Pa.Offer{g3, us, hs}), l: Ro.Offer.is_like(o, Pa.Offer{g3, us, hs}), g: Ro.Offer.gives(Ro.Run{q, w, i, rs}, o, y),
-  +cs: M.Bs(), +hk: Vm.Has.hook(cs), +g2: Nt.Fn, +n: Nat, +c: Fl.Code, +c2: Fl.Code, z: H.Cutting(Fs.Prog.blocks(q), u, g2, n, c, c2, Cu.End.value{}), v: A.T(Of.is.cut(c, n, hs, Cu.End.value{})), +js: M.Fs(), +ks: M.Fs(), right: Vm.Right(Fs.Prog.blocks(q), Fl.Step.ret(Fs.Prog.blocks(q), x, Con{Fl.Frame{u, vs}, ks}))) ->
+  +cs: M.Bs(), +hk: Vm.Has.hook(cs), +g2: Nt.Fn, +n: Nat, +c: Fl.Code, +c2: Fl.Code, z: H.Cutting(Fs.Prog.blocks(q), u, g2, n, c, c2, Cu.End.value{}), v: A.T(St.Block.is_cut(Fl.Block.find(Fs.Prog.blocks(q), u), 1n+Fl.Val.length(vs), hs)), +js: M.Fs(), +ks: M.Fs(), right: Vm.Right(Fs.Prog.blocks(q), Fl.Step.ret(Fs.Prog.blocks(q), x, Con{Fl.Frame{u, vs}, ks}))) ->
   Follows(Fs.Prog.blocks(q), cs, c2, u, vs, x, y, js, ks):
   match h:
     case Inl{+of}:
@@ -788,13 +788,13 @@ def by.place(+q: Fs.Prog, +w: Tg.Bytes(), +i: Tg.Bytes(), +rs: Tf.Bs(), r: Runs(
       Inl{stays(k, Fs.Prog.blocks(q), cs, u, g2, n, c, c2, hs, vs, x, js, ks, e, z, v, s, right)}
 
 # LAW: the offer real waits for the frame of u and vs, and main sent mine for it (Held.fine). y is the answer (Claim.gives). A value x comes to the frame.
-# cs: the blocks of main. c2: the cut of the code c of the frame, which has a cut with the holes of the offer too. js, ks: the frames of main and of the source
+# cs: the blocks of main. c2: the cut of the code c of the frame. js, ks: the frames of main and of the source
 def the_answer_follows(+q: Fs.Prog, +w: Tg.Bytes(), +i: Tg.Bytes(), +rs: Tf.Bs(), +cuts: List<&2, Cu.Cut>, +u: Nt.Fn, +vs: Fl.Val, +g1: Nt.Fn, +path: Pa.Path, +k: Nat, real: Pa.Offer, +o: Pa.Offer, +tk: Th.Now, +x: Fl.Val, +y: Fl.Val,
   h: St.Held.fine(cuts, Ro.Run{q, w, i, rs}, Fl.Frame{u, vs}, St.Held{g1, path, k, real, Th.Mine{o, tk}}), g: Ro.Offer.gives(Ro.Run{q, w, i, rs}, o, y),
-  +cs: M.Bs(), +hk: Vm.Has.hook(cs), +g2: Nt.Fn, +n: Nat, +c: Fl.Code, +c2: Fl.Code, z: H.Cutting(Fs.Prog.blocks(q), u, g2, n, c, c2, Cu.End.value{}), v: A.T(Of.is.cut(c, n, Pa.Offer.gaps(real), Cu.End.value{})), +js: M.Fs(), +ks: M.Fs(),
+  +cs: M.Bs(), +hk: Vm.Has.hook(cs), +g2: Nt.Fn, +n: Nat, +c: Fl.Code, +c2: Fl.Code, z: H.Cutting(Fs.Prog.blocks(q), u, g2, n, c, c2, Cu.End.value{}), +js: M.Fs(), +ks: M.Fs(),
   +p: St.Place, at: Here(q, w, i, rs, p, Fl.Step.ret(Fs.Prog.blocks(q), x, Con{Fl.Frame{u, vs}, ks}))) -> Follows(Fs.Prog.blocks(q), cs, c2, u, vs, x, y, js, ks):
   match real:
     case Pa.Offer{+g3, +us, +hs}:
-      (_, (+pl, (e, l))) = h
+      (_, (+pl, (e, (l, v)))) = h
       (r, (safe, a)) = at
       by.place(q, w, i, rs, r, path, k, u, vs, g3, us, hs, o, x, y, pl, e, offer.like(o, Pa.Offer{g3, us, hs}, l), g, cs, hk, g2, n, c, c2, z, v, js, ks, right.of(Ro.Run{q, w, i, rs}, p, Fl.Step.ret(Fs.Prog.blocks(q), x, Con{Fl.Frame{u, vs}, ks}), a, safe))

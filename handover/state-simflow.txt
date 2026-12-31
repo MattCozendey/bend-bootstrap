@@ -19,7 +19,6 @@ STATE OF 1, 4, 2 (all in src/Targets/shared/roles/proofs; the small books of han
   STILL OWED for these laws, not proven:
     Has(New(q), Fix.bs(x)) of role_call.bend: role_has.bend proves it (a_role_has_the_blocks) for a role with the start st and stubs, and the homes ps and more.
       That Fix.bs(x) of a real role has this form is part of lemma 5.
-    The premise is.cut (c, n, holes of the offer) of the_answer_follows goes into Held.fine; the author of state.bend writes it.
   AFTER 1, 4, 2
     law round (Select/proofs/sim_round.bend) is stronger: Round.next also says Ends.in(s, d), Round.pass also Goes.over(c, d). The old and the new text are in the message of 3042a36.
       Tail.call(s) == Some{d} alone is false in Round.next: a pair whose first part is Data goes to Rt.eval. That is the second case of Ends.in.
