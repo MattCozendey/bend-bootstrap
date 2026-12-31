@@ -7,7 +7,10 @@
 import Base
 import ../../../../Shared/tree.bend as Tr
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/path.bend as Pt
 import ../../../../Shared/proofs/numop.bend as Q
+import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../../Shared/proofs/tree.bend as Tp
 import ../../role.bend as Ro
 import ../../link.bend as L
 import ./inv.bend as I
@@ -135,10 +138,21 @@ def calm.side(s: L.Side) -> CalmSide:
 type Calm is Data:
   Calm{main: Bool, cap: Nat, slots: U32, shapes: L.Dict(L.Shape), one: CalmSide, two: CalmSide, out: CalmSide, places: List<&2, L.Who>, ask: Maybe<&2, L.Body>, asked: L.Us(), gone: L.Us()}
 
+# the blocks without their counts
+def bone(u: Unit, m: Maybe<&2, L.Shape>) -> Maybe<&2, L.Shape>:
+  match m:
+    case Some{L.Shape{kids, size, _}}:
+      Some{L.Shape{kids, size, 0n}}
+    case None{}:
+      None{}
+
+def bones(t: L.Dict(L.Shape)) -> L.Dict(L.Shape):
+  Tr.Tree.map(~Maybe<&2, L.Shape>, ~Maybe<&2, L.Shape>, ~Unit, ~bone, Unit{}, t)
+
 def calm(l: L.Link) -> Calm:
   match l:
     case L.Link{main, cap, slots, _, shapes, _, one, two, out, places, ask, asked, _, gone}:
-      Calm{main, cap, slots, shapes, calm.side(one), calm.side(two), calm.side(out), places, ask, asked, gone}
+      Calm{main, cap, slots, bones(shapes), calm.side(one), calm.side(two), calm.side(out), places, ask, asked, gone}
 
 # from l to m: cut are the calls that are not open any longer, done those that nobody has any longer
 def Turn.at(-l: L.Link, -m: L.Link, -cut: L.Us(), -done: L.Us(), +k: U32) -> Data:
@@ -293,11 +307,11 @@ def turn.out(+l: L.Link, +c: U32, +x: L.Call, +h: {I.call(l, c) == Some{x} : May
 def calm.set(l: L.Link, w: L.Who, -s: L.Side, e: {calm.side(s) == calm.side(L.Link.side(l, w)) : CalmSide}) -> {calm(L.Link.set(l, w, s)) == calm(l) : Calm}:
   match l w:
     case L.Link{main, cap, slots, _, shapes, _, one, two, out, places, ask, asked, _, gone} L.Who.one{}:
-      Equal.cong(CalmSide, Calm, z => Calm{main, cap, slots, shapes, z, calm.side(two), calm.side(out), places, ask, asked, gone}, calm.side(s), calm.side(one), e)
+      Equal.cong(CalmSide, Calm, z => Calm{main, cap, slots, bones(shapes), z, calm.side(two), calm.side(out), places, ask, asked, gone}, calm.side(s), calm.side(one), e)
     case L.Link{main, cap, slots, _, shapes, _, one, two, out, places, ask, asked, _, gone} L.Who.two{}:
-      Equal.cong(CalmSide, Calm, z => Calm{main, cap, slots, shapes, calm.side(one), z, calm.side(out), places, ask, asked, gone}, calm.side(s), calm.side(two), e)
+      Equal.cong(CalmSide, Calm, z => Calm{main, cap, slots, bones(shapes), calm.side(one), z, calm.side(out), places, ask, asked, gone}, calm.side(s), calm.side(two), e)
     case L.Link{main, cap, slots, _, shapes, _, one, two, out, places, ask, asked, _, gone} L.Who.out{}:
-      Equal.cong(CalmSide, Calm, z => Calm{main, cap, slots, shapes, calm.side(one), calm.side(two), z, places, ask, asked, gone}, calm.side(s), calm.side(out), e)
+      Equal.cong(CalmSide, Calm, z => Calm{main, cap, slots, bones(shapes), calm.side(one), calm.side(two), z, places, ask, asked, gone}, calm.side(s), calm.side(out), e)
 
 def calm.push(s: L.Side, -f: Bool, -x: L.What, -c: U32) -> {calm.side(L.Side.push(s, f, x, c)) == calm.side(s) : CalmSide}:
   match s:
@@ -450,3 +464,75 @@ def turn.bare.at(m: Maybe<&2, L.Call>, +l: L.Link, +c: U32, +h: {I.call(l, c) ==
 
 def turn.bare(+l: L.Link, +c: U32) -> Turn(l, L.Link.edit(l, c, y => L.Call.with_parts(y, Tr.Tree.none{})), Nil{}, Nil{}):
   turn.bare.at(I.call(l, c), l, c, {==})
+
+# The blocks after one user more
+# ------------------------------
+
+def bones.set(w: Pt.Path, t: L.Dict(L.Shape), -y: L.Shape, -z: L.Shape, h: {Tp.at(Maybe<&2, L.Shape>, w, t, None{}) == Some{y} : Maybe<&2, L.Shape>}, +e: {bone(Unit{}, Some{z}) == bone(Unit{}, Some{y}) : Maybe<&2, L.Shape>}) ->
+  {bones(Tp.set(Maybe<&2, L.Shape>, w, t, Some{z}, None{})) == bones(t) : L.Dict(L.Shape)}:
+  match w t:
+    case Pt.Path.here{} Tr.Tree.none{}:
+      K.none.some(L.Shape, {bones(Tr.Tree.node{Some{z}, Tr.Tree.none{}, Tr.Tree.none{}}) == Tr.Tree.none{} : L.Dict(L.Shape)}, y, h)
+    case Pt.Path.lo{+r} Tr.Tree.none{}:
+      K.none.some(L.Shape, {bones(Tp.set(Maybe<&2, L.Shape>, Pt.Path.lo{r}, Tr.Tree.none{}, Some{z}, None{})) == Tr.Tree.none{} : L.Dict(L.Shape)}, y, h)
+    case Pt.Path.hi{+r} Tr.Tree.none{}:
+      K.none.some(L.Shape, {bones(Tp.set(Maybe<&2, L.Shape>, Pt.Path.hi{r}, Tr.Tree.none{}, Some{z}, None{})) == Tr.Tree.none{} : L.Dict(L.Shape)}, y, h)
+    case Pt.Path.here{} Tr.Tree.node{x, lo, hi}:
+      Equal.cong(Maybe<&2, L.Shape>, L.Dict(L.Shape), u => Tr.Tree.node{u, bones(lo), bones(hi)}, bone(Unit{}, Some{z}), bone(Unit{}, x),
+        (%Equal.sym(Maybe<&2, L.Shape>, x, Some{y}, h) : {bone(Unit{}, Some{z}) == bone(Unit{}, _) : Maybe<&2, L.Shape>}; e))
+    case Pt.Path.lo{+r} Tr.Tree.node{x, +lo, hi}:
+      Equal.cong(L.Dict(L.Shape), L.Dict(L.Shape), u => Tr.Tree.node{bone(Unit{}, x), u, bones(hi)}, bones(Tp.set(Maybe<&2, L.Shape>, r, lo, Some{z}, None{})), bones(lo), bones.set(r, lo, y, z, h, e))
+    case Pt.Path.hi{+r} Tr.Tree.node{x, lo, +hi}:
+      Equal.cong(L.Dict(L.Shape), L.Dict(L.Shape), u => Tr.Tree.node{bone(Unit{}, x), bones(lo), u}, bones(Tp.set(Maybe<&2, L.Shape>, r, hi, Some{z}, None{})), bones(hi), bones.set(r, hi, y, z, h, e))
+
+def bones.add(+t: L.Dict(L.Shape), +n: U32, +y: L.Shape, +z: L.Shape, h: {Tr.Tree.get(~L.Shape, t, n) == Some{y} : Maybe<&2, L.Shape>}, +e: {bone(Unit{}, Some{z}) == bone(Unit{}, Some{y}) : Maybe<&2, L.Shape>}) ->
+  {bones(Tr.Tree.add(~L.Shape, t, n, z)) == bones(t) : L.Dict(L.Shape)}:
+  +w = Tp.way(Nu.n33(), n)
+  %Equal.sym(L.Dict(L.Shape), Tr.Tree.set(~Maybe<&2, L.Shape>, ~None{}, t, n, Some{z}), Tp.set(Maybe<&2, L.Shape>, w, t, Some{z}, None{}), Tp.set.of(~Maybe<&2, L.Shape>, ~None{}, t, n, Some{z})) : {bones(_) == bones(t) : L.Dict(L.Shape)}
+  bones.set(w, t, y, z, (%Tp.at.of(~Maybe<&2, L.Shape>, ~None{}, t, n) : {_ == Some{y} : Maybe<&2, L.Shape>}; h), e)
+
+# whether a block is there
+def bones.at(w: Pt.Path, t: L.Dict(L.Shape)) -> {Maybe.is_some(&2, L.Shape, Tp.at(Maybe<&2, L.Shape>, w, bones(t), None{})) == Maybe.is_some(&2, L.Shape, Tp.at(Maybe<&2, L.Shape>, w, t, None{})) : Bool}:
+  match w t:
+    case Pt.Path.here{} Tr.Tree.none{}:
+      {==}
+    case Pt.Path.lo{_} Tr.Tree.none{}:
+      {==}
+    case Pt.Path.hi{_} Tr.Tree.none{}:
+      {==}
+    case Pt.Path.here{} Tr.Tree.node{Some{L.Shape{_, _, _}}, _, _}:
+      {==}
+    case Pt.Path.here{} Tr.Tree.node{None{}, _, _}:
+      {==}
+    case Pt.Path.lo{r} Tr.Tree.node{_, lo, _}:
+      bones.at(r, lo)
+    case Pt.Path.hi{r} Tr.Tree.node{_, _, hi}:
+      bones.at(r, hi)
+
+def bones.has(+t: L.Dict(L.Shape), +k: U32) -> {L.Dict.has(~L.Shape, bones(t), k) == L.Dict.has(~L.Shape, t, k) : Bool}:
+  +w = Tp.way(Nu.n33(), k)
+  %Equal.sym(Maybe<&2, L.Shape>, Tr.Tree.at(~Maybe<&2, L.Shape>, ~None{}, bones(t), k), Tp.at(Maybe<&2, L.Shape>, w, bones(t), None{}), Tp.at.of(~Maybe<&2, L.Shape>, ~None{}, bones(t), k)) :
+    {Maybe.is_some(&2, L.Shape, _) == L.Dict.has(~L.Shape, t, k) : Bool}
+  %Equal.sym(Maybe<&2, L.Shape>, Tr.Tree.at(~Maybe<&2, L.Shape>, ~None{}, t, k), Tp.at(Maybe<&2, L.Shape>, w, t, None{}), Tp.at.of(~Maybe<&2, L.Shape>, ~None{}, t, k)) :
+    {Maybe.is_some(&2, L.Shape, Tp.at(Maybe<&2, L.Shape>, w, bones(t), None{})) == Maybe.is_some(&2, L.Shape, _) : Bool}
+  bones.at(w, t)
+
+def Calm.shapes(c: Calm) -> L.Dict(L.Shape):
+  match c:
+    case Calm{_, _, _, shapes, _, _, _, _, _, _, _}:
+      shapes
+
+def calm.shapes(l: L.Link) -> {Calm.shapes(calm(l)) == bones(L.Link.shapes(l)) : L.Dict(L.Shape)}:
+  match l:
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+# a node that is there stays
+def turn.node(+l: L.Link, +m: L.Link, -cut: L.Us(), -done: L.Us(), +k: U32, t: Turn(l, m, cut, done)) -> {I.l.node(m, k) == I.l.node(l, k) : Bool}:
+  match t:
+    case Tuple{e, _}:
+      %bones.has(L.Link.shapes(m), k) : {_ == I.l.node(l, k) : Bool}
+      %bones.has(L.Link.shapes(l), k) : {L.Dict.has(~L.Shape, bones(L.Link.shapes(m)), k) == _ : Bool}
+      %calm.shapes(m) : {L.Dict.has(~L.Shape, _, k) == L.Dict.has(~L.Shape, bones(L.Link.shapes(l)), k) : Bool}
+      %calm.shapes(l) : {L.Dict.has(~L.Shape, Calm.shapes(calm(m)), k) == L.Dict.has(~L.Shape, _, k) : Bool}
+      Equal.cong(Calm, Bool, z => L.Dict.has(~L.Shape, Calm.shapes(z), k), calm(m), calm(l), e)

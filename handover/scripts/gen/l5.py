@@ -130,7 +130,7 @@ flat('closed',xt(rs='[e]',os='Nil{}'),xt(rs='Nil{}',os='Nil{}'),[(['j'],so(a('Xr
 flat('roots',xt('Nil{}',rs='[e]',os='Nil{}',ps='Nil{}'),xt('Nil{}',rs='[e]',os='Nil{}',ps='Nil{}'),[([],no(a('O',e)),'ho')],[hb('ho','Bool.not(I.c.open(l, e))')],xold={'Xs':lambda A,j:F,'Xp':lambda A,j:F})
 flat('facts',xt(),xt(),[],[],xold={})
 flat('direct',xt(ps='Nil{}'),xt(ps='Nil{}'),[],[],xold={'Xp':lambda A,j:F})
-GOALS={'facts':{'no_away':so(an(a('F',e,'v'),no(a('W','v','out'))),no(a('Aw',e,'k'))),'no_self':so(a('F',e,'out'),no(a('Aw',e,e))),'no_part':so(a('F',e,'out'),no(a('Ui',e)))},
+GOALS={'facts':{'role_part':so(a('Pt',e,'k'),no(a('F','k','out'))),'no_away':so(an(a('F',e,'v'),no(a('W','v','out'))),no(a('Aw',e,'k'))),'no_self':so(a('F',e,'out'),no(a('Aw',e,e))),'no_part':so(a('F',e,'out'),no(a('Ui',e)))},
  'direct':{'lists':so(an(a('O',e),a('U',e,'k')),a('Pt','k',e))},
  'roots':{'part':so(an(a('O','c'),a('R','c',e)),a('Ui','c')),
  'up':so(an(a('O','c'),a('An','c'),a('R','c',e),a('U','c','k')),an(a('O','k'),a('An','k'),a('R','k',e),a('Lw','k','c')))}}
@@ -205,6 +205,25 @@ def bare_op(name,kind):
      ctx={'nw':'Bool.not(L.Us.are(I.Wait.names(L.Side.wait(L.Link.side(l, w0)))))'},
      xold={'Xp':lambda A,j:F,'Xb':lambda A,j:A('bs0',j)},xch={'Xp':lambda A,j:(A('pt0',j),f"Ks.keys(~Unit, parts, {uterm(j)}, hf)"),'Xb':more('bs')}))
 bare_op('bare_at','at'); bare_op('bare_stop','stop')
+# the answer is a value: its node has one user more
+def use():
+    st=Step('use','n1, sh',lambda p:f"Us.use.link({p}, n1, sh)",{})
+    def late(op):
+        i=op.stages.index(st)+1; p=op.T(i-1)
+        return {'Nd':lambda A,j:(A('Nd',j),f"Us.use.node({p}, n1, sh, {uterm(j)}, hs1)"),'Kd':lambda A,j,k:(A('Kd',j,k),f"Us.use.kid({p}, n1, sh, {uterm(j)}, {uterm(k)}, hs1)")}
+    st.main=lambda op,i:f"Us.use.main({op.T(i-1)}, n1, sh)"
+    st.call=lambda op,i,c,q:f"At.of.to({op.T(i-1)}, {op.T(i)}, {c}, {q}, Us.use.calls({op.T(i-1)}, n1, sh))"
+    st.side=lambda op,i,n,v,q:f"At.side.eq(Bool, L.Link.side({op.T(i)}, {v}), L.Link.side({op.T(i-1)}, {v}), {q}, Us.use.side({op.T(i-1)}, n1, sh, {v}))"
+    return step_at(st,late)
+X=call('True{}','runs','L.Answer.none{}'); Y=call('True{}','runs','L.Answer.value{n1}')
+S1V=f"L.Link.put(l, e, {Y})"
+add(mk('answer_value',common(X,FLD.format(o='+runs: L.Runs, +n1: U32, +sh: L.Shape, ')+', '),X,(xt(),xt()),
+ [put(X,Y,{'An':lambda:F,'Av':lambda n:E('n1',n),'Avok':lambda:('s','','Vl','n1')}),use(),far('w1'),push('w1','L.What.answer{}','Qa',lambda p:f"L.Dict.has(~Unit, L.Side.awaits(L.Link.side({p}, w1)), e)")],
+ dict(base(T,T),Z=lambda:C('z0'),Sp=lambda:C('sp0')),
+ [([],orr(C('z0'),C('cs0',e),C('sp0')),'hr'),([],a('Vl','n1'),'hv'),([],a('Nd','n1'),'hn')],
+ [f"+hr: {{{BB} == True{{}} : Bool}}",hb('hv','I.d.value(d, n1)'),hb('hn','I.l.node(l, n1)'),f"+hs1: {{I.shape({S1V}, n1) == Some{{sh}} : Maybe<&2, L.Shape>}}"],
+ consts=['e','w1','t0','n1'],ctx={'z0':'L.Runs.is_none(runs)','sp0':'I.Runs.stops(runs)'},xold={'Xs':lambda A,j:A('cs0',j),'Xt':lambda A,j:A('zs0',j),'Xp':lambda A,j:A('ps0',j)}))
+USES=('answer_value',)
 def tops(s):
     # splits 'a, b' where no bracket is open
     o=[];d=0;c=''
@@ -250,9 +269,9 @@ import ./gets.bend as Ge
 import ./keys.bend as Ks
 import ./edits.bend as Ed
 import ./every.bend as Ev
-'''
+__USE__'''
     for nm in sys.argv[1:]:
-        op=OPS[nm]; out=[HEAD,op.defs()]; bad=0; stats=[]; GL=GOALS.get(nm)
+        op=OPS[nm]; out=[HEAD.replace('__USE__','import ./rest_use.bend as Us\n' if nm in USES else ''),op.defs()]; bad=0; stats=[]; GL=GOALS.get(nm)
         for cl in (GL or CLS):
             g,c=run(op,cl,goalf=GL and GL[cl])
             if g is None: print(nm,cl,'FAILS',c[:int(os.environ.get('SHOW','12'))]); bad+=1; continue

@@ -295,8 +295,44 @@ def over.then(+l: L.Link, +a: L.Link, +m: L.Link, +n: L.Link, +q: St.Mid, -p: Na
     case Tuple{f, v}:
       Tuple{f, Tc.turn.then(l, m, n, List.append(&2, U32, cut, Nil{}), Nil{}, Nil{}, [c], Tc.turn.then(l, a, m, Nil{}, Nil{}, cut, Nil{}, t, u), v)}
 
+def idle(l: L.Link, c: U32) -> Bool:
+  I.of(l, c, x => L.Runs.is_none(L.Call.runs(x)))
+
+def idle.unrun(+l: L.Link, +c: U32, +y: L.Call, +w: L.Who, +root: Maybe<&2, U32>, e: {L.Runs.is_none(L.Call.runs(y)) == True{} : Bool}) -> {idle(Fr.unrun(l, c, y, w, root), c) == True{} : Bool}:
+  +m = {L.Link.put(l, c, y) : L.Link}
+  +k = {L.Link.del_work(m, w, c) : L.Link}
+  Equal.trans(Bool, idle(L.Link.back(k, w, root, c), c), idle(k, c), True{}, Ed.back.keep(k, w, root, c, c, x => L.Runs.is_none(L.Call.runs(x)), z1 => z2 => z3 => z4 => z5 => z6 => z7 => z8 => z9 => z10 => {==}),
+    Equal.trans(Bool, idle(k, c), idle(m, c), True{}, At.of.to(m, k, c, x => L.Runs.is_none(L.Call.runs(x)), At.set.calls(m, w, L.Side.del_work(L.Link.side(m, w), c))),
+      Fr.at.is(m, c, y, x => L.Runs.is_none(L.Call.runs(x)), True{}, St.call.put(l, c, y), e)))
+
+def idle.freed(m: Maybe<&2, L.Call>, +l: L.Link, +c: U32, -u: Tc.Has, hu: Had(m, u)) -> {idle(Fr.freed(m, l, c), c) == True{} : Bool}:
+  match m:
+    case None{}:
+      K.none.some(Tc.Has, {idle(l, c) == True{} : Bool}, u, hu)
+    case Some{L.Call{+node, +w1, +t0, +under, +root, +is_open, L.Runs.at{+w0}, +ans, +parts, +away}}:
+      idle.unrun(l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, w0, root, {==})
+    case Some{L.Call{+node, +w1, +t0, +under, +root, +is_open, L.Runs.stop{+w0}, +ans, +parts, +away}}:
+      idle.unrun(l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, w0, root, {==})
+    case Some{L.Call{+node, +w1, +t0, +under, +root, +is_open, L.Runs.new{+w0}, +ans, +parts, +away}}:
+      idle.unrun(l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, w0, root, {==})
+    case Some{L.Call{+node, +w1, +t0, +under, +root, +is_open, L.Runs.none{}, +ans, +parts, +away}}:
+      K.none.some(Tc.Has, {idle(l, c) == True{} : Bool}, u, hu)
+
+def Over(+l: L.Link, +n: L.Link, +q: St.Mid, -p: Nat, -cut: L.Us(), +c: U32) -> Data:
+  K.P2(Fr.Then(l, n, q, Nil{}, p, 0n, cut, [c]), Cs.So(idle(n, c)))
+
+def over.is(+l: L.Link, +n: L.Link, +q: St.Mid, -p: Nat, -cut: L.Us(), +c: U32, h: Over(l, n, q, p, cut, c)) -> Fr.Then(l, n, q, Nil{}, p, 0n, cut, [c]):
+  match h:
+    case Tuple{a, _}:
+      a
+
+def over.idle(+l: L.Link, +n: L.Link, +q: St.Mid, -p: Nat, -cut: L.Us(), +c: U32, h: Over(l, n, q, p, cut, c)) -> Cs.So(idle(n, c)):
+  match h:
+    case Tuple{_, b}:
+      b
+
 def over.at(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +node: U32, +w1: L.Who, +t0: U32, +under: Maybe<&2, U32>, +root: Maybe<&2, U32>, +is_open: Bool, +w0: L.Who, +ans: L.Answer, +parts: L.Marks(), +away: L.Marks(), +p: Nat, +hx: {I.call(l, c) == Some{L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}} : Maybe<&2, L.Call>}, +hn: Cs.So(I.s.runs(l, w0) || (I.x.over(I.X{Nil{}, zs, Nil{}, Nil{}, Nil{}, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, w0) || Bool.not(L.Us.are(I.Wait.names(L.Side.wait(L.Link.side(l, w0))))))), +f: St.Fine(l, Fr.with(q, zs, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n)) ->
-  Fr.Then(l, over.of(L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, l, c), Fr.with(barred(q, c), Con{c, zs}, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n, List.append(&2, U32, Fr.undone(Tr.Tree.keys(~Unit, parts)), Nil{}), [c]):
+  Over(l, over.of(L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, l, c), Fr.with(barred(q, c), Con{c, zs}, Nil{}, Nil{}, Nil{}), p, List.append(&2, U32, Fr.undone(Tr.Tree.keys(~Unit, parts)), Nil{}), c):
   +old = {Fr.fine.spots(l, Fr.with(q, zs, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n, f) : St.Spots(l, Fr.with(q, zs, Nil{}, Nil{}, Nil{}), Nil{})}
   +r = {Fr.fine.rest(l, Fr.with(q, zs, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n, f) : Rs.Rest(l, St.Mid.h(q), p, 0n)}
   +hp = {fit.parts(parts, away, Rs.fits.of(l, St.Mid.h(q), p, 0n, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, hx, r)) : Ks.Fit(Unit, parts)}
@@ -308,12 +344,12 @@ def over.at(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +node: U32, +w1: L.Who
   +g = {parts.all(Tr.Tree.keys(~Unit, parts), a, barred(q, c), zs, p, Ev.in(~Parts, ~parts.know, ~parts.goal, ~parts.each, Parts{l, a, q, c, zs, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}}, Tuple{old, Tuple{hx, Tuple{hp, turn.every(l, a, Nil{}, Nil{}, t)}}}),
     Tuple{Ba.bare_at(l, St.Mid.d(q), St.Mid.g(q), c, node, w1, t0, under, root, is_open, w0, ans, parts, away, Nil{}, zs, Nil{}, Nil{}, Nil{}, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q), hx, old, hp, hn), ra}) : Fr.Then(a, m, Fr.with(barred(q, c), zs, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n, Fr.undone(Tr.Tree.keys(~Unit, parts)), Nil{})}
   +u = {Fr.then.turn(a, m, Fr.with(barred(q, c), zs, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n, Fr.undone(Tr.Tree.keys(~Unit, parts)), Nil{}, g) : Tc.Turn(a, m, Fr.undone(Tr.Tree.keys(~Unit, parts)), Nil{})}
-  over.then(l, a, m, L.Link.free(m, c), Fr.with(barred(q, c), Con{c, zs}, Nil{}, Nil{}, Nil{}), p, Fr.undone(Tr.Tree.keys(~Unit, parts)), c, t, u,
-    leave.any(I.call(m, c), m, q, c, zs, p, {==}, Tc.Has{node, w0, root}, had.on(a, m, Fr.undone(Tr.Tree.keys(~Unit, parts)), c, Tc.Has{node, w0, root}, u, had.on(l, a, Nil{}, c, Tc.Has{node, w0, root}, t, Tc.ask.at(Tc.Has, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, Tc.Call.has, hx))),
-      Fr.then.fine(a, m, Fr.with(barred(q, c), zs, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n, Fr.undone(Tr.Tree.keys(~Unit, parts)), Nil{}, g)))
+  +hu = {had.on(a, m, Fr.undone(Tr.Tree.keys(~Unit, parts)), c, Tc.Has{node, w0, root}, u, had.on(l, a, Nil{}, c, Tc.Has{node, w0, root}, t, Tc.ask.at(Tc.Has, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, Tc.Call.has, hx))) : Had(I.call(m, c), Tc.Has{node, w0, root})}
+  Tuple{over.then(l, a, m, L.Link.free(m, c), Fr.with(barred(q, c), Con{c, zs}, Nil{}, Nil{}, Nil{}), p, Fr.undone(Tr.Tree.keys(~Unit, parts)), c, t, u,
+      leave.any(I.call(m, c), m, q, c, zs, p, {==}, Tc.Has{node, w0, root}, hu, Fr.then.fine(a, m, Fr.with(barred(q, c), zs, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n, Fr.undone(Tr.Tree.keys(~Unit, parts)), Nil{}, g))), idle.freed(I.call(m, c), m, c, Tc.Has{node, w0, root}, hu)}
 
 def over.stop(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +node: U32, +w1: L.Who, +t0: U32, +under: Maybe<&2, U32>, +root: Maybe<&2, U32>, +is_open: Bool, +w0: L.Who, +ans: L.Answer, +parts: L.Marks(), +away: L.Marks(), +p: Nat, +hx: {I.call(l, c) == Some{L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}} : Maybe<&2, L.Call>}, +hn: Cs.So(I.s.runs(l, w0) || (I.x.over(I.X{Nil{}, zs, Nil{}, Nil{}, Nil{}, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, w0) || Bool.not(L.Us.are(I.Wait.names(L.Side.wait(L.Link.side(l, w0))))))), +f: St.Fine(l, Fr.with(q, zs, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n)) ->
-  Fr.Then(l, over.of(L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, l, c), Fr.with(barred(q, c), Con{c, zs}, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n, List.append(&2, U32, Fr.undone(Tr.Tree.keys(~Unit, parts)), Nil{}), [c]):
+  Over(l, over.of(L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, l, c), Fr.with(barred(q, c), Con{c, zs}, Nil{}, Nil{}, Nil{}), p, List.append(&2, U32, Fr.undone(Tr.Tree.keys(~Unit, parts)), Nil{}), c):
   +old = {Fr.fine.spots(l, Fr.with(q, zs, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n, f) : St.Spots(l, Fr.with(q, zs, Nil{}, Nil{}, Nil{}), Nil{})}
   +r = {Fr.fine.rest(l, Fr.with(q, zs, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n, f) : Rs.Rest(l, St.Mid.h(q), p, 0n)}
   +hp = {fit.parts(parts, away, Rs.fits.of(l, St.Mid.h(q), p, 0n, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, hx, r)) : Ks.Fit(Unit, parts)}
@@ -325,6 +361,6 @@ def over.stop(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +node: U32, +w1: L.W
   +g = {parts.all(Tr.Tree.keys(~Unit, parts), a, barred(q, c), zs, p, Ev.in(~Parts, ~parts.know, ~parts.goal, ~parts.each, Parts{l, a, q, c, zs, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}}, Tuple{old, Tuple{hx, Tuple{hp, turn.every(l, a, Nil{}, Nil{}, t)}}}),
     Tuple{Bs.bare_stop(l, St.Mid.d(q), St.Mid.g(q), c, node, w1, t0, under, root, is_open, w0, ans, parts, away, Nil{}, zs, Nil{}, Nil{}, Nil{}, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q), hx, old, hp, hn), ra}) : Fr.Then(a, m, Fr.with(barred(q, c), zs, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n, Fr.undone(Tr.Tree.keys(~Unit, parts)), Nil{})}
   +u = {Fr.then.turn(a, m, Fr.with(barred(q, c), zs, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n, Fr.undone(Tr.Tree.keys(~Unit, parts)), Nil{}, g) : Tc.Turn(a, m, Fr.undone(Tr.Tree.keys(~Unit, parts)), Nil{})}
-  over.then(l, a, m, L.Link.free(m, c), Fr.with(barred(q, c), Con{c, zs}, Nil{}, Nil{}, Nil{}), p, Fr.undone(Tr.Tree.keys(~Unit, parts)), c, t, u,
-    leave.any(I.call(m, c), m, q, c, zs, p, {==}, Tc.Has{node, w0, root}, had.on(a, m, Fr.undone(Tr.Tree.keys(~Unit, parts)), c, Tc.Has{node, w0, root}, u, had.on(l, a, Nil{}, c, Tc.Has{node, w0, root}, t, Tc.ask.at(Tc.Has, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, Tc.Call.has, hx))),
-      Fr.then.fine(a, m, Fr.with(barred(q, c), zs, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n, Fr.undone(Tr.Tree.keys(~Unit, parts)), Nil{}, g)))
+  +hu = {had.on(a, m, Fr.undone(Tr.Tree.keys(~Unit, parts)), c, Tc.Has{node, w0, root}, u, had.on(l, a, Nil{}, c, Tc.Has{node, w0, root}, t, Tc.ask.at(Tc.Has, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, Tc.Call.has, hx))) : Had(I.call(m, c), Tc.Has{node, w0, root})}
+  Tuple{over.then(l, a, m, L.Link.free(m, c), Fr.with(barred(q, c), Con{c, zs}, Nil{}, Nil{}, Nil{}), p, Fr.undone(Tr.Tree.keys(~Unit, parts)), c, t, u,
+      leave.any(I.call(m, c), m, q, c, zs, p, {==}, Tc.Has{node, w0, root}, hu, Fr.then.fine(a, m, Fr.with(barred(q, c), zs, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n, Fr.undone(Tr.Tree.keys(~Unit, parts)), Nil{}, g))), idle.freed(I.call(m, c), m, c, Tc.Has{node, w0, root}, hu)}
