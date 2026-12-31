@@ -331,3 +331,98 @@ def stands.home(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: N
         tight(y, st, bps, start, lim, w, old, r, new, olds, m, ps, x, pg, U32.to_nat(q), Wt.Trees(No.Kinds(own, c, es, xs)), N.Task.count(own, es, xs), fit, end, f1, f2, pages.le(pg, U32.to_nat(q), Nt.Page.words(), {==}, (%end : Gc.Le(_, tq); ei)), total.fits(U32.to_nat(q), small(q, lq)),
           (%K.sub.add(960n, w) : Gc.Le(32n, _); pw), bo, so, more, pa, wi, three(y, start, lim, w, old, r, new, olds, ps, ap), L.fst(Ah.Flats(m, N.Pages.most()), S.Space.is_tight(Lc.Home(start, lim, w, old, r, new, olds)), ft), bare(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, 0n, st, bps}, j, u, m, v, q, sl), L.snd(Ah.Flats(m, N.Pages.most()), S.Space.is_tight(Lc.Home(start, lim, w, old, r, new, olds)), ft), ra, rb,
           No.seen.of(own, c, k, es, xs, m, ks, Ap.app(notes, P.Spans(P.Lanes.less(ss, 1n+j), y)), w, new, olds, (%K.add.zero(1n+w) : N.Watched.at(No.Kinds(own, c, es, xs), m, S.Lay{new, olds}, ks, _, k, List.length(&2, Fl.Frame, S.Call.frames(c))); wt)))))
+
+def base.of(+y: Rt.Layout, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +r: Gc.Regs, +la: S.Lay, wd: Sh2.Wide(y), h: Per(y, S.Space{start, lim, base, old, r, la})) -> {Nat.add(960n, Nat.sub(base, 960n)) == base : Nat}:
+  match r la wd h:
+    case Gc.Regs{_, _, _, _, _, _, _, _} S.Lay{_, _} Tuple{w, _} Tuple{Tuple{l, _}, _}:
+      K.le.sub(960n, base, K.le.trans(960n, 992n, base, {==}, K.le.trans(992n, Rt.Layout.start(y), base, w, l)))
+
+def per.own(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +st: List<&2, Fl.Block>, +bps: List<&2, Fs.Part>, +j: Nat, +c: Ss.Call, +k: Nt.Wd, +z: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, +m: Words(), +ks: Spots(), +notes: Spots(), +ss: Lanes(), +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +q: U32, +s: S.Space, h: Own(bs, ns, y, top, two, ms, st, bps, j, c, k, z, u, v, m, ks, notes, ss, own, es, xs, q, s)) -> Per(y, s):
+  (a, _) = h
+  a
+
+def stands.at(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +st: List<&2, Fl.Block>, +bps: List<&2, Fs.Part>, +j: Nat, +c: Ss.Call, +k: Nt.Wd, +z: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, +m: Words(), +ks: Spots(), +notes: Spots(), +ss: Lanes(), +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +q: U32, s: S.Space, +wd: Sh2.Wide(y),
+  +eb: {bs == Ss.Fix.bs(Ss.Fix{y, Gc.Lim.none{}, 0n, st, bps}) : S.Blocks()}, +sl: Slice(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, 0n, st, bps}, j, u, m, v, q), +lq: {U32.is_lt(q, 65536) == True{} : Bool}, ot: Others(y, j, ks, notes, ss, q), h: Own(bs, ns, y, top, two, ms, st, bps, j, c, k, z, u, v, m, ks, notes, ss, own, es, xs, q, s)) -> Hp.Ex(Nat, pg => Here(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, 1n+j, c, z, u, S.Cells{m, ks, notes, ss}, s)):
+  match s h:
+    case S.Space{+start, +lim, +base, +old, +r, S.Lay{+new, +olds}} +h:
+      +e = {base.of(y, start, lim, base, old, r, S.Lay{new, olds}, wd, per.own(bs, ns, y, top, two, ms, st, bps, j, c, k, z, u, v, m, ks, notes, ss, own, es, xs, q, S.Space{start, lim, base, old, r, S.Lay{new, olds}}, h)) : {Nat.add(960n, Nat.sub(base, 960n)) == base : Nat}}
+      %e : Hp.Ex(Nat, pg => Here(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, 1n+j, c, z, u, S.Cells{m, ks, notes, ss}, S.Space{start, lim, _, old, r, S.Lay{new, olds}}))
+      stands.home(bs, ns, y, top, two, ms, st, bps, j, c, k, z, u, v, start, lim, Nat.sub(base, 960n), old, r, new, olds, m, ks, notes, ss, own, es, xs, q, eb, sl, lq, ot,
+        (%Equal.sym(Nat, Nat.add(960n, Nat.sub(base, 960n)), base, e) : Own(bs, ns, y, top, two, ms, st, bps, j, c, k, z, u, v, m, ks, notes, ss, own, es, xs, q, S.Space{start, lim, _, old, r, S.Lay{new, olds}}); h))
+
+def others.of(+y: Rt.Layout, +j: Nat, +ks: Spots(), +notes: Spots(), +ss: Lanes(), +q: U32, +pa: Lc.Past(Ap.app(ks, Ap.app(notes, P.Spans(ss, y))), 32n), +wi: Ap.Within(Ap.app(ks, Ap.app(notes, P.Spans(ss, y))), 0n, Total(U32.to_nat(q)))) -> Others(y, j, ks, notes, ss, q):
+  +t = Total(U32.to_nat(q))
+  +ls = P.Spans(P.Lanes.less(ss, 1n+j), y)
+  +p1 = {Lc.past.app(ks, Ap.app(notes, P.Spans(ss, y)), 32n, pa) : Gc.And(Lc.Past(ks, 32n), Lc.Past(Ap.app(notes, P.Spans(ss, y)), 32n))}
+  +p2 = {Lc.past.app(notes, P.Spans(ss, y), 32n, L.snd(Lc.Past(ks, 32n), Lc.Past(Ap.app(notes, P.Spans(ss, y)), 32n), p1)) : Gc.And(Lc.Past(notes, 32n), Lc.Past(P.Spans(ss, y), 32n))}
+  +w1 = {within.app(ks, Ap.app(notes, P.Spans(ss, y)), t, wi) : Gc.And(Ap.Within(ks, 0n, t), Ap.Within(Ap.app(notes, P.Spans(ss, y)), 0n, t))}
+  +w2 = {within.app(notes, P.Spans(ss, y), t, L.snd(Ap.Within(ks, 0n, t), Ap.Within(Ap.app(notes, P.Spans(ss, y)), 0n, t), w1)) : Gc.And(Ap.Within(notes, 0n, t), Ap.Within(P.Spans(ss, y), 0n, t))}
+  (Lc.past.join(ks, Ap.app(notes, ls), 32n, L.fst(Lc.Past(ks, 32n), Lc.Past(Ap.app(notes, P.Spans(ss, y)), 32n), p1), Lc.past.join(notes, ls, 32n, L.fst(Lc.Past(notes, 32n), Lc.Past(P.Spans(ss, y), 32n), p2), past.less(ss, 1n+j, y, 32n, L.snd(Lc.Past(notes, 32n), Lc.Past(P.Spans(ss, y), 32n), p2)))),
+    within.join(ks, Ap.app(notes, ls), t, L.fst(Ap.Within(ks, 0n, t), Ap.Within(Ap.app(notes, P.Spans(ss, y)), 0n, t), w1), within.join(notes, ls, t, L.fst(Ap.Within(notes, 0n, t), Ap.Within(P.Spans(ss, y), 0n, t), w2), within.less(ss, 1n+j, y, t, L.snd(Ap.Within(notes, 0n, t), Ap.Within(P.Spans(ss, y), 0n, t), w2)))))
+
+def spans.of(+y: Rt.Layout, +j: Nat, +ks: Spots(), +notes: Spots(), +ss: Lanes(), +q: U32, +s: S.Space, +of: Ap.Of(ss, 1n+j, s), +pa: Lc.Past(Ap.app(ks, Ap.app(notes, P.Spans(ss, y))), 32n), +wi: Ap.Within(Ap.app(ks, Ap.app(notes, P.Spans(ss, y))), 0n, Total(U32.to_nat(q)))) ->
+  Gc.And(Lc.Past(S.Space.spans(y, s), 32n), Ap.Within(S.Space.spans(y, s), 0n, Total(U32.to_nat(q)))):
+  +t = Total(U32.to_nat(q))
+  (past.own(ss, 1n+j, y, 32n, s, of, L.snd(Lc.Past(notes, 32n), Lc.Past(P.Spans(ss, y), 32n), Lc.past.app(notes, P.Spans(ss, y), 32n, L.snd(Lc.Past(ks, 32n), Lc.Past(Ap.app(notes, P.Spans(ss, y)), 32n), Lc.past.app(ks, Ap.app(notes, P.Spans(ss, y)), 32n, pa))))),
+    within.own(ss, 1n+j, y, t, s, of, L.snd(Ap.Within(notes, 0n, t), Ap.Within(P.Spans(ss, y), 0n, t), within.app(notes, P.Spans(ss, y), t, L.snd(Ap.Within(ks, 0n, t), Ap.Within(Ap.app(notes, P.Spans(ss, y)), 0n, t), within.app(ks, Ap.app(notes, P.Spans(ss, y)), t, wi))))))
+
+def free.apart(+y: Rt.Layout, +j: Nat, +ks: Spots(), +notes: Spots(), +ss: Lanes(), +s: S.Space, h: P.Free(S.Space.spans(y, s), y, ks, notes, ss, 1n+j)) -> Ap.Apart(S.Space.spans(y, s), Ap.app(ks, Ap.app(notes, P.Spans(P.Lanes.less(ss, 1n+j), y)))):
+  (a, (b, (c, _))) = h
+  P.apart.both(S.Space.spans(y, s), ks, Ap.app(notes, P.Spans(P.Lanes.less(ss, 1n+j), y)), a, P.apart.both(S.Space.spans(y, s), notes, P.Spans(P.Lanes.less(ss, 1n+j), y), b, c))
+
+def apart.of(+y: Rt.Layout, +j: Nat, +m: Words(), +ks: Spots(), +notes: Spots(), +ss: Lanes(), +s: S.Space, +of: Ap.Of(ss, 1n+j, s), +fi: S.Cells.fine(y, S.Cells{m, ks, notes, ss})) -> Ap.Apart(S.Space.spans(y, s), Ap.app(ks, Ap.app(notes, P.Spans(P.Lanes.less(ss, 1n+j), y)))):
+  free.apart(y, j, ks, notes, ss, s, P.free.own(y, m, ks, notes, ss, 1n+j, s, of, fi))
+
+# the shown cells of the time of the call are some of those of now
+def within.few(js: Spots(), +qs: Spots(), +hi: Nat, h: Ap.Within(Ap.app(js, qs), 0n, hi)) -> Ap.Within(qs, 0n, hi):
+  L.snd(Ap.Within(js, 0n, hi), Ap.Within(qs, 0n, hi), within.app(js, qs, hi, h))
+
+def within.seen(+y: Rt.Layout, +ks: Spots(), +shown: Spots(), +notes: Spots(), +ss: Lanes(), +hi: Nat, mr: Hp.Spots.more(ks, shown), h: Ap.Within(Ap.app(shown, Ap.app(notes, P.Spans(ss, y))), 0n, hi)) -> Ap.Within(Ap.app(ks, Ap.app(notes, P.Spans(ss, y))), 0n, hi):
+  (+js, +e) = mr
+  +r = Ap.app(notes, P.Spans(ss, y))
+  within.few(js, Ap.app(ks, r), hi, (%K.app.assoc(Gc.Spot, js, ks, r) : Ap.Within(_, 0n, hi); (%e : Ap.Within(Ap.app(_, r), 0n, hi); h)))
+
+def real.of(+y: Rt.Layout, +v: Mm.Buffers, +m: Words(), +shown: Spots(), +notes: Spots(), +ss: Lanes(), h: N.Cells.real(y, v, S.Cells{m, shown, notes, ss})) -> Hp.Ex(U32, n => Gc.And({W.Size(v, 1) == Some{n} : Maybe<&2, U32>}, Ap.Within(Ap.app(shown, Ap.app(notes, P.Spans(ss, y))), 0n, U32.to_nat(U32.shrn(n, 1n))))):
+  (_, w) = h
+  w
+
+def pages.of(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +st: List<&2, Fl.Block>, +bps: List<&2, Fs.Part>, +x: Ss.Fix, +j: Nat, +u: Mm.Buffers, +m: Words(), +v: Mm.Buffers, +q: U32, h: Slice(N.Prog{bs, ns, y, top, two, ms}, x, j, u, m, v, q)) -> Fo.Pages(v, 1, q):
+  (_, (_, (_, (p, _)))) = h
+  p
+
+def fixed(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +st: List<&2, Fl.Block>, +bps: List<&2, Fs.Part>, +j: Nat, +c: Ss.Call, +k: Nt.Wd, +z: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, +m0: Words(), +shown: Spots(), +m: Words(), +ks: Spots(), +notes: Spots(), +ss: Lanes(), +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +q: U32, +s: S.Space, +sq: Ss.Fix, +mo: U32, +p: U32, +kk: U32, +cl: U32, +ck: Maybe<&2, Ss.Call>,
+  fa: No.Facts(N.Prog{bs, ns, y, top, two, ms}, sq, S.Cells{m0, shown, notes, ss}, v, mo, p, kk, cl, ck), re: N.Cells.real(y, v, S.Cells{m0, shown, notes, ss}), +of: Ap.Of(ss, 1n+j, s), +mr: Hp.Spots.more(ks, shown), wa: No.Watches(own, c, k, es, xs, m, ks, s), a: N.Prog.calls(N.Prog{bs, ns, y, top, two, ms}, 1n+j, c, k, z, u, S.Cells{m, ks, notes, ss}, s),
+  +eb: {bs == Ss.Fix.bs(Ss.Fix{y, Gc.Lim.none{}, 0n, st, bps}) : S.Blocks()}, +sl: Slice(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, 0n, st, bps}, j, u, m, v, q)) -> Hp.Ex(Nat, pg => Here(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, 1n+j, c, z, u, S.Cells{m, ks, notes, ss}, s)):
+  (+fi, (od, ((+cn, (pg, _)), (+pi, +ly)))) = fa
+  +g = {N.Prog{bs, ns, y, top, two, ms} : N.Prog}
+  +cs = {S.Cells{m0, shown, notes, ss} : S.Cells}
+  +f2 = {No.fine(y, ks, m, cs, mr, fi) : S.Cells.fine(y, S.Cells{m, ks, notes, ss})}
+  +pq = {pages.of(bs, ns, y, top, two, ms, st, bps, Ss.Fix{y, Gc.Lim.none{}, 0n, st, bps}, j, u, m, v, q, sl) : Fo.Pages(v, 1, q)}
+  +pa = {No.past(y, ks, m, cs, mr, Sh2.past(g, sq, cs, v, mo, p, kk, cl, ck, ly, No.fit.of(y, cs, fi), cn, pi)) : Lc.Past(Ap.app(ks, Ap.app(notes, P.Spans(ss, y))), 32n)}
+  +wi = {within.seen(y, ks, shown, notes, ss, Total(U32.to_nat(q)), mr, inside(Ap.app(shown, Ap.app(notes, P.Spans(ss, y))), v, q, pq, real.of(y, v, m0, shown, notes, ss, re))) : Ap.Within(Ap.app(ks, Ap.app(notes, P.Spans(ss, y))), 0n, Total(U32.to_nat(q)))}
+  stands.at(bs, ns, y, top, two, ms, st, bps, j, c, k, z, u, v, m, ks, notes, ss, own, es, xs, q, s, Sh2.wide(y, ly), eb, sl, L.fst({U32.is_lt(q, 65536) == True{} : Bool}, {W.Size(v, 1) == Some{U32.mul(q, 16384)} : Maybe<&2, U32>}, pq), others.of(y, j, ks, notes, ss, q, pa, wi),
+    (per.of(ss, y, 1n+j, s, of, No.fit.of(y, cs, fi), od, pg), (Sh2.more(g, sq, cs, v, mo, p, kk, cl, ck, 1n+j, s, ly, of, cn, pi), (spans.of(y, j, ks, notes, ss, q, s, of, pa, wi), (apart.of(y, j, m, ks, notes, ss, s, of, f2), (wa, a))))))
+
+# x with n as the most pages, and no limit
+def With(x: Ss.Fix, +n: Nat) -> Ss.Fix:
+  match x:
+    case Ss.Fix{+y, _, _, +st, +ps}:
+      Ss.Fix{y, Gc.Lim.none{}, n, st, ps}
+
+def same.of(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), x: Ss.Fix, +j: Nat, +u: Mm.Buffers, +m: Words(), +v: Mm.Buffers, +q: U32, h: Slice(N.Prog{bs, ns, y, top, two, ms}, x, j, u, m, v, q)) -> Gc.And({No.Fix.layout(x) == y : Rt.Layout}, {bs == Ss.Fix.bs(x) : S.Blocks()}):
+  match x h:
+    case Ss.Fix{_, _, _, _, _} Tuple{Tuple{e, _}, _}:
+      e
+
+# LEMMA. The lane 1 + j was at its call c with the slice u, the memory m and the shown cells ks. v, cs: the state of now. pg: the pages up to the end of its piece
+def stands(g: N.Prog, x: Ss.Fix, cs: S.Cells, +j: Nat, +v: Mm.Buffers, +q: U32, +mo: U32, +p: U32, +kk: U32, +cl: U32, +ck: Maybe<&2, Ss.Call>, +sq: Ss.Fix, +s: S.Space, +c: Ss.Call, +k: Nt.Wd, +z: S.Cpu, +u: Mm.Buffers, +m: Words(), +ks: Spots(),
+  +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +ys: N.Halfs(), +w: Mm.Buffers, +two: Nat,
+  fa: No.Facts(g, sq, cs, v, mo, p, kk, cl, ck), re: N.Cells.real(N.Prog.layout(g), v, cs), of: {S.Spaces.of(N.Cells.lanes(cs), 1n+j) == Some{s} : Maybe<&2, S.Space>}, mr: Hp.Spots.more(ks, Se.Cells.shown(cs)), wa: N.Task.words(own, c, k, es, xs, ys, w, two, Se.Cells.seen(cs, m, ks), s),
+  a: N.Prog.calls(g, 1n+j, c, k, z, u, Se.Cells.seen(cs, m, ks), s), sl: Slice(g, With(x, 0n), j, u, m, v, q)) -> Hp.Ex(Nat, pg => Here(g, With(x, pg), 1n+j, c, z, u, Se.Cells.seen(cs, m, ks), s)):
+  match g x cs fa re of mr wa a sl:
+    case N.Prog{+bs, +ns, +y, +top, +tw, +ms} Ss.Fix{+y2, _, _, +st, +ps} S.Cells{+m0, +shown, +notes, +ss} fa re +of +mr wa a +sl:
+      +r = {same.of(bs, ns, y, top, tw, ms, Ss.Fix{y2, Gc.Lim.none{}, 0n, st, ps}, j, u, m, v, q, sl) : Gc.And({y2 == y : Rt.Layout}, {bs == Ss.Fix.bs(Ss.Fix{y2, Gc.Lim.none{}, 0n, st, ps}) : S.Blocks()})}
+      +e = {L.fst({y2 == y : Rt.Layout}, {bs == Ss.Fix.bs(Ss.Fix{y2, Gc.Lim.none{}, 0n, st, ps}) : S.Blocks()}, r) : {y2 == y : Rt.Layout}}
+      %Equal.sym(Rt.Layout, y2, y, e) : Hp.Ex(Nat, pg => Here(N.Prog{bs, ns, y, top, tw, ms}, Ss.Fix{_, Gc.Lim.none{}, pg, st, ps}, 1n+j, c, z, u, S.Cells{m, ks, notes, ss}, s))
+      fixed(bs, ns, y, top, tw, ms, st, ps, j, c, k, z, u, v, m0, shown, m, ks, notes, ss, own, es, xs, q, s, sq, mo, p, kk, cl, ck, fa, re, of, mr, No.watches(own, c, k, es, xs, ys, w, two, m, ks, notes, ss, s, wa), a,
+        L.snd({y2 == y : Rt.Layout}, {bs == Ss.Fix.bs(Ss.Fix{y2, Gc.Lim.none{}, 0n, st, ps}) : S.Blocks()}, r), (%e : Slice(N.Prog{bs, ns, y, top, tw, ms}, Ss.Fix{_, Gc.Lim.none{}, 0n, st, ps}, j, u, m, v, q); sl))
