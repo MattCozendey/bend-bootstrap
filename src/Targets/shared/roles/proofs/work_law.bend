@@ -25,6 +25,7 @@ import ../names.bend as Nm
 import ../worker.bend as Wo
 import ../cut.bend as Cu
 import ../slots.bend as Sl
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ./names_spec.bend as Ns
 import ./role_fine.bend as Rf
 import ./goes_map.bend as G
@@ -162,9 +163,16 @@ def fix.open(p: Fs.Prog, +y: Rt.Layout, +max: Nat) -> {An.is_most(An.Fix.lim(Rf.
 def role.open(+q: Fs.Prog, +src: Rup.Source, +max: Nat) -> An.Open(Role(q, src, max)):
   fix.open(Rf.Flow(~Tune.limits(), q, Cu.End.call{}), Sl.Layout.role(Tune.layout()), max)
 
-def starts(+src: Rup.Source, +r: Sa.Role, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: Bs(), +max: Nat, +oks: List<&2, Bool>, m: Sp.Max.fits(~Tune.layout(), max)) ->
-  Sa.Work.state(Tune.layout(), r, Ro.Run{q, p, i, rs}, Ro.Talk.new(False{}, rs), Gc.Start.state(Tune.layout(), max, oks)):
-  Inl{({==}, (max, (oks, ({==}, m))))}
+def fix.max(p: Fs.Prog, +y: Rt.Layout, +max: Nat) -> {Ss.Fix.max(Rf.Fix.of(y, Gc.Lim.none{}, max, p)) == max : Nat}:
+  match p:
+    case Fs.Prog{_, _}: {==}
+
+def role.max(+q: Fs.Prog, +src: Rup.Source, +max: Nat) -> {Ss.Fix.max(Sa.Role.fix(Role(q, src, max))) == max : Nat}:
+  fix.max(Rf.Flow(~Tune.limits(), q, Cu.End.call{}), Sl.Layout.role(Tune.layout()), max)
+
+def starts(+src: Rup.Source, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: Bs(), +max: Nat, +oks: List<&2, Bool>, m: Sp.Max.fits(~Tune.layout(), max)) ->
+  Sa.Work.state(Tune.layout(), Role(q, src, max), Ro.Run{q, p, i, rs}, Ro.Talk.new(False{}, rs), Gc.Start.state(Tune.layout(), max, oks)):
+  Inl{(%Equal.sym(Nat, Ss.Fix.max(Sa.Role.fix(Role(q, src, max))), max, role.max(q, src, max)) : Sa.Role.starts(Tune.layout(), _, False{}, Ro.Run{q, p, i, rs}, Ro.Talk.new(False{}, rs), Gc.Start.state(Tune.layout(), max, oks)); ({==}, (oks, ({==}, m))))}
 
 def good.with(+q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: Bs(), h: Sp.Run.good(~Tune.limits(), Ro.Run{q, p, Nil{}, Nil{}})) -> Sp.Run.good(~Tune.limits(), Ro.Run{q, p, i, rs}):
   h
@@ -180,7 +188,7 @@ def helper(~bound: Sp.Bounds(~Tune.limits()), ~steps: Sa.Role -> Nat -> Nat -> N
   +src => +q => +p => +good => +made =>
     (+i => +rs => +n => +max => +m => +oks =>
       goes(~bound, ~steps, ~most, n, laws(n), src, max, Names(q), Role(q, src, max), q, p, i, rs, built(src)(max)(q)(p)(i)(rs)(good.with(q, p, i, rs, good))(made), role.open(q, src, max),
-        False{}, 0n, 0n, 0n, Unit{}, Ro.Talk.new(False{}, rs), Gc.Start.state(Tune.layout(), max, oks), starts(src, Role(q, src, max), q, p, i, rs, max, oks, m)),
+        False{}, 0n, 0n, 0n, Unit{}, Ro.Talk.new(False{}, rs), Gc.Start.state(Tune.layout(), max, oks), starts(src, q, p, i, rs, max, oks, m)),
      +i => +rs => +ns => +tr => +max => +m => +g =>
       +r = {Role(q, src, max) : Sa.Role}
       +good1 = {good.with(q, p, i, rs, good) : Sp.Run.good(~Tune.limits(), Ro.Run{q, p, i, rs})}
@@ -188,7 +196,7 @@ def helper(~bound: Sp.Bounds(~Tune.limits()), ~steps: Sa.Role -> Nat -> Nat -> N
       (0n, (most(r), +long => (Sum(~steps, r, z, long), +n => +oks => _ =>
         goes(~bound, ~steps, ~most, n, laws2(n), src, max, Names(q), r, q, p, i, rs, built2(src)(max)(q)(p)(i)(rs)(good1)(made), role.open(q, src, max),
           True{}, Sum(~steps, r, z, long), long, most(r), (K.le.refl(most(r)), (good1, (ns, (tr, (g, K.le.refl(Sum(~steps, r, z, long))))))), Ro.Talk.new(False{}, rs), Gc.Start.state(Tune.layout(), max, oks),
-          starts(src, r, q, p, i, rs, max, oks, m))))))
+          starts(src, q, p, i, rs, max, oks, m))))))
 
 # In the memory of the targets, since a template that nothing uses is not checked
 def helper.here(laws: @+n: Nat -> Many(~Sp.None.bound(), ~Sp.Three, ~Sp.One, n), laws2: @+n: Nat -> Many(~Sp.None.bound(), ~Sp.Three, ~Sp.One, n),

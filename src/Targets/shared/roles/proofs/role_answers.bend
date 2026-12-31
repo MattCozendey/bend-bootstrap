@@ -62,18 +62,17 @@ def rests.any(r: Sa.Role, h: Ss.Here, +oks: Oks(), +run: Ro.Run, +t: Ro.Talk, +p
     case Sa.Role{Ss.Fix{+y, Gc.Lim.most{+l, +n}, +mx, +st, +ps}, +gs, +b, +sl, +cs, +q} +h1 e _:
       K.ft(Sa.Main.rests(Sa.Role{Ss.Fix{y, Gc.Lim.most{l, n}, mx, st, ps}, gs, b, sl, cs, q}, run, t, p, s, rs, Here.with(h1, oks)), e)
 
-def starts.any(+y: Rt.Layout, +main: Bool, +run: Ro.Run, +t: Ro.Talk, +st: Nt.State, +oks: Oks(), x: Sa.Role.starts(y, main, run, t, st)) -> Sa.Role.starts(y, main, run, t, Pd.State.with(st, oks)):
+def starts.any(+y: Rt.Layout, +max: Nat, +main: Bool, +run: Ro.Run, +t: Ro.Talk, +st: Nt.State, +oks: Oks(), x: Sa.Role.starts(y, max, main, run, t, st)) -> Sa.Role.starts(y, max, main, run, t, Pd.State.with(st, oks)):
   (a, x1) = x
-  (+max, x2) = x1
-  (+as, x3) = x2
+  (+as, x3) = x1
   (e, x4) = x3
-  (a, (max, (oks, (Equal.cong(Nt.State, Nt.State, z => Pd.State.with(z, oks), st, Gc.Start.state(y, max, as), e), x4))))
+  (a, (oks, (Equal.cong(Nt.State, Nt.State, z => Pd.State.with(z, oks), st, Gc.Start.state(y, max, as), e), x4)))
 
 # FACT
 def main.any(~memory: Rt.Layout, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +st: Nt.State, +oks: Oks(), +o: Open(r), x: Sp.Main.before(~memory, r, run, t, p, s, rs, st)) ->
   Sp.Main.before(~memory, r, run, t, p, s, rs, Pd.State.with(st, oks)):
   match x:
-    case Inl{Tuple{a, b}}: Inl{(starts.any(memory, True{}, run, t, st, oks, a), b)}
+    case Inl{Tuple{a, b}}: Inl{(starts.any(memory, Ss.Fix.max(Sa.Role.fix(r)), True{}, run, t, st, oks, a), b)}
     case Inr{Tuple{+h, Tuple{e, a}}}: Inr{(Here.with(h, oks), (with.of(st, h, oks, e), rests.any(r, h, oks, run, t, p, s, rs, o, a)))}
 
 # A helper
@@ -104,7 +103,7 @@ def all.any(uss: List<&2, Ro.Table(Pa.Offer)>, +r: Sa.Role, +t: Ro.Talk, +st: Nt
 # FACT
 def work.any(+y: Rt.Layout, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +st: Nt.State, +oks: Oks(), +o: Open(r), x: Sa.Work.state(y, r, run, t, st)) -> Sa.Work.state(y, r, run, t, Pd.State.with(st, oks)):
   match x:
-    case Inl{a}: Inl{starts.any(y, False{}, run, t, st, oks, a)}
+    case Inl{a}: Inl{starts.any(y, Ss.Fix.max(Sa.Role.fix(r)), False{}, run, t, st, oks, a)}
     case Inr{Tuple{a, Tuple{b, c}}}: Inr{(a, (b, all.any(Sa.Works.likes(Sa.Talk.work(t)), r, t, st, oks, o, c)))}
 
 # main.any in the memory of the targets, since a template that nothing uses is not checked
