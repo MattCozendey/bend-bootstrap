@@ -9,14 +9,11 @@ import ../../../Shared/shared.bend as Sd
 # Trusted boundary of a physical link. Slots identify actual role instances.
 # Their programs, engines, reach in both directions and input are fixed by
 # the session. A nested coordinator uses the same operations on its leaves.
-type Waits is Data:
-  Waits{lost: Bool}
-
-type Policy is Data:
-  Policy{choices: List<&2, Bool>, waits: List<&2, List<&2, Waits>>, order: List<&2, Bool>, losses: List<&2, Bool>}
-
+# fate: what the machines decide, one entry for each Decision and for each collect (whether the machine is lost), in the order of
+# the run. With no entry left it is no. This is every choice that they have: what the coordinator asks next depends only on the
+# entries before, so each run with other answers is the run of another row.
 type Driver<-M: Data, -H: Data> is Data:
-  Driver{main: M, trial: M, helper: Maybe<&2, H>, links: R.Links, policy: Policy}
+  Driver{main: M, trial: M, helper: Maybe<&2, H>, links: R.Links, fate: List<&2, Bool>}
 
 type Side is Data:
   Side.main{}
@@ -35,7 +32,7 @@ def Reach.from(l: R.Links, owner: Side) -> R.Reach:
 type Range is Data:
   Range{region: Nat, generation: Nat, offset: Nat, size: Nat}
 
-# One batch per step. Only short control fields travel as immediate bytes.
+# One batch per step. Only control fields travel as immediate bytes, one for each edge of a block. Each is read once, the values never.
 # A copy transfers directly between the two memories. A bind is read-only.
 type Input is Data:
   Input.end{}
@@ -43,18 +40,15 @@ type Input is Data:
   Input.copy{source: Range, tail: Input}
   Input.bind{source: Range, tail: Input}
 
-# Consume the next item from just this stream. A new join selects the next
-# wait list in constant time, discarding any unused waits on the old list.
-# The coordinator keeps an unspent choice across intermediate steps.
+# choice: whether to offer the next call. order: whether the step of the helper has ended. wait: the same, but it first waits
+# for that end, at most as long as main ran since the choice.
 type Decision is Data:
   Decision.choice{}
-  Decision.join{}
-  Decision.wait{}
   Decision.order{}
-  Decision.loss{}
+  Decision.wait{}
 
 # Two requests per handover. Collect publishes all new ranges and their
-# bounded headers together. Step carries the entire input and lifetime
+# headers together. Step carries the entire input and lifetime
 # changes. A final release without another step uses a separate change.
 type Change is Data:
   Change{keep: List<&2, Range>, drop: List<&2, Range>}
@@ -86,7 +80,7 @@ type Request is Data:
 type Answer is Data:
   Answer.ok{}
   Answer.links{value: R.Links}
-  Answer.bit{value: Maybe<&2, Bool>}
+  Answer.bit{value: Bool}
   Answer.output{head: T.Bytes(), parts: List<&2, Part>}
   Answer.region{source: Range}
   Answer.lost{}
@@ -99,22 +93,6 @@ type Answer is Data:
   Answer.unsupported{}
   Answer.trap{}
   Answer.not_done{}
-
-# Each header is at most eight 64-bit control fields. A response with a
-# longer header is invalid. Read the control vector once, never the values.
-def Part.short(bs: T.Bytes()) -> Bool:
-  Nat.is_le(List.length(&2, Word(8n), bs), 64n)
-
-def Parts.short(xs: List<&2, Part>) -> Bool:
-  match xs:
-    case Nil{}: True{}
-    case Con{Part{_, head}, tail}: Part.short(head) && Parts.short(tail)
-
-def Answer.checked(+a: Answer) -> Answer:
-  match a:
-    case Answer.output{head, parts}:
-      Bool.pick(Answer, Part.short(head) && Parts.short(parts), a, Answer.unsupported{})
-    case _: a
 
 # The host runs this loop with the compiled coordinator as next. One
 # outstanding primitive may launch a step while another slot is running.
@@ -133,7 +111,7 @@ def Answer.next(~H: Data, h: H, a: Answer, more: H -> Answer -> Response<H>) -> 
 
 def Response.next(~H: Data, r: Response<H>, more: H -> Answer -> Response<H>) -> Response<H>:
   match r:
-    case Response{h, a}: Answer.next(~H, h, Answer.checked(a), more)
+    case Response{h, a}: Answer.next(~H, h, a, more)
 
 # The same current registry is used to resolve every read and to protect
 # the owner. No byte snapshot is associated with an address.
@@ -452,11 +430,17 @@ def Host.launch(~E: Data, ~X: Data, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach
         change(env)(Change{Nil{}, drops}))
     case _ _: Host.bad(~E, ~X, h)
 
+# A lost machine never runs again
+def Host.landed(~E: Data, ~X: Data, ps: Ports(), xs: Tr.Tree<Maybe<&2, Actor<X>>>, k: Nat, before: X, x: X, r: Response<E>) -> Response<Host<E, X>>:
+  match r:
+    case Response{env, Answer.lost{}}: Response{Host{env, ps, Tn.Tree.nat.add(~Actor<X>, xs, k, Actor.ended{before})}, Answer.lost{}}
+    case Response{env, a}: Response{Host{env, ps, Tn.Tree.nat.add(~Actor<X>, xs, k, Actor{x, None{}})}, a}
+
 def Host.collect(~E: Data, ~X: Data, h: Host<E, X>, xs: Tr.Tree<Maybe<&2, Actor<X>>>, +k: Nat, current: Maybe<&2, Actor<X>>,
   ps: Maybe<&2, Ports()>, publish: Ports() -> Pulse<X> -> Response<E>) -> Response<Host<E, X>>:
   match current ps:
-    case Some{Actor{_, Some{Pulse.reply{+x, q}}}} Some{+ports}:
-      Host.reply(~E, ~X, ports, Tn.Tree.nat.add(~Actor<X>, xs, k, Actor{x, None{}}), publish(ports)(Pulse.reply{x, q}))
+    case Some{Actor{before, Some{Pulse.reply{+x, q}}}} Some{+ports}:
+      Host.landed(~E, ~X, ports, xs, k, before, x, publish(ports)(Pulse.reply{x, q}))
     case Some{Actor{before, Some{Pulse.end{x, o}}}} Some{+ports}:
       Host.reply(~E, ~X, ports, Tn.Tree.nat.add(~Actor<X>, xs, k, Actor.ended{before}), publish(ports)(Pulse.end{x, o}))
     case _ _: Host.bad(~E, ~X, h)
@@ -496,7 +480,7 @@ def Loop(~C: Data, ~next: C -> Answer -> Action<C>,
   ~ask: E -> T.Bytes() -> Response<E>, ~external: E -> Request -> Response<E>,
   fuel: Nat, h: Host<E, X>, action: Action<C>) -> Response<Host<E, X>>:
   match fuel action:
-    case _ Action.done{out}: Response{h, Answer.checked(out)}
+    case _ Action.done{out}: Response{h, out}
     case 0n _: Response{h, Answer.not_done{}}
     case 1n+rest Action.send{c, q}:
       Response.next(~Host<E, X>, Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, q),

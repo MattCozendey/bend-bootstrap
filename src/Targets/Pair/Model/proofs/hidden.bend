@@ -248,12 +248,45 @@ def stop.same(~E: Data, ~X: Data, q: S.MP(), +e: E, +ps: H.Ports(), +xs: S.Actor
     case None{}:
       host.same(~E, ~X, e, ps, xs, k, x, p, H.Answer.unsupported{})
 
+def landed.same(~E: Data, ~X: Data, r: H.Response<E>, +qs: H.Ports(), +xs: S.Actors(X), +k: Nat, +x: X, +p: H.Pulse<X>, +j: Nat, +w: X, +y: X, ne: {Nat.is_eq(k, j) == False{} : Bool}) ->
+  {H.Host.landed(~E, ~X, qs, With(~X, xs, k, x, p), j, w, y, r) == F.Response.waits(~E, ~X, H.Host.landed(~E, ~X, qs, Bare(~X, xs, k, x), j, w, y, r), k, x, p) : RE(E, X)}:
+  match r:
+    case H.Response{+g, H.Answer.ok{}}:
+      put.same(~E, ~X, g, qs, Tn.Tree.nat.add(~H.Actor<X>, With(~X, xs, k, x, p), j, H.Actor{y, None{}}), Tn.Tree.nat.add(~H.Actor<X>, Bare(~X, xs, k, x), j, H.Actor{y, None{}}), k, x, p, H.Answer.ok{}, with.set(~X, xs, k, x, p, j, Some{H.Actor{y, None{}}}, ne))
+    case H.Response{+g, H.Answer.links{+v}}:
+      put.same(~E, ~X, g, qs, Tn.Tree.nat.add(~H.Actor<X>, With(~X, xs, k, x, p), j, H.Actor{y, None{}}), Tn.Tree.nat.add(~H.Actor<X>, Bare(~X, xs, k, x), j, H.Actor{y, None{}}), k, x, p, H.Answer.links{v}, with.set(~X, xs, k, x, p, j, Some{H.Actor{y, None{}}}, ne))
+    case H.Response{+g, H.Answer.bit{+v}}:
+      put.same(~E, ~X, g, qs, Tn.Tree.nat.add(~H.Actor<X>, With(~X, xs, k, x, p), j, H.Actor{y, None{}}), Tn.Tree.nat.add(~H.Actor<X>, Bare(~X, xs, k, x), j, H.Actor{y, None{}}), k, x, p, H.Answer.bit{v}, with.set(~X, xs, k, x, p, j, Some{H.Actor{y, None{}}}, ne))
+    case H.Response{+g, H.Answer.output{+v, +w}}:
+      put.same(~E, ~X, g, qs, Tn.Tree.nat.add(~H.Actor<X>, With(~X, xs, k, x, p), j, H.Actor{y, None{}}), Tn.Tree.nat.add(~H.Actor<X>, Bare(~X, xs, k, x), j, H.Actor{y, None{}}), k, x, p, H.Answer.output{v, w}, with.set(~X, xs, k, x, p, j, Some{H.Actor{y, None{}}}, ne))
+    case H.Response{+g, H.Answer.region{+v}}:
+      put.same(~E, ~X, g, qs, Tn.Tree.nat.add(~H.Actor<X>, With(~X, xs, k, x, p), j, H.Actor{y, None{}}), Tn.Tree.nat.add(~H.Actor<X>, Bare(~X, xs, k, x), j, H.Actor{y, None{}}), k, x, p, H.Answer.region{v}, with.set(~X, xs, k, x, p, j, Some{H.Actor{y, None{}}}, ne))
+    case H.Response{+g, H.Answer.halt{+v}}:
+      put.same(~E, ~X, g, qs, Tn.Tree.nat.add(~H.Actor<X>, With(~X, xs, k, x, p), j, H.Actor{y, None{}}), Tn.Tree.nat.add(~H.Actor<X>, Bare(~X, xs, k, x), j, H.Actor{y, None{}}), k, x, p, H.Answer.halt{v}, with.set(~X, xs, k, x, p, j, Some{H.Actor{y, None{}}}, ne))
+    case H.Response{+g, H.Answer.yield{}}:
+      put.same(~E, ~X, g, qs, Tn.Tree.nat.add(~H.Actor<X>, With(~X, xs, k, x, p), j, H.Actor{y, None{}}), Tn.Tree.nat.add(~H.Actor<X>, Bare(~X, xs, k, x), j, H.Actor{y, None{}}), k, x, p, H.Answer.yield{}, with.set(~X, xs, k, x, p, j, Some{H.Actor{y, None{}}}, ne))
+    case H.Response{+g, H.Answer.out_of_memory{}}:
+      put.same(~E, ~X, g, qs, Tn.Tree.nat.add(~H.Actor<X>, With(~X, xs, k, x, p), j, H.Actor{y, None{}}), Tn.Tree.nat.add(~H.Actor<X>, Bare(~X, xs, k, x), j, H.Actor{y, None{}}), k, x, p, H.Answer.out_of_memory{}, with.set(~X, xs, k, x, p, j, Some{H.Actor{y, None{}}}, ne))
+    case H.Response{+g, H.Answer.out_of_stack{}}:
+      put.same(~E, ~X, g, qs, Tn.Tree.nat.add(~H.Actor<X>, With(~X, xs, k, x, p), j, H.Actor{y, None{}}), Tn.Tree.nat.add(~H.Actor<X>, Bare(~X, xs, k, x), j, H.Actor{y, None{}}), k, x, p, H.Answer.out_of_stack{}, with.set(~X, xs, k, x, p, j, Some{H.Actor{y, None{}}}, ne))
+    case H.Response{+g, H.Answer.refused{}}:
+      put.same(~E, ~X, g, qs, Tn.Tree.nat.add(~H.Actor<X>, With(~X, xs, k, x, p), j, H.Actor{y, None{}}), Tn.Tree.nat.add(~H.Actor<X>, Bare(~X, xs, k, x), j, H.Actor{y, None{}}), k, x, p, H.Answer.refused{}, with.set(~X, xs, k, x, p, j, Some{H.Actor{y, None{}}}, ne))
+    case H.Response{+g, H.Answer.no_result{}}:
+      put.same(~E, ~X, g, qs, Tn.Tree.nat.add(~H.Actor<X>, With(~X, xs, k, x, p), j, H.Actor{y, None{}}), Tn.Tree.nat.add(~H.Actor<X>, Bare(~X, xs, k, x), j, H.Actor{y, None{}}), k, x, p, H.Answer.no_result{}, with.set(~X, xs, k, x, p, j, Some{H.Actor{y, None{}}}, ne))
+    case H.Response{+g, H.Answer.unsupported{}}:
+      put.same(~E, ~X, g, qs, Tn.Tree.nat.add(~H.Actor<X>, With(~X, xs, k, x, p), j, H.Actor{y, None{}}), Tn.Tree.nat.add(~H.Actor<X>, Bare(~X, xs, k, x), j, H.Actor{y, None{}}), k, x, p, H.Answer.unsupported{}, with.set(~X, xs, k, x, p, j, Some{H.Actor{y, None{}}}, ne))
+    case H.Response{+g, H.Answer.trap{}}:
+      put.same(~E, ~X, g, qs, Tn.Tree.nat.add(~H.Actor<X>, With(~X, xs, k, x, p), j, H.Actor{y, None{}}), Tn.Tree.nat.add(~H.Actor<X>, Bare(~X, xs, k, x), j, H.Actor{y, None{}}), k, x, p, H.Answer.trap{}, with.set(~X, xs, k, x, p, j, Some{H.Actor{y, None{}}}, ne))
+    case H.Response{+g, H.Answer.not_done{}}:
+      put.same(~E, ~X, g, qs, Tn.Tree.nat.add(~H.Actor<X>, With(~X, xs, k, x, p), j, H.Actor{y, None{}}), Tn.Tree.nat.add(~H.Actor<X>, Bare(~X, xs, k, x), j, H.Actor{y, None{}}), k, x, p, H.Answer.not_done{}, with.set(~X, xs, k, x, p, j, Some{H.Actor{y, None{}}}, ne))
+    case H.Response{+g, H.Answer.lost{}}:
+      put.same(~E, ~X, g, qs, Tn.Tree.nat.add(~H.Actor<X>, With(~X, xs, k, x, p), j, H.Actor.ended{w}), Tn.Tree.nat.add(~H.Actor<X>, Bare(~X, xs, k, x), j, H.Actor.ended{w}), k, x, p, H.Answer.lost{}, with.set(~X, xs, k, x, p, j, Some{H.Actor.ended{w}}, ne))
+
 def collect.same(~E: Data, ~X: Data, a: Re.MA(X), m: Maybe<&2, H.Ports()>, +e: E, +ps: H.Ports(), +xs: S.Actors(X), +k: Nat, +x: X, +p: H.Pulse<X>, +j: Nat, publish: H.Ports() -> H.Pulse<X> -> H.Response<E>, ne: {Nat.is_eq(k, j) == False{} : Bool}) ->
   {H.Host.collect(~E, ~X, HA(~X, E, e, ps, xs, k, x, p), With(~X, xs, k, x, p), j, a, m, publish) == F.Response.waits(~E, ~X, H.Host.collect(~E, ~X, HB(~X, E, e, ps, xs, k, x), Bare(~X, xs, k, x), j, a, m, publish), k, x, p) : RE(E, X)}:
   match a m:
     case Some{H.Actor{+w, Some{H.Pulse.reply{+y, +b}}}} Some{+qs}:
-      reply.same(~E, ~X, publish(qs)(H.Pulse.reply{y, b}), qs, Tn.Tree.nat.add(~H.Actor<X>, With(~X, xs, k, x, p), j, H.Actor{y, None{}}), Tn.Tree.nat.add(~H.Actor<X>, Bare(~X, xs, k, x), j, H.Actor{y, None{}}), k, x, p,
-        with.set(~X, xs, k, x, p, j, Some{H.Actor{y, None{}}}, ne))
+      landed.same(~E, ~X, publish(qs)(H.Pulse.reply{y, b}), qs, xs, k, x, p, j, w, y, ne)
     case Some{H.Actor{+w, Some{H.Pulse.end{+y, +o}}}} Some{+qs}:
       reply.same(~E, ~X, publish(qs)(H.Pulse.end{y, o}), qs, Tn.Tree.nat.add(~H.Actor<X>, With(~X, xs, k, x, p), j, H.Actor.ended{w}), Tn.Tree.nat.add(~H.Actor<X>, Bare(~X, xs, k, x), j, H.Actor.ended{w}), k, x, p,
         with.set(~X, xs, k, x, p, j, Some{H.Actor.ended{w}}, ne))

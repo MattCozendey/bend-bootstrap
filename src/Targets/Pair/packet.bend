@@ -14,13 +14,10 @@ type Packet is Data:
 type Cut is Data:
   Cut{head: T.Bytes(), tail: T.Bytes()}
 
-def Cut.checked(+head: T.Bytes(), tail: T.Bytes()) -> Maybe<&2, Cut>:
-  Bool.pick(Maybe<&2, Cut>, H.Part.short(head), Some{Cut{head, tail}}, None{})
-
 def Cut.take(n: Nat, bs: T.Bytes(), rev: T.Bytes()) -> Maybe<&2, Cut>:
   match n bs:
     case 0n rest:
-      Cut.checked(List.reverse(&2, Word(8n), rev), rest)
+      Some{Cut{List.reverse(&2, Word(8n), rev), rest}}
     case 1n+m Con{b, rest}:
       Cut.take(m, rest, Con{b, rev})
     case _ _:
