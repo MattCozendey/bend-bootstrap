@@ -1,0 +1,145 @@
+import Base
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/num.bend as N
+import ../../../../Shared/proofs/numop.bend as Q
+import ../../../../Shared/proofs/nums.bend as Nms
+import ../../../../Shared/proofs/lin.bend as Li
+import ../../../../Shared/proofs/sums.bend as Su
+import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../Model/shared/memory.bend as Mm
+import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/proofs/floats/numbers.bend as Nu
+import ../../Machine/proofs/fetch.bend as F
+import ../../Machine/proofs/may.bend as My
+import ./state.bend as St
+import ./frames.bend as Fr
+import ./writes.bend as Wr
+
+# The slots of control that a linked program may touch
+# ====================================================
+#
+# Slot q is the words 2 * q and 2 * q + 1. My.Loads and My.Puts leave out the slots 0, 1, 23 and 24 (./state.bend has the registers from 8 on, the calls from 32 on and the
+# frames from 64 on), and My.Puts what comes after the frames.
+
+def Fits(x: Nat) -> Data:
+  {N.fits(Nms.n32(), x) == True{} : Bool}
+
+def Off(+c: Nat, +x: Nat) -> Data:
+  {U32.is_eq(Gr.U(c), Gr.U(x)) == False{} : Bool}
+
+def below(+c: Nat, +x: Nat, +fc: Fits(c), +fx: Fits(x), h: Li.Le(1n+c, x)) -> Off(c, x):
+  Equal.trans(Bool, U32.is_eq(Gr.U(c), Gr.U(x)), Nat.is_eq(c, x), False{}, Nu.eq(c, x, fc, fx), K.lt.ne(c, x, K.le.lt(c, x, h)))
+
+def ne.over(x: Nat, c: Nat, h: {Nat.is_lt(x, c) == True{} : Bool}) -> {Nat.is_eq(c, x) == False{} : Bool}:
+  match x c:
+    case +x0 0n:
+      K.lt.zero({Nat.is_eq(0n, x0) == False{} : Bool}, x0, h)
+    case 0n 1n+_:
+      {==}
+    case 1n+p 1n+q:
+      ne.over(p, q, h)
+
+def above(+c: Nat, +x: Nat, +fc: Fits(c), +fx: Fits(x), h: Li.Le(1n+x, c)) -> Off(c, x):
+  Equal.trans(Bool, U32.is_eq(Gr.U(c), Gr.U(x)), Nat.is_eq(c, x), False{}, Nu.eq(c, x, fc, fx), ne.over(x, c, K.le.lt(x, c, h)))
+
+def reads.of(+x: Nat, h1: Off(1n, x), h3: Off(3n, x), h46: Off(46n, x), h47: Off(47n, x), h48: Off(48n, x), h49: Off(49n, x)) -> My.Yes(My.Reads(Gr.U(x))):
+  %Equal.sym(Bool, U32.is_eq(1, Gr.U(x)), False{}, h1) : {Bool.not(_ || (U32.is_eq(3, Gr.U(x)) || (U32.is_eq(46, Gr.U(x)) || (U32.is_eq(47, Gr.U(x)) || (U32.is_eq(48, Gr.U(x)) || (U32.is_eq(49, Gr.U(x)) || False{})))))) == True{} : Bool}
+  %Equal.sym(Bool, U32.is_eq(3, Gr.U(x)), False{}, h3) : {Bool.not(_ || (U32.is_eq(46, Gr.U(x)) || (U32.is_eq(47, Gr.U(x)) || (U32.is_eq(48, Gr.U(x)) || (U32.is_eq(49, Gr.U(x)) || False{}))))) == True{} : Bool}
+  %Equal.sym(Bool, U32.is_eq(46, Gr.U(x)), False{}, h46) : {Bool.not(_ || (U32.is_eq(47, Gr.U(x)) || (U32.is_eq(48, Gr.U(x)) || (U32.is_eq(49, Gr.U(x)) || False{})))) == True{} : Bool}
+  %Equal.sym(Bool, U32.is_eq(47, Gr.U(x)), False{}, h47) : {Bool.not(_ || (U32.is_eq(48, Gr.U(x)) || (U32.is_eq(49, Gr.U(x)) || False{}))) == True{} : Bool}
+  %Equal.sym(Bool, U32.is_eq(48, Gr.U(x)), False{}, h48) : {Bool.not(_ || (U32.is_eq(49, Gr.U(x)) || False{})) == True{} : Bool}
+  %Equal.sym(Bool, U32.is_eq(49, Gr.U(x)), False{}, h49) : {Bool.not(_ || False{}) == True{} : Bool}
+  {==}
+
+# a word from 50 on
+def reads.far(+x: Nat, +fx: Fits(x), +h: Li.Le(50n, x)) -> My.Yes(My.Reads(Gr.U(x))):
+  reads.of(x, below(1n, x, {==}, fx, K.le.trans(2n, 50n, x, {==}, h)), below(3n, x, {==}, fx, K.le.trans(4n, 50n, x, {==}, h)), below(46n, x, {==}, fx, K.le.trans(47n, 50n, x, {==}, h)),
+    below(47n, x, {==}, fx, K.le.trans(48n, 50n, x, {==}, h)), below(48n, x, {==}, fx, K.le.trans(49n, 50n, x, {==}, h)), below(49n, x, {==}, fx, h))
+
+# a word from 4 to 45
+def reads.near(+x: Nat, +h: Li.Le(4n, x), +g: Li.Le(1n+x, 46n)) -> My.Yes(My.Reads(Gr.U(x))):
+  +fx = N.fits.le(Nms.n32(), x, 46n, K.le.trans(x, 1n+x, 46n, K.le.succ(x, x, K.le.refl(x)), g), {==})
+  reads.of(x, below(1n, x, {==}, fx, K.le.trans(2n, 4n, x, {==}, h)), below(3n, x, {==}, fx, h), above(46n, x, {==}, fx, g),
+    above(47n, x, {==}, fx, K.le.trans(1n+x, 46n, 47n, g, {==})), above(48n, x, {==}, fx, K.le.trans(1n+x, 46n, 48n, g, {==})), above(49n, x, {==}, fx, K.le.trans(1n+x, 46n, 49n, g, {==})))
+
+# What a turn may read
+# --------------------
+
+# a slot from 25 on
+def loads(+q: Nat, +f: {N.fits(Nms.n31(), q) == True{} : Bool}, +h: Li.Le(25n, q)) -> My.Yes(My.Loads(St.At(q))):
+  K.and.i(My.Reads(St.At(q)), My.Reads(U32.add(St.At(q), 1)),
+    (%Equal.sym(U32, St.At(q), Gr.U(Nat.double(q)), St.at.u(q)) : My.Yes(My.Reads(_));
+     reads.far(Nat.double(q), Q.fits.double(q, Nms.n31(), f), Li.le([q], [Li.Two{Li.E.k{25n}, Li.E.v{0n}}, Li.Two{Li.E.k{25n}, Li.E.v{0n}}], Li.E.k{50n}, Li.E.d{Li.E.v{0n}}, (h, (h, Unit{})), {==}))),
+    (%Equal.sym(U32, U32.add(St.At(q), 1), Gr.U(1n+Nat.double(q)), St.at.next.u(q)) : My.Yes(My.Reads(_));
+     reads.far(1n+Nat.double(q), Q.fits.bit(True{}, q, Nms.n31(), f), Li.le([q], [Li.Two{Li.E.k{25n}, Li.E.v{0n}}, Li.Two{Li.E.k{25n}, Li.E.v{0n}}], Li.E.k{50n}, Li.E.a{Li.E.k{1n}, Li.E.d{Li.E.v{0n}}}, (h, (h, Unit{})), {==}))))
+
+# a register: a slot from 2 to 22
+def loads.low(+q: Nat, +h: Li.Le(2n, q), +g: Li.Le(1n+q, 23n)) -> My.Yes(My.Loads(St.At(q))):
+  K.and.i(My.Reads(St.At(q)), My.Reads(U32.add(St.At(q), 1)),
+    (%Equal.sym(U32, St.At(q), Gr.U(Nat.double(q)), St.at.u(q)) : My.Yes(My.Reads(_));
+     reads.near(Nat.double(q), Li.le([q], [Li.Two{Li.E.k{2n}, Li.E.v{0n}}, Li.Two{Li.E.k{2n}, Li.E.v{0n}}], Li.E.k{4n}, Li.E.d{Li.E.v{0n}}, (h, (h, Unit{})), {==}),
+       Li.le([q], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{23n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{23n}}], Li.E.a{Li.E.k{1n}, Li.E.d{Li.E.v{0n}}}, Li.E.k{46n}, (g, (g, Unit{})), {==}))),
+    (%Equal.sym(U32, U32.add(St.At(q), 1), Gr.U(1n+Nat.double(q)), St.at.next.u(q)) : My.Yes(My.Reads(_));
+     reads.near(1n+Nat.double(q), Li.le([q], [Li.Two{Li.E.k{2n}, Li.E.v{0n}}, Li.Two{Li.E.k{2n}, Li.E.v{0n}}], Li.E.k{4n}, Li.E.a{Li.E.k{1n}, Li.E.d{Li.E.v{0n}}}, (h, (h, Unit{})), {==}),
+       Li.le([q], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{23n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{23n}}], Li.E.a{Li.E.k{2n}, Li.E.d{Li.E.v{0n}}}, Li.E.k{46n}, (g, (g, Unit{})), {==}))))
+
+# What it may write
+# -----------------
+
+def not.or(a: Bool, +b: Bool, h: My.Yes(Bool.not(a || b))) -> My.Yes(Bool.not(b)):
+  match a:
+    case True{}:
+      K.ff(My.Yes(Bool.not(b)), h)
+    case False{}:
+      h
+
+def not.under(a: Bool, +b: Bool, +c: Bool, h: My.Yes(Bool.not(a || (b || c)))) -> My.Yes(Bool.not(a || c)):
+  match a:
+    case True{}:
+      K.ff(My.Yes(False{}), h)
+    case False{}:
+      not.or(b, c, h)
+
+# what may be read may be written, before the end
+def write(+two: U32, +i: U32, r: My.Yes(My.Reads(i)), +l: My.Yes(U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)))) -> My.Yes(My.Writes(two, i)):
+  K.and.i(Bool.not(My.Among([1, 46, 47, 48, 49], i)), U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)), not.under(U32.is_eq(1, i), U32.is_eq(3, i), My.Among([46, 47, 48, 49], i), r), l)
+
+# a slot before the frames
+def puts.low(+two: U32, +q: Nat, +r: My.Yes(My.Loads(St.At(q))), +g: Li.Le(1n+q, 64n)) -> My.Yes(My.Puts(two, St.At(q))):
+  +fq = N.fits.le(Nms.n31(), q, 64n, K.le.trans(q, 1n+q, 64n, K.le.succ(q, q, K.le.refl(q)), g), {==})
+  K.and.i(My.Writes(two, St.At(q)), My.Writes(two, U32.add(St.At(q), 1)),
+    write(two, St.At(q), K.and.l(My.Reads(St.At(q)), My.Reads(U32.add(St.At(q), 1)), r), My.or.l(U32.is_lt(St.At(q), 128), U32.is_lt(St.At(q), My.End(two)),
+      (%Equal.sym(U32, St.At(q), Gr.U(Nat.double(q)), St.at.u(q)) : My.Yes(U32.is_lt(_, 128));
+       Nu.lt.yes(Nat.double(q), 128n, Q.fits.double(q, Nms.n31(), fq), {==}, Li.le([q], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{64n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{64n}}], Li.E.a{Li.E.k{1n}, Li.E.d{Li.E.v{0n}}}, Li.E.k{128n}, (g, (g, Unit{})), {==}))))),
+    write(two, U32.add(St.At(q), 1), K.and.r(My.Reads(St.At(q)), My.Reads(U32.add(St.At(q), 1)), r), My.or.l(U32.is_lt(U32.add(St.At(q), 1), 128), U32.is_lt(U32.add(St.At(q), 1), My.End(two)),
+      (%Equal.sym(U32, U32.add(St.At(q), 1), Gr.U(1n+Nat.double(q)), St.at.next.u(q)) : My.Yes(U32.is_lt(_, 128));
+       Nu.lt.yes(1n+Nat.double(q), 128n, Q.fits.bit(True{}, q, Nms.n31(), fq), {==}, Li.le([q], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{64n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{64n}}], Li.E.a{Li.E.k{2n}, Li.E.d{Li.E.v{0n}}}, Li.E.k{128n}, (g, (g, Unit{})), {==}))))))
+
+# the end of the frames in words
+def end(+top: Nat, +f: Fits(Nat.double(top))) -> {My.End(U32.from_nat(Nat.double(top))) == Gr.U(Nat.double(Fr.Frame.end(top))) : U32}:
+  %Equal.sym(U32, U32.mul(U32.from_nat(Nat.double(top)), 32), Gr.U(Nat.mul(Nat.double(top), 32n)), Wr.u32.mul.nat(Nat.double(top), 32n, f)) : {U32.add(128, _) == Gr.U(Nat.double(Fr.Frame.end(top))) : U32}
+  %Equal.sym(Nat, Nat.mul(Nat.double(top), 32n), Nat.double(Nat.mul(Nms.n16(), Nat.double(top))), Equal.trans(Nat, Nat.mul(Nat.double(top), 32n), Nat.mul(32n, Nat.double(top)), Nat.double(Nat.mul(Nms.n16(), Nat.double(top))),
+    Li.mul.flip(Nat.double(top), 32n), Su.mul.even(Nms.n16(), Nat.double(top)))) : {U32.add(128, Gr.U(_)) == Gr.U(Nat.double(Fr.Frame.end(top))) : U32}
+  Equal.sym(U32, Gr.U(Nat.add(128n, Nat.double(Nat.mul(Nms.n16(), Nat.double(top))))), U32.add(128, Gr.U(Nat.double(Nat.mul(Nms.n16(), Nat.double(top))))), Gr.nat(128n, Nat.double(Nat.mul(Nms.n16(), Nat.double(top)))))
+
+# a slot from 25 on, before the end of the frames
+def puts(+m: Mm.Buffers, +top: Nat, +two: U32, +q: Nat, +r4: F.At(m, 3, 4, two), +hr: Fr.Room(m, top), +h: Li.Le(25n, q), +g: Li.Le(1n+q, Fr.Frame.end(top))) -> My.Yes(My.Puts(two, St.At(q))):
+  (+sp, +rt) = hr
+  (+z, h1) = sp
+  (_, h2) = h1
+  (+fz, +lz) = h2
+  +e = Fr.Frame.end(top)
+  +f31 = Fr.room.fits(m, top, q, hr, g)
+  +f30e = N.fits.le(Nms.n30(), Nat.double(e), z, lz, fz)
+  +f32e = Nu.small(Nms.n30(), Nat.double(e), {==}, f30e)
+  +ftop = N.fits.le(Nms.n32(), Nat.double(top), Nat.double(e), Li.le([Nat.double(top), Nat.mul(15n, Nat.double(top))], [], Li.E.v{0n}, Li.E.d{Li.E.a{Li.E.k{Nms.n64()}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}}, Unit{}, {==}), f32e)
+  +et : {My.End(two) == Gr.U(Nat.double(e)) : U32} = (%K.some.inj(U32, U32.from_nat(Nat.double(top)), two, Equal.trans(Maybe<&2, U32>, Some{U32.from_nat(Nat.double(top))}, Me.Read(m, 3, 4), Some{two}, Equal.sym(Maybe<&2, U32>, Me.Read(m, 3, 4), Some{U32.from_nat(Nat.double(top))}, rt), r4)) :
+    {My.End(_) == Gr.U(Nat.double(e)) : U32}; end(top, ftop))
+  +r = loads(q, f31, h)
+  K.and.i(My.Writes(two, St.At(q)), My.Writes(two, U32.add(St.At(q), 1)),
+    write(two, St.At(q), K.and.l(My.Reads(St.At(q)), My.Reads(U32.add(St.At(q), 1)), r), My.or.r(U32.is_lt(St.At(q), 128), U32.is_lt(St.At(q), My.End(two)),
+      (%Equal.sym(U32, My.End(two), Gr.U(Nat.double(e)), et) : My.Yes(U32.is_lt(St.At(q), _)); %Equal.sym(U32, St.At(q), Gr.U(Nat.double(q)), St.at.u(q)) : My.Yes(U32.is_lt(_, Gr.U(Nat.double(e))));
+       Nu.lt.yes(Nat.double(q), Nat.double(e), Q.fits.double(q, Nms.n31(), f31), f32e, Li.le([q, e], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.a{Li.E.k{1n}, Li.E.d{Li.E.v{0n}}}, Li.E.d{Li.E.v{1n}}, (g, (g, Unit{})), {==}))))),
+    write(two, U32.add(St.At(q), 1), K.and.r(My.Reads(St.At(q)), My.Reads(U32.add(St.At(q), 1)), r), My.or.r(U32.is_lt(U32.add(St.At(q), 1), 128), U32.is_lt(U32.add(St.At(q), 1), My.End(two)),
+      (%Equal.sym(U32, My.End(two), Gr.U(Nat.double(e)), et) : My.Yes(U32.is_lt(U32.add(St.At(q), 1), _)); %Equal.sym(U32, U32.add(St.At(q), 1), Gr.U(1n+Nat.double(q)), St.at.next.u(q)) : My.Yes(U32.is_lt(_, Gr.U(Nat.double(e))));
+       Nu.lt.yes(1n+Nat.double(q), Nat.double(e), Q.fits.bit(True{}, q, Nms.n31(), f31), f32e, Li.le([q, e], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.a{Li.E.k{2n}, Li.E.d{Li.E.v{0n}}}, Li.E.d{Li.E.v{1n}}, (g, (g, Unit{})), {==}))))))

@@ -24,6 +24,7 @@ import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Machine/proofs/host/model.bend as Md
+import ../../Machine/proofs/host/sure.bend as Sure
 import ../../Machine/proofs/host/live.bend as Lv
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/host/over.bend as Ov
@@ -647,30 +648,30 @@ def block.drop(xs: List<&2, Cd.Instr>, k: Nat, +n: Re.Nums, +m: Mm.Buffers, +pc:
 # Shared helper: stopping with control[0] == 6 reaches Outcome.no_result in <= 3 steps
 def stop6.served(+c: Md.Cfg, +k1: Nat, +m2: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32,
   +r: Md.Rest, +most: U32, +a: U32, +n: U32, +qs: Md.Bytes(),
-  hk1: L.Le(k1, 1n), hs: Ac.Served(Md.Step(Md.Steps(k1, c, most), most), m2, pc2, fp2, alt2, sp2, acc2, r, most, 6, a, n), hshut: Hs.Shut(c, Nat.add(k1, 2n), qs, most)) ->
+  hk1: L.Le(k1, 1n), hs: Ac.Served(Sure.Step(Sure.Steps(k1, c, most), most), m2, pc2, fp2, alt2, sp2, acc2, r, most, 6, a, n), hshut: Hs.Shut(c, Nat.add(k1, 2n), qs, most)) ->
   Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), Hs.Stop(c, k, Oc.Outcome.no_result{}, qs, most))>:
   (_, (esrv, _)) = hs
-  +ec = Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, 2n), c, most), Md.Step(Md.Step(Md.Steps(k1, c, most), most), most), Md.Cfg.end{Oc.Outcome.no_result{}},
+  +ec = Equal.trans(Md.Cfg, Sure.Steps(Nat.add(k1, 2n), c, most), Sure.Step(Sure.Step(Sure.Steps(k1, c, most), most), most), Md.Cfg.end{Oc.Outcome.no_result{}},
     Hs.steps.add(k1, 2n, c, most), esrv)
   (Nat.add(k1, 2n), (Li.le([k1], [Li.Two{Li.E.v{0n}, Li.E.k{1n}}], Li.E.a{Li.E.v{0n}, Li.E.k{2n}}, Li.E.k{3n}, (hk1, Unit{}), {==}), (hshut, ec)))
 
 def stop6.words(+c: Md.Cfg, +k1: Nat, +m2: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +two: U32, +acc2: U32,
   +left2: U32, +b2: Nat, +ts2: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   hk1: L.Le(k1, 1n), +g2: Lo.Big(m2), r0: Ov.Reads(m2, 0, 0, 6),
-  +hlive: Lv.Live(Md.Step(Md.Steps(k1, c, most), most), T.Kept{0, left2, pc2, fp2, alt2, sp2, two, acc2, m2}, b2, Sp.Rest(ts2, io)),
+  +hlive: Lv.Live(Sure.Step(Sure.Steps(k1, c, most), most), T.Kept{0, left2, pc2, fp2, alt2, sp2, two, acc2, m2}, b2, Sp.Rest(ts2, io)),
   h3: Sigma<&2, &2, U32, a => Ov.Reads(m2, 0, 3, a)>,
   h4: Sigma<&2, &2, U32, nv => Ov.Reads(m2, 0, 4, nv)>) ->
   Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), Hs.Stop(c, k, Oc.Outcome.no_result{}, Sp.replies(io), most))>:
   (+a, ha) = h3
   (+nv, hn) = h4
   stop6.served(c, k1, m2, pc2, fp2, alt2, sp2, acc2, Sp.Rest(ts2, io), most, a, nv, Sp.replies(io), hk1,
-    Ac.over(Md.Step(Md.Steps(k1, c, most), most), m2, left2, pc2, fp2, alt2, sp2, two, acc2, b2, Sp.Rest(ts2, io), most, 6, a, nv, g2, hlive, r0, ha, hn),
+    Ac.over(Sure.Step(Sure.Steps(k1, c, most), most), m2, left2, pc2, fp2, alt2, sp2, two, acc2, b2, Sp.Rest(ts2, io), most, 6, a, nv, g2, hlive, r0, ha, hn),
     Hs.shut.of(c, k1, T.Kept{0, left2, pc2, fp2, alt2, sp2, two, acc2, m2}, b2, ts2, io, most, hlive))
 
 def stop6.none(+c: Md.Cfg, +k1: Nat, +m2: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +two: U32, +acc2: U32,
   +io: Sp.Streams, +most: U32,
   hk1: L.Le(k1, 1n), +g2: Lo.Big(m2), r0: Ov.Reads(m2, 0, 0, 6),
-  hst: Aw.Stopped(Md.Step(Md.Steps(k1, c, most), most), m2, pc2, fp2, alt2, sp2, two, acc2, Sp.grants(io), Sp.inputs(io), Sp.replies(io))) ->
+  hst: Aw.Stopped(Sure.Step(Sure.Steps(k1, c, most), most), m2, pc2, fp2, alt2, sp2, two, acc2, Sp.grants(io), Sp.inputs(io), Sp.replies(io))) ->
   Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), Hs.Stop(c, k, Oc.Outcome.no_result{}, Sp.replies(io), most))>:
   (+left2, (+b2, (+ts2, hlive))) = hst
   stop6.words(c, k1, m2, pc2, fp2, alt2, sp2, two, acc2, left2, b2, ts2, io, most, hk1, g2, r0, hlive,
@@ -687,14 +688,14 @@ def GoStep(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>
       K.P2(Bl.Same3(m, m2),
         K.P2(Same125(m, m2),
           K.P2(Sp.Inv(n, top, two, s, vs, cs, bank, m2),
-            Sp.InFrame(Md.Steps(k, c, most), m2, pc2, sp, top, bank, two, acc, io)))))>>
+            Sp.InFrame(Sure.Steps(k, c, most), m2, pc2, sp, top, bank, two, acc, io)))))>>
 
 def go.exec(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +d: Cd.Word32, +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Same125(m, m2),
   hi2: Sp.Inv(n, top, two, s, vs, cs, bank, m2),
-  up: Aw.Up(Md.Steps(k, c, most), m2, left, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, b, Sp.Rest(ts, io)),
+  up: Aw.Up(Sure.Steps(k, c, most), m2, left, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, b, Sp.Rest(ts, io)),
   hins: Sigma<&2, &2, U32, xl => Sigma<&2, &2, U32, xh => Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh =>
     S.Ins(m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 61, 0, Re.Number(n, d), xl, xh, yl, yh)>>>>) ->
   GoStep(n, top, two, s, vs, cs, bank, U32.add(pc, Re.Number(n, d)), c, m, acc, io, most):
@@ -702,11 +703,11 @@ def go.exec(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
   +alt = Fr.Alt(sp, top, bank)
-  +at2 = Aw.going(Md.Steps(k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m2, U32.add(pc, Re.Number(n, d)), U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m2, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, up,
+  +at2 = Aw.going(Sure.Steps(k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m2, U32.add(pc, Re.Number(n, d)), U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m2, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, up,
     D.none(61, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, 0, Re.Number(n, d), xl, xh, yl, yh, m2, False{}, U32.add(pc, Re.Number(n, d)), U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, Re.Number(n, d), xl, xh, U32.from_nat(fp), m2,
       ins, Ch.go(two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, 0, Re.Number(n, d), xl, xh, yl, yh, m2), ({==}, {==})))
   (1n+k, (m2, (hk, (s3, (s125, (hi2,
-    %Equal.sym(Md.Cfg, Md.Steps(1n+k, c, most), Md.Step(Md.Steps(k, c, most), most), Sp.steps.succ(k, c, most)) :
+    %Equal.sym(Md.Cfg, Sure.Steps(1n+k, c, most), Sure.Step(Sure.Steps(k, c, most), most), Sp.steps.succ(k, c, most)) :
       Sp.At(_, m2, U32.add(pc, Re.Number(n, d)), U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), two, acc, io);
     at2))))))
 
@@ -791,7 +792,7 @@ def go.far.fin(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt
   +hle: Li.Le(kn, List.length(&2, Cd.Instr, rxs)),
   +hk: L.Le(k, 2n), +s3: Bl.Same3(m, m2), +s125: Same125(m, m2),
   hi2: Sp.Inv(n, top, two, s, vs, cs, bank, m2),
-  at2: Sp.InFrame(Md.Steps(k, c, most), m2, U32.add(pc, Re.Number(n, Cd.Far(U32.from_nat(kn), Cd.Out{cnt, top_r, rxs}))), Fr.Depth(cs), top, bank, two, acc, io),
+  at2: Sp.InFrame(Sure.Steps(k, c, most), m2, U32.add(pc, Re.Number(n, Cd.Far(U32.from_nat(kn), Cd.Out{cnt, top_r, rxs}))), Fr.Depth(cs), top, bank, two, acc, io),
   hd: Sigma<&2, &2, U32, kc2 => Bl.Block(List.drop(&2, Cd.Instr, rxs, Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), n, m2, U32.add(U32.add(pc, 4), U32.shln(U32.from_nat(Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), 2n)), kc2)>) ->
   Sigma<&2, &2, Nat, k0 => Sigma<&2, &2, Mm.Buffers, m0 => Sigma<&2, &2, U32, kc2 =>
     K.P2(L.Le(k0, 2n),
@@ -799,7 +800,7 @@ def go.far.fin(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt
         K.P2(Same125(m, m0),
           K.P2(Bl.Block(List.drop(&2, Cd.Instr, rxs, Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), n, m0, U32.add(U32.add(pc, 4), U32.shln(U32.from_nat(Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), 2n)), kc2),
             K.P2(Sp.Inv(n, top, two, s, vs, cs, bank, m0),
-              Sp.InFrame(Md.Steps(k0, c, most), m0, U32.add(U32.add(pc, 4), U32.shln(U32.from_nat(Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), 2n)), Fr.Depth(cs), top, bank, two, acc, io))))))>>>:
+              Sp.InFrame(Sure.Steps(k0, c, most), m0, U32.add(U32.add(pc, 4), U32.shln(U32.from_nat(Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), 2n)), Fr.Depth(cs), top, bank, two, acc, io))))))>>>:
   (+kc2, hdrop) = hd
   +d = Cd.Far(U32.from_nat(kn), Cd.Out{cnt, top_r, rxs})
   +skip = Nat.sub(List.length(&2, Cd.Instr, rxs), kn)
@@ -809,7 +810,7 @@ def go.far.fin(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt
     (%Equal.sym(U32, Re.Number(n, d), U32.add(4, U32.shln(U32.from_nat(skip), 2n)), enum) :
       {U32.add(pc, _) == U32.add(U32.add(pc, 4), U32.shln(U32.from_nat(skip), 2n)) : U32};
      Gr.eq([], [pc, U32.shln(U32.from_nat(skip), 2n)], Gr.G.a{Gr.G.v{0n}, Gr.G.a{Gr.G.k{4}, Gr.G.v{1n}}}, Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.k{4}}, Gr.G.v{1n}}, {==}))
-  (k, (m2, (kc2, (hk, (s3, (s125, (hdrop, (hi2, (%epc : Sp.InFrame(Md.Steps(k, c, most), m2, _, sp, top, bank, two, acc, io); at2)))))))))
+  (k, (m2, (kc2, (hk, (s3, (s125, (hdrop, (hi2, (%epc : Sp.InFrame(Sure.Steps(k, c, most), m2, _, sp, top, bank, two, acc, io); at2)))))))))
 
 def go.far.of(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +kn: Nat, +cnt: U32, +top_r: Nat, +rxs: List<&2, Cd.Instr>, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
@@ -824,7 +825,7 @@ def go.far.of(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.
         K.P2(Same125(m, m0),
           K.P2(Bl.Block(List.drop(&2, Cd.Instr, rxs, Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), n, m0, U32.add(U32.add(pc, 4), U32.shln(U32.from_nat(Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), 2n)), kc2),
             K.P2(Sp.Inv(n, top, two, s, vs, cs, bank, m0),
-              Sp.InFrame(Md.Steps(k0, c, most), m0, U32.add(U32.add(pc, 4), U32.shln(U32.from_nat(Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), 2n)), Fr.Depth(cs), top, bank, two, acc, io))))))>>>:
+              Sp.InFrame(Sure.Steps(k0, c, most), m0, U32.add(U32.add(pc, 4), U32.shln(U32.from_nat(Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), 2n)), Fr.Depth(cs), top, bank, two, acc, io))))))>>>:
   (_, (_, hbrest)) = hb
   (+k, (+m2, (+hk, (+s3, (+s125, (hi2, at2)))))) = hgo
   +skip = Nat.sub(List.length(&2, Cd.Instr, rxs), kn)
@@ -851,7 +852,7 @@ def go.far(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>
         K.P2(Same125(m, m0),
           K.P2(Bl.Block(List.drop(&2, Cd.Instr, rxs, Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), n, m0, U32.add(U32.add(pc, 4), U32.shln(U32.from_nat(Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), 2n)), kc2),
             K.P2(Sp.Inv(n, top, two, s, vs, cs, bank, m0),
-              Aw.At(Md.Steps(k0, c, most), m0, U32.add(U32.add(pc, 4), U32.shln(U32.from_nat(Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), 2n)), U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, gs, xs, qs))))))>>>:
+              Aw.At(Sure.Steps(k0, c, most), m0, U32.add(U32.add(pc, 4), U32.shln(U32.from_nat(Nat.sub(List.length(&2, Cd.Instr, rxs), kn)), 2n)), U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, gs, xs, qs))))))>>>:
   go.far.of(n, top, two, s, vs, cs, bank, kn, cnt, top_r, rxs, c, m, pc, kc, acc, Sp.Streams{gs, xs, qs}, most, ecnt, hle, hb,
     go.step(n, top, two, s, vs, cs, bank, Cd.Far(U32.from_nat(kn), Cd.Out{cnt, top_r, rxs}), rxs, c, m, pc, kc, acc, gs, xs, qs, most, htop, hgs, hvs, hsp, hi, hb, at))
 
@@ -901,7 +902,7 @@ def goto.wrong.exec(+top: Nat, +two: U32, +sp: Nat, +bank: Bool,
   +hk: L.Le(k, 1n), +g2: Lo.Big(m2),
   hat2: F.At(m2, 3, place, f_arity),
   +ne: {U32.is_eq(f_arity, arity) == False{} : Bool},
-  up: Aw.Up(Md.Steps(k, c, most), m2, left, pc, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, b, Sp.Rest(ts, io)),
+  up: Aw.Up(Sure.Steps(k, c, most), m2, left, pc, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, b, Sp.Rest(ts, io)),
   hins: Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh =>
     S.Ins(m2, pc, U32.from_nat(Fr.Fp(sp, top, bank)), 65, ee, arity, place, gh, yl, yh)>>) ->
   TrapStep(c, Sp.replies(io), most):
@@ -912,7 +913,7 @@ def goto.wrong.exec(+top: Nat, +two: U32, +sp: Nat, +bank: Bool,
   +hw = Lo.wrote(m2, 0, 6, g2, {==})
   +g3 = Lo.big.move(m2, m3, g2, W.size(m2, 0, 0, 6, m3, 0, hw))
   +r0_3 = W.there(m2, 0, 0, 6, m3, hw)
-  +hst = Aw.ending(Md.Steps(k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m2, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m3, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, up,
+  +hst = Aw.ending(Sure.Steps(k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m2, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m3, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, up,
     D.none(65, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, ee, arity, place, gh, yl, yh, m2, True{}, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, arity, place, gh, U32.from_nat(fp), m3,
       ins, Ch.goto.wrong(two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, ee, arity, place, gh, yl, yh, m2, f_arity, m3, hat2, ne, hw), ({==}, {==})))
   stop6.none(c, k, m3, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), two, acc, io, most, hk, g3, r0_3, hst)
@@ -995,7 +996,7 @@ def goto_one.wrong.woke(+n: Re.Nums, +top: Nat, +two: U32, +sp: Nat, +bank: Bool
   +hw = Lo.wrote(m2, 0, 6, g2, {==})
   +g3 = Lo.big.move(m2, m3, g2, W.size(m2, 0, 0, 6, m3, 0, hw))
   +r0_3 = W.there(m2, 0, 0, 6, m3, hw)
-  +hst = Aw.ending(Md.Steps(k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m2, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m3, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, up,
+  +hst = Aw.ending(Sure.Steps(k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m2, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m3, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, up,
     D.none(66, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, U32.from_nat(i), arity, place, gh, yl, yh, m2, True{}, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, arity, place, gh, U32.from_nat(fp), m3,
       ins, Ch.goto_one.wrong(two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, U32.from_nat(i), arity, place, gh, yl, yh, m2, f_arity, m3, hat2, ne, hw), ({==}, {==})))
   stop6.none(c, k, m3, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), two, acc, io, most, hk, g3, r0_3, hst)
@@ -1126,9 +1127,9 @@ def inv.put.set.of(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2
   +hge_base = Li.le([Fr.Base(sp, top), fp, d], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.a{Li.E.v{2n}, Li.E.v{1n}}, (Fr.fp.ge.base(sp, top, bank), Unit{}), {==})
   +hsp16 = Li.le([sp], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nms.n16()}}], Li.E.v{0n}, Li.E.k{Nms.n16()}, (hsp, Unit{}), {==})
   (St.calm.put.ctl(m, k, rl, rh, m2, two, p, hk, hge6, hcalm),
-   (Fr.room.put(m, 0, St.At(k), rl, rh, m2, top, p, hr),
+   (Fr.room.put(m, 0, {==}, St.At(k), rl, rh, m2, top, p, hr),
     (St.is.put.ctl(m, k, rl, rh, m2, n, s, p, hk, hge20, hgs_k, his),
-     (Rf.words.put.space(vs, d, m, 0, Fr.Frame.end(top), rl, rh, m2, n, w, fp, p, Fr.room.put(m, 0, St.At(k), rl, rh, m2, top, p, hr), hlt_end, hvs_fit, rw, hloc),
+     (Rf.words.put.space(vs, d, m, 0, Fr.Frame.end(top), rl, rh, m2, n, w, fp, p, Fr.room.space(m2, top, Fr.room.put(m, 0, {==}, St.At(k), rl, rh, m2, top, p, hr)), hlt_end, hvs_fit, rw, hloc),
       Fr.calls.put.above(cs, n, top, m, k, rl, rh, m2, p, hk, hsp16, hge_base, hcalls)))))
 
 # LAW: writing a local at any d < top updates Inv with Nt.Wds.set(vs, d, w)
@@ -1158,7 +1159,7 @@ def trap.exec(+top: Nat, +two: U32, +sp: Nat, +bank: Bool,
   +c: Md.Cfg, +k: Nat, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +hk: L.Le(k, 1n), +g2: Lo.Big(m2),
-  up: Aw.Up(Md.Steps(k, c, most), m2, left, pc, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, b, Sp.Rest(ts, io)),
+  up: Aw.Up(Sure.Steps(k, c, most), m2, left, pc, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, b, Sp.Rest(ts, io)),
   hins: Sigma<&2, &2, U32, xl => Sigma<&2, &2, U32, xh => Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh =>
     S.Ins(m2, pc, U32.from_nat(Fr.Fp(sp, top, bank)), 70, 0, 6, xl, xh, yl, yh)>>>>) ->
   TrapStep(c, Sp.replies(io), most):
@@ -1175,7 +1176,7 @@ def trap.exec(+top: Nat, +two: U32, +sp: Nat, +bank: Bool,
   +hw3 = Lo.wrote(m4, 0, 6, g4, {==})
   +g5 = Lo.big.move(m4, m5, g4, W.size(m4, 0, 0, 6, m5, 0, hw3))
   +r0_5 = W.there(m4, 0, 0, 6, m5, hw3)
-  +hst = Aw.ending(Md.Steps(k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m2, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m5, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, up,
+  +hst = Aw.ending(Sure.Steps(k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m2, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m5, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, up,
     D.none(70, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, 0, 6, xl, xh, yl, yh, m2, True{}, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, 6, xl, xh, U32.from_nat(fp), m5,
       ins, Ch.host(two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, 0, 6, xl, xh, yl, yh, m2, m3, m4, m5, hw1, hw2, hw3), ({==}, {==})))
   stop6.none(c, k, m5, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), two, acc, io, most, hk, g5, r0_5, hst)

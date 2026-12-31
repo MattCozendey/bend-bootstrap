@@ -10,6 +10,7 @@ import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/fetch.bend as F
 import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/writes.bend as W
+import ../../Machine/proofs/may.bend as My
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Machine/proofs/host/low.bend as Lo
@@ -169,17 +170,17 @@ def const.arg(+lo: Cd.Word32, +hi: Cd.Word32, +rest: List<&2, U32>, +n: Re.Nums,
        %Equal.sym(U32, U32.add(pc, at), kc, eq) : F.At(m, 3, U32.add(_, 1), Lk.Word32.number(hi, ps, ls)); h1)
 
 # Local operand from St.Words
-def local.arg.of(+k: Nat, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +w: Nt.Wd, +e: U32, +pc: U32, h: St.Has(n, w, m, 0, Nat.add(k, fp))) ->
+def local.arg.of(+k: Nat, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +w: Nt.Wd, +e: U32, +pc: U32, h: St.Has(n, w, m, 0, Nat.add(k, fp)), ok: My.Yes(My.Loads(St.At(Nat.add(k, fp))))) ->
   Sigma<&2, &2, U32, l => Sigma<&2, &2, U32, r => K.P2(Re.Is(n, w, l, r), O.Arg(O.Mode.local{}, U32.from_nat(k), e, pc, U32.from_nat(fp), m, l, r))>>:
   (+l, h1) = h
   (+r, h2) = h1
   (hr, hholds) = h2
-  (l, (r, (hr, (%St.at.place(k, fp) : O.Two(m, 0, _, l, r); hholds))))
+  (l, (r, (hr, ((%St.at.place(k, fp) : My.Yes(My.Loads(_)); ok), (%St.at.place(k, fp) : O.Two(m, 0, _, l, r); hholds)))))
 
 def local.arg(ls: List<&2, Nt.Wd>, +k: Nat, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +w: Nt.Wd, +e: U32, +pc: U32,
-  h: St.Words(ls, n, m, 0, fp), hg: {List.get(&2, Nt.Wd, ls, k) == Some{w} : Maybe<&2, Nt.Wd>}) ->
+  h: St.Words(ls, n, m, 0, fp), hg: {List.get(&2, Nt.Wd, ls, k) == Some{w} : Maybe<&2, Nt.Wd>}, ok: My.Yes(My.Loads(St.At(Nat.add(k, fp))))) ->
   Sigma<&2, &2, U32, l => Sigma<&2, &2, U32, r => K.P2(Re.Is(n, w, l, r), O.Arg(O.Mode.local{}, U32.from_nat(k), e, pc, U32.from_nat(fp), m, l, r))>>:
-  local.arg.of(k, n, m, fp, w, e, pc, St.word.get(ls, k, n, m, 0, fp, w, h, hg))
+  local.arg.of(k, n, m, fp, w, e, pc, St.word.get(ls, k, n, m, 0, fp, w, h, hg), ok)
 
 # Register operand from St.Words(gs, ..., 8n)
 
