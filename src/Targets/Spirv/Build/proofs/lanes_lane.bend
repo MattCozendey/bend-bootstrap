@@ -351,9 +351,13 @@ def After.open(moved: Bool, +h: Here, +u: Mm.Buffers) -> Type:
 def Saved(moved: Bool, +h: Here, +x: Me.St) -> Type:
   Gc.And(Known(h, x), Stays(Lo.code(Here.l(h)), Here.n(h), x)) & Sigma<&2, &1, Me.St, y => {Does(Save.code(), Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} & After.open(moved, h, C.St.bs(y))>
 
+# the lane has work: a lane from 1 on works for an offer, and so does the first lane while its own place is parked
+def Busy(+h: Here, +x: Me.St) -> Data:
+  Either.lane(Here.l(h), Gc.Alt(S.Link.is(C.St.bs(x), Here.two(h), G.At.park(), 0), S.Link.is(C.St.bs(x), Here.two(h), 17, 1)), N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), 17, 1))
+
 # THE LANE DOES ITS TURNS
 def Works(+h: Here, +x: Me.St) -> Type:
-  Gc.And(Var(x, G.Stage(), 0), Gc.And(Var(x, Ma.Run(), 1), Gc.And(Knows(h, x), Watches(Here.n(h), x)))) & Saved(False{}, h, x)
+  Gc.And(Var(x, G.Stage(), 0), Gc.And(Var(x, Ma.Run(), 1), Gc.And(Knows(h, x), Gc.And(Watches(Here.n(h), x), Busy(h, x))))) & Saved(False{}, h, x)
 
 # THE LANE IS DONE
 def Over(+h: Here, +x: Me.St) -> Type:
