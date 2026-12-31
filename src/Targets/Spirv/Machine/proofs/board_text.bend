@@ -37,12 +37,12 @@ def Counted(+w: U32, +e: U32) -> U32:
   Bool.pick(U32, U32.is_eq(U32.shrn(w, 16n), U32.and(e, 65535)), w, 0)
 
 # xs is what n lanes from the number l on show in the bank b
-def Shown(xs: List<&2, U32>, +l: Nat, +bs: Mm.Buffers, +two: Nat, +b: Bool, +e: U32) -> Type:
+def Shown(xs: List<&2, U32>, +l: Nat, +bs: Mm.Buffers, +two: Nat, +b: Bool, +e: U32) -> Data:
   match xs:
     case Nil{}:
       Unit
     case Con{+x, rest}:
-      Sigma<U32, w => Slot.is(bs, two, l, Place(b, 0n), w) & {x == Counted(w, e) : U32}> & Shown(rest, 1n+l, bs, two, b, e)
+      K.P2(Sigma<&2, &2, U32, w => K.P2(Slot.is(bs, two, l, Place(b, 0n), w), {x == Counted(w, e) : U32})>, Shown(rest, 1n+l, bs, two, b, e))
 
 def Vars.has(+vs: List<&2, U32>, +i: U32, +x: U32) -> Data:
   {Me.At(U32, vs, i, 0) == Some{x} : Maybe<&2, U32>}

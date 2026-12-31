@@ -157,8 +157,8 @@ def at.none(+vs: Xs(), +l: Nat, +two: Nat, +b: Bool, +xs: Xs(), +ch: Nat, +i: Na
 # The run
 # -------
 
-def Seen(+c: Sh.Code, +l: Nat, +two: Nat, +b: Bool, +xs: Xs(), +ch: Nat, +i: Nat, +vs: Xs(), +bs: Mm.Buffers) -> Type:
-  Sigma<Xs(), ws => {Me.Code.run(c, Gr.U(l), 0, 0, vs, bs) == Some{Me.St{ws, bs}} : Maybe<&2, Me.St>} & At(ws, l, two, b, xs, ch, 1n+i) & Bt.Vars.but(See.vars(), vs, ws)>
+def Seen(+kp: L.Sets(), +c: Sh.Code, +l: Nat, +two: Nat, +b: Bool, +xs: Xs(), +ch: Nat, +i: Nat, +vs: Xs(), +bs: Mm.Buffers) -> Type:
+  Sigma<Xs(), ws => {Me.Code.run(c, Gr.U(l), 0, 0, vs, bs) == Some{Me.St{ws, bs}} : Maybe<&2, Me.St>} & At(ws, l, two, b, xs, ch, 1n+i) & L.Has.all(kp, ws) & Bt.Vars.but(See.vars(), vs, ws)>
 
 # one bit in its place
 def bit.put(+w: U32, +v: U32, +k: Nat, +i: Nat, h: Li.Le(i, 16n)) -> {Maybe.bind(&2, U32, U32, Me.Bin.eval(Sh.Bin.shl{}, U32.and(O.Right(w, k), 1), Gr.U(i)), b => Some{U32.or(v, b)}) == Some{U32.or(v, O.Left(U32.and(O.Right(w, k), 1), i))} : Maybe<&2, U32>}:
@@ -210,9 +210,9 @@ def at.word(+vs: Xs(), +l: Nat, +two: Nat, +b: Bool, +xs: Xs(), +ch: Nat, +i: Na
   at.over(Con{L.Known{G.T(), w}, Known(l, two, b, xs, ch, i)}, vs, l, two, b, xs, ch, i, r, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
 
 # after the word is there
-def epoch.if(q: Bool, +l: Nat, +two: Nat, +b: Bool, +xs: Xs(), +ch: Nat, +i: Nat, +vs: Xs(), +bs: Mm.Buffers, +w: U32, +e: U32, +r: L.Room(vs), +kn: L.Has.all(Known(l, two, b, xs, ch, i), vs), +h: Li.Le(i, 16n), +qe: {Now(w, e) == q : Bool},
+def epoch.if(q: Bool, +kp: L.Sets(), +no: L.Sets.not(kp, See.vars()), +l: Nat, +two: Nat, +b: Bool, +xs: Xs(), +ch: Nat, +i: Nat, +vs: Xs(), +hk: L.Has.all(kp, vs), +bs: Mm.Buffers, +w: U32, +e: U32, +r: L.Room(vs), +kn: L.Has.all(Known(l, two, b, xs, ch, i), vs), +h: Li.Le(i, 16n), +qe: {Now(w, e) == q : Bool},
     +nw: {Gr.Nth(Nat.add(ch, i), xs) == Bt.Counted(w, e) : U32}, +run: {Me.Code.run(Code(Gr.U(i)), Gr.U(l), 0, 0, vs, bs) == L.Branch(q, C1(Gr.U(i)), Ma.End(), Gr.U(l), L.Puts(Con{L.Known{G.T(), w}, Known(l, two, b, xs, ch, i)}, vs), bs) : Maybe<&2, Me.St>}) ->
-    Seen(Code(Gr.U(i)), l, two, b, xs, ch, i, vs, bs):
+    Seen(kp, Code(Gr.U(i)), l, two, b, xs, ch, i, vs, bs):
   match q:
     case True{}:
       +n = Nat.add(ch, i)
@@ -223,20 +223,20 @@ def epoch.if(q: Bool, +l: Nat, +two: Nat, +b: Bool, +xs: Xs(), +ch: Nat, +i: Nat
       +us = News(w, w, i, zs, p, f, kk)
       +x = {Equal.trans(U32, Gr.Nth(n, xs), Bt.Counted(w, e), w, nw, (%Equal.sym(Bool, Now(w, e), True{}, qe) : {Bool.pick(U32, _, w, 0) == w : U32}; {==})) : {Gr.Nth(n, xs) == w : U32}}
       (L.Puts(us, vs), (Equal.trans(Maybe<&2, Me.St>, Me.Code.run(Code(Gr.U(i)), Gr.U(l), 0, 0, vs, bs), Me.Code.run(C1(Gr.U(i)), Gr.U(l), 0, 0, L.Puts(Con{L.Known{G.T(), w}, kk}, vs), bs), Some{Me.St{L.Puts(us, vs), bs}}, run, sets(Gr.U(l), vs, bs, l, two, b, xs, ch, i, w, r, h)),
-        (at.new(vs, l, two, b, xs, ch, i, w, r, x), L.but.known(News(w, w, i, zs, p, f, Nil{}), kk, See.vars(), vs, r, kn, {==}, {==}))))
+        (at.new(vs, l, two, b, xs, ch, i, w, r, x), (L.keep.known(kp, News(w, w, i, zs, p, f, Nil{}), kk, See.vars(), vs, r, kn, {==}, {==}, hk, no), L.but.known(News(w, w, i, zs, p, f, Nil{}), kk, See.vars(), vs, r, kn, {==}, {==})))))
     case False{}:
       +n = Nat.add(ch, i)
       +kk = Known(l, two, b, xs, ch, i)
       +us : L.Sets() = Con{L.Known{G.T(), w}, kk}
       +x = {Equal.trans(U32, Gr.Nth(n, xs), Bt.Counted(w, e), 0, nw, (%Equal.sym(Bool, Now(w, e), False{}, qe) : {Bool.pick(U32, _, w, 0) == 0 : U32}; {==})) : {Gr.Nth(n, xs) == 0 : U32}}
-      (L.Puts(us, vs), (run, (at.none(L.Puts(us, vs), l, two, b, xs, ch, i, x, at.word(vs, l, two, b, xs, ch, i, w, r)), L.but.known([L.Known{G.T(), w}], kk, See.vars(), vs, r, kn, {==}, {==}))))
+      (L.Puts(us, vs), (run, (at.none(L.Puts(us, vs), l, two, b, xs, ch, i, x, at.word(vs, l, two, b, xs, ch, i, w, r)), (L.keep.known(kp, [L.Known{G.T(), w}], kk, See.vars(), vs, r, kn, {==}, {==}, hk, no), L.but.known([L.Known{G.T(), w}], kk, See.vars(), vs, r, kn, {==}, {==})))))
 
 def add.small(+ch: Nat, +i: Nat) -> {U32.add(Gr.U(ch), Gr.U(i)) == Gr.U(Nat.add(ch, i)) : U32}:
   Equal.sym(U32, Gr.U(Nat.add(ch, i)), U32.add(Gr.U(ch), Gr.U(i)), Gr.nat(ch, i))
 
-def there.word(+l: Nat, +two: Nat, +b: Bool, +xs: Xs(), +ch: Nat, +i: Nat, +vs: Xs(), +bs: Mm.Buffers, +e: U32, +r: L.Room(vs), +kn: L.Has.all(Known(l, two, b, xs, ch, i), vs), +h: Li.Le(i, 16n), +sn: S.Small(Nat.add(ch, i)),
+def there.word(+kp: L.Sets(), +no: L.Sets.not(kp, See.vars()), +l: Nat, +two: Nat, +b: Bool, +xs: Xs(), +ch: Nat, +i: Nat, +vs: Xs(), +hk: L.Has.all(kp, vs), +bs: Mm.Buffers, +e: U32, +r: L.Room(vs), +kn: L.Has.all(Known(l, two, b, xs, ch, i), vs), +h: Li.Le(i, 16n), +sn: S.Small(Nat.add(ch, i)),
     +ep: Bt.Slot.is(bs, two, l, 47n, e), +run: {Me.Code.run(Code(Gr.U(i)), Gr.U(l), 0, 0, vs, bs) == Me.Code.run(In(Gr.U(i)), Gr.U(l), 0, 0, L.Puts(Known(l, two, b, xs, ch, i), vs), bs) : Maybe<&2, Me.St>},
-    s: Sw.Word.at(xs, 0n, Nat.add(ch, i), bs, two, b, e)) -> Seen(Code(Gr.U(i)), l, two, b, xs, ch, i, vs, bs):
+    s: Sw.Word.at(xs, 0n, Nat.add(ch, i), bs, two, b, e)) -> Seen(kp, Code(Gr.U(i)), l, two, b, xs, ch, i, vs, bs):
   match s:
     case (+w, (+sl, +nw)):
       +n = Gr.U(l)
@@ -248,31 +248,31 @@ def there.word(+l: Nat, +two: Nat, +b: Bool, +xs: Xs(), +ch: Nat, +i: Nat, +vs: 
       +re = {P.read.at(bs, U32.add(base, U32.add(Gr.U(Sl.Slice.links(two)), 47)), P.At(l, two, 47n), e, P.own(l, two, 47n), ep) : {Epoch.word(bs, l, two) == Some{e} : Maybe<&2, U32>}}
       +rd = {(%Equal.sym(U32, U32.add(Gr.U(ch), Gr.U(i)), Gr.U(Nat.add(ch, i)), add.small(ch, i)) : {Me.Read(bs, 0, P.Board(base, _, two, b, 0)) == Some{w} : Maybe<&2, U32>};
         P.read.at(bs, P.Board(base, Gr.U(Nat.add(ch, i)), two, b, 0), P.At(Nat.add(ch, i), two, Bt.Place(b, 0n)), w, P.board(base, Nat.add(ch, i), two, b, 0n, sn), sl)) : {Me.Read(bs, 0, P.Board(base, U32.add(Gr.U(ch), Gr.U(i)), two, b, 0)) == Some{w} : Maybe<&2, U32>}}
-      epoch.if(q, l, two, b, xs, ch, i, vs, bs, w, e, r, kn, h, {==}, nw,
+      epoch.if(q, kp, no, l, two, b, xs, ch, i, vs, hk, bs, w, e, r, kn, h, {==}, nw,
         Equal.trans(Maybe<&2, Me.St>, Me.Code.run(Code(Gr.U(i)), n, 0, 0, vs, bs), Me.Code.run(In(Gr.U(i)), n, 0, 0, L.Puts(kk, vs), bs), L.Branch(q, C1(Gr.U(i)), Ma.End(), n, L.Puts(us, vs), bs), run,
           Equal.trans(Maybe<&2, Me.St>, Me.Code.run(In(Gr.U(i)), n, 0, 0, L.Puts(kk, vs), bs), Me.Code.run(d, n, 0, 0, L.Puts(us, vs), bs), L.Branch(q, C1(Gr.U(i)), Ma.End(), n, L.Puts(us, vs), bs),
             L.set(G.T(), Read.exp(Gr.U(i)), d, n, kk, vs, bs, w, r, {==}, rd), L.if(Same(), C1(Gr.U(i)), Ma.End(), n, us, vs, bs, Me.Bit(q), q, r, {==}, same(n, vs, bs, l, two, b, xs, ch, i, w, e, re), L.bit.ne(q)))))
 
-def there.if(q: Bool, +l: Nat, +two: Nat, +b: Bool, +xs: Xs(), +ch: Nat, +i: Nat, +vs: Xs(), +bs: Mm.Buffers, +e: U32, +r: L.Room(vs), +kn: L.Has.all(Known(l, two, b, xs, ch, i), vs), +h: Li.Le(i, 16n), +sn: S.Small(Nat.add(ch, i)), +ep: Bt.Slot.is(bs, two, l, 47n, e),
+def there.if(q: Bool, +kp: L.Sets(), +no: L.Sets.not(kp, See.vars()), +l: Nat, +two: Nat, +b: Bool, +xs: Xs(), +ch: Nat, +i: Nat, +vs: Xs(), +hk: L.Has.all(kp, vs), +bs: Mm.Buffers, +e: U32, +r: L.Room(vs), +kn: L.Has.all(Known(l, two, b, xs, ch, i), vs), +h: Li.Le(i, 16n), +sn: S.Small(Nat.add(ch, i)), +ep: Bt.Slot.is(bs, two, l, 47n, e),
     sh: Bt.Shown(xs, 0n, bs, two, b, e), +qe: {Nat.is_lt(Nat.add(ch, i), List.length(&2, U32, xs)) == q : Bool},
-    +run: {Me.Code.run(Code(Gr.U(i)), Gr.U(l), 0, 0, L.Puts(Known(l, two, b, xs, ch, i), vs), bs) == L.Branch(q, In(Gr.U(i)), Ma.End(), Gr.U(l), L.Puts(Known(l, two, b, xs, ch, i), vs), bs) : Maybe<&2, Me.St>}) -> Seen(Code(Gr.U(i)), l, two, b, xs, ch, i, vs, bs):
+    +run: {Me.Code.run(Code(Gr.U(i)), Gr.U(l), 0, 0, L.Puts(Known(l, two, b, xs, ch, i), vs), bs) == L.Branch(q, In(Gr.U(i)), Ma.End(), Gr.U(l), L.Puts(Known(l, two, b, xs, ch, i), vs), bs) : Maybe<&2, Me.St>}) -> Seen(kp, Code(Gr.U(i)), l, two, b, xs, ch, i, vs, bs):
   match q:
     case True{}:
       +kk = Known(l, two, b, xs, ch, i)
-      there.word(l, two, b, xs, ch, i, vs, bs, e, r, kn, h, sn, ep, (%L.selfs(kk, vs, kn) : {Me.Code.run(Code(Gr.U(i)), Gr.U(l), 0, 0, _, bs) == Me.Code.run(In(Gr.U(i)), Gr.U(l), 0, 0, L.Puts(kk, vs), bs) : Maybe<&2, Me.St>}; run),
+      there.word(kp, no, l, two, b, xs, ch, i, vs, hk, bs, e, r, kn, h, sn, ep, (%L.selfs(kk, vs, kn) : {Me.Code.run(Code(Gr.U(i)), Gr.U(l), 0, 0, _, bs) == Me.Code.run(In(Gr.U(i)), Gr.U(l), 0, 0, L.Puts(kk, vs), bs) : Maybe<&2, Me.St>}; run),
         Sw.word.at(Nat.add(ch, i), xs, 0n, bs, two, b, e, sh, K.lt.le(Nat.add(ch, i), List.length(&2, U32, xs), qe)))
     case False{}:
       +kk = Known(l, two, b, xs, ch, i)
       (vs, ((%L.selfs(kk, vs, kn) : {Me.Code.run(Code(Gr.U(i)), Gr.U(l), 0, 0, _, bs) == Some{Me.St{_, bs}} : Maybe<&2, Me.St>}; run),
-        (at.none(vs, l, two, b, xs, ch, i, J.nth.out(Nat.add(ch, i), xs, K.lt.not(Nat.add(ch, i), List.length(&2, U32, xs), qe)), (r, kn)), L.but.same(See.vars(), vs))))
+        (at.none(vs, l, two, b, xs, ch, i, J.nth.out(Nat.add(ch, i), xs, K.lt.not(Nat.add(ch, i), List.length(&2, U32, xs), qe)), (r, kn)), (hk, L.but.same(See.vars(), vs)))))
 
-def see(+l: Nat, +two: Nat, +b: Bool, +xs: Xs(), +ch: Nat, +i: Nat, +vs: Xs(), +bs: Mm.Buffers, +e: U32, +h: Li.Le(i, 16n), +sn: S.Small(Nat.add(ch, i)), +sx: S.Small(List.length(&2, U32, xs)), +ep: Bt.Slot.is(bs, two, l, 47n, e),
-    sh: Bt.Shown(xs, 0n, bs, two, b, e), a: At(vs, l, two, b, xs, ch, i)) -> Seen(Code(Gr.U(i)), l, two, b, xs, ch, i, vs, bs):
+def see(+kp: L.Sets(), +no: L.Sets.not(kp, See.vars()), +l: Nat, +two: Nat, +b: Bool, +xs: Xs(), +ch: Nat, +i: Nat, +vs: Xs(), +hk: L.Has.all(kp, vs), +bs: Mm.Buffers, +e: U32, +h: Li.Le(i, 16n), +sn: S.Small(Nat.add(ch, i)), +sx: S.Small(List.length(&2, U32, xs)), +ep: Bt.Slot.is(bs, two, l, 47n, e),
+    sh: Bt.Shown(xs, 0n, bs, two, b, e), a: At(vs, l, two, b, xs, ch, i)) -> Seen(kp, Code(Gr.U(i)), l, two, b, xs, ch, i, vs, bs):
   match a:
     case (+r, +kn):
       +n = Nat.add(ch, i)
       +m = List.length(&2, U32, xs)
       +q = Nat.is_lt(n, m)
-      there.if(q, l, two, b, xs, ch, i, vs, bs, e, r, kn, h, sn, ep, sh, {==},
+      there.if(q, kp, no, l, two, b, xs, ch, i, vs, hk, bs, e, r, kn, h, sn, ep, sh, {==},
         L.if(There(Gr.U(i)), In(Gr.U(i)), Ma.End(), Gr.U(l), Known(l, two, b, xs, ch, i), vs, bs, Me.Bit(q), q, r, {==},
           (%Equal.sym(U32, U32.add(Gr.U(ch), Gr.U(i)), Gr.U(n), add.small(ch, i)) : {Some{Me.Bit(U32.is_lt(_, Gr.U(m)))} == Some{Me.Bit(q)} : Maybe<&2, U32>}; Equal.cong(Bool, Maybe<&2, U32>, x => Some{Me.Bit(x)}, U32.is_lt(Gr.U(n), Gr.U(m)), q, F.lt.small(n, m, sn, sx))), L.bit.ne(q)))
