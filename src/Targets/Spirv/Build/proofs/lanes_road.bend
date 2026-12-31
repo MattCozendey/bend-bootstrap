@@ -21,18 +21,26 @@ import ./lanes_boots.bend as B
 def Carry(-P: B.Later(), -Q: B.Later()) -> Type:
   @+keep: Bool -> @+o: B.Says -> @+xs: Md.Bytes() -> @+z: S.Cpu -> @+w: Mm.Buffers -> P(keep)(o)(xs)(z)(w) -> Q(keep)(o)(xs)(z)(w)
 
-# what a turn of the first lane comes to, as Road.turn says
-def Turned(-P: B.Later(), +two: Nat, +i: U32, +vs: B.Vars(), +more: B.Vars(), +o: B.Says, +xs: Md.Bytes(), +u: Mm.Buffers) -> Type:
-  Sigma<B.Vars(), ws => Sigma<B.Vars(), ys => Sigma<S.Cpu, y => Sigma<Mm.Buffers, w => Sigma<U32, q =>
-    Gc.And({Me.Code.run(G.Group.turn(), 0, 0, 0, List.append(&2, U32, vs, more), u) == Some{Me.St{List.append(&2, U32, ws, ys), w}} : Maybe<&2, Me.St>}, Gc.And(B.Ran(ws, two, y, i, q), Gc.And(B.Idle(two, ys),
-      Gc.And(S.Control.is(w, 0, q), Gc.And(B.Links.stay(two, u, w), Gc.And(B.Asks.open(two, w, q), B.Count.zero(w))))))) & P(Bool.not(U32.is_eq(q, 0)))(o)(xs)(y)(w)>>>>>
-
-def turned.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +two: Nat, +i: U32, +vs: B.Vars(), +more: B.Vars(), +o: B.Says, +xs: Md.Bytes(), +u: Mm.Buffers, h: Turned(P, two, i, vs, more, o, xs, u)) -> Turned(Q, two, i, vs, more, o, xs, u):
+def turned.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +two: Nat, +m: U32, +o: B.Says, +xs: Md.Bytes(), +i: U32, +vs: B.Vars(), +more: B.Vars(), +u: Mm.Buffers, h: B.Turned(P, two, m, o, xs, i, vs, more, u)) -> B.Turned(Q, two, m, o, xs, i, vs, more, u):
   (+ws, +ys, +y, +w, +q, good, p) = h
   (ws, ys, y, w, q, good, c(Bool.not(U32.is_eq(q, 0)))(o)(xs)(y)(w)(p))
 
+def looked.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +two: Nat, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +i: U32, +vs: B.Vars(), +more: B.Vars(), +u: Mm.Buffers, h: B.Looked(P, two, o, xs, z, i, vs, more, u)) -> B.Looked(Q, two, o, xs, z, i, vs, more, u):
+  (+ls, +bs, +ws, +ys, +w, good, p) = h
+  (ls, bs, ws, ys, w, good, turned.on(P, Q, c, two, G.Mode.none(), o, xs, U32.sub(i, 1), ws, ys, w, p))
+
+def Turn.of(-P: B.Later(), +two: Nat, +m: U32, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +i: U32, +vs: B.Vars(), +more: B.Vars(), +u: Mm.Buffers) -> Type:
+  Either<B.Turned(P, two, m, o, xs, i, vs, more, u), (Gc.And(S.Yes(U32.is_lt(0, i)), B.Looks(m, more)) & B.Looked(P, two, o, xs, z, i, vs, more, u))>
+
+def turn.of(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +two: Nat, +m: U32, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +i: U32, +vs: B.Vars(), +more: B.Vars(), +u: Mm.Buffers, h: Turn.of(P, two, m, o, xs, z, i, vs, more, u)) -> Turn.of(Q, two, m, o, xs, z, i, vs, more, u):
+  match h:
+    case Inl{a}:
+      Inl{turned.on(P, Q, c, two, m, o, xs, i, vs, more, u, a)}
+    case Inr{Tuple{l, b}}:
+      Inr{(l, looked.on(P, Q, c, two, o, xs, z, i, vs, more, u, b))}
+
 def turn.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +two: Nat, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: B.Road.turn(P, two, o, xs, z, u)) -> B.Road.turn(Q, two, o, xs, z, u):
-  +i => +vs => +more => runs => idle => asks => turned.on(P, Q, c, two, i, vs, more, o, xs, u, h(i)(vs)(more)(runs)(idle)(asks))
+  +i => +m => +vs => +more => calm => runs => idle => asks => turn.of(P, Q, c, two, m, o, xs, z, i, vs, more, u, h(i)(m)(vs)(more)(calm)(runs)(idle)(asks))
 
 def Fed(-P: B.Later(), +x: List<&2, Word(8n)>, +rest: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) -> Type:
   Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w =>
