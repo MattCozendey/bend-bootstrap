@@ -152,9 +152,7 @@ import ./Targets/shared/roles/proofs/value_joined.bend as RolesValueJoined
 import ./Targets/shared/roles/proofs/value_main.bend as RolesValueMain
 import ./Targets/shared/roles/proofs/value_show.bend as RolesValueShow
 import ./Targets/shared/roles/proofs/closed.bend as RolesClosed
-import ./Targets/shared/roles/proofs/paged_cell.bend as RolesPagedCell
 import ./Targets/Spirv/proofs/role_try.bend as RoleSpirvProof
-import ./Targets/Wasm/proofs/role_paged.bend as WasmRolePaged
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
 import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
