@@ -16,6 +16,8 @@
 
 import Base
 import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../../Shared/proofs/num.bend as Nu
+import ../../../../Shared/proofs/nums.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
@@ -24,7 +26,6 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/zones.bend as Zo
-import ../../Machine/proofs/slot_view.bend as Sw
 import ../../Machine/proofs/turn_touches.bend as Tt
 import ../../Link/proofs/state.bend as Ls
 import ./lanes_state.bend as S
@@ -108,10 +109,10 @@ def Link.zones(ls: List<&2, U32>, +a: Nat, +two: Nat) -> Zo.Zones():
     case Con{i, rest}:
       Con{Sa.One.word(Nat.add(Nat.add(a, Sl.Slice.links(two)), U32.to_nat(i))), Link.zones(rest, a, two)}
 
-# The words behind the machine that the state names in a clause on epochs, banks, the mode, the pieces, the boards, or the first lane: 47 to 63, 80 to 95, 100, 101 and 106 to 127. None of them may be in ls. The words of the
+# The words behind the machine that the state names in a clause on epochs, banks, the mode, the pieces, the boards, or the first lane: 47 to 63, 80 to 95, 100, 101 and 106 to 127, but not 122. None of them may be in ls. The words of the
 # lane's own task may: what it does (17), its entries (64 to 79), its record (102), and what it still has to say (104, 105). A turn that writes the mode (49) needs one more step
 def Told.links() -> List<&2, U32>:
-  [47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 100, 101, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127]
+  [47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 100, 101, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 123, 124, 125, 126, 127]
 
 def Told.has(xs: List<&2, U32>, +i: U32) -> Bool:
   match xs:
@@ -160,16 +161,33 @@ def Zones(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Recs(), +ls: List<&2, U32>, +g
   List.append(&2, Zo.Zone, Sa.Control(a, N.Prog.two(g)), List.append(&2, Zo.Zone, Link.zones(ls, a, N.Prog.two(g)), List.append(&2, Zo.Zone, Rec.zones(rs), List.append(&2, Zo.Zone, Sa.Arrays(l),
     List.append(&2, Zo.Zone, Sa.Spots(gone), Sa.Spots(S.Spaces.spans(Lanes.only(N.Cells.lanes(cs), l), N.Prog.layout(g))))))))
 
+def Piece.gone(l: Nat, +g: N.Prog, +gone: Spots(), +cs: S.Cells, +u: Mm.Buffers) -> Data:
+  match l:
+    case 0n:
+      Empty
+    case 1n++i:
+      Hp.Ex(U32, p => Hp.Ex(U32, c => Gc.And(Gc.And(S.Link.is(u, N.Prog.two(g), G.At.base(), p), S.Link.is(u, N.Prog.two(g), G.At.class(), c)), Gc.And({gone == [N.Piece.spot(i, p, c)] : Spots()},
+        Gc.And({S.Spaces.of(N.Cells.lanes(cs), 1n+i) == None{} : Maybe<&2, S.Space>}, {Nat.is_eq(Nat.mul(N.Piece.pages(c), N.Page.words()), Nat.add(N.Left.words(), N.Prog.two(g))) == False{} : Bool})))))
+
+# control has numbers of 30 bits for the words of all lanes, as Fits of ./lanes_boots_act.bend
+def Room(+two: Nat) -> Data:
+  S.Yes(Nu.fits(Nm.n30(), Nat.mul(N.Lanes.most(), Sl.Slice.size(two))))
+
+# What the lane takes out of the notes: nothing, or its own piece when it had no space before. p and c are the words of the first lane: where the pieces start, and their class. The place where the first lane parks has another size, so it is
+# no piece
+def Gone.right(l: Nat, +g: N.Prog, +gone: Spots(), +cs: S.Cells, +u: Mm.Buffers) -> Data:
+  Gc.Alt({gone == Nil{} : Spots()}, Piece.gone(l, g, gone, cs, u))
+
 def Links.miss(ls: List<&2, U32>) -> Data:
   match ls:
     case Nil{}:
       Unit
     case Con{+i, rest}:
-      Gc.And({Told.has(Told.links(), i) == False{} : Bool}, Links.miss(rest))
+      Gc.And(Gc.And({Told.has(Told.links(), i) == False{} : Bool}, Gc.Le(1n+U32.to_nat(i), 128n)), Links.miss(rest))
 
 # THE PREMISE OF ALL LAWS. rs, ls and gone are Nil for a turn that stays in its call
 def Step(+g: N.Prog, +l: Nat, +rs: Recs(), +ls: List<&2, U32>, +gone: Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Gc.Le(1n+l, 64n), Sw.Small(N.Prog.two(g))), Gc.And(Sa.Keeps(Zones(g, l, cs, rs, ls, gone), u, w), Gc.And(Cells.step(N.Prog.layout(g), l, rs, gone, cs, cs2), Gc.And(Recs.now(rs, cs, u, w), Links.miss(ls)))))
+  Gc.And(Gc.And(Gc.Le(1n+l, 64n), Room(N.Prog.two(g))), Gc.And(Sa.Keeps(Zones(g, l, cs, rs, ls, gone), u, w), Gc.And(Cells.step(N.Prog.layout(g), l, rs, gone, cs, cs2), Gc.And(Gc.And(Gone.right(l, g, gone, cs, u), Recs.now(rs, cs, u, w)), Links.miss(ls)))))
 
 # Holes
 # -----
