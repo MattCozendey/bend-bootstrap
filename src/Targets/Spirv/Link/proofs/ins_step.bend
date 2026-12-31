@@ -56,6 +56,7 @@ import ./refs.bend as Rf
 import ./writes.bend as Wr
 import ./nums.bend as Ln
 import ./layout.bend as Ly
+import ./alike.bend as Al
 import ./host_step.bend as Hs
 import ./exp.bend as Ex
 import ./exp_wits.bend as Ew
@@ -910,16 +911,16 @@ def body_in.unpack.of(+xs: List<&2, Cd.Instr>, +arity: Nat, +n: Re.Nums, +m: Mm.
   (hf_at, hbl) = hb
   (at_f, (hpl, (hf_at, hbl)))
 
-def body_in.unpack(+o: Cd.Out, +f: Nt.Fn, +arity: Nat, +n: Re.Nums, +m: Mm.Buffers,
+def body_in.unpack(+o: Cd.Out, +f: Nt.Fn, +arity: Nat, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers,
   hc: CountOk(o),
-  hbi: Ly.BodyIn(n, m, Cd.Out.body(o, f, arity))) ->
+  hbi: Ly.BodyIn(Re.Nums{ps, ls, ms}, m, Cd.Out.body(o, f, arity))) ->
   Sigma<&2, &2, U32, at_f =>
-    K.P2(Re.Place.at(n, f, at_f),
+    K.P2(Re.Place.at(Re.Nums{ps, ls, Re.Marks.at(ms, f)}, f, at_f),
       K.P2(F.At(m, 3, at_f, U32.from_nat(arity)),
-        Bl.Block(Ex.Out.xs(o), n, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, Ex.Out.xs(o))), 2n)))))>:
+        Bl.Block(Ex.Out.xs(o), Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, Ex.Out.xs(o))), 2n)))))>:
   match o hc hbi:
     case Cd.Out{+cnt, +top, +xs} +hc0 Tuple{+at_f, Tuple{hpl, hcode}}:
-      body_in.unpack.of(xs, arity, n, m, f, at_f, hpl, Ly.out.body.block(cnt, top, xs, f, arity, n, m, at_f, hc0, hcode))
+      body_in.unpack.of(xs, arity, Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m, f, at_f, hpl, Ly.out.body.block(cnt, top, xs, f, arity, Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m, at_f, hc0, hcode))
 
 def prog_env.lookup.done(+all_fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, +n: Re.Nums, +m: Mm.Buffers,
   +f: Nt.Fn, +f0: Nt.Fn, +arity: Nat, +body: Nt.Ins,
@@ -937,15 +938,16 @@ def prog_env.lookup.done(+all_fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Na
   (+at_f, (hplat, (hf_at, hbl))) = hu
   (ef0, (at_f, (hplat, (hlt, (hvi, (hl1, (hiw, (hf_at, hbl))))))))
 
-def prog_env.lookup.of(+all_fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, +n: Re.Nums, +m: Mm.Buffers,
+def prog_env.lookup.of(+all_fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers,
   +f: Nt.Fn, +f0: Nt.Fn, +arity: Nat, +body: Nt.Ins,
-  hp: K.P2({f0 == f : Nt.Fn}, FunProps(all_fs, ds, top, n, m, f, arity, body))) ->
-  K.P2({f0 == f : Nt.Fn}, ProgBody(all_fs, ds, top, n, m, f, arity, body)):
+  hp: K.P2({f0 == f : Nt.Fn}, FunProps(all_fs, ds, top, Re.Nums{ps, ls, ms}, m, f, arity, body))) ->
+  K.P2({f0 == f : Nt.Fn}, ProgBody(all_fs, ds, top, Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m, f, arity, body)):
   (ef0, (hlt, (hvi, (hl1, (hwl, hbi0))))) = hp
   +out = Cd.Ins.code(body, arity, Cd.Out{0, arity, Nil{}})
-  +hiw = body.instr_words_ok(out, f, arity, n, hwl)
-  prog_env.lookup.done(all_fs, ds, top, n, m, f, f0, arity, body, ef0, hlt, hvi, hl1, hiw,
-    body_in.unpack(out, f, arity, n, m, count_ok.ins_code(body, arity, Cd.Out{0, arity, Nil{}}, {==}), hbi0))
+  +hiw = body.instr_words_ok(out, f, arity, Re.Nums{ps, ls, Re.Marks.at(ms, f)},
+    Al.labels.like(Ly.Body.ws(Cd.Fun.body(Nt.Fun{f, arity, body})), ps, ls, ms, Re.Marks.at(ms, f), hwl))
+  prog_env.lookup.done(all_fs, ds, top, Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m, f, f0, arity, body, ef0, hlt, hvi, hl1, hiw,
+    body_in.unpack(out, f, arity, ps, ls, ms, m, count_ok.ins_code(body, arity, Cd.Out{0, arity, Nil{}}, {==}), hbi0))
 
 def prog_env.funs_props.of(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +n: Re.Nums, +m: Mm.Buffers,
   +hval: {Nt.Program.is_valid(Rp.Source.program(~Tune.layout(), c), ds) == True{} : Bool},
@@ -981,24 +983,24 @@ def prog_env.funs_props(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Pl
   (hval, (_, (_, (hloc, (_, (hlab, (_, hbi))))))) = henv
   prog_env.funs_props.of(c, ds, top, Re.Nums{ps, ls, ms}, m, hval, hloc, hlab, hbi, source.bodies.split(c))
 
-def prog_env.lookup.run(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, +n: Re.Nums, +m: Mm.Buffers,
+def prog_env.lookup.run(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers,
   +f: Nt.Fn, +f0: Nt.Fn, +arity: Nat, +body: Nt.Ins,
   hfind: {Nt.Fun.find(fs, f) == Some{Nt.Fun{f0, arity, body}} : Maybe<&2, Nt.Fun>},
   hfp: K.P2({Nt.Fun.all_valid(fs, fs, ds) == True{} : Bool},
     K.P2(Pk.BodiesLocalsLe(FunsBodies(fs), top),
-      K.P2(Ln.BodiesLabels(FunsBodies(fs), n),
-        Ly.BodiesIn(FunsBodies(fs), n, m))))) ->
-  K.P2({f0 == f : Nt.Fn}, ProgBody(fs, ds, top, n, m, f, arity, body)):
+      K.P2(Ln.BodiesLabels(FunsBodies(fs), Re.Nums{ps, ls, ms}),
+        Ly.BodiesIn(FunsBodies(fs), Re.Nums{ps, ls, ms}, m))))) ->
+  K.P2({f0 == f : Nt.Fn}, ProgBody(fs, ds, top, Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m, f, arity, body)):
   (hv, (hloc, (hlab, hbi))) = hfp
-  prog_env.lookup.of(fs, ds, top, n, m, f, f0, arity, body,
-    fun.find.props(fs, fs, ds, top, n, m, f, f0, arity, body, hv, hloc, hlab, hbi, hfind))
+  prog_env.lookup.of(fs, ds, top, ps, ls, ms, m, f, f0, arity, body,
+    fun.find.props(fs, fs, ds, top, Re.Nums{ps, ls, ms}, m, f, f0, arity, body, hv, hloc, hlab, hbi, hfind))
 
 def prog_env.lookup(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +ms: Re.Marks(), +m: Mm.Buffers,
   +f: Nt.Fn, +f0: Nt.Fn, +arity: Nat, +body: Nt.Ins,
   henv: Ic.ProgEnv(c, ds, top, ps, ls, ms, m),
   hfind: {Nt.Fun.find(Ic.Program.funs(c), f) == Some{Nt.Fun{f0, arity, body}} : Maybe<&2, Nt.Fun>}) ->
-  K.P2({f0 == f : Nt.Fn}, ProgBody(Ic.Program.funs(c), ds, top, Re.Nums{ps, ls, ms}, m, f, arity, body)):
-  prog_env.lookup.run(Ic.Program.funs(c), ds, top, Re.Nums{ps, ls, ms}, m, f, f0, arity, body, hfind,
+  K.P2({f0 == f : Nt.Fn}, ProgBody(Ic.Program.funs(c), ds, top, Re.Nums{ps, ls, Re.Marks.at(ms, f)}, m, f, arity, body)):
+  prog_env.lookup.run(Ic.Program.funs(c), ds, top, ps, ls, ms, m, f, f0, arity, body, hfind,
     prog_env.funs_props(c, ds, top, ps, ls, ms, m, henv))
 
 def prog_env.any_takes.of(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, +n: Re.Nums, +m: Mm.Buffers, +k: Nat,
