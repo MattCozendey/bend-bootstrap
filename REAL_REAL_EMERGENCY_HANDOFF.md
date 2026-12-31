@@ -2,7 +2,7 @@
 
 **`feature/refactor-2` does not merge until everything in this file is done. No part is optional, and no part moves to a later PR.**
 
-**STATUS (2026-12-31, 21:06 UTC): IN WORK, not ready to merge.** Section 0 says where it stands and how to go on. Where section 0 and a later section disagree, section 0 rules.
+**STATUS (2026-12-31, 21:15 UTC): IN WORK, not ready to merge.** Section 0 says where it stands and how to go on. Where section 0 and a later section disagree, section 0 rules.
 
 `AGENTS.md` and `README.md` rule over this file. Where this file and `HANDOFF.md`, `HANDOFF2.md`, `REWRITE.md` or `TODO.md` disagree about this merge, this file rules.
 
@@ -14,7 +14,7 @@ Words used here:
 
 ## 0. State and how to go on
 
-**State of 2026-12-31, 21:06 UTC.** The main session updates this section with every push.
+**State of 2026-12-31, 21:15 UTC.** The main session updates this section with every push.
 
 ### In one minute
 
@@ -37,12 +37,13 @@ Words used here:
 | What | Where |
 |---|---|
 | The checked version, which is PR 53 (51 and 52 are closed) | `claude/pensive-turing-ksfraf`; `merge/main-line` is kept equal |
-| **The common version of the lanes:** the finished rules and the final GPU code | `wip/lanesbase`, now `2415c22c4` |
-| Each open track, with its `handover/STATE.txt` | `wip/<track>` |
+| **The common version of the lanes:** the finished rules and the final GPU code | `wip/lanesbase`, now `812813aca` |
+| Each open track, with its `handover/STATE.txt`. **Look at its first line:** a merge can bring in the file of another track. The right ones are collected in the notes, folder `states/` | `wip/<track>` |
 | All tracks joined, not accepted | `wip/codec` (last round `9d713624b`, before the common version; the next round is on it) |
 | The link that everybody uses | `wip/linkgo` `6f51692f7`, with the repair of its build on `wip/workroom` |
 | Notes, decisions, changed laws, tools | `wip/orchestrator`, folder `handover/orchestrator/` |
 | Cures that make proofs cheap for the kernel, for the end | `wip/engine` `a32210af2` and `wip/kernel2` |
+| The random runs of the lanes, with a reader that checks the rules after each step | `wip/random`, folder `handover/random/` |
 | Old, not needed | `merge/<track>`, `checks/*`, `handover/2026-12-30` |
 
 ### What the owner said
@@ -72,7 +73,7 @@ CI is red because `frozen/laws.txt` has the old names, the binaries in `bin/` ar
 | Checked version in the PR | 178,399 of 178,399 with the newer solver |
 | Pair WASM + GPU | 99%; its speed on real hardware is not known |
 | GPU code of the lanes | 98%; final code `dd27accc4` on `wip/stop`: 1,253 runs with little memory and 31 of 31 tests, 0 bad. Its product gate, its book and its times against `main` are not done |
-| Rules of the lanes (what is true between two steps) | finished, but for one small repair: `N.Check.ends` must say less |
+| Rules of the lanes (what is true between two steps) | finished, but for one clause that the end of a step needs (see `End.law`) |
 | A turn does not disturb the other lanes | 90%: proven before the common version, 16 of its 49 files are in repair on it |
 | Kinds of turns | 72%, **none complete** |
 | Whole run of the lanes, and the link | 80% |
@@ -91,8 +92,8 @@ CI is red because `frozen/laws.txt` has the old names, the binaries in `bin/` ar
 ### What happens at this moment
 
 1. **The common version is out** since 21:00 UTC. Each track merges it once, repairs its files and goes on. `simspirv` is done with that.
-2. **It does not build as one book yet.** `lanes_value_met.bend` had a stray line (repaired). Next: "a default arm with no known type". The first thing to repair: `lanes_bottom.bend` uses `Learn.vars`, `Learn.begins` of `lanes_jumps.bend` and `begins`, `Zs` of `lanes_before.bend`, which the common version does not have; `wip/lanesheap`, `wip/link3`, `wip/linkgo` have them. `both_find.bend` uses `Parts.hoist` of `hoist_spec.bend`, which is there no more.
-3. **To put on it as soon as they hold there:** the small text of `N.Check.ends` (`lanescells`), `lanes_lane_quiet.bend` (`lanesmajor`), `Rest.law` and `Fill.law` (`rest-root`, `lanesproof`), and the imports of `lanes_went_still`, `lanes_went_ends`, `lanes_turns`, `lane_open`, `lanes_next_call`, `lanes_lane_call` in `src/main.bend`.
+2. **It does not build as one book yet.** The front end stops at `lanes_rest_boards.bend`, definition `note.of`; `rest-root` is rewriting that file. After it, build again with the front end that names the definition, and repair the next one. The single files are judged as small books and most hold; what does not is listed under OPEN in the STATE files of `simrole` and of the owners.
+3. **Still to put on it:** the head of `wip/simrole` (`Went` was false when a call goes over into another one without a step; repaired there), `Rest.law` and `Fill.law` (`rest-root`, `lanesproof`), then the finished files of each track.
 4. Then `codec` joins the common version, the one link and the finished tracks, builds the whole, and judges it IN PARTS of at most 70,000 definitions: more does not fit in the 4 GB of one session of the solver.
 
 ### Proven once for every kind of turn: use it, do not prove it again
@@ -112,18 +113,20 @@ CI is red because `frozen/laws.txt` has the old names, the binaries in `bin/` ar
 
 | Law | What is left | Branch |
 |---|---|---|
-| `Turn.law` for `joins`, **the first to finish** | four laws of `lanes_joins_law.bend`: Lens (`rest-root`), Comes (`simsteps`, `simflow`), After (`simflow`), Count (`simrole`). Own is proven (`wip/simrow` `176aa9653`), Knows and Sizes too | `simflow` |
-| `Turn.law` for `leaves`, `enters`, `ended`, `away` | one law on what is read or run, and `After`, for each | `lanesboard`, `simspirv`, `engine`, `lanesslice` |
-| `Turn.law` for `fails` | from three laws: Quits (`engine`), Place and Settles (`packet`) | `packet` |
+| `Turn.law` for `joins`, **the first to finish** | **three** laws of `lanes_joins_law.bend`. Lens, the state is whole again: `rest-root`, after `Rest.law`. Comes, there is a next call: `simsteps` and `simflow`. Count, how many turns are left: `simrole` proves it for any kind with a new text (the old one could not be proven: `We.Since` is gone, and it did not say that the program went on). Proven: Own (`lanes_own_law.bend`, `wip/simrow`), After (`lanes_joins_after.bend`, `wip/simflow`), Knows, Sizes | `simflow` |
+| `Turn.law` for `leaves`, `enters`, `ended`, `away` | `Reads` or `Runs` (what the turn reads or runs), and `After` (the state behind it), for each. `enters`: `Runs` is nearly done. `After` of `ended` needs THE ROOM, see below | `lanesboard`, `simspirv`, `engine`, `lanesslice` |
+| `Turn.law` for `fails` | from three laws in `lanes_fails_law.bend`: Quits (`engine`; needs THE ROOM), Place and Settles (`packet`) | `packet` |
 | `Turn.law` for the others | shows: `spirv`. notes, pops, pushes, skips: `simoutput`. last: `simsteps`. again: `built`. back, park: `lanesheap`. The way of the first lane when it decides: `packet2`. Stops and collections (`Halts.law`): `lanesmajor` | as named |
-| From the state of a lane to the premises of `Turns.law` | in work | `lanescells` |
-| **`Turns.law`, the biggest risk** | 1) the text of `Follow.law` (`c2a4b7816`), for which the steps in `host/sure.bend` must get stricter: `linkgo`. 2) `Ways.law` from it: `turnsend`. 3) long copies that a step cuts in the middle: `lanes_scans.bend` is proven, next on the state of the link: `workroom` | `turnsend`, `linkgo`, `workroom` |
-| `End.law` (the end of a step) | proven from `Still`, and `Still` is proven (`2e05d04c4`); the join is open | `simrow` |
-| `Goes`, `Ends` | in work | `simwasm` |
+| **THE ROOM**: a lane that fails in the middle of a call still has room in its registers and its two counts (`N.Room.rests`) | **nobody has it.** It is an invariant of the walk `N.Since`. Give it to `lanescells` | none |
+| From the state of a lane to `Here` and `Lane.tight`, the premises of `Turns.law`. Every kind needs it | first lane: next is `lanes_stands_first.bend`; then the other lanes | `lanescells` |
+| `First.law`, `Meets.law` (the next call of a lane), `Behind.law` for `last` | from `Turns.law` and `Block.law`: next is `lanes_firsts.bend` | `simsteps` |
+| **`Turns.law`, the biggest risk** | 1) the text of `Follow.law` (`c2a4b7816`), for which the steps in `host/sure.bend` must get stricter: `linkgo`. 2) `Ways.law` from it: `turnsend`. 3) long copies that a step cuts in the middle: `lanes_scans.bend` is proven, next on the state of the link: `workroom`. `Turns.law` must also say what `simsteps` needs: no sure jump before the next call, the way ends with a turn, and a lane beside the first whose block makes an array | `turnsend`, `linkgo`, `workroom` |
+| `End.law` (the end of a step) | **false for the first lane as the rules stand** (found by reading): a walk may end with an answer of the host that no turn has read. `simrow` and `lanescells` repair that text with one small clause. Then 16 files go over to the new rules, and `Still` (`lanes_went_still.bend`) is put in | `simrow` |
+| `Goes`, `Ends`, `Touch` (a block that keeps a rule) | next are `checked_pass.bend` and `lanes_kept.bend`, then the same on the new `Block.law` | `simwasm` |
 | `Stay.law` (no lane touches the memory of another) | is a matter of one lane now; `Out` is proven, `Deal` and `One` are open; each kind must give the list of the words that it touches | `lanesorder` |
 | `Boots.law` (the start) | the end of the first stretch, the first call, `Apart`, `Word`, `Over` | `simfacts` |
-| `Done.law`, `Ahead.law` (the program ends) | proven from `Ways.law`; open: the code around the three functions | `rolecall` |
-| `right` (the last theorem) | proven from the laws above, 41,507. In repair: the limit of the memory must be free for each lane (65,536 pages for the first one, the end of its piece for each other) | `link3` |
+| `Done.law`, `Ahead.law` (the program ends) | proven from `Ways.law`; open: the code `Turn.out` around the three functions with the questions 1, 2, 3 to the host, and the count of the steps | `rolecall` |
+| `right` (the last theorem) | proven from the laws above, 41,507. In repair: the limit of the memory (`x.max`) must be free for each lane (65,536 pages for the first one, the end of its piece for each other) | `link3` |
 | Finished, only to be joined | valid code (`wip/rolemsg` `ef389a414`), `Module.law` (`wip/lanesslice` `7973938b6`) | `codec` |
 
 ### How to check
