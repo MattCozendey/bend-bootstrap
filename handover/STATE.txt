@@ -6,7 +6,7 @@ GOAL
    ended in bulk, and there the state of the link (Ic.StateInv of Link/proofs/contracts.bend, H.SI in ins_hop.bend) holds with the words that Native has.
 DONE
 - The link: f3f7823c6 = 6f51692f7 (linkgo's join) + lanes_scans. BUILDS whole (402 MB); the whole book was NOT judged. Its parts: 13218 found, 0 refused (linkgo).
-- Build/proofs/lanes_scans.bend, 2746 found, 0 refused on the link; 2759, 0 refused on the common base 2415c22c4. On the slice of a lane alone, for Rt.scan:
+- Build/proofs/lanes_scans.bend, 2759 found, 0 refused on the link. An older text of it: 2759, 0 refused on the common base 2415c22c4. On the slice of a lane alone, for Rt.scan:
   turn (a marked turn does a part of the scan, or ends it), goes (there always is a next one), host (an end of a dispatch between two of them changes nothing), LAW piece (from any place the lane can go on in bulk to the end),
   LAW inside (after each act the status is 0 and no Safe word changes).
 - Machine/proofs/puts.bend, 393 found, 0 refused (not in src/main.bend yet): a code that puts nothing into a buffer leaves it as it is; no code changes the size of a buffer; Scan.bulk and Slide.bulk do not write the buffers 2 and 3.
@@ -15,7 +15,8 @@ OPEN
 - The same for Rt.slide. Mine. Machine/proofs/marked_slide.bend and Link/proofs/slide_spec.bend have one turn of it.
 - lanes_turns.bend is not imported in src/main.bend of the link: with lanes_track.bend it needs the newer lanes_now.bend (N.Since, N.Enters) and lanes_walk_more.bend (317793989). codec joins these; import it again there.
 NEXT
-1. Link/proofs/turn_next.bend, `Next`: add {Mm.Buffers.at(m2, 2) == Mm.Buffers.at(m, 2)}. In next.row, `does` is the run of Gr.Scan.bulk(): Puts.keeps gives it. Then fit the patterns on Tn.Nexts in lanes_scans.bend (turn.else, turn.way, goes.next).
+1. DONE: `Next` of Link/proofs/turn_next.bend says that buffer 2 stays; turn.arrays of lanes_scans.bend gives it for a marked turn. 0 refused: turn_next 2351, turn_real 2376, turn_border 1753, lanes_scans 2759,
+   host_spirv 11176, law_compile 13446, link_turns 10433. NOT judged: Incremental/Engine/proofs/group_work (NO BOOK alone, also before this change: "no term was found for the type of prog_one:over~namin").
 2. New file Link/proofs/scan_state.bend (it must not import ins.bend: ins.bend shall use it). From Ic.StateInv(n, top, two, words of s, gs with the register top = adr(up of s), pg, max, [adr(x of s)], cs, bank, v, most) and lanes_scans At, over
    one N.Bulk, to the same for s2, or for e at Over. Only the cells, the words 24 (top) and the local 0 are new; for each other word use turn.else of lanes_scans again (it is a function: call it anew for each word).
    Needed: the word 1 of Native's memory (the arrays) stays in S.Pass.steps and Kept.pass, since lo and base are over 1; and Fit of lanes_scans from Fr.Fp (Link/proofs/frames.bend).
