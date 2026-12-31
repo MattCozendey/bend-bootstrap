@@ -55,7 +55,9 @@ import ../../../../Compiler/Runtime/proofs/arr_take.bend as Sg
 import ../../../../Compiler/Select/proofs/sim_begin.bend as Sb
 import ../pays.bend as Py
 import ./field_spec.bend as S
+import ./block_spec.bend as Bs
 import ./main_wait.bend as Wa
+import ./main_joined.bend as Jd
 import ./work_start.bend as Ws
 
 # How many words the call made
@@ -263,3 +265,225 @@ def reply.does(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +in: Ke.S
           (33n, (Nt.Wd.num{0n}, (R.St(m2, r2, g), ({==}, ({==}, (Ke.low.store(y, q, max, a, c, m1, r2, g, new2, old2, in, live, 33n, Nt.Wd.num{0n}, Ws.low.busy()),
             (34n, (Nt.Wd.num{1n+d}, (R.St(m3, r2, g), ({==}, (Mc.op.two(h2, Nt.Op.add{}, Ma.Low.get(34n), Rt.N(1n), l3, Nt.Wd.num{d}, Nt.Wd.num{1n}, Some{Nt.Wd.num{1n+d}}, Ke.low.load(y, q, max, a, c, m2, r2, g, new2, old2, in, live, 34n, Nt.Wd.num{d}, low.done(), ed, l3), Sv.exp.imm(h2, Nt.Wd.num{1n}, l3), O.add(d, 1n, f1)),
               (Ke.low.store(y, q, max, a, c, m2, r2, g, new2, old2, in, live, 34n, Nt.Wd.num{1n+d}, low.done()), end.does(full, b, u, h3, gs, l3, 1n+d, en, R.test.of(m3, r2, g, l3, Nt.Test.eq{}, Ma.Low.get(34n), Rt.N(Wo.Done.most()), 1n+d, Wo.Done.most(), full, en, Sv.exp.imm(h3, Nt.Wd.num{Wo.Done.most()}, l3), {==}))))))))))))))))))))))
+
+# For the relation
+# ----------------
+
+# v is what the call of us at the ticket k comes to; none: there is no value
+def Answer.fine(+cs: List<&2, Cu.Cut>, +bs: List<&2, Fl.Block>, +us: Ro.Table(Pa.Offer), +k: U32, v: Maybe<&2, Fl.Val>) -> Data:
+  match v:
+    case None{}: Unit
+    case Some{+u}: Gc.And(Ss.T(Fl.Val.is_term(u)), St.Jobs.at(cs, bs, us, k, Ss.Give.call(u, [St.Hook.frame()])))
+
+def dones.con(v: Maybe<&2, Fl.Val>, +cs: List<&2, Cu.Cut>, +bs: List<&2, Fl.Block>, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, a: Answer.fine(cs, bs, us, k, v), h: St.Dones.fine(ds, vs, cs, bs, us)) -> St.Dones.fine(Con{Th.Call{k, o}, ds}, Con{v, vs}, cs, bs, us):
+  match v a:
+    case None{} _: h
+    case Some{_} a: (a, h)
+
+def replied.of(full: Bool, +x: Ss.Fix, +gs: R.Funs(), +b: Nat, +s: Sl2.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +u: Nat, +h: Ss.Here, +few: Gc.Le(1n+Wk.Len(ds), Wo.Done.most()), +e: {Nat.is_eq(1n+Wk.Len(ds), Wo.Done.most()) == full : Bool},
+  +w: Work.between(St.Role{x, gs, b, s, cs, q}, t, us, Con{Th.Call{k, o}, ds}, vs, qs, h)) -> Replied(St.Role{x, gs, b, s, cs, q}, t, us, Con{Th.Call{k, o}, ds}, vs, qs, u, End.run(full, b, u, Ss.Here.state(h), gs)):
+  match full:
+    case True{}: (h, (w, Inl{(K.eq.nat(1n+Wk.Len(ds), Wo.Done.most(), e), {==})}))
+    case False{}: (h, (w, Inr{(Mg.less.next(1n+Wk.Len(ds), Wo.Done.most(), few, e), {==})}))
+
+def Got(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +ws: T.Mem(), +zs: Gc.Tree) -> Data:
+  Gc.And({Nt.State.cell(R.St(m, r, g), Nt.Cell.frame{}, ws) == Nt.Made{Ws.Hook.wd(r), R.St(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), Ke.Up(r, ws), g)} : Nt.Made}, Cells(y, q, max, a, c, ss, xs, m, r, g, new, old, ws, zs))
+
+def got.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +nx: Nt.Wd, +k: U32, +vw: Nt.Wd, +n: U32, +zs: Gc.Tree,
+  h: Gc.And(Ah.Cell.made(y, q, max, m, r, g, new, old, Nt.Cell.frame{}, Reply.words(nx, k, vw, n), zs), Ke.Stand(y, q, max, a, c, ss, xs, Nt.Mem.put(Reply.words(nx, k, vw, n), m, Gc.Regs.hp(r)), Ke.Up(r, Reply.words(nx, k, vw, n)), g, Ke.New(y, r, new, Reply.words(nx, k, vw, n)), Ke.Old(y, r, old, Reply.words(nx, k, vw, n))))) ->
+  Got(y, q, max, a, c, ss, xs, m, r, g, new, old, Reply.words(nx, k, vw, n), zs):
+  ((e, (_, (k1, w))), s) = h
+  (e, (k1, (w, s)))
+
+def regs.hp(r: Gc.Regs, +ws: T.Mem(), h: Gc.Le(Nat.add(Nv.Wds.length(ws), Gc.Regs.hp(r)), Hp.Regs.lim(r))) -> Gc.Le(Gc.Regs.hp(Reply.regs(r, ws)), Hp.Regs.lim(Reply.regs(r, ws))):
+  match r h:
+    case Gc.Regs{_, _, _, _, _, _, _, _} h: h
+
+def regs.next(r: Gc.Regs, +ws: T.Mem()) -> {Mk.Regs.next(Reply.regs(r, ws)) == Ws.Hook.wd(r) : Nt.Wd}:
+  match r:
+    case Gc.Regs{_, _, _, _, _, _, _, _}: {==}
+
+# what the helper has after the cell
+def between.keeps(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +bl: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +gs: R.Funs(), +b: Nat, +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(),
+  +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +live: Hp.Live(y, q, max, r, g, new, old), +has: Th.Worker.has(t, cs, [Th.Call{k, o}], ds, qs, ss, m), +fd: St.Dones.fine(ds, vs, cs, Ss.Fix.bs(Ss.Fix{y, q, max, bl, ps}), us), +sp: Wk.Steps(ds, m), mk: Wk.Makes(m, r), +room: Gc.Le(5n+Gc.Regs.hp(r), Hp.Regs.lim(r)),
+  +v: Maybe<&2, Fl.Val>, +av: Answer.fine(cs, Ss.Fix.bs(Ss.Fix{y, q, max, bl, ps}), us, k, v), +vw: Nt.Wd, +tr: Gc.Tree, +dt: St.Dones.tree(ds, vs, tr), +n: U32, af: After(y, q, max, a, c, ss, xs, m, r, g, new, old, Reply.words(Mk.Regs.next(r), k, vw, n), Reply.trees(tr, k, St.Done.tree(v), n), Wk.Len(ds))) ->
+  St.Work.keeps(St.Role{Ss.Fix{y, q, max, bl, ps}, gs, b, Sl2.Slots{a, c}, cs, pg}, t, Nil{}, Con{Th.Call{k, o}, ds}, qs, Ss.Here{Reply.mem(m, r, Reply.words(Mk.Regs.next(r), k, vw, n), Wk.Len(ds)), Reply.regs(r, Reply.words(Mk.Regs.next(r), k, vw, n)), g, Ke.New(y, r, new, Reply.words(Mk.Regs.next(r), k, vw, n)), Ke.Old(y, r, old, Reply.words(Mk.Regs.next(r), k, vw, n))}):
+  match mk af:
+    case Tuple{+mk0, Tuple{_, Tuple{Tuple{+e38, +sm}, _}}} Tuple{+s3, Tuple{+kp, +hw}}:
+      +ws = {Reply.words(Mk.Regs.next(r), k, vw, n) : T.Mem()}
+      +d = Wk.Len(ds)
+      +m3 = {Reply.mem(m, r, ws, d) : T.Mem()}
+      +r2 = {Reply.regs(r, ws) : Gc.Regs}
+      +new2 = {Ke.New(y, r, new, ws) : Ke.Spots()}
+      +old2 = {Ke.Old(y, r, old, ws) : Ke.Spots()}
+      +m2 = {Nt.Wds.set(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), 33n, Nt.Wd.num{0n}) : T.Mem()}
+      +ct = {St.Kept.tree(Nt.Wd.hdr{5n, Cu.Hook.fn()}, Gc.Tree.con{tr, Gc.Tree.con{Gc.Tree.leaf{S.Wd.u32(k)}, Re.Pair.trees(St.Done.tree(v), Gc.Tree.leaf{S.Wd.u32(n)})}}) : Gc.Tree}
+      +e33 = {Equal.trans(Nt.Wd, Nt.Mem.get(m3, 33n), Nt.Mem.get(m2, 33n), Nt.Wd.num{0n}, Me.get.other(m2, 34n, 33n, Nt.Wd.num{1n+d}, {==}), Me.get.same(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), 33n, Nt.Wd.num{0n})) : {Nt.Mem.get(m3, 33n) == Nt.Wd.num{0n} : Nt.Wd}}
+      ((mk0, (Equal.trans(Nt.Wd, Nt.Mem.get(m3, 38n), Nt.Mem.get(m, 38n), Nt.Wd.num{mk0}, reply.low(y, q, max, a, c, m, r, g, new, old, in, live, ws, d, 38n, Ws.low.made(), {==}, {==}), e38), Mm.small.fits(mk0, sm))),
+          (ss, ((xs, Ke.st.table(y, q, max, a, c, ss, xs, m3, r2, g, new2, old2, s3)), has.done(t, cs, k, o, ds, qs, ss, m, m3, e33, reply.low(y, q, max, a, c, m, r, g, new, old, in, live, ws, d, 36n, ({==}, ({==}, {==})), {==}, {==}), reply.low(y, q, max, a, c, m, r, g, new, old, in, live, ws, d, 37n, ({==}, ({==}, {==})), {==}, {==}), has))))
+
+# state.bend names the word of a number in block_spec.bend
+def wd.same(k: U32) -> {S.Wd.u32(k) == Bs.Wd.u32(k) : Nt.Wd}:
+  match k:
+    case U32{_}: {==}
+
+def Kept.with(+tr: Gc.Tree, +vt: Gc.Tree, +a: Nt.Wd, +b: Nt.Wd) -> Gc.Tree:
+  St.Kept.tree(Nt.Wd.hdr{5n, Cu.Hook.fn()}, Gc.Tree.con{tr, Gc.Tree.con{Gc.Tree.leaf{a}, Re.Pair.trees(vt, Gc.Tree.leaf{b})}})
+
+def kept.same(+k: U32, +n: U32, +tr: Gc.Tree, +vt: Gc.Tree) -> {Kept.with(tr, vt, S.Wd.u32(k), S.Wd.u32(n)) == Kept.with(tr, vt, Bs.Wd.u32(k), Bs.Wd.u32(n)) : Gc.Tree}:
+  %wd.same(k) : {Kept.with(tr, vt, S.Wd.u32(k), S.Wd.u32(n)) == Kept.with(tr, vt, _, Bs.Wd.u32(n)) : Gc.Tree}
+  %wd.same(n) : {Kept.with(tr, vt, S.Wd.u32(k), S.Wd.u32(n)) == Kept.with(tr, vt, S.Wd.u32(k), _) : Gc.Tree}
+  {==}
+
+def dones.tree(+k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +v: Maybe<&2, Fl.Val>, +vs: List<&2, Maybe<&2, Fl.Val>>, +tr: Gc.Tree, +n: U32, +dt: St.Dones.tree(ds, vs, tr)) ->
+  St.Dones.tree(Con{Th.Call{k, o}, ds}, Con{v, vs}, St.Kept.tree(Nt.Wd.hdr{5n, Cu.Hook.fn()}, Gc.Tree.con{tr, Gc.Tree.con{Gc.Tree.leaf{S.Wd.u32(k)}, Re.Pair.trees(St.Done.tree(v), Gc.Tree.leaf{S.Wd.u32(n)})}})):
+  (tr, (n, (kept.same(k, n, tr, St.Done.tree(v)), dt)))
+
+def between.dones(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +bl: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +gs: R.Funs(), +b: Nat, +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(),
+  +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +live: Hp.Live(y, q, max, r, g, new, old), +has: Th.Worker.has(t, cs, [Th.Call{k, o}], ds, qs, ss, m), +fd: St.Dones.fine(ds, vs, cs, Ss.Fix.bs(Ss.Fix{y, q, max, bl, ps}), us), +sp: Wk.Steps(ds, m), mk: Wk.Makes(m, r), +room: Gc.Le(5n+Gc.Regs.hp(r), Hp.Regs.lim(r)),
+  +v: Maybe<&2, Fl.Val>, +av: Answer.fine(cs, Ss.Fix.bs(Ss.Fix{y, q, max, bl, ps}), us, k, v), +vw: Nt.Wd, +tr: Gc.Tree, +dt: St.Dones.tree(ds, vs, tr), +n: U32, af: After(y, q, max, a, c, ss, xs, m, r, g, new, old, Reply.words(Mk.Regs.next(r), k, vw, n), Reply.trees(tr, k, St.Done.tree(v), n), Wk.Len(ds))) ->
+  Ws.Dones(Con{Th.Call{k, o}, ds}, Con{v, vs}, Reply.mem(m, r, Reply.words(Mk.Regs.next(r), k, vw, n), Wk.Len(ds)), Ke.New(y, r, new, Reply.words(Mk.Regs.next(r), k, vw, n)), Ke.Old(y, r, old, Reply.words(Mk.Regs.next(r), k, vw, n)), Mk.Regs.next(Reply.regs(r, Reply.words(Mk.Regs.next(r), k, vw, n)))):
+  match mk af:
+    case Tuple{+mk0, Tuple{_, Tuple{Tuple{+e38, +sm}, _}}} Tuple{+s3, Tuple{+kp, +hw}}:
+      +ws = {Reply.words(Mk.Regs.next(r), k, vw, n) : T.Mem()}
+      +d = Wk.Len(ds)
+      +m3 = {Reply.mem(m, r, ws, d) : T.Mem()}
+      +r2 = {Reply.regs(r, ws) : Gc.Regs}
+      +new2 = {Ke.New(y, r, new, ws) : Ke.Spots()}
+      +old2 = {Ke.Old(y, r, old, ws) : Ke.Spots()}
+      +m2 = {Nt.Wds.set(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), 33n, Nt.Wd.num{0n}) : T.Mem()}
+      +ct = {St.Kept.tree(Nt.Wd.hdr{5n, Cu.Hook.fn()}, Gc.Tree.con{tr, Gc.Tree.con{Gc.Tree.leaf{S.Wd.u32(k)}, Re.Pair.trees(St.Done.tree(v), Gc.Tree.leaf{S.Wd.u32(n)})}}) : Gc.Tree}
+      +e33 = {Equal.trans(Nt.Wd, Nt.Mem.get(m3, 33n), Nt.Mem.get(m2, 33n), Nt.Wd.num{0n}, Me.get.other(m2, 34n, 33n, Nt.Wd.num{1n+d}, {==}), Me.get.same(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), 33n, Nt.Wd.num{0n})) : {Nt.Mem.get(m3, 33n) == Nt.Wd.num{0n} : Nt.Wd}}
+      +one = {dones.tree(k, o, ds, v, vs, tr, n, dt) : St.Dones.tree(Con{Th.Call{k, o}, ds}, Con{v, vs}, ct)}
+      +two = {(%Equal.sym(Nt.Wd, Mk.Regs.next(r2), Ws.Hook.wd(r), regs.next(r, ws)) : Ah.Holds(ct, m3, new2, old2, _); hw) : Ah.Holds(ct, m3, new2, old2, Mk.Regs.next(r2))}
+      (ct, (one, two))
+
+def between.tight(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +bl: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +gs: R.Funs(), +b: Nat, +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(),
+  +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +live: Hp.Live(y, q, max, r, g, new, old), +has: Th.Worker.has(t, cs, [Th.Call{k, o}], ds, qs, ss, m), +fd: St.Dones.fine(ds, vs, cs, Ss.Fix.bs(Ss.Fix{y, q, max, bl, ps}), us), +sp: Wk.Steps(ds, m), mk: Wk.Makes(m, r), +room: Gc.Le(5n+Gc.Regs.hp(r), Hp.Regs.lim(r)),
+  +v: Maybe<&2, Fl.Val>, +av: Answer.fine(cs, Ss.Fix.bs(Ss.Fix{y, q, max, bl, ps}), us, k, v), +vw: Nt.Wd, +tr: Gc.Tree, +dt: St.Dones.tree(ds, vs, tr), +n: U32, af: After(y, q, max, a, c, ss, xs, m, r, g, new, old, Reply.words(Mk.Regs.next(r), k, vw, n), Reply.trees(tr, k, St.Done.tree(v), n), Wk.Len(ds))) ->
+  Ss.Here.tight(Ss.Fix{y, q, max, bl, ps}, Ss.Here{Reply.mem(m, r, Reply.words(Mk.Regs.next(r), k, vw, n), Wk.Len(ds)), Reply.regs(r, Reply.words(Mk.Regs.next(r), k, vw, n)), g, Ke.New(y, r, new, Reply.words(Mk.Regs.next(r), k, vw, n)), Ke.Old(y, r, old, Reply.words(Mk.Regs.next(r), k, vw, n))}):
+  match mk af:
+    case Tuple{+mk0, Tuple{_, Tuple{Tuple{+e38, +sm}, _}}} Tuple{+s3, Tuple{+kp, +hw}}:
+      +ws = {Reply.words(Mk.Regs.next(r), k, vw, n) : T.Mem()}
+      +d = Wk.Len(ds)
+      +m3 = {Reply.mem(m, r, ws, d) : T.Mem()}
+      +r2 = {Reply.regs(r, ws) : Gc.Regs}
+      +new2 = {Ke.New(y, r, new, ws) : Ke.Spots()}
+      +old2 = {Ke.Old(y, r, old, ws) : Ke.Spots()}
+      +m2 = {Nt.Wds.set(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), 33n, Nt.Wd.num{0n}) : T.Mem()}
+      +ct = {St.Kept.tree(Nt.Wd.hdr{5n, Cu.Hook.fn()}, Gc.Tree.con{tr, Gc.Tree.con{Gc.Tree.leaf{S.Wd.u32(k)}, Re.Pair.trees(St.Done.tree(v), Gc.Tree.leaf{S.Wd.u32(n)})}}) : Gc.Tree}
+      +e33 = {Equal.trans(Nt.Wd, Nt.Mem.get(m3, 33n), Nt.Mem.get(m2, 33n), Nt.Wd.num{0n}, Me.get.other(m2, 34n, 33n, Nt.Wd.num{1n+d}, {==}), Me.get.same(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), 33n, Nt.Wd.num{0n})) : {Nt.Mem.get(m3, 33n) == Nt.Wd.num{0n} : Nt.Wd}}
+      (Mg.here.live(y, q, max, bl, ps, a, c, ss, xs, m3, r2, g, new2, old2, s3), En.room.of(r2, 0n, regs.hp(r, ws, room)))
+
+def between.ended(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +bl: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +gs: R.Funs(), +b: Nat, +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(),
+  +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +live: Hp.Live(y, q, max, r, g, new, old), +has: Th.Worker.has(t, cs, [Th.Call{k, o}], ds, qs, ss, m), +fd: St.Dones.fine(ds, vs, cs, Ss.Fix.bs(Ss.Fix{y, q, max, bl, ps}), us), +sp: Wk.Steps(ds, m), mk: Wk.Makes(m, r), +room: Gc.Le(5n+Gc.Regs.hp(r), Hp.Regs.lim(r)),
+  +v: Maybe<&2, Fl.Val>, +av: Answer.fine(cs, Ss.Fix.bs(Ss.Fix{y, q, max, bl, ps}), us, k, v), +vw: Nt.Wd, +tr: Gc.Tree, +dt: St.Dones.tree(ds, vs, tr), +n: U32, af: After(y, q, max, a, c, ss, xs, m, r, g, new, old, Reply.words(Mk.Regs.next(r), k, vw, n), Reply.trees(tr, k, St.Done.tree(v), n), Wk.Len(ds))) ->
+  Ended(Con{Th.Call{k, o}, ds}, Reply.mem(m, r, Reply.words(Mk.Regs.next(r), k, vw, n), Wk.Len(ds))):
+  match mk af:
+    case Tuple{+mk0, Tuple{_, Tuple{Tuple{+e38, +sm}, _}}} Tuple{+s3, Tuple{+kp, +hw}}:
+      +ws = {Reply.words(Mk.Regs.next(r), k, vw, n) : T.Mem()}
+      +d = Wk.Len(ds)
+      +m3 = {Reply.mem(m, r, ws, d) : T.Mem()}
+      +r2 = {Reply.regs(r, ws) : Gc.Regs}
+      +new2 = {Ke.New(y, r, new, ws) : Ke.Spots()}
+      +old2 = {Ke.Old(y, r, old, ws) : Ke.Spots()}
+      +m2 = {Nt.Wds.set(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), 33n, Nt.Wd.num{0n}) : T.Mem()}
+      +ct = {St.Kept.tree(Nt.Wd.hdr{5n, Cu.Hook.fn()}, Gc.Tree.con{tr, Gc.Tree.con{Gc.Tree.leaf{S.Wd.u32(k)}, Re.Pair.trees(St.Done.tree(v), Gc.Tree.leaf{S.Wd.u32(n)})}}) : Gc.Tree}
+      +e33 = {Equal.trans(Nt.Wd, Nt.Mem.get(m3, 33n), Nt.Mem.get(m2, 33n), Nt.Wd.num{0n}, Me.get.other(m2, 34n, 33n, Nt.Wd.num{1n+d}, {==}), Me.get.same(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), 33n, Nt.Wd.num{0n})) : {Nt.Mem.get(m3, 33n) == Nt.Wd.num{0n} : Nt.Wd}}
+      ended.of(ds, k, o, m, m3, Me.get.same(m2, 34n, Nt.Wd.num{1n+d}), reply.low(y, q, max, a, c, m, r, g, new, old, in, live, ws, d, 35n, ({==}, ({==}, {==})), {==}, {==}), Wk.bottom.keep(m, new, old, m3, new2, old2, kp, Wk.steps.bottom(ds, m, sp)), sp)
+
+def between.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +bl: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +gs: R.Funs(), +b: Nat, +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(),
+  +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +live: Hp.Live(y, q, max, r, g, new, old), +has: Th.Worker.has(t, cs, [Th.Call{k, o}], ds, qs, ss, m), +fd: St.Dones.fine(ds, vs, cs, Ss.Fix.bs(Ss.Fix{y, q, max, bl, ps}), us), +sp: Wk.Steps(ds, m), +mk: Wk.Makes(m, r), +room: Gc.Le(5n+Gc.Regs.hp(r), Hp.Regs.lim(r)),
+  +v: Maybe<&2, Fl.Val>, +av: Answer.fine(cs, Ss.Fix.bs(Ss.Fix{y, q, max, bl, ps}), us, k, v), +vw: Nt.Wd, +tr: Gc.Tree, +dt: St.Dones.tree(ds, vs, tr), +n: U32, +af: After(y, q, max, a, c, ss, xs, m, r, g, new, old, Reply.words(Mk.Regs.next(r), k, vw, n), Reply.trees(tr, k, St.Done.tree(v), n), Wk.Len(ds))) ->
+  Work.between(St.Role{Ss.Fix{y, q, max, bl, ps}, gs, b, Sl2.Slots{a, c}, cs, pg}, t, us, Con{Th.Call{k, o}, ds}, Con{v, vs}, qs, Ss.Here{Reply.mem(m, r, Reply.words(Mk.Regs.next(r), k, vw, n), Wk.Len(ds)), Reply.regs(r, Reply.words(Mk.Regs.next(r), k, vw, n)), g, Ke.New(y, r, new, Reply.words(Mk.Regs.next(r), k, vw, n)), Ke.Old(y, r, old, Reply.words(Mk.Regs.next(r), k, vw, n))}):
+  (between.keeps(y, q, max, bl, ps, gs, b, a, c, in, cs, pg, t, us, k, o, ds, vs, qs, ss, xs, m, r, g, new, old, live, has, fd, sp, mk, room, v, av, vw, tr, dt, n, af), (dones.con(v, cs, Ss.Fix.bs(Ss.Fix{y, q, max, bl, ps}), us, k, o, ds, vs, av, fd), (between.dones(y, q, max, bl, ps, gs, b, a, c, in, cs, pg, t, us, k, o, ds, vs, qs, ss, xs, m, r, g, new, old, live, has, fd, sp, mk, room, v, av, vw, tr, dt, n, af), (between.tight(y, q, max, bl, ps, gs, b, a, c, in, cs, pg, t, us, k, o, ds, vs, qs, ss, xs, m, r, g, new, old, live, has, fd, sp, mk, room, v, av, vw, tr, dt, n, af), between.ended(y, q, max, bl, ps, gs, b, a, c, in, cs, pg, t, us, k, o, ds, vs, qs, ss, xs, m, r, g, new, old, live, has, fd, sp, mk, room, v, av, vw, tr, dt, n, af)))))
+
+# with the cell. tr: the tree of the calls that were done
+def reply.end(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +bl: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +found: Mg.Name(gs, Wo.Fun.reply(b, pays)), +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(),
+  +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +has: Th.Worker.has(t, cs, [Th.Call{k, o}], ds, qs, ss, m), +fd: St.Dones.fine(ds, vs, cs, Ss.Fix.bs(Ss.Fix{y, q, max, bl, ps}), us), +sp: Wk.Steps(ds, m), +mk: Wk.Makes(m, r), +room: Gc.Le(5n+Gc.Regs.hp(r), Hp.Regs.lim(r)),
+  +v: Maybe<&2, Fl.Val>, +av: Answer.fine(cs, Ss.Fix.bs(Ss.Fix{y, q, max, bl, ps}), us, k, v), +vw: Nt.Wd, +kw: Nt.Wd, +u: Nat, +tr: Gc.Tree, +dt: St.Dones.tree(ds, vs, tr), +n: U32, +en: {Nt.State.exp(R.St(m, r, g), Exp.most(pays), [vw, kw]) == Some{S.Wd.u32(n)} : Maybe<&2, Nt.Wd>}, +e34: {Nt.Mem.get(m, 34n) == Nt.Wd.num{Wk.Len(ds)} : Nt.Wd}, +few: Gc.Le(1n+Wk.Len(ds), Wo.Done.most()), +live: Hp.Live(y, q, max, r, g, new, old),
+  got: Got(y, q, max, a, c, ss, xs, m, r, g, new, old, Reply.words(Mk.Regs.next(r), k, vw, n), Reply.trees(tr, k, St.Done.tree(v), n))) ->
+  Replied(St.Role{Ss.Fix{y, q, max, bl, ps}, gs, b, Sl2.Slots{a, c}, cs, pg}, t, us, Con{Th.Call{k, o}, ds}, Con{v, vs}, qs, u, Gc.Fn.run(1n+u, Cu.Hook.fn(), [vw, kw], R.St(m, r, g), gs)):
+  match got:
+    case Tuple{+ec, +cl}:
+      +ws = {Reply.words(Mk.Regs.next(r), k, vw, n) : T.Mem()}
+      +zs = {Reply.trees(tr, k, St.Done.tree(v), n) : Gc.Tree}
+      +d = Wk.Len(ds)
+      +full = Nat.is_eq(1n+d, Wo.Done.most())
+      +h3 = {Ss.Here{Reply.mem(m, r, ws, d), Reply.regs(r, ws), g, Ke.New(y, r, new, ws), Ke.Old(y, r, old, ws)} : Ss.Here}
+      +z = {End.run(full, b, u, Ss.Here.state(h3), gs) : Nt.Res}
+      +does = {reply.does(y, q, max, a, c, in, ss, xs, m, r, g, new, old, h, b, pays, gs, k, vw, kw, n, u, zs, d, few, has.ticket(t, cs, k, o, ds, qs, ss, m, has), e34, en, ec, cl) : Do.Does(Reply.code(b, pays), u, [vw, kw], R.St(m, r, g), gs, z)}
+      +run = {Equal.trans(Nt.Res, Gc.Fn.run(1n+u, Cu.Hook.fn(), [vw, kw], R.St(m, r, g), gs), Nt.Ins.run(1n+u, Reply.code(b, pays), [vw, kw], R.St(m, r, g), gs), z,
+        En.fun.room(1n+u, 4n, Cu.Hook.fn(), 2n, Reply.code(b, pays), [vw, kw], {==}, m, r, g, gs, found, Mm.sum.fits(y, q, max, r, g, new, old, live, 5n, Wa.small.of(5n, 5, {==}, {==})), room), Do.does.ok(Reply.code(b, pays), u, [vw, kw], R.St(m, r, g), gs, z, does)) : {Gc.Fn.run(1n+u, Cu.Hook.fn(), [vw, kw], R.St(m, r, g), gs) == z : Nt.Res}}
+      %Equal.sym(Nt.Res, Gc.Fn.run(1n+u, Cu.Hook.fn(), [vw, kw], R.St(m, r, g), gs), z, run) : Replied(St.Role{Ss.Fix{y, q, max, bl, ps}, gs, b, Sl2.Slots{a, c}, cs, pg}, t, us, Con{Th.Call{k, o}, ds}, Con{v, vs}, qs, u, _)
+      replied.of(full, Ss.Fix{y, q, max, bl, ps}, gs, b, Sl2.Slots{a, c}, cs, pg, t, us, k, o, ds, Con{v, vs}, qs, u, h3, few, {==},
+        between.of(y, q, max, bl, ps, gs, b, a, c, in, cs, pg, t, us, k, o, ds, vs, qs, ss, xs, m, r, g, new, old, live, has, fd, sp, mk, room, v, av, vw, tr, dt, n, after.of(y, q, max, a, c, in, ss, xs, m, r, g, new, old, ws, zs, d, cl)))
+
+# FACT b: the hook of a helper gets the word vw of the value v, in one step. u: the steps left
+def reply.at(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +bl: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, bl, ps}), +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +found: Mg.Name(gs, Wo.Fun.reply(b, pays)), +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(),
+  +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +has: Th.Worker.has(t, cs, [Th.Call{k, o}], ds, qs, ss, m), +fd: St.Dones.fine(ds, vs, cs, Ss.Fix.bs(Ss.Fix{y, q, max, bl, ps}), us), +sp: Wk.Steps(ds, m), +mk: Wk.Makes(m, r), +room: Gc.Le(5n+Gc.Regs.hp(r), Hp.Regs.lim(r)),
+  +v: Maybe<&2, Fl.Val>, +av: Answer.fine(cs, Ss.Fix.bs(Ss.Fix{y, q, max, bl, ps}), us, k, v), +vw: Nt.Wd, +kw: Nt.Wd, +hv: Ah.Holds(St.Done.tree(v), m, new, old, vw), +u: Nat, dn: Ws.Dones(ds, vs, m, new, old, Mk.Regs.next(r)), mo: Hp.Ex(U32, n => {Nt.State.exp(R.St(m, r, g), Exp.most(pays), [vw, kw]) == Some{S.Wd.u32(n)} : Maybe<&2, Nt.Wd>}), steps: Wk.Steps(ds, m)) ->
+  Replied(St.Role{Ss.Fix{y, q, max, bl, ps}, gs, b, Sl2.Slots{a, c}, cs, pg}, t, us, Con{Th.Call{k, o}, ds}, Con{v, vs}, qs, u, Gc.Fn.run(1n+u, Cu.Hook.fn(), [vw, kw], R.St(m, r, g), gs)):
+  match dn mo steps:
+    case Tuple{+tr, Tuple{+dt, +hn}} Tuple{+n, +en} Tuple{+j, Tuple{+e34, Tuple{+few, _}}}:
+      +x = {Ss.Fix{y, q, max, bl, ps} : Ss.Fix}
+      +d = Wk.Len(ds)
+      +nx = Mk.Regs.next(r)
+      +ws = {Reply.words(nx, k, vw, n) : T.Mem()}
+      +zs = {Reply.trees(tr, k, St.Done.tree(v), n) : Gc.Tree}
+      +full = Nat.is_eq(1n+d, Wo.Done.most())
+      +m3 = {Reply.mem(m, r, ws, d) : T.Mem()}
+      +r2 = {Reply.regs(r, ws) : Gc.Regs}
+      +new2 = {Ke.New(y, r, new, ws) : Ke.Spots()}
+      +old2 = {Ke.Old(y, r, old, ws) : Ke.Spots()}
+      +h3 = {Ss.Here{m3, r2, g, new2, old2} : Ss.Here}
+      +live = {Ke.st.live(y, q, max, a, c, ss, xs, m, r, g, new, old, h) : Hp.Live(y, q, max, r, g, new, old)}
+      +cm = {Ke.cell.stand(y, Mg.fix.layout(y, q, max, bl, ps, fine), q, max, a, c, ss, xs, m, r, g, new, old, in, h, Nt.Cell.frame{}, ws, zs, (Inl{({==}, {==})}, (hn, (u32.leaf(k, m, new, old), (hv, (u32.leaf(n, m, new, old), Unit{}))))), ({==}, ({==}, {==})), room) :
+        Gc.And(Ah.Cell.made(y, q, max, m, r, g, new, old, Nt.Cell.frame{}, ws, zs), Ke.Stand(y, q, max, a, c, ss, xs, Nt.Mem.put(ws, m, Gc.Regs.hp(r)), Ke.Up(r, ws), g, new2, old2))}
+      reply.end(y, q, max, bl, ps, gs, b, pays, found, a, c, in, cs, pg, t, us, k, o, ds, vs, qs, ss, xs, m, r, g, new, old, h, has, fd, sp, mk, room, v, av, vw, kw, u, tr, dt, n, en, e34, few, live, got.of(y, q, max, a, c, ss, xs, m, r, g, new, old, nx, k, vw, n, zs, cm))
+
+# the two words of the hook
+def reply.holds(x: Ss.Fix, +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +found: Mg.Name(gs, Wo.Fun.reply(b, pays)), sl: Sl2.Slots, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), h: Ss.Here, fine: Ss.Fix.fine(x), in: Mr.Slots.fine(x, sl), w: Ws.Work.holds(St.Role{x, gs, b, sl, cs, pg}, t, us, k, o, ds, vs, qs, h), room: Ss.Here.room(h, 5n),
+  +v: Maybe<&2, Fl.Val>, av: Answer.fine(cs, Ss.Fix.bs(x), us, k, v), +vw: Nt.Wd, +kw: Nt.Wd, hv: Ss.Here.holds(h, St.Done.tree(v), vw), +u: Nat) -> Replied(St.Role{x, gs, b, sl, cs, pg}, t, us, Con{Th.Call{k, o}, ds}, Con{v, vs}, qs, u, Gc.Fn.run(1n+u, Cu.Hook.fn(), [vw, kw], Ss.Here.state(h), gs)):
+  match x sl h fine in w room av hv:
+    case Ss.Fix{+y, +q, +max, +bl, +ps} Sl2.Slots{+a, +c} Ss.Here{+m, +r, +g, +new, +old} +fine +in Tuple{Tuple{_, Tuple{+ss, Tuple{Tuple{+xs, +tb}, +has}}}, Tuple{+fd, Tuple{+dn, Tuple{Tuple{+live, _}, Tuple{+sp, +mk}}}}} +room +av +hv:
+      +st = {Mr.stand.of(y, q, max, bl, ps, a, c, ss, xs, m, r, g, new, old, live, tb) : Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old)}
+      reply.at(y, q, max, bl, ps, fine, gs, b, pays, found, a, c, in, cs, pg, t, us, k, o, ds, vs, qs, ss, xs, m, r, g, new, old, st, has, fd, sp, mk, En.room.to(r, 5n, room), v, av, vw, kw, hv, u, dn, most.exp(y, q, max, a, c, m, r, g, new, old, in, Ke.st.live(y, q, max, a, c, ss, xs, m, r, g, new, old, st), pays, [vw, kw], mk), sp)
+
+# FACT b, after a call that could not be read (the first way of Started)
+def reply.none(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +found: Mg.Name(gs, Wo.Fun.reply(b, pays)), +sl: Sl2.Slots, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +h: Ss.Here, +fine: Ss.Fix.fine(x), +in: Mr.Slots.fine(x, sl), +w: Ws.Work.holds(St.Role{x, gs, b, sl, cs, pg}, t, us, k, o, ds, vs, qs, h), +room: Ss.Here.room(h, 5n), +u: Nat) ->
+  Replied(St.Role{x, gs, b, sl, cs, pg}, t, us, Con{Th.Call{k, o}, ds}, Con{None{}, vs}, qs, u, Ws.Runs.res(St.Role{x, gs, b, sl, cs, pg}, 1n+u, Ss.Go.jump{Cu.Hook.fn()}, [Nt.Wd.fun{Nt.Fn.rt{Sl.Rt.done()}}, Nt.Wd.nil{}], h)):
+  reply.holds(x, gs, b, pays, found, sl, cs, pg, t, us, k, o, ds, vs, qs, h, fine, in, w, room, None{}, Unit{}, Nt.Wd.fun{Nt.Fn.rt{Sl.Rt.done()}}, Nt.Wd.nil{}, Sp.leaf.here(h, Nt.Wd.fun{Nt.Fn.rt{Sl.Rt.done()}}, {==}), u)
+
+# what Work.runs has beside the place of the call
+def holds.runs(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +s: Sl2.Slots, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +c: Ss.Call, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +go: Ss.Go, +ws: T.Mem(), +h: Ss.Here, +cn: Wk.Work.counts(ds, h), w: St.Work.runs(St.Role{x, gs, b, s, cs, pg}, t, us, k, o, c, ds, vs, qs, go, ws, h)) -> Ws.Work.holds(St.Role{x, gs, b, s, cs, pg}, t, us, k, o, ds, vs, qs, h):
+  match w:
+    case Tuple{a, Tuple{Tuple{_, f}, Tuple{n, Tuple{_, Tuple{tight, _}}}}}: (a, (f, (n, (tight, cn))))
+
+def reply.two(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +found: Mg.Name(gs, Wo.Fun.reply(b, pays)), +sl: Sl2.Slots, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +go: Ss.Go, +ws: T.Mem(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +fine: Ss.Fix.fine(x), +in: Mr.Slots.fine(x, sl),
+  +w: Ws.Work.holds(St.Role{x, gs, b, sl, cs, pg}, t, us, k, o, ds, vs, qs, Ss.Here{m, r, g, new, old}), +room: Ss.Here.room(Ss.Here{m, r, g, new, old}, 5n), +v: Fl.Val, +av: Answer.fine(cs, Ss.Fix.bs(x), us, k, Some{v}), +names: {Ss.Go.fn(go) == Some{Cu.Hook.fn()} : Maybe<&2, Nt.Fn>}, +u: Nat,
+  p: Hp.Ex(Nt.Wd, a => Hp.Ex(Nt.Wd, b1 => Gc.And({ws == [a, b1] : T.Mem()}, Gc.And(Ah.Holds(Re.Tree.of(v), m, new, old, a), Ah.Holds(Re.Frames.tree([St.Hook.frame()]), m, new, old, b1)))))) -> Replied(St.Role{x, gs, b, sl, cs, pg}, t, us, Con{Th.Call{k, o}, ds}, Con{Some{v}, vs}, qs, u, Ss.Go.run(1n+u, go, ws, R.St(m, r, g), gs)):
+  match p:
+    case Tuple{+vw, Tuple{+kw, Tuple{e, Tuple{+hv, _}}}}:
+      %Equal.sym(T.Mem(), ws, [vw, kw], e) : Replied(St.Role{x, gs, b, sl, cs, pg}, t, us, Con{Th.Call{k, o}, ds}, Con{Some{v}, vs}, qs, u, Ss.Go.run(1n+u, go, _, R.St(m, r, g), gs))
+      %Equal.sym(Nt.Res, Ss.Go.run(1n+u, go, [vw, kw], R.St(m, r, g), gs), Gc.Fn.run(1n+u, Cu.Hook.fn(), [vw, kw], R.St(m, r, g), gs), Sb.go.run.of(go, 1n+u, Cu.Hook.fn(), names, 2n, Do.Fun.body(Wo.Fun.reply(b, pays)), [vw, kw], R.St(m, r, g), gs, found, {==})) :
+        Replied(St.Role{x, gs, b, sl, cs, pg}, t, us, Con{Th.Call{k, o}, ds}, Con{Some{v}, vs}, qs, u, _)
+      reply.holds(x, gs, b, pays, found, sl, cs, pg, t, us, k, o, ds, vs, qs, Ss.Here{m, r, g, new, old}, fine, in, w, room, Some{v}, av, vw, kw, hv, u)
+
+def reply.words(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +found: Mg.Name(gs, Wo.Fun.reply(b, pays)), +sl: Sl2.Slots, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +go: Ss.Go, +ws: T.Mem(), h: Ss.Here, +fine: Ss.Fix.fine(x), +in: Mr.Slots.fine(x, sl), w: Ws.Work.holds(St.Role{x, gs, b, sl, cs, pg}, t, us, k, o, ds, vs, qs, h), room: Ss.Here.room(h, 5n),
+  +v: Fl.Val, +av: Answer.fine(cs, Ss.Fix.bs(x), us, k, Some{v}), +names: {Ss.Go.fn(go) == Some{Cu.Hook.fn()} : Maybe<&2, Nt.Fn>}, all: Ss.Here.all(h, Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree([St.Hook.frame()])), ws), +u: Nat) -> Replied(St.Role{x, gs, b, sl, cs, pg}, t, us, Con{Th.Call{k, o}, ds}, Con{Some{v}, vs}, qs, u, Ss.Go.run(1n+u, go, ws, Ss.Here.state(h), gs)):
+  match h w room all:
+    case Ss.Here{+m, +r, +g, +new, +old} +w +room +all: reply.two(x, gs, b, pays, found, sl, cs, pg, t, us, k, o, ds, vs, qs, go, ws, m, r, g, new, old, fine, in, w, room, v, av, names, u, Jd.two.of(ws, Re.Tree.of(v), Re.Frames.tree([St.Hook.frame()]), m, new, old, all))
+
+def reply.of(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +found: Mg.Name(gs, Wo.Fun.reply(b, pays)), +sl: Sl2.Slots, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +go: Ss.Go, +ws: T.Mem(), +h: Ss.Here, +fine: Ss.Fix.fine(x), +in: Mr.Slots.fine(x, sl),
+  +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +room: Ss.Here.room(h, 5n), +u: Nat, +wh: Ws.Work.holds(St.Role{x, gs, b, sl, cs, pg}, t, us, k, o, ds, vs, qs, h), w: St.Work.runs(St.Role{x, gs, b, sl, cs, pg}, t, us, k, o, Ss.Give.call(v, [St.Hook.frame()]), ds, vs, qs, go, ws, h)) ->
+  Replied(St.Role{x, gs, b, sl, cs, pg}, t, us, Con{Th.Call{k, o}, ds}, Con{Some{v}, vs}, qs, u, Ws.Runs.res(St.Role{x, gs, b, sl, cs, pg}, 1n+u, go, ws, h)):
+  match w:
+    case Tuple{_, Tuple{Tuple{+job, _}, Tuple{_, Tuple{Tuple{+names, _}, Tuple{_, Tuple{+all, _}}}}}}:
+      reply.words(x, gs, b, pays, found, sl, cs, pg, t, us, k, o, ds, vs, qs, go, ws, h, fine, in, wh, room, v, (term, job), names, all, u)
+
+# FACT b, after a call that gave the value v: that it is a term is a premise here
+def reply(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +pays: Py.Pays, +found: Mg.Name(gs, Wo.Fun.reply(b, pays)), +sl: Sl2.Slots, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +go: Ss.Go, +ws: T.Mem(), +h: Ss.Here, +fine: Ss.Fix.fine(x), +in: Mr.Slots.fine(x, sl),
+  +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +cn: Wk.Work.counts(ds, h), +w: St.Work.runs(St.Role{x, gs, b, sl, cs, pg}, t, us, k, o, Ss.Give.call(v, [St.Hook.frame()]), ds, vs, qs, go, ws, h), +room: Ss.Here.room(h, 5n), +u: Nat) ->
+  Replied(St.Role{x, gs, b, sl, cs, pg}, t, us, Con{Th.Call{k, o}, ds}, Con{Some{v}, vs}, qs, u, Ws.Runs.res(St.Role{x, gs, b, sl, cs, pg}, 1n+u, go, ws, h)):
+  reply.of(x, gs, b, pays, found, sl, cs, pg, t, us, k, o, ds, vs, qs, go, ws, h, fine, in, v, term, room, u, holds.runs(x, gs, b, sl, cs, pg, t, us, k, o, Ss.Give.call(v, [St.Hook.frame()]), ds, vs, qs, go, ws, h, cn, w), w)
