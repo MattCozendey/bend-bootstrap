@@ -64,7 +64,7 @@ STATE
    PROVEN  group_back.bend, back (657 of 657): what Back.go writes when the first lane has no more memory and others are at work (Asked with 5): the registers of the checkpoint with an empty nursery, one lane, no work,
            the next epoch (After; after.no, after.yes: without and with arrays), and the words of the call (Call.words).
    NEXT    a) Root.back of lanes_now.bend from Check.at and these words. b) The program itself (own None) otherwise: the return is that of one lane (turn of group_turn.bend; Return.test is 0).
-           Far from the size of a slice (Slice.links) is not proven yet; group_back.bend takes it as a premise.
+           Far from the size of a slice: PROVEN, spots_far.bend, far (255 of 255). group_back.bend is not joined with it yet.
    FAULT  Ma.Stop(6) of Op.goto sets no Fail: a helper goes on behind the goto in the next dispatch. Seen in a real run on 7a889e795: a copy of tests/progs/work.bend whose last leaf calls a live function with a dead
           argument (one flag of the App changed in the bytes of the book), 500:8, dispatches 28 and 29, lane 3. The next instruction was `return none` there (Select/impl.bend:283), so the output was right.
           Select/impl.bend:281 puts nothing behind the goto. Reported to stop, who owns the code.
