@@ -225,7 +225,7 @@ def next.left(+x: Ss.Fix, +w: Nat, +c: Ss.Call, +m: Nat, +n: Nat, +r: Nt.Res, +i
 
 def goes.next(+x: Ss.Fix, +w: Nat, +c: Ss.Call, +m: Nat, +n: Nat, +r: Nt.Res, h: Rd.Round.next(x, 3n, n, Ss.Call.step(Ss.Fix.bs(x), c), r), +over: {Rs.Over.is(Fl.State.run(m, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c))) == True{} : Bool}, ww: Gc.Le(Fs.Run.words(m, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c)), w), ih: @+d: Ss.Call -> @+j: Nat -> @+p: Nat -> @+o2: Ss.Go -> @+ws2: List<&2, Nt.Wd> -> @+h2: Ss.Here -> Gc.Lt(Need(d, j), Need(c, m)) -> {Rs.Over.is(Fl.State.run(j, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), d))) == True{} : Bool} -> Gc.Le(Fs.Run.words(j, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), d)), w) -> Gc.Le(Load(d), Nat.add(Nu.n36(), w)) -> Ss.T(Ss.Call.is_good(d)) -> Ss.Here.tight(x, h2) -> Ss.Here.all(h2, Ss.Call.trees(d), ws2) -> {Ss.Go.fn(o2) == Some{Ss.Call.fn(d)} : Maybe<&2, Nt.Fn>} -> Ss.T(Ss.Go.suits(o2, d)) -> Goes(x, Fl.State.run(j, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), d)), p, Need(d, j), Ss.Go.run(p, o2, ws2, Ss.Here.state(h2), Ss.Fix.fs(x)))) -> Goes(x, Fl.State.run(m, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c)), n, Need(c, m), r):
   match h:
-    case Tuple{+i, Tuple{+s, Tuple{+d, Tuple{+p, Tuple{+e, Tuple{+g, Tuple{le, Tuple{Tuple{_, n3}, mk}}}}}}}}:
+    case Tuple{+i, Tuple{+s, Tuple{+d, Tuple{+p, Tuple{Tuple{+e, _}, Tuple{+g, Tuple{le, Tuple{Tuple{_, n3}, mk}}}}}}}}:
       next.left(x, w, c, m, n, r, i, s, d, p, e, g, le, n3, mk, over, ww, Rf.left(m, i, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c), s, Ss.Call.step(Ss.Fix.bs(x), d), e, g, next.not(Fl.State.run(m, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c)), over)), ih)
 
 # Flow is where it was

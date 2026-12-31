@@ -5,6 +5,7 @@
 # its block. Both do what Flow does.
 
 import Base
+import ./sim_path.bend as Ph
 import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
@@ -45,20 +46,21 @@ import ../../../Shared/proofs/nums.bend as Nu
 def run.back(+j: Nat, +i: Nat, +bs: List<&2, Fl.Block>, +t: Fl.Step, +u: Fl.Step, +v: Fl.Step, +e: {Fl.State.run(j, bs, t) == u : Fl.Step}, f: {Fl.State.run(i, bs, u) == v : Fl.Step}) -> {Fl.State.run(Nat.add(j, i), bs, t) == v : Fl.Step}:
   Equal.trans(Fl.Step, Fl.State.run(Nat.add(j, i), bs, t), Fl.State.run(i, bs, Fl.State.run(j, bs, t)), v, Wf.run.add(j, i, bs, t), (%Equal.sym(Fl.Step, Fl.State.run(j, bs, t), u, e) : {Fl.State.run(i, bs, _) == v : Fl.Step}; f))
 
-def ends.back(+j: Nat, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, +t: Fl.Step, +u: Fl.Step, -r: Nt.Res, +e: {Fl.State.run(j, Ss.Fix.bs(x), t) == u : Fl.Step}, h: Ss.Ends(x, b, k, n, u, r)) -> Ss.Ends(x, b, k, n, t, r):
+def ends.back(+j: Nat, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, +t: Fl.Step, +d: Fl.Code, +w: Fl.Val, +gs: List<&2, Fl.Frame>, -r: Nt.Res, +e: {Fl.State.run(j, Ss.Fix.bs(x), t) == Fl.Step.next{Fl.State{d, w, gs}} : Fl.Step}, +up: Ss.Above(j, Ss.Fix.bs(x), t, Ss.Step.frames(t)),
+  h: Ss.Ends(x, b, k, n, Fl.Step.next{Fl.State{d, w, gs}}, r)) -> Ss.Ends(x, b, k, n, t, r):
   match h:
     case Inl{(+i, f)}:
-      Inl{(Nat.add(j, i), run.back(j, i, Ss.Fix.bs(x), t, u, Fl.Step.wrong{}, e, f))}
+      Inl{(Nat.add(j, i), run.back(j, i, Ss.Fix.bs(x), t, Fl.Step.next{Fl.State{d, w, gs}}, Fl.Step.wrong{}, e, f))}
     case Inr{Inl{((+i, f), g)}}:
-      Inr{Inl{((Nat.add(j, i), run.back(j, i, Ss.Fix.bs(x), t, u, Fl.Step.stuck{}, e, f)), g)}}
+      Inr{Inl{((Nat.add(j, i), run.back(j, i, Ss.Fix.bs(x), t, Fl.Step.next{Fl.State{d, w, gs}}, Fl.Step.stuck{}, e, f)), g)}}
     case Inr{Inr{Inl{g}}}:
       Inr{Inr{Inl{g}}}
     case Inr{Inr{Inr{Inl{(s, Inl{g})}}}}:
       Inr{Inr{Inr{Inl{(s, Inl{g})}}}}
     case Inr{Inr{Inr{Inl{(s, Inr{(+i, (+v, (f, g)))})}}}}:
-      Inr{Inr{Inr{Inl{(s, Inr{(Nat.add(j, i), (v, (run.back(j, i, Ss.Fix.bs(x), t, u, Fl.Step.next{v}, e, f), g)))})}}}}
+      Inr{Inr{Inr{Inl{(s, Inr{(Nat.add(j, i), (v, (run.back(j, i, Ss.Fix.bs(x), t, Fl.Step.next{Fl.State{d, w, gs}}, Fl.Step.next{v}, e, f), g)))})}}}}
     case Inr{Inr{Inr{Inr{(+i, (+s, (c, (p, (f, g)))))}}}}:
-      Inr{Inr{Inr{Inr{(Nat.add(j, i), (s, (c, (p, (run.back(j, i, Ss.Fix.bs(x), t, u, Fl.Step.next{s}, e, f), g)))))}}}}
+      Inr{Inr{Inr{Inr{(Nat.add(j, i), (s, (c, (p, (Ph.path.on(j, i, Ss.Fix.bs(x), t, d, w, gs, s, e, up, f), g)))))}}}}
 
 # The array
 # ---------

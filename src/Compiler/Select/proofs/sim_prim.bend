@@ -2,6 +2,7 @@
 # ====================================
 
 import Base
+import ./sim_path.bend as Ph
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
@@ -463,26 +464,26 @@ def prim.op(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +p: Nt.Prim, +a: Fl.Atom
         St.given.word(pt, a, u, Sn.atom.word(a, pt, x, fine, room, at, K.and.r(Nt.Op.is_valid(Nt.Op.prim{p}), Fl.Atom.fits(a), K.and.l(Nt.Op.is_valid(Nt.Op.prim{p}) && Fl.Atom.fits(a), Fl.Atom.fits(b), fits)), u, e1)),
         St.given.word(pt, b, v, Sn.atom.word(b, pt, x, fine, room, at, K.and.r(Nt.Op.is_valid(Nt.Op.prim{p}) && Fl.Atom.fits(a), Fl.Atom.fits(b), fits), v, e2)), inv(Fl.Val.number(u), p, Fl.Number.or(Fl.Val.number(v)), t, e3), ih)
 
-def large.if(-x: Ss.Fix, -y: Nat, -k: Nat, -n: Nat, -s: Fl.State, -t: Fl.Step, -r: Nt.Res, es: {Fl.State.step(Ss.Fix.bs(x), s) == t : Fl.Step}, i: Gc.Alt(Ss.Ends(x, y, k, n, t, r), Ss.Ends.memory(x, Fl.Step.next{s}, r))) -> Ss.Ends(x, y, k, n, Fl.Step.next{s}, r):
+def large.if(+x: Ss.Fix, -y: Nat, -k: Nat, -n: Nat, +s: Fl.State, +l: Ph.Inner(s), -t: Fl.Step, -r: Nt.Res, es: {Fl.State.step(Ss.Fix.bs(x), s) == t : Fl.Step}, i: Gc.Alt(Ss.Ends(x, y, k, n, t, r), Ss.Ends.memory(x, Fl.Step.next{s}, r))) -> Ss.Ends(x, y, k, n, Fl.Step.next{s}, r):
   match i:
     case Inl{h}:
-      Sn.ends.go(x, y, k, n, s, t, r, r, es, {==}, h)
+      Sn.ends.go(x, y, k, n, s, l, t, r, r, es, {==}, h)
     case Inr{h}:
       Inr{Inr{Inr{Inl{h}}}}
 
 # s goes to f(v), or memory ends
-def with.large(-x: Ss.Fix, -y: Nat, -k: Nat, -n: Nat, +s: Fl.State, -m: Maybe<&2, Fl.Val>, -b: Bool, -f: Fl.Val -> Fl.Step, -r: Nt.Res, o: So.Has(Ss.Fix.bs(x), s, m, b, f),
+def with.large(+x: Ss.Fix, -y: Nat, -k: Nat, -n: Nat, +s: Fl.State, +l: Ph.Inner(s), -m: Maybe<&2, Fl.Val>, -b: Bool, -f: Fl.Val -> Fl.Step, -r: Nt.Res, o: So.Has(Ss.Fix.bs(x), s, m, b, f),
   go: @+v: Fl.Val -> {m == Some{v} : Maybe<&2, Fl.Val>} -> Ss.T(b) -> Gc.Alt(Ss.Ends(x, y, k, n, f(v), r), Ss.Ends.memory(x, Fl.Step.next{s}, r))) -> Ss.Ends(x, y, k, n, Fl.Step.next{s}, r):
   match o:
     case Inl{e}:
       Sn.ends.wrong(x, y, k, n, s, r, e)
     case Inr{Tuple{+v, Tuple{+ev, Tuple{fine, es}}}}:
-      large.if(x, y, k, n, s, f(v), r, es, go(v, ev, fine))
+      large.if(x, y, k, n, s, l, f(v), r, es, go(v, ev, fine))
 
 def sim.prim(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +p: Nt.Prim, +a: Fl.Atom, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +p0: Sp.Pt, +at: Sp.At(x, p0, room), +fits: Ss.T(Fl.Op.fits(Fl.Op.prim{p, a, b})), ih: Sn.Continue(x, n, d, room)) -> Sn.Sim(x, n, Fl.Code.op{Fl.Op.prim{p, a, b}, d}, p0):
   +s = {Fl.State{Fl.Code.op{Fl.Op.prim{p, a, b}, d}, Sp.Pt.e(p0), Sp.Pt.fs(p0)} : Fl.State}
   St.ends.with(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(d, Sl.Env.snoc(Sp.Pt.env(p0), Nt.Exp.loc{Sp.Pt.n(p0)}), Sp.Pt.k(p0), 1n+Sp.Pt.n(p0)), 0n, i => Sl.Op.ins(Fl.Op.prim{p, a, b}, Sp.Pt.env(p0), Sp.Pt.n(p0), i), Sp.Pt.ls(p0), Ss.Here.state(Sp.Pt.h(p0)), Ss.Fix.fs(x),
-    with.large(x, Sn.Code.steps(x), 1n, n, s, Fl.Op.run(Fl.Op.prim{p, a, b}, Sp.Pt.e(p0)), Fl.Op.is_fine(Fl.Op.prim{p, a, b}, Sp.Pt.e(p0)), v => Sn.Pt.next(p0, d, v), Sn.Pt.run(x, p0, n, Sl.Op.ins(Fl.Op.prim{p, a, b}, Sp.Pt.env(p0), Sp.Pt.n(p0), Sn.Pt.bind(p0, d))),
+    with.large(x, Sn.Code.steps(x), 1n, n, s, {==}, Fl.Op.run(Fl.Op.prim{p, a, b}, Sp.Pt.e(p0)), Fl.Op.is_fine(Fl.Op.prim{p, a, b}, Sp.Pt.e(p0)), v => Sn.Pt.next(p0, d, v), Sn.Pt.run(x, p0, n, Sl.Op.ins(Fl.Op.prim{p, a, b}, Sp.Pt.env(p0), Sp.Pt.n(p0), Sn.Pt.bind(p0, d))),
       So.has.step(Fl.Op.run(Fl.Op.prim{p, a, b}, Sp.Pt.e(p0)), Fl.Op.is_fine(Fl.Op.prim{p, a, b}, Sp.Pt.e(p0)), Ss.Fix.bs(x), s, v => Sn.Pt.next(p0, d, v), {==}, {==}),
       +t => +ev => +terms => prim.op(x, fine, n, p, a, b, d, room, p0, at, fits, t, ev, terms, So.both(Fl.Atom.val(Sp.Pt.e(p0), a), Fl.Atom.val(Sp.Pt.e(p0), b), x => y => Fl.Prim.run(p, x, y), t, ev), ih)))
 

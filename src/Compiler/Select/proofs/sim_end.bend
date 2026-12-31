@@ -2,6 +2,7 @@
 # =======================================
 
 import Base
+import ./sim_path.bend as Ph
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -29,7 +30,7 @@ def ends.more(-x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -t: Fl.Step, -r: Nt.Res, g:
   Inr{Inr{Inl{(g, l)}}}
 
 # Flow makes one step first
-def ends.step(-x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -s: Fl.State, -r: Nt.Res, h: Ss.Ends(x, b, k, n, Fl.State.step(Ss.Fix.bs(x), s), r)) -> Ss.Ends(x, b, k, n, Fl.Step.next{s}, r):
+def ends.step(+x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, +s: Fl.State, -r: Nt.Res, +l: Ph.Inner(s), h: Ss.Ends(x, b, k, n, Fl.State.step(Ss.Fix.bs(x), s), r)) -> Ss.Ends(x, b, k, n, Fl.Step.next{s}, r):
   match h:
     case Inl{(+i, e)}:
       Inl{(1n+i, e)}
@@ -42,13 +43,13 @@ def ends.step(-x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -s: Fl.State, -r: Nt.Res, h
     case Inr{Inr{Inr{Inl{(g, Inr{(+i, (+u, (e, l)))})}}}}:
       Inr{Inr{Inr{Inl{(g, Inr{(1n+i, (u, (e, l)))})}}}}
     case Inr{Inr{Inr{Inr{(+i, (+u, (+c, (+p, (e, g)))))}}}}:
-      Inr{Inr{Inr{Inr{(1n+i, (u, (c, (p, (e, g)))))}}}}
+      Inr{Inr{Inr{Inr{(1n+i, (u, (c, (p, (Ph.step(Ss.Fix.bs(x), i, s, u, l, e), g)))))}}}}
 
 # both make a step, and go on
-def ends.go(-x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -s: Fl.State, -t: Fl.Step, -r: Nt.Res, -q: Nt.Res, e: {Fl.State.step(Ss.Fix.bs(x), s) == t : Fl.Step}, g: {r == q : Nt.Res},
+def ends.go(+x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, +s: Fl.State, +l: Ph.Inner(s), -t: Fl.Step, -r: Nt.Res, -q: Nt.Res, e: {Fl.State.step(Ss.Fix.bs(x), s) == t : Fl.Step}, g: {r == q : Nt.Res},
   h: Ss.Ends(x, b, k, n, t, q)) -> Ss.Ends(x, b, k, n, Fl.Step.next{s}, r):
   %Equal.sym(Nt.Res, r, q, g) : Ss.Ends(x, b, k, n, Fl.Step.next{s}, _)
-  ends.step(x, b, k, n, s, q, (%Equal.sym(Fl.Step, Fl.State.step(Ss.Fix.bs(x), s), t, e) : Ss.Ends(x, b, k, n, _, q); h))
+  ends.step(x, b, k, n, s, q, l, (%Equal.sym(Fl.Step, Fl.State.step(Ss.Fix.bs(x), s), t, e) : Ss.Ends(x, b, k, n, _, q); h))
 
 # Steps of Flow
 # -------------

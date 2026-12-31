@@ -2,6 +2,7 @@
 # =======================================================
 
 import Base
+import ./sim_path.bend as Ph
 import ../../Flow/proofs/view.bend as Vf
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
@@ -40,9 +41,9 @@ def pass(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +d: Ss.Call, +r: Nt.Res, e: {Ss.Call.
     case Inr{Tuple{+p, Tuple{+np, +is2}}}:
       Inr{Inr{Inr{Inr{Inr{(d, (p, (e, (rank, (words(Rs.call.good(x, d, p, r, is2)), (fuel.one(n, p, np), is2))))))}}}}}
 
-def run.none(+bs: List<&2, Fl.Block>, +t: Fl.Step, +s: Fl.State, e: {t == Fl.Step.next{s} : Fl.Step}) -> {Fl.State.run(0n, bs, t) == Fl.Step.next{s} : Fl.Step}:
-  %Equal.sym(Fl.Step, t, Fl.Step.next{s}, e) : {Fl.State.run(0n, bs, _) == Fl.Step.next{s} : Fl.Step}
-  {==}
+def run.none(+bs: List<&2, Fl.Block>, +t: Fl.Step, +s: Fl.State, e: {t == Fl.Step.next{s} : Fl.Step}) -> Ss.Path(0n, bs, t, s):
+  %Equal.sym(Fl.Step, t, Fl.Step.next{s}, e) : Ss.Path(0n, bs, _, s)
+  Ph.here(bs, s)
 
 # Flow goes from c to the state s, which calls d
 def next(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +s: Fl.State, +d: Ss.Call, +r: Nt.Res, e1: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.next{s} : Fl.Step}, e2: {Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step},
