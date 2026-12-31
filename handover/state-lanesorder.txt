@@ -49,3 +49,13 @@ STATE OF 2026-12-31, 16:10 (newer than the part before)
  THE WORD 1 of control (which module the host runs next): in Machine/proofs/control.bend it is of nobody now, as the word 2 is. flow_rest.bend `module` says so; flow.bend `code` then says that each write of control with a
  fixed place is another word, and flow_text.bend lists the open places of the start, a pass and the end: each depends on a variable (a frame, the stack, an entry) or is a count or a parity. That a frame or a register that
  the program names is never the word 1 is a fact about the linked program: lanesslice has it for Ma.Turn (session_touched.bend). All W7 files were judged again on the shader of 385d4080 with this change, each in its own book.
+
+STATE OF 2026-12-31, 16:30 (newer than the parts before)
+ BASE  cbc19a8a0 of wip/lanescells is merged.
+ TEXT  lanes_boots.bend: the mode of the first lane is none or new (real runs have new before the first call: Root.quiet, Idle, Calm.mode). In the mode new the first jump with a frame begins a walk (Learn), so Road.turn has a second
+       case, Looked: the jump, one pass of the walk, and the jump again. The driver has only `most`: 5 may always happen, and "enough memory, so never 5" is a law of its own. A question for pages of the program has At.asks 1 or 2.
+       Turn.law also says that the word 1 of control stays, and ends in Boots or in Ends of lanes_over.bend: all lanes work and nothing is asked but pages, or the turn is over (the third case that link3 asked for).
+ PROVEN  each in its own book, 0 refused: lanes_over 1997, lanes_boots 2575, act 1086, last 2164 (`last`: a turn that is over gives Boots, from Done.law), host 2551, solo 2071 (any bank and width), real 2494 (the premises of
+       Host.law hold together on a real state of the shader of this tree: turns.bend, 500 turns, 8 lanes, its end).
+ TESTED  the new shader, no clause of Boots false: work_even 500:8, turns 4000:8; with both modules work_even 1:8 and turns 3:8,300:8. That the walk happens inside the Road was read from the code, not seen in a run.
+ OPEN  Done.law needs more of N.State: a turn of a walk begins with the status 0, the host leaves the status 0, and an answer that is not read yet stays (asked of lanescells). Then the echo as a law for Apart.
