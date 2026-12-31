@@ -28,7 +28,8 @@ def Cs() -> Data:
 def Continue() -> Type:
   Fs() -> Ex.Wasm.Store -> Cs() -> W.Wasm.Call
 
-# The shared memory of the store that a call ends with. The other ends stop the machine, and nobody reads its memory after them
+# The shared memory of the store that a call ends with. It says nothing about the other ends, a trap for example: they stop the machine, and nobody
+# reads its memory after them, since each value was copied out before. A link that lends its memory would need more here.
 def Call.to(+live: H.Live, +ix: U32, +s: Ex.Wasm.Store, c: W.Wasm.Call) -> Type:
   match c:
     case W.Wasm.Call.done{_, s2, _, _}:
