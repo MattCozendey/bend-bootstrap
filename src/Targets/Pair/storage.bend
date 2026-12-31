@@ -24,6 +24,11 @@ def route(~X: Data, ~Y: Data, e: Env<X, Y>, a: Nat, b: Nat) -> Maybe<&2, R.Reach
   match e:
     case Env{Plan{_, routes, _, _, _}, _, _, _, _}: C.Routes.get(routes, a, b)
 
+# how the slot k gives what it publishes
+def gives(~X: Data, ~Y: Data, e: Env<X, Y>, k: Nat) -> R.Reach:
+  match e:
+    case Env{Plan{_, routes, _, _, _}, _, _, _, _}: C.Routes.gives(routes, k)
+
 def start(~X: Data, ~Y: Data, e: Env<X, Y>, k: Nat) -> Maybe<&2, X>:
   match e:
     case Env{Plan{roles, _, _, _, _}, _, _, _, _}: Tn.Tree.nat.get(~X, roles, k)

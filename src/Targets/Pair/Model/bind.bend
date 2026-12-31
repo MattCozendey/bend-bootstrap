@@ -21,11 +21,11 @@ def private(~X: Data, +e: E(~X), +bs: T.Bytes()) -> H.Response<E(~X)>:
   match e:
     case M.Env{_, _, M.Mail{t, _}, _, _}: M.stored(~X, ~T.Bytes(), e, C.Table.issue(t, None{}, 0n, List.length(&2, Word(8n), bs)), Some{bs})
 
-def publish.one(~X: Data, +e: E(~X), +k: Nat, +a: Nat, +n: Nat, link: Maybe<&2, R.Reach>, bs: Maybe<&2, T.Bytes()>) -> H.Response<E(~X)>:
-  match e link bs:
-    case M.Env{_, _, M.Mail{t, _}, _, _} Some{R.Reach.never{}} Some{bytes}:
+def publish.one(~X: Data, +e: E(~X), +k: Nat, +a: Nat, +n: Nat, reach: R.Reach, bs: Maybe<&2, T.Bytes()>) -> H.Response<E(~X)>:
+  match e reach bs:
+    case M.Env{_, _, M.Mail{t, _}, _, _} R.Reach.never{} Some{bytes}:
       M.stored(~X, ~T.Bytes(), e, C.Table.issue(t, None{}, 0n, n), Some{bytes})
-    case M.Env{_, _, M.Mail{t, _}, _, _} Some{_} Some{_}:
+    case M.Env{_, _, M.Mail{t, _}, _, _} _ Some{_}:
       M.stored(~X, ~T.Bytes(), e, C.Table.issue(t, Some{k}, a, n), None{})
     case _ _ _: H.Response{e, H.Answer.unsupported{}}
 
@@ -33,12 +33,10 @@ def publish.all(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, entrie
   +x: X, +e: E(~X), +k: Nat, head: T.Bytes(), rev: List<&2, H.Part>) -> H.Response<E(~X)>:
   match entries:
     case Nil{}: H.Response{e, H.Answer.output{head, List.reverse(&2, H.Part, rev)}}
-    case Con{Q.Entry{_, 0n, 0n, Con{a, b}}, tail}:
+    case Con{Q.Entry{0n, 0n, Con{a, b}}, tail}:
       publish.all(~X, ~read, tail, x, e, k, head, Con{H.Part{H.Range{0n, 0n, 0n, 0n}, Con{a, b}}, rev})
-    case Con{Q.Entry{+dest, +a, +n, h}, tail}:
-      # what a role publishes for itself, to ask or to halt, is a copy: no step of its own can change it
-      link = Bool.pick(Maybe<&2, R.Reach>, Nat.is_eq(k, dest), Some{R.Reach.never{}}, M.route(~X, ~T.Bytes(), e, k, dest))
-      M.publish.next(~X, ~T.Bytes(), publish.one(~X, e, k, a, n, link, read(x)(a)(n)), h,
+    case Con{Q.Entry{+a, +n, h}, tail}:
+      M.publish.next(~X, ~T.Bytes(), publish.one(~X, e, k, a, n, M.gives(~X, ~T.Bytes(), e, k), read(x)(a)(n)), h,
         next => part => publish.all(~X, ~read, tail, x, next, k, head, Con{part, rev}))
 
 def publish.packet(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, x: X, e: E(~X), k: Nat, packet: Q.Packet, p: Maybe<&2, H.Port>) -> H.Response<E(~X)>:

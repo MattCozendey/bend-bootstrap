@@ -42,6 +42,14 @@ import ./Targets/Pair/proofs/real.bend as PairStorageProof
 import ./Targets/Pair/Model/proofs/shipped.bend as PairModuleProof
 import ./Targets/Pair/proofs/low_ops.bend as PairLowProof
 import ./Targets/Pair/proofs/erase.bend as PairEraseProof
+import ./Targets/shared/roles/main.bend as RoleMain
+import ./Targets/shared/roles/worker.bend as RoleWorker
+import ./Targets/shared/roles/proofs/field_write.bend as RoleFieldProof
+import ./Targets/Spirv/Build/group.bend as LaneBuild
+import ./Targets/Spirv/Machine/proofs/group.bend as LaneSliceProof
+import ./Targets/Spirv/Link/proofs/homes.bend as LinkHomesProof
+import ./Targets/Spirv/Link/proofs/slot_sums.bend as LinkSumsProof
+import ./Targets/Spirv/Link/proofs/cells_same.bend as LinkCellsProof
 import ./Targets/Wasm/Model/proofs/ordinary.bend as OrdinaryProof
 import ./Targets/Wasm/Model/proofs/guard.bend as WasmGuardProof
 import ./Targets/Wasm/Model/proofs/drive.bend as WasmDriveProof
