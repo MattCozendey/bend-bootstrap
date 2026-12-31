@@ -246,7 +246,7 @@ def ended.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2,
   start: Starts(k, y, fs, b, m, r, g, at, m1, r1, h), +c: Ft.Cap(Sp.Pages.most(), end), +grants: Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)), +ds: List<&2, A.Blk>, +fl: Lws.Low, +x2: Sp.Tree, +kp: Ke.Flat.kept(Lws.Low.flat(fl), Hp.Eng.max(g), ds, One(x), One(x2)), e: Rm.Got,
   +run: {Ti.Tidy(4n+k, at, 1n, Sp.Alloc.words(b), 0n, Hp.State.of(m1, r1, h), fs) == Rm.Got.res(e) : Nt.Res}, +got: Rm.Got.is(y, lq, fl, False{}, g, One(x2), Sp.Alloc.words(b), e)) -> Ended(y, lq, fs, m, r, g, x, b, ds):
   match e run got:
-    case Rm.Got.goes{+to, +m2, +rg, +h2, +cs} +run2 Tuple{Tuple{Tuple{lw, _}, _}, Tuple{f1, Tuple{f2, Tuple{f3, Tuple{f4, Tuple{f5, Tuple{f6, Tuple{f7, Tuple{f8, Tuple{f9, Tuple{te, _}}}}}}}}}}}:
+    case Rm.Got.goes{+to, +m2, +rg, +h2, +cs} +run2 Tuple{Tuple{Tuple{Tuple{lw, _}, _}, _}, Tuple{f1, Tuple{f2, Tuple{f3, Tuple{f4, Tuple{f5, Tuple{f6, Tuple{f7, Tuple{f8, Tuple{f9, Tuple{te, _}}}}}}}}}}}:
       +a = Sp.Alloc.words(b)
       +w = Nt.Mem.get(m2, to)
       +rs = By.Regs.settled(y, b, rg)
