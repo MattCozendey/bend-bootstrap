@@ -65,6 +65,8 @@ import ./Targets/Spirv/Model/proofs/drive.bend as SpirvGuardProof
 import ./Targets/Pair/Model/proofs/follows.bend as PairFollowsProof
 import ./Targets/Pair/proofs/own_loop.bend as PairOwnLoopProof
 import ./Targets/Pair/proofs/own_ships.bend as PairOwnShipsProof
+import ./Targets/Pair/proofs/own_shipped.bend as PairOwnShippedProof
+import ./Targets/Pair/proofs/own_quiet.bend as PairOwnQuietProof
 import ./Targets/Pair/proofs/packet.bend as PairPacketProof
 import ./Targets/Pair/proofs/slots.bend as PairSlotsProof
 import ./Targets/Pair/proofs/link/commands.bend as PairCommandsProof

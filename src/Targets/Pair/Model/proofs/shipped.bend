@@ -100,7 +100,7 @@ def told.none() -> Says(H.Pulse.reply{St.State.ends{Nil{}}, Nil{}}):
 def told(p: H.Pulse<Lo.Low<To.Top>>) -> Says(St.told(p)):
   match p:
     case H.Pulse.reply{+s, Con{+x, +xs}}: Inl{(St.State.runs{s}, (Con{x, xs}, {==}))}
-    case H.Pulse.reply{+s, Nil{}}: told.none()
+    case H.Pulse.reply{+s, Nil{}}: Inl{(St.State.runs{s}, (St.nothing(), {==}))}
     case H.Pulse.end{_, Oc.Outcome.halt{_, +bs}}: Inl{(St.State.ends{bs}, (Nil{}, {==}))}
     case H.Pulse.end{_, Oc.Outcome.yield{_}}: told.none()
     case H.Pulse.end{_, Oc.Outcome.out_of_memory{}}: told.none()
