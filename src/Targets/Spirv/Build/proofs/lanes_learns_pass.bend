@@ -123,13 +123,13 @@ def walked(+c: Ss.Call, +us: Le.Sets(), +n: U32, +start: U32, +size: Nat, +vs: V
   (+r, (+hl, +g)) = a
   (1n+m, (zs, (u, (k, (xs, (first(1n+m, n, start, size, vs, v, bs, ys, v, zs, u, q, fs, hr, h0, hb, vw, e, +cs => +w2 => +b2 => Sl.all(m, n, start, size, ys, v, cs, ws, d, zs, u, q, fs, b2, w2, r, hl, g)), b))))))
 
-# LEMMA. xs: the variables behind the head of the first turn; f on fs: the frames of the jump, those of the call c; us: variables that stay
-def learns.of(+c: Ss.Call, +us: Le.Sets(), +n: U32, +start0: U32, +size: Nat, +vs: Vals(), +v: Mm.Buffers, +bs: Mm.Buffers, +q: U32, +nn: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m0: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +ns: H.Spots(), +os: H.Spots(), +lane: Nat, +xs: Vals(), +k: U32, +p: U32, +kl: U32, +kh: U32, +f: Fl.Frame, +fs: S.Frames(),
+# LEMMA. xs: the variables behind the head of the first turn; fs: the frames of the jump, those of the call c; us: variables that stay
+def learns(+c: Ss.Call, +us: Le.Sets(), +n: U32, +start0: U32, +size: Nat, +vs: Vals(), +v: Mm.Buffers, +bs: Mm.Buffers, +q: U32, +nn: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m0: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +ns: H.Spots(), +os: H.Spots(), +lane: Nat, +xs: Vals(), +k: U32, +p: U32, +kl: U32, +kh: U32, +fs: S.Frames(),
   +fz: Sc.Yes(N.fits(Nu.n32(), size)), +hr: S.Vars.has(vs, Ma.Run(), 1), +h0: S.Vars.has(vs, G.Stage(), 0), +hb: Sc.Based(vs, start0), +vw: Sc.View(v, bs, start0, size), +long: {List.length(&2, U32, xs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}, +fu: Fine(us), +ks: Le.Has.all(Con{Le.Known{Ma.Run(), 1}, Ln.Kept(two, us)}, xs),
   +st: J.Stands(lane, S.Cells{m0, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, S.Lay{ns, os}}, v), +hsp: S.Space.at(nn, v, S.Space{start, lim, Nat.add(960n, b), old, r, S.Lay{ns, os}}), +hi: W.In(v, 0, Gr.U(Po.L(two, 49n))), +fl: {N.fits(Nu.n32(), Po.L(two, 49n)) == True{} : Bool}, +nu: Nw.Room.now(m0, S.Space{start, lim, Nat.add(960n, b), old, r, S.Lay{ns, os}}, 0n),
-  +hwo: Lw.Words(m0, nn, ms, v, 1, 0n), +o: Nw.On(S.Call.frames(c), Con{f, fs}), +fw: J.Frame.word(nn, S.Cells{m0, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, S.Lay{ns, os}}, f, fs, kl, kh), t: Lt.Turned(vs, v, xs, v, kl, kh, p, k)) ->
+  +hwo: Lw.Words(m0, nn, ms, v, 1, 0n), +o: Nw.On(S.Call.frames(c), fs), +fw: Ln.Points(nn, m0, S.Lay{ns, os}, shown, fs, kl, kh), t: Lt.Turned(vs, v, xs, v, kl, kh, p, k)) ->
   Learnt(c, Then(p, us), n, start0, size, vs, v, bs, q, nn, ms, two, m0, shown, notes, ss, S.Space{start, lim, Nat.add(960n, b), old, r, S.Lay{ns, os}}):
   (+ys, (+e, (+sy, wk))) = t
   walked(c, Then(p, us), n, start0, size, vs, v, bs, q, nn, ms, two, m0, shown, notes, ss, S.Space{start, lim, Nat.add(960n, b), old, r, S.Lay{ns, os}}, ys, fz, hr, h0, hb, vw, e,
-    Ln.learned(c, Then(p, us), ys, v, nn, ms, two, m0, shown, notes, ss, start, lim, b, old, r, ns, os, lane, U32.sub(k, 1), kl, kh, f, fs,
+    Ln.learned(c, Then(p, us), ys, v, nn, ms, two, m0, shown, notes, ss, start, lim, b, old, r, ns, os, lane, U32.sub(k, 1), kl, kh, fs,
       begins(two, us, xs, ys, kl, kh, p, U32.sub(k, 1), T.room(xs, long), T.room(ys, Jo.long.sets(xs, ys, Set.vars(), long, sy)), sy, fu, ks, wk), st, hsp, hi, fl, nu, hwo, o, fw))

@@ -19,6 +19,7 @@ import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
+import ../../../../Compiler/Select/impl.bend as Sel
 import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
@@ -371,12 +372,23 @@ def learned.at(+c: Ss.Call, +us: Le.Sets(), +vs: List<&2, U32>, +v: Mm.Buffers, 
   (+e0, (+x0, (+f0, _))) = nu
   walked(c, us, vs, v, n, ms, two, m0, shown, notes, ss, start, lim, b, old, r, ns, os, lane, q, 0n, x0, l, kl, kh, bg, fine, of, fq, pg, le, hb, hsp, hi, fl, e0, f0, hwo, w, fs, o, h)
 
+# the word l, h points to the frames fs, or to the bottom frame when there are none
+def Points(+n: Lr.Nums, +m: H.Mem(), +y: S.Lay, +shown: H.Spots(), +fs: S.Frames(), +l: U32, +h: U32) -> Data:
+  Hp.Ex(Nt.Wd, w => Gc.And(Lr.Is(n, w, l, h), S.Holds(m, y, shown, Re.Frames.tree(fs), w)))
+
+def word.is(fs: S.Frames(), +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +y: S.Lay, +shown: H.Spots(), +w: Nt.Wd, +l: U32, +h: U32, r: Lr.Is(n, w, l, h), x: S.Holds(m, y, shown, Re.Frames.tree(fs), w)) -> Lw.Is(n, ms, w, l, h):
+  match fs x:
+    case Nil{} +x0:
+      Fr.pointer(n, ms, m, w, l, h, Fr.header(Re.Pair.trees(Gc.Tree.leaf{Nt.Wd.hdr{2n, Nt.Fn.rt{Sel.Rt.done()}}}, Gc.Tree.leaf{Nt.Wd.none{}}), m, y, shown, w, x0), r)
+    case Con{Fl.Frame{+g, +vs}, +rest} +x0:
+      Fr.pointer(n, ms, m, w, l, h, Fr.header(Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+Fl.Val.length(vs), g}}, Gc.Tree.con{Re.Frames.tree(rest), Re.Val.tree(vs, True{})}}, m, y, shown, w, x0), r)
+
 # LEMMA
-def learned(+c: Ss.Call, +us: Le.Sets(), +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m0: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +ns: H.Spots(), +os: H.Spots(), +lane: Nat, +l: U32, +kl: U32, +kh: U32, +f: Fl.Frame, +fs: S.Frames(), +bg: Begins(two, us, l, kl, kh, vs), +st: J.Stands(lane, S.Cells{m0, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, S.Lay{ns, os}}, v),
-  +hsp: S.Space.at(n, v, S.Space{start, lim, Nat.add(960n, b), old, r, S.Lay{ns, os}}), +hi: W.In(v, 0, Gr.U(Po.L(two, 49n))), +fl: {N.fits(Nu.n32(), Po.L(two, 49n)) == True{} : Bool}, nu: Nw.Room.now(m0, S.Space{start, lim, Nat.add(960n, b), old, r, S.Lay{ns, os}}, 0n), +hwo: Lw.Words(m0, n, ms, v, 1, 0n), +o: Nw.On(S.Call.frames(c), Con{f, fs}),
-  fw: J.Frame.word(n, S.Cells{m0, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, S.Lay{ns, os}}, f, fs, kl, kh)) ->
+def learned(+c: Ss.Call, +us: Le.Sets(), +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m0: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +ns: H.Spots(), +os: H.Spots(), +lane: Nat, +l: U32, +kl: U32, +kh: U32, +fs: S.Frames(), +bg: Begins(two, us, l, kl, kh, vs), +st: J.Stands(lane, S.Cells{m0, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, S.Lay{ns, os}}, v),
+  +hsp: S.Space.at(n, v, S.Space{start, lim, Nat.add(960n, b), old, r, S.Lay{ns, os}}), +hi: W.In(v, 0, Gr.U(Po.L(two, 49n))), +fl: {N.fits(Nu.n32(), Po.L(two, 49n)) == True{} : Bool}, nu: Nw.Room.now(m0, S.Space{start, lim, Nat.add(960n, b), old, r, S.Lay{ns, os}}, 0n), +hwo: Lw.Words(m0, n, ms, v, 1, 0n), +o: Nw.On(S.Call.frames(c), fs),
+  fw: Points(n, m0, S.Lay{ns, os}, shown, fs, kl, kh)) ->
   Learned(c, us, vs, v, n, ms, two, m0, shown, notes, ss, S.Space{start, lim, Nat.add(960n, b), old, r, S.Lay{ns, os}}):
   (+fine, (+of, (+q, (+fq, (+pg, +le))))) = st
   (+w, (+hw, +hh)) = fw
-  learned.at(c, us, vs, v, n, ms, two, m0, shown, notes, ss, start, lim, b, old, r, ns, os, lane, q, l, kl, kh, bg, fine, of, fq, pg, le, Nl.start.of(lane, m0, shown, notes, ss, start, lim, Nat.add(960n, b), old, r, S.Lay{ns, os}, v, (fine, (of, (q, (fq, (pg, le)))))), hsp, hi, fl, hwo, w, Con{f, fs}, o,
-    Sk.stack(Con{f, fs}, n, ms, m0, ns, os, shown, b, v, w, kl, kh, q, fq, pg, open(m0, shown, notes, ss, lane, start, lim, b, old, r, ns, os, of, fine), hwo, Fr.held(S.Cells{m0, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, S.Lay{ns, os}}, f, fs, n, ms, w, kl, kh, hw, hh), hh), At.counts(m0, start, lim, b, old, r, S.Lay{ns, os}, 0n, nu))
+  learned.at(c, us, vs, v, n, ms, two, m0, shown, notes, ss, start, lim, b, old, r, ns, os, lane, q, l, kl, kh, bg, fine, of, fq, pg, le, Nl.start.of(lane, m0, shown, notes, ss, start, lim, Nat.add(960n, b), old, r, S.Lay{ns, os}, v, (fine, (of, (q, (fq, (pg, le)))))), hsp, hi, fl, hwo, w, fs, o,
+    Sk.stack(fs, n, ms, m0, ns, os, shown, b, v, w, kl, kh, q, fq, pg, open(m0, shown, notes, ss, lane, start, lim, b, old, r, ns, os, of, fine), hwo, word.is(fs, n, ms, m0, S.Lay{ns, os}, shown, w, kl, kh, hw, hh), hh), At.counts(m0, start, lim, b, old, r, S.Lay{ns, os}, 0n, nu))
