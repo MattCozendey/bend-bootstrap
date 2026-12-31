@@ -35,8 +35,14 @@ ARRAYS IN A BLOCK (tag 16), IN WORK. The last commit with all proofs is 2dfa4b12
   ctor and bits from 2 to 5, and 15 depths come in. That changes the text of a law, so the supervisor decides. The four laws on blocks do not name these depths.
 - Lemmas to use: Runtime/proofs/arr_seal, arr_take, arr_made (a new block), arr_hold (Flat, Keeps, Grows), arr_get (an element of the newest version).
 
-CAPTURED VALUES (tags 10, 11): blocked. Native code has no test and no operation that says which function a word or a header has. The supervisor was asked: a new Native test, or a test in each function of a role, or none.
-SHARED VALUES AS BLOCKS: the choice and the keys belong to main.bend and worker.bend, which another helper changes. The supervisor was asked who does it.
+CAPTURED VALUES (tags 10, 11): LATER WORK, decided by the supervisor. They stay refused, which is legal: main then runs the call itself. For the final report:
+  Native code has no test and no operation that says which function a word or a header has (Test.fun and Test.exp only say that it is one), so the writer has no name for the low half.
+  Way A: a new Native test "x has the code f", like Test.lab, for the word of a function or a thunk and for a header. It costs nothing in hot code, but touches Native/impl.bend and both linkers with their proofs.
+  names.bend numbers only frames, so all functions need numbers, and the laws need a statement that ties the list us to them.
+ARRAYS IN SLOTS, from reading: slots.bend has nothing to change. Roots.save puts the values of the slots into the same place of roots as Rt.collect puts the words of a function, and those can be arrays today. Rt.tidy moves them,
+  its sweep heals and marks each array between the old space and Reg.top, and Roots.load takes them back. Not run yet.
+wbook.bend on 4cbb2e17: modes 1 and 3 give no_result, with bin/seed.wasm and with a compiler built from today's source. Each part of the program links alone, and the runtime links without the parts; both together do not.
+SHARED VALUES: the design was sent to the supervisor, who sends the commit of main.bend and worker.bend. No code before that.
 
 THE OLDER TEXT
 ==============
