@@ -173,6 +173,7 @@ import ./Targets/shared/roles/proofs/closed.bend as RolesClosed
 import ./Targets/shared/roles/proofs/end_main.bend as RolesEndMain
 import ./Targets/shared/roles/proofs/done_law.bend as RolesDoneLaw
 import ./Targets/shared/roles/proofs/enter_main.bend as RolesEnterMain
+import ./Targets/shared/roles/proofs/act_first.bend as RolesActFirst
 import ./Targets/shared/roles/proofs/run_pages.bend as RolesRunPages
 import ./Targets/shared/roles/proofs/turn_open.bend as RolesTurnOpen
 import ./Targets/shared/roles/proofs/end_role.bend as RolesEndRole
