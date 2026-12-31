@@ -230,4 +230,10 @@ TURN.LAW for notes, pushes, pops, skips and joins (lanes_lane.bend, text of simr
           from nobody yet: the clauses of the OTHER lanes stay when this lane writes in its cells. N.Lane.goes of each lane names the whole memory (S.View.same), so its walk must be run on the changed memory. Each
           Turn.law whose turn writes a cell needs it
   KEPT, a premise of Back.pops: lanes_kept.bend kept, 646 of 646, gives it from S.Records.at and N.Cells.real of the state, for what the lane sees and its number of pages. No clause of the state is missing for it.
-  PROPOSED (to the main session, lanescells and simwasm, not decided): N.Lane.goes asks the same words (S.View.same, Stay) only at the places that the lane can see, so that a write of one lane changes no clause of another
+  DECIDED, and written: the narrow text of N.Lane.goes, N.Lane.leaves and N.Root.parks. lanes_sees.bend has the text and its laws (827 defs with what follows it), handover/lane-sees.patch puts it into the state
+          (on 0ab4756e7 of wip/lanesbase; lanescells applies it). A lane holds m and ks, the memory and the shown cells of the time of its call. They are tied to now at the bottom frame, ks and its own spans;
+          for the first lane also at all from its old space on. LAW held.keeps: what others write, show or give back changes nothing. spots.wrote: one write in a place of others.
+          Cells.told, once in Others.now and Root.back: the buffer has the words of the memory of the state at the bottom frame, the shown cells and the notes. For who takes a value or a task
+          Root.parks said nothing of the code and the arrays (buffers 3 and 2): now they are those of the lane that parked
+          REAL STATE  lanes_real_offer.bend. REAL RUNS  handover/sees-clauses.rs: none false in 12 runs. A lane with a memory was away 3531 times, and found its places as before
+          Not the form "all but the places of others": it is false when a lane gives a place back
