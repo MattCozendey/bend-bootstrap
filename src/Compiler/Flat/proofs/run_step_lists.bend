@@ -232,7 +232,7 @@ def open.run(+a: Cd.Atom, +d: Cd.Code, +c2: Fl.Code, +b: Fl.Atom, +r: Nat, +p: F
         Ap.two.are(ls, Ps.Lv.list{Fl.Atom.loc{1n+n}, Ps.Nat.less(r)}, xs, v, vs, R.Cx.env(x), env, a1, b1, n, s, i, da, tv, (Op.last.is(Fl.Val.snoc(env, a1), b1, 1n+n, R.Cx.env(x), vs, Op.last.length(env, a1, n, s), db), tl)), Ap.two.length(env, a1, b1, n, s), b0)) :
           N.Runs(p, x, n0, q, Fl.State{c2, env2, fs})}
       Sk.with.runs(c2, c => Fl.Code.open{b, c}, p, x, n0, q, env, fs, env2, fs, h,
-        Sk.quiet(p, x, n0, q, Fl.State{Fl.Code.open{b, c2}, env, fs}, Fl.State{c2, env2, fs}, open.step(b, c2, env, fs, Fs.Prog.blocks(p), a1, b1, e2), {==}, h), z => z)
+        Sk.quiet(p, x, n0, q, Fl.State{Fl.Code.open{b, c2}, env, fs}, Fl.State{c2, env2, fs}, open.step(b, c2, env, fs, Fs.Prog.blocks(p), a1, b1, e2), {==}, {==}, h), z => z)
 
 # K has the empty list where it wants a head: no run of K goes wrong
 def open.nil(+a: Cd.Atom, +d: Cd.Code, +x: R.Cx, real: N.Real(x), +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, -y: Cd.Val, -G: Type, e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.open{a, d}, xs, kf}} : Cd.Step}, +st: {Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.open{a, d}, xs, kf}) == Cd.Step.open(y, d, xs, kf) : Cd.Step}, h: {y == Cd.Val.nil{} : Cd.Val}) -> G:
@@ -338,11 +338,11 @@ def more.cells(-F: Type, facts: F, +a: Cd.Atom, +h1: Cd.Code, +m1: Cd.Code, +hc:
     case Tuple{True{}, Tuple{+a1, Tuple{+b1, Tuple{+v, Tuple{+vs, Tuple{+eu, Tuple{ey, _}}}}}}}:
       +r = {kh(facts)(more.full(a, h1, m1, x, ls, n, g, n0, env, fs, m, xs, kf, le, e, i, s, b0, y, e1, st, v, vs, ey)) : N.Runs(p, x, n0, q, Fl.State{hc, env, fs})}
       Sk.or.first(hc, mc, ch => cm => Fl.Code.more{Fl.Atom.loc{t}, ch, cm}, p, x, n0, q, env, fs, env, fs, r, Sk.quiet(p, x, n0, q, Fl.State{Fl.Code.more{Fl.Atom.loc{t}, hc, mc}, env, fs}, Fl.State{hc, env, fs},
-        (%eu : {Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.more{Fl.Atom.loc{t}, hc, mc}, env, fs}) == Fl.Step.more(_, hc, mc, env, fs) : Fl.Step}; fl(Fs.Prog.blocks(p))), {==}, r), z => z)
+        (%eu : {Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.more{Fl.Atom.loc{t}, hc, mc}, env, fs}) == Fl.Step.more(_, hc, mc, env, fs) : Fl.Step}; fl(Fs.Prog.blocks(p))), {==}, {==}, r), z => z)
     case Tuple{False{}, Tuple{+eu, ey}}:
       +r = {km(facts)(more.none(a, h1, m1, x, ls, n, g, n0, env, fs, m, xs, kf, le, e, i, s, b0, y, st, ey)) : N.Runs(p, x, n0, q, Fl.State{mc, env, fs})}
       Sk.or.second(hc, mc, ch => cm => Fl.Code.more{Fl.Atom.loc{t}, ch, cm}, p, x, n0, q, env, fs, env, fs, r, Sk.quiet(p, x, n0, q, Fl.State{Fl.Code.more{Fl.Atom.loc{t}, hc, mc}, env, fs}, Fl.State{mc, env, fs},
-        (%eu : {Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.more{Fl.Atom.loc{t}, hc, mc}, env, fs}) == Fl.Step.more(_, hc, mc, env, fs) : Fl.Step}; fl(Fs.Prog.blocks(p))), {==}, r), z => z)
+        (%eu : {Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.more{Fl.Atom.loc{t}, hc, mc}, env, fs}) == Fl.Step.more(_, hc, mc, env, fs) : Fl.Step}; fl(Fs.Prog.blocks(p))), {==}, {==}, r), z => z)
 
 def more.val(-F: Type, facts: F, +a: Cd.Atom, +h1: Cd.Code, +m1: Cd.Code, +hc: Fl.Code, +mc: Fl.Code, +t: Nat, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, +g: Bool, +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, le: R.True(Nat.is_le(n0, m)),
   +e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}} : Cd.Step}, +i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), +s: {Fl.Val.length(env) == n : Nat}, +b0: N.Below(R.Cx.env(x), g, fs, kf), +y: Cd.Val, +e1: {Cd.Atom.val(R.Cx.defs(x), xs, a) == Some{y} : Maybe<&2, Cd.Val>}, ty: Bi.IsList(y), st: {Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}) == Cd.Step.more(y, h1, m1, xs, kf) : Cd.Step}, h: Sigma<&2, &2, Fl.Val, u => R.P2({Fl.Atom.val(env, Fl.Atom.loc{t}) == Some{u} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(R.Cx.env(x), u), y))>,

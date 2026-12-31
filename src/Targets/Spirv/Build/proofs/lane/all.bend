@@ -1,4 +1,4 @@
-# all files of this folder. Made by handover/inside/alive.py
+# all files of this folder. Made by handover/inside/own.py
 
 import Base
 import ./memory.bend as Memory

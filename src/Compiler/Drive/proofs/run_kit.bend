@@ -63,16 +63,17 @@ def ever.max(+x: R.Cx, +v: Nat, +w: Nat, hv: R.Ever(x, v), hw: R.Ever(x, w)) -> 
 
 # the block comes to its end
 def end(-p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +e: Fl.State, h: N.End.right(e, x, n, q)) -> N.Runs(p, x, n, q, e):
-  (0n, (e, ({==}, (ever.zero(x), h))))
+  (0n, (e, ({==}, ((ever.zero(x), {==}), h))))
 
 # the program does the next instruction, in the state s
 def step(+p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +s: Fl.State, +s2: Fl.State, +e: {Fl.State.step(Fs.Prog.blocks(p), s) == Fl.Step.next{s2} : Fl.Step},
-  w: R.Ever(x, Fs.State.words(s)), h: N.Runs(p, x, n, q, s2)) -> N.Runs(p, x, n, q, s):
-  (+j, +t, +r, v, g) = h
+  i: R.True(N.State.stays(s)), w: R.Ever(x, Fs.State.words(s)), h: N.Runs(p, x, n, q, s2)) -> N.Runs(p, x, n, q, s):
+  (+j, +t, +r, (v, k), g) = h
   +bs = Fs.Prog.blocks(p)
   +b = Equal.sym(Fl.Step, Fl.State.step(bs, s), Fl.Step.next{s2}, e)
   (1n+j, (t, ((%b : {Fl.State.run(j, bs, _) == Fl.Step.next{t} : Fl.Step}; r : {Fl.State.run(j, bs, Fl.State.step(bs, s)) == Fl.Step.next{t} : Fl.Step}),
-    (ever.max(x, Fs.State.words(s), Fs.Run.words(j, bs, Fl.State.step(bs, s)), w, (%b : R.Ever(x, Fs.Run.words(j, bs, _)); v : R.Ever(x, Fs.Run.words(j, bs, Fl.State.step(bs, s))))), g))))
+    ((ever.max(x, Fs.State.words(s), Fs.Run.words(j, bs, Fl.State.step(bs, s)), w, (%b : R.Ever(x, Fs.Run.words(j, bs, _)); v : R.Ever(x, Fs.Run.words(j, bs, Fl.State.step(bs, s))))),
+      K.and.i(N.State.stays(s), N.Inner(j, bs, Fl.State.step(bs, s)), i, (%b : R.True(N.Inner(j, bs, _)); k))), g))))
 
 # Fewer words, more steps
 # -----------------------

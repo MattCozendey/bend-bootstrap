@@ -103,7 +103,7 @@ def Holds.of(c: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +w: Nt.Wd) 
 def pointer(+n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +w: Nt.Wd, +l: U32, +h: U32, g: Header(m, w), r: Lr.Is(n, w, l, h)) -> Lw.Is(n, ms, w, l, h):
   (+a, (+o, (_, (+e, _)))) = g
   %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{Nt.Cell.frame{}, False{}, a, o}, e) : Lw.Is(n, ms, _, l, h)
-  (%e : Lr.Is(n, _, l, h); r)
+  Lw.pointer(n, ms, a, o, l, h, (%e : Lr.Is(n, _, l, h); r))
 
 # LEMMA
 def held(c: S.Cells, +s: S.Space, f: Fl.Frame, +fs: S.Frames(), +n: Lr.Nums, +ms: Lw.Marks(), +w: Nt.Wd, +l: U32, +h: U32, r: Lr.Is(n, w, l, h), x: Holds.of(c, s, f, fs, w)) -> Lw.Is(n, ms, w, l, h):

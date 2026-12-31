@@ -29,3 +29,10 @@ STATE (written by the track lanesflow)
  lanes_quiet_only.bend: Quiet.only: a helper in a frame without a call beside is wrong or stuck only when the owner is, with any value that comes.
  lanes_names.bend: Prog.once and Home.once (a block that stands in a program that is_ok, or in a home, is the one that Flow finds), Flag.finds (so the flag 1 is of the block that runs),
    Hoist.names (the hoist keeps the names of a home), Frame.fun (the function of the block of a frame is Block.fun, never Fun.fast).
+ PART E of Lane.law DONE: lanes_jump_tasks.bend (Jump.law, Stop.law, Back.law, Check.law: 14 kinds of jump), lanes_jump_proof.bend 2376 of 2376, premises on a program in lanes_jump_shown.bend 2409 of 2409.
+   Right is V.Right of lanes_live.bend (lanesmajor proves it from Live). Each task keeps Task.real (lanes_offer_real.bend): its own offer is one of the program, and each frame that waits in it waits in a
+   state where a block ends. lanes_jump_held.bend: a jump keeps this. The kinds alone and again ask N.Makes: the state in which the call beside makes its call, which waits gives.
+ BLOCK.LAW FOR A LANE, OPEN. The lemmas of a block are copied for both heaps, with the heap as one parameter own9: Own.all is a program alone, Own.lane a lane (Compiler/Runtime/proofs/own_heap.bend).
+   The copies are made by handover/inside/own.py with the changes by hand of own_hand.py: Compiler/Select/proofs/own (56 files), Build/proofs/lane (40 files). All small books are found.
+   sim_block there is the body of a function. What is left: the registers of a lane behind the first eight, the start of a function and the collector (lane_pages, lane_paged),
+   the lane state given back, and the jump `values`. Then the same script changes any/ in place, with the law `block` as Own.all, on the tree that the supervisor named (wip/simrow a4a421d6).

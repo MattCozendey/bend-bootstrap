@@ -24,7 +24,7 @@ import ../../../../Compiler/Select/proofs/run_flow.bend as Rf
 import ../../../../Compiler/Select/proofs/sim_path.bend as P
 import ../../../Pair/partner.bend as Pa
 import ../../../Pair/proofs/partner.bend as Pp
-import ./frames_more.bend as Fm
+import ../../../../Compiler/Native/proofs/over_run.bend as Fm
 import ./hook_source.bend as Hs
 import ./turns_flow.bend as F
 import ./turns_gives.bend as G
