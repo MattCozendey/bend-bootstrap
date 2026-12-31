@@ -1,0 +1,115 @@
+# Only on the branches checks/**, never in a pull request: the whole book of a commit through our own solver.
+# A diagnosis: the verdict is the job of milestones.yml.
+
+name: checks
+
+on:
+  push:
+    branches: ["checks/**"]
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  book:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Write the book
+        run: |
+          mkdir -p work
+          time UNCHECKED=1 bun tools/compile.ts src/main.bend work/whole.bendtt
+          wc -c work/whole.bendtt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: book
+          path: work/whole.bendtt
+          retention-days: 2
+      - name: Solve
+        run: |
+          time FRESH=1 THREADS=1 bun src/Solver/scripts/host.ts bin/solver.wasm work/whole.bendtt work/solver.bytes work/solver.log > work/said.log 2>&1 || echo "the solver ended with $?"
+          grep -E 'NOT FOUND|the solver finds|rror' work/said.log | cut -c1-400 || tail -20 work/said.log
+          line="$(grep -oE 'the solver finds [0-9]+ of [0-9]+ defs' work/said.log | tail -1)"
+          read -r found all <<< "$(echo "$line" | grep -oE '[0-9]+' | tr '\n' ' ')"
+          test -n "$all" && test "$found" = "$all"
+
+  lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Install elan
+        run: |
+          curl -sSfL --retry 5 -o "$RUNNER_TEMP/elan-init.sh" https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.4.1
+
+      - name: Install dune and menhir
+        run: opam install --yes dune.3.24.2 menhir.20260209
+
+      - name: Restore the Lean build
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake
+          key: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-
+
+      # a record's name is the hash of all that its script's run reads, and the compiled model has the
+      # hash of all that it was made from next to it, so an old one is never wrong
+      - name: Restore the records of the WASM tests and the compiled model
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/work/kept
+          key: wasm-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: wasm-
+
+      - name: Type check
+        run: bun install --frozen-lockfile && bun run typecheck
+
+      # also when the step Statements failed: a changed statement asks for the owner's look, and
+      # the milestones still show their own result
+      - name: Milestones
+        if: ${{ !cancelled() }}
+        env:
+          LEAN_ALL: ''
+        run: opam exec -- bun tools/milestones.ts "$RUNNER_TEMP/work"
+
+      # also after a failure or a stop: the next run goes on from what this one did
+      - name: Save the records of the WASM tests and the compiled model
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/work/kept
+          key: wasm-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Save the Lean build
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .lake
+          key: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-${{ github.sha }}
