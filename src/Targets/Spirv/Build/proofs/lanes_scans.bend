@@ -332,6 +332,13 @@ def turn.arrays(+n: Lr.Nums, +q: Nat, +fp: U32, +rel: U32, +pc: U32, +lo: Nat, +
   %Equal.cong(Me.St, Mm.Buffers, s => C.St.bs(s), Me.St{zs, m2}, Me.St{ws, u}, ends(ps, v, zs, m2, ws, u, does, r)) : {Mm.Buffers.at(_, 2) == Mm.Buffers.at(v, 2) : Maybe<&2, Mm.Buffer>}
   ar
 
+def turn.still(+n: Lr.Nums, +two: Nat, +q: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +v: Mm.Buffers, +s: Ts.Kept, +k: Nat, +ps: Vs(), +ws: Vs(), +ys: Vs(), +m: Vs(), +u: Mm.Buffers, +room: Room(q, end), +fit: Fit(two, fp), +ord: Order(lo, hi, base, end), +r: Runs(ps, v, Full(ws, ys, m), u), h: Hp.Ex(U32, left => Hp.Ex(U32, run => Tn.Here(n, q, fp, Rel(two), pc, lo, hi, base, end, e, ps, v, left, run, s, k)))) -> {Mm.Buffers.at(u, 2) == Mm.Buffers.at(v, 2) : Maybe<&2, Mm.Buffer>}:
+  (+fq, +le) = room
+  ((+differ, +apart), _) = fit
+  (+a, (+b, +c1)) = ord
+  (+left, (+run, +h1)) = h
+  turn.arrays(n, q, fp, Rel(two), pc, lo, hi, base, end, e, ps, v, left, run, s, k, Full(ws, ys, m), u, r, Tn.next()(n)(q)(fp)(Rel(two))(pc)(lo)(hi)(base)(end)(e)(ps)(v)(left)(run)(s)(k)(fq)(le)(a)(b)(c1)(differ)(apart)(h1))
+
 def turn.way(+n: Lr.Nums, +two: Nat, +q: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +s: Ts.Kept, +k: Nat, +d1: S.Cpu, +ps: Vs(), +ws: Vs(), +ys: Vs(), +m: Vs(), +u: Mm.Buffers, +left: U32, +run: U32, +room: Room(q, end), +z: S.Control.is(v, 0, 0), +zero: {Ts.Among(Ts.Writes(fp, Rel(two)), 0) == False{} : Bool},
   +f: Fixed(ps, fp, alt, sp, acc), +c: S.Vars.cpu(ws, d1), +r: Runs(ps, v, Full(ws, ys, m), u), els2: Ts.Else(v, u, fp, Rel(two), lo, hi, base, end), h: Tn.Nexts(n, q, fp, Rel(two), pc, lo, hi, base, end, e, ps, v, left, run, s, k)) -> After(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, s, k, d1, u):
   (+zs, (+m2, (+s2, (+k2, ((+does, (+mask, _)), (+way, _)))))) = h
@@ -384,6 +391,28 @@ def turn.open(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat,
   (+full, +cv) = fr
   (+xs, (+ys, (_, (+own, (_, +run))))) = b
   turn.any(n, two, q, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, s, k, d1, vs, xs, ws, ys, u, room, z, fit, ord, full, cv, c, mr, rest, own, any(G.Group.turn(), 0, 0, Gt.Lane.vars(vs, xs), All(), v, Gt.Lane.vars(ws, ys), u, run))
+
+def still.any(+n: Lr.Nums, +two: Nat, +q: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +s: Ts.Kept, +k: Nat, +d1: S.Cpu, +vs: Vs(), +xs: Vs(), +ws: Vs(), +ys: Vs(), +u: Mm.Buffers, +room: Room(q, end), +z: S.Control.is(v, 0, 0), +fit: Fit(two, fp), +ord: Order(lo, hi, base, end),
+  +full: Gt.Full(vs), +cv: S.Vars.cpu(vs, S.Cpu{pc, fp, alt, sp, acc}), +c: S.Vars.cpu(ws, d1), +mr: Gc.And(Mt.Marked(v, pc, 2), Tn.Reads(v, fp)),
+  +rest: Gc.And(Gc.And(Sp.Good(n, q, Ts.Kept.words(s), v), Ts.Control(v, fp, Rel(two), lo, hi, s)), Gc.And(Gc.And(Ts.Rest(lo, hi, base, s), Sp.Inv(Ts.Kept.pass(s), base, end)), Rw.Ends(k, Ts.Kept.pass(s), lo, hi, end, e))),
+  +own: Gc.And(N.More.has(xs, G.On(), 1), Gc.And(N.More.has(xs, G.Rel(), Rel(two)), Gc.And(N.More.has(xs, G.Goes(), 0), N.More.has(xs, G.Again(), 0)))), r: Any(Gt.Lane.vars(ws, ys), u, R.Run(G.Group.turn(), 0, 0, Gt.Lane.vars(Gt.Lane.vars(vs, xs), All()), v))) ->
+  {Mm.Buffers.at(u, 2) == Mm.Buffers.at(v, 2) : Maybe<&2, Mm.Buffer>}:
+  (+c1, (+c2, (+c3, (+c4, +c5)))) = cv
+  (+on, (+rel, (+goes, +again))) = own
+  (+m, +run) = r
+  +ps = Gt.Lane.vars(Gt.Lane.vars(vs, xs), All())
+  +sz = size(Gt.Lane.vars(vs, xs))
+  turn.still(n, two, q, lo, hi, base, end, e, pc, fp, v, s, k, ps, ws, ys, m, u, room, fit, ord, run,
+    here(n, q, fp, Rel(two), pc, lo, hi, base, end, e, ps, v, s, k, up(vs, xs, All(), Ma.Pc(), pc, c1), up(vs, xs, All(), Ma.Fp(), fp, c2), more(vs, xs, G.On(), 1, full, {==}, on), more(vs, xs, G.Goes(), 0, full, {==}, goes), more(vs, xs, G.Again(), 0, full, {==}, again), more(vs, xs, G.Rel(), Rel(two), full, {==}, rel), sz, mr, rest,
+      Bs.var.at(U32.to_nat(Ma.Left()), ps, Ma.Left(), {==}, {==}, sz), Bs.var.at(U32.to_nat(Ma.Run()), ps, Ma.Run(), {==}, {==}, sz)))
+
+# FACT still: a turn with a mark leaves the arrays as they are
+def still(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +s: Ts.Kept, +k: Nat, +vs: Vs(), +ws: Vs(), +u: Mm.Buffers, +d1: S.Cpu, +fit: Fit(two, fp), +ord: Order(lo, hi, base, end), h: At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, v, s, k), fr: From(vs, S.Cpu{pc, fp, alt, sp, acc}), b: N.Bulk(two, vs, v, ws, u), +c: S.Vars.cpu(ws, d1)) ->
+  {Mm.Buffers.at(u, 2) == Mm.Buffers.at(v, 2) : Maybe<&2, Mm.Buffer>}:
+  (+q, (+room, (+z, (+mr, +rest)))) = h
+  (+full, +cv) = fr
+  (+xs, (+ys, (_, (+own, (_, +run))))) = b
+  still.any(n, two, q, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, s, k, d1, vs, xs, ws, ys, u, room, z, fit, ord, full, cv, c, mr, rest, own, any(G.Group.turn(), 0, 0, Gt.Lane.vars(vs, xs), All(), v, Gt.Lane.vars(ws, ys), u, run))
 
 def turn() -> Turn.law():
   +n => +two => +lo => +hi => +base => +end => +e => +pc => +fp => +alt => +sp => +acc => +v => +s => +k => +vs => +ws => +u => +d1 => +fit => +ord => h => fr => b => +c =>
@@ -886,16 +915,26 @@ def inside() -> Inside.law():
 # LAW piece
 # ---------
 
+# the acts are all turns with a mark
+def Bulks(ms: Acts()) -> Data:
+  match ms:
+    case Nil{}:
+      Unit
+    case Con{Act.bulk{_, _}, rest}:
+      Bulks(rest)
+    case Con{Act.host{_}, _}:
+      Empty
+
 def Finish(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers) -> Data:
-  Hp.Ex(Acts(), m2 => Hp.Ex(Mm.Buffers, u2 => Gc.And(Piece(m2, two, S.Cpu{pc, fp, alt, sp, acc}, v, S.Cpu{U32.add(pc, 4), fp, alt, sp, acc}, u2), Over(n, two, end, e, S.Cpu{pc, fp, alt, sp, acc}, u2))))
+  Hp.Ex(Acts(), m2 => Hp.Ex(Mm.Buffers, u2 => Gc.And(Bulks(m2), Gc.And(Piece(m2, two, S.Cpu{pc, fp, alt, sp, acc}, v, S.Cpu{U32.add(pc, 4), fp, alt, sp, acc}, u2), Over(n, two, end, e, S.Cpu{pc, fp, alt, sp, acc}, u2)))))
 
 # from any place of the scan with fewer steps left than k
 def Fewer(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +k: Nat) -> Type:
   @+v: Mm.Buffers -> @+s: Ts.Kept -> @+j: Nat -> Li.Le(1n+j, k) -> At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, v, s, j) -> Finish(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v)
 
 def finish.con(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +u: Mm.Buffers, +vs: Vs(), +ws: Vs(), +b: N.Bulk(two, vs, v, ws, u), +c: S.Vars.cpu(ws, S.Cpu{pc, fp, alt, sp, acc}), +fr: From.two(two, vs, S.Cpu{pc, fp, alt, sp, acc}), h: Finish(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, u)) -> Finish(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v):
-  (+m2, (+u2, (pi, o))) = h
-  (Con{Act.bulk{S.Cpu{pc, fp, alt, sp, acc}, u}, m2}, (u2, (((vs, (ws, (fr, (b, c)))), pi), o)))
+  (+m2, (+u2, (bs, (pi, o)))) = h
+  (Con{Act.bulk{S.Cpu{pc, fp, alt, sp, acc}, u}, m2}, (u2, (bs, (((vs, (ws, (fr, (b, c)))), pi), o))))
 
 def few.no(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32) -> Fewer(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, 0n):
   +v => +s => +j => l => a => K.ff(Finish(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v), l)
@@ -924,7 +963,7 @@ def finish.after(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: N
     case Inl{Tuple{+ez, Tuple{+s2, Tuple{+j2, Tuple{a, sh}}}}}:
       finish.con(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, u, vs, ws, b, (%ez : S.Vars.cpu(ws, _); c), fr, finish.shorter(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, u, s, j, k, l, s2, j2, jk, le, a, ih, again, sh))
     case Inr{Tuple{+ez, +o}}:
-      (Con{Act.bulk{S.Cpu{U32.add(pc, 4), fp, alt, sp, acc}, u}, Nil{}}, (u, (((vs, (ws, (fr, (b, (%ez : S.Vars.cpu(ws, _); c))))), ({==}, {==})), o)))
+      (Con{Act.bulk{S.Cpu{U32.add(pc, 4), fp, alt, sp, acc}, u}, Nil{}}, (u, (Unit{}, (((vs, (ws, (fr, (b, (%ez : S.Vars.cpu(ws, _); c))))), ({==}, {==})), o))))
 
 def finish.next(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +s: Ts.Kept, +j: Nat, +k: Nat, +l: Nat, +vs: Vs(), +fit: Fit(two, fp), +ord: Order(lo, hi, base, end), +fr: From.two(two, vs, S.Cpu{pc, fp, alt, sp, acc}), +jk: Li.Le(j, k), +le: Li.Le(Ts.Kept.left(s), l), +a: At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, v, s, j), ih: Fewer(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, k), again: Again(l, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, k), h: Went(two, vs, v)) -> Finish(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v):
   (+ws, (+u, (+b, (+d1, +c)))) = h
@@ -956,11 +995,15 @@ def finish(k: Nat, +n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end:
 def Goes.on(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +z: S.Cpu, +u: Mm.Buffers) -> Data:
   Hp.Ex(Acts(), m2 => Hp.Ex(Mm.Buffers, u2 => Gc.And(Piece(m2, two, z, u, S.Cpu{U32.add(pc, 4), fp, alt, sp, acc}, u2), Over(n, two, end, e, S.Cpu{pc, fp, alt, sp, acc}, u2))))
 
+def finish.drop(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, h: Finish(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v)) -> Goes.on(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, S.Cpu{pc, fp, alt, sp, acc}, v):
+  (+m2, (+u2, (_, r))) = h
+  (m2, (u2, r))
+
 def piece.end(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +z: S.Cpu, +u: Mm.Buffers, +fit: Fit(two, fp), +ord: Order(lo, hi, base, end), st: Stand(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, z, u)) -> Goes.on(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, z, u):
   match st:
     case Inl{Tuple{+ez, Tuple{+s, Tuple{+k, +a}}}}:
       %Equal.sym(S.Cpu, z, S.Cpu{pc, fp, alt, sp, acc}, ez) : Goes.on(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, _, u)
-      finish(1n+k, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, fit, ord)(u)(s)(k)(K.le.refl(1n+k))(a)
+      finish.drop(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, u, finish(1n+k, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, fit, ord)(u)(s)(k)(K.le.refl(1n+k))(a))
     case Inr{Tuple{+ez, +o}}:
       (Nil{}, (u, ((Equal.sym(S.Cpu, z, S.Cpu{U32.add(pc, 4), fp, alt, sp, acc}, ez), {==}), o)))
 
