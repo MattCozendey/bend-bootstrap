@@ -102,7 +102,7 @@ def ends.of(+names: B.Names, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Plac
     case Inr{Inr{Inr{Tuple{+h, Tuple{+a, Tuple{+k, Tuple{+f, Tuple{er, Tuple{rd, ok}}}}}}}}}:
       Inr{Inr{Inr{(Es.Tell.ask(a, k), (h, ((er, (rd, {==})), +g =>
         tell.of(run, t, names, Sa.Cell.at(Ss.Here.state(h), g), a, k, St.Main.left(r, run, St.Runs.far(p, c, Nil{}), h),
-          ask.map(run, t, Sa.Cell.read(Sa.Cell.at(Ss.Here.state(h), g), a, k), Em.Main.asked(r, run, p, f, h), St.Main.left(r, run, St.Runs.far(p, c, Nil{}), h), +u => x => left.of(r, run, p, c, f, h, u, x), ok(g))))))}}}
+          ask.map(run, t, Ro.Bytes.exact(Sa.Cell.read(Sa.Cell.at(Ss.Here.state(h), g), a, k), k), Em.Main.asked(r, run, p, f, h), St.Main.left(r, run, St.Runs.far(p, c, Nil{}), h), +u => x => left.of(r, run, p, c, f, h, u, x), ok(g))))))}}}
 
 def fix.max(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, p: Fs.Prog) -> {Ss.Fix.max(Rf.Fix.of(y, q, max, p)) == max : Nat}:
   match p:

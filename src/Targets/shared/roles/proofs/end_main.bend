@@ -290,11 +290,17 @@ def after.rests(r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +req: T.Byt
 # The proof
 # ---------
 
+# all bytes of the request are there, so the read has the length that the message says
+def exact.read(+s: Nt.State, +g: Nt.Program, +a: Nat, +bs: T.Bytes(), +e: {Ea.Text(s, a, By.len(bs)) == Some{bs} : Maybe<&2, T.Bytes()>}) -> {Ro.Bytes.exact(Sa.Cell.read(Sa.Cell.at(s, g), a, By.len(bs)), By.len(bs)) == Some{bs} : Maybe<&2, T.Bytes()>}:
+  %Equal.sym(Maybe<&2, T.Bytes()>, Sa.Cell.read(Sa.Cell.at(s, g), a, By.len(bs)), Some{bs}, text.read(s, g, a, By.len(bs), bs, e)) : {Ro.Bytes.exact(_, By.len(bs)) == Some{bs} : Maybe<&2, T.Bytes()>}
+  %Equal.sym(Bool, Nat.is_eq(By.len(bs), By.len(bs)), True{}, K.eq.refl(By.len(bs))) : {Bool.pick(Maybe<&2, T.Bytes()>, _, Some{bs}, None{}) == Some{bs} : Maybe<&2, T.Bytes()>}
+  {==}
+
 # the message is right, and the state after it
 def ask.in(ns: List<&2, Nat>, +y: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +q: Fs.Prog, +got: Ro.Blocks(), +sent: Ro.Blocks(), +lent: List<&2, Ro.Spot>, +w: Ro.Wait, +open: Ro.Table(Ro.Open), +work: Ro.Table(Pa.Offer), +rest: List<&2, T.Bytes()>, +asked: List<&2, T.Bytes()>, +req: T.Bytes(), +s: Nt.State, +g: Nt.Program, +a: Nat, -next: Ro.Talk -> Type,
   +e: {Ea.Text(s, a, By.len(req)) == Some{req} : Maybe<&2, T.Bytes()>}, gives: {Sn.Session.gives(y, i, List.take(&2, T.Bytes(), rs, List.length(&2, T.Bytes(), asked)), ns) == Some{Sn.Session.Trace.yield{List.append(&2, T.Bytes(), asked, [req])}} : Maybe<&2, Sn.Session.Trace>}, n: next(Talk.after(Ro.Talk{got, sent, lent, w, open, work, rest, asked}, req))) ->
   Ro.Last.is_right(~Sa.Cell, ~Sa.Cell.read, Ro.Last.ask{Ro.Spot{a, By.len(req)}}, Ro.Run{q, y, i, rs}, True{}, Sa.Cell.at(s, g), Ro.Talk{got, sent, lent, w, open, work, rest, asked}, next):
-  ({==}, (req, (ns, (text.read(s, g, a, By.len(req), req, e), (gives, n)))))
+  ({==}, (req, (ns, (exact.read(s, g, a, req, e), (gives, n)))))
 
 def ask.right(run: Ro.Run, t: Ro.Talk, p: Sa.Place, +req: T.Bytes(), +s: Nt.State, +g: Nt.Program, +a: Nat, -f: Fl.Val, -next: Ro.Talk -> Type, talk: Sa.Main.talks(t, p), +e: {Ea.Text(s, a, By.len(req)) == Some{req} : Maybe<&2, T.Bytes()>}, told: Run.told(run, Fs.Turn.ask{req, f}, p), n: next(Talk.after(t, req))) ->
   Ro.Last.is_right(~Sa.Cell, ~Sa.Cell.read, Ro.Last.ask{Ro.Spot{a, By.len(req)}}, run, True{}, Sa.Cell.at(s, g), t, next):
