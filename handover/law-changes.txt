@@ -105,6 +105,14 @@ F. WHAT A LANE THAT WORKS HAS (src/Targets/Spirv/Build/proofs/lanes_lane.bend)
          Backs is as before: there the place is parked and the word 17 is 0.
     Judged with it, 0 refused: lanes_lane 3491 found, lanes_lane_quiet 4347, lanes_left_law 5173, lanes_away_law 5191, lanes_ends_on 1609, lanes_joins_law 5755, lanes_own_law 4469, lanes_joins_after 6082,
     lanes_lane_proof 4118, lanes_enter_decides 7629, lanes_ended_law 4950, lanes_left_read_law 5818, lanes_stay_lane 4161, lanes_turn_fails 3538, lanes_fails_law 3932. No whole book is judged.
+ F2 L.Turn.law and L.Lane.law (lanes_lane.bend): MORE IS ASKED, the bound of the turns of a call
+    old  no premise on Here.most
+    new  Bounds(h) = Hp.Ex(Nat, t => Gc.And(Tn.Big(t), {Here.most(h) == Tn.Most(t) : Nat})), behind Gc.Le(1n+Here.l(h), M.Turn.w(Here.t(h))) in both. Tn is lanes_most_turns.bend
+    Why: Here.most was any number, though its comment said that no call takes more turns. With most = 0 the first lane has 1 turn left before and after a turn in its call (We.Left), and with the program alone nothing else of
+    Went falls. FACT stuck of lanes_inside_most.bend: First.went is empty there, for each call and each number of turns so far. So Turn.law of the kind plain had no proof for such a lane.
+    L.Lane.law speaks of each Here too, so it asks for the same: who uses it picks the number. No text has used it so far; Lane.law of lanes_main.bend has no such number and is as it was.
+    Who gives it: lanes_x2.bend picks Calls() = Tn.Most(Words.most()) for each call. FACT calls of lanes_inside_most.bend gives Bounds from it. The number must stay a name there (most, with an equation): the solver can not write it out.
+    Judged with it, 0 refused: lanes_inside_most 1184, lanes_lane_proof 4128, lanes_fails_law 3942, lanes_joins_after 6089, lanes_lane_call 3467, lanes_lane_quiet 4345. No whole book is judged.
 
 G. THE STATE BEHIND A JUMP (src/Targets/Spirv/Build/proofs/lanes_lane_call.bend)
  G1 Start.now, the task of the lane at the start of the call that it goes on with: the memory that the lane sees has a name of its own.
