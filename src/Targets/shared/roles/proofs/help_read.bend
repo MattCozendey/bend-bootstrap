@@ -177,7 +177,7 @@ def Took(+x: Cs.Env, +i0: B.Item, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: 
 # what the reader gives, as read_step.bend says it (Full.at)
 def Raw(+x: Cs.Env, +i0: B.Item, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +all: Fs.Bytes(), +s: Nat, +top: Nat, +r: Nt.Res) -> Data:
   Hp.Ex(Nt.Wd, w => Hp.Ex(T.Mem(), o => Hp.Ex(Nat, i => Hp.Ex(Cs.Spots(), new2 => Hp.Ex(Cs.Spots(), old2 =>
-    Gc.And({r == Nt.Res.ret{w, Hp.State.of(o, Hp.Regs.at(Regs(x, h), i), Cs.E.g(x))} : Nt.Res}, Gc.And(Gc.Le(i, top), Gc.And(Hp.Live(Cs.E.y(x), Cs.E.l(x), Cs.E.max(x), Hp.Regs.at(Regs(x, h), i), Cs.E.g(x), new2, old2),
+    Gc.And({r == Nt.Res.ret{w, Hp.State.of(o, Hp.Regs.at(Regs(x, h), i), Cs.E.g(x))} : Nt.Res}, Gc.And(Gc.And(Gc.Le(Gc.Regs.hp(Regs(x, h)), i), Gc.Le(i, top)), Gc.And(Hp.Live(Cs.E.y(x), Cs.E.l(x), Cs.E.max(x), Hp.Regs.at(Regs(x, h), i), Cs.E.g(x), new2, old2),
       Gc.And(Ah.Keeps(m, new, old, o, new2, old2), Gc.And(Gc.Alt({w == Nt.Wd.none{} : Nt.Wd}, Sp.Shows(i0, Cs.E.cs(x), o, new2, old2, w)),
         Gc.And(By.words(all, o, Cs.E.e(x)), {Hp.Mem.words(Nat.min(Gc.Regs.hp(Regs(x, h)), s), o, 0n) == Hp.Mem.words(Nat.min(Gc.Regs.hp(Regs(x, h)), s), m, 0n) : T.Mem()})))))))))))
 
@@ -233,7 +233,7 @@ def moved.hp(+x: Cs.Env, +h: Nat, +new: Cs.Spots(), +old: Cs.Spots(), +r: Nt.Res
 def raw.took(+x: Cs.Env, +i0: B.Item, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +all: Fs.Bytes(), +n: Nat, +r: Nt.Res, +above: Gc.Le(h, Res.hp(r)), a: Raw(x, i0, h, m, new, old, all, Nat.add(n, h), Sp.Top(i0, Cs.E.cs(x), n, Gc.Regs.hp(Regs(x, h)), Nat.add(n, h)), r)) ->
   Took(x, i0, h, m, new, old, h, Nat.add(n, Nat.add(n, h)), r):
   match a:
-    case Tuple{+w, Tuple{+o, Tuple{+i, Tuple{+new2, Tuple{+old2, Tuple{+e, Tuple{+top, Tuple{live, Tuple{keeps, Tuple{shows, Tuple{_, +low}}}}}}}}}}}:
+    case Tuple{+w, Tuple{+o, Tuple{+i, Tuple{+new2, Tuple{+old2, Tuple{+e, Tuple{Tuple{_, +top}, Tuple{live, Tuple{keeps, Tuple{shows, Tuple{_, +low}}}}}}}}}}}:
       +e2 = {(%Cs.at.at(Cs.E.r(x), h, i) : {r == Nt.Res.ret{w, R.St(o, _, Cs.E.g(x))} : Nt.Res}; e) : {r == Nt.Res.ret{w, R.St(o, Regs(x, i), Cs.E.g(x))} : Nt.Res}}
       (w, (o, (i, (new2, (old2, (e2, (((%hp.of(w, o, Cs.E.r(x), i, Cs.E.g(x)) : Gc.Le(h, _); %e2 : Gc.Le(h, Res.hp(_)); above),
           K.le.trans(i, Sp.Top(i0, Cs.E.cs(x), n, h, Nat.add(n, h)), Nat.add(n, Nat.add(n, h)), (%Cs.hp.at(Cs.E.r(x), h) : Gc.Le(i, Sp.Top(i0, Cs.E.cs(x), n, _, Nat.add(n, h))); top), top.up(i0, Cs.E.cs(x), n, h))),

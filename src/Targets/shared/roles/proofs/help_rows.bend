@@ -141,7 +141,7 @@ def with.talk(+s: Lo.Sta, +p: Lo.Par, +zs: Fs.Bytes(), +q: Nat, +t1: Pr.Talk, +t
   h
 
 # FACT: any command that a helper gets
-def say.step(y: Pr.Say<Fs.Bytes()>, +s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
+def say.step(y: Pr.Say<Fs.Bytes()>, +s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
   +pre: Fs.Bytes(), +zs: Fs.Bytes(), +at: {Lo.S.all(s) == Fs.Plus(pre, Sr.Say.row(y, zs)) : Fs.Bytes()}, +room: Gc.Le(Nat.add(By.len(Sr.Say.row(y, zs)), h), Hp.Regs.lim(r)), +q: Nat, +f: Co.Fuel(s, q),
   +u: Pr.Talk, +cl: List<&2, Pr.Claim>, +said: {Pr.Say.hear(y, False{}, Hs.NamesOf(s), t) == Some{Pr.Heard{u, cl}} : Maybe<&2, Pr.Heard>}, laws: W.Submits() & W.Cancels()) -> Went(s, p, zs, q, u, Lo.Run(s, 1n+q, By.len(pre), Lo.D{r, h, m, new, old, ss, xs})):
   match y at room said laws:
@@ -173,15 +173,15 @@ def Laws(ss: List<&2, Pr.Say<Fs.Bytes()>>) -> Type:
     case Nil{}: Unit
     case Con{_, rest}: (W.Submits() & W.Cancels()) & Laws(rest)
 
-def Par.c(p: Lo.Par) -> Maybe<&2, Sm.Call>:
+def Par.c(p: Lo.Par) -> Sa.Stop:
   match p:
     case Lo.P{_, _, c}: c
 
 # the call that is there now is the one from before, or there is none
-def resumes(+s: Lo.Sta, p: Lo.Par, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +m: T.Mem(), +fr: He.Resumes(s, Par.c(p)), h: Lo.Kept(p, run, c, m)) -> He.Resumes(s, c):
+def resumes(+s: Lo.Sta, p: Lo.Par, +run: List<&2, H.Call>, +c: Sa.Stop, +m: T.Mem(), +fr: He.Resumes(s, Par.c(p)), h: Lo.Kept(p, run, c, m)) -> He.Resumes(s, c):
   match p fr h:
-    case Lo.P{_, _, +c0} +fr Tuple{_, Inl{Tuple{_, +e}}}: (%Equal.sym(Maybe<&2, Sm.Call>, c, c0, e) : He.Resumes(s, _); fr)
-    case Lo.P{_, _, +c0} _ Tuple{_, Inr{Tuple{_, +e}}}: (%Equal.sym(Maybe<&2, Sm.Call>, c, None{}, e) : He.Resumes(s, _); Unit{})
+    case Lo.P{_, _, +c0} +fr Tuple{_, Inl{Tuple{_, +e}}}: (%Equal.sym(Sa.Stop, c, c0, e) : He.Resumes(s, _); fr)
+    case Lo.P{_, _, +c0} _ Tuple{_, Inr{Tuple{_, +e}}}: (%Equal.sym(Sa.Stop, c, Sa.Stop.none{}, e) : He.Resumes(s, _); Unit{})
 
 def fuel.up(+s: Lo.Sta, +n: Nat, +f: Nat, +h: Co.Fuel(s, f)) -> Co.Fuel(s, Nat.add(n, f)):
   K.le.trans(Nat.add(Nat.mul(4n, By.len(Lo.S.all(s))), Nat.add(60n, Nat.mul(4n, Lo.S.c(s)))), f, Nat.add(n, f), h, L.le.up(n, f))
@@ -190,7 +190,7 @@ def Count(ss: List<&2, Pr.Say<Fs.Bytes()>>) -> Nat:
   List.length(&2, Pr.Say<Fs.Bytes()>, ss)
 
 def went.next(+s: Lo.Sta, +p: Lo.Par, +zs: Fs.Bytes(), +t1: Pr.Talk, +u: Pr.Talk, +e: Nt.Res, +n: Nat, +f: Nat,
-  more: @+pre: Fs.Bytes() -> @+at: {Lo.S.all(s) == Fs.Plus(pre, zs) : Fs.Bytes()} -> @+r: Gc.Regs -> @+h: Nat -> @+m: T.Mem() -> @+new: Cs.Spots() -> @+old: Cs.Spots() -> @+ss: H.Seens() -> @+xs: T.Slots() -> @+run: List<&2, H.Call> -> @+c: Maybe<&2, Sm.Call> -> @+qs: H.Nexts() ->
+  more: @+pre: Fs.Bytes() -> @+at: {Lo.S.all(s) == Fs.Plus(pre, zs) : Fs.Bytes()} -> @+r: Gc.Regs -> @+h: Nat -> @+m: T.Mem() -> @+new: Cs.Spots() -> @+old: Cs.Spots() -> @+ss: H.Seens() -> @+xs: T.Slots() -> @+run: List<&2, H.Call> -> @+c: Sa.Stop -> @+qs: H.Nexts() ->
     @+l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t1, run, c, qs) -> @+room: Gc.Le(Nat.add(By.len(zs), h), Hp.Regs.lim(r)) -> He.End(s, p, u, f, Lo.Run(s, 1n+Nat.add(n, f), By.len(pre), Lo.D{r, h, m, new, old, ss, xs})),
   w: Went(s, p, zs, 1n+Nat.add(n, f), t1, e)) -> He.End(s, p, u, f, e):
   match w:
@@ -199,10 +199,10 @@ def went.next(+s: Lo.Sta, +p: Lo.Par, +zs: Fs.Bytes(), +t1: Pr.Talk, +u: Pr.Talk
       %Equal.sym(Nt.Res, e, Lo.Run(s, 1n+Nat.add(n, f), By.len(pre), Lo.D{r, h, m, new, old, ss, xs}), ran) : He.End(s, p, u, f, _)
       more(pre, at, r, h, m, new, old, ss, xs, run, c, qs, l, room)
 
-def rows.both(+y: Pr.Say<Fs.Bytes()>, +rest: List<&2, Pr.Say<Fs.Bytes()>>, +s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
+def rows.both(+y: Pr.Say<Fs.Bytes()>, +rest: List<&2, Pr.Say<Fs.Bytes()>>, +s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
   +pre: Fs.Bytes(), +at: {Lo.S.all(s) == Fs.Plus(pre, Sr.Say.row(y, Sr.Says.row(rest))) : Fs.Bytes()}, +room: Gc.Le(Nat.add(By.len(Sr.Say.row(y, Sr.Says.row(rest))), h), Hp.Regs.lim(r)), +f: Nat, +fuel: Co.Fuel(s, f), +u: Pr.Talk, law_: W.Submits() & W.Cancels(),
   d: Both(Pr.Say.hear(y, False{}, Hs.NamesOf(s), t), rest, Hs.NamesOf(s), u),
-  more: @+t1: Pr.Talk -> @+d1: Some.heard(Pr.Says.hear(rest, False{}, Hs.NamesOf(s), t1), u) -> @+pre1: Fs.Bytes() -> @+at1: {Lo.S.all(s) == Fs.Plus(pre1, Sr.Says.row(rest)) : Fs.Bytes()} -> @+r1: Gc.Regs -> @+h1: Nat -> @+m1: T.Mem() -> @+new1: Cs.Spots() -> @+old1: Cs.Spots() -> @+ss1: H.Seens() -> @+xs1: T.Slots() -> @+run1: List<&2, H.Call> -> @+c1: Maybe<&2, Sm.Call> -> @+qs1: H.Nexts() ->
+  more: @+t1: Pr.Talk -> @+d1: Some.heard(Pr.Says.hear(rest, False{}, Hs.NamesOf(s), t1), u) -> @+pre1: Fs.Bytes() -> @+at1: {Lo.S.all(s) == Fs.Plus(pre1, Sr.Says.row(rest)) : Fs.Bytes()} -> @+r1: Gc.Regs -> @+h1: Nat -> @+m1: T.Mem() -> @+new1: Cs.Spots() -> @+old1: Cs.Spots() -> @+ss1: H.Seens() -> @+xs1: T.Slots() -> @+run1: List<&2, H.Call> -> @+c1: Sa.Stop -> @+qs1: H.Nexts() ->
     @+l1: Lo.Loop(s, p, Lo.D{r1, h1, m1, new1, old1, ss1, xs1}, t1, run1, c1, qs1) -> @+room1: Gc.Le(Nat.add(By.len(Sr.Says.row(rest)), h1), Hp.Regs.lim(r1)) -> He.End(s, p, u, f, Lo.Run(s, 1n+Nat.add(Count(rest), f), By.len(pre1), Lo.D{r1, h1, m1, new1, old1, ss1, xs1}))) ->
   He.End(s, p, u, f, Lo.Run(s, 2n+Nat.add(Count(rest), f), By.len(pre), Lo.D{r, h, m, new, old, ss, xs})):
   match d:
@@ -213,7 +213,7 @@ def rows.both(+y: Pr.Say<Fs.Bytes()>, +rest: List<&2, Pr.Say<Fs.Bytes()>>, +s: L
         say.step(y, s, lk, p, r, h, m, new, old, ss, xs, t, run, c, qs, l, pre, zs, at, room, 1n+Nat.add(Count(rest), f), fuel.up(s, 1n+Count(rest), f, fuel), t1, cl1, e1, law_))
 
 # FACT: the row from any place on
-def rows(ys: List<&2, Pr.Say<Fs.Bytes()>>, +s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
+def rows(ys: List<&2, Pr.Say<Fs.Bytes()>>, +s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
   +pre: Fs.Bytes(), +at: {Lo.S.all(s) == Fs.Plus(pre, Sr.Says.row(ys)) : Fs.Bytes()}, +room: Gc.Le(Nat.add(By.len(Sr.Says.row(ys)), h), Hp.Regs.lim(r)), +f: Nat, +fuel: Co.Fuel(s, f), +fr: He.Resumes(s, Par.c(p)),
   +u: Pr.Talk, d: Some.heard(Pr.Says.hear(ys, False{}, Hs.NamesOf(s), t), u), laws: Laws(ys)) -> He.End(s, p, u, f, Lo.Run(s, 1n+Nat.add(Count(ys), f), By.len(pre), Lo.D{r, h, m, new, old, ss, xs})):
   match ys at room d laws:

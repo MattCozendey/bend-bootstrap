@@ -5,16 +5,16 @@
 // binary, compiles that, and the result compiles it again, so that our compiler's own
 // optimizations apply to it. By next_binary (src/Joining/SelfHost.lean), this gives the binary
 // that the interpreter would write. The new binary also compiles the SPIR-V compiler, which then
-// compiles itself, src/coordinator.bend, the program that runs a pair, and src/pair.bend, which makes
-// the programs of one. Nothing here compares the defs of these three with those of the judged book.
-// Each compile runs in two engines, bun's JavaScriptCore and node's V8, which must write the same
-// bytes. On success, they become bin/seed.wasm, bin/seed.spirv, bin/coordinator.wasm and
-// bin/pair.wasm, and the solver of the book bin/solver.wasm (src/Solver/scripts/accepted.ts).
+// compiles itself, and src/coordinator.bend, the program that runs a pair. Nothing here compares
+// the defs of these two with those of the judged book. Each compile runs in two engines, bun's
+// JavaScriptCore and node's V8, which must write the same bytes. On success, they become
+// bin/seed.wasm, bin/seed.spirv and bin/coordinator.wasm, and the solver of the book
+// bin/solver.wasm (src/Solver/scripts/accepted.ts).
 //
 //   [KERNEL=1] [FRESH=1] [BEND=1] bun tools/selfhost.ts WORK
 //
 // BEND=1 is src/Front/lower.ts's: `bend -o` makes the books, and not our own parser. Our own always makes
-// those of the SPIR-V compiler and of the programs for pairs, with REACH=1, for the latter import laws and not their proofs.
+// those of the SPIR-V compiler and of the coordinator, with REACH=1, for the coordinator imports laws and not their proofs.
 // KERNEL=1 and FRESH=1 are verdict.ts's: who judges the proofs, and whether it is a verdict or only
 // a forecast. A binary to commit needs FRESH=1.
 
@@ -92,13 +92,11 @@ const next = await getBinary(await getBinary(SEED, at("main.book"), "first.wasm"
 const compiler = getBook("src/Targets/Spirv/tests/compile.bend", "spirv.book");
 const spirv = await getBinary(await getBinary(next, compiler, "spirv.wasm"), compiler, "seed.spirv");
 const coordinator = await getBinary(next, getBook("src/coordinator.bend", "coordinator.book"), "coordinator.wasm");
-const pair = await getBinary(next, getBook("src/pair.bend", "pair.book"), "pair.wasm");
 if (getFileHash(book) !== hash) stop("the book changed during the run");
 const kept = getFileHash(next) === getFileHash(SEED);
 copyFileSync(next, SEED);
 copyFileSync(spirv, join(REPO, "bin/seed.spirv"));
 copyFileSync(coordinator, join(REPO, "bin/coordinator.wasm"));
-copyFileSync(pair, join(REPO, "bin/pair.wasm"));
 writeBin(hash);
 console.log(
   `bin/seed.wasm: ${readFileSync(SEED).length} bytes${kept ? ", as before" : ""}, from the book ${hash}`,

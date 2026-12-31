@@ -62,13 +62,13 @@ def at.next(+s: Lo.Sta, +pre: Fs.Bytes(), +v: U32, +ys: Fs.Bytes(), h: Co.At(s, 
 # Hint
 # ----
 
-def hinted(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
+def hinted(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
   +pre: Fs.Bytes(), +v: U32, +zs: Fs.Bytes(), +room: Gc.Le(Nat.add(By.len(Rb.Name(v, zs)), h), Hp.Regs.lim(r)), +q: Nat, +e: {Lo.Run(s, 1n+q, By.len(pre), Lo.D{r, h, m, new, old, ss, xs}) == Lo.Run(s, q, By.len(Fs.Plus(pre, Fs.Field(v))), Lo.D{r, h, Ev.Read.mem(v, pre, m), new, old, ss, xs}) : Nt.Res}) ->
   Co.Step(s, p, t, By.len(Fs.Plus(pre, Fs.Field(v))), By.len(zs), q, Lo.Run(s, 1n+q, By.len(pre), Lo.D{r, h, m, new, old, ss, xs})):
   Inr{(Lo.D{r, h, Ev.Read.mem(v, pre, m), new, old, ss, xs}, (run, (c, (qs, (Co.loop.read(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l, v, pre), (room.next(r, h, v, zs, room), e))))))}
 
 # FACT: a hint changes nothing
-def hint.step(yes: Bool, +s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
+def hint.step(yes: Bool, +s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
   +pre: Fs.Bytes(), +zs: Fs.Bytes(), +at: Co.At(s, pre, Bool.pick(U32, yes, 11, 12), zs), +room: Gc.Le(Nat.add(By.len(Rb.Name(Bool.pick(U32, yes, 11, 12), zs)), h), Hp.Regs.lim(r)), +q: Nat, +f: Co.Fuel(s, q)) ->
   Co.Step(s, p, t, By.len(Fs.Plus(pre, Fs.Field(Bool.pick(U32, yes, 11, 12)))), By.len(zs), q, Lo.Run(s, 1n+q, By.len(pre), Lo.D{r, h, m, new, old, ss, xs})):
   match yes at room:
@@ -125,7 +125,7 @@ def evict.steps(+s: Lo.Sta, +n: Nat, +le: Gc.Le(n, By.len(Lo.S.all(s))), +q: Nat
     [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}}}, L.P{L.C{60n}, L.P{L.V{2n}, L.P{L.V{2n}, L.P{L.V{2n}, L.P{L.V{2n}, L.C{0n}}}}}}}, L.V{3n}}], (le, (f, Unit{})), {==})
 
 # FACT: the cells ns have no value any more
-def evict.step(+s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
+def evict.step(+s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
   +pre: Fs.Bytes(), +ns: List<&2, U32>, +zs: Fs.Bytes(), +at: Co.At(s, pre, 9, Sr.List.row(ns, zs)), +room: Gc.Le(Nat.add(By.len(Rb.Name(9, Sr.List.row(ns, zs))), h), Hp.Regs.lim(r)), +q: Nat, +f: Co.Fuel(s, q)) ->
   Co.Step(s, p, Kn.Cells(t, Pr.Table.cut(~B.Item, ns, Pr.Talk.got(t))), By.len(Rb.End(ns, Fs.Plus(Fs.Plus(pre, Fs.Field(9)), Fs.Field(Sr.Count(Ev.len(ns)))))), By.len(zs), q, Lo.Run(s, 1n+q, By.len(pre), Lo.D{r, h, m, new, old, ss, xs})):
   +n = Ev.len(ns)

@@ -84,12 +84,12 @@ def Ls4(+s: Lo.Sta, +pre: Fs.Bytes(), +v: U32) -> T.Mem():
 # Parts of Loop
 # -------------
 
-def loop.fine(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Lo.Fine(s, r): ((x, _), _) = l; x
-def loop.inv(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Cs.Inv(Lo.Env(s, r, m, new, old, ss), Cs.Now{h, m, new, old, ss, xs}): ((_, x), _) = l; x
-def loop.has(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> H.Worker.has(t, Lo.S.cs(s), run, Nil{}, qs, ss, m): (_, (x, _)) = l; x
-def loop.talk(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Sa.Work.talk(t): (_, (_, ((x, _), _))) = l; x
-def loop.kept(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Lo.Kept(p, run, c, m): (_, (_, ((_, x), _))) = l; x
-def loop.roots(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Lo.Roots(Lo.S.b(s), c, r, m, new, old): (_, (_, (_, x))) = l; x
+def loop.fine(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Lo.Fine(s, r): ((x, _), _) = l; x
+def loop.inv(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Cs.Inv(Lo.Env(s, r, m, new, old, ss), Cs.Now{h, m, new, old, ss, xs}): ((_, x), _) = l; x
+def loop.has(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> H.Worker.has(t, Lo.S.cs(s), run, Nil{}, qs, ss, m): (_, (x, _)) = l; x
+def loop.talk(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Sa.Work.talk(t): (_, (_, ((x, _), _))) = l; x
+def loop.kept(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Lo.Kept(p, run, c, m): (_, (_, ((_, x), _))) = l; x
+def loop.roots(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Lo.Roots(Lo.S.b(s), c, r, m, new, old): (_, (_, (_, x))) = l; x
 
 def has.got(t: Pr.Talk, +cs: Cs.Cuts(), +run: List<&2, H.Call>, +qs: H.Nexts(), +ss: H.Seens(), +m: T.Mem(), h: H.Worker.has(t, cs, run, Nil{}, qs, ss, m)) -> H.Got.seen(Pr.Talk.got(t), cs, ss):
   match t h:
@@ -100,7 +100,7 @@ def cells.same(t: Pr.Talk) -> {Kn.Cells(t, Pr.Talk.got(t)) == t : Pr.Talk}:
     case Pr.Talk{_, _, _, _, _, _, _, _}: {==}
 
 # FACT: a field is read
-def loop.read(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs), +v: U32, +bs: Fs.Bytes()) ->
+def loop.read(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs), +v: U32, +bs: Fs.Bytes()) ->
   Lo.Loop(s, p, Lo.D{r, h, Ev.Read.mem(v, bs, m), new, old, ss, xs}, t, run, c, qs):
   +x = {Lo.Env(s, r, m, new, old, ss) : Cs.Env}
   +inv = loop.inv(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l)
@@ -116,7 +116,7 @@ def loop.read(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: C
 # e: the run at a command, with one step more than q. Then the row goes on at the place p, with left bytes, and u is what both sides know
 def Step(+s: Lo.Sta, +p: Lo.Par, +u: Pr.Talk, +at: Nat, +left: Nat, +q: Nat, +e: Nt.Res) -> Data:
   Gc.Alt(Hp.Ex(Nt.State, st => {e == Nt.Res.ret{Nt.Status.none(), st} : Nt.Res}),
-    Hp.Ex(Lo.Dyn, d => Hp.Ex(List<&2, H.Call>, run => Hp.Ex(Maybe<&2, Sm.Call>, c => Hp.Ex(H.Nexts(), qs => Gc.And(Lo.Loop(s, p, d, u, run, c, qs), Gc.And(Lo.D.room(d, left), {e == Lo.Run(s, q, at, d) : Nt.Res})))))))
+    Hp.Ex(Lo.Dyn, d => Hp.Ex(List<&2, H.Call>, run => Hp.Ex(Sa.Stop, c => Hp.Ex(H.Nexts(), qs => Gc.And(Lo.Loop(s, p, d, u, run, c, qs), Gc.And(Lo.D.room(d, left), {e == Lo.Run(s, q, at, d) : Nt.Res})))))))
 
 # the row is pre, the field of v and ys
 def At(+s: Lo.Sta, +pre: Fs.Bytes(), +v: U32, +ys: Fs.Bytes()) -> Data:
@@ -133,19 +133,19 @@ def rows.loop(+s: Lo.Sta, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +
   Bk.rows.of(Lo.Env(s, r, m, new, old, ss), m, new, old, ss, xs, Sl2.inv.mem(Lo.Env(s, r, m, new, old, ss), h, m, new, old, ss, xs, inv))
 
 # the code reads the next field, at the place that the expression e gives
-def field(+s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
+def field(+s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
   +pre: Fs.Bytes(), +v: U32, +ys: Fs.Bytes(), +at: At(s, pre, v, ys), +d: Nt.Ins, +e: Nt.Exp, +q: Nat, +f: Fuel(s, q), +ls: T.Mem(), +e0: {Nt.State.exp(Lo.D.state(s, Lo.D{r, h, m, new, old, ss, xs}), Rt.L(0n), ls) == Some{Nt.Wd.adr{Lo.S.e(s)}} : Maybe<&2, Nt.Wd>},
   +e1: {Nt.State.exp(Lo.D.state(s, Lo.D{r, h, m, new, old, ss, xs}), e, ls) == Some{Nt.Wd.num{By.len(pre)}} : Maybe<&2, Nt.Wd>}, +z: Nt.Res, k: Do.Does(d, q, Nt.Wds.snoc(ls, Fs.Wd.u32(v)), Lo.D.state(s, Lo.D{r, h, Ev.Read.mem(v, pre, m), new, old, ss, xs}), Lo.S.gs(s), z)) ->
   Do.Does(Cd.Field.get(Wk.Code.codec(Lo.S.b(s)), Rt.L(0n), e, d), q, ls, Lo.D.state(s, Lo.D{r, h, m, new, old, ss, xs}), Lo.S.gs(s), z):
   +x = {Lo.Env(s, r, m, new, old, ss) : Cs.Env}
   Hh.get.does(x, Lo.fine.env(s, r, m, new, old, ss, loop.fine(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l)), Hh.linked.field(x, Lo.linked.handle(s, r, m, new, old, ss, lk)), h, m, rows.loop(s, r, h, m, new, old, ss, xs, loop.inv(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l)), pre, v, ys, at, d, e, q, fuel.five(s, q, f), ls, e0, e1, z, k)
 
-def next.at(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs), +w: Nt.Wd, +ls: T.Mem(), +e: {Nt.Mem.get(m, 24n) == w : Nt.Wd}) ->
+def next.at(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs), +w: Nt.Wd, +ls: T.Mem(), +e: {Nt.Mem.get(m, 24n) == w : Nt.Wd}) ->
   {Nt.State.exp(Lo.D.state(s, Lo.D{r, h, m, new, old, ss, xs}), Cm.Exp.next(), ls) == Some{w} : Maybe<&2, Nt.Wd>}:
   Hh.next.does(Lo.Env(s, r, m, new, old, ss), Lo.fine.env(s, r, m, new, old, ss, loop.fine(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l)), h, m, w, ls, e)
 
 # FACT: a command starts with its tag
-def command.run(+s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
+def command.run(+s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
   +pre: Fs.Bytes(), +v: U32, +ys: Fs.Bytes(), +at: At(s, pre, v, ys), +q: Nat, +f: Fuel(s, q), +z: Nt.Res, k: Do.Does(Tags(Lo.S.b(s)), q, Ls4(s, pre, v), Lo.D.state(s, Lo.D{r, h, Ev.Read.mem(v, pre, m), new, old, ss, xs}), Lo.S.gs(s), z)) -> {Lo.Run(s, 1n+q, By.len(pre), Lo.D{r, h, m, new, old, ss, xs}) == z : Nt.Res}:
   +w = {Nt.Wd.num{By.len(Fs.Plus(pre, Fs.Field(v)))} : Nt.Wd}
   +ls = {[Nt.Wd.adr{Lo.S.e(s)}, Nt.Wd.num{By.len(pre)}] : T.Mem()}

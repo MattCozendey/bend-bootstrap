@@ -124,7 +124,7 @@ def Subs(+s: Lo.Sta, +pl: Q.Place, +k: U32, +w: Nt.Wd, +m: T.Mem(), +q: Nat) -> 
   Q.Place.run(pl, q, y => Wk.Code.submit(y), [Fs.Wd.u32(k), w], m)
 
 # what comes of the row, from what Fun.submit gives. w2: the word that it gets
-def submitted(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
+def submitted(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
   +n2: Nat, +left: Nat, +room: Gc.Le(Nat.add(left, h), Hp.Regs.lim(r)), +at: {Nt.Mem.get(m, 24n) == Nt.Wd.num{n2} : Nt.Wd}, +q: Nat, +e: Nt.Res, +u: Pr.Talk, +talk: Sa.Work.talk(u), +v: Nt.Res, +b1: Nt.Wd, +b2: Nt.Wd, +b3: Nt.Wd, +k: U32, +b5: Nt.Wd, +b6: Nt.Wd, +w: Nt.Wd,
   j: @+w3: Nt.Wd -> @+st: Nt.State -> @+z: Nt.Res -> @+ran: {v == Nt.Res.ret{w3, st} : Nt.Res} -> @d: Do.Does(Sure(s), q, Nt.Wds.snoc(Ls8(s, b1, b2, b3, k, b5, b6, w), w3), st, Lo.S.gs(s), z) -> {e == z : Nt.Res},
   d: W.Submitted(Hq.Pl(s, r, h, new, old), u, run, m, Lo.S.e(s), Hq.J(s), v)) -> Co.Step(s, p, u, n2, left, q, e):
@@ -146,7 +146,7 @@ def Given.is(+s: Lo.Sta, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +o
 def made.at(+cs: Cs.Cuts(), +ss: H.Seens(), +root: U32, +o: Pa.Offer, +v: Fl.Val, +e: {H.Seens.at(ss, Nu.Cell(root)) == Some{H.Seen{2n, v}} : Ts.X()}, h: H.Cell.seen(H.Seens.at(ss, Nu.Cell(root)), B.Item.call{o}, cs)) -> H.Offer.made(o, cs, v):
   L.snd({2n == 2n : Nat}, H.Offer.made(o, cs, v), (%e : H.Cell.seen(_, B.Item.call{o}, cs); h))
 
-def given(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs), +root: U32, +o: Pa.Offer, +hit: {Pr.Table.get(~B.Item, Pr.Talk.got(t), root) == Some{B.Item.call{o}} : Maybe<&2, B.Item>},
+def given(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs), +root: U32, +o: Pa.Offer, +hit: {Pr.Table.get(~B.Item, Pr.Talk.got(t), root) == Some{B.Item.call{o}} : Maybe<&2, B.Item>},
   +b1: Nt.Wd, +b2: Nt.Wd, +b3: Nt.Wd, +k: U32, +b5: Nt.Wd, +b6: Nt.Wd, +w: Nt.Wd, d: Hh.Rooted(Lo.Env(s, r, m, new, old, ss), root, m, new, old, ss, w)) -> Given.is(s, r, h, m, new, old, o, b1, b2, b3, k, b5, b6, w):
   match d:
     case Inl{+e}:
@@ -161,7 +161,7 @@ def given(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Sp
         (v, (Inr{made.at(Lo.S.cs(s), ss, root, o, v, hat, Ts.got.at(Pr.Talk.got(t), Lo.S.cs(s), ss, root, B.Item.call{o}, hit, Co.has.got(t, Lo.S.cs(s), run, qs, ss, m, Co.loop.has(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l))))}, (good, hold)))))
 
 # L.P{L.V{1n}, L.P{L.V{1n}, L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}}}CT: after the handle, whose word is w
-def called(+s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs), +root: U32, +o: Pa.Offer, +hit: {Pr.Table.get(~B.Item, Pr.Talk.got(t), root) == Some{B.Item.call{o}} : Maybe<&2, B.Item>},
+def called(+s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs), +root: U32, +o: Pa.Offer, +hit: {Pr.Table.get(~B.Item, Pr.Talk.got(t), root) == Some{B.Item.call{o}} : Maybe<&2, B.Item>},
   +n2: Nat, +left: Nat, +room: Gc.Le(Nat.add(left, h), Hp.Regs.lim(r)), +at: {Nt.Mem.get(m, 24n) == Nt.Wd.num{n2} : Nt.Wd}, +q: Nat, +f: Co.Fuel(s, q), +e: Nt.Res, +u: Pr.Talk, +cl: List<&2, Pr.Claim>, +talk: Sa.Work.talk(u), +b1: Nt.Wd, +b2: Nt.Wd, +b3: Nt.Wd, +k: U32, +b5: Nt.Wd, +b6: Nt.Wd, +w: Nt.Wd,
   +said: {Pr.Talk.submit(t, k, Some{Pr.Landed{Pr.Talk.got(t), Some{B.Item.call{o}}}}) == Some{Pr.Heard{u, cl}} : Maybe<&2, Pr.Heard>}, law_: W.Submits(),
   j: @+z: Nt.Res -> @d: Do.Does(Nt.Ins.call{Wk.Code.submit(Lo.S.b(s)), [Rt.L(4n), Co.Given()], Sure(s)}, q, Ls8(s, b1, b2, b3, k, b5, b6, w), R.St(m, Hp.Regs.at(r, h), Lo.S.g(s)), Lo.S.gs(s), z) -> {e == z : Nt.Res},
@@ -195,7 +195,7 @@ def cells.got(t: Pr.Talk, +got: Pr.Blocks()) -> {Pr.Talk.got(Kn.Cells(t, got)) =
     case Pr.Talk{_, _, _, _, _, _, _, _}: {==}
 
 # what comes of the row when v is the run of the handle. got: the cells after it
-def handled(+s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs), +got: Pr.Blocks(), +root: U32, +n2: Nat, +left: Nat, +v: Nt.Res, +q: Nat, +f: Co.Fuel(s, q), +e: Nt.Res, +u: Pr.Talk, +cl: List<&2, Pr.Claim>, +b1: Nt.Wd, +b2: Nt.Wd, +b3: Nt.Wd, +k: U32, +b5: Nt.Wd, +b6: Nt.Wd, law_: W.Submits(), i: Call.new(t, got, k, root, u, cl),
+def handled(+s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs), +got: Pr.Blocks(), +root: U32, +n2: Nat, +left: Nat, +v: Nt.Res, +q: Nat, +f: Co.Fuel(s, q), +e: Nt.Res, +u: Pr.Talk, +cl: List<&2, Pr.Claim>, +b1: Nt.Wd, +b2: Nt.Wd, +b3: Nt.Wd, +k: U32, +b5: Nt.Wd, +b6: Nt.Wd, law_: W.Submits(), i: Call.new(t, got, k, root, u, cl),
   j: @+w: Nt.Wd -> @+st: Nt.State -> @+z: Nt.Res -> @+ran: {v == Nt.Res.ret{w, st} : Nt.Res} -> @d: Do.Does(Nt.Ins.call{Wk.Code.submit(Lo.S.b(s)), [Rt.L(4n), Co.Given()], Sure(s)}, q, Ls8(s, b1, b2, b3, k, b5, b6, w), st, Lo.S.gs(s), z) -> {e == z : Nt.Res},
   d: Hh.Handled(Lo.Env(s, r, m, new, old, ss), got, root, n2, left, v)) -> Co.Step(s, p, u, n2, left, q, e):
   match i d:
@@ -226,7 +226,7 @@ def Tail(+k: U32, +root: U32, +hs: Sr.Slices(), +zs: Fs.Bytes()) -> Fs.Bytes():
   Rb.Name(k, Sr.Handle.row(Pr.Handle{root, hs}, zs))
 
 # L.P{L.V{1n}, L.P{L.V{1n}, L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}}}CT: a new call waits; or the step gives up
-def submit.step(+s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
+def submit.step(+s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
   +pre: Fs.Bytes(), +k: U32, +root: U32, +hs: Sr.Slices(), +zs: Fs.Bytes(), +at: Co.At(s, pre, 3, Tail(k, root, hs, zs)), +room: Gc.Le(Nat.add(By.len(Rb.Name(3, Tail(k, root, hs, zs))), h), Hp.Regs.lim(r)), +q: Nat, +f: Co.Fuel(s, q),
   +u: Pr.Talk, +cl: List<&2, Pr.Claim>, law_: W.Submits(), d: Reads(t, hs, NamesOf(s), k, root, u, cl)) ->
   Co.Step(s, p, u, By.len(Hh.Pres(hs, Pre4(pre, k, root, hs))), By.len(zs), q, Lo.Run(s, 1n+q, By.len(pre), Lo.D{r, h, m, new, old, ss, xs})):

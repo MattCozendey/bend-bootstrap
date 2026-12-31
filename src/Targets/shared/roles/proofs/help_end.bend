@@ -26,6 +26,7 @@ import ../codec.bend as Cd
 import ../slots.bend as Ss
 import ../commands.bend as Cm
 import ../main.bend as Ma
+import ../cut.bend as Cu
 import ../worker.bend as Wk
 import ./field_spec.bend as Fs
 import ./slots_table.bend as T
@@ -86,7 +87,7 @@ def Count.at(+b: Nat) -> Data:
   Gc.And(Gc.And(Gc.Le(31n, b), Gc.Le(1n+b, 40n)), Gc.And(Gc.And({Nat.is_eq(b, 32n) == False{} : Bool}, {Nat.is_eq(b, 33n) == False{} : Bool}), Gc.And(Gc.And({Nat.is_eq(b, 36n) == False{} : Bool}, {Nat.is_eq(b, 37n) == False{} : Bool}), Gc.And({Nat.is_eq(b, 38n) == False{} : Bool}, {Nat.is_eq(31n, b) == False{} : Bool}))))
 
 # FACT: such a word can change
-def put.loop(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs), +b: Nat, +w: Nt.Wd, d: Count.at(b)) -> Lo.Loop(s, p, Lo.D{r, h, Nt.Wds.set(m, b, w), new, old, ss, xs}, t, run, c, qs):
+def put.loop(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs), +b: Nat, +w: Nt.Wd, d: Count.at(b)) -> Lo.Loop(s, p, Lo.D{r, h, Nt.Wds.set(m, b, w), new, old, ss, xs}, t, run, c, qs):
   match d:
     case Tuple{Tuple{+lo, +hi}, Tuple{Tuple{+n2, +n3}, Tuple{Tuple{+n6, +n7}, Tuple{+n8, +n1}}}}:
       +n = {Nt.Wds.set(m, b, w) : T.Mem()}
@@ -116,18 +117,23 @@ def St2(+s: Lo.Sta, +r: Gc.Regs, +h: Nat, +m: T.Mem()) -> Nt.State:
 def Counts(+m: T.Mem()) -> Data:
   Gc.And({Nt.Mem.get(m, Wk.Done.at()) == Nt.Wd.num{0n} : Nt.Wd}, {Nt.Mem.get(m, Wk.Turns.at()) == Nt.Wd.num{0n} : Nt.Wd})
 
+# a stop with a cell goes on. e: the run of the function for it, with f steps
+def Resumed(+s: Lo.Sta, +c: Sa.Stop, +f: Nat, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +e: Nt.Res) -> Data:
+  Gc.And(Counts(m), Gc.And({Nt.Mem.get(m, Wk.Base.at()) == Nt.Wd.adr{h} : Nt.Wd}, Hp.Ex(Nt.Wd, w => Gc.And(Ah.Holds(Sa.Stop.tree(Lo.S.b(s), c), m, new, old, w),
+    {e == Gc.Fn.run(f, Nt.Fn.rt{Wk.Code.resume(Lo.S.b(s), Sa.Stop.words(c))}, [w], St2(s, r, h, m), Lo.S.gs(s)) : Nt.Res}))))
+
 # e is the run of the function that goes on, with f steps
-def Begins(+s: Lo.Sta, d: Lo.Dyn, c: Maybe<&2, Sm.Call>, +f: Nat, +e: Nt.Res) -> Data:
+def Begins(+s: Lo.Sta, d: Lo.Dyn, c: Sa.Stop, +f: Nat, +e: Nt.Res) -> Data:
   match d c:
-    case Lo.D{+r, +h, +m, _, _, _, _} None{}: Gc.And(Counts(m), {e == Gc.Fn.run(f, Nt.Fn.rt{Wk.Code.next(Lo.S.b(s))}, Nil{}, St2(s, r, h, m), Lo.S.gs(s)) : Nt.Res})
-    case Lo.D{+r, +h, +m, +new, +old, _, _} Some{+d1}:
-      Gc.And(Counts(m), Gc.And({Nt.Mem.get(m, Wk.Base.at()) == Nt.Wd.adr{h} : Nt.Wd}, Hp.Ex(Nt.Wd, w => Gc.And(Ah.Holds(Sa.Stop.tree(Lo.S.b(s), Some{d1}), m, new, old, w),
-        {e == Gc.Fn.run(f, Nt.Fn.rt{Wk.Code.resume(Lo.S.b(s), Gc.Tree.count(Sm.Call.trees(d1)))}, [w], St2(s, r, h, m), Lo.S.gs(s)) : Nt.Res}))))
+    case Lo.D{+r, +h, +m, _, _, _, _} Sa.Stop.none{}: Gc.And(Counts(m), {e == Gc.Fn.run(f, Nt.Fn.rt{Wk.Code.next(Lo.S.b(s))}, Nil{}, St2(s, r, h, m), Lo.S.gs(s)) : Nt.Res})
+    case Lo.D{+r, +h, +m, +new, +old, _, _} Sa.Stop.next{}: Resumed(s, Sa.Stop.next{}, f, r, h, m, new, old, e)
+    case Lo.D{+r, +h, +m, +new, +old, _, _} Sa.Stop.refused{}: Resumed(s, Sa.Stop.refused{}, f, r, h, m, new, old, e)
+    case Lo.D{+r, +h, +m, +new, +old, _, _} Sa.Stop.at{+d1}: Resumed(s, Sa.Stop.at{d1}, f, r, h, m, new, old, e)
 
 # WHAT A ROW COMES TO: the step gives up, or a function goes on with f steps
 def End(+s: Lo.Sta, +p: Lo.Par, +u: Pr.Talk, +f: Nat, +e: Nt.Res) -> Data:
   Gc.Alt(Hp.Ex(Nt.State, st => {e == Nt.Res.ret{Nt.Status.none(), st} : Nt.Res}),
-    Hp.Ex(Lo.Dyn, d => Hp.Ex(List<&2, H.Call>, run => Hp.Ex(Maybe<&2, Sm.Call>, c => Hp.Ex(H.Nexts(), qs => Gc.And(Lo.Loop(s, p, d, u, run, c, qs), Gc.And(Lo.D.room(d, 0n), Begins(s, d, c, f, e))))))))
+    Hp.Ex(Lo.Dyn, d => Hp.Ex(List<&2, H.Call>, run => Hp.Ex(Sa.Stop, c => Hp.Ex(H.Nexts(), qs => Gc.And(Lo.Loop(s, p, d, u, run, c, qs), Gc.And(Lo.D.room(d, 0n), Begins(s, d, c, f, e))))))))
 
 def next.exp(+m: T.Mem(), r: Gc.Regs, +h: Nat, +g: Hp.Eng, +ls: T.Mem()) -> {Nt.State.exp(R.St(m, Hp.Regs.at(r, h), g), Rt.Reg(Nt.Reg.next()), ls) == Some{Mk.Regs.next(r)} : Maybe<&2, Nt.Wd>}:
   match r:
@@ -157,7 +163,7 @@ def nil.no(+w: Nt.Wd, d: Hp.Ex(Nat, a => Hp.Ex(Bool, u => {w == Nt.Wd.ptr{Nt.Cel
   match d:
     case Tuple{+a, Tuple{+u, +e}}: (%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{Nt.Cell.frame{}, False{}, a, u}, e) : {Nt.Test.run(Nt.Test.nil{}, _, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}; {==})
 
-def forty(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Gc.Le(40n, Lo.S.end(s)):
+def forty(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Gc.Le(40n, Lo.S.end(s)):
   +f = {Co.loop.fine(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l) : Lo.Fine(s, r)}
   +x = {Lo.Env(s, r, m, new, old, ss) : Cs.Env}
   +fine = {Lo.fine.env(s, r, m, new, old, ss, f) : Cs.Env.fine(x)}
@@ -171,10 +177,10 @@ def M2(+m: T.Mem()) -> T.Mem():
 def M3(+m: T.Mem(), +h: Nat) -> T.Mem():
   Nt.Wds.set(M2(m), 39n, Nt.Wd.adr{h})
 
-def loop.two(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Lo.Loop(s, p, Lo.D{r, h, M2(m), new, old, ss, xs}, t, run, c, qs):
+def loop.two(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Lo.Loop(s, p, Lo.D{r, h, M2(m), new, old, ss, xs}, t, run, c, qs):
   put.loop(s, p, r, h, M1(m), new, old, ss, xs, t, run, c, qs, put.loop(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l, 34n, Nt.Wd.num{0n}, (({==}, {==}), (({==}, {==}), (({==}, {==}), ({==}, {==}))))), 35n, Nt.Wd.num{0n}, (({==}, {==}), (({==}, {==}), (({==}, {==}), ({==}, {==})))))
 
-def loop.three(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Lo.Loop(s, p, Lo.D{r, h, M3(m, h), new, old, ss, xs}, t, run, c, qs):
+def loop.three(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Lo.Loop(s, p, Lo.D{r, h, M3(m, h), new, old, ss, xs}, t, run, c, qs):
   put.loop(s, p, r, h, M2(m), new, old, ss, xs, t, run, c, qs, loop.two(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l), 39n, Nt.Wd.adr{h}, (({==}, {==}), (({==}, {==}), (({==}, {==}), ({==}, {==})))))
 
 # the code after the two counts, with w at the local 4
@@ -184,7 +190,7 @@ def Rest(+b: Nat) -> Nt.Ins:
 def stored(+s: Lo.Sta, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +b: Nat, +w: Nt.Wd, +ep: {Lo.S.end(s) == Nat.mul(Hp.Eng.pages(Lo.S.g(s)), Nt.Page.words()) : Nat}, +le: Gc.Le(1n+b, Lo.S.end(s)), +two: Gc.Le(2n, b)) -> {Nt.State.store(St2(s, r, h, m), b, w) == Some{St2(s, r, h, Nt.Wds.set(m, b, w))} : Maybe<&2, Nt.State>}:
   O.store(m, Hp.Regs.at(Hp.Regs.keep(r, Nt.Wd.nil{}), h), Lo.S.g(s), Lo.S.end(s), b, w, ep, le, two)
 
-def go.does(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs), +a1: Nt.Wd, +a2: Nt.Wd, +a3: Nt.Wd, +q: Nat, +z: Nt.Res, k: Do.Does(Rest(Lo.S.b(s)), q, [Nt.Wd.adr{Lo.S.e(s)}, a1, a2, a3, Mk.Regs.next(r)], St2(s, r, h, M2(m)), Lo.S.gs(s), z)) ->
+def go.does(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs), +a1: Nt.Wd, +a2: Nt.Wd, +a3: Nt.Wd, +q: Nat, +z: Nt.Res, k: Do.Does(Rest(Lo.S.b(s)), q, [Nt.Wd.adr{Lo.S.e(s)}, a1, a2, a3, Mk.Regs.next(r)], St2(s, r, h, M2(m)), Lo.S.gs(s), z)) ->
   Do.Does(Wk.Ins.go(Lo.S.b(s), 4n), q, [Nt.Wd.adr{Lo.S.e(s)}, a1, a2, a3], R.St(m, Hp.Regs.at(r, h), Lo.S.g(s)), Lo.S.gs(s), z):
   +x = {Lo.Env(s, r, m, new, old, ss) : Cs.Env}
   +g = Lo.S.g(s)
@@ -205,10 +211,12 @@ def zero.room(+r: Gc.Regs, +h: Nat, +left: Nat, +room: Gc.Le(Nat.add(left, h), H
   K.le.trans(h, Nat.add(left, h), Hp.Regs.lim(r), L.le.up(left, h), room)
 
 # the function that goes on with the call
-def Resumes(+s: Lo.Sta, c: Maybe<&2, Sm.Call>) -> Data:
+def Resumes(+s: Lo.Sta, c: Sa.Stop) -> Data:
   match c:
-    case None{}: Unit
-    case Some{d}:
+    case Sa.Stop.none{}: Unit
+    case Sa.Stop.next{}: {Nt.Fun.find(Lo.S.gs(s), Nt.Fn.rt{Wk.Code.resume(Lo.S.b(s), 0n)}) == Some{Wk.Fun.resume(Lo.S.b(s), 0n)} : Maybe<&2, Nt.Fun>}
+    case Sa.Stop.refused{}: {Nt.Fun.find(Lo.S.gs(s), Nt.Fn.rt{Wk.Code.resume(Lo.S.b(s), 2n)}) == Some{Wk.Fun.resume(Lo.S.b(s), 2n)} : Maybe<&2, Nt.Fun>}
+    case Sa.Stop.at{d}:
       +n = Gc.Tree.count(Sm.Call.trees(d))
       {Nt.Fun.find(Lo.S.gs(s), Nt.Fn.rt{Wk.Code.resume(Lo.S.b(s), n)}) == Some{Wk.Fun.resume(Lo.S.b(s), n)} : Maybe<&2, Nt.Fun>}
 
@@ -218,44 +226,51 @@ def goto.is(+b: Nat, +n: Nat, +q: Nat, +w: Nt.Wd, +st: Nt.State, +gs: List<&2, N
     {Nt.Res.goto(_, 1n, c => Nt.Ins.run(q, c, [w], st, gs)) == Nt.Res.code(Nt.Fun.code(_, 1n), c => Nt.Ins.run(q, c, [w], st, gs)) : Nt.Res}
   {==}
 
+# a stop with the cell of f0 and zs
+def ended.cell(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs), +a1: Nt.Wd, +a2: Nt.Wd, +a3: Nt.Wd, +q: Nat, +left: Nat, +room: Gc.Le(Nat.add(left, h), Hp.Regs.lim(r)), +e: Nt.Res, +f0: Nt.Fn, +zs: Gc.Tree, +et: {Sa.Stop.tree(Lo.S.b(s), c) == Sa.Stop.cell(Lo.S.b(s), f0, zs) : Gc.Tree}, +ew: {Sa.Stop.words(c) == Gc.Tree.count(zs) : Nat},
+  +fr: {Nt.Fun.find(Lo.S.gs(s), Nt.Fn.rt{Wk.Code.resume(Lo.S.b(s), Gc.Tree.count(zs))}) == Some{Wk.Fun.resume(Lo.S.b(s), Gc.Tree.count(zs))} : Maybe<&2, Nt.Fun>},
+  k: @+z: Nt.Res -> @d: Do.Does(Wk.Ins.go(Lo.S.b(s), 4n), q, [Nt.Wd.adr{Lo.S.e(s)}, a1, a2, a3], R.St(m, Hp.Regs.at(r, h), Lo.S.g(s)), Lo.S.gs(s), z) -> {e == z : Nt.Res}) -> Gc.And(Lo.Loop(s, p, D0(r, h, M3(m, h), new, old, ss, xs), t, run, c, qs), Gc.And(Gc.Le(Nat.add(0n, h), Hp.Regs.lim(r)), Resumed(s, c, q, r, h, M3(m, h), new, old, e))):
+  +b = Lo.S.b(s)
+  +g = Lo.S.g(s)
+  +w = Mk.Regs.next(r)
+  +n = Gc.Tree.count(zs)
+  +k0 = {Nt.Wd.hdr{2n+n, Nt.Fn.rt{Wk.Code.resume(b, n)}} : Nt.Wd}
+  +ks = {Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{0n, f0}}, zs} : Gc.Tree}
+  +m3 = {M3(m, h) : T.Mem()}
+  +l3 = {loop.three(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l) : Lo.Loop(s, p, Lo.D{r, h, m3, new, old, ss, xs}, t, run, c, qs)}
+  +holds = {Hq.roots.next(b, c, r, m3, new, old, Co.loop.roots(s, p, r, h, m3, new, old, ss, xs, t, run, c, qs, l3)) : Ah.Holds(Sa.Stop.tree(b, c), m3, new, old, w)}
+  +hc = {(%et : Ah.Holds(_, m3, new, old, w); holds) : Ah.Holds(Sa.Stop.cell(b, f0, zs), m3, new, old, w)}
+  +x = {Lo.Env(s, r, m3, new, old, ss) : Cs.Env}
+  +fine = {Lo.fine.env(s, r, m3, new, old, ss, Co.loop.fine(s, p, r, h, m3, new, old, ss, xs, t, run, c, qs, l3)) : Cs.Env.fine(x)}
+  +live = {Sl2.inv.live(x, h, m3, new, old, ss, xs, Co.loop.inv(s, p, r, h, m3, new, old, ss, xs, t, run, c, qs, l3)) : Cs.Live(x, h, new, old)}
+  +z = {Gc.Fn.run(q, Nt.Fn.rt{Wk.Code.resume(b, n)}, [w], St2(s, r, h, m3), Lo.S.gs(s)) : Nt.Res}
+  +num = {Nt.Wd.num{0n} : Nt.Wd}
+  +rn = {Hp.Regs.keep(r, Nt.Wd.nil{}) : Gc.Regs}
+  +ls = {[Nt.Wd.adr{Lo.S.e(s)}, a1, a2, a3, w] : T.Mem()}
+  +c4 = {Equal.trans(Nt.Wd, Nt.Mem.get(m3, 34n), Nt.Mem.get(M2(m), 34n), num, Me.get.other(M2(m), 39n, 34n, Nt.Wd.adr{h}, {==}), Equal.trans(Nt.Wd, Nt.Mem.get(M2(m), 34n), Nt.Mem.get(M1(m), 34n), num, Me.get.other(M1(m), 35n, 34n, num, {==}), Me.get.same(m, 34n, num))) : {Nt.Mem.get(m3, 34n) == num : Nt.Wd}}
+  +c5 = {Equal.trans(Nt.Wd, Nt.Mem.get(m3, 35n), Nt.Mem.get(M2(m), 35n), num, Me.get.other(M2(m), 39n, 35n, Nt.Wd.adr{h}, {==}), Me.get.same(M1(m), 35n, num)) : {Nt.Mem.get(m3, 35n) == num : Nt.Wd}}
+  +ptr = Ah.pointer(Nt.Cell.frame{}, False{}, Gc.Tree.con{Gc.Tree.leaf{k0}, ks}, m3, new, old, w, Sh.solid(Sm.Here{m3, r, g, new, old}, Nt.Cell.frame{}, {==}, False{}, Gc.Tree.con{Gc.Tree.leaf{k0}, ks}, w, hc))
+  (l3, (zero.room(r, h, left, room), ((c4, c5), (Me.get.same(M2(m), 39n, Nt.Wd.adr{h}), (w, (holds, (%Equal.sym(Nat, Sa.Stop.words(c), n, ew) : {e == Gc.Fn.run(q, Nt.Fn.rt{Wk.Code.resume(b, _)}, [w], St2(s, r, h, m3), Lo.S.gs(s)) : Nt.Res};
+    k(z, go.does(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l, a1, a2, a3, q, z, Inr{(nil.no(w, ptr),
+      (39n, (Nt.Wd.adr{h}, (St2(s, r, h, m3), ({==}, (Bk.hp.exp(M2(m), rn, h, g, ls), (stored(s, r, h, M2(m), 39n, Nt.Wd.adr{h}, Hh.ends.pages(x, fine), forty(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l), {==}),
+        ([w], (k0, ({==}, (hdr.load(Lo.S.y(s), Cs.fine.layout(x, fine), Lo.S.l(s), Lo.S.max(s), m3, Hp.Regs.at(r, h), g, new, old, live, k0, ks, w, hc), goto.is(b, n, q, w, St2(s, r, h, m3), Lo.S.gs(s), fr))))))))))))})))))))))
+
 # FACT: after all commands. e: the run at the code of Ins.go
-def ended(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs), +a1: Nt.Wd, +a2: Nt.Wd, +a3: Nt.Wd, +q: Nat, +left: Nat, +room: Gc.Le(Nat.add(left, h), Hp.Regs.lim(r)), +e: Nt.Res, +fr: Resumes(s, c),
+def ended(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs), +a1: Nt.Wd, +a2: Nt.Wd, +a3: Nt.Wd, +q: Nat, +left: Nat, +room: Gc.Le(Nat.add(left, h), Hp.Regs.lim(r)), +e: Nt.Res, +fr: Resumes(s, c),
   k: @+z: Nt.Res -> @d: Do.Does(Wk.Ins.go(Lo.S.b(s), 4n), q, [Nt.Wd.adr{Lo.S.e(s)}, a1, a2, a3], R.St(m, Hp.Regs.at(r, h), Lo.S.g(s)), Lo.S.gs(s), z) -> {e == z : Nt.Res}) -> End(s, p, t, q, e):
   match c l fr:
-    case None{} +l _:
+    case Sa.Stop.none{} +l _:
       +z = {Gc.Fn.run(q, Nt.Fn.rt{Wk.Code.next(Lo.S.b(s))}, Nil{}, St2(s, r, h, M2(m)), Lo.S.gs(s)) : Nt.Res}
       +w = Mk.Regs.next(r)
-      +ew = {Rw.leaf.is(Nt.Wd.nil{}, m, new, old, w, Hq.roots.next(Lo.S.b(s), None{}, r, m, new, old, Co.loop.roots(s, p, r, h, m, new, old, ss, xs, t, run, None{}, qs, l))) : {w == Nt.Wd.nil{} : Nt.Wd}}
-      Inr{(D0(r, h, M2(m), new, old, ss, xs), (run, (None{}, (qs, (loop.two(s, p, r, h, m, new, old, ss, xs, t, run, None{}, qs, l), (zero.room(r, h, left, room), ((Equal.trans(Nt.Wd, Nt.Mem.get(M2(m), 34n), Nt.Mem.get(M1(m), 34n), Nt.Wd.num{0n}, Me.get.other(M1(m), 35n, 34n, Nt.Wd.num{0n}, {==}), Me.get.same(m, 34n, Nt.Wd.num{0n})), Me.get.same(M1(m), 35n, Nt.Wd.num{0n})),
-        k(z, go.does(s, p, r, h, m, new, old, ss, xs, t, run, None{}, qs, l, a1, a2, a3, q, z, Inl{((%Equal.sym(Nt.Wd, w, Nt.Wd.nil{}, ew) : {Nt.Test.run(Nt.Test.nil{}, _, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}; {==}), (Nil{}, ({==}, {==})))})))))))))}
-    case Some{+d1} +l +fr:
-      +b = Lo.S.b(s)
-      +g = Lo.S.g(s)
-      +w = Mk.Regs.next(r)
-      +zs = Sm.Call.trees(d1)
-      +n = Gc.Tree.count(zs)
-      +k0 = {Nt.Wd.hdr{2n+n, Nt.Fn.rt{Wk.Code.resume(b, n)}} : Nt.Wd}
-      +ks = {Gc.Tree.con{Re.Tree.of(Sa.Fun.val(Sm.Call.fn(d1))), zs} : Gc.Tree}
-      +m3 = {M3(m, h) : T.Mem()}
-      +l3 = {loop.three(s, p, r, h, m, new, old, ss, xs, t, run, Some{d1}, qs, l) : Lo.Loop(s, p, Lo.D{r, h, m3, new, old, ss, xs}, t, run, Some{d1}, qs)}
-      +holds = {Hq.roots.next(b, Some{d1}, r, m3, new, old, Co.loop.roots(s, p, r, h, m3, new, old, ss, xs, t, run, Some{d1}, qs, l3)) : Ah.Holds(Sa.Stop.tree(b, Some{d1}), m3, new, old, w)}
-      +x = {Lo.Env(s, r, m3, new, old, ss) : Cs.Env}
-      +fine = {Lo.fine.env(s, r, m3, new, old, ss, Co.loop.fine(s, p, r, h, m3, new, old, ss, xs, t, run, Some{d1}, qs, l3)) : Cs.Env.fine(x)}
-      +live = {Sl2.inv.live(x, h, m3, new, old, ss, xs, Co.loop.inv(s, p, r, h, m3, new, old, ss, xs, t, run, Some{d1}, qs, l3)) : Cs.Live(x, h, new, old)}
-      +z = {Gc.Fn.run(q, Nt.Fn.rt{Wk.Code.resume(b, n)}, [w], St2(s, r, h, m3), Lo.S.gs(s)) : Nt.Res}
-      +num = {Nt.Wd.num{0n} : Nt.Wd}
-      +rn = {Hp.Regs.keep(r, Nt.Wd.nil{}) : Gc.Regs}
-      +ls = {[Nt.Wd.adr{Lo.S.e(s)}, a1, a2, a3, w] : T.Mem()}
-      +c4 = {Equal.trans(Nt.Wd, Nt.Mem.get(m3, 34n), Nt.Mem.get(M2(m), 34n), num, Me.get.other(M2(m), 39n, 34n, Nt.Wd.adr{h}, {==}), Equal.trans(Nt.Wd, Nt.Mem.get(M2(m), 34n), Nt.Mem.get(M1(m), 34n), num, Me.get.other(M1(m), 35n, 34n, num, {==}), Me.get.same(m, 34n, num))) : {Nt.Mem.get(m3, 34n) == num : Nt.Wd}}
-      +c5 = {Equal.trans(Nt.Wd, Nt.Mem.get(m3, 35n), Nt.Mem.get(M2(m), 35n), num, Me.get.other(M2(m), 39n, 35n, Nt.Wd.adr{h}, {==}), Me.get.same(M1(m), 35n, num)) : {Nt.Mem.get(m3, 35n) == num : Nt.Wd}}
-      +ptr = Ah.pointer(Nt.Cell.frame{}, False{}, Gc.Tree.con{Gc.Tree.leaf{k0}, ks}, m3, new, old, w, Sh.solid(Sm.Here{m3, r, g, new, old}, Nt.Cell.frame{}, {==}, False{}, Gc.Tree.con{Gc.Tree.leaf{k0}, ks}, w, holds))
-      Inr{(D0(r, h, m3, new, old, ss, xs), (run, (Some{d1}, (qs, (l3, (zero.room(r, h, left, room), ((c4, c5), (Me.get.same(M2(m), 39n, Nt.Wd.adr{h}), (w, (holds,
-        k(z, go.does(s, p, r, h, m, new, old, ss, xs, t, run, Some{d1}, qs, l, a1, a2, a3, q, z, Inr{(nil.no(w, ptr),
-          (39n, (Nt.Wd.adr{h}, (St2(s, r, h, m3), ({==}, (Bk.hp.exp(M2(m), rn, h, g, ls), (stored(s, r, h, M2(m), 39n, Nt.Wd.adr{h}, Hh.ends.pages(x, fine), forty(s, p, r, h, m, new, old, ss, xs, t, run, Some{d1}, qs, l), {==}),
-            ([w], (k0, ({==}, (hdr.load(Lo.S.y(s), Cs.fine.layout(x, fine), Lo.S.l(s), Lo.S.max(s), m3, Hp.Regs.at(r, h), g, new, old, live, k0, ks, w, holds), goto.is(b, n, q, w, St2(s, r, h, m3), Lo.S.gs(s), fr))))))))))))}))))))))))))}
+      +ew = {Rw.leaf.is(Nt.Wd.nil{}, m, new, old, w, Hq.roots.next(Lo.S.b(s), Sa.Stop.none{}, r, m, new, old, Co.loop.roots(s, p, r, h, m, new, old, ss, xs, t, run, Sa.Stop.none{}, qs, l))) : {w == Nt.Wd.nil{} : Nt.Wd}}
+      Inr{(D0(r, h, M2(m), new, old, ss, xs), (run, (Sa.Stop.none{}, (qs, (loop.two(s, p, r, h, m, new, old, ss, xs, t, run, Sa.Stop.none{}, qs, l), (zero.room(r, h, left, room), ((Equal.trans(Nt.Wd, Nt.Mem.get(M2(m), 34n), Nt.Mem.get(M1(m), 34n), Nt.Wd.num{0n}, Me.get.other(M1(m), 35n, 34n, Nt.Wd.num{0n}, {==}), Me.get.same(m, 34n, Nt.Wd.num{0n})), Me.get.same(M1(m), 35n, Nt.Wd.num{0n})),
+        k(z, go.does(s, p, r, h, m, new, old, ss, xs, t, run, Sa.Stop.none{}, qs, l, a1, a2, a3, q, z, Inl{((%Equal.sym(Nt.Wd, w, Nt.Wd.nil{}, ew) : {Nt.Test.run(Nt.Test.nil{}, _, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}; {==}), (Nil{}, ({==}, {==})))})))))))))}
+    case Sa.Stop.next{} +l +fr: Inr{(D0(r, h, M3(m, h), new, old, ss, xs), (run, (Sa.Stop.next{}, (qs, ended.cell(s, p, r, h, m, new, old, ss, xs, t, run, Sa.Stop.next{}, qs, l, a1, a2, a3, q, left, room, e, Nt.Fn.rt{Wk.Code.next(Lo.S.b(s))}, Gc.Tree.nil{}, {==}, {==}, fr, k)))))}
+    case Sa.Stop.refused{} +l +fr: Inr{(D0(r, h, M3(m, h), new, old, ss, xs), (run, (Sa.Stop.refused{}, (qs, ended.cell(s, p, r, h, m, new, old, ss, xs, t, run, Sa.Stop.refused{}, qs, l, a1, a2, a3, q, left, room, e, Cu.Hook.fn(), Sa.Refused.trees(), {==}, {==}, fr, k)))))}
+    case Sa.Stop.at{+d1} +l +fr: Inr{(D0(r, h, M3(m, h), new, old, ss, xs), (run, (Sa.Stop.at{d1}, (qs, ended.cell(s, p, r, h, m, new, old, ss, xs, t, run, Sa.Stop.at{d1}, qs, l, a1, a2, a3, q, left, room, e, Sm.Call.fn(d1), Sm.Call.trees(d1), {==}, {==}, fr, k)))))}
 
 # FACT: the tag 0 ends the row
-def end.step(+s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
+def end.step(+s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
   +pre: Fs.Bytes(), +zs: Fs.Bytes(), +at: Co.At(s, pre, 0, zs), +room: Gc.Le(Nat.add(By.len(Rb.Name(0, zs)), h), Hp.Regs.lim(r)), +q: Nat, +f: Co.Fuel(s, q), +fr: Resumes(s, c)) -> End(s, p, t, q, Lo.Run(s, 1n+q, By.len(pre), Lo.D{r, h, m, new, old, ss, xs})):
   ended(s, p, r, h, Ev.Read.mem(0, pre, m), new, old, ss, xs, t, run, c, qs, Co.loop.read(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l, 0, pre), Nt.Wd.num{By.len(pre)}, Fs.Wd.u32(0), Nt.Wd.num{By.len(Fs.Plus(pre, Fs.Field(0)))}, q, By.len(Rb.Name(0, zs)), room, Lo.Run(s, 1n+q, By.len(pre), Lo.D{r, h, m, new, old, ss, xs}), fr,
     +z => d => Co.command.run(s, lk, p, r, h, m, new, old, ss, xs, t, run, c, qs, l, pre, 0, zs, at, q, f, z, Inl{({==}, d)}))

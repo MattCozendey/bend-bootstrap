@@ -64,44 +64,25 @@ def Pl(+s: Lo.Sta, +r: Gc.Regs, +h: Nat, +new: Cs.Spots(), +old: Cs.Spots()) -> 
 def N() -> Nat:
   U32.to_nat(Ss.Slots.count())
 
-def top.in(+a: Nat, +c: Nat, +k: Nat, +j: Nat, +le: Gc.Le(32n, a), +e: {Nat.add(32n, j) == Nat.add(c, Nat.add(a, c)) : Nat}, +d: Nat, h: Gc.Le(Nat.add(Nat.add(c, Nat.add(a, c)), 0n), d)) -> Gc.Le(Nat.add(j, 32n), d):
-  %K.add.comm(32n, j) : Gc.Le(_, d)
-  %Equal.sym(Nat, Nat.add(32n, j), Nat.add(c, Nat.add(a, c)), e) : Gc.Le(_, d)
-  %K.add.zero(Nat.add(c, Nat.add(a, c))) : Gc.Le(_, d)
-  h
-
-# no cell is in the j words from 32 on
-def clear.of(ps: Cs.Spots(), +a: Nat, +c: Nat, +j: Nat, +le: Gc.Le(32n, a), +e: {Nat.add(32n, j) == Nat.add(c, Nat.add(a, c)) : Nat}, h: Hp.Spots.apart(ps, 0n, Nat.add(c, Nat.add(a, c)))) -> Hp.Spots.apart(ps, 32n, j):
-  match ps h:
-    case Nil{} _: Unit{}
-    case Con{Gc.Spot{+d, +k}, +rest} Tuple{Inl{+f}, g}: (Inl{top.in(a, c, k, j, le, e, d, f)}, clear.of(rest, a, c, j, le, e, g))
-    case Con{Gc.Spot{+d, +k}, +rest} Tuple{Inr{+f}, g}: (Inr{K.le.trans(Nat.add(k, d), 0n, 32n, f, {==})}, clear.of(rest, a, c, j, le, e, g))
-
-def clear(+a: Nat, +new: Cs.Spots(), +old: Cs.Spots(), +le: Gc.Le(32n, a), +h: Ts.Low(new, old, Nat.add(N(), Nat.add(a, N())))) -> Gc.And(Q.Clear(a, new), Q.Clear(a, old)):
-  +c = N()
-  +top = Nat.add(c, Nat.add(a, c))
-  +e = {K.le.sub(32n, top, K.le.trans(32n, a, top, le, Kd.past.low(a, c, top, K.le.refl(top)))) : {Nat.add(32n, Nat.sub(top, 32n)) == top : Nat}}
-  (clear.of(new, a, c, Nat.sub(top, 32n), le, e, L.fst(Hp.Spots.apart(new, 0n, top), Hp.Spots.apart(old, 0n, top), h)), clear.of(old, a, c, Nat.sub(top, 32n), le, e, L.snd(Hp.Spots.apart(new, 0n, top), Hp.Spots.apart(old, 0n, top), h)))
-
 def ok.table(+x: Cs.Env, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), ok: Cs.Mem.ok(x, m, new, old, ss, xs)) -> H.Table(ss, xs, m, new, old, Cs.E.a(x), Cs.E.c(x)): (_, (tb, _)) = ok; tb
 def ok.flats(+x: Cs.Env, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), ok: Cs.Mem.ok(x, m, new, old, ss, xs)) -> Ah.Flats(m, Cs.E.max(x)): (f, _) = ok; f
 
-def place.fine(+s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Q.Place.fine(Pl(s, r, h, new, old)):
+def place.fine(+s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Q.Place.fine(Pl(s, r, h, new, old)):
   +x = {Lo.Env(s, r, m, new, old, ss) : Cs.Env}
   +fine = {Lo.fine.env(s, r, m, new, old, ss, Co.loop.fine(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l)) : Cs.Env.fine(x)}
   +e = {Cs.fine.count(x, fine) : {Lo.S.c(s) == N() : Nat}}
   +a = Lo.S.a(s)
   +b = Lo.S.b(s)
-  (clear(a, new, old, Cs.fine.low(x, fine), (%e : Ts.Low(new, old, Nat.add(_, Nat.add(a, _))); Cs.live.low(x, fine, h, new, old, Sl2.inv.live(x, h, m, new, old, ss, xs, Co.loop.inv(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l))))),
+  ((Lo.fine.low(s, r, Co.loop.fine(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l)), (%e : Ts.Low(new, old, Nat.add(_, Nat.add(a, _))); Cs.live.low(x, fine, h, new, old, Sl2.inv.live(x, h, m, new, old, ss, xs, Co.loop.inv(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l))))),
     ((%e : R.Place(a, _, Lo.S.end(s), Lo.S.g(s)); Cs.fine.place(x, fine)),
       (%e : Gc.Funs.in(Con{Wk.Fun.next(b, Ss.Slots{a, _}), Con{Wk.Fun.submit(b, Ss.Slots{a, _}), Con{Wk.Fun.cancel(b, Ss.Slots{a, _}), Ss.Slots.funs(Wk.Code.slots(b), Ss.Slots{a, _})}}}, Lo.S.gs(s)); Lo.linked.queue(s, lk))))
 
-def knows.of(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Q.Knows(Pl(s, r, h, new, old), t, run, qs, m):
+def knows.of(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> Q.Knows(Pl(s, r, h, new, old), t, run, qs, m):
   +x = {Lo.Env(s, r, m, new, old, ss) : Cs.Env}
   +fine = {Lo.fine.env(s, r, m, new, old, ss, Co.loop.fine(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l)) : Cs.Env.fine(x)}
   (ss, (xs, ((%Cs.fine.count(x, fine) : H.Table(ss, xs, m, new, old, Lo.S.a(s), _); ok.table(x, m, new, old, ss, xs, Sl2.inv.mem(x, h, m, new, old, ss, xs, Co.loop.inv(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l)))), Co.loop.has(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l))))
 
-def past.of(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> W.Place.past(Pl(s, r, h, new, old), Lo.S.e(s)):
+def past.of(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs)) -> W.Place.past(Pl(s, r, h, new, old), Lo.S.e(s)):
   +x = {Lo.Env(s, r, m, new, old, ss) : Cs.Env}
   +f = {Co.loop.fine(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l) : Lo.Fine(s, r)}
   +fine = {Lo.fine.env(s, r, m, new, old, ss, f) : Cs.Env.fine(x)}
@@ -111,7 +92,7 @@ def steps.lin(+n: Nat, +k: Nat, +j: Nat, +q: Nat, +e: {j == Nat.mul(2n, k) : Nat
   L.lin([n, k, q], L.P{L.C{16n}, L.P{L.V{1n}, L.P{L.V{1n}, L.P{L.V{1n}, L.P{L.V{1n}, L.P{L.V{1n}, L.P{L.V{1n}, L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}}}}}}}}, L.V{2n},
     [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{0n}}}}}, L.P{L.C{60n}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}, L.C{0n}}}}}}}, L.V{2n}}], ((%e : Gc.Le(Nat.add(Nat.mul(4n, n), Nat.add(60n, Nat.mul(4n, _))), q); f), Unit{}), {==})
 
-def steps.of(+s: Lo.Sta, +ec: {Lo.S.c(s) == N() : Nat}, +q: Nat, +f: Co.Fuel(s, q)) -> Gc.Le(Ql.Steps(), q):
+def steps.of(+s: Lo.Sta, +ec: {Lo.S.c(s) == N() : Nat}, +q: Nat, +f: Co.Fuel(s, q)) -> Gc.Le(Q.Steps(), q):
   steps.lin(By.len(Lo.S.all(s)), Nu.Room(), Lo.S.c(s), q, Equal.trans(Nat, Lo.S.c(s), N(), Nat.mul(2n, Nu.Room()), ec, Nu.count.is()), f)
 
 # After them
@@ -137,7 +118,7 @@ def next.keep(r: Gc.Regs, +w: Nt.Wd) -> {Mk.Regs.next(Hp.Regs.keep(r, w)) == w :
   match r:
     case Gc.Regs{_, _, _, _, _, _, _, _}: {==}
 
-def Again(+s: Lo.Sta, +p: Lo.Par, +r2: Gc.Regs, +h: Nat, +n: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +u: Pr.Talk, +run2: List<&2, H.Call>, +c2: Maybe<&2, Sm.Call>, +qs2: H.Nexts()) -> Data:
+def Again(+s: Lo.Sta, +p: Lo.Par, +r2: Gc.Regs, +h: Nat, +n: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +u: Pr.Talk, +run2: List<&2, H.Call>, +c2: Sa.Stop, +qs2: H.Nexts()) -> Data:
   Hp.Ex(H.Seens(), ss2 => Hp.Ex(T.Slots(), xs2 => Lo.Loop(s, p, Lo.D{r2, h, n, new, old, ss2, xs2}, u, run2, c2, qs2)))
 
 def stays.low(+m: T.Mem(), +n: T.Mem(), +e: Nat, +j: Nat, +i: Nat, +lt: Gc.Le(1n+i, 31n), h: W.Stays(m, n, e, j)) -> {Nt.Mem.get(n, i) == Nt.Mem.get(m, i) : Nt.Wd}:
@@ -149,13 +130,13 @@ def stays.row(+m: T.Mem(), +n: T.Mem(), +e: Nat, +j: Nat, h: W.Stays(m, n, e, j)
 def J(+s: Lo.Sta) -> Nat:
   Nt.Byte.words(By.len(Lo.S.all(s)))
 
-def roots.of(+b: Nat, +c: Maybe<&2, Sm.Call>, +c2: Maybe<&2, Sm.Call>, +r: Gc.Regs, +r2: Gc.Regs, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +n: T.Mem(), +k: Ah.Keeps(m, new, old, n, new, old), next: Ah.Holds(Sa.Stop.tree(b, c2), m, new, old, Mk.Regs.next(r2)), h: Lo.Roots(b, c, r, m, new, old)) -> Lo.Roots(b, c2, r2, n, new, old):
+def roots.of(+b: Nat, +c: Sa.Stop, +c2: Sa.Stop, +r: Gc.Regs, +r2: Gc.Regs, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +n: T.Mem(), +k: Ah.Keeps(m, new, old, n, new, old), next: Ah.Holds(Sa.Stop.tree(b, c2), m, new, old, Mk.Regs.next(r2)), h: Lo.Roots(b, c, r, m, new, old)) -> Lo.Roots(b, c2, r2, n, new, old):
   (x, _) = h
   Lo.roots.keep(b, c2, r2, m, new, old, n, new, old, k, (x, next))
 
 # FACT: Loop holds again
-def again.at(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
-  +r2: Gc.Regs, +fine2: Lo.Fine(s, r2), +up2: Gc.Le(Gc.Regs.hp(r2), h), +live2: Hp.Live(Lo.S.y(s), Lo.S.l(s), Lo.S.max(s), Hp.Regs.at(r2, h), Lo.S.g(s), new, old), +n: T.Mem(), +u: Pr.Talk, +talk: Sa.Work.talk(u), +run2: List<&2, H.Call>, +c2: Maybe<&2, Sm.Call>, +qs2: H.Nexts(),
+def again.at(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
+  +r2: Gc.Regs, +fine2: Lo.Fine(s, r2), +up2: Gc.Le(Gc.Regs.hp(r2), h), +live2: Hp.Live(Lo.S.y(s), Lo.S.l(s), Lo.S.max(s), Hp.Regs.at(r2, h), Lo.S.g(s), new, old), +n: T.Mem(), +u: Pr.Talk, +talk: Sa.Work.talk(u), +run2: List<&2, H.Call>, +c2: Sa.Stop, +qs2: H.Nexts(),
   +kept: Lo.Kept(p, run2, c2, m), +next: Ah.Holds(Sa.Stop.tree(Lo.S.b(s), c2), m, new, old, Mk.Regs.next(r2)), +ss2: H.Seens(), +xs2: T.Slots(), +tb: H.Table(ss2, xs2, n, new, old, Lo.S.a(s), N()), +has: H.Worker.has(u, Lo.S.cs(s), run2, Nil{}, qs2, ss2, n), +k: Ah.Keeps(m, new, old, n, new, old), +st: W.Stays(m, n, Lo.S.e(s), J(s))) -> Lo.Loop(s, p, Lo.D{r2, h, n, new, old, ss2, xs2}, u, run2, c2, qs2):
   +b = Lo.S.b(s)
   +x = {Lo.Env(s, r, m, new, old, ss) : Cs.Env}
@@ -167,8 +148,8 @@ def again.at(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs
         (Ah.keeps.refl(n, new, old), Hd.lows.refl(Lo.S.a(s), n)))))))),
     (has, ((talk, Lo.kept.keep(p, run2, c2, m, n, stays.made(m, n, Lo.S.e(s), J(s), st), kept)), roots.of(b, c, c2, r, r2, m, new, old, n, k, next, Co.loop.roots(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l)))))
 
-def again(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
-  +r2: Gc.Regs, +fine2: Lo.Fine(s, r2), +up2: Gc.Le(Gc.Regs.hp(r2), h), +live2: Hp.Live(Lo.S.y(s), Lo.S.l(s), Lo.S.max(s), Hp.Regs.at(r2, h), Lo.S.g(s), new, old), +n: T.Mem(), +u: Pr.Talk, +talk: Sa.Work.talk(u), +run2: List<&2, H.Call>, +c2: Maybe<&2, Sm.Call>, +qs2: H.Nexts(),
+def again(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
+  +r2: Gc.Regs, +fine2: Lo.Fine(s, r2), +up2: Gc.Le(Gc.Regs.hp(r2), h), +live2: Hp.Live(Lo.S.y(s), Lo.S.l(s), Lo.S.max(s), Hp.Regs.at(r2, h), Lo.S.g(s), new, old), +n: T.Mem(), +u: Pr.Talk, +talk: Sa.Work.talk(u), +run2: List<&2, H.Call>, +c2: Sa.Stop, +qs2: H.Nexts(),
   +kept: Lo.Kept(p, run2, c2, m), +next: Ah.Holds(Sa.Stop.tree(Lo.S.b(s), c2), m, new, old, Mk.Regs.next(r2)), knows: Q.Knows(Pl(s, r, h, new, old), u, run2, qs2, n), +k: Ah.Keeps(m, new, old, n, new, old), +st: W.Stays(m, n, Lo.S.e(s), J(s))) -> Again(s, p, r2, h, n, new, old, u, run2, c2, qs2):
   match knows:
     case Tuple{+ss2, Tuple{+xs2, Tuple{+tb, +has}}}: (ss2, (xs2, again.at(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l, r2, fine2, up2, live2, n, u, talk, run2, c2, qs2, kept, next, ss2, xs2, tb, has, k, st)))
@@ -183,7 +164,7 @@ def two.args(+m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +ls: T.Mem(), +a: Nt.Wd, +b: 
   {==}
 
 # FACT: the code goes on with the next command, at the place that the word 24 has
-def next.run(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
+def next.run(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
   +n: Nat, +e: {Nt.Mem.get(m, 24n) == Nt.Wd.num{n} : Nt.Wd}, +q: Nat, +ls: T.Mem(), +e0: {Nt.State.exp(Lo.D.state(s, Lo.D{r, h, m, new, old, ss, xs}), Rt.L(0n), ls) == Some{Nt.Wd.adr{Lo.S.e(s)}} : Maybe<&2, Nt.Wd>}) ->
   Do.Does(Co.Next(Lo.S.b(s)), q, ls, Lo.D.state(s, Lo.D{r, h, m, new, old, ss, xs}), Lo.S.gs(s), Lo.Run(s, q, n, Lo.D{r, h, m, new, old, ss, xs})):
   +a = {Nt.Wd.adr{Lo.S.e(s)} : Nt.Wd}
@@ -191,7 +172,7 @@ def next.run(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs
   ([a, b], (two.args(m, Hp.Regs.at(r, h), Lo.S.g(s), ls, a, b, e0, Co.next.at(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l, b, ls, e)), {==}))
 
 # what comes of a command, from what comes of the code after its fields
-def done(+s: Lo.Sta, +p: Lo.Par, +u: Pr.Talk, +left: Nat, +q: Nat, +n: Nat, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +e: Nt.Res, +room: Gc.Le(Nat.add(left, h), Hp.Regs.lim(r)), +at: {Nt.Mem.get(m, 24n) == Nt.Wd.num{n} : Nt.Wd},
+def done(+s: Lo.Sta, +p: Lo.Par, +u: Pr.Talk, +left: Nat, +q: Nat, +n: Nat, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +e: Nt.Res, +room: Gc.Le(Nat.add(left, h), Hp.Regs.lim(r)), +at: {Nt.Mem.get(m, 24n) == Nt.Wd.num{n} : Nt.Wd},
   l: Again(s, p, r, h, m, new, old, u, run, c, qs), k: @+z: Nt.Res -> @j: (@+ls: T.Mem() -> Do.Does(Co.Next(Lo.S.b(s)), q, Con{Nt.Wd.adr{Lo.S.e(s)}, ls}, R.St(m, Hp.Regs.at(r, h), Lo.S.g(s)), Lo.S.gs(s), z)) -> {e == z : Nt.Res}) ->
   Co.Step(s, p, u, n, left, q, e):
   match l:
@@ -201,8 +182,8 @@ def done(+s: Lo.Sta, +p: Lo.Par, +u: Pr.Talk, +left: Nat, +q: Nat, +n: Nat, +r: 
 def Pre2(+pre: Fs.Bytes(), +v: U32, +k: U32) -> Fs.Bytes():
   Fs.Plus(Fs.Plus(pre, Fs.Field(v)), Fs.Field(k))
 
-def stop.none(+b: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +r: Gc.Regs) -> Ah.Holds(Sa.Stop.tree(b, None{}), m, new, old, Mk.Regs.next(Hp.Regs.keep(r, Nt.Wd.nil{}))):
-  %Equal.sym(Nt.Wd, Mk.Regs.next(Hp.Regs.keep(r, Nt.Wd.nil{})), Nt.Wd.nil{}, next.keep(r, Nt.Wd.nil{})) : Ah.Holds(Sa.Stop.tree(b, None{}), m, new, old, _)
+def stop.none(+b: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +r: Gc.Regs) -> Ah.Holds(Sa.Stop.tree(b, Sa.Stop.none{}), m, new, old, Mk.Regs.next(Hp.Regs.keep(r, Nt.Wd.nil{}))):
+  %Equal.sym(Nt.Wd, Mk.Regs.next(Hp.Regs.keep(r, Nt.Wd.nil{})), Nt.Wd.nil{}, next.keep(r, Nt.Wd.nil{})) : Ah.Holds(Sa.Stop.tree(b, Sa.Stop.none{}), m, new, old, _)
   Inl{({==}, {==})}
 
 def live.keep(+s: Lo.Sta, +r: Gc.Regs, +h: Nat, +new: Cs.Spots(), +old: Cs.Spots(), +live: Hp.Live(Lo.S.y(s), Lo.S.l(s), Lo.S.max(s), Hp.Regs.at(r, h), Lo.S.g(s), new, old)) -> Hp.Live(Lo.S.y(s), Lo.S.l(s), Lo.S.max(s), Hp.Regs.at(Hp.Regs.keep(r, Nt.Wd.nil{}), h), Lo.S.g(s), new, old):
@@ -213,14 +194,14 @@ def set.keep(+n: T.Mem(), +r: Gc.Regs, +h: Nat, +g: Hp.Eng) -> {Nt.State.set(R.S
   %at.keep(r, h, Nt.Wd.nil{}) : {Nt.State.set(R.St(n, Hp.Regs.at(r, h), g), Nt.Reg.next(), Nt.Wd.nil{}) == R.St(n, _, g) : Nt.State}
   Hp.set.next(n, Hp.Regs.at(r, h), g, Nt.Wd.nil{})
 
-def kept.none(p: Lo.Par, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +m: T.Mem(), h: Lo.Kept(p, run, c, m)) -> Lo.Kept(p, Nil{}, None{}, m):
+def kept.none(p: Lo.Par, +run: List<&2, H.Call>, +c: Sa.Stop, +m: T.Mem(), h: Lo.Kept(p, run, c, m)) -> Lo.Kept(p, Nil{}, Sa.Stop.none{}, m):
   match p h:
     case Lo.P{+z, +run0, +c0} Tuple{e, _}: (e, Inr{({==}, {==})})
 
-def roots.next(+b: Nat, +c: Maybe<&2, Sm.Call>, +r: Gc.Regs, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), h: Lo.Roots(b, c, r, m, new, old)) -> Ah.Holds(Sa.Stop.tree(b, c), m, new, old, Mk.Regs.next(r)): (_, x) = h; x
+def roots.next(+b: Nat, +c: Sa.Stop, +r: Gc.Regs, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), h: Lo.Roots(b, c, r, m, new, old)) -> Ah.Holds(Sa.Stop.tree(b, c), m, new, old, Mk.Regs.next(r)): (_, x) = h; x
 
 # what comes of the row when v is the run of Fun.cancel
-def canceled(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
+def canceled(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
   +n2: Nat, +left: Nat, +room: Gc.Le(Nat.add(left, h), Hp.Regs.lim(r)), +at: {Nt.Mem.get(m, 24n) == Nt.Wd.num{n2} : Nt.Wd}, +q: Nat, +e: Nt.Res, +u: Pr.Talk, +talk: Sa.Work.talk(u), +v: Nt.Res,
   k: @+w: Nt.Wd -> @+st: Nt.State -> @+z: Nt.Res -> @+ran: {v == Nt.Res.ret{w, st} : Nt.Res} -> @j: (@+ls: T.Mem() -> Do.Does(Co.Next(Lo.S.b(s)), q, Con{Nt.Wd.adr{Lo.S.e(s)}, ls}, st, Lo.S.gs(s), z)) -> {e == z : Nt.Res},
   d: W.Canceled(Pl(s, r, h, new, old), u, run, m, Lo.S.e(s), J(s), v)) -> Co.Step(s, p, u, n2, left, q, e):
@@ -236,9 +217,9 @@ def canceled(+s: Lo.Sta, +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs
       +up = {Sl2.inv.up(Lo.Env(s, r, m, new, old, ss), h, m, new, old, ss, xs, Co.loop.inv(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l)) : Gc.Le(Gc.Regs.hp(r), h)}
       +r2 = {Hp.Regs.keep(r, Nt.Wd.nil{}) : Gc.Regs}
       +s0 = {Nt.State.set(R.St(n, Hp.Regs.at(r, h), Lo.S.g(s)), Nt.Reg.next(), Nt.Wd.nil{}) : Nt.State}
-      done(s, p, u, left, q, n2, r2, h, n, new, old, Nil{}, None{}, qs2, e, (%Equal.sym(Nat, Hp.Regs.lim(r2), Hp.Regs.lim(r), lim.keep(r, Nt.Wd.nil{})) : Gc.Le(Nat.add(left, h), _); room),
+      done(s, p, u, left, q, n2, r2, h, n, new, old, Nil{}, Sa.Stop.none{}, qs2, e, (%Equal.sym(Nat, Hp.Regs.lim(r2), Hp.Regs.lim(r), lim.keep(r, Nt.Wd.nil{})) : Gc.Le(Nat.add(left, h), _); room),
         Equal.trans(Nt.Wd, Nt.Mem.get(n, 24n), Nt.Mem.get(m, 24n), Nt.Wd.num{n2}, stays.low(m, n, Lo.S.e(s), J(s), 24n, {==}, st), at),
-        again(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l, r2, fine.keep(s, r, Nt.Wd.nil{}, Co.loop.fine(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l)), (%Equal.sym(Nat, Gc.Regs.hp(r2), Gc.Regs.hp(r), hp.keep(r, Nt.Wd.nil{})) : Gc.Le(_, h); up), live.keep(s, r, h, new, old, live), n, u, talk, Nil{}, None{}, qs2,
+        again(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l, r2, fine.keep(s, r, Nt.Wd.nil{}, Co.loop.fine(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l)), (%Equal.sym(Nat, Gc.Regs.hp(r2), Gc.Regs.hp(r), hp.keep(r, Nt.Wd.nil{})) : Gc.Le(_, h); up), live.keep(s, r, h, new, old, live), n, u, talk, Nil{}, Sa.Stop.none{}, qs2,
           kept.none(p, run, c, m, Co.loop.kept(s, p, r, h, m, new, old, ss, xs, t, run, c, qs, l)), stop.none(Lo.S.b(s), m, new, old, r), knows, keeps, st),
         +z => j => k(Nt.Wd.num{0n}, R.St(n, Hp.Regs.at(r2, h), Lo.S.g(s)), z, Equal.trans(Nt.Res, v, Nt.Res.ret{Nt.Wd.num{0n}, s0}, Nt.Res.ret{Nt.Wd.num{0n}, R.St(n, Hp.Regs.at(r2, h), Lo.S.g(s))}, ran,
           Equal.cong(Nt.State, Nt.Res, y => Nt.Res.ret{Nt.Wd.num{0n}, y}, s0, R.St(n, Hp.Regs.at(r2, h), Lo.S.g(s)), set.keep(n, r, h, Lo.S.g(s)))), j))
@@ -261,7 +242,7 @@ def talk.cancel(t: Pr.Talk, +k: U32, +u: Pr.Talk, +cl: List<&2, Pr.Claim>, h: Sa
     case Pr.Talk{+got, +sent, +lent, +wait, +open, +work, +rest, +asked} +h e: talk.pick(Maybe.is_some(&2, Pa.Offer, Pr.Table.get(~Pa.Offer, work, k)), Pr.Talk{got, sent, lent, wait, Pr.Opens.without(open, k), Pr.Table.del(~Pa.Offer, work, k), rest, asked}, u, cl, Nil{}, h, e)
 
 # FACT: nobody needs the call k any more
-def cancel.step(+s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
+def cancel.step(+s: Lo.Sta, +lk: Lo.Linked(s), +p: Lo.Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +l: Lo.Loop(s, p, Lo.D{r, h, m, new, old, ss, xs}, t, run, c, qs),
   +pre: Fs.Bytes(), +k: U32, +zs: Fs.Bytes(), +at: Co.At(s, pre, 4, Rb.Name(k, zs)), +room: Gc.Le(Nat.add(By.len(Rb.Name(4, Rb.Name(k, zs))), h), Hp.Regs.lim(r)), +q: Nat, +f: Co.Fuel(s, q),
   +u: Pr.Talk, +cl: List<&2, Pr.Claim>, +said: {Pr.Talk.cancel(t, k) == Some{Pr.Heard{u, cl}} : Maybe<&2, Pr.Heard>}, law_: W.Cancels()) -> Co.Step(s, p, u, By.len(Pre2(pre, 4, k)), By.len(zs), q, Lo.Run(s, 1n+q, By.len(pre), Lo.D{r, h, m, new, old, ss, xs})):
   +pre1 = Fs.Plus(pre, Fs.Field(4))

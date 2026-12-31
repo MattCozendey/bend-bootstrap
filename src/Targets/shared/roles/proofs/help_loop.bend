@@ -140,17 +140,17 @@ def linked.handle(+s: Sta, +r: Gc.Regs, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.
 
 # since the step started. z: the word Made.at. run, c: the call that ran, and where it stopped
 type Par is Data:
-  P{z: Nt.Wd, run: List<&2, H.Call>, c: Maybe<&2, Sm.Call>}
+  P{z: Nt.Wd, run: List<&2, H.Call>, c: Sa.Stop}
 
 # the cells that a helper has besides those of its slots: the bottom frame, and the call that did not come to its end
-def Roots(+b: Nat, +c: Maybe<&2, Sm.Call>, +r: Gc.Regs, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots()) -> Data:
+def Roots(+b: Nat, +c: Sa.Stop, +r: Gc.Regs, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots()) -> Data:
   Gc.And(Ah.Holds(Re.Frames.tree(Nil{}), m, new, old, Tn.Turn.frame()), Ah.Holds(Sa.Stop.tree(b, c), m, new, old, Mk.Regs.next(r)))
 
-def Kept(p: Par, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +m: T.Mem()) -> Data:
+def Kept(p: Par, +run: List<&2, H.Call>, +c: Sa.Stop, +m: T.Mem()) -> Data:
   match p:
     case P{+z, +run0, +c0}: Gc.And({Nt.Mem.get(m, Wk.Made.at()) == z : Nt.Wd}, W.Run.stays(run0, c0, run, c))
 
-def Loop(+s: Sta, +p: Par, d: Dyn, +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts()) -> Data:
+def Loop(+s: Sta, +p: Par, d: Dyn, +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts()) -> Data:
   match d:
     case D{+r, +h, +m, +new, +old, +ss, +xs}:
       Gc.And(Gc.And(Fine(s, r), Cs.Inv(Env(s, r, m, new, old, ss), Cs.Now{h, m, new, old, ss, xs})), Gc.And(H.Worker.has(t, S.cs(s), run, Nil{}, qs, ss, m), Gc.And(Gc.And(Sa.Work.talk(t), Kept(p, run, c, m)), Roots(S.b(s), c, r, m, new, old))))
@@ -181,11 +181,11 @@ def inv.self(+s: Sta, +r: Gc.Regs, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots
 def ok.keeps(+x: Cs.Env, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), ok: Cs.Mem.ok(x, m, new, old, ss, xs)) -> Ah.Keeps(Cs.E.m0(x), Cs.E.new0(x), Cs.E.old0(x), m, new, old): (_, (_, (_, (k, _)))) = ok; k
 def ok.lows(+x: Cs.Env, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), ok: Cs.Mem.ok(x, m, new, old, ss, xs)) -> Hd.Lows(Cs.E.a(x), Cs.E.m0(x), m): (_, (_, (_, (_, k)))) = ok; k
 
-def roots.keep(+b: Nat, +c: Maybe<&2, Sm.Call>, +r: Gc.Regs, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +n: T.Mem(), +new2: Cs.Spots(), +old2: Cs.Spots(), +k: Ah.Keeps(m, new, old, n, new2, old2), h: Roots(b, c, r, m, new, old)) -> Roots(b, c, r, n, new2, old2):
+def roots.keep(+b: Nat, +c: Sa.Stop, +r: Gc.Regs, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +n: T.Mem(), +new2: Cs.Spots(), +old2: Cs.Spots(), +k: Ah.Keeps(m, new, old, n, new2, old2), h: Roots(b, c, r, m, new, old)) -> Roots(b, c, r, n, new2, old2):
   (x, y) = h
   (Ah.keep(Re.Frames.tree(Nil{}), m, new, old, n, new2, old2, k, Tn.Turn.frame(), x), Ah.keep(Sa.Stop.tree(b, c), m, new, old, n, new2, old2, k, Mk.Regs.next(r), y))
 
-def kept.keep(p: Par, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +m: T.Mem(), +n: T.Mem(), +e: {Nt.Mem.get(n, Wk.Made.at()) == Nt.Mem.get(m, Wk.Made.at()) : Nt.Wd}, h: Kept(p, run, c, m)) -> Kept(p, run, c, n):
+def kept.keep(p: Par, +run: List<&2, H.Call>, +c: Sa.Stop, +m: T.Mem(), +n: T.Mem(), +e: {Nt.Mem.get(n, Wk.Made.at()) == Nt.Mem.get(m, Wk.Made.at()) : Nt.Wd}, h: Kept(p, run, c, m)) -> Kept(p, run, c, n):
   match p h:
     case P{+z, +run0, +c0} Tuple{f, k}: (Equal.trans(Nt.Wd, Nt.Mem.get(n, Wk.Made.at()), Nt.Mem.get(m, Wk.Made.at()), z, e, f), k)
 
@@ -203,7 +203,7 @@ def few.two(+x: Cs.Env, +fine: Cs.Env.fine(x), +m: T.Mem(), +new: Cs.Spots(), +o
   K.le.trans(T.Len(xs), Cs.E.c(x), Nat.mul(2n, Nu.Room()), L.fst(Gc.Le(T.Len(xs), Cs.E.c(x)), {T.Len(xs) == Ts.Len(ss) : Nat}, both), L.le.eq(Cs.E.c(x), Nat.mul(2n, Nu.Room()), Equal.trans(Nat, Cs.E.c(x), U32.to_nat(Ss.Slots.count()), Nat.mul(2n, Nu.Room()), Cs.fine.count(x, fine), Nu.count.is())))
 
 # FACT: after changes of cells the loop goes on, with the cells got
-def settle(+s: Sta, +p: Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +loop: Loop(s, p, D{r, h, m, new, old, ss, xs}, t, run, c, qs),
+def settle(+s: Sta, +p: Par, +r: Gc.Regs, +h: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +loop: Loop(s, p, D{r, h, m, new, old, ss, xs}, t, run, c, qs),
   +h2: Nat, +m2: T.Mem(), +new2: Cs.Spots(), +old2: Cs.Spots(), +ss2: H.Seens(), +xs2: T.Slots(), +inv: Cs.Inv(Env(s, r, m, new, old, ss), Cs.Now{h2, m2, new2, old2, ss2, xs2}), +got: Pr.Blocks(), +seen: H.Got.seen(got, S.cs(s), ss2)) -> Loop(s, p, D{r, h2, m2, new2, old2, ss2, xs2}, Kn.Cells(t, got), run, c, qs):
   match loop:
     case Tuple{Tuple{+fine, _}, Tuple{+has, Tuple{Tuple{+talk, +kept}, +roots}}}:

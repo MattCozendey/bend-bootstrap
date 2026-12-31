@@ -125,14 +125,14 @@ def at.self(g: Gc.Regs) -> {Hp.Regs.at(g, Gc.Regs.hp(g)) == g : Gc.Regs}:
   match g:
     case Gc.Regs{_, _, _, _, _, _, _, _}: {==}
 
-def P0(+m: T.Mem(), +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>) -> Lo.Par:
+def P0(+m: T.Mem(), +run: List<&2, H.Call>, +c: Sa.Stop) -> Lo.Par:
   Lo.P{Nt.Mem.get(m, Wk.Made.at()), run, c}
 
 def D1(+g: Gc.Regs, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots()) -> Lo.Dyn:
   Lo.D{g, Gc.Regs.hp(g), Nm(m), new, old, ss, xs}
 
 # FACT
-def first(+s: Lo.Sta, +g: Gc.Regs, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Maybe<&2, Sm.Call>, +qs: H.Nexts(), +fine: Lo.Fine(s, g), +live: Hp.Live(Lo.S.y(s), Lo.S.l(s), Lo.S.max(s), g, Lo.S.g(s), new, old),
+def first(+s: Lo.Sta, +g: Gc.Regs, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +t: Pr.Talk, +run: List<&2, H.Call>, +c: Sa.Stop, +qs: H.Nexts(), +fine: Lo.Fine(s, g), +live: Hp.Live(Lo.S.y(s), Lo.S.l(s), Lo.S.max(s), g, Lo.S.g(s), new, old),
   +flats: Ah.Flats(m, Lo.S.max(s)), +row: By.words(Lo.S.all(s), m, Lo.S.e(s)), +le: Gc.Le(4n, Lo.S.e(s)), +tb: H.Table(ss, xs, Nm(m), new, old, Lo.S.a(s), Lo.S.c(s)), +has: H.Worker.has(t, Lo.S.cs(s), run, Nil{}, qs, ss, m), +talk: Sa.Work.talk(t), +next: Ah.Holds(Sa.Stop.tree(Lo.S.b(s), c), Nm(m), new, old, Mk.Regs.next(g))) ->
   Lo.Loop(s, P0(m, run, c), D1(g, m, new, old, ss, xs), t, run, c, qs):
   +n = {Nm(m) : T.Mem()}

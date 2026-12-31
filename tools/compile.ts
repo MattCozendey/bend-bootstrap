@@ -3,7 +3,7 @@
 // as the text that the kernel reads, like the one of `bend -o`, when the name ends in .bendtt, and as the bytes of that
 // text (src/Solver/scripts/book.ts) when it ends in .book, and as its compact bytes (src/Front/Short/compact.bend), which
 // the solver's sessions read, when it ends in .compact. When the name ends in .pair, it is the WASM module and then the programs
-// of a pair (src/pair.bend), each after its size, or the module alone when the program has no pair. When the program is refused, it says why, writes nothing, and exits with 1.
+// of a pair (src/pair.bend), each after its size, or the module alone when the program has no pair, or its pair needs too much memory. When the program is refused, it says why, writes nothing, and exits with 1.
 //
 // UNCHECKED=1: the book goes out with no answer of our solver, for a judge that checks each def (tools/verdict.ts), and without
 // the types that the source wrote and the kernel does not need, as in a book of `bend -o`. A module always waits for the solver.
@@ -12,16 +12,20 @@
 
 // imports
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { FRONT, getResult, type Outcome, tryOutcome } from "../src/Front/host.ts";
 import { getLongBook, readShortBook } from "../src/Front/short.ts";
-import { getArgs, REPO } from "../src/Shared/shared.ts";
+import { getSources } from "../src/Front/sources.ts";
+import { getArgs, REPO, SEED } from "../src/Shared/shared.ts";
 import { getDefText } from "../src/Solver/scripts/show.ts";
 
 // constants
 
-const PAIR = join(REPO, "bin/pair.wasm");
+// what makes the programs of a pair, and where its module is, by the hash of what made it. The first use makes it
+const PAIR = join(REPO, "src/pair.bend");
+const PAIRS = join(REPO, ".cache/pair");
 
 // functions
 
@@ -56,13 +60,25 @@ const command =
           : "M";
 const front = new WebAssembly.Module(readFileSync(FRONT));
 const bytes = getBytes(tryOutcome(front, command, file));
-// the solver has found each def of the program, for its module
-const book = isPair ? getLongBook(getBytes(tryOutcome(front, "R", file, true))) : undefined;
 // the parser has up to 4 GB that nothing needs from here on. While it is there, the engine lets the garbage of the text grow as large
 Bun.gc(true);
 if (isText) writeFileSync(out, Buffer.concat(Array.from(readShortBook(bytes), (def) => Buffer.from(`${getDefText(def)}\n\n`)).reverse()));
-else if (book !== undefined) {
+else if (isPair) {
+  // the solver has found each def of this book, for the module
+  const book = getLongBook(getBytes(tryOutcome(front, "R", file, true)));
+  const hash = [getSources("R", PAIR), readFileSync(FRONT), readFileSync(SEED)].reduce((all, part) => all.update(part), createHash("sha256")).digest("hex");
+  const module = join(PAIRS, `${hash}.wasm`);
+  if (!existsSync(module)) {
+    mkdirSync(PAIRS, { recursive: true });
+    const old = readdirSync(PAIRS);
+    // it comes to its place when it is whole, since another run may read it
+    const made = join(PAIRS, `${process.pid}`);
+    writeFileSync(made, getBytes(getResult(new WebAssembly.Module(readFileSync(SEED)), getLongBook(getBytes(tryOutcome(front, "R", PAIR))))));
+    renameSync(made, module);
+    old.filter((name) => name.endsWith(".wasm")).forEach((name) => rmSync(join(PAIRS, name), { force: true }));
+  }
+  const pair = getResult(new WebAssembly.Module(readFileSync(module)), book);
   const size = Buffer.alloc(4);
   size.writeUInt32LE(bytes.length);
-  writeFileSync(out, Buffer.concat([size, bytes, getBytes(getResult(new WebAssembly.Module(readFileSync(PAIR)), book))]));
+  writeFileSync(out, Buffer.concat([size, bytes, ...("bytes" in pair ? [pair.bytes] : [])]));
 } else writeFileSync(out, isBytes ? getLongBook(bytes) : bytes);
