@@ -23,7 +23,7 @@ import ../../Machine/proofs/pieces_text.bend as Pt
 import ./lanes_state.bend as S
 import ./lanes_lane.bend as La
 import ./lanes_make_numbers.bend as Mn
-import ./lanes_stays.bend as St
+import ./lanes_code_says.bend as St
 import ./lanes_first_vars.bend as Fv
 import ../../Machine/proofs/again.bend as Ag
 

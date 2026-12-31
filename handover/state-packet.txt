@@ -13,7 +13,7 @@ THIRD TASK: the Way "owner" of Decide.law (Build/proofs/lanes_lane.bend). BEGUN.
         what the pass writes: M/known_writes.bend 668 (a code writes only at known places: a list of words), B/lanes_owner_writes.bend 1280 (Owner.start, the marks, the last entry, Save.code). lanes_owner_pass 2015 and lanes_owner_done 3098
           say it for the pass (Wrote); lanes_owner_real 3379. B/lanes_owner_keeps.bend 1319: the variables that the pass keeps (Kept), and Me 0, Aside 0
         Save.code after it: B/lanes_save_plain.bend 741 (of wip/spirv, with lanes_steps_known, lanes_show_code)
-        the variables at the start: B/lanes_stays.bend 346, B/lanes_first_vars.bend 734. The entries: B/lanes_seen_entries.bend 907, B/lanes_heard.bend 347 (Ready), B/lanes_marked.bend 660 (the marks, for any lane)
+        the variables at the start: B/lanes_code_says.bend 346, B/lanes_first_vars.bend 734. The entries: B/lanes_seen_entries.bend 907, B/lanes_heard.bend 347 (Ready), B/lanes_marks_shown.bend 660 (the marks, for any lane)
         the tasks: B/lanes_give.bend 984 (Tasks.give), lanes_lists 801, lanes_lined 784 (Lines), lanes_counted 1858 (Law), lanes_counted_proof 2399 (counted), the last one only with handover/now-reached.patch on lanes_now.bend
         generators: mk_lanes_owner_pass.py, mk_lanes_owner_done.py
   next  (1) the premises of lanes_owner_done from Decides and N.Within. (2) Knows and Watches at the end. (3) Open after Save.code: lanes_rest_*.bend of wip/lanesproof with the lane 0 and the words of B/lanes_owner_writes.bend, but boards and root from

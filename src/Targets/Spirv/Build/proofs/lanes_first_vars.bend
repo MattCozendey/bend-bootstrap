@@ -1,7 +1,7 @@
 # The variables of the first lane when it decides
 # ===============================================
 #
-# Known, Loaded and Fresh of ./lanes_lane.bend for the lane 0, as values: `says` of ./lanes_stays.bend on their codes. x is a word that the state names.
+# Known, Loaded and Fresh of ./lanes_lane.bend for the lane 0, as values: `says` of ./lanes_code_says.bend on their codes. x is a word that the state names.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -23,7 +23,7 @@ import ../../Machine/proofs/pieces_text.bend as Pt
 import ./lanes_state.bend as S
 import ./lanes_lane.bend as La
 import ./lanes_make_numbers.bend as Mn
-import ./lanes_stays.bend as St
+import ./lanes_code_says.bend as St
 
 # On known variables
 # ------------------
