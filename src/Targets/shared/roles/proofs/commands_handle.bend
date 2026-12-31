@@ -17,6 +17,7 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
 import ../../../../Compiler/Runtime/proofs/gc_mem.bend as Me
 import ../../../../Compiler/Runtime/proofs/gc_does.bend as Do
+import ../../../../Compiler/Runtime/proofs/gc_write.bend as Wr
 import ../../../../Compiler/Runtime/proofs/gc_ops.bend as O
 import ../../../../Compiler/Runtime/proofs/gc_fits.bend as Ft
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
@@ -306,3 +307,109 @@ def slice.long(+cell: U32, +kids: List<&2, U32>, +body: Fs.Bytes(), +zs: Fs.Byte
   +a = {(%K.len.app(Word(8n), body, zs) : Gc.Le(_, By.len(y3)); Sr.put.le(U32.to_nat(Sr.Count(By.len(body))), Fs.Plus(body, zs))) : Gc.Le(l, By.len(y3))}
   +b = {K.le.trans(Nat.add(j, By.len(y3)), By.len(Rb.Names(kids, y3)), By.len(y1), Sr.names.le(kids, y3), Sr.put.le(U32.to_nat(Sr.Count(j)), Rb.Names(kids, y3))) : Gc.Le(Nat.add(j, By.len(y3)), By.len(y1))}
   K.le.trans(1n+Nat.add(j, l), 1n+By.len(y1), By.len(Rb.Name(cell, y1)), K.le.trans(Nat.add(j, l), Nat.add(j, By.len(y3)), By.len(y1), L.le.both(j, j, l, By.len(y3), K.le.refl(j), a), b), Sr.put.some(U32.to_nat(cell), y1))
+
+# A slice
+# -------
+
+# the functions that a handle calls, and itself
+def Linked(+x: Cs.Env) -> Data:
+  Gc.And({Nt.Fun.find(Cs.E.fs(x), Nt.Fn.rt{Cm.Code.handle(Cs.E.v(x))}) == Some{Cm.Fun.handle(Sl2.Ways(x))} : Maybe<&2, Nt.Fun>}, Gc.And(Kids.linked(x), Gc.And(Sl2.Slots.linked(x), Rd.Read.linked(x))))
+
+def linked.handle(+x: Cs.Env, h: Linked(x)) -> {Nt.Fun.find(Cs.E.fs(x), Nt.Fn.rt{Cm.Code.handle(Cs.E.v(x))}) == Some{Cm.Fun.handle(Sl2.Ways(x))} : Maybe<&2, Nt.Fun>}: (a, _) = h; a
+def linked.kids(+x: Cs.Env, h: Linked(x)) -> Kids.linked(x): (_, (a, _)) = h; a
+def linked.slots(+x: Cs.Env, h: Linked(x)) -> Sl2.Slots.linked(x): (_, (_, (a, _))) = h; a
+def linked.read(+x: Cs.Env, h: Linked(x)) -> Rd.Read.linked(x): (_, (_, (_, a))) = h; a
+def linked.field(+x: Cs.Env, h: Linked(x)) -> Reader(x): (_, ((_, a), _)) = h; a
+
+def Pre2(+pre: Fs.Bytes(), +cell: U32, +kids: List<&2, U32>) -> Fs.Bytes():
+  Fs.Plus(Fs.Plus(pre, Fs.Field(cell)), Fs.Field(Sr.Count(Ev.len(kids))))
+
+def Pre4(+pre: Fs.Bytes(), +cell: U32, +kids: List<&2, U32>, +body: Fs.Bytes()) -> Fs.Bytes():
+  Fs.Plus(Rb.End(kids, Pre2(pre, cell, kids)), Fs.Field(Sr.Count(By.len(body))))
+
+# the bytes up to the end of the slice
+def Pre(+pre: Fs.Bytes(), +cell: U32, +kids: List<&2, U32>, +body: Fs.Bytes()) -> Fs.Bytes():
+  Fs.Plus(Pre4(pre, cell, kids, body), body)
+
+def Start(+x: Cs.Env, +w1: Nt.Wd, +root: U32, +n: Nat) -> T.Mem():
+  [Nt.Wd.adr{Cs.E.e(x)}, w1, Fs.Wd.u32(root), Nt.Wd.num{1n+n}]
+
+def at.names(+x: Cs.Env, +pre: Fs.Bytes(), +kids: List<&2, U32>, +ys: Fs.Bytes(), +e: {Cs.E.all(x) == Fs.Plus(pre, Rb.Names(kids, ys)) : Fs.Bytes()}) -> {Cs.E.all(x) == Fs.Plus(Rb.End(kids, pre), ys) : Fs.Bytes()}:
+  Equal.trans(Fs.Bytes(), Cs.E.all(x), Fs.Plus(pre, Rb.Names(kids, ys)), Fs.Plus(Rb.End(kids, pre), ys), e, Equal.sym(Fs.Bytes(), Fs.Plus(Rb.End(kids, pre), ys), Fs.Plus(pre, Rb.Names(kids, ys)), Rb.end.is(kids, pre, ys)))
+
+def mem.at(+x: Cs.Env, +fine: Cs.Env.fine(x), +h: Nat, +up: Gc.Le(Gc.Regs.hp(Cs.E.r(x)), h), +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +live: Cs.Live(x, h, new, old), +v: U32, +bs: Fs.Bytes(), +ok: Cs.Mem.ok(x, m, new, old, ss, xs)) -> Cs.Mem.ok(x, Ev.Read.mem(v, bs, m), new, old, ss, xs):
+  Cs.mem.one(x, fine, h, up, m, new, old, ss, xs, live, 24n, Nt.Wd.num{By.len(Fs.Plus(bs, Fs.Field(v)))}, Cs.low.free(x, h, 24n, {==}, {==}, {==}), ok)
+
+# there is a word past the limit of the cells
+def past.end(+x: Cs.Env, +fine: Cs.Env.fine(x), +t: Nat, +new: Cs.Spots(), +old: Cs.Spots(), +live: Cs.Live(x, t, new, old), +h: Nat, +le: Gc.Le(h, Bk.Lim(x))) -> Gc.Le(1n+h, Cs.E.end(x)):
+  +e = {Equal.trans(Nat, Gc.Regs.end(Hp.Regs.at(Cs.E.r(x), t)), Nat.mul(Hp.Eng.pages(Cs.E.g(x)), Nt.Page.words()), Cs.E.end(x), Bk.live.pages(x, Cs.E.g(x), t, new, old, live), Equal.sym(Nat, Cs.E.end(x), Nat.mul(Hp.Eng.pages(Cs.E.g(x)), Nt.Page.words()), ends.pages(x, fine))) : {Gc.Regs.end(Hp.Regs.at(Cs.E.r(x), t)) == Cs.E.end(x) : Nat}}
+  +most = Hp.Regs.most(Cs.E.y(x), Cs.E.r(x))
+  +me = {(%e : Gc.Le(most, _); Rd.ends(x, fine, t, new, old, live)) : Gc.Le(most, Cs.E.end(x))}
+  K.le.trans(1n+h, most, Cs.E.end(x), L.le.both(1n, Rt.Layout.spare(Cs.E.y(x)), h, Bk.Lim(x), Wr.fine.some(Cs.E.y(x), Cs.fine.layout(x, fine)), le), me)
+
+def five.slots(+x: Cs.Env, +fine: Cs.Env.fine(x)) -> Gc.Le(5n, 2n+Cs.E.c(x)):
+  %Equal.sym(Nat, Cs.E.c(x), U32.to_nat(Ss.Slots.count()), Cs.fine.count(x, fine)) : Gc.Le(5n, 2n+_)
+  {==}
+
+def enough.kids(+x: Cs.Env, +q: Nat, +j: Nat, +le: Gc.Le(j, By.len(Cs.E.all(x))), +h: Bk.Enough(x, q)) -> Gc.Le(Nat.add(j, 6n), q):
+  L.lin([j, By.len(Cs.E.all(x)), Cs.E.c(x), q], L.P{L.V{0n}, L.C{6n}}, L.V{3n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}, L.P{L.C{40n}, L.V{2n}}}, L.V{3n}}], (le, (h, Unit{})), {==})
+
+# FACT: the code of a handle does one slice
+def slice.body(+x: Cs.Env, +fine: Cs.Env.fine(x), +lk: Linked(x), +t: Nat, +m: T.Mem(), +new: Cs.Spots(), +old: Cs.Spots(), +ss: H.Seens(), +xs: T.Slots(), +inv: Cs.Inv(x, Cs.Now{t, m, new, old, ss, xs}), +got: Pr.Blocks(), +seen: H.Got.seen(got, Cs.E.cs(x), ss),
+  +cell: U32, +kids: List<&2, U32>, +body: Fs.Bytes(), +zs: Fs.Bytes(), +i: B.Item, +vs: B.Vals(), +vals: {Pr.Blocks.values(got, kids) == Some{vs} : Maybe<&2, B.Vals()>}, +means: {B.Body.is(Rd.Names(x), vs, body) == Some{i} : Maybe<&2, B.Item>},
+  +pre: Fs.Bytes(), +at: At(x, pre, cell, Row1(kids, body, zs)), +room: Gc.Le(Nat.add(By.len(Rb.Name(cell, Row1(kids, body, zs))), t), Bk.Lim(x)), +root: U32, +n: Nat, +f: {Nt.Nat.fits(n) == True{} : Bool}, +q: Nat, +steps: Bk.Enough(x, q)) ->
+  Bk.Goes(x, Body(x), q, Start(x, Nt.Wd.num{By.len(pre)}, root, n), Sl2.St(x, t, m), Pr.Table.put(~B.Item, got, cell, i), By.len(Pre(pre, cell, kids, body)), root, n, By.len(zs)):
+  +w1 = {Nt.Wd.num{By.len(pre)} : Nt.Wd}
+  +j = Ev.len(kids)
+  +l = By.len(body)
+  +c = Sr.Count(j)
+  +lb = Sr.Count(l)
+  +h = Nat.add(j, t)
+  +up = Sl2.inv.up(x, t, m, new, old, ss, xs, inv)
+  +live0 = Sl2.inv.live(x, t, m, new, old, ss, xs, inv)
+  +ev = Sl2.inv.evens(x, t, m, new, old, ss, xs, inv)
+  +ok0 = Sl2.inv.mem(x, t, m, new, old, ss, xs, inv)
+  +pre1 = Fs.Plus(pre, Fs.Field(cell))
+  +pre2 = Pre2(pre, cell, kids)
+  +pre3 = Rb.End(kids, pre2)
+  +y3 = Row3(body, zs)
+  +y0 = Rb.Name(cell, Row1(kids, body, zs))
+  +m1 = {Ev.Read.mem(cell, pre, m) : T.Mem()}
+  +m2 = {Ev.Read.mem(c, pre1, m1) : T.Mem()}
+  +m3 = {Kd.Kids.mem(kids, pre2, xs, m2, t) : T.Mem()}
+  +m4 = {Ev.Read.mem(lb, pre3, m3) : T.Mem()}
+  +long = {slice.long(cell, kids, body, zs) : Gc.Le(1n+Nat.add(j, Nat.add(l, By.len(zs))), By.len(y0))}
+  +inl = {rest.le(x, pre, y0, at) : Gc.Le(By.len(y0), By.len(Cs.E.all(x)))}
+  +ja = {K.le.trans(j, By.len(y0), By.len(Cs.E.all(x)), L.lin([j, l, By.len(zs), By.len(y0)], L.V{0n}, L.V{3n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}, L.V{3n}}], (long, Unit{}), {==}), inl) : Gc.Le(j, By.len(Cs.E.all(x)))}
+  +la = {K.le.trans(l, By.len(y0), By.len(Cs.E.all(x)), L.lin([j, l, By.len(zs), By.len(y0)], L.V{1n}, L.V{3n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}, L.V{3n}}], (long, Unit{}), {==}), inl) : Gc.Le(l, By.len(Cs.E.all(x)))}
+  +ec = {count.is(x, fine, j, ja) : {U32.to_nat(c) == j : Nat}}
+  +el = {count.is(x, fine, l, la) : {U32.to_nat(lb) == l : Nat}}
+  +fit = {L.lin([j, l, By.len(zs), By.len(y0), t, Bk.Lim(x)], L.P{L.P{L.V{1n}, L.V{2n}}, L.P{L.V{0n}, L.V{4n}}}, L.V{5n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}, L.V{3n}}, L.F{L.P{L.V{3n}, L.V{4n}}, L.V{5n}}], (long, (room, Unit{})), {==}) : Gc.Le(Nat.add(Nat.add(l, By.len(zs)), h), Bk.Lim(x))}
+  +hlim = {K.le.trans(h, Nat.add(Nat.add(l, By.len(zs)), h), Bk.Lim(x), L.le.up(Nat.add(l, By.len(zs)), h), fit) : Gc.Le(h, Bk.Lim(x))}
+  +most = {K.le.trans(h, Bk.Lim(x), Hp.Regs.most(Cs.E.y(x), Cs.E.r(x)), hlim, Bk.lim.most(Cs.E.y(x), Cs.E.r(x))) : Gc.Le(h, Hp.Regs.most(Cs.E.y(x), Cs.E.r(x)))}
+  +live = {Cs.live.up(x, fine, t, new, old, h, L.le.up(j, t), most, live0) : Cs.Live(x, h, new, old)}
+  +cap = {Bk.room.cap(Cs.E.all(x), Cs.E.e(x), Cs.E.end(x), Cs.E.g(x), Cs.fine.room(x, fine)) : Ft.Cap(Gc.Pages.most(), Cs.E.end(x))}
+  +hend = {past.end(x, fine, t, new, old, live0, h, hlim) : Gc.Le(1n+h, Cs.E.end(x))}
+  +ok1 = {mem.at(x, fine, t, up, m, new, old, ss, xs, live0, cell, pre, ok0) : Cs.Mem.ok(x, m1, new, old, ss, xs)}
+  +ok2 = {mem.at(x, fine, t, up, m1, new, old, ss, xs, live0, c, pre1, ok1) : Cs.Mem.ok(x, m2, new, old, ss, xs)}
+  +ok3 = {Cs.kids.ok(kids, x, fine, t, up, pre2, m2, new, old, ss, xs, live0, t, K.le.refl(t), most, ok2) : Cs.Mem.ok(x, m3, new, old, ss, xs)}
+  +ok4 = {mem.at(x, fine, t, up, m3, new, old, ss, xs, live0, lb, pre3, ok3) : Cs.Mem.ok(x, m4, new, old, ss, xs)}
+  +at1 = {at.next(x, pre, cell, Row1(kids, body, zs), at) : At(x, pre1, c, Rb.Names(kids, y3))}
+  +at2 = {at.next(x, pre1, c, Rb.Names(kids, y3), at1) : {Cs.E.all(x) == Fs.Plus(pre2, Rb.Names(kids, y3)) : Fs.Bytes()}}
+  +at3 = {at.names(x, pre2, kids, y3, at2) : At(x, pre3, lb, Fs.Plus(body, zs))}
+  +at4 = {at.next(x, pre3, lb, Fs.Plus(body, zs), at3) : Rd.Whole(x, Pre4(pre, cell, kids, body), body, zs)}
+  +slice = {(((%Equal.sym(Nat, Rd.Len(vs), j, len.vals(kids, got, vs, vals)) : {Nat.add(_, t) == h : Nat}; {==}), up), (fit, (at4, el))) : Bk.Slice(x, got, h, t, Rd.Len(vs), Pre4(pre, cell, kids, body), body, zs, lb)}
+  +all = Hd.Kids.all(kids, xs)
+  +okw = {Hd.kids.word(kids, xs, Nt.Wd.num{0n}) : {Kd.Kids.ok(kids, xs, Nt.Wd.num{0n}) == Hd.Kids.word(all, Nt.Wd.num{0n}) : Nt.Wd}}
+  +five = {K.le.trans(5n, 2n+Cs.E.c(x), q, five.slots(x, fine), Bk.enough.slots(x, q, steps)) : Gc.Le(5n, q)}
+  +six = {enough.kids(x, q, j, ja, steps) : Gc.Le(Nat.add(j, 6n), q)}
+  +ls0 = {Start(x, w1, root, n) : T.Mem()}
+  +ls1 = {Nt.Wds.snoc(ls0, Fs.Wd.u32(cell)) : T.Mem()}
+  Bk.goes.map(x, Body(x), ls0, Sl2.St(x, t, m), Bk.TC(x), Ls8(x, w1, root, n, cell, Fs.Wd.u32(c), Nt.Wd.adr{t}, Hd.Kids.word(all, Nt.Wd.num{0n}), Fs.Wd.u32(lb)), Sl2.St(x, h, m4), q, Pr.Table.put(~B.Item, got, cell, i), By.len(Pre(pre, cell, kids, body)), root, n, By.len(zs),
+    +z => d => get.does(x, fine, linked.field(x, lk), t, m, Bk.rows.of(x, m, new, old, ss, xs, ok0), pre, cell, Row1(kids, body, zs), at, Cd.Field.get(Cs.E.cd(x), Rt.L(0n), Cm.Exp.next(), Move(x)), Rt.L(1n), q, five, ls0, {==}, {==}, z,
+      get.does(x, fine, linked.field(x, lk), t, m1, Bk.rows.of(x, m1, new, old, ss, xs, ok1), pre1, c, Rb.Names(kids, y3), at1, Move(x), Cm.Exp.next(), q, five, ls1, {==}, next.does(x, fine, t, m1, Nt.Wd.num{By.len(pre1)}, ls1, Me.get.same(m, 24n, Nt.Wd.num{By.len(pre1)})), z,
+        move.does(x, t, j, m2, w1, root, n, cell, c, ec, Bk.end.fits(x, fine, t, new, old, live0, h, cap, hlim), q, z,
+          hang.does(x, fine, linked.field(x, lk), linked.kids(x, lk), t, h, m2, xs, kids, pre2, lb, Fs.Plus(body, zs), at2, Bk.rows.of(x, m2, new, old, ss, xs, ok2), Bk.rows.of(x, m3, new, old, ss, xs, ok3), up, {==}, hend, Sl2.slots.used(x, m2, new, old, ss, xs, ok2), w1, root, n, cell, c, ec, Me.get.same(m1, 24n, Nt.Wd.num{By.len(pre2)}), q, six, z,
+            (%Equal.sym(Nt.Wd, Kd.Kids.ok(kids, xs, Nt.Wd.num{0n}), Hd.Kids.word(all, Nt.Wd.num{0n}), okw) : Do.Does(Bk.TC(x), q, Ls8(x, w1, root, n, cell, Fs.Wd.u32(c), Nt.Wd.adr{t}, _, Fs.Wd.u32(lb)), Sl2.St(x, h, m4), Cs.E.fs(x), z); d))))),
+    after(all, x, fine, linked.slots(x, lk), linked.read(x, lk), t, h, m4, new, old, ss, xs, live0, live, ok4, ev, got, seen, i, vs, Pre4(pre, cell, kids, body), body, zs, lb, slice,
+      held.of(all, x, fine, t, up, m2, new, old, ss, xs, live0, got, seen, kids, vs, pre2, Nt.Wd.num{By.len(Pre4(pre, cell, kids, body))}, vals, ok3, {==}), means, w1, root, n, cell, Fs.Wd.u32(c), f, q, steps, Me.get.same(m3, 24n, Nt.Wd.num{By.len(Pre4(pre, cell, kids, body))}), ends.low(x, fine), ends.pages(x, fine)))
