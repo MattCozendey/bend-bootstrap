@@ -253,20 +253,6 @@ def Bin.of(n: U32) -> Sh.Bin:
 type Rule is Data:
   Rule{n: U32, ks: List<&2, U32>, d: U32, js: List<&2, U32>, e: U32, rs: List<&2, U32>, f: U32}
 
-# nz: the symbols that are not 0
-type Side is Data:
-  Side{nz: List<&2, U32>, rules: List<&2, Rule>}
-
-def Side.nz(sd: Side) -> Us():
-  match sd:
-    case Side{nz, _}:
-      nz
-
-def Side.rules(sd: Side) -> List<&2, Rule>:
-  match sd:
-    case Side{_, rs}:
-      rs
-
 def Rules.at(rs: List<&2, Rule>, +n: U32, +ks: Us(), +d: U32, +js: Us(), +e: U32) -> Fact:
   match rs:
     case Nil{}:
@@ -287,9 +273,6 @@ def Fact.first(f: Fact, g: Fact) -> Fact:
       Fact.one{ks, ds}
     case Fact.none{}:
       g
-
-def Op.side(+o: Sh.Bin, +a: Fact, +b: Fact, sd: Side) -> Fact:
-  Fact.first(Rules.find(Side.rules(sd), Bin.no(o), a, b), Op.known(o, a, b))
 
 # Tests
 # -----
@@ -434,6 +417,43 @@ def Cells.put(+fs: List<&2, Far>, xs: List<&2, Cell>, +i: Fact, +g: Fact) -> Lis
 # A code
 # ------
 
+def All.ones(ds: Us()) -> Us():
+  match ds:
+    case Nil{}:
+      Nil{}
+    case Con{d, rest}:
+      Con{Me.Ones(d), All.ones(rest)}
+
+# how many bits of a number are 1
+def Fact.ones(f: Fact) -> Fact:
+  match f:
+    case Fact.one{Nil{}, ds}:
+      Fact.one{Nil{}, All.ones(ds)}
+    case _:
+      Fact.none{}
+
+# nz: the symbols that are not 0; words: those of the program, which no code writes
+type Side is Data:
+  Side{nz: List<&2, U32>, rules: List<&2, Rule>, words: List<&2, Cell>}
+
+def Side.nz(sd: Side) -> Us():
+  match sd:
+    case Side{nz, _, _}:
+      nz
+
+def Side.rules(sd: Side) -> List<&2, Rule>:
+  match sd:
+    case Side{_, rs, _}:
+      rs
+
+def Side.words(sd: Side) -> List<&2, Cell>:
+  match sd:
+    case Side{_, _, ws}:
+      ws
+
+def Op.side(+o: Sh.Bin, +a: Fact, +b: Fact, sd: Side) -> Fact:
+  Fact.first(Rules.find(Side.rules(sd), Bin.no(o), a, b), Op.known(o, a, b))
+
 def Exp.known(e: Sh.Exp, +env: Env, +nz: Side) -> Fact:
   match e env:
     case Sh.Exp.k{+x} _:
@@ -441,9 +461,12 @@ def Exp.known(e: Sh.Exp, +env: Env, +nz: Side) -> Fact:
     case Sh.Exp.var{+i} Env{vars, _}:
       Vars.get(vars, i)
     case Sh.Exp.at{+b, +i} Env{+vars, +cells}:
-      Bool.pick(Fact, U32.is_eq(b, 0), Cells.get(cells, Exp.known(i, Env{vars, cells}, nz)), Fact.none{})
+      +f = Exp.known(i, Env{vars, cells}, nz)
+      Bool.pick(Fact, U32.is_eq(b, 0), Cells.get(cells, f), Bool.pick(Fact, U32.is_eq(b, 3), Cells.get(Side.words(nz), f), Fact.none{}))
     case Sh.Exp.op{+o, +x, +y} +env1:
       Op.side(o, Exp.known(x, env1, nz), Exp.known(y, env1, nz), nz)
+    case Sh.Exp.ones{+x} +env1:
+      Fact.ones(Exp.known(x, env1, nz))
     case Sh.Exp.pick{+c, +x, +y} +env1:
       Fact.pick(Fact.test(Exp.known(c, env1, nz), Side.nz(nz)), Exp.known(x, env1, nz), Exp.known(y, env1, nz))
     case _ _:
@@ -562,7 +585,14 @@ def Rules.hold(rs: List<&2, Rule>, +ss: Us()) -> Data:
     case Con{Rule{+n, +ks, +d, +js, +e, +zs, +z}, rest}:
       K.P2({Me.Bin.eval(Bin.of(n), U32.add(Sum(ks, ss), d), U32.add(Sum(js, ss), e)) == Some{U32.add(Sum(zs, ss), z)} : Maybe<&2, U32>}, Rules.hold(rest, ss))
 
-def Side.holds(sd: Side, +ss: Us()) -> Data:
+def Words.hold(xs: List<&2, Cell>, +m: Mm.Buffers, +ss: Us()) -> Data:
+  match xs:
+    case Nil{}:
+      Unit
+    case Con{Cell{+ks, +d, +f}, rest}:
+      K.P2(Sigma<&2, &2, U32, +x => K.P2({Me.Read(m, 3, U32.add(Sum(ks, ss), d)) == Some{x} : Maybe<&2, U32>}, Is(f, x, ss))>, Words.hold(rest, m, ss))
+
+def Side.holds(sd: Side, +m: Mm.Buffers, +ss: Us()) -> Data:
   match sd:
-    case Side{+nz, +rs}:
-      K.P2(Not.zero(nz, ss), Rules.hold(rs, ss))
+    case Side{+nz, +rs, +ws}:
+      K.P2(Not.zero(nz, ss), K.P2(Rules.hold(rs, ss), Words.hold(ws, m, ss)))

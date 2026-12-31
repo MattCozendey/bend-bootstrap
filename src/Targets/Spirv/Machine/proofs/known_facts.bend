@@ -355,6 +355,24 @@ def bin(o: Sh.Bin, +a: Kn.Fact, +b: Kn.Fact, +x: U32, +y: U32, +r: U32, +ss: Us(
     case Sh.Bin.shr{}:
       plain(Sh.Bin.shr{}, a, b, x, y, r, ss, h, g, v)
 
+def all.ones(ds: Us(), +x: U32, h: Kn.Has(ds, x, 0)) -> Kn.Has(Kn.All.ones(ds), Me.Ones(x), 0):
+  match ds h:
+    case Nil{} n:
+      n
+    case Con{+d, +rest} Inl{+e}:
+      Inl{(%Equal.sym(U32, x, d, zero.at(x, d, e)) : {Me.Ones(_) == U32.add(0, Me.Ones(d)) : U32}; Equal.sym(U32, U32.add(0, Me.Ones(d)), Me.Ones(d), G.zero.l(Me.Ones(d))))}
+    case Con{+d, +rest} Inr{g}:
+      Inr{all.ones(rest, x, g)}
+
+def ones(f: Kn.Fact, +x: U32, +ss: Us(), h: Kn.Is(f, x, ss)) -> Kn.Is(Kn.Fact.ones(f), Me.Ones(x), ss):
+  match f:
+    case Kn.Fact.none{}:
+      Unit{}
+    case Kn.Fact.one{Con{_, _}, _}:
+      Unit{}
+    case Kn.Fact.one{Nil{}, +ds}:
+      all.ones(ds, x, h)
+
 # Rules
 # -----
 
@@ -450,14 +468,14 @@ def first(f: Kn.Fact, +g: Kn.Fact, +r: U32, +ss: Us(), h: Kn.Is(f, r, ss), k: Kn
     case Kn.Fact.one{_, _}:
       h
 
-def side(sd: Kn.Side, +o: Sh.Bin, +a: Kn.Fact, +b: Kn.Fact, +x: U32, +y: U32, +r: U32, +ss: Us(), +h: Kn.Is(a, x, ss), +g: Kn.Is(b, y, ss), +v: {Me.Bin.eval(o, x, y) == Some{r} : Mu()}, w: Kn.Side.holds(sd, ss)) -> Kn.Is(Kn.Op.side(o, a, b, sd), r, ss):
+def side(sd: Kn.Side, +m: Mm.Buffers, +o: Sh.Bin, +a: Kn.Fact, +b: Kn.Fact, +x: U32, +y: U32, +r: U32, +ss: Us(), +h: Kn.Is(a, x, ss), +g: Kn.Is(b, y, ss), +v: {Me.Bin.eval(o, x, y) == Some{r} : Mu()}, w: Kn.Side.holds(sd, m, ss)) -> Kn.Is(Kn.Op.side(o, a, b, sd), r, ss):
   match sd w:
-    case Kn.Side{+nz, +rs} Tuple{_, z}:
+    case Kn.Side{+nz, +rs, _} Tuple{_, Tuple{z, _}}:
       first(Kn.Rules.find(rs, Kn.Bin.no(o), a, b), Kn.Op.known(o, a, b), r, ss, rule(a, b, rs, o, x, y, r, ss, h, g, v, z), bin(o, a, b, x, y, r, ss, h, g, v))
 
-def side.nz(sd: Kn.Side, +ss: Us(), w: Kn.Side.holds(sd, ss)) -> Kn.Not.zero(Kn.Side.nz(sd), ss):
+def side.nz(sd: Kn.Side, +m: Mm.Buffers, +ss: Us(), w: Kn.Side.holds(sd, m, ss)) -> Kn.Not.zero(Kn.Side.nz(sd), ss):
   match sd w:
-    case Kn.Side{_, _} Tuple{z, _}:
+    case Kn.Side{_, _, _} Tuple{z, _}:
       z
 
 # Tests
