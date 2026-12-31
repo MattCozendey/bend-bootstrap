@@ -280,3 +280,98 @@ def places(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +j: Nat, +start: Nat, +lim: Nat
     (words(2n, p, two, a, b, start, lim, old, v, hm, q, fq, n, ms, m1, 2n, l4, {Inl{K.le.trans(4n, 64n, 1n+b, {==}, K.le.succ(64n, b, hb))} : Off(b, 2n, 2n)}, t2),
       (told(1n+j, 0n, b, n, ms, m1, u, Tb.Cleaned(p, two, a, b, start, lim, old, v), (%Equal.sym(Nat, Nat.add(1n+j, 0n), 1n+j, K.add.zero(1n+j)) : Gc.Le(_, 8n); lj), w, l),
         spots(ks, p, two, a, b, start, lim, old, v, hm, q, fq, n, ms, m1, en, os, t3))))
+
+# LEMMA arrives
+# -------------
+
+# the variables that the last pass finds, behind the registers and behind Clean
+def Mids(+p: Nat, +two: Nat, +k: Nat, +rs: U32, +fp: U32, +al: U32, +ac: U32, +pc: U32, +ws: Vals()) -> Vals():
+  La.Vars(p, two, k, rs, fp, al, ac, pc, ws)
+
+def Homes(+two: Nat, +k: Nat, +rs: U32, +fp: U32, +al: U32, +ac: U32, +pc: U32, +vm: Vals()) -> Data:
+  K.P2(Le.Room(vm), K.P2(Le.Has.all(Tq.Four(Gr.U(k), Gr.U(k), Gr.U(k), rs), vm), Le.Has.all(Ho.Back.vars(two, k, Gr.U(k), Gr.U(k), rs, fp, al, ac, pc), vm)))
+
+def knew(+j: Nat, +two: Nat, +old: Nat, +rs: U32, +fp: U32, +al: U32, +ac: U32, +pc: U32, +vm: Vals(), h: Homes(two, 1n+j, rs, fp, al, ac, pc, vm), ho: S.Vars.has(vm, G.On(), 1)) -> Bw.Knew(j, two, Cn.Vars(two, old, vm)):
+  (+rv, ((e, (_, (r, _))), (_, (_, (_, (_, (_, (jo, _)))))))) = h
+  +zs = {Cc.Frozen.vars(Cd.Low8(old), Cc.Known(Cn.Rel(two))) : Le.Sets()}
+  (Le.room.puts(zs, vm, rv), (Le.knows(zs, vm, G.Rel(), Cn.Rel(two), rv, {==}, {==}), (Le.knows(zs, vm, G.On(), 1, rv, {==}, ho), (Le.knows(zs, vm, G.Ent(), Gr.U(1n+j), rv, {==}, e), (Le.knows(zs, vm, G.Join(), 1, rv, {==}, jo), Le.knows(zs, vm, G.Ripe(), Gr.U(1n+j), rv, {==}, r))))))
+
+# the memory that the lane has then
+def Memory(+q: Nat, +b: Nat, +k: Nat, +xs: Vals(), +ks: H.Spots(), +m1: H.Mem()) -> H.Mem():
+  Bm.Now(q, b, k, At.Keep(xs), ks, m1)
+
+def Arrived(+es: List<&2, S.Entry>, +id: Nat, +gs: S.Frames(), +ws: Vals(), +w: Mm.Buffers, +xs: Vals(), +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +b: Nat, +q: Nat, +ks: H.Spots(), +m1: H.Mem(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space) -> Data:
+  Hp.Ex(Vals(), zs => Hp.Ex(Mm.Buffers, d => Gc.And({Me.Code.run(G.Park.pass(), 0, 0, 0, ws, w) == Some{Me.St{zs, d}} : Maybe<&2, Me.St>}, Wt.Waiting(None{}, es, id, gs, zs, d, n, ms, two, S.Cells{Memory(q, b, 1n+Bw.Len(es), xs, ks, m1), ks, notes, ss}, s))))
+
+def joined(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +es: List<&2, S.Entry>, +id: Nat, +gs: S.Frames(), +u: Mm.Buffers, +v: Mm.Buffers, +ws: Vals(), +w: Mm.Buffers, +xs: Vals(), +start: Nat, +lim: Nat, +old: Nat, +r: Gc.Regs, +n: Lr.Nums, +ms: Lw.Marks(), +q: Nat, +ks: H.Spots(), +m1: H.Mem(), +notes: H.Spots(), +ss: List<&2, S.Lane>,
+  h: Tb.Ended(p, two, a, b, Bw.Len(es), start, lim, old, Bw.Mid(start, lim, b, old, r), n, v, ws, w, xs), kn: Bw.Knew(Bw.Len(es), two, xs), +en: Bw.Same(two, u, Tb.Cleaned(p, two, a, b, start, lim, old, v)), +wa: Nw.Waits.at(u, two, None{}, es, id), +lj: Gc.Le(1n+Bw.Len(es), 8n),
+  +fq: Wa.Fits16(q), +pg: Wa.Pages(Tb.Cleaned(p, two, a, b, start, lim, old, v), q), +le: Nl.Long(b, q), +hb: Gc.Le(64n, b), +e: Bm.High(Tb.Cleaned(p, two, a, b, start, lim, old, v), b), +f: Bm.High(Tb.Cleaned(p, two, a, b, start, lim, old, v), Td2.Late(b)),
+  +t: Se.Spots.told(Bm.Places(b, 1n+Bw.Len(es), ks), n, ms, m1, Tb.Cleaned(p, two, a, b, start, lim, old, v)), +ends: Bm.Ends(q, ks), +ap: A.Apart(ks, Wa.Area(Bw.Mid(start, lim, b, old, r))), +wt: S.Watched.at(Bw.Frames(es, gs), m1, Bm.Empty.lay(), ks, 1n+b)) ->
+  Arrived(es, id, gs, ws, w, xs, n, ms, two, b, q, ks, m1, notes, ss, Bw.Mid(start, lim, b, old, r)):
+  (+us, (+run, ((+ok, +of), (((+fc, +rp), +la), +sp)))) = h
+  +c = Tb.Cleaned(p, two, a, b, start, lim, old, v)
+  +k = {1n+Bw.Len(es) : Nat}
+  +ew = {Equal.cong(St.Stores(), Mm.Buffers, z => St.After(z, c), At.Cs(xs, b, k), Td2.Cs(b, k, At.Keep(xs)), At.cs(xs, b, k)) : {St.After(At.Cs(xs, b, k), c) == St.After(Td2.Cs(b, k, At.Keep(xs)), c) : Mm.Buffers}}
+  (Le.Puts(us, xs), (St.After(At.Cs(xs, b, k), c), (run, Bw.waiting(es, id, gs, us, xs, c, St.After(At.Cs(xs, b, k), c), u, n, ms, two, start, lim, b, old, r, q, ks, m1, notes, ss, ew, kn, ok, of, fc, rp, la, sp, en, wa, lj, fq, pg, le, hb, e, f, t, ends, ap, wt))))
+
+# WHAT THE STATE SAYS of the cells that the lane may see. v: the buffers of now, u: those of the lane as it parked, m1: a memory of now
+def Seen(+es: List<&2, S.Entry>, +id: Nat, +gs: S.Frames(), +two: Nat, +b: Nat, +q: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +ks: H.Spots(), +m1: H.Mem()) -> Data:
+  Gc.And(Gc.And(Bm.High(v, b), Bm.High(v, Td2.Late(b))), Gc.And(Gc.And(Se.Spots.told(Con{S.Low.words(), Con{Se.Bottom(), ks}}, n, ms, m1, v), Se.Words.told(1n+Bw.Len(es), n, ms, m1, u, 1n+b)),
+    Gc.And(Gc.And(Bm.Ends(q, ks), A.Apart(ks, [Gc.Spot{b, 960n}])), Gc.And(S.Watched.at(Bw.Frames(es, gs), m1, Bm.Empty.lay(), ks, 1n+b), Nw.Waits.at(u, two, None{}, es, id)))))
+
+def Regs(+k0: Nat, +start: Nat, +lim: Nat, +old: Nat, +end: Nat, +next: Nt.Wd) -> Gc.Regs:
+  Tb.Fresh(k0, start, lim, old, end, next)
+
+# what a run of Clean gives beside its end: the entries
+def ents(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +k: Nat, +rs: U32, +fp: U32, +al: U32, +ac: U32, +pc: U32, +u: Mm.Buffers, +v: Mm.Buffers, +vm: Vals(), +start: Nat, +lim: Nat, +old: Nat, +n: Lr.Nums, +s: S.Space, +gd: Ho.Ground(two, a, Nat.add(960n, b), Sk.Slots(b), v), +pl: Aw.Place(two, a, Sk.Slots(b), Pk.Eight(k, Gr.U(k), Gr.U(k), rs, fp, al, ac, pc), u, v), +en: Ro.Ends(p, two), +hs: Sw.Slice(two, vm, Tb.Placed(p, two, a, b, v)),
+  h: K.P2({Me.Code.run(G.Clean(), 0, 0, 0, vm, Tb.Placed(p, two, a, b, v)) == Some{Me.St{Cn.Vars(two, old, vm), Tb.Cleaned(p, two, a, b, start, lim, old, v)}} : Maybe<&2, Me.St>}, S.Space.at(n, Tb.Cleaned(p, two, a, b, start, lim, old, v), s))) -> Bw.Same(two, u, Tb.Cleaned(p, two, a, b, start, lim, old, v)):
+  (cl, _) = h
+  Tb.entries(p, two, a, b, k, rs, fp, al, ac, pc, u, v, gd, pl, en, vm, Cn.Vars(two, old, vm), Tb.Cleaned(p, two, a, b, start, lim, old, v), hs, cl)
+
+def rel.of(+two: Nat, +k: Nat, +rs: U32, +fp: U32, +al: U32, +ac: U32, +pc: U32, +vm: Vals(), h: Homes(two, k, rs, fp, al, ac, pc, vm)) -> S.Vars.has(vm, G.Rel(), Cn.Rel(two)):
+  (_, (_, x)) = h
+  Ho.rel.back(two, k, Gr.U(k), Gr.U(k), rs, fp, al, ac, pc, vm, x)
+
+def room.of(+two: Nat, +k: Nat, +rs: U32, +fp: U32, +al: U32, +ac: U32, +pc: U32, +vm: Vals(), h: Homes(two, k, rs, fp, al, ac, pc, vm)) -> Le.Room(vm):
+  (x, _) = h
+  x
+
+def of.seen(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +es: List<&2, S.Entry>, +id: Nat, +gs: S.Frames(), +rs: U32, +fp: U32, +al: U32, +ac: U32, +pc: U32, +u: Mm.Buffers, +v: Mm.Buffers, +vm: Vals(), +ws: Vals(), +w: Mm.Buffers, +start: Nat, +lim: Nat, +old: Nat, +r: Gc.Regs, +n: Lr.Nums, +ms: Lw.Marks(), +q: Nat, +ks: H.Spots(), +m1: H.Mem(), +notes: H.Spots(), +ss: List<&2, S.Lane>,
+  h: Tb.Ended(p, two, a, b, Bw.Len(es), start, lim, old, Bw.Mid(start, lim, b, old, r), n, v, ws, w, Cn.Vars(two, old, vm)), kn: Bw.Knew(Bw.Len(es), two, Cn.Vars(two, old, vm)), +en: Bw.Same(two, u, Tb.Cleaned(p, two, a, b, start, lim, old, v)), +row: Row(b, u, Tb.Cleaned(p, two, a, b, start, lim, old, v)), +hm: Pk.Memory(two, a, Sk.Slots(b), v), +lj: Gc.Le(1n+Bw.Len(es), 8n),
+  +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), +le: Nl.Long(b, q), +hb: Gc.Le(64n, b), se: Seen(es, id, gs, two, b, q, u, v, n, ms, ks, m1)) -> Arrived(es, id, gs, ws, w, Cn.Vars(two, old, vm), n, ms, two, b, q, ks, m1, notes, ss, Bw.Mid(start, lim, b, old, r)):
+  ((e, f), ((t, l), ((+ends, +ap), (+wt, +wa)))) = se
+  +ll = {At.long(b, q, le) : Td2.Long(b, q)}
+  +lb = {Td2.long.low(b, q, ll) : Gc.Le(1n+b, P(q))}
+  +sl = {Tb.room0(p, two, a, b, v, hm) : Po.Slice(two, Tb.Placed(p, two, a, b, v))}
+  +l4 = {K.le.trans(4n, 64n, P(q), {==}, K.le.trans(64n, b, P(q), hb, Wa.before(b, P(q), lb))) : Gc.Le(4n, P(q))}
+  joined(p, two, a, b, es, id, gs, u, v, ws, w, Cn.Vars(two, old, vm), start, lim, old, r, n, ms, q, ks, m1, notes, ss, h, kn, en, wa, lj, fq, Tb.pages(p, two, a, b, start, lim, old, v, q, hm, sl, pg), le, hb,
+    high(p, two, a, b, start, lim, old, v, hm, q, fq, b, lb, {Inl{K.le.refl(1n+b)} : Off(b, b, 1n)}, e), high(p, two, a, b, start, lim, old, v, hm, q, fq, Td2.Late(b), ll, {Inr{Li.le([b], [], Li.E.a{Li.E.k{9n}, Li.E.v{0n}}, Li.E.a{Li.E.k{959n}, Li.E.v{0n}}, Unit{}, {==})} : Off(b, Td2.Late(b), 1n)}, f),
+    places(p, two, a, b, Bw.Len(es), start, lim, old, u, v, hm, q, fq, n, ms, m1, ks, hb, l4, lj, row, ends, offs.go(ks, b, ap), t, l), ends, (%Equal.sym(Nat, Nat.sub(b, 0n), b, Nl.sub.none(b)) : A.Apart(ks, [Gc.Spot{_, S.Watch.words()}]); ap), wt)
+
+def slices(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +v: Mm.Buffers, +vm: Vals(), +gd: Ho.Ground(two, a, Nat.add(960n, b), Sk.Slots(b), v), +rv: Le.Room(vm), +hr: S.Vars.has(vm, G.Rel(), Cn.Rel(two))) -> Sw.Slice(two, vm, Tb.Placed(p, two, a, b, v)):
+  Tb.slice(two, vm, Tb.Placed(p, two, a, b, v), rv, hr, Tb.room0(p, two, a, b, v, Ho.ground.memory(two, a, Nat.add(960n, b), Sk.Slots(b), v, gd)), Tb.table(p, two, a, b, v, gd))
+
+def five(+es: List<&2, S.Entry>, +id: Nat, +gs: S.Frames(), +two: Nat, +b: Nat, +q: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +ks: H.Spots(), +m1: H.Mem(), h: Seen(es, id, gs, two, b, q, u, v, n, ms, ks, m1)) -> S.Link.is(u, two, Gr.U(Nat.add(65n, Nat.double(Bw.Len(es)))), 5):
+  (_, (_, (_, (_, wa)))) = h
+  Bw.phase5(es, id, two, u, wa)
+
+# LEMMA arrives. The last pass begins with ws and w (Begins)
+def arrives(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +es: List<&2, S.Entry>, +id: Nat, +gs: S.Frames(), +rs: U32, +fp: U32, +al: U32, +ac: U32, +pc: U32, +u: Mm.Buffers, +vs: Vals(), +v: Mm.Buffers, +us: Le.Sets(), +c1: Nat, +ws: Vals(), +w: Mm.Buffers, +k0: Nat, +start: Nat, +lim: Nat, +old: Nat, +end: Nat, +next: Nt.Wd, +n: Lr.Nums, +ms: Lw.Marks(), +q: Nat, +ks: H.Spots(), +m1: H.Mem(), +notes: H.Spots(), +ss: List<&2, S.Lane>,
+  +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), +le: Nl.Long(b, q), +hb: Gc.Le(64n, b), +lj: Gc.Le(1n+Bw.Len(es), 8n), +h: La.Back(p, two, a, Nat.add(960n, b), Sk.Slots(b), 1n+Bw.Len(es), rs, fp, al, ac, pc, u, vs, v), +t: Tb.Begins(p, two, a, us, v, c1, ws, w), +ho: S.Vars.has(ws, G.On(), 1),
+  +ek: {Cd.Low8(k0) == Cc.Slack8() : U32}, +ls: Cc.Lows(k0, start, lim, Nat.add(960n, b), old, end), +idl: Cc.Idle(n, v, start, lim, Nat.add(960n, b), old, end, next), +se: Seen(es, id, gs, two, b, q, u, v, n, ms, ks, m1)) ->
+  Arrived(es, id, gs, ws, w, Tb.Vars(p, two, 1n+Bw.Len(es), rs, fp, al, ac, pc, old, ws), n, ms, two, b, q, ks, m1, notes, ss, Tb.Space(k0, start, lim, b, old, end, next)):
+  (_, ((+pl, _), (+gd, (_, +en)))) = h
+  (_, (_, (+hu, +rw))) = t
+  +j = Bw.Len(es)
+  +k = {1n+j : Nat}
+  +r = Sk.Slots(b)
+  +hm = {Ho.ground.memory(two, a, Nat.add(960n, b), r, v, gd) : Pk.Memory(two, a, r, v)}
+  +vm = Mids(p, two, k, rs, fp, al, ac, pc, ws)
+  +hv = {Ho.home.vars(two, Ro.Words(p), k, Gr.U(k), Gr.U(k), rs, fp, al, ac, pc, ws, rw, hu) : Homes(two, k, rs, fp, al, ac, pc, vm)}
+  +rv = {room.of(two, k, rs, fp, al, ac, pc, vm, hv) : Le.Room(vm)}
+  +hr = {rel.of(two, k, rs, fp, al, ac, pc, vm, hv) : S.Vars.has(vm, G.Rel(), Cn.Rel(two))}
+  +hon = {Le.knows(Ho.Home.sets(Ro.Words(p), k, Gr.U(k), Gr.U(k), rs, fp, al, ac, pc), ws, G.On(), 1, rw, {==}, ho) : S.Vars.has(vm, G.On(), 1)}
+  +cl = Cn.clean(n, two, k0, vm, Tb.Placed(p, two, a, b, v), start, lim, Nat.add(960n, b), old, end, next, rv, hr, Tb.room0(p, two, a, b, v, hm), ek, ls, Cn.idle(p, two, a, r, v, hm, n, start, lim, Nat.add(960n, b), old, end, next, idl))
+  of.seen(p, two, a, b, es, id, gs, rs, fp, al, ac, pc, u, v, vm, ws, w, start, lim, old, Regs(k0, start, lim, old, end, next), n, ms, q, ks, m1, notes, ss,
+    Tb.ended(p, two, a, b, j, rs, fp, al, ac, pc, u, vs, v, us, c1, ws, w, k0, start, lim, old, end, next, n, q, fq, pg, le, lj, h, t, five(es, id, gs, two, b, q, u, v, n, ms, ks, m1, se), ek, ls, idl),
+    knew(j, two, old, rs, fp, al, ac, pc, vm, hv, hon), ents(p, two, a, b, k, rs, fp, al, ac, pc, u, v, vm, start, lim, old, n, Tb.Space(k0, start, lim, b, old, end, next), gd, pl, en, slices(p, two, a, b, v, vm, gd, rv, hr), cl), list(p, two, a, b, k, rs, fp, al, ac, pc, start, lim, old, u, v, gd, pl, en), hm, lj, fq, pg, le, hb, se)
