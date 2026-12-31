@@ -141,11 +141,11 @@ def facts.new(+t: Ro.Talk, +x: Mx.Cx, +es: {Mx.Cx.s(x) == Sa.Rest.new{} : Sa.Res
       ((ss, (xs, (tab, ((%Equal.sym(Ro.Blocks(), got, Nil{}, eg) : H.Got.seen(_, Nil{}, ss); Unit{}), (off, ((%e2 : Mr.Speaks(Ro.Talk{got, sent, lent, wait, open, work, rest, asked}, _, n, None{}, Mx.Cx.pl(x)); speaks.of(Ro.Talk{got, sent, lent, wait, open, work, rest, asked}, Sa.Rest.new{}, Mx.Cx.pl(x), rs, wk, tk)),
         ((%e2 : Mr.Stands(_, Mx.Cx.b(x), Mx.Cx.cuts(x), Mx.Cx.run(x), Mx.Cx.pl(x), rs); (at, (Unit{}, (%er : Sa.Rows.fine(Mx.Cx.cuts(x), Mx.Cx.run(x), _); Unit{})))), ((%e2 : Ah.Holds(Sa.Rest.tree(Mx.Cx.b(x), _, rs), m, new, old, Mk.Regs.next(r)); nx), (%e2 : Mx.Opened(_, None{}, x, n, m, new, old); Unit{}))))))))), (live, spans))
 
-# while offers wait the numbers that steer are small
+# after the first step the numbers that steer are small
 def Frees(s: Sa.Rest, +h: Fx.Here) -> Data:
   match s:
     case Sa.Rest.new{}: Unit
-    case Sa.Rest.asked{_}: Unit
+    case Sa.Rest.asked{_}: Sa.Free.at(h)
     case Sa.Rest.offered{_}: Sa.Free.at(h)
     case Sa.Rest.waits{_}: Sa.Free.at(h)
 
@@ -159,17 +159,13 @@ def all.new(-A: Data, -B: Data, h: Gc.And(A, B)) -> Gc.And(A, Gc.And(Unit, B)):
   match h:
     case Tuple{a, b}: (a, (Unit{}, b))
 
-def all.ask(-A: Data, -F: Data, -B: Data, h: Gc.And(A, Gc.And(F, B))) -> Gc.And(A, Gc.And(Unit, B)):
-  match h:
-    case Tuple{a, Tuple{_, b}}: (a, (Unit{}, b))
-
 def all.of(s: Sa.Rest, +p: Mc.Prog, +v: V.Env, +cs: List<&2, Cu.Cut>, +run: Ro.Run, +pl: Sa.Place, +i: Maybe<&2, T8.Bytes()>, +t: Ro.Talk, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +qr: Fs.Prog, +rs: Mt.Rows(), +a: Nat, +c: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: C.Spots(), +old: C.Spots(),
   h: Ms.Main.steps(Sa.Role{Fx.Fix{y, q, max, st, ps}, Mc.P.fs(p), Mc.P.b(p), Sz.Slots{a, c}, cs, qr}, run, t, pl, s, rs, Fx.Here{m, r, g, new, old})) -> All(t, Ctx(p, v, s, cs, run, pl, rs, m, i), y, q, max, st, ps, rs, a, c, m, r, g, new, old):
   match s h:
     case Sa.Rest.new{} h: all.new(Facts(t, Ctx(p, v, Sa.Rest.new{}, cs, run, pl, rs, m, i), rs, a, c, m, new, old, Mk.Regs.next(r)), Gc.And(Fx.Here.live(Fx.Fix{y, q, max, st, ps}, Fx.Here{m, r, g, new, old}), Sa.Spans.at(Fx.Here{m, r, g, new, old})), facts.new(t, Ctx(p, v, Sa.Rest.new{}, cs, run, pl, rs, m, i), {==}, y, q, max, st, ps, Mc.P.fs(p), qr, rs, a, c, m, r, g, new, old, h))
     case Sa.Rest.offered{+w} h: facts.old(t, Ctx(p, v, Sa.Rest.offered{w}, cs, run, pl, rs, m, i), y, q, max, st, ps, Mc.P.fs(p), qr, rs, a, c, m, r, g, new, old, {==}, ({==}, ({==}, {==})), h)
     case Sa.Rest.waits{+w} h: facts.old(t, Ctx(p, v, Sa.Rest.waits{w}, cs, run, pl, rs, m, i), y, q, max, st, ps, Mc.P.fs(p), qr, rs, a, c, m, r, g, new, old, {==}, ({==}, ({==}, {==})), h)
-    case Sa.Rest.asked{+w} h: all.ask(Facts(t, Ctx(p, v, Sa.Rest.asked{w}, cs, run, pl, rs, m, i), rs, a, c, m, new, old, Mk.Regs.next(r)), Sa.Free.at(Fx.Here{m, r, g, new, old}), Gc.And(Fx.Here.live(Fx.Fix{y, q, max, st, ps}, Fx.Here{m, r, g, new, old}), Sa.Spans.at(Fx.Here{m, r, g, new, old})), facts.old(t, Ctx(p, v, Sa.Rest.asked{w}, cs, run, pl, rs, m, i), y, q, max, st, ps, Mc.P.fs(p), qr, rs, a, c, m, r, g, new, old, {==}, ({==}, ({==}, {==})), h))
+    case Sa.Rest.asked{+w} h: facts.old(t, Ctx(p, v, Sa.Rest.asked{w}, cs, run, pl, rs, m, i), y, q, max, st, ps, Mc.P.fs(p), qr, rs, a, c, m, r, g, new, old, {==}, ({==}, ({==}, {==})), h)
 
 # What the loop needs
 # -------------------
@@ -274,7 +270,7 @@ def frees.keep(s: Sa.Rest, +c: Mx.Cx, +y: Rt.Layout, +ns: Nm.Names, +k: Nat, +m:
   Ms.Steers(s, Ms.Built{y, ns, Mc.P.pays(Mx.Cx.p(c))}, Fx.Here{m, r, g, new, old}, Fx.Here{n, Hp.Regs.at(r, i), g, new2, old2}):
   match s h f:
     case Sa.Rest.new{} h _: h
-    case Sa.Rest.asked{_} h _: h
+    case Sa.Rest.asked{_} Tuple{+x, Tuple{+y1, +z}} f: ((x, (y1, z)), free.keep(m, r, g, new, old, n, Hp.Regs.at(r, i), new2, old2, x, y1, z, f))
     case Sa.Rest.offered{_} Tuple{+x, Tuple{+y1, +z}} f: ((x, (y1, z)), free.keep(m, r, g, new, old, n, Hp.Regs.at(r, i), new2, old2, x, y1, z, f))
     case Sa.Rest.waits{_} Tuple{+x, Tuple{+y1, +z}} f: ((x, (y1, z)), free.keep(m, r, g, new, old, n, Hp.Regs.at(r, i), new2, old2, x, y1, z, f))
 
