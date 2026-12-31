@@ -80,6 +80,11 @@ def alloc.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.F
   F.one(Co.Fun.alloc(Ma.Code.collect(b), s, z), 6n, [N.C{2n}, N.C{1n}, N.C{3n}, N.C{1n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
     (F.input(z, s, fine), ({==}, ({==}, (F.values(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, (F.old(z, s, fine), (F.old(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, (F.values(z, s, fine), ({==}, (F.slack(z, s, fine), (F.old(z, s, fine), (F.old(z, s, fine), (F.slack(z, s, fine), (F.small(z, s, fine), (F.old(z, s, fine), Unit{})))))))))))))))))))))))))
 
+def handle.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
+  N.Is(Cm.Fun.handle(Cm.Ways{Ma.Code.reads(b), Ma.Code.codec(b), Ma.Code.block(b), Ma.Code.slots(b), s}), 3n, fs, ds):
+  F.one(Cm.Fun.handle(Cm.Ways{Ma.Code.reads(b), Ma.Code.codec(b), Ma.Code.block(b), Ma.Code.slots(b), s}), 3n, [N.C{63n}, N.C{63n}, N.C{61n}, N.C{63n}, N.C{57n}, N.J{60n}, N.C{66n}, N.C{57n}, N.J{60n}, N.C{56n}, N.J{60n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
+    ({==}, ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, (F.values(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))))
+
 def kids.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Cm.Fun.kids(Cm.Ways{Ma.Code.reads(b), Ma.Code.codec(b), Ma.Code.block(b), Ma.Code.slots(b), s}), 1n, fs, ds):
   F.one(Cm.Fun.kids(Cm.Ways{Ma.Code.reads(b), Ma.Code.codec(b), Ma.Code.block(b), Ma.Code.slots(b), s}), 1n, [N.C{63n}, N.J{61n}, N.J{61n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},

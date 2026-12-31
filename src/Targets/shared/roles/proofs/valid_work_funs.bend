@@ -69,6 +69,11 @@ def pack.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Fu
   F.one(Wo.Fun.pack(b), 14n, [N.C{0n}, N.C{106n}, N.C{0n}, N.C{110n}, N.J{56n}, N.J{56n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
     ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))))))
 
+def handle.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
+  N.Is(Cm.Fun.handle(Cm.Ways{Wo.Code.values(b), Wo.Code.codec(b), Wo.Code.block(b), Wo.Code.slots(b), s}), 3n, fs, ds):
+  F.one(Cm.Fun.handle(Cm.Ways{Wo.Code.values(b), Wo.Code.codec(b), Wo.Code.block(b), Wo.Code.slots(b), s}), 3n, [N.C{98n}, N.C{98n}, N.C{101n}, N.C{98n}, N.C{104n}, N.J{100n}, N.C{111n}, N.C{104n}, N.J{100n}, N.C{103n}, N.J{100n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
+    ({==}, ({==}, ({==}, ({==}, ({==}, (F.states(z, s, fine), ({==}, ({==}, ({==}, ({==}, (F.values(z, s, fine), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))))
+
 def kids.ok(+b: Nat, +z: Rt.Layout, +s: Ss.Slots, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), know: N.Know(Rows(b), fs, ds)) ->
   N.Is(Cm.Fun.kids(Cm.Ways{Wo.Code.values(b), Wo.Code.codec(b), Wo.Code.block(b), Wo.Code.slots(b), s}), 1n, fs, ds):
   F.one(Cm.Fun.kids(Cm.Ways{Wo.Code.values(b), Wo.Code.codec(b), Wo.Code.block(b), Wo.Code.slots(b), s}), 1n, [N.C{98n}, N.J{101n}, N.J{101n}], Rows(b), fs, ds, know, {==}, {==}, {==}, {==},
