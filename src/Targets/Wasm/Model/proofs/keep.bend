@@ -5,15 +5,14 @@
 
 import Base
 import ../../../../Shared/shared.bend as Sd
-import ../../../../Shared/bittree.bend as Bt
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/double.bend as Dou
 import ../../../../Shared/proofs/sums.bend as U
-import ../../../../Shared/proofs/bittree.bend as BtP
 import ../../../../Shared/proofs/times.bend as Tm
 import ../../shared/proofs/access.bend as A
+import ../../shared/proofs/mem.bend as M
 import ../../../Pair/Model/host.bend as H
 import ../../../Pair/proofs/parts.bend as Pt
 import ../shared/shared/memory.bend as Mm
@@ -109,17 +108,15 @@ def other.go(+d: Nat, +k: Nat, +j: Nat, +t: Nat, +m: Mm.Wasm.Bytes(), +v: B(), +
   {Mm.Wasm.Bytes.get.go(d, k, N.from(Nat.add(d, k), j), Mm.Wasm.Bytes.set.go(d, k, N.from(Nat.add(d, k), t), m, v)) == Mm.Wasm.Bytes.get.go(d, k, N.from(Nat.add(d, k), j), m) : B()}:
   +wj = N.from(Nat.add(d, k), j)
   +wt = N.from(Nat.add(d, k), t)
-  %Equal.sym(Mm.Wasm.Bytes(), Bt.BitTree.set_low(B(), d, k, wt, v, m), Bt.BitTree.set(B(), d, Sd.Word.low(d, k, wt), v, m), BtP.set_low.eq(B(), d, k, wt, v, m)) :
-    {Bt.BitTree.get_low_or(~B(), ~Word.zero(8n), d, k, wj, _) == Bt.BitTree.get_low_or(~B(), ~Word.zero(8n), d, k, wj, m) : B()}
-  %Equal.sym(Word(d), Sd.Word.low(d, k, wt), N.from(d, t), N.low(t, d, k)) :
-    {Bt.BitTree.get_low_or(~B(), ~Word.zero(8n), d, k, wj, Bt.BitTree.set(B(), d, _, v, m)) == Bt.BitTree.get_low_or(~B(), ~Word.zero(8n), d, k, wj, m) : B()}
-  %Equal.sym(B(), Bt.BitTree.get_low_or(~B(), ~Word.zero(8n), d, k, wj, Bt.BitTree.set(B(), d, N.from(d, t), v, m)), Bt.BitTree.get_or(~B(), ~Word.zero(8n), d, Sd.Word.low(d, k, wj), Bt.BitTree.set(B(), d, N.from(d, t), v, m)),
-    BtP.get_low_or.eq(~B(), ~Word.zero(8n), d, k, wj, Bt.BitTree.set(B(), d, N.from(d, t), v, m))) : {_ == Bt.BitTree.get_low_or(~B(), ~Word.zero(8n), d, k, wj, m) : B()}
-  %Equal.sym(B(), Bt.BitTree.get_low_or(~B(), ~Word.zero(8n), d, k, wj, m), Bt.BitTree.get_or(~B(), ~Word.zero(8n), d, Sd.Word.low(d, k, wj), m), BtP.get_low_or.eq(~B(), ~Word.zero(8n), d, k, wj, m)) :
-    {Bt.BitTree.get_or(~B(), ~Word.zero(8n), d, Sd.Word.low(d, k, wj), Bt.BitTree.set(B(), d, N.from(d, t), v, m)) == _ : B()}
-  %Equal.sym(Word(d), Sd.Word.low(d, k, wj), N.from(d, j), N.low(j, d, k)) : {Bt.BitTree.get_or(~B(), ~Word.zero(8n), d, _, Bt.BitTree.set(B(), d, N.from(d, t), v, m)) == Bt.BitTree.get_or(~B(), ~Word.zero(8n), d, _, m) : B()}
-  BtP.get_or.other(~B(), ~Word.zero(8n), d, N.from(d, j), N.from(d, t), v, m,
-    (%Equal.sym(Cmp, Word.cmp(d, N.from(d, j), N.from(d, t)), Nat.cmp(j, t), Q.cmp(d, j, t, hj, ht)) : {Cmp.is_eq(_) == False{} : Bool}; h))
+  %Equal.sym(Mm.Wasm.Bytes(), Mm.Wasm.Bytes.set.go(d, k, wt, m, v), M.Tree.set(d, Sd.Word.low(d, k, wt), m, v), M.set.eq(d, k, wt, m, v)) : {Mm.Wasm.Bytes.get.go(d, k, wj, _) == Mm.Wasm.Bytes.get.go(d, k, wj, m) : B()}
+  %Equal.sym(Word(d), Sd.Word.low(d, k, wt), N.from(d, t), N.low(t, d, k)) : {Mm.Wasm.Bytes.get.go(d, k, wj, M.Tree.set(d, _, m, v)) == Mm.Wasm.Bytes.get.go(d, k, wj, m) : B()}
+  %Equal.sym(B(), Mm.Wasm.Bytes.get.go(d, k, wj, M.Tree.set(d, N.from(d, t), m, v)), M.Tree.get(d, Sd.Word.low(d, k, wj), M.Tree.set(d, N.from(d, t), m, v)), M.get.eq(d, k, wj, M.Tree.set(d, N.from(d, t), m, v))) : {_ == Mm.Wasm.Bytes.get.go(d, k, wj, m) : B()}
+  %Equal.sym(B(), Mm.Wasm.Bytes.get.go(d, k, wj, m), M.Tree.get(d, Sd.Word.low(d, k, wj), m), M.get.eq(d, k, wj, m)) : {M.Tree.get(d, Sd.Word.low(d, k, wj), M.Tree.set(d, N.from(d, t), m, v)) == _ : B()}
+  %Equal.sym(Word(d), Sd.Word.low(d, k, wj), N.from(d, j), N.low(j, d, k)) : {M.Tree.get(d, _, M.Tree.set(d, N.from(d, t), m, v)) == M.Tree.get(d, _, m) : B()}
+  M.get.other(d, N.from(d, t), N.from(d, j), m, v,
+    (%Equal.sym(Cmp, Word.cmp(d, N.from(d, t), N.from(d, j)), Nat.cmp(t, j), Q.cmp(d, t, j, ht, hj)) : {Cmp.is_eq(_) == False{} : Bool};
+     %Q.neq.sym(j, t) : {_ == False{} : Bool};
+     h))
 
 def other.fit(w: Bool, +j: Nat, +t: Nat, +m: Mm.Wasm.Bytes(), +v: B(), +hj: {N.fits(Nat.add(Bits(w), 16n), j) == True{} : Bool}, +ht: {N.fits(Nat.add(Bits(w), 16n), t) == True{} : Bool}, +h: {Nat.is_eq(j, t) == False{} : Bool}) ->
   {Mm.Wasm.Bytes.get(w, N.from(64n, j), Mm.Wasm.Bytes.set(w, N.from(64n, t), m, v)) == Mm.Wasm.Bytes.get(w, N.from(64n, j), m) : B()}:

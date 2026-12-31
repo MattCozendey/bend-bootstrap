@@ -104,6 +104,13 @@ def plain.if(+ok: Bool, +s: Ex.Wasm.Store, -more: Ex.Wasm.Store -> Ex.Wasm.Plain
     case False{}:
       {==}
 
+def plain.pick(ok: Bool, +s: Ex.Wasm.Store, -p: Ex.Wasm.Plain, h: {Plain.mems(p) == Ex.Wasm.Store.mems(s) : MS()}) -> {Plain.mems(Bool.pick(Ex.Wasm.Plain, ok, p, Ex.Wasm.Plain.trap{s})) == Ex.Wasm.Store.mems(s) : MS()}:
+  match ok:
+    case True{}:
+      h
+    case False{}:
+      {==}
+
 def as_non_null.if(ok: Bool, -a: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store) -> {Plain.mems(Bool.pick(Ex.Wasm.Plain, ok, Ex.Wasm.Plain.trap{s}, Ex.Wasm.Plain.ok{a, s})) == Ex.Wasm.Store.mems(s) : MS()}:
   match ok:
     case True{}:
@@ -465,7 +472,7 @@ def exec.global_set(+i: U32, +stack: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store)
 def exec.table_get.of(+t: Maybe<&2, Ex.Wasm.Tab>, +i: Word(64n), +stack: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store) -> {Plain.mems(Ex.Wasm.exec.table_get.of(t, i, stack, s)) == Ex.Wasm.Store.mems(s) : MS()}:
   match t:
     case Some{Ex.Wasm.Tab{_, +size, _, +refs}}:
-      plain.if(Ex.Wasm.fits64(size, i, Ex.Wasm.one()), s, s2 => Ex.Wasm.Plain.ok{Con{Ex.Wasm.Refs.get(refs, i), stack}, s2}, s2 => {==})
+      plain.pick(Ex.Wasm.fits64(size, i, Ex.Wasm.one()), s, Ex.Wasm.Plain.ok{Con{Ex.Wasm.Refs.get(refs, i), stack}, s}, {==})
     case None{}:
       {==}
 
@@ -479,7 +486,7 @@ def exec.table_get(+x: U32, +stack: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store) 
 def exec.table_set.of(+t: Maybe<&2, Ex.Wasm.Tab>, +x: U32, +i: Word(64n), +v: Sx.Wasm.Value, +stack: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store) -> {Plain.mems(Ex.Wasm.exec.table_set.of(t, x, i, v, stack, s)) == Ex.Wasm.Store.mems(s) : MS()}:
   match t:
     case Some{Ex.Wasm.Tab{+is64, +size, +max, +refs}}:
-      plain.if(Ex.Wasm.fits64(size, i, Ex.Wasm.one()), s, s2 => Ex.Wasm.Plain.ok{stack, Ex.Wasm.Store.with_table(s2, x, Ex.Wasm.Tab{is64, size, max, Ex.Wasm.Refs.set(refs, i, v)})}, s2 => Store.with_table(s2, x, Ex.Wasm.Tab{is64, size, max, Ex.Wasm.Refs.set(refs, i, v)}))
+      plain.pick(Ex.Wasm.fits64(size, i, Ex.Wasm.one()), s, Ex.Wasm.Plain.ok{stack, Ex.Wasm.Store.with_table(s, x, Ex.Wasm.Tab{is64, size, max, Ex.Wasm.Refs.set(refs, i, v)})}, Store.with_table(s, x, Ex.Wasm.Tab{is64, size, max, Ex.Wasm.Refs.set(refs, i, v)}))
     case None{}:
       {==}
 
@@ -505,7 +512,7 @@ def exec.table_size(+x: U32, +stack: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store)
 def exec.table_fill.of(+t: Maybe<&2, Ex.Wasm.Tab>, +x: U32, +i: Word(64n), +v: Sx.Wasm.Value, +n: Word(64n), +stack: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store) -> {Plain.mems(Ex.Wasm.exec.table_fill.of(t, x, i, v, n, stack, s)) == Ex.Wasm.Store.mems(s) : MS()}:
   match t:
     case Some{Ex.Wasm.Tab{+is64, +size, +max, +refs}}:
-      plain.if(Ex.Wasm.fits64(size, i, n), s, s2 => Ex.Wasm.Plain.ok{stack, Ex.Wasm.Store.with_table(s2, x, Ex.Wasm.Tab{is64, size, max, Ex.Wasm.Refs.fill(refs, i, v, n)})}, s2 => Store.with_table(s2, x, Ex.Wasm.Tab{is64, size, max, Ex.Wasm.Refs.fill(refs, i, v, n)}))
+      plain.pick(Ex.Wasm.fits64(size, i, n), s, Ex.Wasm.Plain.ok{stack, Ex.Wasm.Store.with_table(s, x, Ex.Wasm.Tab{is64, size, max, Ex.Wasm.Refs.fill(refs, i, v, n)})}, Store.with_table(s, x, Ex.Wasm.Tab{is64, size, max, Ex.Wasm.Refs.fill(refs, i, v, n)}))
     case None{}:
       {==}
 
@@ -543,7 +550,7 @@ def exec.table_copy(+x: U32, +y: U32, +stack: List<&2, Sx.Wasm.Value>, +s: Ex.Wa
 def exec.table_init.of(+t: Maybe<&2, Ex.Wasm.Tab>, +xs: Maybe<&2, List<&2, Sx.Wasm.Value>>, +x: U32, +i: Word(64n), +n: Word(64n), +stack: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store) -> {Plain.mems(Ex.Wasm.exec.table_init.of(t, xs, x, i, n, stack, s)) == Ex.Wasm.Store.mems(s) : MS()}:
   match t xs:
     case Some{Ex.Wasm.Tab{+is64, +size, +max, +refs}} Some{+ys}:
-      plain.if(Ex.Wasm.fits64(size, i, n), s, s2 => Ex.Wasm.Plain.ok{stack, Ex.Wasm.Store.with_table(s2, x, Ex.Wasm.Tab{is64, size, max, Ex.Wasm.Refs.write(ys, i, refs)})}, s2 => Store.with_table(s2, x, Ex.Wasm.Tab{is64, size, max, Ex.Wasm.Refs.write(ys, i, refs)}))
+      plain.pick(Ex.Wasm.fits64(size, i, n), s, Ex.Wasm.Plain.ok{stack, Ex.Wasm.Store.with_table(s, x, Ex.Wasm.Tab{is64, size, max, Ex.Wasm.Refs.write(ys, i, refs)})}, Store.with_table(s, x, Ex.Wasm.Tab{is64, size, max, Ex.Wasm.Refs.write(ys, i, refs)}))
     case None{} _:
       {==}
     case Some{Ex.Wasm.Tab{_, _, _, _}} None{}:
