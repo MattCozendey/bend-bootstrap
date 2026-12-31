@@ -1,7 +1,7 @@
-# roles: the laws that a step of a helper uses, from those that are open
-# ======================================================================
+# roles: the laws that a step of a helper uses, from the one that is open
+# =======================================================================
 #
-# A step uses each law many times, and a premise can be used once. Here each list of laws of helper_step.bend comes from a list of only the open ones: Open. The
+# A step uses each law many times, and a premise can be used once. Here each list of laws of helper_step.bend comes from a list of only the open one: Open. The
 # other laws are proven, and are defs. Real: one number of steps for each stretch.
 
 import Base
@@ -25,7 +25,6 @@ import ./work_notes.bend as No
 import ./work_any.bend as Wy
 import ./main_end_spec.bend as Me
 import ./work_row_spec.bend as Ws
-import ./go_spec.bend as Gs
 import ./go_law.bend as Go
 import ./hook_law.bend as Hk
 import ./next_law.bend as Nx
@@ -38,6 +37,9 @@ import ./answer_law.bend as An
 import ./collect_room.bend as Cr
 import ./work_rest.bend as Re
 import ./work_row_law.bend as Rl
+import ./work_stuck.bend as Wst
+import ./never_live.bend as Nl
+import ./kinds_live.bend as Kl
 
 # How many steps
 # --------------
@@ -79,22 +81,18 @@ def rows(+memory: Rt.Layout, h: Target(memory)) -> Eh.Fits(memory):
 # What is open
 # ------------
 
-def Open(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat) -> Type:
-  Sp.Never.law(~limits) & Sp.Kinds.law(~limits) & Sp.Stuck.law(~memory, ~limits, ~steps)
+# Turns.live of never_live.bend, as often as Never.law and Kinds.law use it
+def Open(~limits: Cfg.Limits) -> Type:
+  Nl.Turns.live(~limits, False{}) & Nl.Turns.live(~limits, True{}) & Nl.Turns.live(~limits, False{}) & Nl.Turns.live(~limits, True{})
 
-def Opens(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, n: Nat) -> Type:
+def Opens(~limits: Cfg.Limits, n: Nat) -> Type:
   match n:
     case 0n: Unit
-    case 1n+m: Open(~memory, ~limits, ~steps) & Opens(~memory, ~limits, ~steps, m)
+    case 1n+m: Open(~limits) & Opens(~limits, m)
 
-def opens.con(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, -n: Nat, -m: Nat, a: Open(~memory, ~limits, ~steps), h: Opens(~memory, ~limits, ~steps, n) & Opens(~memory, ~limits, ~steps, m)) -> Opens(~memory, ~limits, ~steps, 1n+n) & Opens(~memory, ~limits, ~steps, m):
-  (b, c) = h
-  ((a, b), c)
-
-def opens.split(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, n: Nat, +m: Nat, h: Opens(~memory, ~limits, ~steps, Nat.add(n, m))) -> Opens(~memory, ~limits, ~steps, n) & Opens(~memory, ~limits, ~steps, m):
-  match n h:
-    case 0n h1: (Unit{}, h1)
-    case 1n+p Tuple{a, h1}: opens.con(~memory, ~limits, ~steps, p, m, a, opens.split(~memory, ~limits, ~steps, p, m, h1))
+def both(~limits: Cfg.Limits, h: Open(~limits)) -> Sp.Never.law(~limits) & Sp.Kinds.law(~limits):
+  match h:
+    case Tuple{a, Tuple{b, Tuple{c, d}}}: (Nl.never.law(~limits, a), Kl.kinds.law(~limits, b, c, d))
 
 # The laws of the stretches with this number
 # ------------------------------------------
@@ -132,39 +130,48 @@ def finish(~memory: Rt.Layout, ~limits: Cfg.Limits) -> Sp.Finish.law(~memory, ~l
     more.wide(Gc.Alt(Sp.Gives.up(e), Sp.Work.tells(names, Rup.Source.program(~memory, src), r, t, us, ds, vs, h, e)), Fi.Finish.count(r), Real(r), le.finish(r), n, e,
       Fi.finish(~memory, ~limits, src, max, names, r, run, of, t, us, js, c, ds, vs, qs, w, h, last, n, e, ee))
 
-def go(~memory: Rt.Layout, ~limits: Cfg.Limits) -> Gs.Go.law(~memory, ~limits, ~(r => Real(r))):
+def go(~memory: Rt.Layout, ~limits: Cfg.Limits) -> Sp.Go.law(~memory, ~limits, ~(r => Real(r))):
   +src => +max => +names => +r => +run => of => +t => +us => +js => +c => cell => +qs => +h => +k => w => +n => +e => st =>
     Go.go(~memory, ~limits, src, max, names, r, run, of, t, us, js, c, cell, qs, h, k, w, n, e, st, Real(r), le.go(r))
+
+def stuck.wide(+r: Sa.Role, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +a: Sp.Near, +b: Nat, +big: Nat, +le: Gc.Le(b, big), +n: Nat, +e: Nt.Res,
+  h: Gc.Alt(Sa.Works.wrong(r, us), Gc.Alt(Ss.Ends.more(b, n, e), Gc.Alt(Sp.Gives.up(e), Sp.Work.closes(r, t, us, a, b, n, e))))) -> Gc.Alt(Sa.Works.wrong(r, us), Gc.Alt(Ss.Ends.more(big, n, e), Gc.Alt(Sp.Gives.up(e), Sp.Work.closes(r, t, us, a, big, n, e)))):
+  match h:
+    case Inl{w}: Inl{w}
+    case Inr{Inl{Tuple{w, +lt}}}: Inr{Inl{(w, K.lt.le.lt(n, b, big, lt, le))}}
+    case Inr{Inr{Inl{w}}}: Inr{Inr{Inl{w}}}
+    case Inr{Inr{Inr{Tuple{+js, Tuple{+c, Tuple{+ds, Tuple{+vs, Tuple{+qs, Tuple{+w, Tuple{+k, Tuple{+m, Tuple{+ee, Tuple{+fu, z}}}}}}}}}}}}}:
+      Inr{Inr{Inr{(js, (c, (ds, (vs, (qs, (w, (k, (m, (ee, (Wy.fuel.wide(b, big, le, n, m, fu), z))))))))))}}}
+
+def stuck(~memory: Rt.Layout, ~limits: Cfg.Limits, +tg: Target(memory)) -> Sp.Stuck.law(~memory, ~limits, ~(r => Real(r))):
+  +src => +max => +names => +r => +run => +of => +t => +us => +k => +o => +i => +c => +ds => +vs => +qs => +g => +ws => +h => +w => +no => +n => +e => +eq =>
+    stuck.wide(r, t, us, Sp.Runs.near(qs, i), Bl.Steps(r, 3n), Real(r), le.block(r), n, e,
+      Wst.stuck.law(~memory, ~limits, blocks(memory, tg))(src)(max)(names)(r)(run)(of)(t)(us)(k)(o)(i)(c)(ds)(vs)(qs)(g)(ws)(h)(w)(no)(n)(e)(eq))
 
 # The lists of laws
 # -----------------
 
-def many(~memory: Rt.Layout, ~limits: Cfg.Limits, +tg: Target(memory), n: Nat, h: Opens(~memory, ~limits, ~(r => Real(r)), n)) -> Ch.Many(~memory, ~limits, ~(r => Real(r)), n):
-  match n h:
-    case 0n _: Unit{}
-    case 1n+m Tuple{Tuple{_, Tuple{_, st}}, rest}:
-      ((next(~memory, ~limits, tg), (reply(~memory, ~limits, tg), (refuse(~memory, ~limits, tg), (block(~memory, ~limits, tg), (finish(~memory, ~limits), st))))), many(~memory, ~limits, tg, m, rest))
+def many(~memory: Rt.Layout, ~limits: Cfg.Limits, +tg: Target(memory), n: Nat) -> Ch.Many(~memory, ~limits, ~(r => Real(r)), n):
+  match n:
+    case 0n: Unit{}
+    case 1n+m:
+      ((next(~memory, ~limits, tg), (reply(~memory, ~limits, tg), (refuse(~memory, ~limits, tg), (block(~memory, ~limits, tg), (finish(~memory, ~limits), stuck(~memory, ~limits, tg)))))), many(~memory, ~limits, tg, m))
 
 def enter(~memory: Rt.Layout, ~limits: Cfg.Limits, +tg: Target(memory)) -> Sp.Work.enter.law(~memory, ~limits, ~(r => Eh.Steps(r))):
   Eh.enter(~memory, ~limits, El.alloc.any(), El.collect.any(), rows(memory, tg))
 
+def laws.with(~memory: Rt.Layout, ~limits: Cfg.Limits, +tg: Target(memory), +q: Nat, a: Sp.Never.law(~limits) & Sp.Kinds.law(~limits), b: Sp.Never.law(~limits) & Sp.Kinds.law(~limits)) -> Gi.Laws(~memory, ~limits, ~(r => Real(r)), ~(r => Eh.Steps(r)), q):
+  (nv, kd) = a
+  (n2, k2) = b
+  (nv, (kd, (n2, (k2, (enter(~memory, ~limits, tg), (many(~memory, ~limits, tg, 1n+q), (Re.law.of(~memory, ~limits), (go(~memory, ~limits), (Rl.row.is_right(), An.answer.law(~limits))))))))))
+
 # FACT: the laws for q rounds
-def laws(~memory: Rt.Layout, ~limits: Cfg.Limits, +tg: Target(memory), +q: Nat, h: Opens(~memory, ~limits, ~(r => Real(r)), 3n+q)) -> Gi.Laws(~memory, ~limits, ~(r => Real(r)), ~(r => Eh.Steps(r)), q):
-  ((nv, (kd, _)), ((n2, (k2, _)), rest)) = h
-  (nv, (kd, (n2, (k2, (enter(~memory, ~limits, tg), (many(~memory, ~limits, tg, 1n+q, rest), (Re.law.of(~memory, ~limits), (go(~memory, ~limits), (Rl.row.is_right(), An.answer.law(~limits))))))))))
-
-def Need(n: Nat, +q: Nat) -> Nat:
-  match n:
-    case 0n: 0n
-    case 1n+m: Nat.add(3n+q, Need(m, q))
-
-def copies.with(~memory: Rt.Layout, ~limits: Cfg.Limits, +tg: Target(memory), +q: Nat, +m: Nat, f: Opens(~memory, ~limits, ~(r => Real(r)), Need(m, q)) -> No.Copies(~memory, ~limits, ~(r => Real(r)), ~(r => Eh.Steps(r)), m, q),
-  h: Opens(~memory, ~limits, ~(r => Real(r)), 3n+q) & Opens(~memory, ~limits, ~(r => Real(r)), Need(m, q))) -> No.Copies(~memory, ~limits, ~(r => Real(r)), ~(r => Eh.Steps(r)), 1n+m, q):
-  (a, b) = h
-  (laws(~memory, ~limits, tg, q, a), f(b))
+def laws(~memory: Rt.Layout, ~limits: Cfg.Limits, +tg: Target(memory), +q: Nat, h: Opens(~limits, 2n)) -> Gi.Laws(~memory, ~limits, ~(r => Real(r)), ~(r => Eh.Steps(r)), q):
+  (a, (b, _)) = h
+  laws.with(~memory, ~limits, tg, q, both(~limits, a), both(~limits, b))
 
 # FACT: n times
-def copies(~memory: Rt.Layout, ~limits: Cfg.Limits, +tg: Target(memory), n: Nat, +q: Nat, h: Opens(~memory, ~limits, ~(r => Real(r)), Need(n, q))) -> No.Copies(~memory, ~limits, ~(r => Real(r)), ~(r => Eh.Steps(r)), n, q):
+def copies(~memory: Rt.Layout, ~limits: Cfg.Limits, +tg: Target(memory), n: Nat, +q: Nat, h: Opens(~limits, Nat.double(n))) -> No.Copies(~memory, ~limits, ~(r => Real(r)), ~(r => Eh.Steps(r)), n, q):
   match n h:
     case 0n _: Unit{}
-    case 1n+(+m) h1: copies.with(~memory, ~limits, tg, q, m, x => copies(~memory, ~limits, tg, m, q, x), opens.split(~memory, ~limits, ~(r => Real(r)), 3n+q, Need(m, q), h1))
+    case 1n+m Tuple{a, Tuple{b, rest}}: (laws.with(~memory, ~limits, tg, q, both(~limits, a), both(~limits, b)), copies(~memory, ~limits, tg, m, q, rest))

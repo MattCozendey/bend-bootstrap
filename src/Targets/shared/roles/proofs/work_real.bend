@@ -23,76 +23,7 @@ import ./role_fine.bend as Rf
 import ./never.bend as Nv
 import ./state.bend as Sa
 import ./steps.bend as Sp
-
-# Kinds
-# -----
-
-def kind.pick(b: Bool, +x: Fl.Val, +h: {Bool.or(Fl.Val.is_term(x), Sa.Val.is_list(x)) == True{} : Bool}) -> {Bool.or(Fl.Val.is_term(Bool.pick(Fl.Val, b, x, Fl.Val.opq{})), Sa.Val.is_list(Bool.pick(Fl.Val, b, x, Fl.Val.opq{}))) == True{} : Bool}:
-  match b:
-    case True{}: h
-    case False{}: {==}
-
-def kind.hole(b: Bool, +x: Fl.Val, +h: {Bool.or(Fl.Val.is_term(x), Sa.Val.is_list(x)) == True{} : Bool}) -> {Bool.or(Fl.Val.is_term(Bool.pick(Fl.Val, b, Fl.Val.opq{}, x)), Sa.Val.is_list(Bool.pick(Fl.Val, b, Fl.Val.opq{}, x))) == True{} : Bool}:
-  match b:
-    case True{}: {==}
-    case False{}: h
-
-def kinds.values(vs: Fl.Val, +k: Nat, +bs: List<&2, Fl.Block>, +p: Pa.Place, +i: Nat, h: Ss.T(Sa.Levels.are_kinds(vs))) -> Ss.T(Sa.Levels.are_kinds(Pa.Offer.values(k, bs, p, vs, i))):
-  match vs h:
-    case Fl.Val.nil{} _: {==}
-    case Fl.Val.con{+x, +rest} +h1:
-      +a = {Bool.or(Fl.Val.is_term(x), Sa.Val.is_list(x)) : Bool}
-      +b = {Pa.Place.needs(k, bs, p, i) : Bool}
-      +y = {Bool.pick(Fl.Val, b, x, Fl.Val.opq{}) : Fl.Val}
-      K.and.i(Bool.or(Fl.Val.is_term(y), Sa.Val.is_list(y)), Sa.Levels.are_kinds(Pa.Offer.values(k, bs, p, rest, 1n+i)), kind.pick(b, x, K.and.l(a, Sa.Levels.are_kinds(rest), h1)), kinds.values(rest, k, bs, p, 1n+i, K.and.r(a, Sa.Levels.are_kinds(rest), h1)))
-    case Fl.Val.lab{+x0} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Pa.Offer.values(k, bs, p, Fl.Val.lab{x0}, i))), h1)
-    case Fl.Val.rfl{} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Pa.Offer.values(k, bs, p, Fl.Val.rfl{}, i))), h1)
-    case Fl.Val.opq{} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Pa.Offer.values(k, bs, p, Fl.Val.opq{}, i))), h1)
-    case Fl.Val.tup{+x0, +x1, +x2} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Pa.Offer.values(k, bs, p, Fl.Val.tup{x0, x1, x2}, i))), h1)
-    case Fl.Val.ctor{+x0, +x1} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Pa.Offer.values(k, bs, p, Fl.Val.ctor{x0, x1}, i))), h1)
-    case Fl.Val.nat{+x0} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Pa.Offer.values(k, bs, p, Fl.Val.nat{x0}, i))), h1)
-    case Fl.Val.u32{+x0} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Pa.Offer.values(k, bs, p, Fl.Val.u32{x0}, i))), h1)
-    case Fl.Val.word{+x0, +x1} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Pa.Offer.values(k, bs, p, Fl.Val.word{x0, x1}, i))), h1)
-    case Fl.Val.odd{+x0} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Pa.Offer.values(k, bs, p, Fl.Val.odd{x0}, i))), h1)
-    case Fl.Val.fun{+x0, +x1} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Pa.Offer.values(k, bs, p, Fl.Val.fun{x0, x1}, i))), h1)
-    case Fl.Val.exp{+x0, +x1} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Pa.Offer.values(k, bs, p, Fl.Val.exp{x0, x1}, i))), h1)
-
-def kinds.left(vs: Fl.Val, +hs: Nc.Holes(), +i: Nat, h: Ss.T(Sa.Levels.are_kinds(vs))) -> Ss.T(Sa.Levels.are_kinds(Ro.Values.left(vs, hs, i))):
-  match vs h:
-    case Fl.Val.nil{} _: {==}
-    case Fl.Val.con{+x, +rest} +h1:
-      +a = {Bool.or(Fl.Val.is_term(x), Sa.Val.is_list(x)) : Bool}
-      +b = {Nc.Holes.has(hs, i) : Bool}
-      +y = {Bool.pick(Fl.Val, b, Fl.Val.opq{}, x) : Fl.Val}
-      K.and.i(Bool.or(Fl.Val.is_term(y), Sa.Val.is_list(y)), Sa.Levels.are_kinds(Ro.Values.left(rest, hs, 1n+i)), kind.hole(b, x, K.and.l(a, Sa.Levels.are_kinds(rest), h1)), kinds.left(rest, hs, 1n+i, K.and.r(a, Sa.Levels.are_kinds(rest), h1)))
-    case Fl.Val.lab{+x0} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Ro.Values.left(Fl.Val.lab{x0}, hs, i))), h1)
-    case Fl.Val.rfl{} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Ro.Values.left(Fl.Val.rfl{}, hs, i))), h1)
-    case Fl.Val.opq{} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Ro.Values.left(Fl.Val.opq{}, hs, i))), h1)
-    case Fl.Val.tup{+x0, +x1, +x2} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Ro.Values.left(Fl.Val.tup{x0, x1, x2}, hs, i))), h1)
-    case Fl.Val.ctor{+x0, +x1} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Ro.Values.left(Fl.Val.ctor{x0, x1}, hs, i))), h1)
-    case Fl.Val.nat{+x0} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Ro.Values.left(Fl.Val.nat{x0}, hs, i))), h1)
-    case Fl.Val.u32{+x0} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Ro.Values.left(Fl.Val.u32{x0}, hs, i))), h1)
-    case Fl.Val.word{+x0, +x1} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Ro.Values.left(Fl.Val.word{x0, x1}, hs, i))), h1)
-    case Fl.Val.odd{+x0} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Ro.Values.left(Fl.Val.odd{x0}, hs, i))), h1)
-    case Fl.Val.fun{+x0, +x1} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Ro.Values.left(Fl.Val.fun{x0, x1}, hs, i))), h1)
-    case Fl.Val.exp{+x0, +x1} h1: K.ff(Ss.T(Sa.Levels.are_kinds(Ro.Values.left(Fl.Val.exp{x0, x1}, hs, i))), h1)
-
-def Offer.vals(o: Pa.Offer) -> Fl.Val:
-  match o:
-    case Pa.Offer{_, vs, _}: vs
-
-def Place.vals(x: Pa.Place) -> Fl.Val:
-  match x:
-    case Pa.Place{Fl.Frame{_, vs}, _}: vs
-
-# FACT: the levels of a call that a run has are kinds
-def kinds.offer(+k: Nat, +bs: List<&2, Fl.Block>, x: Pa.Place, +u: Pa.Offer, b: Maybe<&2, Nc.Beside>, +e: {Pa.Offer.if(b, Pa.Offer.make(k, bs, x)) == Some{u} : Maybe<&2, Pa.Offer>}, h: Ss.T(Sa.Levels.are_kinds(Place.vals(x)))) -> Ss.T(Sa.Levels.are_kinds(Offer.vals(u))):
-  match x b e h:
-    case Pa.Place{Fl.Frame{+f, +vs}, +hs} Some{_} +e1 +h1:
-      +m = {Pa.Offer.make(k, bs, Pa.Place{Fl.Frame{f, vs}, hs}) : Pa.Offer}
-      %K.some.inj(Pa.Offer, m, u, e1) : Ss.T(Sa.Levels.are_kinds(Offer.vals(_)))
-      kinds.values(vs, k, bs, Pa.Place{Fl.Frame{f, vs}, hs}, 1n, h1)
-    case Pa.Place{Fl.Frame{+f, +vs}, +hs} None{} +e1 _: K.none.some(Pa.Offer, Ss.T(Sa.Levels.are_kinds(Offer.vals(u))), u, e1)
+import ./kinds_left.bend as Kl
 
 # Places
 # ------
@@ -207,7 +138,7 @@ def Bs(~limits: Cfg.Limits, +q: Fs.Prog) -> List<&2, Fl.Block>:
 # the two halves of Kinds.law
 def Kinds.frame(~limits: Cfg.Limits) -> Type:
   @+q: Fs.Prog -> @+p: T.Bytes() -> @+i: T.Bytes() -> @+rs: List<&2, T.Bytes()> -> @+good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}) ->
-    @+path: Pa.Path -> @+f: Nt.Fn -> @+vs: Fl.Val -> @+gs: Nc.Holes() -> {Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{Pa.Place{Fl.Frame{f, vs}, gs}} : Maybe<&2, Pa.Place>} -> Ss.T(Sa.Levels.are_kinds(vs))
+    @+path: Pa.Path -> @+f: Nt.Fn -> @+vs: Fl.Val -> @+gs: Nc.Holes() -> {Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{Pa.Place{Fl.Frame{f, vs}, gs}} : Maybe<&2, Pa.Place>} -> Ss.T(Sa.Levels.are_kinds(Ro.Values.left(vs, gs, 1n)))
 
 def Kinds.value(~limits: Cfg.Limits) -> Type:
   @+q: Fs.Prog -> @+p: T.Bytes() -> @+i: T.Bytes() -> @+rs: List<&2, T.Bytes()> -> @+good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}) ->
@@ -219,24 +150,23 @@ def Wrong(~limits: Cfg.Limits, +q: Fs.Prog, +u: Pa.Offer) -> Data:
   Gc.Alt(Sa.Job.wrong(Nv.Prog.cuts(q), Bs(~limits, q), u), Gc.Alt(Sa.Job.loose(Nv.Prog.cuts(q), Bs(~limits, q), u), Sa.Offer.mixed(u)))
 
 def needed.kinds(~limits: Cfg.Limits, first: Kinds.frame(~limits), +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: Nv.Bs(), +good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}), +u: Pa.Offer, +path: Pa.Path, +k: Nat,
-  h: Hp.Ex(Pa.Place, x => Gc.And({Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{x} : Maybe<&2, Pa.Place>}, {Pa.Place.offer(k, Fs.Prog.blocks(q), x) == Some{u} : Maybe<&2, Pa.Offer>}))) -> Ss.T(Sa.Levels.are_kinds(Offer.vals(u))):
+  h: Hp.Ex(Pa.Place, x => Gc.And({Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs) == Some{x} : Maybe<&2, Pa.Place>}, {Pa.Place.offer(k, Fs.Prog.blocks(q), x) == Some{u} : Maybe<&2, Pa.Offer>}))) -> Ss.T(Sa.Levels.are_kinds(Kl.Offer.vals(u))):
   match h:
     case Tuple{Pa.Place{Fl.Frame{+f, +vs}, +gs}, Tuple{+e, +a}}:
-      +x = {Pa.Place{Fl.Frame{f, vs}, gs} : Pa.Place}
-      kinds.offer(k, Fs.Prog.blocks(q), x, u, Pa.Place.beside(k, Fs.Prog.blocks(q), x), a, first(q, p, i, rs, good, path, f, vs, gs, e))
+      Kl.offer(k, Fs.Prog.blocks(q), f, vs, gs, u, a, first(q, p, i, rs, good, path, f, vs, gs, e))
 
 # the levels of the frame of a call that the run has
-def real.kinds(~limits: Cfg.Limits, first: Kinds.frame(~limits), +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: Nv.Bs(), +good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}), +u: Pa.Offer, r: Nv.Real(q, i, rs, u)) -> Ss.T(Sa.Levels.are_kinds(Offer.vals(u))):
+def real.kinds(~limits: Cfg.Limits, first: Kinds.frame(~limits), +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: Nv.Bs(), +good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}), +u: Pa.Offer, r: Nv.Real(q, i, rs, u)) -> Ss.T(Sa.Levels.are_kinds(Kl.Offer.vals(u))):
   match u r:
     case +u1 Inl{Tuple{+path, Tuple{+k, +e}}}: needed.kinds(~limits, first, q, p, i, rs, good, u1, path, k, bind.inv(Pa.Path.fork(Fs.Prog.blocks(q), path, i, rs), k, Fs.Prog.blocks(q), u1, e))
-    case Pa.Offer{+f, +us, +hs} Inr{Tuple{+path, Tuple{+vs, Tuple{+gs, Tuple{+k, Tuple{+e, Tuple{_, Tuple{+eu, _}}}}}}}}:
+    case Pa.Offer{+f, +us, +hs} Inr{Tuple{+path, Tuple{+vs, Tuple{+gs, Tuple{+k, Tuple{+e, Tuple{+ih, Tuple{+eu, _}}}}}}}}:
       %Equal.sym(Fl.Val, us, Ro.Values.left(vs, hs, 1n), eu) : Ss.T(Sa.Levels.are_kinds(_))
-      kinds.left(vs, hs, 1n, first(q, p, i, rs, good, path, f, vs, gs, e))
+      Kl.stuck(vs, gs, hs, 1n, ih, first(q, p, i, rs, good, path, f, vs, gs, e))
 
 # never.bend, for a run that is good
 def never(~limits: Cfg.Limits, nv: Nv.Never(~limits), +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: Nv.Bs(), good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}), +u: Pa.Offer, +r: Nv.Real(q, i, rs, u), +g: Nt.Fn, +cut: Nv.Is.cut(q, g, u), +m: Nat, e: {Nv.Helper.at(~limits, q, g, u, m) == Fl.Step.wrong{} : Fl.Step}) -> Empty:
   match good:
-    case Tuple{+n, Tuple{+ds, Tuple{+hs, Tuple{+read, Tuple{+ok, Tuple{+eq, Tuple{_, +apart}}}}}}}: nv(n, ds, hs, q, p, read, ok, eq, apart, i, rs, u, r, g, cut, m, e)
+    case Tuple{+n, Tuple{+ds, Tuple{+hs, Tuple{+read, Tuple{+ok, Tuple{+eq, Tuple{+fine, +apart}}}}}}}: nv(n, ds, hs, q, p, read, ok, eq, apart, fine, i, rs, u, r, g, cut, m, e)
 
 def fine.with(~limits: Cfg.Limits, nv: Nv.Never(~limits), first: Kinds.frame(~limits), second: Kinds.value(~limits), +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: Nv.Bs(), +good: Sp.Run.good(~limits, Ro.Run{q, p, i, rs}), u: Pa.Offer, +r: Nv.Real(q, i, rs, u), h: Wrong(~limits, q, u)) -> Empty:
   match u r h:

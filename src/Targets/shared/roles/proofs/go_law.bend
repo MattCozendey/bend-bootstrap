@@ -1,7 +1,7 @@
 # roles: a helper goes on after its row
 # =====================================
 #
-# LAW go: Go.law of go_spec.bend, with the functions that Work.built says. The cell of the stop is right in the heap (Resumes of work_row_spec.bend).
+# LAW go: Go.law of steps.bend, with the functions that Work.built says. The cell of the stop is right in the heap (Resumes of work_row_spec.bend).
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -34,7 +34,6 @@ import ./help_linked.bend as Hl
 import ./work_row.bend as Wrw
 import ./work_go.bend as Wg
 import ./work_any.bend as Wy
-import ./go_spec.bend as Gs
 
 # What the builder gives
 # ----------------------
@@ -55,7 +54,7 @@ def base.of(+m: List<&2, Nt.Wd>, +g: Gc.Regs, +i: Hp.Eng, +new: List<&2, Gc.Spot
   (Gc.Regs.hp(g), (e, K.le.refl(Gc.Regs.hp(g))))
 
 def go.with(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +gs: R.Funs(), +b: Nat, +s: Sl2.Slots, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), js: List<&2, Th.Call>, c: Sa.Stop, +qs: Th.Nexts(), +h: Ss.Here, k: Ss.Here, f: Found(gs, b, s),
-  cell: Gs.Cell(c), fi: Sa.Stop.fine(js, c, cs, Ss.Fix.bs(x), us), w: Ws.Work.goes(Sa.Role{x, gs, b, s, cs, pg}, t, us, js, c, qs, h, k), +n: Nat, +e: Nt.Res, st: Ws.Starts(Sa.Role{x, gs, b, s, cs, pg}, c, k, n, e)) ->
+  cell: Sp.Stop.has_cell(c), fi: Sa.Stop.fine(js, c, cs, Ss.Fix.bs(x), us), w: Ws.Work.goes(Sa.Role{x, gs, b, s, cs, pg}, t, us, js, c, qs, h, k), +n: Nat, +e: Nt.Res, st: Ws.Starts(Sa.Role{x, gs, b, s, cs, pg}, c, k, n, e)) ->
   Sp.Work.next(Sa.Role{x, gs, b, s, cs, pg}, t, us, Wg.Start.near(qs), 1n, n, e):
   match js c k f cell fi w st:
     case Nil{} Sa.Stop.none{} _ _ no _ _ _: Empty.absurd(Sp.Work.next(Sa.Role{x, gs, b, s, cs, pg}, t, us, Wg.Start.near(qs), 1n, n, e), no)
@@ -85,27 +84,27 @@ def goes.fine(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +s: Sl2.Slots, +cs: List<&2, C
   match w:
     case Tuple{Tuple{_, Tuple{_, a}}, _}: a
 
-def go.role(+y0: Rt.Layout, +ns: Nm.Names, +names: B.Names, r: Sa.Role, built: Ws.Work.built(y0, ns, names, r), +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +js: List<&2, Th.Call>, +c: Sa.Stop, cell: Gs.Cell(c), +qs: Th.Nexts(), +h: Ss.Here, +k: Ss.Here, w: Ws.Work.goes(r, t, us, js, c, qs, h, k), +n: Nat, +e: Nt.Res, st: Ws.Starts(r, c, k, n, e)) ->
+def go.role(+y0: Rt.Layout, +ns: Nm.Names, +names: B.Names, r: Sa.Role, built: Ws.Work.built(y0, ns, names, r), +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +js: List<&2, Th.Call>, +c: Sa.Stop, cell: Sp.Stop.has_cell(c), +qs: Th.Nexts(), +h: Ss.Here, +k: Ss.Here, w: Ws.Work.goes(r, t, us, js, c, qs, h, k), +n: Nat, +e: Nt.Res, st: Ws.Starts(r, c, k, n, e)) ->
   Sp.Work.next(r, t, us, Wg.Start.near(qs), 1n, n, e):
   match r built w st:
     case Sa.Role{+x, +gs, +b, +s, +cs, +pg} Tuple{Tuple{_, Tuple{+es, _}}, Tuple{_, Tuple{+fine, Tuple{_, +fs}}}} +w1 st1:
       go.with(x, fine, gs, b, s, cs, pg, t, us, js, c, qs, h, k, found.of(y0, b, s, es, ns, Wo.Cuts.parts(cs, ns), gs, Hl.each.of(b, y0, ns, Wo.Cuts.parts(cs, ns), gs, fs)), cell, goes.fine(x, gs, b, s, cs, pg, t, us, js, c, qs, h, k, w1), w1, n, e, st1)
 
-def go.of(~memory: Rt.Layout, ~limits: Cfg.Limits, +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, run: Ro.Run, of: Sp.Work.is_of(~memory, ~limits, src, max, names, r, run), +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +js: List<&2, Th.Call>, +c: Sa.Stop, cell: Gs.Cell(c), +qs: Th.Nexts(), +h: Ss.Here, +k: Ss.Here, w: Ws.Work.goes(r, t, us, js, c, qs, h, k), +n: Nat, +e: Nt.Res, st: Ws.Starts(r, c, k, n, e)) ->
+def go.of(~memory: Rt.Layout, ~limits: Cfg.Limits, +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, run: Ro.Run, of: Sp.Work.is_of(~memory, ~limits, src, max, names, r, run), +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +js: List<&2, Th.Call>, +c: Sa.Stop, cell: Sp.Stop.has_cell(c), +qs: Th.Nexts(), +h: Ss.Here, +k: Ss.Here, w: Ws.Work.goes(r, t, us, js, c, qs, h, k), +n: Nat, +e: Nt.Res, st: Ws.Starts(r, c, k, n, e)) ->
   Sp.Work.next(r, t, us, Wg.Start.near(qs), 1n, n, e):
   match run of:
     case Ro.Run{+q, +p, +i, +rs} Tuple{_, Tuple{_, Tuple{_, built}}}: go.role(memory, Nm.Prog.names(q), names, r, built, t, us, js, c, cell, qs, h, k, w, n, e, st)
 
 # LAW: with most steps at least
-def go(~memory: Rt.Layout, ~limits: Cfg.Limits, +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, +run: Ro.Run, of: Sp.Work.is_of(~memory, ~limits, src, max, names, r, run), +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +js: List<&2, Th.Call>, +c: Sa.Stop, cell: Gs.Cell(c), +qs: Th.Nexts(), +h: Ss.Here, +k: Ss.Here, w: Ws.Work.goes(r, t, us, js, c, qs, h, k), +n: Nat, +e: Nt.Res, st: Ws.Starts(r, c, k, n, e), +most: Nat, +le: Gc.Le(1n, most)) ->
+def go(~memory: Rt.Layout, ~limits: Cfg.Limits, +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, +run: Ro.Run, of: Sp.Work.is_of(~memory, ~limits, src, max, names, r, run), +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +js: List<&2, Th.Call>, +c: Sa.Stop, cell: Sp.Stop.has_cell(c), +qs: Th.Nexts(), +h: Ss.Here, +k: Ss.Here, w: Ws.Work.goes(r, t, us, js, c, qs, h, k), +n: Nat, +e: Nt.Res, st: Ws.Starts(r, c, k, n, e), +most: Nat, +le: Gc.Le(1n, most)) ->
   Sp.Work.next(r, t, us, Wg.Start.near(qs), most, n, e):
   Wy.wide(r, t, us, Wg.Start.near(qs), 1n, most, le, n, e, go.of(~memory, ~limits, src, max, names, r, run, of, t, us, js, c, cell, qs, h, k, w, n, e, st))
 
 # For both targets
 # ----------------
 
-def wasm() -> Gs.Go.law(~Tune.layout(), ~Tune.limits(), ~(r => Sp.One(r))):
+def wasm() -> Sp.Go.law(~Tune.layout(), ~Tune.limits(), ~(r => Sp.One(r))):
   +src => +max => +names => +r => +run => of => +t => +us => +js => +c => cell => +qs => +h => +k => w => +n => +e => st => go(~Tune.layout(), ~Tune.limits(), src, max, names, r, run, of, t, us, js, c, cell, qs, h, k, w, n, e, st, 1n, {==})
 
-def spirv() -> Gs.Go.law(~Stu.layout(), ~Stu.limits(), ~(r => Sp.One(r))):
+def spirv() -> Sp.Go.law(~Stu.layout(), ~Stu.limits(), ~(r => Sp.One(r))):
   +src => +max => +names => +r => +run => of => +t => +us => +js => +c => cell => +qs => +h => +k => w => +n => +e => st => go(~Stu.layout(), ~Stu.limits(), src, max, names, r, run, of, t, us, js, c, cell, qs, h, k, w, n, e, st, 1n, {==})

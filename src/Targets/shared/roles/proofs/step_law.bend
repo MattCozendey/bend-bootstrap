@@ -1,7 +1,8 @@
 # roles: Work.step.law of steps.bend in the memory of the WASM target
 # ===================================================================
 #
-# LAW wasm: with the number of the proven Ends.law (ends_law.bend), from the laws that are open (Open of step_supply.bend). Each premise gives them n times.
+# LAW wasm: with the number of the proven Ends.law (ends_law.bend), from Turns.live of never_live.bend, which is open. A premise can
+# be used once, so first and more give it as often as the step needs it (Opens of step_supply.bend).
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -33,8 +34,8 @@ def paid(due: Ro.Due, +r: Sa.Role, run: Ro.Run, +long: Nat, +f: Nat, h: Sp.Work.
     case Ro.Due{True{}, _, _, +m} Ro.Run{+q, +p, +i, +rs} Tuple{+big, Tuple{+good, Tuple{+ns, Tuple{+tr, Tuple{+e, +le}}}}}:
       (big, (En.bound(~Tune.limits())(q)(p)(i)(rs)(good)(ns)(tr)(e), (le, En.ends.wasm()(q)(p)(i)(rs)(good)(ns)(tr)(e))))
 
-def wasm(first: @+n: Nat -> Su.Opens(~Tune.layout(), ~Tune.limits(), ~(r => Su.Real(r)), n), more: @+n: Nat -> Su.Opens(~Tune.layout(), ~Tune.limits(), ~(r => Su.Real(r)), n)) ->
+def wasm(first: Su.Opens(~Tune.limits(), 2n), more: @+n: Nat -> Su.Opens(~Tune.limits(), n)) ->
   Sp.Work.step.law(~Tune.layout(), ~Tune.limits(), ~En.bound(~Tune.limits()), ~(r => Steps(r)), ~(r => Most(r))):
   +src => +max => +names => +r => +run => +of => +t => +st => state => +ss => +u => +cs => +hear => hold => +due => +f => pays =>
-    He.step(~Tune.layout(), ~Tune.limits(), ~(r => Su.Real(r)), ~(r => Eh.Steps(r)), +q => Su.laws(~Tune.layout(), ~Tune.limits(), target(), q, first(3n+q)), +q => +n => Su.copies(~Tune.layout(), ~Tune.limits(), target(), n, q, more(Su.Need(n, q))),
+    He.step(~Tune.layout(), ~Tune.limits(), ~(r => Su.Real(r)), ~(r => Eh.Steps(r)), +q => Su.laws(~Tune.layout(), ~Tune.limits(), target(), q, first), +q => +n => Su.copies(~Tune.layout(), ~Tune.limits(), target(), n, q, more(Nat.double(n))),
       src, max, names, r, run, of, t, st, state, ss, u, cs, hear, hold, due, f, paid(due, r, run, Ro.size(Ro.Says.bytes(ss)), f, pays))
