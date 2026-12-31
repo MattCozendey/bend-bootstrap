@@ -1,9 +1,18 @@
-SECOND SESSION ON THE LINK (branch wip/packet2, started from wip/packet at the proof of L1). Read this, then the state of wip/packet below, then section 3 of plan-proof.txt
-(git show origin/handover/2026-12-30:handover/3b-pair/plan-proof.txt).
- YOURS: L4 (what the outside said: from Says.hear(t) and Claims.hold to Link.says), then L3 (what a role said: from Tell.is_right to Link.told, by induction on the notes).
- NOT YOURS: L2, L7, L9, P5, Partner: the session on wip/packet. Put your proofs in files of their own (says_*.bend, told_*.bend), and do not change a file that is there: the other session does that too.
- If you need a new clause of the invariant or a change of inv.bend, whole.bend or dsl.py, tell the supervisor and the reason; do not change it alone.
- Law texts and the invariant stay. nest.bend changed since (a step takes in none, one or both roles; it is in merge/main-line 1f43b0e6): L3 and L4 do not depend on it.
+SECOND SESSION ON THE LINK (branch wip/packet2): L4 is done. L3 (Link.told) belongs to the session on wip/link3.
+
+L4: THE LAW IS says_law.bend (Law), PROVEN BY says.bend (says). All files are in src/Targets/Pair/proofs/link.
+ For the user of the law: its premise Room (a free number at each point of the row) comes from says_room.bend (room): neither the heap nor the link is full after the row.
+ The files, in their order:
+  arrive, enter, key, unkey, comes, sends, word: small operations, all clauses of Local (scripts/gen/l4.py).
+  lag, lag_key, block_link: the users of the nodes while a block, a key or a call comes. firm, serve, new_call: Link.submit as a whole.
+  wide (more items change no table and no token), born (what a new block means), aside (what the roles and the user see), room (the next body is free), rekey (other keys of the outside).
+  step (Here: all that holds between two commands. To: after a command). says_block, says_blocks, says_evict, says_over (local, value), says_submit, says_call, says_cancel, says_word, says_main (begin, response).
+  sees_value, talk_value (scripts/gen/mkvalue.py): sees and talk_over for a call that gets a value. call_over, call_token: Link.ended for whoever has the call.
+  says_one, says_two (one: any command), says_row (the induction), says, says_room.
+ FOR L3, not only for the outside: wide, born, step, call_over (over.at, parts.of, awake, older) and call_token (tokens) take any side w. They need only Quiet: w runs, or waits for nothing by its name.
+  block_link.block is for any w. rekey, room.vals and room.kids are written for the outside.
+ Two changes that L4 needed, both approved and joined: Supply.take keeps a full supply full, and Node.is(None) says that nothing uses a number that is no node.
+ scripts/q.sh NAMES asks files with short names in the output.
 
 STATE OF wip/packet
 Goal: Pair.is_role (last def of src/Targets/Pair/nest.bend). Order: L5 (close, stops, over, tidy), then L1, L2, L3 (handover/3b-pair/plan-proof.txt of the branch handover/2026-12-30, section 3).
