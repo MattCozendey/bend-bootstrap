@@ -157,7 +157,7 @@ def not.far(+rel: U32, +e: U32, +i: U32, h64: {U32.is_le(64, U32.add(rel, G.At.m
 def fresh.idle(+n: Lr.Nums, +bs: Mm.Buffers, +pc: U32, +rel: U32, +e: U32, +b: Nat, +s: Nat, +o: Nat, +q: Nat, +j: Nat, +next: Nt.Wd, +t: St.There(Freshed(Cd.Low8(b), pc, rel, e), bs), +f: {U32.is_le(64, U32.add(rel, G.At.made())) == True{} : Bool},
   z: Sizes(s, o, q, j, pc), blank: Blank(n, bs, next)) -> Cc.Idle(n, St.After(Freshed(Cd.Low8(b), pc, rel, e), bs), Nat.add(s, b), Nat.add(q, b), Nat.add(s, b), Nat.add(o, b), Nat.add(j, b), next):
   (+z1, (+z2, (+z3, +z4))) = z
-  (nx, (ze, ((+h17, (+h19, (+h21, (+h23, (+h25, +h27))))), (+h29, (+h41, (+h43, (+h51, +h55))))))) = blank
+  (nx, (ze, ((+h17, (+h19, (+h21, (_, (+h25, _))))), (+h29, (+h41, (+h43, (+h51, +h55))))))) = blank
   +lo = Cd.Low8(b)
   +cs = Freshed(lo, pc, rel, e)
   +ds = St.After(cs, bs)
@@ -170,6 +170,4 @@ def fresh.idle(+n: Lr.Nums, +bs: Mm.Buffers, +pc: U32, +rel: U32, +e: U32, +b: N
     (Cc.now(cs, bs, 17, 0, t, skip(lo, pc, rel, e, bs, 17, 0, f, {==}, h17)),
     (Cc.now(cs, bs, 19, 0, t, skip(lo, pc, rel, e, bs, 19, 0, f, {==}, h19)),
     (Cc.now(cs, bs, 21, 0, t, skip(lo, pc, rel, e, bs, 21, 0, f, {==}, h21)),
-    (Cc.now(cs, bs, 23, 0, t, skip(lo, pc, rel, e, bs, 23, 0, f, {==}, h23)),
-    (Cc.now(cs, bs, 25, 0, t, skip(lo, pc, rel, e, bs, 25, 0, f, {==}, h25)),
-    Cc.now(cs, bs, 27, 0, t, skip(lo, pc, rel, e, bs, 27, 0, f, {==}, h27))))))))))
+    Cc.now(cs, bs, 25, 0, t, skip(lo, pc, rel, e, bs, 25, 0, f, {==}, h25))))))))

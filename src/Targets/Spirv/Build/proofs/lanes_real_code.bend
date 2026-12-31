@@ -75,7 +75,7 @@ def there(+bs: Mm.Buffers, +i: U32, e: {W.Size(bs, 0) == Some{4096} : Maybe<&2, 
 
 # control has the words that Clean writes, whatever is in them
 def cleans(+bs: Mm.Buffers, +p: U32, +l: U32, +o: U32, +e: {W.Size(bs, 0) == Some{4096} : Maybe<&2, U32>}) -> St.There(Cc.Cleaned(p, l, o, Rel()), bs):
-  (there(bs, 26, e, {==}), (there(bs, 22, e, {==}), (there(bs, 24, e, {==}), (there(bs, 20, e, {==}), (there(bs, 56, e, {==}), (there(bs, 42, e, {==}), (there(bs, U32.add(Rel(), G.At.copy()), e, {==}), (there(bs, U32.add(Rel(), G.At.follow()), e, {==}), (there(bs, 18, e, {==}), (there(bs, 16, e, {==}), Unit{}))))))))))
+  (there(bs, 27, e, {==}), (there(bs, 26, e, {==}), (there(bs, 23, e, {==}), (there(bs, 22, e, {==}), (there(bs, 24, e, {==}), (there(bs, 20, e, {==}), (there(bs, 56, e, {==}), (there(bs, 42, e, {==}), (there(bs, U32.add(Rel(), G.At.copy()), e, {==}), (there(bs, U32.add(Rel(), G.At.follow()), e, {==}), (there(bs, 18, e, {==}), (there(bs, 16, e, {==}), Unit{}))))))))))))
 
 def cleaned() -> St.There(Be.Cleaned(Start(), Lim(), Old(), Rel()), St.After(Fresh.stores(), Buffers())):
   cleans(St.After(Fresh.stores(), Buffers()), Cd.Low8(Start()), Cd.Low8(Lim()), Cd.Low8(Old()), size(Fresh.stores(), places()))
@@ -89,7 +89,7 @@ def low(+x: U32, +a: Nat, e: {U32.to_nat(x) == a : Nat}, z: {U32.shrn(x, Nms.n29
   (Na.to.fits(x), (%Equal.sym(U32, U32.from_nat(U32.to_nat(x)), x, Na.from.to(x)) : {U32.shrn(_, Nms.n29()) == 0 : U32}; z))
 
 def lows() -> Cc.Lows(R.Slack(), Start(), Lim(), Start(), Old(), Nat.add(R.Piece(), Base())):
-  (low(279552, Start(), {==}, {==}), (low(312256, Lim(), {==}, {==}), (low(279552, Start(), {==}, {==}), (low(312320, Old(), {==}, {==}), (low(344064, Nat.add(R.Piece(), Base()), {==}, {==}), low(377856, Nat.add(R.Slack(), Old()), {==}, {==}))))))
+  (low(279552, Start(), {==}, {==}), (low(312256, Lim(), {==}, {==}), (low(279552, Start(), {==}, {==}), (low(312320, Old(), {==}, {==}), (low(344064, Nat.add(R.Piece(), Base()), {==}, {==}), low(65536, R.Slack(), {==}, {==}))))))
 
 def Run() -> Data:
   {Me.Code.run(G.Seq(G.Fresh(), G.Clean()), 1, 0, 0, Le.Puts(Fc.Known(Cd.Low8(R.At(0n)), 8, Rel()), Sd.Zeros(U32.to_nat(G.Vars()))), Buffers()) == Some{Me.St{Le.Puts(Cc.Frozen.vars(Cd.Low8(Nat.add(Nat.add(R.Words(), Rt.Layout.start(Tune.layout())), R.At(0n))), Cc.Known(Rel())), Le.Puts(Fc.Known(Cd.Low8(R.At(0n)), 8, Rel()), Sd.Zeros(U32.to_nat(G.Vars())))), Be.Begun(Tune.layout(), R.Words(), Room(), R.At(0n), 8, Rel(), 1, Buffers())}} : Maybe<&2, Me.St>}

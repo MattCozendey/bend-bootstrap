@@ -73,11 +73,11 @@ def word(+p: Nat, +two: Nat, +a: Nat, +r: Nat, +v: Mm.Buffers, +hm: Pk.Memory(tw
 
 # LEMMA idle: what the state says of a lane that does nothing (N.Space.idle) is so of g too
 def idle(+p: Nat, +two: Nat, +a: Nat, +r: Nat, +v: Mm.Buffers, +hm: Pk.Memory(two, a, r, v), +n: Lr.Nums, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +end: Nat, +next: Nt.Wd, h: Cc.Idle(n, v, start, lim, base, old, end, next)) -> Cc.Idle(n, La.Placed(p, two, a, r, v), start, lim, base, old, end, next):
-  ((h1, (h2, (h3, (h4, h5)))), (h6, (h7, (g1, (g2, (g3, (g4, (g5, g6)))))))) = h
+  ((h1, (h2, (h3, (h4, h5)))), (h6, (h7, (g1, (g2, (g3, g5)))))) = h
   +g = La.Placed(p, two, a, r, v)
   ((adr(v, g, 20n, start, same2(p, two, a, r, v, hm, 20n, {==}), h1), (adr(v, g, 25n, lim, same2(p, two, a, r, v, hm, 25n, {==}), h2), (adr(v, g, 27n, base, same2(p, two, a, r, v, hm, 27n, {==}), h3), (adr(v, g, 21n, old, same2(p, two, a, r, v, hm, 21n, {==}), h4), adr(v, g, 14n, end, same2(p, two, a, r, v, hm, 14n, {==}), h5))))),
     (has(n, next, v, g, 15n, same2(p, two, a, r, v, hm, 15n, {==}), h6), (has(n, Nt.Wd.num{0n}, v, g, 22n, same2(p, two, a, r, v, hm, 22n, {==}), h7),
-      (word(p, two, a, r, v, hm, 17n, {==}, 0, g1), (word(p, two, a, r, v, hm, 19n, {==}, 0, g2), (word(p, two, a, r, v, hm, 21n, {==}, 0, g3), (word(p, two, a, r, v, hm, 23n, {==}, 0, g4), (word(p, two, a, r, v, hm, 25n, {==}, 0, g5), word(p, two, a, r, v, hm, 27n, {==}, 0, g6)))))))))
+      (word(p, two, a, r, v, hm, 17n, {==}, 0, g1), (word(p, two, a, r, v, hm, 19n, {==}, 0, g2), (word(p, two, a, r, v, hm, 21n, {==}, 0, g3), word(p, two, a, r, v, hm, 25n, {==}, 0, g5)))))))
 
 # Clean
 # -----
@@ -100,8 +100,8 @@ def low.in(+two: Nat, +y: Nat, +ly: Li.Le(1n+y, 128n), +g: Mm.Buffers, +sl: Po.S
   Po.slice.in(two, g, sl, y, Po.low.in(two, y, ly))
 
 def there(+two: Nat, +start: Nat, +lim: Nat, +old: Nat, +g: Mm.Buffers, +sl: Po.Slice(two, g)) -> St.There(Stores(two, start, lim, old), g):
-  (low.in(two, 26n, {==}, g, sl), (low.in(two, 22n, {==}, g, sl), (low.in(two, 24n, {==}, g, sl), (low.in(two, 20n, {==}, g, sl), (low.in(two, 56n, {==}, g, sl), (low.in(two, 42n, {==}, g, sl),
-    (link.in(two, 97n, {==}, g, sl), (link.in(two, 96n, {==}, g, sl), (low.in(two, 18n, {==}, g, sl), (low.in(two, 16n, {==}, g, sl), Unit{}))))))))))
+  (low.in(two, 27n, {==}, g, sl), (low.in(two, 26n, {==}, g, sl), (low.in(two, 23n, {==}, g, sl), (low.in(two, 22n, {==}, g, sl), (low.in(two, 24n, {==}, g, sl), (low.in(two, 20n, {==}, g, sl), (low.in(two, 56n, {==}, g, sl), (low.in(two, 42n, {==}, g, sl),
+    (link.in(two, 97n, {==}, g, sl), (link.in(two, 96n, {==}, g, sl), (low.in(two, 18n, {==}, g, sl), (low.in(two, 16n, {==}, g, sl), Unit{}))))))))))))
 
 # a link is behind the registers
 def behind(+two: Nat, +j: Nat, +lj: Li.Le(1n+j, 128n), +fs: Pc.Fits(Sl.Slice.size(two))) -> {U32.is_le(64, U32.add(Rel(two), Gr.U(j))) == True{} : Bool}:
