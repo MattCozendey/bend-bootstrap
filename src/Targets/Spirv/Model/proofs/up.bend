@@ -37,16 +37,26 @@ def Bs() -> Data:
 def Paged(+u: U32) -> Data:
   K.P2({U32.is_lt(U32.div(u, 16384), 65536) == True{} : Bool}, {U32.mul(U32.div(u, 16384), 16384) == u : U32})
 
+def Longer(-b: Mm.Buffer, -d: Mm.Buffer) -> Data:
+  {Nat.is_le(U32.to_nat(Mm.Buffer.size(b)), U32.to_nat(Mm.Buffer.size(d))) == True{} : Bool}
+
+# when b has whole pages, so has d, and d is b after some good steps
 def Up(-live: H.Live, -b: Mm.Buffer, -d: Mm.Buffer) -> Type:
-  {Nat.is_le(U32.to_nat(Mm.Buffer.size(b)), U32.to_nat(Mm.Buffer.size(d))) == True{} : Bool} & ((Paged(Mm.Buffer.size(b)) -> Paged(Mm.Buffer.size(d))) & Kp.Same(live, 0n, 0n, b, d))
+  Paged(Mm.Buffer.size(b)) -> K.P2(Longer(b, d), Paged(Mm.Buffer.size(d))) & Kp.Same(live, 0n, 0n, b, d)
+
+def up.join(-live: H.Live, +a: Mm.Buffer, +b: Mm.Buffer, +c: Mm.Buffer, +e: Longer(a, b), k: Kp.Same(live, 0n, 0n, a, b), g: K.P2(Longer(b, c), Paged(Mm.Buffer.size(c))) & Kp.Same(live, 0n, 0n, b, c)) ->
+  K.P2(Longer(a, c), Paged(Mm.Buffer.size(c))) & Kp.Same(live, 0n, 0n, a, c):
+  (+d, h) = g
+  ((K.le.trans(U32.to_nat(Mm.Buffer.size(a)), U32.to_nat(Mm.Buffer.size(b)), U32.to_nat(Mm.Buffer.size(c)), e, K.p2.fst(Longer(b, c), Paged(Mm.Buffer.size(c)), d)), K.p2.snd(Longer(b, c), Paged(Mm.Buffer.size(c)), d)),
+    +w => +no => Equal.trans(Word(32n), Mm.Buffer.word(c, w), Mm.Buffer.word(b, w), Mm.Buffer.word(a, w), h(w)(no), k(w)(no)))
+
+def up.then(-live: H.Live, +a: Mm.Buffer, +b: Mm.Buffer, +c: Mm.Buffer, f: K.P2(Longer(a, b), Paged(Mm.Buffer.size(b))) & Kp.Same(live, 0n, 0n, a, b), g: Up(live, b, c)) ->
+  K.P2(Longer(a, c), Paged(Mm.Buffer.size(c))) & Kp.Same(live, 0n, 0n, a, c):
+  (+d, k) = f
+  up.join(live, a, b, c, K.p2.fst(Longer(a, b), Paged(Mm.Buffer.size(b)), d), k, g(K.p2.snd(Longer(a, b), Paged(Mm.Buffer.size(b)), d)))
 
 def up.trans(-live: H.Live, +a: Mm.Buffer, +b: Mm.Buffer, +c: Mm.Buffer, f: Up(live, a, b), g: Up(live, b, c)) -> Up(live, a, c):
-  (e, r) = f
-  (p, h) = r
-  (d, t) = g
-  (q, k) = t
-  (K.le.trans(U32.to_nat(Mm.Buffer.size(a)), U32.to_nat(Mm.Buffer.size(b)), U32.to_nat(Mm.Buffer.size(c)), e, d),
-    (x => q(p(x)), +w => +no => Equal.trans(Word(32n), Mm.Buffer.word(c, w), Mm.Buffer.word(b, w), Mm.Buffer.word(a, w), k(w)(no), h(w)(no))))
+  p => up.then(live, a, b, c, f(p), g)
 
 def or.true(a: Bool) -> {Bool.or(a, True{}) == True{} : Bool}:
   match a:
@@ -74,10 +84,13 @@ def shut.any.of(b: Bool, +live: H.Live, +lo: Nat, +hi: Nat, +w: U32, +no: Kp.Shu
 def shut.any(+live: H.Live, +lo: Nat, +hi: Nat, +w: U32, +no: Kp.Shut(live, 0n, 0n, w)) -> Kp.Shut(live, lo, hi, w):
   shut.any.of(Sh.Spirv.outside(live, lo, hi, U32.to_nat(w), 1n), live, lo, hi, w, no, {==})
 
-def stay.up(+live: H.Live, +lo: Nat, +hi: Nat, +b: Mm.Buffer, +d: Mm.Buffer, h: Kp.Stay(live, lo, hi, b, d)) -> Up(live, b, d):
+def stay.up.of(+live: H.Live, +lo: Nat, +hi: Nat, +b: Mm.Buffer, +d: Mm.Buffer, h: Kp.Stay(live, lo, hi, b, d), p: Paged(Mm.Buffer.size(b))) -> K.P2(Longer(b, d), Paged(Mm.Buffer.size(d))) & Kp.Same(live, 0n, 0n, b, d):
   (+e, k) = h
-  (%Equal.sym(U32, Mm.Buffer.size(d), Mm.Buffer.size(b), e) : {Nat.is_le(U32.to_nat(Mm.Buffer.size(b)), U32.to_nat(_)) == True{} : Bool}; K.le.refl(U32.to_nat(Mm.Buffer.size(b))),
-    (p => (%Equal.sym(U32, Mm.Buffer.size(d), Mm.Buffer.size(b), e) : Paged(_); p), +w => +no => k(w)(shut.any(live, lo, hi, w, no))))
+  (((%Equal.sym(U32, Mm.Buffer.size(d), Mm.Buffer.size(b), e) : {Nat.is_le(U32.to_nat(Mm.Buffer.size(b)), U32.to_nat(_)) == True{} : Bool}; K.le.refl(U32.to_nat(Mm.Buffer.size(b)))),
+     (%Equal.sym(U32, Mm.Buffer.size(d), Mm.Buffer.size(b), e) : Paged(_); p)), +w => +no => k(w)(shut.any(live, lo, hi, w, no)))
+
+def stay.up(+live: H.Live, +lo: Nat, +hi: Nat, +b: Mm.Buffer, +d: Mm.Buffer, h: Kp.Stay(live, lo, hi, b, d)) -> Up(live, b, d):
+  p => stay.up.of(live, lo, hi, b, d, h, p)
 
 # The buffer 1 of two lists of buffers
 # ------------------------------------
