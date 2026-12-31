@@ -6,13 +6,11 @@ DONE, all judged by our own solver:
   done.of takes Told.law as a parameter. A longer chain of templates than it has does not compile: at most 64 may be nested (turns_gives is near that).
 - run_pages.bend: a run of any code in any list of functions loses no page (goes, call). 610 of 610.
 - Whole book of 57642681 (a11b0691 merged): 116180 of 116180.
-- Main.enter.law of steps.bend, WASM and SPIR-V: enter_main.bend (wasm, spirv : Law). Small book 9243 of 9243.
-  Law is Main.enter.law with Before in place of Main.before: in its second part s is not Rest.new (Old). As written, Main.before allows it, and there
-  the law is false (got of the talk need not be Nil: New.keeps). The author of steps.bend repairs Main.before and Main.state.
+- Whole book of 4fa48f25: 118154 of 118154.
+- Main.enter.law of steps.bend (1063f061: s is not new in Main.before), WASM and SPIR-V: enter_main.bend (wasm, spirv). Small book 9245 of 9245.
 
 OPEN:
-- When the repaired steps.bend is there: write Main.enter.law itself from enter of enter_main.bend, and drop Law and Before.
-- main_row_spec.bend of wip/roles has Sa.Spans.at(h) at the end of Main.new: new.steps of enter_main.bend has it (the part that it leaves out as _).
-- One copy of Told.law (turnsend has one too), and of the turn's start (main_turn.bend, mark_set.bend of simsteps; turn_open.bend, turn_mark.bend here).
-  Turn.is_right gives all of Main.runs, so Act.law can take it as it is.
-- The whole book with 5def47c9, 736ff6a7 and enter_main.bend.
+- The whole book with 1063f061 and 2fc656c5 (its small books: enter_main, done_law, enter_helper, main_row_loop, main_row_begin, work_row_spec).
+- Told.law: the copy here stays, turnsend deletes its own.
+- For Act.law of simsteps: the case of the first call of a turn (Rest.new, and a response), from Turn.is_right (turn_open.bend), as a lemma with the result of Act.law.
+  main_turn.bend and mark_set.bend say less (not what a main keeps), so turn_open.bend and turn_mark.bend stay.

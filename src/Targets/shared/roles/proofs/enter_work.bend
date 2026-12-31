@@ -36,7 +36,6 @@ import ./commands_held.bend as Ch
 import ./enter_ends.bend as Ee
 import ./enter_low.bend as El
 import ./enter_way.bend as Ew
-import ./main_row_spec.bend as Ms
 import ./mark.bend as Mk
 import ./state.bend as Sa
 import ./talk_held.bend as Th
@@ -90,7 +89,7 @@ def at.spans(r: Gc.Regs, -a: Nat, h: Ck.Spans(r)) -> Ck.Spans(Hp.Regs.at(r, a)):
 def Enter(+x: Ss.Fix, +gs: List<&2, Nt.Fun>, +b: Nat, +s: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +h: Ss.Here) -> Data:
   Hp.Ex(List<&2, Th.Call>, js => Hp.Ex(Sa.Stop, c => Hp.Ex(Th.Nexts(), qs => Wr.Work.steps(Sa.Role{x, gs, b, s, cs, q}, t, us, js, c, qs, h))))
 
-def bottom.of(-x: Ss.Fix, -s: Sl.Slots, -b: Nat, -c: Sa.Stop, -ss: Th.Seens(), h: Ss.Here, own: El.Own(x, s, b, c, ss, h)) -> Ms.Bottom.at(h):
+def bottom.of(-x: Ss.Fix, -s: Sl.Slots, -b: Nat, -c: Sa.Stop, -ss: Th.Seens(), h: Ss.Here, own: El.Own(x, s, b, c, ss, h)) -> Sa.Bottom.at(h):
   match h own:
     case Ss.Here{_, _, _, _, _} Tuple{_, Tuple{Tuple{bottom, _}, _}}:
       bottom

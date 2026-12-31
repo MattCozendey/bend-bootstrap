@@ -62,7 +62,7 @@ def Work.new(r: Sa.Role, t: Ro.Talk, +h: Ss.Here) -> Data:
 
 # WHAT A HELPER HAS WHEN ITS STEP STARTS
 def Work.steps(+r: Sa.Role, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +run: List<&2, Th.Call>, +c: Sa.Stop, +qs: Th.Nexts(), +h: Ss.Here) -> Data:
-  Gc.And(Sa.Work.talk(t), Gc.Alt(Gc.And(Sa.Work.rests(r, t, us, run, c, qs, h), Ms.Bottom.at(h)),
+  Gc.And(Sa.Work.talk(t), Gc.Alt(Gc.And(Sa.Work.rests(r, t, us, run, c, qs, h), Sa.Bottom.at(h)),
     Gc.And({run == Nil{} : List<&2, Th.Call>}, Gc.And({c == Sa.Stop.none{} : Sa.Stop}, Work.new(r, t, h)))))
 
 # After

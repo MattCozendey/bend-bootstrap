@@ -1,7 +1,7 @@
 # roles: from the bytes of the row to Rt.run in a main
 # =====================================================
 #
-# What Main.enter.law of steps.bend says, for the first row and for each row after an offer, a wait or a request. Between two steps of a main
+# Main.enter.law of steps.bend, for the first row and for each row after an offer, a wait or a request. Between two steps of a main
 # (Sa.Main.rests) its low words and its slots say what it does. Rt.alloc keeps these, and so do the bytes of the row (LEMMA put). Kept is what
 # all heaps after that have, whatever the main waits for.
 
@@ -337,29 +337,18 @@ def parts(+z: Rt.Layout, +fine: Gc.Layout.fine(z), +max: Nat, +st: Ek.Bls(), +ps
       (ss, (((talk, (is_at, fines)), (fr, (has, (low, Cb.words(z, fine, g, m, new, old, Ee.live.fit(z, Gc.Lim.none{}, max, g, e, new, old, live), bottom))))), (table, (spans, ((live, flats), (next, {==}))))))
 
 # and back in the heap k
-def Ends(+x: Ss.Fix, +gs: Cr.Fs(), +b: Nat, +sl: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +k: Ss.Here) -> Data:
-  Gc.And(Sa.Main.rests(Sa.Role{x, gs, b, sl, cs, q}, run, t, p, s, rs, k), Ms.Bottom.at(k))
-
-def back(+x: Ss.Fix, +gs: Cr.Fs(), +b: Nat, +sl: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +ss: Th.Seens(), h: Ss.Here, k: Ss.Here, a: Knows(b, cs, run, t, p, s, rs, ss, h), kept: Kept(x, sl, ss, Sa.Rest.tree(b, s, rs), Here.words(h), k)) -> Ends(x, gs, b, sl, cs, q, run, t, p, s, rs, k):
+def back(+x: Ss.Fix, +gs: Cr.Fs(), +b: Nat, +sl: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +ss: Th.Seens(), h: Ss.Here, k: Ss.Here, a: Knows(b, cs, run, t, p, s, rs, ss, h), kept: Kept(x, sl, ss, Sa.Rest.tree(b, s, rs), Here.words(h), k)) -> Sa.Main.rests(Sa.Role{x, gs, b, sl, cs, q}, run, t, p, s, rs, k):
   match h k a kept:
     case Ss.Here{+m, +g, +e, +new, +old} Ss.Here{+n, +g2, +e2, +new2, +old2} Tuple{Tuple{talk, Tuple{is_at, fines}}, Tuple{fr, Tuple{has, Tuple{num, words}}}} Tuple{table, Tuple{spans, Tuple{live, Tuple{next, +low}}}}:
       +h1 = {Ss.Here{m, g, e, new, old} : Ss.Here}
       +k1 = {Ss.Here{n, g2, e2, new2, old2} : Ss.Here}
       +bottom = {Cb.make(n, new2, old2, Ek.words.move(m, n, low, words)) : Ah.Holds(Re.Frames.tree(Nil{}), n, new2, old2, Cb.Place())}
-      ((talk, (is_at, (fines, ((free.low(h1, k1, low, fr), (ss, (table, (has.low(t, Sa.Rows.mines(rs), ss, m, n, low, has), (bottom, spans))))), (low.word(h1, k1, 28n, Sa.Rest.number(s), {==}, low, num), (live, next)))))), bottom)
+      (talk, (is_at, (fines, ((free.low(h1, k1, low, fr), (ss, (table, (has.low(t, Sa.Rows.mines(rs), ss, m, n, low, has), (bottom, spans))))), (low.word(h1, k1, 28n, Sa.Rest.number(s), {==}, low, num), (live, next))))))
 
-# Sa.Main.rests is for these only
-def Old(s: Sa.Rest) -> Data:
-  match s:
-    case Sa.Rest.new{}:
-      Empty
-    case _:
-      Unit
-
-def steps.of(+r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, s: Sa.Rest, +rs: List<&2, Sa.Row>, +k: Ss.Here, old: Old(s), h: Gc.And(Sa.Main.rests(r, run, t, p, s, rs, k), Ms.Bottom.at(k))) -> Ms.Main.steps(r, run, t, p, s, rs, k):
+def steps.of(+r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, s: Sa.Rest, +rs: List<&2, Sa.Row>, +k: Ss.Here, old: {Sa.Rest.is_new(s) == False{} : Bool}, h: Sa.Main.rests(r, run, t, p, s, rs, k)) -> Ms.Main.steps(r, run, t, p, s, rs, k):
   match s old:
     case Sa.Rest.new{} old:
-      Empty.absurd(Ms.Main.steps(r, run, t, p, Sa.Rest.new{}, rs, k), old)
+      K.ft(Ms.Main.steps(r, run, t, p, Sa.Rest.new{}, rs, k), old)
     case Sa.Rest.offered{+c} _:
       h
     case Sa.Rest.waits{+v} _:
@@ -388,21 +377,21 @@ def new.steps(+x: Ss.Fix, +gs: Cr.Fs(), +b: Nat, +sl: Sl.Slots, +cs: List<&2, Cu
       +p0 = {Sa.Place{0n, 0n, None{}, i, us, Nil{}} : Sa.Place}
       %Equal.sym(Ro.Talk, t, Ro.Talk.new(True{}, us), et) : Ms.Main.steps(Sa.Role{x, gs, b, sl, cs, q}, Ro.Run{q2, y, i, us}, _, p1, Sa.Rest.new{}, rs, k)
       ((Equal.sym(List<&2, T.Bytes()>, vs, us, Equal.cong(Sa.Place, List<&2, T.Bytes()>, z => Place.us(z), p1, p0, ep)), (Equal.sym(List<&2, T.Bytes()>, asked, Nil{}, Equal.cong(Sa.Place, List<&2, T.Bytes()>, z => Place.asked(z), p1, p0, ep)), {==})),
-        ((er, ep), (((Nil{}, table), ({==}, ({==}, {==}))), (live, next))))
+        ((er, ep), (((Nil{}, table), ({==}, ({==}, {==}))), (live, (next, spans)))))
 
 # From the state before the row
 # -----------------------------
 
-# Main.before of steps.bend, where Main.rests is for a state after a step
+# Main.before of steps.bend, for a layout that is no template
 def Before(+y: Rt.Layout, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +st: Nt.State) -> Data:
   Gc.Alt(Gc.And(Sa.Role.starts(y, Ss.Fix.max(Sa.Role.fix(r)), True{}, run, t, st), Gc.And({s == Sa.Rest.new{} : Sa.Rest}, Sa.Rest.is_at(Sa.Rest.new{}, run, p, rs))),
-    Hp.Ex(Ss.Here, h => Gc.And({st == Ss.Here.state(h) : Nt.State}, Gc.And(Old(s), Sa.Main.rests(r, run, t, p, s, rs, h)))))
+    Hp.Ex(Ss.Here, h => Gc.And({st == Ss.Here.state(h) : Nt.State}, Sa.Main.between(r, run, t, p, s, rs, h))))
 
 # a role with the blocks of the program b0
 def Of(+z: Rt.Layout, +max: Nat, b0: Fs.Prog, +gs: Cr.Fs(), +b: Nat, +sl: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog) -> Sa.Role:
   Sa.Role{Rf.Fix.of(z, Gc.Lim.none{}, max, b0), gs, b, sl, cs, q}
 
-def from.parts(+y: Rt.Layout, +fits: Eh.Fits(y), +fine: Gc.Layout.fine(Sl.Layout.role(y)), +max: Nat, +st: Ek.Bls(), +ps: List<&2, Fs.Part>, +gs: Cr.Fs(), +b: Nat, +has: Has(y, b, gs), +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +old: Old(s), +h: Ss.Here,
+def from.parts(+y: Rt.Layout, +fits: Eh.Fits(y), +fine: Gc.Layout.fine(Sl.Layout.role(y)), +max: Nat, +st: Ek.Bls(), +ps: List<&2, Fs.Part>, +gs: Cr.Fs(), +b: Nat, +has: Has(y, b, gs), +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +old: {Sa.Rest.is_new(s) == False{} : Bool}, +h: Ss.Here,
   a: Parts(Sl.Layout.role(y), max, st, ps, Sl.Slots.of(y), b, cs, run, t, p, s, rs, h), +bs: T.Bytes(), +some: Gc.Le(1n, By.len(bs)), +n: Nat) ->
   Ew.Got(Sl.Layout.role(y), bs, e => Ms.Main.steps(Sa.Role{Ek.Fix(Sl.Layout.role(y), max, st, ps), gs, b, Sl.Slots.of(y), cs, q}, run, t, p, s, rs, e), 6n+Eh.Enough(max), n, Ew.Alloc(gs, n, bs, Ss.Here.state(h))):
   (+ss, (+knows, kept)) = a
@@ -497,14 +486,9 @@ def enter(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: Eh.Fits(memory), +src:
 # For the targets
 # ---------------
 
-# what Main.enter.law says, with Before
-def Law(~memory: Rt.Layout, ~limits: Cfg.Limits) -> Type:
-  @+src: Rup.Source -> @+max: Nat -> @+names: B.Names -> @+r: Sa.Role -> @+run: Ro.Run -> Sp.Main.is_of(~memory, ~limits, src, max, names, r, run) ->
-  @+t: Ro.Talk -> @+p: Sa.Place -> @+s: Sa.Rest -> @+rs: List<&2, Sa.Row> -> @+st: Nt.State -> Before(memory, r, run, t, p, s, rs, st) -> @+ss: List<&2, Ro.Say<T.Bytes()>> -> @+n: Nat ->
-  Sp.Enters(Wm.Role.funs(r), Ms.Role.y(r), ss, h => Ms.Main.steps(r, run, t, p, s, rs, h), Steps(r)(By.len(Ro.Says.bytes(ss))), n, Nt.Program.turn(n, Rup.Source.program(~memory, src), Ro.Says.bytes(ss), st))
-
-def wasm() -> Law(~Tune.layout(), ~Tune.limits()):
+# THE LAW Main.enter.law
+def wasm() -> Sp.Main.enter.law(~Tune.layout(), ~Tune.limits(), ~(r => Steps(r))):
   +src => +max => +names => +r => +run => is_of => +t => +p => +s => +rs => +st => h => +ss => +n => enter(~Tune.layout(), ~Tune.limits(), Eh.fits.wasm(), src, max, names, r, run, is_of, t, p, s, rs, st, h, ss, n)
 
-def spirv() -> Law(~Tus.layout(), ~Tus.limits()):
+def spirv() -> Sp.Main.enter.law(~Tus.layout(), ~Tus.limits(), ~(r => Steps(r))):
   +src => +max => +names => +r => +run => is_of => +t => +p => +s => +rs => +st => h => +ss => +n => enter(~Tus.layout(), ~Tus.limits(), Eh.fits.spirv(), src, max, names, r, run, is_of, t, p, s, rs, st, h, ss, n)
