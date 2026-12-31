@@ -63,6 +63,7 @@ import ./Targets/Spirv/Machine/proofs/slice_view.bend as LaneViewProof
 import ./Targets/Spirv/Build/proofs/hoist_run.bend as HoistProof
 import ./Targets/Spirv/Build/proofs/hoist_words.bend as HoistWordsProof
 import ./Targets/Spirv/Machine/proofs/bulk_slide.bend as BulkSlideProof
+import ./Targets/Spirv/Machine/proofs/group_turn.bend as LaneTurnProof
 import ./Targets/Spirv/Link/proofs/homes.bend as LinkHomesProof
 import ./Targets/Spirv/Link/proofs/slot_sums.bend as LinkSumsProof
 import ./Targets/Spirv/Link/proofs/cells_same.bend as LinkCellsProof
