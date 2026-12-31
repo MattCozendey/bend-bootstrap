@@ -1,4 +1,4 @@
-Track lanesslice: the proof of the GPU lanes, one lane works on its slice. State of 2026-12-31, branch wip/lanesslice, on the common base 579eaa41 of wip/lanescells.
+Track lanesslice: the proof of the GPU lanes, one lane works on its slice. State of 2026-12-31, 15:30 UTC, branch wip/lanesslice, with wip/simspirv 9261cfb6 (and so wip/w35 50f6d183) merged.
 DONE. All in src/Targets/Spirv/Machine/proofs; each number is what our own solver finds in the book of the file.
  M2  slice.bend: slice, first, turn.local, group.local. slice_view.bend (5550 of 5550): view, a slice whose words are in control has one.
  W1  group_turn.bend (4147 of 4147), on the newer code of the turn: turn, with the premise that Again is 0; turn.own says that each own variable but Flat stays, so Again and Goes are 0 again.
@@ -14,9 +14,24 @@ DONE. All in src/Targets/Spirv/Machine/proofs; each number is what our own solve
      src/main.bend does not import these: each change of the shader changes their constants. handover/tools/lane_constants.ts prints the new ones; the numbers 186, 273, 274, 277, 278, 87 and 85 go with them. ok.turn is split in parts.
  B2  src/Targets/Spirv/Build/proofs/lanes_first.bend (1769 found, 0 refused): first. Between two dispatches of the first module the state is N.State of lanes_now.bend, with the bank 1 next, the epoch 0 and no lane in the last dispatch.
      Its premises: control has the 64 slices, all its words behind the machine of the first lane are 0, the first lane has all the memory, and the machine of one lane runs the program.
+THE FACT OF THE BUILDER, for B1 and B2. The numbers are of the book of the file; 0 refused, 0 unknown in each.
+ The checks beside the steps
+  Machine/proofs/may.bend          which words of control a turn may touch: Reads (not 1, 3, 46 to 49), Writes (not 1, 46 to 49, and before End(two), the end of the frames), Loads and Puts for two words. The parts for code.
+  operand_may.bend, op_may.bend    the operands and the operations. S.Turns, S.Does, O.Arg, D.one, D.both, Ch.set, Ch.call, Ch.returns say it as a second conclusion or take it as a last argument.
+  host/sure.bend                   Step and Steps that go bad when a turn touches another word. All of Link/proofs is over these steps now.
+  host/may.bend (562 on its first tree)  free: guarded steps that do not go bad are the steps of the host model. sure.may: each turn of theirs is fine. later: the steps after the first ones.
+  Link/proofs/may_slots.bend       the slots of the frames, the registers and the saved places may be read and written.
+  Link/proofs/frames.bend          Room says only that control has the words of the frames, and that word 4 of the code is their size. So a slice of a lane has Room too.
+ The facts
+  Link/proofs/session_touched.bend touched: each turn of a program that the builder links and that is never wrong touches only these words. waits: B1 for each of them (7712).
+  host/fine.bend (672)             dispatch, ended: the premise Touches.are_fine of wait.bend, from the turns.
+  left.bend (302)                  code: a word that no touch writes is left, for any code. Also for a word after the end of the buffer (Lf.Raw), so that it is known when the buffer grows. past, sites: which touches spare a word.
+  host/behind.bend (714)           steps: a word after the frames stays over turns and over all that the host does.
+  Build/proofs/lanes_behind.bend (7606)  behind: the premise `behind` of B2, on control of the first module.
+  src/Targets/Spirv/proofs/first_module.bend   waits and behind for EACH book that the compiler builds; nothing is asked of the program there. Verdict: see OPEN.
 OPEN
- 1 The premise `behind` of B2: that the first module leaves the words behind the machine 0. wait.bend says it for what the module itself adds; for the turns of the program it is the same fact as 2.
- 2 Each program that the builder links has the premise of B1 (Touches.are_fine): it touches the words 1, 3, 46 to 49 of control only by the write of its request, word 3.
-   By reading: the registers that Boot.out, Link and Rl name are the qwords 8 to 22, 25, 26 and 27; the qwords 23 and 24 are free. A proof has to go over the turns of a run: the static part is a Bool on the words of the code,
-   the other part is that Fp is 64 or more, and that a frame ends before the links.
-NOT CHECKED: the whole book. The front end stops at 4 GB of memory, as the supervisor knows.
+ 1 The program with forks is not the program that Link/proofs speaks of. Build/group.bend changes its code: Boot.out asks for the pages of all slices, goes on with any answer and writes the word 52; the code starts behind the table of
+   the collector (Code.skip); headers and jumps have flags; some functions have a number for bulk. The session proof needs Boot.out and bodies without these. So waits and behind hold for the code that the builder links without forks, and
+   for the program with forks as soon as CompiledProg holds for its code. simspirv does the flags. Nobody has the start with the slices yet.
+ 2 `runs` of B2 (Solo): at a call of the program the machine of one lane is in the state that lanes_state.bend asks. It comes from the session proof, not from the words of control.
+ 3 A file outside src/main.bend: Build/proofs/lanes_behind.bend and proofs/first_module.bend.
