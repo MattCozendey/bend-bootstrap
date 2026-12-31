@@ -39,6 +39,7 @@ import ./Compiler/Native/proofs/pair.bend as PairCallProof
 import ./Targets/Pair/proofs/partner.bend as OfferProof
 import ./Targets/Pair/Model/proofs/small.bend as PairHostProof
 import ./Targets/Pair/proofs/real.bend as PairStorageProof
+import ./Targets/Pair/Model/proofs/shipped.bend as PairModuleProof
 import ./Targets/Wasm/Model/proofs/ordinary.bend as OrdinaryProof
 import ./Targets/Wasm/Model/proofs/guard.bend as WasmGuardProof
 import ./Targets/Spirv/Model/proofs/drive.bend as SpirvGuardProof
