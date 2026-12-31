@@ -277,3 +277,39 @@ def code(c: Sh.Code, +n: U32, +k: U32, +i: U32, +vs: List<&2, U32>, +ts: T.Touch
     case Sh.Code.case{+a1, +cs}:
       branch(U32.is_eq(i, k), ts, Me.Code.run(a1, n, k, i, vs, m), Me.Code.run(cs, n, k, U32.inc(i), vs, m), Me.Code.run(a1, n, k, i, vs, u), Me.Code.run(cs, n, k, U32.inc(i), vs, u), T.Code.touches(a1, n, k, i, vs, m), T.Code.touches(cs, n, k, U32.inc(i), vs, m), s, h, tc,
         p => tg => code(a1, n, k, i, vs, ts, m, u, s, p, tg, a), p => tg => code(cs, n, k, U32.inc(i), vs, ts, m, u, s, p, tg, a))
+
+# The loop, and the whole shader
+# ------------------------------
+
+def loop(k: Nat, +t: Sh.Exp, +b: Sh.Code, +n: U32, +vs: List<&2, U32>, +ts: T.Touches(), +m: Mm.Buffers, +u: Mm.Buffers, +s: Me.St, h: {Lo.Loop.run(k, t, b, n, vs, m) == Some{s} : Maybe<&2, Me.St>},
+  +tc: Xt.Subs(T.Loop.touches(k, t, b, n, vs, m), ts), +a: Agree(ts, m, u)) -> Res(ts, Lo.Loop.run(k, t, b, n, vs, u), s):
+  match k:
+    case 0n:
+      X.given(U32, Me.St, Res(ts, Lo.Loop.run(0n, t, b, n, vs, u), s), Me.Exp.eval(t, n, vs, m), x => Bool.pick(Maybe<&2, Me.St>, U32.is_ne(x, 0), None{}, Some{Me.St{vs, m}}), s, h,
+        x => q0 => q => (%Equal.sym(Maybe<&2, U32>, Me.Exp.eval(t, n, vs, u), Some{x}, exp(t, n, vs, ts, m, u, x, q0, tc, a)) :
+          Res(ts, Maybe.bind(&2, U32, Me.St, _, y => Bool.pick(Maybe<&2, Me.St>, U32.is_ne(y, 0), None{}, Some{Me.St{vs, u}})), s);
+          branch(U32.is_ne(x, 0), ts, None{}, Some{Me.St{vs, m}}, None{}, Some{Me.St{vs, u}}, Nil{}, Nil{}, s, q, Ss.subs.nil(U32.is_ne(x, 0), ts),
+            e => tg => Tp.none.some(Res(ts, None{}, s), Me.St, s, e), e => tg => ended(ts, vs, m, u, s, e, a))))
+    case 1n++p:
+      X.given(U32, Me.St, Res(ts, Lo.Loop.run(1n+p, t, b, n, vs, u), s), Me.Exp.eval(t, n, vs, m),
+        x => Bool.pick(Maybe<&2, Me.St>, U32.is_ne(x, 0), Me.St.then(Me.Code.run(b, n, 0, 0, vs, m), ws => ds => Lo.Loop.run(p, t, b, n, ws, ds)), Some{Me.St{vs, m}}), s, h,
+        x => q0 => q => (%Equal.sym(Maybe<&2, U32>, Me.Exp.eval(t, n, vs, u), Some{x}, exp(t, n, vs, ts, m, u, x, q0, Xt.subs.l(T.Exp.touches(t, n, vs, m), T.Next(Me.Exp.eval(t, n, vs, m), x => Bool.pick(T.Touches(), U32.is_ne(x, 0), T.Both(T.Code.touches(b, n, 0, 0, vs, m), T.After(Me.Code.run(b, n, 0, 0, vs, m), ws => ds => T.Loop.touches(p, t, b, n, ws, ds))), Nil{})), ts, tc), a)) :
+          Res(ts, Maybe.bind(&2, U32, Me.St, _, y => Bool.pick(Maybe<&2, Me.St>, U32.is_ne(y, 0), Me.St.then(Me.Code.run(b, n, 0, 0, vs, u), ws => ds => Lo.Loop.run(p, t, b, n, ws, ds)), Some{Me.St{vs, u}})), s);
+          branch(U32.is_ne(x, 0), ts, Me.St.then(Me.Code.run(b, n, 0, 0, vs, m), ws => ds => Lo.Loop.run(p, t, b, n, ws, ds)), Some{Me.St{vs, m}}, Me.St.then(Me.Code.run(b, n, 0, 0, vs, u), ws => ds => Lo.Loop.run(p, t, b, n, ws, ds)), Some{Me.St{vs, u}},
+            T.Both(T.Code.touches(b, n, 0, 0, vs, m), T.After(Me.Code.run(b, n, 0, 0, vs, m), ws => ds => T.Loop.touches(p, t, b, n, ws, ds))), Nil{}, s, q, Xt.subs.next(Me.Exp.eval(t, n, vs, m), x => Bool.pick(T.Touches(), U32.is_ne(x, 0), T.Both(T.Code.touches(b, n, 0, 0, vs, m), T.After(Me.Code.run(b, n, 0, 0, vs, m), ws => ds => T.Loop.touches(p, t, b, n, ws, ds))), Nil{}), x, ts, Xt.subs.r(T.Exp.touches(t, n, vs, m), T.Next(Me.Exp.eval(t, n, vs, m), x => Bool.pick(T.Touches(), U32.is_ne(x, 0), T.Both(T.Code.touches(b, n, 0, 0, vs, m), T.After(Me.Code.run(b, n, 0, 0, vs, m), ws => ds => T.Loop.touches(p, t, b, n, ws, ds))), Nil{})), ts, tc), q0),
+            e => tg => C.ran(Res(ts, Me.St.then(Me.Code.run(b, n, 0, 0, vs, u), ws => ds => Lo.Loop.run(p, t, b, n, ws, ds)), s), Me.Code.run(b, n, 0, 0, vs, m), ws => ds => Lo.Loop.run(p, t, b, n, ws, ds), s, e,
+              ws => ds => e2 => e3 => then(ts, Me.Code.run(b, n, 0, 0, vs, u), ws => ds => Lo.Loop.run(p, t, b, n, ws, ds), Me.St{ws, ds}, s,
+                code(b, n, 0, 0, vs, ts, m, u, Me.St{ws, ds}, e2, Xt.subs.l(T.Code.touches(b, n, 0, 0, vs, m), T.After(Me.Code.run(b, n, 0, 0, vs, m), ws => ds => T.Loop.touches(p, t, b, n, ws, ds)), ts, tg), a),
+                u2 => a2 => loop(p, t, b, n, ws, ts, ds, u2, s, e3, Ct.subs.after(Me.Code.run(b, n, 0, 0, vs, m), ws => ds => T.Loop.touches(p, t, b, n, ws, ds), ws, ds, ts, Xt.subs.r(T.Code.touches(b, n, 0, 0, vs, m), T.After(Me.Code.run(b, n, 0, 0, vs, m), ws => ds => T.Loop.touches(p, t, b, n, ws, ds)), ts, tg), e2), a2))),
+            e => tg => ended(ts, vs, m, u, s, e, a))))
+
+# LAW: a shader gives the same on u
+def shader(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +k: Nat, +n: U32, +vs: List<&2, U32>, +ts: T.Touches(), +m: Mm.Buffers, +u: Mm.Buffers, +s: Me.St,
+  h: {Me.St.then(Me.St.then(Me.Code.run(a, n, 0, 0, vs, m), ws => bs => Lo.Loop.run(k, t, b, n, ws, bs)), ws => bs => Me.Code.run(c, n, 0, 0, ws, bs)) == Some{s} : Maybe<&2, Me.St>}, +tc: Xt.Subs(Ss.Touched(a, t, b, c, k, n, vs, m), ts), +g: Agree(ts, m, u)) -> Res(ts, Me.St.then(Me.St.then(Me.Code.run(a, n, 0, 0, vs, u), ws => bs => Lo.Loop.run(k, t, b, n, ws, bs)), ws => bs => Me.Code.run(c, n, 0, 0, ws, bs)), s):
+  C.ran(Res(ts, Me.St.then(Me.St.then(Me.Code.run(a, n, 0, 0, vs, u), ws => bs => Lo.Loop.run(k, t, b, n, ws, bs)), ws => bs => Me.Code.run(c, n, 0, 0, ws, bs)), s), Me.St.then(Me.Code.run(a, n, 0, 0, vs, m), ws => bs => Lo.Loop.run(k, t, b, n, ws, bs)), ws => bs => Me.Code.run(c, n, 0, 0, ws, bs), s, h,
+    ws => ds => p => q => C.ran(Res(ts, Me.St.then(Me.St.then(Me.Code.run(a, n, 0, 0, vs, u), ws => bs => Lo.Loop.run(k, t, b, n, ws, bs)), ws => bs => Me.Code.run(c, n, 0, 0, ws, bs)), s), Me.Code.run(a, n, 0, 0, vs, m), ws => bs => Lo.Loop.run(k, t, b, n, ws, bs), Me.St{ws, ds}, p,
+      us => cs => p2 => q2 => then(ts, Me.St.then(Me.Code.run(a, n, 0, 0, vs, u), ws => bs => Lo.Loop.run(k, t, b, n, ws, bs)), ws => bs => Me.Code.run(c, n, 0, 0, ws, bs), Me.St{ws, ds}, s,
+        then(ts, Me.Code.run(a, n, 0, 0, vs, u), ws => bs => Lo.Loop.run(k, t, b, n, ws, bs), Me.St{us, cs}, Me.St{ws, ds},
+          code(a, n, 0, 0, vs, ts, m, u, Me.St{us, cs}, p2, Xt.subs.l(T.Code.touches(a, n, 0, 0, vs, m), T.Both(T.After(Me.Code.run(a, n, 0, 0, vs, m), ws => bs => T.Loop.touches(k, t, b, n, ws, bs)), T.After(Me.St.then(Me.Code.run(a, n, 0, 0, vs, m), ws => bs => Lo.Loop.run(k, t, b, n, ws, bs)), ws => bs => T.Code.touches(c, n, 0, 0, ws, bs))), ts, tc), g),
+          u2 => a2 => loop(k, t, b, n, us, ts, cs, u2, Me.St{ws, ds}, q2, Ct.subs.after(Me.Code.run(a, n, 0, 0, vs, m), ws => bs => T.Loop.touches(k, t, b, n, ws, bs), us, cs, ts, Xt.subs.l(T.After(Me.Code.run(a, n, 0, 0, vs, m), ws => bs => T.Loop.touches(k, t, b, n, ws, bs)), T.After(Me.St.then(Me.Code.run(a, n, 0, 0, vs, m), ws => bs => Lo.Loop.run(k, t, b, n, ws, bs)), ws => bs => T.Code.touches(c, n, 0, 0, ws, bs)), ts, Xt.subs.r(T.Code.touches(a, n, 0, 0, vs, m), T.Both(T.After(Me.Code.run(a, n, 0, 0, vs, m), ws => bs => T.Loop.touches(k, t, b, n, ws, bs)), T.After(Me.St.then(Me.Code.run(a, n, 0, 0, vs, m), ws => bs => Lo.Loop.run(k, t, b, n, ws, bs)), ws => bs => T.Code.touches(c, n, 0, 0, ws, bs))), ts, tc)), p2), a2)),
+        u2 => a2 => code(c, n, 0, 0, ws, ts, ds, u2, s, q, Ct.subs.after(Me.St.then(Me.Code.run(a, n, 0, 0, vs, m), ws => bs => Lo.Loop.run(k, t, b, n, ws, bs)), ws => bs => T.Code.touches(c, n, 0, 0, ws, bs), ws, ds, ts, Xt.subs.r(T.After(Me.Code.run(a, n, 0, 0, vs, m), ws => bs => T.Loop.touches(k, t, b, n, ws, bs)), T.After(Me.St.then(Me.Code.run(a, n, 0, 0, vs, m), ws => bs => Lo.Loop.run(k, t, b, n, ws, bs)), ws => bs => T.Code.touches(c, n, 0, 0, ws, bs)), ts, Xt.subs.r(T.Code.touches(a, n, 0, 0, vs, m), T.Both(T.After(Me.Code.run(a, n, 0, 0, vs, m), ws => bs => T.Loop.touches(k, t, b, n, ws, bs)), T.After(Me.St.then(Me.Code.run(a, n, 0, 0, vs, m), ws => bs => Lo.Loop.run(k, t, b, n, ws, bs)), ws => bs => T.Code.touches(c, n, 0, 0, ws, bs))), ts, tc)), p), a2))))
