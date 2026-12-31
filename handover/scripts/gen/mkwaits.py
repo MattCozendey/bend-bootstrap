@@ -297,7 +297,7 @@ def tickets.stay(cs: L.Us(), +l: L.Link, +m: L.Link, +ts: L.Us(), h: Stay(cs, l,
       %Equal.sym(U32, tick.of(m, c), tick.of(l, c), tick.stay(l, m, c, a, b, e)) : {{I.tickets(r, m, Con{{_, ts}}) == I.tickets(r, l, Con{{tick.of(l, c), ts}}) : L.Us()}}
       tickets.stay(r, l, m, Con{{tick.of(l, c), ts}}, h2)
 
-def waiting.stay(runs: Bool, x: L.Wait, y: {WW}, +os: {OT}, +l: L.Link, +m: L.Link, +hs: Stay(I.Wait.names(x), l, m), h: So(I.is.waiting(runs, x, y, os, l))) -> So(I.is.waiting(runs, x, y, os, m)):
+def waiting.eq(runs: Bool, x: L.Wait, y: {WW}, +os: {OT}, +l: L.Link, +m: L.Link, +e: {{I.tickets(I.Wait.names(x), m, Nil{{}}) == I.tickets(I.Wait.names(x), l, Nil{{}}) : L.Us()}}, h: So(I.is.waiting(runs, x, y, os, l))) -> So(I.is.waiting(runs, x, y, os, m)):
   match runs x y:
 '''
 Y=('none{}','begin{}','response{}','any{+ts}')
@@ -306,8 +306,25 @@ for y in Y: t+=f"    case True{{}} _ Ro.Wait.{y}:\n      h\n"
 for x in X:
     for y in Y:
         if x[0:3]=='nam' and y[:3]=='any':
-            t+=f"    case False{{}} L.Wait.{x} Ro.Wait.{y}:\n      %Equal.sym(L.Us(), I.tickets(cs, m, Nil{{}}), I.tickets(cs, l, Nil{{}}), tickets.stay(cs, l, m, Nil{{}}, hs)) : So(L.Us.are(cs) && I.Us.are_one(_, ts))\n      h\n"
+            t+=f"    case False{{}} L.Wait.{x} Ro.Wait.{y}:\n      %Equal.sym(L.Us(), I.tickets(cs, m, Nil{{}}), I.tickets(cs, l, Nil{{}}), e) : So(L.Us.are(cs) && I.Us.are_one(_, ts))\n      h\n"
         else: t+=f"    case False{{}} L.Wait.{x} Ro.Wait.{y}:\n      h\n"
+t+='''
+# LAW: the calls that a role waits for are still open
+def waiting.stay(+runs: Bool, +x: L.Wait, +y: Ro.Wait, +os: Ro.Table(Ro.Open), +l: L.Link, +m: L.Link, +hs: Stay(I.Wait.names(x), l, m), h: So(I.is.waiting(runs, x, y, os, l))) -> So(I.is.waiting(runs, x, y, os, m)):
+  waiting.eq(runs, x, y, os, l, m, tickets.stay(I.Wait.names(x), l, m, Nil{}, hs), h)
+
+def tickets.calls(cs: L.Us(), +l: L.Link, +m: L.Link, +ts: L.Us(), +e: {L.Link.calls(m) == L.Link.calls(l) : L.Dict(L.Call)}) -> {I.tickets(cs, m, ts) == I.tickets(cs, l, ts) : L.Us()}:
+  match cs:
+    case Nil{}:
+      {==}
+    case Con{+c, +r}:
+      %Equal.sym(U32, tick.of(m, c), tick.of(l, c), Equal.cong(L.Dict(L.Call), U32, z => Maybe.default(&2, U32, I.by(L.Call, U32, Tr.Tree.get(~L.Call, z, c), x => Some{L.Call.t(x)}), 0), L.Link.calls(m), L.Link.calls(l), e)) : {I.tickets(r, m, Con{_, ts}) == I.tickets(r, l, Con{tick.of(l, c), ts}) : L.Us()}
+      tickets.calls(r, l, m, Con{tick.of(l, c), ts}, e)
+
+# LAW: nothing changed for the calls
+def waiting.calls(+runs: Bool, +x: L.Wait, +y: Ro.Wait, +os: Ro.Table(Ro.Open), +l: L.Link, +m: L.Link, +e: {L.Link.calls(m) == L.Link.calls(l) : L.Dict(L.Call)}, h: So(I.is.waiting(runs, x, y, os, l))) -> So(I.is.waiting(runs, x, y, os, m)):
+  waiting.eq(runs, x, y, os, l, m, tickets.calls(I.Wait.names(x), l, m, Nil{}, e), h)
+'''
 t=t.replace('Empty.absurd(Empty, K.ff(Empty, h))','K.ff(Empty, h)')
 
 open(B0+'waits.bend','w').write(t)
