@@ -16,7 +16,7 @@ OPEN
  b. Refused by the new texts of the base, mine: lanes_since (4 defs), solo_break, solo_came, solo_call, solo_serve, solo_goes, solo_on, solo_state (1), boots_act (rests.*, quiet.*: Lane.free, Lanes.now) and by it boots_host/kept/real and solo, arrives_real (call, arrives). Causes: N.Break.next has 2 arguments and
     a break without a question is no step any more; Turned asks Unmarked; Since asks Inside or Sure = 0 for a turn without a fork; new clauses of a lane without work.
  c. Next.law of solo_call (from Turns.law / Meets.law of simsteps, turnsend); Early: a dispatch and the host from raw buffers; Ahead.law.
- d. Asked by simfacts: Turned and Looked of lanes_boots shall also say that the words 1 and 2 of control stay (S.Words.both(2n, u, 0, 1n, w, 0, 1n)). True: only the host writes the word 2. Not done yet.
+ d. Done for simfacts: Turned and Looked of lanes_boots say Host.stay (the words 1 and 2 of control stay), beside Count.zero. rolecall proves it with Links.stay.
  e. Refused, not mine: Machine/proofs/group_ok (ok.after, a limit of the core) and group_starts, on the shader e22babc7e.
 NEXT
  1. R in a new file B/lanes_stay_places.bend. For N.Mid.on with cells cs: Ld.Places(y, shown, Lo.Notes(notes, Lo.Lanes{tasks of a, echoes, gone, pieces}, bank), lanes) of lanes_deal and lanes_owners, and then EACH WORD OF THE MEMORY THAT NO PLACE HAS is the first lane's:
