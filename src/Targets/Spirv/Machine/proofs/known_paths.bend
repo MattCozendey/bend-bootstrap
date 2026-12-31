@@ -46,10 +46,47 @@ def Cells.same(xs: List<&2, Kn.Cell>, ys: List<&2, Kn.Cell>) -> Bool:
   match xs ys:
     case Nil{} Nil{}:
       True{}
-    case Con{Kn.Cell{_, _, f}, a} Con{Kn.Cell{_, _, g}, b}:
-      Bool.and(Fact.same(f, g), Cells.same(a, b))
+    case Con{Kn.Cell{ks, d, f}, a} Con{Kn.Cell{js, e, g}, b}:
+      Bool.and(Bool.and(Kn.Equals(ks, js), U32.is_eq(d, e)), Bool.and(Fact.same(f, g), Cells.same(a, b)))
     case _ _:
       False{}
+
+def fact.same(f: Kn.Fact, g: Kn.Fact, h: Yes(Fact.same(f, g))) -> {f == g : Kn.Fact}:
+  match f g:
+    case Kn.Fact.none{} Kn.Fact.none{}:
+      {==}
+    case Kn.Fact.none{} Kn.Fact.one{+js, +ys}:
+      K.ff({Kn.Fact.none{} == Kn.Fact.one{js, ys} : Kn.Fact}, h)
+    case Kn.Fact.one{+ks, +xs} Kn.Fact.none{}:
+      K.ff({Kn.Fact.one{ks, xs} == Kn.Fact.none{} : Kn.Fact}, h)
+    case Kn.Fact.one{+ks, +xs} Kn.Fact.one{+js, +ys}:
+      +h2 = h
+      %Kf.equals(ks, js, K.and.l(Kn.Equals(ks, js), Kn.Equals(xs, ys), h2)) : {Kn.Fact.one{ks, xs} == Kn.Fact.one{_, ys} : Kn.Fact}
+      %Kf.equals(xs, ys, K.and.r(Kn.Equals(ks, js), Kn.Equals(xs, ys), h2)) : {Kn.Fact.one{ks, xs} == Kn.Fact.one{ks, _} : Kn.Fact}
+      {==}
+
+def match.nil(x: Kn.Cell, +a: List<&2, Kn.Cell>, h: Yes(Cells.same(Con{x, a}, Nil{}))) -> {False{} == True{} : Bool}:
+  match x:
+    case Kn.Cell{_, _, _}:
+      h
+
+def cells.same(xs: List<&2, Kn.Cell>, ys: List<&2, Kn.Cell>, h: Yes(Cells.same(xs, ys))) -> {xs == ys : List<&2, Kn.Cell>}:
+  match xs ys:
+    case Nil{} Nil{}:
+      {==}
+    case Nil{} Con{+y, +b}:
+      K.ff({Nil{} == Con{y, b} : List<&2, Kn.Cell>}, h)
+    case Con{+x, +a} Nil{}:
+      K.ff({Con{x, a} == Nil{} : List<&2, Kn.Cell>}, (match.nil(x, a, h)))
+    case Con{Kn.Cell{+ks, +d, +f}, +a} Con{Kn.Cell{+js, +e, +g}, +b}:
+      +P = Bool.and(Kn.Equals(ks, js), U32.is_eq(d, e))
+      +T = Bool.and(Fact.same(f, g), Cells.same(a, b))
+      +h2 = h
+      %Kf.equals(ks, js, K.and.l(Kn.Equals(ks, js), U32.is_eq(d, e), K.and.l(P, T, h2))) : {Con{Kn.Cell{ks, d, f}, a} == Con{Kn.Cell{_, e, g}, b} : List<&2, Kn.Cell>}
+      %Q.eq.of(d, e, K.and.r(Kn.Equals(ks, js), U32.is_eq(d, e), K.and.l(P, T, h2))) : {Con{Kn.Cell{ks, d, f}, a} == Con{Kn.Cell{ks, _, g}, b} : List<&2, Kn.Cell>}
+      %fact.same(f, g, K.and.l(Fact.same(f, g), Cells.same(a, b), K.and.r(P, T, h2))) : {Con{Kn.Cell{ks, d, f}, a} == Con{Kn.Cell{ks, d, _}, b} : List<&2, Kn.Cell>}
+      %cells.same(a, b, K.and.r(Fact.same(f, g), Cells.same(a, b), K.and.r(P, T, h2))) : {Con{Kn.Cell{ks, d, f}, a} == Con{Kn.Cell{ks, d, f}, _} : List<&2, Kn.Cell>}
+      {==}
 
 def Vars.same(js: Us(), +v: List<&2, Kn.Var>, +w: List<&2, Kn.Var>) -> Bool:
   match js:

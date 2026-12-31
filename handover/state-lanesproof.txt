@@ -58,6 +58,8 @@ WHOLE BOOK: 112,287 of 112,287 at 5a18c2a1 (hash 9d892a85bd970c44). 36b56277: 11
  From wip/simwasm (24fe2e342): like_code, note_code, lanes_own_view, lanes_own_notes as they are, lanes_walk_more with the new N.Turned and a lemma `step` for any one step.
  Machine/proofs/known_touches.bend   from what is known of the variables (known.bend): which words of control a code touches, computed from its text; a switch with one known number is allowed.
  Build/proofs/lanes_bulk_touches.bend   moves, early: the premise Fine of turned. Scan and slide: when the lane noted no frame since its call. Early: always, it touches no memory.
+ Machine/proofs/known_paths.bend, known_apart.bend, scan_ends.bend; Build/proofs/lanes_scan_ends.bend   scan: after a turn at the mark of Rt.scan the machine is at the same instruction, or At.follow and At.copy are 0.
+                                     slide, early: both words stay. So where another instruction runs, as the one that asks the host (Back.go), no scan is at work, when the ordinary turns leave these two words alone.
  OPEN: Saved of the state after the turn, which each kind of turn needs in the same way; that the walk has a next turn, which comes from the call that runs (Turns.law).
 7. B2 (the change of the module): not begun. The state file of lanesslice has it too.
 
