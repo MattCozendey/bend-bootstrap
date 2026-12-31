@@ -1,6 +1,8 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/lin.bend as Li
+import ../../../../Shared/proofs/num.bend as N
+import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/program.bend as Rp
 import ../../Model/shared/memory.bend as Mm
@@ -328,3 +330,85 @@ def source.subs(c: Rp.Source, +n: Re.Nums, +nn: Re.Nums) -> Subs(Ly.Source.here(
     case Rp.Source{+rs, +ss, +qs}:
       parts.subs(qs, Ly.Funs.here(n, rs, Ly.Funs.here(n, ss, Nil{})), Ls.Funs.bodies(rs, Ls.Funs.bodies(ss, Nil{})), n, nn,
         funs.subs(rs, Ly.Funs.here(n, ss, Nil{}), Ls.Funs.bodies(ss, Nil{}), n, nn, funs.subs(ss, Nil{}, Nil{}, n, nn, Unit{})))
+
+# How many words a body has
+# -------------------------
+
+# the body has its first word, and it knows how many there are
+def Full(b: Cd.Body) -> Data:
+  match b:
+    case Cd.Body{_, _, len, ws}: Sigma<&2, &2, Cd.Word32, w => Sigma<&2, &2, List<&2, Cd.Word32>, r => K.P2({ws == Con{w, r} : List<&2, Cd.Word32>}, {len == U32.from_nat(1n+List.length(&2, Cd.Word32, r)) : U32})>>
+
+def Fulls(bs: Bs()) -> Data:
+  match bs:
+    case Nil{}: Unit
+    case Con{b, rest}: K.P2(Full(b), Fulls(rest))
+
+def add.four(+k: Nat) -> {U32.add(U32.from_nat(k), 4) == U32.from_nat(4n+k) : U32}:
+  %Equal.sym(U32, U32.from_nat(k), Gr.U(k), N.u32.from(k)) : {U32.add(_, 4) == U32.from_nat(4n+k) : U32}
+  %Equal.sym(U32, U32.from_nat(4n+k), Gr.U(4n+k), N.u32.from(4n+k)) : {U32.add(Gr.U(k), 4) == _ : U32}
+  Gr.eq([k], [], Gr.G.a{Gr.G.n{Li.E.v{0n}}, Gr.G.k{4}}, Gr.G.n{Li.E.a{Li.E.k{4n}, Li.E.v{0n}}}, {==})
+
+def Len(b: Cd.Body) -> Data:
+  match b:
+    case Cd.Body{_, _, len, ws}: {len == U32.from_nat(List.length(&2, Cd.Word32, ws)) : U32}
+
+def left.len(q: Bool, +f: Nt.Fn, +top: Nat, +len: U32, +ws: List<&2, Cd.Word32>, h: Len(Cd.Body{f, top, len, ws})) -> Len(Bg.Body.left(q, Cd.Body{f, top, len, ws})):
+  match q:
+    case True{}: {==}
+    case False{}: h
+
+def pick.len(q: Bool, +k: U32, +f: Nt.Fn, +top: Nat, +len: U32, +w: Cd.Word32, +r: List<&2, Cd.Word32>, +h: {len == U32.from_nat(1n+List.length(&2, Cd.Word32, r)) : U32}) ->
+  Len(Bool.pick(Cd.Body, q, Cd.Body{f, top, len, Con{w, r}}, Bg.Bulk.body(k, Cd.Body{f, top, len, Con{w, r}}))):
+  match q:
+    case True{}: h
+    case False{}:
+      %Equal.sym(U32, len, U32.from_nat(1n+List.length(&2, Cd.Word32, r)), h) : {U32.add(_, 4) == U32.from_nat(5n+List.length(&2, Cd.Word32, r)) : U32}
+      add.four(1n+List.length(&2, Cd.Word32, r))
+
+def front.len(+f: Nt.Fn, +top: Nat, +len: U32, +w: Cd.Word32, +r: List<&2, Cd.Word32>, +c: Cd.Body, +e: {len == U32.from_nat(1n+List.length(&2, Cd.Word32, r)) : U32}, h: Front(Cd.Body{f, top, len, Con{w, r}}, c)) -> Len(c):
+  match h:
+    case Inl{Tuple{_, Tuple{+q, x}}}:
+      %Equal.sym(Cd.Body, c, Bg.Body.left(q, Cd.Body{f, top, len, Con{w, r}}), x) : Len(_)
+      left.len(q, f, top, len, Con{w, r}, e)
+    case Inr{Tuple{_, x}}:
+      %Equal.sym(Cd.Body, c, Bg.Bulk.of(Cd.Body{f, top, len, Con{w, r}}), x) : Len(_)
+      pick.len(U32.is_eq(Bg.Bulk.number(f), 0), Bg.Bulk.number(f), f, top, len, w, r, e)
+
+def one.len(+f: Nt.Fn, +top: Nat, +len: U32, +ws: List<&2, Cd.Word32>, +w: Cd.Word32, +r: List<&2, Cd.Word32>, +c: Cd.Body, +n: Re.Nums, +x: {ws == Con{w, r} : List<&2, Cd.Word32>}, +e: {len == U32.from_nat(1n+List.length(&2, Cd.Word32, r)) : U32},
+  h: Front(Ly.Body.at(n, Cd.Body{f, top, len, ws}), c)) -> Len(c):
+  +g = Re.Nums.at(n, f)
+  +y = Ly.body.here.len(Con{w, r}, g)
+  front.len(f, top, len, w, Re.Words.here(g, r), c, (%Equal.sym(Nat, 1n+List.length(&2, Cd.Word32, Re.Words.here(g, r)), 1n+List.length(&2, Cd.Word32, r), y) : {len == U32.from_nat(_) : U32}; e),
+    (%x : Front(Cd.Body{f, top, len, Re.Body.here(g, _)}, c); h))
+
+# LEMMA: the linked bodies know how many words they have
+def lens(bs: Bs(), cs: Bs(), +n: Re.Nums, h: Fronts(Ly.Bodies.at(n, bs), cs), g: Fulls(bs)) -> Ly.BodiesLen(cs):
+  match bs cs h g:
+    case Nil{} Nil{} _ _: Unit{}
+    case Nil{} Con{+c, +r} x _: Empty.absurd(Ly.BodiesLen(Con{c, r}), x)
+    case Con{_, _} Nil{} _ _: Unit{}
+    case Con{Cd.Body{+f, +top, +len, +ws}, +rest} Con{Cd.Body{+g0, +t2, +l2, +vs}, +more} Tuple{h0, hr} Tuple{Tuple{+w, Tuple{+r, Tuple{+x, +e}}}, gr}:
+      (one.len(f, top, len, ws, w, r, Cd.Body{g0, t2, l2, vs}, n, x, e, h0), lens(rest, more, n, hr, gr))
+
+def out.full(o: Cd.Out, +f: Nt.Fn, +k: Nat) -> Full(Cd.Out.body(o, f, k)):
+  match o:
+    case Cd.Out{+c, _, +xs}: (Cd.Word32.k{U32.from_nat(k)}, (Cd.Instrs.words(xs, U32.shln(c, 2n), Nil{}), ({==}, {==})))
+
+def fun.full(x: Nt.Fun, +n: Re.Nums) -> Full(Ly.Fun.here(n, x)):
+  match x:
+    case Nt.Fun{+f, +k, +c}: out.full(Re.Out.here(Re.Nums.at(n, f), Cd.Ins.code(c, k, Cd.Out{0, k, Nil{}})), f, k)
+
+def funs.full(fs: List<&2, Nt.Fun>, +cs: Bs(), +n: Re.Nums, r: Fulls(cs)) -> Fulls(Ly.Funs.here(n, fs, cs)):
+  match fs:
+    case Nil{}: r
+    case Con{+x, +rest}: (fun.full(x, n), funs.full(rest, cs, n, r))
+
+def parts.full(qs: List<&2, Nt.Part>, +cs: Bs(), +n: Re.Nums, r: Fulls(cs)) -> Fulls(Ly.Parts.here(n, qs, cs)):
+  match qs:
+    case Nil{}: r
+    case Con{Nt.Part{_, +fs}, +rest}: funs.full(fs, Ly.Parts.here(n, rest, cs), n, parts.full(rest, cs, n, r))
+
+def source.full(c: Rp.Source, +n: Re.Nums) -> Fulls(Ly.Source.here(n, c)):
+  match c:
+    case Rp.Source{+rs, +ss, +qs}: parts.full(qs, Ly.Funs.here(n, rs, Ly.Funs.here(n, ss, Nil{})), n, funs.full(rs, Ly.Funs.here(n, ss, Nil{}), n, funs.full(ss, Nil{}, n, Unit{})))
