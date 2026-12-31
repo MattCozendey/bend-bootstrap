@@ -12,6 +12,6 @@ import ../../../../Compiler/Build/program.bend as Bp
 import ../../../../Compiler/Select/proofs/join_spec.bend as J
 import ./hoist_spec.bend as H
 
-# each program of a book: its frames are of their own homes, have the values that their blocks take, and name only levels that are there
+# each program of a book: its frames are of their own homes and have the values that their blocks take
 def Books.are_framed(~limits: Cfg.Limits) -> Type:
-  @+n: Nat -> @+ds: List<&2, Bk.Def> -> @+hs: List<&2, Nt.Home> -> @ok: Bp.Homes.are_ok(~limits, n, ds, hs) -> {H.Prog.is_framed(J.Prog.join(~limits, Bp.Book.prog(~limits, n, ds, hs))) == True{} : Bool}
+  @+n: Nat -> @+ds: List<&2, Bk.Def> -> @+hs: List<&2, Nt.Home> -> {H.Prog.is_framed(J.Prog.join(~limits, Bp.Book.prog(~limits, n, ds, hs))) == True{} : Bool}

@@ -13,7 +13,6 @@ import ../../../../Compiler/Recode/impl.bend as Rc
 import ../../../../Compiler/Select/impl.bend as Sl
 import ../../../../Compiler/Select/proofs/join_spec.bend as J
 import ./hoist_spec.bend as H
-import ./framed_kit.bend as Kt
 import ./framed_join.bend as Jn
 import ./framed_recode.bend as Re
 
@@ -136,22 +135,22 @@ def move(c: Fl.Code, +as: Bls(), +bs: Bls(), +h: Nt.Home, +s: All(as, bs), +w: T
     case Fl.Code.stuck{}:
       {==}
 
-def move.all(xs: Bls(), +as: Bls(), +bs: Bls(), +h: Nt.Home, +s: All(as, bs), +w: T(Kt.Blocks.codes(xs, h, as))) -> T(Kt.Blocks.codes(xs, h, bs)):
+def move.all(xs: Bls(), +as: Bls(), +bs: Bls(), +h: Nt.Home, +s: All(as, bs), +w: T(H.Blocks.are_framed(xs, h, as))) -> T(H.Blocks.are_framed(xs, h, bs)):
   match xs:
     case Nil{}:
       {==}
     case Con{Fl.Block{+f, +k, +n, +c}, +rest}:
-      K.and.i(H.Code.is_framed(c, h, bs), Kt.Blocks.codes(rest, h, bs), move(c, as, bs, h, s, K.and.l(H.Code.is_framed(c, h, as), Kt.Blocks.codes(rest, h, as), w)), move.all(rest, as, bs, h, s, K.and.r(H.Code.is_framed(c, h, as), Kt.Blocks.codes(rest, h, as), w)))
+      K.and.i(H.Code.is_framed(c, h, bs), H.Blocks.are_framed(rest, h, bs), move(c, as, bs, h, s, K.and.l(H.Code.is_framed(c, h, as), H.Blocks.are_framed(rest, h, as), w)), move.all(rest, as, bs, h, s, K.and.r(H.Code.is_framed(c, h, as), H.Blocks.are_framed(rest, h, as), w)))
 
 # Joined homes
 # ------------
 
-def jn.all(bs: Bls(), +h: Nt.Home, +B: Bls(), +w: T(Kt.Blocks.codes(bs, h, B))) -> Jn.All(bs, h, B):
+def jn.all(bs: Bls(), +h: Nt.Home, +B: Bls(), +w: T(H.Blocks.are_framed(bs, h, B))) -> Jn.All(bs, h, B):
   match bs:
     case Nil{}:
       Unit{}
     case Con{+b, +rest}:
-      (K.and.l(Kt.Block.codes(b, h, B), Kt.Blocks.codes(rest, h, B), w), jn.all(rest, h, B, K.and.r(Kt.Block.codes(b, h, B), Kt.Blocks.codes(rest, h, B), w)))
+      (K.and.l(H.Block.is_framed(b, h, B), H.Blocks.are_framed(rest, h, B), w), jn.all(rest, h, B, K.and.r(H.Block.is_framed(b, h, B), H.Blocks.are_framed(rest, h, B), w)))
 
 def go.alike(~limits: Cfg.Limits, bs: Bls(), +g: Nt.Home, +all: Bls()) -> All(bs, Sl.Blocks.join.go(~limits, bs, g, all)):
   match bs:
@@ -160,18 +159,18 @@ def go.alike(~limits: Cfg.Limits, bs: Bls(), +g: Nt.Home, +all: Bls()) -> All(bs
     case Con{Fl.Block{+f, +w, +n, +c}, +rest}:
       ((Sl.Walk.code(Sl.Walk.of(g, all, Fl.Block{f, w, n, c}), Sl.Code.join(~limits, Cfg.limit(~Sl.Join.limit(limits)), c, n, Sl.Syms.atoms(Sl.Locs.from(n, 0n)), Nil{}, Nil{}, g, all)), {==}), go.alike(~limits, rest, g, all))
 
-def go.codes(~limits: Cfg.Limits, bs: Bls(), +g: Nt.Home, +all: Bls(), +h: Nt.Home, +i: Jn.All(all, h, all), +w: T(Kt.Blocks.codes(bs, h, all))) -> T(Kt.Blocks.codes(Sl.Blocks.join.go(~limits, bs, g, all), h, all)):
+def go.codes(~limits: Cfg.Limits, bs: Bls(), +g: Nt.Home, +all: Bls(), +h: Nt.Home, +i: Jn.All(all, h, all), +w: T(H.Blocks.are_framed(bs, h, all))) -> T(H.Blocks.are_framed(Sl.Blocks.join.go(~limits, bs, g, all), h, all)):
   match bs:
     case Nil{}:
       {==}
     case Con{+b, +rest}:
-      K.and.i(Kt.Block.codes(Sl.Block.join(~limits, b, g, all), h, all), Kt.Blocks.codes(Sl.Blocks.join.go(~limits, rest, g, all), h, all),
-        Jn.block(~limits, b, g, all, h, all, i, K.and.l(Kt.Block.codes(b, h, all), Kt.Blocks.codes(rest, h, all), w)),
-        go.codes(~limits, rest, g, all, h, i, K.and.r(Kt.Block.codes(b, h, all), Kt.Blocks.codes(rest, h, all), w)))
+      K.and.i(H.Block.is_framed(Sl.Block.join(~limits, b, g, all), h, all), H.Blocks.are_framed(Sl.Blocks.join.go(~limits, rest, g, all), h, all),
+        Jn.block(~limits, b, g, all, h, all, i, K.and.l(H.Block.is_framed(b, h, all), H.Blocks.are_framed(rest, h, all), w)),
+        go.codes(~limits, rest, g, all, h, i, K.and.r(H.Block.is_framed(b, h, all), H.Blocks.are_framed(rest, h, all), w)))
 
 # the blocks bs of the home h are fine
 def Home(+bs: Bls(), +h: Nt.Home) -> Data:
-  T(Kt.Blocks.codes(bs, h, bs))
+  T(H.Blocks.are_framed(bs, h, bs))
 
 def joined.if(z: Bool, +js: Bls(), +bs: Bls(), +h: Nt.Home, a: Home(js, h), b: Home(bs, h)) -> Home(Sl.Joined.if(z, js, bs), h):
   match z:
@@ -210,13 +209,13 @@ def near.if(z: Bool, +n: Nat, +c: Fl.Code, +m: U32, +h: Nt.Home, +B: Bls(), w: T
     case False{}:
       w
 
-def re.codes(bs: Bls(), +m: U32, +h: Nt.Home, +B: Bls(), +w: T(Kt.Blocks.codes(bs, h, B))) -> T(Kt.Blocks.codes(Sl.Blocks.recode(bs, m), h, B)):
+def re.codes(bs: Bls(), +m: U32, +h: Nt.Home, +B: Bls(), +w: T(H.Blocks.are_framed(bs, h, B))) -> T(H.Blocks.are_framed(Sl.Blocks.recode(bs, m), h, B)):
   match bs:
     case Nil{}:
       {==}
     case Con{Fl.Block{+f, +k, +n, +c}, +rest}:
-      K.and.i(H.Code.is_framed(Sl.Code.near.if(Sl.Code.wraps(c, False{}), c, n, m), h, B), Kt.Blocks.codes(Sl.Blocks.recode(rest, m), h, B),
-        near.if(Sl.Code.wraps(c, False{}), n, c, m, h, B, K.and.l(H.Code.is_framed(c, h, B), Kt.Blocks.codes(rest, h, B), w)), re.codes(rest, m, h, B, K.and.r(H.Code.is_framed(c, h, B), Kt.Blocks.codes(rest, h, B), w)))
+      K.and.i(H.Code.is_framed(Sl.Code.near.if(Sl.Code.wraps(c, False{}), c, n, m), h, B), H.Blocks.are_framed(Sl.Blocks.recode(rest, m), h, B),
+        near.if(Sl.Code.wraps(c, False{}), n, c, m, h, B, K.and.l(H.Code.is_framed(c, h, B), H.Blocks.are_framed(rest, h, B), w)), re.codes(rest, m, h, B, K.and.r(H.Code.is_framed(c, h, B), H.Blocks.are_framed(rest, h, B), w)))
 
 def re.alike(bs: Bls(), +m: U32) -> All(bs, Sl.Blocks.recode(bs, m)):
   match bs:
@@ -239,17 +238,17 @@ def home(~limits: Cfg.Limits, +bs: Bls(), +h: Nt.Home, +w: Home(bs, h)) -> Home(
   +js = Sl.Home.joined(~limits, bs)
   open.recode(Sl.Blocks.are_open(js), js, Sl.Join.room(), h, open.join(~limits, Sl.Blocks.are_open(bs), bs, h, w))
 
-def parts(~limits: Cfg.Limits, ps: List<&2, Fs.Part>, +w: T(Kt.Parts.codes(ps))) -> T(Kt.Parts.codes(J.Parts.join(~limits, ps))):
+def parts(~limits: Cfg.Limits, ps: List<&2, Fs.Part>, +w: T(H.Parts.are_framed(ps))) -> T(H.Parts.are_framed(J.Parts.join(~limits, ps))):
   match ps:
     case Nil{}:
       {==}
     case Con{Fs.Part{+h, +bs}, +rest}:
       +js = Sl.Home.recode(Sl.Home.joined(~limits, bs))
-      K.and.i(Kt.Blocks.codes(js, h, js), Kt.Parts.codes(J.Parts.join(~limits, rest)), home(~limits, bs, h, K.and.l(Kt.Blocks.codes(bs, h, bs), Kt.Parts.codes(rest), w)), parts(~limits, rest, K.and.r(Kt.Blocks.codes(bs, h, bs), Kt.Parts.codes(rest), w)))
+      K.and.i(H.Blocks.are_framed(js, h, js), H.Parts.are_framed(J.Parts.join(~limits, rest)), home(~limits, bs, h, K.and.l(H.Blocks.are_framed(bs, h, bs), H.Parts.are_framed(rest), w)), parts(~limits, rest, K.and.r(H.Blocks.are_framed(bs, h, bs), H.Parts.are_framed(rest), w)))
 
 # FACT: when the frames of p are fine, those of the program that Select compiles are so too
-def prog(~limits: Cfg.Limits, p: Fs.Prog, +w: T(Kt.Prog.codes(p))) -> T(Kt.Prog.codes(J.Prog.join(~limits, p))):
+def prog(~limits: Cfg.Limits, p: Fs.Prog, +w: T(H.Prog.is_framed(p))) -> T(H.Prog.is_framed(J.Prog.join(~limits, p))):
   match p:
     case Fs.Prog{+st, +ps}:
       +js = Sl.Home.recode(Sl.Home.joined(~limits, st))
-      K.and.i(Kt.Blocks.codes(js, Nt.Home.rt{}, js), Kt.Parts.codes(J.Parts.join(~limits, ps)), home(~limits, st, Nt.Home.rt{}, K.and.l(Kt.Blocks.codes(st, Nt.Home.rt{}, st), Kt.Parts.codes(ps), w)), parts(~limits, ps, K.and.r(Kt.Blocks.codes(st, Nt.Home.rt{}, st), Kt.Parts.codes(ps), w)))
+      K.and.i(H.Blocks.are_framed(js, Nt.Home.rt{}, js), H.Parts.are_framed(J.Parts.join(~limits, ps)), home(~limits, st, Nt.Home.rt{}, K.and.l(H.Blocks.are_framed(st, Nt.Home.rt{}, st), H.Parts.are_framed(ps), w)), parts(~limits, ps, K.and.r(H.Blocks.are_framed(st, Nt.Home.rt{}, st), H.Parts.are_framed(ps), w)))

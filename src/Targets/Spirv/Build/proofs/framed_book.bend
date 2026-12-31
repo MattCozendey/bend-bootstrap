@@ -2,7 +2,7 @@
 # ======================================================
 #
 # The laws of the builder say that each frame has a block in its object (../../../../Compiler/Drive/proofs/prog_land.bend). So the
-# premise of hoisting holds for each book, but for the levels that a frame names (H.Start.is_below).
+# premise of hoisting holds for each book (Sp.Books.are_framed), and a turn of a hoisted book goes as the turn that it had.
 
 import Base
 import ../../../../Compiler/shared.bend as Cfg
@@ -19,11 +19,13 @@ import ../../../../Compiler/Face/impl.bend as Fc
 import ../../../../Compiler/Build/impl.bend as Bd
 import ../../../../Compiler/Build/program.bend as Bp
 import ../../../../Compiler/Drive/proofs/prog_land.bend as A
-import ../../../../Compiler/Drive/proofs/prog_whole.bend as Ph
 import ../../../../Compiler/Select/proofs/join_spec.bend as J
 import ./hoist_spec.bend as H
-import ./framed_kit.bend as Kt
 import ./framed_better.bend as Be
+import ./framed_spec.bend as Sp
+import ./hoist_run.bend as Hr
+import ../../../../Compiler/Drive/proofs/prog_whole.bend as Ph
+import ../../../../Compiler/Select/proofs/better.bend as Bt
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -136,13 +138,13 @@ def code.of(~limits: Cfg.Limits, c: Fl.Code, +cs: Bls(), +h: Nt.Home, +ds: List<
     case Fl.Code.stuck{}:
       {==}
 
-def blocks.of(~limits: Cfg.Limits, bs: Bls(), +cs: Bls(), +h: Nt.Home, +ds: List<&2, Bk.Def>, +nm: T(Fs.Blocks.are_of(cs, h, 0n)), w: A.Blocks.land(~limits, bs, cs, ds)) -> T(Kt.Blocks.codes(bs, h, cs)):
+def blocks.of(~limits: Cfg.Limits, bs: Bls(), +cs: Bls(), +h: Nt.Home, +ds: List<&2, Bk.Def>, +nm: T(Fs.Blocks.are_of(cs, h, 0n)), w: A.Blocks.land(~limits, bs, cs, ds)) -> T(H.Blocks.are_framed(bs, h, cs)):
   match bs:
     case Nil{}:
       {==}
     case Con{Fl.Block{+f, +k, +n, +c}, +rest}:
       (i, j) = w
-      K.and.i(H.Code.is_framed(c, h, cs), Kt.Blocks.codes(rest, h, cs), code.of(~limits, c, cs, h, ds, nm, i), blocks.of(~limits, rest, cs, h, ds, nm, j))
+      K.and.i(H.Code.is_framed(c, h, cs), H.Blocks.are_framed(rest, h, cs), code.of(~limits, c, cs, h, ds, nm, i), blocks.of(~limits, rest, cs, h, ds, nm, j))
 
 def home.of(~limits: Cfg.Limits, +h: Nt.Home, +n: Nat, +ds: List<&2, Bk.Def>) -> Be.Home(Ph.Home.blocks(~limits, h, n, ds), h):
   +cs = Ph.Home.blocks(~limits, h, n, ds)
@@ -151,15 +153,15 @@ def home.of(~limits: Cfg.Limits, +h: Nt.Home, +n: Nat, +ds: List<&2, Bk.Def>) ->
 # Programs
 # --------
 
-def part.of(~limits: Cfg.Limits, m: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +kn: Bd.Known, +ps: List<&2, Fs.Part>, a: Be.Home(Ph.Side.blocks(~limits, m, s, kn), Nt.Home.def{s, k}), b: T(Kt.Parts.codes(ps))) -> T(Kt.Parts.codes(Bp.Part.con(~limits, m, Nt.Home.def{s, k}, s, kn, ps))):
+def part.of(~limits: Cfg.Limits, m: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +kn: Bd.Known, +ps: List<&2, Fs.Part>, a: Be.Home(Ph.Side.blocks(~limits, m, s, kn), Nt.Home.def{s, k}), b: T(H.Parts.are_framed(ps))) -> T(H.Parts.are_framed(Bp.Part.con(~limits, m, Nt.Home.def{s, k}, s, kn, ps))):
   match m:
     case Some{+d}:
       +bs = Bp.Def.blocks(~limits, kn, s, d)
-      K.and.i(Kt.Blocks.codes(bs, Nt.Home.def{s, k}, bs), Kt.Parts.codes(ps), a, b)
+      K.and.i(H.Blocks.are_framed(bs, Nt.Home.def{s, k}, bs), H.Parts.are_framed(ps), a, b)
     case None{}:
       b
 
-def parts.of(~limits: Cfg.Limits, hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>) -> T(Kt.Parts.codes(Ph.Parts.of(~limits, hs, n, ds))):
+def parts.of(~limits: Cfg.Limits, hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>) -> T(H.Parts.are_framed(Ph.Parts.of(~limits, hs, n, ds))):
   match hs:
     case Nil{}:
       {==}
@@ -177,10 +179,19 @@ def start.of(g: Maybe<&2, Nv.Sig>, +ns: Nm.Trie<Fc.Info>) -> Be.Home(Ph.Start.of
     case Some{Nv.Sig.fun{+m}}:
       {==}
 
-def raw(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> T(Kt.Prog.codes(Bp.Book.prog(~limits, n, ds, hs))):
+def raw(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> T(H.Prog.is_framed(Bp.Book.prog(~limits, n, ds, hs))):
   +st = Ph.Start.of(Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), Nv.Sigs.of(ds)), Ph.Start.infos(~limits, ds))
-  K.and.i(Kt.Blocks.codes(st, Nt.Home.rt{}, st), Kt.Parts.codes(Ph.Parts.of(~limits, hs, n, ds)), start.of(Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), Nv.Sigs.of(ds)), Ph.Start.infos(~limits, ds)), parts.of(~limits, hs, n, ds))
+  K.and.i(H.Blocks.are_framed(st, Nt.Home.rt{}, st), H.Parts.are_framed(Ph.Parts.of(~limits, hs, n, ds)), start.of(Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), Nv.Sigs.of(ds)), Ph.Start.infos(~limits, ds)), parts.of(~limits, hs, n, ds))
+
+def framed(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> T(H.Prog.is_framed(J.Prog.join(~limits, Bp.Book.prog(~limits, n, ds, hs)))):
+  Be.prog(~limits, Bp.Book.prog(~limits, n, ds, hs), raw(~limits, n, ds, hs))
 
 # LAW: each program of a book: its frames are of their own homes and get the values that their blocks take
-def book(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> T(Kt.Prog.codes(J.Prog.join(~limits, Bp.Book.prog(~limits, n, ds, hs)))):
-  Be.prog(~limits, Bp.Book.prog(~limits, n, ds, hs), raw(~limits, n, ds, hs))
+def books(~limits: Cfg.Limits) -> Sp.Books.are_framed(~limits):
+  +n => +ds => +hs => framed(~limits, n, ds, hs)
+
+# LAW: a turn of the hoisted program of a book goes as the turn of the program, for each number of steps
+def follow(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +small: {Nat.is_lt(Bp.Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(~limits, n, ds, hs), +k: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +m: Nat) ->
+  H.Follows(J.Prog.join(~limits, Bp.Book.prog(~limits, n, ds, hs)), H.Goes(m, H.Old(J.Prog.join(~limits, Bp.Book.prog(~limits, n, ds, hs))), k, i), m, k, i):
+  +p = J.Prog.join(~limits, Bp.Book.prog(~limits, n, ds, hs))
+  Hr.turns()(p, Bt.ok(~limits, Bp.Book.prog(~limits, n, ds, hs), Ph.law.of(~limits, n, ds, small, hs, ok)), framed(~limits, n, ds, hs), k, i, m)

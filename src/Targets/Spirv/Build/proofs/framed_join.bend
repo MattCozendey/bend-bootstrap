@@ -12,7 +12,6 @@ import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Flow/spec.bend as Fs
 import ../../../../Compiler/Select/impl.bend as Sl
 import ./hoist_spec.bend as H
-import ./framed_kit.bend as Kt
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -124,7 +123,7 @@ def Good(b: Maybe<&2, Fl.Block>, +Q: Nt.Home, +B: Bls()) -> Data:
     case None{}:
       Unit
     case Some{+x}:
-      T(Kt.Block.codes(x, Q, B))
+      T(H.Block.is_framed(x, Q, B))
 
 def Cod(c: Maybe<&2, Fl.Code>, +Q: Nt.Home, +B: Bls()) -> Data:
   match c:
@@ -139,7 +138,7 @@ def All(all: Bls(), +Q: Nt.Home, +B: Bls()) -> Data:
     case Nil{}:
       Unit
     case Con{+b, rest}:
-      K.P2(T(Kt.Block.codes(b, Q, B)), All(rest, Q, B))
+      K.P2(T(H.Block.is_framed(b, Q, B)), All(rest, Q, B))
 
 def all.get(all: Bls(), u: Nat, +Q: Nt.Home, +B: Bls(), g: All(all, Q, B)) -> Good(List.get(&2, Fl.Block, all, u), Q, B):
   match all u:
@@ -284,7 +283,7 @@ def walk(t: Sl.Walk, +c: Fl.Code, +Q: Nt.Home, +B: Bls(), w: Ok(c, Q, B)) -> Ok(
       w
 
 # LAW: the frames of a joined block
-def block(~limits: Cfg.Limits, b: Fl.Block, +h: Nt.Home, +all: Bls(), +Q: Nt.Home, +B: Bls(), +g: All(all, Q, B), +w: T(Kt.Block.codes(b, Q, B))) -> T(Kt.Block.codes(Sl.Block.join(~limits, b, h, all), Q, B)):
+def block(~limits: Cfg.Limits, b: Fl.Block, +h: Nt.Home, +all: Bls(), +Q: Nt.Home, +B: Bls(), +g: All(all, Q, B), +w: T(H.Block.is_framed(b, Q, B))) -> T(H.Block.is_framed(Sl.Block.join(~limits, b, h, all), Q, B)):
   match b:
     case Fl.Block{+f, +k, +n, +c}:
       +d = Sl.Code.join(~limits, Cfg.limit(~Sl.Join.limit(limits)), c, n, Sl.Syms.atoms(Sl.Locs.from(n, 0n)), Nil{}, Nil{}, h, all)
