@@ -15,6 +15,7 @@ import ./read_step.bend as Sp
 import ./read_tags.bend as Tg
 import ./read_deep.bend as Dp
 import ./read_big.bend as Bg
+import ./read_call.bend as Cl
 
 def two.q0(st: B.Stack(), +c: St.Ctx, +p: Nat, +h: Nat, +i: Nat, +b0: Word(8n), +b1: Word(8n), +b2: Word(8n), +b3: Word(8n), +b4: Word(8n), +b5: Word(8n), +b6: Word(8n), +b7: Word(8n), +rest: Sp.Bytes(), +j: Nat, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), ok: Sp.Ok(c, 2n+p, h, i, Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, rest}}}}}}}}, 1n+j, st, m, new, old), next: Sp.Next(c, 1n+p), +et: {Sd.Byte.to_u32(b4) == 3 : U32}, mean: Sp.Means(c, Sp.Cs(rest), B.Word.read(St.C.bn(c), St.C.kids(c), 3n, 0n, B.Bytes.word(b0, b1, b2, b3), st, Sp.Cs(rest)))) -> Sp.Res(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m)):
   match st ok next mean:
@@ -104,10 +105,10 @@ def by.tag(tag: Nat, n: Nat, +c: St.Ctx, +p: Nat, +h: Nat, +i: Nat, +b0: Word(8n
     case 13n 1n+(+k) _ _ _ +m1: Gd.none.no(Sp.Res(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m)), Sp.Cs(rest), St.C.bn(c), St.C.kids(c), St.C.x(c), m1)
     case 14n 0n _ +et +ec +m1: Tg.odd(c, p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok, next, et, m1)
     case 14n 1n+(+k) _ _ _ +m1: Gd.none.no(Sp.Res(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m)), Sp.Cs(rest), St.C.bn(c), St.C.kids(c), St.C.x(c), m1)
-    case 15n +k _ _ _ +m1: Gd.not.bad(Sp.Res(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m)), Sp.Cs(rest), St.C.bn(c), St.C.kids(c), B.Word.read(St.C.bn(c), St.C.kids(c), 15n, k, B.Bytes.word(b0, b1, b2, b3), st, Sp.Cs(rest)), St.C.x(c), St.C.good(c), m1, Gd.offer.bad(B.Names.fn(St.C.bn(c), B.Bytes.word(b0, b1, b2, b3)), Sp.Cs(rest), B.Stack.take(k, st, True{}, Fl.Val.nil{}, Nil{})))
+    case 15n +k +kn1 +et +ec +m1: Cl.offer(c, p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok, et, k, ec, unknown(St.C.u(c), kn1), m1)
     case 17n 0n _ +et +ec +m1: Dp.child(c, p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok, next, et, m1)
     case 17n 1n+(+k) _ _ _ +m1: Gd.none.no(Sp.Res(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m)), Sp.Cs(rest), St.C.bn(c), St.C.kids(c), St.C.x(c), m1)
-    case 18n 0n _ _ _ +m1: Gd.not.bad(Sp.Res(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m)), Sp.Cs(rest), St.C.bn(c), St.C.kids(c), B.Word.read(St.C.bn(c), St.C.kids(c), 18n, 0n, B.Bytes.word(b0, b1, b2, b3), st, Sp.Cs(rest)), St.C.x(c), St.C.good(c), m1, {==})
+    case 18n 0n _ +et _ +m1: Tg.gap(c, p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok, next, et, m1)
     case 18n 1n+(+k) _ _ _ +m1: Gd.none.no(Sp.Res(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m)), Sp.Cs(rest), St.C.bn(c), St.C.kids(c), St.C.x(c), m1)
     case 19n+(+t) +k _ _ _ +m1: Gd.none.no(Sp.Res(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m)), Sp.Cs(rest), St.C.bn(c), St.C.kids(c), St.C.x(c), m1)
 

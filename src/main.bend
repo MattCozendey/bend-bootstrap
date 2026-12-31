@@ -91,6 +91,8 @@ import ./Targets/Pair/proofs/link/cut_go.bend as PairCutProof
 import ./Targets/Pair/proofs/link/sees.bend as PairSeesProof
 import ./Targets/Pair/proofs/link/row_go.bend as PairRowProof
 import ./Targets/Pair/live.bend as PairLive
+import ./Targets/Pair/proofs/link/grows.bend as PairGrowsProof
+import ./Targets/Pair/proofs/link/grows_bodies.bend as PairBodiesProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
@@ -107,6 +109,8 @@ import ./Targets/shared/roles/proofs/slots_free.bend as RolesSlotsFree
 import ./Targets/shared/roles/proofs/row_bytes.bend as RolesRowBytes
 import ./Targets/shared/roles/proofs/commands_evict.bend as RolesCommandsEvict
 import ./Targets/shared/roles/proofs/commands_kids.bend as RolesCommandsKids
+import ./Targets/shared/roles/proofs/talk_held.bend as RolesTalkHeld
+import ./Targets/shared/roles/proofs/talk_slots.bend as RolesTalkSlots
 import ./Targets/shared/roles/proofs/message_fields.bend as RolesMessageFields
 import ./Targets/shared/roles/proofs/message_put.bend as RolesMessagePut
 import ./Targets/shared/roles/proofs/message_bytes.bend as RolesMessageBytes
@@ -118,6 +122,7 @@ import ./Targets/Spirv/proofs/roles_valid.bend as SpirvRolesValid
 import ./Targets/shared/roles/proofs/block_write.bend as RolesBlockWrite
 import ./Targets/shared/roles/proofs/offer_count.bend as RolesOfferCount
 import ./Targets/shared/roles/proofs/block_read.bend as RolesBlockRead
+import ./Targets/shared/roles/proofs/call_read.bend as RolesCallRead
 import ./Targets/shared/roles/proofs/row_free.bend as RolesRowFree
 import ./Targets/shared/roles/proofs/cut_names.bend as RolesCutNames
 import ./Targets/shared/roles/proofs/cut_quiet.bend as RolesCutQuiet
