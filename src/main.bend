@@ -171,7 +171,7 @@ import ./Demand/proof.bend as DemandProof
 import ./front.bend as Front
 import ./Targets/shared/roles/proofs/role_blocks.bend as RolesRoleBlocks
 import ./Targets/Pair/proofs/make_homes.bend as PairMakeHomes
-import ./Targets/shared/roles/proofs/offer_gives.bend as RolesOfferGives
+import ./Targets/shared/roles/proofs/row_gives.bend as RolesRowGives
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
