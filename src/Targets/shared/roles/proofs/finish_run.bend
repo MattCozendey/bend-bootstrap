@@ -18,6 +18,7 @@ import ../../../../Compiler/Runtime/proofs/gc_ops.bend as O
 import ../../../../Compiler/Runtime/proofs/gc_fits.bend as Ft
 import ../../../../Compiler/Runtime/proofs/gc_bytes.bend as Gb
 import ../../../../Compiler/Runtime/proofs/gc_ensure.bend as En
+import ../../../../Compiler/Runtime/proofs/gc_alloc.bend as Al
 import ../../../../Compiler/Runtime/proofs/gc_grow.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_free.bend as Fr
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
@@ -159,7 +160,7 @@ def with.grew(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b
   +sp: Sb.Space(y, l, max, Nat.add(Pi.Cost(ds, Pw.V()), Nat.add(Pw.Want(), B0(y, r, c)))), grew: Pr.Grew(y, l, max, Nat.add(Pi.Cost(ds, 1n), 1n+kk), Nat.add(Room(), Mid(y, r, c)), m, Hp.Regs.keep(r, w), Gc.Regs.end(r), g, new, old, fs)) ->
   Ps.Packs(y, l, max, Pr.Bn(nm, us), ds, 0n, Nil{}, Nil{}, 0n, B0(y, r, c), m, Hp.Regs.keep(r, w), new, old, Gc.Fn.run(1n+Nat.add(Pi.Cost(ds, 1n), 1n+kk), Nt.Fn.rt{Wk.Code.finish(b)}, [w], R.St(m, r, g), fs)):
   match grew:
-    case Tuple{+i, Tuple{+end2, Tuple{+live, Inr{Tuple{+no, +er}}}}}:
+    case Tuple{+i, Tuple{+end2, Tuple{+live, Tuple{_, Inr{Tuple{+no, +er}}}}}}:
       +q = {Nat.add(Pi.Cost(ds, 1n), 1n+kk) : Nat}
       +q0 = Hp.Regs.free(y, r)
       +h = Mid(y, r, c)
@@ -185,7 +186,7 @@ def with.grew(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b
       +er2 = {(%self.keep(r, w) : {En.Ensure(q, Nat.add(Room(), h), m, _, g, fs) == Nt.Res.ret{Nt.Wd.none{}, R.St(m, r2, i)} : Nt.Res}; er) : {En.Ensure(q, Nat.add(Room(), h), m, r1, g, fs) == Nt.Res.ret{Nt.Wd.none{}, R.St(m, r2, i)} : Nt.Res}}
       Inl{(no, (R.St(m, r2, i), Do.fun.run(Wk.Fun.finish(b, y), q, [w], R.St(m, r, g), fs, Nt.Res.ret{Nt.Status.memory(), R.St(m, r2, i)}, ff0, {==}, first.does(y, b, w, m, r, g, q, fs, Nt.Res.ret{Nt.Status.memory(), R.St(m, r2, i)}, h, em,
         ([Nt.Wd.adr{Nat.add(Room(), h)}], (Nt.Wd.none{}, (R.St(m, r2, i), (Sw.plus.exp(h, Room(), fr), (er2, Inl{({==}, (Nt.Status.memory(), ({==}, {==})))})))))))))}
-    case Tuple{+i, Tuple{+end2, Tuple{+live, Inl{Tuple{+want, +er}}}}}:
+    case Tuple{+i, Tuple{+end2, Tuple{+live, Tuple{+gr, Inl{Tuple{+want, +er}}}}}}:
       +q = {Nat.add(Pi.Cost(ds, 1n), 1n+kk) : Nat}
       +q0 = Hp.Regs.free(y, r)
       +h = Mid(y, r, c)
@@ -223,9 +224,9 @@ def with.grew(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b
       +ek = {keep.free(y, r, w) : {Hp.Regs.free(y, r1) == q0 : Nat}}
       +inv = {(live, (Unit{}, (({==}, {==}), (((%Equal.sym(Nat, Hp.Regs.free(y, r1), q0, ek) : Gc.Le(Nat.add(1n+Pi.Cost(ds, 3n), _), h); %Equal.sym(Nat, Pi.Cost(ds, 3n), Nat.mul(3n, c), c3) : Gc.Le(Nat.add(1n+_, q0), h); K.le.refl(h)), (%Equal.sym(Nat, Pi.Cost(ds, 5n), Nat.mul(5n, c), c5) : Gc.Le(Nat.add(_, h), b0); K.le.refl(b0))),
           ({==}, (Unit{}, (((%Equal.sym(Nat, Pi.Cost(ds, 8n), Nat.mul(8n, c), c8) : Gc.Le(Nat.add(_, 1n), Pe.Fields()); L.le.right(Nat.mul(8n, c), 512n, 1n, times.le(8n, c, few))), (%Equal.sym(Nat, Pi.Cost(ds, 1n), c, ec) : Gc.Le(Nat.add(_, 0n), 64n); %Equal.sym(Nat, Nat.add(c, 0n), c, K.add.zero(c)) : Gc.Le(_, 64n); few)),
-            ((be, sp), (%Equal.sym(Nat, Hp.Regs.free(y, r1), q0, ek) : Ps.Done(ds, m, new, old, _, nx); dn))))))))) : Pi.Inv(y, l, max, b0, new, old, r1, ds, Nil{}, Nil{}, 0n, 0n, h, h, b0, h, nx, m, end2, i)}
+            (((be, (%Equal.sym(Nat, Gc.Regs.end(r1), end, Al.end.keep(r, w)) : Gc.Le(_, end2); gr)), sp), (%Equal.sym(Nat, Hp.Regs.free(y, r1), q0, ek) : Ps.Done(ds, m, new, old, _, nx); dn))))))))) : Pi.Inv(y, l, max, b0, new, old, r1, ds, Nil{}, Nil{}, 0n, 0n, h, h, b0, h, nx, m, end2, i)}
       packs.run(y, l, max, Pr.Bn(nm, us), ds, 0n, Nil{}, Nil{}, 0n, b0, m, r1, new, old, Gc.Fn.run(1n+q, Nt.Fn.rt{Wk.Code.finish(b)}, [w], R.St(m, r, g), fs), run2, go,
-        Pa.loop(ds, y, fine, l, max, b, fs, nm, o, linked, nf, us, b0, new, old, r1, fit1, fp, fe, ft, fz, ff, fw, kk, k1, k2, k3, Nil{}, Nil{}, 0n, 0n, h, m, run2, Pa.step.of(ds, h, y, fine, l, max, b, fs, nm, o, linked, nf, us, b0, new, old, r1, fit1, fp, fe, ft, fz, ff, fw, kk, k1, k2, k3, Nil{}, Nil{}, 0n, 0n, h, b0, h, nx, m, end2, i, inv)))
+        Pa.loop(ds, y, fine, l, max, b, fs, nm, o, linked, nf, us, b0, new, old, r1, fit1, fp, fe, ft, fz, ff, fw, kk, k1, k2, K.le.trans(1n, h, b0, K.le.trans(1n, 1n+Nat.mul(3n, c), h, K.le.of_zero(Nat.mul(3n, c)), K.le.add(1n+Nat.mul(3n, c), q0)), L.le.up(Nat.mul(5n, c), h)), k3, Nil{}, Nil{}, 0n, 0n, h, m, run2, Pa.step.of(ds, h, y, fine, l, max, b, fs, nm, o, linked, nf, us, b0, new, old, r1, fit1, fp, fe, ft, fz, ff, fw, kk, k1, k2, k3, Nil{}, Nil{}, 0n, 0n, h, b0, h, nx, m, end2, i, inv)))
 
 # FACT: Fun.finish ends the step. ds: the calls that are done, the last one first; c: how many. The message has a note for each of them, in
 # the order of their ends (Ps.Tell): the block of a value is where its entry says and means the value, and no other word of the blocks

@@ -52,9 +52,14 @@ STATE
    wip/built 796a4550e and wip/simrole c555df6e0, with handover/turns_kd.txt as turns_live.bend and one line in Drive/proofs/run_first.bend:190: `(g, (_, (_, ((_, dn), _)))) = kn`.
    built joins it. back_kind.bend does not compile on this branch, which has not his files; nothing imports it here.
 
-6. THE LANES (Build/proofs/lanes_block.bend of wip/lanescells): the ends STUCK and MEMORY. Task since 15:02; statement proposed to lanescells and simspirv, no proof yet.
-   Quits.law: the run of Native from the call c gives ret{none}, ret{memory} or trap. Then some turns lead to a machine before an Op.return at sp = 1 with this status, or behind an Op.goto with a wrong number of words.
-   Then a lemma on the turn of the group: own None ends as one lane does (Asked makes Back.go of a 5 with many lanes); own Some gives up (Return).
+6. THE LANES (Build/proofs/lanes_block.bend of wip/lanescells): the ends STUCK and MEMORY. Task since 15:02.
+   Agreed with lanescells (15:17), base f50e61ddc of wip/lanescells, merged here. What this branch had before (17 commits) was judged before the merge, not after it.
+   STATED  src/Targets/Spirv/Build/proofs/lanes_quits.bend, Quits.law: the run of Native from the call c gives ret{none}, ret{memory}, or (first lane only) a trap. Then some turns lead to a machine before a return
+           of this status, in no call of the runtime, or the word 0 is 6. OPEN: the proof is the same walk over a run of Native as that of Turns.law; simspirv is asked for a lemma with an open end.
+           Two faults of my first text, repaired: "at least one turn" is false when the code of the block is only the return; the memory of the conclusion was not tied to the buffers.
+           NOT DONE: a check that a real state meets the premises.
+   PROVEN  src/Targets/Spirv/Machine/proofs/group_quits.bend, lent: a lane that works for an offer gives up at such a return, in this turn, and writes only its word 87 (866 of 866).
+   NEXT    the program itself (own None): the return is that of one lane (turn of group_turn.bend; Return.test is 0). Asked with 5 and many lanes: Back.go.
    FAULT  Ma.Stop(6) of Op.goto sets no Fail: a helper goes on behind the goto in the next dispatch. Seen in a real run on 7a889e795: a copy of tests/progs/work.bend whose last leaf calls a live function with a dead
           argument (one flag of the App changed in the bytes of the book), 500:8, dispatches 28 and 29, lane 3. The next instruction was `return none` there (Select/impl.bend:283), so the output was right.
           Select/impl.bend:281 puts nothing behind the goto. Reported to stop, who owns the code.

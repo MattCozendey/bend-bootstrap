@@ -325,7 +325,7 @@ def open.goal(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.
 # LEMMA: the run of Rt.done
 def done.goal(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +h: Ss.Here, +live: Ss.Here.live(x, h), +a: Nat, +frame: Dl.Frame(x, h, a, None{}), +need: Dg.Need(Ss.Fix.q(x), Gc.Tree.words(Re.Tree.of(v))), +w: Nt.Wd, +v0: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w)) -> Goal(x, v, n, Rf.Runs(x, n, Done.code(Layout.of(x)), [w, v0], h)):
   open.goal(x, fine, n, v, good, h, live, a, frame, need, w, v0, holds, Rf.Runs(x, n, Done.code(Layout.of(x)), [w, v0], h),
-    Co.open.run(x, fine, h, live, Dl.frame.spare(x, h, a, None{}, frame), v, K.and.l(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good), K.and.r(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good), w, holds, a, Dl.frame.past(x, h, a, None{}, frame), 0n, n, Rt.L(0n), Open.code(Layout.of(x)), [w, v0], Rk.exp.loc(h, 0n, [w, v0], w, {==})))
+    Co.open.run(x, fine, h, live, Dl.frame.spare(x, h, a, None{}, frame), v, K.and.l(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good), K.and.r(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good), w, holds, a, 0n, Ds.past.apart(h, a, 0n, Dl.frame.past(x, h, a, None{}, frame)), n, Rt.L(0n), Open.code(Layout.of(x)), [w, v0], Rk.exp.loc(h, 0n, [w, v0], w, {==})))
 
 def need.of(x: Ss.Fix, +v: Fl.Val, asks: Ss.Call.asks(x, Ss.Call.done{v})) -> Dg.Need(Ss.Fix.q(x), Gc.Tree.words(Re.Tree.of(v))):
   match x asks:

@@ -23,6 +23,7 @@ import ../../../../Compiler/Select/proofs/lanes_fork.bend as Lf
 import ../../../../Compiler/Select/proofs/run_flow.bend as Rf
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../Pair/partner.bend as Pa
+import ../../../Pair/proofs/partner.bend as Pp
 import ../../../Pair/role.bend as Ro
 import ../../../shared/target.bend as Tg
 import ../cut.bend as Cu

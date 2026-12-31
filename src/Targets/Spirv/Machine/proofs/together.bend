@@ -85,11 +85,26 @@ def Loop.touches(k: Nat, +t: Sh.Exp, +b: Sh.Code, +n: U32, +vs: List<&2, U32>, +
       Both(Exp.touches(t, n, vs, m), Next(Me.Exp.eval(t, n, vs, m), x => Bool.pick(Touches(), U32.is_ne(x, 0),
         Both(Code.touches(b, n, 0, 0, vs, m), After(Me.Code.run(b, n, 0, 0, vs, m), ws => ds => Loop.touches(p, t, b, n, ws, ds))), Nil{})))
 
-# all that the lane n touches in a shader whose loop ends in k turns at most, as S.Shader.run
-def Shader.touches(s: Sh.Shader, +k: Nat, +n: U32, +m: Mm.Buffers) -> Touches():
+# A whole lane
+# ------------
+
+# The variables when the code of the shader begins, in a dispatch of w lanes where control has size words: Dispatch.start of ../../Shader/impl.bend puts
+# these two numbers behind the variables of the shader, which are 0
+def Vars(s: Sh.Shader, w: U32, size: U32) -> List<&2, U32>:
   match s:
-    case Sh.Shader{+vars, +a, +t, +b, +c}:
-      +vs = S.Zeros(U32.to_nat(vars))
+    case Sh.Shader{vars, _, _, _, _}:
+      List.append(&2, U32, S.Zeros(U32.to_nat(vars)), [w, size])
+
+# what the lane n gives when it starts with the variables vs, and its loop ends in k turns at most
+def Run(s: Sh.Shader, +vs: List<&2, U32>, +k: Nat, +n: U32, +m: Mm.Buffers) -> Maybe<&2, Me.St>:
+  match s:
+    case Sh.Shader{_, a, +t, +b, +c}:
+      Me.St.then(Me.St.then(Me.Code.run(a, n, 0, 0, vs, m), ws => bs => Lo.Loop.run(k, t, b, n, ws, bs)), ws => bs => Me.Code.run(c, n, 0, 0, ws, bs))
+
+# all that it touches then
+def Touched(s: Sh.Shader, +vs: List<&2, U32>, +k: Nat, +n: U32, +m: Mm.Buffers) -> Touches():
+  match s:
+    case Sh.Shader{_, +a, +t, +b, +c}:
       +x = Me.Code.run(a, n, 0, 0, vs, m)
       Both(Code.touches(a, n, 0, 0, vs, m), Both(After(x, ws => bs => Loop.touches(k, t, b, n, ws, bs)),
         After(Me.St.then(x, ws => bs => Lo.Loop.run(k, t, b, n, ws, bs)), ws => bs => Code.touches(c, n, 0, 0, ws, bs))))
@@ -118,9 +133,9 @@ def Touches.apart(xs: Touches(), +ys: Touches()) -> Data:
       K.P2(Touches.are_apart(x, ys), Touches.apart(rest, ys))
 
 # whichever two of the first w lanes of the dispatch that starts with m
-def Lanes.apart(+s: Sh.Shader, +k: Nat, +w: Nat, +m: Mm.Buffers) -> Type:
+def Lanes.apart(+s: Sh.Shader, +vs: List<&2, U32>, +k: Nat, +w: Nat, +m: Mm.Buffers) -> Type:
   @+l: Nat -> @+h: Nat -> K.P2({Nat.is_lt(l, h) == True{} : Bool}, {Nat.is_lt(h, w) == True{} : Bool}) ->
-    Touches.apart(Shader.touches(s, k, Gr.U(l), m), Shader.touches(s, k, Gr.U(h), m))
+    Touches.apart(Touched(s, vs, k, Gr.U(l), m), Touched(s, vs, k, Gr.U(h), m))
 
 # The dispatch
 # ------------
@@ -130,14 +145,14 @@ def St.buffers(x: Me.St) -> Mm.Buffers:
     case Me.St{_, bs}:
       bs
 
-# w lanes from the number l on, one after the other
-def Lanes.run(w: Nat, +l: Nat, +s: Sh.Shader, +k: Nat, +m: Mm.Buffers) -> Maybe<&2, Mm.Buffers>:
+# the lanes from the number l on, w of them, one after the other
+def Runs(w: Nat, +l: Nat, +s: Sh.Shader, +vs: List<&2, U32>, +k: Nat, +m: Mm.Buffers) -> Maybe<&2, Mm.Buffers>:
   match w:
     case 0n:
       Some{m}
     case 1n++p:
-      Maybe.bind(&2, Me.St, Mm.Buffers, S.Shader.run(s, k, Gr.U(l), m), x => Lanes.run(p, 1n+l, s, k, St.buffers(x)))
+      Maybe.bind(&2, Me.St, Mm.Buffers, Run(s, vs, k, Gr.U(l), m), x => Runs(p, 1n+l, s, vs, k, St.buffers(x)))
 
-# each lane that is alone with m gives the same words that it gives in the dispatch
-def Lanes.alone(+s: Sh.Shader, +k: Nat, +w: Nat, +m: Mm.Buffers) -> Type:
-  @+l: Nat -> {Nat.is_lt(l, w) == True{} : Bool} -> Sigma<Me.St, x => {S.Shader.run(s, k, Gr.U(l), m) == Some{x} : Maybe<&2, Me.St>}>
+# each lane that is alone with m comes to its end
+def Lanes.alone(+s: Sh.Shader, +vs: List<&2, U32>, +k: Nat, +w: Nat, +m: Mm.Buffers) -> Type:
+  @+l: Nat -> {Nat.is_lt(l, w) == True{} : Bool} -> Sigma<Me.St, x => {Run(s, vs, k, Gr.U(l), m) == Some{x} : Maybe<&2, Me.St>}>

@@ -1,7 +1,7 @@
 # What the others read in the memory of a role
 # ============================================
 #
-# LEMMA slice.is: the bytes that a role in the low language has at an address (Cell.look) are those that the host reads in the memory of its module.
+# LEMMA slice.is: the bytes that a role in the low language has at an address (Cell.read) are those that the host reads in the memory of its module.
 
 import Base
 import ../../../Shared/shared.bend as Sd
@@ -26,12 +26,6 @@ import ../Link/proofs/turn_get.bend as Tg
 
 def MB() -> Data:
   Maybe<&2, T.Bytes()>
-
-# n bytes from the address a on, when the memory has all of them. Cell.read of state.bend also gives no bytes at an address past the end of the memory, where the host fails
-def Cell.look(x: St.Cell, +a: Nat, +n: Nat) -> MB():
-  match x:
-    case St.Cell{_, Nt.State{+m, _, +pages, _, _}}:
-      Nt.State.read.if(Nat.is_le(Nt.Byte.words(Nat.add(a, n)), Nat.mul(pages, Nt.Page.words())), Nt.Mem.bytes(n, a, 0n, m, pages))
 
 # the byte at t
 def byte.is(+t: Nat, +mem: Mm.Wasm.Bytes()) -> {Mm.Wasm.Bytes.get(False{}, N.from(64n, t), mem) == Hs.At(t, mem) : Word(8n)}:
