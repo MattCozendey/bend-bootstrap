@@ -57,3 +57,6 @@ MISFITS FOUND ON THE WAY, all told to the owners
  15 Nothing said that buffer 3 has the code in the whole run, but N.State has N.Loaded, so the first call in Boots could not give the state. Sized and First say it now (Coded).
  17 Behind asked for the slices of all lanes in control. A driver may refuse them, and then the first module goes on without them behind the first call too, with the word Wait.wide at 0. Unused has both cases now, and Behind is Waits and Halts of lanes_solo_on.bend.
  16 A turn can get stuck after its input. The run ends with "no result" then, and so does Flow (rolecall, lanesorder).
+ 18 With an open driver and many lanes a request can be refused although all pages are there: pages come that the program did not ask for (Owner.end), and it asks with an old count (found by linkgo). Without a checkpoint that ended the run
+    with 5, against the law of enough memory, if the last page could be needed. LAW `grows` of lanes_x2_reserve.bend: a request for at most 16 pages gives what the program wants when 16 pages are free above that, however many pages came and
+    however often. Limited says now that 16 pages stay free (Rv.Leaves), and lanes_x2_lives.bend proves it from Spirv.need. Each proof of "never 5" without a checkpoint needs both.

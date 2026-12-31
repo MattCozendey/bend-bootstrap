@@ -42,6 +42,7 @@ import ./lanes_now.bend as N
 import ./lanes_four.bend as R
 import ./lanes_x2.bend as X
 import ./lanes_x2_one.bend as O
+import ./lanes_x2_reserve.bend as Rv
 import ./lanes_x2_laws.bend as L
 
 # The session with the answers that it uses
@@ -133,6 +134,7 @@ def Limits(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +i: T.Bytes()
 
 def limit.join(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +tr: Se3.Session.Trace, +k: Nat, +e: {Fs.Flow.run(k, R.Prog(n, ds, hs), i, An.used(rs, An.reqs(tr))) == Nu.Trace.end(tr) : Nt.End},
   +big: Li.Le(Sl.Need.words(Fs.Flow.words(k, R.Prog(n, ds, hs), i, An.used(rs, An.reqs(tr))), Nat.max(Fs.Prog.room(R.Prog(n, ds, hs), i, An.used(rs, An.reqs(tr))), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(Ls.Pages(pages), Nt.Page.words())),
+  +more: Li.Le(Sl.Need.words(Fs.Flow.words(k, R.Prog(n, ds, hs), i, An.used(rs, An.reqs(tr))), Nat.max(Fs.Prog.room(R.Prog(n, ds, hs), i, An.used(rs, An.reqs(tr))), U32.to_nat(262144)), Rv.Fixed()), Nat.mul(Ls.Pages(pages), Nt.Page.words())),
   h: Jt.Says(~Tune.limits(), R.Prog(n, ds, hs), i, An.used(rs, An.reqs(tr)), k)) -> Limits(n, ds, hs, i, rs, pages):
   match h:
     case Tuple{+b, Tuple{+g, +w}}:
@@ -140,7 +142,7 @@ def limit.join(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +i: T.Byt
       +us = {An.used(rs, An.reqs(tr)) : X.Bs()}
       +l = {Fs.Flow.words(k, p, i, us) : Nat}
       +m = {Nat.max(Fs.Prog.room(p, i, us), U32.to_nat(262144)) : Nat}
-      Tuple{Rm.Bounds(l, m), Tuple{l, Tuple{m, Tuple{{==}, Tuple{(%Equal.sym(Nat, U32.to_nat(Sv.Spirv.most(pages)), Ls.Pages(pages), Dp.most.to_nat(pages)) : Gc.Lim.grants(Tune.layout(), Rm.Bounds(l, m), _, Nil{}); Rm.grants(~Lyt.memory, l, m, Ls.Pages(pages), big)),
+      Tuple{Rm.Bounds(l, m), Tuple{l, Tuple{m, Tuple{{==}, Tuple{(%Equal.sym(Nat, U32.to_nat(Sv.Spirv.most(pages)), Ls.Pages(pages), Dp.most.to_nat(pages)) : Gc.And(Gc.Lim.grants(Tune.layout(), Rm.Bounds(l, m), _, Nil{}), Rv.Leaves(Rm.Bounds(l, m), _)); Tuple{Rm.grants(~Lyt.memory, l, m, Ls.Pages(pages), big), Rv.room(l, m, Ls.Pages(pages), more)}),
         lives(X.Joined(n, ds, hs), i, rs, b, tr, l, m, Equal.trans(Nt.End, Fs.Flow.run(b, X.Joined(n, ds, hs), i, us), Fs.Flow.run(k, p, i, us), Nu.Trace.end(tr), g, e), w, Be.room(~Tune.limits(), p, i, us))}}}}}
 
 def limit.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +ns: List<&2, Nat>, +tr: Se3.Session.Trace,
@@ -150,6 +152,7 @@ def limit.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Hom
     case Tuple{+k, +r}:
       +us = {An.used(rs, An.reqs(tr)) : X.Bs()}
       limit.join(n, ds, hs, i, rs, pages, tr, k, r, Me.book.need(~Tune.limits(), n, ds, hs, hk, i, us, ns, tr, g, L, e, hi, k, Ls.Pages(pages), big, Pr.prog.words(~Tune.limits(), n, ds, hs, hk, i, us, k)),
+        Rv.book.need(~Tune.limits(), n, ds, hs, hk, i, us, ns, tr, g, L, e, hi, k, Ls.Pages(pages), big, Pr.prog.words(~Tune.limits(), n, ds, hs, hk, i, us, k)),
         Jt.says(~Tune.limits(), R.Prog(n, ds, hs), ok, i, us, k, (%Equal.sym(Nt.End, Fs.Flow.run(k, R.Prog(n, ds, hs), i, us), Nu.Trace.end(tr), r) : {Sl.End.is_said(_) == True{} : Bool}; Co.said(tr))))
 
 def limit.used(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +ns: List<&2, Nat>, +tr: Se3.Session.Trace,
@@ -237,7 +240,7 @@ def fit.free(+q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +ma: X.Made, 
   match free h:
     case False{} _:
       Inl{{==}}
-    case True{} Tuple{+l, Tuple{+m, Tuple{+el, Tuple{+g, +v}}}}:
+    case True{} Tuple{+l, Tuple{+m, Tuple{+el, Tuple{Tuple{+g, _}, +v}}}}:
       +z = {O.Of(q, ma, i, rs, True{}, pages, kk, lim) : X.Fixed}
       Inr{fit.is(z, j, pages, l, m, k, (%el : Gc.Lim.grants(Tune.layout(), _, U32.to_nat(Sv.Spirv.most(pages)), Nil{}); g), at(z, l, m, eb, v, t, n, us, asked, k, j, at0))}
 

@@ -54,6 +54,7 @@ import ../../Machine/proofs/wait.bend as Wa
 import ../../Machine/proofs/host/model.bend as Md
 import ./lanes_four.bend as R
 import ./lanes_loop.bend as Lo
+import ./lanes_x2_reserve.bend as Rv
 import ./lanes_rank.bend as Rk
 import ./lanes_turns.bend as Tn
 import ./lanes_went.bend as We
@@ -301,11 +302,11 @@ def Lives(+q: Fs.Prog, +i: T.Bytes(), +rs: Bs(), +l: Nat, +m: Nat) -> Data:
   Gc.And(Gc.Le(Fs.Blocks.room(Fs.Prog.blocks(q)), m), Hp.Ex(Nat, p => Hp.Ex(Sn.Session.Trace, tr => Gc.And({Fs.Flow.run(p, q, i, rs) == Nw.Trace.end(tr) : Nt.End},
     Gc.And(Live.turn(p, Fs.Prog.blocks(q), None{}, i, l, m), Live.next(rs, F.Turn(p, Fs.Prog.blocks(q), None{}, i), p, Fs.Prog.blocks(q), l, m))))))
 
-# the limit that the state says: none with a driver that has limits. Else the memory is enough for it, and the program stays in it. Bounds has some words more, for the roots of a collection
+# the limit that the state says: none with a driver that has limits. Else the memory is enough for it, and the program stays in it. Bounds has some words more, for the roots of a collection. 16 pages of the most stay free: pages that the program did not ask for may come, and then an open driver refuses a request that was counted before (`grows` of lanes_x2_reserve.bend)
 def Limited(free: Bool, +lim: Gc.Lim, +q: Fs.Prog, +i: T.Bytes(), +rs: Bs(), +pages: Word(64n)) -> Data:
   match free:
     case True{}:
-      Hp.Ex(Nat, l => Hp.Ex(Nat, m => Gc.And({lim == Rm.Bounds(l, m) : Gc.Lim}, Gc.And(Gc.Lim.grants(Tune.layout(), lim, U32.to_nat(Sv.Spirv.most(pages)), Nil{}), Lives(q, i, rs, l, m)))))
+      Hp.Ex(Nat, l => Hp.Ex(Nat, m => Gc.And({lim == Rm.Bounds(l, m) : Gc.Lim}, Gc.And(Gc.And(Gc.Lim.grants(Tune.layout(), lim, U32.to_nat(Sv.Spirv.most(pages)), Nil{}), Rv.Leaves(lim, U32.to_nat(Sv.Spirv.most(pages)))), Lives(q, i, rs, l, m)))))
     case False{}:
       {lim == Gc.Lim.none{} : Gc.Lim}
 
