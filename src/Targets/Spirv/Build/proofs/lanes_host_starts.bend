@@ -95,9 +95,20 @@ def bound.le(+a: Nat, +b: Nat, +h: Li.Le(a, b)) -> Li.Le(Cn.Bound(a), Cn.Bound(b
 def most.of(+c: Nat, +n: Nat, +t: Nat, +hn: Li.Le(n, c), +ht: Li.Le(t, c)) -> Li.Le(Nat.mul(n, Cn.Bound(Tl.Steps(Re.Real(), t))), Most.of(c)):
   Rt.mul.mono(n, c, Cn.Bound(Tl.Steps(Re.Real(), t)), Cn.Bound(Tl.Steps(Re.Real(), c)), hn, bound.le(Tl.Steps(Re.Real(), t), Tl.Steps(Re.Real(), c), steps.le(Re.Real(), t, c, ht)))
 
-# LEMMA: this number does for each dispatch
-def most.le(+n: U32, +t: U32) -> Li.Le(Nat.mul(U32.to_nat(n), Cn.Bound(Tl.Steps(Re.Real(), U32.to_nat(t)))), Most.of(Word.count())):
-  most.of(Word.count(), U32.to_nat(n), U32.to_nat(t), word.le(n), word.le(t))
+# b steps are enough for each dispatch: b is the number above for as many lanes and turns as there are words. c has a name, so that nobody counts so far
+def Enough(+b: Nat) -> Data:
+  Sigma<&2, &2, Nat, c => K.P2({c == Word.count() : Nat}, {b == Most.of(c) : Nat})>
+
+# LEMMA
+def enough.le(+b: Nat, +n: U32, +t: U32, h: Enough(b)) -> Li.Le(Nat.mul(U32.to_nat(n), Cn.Bound(Tl.Steps(Re.Real(), U32.to_nat(t)))), b):
+  match h:
+    case Tuple{+c, Tuple{+ec, +eb}}:
+      %Equal.sym(Nat, b, Most.of(c), eb) : Li.Le(Nat.mul(U32.to_nat(n), Cn.Bound(Tl.Steps(Re.Real(), U32.to_nat(t)))), _)
+      most.of(c, U32.to_nat(n), U32.to_nat(t), (%Equal.sym(Nat, c, Word.count(), ec) : Li.Le(U32.to_nat(n), _); word.le(n)), (%Equal.sym(Nat, c, Word.count(), ec) : Li.Le(U32.to_nat(t), _); word.le(t)))
+
+# LEMMA: there is such a number
+def enough.is() -> Enough(Most.of(Word.count())):
+  (Word.count(), ({==}, {==}))
 
 # The width
 # ---------
@@ -186,7 +197,7 @@ def few(+two: Nat, +sm: Li.Le(two, 512n)) -> Pc.Fits(Nat.add(8n, Ps.Two(two))):
 
 # LAW: what the host starts when control names the module of all lanes. words: how many the module has. The buffers are those of the dispatch, without marks
 def started(+a: Sv.Spirv.Part, +words: Nat, +g: U32, +most: U32, +b: Nat, +two: Nat, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Bs(), +qs: Bs(), +bs: Mm.Buffers, +size: U32,
-  +hw: Li.Le(81921n, words), +hb: Li.Le(Most.of(Word.count()), b), +sm: Li.Le(two, 512n), +hn: {U32.is_lt(0, Sv.Spirv.groups(ts, g)) == True{} : Bool}, +one: S.Control.is(Mm.Buffers.settle(On.Fresh(bs, Sv.Spirv.turn(ts))), 1, 1),
+  +hw: Li.Le(81921n, words), +hb: Enough(b), +sm: Li.Le(two, 512n), +hn: {U32.is_lt(0, Sv.Spirv.groups(ts, g)) == True{} : Bool}, +one: S.Control.is(Mm.Buffers.settle(On.Fresh(bs, Sv.Spirv.turn(ts))), 1, 1),
   +es: {W.Size(Mm.Buffers.settle(On.Fresh(bs, Sv.Spirv.turn(ts))), 0) == Some{size} : Maybe<&2, U32>}, +small: {N.fits(Nu.n30(), U32.to_nat(size)) == True{} : Bool}, +le: Li.Le(Nat.add(Nat.mul(Nw.Lanes.most(), Sl.Slice.size(two)), Nw.Lanes.most()), U32.to_nat(size)),
   +r3: {Me.Read(Mm.Buffers.settle(On.Fresh(bs, Sv.Spirv.turn(ts))), 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}, +w1: M.Whole(Mm.Buffers.settle(On.Fresh(bs, Sv.Spirv.turn(ts))), 1), +w2: M.Whole(Mm.Buffers.settle(On.Fresh(bs, Sv.Spirv.turn(ts))), 2)) ->
   Started(Sv.Spirv.Host{[a, Lanes.part(words)], g, most}, b, two, order, ts, gs, xs, qs, bs):
@@ -205,6 +216,6 @@ def started(+a: Sv.Spirv.Part, +words: Nat, +g: U32, +most: U32, +b: Nat, +two: 
   +o1 = {K.lt.le(0n, U32.to_nat(gn), Q.lt.nat(0, gn, hn)) : Li.Le(1n, U32.to_nat(Sv.Spirv.groups(ts, g)))}
   +wd = {wide(gn, o1) : K.P2(Li.Le(1n, M.Wide(U32.to_nat(gn))), Li.Le(M.Wide(U32.to_nat(gn)), U32.to_nat(gn)))}
   (M.Disp{n, size, k}, (Gs.Lanes(n, words, Gr.U(n), Left(t, words), 0n), (Gl.Code(words), (Cn.Bound(Cn.Steps(Re.Real(), u)),
-    ((goes(a, words, g, most, bs, order, ts, gs, xs, qs, Fr.names(U32.to_nat(size), bs, t, 1, rm, e1, g1), begins(t, words, hw)), K.le.trans(Nat.mul(n, Cn.Bound(Tl.Steps(Re.Real(), U32.to_nat(u)))), Most.of(Word.count()), b, most.le(gn, u), hb)),
+    ((goes(a, words, g, most, bs, order, ts, gs, xs, qs, Fr.names(U32.to_nat(size), bs, t, 1, rm, e1, g1), begins(t, words, hw)), enough.le(b, gn, u, hb)),
       (starts(Re.Real(), Re.enough(), words, n, size, u, two, k, Left(t, words), b1, ((r2, r3), (sm, few(two, sm))), enough(t, words, hw), small, es),
         ({==}, ((K.p2.fst(Li.Le(1n, M.Wide(n)), Li.Le(M.Wide(n), n), wd), (K.p2.snd(Li.Le(1n, M.Wide(n)), Li.Le(M.Wide(n), n), wd), Na.to.fits(gn))), ((es, small), (le, (r3, ((u, (r2, K.le.refl(k))), (w1, w2)))))))))))))

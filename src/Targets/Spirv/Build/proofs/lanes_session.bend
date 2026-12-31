@@ -36,6 +36,7 @@ import ../../Link/proofs/session.bend as Ss
 import ../../Link/proofs/valid.bend as Va
 import ../../Link/proofs/ins.bend as In
 import ../../Link/proofs/laws.bend as Lw
+import ../../Link/proofs/valid.bend as Va
 import ../group.bend as Bg
 import ./lanes_boot.bend as Lo
 import ./lanes_linked.bend as Lk2
@@ -73,6 +74,13 @@ def placed(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +m: Mm.Buffers, len: Ly
       Lk2.rest.of(Lk2.Boot(Lk2.Top(bs), forks), Lk2.Turn(), bs, nn, m,
         (Ly.bodies.link.at(Lk2.All(bs, forks), Lk2.Places(bs, forks), Lk2.Labels(bs, forks), ms, m, 5, Lk2.lens(bs, forks, len), l), Nu.places.of(Lk2.All(bs, forks), Lk2.Labels(bs, forks), ms, d)))))
 
+def Prog(+c: Rp.Source) -> Nt.Program:
+  Rp.Source.program(~Tune.layout(), c)
+
+# the link takes the code of the source. It may read the registers of a lane
+def Valid(+c: Rp.Source, +ds: List<&2, Nat>) -> Data:
+  {Va.Program.is_valid(True{}, Prog(c), ds) == True{} : Bool}
+
 # The environment of the source
 # -----------------------------
 
@@ -94,17 +102,14 @@ def env.of(+c: Rp.Source, +ds: List<&2, Nat>, +bs: Bodies(), +forks: Bool, +ms: 
   +nn = Lk2.Nums(bs, forks, ms)
   +hs = Ly.Source.here(nn, c)
   +ss = Ls.Source.bodies(c)
-  (valid, (Pk.bodies.top.ge(bs, 8n), (t24,
+  (hw, ((%Equal.sym(Bool, Re.Marks.has_host(ms), True{}, hw) : {Va.Program.is_valid(_, Rp.Source.program(~Tune.layout(), c), ds) == True{} : Bool}; valid), (Pk.bodies.top.ge(bs, 8n), (t24,
     (Fr.subs.locals(hs, ss, nn, Lk2.Top(bs), Fr.source.subs(c, nn, nn), Fr.subs.locals(bs, hs, nn, Lk2.Top(bs), Fr.fronts.subs(hs, bs, nn, nn, o), Pk.bodies.top.locals(bs, 8n))),
       (lok, (Fr.subs.labels(hs, ss, nn, Fr.source.subs(c, nn, nn), Fr.subs.labels(bs, hs, nn, Fr.fronts.subs(hs, bs, nn, nn, o), labels.of(Bg.Collects.body(), Lk2.Boot(Lk2.Top(bs), forks), Lk2.Turn(), bs, nn, lbs))),
         (Fr.same.distinct(hs, ss, Fr.subs.same(hs, ss, nn, Fr.source.subs(c, nn, nn)), Fr.same.distinct(bs, hs, Fr.subs.same(bs, hs, nn, Fr.fronts.subs(hs, bs, nn, nn, o)), distinct.of(Bg.Collects.body(), Lk2.Boot(Lk2.Top(bs), forks), Lk2.Turn(), bs, d))),
-          Fr.in(hs, bs, Lk2.Places(bs, forks), Lk2.Labels(bs, forks), ms, m, at, o, hp, hc))))))))
+          Fr.in(hs, bs, Lk2.Places(bs, forks), Lk2.Labels(bs, forks), ms, m, at, o, hp, hc)))))))))
 
 # The run
 # -------
-
-def Prog(+c: Rp.Source) -> Nt.Program:
-  Rp.Source.program(~Tune.layout(), c)
 
 def Fb(+c: Rp.Source, +nf: Nat) -> Nat:
   In.FnBound(nf, Ss.Program.funs(c))
