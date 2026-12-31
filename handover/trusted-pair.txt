@@ -20,7 +20,7 @@ THE CHAIN IN BEND (src/Targets/Pair/proofs)
  Our solver, small books: said.bend 55,139 of 55,139 (one def of it was changed after that), trusted.bend with said.bend in it 56,280 of 56,280.
  pairs_are_right is there now, the last def of trusted.bend, with no premise about a proof: it is pairs with wasm and spirv of right_join.bend (the final laws, on the PR at
    merge/main-line f7c03ea21). Lean asks for it by this name and type. The laws wasm.any and spirv.any, for each ordinary module that is right, are not used: trusted_pair speaks of the module
-   that seed.wasm writes. NOT JUDGED HERE YET: the small book of trusted.bend with this def is 411 MB, and our solver has said nothing of it after 45 minutes
+   that seed.wasm writes. NOT JUDGED HERE YET: the small book of trusted.bend with this def is 411 MB, and our solver came to its time limit of 90 minutes on it without a verdict
 
 THE STATEMENTS THAT trusted_pair TAKES FROM THE BOOK (pairLaws in src/Solver/Pair.lean)
  trusted.bend  pairs_are_right, Wasm.enough, Spirv.enough; and that Wasm.answered, Wasm.heard, Spirv.answered, Spirv.heard and Wasm.run_session (Wasm/Model/impl.bend)
