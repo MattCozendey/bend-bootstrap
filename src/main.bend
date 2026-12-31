@@ -143,7 +143,6 @@ import ./Targets/shared/roles/proofs/work_step.bend as RolesWorkStep
 import ./Targets/shared/roles/proofs/main_far.bend as RolesMainFar
 import ./Targets/shared/roles/proofs/main_paid.bend as RolesMainPaid
 import ./Targets/shared/roles/proofs/main_pulse.bend as RolesMainPulse
-import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
 import ./Targets/shared/roles/proofs/now_placed.bend as RolesNowPlaced
 import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
 import ./Targets/shared/roles/proofs/commands_held.bend as RolesCommandsHeld
@@ -163,6 +162,7 @@ import ./Targets/shared/roles/proofs/valid_roles.bend as RolesValid
 import ./Targets/Spirv/proofs/roles_valid.bend as SpirvRolesValid
 import ./Targets/shared/roles/proofs/block_write.bend as RolesBlockWrite
 import ./Targets/shared/roles/proofs/block_fits.bend as RolesBlockFits
+import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
 import ./Targets/shared/roles/proofs/block_good.bend as RolesBlockGood
 import ./Targets/shared/roles/proofs/offer_count.bend as RolesOfferCount
 import ./Targets/shared/roles/proofs/block_read.bend as RolesBlockRead
