@@ -267,6 +267,7 @@ import ./Targets/shared/roles/proofs/main_go.bend as RolesMainGo
 import ./Targets/shared/roles/proofs/main_room.bend as MainRoomP
 import ./Targets/shared/roles/proofs/main_anew.bend as MainAnewP
 import ./Targets/shared/roles/proofs/main_step.bend as MainStepP
+import ./Targets/Spirv/proofs/role_try.bend as RoleSpirvProof
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
 import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
@@ -298,6 +299,14 @@ import ./front.bend as Front
 import ./Targets/Pair/proofs/right_top.bend as PairRight
 import ./Targets/shared/roles/proofs/role_blocks.bend as RolesRoleBlocks
 import ./Targets/Pair/proofs/make_homes.bend as PairMakeHomes
+import ./Targets/Pair/proofs/user_right.bend as PairUserRight
+import ./Targets/Pair/proofs/loop_join.bend as PairLoopJoin
+import ./Targets/Pair/proofs/pair_right.bend as PairRightLaw
+import ./Targets/Pair/proofs/ship_right.bend as PairShipRight
+import ./Targets/Pair/proofs/coord_same.bend as PairCoordSame
+import ./Targets/shared/roles/proofs/work_law.bend as RolesWorkLaw
+import ./Targets/shared/roles/proofs/main_law.bend as RolesMainLaw
+import ./Targets/shared/roles/proofs/main_here.bend as RolesMainHere
 import ./Targets/shared/roles/proofs/row_gives.bend as RolesRowGives
 import ./Targets/shared/roles/proofs/built.bend as RolesBuilt
 import ./Targets/shared/roles/proofs/run_safe.bend as RolesRunSafe
