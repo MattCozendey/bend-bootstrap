@@ -27,6 +27,7 @@ import ./codes.bend as Cd
 import ./bodies.bend as Bo
 import ./slots.bend as Sl
 import ../../../../Compiler/Native/proofs/same.bend as Sam
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Labels
 # ------
@@ -155,7 +156,7 @@ def Here(d: Nt.Fun, -fx: Ex.Wasm.Fixed, -o: Ms.Out, +n: Nu.Nums, +fs: List<&2, N
       # its number is in each word that names it
       K.P2(Ca.Is(fx, i, Em.Type.words(k), Words(k), F.Locals.types(Body.ls(Em.Fun.put(b))), C.As.code(Code(b, n), Nil{})), K.P2(K.P2(Entry(o, i), {Re.Lw(n, Nt.Wd.fun{f}) == i : U32}),
         K.P2(Kinds(fs, fx, k), K.P2({Nt.Ins.is_valid(c, k, fs, ds, Nt.Fn.depth(f, ds)) == True{} : Bool},
-          K.P2({N.fits(32n, Nat.add(Cd.Ins.binds(c), 2n+k)) == True{} : Bool}, Ins.labs(c, n))))))
+          K.P2({N.fits(Nms.n32(), Nat.add(Cd.Ins.binds(c), 2n+k)) == True{} : Bool}, Ins.labs(c, n))))))
 
 def World(gs: List<&2, Nt.Fun>, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>) -> Data:
   match gs:

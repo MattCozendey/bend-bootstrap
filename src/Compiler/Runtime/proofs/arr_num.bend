@@ -13,6 +13,7 @@ import ./gc_ops.bend as O
 import ./gc_fits.bend as Ft
 import ./arr_spec.bend as A
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/nums.bend as Nu
 
 # 2^k as a literal
 def Pow(+k: Nat) -> U32:
@@ -40,11 +41,11 @@ def goods.at(n: Nat, +k: Nat, h: {Goods(n) == True{} : Bool}, le: Sp.Alt(Sp.Le(n
       goods.at(p, k, K.and.r(Good(1n+p), Goods(p), h), Gm.le.or(p, k), l)
 
 # with no parameter: the kernel has values only for a closed term
-def goods.all() -> {Goods(23n) == True{} : Bool}:
+def goods.all() -> {Goods(Nu.n23()) == True{} : Bool}:
   {==}
 
 def good(+k: Nat, +le: Sp.Le(k, Nt.Flat.depth())) -> {Good(k) == True{} : Bool}:
-  goods.at(23n, k, goods.all(), Gm.le.or(23n, k), le)
+  goods.at(Nu.n23(), k, goods.all(), Gm.le.or(Nu.n23(), k), le)
 
 def twice.size(k: Nat, +j: Nat) -> {M.Nat.twice(k, Nt.Flat.size(j)) == Nt.Flat.size(Nat.add(k, j)) : Nat}:
   match k:
@@ -123,7 +124,7 @@ def log.size(m: Nat, k: Nat, +le: Sp.Le(1n+k, m)) -> {Nt.Flat.log(m, Nt.Flat.siz
 # the array of a new block
 def whole(+a: Nat, +k: Nat, +le: Sp.Le(k, Nt.Flat.depth()), +fits: {Nt.Nat.fits8(a) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.arr{}, Nt.Wd.adr{a}, Nt.Wd.num{Nt.Flat.size(k)}) == Some{Nt.Wd.arr{a, 0n, k, True{}}} : Maybe<&2, Nt.Wd>}:
   +w = {Nt.Wd.arr{a, 0n, k, True{}} : Nt.Wd}
-  %Equal.sym(Maybe<&2, Nat>, Nt.Flat.log(24n, Nt.Flat.size(k)), Some{k}, log.size(24n, k, le)) :
+  %Equal.sym(Maybe<&2, Nat>, Nt.Flat.log(Nu.n24(), Nt.Flat.size(k)), Some{k}, log.size(Nu.n24(), k, le)) :
     {Maybe.bind(&2, Nt.Wd, Nt.Wd, Maybe.map(&2, Nat, Nt.Wd, j => Nt.Wd.arr{a, 0n, j, True{}}, _), x => Nt.Wd.fit(x)) == Some{w} : Maybe<&2, Nt.Wd>}
   %Equal.sym(Bool, Nt.Nat.fits8(a), True{}, fits) : {Nt.Op.fit(_ && Nt.Flat.fits(0n, k), w) == Some{w} : Maybe<&2, Nt.Wd>}
   %Equal.sym(Bool, Nt.Flat.fits(0n, k), True{}, fits.zero(k, le)) : {Nt.Op.fit(_, w) == Some{w} : Maybe<&2, Nt.Wd>}

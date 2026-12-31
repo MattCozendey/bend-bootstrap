@@ -16,6 +16,7 @@ import ./place.bend as Pc
 import ./sim_op.bend as Op
 import ./sim_prim.bend as Pn
 import ./good.bend as Go
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Results
 # -------
@@ -34,7 +35,7 @@ def nat.is(+M: Nat, h: {Nt.Nat.fits(M) == True{} : Bool}) -> {Nt.Wd.nat.if(Nt.Na
   {==}
 
 # the bits of a U32
-def bits(u: U32) -> Word(32n):
+def bits(u: U32) -> Word(Nu.n32()):
   match u:
     case U32{w}:
       w
@@ -49,15 +50,15 @@ def bits.wd(u: U32) -> {Nt.Number.wd(Nt.Number.u32{u}) == Nt.Wd.u32{bits(u)} : N
     case U32{_}:
       {==}
 
-def sub.fits.if(b: Bool, +a: Nat, +c: Nat, +e: {Nat.is_le(c, a) == b : Bool}, h: {N.fits(32n, a) == True{} : Bool}) -> {N.fits(32n, Nat.sub(a, c)) == True{} : Bool}:
+def sub.fits.if(b: Bool, +a: Nat, +c: Nat, +e: {Nat.is_le(c, a) == b : Bool}, h: {N.fits(Nu.n32(), a) == True{} : Bool}) -> {N.fits(Nu.n32(), Nat.sub(a, c)) == True{} : Bool}:
   match b:
     case True{}:
-      N.fits.part(c, 32n, Nat.sub(a, c), (%Equal.sym(Nat, Nat.add(c, Nat.sub(a, c)), a, K.le.sub(c, a, e)) : {N.fits(32n, _) == True{} : Bool}; h : {N.fits(32n, Nat.add(c, Nat.sub(a, c))) == True{} : Bool}))
+      N.fits.part(c, Nu.n32(), Nat.sub(a, c), (%Equal.sym(Nat, Nat.add(c, Nat.sub(a, c)), a, K.le.sub(c, a, e)) : {N.fits(Nu.n32(), _) == True{} : Bool}; h : {N.fits(Nu.n32(), Nat.add(c, Nat.sub(a, c))) == True{} : Bool}))
     case False{}:
-      %Equal.sym(Nat, Nat.sub(a, c), 0n, Pn.sub.none(a, c, e)) : {N.fits(32n, _) == True{} : Bool}
+      %Equal.sym(Nat, Nat.sub(a, c), 0n, Pn.sub.none(a, c, e)) : {N.fits(Nu.n32(), _) == True{} : Bool}
       {==}
 
-def sub.fits(+a: Nat, +c: Nat, h: {N.fits(32n, a) == True{} : Bool}) -> {Nt.Nat.fits(Nat.sub(a, c)) == True{} : Bool}:
+def sub.fits(+a: Nat, +c: Nat, h: {N.fits(Nu.n32(), a) == True{} : Bool}) -> {Nt.Nat.fits(Nat.sub(a, c)) == True{} : Bool}:
   Lm.fits.back(Nat.sub(a, c), sub.fits.if(Nat.is_le(c, a), a, c, {==}, h))
 
 # Nats
@@ -102,7 +103,7 @@ def nat_pred.go(n: Nat, +y: Nt.Wd) -> Oc.Proof(Nt.Op.prim{Nt.Prim.nat_pred{}}, N
     case 0n: Oc.failed(Nt.Op.prim{Nt.Prim.nat_pred{}}, Nt.Wd.nat{0n}, y)
     case 1n++a:
       Oc.run(Nt.Op.prim{Nt.Prim.nat_pred{}}, Nt.Wd.nat{1n+a}, y, True{}, Nt.Wd.nat{a}, {==},
-        +n => +ox => nat.some(a, Lm.fits.back(a, N.fits.pred(32n, a, Cm.nat.fits(1n+a, n, ox)))),
+        +n => +ox => nat.some(a, Lm.fits.back(a, N.fits.pred(Nu.n32(), a, Cm.nat.fits(1n+a, n, ox)))),
         +p => +ps => +st => +h => +l => +r => _ => +ox => _ => _ => +fv =>
           ((fv, Unit{}), Pn.nat_pred(p, ps, a, Cm.nat.fits(1n+a, Pc.Pl.n(p), ox), st, h, l, r)))
 

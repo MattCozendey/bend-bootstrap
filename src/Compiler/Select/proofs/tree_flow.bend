@@ -18,6 +18,7 @@ import ./sim_spec.bend as Ss
 import ./sim_val.bend as Sv
 import ./sim_open.bend as So
 import ./walk_val.bend as W
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Kinds
 # -----
@@ -36,7 +37,7 @@ def ctor.eq(+k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +vs: Fl.Val, +us: Fl
   Equal.trans(Fl.Val, Fl.Val.ctor{k, vs}, Fl.Val.ctor{j, vs}, Fl.Val.ctor{j, us}, Equal.cong(List<&2, Word(8n)>, Fl.Val, x => Fl.Val.ctor{x, vs}, k, j, e), Equal.cong(Fl.Val, Fl.Val, x => Fl.Val.ctor{j, x}, vs, us, f))
 
 def fields.good(+k: List<&2, Word(8n)>, +vs: Fl.Val, good: Ss.T(Re.Val.is_good(Fl.Val.ctor{k, vs}, Re.Place.value{}))) -> Ss.T(Re.Val.is_good(vs, Re.Place.fields{})):
-  K.and.r(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{}), good)
+  K.and.r(Nat.is_lt(Fl.Val.length(vs), Nu.n16()), Re.Val.is_good(vs, Re.Place.fields{}), good)
 
 def one.at(+k: List<&2, Word(8n)>, +vs: Fl.Val, +ek: {k == Sl.Name.leaf() : List<&2, Word(8n)>}, f: Hp.Ex(Fl.Val, u => {vs == Fl.Val.con{u, Fl.Val.nil{}} : Fl.Val})) -> One(Fl.Val.ctor{k, vs}):
   match f:

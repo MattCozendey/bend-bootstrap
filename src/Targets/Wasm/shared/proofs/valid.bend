@@ -16,6 +16,7 @@ import ./code.bend as C
 import ./items.bend as It
 import ../../../../Shared/proofs/double.bend as Dou
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Contexts
 # --------
@@ -80,7 +81,7 @@ def rep.put(-A: Data, +x: A, +k: Nat, +i: U32, +h: {Nat.is_lt(U32.to_nat(i), k) 
 # Instructions
 # ------------
 
-def const64(-x: Word(64n), n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code()) ->
+def const64(-x: Word(Nu.n64()), n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code()) ->
   {go(Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{x}}, r}, n, w, lb, St(w, vs, k)) == go(r, n, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}:
   match n:
     case Cn{_, _, _, _, _, _, _}:
@@ -247,7 +248,7 @@ def reg_set(+i: U32, n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, 
 def offset(+o: U32) -> {Vd.Wasm.valid.is_offset(Sx.Wasm.Addrtype.i32{}, H.W64(0, o)) == True{} : Bool}:
   H.is_lt.hi(0, o, 1)
 
-def aligned8() -> {Vd.Wasm.valid.is_align(3, 64n) == True{} : Bool}:
+def aligned8() -> {Vd.Wasm.valid.is_align(3, Nu.n64()) == True{} : Bool}:
   {==}
 
 def aligned1() -> {Vd.Wasm.valid.is_align(0, 8n) == True{} : Bool}:
@@ -261,7 +262,7 @@ def arg1.is() -> {Sx.Wasm.Memarg{0, 0, H.W64(0, 0)} == C.arg1() : Sx.Wasm.Memarg
 
 # an access of b bits, for any memarg: the kernel in Lean computes is_align and is_offset of a
 # number anew at each place of a goal with a variable
-def load.at(+pk: Maybe<&2, Sx.Wasm.Pack>, +b: Nat, +al: U32, +off: Word(64n), n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code(), ep: {Vd.Wasm.valid.pack(Sx.Wasm.Numtype.i64{}, Vd.Wasm.valid.pack.bits(pk)) == Some{b} : Maybe<&2, Nat>},
+def load.at(+pk: Maybe<&2, Sx.Wasm.Pack>, +b: Nat, +al: U32, +off: Word(Nu.n64()), n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code(), ep: {Vd.Wasm.valid.pack(Sx.Wasm.Numtype.i64{}, Vd.Wasm.valid.pack.bits(pk)) == Some{b} : Maybe<&2, Nat>},
   ea: {Vd.Wasm.valid.is_align(al, b) == True{} : Bool}, eo: {Vd.Wasm.valid.is_offset(Sx.Wasm.Addrtype.i32{}, off) == True{} : Bool}) ->
   {go(Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, pk, Sx.Wasm.Memarg{0, al, off}}, r}, n, w, lb, St(w, Con{False{}, vs}, k)) == go(r, n, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}:
   match n:
@@ -277,7 +278,7 @@ def load.at(+pk: Maybe<&2, Sx.Wasm.Pack>, +b: Nat, +al: U32, +off: Word(64n), n:
           go(r, Cn{ts, canon, fs, tl, ml, g, refs}, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}
       {==}
 
-def store.at(+pk: Maybe<&2, Nat>, +b: Nat, +al: U32, +off: Word(64n), n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code(), ep: {Vd.Wasm.valid.pack(Sx.Wasm.Numtype.i64{}, pk) == Some{b} : Maybe<&2, Nat>},
+def store.at(+pk: Maybe<&2, Nat>, +b: Nat, +al: U32, +off: Word(Nu.n64()), n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code(), ep: {Vd.Wasm.valid.pack(Sx.Wasm.Numtype.i64{}, pk) == Some{b} : Maybe<&2, Nat>},
   ea: {Vd.Wasm.valid.is_align(al, b) == True{} : Bool}, eo: {Vd.Wasm.valid.is_offset(Sx.Wasm.Addrtype.i32{}, off) == True{} : Bool}) ->
   {go(Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, pk, Sx.Wasm.Memarg{0, al, off}}, r}, n, w, lb, St(w, Con{True{}, Con{False{}, vs}}, k)) == go(r, n, w, lb, St(w, vs, k)) : Maybe<&2, Vd.Wasm.Stack>}:
   match n:
@@ -296,12 +297,12 @@ def store.at(+pk: Maybe<&2, Nat>, +b: Nat, +al: U32, +off: Word(64n), n: Cn, -w:
 def load(+o: U32, n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code()) ->
   {go(Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(o)}, r}, n, w, lb, St(w, Con{False{}, vs}, k)) == go(r, n, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}:
   %arg8.is(o) : {go(Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, _}, r}, n, w, lb, St(w, Con{False{}, vs}, k)) == go(r, n, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}
-  load.at(None{}, 64n, 3, H.W64(0, o), n, w, lb, vs, k, r, {==}, aligned8(), offset(o))
+  load.at(None{}, Nu.n64(), 3, H.W64(0, o), n, w, lb, vs, k, r, {==}, aligned8(), offset(o))
 
 def store(+o: U32, n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code()) ->
   {go(Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(o)}, r}, n, w, lb, St(w, Con{True{}, Con{False{}, vs}}, k)) == go(r, n, w, lb, St(w, vs, k)) : Maybe<&2, Vd.Wasm.Stack>}:
   %arg8.is(o) : {go(Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, _}, r}, n, w, lb, St(w, Con{True{}, Con{False{}, vs}}, k)) == go(r, n, w, lb, St(w, vs, k)) : Maybe<&2, Vd.Wasm.Stack>}
-  store.at(None{}, 64n, 3, H.W64(0, o), n, w, lb, vs, k, r, {==}, aligned8(), offset(o))
+  store.at(None{}, Nu.n64(), 3, H.W64(0, o), n, w, lb, vs, k, r, {==}, aligned8(), offset(o))
 
 def load8(n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code()) ->
   {go(Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, Some{Sx.Wasm.Pack{8n, False{}}}, C.arg1()}, r}, n, w, lb, St(w, Con{False{}, vs}, k)) == go(r, n, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}:
@@ -323,7 +324,7 @@ def grow(n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2
 def arg.far.is() -> {Sx.Wasm.Memarg{1, 3, H.W64(0, 0)} == C.arg.far() : Sx.Wasm.Memarg}:
   {==}
 
-def far.load.at(+pk: Maybe<&2, Sx.Wasm.Pack>, +b: Nat, +al: U32, +off: Word(64n), n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code(), ep: {Vd.Wasm.valid.pack(Sx.Wasm.Numtype.i64{}, Vd.Wasm.valid.pack.bits(pk)) == Some{b} : Maybe<&2, Nat>},
+def far.load.at(+pk: Maybe<&2, Sx.Wasm.Pack>, +b: Nat, +al: U32, +off: Word(Nu.n64()), n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code(), ep: {Vd.Wasm.valid.pack(Sx.Wasm.Numtype.i64{}, Vd.Wasm.valid.pack.bits(pk)) == Some{b} : Maybe<&2, Nat>},
   ea: {Vd.Wasm.valid.is_align(al, b) == True{} : Bool}, eo: {Vd.Wasm.valid.is_offset(Sx.Wasm.Addrtype.i32{}, off) == True{} : Bool}) ->
   {go(Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, pk, Sx.Wasm.Memarg{1, al, off}}, r}, n, w, lb, St(w, Con{False{}, vs}, k)) == go(r, n, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}:
   match n:
@@ -339,7 +340,7 @@ def far.load.at(+pk: Maybe<&2, Sx.Wasm.Pack>, +b: Nat, +al: U32, +off: Word(64n)
           go(r, Cn{ts, canon, fs, tl, ml, g, refs}, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}
       {==}
 
-def far.store.at(+pk: Maybe<&2, Nat>, +b: Nat, +al: U32, +off: Word(64n), n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code(), ep: {Vd.Wasm.valid.pack(Sx.Wasm.Numtype.i64{}, pk) == Some{b} : Maybe<&2, Nat>},
+def far.store.at(+pk: Maybe<&2, Nat>, +b: Nat, +al: U32, +off: Word(Nu.n64()), n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code(), ep: {Vd.Wasm.valid.pack(Sx.Wasm.Numtype.i64{}, pk) == Some{b} : Maybe<&2, Nat>},
   ea: {Vd.Wasm.valid.is_align(al, b) == True{} : Bool}, eo: {Vd.Wasm.valid.is_offset(Sx.Wasm.Addrtype.i32{}, off) == True{} : Bool}) ->
   {go(Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, pk, Sx.Wasm.Memarg{1, al, off}}, r}, n, w, lb, St(w, Con{True{}, Con{False{}, vs}}, k)) == go(r, n, w, lb, St(w, vs, k)) : Maybe<&2, Vd.Wasm.Stack>}:
   match n:
@@ -358,12 +359,12 @@ def far.store.at(+pk: Maybe<&2, Nat>, +b: Nat, +al: U32, +off: Word(64n), n: Cn,
 def far_load(n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code()) ->
   {go(Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, r}, n, w, lb, St(w, Con{False{}, vs}, k)) == go(r, n, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}:
   %arg.far.is() : {go(Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, _}, r}, n, w, lb, St(w, Con{False{}, vs}, k)) == go(r, n, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}
-  far.load.at(None{}, 64n, 3, H.W64(0, 0), n, w, lb, vs, k, r, {==}, aligned8(), offset(0))
+  far.load.at(None{}, Nu.n64(), 3, H.W64(0, 0), n, w, lb, vs, k, r, {==}, aligned8(), offset(0))
 
 def far_store(n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code()) ->
   {go(Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, r}, n, w, lb, St(w, Con{True{}, Con{False{}, vs}}, k)) == go(r, n, w, lb, St(w, vs, k)) : Maybe<&2, Vd.Wasm.Stack>}:
   %arg.far.is() : {go(Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, _}, r}, n, w, lb, St(w, Con{True{}, Con{False{}, vs}}, k)) == go(r, n, w, lb, St(w, vs, k)) : Maybe<&2, Vd.Wasm.Stack>}
-  far.store.at(None{}, 64n, 3, H.W64(0, 0), n, w, lb, vs, k, r, {==}, aligned8(), offset(0))
+  far.store.at(None{}, Nu.n64(), 3, H.W64(0, 0), n, w, lb, vs, k, r, {==}, aligned8(), offset(0))
 
 def far_grow(n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code()) ->
   {go(Con{Sx.Wasm.Instr.memory_grow{1}, r}, n, w, lb, St(w, Con{False{}, vs}, k)) == go(r, n, w, lb, St(w, Con{False{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}:

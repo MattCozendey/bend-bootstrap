@@ -18,6 +18,7 @@ import ./num_cells.bend as C
 import ./num_slots.bend as L
 import ./num_parts.bend as P
 import ./num_long.bend as Lo
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # The first n of 2^d
 # ------------------
@@ -109,7 +110,7 @@ def chain.if(b: Bool, +e: Nat, +n: Nat, +a: Nat, +r0: Nat, +w: Nat, +deep: Nat, 
       chain.no(e, n, a, r0, w, deep, u, r, sub.no(R.Two(e), n, eb), g, h)
 
 # FACT: the pages follow each other without a gap
-def chain(d: Nat, +n: Nat, +a: Nat, +r0: Nat, +w: Nat, +deep: Nat, +t: Lk.Pages, +r: P.Ps(), +hd: {Nat.is_le(d, 32n) == True{} : Bool}, g: R.Good(d, n, a, P.Lay(r0, w), deep, t), h: P.Chain(r, P.At(r0, w, Nat.add(a, Num(d, n))))) ->
+def chain(d: Nat, +n: Nat, +a: Nat, +r0: Nat, +w: Nat, +deep: Nat, +t: Lk.Pages, +r: P.Ps(), +hd: {Nat.is_le(d, Nu.n32()) == True{} : Bool}, g: R.Good(d, n, a, P.Lay(r0, w), deep, t), h: P.Chain(r, P.At(r0, w, Nat.add(a, Num(d, n))))) ->
   P.Chain(P.Of(d, t, a, P.Lay(r0, w), r), P.At(r0, w, a)):
   match d:
     case 0n:
@@ -118,7 +119,7 @@ def chain(d: Nat, +n: Nat, +a: Nat, +r0: Nat, +w: Nat, +deep: Nat, +t: Lk.Pages,
     case 1n++e:
       (p, k) = g
       (gl, gh) = k
-      +he = R.le.pred(e, 32n, hd)
+      +he = R.le.pred(e, Nu.n32(), hd)
       +hi = Lk.Pages.hi(t)
       +z = R.Two(e)
       +g2 = {(%R.half.two(e, hd) : R.Good(e, Nat.sub(n, _), Nat.add(a, z), P.Lay(r0, w), deep, hi); gh) : R.Good(e, Nat.sub(n, z), Nat.add(a, z), P.Lay(r0, w), deep, hi)}
@@ -147,7 +148,7 @@ def total.leaf(n: Nat, +fs: R.Fns(), +a: Nat, +r0: Nat, +w: Nat, +deep: Nat, +r:
       {==}
 
 # FACT: each page has 2^w numbers
-def total(d: Nat, +n: Nat, +a: Nat, +r0: Nat, +w: Nat, +deep: Nat, +t: Lk.Pages, +r: P.Ps(), +hd: {Nat.is_le(d, 32n) == True{} : Bool}, g: R.Good(d, n, a, P.Lay(r0, w), deep, t)) -> {P.Total(P.Of(d, t, a, P.Lay(r0, w), r)) == Nat.add(Q.times2(w, Num(d, n)), P.Total(r)) : Nat}:
+def total(d: Nat, +n: Nat, +a: Nat, +r0: Nat, +w: Nat, +deep: Nat, +t: Lk.Pages, +r: P.Ps(), +hd: {Nat.is_le(d, Nu.n32()) == True{} : Bool}, g: R.Good(d, n, a, P.Lay(r0, w), deep, t)) -> {P.Total(P.Of(d, t, a, P.Lay(r0, w), r)) == Nat.add(Q.times2(w, Num(d, n)), P.Total(r)) : Nat}:
   match d:
     case 0n:
       %Equal.sym(Lk.Pages, t, Lk.Pages.leaf(n, Lk.Pages.funcs(t), L.U(a), P.Lay(r0, w), deep), g) : {P.Total(P.Of(0n, _, a, P.Lay(r0, w), r)) == Nat.add(Q.times2(w, Num(0n, n)), P.Total(r)) : Nat}
@@ -155,7 +156,7 @@ def total(d: Nat, +n: Nat, +a: Nat, +r0: Nat, +w: Nat, +deep: Nat, +t: Lk.Pages,
     case 1n++e:
       (p, k) = g
       (gl, gh) = k
-      +he = R.le.pred(e, 32n, hd)
+      +he = R.le.pred(e, Nu.n32(), hd)
       +hi = Lk.Pages.hi(t)
       +z = R.Two(e)
       +s = P.Of(e, hi, Nat.add(a, z), P.Lay(r0, w), r)

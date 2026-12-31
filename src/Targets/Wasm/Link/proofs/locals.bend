@@ -12,6 +12,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ./adds.bend as Ad
 import ./codes.bend as Co
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Counts
 # ------
@@ -163,15 +164,15 @@ def last.le(c: Nt.Ins, +n: Nat, +m: Nat, +x: Nat, +e: {Nat.is_le(Nat.add(Co.Ins.
 # -------
 
 def count.end(+n: Nat, +m: Nat, +b: Bool, +x: Nat,
-  e: {Nat.is_le(n, x) == True{} : Bool}, g: {Nat.is_le(m, x) == True{} : Bool}, +f: {N.fits(32n, x) == True{} : Bool}) ->
+  e: {Nat.is_le(n, x) == True{} : Bool}, g: {Nat.is_le(m, x) == True{} : Bool}, +f: {N.fits(Nu.n32(), x) == True{} : Bool}) ->
   {Em.Seen.with(Em.Seen{U32.from_nat(m), b}, U32.from_nat(n)) == Em.Seen{U32.from_nat(Nat.max(n, m)), b} : Em.Seen}:
   Equal.cong(U32, Em.Seen, z => Em.Seen{z, b}, U32.max(U32.from_nat(n), U32.from_nat(m)), U32.from_nat(Nat.max(n, m)),
-    Mx.max(n, m, N.fits.le(32n, n, x, e, f), N.fits.le(32n, m, x, g, f)))
+    Mx.max(n, m, N.fits.le(Nu.n32(), n, x, e, f), N.fits.le(Nu.n32(), m, x, g, f)))
 
 # Bound the counter by the longest path, even if the combined number of
 # bindings in distinct branches is larger than the counter can represent.
 def layout.count(c: Co.Layout, +n: Nat, +m: Nat, +b: Bool, +x: Nat,
-  +e: {Nat.is_le(Layout.last(c, n, m), x) == True{} : Bool}, +f: {N.fits(32n, x) == True{} : Bool}) ->
+  +e: {Nat.is_le(Layout.last(c, n, m), x) == True{} : Bool}, +f: {N.fits(Nu.n32(), x) == True{} : Bool}) ->
   {Layout.seen(c, U32.from_nat(n), Em.Seen{U32.from_nat(m), b}) == Em.Seen{U32.from_nat(Layout.last(c, n, m)), Layout.cells(c, b)} : Em.Seen}:
   match c:
     case Co.Layout.bind{k}:
@@ -188,7 +189,7 @@ def layout.count(c: Co.Layout, +n: Nat, +m: Nat, +b: Bool, +x: Nat,
     case Co.Layout.end{}:
       count.end(n, m, b, x, K.le.trans(n, Nat.max(n, m), x, Mx.max.l(n, m), e), K.le.trans(m, Nat.max(n, m), x, Mx.max.r(n, m), e), f)
 
-def count.last(c: Nt.Ins, +n: Nat, +m: Nat, +b: Bool, +x: Nat, +e: {Nat.is_le(Last(c, n, m), x) == True{} : Bool}, +f: {N.fits(32n, x) == True{} : Bool}) ->
+def count.last(c: Nt.Ins, +n: Nat, +m: Nat, +b: Bool, +x: Nat, +e: {Nat.is_le(Last(c, n, m), x) == True{} : Bool}, +f: {N.fits(Nu.n32(), x) == True{} : Bool}) ->
   {Em.Ins.seen(c, U32.from_nat(n), Em.Seen{U32.from_nat(m), b}) == Em.Seen{U32.from_nat(Last(c, n, m)), Cells(c, b)} : Em.Seen}:
   +code = c
   %Equal.sym(Em.Seen, Em.Ins.seen(c, U32.from_nat(n), Em.Seen{U32.from_nat(m), b}),
@@ -196,7 +197,7 @@ def count.last(c: Nt.Ins, +n: Nat, +m: Nat, +b: Bool, +x: Nat, +e: {Nat.is_le(La
     {_ == Em.Seen{U32.from_nat(Last(c, n, m)), Cells(c, b)} : Em.Seen}
   layout.count(Co.Layout.of(code), n, m, b, x, e, f)
 
-def count(c: Nt.Ins, +n: Nat, +m: Nat, +b: Bool, +x: Nat, +e: {Nat.is_le(Nat.add(Co.Ins.binds(c), n), x) == True{} : Bool}, +g: {Nat.is_le(m, x) == True{} : Bool}, +f: {N.fits(32n, x) == True{} : Bool}) ->
+def count(c: Nt.Ins, +n: Nat, +m: Nat, +b: Bool, +x: Nat, +e: {Nat.is_le(Nat.add(Co.Ins.binds(c), n), x) == True{} : Bool}, +g: {Nat.is_le(m, x) == True{} : Bool}, +f: {N.fits(Nu.n32(), x) == True{} : Bool}) ->
   {Em.Ins.seen(c, U32.from_nat(n), Em.Seen{U32.from_nat(m), b}) == Em.Seen{U32.from_nat(Last(c, n, m)), Cells(c, b)} : Em.Seen}:
   +code = c
   count.last(code, n, m, b, x, last.le(code, n, m, x, e, g), f)

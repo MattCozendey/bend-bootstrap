@@ -15,6 +15,7 @@ import ./conv_open.bend as Co
 import ./conv_parts.bend as Cp
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Two rows of one kind
 # ====================
@@ -241,12 +242,12 @@ def k_prj(
 
 def k_typ(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>,
-  va: Mg.View1<St.Ctx.N(c), w, a, 19n, A>, vb: Mg.View1<St.Ctx.N(c), w, b, 19n, B>
-) -> Ca.Asked<c, w, m, Rows(19n, S.Row.view(St.st(m), a), l, b), Q>:
+  va: Mg.View1<St.Ctx.N(c), w, a, Nu.n19(), A>, vb: Mg.View1<St.Ctx.N(c), w, b, Nu.n19(), B>
+) -> Ca.Asked<c, w, m, Rows(Nu.n19(), S.Row.view(St.st(m), a), l, b), Q>:
   match va vb:
     case Mg.View1{+m1, +a1, +b1, +c1, +X1, +r1, +pa1, +eq1} Mg.View1{+m2, +a2, +b2, +c2, +X2, +r2, +pa2, +eq2}:
-      %Equal.sym(S.View, S.Row.view(St.st(m), a), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, a, m1, a1, b1, c1, A, r1)) : Ca.Asked<c, w, m, Rows(19n, _, l, b), Q>
-      %Equal.sym(S.View, S.Row.view(St.st(m), b), S.View{St.st(m), m2, a2, b2, c2}, St.view_is(c, w, m, ok, b, m2, a2, b2, c2, B, r2)) : Ca.Asked<c, w, m, Cv.Ask.parts(19n, _, l, m1, a1, b1, c1), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), a), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, a, m1, a1, b1, c1, A, r1)) : Ca.Asked<c, w, m, Rows(Nu.n19(), _, l, b), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), b), S.View{St.st(m), m2, a2, b2, c2}, St.view_is(c, w, m, ok, b, m2, a2, b2, c2, B, r2)) : Ca.Asked<c, w, m, Cv.Ask.parts(Nu.n19(), _, l, m1, a1, b1, c1), Q>
       +t1: Sl.Tight(Bk.Term.Typ{X1}) = (%eq1 : Sl.Tight(_); Ca.one_t(c, w, m, l, a, A, oa))
       +t2: Sl.Tight(Bk.Term.Typ{X2}) = (%eq2 : Sl.Tight(_); Ca.one_t(c, w, m, l, b, B, ob))
       +h1: St.May<m, Co.Low(Bk.Term.Typ{X1}, l)> = (%eq1 : St.May<m, Co.Low(_, l)>; Ca.one_b(c, w, m, l, a, A, oa))
@@ -291,12 +292,12 @@ def k_lam(
 
 def k_all(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>,
-  va: Mg.View2<St.Ctx.N(c), w, a, 17n, A>, vb: Mg.View2<St.Ctx.N(c), w, b, 17n, B>
-) -> Ca.Asked<c, w, m, Rows(17n, S.Row.view(St.st(m), a), l, b), Q>:
+  va: Mg.View2<St.Ctx.N(c), w, a, Nu.n17(), A>, vb: Mg.View2<St.Ctx.N(c), w, b, Nu.n17(), B>
+) -> Ca.Asked<c, w, m, Rows(Nu.n17(), S.Row.view(St.st(m), a), l, b), Q>:
   match va vb:
     case Mg.View2{+m1, +a1, +b1, +c1, +X1, +Y1, +r1, +pa1, +pb1, +kb1, +eq1} Mg.View2{+m2, +a2, +b2, +c2, +X2, +Y2, +r2, +pa2, +pb2, +kb2, +eq2}:
-      %Equal.sym(S.View, S.Row.view(St.st(m), a), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, a, m1, a1, b1, c1, A, r1)) : Ca.Asked<c, w, m, Rows(17n, _, l, b), Q>
-      %Equal.sym(S.View, S.Row.view(St.st(m), b), S.View{St.st(m), m2, a2, b2, c2}, St.view_is(c, w, m, ok, b, m2, a2, b2, c2, B, r2)) : Ca.Asked<c, w, m, Cv.Ask.parts(17n, _, l, m1, a1, b1, c1), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), a), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, a, m1, a1, b1, c1, A, r1)) : Ca.Asked<c, w, m, Rows(Nu.n17(), _, l, b), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), b), S.View{St.st(m), m2, a2, b2, c2}, St.view_is(c, w, m, ok, b, m2, a2, b2, c2, B, r2)) : Ca.Asked<c, w, m, Cv.Ask.parts(Nu.n17(), _, l, m1, a1, b1, c1), Q>
       +t1: Sl.Tight(Bk.Term.All{Mg.Quan.of(m1), X1, Y1}) = (%eq1 : Sl.Tight(_); Ca.one_t(c, w, m, l, a, A, oa))
       +t2: Sl.Tight(Bk.Term.All{Mg.Quan.of(m2), X2, Y2}) = (%eq2 : Sl.Tight(_); Ca.one_t(c, w, m, l, b, B, ob))
       +h1: St.May<m, Co.Low(Bk.Term.All{Mg.Quan.of(m1), X1, Y1}, l)> = (%eq1 : St.May<m, Co.Low(_, l)>; Ca.one_b(c, w, m, l, a, A, oa))
@@ -309,12 +310,12 @@ def k_all(
 
 def k_sig(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>,
-  va: Mg.View2<St.Ctx.N(c), w, a, 18n, A>, vb: Mg.View2<St.Ctx.N(c), w, b, 18n, B>
-) -> Ca.Asked<c, w, m, Rows(18n, S.Row.view(St.st(m), a), l, b), Q>:
+  va: Mg.View2<St.Ctx.N(c), w, a, Nu.n18(), A>, vb: Mg.View2<St.Ctx.N(c), w, b, Nu.n18(), B>
+) -> Ca.Asked<c, w, m, Rows(Nu.n18(), S.Row.view(St.st(m), a), l, b), Q>:
   match va vb:
     case Mg.View2{+m1, +a1, +b1, +c1, +X1, +Y1, +r1, +pa1, +pb1, +kb1, +eq1} Mg.View2{+m2, +a2, +b2, +c2, +X2, +Y2, +r2, +pa2, +pb2, +kb2, +eq2}:
-      %Equal.sym(S.View, S.Row.view(St.st(m), a), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, a, m1, a1, b1, c1, A, r1)) : Ca.Asked<c, w, m, Rows(18n, _, l, b), Q>
-      %Equal.sym(S.View, S.Row.view(St.st(m), b), S.View{St.st(m), m2, a2, b2, c2}, St.view_is(c, w, m, ok, b, m2, a2, b2, c2, B, r2)) : Ca.Asked<c, w, m, Cv.Ask.parts(18n, _, l, m1, a1, b1, c1), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), a), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, a, m1, a1, b1, c1, A, r1)) : Ca.Asked<c, w, m, Rows(Nu.n18(), _, l, b), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), b), S.View{St.st(m), m2, a2, b2, c2}, St.view_is(c, w, m, ok, b, m2, a2, b2, c2, B, r2)) : Ca.Asked<c, w, m, Cv.Ask.parts(Nu.n18(), _, l, m1, a1, b1, c1), Q>
       +t1: Sl.Tight(Bk.Term.Sig{Mg.Quan.of(m1), X1, Y1}) = (%eq1 : Sl.Tight(_); Ca.one_t(c, w, m, l, a, A, oa))
       +t2: Sl.Tight(Bk.Term.Sig{Mg.Quan.of(m2), X2, Y2}) = (%eq2 : Sl.Tight(_); Ca.one_t(c, w, m, l, b, B, ob))
       +h1: St.May<m, Co.Low(Bk.Term.Sig{Mg.Quan.of(m1), X1, Y1}, l)> = (%eq1 : St.May<m, Co.Low(_, l)>; Ca.one_b(c, w, m, l, a, A, oa))
@@ -327,12 +328,12 @@ def k_sig(
 
 def k_eql(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>,
-  va: Mg.View3<St.Ctx.N(c), w, a, 21n, A>, vb: Mg.View3<St.Ctx.N(c), w, b, 21n, B>
-) -> Ca.Asked<c, w, m, Rows(21n, S.Row.view(St.st(m), a), l, b), Q>:
+  va: Mg.View3<St.Ctx.N(c), w, a, Nu.n21(), A>, vb: Mg.View3<St.Ctx.N(c), w, b, Nu.n21(), B>
+) -> Ca.Asked<c, w, m, Rows(Nu.n21(), S.Row.view(St.st(m), a), l, b), Q>:
   match va vb:
     case Mg.View3{+m1, +a1, +b1, +c1, +X1, +Y1, +Z1, +r1, +pa1, +pb1, +pc1, +eq1} Mg.View3{+m2, +a2, +b2, +c2, +X2, +Y2, +Z2, +r2, +pa2, +pb2, +pc2, +eq2}:
-      %Equal.sym(S.View, S.Row.view(St.st(m), a), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, a, m1, a1, b1, c1, A, r1)) : Ca.Asked<c, w, m, Rows(21n, _, l, b), Q>
-      %Equal.sym(S.View, S.Row.view(St.st(m), b), S.View{St.st(m), m2, a2, b2, c2}, St.view_is(c, w, m, ok, b, m2, a2, b2, c2, B, r2)) : Ca.Asked<c, w, m, Cv.Ask.parts(21n, _, l, m1, a1, b1, c1), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), a), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, a, m1, a1, b1, c1, A, r1)) : Ca.Asked<c, w, m, Rows(Nu.n21(), _, l, b), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), b), S.View{St.st(m), m2, a2, b2, c2}, St.view_is(c, w, m, ok, b, m2, a2, b2, c2, B, r2)) : Ca.Asked<c, w, m, Cv.Ask.parts(Nu.n21(), _, l, m1, a1, b1, c1), Q>
       +t1: Sl.Tight(Bk.Term.Eql{X1, Y1, Z1}) = (%eq1 : Sl.Tight(_); Ca.one_t(c, w, m, l, a, A, oa))
       +t2: Sl.Tight(Bk.Term.Eql{X2, Y2, Z2}) = (%eq2 : Sl.Tight(_); Ca.one_t(c, w, m, l, b, B, ob))
       +h1: St.May<m, Co.Low(Bk.Term.Eql{X1, Y1, Z1}, l)> = (%eq1 : St.May<m, Co.Low(_, l)>; Ca.one_b(c, w, m, l, a, A, oa))

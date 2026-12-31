@@ -21,6 +21,7 @@ import ./solver_worked.bend as Wd
 import ./solver_core.bend as Co
 import ./ctx.bend as Ctx
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The work of the core over a page break
 # ======================================
@@ -430,7 +431,7 @@ def go_more(n: Nat, r: V.Run, +t: V.Tried, +i: S.Instance, +names: Ctx.Marks(), 
     case 0n +r _:
       G.same(V.Tried.wait(t, r))
     case 1n+n V.Run{+j, 1n+(1n++l)} Sp.And{ht, Sp.And{hj, fits}}:
-      go_more(n, V.Run{j, 1n+l}, t, i, names, over, qs, st, Sp.And{ht, Sp.And{hj, N.fits.pred(32n, 1n+l, fits)}}, hs, sf, ew)
+      go_more(n, V.Run{j, 1n+l}, t, i, names, over, qs, st, Sp.And{ht, Sp.And{hj, N.fits.pred(Nu.n32(), 1n+l, fits)}}, hs, sf, ew)
     case 1n+(+n) V.Run{+j, 1n} Sp.And{+ht, Sp.And{+hj, _}}:
       Wd.ran_by(V.Job.stays(j), j, t, i, st, {==}, hj, ht, hs, sf, ew, y => G.Grows<G.Worked.t(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(y, i, names, over, qs, False{}), w => st => V.Work.go(n, w, i, names, over, qs, False{}, st)))), G.Worked.t(Pair.fst(V.Worked, V.Stay, V.Work.paid(V.Work.ran(y, i, names, over, qs, True{}), w => st => V.Work.go(n, w, i, names, over, qs, True{}, st))))>,
         y => ht2 => g => hs2 => sf2 => ran_more(y, n, i, names, over, qs, ht2, hs2, sf2, Wd.grows_world(t, Pair.fst(V.Tried, V.Stay, y), i, g, ew), r => u => st => h => hs => sf => ew => go_more(n, r, u, i, names, over, qs, st, h, hs, sf, ew)))

@@ -7,16 +7,17 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../impl.bend as Ma
 import ./run.bend as R
 import ./fetch.bend as F
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # The operands of an instruction
 # ==============================
 
 # x shifted by n bits, as the shader does it
 def Left(x: U32, n: Nat) -> U32:
-  U32{Sd.Word.shl_by(32n, n, Me.Word.of(x))}
+  U32{Sd.Word.shl_by(Nu.n32(), n, Me.Word.of(x))}
 
 def Right(x: U32, n: Nat) -> U32:
-  U32{Sd.Word.shr_by(32n, n, Me.Word.of(x))}
+  U32{Sd.Word.shr_by(Nu.n32(), n, Me.Word.of(x))}
 
 # where an operand is; p: the low half of the pointer in the local
 type Mode is Data:

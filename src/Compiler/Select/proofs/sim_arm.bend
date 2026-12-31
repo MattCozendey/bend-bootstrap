@@ -30,6 +30,7 @@ import ./sim_seen.bend as Sk
 import ./sim_open.bend as Op
 import ./valid_fun.bend as Vf
 import ../../Flow/proofs/view.bend as Fv
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A constructor that can be no array
 # ----------------------------------
@@ -255,11 +256,11 @@ def field.has(v: Fl.Val, i: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here,
     case Fl.Val.nat{0n} +i0: K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.nat{0n}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.nat{1n+(+n1)} 0n: part.has(h, Nt.Wd.nat{1n+n1}, 0n, Fl.Val.nat{n1}, u, {==}, {==}, Sg.fits.less(n1, 1n+n1, Sg.le.one(n1), good), K.some.inj(Fl.Val, Fl.Val.nat{n1}, u, at))
     case Fl.Val.nat{1n+(+n1)} 1n+(+i1): K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.nat{1n+n1}, a, ua), 1n+i1) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
-    case Fl.Val.u32{U32{+w1}} 0n: part.has(h, Nt.Wd.u32{w1}, 0n, Fl.Val.word{32n, w1}, u, {==}, {==}, {==}, K.some.inj(Fl.Val, Fl.Val.word{32n, w1}, u, at))
+    case Fl.Val.u32{U32{+w1}} 0n: part.has(h, Nt.Wd.u32{w1}, 0n, Fl.Val.word{Nu.n32(), w1}, u, {==}, {==}, {==}, K.some.inj(Fl.Val, Fl.Val.word{Nu.n32(), w1}, u, at))
     case Fl.Val.u32{U32{+w1}} 1n+(+i1): K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.u32{U32{w1}}, a, ua), 1n+i1) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.word{0n, +w1} +i0: K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.word{0n, w1}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.word{1n+(+n1), WCon{+c1, +w1}} 0n: part.has(h, Nt.Wd.word{1n+n1, WCon{c1, w1}}, 0n, Fl.Val.bool(c1), u, {==}, {==}, bool.flat(c1), K.some.inj(Fl.Val, Fl.Val.bool(c1), u, at))
-    case Fl.Val.word{1n+(+n1), WCon{+c1, +w1}} 1n: part.has(h, Nt.Wd.word{1n+n1, WCon{c1, w1}}, 1n, Fl.Val.word{n1, w1}, u, {==}, {==}, Sg.le.pred(n1, 32n, good), K.some.inj(Fl.Val, Fl.Val.word{n1, w1}, u, at))
+    case Fl.Val.word{1n+(+n1), WCon{+c1, +w1}} 1n: part.has(h, Nt.Wd.word{1n+n1, WCon{c1, w1}}, 1n, Fl.Val.word{n1, w1}, u, {==}, {==}, Sg.le.pred(n1, Nu.n32(), good), K.some.inj(Fl.Val, Fl.Val.word{n1, w1}, u, at))
     case Fl.Val.word{1n+(+n1), WCon{+c1, +w1}} 2n+(+i1): K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.word{1n+n1, WCon{c1, w1}}, a, ua), 2n+i1) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.lab{+k1} +i0: K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.lab{k1}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
     case Fl.Val.rfl{} +i0: K.none.some(Fl.Val, Hp.Ex(Nt.Wd, y => Gc.And({Field.of(h, Sv.Val.cell(Fl.Val.rfl{}, a, ua), i0) == Some{y} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(h, Re.Tree.of(u), y))), u, at)
@@ -709,7 +710,7 @@ def arm.run(only: Bool, b1: Bool, b2: Bool, +x: Ss.Fix, +n: Nat, +us: Fl.Val, +c
 
 # a code that is stuck
 def stuck.code(o: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +m: Nat, h: Ss.T(Sl.Code.is_stuck(o))) -> {Sn.Gen.code(Sl.Code.gen(o, env, k, m)) == Sl.Ins.stuck() : Nt.Ins}:
-  Fv.code.at(23n, o, z => Sl.Code.is_stuck(z), z => {Sn.Gen.code(Sl.Code.gen(z, env, k, m)) == Sl.Ins.stuck() : Nt.Ins}, h, {==}, _ => {==})
+  Fv.code.at(Nu.n23(), o, z => Sl.Code.is_stuck(z), z => {Sn.Gen.code(Sl.Code.gen(z, env, k, m)) == Sl.Ins.stuck() : Nt.Ins}, h, {==}, _ => {==})
 
 def exact.test(+v: Fl.Val, +i1: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +r: Nat, +a: Sv.Ad, term: Ss.T(Fl.Val.is_term(v)), name: {Sv.View.label(Fl.Val.view(v)) == Some{i1} : Maybe<&2, List<&2, Word(8n)>>}) ->
   {Nt.Test.run(Nt.Test.exact{j, r}, Sk.Seen(Sl.Tree.named(j), Sv.Val.word(v, a)), Nt.Wd.none{}) == Some{Bool.and(Sd.Name.is_eq(i1, j), Nat.is_eq(r, Fl.Val.length(Val.fields(v))))} : Maybe<&2, Bool>}:
@@ -850,9 +851,9 @@ def without.run(l: Nat, c: Fl.Code, +a: Fl.Atom, +j: List<&2, Word(8n)>, +r: Nat
   {Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(c, env, k, m)), ls, Ss.Here.state(h), fs) == Nt.Ins.run(n, Sl.Ins.stuck(), ls, Ss.Here.state(h), fs) : Nt.Res}:
   match l:
     case 0n:
-      Fv.code.at(23n, c, z => Sl.Code.is_without(0n, z, a, j, r), z => {Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(z, env, k, m)), ls, Ss.Here.state(h), fs) == Nt.Ins.run(n, Sl.Ins.stuck(), ls, Ss.Here.state(h), fs) : Nt.Res}, t, {==}, _ => {==})
+      Fv.code.at(Nu.n23(), c, z => Sl.Code.is_without(0n, z, a, j, r), z => {Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(z, env, k, m)), ls, Ss.Here.state(h), fs) == Nt.Ins.run(n, Sl.Ins.stuck(), ls, Ss.Here.state(h), fs) : Nt.Res}, t, {==}, _ => {==})
     case 1n+(+p):
-      Fv.code.at2(10n, 23n, c, z => Sl.Code.is_without(1n+p, z, a, j, r), z => {Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(z, env, k, m)), ls, Ss.Here.state(h), fs) == Nt.Ins.run(n, Sl.Ins.stuck(), ls, Ss.Here.state(h), fs) : Nt.Res}, t, {==},
+      Fv.code.at2(10n, Nu.n23(), c, z => Sl.Code.is_without(1n+p, z, a, j, r), z => {Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(z, env, k, m)), ls, Ss.Here.state(h), fs) == Nt.Ins.run(n, Sl.Ins.stuck(), ls, Ss.Here.state(h), fs) : Nt.Res}, t, {==},
         b => i => q => c1 => o1 => d1 => t0 =>
           (+x2 = Sl.Arm.is_apart(Nat.is_eq(q, r), o1, i, j); +x3 = Sl.Code.is_without(p, d1, a, j, r); +t2 = K.and.r(Sl.Atom.is_same(a, b), Bool.and(x2, x3), t0);
           +gb = {(%atom.same(a, b, K.and.l(Sl.Atom.is_same(a, b), Bool.and(x2, x3), t0)) : {Nt.State.exp(Ss.Here.state(h), Sl.Atom.exp(env, _), ls) == Some{w} : Maybe<&2, Nt.Wd>}; g) : {Nt.State.exp(Ss.Here.state(h), Sl.Atom.exp(env, b), ls) == Some{w} : Maybe<&2, Nt.Wd>}};

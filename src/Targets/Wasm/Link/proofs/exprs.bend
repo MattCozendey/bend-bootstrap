@@ -16,6 +16,7 @@ import ./tests.bend as Te
 import ./ops.bend as Op
 import ./op_put.bend as OpPut
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Is() -> Data:
   Ad.Is()
@@ -46,7 +47,7 @@ def Hp.ok(hp: Em.Hp, +c: Ad.Cx) -> Data:
 def Locals(+n: Nat, l: Ad.Lim) -> Data:
   match l:
     case Ad.Lim.at{+k}:
-      K.P2({Nat.is_le(n, k) == True{} : Bool}, {N.fits(32n, k) == True{} : Bool})
+      K.P2({Nat.is_le(n, k) == True{} : Bool}, {N.fits(Nu.n32(), k) == True{} : Bool})
     case Ad.Lim.none{}:
       Unit
 
@@ -77,8 +78,8 @@ def ok.locals(-at: Em.At, -c: Ad.Cx, -n: Nat, h: Ok(at, c, n)) -> Locals(n, Ad.C
   a
 
 # the local i, as its number
-def has.at(+i: Nat, +k: Nat, +h: {Nat.is_lt(i, k) == True{} : Bool}, f: {N.fits(32n, k) == True{} : Bool}) -> {Nat.is_lt(U32.to_nat(U32.from_nat(i)), k) == True{} : Bool}:
-  %Equal.sym(Nat, U32.to_nat(U32.from_nat(i)), i, U321.to.from(i, N.fits.le(32n, i, k, K.lt.weak(i, k, h), f))) : {Nat.is_lt(_, k) == True{} : Bool}
+def has.at(+i: Nat, +k: Nat, +h: {Nat.is_lt(i, k) == True{} : Bool}, f: {N.fits(Nu.n32(), k) == True{} : Bool}) -> {Nat.is_lt(U32.to_nat(U32.from_nat(i)), k) == True{} : Bool}:
+  %Equal.sym(Nat, U32.to_nat(U32.from_nat(i)), i, U321.to.from(i, N.fits.le(Nu.n32(), i, k, K.lt.weak(i, k, h), f))) : {Nat.is_lt(_, k) == True{} : Bool}
   h
 
 def has.lim(+i: Nat, +n: Nat, l: Ad.Lim, h: {Nat.is_lt(i, n) == True{} : Bool}, e: Locals(n, l)) -> {Ad.Lim.has(l, U32.from_nat(i)) == True{} : Bool}:
@@ -215,11 +216,11 @@ def op.put(+o: Nt.Op, +x: Nt.Exp, +y: Nt.Exp, +at: Em.At, +ps: Is(), +us: Vs(), 
     case OpPut.Put.plain{ep}:
       op.at(o, x, y, at, ps, us, c, n, h, Em.Exp.put(Nt.Exp.op{o, x, y}, at, ps), v, ix(After(o, y, at, ps), op.vx(o, x, y, n, v)), iy(Em.Op.fin(o, Em.At.tmp(at), ps), op.vy(o, x, y, n, v)), Equal.sym(Is(), Em.Exp.put(Nt.Exp.op{o, x, y}, at, ps), Em.Exp.put(x, at, After(o, y, at, ps)), ep))
     case OpPut.Put.shln{+j, _, _, ep}:
-      +q = Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps)
+      +q = Em.Shift.by(Nat.is_lt(j, Nu.n32()), Em.Opcode.shl32{}, U32.from_nat(j), ps)
       %Equal.sym(Is(), Em.Exp.put(Nt.Exp.op{o, x, y}, at, ps), Em.Exp.put(x, at, q), ep) : Ad.Adds(_, ps, us, Con{True{}, us}, c)
       Ad.then(Em.Exp.put(x, at, q), q, ps, us, Con{True{}, us}, Con{True{}, us}, c, ix(q, op.vx(o, x, y, n, v)), Op.by.shl(j, ps, us, c))
     case OpPut.Put.shrn{+j, _, _, ep}:
-      +q = Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps)
+      +q = Em.Shift.by(Nat.is_lt(j, Nu.n32()), Em.Opcode.shr32{}, U32.from_nat(j), ps)
       %Equal.sym(Is(), Em.Exp.put(Nt.Exp.op{o, x, y}, at, ps), Em.Exp.put(x, at, q), ep) : Ad.Adds(_, ps, us, Con{True{}, us}, c)
       Ad.then(Em.Exp.put(x, at, q), q, ps, us, Con{True{}, us}, Con{True{}, us}, c, ix(q, op.vx(o, x, y, n, v)), Op.by.shr(j, ps, us, c))
     case OpPut.Put.plus{+j, _, _, ep}:

@@ -5,6 +5,7 @@ import ./numop.bend as No
 import ./half.bend as H
 import ./divide.bend as Dv
 import ./lin.bend as Li
+import ./nums.bend as Nu
 
 # Sums and differences of words
 # =============================
@@ -14,7 +15,7 @@ import ./lin.bend as Li
 
 # the number n in 32 bits
 def U(n: Nat) -> U32:
-  U32{N.from(32n, n)}
+  U32{N.from(Nu.n32(), n)}
 
 type G is Data:
   G.v{i: Nat}
@@ -126,20 +127,20 @@ def zero.l(+a: U32) -> Eq(U32.add(0, a), a):
   %comm(a, 0) : Eq(_, a)
   zero(a)
 
-def add.nat(+a: Nat, +b: Nat) -> {U32.add(U32{N.from(32n, a)}, U32{N.from(32n, b)}) == U32{N.from(32n, Nat.add(a, b))} : U32}:
-  Equal.cong(Word(32n), U32, w => U32{w}, Word.add(32n, N.from(32n, a), N.from(32n, b)), N.from(32n, Nat.add(a, b)), N.add(a, b, 32n))
+def add.nat(+a: Nat, +b: Nat) -> {U32.add(U32{N.from(Nu.n32(), a)}, U32{N.from(Nu.n32(), b)}) == U32{N.from(Nu.n32(), Nat.add(a, b))} : U32}:
+  Equal.cong(Word(Nu.n32()), U32, w => U32{w}, Word.add(Nu.n32(), N.from(Nu.n32(), a), N.from(Nu.n32(), b)), N.from(Nu.n32(), Nat.add(a, b)), N.add(a, b, Nu.n32()))
 
-def assoc.nat(+a: Nat, +b: Nat, +c: Nat) -> {U32.add(U32.add(U32{N.from(32n, a)}, U32{N.from(32n, b)}), U32{N.from(32n, c)}) == U32.add(U32{N.from(32n, a)}, U32.add(U32{N.from(32n, b)}, U32{N.from(32n, c)})) : U32}:
-  %Equal.sym(U32, U32.add(U32{N.from(32n, a)}, U32{N.from(32n, b)}), U32{N.from(32n, Nat.add(a, b))}, add.nat(a, b)) : {U32.add(_, U32{N.from(32n, c)}) == U32.add(U32{N.from(32n, a)}, U32.add(U32{N.from(32n, b)}, U32{N.from(32n, c)})) : U32}
-  %Equal.sym(U32, U32.add(U32{N.from(32n, b)}, U32{N.from(32n, c)}), U32{N.from(32n, Nat.add(b, c))}, add.nat(b, c)) : {U32.add(U32{N.from(32n, Nat.add(a, b))}, U32{N.from(32n, c)}) == U32.add(U32{N.from(32n, a)}, _) : U32}
-  %Equal.sym(U32, U32.add(U32{N.from(32n, Nat.add(a, b))}, U32{N.from(32n, c)}), U32{N.from(32n, Nat.add(Nat.add(a, b), c))}, add.nat(Nat.add(a, b), c)) : {_ == U32.add(U32{N.from(32n, a)}, U32{N.from(32n, Nat.add(b, c))}) : U32}
-  %Equal.sym(U32, U32.add(U32{N.from(32n, a)}, U32{N.from(32n, Nat.add(b, c))}), U32{N.from(32n, Nat.add(a, Nat.add(b, c)))}, add.nat(a, Nat.add(b, c))) : {U32{N.from(32n, Nat.add(Nat.add(a, b), c))} == _ : U32}
-  Equal.cong(Nat, U32, n => U32{N.from(32n, n)}, Nat.add(Nat.add(a, b), c), Nat.add(a, Nat.add(b, c)), K.add.assoc(a, b, c))
+def assoc.nat(+a: Nat, +b: Nat, +c: Nat) -> {U32.add(U32.add(U32{N.from(Nu.n32(), a)}, U32{N.from(Nu.n32(), b)}), U32{N.from(Nu.n32(), c)}) == U32.add(U32{N.from(Nu.n32(), a)}, U32.add(U32{N.from(Nu.n32(), b)}, U32{N.from(Nu.n32(), c)})) : U32}:
+  %Equal.sym(U32, U32.add(U32{N.from(Nu.n32(), a)}, U32{N.from(Nu.n32(), b)}), U32{N.from(Nu.n32(), Nat.add(a, b))}, add.nat(a, b)) : {U32.add(_, U32{N.from(Nu.n32(), c)}) == U32.add(U32{N.from(Nu.n32(), a)}, U32.add(U32{N.from(Nu.n32(), b)}, U32{N.from(Nu.n32(), c)})) : U32}
+  %Equal.sym(U32, U32.add(U32{N.from(Nu.n32(), b)}, U32{N.from(Nu.n32(), c)}), U32{N.from(Nu.n32(), Nat.add(b, c))}, add.nat(b, c)) : {U32.add(U32{N.from(Nu.n32(), Nat.add(a, b))}, U32{N.from(Nu.n32(), c)}) == U32.add(U32{N.from(Nu.n32(), a)}, _) : U32}
+  %Equal.sym(U32, U32.add(U32{N.from(Nu.n32(), Nat.add(a, b))}, U32{N.from(Nu.n32(), c)}), U32{N.from(Nu.n32(), Nat.add(Nat.add(a, b), c))}, add.nat(Nat.add(a, b), c)) : {_ == U32.add(U32{N.from(Nu.n32(), a)}, U32{N.from(Nu.n32(), Nat.add(b, c))}) : U32}
+  %Equal.sym(U32, U32.add(U32{N.from(Nu.n32(), a)}, U32{N.from(Nu.n32(), Nat.add(b, c))}), U32{N.from(Nu.n32(), Nat.add(a, Nat.add(b, c)))}, add.nat(a, Nat.add(b, c))) : {U32{N.from(Nu.n32(), Nat.add(Nat.add(a, b), c))} == _ : U32}
+  Equal.cong(Nat, U32, n => U32{N.from(Nu.n32(), n)}, Nat.add(Nat.add(a, b), c), Nat.add(a, Nat.add(b, c)), K.add.assoc(a, b, c))
 
 def assoc(+x: U32, +y: U32, +z: U32) -> {U32.add(U32.add(x, y), z) == U32.add(x, U32.add(y, z)) : U32}:
-  %Equal.sym(U32, x, U32{N.from(32n, U32.to_nat(x))}, Dv.U32.nat(x)) : {U32.add(U32.add(_, y), z) == U32.add(_, U32.add(y, z)) : U32}
-  %Equal.sym(U32, y, U32{N.from(32n, U32.to_nat(y))}, Dv.U32.nat(y)) : {U32.add(U32.add(U32{N.from(32n, U32.to_nat(x))}, _), z) == U32.add(U32{N.from(32n, U32.to_nat(x))}, U32.add(_, z)) : U32}
-  %Equal.sym(U32, z, U32{N.from(32n, U32.to_nat(z))}, Dv.U32.nat(z)) : {U32.add(U32.add(U32{N.from(32n, U32.to_nat(x))}, U32{N.from(32n, U32.to_nat(y))}), _) == U32.add(U32{N.from(32n, U32.to_nat(x))}, U32.add(U32{N.from(32n, U32.to_nat(y))}, _)) : U32}
+  %Equal.sym(U32, x, U32{N.from(Nu.n32(), U32.to_nat(x))}, Dv.U32.nat(x)) : {U32.add(U32.add(_, y), z) == U32.add(_, U32.add(y, z)) : U32}
+  %Equal.sym(U32, y, U32{N.from(Nu.n32(), U32.to_nat(y))}, Dv.U32.nat(y)) : {U32.add(U32.add(U32{N.from(Nu.n32(), U32.to_nat(x))}, _), z) == U32.add(U32{N.from(Nu.n32(), U32.to_nat(x))}, U32.add(_, z)) : U32}
+  %Equal.sym(U32, z, U32{N.from(Nu.n32(), U32.to_nat(z))}, Dv.U32.nat(z)) : {U32.add(U32.add(U32{N.from(Nu.n32(), U32.to_nat(x))}, U32{N.from(Nu.n32(), U32.to_nat(y))}), _) == U32.add(U32{N.from(Nu.n32(), U32.to_nat(x))}, U32.add(U32{N.from(Nu.n32(), U32.to_nat(y))}, _)) : U32}
   assoc.nat(U32.to_nat(x), U32.to_nat(y), U32.to_nat(z))
 
 def swap(+a: U32, +b: U32, +c: U32) -> Eq(U32.add(b, U32.add(a, c)), U32.add(a, U32.add(b, c))):
@@ -157,12 +158,12 @@ def four(+a: U32, +b: U32, +c: U32, +d: U32) -> Eq(U32.add(U32.add(a, b), U32.ad
 def back(a: U32, b: U32) -> Eq(U32.add(U32.sub(a, b), b), a):
   match a b:
     case U32{v} U32{w}:
-      Equal.cong(Word(32n), U32, x => U32{x}, Word.adc(32n, Word.adc(32n, v, w, True{}, True{}), w, False{}, False{}), v, N.sub.add(32n, v, w, True{}))
+      Equal.cong(Word(Nu.n32()), U32, x => U32{x}, Word.adc(Nu.n32(), Word.adc(Nu.n32(), v, w, True{}, True{}), w, False{}, False{}), v, N.sub.add(Nu.n32(), v, w, True{}))
 
 def forth(a: U32, b: U32) -> Eq(U32.sub(U32.add(a, b), b), a):
   match a b:
     case U32{v} U32{w}:
-      Equal.cong(Word(32n), U32, x => U32{x}, Word.adc(32n, Word.adc(32n, v, w, False{}, False{}), w, True{}, True{}), v, N.add.sub(32n, v, w, False{}))
+      Equal.cong(Word(Nu.n32()), U32, x => U32{x}, Word.adc(Nu.n32(), Word.adc(Nu.n32(), v, w, False{}, False{}), w, True{}, True{}), v, N.add.sub(Nu.n32(), v, w, False{}))
 
 def cancel(+a: U32, +b: U32, +c: U32, h: Eq(U32.add(a, c), U32.add(b, c))) -> Eq(a, b):
   %forth(a, c) : Eq(_, b)

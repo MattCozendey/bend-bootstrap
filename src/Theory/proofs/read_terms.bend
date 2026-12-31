@@ -11,6 +11,7 @@ import ../../Program/impl.bend as Pg
 import ../../Session/impl.bend as Ss
 import ../../Shared/proofs/kit.bend as K
 import ../../Book/proofs/view_term.bend as Vt
+import ../../Shared/proofs/nums.bend as Nu
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -448,5 +449,5 @@ def nothing(-A: Data, -x: Maybe<&2, A>, -y: Maybe<&2, A>, h: {x == None{} : Mayb
 
 # lift a linear term parameter to an unrestricted one
 def with(t: Bk.Term, -P: Bk.Term -> Type, f: @+x: Bk.Term -> P(x)) -> P(t):
-  Vt.term.at.f(19n, Unit, t, _ => Unit{}, _ => Unit{}, z => _ => P(z), +z => f(z), {==}, Unit{})
+  Vt.term.at.f(Nu.n19(), Unit, t, _ => Unit{}, _ => Unit{}, z => _ => P(z), +z => f(z), {==}, Unit{})
 

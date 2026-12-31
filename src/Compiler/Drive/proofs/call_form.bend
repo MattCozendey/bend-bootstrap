@@ -42,6 +42,7 @@ import ./trie_kit.bend as Tk2
 import ../../../Shared/f32.bend as F32
 import ../../Prims/proofs/view_prim.bend as Vp
 import ../../Code/proofs/view.bend as Vc
+import ../../../Shared/proofs/nums.bend as Nms
 
 # Numbers
 # -------
@@ -169,16 +170,16 @@ def last(+p: Nt.Prim, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.Tab
 # -------------
 
 def Up(+n: Nat, w: Word(n)) -> Nt.Number:
-  Nt.Number.u32{U32{Sd.Word.resize(n, 32n, w)}}
+  Nt.Number.u32{U32{Sd.Word.resize(n, Nms.n32(), w)}}
 
 def up(+n: Nat, +w: Word(n), +y: Nt.Number) -> {Nt.Prim.run(Nt.Prim.word_u32{n}, Nt.Number.word{n, w}, y) == Some{Up(n, w)} : Maybe<&2, Nt.Number>}:
   Vn.number.if(Nat.is_eq(n, n), Up(n, w), Vn.nat.same(n))
 
-def Low(+n: Nat, c: Word(32n)) -> Nt.Number:
-  Nt.Number.word{n, Sd.Word.resize(32n, n, c)}
+def Low(+n: Nat, c: Word(Nms.n32())) -> Nt.Number:
+  Nt.Number.word{n, Sd.Word.resize(Nms.n32(), n, c)}
 
-def low(+n: Nat, +l: R.True(Nat.is_le(n, 32n)), +c: Word(32n), +y: Nt.Number) -> {Nt.Prim.run(Nt.Prim.u32_fit{n}, Nt.Number.u32{U32{c}}, y) == Some{Low(n, c)} : Maybe<&2, Nt.Number>}:
-  Vn.number.if(Nat.is_le(n, 32n), Low(n, c), l)
+def low(+n: Nat, +l: R.True(Nat.is_le(n, Nms.n32())), +c: Word(Nms.n32()), +y: Nt.Number) -> {Nt.Prim.run(Nt.Prim.u32_fit{n}, Nt.Number.u32{U32{c}}, y) == Some{Low(n, c)} : Maybe<&2, Nt.Number>}:
+  Vn.number.if(Nat.is_le(n, Nms.n32()), Low(n, c), l)
 
 # the first one of the names that stay
 def first(-t: Dr.Tab, -s: Dr.Sym, -x: R.Cx, -r: D.Rho(), -z: Nt.Number, h: Nums(t, [s], x, r, [z])) -> Do.Num(t, s, x, r, z):
@@ -188,7 +189,7 @@ def first(-t: Dr.Tab, -s: Dr.Sym, -x: R.Cx, -r: D.Rho(), -z: Nt.Number, h: Nums(
 # The names of a form
 # -------------------
 
-def two.ok(+p: Nt.Prim, +n: Nat, +l: R.True(Nat.is_le(n, 32n)), +v: Word(n), +w: Word(n), +c: Word(32n), +e: {Nt.Prim.run(p, Up(n, v), Up(n, w)) == Some{Nt.Number.u32{U32{c}}} : Maybe<&2, Nt.Number>},
+def two.ok(+p: Nt.Prim, +n: Nat, +l: R.True(Nat.is_le(n, Nms.n32())), +v: Word(n), +w: Word(n), +c: Word(Nms.n32()), +e: {Nt.Prim.run(p, Up(n, v), Up(n, w)) == Some{Nt.Number.u32{U32{c}}} : Maybe<&2, Nt.Number>},
   +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +s1: Dr.Sym, +s2: Dr.Sym, +n1: Do.Num(t, s1, x, r, Nt.Number.word{n, v}), +n2: Do.Num(t, s2, x, r, Nt.Number.word{n, w})) ->
   A.Makes(Dr.Form.named(Fc.Form.two{p, n}, t, s1, s2), x, env, r, D.K.num(Low(n, c))):
   +a = {Nt.Number.word{n, v} : Nt.Number}
@@ -200,7 +201,7 @@ def two.ok(+p: Nt.Prim, +n: Nat, +l: R.True(Nat.is_le(n, 32n)), +v: Word(n), +w:
       s4 => t3 => r3 => h3 => m4 => k3 => step(p, +s5 => t4 => Dr.Prim.named(t4, Nt.Prim.u32_fit{n}, s5, s5), t3, x, env, r3, h3, s3, s4, Up(n, v), Up(n, w), k, first(t3, s3, x, r3, Up(n, v), k3), m4, e, Unit{}, Nil{}, Nil{}, Unit{}, V,
         s5 => t4 => r4 => h4 => m5 => k4 => last(Nt.Prim.u32_fit{n}, t4, x, env, r4, h4, s5, s5, k, k, Low(n, c), m5, m5, low(n, l, c, k), Unit{}))))
 
-def one.ok(+p: Nt.Prim, +n: Nat, +l: R.True(Nat.is_le(n, 32n)), +v: Word(n), +c: Word(32n), +e: {Nt.Prim.run(p, Up(n, v), Up(n, v)) == Some{Nt.Number.u32{U32{c}}} : Maybe<&2, Nt.Number>},
+def one.ok(+p: Nt.Prim, +n: Nat, +l: R.True(Nat.is_le(n, Nms.n32())), +v: Word(n), +c: Word(Nms.n32()), +e: {Nt.Prim.run(p, Up(n, v), Up(n, v)) == Some{Nt.Number.u32{U32{c}}} : Maybe<&2, Nt.Number>},
   +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +s1: Dr.Sym, +n1: Do.Num(t, s1, x, r, Nt.Number.word{n, v})) -> A.Makes(Dr.Form.named(Fc.Form.one{p, n}, t, s1, s1), x, env, r, D.K.num(Low(n, c))):
   +a = {Nt.Number.word{n, v} : Nt.Number}
   +k = {Nt.Number.u32{U32{c}} : Nt.Number}
@@ -209,62 +210,62 @@ def one.ok(+p: Nt.Prim, +n: Nat, +l: R.True(Nat.is_le(n, 32n)), +v: Word(n), +c:
     s3 => t2 => r2 => h2 => m3 => k2 => step(p, +s5 => t4 => Dr.Prim.named(t4, Nt.Prim.u32_fit{n}, s5, s5), t2, x, env, r2, h2, s3, s3, Up(n, v), Up(n, v), k, m3, m3, e, Unit{}, Nil{}, Nil{}, Unit{}, V,
       s5 => t4 => r4 => h4 => m5 => k4 => last(Nt.Prim.u32_fit{n}, t4, x, env, r4, h4, s5, s5, k, k, Low(n, c), m5, m5, low(n, l, c, k), Unit{})))
 
-def size.ok(+n: Nat, +m: Nat, +l: R.True(Nat.is_le(m, 32n)), +v: Word(n), +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +s1: Dr.Sym, +n1: Do.Num(t, s1, x, r, Nt.Number.word{n, v})) ->
-  A.Makes(Dr.Form.named(Fc.Form.size{n, m}, t, s1, s1), x, env, r, D.K.num(Low(m, Sd.Word.resize(n, 32n, v)))):
+def size.ok(+n: Nat, +m: Nat, +l: R.True(Nat.is_le(m, Nms.n32())), +v: Word(n), +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +s1: Dr.Sym, +n1: Do.Num(t, s1, x, r, Nt.Number.word{n, v})) ->
+  A.Makes(Dr.Form.named(Fc.Form.size{n, m}, t, s1, s1), x, env, r, D.K.num(Low(m, Sd.Word.resize(n, Nms.n32(), v)))):
   +a = {Nt.Number.word{n, v} : Nt.Number}
-  +c = {Sd.Word.resize(n, 32n, v) : Word(32n)}
+  +c = {Sd.Word.resize(n, Nms.n32(), v) : Word(Nms.n32())}
   step(Nt.Prim.word_u32{n}, +s3 => t2 => Dr.Prim.named(t2, Nt.Prim.u32_fit{m}, s3, s3), t, x, env, r, h, s1, s1, a, a, Up(n, v), n1, n1, up(n, v, a), Unit{}, Nil{}, Nil{}, Unit{}, D.K.num(Low(m, c)),
     s3 => t2 => r2 => h2 => m3 => k2 => last(Nt.Prim.u32_fit{m}, t2, x, env, r2, h2, s3, s3, Up(n, v), Up(n, v), Low(m, c), m3, m3, low(m, l, c, Up(n, v)), Unit{}))
 
-def word.of(u: U32, +y: Nt.Number) -> {Nt.Prim.run(Nt.Prim.u32_word{}, Nt.Number.u32{u}, y) == Some{Nt.Number.word{32n, Ps.Bits(u)}} : Maybe<&2, Nt.Number>}:
+def word.of(u: U32, +y: Nt.Number) -> {Nt.Prim.run(Nt.Prim.u32_word{}, Nt.Number.u32{u}, y) == Some{Nt.Number.word{Nms.n32(), Ps.Bits(u)}} : Maybe<&2, Nt.Number>}:
   match u:
     case U32{_}: {==}
 
 # the bits of the quotient and the remainder of x by b
-def Split(+v: Word(32n), +b: U32) -> Cd.Val:
-  Nu.Pair.of(D.K.num(Nt.Number.word{32n, Ps.Bits(U32.div(U32{v}, b))}), D.K.num(Nt.Number.u32{U32.mod(U32{v}, b)}))
+def Split(+v: Word(Nms.n32()), +b: U32) -> Cd.Val:
+  Nu.Pair.of(D.K.num(Nt.Number.word{Nms.n32(), Ps.Bits(U32.div(U32{v}, b))}), D.K.num(Nt.Number.u32{U32.mod(U32{v}, b)}))
 
-def split.ok(+b: U32, +v: Word(32n), +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +s1: Dr.Sym, +n1: Do.Num(t, s1, x, r, Nt.Number.word{32n, v})) ->
-  A.Makes(Dr.Form.named(Fc.Form.split{b}, t, s1, s1), x, env, r, Split(Sd.Word.resize(32n, 32n, v), b)):
-  +a = {Nt.Number.word{32n, v} : Nt.Number}
-  +c = {Sd.Word.resize(32n, 32n, v) : Word(32n)}
+def split.ok(+b: U32, +v: Word(Nms.n32()), +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +s1: Dr.Sym, +n1: Do.Num(t, s1, x, r, Nt.Number.word{Nms.n32(), v})) ->
+  A.Makes(Dr.Form.named(Fc.Form.split{b}, t, s1, s1), x, env, r, Split(Sd.Word.resize(Nms.n32(), Nms.n32(), v), b)):
+  +a = {Nt.Number.word{Nms.n32(), v} : Nt.Number}
+  +c = {Sd.Word.resize(Nms.n32(), Nms.n32(), v) : Word(Nms.n32())}
   +u = {Nt.Number.u32{b} : Nt.Number}
   +i = {Dr.Sym.imm{Fl.Val.u32{b}} : Dr.Sym}
   +d = {Nt.Number.u32{U32.div(U32{c}, b)} : Nt.Number}
   +m = {Nt.Number.u32{U32.mod(U32{c}, b)} : Nt.Number}
-  +w = {Nt.Number.word{32n, Ps.Bits(U32.div(U32{c}, b))} : Nt.Number}
+  +w = {Nt.Number.word{Nms.n32(), Ps.Bits(U32.div(U32{c}, b))} : Nt.Number}
   +V = Split(c, b)
-  step(Nt.Prim.word_u32{32n}, +s3 => t2 => Dr.Named.with(Dr.Prim.named(t2, Nt.Prim.u32_div{}, s3, i), +s4 => t3 => Dr.Named.with(Dr.Prim.named(t3, Nt.Prim.u32_word{}, s4, s4), s5 => t4 => Dr.Named.with(Dr.Prim.named(t4, Nt.Prim.u32_mod{}, s3, i), s6 => t5 => Dr.Ctor.named(t5, Nt.Name.tuple(), [s5, s6])))),
-    t, x, env, r, h, s1, s1, a, a, Up(32n, v), n1, n1, up(32n, v, a), Unit{}, Nil{}, Nil{}, Unit{}, V,
+  step(Nt.Prim.word_u32{Nms.n32()}, +s3 => t2 => Dr.Named.with(Dr.Prim.named(t2, Nt.Prim.u32_div{}, s3, i), +s4 => t3 => Dr.Named.with(Dr.Prim.named(t3, Nt.Prim.u32_word{}, s4, s4), s5 => t4 => Dr.Named.with(Dr.Prim.named(t4, Nt.Prim.u32_mod{}, s3, i), s6 => t5 => Dr.Ctor.named(t5, Nt.Name.tuple(), [s5, s6])))),
+    t, x, env, r, h, s1, s1, a, a, Up(Nms.n32(), v), n1, n1, up(Nms.n32(), v, a), Unit{}, Nil{}, Nil{}, Unit{}, V,
     s3 => t2 => r2 => h2 => m3 => k2 => step(Nt.Prim.u32_div{}, +s4 => t3 => Dr.Named.with(Dr.Prim.named(t3, Nt.Prim.u32_word{}, s4, s4), s5 => t4 => Dr.Named.with(Dr.Prim.named(t4, Nt.Prim.u32_mod{}, s3, i), s6 => t5 => Dr.Ctor.named(t5, Nt.Name.tuple(), [s5, s6]))),
-      t2, x, env, r2, h2, s3, i, Up(32n, v), u, d, m3, ({==}, {==}), {==}, Unit{}, [s3], [Up(32n, v)], (m3, Unit{}), V,
+      t2, x, env, r2, h2, s3, i, Up(Nms.n32(), v), u, d, m3, ({==}, {==}), {==}, Unit{}, [s3], [Up(Nms.n32(), v)], (m3, Unit{}), V,
       s4 => t3 => r3 => h3 => m4 => k3 => step(Nt.Prim.u32_word{}, s5 => t4 => Dr.Named.with(Dr.Prim.named(t4, Nt.Prim.u32_mod{}, s3, i), s6 => t5 => Dr.Ctor.named(t5, Nt.Name.tuple(), [s5, s6])),
-        t3, x, env, r3, h3, s4, s4, d, d, w, m4, m4, word.of(U32.div(U32{c}, b), d), Unit{}, [s3], [Up(32n, v)], k3, V,
+        t3, x, env, r3, h3, s4, s4, d, d, w, m4, m4, word.of(U32.div(U32{c}, b), d), Unit{}, [s3], [Up(Nms.n32(), v)], k3, V,
         s5 => t4 => r4 => h4 => m5 => k4 => Do.pair.next(Dr.Prim.named(t4, Nt.Prim.u32_mod{}, s3, i), x, env, r4, s5, w, m, Do.num.den(t4, s5, x, r4, w, m5),
-          last(Nt.Prim.u32_mod{}, t4, x, env, r4, h4, s3, i, Up(32n, v), u, m, first(t4, s3, x, r4, Up(32n, v), k4), ({==}, {==}), {==}, Unit{})))))
+          last(Nt.Prim.u32_mod{}, t4, x, env, r4, h4, s3, i, Up(Nms.n32(), v), u, m, first(t4, s3, x, r4, Up(Nms.n32(), v), k4), ({==}, {==}), {==}, Unit{})))))
 
 # The step of the optimizer
 # -------------------------
 
-def two.right(ss: List<&2, Dr.Sym>, +p: Nt.Prim, +n: Nat, +l: R.True(Nat.is_le(n, 32n)), +v: Word(n), +w: Word(n), +c: Word(32n), +e: {Nt.Prim.run(p, Up(n, v), Up(n, w)) == Some{Nt.Number.u32{U32{c}}} : Maybe<&2, Nt.Number>}, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), ns: Nums(t, ss, x, r, [Nt.Number.word{n, v}, Nt.Number.word{n, w}]), +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs), +gv: He.Gave(x, n0, D.K.num(Low(n, c)), gs)) -> A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.two{p, n}, t, ss)), x, env):
+def two.right(ss: List<&2, Dr.Sym>, +p: Nt.Prim, +n: Nat, +l: R.True(Nat.is_le(n, Nms.n32())), +v: Word(n), +w: Word(n), +c: Word(Nms.n32()), +e: {Nt.Prim.run(p, Up(n, v), Up(n, w)) == Some{Nt.Number.u32{U32{c}}} : Maybe<&2, Nt.Number>}, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), ns: Nums(t, ss, x, r, [Nt.Number.word{n, v}, Nt.Number.word{n, w}]), +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs), +gv: He.Gave(x, n0, D.K.num(Low(n, c)), gs)) -> A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.two{p, n}, t, ss)), x, env):
   nums.two(ss, t, x, r, Nt.Number.word{n, v}, Nt.Number.word{n, w}, qs => A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.two{p, n}, t, qs)), x, env), ns,
     s1 => s2 => n1 => n2 => Re.ret.ok(Dr.Form.named(Fc.Form.two{p, n}, t, s1, s2), run, fs, t, o, x, env, r, n0, h, D.K.num(Low(n, c)), two.ok(p, n, l, v, w, c, e, t, x, env, r, St.tab.of(run, fs, t, o, x, env, r, n0, h), s1, s2, n1, n2), gs, sb, gv))
 
-def one.right(ss: List<&2, Dr.Sym>, +p: Nt.Prim, +n: Nat, +l: R.True(Nat.is_le(n, 32n)), +v: Word(n), +c: Word(32n), +e: {Nt.Prim.run(p, Up(n, v), Up(n, v)) == Some{Nt.Number.u32{U32{c}}} : Maybe<&2, Nt.Number>}, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), ns: Nums(t, ss, x, r, [Nt.Number.word{n, v}]), +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs), +gv: He.Gave(x, n0, D.K.num(Low(n, c)), gs)) -> A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.one{p, n}, t, ss)), x, env):
+def one.right(ss: List<&2, Dr.Sym>, +p: Nt.Prim, +n: Nat, +l: R.True(Nat.is_le(n, Nms.n32())), +v: Word(n), +c: Word(Nms.n32()), +e: {Nt.Prim.run(p, Up(n, v), Up(n, v)) == Some{Nt.Number.u32{U32{c}}} : Maybe<&2, Nt.Number>}, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), ns: Nums(t, ss, x, r, [Nt.Number.word{n, v}]), +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs), +gv: He.Gave(x, n0, D.K.num(Low(n, c)), gs)) -> A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.one{p, n}, t, ss)), x, env):
   nums.one(ss, t, x, r, Nt.Number.word{n, v}, qs => A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.one{p, n}, t, qs)), x, env), ns,
     s1 => n1 => Re.ret.ok(Dr.Form.named(Fc.Form.one{p, n}, t, s1, s1), run, fs, t, o, x, env, r, n0, h, D.K.num(Low(n, c)), one.ok(p, n, l, v, c, e, t, x, env, r, St.tab.of(run, fs, t, o, x, env, r, n0, h), s1, n1), gs, sb, gv))
 
-def size.right(ss: List<&2, Dr.Sym>, +n: Nat, +m: Nat, +l: R.True(Nat.is_le(m, 32n)), +v: Word(n), +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), ns: Nums(t, ss, x, r, [Nt.Number.word{n, v}]), +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs), +gv: He.Gave(x, n0, D.K.num(Low(m, Sd.Word.resize(n, 32n, v))), gs)) -> A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.size{n, m}, t, ss)), x, env):
+def size.right(ss: List<&2, Dr.Sym>, +n: Nat, +m: Nat, +l: R.True(Nat.is_le(m, Nms.n32())), +v: Word(n), +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), ns: Nums(t, ss, x, r, [Nt.Number.word{n, v}]), +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs), +gv: He.Gave(x, n0, D.K.num(Low(m, Sd.Word.resize(n, Nms.n32(), v))), gs)) -> A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.size{n, m}, t, ss)), x, env):
   nums.one(ss, t, x, r, Nt.Number.word{n, v}, qs => A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.size{n, m}, t, qs)), x, env), ns,
-    s1 => n1 => Re.ret.ok(Dr.Form.named(Fc.Form.size{n, m}, t, s1, s1), run, fs, t, o, x, env, r, n0, h, D.K.num(Low(m, Sd.Word.resize(n, 32n, v))), size.ok(n, m, l, v, t, x, env, r, St.tab.of(run, fs, t, o, x, env, r, n0, h), s1, n1), gs, sb, gv))
+    s1 => n1 => Re.ret.ok(Dr.Form.named(Fc.Form.size{n, m}, t, s1, s1), run, fs, t, o, x, env, r, n0, h, D.K.num(Low(m, Sd.Word.resize(n, Nms.n32(), v))), size.ok(n, m, l, v, t, x, env, r, St.tab.of(run, fs, t, o, x, env, r, n0, h), s1, n1), gs, sb, gv))
 
 def by.right(ss: List<&2, Dr.Sym>, +a: Nat, +n: Nat, +V: Cd.Val, +e: {Nu.Does.val(Fc.Does.divmod{}, Nt.Number.nat{a}, Nt.Number.nat{n}) == Some{V} : Maybe<&2, Cd.Val>}, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), ns: Nums(t, ss, x, r, [Nt.Number.nat{a}]), +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs), +gv: He.Gave(x, n0, V, gs)) -> A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.by{n}, t, ss)), x, env):
   nums.one(ss, t, x, r, Nt.Number.nat{a}, qs => A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.by{n}, t, qs)), x, env), ns,
     s1 => n1 => Re.ret.ok(Dr.Form.named(Fc.Form.by{n}, t, s1, s1), run, fs, t, o, x, env, r, n0, h, V, Do.divmod.ok(t, x, env, r, St.tab.of(run, fs, t, o, x, env, r, n0, h), s1, Dr.Sym.imm{Fl.Val.nat{n}}, Nt.Number.nat{a}, Nt.Number.nat{n}, n1, ({==}, {==}), V, e, Re.big.gave(x, n0, V, gs, gv)), gs, sb, gv))
 
-def split.right(ss: List<&2, Dr.Sym>, +b: U32, +v: Word(32n), +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), ns: Nums(t, ss, x, r, [Nt.Number.word{32n, v}]), +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs), +gv: He.Gave(x, n0, Split(Sd.Word.resize(32n, 32n, v), b), gs)) -> A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.split{b}, t, ss)), x, env):
-  nums.one(ss, t, x, r, Nt.Number.word{32n, v}, qs => A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.split{b}, t, qs)), x, env), ns,
-    s1 => n1 => Re.ret.ok(Dr.Form.named(Fc.Form.split{b}, t, s1, s1), run, fs, t, o, x, env, r, n0, h, Split(Sd.Word.resize(32n, 32n, v), b), split.ok(b, v, t, x, env, r, St.tab.of(run, fs, t, o, x, env, r, n0, h), s1, n1), gs, sb, gv))
+def split.right(ss: List<&2, Dr.Sym>, +b: U32, +v: Word(Nms.n32()), +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), ns: Nums(t, ss, x, r, [Nt.Number.word{Nms.n32(), v}]), +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs), +gv: He.Gave(x, n0, Split(Sd.Word.resize(Nms.n32(), Nms.n32(), v), b), gs)) -> A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.split{b}, t, ss)), x, env):
+  nums.one(ss, t, x, r, Nt.Number.word{Nms.n32(), v}, qs => A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.split{b}, t, qs)), x, env), ns,
+    s1 => n1 => Re.ret.ok(Dr.Form.named(Fc.Form.split{b}, t, s1, s1), run, fs, t, o, x, env, r, n0, h, Split(Sd.Word.resize(Nms.n32(), Nms.n32(), v), b), split.ok(b, v, t, x, env, r, St.tab.of(run, fs, t, o, x, env, r, n0, h), s1, n1), gs, sb, gv))
 
 # The call in K
 # -------------
@@ -326,30 +327,30 @@ def when.ok(c: Bool, +sh: Fc.Shape, -run: Dr.Run, -fs: List<&2, Dr.Fr>, -t: Dr.T
     case True{}: f({==})
     case False{}: Unit{}
 
-def s.two.go(+ss: List<&2, Dr.Sym>, +op: Nt.Prim, +n: Nat, +l: R.True(Nat.is_le(n, 32n)), +v: Word(n), +w: Word(n), +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), +ns0: Nums(t, ss, x, r, [Nt.Number.word{n, v}, Nt.Number.word{n, w}]), +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs),
-  res: Sigma<&2, &2, Word(32n), c => R.P2({Nt.Prim.run(op, Up(n, v), Up(n, w)) == Some{Nt.Number.u32{U32{c}}} : Maybe<&2, Nt.Number>}, He.Gave(x, n0, D.K.num(Low(n, c)), gs))>) -> A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.two{op, n}, t, ss)), x, env):
+def s.two.go(+ss: List<&2, Dr.Sym>, +op: Nt.Prim, +n: Nat, +l: R.True(Nat.is_le(n, Nms.n32())), +v: Word(n), +w: Word(n), +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), +ns0: Nums(t, ss, x, r, [Nt.Number.word{n, v}, Nt.Number.word{n, w}]), +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs),
+  res: Sigma<&2, &2, Word(Nms.n32()), c => R.P2({Nt.Prim.run(op, Up(n, v), Up(n, w)) == Some{Nt.Number.u32{U32{c}}} : Maybe<&2, Nt.Number>}, He.Gave(x, n0, D.K.num(Low(n, c)), gs))>) -> A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.two{op, n}, t, ss)), x, env):
   (+c, b) = res
   (e0, gv) = b
   two.right(ss, op, n, l, v, w, c, e0, run, fs, t, o, x, env, r, n0, h, ns0, gs, sb, gv)
 
 def s.two(+op: Nt.Prim, +n: Nat, +ps: List<&2, Fc.Par>, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), +k: List<&2, Word(8n)>, +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs),
   +ep: {Fc.Pars.nums(ps) == [Nt.Num.word{n}, Nt.Num.word{n}] : List<&2, Nt.Num>},
-  f: @+l: R.True(Nat.is_le(n, 32n)) -> @+v: Word(n) -> @+w: Word(n) -> At(ps, vals([Nt.Number.word{n, v}, Nt.Number.word{n, w}]), x, n0, k, gs) -> Sigma<&2, &2, Word(32n), c => R.P2({Nt.Prim.run(op, Up(n, v), Up(n, w)) == Some{Nt.Number.u32{U32{c}}} : Maybe<&2, Nt.Number>}, He.Gave(x, n0, D.K.num(Low(n, c)), gs))>) ->
-  Claim(Fc.Shape.when(Nat.is_le(n, 32n), Fc.Shape{ps, Fc.Form.two{op, n}}), run, fs, t, o, x, env, r, n0, k, gs):
-  when.ok(Nat.is_le(n, 32n), Fc.Shape{ps, Fc.Form.two{op, n}}, run, fs, t, o, x, env, r, n0, k, gs,
+  f: @+l: R.True(Nat.is_le(n, Nms.n32())) -> @+v: Word(n) -> @+w: Word(n) -> At(ps, vals([Nt.Number.word{n, v}, Nt.Number.word{n, w}]), x, n0, k, gs) -> Sigma<&2, &2, Word(Nms.n32()), c => R.P2({Nt.Prim.run(op, Up(n, v), Up(n, w)) == Some{Nt.Number.u32{U32{c}}} : Maybe<&2, Nt.Number>}, He.Gave(x, n0, D.K.num(Low(n, c)), gs))>) ->
+  Claim(Fc.Shape.when(Nat.is_le(n, Nms.n32()), Fc.Shape{ps, Fc.Form.two{op, n}}), run, fs, t, o, x, env, r, n0, k, gs):
+  when.ok(Nat.is_le(n, Nms.n32()), Fc.Shape{ps, Fc.Form.two{op, n}}, run, fs, t, o, x, env, r, n0, k, gs,
     l => ss => zs => kz => ns => at => use.word2(n, ps, Fc.Form.two{op, n}, ss, zs, run, fs, t, o, x, env, r, n0, k, gs, (%ep : R.True(Nu.Kinds(_, zs)); kz), ns, at,
       v => w => ns0 => at0 => s.two.go(ss, op, n, l, v, w, run, fs, t, o, x, env, r, n0, h, ns0, gs, sb, f(l, v, w, at0))))
 
-def s.one.go(+ss: List<&2, Dr.Sym>, +op: Nt.Prim, +n: Nat, +l: R.True(Nat.is_le(n, 32n)), +v: Word(n), +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), +ns0: Nums(t, ss, x, r, [Nt.Number.word{n, v}]), +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs),
-  res: Sigma<&2, &2, Word(32n), c => R.P2({Nt.Prim.run(op, Up(n, v), Up(n, v)) == Some{Nt.Number.u32{U32{c}}} : Maybe<&2, Nt.Number>}, He.Gave(x, n0, D.K.num(Low(n, c)), gs))>) -> A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.one{op, n}, t, ss)), x, env):
+def s.one.go(+ss: List<&2, Dr.Sym>, +op: Nt.Prim, +n: Nat, +l: R.True(Nat.is_le(n, Nms.n32())), +v: Word(n), +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), +ns0: Nums(t, ss, x, r, [Nt.Number.word{n, v}]), +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs),
+  res: Sigma<&2, &2, Word(Nms.n32()), c => R.P2({Nt.Prim.run(op, Up(n, v), Up(n, v)) == Some{Nt.Number.u32{U32{c}}} : Maybe<&2, Nt.Number>}, He.Gave(x, n0, D.K.num(Low(n, c)), gs))>) -> A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.one{op, n}, t, ss)), x, env):
   (+c, b) = res
   (e0, gv) = b
   one.right(ss, op, n, l, v, c, e0, run, fs, t, o, x, env, r, n0, h, ns0, gs, sb, gv)
 
 def s.one(+op: Nt.Prim, +n: Nat, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), +k: List<&2, Word(8n)>, +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs),
-  f: @+l: R.True(Nat.is_le(n, 32n)) -> @+v: Word(n) -> At([Fc.Par.nat(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}]), x, n0, k, gs) -> Sigma<&2, &2, Word(32n), c => R.P2({Nt.Prim.run(op, Up(n, v), Up(n, v)) == Some{Nt.Number.u32{U32{c}}} : Maybe<&2, Nt.Number>}, He.Gave(x, n0, D.K.num(Low(n, c)), gs))>) ->
-  Claim(Fc.Shape.when(Nat.is_le(n, 32n), Fc.Shape.one(op, n)), run, fs, t, o, x, env, r, n0, k, gs):
-  when.ok(Nat.is_le(n, 32n), Fc.Shape.one(op, n), run, fs, t, o, x, env, r, n0, k, gs,
+  f: @+l: R.True(Nat.is_le(n, Nms.n32())) -> @+v: Word(n) -> At([Fc.Par.nat(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}]), x, n0, k, gs) -> Sigma<&2, &2, Word(Nms.n32()), c => R.P2({Nt.Prim.run(op, Up(n, v), Up(n, v)) == Some{Nt.Number.u32{U32{c}}} : Maybe<&2, Nt.Number>}, He.Gave(x, n0, D.K.num(Low(n, c)), gs))>) ->
+  Claim(Fc.Shape.when(Nat.is_le(n, Nms.n32()), Fc.Shape.one(op, n)), run, fs, t, o, x, env, r, n0, k, gs):
+  when.ok(Nat.is_le(n, Nms.n32()), Fc.Shape.one(op, n), run, fs, t, o, x, env, r, n0, k, gs,
     l => ss => zs => kz => ns => at => use.word1(n, [Fc.Par.nat(n), Fc.Par.word(n)], Fc.Form.one{op, n}, ss, zs, run, fs, t, o, x, env, r, n0, k, gs, kz, ns, at,
       v => ns0 => at0 => s.one.go(ss, op, n, l, v, run, fs, t, o, x, env, r, n0, h, ns0, gs, sb, f(l, v, at0))))
 
@@ -358,64 +359,64 @@ def adc.table(b: Bool, +n: Nat, +m: Nat, +u: U32, +run: Dr.Run, +fs: List<&2, Dr
   match b:
     case True{}:
       s.two(Nt.Prim.u32_sub{}, n, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n), Fc.Par.fix{Fl.Val.bool(True{})}, Fc.Par.fix{Fl.Val.nullary(Pm.Name.adc())}, Fc.Par.fix{Fl.Val.bool(True{})}], run, fs, t, o, x, env, r, n0, h, k, gs, sb, {==},
-        l => v => w => at => (Word.sub(32n, Sd.Word.resize(n, 32n, v), Sd.Word.resize(n, 32n, w)), ({==},
-          (%Equal.sym(Word(n), Sd.Word.resize(32n, n, Word.sub(32n, Sd.Word.resize(n, 32n, v), Sd.Word.resize(n, 32n, w))), Word.sub(n, v, w), Z.sub.of(32n, n, v, w, l)) : He.Gave(x, n0, D.K.word(n, _), gs);
+        l => v => w => at => (Word.sub(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v), Sd.Word.resize(n, Nms.n32(), w)), ({==},
+          (%Equal.sym(Word(n), Sd.Word.resize(Nms.n32(), n, Word.sub(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v), Sd.Word.resize(n, Nms.n32(), w))), Word.sub(n, v, w), Z.sub.of(Nms.n32(), n, v, w, l)) : He.Gave(x, n0, D.K.word(n, _), gs);
             gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n), Fc.Par.fix{Fl.Val.bool(True{})}, Fc.Par.fix{Fl.Val.nullary(Pm.Name.adc())}, Fc.Par.fix{Fl.Val.bool(True{})}], vals([Nt.Number.word{n, v}, Nt.Number.word{n, w}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.con{D.K.word(n, w), Cd.Val.con{D.K.bool(True{}), Cd.Val.con{D.K.ctor(Pm.Name.adc(), Cd.Val.nil{}), Cd.Val.con{D.K.bool(True{}), Cd.Val.nil{}}}}}}}, D.K.word(n, Word.sub(n, v, w)), at, {==}, Pr.k.word_adc(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v, w, True{}, True{}))))))
     case False{}:
       s.two(Nt.Prim.u32_add{}, n, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n), Fc.Par.fix{Fl.Val.bool(False{})}, Fc.Par.fix{Fl.Val.nullary(Pm.Name.adc())}, Fc.Par.fix{Fl.Val.bool(False{})}], run, fs, t, o, x, env, r, n0, h, k, gs, sb, {==},
-        l => v => w => at => (Word.add(32n, Sd.Word.resize(n, 32n, v), Sd.Word.resize(n, 32n, w)), ({==},
-          (%Equal.sym(Word(n), Sd.Word.resize(32n, n, Word.add(32n, Sd.Word.resize(n, 32n, v), Sd.Word.resize(n, 32n, w))), Word.add(n, v, w), Z.add.of(32n, n, v, w, l)) : He.Gave(x, n0, D.K.word(n, _), gs);
+        l => v => w => at => (Word.add(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v), Sd.Word.resize(n, Nms.n32(), w)), ({==},
+          (%Equal.sym(Word(n), Sd.Word.resize(Nms.n32(), n, Word.add(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v), Sd.Word.resize(n, Nms.n32(), w))), Word.add(n, v, w), Z.add.of(Nms.n32(), n, v, w, l)) : He.Gave(x, n0, D.K.word(n, _), gs);
             gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n), Fc.Par.fix{Fl.Val.bool(False{})}, Fc.Par.fix{Fl.Val.nullary(Pm.Name.adc())}, Fc.Par.fix{Fl.Val.bool(False{})}], vals([Nt.Number.word{n, v}, Nt.Number.word{n, w}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.con{D.K.word(n, w), Cd.Val.con{D.K.bool(False{}), Cd.Val.con{D.K.ctor(Pm.Name.adc(), Cd.Val.nil{}), Cd.Val.con{D.K.bool(False{}), Cd.Val.nil{}}}}}}}, D.K.word(n, Word.add(n, v, w)), at, {==}, Pr.k.word_adc(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v, w, False{}, False{}))))))
 
 def table.form(q: Vp.FormPrim, +n: Nat, +m: Nat, +b: Bool, +u: U32, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), +k: List<&2, Word(8n)>, +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs), +hp: Ps.Is(Bd.Defs.of(D.Env.book(R.Cx.env(x))), k, Vp.form.prim(q))) -> Claim(Fc.Shape.of(Vp.form.prim(q), n, m, b, u), run, fs, t, o, x, env, r, n0, k, gs):
   match q:
     case Vp.FP.word_not{}:
       s.one(Nt.Prim.u32_not{}, n, run, fs, t, o, x, env, r, n0, h, k, gs, sb,
-        l => v => at => (Word.not(32n, Sd.Word.resize(n, 32n, v)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(32n, n, Word.not(32n, Sd.Word.resize(n, 32n, v))), Word.not(n, v), Z.not.of(32n, n, v, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.nil{}}}, D.K.word(n, Word.not(n, v)), at, {==}, Pr.k.word_not()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v))))))
+        l => v => at => (Word.not(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(Nms.n32(), n, Word.not(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v))), Word.not(n, v), Z.not.of(Nms.n32(), n, v, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.nil{}}}, D.K.word(n, Word.not(n, v)), at, {==}, Pr.k.word_not()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v))))))
     case Vp.FP.word_and{}:
       s.two(Nt.Prim.u32_and{}, n, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n)], run, fs, t, o, x, env, r, n0, h, k, gs, sb, {==},
-        l => v => w => at => (Word.and(32n, Sd.Word.resize(n, 32n, v), Sd.Word.resize(n, 32n, w)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(32n, n, Word.and(32n, Sd.Word.resize(n, 32n, v), Sd.Word.resize(n, 32n, w))), Word.and(n, v, w), Z.and.of(32n, n, v, w, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}, Nt.Number.word{n, w}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.con{D.K.word(n, w), Cd.Val.nil{}}}}, D.K.word(n, Word.and(n, v, w)), at, {==}, Pr.k.word_and()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v, w))))))
+        l => v => w => at => (Word.and(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v), Sd.Word.resize(n, Nms.n32(), w)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(Nms.n32(), n, Word.and(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v), Sd.Word.resize(n, Nms.n32(), w))), Word.and(n, v, w), Z.and.of(Nms.n32(), n, v, w, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}, Nt.Number.word{n, w}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.con{D.K.word(n, w), Cd.Val.nil{}}}}, D.K.word(n, Word.and(n, v, w)), at, {==}, Pr.k.word_and()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v, w))))))
     case Vp.FP.word_or{}:
       s.two(Nt.Prim.u32_or{}, n, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n)], run, fs, t, o, x, env, r, n0, h, k, gs, sb, {==},
-        l => v => w => at => (Word.or(32n, Sd.Word.resize(n, 32n, v), Sd.Word.resize(n, 32n, w)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(32n, n, Word.or(32n, Sd.Word.resize(n, 32n, v), Sd.Word.resize(n, 32n, w))), Word.or(n, v, w), Z.or.of(32n, n, v, w, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}, Nt.Number.word{n, w}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.con{D.K.word(n, w), Cd.Val.nil{}}}}, D.K.word(n, Word.or(n, v, w)), at, {==}, Pr.k.word_or()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v, w))))))
+        l => v => w => at => (Word.or(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v), Sd.Word.resize(n, Nms.n32(), w)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(Nms.n32(), n, Word.or(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v), Sd.Word.resize(n, Nms.n32(), w))), Word.or(n, v, w), Z.or.of(Nms.n32(), n, v, w, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}, Nt.Number.word{n, w}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.con{D.K.word(n, w), Cd.Val.nil{}}}}, D.K.word(n, Word.or(n, v, w)), at, {==}, Pr.k.word_or()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v, w))))))
     case Vp.FP.word_xor{}:
       s.two(Nt.Prim.u32_xor{}, n, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n)], run, fs, t, o, x, env, r, n0, h, k, gs, sb, {==},
-        l => v => w => at => (Word.xor(32n, Sd.Word.resize(n, 32n, v), Sd.Word.resize(n, 32n, w)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(32n, n, Word.xor(32n, Sd.Word.resize(n, 32n, v), Sd.Word.resize(n, 32n, w))), Word.xor(n, v, w), Z.xor.of(32n, n, v, w, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}, Nt.Number.word{n, w}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.con{D.K.word(n, w), Cd.Val.nil{}}}}, D.K.word(n, Word.xor(n, v, w)), at, {==}, Pr.k.word_xor()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v, w))))))
+        l => v => w => at => (Word.xor(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v), Sd.Word.resize(n, Nms.n32(), w)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(Nms.n32(), n, Word.xor(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v), Sd.Word.resize(n, Nms.n32(), w))), Word.xor(n, v, w), Z.xor.of(Nms.n32(), n, v, w, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}, Nt.Number.word{n, w}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.con{D.K.word(n, w), Cd.Val.nil{}}}}, D.K.word(n, Word.xor(n, v, w)), at, {==}, Pr.k.word_xor()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v, w))))))
     case Vp.FP.word_shl{}:
       s.one(Nt.Prim.u32_shl{}, n, run, fs, t, o, x, env, r, n0, h, k, gs, sb,
-        l => v => at => (Word.shl(32n, Sd.Word.resize(n, 32n, v)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(32n, n, Word.shl(32n, Sd.Word.resize(n, 32n, v))), Word.shl(n, v), Z.shl.of(32n, n, v, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.nil{}}}, D.K.word(n, Word.shl(n, v)), at, {==}, Pr.k.word_shl()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v))))))
+        l => v => at => (Word.shl(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(Nms.n32(), n, Word.shl(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v))), Word.shl(n, v), Z.shl.of(Nms.n32(), n, v, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.nil{}}}, D.K.word(n, Word.shl(n, v)), at, {==}, Pr.k.word_shl()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v))))))
     case Vp.FP.word_shr{}:
       s.one(Nt.Prim.u32_shr{}, n, run, fs, t, o, x, env, r, n0, h, k, gs, sb,
-        l => v => at => (Word.shr(32n, Sd.Word.resize(n, 32n, v)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(32n, n, Word.shr(32n, Sd.Word.resize(n, 32n, v))), Word.shr(n, v), Z.shr(32n, n, v, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.nil{}}}, D.K.word(n, Word.shr(n, v)), at, {==}, Pr.k.word_shr()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v))))))
+        l => v => at => (Word.shr(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(Nms.n32(), n, Word.shr(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v))), Word.shr(n, v), Z.shr(Nms.n32(), n, v, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.nil{}}}, D.K.word(n, Word.shr(n, v)), at, {==}, Pr.k.word_shr()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v))))))
     case Vp.FP.word_inc{}:
       s.one(Nt.Prim.u32_inc{}, n, run, fs, t, o, x, env, r, n0, h, k, gs, sb,
-        l => v => at => (Word.inc(32n, Sd.Word.resize(n, 32n, v)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(32n, n, Word.inc(32n, Sd.Word.resize(n, 32n, v))), Word.inc(n, v), Z.inc.of(32n, n, v, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.nil{}}}, D.K.word(n, Word.inc(n, v)), at, {==}, Pr.k.word_inc()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v))))))
+        l => v => at => (Word.inc(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(Nms.n32(), n, Word.inc(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v))), Word.inc(n, v), Z.inc.of(Nms.n32(), n, v, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.nil{}}}, D.K.word(n, Word.inc(n, v)), at, {==}, Pr.k.word_inc()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v))))))
     case Vp.FP.word_adc{}:
       adc.table(b, n, m, u, run, fs, t, o, x, env, r, n0, h, k, gs, sb, hp)
     case Vp.FP.word_add{}:
       s.two(Nt.Prim.u32_add{}, n, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n)], run, fs, t, o, x, env, r, n0, h, k, gs, sb, {==},
-        l => v => w => at => (Word.add(32n, Sd.Word.resize(n, 32n, v), Sd.Word.resize(n, 32n, w)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(32n, n, Word.add(32n, Sd.Word.resize(n, 32n, v), Sd.Word.resize(n, 32n, w))), Word.add(n, v, w), Z.add.of(32n, n, v, w, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}, Nt.Number.word{n, w}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.con{D.K.word(n, w), Cd.Val.nil{}}}}, D.K.word(n, Word.add(n, v, w)), at, {==}, Pr.k.word_add()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v, w))))))
+        l => v => w => at => (Word.add(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v), Sd.Word.resize(n, Nms.n32(), w)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(Nms.n32(), n, Word.add(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v), Sd.Word.resize(n, Nms.n32(), w))), Word.add(n, v, w), Z.add.of(Nms.n32(), n, v, w, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}, Nt.Number.word{n, w}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.con{D.K.word(n, w), Cd.Val.nil{}}}}, D.K.word(n, Word.add(n, v, w)), at, {==}, Pr.k.word_add()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v, w))))))
     case Vp.FP.word_sub{}:
       s.two(Nt.Prim.u32_sub{}, n, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n)], run, fs, t, o, x, env, r, n0, h, k, gs, sb, {==},
-        l => v => w => at => (Word.sub(32n, Sd.Word.resize(n, 32n, v), Sd.Word.resize(n, 32n, w)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(32n, n, Word.sub(32n, Sd.Word.resize(n, 32n, v), Sd.Word.resize(n, 32n, w))), Word.sub(n, v, w), Z.sub.of(32n, n, v, w, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}, Nt.Number.word{n, w}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.con{D.K.word(n, w), Cd.Val.nil{}}}}, D.K.word(n, Word.sub(n, v, w)), at, {==}, Pr.k.word_sub()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v, w))))))
+        l => v => w => at => (Word.sub(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v), Sd.Word.resize(n, Nms.n32(), w)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(Nms.n32(), n, Word.sub(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v), Sd.Word.resize(n, Nms.n32(), w))), Word.sub(n, v, w), Z.sub.of(Nms.n32(), n, v, w, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}, Nt.Number.word{n, w}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.con{D.K.word(n, w), Cd.Val.nil{}}}}, D.K.word(n, Word.sub(n, v, w)), at, {==}, Pr.k.word_sub()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v, w))))))
     case Vp.FP.word_mul_go{}:
       s.two(Nt.Prim.u32_mul{}, n, [Fc.Par.nat(n), Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n), Fc.Par.fix{Fl.Val.word{n, Word.zero(n)}}], run, fs, t, o, x, env, r, n0, h, k, gs, sb, {==},
-        l => v => w => at => (Word.mul(32n, Sd.Word.resize(n, 32n, v), Sd.Word.resize(n, 32n, w)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(32n, n, Word.mul(32n, Sd.Word.resize(n, 32n, v), Sd.Word.resize(n, 32n, w))), Word.mul(n, v, w), Z.mul.of(32n, n, v, w, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n), Fc.Par.fix{Fl.Val.word{n, Word.zero(n)}}], vals([Nt.Number.word{n, v}, Nt.Number.word{n, w}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.con{D.K.word(n, w), Cd.Val.con{D.K.word(n, Word.zero(n)), Cd.Val.nil{}}}}}}, D.K.word(n, Word.mul(n, v, w)), at, {==}, Pr.k.word_mul_go(D.Env.book(R.Cx.env(x)), k, gs, hp, n, n, v, w, Word.zero(n)))))))
+        l => v => w => at => (Word.mul(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v), Sd.Word.resize(n, Nms.n32(), w)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(Nms.n32(), n, Word.mul(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v), Sd.Word.resize(n, Nms.n32(), w))), Word.mul(n, v, w), Z.mul.of(Nms.n32(), n, v, w, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n), Fc.Par.fix{Fl.Val.word{n, Word.zero(n)}}], vals([Nt.Number.word{n, v}, Nt.Number.word{n, w}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.con{D.K.word(n, w), Cd.Val.con{D.K.word(n, Word.zero(n)), Cd.Val.nil{}}}}}}, D.K.word(n, Word.mul(n, v, w)), at, {==}, Pr.k.word_mul_go(D.Env.book(R.Cx.env(x)), k, gs, hp, n, n, v, w, Word.zero(n)))))))
     case Vp.FP.word_mul{}:
       s.two(Nt.Prim.u32_mul{}, n, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n)], run, fs, t, o, x, env, r, n0, h, k, gs, sb, {==},
-        l => v => w => at => (Word.mul(32n, Sd.Word.resize(n, 32n, v), Sd.Word.resize(n, 32n, w)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(32n, n, Word.mul(32n, Sd.Word.resize(n, 32n, v), Sd.Word.resize(n, 32n, w))), Word.mul(n, v, w), Z.mul.of(32n, n, v, w, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}, Nt.Number.word{n, w}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.con{D.K.word(n, w), Cd.Val.nil{}}}}, D.K.word(n, Word.mul(n, v, w)), at, {==}, Pr.k.word_mul()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v, w))))))
+        l => v => w => at => (Word.mul(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v), Sd.Word.resize(n, Nms.n32(), w)), ({==}, (%Equal.sym(Word(n), Sd.Word.resize(Nms.n32(), n, Word.mul(Nms.n32(), Sd.Word.resize(n, Nms.n32(), v), Sd.Word.resize(n, Nms.n32(), w))), Word.mul(n, v, w), Z.mul.of(Nms.n32(), n, v, w, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n)], vals([Nt.Number.word{n, v}, Nt.Number.word{n, w}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.word(n, v), Cd.Val.con{D.K.word(n, w), Cd.Val.nil{}}}}, D.K.word(n, Word.mul(n, v, w)), at, {==}, Pr.k.word_mul()(D.Env.book(R.Cx.env(x)), k, gs, hp, n, v, w))))))
     case Vp.FP.word_low{}:
-      when.ok(Nat.is_le(Nat.add(n, m), 32n), Fc.Shape{[Fc.Par.nat(n), Fc.Par.nat(m), Fc.Par.word(Nat.add(n, m))], Fc.Form.size{Nat.add(n, m), n}}, run, fs, t, o, x, env, r, n0, k, gs,
+      when.ok(Nat.is_le(Nat.add(n, m), Nms.n32()), Fc.Shape{[Fc.Par.nat(n), Fc.Par.nat(m), Fc.Par.word(Nat.add(n, m))], Fc.Form.size{Nat.add(n, m), n}}, run, fs, t, o, x, env, r, n0, k, gs,
         l => ss => zs => kz => ns => at => use.word1(Nat.add(n, m), [Fc.Par.nat(n), Fc.Par.nat(m), Fc.Par.word(Nat.add(n, m))], Fc.Form.size{Nat.add(n, m), n}, ss, zs, run, fs, t, o, x, env, r, n0, k, gs, kz, ns, at,
-          v => ns0 => at0 => size.right(ss, Nat.add(n, m), n, Z.le.sum(n, m, 32n, l), v, run, fs, t, o, x, env, r, n0, h, ns0, gs, sb, (%Equal.sym(Word(n), Sd.Word.resize(32n, n, Sd.Word.resize(Nat.add(n, m), 32n, v)), Sd.Word.low(n, m, v), Z.low.of(32n, n, m, v, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.nat(m), Fc.Par.word(Nat.add(n, m))], vals([Nt.Number.word{Nat.add(n, m), v}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.nat(m), Cd.Val.con{D.K.word(Nat.add(n, m), v), Cd.Val.nil{}}}}, D.K.word(n, Sd.Word.low(n, m, v)), at0, {==}, Pr.k.word_low(D.Env.book(R.Cx.env(x)), k, gs, hp, n, m, v))))))
+          v => ns0 => at0 => size.right(ss, Nat.add(n, m), n, Z.le.sum(n, m, Nms.n32(), l), v, run, fs, t, o, x, env, r, n0, h, ns0, gs, sb, (%Equal.sym(Word(n), Sd.Word.resize(Nms.n32(), n, Sd.Word.resize(Nat.add(n, m), Nms.n32(), v)), Sd.Word.low(n, m, v), Z.low.of(Nms.n32(), n, m, v, l)) : He.Gave(x, n0, D.K.word(n, _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.nat(m), Fc.Par.word(Nat.add(n, m))], vals([Nt.Number.word{Nat.add(n, m), v}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.nat(m), Cd.Val.con{D.K.word(Nat.add(n, m), v), Cd.Val.nil{}}}}, D.K.word(n, Sd.Word.low(n, m, v)), at0, {==}, Pr.k.word_low(D.Env.book(R.Cx.env(x)), k, gs, hp, n, m, v))))))
     case Vp.FP.word_pad{}:
-      when.ok(Nat.is_le(Nat.add(n, m), 32n), Fc.Shape{[Fc.Par.nat(n), Fc.Par.nat(m), Fc.Par.word(n)], Fc.Form.size{n, Nat.add(n, m)}}, run, fs, t, o, x, env, r, n0, k, gs,
+      when.ok(Nat.is_le(Nat.add(n, m), Nms.n32()), Fc.Shape{[Fc.Par.nat(n), Fc.Par.nat(m), Fc.Par.word(n)], Fc.Form.size{n, Nat.add(n, m)}}, run, fs, t, o, x, env, r, n0, k, gs,
         l => ss => zs => kz => ns => at => use.word1(n, [Fc.Par.nat(n), Fc.Par.nat(m), Fc.Par.word(n)], Fc.Form.size{n, Nat.add(n, m)}, ss, zs, run, fs, t, o, x, env, r, n0, k, gs, kz, ns, at,
-          v => ns0 => at0 => size.right(ss, n, Nat.add(n, m), l, v, run, fs, t, o, x, env, r, n0, h, ns0, gs, sb, (%Equal.sym(Word(Nat.add(n, m)), Sd.Word.resize(32n, Nat.add(n, m), Sd.Word.resize(n, 32n, v)), Sd.Word.pad(n, m, v), Z.pad.of(32n, n, m, v, l)) : He.Gave(x, n0, D.K.word(Nat.add(n, m), _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.nat(m), Fc.Par.word(n)], vals([Nt.Number.word{n, v}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.nat(m), Cd.Val.con{D.K.word(n, v), Cd.Val.nil{}}}}, D.K.word(Nat.add(n, m), Sd.Word.pad(n, m, v)), at0, {==}, Pr.k.word_pad(D.Env.book(R.Cx.env(x)), k, gs, hp, n, m, v))))))
+          v => ns0 => at0 => size.right(ss, n, Nat.add(n, m), l, v, run, fs, t, o, x, env, r, n0, h, ns0, gs, sb, (%Equal.sym(Word(Nat.add(n, m)), Sd.Word.resize(Nms.n32(), Nat.add(n, m), Sd.Word.resize(n, Nms.n32(), v)), Sd.Word.pad(n, m, v), Z.pad.of(Nms.n32(), n, m, v, l)) : He.Gave(x, n0, D.K.word(Nat.add(n, m), _), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(n), Fc.Par.nat(m), Fc.Par.word(n)], vals([Nt.Number.word{n, v}]), Cd.Val.con{D.K.nat(n), Cd.Val.con{D.K.nat(m), Cd.Val.con{D.K.word(n, v), Cd.Val.nil{}}}}, D.K.word(Nat.add(n, m), Sd.Word.pad(n, m, v)), at0, {==}, Pr.k.word_pad(D.Env.book(R.Cx.env(x)), k, gs, hp, n, m, v))))))
     case Vp.FP.u32_divmod_go{}:
-      when.ok(Bool.not(U32.is_zero(u)), Fc.Shape{[Fc.Par.nat(32n), Fc.Par.word(32n), Fc.Par.fix{Fl.Val.u32{u}}], Fc.Form.split{u}}, run, fs, t, o, x, env, r, n0, k, gs,
-        l => ss => zs => kz => ns => at => use.word1(32n, [Fc.Par.nat(32n), Fc.Par.word(32n), Fc.Par.fix{Fl.Val.u32{u}}], Fc.Form.split{u}, ss, zs, run, fs, t, o, x, env, r, n0, k, gs, kz, ns, at,
-          v => ns0 => at0 => split.right(ss, u, v, run, fs, t, o, x, env, r, n0, h, ns0, gs, sb, (%Equal.sym(Word(32n), Sd.Word.resize(32n, 32n, v), v, Z.same(32n, v)) : He.Gave(x, n0, Split(_, u), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(32n), Fc.Par.word(32n), Fc.Par.fix{Fl.Val.u32{u}}], vals([Nt.Number.word{32n, v}]), Cd.Val.con{D.K.nat(32n), Cd.Val.con{D.K.word(32n, v), Cd.Val.con{D.K.u32(u), Cd.Val.nil{}}}}, Split(v, u), at0, {==}, Pr.k.u32_divmod_go(D.Env.book(R.Cx.env(x)), k, gs, hp, v, u, Sk.not.t(U32.is_zero(u), l)))))))
+      when.ok(Bool.not(U32.is_zero(u)), Fc.Shape{[Fc.Par.nat(Nms.n32()), Fc.Par.word(Nms.n32()), Fc.Par.fix{Fl.Val.u32{u}}], Fc.Form.split{u}}, run, fs, t, o, x, env, r, n0, k, gs,
+        l => ss => zs => kz => ns => at => use.word1(Nms.n32(), [Fc.Par.nat(Nms.n32()), Fc.Par.word(Nms.n32()), Fc.Par.fix{Fl.Val.u32{u}}], Fc.Form.split{u}, ss, zs, run, fs, t, o, x, env, r, n0, k, gs, kz, ns, at,
+          v => ns0 => at0 => split.right(ss, u, v, run, fs, t, o, x, env, r, n0, h, ns0, gs, sb, (%Equal.sym(Word(Nms.n32()), Sd.Word.resize(Nms.n32(), Nms.n32(), v), v, Z.same(Nms.n32(), v)) : He.Gave(x, n0, Split(_, u), gs); gave.of(x, n0, k, gs, [Fc.Par.nat(Nms.n32()), Fc.Par.word(Nms.n32()), Fc.Par.fix{Fl.Val.u32{u}}], vals([Nt.Number.word{Nms.n32(), v}]), Cd.Val.con{D.K.nat(Nms.n32()), Cd.Val.con{D.K.word(Nms.n32(), v), Cd.Val.con{D.K.u32(u), Cd.Val.nil{}}}}, Split(v, u), at0, {==}, Pr.k.u32_divmod_go(D.Env.book(R.Cx.env(x)), k, gs, hp, v, u, Sk.not.t(U32.is_zero(u), l)))))))
     case Vp.FP.nat_divmod_go{}:
       ss => zs => kz => ns => at => Ar.one(zs, Nt.Num.nat{}, kz, ys => @ns0: Nums(t, ss, x, r, ys) -> @at0: At([Fc.Par.num{Nt.Num.nat{}}, Fc.Par.nat(m), Fc.Par.nat(0n), Fc.Par.nat(0n)], vals(ys), x, n0, k, gs) -> A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.by{1n+m}, t, ss)), x, env),
         y1 => g1 => Vn.nat.use(y1, g1, z => @ns0: Nums(t, ss, x, r, [z]) -> @at0: At([Fc.Par.num{Nt.Num.nat{}}, Fc.Par.nat(m), Fc.Par.nat(0n), Fc.Par.nat(0n)], vals([z]), x, n0, k, gs) -> A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.by{1n+m}, t, ss)), x, env),

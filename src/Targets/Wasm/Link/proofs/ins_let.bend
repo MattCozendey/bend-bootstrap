@@ -30,6 +30,7 @@ import ./moves.bend as Mo
 import ./live.bend as Li
 import ./ends.bend as En
 import ../../../../Shared/proofs/double.bend as Dou
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # The next local
 # --------------
@@ -40,7 +41,7 @@ def bind.at(+r: Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z
   +i = Sa.Len(ws)
   +zs = {Em.Put.set(U32.from_nat(Sa.Len(ws)), ys) : Pc.Is()}
   +ls2 = {List.set(&2, Sx.Wasm.Value, ls, Sa.Len(ws), Ps.Value(hi, lo)) : Pc.Values()}
-  +fi = {N.fits.le(32n, i, U32.to_nat(t), K.lt.weak(i, U32.to_nat(t), lt), Dou.fits.u32(t)) : {N.fits(32n, i) == True{} : Bool}}
+  +fi = {N.fits.le(Nms.n32(), i, U32.to_nat(t), K.lt.weak(i, U32.to_nat(t), lt), Dou.fits.u32(t)) : {N.fits(Nms.n32(), i) == True{} : Bool}}
   En.go(r, k, fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, zs, Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), En.Depth(bs), q0, Mo.Cost(zs, n, z), o, n, callers, cs, pre, 
     En.go(r, k, fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, zs, Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ys, Nil{}, base, ls2, t, h, l, Ms.St(o, gl, pages, mem, oks)), En.Depth(bs), Mo.Cost(zs, n, z), Mo.Cost(ys, n, z), o, n, callers, cs, 
       Mo.set(fx, S.Env{bs, 1n, callers, cs}, n, z, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks), i, hi, lo, ys, Nil{}, fi, Sr.ne.flip(i, U32.to_nat(t), lt)), 

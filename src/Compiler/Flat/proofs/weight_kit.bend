@@ -6,6 +6,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/lin.bend as Li
 import ./asks.bend as A
 import ./bytes.bend as By
+import ../../../Shared/proofs/nums.bend as Nu
 
 # a sum with the larger of a and b
 def with.max(q: Nat, +a: Nat, +b: Nat, m: Nat, h: {Nat.is_le(Nat.add(q, a), m) == True{} : Bool}, g: {Nat.is_le(Nat.add(q, b), m) == True{} : Bool}) -> {Nat.is_le(Nat.add(q, Nat.max(a, b)), m) == True{} : Bool}:
@@ -50,26 +51,26 @@ def least.left(+a: Nat, +b: Nat, +m: Nat, h: {Nat.is_le(Nat.add(a, b), m) == Tru
 # By.Fun.cost with b for its 5000 bytes. In sums b is a variable: the Lean kernel counts a number of
 # 5000 down one by one where it compares two sums
 def Cost(+b: Nat, +nw: Nat, x: Nat, m: Nat, y: Nat) -> Nat:
-  Nat.max(Nat.add(42n, Nat.add(Nat.mul(2n, nw), x)),
-    Nat.max(Nat.sub(Nat.add(47n, Nat.add(Nat.mul(2n, nw), m)), 123n), Nat.sub(Nat.add(61n, Nat.add(Nat.mul(2n, nw), y)), b)))
+  Nat.max(Nat.add(Nu.n42(), Nat.add(Nat.mul(2n, nw), x)),
+    Nat.max(Nat.sub(Nat.add(Nu.n47(), Nat.add(Nat.mul(2n, nw), m)), Nu.n123()), Nat.sub(Nat.add(Nu.n61(), Nat.add(Nat.mul(2n, nw), y)), b)))
 
 # a function of nw words in a sum: each of its three forms fits
-def with.any(+b: Nat, +q: Nat, +nw: Nat, +x: Nat, +y: Nat, +z: Nat, +m: Nat, +h: {Nat.is_le(Nat.add(q, Nat.add(42n, Nat.add(Nat.mul(2n, nw), x))), m) == True{} : Bool}, g: {Nat.is_le(Nat.add(q, Nat.add(47n, Nat.add(Nat.mul(2n, nw), y))), Nat.add(123n, m)) == True{} : Bool}, i: {Nat.is_le(Nat.add(q, Nat.add(61n, Nat.add(Nat.mul(2n, nw), z))), Nat.add(b, m)) == True{} : Bool}) -> {Nat.is_le(Nat.add(q, Cost(b, nw, x, y, z)), m) == True{} : Bool}:
-  +a = Nat.add(42n, Nat.add(Nat.mul(2n, nw), x))
-  +c = Nat.add(47n, Nat.add(Nat.mul(2n, nw), y))
-  +d = Nat.add(61n, Nat.add(Nat.mul(2n, nw), z))
+def with.any(+b: Nat, +q: Nat, +nw: Nat, +x: Nat, +y: Nat, +z: Nat, +m: Nat, +h: {Nat.is_le(Nat.add(q, Nat.add(Nu.n42(), Nat.add(Nat.mul(2n, nw), x))), m) == True{} : Bool}, g: {Nat.is_le(Nat.add(q, Nat.add(Nu.n47(), Nat.add(Nat.mul(2n, nw), y))), Nat.add(Nu.n123(), m)) == True{} : Bool}, i: {Nat.is_le(Nat.add(q, Nat.add(Nu.n61(), Nat.add(Nat.mul(2n, nw), z))), Nat.add(b, m)) == True{} : Bool}) -> {Nat.is_le(Nat.add(q, Cost(b, nw, x, y, z)), m) == True{} : Bool}:
+  +a = Nat.add(Nu.n42(), Nat.add(Nat.mul(2n, nw), x))
+  +c = Nat.add(Nu.n47(), Nat.add(Nat.mul(2n, nw), y))
+  +d = Nat.add(Nu.n61(), Nat.add(Nat.mul(2n, nw), z))
   +h0 = least.left(q, a, m, h)
-  with.max(q, a, Nat.max(Nat.sub(c, 123n), Nat.sub(d, b)), m, h, with.max(q, Nat.sub(c, 123n), Nat.sub(d, b), m, with.sub(q, c, 123n, m, h0, g), with.sub(q, d, b, m, h0, i)))
+  with.max(q, a, Nat.max(Nat.sub(c, Nu.n123()), Nat.sub(d, b)), m, h, with.max(q, Nat.sub(c, Nu.n123()), Nat.sub(d, b), m, with.sub(q, c, Nu.n123(), m, h0, g), with.sub(q, d, b, m, h0, i)))
 
-def with.fun(+q: Nat, +nw: Nat, +x: Nat, +y: Nat, +z: Nat, +m: Nat, +h: {Nat.is_le(Nat.add(q, Nat.add(42n, Nat.add(Nat.mul(2n, nw), x))), m) == True{} : Bool}, g: {Nat.is_le(Nat.add(q, Nat.add(47n, Nat.add(Nat.mul(2n, nw), y))), Nat.add(123n, m)) == True{} : Bool}, i: {Nat.is_le(Nat.add(q, Nat.add(61n, Nat.add(Nat.mul(2n, nw), z))), Nat.add(5000n, m)) == True{} : Bool}) -> {Nat.is_le(Nat.add(q, By.Fun.cost(nw, x, y, z)), m) == True{} : Bool}:
-  with.any(5000n, q, nw, x, y, z, m, h, g, i)
+def with.fun(+q: Nat, +nw: Nat, +x: Nat, +y: Nat, +z: Nat, +m: Nat, +h: {Nat.is_le(Nat.add(q, Nat.add(Nu.n42(), Nat.add(Nat.mul(2n, nw), x))), m) == True{} : Bool}, g: {Nat.is_le(Nat.add(q, Nat.add(Nu.n47(), Nat.add(Nat.mul(2n, nw), y))), Nat.add(Nu.n123(), m)) == True{} : Bool}, i: {Nat.is_le(Nat.add(q, Nat.add(Nu.n61(), Nat.add(Nat.mul(2n, nw), z))), Nat.add(Nu.n5000(), m)) == True{} : Bool}) -> {Nat.is_le(Nat.add(q, By.Fun.cost(nw, x, y, z)), m) == True{} : Bool}:
+  with.any(Nu.n5000(), q, nw, x, y, z, m, h, g, i)
 
 def up(+a: Nat, +b: Nat, +c: Nat, +m: Nat, h: {Nat.is_le(c, Nat.add(a, m)) == True{} : Bool}, e: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(c, Nat.add(b, m)) == True{} : Bool}:
   Li.lin([a, b, c, m], [Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==}, (h, (e, {==})))
 
 # the same with 400 bytes for the largest form, which is enough nearly each time
-def with.near(+q: Nat, +nw: Nat, +x: Nat, +y: Nat, +z: Nat, +m: Nat, +h: {Nat.is_le(Nat.add(q, Nat.add(42n, Nat.add(Nat.mul(2n, nw), x))), m) == True{} : Bool}, g: {Nat.is_le(Nat.add(q, Nat.add(47n, Nat.add(Nat.mul(2n, nw), y))), Nat.add(123n, m)) == True{} : Bool}, i: {Nat.is_le(Nat.add(q, Nat.add(61n, Nat.add(Nat.mul(2n, nw), z))), Nat.add(400n, m)) == True{} : Bool}) -> {Nat.is_le(Nat.add(q, By.Fun.cost(nw, x, y, z)), m) == True{} : Bool}:
-  with.any(5000n, q, nw, x, y, z, m, h, g, up(400n, 5000n, Nat.add(q, Nat.add(61n, Nat.add(Nat.mul(2n, nw), z))), m, i, {==}))
+def with.near(+q: Nat, +nw: Nat, +x: Nat, +y: Nat, +z: Nat, +m: Nat, +h: {Nat.is_le(Nat.add(q, Nat.add(Nu.n42(), Nat.add(Nat.mul(2n, nw), x))), m) == True{} : Bool}, g: {Nat.is_le(Nat.add(q, Nat.add(Nu.n47(), Nat.add(Nat.mul(2n, nw), y))), Nat.add(Nu.n123(), m)) == True{} : Bool}, i: {Nat.is_le(Nat.add(q, Nat.add(Nu.n61(), Nat.add(Nat.mul(2n, nw), z))), Nat.add(Nu.n400(), m)) == True{} : Bool}) -> {Nat.is_le(Nat.add(q, By.Fun.cost(nw, x, y, z)), m) == True{} : Bool}:
+  with.any(Nu.n5000(), q, nw, x, y, z, m, h, g, up(Nu.n400(), Nu.n5000(), Nat.add(q, Nat.add(Nu.n61(), Nat.add(Nat.mul(2n, nw), z))), m, i, {==}))
 
 def max.l(+a: Nat, +b: Nat) -> {Nat.is_le(a, Nat.max(a, b)) == True{} : Bool}:
   A.max.l(a, b)

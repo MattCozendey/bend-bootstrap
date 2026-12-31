@@ -28,6 +28,7 @@ import ./sim_heap.bend as Sh
 import ./run_open.bend as Op
 import ./run_input.bend as Ri
 import ../../Runtime/program.bend as Rup
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The first state
 # ---------------
@@ -46,7 +47,7 @@ def pages.some(p: Nat, +old: Nat, some: Gc.Le(1n, old), le: Gc.Le(old, Nat.mul(p
 # at the start there is no flat array
 def start.flats(+y: Rt.Layout, fine: Gc.Layout.fine(y), +max: Nat, few: Gc.Le(Rt.Layout.pages(y), max)) -> Ah.Flats(Nil{}, max):
   (+low, (_, (_, (+le, _)))) = fine
-  +one = {pages.some(Rt.Layout.pages(y), Rt.Layout.old(y), K.le.trans(1n, 32n, Rt.Layout.old(y), {==}, K.le.trans(32n, Rt.Layout.start(y), Rt.Layout.old(y), low, K.le.add(Rt.Layout.start(y), Rt.Layout.nursery(y)))), le) : Gc.Le(1n, Rt.Layout.pages(y))}
+  +one = {pages.some(Rt.Layout.pages(y), Rt.Layout.old(y), K.le.trans(1n, Nu.n32(), Rt.Layout.old(y), {==}, K.le.trans(Nu.n32(), Rt.Layout.start(y), Rt.Layout.old(y), low, K.le.add(Rt.Layout.start(y), Rt.Layout.nursery(y)))), le) : Gc.Le(1n, Rt.Layout.pages(y))}
   (Nil{}, (Unit{}, ((Inl{({==}, {==})}, (Inl{({==}, {==})}, ((0n, ({==}, {==})), ((Inl{{==}}, (Unit{}, {==})), (0n, ({==}, {==})))))), (Inl{({==}, {==})}, (K.le.of_zero(Nt.Page.words()), ({==}, K.le.trans(1n, Rt.Layout.pages(y), max, one, few)))))))
 
 def start.at(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +oks: List<&2, Bool>, +flats: Ah.Flats(Nil{}, max), +g: Hp.Eng, e: {Gc.Start.state(y, max, oks) == Hp.State.of(Nil{}, Gc.Start.regs(y), g) : Nt.State}, live: Hp.Live(y, q, max, Gc.Start.regs(y), g, Nil{}, Nil{})) -> Start(Ss.Fix{y, q, max, st, ps}, Gc.Start.state(y, max, oks)):

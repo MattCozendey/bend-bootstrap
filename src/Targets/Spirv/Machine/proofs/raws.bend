@@ -13,6 +13,7 @@ import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/tree.bend as Tt
 import ../impl.bend as Ma
 import ./ks.bend as Ks
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Decoding the words of a shader to raw instructions and header
 # =============================================================
@@ -70,7 +71,7 @@ def cases.count.add(cs: Sh.Code, +n: U32) -> {U32.add(n, Sh.Cases.count(cs)) == 
 # -----------------------
 
 def Hdr(+op: U32, +n: Nat) -> U32:
-  U32.or(U32.shln(U32.inc(U32.from_nat(n)), 16n), op)
+  U32.or(U32.shln(U32.inc(U32.from_nat(n)), Nu.n16()), op)
 
 def GoodHdrB(+op: U32, +n: Nat) -> Bool:
   +hdr = Hdr(op, n)
@@ -474,7 +475,7 @@ def SwOk(c: Sh.Code) -> Bool:
     case Sh.Code.if{_, a, b, d}:
       Bool.and(SwOk(a), Bool.and(SwOk(b), SwOk(d)))
     case Sh.Code.switch{_, +cs, d}:
-      Bool.and(Nat.is_eq(K.len(U32, Sh.Cases.words(cs, 0, 0)), 142n), Bool.and(SwOk(cs), SwOk(d)))
+      Bool.and(Nat.is_eq(K.len(U32, Sh.Cases.words(cs, 0, 0)), Nu.n142()), Bool.and(SwOk(cs), SwOk(d)))
     case Sh.Code.case{a, cs}:
       Bool.and(SwOk(a), SwOk(cs))
 
@@ -625,8 +626,8 @@ def code.parses(c: Sh.Code, +ids: Sh.Ids, +m: U32, +i: U32, +o: Sh.Out, +n: U32,
               ho8 = out.ins_list([(249, [l]), (248, [l])], o7, nd, r => out6(Code.raws(b, ids, nb, m, i, r)), {==}, ho7)
               code.parses(d, ids, m, i, o8, nd, r => out6(Code.raws(b, ids, nb, m, i, Con{De.Raw{Sx.Opc.Branch{}, [l]}, Con{De.Raw{Sx.Opc.Label{}, [l]}, r}})), swd, ho8)))
     case Sh.Code.switch{+e, +cs, +d} +sws:
-      +elen = K.eq.nat(K.len(U32, Sh.Cases.words(cs, 0, 0)), 142n, K.and.l(Nat.is_eq(K.len(U32, Sh.Cases.words(cs, 0, 0)), 142n), Bool.and(SwOk(cs), SwOk(d)), sws))
-      +swcd = K.and.r(Nat.is_eq(K.len(U32, Sh.Cases.words(cs, 0, 0)), 142n), Bool.and(SwOk(cs), SwOk(d)), sws)
+      +elen = K.eq.nat(K.len(U32, Sh.Cases.words(cs, 0, 0)), Nu.n142(), K.and.l(Nat.is_eq(K.len(U32, Sh.Cases.words(cs, 0, 0)), Nu.n142()), Bool.and(SwOk(cs), SwOk(d)), sws))
+      +swcd = K.and.r(Nat.is_eq(K.len(U32, Sh.Cases.words(cs, 0, 0)), Nu.n142()), Bool.and(SwOk(cs), SwOk(d)), sws)
       +swcs = K.and.l(SwOk(cs), SwOk(d), swcd)
       +swd = K.and.r(SwOk(cs), SwOk(d), swcd)
       +l = Tt.Exp.next(e, n)
@@ -636,8 +637,8 @@ def code.parses(c: Sh.Code, +ids: Sh.Ids, +m: U32, +i: U32, +o: Sh.Out, +n: U32,
       -out_e : List<&2, De.Raw> -> List<&2, De.Raw> = r => out(Exp.raws(e, ids, n, r))
       -out_fin : List<&2, De.Raw> -> List<&2, De.Raw> = r => out(Code.raws(Sh.Code.switch{e, cs, d}, ids, n, m, i, r))
       +hb_sw : {GoodHdrB(251, 2n+K.len(U32, Sh.Cases.words(cs, 0, l))) == True{} : Bool} =
-        (%Equal.sym(Nat, K.len(U32, Sh.Cases.words(cs, 0, l)), 142n,
-          Equal.trans(Nat, K.len(U32, Sh.Cases.words(cs, 0, l)), K.len(U32, Sh.Cases.words(cs, 0, 0)), 142n, cases.words.len(cs, 0, l, 0, 0), elen)) :
+        (%Equal.sym(Nat, K.len(U32, Sh.Cases.words(cs, 0, l)), Nu.n142(),
+          Equal.trans(Nat, K.len(U32, Sh.Cases.words(cs, 0, l)), K.len(U32, Sh.Cases.words(cs, 0, 0)), Nu.n142(), cases.words.len(cs, 0, l, 0, 0), elen)) :
           {GoodHdrB(251, 2n+_) == True{} : Bool}; {==})
       val.out(Sh.Exp.put(e, ids, o), +x => o2 => Sh.Val.out(Sh.Out.new(o2), +l0 => o3 =>
         Sh.Code.out(d, ids, m, i, Sh.Label.put(Sh.Code.out(cs, ids, l0, l0, Sh.Out.ins(Sh.Out.ins(Sh.Out.skip(o3, Sh.Cases.count(cs)), 247, [l0, 0]), 251, Con{x, Con{l0, Sh.Cases.words(cs, 0, l0)}})), l0))),
@@ -874,17 +875,17 @@ def nat.ne.sym(b: Bool, +x: Nat, +y: Nat, e: {Nat.is_eq(x, y) == b : Bool}, h: {
         Equal.sym(Bool, Nat.is_eq(y, x), True{}, (%Equal.sym(Nat, x, y, K.eq.nat(x, y, e)) : {Nat.is_eq(y, _) == True{} : Bool}; K.eq.refl(y))), h))
 
 def free.set(-V: Data, +t: Tr.Tree<V>, +m: Nat, +x: V, len: Nat, +n: Nat,
-  +hlt: {Nat.is_lt(m, n) == True{} : Bool}, +hm: {N.fits(32n, m) == True{} : Bool},
-  +hf: {N.fits(32n, Nat.add(n, len)) == True{} : Bool}, fs: FreeSeq(V, t, n, len)) ->
+  +hlt: {Nat.is_lt(m, n) == True{} : Bool}, +hm: {N.fits(Nu.n32(), m) == True{} : Bool},
+  +hf: {N.fits(Nu.n32(), Nat.add(n, len)) == True{} : Bool}, fs: FreeSeq(V, t, n, len)) ->
   FreeSeq(V, Tr.Tree.set(V, t, U.U(m), x), n, len):
   match len fs:
     case 0n _:
       Unit{}
     case 1n++p Tuple{h0, frest}:
-      +fn = N.fits.le(32n, n, Nat.add(n, 1n+p), K.le.add(n, 1n+p), hf)
+      +fn = N.fits.le(Nu.n32(), n, Nat.add(n, 1n+p), K.le.add(n, 1n+p), hf)
       +ne = Equal.trans(Bool, U32.is_eq(U.U(n), U.U(m)), Nat.is_eq(n, m), False{},
         U321.u32.eq.nat(n, m, fn, hm), nat.ne.sym(Nat.is_eq(n, m), n, m, {==}, K.lt.ne(m, n, hlt)))
-      +hf2 : {N.fits(32n, Nat.add(1n+n, p)) == True{} : Bool} = (%K.add.succ(n, p) : {N.fits(32n, _) == True{} : Bool}; hf)
+      +hf2 : {N.fits(Nu.n32(), Nat.add(1n+n, p)) == True{} : Bool} = (%K.add.succ(n, p) : {N.fits(Nu.n32(), _) == True{} : Bool}; hf)
       (Equal.trans(Maybe<&2, V>, Tr.Tree.get(V, Tr.Tree.set(V, t, U.U(m), x), U.U(n)), Tr.Tree.get(V, t, U.U(n)), None{},
         T.other(V, U.U(n), U.U(m), x, t, ne), h0),
        free.set(V, t, m, x, p, 1n+n, K.lt.succ(m, n, hlt), hm, hf2, frest))
@@ -925,7 +926,7 @@ def env.with_consts.type(e: De.Env, +cs: Tr.Tree<Sx.Const>, +t: U32) -> {De.Env.
     case De.Env{_, _, _, _, _, _, _}:
       {==}
 
-def const.step(e: De.Env, +cs: Tr.Tree<Sx.Const>, +w: Word(32n), +n: Nat, ec: {De.Env.consts(e) == cs : Tr.Tree<Sx.Const>},
+def const.step(e: De.Env, +cs: Tr.Tree<Sx.Const>, +w: Word(Nu.n32()), +n: Nat, ec: {De.Env.consts(e) == cs : Tr.Tree<Sx.Const>},
   et: {De.Env.type(e, 3) == Some{Tt.Ty.word()} : Maybe<&2, Sx.Ty>}, hfree: {Tr.Tree.get(Sx.Const, cs, U.U(n)) == None{} : Maybe<&2, Sx.Const>}) ->
   {De.Env.step(Sx.Opc.Constant{}, [3, U.U(n), U32{w}], e) == Some{Env.with_consts(e, Tr.Tree.set(Sx.Const, cs, U.U(n), Sx.Const{Tt.Ty.word(), Sx.Val.w32{w}}))} : Maybe<&2, De.Env>}:
   match e ec et:
@@ -940,7 +941,7 @@ def const.step(e: De.Env, +cs: Tr.Tree<Sx.Const>, +w: Word(32n), +n: Nat, ec: {D
       {==}
 
 def head.go.consts(ks: List<&2, U32>, +n: Nat, +e: De.Env, +cs: Tr.Tree<Sx.Const>, +ids: List<&2, U32>, +rest: List<&2, De.Raw>,
-  +hf: {N.fits(32n, Nat.add(n, K.len(U32, ks))) == True{} : Bool},
+  +hf: {N.fits(Nu.n32(), Nat.add(n, K.len(U32, ks))) == True{} : Bool},
   +ec: {De.Env.consts(e) == cs : Tr.Tree<Sx.Const>},
   +et: {De.Env.type(e, 3) == Some{Tt.Ty.word()} : Maybe<&2, Sx.Ty>},
   fs: FreeSeq(Sx.Const, cs, n, K.len(U32, ks))) ->
@@ -949,11 +950,11 @@ def head.go.consts(ks: List<&2, U32>, +n: Nat, +e: De.Env, +cs: Tr.Tree<Sx.Const
     case Nil{} _:
       Equal.cong(De.Env, Maybe<&2, De.Head>, x => De.Head.go(rest, Some{x}, ids), e, Env.with_consts(e, cs), env.with_consts.self(e, cs, ec))
     case Con{U32{+w}, +more} Tuple{hfree, frest}:
-      +fn = N.fits.le(32n, n, Nat.add(n, 1n+K.len(U32, more)), K.le.add(n, 1n+K.len(U32, more)), hf)
+      +fn = N.fits.le(Nu.n32(), n, Nat.add(n, 1n+K.len(U32, more)), K.le.add(n, 1n+K.len(U32, more)), hf)
       +cs2 = Tr.Tree.set(Sx.Const, cs, U.U(n), Sx.Const{Tt.Ty.word(), Sx.Val.w32{w}})
       +e2 = Env.with_consts(e, cs2)
       +et2 = Equal.trans(Maybe<&2, Sx.Ty>, De.Env.type(e2, 3), De.Env.type(e, 3), Some{Tt.Ty.word()}, env.with_consts.type(e, cs2, 3), et)
-      +hf2 : {N.fits(32n, Nat.add(1n+n, K.len(U32, more))) == True{} : Bool} = (%K.add.succ(n, K.len(U32, more)) : {N.fits(32n, _) == True{} : Bool}; hf)
+      +hf2 : {N.fits(Nu.n32(), Nat.add(1n+n, K.len(U32, more))) == True{} : Bool} = (%K.add.succ(n, K.len(U32, more)) : {N.fits(Nu.n32(), _) == True{} : Bool}; hf)
       Equal.trans(Maybe<&2, De.Head>,
         De.Head.go(Consts.raws(more, U.U(1n+n), rest), De.Env.step(Sx.Opc.Constant{}, [3, U.U(n), U32{w}], e), ids),
         De.Head.go(Consts.raws(more, U.U(1n+n), rest), Some{e2}, ids),
@@ -988,11 +989,11 @@ def head.go.prefix.plain(+rest: List<&2, De.Raw>) ->
 def head.go.consts18(+rest: List<&2, De.Raw>) ->
   {De.Head.go(Consts.raws(Ks.KS(), 18, rest), Some{head.env0()}, Nil{}) ==
    De.Head.go(rest, Some{Env.with_consts(head.env0(), Tt.Consts.of(Ks.KS(), 18, Tr.Tree.none{}))}, Nil{}) : Maybe<&2, De.Head>}:
-  +e18 : {U.U(18n) == 18 : U32} = {==}
+  +e18 : {U.U(Nu.n18()) == 18 : U32} = {==}
   %e18 :
     {De.Head.go(Consts.raws(Ks.KS(), _, rest), Some{head.env0()}, Nil{}) ==
      De.Head.go(rest, Some{Env.with_consts(head.env0(), Tt.Consts.of(Ks.KS(), _, Tr.Tree.none{}))}, Nil{}) : Maybe<&2, De.Head>}
-  head.go.consts(Ks.KS(), 18n, head.env0(), Tr.Tree.none{}, Nil{}, rest, {==}, {==}, {==}, free.none(Sx.Const, K.len(U32, Ks.KS()), 18n))
+  head.go.consts(Ks.KS(), Nu.n18(), head.env0(), Tr.Tree.none{}, Nil{}, rest, {==}, {==}, {==}, free.none(Sx.Const, K.len(U32, Ks.KS()), Nu.n18()))
 
 def head.go.plain(+rest: List<&2, De.Raw>) ->
   {De.Head.go(Head.raws(Consts.raws(Ks.KS(), 18, Globals.raws(rest))), Some{De.Env.new()}, Nil{}) == De.Head.go(rest, Some{Env0()}, Nil{}) : Maybe<&2, De.Head>}:
@@ -1077,9 +1078,9 @@ def sw.ok.seq(c: Sh.Code, +k: Sh.Code, +hc: {SwOk(c) == True{} : Bool}, +hk: {Sw
       K.and.i(SwOk(a), Bool.and(SwOk(b), SwOk(Ks.Seq(d, k))), K.and.l(SwOk(a), Bool.and(SwOk(b), SwOk(d)), hi),
         K.and.i(SwOk(b), SwOk(Ks.Seq(d, k)), K.and.l(SwOk(b), SwOk(d), hbd), sw.ok.seq(d, k, K.and.r(SwOk(b), SwOk(d), hbd), hk)))
     case Sh.Code.switch{_, +cs, +d} +hs:
-      +hcd = K.and.r(Nat.is_eq(K.len(U32, Sh.Cases.words(cs, 0, 0)), 142n), Bool.and(SwOk(cs), SwOk(d)), hs)
-      K.and.i(Nat.is_eq(K.len(U32, Sh.Cases.words(cs, 0, 0)), 142n), Bool.and(SwOk(cs), SwOk(Ks.Seq(d, k))),
-        K.and.l(Nat.is_eq(K.len(U32, Sh.Cases.words(cs, 0, 0)), 142n), Bool.and(SwOk(cs), SwOk(d)), hs),
+      +hcd = K.and.r(Nat.is_eq(K.len(U32, Sh.Cases.words(cs, 0, 0)), Nu.n142()), Bool.and(SwOk(cs), SwOk(d)), hs)
+      K.and.i(Nat.is_eq(K.len(U32, Sh.Cases.words(cs, 0, 0)), Nu.n142()), Bool.and(SwOk(cs), SwOk(Ks.Seq(d, k))),
+        K.and.l(Nat.is_eq(K.len(U32, Sh.Cases.words(cs, 0, 0)), Nu.n142()), Bool.and(SwOk(cs), SwOk(d)), hs),
         K.and.i(SwOk(cs), SwOk(Ks.Seq(d, k)), K.and.l(SwOk(cs), SwOk(d), hcd), sw.ok.seq(d, k, K.and.r(SwOk(cs), SwOk(d), hcd), hk)))
     case Sh.Code.case{+a, +cs} +hc0:
       K.and.i(SwOk(a), SwOk(Ks.Seq(cs, k)), K.and.l(SwOk(a), SwOk(cs), hc0), sw.ok.seq(cs, k, K.and.r(SwOk(a), SwOk(cs), hc0), hk))
@@ -1101,7 +1102,7 @@ def cases.len.ops(xs: List<&2, Ma.Op>, +i: U32, +m: U32) -> {K.len(U32, Sh.Cases
     case Con{_, +rest}:
       Equal.cong(Nat, Nat, z => 2n+z, K.len(U32, Sh.Cases.words(Ma.Ops.cases(rest), U32.inc(i), m)), mul2(K.len(Ma.Op, rest)), cases.len.ops(rest, U32.inc(i), m))
 
-def ops.all.len() -> {K.len(Ma.Op, Ma.Ops.all()) == 71n : Nat}:
+def ops.all.len() -> {K.len(Ma.Op, Ma.Ops.all()) == Nu.n71() : Nat}:
   {==}
 
 def sw.ok.all() -> {SwOk(Ma.Ops.cases(Ma.Ops.all())) == True{} : Bool}:
@@ -1112,13 +1113,13 @@ def sw.ok.all() -> {SwOk(Ma.Ops.cases(Ma.Ops.all())) == True{} : Bool}:
       sw.ok.cases.app(Ks.Ops3(), Ks.Ops4(), {==}, {==})))
 
 def sw.ok.b() -> {SwOk(Ma.Turn()) == True{} : Bool}:
-  +e1 = Equal.trans(Nat, K.len(U32, Sh.Cases.words(Ma.Ops.cases(Ma.Ops.all()), 0, 0)), mul2(K.len(Ma.Op, Ma.Ops.all())), 142n,
-    cases.len.ops(Ma.Ops.all(), 0, 0), Equal.cong(Nat, Nat, z => mul2(z), K.len(Ma.Op, Ma.Ops.all()), 71n, ops.all.len()))
-  +hlen : {Nat.is_eq(K.len(U32, Sh.Cases.words(Ma.Ops.cases(Ma.Ops.all()), 0, 0)), 142n) == True{} : Bool} =
-    (%Equal.sym(Nat, K.len(U32, Sh.Cases.words(Ma.Ops.cases(Ma.Ops.all()), 0, 0)), 142n, e1) : {Nat.is_eq(_, 142n) == True{} : Bool}; {==})
+  +e1 = Equal.trans(Nat, K.len(U32, Sh.Cases.words(Ma.Ops.cases(Ma.Ops.all()), 0, 0)), mul2(K.len(Ma.Op, Ma.Ops.all())), Nu.n142(),
+    cases.len.ops(Ma.Ops.all(), 0, 0), Equal.cong(Nat, Nat, z => mul2(z), K.len(Ma.Op, Ma.Ops.all()), Nu.n71(), ops.all.len()))
+  +hlen : {Nat.is_eq(K.len(U32, Sh.Cases.words(Ma.Ops.cases(Ma.Ops.all()), 0, 0)), Nu.n142()) == True{} : Bool} =
+    (%Equal.sym(Nat, K.len(U32, Sh.Cases.words(Ma.Ops.cases(Ma.Ops.all()), 0, 0)), Nu.n142(), e1) : {Nat.is_eq(_, Nu.n142()) == True{} : Bool}; {==})
   %Equal.sym(Sh.Code, Ma.Turn(), Ks.Seq(Ks.Turn.head(), Ks.Turn.sw()), Ks.turn.split()) : {SwOk(_) == True{} : Bool}
   sw.ok.seq(Ks.Turn.head(), Ks.Turn.sw(), {==},
-    K.and.i(Nat.is_eq(K.len(U32, Sh.Cases.words(Ma.Ops.cases(Ma.Ops.all()), 0, 0)), 142n), Bool.and(SwOk(Ma.Ops.cases(Ma.Ops.all())), SwOk(Ma.Tested(Ks.Turn.tail()))),
+    K.and.i(Nat.is_eq(K.len(U32, Sh.Cases.words(Ma.Ops.cases(Ma.Ops.all()), 0, 0)), Nu.n142()), Bool.and(SwOk(Ma.Ops.cases(Ma.Ops.all())), SwOk(Ma.Tested(Ks.Turn.tail()))),
       hlen, K.and.i(SwOk(Ma.Ops.cases(Ma.Ops.all())), SwOk(Ma.Tested(Ks.Turn.tail())), sw.ok.all(), {==})))
 
 def head.out.ok() -> Out.ok(HeadOut(), 120, r => Head.raws(Consts.raws(Ks.KS(), 18, Globals.raws(r)))):

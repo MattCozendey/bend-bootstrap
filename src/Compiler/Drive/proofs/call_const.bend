@@ -38,6 +38,7 @@ import ./call_on.bend as O
 import ./call_defs.bend as Df
 import ../../../Book/proofs/view_term.bend as Vb
 import ../../Flow/proofs/view.bend as Vf
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The value of a constant
 # -----------------------
@@ -69,7 +70,7 @@ def lab.row(b: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +x: Fl.Val, 
 
 # the value of a term is no list
 def of.term(t: Bk.Term) -> {Ks.Val.is_term(Sp.Val.of(t)) == True{} : Bool}:
-  Vb.term.at.f(19n, Bool, t, z => Ks.Val.is_term(Sp.Val.of(z)), _ => True{}, _ => r => {r == True{} : Bool}, _ => {==}, {==}, Unit{})
+  Vb.term.at.f(Nu.n19(), Bool, t, z => Ks.Val.is_term(Sp.Val.of(z)), _ => True{}, _ => r => {r == True{} : Bool}, _ => {==}, {==}, Unit{})
 
 def con.row.of(+ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term, +x: Fl.Val, +y: Fl.Val, +da: Den(ds, x, Sp.Val.of(a)), +rb: Row(ds, y, b)) -> Row(ds, Fl.Val.con{x, y}, Bk.Term.Tup{Bk.Quan.Q1{}, a, b}):
   (_, +ea) = da

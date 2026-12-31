@@ -15,6 +15,7 @@ import ./place.bend as Pc
 import ./sim_div.bend as Sv
 import ./good.bend as Go
 import ./ops_nat.bend as Bt
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Nats
 # ----
@@ -23,7 +24,7 @@ def nat_div(+x: Nt.Wd, +y: Nt.Wd) -> Oc.Proof(Nt.Op.prim{Nt.Prim.nat_div{}}, x, 
   Oc.first.nat(Nt.Prim.nat_div{}, x, y, _ => _ => {==}, _ => _ => _ => {==}, +a =>
     Oc.right(7n, Nt.Op.prim{Nt.Prim.nat_div{}}, Nt.Wd.nat{a}, y, {==}, +c =>
       Oc.run(Nt.Op.prim{Nt.Prim.nat_div{}}, Nt.Wd.nat{a}, Nt.Wd.nat{c}, True{}, Nt.Wd.nat{Nat.div(a, c)}, {==},
-        +n => +ox => Bt.nat.some(Nat.div(a, c), Lm.fits.back(Nat.div(a, c), Dv.div.fits(32n, a, c, Cm.nat.fits(a, n, ox)))),
+        +n => +ox => Bt.nat.some(Nat.div(a, c), Lm.fits.back(Nat.div(a, c), Dv.div.fits(Nu.n32(), a, c, Cm.nat.fits(a, n, ox)))),
         +p => +ps => +st => +h => +l => +r => _ => +ox => +oy => _ => +fv =>
           ((fv, Unit{}), Sv.div.of(p, ps, Em.Kind.nat(), 2064, a, c, Cm.nat.fits(a, Pc.Pl.n(p), ox), Cm.nat.fits(c, Pc.Pl.n(p), oy), st, h, l, r)))))
 
@@ -31,7 +32,7 @@ def nat_mod(+x: Nt.Wd, +y: Nt.Wd) -> Oc.Proof(Nt.Op.prim{Nt.Prim.nat_mod{}}, x, 
   Oc.first.nat(Nt.Prim.nat_mod{}, x, y, _ => _ => {==}, _ => _ => _ => {==}, +a =>
     Oc.right(7n, Nt.Op.prim{Nt.Prim.nat_mod{}}, Nt.Wd.nat{a}, y, {==}, +c =>
       Oc.run(Nt.Op.prim{Nt.Prim.nat_mod{}}, Nt.Wd.nat{a}, Nt.Wd.nat{c}, True{}, Nt.Wd.nat{Nat.mod(a, c)}, {==},
-        +n => +ox => Bt.nat.some(Nat.mod(a, c), Lm.fits.back(Nat.mod(a, c), Dv.mod.fits(32n, a, c, Cm.nat.fits(a, n, ox)))),
+        +n => +ox => Bt.nat.some(Nat.mod(a, c), Lm.fits.back(Nat.mod(a, c), Dv.mod.fits(Nu.n32(), a, c, Cm.nat.fits(a, n, ox)))),
         +p => +ps => +st => +h => +l => +r => _ => +ox => +oy => _ => +fv =>
           ((fv, Unit{}), Sv.rem.of(p, ps, Em.Kind.nat(), 2064, a, c, Cm.nat.fits(a, Pc.Pl.n(p), ox), Cm.nat.fits(c, Pc.Pl.n(p), oy), st, h, l, r)))))
 

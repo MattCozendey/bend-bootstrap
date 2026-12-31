@@ -14,6 +14,7 @@ import ./run_nodes.bend as N
 import ./run_mat.bend as Ma
 import ./run_apps.bend as A
 import ./run_terms.bend as T
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Mat
 # ---
@@ -63,7 +64,7 @@ def unit.k(-sh: List<&2, Bool>, -ch: Cd.Code, -kd: List<&2, Cd.Def>, -hs: List<&
   (gh, f(kh))
 
 def mat.two(few: Bool, +me: Maybe<&2, List<&2, Word(8n)>>, +n: Nat, -k: List<&2, Word(8n)>, +t: Bool, +rest: List<&2, Nv.Pend>, +sh: List<&2, Bool>, +ch: Cd.Code, +sm: List<&2, Bool>, +cm: Cd.Code, +kd: List<&2, Cd.Def>, -h: Bk.Term, -m: Bk.Term,
-  ew: {Nat.is_lt(n, 16n) == few : Bool}, ef: {Nv.Mat.fields(h) == Some{n} : Maybe<&2, Nat>}, +pl: Ou.Plain(rest), wh: T.PendOk(h, Nv.Mat.hit(Nv.Mat.mode.case(few, n), Con{Nv.Pend.two{t}, rest})) -> Part(sh, ch, kd, Nv.Mat.hit(Nv.Mat.mode.case(few, n), Con{Nv.Pend.two{t}, rest}), me),
+  ew: {Nat.is_lt(n, Nu.n16()) == few : Bool}, ef: {Nv.Mat.fields(h) == Some{n} : Maybe<&2, Nat>}, +pl: Ou.Plain(rest), wh: T.PendOk(h, Nv.Mat.hit(Nv.Mat.mode.case(few, n), Con{Nv.Pend.two{t}, rest})) -> Part(sh, ch, kd, Nv.Mat.hit(Nv.Mat.mode.case(few, n), Con{Nv.Pend.two{t}, rest}), me),
   wm: T.PendOk(m, Nv.Mat.miss(Nv.Mat.mode.case(few, n), Con{Nv.Pend.two{t}, rest})) -> Part(sm, cm, kd, Nv.Mat.miss(Nv.Mat.mode.case(few, n), Con{Nv.Pend.two{t}, rest}), me)) ->
   Part(Nv.Mat.needs(Nv.Mat.mode.case(few, n), sh, sm), Nv.Mat.code(me, Nv.Mat.mode.case(few, n), k, Con{Nv.Pend.two{t}, rest}, sh, ch, sm, cm), kd, Con{Nv.Pend.two{t}, rest}, me):
   match few:
@@ -89,7 +90,7 @@ def mat.at(ps: List<&2, Nv.Pend>, nf: Maybe<&2, Nat>, +me: Maybe<&2, List<&2, Wo
       both.k(sh, ch, sm, cm, kd, rest, Con{Nv.Pend.arg{t}, rest}, Con{Nv.Pend.arg{t}, rest}, me, Nv.Mat.code(me, Nv.Mode.one{}, k, Con{Nv.Pend.arg{t}, rest}, sh, ch, sm, cm), wh(T.plain.ok(h, rest, pl)), wm(pl),
         kh => km => Ma.mat.one(me, k, t, rest, sh, ch, sm, cm, kd, kh, km))
     case Con{Nv.Pend.two{+t}, +rest} Some{+n}:
-      mat.two(Nat.is_lt(n, 16n), me, n, k, t, rest, sh, ch, sm, cm, kd, h, m, {==}, ef, pl, wh, wm)
+      mat.two(Nat.is_lt(n, Nu.n16()), me, n, k, t, rest, sh, ch, sm, cm, kd, h, m, {==}, ef, pl, wh, wm)
     case Con{Nv.Pend.two{+t}, +rest} None{}:
       both.k(sh, ch, sm, cm, kd, Con{Nv.Pend.arg{t}, rest}, Con{Nv.Pend.arg{t}, Con{Nv.Pend.arg{t}, rest}}, Con{Nv.Pend.two{t}, rest}, me, Nv.Mat.code(me, Nv.Mode.two{}, k, Con{Nv.Pend.two{t}, rest}, sh, ch, sm, cm), wh(pl), wm(pl),
         kh => km => Ma.mat.two(me, k, t, rest, sh, ch, sm, cm, kd, kh, km))

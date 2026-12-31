@@ -27,6 +27,7 @@ import ./sim_op2.bend as Tw
 import ./good.bend as Go
 import ./ops_view.bend as Vw
 import ../../../shared/proofs/fit.bend as Fit
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Helpers
 # -------
@@ -56,15 +57,15 @@ def arr.move(+a: Nat, +b: Nat, +i: Nat, +j: Nat, u: Bool, +n: Nu.Nums) -> {Re.Hi
 
 def cell.lo.u(u: Bool, t: Nt.Cell, +d: Bool, +a: Nat, +n: Nu.Nums) -> {Re.Lw(n, Nt.Wd.ptr{t, d, a, u}) == Op.Al(a) : U32}:
   match u:
-    case False{}: Nv.cell.at.f(99n, U32, t, c => Re.Lw(n, Nt.Wd.ptr{c, d, a, False{}}), _ => Op.Al(a), _ => v => {v == Op.Al(a) : U32}, _ => {==}, {==}, Unit{})
-    case True{}: Nv.cell.at.f(99n, U32, t, c => Re.Lw(n, Nt.Wd.ptr{c, d, a, True{}}), _ => Op.Al(a), _ => v => {v == Op.Al(a) : U32}, _ => {==}, {==}, Unit{})
+    case False{}: Nv.cell.at.f(Nms.n99(), U32, t, c => Re.Lw(n, Nt.Wd.ptr{c, d, a, False{}}), _ => Op.Al(a), _ => v => {v == Op.Al(a) : U32}, _ => {==}, {==}, Unit{})
+    case True{}: Nv.cell.at.f(Nms.n99(), U32, t, c => Re.Lw(n, Nt.Wd.ptr{c, d, a, True{}}), _ => Op.Al(a), _ => v => {v == Op.Al(a) : U32}, _ => {==}, {==}, Unit{})
 
 def cell.lo(t: Nt.Cell, +d: Bool, +a: Nat, u: Bool, +n: Nu.Nums) -> {Re.Lw(n, Nt.Wd.ptr{t, d, a, u}) == Op.Al(a) : U32}:
   cell.lo.u(u, t, d, a, n)
 
-def cell.small(t: Nt.Cell, +n: Nu.Nums, h: Re.Held(n, t)) -> {Nat.is_lt(Lk.Cell.count(t), 16n) == True{} : Bool}:
-  Nv.cell.at.f(0n, Bool, t, c => Nat.is_lt(Lk.Cell.count(c), 16n), _ => True{}, c => b => Re.Held(n, c) -> {b == True{} : Bool}, _ => _ => {==}, {==},
-    +k => +c0 => h0 => K.p2.snd({Nat.is_lt(0n, c0) == True{} : Bool}, {Nat.is_lt(c0, 16n) == True{} : Bool}, K.p2.snd(Nu.Used(n, k), K.P2({Nat.is_lt(0n, c0) == True{} : Bool}, {Nat.is_lt(c0, 16n) == True{} : Bool}), h0)))(h)
+def cell.small(t: Nt.Cell, +n: Nu.Nums, h: Re.Held(n, t)) -> {Nat.is_lt(Lk.Cell.count(t), Nms.n16()) == True{} : Bool}:
+  Nv.cell.at.f(0n, Bool, t, c => Nat.is_lt(Lk.Cell.count(c), Nms.n16()), _ => True{}, c => b => Re.Held(n, c) -> {b == True{} : Bool}, _ => _ => {==}, {==},
+    +k => +c0 => h0 => K.p2.snd({Nat.is_lt(0n, c0) == True{} : Bool}, {Nat.is_lt(c0, Nms.n16()) == True{} : Bool}, K.p2.snd(Nu.Used(n, k), K.P2({Nat.is_lt(0n, c0) == True{} : Bool}, {Nat.is_lt(c0, Nms.n16()) == True{} : Bool}), h0)))(h)
 
 # the address of a pointer is not in its high half
 def cell.move(+t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +b: Nat, +n: Nu.Nums) -> {Re.Hi(n, Nt.Wd.ptr{t, d, a, u}) == Re.Hi(n, Nt.Wd.ptr{t, d, b, u}) : U32}:
@@ -178,7 +179,7 @@ def adr(x: Nt.Wd, +y: Nt.Wd, frame: Oc.Step(Nt.Op.adr{}, x, y)) ->
   Oc.Done(Nt.Op.adr{}, x, y, frame):
   match frame:
     case Oc.Frame{+p, +ps, +hx, +lx, _, _, +st, +h, +l, +w, +r, _, +rx, _, +e, +f}:
-      Nv.wd.at.f(99n, Type, x,
+      Nv.wd.at.f(Nms.n99(), Type, x,
         v => @+e0: {Nt.Op.calc(Nt.Op.adr{}, v, y) == Some{w} : Maybe<&2, Nt.Wd>} -> @+rx0: Re.Is(Pc.Pl.n(p), v, hx, lx) -> Go.Good(p, Em.Op.fin(Nt.Op.adr{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st),
         v => AdrK.d(AdrK.of(v), v, p, ps, hx, lx, st, h, l, w), _ => T => T, +v => adr.by(AdrK.of(v), v, p, ps, hx, lx, st, h, l, w, r, f), {==}, Unit{})(e, rx)
 
@@ -219,7 +220,7 @@ def move(x: Nt.Wd, +y: Nt.Wd, frame: Oc.Step(Nt.Op.move{}, x, y)) ->
   Oc.Done(Nt.Op.move{}, x, y, frame):
   match frame:
     case Oc.Frame{+p, +ps, +hx, +lx, +hy, +ly, +st, +h, +l, +w, +r, _, +rx, +ry, +e, +f}:
-      Vw.at2(0n, 17n, Nt.Wd, x, v => Nt.Op.calc(Nt.Op.move{}, v, y), w, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> Go.Good(p, Em.Op.fin(Nt.Op.move{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, 0}, st}}, h, l, ps, w, st), e, {==},
+      Vw.at2(0n, Nms.n17(), Nt.Wd, x, v => Nt.Op.calc(Nt.Op.move{}, v, y), w, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> Go.Good(p, Em.Op.fin(Nt.Op.move{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, 0}, st}}, h, l, ps, w, st), e, {==},
         +t => +d => +b => +u => +e0 => +rx0 => move.y.ptr(u, y, t, d, b, p, ps, hx, lx, hy, ly, st, h, l, w, r, rx0, ry, e0, f),
         +b => +i => +j => +u => +e0 => +rx0 => move.y.arr(u, y, i, j, b, p, ps, hx, lx, hy, ly, st, h, l, w, r, rx0, ry, e0, f))(rx)
 
@@ -241,9 +242,9 @@ def label.ctor(+k: Tb.Key(), +c: Nat, +d: Bool, +a: Nat, +u: Bool, +p: Pc.Pl, +p
   +w0 = {Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, u} : Nt.Wd}
   +f0 = Tg.Owned(u, Em.Wd.ptr.flags(d, c))
   label.of(w0, k, p, ps, hx, lx, st, h, l, w, r, m, rx, e, f,
-    +ox => K.p2.fst(Nu.Used(Pc.Pl.n(p), k), K.P2({Nat.is_lt(0n, c) == True{} : Bool}, {Nat.is_lt(c, 16n) == True{} : Bool}), K.p2.snd({Nt.Wd.fit(w0) == Some{w0} : Maybe<&2, Nt.Wd>}, Re.Sound(Pc.Pl.n(p), w0), ox)),
+    +ox => K.p2.fst(Nu.Used(Pc.Pl.n(p), k), K.P2({Nat.is_lt(0n, c) == True{} : Bool}, {Nat.is_lt(c, Nms.n16()) == True{} : Bool}), K.p2.snd({Nt.Wd.fit(w0) == Some{w0} : Maybe<&2, Nt.Wd>}, Re.Sound(Pc.Pl.n(p), w0), ox)),
     +ox => (%Equal.sym(U32, Re.Hi(Pc.Pl.n(p), w0), Em.Hi(Nu.Lab(Pc.Pl.n(p), k), f0), Lk.cell.hi(Nt.Cell.ctor{k, c}, d, a, u, Pc.Pl.n(p))) : {U32.shrn(_, 7n) == Nu.Lab(Pc.Pl.n(p), k) : U32};
-      Re.lab.kind(Pc.Pl.n(p), k, f0, m, Tg.owned.seven(u, d, c, K.p2.snd({Nat.is_lt(0n, c) == True{} : Bool}, {Nat.is_lt(c, 16n) == True{} : Bool}, K.p2.snd(Nu.Used(Pc.Pl.n(p), k), K.P2({Nat.is_lt(0n, c) == True{} : Bool}, {Nat.is_lt(c, 16n) == True{} : Bool}), K.p2.snd({Nt.Wd.fit(w0) == Some{w0} : Maybe<&2, Nt.Wd>}, Re.Sound(Pc.Pl.n(p), w0), ox)))))))
+      Re.lab.kind(Pc.Pl.n(p), k, f0, m, Tg.owned.seven(u, d, c, K.p2.snd({Nat.is_lt(0n, c) == True{} : Bool}, {Nat.is_lt(c, Nms.n16()) == True{} : Bool}, K.p2.snd(Nu.Used(Pc.Pl.n(p), k), K.P2({Nat.is_lt(0n, c) == True{} : Bool}, {Nat.is_lt(c, Nms.n16()) == True{} : Bool}), K.p2.snd({Nt.Wd.fit(w0) == Some{w0} : Maybe<&2, Nt.Wd>}, Re.Sound(Pc.Pl.n(p), w0), ox)))))))
 
 def label.cell(t: Nt.Cell, +y: Nt.Wd, +d: Bool, +a: Nat, +u: Bool, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.ptr{t, d, a, u}, hx, lx), +e: {Nt.Op.calc(Nt.Op.label{}, Nt.Wd.ptr{t, d, a, u}, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.label{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
   Nv.cell.at.f(0n, Maybe<&2, Nt.Wd>, t, c => Nt.Op.calc(Nt.Op.label{}, Nt.Wd.ptr{c, d, a, u}, y), _ => None{},
@@ -303,7 +304,7 @@ def build.num(c: Nat, +k: Tb.Key(), +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32,
         Tw.build.cell(p, ps, Fx.Cut(Nu.Lab(Pc.Pl.n(p), k)), q, ok, st, h, l, r))
 
 def build.y(y: Nt.Wd, +k: Tb.Key(), +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.lab{k}, hx, lx), +ry: Re.Is(Pc.Pl.n(p), y, hy, ly), +e: {Nt.Op.calc(Nt.Op.build{}, Nt.Wd.lab{k}, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.build{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{U32.shln(lx, 7n), 0}, st}}, h, l, ps, w, st):
-  Vw.at(16n, Nt.Wd, y, v => Nt.Op.calc(Nt.Op.build{}, Nt.Wd.lab{k}, v), w, v => @+ry: Re.Is(Pc.Pl.n(p), v, hy, ly) -> Go.Good(p, Em.Op.fin(Nt.Op.build{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{U32.shln(lx, 7n), 0}, st}}, h, l, ps, w, st), e, {==}, +c => +e0 => +ry0 => build.num(c, k, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry0, e0, f))(ry)
+  Vw.at(Nms.n16(), Nt.Wd, y, v => Nt.Op.calc(Nt.Op.build{}, Nt.Wd.lab{k}, v), w, v => @+ry: Re.Is(Pc.Pl.n(p), v, hy, ly) -> Go.Good(p, Em.Op.fin(Nt.Op.build{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{U32.shln(lx, 7n), 0}, st}}, h, l, ps, w, st), e, {==}, +c => +e0 => +ry0 => build.num(c, k, p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry0, e0, f))(ry)
 
 def build(x: Nt.Wd, +y: Nt.Wd, frame: Oc.Step(Nt.Op.build{}, x, y)) ->
   Oc.Done(Nt.Op.build{}, x, y, frame):
@@ -340,4 +341,4 @@ def u32_of_num(x: Nt.Wd, +y: Nt.Wd, frame: Oc.Step(Nt.Op.u32_of_num{}, x, y)) ->
   Oc.Done(Nt.Op.u32_of_num{}, x, y, frame):
   match frame:
     case Oc.Frame{+p, +ps, +hx, +lx, _, _, +st, +h, +l, +w, +r, _, +rx, _, +e, +f}:
-      Vw.at(16n, Nt.Wd, x, v => Nt.Op.calc(Nt.Op.u32_of_num{}, v, y), w, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> Go.Good(p, Em.Op.fin(Nt.Op.u32_of_num{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), e, {==}, +n => +e0 => +rx0 => u32_of_num.if(Nat.is_eq(U32.to_nat(U32.from_nat(n)), n), n, p, ps, hx, lx, st, h, l, w, r, rx0, e0, f))(rx)
+      Vw.at(Nms.n16(), Nt.Wd, x, v => Nt.Op.calc(Nt.Op.u32_of_num{}, v, y), w, v => @+rx: Re.Is(Pc.Pl.n(p), v, hx, lx) -> Go.Good(p, Em.Op.fin(Nt.Op.u32_of_num{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), e, {==}, +n => +e0 => +rx0 => u32_of_num.if(Nat.is_eq(U32.to_nat(U32.from_nat(n)), n), n, p, ps, hx, lx, st, h, l, w, r, rx0, e0, f))(rx)

@@ -29,6 +29,7 @@ import ./sim_rkit.bend as Rk
 import ./sim_take.bend as Tk
 import ./sim_rapply.bend as Ra
 import ./sim_dispatch.bend as Dp
+import ../../../Shared/proofs/nums.bend as Nu
 
 def rest.term(rest: Fl.Val, +o: Ss.T(Re.Val.is_good(rest, Re.Place.value{}))) -> Ss.T(Ra.Rest.term(rest)):
   Fv.val.at.f(12n, Bool, rest, Ra.Rest.term, _ => True{}, u => b => Ss.T(Re.Val.is_good(u, Re.Place.value{})) -> {b == True{} : Bool},
@@ -61,10 +62,10 @@ def give.rank(+v: Fl.Val, fs: List<&2, Fl.Frame>) -> Gc.Lt(Rd.Call.rank(Ss.Give.
     case Nil{}: {==}
     case Con{Fl.Frame{_, _}, _}: {==}
 
-def give.words(+t: Bool, +v: Fl.Val, fs: List<&2, Fl.Frame>) -> Gc.Le(Rd.Call.words(Ss.Give.call(v, fs)), Nat.add(17n, Rd.Call.words(Ss.Call.apply{t, v, Fl.Val.nil{}, fs}))):
+def give.words(+t: Bool, +v: Fl.Val, fs: List<&2, Fl.Frame>) -> Gc.Le(Rd.Call.words(Ss.Give.call(v, fs)), Nat.add(Nu.n17(), Rd.Call.words(Ss.Call.apply{t, v, Fl.Val.nil{}, fs}))):
   match fs:
-    case Nil{}: Sh.le.up(17n, Gc.Tree.words(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(Nil{}))))
-    case Con{Fl.Frame{+f, +vs}, +rest}: Sh.le.up(17n, Gc.Tree.words(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, vs}, rest}))))
+    case Nil{}: Sh.le.up(Nu.n17(), Gc.Tree.words(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(Nil{}))))
+    case Con{Fl.Frame{+f, +vs}, +rest}: Sh.le.up(Nu.n17(), Gc.Tree.words(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, vs}, rest}))))
 
 def none(+t: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +fs: List<&2, Fl.Frame>, +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 3n), +i: Sv.Ad, +wk: Nt.Wd, +h1: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, i)), +hk: Ss.Here.holds(h, Re.Frames.tree(fs), wk), +term: Ss.T(Fl.Val.is_term(v)), +o1: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +gf: Ss.T(Re.Frames.are_good(fs))) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, Ss.Call.apply{t, v, Fl.Val.nil{}, fs}, Nt.Ins.run(n, Dp.Apply.code(t), [Sv.Val.word(v, i), Nt.Wd.nil{}, wk], Ss.Here.state(h), Ss.Fix.fs(x))):
   +run: Dp.Run = Dp.Run{x, n, Ss.Call.apply{t, v, Fl.Val.nil{}, fs}, [Sv.Val.word(v, i), Nt.Wd.nil{}, wk], h}

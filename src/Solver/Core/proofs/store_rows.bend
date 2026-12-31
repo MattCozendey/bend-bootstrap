@@ -10,6 +10,7 @@ import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store_keep.bend as Kp
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The rows of the store
 # =====================
@@ -279,7 +280,7 @@ def write_here(
         op, link_ok(Mg.Ref.is_new(i), M, t, p, i, a, b, c, n1, {==}, e, hb), nx1, r2}
 
 def write_other(
-  -k: Bool, +M: Nat, -h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, +rows: Lf.Leaf<S.Row>, +d: Nat, f: P.Full(S.Row, d, rows), hf: Bo.True(N.fits(32n, P.Pow(d))),
+  -k: Bool, +M: Nat, -h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, +rows: Lf.Leaf<S.Row>, +d: Nat, f: P.Full(S.Row, d, rows), hf: Bo.True(N.fits(Nu.n32(), P.Pow(d))),
   +p: Nat, hp: Bo.True(Nat.is_lt(p, P.Pow(d))), -v: S.Row, -R2: Data,
   +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, +next: U32, ee: {h == Mg.Ent{i, m, a, b, c} : Mg.Ent}, ei: {i == St.Place(M, Mg.Ref.is_new(i), t) : U32},
   ea: {S.Ref.at(i) == U.U(St.PlaceN(M, Mg.Ref.is_new(i), t)) : U32}, nz: Bo.False(U32.is_zero(S.Ref.at(i))), at: {P.At(S.Row, rows, U.U(St.PlaceN(M, Mg.Ref.is_new(i), t))) == S.Row{m, a, b, c, next} : S.Row},
@@ -292,7 +293,7 @@ def write_other(
     op, bo, nx, r2}
 
 def write_if(
-  -k: Bool, +M: Nat, -h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, +rows: Lf.Leaf<S.Row>, +d: Nat, f: P.Full(S.Row, d, rows), hf: Bo.True(N.fits(32n, P.Pow(d))),
+  -k: Bool, +M: Nat, -h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, +rows: Lf.Leaf<S.Row>, +d: Nat, f: P.Full(S.Row, d, rows), hf: Bo.True(N.fits(Nu.n32(), P.Pow(d))),
   +p: Nat, hp: Bo.True(Nat.is_lt(p, P.Pow(d))), -v: S.Row, -R2: Data,
   +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, +next: U32, ee: {h == Mg.Ent{i, m, a, b, c} : Mg.Ent}, ei: {i == St.Place(M, Mg.Ref.is_new(i), t) : U32},
   ea: {S.Ref.at(i) == U.U(St.PlaceN(M, Mg.Ref.is_new(i), t)) : U32}, nz: Bo.False(U32.is_zero(S.Ref.at(i))), at: {P.At(S.Row, rows, U.U(St.PlaceN(M, Mg.Ref.is_new(i), t))) == S.Row{m, a, b, c, next} : S.Row},
@@ -308,7 +309,7 @@ def write_if(
       write_other(k, M, h, t, all, rows, d, f, hf, p, hp, v, R2, i, m, a, b, c, next, ee, ei, ea, nz, at, op, bo, nx, pl, ez, r2)
 
 def write_con(
-  -k: Bool, +M: Nat, +h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, +rows: Lf.Leaf<S.Row>, +d: Nat, f: P.Full(S.Row, d, rows), hf: Bo.True(N.fits(32n, P.Pow(d))),
+  -k: Bool, +M: Nat, +h: Mg.Ent, +t: Mg.Rows, -all: Mg.Rows, +rows: Lf.Leaf<S.Row>, +d: Nat, f: P.Full(S.Row, d, rows), hf: Bo.True(N.fits(Nu.n32(), P.Pow(d))),
   hb: Bo.True(Nat.is_lt(St.Nb(Con{h, t}), P.Pow(d))), hc: Bo.True(Nat.is_le(Nat.add(St.Nc(Con{h, t}), M), P.Pow(d))),
   +p: Nat, hp: Bo.True(Nat.is_lt(p, P.Pow(d))), -v: S.Row, -R2: Data,
   ok: St.Row.Ok<k, M, h, t, all, rows, St.Rows.Ok(k, M, t, all, rows)>, q: Write<k, M, all, rows, p, v, St.Nb(Con{h, t}), St.Nc(Con{h, t})>, r2: R2
@@ -320,7 +321,7 @@ def write_con(
         Nat.is_eq(p, St.PlaceN(M, Mg.Ref.is_new(i), t)), {==}, (%ee : Write<k, M, all, rows, p, v, St.Nb(Con{_, t}), St.Nc(Con{_, t})>; q), r2)
 
 def write_ok(
-  -k: Bool, +M: Nat, w: Mg.Rows, -all: Mg.Rows, +rows: Lf.Leaf<S.Row>, +d: Nat, +f: P.Full(S.Row, d, rows), +hf: Bo.True(N.fits(32n, P.Pow(d))),
+  -k: Bool, +M: Nat, w: Mg.Rows, -all: Mg.Rows, +rows: Lf.Leaf<S.Row>, +d: Nat, +f: P.Full(S.Row, d, rows), +hf: Bo.True(N.fits(Nu.n32(), P.Pow(d))),
   +hb: Bo.True(Nat.is_lt(St.Nb(w), P.Pow(d))), +hc: Bo.True(Nat.is_le(Nat.add(St.Nc(w), M), P.Pow(d))),
   +p: Nat, +hp: Bo.True(Nat.is_lt(p, P.Pow(d))), -v: S.Row,
   +ok: St.Rows.Ok(k, M, w, all, rows), +q: Write<k, M, all, rows, p, v, St.Nb(w), St.Nc(w)>

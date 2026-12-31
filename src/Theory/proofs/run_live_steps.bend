@@ -7,6 +7,7 @@ import ../../Shared/proofs/kit.bend as K
 import ../../Compiler/Prims/proofs/kit.bend as Np
 import ../live.bend as Lv
 import ./run_live_alive.bend as Al
+import ../../Shared/proofs/nums.bend as Nu
 
 # The steps of Eval as derivations
 # ================================
@@ -478,7 +479,7 @@ def step_rel.tup(l: Bool, m: Maybe<Bk.Term>, va: Bool, +ds: List<&2, Bk.Def>, -u
     case True{} None{} False{}: no_step(Step<ds, Bk.Term.Tup{q, a, b}, u>, u, h)
 
 def step_rel.cast(+e: Bk.Term, -ds: List<&2, Bk.Def>, -u: Bk.Term, +P: Bk.Term, +f: Bk.Term, h: {Ev.Eval.step.cast(e, f) == Some{u} : Maybe<Bk.Term>}) -> Step<ds, Bk.Term.Rwt{e, P, f}, u>:
-  Vt.term.at.f(17n, Maybe<Bk.Term>, e, x => Ev.Eval.step.cast(x, f), _ => None{}, x => r => @h0: {r == Some{u} : Maybe<Bk.Term>} -> Step<ds, Bk.Term.Rwt{x, P, f}, u>, x => h0 => no_step(Step<ds, Bk.Term.Rwt{x, P, f}, u>, u, h0), {==}, h0 => Step.cast{P, f, {==}, step_inj(f, u, h0)})(h)
+  Vt.term.at.f(Nu.n17(), Maybe<Bk.Term>, e, x => Ev.Eval.step.cast(x, f), _ => None{}, x => r => @h0: {r == Some{u} : Maybe<Bk.Term>} -> Step<ds, Bk.Term.Rwt{x, P, f}, u>, x => h0 => no_step(Step<ds, Bk.Term.Rwt{x, P, f}, u>, u, h0), {==}, h0 => Step.cast{P, f, {==}, step_inj(f, u, h0)})(h)
 
 def step_rel.rwt(m: Maybe<Bk.Term>, ve: Bool, -ds: List<&2, Bk.Def>, -u: Bk.Term, +e: Bk.Term, +P: Bk.Term, +f: Bk.Term, em: {Ev.Eval.step(ds, e) == m : Maybe<Bk.Term>}, h: {Ev.Eval.step.rwt(e, P, f, m, ve) == Some{u} : Maybe<Bk.Term>}, re: @y: Bk.Term -> @z: {Ev.Eval.step(ds, e) == Some{y} : Maybe<Bk.Term>} -> Step<ds, e, y>) -> Step<ds, Bk.Term.Rwt{e, P, f}, u>:
   match m ve:

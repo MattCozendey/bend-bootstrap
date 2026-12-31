@@ -43,6 +43,7 @@ import ./walk_row.bend as Rw
 import ./walk_test.bend as Wx
 import ./walk_wrong.bend as Wr
 import ./walk_fast.bend as Fa
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Tests
 # -----
@@ -57,16 +58,16 @@ def Rfl1() -> Maybe<&2, Nt.Wd>:
   Some{Nt.Wd.rfl{}}
 
 def New.test() -> Nt.Exp:
-  Sl.Exp.when(Nt.Test.num{Nt.Num.nat{}}, Nt.Exp.loc{1n}, Sl.Exp.any(), Sl.Exp.when(Sl.Test.less(), Nt.Exp.loc{1n}, Sl.Exp.nat(24n), Sl.Exp.kept(Nt.Exp.loc{2n}, Nt.Exp.imm{Nt.Wd.rfl{}})))
+  Sl.Exp.when(Nt.Test.num{Nt.Num.nat{}}, Nt.Exp.loc{1n}, Sl.Exp.any(), Sl.Exp.when(Sl.Test.less(), Nt.Exp.loc{1n}, Sl.Exp.nat(Nu.n24()), Sl.Exp.kept(Nt.Exp.loc{2n}, Nt.Exp.imm{Nt.Wd.rfl{}})))
 
 def New.word(+w1: Nt.Wd, +w2: Nt.Wd) -> Maybe<&2, Nt.Wd>:
-  Wx.When(Wx.T1(Nt.Test.num{Nt.Num.nat{}}, w1), Wx.When(Wx.T2(Nt.Rel.lt{}, w1, Some{Nt.Wd.nat{24n}}), Wx.Keep(w2, Rfl1())))
+  Wx.When(Wx.T1(Nt.Test.num{Nt.Num.nat{}}, w1), Wx.When(Wx.T2(Nt.Rel.lt{}, w1, Some{Nt.Wd.nat{Nu.n24()}}), Wx.Keep(w2, Rfl1())))
 
 def new.exp(h: Ss.Here, +w0: Nt.Wd, +w1: Nt.Wd, +w2: Nt.Wd, +wk: Nt.Wd) -> {Nt.State.exp(Ss.Here.state(h), New.test(), [w0, w1, w2, wk]) == New.word(w1, w2) : Maybe<&2, Nt.Wd>}:
   match h:
     case Ss.Here{+m, +r, +g, +new, +old}:
       +st = Ss.Here.state(Ss.Here{m, r, g, new, old})
-      Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, y => Wx.When(Wx.T1(Nt.Test.num{Nt.Num.nat{}}, w1), Wx.When(Wx.T2(Nt.Rel.lt{}, w1, Some{Nt.Wd.nat{24n}}), y)), Nt.State.exp(st, Sl.Exp.kept(Nt.Exp.loc{2n}, Nt.Exp.imm{Nt.Wd.rfl{}}), [w0, w1, w2, wk]), Wx.Keep(w2, Rfl1()), Wx.kept.exp(Ss.Here{m, r, g, new, old}, Nt.Exp.loc{2n}, Nt.Exp.imm{Nt.Wd.rfl{}}, [w0, w1, w2, wk], w2, {==}))
+      Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, y => Wx.When(Wx.T1(Nt.Test.num{Nt.Num.nat{}}, w1), Wx.When(Wx.T2(Nt.Rel.lt{}, w1, Some{Nt.Wd.nat{Nu.n24()}}), y)), Nt.State.exp(st, Sl.Exp.kept(Nt.Exp.loc{2n}, Nt.Exp.imm{Nt.Wd.rfl{}}), [w0, w1, w2, wk]), Wx.Keep(w2, Rfl1()), Wx.kept.exp(Ss.Here{m, r, g, new, old}, Nt.Exp.loc{2n}, Nt.Exp.imm{Nt.Wd.rfl{}}, [w0, w1, w2, wk], w2, {==}))
 
 # the size is a Nat that is small, and the value can be an element
 def Newly(+n: Fl.Val, +v: Fl.Val, +w1: Nt.Wd, +w2: Nt.Wd) -> Data:
@@ -79,20 +80,20 @@ def says.map(+r: Maybe<&2, Nt.Wd>, +q: Maybe<&2, Nt.Wd>, -P: Data, -Q: Data, f: 
     case Inr{Tuple{p, e}}:
       Inr{(f(p), e)}
 
-def new.lt(+j: Nat, +b: Bool, +e: {Nat.is_lt(j, 24n) == b : Bool}) -> {Wx.T2(Nt.Rel.lt{}, Nt.Wd.nat{j}, Some{Nt.Wd.nat{24n}}) == Some{b} : Maybe<&2, Bool>}:
-  Equal.cong(Bool, Maybe<&2, Bool>, y => Some{y}, Nat.is_lt(j, 24n), b, e)
+def new.lt(+j: Nat, +b: Bool, +e: {Nat.is_lt(j, Nu.n24()) == b : Bool}) -> {Wx.T2(Nt.Rel.lt{}, Nt.Wd.nat{j}, Some{Nt.Wd.nat{Nu.n24()}}) == Some{b} : Maybe<&2, Bool>}:
+  Equal.cong(Bool, Maybe<&2, Bool>, y => Some{y}, Nat.is_lt(j, Nu.n24()), b, e)
 
 def nat.word(+n: Fl.Val, +j: Nat, +b: Sv.Ad, en: {n == Fl.Val.nat{j} : Fl.Val}) -> {Sv.Val.word(n, b) == Nt.Wd.nat{j} : Nt.Wd}:
   %Equal.sym(Fl.Val, n, Fl.Val.nat{j}, en) : {Sv.Val.word(_, b) == Nt.Wd.nat{j} : Nt.Wd}
   {==}
 
 def new.nat(+h: Ss.Here, +n: Fl.Val, +v: Fl.Val, +w1: Nt.Wd, +w2: Nt.Wd, +v2: Fa.Has(h, v, w2), +tv: Ss.T(Fl.Val.is_term(v)), +b2: Sv.Ad, +e2: {w2 == Sv.Val.word(v, b2) : Nt.Wd}, +j: Nat, +en: {n == Fl.Val.nat{j} : Fl.Val}, +ew: {w1 == Nt.Wd.nat{j} : Nt.Wd}) ->
-  Wx.Says(Wx.When(Wx.T2(Nt.Rel.lt{}, w1, Some{Nt.Wd.nat{24n}}), Wx.Keep(w2, Rfl1())), Rfl1(), Newly(n, v, w1, w2)):
-  Wx.when(Nat.is_lt(j, 24n), Wx.T2(Nt.Rel.lt{}, w1, Some{Nt.Wd.nat{24n}}), Wx.Keep(w2, Rfl1()), Rfl1(), Newly(n, v, w1, w2), (%Equal.sym(Nt.Wd, w1, Nt.Wd.nat{j}, ew) : {Wx.T2(Nt.Rel.lt{}, _, Some{Nt.Wd.nat{24n}}) == Some{Nat.is_lt(j, 24n)} : Maybe<&2, Bool>}; new.lt(j, Nat.is_lt(j, 24n), {==})), +l =>
-    says.map(Wx.Keep(w2, Rfl1()), Rfl1(), Wx.Kept(v, w2), Newly(n, v, w1, w2), +kp => (j, (en, (ew, (K.lt.le(j, 24n, l), kp)))), Wx.keep(v, w2, h, b2, e2, Fa.has.holds(h, v, w2, v2), tv, Fa.has.good(h, v, w2, v2), Rfl1())))
+  Wx.Says(Wx.When(Wx.T2(Nt.Rel.lt{}, w1, Some{Nt.Wd.nat{Nu.n24()}}), Wx.Keep(w2, Rfl1())), Rfl1(), Newly(n, v, w1, w2)):
+  Wx.when(Nat.is_lt(j, Nu.n24()), Wx.T2(Nt.Rel.lt{}, w1, Some{Nt.Wd.nat{Nu.n24()}}), Wx.Keep(w2, Rfl1()), Rfl1(), Newly(n, v, w1, w2), (%Equal.sym(Nt.Wd, w1, Nt.Wd.nat{j}, ew) : {Wx.T2(Nt.Rel.lt{}, _, Some{Nt.Wd.nat{Nu.n24()}}) == Some{Nat.is_lt(j, Nu.n24())} : Maybe<&2, Bool>}; new.lt(j, Nat.is_lt(j, Nu.n24()), {==})), +l =>
+    says.map(Wx.Keep(w2, Rfl1()), Rfl1(), Wx.Kept(v, w2), Newly(n, v, w1, w2), +kp => (j, (en, (ew, (K.lt.le(j, Nu.n24(), l), kp)))), Wx.keep(v, w2, h, b2, e2, Fa.has.holds(h, v, w2, v2), tv, Fa.has.good(h, v, w2, v2), Rfl1())))
 
 def new.nat.of(+h: Ss.Here, +n: Fl.Val, +v: Fl.Val, +w1: Nt.Wd, +w2: Nt.Wd, +v2: Fa.Has(h, v, w2), +tv: Ss.T(Fl.Val.is_term(v)), +b1: Sv.Ad, +e1: {w1 == Sv.Val.word(n, b1) : Nt.Wd}, +b2: Sv.Ad, +e2: {w2 == Sv.Val.word(v, b2) : Nt.Wd}, i: Wx.Is.nat(n)) ->
-  Wx.Says(Wx.When(Wx.T2(Nt.Rel.lt{}, w1, Some{Nt.Wd.nat{24n}}), Wx.Keep(w2, Rfl1())), Rfl1(), Newly(n, v, w1, w2)):
+  Wx.Says(Wx.When(Wx.T2(Nt.Rel.lt{}, w1, Some{Nt.Wd.nat{Nu.n24()}}), Wx.Keep(w2, Rfl1())), Rfl1(), Newly(n, v, w1, w2)):
   match i:
     case Tuple{+j, en}:
       +en2 = {en : {n == Fl.Val.nat{j} : Fl.Val}}
@@ -100,7 +101,7 @@ def new.nat.of(+h: Ss.Here, +n: Fl.Val, +v: Fl.Val, +w1: Nt.Wd, +w2: Nt.Wd, +v2:
 
 def new.says.of(+h: Ss.Here, +n: Fl.Val, +v: Fl.Val, +w1: Nt.Wd, +w2: Nt.Wd, +v2: Fa.Has(h, v, w2), +tn: Ss.T(Fl.Val.is_term(n)), +tv: Ss.T(Fl.Val.is_term(v)), +b1: Sv.Ad, +e1: {w1 == Sv.Val.word(n, b1) : Nt.Wd}, +b2: Sv.Ad, +e2: {w2 == Sv.Val.word(v, b2) : Nt.Wd}) ->
   Wx.Says(New.word(w1, w2), Rfl1(), Newly(n, v, w1, w2)):
-  Wx.when(Fl.Val.is_num(Nt.Num.nat{}, n), Wx.T1(Nt.Test.num{Nt.Num.nat{}}, w1), Wx.When(Wx.T2(Nt.Rel.lt{}, w1, Some{Nt.Wd.nat{24n}}), Wx.Keep(w2, Rfl1())), Rfl1(), Newly(n, v, w1, w2),
+  Wx.when(Fl.Val.is_num(Nt.Num.nat{}, n), Wx.T1(Nt.Test.num{Nt.Num.nat{}}, w1), Wx.When(Wx.T2(Nt.Rel.lt{}, w1, Some{Nt.Wd.nat{Nu.n24()}}), Wx.Keep(w2, Rfl1())), Rfl1(), Newly(n, v, w1, w2),
     (%Equal.sym(Nt.Wd, w1, Sv.Val.word(n, b1), e1) : {Wx.T1(Nt.Test.num{Nt.Num.nat{}}, _) == Some{Fl.Val.is_num(Nt.Num.nat{}, n)} : Maybe<&2, Bool>}; Sv.test.num(n, Nt.Num.nat{}, b1, Nt.Wd.none{}, tn)), +g => new.nat.of(h, n, v, w1, w2, v2, tv, b1, e1, b2, e2, Wx.nat.of(n, g)))
 
 def new.says(+h: Ss.Here, +n: Fl.Val, +v: Fl.Val, +w1: Nt.Wd, +w2: Nt.Wd, +v2: Fa.Has(h, v, w2), +tn: Ss.T(Fl.Val.is_term(n)), +tv: Ss.T(Fl.Val.is_term(v)), i1: Hp.Ex(Sv.Ad, b => {w1 == Sv.Val.word(n, b) : Nt.Wd}), i2: Hp.Ex(Sv.Ad, b => {w2 == Sv.Val.word(v, b) : Nt.Wd})) ->
@@ -205,7 +206,7 @@ def new.novalue(b: Bool, +x: Ss.Fix, +h: Ss.Here, +fh: Nt.Fn, +fl: Nt.Fn, +fr: N
     case True{}:
       new.wrong(x, h, fh, fl, fr, ty, n, v, w0, w1, w2, wk, fs, c, d, n0, nv, Wx.nat.of(n, eb))
     case False{}:
-      new.nil(x, n0, New.at(fh, fl, ty, n, v, fs), Nt.Ins.call{Sl.Rt.array.new(), [Nt.Exp.loc{1n}, Nt.Exp.loc{2n}], Sl.If(Nt.Test.none{}, Nt.Exp.loc{4n}, d, Sl.Ins.give(Nt.Exp.loc{4n}, Nt.Exp.loc{3n}))}, c, [w0, w1, w2, wk], h, Equal.trans(Maybe<&2, Nt.Wd>, Nt.State.exp(Ss.Here.state(h), New.test(), [w0, w1, w2, wk]), New.word(w1, w2), Wx.Nil1(), new.exp(h, w0, w1, w2, wk), Wx.when.no(Wx.T1(Nt.Test.num{Nt.Num.nat{}}, w1), Wx.When(Wx.T2(Nt.Rel.lt{}, w1, Some{Nt.Wd.nat{24n}}), Wx.Keep(w2, Rfl1())),
+      new.nil(x, n0, New.at(fh, fl, ty, n, v, fs), Nt.Ins.call{Sl.Rt.array.new(), [Nt.Exp.loc{1n}, Nt.Exp.loc{2n}], Sl.If(Nt.Test.none{}, Nt.Exp.loc{4n}, d, Sl.Ins.give(Nt.Exp.loc{4n}, Nt.Exp.loc{3n}))}, c, [w0, w1, w2, wk], h, Equal.trans(Maybe<&2, Nt.Wd>, Nt.State.exp(Ss.Here.state(h), New.test(), [w0, w1, w2, wk]), New.word(w1, w2), Wx.Nil1(), new.exp(h, w0, w1, w2, wk), Wx.when.no(Wx.T1(Nt.Test.num{Nt.Num.nat{}}, w1), Wx.When(Wx.T2(Nt.Rel.lt{}, w1, Some{Nt.Wd.nat{Nu.n24()}}), Wx.Keep(w2, Rfl1())),
         Equal.trans(Maybe<&2, Bool>, Wx.T1(Nt.Test.num{Nt.Num.nat{}}, w1), Some{Fl.Val.is_num(Nt.Num.nat{}, n)}, Some{False{}}, (%Equal.sym(Nt.Wd, w1, Sv.Val.word(n, b1), e1) : {Wx.T1(Nt.Test.num{Nt.Num.nat{}}, _) == Some{Fl.Val.is_num(Nt.Num.nat{}, n)} : Maybe<&2, Bool>}; Sv.test.num(n, Nt.Num.nat{}, b1, Nt.Wd.none{}, tn)), Equal.cong(Bool, Maybe<&2, Bool>, y => Some{y}, Fl.Val.is_num(Nt.Num.nat{}, n), False{}, eb)))), slow)
 
 def new.novalue.at(+x: Ss.Fix, +h: Ss.Here, +fh: Nt.Fn, +fl: Nt.Fn, +fr: Nt.Fn, +ty: Fl.Val, +n: Fl.Val, +v: Fl.Val, +w0: Nt.Wd, +w1: Nt.Wd, +w2: Nt.Wd, +wk: Nt.Wd, +fs: List<&2, Fl.Frame>, +c: Nt.Ins, +d: Nt.Ins, +n0: Nat, slow: Ss.Ends(x, Sn.Code.steps(x), 1n, n0, New.at(fh, fl, ty, n, v, fs), Nt.Ins.run(n0, c, [w0, w1, w2, wk], Ss.Here.state(h), Ss.Fix.fs(x))), +nv: {Fl.Val.is_term(v) == False{} : Bool}, +tn: Ss.T(Fl.Val.is_term(n)), i: Hp.Ex(Sv.Ad, b => {w1 == Sv.Val.word(n, b) : Nt.Wd})) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n0, New.at(fh, fl, ty, n, v, fs), Nt.Ins.run(n0, Sl.New.fast(c, d), [w0, w1, w2, wk], Ss.Here.state(h), Ss.Fix.fs(x))):

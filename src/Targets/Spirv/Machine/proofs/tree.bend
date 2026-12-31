@@ -9,6 +9,7 @@ import ../../Shader/proofs/tree.bend as Tt
 import ../impl.bend as Ma
 import ./ks.bend as Ks
 import ./raws.bend as Rw
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Decoding the words of the machine to its syntax tree
 # ====================================================
@@ -527,11 +528,11 @@ def cases.decode(cs: Sh.Code, +i: U32, +m: U32) ->
           +h1 = cases.decode(rest, U32.inc(U32{w}), m)
           +einc = Rw.u32.add.inc(m, U32{w})
           %Equal.sym(Maybe<&2, List<&2, Sx.Case>>, De.Line.cases(Sh.Cases.words(rest, U32.inc(U32{w}), m)), Some{Tt.Cases.list(rest, U32.inc(U32{w}), U32.add(m, U32.inc(U32{w})))}, h1) :
-            {Maybe.map(&2, List<&2, Sx.Case>, List<&2, Sx.Case>, ys => Con{Sx.Case{Sd.Word.pad(32n, 32n, w), U32.add(m, U32.inc(U32{w}))}, ys}, _) ==
-             Some{Con{Sx.Case{Sd.Word.pad(32n, 32n, w), U32.inc(U32.add(m, U32{w}))}, Tt.Cases.list(rest, U32.inc(U32{w}), U32.inc(U32.add(m, U32{w})))}} : Maybe<&2, List<&2, Sx.Case>>}
+            {Maybe.map(&2, List<&2, Sx.Case>, List<&2, Sx.Case>, ys => Con{Sx.Case{Sd.Word.pad(Nu.n32(), Nu.n32(), w), U32.add(m, U32.inc(U32{w}))}, ys}, _) ==
+             Some{Con{Sx.Case{Sd.Word.pad(Nu.n32(), Nu.n32(), w), U32.inc(U32.add(m, U32{w}))}, Tt.Cases.list(rest, U32.inc(U32{w}), U32.inc(U32.add(m, U32{w})))}} : Maybe<&2, List<&2, Sx.Case>>}
           %Equal.sym(U32, U32.add(m, U32.inc(U32{w})), U32.inc(U32.add(m, U32{w})), einc) :
-            {Some{Con{Sx.Case{Sd.Word.pad(32n, 32n, w), _}, Tt.Cases.list(rest, U32.inc(U32{w}), _)}} ==
-             Some{Con{Sx.Case{Sd.Word.pad(32n, 32n, w), U32.inc(U32.add(m, U32{w}))}, Tt.Cases.list(rest, U32.inc(U32{w}), U32.inc(U32.add(m, U32{w})))}} : Maybe<&2, List<&2, Sx.Case>>}
+            {Some{Con{Sx.Case{Sd.Word.pad(Nu.n32(), Nu.n32(), w), _}, Tt.Cases.list(rest, U32.inc(U32{w}), _)}} ==
+             Some{Con{Sx.Case{Sd.Word.pad(Nu.n32(), Nu.n32(), w), U32.inc(U32.add(m, U32{w}))}, Tt.Cases.list(rest, U32.inc(U32{w}), U32.inc(U32.add(m, U32{w})))}} : Maybe<&2, List<&2, Sx.Case>>}
           {==}
     case Sh.Code.end{}:
       {==}

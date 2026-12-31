@@ -31,6 +31,7 @@ import ./seen.bend as Se
 import ./sim_test.bend as St
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../shared/proofs/word.bend as Wo
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Whole words
 # -----------
@@ -116,7 +117,7 @@ def bits.of(y: Nt.Wd, +x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +b: Bool, +hy: U32
       (_, h0) = o
       (u, _) = h0
       %Equal.sym(U32, U32.shrn(hy, 7n), Lk.Wd.kind(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw1683}), Se.kind(n, Nt.Wd.ptr{Nt.Cell.ctor{k, c}, d, a, uw1683}, hy, ly, m, ry, {==})) : {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), Ra.Range(_, 18, 32)) == b : Bool}
-      %Equal.sym(Bool, Ra.Range(Nu.Lab(n, k), 18, 32), False{}, Ra.lab(n, k, 18n, 32n, m, u, {==}, {==}, r => {==})) : {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), _) == b : Bool}
+      %Equal.sym(Bool, Ra.Range(Nu.Lab(n, k), 18, 32), False{}, Ra.lab(n, k, Nms.n18(), Nms.n32(), m, u, {==}, {==}, r => {==})) : {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), _) == b : Bool}
       Equal.trans(Bool, Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), False{}), False{}, b, K.and.f(Maybe.is_some(&2, Bool, Nt.Wd.bit(x))), K.some.inj(Bool, False{}, b, e))
     case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, +d, +a, +uw1684}:
       %Equal.sym(U32, U32.shrn(hy, 7n), Lk.Wd.kind(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw1684}), Se.kind(n, Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, d, a, uw1684}, hy, ly, m, ry, {==})) : {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), Ra.Range(_, 18, 32)) == b : Bool}
@@ -143,13 +144,13 @@ def bits.of(y: Nt.Wd, +x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +b: Bool, +hy: U32
       (o, _) = ry
       (_, u) = o
       %Equal.sym(U32, U32.shrn(hy, 7n), Lk.Wd.kind(n, Nt.Wd.ctor{k}), Se.kind(n, Nt.Wd.ctor{k}, hy, ly, m, ry, {==})) : {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), Ra.Range(_, 18, 32)) == b : Bool}
-      %Equal.sym(Bool, Ra.Range(Nu.Lab(n, k), 18, 32), False{}, Ra.lab(n, k, 18n, 32n, m, u, {==}, {==}, r => {==})) : {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), _) == b : Bool}
+      %Equal.sym(Bool, Ra.Range(Nu.Lab(n, k), 18, 32), False{}, Ra.lab(n, k, Nms.n18(), Nms.n32(), m, u, {==}, {==}, r => {==})) : {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), _) == b : Bool}
       Equal.trans(Bool, Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), False{}), False{}, b, K.and.f(Maybe.is_some(&2, Bool, Nt.Wd.bit(x))), K.some.inj(Bool, False{}, b, e))
     case Nt.Wd.odd{+k}:
       (o, _) = ry
       (_, u) = o
       %Equal.sym(U32, U32.shrn(hy, 7n), Lk.Wd.kind(n, Nt.Wd.odd{k}), Se.kind(n, Nt.Wd.odd{k}, hy, ly, m, ry, {==})) : {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), Ra.Range(_, 18, 32)) == b : Bool}
-      %Equal.sym(Bool, Ra.Range(Nu.Lab(n, k), 18, 32), False{}, Ra.lab(n, k, 18n, 32n, m, u, {==}, {==}, r => {==})) : {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), _) == b : Bool}
+      %Equal.sym(Bool, Ra.Range(Nu.Lab(n, k), 18, 32), False{}, Ra.lab(n, k, Nms.n18(), Nms.n32(), m, u, {==}, {==}, r => {==})) : {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), _) == b : Bool}
       Equal.trans(Bool, Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), False{}), False{}, b, K.and.f(Maybe.is_some(&2, Bool, Nt.Wd.bit(x))), K.some.inj(Bool, False{}, b, e))
     case Nt.Wd.lab{+k}:
       %Equal.sym(U32, U32.shrn(hy, 7n), Lk.Wd.kind(n, Nt.Wd.lab{k}), Se.kind(n, Nt.Wd.lab{k}, hy, ly, m, ry, {==})) : {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), Ra.Range(_, 18, 32)) == b : Bool}
@@ -168,8 +169,8 @@ def bits.of(y: Nt.Wd, +x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +b: Bool, +hy: U32
       Equal.trans(Bool, Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), False{}), False{}, b, K.and.f(Maybe.is_some(&2, Bool, Nt.Wd.bit(x))), K.some.inj(Bool, False{}, b, e))
     case Nt.Wd.word{+c, +x0}:
       %Equal.sym(U32, U32.shrn(hy, 7n), Lk.Wd.kind(n, Nt.Wd.word{c, x0}), Se.kind(n, Nt.Wd.word{c, x0}, hy, ly, m, ry, {==})) : {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), Ra.Range(_, 18, 32)) == b : Bool}
-      %Equal.sym(Bool, Ra.Range(Em.Kind.word(c), 18, 32), Nat.is_lt(c, 32n), Kd.word.room(c, Kd.size(n, c, x0, Se.Whole.ok(n, Nt.Wd.word{c, x0}, hy, ly, ry)))) : {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), _) == b : Bool}
-      K.some.inj(Bool, Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), Nat.is_lt(c, 32n)), b, e)
+      %Equal.sym(Bool, Ra.Range(Em.Kind.word(c), 18, 32), Nat.is_lt(c, Nms.n32()), Kd.word.room(c, Kd.size(n, c, x0, Se.Whole.ok(n, Nt.Wd.word{c, x0}, hy, ly, ry)))) : {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), _) == b : Bool}
+      K.some.inj(Bool, Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), Nat.is_lt(c, Nms.n32())), b, e)
     case Nt.Wd.u32{+x0}:
       %Equal.sym(U32, U32.shrn(hy, 7n), Lk.Wd.kind(n, Nt.Wd.u32{x0}), Se.kind(n, Nt.Wd.u32{x0}, hy, ly, m, ry, {==})) : {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), Ra.Range(_, 18, 32)) == b : Bool}
       Equal.trans(Bool, Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), False{}), False{}, b, K.and.f(Maybe.is_some(&2, Bool, Nt.Wd.bit(x))), K.some.inj(Bool, False{}, b, e))
@@ -197,7 +198,7 @@ def bits.of(y: Nt.Wd, +x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +b: Bool, +hy: U32
       K.none.some(Bool, {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), Ra.Range(U32.shrn(hy, 7n), 18, 32)) == b : Bool}, b, e)
     case Nt.Wd.arr{+ax, +sx, +kx, +uw1691}:
       %Equal.sym(U32, U32.shrn(hy, 7n), Lk.Wd.kind(n, Nt.Wd.arr{ax, sx, kx, uw1691}), Se.kind(n, Nt.Wd.arr{ax, sx, kx, uw1691}, hy, ly, m, ry, {==})) : {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), Ra.Range(_, 18, 32)) == b : Bool}
-      %Equal.sym(Bool, Ra.Range(Em.Flat.kind(sx, kx), 18, 32), False{}, Ra.past(Em.Flat.kind(sx, kx), 18n, 32n, Re.arr.big(n, ax, sx, kx, uw1691, Se.Whole.ok(n, Nt.Wd.arr{ax, sx, kx, uw1691}, hy, ly, ry)), {==}, {==}, r => {==})) : {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), _) == b : Bool}
+      %Equal.sym(Bool, Ra.Range(Em.Flat.kind(sx, kx), 18, 32), False{}, Ra.past(Em.Flat.kind(sx, kx), Nms.n18(), Nms.n32(), Re.arr.big(n, ax, sx, kx, uw1691, Se.Whole.ok(n, Nt.Wd.arr{ax, sx, kx, uw1691}, hy, ly, ry)), {==}, {==}, r => {==})) : {Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), _) == b : Bool}
       Equal.trans(Bool, Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), False{}), False{}, b, K.and.f(Maybe.is_some(&2, Bool, Nt.Wd.bit(x))), K.some.inj(Bool, False{}, b, e))
 
 def bits.fin(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +e: {Nt.Test.run(Nt.Test.bits{}, x, y) == Some{b} : Maybe<&2, Bool>}, +hy: U32, +ly: U32, +ry: Re.Is(Pc.Pl.n(p), y, hy, ly)) -> Sh.Fin(p, Em.Test.fin(Nt.Test.bits{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.t{Maybe.is_some(&2, Bool, Nt.Wd.bit(x))}, st}}, h, l, ps, b, st):

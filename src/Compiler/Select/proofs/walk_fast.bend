@@ -37,6 +37,7 @@ import ./walk_tree.bend as Wt
 import ./walk_runs.bend as Rn
 import ./walk_test.bend as Wx
 import ./walk_wrong.bend as Wr
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Steps of Flow before the end
 # ----------------------------
@@ -95,14 +96,14 @@ def in.len(+j: Nat, +n: Nat, +s: Nat, +l: Nat, lt: Wf.Lt(j, n), len: Gc.Le(Nat.a
 # ---
 
 def to.fits(+j: Nat, fj: W.Fits(j)) -> {U32.to_nat(U.U(j)) == j : Nat}:
-  %Equal.sym(U32, U.U(j), U32{N.from(32n, j)}, N.u32.from(j)) : {U32.to_nat(_) == j : Nat}
-  N.fits.eq(32n, j, fj)
+  %Equal.sym(U32, U.U(j), U32{N.from(Nu.n32(), j)}, N.u32.from(j)) : {U32.to_nat(_) == j : Nat}
+  N.fits.eq(Nu.n32(), j, fj)
 
 def num.run(u: U32, +j: Nat, fj: W.Fits(j), e: {U32.to_nat(u) == j : Nat}) -> {Nt.Exp.op.run(Nt.Op.num{}, Some{Wx.Wu(u)}, Wx.None1()) == Some{Nt.Wd.num{j}} : Maybe<&2, Nt.Wd>}:
   match u:
     case U32{+w}:
       %Equal.sym(Nat, U32.to_nat(U32{w}), j, e) : {Nt.Wd.fit(Nt.Wd.num{_}) == Some{Nt.Wd.num{j}} : Maybe<&2, Nt.Wd>}
-      %Equal.sym(Bool, Nt.Nat.fits(j), True{}, (%Equal.sym(Bool, Nt.Nat.fits(j), N.fits(32n, j), Li.fits.eq(j)) : {_ == True{} : Bool}; fj)) : {Nt.Op.fit(_, Nt.Wd.num{j}) == Some{Nt.Wd.num{j}} : Maybe<&2, Nt.Wd>}
+      %Equal.sym(Bool, Nt.Nat.fits(j), True{}, (%Equal.sym(Bool, Nt.Nat.fits(j), N.fits(Nu.n32(), j), Li.fits.eq(j)) : {_ == True{} : Bool}; fj)) : {Nt.Op.fit(_, Nt.Wd.num{j}) == Some{Nt.Wd.num{j}} : Maybe<&2, Nt.Wd>}
       {==}
 
 # The end of both ways

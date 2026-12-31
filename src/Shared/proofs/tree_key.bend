@@ -3,6 +3,7 @@ import ./kit.bend as K
 import ./num.bend as N
 import ./word.bend as W
 import ./half.bend as H
+import ./nums.bend as Nu
 
 # The keys of a tree
 # ==================
@@ -12,13 +13,13 @@ import ./half.bend as H
 # Bit decomposition of U32 keys
 # -----------------------------
 
-def u32.odd_bit(b: Bool, +t: Word(31n)) -> {U32.is_eq(U32.and(U32{WCon{b, t}}, 1), 1) == b : Bool}:
+def u32.odd_bit(b: Bool, +t: Word(Nu.n31())) -> {U32.is_eq(U32.and(U32{WCon{b, t}}, 1), 1) == b : Bool}:
   match b:
     case True{}:
-      %Equal.sym(Word(31n), Word.and(31n, t, Word.zero(31n)), Word.zero(31n), W.and.zero(31n, t)) : {U32.is_eq(U32{WCon{True{}, _}}, 1) == True{} : Bool}
+      %Equal.sym(Word(Nu.n31()), Word.and(Nu.n31(), t, Word.zero(Nu.n31())), Word.zero(Nu.n31()), W.and.zero(Nu.n31(), t)) : {U32.is_eq(U32{WCon{True{}, _}}, 1) == True{} : Bool}
       {==}
     case False{}:
-      %Equal.sym(Word(31n), Word.and(31n, t, Word.zero(31n)), Word.zero(31n), W.and.zero(31n, t)) : {U32.is_eq(U32{WCon{False{}, _}}, 1) == False{} : Bool}
+      %Equal.sym(Word(Nu.n31()), Word.and(Nu.n31(), t, Word.zero(Nu.n31())), Word.zero(Nu.n31()), W.and.zero(Nu.n31(), t)) : {U32.is_eq(U32{WCon{False{}, _}}, 1) == False{} : Bool}
       {==}
 
 def word.hd(-p: Nat, z: Word(1n+p)) -> Bool:
@@ -44,13 +45,13 @@ def word.pad_inj(w: Nat, x: Word(w), y: Word(w), +h: {Word.shr.pad(w, x) == Word
 def u32.sub_inj(a: U32, b: U32, h: {U32.sub(a, 1) == U32.sub(b, 1) : U32}) -> {a == b : U32}:
   match a b:
     case U32{+x} U32{+y}:
-      +hs = Equal.cong(U32, Word(32n), u => H.bits(u), U32{Word.sub(32n, x, N.from(32n, 1n))}, U32{Word.sub(32n, y, N.from(32n, 1n))}, h)
-      +ha = Equal.cong(Word(32n), Word(32n), z => Word.adc(32n, z, N.from(32n, 1n), False{}, False{}), Word.sub(32n, x, N.from(32n, 1n)), Word.sub(32n, y, N.from(32n, 1n)), hs)
-      Equal.cong(Word(32n), U32, z => U32{z}, x, y,
-        Equal.trans(Word(32n), x, Word.adc(32n, Word.sub(32n, x, N.from(32n, 1n)), N.from(32n, 1n), False{}, False{}), y,
-          Equal.sym(Word(32n), Word.adc(32n, Word.sub(32n, x, N.from(32n, 1n)), N.from(32n, 1n), False{}, False{}), x, N.sub.add(32n, x, N.from(32n, 1n), True{})),
-          Equal.trans(Word(32n), Word.adc(32n, Word.sub(32n, x, N.from(32n, 1n)), N.from(32n, 1n), False{}, False{}), Word.adc(32n, Word.sub(32n, y, N.from(32n, 1n)), N.from(32n, 1n), False{}, False{}), y,
-            ha, N.sub.add(32n, y, N.from(32n, 1n), True{}))))
+      +hs = Equal.cong(U32, Word(Nu.n32()), u => H.bits(u), U32{Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n))}, U32{Word.sub(Nu.n32(), y, N.from(Nu.n32(), 1n))}, h)
+      +ha = Equal.cong(Word(Nu.n32()), Word(Nu.n32()), z => Word.adc(Nu.n32(), z, N.from(Nu.n32(), 1n), False{}, False{}), Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n)), Word.sub(Nu.n32(), y, N.from(Nu.n32(), 1n)), hs)
+      Equal.cong(Word(Nu.n32()), U32, z => U32{z}, x, y,
+        Equal.trans(Word(Nu.n32()), x, Word.adc(Nu.n32(), Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n)), N.from(Nu.n32(), 1n), False{}, False{}), y,
+          Equal.sym(Word(Nu.n32()), Word.adc(Nu.n32(), Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n)), N.from(Nu.n32(), 1n), False{}, False{}), x, N.sub.add(Nu.n32(), x, N.from(Nu.n32(), 1n), True{})),
+          Equal.trans(Word(Nu.n32()), Word.adc(Nu.n32(), Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n)), N.from(Nu.n32(), 1n), False{}, False{}), Word.adc(Nu.n32(), Word.sub(Nu.n32(), y, N.from(Nu.n32(), 1n)), N.from(Nu.n32(), 1n), False{}, False{}), y,
+            ha, N.sub.add(Nu.n32(), y, N.from(Nu.n32(), 1n), True{}))))
 
 def u32.bits_inj(j1: U32, j2: U32, ho: {U32.is_eq(U32.and(j1, 1), 1) == U32.is_eq(U32.and(j2, 1), 1) : Bool}, hs: {U32.shr(j1) == U32.shr(j2) : U32}) -> {j1 == j2 : U32}:
   match j1 j2:
@@ -58,7 +59,7 @@ def u32.bits_inj(j1: U32, j2: U32, ho: {U32.is_eq(U32.and(j1, 1), 1) == U32.is_e
       +hb = Equal.trans(Bool, b1, U32.is_eq(U32.and(U32{WCon{b1, t1}}, 1), 1), b2,
         Equal.sym(Bool, U32.is_eq(U32.and(U32{WCon{b1, t1}}, 1), 1), b1, u32.odd_bit(b1, t1)),
         Equal.trans(Bool, U32.is_eq(U32.and(U32{WCon{b1, t1}}, 1), 1), U32.is_eq(U32.and(U32{WCon{b2, t2}}, 1), 1), b2, ho, u32.odd_bit(b2, t2)))
-      +ht = word.pad_inj(31n, t1, t2, Equal.cong(U32, Word(32n), u => H.bits(u), U32{Word.shr.pad(31n, t1)}, U32{Word.shr.pad(31n, t2)}, hs))
+      +ht = word.pad_inj(Nu.n31(), t1, t2, Equal.cong(U32, Word(Nu.n32()), u => H.bits(u), U32{Word.shr.pad(Nu.n31(), t1)}, U32{Word.shr.pad(Nu.n31(), t2)}, hs))
       %hb : {U32{WCon{b1, t1}} == U32{WCon{_, t2}} : U32}
       %ht : {U32{WCon{b1, t1}} == U32{WCon{b1, _}} : U32}
       {==}
@@ -151,22 +152,22 @@ def hi_zero.sub1(w: Nat, d: Nat, x: Word(1n+w), h: {hi_zero(1n+w, 1n+d, x) == Tr
 def u32.hi_zero(d: Nat, k: U32) -> Bool:
   match k:
     case U32{x}:
-      hi_zero(32n, d, x)
+      hi_zero(Nu.n32(), d, x)
 
-def u32.not_z.go(b: Bool, +x: Word(32n), e: {word.is_z(32n, x) == b : Bool}, hz: {U32.is_zero(U32{x}) == False{} : Bool}) -> {b == False{} : Bool}:
+def u32.not_z.go(b: Bool, +x: Word(Nu.n32()), e: {word.is_z(Nu.n32(), x) == b : Bool}, hz: {U32.is_zero(U32{x}) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case False{}:
       {==}
     case True{}:
-      K.ft({True{} == False{} : Bool}, (%hi_zero.zero(32n, x, e) : {U32.is_zero(U32{_}) == False{} : Bool}; hz))
+      K.ft({True{} == False{} : Bool}, (%hi_zero.zero(Nu.n32(), x, e) : {U32.is_zero(U32{_}) == False{} : Bool}; hz))
 
 def u32.hi_zero.step(k: U32, +d: Nat, h: {u32.hi_zero(1n+d, k) == True{} : Bool}, hz: {U32.is_zero(k) == False{} : Bool}) -> {u32.hi_zero(d, U32.shr(U32.sub(k, 1))) == True{} : Bool}:
   match k:
     case U32{+x}:
-      hi_zero.shr(31n, d, Word.sub(32n, x, N.from(32n, 1n)), hi_zero.sub1(31n, d, x, h, u32.not_z.go(word.is_z(32n, x), x, {==}, hz)))
+      hi_zero.shr(Nu.n31(), d, Word.sub(Nu.n32(), x, N.from(Nu.n32(), 1n)), hi_zero.sub1(Nu.n31(), d, x, h, u32.not_z.go(word.is_z(Nu.n32(), x), x, {==}, hz)))
 
 def u32.hi_zero.zero(k: U32, h: {u32.hi_zero(0n, k) == True{} : Bool}) -> {U32.is_zero(k) == True{} : Bool}:
   match k:
     case U32{+x}:
-      %Equal.sym(Word(32n), x, Word.zero(32n), hi_zero.zero(32n, x, h)) : {U32.is_zero(U32{_}) == True{} : Bool}
+      %Equal.sym(Word(Nu.n32()), x, Word.zero(Nu.n32()), hi_zero.zero(Nu.n32(), x, h)) : {U32.is_zero(U32{_}) == True{} : Bool}
       {==}
