@@ -1,7 +1,7 @@
 # What stays of the state: the records
 # ====================================
 #
-# UNFINISHED: statements, no proofs. See ./lanes_rest.bend: u and cs are before the turn of the lane l, w and cs2 after it.
+# Statements; the proofs are in ./lanes_rest_saids.bend, ./lanes_rest_flags.bend and ./lanes_rest_opens.bend. See ./lanes_rest.bend: u and cs are before the turn of the lane l, w and cs2 after it.
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -16,14 +16,15 @@ import ./lanes_now.bend as N
 import ./lanes_rest.bend as Re
 
 # A turn may write into records (rs). For each clause its own premise says what these words are.
+# The ids are notes before the turn and after it: a record that the turn makes in its own room was no record before, and what stood there says nothing.
 
-# each of these halves is 2 when it is the half 2 or 3 of one of ids
+# none of these halves is a half of the value of one of ids (4 and 5), and each half 2 or 3 of one of them is 2
 def Values(rs: Re.Recs(), +ids: Re.Nats()) -> Data:
   match rs:
     case Nil{}:
       Unit
     case Con{Re.Rec{id, +i, +x}, rest}:
-      Gc.And(Gc.Alt({S.Nats.has(ids, id) == False{} : Bool}, Gc.Alt(Gc.And({U32.is_eq(i, 2) == False{} : Bool}, {U32.is_eq(i, 3) == False{} : Bool}), {x == 2 : U32})), Values(rest, ids))
+      Gc.And(Gc.Alt({S.Nats.has(ids, id) == False{} : Bool}, Gc.And(Gc.And({U32.is_eq(i, 4) == False{} : Bool}, {U32.is_eq(i, 5) == False{} : Bool}), Gc.Alt(Gc.And({U32.is_eq(i, 2) == False{} : Bool}, {U32.is_eq(i, 3) == False{} : Bool}), {x == 2 : U32}))), Values(rest, ids))
 
 # each is not 2 when it is the half 2 or 3 of one of ids
 def Quiets(rs: Re.Recs(), +ids: Re.Nats()) -> Data:
@@ -49,22 +50,22 @@ def Noted(ids: Re.Nats(), +cs: S.Cells) -> Data:
     case Con{+id, rest}:
       Gc.And(Gc.Spots.has(N.Cells.notes(cs), id, S.Record.words()), Noted(rest, cs))
 
-# LAW, open. The values
+# LAW: saids.law of ./lanes_rest_saids.bend. The values
 def Saids.law() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) ->
-    @+ss: List<&2, S.Said> -> @+o: Nat -> Gc.Le(1n+l, o) -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(S.Said.ids(ss), cs2) -> Values(rs, S.Said.ids(ss)) -> Re.Echo.over(g, l, ls, u) -> N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs, u) -> N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs2, w)
+    @+ss: List<&2, S.Said> -> @+o: Nat -> Gc.Le(1n+l, o) -> S.Yes(U32.is_lt(r, 2)) -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(S.Said.ids(ss), cs) -> Noted(S.Said.ids(ss), cs2) -> Values(rs, S.Said.ids(ss)) -> Re.Echo.over(g, l, ls, u) -> N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs, u) -> N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs2, w)
 
-# LAW, open. The records without a value
+# LAW: quiet.law of ./lanes_rest_flags.bend. The records without a value
 def Quiet.law() -> Type:
   @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) ->
-    @+ids: Re.Nats() -> @+vs: Re.Nats() -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(ids, cs2) -> Quiets(rs, ids) -> N.Records.quiet(ids, vs, u) -> N.Records.quiet(ids, vs, w)
+    @+ids: Re.Nats() -> @+vs: Re.Nats() -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(ids, cs) -> Noted(ids, cs2) -> Quiets(rs, ids) -> N.Records.quiet(ids, vs, u) -> N.Records.quiet(ids, vs, w)
 
-# LAW, open. The offers that nobody has. This clause reads only control
+# LAW: opens.law of ./lanes_rest_opens.bend. The offers that nobody has. This clause reads only control, and there also the board of the lane l itself
 def Opens.law() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) ->
     @+ids: Re.Nats() -> @+owns: Re.Nats() -> @+o: Nat -> Gc.Le(1n+l, o) -> Gc.Le(wd, 64n) -> N.Opens.now(ids, N.Turn{g, q, s, r, e, wd}, o, owns, u) -> N.Opens.now(ids, N.Turn{g, q, s, r, e, wd}, o, owns, w)
 
-# LAW, open. Who gave a task up
+# LAW: flags.law of ./lanes_rest_flags.bend. Who gave a task up
 def Flags.law() -> Type:
   @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) ->
-    @+ids: Re.Nats() -> @+lefts: Re.Nats() -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(ids, cs2) -> Zeros(rs, ids) -> N.Flags.now(ids, lefts, u) -> N.Flags.now(ids, lefts, w)
+    @+ids: Re.Nats() -> @+lefts: Re.Nats() -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(ids, cs) -> Noted(ids, cs2) -> Zeros(rs, ids) -> N.Flags.now(ids, lefts, u) -> N.Flags.now(ids, lefts, w)
