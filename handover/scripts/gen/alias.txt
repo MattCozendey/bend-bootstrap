@@ -132,3 +132,7 @@ Pp9 ./pair_parts.bend
 Ck9 ./pair_calm.bend
 Rk9 ./roles.bend
 Fm9 ./flags_more.bend
+Ph9 ./pair_heap.bend
+Sw9 ./says_law.bend
+Ps9 ./pair_state.bend
+Sp9 ./pair_say.bend
