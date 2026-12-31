@@ -1,0 +1,13 @@
+B4. The coordinator looks if the pair is full before it starts the roles (src/Targets/Pair/top.bend: Top.starts, Top.say; commit 72ffdfed of wip/spirv)
+
+ Full: the link has given 4294967295 numbers to calls, or the heap has given as many to bodies. The last number is never given back as a new one, so from then on two bodies, or two calls, can have the same one.
+ Before: Top.say started both roles, made the message, and then looked (Top.full in Top.outs). A full pair went back to the ordinary program, after both starts.
+ Now: Top.say looks first. A full pair starts nothing, and goes back to the ordinary program at once. Top.outs does not look any more.
+ The wrong case: 4294967295 bodies are in the heap, and a message of main brings two blocks, of 3 and of 5 bytes, for one call of the helper. Both get the last number, so the row that starts says 3 bytes where the heap has 5.
+   The user never saw it, since the pair ended without a result in the same step. But a role got a row that no law allows, and Facts (2) of top_facts.bend was false. rolecall found it.
+ Why one look is enough: the start and the message take no number, they only give some back (proofs/top_full.bend). So "full before the start" and "full after the message" are the same (full.is in top_flat.bend). It was one test for each step, and it is one test now.
+ What stays for the host: the same requests in the same order in each run that is not full. In a full one the requests to start the roles are gone, and the close and the replay are as before. nest.bend, its end (out_of_memory) and the text of the laws of a pair did not change for this.
+ In the proof only: Facts (2) has the premise that the pair is not full.
+ Gate src/Targets/Pair/tests/gate.ts, not changed, seed 12345: 25 cases, 0 failures, before and after.
+
+ instances.bend: I.wrap takes its type as an erased argument (-A, before ~A). The function is the same. Copies of a template are not convertible in a proof, and one def is.
