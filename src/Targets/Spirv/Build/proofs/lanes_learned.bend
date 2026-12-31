@@ -310,7 +310,7 @@ def seen(fs: S.Frames(), gs: Lt.Frames(), +n: Lr.Nums, +ms: Lw.Marks(), +m0: H.M
   match fs gs fo em:
     case Nil{} Nil{} _ _:
       Unit{}
-    case Con{+f, +rest} Con{Lt.Frame{+p, +h, +fork}, +hs} Tuple{hh, Tuple{_, +more}} e0:
+    case Con{+f, +rest} Con{Lt.Frame{+p, +h, +fork}, +hs} Tuple{Tuple{hh, _}, Tuple{_, +more}} e0:
       +c = Lt.Forks(hs)
       +w1 = Nt.Mem.get(m0, 1n+p)
       +vs = Puts(hs, m0, b, w1)

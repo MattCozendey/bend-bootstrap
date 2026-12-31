@@ -182,13 +182,17 @@ def in.memory(m: H.Mem(), k: Nat, +a: Nat, +o: Bool, h: {Nt.Mem.get(m, k) == Ch.
 # The stack
 # ---------
 
+# the word w points to the frame at p, which is in the memory, behind the words of the runtime
+def Link(+p: Nat, +m: H.Mem(), +w: Nt.Wd) -> Data:
+  K.P2(Hp.Ex(Bool, o => {w == Ch.Frame.ptr(p, o) : Nt.Wd}), K.P2(Gc.Le(4n, p), Gc.Le(1n+p, Nv.Wds.length(m))))
+
 # the frames gs of the buffer are the frames fs, which the word w holds
 def Follows(fs: S.Frames(), gs: Lt.Frames(), +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +y: S.Lay, +shown: H.Spots(), +w: Nt.Wd) -> Data:
   match fs gs:
     case Nil{} Nil{}:
-      Unit
+      Ch.Ground(w)
     case Con{+f, +rest} Con{Lt.Frame{+p, +h, _}, hs}:
-      K.P2(S.Holds(m, y, shown, Re.Frames.tree(Con{f, rest}), w), K.P2(Lw.Is(n, ms, w, Lt.Byte(p), h), Follows(rest, hs, n, ms, m, y, shown, Nt.Mem.get(m, 1n+p))))
+      K.P2(K.P2(S.Holds(m, y, shown, Re.Frames.tree(Con{f, rest}), w), Link(p, m, w)), K.P2(Lw.Is(n, ms, w, Lt.Byte(p), h), Follows(rest, hs, n, ms, m, y, shown, Nt.Mem.get(m, 1n+p))))
     case _ _:
       Empty
 
@@ -238,25 +242,26 @@ def fits.of(+a: Nat, +q: Nat, +fq: Wa.Fits16(q), +le: Gc.Le(2n+a, Q.times2(13n, 
     four(a, N.fits.more(Nu.n30(), 2n, Q.times2(1n, 2n+a), D.fits.times2(1n, Nu.n29(), 2n+a, f29))))
 
 # one frame, and the stack below it
-def push(+f: Fl.Frame, +rest: S.Frames(), +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +y: S.Lay, +shown: H.Spots(), +b: Nat, +v: Mm.Buffers, +w: Nt.Wd, +l: U32, +h: U32, +a: Nat, +o: Bool, +k: Nat, +q: Nat, +fq: Wa.Fits16(q), +hh: S.Holds(m, y, shown, Re.Frames.tree(Con{f, rest}), w), +hr: Lw.Is(n, ms, w, l, h), +e: {w == Ch.Frame.ptr(a, o) : Nt.Wd}, +h2: Gc.Le(2n, k), +g: Free(b, a, k), +le: Gc.Le(2n+a, Q.times2(13n, q)),
+def push(+f: Fl.Frame, +rest: S.Frames(), +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +y: S.Lay, +shown: H.Spots(), +b: Nat, +v: Mm.Buffers, +w: Nt.Wd, +l: U32, +h: U32, +a: Nat, +o: Bool, +k: Nat, +q: Nat, +fq: Wa.Fits16(q), +hh: S.Holds(m, y, shown, Re.Frames.tree(Con{f, rest}), w), +hr: Lw.Is(n, ms, w, l, h), +e: {w == Ch.Frame.ptr(a, o) : Nt.Wd}, +h2: Gc.Le(2n, k), +g: Free(b, a, k), +le: Gc.Le(2n+a, Q.times2(13n, q)), +lm: Gc.Le(1n+a, Nv.Wds.length(m)),
   +rd: Bool, +l1: U32, +h1: U32, +hrd: Lt.Reads(a, rd, l1, h1, v), s: Stacked(rest, n, ms, m, y, shown, b, v, Nt.Mem.get(m, 1n+a), l1, h1)) -> Stacked(Con{f, rest}, n, ms, m, y, shown, b, v, w, l, h):
   (+gs, (fo, st)) = s
   +x = {halves(Lw.Marked(n, ms), w, a, o, l, h, e, hr) : K.P2({l == Lt.Byte(a) : U32}, Points(h))}
   +el = {K.p2.fst({l == Lt.Byte(a) : U32}, Points(h), x) : {l == Lt.Byte(a) : U32}}
   +ft = {fits.of(a, q, fq, le) : K.P2(Pc.Fits(Nat.mul(8n, a)), Pc.Fits(Nat.add(Pw.Note0(a), 4n)))}
   +f8 = {K.p2.fst(Pc.Fits(Nat.mul(8n, a)), Pc.Fits(Nat.add(Pw.Note0(a), 4n)), ft) : Pc.Fits(Nat.mul(8n, a))}
-  (Con{Lt.Frame{a, h, rd}, gs}, ((hh, ((%el : Lw.Is(n, ms, w, _, h); hr), fo)), (((el, {==}), (K.p2.snd({l == Lt.Byte(a) : U32}, Points(h), x), (%Equal.sym(U32, l, Lt.Byte(a), el) : {U32.is_eq(_, 16) == False{} : Bool}; byte.not(a, free.low(b, a, k, h2, g), f8)))), ((ft, free.watch(b, a, k, h2, g)), (l1, (h1, (hrd, st)))))))
+  (Con{Lt.Frame{a, h, rd}, gs}, (((hh, ((o, e), (free.low(b, a, k, h2, g), lm))), ((%el : Lw.Is(n, ms, w, _, h); hr), fo)), (((el, {==}), (K.p2.snd({l == Lt.Byte(a) : U32}, Points(h), x), (%Equal.sym(U32, l, Lt.Byte(a), el) : {U32.is_eq(_, 16) == False{} : Bool}; byte.not(a, free.low(b, a, k, h2, g), f8)))), ((ft, free.watch(b, a, k, h2, g)), (l1, (h1, (hrd, st)))))))
 
-def stack.read(+f: Fl.Frame, +rest: S.Frames(), +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +y: S.Lay, +shown: H.Spots(), +b: Nat, +v: Mm.Buffers, +w: Nt.Wd, +l: U32, +h: U32, +a: Nat, +o: Bool, +k: Nat, +q: Nat, +fq: Wa.Fits16(q), +hh: S.Holds(m, y, shown, Re.Frames.tree(Con{f, rest}), w), +hr: Lw.Is(n, ms, w, l, h), +e: {w == Ch.Frame.ptr(a, o) : Nt.Wd}, +h2: Gc.Le(2n, k), +g: Free(b, a, k), +le: Gc.Le(2n+a, Q.times2(13n, q)), r: Reading(n, ms, m, a, v),
+def stack.read(+f: Fl.Frame, +rest: S.Frames(), +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +y: S.Lay, +shown: H.Spots(), +b: Nat, +v: Mm.Buffers, +w: Nt.Wd, +l: U32, +h: U32, +a: Nat, +o: Bool, +k: Nat, +q: Nat, +fq: Wa.Fits16(q), +hh: S.Holds(m, y, shown, Re.Frames.tree(Con{f, rest}), w), +hr: Lw.Is(n, ms, w, l, h), +e: {w == Ch.Frame.ptr(a, o) : Nt.Wd}, +h2: Gc.Le(2n, k), +g: Free(b, a, k), +le: Gc.Le(2n+a, Q.times2(13n, q)), +lm: Gc.Le(1n+a, Nv.Wds.length(m)), r: Reading(n, ms, m, a, v),
   ih: @+l1: U32 -> @+h1: U32 -> Lw.Is(n, ms, Nt.Mem.get(m, 1n+a), l1, h1) -> Stacked(rest, n, ms, m, y, shown, b, v, Nt.Mem.get(m, 1n+a), l1, h1)) -> Stacked(Con{f, rest}, n, ms, m, y, shown, b, v, w, l, h):
   (+rd, (+l1, (+h1, (hr1, +hrd)))) = r
-  push(f, rest, n, ms, m, y, shown, b, v, w, l, h, a, o, k, q, fq, hh, hr, e, h2, g, le, rd, l1, h1, hrd, ih(l1)(h1)(hr1))
+  push(f, rest, n, ms, m, y, shown, b, v, w, l, h, a, o, k, q, fq, hh, hr, e, h2, g, le, lm, rd, l1, h1, hrd, ih(l1)(h1)(hr1))
 
 def stack.next(+f: Fl.Frame, +rest: S.Frames(), +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +new: H.Spots(), +old: H.Spots(), +shown: H.Spots(), +b: Nat, +v: Mm.Buffers, +w: Nt.Wd, +l: U32, +h: U32, +q: Nat, +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), +g: Open(b, S.Lay{new, old}, shown), +ws: Lw.Words(m, n, ms, v, 1, 0n), +hr: Lw.Is(n, ms, w, l, h), +hh: S.Holds(m, S.Lay{new, old}, shown, Re.Frames.tree(Con{f, rest}), w), x: Ch.Next(Re.Frames.tree(rest), m, S.Lay{new, old}, shown, w),
   ih: @+a: Nat -> S.Holds(m, S.Lay{new, old}, shown, Re.Frames.tree(rest), Nt.Mem.get(m, 1n+a)) -> @+l1: U32 -> @+h1: U32 -> Lw.Is(n, ms, Nt.Mem.get(m, 1n+a), l1, h1) -> Stacked(rest, n, ms, m, S.Lay{new, old}, shown, b, v, Nt.Mem.get(m, 1n+a), l1, h1)) -> Stacked(Con{f, rest}, n, ms, m, S.Lay{new, old}, shown, b, v, w, l, h):
   (+a, (+o, (+k, (+e, ((_, +h2), (+pl, +hx)))))) = x
-  +le = {K.le.trans(2n+a, Nv.Wds.length(m), Q.times2(13n, q), inside(m, 1n+a, pointer(rest, m, new, old, shown, Nt.Mem.get(m, 1n+a), hx)), Wa.long(m, n, ms, v, q, fq, pg, ws)) : Gc.Le(2n+a, Q.times2(13n, q))}
-  stack.read(f, rest, n, ms, m, S.Lay{new, old}, shown, b, v, w, l, h, a, o, k, q, fq, hh, hr, e, h2, placed.free(b, new, old, shown, a, k, g, pl), le,
+  +li = {inside(m, 1n+a, pointer(rest, m, new, old, shown, Nt.Mem.get(m, 1n+a), hx)) : Gc.Le(2n+a, Nv.Wds.length(m))}
+  +le = {K.le.trans(2n+a, Nv.Wds.length(m), Q.times2(13n, q), li, Wa.long(m, n, ms, v, q, fq, pg, ws)) : Gc.Le(2n+a, Q.times2(13n, q))}
+  stack.read(f, rest, n, ms, m, S.Lay{new, old}, shown, b, v, w, l, h, a, o, k, q, fq, hh, hr, e, h2, placed.free(b, new, old, shown, a, k, g, pl), le, Wa.before(1n+a, Nv.Wds.length(m), li),
     reading(n, ms, m, a, v, Co.word.at(m, n, ms, v, q, a, fq, pg, Wa.before(1n+a, Q.times2(13n, q), le), ws), Co.word.at(m, n, ms, v, q, 1n+a, fq, pg, le, ws)), ih(a)(hx))
 
 # LEMMA
@@ -264,7 +269,7 @@ def stack(fs: S.Frames(), +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +new: H.Spo
   Stacked(fs, n, ms, m, S.Lay{new, old}, shown, b, v, w, l, h):
   match fs hh:
     case Nil{} +x:
-      (Nil{}, (Unit{}, bottom(Lw.Marked(n, ms), w, l, h, b, v, Ch.ground(m, S.Lay{new, old}, shown, w, x), hr)))
+      (Nil{}, (Ch.ground(m, S.Lay{new, old}, shown, w, x), bottom(Lw.Marked(n, ms), w, l, h, b, v, Ch.ground(m, S.Lay{new, old}, shown, w, x), hr)))
     case Con{+f, +rest} +x:
       stack.next(f, rest, n, ms, m, new, old, shown, b, v, w, l, h, q, fq, pg, g, ws, hr, x, Ch.next(f, rest, m, S.Lay{new, old}, shown, w, x),
         +a => hx => +l1 => +h1 => hr1 => stack(rest, n, ms, m, new, old, shown, b, v, Nt.Mem.get(m, 1n+a), l1, h1, q, fq, pg, g, ws, hr1, hx))
