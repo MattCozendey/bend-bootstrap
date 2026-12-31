@@ -365,12 +365,19 @@ def rest.at(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>
 # For each number of steps
 # ------------------------
 
+# le, where the choices and the link of the pair are the ones that it is made of. A name is changed for its value here, where both are variables:
+# else the kernel computes Phi to compare them, which counts the 2^32 numbers of a dictionary
+def le.open(+k: Nat, +cs2: List<&2, Ne.Choice>, +cs: List<&2, Ne.Choice>, +j: Nat, +w: Bool, +l2: L.Link, +l: L.Link, +m: Nat, e1: {cs2 == cs : List<&2, Ne.Choice>}, e2: {l2 == l : L.Link}, le: Ps.Le(Phi(k, cs2, j, w, l2), 1n+m)) -> Ps.Le(Phi(k, cs, j, w, l), 1n+m):
+  %e2 : Ps.Le(Phi(k, cs, j, w, _), 1n+m)
+  %e1 : Ps.Le(Phi(k, _, j, w, l2), 1n+m)
+  le
+
 def rest.main(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, x: Ne.Both<A, B>, +m: Nat, +k: Nat, +ek: {Bd.most(Hl.top()) == k : Nat}, +r: Ro.Run, +dd: Ps.Dues, +ns: Bo.Names, +t: Ro.Talk, +u: Ro.Talk, +j: Nat, +ss: List<&2, Ro.Say<T.Bytes()>>, +cl: List<&2, Ro.Claim>, q: K.P2(Opens(r, ns, t, Ne.Both.link(~A, ~B, x), Ne.Both.heap(~A, ~B, x)), Ps.Le(1n, j)),
   +he: {Ro.Says.hear(ss, True{}, ns, t) == Some{Ro.Heard{u, cl}} : Maybe<&2, Ro.Heard>}, +le: Ps.Le(Phi(k, Ne.Both.choices(~A, ~B, x), j, Oh.waits(t), Ne.Both.link(~A, ~B, x)), 1n+m)) ->
   St.Rest(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, Ne.Next.of(Ne.Both.choices(~A, ~B, x), Ne.Says.has_user(T.Bytes(), ss)), m, Some{j}, y => v => Inv(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, m, k, r, dd, ns, y, v), Pp.Env{r, True{}, ns, dd}, u, La.named(ss, Ne.Both.heap(~A, ~B, x)), x):
   match x q:
     case Ne.Both{+a, +b, +l, +h, +xa, +xb, +cs} Tuple{+st, +hj}:
-      rest.at(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, cs, Ne.Says.has_user(T.Bytes(), ss), La.named(ss, h), m, k, ek, r, dd, ns, t, u, a, b, l, h, xa, xb, cs, j, ss, cl, {==}, {==}, hj, st, he, le)
+      rest.at(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, cs, Ne.Says.has_user(T.Bytes(), ss), La.named(ss, h), m, k, ek, r, dd, ns, t, u, a, b, l, h, xa, xb, cs, j, ss, cl, {==}, {==}, hj, st, he, le.open(k, Ne.Both.choices(~A, ~B, Ne.Both{a, b, l, h, xa, xb, cs}), cs, j, Oh.waits(t), Ne.Both.link(~A, ~B, Ne.Both{a, b, l, h, xa, xb, cs}), l, m, {==}, {==}, le))
 
 # LAW: a main pair with enough steps comes to its end
 def goes.main(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, n: Nat, +k: Nat, +ek: {Bd.most(Hl.top()) == k : Nat}, +r: Ro.Run, +dd: Ps.Dues, +cv: Ps.Covers(dd), +hd: {Ro.Due.is_due(Ps.Dues.one(dd)) == True{} : Bool}, +ns: Bo.Names, +x: Ne.Both<A, B>, +t: Ro.Talk, s: Inv(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, k, r, dd, ns, x, t)) ->

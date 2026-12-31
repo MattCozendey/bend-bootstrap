@@ -309,12 +309,24 @@ def src.some(+a: Rup.Source, +src: Rup.Source, -P: Rup.Source -> Data, e: {Some{
   %Equal.cong(Maybe<&2, Rup.Source>, Rup.Source, r => Maybe.default(&2, Rup.Source, r, a), Some{a}, Some{src}, e) : P(_)
   h
 
+# The functions of a source, where its three parts are variables: with the list of the runtime in sight the kernel compares two lists of 127
+# functions, each of which it builds again for each element
+def src.open(~memory: Rt.Layout, +rs: Cl.Funs(), +ss: Cl.Funs(), +hs: R.Parts()) -> {Fcat(Fcat(rs, ss), Nt.Parts.funs(hs)) == Src.funs(~memory, Rup.Source{rs, ss, hs}) : Cl.Funs()}:
+  {==}
+
+# a source that is src has the functions of its parts
+def src.funs(~memory: Rt.Layout, +rs: Cl.Funs(), +ss: Cl.Funs(), +hs: R.Parts(), +src: Rup.Source, +e: {Rup.Source{rs, ss, hs} == src : Rup.Source}, -P: Cl.Funs() -> Data, h: P(Fcat(Fcat(rs, ss), Nt.Parts.funs(hs)))) -> P(Src.funs(~memory, src)):
+  %e : P(Src.funs(~memory, _))
+  %src.open(~memory, rs, ss, hs) : P(_)
+  h
+
 def main.with(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Cl.Funs(), +ps: Pts(), +b: Nat, +ns: Nm.Names, few: Bool, +src: Rup.Source, e: {Ma.Main.with(~memory, ~limits, ~Tu.pays(), ss, ps, b, ns, few) == Some{src} : Maybe<&2, Rup.Source>}) -> Hv.Fine(Src.funs(~memory, src)):
   match few e:
     case True{} e:
       src.some(Ma.Main.of(~memory, ~limits, ~Tu.pays(), ss, ps, b, ns, Vm.Blocks(b, ns)), src, r => Hv.Fine(Src.funs(~memory, r)), e,
         (%Vm.source.eq(~memory, ~limits, ss, ps, b, ns) : Hv.Fine(Src.funs(~memory, _));
-          (main.same(b, memory, Fcat(ss, Vm.Gl(b, memory, ns)), Nt.Parts.funs(Vm.Hs(~limits, ps, b, memory, ns))), main.output(b, memory, Fcat(ss, Vm.Gl(b, memory, ns)), Nt.Parts.funs(Vm.Hs(~limits, ps, b, memory, ns))))))
+          src.funs(~memory, Tm.Funs(b, memory), R.Cat(ss, Vm.Gl(b, memory, ns)), Vm.Hs(~limits, ps, b, memory, ns), Vm.Source(~memory, ~limits, ss, ps, b, ns), Vm.source.parts(~memory, ~limits, ss, ps, b, ns), r => Hv.Fine(r),
+            (main.same(b, memory, R.Cat(ss, Vm.Gl(b, memory, ns)), Nt.Parts.funs(Vm.Hs(~limits, ps, b, memory, ns))), main.output(b, memory, R.Cat(ss, Vm.Gl(b, memory, ns)), Nt.Parts.funs(Vm.Hs(~limits, ps, b, memory, ns)))))))
     case False{} e:
       K.none.some(Rup.Source, Hv.Fine(Src.funs(~memory, src)), src, e)
 
@@ -330,8 +342,10 @@ def work.with(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Cl.Funs(), +ps: Pts(
   match few e:
     case True{} e:
       +gl = Vw.Gl(b, memory, ns, Vw.Qs(ps, ns))
-      +hs = Nt.Parts.funs(Vw.Hs(~limits, ps, b))
-      src.some(Vw.Source(~memory, ~limits, ss, ps, b, ns), src, r => Hv.Fine(Src.funs(~memory, r)), e, (work.same(b, memory, Fcat(ss, gl), hs), work.output(b, memory, Fcat(ss, gl), hs)))
+      +hs = Vw.Hs(~limits, ps, b)
+      src.some(Vw.Source(~memory, ~limits, ss, ps, b, ns), src, r => Hv.Fine(Src.funs(~memory, r)), e,
+        src.funs(~memory, Tw.Funs(b, memory), R.Cat(ss, gl), hs, Vw.Source(~memory, ~limits, ss, ps, b, ns), Vw.source.parts(~memory, ~limits, ss, ps, b, ns), r => Hv.Fine(r),
+          (work.same(b, memory, R.Cat(ss, gl), Nt.Parts.funs(hs)), work.output(b, memory, R.Cat(ss, gl), Nt.Parts.funs(hs)))))
     case False{} e:
       K.none.some(Rup.Source, Hv.Fine(Src.funs(~memory, src)), src, e)
 

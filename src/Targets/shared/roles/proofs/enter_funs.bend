@@ -27,6 +27,9 @@ import ../slots.bend as Sl
 import ../worker.bend as Wo
 import ./collect_work.bend as Cw
 import ./role_fine.bend as Rf
+import ./valid_role.bend as R
+import ./valid_work.bend as Vw
+import ./valid_work_rt.bend as Tw
 
 def Funs() -> Data:
   List<&2, Nt.Fun>
@@ -35,14 +38,19 @@ def Funs() -> Data:
 def rise(+u: Nat, +y: Rt.Layout) -> {Sk.Funs.rise(Cw.Funs(u, y), 0n) == True{} : Bool}:
   {==}
 
+# the runtime of a helper, as the two files of its laws have it
+def runtime(+u: Nat, +y: Rt.Layout) -> {Cw.Funs(u, y) == Tw.Funs(u, y) : Funs()}:
+  {==}
+
 def linked.with(~memory: Rt.Layout, ~limits: Cfg.Limits, +st: Funs(), +ps: List<&2, Fs.Part>, +u: Nat, +ns: Nm.Names, few: Bool, +src: Rup.Source,
   e: {Wo.Worker.with(~memory, ~limits, ~Tu.pays(), st, ps, u, ns, few) == Some{src} : Maybe<&2, Rup.Source>}) -> Gc.Funs.in(Cw.Funs(u, memory), Rf.Src.funs(~memory, src)):
   match few e:
     case True{} e:
-      +cs = Cu.Parts.cuts(ps, 0n, Cu.End.call{})
-      +hs = Cu.Homes.role(Cu.Parts.funs(~limits, ps), Cu.Cuts.blocks(cs), Wo.Fun.reply(u, Tu.pays()))
-      Rf.src.some(Wo.Worker.of(~memory, st, hs, cs, u, ns), src, r => Gc.Funs.in(Cw.Funs(u, memory), Rf.Src.funs(~memory, r)), e,
-        Sk.in.program(Cw.Funs(u, memory), List.append(&2, Nt.Fun, st, Wo.Role.funs(u, memory, ns, Wo.Cuts.parts(cs, ns))), Nt.Parts.funs(hs), rise(u, memory)))
+      +gl = Vw.Gl(u, memory, ns, Vw.Qs(ps, ns))
+      Rf.src.some(Vw.Source(~memory, ~limits, st, ps, u, ns), src, r => Gc.Funs.in(Cw.Funs(u, memory), Rf.Src.funs(~memory, r)), e,
+        Rf.src.funs(~memory, Tw.Funs(u, memory), R.Cat(st, gl), Vw.Hs(~limits, ps, u), Vw.Source(~memory, ~limits, st, ps, u, ns), Vw.source.parts(~memory, ~limits, st, ps, u, ns), r => Gc.Funs.in(Cw.Funs(u, memory), r),
+          (%runtime(u, memory) : Gc.Funs.in(Cw.Funs(u, memory), Rf.Fcat(Rf.Fcat(_, R.Cat(st, gl)), Nt.Parts.funs(Vw.Hs(~limits, ps, u))));
+            Sk.in.program(Cw.Funs(u, memory), R.Cat(st, gl), Nt.Parts.funs(Vw.Hs(~limits, ps, u)), rise(u, memory)))))
     case False{} e:
       K.none.some(Rup.Source, Gc.Funs.in(Cw.Funs(u, memory), Rf.Src.funs(~memory, src)), src, e)
 
