@@ -66,6 +66,7 @@ import ./Targets/Spirv/Build/proofs/lanes_front.bend as LanesFront
 import ./Targets/Spirv/Build/proofs/lanes_source.bend as LanesSource
 import ./Targets/Spirv/Build/proofs/lanes_made_runs.bend as LanesMadeRuns
 import ./Targets/Spirv/Build/proofs/lanes_linked_prog.bend as LanesLinkedProg
+import ./Targets/Spirv/Build/proofs/lanes_whole.bend as LanesWhole
 import ./Targets/Spirv/Build/proofs/lanes_read.bend as LanesRead
 import ./Targets/Spirv/Machine/proofs/bulk_slide.bend as BulkSlideProof
 import ./Targets/Spirv/Machine/proofs/group_turn.bend as LaneTurnProof

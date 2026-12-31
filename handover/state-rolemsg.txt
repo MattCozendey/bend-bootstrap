@@ -98,7 +98,11 @@ THE STATE HAS THE PROGRAM, DONE (merge of wip/lanesbase 3fad10b31):
   FOUND BY READING, told to link3: Made.fine of lanes_x2.bend asks two <= 256, but the compiler tests top <= 256 and two is double(top), so 512.
   Loaded(q) -> Module(x) is simspirv's.
   Later: a41d38b76 of wip/lanesbase has the repaired text, so the copy is gone. 6d4475330 of wip/workroom is merged: Va.Program.is_valid (Link/proofs/valid.bend) in place of Native's, in lanes_session, lanes_made_runs, lanes_loaded.
-SECOND FALSE PREMISE, lanes_valid_case.bend (910), `refused`: a program whose first home has a new block is not valid, as Nt.Parts.are_named wants the number of the place, and Fn.early gives 2^20 + v.
-  No proof uses this part of is_valid. REPAIR (text of workroom, not made here): handover/valid-names.patch takes it out of Va.Program.is_valid; with it valid 198, ins_step 6612, session 6217, lanes_session 7944, lanes_loaded 14672, 0 refused.
-NEXT: Valid of the source of the lanes: Va.Fun.all_valid of the runtime of the lanes, the blocks and the new blocks; and is_in of Rt.alloc and Rt.run.
+SECOND FALSE PREMISE, lanes_valid_case.bend (1,086), `refused`: Nt.Parts.are_named wants the number of the place, and Fn.early gives 2^20 + v. workroom took this part out of Va.Program.is_valid (f6a399dc2, caf90af89: merged).
+VALID, DONE: Link/proofs/valid_up.bend (182; what is valid in a program is valid in one that has its functions), valid_names.bend (463; DistinctKeys gives that each function is found), Build/proofs/lanes_valid.bend (2,024; the
+  runtime of the lanes with the depths of Select, the start, the old and the new blocks). lanes_whole.bend (16,089): `whole` and `made` with no premise Valid. Left: Small (fewer than 2^25 nodes, as the builder's law
+  a_program_of_a_small_book asks) and most below 2^16. Validity is said with a host (w = True{}). For a lane without one the runtime is valid too, but that Select's code asks for no pages is not said.
+THE CODE WITH A LIMIT: Program.code has a limit for each try. Coded (lanes_linked.bend): with some limit. lanes_read has both tries (read, read.plain).
+Merged: wip/simspirv 6f14457aa (its lane_named_both.bend needs both_find.bend, which its branch has not: it is back here).
+NEXT: Table of lanes_home_loader.bend (wip/built 25a61e6c2) from Linked.
   shake.ts had lost the line that skips a comment in the first column: a match with such a comment in it lost its last cases in the small book. It is back; a merge of wip/lanesbase takes it away again (seen as one refused def, walk_sel.op.has).
