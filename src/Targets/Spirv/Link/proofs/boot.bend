@@ -1051,7 +1051,7 @@ def boot.grow.served(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, 
   nz: Ov.Yes(U32.is_ne(fp, 0)),
   hsrv: Hs.HostServed(c, m, pc, fp, alt, sp, two, acc, 4, b, req, io, most)) ->
   BootGrow(c, m, pc, fp, alt, sp, two, acc, b, Sv.Spirv.grown(Sv.Spirv.answer(Sp.grants(io)), old, req, most), sz0, sz1, sz2, io, most):
-  (+k, (+m5, (+ws1, (+ts, (+hk, (ec, (+l1, (g5, (one5, (r5_5, (r4_5, hkept))))))))))) = hsrv
+  (+k, (+m5, (+ws1, (+ts, ((+hk, _), (ec, (+l1, (g5, (one5, (r5_5, (r4_5, hkept))))))))))) = hsrv
   +hszb5 = Equal.trans(Maybe<&2, U32>, W.Size(m5, b), W.Size(m, b), Some{szb}, Lo.size(ws1, m, m5, b, l1), hszb)
   +hsz0_5 = Equal.trans(Maybe<&2, U32>, W.Size(m5, 0), W.Size(m, 0), Some{sz0}, Lo.size(ws1, m, m5, 0, l1), hsz0)
   +hsz1_5 = Equal.trans(Maybe<&2, U32>, W.Size(m5, 1), W.Size(m, 1), Some{sz1}, Lo.size(ws1, m, m5, 1, l1), hsz1)
@@ -1104,8 +1104,9 @@ def stop5.ins(+n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: U32,
     O.Mode.const{}, O.Mode.const{}, w0, 0, w0, 0, {==}, {==}, {==}, hc, hxy, hxy)
 
 def boot.stop5.of(+c: Md.Cfg, +most: U32,
-  h: Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg})>) -> BootOom.of(3n, c, most):
-  h
+  +qs: Md.Bytes(), h: Sigma<&2, &2, Nat, k => K.P2(L.Le(k, 3n), Hs.Stop(c, k, Oc.Outcome.out_of_memory{}, qs, most))>) -> BootOom.of(3n, c, most):
+  (+k, (hk, (_, e))) = h
+  (k, (hk, e))
 
 # LAW: Stop(5, End()) reaches Outcome.out_of_memory
 def boot.stop5(+c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
@@ -1114,7 +1115,7 @@ def boot.stop5(+c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp:
   hbl: Bl.Block(Con{Stop5Instr(), Nil{}}, n, m, pc, kc),
   hat: Aw.At(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs)) -> BootOom.of(3n, c, most):
   +w0 = De.Pack(Ma.Op.number(Ma.Op.host{}), 1, 1, 0)
-  boot.stop5.of(c, most,
+  boot.stop5.of(c, most, qs,
     Hs.serve.oom(c, m, pc, fp, alt, sp, two, acc, w0, w0, gs, xs, qs, most,
       Hs.host.serve(c, m, pc, fp, alt, sp, two, acc, 5, w0, 0, w0, 0, gs, xs, qs, most, hcalm, r5, nz, hat,
         +m1 => +ws0 => l0 => stop5.ins(n, m1, pc, kc, fp,

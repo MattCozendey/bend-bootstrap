@@ -966,10 +966,10 @@ def CallMore(+nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, N
   Ic.CallMore(nf, body, vs_args, ws, gs_r, pg, fs, c, gs, qs, most, oks)
 
 def CallTrap(+bound: Nat, +nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +fs: List<&2, Nt.Fun>, -c: Md.Cfg, +gs: List<&2, Maybe<&2, Nat>>, +most: U32, +oks: List<&2, Bool>) -> Data:
+  +fs: List<&2, Nt.Fun>, -c: Md.Cfg, +gs: List<&2, Maybe<&2, Nat>>, -qs: Md.Bytes(), +most: U32, +oks: List<&2, Bool>) -> Data:
   K.P2(OpenAllTrue(gs, oks),
     K.P2({Nt.Ins.run(nf, body, vs_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, fs) == Nt.Res.trap{} : Nt.Res},
-      Sigma<&2, &2, Nat, k => K.P2(L.Le(k, bound), {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg})>))
+      Sigma<&2, &2, Nat, k => K.P2(L.Le(k, bound), Hs.Stop(c, k, Oc.Outcome.no_result{}, qs, most))>))
 
 def CallRet(+bound: Nat, +nf: Nat, +n: Re.Nums, +top: Nat, +two: U32, +bank: Bool, +pc_call: U32,
   +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +vs_caller: List<&2, Nt.Wd>,
@@ -996,7 +996,7 @@ def CallOut(+bound: Nat, +nf: Nat, +n: Re.Nums, +top: Nat, +two: U32, +bank: Boo
   Sigma<&2, &1, List<&2, Bool>, oks =>
     Either<&2, &1, CallWrong(nf, body, vs_args, ws, gs_r, pg, fs, gs, most, oks),
       Either<&2, &1, CallMore(nf, body, vs_args, ws, gs_r, pg, fs, c, gs, qs, most, oks),
-        Either<&2, &1, CallTrap(bound, nf, body, vs_args, ws, gs_r, pg, fs, c, gs, most, oks),
+        Either<&2, &1, CallTrap(bound, nf, body, vs_args, ws, gs_r, pg, fs, c, gs, qs, most, oks),
           CallRet(bound, nf, n, top, two, bank, pc_call, body, vs_args, vs_caller, ws, gs_r, pg, fs, c, m, gs, xs, qs, most, oks)>>>>
 
 # Abstract function-execution contract to be instantiated by `ins.bend`
@@ -1408,19 +1408,19 @@ def tb.le.turns(rs: Md.Bytes(), +fb: Nat) -> L.Le(TurnStepBound(fb), TurnsBound(
 def with.halt(-R: Type, +b: Nat, -c: Md.Cfg, -qs: Md.Bytes(), -out: Re.Bs(), -most: U32,
   h: Tu.TurnHalt.at(b, c, qs, out, most),
   go: @+k: Nat -> L.Le(k, b) -> {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.halt{List.reverse(&2, Re.Bs(), qs), out}} : Md.Cfg} -> R) -> R:
-  (+k, (hk, eh)) = h
+  (+k, (hk, (_, eh))) = h
   go(k)(hk)(eh)
 
-def with.oom(-R: Type, +b: Nat, -c: Md.Cfg, -most: U32,
-  h: Tu.TurnOom.at(b, c, most),
+def with.oom(-R: Type, +b: Nat, -c: Md.Cfg, -qs: Md.Bytes(), -most: U32,
+  h: Tu.TurnOom.at(b, c, qs, most),
   go: @+k: Nat -> L.Le(k, b) -> {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg} -> R) -> R:
-  (+k, (hk, eo)) = h
+  (+k, (hk, (_, eo))) = h
   go(k)(hk)(eo)
 
-def with.trap(-R: Type, +b: Nat, -c: Md.Cfg, -most: U32,
-  h: Tu.TurnTrap.at(b, c, most),
+def with.trap(-R: Type, +b: Nat, -c: Md.Cfg, -qs: Md.Bytes(), -most: U32,
+  h: Tu.TurnTrap.at(b, c, qs, most),
   go: @+k: Nat -> L.Le(k, b) -> {Md.Steps(k, c, most) == Md.Cfg.end{Oc.Outcome.no_result{}} : Md.Cfg} -> R) -> R:
-  (+k, (hk, en)) = h
+  (+k, (hk, (_, en))) = h
   go(k)(hk)(en)
 
 def with.yield(-R: Type, +b: Nat, -c: Md.Cfg, -qs: Md.Bytes(), -most: U32,
@@ -2018,7 +2018,7 @@ def turn.after.run.code(status: Nat, +fb: Nat,
       +tb = TurnStepBound(fb)
       +htb_le = tb.le.turns(rs, fb)
       with.oom(SessionOut(TurnsBound(rs, fb), nf, prog, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most),
-        11n, cfg2, most,
+        11n, cfg2, qs, most,
         Tu.turn.after.run.oom(Re.Nums{ps, ls}, top, two, ws2, gs2, pg2, U32.to_nat(most), Nil{}, w_len, w_adr, bank,
           cfg2, m2, pc9, kc9, 4294967295, gs_2, rs, qs, most, htop5, hgs2, hpg2, r5_2, hi0, hbl9, hat2),
         +k_o => hk_o => eo =>
@@ -2051,7 +2051,7 @@ def turn.after.run.code(status: Nat, +fb: Nat,
       +tb = TurnStepBound(fb)
       +htb_le = tb.le.turns(rs, fb)
       with.trap(SessionOut(TurnsBound(rs, fb), nf, prog, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most),
-        13n, cfg2, most,
+        13n, cfg2, qs, most,
         Tu.turn.after.run.none(Re.Nums{ps, ls}, top, two, ws2, gs2, pg2, U32.to_nat(most), Nil{}, w_len, w_adr, Nt.Wd.num{2n}, bank,
           cfg2, m2, pc9, kc9, 4294967295, gs_2, rs, qs, most, htop5, hgs2, hpg2,
           +xl => +xh => +hrw => num2.ne(Re.Nums{ps, ls}, 0, {==}, xl, xh, hrw),
@@ -2159,7 +2159,7 @@ def turn.after.run.call(+fb: Nat,
               Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_m), cfg0, most), Md.Steps(k_m, Md.Steps(k_pre, cfg0, most), most), Md.Steps(k_m, cfg_r, most),
                 Hs.steps.add(k_pre, k_m, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_m, c, most), Md.Steps(k_pre, cfg0, most), cfg_r, ecfg)),
               eon))))))))}}))
-    case Tuple{+oks_2, Inr{Inr{Inl{Tuple{hoat2, Tuple{etrap, Tuple{+k_t, Tuple{hk_t, et_cfg}}}}}}}}:
+    case Tuple{+oks_2, Inr{Inr{Inl{Tuple{hoat2, Tuple{etrap, Tuple{+k_t, Tuple{hk_t, Tuple{_, et_cfg}}}}}}}}}:
       +prog = Rp.Source.program(~Tune.layout(), c_src)
       +fs = Program.funs(c_src)
       +tb = TurnStepBound(fb)
@@ -2432,7 +2432,7 @@ def turn.after.alloc.wd(w_al: Nt.Wd, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec
       +tb = TurnStepBound(fb)
       +htb_le = tb.le.turns(rs, fb)
       with.oom(SessionOut(TurnsBound(rs, fb), nf, prog, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most),
-        5n, cfg1, most,
+        5n, cfg1, qs, most,
         Tu.turn.after.alloc.oom(Re.Nums{ps, ls}, top, two, Nt.State{ws1, gs1, pg1, U32.to_nat(most), Nil{}}, List.length(&2, Word(8n), x), bank,
           cfg1, m1, pc3, kc3, 4294967295, gs_1, Bool.pick(Md.Bytes(), Nat.is_eq(List.length(&2, Word(8n), x), 0n), rs, Con{x, rs}), qs, most,
           htop5, hgs1, r5_1, hinv1, block, at),
@@ -2537,7 +2537,7 @@ def turn.after.alloc.call(+fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_run: ExecF
             Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_ta, k_m), cfg0, most), Md.Steps(k_m, Md.Steps(k_ta, cfg0, most), most), Md.Steps(k_m, cfg_a, most),
               Hs.steps.add(k_ta, k_m, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_m, c, most), Md.Steps(k_ta, cfg0, most), cfg_a, ecfg)),
             eon))))))))}}))
-    case Tuple{+oks_1, Inr{Inr{Inl{Tuple{hoat1, Tuple{etrap, Tuple{+k_t, Tuple{hk_t, et_cfg}}}}}}}}:
+    case Tuple{+oks_1, Inr{Inr{Inl{Tuple{hoat1, Tuple{etrap, Tuple{+k_t, Tuple{hk_t, Tuple{_, et_cfg}}}}}}}}}:
       +prog = Rp.Source.program(~Tune.layout(), c_src)
       +fs = Program.funs(c_src)
       +tb = TurnStepBound(fb)
@@ -2733,7 +2733,7 @@ def run.turn.sized(fits: Bool, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_pair:
       +tb = TurnStepBound(fb)
       +htb_le = tb.le.turns(rs, fb)
       with.oom(SessionOut(TurnsBound(rs, fb), nf, prog, x, rs, ws, gs_r, pg, cfg, gs, qs, most),
-        3n, cfg, most,
+        3n, cfg, qs, most,
         Tu.turn.input.oom(Re.Nums{ps, ls}, top, two, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, bank, x, rs,
           cfg, m, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), 4294967295, gs, qs, most, hno, r5, hinv, hbl_turn, hat),
         +k_o => hk_o => eo =>

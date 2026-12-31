@@ -482,7 +482,7 @@ def ExecOut(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, +vs: List<
   Sigma<&2, &1, List<&2, Bool>, oks =>
     Either<&2, &1, Ss.CallWrong(nf, body, vs, St.ws(st), St.gs_r(st), St.pg(st), Env.fs(ev), Mch.gs(mc), Env.most(ev), oks),
       Either<&2, &1, Ss.CallMore(nf, body, vs, St.ws(st), St.gs_r(st), St.pg(st), Env.fs(ev), Mch.cfg(mc), Mch.gs(mc), Env.qs(ev), Env.most(ev), oks),
-        Either<&2, &1, Ss.CallTrap(bound, nf, body, vs, St.ws(st), St.gs_r(st), St.pg(st), Env.fs(ev), Mch.cfg(mc), Mch.gs(mc), Env.most(ev), oks),
+        Either<&2, &1, Ss.CallTrap(bound, nf, body, vs, St.ws(st), St.gs_r(st), St.pg(st), Env.fs(ev), Mch.cfg(mc), Mch.gs(mc), Env.qs(ev), Env.most(ev), oks),
           ExecRet(bound, nf, ev, cl, body, vs, st, mc, oks)>>>>
 
 # CPS unpackers for tuple outputs (Bend2 matches only parameters/fields)
@@ -767,7 +767,7 @@ def out.more.on(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, +vs: L
   +hk: L.Le(nf, k), em: {InsRun(nf, body, vs, st, ev, Nil{}) == Nt.Res.more{} : Nt.Res},
   on: Sigma<&2, &2, List<&2, U32>, vs_on => Sigma<&2, &2, Mm.Buffers, mb_on =>
     Sigma<&2, &2, Nat, b_on => Sigma<&2, &2, Md.Rest, r_on =>
-      K.P2({Ic.Rest.reqs(r_on) == Env.qs(ev) : Md.Bytes()}, {Md.Steps(k, Mch.cfg(mc), Env.most(ev)) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg})>>>>) ->
+      K.P2({Md.Rest.reqs(r_on) == Env.qs(ev) : Md.Bytes()}, {Md.Steps(k, Mch.cfg(mc), Env.most(ev)) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg})>>>>) ->
   ExecOut(bound, nf, ev, cl, body, vs, st, mc):
   (+vs_on, (+mb_on, (+b_on, (+r_on, hon)))) = on
   (Nil{}, Inr{Inl{(Ss.open_all_true.nil(Mch.gs(mc)), (em, (k, (vs_on, (mb_on, (b_on, (r_on, (hk, hon))))))))}})
@@ -787,7 +787,7 @@ def out.more.at(+bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +bank: Bool,
 def out.trap(+b1: Nat, +bound: Nat, +nf: Nat, +ev: Env, +cl: Cal, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch,
   +hle: L.Le(b1, bound),
   et: {InsRun(nf, body, vs, st, ev, Nil{}) == Nt.Res.trap{} : Nt.Res},
-  tr: Is.TrapOut5(b1, Mch.cfg(mc), Env.most(ev))) ->
+  tr: Is.TrapOut5(b1, Mch.cfg(mc), Env.qs(ev), Env.most(ev))) ->
   ExecOut(bound, nf, ev, cl, body, vs, st, mc):
   (+k, (+hk, hend)) = tr
   (Nil{}, Inr{Inr{Inl{(Ss.open_all_true.nil(Mch.gs(mc)), (et, (k, (K.le.trans(k, b1, bound, hk, hle), hend))))}}})
@@ -833,9 +833,7 @@ def out.lift_ex(+b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +nf2: Nat, +ev: Env, 
         (Equal.trans(Nt.Res, InsRun(nf, body, vs, st, ev, List.append(&2, Bool, oks1, oks2)),
           InsRun(nf2, body2, vs2, st2, ev, oks2), Nt.Res.trap{}, erun(oks2), et),
          (Nat.add(k1, k2), (K.le.trans(Nat.add(k1, k2), Nat.add(b1, b2), bound, Ct.le.add(k1, b1, k2, b2, hk1, hk2), hle),
-           Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
-             Md.Steps(k2, Md.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Md.Cfg.end{Oc.Outcome.no_result{}},
-             Hs.steps.add(k1, k2, Mch.cfg(mc), Env.most(ev)), hend)))))}}})
+           Hs.stop.after(k1, k2, Mch.cfg(mc), Oc.Outcome.no_result{}, Env.qs(ev), Env.most(ev), hend)))))}}})
     case Tuple{+oks2, Inr{Inr{Inr{Tuple{+w_out, Tuple{+ws3, Tuple{+gs_r3, Tuple{+pg3, Tuple{+k2, Tuple{+m2, Tuple{+gs2, Tuple{Tuple{+hk2, Tuple{hgr2, Tuple{ho2, Tuple{s3_2, Tuple{hsi2, at2}}}}}, er}}}}}}}}}}}}:
       +oks = List.append(&2, Bool, oks1, oks2)
       +sp0 = Cal.sp(cl)
@@ -934,9 +932,7 @@ def out.chain_call(+b1: Nat, +b_cal: Nat, +b_d: Nat, +bound: Nat, +p: Nat, +ev: 
           (K.le.trans(Nat.add(k1, k2), Nat.add(b1, Nat.add(b_cal, b_d)), bound,
             Li.le([k1, b1, k2, b_cal, b_d], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.v{2n}, Li.E.v{3n}}],
               Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}, (hk1, (hk2, Unit{})), {==}), hle),
-           Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
-             Md.Steps(k2, Md.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Md.Cfg.end{Oc.Outcome.no_result{}},
-             Hs.steps.add(k1, k2, Mch.cfg(mc), Env.most(ev)), hend)))))}}})
+           Hs.stop.after(k1, k2, Mch.cfg(mc), Oc.Outcome.no_result{}, Env.qs(ev), Env.most(ev), hend)))))}}})
     case Tuple{+oks1, Inr{Inr{Inr{Tuple{+w_out, Tuple{+ws2, Tuple{+gs_r2, Tuple{+pg2, Tuple{+k2, Tuple{+m2, Tuple{+gs2, Tuple{Tuple{+hk2, Tuple{hgr1, Tuple{ho1, Tuple{+s3_2, Tuple{hsi2, at2}}}}}, er_f}}}}}}}}}}}}:
       +st2 : St = St{ws2, gs_r2, pg2}
       +k12 = Nat.add(k1, k2)
@@ -1101,9 +1097,7 @@ def out.chain_fix(+b1: Nat, +b_cal: Nat, +b_d: Nat, +bound: Nat, +p: Nat, +ev: E
           (K.le.trans(Nat.add(k1, k2), Nat.add(b1, Nat.add(b_cal, Nat.add(4n, b_d))), bound,
             Li.le([k1, b1, k2, b_cal, b_d], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.v{2n}, Li.E.v{3n}}],
               Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{3n}, Li.E.a{Li.E.k{4n}, Li.E.v{4n}}}}, (hk1, (hk2, Unit{})), {==}), hle),
-           Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), Mch.cfg(mc), Env.most(ev)),
-             Md.Steps(k2, Md.Steps(k1, Mch.cfg(mc), Env.most(ev)), Env.most(ev)), Md.Cfg.end{Oc.Outcome.no_result{}},
-             Hs.steps.add(k1, k2, Mch.cfg(mc), Env.most(ev)), hend)))))}}})
+           Hs.stop.after(k1, k2, Mch.cfg(mc), Oc.Outcome.no_result{}, Env.qs(ev), Env.most(ev), hend)))))}}})
     case Tuple{+oks1, Inr{Inr{Inr{Tuple{+w_out, Tuple{+ws2, Tuple{+gs_r2, Tuple{+pg2, Tuple{+k2, Tuple{+m2, Tuple{+gs2, Tuple{Tuple{+hk2, Tuple{hgr1, Tuple{ho1, Tuple{+s3_2, Tuple{hsi2, at2}}}}}, er_f}}}}}}}}}}}}:
       +st2 : St = St{ws2, gs_r2, pg2}
       out.chain_fix.ret_check(Nt.Test.run(Nt.Test.none{}, w_out, w_out),

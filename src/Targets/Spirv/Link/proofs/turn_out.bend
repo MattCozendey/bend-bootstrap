@@ -40,11 +40,6 @@ import ./session.bend as Ss
 # Statement
 # ---------
 
-def Rest.ins(r: Md.Rest) -> Md.Bytes():
-  match r:
-    case Md.Rest{_, _, xs, _}:
-      xs
-
 # how the host ends when the turn ends in t, after the requests qs
 def Turn.outcome(t: Nt.Turn, qs: Md.Bytes()) -> Maybe<&2, Oc.Outcome>:
   match t:
@@ -72,7 +67,7 @@ def Starts(+top: Nat, +at_turn: U32, +bank: Bool, -cfg: Md.Cfg, +m: Mm.Buffers, 
 # the machine runs, and the host still has xs and qs
 def Quiet(-c: Md.Cfg, +xs: Md.Bytes(), +qs: Md.Bytes()) -> Data:
   Sigma<&2, &2, List<&2, U32>, vs => Sigma<&2, &2, Mm.Buffers, mb => Sigma<&2, &2, Nat, b => Sigma<&2, &2, Md.Rest, r =>
-    K.P2({Rest.ins(r) == xs : Md.Bytes()}, K.P2({Ic.Rest.reqs(r) == qs : Md.Bytes()}, {c == Md.Cfg.on{vs, mb, b, r} : Md.Cfg}))>>>>
+    K.P2({Md.Rest.ins(r) == xs : Md.Bytes()}, K.P2({Md.Rest.reqs(r) == qs : Md.Bytes()}, {c == Md.Cfg.on{vs, mb, b, r} : Md.Cfg}))>>>>
 
 # the turn asks q, k1 + k2 steps after cfg0. At k1 the input is gone and the request is not made yet
 def Asks(ctx: Ss.TurnContext, -t: Nt.Turn, -cfg0: Md.Cfg) -> Data:
@@ -90,13 +85,13 @@ def Goes(ctx: Ss.TurnContext, -cfg0: Md.Cfg) -> Data:
   match ctx:
     case Ss.TurnContext{_, +nf, _, _, _, _, _, _, _, _, +qs, +most}:
       Sigma<&2, &2, Nat, k => Sigma<&2, &2, List<&2, U32>, vs => Sigma<&2, &2, Mm.Buffers, mb => Sigma<&2, &2, Nat, b => Sigma<&2, &2, Md.Rest, r =>
-        K.P2(L.Le(nf, k), K.P2({Ic.Rest.reqs(r) == qs : Md.Bytes()}, {Md.Steps(k, cfg0, most) == Md.Cfg.on{vs, mb, b, r} : Md.Cfg}))>>>>>
+        K.P2(L.Le(nf, k), K.P2({Md.Rest.reqs(r) == qs : Md.Bytes()}, {Md.Steps(k, cfg0, most) == Md.Cfg.on{vs, mb, b, r} : Md.Cfg}))>>>>>
 
 def Ends(ctx: Ss.TurnContext, -t: Nt.Turn, -cfg0: Md.Cfg) -> Data:
   match ctx:
     case Ss.TurnContext{+fb, _, _, _, _, _, _, _, _, _, +qs, +most}:
       Sigma<&2, &2, Nat, k => Sigma<&2, &2, Oc.Outcome, o =>
-        K.P2({Turn.outcome(t, qs) == Some{o} : Maybe<&2, Oc.Outcome>}, K.P2(L.Le(k, Ss.TurnStepBound(fb)), {Md.Steps(k, cfg0, most) == Md.Cfg.end{o} : Md.Cfg}))>>
+        K.P2({Turn.outcome(t, qs) == Some{o} : Maybe<&2, Oc.Outcome>}, K.P2(L.Le(k, Ss.TurnStepBound(fb)), Hs.Stop(cfg0, k, o, qs, most)))>>
 
 # what the machine does from cfg0 on when the turn is t
 def Does(+ctx: Ss.TurnContext, -t: Nt.Turn, -cfg0: Md.Cfg) -> Data:
@@ -142,23 +137,29 @@ def out.wrong(+ctx: Ss.TurnContext, +t: Nt.Turn, +cfg0: Md.Cfg, e: {t == Nt.Turn
   Inl{e}
 
 def out.more(ctx: Ss.TurnContext, +t: Nt.Turn, +cfg0: Md.Cfg, +cfg1: Md.Cfg, +k1: Nat, +k2: Nat, +vs: List<&2, U32>, +mb: Mm.Buffers, +b: Nat, +r: Md.Rest, e: {t == Nt.Turn.more{} : Nt.Turn},
-  e1: {Md.Steps(k1, cfg0, Ctx.most(ctx)) == cfg1 : Md.Cfg}, hge: L.Le(Ctx.nf(ctx), k2), hq: {Ic.Rest.reqs(r) == Ctx.qs(ctx) : Md.Bytes()}, on: {Md.Steps(k2, cfg1, Ctx.most(ctx)) == Md.Cfg.on{vs, mb, b, r} : Md.Cfg}) -> Does(ctx, t, cfg0):
+  e1: {Md.Steps(k1, cfg0, Ctx.most(ctx)) == cfg1 : Md.Cfg}, hge: L.Le(Ctx.nf(ctx), k2), hq: {Md.Rest.reqs(r) == Ctx.qs(ctx) : Md.Bytes()}, on: {Md.Steps(k2, cfg1, Ctx.most(ctx)) == Md.Cfg.on{vs, mb, b, r} : Md.Cfg}) -> Does(ctx, t, cfg0):
   match ctx e1 hge hq on:
     case Ss.TurnContext{+fb, +nf, +c_src, +ds, +top, +ps, +ls, +at_turn, +bank, +rs, +qs, +most} e1 hge hq on:
       Inr{Inl{(e, (Nat.add(k1, k2), (vs, (mb, (b, (r, (Ss.le.add.l(nf, k1, k2, hge), (hq,
         Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), cfg0, most), Md.Steps(k2, cfg1, most), Md.Cfg.on{vs, mb, b, r}, steps.then(k1, k2, cfg0, cfg1, most, e1), on)))))))))}}
 
 def out.end(ctx: Ss.TurnContext, +t: Nt.Turn, +u: Nt.Turn, +cfg0: Md.Cfg, +cfg1: Md.Cfg, +k1: Nat, +k2: Nat, +o: Oc.Outcome, e: {t == u : Nt.Turn}, eo: {Turn.outcome(u, Ctx.qs(ctx)) == Some{o} : Maybe<&2, Oc.Outcome>},
-  e1: {Md.Steps(k1, cfg0, Ctx.most(ctx)) == cfg1 : Md.Cfg}, e2: {Md.Steps(k2, cfg1, Ctx.most(ctx)) == Md.Cfg.end{o} : Md.Cfg}, hk: L.Le(Nat.add(k1, k2), Ss.TurnStepBound(Ctx.fb(ctx)))) -> Does(ctx, t, cfg0):
+  e1: {Md.Steps(k1, cfg0, Ctx.most(ctx)) == cfg1 : Md.Cfg}, e2: Hs.Stop(cfg1, k2, o, Ctx.qs(ctx), Ctx.most(ctx)), hk: L.Le(Nat.add(k1, k2), Ss.TurnStepBound(Ctx.fb(ctx)))) -> Does(ctx, t, cfg0):
   match ctx eo e1 e2 hk:
     case Ss.TurnContext{+fb, +nf, +c_src, +ds, +top, +ps, +ls, +at_turn, +bank, +rs, +qs, +most} eo e1 e2 hk:
       Inr{Inr{Inl{(Nat.add(k1, k2), (o, ((%Equal.sym(Nt.Turn, t, u, e) : {Turn.outcome(_, qs) == Some{o} : Maybe<&2, Oc.Outcome>}; eo), (hk,
-        Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, k2), cfg0, most), Md.Steps(k2, cfg1, most), Md.Cfg.end{o}, steps.then(k1, k2, cfg0, cfg1, most, e1), e2)))))}}}
+        Hs.stop.after(k1, k2, cfg0, o, qs, most, (%Equal.sym(Md.Cfg, Md.Steps(k1, cfg0, most), cfg1, e1) : Hs.Stop(_, k2, o, qs, most); e2))))))}}}
 
 def quiet.of(+c: Md.Cfg, +d: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(),
   e: {c == d : Md.Cfg}, hat: Aw.At(d, m, pc, fp, alt, sp, two, acc, gs, xs, qs)) -> Quiet(c, xs, qs):
   (+up, (+left, (+b, (+ts, ((+o, ec), _))))) = hat
   (Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, pc, fp, alt, sp, two, acc, m}, o), (m, (b, (Md.Rest{ts, gs, xs, qs}, ({==}, ({==}, Equal.trans(Md.Cfg, c, d, Md.Cfg.on{Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, pc, fp, alt, sp, two, acc, m}, o), m, b, Md.Rest{ts, gs, xs, qs}}, e, ec)))))))
+
+# the end that a lemma of turn.bend gives
+def with.stop(-R: Type, +b: Nat, -c: Md.Cfg, -o: Oc.Outcome, -qs: Md.Bytes(), -most: U32, h: Sigma<&2, &2, Nat, k => K.P2(L.Le(k, b), Hs.Stop(c, k, o, qs, most))>,
+  go: @+k: Nat -> L.Le(k, b) -> Hs.Stop(c, k, o, qs, most) -> R) -> R:
+  (+k, (hk, e)) = h
+  go(k)(hk)(e)
 
 def bound.trap(+fb: Nat, +k1: Nat, +b1: Nat, +k2: Nat, +h1: L.Le(k1, b1), +h2: L.Le(k2, fb), +h: L.Le(Nat.add(Nat.add(b1, fb), 15n), Ss.TurnStepBound(fb))) -> L.Le(Nat.add(k1, k2), Ss.TurnStepBound(fb)):
   K.le.trans(Nat.add(k1, k2), Nat.add(b1, fb), Ss.TurnStepBound(fb), Ss.le.add(k1, b1, k2, fb, h1, h2),
@@ -203,7 +204,7 @@ def turn.after.run.read0(rd: Maybe<&2, Re.Bs()>, +fb: Nat, +nf: Nat, +c_src: Rp.
       (oks_pre, out.wrong(Ss.TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most}, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), cfg0, et0))
     case Some{+out} erd0 et0:
       +prog = Rp.Source.program(~Tune.layout(), c_src)
-      Ss.with.halt(Out(Ss.TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most}, x, ws_0, gs_0_r, pg_0, cfg0), 9n, cfg2, qs, out, most,
+      with.stop(Out(Ss.TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most}, x, ws_0, gs_0_r, pg_0, cfg0), 9n, cfg2, Oc.Outcome.halt{List.reverse(&2, Re.Bs(), qs), out}, qs, most,
         Tu.turn.after.run.halt(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), ws2, gs2, pg2, U32.to_nat(most), Nil{}, w_len, w_adr, bank, out,
           cfg2, m2, pc9, kc9, 4294967295, gs_2, rs, qs, most, htop5, hgs2, hpg2, erd0, r5_2, hinv2, hbl9, hat2),
         +k_h => hk_h => eh => (oks_pre, out.end(Ss.TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most}, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), Nt.Turn.halt{out}, cfg0, cfg2, k_pre, k_h, Oc.Outcome.halt{List.reverse(&2, Re.Bs(), qs), out}, et0, {==}, ecfg, eh,
@@ -291,7 +292,7 @@ def turn.after.run.code(status: Nat, +fb: Nat,
         {==}, r5_2, hi0, hbl9, hat2)
     case 1n et0 hi0:
       +prog = Rp.Source.program(~Tune.layout(), c_src)
-      Ss.with.oom(Out(Ss.TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most}, x, ws_0, gs_0_r, pg_0, cfg0), 11n, cfg2, most,
+      with.stop(Out(Ss.TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most}, x, ws_0, gs_0_r, pg_0, cfg0), 11n, cfg2, Oc.Outcome.out_of_memory{}, qs, most,
         Tu.turn.after.run.oom(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), ws2, gs2, pg2, U32.to_nat(most), Nil{}, w_len, w_adr, bank,
           cfg2, m2, pc9, kc9, 4294967295, gs_2, rs, qs, most, htop5, hgs2, hpg2, r5_2, hi0, hbl9, hat2),
         +k_o => hk_o => eo => (oks_pre, out.end(Ss.TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most}, Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), oks_pre}), Nt.Turn.memory{}, cfg0, cfg2, k_pre, k_o, Oc.Outcome.out_of_memory{},
@@ -299,7 +300,7 @@ def turn.after.run.code(status: Nat, +fb: Nat,
           bound.end(fb, 11n, k_pre, b_pre, k_o, hk_pre, hk_o, {==}, hbp_le))))
     case 2n et0 hi0:
       +prog = Rp.Source.program(~Tune.layout(), c_src)
-      Ss.with.trap(Out(Ss.TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most}, x, ws_0, gs_0_r, pg_0, cfg0), 13n, cfg2, most,
+      with.stop(Out(Ss.TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most}, x, ws_0, gs_0_r, pg_0, cfg0), 13n, cfg2, Oc.Outcome.no_result{}, qs, most,
         Tu.turn.after.run.none(Re.Nums{ps, ls}, top, U32.mul(2, U32.from_nat(top)), ws2, gs2, pg2, U32.to_nat(most), Nil{}, w_len, w_adr, Nt.Wd.num{2n}, bank,
           cfg2, m2, pc9, kc9, 4294967295, gs_2, rs, qs, most, htop5, hgs2, hpg2,
           +xl => +xh => +hrw => Ss.num2.ne(Re.Nums{ps, ls}, 0, {==}, xl, xh, hrw),
@@ -599,8 +600,8 @@ def turn.after.alloc.wd(w_al: Nt.Wd, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec
       +r5_1 = Ic.state_inv.r5(n, top, two, ws1, gs1, pg1, U32.to_nat(most), vs1, Nil{}, bank, m1, most, hsi1_0)
       +hgs1 = Ic.state_inv.gs8(n, top, two, ws1, gs1, pg1, U32.to_nat(most), vs1, Nil{}, bank, m1, most, hsi1_0)
       +tb = Ss.TurnStepBound(fb)
-      Ss.with.oom(Out(Ss.TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most}, x, ws_0, gs_0_r, pg_0, cfg0),
-        5n, cfg1, most,
+      with.stop(Out(Ss.TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most}, x, ws_0, gs_0_r, pg_0, cfg0),
+        5n, cfg1, Oc.Outcome.out_of_memory{}, qs, most,
         Tu.turn.after.alloc.oom(Re.Nums{ps, ls}, top, two, Nt.State{ws1, gs1, pg1, U32.to_nat(most), Nil{}}, List.length(&2, Word(8n), x), bank,
           cfg1, m1, pc3, kc3, 4294967295, gs_1, Bool.pick(Md.Bytes(), Nat.is_eq(List.length(&2, Word(8n), x), 0n), rs, Con{x, rs}), qs, most,
           htop5, hgs1, r5_1, hinv1, block, at),
@@ -839,8 +840,8 @@ def run.turn.sized(fits: Bool, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_pair:
       +pc = U32.add(at_turn, 1)
       +kc = U32.add(pc, 76)
       +tb = Ss.TurnStepBound(fb)
-      Ss.with.oom(Out(Ss.TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most}, x, ws, gs_r, pg, cfg),
-        3n, cfg, most,
+      with.stop(Out(Ss.TurnContext{fb, nf, c_src, ds, top, ps, ls, at_turn, bank, rs, qs, most}, x, ws, gs_r, pg, cfg),
+        3n, cfg, Oc.Outcome.out_of_memory{}, qs, most,
         Tu.turn.input.oom(Re.Nums{ps, ls}, top, two, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, bank, x, rs,
           cfg, m, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), 4294967295, gs, qs, most, hno, r5, hinv, hbl_turn, hat),
         +k_o => hk_o => eo =>
