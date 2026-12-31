@@ -47,7 +47,7 @@ def get.new(+own9: Ow.Own, +x: Ss.Fix, +a: Nat, p: Sp.Pt, at: SpQ.At(own9, x, p,
     case Sp.Pt{+env, +k, +n, +ls, +h, +e, +fs} Tuple{_, Tuple{_, Tuple{+len, _}}}:
       SeQ.exp.loc(own9, i, n, Nt.Wds.snoc(ls, w), w, (%len : {Nt.Wds.get(Nt.Wds.snoc(ls, w), _) == Some{w} : Maybe<&2, Nt.Wd>}; Se.get.last(ls, w)))
 
-def again(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, room), +b: Fl.Atom, fits: Ss.T(Fl.Atom.fits(b)), +v: Fl.Val, ev: {Sp.Pt.val(pt, b) == Some{v} : Maybe<&2, Fl.Val>}, +w: Nt.Wd,
+def again(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, room), +b: Fl.Atom, fits: Ss.T(Fl.Atom.fits(b)), +v: Fl.Val, ev: {Sp.Pt.val(pt, b) == Some{v} : Maybe<&2, Fl.Val>}, +w: Nt.Wd,
   +live: SsQ.Here.live(own9, x, Sp.Pt.h(pt))) -> Hp.Ex(Sv.Ad, a => StQ.Given(own9, Sp.Pt.local(pt, w, Sp.Pt.h(pt)), b, v, a)):
   StQ.given.word(own9, Sp.Pt.local(pt, w, Sp.Pt.h(pt)), b, v, SnQ.atom.word(own9, b, Sp.Pt.local(pt, w, Sp.Pt.h(pt)), x, fine, room, SpQ.at.local(own9, x, 0n, room, pt, at, w, Sp.Pt.h(pt), live, ShQ.after.refl(own9, Sp.Pt.h(pt))), fits, v, ev))
 

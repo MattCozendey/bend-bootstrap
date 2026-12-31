@@ -17,7 +17,6 @@ import ../rel.bend as Re
 import ../sim_env.bend as Se
 import ./sim_atoms.bend as SaQ
 import ../rt_kit.bend as Rk
-import ./sim_env.bend as SeQ
 
 def locs.all(+own9: Ow.Own, h: Ss.Here, +ws: List<&2, Nt.Wd>) -> {Nt.State.exps(SsQ.Here.state(own9, h), Sl.Exp.locs(Nv.Wds.length(ws), 0n, Nil{}), ws) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}:
   match h:
@@ -25,14 +24,14 @@ def locs.all(+own9: Ow.Own, h: Ss.Here, +ws: List<&2, Nt.Wd>) -> {Nt.State.exps(
       %K.app.nil(Nt.Wd, ws) : {Nt.State.exps(Ow.state(own9, m, r, g), Sl.Exp.locs(Nv.Wds.length(ws), 0n, Nil{}), ws) == Some{_} : Maybe<&2, List<&2, Nt.Wd>>}
       Ow.locs.run(own9, ws, 0n, Nil{}, Nil{}, ws, m, r, g, En.gets.refl(ws), {==})
 
-def box.code(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +k: List<&2, Word(8n)>, +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +n: Nat, +lw: {Nv.Wds.length(ws) == n : Nat}, +len: {Fl.Val.length(vs) == n : Nat},
+def box.code(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +k: List<&2, Word(8n)>, +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +n: Nat, +lw: {Nv.Wds.length(ws) == n : Nat}, +len: {Fl.Val.length(vs) == n : Nat},
   +few: Gc.And(Gc.Le(1n, n), Gc.Le(n, 15n)), +room: Ss.Here.room(h, n), +data: {Nt.Wd.all_data(ws) == Fl.Val.is_data.go(vs, True{}) : Bool}, +holds: SsQ.Here.all(own9, h, Re.Val.tree(vs, True{}), ws), +p: Nat) ->
   SsQ.Gives(own9, x, n, h, Re.Tree.of(Fl.Val.ctor{k, vs}), Nt.Ins.run(p, Nt.Ins.cell{Nt.Cell.ctor{k, n}, Sl.Exp.locs(n, 0n, Nil{}), Nt.Ins.ret{Nt.Exp.loc{n}}}, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x))):
   (some, most) = few
   +m = Nv.Wds.length(ws)
   +mn = Equal.sym(Nat, m, n, lw)
   %lw : SsQ.Gives(own9, x, _, h, Re.Tree.of(Fl.Val.ctor{k, vs}), Nt.Ins.run(p, Nt.Ins.cell{Nt.Cell.ctor{k, _}, Sl.Exp.locs(_, 0n, Nil{}), Nt.Ins.ret{Nt.Exp.loc{_}}}, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x)))
-  RkQ.cell.last(own9, x, fine, p, Nt.Cell.ctor{k, m}, Sl.Exp.locs(m, 0n, Nil{}), m, ws, h, live, ws, Re.Val.tree(vs, True{}), Re.Tree.of(Fl.Val.ctor{k, vs}), locs.all(own9, h, ws), holds,
+  RkQ.cell.last(own9, x, fine, p, Nt.Cell.ctor{k, m}, Sl.Exp.locs(m, 0n, Nil{}), m, ws, h, live, ws, Re.Val.tree(vs, True{}), Re.Tree.of(Fl.Val.ctor{k, vs}), locs.all(own9, h, ws), holds, Unit{},
     ({==}, ((%mn : Gc.Le(1n, _); some), (%mn : Gc.Le(_, 15n); most))), (%mn : Ss.Here.room(h, _); room),
     Me9.box.tree(k, vs, ws, m, Equal.trans(Nat, Fl.Val.length(vs), n, m, len, mn), (%mn : Gc.Le(1n, _); some), data), +w => Se.get.last(ws, w))
 

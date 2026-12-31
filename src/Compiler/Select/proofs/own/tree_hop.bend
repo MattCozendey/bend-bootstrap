@@ -21,7 +21,7 @@ import ../../../Runtime/proofs/gc_ops.bend as O
 import ../../../Runtime/impl.bend as Rt
 import ../rt_kit.bend as Rk
 
-def hop.live(+own9: Ow.Own, x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, 8n)) -> SsQ.Here.live(own9, x, Me9.Hop(h)):
+def hop.live(+own9: Ow.Own, x: Ss.Fix, fine: SsQ.Fix.fine(own9, x), h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, 8n)) -> SsQ.Here.live(own9, x, Me9.Hop(h)):
   match x fine h:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old}:
       ShQ.live.in(own9, y, q, max, st, ps, m, Hp.Regs.at(r, 8n+Gc.Regs.hp(r)), g, new, old,
@@ -37,7 +37,7 @@ def hop.holds(+own9: Ow.Own, h: Ss.Here, +z: Gc.Tree, +w: Nt.Wd, holds: SsQ.Here
     case Ss.Here{_, _, _, _, _}:
       holds
 
-def hp.fits(+own9: Ow.Own, x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, 8n)) -> {Nt.Nat.fits(8n+Me9.Here.hp(h)) == True{} : Bool}:
+def hp.fits(+own9: Ow.Own, x: Ss.Fix, fine: SsQ.Fix.fine(own9, x), h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, 8n)) -> {Nt.Nat.fits(8n+Me9.Here.hp(h)) == True{} : Bool}:
   match x fine h:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old}:
       +live0 = {ShQ.live.out(own9, y, q, max, st, ps, m, r, g, new, old, live) : Ow.Live(own9, y, q, max, r, g, new, old)}
@@ -56,7 +56,7 @@ def set.of(+own9: Ow.Own, h: Ss.Here) -> {Nt.State.set(SsQ.Here.state(own9, h), 
     case Ss.Here{+m, +r, +g, _, _}:
       Ow.set.hp(own9, m, r, g, 8n+Gc.Regs.hp(r))
 
-def hop.run(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, 8n), +n: Nat, +c: Nt.Ins, +ls: List<&2, Nt.Wd>) ->
+def hop.run(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, 8n), +n: Nat, +c: Nt.Ins, +ls: List<&2, Nt.Wd>) ->
   {Nt.Ins.run(n, Nt.Ins.set{Nt.Reg.hp(), Aw.Next.exp(), c}, ls, SsQ.Here.state(own9, h), Ss.Fix.fs(x)) == Nt.Ins.run(n, c, ls, SsQ.Here.state(own9, Me9.Hop(h)), Ss.Fix.fs(x)) : Nt.Res}:
   Equal.trans(Nt.Res, Nt.Ins.run(n, Nt.Ins.set{Nt.Reg.hp(), Aw.Next.exp(), c}, ls, SsQ.Here.state(own9, h), Ss.Fix.fs(x)), Nt.Ins.run(n, c, ls, Nt.State.set(SsQ.Here.state(own9, h), Nt.Reg.hp(), Me9.Next.wd(h)), Ss.Fix.fs(x)), Nt.Ins.run(n, c, ls, SsQ.Here.state(own9, Me9.Hop(h)), Ss.Fix.fs(x)),
     Rk.run.set(n, Nt.Reg.hp(), Aw.Next.exp(), c, ls, SsQ.Here.state(own9, h), Ss.Fix.fs(x), Me9.Next.wd(h), next.of(own9, h, ls, hp.fits(own9, x, fine, h, live, room))),
