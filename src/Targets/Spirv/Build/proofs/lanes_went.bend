@@ -225,12 +225,45 @@ def Point.went(own: Maybe<&2, S.Own>, +bl: S.Blocks(), +p: S.Point, +q: S.Point,
     case Some{S.Own{_, +o, +fs}}:
       +b = S.Offer.beside(o)
       +gs = Nc.Beside.frames(b, fs)
-      Gc.Alt(Gc.And({n == 0n : Nat}, {p == q : S.Point}), Gc.Alt(Gc.And({Fl.State.run(n, bl, S.Point.step(bl, p)) == S.Point.step(bl, q) : Fl.Step}, Ss.Above(Nat.sub(n, 1n), bl, S.Point.step(bl, p), gs)),
+      Gc.Alt(Gc.And({n == 0n : Nat}, {p == q : S.Point}), Gc.Alt(Gc.And(Gc.Le(1n, n), Gc.And({Fl.State.run(n, bl, S.Point.step(bl, p)) == S.Point.step(bl, q) : Fl.Step}, Ss.Above(Nat.sub(n, 1n), bl, S.Point.step(bl, p), gs))),
         Gc.And({p == S.Point.call{S.Offer.enter(o, fs)} : S.Point}, Hp.Ex(Nat, m => Gc.And({n == 1n+m : Nat}, Gc.And({Fl.State.run(m, bl, S.Beside.go(b, fs)) == S.Point.step(bl, q) : Fl.Step}, Ss.Above(Nat.sub(m, 1n), bl, S.Beside.go(b, fs), gs)))))))
+
+# A helper that began is not at the enter of the frame of its offer. The two can be one call when the value of the work is Val.opq, so the state tells them apart by S.Call.is_own, and so does this
+def Point.begun(own: Maybe<&2, S.Own>, p: S.Point) -> Data:
+  match p:
+    case S.Point.call{+c}:
+      {S.Call.is_own(own, c) == False{} : Bool}
+    case _:
+      Unit
+
+# the frames that get the value of the work
+def Own.frames(own: Maybe<&2, S.Own>) -> S.Frames():
+  match own:
+    case None{}:
+      Nil{}
+    case Some{S.Own{_, o, fs}}:
+      Nc.Beside.frames(S.Offer.beside(o), fs)
+
+# the open offers of a task at p wait on its frames, above those that get the value of its work (gs). S.Entry.fine says so too
+def Entries.open(es: List<&2, S.Entry>, +bl: S.Blocks(), +p: S.Point, +gs: S.Frames()) -> Data:
+  match es:
+    case Nil{}:
+      Unit
+    case Con{S.Entry{_, S.Offer{+f, +b}, S.Phase.open{}, +fs}, rest}:
+      Gc.And(Gc.And(Hp.Ex(Nat, k => {Nc.Frame.beside(k, bl, [0n], f, Fl.Val.opq{}) == Some{b} : Maybe<&2, Nc.Beside>}),
+        Gc.And(Hp.Ex(S.Frames(), us => {S.Point.stay(p) == List.append(&2, Fl.Frame, us, Con{f, fs}) : S.Frames()}), Hp.Ex(S.Frames(), us => {fs == List.append(&2, Fl.Frame, us, gs) : S.Frames()}))), Entries.open(rest, bl, p, gs))
+    case Con{_, rest}:
+      Entries.open(rest, bl, p, gs)
+
+# what holds of a task that did a step: all its offers may be new. A task has at most 8 (N.Offers.most)
+def Task.new(+bl: S.Blocks(), u: S.Task) -> Data:
+  match u:
+    case S.Task{+own, _, +p, +es}:
+      Gc.And(Point.begun(own, p), Gc.And(Gc.Le(List.length(&2, S.Entry, es), 8n), Entries.open(es, bl, p, Own.frames(own))))
 
 # The task t became u by n steps of Flow. With no step it has no new offer
 def Task.went(+bl: S.Blocks(), +had: Nats(), +had1: Nats(), +t: S.Task, +u: S.Task, +n: Nat) -> Data:
-  Gc.And({Task.own(t) == Task.own(u) : Maybe<&2, S.Own>}, Gc.And(Point.went(Task.own(t), bl, Task.point(t), Task.point(u), n), Gc.Alt(Gc.Le(1n, n), All.in(Task.free(u, had1), Task.free(t, had)))))
+  Gc.And({Task.own(t) == Task.own(u) : Maybe<&2, S.Own>}, Gc.And(Point.went(Task.own(t), bl, Task.point(t), Task.point(u), n), Gc.Alt(Gc.And(Gc.Le(1n, n), Task.new(bl, u)), Gc.And({n == 0n : Nat}, All.in(Task.free(u, had1), Task.free(t, had))))))
 
 # the work for an offer of xs, from its start on
 def Task.fresh(+xs: Names(), +t: S.Task) -> Data:
@@ -297,19 +330,19 @@ def Root.went(ts: Tasks(), us: Tasks(), +bl: S.Blocks(), +had: Nats(), +had1: Na
       No()
 
 # The way back: the program is at a call that it made before in this turn, and nothing else is there
-def Back.went(+bl: S.Blocks(), +s: Fl.Step, +two: Nat, +bs: Mm.Buffers, +b: S.All, +u: Mm.Buffers) -> Data:
-  Hp.Ex(Ss.Call, c => Hp.Ex(Nat, k => Gc.And({b == S.All{[S.Task{None{}, S.Hand.runs{0n}, S.Point.call{c}, Nil{}}], Nil{}, None{}} : S.All}, Gc.And({Fl.State.run(k, bl, s) == Ss.Call.step(bl, c) : Fl.Step},
-    Gc.And({At.is(two, bs, G.At.mode(), G.Mode.off()) == False{} : Bool}, S.Yes(At.is(two, u, G.At.mode(), G.Mode.off())))))))
+def Back.went(+bl: S.Blocks(), +s: Fl.Step, +two: Nat, +a: S.All, +bs: Mm.Buffers, +b: S.All, +u: Mm.Buffers) -> Data:
+  Gc.And({Root(a, p => Point.live(p)) == 1n : Nat}, Hp.Ex(Ss.Call, c => Hp.Ex(Nat, k => Gc.And({b == S.All{[S.Task{None{}, S.Hand.runs{0n}, S.Point.call{c}, Nil{}}], Nil{}, None{}} : S.All}, Gc.And({Fl.State.run(k, bl, s) == Ss.Call.step(bl, c) : Fl.Step},
+    Gc.And({At.is(two, bs, G.At.mode(), G.Mode.off()) == False{} : Bool}, S.Yes(At.is(two, u, G.At.mode(), G.Mode.off()))))))))
 
 # A STEP, from the ghost a, with r turns of the first lane left in its call, and the buffers bs, to b, q and u. moves: it is progress. Else all that counts is as it was, but that jobs may be fewer
 def Step(moves: Bool, t: N.Turn, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers) -> Data:
   match moves t:
     case True{} N.Turn{+g, _, +s, _, _, _}:
-      Gc.Alt(Back.went(N.Prog.blocks(g), s, N.Prog.two(g), bs, b, u),
-        Hp.Ex(Nat, n => Gc.And(Root.went(N.All.tasks(a), N.All.tasks(b), N.Prog.blocks(g), Had(a), Had(b), n), Gc.And(Jobs.went(S.Tasks.rest(N.All.tasks(b)), N.Prog.blocks(g), S.Tasks.rest(N.All.tasks(a)), Free(a), Had(a), Had(b)),
+      Gc.Alt(Back.went(N.Prog.blocks(g), s, N.Prog.two(g), a, bs, b, u),
+        Hp.Ex(Nat, n => Gc.And(Root.went(N.All.tasks(a), N.All.tasks(b), N.Prog.blocks(g), Had(a), Had(b), n), Gc.And(Gc.And(S.All.once(b), Jobs.went(S.Tasks.rest(N.All.tasks(b)), N.Prog.blocks(g), S.Tasks.rest(N.All.tasks(a)), Free(a), Had(a), Had(b))),
           First.went(N.Prog.blocks(g), N.Prog.two(g), n, a, r, bs, b, q, u)))))
     case False{} N.Turn{+g, _, _, _, _, _}:
-      Gc.And(Root.went(N.All.tasks(a), N.All.tasks(b), N.Prog.blocks(g), Had(a), Had(b), 0n), Gc.And(Jobs.went(S.Tasks.rest(N.All.tasks(b)), N.Prog.blocks(g), S.Tasks.rest(N.All.tasks(a)), Free(a), Had(a), Had(b)),
+      Gc.And(Root.went(N.All.tasks(a), N.All.tasks(b), N.Prog.blocks(g), Had(a), Had(b), 0n), Gc.And(Gc.And(S.All.once(b), Jobs.went(S.Tasks.rest(N.All.tasks(b)), N.Prog.blocks(g), S.Tasks.rest(N.All.tasks(a)), Free(a), Had(a), Had(b))),
         Other.went(N.Prog.two(g), 0n, a, r, bs, b, q, u)))
 
 # Chains
