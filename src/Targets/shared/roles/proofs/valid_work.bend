@@ -177,7 +177,7 @@ def Qs(+ps: List<&2, Fs.Part>, +ns: Nm.Names) -> Ps():
   Wo.Cuts.parts(Cu.Parts.cuts(ps, 0n, Cu.End.call{}), ns)
 
 def Hs(~limits: Cfg.Limits, +ps: List<&2, Fs.Part>, +b: Nat) -> Parts():
-  Cu.Homes.role(~limits, Cu.Parts.funs(~limits, ps), Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, Cu.End.call{})), Wo.Fun.reply(b))
+  Cu.Homes.role(Cu.Parts.funs(~limits, ps), Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, Cu.End.call{})), Wo.Fun.reply(b))
 
 def code(f: Nt.Fun) -> Nt.Ins:
   match f:
@@ -200,12 +200,12 @@ def left(~limits: Cfg.Limits, +r: Funs(), +rs: Funs(), +ss: Funs(), +ps: List<&2
       +was = H.Was(~limits, ps, e)
       +ow = Ba.Old(r, ss, was)
       +f = Wo.Fun.reply(b)
-      +hk = {(G.skip(R.New(rs, ss, Gl(b, y, ns, qs)), Nt.Parts.funs(hs), Cu.Hook.fn(), 2n, Nt.Home.rt{}, 0n, n, {==}, H.in.hook(Cu.Parts.funs(~limits, ps), Sl.Home.funs(~limits, Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, e))), 2n, code(f), ap)), {==}) : N.Sig.ok(N.Def{Cu.Hook.fn(), 2n}, w, d)}
+      +hk = {(G.skip(R.New(rs, ss, Gl(b, y, ns, qs)), Nt.Parts.funs(hs), Cu.Hook.fn(), 2n, Nt.Home.rt{}, 0n, n, {==}, H.in.hook(Cu.Parts.funs(~limits, ps), Sl.Blocks.sel(Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, e))), 2n, code(f), ap)), {==}) : N.Sig.ok(N.Def{Cu.Hook.fn(), 2n}, w, d)}
       +kn = {know(rs, ss, hs, y, ns, qs, b, eb, l, n, low, hk) : N.Know(M.Rows(b), w, d)}
       +ea = {R.each.of(was, ow, V.Depths(), R.stay.homes(r, ss, was, g)) : R.Each(was, ow, V.Depths())}
       (run(w, d, kn, old), (role.ok(rs, ss, hs, y, ns, qs, b, eb, l, n, fine, some, kn, Pa.part.ok(b, Cu.Parts.cuts(ps, 0n, e), ns, w, d, Pa.few.parts(ps, 0n, e))),
         R.each.all(hs, w, d, H.each(~limits, Cu.Parts.funs(~limits, ps), ps, e, f, ow, w, V.Depths(), zs, sub, M.reply.ok(b, Ss.Layout.role(y), Ss.Slots.of(y), fine, w, d, kn), ea,
-          R.each.sub(Cu.Parts.funs(~limits, ps), ow, w, V.Depths(), zs, sub, R.each.fst(Cu.Parts.funs(~limits, ps), H.Hooked(~limits, ps, e), ow, V.Depths(), ea))))))
+          R.each.sub(Cu.Parts.funs(~limits, ps), ow, w, V.Depths(), zs, sub, R.each.fst(Cu.Parts.funs(~limits, ps), H.Hooked(ps, e), ow, V.Depths(), ea))))))
 
 def Valid(~memory: Rt.Layout, src: Rup.Source, ds: Nats()) -> Data:
   {Nt.Program.is_valid(Rup.Source.program(~memory, src), ds) == True{} : Bool}

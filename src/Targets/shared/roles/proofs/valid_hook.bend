@@ -46,7 +46,7 @@ def Prog.more(p: Fs.Prog, +e: Cu.End) -> Fs.Prog:
       Fs.Prog{st, Parts.more(ps, e)}
 
 # the function g that a role has for the hook takes as many words
-def hook.same(~limits: Cfg.Limits, e: Cu.End, +c: Nt.Ins) -> {R.are.same(Sl.Home.funs(~limits, [Hook.block(e)]), [Nt.Fun{Cu.Hook.fn(), Hook.words(e), c}]) == True{} : Bool}:
+def hook.same(e: Cu.End, +c: Nt.Ins) -> {R.are.same(Sl.Blocks.sel([Hook.block(e)]), [Nt.Fun{Cu.Hook.fn(), Hook.words(e), c}]) == True{} : Bool}:
   match e:
     case Cu.End.value{}:
       {==}
@@ -60,11 +60,11 @@ def Homes() -> Data:
   List<&2, Nt.Part>
 
 # the functions of the two homes in the program of the ordinary law
-def Hooked(~limits: Cfg.Limits, +ps: List<&2, Fs.Part>, +e: Cu.End) -> Homes():
-  [Nt.Part{Cu.Home.cuts(), Sl.Home.funs(~limits, Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, e)))}, Nt.Part{Cu.Home.hook(), Sl.Home.funs(~limits, [Hook.block(e)])}]
+def Hooked(+ps: List<&2, Fs.Part>, +e: Cu.End) -> Homes():
+  [Nt.Part{Cu.Home.cuts(), Sl.Blocks.sel(Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, e)))}, Nt.Part{Cu.Home.hook(), Sl.Blocks.sel([Hook.block(e)])}]
 
 def Was(~limits: Cfg.Limits, +ps: List<&2, Fs.Part>, +e: Cu.End) -> Homes():
-  R.More.parts(Cu.Parts.funs(~limits, ps), Hooked(~limits, ps, e))
+  R.More.parts(Cu.Parts.funs(~limits, ps), Hooked(ps, e))
 
 # what the ordinary law says of the program p with the two homes. z: the layout of the role
 def Law(~limits: Cfg.Limits, +z: Rt.Layout, p: Fs.Prog, +e: Cu.End) -> Data:
@@ -73,11 +73,11 @@ def Law(~limits: Cfg.Limits, +z: Rt.Layout, p: Fs.Prog, +e: Cu.End) -> Data:
       R.Good(R.Cat(Rt.Runtime.funs.of(z), Sl.Home.funs(~limits, st)), Was(~limits, ps, e))
 
 # hs: the homes that the role has for those of ps; f: its hook
-def grown(~limits: Cfg.Limits, +hs: Homes(), +ps: List<&2, Fs.Part>, +e: Cu.End, +f: Nt.Fun, +same: V.T(R.are.same(Sl.Home.funs(~limits, [Hook.block(e)]), [f])), g: G.Grown(Cu.Parts.funs(~limits, ps), hs)) ->
-  G.Grown(Was(~limits, ps, e), Cu.Homes.role(~limits, hs, Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, e)), f)):
-  +cs = Sl.Home.funs(~limits, Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, e)))
-  R.grown.app(Cu.Parts.funs(~limits, ps), hs, Hooked(~limits, ps, e), [Nt.Part{Cu.Home.cuts(), cs}, Nt.Part{Cu.Home.hook(), [f]}], g,
-    (({==}, R.ext.refl(cs, Cu.Home.cuts(), 0n)), (({==}, R.ext.same(Sl.Home.funs(~limits, [Hook.block(e)]), [f], Cu.Home.hook(), 0n, same)), Unit{})))
+def grown(~limits: Cfg.Limits, +hs: Homes(), +ps: List<&2, Fs.Part>, +e: Cu.End, +f: Nt.Fun, +same: V.T(R.are.same(Sl.Blocks.sel([Hook.block(e)]), [f])), g: G.Grown(Cu.Parts.funs(~limits, ps), hs)) ->
+  G.Grown(Was(~limits, ps, e), Cu.Homes.role(hs, Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, e)), f)):
+  +cs = Sl.Blocks.sel(Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, e)))
+  R.grown.app(Cu.Parts.funs(~limits, ps), hs, Hooked(ps, e), [Nt.Part{Cu.Home.cuts(), cs}, Nt.Part{Cu.Home.hook(), [f]}], g,
+    (({==}, R.ext.refl(cs, Cu.Home.cuts(), 0n)), (({==}, R.ext.same(Sl.Blocks.sel([Hook.block(e)]), [f], Cu.Home.hook(), 0n, same)), Unit{})))
 
 def each.hook(+a: List<&2, Nt.Fun>, +b: List<&2, Nt.Fun>, +f: Nt.Fun, +fs: List<&2, Nt.Fun>, +gs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +xs: List<&2, Nat>, +s: S.Sub(fs, gs), +h: N.Is(f, 14n, gs, R.Join(ds, xs)),
   o: R.Each([Nt.Part{Cu.Home.cuts(), a}, Nt.Part{Cu.Home.hook(), b}], fs, ds)) -> R.Each([Nt.Part{Cu.Home.cuts(), a}, Nt.Part{Cu.Home.hook(), [f]}], gs, R.Join(ds, xs)):
@@ -87,10 +87,10 @@ def each.hook(+a: List<&2, Nt.Fun>, +b: List<&2, Nt.Fun>, +f: Nt.Fun, +fs: List<
 
 # all functions of the homes of the role are valid
 def each(~limits: Cfg.Limits, +hs: Homes(), +ps: List<&2, Fs.Part>, +e: Cu.End, +f: Nt.Fun, +fs: List<&2, Nt.Fun>, +gs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +xs: List<&2, Nat>, +s: S.Sub(fs, gs), +h: N.Is(f, 14n, gs, R.Join(ds, xs)),
-  o: R.Each(Was(~limits, ps, e), fs, ds), g: R.Each(hs, gs, R.Join(ds, xs))) -> R.Each(Cu.Homes.role(~limits, hs, Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, e)), f), gs, R.Join(ds, xs)):
-  +cs = Sl.Home.funs(~limits, Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, e)))
+  o: R.Each(Was(~limits, ps, e), fs, ds), g: R.Each(hs, gs, R.Join(ds, xs))) -> R.Each(Cu.Homes.role(hs, Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, e)), f), gs, R.Join(ds, xs)):
+  +cs = Sl.Blocks.sel(Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, e)))
   R.each.app(hs, [Nt.Part{Cu.Home.cuts(), cs}, Nt.Part{Cu.Home.hook(), [f]}], gs, R.Join(ds, xs), g,
-    each.hook(cs, Sl.Home.funs(~limits, [Hook.block(e)]), f, fs, gs, ds, xs, s, h, R.each.snd(Cu.Parts.funs(~limits, ps), Hooked(~limits, ps, e), fs, ds, o)))
+    each.hook(cs, Sl.Blocks.sel([Hook.block(e)]), f, fs, gs, ds, xs, s, h, R.each.snd(Cu.Parts.funs(~limits, ps), Hooked(ps, e), fs, ds, o)))
 
 # The hook has its place
 # ----------------------

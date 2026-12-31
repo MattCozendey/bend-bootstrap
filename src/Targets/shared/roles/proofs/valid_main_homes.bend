@@ -50,7 +50,7 @@ def con.bs(+p: Nt.Part, +cs: Cuts(), more: Ma.Homes) -> {Bs(Ma.Homes.con(p, cs, 
     case Ma.Homes{+hs, +bs}:
       {==}
 
-def parts.eq(~limits: Cfg.Limits, h: Ma.Homes, +f: Nt.Fun) -> {Ma.Homes.parts(~limits, h, f) == Cu.Homes.role(~limits, Hs(h), Bs(h), f) : Parts()}:
+def parts.eq(~limits: Cfg.Limits, h: Ma.Homes, +f: Nt.Fun) -> {Ma.Homes.parts(h, f) == Cu.Homes.role(Hs(h), Bs(h), f) : Parts()}:
   match h:
     case Ma.Homes{+hs, +bs}:
       {==}
@@ -99,12 +99,12 @@ def blocks.eq(~limits: Cfg.Limits, ps: Pts(), +u: Nat, +b: Nat, +n: Nat, +ns: Nm
 
 # what the main has for homes
 def Homes(~limits: Cfg.Limits, +ps: Pts(), +b: Nat, +n: Nat, +ns: Nm.Names, +f: Nt.Fun) -> Parts():
-  Cu.Homes.role(~limits, Sites(~limits, ps, 0n, b, n, ns), Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, Cu.End.value{})), f)
+  Cu.Homes.role(Sites(~limits, ps, 0n, b, n, ns), Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, Cu.End.value{})), f)
 
-def homes.eq(~limits: Cfg.Limits, +ps: Pts(), +b: Nat, +n: Nat, +ns: Nm.Names, +f: Nt.Fun) -> {Ma.Homes.parts(~limits, Ma.Parts.role(~limits, ps, 0n, Ma.Role{b, n, ns}), f) == Homes(~limits, ps, b, n, ns, f) : Parts()}:
+def homes.eq(~limits: Cfg.Limits, +ps: Pts(), +b: Nat, +n: Nat, +ns: Nm.Names, +f: Nt.Fun) -> {Ma.Homes.parts(Ma.Parts.role(~limits, ps, 0n, Ma.Role{b, n, ns}), f) == Homes(~limits, ps, b, n, ns, f) : Parts()}:
   +h = Ma.Parts.role(~limits, ps, 0n, Ma.Role{b, n, ns})
-  %sites.eq(~limits, ps, 0n, b, n, ns) : {Ma.Homes.parts(~limits, h, f) == Cu.Homes.role(~limits, _, Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, Cu.End.value{})), f) : Parts()}
-  %blocks.eq(~limits, ps, 0n, b, n, ns) : {Ma.Homes.parts(~limits, h, f) == Cu.Homes.role(~limits, Hs(h), _, f) : Parts()}
+  %sites.eq(~limits, ps, 0n, b, n, ns) : {Ma.Homes.parts(h, f) == Cu.Homes.role(_, Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, Cu.End.value{})), f) : Parts()}
+  %blocks.eq(~limits, ps, 0n, b, n, ns) : {Ma.Homes.parts(h, f) == Cu.Homes.role(Hs(h), _, f) : Parts()}
   parts.eq(~limits, h, f)
 
 # They are valid
