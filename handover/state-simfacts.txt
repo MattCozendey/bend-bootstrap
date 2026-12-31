@@ -151,3 +151,8 @@ THE HELPER WITH THE PROVEN BOUND (work_here.bend; needs work_step.bend of wip/ro
  10710 found, 2 refused, both that stub.
  At the join: add  import ./Targets/shared/roles/proofs/work_here.bend as RolesWorkHere  to src/main.bend. On this branch alone the file does not resolve.
 
+
+THE MAIN WITH THE PROVEN BOUND (main_here.bend): Main.law with `bound` of ends_law.bend; Turns.law is filled by turns.wasm. Open: Main.step.law. Main.built.law is
+ proven in built.bend (main.wasm, wip/built). Small book with the same stub of eval.flow: 6677 found, 2 refused, both the stub. The measure Far of this commit is the old
+ one: main_count.bend and main_law.bend wait for the patch to six stages (wip/sim 39c5ff30).
+ 

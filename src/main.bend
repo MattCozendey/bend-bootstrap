@@ -224,6 +224,7 @@ import ./Targets/Pair/proofs/ship_right.bend as PairShipRight
 import ./Targets/Pair/proofs/coord_same.bend as PairCoordSame
 import ./Targets/shared/roles/proofs/work_law.bend as RolesWorkLaw
 import ./Targets/shared/roles/proofs/main_law.bend as RolesMainLaw
+import ./Targets/shared/roles/proofs/main_here.bend as RolesMainHere
 import ./Targets/shared/roles/proofs/row_gives.bend as RolesRowGives
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
