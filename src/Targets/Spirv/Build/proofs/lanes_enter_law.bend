@@ -49,6 +49,7 @@ import ./lanes_words.bend as Lw
 import Base
 import ../../Machine/impl.bend as Ma
 import ../../Link/proofs/frames.bend as Fr0
+import ../../../../Compiler/Native/calls.bend as Nc
 import ./lanes_place.bend as Lp
 import ./lanes_note_law.bend as Nl
 import ./lanes_enter.bend as E
@@ -197,3 +198,86 @@ def shows(+m: H.Mem(), +shown: H.Spots(), +b: Nat, +w: Nt.Wd, +g: Nt.Fn, +hs: Fl
 def seen(+m: H.Mem(), +shown: H.Spots(), +b: Nat, +w: Nt.Wd, +g: Nt.Fn, +hs: Fl.Val, +fs: S.Frames(), h: Shows(Mem(m, b, w), shown, g, hs, fs, w)) -> Shows(Mem(m, b, w), shown, g, hs, fs, Nt.Mem.get(Mem(m, b, w), Nl.Spot(b, 0n))):
   %Equal.sym(Nt.Wd, Nt.Mem.get(Mem(m, b, w), Nl.Spot(b, 0n)), w, M.get.same(m, Nl.Spot(b, 0n), w)) : Shows(Mem(m, b, w), shown, g, hs, fs, _)
   h
+
+# What is in control at the end
+# -----------------------------
+
+def Stay(+u1: Mm.Buffers, +two: Nat, +top: Nat, +id: Nat, +b: Nat, +l: U32, +h: U32) -> Data:
+  Gc.And(St.There(Cs.a(two, id), u1), Gc.And(St.There(Nr.Cs2(l, h, P(b)), V1(u1, two, id)), Gc.And(St.There(Cs.c(top, l, h), V2(u1, two, id, b, l, h)), Ep.Fine(Sl.Slice.links(two), Ep.Fp(top)))))
+
+# a link that is there after the first part
+def link(+u1: Mm.Buffers, +two: Nat, +top: Nat, +id: Nat, +b: Nat, +l: U32, +h: U32, +j: Nat, +hj: Gc.Le(1n+j, 128n), +x: U32, g: Stay(u1, two, top, id, b, l, h), e: {Me.Read(V1(u1, two, id), 0, U32.add(Gr.U(Sl.Slice.links(two)), Gr.U(j))) == Some{x} : Maybe<&2, U32>}) ->
+  {Me.Read(V3(u1, two, top, id, b, l, h), 0, U32.add(Gr.U(Sl.Slice.links(two)), Gr.U(j))) == Some{x} : Maybe<&2, U32>}:
+  (_, (+tb, (+tc, +fi))) = g
+  +a = Sl.Slice.links(two)
+  +v1 = V1(u1, two, id)
+  +v2 = V2(u1, two, id, b, l, h)
+  +i = U32.add(Gr.U(a), Gr.U(j))
+  Ep.link.stays(Cs.c(top, l, h), v2, a, j, hj, x, Ep.fits30(a, Ep.Fp(top), fi), Ep.out.far(a, Ep.Fp(top), l, h, fi), tc, Equal.trans(Maybe<&2, U32>, Me.Read(v2, 0, i), Me.Read(v1, 0, i), Some{x}, Wa.read0(v1, v2, Wa.same0(Nr.Cs2(l, h, P(b)), v1, tb, {==}), i), e))
+
+def Links(+v: Mm.Buffers, +two: Nat, +id: Nat) -> Data:
+  Gc.And(S.Link.is(v, two, 17, 1), Gc.And(S.Link.is(v, two, 64, S.Bytes(id)), Gc.And(S.Link.is(v, two, 65, 3), S.Link.is(v, two, G.At.own(), S.Bytes(id)))))
+
+def links(+u1: Mm.Buffers, +two: Nat, +top: Nat, +id: Nat, +b: Nat, +l: U32, +h: U32, +g: Stay(u1, two, top, id, b, l, h), x: Links(V1(u1, two, id), two, id)) -> Links(V3(u1, two, top, id, b, l, h), two, id):
+  (x1, (x2, (x3, x4))) = x
+  (link(u1, two, top, id, b, l, h, 17n, {==}, 1, g, x1), (link(u1, two, top, id, b, l, h, 64n, {==}, S.Bytes(id), g, x2), (link(u1, two, top, id, b, l, h, 65n, {==}, 3, g, x3), link(u1, two, top, id, b, l, h, 102n, {==}, S.Bytes(id), g, x4))))
+
+def space(+n: Lr.Nums, +s: S.Space, +u1: Mm.Buffers, +two: Nat, +top: Nat, +id: Nat, +b: Nat, +l: U32, +h: U32, g: Stay(u1, two, top, id, b, l, h), x: S.Space.at(n, u1, s)) -> S.Space.at(n, V3(u1, two, top, id, b, l, h), s):
+  (+ta, (+tb, (+tc, +fi))) = g
+  +a = Sl.Slice.links(two)
+  +v1 = V1(u1, two, id)
+  +v2 = V2(u1, two, id, b, l, h)
+  Cc.space(n, s, Cs.c(top, l, h), v2, Ep.out.locals(a, Ep.Fp(top), l, h, fi), tc, Wa.space0(n, v1, v2, Wa.same0(Nr.Cs2(l, h, P(b)), v1, tb, {==}), s, Cc.space(n, s, Cs.a(two, id), u1, Ep.out.links(a, Ep.Fp(top), S.Bytes(id), fi), ta, x)))
+
+# What was written
+# ----------------
+
+def written(+u1: Mm.Buffers, +two: Nat, +top: Nat, +id: Nat, +b: Nat, +l: U32, +h: U32, g: Stay(u1, two, top, id, b, l, h)) -> J.Writes(u1, V3(u1, two, top, id, b, l, h), E.Rest.links(two, top), [P(b), U32.inc(P(b))]):
+  (+ta, (+tb, (+tc, _))) = g
+  +c1 = {Cs.a(two, id) : St.Stores()}
+  +c2 = {Nr.Cs2(l, h, P(b)) : St.Stores()}
+  +c3 = {Cs.c(top, l, h) : St.Stores()}
+  +c12 = {List.append(&2, St.Store, c2, c1) : St.Stores()}
+  (List.append(&2, St.Store, c3, c12), ({==}, (T.there.app(c3, c12, u1, tc, T.there.app(c2, c1, u1, tb, ta)),
+    (Inl{({==}, Inr{Inr{Inr{Inr{Inr{Inr{Inl{{==}}}}}}}})}, (Inl{({==}, Inr{Inr{Inr{Inr{Inr{Inl{{==}}}}}}})}, (Inl{({==}, Inr{Inr{Inr{Inr{Inl{{==}}}}}})}, (Inl{({==}, Inr{Inr{Inr{Inl{{==}}}}})},
+      (Inr{({==}, Inr{Inl{Oi.u32.inc_eq(P(b))}})}, (Inr{({==}, Inl{{==}})},
+        (Inl{({==}, Inr{Inr{Inl{{==}}}})}, (Inl{({==}, Inr{Inl{{==}}})}, (Inl{({==}, Inl{{==}})}, Unit{}))))))))))))
+
+# The variables
+# -------------
+
+def All.vars() -> List<&2, U32>:
+  [G.Ent(), G.Fc(), G.Ripe(), G.Ready(), G.U0(), G.Join(), G.T2(), Ma.Sp(), Ma.Fp(), Ma.Alt(), Ma.Pc(), Ma.Acc()]
+
+def sets(+vs: List<&2, U32>, +ws1: List<&2, U32>, +l: U32, +h: U32, +top: Nat, +b: Nat, +at: U32, g: J.Sets(E.Named.vars(vs, l, h), ws1, [G.T()])) -> J.Sets(vs, Le.Puts(X(top, b, at), ws1), E.Enter.vars()):
+  +ws = {Le.Puts(X(top, b, at), ws1) : List<&2, U32>}
+  T.sets.then(vs, E.Named.vars(vs, l, h), ws, [G.GL(), G.GH()], List.append(&2, U32, [G.T()], All.vars()), ([Le.Known{G.GH(), h}, Le.Known{G.GL(), l}], ({==}, ({==}, {==}))),
+    T.sets.then(E.Named.vars(vs, l, h), ws1, ws, [G.T()], All.vars(), g, (X(top, b, at), ({==}, ({==}, {==})))))
+
+def cpu(+ws1: List<&2, U32>, +top: Nat, +b: Nat, +at: U32, +r: Le.Room(ws1)) -> E.Cpu(Le.Puts(X(top, b, at), ws1), top, at):
+  +xs = {X(top, b, at) : Le.Sets()}
+  ((%Oi.u32.inc_eq(at) : S.Vars.has(Le.Puts(xs, ws1), Ma.Pc(), _); Le.knows(xs, ws1, Ma.Pc(), U32.add(at, 1), r, {==}, {==})), (Le.knows(xs, ws1, Ma.Fp(), Gr.U(Ep.Fp(top)), r, {==}, {==}), (Le.knows(xs, ws1, Ma.Alt(), Gr.U(Fr0.Alt(1n, top, False{})), r, {==}, {==}),
+    (Le.knows(xs, ws1, Ma.Sp(), 1, r, {==}, {==}), Le.knows(xs, ws1, Ma.Acc(), 4294967295, r, {==}, {==})))))
+
+# The state after it
+# ------------------
+
+def Goal(+n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +id: Nat, +o: S.Offer, +fs: S.Frames(), +vs: List<&2, U32>, +v: Mm.Buffers, +c: S.Cells, +s: S.Space, +u1: Mm.Buffers, +w: Nt.Wd, +at: U32) -> Type:
+  Sigma<List<&2, U32>, ws => Sigma<Mm.Buffers, u => Sigma<List<&2, Nt.Wd>, m =>
+    J.Runs(G.Enter(), vs, v, ws, u) & E.Works(id, o, fs, ws, u, n, ms, two, S.Cells.with(c, m), s) & E.Cpu(ws, top, at) & Ls.Words(E.Words(w), n, u, 0, Fr0.Fp(1n, top, False{})) & E.Trees(S.Cells.with(c, m), s, o, fs, w) &
+      S.Link.is(u, two, 17, 1) & S.Vars.has(ws, G.Ripe(), 1) & S.Vars.has(ws, G.Ready(), 0) & S.Wrote(S.Cells.mem(c), m, [Gc.Spot{S.Space.watch(s, 0n), 1n}]) &
+        J.Sets(vs, ws, E.Enter.vars()) & J.Writes(u1, u, E.Rest.links(two, top), [J.Root(s, 0n), U32.inc(J.Root(s, 0n))])>>>
+
+def made(+n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +id: Nat, +g: Nt.Fn, +hs: Fl.Val, +be: Nc.Beside, +fs: S.Frames(), +vs: List<&2, U32>, +v: Mm.Buffers, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +rs: Gc.Regs, +ws1: List<&2, U32>, +u1: Mm.Buffers, +l: U32, +h: U32, +w: Nt.Wd, +at: U32,
+  +r: Le.Room(ws1), +hr: S.Vars.has(ws1, G.Rel(), Gr.U(Sl.Slice.links(two))), +go: Stay(u1, two, top, id, b, l, h), run: J.Runs(G.Enter(), vs, v, Le.Puts(X(top, b, at), ws1), V3(u1, two, top, id, b, l, h)), li: Links(V3(u1, two, top, id, b, l, h), two, id), hw: Lr.Is(n, w, l, h),
+  sp: S.Space.at(n, V3(u1, two, top, id, b, l, h), Space(start, lim, b, old, rs)), wo: Lw.Words(Mem(m, b, w), n, ms, V3(u1, two, top, id, b, l, h), 1, 0n), +ho: Shows(Mem(m, b, w), shown, g, hs, fs, w), js: J.Sets(E.Named.vars(vs, l, h), ws1, [G.T()])) ->
+  Goal(n, ms, two, top, id, S.Offer{Fl.Frame{g, hs}, be}, fs, vs, v, S.Cells{m, shown, notes, ss}, Space(start, lim, b, old, rs), u1, w, at):
+  (_, (_, (+tc, _))) = go
+  (l17, (l64, (l65, l102))) = li
+  +xs = {X(top, b, at) : Le.Sets()}
+  +m2 = {Mem(m, b, w) : H.Mem()}
+  (Le.Puts(xs, ws1), (V3(u1, two, top, id, b, l, h), (m2, (run,
+    (((Le.knows(xs, ws1, G.Rel(), Gr.U(Sl.Slice.links(two)), r, {==}, hr), (Le.knows(xs, ws1, G.Ent(), 1, r, {==}, {==}), (Le.knows(xs, ws1, G.Fc(), 1, r, {==}, {==}), Le.knows(xs, ws1, G.Join(), 1, r, {==}, {==})))),
+      ((l64, (l65, l102)), ((seen(m, shown, b, w, g, hs, fs, ho), Unit{}), (sp, wo)))),
+    (cpu(ws1, top, b, at, r), (Ep.words(n, Ep.Fp(top), w, l, h, V2(u1, two, id, b, l, h), hw, tc), ((Inl{({==}, {==})}, (ho, Unit{})), (l17, (Le.knows(xs, ws1, G.Ripe(), 1, r, {==}, {==}), (Le.knows(xs, ws1, G.Ready(), 0, r, {==}, {==}),
+      (wrote(m, b, w), (sets(vs, ws1, l, h, top, b, at, js), written(u1, two, top, id, b, l, h, go))))))))))))))
