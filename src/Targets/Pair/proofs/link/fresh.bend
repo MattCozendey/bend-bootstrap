@@ -13,19 +13,22 @@ def Queue.old(q: L.Queue) -> L.Queue:
     case L.Queue{todo, _}:
       L.Queue{todo, Nil{}}
 
-# the queues without what came late
-def old(s: L.Side) -> L.News:
+type Old is Data:
+  Old{n: L.News, user: Maybe<&2, Ro.Say<L.Body>>}
+
+# the queues without what came late, and the word of the user
+def old(s: L.Side) -> Old:
   match s:
-    case L.Side{_, _, _, _, _, _, _, _, _, _, _, L.News{a, b, c}, _, _}:
-      L.News{Queue.old(a), Queue.old(b), Queue.old(c)}
+    case L.Side{_, _, _, _, _, _, _, _, _, user, _, L.News{a, b, c}, _, _}:
+      Old{L.News{Queue.old(a), Queue.old(b), Queue.old(c)}, user}
 
 def Same(-l: L.Link, -m: L.Link, -v: L.Who) -> Data:
-  {old(L.Link.side(m, v)) == old(L.Link.side(l, v)) : L.News}
+  {old(L.Link.side(m, v)) == old(L.Link.side(l, v)) : Old}
 
 def then(-l: L.Link, -m: L.Link, -n: L.Link, -v: L.Who, a: Same(l, m, v), b: Same(m, n, v)) -> Same(l, n, v):
-  Equal.trans(L.News, old(L.Link.side(n, v)), old(L.Link.side(m, v)), old(L.Link.side(l, v)), b, a)
+  Equal.trans(Old, old(L.Link.side(n, v)), old(L.Link.side(m, v)), old(L.Link.side(l, v)), b, a)
 
-def set(l: L.Link, w: L.Who, -s: L.Side, v: L.Who, e: {old(s) == old(L.Link.side(l, w)) : L.News}) -> Same(l, L.Link.set(l, w, s), v):
+def set(l: L.Link, w: L.Who, -s: L.Side, v: L.Who, e: {old(s) == old(L.Link.side(l, w)) : Old}) -> Same(l, L.Link.set(l, w, s), v):
   match l w v:
     case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.one{} L.Who.one{}:
       e
@@ -55,29 +58,29 @@ def put(l: L.Link, -c: U32, -y: L.Call, v: L.Who) -> Same(l, L.Link.put(l, c, y)
     case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.out{}:
       {==}
 
-def keep.near(s: L.Side, -x: L.Marks()) -> {old(L.Side.with_near(s, x)) == old(s) : L.News}:
+def keep.near(s: L.Side, -x: L.Marks()) -> {old(L.Side.with_near(s, x)) == old(s) : Old}:
   match s:
     case L.Side{_, _, _, _, _, _, _, _, _, _, _, L.News{_, _, _}, _, _}:
       {==}
 
-def keep.open(s: L.Side, -x: L.Dict(U32)) -> {old(L.Side.with_open(s, x)) == old(s) : L.News}:
+def keep.open(s: L.Side, -x: L.Dict(U32)) -> {old(L.Side.with_open(s, x)) == old(s) : Old}:
   match s:
     case L.Side{_, _, _, _, _, _, _, _, _, _, _, L.News{_, _, _}, _, _}:
       {==}
 
-def keep.view(s: L.Side, -x: L.View) -> {old(L.Side.with_view(s, x)) == old(s) : L.News}:
+def keep.view(s: L.Side, -x: L.View) -> {old(L.Side.with_view(s, x)) == old(s) : Old}:
   match s:
     case L.Side{_, _, _, _, _, _, _, _, _, _, _, L.News{_, _, _}, _, _}:
       {==}
 
-def keep.work.if(b: Bool, s: L.Side, -c: U32) -> {old(L.Side.del_work.if(b, s, c)) == old(s) : L.News}:
+def keep.work.if(b: Bool, s: L.Side, -c: U32) -> {old(L.Side.del_work.if(b, s, c)) == old(s) : Old}:
   match b s:
     case True{} L.Side{_, _, _, _, _, _, _, _, _, _, _, L.News{_, _, _}, _, _}:
       {==}
     case False{} _:
       {==}
 
-def keep.push(s: L.Side, -b: Bool, x: L.What, -c: U32) -> {old(L.Side.push(s, b, x, c)) == old(s) : L.News}:
+def keep.push(s: L.Side, -b: Bool, x: L.What, -c: U32) -> {old(L.Side.push(s, b, x, c)) == old(s) : Old}:
   match s x:
     case L.Side{_, _, _, _, _, _, _, _, _, _, _, L.News{L.Queue{_, _}, L.Queue{_, _}, L.Queue{_, _}}, _, _} L.What.answer{}:
       {==}
@@ -96,7 +99,7 @@ def edit.if(b: Bool, +l: L.Link, -c: U32, -y: L.Call, +v: L.Who) -> Same(l, L.Li
 def edit(+l: L.Link, +c: U32, -f: L.Call -> L.Call, +v: L.Who) -> Same(l, L.Link.edit(l, c, f), v):
   edit.if(L.Dict.has(~L.Call, L.Link.calls(l), c), l, c, f(L.Link.call(l, c)), v)
 
-def push.if(b: Bool, +l: L.Link, +w: L.Who, -s: L.Side, +v: L.Who, e: {old(s) == old(L.Link.side(l, w)) : L.News}) -> Same(l, L.Link.push.if(b, l, w, s), v):
+def push.if(b: Bool, +l: L.Link, +w: L.Who, -s: L.Side, +v: L.Who, e: {old(s) == old(L.Link.side(l, w)) : Old}) -> Same(l, L.Link.push.if(b, l, w, s), v):
   match b:
     case True{}:
       {==}
