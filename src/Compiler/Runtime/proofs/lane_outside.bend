@@ -40,20 +40,20 @@ def Words() -> Data:
 def Places(+ps: Spots(), +q: R.Places, +hp: Nat, +g: Hp.Eng) -> Data:
   Sp.And(Sh.Cells(ps), Sp.And(Sh.High(ps), Sm.Spots.far(ps, Lm.Start(q), hp, Lm.Old(q), G.Most(g))))
 
-# the words of ps are at the end of a collection what they were in m. A run that found no memory is not looked at: its lane does not go on
+# the words of ps are at the end of a collection what they were in m, also when it found no memory
 def Out(+ps: Spots(), +m: Words(), e: Rm.Got) -> Data:
   match e:
     case Rm.Got.goes{_, +n, _, _, _}:
       Hp.Spots.same(ps, m, n)
-    case Rm.Got.full{_, _, _}:
-      Unit
+    case Rm.Got.full{+n, _, _}:
+      Hp.Spots.same(ps, m, n)
 
 def out.of(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +f: Nt.Wd, +dn: Bool, +ks: Spots(), +ps: Spots(), +m: Words(), +r: Nat, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, e: Rm.Got, h: Lm.Got.is(y, q, lq, f, dn, Kp.app(ks, ps), Lm.Was{m, r, 0n}, g, xs, a, e)) -> Out(ps, m, e):
   match e h:
     case Rm.Got.goes{_, +n, _, _, _} Tuple{_, Tuple{Tuple{_, Tuple{Tuple{s, _}, _}}, _}}:
       Lc.same.right(ks, ps, m, n, s)
-    case Rm.Got.full{_, _, _} _:
-      Unit{}
+    case Rm.Got.full{+n, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{s, _}}}}:
+      Lc.same.right(ks, ps, m, n, s)
 
 # One run
 # -------
@@ -76,8 +76,15 @@ def out.same(e1: Rm.Got, e2: Rm.Got, +ps: Spots(), +m: Words(), +us: Words(), +r
       +x = {R.Res.wide(Rm.Got.res(Rm.Got.goes{r1, m1, rg1, g1, c1}), us) : Nt.Res}
       +z = {R.Res.wide(Rm.Got.res(Rm.Got.full{m2, rg2, g2}), us) : Nt.Res}
       K.ft(Out(ps, m, Rm.Got.goes{r1, m1, rg1, g1, c1}), Equal.cong(Nt.Res, Bool, t => Res.goes(t), x, z, Equal.trans(Nt.Res, x, res, z, Equal.sym(Nt.Res, res, x, ea), eb)))
-    case Rm.Got.full{_, _, _} _ _ _ _:
-      Unit{}
+    case Rm.Got.full{+m1, +rg1, +g1} Rm.Got.full{+m2, +rg2, +g2} +ea +eb s:
+      +x = {R.Res.wide(Rm.Got.res(Rm.Got.full{m1, rg1, g1}), us) : Nt.Res}
+      +z = {R.Res.wide(Rm.Got.res(Rm.Got.full{m2, rg2, g2}), us) : Nt.Res}
+      %Equal.cong(Nt.Res, Words(), t => Lc.Res.mem(t), z, x, Equal.trans(Nt.Res, z, res, x, Equal.sym(Nt.Res, res, z, eb), ea)) : Hp.Spots.same(ps, m, _)
+      s
+    case Rm.Got.full{+m1, +rg1, +g1} Rm.Got.goes{+r2, +m2, +rg2, +g2, +c2} +ea +eb _:
+      +x = {R.Res.wide(Rm.Got.res(Rm.Got.full{m1, rg1, g1}), us) : Nt.Res}
+      +z = {R.Res.wide(Rm.Got.res(Rm.Got.goes{r2, m2, rg2, g2, c2}), us) : Nt.Res}
+      K.ft(Out(ps, m, Rm.Got.full{m1, rg1, g1}), Equal.cong(Nt.Res, Bool, t => Res.goes(t), z, x, Equal.trans(Nt.Res, z, res, x, Equal.sym(Nt.Res, res, z, eb), ea)))
 
 # The premises with more cells that stay
 # --------------------------------------

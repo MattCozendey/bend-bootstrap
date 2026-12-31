@@ -149,6 +149,16 @@ def Space.here(s: S.Space, +m: Words(), +g: Hp.Eng) -> Ss.Here:
     case S.Space{_, _, _, _, r, S.Lay{new, old}}:
       Ss.Here{m, r, g, new, old}
 
+# without the places that have no word: the old space of the first lane may be empty at the end of the memory
+def Some.words(ps: Spots()) -> Spots():
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{Gc.Spot{_, 0n}, rest}:
+      Some.words(rest)
+    case Con{Gc.Spot{a, 1n+n}, rest}:
+      Con{Gc.Spot{a, 1n+n}, Some.words(rest)}
+
 def Here.eng(h: Ss.Here) -> Hp.Eng:
   match h:
     case Ss.Here{_, _, g, _, _}:
@@ -158,7 +168,7 @@ def Here.eng(h: Ss.Here) -> Hp.Eng:
 def Where.is(+l: Nat, +y: Rt.Layout, +cs: S.Cells, s: S.Space, p: Where) -> Data:
   match s p:
     case S.Space{+start, +lim, +base, +old, _, _} Where{+q, _, +ks, +w, +x, +far}:
-      Gc.And({q == R.Places{start, lim, old} : R.Places}, Gc.And({ks == N.Lane.apart(l, y, cs) : Spots()}, Gc.And({Nat.add(w, S.Watch.words()) == base : Nat}, Gc.And(Gc.Le(x, 24n),
+      Gc.And({q == R.Places{start, lim, old} : R.Places}, Gc.And({ks == Some.words(N.Lane.apart(l, y, cs)) : Spots()}, Gc.And({Nat.add(w, S.Watch.words()) == base : Nat}, Gc.And(Gc.Le(x, 24n),
         Gc.Alt(Gc.And({l == 0n : Nat}, {far == None{} : Maybe<&2, Nat>}), Gc.And(Gc.Le(1n, l), Hp.Ex(Nat, n => {far == Some{n} : Maybe<&2, Nat>})))))))
 
 # the function has made no array. In the module a lane other than the first one gives up in place of that: this is no part of the law
