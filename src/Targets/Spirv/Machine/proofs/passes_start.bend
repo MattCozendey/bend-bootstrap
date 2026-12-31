@@ -388,15 +388,19 @@ def stage.of(+ws: S.Vals(), m: Maybe<&2, U32>, +e: {Me.At(U32, ws, G.Stage(), 0)
     case Some{+x}:
       (x, (e, mem.three(x, U32.is_eq(x, 0), h, {==})))
 
-def enough.look(+q: Nat, +d: Nat, +two: Nat, +k: Nat, +s: Nat, +lo: Li.Le(1n, s), +ed: {d == S.Two(two) : Nat}, le: Li.Le(Nat.add(q, Nat.add(16n, d)), k)) -> Li.Le(Pe.Len(q, two), Nat.add(k, s)):
-  Li.lin([q, two, k, s], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.k{1n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, {==},
+# also the first code sets Late.var to nothing else
+def start.late() -> P.Yes(P.Stays(Pa.Start(), G.Late.var(), [0, 1, 2])):
+  {==}
+
+def enough.look(+q: Nat, +d: Nat, +two: Nat, +k: Nat, +s: Nat, +lo: Li.Le(1n, s), +ed: {d == S.Two(two) : Nat}, le: Li.Le(Nat.add(q, Nat.add(16n, d)), k)) -> Li.Le(Pe.Len(Nat.add(2n, q), two), Nat.add(k, s)):
+  Li.lin([q, two, k, s], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.k{1n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, {==},
     ((%ed : Li.Le(Nat.add(q, Nat.add(16n, _)), k); le), (lo, {==})))
 
-def enough.turn(+q: Nat, +d: Nat, +two: Nat, +k: Nat, +ed: {d == S.Two(two) : Nat}, le: Li.Le(Nat.add(q, Nat.add(16n, d)), k)) -> Li.Le(S.Rounds(q, two), k):
-  Li.lin([q, two, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==},
+def enough.turn(+q: Nat, +d: Nat, +two: Nat, +k: Nat, +ed: {d == S.Two(two) : Nat}, le: Li.Le(Nat.add(q, Nat.add(16n, d)), k)) -> Li.Le(S.Rounds(Nat.add(2n, q), two), k):
+  Li.lin([q, two, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}}, Li.Ex.v{2n}, {==},
     ((%ed : Li.Le(Nat.add(q, Nat.add(16n, _)), k); le), {==}))
 
-def phase(+ws: S.Vals(), +turns: U32, +two: Nat, +k: Nat, +le: Li.Le(Pa.Most(turns, two), k), h: Stage(ws)) -> S.Phase(k, ws, two, U32.to_nat(turns)):
+def phase(+ws: S.Vals(), +turns: U32, +two: Nat, +k: Nat, +le: Li.Le(Pa.Most(turns, two), k), h: Stage(ws)) -> S.Phase(k, ws, two, Nat.add(2n, U32.to_nat(turns))):
   match h:
     case Tuple{+x, Tuple{+hx, Inl{+e}}}:
       Inr{Inr{Inl{(S.held.eq(ws, G.Stage(), x, 0, e, hx), enough.turn(U32.to_nat(turns), Nat.double(two), two, k, Pc.two.is(two), le))}}}
@@ -405,12 +409,12 @@ def phase(+ws: S.Vals(), +turns: U32, +two: Nat, +k: Nat, +le: Li.Le(Pa.Most(tur
     case Tuple{+x, Tuple{+hx, Inr{Inr{+e}}}}:
       Inl{(9n, (S.held.eq(ws, G.Stage(), x, 9, e, hx), (({==}, {==}), enough.look(U32.to_nat(turns), Nat.double(two), two, k, 9n, {==}, Pc.two.is(two), le))))}
 
-def goes(+ws: S.Vals(), +turns: U32, +two: Nat, +k: Nat, +le: Li.Le(Pa.Most(turns, two), k), +st: Stage(ws), b: Begun(ws, turns, two)) -> S.Goes(k, ws, two):
+def goes(+ws: S.Vals(), +turns: U32, +two: Nat, +k: Nat, +le: Li.Le(Pa.Most(turns, two), k), +st: Stage(ws), lt: S.May(ws), b: Begun(ws, turns, two)) -> S.Goes(k, ws, two):
   match b:
     case Inl{h}:
       Inl{h}
     case Inr{Tuple{ht, hl}}:
-      Inr{(ht, (turns, (hl, phase(ws, turns, two, k, le, st))))}
+      Inr{(ht, (turns, (hl, Inl{(lt, phase(ws, turns, two, k, le, st))})))}
 
 def two.fits(+two: Nat, +size: U32, +le: Li.Le(Nat.add(Nat.mul(64n, Sl.Slice.size(two)), 64n), U32.to_nat(size))) -> Pc.Fits(Nat.add(8n, S.Two(two))):
   N.fits.le(Nu.n32(), Nat.add(8n, S.Two(two)), U32.to_nat(size),
@@ -421,4 +425,5 @@ def ends() -> Pa.Ends.law():
   +n => +w => +size => +turns => +two => +k => +bs => +vs => +ds => r2 => r3 => +sz => +le => +h => fine =>
     +begun = begun.of(w, size, bs, turns, two, n, Me.St{vs, ds}, (r2, r3), dry(6n, Pa.Start(), n, First.vars(), Vars(w, size), Vars(w, size), bs, Me.St{vs, ds}, h, whole.walk(), whole.sets(), To.kept.all(First.vars(), Vars(w, size))))
     +st = stage.of(vs, Me.At(U32, vs, G.Stage(), 0), {==}, P.stays(Pa.Start(), n, 0, 0, G.Stage(), [0, 1, 9], Vars(w, size), bs, Me.St{vs, ds}, h, start.stays(), {==}))
-    Pe.ends(k, n, vs, ds, two, two.fits(two, size, sz), fine, goes(vs, turns, two, k, le, st, begun))
+    +lt = P.stays(Pa.Start(), n, 0, 0, G.Late.var(), [0, 1, 2], Vars(w, size), bs, Me.St{vs, ds}, h, start.late(), {==})
+    Pe.ends(k, n, vs, ds, two, two.fits(two, size, sz), fine, goes(vs, turns, two, k, le, st, lt, begun))
