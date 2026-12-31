@@ -20,6 +20,7 @@ import ./val_kit.bend as Vk
 import ./tab_kit.bend as K
 import ./tab_nat.bend as W
 import ./run.bend as N
+import ./run_takes.bend as Tk2
 
 # the block f is the frame of the code c
 def Waits(-E: D.Env, -f: Nt.Fn, -c: Cd.Code) -> Data:
@@ -84,8 +85,8 @@ def frame.den(+f: Nt.Fn, +c: Cd.Code, +E: D.Env, +a: Fl.Val, +y: Cd.Val, +fs: Li
 
 # the frame f with the value a, on the frames fs
 def frame.below(+f: Nt.Fn, +c: Cd.Code, +E: D.Env, +a: Fl.Val, +y: Cd.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, h: Waits(E, f, c), da: R.Is(D.Val.den(E, a), y), l: R.True(D.Vals.fit(D.Fn.gets(E, f), Cd.Val.con{y, Cd.Val.nil{}})),
-  o: {W.one(y) == 1n+W.own(y) : Nat}, b: N.Below(E, False{}, fs, kf)) -> N.Below(E, False{}, Con{Fl.Frame{f, Fl.Val.con{a, Fl.Val.nil{}}}, fs}, Con{Cd.Frame{c, Cd.Val.con{y, Cd.Val.nil{}}}, kf}):
+  o: {W.one(y) == 1n+W.own(y) : Nat}, n: {Dr.List.waits(c, 1n) == False{} : Bool}, b: N.Below(E, False{}, fs, kf)) -> N.Below(E, False{}, Con{Fl.Frame{f, Fl.Val.con{a, Fl.Val.nil{}}}, fs}, Con{Cd.Frame{c, Cd.Val.con{y, Cd.Val.nil{}}}, kf}):
   (s, (w, g)) = h
   (d, t) = b
-  (frame.den(f, c, E, a, y, fs, kf, s, da, l, o, d),
-    (%Equal.sym(Bool, N.Fn.waits(E, f), False{}, w) : R.True(Bool.and(Cd.Bool.is_eq(_, False{}), N.Stack.takes(E, fs, N.Fn.gives(E, f)))); (%Equal.sym(Bool, N.Fn.gives(E, f), False{}, g) : R.True(N.Stack.takes(E, fs, _)); t)))
+  +k = {frame.den(f, c, E, a, y, fs, kf, s, da, l, o, d) : {D.Stack.den(E, Con{Fl.Frame{f, Fl.Val.con{a, Fl.Val.nil{}}}, fs}) == Some{Con{Cd.Frame{c, Cd.Val.con{y, Cd.Val.nil{}}}, kf}} : Maybe<&2, List<&2, Cd.Frame>>}}
+  (k, Tk2.con(E, f, Fl.Val.con{a, Fl.Val.nil{}}, fs, Con{Cd.Frame{c, Cd.Val.con{y, Cd.Val.nil{}}}, kf}, False{}, w, k, n, (%Equal.sym(Bool, N.Fn.gives(E, f), False{}, g) : R.True(N.Stack.takes(E, fs, _)); t)))

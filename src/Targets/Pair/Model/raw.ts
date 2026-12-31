@@ -37,6 +37,8 @@ type Host = {
   readonly slots: Map<number, Slot>;
   readonly held: Map<number, Bytes>;
   readonly asked: Asked[];
+  // by the mark of each offer: how long each slot had run at that time, in ms
+  readonly marks: ReadonlyMap<number, number>[];
   // how the last replay ended, and how many requests had been sent then
   replayed: { readonly count: number; readonly end: Outcome } | undefined;
   top: number;
@@ -207,13 +209,16 @@ const OPERATIONS: readonly ((host: Host, a: number, b: number, c: number) => rea
   },
   // replay
   (host) => getStop(host, getOrdinaryEnd(host)),
-  // offer: the mark is how long the slot ran so far, in microseconds
-  ({ plan, slots }, slot) => [plan.choose(slot) ? 1 : 0, Math.floor((slots.get(slot)?.ran ?? 0) * 1000)],
+  // offer
+  ({ plan, slots, marks }, slot) => {
+    marks.push(new Map(Array.from(slots, ([other, { ran }]) => [other, ran])));
+    return [plan.choose(slot) ? 1 : 0, marks.length - 1];
+  },
   // ended
   (host, slot) => [getSlot(host, slot, "busy")?.machine.isDone(0) ? 1 : 0],
   // until
   (host, slot, main, mark) => {
-    const limit = Math.max(0, (host.slots.get(main)?.ran ?? 0) - mark / 1000) * WAIT_PER_RUN;
+    const limit = Math.max(0, (host.slots.get(main)?.ran ?? 0) - (host.marks[mark]?.get(main) ?? 0)) * WAIT_PER_RUN;
     return [getSlot(host, slot, "busy")?.machine.isDone(limit) ? 1 : 0];
   },
 ];
@@ -272,7 +277,7 @@ const getCoordinated = (host: Host): Outcome | undefined => {
 
 // runs the pair, and gives how it ended
 export const getOutcome = (plan: Plan): Outcome => {
-  const host: Host = { plan, slots: new Map(), held: new Map([[0, plan.input]]), asked: [], replayed: undefined, top: 1, input: [], bytes: [] };
+  const host: Host = { plan, slots: new Map(), held: new Map([[0, plan.input]]), asked: [], marks: [], replayed: undefined, top: 1, input: [], bytes: [] };
   const end = getCoordinated(host);
   if (end !== undefined) return end;
   const last = host.asked.at(-1);

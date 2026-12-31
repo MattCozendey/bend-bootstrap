@@ -139,15 +139,6 @@ def Cols.any(cols: T.Term) -> Bool:
     case _:
       False{}
 
-def Cols.key(cols: T.Term, r: X.Bytes) -> X.Bytes:
-  match cols:
-    case T.Arg{T.Nul{}, xs}:
-      Cols.key(xs, r)
-    case T.Arg{x, xs}:
-      K.Term.key(x, Cols.key(xs, r))
-    case _:
-      r
-
 # the arguments cols as they are written out
 def Cols.lower(cols: T.Term) -> S.C(T.Term):
   match cols:
@@ -161,16 +152,14 @@ def Cols.lower(cols: T.Term) -> S.C(T.Term):
     case _:
       S.C.pure(T.Term, T.End{})
 
-# the key of k at cols, or of the group of k
-def Item.key(g: Bool, k: U32, cols: T.Term, any: Bool, cs: X.Bytes) -> S.C(U32):
+# the key of k at the arguments of the key cs, or of the group of k
+def Item.key(g: Bool, k: U32, any: Bool, cs: X.Bytes) -> S.C(U32):
   match g any:
     case False{} False{}:
       S.C.pure(U32, k)
     case False{} True{}:
       S.C.key(K.tag(4, K.num(k, cs)))
-    case True{} False{}:
-      S.C.key(K.tag(5, K.num(k, Cols.key(cols, Nil{}))))
-    case True{} True{}:
+    case True{} _:
       S.C.key(K.tag(5, K.num(k, cs)))
 
 def Cols.tag(cols: T.Term) -> X.Bytes:
@@ -276,39 +265,73 @@ def Arg.ask(+x: T.Term, v: T.Term, +A: T.Term, +k: U32) -> S.C(Unit):
       m : S.Em <- Em.get
       Em.set(Em.asked(m, key, S.Item{key, k, False{}, T.At{x, A}})))
 
-# whether bs has fewer than n bytes, with no look past the n-th
-def Bytes.fewer(n: Nat, bs: X.Bytes) -> Bool:
+# n less how many bytes bs has, with no look past the n-th
+def Bytes.left(n: Nat, bs: X.Bytes) -> Nat:
   match n bs:
     case 0n _:
-      False{}
+      0n
     case 1n+p Nil{}:
-      True{}
+      1n+p
     case 1n+p Con{_, r}:
-      Bytes.fewer(p, r)
+      Bytes.left(p, r)
 
-# the key of cols when there is a ~ argument in it, which the item needs: it is made once
-def Cols.keyed(any: Bool, cols: T.Term) -> X.Bytes:
-  match any:
-    case True{}:
-      Cols.key(cols, Nil{})
-    case False{}:
-      Nil{}
+# the arguments cols and their key. A long argument is there once, and the key has the number of its own key. left: how many bytes the
+# arguments may have in all
+type Keyed is Data:
+  Keyed{cols: T.Term, key: X.Bytes, left: Nat}
 
-# whether the key of cols is small enough, when there is a ~ argument in it
-def Cols.small(any: Bool, +cs: X.Bytes) -> Bool:
-  match any:
-    case True{}:
-      Bytes.fewer(262144n, cs)
-    case False{}:
+def Keyed.nul(r: Keyed) -> Keyed:
+  match r:
+    case Keyed{cols, key, left}:
+      Keyed{T.Arg{T.Nul{}, cols}, key, left}
+
+# x: an argument of the bytes bs, and cs: its part of the key
+def Keyed.con(x: T.Term, bs: X.Bytes, cs: X.Bytes, r: Keyed) -> Keyed:
+  match r:
+    case Keyed{cols, key, left}:
+      Keyed{T.Arg{x, cols}, X.Bytes.cat(cs, key), Bytes.left(left, bs)}
+
+# whether the bytes of x are no more than those of a number
+def Col.is_short(x: T.Term) -> Bool:
+  match x:
+    case T.Qan{_}:
       True{}
+    case T.Ref{_}:
+      True{}
+    case T.Num{_}:
+      True{}
+    case T.Var{_}:
+      True{}
+    case _:
+      False{}
+
+def Col.keyed(+x: T.Term, +r: Keyed) -> S.C(Keyed):
+  +bs = K.Term.key(x, Nil{})
+  S.C.if(Keyed, Col.is_short(x), u => S.C.pure(Keyed, Keyed.con(x, bs, bs, r)), u => do S.C<Keyed>:
+    +a : U32 <- S.C.key(bs)
+    y : T.Term <- S.C.arg(a, x)
+    return Keyed.con(y, bs, K.tag(27, K.num(a, Nil{})), r))
+
+def Cols.keyed(cols: T.Term) -> S.C(Keyed):
+  match cols:
+    case T.Arg{T.Nul{}, xs}:
+      S.C.bind(Keyed, Keyed, Cols.keyed(xs), r => S.C.pure(Keyed, Keyed.nul(r)))
+    case T.Arg{x, xs}:
+      S.C.bind(Keyed, Keyed, Cols.keyed(xs), r => Col.keyed(x, r))
+    case _:
+      S.C.pure(Keyed, Keyed{T.End{}, Nil{}, 262144n})
+
+def Item.keyed(+g: Bool, +k: U32, +any: Bool, r: Keyed) -> S.C(S.Item):
+  match r:
+    case Keyed{+cols, +key, +left}:
+      do S.C<S.Item>:
+        Going.need(Nat.is_gt(left, 0n), "a ~ argument that stops growing")
+        +i : U32 <- Item.key(g, k, any, key)
+        return S.Item{i, k, g, cols}
 
 def Item.of(+g: Bool, +k: U32, +cols: T.Term) -> S.C(S.Item):
   +any = Cols.any(cols)
-  +cs = Cols.keyed(any, cols)
-  do S.C<S.Item>:
-    Going.need(Cols.small(any, cs), "a ~ argument that stops growing")
-    +key : U32 <- Item.key(g, k, cols, any, cs)
-    return S.Item{key, k, g, cols}
+  S.C.bind(Keyed, S.Item, S.C.if(Keyed, any, u => Cols.keyed(cols), u => S.C.pure(Keyed, Keyed{cols, Nil{}, 1n})), r => Item.keyed(g, k, any, r))
 
 # Going out
 # ---------
@@ -394,8 +417,8 @@ def Em.undo(old: S.Em, new: S.Em) -> S.Em:
 
 def St.undo(old: S.St, new: S.St) -> S.St:
   match old new:
-    case S.St{h, bk, _, now, model, said, em, _} S.St{_, _, ns, _, _, _, en, tt}:
-      S.St{h, bk, ns, now, model, said, Em.undo(em, en), tt}
+    case S.St{h, bk, _, now, model, said, em, _, _} S.St{_, _, ns, _, _, _, en, tt, ag}:
+      S.St{h, bk, ns, now, model, said, Em.undo(em, en), tt, ag}
 
 def Exn.is_group(x: S.Exn, key: U32) -> Bool:
   match x:

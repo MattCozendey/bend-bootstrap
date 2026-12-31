@@ -15,15 +15,17 @@ import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
+import ./waits.bend as Wa
 
 # The run of K
 # ------------
 
-# the instruction at the place s takes each value for what it is
+# the instruction at the place s takes each value for what it is, and each frame gets what it waits for:
+# a list, or the value of a term
 def Takes(s: Cd.Step, -kd: List<&2, Cd.Def>) -> Data:
   match s:
     case Cd.Step.next{t}:
-      R.True(Ks.State.is_fine(kd, t))
+      R.P2(R.True(Ks.State.is_fine(kd, t)), R.True(Wa.State.takes(t)))
     case _:
       Unit
 

@@ -125,7 +125,7 @@ def rest.below(rest: Fl.Val, +t: Bool, +E: D.Env, +fs: List<&2, Fl.Frame>, +zs: 
     _ => d0 => _ => b0 => (%Equal.sym(List<&2, Cd.Frame>, Cd.Step.apply.rest(t, zs, kf), kf, no.rest(zs, Kd.flow.form(Fl.Val.nil{}), t, kf, Kd.kind(Fl.Val.nil{}, E, zs, d0), {==})) : N.Below(E, False{}, fs, _); b0),
     +c1 => +c2 => _ => +d0 => r0 => b0 =>
       {Tn.cons.use(D.Val.den(E, c1), D.Val.den(E, c2), z => R.Is(D.Val.den(E, Fl.Val.con{c1, c2}), z) -> R.True(Ks.Val.are_terms(z)) -> N.Below(E, False{}, fs, kf) -> N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.con{c1, c2}, fs), Cd.Step.apply.rest(t, z, kf)), zs, d0,
-        y1 => y2 => i => j => e => k => a => Wa.frame.below(Fl.Rt.apply(t), Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, E, Fl.Val.con{c1, c2}, Cd.Val.con{y1, y2}, fs, kf, Wa.apply.waits(E, t), e, list.fits(E, t, y1, y2, k), list.one(y1, y2), a))
+        y1 => y2 => i => j => e => k => a => Wa.frame.below(Fl.Rt.apply(t), Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, E, Fl.Val.con{c1, c2}, Cd.Val.con{y1, y2}, fs, kf, Wa.apply.waits(E, t), e, list.fits(E, t, y1, y2, k), list.one(y1, y2), {==}, a))
         : R.Is(D.Val.den(E, Fl.Val.con{c1, c2}), zs) -> R.True(Ks.Val.are_terms(zs)) -> N.Below(E, False{}, fs, kf) -> N.Below(E, False{}, Fl.Step.apply.rest(t, Fl.Val.con{c1, c2}, fs), Cd.Step.apply.rest(t, zs, kf))}(d0, r0, b0))({==}, d, r, b)
 
 # Words
@@ -179,7 +179,7 @@ def first.if(dead: Bool, t: Bool, +p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(
     case False{} False{}:
       Ap.app.right(p, x, has, g, a, False{}, fs, u, y, kf, n, q, hg, dg, da, ty, b, k)
     case False{} True{}:
-      Ev.wait.right(p, x, Fl.Rt.app(), Cd.Code.app{False{}, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, a, y, g, u, fs, kf, n, q, Nat.add(Sp.Val.words(u, False{}), R.Hands(y, kf)), Wa.app.waits(R.Cx.env(x)), app.gets(R.Cx.env(x)), da, dg, ty, tu, b, k)
+      Ev.wait.right(p, x, Fl.Rt.app(), Cd.Code.app{False{}, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, a, y, g, u, fs, kf, n, q, Nat.add(Sp.Val.words(u, False{}), R.Hands(y, kf)), Wa.app.waits(R.Cx.env(x)), {==}, app.gets(R.Cx.env(x)), da, dg, ty, tu, b, k)
 
 # Shapes
 # ------

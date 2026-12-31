@@ -29,10 +29,6 @@ def Reg.old() -> Nat:
 def Reg.gaps() -> Nat:
   14n
 
-# where the old space goes when all of it is collected: Reg.old, but in a stop
-def Reg.slide() -> Nat:
-  20n
-
 # the end of the room for cells in the nursery
 def Reg.lim() -> Nat:
   17n
@@ -41,8 +37,7 @@ def Reg.lim() -> Nat:
 def Reg.base() -> Nat:
   19n
 
-# the words before the first nursery that hold the frames that the machine watches: how many, then the pointers. The last one of these words says how much
-# fewer than 64 words a collection may keep, with those of the function: one lane alone keeps 40, as its proof counts
+# the words before the first nursery that hold the frames that the machine watches: how many, then the pointers
 def Watch.back() -> Nat:
   960n
 
@@ -129,22 +124,16 @@ def Ins.at(c: Nt.Ins, +y: Rt.Layout) -> Nt.Ins:
     case Nt.Ins.trap{}:
       Nt.Ins.trap{}
 
-# how many of the frames a collection of n words keeps: all, or the first ones, as many as may be
-def Watch.most(+n: Nat) -> Nt.Exp:
-  +all = {Nt.Exp.load{Watch.at(0n), 0n} : Nt.Exp}
-  +most = {Rt.Sub(Rt.Sub(Rt.N(64n), Nt.Exp.load{Watch.at(959n), 0n}), Rt.N(n)) : Nt.Exp}
-  Nt.Exp.if{Nt.Test.lt{}, most, all, most, all}
-
-# Rt.collect of n words, which also keeps the frames that the machine watches, and says how many there are and where they are then
+# Rt.collect of n words, which also keeps the frames that the machine watches, and says where they are then
 def Collect.code(+n: Nat) -> Nt.Ins:
   +t = Rt.L(2n+n)
   +m = Rt.L(3n+n)
   +r = Rt.L(4n+n)
   +q = Rt.L(6n+n)
-  Nt.Ins.let{Watch.at(1n), Nt.Ins.let{Watch.most(n), Nt.Ins.store{Watch.at(0n), 0n, m, Nt.Ins.call{Rt.Rt.reserve(), [Rt.Add(Rt.N(n), m)],
+  Nt.Ins.let{Watch.at(1n), Nt.Ins.let{Nt.Exp.load{Watch.at(0n), 0n}, Nt.Ins.call{Rt.Rt.reserve(), [Rt.Add(Rt.N(n), m)],
     Rt.If1(Nt.Test.none{}, r, Rt.Ret(Nt.Status.memory()), Rt.Ins.save(n, r, 0n, Nt.Ins.call{Rt.Rt.copy(), [t, Rt.Plus(r, Rt.N(n)), m],
       Nt.Ins.call{Rt.Rt.tidy(), [r, Rt.Add(Rt.N(n), m), Rt.L(n), Rt.Reg(Nt.Reg.full())], Rt.If1(Nt.Test.none{}, q, Rt.Ret(Nt.Status.memory()),
-        Nt.Ins.call{Rt.Rt.copy(), [Rt.Plus(q, Rt.N(n)), t, m], Nt.Ins.goto{Rt.L(1n+n), Rt.Exp.loads(n, q, 0n)}})}}))}}}}
+        Nt.Ins.call{Rt.Rt.copy(), [Rt.Plus(q, Rt.N(n)), t, m], Nt.Ins.goto{Rt.L(1n+n), Rt.Exp.loads(n, q, 0n)}})}}))}}}
 
 # Rt.slide, for an old space with the memory of other lanes behind it: a pointer past its end stays as it is. x, y: move
 # the words from x on to y, and each pointer to them by as much
@@ -176,24 +165,23 @@ def Gather.code(+y: Rt.Layout) -> Nt.Ins:
           Nt.Ins.call{Rt.Rt.ensure(), [Rt.Plus(Rt.Plus(top, Exp.held(old)), Rt.Add(Rt.Add(Rt.L(2n), Rt.L(2n)), Rt.N(Rt.Layout.again(y))))],
             Rt.If1(Nt.Test.none{}, Rt.L(7n), Nt.Ins.set{Nt.Reg.from(), old, major}, Rt.Lt(top, Rt.L(5n), room, major))})}}}}}}}}
 
-# Rt.major, which asks for no room for the gaps, and leaves none. When only the young part of the old space moves, it goes back to where it was. When all of it moves, it goes to
-# Reg.slide, which in a stop is another place than where it starts, as a nursery comes before it. Reg.from says where it went before Reg.old changes
+# Rt.major, which asks for no room for the gaps, and leaves none. In a stop, Reg.from and Reg.old are where the nursery of one lane
+# starts, since lanes show cells in their nurseries too. Then the old space starts again behind that nursery
 def Major.code(+y: Rt.Layout) -> Nt.Ins:
   +top = {Rt.Reg(Nt.Reg.top()) : Nt.Exp}
   +old = {Nt.Exp.reg{Reg.old()} : Nt.Exp}
-  +from = {Rt.Reg(Nt.Reg.from()) : Nt.Exp}
-  +to = {Nt.Exp.if{Nt.Test.eq{}, Rt.L(4n), old, Nt.Exp.reg{Reg.slide()}, Rt.L(4n)} : Nt.Exp}
   +slack = Rt.N(Rt.Layout.slack(y))
   +u = Rt.L(9n)
   +h = {Rt.Op1(Nt.Op.half{}, Rt.Span(old, top)) : Nt.Exp}
+  +to = {Nt.Exp.if{Nt.Test.eq{}, Rt.L(4n), Rt.A(Rt.Layout.start(y)), Rt.A(Rt.Layout.old(y)), Rt.L(4n)} : Nt.Exp}
   +wide = Rt.Plus(Rt.Plus(top, Rt.Add(u, u)), Nt.Exp.if{Nt.Test.lt{}, slack, h, h, slack})
-  Nt.Ins.let{top, Nt.Ins.let{from,
+  Nt.Ins.let{top, Nt.Ins.let{Rt.Reg(Nt.Reg.from()),
     Nt.Ins.call{Rt.Rt.ensure(), [Rt.Plus(Rt.Plus(Rt.L(3n), Rt.L(1n)), Exp.held(Rt.L(4n)))], Rt.If1(Nt.Test.none{}, Rt.L(5n), Rt.Ret(Nt.Wd.none{}),
       Nt.Ins.call{Rt.Rt.copy(), [Rt.L(0n), Rt.L(3n), Rt.L(1n)], Nt.Ins.set{Nt.Reg.top(), Rt.Plus(Rt.L(3n), Rt.L(1n)), Nt.Ins.set{Nt.Reg.to(), Rt.L(3n), Nt.Ins.set{Reg.gaps(), Rt.N(0n),
         Nt.Ins.call{Rt.Rt.scan(), [Rt.L(3n)], Nt.Ins.call{Rt.Rt.slide(), [Rt.L(3n), to],
-          Nt.Ins.let{Rt.Span(Rt.L(3n), top), Nt.Ins.set{Nt.Reg.top(), Rt.Plus(to, u), Nt.Ins.set{Nt.Reg.from(), to,
+          Nt.Ins.let{Rt.Span(Rt.L(3n), top), Nt.Ins.set{Nt.Reg.top(), Rt.Plus(to, u),
             Nt.Ins.set{Nt.Reg.full(), Nt.Exp.if{Nt.Test.eq{}, Rt.L(4n), old, Rt.Plus(Rt.Plus(top, Rt.Op1(Nt.Op.half{}, u)), slack), Rt.Reg(Nt.Reg.full())},
-              Nt.Ins.set{Reg.old(), Nt.Exp.if{Nt.Test.eq{}, Rt.L(4n), old, from, old}, Nt.Ins.set{Nt.Reg.to(), wide, Rt.Go(Rt.Rt.room(), [from, Rt.L(2n)])}}}}}}}}}}}})}}}
+              Nt.Ins.set{Reg.old(), Nt.Exp.if{Nt.Test.eq{}, Rt.L(4n), old, to, old}, Nt.Ins.set{Nt.Reg.from(), to, Nt.Ins.set{Nt.Reg.to(), wide, Rt.Go(Rt.Rt.room(), [to, Rt.L(2n)])}}}}}}}}}}}})}}}
 
 # Rt.room, for the nursery of this lane, which may start past its end, in the spare words
 def Room.code(+y: Rt.Layout) -> Nt.Ins:
