@@ -12,6 +12,8 @@ import ../../../shared/word.bend as Wo
 import ../../../shared/proofs/word.bend as Wp
 import ../../Machine/proofs/operand.bend as O
 import ../../Code/impl.bend as Cd
+import ../../../shared/place.bend as Pl
+import ../../../shared/label.bend as Lb
 import ../../Build/group.bend as Bg
 import ./rel.bend as Re
 
@@ -95,3 +97,35 @@ def seen.is(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32, h: Re.Seen(n, w, lo, hi))
 
 def whole.is(+n: Re.Nums, +w: Nt.Wd, +lo: U32, +hi: U32, h: Re.Whole(n, w, lo, hi)) -> Re.Is(n, w, lo, hi):
   seen.is(n, w, lo, hi, whole.seen(n, w, lo, hi, h))
+
+# Without marks nothing changes
+# -----------------------------
+
+def pick.zero(z: Bool, +x: U32) -> {Bool.pick(U32, z, U32.or(x, 0), x) == x : U32}:
+  match z:
+    case True{}: H.u32.or.zero(x)
+    case False{}: {==}
+
+def hi.plain(l: Cd.Word32, h: Cd.Word32, +ps: Pl.Places, +ls: Lb.Labels) -> {Re.Hi.word(Re.Nums{ps, ls, Nil{}}, l, h) == h : Cd.Word32}:
+  match l h:
+    case Cd.Word32.fn{_} Cd.Word32.k{+x}: Equal.cong(U32, Cd.Word32, v => Cd.Word32.k{v}, Bool.pick(U32, Bg.High.is_frame(x), U32.or(x, 0), x), x, pick.zero(Bg.High.is_frame(x), x))
+    case Cd.Word32.fn{_} Cd.Word32.label{_}: {==}
+    case Cd.Word32.fn{_} Cd.Word32.high{_, _}: {==}
+    case Cd.Word32.fn{_} Cd.Word32.fn{_}: {==}
+    case Cd.Word32.k{_} _: {==}
+    case Cd.Word32.label{_} _: {==}
+    case Cd.Word32.high{_, _} _: {==}
+
+def words.plain(ws: List<&2, Cd.Word32>, +ps: Pl.Places, +ls: Lb.Labels) -> {Re.Words.here(Re.Nums{ps, ls, Nil{}}, ws) == ws : List<&2, Cd.Word32>}:
+  match ws:
+    case Nil{}: {==}
+    case Con{_, Nil{}}: {==}
+    case Con{+l, Con{+h, +rest}}:
+      +n : Re.Nums = Re.Nums{ps, ls, Nil{}}
+      %Equal.sym(Cd.Word32, Re.Hi.word(n, l, h), h, hi.plain(l, h, ps, ls)) : {Con{l, Con{_, Re.Words.here(n, rest)}} == Con{l, Con{h, rest}} : List<&2, Cd.Word32>}
+      Equal.cong(List<&2, Cd.Word32>, List<&2, Cd.Word32>, v => Con{l, Con{h, v}}, Re.Words.here(n, rest), rest, words.plain(rest, ps, ls))
+
+def body.plain(ws: List<&2, Cd.Word32>, +ps: Pl.Places, +ls: Lb.Labels) -> {Re.Body.here(Re.Nums{ps, ls, Nil{}}, ws) == ws : List<&2, Cd.Word32>}:
+  match ws:
+    case Nil{}: {==}
+    case Con{+w, +rest}: Equal.cong(List<&2, Cd.Word32>, List<&2, Cd.Word32>, v => Con{w, v}, Re.Words.here(Re.Nums{ps, ls, Nil{}}, rest), rest, words.plain(rest, ps, ls))
