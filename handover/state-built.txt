@@ -19,13 +19,17 @@ DONE, THE WAY BACK
 
   B/lanes_home_real.bend                                    both laws on one state that is written down. 2464 of 2464
   B/lanes_home_turn.bend, lanes_home_turn_proof.bend        Turn.law: all words after the turn with Back.go, and after Save.code of lanes_lane.bend then, with and without arrays. 1671 of 1671
+  B/lanes_home_goes.bend, lanes_home_goes_proof.bend        Goes.law: from the state in which the host refused memory, the turn with Back.go and the save give N.Root.back. 3667 of 3667
+      its parts: lanes_home_memory (the memory of the way back), _kept (which words are there after the turn, which stay), _regs (registers), _cells (the memory in the buffer), _arrays, _frame (the frame of the call), _view (the slice as
+      the lane sees it), _heap (Back.law on this memory), _state (what Home.law asks), _keep (what Loads.law asks)
 
 OPEN
-  1 that the words of Turn.law are Leaves (lanes_home.bend) and Keep (lanes_loads.bend), and that a pass of the loop with the question 5 is this turn
-  2 the memory of the checkpoint: a memory m that has the words below the checkpoint and says nothing of the others, out of Backs of lanes_ground.bend (simoutput)
-  3 the start of Loads.law: that the module has Lo.Code at the place that Back.go reads, and Keep (lanes_loads.bend)
-  5 Turn.law(Deed.again{}) and Turn.law(Deed.wants{}) of lanes_lane.bend (simrow) from all this
+  1 a written-out state for Goes.law, so that its premises are not empty
+  2 who gives its premises: Cells, Rest and Ends of lanes_home_goes.bend at the host instruction (the walk of a stop, the turns in the mode asked). Ends needs two facts that N.Check.at does not have (asked of lanescells). Scan.none:
+    lanes_scan_ends.bend of lanesproof has the marked turns
+  3 Loader: the module has the code of Back.fn at the place that Back.go reads (from Pr.Loaded)
+  4 a pass of the loop with the question 5 is Turn.code of lanes_home_turn.bend, and then Turn.law(Deed.again{}) of lanes_lane.bend: the other lanes in Open.off
+  5 Turn.law(Deed.wants{}) from Makes.law
 
 ASKED OF OTHERS
   Whole and Comes.now of lanes_make.bend: what a collection has to give before the first pieces (old is that of the layout, no arrays, closed cells, the words of the call below top)
-  no scan is at work when the program asks the host for memory: Leaves needs At.follow and At.copy 0, and Back.go does not write them
