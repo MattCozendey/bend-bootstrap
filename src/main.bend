@@ -126,6 +126,7 @@ import ./Targets/shared/roles/proofs/work_real.bend as RolesWorkReal
 import ./Targets/shared/roles/proofs/work_pull.bend as RolesWorkPull
 import ./Targets/shared/roles/proofs/work_mix.bend as RolesWorkMix
 import ./Targets/shared/roles/proofs/work_one.bend as RolesWorkOne
+import ./Targets/shared/roles/proofs/work_step.bend as RolesWorkStep
 import ./Targets/shared/roles/proofs/commands_held.bend as RolesCommandsHeld
 import ./Targets/shared/roles/proofs/commands_state.bend as RolesCommandsState
 import ./Targets/shared/roles/proofs/main_row_spec.bend as RolesMainRowSpec
