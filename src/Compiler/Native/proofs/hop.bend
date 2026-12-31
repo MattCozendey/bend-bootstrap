@@ -98,11 +98,25 @@ def Enter(+p: Nat, +f: Nt.Fn, +ws: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Sto
 def Named(+p: Nat, x: Nt.Wd, +ws: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop) -> Data:
   Sigma<&2, &2, Nt.Fn, f => P.And({Nt.Wd.fn(x) == Some{f} : Maybe<&2, Nt.Fn>}, Enter(p, f, ws, s, fs, g))>
 
+def Goes.fun(ws: P.Wds(), +p: Nat, +s: Nt.State, +fs: P.Fs(), +g: P.Stop) -> Data:
+  match ws:
+    case Con{Nt.Wd.fun{+f}, +us}:
+      Enter(p, f, us, s, fs, g)
+    case _:
+      Empty
+
+def Goes.at(n: Nat, +ws: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop) -> Data:
+  match n:
+    case 0n:
+      Empty
+    case 1n+(+p):
+      Goes.fun(ws, p, s, fs, g)
+
 # the run goes on with a function: this is the stop g, or it comes later
 def Goes(r: Nt.Res, +fs: P.Fs(), +g: P.Stop) -> Data:
   match r:
-    case Nt.Res.ret{Nt.Wd.flat{Con{Nt.Wd.fun{+f}, +ws}, 1n+(+p)}, +s}:
-      Enter(p, f, ws, s, fs, g)
+    case Nt.Res.ret{Nt.Wd.flat{+ws, n}, +s}:
+      Goes.at(n, ws, s, fs, g)
     case _:
       Empty
 
