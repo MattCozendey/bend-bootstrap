@@ -16,7 +16,7 @@ def num.refl(a: Bool) -> {Tt.so(a, a) == True{} : Bool}:
     case False{}:
       {==}
 
-def num.if(b: Bool, +a: U32, +k: U32, -r: U32, e: {U32.is_eq(a, k) == b : Bool}) -> {Tt.so(b && U32.is_eq(a, r), U32.is_eq(k, r)) == True{} : Bool}:
+def num.if(b: Bool, +a: U32, +k: U32, +r: U32, e: {U32.is_eq(a, k) == b : Bool}) -> {Tt.so(b && U32.is_eq(a, r), U32.is_eq(k, r)) == True{} : Bool}:
   match b:
     case True{}:
       %Q.eq.of(a, k, e) : {Tt.so(U32.is_eq(a, r), U32.is_eq(_, r)) == True{} : Bool}
@@ -24,7 +24,7 @@ def num.if(b: Bool, +a: U32, +k: U32, -r: U32, e: {U32.is_eq(a, k) == b : Bool})
     case False{}:
       {==}
 
-def num.one(+a: U32, +k: U32, -r: U32) -> {Tt.so(U32.is_eq(a, k) && U32.is_eq(a, r), U32.is_eq(k, r)) == True{} : Bool}:
+def num.one(+a: U32, +k: U32, +r: U32) -> {Tt.so(U32.is_eq(a, k) && U32.is_eq(a, r), U32.is_eq(k, r)) == True{} : Bool}:
   num.if(U32.is_eq(a, k), a, k, r, {==})
 
 def has.so(a: Bool) -> {Tt.so(a, True{}) == True{} : Bool}:
@@ -34,7 +34,7 @@ def has.so(a: Bool) -> {Tt.so(a, True{}) == True{} : Bool}:
     case False{}:
       {==}
 
-def tk(m: Maybe<&2, U32>, +k: U32, -r: U32) -> {Tt.so(I.is_at(m, k) && I.is_at(m, r), U32.is_eq(k, r)) == True{} : Bool}:
+def tk(m: Maybe<&2, U32>, +k: U32, +r: U32) -> {Tt.so(I.is_at(m, k) && I.is_at(m, r), U32.is_eq(k, r)) == True{} : Bool}:
   match m:
     case Some{+a}:
       num.one(a, k, r)
@@ -2114,7 +2114,7 @@ def r.is(m: Maybe<&2, L.Call>, +k: U32) -> {Tt.so(I.there(L.Call, m, x => I.is_a
 
 def an(m: Maybe<&2, L.Call>, +k: U32) -> {Tt.so(I.there(L.Call, m, x => I.Answer.at(L.Call.answer(x), k)), Bool.not(I.there(L.Call, m, x => L.Answer.is_none(L.Call.answer(x))))) == True{} : Bool}:
   match m:
-    case Some{L.Call{_, _, _, _, _, _, _, L.Answer.value{a}, _, +a}}:
+    case Some{L.Call{_, _, _, _, _, _, _, L.Answer.value{a}, _, _}}:
       has.so(U32.is_eq(a, k))
     case Some{L.Call{_, _, _, _, _, _, _, L.Answer.none{}, _, _}}:
       {==}

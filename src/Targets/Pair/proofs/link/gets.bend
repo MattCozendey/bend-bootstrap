@@ -9,12 +9,12 @@ import ./inv.bend as I
 import ./whole.bend as W
 
 def side(-P: L.Who -> Data, h: W.Sides(P), v: L.Who) -> P(v):
-  match v h:
-    case L.Who.one{} Tuple{x, _}:
+  match h v:
+    case Tuple{x, _} L.Who.one{}:
       x
-    case L.Who.two{} Tuple{_, Tuple{x, _}}:
+    case Tuple{_, Tuple{x, _}} L.Who.two{}:
       x
-    case L.Who.out{} Tuple{_, Tuple{_, x}}:
+    case Tuple{_, Tuple{_, x}} L.Who.out{}:
       x
 
 def spot(-P: I.Spots -> Data, h: W.Spots(P), v: L.Who, +c: U32, +k: U32, +r: U32) -> P(I.Spots{v, c, k, r}):
@@ -24,7 +24,7 @@ def spot(-P: I.Spots -> Data, h: W.Spots(P), v: L.Who, +c: U32, +k: U32, +r: U32
 # From a proof for each side and each number
 # ------------------------------------------
 
-type In(-C: Data) is Data:
+type In<-C: Data> is Data:
   In{c: C, v: L.Who, x: U32, y: U32}
 
 def In.c(-C: Data, q: In<C>) -> C:

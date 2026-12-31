@@ -72,7 +72,7 @@ def none.at(q: Bool, b: Bool, -l: L.Link, +c: U32, +k: U32, -p: L.Call -> Bool, 
     case False{}:
       {==}
 
-def edit.del.at(m: Maybe<&2, L.Call>, +l: L.Link, +c: U32, -f: L.Call -> L.Call, +k: U32, -p: L.Call -> Bool, b: Bool, h: {I.call(l, c) == m : Maybe<&2, L.Call>},
+def edit.del.at(m: Maybe<&2, L.Call>, +l: L.Link, +c: U32, f: L.Call -> L.Call, +k: U32, -p: L.Call -> Bool, b: Bool, h: {I.call(l, c) == m : Maybe<&2, L.Call>},
   e: {p(f(L.Link.call(l, c))) == Tt.pick(b, False{}, p(L.Link.call(l, c))) : Bool}) ->
   {I.of(L.Link.edit.if(Maybe.is_some(&2, L.Call, m), l, c, f(Maybe.default(&2, L.Call, m, L.Call.none()))), k, p) == Tt.pick(U32.is_eq(c, k), Tt.pick(b, False{}, I.of(l, k, p)), I.of(l, k, p)) : Bool}:
   match m:
@@ -83,7 +83,7 @@ def edit.del.at(m: Maybe<&2, L.Call>, +l: L.Link, +c: U32, -f: L.Call -> L.Call,
       none.at(U32.is_eq(c, k), b, l, c, k, p, {==}, h)
 
 # a question that gets less, when b
-def edit.del(+l: L.Link, +c: U32, -f: L.Call -> L.Call, +k: U32, -p: L.Call -> Bool, +b: Bool, e: {p(f(L.Link.call(l, c))) == Tt.pick(b, False{}, p(L.Link.call(l, c))) : Bool}) ->
+def edit.del(+l: L.Link, +c: U32, f: L.Call -> L.Call, +k: U32, -p: L.Call -> Bool, +b: Bool, e: {p(f(L.Link.call(l, c))) == Tt.pick(b, False{}, p(L.Link.call(l, c))) : Bool}) ->
   {I.of(L.Link.edit(l, c, f), k, p) == Tt.pick(U32.is_eq(c, k), Tt.pick(b, False{}, I.of(l, k, p)), I.of(l, k, p)) : Bool}:
   edit.del.at(I.call(l, c), l, c, f, k, p, b, {==}, e)
 
@@ -95,7 +95,7 @@ def pick.same(b: Bool, -a: Bool) -> {Tt.pick(b, a, a) == a : Bool}:
       {==}
 
 # a question that does not see the change
-def edit.keep(+l: L.Link, +c: U32, -f: L.Call -> L.Call, +k: U32, -p: L.Call -> Bool, e: {p(f(L.Link.call(l, c))) == p(L.Link.call(l, c)) : Bool}) -> {I.of(L.Link.edit(l, c, f), k, p) == I.of(l, k, p) : Bool}:
+def edit.keep(+l: L.Link, +c: U32, f: L.Call -> L.Call, +k: U32, -p: L.Call -> Bool, e: {p(f(L.Link.call(l, c))) == p(L.Link.call(l, c)) : Bool}) -> {I.of(L.Link.edit(l, c, f), k, p) == I.of(l, k, p) : Bool}:
   Equal.trans(Bool, I.of(L.Link.edit(l, c, f), k, p), Tt.pick(U32.is_eq(c, k), I.of(l, k, p), I.of(l, k, p)), I.of(l, k, p), edit.del(l, c, f, k, p, False{}, e), pick.same(U32.is_eq(c, k), I.of(l, k, p)))
 
 # The parent

@@ -51,7 +51,7 @@ def so.refl(a: Bool) -> {Tt.so(a, a) == True{} : Bool}:
 def eq.refl(c: U32) -> {U32.is_eq(c, c) == True{} : Bool}:
   Q.eq.same(c)
 
-def cong.if(b: Bool, +a: U32, +c: U32, -q: U32 -> Bool, e: {U32.is_eq(a, c) == b : Bool}) -> {Tt.so(b, Tt.same(q(a), q(c))) == True{} : Bool}:
+def cong.if(b: Bool, +a: U32, +c: U32, q: U32 -> Bool, e: {U32.is_eq(a, c) == b : Bool}) -> {Tt.so(b, Tt.same(q(a), q(c))) == True{} : Bool}:
   match b:
     case True{}:
       %Q.eq.of(a, c, e) : {Tt.same(q(a), q(_)) == True{} : Bool}
@@ -59,7 +59,7 @@ def cong.if(b: Bool, +a: U32, +c: U32, -q: U32 -> Bool, e: {U32.is_eq(a, c) == b
     case False{}:
       {==}
 
-def cong(+a: U32, +c: U32, -q: U32 -> Bool) -> {Tt.so(U32.is_eq(a, c), Tt.same(q(a), q(c))) == True{} : Bool}:
+def cong(+a: U32, +c: U32, q: U32 -> Bool) -> {Tt.so(U32.is_eq(a, c), Tt.same(q(a), q(c))) == True{} : Bool}:
   cong.if(U32.is_eq(a, c), a, c, q, {==})
 
 def sym.if(b: Bool, +a: U32, +c: U32, e: {U32.is_eq(a, c) == b : Bool}) -> {Tt.so(b, U32.is_eq(c, a)) == True{} : Bool}:
@@ -93,7 +93,7 @@ def who.refl(a: L.Who) -> {L.Who.is_same(a, a) == True{} : Bool}:
     case L.Who.out{}:
       {==}
 
-def who.cong(a: L.Who, b: L.Who, -q: L.Who -> Bool) -> {Tt.so(L.Who.is_same(a, b), Tt.same(q(a), q(b))) == True{} : Bool}:
+def who.cong(a: L.Who, b: L.Who, q: L.Who -> Bool) -> {Tt.so(L.Who.is_same(a, b), Tt.same(q(a), q(b))) == True{} : Bool}:
   match a b:
     case L.Who.one{} L.Who.one{}:
       same.refl(q(L.Who.one{}))
