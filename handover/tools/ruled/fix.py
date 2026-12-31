@@ -182,8 +182,8 @@ EV={'exec.let.of':[one('esome','e','w')],'exec.set.of':[one('esome','e','w')],
  'exec.ret.of':[one('eve','e','we')],'exec.fix.true':[one('eva','a','wa')],
  'exec.cell.ok':[('evws','plains(nr, es, vs, ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, vals, evws)')],
  'exec.call.arity':[all_()],'exec.fix.false.arity':[all_()],'exec.jump.arity':[all_()],'exec.goto.arity':[all_(),one('eve','e','wg')]}
-HAS=re.compile(r'Nt\.Mem\.has\(b, (?:Own\.)?(St\.pg\(st\))\) && Bool\.not\(Nat\.is_eq\(b, 1n\)\)')
-ROOM=re.compile(r'Nat\.is_lt\(1n, h\) && Nat\.is_le\(Nat\.add\(Nv\.Wds\.length\(vals\), h\), Nat\.mul\((pg|St\.pg\(st\)), Nt\.Page\.words\(\)\)\) && Nt\.Cell\.fits\(ct, Nv\.Wds\.length\(vals\), vals\)')
+HAS=re.compile(r'Nt\.Mem\.has\(b, ((?:I\.)?St\.pg\(st\))\) && Bool\.not\(Nat\.is_eq\(b, 1n\)\)')
+ROOM=re.compile(r'Nat\.is_lt\(1n, h\) && Nat\.is_le\(Nat\.add\(Nv\.Wds\.length\(vals\), h\), Nat\.mul\((pg|(?:I\.)?St\.pg\(st\)), Nt\.Page\.words\(\)\)\) && Nt\.Cell\.fits\(ct, Nv\.Wds\.length\(vals\), vals\)')
 def calls(p,rx,f):
     'each call that rx finds, changed by f'
     i=0
@@ -191,21 +191,23 @@ def calls(p,rx,f):
         x=re.compile(rx).search(p,i)
         if not x: return p
         j=args(p,x.end()-1)[1]; t=f(p[x.start():j+1]); p=p[:x.start()]+t+p[j+1:]; i=x.start()+len(x[0])
-def ins_text(k,p):
+ROOTS+=[('ins_hop',k) for k in R['ins_hop'][2]]
+def ins_text(m,k,p):
+    IQ='' if m=='ins' else 'Iq.'; OW='Own.' if m=='ins' else 'I.'
     if k in EV:
         def wrap(t):
-            for n,w in EV[k]: t=re.sub(r'(?<![\w.])'+n+r'(?![\w.])',w,t)
+            for n,w in EV[k]: t=re.sub(r'(?<![\w.])'+n+r'(?![\w.])',IQ+w.replace('Own.',OW),t)
             return t
-        p=calls(p,r'(?<![\w.])Is\.(?:step\.[\w.]+|exps\.runs\.eval|ret\.code5|goto\.put\.\w+|jump\.put5|call\.put5)\(',wrap)
+        p=calls(p,r'(?<![\w.])Is\.(?:step\.[\w.]+|exps\.runs\.eval|ret\.code5|exp\.need\.of_code|goto\.put\.\w+|jump\.put5|call\.put5)\(',wrap)
     q=p
     # store and put: the last step of the chain of runs is stored(...)
     def last(t):
         if 'store.if(k,' in t:
             a=args(t,t.index('('))[0]; b=args(a[2],a[2].index('Nt.State.store.if(')+len('Nt.State.store.if'))[0]; f=a[2][a[2].index(', s2 => ')+2:-1]
-            return 'stored(nr, '+', '.join([a[4],b[1],b[2],b[3],b[4],b[5],b[6],b[7],f,a[5]])+')'
+            return IQ+'stored(nr, '+', '.join([a[4],b[1],b[2],b[3],b[4],b[5],b[6],b[7],f,a[5]])+')'
         if 'cell.if(b,' in t:
             a=args(t,t.index('('))[0]; b=args(a[2],a[2].index('Nt.State.cell.if(')+len('Nt.State.cell.if'))[0]; f=a[2][a[2].index(', w => s2 => ')+2:-1]
-            return 'made(nr, '+', '.join([a[4],b[1],b[2],b[3],b[4],b[5],b[6],b[7],b[8],f,a[5]])+')'
+            return IQ+'made(nr, '+', '.join([a[4],b[1],b[2],b[3],b[4],b[5],b[6],b[7],b[8],f,a[5]])+')'
         return t
     p=calls(p,r'(?<![\w.])Equal\.cong\(Bool,',lambda t:t) if 0 else p
     i=0
@@ -213,23 +215,23 @@ def ins_text(k,p):
         i=p.find('Equal.cong(Bool,',i)
         if i<0: break
         j=args(p,i+len('Equal.cong'))[1]; t=last(p[i:j+1]); p=p[:i]+t+p[j+1:]; i+=8
-    p=HAS.sub(r'Ck.Put.ok(nr, b) && Has(b, \1)',p); p=ROOM.sub(r'Ck.Cell.ok(nr, ct, h, List.length(&2, Nt.Wd, vals)) && Room(ct, vals, h, \1)',p)
+    p=HAS.sub(r'Ck.Put.ok(nr, b) && '+IQ+r'Has(b, \1)',p); p=ROOM.sub(r'Ck.Cell.ok(nr, ct, h, List.length(&2, Nt.Wd, vals)) && '+IQ+r'Room(ct, vals, h, \1)',p)
     if k in('exec.store.ok','exec.put.ok'):
         h,b=p.split('case True{} +et:\n',1)
         b=re.sub(r'(K\.and\.[lr]\([^\n]*?, )et\)',r'\1ek)',b)
-        p=h+'case True{} +et:\n      +ek = K.and.r(Ck.Put.ok(nr, b), Has(b, St.pg(st)), et)\n'+b
+        p=h+'case True{} +et:\n      +ek = K.and.r(Ck.Put.ok(nr, b), '+IQ+'Has(b, '+OW.replace('Own.','')+'St.pg(st)), et)\n'+b
     if k=='exec.cell.ok':
         h,b=p.split('case True{} +et:\n',1)
         b=re.sub(r'(K\.and\.[lr]\([^\n]*?, )et\)',r'\1ek)',b)
         n='List.length(&2, Nt.Wd, vals)'; c=f'Ck.Cell.ok(nr, ct, h, {n})'
-        p=h+f'case True{{}} +et:\n      +ek = K.and.r({c}, Room(ct, vals, h, pg), et)\n      +hq = cell.host(nr, ct, h, K.and.l(Ck.Fork.ok(nr, ct, h), Ck.Puts.ok(nr, h, {n}), K.and.l({c}, Room(ct, vals, h, pg), et)))\n'+b
+        p=h+f'case True{{}} +et:\n      +ek = K.and.r({c}, {IQ}Room(ct, vals, h, pg), et)\n      +hq = {IQ}cell.host(nr, ct, h, K.and.l(Ck.Fork.ok(nr, ct, h), Ck.Puts.ok(nr, h, {n}), K.and.l({c}, {IQ}Room(ct, vals, h, pg), et)))\n'+b
         p=calls(p,r'(?<![\w.])Is\.step\.cell\(',lambda t:t[:-1]+', hq)' if not t.endswith(', {==})') else t[:-5]+'hq)')
     if k=='state.cell.gs.split':
         h,b=p.split('  match gs_r:'); q='Ck.Cell.ok(nr, ct, Ck.State.next(Nt.State{ws, %s, pg, max, oks}), List.length(&2, Nt.Wd, vals))'; a='CELL(Nt.State{ws, %s, pg, max, oks}, ct, vals)'; w='Con{w, gs_rest}'
         b=b.replace('Nt.State.cell(','CELL(').replace('case Nil{}: Inr{{==}}','case Nil{}: Inr{picked('+q%'Nil{}'+', '+a%'Nil{}'+', {==})}').replace('er => Inr{er}','er => Inr{picked('+q%w+', '+a%w+', er)}')
         i=b.index('Either<'); i=b.index('== Nt.Made.wrong{}',i); j=b.rindex('CELL(',0,i); b=b[:j]+'Nt.State.cell('+b[j+5:]
         p=h+'  match gs_r:'+b
-    p=re.sub(r'(?<![\w.])Ss\.(Call(?:Wrong|More|Trap))\(',r'\1(nr, ',p)
+    p=re.sub(r'(?<![\w.])Ss\.(Call(?:Wrong|More|Trap))\(',IQ+r'\1(nr, ',p)
     p=re.sub(r'(?<![\w.])Nt\.Ins\.run\(','Ck.Ins.run(nr, ',p)
     p=re.sub(r'(?<![\w.])Nt\.State\.(exps?|test|store|put|put\.of|cell)\(',r'Ck.State.\1(nr, ',p)
     p=re.sub(r'(?<![\w.])Nt\.Exp\.(runs?)\(',r'Ck.Exp.\1(nr, ',p)

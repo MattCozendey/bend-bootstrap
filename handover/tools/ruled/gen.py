@@ -2,7 +2,9 @@
 # They are the lemmas on the steps of an instruction once more, for the steps of Machine/proofs/host/rule.bend: steps that keep a rule. fix.py says what is not the same.
 import re,os,sys
 D='src/Targets/Spirv/Link/proofs/'
-MODS=['host_step','step','exp','exp_wits','control','grow','cells','ins_step','lead','ins']
+MODS=['host_step','step','exp','exp_wits','control','grow','cells','ins_step','lead','ins','ins_hop']
+INS=('ins','ins_hop','ins_walk','ins_turns') # these take the rule of the run of Native, nr
+exec(open('handover/tools/ruled/native.py').read())
 SURE='src/Targets/Spirv/Machine/proofs/host/sure.bend'
 def read(n):
     s=open(D+n+'.bend').read(); imps=[]; defs={}; order=[]
@@ -29,13 +31,14 @@ def deps(m,k):
             q=AL[m][a]
             if q==SURE: out.add(('!',r))
             elif q in MOF: out.add((MOF[q],r))
+            elif q in NAT and r in NAT[q]: out.add(('!','Steps'))
             elif q==AW and r in('going','ending'): out.add(('!',r))
             elif q==AC and r in('over','Served'): out.add(('!',r))
         elif w in R[m][1] and w!=k: out.add((m,w))
     return out
 G={(m,k):deps(m,k) for m in MODS for k in R[m][2]}
 T={('!',x) for x in('Steps','Step','going','ending','over','Served')}
-T|={('step','Advance')}|{('ins',k) for k in R['ins'][2] if re.search(r'Nt\.Ins\.run\(|Nt\.State\.(exp|exps|test|store|put|cell)\(|Nt\.Exp\.runs?\(',R['ins'][1][k])}|{(m,k) for m in MODS for k in R[m][2] if (m,k) not in ORIG}
+T|={('step','Advance')}|{(m,k) for m in INS if m in R for k in R[m][2] if re.search(NT,R[m][1][k])}|{(m,k) for m in MODS for k in R[m][2] if (m,k) not in ORIG}
 go=True
 while go:
     go=False
@@ -51,14 +54,15 @@ def copy(m,k):
     if (m,k) in HAND: p=HAND[(m,k)]
     else: p=R[m][1][k]
     p=change(m,k,p)
-    if m=='ins': p=ins_text(k,p)
+    if m in INS: p=ins_text(m,k,p)
     p=PRE.get((m,k),lambda x:x)(p)
-    PAR='nr' if m=='ins' else 'ru'; TY='Ck.Rule' if m=='ins' else 'Qr.Rule'; HOST='Host(nr)' if m=='ins' else 'ru'
+    PAR='nr' if m in INS else 'ru'; TY='Ck.Rule' if m in INS else 'Qr.Rule'; HOST={'ins':'Host(nr)'}.get(m,'Iq.Host(nr)') if m in INS else 'ru'
     def f(w):
         t=w[1]; a,_,r=t.partition('.'); o=w[2]
         if a in AL[m] and r:
             q=AL[m][a]
-            if q in MOF and (MOF[q],r) in S: return a+'q.'+r+(o+HOST+', ' if o else '')
+            if q in MOF and (MOF[q],r) in S: return a+'q.'+r+(o+('nr' if MOF[q] in INS else HOST)+', ' if o else '')
+            if q in NAT and r in NAT[q] and o: return a+'c.'+r+'(nr, '
             if q==SURE and o: return t+o+HOST+', '
             return t+o
         if t in CON[m] and p[w.end():w.end()+1]=='{': return 'Own.'+t+o
@@ -81,6 +85,7 @@ for m in MODS:
         q=path(p)
         if q==SURE: imps.append('import '+p.replace('sure.bend','rule.bend')+' as '+a)
         else: imps.append(f'import {p} as {a}')
+        if q in NAT: imps.append(f"import {p.replace('/proofs/','/proofs/checked_')} as {a}c")
         if q in MOF and re.search(r'(?<![\w.])'+a+r'q\.',body): imps.append(f'import ./ruled_{MOF[q]}.bend as {a}q')
     imps+=['import ../../Machine/proofs/host/rule.bend as Qr','import ../../Machine/proofs/host/quiet.bend as Qu','import ../../Machine/proofs/host/cell.bend as Qc','import ../../Machine/proofs/host/sure.bend as Sl0','import ../../Machine/proofs/host/awake.bend as Aw0','import ./ruled_ops.bend as Qo','import ../../../../Compiler/Native/proofs/checked.bend as Ck','import ../../../../Compiler/Native/proofs/checked_plain.bend as Cp','import ../../Machine/proofs/may.bend as My','import ./ruled_host_step.bend as Hsq']
     if re.search(r'(?<![\w.])Own\.',body): imps.append(f'import ./{m}.bend as Own')
