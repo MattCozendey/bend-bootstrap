@@ -15,6 +15,7 @@ import ../../../../Compiler/Runtime/lanes.bend as Rl
 import ../../../../Compiler/Select/proofs/find.bend as F
 import ../../../../Compiler/Select/proofs/found.bend as Fo
 import ../../../shared/roles/proofs/any/fine.bend as Hv
+import ./lane_far.bend as Fa
 import ../../../../Compiler/Select/impl.bend as Sl
 import ../../../../Compiler/Select/proofs/raw_spec.bend as Raw
 import ../../../../Compiler/Select/proofs/done_loop.bend as Do
@@ -261,3 +262,9 @@ def found(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +named
   found.if(Fl.Block.find(F.Prog.rt(), f), y, st, ps, named, few, f, x, {==},
     (%F.block.app(F.Prog.rt(), F.Prog.own(st, ps), f) : {_ == Some{x} : Maybe<&2, Fl.Block>};
      %F.prog.blocks(st, ps) : {Fl.Block.find(_, f) == Some{x} : Maybe<&2, Fl.Block>}; g))
+
+# The functions that the collector calls
+# --------------------------------------
+
+def collector(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +some: Gc.Le(1n, Rt.Layout.grow(y))) -> Fa.Has(y, Funs(y, st, ps)):
+  ((({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), Unit{})))))))))))))))))))))))))))))), some)
