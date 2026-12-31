@@ -281,7 +281,7 @@ def taken(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Na
       (xs, (m, (j, (k, ((a1, a2), (shows(xs, l, r, N.Prog.two(g), bs, cs, e, n, hx, a3), (wide(xs, l, r, N.Prog.two(g), w, bs, cs, n, a4), (a5, record(l, r, N.Prog.two(g), bs, cs, j, k, S.Bytes(id), n, takes.lane(xs, m, j, k, hx, a5), few.word(Gr.Nth(j, xs), k, takes.last(xs, m, j, k, a5)),
         (%Equal.sym(Bool, Nat.is_eq(j, l), False{}, later(l, j, o, ho, a1)) : {_ && Q.Is.link(r, Bt.Place(Bool.not(r), 1n+k)) == False{} : Bool}; {==}), a6)))))))))
 
-def none(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(b, r, two, v, u), h: N.Offers.none(v, two)) -> N.Offers.none(u, two):
+def none(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(b, r, two, v, u), h: N.Offers.none(two, v)) -> N.Offers.none(two, u):
   match h:
     case Tuple{+x, Tuple{+y, Tuple{a, Tuple{c, d}}}}:
       (x, (y, (Q.link(b, r, two, v, u, 44n, x, m, {==}, {==}, a), (Q.link(b, r, two, v, u, 45n, y, m, {==}, {==}, c), d))))

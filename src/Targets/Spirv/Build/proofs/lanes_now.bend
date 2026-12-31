@@ -789,13 +789,13 @@ def Room.rests(+n: Lr.Nums, cs: S.Cells, +v: Mm.Buffers, +s: S.Space) -> Data:
         Hp.Ex(Nat, a => Hp.Ex(Nat, x => Gc.And(Ls.Has(n, Nt.Wd.num{a}, v, 1, Nat.sub(S.Space.watch(s, 0n), 1n)), Ls.Has(n, Nt.Wd.num{x}, v, 1, S.Space.watch(s, 958n)))))))
 
 # the lane has no entry that it may offer: the word 45 is not past the word 44. Who goes away leaves the two as they are
-def Offers.none(+v: Mm.Buffers, +two: Nat) -> Data:
+def Offers.none(+two: Nat, +v: Mm.Buffers) -> Data:
   Hp.Ex(U32, x => Hp.Ex(U32, y => Gc.And(S.Link.is(v, two, 44, x), Gc.And(S.Link.is(v, two, 45, y), Gc.And(Gc.Le(U32.to_nat(y), U32.to_nat(x)), Gc.Le(U32.to_nat(x), Offers.most()))))))
 
 def Still.offers(l: Nat, +v: Mm.Buffers, +two: Nat) -> Data:
   match l:
     case 0n:
-      Offers.none(v, two)
+      Offers.none(two, v)
     case 1n+_:
       Gc.And(S.Link.is(v, two, 44, 0), S.Link.is(v, two, 45, 0))
 
@@ -1123,7 +1123,7 @@ def Flag.right(+bs: Mm.Buffers, +id: Nat, +i: U32) -> Data:
 # A lane that said it leaves, and does not know that another one has taken its task: there is no value for it, and there will be none, as nobody works for it. When the lane decides, it reads the records of its entries, and
 # whether the task was left
 def Lane.gone(+two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +notes: List<&2, Gc.Spot>, +owns: List<&2, Nat>, +wants: List<&2, Nat>, +said: List<&2, Nat>) -> Data:
-  Gc.And(S.Link.is(v, two, 17, 4), Gc.And(Offers.none(v, two), Hp.Ex(Nat, id => Hp.Ex(Nat, k => Gc.And(Gc.Le(1n+k, Offers.most()), Gc.And(S.Link.is(v, two, 20, Gr.U(1n+k)), Gc.And(S.Link.is(v, two, Gr.U(Nat.add(64n, Nat.double(k))), S.Bytes(id)),
+  Gc.And(S.Link.is(v, two, 17, 4), Gc.And(Offers.none(two, v), Hp.Ex(Nat, id => Hp.Ex(Nat, k => Gc.And(Gc.Le(1n+k, Offers.most()), Gc.And(S.Link.is(v, two, 20, Gr.U(1n+k)), Gc.And(S.Link.is(v, two, Gr.U(Nat.add(64n, Nat.double(k))), S.Bytes(id)),
     Gc.And(Gc.Spots.has(notes, id, S.Record.words()), Gc.And(S.Yes(Bool.not(S.Nats.has(wants, id))), Gc.And(S.Yes(Bool.not(S.Nats.has(said, id))), Gc.And(Gc.And(S.Note.is(bs, id, 2, 0), S.Note.is(bs, id, 3, 0)),
       Gc.And(S.Yes(Bool.not(S.Nats.has(owns, id))), Gc.And(Gc.And(Flag.right(bs, id, 6), Flag.right(bs, id, 7)), Gc.And(Gc.And(S.Link.is(v, two, 44, Gr.U(1n+k)), S.Link.is(v, two, Gr.U(Nat.add(65n, Nat.double(k))), 5)), Entries.noted(1n+k, 0n, v, two, notes)))))))))))))))
 

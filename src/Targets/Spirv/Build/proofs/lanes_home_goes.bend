@@ -67,7 +67,7 @@ def Arrays.words(flat: Bool, +nn: Lr.Nums, +f: Nt.Wd, +bs: Mm.Buffers) -> Data:
     case False{}:
       Ls.Arrays(f, nn, bs)
     case True{}:
-      Hp.Ex(Nat, a => Hp.Ex(Nat, p => Hp.Ex(List<&2, Nt.Wd>, ws => Gc.And({f == Blank(a, p, ws) : Nt.Wd}, Gc.And(Gc.And({Nu.fits(Nms.n31(), Nat.add(List.length(&2, Nt.Wd, ws), 8n)) == True{} : Bool}, Ls.Words(ws, nn, bs, 2, 7n)), Gc.And(Ls.Has(nn, Nt.Wd.num{a}, bs, 2, 1n), Ls.Counts(bs, 2, 18n, p)))))))
+      Hp.Ex(Nat, a => Hp.Ex(Nat, p => Hp.Ex(List<&2, Nt.Wd>, ws => Gc.And({f == Blank(a, p, ws) : Nt.Wd}, Gc.And(Gc.And({Nu.fits(Nms.n31(), Nat.add(List.length(&2, Nt.Wd, ws), 8n)) == True{} : Bool}, Ls.Words(ws, nn, bs, 2, 7n)), Gc.And(Ls.Has(nn, Nt.Wd.num{a}, bs, 2, 1n), Ls.Counts(Lr.Nums.has_host(nn), bs, 2, 18n, p)))))))
 
 # f: this word after the way back. With arrays only their end and their pages stay. Without, all stays
 def Arrays(flat: Bool, +nn: Lr.Nums, +max: Nat, +f: Nt.Wd, +bs: Mm.Buffers) -> Data:
@@ -75,7 +75,7 @@ def Arrays(flat: Bool, +nn: Lr.Nums, +max: Nat, +f: Nt.Wd, +bs: Mm.Buffers) -> D
 
 # the words that the turn leaves, but for those of the checkpoint. p: the pages of the memory
 def Rest(+flat: Bool, +nn: Lr.Nums, +max: Nat, +y: Rt.Layout, +tp: Nat, +two: Nat, +b: Nat, +e: Nat, +p: Nat, +next: Nt.Wd, +f: Nt.Wd, +bs: Mm.Buffers) -> Data:
-  Gc.And(Zeros(Highs(), bs), Gc.And(Gc.And(Gc.And({e == Nat.mul(p, N.Page.words()) : Nat}, Gc.Le(b, e)), Gc.And(Gc.Le(Rt.Layout.pages(y), p), Gc.Le(p, N.Pages.most()))), Gc.And(Gc.And(Ls.Has(nn, Nt.Wd.adr{e}, bs, 0, 14n), Ls.Counts(bs, 1, 16n, p)),
+  Gc.And(Zeros(Highs(), bs), Gc.And(Gc.And(Gc.And({e == Nat.mul(p, N.Page.words()) : Nat}, Gc.Le(b, e)), Gc.And(Gc.Le(Rt.Layout.pages(y), p), Gc.Le(p, N.Pages.most()))), Gc.And(Gc.And(Ls.Has(nn, Nt.Wd.adr{e}, bs, 0, 14n), Ls.Counts(True{}, bs, 1, 16n, p)),
     Gc.And(Ls.Has(nn, next, bs, 0, 15n), Gc.And(Arrays(flat, nn, max, f, bs), Gc.And(Gc.And({Me.Read(bs, 1, 129) == Some{0} : Maybe<&2, U32>}, {Me.Read(bs, 1, 2047) == Some{0} : Maybe<&2, U32>}),
       Gc.And(N.Scan.none(bs, two), Gc.And(N.Class.now(bs, two), Gc.And(Fr.Room(bs, tp), N.Ground.frame(0n, nn, tp, bs))))))))))
 

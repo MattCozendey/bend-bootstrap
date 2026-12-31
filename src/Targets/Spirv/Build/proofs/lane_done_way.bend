@@ -66,7 +66,7 @@ def Begin.ev(a: Begin) -> I.Env:
 def Fits(a: Begin, +oks: List<&2, Bool>) -> Data:
   match a:
     case Begin{+ev, _, _, _, _, +gs}:
-      Ic.OpenAllTrue(Md.Has.host(I.Env.most(ev)), gs, oks)
+      Ic.OpenAllTrue(Md.Says(I.Env.most(ev)), gs, oks)
     case Begin.along{_, _, _, _}:
       Unit
 
