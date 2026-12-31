@@ -2,7 +2,7 @@
 # =========================
 #
 # A code of a lane has a meaning when each word that it reads or writes is there. Calm says it of a code by its text: it reads and writes only the fixed words of its own slice, and the one that says how large the frames are,
-# and it shifts by less than 32. LEMMA calm: then the code runs from each state in which the lane knows its slice (Here), and what it does not set (ks) is as it was.
+# and it shifts by less than 32. A place may also be a sum of numbers and of variables whose value is known (Num). LEMMA calm: then the code runs from each state in which the lane knows its slice (Here), and what it does not set (ks) is as it was.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -37,6 +37,51 @@ def Vals() -> Data:
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
 
+# What the lane knows
+# -------------------
+
+# a variable with its number
+type Num is Data:
+  Num{i: U32, v: Nat}
+
+def Nums() -> Data:
+  List<&2, Num>
+
+# whether it knows where its links are, and the variables whose value it knows
+type Env is Data:
+  Env{rel: Bool, xs: Nums()}
+
+def Env.of(kr: Env) -> Bool:
+  match kr:
+    case Env{b, _}:
+      b
+
+def Env.xs(kr: Env) -> Nums():
+  match kr:
+    case Env{_, xs}:
+      xs
+
+def Names(xs: Nums()) -> Vals():
+  match xs:
+    case Nil{}:
+      Nil{}
+    case Con{Num{i, _}, rest}:
+      Con{i, Names(rest)}
+
+# it knows its links and nothing more, or not even those
+def On() -> Env:
+  Env{True{}, Nil{}}
+
+def Off() -> Env:
+  Env{False{}, Nil{}}
+
+def Find(xs: Nums(), +i: U32) -> Maybe<&2, Nat>:
+  match xs:
+    case Nil{}:
+      None{}
+    case Con{Num{j, v}, rest}:
+      Bool.pick(Maybe<&2, Nat>, U32.is_eq(j, i), Some{v}, Find(rest, i))
+
 # The text
 # --------
 
@@ -54,12 +99,57 @@ def Is.k(e: Sh.Exp, +x: U32) -> Bool:
     case _:
       False{}
 
-def Is.small(e: Sh.Exp, +n: Nat) -> Bool:
+def Is.one(e: Sh.Exp) -> Bool:
   match e:
     case Sh.Exp.k{c}:
-      Nat.is_lt(U32.to_nat(c), n)
+      U32.is_eq(c, 1)
     case _:
       False{}
+
+def Sum(a: Maybe<&2, Nat>, b: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
+  match a b:
+    case Some{x} Some{y}:
+      Some{Nat.add(x, y)}
+    case _ _:
+      None{}
+
+def Twice(b: Bool, a: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
+  match b a:
+    case True{} Some{+x}:
+      Some{Ps.Two(x)}
+    case _ _:
+      None{}
+
+def Joined(o: Sh.Bin, a: Maybe<&2, Nat>, b: Maybe<&2, Nat>, one: Bool) -> Maybe<&2, Nat>:
+  match o:
+    case Sh.Bin.add{}:
+      Sum(a, b)
+    case Sh.Bin.shl{}:
+      Twice(one, a)
+    case _:
+      None{}
+
+# the number that an expression is
+def Val(e: Sh.Exp, +xs: Nums()) -> Maybe<&2, Nat>:
+  match e:
+    case Sh.Exp.k{c}:
+      Some{U32.to_nat(c)}
+    case Sh.Exp.var{i}:
+      Find(xs, i)
+    case Sh.Exp.op{o, x, +y}:
+      Joined(o, Val(x, xs), Val(y, xs), Is.one(y))
+    case _:
+      None{}
+
+def Less(m: Maybe<&2, Nat>, +n: Nat) -> Bool:
+  match m:
+    case None{}:
+      False{}
+    case Some{v}:
+      Nat.is_lt(v, n)
+
+def Is.small(e: Sh.Exp, +n: Nat, +xs: Nums()) -> Bool:
+  Less(Val(e, xs), n)
 
 def Is.add(o: Sh.Bin) -> Bool:
   match o:
@@ -76,17 +166,17 @@ def Is.and(o: Sh.Bin) -> Bool:
       False{}
 
 # a register, or a word of the links
-def Is.rest(e: Sh.Exp, +kr: Bool) -> Bool:
+def Is.rest(e: Sh.Exp, +kr: Env) -> Bool:
   match e:
     case Sh.Exp.k{c}:
       Nat.is_lt(U32.to_nat(c), 128n)
     case Sh.Exp.op{o, x, y}:
-      Is.add(o) && (Is.var(x, G.Rel()) && (kr && Is.small(y, 128n)))
+      Is.add(o) && (Is.var(x, G.Rel()) && (Env.of(kr) && Is.small(y, 128n, Env.xs(kr))))
     case _:
       False{}
 
 # a fixed word of the slice of the lane
-def Is.own(e: Sh.Exp, +kr: Bool) -> Bool:
+def Is.own(e: Sh.Exp, +kr: Env) -> Bool:
   match e:
     case Sh.Exp.op{o, x, y}:
       Is.add(o) && (Is.var(x, G.Base()) && Is.rest(y, kr))
@@ -116,7 +206,7 @@ def Total(o: Sh.Bin, few: Bool) -> Bool:
     case _:
       True{}
 
-def Sure(e: Sh.Exp, +kr: Bool) -> Bool:
+def Sure(e: Sh.Exp, +kr: Env) -> Bool:
   match e:
     case Sh.Exp.k{_}:
       True{}
@@ -142,12 +232,12 @@ def Nin(ks: Vals(), +i: U32) -> Bool:
       Bool.not(U32.is_eq(i, k)) && Nin(rest, i)
 
 # kr: whether the lane knows where its links are; w: whether it may write
-def Calm(c: Sh.Code, +kr: Bool, +w: Bool, +ks: Vals()) -> Bool:
+def Calm(c: Sh.Code, +kr: Env, +w: Bool, +ks: Vals()) -> Bool:
   match c:
     case Sh.Code.end{}:
       True{}
     case Sh.Code.set{+i, e, d}:
-      Sure(e, kr) && (Nin(Con{G.Base(), Con{G.Rel(), ks}}, i) && Calm(d, kr, w, ks))
+      Sure(e, kr) && ((Nin(Con{G.Base(), Con{G.Rel(), ks}}, i) && Nin(Names(Env.xs(kr)), i)) && Calm(d, kr, w, ks))
     case Sh.Code.put{b, a, e, d}:
       w && ((U32.is_eq(b, 0) && Is.own(a, kr)) && (Sure(e, kr) && Calm(d, kr, w, ks)))
     case Sh.Code.if{t, a, b, d}:
@@ -162,15 +252,22 @@ def Need(+two: Nat) -> Nat:
   Nat.add(Nat.mul(64n, Sl.Slice.size(two)), 64n)
 
 # the lane l knows its slice, and control has all of them
-def Rel.held(kr: Bool, +two: Nat, +vs: Vals()) -> Data:
-  match kr:
+def Nums.held(xs: Nums(), +vs: Vals()) -> Data:
+  match xs:
+    case Nil{}:
+      Unit
+    case Con{Num{+i, +v}, rest}:
+      K.P2(Ps.Held(vs, i, Gr.U(v)), Nums.held(rest, vs))
+
+def Rel.held(b: Bool, +two: Nat, +vs: Vals()) -> Data:
+  match b:
     case True{}:
       Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two)))
     case False{}:
       Unit
 
-def Here(+kr: Bool, +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers) -> Data:
-  K.P2(K.P2(Li.Le(1n+l, 64n), Le.Room(vs)), K.P2(K.P2(Ps.Held(vs, G.Base(), Gr.U(Nat.mul(l, Sl.Slice.size(two)))), Rel.held(kr, two, vs)),
+def Here(+kr: Env, +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers) -> Data:
+  K.P2(K.P2(Li.Le(1n+l, 64n), Le.Room(vs)), K.P2(K.P2(Ps.Held(vs, G.Base(), Gr.U(Nat.mul(l, Sl.Slice.size(two)))), K.P2(Rel.held(Env.of(kr), two, vs), Nums.held(Env.xs(kr), vs))),
     K.P2(Pw.Room(bs, 0, Need(two)), {Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>})))
 
 # there is a value
@@ -214,29 +311,141 @@ def is.k(e: Sh.Exp, +x: U32, h: Yes(Is.k(e, x))) -> {e == Sh.Exp.k{x} : Sh.Exp}:
     case Sh.Exp.lane{}:
       K.ff({Sh.Exp.lane{} == Sh.Exp.k{x} : Sh.Exp}, h)
 
-# a number below m
-def Small.of(+e: Sh.Exp, +m: Nat) -> Data:
-  Sigma<&2, &2, Nat, i => K.P2({e == Sh.Exp.k{Gr.U(i)} : Sh.Exp}, Li.Le(1n+i, m))>
-
-def small.k(+c: U32, +m: Nat, h: Yes(Nat.is_lt(U32.to_nat(c), m))) -> Small.of(Sh.Exp.k{c}, m):
-  (U32.to_nat(c), (Equal.cong(U32, Sh.Exp, z => Sh.Exp.k{z}, c, Gr.U(U32.to_nat(c)), Equal.sym(U32, Gr.U(U32.to_nat(c)), c, Pc.u.to(c))), K.lt.le(U32.to_nat(c), m, h)))
-
-def is.small(e: Sh.Exp, +m: Nat, h: Yes(Is.small(e, m))) -> Small.of(e, m):
+def is.one(e: Sh.Exp, h: Yes(Is.one(e))) -> {e == Sh.Exp.k{1} : Sh.Exp}:
   match e:
     case Sh.Exp.k{+c}:
-      small.k(c, m, h)
+      Equal.cong(U32, Sh.Exp, z => Sh.Exp.k{z}, c, 1, Q.eq.of(c, 1, h))
     case Sh.Exp.var{+p0}:
-      K.ff(Small.of(Sh.Exp.var{p0}, m), h)
-    case Sh.Exp.at{+p0, +p1}:
-      K.ff(Small.of(Sh.Exp.at{p0, p1}, m), h)
+      K.ff({Sh.Exp.var{p0} == Sh.Exp.k{1} : Sh.Exp}, h)
     case Sh.Exp.op{+p0, +p1, +p2}:
-      K.ff(Small.of(Sh.Exp.op{p0, p1, p2}, m), h)
+      K.ff({Sh.Exp.op{p0, p1, p2} == Sh.Exp.k{1} : Sh.Exp}, h)
+    case Sh.Exp.at{+p0, +p1}:
+      K.ff({Sh.Exp.at{p0, p1} == Sh.Exp.k{1} : Sh.Exp}, h)
     case Sh.Exp.ones{+p0}:
-      K.ff(Small.of(Sh.Exp.ones{p0}, m), h)
+      K.ff({Sh.Exp.ones{p0} == Sh.Exp.k{1} : Sh.Exp}, h)
     case Sh.Exp.pick{+p0, +p1, +p2}:
-      K.ff(Small.of(Sh.Exp.pick{p0, p1, p2}, m), h)
+      K.ff({Sh.Exp.pick{p0, p1, p2} == Sh.Exp.k{1} : Sh.Exp}, h)
     case Sh.Exp.lane{}:
-      K.ff(Small.of(Sh.Exp.lane{}, m), h)
+      K.ff({Sh.Exp.lane{} == Sh.Exp.k{1} : Sh.Exp}, h)
+
+def find.if(b: Bool, +j: U32, +v: Nat, +i: U32, +m: Maybe<&2, Nat>, +vs: Vals(), +w: Nat, +e: {U32.is_eq(j, i) == b : Bool}, h: Ps.Held(vs, j, Gr.U(v)), q: {Bool.pick(Maybe<&2, Nat>, b, Some{v}, m) == Some{w} : Maybe<&2, Nat>}, next: {m == Some{w} : Maybe<&2, Nat>} -> Ps.Held(vs, i, Gr.U(w))) -> Ps.Held(vs, i, Gr.U(w)):
+  match b:
+    case True{}:
+      %K.some.inj(Nat, v, w, q) : Ps.Held(vs, i, Gr.U(_))
+      %Q.eq.of(j, i, e) : Ps.Held(vs, _, Gr.U(v))
+      h
+    case False{}:
+      next(q)
+
+def find(xs: Nums(), +i: U32, +vs: Vals(), +w: Nat, h: Nums.held(xs, vs), q: {Find(xs, i) == Some{w} : Maybe<&2, Nat>}) -> Ps.Held(vs, i, Gr.U(w)):
+  match xs h:
+    case Nil{} _:
+      K.none.some(Nat, Ps.Held(vs, i, Gr.U(w)), w, q)
+    case Con{Num{+j, +v}, +rest} Tuple{e, es}:
+      find.if(U32.is_eq(j, i), j, v, i, Find(rest, i), vs, w, {==}, e, q, g => find(rest, i, vs, w, es, g))
+
+# the number says what the expression is
+def Is.val(+e: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, m: Maybe<&2, Nat>) -> Data:
+  match m:
+    case None{}:
+      Unit
+    case Some{+v}:
+      {Me.Exp.eval(e, n, vs, bs) == Some{Gr.U(v)} : Maybe<&2, U32>}
+
+def val.sum(+x: Sh.Exp, +y: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, a: Maybe<&2, Nat>, b: Maybe<&2, Nat>, ha: Is.val(x, n, vs, bs, a), hb: Is.val(y, n, vs, bs, b)) -> Is.val(Sh.Exp.op{Sh.Bin.add{}, x, y}, n, vs, bs, Sum(a, b)):
+  match a b ha hb:
+    case Some{+u} Some{+w} ea eb:
+      Pw.op(Sh.Bin.add{}, x, y, n, vs, bs, Gr.U(u), Gr.U(w), Gr.U(Nat.add(u, w)), ea, eb, Pw.sum(u, w))
+    case Some{+u} None{} _ _:
+      Unit{}
+    case None{} Some{+w} _ _:
+      Unit{}
+    case None{} None{} _ _:
+      Unit{}
+
+def val.twice(b: Bool, +x: Sh.Exp, +y: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, a: Maybe<&2, Nat>, ha: Is.val(x, n, vs, bs, a), q: {Is.one(y) == b : Bool}) -> Is.val(Sh.Exp.op{Sh.Bin.shl{}, x, y}, n, vs, bs, Twice(b, a)):
+  match b a ha:
+    case True{} Some{+u} ea:
+      %Equal.sym(Sh.Exp, y, Sh.Exp.k{1}, is.one(y, q)) : {Me.Exp.eval(Sh.Exp.op{Sh.Bin.shl{}, x, _}, n, vs, bs) == Some{Gr.U(Ps.Two(u))} : Maybe<&2, U32>}
+      Pw.op(Sh.Bin.shl{}, x, Sh.Exp.k{1}, n, vs, bs, Gr.U(u), 1, Gr.U(Ps.Two(u)), ea, {==}, Pw.twice(u))
+    case True{} None{} _:
+      Unit{}
+    case False{} Some{+u} _:
+      Unit{}
+    case False{} None{} _:
+      Unit{}
+
+def val.op(o: Sh.Bin, +x: Sh.Exp, +y: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +a: Maybe<&2, Nat>, +b: Maybe<&2, Nat>, ha: Is.val(x, n, vs, bs, a), hb: Is.val(y, n, vs, bs, b)) -> Is.val(Sh.Exp.op{o, x, y}, n, vs, bs, Joined(o, a, b, Is.one(y))):
+  match o:
+    case Sh.Bin.add{}:
+      val.sum(x, y, n, vs, bs, a, b, ha, hb)
+    case Sh.Bin.sub{}:
+      Unit{}
+    case Sh.Bin.mul{}:
+      Unit{}
+    case Sh.Bin.div{}:
+      Unit{}
+    case Sh.Bin.mod{}:
+      Unit{}
+    case Sh.Bin.and{}:
+      Unit{}
+    case Sh.Bin.or{}:
+      Unit{}
+    case Sh.Bin.xor{}:
+      Unit{}
+    case Sh.Bin.shl{}:
+      val.twice(Is.one(y), x, y, n, vs, bs, a, ha, {==})
+    case Sh.Bin.shr{}:
+      Unit{}
+    case Sh.Bin.eq{}:
+      Unit{}
+    case Sh.Bin.ne{}:
+      Unit{}
+    case Sh.Bin.lt{}:
+      Unit{}
+    case Sh.Bin.ge{}:
+      Unit{}
+
+def val.var(m: Maybe<&2, Nat>, +i: U32, +n: U32, +vs: Vals(), +bs: Mm.Buffers, h: @+w: Nat -> {m == Some{w} : Maybe<&2, Nat>} -> Ps.Held(vs, i, Gr.U(w))) -> Is.val(Sh.Exp.var{i}, n, vs, bs, m):
+  match m:
+    case None{}:
+      Unit{}
+    case Some{+w}:
+      h(w)({==})
+
+def val(e: Sh.Exp, +xs: Nums(), +n: U32, +vs: Vals(), +bs: Mm.Buffers, +h: Nums.held(xs, vs)) -> Is.val(e, n, vs, bs, Val(e, xs)):
+  match e:
+    case Sh.Exp.k{+c}:
+      Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, c, Gr.U(U32.to_nat(c)), Equal.sym(U32, Gr.U(U32.to_nat(c)), c, Pc.u.to(c)))
+    case Sh.Exp.var{+i}:
+      val.var(Find(xs, i), i, n, vs, bs, +w => q => find(xs, i, vs, w, h, q))
+    case Sh.Exp.op{+o, +x, +y}:
+      val.op(o, x, y, n, vs, bs, Val(x, xs), Val(y, xs), val(x, xs, n, vs, bs, h), val(y, xs, n, vs, bs, h))
+    case Sh.Exp.at{+p0, +p1}:
+      Unit{}
+    case Sh.Exp.ones{+p0}:
+      Unit{}
+    case Sh.Exp.pick{+p0, +p1, +p2}:
+      Unit{}
+    case Sh.Exp.lane{}:
+      Unit{}
+
+# a number below m
+def Small.of(+e: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +m: Nat) -> Data:
+  Sigma<&2, &2, Nat, i => K.P2({Me.Exp.eval(e, n, vs, bs) == Some{Gr.U(i)} : Maybe<&2, U32>}, Li.Le(1n+i, m))>
+
+def small.val(+e: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +m: Nat, a: Maybe<&2, Nat>, q: Is.val(e, n, vs, bs, a), h: Yes(Less(a, m))) -> Small.of(e, n, vs, bs, m):
+  match a q:
+    case None{} _:
+      K.ff(Small.of(e, n, vs, bs, m), h)
+    case Some{+v} g:
+      (v, (g, K.lt.le(v, m, h)))
+
+def is.small(+e: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +m: Nat, +xs: Nums(), hx: Nums.held(xs, vs), h: Yes(Is.small(e, m, xs))) -> Small.of(e, n, vs, bs, m):
+  small.val(e, n, vs, bs, m, Val(e, xs), val(e, xs, n, vs, bs, hx), h)
+
+def small.k(+c: U32, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +m: Nat, h: Yes(Nat.is_lt(U32.to_nat(c), m))) -> Small.of(Sh.Exp.k{c}, n, vs, bs, m):
+  is.small(Sh.Exp.k{c}, n, vs, bs, m, Nil{}, Unit{}, h)
 
 def is.add(o: Sh.Bin, h: Yes(Is.add(o))) -> {o == Sh.Bin.add{} : Sh.Bin}:
   match o:
@@ -307,16 +516,15 @@ def rest.k(+two: Nat, +i: Nat, h: Li.Le(1n+i, 128n)) -> Li.Le(1n+i, Sl.Slice.siz
 def Rest.of(+e: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +two: Nat) -> Data:
   Sigma<&2, &2, Nat, i => K.P2({Me.Exp.eval(e, n, vs, bs) == Some{Gr.U(i)} : Maybe<&2, U32>}, Li.Le(1n+i, Sl.Slice.size(two)))>
 
-def rest.num(+e: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +two: Nat, s: Small.of(e, 128n)) -> Rest.of(e, n, vs, bs, two):
+def rest.num(+e: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +two: Nat, s: Small.of(e, n, vs, bs, 128n)) -> Rest.of(e, n, vs, bs, two):
   (+i, (+q, +lt)) = s
-  (i, ((%Equal.sym(Sh.Exp, e, Sh.Exp.k{Gr.U(i)}, q) : {Me.Exp.eval(_, n, vs, bs) == Some{Gr.U(i)} : Maybe<&2, U32>}; {==}), rest.k(two, i, lt)))
+  (i, (q, rest.k(two, i, lt)))
 
-def rest.link(+o: Sh.Bin, +x: Sh.Exp, +y: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +two: Nat, eo: {o == Sh.Bin.add{} : Sh.Bin}, ex: {x == Sh.Exp.var{G.Rel()} : Sh.Exp}, s: Small.of(y, 128n), +hr: Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two)))) -> Rest.of(Sh.Exp.op{o, x, y}, n, vs, bs, two):
+def rest.link(+o: Sh.Bin, +x: Sh.Exp, +y: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +two: Nat, eo: {o == Sh.Bin.add{} : Sh.Bin}, ex: {x == Sh.Exp.var{G.Rel()} : Sh.Exp}, s: Small.of(y, n, vs, bs, 128n), +hr: Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two)))) -> Rest.of(Sh.Exp.op{o, x, y}, n, vs, bs, two):
   (+i, (+q, +lt)) = s
   %Equal.sym(Sh.Bin, o, Sh.Bin.add{}, eo) : Rest.of(Sh.Exp.op{_, x, y}, n, vs, bs, two)
   %Equal.sym(Sh.Exp, x, Sh.Exp.var{G.Rel()}, ex) : Rest.of(Sh.Exp.op{Sh.Bin.add{}, _, y}, n, vs, bs, two)
-  %Equal.sym(Sh.Exp, y, Sh.Exp.k{Gr.U(i)}, q) : Rest.of(Sh.Exp.op{Sh.Bin.add{}, Sh.Exp.var{G.Rel()}, _}, n, vs, bs, two)
-  (Nat.add(Sl.Slice.links(two), i), (Pw.op(Sh.Bin.add{}, Sh.Exp.var{G.Rel()}, Sh.Exp.k{Gr.U(i)}, n, vs, bs, Gr.U(Sl.Slice.links(two)), Gr.U(i), Gr.U(Nat.add(Sl.Slice.links(two), i)), hr, {==}, Pw.sum(Sl.Slice.links(two), i)), Sl.link.word(two, i, lt)))
+  (Nat.add(Sl.Slice.links(two), i), (Pw.op(Sh.Bin.add{}, Sh.Exp.var{G.Rel()}, y, n, vs, bs, Gr.U(Sl.Slice.links(two)), Gr.U(i), Gr.U(Nat.add(Sl.Slice.links(two), i)), hr, q, Pw.sum(Sl.Slice.links(two), i)), Sl.link.word(two, i, lt)))
 
 def rel.yes(kr: Bool, +two: Nat, +vs: Vals(), h: Rel.held(kr, two, vs), y: Yes(kr)) -> Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two))):
   match kr h:
@@ -325,19 +533,20 @@ def rel.yes(kr: Bool, +two: Nat, +vs: Vals(), h: Rel.held(kr, two, vs), y: Yes(k
     case False{} _:
       K.ff(Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), y)
 
-def is.rest(e: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +two: Nat, +kr: Bool, +hr: Rel.held(kr, two, vs), h: Yes(Is.rest(e, kr))) -> Rest.of(e, n, vs, bs, two):
+def is.rest(e: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +two: Nat, +kr: Env, +hr: Rel.held(Env.of(kr), two, vs), +hx: Nums.held(Env.xs(kr), vs), h: Yes(Is.rest(e, kr))) -> Rest.of(e, n, vs, bs, two):
   match e:
     case Sh.Exp.k{+c}:
-      rest.num(Sh.Exp.k{c}, n, vs, bs, two, small.k(c, 128n, h))
+      rest.num(Sh.Exp.k{c}, n, vs, bs, two, small.k(c, n, vs, bs, 128n, h))
     case Sh.Exp.var{+p0}:
       K.ff(Rest.of(Sh.Exp.var{p0}, n, vs, bs, two), h)
     case Sh.Exp.at{+p0, +p1}:
       K.ff(Rest.of(Sh.Exp.at{p0, p1}, n, vs, bs, two), h)
     case Sh.Exp.op{+o, +x, +y}:
       +g = h
-      +g1 = K.and.r(Is.add(o), Is.var(x, G.Rel()) && (kr && Is.small(y, 128n)), g)
-      +g2 = K.and.r(Is.var(x, G.Rel()), kr && Is.small(y, 128n), g1)
-      rest.link(o, x, y, n, vs, bs, two, is.add(o, K.and.l(Is.add(o), Is.var(x, G.Rel()) && (kr && Is.small(y, 128n)), g)), is.var(x, G.Rel(), K.and.l(Is.var(x, G.Rel()), kr && Is.small(y, 128n), g1)), is.small(y, 128n, K.and.r(kr, Is.small(y, 128n), g2)), rel.yes(kr, two, vs, hr, K.and.l(kr, Is.small(y, 128n), g2)))
+      +g1 = K.and.r(Is.add(o), Is.var(x, G.Rel()) && (Env.of(kr) && Is.small(y, 128n, Env.xs(kr))), g)
+      +sm = Is.small(y, 128n, Env.xs(kr))
+      +g2 = K.and.r(Is.var(x, G.Rel()), Env.of(kr) && sm, g1)
+      rest.link(o, x, y, n, vs, bs, two, is.add(o, K.and.l(Is.add(o), Is.var(x, G.Rel()) && (Env.of(kr) && sm), g)), is.var(x, G.Rel(), K.and.l(Is.var(x, G.Rel()), Env.of(kr) && sm, g1)), is.small(y, n, vs, bs, 128n, Env.xs(kr), hx, K.and.r(Env.of(kr), sm, g2)), rel.yes(Env.of(kr), two, vs, hr, K.and.l(Env.of(kr), sm, g2)))
     case Sh.Exp.ones{+p0}:
       K.ff(Rest.of(Sh.Exp.ones{p0}, n, vs, bs, two), h)
     case Sh.Exp.pick{+p0, +p1, +p2}:
@@ -356,7 +565,7 @@ def own.op(+o: Sh.Bin, +x: Sh.Exp, +y: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buf
   +b = Nat.mul(l, Sl.Slice.size(two))
   (Gr.U(Nat.add(b, i)), (Pw.op(Sh.Bin.add{}, Sh.Exp.var{G.Base()}, y, n, vs, bs, Gr.U(b), Gr.U(i), Gr.U(Nat.add(b, i)), hb, q, Pw.sum(b, i)), Pw.room.in(bs, 0, Need(two), r, Nat.add(b, i), Sl.lanes.inside(l, 64n, two, i, Need(two), hl, lt, K.le.add(Nat.mul(64n, Sl.Slice.size(two)), 64n)))))
 
-def is.own(e: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +kr: Bool, +l: Nat, +two: Nat, s: Here(kr, l, two, vs, bs), h: Yes(Is.own(e, kr))) -> Own.of(e, n, vs, bs):
+def is.own(e: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +kr: Env, +l: Nat, +two: Nat, s: Here(kr, l, two, vs, bs), h: Yes(Is.own(e, kr))) -> Own.of(e, n, vs, bs):
   match e s:
     case Sh.Exp.k{+p0} _:
       K.ff(Own.of(Sh.Exp.k{p0}, n, vs, bs), h)
@@ -364,10 +573,10 @@ def is.own(e: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +kr: Bool, +l: Nat,
       K.ff(Own.of(Sh.Exp.var{p0}, n, vs, bs), h)
     case Sh.Exp.at{+p0, +p1} _:
       K.ff(Own.of(Sh.Exp.at{p0, p1}, n, vs, bs), h)
-    case Sh.Exp.op{+o, +x, +y} Tuple{Tuple{+hl, _}, Tuple{Tuple{+hb, +hr}, Tuple{+r, _}}}:
+    case Sh.Exp.op{+o, +x, +y} Tuple{Tuple{+hl, _}, Tuple{Tuple{+hb, Tuple{+hr, +hx}}, Tuple{+r, _}}}:
       +g = h
       +g1 = K.and.r(Is.add(o), Is.var(x, G.Base()) && Is.rest(y, kr), g)
-      own.op(o, x, y, n, vs, bs, l, two, is.add(o, K.and.l(Is.add(o), Is.var(x, G.Base()) && Is.rest(y, kr), g)), is.var(x, G.Base(), K.and.l(Is.var(x, G.Base()), Is.rest(y, kr), g1)), is.rest(y, n, vs, bs, two, kr, hr, K.and.r(Is.var(x, G.Base()), Is.rest(y, kr), g1)), hb, hl, r)
+      own.op(o, x, y, n, vs, bs, l, two, is.add(o, K.and.l(Is.add(o), Is.var(x, G.Base()) && Is.rest(y, kr), g)), is.var(x, G.Base(), K.and.l(Is.var(x, G.Base()), Is.rest(y, kr), g1)), is.rest(y, n, vs, bs, two, kr, hr, hx, K.and.r(Is.var(x, G.Base()), Is.rest(y, kr), g1)), hb, hl, r)
     case Sh.Exp.ones{+p0} _:
       K.ff(Own.of(Sh.Exp.ones{p0}, n, vs, bs), h)
     case Sh.Exp.pick{+p0, +p1, +p2} _:
@@ -485,11 +694,11 @@ def two.sure(+i: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +two: Nat, e: {i
   %Equal.sym(Sh.Exp, i, Sh.Exp.k{4}, e) : Some.of(Me.Exp.eval(Sh.Exp.at{3, _}, n, vs, bs))
   (Gr.U(two), h)
 
-def two.is(+kr: Bool, +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers, s: Here(kr, l, two, vs, bs)) -> {Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}:
+def two.is(+kr: Env, +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers, s: Here(kr, l, two, vs, bs)) -> {Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}:
   (_, (_, (_, h))) = s
   h
 
-def room.of(+kr: Bool, +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers, s: Here(kr, l, two, vs, bs)) -> Le.Room(vs):
+def room.of(+kr: Env, +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers, s: Here(kr, l, two, vs, bs)) -> Le.Room(vs):
   ((_, h), _) = s
   h
 
@@ -503,7 +712,7 @@ def or.no(p: Bool, h: Yes(Bool.or(p, False{}))) -> Yes(p):
 def or.zero(+p: Bool, +b: U32, +q: Bool, eb: {b == 0 : U32}, h: Yes(Bool.or(p, U32.is_eq(b, 3) && q))) -> Yes(p):
   or.no(p, (%eb : Yes(Bool.or(p, U32.is_eq(_, 3) && q)); h))
 
-def at.sure(c: Bool, +b: U32, +i: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +kr: Bool, +l: Nat, +two: Nat, +s: Here(kr, l, two, vs, bs), +e: {U32.is_eq(b, 0) == c : Bool}, h: Yes(Bool.or(c && Is.own(i, kr), U32.is_eq(b, 3) && Is.k(i, 4)))) -> Some.of(Me.Exp.eval(Sh.Exp.at{b, i}, n, vs, bs)):
+def at.sure(c: Bool, +b: U32, +i: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +kr: Env, +l: Nat, +two: Nat, +s: Here(kr, l, two, vs, bs), +e: {U32.is_eq(b, 0) == c : Bool}, h: Yes(Bool.or(c && Is.own(i, kr), U32.is_eq(b, 3) && Is.k(i, 4)))) -> Some.of(Me.Exp.eval(Sh.Exp.at{b, i}, n, vs, bs)):
   match c:
     case True{}:
       +eb = Q.eq.of(b, 0, e)
@@ -515,7 +724,7 @@ def at.sure(c: Bool, +b: U32, +i: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers,
       two.sure(i, n, vs, bs, two, is.k(i, 4, K.and.r(U32.is_eq(b, 3), Is.k(i, 4), g)), two.is(kr, l, two, vs, bs, s))
 
 # LEMMA: such an expression has a value
-def sure(e: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +kr: Bool, +l: Nat, +two: Nat, +s: Here(kr, l, two, vs, bs), h: Yes(Sure(e, kr))) -> Some.of(Me.Exp.eval(e, n, vs, bs)):
+def sure(e: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +kr: Env, +l: Nat, +two: Nat, +s: Here(kr, l, two, vs, bs), h: Yes(Sure(e, kr))) -> Some.of(Me.Exp.eval(e, n, vs, bs)):
   match e:
     case Sh.Exp.k{+x}:
       (x, {==})
@@ -555,7 +764,7 @@ def Wrote(w: Bool, +bs: Mm.Buffers, +ds: Mm.Buffers) -> Data:
       {ds == bs : Mm.Buffers}
 
 # the code runs, and then the lane still knows its slice
-def Runs(+c: Sh.Code, +n: U32, +kr: Bool, +l: Nat, +two: Nat, +w: Bool, +ks: Vals(), +vs: Vals(), +bs: Mm.Buffers) -> Data:
+def Runs(+c: Sh.Code, +n: U32, +kr: Env, +l: Nat, +two: Nat, +w: Bool, +ks: Vals(), +vs: Vals(), +bs: Mm.Buffers) -> Data:
   Sigma<&2, &2, Vals(), ws => Sigma<&2, &2, Mm.Buffers, ds => K.P2({Me.Code.run(c, n, 0, 0, vs, bs) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}, K.P2(Here(kr, l, two, ws, ds), K.P2(Same(ks, vs, ws), Wrote(w, bs, ds))))>>
 
 def same.refl(ks: Vals(), +vs: Vals()) -> Same(ks, vs, vs):
@@ -615,29 +824,43 @@ def rel.with(kr: Bool, +two: Nat, +vs: Vals(), +i: U32, +x: U32, h: Rel.held(kr,
     case False{} _:
       Unit{}
 
-def here.with(+kr: Bool, +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers, +i: U32, +x: U32, s: Here(kr, l, two, vs, bs), h: Yes(Nin([G.Base(), G.Rel()], i))) -> Here(kr, l, two, Me.With(U32, vs, i, 0, x), bs):
-  ((hl, r), ((hb, hr), hm)) = s
+def nums.with(xs: Nums(), +vs: Vals(), +i: U32, +x: U32, h: Nums.held(xs, vs), o: Yes(Nin(Names(xs), i))) -> Nums.held(xs, Me.With(U32, vs, i, 0, x)):
+  match xs h:
+    case Nil{} _:
+      Unit{}
+    case Con{Num{+j, +v}, +rest} Tuple{e, es}:
+      +g = o
+      (Ps.held.other(vs, i, j, Gr.U(v), x, not.no(U32.is_eq(i, j), K.and.l(Bool.not(U32.is_eq(i, j)), Nin(Names(rest), i), g)), e), nums.with(rest, vs, i, x, es, K.and.r(Bool.not(U32.is_eq(i, j)), Nin(Names(rest), i), g)))
+
+def here.with(+kr: Env, +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers, +i: U32, +x: U32, s: Here(kr, l, two, vs, bs), h: Yes(Nin([G.Base(), G.Rel()], i)), hn: Yes(Nin(Names(Env.xs(kr)), i))) -> Here(kr, l, two, Me.With(U32, vs, i, 0, x), bs):
+  ((hl, r), ((hb, (hr, hx)), hm)) = s
   +g = h
   +g1 = K.and.r(Bool.not(U32.is_eq(i, G.Base())), Nin([G.Rel()], i), g)
   ((hl, Le.room.puts([Le.Known{i, x}], vs, r)), ((Ps.held.other(vs, i, G.Base(), Gr.U(Nat.mul(l, Sl.Slice.size(two))), x, not.no(U32.is_eq(i, G.Base()), K.and.l(Bool.not(U32.is_eq(i, G.Base())), Nin([G.Rel()], i), g)), hb),
-    rel.with(kr, two, vs, i, x, hr, not.no(U32.is_eq(i, G.Rel()), K.and.l(Bool.not(U32.is_eq(i, G.Rel())), True{}, g1)))), hm))
+    (rel.with(Env.of(kr), two, vs, i, x, hr, not.no(U32.is_eq(i, G.Rel()), K.and.l(Bool.not(U32.is_eq(i, G.Rel())), True{}, g1))), nums.with(Env.xs(kr), vs, i, x, hx, hn))), hm))
 
 def other.buf(+bs: Mm.Buffers, +j: U32, +x: U32, hi: W.In(bs, 0, j)) -> {Me.Read(St.Do(bs, 0, j, x), 3, 4) == Me.Read(bs, 3, 4) : Maybe<&2, U32>}:
   St.get.do(bs, 0, j, x, 3, 4, hi)
 
-def here.do(+kr: Bool, +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers, +j: U32, +x: U32, s: Here(kr, l, two, vs, bs), +hi: W.In(bs, 0, j)) -> Here(kr, l, two, vs, St.Do(bs, 0, j, x)):
+def here.do(+kr: Env, +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers, +j: U32, +x: U32, s: Here(kr, l, two, vs, bs), +hi: W.In(bs, 0, j)) -> Here(kr, l, two, vs, St.Do(bs, 0, j, x)):
   (hv, (hk, (r, h3))) = s
   (hv, (hk, (Pw.room.do(bs, 0, j, x, 0, Need(two), r, hi), Equal.trans(Maybe<&2, U32>, Me.Read(St.Do(bs, 0, j, x), 3, 4), Me.Read(bs, 3, 4), Some{Gr.U(two)}, other.buf(bs, j, x, hi), h3))))
 
-def nin.two(+ks: Vals(), +i: U32, h: Yes(Nin(Con{G.Base(), Con{G.Rel(), ks}}, i))) -> K.P2(Yes(Nin([G.Base(), G.Rel()], i)), Yes(Nin(ks, i))):
-  +g = h
+# i is none of the names that must stay
+def Free(+kr: Env, +ks: Vals(), +i: U32) -> Data:
+  K.P2(Yes(Nin([G.Base(), G.Rel()], i)), K.P2(Yes(Nin(ks, i)), Yes(Nin(Names(Env.xs(kr)), i))))
+
+def nin.two(+kr: Env, +ks: Vals(), +i: U32, h: Yes(Nin(Con{G.Base(), Con{G.Rel(), ks}}, i) && Nin(Names(Env.xs(kr)), i))) -> Free(kr, ks, i):
+  +h0 = h
+  +o = Nin(Names(Env.xs(kr)), i)
   +a = Bool.not(U32.is_eq(i, G.Base()))
   +b = Bool.not(U32.is_eq(i, G.Rel()))
+  +g = K.and.l(a && (b && Nin(ks, i)), o, h0)
   +g1 = K.and.r(a, b && Nin(ks, i), g)
-  (K.and.i(a, b && True{}, K.and.l(a, b && Nin(ks, i), g), K.and.i(b, True{}, K.and.l(b, Nin(ks, i), g1), {==})), K.and.r(b, Nin(ks, i), g1))
+  (K.and.i(a, b && True{}, K.and.l(a, b && Nin(ks, i), g), K.and.i(b, True{}, K.and.l(b, Nin(ks, i), g1), {==})), (K.and.r(b, Nin(ks, i), g1), K.and.r(a && (b && Nin(ks, i)), o, h0)))
 
 # first c1, and then c2 on what it left
-def runs.then(+c: Sh.Code, +d: Sh.Code, +n: U32, +kr: Bool, +l: Nat, +two: Nat, +w: Bool, +ks: Vals(), +vs: Vals(), +bs: Mm.Buffers, +ws: Vals(), +ds: Mm.Buffers, e: {Me.Code.run(c, n, 0, 0, vs, bs) == Me.Code.run(d, n, 0, 0, ws, ds) : Maybe<&2, Me.St>}, sm: Same(ks, vs, ws), wr: Wrote(w, bs, ds), r: Runs(d, n, kr, l, two, w, ks, ws, ds)) -> Runs(c, n, kr, l, two, w, ks, vs, bs):
+def runs.then(+c: Sh.Code, +d: Sh.Code, +n: U32, +kr: Env, +l: Nat, +two: Nat, +w: Bool, +ks: Vals(), +vs: Vals(), +bs: Mm.Buffers, +ws: Vals(), +ds: Mm.Buffers, e: {Me.Code.run(c, n, 0, 0, vs, bs) == Me.Code.run(d, n, 0, 0, ws, ds) : Maybe<&2, Me.St>}, sm: Same(ks, vs, ws), wr: Wrote(w, bs, ds), r: Runs(d, n, kr, l, two, w, ks, ws, ds)) -> Runs(c, n, kr, l, two, w, ks, vs, bs):
   (+us, (+es, (+f, (+h, (sn, wn))))) = r
   (us, (es, (Equal.trans(Maybe<&2, Me.St>, Me.Code.run(c, n, 0, 0, vs, bs), Me.Code.run(d, n, 0, 0, ws, ds), Some{Me.St{us, es}}, e, f), (h, (same.trans(ks, vs, ws, us, sm, sn), wrote.trans(w, bs, ds, es, wr, wn))))))
 
@@ -645,11 +868,11 @@ def set.of(+i: U32, +e: Sh.Exp, +d: Sh.Code, +n: U32, +vs: Vals(), +v: Mm.Buffer
   %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(e, n, vs, v), Some{x}, h) : {Maybe.bind(&2, U32, Me.St, _, y => Me.Code.run(d, n, 0, 0, Me.With(U32, vs, i, 0, y), v)) == Me.Code.run(d, n, 0, 0, Me.With(U32, vs, i, 0, x), v) : Maybe<&2, Me.St>}
   {==}
 
-def runs.set(+i: U32, +e: Sh.Exp, +d: Sh.Code, +n: U32, +kr: Bool, +l: Nat, +two: Nat, +w: Bool, +ks: Vals(), +vs: Vals(), +bs: Mm.Buffers, s: Some.of(Me.Exp.eval(e, n, vs, bs)), +h: Here(kr, l, two, vs, bs), nn: K.P2(Yes(Nin([G.Base(), G.Rel()], i)), Yes(Nin(ks, i))), next: @+ws: Vals() -> Here(kr, l, two, ws, bs) -> Runs(d, n, kr, l, two, w, ks, ws, bs)) -> Runs(Sh.Code.set{i, e, d}, n, kr, l, two, w, ks, vs, bs):
+def runs.set(+i: U32, +e: Sh.Exp, +d: Sh.Code, +n: U32, +kr: Env, +l: Nat, +two: Nat, +w: Bool, +ks: Vals(), +vs: Vals(), +bs: Mm.Buffers, s: Some.of(Me.Exp.eval(e, n, vs, bs)), +h: Here(kr, l, two, vs, bs), nn: Free(kr, ks, i), next: @+ws: Vals() -> Here(kr, l, two, ws, bs) -> Runs(d, n, kr, l, two, w, ks, ws, bs)) -> Runs(Sh.Code.set{i, e, d}, n, kr, l, two, w, ks, vs, bs):
   (+x, +ex) = s
-  (n1, n2) = nn
+  (n1, (n2, n3)) = nn
   +ws = Me.With(U32, vs, i, 0, x)
-  runs.then(Sh.Code.set{i, e, d}, d, n, kr, l, two, w, ks, vs, bs, ws, bs, set.of(i, e, d, n, vs, bs, x, ex), same.with(ks, vs, i, x, n2), wrote.refl(w, bs), next(ws)(here.with(kr, l, two, vs, bs, i, x, h, n1)))
+  runs.then(Sh.Code.set{i, e, d}, d, n, kr, l, two, w, ks, vs, bs, ws, bs, set.of(i, e, d, n, vs, bs, x, ex), same.with(ks, vs, i, x, n2), wrote.refl(w, bs), next(ws)(here.with(kr, l, two, vs, bs, i, x, h, n1, n3)))
 
 def put.of(+at: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +vs: Vals(), +v: Mm.Buffers, +j: U32, +x: U32, ha: {Me.Exp.eval(at, n, vs, v) == Some{j} : Maybe<&2, U32>}, he: {Me.Exp.eval(e, n, vs, v) == Some{x} : Maybe<&2, U32>}, hi: W.In(v, 0, j)) ->
   {Me.Code.run(Sh.Code.put{0, at, e, d}, n, 0, 0, vs, v) == Me.Code.run(d, n, 0, 0, vs, St.Do(v, 0, j, x)) : Maybe<&2, Me.St>}:
@@ -658,7 +881,7 @@ def put.of(+at: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +vs: Vals(), +v: Mm.Bu
   %Equal.sym(Maybe<&2, Mm.Buffers>, Me.Write(v, 0, j, x), Some{St.Do(v, 0, j, x)}, St.do.is(v, 0, j, x, hi)) : {Maybe.bind(&2, Mm.Buffers, Me.St, _, cs => Me.Code.run(d, n, 0, 0, vs, cs)) == Me.Code.run(d, n, 0, 0, vs, St.Do(v, 0, j, x)) : Maybe<&2, Me.St>}
   {==}
 
-def runs.put(+b: U32, +a: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +kr: Bool, +l: Nat, +two: Nat, +w: Bool, +ks: Vals(), +vs: Vals(), +bs: Mm.Buffers, eb: {b == 0 : U32}, o: Own.of(a, n, vs, bs), s: Some.of(Me.Exp.eval(e, n, vs, bs)), +h: Here(kr, l, two, vs, bs), yw: Yes(w), next: @+ds: Mm.Buffers -> Here(kr, l, two, vs, ds) -> Runs(d, n, kr, l, two, w, ks, vs, ds)) -> Runs(Sh.Code.put{b, a, e, d}, n, kr, l, two, w, ks, vs, bs):
+def runs.put(+b: U32, +a: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +kr: Env, +l: Nat, +two: Nat, +w: Bool, +ks: Vals(), +vs: Vals(), +bs: Mm.Buffers, eb: {b == 0 : U32}, o: Own.of(a, n, vs, bs), s: Some.of(Me.Exp.eval(e, n, vs, bs)), +h: Here(kr, l, two, vs, bs), yw: Yes(w), next: @+ds: Mm.Buffers -> Here(kr, l, two, vs, ds) -> Runs(d, n, kr, l, two, w, ks, vs, ds)) -> Runs(Sh.Code.put{b, a, e, d}, n, kr, l, two, w, ks, vs, bs):
   (+j, (+ea, +hi)) = o
   (+x, +ex) = s
   +ds = St.Do(bs, 0, j, x)
@@ -666,7 +889,7 @@ def runs.put(+b: U32, +a: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +kr: Bool, +
   runs.then(Sh.Code.put{0, a, e, d}, d, n, kr, l, two, w, ks, vs, bs, vs, ds, put.of(a, e, d, n, vs, bs, j, x, ea, ex, hi), same.refl(ks, vs), wrote.any(w, bs, ds, yw), next(ds)(here.do(kr, l, two, vs, bs, j, x, h, hi)))
 
 # the arm c, and then d
-def arm.end(+t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +c: Sh.Code, +n: U32, +kr: Bool, +l: Nat, +two: Nat, +w: Bool, +ks: Vals(), +vs: Vals(), +bs: Mm.Buffers, +x: U32, ex: {Me.Exp.eval(t, n, vs, bs) == Some{x} : Maybe<&2, U32>}, ec: {Bool.pick(Maybe<&2, Me.St>, U32.is_ne(x, 0), Me.Code.run(a, n, 0, 0, vs, bs), Me.Code.run(b, n, 0, 0, vs, bs)) == Me.Code.run(c, n, 0, 0, vs, bs) : Maybe<&2, Me.St>},
+def arm.end(+t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +c: Sh.Code, +n: U32, +kr: Env, +l: Nat, +two: Nat, +w: Bool, +ks: Vals(), +vs: Vals(), +bs: Mm.Buffers, +x: U32, ex: {Me.Exp.eval(t, n, vs, bs) == Some{x} : Maybe<&2, U32>}, ec: {Bool.pick(Maybe<&2, Me.St>, U32.is_ne(x, 0), Me.Code.run(a, n, 0, 0, vs, bs), Me.Code.run(b, n, 0, 0, vs, bs)) == Me.Code.run(c, n, 0, 0, vs, bs) : Maybe<&2, Me.St>},
   r: Runs(c, n, kr, l, two, w, ks, vs, bs), next: @+ws: Vals() -> @+ds: Mm.Buffers -> Here(kr, l, two, ws, ds) -> Runs(d, n, kr, l, two, w, ks, ws, ds)) -> Runs(Sh.Code.if{t, a, b, d}, n, kr, l, two, w, ks, vs, bs):
   (+ws, (+ds, (+e, (h, (sm, wr))))) = r
   runs.then(Sh.Code.if{t, a, b, d}, d, n, kr, l, two, w, ks, vs, bs, ws, ds,
@@ -676,35 +899,35 @@ def arm.end(+t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +c: Sh.Code, +n: 
       {==}), sm, wr, next(ws)(ds)(h))
 
 # one of the two arms, and then d
-def runs.arm(+t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +n: U32, +kr: Bool, +l: Nat, +two: Nat, +w: Bool, +ks: Vals(), +vs: Vals(), +bs: Mm.Buffers, +x: U32, q: Bool, +ex: {Me.Exp.eval(t, n, vs, bs) == Some{x} : Maybe<&2, U32>}, eq: {U32.is_ne(x, 0) == q : Bool}, r: Runs(Ps.Arm(q, a, b), n, kr, l, two, w, ks, vs, bs), next: @+ws: Vals() -> @+ds: Mm.Buffers -> Here(kr, l, two, ws, ds) -> Runs(d, n, kr, l, two, w, ks, ws, ds)) -> Runs(Sh.Code.if{t, a, b, d}, n, kr, l, two, w, ks, vs, bs):
+def runs.arm(+t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +n: U32, +kr: Env, +l: Nat, +two: Nat, +w: Bool, +ks: Vals(), +vs: Vals(), +bs: Mm.Buffers, +x: U32, q: Bool, +ex: {Me.Exp.eval(t, n, vs, bs) == Some{x} : Maybe<&2, U32>}, eq: {U32.is_ne(x, 0) == q : Bool}, r: Runs(Ps.Arm(q, a, b), n, kr, l, two, w, ks, vs, bs), next: @+ws: Vals() -> @+ds: Mm.Buffers -> Here(kr, l, two, ws, ds) -> Runs(d, n, kr, l, two, w, ks, ws, ds)) -> Runs(Sh.Code.if{t, a, b, d}, n, kr, l, two, w, ks, vs, bs):
   match q:
     case True{}:
       arm.end(t, a, b, d, a, n, kr, l, two, w, ks, vs, bs, x, ex, (%Equal.sym(Bool, U32.is_ne(x, 0), True{}, eq) : {Bool.pick(Maybe<&2, Me.St>, _, Me.Code.run(a, n, 0, 0, vs, bs), Me.Code.run(b, n, 0, 0, vs, bs)) == Me.Code.run(a, n, 0, 0, vs, bs) : Maybe<&2, Me.St>}; {==}), r, next)
     case False{}:
       arm.end(t, a, b, d, b, n, kr, l, two, w, ks, vs, bs, x, ex, (%Equal.sym(Bool, U32.is_ne(x, 0), False{}, eq) : {Bool.pick(Maybe<&2, Me.St>, _, Me.Code.run(a, n, 0, 0, vs, bs), Me.Code.run(b, n, 0, 0, vs, bs)) == Me.Code.run(b, n, 0, 0, vs, bs) : Maybe<&2, Me.St>}; {==}), r, next)
 
-def arm.pick(q: Bool, +a: Sh.Code, +b: Sh.Code, +n: U32, +kr: Bool, +l: Nat, +two: Nat, +w: Bool, +ks: Vals(), +vs: Vals(), +bs: Mm.Buffers, ra: Runs(a, n, kr, l, two, w, ks, vs, bs), rb: Runs(b, n, kr, l, two, w, ks, vs, bs)) -> Runs(Ps.Arm(q, a, b), n, kr, l, two, w, ks, vs, bs):
+def arm.pick(q: Bool, +a: Sh.Code, +b: Sh.Code, +n: U32, +kr: Env, +l: Nat, +two: Nat, +w: Bool, +ks: Vals(), +vs: Vals(), +bs: Mm.Buffers, ra: Runs(a, n, kr, l, two, w, ks, vs, bs), rb: Runs(b, n, kr, l, two, w, ks, vs, bs)) -> Runs(Ps.Arm(q, a, b), n, kr, l, two, w, ks, vs, bs):
   match q:
     case True{}:
       ra
     case False{}:
       rb
 
-def runs.if(+t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +n: U32, +kr: Bool, +l: Nat, +two: Nat, +w: Bool, +ks: Vals(), +vs: Vals(), +bs: Mm.Buffers, s: Some.of(Me.Exp.eval(t, n, vs, bs)), ra: Runs(a, n, kr, l, two, w, ks, vs, bs), rb: Runs(b, n, kr, l, two, w, ks, vs, bs), next: @+ws: Vals() -> @+ds: Mm.Buffers -> Here(kr, l, two, ws, ds) -> Runs(d, n, kr, l, two, w, ks, ws, ds)) -> Runs(Sh.Code.if{t, a, b, d}, n, kr, l, two, w, ks, vs, bs):
+def runs.if(+t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +n: U32, +kr: Env, +l: Nat, +two: Nat, +w: Bool, +ks: Vals(), +vs: Vals(), +bs: Mm.Buffers, s: Some.of(Me.Exp.eval(t, n, vs, bs)), ra: Runs(a, n, kr, l, two, w, ks, vs, bs), rb: Runs(b, n, kr, l, two, w, ks, vs, bs), next: @+ws: Vals() -> @+ds: Mm.Buffers -> Here(kr, l, two, ws, ds) -> Runs(d, n, kr, l, two, w, ks, ws, ds)) -> Runs(Sh.Code.if{t, a, b, d}, n, kr, l, two, w, ks, vs, bs):
   (+x, +ex) = s
   runs.arm(t, a, b, d, n, kr, l, two, w, ks, vs, bs, x, U32.is_ne(x, 0), ex, {==}, arm.pick(U32.is_ne(x, 0), a, b, n, kr, l, two, w, ks, vs, bs, ra, rb), next)
 
 # LEMMA: a calm code runs
-def calm(c: Sh.Code, +n: U32, +kr: Bool, +l: Nat, +two: Nat, +w: Bool, +ks: Vals(), +vs: Vals(), +bs: Mm.Buffers, +h: Here(kr, l, two, vs, bs), o: Yes(Calm(c, kr, w, ks))) -> Runs(c, n, kr, l, two, w, ks, vs, bs):
+def calm(c: Sh.Code, +n: U32, +kr: Env, +l: Nat, +two: Nat, +w: Bool, +ks: Vals(), +vs: Vals(), +bs: Mm.Buffers, +h: Here(kr, l, two, vs, bs), o: Yes(Calm(c, kr, w, ks))) -> Runs(c, n, kr, l, two, w, ks, vs, bs):
   match c:
     case Sh.Code.end{}:
       (vs, (bs, ({==}, (h, (same.refl(ks, vs), wrote.refl(w, bs))))))
     case Sh.Code.set{+i, +e, +d}:
       +g = o
-      +m = Nin(Con{G.Base(), Con{G.Rel(), ks}}, i)
+      +m = (Nin(Con{G.Base(), Con{G.Rel(), ks}}, i) && Nin(Names(Env.xs(kr)), i))
       +g1 = K.and.r(Sure(e, kr), m && Calm(d, kr, w, ks), g)
       +g2 = K.and.r(m, Calm(d, kr, w, ks), g1)
-      runs.set(i, e, d, n, kr, l, two, w, ks, vs, bs, sure(e, n, vs, bs, kr, l, two, h, K.and.l(Sure(e, kr), m && Calm(d, kr, w, ks), g)), h, nin.two(ks, i, K.and.l(m, Calm(d, kr, w, ks), g1)), +ws => hw => calm(d, n, kr, l, two, w, ks, ws, bs, hw, g2))
+      runs.set(i, e, d, n, kr, l, two, w, ks, vs, bs, sure(e, n, vs, bs, kr, l, two, h, K.and.l(Sure(e, kr), m && Calm(d, kr, w, ks), g)), h, nin.two(kr, ks, i, K.and.l(m, Calm(d, kr, w, ks), g1)), +ws => hw => calm(d, n, kr, l, two, w, ks, ws, bs, hw, g2))
     case Sh.Code.put{+b, +a, +e, +d}:
       +g = o
       +m = U32.is_eq(b, 0) && Is.own(a, kr)

@@ -137,7 +137,7 @@ def Names(us: Le.Sets()) -> Vals():
       Con{i, Names(rest)}
 
 def Knows(+us: Le.Sets(), +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers) -> Data:
-  K.P2(Su.Here(True{}, l, two, vs, bs), Le.Has.all(us, vs))
+  K.P2(Su.Here(Su.On(), l, two, vs, bs), Le.Has.all(us, vs))
 
 def has.kept(us: Le.Sets(), +vs: Vals(), +ws: Vals(), h: Le.Has.all(us, vs), s: To.Kept(Names(us), vs, ws)) -> Le.Has.all(us, ws):
   match us h s:
@@ -155,9 +155,9 @@ def Kept.names(+us: Le.Sets()) -> Vals():
 
 # after a code that sets none of them, on buffers that still have all slices
 def knows.kept(+us: Le.Sets(), +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers, +ws: Vals(), +cs: Mm.Buffers, k: Knows(us, l, two, vs, bs), rw: Le.Room(ws), s: To.Kept(Kept.names(us), vs, ws), r: Pw.Room(cs, 0, Su.Need(two)), t: {Me.Read(cs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}) -> Knows(us, l, two, ws, cs):
-  (((hl, _), ((hb, hr), _)), hu) = k
+  (((hl, _), ((hb, (hr, _)), _)), hu) = k
   (+e1, (+e2, es)) = s
-  (((hl, rw), (((%e1 : {_ == Some{Gr.U(Nat.mul(l, Sl.Slice.size(two)))} : Maybe<&2, U32>}; hb), (%e2 : {_ == Some{Gr.U(Sl.Slice.links(two))} : Maybe<&2, U32>}; hr)), (r, t))), has.kept(us, vs, ws, hu, es))
+  (((hl, rw), (((%e1 : {_ == Some{Gr.U(Nat.mul(l, Sl.Slice.size(two)))} : Maybe<&2, U32>}; hb), ((%e2 : {_ == Some{Gr.U(Sl.Slice.links(two))} : Maybe<&2, U32>}; hr), Unit{})), (r, t))), has.kept(us, vs, ws, hu, es))
 
 def room.vars(+us: Le.Sets(), +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers, k: Knows(us, l, two, vs, bs)) -> Le.Room(vs):
   (((_, r), _), _) = k
@@ -185,7 +185,7 @@ def knows.more(+us: Le.Sets(), +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers,
 # Words that it reads
 # -------------------
 
-def here.of(+us: Le.Sets(), +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers, k: Knows(us, l, two, vs, bs)) -> Su.Here(True{}, l, two, vs, bs):
+def here.of(+us: Le.Sets(), +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers, k: Knows(us, l, two, vs, bs)) -> Su.Here(Su.On(), l, two, vs, bs):
   (h, _) = k
   h
 
@@ -198,7 +198,7 @@ def base.of(+us: Le.Sets(), +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers, k:
   h
 
 def rel.of(+us: Le.Sets(), +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers, k: Knows(us, l, two, vs, bs)) -> Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two))):
-  ((_, ((_, h), _)), _) = k
+  ((_, ((_, (h, _)), _)), _) = k
   h
 
 def lane.of(+us: Le.Sets(), +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers, k: Knows(us, l, two, vs, bs)) -> Li.Le(1n+l, 64n):
@@ -323,7 +323,7 @@ def Says(+two: Nat, +b: Bool, +u: Nat, +bs: Mm.Buffers) -> Data:
   Bt.Slot.is(bs, two, 0n, Nat.add(82n, A.One(b)), Gr.U(u))
 
 def begins.known(+l: Nat, +two: Nat, +b: Bool, +w: Nat, +vs: Vals(), +bs: Mm.Buffers, k: Knows(Kz(l, two, w, Me.Bit(b)), l, two, vs, bs)) -> K.P2(Le.Has.all(Bg.Known(l, two, b), vs), Bt.Vars.has(vs, G.Vars(), Gr.U(w))):
-  ((_, ((hb, hr), _)), (h1, (h2, (h3, _)))) = k
+  ((_, ((hb, (hr, _)), _)), (h1, (h2, (h3, _)))) = k
   ((hb, (hr, (h1, (h2, Unit{})))), h3)
 
 def begin.end(+l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers, -A: Vals() -> Data, -B: Vals() -> Data, -C: Vals() -> Type, s: Sigma<Vals(), ws => {Me.Code.run(Begin(), Gr.U(l), 0, 0, vs, bs) == Some{Me.St{ws, bs}} : Maybe<&2, Me.St>} & A(ws) & B(ws) & C(ws)>) -> Sm.Ok(Me.Code.run(Begin(), Gr.U(l), 0, 0, vs, bs)):
@@ -353,10 +353,10 @@ def has.same(us: Le.Sets(), +vs: Vals(), +ws: Vals(), h: Le.Has.all(us, vs), s: 
     case Con{Le.Known{+i, +x}, +rest} Tuple{e, es} Tuple{+f, fs}:
       (Equal.trans(Maybe<&2, U32>, Me.At(U32, ws, i, 0), Me.At(U32, vs, i, 0), Some{x}, f, e), has.same(rest, vs, ws, es, fs))
 
-def near.end(+us: Le.Sets(), +l: Nat, +two: Nat, +b: Bool, +u: Nat, +vs: Vals(), +bs: Mm.Buffers, h: Le.Has.all(us, vs), +hu: Says(two, b, u, bs), r: Su.Runs(Near(), Gr.U(l), True{}, l, two, False{}, Names(us), vs, bs)) -> Came(Near(), us, l, two, b, u, vs, bs):
+def near.end(+us: Le.Sets(), +l: Nat, +two: Nat, +b: Bool, +u: Nat, +vs: Vals(), +bs: Mm.Buffers, h: Le.Has.all(us, vs), +hu: Says(two, b, u, bs), r: Su.Runs(Near(), Gr.U(l), Su.On(), l, two, False{}, Names(us), vs, bs)) -> Came(Near(), us, l, two, b, u, vs, bs):
   (+ws, (+ds, (+e, (+he, (sm, +wr))))) = r
   (ws, (ds, (e, ((he, has.same(us, vs, ws, h, sm)), (%Equal.sym(Mm.Buffers, ds, bs, wr) : Says(two, b, u, _); hu)))))
 
 def near(+two: Nat, +b: Bool, +u: Nat, +l: Nat, +w: Nat, +vs: Vals(), +bs: Mm.Buffers, +k: Knows(Kz(l, two, w, Me.Bit(b)), l, two, vs, bs), +hu: Says(two, b, u, bs)) -> Came(Near(), Kz(l, two, w, Me.Bit(b)), l, two, b, u, vs, bs):
   +us = Kz(l, two, w, Me.Bit(b))
-  near.end(us, l, two, b, u, vs, bs, has.of(us, l, two, vs, bs, k), hu, Su.calm(Near(), Gr.U(l), True{}, l, two, False{}, Names(us), vs, bs, here.of(us, l, two, vs, bs, k), {==}))
+  near.end(us, l, two, b, u, vs, bs, has.of(us, l, two, vs, bs, k), hu, Su.calm(Near(), Gr.U(l), Su.On(), l, two, False{}, Names(us), vs, bs, here.of(us, l, two, vs, bs, k), {==}))

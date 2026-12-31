@@ -192,7 +192,7 @@ def see.end(+l: Nat, +two: Nat, +b: Bool, +u: Nat, +w: Nat, +vs: Vals(), +bs: Mm
       came.eq(Sr.Far1(), Sr.Far2(), us, l, two, b, u, vs, bs, ws, cs, Le.seq(See(), Sr.Far2(), Gr.U(l), vs, bs, ws, cs, e), said.then(l, two, b, u, w, ws, cs, k1, say(us, l, two, b, u, ws, cs, k1, h, h0, hl)))
 
 def see.known(+l: Nat, +two: Nat, +b: Bool, +w: Nat, +vs: Vals(), +bs: Mm.Buffers, k: Sr.Knows(Kn(l, two, w, b), l, two, vs, bs)) -> Le.Has.all(He.Known(l, two, b), vs):
-  ((_, ((hb, hr), _)), (h1, _)) = k
+  ((_, ((hb, (hr, _)), _)), (h1, _)) = k
   (h1, (hb, (hr, Unit{})))
 
 def see.go(+l: Nat, +two: Nat, +b: Bool, +u: Nat, +w: Nat, +vs: Vals(), +bs: Mm.Buffers, +k: Sr.Knows(Kn(l, two, w, b), l, two, vs, bs), +e: U32, +he: Bt.Slot.is(bs, two, 0n, Nat.add(50n, A.One(b)), e), +f: U32, +hf: Bt.Slot.is(bs, two, l, 47n, f), +h0: Li.Le(1n, l), +hl: Li.Le(1n+l, 64n), s: Sm.Left(T.Heard(U32.is_eq(e, f), bs, two, l, e), l, two, b, u)) -> Sr.Came(Sr.Far1(), Kn(l, two, w, b), l, two, b, u, vs, bs):
@@ -208,7 +208,7 @@ def see(+l: Nat, +two: Nat, +b: Bool, +u: Nat, +w: Nat, +vs: Vals(), +bs: Mm.Buf
 # --------
 
 def bank.known(+l: Nat, +two: Nat, +w: Nat, +x: U32, +vs: Vals(), +bs: Mm.Buffers, k: Sr.Knows(Sr.Kz(l, two, w, x), l, two, vs, bs)) -> Le.Has.all(Con{Le.Known{G.Bank(), x}, Con{Le.Known{Pr.Peer.parent_bit(), T.Highest(l)}, Rn.Known(l, two)}}, vs):
-  ((_, ((hb, hr), _)), (h1, (_, (_, (_, (_, (h6, _))))))) = k
+  ((_, ((hb, (hr, _)), _)), (h1, (_, (_, (_, (_, (h6, _))))))) = k
   (h1, (h6, (hb, (hr, Unit{}))))
 
 def drop(+us: Le.Sets(), +i: U32, +x: U32, +l: Nat, +two: Nat, +vs: Vals(), +bs: Mm.Buffers, k: Sr.Knows(Con{Le.Known{i, x}, us}, l, two, vs, bs)) -> Sr.Knows(us, l, two, vs, bs):
