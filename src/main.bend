@@ -44,6 +44,9 @@ import ./Targets/Pair/Model/proofs/small.bend as PairHostProof
 import ./Targets/Pair/proofs/real.bend as PairStorageProof
 import ./Targets/Pair/Model/proofs/shipped.bend as PairModuleProof
 import ./Targets/Pair/proofs/low_ops.bend as PairLowProof
+import ./Targets/Pair/proofs/low_small.bend as PairLoopProof
+import ./Targets/Pair/proofs/low_limit.bend as PairFallProof
+import ./Targets/Pair/proofs/low_halts.bend as PairHaltsProof
 import ./Targets/Pair/proofs/erase.bend as PairEraseProof
 import ./Targets/shared/roles/main.bend as RoleMain
 import ./Targets/shared/roles/worker.bend as RoleWorker
