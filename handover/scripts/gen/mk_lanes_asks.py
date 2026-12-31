@@ -23,6 +23,7 @@ import ../../Machine/proofs/areas_eval.bend as V
 import ../../Machine/proofs/areas_run.bend as R
 import ../../Machine/proofs/cells.bend as C
 import ../../Machine/proofs/ones.bend as On
+import ../../Machine/proofs/sizes.bend as Sz
 import ../../Machine/proofs/owner_start_text.bend as Y
 import ../../Machine/proofs/pieces_text.bend as Pt
 import ../../Machine/proofs/owner_asked.bend as Oa
@@ -155,9 +156,12 @@ def Said(+n: U32, +vs: List<&2, U32>, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffer
   Hp.Ex(How, how => Gc.And({Me.Code.run(G.Group.slice(G.Owner.start()), n, 0, 0, vs, bs) == Some{Me.St{L.Puts(V.Un(How.sets(how, cl), Ln.Areas(Ln.Halves(two))), vs), cs}} : Maybe<&2, Me.St>},
     Gc.And(How.why(how, p, ba, cl, many), Gc.And(How.said(how, bs, cs, p, ba, cl, many), After(two, bs, cs, how, p, ba, cl, many, le, q)))))
 
-# the words that it may write are 0, 3, 4, 34 and 38 of the machine, and seven links
+# the words that it may write
+def Written() -> V.Cells():
+  [V.Cell{0n, 0, Ar.Num{0}}, V.Cell{0n, 3, Ar.Num{0}}, V.Cell{0n, 4, Ar.Num{0}}, V.Cell{0n, 34, Ar.Num{0}}, V.Cell{0n, 38, Ar.Num{0}}, V.Cell{1n, G.At.asks(), Ar.Num{0}}, V.Cell{1n, G.At.many(), Ar.Num{0}}, V.Cell{1n, G.At.mode(), Ar.Num{0}}, V.Cell{1n, G.At.class(), Ar.Num{0}}, V.Cell{1n, G.At.less(), Ar.Num{0}}]
+
 def Others(+two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers) -> Type:
-  @+i: U32 -> @+j: U32 -> R.Miss(Oa.Words(Y.Ask.none{}, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), Ln.Areas(Ln.Halves(two)), 0, i, j) -> C.Kept(bs, cs, i, j)
+  @+i: U32 -> @+j: U32 -> R.Miss(Written(), Ln.Areas(Ln.Halves(two)), 0, i, j) -> C.Kept(bs, cs, i, j)
 
 def Goal(+n: U32, +vs: List<&2, U32>, +two: Nat, +bs: Mm.Buffers, +ba: U32, +cl: U32, +many: U32, +le: U32, +q: U32) -> Type:
   Sigma<U32, p => {Me.Read(bs, 0, 4) == Some{p} : Maybe<&2, U32>} & Sigma<Mm.Buffers, cs => Said(n, vs, two, bs, cs, p, ba, cl, many, le, q) & Others(two, bs, cs)>>
@@ -307,9 +311,17 @@ def runs(+two: Nat, +ka: Y.Ask, {vals}, +hq: {{U32.is_eq(q, 2) == False{{}} : Bo
   %pair({ZZ}) : {{R.Go(G.Owner.start(), Nil{{}}, {FA}, {W0}, {AR}) == Some{{_}} : Maybe<&2, R.State>}}
   {GO0}
 """
+TT="Unit{}"
+for c in reversed("wwwwwwwrwwwr"): TT=f"({'Inl' if c=='r' else 'Inr'}{{{{==}}}}, {TT})"
+out+=f"""
+# each word is a written one, or as it was
+def same(k: Bool, t: Bool, e: Bool, h: Bool, +two: Nat, +ka: Y.Ask, {vals}) -> On.Same.but({W0}, R.State.ps({STD}), Written()):
+  match k t e h:
+"""+"".join(f"    case {p}:\n      {TT}\n" for p in ["True{} _ _ _"]+[f"False{{}} {t}{{}} {e}{{}} {h}" for t in("True","False") for e,h in(("True","True{}"),("True","False{}"),("False","_"))])
 miss="Unit{}"
 for _ in range(12): miss="({==}, "+miss+")"
 def stays(b,j,m): return f"On.stays(G.Owner.start(), n, Nil{{}}, R.State.us({ZZ}), vs, {FA}, {W0}, R.State.ps({ZZ}), bs, {AR}, 0, cs, {b}, {j}, r, Ln.fine(two, sm), su, {GO}, run, {m})"
+def but(b,j,m): return f"On.stays.but(G.Owner.start(), n, Nil{{}}, R.State.us({ZZ}), vs, {FA}, {W0}, R.State.ps({ZZ}), bs, {AR}, 0, Written(), cs, {b}, {j}, r, Ln.fine(two, sm), su, {GO}, run, same({K_}, {T_}, {EE}, {HH}, two, ka, c3, p, al, tw, many, ba, cl, le, q), {m}, ac)"
 def size(b): return f"K.p2.snd({{Me.Read(cs, {b}, 0) == Me.Read(bs, {b}, 0) : Maybe<&2, U32>}}, {{W.Size(cs, {b}) == W.Size(bs, {b}) : Maybe<&2, U32>}}, {stays(b,0,miss)})"
 SURE=f"R.Sure(Nil{{}}, vs, {FA}, {W0}, bs, {AR}, 0)"
 out+=f'''
@@ -323,7 +335,7 @@ def law.at({ctx}, {hyp}, {hy2}, x: On.Whole(G.Owner.start(), Ma.End(), n, Nil{{}
       +z1 = {{{size(1)} : {{W.Size(cs, 1) == W.Size(bs, 1) : Maybe<&2, U32>}}}}
       +z2 = {{{size(2)} : {{W.Size(cs, 2) == W.Size(bs, 2) : Maybe<&2, U32>}}}}
       (p, (h4, (cs, (ends({K_}, {T_}, {EE}, {HH}, ka, n, vs, two, bs, cs, c3, p, al, tw, many, ba, cl, le, q, {{==}}, {{==}}, {{==}}, {{==}}, h3, Equal.trans(Maybe<&2, U32>, W.Size(cs, 1), W.Size(bs, 1), Some{{U32.mul(p, 16384)}}, z1, s1), h38, z2, tk, run, ac),
-        +i => +j => mi => {stays("i","j","mi")}))))
+        +i => +j => mi => ({but("i","j","mi")}, Sz.sizes(G.Owner.start(), i, {{==}})(n)(vs)(bs)(L.Puts(V.Un(R.State.us({ZZ}), {AR}), vs))(cs)(run))))))
 
 def law.words(+n: U32, +vs: List<&2, U32>, +two: Nat, +bs: Mm.Buffers, +ka: Y.Ask, +many: U32, +ba: U32, +cl: U32, +le: U32, +q: U32, +sm: Sw.Small(two), +r: L.Room(vs), +ha: L.Has.all(V.Un({FA}, {AR}), vs), +hq: {{U32.is_eq(q, 2) == False{{}} : Bool}}, +gk: S.Link.is(bs, two, G.At.asks(), Y.Ask.num(ka)), +gm: S.Link.is(bs, two, G.At.mode(), G.Mode.asked()), +gb: S.Link.is(bs, two, G.At.base(), ba), +gc: S.Link.is(bs, two, G.At.class(), cl), +gn: S.Link.is(bs, two, G.At.many(), many), +gl: S.Link.is(bs, two, G.At.less(), le), +gq: S.Link.is(bs, two, G.At.short(), q), +an: Mn.Answered(two, bs), x3: Sigma<&2, &2, U32, x => {{Me.Read(bs, 0, 3) == Some{{x}} : Maybe<&2, U32>}}>, x4: Sigma<&2, &2, U32, x => {{Me.Read(bs, 0, 4) == Some{{x}} : Maybe<&2, U32>}}>, x34: Sigma<&2, &2, U32, x => {{Me.Read(bs, 0, 34) == Some{{x}} : Maybe<&2, U32>}}>, x38: Sigma<&2, &2, U32, x => {{Me.Read(bs, 0, 38) == Some{{x}} : Maybe<&2, U32>}}>) -> Goal(n, vs, two, bs, ba, cl, many, le, q):
   match x3 x4 x34 x38:
