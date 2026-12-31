@@ -1,0 +1,62 @@
+diff --git a/src/Targets/Spirv/Build/proofs/lanes_session.bend b/src/Targets/Spirv/Build/proofs/lanes_session.bend
+index 88046a2f9..ce1a2841e 100644
+--- a/src/Targets/Spirv/Build/proofs/lanes_session.bend
++++ b/src/Targets/Spirv/Build/proofs/lanes_session.bend
+@@ -176,14 +176,11 @@ def valid.funs(c: Rp.Source, +ds: List<&2, Nat>, hv: {Va.Program.is_valid(Rp.Sou
+   match c hv:
+     case Rp.Source{+rs, +ss, +ps} hv0:
+       +fs = Ss.Program.funs(Rp.Source{rs, ss, ps})
+-      +b1 = Nt.Parts.are_named(Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs, ss)}, ps})
+       +b2 = Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n)
+       +b3 = Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.run()}, 2n)
+-      +b4 = Va.Fun.all_valid(fs, fs, ds)
+-      +h123 = K.and.l(b1 && b2 && b3, b4, hv0)
+-      +h12 = K.and.l(b1 && b2, b3, h123)
+-      +ha = K.and.r(b1, b2, h12)
+-      +hr = K.and.r(b1 && b2, b3, h123)
++      +h123 = K.and.l(b2 && b3, Va.Fun.all_valid(fs, fs, ds), hv0)
++      +ha = K.and.l(b2, b3, h123)
++      +hr = K.and.r(b2, b3, h123)
+       (Ss.fun.is_in.find.go(Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.alloc()}), fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n, {==}, ha),
+        Ss.fun.is_in.find.go(Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.run()}), fs, Nt.Fn.rt{Rt.Rt.run()}, 2n, {==}, hr))
+ 
+diff --git a/src/Targets/Spirv/Link/proofs/ins_step.bend b/src/Targets/Spirv/Link/proofs/ins_step.bend
+index 4e168b538..cbbb4c9f6 100644
+--- a/src/Targets/Spirv/Link/proofs/ins_step.bend
++++ b/src/Targets/Spirv/Link/proofs/ins_step.bend
+@@ -936,9 +936,8 @@ def prog.valid.funs(c: Rp.Source, +ds: List<&2, Nat>,
+   {Va.Fun.all_valid(Ic.Program.funs(c), Ic.Program.funs(c), ds) == True{} : Bool}:
+   match c h:
+     case Rp.Source{+rs, +ss, +ps} +h0:
+-      +all_ps : List<&2, Nt.Part> = Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs, ss)}, ps}
+       +fs = Ic.Program.funs(Rp.Source{rs, ss, ps})
+-      K.and.r((Nt.Parts.are_named(all_ps) && Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n)) && Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.run()}, 2n),
++      K.and.r((Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n) && Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.run()}, 2n)),
+         Va.Fun.all_valid(fs, fs, ds), h0)
+ 
+ def body_in.unpack.of(+xs: List<&2, Cd.Instr>, +arity: Nat, +n: Re.Nums, +m: Mm.Buffers, +f: Nt.Fn, +at_f: U32,
+diff --git a/src/Targets/Spirv/Link/proofs/valid.bend b/src/Targets/Spirv/Link/proofs/valid.bend
+index b91f5cf68..65c70105b 100644
+--- a/src/Targets/Spirv/Link/proofs/valid.bend
++++ b/src/Targets/Spirv/Link/proofs/valid.bend
+@@ -88,7 +88,7 @@ def Program.is_valid(p: Nt.Program, +ds: List<&2, Nat>) -> Bool:
+   match p:
+     case Nt.Program{+ps, alloc, run, _, _}:
+       +fs = Nt.Parts.funs(ps)
+-      Nt.Parts.are_named(ps) && Nt.Fun.is_in(fs, Nt.Fn.rt{alloc}, 1n) && Nt.Fun.is_in(fs, Nt.Fn.rt{run}, 2n) && Fun.all_valid(fs, fs, ds)
++      Nt.Fun.is_in(fs, Nt.Fn.rt{alloc}, 1n) && Nt.Fun.is_in(fs, Nt.Fn.rt{run}, 2n) && Fun.all_valid(fs, fs, ds)
+ 
+ 
+ # The two ranges of slots
+@@ -214,4 +214,10 @@ def funs(gs: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, h: {Nt
+ def of_native(p: Nt.Program, +ds: List<&2, Nat>, h: {Nt.Program.is_valid(p, ds) == True{} : Bool}) -> {Program.is_valid(p, ds) == True{} : Bool}:
+   match p h:
+     case Nt.Program{+ps, +alloc, +run, _, _} +h0:
+-      K.and.i(Nt.Parts.are_named(ps) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{run}, 2n), Fun.all_valid(Nt.Parts.funs(ps), Nt.Parts.funs(ps), ds), K.and.i(Nt.Parts.are_named(ps) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n), Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{run}, 2n), K.and.i(Nt.Parts.are_named(ps), Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n), K.and.l(Nt.Parts.are_named(ps), Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n), K.and.l(Nt.Parts.are_named(ps) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n), Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{run}, 2n), K.and.l(Nt.Parts.are_named(ps) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{run}, 2n), Nt.Fun.all_valid(Nt.Parts.funs(ps), Nt.Parts.funs(ps), ds), h0))), K.and.r(Nt.Parts.are_named(ps), Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n), K.and.l(Nt.Parts.are_named(ps) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n), Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{run}, 2n), K.and.l(Nt.Parts.are_named(ps) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{run}, 2n), Nt.Fun.all_valid(Nt.Parts.funs(ps), Nt.Parts.funs(ps), ds), h0)))), K.and.r(Nt.Parts.are_named(ps) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n), Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{run}, 2n), K.and.l(Nt.Parts.are_named(ps) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{run}, 2n), Nt.Fun.all_valid(Nt.Parts.funs(ps), Nt.Parts.funs(ps), ds), h0))), funs(Nt.Parts.funs(ps), Nt.Parts.funs(ps), ds, K.and.r(Nt.Parts.are_named(ps) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{alloc}, 1n) && Nt.Fun.is_in(Nt.Parts.funs(ps), Nt.Fn.rt{run}, 2n), Nt.Fun.all_valid(Nt.Parts.funs(ps), Nt.Parts.funs(ps), ds), h0)))
++      +fs = Nt.Parts.funs(ps)
++      +a = Nt.Parts.are_named(ps)
++      +b = Nt.Fun.is_in(fs, Nt.Fn.rt{alloc}, 1n)
++      +c = Nt.Fun.is_in(fs, Nt.Fn.rt{run}, 2n)
++      +d = Nt.Fun.all_valid(fs, fs, ds)
++      +h3 = K.and.l(a && b && c, d, h0)
++      K.and.i(b && c, Fun.all_valid(fs, fs, ds), K.and.i(b, c, K.and.r(a, b, K.and.l(a && b, c, h3)), K.and.r(a && b, c, h3)), funs(fs, fs, ds, K.and.r(a && b && c, d, h0)))

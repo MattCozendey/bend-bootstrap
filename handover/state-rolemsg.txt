@@ -97,5 +97,8 @@ THE STATE HAS THE PROGRAM, DONE (merge of wip/lanesbase 3fad10b31):
   When the repaired text is in lanes_program.bend: take the copy away and use Pr.Loaded.
   FOUND BY READING, told to link3: Made.fine of lanes_x2.bend asks two <= 256, but the compiler tests top <= 256 and two is double(top), so 512.
   Loaded(q) -> Module(x) is simspirv's.
-NEXT: Valid for the runtime of the lanes when workroom names it.
+  Later: a41d38b76 of wip/lanesbase has the repaired text, so the copy is gone. 6d4475330 of wip/workroom is merged: Va.Program.is_valid (Link/proofs/valid.bend) in place of Native's, in lanes_session, lanes_made_runs, lanes_loaded.
+SECOND FALSE PREMISE, lanes_valid_case.bend (910), `refused`: a program whose first home has a new block is not valid, as Nt.Parts.are_named wants the number of the place, and Fn.early gives 2^20 + v.
+  No proof uses this part of is_valid. REPAIR (text of workroom, not made here): handover/valid-names.patch takes it out of Va.Program.is_valid; with it valid 198, ins_step 6612, session 6217, lanes_session 7944, lanes_loaded 14672, 0 refused.
+NEXT: Valid of the source of the lanes: Va.Fun.all_valid of the runtime of the lanes, the blocks and the new blocks; and is_in of Rt.alloc and Rt.run.
   shake.ts had lost the line that skips a comment in the first column: a match with such a comment in it lost its last cases in the small book. It is back; a merge of wip/lanesbase takes it away again (seen as one refused def, walk_sel.op.has).
