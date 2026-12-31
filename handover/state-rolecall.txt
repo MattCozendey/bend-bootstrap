@@ -103,6 +103,11 @@ DONE.LAW OF THE LANES (task since 2026-12-31, 15:44). The text is lanesorder's (
   WHICH Own THE FILES own/*, lane_open, lane_first, lane_last AND THE THREE WAYS FIT: the newest commit is for the Own of wip/lanesflow 0016b6050 (dp frames that wait, the lowest is the word wb; also c96b24700); 61e26fcc2 is for db756295a.
    Mine is dp = 0 with wb = Turn.frame(): the frame known by its word is the bottom one, and Is.deep asks that. Judged with 0016b6050 in the tree of 3: lane_done_way 11064, lane_alloc_way 11411, lane_run_way 9588, lane_last 4417, lane_first 2896,
    lane_open 1794, last_alloc 4739, last_runs 4476, last_read 3593, begin_walk 1872, frame 720, own_done_ends 4171, 0 refused. FACT first now gives the goodness that Block.law asks for (Call.good of own/frames_good.bend).
+  THE WAYS ALONG A SCHEDULE. ends.along 11613, allocs.along 11964 and first.along 10138 (same three files, the old facts are still there): the lane has made the steps as since the start of Rt.done, Rt.alloc or Rt.run, and there is a way
+   along as to the same ends, with Says of turnsend on it. Their premise is Ways.law of lanes_ways.bend (wip/turnsend e4128cf0a, OPEN). lanes_runs.bend 2033: Ways.law for the run of Native itself. Compiler/Native/proofs/checked_all.bend 619 (made
+   by handover/inside/checked_all.py): the run with the rule that allows everything is the plain run (run, passes).
+   THE TREE: wip/turnsend e4128cf0a, then wip/lanescells d5195d22e, wip/lanesorder b72411f2d and wip/lanesflow 0016b6050 merged, then the files of this branch by path. Conflicts only in handover, src/main.bend, lanes_halt_trees.bend (cells),
+   lanes_track.bend and lanes_walk_more.bend (order), own.py (flow).
   4 Done.law. What is left between the ways and the Road of lanes_boots.bend:
      a from the state of the lanes (N.Works.now at Call.done) to Side of lane_here.bend and H.Comes; and back, from the first call to B.Arrives.
        src/Targets/Spirv/Build/proofs/lane_called.bend 635 (same tree as lanes_along): LEMMA called, from the clauses of the state on the memory and the registers of the first lane, at any call, to Lane.tight of lanes_block.bend (Turns.law, Block.law
