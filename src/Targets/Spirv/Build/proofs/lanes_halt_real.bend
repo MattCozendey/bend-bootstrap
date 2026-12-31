@@ -87,7 +87,7 @@ def Regs() -> Words():
 
 def places() -> N.Halted.places(Y(), Shown(), New(), Old(), 1026n, 1026n, 1024n, 1024n, 1088n, 62n, Hands()):
   (({==}, ({==}, {==})), ((1028n, (1088n, (Inl{({==}, ({==}, {==}))}, ((({==}, ({==}, {==})), (({==}, ({==}, {==})), (Inr{{==}}, Unit{}))), (({==}, ({==}, ({==}, {==}))), {==}))))),
-    (({==}, ({==}, ({==}, ({==}, ({==}, {==}))))), ((Unit{}, (({==}, {==}), Unit{})), (Inr{{==}}, Unit{})))))
+    (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==})))))), ((Unit{}, (({==}, {==}), Unit{})), (Inr{{==}}, Unit{})))))
 
 def named() -> P.Named(Regs(), 1026n, 1026n, 1024n, 1024n, 1088n, 62n):
   (({==}, ({==}, {==})), ({==}, ({==}, {==})))
@@ -108,7 +108,7 @@ def holds() -> S.Holds.all(Mem(), Lay(), Shown(), Ss.Call.trees(Call()), [To.pai
   (Inl{pair()}, (Inl{young()}, Unit{}))
 
 def watched() -> N.Halted.watched(Call(), To(1026n), Noted(), Mem(), Shown(), T.Space(1026n, 1026n, 1024n, 1024n, Hands(), New(), Old())):
-  (((([Young()], {==}), {==}), (((Nil{}, {==}), {==}), Unit{})), (({==}, (0n, ({==}, {==}))), ((Inl{aged()}, ({==}, {==})), ((Inl{young()}, ({==}, {==})), Unit{}))))
+  (((([Young()], {==}), {==}), (((Nil{}, {==}), {==}), Unit{})), ((({==}, (0n, ({==}, ({==}, {==})))), {==}), ((Inl{aged()}, ({==}, {==})), ((Inl{young()}, ({==}, {==})), Unit{}))))
 
 # the frame in the old space stays when there is no more memory
 def Early() -> Spots():

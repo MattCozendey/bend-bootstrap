@@ -137,6 +137,6 @@ def fine(es: List<&2, S.Entry>, +bs: S.Blocks(), +s: Fl.Step, +c: Ss.Call, +n: N
       cons(Note(e), c, n, Notes(rest, xs), placed(e, bs, s, c, n, le, fe), (%deep(e) : N.Noted.fine(Notes(rest, xs), c, _); fine(rest, bs, s, c, S.Entry.depth(e), xs, fr, g0)))
 
 # LEMMA: what the task of the program watches is what a stop watches. n: how many there are, as the slice says
-def watched(+es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +bs: S.Blocks(), +s: Fl.Step, +c: Ss.Call, +w: Nt.Wd, +m: Words(), +shown: List<&2, Gc.Spot>, +sp: S.Space, h: S.Entries.fine(es, bs, s, S.Point.call{c}, 0n), +g: N.Noted.fine(xs, c, N.Entries.deep(es, 0n)), +ro: N.Room.now(m, sp, N.Task.count(None{}, es, xs)),
+def watched(+es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +bs: S.Blocks(), +s: Fl.Step, +c: Ss.Call, +w: Nt.Wd, +m: Words(), +shown: List<&2, Gc.Spot>, +sp: S.Space, h: S.Entries.fine(es, bs, s, S.Point.call{c}, 0n), +g: N.Noted.fine(xs, c, N.Entries.deep(es, 0n)), +ro: N.Room.now(m, sp, N.Task.count(None{}, es, xs)), +ke: N.Room.keeps(m, sp, 0n),
   +wt: N.Watched.at(S.Watched.entries(es, S.Watched.noted(xs)), m, S.Space.lay(sp), shown, S.Space.watch(sp, 0n), w, List.length(&2, Fl.Frame, S.Call.frames(c)))) -> N.Halted.watched(c, w, Notes(es, xs), m, shown, sp):
-  (fine(es, bs, s, c, 0n, xs, h, g), ((%count(es, xs) : N.Room.now(m, sp, _); ro), (%same(es, xs) : N.Watched.at(_, m, S.Space.lay(sp), shown, S.Space.watch(sp, 0n), w, List.length(&2, Fl.Frame, S.Call.frames(c))); wt)))
+  (fine(es, bs, s, c, 0n, xs, h, g), (((%count(es, xs) : N.Room.now(m, sp, _); ro), ke), (%same(es, xs) : N.Watched.at(_, m, S.Space.lay(sp), shown, S.Space.watch(sp, 0n), w, List.length(&2, Fl.Frame, S.Call.frames(c))); wt)))

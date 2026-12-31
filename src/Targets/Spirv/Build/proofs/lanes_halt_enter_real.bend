@@ -210,7 +210,7 @@ def again.place() -> {U32.is_eq(S.Bytes(U32.to_nat(270336)), 0) == False{} : Boo
   {==}
 
 def regs0() -> N.Check.regs(Layout(), 8n, Here(), Bs(Again()), Mem(), U32.to_nat(270336)):
-  ({==}, ({==}, ({==}, ({==}, (again.b444(), (again.b445(), (again.b446(), (again.b447(), {==}))))))))
+  ({==}, ({==}, ({==}, ({==}, (again.b444(), (again.b445(), (again.b446(), (again.b447(), ({==}, (U32.to_nat(319488), ((reads(Again(), 28, 2555904, {==}), reads(Again(), 29, 0, {==})), (({==}, {==}), {==}))))))))))))
 
 def check() -> N.Check.at(Prog(), Fix(), Cells(), Bs(Again()), Some{C()}, U32.to_nat(270336)):
   (Here(), (U32.to_nat(263169), (5, ([Ro.Bottom()], ((again.b508(), again.place()), (again.b442(), (reads(Again(), 443, 5, {==}), ({==}, ({==}, (tight(), (bottom(), (Unit{}, (regs0(), (({==}, ({==}, {==})), ({==}, {==})))))))))))))))
@@ -226,10 +226,10 @@ def Vars() -> List<&2, U32>:
   Le.Puts([Le.Known{G.Rel(), 384}, Le.Known{G.Me(), 0}, Le.Known{G.Mode(), 0}, Le.Known{G.Piece(), Pt.Piece.of(3)}, Le.Known{G.Wish(), 2}], Sr.Zeros(90n))
 
 def Read() -> Hr.Vals:
-  Hr.Vals{0, 2162688, 0, 0, 0, 0, 0, 1, 0, 0, 3, 2424848, 100, 2162688, 2424320, 2424832, 2425344, 2425344, 2162688, 2424320, 2424832, 0, 0, 0}
+  Hr.Vals{0, 2162688, 0, 0, 0, 0, 0, 1, 0, 0, 3, 2424848, 100, 2162688, 2424320, 2424832, 2425344, 2425344, 0, 0, 2162688, 2424320, 2424832, 0, 0, 0}
 
 def all() -> V2.All(Hr.Before(Read()), Ln.Areas(Ln.Halves(8n)), 0, Bs(Again())):
-  ((reads(Again(), U32.add(384, G.At.last()), 0, {==}), {==}), ((reads(Again(), U32.add(384, G.At.ground()), 2162688, {==}), {==}), ((reads(Again(), U32.add(384, G.At.hole()), 0, {==}), {==}), ((reads(Again(), U32.add(384, G.At.many()), 0, {==}), {==}), ((reads(Again(), U32.add(384, G.At.used()), 0, {==}), {==}), ((reads(Again(), U32.add(384, U32.inc(G.At.used())), 0, {==}), {==}), ((reads(Again(), U32.add(384, G.At.away.now()), 0, {==}), {==}), ((reads(Again(), U32.add(384, G.At.epoch()), 1, {==}), {==}), ((reads(Again(), U32.add(384, G.At.mode()), 0, {==}), {==}), ((reads(Again(), U32.add(384, G.At.echo()), 0, {==}), {==}), ((reads(Again(), U32.add(384, G.At.class()), 3, {==}), {==}), ((reads(Again(), 24, 2424848, {==}), {==}), ((reads(Again(), G.Pages.all(), 100, {==}), {==}), ((reads(Again(), 16, 2162688, {==}), {==}), ((reads(Again(), 18, 2424320, {==}), {==}), ((reads(Again(), 20, 2424832, {==}), {==}), ((reads(Again(), 22, 2425344, {==}), {==}), ((reads(Again(), 26, 2425344, {==}), {==}), ((reads(Again(), G.Reg.start(), 2162688, {==}), {==}), ((reads(Again(), G.Reg.lim(), 2424320, {==}), {==}), ((reads(Again(), G.Reg.old(), 2424832, {==}), {==}), ((reads(Again(), G.Reg.gaps(), 0, {==}), {==}), ((reads(Again(), G.Reg.slide(), 0, {==}), {==}), ((reads(Again(), G.Host.stops(), 0, {==}), {==}), Unit{}))))))))))))))))))))))))
+  ((reads(Again(), U32.add(384, G.At.last()), 0, {==}), {==}), ((reads(Again(), U32.add(384, G.At.ground()), 2162688, {==}), {==}), ((reads(Again(), U32.add(384, G.At.hole()), 0, {==}), {==}), ((reads(Again(), U32.add(384, G.At.many()), 0, {==}), {==}), ((reads(Again(), U32.add(384, G.At.used()), 0, {==}), {==}), ((reads(Again(), U32.add(384, U32.inc(G.At.used())), 0, {==}), {==}), ((reads(Again(), U32.add(384, G.At.away.now()), 0, {==}), {==}), ((reads(Again(), U32.add(384, G.At.epoch()), 1, {==}), {==}), ((reads(Again(), U32.add(384, G.At.mode()), 0, {==}), {==}), ((reads(Again(), U32.add(384, G.At.echo()), 0, {==}), {==}), ((reads(Again(), U32.add(384, G.At.class()), 3, {==}), {==}), ((reads(Again(), 24, 2424848, {==}), {==}), ((reads(Again(), G.Pages.all(), 100, {==}), {==}), ((reads(Again(), 16, 2162688, {==}), {==}), ((reads(Again(), 18, 2424320, {==}), {==}), ((reads(Again(), 20, 2424832, {==}), {==}), ((reads(Again(), 22, 2425344, {==}), {==}), ((reads(Again(), 26, 2425344, {==}), {==}), ((reads(Again(), 23, 0, {==}), {==}), ((reads(Again(), 27, 0, {==}), {==}), ((reads(Again(), G.Reg.start(), 2162688, {==}), {==}), ((reads(Again(), G.Reg.lim(), 2424320, {==}), {==}), ((reads(Again(), G.Reg.old(), 2424832, {==}), {==}), ((reads(Again(), G.Reg.gaps(), 0, {==}), {==}), ((reads(Again(), G.Reg.slide(), 0, {==}), {==}), ((reads(Again(), G.Host.stops(), 0, {==}), {==}), Unit{}))))))))))))))))))))))))))
 
 def ready() -> Hr.Ready(Read(), Vars(), Bs(Again()), 8n, 0, 0, 0, Pt.Piece.of(3), 2):
   (({==}, {==}), ({==}, (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))), all())))
@@ -247,7 +247,7 @@ def closed() -> Sh0.Closed(N.Shown.low(First.olds(), U32.to_nat(270336)), N.Show
   ((Shown.tree(), ({==}, ({==}, (({==}, {==}), (({==}, ({==}, ({==}, ({==}, Inr{Inr{Inr{({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))}}})))), Unit{}))))), Unit{})
 
 def held() -> Hm.Held(Mem(), C(), [Ro.Bottom()], Nil{}, First.olds(), U32.to_nat(270336), U32.to_nat(303040), 1024n, U32.to_nat(303104), Gc.Regs{U32.to_nat(270336), U32.to_nat(303040), At(303104), At(303168), U32.to_nat(303106), U32.to_nat(303168), U32.to_nat(319488), Nt.Wd.num{0n}}, Nil{}, Again.olds()):
-  ((Inl{({==}, ({==}, ({==}, ({==}, Inr{Inr{Inr{({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))}}}))))}, Unit{}), (Unit{}, (({==}, (0n, ({==}, {==}))), Unit{})))
+  ((Inl{({==}, ({==}, ({==}, ({==}, Inr{Inr{Inr{({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))}}}))))}, Unit{}), (Unit{}, ((({==}, (0n, ({==}, ({==}, {==})))), {==}), Unit{})))
 
 def memory() -> He.Memory(Layout(), Mem(), First.olds(), Nil{}, Nil{}, U32.to_nat(270336), U32.to_nat(303040), 1024n, U32.to_nat(303104), U32.to_nat(270336), U32.to_nat(303040), At(303104), At(303168), U32.to_nat(303106), U32.to_nat(303168), U32.to_nat(319488), Nt.Wd.num{0n}, Nil{}, Again.olds(), U32.to_nat(270336), 0n, Nil{}, 0, 3, C(), [Ro.Bottom()], Nil{}):
   (held(), (closed(), (flats.most(), (39n, ({==}, ({==}, {==}))))))
@@ -257,7 +257,7 @@ def arrays() -> Gc.And(Ls.Arrays(Nt.Mem.get(Mem(), Nt.Flat.at()), Ro.Nums(), Bs(
     (39n, ({==}, (100n, ({==}, ({==}, ({==}, ((reads(Again(), 32, 39, {==}), reads(Again(), 33, 0, {==})), (reads(Again(), 34, 100, {==}), reads(Again(), 35, 0, {==}))))))))))
 
 def machine() -> He.Machine(Layout(), Mem(), First.olds(), Nil{}, Nil{}, U32.to_nat(270336), U32.to_nat(303040), 1024n, U32.to_nat(303104), U32.to_nat(270336), U32.to_nat(303040), At(303104), At(303168), U32.to_nat(303106), U32.to_nat(303168), U32.to_nat(319488), Nt.Wd.num{0n}, Nil{}, Again.olds(), U32.to_nat(270336), 0n, Nil{}, 0, 3, Sn.Bs(), Ro.Nums(), 4n, Ro.Marks(), Fix(), C(), C(), [Ro.Bottom()], Nil{}, 8n, Bs(Again())):
-  ((regs(), (reads(Again(), 21, 0, {==}), (reads(Again(), 23, 0, {==}), (reads(Again(), 27, 0, {==}), reads(Again(), 57, 0, {==}))))), (arrays(), check()))
+  ((regs(), (reads(Again(), 21, 0, {==}), reads(Again(), 57, 0, {==}))), (arrays(), check()))
 
 # LEMMA: so the first lane comes into the last stop of the turn
 def enters() -> He.Enters(Read(), Vars(), Bs(Again()), 8n, 0, 0, Pt.Piece.of(3), 2, Layout(), Mem(), First.olds(), Nil{}, Nil{}, U32.to_nat(270336), U32.to_nat(303040), 1024n, U32.to_nat(303104), U32.to_nat(270336), U32.to_nat(303040), At(303104), At(303168), U32.to_nat(303106), U32.to_nat(303168), U32.to_nat(319488), Nt.Wd.num{0n}, Nil{}, Again.olds(), U32.to_nat(270336), 0n, Nil{}, 0, 3, Sn.Bs(), Ro.Nums(), 4n, Ro.Marks(), Fix(), C(), C(), [Ro.Bottom()], Nil{}):

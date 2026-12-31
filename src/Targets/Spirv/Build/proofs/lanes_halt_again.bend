@@ -34,6 +34,8 @@ import ./lanes_now.bend as N
 import ./lanes_links.bend as Ln
 import ./lanes_make_numbers.bend as Mn
 import ./lanes_ground.bend as E
+import ../../Code/impl.bend as Ck
+import ./lanes_make_grows.bend as Mg
 import ./lanes_ground_start.bend as Es
 import ./lanes_halt_into.bend as Hi
 import ./lanes_halt_start.bend as Hs
@@ -63,11 +65,20 @@ def Blks() -> Data:
 # What is known
 # -------------
 
+# the collection does not make the memory shorter
+def Grows(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Hp.Ex(Nat, a => Hp.Ex(Nat, b => Mg.Grown(v, w, a, b)))
+
+def ends.up(+u: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +two: Nat, h: Grows(u, v), s: Hx.Marks.same(v, w, two)) -> E.Ends.up(u, w):
+  (+a, (+b, (r, ((+x, +y), l)))) = h
+  (_, (_, (_, (_, (_, (_, (_, (+e, +f)))))))) = s
+  Mg.up(u, w, a, b, (r, (((Equal.trans(Maybe<&2, U32>, Me.Read(w, 0, 28), Me.Read(v, 0, 28), Some{Ck.Low8(b)}, e, K.p2.fst({Me.Read(v, 0, 28) == Some{Ck.Low8(b)} : Maybe<&2, U32>}, {Me.Read(v, 0, 29) == Some{0} : Maybe<&2, U32>}, x)), Equal.trans(Maybe<&2, U32>, Me.Read(w, 0, 29), Me.Read(v, 0, 29), Some{0}, f, K.p2.snd({Me.Read(v, 0, 28) == Some{Ck.Low8(b)} : Maybe<&2, U32>}, {Me.Read(v, 0, 29) == Some{0} : Maybe<&2, U32>}, x))), y), l)))
+
 # v0: the buffers of the first stop, bs: those after its collection, us: those after Collected. The registers are the ones that the collection ends with, all other words of the lane are as they were, and the words of the checkpoint too
 def Leaves(+y: Rt.Layout, +m: Words(), +shown: Spots(), +news: Spots(), +olds: Spots(), +start: Nat, +lim: Nat, +base: Nat, +b: Nat, +z: Nat, +gaps: Nat, +r: Gc.Regs, +p: Nat, +oks: List<&2, Bool>, +ds: Blks(), +xs: List<&2, S.Noted>, +c: U32, +k: Ss.Call, +d: Ss.Call, +ws: Words(), +x: Nat, +ys: Gc.Tree, +zs: Gc.Tree, +m1: Words(), +hp: Nat, +l: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g1: Hp.Eng, +cs: Spots(), +vs: Words(), +ys1: Gc.Tree, +zs1: Gc.Tree, +w: Hz.Way, +two: Nat, +a: Nat, +ri: U32, +on: U32, +fl: U32, +wd: U32, +gd: U32, +ho: U32, +fu: U32, +cl: U32, +en: U32, +r16: U32, +r18: U32, +sa: U32, +li: U32, +ol: U32, +vs0: List<&2, U32>, +bs: Mm.Buffers, +n0: U32, +us: Mm.Buffers, +v0: Mm.Buffers, +bk: S.Blocks(), +nn: Lr.Nums, +tp: Nat, +ms: Lw.Marks(), +fx: Ss.Fix) -> Data:
   Gc.And(Gc.And(Hy.Ready(w, two, a, ri, on, fl, wd, gd, ho, fu, cl, en, r16, r18, sa, li, ol, vs0, bs, n0), Gc.And(Hy.Done(w, two, a, ri, on, fl, wd, gd, ho, fu, cl, en, r16, r18, sa, li, ol, vs0, bs, n0, us), Hy.After(w, two, a, ri, on, fl, wd, gd, ho, fu, cl, en, r16, r18, sa, li, ol, vs0, bs, n0, us))),
     Gc.And(Gc.And(N.Halted.regs(nn, bs, start, lim, base, z, z, 0n, Gc.Regs{hp, l, from, to, top, full, end, next}), Gc.And(N.Highs.zero(bs), Gc.And(Ls.Arrays(Nt.Mem.get(m1, Nt.Flat.at()), nn, bs), Hp.Ex(Nat, j => Gc.And({end == Nat.mul(j, Nt.Page.words()) : Nat}, Ls.Counts(bs, 1, 16n, j)))))),
-      Gc.And(Gc.And(N.Check.at(N.Prog{bk, nn, y, tp, two, ms}, fx, S.Cells{m, Nil{}, Nil{}, Nil{}}, v0, Some{d}, b), Gc.And(E.Links.same(E.Marks(), v0, bs, two), Sh.Stays(Hg.Ground(y, b), m, m1))),
+      Gc.And(Gc.And(N.Check.at(N.Prog{bk, nn, y, tp, two, ms}, fx, S.Cells{m, Nil{}, Nil{}, Nil{}}, v0, Some{d}, b), Gc.And(Gc.And(E.Links.same(E.Marks(), v0, bs, two), Grows(v0, bs)), Sh.Stays(Hg.Ground(y, b), m, m1))),
         Gc.And({Hz.Gd.next(w, gd) == gd : U32}, Gc.And(Gc.And({gd == S.Bytes(b) : U32}, Gc.And({ol == S.Bytes(z) : U32}, {cl == c : U32})), Gc.And({Rt.Layout.spare(y) == 64n : Nat}, Gc.Le(Nat.add(Rt.Layout.spare(y), lim), end)))))))
 
 # The numbers
@@ -130,7 +141,7 @@ def two.same(+u: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +two: Nat, +i: U32,
 
 def links(+u: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +two: Nat, a: E.Links.same(E.Marks(), u, v, two), b: Hx.Marks.same(v, w, two)) -> E.Links.same(E.Marks(), u, w, two):
   (a0, (a1, (a2, (a3, (a4, (a5, (a6, _))))))) = a
-  (b0, (b1, (b2, (b3, (b4, (b5, b6)))))) = b
+  (b0, (b1, (b2, (b3, (b4, (b5, (b6, _))))))) = b
   (two.same(u, v, w, two, 124, a0, b0), (two.same(u, v, w, two, 58, a1, b1), (two.same(u, v, w, two, 59, a2, b2), (two.same(u, v, w, two, 60, a3, b3), (two.same(u, v, w, two, 61, a4, b4), (two.same(u, v, w, two, 62, a5, b5), (two.same(u, v, w, two, 63, a6, b6), Unit{})))))))
 
 def places(+y: Rt.Layout, +b: Nat, +m: Words(), +n: Words(), h: Sh.Stays(Hg.Ground(y, b), m, n)) -> Hp.Spots.same(Es.Places(y, b), m, n):
@@ -143,7 +154,7 @@ def places(+y: Rt.Layout, +b: Nat, +m: Words(), +n: Words(), h: Sh.Stays(Hg.Grou
 def machine(+y: Rt.Layout, +m: Words(), +shown: Spots(), +news: Spots(), +olds: Spots(), +start: Nat, +lim: Nat, +base: Nat, +b: Nat, +z: Nat, +gaps: Nat, +r: Gc.Regs, +p: Nat, +oks: List<&2, Bool>, +ds: Blks(), +xs: List<&2, S.Noted>, +c: U32, +k: Ss.Call, +d: Ss.Call, +ws: Words(), +x: Nat, +ys: Gc.Tree, +zs: Gc.Tree, +m1: Words(), +hp: Nat, +l: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g1: Hp.Eng, +cs: Spots(), +vs: Words(), +ys1: Gc.Tree, +zs1: Gc.Tree, +w: Hz.Way, +two: Nat, +a: Nat, +ri: U32, +on: U32, +fl: U32, +wd: U32, +gd: U32, +ho: U32, +fu: U32, +cl: U32, +en: U32, +r16: U32, +r18: U32, +sa: U32, +li: U32, +ol: U32, +vs0: List<&2, U32>, +bs: Mm.Buffers, +n0: U32, +us: Mm.Buffers, +v0: Mm.Buffers, +bk: S.Blocks(), +nn: Lr.Nums, +tp: Nat, +ms: Lw.Marks(), +fx: Ss.Fix, +q: U32, +h: Hb.Known(y, m, shown, news, olds, start, lim, base, b, z, gaps, r, p, oks, ds, xs, c, k, d, ws, x, ys, zs, m1, hp, l, from, to, top, full, end, next, g1, cs, vs, ys1, zs1), +e: Hb.Ended(y, m, shown, news, olds, start, lim, base, b, z, gaps, r, p, oks, ds, xs, c, k, d, ws, x, ys, zs, m1, hp, l, from, to, top, full, end, next, g1, cs, vs, ys1, zs1), +f: Leaves(y, m, shown, news, olds, start, lim, base, b, z, gaps, r, p, oks, ds, xs, c, k, d, ws, x, ys, zs, m1, hp, l, from, to, top, full, end, next, g1, cs, vs, ys1, zs1, w, two, a, ri, on, fl, wd, gd, ho, fu, cl, en, r16, r18, sa, li, ol, vs0, bs, n0, us, v0, bk, nn, tp, ms, fx)) -> He.Machine(y, m1, shown, Nil{}, Nil{}, b, Nat.sub(z, Rt.Layout.spare(y)), base, z, b, Nat.sub(z, Rt.Layout.spare(y)), from, to, top, full, end, next, Nil{}, cs, b, 0n, Nil{}, q, c, bk, nn, tp, ms, fx, k, d, vs, Af.Noted.take(Cd.Keep(x, Gc.Tree.count(ys), Gc.Tree.count(zs)), xs), two, us):
   (_, (_, (_, (_, ((_, +ez), (_, (_, +sn))))))) = h
   (_, (((+fi, _), _), _)) = e
-  ((+rd, (+dn, +al)), ((+rs, (+hi, (+ax, +pg))), ((+ck, (+lk, +st)), (+ek, ((+eg, (+eo, _)), (+es, +le)))))) = f
+  ((+rd, (+dn, +al)), ((+rs, (+hi, (+ax, +pg))), ((+ck, ((+lk, +lu), +st)), (+ek, ((+eg, (+eo, _)), (+es, +le)))))) = f
   +hd = {E.held(N.Prog{bk, nn, y, tp, two, ms}, fx, m, Nil{}, Nil{}, Nil{}, v0, d, b, ck) : E.Held(N.Prog{bk, nn, y, tp, two, ms}, fx, m, v0, d, b)}
   +nz = {some.ground(N.Prog{bk, nn, y, tp, two, ms}, fx, m, v0, d, b, gd, eg, hd) : {U32.is_ne(gd, 0) == True{} : Bool}}
   +eb = {Equal.trans(U32, Y.Base(gd, Hz.La(w)), gd, S.Bytes(b), base.is(w, gd, nz, ek), eg) : {Y.Base(gd, Hz.La(w)) == S.Bytes(b) : U32}}
@@ -156,7 +167,7 @@ def machine(+y: Rt.Layout, +m: Words(), +shown: Spots(), +news: Spots(), +olds: 
   +mk = {Hy.marks(w, two, a, ri, on, fl, wd, gd, ho, fu, cl, en, r16, r18, sa, li, ol, vs0, bs, n0, us, rd, dn, al, ek) : Hx.Marks.same(bs, us, two)}
   +rg = {Hy.regs(w, two, a, ri, on, fl, wd, gd, ho, fu, cl, en, r16, r18, sa, li, ol, vs0, bs, n0, us, rd, dn, al, nn, start, lim, base, b, z, hp, l, from, to, top, full, end, next, cs, eb, eo, sz, from.is(z, from, to, top, full, end, next, cs, lf), rs, hi, nr) : Hr0.Regs.before(nn, us, b, Nat.sub(z, 64n), base, z, b, Nat.sub(z, 64n), from, to, top, full, end, next, Nil{}, cs)}
   ((%Equal.sym(Nat, Rt.Layout.spare(y), 64n, es) : Hr0.Regs.before(nn, us, b, Nat.sub(z, _), base, z, b, Nat.sub(z, _), from, to, top, full, end, next, Nil{}, cs); rg), (Hy.arrays(w, two, a, ri, on, fl, wd, gd, ho, fu, cl, en, r16, r18, sa, li, ol, vs0, bs, n0, us, rd, dn, nn, m1, end, (ax, pg)),
-    E.check(N.Prog{bk, nn, y, tp, two, ms}, fx, m1, shown, Nil{}, [S.Lane{0n, Hs.First(b, Nat.sub(z, Rt.Layout.spare(y)), base, z, b, Nat.sub(z, Rt.Layout.spare(y)), from, to, top, full, end, next, Nil{}, cs)}], us, d, b, Es.held.same(N.Prog{bk, nn, y, tp, two, ms}, fx, m, m1, v0, us, d, b, links(v0, bs, us, two, lk, mk), places(y, b, m, m1, st), hd))))
+    E.check(N.Prog{bk, nn, y, tp, two, ms}, fx, m1, shown, Nil{}, [S.Lane{0n, Hs.First(b, Nat.sub(z, Rt.Layout.spare(y)), base, z, b, Nat.sub(z, Rt.Layout.spare(y)), from, to, top, full, end, next, Nil{}, cs)}], us, d, b, Es.held.same(N.Prog{bk, nn, y, tp, two, ms}, fx, m, m1, v0, us, d, b, links(v0, bs, us, two, lk, mk), ends.up(v0, bs, us, two, lu, mk), places(y, b, m, m1, st), hd))))
 
 # What Halt reads
 # ---------------
@@ -177,9 +188,9 @@ def again.no(w: Hz.Way) -> {U32.is_eq(Hz.La.next(w), 1) == False{} : Bool}:
 def reads(v: Hr.Vals, +w: Hz.Way, +two: Nat, +a: Nat, +ri: U32, +on: U32, +fl: U32, +wd: U32, +gd: U32, +ho: U32, +fu: U32, +cl: U32, +en: U32, +r16: U32, +r18: U32, +sa: U32, +li: U32, +ol: U32, +us: Mm.Buffers, +b: Nat, +c: U32, +al: V.All(Hz.Words(Hz.La.next(w), Hz.Gd.next(w, gd), 0, 0, G.Mode.none(), cl, en, Y.Base(gd, Hz.La(w)), U32.sub(ol, 512), Y.Base(gd, Hz.La(w)), U32.sub(ol, 512), ol), Hz.Areas(Ln.Halves(two), a), 0, us),
   +q: V.All(Hr.Before(v), Ln.Areas(Ln.Halves(two)), 0, us), +ek: {Hz.Gd.next(w, gd) == gd : U32}, +eg: {gd == S.Bytes(b) : U32}, +ec: {cl == c : U32}, +nz: {U32.is_ne(gd, 0) == True{} : Bool}, +lc: Mn.Class(c)) -> He.Reads(v, G.Mode.none(), Pt.Piece.of(c), b, 0n, Nil{}, c):
   match v q:
-    case Hr.Vals{+la, +g0, +h0, +many, +ud, +f0, +aw, +ep, +md, +ec0, +c0, +r24, +pg, +x16, +x18, +r20, +r22, +r26, +s0, +l0, +o0, +ga, +sl, +st} +q0:
+    case Hr.Vals{+la, +g0, +h0, +many, +ud, +f0, +aw, +ep, +md, +ec0, +c0, +r24, +pg, +x16, +x18, +r20, +r22, +r26, +r23, +r27, +s0, +l0, +o0, +ga, +sl, +st} +q0:
       +ps = {Hz.Words(Hz.La.next(w), Hz.Gd.next(w, gd), 0, 0, G.Mode.none(), cl, en, Y.Base(gd, Hz.La(w)), U32.sub(ol, 512), Y.Base(gd, Hz.La(w)), U32.sub(ol, 512), ol) : V.Cells()}
-      +qs = {Y.Words(la, g0, h0, many, ud, f0, aw, ep, md, ec0, c0, r24, pg, x16, x18, r20, r22, r26, s0, l0, o0, ga, sl, st) : V.Cells()}
+      +qs = {Y.Words(la, g0, h0, many, ud, f0, aw, ep, md, ec0, c0, r24, pg, x16, x18, r20, r22, r26, r23, r27, s0, l0, o0, ga, sl, st) : V.Cells()}
       +e1 = {link.same(us, two, Gr.U(127n), Hz.La.next(w), la, Hy.link.is(ps, two, a, us, 127n, Hz.La.next(w), al, {==}), Hx.link.find(qs, us, two, 127n, la, q0, {==})) : {Hz.La.next(w) == la : U32}}
       +e2 = {link.same(us, two, Gr.U(124n), g0, Hz.Gd.next(w, gd), Hx.link.find(qs, us, two, 124n, g0, q0, {==}), Hy.link.is(ps, two, a, us, 124n, Hz.Gd.next(w, gd), al, {==})) : {g0 == Hz.Gd.next(w, gd) : U32}}
       +e3 = {link.same(us, two, G.At.hole(), h0, 0, Hx.link.find(qs, us, two, 125n, h0, q0, {==}), Hy.link.is(ps, two, a, us, 125n, 0, al, {==})) : {h0 == 0 : U32}}
