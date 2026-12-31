@@ -17,7 +17,7 @@ import ./took_cost.bend as Tc
 def A1() -> Sh.Code:
   S.First(S.First(P.Rest(16n, S.Turns())))
 
-def bd.jumps() -> {Tc.Bd(S.First(A1())) == 4016n : Nat}:
+def bd.jumps() -> {Tc.Bd(S.First(A1())) == 4082n : Nat}:
   {==}
 
 def bd.top() -> {Tc.Bd(P.Rest(1n, A1())) == 116n : Nat}:
@@ -82,23 +82,23 @@ def le.of(+x: Nat, +n: Nat, e: {x == n : Nat}) -> Li.Le(x, n):
   %Equal.sym(Nat, x, n, e) : Li.Le(_, n)
   K.le.refl(n)
 
-def bd.a1() -> Li.Le(Tc.Bd(A1()), 4135n):
-  %jumps.is() : Li.Le(Tc.Bd(_), 4135n)
-  fork(Cond(A1()), S.First(A1()), S.Second(A1()), P.Rest(1n, A1()), 4016n, 116n, le.of(Tc.Bd(S.First(A1())), 4016n, bd.jumps()), {==}, le.of(Tc.Bd(P.Rest(1n, A1())), 116n, bd.top()))
+def bd.a1() -> Li.Le(Tc.Bd(A1()), 4201n):
+  %jumps.is() : Li.Le(Tc.Bd(_), 4201n)
+  fork(Cond(A1()), S.First(A1()), S.Second(A1()), P.Rest(1n, A1()), 4082n, 116n, le.of(Tc.Bd(S.First(A1())), 4082n, bd.jumps()), {==}, le.of(Tc.Bd(P.Rest(1n, A1())), 116n, bd.top()))
 
-def bd.a0() -> Li.Le(Tc.Bd(S.First(P.Rest(16n, S.Turns()))), 4141n):
+def bd.a0() -> Li.Le(Tc.Bd(S.First(P.Rest(16n, S.Turns()))), 4207n):
   +c = S.First(P.Rest(16n, S.Turns()))
-  %again.is() : Li.Le(Tc.Bd(_), 4141n)
-  fork(Cond(c), S.First(c), S.Second(c), P.Rest(1n, c), 4135n, 0n, bd.a1(), {==}, {==})
+  %again.is() : Li.Le(Tc.Bd(_), 4207n)
+  fork(Cond(c), S.First(c), S.Second(c), P.Rest(1n, c), 4201n, 0n, bd.a1(), {==}, {==})
 
-def bd.late() -> Li.Le(Tc.Bd(P.Rest(16n, S.Turns())), 5051n):
+def bd.late() -> Li.Le(Tc.Bd(P.Rest(16n, S.Turns())), 5117n):
   +c = P.Rest(16n, S.Turns())
-  %late.is() : Li.Le(Tc.Bd(_), 5051n)
-  fork(Cond(c), S.First(c), S.Second(c), P.Rest(1n, c), 4141n, 907n, bd.a0(), {==}, le.of(Tc.Bd(P.Rest(17n, S.Turns())), 907n, bd.rest()))
+  %late.is() : Li.Le(Tc.Bd(_), 5117n)
+  fork(Cond(c), S.First(c), S.Second(c), P.Rest(1n, c), 4207n, 907n, bd.a0(), {==}, le.of(Tc.Bd(P.Rest(17n, S.Turns())), 907n, bd.rest()))
 
 def bd.front() -> {Tc.Bd(Front(16n, S.Turns())) == 765n : Nat}:
   {==}
 
 # LEMMA: the count of a turn
-def turn() -> Li.Le(Tc.Bd(S.Turns()), 5816n):
-  join(16n, S.Turns(), 765n, 5051n, le.of(Tc.Bd(Front(16n, S.Turns())), 765n, bd.front()), bd.late())
+def turn() -> Li.Le(Tc.Bd(S.Turns()), 5882n):
+  join(16n, S.Turns(), 765n, 5117n, le.of(Tc.Bd(Front(16n, S.Turns())), 765n, bd.front()), bd.late())

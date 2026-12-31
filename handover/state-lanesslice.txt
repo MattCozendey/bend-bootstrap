@@ -8,7 +8,8 @@ DONE
    lanes_linker_takes.bend 684: the four closed tests from which the code of the linker follows. The code itself, and the table of names, are too long to compute ("the core comes to a limit of its own").
 OPEN
  1 The run of that program by one law is DONE: handover/realrun, `runs`, 16,168 on wip/rolemsg 6ad81b70b. It goes into src with the join of that line.
- 2 Fix.lanes of simspirv for a real program.
+ 2 NOW: Decide.law(Way.away), handover/away: the table of the landings and the law from two named premises (lanes_away_law.bend 5101 on wip/engine 480d95023). The base for the proofs is the hash that the supervisor names.
+ 5 Fix.lanes of simspirv for a real program.
  3 The patch of handover/module goes into link3. Judge again on its newest commit.
  4 For the review sweep, proven code before: together_goal, together_law, together_try, group_starts (659ec276e); lanes_session, lanes_linked, lanes_started, lanes_main_proof.
 
