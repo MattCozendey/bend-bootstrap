@@ -113,13 +113,13 @@ def held(g: N.Prog, +q: Ss.Fix, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(
 def Ends.up(+v: Mm.Buffers, +w: Mm.Buffers) -> Type:
   @+e: Nat -> Cc.Adr(v, 14n, e) -> Cc.Low(e) -> Hp.Ex(Nat, f => Gc.And(Cc.Adr(w, 14n, f), Gc.And(Cc.Low(f), Gc.Le(e, f))))
 
-def ends.of(+w: Mm.Buffers, +to: Nt.Wd, +full: Nat, +end: Nat, +e: Nat, +l: Gc.Le(end, e), more: Gc.And(Cc.Low(Gc.Wd.place(to)), Cc.Low(full)), h: Hp.Ex(Nat, f => Gc.And(Cc.Adr(w, 14n, f), Gc.And(Cc.Low(f), Gc.Le(e, f))))) -> N.Check.ends(w, to, full, end):
+def ends.of(+w: Mm.Buffers, +end: Nat, +e: Nat, +l: Gc.Le(end, e), h: Hp.Ex(Nat, f => Gc.And(Cc.Adr(w, 14n, f), Gc.And(Cc.Low(f), Gc.Le(e, f))))) -> N.Check.ends(w, end):
   (+f, (a, (i, k))) = h
-  ((f, (a, (i, K.le.trans(end, e, f, l, k)))), more)
+  (f, (a, (i, K.le.trans(end, e, f, l, k))))
 
-def ends.go(+v: Mm.Buffers, +w: Mm.Buffers, +to: Nt.Wd, +full: Nat, +end: Nat, up: Ends.up(v, w), h: N.Check.ends(v, to, full, end)) -> N.Check.ends(w, to, full, end):
-  ((+e, (a, (i, +l))), more) = h
-  ends.of(w, to, full, end, e, l, more, up(e)(a)(i))
+def ends.go(+v: Mm.Buffers, +w: Mm.Buffers, +end: Nat, up: Ends.up(v, w), h: N.Check.ends(v, end)) -> N.Check.ends(w, end):
+  (+e, (a, (i, +l))) = h
+  ends.of(w, end, e, l, up(e)(a)(i))
 
 def link.move(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat, +i: U32, +x: U32, e: {S.Link(w, two, i) == S.Link(v, two, i) : Maybe<&2, U32>}, h: S.Link.is(v, two, i, x)) -> S.Link.is(w, two, i, x):
   Equal.trans(Maybe<&2, U32>, S.Link(w, two, i), S.Link(v, two, i), Some{x}, e, h)
@@ -281,7 +281,7 @@ def stays.of(+q: Ss.Fix, +n: Lr.Nums, +y: Rt.Layout, +two: Nat, +m: H.Mem(), +k:
       (((link.move(v, w, two, G.At.ground(), S.Bytes(b), l0, t0), ne), (link.move(v, w, two, G.At.back(), S.Bytes(a), l1, t1), (link.move(v, w, two, U32.inc(G.At.back()), fw, l2, t2), (pl,
           (Equal.trans(List<&2, Nt.Wd>, ws, Hp.Mem.words(ln, m, a), Hp.Mem.words(ln, k, a), wm, Equal.sym(List<&2, Nt.Wd>, Hp.Mem.words(ln, k, a), Hp.Mem.words(ln, m, a), kw)), (ti, (al, (go, (r1, (r2, (r3, (r4,
             (link.move(v, w, two, U32.add(G.At.back(), 2), S.Bytes(Gc.Wd.place(from)), l3, t3), (link.move(v, w, two, U32.add(G.At.back(), 3), S.Bytes(Gc.Wd.place(to)), l4, t4), (link.move(v, w, two, U32.add(G.At.back(), 4), S.Bytes(top), l5, t5), (link.move(v, w, two, U32.add(G.At.back(), 5), S.Bytes(full), l6, t6),
-              Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(n0, k, lo), Hp.Mem.words(n0, m, lo), Hp.Mem.words(n0, hm, lo), ko, was), ends.go(v, w, to, full, end, up, en))))))))))))))))),
+              Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(n0, k, lo), Hp.Mem.words(n0, m, lo), Hp.Mem.words(n0, hm, lo), ko, was), ends.go(v, w, end, up, en))))))))))))))))),
         ((s1, (s2, s3)), (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(2n, k, Rt.Bottom.frame()), Hp.Mem.words(2n, m, Rt.Bottom.frame()), Hp.Mem.words(2n, hm, Rt.Bottom.frame()), kb, bot), none)))
 
 def stays(g: N.Prog, +q: Ss.Fix, +m: H.Mem(), +k: H.Mem(), +v: Mm.Buffers, +w: Mm.Buffers, +c: Ss.Call, +b: Nat, +ls: H.Spots(), +l: Links.same(Marks(), v, w, N.Prog.two(g)), up: Ends.up(v, w), +clear: Hp.Spots.apart(ls, Rt.Layout.old(N.Prog.layout(g)), Below(N.Prog.layout(g), b)),
