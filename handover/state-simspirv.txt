@@ -203,3 +203,16 @@ A FAULT OF THE LANE COMPILER, found while the link got its flags. Build/group.be
   Without the flags 10112 is in the words one time; with them it was 10113. Not shown: a source of Bend that gives such blocks.
   Repaired in 70726483: Words.flags goes on by two words, after the first word of the body (Body.flags). A constant has two words and an instruction four, so only constants are looked at. On the same blocks 10112 stays
   and the flags of the headers are the same. lanes_marks 358 of 358.
+
+NAMES IN A PROGRAM FOR LANES, on wip/lanesbase 3fad10b31. Our solver, small books, 0 refused, 0 unknown. The whole book is not judged.
+  Ss.Fix.fine is false of a home with new blocks (handover/both_names.bend). So lanes have a Fix.fine of their own (all in src/Targets/Spirv/Build/proofs):
+  lane_named         1080   Named: each block is of its home, no name twice. fine.weak: the old one gives it. found: the function of a block is found. No proof uses the PLACE of a block.
+  lane_named_both     297   a home with its new blocks has such names
+  lane_named_sel      926   the selection of a home with its new blocks gives what the builder links; a new block is never Array.new
+  lane_named_ok       740   are_ok of all blocks, with the premise Fits: the new blocks fit
+  lane_named_bridge  2015   With(q): q with its new blocks. fine: Fix.fine(With(q)). module: N.Loaded(q) gives Module(With(q)). Premises: Ss.Fix.fine(q) and Asked(q)
+  lane_named_real           the premises on one home
+  Asked(q) IS NOT IN THE STATE YET: (1) Fits: no test of the compiler asks it (handover/new_room.bend; asked of stop). (2) Fews: less than 2^20 blocks in a home; Blocks.are_low allows 2^20 exactly.
+  Module is empty for a real lane until is_valid allows the registers 12 to 23 (workroom).
+  OPEN: lanesflow's files take Ss.Fix.fine by name.
+WAY.ENTERS, as far as it is: Machine/proofs/enter_ends.bend (956), Build/proofs/lanes_takes_on.bend (1521, lemma takes). Open: the start of the decision, the premises from the state, Saved.
