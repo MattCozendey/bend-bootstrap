@@ -40,6 +40,7 @@ import ./ruled_host_step.bend as Hsq
 import ../../../../Shared/proofs/nums.bend as Nms
 import ../../Machine/proofs/host/rule.bend as Qr
 import ../../Machine/proofs/host/quiet.bend as Qu
+import ../../Machine/proofs/host/sure.bend as Sl0
 import ./ruled_ops.bend as Qo
 import ./grow.bend as Own
 
@@ -345,7 +346,7 @@ def serve.grow.con.split(+ru: Qr.Rule, +c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffe
   +b: U32, +n: U32, +sz1: U32, +q2: U32, +io: Sp.Streams, +most: U32,
   +hm: {Md.Has.host(most) == True{} : Bool},
   +hb: {U32.is_lt(b, 3) == True{} : Bool}, +hb0: {U32.is_eq(0, b) == False{} : Bool}, +hb3: {U32.is_eq(3, b) == False{} : Bool},
-  +eq2: {q2 == Sv.Spirv.grown(Sv.Spirv.answer(Sp.grants(io)), U32.div(sz1, 16384), n, most) : U32},
+  +eq2: {q2 == Sv.Spirv.grown(Sv.Spirv.answer(Sp.grants(io)), U32.div(sz1, 16384), n, Md.Cap(most)) : U32},
   nz: Ov.Yes(U32.is_ne(fp, 0)),
   hk: L.Le(k, 3n), ec: {Sure.Steps(ru, k, c, most) == Md.Serve(4, m5, b, n, Sp.Rest(ts, io), most) : Md.Cfg},
   l: Lo.Lows(ws, m, m5), +g5: Lo.Big(m5), one5: Ov.Reads(m5, 0, 1, 0), r5_5: Ov.Reads(m5, 0, 5, 0), r4_5: Ov.Reads(m5, 3, 4, two),
@@ -374,16 +375,16 @@ def serve.grow.con.split(+ru: Qr.Rule, +c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffe
   +r5_6 = Ov.stays(m_res, 4, q2, m6, 5, 0, w4, {==}, r5_res)
   +r4_6 = Equal.trans(Maybe<&2, U32>, Me.Read(m6, 3, 4), Me.Read(m_res, 3, 4), Some{two}, W.other(m_res, 0, 4, q2, m6, 3, 4, w4, {==}), r4_res)
   +hkept6 = Hs.kept.stay4(m_res, q2, m6, U32.add(pc, 4), fp, alt, sp, acc, w4, hkept_res)
-  +egrow : {Sv.Spirv.grow(m5, b, n, Sv.Spirv.answer(Sp.grants(io)), most) == Some{m6} : Maybe<&2, Mm.Buffers>} =
-    (%Equal.sym(U32, q2, Sv.Spirv.grown(Sv.Spirv.answer(Sp.grants(io)), U32.div(sz1, 16384), n, most), eq2) :
-      {Sv.Spirv.grow(m5, b, n, Sv.Spirv.answer(Sp.grants(io)), most) == Some{Sv.Spirv.with_control(Hs.Resize(m5, b, U32.mul(_, 16384), tws, tcs), 4, _)} : Maybe<&2, Mm.Buffers>};
-     Hs.grow.step.ok(m5, b, n, Sv.Spirv.answer(Sp.grants(io)), most, sz1, tws, tcs, hb, hat))
+  +egrow : {Sv.Spirv.grow(m5, b, n, Sv.Spirv.answer(Sp.grants(io)), Md.Cap(most)) == Some{m6} : Maybe<&2, Mm.Buffers>} =
+    (%Equal.sym(U32, q2, Sv.Spirv.grown(Sv.Spirv.answer(Sp.grants(io)), U32.div(sz1, 16384), n, Md.Cap(most)), eq2) :
+      {Sv.Spirv.grow(m5, b, n, Sv.Spirv.answer(Sp.grants(io)), Md.Cap(most)) == Some{Sv.Spirv.with_control(Hs.Resize(m5, b, U32.mul(_, 16384), tws, tcs), 4, _)} : Maybe<&2, Mm.Buffers>};
+     Hs.grow.step.ok(m5, b, n, Sv.Spirv.answer(Sp.grants(io)), Md.Cap(most), sz1, tws, tcs, hb, hat))
   +ec2 : {Sure.Steps(ru, k, c, most) == Md.Next(m6, Md.Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, Sp.grants(io)), Sp.inputs(io), Sp.replies(io)}) : Md.Cfg} =
     Equal.trans(Md.Cfg, Sure.Steps(ru, k, c, most), Md.Pages(m5, b, n, Sp.Rest(ts, io), most),
       Md.Next(m6, Md.Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, Sp.grants(io)), Sp.inputs(io), Sp.replies(io)}), ec,
       Equal.cong(Maybe<&2, Mm.Buffers>, Md.Cfg, mb => Md.Next.if(mb, Md.Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, Sp.grants(io)), Sp.inputs(io), Sp.replies(io)}),
         Md.Granted(m5, b, n, Sv.Spirv.answer(Sp.grants(io)), most), Some{m6},
-        Equal.trans(Maybe<&2, Mm.Buffers>, Md.Granted(m5, b, n, Sv.Spirv.answer(Sp.grants(io)), most), Sv.Spirv.grow(m5, b, n, Sv.Spirv.answer(Sp.grants(io)), most), Some{m6}, Md.granted.host(m5, b, n, Sv.Spirv.answer(Sp.grants(io)), most, hm), egrow)))
+        Equal.trans(Maybe<&2, Mm.Buffers>, Md.Granted(m5, b, n, Sv.Spirv.answer(Sp.grants(io)), most), Sv.Spirv.grow(m5, b, n, Sv.Spirv.answer(Sp.grants(io)), Md.Cap(most)), Some{m6}, Md.granted.cap(m5, b, n, Sv.Spirv.answer(Sp.grants(io)), most, hm), egrow)))
   serve.grow.con.fin(ru, c, m, m5, m6, ws, k, pc, fp, alt, sp, two, acc, b, sz1, q2, tws, tcs, io, most, hk, l, hat, w4,
     Hs.next.at4(Sure.Steps(ru, k, c, most), m6, ts, Sv.Spirv.rest(Maybe<&2, Nat>, Sp.grants(io)), Sp.inputs(io), Sp.replies(io), U32.add(pc, 4), fp, alt, sp, two, acc, q2, ec2, g6, nz, one6, r4c6, r5_6, r4_6, hkept6))
 
@@ -392,7 +393,7 @@ def serve.grow.con(+ru: Qr.Rule, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32,
   +hm: {Md.Has.host(most) == True{} : Bool},
   +hb: {U32.is_lt(b, 3) == True{} : Bool}, +hb0: {U32.is_eq(0, b) == False{} : Bool}, +hb3: {U32.is_eq(3, b) == False{} : Bool},
   +hsz: {W.Size(m, b) == Some{sz1} : Maybe<&2, U32>},
-  +eq2: {q2 == Sv.Spirv.grown(Sv.Spirv.answer(Sp.grants(io)), U32.div(sz1, 16384), n, most) : U32},
+  +eq2: {q2 == Sv.Spirv.grown(Sv.Spirv.answer(Sp.grants(io)), U32.div(sz1, 16384), n, Md.Cap(most)) : U32},
   nz: Ov.Yes(U32.is_ne(fp, 0)),
   hs: Hsq.HostServed(ru, c, m, pc, fp, alt, sp, two, acc, 4, b, n, io, most)) ->
   GrowConcrete(ru, c, m, pc, fp, alt, sp, two, acc, b, sz1, q2, io, most):
@@ -555,7 +556,7 @@ def step.host.grow.gen(+ru: Qr.Rule, +fl: Bool, +n: Re.Nums, +top: Nat, +two: U3
   +hm: {Md.Has.host(most) == True{} : Bool},
   +hle_pq: Li.Le(Own.Gb.pg(fl, ws, pg), q), +hlt_q: {Nat.is_lt(q, Nms.n65536()) == True{} : Bool},
   +hle_qq2: Li.Le(q, q2), +hlt_q2: {Nat.is_lt(q2, Nms.n65536()) == True{} : Bool},
-  +eq2: {U32.from_nat(q2) == Sv.Spirv.grown(Sv.Spirv.answer(gs_h), U32.from_nat(q), U32.from_nat(need), most) : U32},
+  +eq2: {U32.from_nat(q2) == Sv.Spirv.grown(Sv.Spirv.answer(gs_h), U32.from_nat(q), U32.from_nat(need), Md.Cap(most)) : U32},
   +hsz: {W.Size(m, Own.Gb.buf(fl)) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>},
   hp0: W.Holds(m, 0, St.At(Own.Gb.pn(fl)), U32.from_nat(Own.Gb.pg(fl, ws, pg)), 0),
   +hw: {Re.Nums.has_host(n) == True{} : Bool}, +hgs: St.Regs(gs), +hvs: Li.Le(Nv.Wds.length(vs), top),
@@ -584,8 +585,8 @@ def step.host.grow.gen(+ru: Qr.Rule, +fl: Bool, +n: Re.Nums, +top: Nat, +two: U3
   +fq = Wr.lt.fits.of(Nms.n16(), q, K.lt.le(q, Q.times2(Nms.n16(), 1n), hlt_q))
   +fq2 = Wr.lt.fits.of(Nms.n16(), q2, K.lt.le(q2, Q.times2(Nms.n16(), 1n), hlt_q2))
   +ediv = Own.div.mul.page(q, fq)
-  +eq2_sz : {U32.from_nat(q2) == Sv.Spirv.grown(Sv.Spirv.answer(gs_h), U32.div(U32.mul(U32.from_nat(q), 16384), 16384), U32.from_nat(need), most) : U32} =
-    (%Equal.sym(U32, U32.div(U32.mul(U32.from_nat(q), 16384), 16384), U32.from_nat(q), ediv) : {U32.from_nat(q2) == Sv.Spirv.grown(Sv.Spirv.answer(gs_h), _, U32.from_nat(need), most) : U32}; eq2)
+  +eq2_sz : {U32.from_nat(q2) == Sv.Spirv.grown(Sv.Spirv.answer(gs_h), U32.div(U32.mul(U32.from_nat(q), 16384), 16384), U32.from_nat(need), Md.Cap(most)) : U32} =
+    (%Equal.sym(U32, U32.div(U32.mul(U32.from_nat(q), 16384), 16384), U32.from_nat(q), ediv) : {U32.from_nat(q2) == Sv.Spirv.grown(Sv.Spirv.answer(gs_h), _, U32.from_nat(need), Md.Cap(most)) : U32}; eq2)
   step.host.grow.gen.of(ru, fl, n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, q, q2, t, lv, y1, y2, c, m, pc, acc, Sp.Streams{gs_h, xs, qs}, most,
     hle_pq, hle_qq2, hlt_q2, Own.mul16384.le(q, q2, hle_qq2, fq2), hw, hgs, hvs, ht_hi, hsp, hp0, mid, hlt, fins_q,
     serve.grow.con(ru, c, m, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, Own.Gb.buf(fl), U32.from_nat(need), U32.mul(U32.from_nat(q), 16384), U32.from_nat(q2), Sp.Streams{gs_h, xs, qs}, most, hm,
@@ -1116,7 +1117,7 @@ def exec.host.gen(+ru: Qr.Rule, +fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +w
 def host.own(+ru: Qr.Rule, +fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +sum: Nat, +q: Nat, +q2: Nat, +t: Nat, +acc: U32, +io: Sp.Streams, +most: U32, +hm: {Md.Has.host(most) == True{} : Bool},
   +hle_pq: Li.Le(Own.Gb.pg(fl, ws, pg), q), +hlt_q: {Nat.is_lt(q, Nms.n65536()) == True{} : Bool}, +hle_qq2: Li.Le(q, q2), +hlt_q2: {Nat.is_lt(q2, Nms.n65536()) == True{} : Bool},
-  +eq2: {U32.from_nat(q2) == Sv.Spirv.grown(Sv.Spirv.answer(Sp.grants(io)), U32.from_nat(q), U32.from_nat(Nat.sub(sum, q)), most) : U32},
+  +eq2: {U32.from_nat(q2) == Sv.Spirv.grown(Sv.Spirv.answer(Sp.grants(io)), U32.from_nat(q), U32.from_nat(Nat.sub(sum, q)), Md.Cap(most)) : U32},
   +hw: {Re.Nums.has_host(n) == True{} : Bool}, +hgs: St.Regs(gs), +hvs: Li.Le(Nv.Wds.length(vs), top), +ht_hi: Li.Le(1n+t, top), +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16())) ->
   HostStep(ru, fl, n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, sum, q, q2, U32.mul(U32.from_nat(q), 16384), U32.mul(U32.from_nat(q2), 16384), t, acc, io, most):
   +c => +m => +pc => +hsz => hlt => _ => +hi5 => hat => fh => fq =>
@@ -1199,7 +1200,7 @@ def host.lane.at(+ru: Qr.Rule, +fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws
     Own.ready.lane(Re.Nums.has_host(n), hw, m, Own.Gb.buf(fl), Own.Gb.pn(fl), Own.Gb.pg(fl, ws, pg), Own.gb.inv.counts(fl, n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m, hi5)), hgs, hvs, ht_hi, hsp, mid, hlt, fins_q,
     lane.served(ru, c, m, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, Own.Gb.buf(fl), U32.from_nat(Nat.sub(sum, 0n)), io, most, hm, nz,
       Hsq.host.serve(ru, c, m, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, 4, Own.Gb.buf(fl), 0, U32.from_nat(Nat.sub(sum, 0n)), 0, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most,
-        K.p2.fst(Aw.Calm(m, two), K.P2(Ov.Reads(m, 0, 5, 0), Own.Gb.Mid(fl, n, top, ws, gs, pg, vs, cs, bank, m)), sp_i5), K.p2.fst(Ov.Reads(m, 0, 5, 0), Own.Gb.Mid(fl, n, top, ws, gs, pg, vs, cs, bank, m), sp_r5m), nz, hat, fins_h)))
+        K.p2.fst(Aw.Calm(m, two), K.P2(Ov.Reads(m, 0, 5, 0), Own.Gb.Mid(fl, n, top, ws, gs, pg, vs, cs, bank, m)), sp_i5), K.p2.fst(Ov.Reads(m, 0, 5, 0), Own.Gb.Mid(fl, n, top, ws, gs, pg, vs, cs, bank, m), sp_r5m), nz, hat, Md.none.quiet(Sl0.Question.of(4, Own.Gb.buf(fl)), most, hm), fins_h)))
 
 def host.lane(+ru: Qr.Rule, +fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +sum: Nat, +z: U32, +t: Nat, +acc: U32, +io: Sp.Streams, +most: U32, +hm: {Md.Has.host(most) == False{} : Bool}, +hw: {Re.Nums.has_host(n) == False{} : Bool},
@@ -1454,7 +1455,7 @@ def grow.gen.host_ok(+ru: Qr.Rule, +fl: Bool, +n: Re.Nums, +top: Nat, +two: U32,
   +hsum_lt: {Nat.is_lt(Nat.add(Own.Gb.pg(fl, ws, pg), xv), Nms.n65536()) == True{} : Bool},
   +hle_qq2: Li.Le(q, q2), +hlt_q2: {Nat.is_lt(q2, Nms.n65536()) == True{} : Bool},
   +hle_sum_q2: Li.Le(Nat.add(Own.Gb.pg(fl, ws, pg), xv), q2),
-  +eq2: {U32.from_nat(q2) == Sv.Spirv.grown(Sv.Spirv.answer(gs_h), U32.from_nat(q), U32.from_nat(Nat.sub(Nat.add(Own.Gb.pg(fl, ws, pg), xv), q)), most) : U32},
+  +eq2: {U32.from_nat(q2) == Sv.Spirv.grown(Sv.Spirv.answer(gs_h), U32.from_nat(q), U32.from_nat(Nat.sub(Nat.add(Own.Gb.pg(fl, ws, pg), xv), q)), Md.Cap(most)) : U32},
   +hw: {Re.Nums.has_host(n) == True{} : Bool}, +hgs: St.Regs(gs),
   +hdt: Li.Le(1n+Nv.Wds.length(vs), t), +ht_hi: Li.Le(2n+t, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
@@ -1719,12 +1720,12 @@ def grow.gen.dispatch(+ru: Qr.Rule, +fl: Bool, +n: Re.Nums, +top: Nat, +two: U32
   +hex: Own.Gb.Extra(fl, pg),
   +hfx: {N.fits(Nms.n32(), xv) == True{} : Bool},
   +hle_pq: Li.Le(Own.Gb.pg(fl, ws, pg), q), +hlt_q: {Nat.is_lt(q, Nms.n65536()) == True{} : Bool},
-  decision: Own.Growth<xv, Own.Gb.pg(fl, ws, pg), q, Sp.grants(io), most>,
+  decision: Own.Growth<xv, Own.Gb.pg(fl, ws, pg), q, Sp.grants(io), Md.Cap(most)>,
   +hw: {Re.Nums.has_host(n) == True{} : Bool}, +hgs: St.Regs(gs),
   +hdt: Li.Le(1n+Nv.Wds.length(vs), t), +ht_hi: Li.Le(2n+t, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
-  +hmost: {Nat.is_lt(U32.to_nat(most), Nms.n65536()) == True{} : Bool},
-  +hqm: Li.Le(q, U32.to_nat(most)),
+  +hmost: {Nat.is_lt(U32.to_nat(Md.Cap(most)), Nms.n65536()) == True{} : Bool},
+  +hqm: Li.Le(q, U32.to_nat(Md.Cap(most))),
   +hQ: Own.HoldsQ(U32.mul(U32.from_nat(q), 16384), Own.Gb.buf(fl), Own.Gb.qn(fl), q, m),
   +hi5: Sp.Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m),
   hb: Bl.Block(Own.Out.xs(Cd.Grow.put(Own.Gb.buf(fl), x, Nv.Wds.length(vs), t, Cd.Out{rc, rtop, rxs})), n, m, pc, kc),
@@ -1737,13 +1738,13 @@ def grow.gen.dispatch(+ru: Qr.Rule, +fl: Bool, +n: Re.Nums, +top: Nat, +two: U32
       +pv = Own.Gb.pg(fl, ws, pg)
       +hszb = K.p2.fst({W.Size(m, Own.Gb.buf(fl)) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>}, W.Holds(m, 0, St.At(Own.Gb.qn(fl)), U32.from_nat(q), 0), hQ)
       +hvs = Li.le([Nv.Wds.length(vs), t, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{1n}}, Li.E.v{2n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}, (hdt, (ht_hi, Unit{})), {==})
-      +hgt : Li.Le(1n+U32.to_nat(most), Nat.add(xv, pv)) =
-        Li.le([U32.to_nat(most), xv, pv, Nms.n65536()],
+      +hgt : Li.Le(1n+U32.to_nat(Md.Cap(most)), Nat.add(xv, pv)) =
+        Li.le([U32.to_nat(Md.Cap(most)), xv, pv, Nms.n65536()],
           [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{3n}}, Li.Two{Li.E.v{3n}, Li.E.v{1n}}],
           Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}},
-          (K.lt.le(U32.to_nat(most), Nms.n65536(), hmost), (K.lt.not(xv, Nms.n65536(), hx_ge), Unit{})), {==})
+          (K.lt.le(U32.to_nat(Md.Cap(most)), Nms.n65536(), hmost), (K.lt.not(xv, Nms.n65536(), hx_ge), Unit{})), {==})
       (False{}, (False{}, (Unit{}, (Own.grants.kept.same(Sp.grants(io)),
-        (Own.open.grew.own(Sp.grants(io), pv, xv, most, Own.most.host(most, hmost), False{}, Own.open.grew.no_le(Sp.grants(io), pv, xv, most, hgt)),
+        (Own.open.grew.own(Sp.grants(io), pv, xv, most, Own.most.host(most, hmost), False{}, Own.open.grew.no_le(Sp.grants(io), pv, xv, Md.Cap(most), hgt)),
         step.weaken(ru, 4n, Nms.n23(), n, top, two, Nt.State{ws, gs, pg, cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.none{}), cs, bank, c, m, U32.add(pc, 48), acc, io, most,
           m2 => K.P2(Own.SizeBound(m2, Own.Gb.buf(fl), most), {W.Size(m2, Own.Gb.obuf(fl)) == W.Size(m, Own.Gb.obuf(fl)) : Maybe<&2, U32>}), {==},
           step.mapP(ru, 4n, n, top, two, Nt.State{ws, gs, pg, cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.none{}), cs, bank, c, m, U32.add(pc, 48), acc, io, most,
@@ -1759,11 +1760,11 @@ def grow.gen.dispatch(+ru: Qr.Rule, +fl: Bool, +n: Re.Nums, +top: Nat, +two: U32
       +ht_hi0 = Li.le([t, top], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}, (ht_hi, Unit{}), {==})
       +hpv_lt : {Nat.is_lt(pv, Nms.n65536()) == True{} : Bool} =
         K.le.lt(pv, Nms.n65536(), K.le.trans(1n+pv, 1n+q, Nms.n65536(), hle_pq, K.lt.le(q, Nms.n65536(), hlt_q)))
-      +hgt : Li.Le(1n+U32.to_nat(most), Nat.add(xv, pv)) =
-        (%K.add.comm(pv, xv) : Li.Le(1n+U32.to_nat(most), _);
-         K.le.trans(1n+U32.to_nat(most), Nms.n65536(), Nat.add(pv, xv), K.lt.le(U32.to_nat(most), Nms.n65536(), hmost), K.lt.not(Nat.add(pv, xv), Nms.n65536(), hsum_ge)))
+      +hgt : Li.Le(1n+U32.to_nat(Md.Cap(most)), Nat.add(xv, pv)) =
+        (%K.add.comm(pv, xv) : Li.Le(1n+U32.to_nat(Md.Cap(most)), _);
+         K.le.trans(1n+U32.to_nat(Md.Cap(most)), Nms.n65536(), Nat.add(pv, xv), K.lt.le(U32.to_nat(Md.Cap(most)), Nms.n65536(), hmost), K.lt.not(Nat.add(pv, xv), Nms.n65536(), hsum_ge)))
       (False{}, (False{}, (Unit{}, (Own.grants.kept.same(Sp.grants(io)),
-        (Own.open.grew.own(Sp.grants(io), pv, xv, most, Own.most.host(most, hmost), False{}, Own.open.grew.no_le(Sp.grants(io), pv, xv, most, hgt)),
+        (Own.open.grew.own(Sp.grants(io), pv, xv, most, Own.most.host(most, hmost), False{}, Own.open.grew.no_le(Sp.grants(io), pv, xv, Md.Cap(most), hgt)),
         step.weaken(ru, 8n, Nms.n23(), n, top, two, Nt.State{ws, gs, pg, cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.none{}), cs, bank, c, m, U32.add(pc, 48), acc, io, most,
           m2 => K.P2(Own.SizeBound(m2, Own.Gb.buf(fl), most), {W.Size(m2, Own.Gb.obuf(fl)) == W.Size(m, Own.Gb.obuf(fl)) : Maybe<&2, U32>}), {==},
           step.mapP(ru, 8n, n, top, two, Nt.State{ws, gs, pg, cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.none{}), cs, bank, c, m, U32.add(pc, 48), acc, io, most,
@@ -1780,10 +1781,10 @@ def grow.gen.dispatch(+ru: Qr.Rule, +fl: Bool, +n: Re.Nums, +top: Nat, +two: U32
       +hszb = K.p2.fst({W.Size(m, Own.Gb.buf(fl)) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>}, W.Holds(m, 0, St.At(Own.Gb.qn(fl)), U32.from_nat(q), 0), hQ)
       +ht_hi0 = Li.le([t, top], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}, (ht_hi, Unit{}), {==})
       +hle_sum_q = K.lt.not(q, Nat.add(pv, xv), hge_cached)
-      +hle_most : Li.Le(Nat.add(xv, pv), U32.to_nat(most)) =
-        (%K.add.comm(pv, xv) : Li.Le(_, U32.to_nat(most)); K.le.trans(Nat.add(pv, xv), q, U32.to_nat(most), hle_sum_q, hqm))
+      +hle_most : Li.Le(Nat.add(xv, pv), U32.to_nat(Md.Cap(most))) =
+        (%K.add.comm(pv, xv) : Li.Le(_, U32.to_nat(Md.Cap(most))); K.le.trans(Nat.add(pv, xv), q, U32.to_nat(Md.Cap(most)), hle_sum_q, hqm))
       (True{}, (False{}, ((%Md.max.host(most, Own.most.host(most, hmost)) : Li.Le(Nat.add(xv, pv), _); hle_most), (Own.grants.kept.same(Sp.grants(io)),
-        (Own.open.grew.own(Sp.grants(io), pv, xv, most, Own.most.host(most, hmost), True{}, Own.open.grew.yes(Sp.grants(io), pv, xv, most)),
+        (Own.open.grew.own(Sp.grants(io), pv, xv, most, Own.most.host(most, hmost), True{}, Own.open.grew.yes(Sp.grants(io), pv, xv, Md.Cap(most))),
         step.weaken(ru, 14n, Nms.n23(), n, top, two, Own.Gb.st(fl, ws, gs, pg, cap, ok, Nat.add(xv, pv)), Nt.Wds.snoc(vs, Nt.Wd.num{pv}), cs, bank, c, m, U32.add(pc, 48), acc, io, most,
           m2 => K.P2(Own.SizeBound(m2, Own.Gb.buf(fl), most), {W.Size(m2, Own.Gb.obuf(fl)) == W.Size(m, Own.Gb.obuf(fl)) : Maybe<&2, U32>}), {==},
           step.mapP(ru, 14n, n, top, two, Own.Gb.st(fl, ws, gs, pg, cap, ok, Nat.add(xv, pv)), Nt.Wds.snoc(vs, Nt.Wd.num{pv}), cs, bank, c, m, U32.add(pc, 48), acc, io, most,
@@ -1796,7 +1797,7 @@ def grow.gen.dispatch(+ru: Qr.Rule, +fl: Bool, +n: Re.Nums, +top: Nat, +two: U32
     case Own.Growth.asked{+hlt_qsum, +hsum_lt, +q2, +hle_qq2, +hq2_m, +hlt_q2, +eq2, True{}, +hlt_fail}:
       +pv = Own.Gb.pg(fl, ws, pg)
       (False{}, (True{}, (Unit{}, (Own.grants.kept.rest(Sp.grants(io)),
-        (Own.open.grew.own(Sp.grants(io), pv, xv, most, Own.most.host(most, hmost), False{}, Own.open.grew.host_fail(Sp.grants(io), pv, xv, q, q2, most, hmost, hqm, hlt_qsum, hsum_lt, hlt_q2, hlt_fail, eq2)),
+        (Own.open.grew.own(Sp.grants(io), pv, xv, most, Own.most.host(most, hmost), False{}, Own.open.grew.host_fail(Sp.grants(io), pv, xv, q, q2, Md.Cap(most), hmost, hqm, hlt_qsum, hsum_lt, hlt_q2, hlt_fail, eq2)),
         step.weaken(ru, Nms.n19(), Nms.n23(), n, top, two, Nt.State{ws, gs, pg, cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.none{}), cs, bank, c, m, U32.add(pc, 48), acc, Sp.Streams{Sv.Spirv.rest(Maybe<&2, Nat>, Sp.grants(io)), Sp.inputs(io), Sp.replies(io)}, most,
           m2 => K.P2(Own.SizeBound(m2, Own.Gb.buf(fl), most), {W.Size(m2, Own.Gb.obuf(fl)) == W.Size(m, Own.Gb.obuf(fl)) : Maybe<&2, U32>}), {==},
           step.mapP(ru, Nms.n19(), n, top, two, Nt.State{ws, gs, pg, cap, ok}, Nt.Wds.snoc(vs, Nt.Wd.none{}), cs, bank, c, m, U32.add(pc, 48), acc, Sp.Streams{Sv.Spirv.rest(Maybe<&2, Nat>, Sp.grants(io)), Sp.inputs(io), Sp.replies(io)}, most,
@@ -1813,10 +1814,10 @@ def grow.gen.dispatch(+ru: Qr.Rule, +fl: Bool, +n: Re.Nums, +top: Nat, +two: U32
     case Own.Growth.asked{+hlt_qsum, +hsum_lt, +q2, +hle_qq2, +hq2_m, +hlt_q2, +eq2, False{}, +hge_ok}:
       +pv = Own.Gb.pg(fl, ws, pg)
       +hle_sum_q2 = K.lt.not(q2, Nat.add(pv, xv), hge_ok)
-      +hle_most : Li.Le(Nat.add(xv, pv), U32.to_nat(most)) =
-        (%K.add.comm(pv, xv) : Li.Le(_, U32.to_nat(most)); K.le.trans(Nat.add(pv, xv), q2, U32.to_nat(most), hle_sum_q2, hq2_m))
+      +hle_most : Li.Le(Nat.add(xv, pv), U32.to_nat(Md.Cap(most))) =
+        (%K.add.comm(pv, xv) : Li.Le(_, U32.to_nat(Md.Cap(most))); K.le.trans(Nat.add(pv, xv), q2, U32.to_nat(Md.Cap(most)), hle_sum_q2, hq2_m))
       (True{}, (True{}, ((%Md.max.host(most, Own.most.host(most, hmost)) : Li.Le(Nat.add(xv, pv), _); hle_most), (Own.grants.kept.rest(Sp.grants(io)),
-        (Own.open.grew.own(Sp.grants(io), pv, xv, most, Own.most.host(most, hmost), True{}, Own.open.grew.yes(Sp.grants(io), pv, xv, most)),
+        (Own.open.grew.own(Sp.grants(io), pv, xv, most, Own.most.host(most, hmost), True{}, Own.open.grew.yes(Sp.grants(io), pv, xv, Md.Cap(most))),
         step.mapP(ru, Nms.n23(), n, top, two, Own.Gb.st(fl, ws, gs, pg, cap, ok, Nat.add(xv, pv)), Nt.Wds.snoc(vs, Nt.Wd.num{pv}), cs, bank, c, m, U32.add(pc, 48), acc, Sp.Streams{Sv.Spirv.rest(Maybe<&2, Nat>, Sp.grants(io)), Sp.inputs(io), Sp.replies(io)}, most,
           m2 => K.P2({W.Size(m2, Own.Gb.buf(fl)) == Some{U32.mul(U32.from_nat(q2), 16384)} : Maybe<&2, U32>}, {W.Size(m2, Own.Gb.obuf(fl)) == W.Size(m, Own.Gb.obuf(fl)) : Maybe<&2, U32>}),
           m2 => K.P2(Own.SizeBound(m2, Own.Gb.buf(fl), most), {W.Size(m2, Own.Gb.obuf(fl)) == W.Size(m, Own.Gb.obuf(fl)) : Maybe<&2, U32>}),
@@ -1835,9 +1836,9 @@ def grow.gen.own(+ru: Qr.Rule, +fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws
   +hw: {Re.Nums.has_host(n) == True{} : Bool}, +hgs: St.Regs(gs),
   +hdt: Li.Le(1n+Nv.Wds.length(vs), t), +ht_hi: Li.Le(2n+t, top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
-  +hmost: {Nat.is_lt(U32.to_nat(most), Nms.n65536()) == True{} : Bool},
+  +hmost: {Nat.is_lt(U32.to_nat(Md.Cap(most)), Nms.n65536()) == True{} : Bool},
   hc: St.Counts(True{}, m, Own.Gb.buf(fl), Own.Gb.pn(fl), Own.Gb.pg(fl, ws, pg)),
-  hq_most: @+q: Nat -> {W.Size(m, Own.Gb.buf(fl)) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>} -> {Nat.is_lt(q, Nms.n65536()) == True{} : Bool} -> Li.Le(q, U32.to_nat(most)),
+  hq_most: @+q: Nat -> {W.Size(m, Own.Gb.buf(fl)) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>} -> {Nat.is_lt(q, Nms.n65536()) == True{} : Bool} -> Li.Le(q, U32.to_nat(Md.Cap(most))),
   +hi5: Sp.Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m),
   hb: Bl.Block(Own.Out.xs(Cd.Grow.put(Own.Gb.buf(fl), x, Nv.Wds.length(vs), t, Cd.Out{rc, rtop, rxs})), n, m, pc, kc),
   hat: Sp.InFrame(c, m, pc, Fr.Depth(cs), top, bank, two, acc, io),
@@ -1847,7 +1848,7 @@ def grow.gen.own(+ru: Qr.Rule, +fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws
   (+q, (+hle_pq, (+hlt_q, (+hsz, (_, hq))))) = hc
   +hqm = hq_most(q)(hsz)(hlt_q)
   grow.gen.dispatch(ru, fl, n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, q, x, xv, t, rc, rtop, rxs, c, m, pc, kc, acc, io, most,
-    hex, hfx, hle_pq, hlt_q, Own.growth(xv, Own.Gb.pg(fl, ws, pg), q, Sp.grants(io), most, hmost, hqm), hw, hgs, hdt, ht_hi, hsp, hmost, hqm, (hsz, hq), hi5, hb, hat, hx0, hx1)
+    hex, hfx, hle_pq, hlt_q, Own.growth(xv, Own.Gb.pg(fl, ws, pg), q, Sp.grants(io), Md.Cap(most), hmost, hqm), hw, hgs, hdt, ht_hi, hsp, hmost, hqm, (hsz, hq), hi5, hb, hat, hx0, hx1)
 
 def grow.gen.lane(+ru: Qr.Rule, +fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,

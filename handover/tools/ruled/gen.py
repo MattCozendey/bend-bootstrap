@@ -63,6 +63,7 @@ def copy(m,k):
             q=AL[m][a]
             if q in MOF and (MOF[q],r) in S: return a+'q.'+r+(o+('nr' if MOF[q] in INS else HOST)+', ' if o else '')
             if q in NAT and r in NAT[q] and o: return a+'c.'+r+'(nr, '
+            if q==SURE and r not in('Steps','Step'): return 'Sl0.'+r+o
             if q==SURE and o: return t+o+HOST+', '
             return t+o
         if t in CON[m] and p[w.end():w.end()+1]=='{': return 'Own.'+t+o

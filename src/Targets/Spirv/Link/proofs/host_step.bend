@@ -284,9 +284,16 @@ def host.serve.over(+c: Md.Cfg, +m: Mm.Buffers, +m1: Mm.Buffers, +ws1: List<&2, 
     Ac.over(Sure.Step(Sure.Steps(k1, c, most), most), m4, left2, U32.add(pc, 4), fp, alt, sp, two, acc, b2, Sp.Rest(ts2, io), most, st, x1, y1, g4, hlive, r0_4, r3_4, r4c_4),
     shut.of(c, k1, T.Kept{0, left2, U32.add(pc, 4), fp, alt, sp, two, acc, m4}, b2, ts2, io, most, hlive))
 
+# the turn that asks for the status st with x1 in the word 3 is no question for pages of the memory, or the host gives only what the program asks for
+def quiet.status(+m: Mm.Buffers, +st: U32, +x1: U32, +most: U32, r0: Ov.Reads(m, 0, 0, st), r3: Ov.Reads(m, 0, 3, x1), h: {(Sure.Question.of(st, x1) && Md.Gives(most)) == False{} : Bool}) -> {(Sure.Question(m) && Md.Gives(most)) == False{} : Bool}:
+  %Equal.sym(U32, Sv.Spirv.control(m, 0), st, Lo.control(m, 0, st, r0)) : {(Sure.Question.of(_, Sv.Spirv.control(m, 3)) && Md.Gives(most)) == False{} : Bool}
+  %Equal.sym(U32, Sv.Spirv.control(m, 3), x1, Lo.control(m, 3, x1, r3)) : {(Sure.Question.of(st, _) && Md.Gives(most)) == False{} : Bool}
+  h
+
 def host.serve.woke(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +st: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +io: Sp.Streams, +most: U32,
   woke: Woke5(c, m, pc, fp, alt, sp, two, acc, io, most),
+  hn: {(Sure.Question.of(st, x1) && Md.Gives(most)) == False{} : Bool},
   fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, fp, 70, 0, st, x1, x2, y1, y2)) ->
   HostServed(c, m, pc, fp, alt, sp, two, acc, st, x1, y1, io, most):
   (+k1, (+m1, (+ws1, (+left, (+b, (+ts, (+hk1, (+l1, ((+g1, (_, (one1, r4_1))), (r5_1, hup)))))))))) = woke
@@ -309,7 +316,8 @@ def host.serve.woke(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +
   host.serve.over(c, m, m1, ws1, k1, pc, fp, alt, sp, two, acc, st, x1, y1, io, most, hk1, l1, m4, l14, g4, one4, r5_4, r4_4, r0_4, r3_4, r4c_4,
     Aw.ending(Sure.Steps(k1, c, most), left, two, pc, fp, alt, sp, acc, m1, U32.add(pc, 4), fp, alt, sp, acc, m4, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hup,
       D.none(70, two, pc, fp, alt, sp, acc, 0, st, x1, x2, y1, y2, m1, True{}, U32.add(pc, 4), fp, alt, sp, acc, st, x1, x2, fp, m4,
-        fins(m1)(ws1)(l1), Ch.host(two, pc, fp, alt, sp, acc, 0, st, x1, x2, y1, y2, m1, m2, m3, m4, hw1, hw2, hw3), ({==}, {==}))))
+        fins(m1)(ws1)(l1), Ch.host(two, pc, fp, alt, sp, acc, 0, st, x1, x2, y1, y2, m1, m2, m3, m4, hw1, hw2, hw3), ({==}, {==})),
+      quiet.status(m4, st, x1, most, r0_4, r3_4, hn)))
 
 # LAW: Ma.Op.host advances Aw.At to Md.Serve(st, m5, x1, y1, ...) in <= 3 model steps
 def host.serve(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
@@ -317,10 +325,11 @@ def host.serve(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U
   +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   hcalm: Aw.Calm(m, two), r5: Ov.Reads(m, 0, 5, 0), nz: Ov.Yes(U32.is_ne(fp, 0)),
   hat: Aw.At(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs),
+  hn: {(Sure.Question.of(st, x1) && Md.Gives(most)) == False{} : Bool},
   fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, fp, 70, 0, st, x1, x2, y1, y2)) ->
   HostServed(c, m, pc, fp, alt, sp, two, acc, st, x1, y1, Sp.Streams{gs, xs, qs}, most):
   host.serve.woke(c, m, pc, fp, alt, sp, two, acc, st, x1, x2, y1, y2, Sp.Streams{gs, xs, qs}, most,
-    wake5(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs, most, hcalm, r5, nz, hat), fins)
+    wake5(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs, most, hcalm, r5, nz, hat), hn, fins)
 
 # Resuming a dispatch from Md.Next (helper for statuses 1, 3, 4)
 # -------------------------------------------------------------

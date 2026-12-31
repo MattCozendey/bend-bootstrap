@@ -275,6 +275,11 @@ def no.ins(+c: Md.Cfg, +j: Nat, +most: U32, +vs: List<&2, U32>, +mb: Mm.Buffers,
 def At(rel: Res() -> St.Cell -> Data, +due: Bool, +t: Nt.Turn, +y: St.Cell, +i: Nat, +f: Nat, +words: Nat, +g: U32, +most: U32, +db: Mm.Buffers, +os: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +bs: T.Bytes()) -> Data:
   Same(rel, due, St.Turn.pulse(t, y), Sc.Adv(i, f, Lw.Host(words, g, most), Here(words, g, most, db, os, ts, gs, bs)))
 
+# the host of a role gives only what the program asks for
+def unasked(+g: U32, +most: U32, h: R.Fits(g, most)) -> {Md.Gives(most) == False{} : Bool}:
+  (_, p) = h
+  Md.plain.not(most, p)
+
 # The turn goes on
 def goes.on(-rel: Res() -> St.Cell -> Data, due: Bool, +fb: Nat, +fy: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +turn: U32, +bank: Bool, +t: Nt.Turn, +y: St.Cell, +i: Nat, +f: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Fits(g, most),
   +db: Mm.Buffers, +os: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +bs: T.Bytes(), +j: Nat, +et: {t == Nt.Turn.more{} : Nt.Turn},
@@ -287,7 +292,7 @@ def goes.on(-rel: Res() -> St.Cell -> Data, due: Bool, +fb: Nat, +fy: Nat, +c: R
       %Equal.sym(Nt.Turn, t, Nt.Turn.more{}, et) : At(rel, False{}, _, y, i, f, words, g, most, db, os, ts, gs, bs)
       %Equal.sym(Sc.Slice(), Sc.Adv(i, f, Lw.Host(words, g, most), Here(words, g, most, db, os, ts, gs, bs)), Sc.Ends(Oc.Outcome.not_done{}),
         Sd.works(i, words, g, most, few, some, Nat.add(j, k), db, os, ts, gs, [bs], vs, mb, b, r, hq,
-          Equal.trans(Md.Cfg, Md.Steps(Nat.add(j, k), Begin(db, ts, gs, bs), most), Md.Steps(k, Md.Steps(j, Begin(db, ts, gs, bs), most), most), Md.Cfg.on{vs, mb, b, r}, Sc.steps.add(j, k, Begin(db, ts, gs, bs), most), Hm.free(k, Md.Steps(j, Begin(db, ts, gs, bs), most), most, Md.Cfg.on{vs, mb, b, r}, {==}, on)),
+          Equal.trans(Md.Cfg, Md.Steps(Nat.add(j, k), Begin(db, ts, gs, bs), most), Md.Steps(k, Md.Steps(j, Begin(db, ts, gs, bs), most), most), Md.Cfg.on{vs, mb, b, r}, Sc.steps.add(j, k, Begin(db, ts, gs, bs), most), Hm.free(k, Md.Steps(j, Begin(db, ts, gs, bs), most), most, unasked(g, most, some), Md.Cfg.on{vs, mb, b, r}, {==}, on)),
           f, K.le.trans(Lw.Long(f, ts), k, Nat.add(j, k), hk, K.le.right(j, k)))) : Same(rel, False{}, St.Turn.pulse(Nt.Turn.more{}, y), _)
       Inr{Inl{{==}}}
 
@@ -304,8 +309,8 @@ def ends(-rel: Res() -> St.Cell -> Data, +due: Bool, +fx: Nat, +fy: Nat, +c: Rp.
     seen(due, i, f, words, g, most, Lw.Bound(1n+Nat.add(j, d), Lw.Peak(g, ts)), Here(words, g, most, db, os, ts, gs, bs), Sc.Ends(o),
       in.time(due, c, fx, fy, f, long, mo, size, ts, g, 1n+Nat.add(j, d), met, ft, (%K.add.succ(j, d) : L.Le(_, Nat.add(Nu.n48(), Turns(c, Fuel(due, fy, f, ts)))); %ek : L.Le(Nat.add(j, _), Nat.add(Nu.n48(), Turns(c, Fuel(due, fy, f, ts)))); sums(j, k, Turns(c, Fuel(due, fy, f, ts)), hj, hk))),
       Sd.stops(i, words, g, most, few, some, Nat.add(j, d), db, os, ts, gs, [bs], vs, mb, b, r, hq,
-        Equal.trans(Md.Cfg, Md.Steps(Nat.add(j, d), Begin(db, ts, gs, bs), most), Md.Steps(d, Md.Steps(j, Begin(db, ts, gs, bs), most), most), Md.Cfg.on{vs, mb, b, r}, Sc.steps.add(j, d, Begin(db, ts, gs, bs), most), Hm.free(d, Md.Steps(j, Begin(db, ts, gs, bs), most), most, Md.Cfg.on{vs, mb, b, r}, {==}, on)),
-        o, end.steps(j, d, k, Begin(db, ts, gs, bs), most, o, ek, Hm.free(k, Md.Steps(j, Begin(db, ts, gs, bs), most), most, Md.Cfg.end{o}, {==}, e)))))
+        Equal.trans(Md.Cfg, Md.Steps(Nat.add(j, d), Begin(db, ts, gs, bs), most), Md.Steps(d, Md.Steps(j, Begin(db, ts, gs, bs), most), most), Md.Cfg.on{vs, mb, b, r}, Sc.steps.add(j, d, Begin(db, ts, gs, bs), most), Hm.free(d, Md.Steps(j, Begin(db, ts, gs, bs), most), most, unasked(g, most, some), Md.Cfg.on{vs, mb, b, r}, {==}, on)),
+        o, end.steps(j, d, k, Begin(db, ts, gs, bs), most, o, ek, Hm.free(k, Md.Steps(j, Begin(db, ts, gs, bs), most), most, unasked(g, most, some), Md.Cfg.end{o}, {==}, e)))))
 
 # The turn asks
 # -------------
@@ -390,14 +395,14 @@ def asks(+fx: Nat, +fy: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: 
   +c0 = Md.Steps(j, Begin(db, ts, gs, bs), most)
   +c1 = Md.Steps(k1, c0, most)
   +n = Md.Next(ms, Md.Rest{t2, g3, Nil{}, [q]})
-  +e1 = Hm.same(k1, c0, most, quiet.sound(Sure.Steps(k1, c0, most), Nil{}, Nil{}, qu0))
+  +e1 = Hm.same(k1, c0, most, unasked(g, most, some), quiet.sound(Sure.Steps(k1, c0, most), Nil{}, Nil{}, qu0))
   +qu = {(%e1 : To.Quiet(_, Nil{}, Nil{}); qu0) : To.Quiet(c1, Nil{}, Nil{})}
   +st2 = {(%e1 : To.Starts(top, turn, nb, Sure.Steps(k2, _, most), m3, g3, Nil{}, [q]); st1) : To.Starts(top, turn, nb, Sure.Steps(k2, c1, most), m3, g3, Nil{}, [q])}
   +fine2 = quiet.sound(Sure.Steps(k2, c1, most), Nil{}, [q], starts.quiet(top, turn, nb, Sure.Steps(k2, c1, most), m3, g3, Nil{}, [q], st2))
-  +st0 = {(%Hm.same(k2, c1, most, fine2) : To.Starts(top, turn, nb, _, m3, g3, Nil{}, [q]); st2) : To.Starts(top, turn, nb, Md.Steps(k2, c1, most), m3, g3, Nil{}, [q])}
-  +on = Hm.free(j2, c1, most, Md.Cfg.on{vs, mb, b, s}, {==}, (%e1 : {Sure.Steps(j2, _, most) == Md.Cfg.on{vs, mb, b, s} : Md.Cfg}; on0))
+  +st0 = {(%Hm.same(k2, c1, most, unasked(g, most, some), fine2) : To.Starts(top, turn, nb, _, m3, g3, Nil{}, [q]); st2) : To.Starts(top, turn, nb, Md.Steps(k2, c1, most), m3, g3, Nil{}, [q])}
+  +on = Hm.free(j2, c1, most, unasked(g, most, some), Md.Cfg.on{vs, mb, b, s}, {==}, (%e1 : {Sure.Steps(j2, _, most) == Md.Cfg.on{vs, mb, b, s} : Md.Cfg}; on0))
   +en1 = {(%e1 : {Sure.Steps(1n+j2, _, most) == n : Md.Cfg}; en0) : {Sure.Steps(1n+j2, c1, most) == n : Md.Cfg}}
-  +en = Hm.free(1n+j2, c1, most, n, (%en1 : Hm.Sound(_); Hm.sound.part(1n+j2, r, c1, most, (%ek : Hm.Sound(Sure.Steps(_, c1, most)); fine2))), en1)
+  +en = Hm.free(1n+j2, c1, most, unasked(g, most, some), n, (%en1 : Hm.Sound(_); Hm.sound.part(1n+j2, r, c1, most, (%ek : Hm.Sound(Sure.Steps(_, c1, most)); fine2))), en1)
   +e2 = asks.end(j2, r, k2, c1, n, most, ek, en)
   +sts = {(%e2 : To.Starts(top, turn, nb, _, m3, g3, Nil{}, [q]); st0) : To.Starts(top, turn, nb, Md.Steps(r, n, most), m3, g3, Nil{}, [q])}
   asks.viewed(fx, fy, c, ds, top, ps, ls, turn, alloc, run, ba, br, words, g, most, few, some, due, fine, ft, i, f, db, os, ts, gs, bs, j, hj, long, mo, size, met, nb, ws, gr, pg, m3, g3, q, r, ms, t2, sd, sts, asks.late(j2, r, k2, ek, h15), hm, t, et, z,

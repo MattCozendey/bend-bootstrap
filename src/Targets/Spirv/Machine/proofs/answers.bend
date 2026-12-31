@@ -1,8 +1,8 @@
 # A turn that reads the answer of the host
 # ========================================
 #
-# As the lemmas of ./operand.bend, ./step.bend, ./given.bend, ./does.bend, ./tests.bend, ./values.bend and ./changes.bend, for a turn that may
-# read the words 4 and 5 of control (./may_answer.bend). Made from these files by handover/tools/answers.py: run it again when one of them changes.
+# As the lemmas of ./operand.bend, ./step.bend, ./given.bend, ./does.bend, ./tests.bend, ./values.bend and ./changes.bend, for a turn that
+# may read the words 4 and 5 of control (./may_answer.bend). Made from these files by handover/tools/answers.py: run it again when one of them changes.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as InSharedKit

@@ -103,7 +103,7 @@ def Joined(+b: Nat, +h: Sv.Spirv.Host, +ts: List<&2, Sv.Spirv.Round>, +x: Sv.Spi
   Sigma<&2, &1, Nat, u => Sigma<&2, &1, Sv.Spirv.Next, y => Sigma<&2, &1, M.Cfg, d => Sigma<&2, &1, List<&2, Nat>, os => Sigma<&2, &1, K.P2(L.Le(u, b), K.P2(Sr.Rel(h, os, ts, y, d), {M.Steps(k, d, Sv.Spirv.Host.most(h)) == c : M.Cfg})), _ =>
     @+f: Nat -> {Sv.Spirv.go(Nat.add(u, 1n+f), x, h) == Sv.Spirv.go(f, y, h) : Oc.Outcome}>>>>>
 
-def over(+h: Sv.Spirv.Host, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +s: Me.St, +sm: {M.Has.host(Sv.Spirv.Host.most(h)) == True{} : Bool}, e: {Mm.Buffers.settle(ds) == C.St.bs(s) : Mm.Buffers}) ->
+def over(+h: Sv.Spirv.Host, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +s: Me.St, +sm: {M.Plain(Sv.Spirv.Host.most(h)) == True{} : Bool}, e: {Mm.Buffers.settle(ds) == C.St.bs(s) : Mm.Buffers}) ->
   Sr.Rel(h, order, ts, Sv.Spirv.serve(Sv.Spirv.control(ds, 0), h, ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs), M.Over(Some{s}, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))):
   match s:
     case Me.St{+vs, +m}:
@@ -118,7 +118,7 @@ def over(+h: Sv.Spirv.Host, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2
       Sr.serve(Sv.Spirv.control(ds, 0), h, ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs, sm)
 
 def joined(+b: Nat, +h: Sv.Spirv.Host, +lc: Ln.Code, +s: Me.St, +x: Sv.Spirv.Next, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +k: Nat, +c: M.Cfg, +e: {M.Steps(k, M.Over(Some{s}, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h)), Sv.Spirv.Host.most(h)) == c : M.Cfg},
-  +sm: {M.Has.host(Sv.Spirv.Host.most(h)) == True{} : Bool}, v: On.Served(b, h, lc, C.St.bs(s), x, order, ts, gs, xs, qs)) -> Joined(b, h, ts, x, k, c):
+  +sm: {M.Plain(Sv.Spirv.Host.most(h)) == True{} : Bool}, v: On.Served(b, h, lc, C.St.bs(s), x, order, ts, gs, xs, qs)) -> Joined(b, h, ts, x, k, c):
   match v:
     case (+u, (+ds, ((+a, +t), g))):
       +os = List.drop(&2, Nat, order, u)
@@ -161,7 +161,7 @@ def groups.live(ts: List<&2, Sv.Spirv.Round>, +g: U32, some: Yes(U32.is_lt(0, g)
 
 # there is a group, and a host that may give pages
 def Fits(+g: U32, +most: U32) -> Data:
-  K.P2(Yes(U32.is_lt(0, g)), {M.Has.host(most) == True{} : Bool})
+  K.P2(Yes(U32.is_lt(0, g)), {M.Plain(most) == True{} : Bool})
 
 def both(+words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: Fits(g, most), +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +j: Nat, +s: Me.St, +k: Nat, +c: M.Cfg,
   +one: {Sv.Spirv.control(Mm.Buffers.settle(ds), 1) == 0 : U32}, +a: L.Le(j, 1n+Sv.Spirv.turn(ts)), +run: {S.Shader.run(Ma.Machine.shader(), j, 0, M.Ready(Mm.Buffers.settle(ds), Sv.Spirv.turn(ts))) == Some{s} : Maybe<&2, Me.St>},
@@ -170,4 +170,4 @@ def both(+words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some
   joined(Nat.add(Nat.add(Nu.n28(), Nat.add(Nu.n28(), T.Cost(j))), Nat.mul(K.pred(U32.to_nat(Sv.Spirv.groups(ts, g))), Nu.n71())), Lw.Host(words, g, most), Ds.Code.of(Ck.Tree(words)), s, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs),
     order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs, k, c,
     (%Equal.sym(U32, Sv.Spirv.Host.most(Lw.Host(words, g, most)), most, most.is(words, g, most)) : {M.Steps(k, M.Over(Some{s}, M.Rest{Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs}, _), _) == c : M.Cfg}; e),
-    (%Equal.sym(U32, Sv.Spirv.Host.most(Lw.Host(words, g, most)), most, most.is(words, g, most)) : {M.Has.host(_) == True{} : Bool}; K.p2.snd(Yes(U32.is_lt(0, g)), {M.Has.host(most) == True{} : Bool}, some)), On.dispatch(words, g, most, ds, order, ts, gs, xs, qs, j, s, few, groups.live(ts, g, K.p2.fst(Yes(U32.is_lt(0, g)), {M.Has.host(most) == True{} : Bool}, some)), only(ds, one), a, run))
+    (%Equal.sym(U32, Sv.Spirv.Host.most(Lw.Host(words, g, most)), most, most.is(words, g, most)) : {M.Plain(_) == True{} : Bool}; K.p2.snd(Yes(U32.is_lt(0, g)), {M.Plain(most) == True{} : Bool}, some)), On.dispatch(words, g, most, ds, order, ts, gs, xs, qs, j, s, few, groups.live(ts, g, K.p2.fst(Yes(U32.is_lt(0, g)), {M.Plain(most) == True{} : Bool}, some)), only(ds, one), a, run))

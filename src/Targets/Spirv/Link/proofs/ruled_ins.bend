@@ -141,12 +141,12 @@ def picked(b: Bool, +a: Nt.Made, +e: {a == Nt.Made.wrong{} : Nt.Made}) -> {Bool.
     case False{}:
       {==}
 
-def CallWrong(+nr: Ck.Rule, +w: Bool, +max: Nat, +nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
+def CallWrong(+nr: Ck.Rule, +w: Maybe<&2, Bool>, +max: Nat, +nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
   +fs: List<&2, Nt.Fun>, +gs: List<&2, Maybe<&2, Nat>>, +most: U32, +oks: List<&2, Bool>) -> Data:
   K.P2(Ic.OpenAllTrue(w, gs, oks),
     {Ck.Ins.run(nr, nf, body, vs_args, Nt.State{ws, gs_r, pg, max, oks}, fs) == Nt.Res.wrong{} : Nt.Res})
 
-def CallMore(+nr: Ck.Rule, +w: Bool, +max: Nat, +nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
+def CallMore(+nr: Ck.Rule, +w: Maybe<&2, Bool>, +max: Nat, +nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>,
   +pg: Nat, +fs: List<&2, Nt.Fun>, -c: Md.Cfg, +gs: List<&2, Maybe<&2, Nat>>, -qs: Md.Bytes(), +most: U32, +oks: List<&2, Bool>) -> Data:
   K.P2(Ic.OpenAllTrue(w, gs, oks),
     K.P2({Ck.Ins.run(nr, nf, body, vs_args, Nt.State{ws, gs_r, pg, max, oks}, fs) == Nt.Res.more{} : Nt.Res},
@@ -154,7 +154,7 @@ def CallMore(+nr: Ck.Rule, +w: Bool, +max: Nat, +nf: Nat, +body: Nt.Ins, +vs_arg
         Sigma<&2, &2, Nat, b_on => Sigma<&2, &2, Md.Rest, r_on =>
           K.P2(L.Le(nf, k), K.P2({Md.Rest.reqs(r_on) == qs : Md.Bytes()}, {Sure.Steps(Host(nr), k, c, most) == Md.Cfg.on{vs_on, mb_on, b_on, r_on} : Md.Cfg}))>>>>>))
 
-def CallTrap(+nr: Ck.Rule, +w: Bool, +max: Nat, +bound: Nat, +nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
+def CallTrap(+nr: Ck.Rule, +w: Maybe<&2, Bool>, +max: Nat, +bound: Nat, +nf: Nat, +body: Nt.Ins, +vs_args: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
   +fs: List<&2, Nt.Fun>, -c: Md.Cfg, +gs: List<&2, Maybe<&2, Nat>>, -qs: Md.Bytes(), +most: U32, +oks: List<&2, Bool>) -> Data:
   K.P2(Ic.OpenAllTrue(w, gs, oks),
     K.P2({Ck.Ins.run(nr, nf, body, vs_args, Nt.State{ws, gs_r, pg, max, oks}, fs) == Nt.Res.trap{} : Nt.Res},
@@ -198,7 +198,7 @@ def ExecRet(+nr: Ck.Rule, +bound: Nat, +nf: Nat, +ev: Own.Env, +cl: Own.Cal, +bo
       Ce.P2T(
         K.P2(L.Le(k, bound),
           K.P2(Gw.GrantsKept(Own.Mch.gs(mc), gs2),
-            K.P2(Ic.OpenAllTrue(Md.Has.host(Own.Env.most(ev)), Own.Mch.gs(mc), oks),
+            K.P2(Ic.OpenAllTrue(Md.Says(Own.Env.most(ev)), Own.Mch.gs(mc), oks),
               K.P2(Bl.Same3(Own.Mch.m(mc), m2),
                 K.P2(Ss.StateInv(Own.Env.n(ev), Own.Env.top(ev), Own.Env.two(ev), ws2, gs_r2, pg2, Md.Max(Own.Env.most(ev)),
                        Nt.Wds.snoc(Own.Cal.vs(cl), w_out), Own.Cal.cs(cl), Own.Cal.bank(cl), m2, Own.Env.most(ev)),
@@ -212,9 +212,9 @@ def ExecRet(+nr: Ck.Rule, +bound: Nat, +nf: Nat, +ev: Own.Env, +cl: Own.Cal, +bo
 
 def ExecOut(+nr: Ck.Rule, +bound: Nat, +nf: Nat, +ev: Own.Env, +cl: Own.Cal, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: Own.St, +mc: Own.Mch) -> Type:
   Sigma<&2, &1, List<&2, Bool>, oks =>
-    Either<&2, &1, CallWrong(nr, Md.Has.host(Own.Env.most(ev)), Md.Max(Own.Env.most(ev)), nf, body, vs, Own.St.ws(st), Own.St.gs_r(st), Own.St.pg(st), Own.Env.fs(ev), Own.Mch.gs(mc), Own.Env.most(ev), oks),
-      Either<&2, &1, CallMore(nr, Md.Has.host(Own.Env.most(ev)), Md.Max(Own.Env.most(ev)), nf, body, vs, Own.St.ws(st), Own.St.gs_r(st), Own.St.pg(st), Own.Env.fs(ev), Own.Mch.cfg(mc), Own.Mch.gs(mc), Own.Env.qs(ev), Own.Env.most(ev), oks),
-        Either<&2, &1, CallTrap(nr, Md.Has.host(Own.Env.most(ev)), Md.Max(Own.Env.most(ev)), bound, nf, body, vs, Own.St.ws(st), Own.St.gs_r(st), Own.St.pg(st), Own.Env.fs(ev), Own.Mch.cfg(mc), Own.Mch.gs(mc), Own.Env.qs(ev), Own.Env.most(ev), oks),
+    Either<&2, &1, CallWrong(nr, Md.Says(Own.Env.most(ev)), Md.Max(Own.Env.most(ev)), nf, body, vs, Own.St.ws(st), Own.St.gs_r(st), Own.St.pg(st), Own.Env.fs(ev), Own.Mch.gs(mc), Own.Env.most(ev), oks),
+      Either<&2, &1, CallMore(nr, Md.Says(Own.Env.most(ev)), Md.Max(Own.Env.most(ev)), nf, body, vs, Own.St.ws(st), Own.St.gs_r(st), Own.St.pg(st), Own.Env.fs(ev), Own.Mch.cfg(mc), Own.Mch.gs(mc), Own.Env.qs(ev), Own.Env.most(ev), oks),
+        Either<&2, &1, CallTrap(nr, Md.Says(Own.Env.most(ev)), Md.Max(Own.Env.most(ev)), bound, nf, body, vs, Own.St.ws(st), Own.St.gs_r(st), Own.St.pg(st), Own.Env.fs(ev), Own.Mch.cfg(mc), Own.Mch.gs(mc), Own.Env.qs(ev), Own.Env.most(ev), oks),
           ExecRet(nr, bound, nf, ev, cl, body, vs, st, mc, oks)>>>>
 
 def with.step5(+nr: Ck.Rule, +b: Nat, +ev: Own.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: Own.St, +r: Cd.Out, +mc: Own.Mch, R: Type,
@@ -330,7 +330,7 @@ def out.lift_ex(+nr: Ck.Rule, +b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +nf2: N
   +st: Own.St, +st2: Own.St, +mc: Own.Mch, +k1: Nat, +m1: Mm.Buffers, +gs1: List<&2, Maybe<&2, Nat>>, +oks1: List<&2, Bool>,
   +hle: L.Le(Nat.add(b1, b2), bound), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(Own.Mch.m(mc), m1),
   +hmore: L.Le(nf, Nat.add(k1, nf2)),
-  +hgr1: Gw.GrantsKept(Own.Mch.gs(mc), gs1), +ho1: Ic.OpenAllTrue(Md.Has.host(Own.Env.most(ev)), Own.Mch.gs(mc), oks1),
+  +hgr1: Gw.GrantsKept(Own.Mch.gs(mc), gs1), +ho1: Ic.OpenAllTrue(Md.Says(Own.Env.most(ev)), Own.Mch.gs(mc), oks1),
   erun: @+tail: List<&2, Bool> ->
     {InsRun(nr, nf, body, vs, st, ev, List.append(&2, Bool, oks1, tail)) == InsRun(nr, nf2, body2, vs2, st2, ev, tail) : Nt.Res},
   sub: ExecOut(nr, b2, nf2, ev, cl, body2, vs2, st2, Mch.step(nr, mc, ev, k1, m1, gs1))) ->
@@ -394,7 +394,7 @@ def out.lift_grow(+nr: Ck.Rule, +b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +ev: 
   +body: Nt.Ins, +body2: Nt.Ins, +vs: List<&2, Nt.Wd>, +vs2: List<&2, Nt.Wd>,
   +st: Own.St, +st2: Own.St, +mc: Own.Mch, +k1: Nat, +m1: Mm.Buffers, +gs1: List<&2, Maybe<&2, Nat>>, +oks1: List<&2, Bool>,
   +hle: L.Le(Nat.add(b1, b2), bound), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(Own.Mch.m(mc), m1),
-  +hgr1: Gw.GrantsKept(Own.Mch.gs(mc), gs1), +ho1: Ic.OpenAllTrue(Md.Has.host(Own.Env.most(ev)), Own.Mch.gs(mc), oks1),
+  +hgr1: Gw.GrantsKept(Own.Mch.gs(mc), gs1), +ho1: Ic.OpenAllTrue(Md.Says(Own.Env.most(ev)), Own.Mch.gs(mc), oks1),
   erun: @+tail: List<&2, Bool> -> {InsRun(nr, nf, body, vs, st, ev, List.append(&2, Bool, oks1, tail)) == InsRun(nr, nf, body2, vs2, st2, ev, tail) : Nt.Res},
   sub: ExecOut(nr, b2, nf, ev, cl, body2, vs2, st2, Mch.step(nr, mc, ev, k1, m1, gs1))) ->
   ExecOut(nr, bound, nf, ev, cl, body, vs, st, mc):
@@ -491,7 +491,7 @@ def out.chain_fix.ret_check(+nr: Ck.Rule, tb: Maybe<&2, Bool>,
   +etb: {Nt.Test.run(Nt.Test.none{}, w_out, w_out) == tb : Maybe<&2, Bool>},
   +hle: L.Le(Nat.add(b1, Nat.add(b_cal, Nat.add(4n, b_d))), bound),
   +hk12: L.Le(Nat.add(k1, k2), Nat.add(b1, b_cal)), +s3_12: Bl.Same3(Own.Mch.m(mc), m2),
-  +hgr1: Gw.GrantsKept(Own.Mch.gs(mc), gs2), +ho1: Ic.OpenAllTrue(Md.Has.host(Own.Env.most(ev)), Own.Mch.gs(mc), oks1),
+  +hgr1: Gw.GrantsKept(Own.Mch.gs(mc), gs2), +ho1: Ic.OpenAllTrue(Md.Says(Own.Env.most(ev)), Own.Mch.gs(mc), oks1),
   +hvs_top: Li.Le(1n+Nv.Wds.length(vs), Own.Env.top(ev)),
   +hvs2_top: Li.Le(1n+Nv.Wds.length(Own.Cal.vs(cl)), Own.Env.top(ev)),
   +hsp: Li.Le(2n+Own.Cal.sp(cl), Nu.n16()),
