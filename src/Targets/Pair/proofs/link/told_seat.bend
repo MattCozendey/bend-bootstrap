@@ -106,6 +106,21 @@ def Aside.asked(a: Tl.Aside) -> L.Us():
     case Tl.Aside{_, _, _, _, _, _, x, _}:
       x
 
+def Aside.cap(a: Tl.Aside) -> Nat:
+  match a:
+    case Tl.Aside{_, x, _, _, _, _, _, _}:
+      x
+
+def cap.is(l: L.Link, -w: L.Who) -> {Aside.cap(Tl.aside(l, w)) == L.Link.cap(l) : Nat}:
+  match l:
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def cap.eq(+l: L.Link, +m: L.Link, +w: L.Who, a: Aside(l, m, w)) -> {L.Link.cap(m) == L.Link.cap(l) : Nat}:
+  %cap.is(m, w) : {_ == L.Link.cap(l) : Nat}
+  %cap.is(l, w) : {Aside.cap(Tl.aside(m, w)) == _ : Nat}
+  Equal.cong(Tl.Aside, Nat, z => Aside.cap(z), Tl.aside(m, w), Tl.aside(l, w), a)
+
 def main.is(l: L.Link, -w: L.Who) -> {Aside.main(Tl.aside(l, w)) == L.Link.main(l) : Bool}:
   match l:
     case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
