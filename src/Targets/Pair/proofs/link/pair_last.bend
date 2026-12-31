@@ -1,8 +1,7 @@
 # A step of the pair without a choice left
 # ========================================
 #
-# This is what P5 of a pair that is main needs of the link. Without a choice the pair looks at main first, gives no call to the outside, and gives up nothing. So main runs at the end of the step, or
-# one number falls. It can fall only finitely often, and each step of main is one that main has not left any more. So main comes to its end.
+# The words of it. Without a choice the pair looks at main first, gives no call to the outside, and gives up nothing. So main runs at the end of the step, or one number falls (pair_falls.bend).
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -92,18 +91,3 @@ def Owed(+f: R.Fix, +a: Ro.Talk, ask: Maybe<&2, L.Body>) -> Data:
 
 def Mids(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk) -> Data:
   K.P2(Sure(f, a, b), K.P2({W.wait(R.Fix.t(f)) == Ro.Wait.none{} : Ro.Wait}, K.P2({I.asked(R.Fix.l0(f)) == Nil{} : L.Us()}, K.P2(Ln.Speaks(Sl.first(f, a), L.Side.user(L.Link.side(R.Fix.l0(f), L.Who.one{}))), Owed(f, a, L.Link.ask(R.Fix.l0(f)))))))
-
-# The number
-# ----------
-
-# rank is at most `most` between two steps
-def Bound(~rank: L.Link -> Nat, ~most: Nat) -> Type:
-  @+f: R.Fix -> @+a: Ro.Talk -> @+b: Ro.Talk -> Starts(f, a, b) -> {Nat.is_le(rank(R.Fix.l0(f)), most) == True{} : Bool}
-
-# f: the state at the start, x: the one after the acts, where l0 is the link and t the talk after the row. Main does not run at the start, and is not taken. a, b and a2, b2: the talks of the roles
-def Falls(~rank: L.Link -> Nat) -> Type:
-  @+f: R.Fix -> @+x: R.Fix -> @+a: Ro.Talk -> @+b: Ro.Talk -> @+a2: Ro.Talk -> @+b2: Ro.Talk -> @+ss: List<&2, Ro.Say<T.Bytes()>> -> @+cs: List<&2, Ro.Claim> ->
-    {R.Fix.main(f) == True{} : Bool} -> Starts(f, a, b) -> {I.s.runs(R.Fix.l0(f), L.Who.one{}) == False{} : Bool} ->
-    {Ro.Says.hear(ss, True{}, R.Fix.ns(f), R.Fix.t(f)) == Some{Ro.Heard{R.Fix.t(x), cs}} : Maybe<&2, Ro.Heard>} ->
-    Did(Ne.Says.has_user(T.Bytes(), ss), Sl.said(named(ss, Sl.heap(f)), L.Link.next(R.Fix.l0(f), Nil{})), R.Fix.l0(x)) -> {R.Fix.main(x) == True{} : Bool} -> Mids(x, a2, b2) ->
-    {I.s.runs(ends(R.Fix.l0(x)), L.Who.one{}) || Nat.is_lt(rank(ends(R.Fix.l0(x))), rank(R.Fix.l0(f))) == True{} : Bool}
