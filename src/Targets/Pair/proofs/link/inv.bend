@@ -417,24 +417,24 @@ def is.root(+l: L.Link, -d: Items(), -g: Ranks(), -x: X, -v: L.Who, +c: U32, +k:
   Tt.so((c.root(l, c, k) && (c.at(l, c, L.Who.out{}) || c.stop(l, c, L.Who.out{}))), (c.open(l, k) && c.from(l, k, L.Who.out{})))
 
 # v will hear of a new call
-def is.submit(+l: L.Link, -d: Items(), -g: Ranks(), -x: X, +v: L.Who, +c: U32, -k: U32, -r: U32) -> Bool:
-  Tt.so(c.new(l, c, v), s.submits(l, v, c))
+def is.submit(+l: L.Link, -d: Items(), -g: Ranks(), +x: X, +v: L.Who, +c: U32, -k: U32, -r: U32) -> Bool:
+  Tt.so((c.new(l, c, v) && Bool.not(x.dies(x, v))), s.submits(l, v, c))
 
 # v will hear that nobody needs the call
-def is.cancel(+l: L.Link, -d: Items(), -g: Ranks(), -x: X, +v: L.Who, +c: U32, -k: U32, -r: U32) -> Bool:
-  Tt.so(c.stop(l, c, v), s.cancels(l, v, c))
+def is.cancel(+l: L.Link, -d: Items(), -g: Ranks(), +x: X, +v: L.Who, +c: U32, -k: U32, -r: U32) -> Bool:
+  Tt.so((c.stop(l, c, v) && Bool.not(x.dies(x, v))), s.cancels(l, v, c))
 
 # v will hear the answer
-def is.heard(+l: L.Link, -d: Items(), -g: Ranks(), -x: X, +v: L.Who, +c: U32, -k: U32, -r: U32) -> Bool:
-  Tt.so((c.open(l, c) && (c.from(l, c, v) && Bool.not(c.silent(l, c)))), s.answers(l, v, c))
+def is.heard(+l: L.Link, -d: Items(), -g: Ranks(), +x: X, +v: L.Who, +c: U32, -k: U32, -r: U32) -> Bool:
+  Tt.so((c.open(l, c) && (c.from(l, c, v) && (Bool.not(c.silent(l, c)) && Bool.not(x.dies(x, v))))), s.answers(l, v, c))
 
 # an answer that v waits for by its name comes first
 def is.first(+l: L.Link, -d: Items(), -g: Ranks(), +x: X, +v: L.Who, +c: U32, -k: U32, -r: U32) -> Bool:
-  Tt.so((Bool.not(s.runs(l, v)) && (Bool.not(x.over(x, v)) && (c.open(l, c) && (c.from(l, c, v) && (Bool.not(c.silent(l, c)) && s.awaits(l, v, c)))))), s.first(l, v, c))
+  Tt.so((Bool.not(s.runs(l, v)) && (Bool.not(x.over(x, v)) && (Bool.not(x.dies(x, v)) && (c.open(l, c) && (c.from(l, c, v) && (Bool.not(c.silent(l, c)) && s.awaits(l, v, c))))))), s.first(l, v, c))
 
 # an offer that the other role has is near
-def is.near(+l: L.Link, -d: Items(), -g: Ranks(), -x: X, +v: L.Who, +c: U32, -k: U32, -r: U32) -> Bool:
-  Tt.so((Bool.not(L.Who.is_same(v, L.Who.out{})) && (c.open(l, c) && (c.from(l, c, v) && (c.silent(l, c) && c.near(l, c))))), s.near(l, v, c))
+def is.near(+l: L.Link, -d: Items(), -g: Ranks(), +x: X, +v: L.Who, +c: U32, -k: U32, -r: U32) -> Bool:
+  Tt.so((Bool.not(L.Who.is_same(v, L.Who.out{})) && (Bool.not(x.dies(x, v)) && (c.open(l, c) && (c.from(l, c, v) && (c.silent(l, c) && c.near(l, c)))))), s.near(l, v, c))
 
 # an open offer without an answer is with somebody
 def is.goes(+l: L.Link, -d: Items(), -g: Ranks(), +x: X, -v: L.Who, +c: U32, -k: U32, -r: U32) -> Bool:
@@ -442,7 +442,7 @@ def is.goes(+l: L.Link, -d: Items(), -g: Ranks(), +x: X, -v: L.Who, +c: U32, -k:
 
 # a part of a call that nobody needs has its answer
 def is.stopped(+l: L.Link, -d: Items(), -g: Ranks(), +x: X, -v: L.Who, +c: U32, +k: U32, -r: U32) -> Bool:
-  Tt.so((c.open(l, c) && (c.under(l, c, k) && c.stops(l, k))), (Bool.not(c.silent(l, c)) || x.stops(x, c)))
+  Tt.so((c.open(l, c) && (c.under(l, c, k) && c.stops(l, k))), (Bool.not(c.silent(l, c)) || (x.stops(x, c) || x.parts(x, c))))
 
 # somebody needs the answer of a call that goes on
 def is.silent(+l: L.Link, -d: Items(), -g: Ranks(), +x: X, -v: L.Who, +c: U32, -k: U32, -r: U32) -> Bool:
