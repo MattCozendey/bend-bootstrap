@@ -38,13 +38,20 @@ II. WHAT COMES FROM WHOM
   18 Finish.law        rolemsg: finish.run is proven. Needs E and F.
   Flow                 Never.law, Ends.law of steps.bend. the_source_follows of simflow is about the source beside the role of a main; one step of a helper needs it only through these two.
 
-III. WHAT NOBODY HAS (I take 1 to 6)
-  1  The chain: from Row.goes over Go / Next / block / Reply to Finish, by induction on the steps.
-  2  Fuel: Row.is_right speaks only of enough steps, but Work.step.law without due has any number. Needed: a run that does not end in more{} is the same with more steps.
-  3  The calls us: the row has them for the old talk, Next.law for the new one. For each us of Works.likes(work of the new talk) there is one of the old talk that has the same calls for the tickets that stay and is not wrong. For a
-     cancelled ticket this takes the real call (Works.stand, Never.law).
-  4  All us at once: two readings of one message are the same message (tell.back of link/message.bend), so the notes are the same for all us, and Offer.gives gets the value for the real call.
-  5  Worker.has after the message: the tickets of ds leave Talk.work, and Table.cut goes with it.
-  6  From Blocks of pack_spec to Ro.Entries.read of the message, and that a call with no value (fun{Rt.done}) never has a block (block_good.bend).
-  7  A value that comes to the hook is a term: Reply.law gives Dones.fine, which asks for Fl.Val.is_term(v), but Call.is_good of a frame with values does not say it. Owner open.
-  8  The bound of the steps for P5: the sum over the queue, with the bound of Ends.law for each call. Owner open.
+III. STATE OF THE REST (steps.bend b1ce3b8a has A to F, and the four points sent later: Call.over in Jobs.at, Answer.law, Offer.mixed in Works.wrong, Stuck.law)
+  1  The chain: PROVEN, work_chain.bend. From what a stretch comes to, the step ends: one of us is wrong, too few steps, given up, or Work.tells with Work.last. With a bound y on the steps of each call, too few means fewer than
+     Ne.Most(y, steps(r), near) = (1 + Left) * steps(r) (work_near.bend).
+  2  Fuel: was there already (gc_heap.bend, gc_more.bend).
+  3  The calls us of the old talk and of the new one. OPEN, rolecall.
+  4  All us at once, and Offer.gives from Answer.law. OPEN, rolecall.
+  5  Worker.has after the message: PROVEN, queue_ends.bend done.says.
+  6  From Blocks of pack_spec to Ro.Entries.read, and that a call with no value has no block. OPEN, rolecall (read_cell.bend of rolemsg for one block).
+  7  A value at the hook is a term: Works.wrong has the case (Job.loose), Kinds.law excludes it for the real call.
+  8  The bound: the sum is in the chain. Known(y, r, us) comes from Ends.law: OPEN, rolecall.
+  9  Next.law: helper.next also says which words stay; queue_calls.bend adds the calls that are done, and at most Room calls wait. OPEN: with Ins.start of simsteps and the collection of workroom, rolecall.
+
+IV. A TRAP: DO NOT TAKE A LAW AS A TEMPLATE PARAMETER (~nx: Next.law(~memory, ~limits, ~steps))
+  bend -o makes a wrapper for the general copy of the template. The wrapper has the type of the general copy, and the body of the closed one. Prog.worker and others are recursive with ~limits inside, so the two types are not
+  convertible, and the solver refuses the wrapper, with a real proof too (tried with the identity on Work.is_of). A small example without recursion passes, so a small trial does not show it.
+  A plain parameter can be used only once, as a function type is no Data. Where a law is used many times, take a list: Many(~memory, ~limits, ~steps, s) of work_chain.bend has the laws s times, and a proven law fills it by
+  recursion on s.
