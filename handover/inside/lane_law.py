@@ -30,10 +30,19 @@ M['T']='Ss.Call.step($BS, c)'
 M['STEPS']='Nat.add(3n, Gc.Steps(max))'
 M['LAW']='Law($A, $AC, z)'
 M['MID']='Mid($A, $AC, $AM)'
-M['HITS']='(@+h: P.Stop -> Leg.Hits(rr, $GS, h) -> P.Passes(n, C, ws, $S0, $GS, h))'
+M['H2']='Ss.Here{m2, r2, g2, new2, old2}'
+M['NR']='Ng.run(p, c0, ws2, $S2, $GS)'
+M['RR']='Leg.run(p, c0, ws2, $S2, $GS)'
+M['BODY']='D.Fun.body(Sl.Fun.of(m0, f, n0, c0))'
+M['CAME']='En.Came($GS, us, far, n, f, C, c0, ws, $H, p, ws2, $H2)'
+M['WAY']='+c0: Nt.Ins, +cm: $CAME, +code2: {Nt.Fun.code(Nt.Fun.find($GS, f), List.length(&2, Nt.Wd, ws2)) == Some{C} : Maybe<&2, Nt.Ins>}'
+M['WA']='c0, cm, code2'
+M['QU']='Bl.Ends.last($X, $P, $H, n, o, ws, z)'
+M['EZ']='+ez: {z == Leg.Last($RR, $GS) : Nt.Res}'
+M['HITS']='(@+h: P.Stop -> Leg.Hits($RR, $GS, h) -> P.Passes(n, C, ws, $S0, $GS, h))'
 M['BEG']='+f: Nt.Fn, +C: Nt.Ins, +names0: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, +code0: {Nt.Fun.code(Nt.Fun.find($GS, f), List.length(&2, Nt.Wd, ws)) == Some{C} : Maybe<&2, Nt.Ins>}'
 M['BA']='f, C, names0, code0'
-M['MEET']='@+p: Nat -> @+i: Nat -> @+m2: Words() -> @+r2: Gc.Regs -> @+g2: Hp.Eng -> @+new2: Spots() -> @+old2: Spots() -> @+ws2: Words() -> En.Ready($A0, Ss.Call.trees(c), m0, n, p, i, Ss.Here{m2, r2, g2, new2, old2}, ws2, ws) -> {z == Leg.Last(Leg.run(p, c0, ws2, $S2, $GS), $GS) : Nt.Res} -> (@+h: P.Stop -> Leg.Hits(Leg.run(p, c0, ws2, $S2, $GS), $GS, h) -> P.Passes(n, D.Fun.body(Sl.Fun.of(m0, f, n0, c0)), ws, $S0, $GS, h)) -> $LAW'
+M['MEET']='@+p: Nat -> @+i: Nat -> @+m2: Words() -> @+r2: Gc.Regs -> @+g2: Hp.Eng -> @+new2: Spots() -> @+old2: Spots() -> @+ws2: Words() -> En.Ready($A0, Ss.Call.trees(c), m0, n, p, i, Ss.Here{m2, r2, g2, new2, old2}, ws2, ws) -> {z == Leg.Last(Leg.run(p, c0, ws2, $S2, $GS), $GS) : Nt.Res} -> En.Came($GS, us, far, n, f, $BODY, c0, ws, $H, p, ws2, $H2) -> (@+h: P.Stop -> Leg.Hits(Leg.run(p, c0, ws2, $S2, $GS), $GS, h) -> P.Passes(n, D.Fun.body(Sl.Fun.of(m0, f, n0, c0)), ws, $S0, $GS, h)) -> $LAW'
 M['FINE']='+fine: Nm.Fix.fine($X), +lanes: Bl.Fix.lanes($X)'
 M['OK']='+side: He.Side($A0), +wf: Bl.Where.fine($P, zs), +holds: Lo.Holds.all(Ss.Call.trees(c), m, new, old, ks, ws), +gc: Ss.T(Ss.Call.is_good(c))'
 M['BLK']='Ss.Call.block{f, w0, vs, fs}'
@@ -49,7 +58,7 @@ def kinds(t):
     def one(x,c):
         sw=lambda a:'Sg.swap('+a+', Re.Frames.are_good(fs), Sg.Frames.good($O2, fs), good, g => '+FG%('$WC','g')+')'
         x=x.replace('$GF',FG%('$WC','gf')).replace('$GE',sw(TERM)).replace('$GP',sw(TERM+' && Re.Val.is_good(u, Re.Place.value{})'))
-        x=x.replace('$S2','SsQ.Here.state($O2, $L2)')
+        x=x.replace('$NR','Ng.run(p, c0, ws2, $S2, $GS)').replace('$S2','SsQ.Here.state($O2, $L2)')
         x=x.replace('$O2','He.Own(q, us, ks, w, m2, r2, Lg.Most(g2), He.Pages(far, g2), Bl.Len(fs), $WC)')
         return x.replace('$WC','Bl.Call.under('+c+', m2, N.Call.word('+c+', ws2))')
     out=[]
@@ -63,7 +72,7 @@ def kinds(t):
         out.append(d)
     return ''.join(out)
 def ex(s):
-    for _ in range(8):
+    for _ in range(12):
         t=re.sub(r'\$([A-Z][A-Z0-9]*)',lambda k:M[k[1]],s)
         if t==s: return s
         s=t

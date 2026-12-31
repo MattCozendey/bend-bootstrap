@@ -26,6 +26,10 @@ import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../shared/roles/proofs/block_entry.bend as Be
 import ./lane_funs.bend as Lf
 import ./lane_named.bend as Nm
+import ./lane_ruled.bend as Ru
+import ./lane/sim_spec.bend as Ss9Q
+import ../../../../Compiler/Select/proofs/sim_block.bend as Bk
+import ../../../../Compiler/Native/proofs/hop.bend as Ho
 
 def Words() -> Data:
   List<&2, Nt.Wd>
@@ -130,13 +134,63 @@ def code.of(m0: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins, +ws: Words(), +gs: List<&2,
 
 # Flow is wrong at the call d; or both stop there; or there is the function
 def Coming(+bs: Bls(), +gs: List<&2, Nt.Fun>, +d: Ss.Call, +o: Ss.Go, +ws: Words(), +j: Nat, +s: Nt.State) -> Data:
-  Gc.Alt({Ss.Call.step(bs, d) == Fl.Step.wrong{} : Fl.Step}, Gc.Alt(Gc.And({Ss.Call.step(bs, d) == Fl.Step.stuck{} : Fl.Step}, {Ss.Go.run(j, o, ws, s, gs) == Nt.Res.trap{} : Nt.Res}), Has(gs, Ss.Call.fn(d), ws)))
+  Gc.Alt({Ss.Call.step(bs, d) == Fl.Step.wrong{} : Fl.Step}, Gc.Alt(Gc.And({Ss.Call.step(bs, d) == Fl.Step.stuck{} : Fl.Step}, Gc.And({Ss.Go.run(j, o, ws, s, gs) == Nt.Res.trap{} : Nt.Res}, {Ru.Hop(Ss9Q.Go.leg(j, o, ws, s), gs) == Nt.Res.trap{} : Nt.Res})), Has(gs, Ss.Call.fn(d), ws)))
 
 def other(+gs: List<&2, Nt.Fun>, +f: Nt.Fn, +w: Fl.Way, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, t: Be.Other(gs, f, w), +o: Ss.Go, +j: Nat, +ws: Words(), +s: Nt.State, +names: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, +suits: Ss.T(Ss.Go.suits(o, Ss.Call.block{f, w, vs, fs})),
   +len: {List.length(&2, Nt.Wd, ws) == E.Way.words(w, Fl.Val.length(vs)) : Nat}) -> {Ss.Go.run(j, o, ws, s, gs) == Nt.Res.trap{} : Nt.Res}:
   match t:
     case Tuple{+d, Tuple{+d2, Tuple{+f0, Tuple{+m0, Tuple{+c0, Tuple{+ew, Tuple{+no, +found}}}}}}}:
       Be.trap.at(gs, f, d, d2, f0, m0, c0, vs, fs, no, found, o, j, ws, s, names, (%ew : Ss.T(Ss.Go.suits(o, Ss.Call.block{f, _, vs, fs})); suits), (%ew : {List.length(&2, Nt.Wd, ws) == E.Way.words(_, Fl.Val.length(vs)) : Nat}; len))
+
+# the function takes another number of words
+def count.none(m0: Nat, +f: Nt.Fn, +f0: Nt.Fn, +n0: Nat, +c0: Nt.Ins, +k: Nat, +gs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(gs, f) == Some{Sl.Fun.of(m0, f0, n0, c0)} : Maybe<&2, Nt.Fun>}, +no: {Nat.is_eq(n0, k) == False{} : Bool}) -> {Nt.Fun.code(Nt.Fun.find(gs, f), k) == None{} : Maybe<&2, Nt.Ins>}:
+  match m0:
+    case 0n:
+      %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(gs, f), Some{Sl.Fun.of(0n, f0, n0, c0)}, found) : {Nt.Fun.code(_, k) == None{} : Maybe<&2, Nt.Ins>}
+      %Equal.sym(Bool, Nat.is_eq(n0, k), False{}, no) : {Nt.Fun.code.if(_, c0) == None{} : Maybe<&2, Nt.Ins>}
+      {==}
+    case 1n+(+a):
+      %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(gs, f), Some{Sl.Fun.of(1n+a, f0, n0, c0)}, found) : {Nt.Fun.code(_, k) == None{} : Maybe<&2, Nt.Ins>}
+      %Equal.sym(Bool, Nat.is_eq(n0, k), False{}, no) : {Nt.Fun.code.if(_, Sb.Head.ins(a, f0, n0, c0)) == None{} : Maybe<&2, Nt.Ins>}
+      {==}
+
+def goto.none(m0: Nat, +f: Nt.Fn, +f0: Nt.Fn, +n0: Nat, +c0: Nt.Ins, +k: Nat, +gs: List<&2, Nt.Fun>, -go: Nt.Ins -> Nt.Res, +found: {Nt.Fun.find(gs, f) == Some{Sl.Fun.of(m0, f0, n0, c0)} : Maybe<&2, Nt.Fun>}, +no: {Nat.is_eq(n0, k) == False{} : Bool}) -> {Nt.Res.goto(Nt.Fun.find(gs, f), k, go) == Nt.Res.trap{} : Nt.Res}:
+  match m0:
+    case 0n:
+      %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(gs, f), Some{Sl.Fun.of(0n, f0, n0, c0)}, found) : {Nt.Res.goto(_, k, go) == Nt.Res.trap{} : Nt.Res}
+      %Equal.sym(Bool, Nat.is_eq(n0, k), False{}, no) : {Nt.Res.goto.if(_, c0, go) == Nt.Res.trap{} : Nt.Res}
+      {==}
+    case 1n+(+a):
+      %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(gs, f), Some{Sl.Fun.of(1n+a, f0, n0, c0)}, found) : {Nt.Res.goto(_, k, go) == Nt.Res.trap{} : Nt.Res}
+      %Equal.sym(Bool, Nat.is_eq(n0, k), False{}, no) : {Nt.Res.goto.if(_, Sb.Head.ins(a, f0, n0, c0), go) == Nt.Res.trap{} : Nt.Res}
+      {==}
+
+def words.no(+w: Fl.Way, +vs: Fl.Val, +d: Bool, +d2: Bool, +k: Nat, +ew: {w == Fl.Way.fun{d} : Fl.Way}, +no: {Nt.Bool.is_eq(d, d2) == False{} : Bool}, +len: {k == E.Way.words(w, Fl.Val.length(vs)) : Nat}) -> {Nat.is_eq(Sl.Fun.words(d2), k) == False{} : Bool}:
+  %Equal.sym(Nat, k, E.Way.words(w, Fl.Val.length(vs)), len) : {Nat.is_eq(Sl.Fun.words(d2), _) == False{} : Bool}
+  %Equal.sym(Fl.Way, w, Fl.Way.fun{d}, ew) : {Nat.is_eq(Sl.Fun.words(d2), E.Way.words(_, Fl.Val.length(vs))) == False{} : Bool}
+  Bk.words.not(d, d2, no)
+
+# FACT: then there is no code for so many words
+def none(+gs: List<&2, Nt.Fun>, +f: Nt.Fn, +w: Fl.Way, +vs: Fl.Val, t: Be.Other(gs, f, w), +ws: Words(), +len: {List.length(&2, Nt.Wd, ws) == E.Way.words(w, Fl.Val.length(vs)) : Nat}) -> {Nt.Fun.code(Nt.Fun.find(gs, f), List.length(&2, Nt.Wd, ws)) == None{} : Maybe<&2, Nt.Ins>}:
+  match t:
+    case Tuple{+d, Tuple{+d2, Tuple{+f0, Tuple{+m0, Tuple{+c0, Tuple{+ew, Tuple{+no, +found}}}}}}}:
+      count.none(m0, f, f0, Sl.Fun.words(d2), c0, List.length(&2, Nt.Wd, ws), gs, found, words.no(w, vs, d, d2, List.length(&2, Nt.Wd, ws), ew, no, len))
+
+def hop.go(o: Ss.Go, +gs: List<&2, Nt.Fun>, +f: Nt.Fn, +f0: Nt.Fn, +m0: Nat, +n0: Nat, +c0: Nt.Ins, +d: Bool, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, +j: Nat, +ws: Words(), +s: Nt.State, names: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, suits: Ss.T(Ss.Go.suits(o, Ss.Call.block{f, Fl.Way.fun{d}, vs, fs})),
+  +found: {Nt.Fun.find(gs, f) == Some{Sl.Fun.of(m0, f0, n0, c0)} : Maybe<&2, Nt.Fun>}, +no: {Nat.is_eq(n0, List.length(&2, Nt.Wd, ws)) == False{} : Bool}) -> {Ru.Hop(Ss9Q.Go.leg(j, o, ws, s), gs) == Nt.Res.trap{} : Nt.Res}:
+  match o:
+    case Ss.Go.jump{+g}:
+      K.ff({Ru.Hop(Ss9Q.Go.leg(j, Ss.Go.jump{g}, ws, s), gs) == Nt.Res.trap{} : Nt.Res}, suits)
+    case Ss.Go.goto{+w}:
+      %Equal.sym(Maybe<&2, Nt.Fn>, Nt.Wd.fn(w), Some{f}, names) : {Nt.Res.goto(Nt.Fun.named(gs, _), List.length(&2, Nt.Wd, ws), c => Ho.tail(j, Ho.Name(_), ws, s)) == Nt.Res.trap{} : Nt.Res}
+      goto.none(m0, f, f0, n0, c0, List.length(&2, Nt.Wd, ws), gs, c => Ho.tail(j, f, ws, s), found, no)
+
+# FACT: and the jump stops
+def hop(+gs: List<&2, Nt.Fun>, +f: Nt.Fn, +w: Fl.Way, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, t: Be.Other(gs, f, w), +o: Ss.Go, +j: Nat, +ws: Words(), +s: Nt.State, +names: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, +suits: Ss.T(Ss.Go.suits(o, Ss.Call.block{f, w, vs, fs})),
+  +len: {List.length(&2, Nt.Wd, ws) == E.Way.words(w, Fl.Val.length(vs)) : Nat}) -> {Ru.Hop(Ss9Q.Go.leg(j, o, ws, s), gs) == Nt.Res.trap{} : Nt.Res}:
+  match t:
+    case Tuple{+d, Tuple{+d2, Tuple{+f0, Tuple{+m0, Tuple{+c0, Tuple{+ew, Tuple{+no, +found}}}}}}}:
+      hop.go(o, gs, f, f0, m0, Sl.Fun.words(d2), c0, d, vs, fs, j, ws, s, names, (%ew : Ss.T(Ss.Go.suits(o, Ss.Call.block{f, _, vs, fs})); suits), found, words.no(w, vs, d, d2, List.length(&2, Nt.Wd, ws), ew, no, len))
 
 def there(+gs: List<&2, Nt.Fun>, +bs: Bls(), +f: Nt.Fn, +w: Fl.Way, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, +ws: Words(), +len: {List.length(&2, Nt.Wd, ws) == E.Way.words(w, Fl.Val.length(vs)) : Nat}, e: Be.Enter(bs, gs, f, w, vs, fs)) -> Has(gs, f, ws):
   match e:
@@ -149,7 +203,8 @@ def block.of(+bs: Bls(), +gs: List<&2, Nt.Fun>, +fit: Ss.T(Fd.Fit(bs, Fs.Room.mo
     case Inl{e}:
       Inl{e}
     case Inr{Inl{Tuple{+d, Tuple{+d2, Tuple{+f0, Tuple{+n, Tuple{+c, Tuple{+ew, Tuple{+eb, Tuple{+no, +step}}}}}}}}}}:
-      Inr{Inl{(step, other(gs, f, w, vs, fs, Be.other.named(bs, gs, f, got, w, d, d2, f0, n, c, ew, eb, no, Fd.found(bs, f, Fl.Block{f0, Fl.Way.fun{d2}, n, c}, Fs.Room.most(), fit, eb)), o, j, ws, s, names, suits, len))}}
+      +ot = Be.other.named(bs, gs, f, got, w, d, d2, f0, n, c, ew, eb, no, Fd.found(bs, f, Fl.Block{f0, Fl.Way.fun{d2}, n, c}, Fs.Room.most(), fit, eb))
+      Inr{Inl{(step, (other(gs, f, w, vs, fs, ot, o, j, ws, s, names, suits, len), hop(gs, f, w, vs, fs, ot, o, j, ws, s, names, suits, len)))}}
     case Inr{Inr{Tuple{+f0, Tuple{+c, Tuple{+eb, +step}}}}}:
       Inr{Inr{there(gs, bs, f, w, vs, fs, ws, len, Be.enter.named(bs, gs, f, got, w, vs, fs, f0, c, eb, step, Fd.found(bs, f, Fl.Block{f0, w, Fl.Val.length(vs), c}, Fs.Room.most(), fit, eb)))}}
 

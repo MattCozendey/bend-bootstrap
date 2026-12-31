@@ -56,11 +56,25 @@ import ../../../shared/roles/proofs/any/fine.bend as Hv
 import ../../../shared/roles/proofs/block_entry.bend as Be
 import ./lane/since.bend as NwQ
 import ./lane/sim_spec.bend as Ss9Q
-import ./lane/sim_round.bend as Rd9Q
-import ./lane/sim_block.bend as Bl9Q
-import ./lane/sim_rsplit.bend as Re9Q
-import ./lane/sim_rapply2.bend as Ra9Q
-import ./lane/sim_rcall.bend as Rc9Q
+import ./noted/sim_round.bend as Rd9Q
+import ./noted/sim_block.bend as Bl9Q
+import ./noted/sim_rsplit.bend as Re9Q
+import ./noted/sim_rapply2.bend as Ra9Q
+import ./noted/sim_rcall.bend as Rc9Q
+import ./noted/sim_spec.bend as No
+import ../../../../Compiler/Native/proofs/logged.bend as Ng
+import ../../../../Compiler/Native/proofs/hop.bend as Ho
+import ../../../../Compiler/Native/proofs/checked_hop.bend as Hc
+import ../../../../Compiler/Native/proofs/checked_passes.bend as Pc
+import ../../../../Compiler/Select/proofs/sim_memory.bend as Sm
+import ../../../../Compiler/Select/proofs/own/sim_entry.bend as EQ
+import ./lanes_last.bend as La
+import ./lane_tops.bend as Tp
+import ./lane_lasts.bend as Ls
+import ./lane_ruled.bend as Ru
+import ./lane_mute.bend as Mu
+import ./lane_comes.bend as Co
+import ./lane_quiets.bend as Qu
 import ./lanes_block.bend as Bl
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
@@ -108,7 +122,7 @@ def laid(+y: Rt.Layout, +max: Nat, +st: Bls(), +ps: Pts(), +o: Ow.Own, fine: Nm.
 
 # as Block.law: z is the run
 def Law($D, $DC, +z: Nt.Res) -> Data:
-  Gc.Alt(Ss.Ends.wrong($X, $T), Gc.Alt(Ss.Ends.stuck($X, $T, z), Gc.Alt(Ss.Ends.more($STEPS, n, z), Gc.Alt(Ss.Ends.memory($X, $T, z),
+  Gc.Alt(Ss.Ends.wrong($X, $T), Gc.Alt(Gc.And(Ss.Ends.stuck($X, $T, z), $QU), Gc.Alt(Ss.Ends.more($STEPS, n, z), Gc.Alt(Gc.And(Ss.Ends.memory($X, $T, z), $QU),
     Gc.Alt(Bl.Ends.call($X, $P, $H, zs, $AC), Bl.Ends.pass($X, $P, $H, zs, $AC))))))
 
 # The code of a function starts in a lane with the memory m2, with p steps left of n and with i of the watched frames
@@ -156,6 +170,83 @@ def next.parts($D, $DC, $DM, $D3, mid: $MID, b: Gc.And(He.Side(y, max, q, us, ks
   (+side, s2) = b
   (kept, (Ti.tight(y, max, q, us, ks, w, x, far, m3, r3, He.Piece(far, g2, e3), new3, old3, Lc.take(i, zs), st, ps, side), Lm.stays.trans(ks, m, m2, m3, s1, s2)))
 
+# the state of the lane, and that of the heap of its lemmas
+def leg.state($D, +c: Ss.Call, $DM) -> {$S2 == $SL : Nt.State}:
+  Rx.state.eq($O2, m2, r2, Fa.Eng(far, g2))
+
+# The last function on the way
+# ---------------------------
+
+# the states of the lane at the start of the code
+def lane.start($D, +c: Ss.Call, $DM) -> {Bl.Lane.state($P, $H2) == $SL : Nt.State}:
+  Equal.cong(Hp.Eng, Nt.State, e => Lm.St(m2, r2, e, us), Bl.Far.eng(far, g2), Fa.Eng(far, g2), Ti.far.eng(far, g2))
+
+def lane.first($D) -> {Bl.Lane.state($P, $H) == $S0 : Nt.State}:
+  Equal.cong(Hp.Eng, Nt.State, e => Lm.St(m, r, e, us), Bl.Far.eng(far, g), Fa.Eng(far, g), Ti.far.eng(far, g))
+
+def without.by($D, $DC, $BEG, $DM, go: Pc.Passes(La.Frames.only(Nil{}), n, C, ws, $S0, $GS, P.Stop{p, f, ws2, $SL})) -> Bl.Without($X, $P, n, f, ws, $H, p, f, ws2, $H2):
+  Inr{(C, (code0, (%Equal.sym(Nt.State, Bl.Lane.state($P, $H), $S0, lane.first($A)) : Pc.Passes(La.Frames.only(Nil{}), n, C, ws, _, $GS, P.Stop{p, f, ws2, Bl.Lane.state($P, $H2)});
+    %Equal.sym(Nt.State, Bl.Lane.state($P, $H2), $SL, lane.start($A, c, $AM)) : Pc.Passes(La.Frames.only(Nil{}), n, C, ws, $S0, $GS, P.Stop{p, f, ws2, _}); go)))}
+
+def without.at($D, $DC, $BEG, $DM, +c0: Nt.Ins, +code2: {Nt.Fun.code(Nt.Fun.find($GS, f), List.length(&2, Nt.Wd, ws2)) == Some{C} : Maybe<&2, Nt.Ins>}, cm: $CAME) -> Bl.Without($X, $P, n, f, ws, $H, p, f, ws2, $H2):
+  match cm:
+    case Tuple{Inl{Tuple{e1, Tuple{e2, e3}}}, _}:
+      Inl{(e1, ({==}, (e2, e3)))}
+    case Tuple{Inr{go}, _}:
+      without.by($A, $AC, $BA, $AM, go)
+
+def without.of($D, $DC, $BEG, $DM, $WAY) -> Bl.Without($X, $P, n, f, ws, $H, p, f, ws2, $H2):
+  without.at($A, $AC, $BA, $AM, c0, code2, cm)
+
+def tested.of($D, $DC, $BEG, $DM, +c0: Nt.Ins, cm: $CAME) -> Co.Tested(C, c0, ws2, $SL):
+  (_, t) = cm
+  t
+
+# the run of the function f without a rule, from the lane
+def plain.run($D, $DC, $BEG, $DM, $WAY) -> {Ho.run(p, C, ws2, Bl.Lane.state($P, $H2), $GS) == Ru.Hop($RR, $GS) : Nt.Res}:
+  %Equal.sym(Nt.State, Bl.Lane.state($P, $H2), $SL, lane.start($A, c, $AM)) : {Ho.run(p, C, ws2, _, $GS) == Ru.Hop($RR, $GS) : Nt.Res}
+  Equal.trans(Nt.Res, Ho.run(p, C, ws2, $SL, $GS), Ho.run(p, c0, ws2, $SL, $GS), Ru.Hop($RR, $GS), Co.ho(C, c0, ws2, $SL, tested.of($A, $AC, $BA, $AM, c0, cm), p, $GS),
+    (%leg.state($A, c, $AM) : {Ho.run(p, c0, ws2, _, $GS) == Ru.Hop($RR, $GS) : Nt.Res}; Mu.hopped(p, c0, ws2, $S2, $GS)))
+
+# and with the rule that allows the frames that it made
+def next.run($D, $DC, $BEG, $DM, $WAY, $D3, +d: Ss.Call, +j: Nat, +o2: Ss.Go, +ws3: Words(), +b: Nt.Ins, +names: {Ss.Go.fn(o2) == Some{Ss.Call.fn(d)} : Maybe<&2, Nt.Fn>}, +code: {Nt.Fun.code(Nt.Fun.find($GS, Ss.Call.fn(d)), List.length(&2, Nt.Wd, ws3)) == Some{b} : Maybe<&2, Nt.Ins>},
+  +pg: {Hp.Eng.pages(e3) == He.Pages(far, g2) : Nat}, +as: List<&2, Nat>, +e: {$NR == Ng.Logs(as, Ss9Q.Go.leg(j, o2, ws3, $S3)) : Nt.Res}) -> {Hc.run(La.Frames.only(as), p, C, ws2, Bl.Lane.state($P, $H2), $GS) == Ho.tail(j, Ss.Call.fn(d), ws3, Bl.Lane.state($P, $K3)) : Nt.Res}:
+  %state.of($A, $O2, {==}, g2, $A3, pg) : {Hc.run(La.Frames.only(as), p, C, ws2, Bl.Lane.state($P, $H2), $GS) == Ho.tail(j, Ss.Call.fn(d), ws3, _) : Nt.Res}
+  %Equal.sym(Nt.State, Bl.Lane.state($P, $H2), $SL, lane.start($A, c, $AM)) : {Hc.run(La.Frames.only(as), p, C, ws2, _, $GS) == Ho.tail(j, Ss.Call.fn(d), ws3, $S3) : Nt.Res}
+  Equal.trans(Nt.Res, Hc.run(La.Frames.only(as), p, C, ws2, $SL, $GS), Hc.run(La.Frames.only(as), p, c0, ws2, $SL, $GS), Ho.tail(j, Ss.Call.fn(d), ws3, $S3), Co.ck(C, c0, ws2, $SL, tested.of($A, $AC, $BA, $AM, c0, cm), p, as, $GS),
+    (%leg.state($A, c, $AM) : {Hc.run(La.Frames.only(as), p, c0, ws2, _, $GS) == Ho.tail(j, Ss.Call.fn(d), ws3, $S3) : Nt.Res}; Ls.said.run(p, c0, ws2, $S2, $GS, Qu.helpers(y, st, ps), as, o2, j, Ss.Call.fn(d), ws3, $S3, b, names, code, e)))
+
+def next.call($D, $DC, $BEG, $DM, $WAY, $D3, +d: Ss.Call, +j: Nat, +o2: Ss.Go, +ws3: Words(), +b: Nt.Ins, +names: {Ss.Go.fn(o2) == Some{Ss.Call.fn(d)} : Maybe<&2, Nt.Fn>}, +code: {Nt.Fun.code(Nt.Fun.find($GS, Ss.Call.fn(d)), List.length(&2, Nt.Wd, ws3)) == Some{b} : Maybe<&2, Nt.Ins>},
+  +pg: {Hp.Eng.pages(e3) == He.Pages(far, g2) : Nat}, sa: Ls.Said($NR, Ss9Q.Go.leg(j, o2, ws3, $S3), d, ws3, m3)) -> Bl.Next.call($X, $P, $H, n, o, ws, d, j, o2, ws3, $K3):
+  (+as, (+e, +nw)) = sa
+  (f, (Ss.Call.fn(d), (p, (f, (ws2, ($H2, (C, (as, ((names0, names), (without.of($A, $AC, $BA, $AM, $WA), (code2, (next.run($A, $AC, $BA, $AM, $WA, $A3, d, j, o2, ws3, b, names, code, pg, as, e), nw))))))))))))
+
+# the run ends in this function
+def quit.now($D, $DC, $BEG, $DM, $WAY, +z: Nt.Res, +e: {Ru.Hop($RR, $GS) == Bl.Last.is(z) : Nt.Res}) -> $QU:
+  Inl{(f, (p, (f, (ws2, ($H2, (C, (names0, (without.of($A, $AC, $BA, $AM, $WA), (code2, Inl{Equal.trans(Nt.Res, Ho.run(p, C, ws2, Bl.Lane.state($P, $H2), $GS), Ru.Hop($RR, $GS), Bl.Last.is(z), plain.run($A, $AC, $BA, $AM, $WA), e)})))))))))}
+
+# or in Rt.output
+def out.res(+q: Nat, +d: Nt.Ins, +s: Nt.State, +k: Nt.State, +gs: List<&2, Nt.Fun>, +cd: {Nt.Fun.code(Nt.Fun.find(gs, Nt.Fn.rt{Sl.Rt.output()}), 4n) == Some{d} : Maybe<&2, Nt.Ins>}, +run: {Ho.run(q, d, Sm.Args(), s, gs) == Ho.done(Nt.Status.memory(), k) : Nt.Res}) -> {Leg.Last(Leg.jump(q, Nt.Fn.rt{Sl.Rt.output()}, Sm.Args(), s), gs) == Nt.Res.ret{Nt.Status.memory(), k} : Nt.Res}:
+  %Equal.sym(Maybe<&2, Nt.Ins>, Nt.Fun.code(Nt.Fun.find(gs, Nt.Fn.rt{Sl.Rt.output()}), 4n), Some{d}, cd) : {Nt.Res.code(_, b => Nt.Ins.run(q, b, Sm.Args(), s, gs)) == Nt.Res.ret{Nt.Status.memory(), k} : Nt.Res}
+  Equal.trans(Nt.Res, Nt.Ins.run(q, d, Sm.Args(), s, gs), Ho.Last(Ho.run(q, d, Sm.Args(), s, gs), gs), Nt.Res.ret{Nt.Status.memory(), k}, Ho.last(q, d, Sm.Args(), s, gs), (%Equal.sym(Nt.Res, Ho.run(q, d, Sm.Args(), s, gs), Ho.done(Nt.Status.memory(), k), run) : {Ho.Last(_, gs) == Nt.Res.ret{Nt.Status.memory(), k} : Nt.Res}; {==}))
+
+def out.tail(+q: Nat, +d: Nt.Ins, +s: Nt.State, +gs: List<&2, Nt.Fun>, +cd: {Nt.Fun.code(Nt.Fun.find(gs, Nt.Fn.rt{Sl.Rt.output()}), 4n) == Some{d} : Maybe<&2, Nt.Ins>}) -> {Ru.Hop(Leg.jump(q, Nt.Fn.rt{Sl.Rt.output()}, Sm.Args(), s), gs) == Ho.tail(q, Nt.Fn.rt{Sl.Rt.output()}, Sm.Args(), s) : Nt.Res}:
+  %Equal.sym(Maybe<&2, Nt.Ins>, Nt.Fun.code(Nt.Fun.find(gs, Nt.Fn.rt{Sl.Rt.output()}), 4n), Some{d}, cd) : {Nt.Res.code(_, b => Ho.tail(q, Nt.Fn.rt{Sl.Rt.output()}, Sm.Args(), s)) == Ho.tail(q, Nt.Fn.rt{Sl.Rt.output()}, Sm.Args(), s) : Nt.Res}
+  {==}
+
+def quit.at($D, $DC, $BEG, $DM, $WAY, $D3, +z: Nt.Res, +q0: Nat, +d: Nt.Ins, +k: Nt.State, +pg: {Hp.Eng.pages(e3) == He.Pages(far, g2) : Nat}, +e: {$RR == Leg.jump(q0, Nt.Fn.rt{Sl.Rt.output()}, Sm.Args(), $S3) : Nt.Res}, +cd: {Nt.Fun.code(Nt.Fun.find($GS, Nt.Fn.rt{Sl.Rt.output()}), 4n) == Some{d} : Maybe<&2, Nt.Ins>},
+  +run: {Ho.run(q0, d, Sm.Args(), $S3, $GS) == Ho.done(Nt.Status.memory(), k) : Nt.Res}, +zk: {z == Nt.Res.ret{Nt.Status.memory(), k} : Nt.Res}) -> $QU:
+  Inl{(f, (p, (f, (ws2, ($H2, (C, (names0, (without.of($A, $AC, $BA, $AM, $WA), (code2, Inr{(q0, (Sm.Args(), ($K3, (d, ((%state.of($A, $O2, {==}, g2, $A3, pg) : {Ho.run(p, C, ws2, Bl.Lane.state($P, $H2), $GS) == Ho.tail(q0, Nt.Fn.rt{Sl.Rt.output()}, Sm.Args(), _) : Nt.Res};
+      Equal.trans(Nt.Res, Ho.run(p, C, ws2, Bl.Lane.state($P, $H2), $GS), Ru.Hop($RR, $GS), Ho.tail(q0, Nt.Fn.rt{Sl.Rt.output()}, Sm.Args(), $S3), plain.run($A, $AC, $BA, $AM, $WA),
+        (%Equal.sym(Nt.Res, $RR, Leg.jump(q0, Nt.Fn.rt{Sl.Rt.output()}, Sm.Args(), $S3), e) : {Ru.Hop(_, $GS) == Ho.tail(q0, Nt.Fn.rt{Sl.Rt.output()}, Sm.Args(), $S3) : Nt.Res}; out.tail(q0, d, $S3, $GS, cd)))),
+    (cd, (%state.of($A, $O2, {==}, g2, $A3, pg) : {Ho.run(q0, d, Sm.Args(), _, $GS) == Bl.Last.is(z) : Nt.Res}; %Equal.sym(Nt.Res, z, Nt.Res.ret{Nt.Status.memory(), k}, zk) : {Ho.run(q0, d, Sm.Args(), $S3, $GS) == Bl.Last.is(_) : Nt.Res}; run)))))))})))))))))}
+
+# the collector ends the run
+def full.last($D, $DC, $BEG, +z: Nt.Res, +s: Nt.State, +zs2: {z == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res}, h: Co.Stopped($GS, n, C, ws, $S0, s)) -> $QU:
+  (+j, (+f1, (+vs, (+d, (+ps1, (+cd, +run)))))) = h
+  Inl{(f, (j, (f1, (vs, ($H, (d, (names0, (Inr{(C, (code0, (%Equal.sym(Nt.State, Bl.Lane.state($P, $H), $S0, lane.first($A)) : Pc.Passes(La.Frames.only(Nil{}), n, C, ws, _, $GS, P.Stop{j, f1, vs, _}); ps1)))},
+    (cd, Inl{(%Equal.sym(Nt.State, Bl.Lane.state($P, $H), $S0, lane.first($A)) : {Ho.run(j, d, vs, _, $GS) == Bl.Last.is(z) : Nt.Res}; %Equal.sym(Nt.Res, z, Nt.Res.ret{Nt.Status.memory(), s}, zs2) : {Ho.run(j, d, vs, $S0, $GS) == Bl.Last.is(_) : Nt.Res}; run)})))))))))}
+
 # how many frames the call d has
 def least.way(w0: Fl.Way, +o: Ow.Own, +f: Nt.Fn, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, +wsu: Ss.T(Ss.Way.suits(w0, vs)), g: Ss.T(Sg.Way.good(o, w0, fs))) -> Ss.T(Sg.Least(o, 1n+Bl.Len(S.Call.frames(Ss.Call.block{f, w0, vs, fs})))):
   match w0:
@@ -197,40 +288,46 @@ def next.cells($D, $DC, $DM, $D3, +d: Ss.Call, +ws3: Words(), +gc: Ss.T(Ss.Call.
   (_, (_, (_, (_, (+h2, (mv, +few)))))) = mid
   cells.of($A, $AC, $AM, $A3, d, ws3, gc, gd, all, h2, mv, few, next.stays($A, $AC, $AM, $A3, few, since))
 
-def next.made($D, $DC, $BEG, $DM, $D3, +d: Ss.Call, +j: Nat, +o2: Ss.Go, +ws3: Words(), +b: Nt.Ins, +names: {Ss.Go.fn(o2) == Some{Ss.Call.fn(d)} : Maybe<&2, Nt.Fn>}, +suits: Ss.T(Ss.Go.suits(o2, d)), +good: Ss.T(Ss.Call.is_good(d)), +all: SsQ.Here.all($O2, $H3, Ss.Call.trees(d), ws3),
-  +pg: {Hp.Eng.pages(e3) == He.Pages(far, g2) : Nat}, +same: Bl.Same.cells(w, i, c, ws, m, d, ws3, m3), parts: Gc.And(En.Kept(x, Ss.Call.trees(c), zs, i), Gc.And(Bl.Lane.tight($X, $P, $K3, Lc.take(i, zs)), Bl.Lane.stays($P, $H, $K3))), pass: P.Passes(n, C, ws, $S0, $GS, P.Stop{j, Ss.Call.fn(d), ws3, $S3})) ->
+def next.made($D, $DC, $BEG, $DM, $WAY, $D3, +d: Ss.Call, +j: Nat, +o2: Ss.Go, +ws3: Words(), +b: Nt.Ins, +names: {Ss.Go.fn(o2) == Some{Ss.Call.fn(d)} : Maybe<&2, Nt.Fn>}, +suits: Ss.T(Ss.Go.suits(o2, d)), +good: Ss.T(Ss.Call.is_good(d)), +all: SsQ.Here.all($O2, $H3, Ss.Call.trees(d), ws3),
+  +pg: {Hp.Eng.pages(e3) == He.Pages(far, g2) : Nat}, +same: Bl.Same.cells(w, i, c, ws, m, d, ws3, m3), +nc: Bl.Next.call($X, $P, $H, n, o, ws, d, j, o2, ws3, $K3), parts: Gc.And(En.Kept(x, Ss.Call.trees(c), zs, i), Gc.And(Bl.Lane.tight($X, $P, $K3, Lc.take(i, zs)), Bl.Lane.stays($P, $H, $K3))), pass: P.Passes(n, C, ws, $S0, $GS, P.Stop{j, Ss.Call.fn(d), ws3, $S3})) ->
   Bl.Is.next($X, $P, $H, zs, c, d, j, n, o, ws):
   (kept, (tight, stays)) = parts
   +pass2 = {(%state.of($A, $O2, {==}, g2, $A3, pg) : P.Passes(n, C, ws, $S0, $GS, P.Stop{j, Ss.Call.fn(d), ws3, _}); pass) : P.Passes(n, C, ws, $S0, $GS, P.Stop{j, Ss.Call.fn(d), ws3, Bl.Lane.state($P, $K3)})}
   +pass3 = {(%Equal.sym(Hp.Eng, Bl.Far.eng(far, g), Fa.Eng(far, g), Ti.far.eng(far, g)) : P.Passes(n, C, ws, Lm.St(m, r, _, us), $GS, P.Stop{j, Ss.Call.fn(d), ws3, Bl.Lane.state($P, $K3)}); pass2) : P.Passes(n, C, ws, Bl.Lane.state($P, $H), $GS, P.Stop{j, Ss.Call.fn(d), ws3, Bl.Lane.state($P, $K3)})}
-  (o2, (ws3, ($K3, (i, ((kept, same), ((f, (C, (Ss.Call.fn(d), (names0, (code0, (names, pass3)))))), ((names, suits), (tight, (Ti.all.to(Ss.Call.trees(d), m3, new3, old3, ks, ws3, Ow.all.lane(Ss.Call.trees(d), q, ks, Lg.Most(g2), r2, m2, us, [Gc.Spot{w, 960n}], He.Pages(far, g2), $DP, $WB, m3, new3, old3, ws3, all)), (stays, good))))))))))
+  (o2, (ws3, ($K3, (i, ((kept, (same, nc)), ((f, (C, (Ss.Call.fn(d), (names0, (code0, (names, pass3)))))), ((names, suits), (tight, (Ti.all.to(Ss.Call.trees(d), m3, new3, old3, ks, ws3, Ow.all.lane(Ss.Call.trees(d), q, ks, Lg.Most(g2), r2, m2, us, [Gc.Spot{w, 960n}], He.Pages(far, g2), $DP, $WB, m3, new3, old3, ws3, all)), (stays, good))))))))))
 
 # Flow is wrong at the next call; or both stop there; or the lane makes it
 def Came($D, $DC, +d: Ss.Call, +j: Nat, +z: Nt.Res) -> Data:
-  Gc.Alt({Ss.Call.step($BS, d) == Fl.Step.wrong{} : Fl.Step}, Gc.Alt(Gc.And({Ss.Call.step($BS, d) == Fl.Step.stuck{} : Fl.Step}, {z == Nt.Res.trap{} : Nt.Res}), Bl.Is.next($X, $P, $H, zs, c, d, j, n, o, ws)))
+  Gc.Alt({Ss.Call.step($BS, d) == Fl.Step.wrong{} : Fl.Step}, Gc.Alt(Gc.And({Ss.Call.step($BS, d) == Fl.Step.stuck{} : Fl.Step}, Gc.And({z == Nt.Res.trap{} : Nt.Res}, $QU)), Bl.Is.next($X, $P, $H, zs, c, d, j, n, o, ws)))
 
-def came.of($D, $DC, $BEG, $DM, $D3, +d: Ss.Call, +j: Nat, +o2: Ss.Go, +ws3: Words(), +z: Nt.Res, +rr: Nt.Res, +ez: {z == Leg.Last(rr, $GS) : Nt.Res}, hits: $HITS, +mid: $MID, +er: {rr == Ss9Q.Go.leg(j, o2, ws3, $S3) : Nt.Res},
+def came.of($D, $DC, $BEG, $DM, $WAY, $D3, +d: Ss.Call, +j: Nat, +o2: Ss.Go, +ws3: Words(), +z: Nt.Res, $EZ, hits: $HITS, +mid: $MID, +sa: Ls.Said($NR, Ss9Q.Go.leg(j, o2, ws3, $S3), d, ws3, m3), +er: {$RR == Ss9Q.Go.leg(j, o2, ws3, $S3) : Nt.Res},
   +names: {Ss.Go.fn(o2) == Some{Ss.Call.fn(d)} : Maybe<&2, Nt.Fn>}, +suits: Ss.T(Ss.Go.suits(o2, d)), +gc: Ss.T(Ss.Call.is_good(c)), +good0: Ss.T(Sg.Call.good($O2, d)), +all: SsQ.Here.all($O2, $H3, Ss.Call.trees(d), ws3), +live: SsQ.Here.live($O2, $X, $H3), +room: Gc.Regs.room(r3, 0n), +since: NwQ.Since($O2, $X, $L2, $H3),
   co: Nx.Coming($BS, $GS, d, o2, ws3, j, $S3)) -> Came($A, $AC, d, j, z):
   match co:
     case Inl{e}:
       Inl{e}
-    case Inr{Inl{Tuple{e, t}}}:
-      Inr{Inl{(e, Equal.trans(Nt.Res, z, Leg.Last(rr, $GS), Nt.Res.trap{}, ez, (%Equal.sym(Nt.Res, rr, Ss9Q.Go.leg(j, o2, ws3, $S3), er) : {Leg.Last(_, $GS) == Nt.Res.trap{} : Nt.Res};
-        Equal.trans(Nt.Res, Leg.Last(Ss9Q.Go.leg(j, o2, ws3, $S3), $GS), Ss.Go.run(j, o2, ws3, $S3, $GS), Nt.Res.trap{}, leg.last(o2, j, ws3, $S3, $GS), t))))}}
+    case Inr{Inl{Tuple{e, Tuple{+t, +ht}}}}:
+      +zt = {Equal.trans(Nt.Res, z, Leg.Last($RR, $GS), Nt.Res.trap{}, ez, (%Equal.sym(Nt.Res, $RR, Ss9Q.Go.leg(j, o2, ws3, $S3), er) : {Leg.Last(_, $GS) == Nt.Res.trap{} : Nt.Res};
+        Equal.trans(Nt.Res, Leg.Last(Ss9Q.Go.leg(j, o2, ws3, $S3), $GS), Ss.Go.run(j, o2, ws3, $S3, $GS), Nt.Res.trap{}, leg.last(o2, j, ws3, $S3, $GS), t))) : {z == Nt.Res.trap{} : Nt.Res}}
+      Inr{Inl{(e, (zt, quit.now($A, $AC, $BA, $AM, $WA, z, (%Equal.sym(Nt.Res, z, Nt.Res.trap{}, zt) : {Ru.Hop($RR, $GS) == Bl.Last.is(_) : Nt.Res}; %Equal.sym(Nt.Res, $RR, Ss9Q.Go.leg(j, o2, ws3, $S3), er) : {Ru.Hop(_, $GS) == Nt.Res.trap{} : Nt.Res}; ht))))}}
     case Inr{Inr{Tuple{+b, +code}}}:
-      Inr{Inr{next.made($A, $AC, $BA, $AM, $A3, d, j, o2, ws3, b, names, suits, Sg.plain($O2, d, good0), all, live.pages($A, c, ws2, g2, m2, r2, $A3, live), next.cells($A, $AC, $AM, $A3, d, ws3, gc, good0, all, since, mid), next.parts($A, $AC, $AM, $A3, mid, next.back($A, $AC, $AM, $A3, mid, live, room, since)),
-        hits(P.Stop{j, Ss.Call.fn(d), ws3, $S3})((%Equal.sym(Nt.Res, rr, Ss9Q.Go.leg(j, o2, ws3, $S3), er) : Leg.Hits(_, $GS, P.Stop{j, Ss.Call.fn(d), ws3, $S3}); leg.hits(o2, j, Ss.Call.fn(d), ws3, $S3, $GS, b, names, code))))}}
+      +pg = {live.pages($A, c, ws2, g2, m2, r2, $A3, live) : {Hp.Eng.pages(e3) == He.Pages(far, g2) : Nat}}
+      Inr{Inr{next.made($A, $AC, $BA, $AM, $WA, $A3, d, j, o2, ws3, b, names, suits, Sg.plain($O2, d, good0), all, pg, next.cells($A, $AC, $AM, $A3, d, ws3, gc, good0, all, since, mid), next.call($A, $AC, $BA, $AM, $WA, $A3, d, j, o2, ws3, b, names, code, pg, sa), next.parts($A, $AC, $AM, $A3, mid, next.back($A, $AC, $AM, $A3, mid, live, room, since)),
+        hits(P.Stop{j, Ss.Call.fn(d), ws3, $S3})((%Equal.sym(Nt.Res, $RR, Ss9Q.Go.leg(j, o2, ws3, $S3), er) : Leg.Hits(_, $GS, P.Stop{j, Ss.Call.fn(d), ws3, $S3}); leg.hits(o2, j, Ss.Call.fn(d), ws3, $S3, $GS, b, names, code))))}}
+
+def said.eq($D, $DC, $DM, +c0: Nt.Ins, $D3, +d: Ss.Call, +j: Nat, +o2: Ss.Go, +ws3: Words(), sa: Ls.Said($NR, Ss9Q.Go.leg(j, o2, ws3, $S3), d, ws3, m3)) -> {$RR == Ss9Q.Go.leg(j, o2, ws3, $S3) : Nt.Res}:
+  (+as, (+e, _)) = sa
+  Ls.said.leg(p, c0, ws2, $S2, $GS, as, o2, j, ws3, $S3, e)
 
 def few.of(+y: Rt.Layout, +max: Nat, +st: Bls(), +ps: Pts(), lanes: Bl.Fix.lanes($X)) -> Lf.Few(st):
   (_, (_, (_, f))) = lanes
   f
 
-def came($D, $DC, $BEG, $DM, $FINE, +gc: Ss.T(Ss.Call.is_good(c)), +d: Ss.Call, +j: Nat, +z: Nt.Res, +rr: Nt.Res, call: Ss9Q.Is.call($O2, $GS, $L2, $X, d, j, rr), +ez: {z == Leg.Last(rr, $GS) : Nt.Res}, hits: $HITS, +mid: $MID) -> Came($A, $AC, d, j, z):
+def came($D, $DC, $BEG, $DM, $WAY, $FINE, +gc: Ss.T(Ss.Call.is_good(c)), +d: Ss.Call, +j: Nat, +z: Nt.Res, call: Ls.Is.said($O2, $L2, $X, d, j, $NR), $EZ, hits: $HITS, +mid: $MID) -> Came($A, $AC, d, j, z):
   match call:
-    case Tuple{+o2, Tuple{+ws3, Tuple{Ss.Here{+m3, +r3, +e3, +new3, +old3}, Tuple{+er, Tuple{Tuple{+names, +suits}, Tuple{Tuple{+live, +room}, Tuple{+all, Tuple{+good, +since}}}}}}}}:
+    case Tuple{+o2, Tuple{+ws3, Tuple{Ss.Here{+m3, +r3, +e3, +new3, +old3}, Tuple{+sa, Tuple{Tuple{+names, +suits}, Tuple{Tuple{+live, +room}, Tuple{+all, Tuple{+good, +since}}}}}}}}:
       +len = {Equal.trans(Nat, List.length(&2, Nt.Wd, ws3), Gc.Tree.count(Ss.Call.trees(d)), Nx.Call.count(d), Ti.all.count(Ss.Call.trees(d), m3, new3, old3, ks, ws3, Ow.all.lane(Ss.Call.trees(d), q, ks, Lg.Most(g2), r2, m2, us, [Gc.Spot{w, 960n}], He.Pages(far, g2), $DP, $WB, m3, new3, old3, ws3, all)), Nx.count(d, Sg.plain($O2, d, good))) : {List.length(&2, Nt.Wd, ws3) == Nx.Call.count(d) : Nat}}
-      came.of($A, $AC, $BA, $AM, $A3, d, j, o2, ws3, z, rr, ez, hits, mid, er, names, suits, gc, good, all, live, room, since,
+      came.of($A, $AC, $BA, $AM, $WA, $A3, d, j, o2, ws3, z, ez, hits, mid, sa, said.eq($A, $AC, $AM, c0, $A3, d, j, o2, ws3, sa), names, suits, gc, good, all, live, room, since,
         Nx.coming(d, y, st, ps, fine.fit(y, max, st, ps, fine), fine.named(y, max, st, ps, fine), few.of(y, max, st, ps, lanes), o2, ws3, j, $S3, names, suits, len))
 
 # The ends
@@ -252,8 +349,8 @@ def next.law($D, $DC, +z: Nt.Res, +i1: Nat, +s: Fl.State, +d: Ss.Call, +j: Nat, 
   match ca:
     case Inl{+e}:
       Inl{(Nat.add(i1, 1n), Rf.run.on(i1, 0n, $BS, $T, s, Fl.Step.wrong{}, path.run($BS, i1, $T, s, path), Equal.trans(Fl.Step, Fl.State.step($BS, s), Ss.Call.step($BS, d), Fl.Step.wrong{}, step, e)))}
-    case Inr{Inl{Tuple{+e, t}}}:
-      Inr{Inl{((Nat.add(i1, 1n), Rf.run.on(i1, 0n, $BS, $T, s, Fl.Step.stuck{}, path.run($BS, i1, $T, s, path), Equal.trans(Fl.Step, Fl.State.step($BS, s), Ss.Call.step($BS, d), Fl.Step.stuck{}, step, e))), Inr{t})}}
+    case Inr{Inl{Tuple{+e, Tuple{t, qu}}}}:
+      Inr{Inl{(((Nat.add(i1, 1n), Rf.run.on(i1, 0n, $BS, $T, s, Fl.Step.stuck{}, path.run($BS, i1, $T, s, path), Equal.trans(Fl.Step, Fl.State.step($BS, s), Ss.Call.step($BS, d), Fl.Step.stuck{}, step, e))), Inr{t}), qu)}}
     case Inr{Inr{k}}:
       Inr{Inr{Inr{Inr{Inl{(i1, (s, (d, (j, (path, (step, (to, (fuel, k))))))))}}}}}
 
@@ -265,63 +362,83 @@ def pass.law($D, $DC, +z: Nt.Res, +d: Ss.Call, +j: Nat, +step: {$T == Ss.Call.st
   match ca:
     case Inl{e}:
       Inl{(0n, zero.run($BS, $T, Fl.Step.wrong{}, Equal.trans(Fl.Step, $T, Ss.Call.step($BS, d), Fl.Step.wrong{}, step, e), {==}))}
-    case Inr{Inl{Tuple{e, t}}}:
-      Inr{Inl{((0n, zero.run($BS, $T, Fl.Step.stuck{}, Equal.trans(Fl.Step, $T, Ss.Call.step($BS, d), Fl.Step.stuck{}, step, e), {==})), Inr{t})}}
+    case Inr{Inl{Tuple{e, Tuple{t, qu}}}}:
+      Inr{Inl{(((0n, zero.run($BS, $T, Fl.Step.stuck{}, Equal.trans(Fl.Step, $T, Ss.Call.step($BS, d), Fl.Step.stuck{}, step, e), {==})), Inr{t}), qu)}}
     case Inr{Inr{k}}:
       Inr{Inr{Inr{Inr{Inr{(d, (j, (step, (to, (rank, (fuel, k))))))}}}}}
 
-def stuck.law($D, $DC, +z: Nt.Res, +rr: Nt.Res, +ez: {z == Leg.Last(rr, $GS) : Nt.Res}, h: Ss9Q.Ends.stuck($GS, $X, $T, rr)) -> $LAW:
+# the plain run, from the noted one
+def rr.of($D, $DC, $DM, +c0: Nt.Ins, +q0: Nt.Res, +e: {$NR == q0 : Nt.Res}) -> {$RR == Ng.Strip(q0) : Nt.Res}:
+  %e : {$RR == Ng.Strip(_) : Nt.Res}
+  Ng.strip(p, c0, ws2, $S2, $GS)
+
+def stuck.law($D, $DC, $BEG, $DM, $WAY, +z: Nt.Res, $EZ, h: Ss9Q.Ends.stuck($GS, $X, $T, $NR)) -> $LAW:
   match h:
-    case Tuple{f, Inl{Tuple{+s, +e}}}:
-      Inr{Inl{(f, Inl{(s, Equal.trans(Nt.Res, z, Leg.Last(rr, $GS), Nt.Res.ret{Nt.Status.none(), s}, ez, (%Equal.sym(Nt.Res, rr, Leg.done(Nt.Status.none(), s), e) : {Leg.Last(_, $GS) == Nt.Res.ret{Nt.Status.none(), s} : Nt.Res}; {==})))})}}
-    case Tuple{f, Inr{+e}}:
-      Inr{Inl{(f, Inr{Equal.trans(Nt.Res, z, Leg.Last(rr, $GS), Nt.Res.trap{}, ez, (%Equal.sym(Nt.Res, rr, Nt.Res.trap{}, e) : {Leg.Last(_, $GS) == Nt.Res.trap{} : Nt.Res}; {==}))})}}
+    case Tuple{f0, Inl{Tuple{+s, +e}}}:
+      +er = {rr.of($A, $AC, $AM, c0, Leg.done(Nt.Status.none(), s), e) : {$RR == Leg.done(Nt.Status.none(), s) : Nt.Res}}
+      +zt = {Equal.trans(Nt.Res, z, Leg.Last($RR, $GS), Nt.Res.ret{Nt.Status.none(), s}, ez, (%Equal.sym(Nt.Res, $RR, Leg.done(Nt.Status.none(), s), er) : {Leg.Last(_, $GS) == Nt.Res.ret{Nt.Status.none(), s} : Nt.Res}; {==})) : {z == Nt.Res.ret{Nt.Status.none(), s} : Nt.Res}}
+      Inr{Inl{((f0, Inl{(s, zt)}), quit.now($A, $AC, $BA, $AM, $WA, z, (%Equal.sym(Nt.Res, z, Nt.Res.ret{Nt.Status.none(), s}, zt) : {Ru.Hop($RR, $GS) == Bl.Last.is(_) : Nt.Res}; %Equal.sym(Nt.Res, $RR, Leg.done(Nt.Status.none(), s), er) : {Ru.Hop(_, $GS) == Ho.done(Nt.Status.none(), s) : Nt.Res}; {==})))}}
+    case Tuple{f0, Inr{+e}}:
+      +er = {rr.of($A, $AC, $AM, c0, Nt.Res.trap{}, e) : {$RR == Nt.Res.trap{} : Nt.Res}}
+      +zt = {Equal.trans(Nt.Res, z, Leg.Last($RR, $GS), Nt.Res.trap{}, ez, (%Equal.sym(Nt.Res, $RR, Nt.Res.trap{}, er) : {Leg.Last(_, $GS) == Nt.Res.trap{} : Nt.Res}; {==})) : {z == Nt.Res.trap{} : Nt.Res}}
+      Inr{Inl{((f0, Inr{zt}), quit.now($A, $AC, $BA, $AM, $WA, z, (%Equal.sym(Nt.Res, z, Nt.Res.trap{}, zt) : {Ru.Hop($RR, $GS) == Bl.Last.is(_) : Nt.Res}; %Equal.sym(Nt.Res, $RR, Nt.Res.trap{}, er) : {Ru.Hop(_, $GS) == Nt.Res.trap{} : Nt.Res}; {==})))}}
 
 def steps.of(+n: Nat, +p: Nat, +max: Nat, +b: Gc.Le(n, 2n+p), +lt: Gc.Lt(p, 1n+Gc.Steps(max))) -> Gc.Lt(n, $STEPS):
   K.le.lt(n, $STEPS, K.le.trans(1n+n, 3n+p, $STEPS, b, K.lt.le(p, 1n+Gc.Steps(max), lt)))
 
-def more.law($D, $DC, $DM, +z: Nt.Res, +rr: Nt.Res, +ez: {z == Leg.Last(rr, $GS) : Nt.Res}, mid: $MID, h: Ss.Ends.more(Sn.Code.steps($X), p, rr)) -> $LAW:
+def more.law($D, $DC, $DM, +c0: Nt.Ins, +z: Nt.Res, $EZ, mid: $MID, h: Ss.Ends.more(Sn.Code.steps($X), p, $NR)) -> $LAW:
   (_, (_, (_, ((_, +b), _)))) = mid
   (+e, +lt) = h
-  Inr{Inr{Inl{(Equal.trans(Nt.Res, z, Leg.Last(rr, $GS), Nt.Res.more{}, ez, (%Equal.sym(Nt.Res, rr, Nt.Res.more{}, e) : {Leg.Last(_, $GS) == Nt.Res.more{} : Nt.Res}; {==})), steps.of(n, p, max, b, lt))}}}
+  Inr{Inr{Inl{(Equal.trans(Nt.Res, z, Leg.Last($RR, $GS), Nt.Res.more{}, ez, (%Equal.sym(Nt.Res, $RR, Nt.Res.more{}, rr.of($A, $AC, $AM, c0, Nt.Res.more{}, e)) : {Leg.Last(_, $GS) == Nt.Res.more{} : Nt.Res}; {==})), steps.of(n, p, max, b, lt))}}}
 
-def memory.law($D, $DC, +z: Nt.Res, +s: Nt.State, e: {z == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res}) -> $LAW:
-  Inr{Inr{Inr{Inl{((s, e), Inl{{==}})}}}}
+def memory.law($D, $DC, +z: Nt.Res, +s: Nt.State, e: {z == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res}, qu: $QU) -> $LAW:
+  Inr{Inr{Inr{Inl{(((s, e), Inl{{==}}), qu)}}}}
 
-def memory.at($D, $DC, +z: Nt.Res, +rr: Nt.Res, +ez: {z == Leg.Last(rr, $GS) : Nt.Res}, h: Ss9Q.Ends.memory($GS, $X, $T, rr)) -> $LAW:
+def memory.out($D, $DC, $BEG, $DM, $WAY, +z: Nt.Res, $EZ, h: Ls.Out.at($O2, $GS, $X, $RR)) -> $LAW:
   match h:
-    case Tuple{Tuple{+s, +e}, _}:
-      memory.law($A, $AC, z, s, Equal.trans(Nt.Res, z, Leg.Last(rr, $GS), Nt.Res.ret{Nt.Status.memory(), s}, ez, e))
+    case Tuple{+q0, Tuple{Ss.Here{+m3, +r3, +e3, +new3, +old3}, Tuple{+d, Tuple{+k, Tuple{+e, Tuple{+live, Tuple{+cd, +run}}}}}}}:
+      +zk = {Equal.trans(Nt.Res, z, Leg.Last($RR, $GS), Nt.Res.ret{Nt.Status.memory(), k}, ez, (%Equal.sym(Nt.Res, $RR, Leg.jump(q0, Nt.Fn.rt{Sl.Rt.output()}, Sm.Args(), $S3), e) : {Leg.Last(_, $GS) == Nt.Res.ret{Nt.Status.memory(), k} : Nt.Res}; out.res(q0, d, $S3, k, $GS, cd, run))) : {z == Nt.Res.ret{Nt.Status.memory(), k} : Nt.Res}}
+      memory.law($A, $AC, z, k, zk, quit.at($A, $AC, $BA, $AM, $WA, $A3, z, q0, d, k, live.pages($A, c, ws2, g2, m2, r2, $A3, live), e, cd, run, zk))
+
+def memory.at($D, $DC, $BEG, $DM, $WAY, $FINE, +hy: Lw.High(y, 8n), +z: Nt.Res, $EZ, h: No.Ends.memory($O2, $GS, $X, $T, $NR)) -> $LAW:
+  match h:
+    case Tuple{_, Tuple{_, +ou}}:
+      memory.out($A, $AC, $BA, $AM, $WA, z, ez, Ls.outs($O2, $GS, Lf.fine(y, st, ps, hy), $X, laid(y, max, st, ps, $O2, fine), p, c0, ws2, $S2, ou))
 
 # a function of the runtime ends
-def round.law($D, $DC, $BEG, $DM, $FINE, +gc: Ss.T(Ss.Call.is_good(c)), +z: Nt.Res, +rr: Nt.Res, e: Rd9Q.Round($O2, $GS, $L2, $X, Sn.Code.steps($X), 1n, p, c, rr), +ez: {z == Leg.Last(rr, $GS) : Nt.Res}, hits: $HITS, +mid: $MID) -> $LAW:
+def round.law($D, $DC, $BEG, $DM, $WAY, $FINE, +hy: Lw.High(y, 8n), +gc: Ss.T(Ss.Call.is_good(c)), +z: Nt.Res, e: Rd9Q.Round($O2, $GS, $L2, $X, Sn.Code.steps($X), 1n, p, c, $NR), $EZ, hits: $HITS, +mid: $MID) -> $LAW:
   match e:
     case Inl{h}:
       Inl{h}
     case Inr{Inl{h}}:
-      stuck.law($A, $AC, z, rr, ez, h)
+      stuck.law($A, $AC, $BA, $AM, $WA, z, ez, h)
     case Inr{Inr{Inl{h}}}:
-      more.law($A, $AC, $AM, z, rr, ez, mid, h)
+      more.law($A, $AC, $AM, c0, z, ez, mid, h)
     case Inr{Inr{Inr{Inl{h}}}}:
-      memory.at($A, $AC, z, rr, ez, h)
+      memory.at($A, $AC, $BA, $AM, $WA, fine, lanes, hy, z, ez, h)
     case Inr{Inr{Inr{Inr{Inl{Tuple{+i1, Tuple{+s, Tuple{+d, Tuple{+j, Tuple{+path, Tuple{+step, Tuple{+to, Tuple{_, Tuple{+fuel, call}}}}}}}}}}}}}}:
-      next.law($A, $AC, z, i1, s, d, j, path, step, to, mid.fuel($A, $AC, $AM, j, mid, fuel), came($A, $AC, $BA, $AM, fine, lanes, gc, d, j, z, rr, call, ez, hits, mid))
+      next.law($A, $AC, z, i1, s, d, j, path, step, to, mid.fuel($A, $AC, $AM, j, mid, fuel), came($A, $AC, $BA, $AM, $WA, fine, lanes, gc, d, j, z, Ls.is.one($O2, $GS, $L2, $X, d, j, $NR, call), ez, hits, mid))
     case Inr{Inr{Inr{Inr{Inr{Tuple{+d, Tuple{+j, Tuple{+step, Tuple{+to, Tuple{+rank, Tuple{_, Tuple{+fuel, call}}}}}}}}}}}}:
-      pass.law($A, $AC, z, d, j, step, to, rank, mid.fuel($A, $AC, $AM, j, mid, fuel), came($A, $AC, $BA, $AM, fine, lanes, gc, d, j, z, rr, call, ez, hits, mid))
+      pass.law($A, $AC, z, d, j, step, to, rank, mid.fuel($A, $AC, $AM, j, mid, fuel), came($A, $AC, $BA, $AM, $WA, fine, lanes, gc, d, j, z, Ls.is.one($O2, $GS, $L2, $X, d, j, $NR, call), ez, hits, mid))
 
 # a block ends
-def ends.law($D, $DC, $BEG, $DM, $FINE, +gc: Ss.T(Ss.Call.is_good(c)), +z: Nt.Res, +rr: Nt.Res, e: Ss9Q.Ends($O2, $GS, $L2, $X, Sn.Code.steps($X), 1n, p, $T, rr), +ez: {z == Leg.Last(rr, $GS) : Nt.Res}, hits: $HITS, +mid: $MID) -> $LAW:
+def ends.law($D, $DC, $BEG, $DM, $WAY, $FINE, +hy: Lw.High(y, 8n), +t9: Tp.Top, +gc: Ss.T(Ss.Call.is_good(c)), +z: Nt.Res, e: No.Ends($O2, t9, $GS, $L2, $X, Sn.Code.steps($X), 1n, p, $T, $NR), $EZ, hits: $HITS, +mid: $MID) -> $LAW:
   match e:
     case Inl{h}:
       Inl{h}
     case Inr{Inl{h}}:
-      stuck.law($A, $AC, z, rr, ez, h)
+      stuck.law($A, $AC, $BA, $AM, $WA, z, ez, h)
     case Inr{Inr{Inl{h}}}:
-      more.law($A, $AC, $AM, z, rr, ez, mid, h)
+      more.law($A, $AC, $AM, c0, z, ez, mid, h)
     case Inr{Inr{Inr{Inl{h}}}}:
-      memory.at($A, $AC, z, rr, ez, h)
+      memory.at($A, $AC, $BA, $AM, $WA, fine, lanes, hy, z, ez, h)
     case Inr{Inr{Inr{Inr{Tuple{+i1, Tuple{+s, Tuple{+d, Tuple{+j, Tuple{+path, Tuple{+step, Tuple{+to, Tuple{+fuel, call}}}}}}}}}}}}:
-      next.law($A, $AC, z, i1, s, d, j, path, step, Inl{to}, mid.fuel($A, $AC, $AM, j, mid, fuel), came($A, $AC, $BA, $AM, fine, lanes, gc, d, j, z, rr, call, ez, hits, mid))
+      next.law($A, $AC, z, i1, s, d, j, path, step, Inl{to}, mid.fuel($A, $AC, $AM, j, mid, fuel), came($A, $AC, $BA, $AM, $WA, fine, lanes, gc, d, j, z, Ls.is.top($O2, t9, $GS, $L2, $X, d, j, $NR, call), ez, hits, mid))
+
+def ends.any($D, $DC, $BEG, $DM, $WAY, $FINE, +hy: Lw.High(y, 8n), +gc: Ss.T(Ss.Call.is_good(c)), +z: Nt.Res, e: Hp.Ex(Tp.Top, t9 => No.Ends($O2, t9, $GS, $L2, $X, Sn.Code.steps($X), 1n, p, $T, $NR)), $EZ, hits: $HITS, +mid: $MID) -> $LAW:
+  match e:
+    case Tuple{+t9, e0}:
+      ends.law($A, $AC, $BA, $AM, $WA, fine, lanes, hy, t9, gc, z, e0, ez, hits, mid)
 
 # The start
 # ---------
@@ -343,18 +460,14 @@ def ready.all($D, $DC, $DM, +m0: Nat, +gc: Ss.T(Ss.Call.is_good(c)), rd: En.Read
   (_, (_, (_, (holds, _)))) = rd
   Ow.lane.back(Ss.Call.trees(c), q, ks, Lg.Most(g2), r2, m2, us, [Gc.Spot{w, 960n}], He.Pages(far, g2), $DP, $WB, m2, new2, old2, ws2, Ce.start(c, gc, m2, new2, old2, ks, ws2, holds))
 
-# the state of the lane, and that of the heap of its lemmas
-def leg.state($D, +c: Ss.Call, $DM) -> {$S2 == $SL : Nt.State}:
-  Rx.state.eq($O2, m2, r2, Fa.Eng(far, g2))
-
 def landed(l: Ss.Here, $D, $DC, +z: Nt.Res, +ez: {z == Ss.Go.run(n, o, ws, $S0, $GS) : Nt.Res}, +f: Nt.Fn, +m0: Nat, +n0: Nat, +c0: Nt.Ins, +begin: {Ss.Go.run(n, o, ws, $S0, $GS) == Nt.Ins.run(n, D.Fun.body(Sl.Fun.of(m0, f, n0, c0)), ws, $S0, $GS) : Nt.Res}, +p: Nat, +i: Nat, +ws2: Words(),
-  +rd: En.Ready($A0, Ss.Call.trees(c), m0, n, p, i, l, ws2, ws), +eq: {Nt.Ins.run(n, D.Fun.body(Sl.Fun.of(m0, f, n0, c0)), ws, $S0, $GS) == Nt.Ins.run(p, c0, ws2, En.State(us, far, l), $GS) : Nt.Res},
+  +rd: En.Ready($A0, Ss.Call.trees(c), m0, n, p, i, l, ws2, ws), +eq: {Nt.Ins.run(n, D.Fun.body(Sl.Fun.of(m0, f, n0, c0)), ws, $S0, $GS) == Nt.Ins.run(p, c0, ws2, En.State(us, far, l), $GS) : Nt.Res}, +cm: En.Came($GS, us, far, n, f, $BODY, c0, ws, $H, p, ws2, l),
   pass: (@+h: P.Stop -> P.Passes(p, c0, ws2, En.State(us, far, l), $GS, h) -> P.Passes(n, D.Fun.body(Sl.Fun.of(m0, f, n0, c0)), ws, $S0, $GS, h)), meet: $MEET) -> $LAW:
   match l:
     case Ss.Here{+m2, +r2, +g2, +new2, +old2}:
       +es = {leg.state($A, c, $AM) : {$S2 == $SL : Nt.State}}
       meet(p)(i)(m2)(r2)(g2)(new2)(old2)(ws2)(rd)(Equal.trans(Nt.Res, z, Ss.Go.run(n, o, ws, $S0, $GS), Leg.Last(Leg.run(p, c0, ws2, $S2, $GS), $GS), ez, Equal.trans(Nt.Res, Ss.Go.run(n, o, ws, $S0, $GS), Nt.Ins.run(n, D.Fun.body(Sl.Fun.of(m0, f, n0, c0)), ws, $S0, $GS), Leg.Last(Leg.run(p, c0, ws2, $S2, $GS), $GS), begin,
-        Equal.trans(Nt.Res, Nt.Ins.run(n, D.Fun.body(Sl.Fun.of(m0, f, n0, c0)), ws, $S0, $GS), Nt.Ins.run(p, c0, ws2, $S2, $GS), Leg.Last(Leg.run(p, c0, ws2, $S2, $GS), $GS), (%Equal.sym(Nt.State, $S2, $SL, es) : {Nt.Ins.run(n, D.Fun.body(Sl.Fun.of(m0, f, n0, c0)), ws, $S0, $GS) == Nt.Ins.run(p, c0, ws2, _, $GS) : Nt.Res}; eq), Leg.last(p, c0, ws2, $S2, $GS)))))(
+        Equal.trans(Nt.Res, Nt.Ins.run(n, D.Fun.body(Sl.Fun.of(m0, f, n0, c0)), ws, $S0, $GS), Nt.Ins.run(p, c0, ws2, $S2, $GS), Leg.Last(Leg.run(p, c0, ws2, $S2, $GS), $GS), (%Equal.sym(Nt.State, $S2, $SL, es) : {Nt.Ins.run(n, D.Fun.body(Sl.Fun.of(m0, f, n0, c0)), ws, $S0, $GS) == Nt.Ins.run(p, c0, ws2, _, $GS) : Nt.Res}; eq), Leg.last(p, c0, ws2, $S2, $GS)))))(cm)(
         +h => hit => pass(h)((%es : P.Passes(p, c0, ws2, _, $GS, h); Leg.passes(p, c0, ws2, $S2, $GS, h, hit))))
 
 def begins($D, $DC, +f: Nt.Fn, +m0: Nat, +n0: Nat, +c0: Nt.Ins, +names: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, +found: {Nt.Fun.find($GS, f) == Some{Sl.Fun.of(m0, f, n0, c0)} : Maybe<&2, Nt.Fun>}, +len: {List.length(&2, Nt.Wd, ws) == n0 : Nat}) ->
@@ -380,7 +493,7 @@ def wide.of(+y: Rt.Layout, +max: Nat, +st: Bls(), +ps: Pts(), lanes: Bl.Fix.lane
 def given.of($D, $DC, $FINE, wf: Bl.Where.fine($P, zs), +few: Gc.Le(Gc.Tree.count(Ss.Call.trees(c)), Nu.n40())) -> En.Given(y, $GS, x, Ss.Call.trees(c), zs):
   (hx, (_, (_, (_, pz)))) = wf
   +la = {fine.layout(y, max, st, ps, fine) : Gc.Layout.fine(y)}
-  ((la, (wide.of(y, max, st, ps, lanes), ((%Equal.sym(List<&2, Nt.Fun>, Wa.Funs(y), Rl.Runtime.funs(y), Lr.runtime(y)) : Gc.Funs.in(_, $GS); Ln.whole(Rl.Runtime.funs(y), st, ps, {==})), Lf.collector(y, st, ps, layout.grows(y, la))))), ((few, hx), (Rp.call(c), pz)))
+  ((la, (wide.of(y, max, st, ps, lanes), ((%Equal.sym(List<&2, Nt.Fun>, Wa.Funs(y), Rl.Runtime.funs(y), Lr.runtime(y)) : Gc.Funs.in(_, $GS); Ln.whole(Rl.Runtime.funs(y), st, ps, {==})), Lf.collector(y, st, ps, layout.grows(y, la))))), ((few, hx), (Rp.call(c), (pz, Qu.collectors(y, st, ps)))))
 
 # FACT: a function that is there comes to its own code, or there are too few steps, or no memory
 def start($D, $DC, $FINE, $OK, +z: Nt.Res, +ez: {z == Ss.Go.run(n, o, ws, $S0, $GS) : Nt.Res}, +f: Nt.Fn, +m0: Nat, +n0: Nat, +c0: Nt.Ins, +names: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, +en: {Gc.Tree.count(Ss.Call.trees(c)) == n0 : Nat}, +few: Gc.Le(n0, Nu.n40()),
@@ -390,34 +503,40 @@ def start($D, $DC, $FINE, $OK, +z: Nt.Res, +ez: {z == Ss.Go.run(n, o, ws, $S0, $
   +ez2 = {Equal.trans(Nt.Res, z, Ss.Go.run(n, o, ws, $S0, $GS), Nt.Ins.run(n, D.Fun.body(Sl.Fun.of(m0, f, n0, c0)), ws, $S0, $GS), ez, begin) : {z == Nt.Ins.run(n, D.Fun.body(Sl.Fun.of(m0, f, n0, c0)), ws, $S0, $GS) : Nt.Res}}
   En.enter(m0, $A, Ss.Call.trees(c), $GS, f, n0, c0, ws, side, given.of($A, $AC, fine, lanes, wf, (%Equal.sym(Nat, Gc.Tree.count(Ss.Call.trees(c)), n0, en) : Gc.Le(_, Nu.n40()); few)), holds, en, len, small, found, $LAW, n,
     e => lt => Inr{Inr{Inl{(Equal.trans(Nt.Res, z, Nt.Ins.run(n, D.Fun.body(Sl.Fun.of(m0, f, n0, c0)), ws, $S0, $GS), Nt.Res.more{}, ez2, e), lt)}}},
-    +s => e => memory.law($A, $AC, z, s, Equal.trans(Nt.Res, z, Nt.Ins.run(n, D.Fun.body(Sl.Fun.of(m0, f, n0, c0)), ws, $S0, $GS), Nt.Res.ret{Nt.Status.memory(), s}, ez2, e)),
-    +p => +i => +l => +ws2 => rd => eq => pass => landed(l, $A, $AC, z, ez, f, m0, n0, c0, begin, p, i, ws2, rd, eq, pass, meet))
+    +s => +e => st9 => memory.law($A, $AC, z, s, Equal.trans(Nt.Res, z, Nt.Ins.run(n, $BODY, ws, $S0, $GS), Nt.Res.ret{Nt.Status.memory(), s}, ez2, e),
+      full.last($A, $AC, f, $BODY, names, Nx.code.of(m0, f, n0, c0, ws, $GS, found, len), z, s, Equal.trans(Nt.Res, z, Nt.Ins.run(n, $BODY, ws, $S0, $GS), Nt.Res.ret{Nt.Status.memory(), s}, ez2, e), st9)),
+    +p => +i => +l => +ws2 => rd => eq => +cm => pass => landed(l, $A, $AC, z, ez, f, m0, n0, c0, begin, p, i, ws2, rd, eq, cm, pass, meet))
+
+# after a collection the function gets as many words
+def len.two($D, $DC, $DM, +m0: Nat, rd: En.Ready($A0, Ss.Call.trees(c), m0, n, p, i, $H2, ws2, ws)) -> {List.length(&2, Nt.Wd, ws2) == Gc.Tree.count(Ss.Call.trees(c)) : Nat}:
+  (_, (_, (_, (_, (e, _))))) = rd
+  e
 
 # a function whose code does what a call does
-def rt.law($D, $DC, $FINE, $OK, +z: Nt.Res, +ez: {z == Ss.Go.run(n, o, ws, $S0, $GS) : Nt.Res}, +f: Nt.Fn, +m0: Nat, +n0: Nat, +c0: Nt.Ins, +names: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, +en: {Gc.Tree.count(Ss.Call.trees(c)) == n0 : Nat}, +few: Gc.Le(n0, Nu.n40()),
+def rt.law($D, $DC, $FINE, $OK, +hy: Lw.High(y, 8n), +z: Nt.Res, +ez: {z == Ss.Go.run(n, o, ws, $S0, $GS) : Nt.Res}, +f: Nt.Fn, +m0: Nat, +n0: Nat, +c0: Nt.Ins, +names: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, +en: {Gc.Tree.count(Ss.Call.trees(c)) == n0 : Nat}, +few: Gc.Le(n0, Nu.n40()),
   +small: Gc.Le(m0, U32.to_nat(Gc.Ask.most())), +found: {Nt.Fun.find($GS, f) == Some{Sl.Fun.of(m0, f, n0, c0)} : Maybe<&2, Nt.Fun>},
   body: @+p: Nat -> @+m2: Words() -> @+r2: Gc.Regs -> @+g2: Hp.Eng -> @+new2: Spots() -> @+old2: Spots() -> @+ws2: Words() -> SsQ.Here.live($O2, $X, $L2) -> Ss.Here.room($L2, m0) -> SsQ.Here.all($O2, $L2, Ss.Call.trees(c), ws2) ->
-    Rd9Q.Round($O2, $GS, $L2, $X, Sn.Code.steps($X), 1n, p, c, Leg.run(p, c0, ws2, $S2, $GS))) -> $LAW:
+    Rd9Q.Round($O2, $GS, $L2, $X, Sn.Code.steps($X), 1n, p, c, $NR)) -> $LAW:
   +len = {Equal.trans(Nat, List.length(&2, Nt.Wd, ws), Gc.Tree.count(Ss.Call.trees(c)), n0, Ti.all.count(Ss.Call.trees(c), m, new, old, ks, ws, holds), en) : {List.length(&2, Nt.Wd, ws) == n0 : Nat}}
   start($A, $AC, fine, lanes, side, wf, holds, gc, z, ez, f, m0, n0, c0, names, en, few, small, found,
-    +p => +i => +m2 => +r2 => +g2 => +new2 => +old2 => +ws2 => +rd => +e2 => hits => round.law($A, $AC, f, D.Fun.body(Sl.Fun.of(m0, f, n0, c0)), names, Nx.code.of(m0, f, n0, c0, ws, $GS, found, len), $AM, fine, lanes, gc, z, Leg.run(p, c0, ws2, $S2, $GS),
+    +p => +i => +m2 => +r2 => +g2 => +new2 => +old2 => +ws2 => +rd => +e2 => +cm => hits => round.law($A, $AC, f, D.Fun.body(Sl.Fun.of(m0, f, n0, c0)), names, Nx.code.of(m0, f, n0, c0, ws, $GS, found, len), $AM, c0, cm, Nx.code.of(m0, f, n0, c0, ws2, $GS, found, Equal.trans(Nat, List.length(&2, Nt.Wd, ws2), Gc.Tree.count(Ss.Call.trees(c)), n0, len.two($A, $AC, $AM, m0, rd), en)), fine, lanes, hy, gc, z,
       body(p)(m2)(r2)(g2)(new2)(old2)(ws2)(ready.live($A, $AC, $AM, m0, rd))(ready.room($A, $AC, $AM, m0, rd))(ready.all($A, $AC, $AM, m0, gc, rd)), e2, hits, mid.of($A, $AC, $AM, m0, gc, wf, holds, rd)))
 
 # the same for a block
-def bl.law($D, $DC, $FINE, $OK, +z: Nt.Res, +ez: {z == Ss.Go.run(n, o, ws, $S0, $GS) : Nt.Res}, +f: Nt.Fn, +m0: Nat, +n0: Nat, +c0: Nt.Ins, +names: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, +en: {Gc.Tree.count(Ss.Call.trees(c)) == n0 : Nat}, +few: Gc.Le(n0, Nu.n40()),
+def bl.law($D, $DC, $FINE, $OK, +hy: Lw.High(y, 8n), +z: Nt.Res, +ez: {z == Ss.Go.run(n, o, ws, $S0, $GS) : Nt.Res}, +f: Nt.Fn, +m0: Nat, +n0: Nat, +c0: Nt.Ins, +names: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, +en: {Gc.Tree.count(Ss.Call.trees(c)) == n0 : Nat}, +few: Gc.Le(n0, Nu.n40()),
   +small: Gc.Le(m0, U32.to_nat(Gc.Ask.most())), +found: {Nt.Fun.find($GS, f) == Some{Sl.Fun.of(m0, f, n0, c0)} : Maybe<&2, Nt.Fun>},
   body: @+p: Nat -> @+m2: Words() -> @+r2: Gc.Regs -> @+g2: Hp.Eng -> @+new2: Spots() -> @+old2: Spots() -> @+ws2: Words() -> SsQ.Here.live($O2, $X, $L2) -> Ss.Here.room($L2, m0) -> SsQ.Here.all($O2, $L2, Ss.Call.trees(c), ws2) ->
-    Ss9Q.Ends($O2, $GS, $L2, $X, Sn.Code.steps($X), 1n, p, $T, Leg.run(p, c0, ws2, $S2, $GS))) -> $LAW:
+    Hp.Ex(Tp.Top, t9 => No.Ends($O2, t9, $GS, $L2, $X, Sn.Code.steps($X), 1n, p, $T, $NR))) -> $LAW:
   +len = {Equal.trans(Nat, List.length(&2, Nt.Wd, ws), Gc.Tree.count(Ss.Call.trees(c)), n0, Ti.all.count(Ss.Call.trees(c), m, new, old, ks, ws, holds), en) : {List.length(&2, Nt.Wd, ws) == n0 : Nat}}
   start($A, $AC, fine, lanes, side, wf, holds, gc, z, ez, f, m0, n0, c0, names, en, few, small, found,
-    +p => +i => +m2 => +r2 => +g2 => +new2 => +old2 => +ws2 => +rd => +e2 => hits => ends.law($A, $AC, f, D.Fun.body(Sl.Fun.of(m0, f, n0, c0)), names, Nx.code.of(m0, f, n0, c0, ws, $GS, found, len), $AM, fine, lanes, gc, z, Leg.run(p, c0, ws2, $S2, $GS),
+    +p => +i => +m2 => +r2 => +g2 => +new2 => +old2 => +ws2 => +rd => +e2 => +cm => hits => ends.any($A, $AC, f, D.Fun.body(Sl.Fun.of(m0, f, n0, c0)), names, Nx.code.of(m0, f, n0, c0, ws, $GS, found, len), $AM, c0, cm, Nx.code.of(m0, f, n0, c0, ws2, $GS, found, Equal.trans(Nat, List.length(&2, Nt.Wd, ws2), Gc.Tree.count(Ss.Call.trees(c)), n0, len.two($A, $AC, $AM, m0, rd), en)), fine, lanes, hy, gc, z,
       body(p)(m2)(r2)(g2)(new2)(old2)(ws2)(ready.live($A, $AC, $AM, m0, rd))(ready.room($A, $AC, $AM, m0, rd))(ready.all($A, $AC, $AM, m0, gc, rd)), e2, hits, mid.of($A, $AC, $AM, m0, gc, wf, holds, rd)))
 
 # The kinds of a call
 # -------------------
 
-def next.eq(+o2: Ow.Own, +gs: List<&2, Nt.Fun>, +h: Ss.Here, +x: Ss.Fix, +b: Nat, +k: Nat, +p: Nat, +t: Fl.Step, +t2: Fl.Step, +rr: Nt.Res, +e: {t == t2 : Fl.Step}, i: Ss9Q.Ends(o2, gs, h, x, b, k, p, t2, rr)) -> Ss9Q.Ends(o2, gs, h, x, b, k, p, t, rr):
-  %Equal.sym(Fl.Step, t, t2, e) : Ss9Q.Ends(o2, gs, h, x, b, k, p, _, rr)
+def next.eq(+o2: Ow.Own, +gs: List<&2, Nt.Fun>, +h: Ss.Here, +x: Ss.Fix, +b: Nat, +k: Nat, +p: Nat, +t: Fl.Step, +t2: Fl.Step, +nr: Nt.Res, +e: {t == t2 : Fl.Step}, i: Hp.Ex(Tp.Top, t9 => No.Ends(o2, t9, gs, h, x, b, k, p, t2, nr))) -> Hp.Ex(Tp.Top, t9 => No.Ends(o2, t9, gs, h, x, b, k, p, t, nr)):
+  %Equal.sym(Fl.Step, t, t2, e) : Hp.Ex(Tp.Top, t9 => No.Ends(o2, t9, gs, h, x, b, k, p, _, nr))
   i
 
 # the body of a block: its own code, or that of Array.new
@@ -426,24 +545,24 @@ def frames.start(+y: Rt.Layout, +q: R.Places, +ks: Spots(), +ens: Nat, +r0: Gc.R
   K.and.i(Re.Frames.are_good(fs), Nat.is_lt(Bl.Len(fs), 1n+Bl.Len(fs)), g, K.le.lt(Bl.Len(fs), 1n+Bl.Len(fs), K.le.refl(1n+Bl.Len(fs))))
 
 def block.body($DB, +c1: Fl.Code, +c0: Nt.Ins, +find: Fo.In($BS, Fl.Block{f, w0, $LEN, c1}), +fits: Ss.T(Fl.Way.fits(w0, $LEN) && Fl.Code.fits(c1, U32.to_nat(Fs.Room.most()))), +p: Nat, +m2: Words(), +r2: Gc.Regs, +g2: Hp.Eng, +new2: Spots(), +old2: Spots(), +ws2: Words(),
-  +live: SsQ.Here.live($O2, $X, $L2), +room: Ss.Here.room($L2, Fl.Code.room(c1)), +all: SsQ.Here.all($O2, $L2, Re.Block.trees(w0, f, vs, fs), ws2), bo: Be.Body($BS, f, w0, vs, c1, c0)) ->
-  Ss9Q.Ends($O2, $GS, $L2, $X, Sn.Code.steps($X), 1n, p, Fl.Step.next{Fl.State{c1, vs, fs}}, Leg.run(p, c0, ws2, $S2, $GS)):
-  match bo:
-    case Inl{+ec}:
-      %Equal.sym(Nt.Ins, c0, Sn.Gen.code(E.Way.gen(w0, $LEN, c1)), ec) : Ss9Q.Ends($O2, $GS, $L2, $X, Sn.Code.steps($X), 1n, p, Fl.Step.next{Fl.State{c1, vs, fs}}, Leg.run(p, _, ws2, $S2, $GS))
-      Bl9Q.plain.body($O2, $GS, Lf.fine(y, st, ps, hy), $X, laid(y, max, st, ps, $O2, fine), U32.to_nat(Fs.Room.most()), w0, vs, fs, f, $GF, gv, wsu, c1, K.and.r(Fl.Way.fits(w0, $LEN), Fl.Code.fits(c1, U32.to_nat(Fs.Room.most())), fits), p, $L2, ws2, live, room, all)
-    case Inr{Tuple{+t, Tuple{+blks, Tuple{+ew, Tuple{+eb, +ec}}}}}:
-      %Equal.sym(Nt.Ins, c0, Be.Fast(vs, c1), ec) : Ss9Q.Ends($O2, $GS, $L2, $X, Sn.Code.steps($X), 1n, p, Fl.Step.next{Fl.State{c1, vs, fs}}, Leg.run(p, _, ws2, $S2, $GS))
-      Bl9Q.fast.body($O2, $GS, Lf.fine(y, st, ps, hy), $X, laid(y, max, st, ps, $O2, fine), U32.to_nat(Fs.Room.most()), t, blks, vs, fs, f, $GF, gv, (%ew : Ss.T(Ss.Way.suits(_, vs)); wsu), c1, (%ew : Fo.In($BS, Fl.Block{f, _, $LEN, c1}); find), eb,
-        K.and.r(Fl.Way.fits(w0, $LEN), Fl.Code.fits(c1, U32.to_nat(Fs.Room.most())), fits), p, $L2, ws2, live, room, (%ew : SsQ.Here.all($O2, $L2, Re.Block.trees(_, f, vs, fs), ws2); all))
+  +live: SsQ.Here.live($O2, $X, $L2), +room: Ss.Here.room($L2, Fl.Code.room(c1)), +all: SsQ.Here.all($O2, $L2, Re.Block.trees(w0, f, vs, fs), ws2), tp: Ls.Has.top($O2, w0, vs, ws2, $L2, fs), bo: Be.Body($BS, f, w0, vs, c1, c0)) ->
+  Hp.Ex(Tp.Top, t9 => No.Ends($O2, t9, $GS, $L2, $X, Sn.Code.steps($X), 1n, p, Fl.Step.next{Fl.State{c1, vs, fs}}, Ng.run(p, c0, ws2, $S2, $GS))):
+  match tp bo:
+    case Tuple{+t9, +tp9} Inl{+ec}:
+      %Equal.sym(Nt.Ins, c0, Sn.Gen.code(E.Way.gen(w0, $LEN, c1)), ec) : Hp.Ex(Tp.Top, t9 => No.Ends($O2, t9, $GS, $L2, $X, Sn.Code.steps($X), 1n, p, Fl.Step.next{Fl.State{c1, vs, fs}}, Ng.run(p, _, ws2, $S2, $GS)))
+      (t9, Bl9Q.plain.body($O2, t9, $GS, Lf.fine(y, st, ps, hy), $X, laid(y, max, st, ps, $O2, fine), U32.to_nat(Fs.Room.most()), w0, vs, fs, f, $GF, gv, wsu, c1, K.and.r(Fl.Way.fits(w0, $LEN), Fl.Code.fits(c1, U32.to_nat(Fs.Room.most())), fits), p, $L2, ws2, live, room, all, tp9))
+    case Tuple{+t9, +tp9} Inr{Tuple{+t, Tuple{+blks, Tuple{+ew, Tuple{+eb, +ec}}}}}:
+      %Equal.sym(Nt.Ins, c0, Be.Fast(vs, c1), ec) : Hp.Ex(Tp.Top, t9 => No.Ends($O2, t9, $GS, $L2, $X, Sn.Code.steps($X), 1n, p, Fl.Step.next{Fl.State{c1, vs, fs}}, Ng.run(p, _, ws2, $S2, $GS)))
+      (t9, Bl9Q.fast.body($O2, t9, $GS, Lf.fine(y, st, ps, hy), $X, laid(y, max, st, ps, $O2, fine), U32.to_nat(Fs.Room.most()), t, blks, vs, fs, f, $GF, gv, (%ew : Ss.T(Ss.Way.suits(_, vs)); wsu), c1, (%ew : Fo.In($BS, Fl.Block{f, _, $LEN, c1}); find), eb,
+        K.and.r(Fl.Way.fits(w0, $LEN), Fl.Code.fits(c1, U32.to_nat(Fs.Room.most())), fits), p, $L2, ws2, live, room, (%ew : SsQ.Here.all($O2, $L2, Re.Block.trees(_, f, vs, fs), ws2); all), (%ew : Tp.Topped($O2, t9, E.Way.frame(_, $LEN), ws2, $L2, fs); tp9)))
 
 def block.there($DB, e: Be.Enter($BS, $GS, f, w0, vs, fs)) -> $LB:
   match e:
     case Tuple{+c1, Tuple{+c0, Tuple{+find, Tuple{+step, Tuple{+fits, Tuple{+found, +bo}}}}}}:
-      bl.law($A, $BLK, n, o, ws, fine, lanes, side, wf, holds, gc, z, ez, f, Fl.Code.room(c1), E.Way.words(w0, $LEN), c0, names, Nx.block.count(w0, vs, fs, f, gv, wsu), E.few(w0, $LEN, K.and.l(Fl.Way.fits(w0, $LEN), Fl.Code.fits(c1, U32.to_nat(Fs.Room.most())), fits)),
+      bl.law($A, $BLK, n, o, ws, fine, lanes, side, wf, holds, gc, hy, z, ez, f, Fl.Code.room(c1), E.Way.words(w0, $LEN), c0, names, Nx.block.count(w0, vs, fs, f, gv, wsu), E.few(w0, $LEN, K.and.l(Fl.Way.fits(w0, $LEN), Fl.Code.fits(c1, U32.to_nat(Fs.Room.most())), fits)),
         Bk.small(c1, K.and.r(Fl.Way.fits(w0, $LEN), Fl.Code.fits(c1, U32.to_nat(Fs.Room.most())), fits)), found,
-        +p => +m2 => +r2 => +g2 => +new2 => +old2 => +ws2 => +live => +room => +all => next.eq($O2, $GS, $L2, $X, Sn.Code.steps($X), 1n, p, Ss.Call.step($BS, $BLK), Fl.Step.next{Fl.State{c1, vs, fs}}, Leg.run(p, c0, ws2, $S2, $GS), step,
-          block.body($AB, c1, c0, find, fits, p, m2, r2, g2, new2, old2, ws2, live, room, all, bo)))
+        +p => +m2 => +r2 => +g2 => +new2 => +old2 => +ws2 => +live => +room => +all => next.eq($O2, $GS, $L2, $X, Sn.Code.steps($X), 1n, p, Ss.Call.step($BS, $BLK), Fl.Step.next{Fl.State{c1, vs, fs}}, $NR, step,
+          block.body($AB, c1, c0, find, fits, p, m2, r2, g2, new2, old2, ws2, live, room, all, Ls.top.start($O2, Unit{}, w0, vs, $X, Fl.Code.room(c1), $L2, fs, f, ws2, wsu, all, EQ.start($O2, w0, vs, $X, Fl.Code.room(c1), $L2, live, room, fs, $GF, f, ws2, gv, wsu, all)), bo)))
 
 def got.of(+y: Rt.Layout, +max: Nat, +st: Bls(), +ps: Pts(), $FINE, +f: Nt.Fn, +b: Fl.Block, +e: {Fl.Block.find($BS, f) == Some{b} : Maybe<&2, Fl.Block>}) -> Fo.Got($BS, Nt.Fun.find($GS, f), b):
   Nm.found(y, st, ps, fine.named(y, max, st, ps, fine), few.of(y, max, st, ps, lanes), f, b, e)
@@ -453,35 +572,35 @@ def block.law($DB, i: Fd.View(w0, Fl.Block.find($BS, f), vs, fs)) -> $LB:
     case Inl{+e}:
       Inl{(0n, zero.run($BS, Ss.Call.step($BS, $BLK), Fl.Step.wrong{}, e, {==}))}
     case Inr{Inl{Tuple{+d, Tuple{+d2, Tuple{+f0, Tuple{+n1, Tuple{+c1, Tuple{+ew, Tuple{+eb, Tuple{+no, +step}}}}}}}}}}:
-      Inr{Inl{((0n, zero.run($BS, Ss.Call.step($BS, $BLK), Fl.Step.stuck{}, step, {==})), Inr{Equal.trans(Nt.Res, z, Ss.Go.run(n, o, ws, $S0, $GS), Nt.Res.trap{}, ez,
-        Nx.other($GS, f, w0, vs, fs, Be.other.named($BS, $GS, f, +b => +e => got.of(y, max, st, ps, fine, lanes, f, b, e), w0, d, d2, f0, n1, c1, ew, eb, no, Fd.found($BS, f, Fl.Block{f0, Fl.Way.fun{d2}, n1, c1}, Fs.Room.most(), fine.fit(y, max, st, ps, fine), eb)), o, n, ws, $S0, names, suits,
-          Equal.trans(Nat, List.length(&2, Nt.Wd, ws), Gc.Tree.count(Re.Block.trees(w0, f, vs, fs)), E.Way.words(w0, $LEN), Ti.all.count(Re.Block.trees(w0, f, vs, fs), m, new, old, ks, ws, holds), Nx.block.count(w0, vs, fs, f, gv, wsu))))})}}
+      +ot = Be.other.named($BS, $GS, f, +b => +e => got.of(y, max, st, ps, fine, lanes, f, b, e), w0, d, d2, f0, n1, c1, ew, eb, no, Fd.found($BS, f, Fl.Block{f0, Fl.Way.fun{d2}, n1, c1}, Fs.Room.most(), fine.fit(y, max, st, ps, fine), eb))
+      +lw = {Equal.trans(Nat, List.length(&2, Nt.Wd, ws), Gc.Tree.count(Re.Block.trees(w0, f, vs, fs)), E.Way.words(w0, $LEN), Ti.all.count(Re.Block.trees(w0, f, vs, fs), m, new, old, ks, ws, holds), Nx.block.count(w0, vs, fs, f, gv, wsu)) : {List.length(&2, Nt.Wd, ws) == E.Way.words(w0, $LEN) : Nat}}
+      Inr{Inl{(((0n, zero.run($BS, Ss.Call.step($BS, $BLK), Fl.Step.stuck{}, step, {==})), Inr{Equal.trans(Nt.Res, z, Ss.Go.run(n, o, ws, $S0, $GS), Nt.Res.trap{}, ez, Nx.other($GS, f, w0, vs, fs, ot, o, n, ws, $S0, names, suits, lw))}), Inr{(f, (names, Nx.none($GS, f, w0, vs, ot, ws, lw)))})}}
     case Inr{Inr{Tuple{+f0, Tuple{+c1, Tuple{+eb, +step}}}}}:
       block.there($AB, Be.enter.named($BS, $GS, f, +b => +e => got.of(y, max, st, ps, fine, lanes, f, b, e), w0, vs, fs, f0, c1, eb, step, Fd.found($BS, f, Fl.Block{f0, w0, $LEN, c1}, Fs.Room.most(), fine.fit(y, max, st, ps, fine), eb)))
 
 def eval.law($D, +n: Nat, +o: Ss.Go, +ws: Words(), $FINE, +side: He.Side($A0), +wf: Bl.Where.fine($P, zs), +hy: Lw.High(y, 8n), +z: Nt.Res, +ez: {z == Ss.Go.run(n, o, ws, $S0, $GS) : Nt.Res}, +v: Fl.Val, +fs: List<&2, Fl.Frame>,
   +holds: Lo.Holds.all(Ss.Call.trees(Ss.Call.eval{v, fs}), m, new, old, ks, ws), +names: {Ss.Go.fn(o) == Some{Nt.Fn.rt{Sl.Rt.eval()}} : Maybe<&2, Nt.Fn>}, +good: Ss.T(Ss.Call.is_good(Ss.Call.eval{v, fs}))) -> Law($A, Ss.Call.eval{v, fs}, n, o, ws, z):
-  rt.law($A, Ss.Call.eval{v, fs}, n, o, ws, fine, lanes, side, wf, holds, good, z, ez, Nt.Fn.rt{Sl.Rt.eval()}, Nat.add(3n, Fl.Split.room()), 2n, Dp.Eval.code(), names, {==}, {==}, {==}, {==},
+  rt.law($A, Ss.Call.eval{v, fs}, n, o, ws, fine, lanes, side, wf, holds, good, hy, z, ez, Nt.Fn.rt{Sl.Rt.eval()}, Nat.add(3n, Fl.Split.room()), 2n, Dp.Eval.code(), names, {==}, {==}, {==}, {==},
     +p => +m2 => +r2 => +g2 => +new2 => +old2 => +ws2 => +live => +room => +all => Re9Q.body($O2, $GS, Lf.fine(y, st, ps, hy), $X, laid(y, max, st, ps, $O2, fine), p, v, fs, $GE, $L2, live, room, ws2, all))
 
 def apply.law(t: Bool, $D, +n: Nat, +o: Ss.Go, +ws: Words(), $FINE, +side: He.Side($A0), +wf: Bl.Where.fine($P, zs), +hy: Lw.High(y, 8n), +z: Nt.Res, +ez: {z == Ss.Go.run(n, o, ws, $S0, $GS) : Nt.Res}, +v: Fl.Val, +u: Fl.Val, +fs: List<&2, Fl.Frame>,
   +holds: Lo.Holds.all(Ss.Call.trees(Ss.Call.apply{t, v, u, fs}), m, new, old, ks, ws), +names: {Ss.Go.fn(o) == Some{Nt.Fn.rt{Sl.Rt.apply(t)}} : Maybe<&2, Nt.Fn>}, +good: Ss.T(Ss.Call.is_good(Ss.Call.apply{t, v, u, fs}))) -> Law($A, Ss.Call.apply{t, v, u, fs}, n, o, ws, z):
   match t:
     case True{}:
-      rt.law($A, Ss.Call.apply{True{}, v, u, fs}, n, o, ws, fine, lanes, side, wf, holds, good, z, ez, Nt.Fn.rt{Sl.Rt.apply(True{})}, 3n, 3n, Dp.Apply.code(True{}), names, {==}, {==}, {==}, {==},
+      rt.law($A, Ss.Call.apply{True{}, v, u, fs}, n, o, ws, fine, lanes, side, wf, holds, good, hy, z, ez, Nt.Fn.rt{Sl.Rt.apply(True{})}, 3n, 3n, Dp.Apply.code(True{}), names, {==}, {==}, {==}, {==},
         +p => +m2 => +r2 => +g2 => +new2 => +old2 => +ws2 => +live => +room => +all => Ra9Q.body($O2, $GS, True{}, $X, laid(y, max, st, ps, $O2, fine), p, v, u, fs, $GP, $L2, live, room, ws2, all))
     case False{}:
-      rt.law($A, Ss.Call.apply{False{}, v, u, fs}, n, o, ws, fine, lanes, side, wf, holds, good, z, ez, Nt.Fn.rt{Sl.Rt.apply(False{})}, 3n, 3n, Dp.Apply.code(False{}), names, {==}, {==}, {==}, {==},
+      rt.law($A, Ss.Call.apply{False{}, v, u, fs}, n, o, ws, fine, lanes, side, wf, holds, good, hy, z, ez, Nt.Fn.rt{Sl.Rt.apply(False{})}, 3n, 3n, Dp.Apply.code(False{}), names, {==}, {==}, {==}, {==},
         +p => +m2 => +r2 => +g2 => +new2 => +old2 => +ws2 => +live => +room => +all => Ra9Q.body($O2, $GS, False{}, $X, laid(y, max, st, ps, $O2, fine), p, v, u, fs, $GP, $L2, live, room, ws2, all))
 
 def call.law(t: Bool, $D, +n: Nat, +o: Ss.Go, +ws: Words(), $FINE, +side: He.Side($A0), +wf: Bl.Where.fine($P, zs), +hy: Lw.High(y, 8n), +z: Nt.Res, +ez: {z == Ss.Go.run(n, o, ws, $S0, $GS) : Nt.Res}, +lb: List<&2, Word(8n)>, +v: Fl.Val, +u: Fl.Val, +fs: List<&2, Fl.Frame>,
   +holds: Lo.Holds.all(Ss.Call.trees(Ss.Call.call{t, lb, v, u, fs}), m, new, old, ks, ws), +names: {Ss.Go.fn(o) == Some{Nt.Fn.rt{Rt.Rt.call(t)}} : Maybe<&2, Nt.Fn>}, +good: Ss.T(Ss.Call.is_good(Ss.Call.call{t, lb, v, u, fs}))) -> Law($A, Ss.Call.call{t, lb, v, u, fs}, n, o, ws, z):
   match t:
     case True{}:
-      rt.law($A, Ss.Call.call{True{}, lb, v, u, fs}, n, o, ws, fine, lanes, side, wf, holds, good, z, ez, Nt.Fn.rt{Rt.Rt.call(True{})}, 3n, 4n, Dp.Call.code(True{}), names, {==}, {==}, {==}, {==},
+      rt.law($A, Ss.Call.call{True{}, lb, v, u, fs}, n, o, ws, fine, lanes, side, wf, holds, good, hy, z, ez, Nt.Fn.rt{Rt.Rt.call(True{})}, 3n, 4n, Dp.Call.code(True{}), names, {==}, {==}, {==}, {==},
         +p => +m2 => +r2 => +g2 => +new2 => +old2 => +ws2 => +live => +room => +all => Rc9Q.body($O2, $GS, True{}, $X, laid(y, max, st, ps, $O2, fine), p, lb, v, u, fs, $GP, $L2, live, room, ws2, all))
     case False{}:
-      rt.law($A, Ss.Call.call{False{}, lb, v, u, fs}, n, o, ws, fine, lanes, side, wf, holds, good, z, ez, Nt.Fn.rt{Rt.Rt.call(False{})}, 3n, 4n, Dp.Call.code(False{}), names, {==}, {==}, {==}, {==},
+      rt.law($A, Ss.Call.call{False{}, lb, v, u, fs}, n, o, ws, fine, lanes, side, wf, holds, good, hy, z, ez, Nt.Fn.rt{Rt.Rt.call(False{})}, 3n, 4n, Dp.Call.code(False{}), names, {==}, {==}, {==}, {==},
         +p => +m2 => +r2 => +g2 => +new2 => +old2 => +ws2 => +live => +room => +all => Rc9Q.body($O2, $GS, False{}, $X, laid(y, max, st, ps, $O2, fine), p, lb, v, u, fs, $GP, $L2, live, room, ws2, all))
 
 def kind.law(c: Ss.Call, $D, +n: Nat, +o: Ss.Go, +ws: Words(), $FINE, +side: He.Side($A0), +wf: Bl.Where.fine($P, zs), +hy: Lw.High(y, 8n), +z: Nt.Res, +ez: {z == Ss.Go.run(n, o, ws, $S0, $GS) : Nt.Res},
@@ -504,8 +623,8 @@ def kind.law(c: Ss.Call, $D, +n: Nat, +o: Ss.Go, +ws: Words(), $FINE, +side: He.
 # -------
 
 def Goal(+x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +ws: Words(), +o: Ss.Go, +n: Nat, +b: Nat) -> Data:
-  Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Gc.Alt(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x))),
-    Gc.Alt(Ss.Ends.more(b, n, Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x))), Gc.Alt(Ss.Ends.memory(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x))),
+  Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Gc.Alt(Gc.And(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x))), Bl.Ends.last(x, p, h, n, o, ws, Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x)))),
+    Gc.Alt(Ss.Ends.more(b, n, Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x))), Gc.Alt(Gc.And(Ss.Ends.memory(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x))), Bl.Ends.last(x, p, h, n, o, ws, Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x)))),
       Gc.Alt(Bl.Ends.call(x, p, h, zs, c, n, o, ws), Bl.Ends.pass(x, p, h, zs, c, n, o, ws))))))
 
 def where.side($D, wf: Bl.Where.fine($P, zs), t: Bl.Lane.tight($X, $P, $H, zs)) -> He.Side($A0):
