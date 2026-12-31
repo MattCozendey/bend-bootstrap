@@ -91,6 +91,7 @@ import ./Targets/Pair/proofs/link/cut_go.bend as PairCutProof
 import ./Targets/Pair/proofs/link/sees.bend as PairSeesProof
 import ./Targets/Pair/proofs/link/row_go.bend as PairRowProof
 import ./Targets/Pair/live.bend as PairLive
+import ./Targets/Pair/make.bend as PairMake
 import ./Targets/Pair/proofs/link/grows.bend as PairGrowsProof
 import ./Targets/Pair/proofs/link/grows_bodies.bend as PairBodiesProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
@@ -111,6 +112,8 @@ import ./Targets/shared/roles/proofs/commands_evict.bend as RolesCommandsEvict
 import ./Targets/shared/roles/proofs/commands_kids.bend as RolesCommandsKids
 import ./Targets/shared/roles/proofs/talk_held.bend as RolesTalkHeld
 import ./Targets/shared/roles/proofs/talk_slots.bend as RolesTalkSlots
+import ./Targets/shared/roles/proofs/commands_held.bend as RolesCommandsHeld
+import ./Targets/shared/roles/proofs/main_row_spec.bend as RolesMainRowSpec
 import ./Targets/shared/roles/proofs/message_fields.bend as RolesMessageFields
 import ./Targets/shared/roles/proofs/message_put.bend as RolesMessagePut
 import ./Targets/shared/roles/proofs/message_bytes.bend as RolesMessageBytes
@@ -123,6 +126,11 @@ import ./Targets/shared/roles/proofs/block_write.bend as RolesBlockWrite
 import ./Targets/shared/roles/proofs/offer_count.bend as RolesOfferCount
 import ./Targets/shared/roles/proofs/block_read.bend as RolesBlockRead
 import ./Targets/shared/roles/proofs/call_read.bend as RolesCallRead
+import ./Targets/shared/roles/proofs/slot_reads.bend as RolesSlotReads
+import ./Targets/shared/roles/proofs/any/sim_block.bend as RolesSimBlock
+import ./Targets/Wasm/proofs/role_goes.bend as WasmRoleGoes
+import ./Targets/shared/roles/proofs/call_names.bend as RolesCallNames
+import ./Targets/shared/roles/proofs/says_row.bend as RolesSaysRow
 import ./Targets/shared/roles/proofs/row_free.bend as RolesRowFree
 import ./Targets/shared/roles/proofs/cut_names.bend as RolesCutNames
 import ./Targets/shared/roles/proofs/cut_quiet.bend as RolesCutQuiet

@@ -30,6 +30,7 @@ import ./names_spec.bend as Ns
 import ../names.bend as Nm
 import ../cut.bend as Cu
 import ../worker.bend as Wk
+import ../block.bend as Bl
 import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Compiler/Select/proofs/turn_bytes.bend as By
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
@@ -71,8 +72,15 @@ def shows(+c: St.Ctx, +f: Nt.Fn, +vs: Fl.Val, +hs: List<&2, Nat>, +g: Nt.Fn, +k:
 def Full(+c: St.Ctx, +r: Nt.Res, +f: Nt.Fn, +vs: Fl.Val, +hs: List<&2, Nat>) -> Data:
   Sp.Full.at(c, B.Item.call{Pa.Offer{f, vs, hs}}, Nat.add(St.C.n(c), St.C.s(c)), r)
 
-def back(+c: St.Ctx, +r: Nt.Res, +f: Nt.Fn, +vs: Fl.Val, +hs: List<&2, Nat>, +ex: {St.C.x(c) == B.Item.call{Pa.Offer{f, vs, hs}} : B.Item}, no: I.Cond(St.C.u(c), Empty), h: Full(c, r, f, vs, hs)) -> Sp.Res(c, r):
-  ((%Equal.sym(B.Item, St.C.x(c), B.Item.call{Pa.Offer{f, vs, hs}}, ex) : Sp.Full.at(c, _, Sp.Top(_, St.C.n(c), St.C.hp(c), St.C.s(c)), r); h), Sp.absurd(St.C.u(c), S.Gives(r), no))
+def top.call(cs: List<&2, Cu.Cut>, +low: Nat, +top: Nat, +f: Nt.Fn, +g: Nt.Fn, +k: Nat, h: C.Cuts.has(cs, f, g, k)) -> {Sp.Top.call(cs, low, top) == top : Nat}:
+  match cs h:
+    case Nil{} e: Empty.absurd({low == top : Nat}, e)
+    case Con{_, _} _: {==}
+
+def back(+c: St.Ctx, +r: Nt.Res, +f: Nt.Fn, +vs: Fl.Val, +hs: List<&2, Nat>, +g: Nt.Fn, +k: Nat, +has: C.Cuts.has(St.C.cs(c), f, g, k), +ex: {St.C.x(c) == B.Item.call{Pa.Offer{f, vs, hs}} : B.Item}, no: I.Cond(St.C.u(c), Empty), h: Full(c, r, f, vs, hs)) -> Sp.Res(c, r):
+  ((%Equal.sym(B.Item, St.C.x(c), B.Item.call{Pa.Offer{f, vs, hs}}, ex) : Sp.Full.at(c, _, Sp.Top(_, St.C.cs(c), St.C.n(c), St.C.hp(c), St.C.s(c)), r);
+    %Equal.sym(Nat, Sp.Top.call(St.C.cs(c), Nat.add(St.C.n(c), St.C.hp(c)), Nat.add(St.C.n(c), St.C.s(c))), Nat.add(St.C.n(c), St.C.s(c)), top.call(St.C.cs(c), Nat.add(St.C.n(c), St.C.hp(c)), Nat.add(St.C.n(c), St.C.s(c)), f, g, k, has)) : Sp.Full.at(c, B.Item.call{Pa.Offer{f, vs, hs}}, _, r); h),
+    Sp.absurd(St.C.u(c), S.Gives(r), no))
 
 # the cells end below n + s
 def low.top(+c: St.Ctx, +q: Nat, +h: Nat, +j: Nat, +k: Nat, +es: {Nat.add(St.C.n(c), St.C.hp(c)) == St.C.s(c) : Nat}, n: St.Num(c, q, h, 1n+j, k)) -> Gc.Le(h, Nat.add(St.C.n(c), St.C.s(c))):
@@ -144,14 +152,14 @@ def spot.run(+c: St.Ctx, +p: Nat, +h: Nat, +i: Nat, +b0: Word(8n), +b1: Word(8n)
 
 def some(k: Nat, +c: St.Ctx, +p: Nat, +h: Nat, +i: Nat, +b0: Word(8n), +b1: Word(8n), +b2: Word(8n), +b3: Word(8n), +b4: Word(8n), +b5: Word(8n), +b6: Word(8n), +b7: Word(8n), +rest: Sp.Bytes(), +j: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +ok: Sp.Ok(c, 2n+p, h, i, Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, rest}}}}}}}}, 1n+j, st, m, new, old), +et: {Sd.Byte.to_u32(b4) == 15 : U32}, +ek: Ct.Num(Sp.Cw(b0, b1, b2, b3, b4, b5, b6, b7), k), +f: Nt.Fn, +vs: Fl.Val, +hs: List<&2, Nat>, +ex: {St.C.x(c) == B.Item.call{Pa.Offer{f, vs, hs}} : B.Item}, no: I.Cond(St.C.u(c), Empty), +a: Nat, +ea: {1n+a == St.C.s(c) : Nat},
   +es: {Nat.add(St.C.n(c), St.C.hp(c)) == St.C.s(c) : Nat}, +most: Gc.Le(Nat.add(St.C.n(c), St.C.s(c)), Hp.Regs.most(St.C.y(c), St.C.r(c))), +eo: {St.C.o(c) == Wk.Read.call(St.C.d(c)) : Nt.Ins}, +sl: {St.Len(st) == k : Nat}, +el: {Fl.Val.length(vs) == k : Nat}, +hall: Ah.Holds.all(Re.Val.tree(vs, True{}), m, new, old, Hp.Mem.words(k, m, 1n+a)),
-  +g: Nt.Fn, has: C.Cuts.has(St.C.cs(c), f, g, k), +found: Rn.Finds(c, p, h, m, St.C.d(c), Sp.Lw(b0, b1, b2, b3, b4, b5, b6, b7), k, Pt.First(k, g))) -> Sp.Res(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m)):
+  +g: Nt.Fn, +has: C.Cuts.has(St.C.cs(c), f, g, k), +found: Rn.Finds(c, p, h, m, St.C.d(c), Sp.Lw(b0, b1, b2, b3, b4, b5, b6, b7), k, Pt.First(k, g))) -> Sp.Res(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m)):
   match k ek sl el hall has found:
-    case 0n +ek1 _ +el1 _ has1 +fd:
-      back(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m), f, vs, hs, ex, no, bare(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m), h, st, m, new, old, f, vs, hs, g, low.top(c, 2n+p, h, j, St.Len(st), es, Sp.ok.num(c, 2n+p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok)), has1, el1, Sp.ok.inv(c, 2n+p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok),
+    case 0n +ek1 _ +el1 _ +has1 +fd:
+      back(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m), f, vs, hs, g, 0n, has1, ex, no, bare(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m), h, st, m, new, old, f, vs, hs, g, low.top(c, 2n+p, h, j, St.Len(st), es, Sp.ok.num(c, 2n+p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok)), has1, el1, Sp.ok.inv(c, 2n+p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok),
         Rn.bare(c, p, h, i, Nat.add(St.Len(st), St.C.s(c)), m, b0, b1, b2, b3, b4, b5, b6, b7, Sp.Lw(b0, b1, b2, b3, b4, b5, b6, b7), Sp.Cw(b0, b1, b2, b3, b4, b5, b6, b7), Sp.bits(B.Bytes.word(b0, b1, b2, b3)), et, Sp.bits(U32.shrn(B.Bytes.word(b4, b5, b6, b7), 8n)), Sp.ok.site(c, 2n+p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok), St.C.d(c), eo, ek1, g, fd)))
-    case 1n+(+e) +ek1 +sl1 +el1 +ha has1 +fd:
+    case 1n+(+e) +ek1 +sl1 +el1 +ha +has1 +fd:
       +sp = spot(c, 2n+p, h, j, a, e, es, ea, (%sl1 : St.Num(c, 2n+p, h, 1n+j, _); Sp.ok.num(c, 2n+p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok)))
-      back(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m), f, vs, hs, ex, no, full(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m), h, a, e, st, m, new, old, f, vs, hs, g, most, has1, el1, ha,
+      back(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m), f, vs, hs, g, 1n+e, has1, ex, no, full(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m), h, a, e, st, m, new, old, f, vs, hs, g, most, has1, el1, ha,
         spot.run(c, p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, et, St.Len(st), a, e, m, Sp.ok.site(c, 2n+p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok), end.is(St.Len(st), e, a, St.C.s(c), sl1, ea), eo, ek1, g, fd, sp), Sp.ok.inv(c, 2n+p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok), sp))
 
 def none(+c: St.Ctx, +p: Nat, +h: Nat, +i: Nat, +b0: Word(8n), +b1: Word(8n), +b2: Word(8n), +b3: Word(8n), +b4: Word(8n), +b5: Word(8n), +b6: Word(8n), +b7: Word(8n), +rest: Sp.Bytes(), +j: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +ok: Sp.Ok(c, 2n+p, h, i, Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, rest}}}}}}}}, 1n+j, st, m, new, old), +et: {Sd.Byte.to_u32(b4) == 15 : U32}, +k: Nat, +ek: Ct.Num(Sp.Cw(b0, b1, b2, b3, b4, b5, b6, b7), k), +eo: {St.C.o(c) == Wk.Read.call(St.C.d(c)) : Nt.Ins}, no: I.Cond(St.C.u(c), Empty), +found: Rn.Finds(c, p, h, m, St.C.d(c), Sp.Lw(b0, b1, b2, b3, b4, b5, b6, b7), k, Wk.Part.none())) -> Sp.Res(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m)):
@@ -181,7 +189,7 @@ def chosen(+c: St.Ctx, +p: Nat, +h: Nat, +i: Nat, +b0: Word(8n), +b1: Word(8n), 
 def Known(+c: St.Ctx) -> Data:
   Gc.And(C.Room(St.C.y(c), St.C.r(c), St.C.n(c), St.C.s(c)), Gc.And({St.C.o(c) == Wk.Read.call(St.C.d(c)) : Nt.Ins}, Gc.And({Nt.Fun.find(St.C.fs(c), Nt.Fn.rt{Wk.Code.part(St.C.d(c))}) == Some{C.Part.fun(St.C.d(c), St.C.cs(c), St.C.ns(c))} : Maybe<&2, Nt.Fun>}, C.Cuts.named(St.C.cs(c), St.C.ns(c), St.C.us(c)))))
 
-def known(+c: St.Ctx, +t: Pa.Offer, +ex: {St.C.x(c) == B.Item.call{t} : B.Item}) -> Known(c):
+def known(+c: St.Ctx, +t: Pa.Offer, +ex: {St.C.x(c) == B.Item.call{t} : B.Item}) -> Gc.Alt(Gc.And({St.C.cs(c) == Nil{} : List<&2, Cu.Cut>}, {St.C.o(c) == Bl.No() : Nt.Ins}), Known(c)):
   %ex : St.Ext(_, St.C.o(c), St.C.fs(c), St.C.ns(c), St.C.us(c), St.C.d(c), St.C.cs(c), St.C.r(c), St.C.y(c), St.C.n(c), St.C.s(c))
   St.C.call(c)
 
@@ -200,9 +208,18 @@ def whole.run(+c: St.Ctx, +p: Nat, +h: Nat, +i: Nat, +b0: Word(8n), +b1: Word(8n
   found.if(c, p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok, et, k, ek, f, vs, hs, ex, no, a, ea, es, most, eo, held.of(c, k, st, m, new, old, vs, hs1, a, ea, tk),
     Pt.found(St.C.d(c), St.C.cs(c), St.C.ns(c), St.C.us(c), Sp.Lw(b0, b1, b2, b3, b4, b5, b6, b7), f, k, p, m, St.Rg(c, h), St.C.g(c), St.C.fs(c), find, e1, named))
 
+def quit(+c: St.Ctx, +p: Nat, +h: Nat, +i: Nat, +b0: Word(8n), +b1: Word(8n), +b2: Word(8n), +b3: Word(8n), +b4: Word(8n), +b5: Word(8n), +b6: Word(8n), +b7: Word(8n), +rest: Sp.Bytes(), +j: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +ok: Sp.Ok(c, 2n+p, h, i, Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, rest}}}}}}}}, 1n+j, st, m, new, old), +et: {Sd.Byte.to_u32(b4) == 15 : U32}, +k: Nat, +ek: Ct.Num(Sp.Cw(b0, b1, b2, b3, b4, b5, b6, b7), k), no: I.Cond(St.C.u(c), Empty), +eo: {St.C.o(c) == Bl.No() : Nt.Ins}) -> Sp.Res(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m)):
+  Sp.stopped(c, 2n+p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok, Rn.quit(c, p, h, i, Nat.add(St.Len(st), St.C.s(c)), m, b0, b1, b2, b3, b4, b5, b6, b7, Sp.Lw(b0, b1, b2, b3, b4, b5, b6, b7), Sp.Cw(b0, b1, b2, b3, b4, b5, b6, b7), Sp.bits(B.Bytes.word(b0, b1, b2, b3)), et, Sp.bits(U32.shrn(B.Bytes.word(b4, b5, b6, b7), 8n)), Sp.ok.site(c, 2n+p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok), eo), no)
+
+def mode(+c: St.Ctx, +p: Nat, +h: Nat, +i: Nat, +b0: Word(8n), +b1: Word(8n), +b2: Word(8n), +b3: Word(8n), +b4: Word(8n), +b5: Word(8n), +b6: Word(8n), +b7: Word(8n), +rest: Sp.Bytes(), +j: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +ok: Sp.Ok(c, 2n+p, h, i, Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, rest}}}}}}}}, 1n+j, st, m, new, old), +et: {Sd.Byte.to_u32(b4) == 15 : U32}, +k: Nat, +ek: Ct.Num(Sp.Cw(b0, b1, b2, b3, b4, b5, b6, b7), k), +f: Nt.Fn, +vs: Fl.Val, +hs: List<&2, Nat>, no: I.Cond(St.C.u(c), Empty), +ef: {B.Names.fn(St.C.bn(c), B.Bytes.word(b0, b1, b2, b3)) == Some{f} : Maybe<&2, Nt.Fn>},
+  +ex: {St.C.x(c) == B.Item.call{Pa.Offer{f, vs, hs}} : B.Item}, +hs1: List<&2, Nat>, tk: Hd.Taken(k, St.Len(st), Some{B.Took{vs, hs1, Nil{}}}, m, new, old, St.C.s(c)), kn: Gc.Alt(Gc.And({St.C.cs(c) == Nil{} : List<&2, Cu.Cut>}, {St.C.o(c) == Bl.No() : Nt.Ins}), Known(c))) -> Sp.Res(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m)):
+  match kn:
+    case Inl{Tuple{_, +eo}}: quit(c, p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok, et, k, ek, no, eo)
+    case Inr{kn1}: whole.run(c, p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok, et, k, ek, f, vs, hs, no, ef, ex, hs1, tk, kn1)
+
 def offer.of(+c: St.Ctx, +p: Nat, +h: Nat, +i: Nat, +b0: Word(8n), +b1: Word(8n), +b2: Word(8n), +b3: Word(8n), +b4: Word(8n), +b5: Word(8n), +b6: Word(8n), +b7: Word(8n), +rest: Sp.Bytes(), +j: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +ok: Sp.Ok(c, 2n+p, h, i, Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, rest}}}}}}}}, 1n+j, st, m, new, old), +et: {Sd.Byte.to_u32(b4) == 15 : U32}, +k: Nat, +ek: Ct.Num(Sp.Cw(b0, b1, b2, b3, b4, b5, b6, b7), k), no: I.Cond(St.C.u(c), Empty), +t: Maybe<&2, B.Took>, tk: Hd.Taken(k, St.Len(st), t, m, new, old, St.C.s(c)), w: Wholes(t, B.Names.fn(St.C.bn(c), B.Bytes.word(b0, b1, b2, b3)), Sp.Cs(rest), St.C.x(c))) -> Sp.Res(c, Rc.Run(c, 2n+p, h, i, Nat.add(St.Len(st), St.C.s(c)), m)):
   (+f, (+vs, (+hs, (+ef, (+eh, (_, +ex)))))) = w
-  whole.run(c, p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok, et, k, ek, f, vs, Con{0n, hs}, no, ef, ex, hs, (%eh : Hd.Taken(k, St.Len(st), _, m, new, old, St.C.s(c)); tk), known(c, Pa.Offer{f, vs, Con{0n, hs}}, ex))
+  mode(c, p, h, i, b0, b1, b2, b3, b4, b5, b6, b7, rest, j, st, m, new, old, ok, et, k, ek, f, vs, Con{0n, hs}, no, ef, ex, hs, (%eh : Hd.Taken(k, St.Len(st), _, m, new, old, St.C.s(c)); tk), known(c, Pa.Offer{f, vs, Con{0n, hs}}, ex))
 
 # FACT: the word of an offer
 def offer(+c: St.Ctx, +p: Nat, +h: Nat, +i: Nat, +b0: Word(8n), +b1: Word(8n), +b2: Word(8n), +b3: Word(8n), +b4: Word(8n), +b5: Word(8n), +b6: Word(8n), +b7: Word(8n), +rest: Sp.Bytes(), +j: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +ok: Sp.Ok(c, 2n+p, h, i, Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, rest}}}}}}}}, 1n+j, st, m, new, old), +et: {Sd.Byte.to_u32(b4) == 15 : U32}, +k: Nat, +ec: {B.Word.count(B.Bytes.word(b4, b5, b6, b7)) == k : Nat}, no: I.Cond(St.C.u(c), Empty),
