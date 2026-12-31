@@ -308,10 +308,31 @@ def Is.call(+x: Fix, +c: Call, +p: Nat, r: Nt.Res) -> Data:
   Hp.Ex(Go, o => Hp.Ex(List<&2, Nt.Wd>, ws => Hp.Ex(Here, h => Gc.And({r == Go.run(p, o, ws, Here.state(h), Fix.fs(x)) : Nt.Res},
     Gc.And(Gc.And({Go.fn(o) == Some{Call.fn(c)} : Maybe<&2, Nt.Fn>}, T(Go.suits(o, c))), Gc.And(Here.tight(x, h), Gc.And(Here.all(h, Call.trees(c), ws), T(Call.is_good(c)))))))))
 
+def Step.frames(t: Fl.Step) -> List<&2, Fl.Frame>:
+  match t:
+    case Fl.Step.next{Fl.State{_, _, fs}}:
+      fs
+    case _:
+      Nil{}
+
+# Flow runs i steps from t on, and never takes one of the frames fs
+def Above(i: Nat, +bs: List<&2, Fl.Block>, t: Fl.Step, +fs: List<&2, Fl.Frame>) -> Data:
+  match i t:
+    case 0n Fl.Step.next{Fl.State{_, _, +gs}}:
+      Hp.Ex(List<&2, Fl.Frame>, js => {gs == List.append(&2, Fl.Frame, js, fs) : List<&2, Fl.Frame>})
+    case 1n+m Fl.Step.next{Fl.State{+c, +e, +gs}}:
+      Gc.And(Hp.Ex(List<&2, Fl.Frame>, js => {gs == List.append(&2, Fl.Frame, js, fs) : List<&2, Fl.Frame>}), Above(m, bs, Fl.State.step(bs, Fl.State{c, e, gs}), fs))
+    case _ _:
+      Empty
+
+# Flow gets from t to the state s in i steps, and leaves the frames that wait at t alone
+def Path(+i: Nat, +bs: List<&2, Fl.Block>, +t: Fl.Step, +s: Fl.State) -> Data:
+  Gc.And({Fl.State.run(i, bs, t) == Fl.Step.next{s} : Fl.Step}, Above(i, bs, t, Step.frames(t)))
+
 # Flow gets to the end of a block, where s calls c, and the low language makes this call, after
 # at least one step and at most k
 def Ends.call(+x: Fix, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
-  Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Call, c => Hp.Ex(Nat, p => Gc.And({Fl.State.run(i, Fix.bs(x), t) == Fl.Step.next{s} : Fl.Step},
+  Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Call, c => Hp.Ex(Nat, p => Gc.And(Path(i, Fix.bs(x), t, s),
     Gc.And({Fl.State.step(Fix.bs(x), s) == Call.step(Fix.bs(x), c) : Fl.Step}, Gc.And({Tail.call(s) == Some{c} : Maybe<&2, Call>},
       Gc.And(Gc.And(Gc.Lt(p, n), Gc.Le(n, Nat.add(k, p))), Is.call(x, c, p, r)))))))))
 
