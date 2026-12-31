@@ -73,7 +73,7 @@ def Then(+two: Nat, +l: Nat, +tn: U32, +b: Bool, +p: U32, +m: Nat, +jo: U32, +se
 def Done(i: Words, +vs: Xs(), +bs: Mm.Buffers) -> Data:
   match i:
     case W{+two, +l, +tn, +b, +p, +m, +jo, +se, +rd, +fc, +rp, +f, +r0, +p0, +r1, +p1, +r2, +p2, +r3, +p3, +r4, +p4, +r5, +p5, +r6, +p6, +r7, +p7, +v0, +v1, +v2, +v3, +v4, +v5, +v6, +v7, +w, +hd, +lf, +y, +t, +x, +o, +own, +bw, +e, +xs, +sa}:
-      Hp.Ex(Xs(), ws => K.P2(L.Has.all(Then(two, l, tn, b, p, m, jo, se, rp, Dl.Results(Gr.U(fc), rd, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, v0, v1, v2, v3, v4, v5, v6, v7), X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own)), ws), R.Ends(Me.Code.run(Pa.Pass(), Gr.U(l), 0, 0, vs, bs), X2.Left(m, b, hd, Gr.U(l), w, lf, y, t, x), ws, X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), bs, X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own), At(l, two), 0, U32.add(At(l, two), G.Reg.start()))))
+      Hp.Ex(Xs(), ws => K.P2(L.Has.all(Then(two, l, tn, b, p, m, jo, se, rp, Dl.Results(Gr.U(fc), rd, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, v0, v1, v2, v3, v4, v5, v6, v7), X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own)), ws), K.P2(L.Room(ws), R.Ends(Me.Code.run(Pa.Pass(), Gr.U(l), 0, 0, vs, bs), X2.Left(m, b, hd, Gr.U(l), w, lf, y, t, x), ws, X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), bs, X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own), At(l, two), 0, U32.add(At(l, two), G.Reg.start())))))
 
 # Its proof
 # ---------
@@ -155,19 +155,19 @@ def length(us: L.Sets(), +vs: Xs()) -> {List.length(&2, U32, L.Puts(us, vs)) == 
 def rest(+two: Nat, +l: Nat, +tn: U32, +b: Bool, +p: U32, +m: Nat, +jo: U32, +se: U32, +rd: U32, +fc: Nat, +rp: U32, +f: U32, +w: U32, +hd: Lt.Heard, +lf: Bool, +y: U32, +t: U32, +x: U32, +o: Nat, +own: Nat, +sa: U32, +rv: U32, +vs: Xs(), +bs: Mm.Buffers, +vz: Xs(), +ws: Xs(), +one: {Me.Code.run(Pa.Pass(), Gr.U(l), 0, 0, vs, bs) == T.Code(Dt.Rest(), Gr.U(l), vz, bs) : Maybe<&2, Me.St>}, +e: {T.Code(X.First(), Gr.U(l), vz, bs) == Some{Me.St{ws, bs}} : Maybe<&2, Me.St>},
     +rw: L.Room(ws), +ne: {U32.is_eq(Gr.U(l), 0) == False{} : Bool}, +fi: A.Areas.fine(Y.Areas(two)), +fa: A.Areas.fine(X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own)), +hw: S.Link.is(bs, two, U32.add(G.At.width(), Me.Bit(b)), w), +ft: X2.Fits(X2.Does.left{m, hd, lf, y, t, x}), +wt: Lr.Waits(hd, x),
     +al: V.All(X2.Words(X2.Does.left{m, hd, lf, y, t, x}, b), X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own), At(l, two), bs), +rs: {Me.Read(bs, 0, U32.add(At(l, two), G.Reg.start())) == Some{sa} : Maybe<&2, U32>}, +hk: L.Has.all(Then(two, l, tn, b, p, m, jo, se, rp, rv, X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own)), ws), g: K.P2(Bt.Vars.has(ws, G.Stage(), 0), L.Has.all(V.Un(X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own)), ws))) ->
-      Hp.Ex(Xs(), ws => K.P2(L.Has.all(Then(two, l, tn, b, p, m, jo, se, rp, rv, X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own)), ws), R.Ends(Me.Code.run(Pa.Pass(), Gr.U(l), 0, 0, vs, bs), X2.Left(m, b, hd, Gr.U(l), w, lf, y, t, x), ws, X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), bs, X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own), At(l, two), 0, U32.add(At(l, two), G.Reg.start())))):
+      Hp.Ex(Xs(), ws => K.P2(L.Has.all(Then(two, l, tn, b, p, m, jo, se, rp, rv, X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own)), ws), K.P2(L.Room(ws), R.Ends(Me.Code.run(Pa.Pass(), Gr.U(l), 0, 0, vs, bs), X2.Left(m, b, hd, Gr.U(l), w, lf, y, t, x), ws, X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), bs, X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own), At(l, two), 0, U32.add(At(l, two), G.Reg.start()))))):
   match g:
     case Tuple{+st, Tuple{+a0, Tuple{+a1, Tuple{+a2, Tuple{+a3, Tuple{+a4, +more}}}}}}:
       +fs = X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0)
       +ar = X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own)
       +hw2 = told(fs, ws, bs, two, l, b, w, fi, rw, a2, a3, a4, hw)
-      (ws, (hk, R.ends.from(Me.Code.run(Pa.Pass(), Gr.U(l), 0, 0, vs, bs), T.Code(Dt.Rest(), Gr.U(l), vz, bs), X2.Left(m, b, hd, Gr.U(l), w, lf, y, t, x), ws, fs, bs, bs, ar, At(l, two), 0, U32.add(At(l, two), G.Reg.start()), one, ({==}, {==}),
-        Lr.left()(vz)(bs)(ws)(Y.Halves(two))(o)(own)(At(l, two))(Gr.U(l))(b)(Gr.U(l))(w)(m)(hd)(lf)(y)(t)(x)(sa)(e)(lent(Gr.U(l), ne))(ft)(wt)(hw2)(fa)(rw)(st)((a0, (a1, (a2, (a3, (a4, more))))))(al)(rs))))
+      (ws, (hk, (rw, R.ends.from(Me.Code.run(Pa.Pass(), Gr.U(l), 0, 0, vs, bs), T.Code(Dt.Rest(), Gr.U(l), vz, bs), X2.Left(m, b, hd, Gr.U(l), w, lf, y, t, x), ws, fs, bs, bs, ar, At(l, two), 0, U32.add(At(l, two), G.Reg.start()), one, ({==}, {==}),
+        Lr.left()(vz)(bs)(ws)(Y.Halves(two))(o)(own)(At(l, two))(Gr.U(l))(b)(Gr.U(l))(w)(m)(hd)(lf)(y)(t)(x)(sa)(e)(lent(Gr.U(l), ne))(ft)(wt)(hw2)(fa)(rw)(st)((a0, (a1, (a2, (a3, (a4, more))))))(al)(rs)))))
 
 def after(+two: Nat, +l: Nat, +tn: U32, +b: Bool, +p: U32, +m: Nat, +jo: U32, +se: U32, +rd: U32, +fc: Nat, +rp: U32, +f: U32, +w: U32, +hd: Lt.Heard, +lf: Bool, +y: U32, +t: U32, +x: U32, +o: Nat, +own: Nat, +sa: U32, +rv: U32, +vs: Xs(), +bs: Mm.Buffers, +one: {Me.Code.run(Pa.Pass(), Gr.U(l), 0, 0, vs, bs) == T.Code(Dt.Rest(), Gr.U(l), L.Puts(Dl.Met(two, l, tn, b, p, m, jo, se, rd, Gr.U(fc), rp, f, rv), vs), bs) : Maybe<&2, Me.St>},
     +en: Le.Enough(vs), +ne: {U32.is_eq(Gr.U(l), 0) == False{} : Bool}, +fi: A.Areas.fine(Y.Areas(two)), +fa: A.Areas.fine(X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own)), +hw: S.Link.is(bs, two, U32.add(G.At.width(), Me.Bit(b)), w), +ft: X2.Fits(X2.Does.left{m, hd, lf, y, t, x}), +wt: Lr.Waits(hd, x),
     +al: V.All(X2.Words(X2.Does.left{m, hd, lf, y, t, x}, b), X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own), At(l, two), bs), +rs: {Me.Read(bs, 0, U32.add(At(l, two), G.Reg.start())) == Some{sa} : Maybe<&2, U32>}, q: Lq.Ends(Gr.U(l), L.Puts(Dl.Met(two, l, tn, b, p, m, jo, se, rd, Gr.U(fc), rp, f, rv), vs), bs, Then(two, l, tn, b, p, m, jo, se, rp, rv, X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own)), Gr.U(fc))) ->
-      Hp.Ex(Xs(), ws => K.P2(L.Has.all(Then(two, l, tn, b, p, m, jo, se, rp, rv, X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own)), ws), R.Ends(Me.Code.run(Pa.Pass(), Gr.U(l), 0, 0, vs, bs), X2.Left(m, b, hd, Gr.U(l), w, lf, y, t, x), ws, X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), bs, X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own), At(l, two), 0, U32.add(At(l, two), G.Reg.start())))):
+      Hp.Ex(Xs(), ws => K.P2(L.Has.all(Then(two, l, tn, b, p, m, jo, se, rp, rv, X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own)), ws), K.P2(L.Room(ws), R.Ends(Me.Code.run(Pa.Pass(), Gr.U(l), 0, 0, vs, bs), X2.Left(m, b, hd, Gr.U(l), w, lf, y, t, x), ws, X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), bs, X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own), At(l, two), 0, U32.add(At(l, two), G.Reg.start()))))):
   match q:
     case Tuple{+ws, Tuple{+e, Tuple{+n, Tuple{_, +hk}}}}:
       +us = Dl.Met(two, l, tn, b, p, m, jo, se, rd, Gr.U(fc), rp, f, rv)
@@ -187,3 +187,29 @@ def passes(i: Words, +vs: Xs(), +bs: Mm.Buffers, h: Found(i, vs, bs)) -> Done(i,
       +one = Equal.trans(Maybe<&2, Me.St>, Me.Code.run(Pa.Pass(), Gr.U(l), 0, 0, vs, bs), Me.Code.run(G.Group.slice(G.Group.decide()), Gr.U(l), 0, 0, vs, bs), T.Code(Dt.Rest(), Gr.U(l), vz, bs), Dl.nine(Gr.U(l), vs, bs, r, nine.has(vs, two, l, tn, b, p, m, jo, se, rd, Gr.U(fc), rp, ha)),
         (%L.selfs(kk, vs, ha) : {Me.Code.run(G.Group.slice(G.Group.decide()), Gr.U(l), 0, 0, _, bs) == T.Code(Dt.Rest(), Gr.U(l), vz, bs) : Maybe<&2, Me.St>}; Dl.met(two, l, tn, b, p, m, jo, se, rd, Gr.U(fc), rp, f, bw, w, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, v0, v1, v2, v3, v4, v5, v6, v7, vs, bs, nz(Gr.U(l), ne), fi, r, tl)))
       after(two, l, tn, b, p, m, jo, se, rd, fc, rp, f, w, hd, lf, y, t, x, o, own, sa, rv, vs, bs, one, en, ne, fi, fa, hw, ft, wt, al, rs, quiet(two, l, tn, b, p, m, jo, se, rd, fc, rp, f, rv, vs, bs, bw, e, xs, kn, r, sl, L.looks(kn, us, vs, r, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))), bo))
+
+# It rests
+# --------
+
+# the pass has an end, and Run is 0 there
+def Rests(+n: U32, +vs: Xs(), +bs: Mm.Buffers) -> Data:
+  Hp.Ex(Xs(), ys => Hp.Ex(Mm.Buffers, cs => K.P2({Me.Code.run(Pa.Pass(), n, 0, 0, vs, bs) == Some{Me.St{ys, cs}} : Maybe<&2, Me.St>}, Bt.Vars.has(ys, Ma.Run(), 0))))
+
+def Rest.of(i: Words, +vs: Xs(), +bs: Mm.Buffers) -> Data:
+  match i:
+    case W{+two, +l, +tn, +b, +p, +m, +jo, +se, +rd, +fc, +rp, +f, +r0, +p0, +r1, +p1, +r2, +p2, +r3, +p3, +r4, +p4, +r5, +p5, +r6, +p6, +r7, +p7, +v0, +v1, +v2, +v3, +v4, +v5, +v6, +v7, +w, +hd, +lf, +y, +t, +x, +o, +own, +bw, +e, +xs, +sa}:
+      Rests(Gr.U(l), vs, bs)
+
+def rests.from(z: R.State, +n: U32, +vs: Xs(), +bs: Mm.Buffers, +ws: Xs(), +fs: V.Facts(), +rs: A.Areas(), +s: U32, +i: U32, +j: U32, a: Lr.Rested(z, ws, rs), h: R.Ends(Me.Code.run(Pa.Pass(), n, 0, 0, vs, bs), z, ws, fs, bs, rs, s, i, j)) -> Rests(n, vs, bs):
+  match z a h:
+    case R.State{+us, +ps} Tuple{_, +r0} Tuple{+cs, Tuple{+go, _}}:
+      (L.Puts(V.Un(us, rs), ws), (cs, (go, r0)))
+
+def waits(i: Words, +vs: Xs(), +bs: Mm.Buffers, h: Found(i, vs, bs), d: Done(i, vs, bs)) -> Rest.of(i, vs, bs):
+  match i h d:
+    case W{+two, +l, +tn, +b, +p, +m, +jo, +se, +rd, +fc, +rp, +f, +r0, +p0, +r1, +p1, +r2, +p2, +r3, +p3, +r4, +p4, +r5, +p5, +r6, +p6, +r7, +p7, +v0, +v1, +v2, +v3, +v4, +v5, +v6, +v7, +w, +hd, +lf, +y, +t, +x, +o, +own, +bw, +e, +xs, +sa} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, +wt}, _}}}}}}} Tuple{+ws, Tuple{Tuple{+st, _}, Tuple{+rw, +go}}}:
+      rests.from(X2.Left(m, b, hd, Gr.U(l), w, lf, y, t, x), Gr.U(l), vs, bs, ws, X2.Facts(X2.Does.left{m, hd, lf, y, t, x}, At(l, two), b, Gr.U(l), 0, 0, 0), X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own), At(l, two), 0, U32.add(At(l, two), G.Reg.start()), Lr.waits(hd, m, b, Gr.U(l), w, lf, y, t, x, ws, X2.Areas(X2.Does.left{m, hd, lf, y, t, x}, Y.Halves(two), o, own), rw, st, wt), go)
+
+# LEMMA
+def rests(+i: Words, +vs: Xs(), +bs: Mm.Buffers, +h: Found(i, vs, bs)) -> Rest.of(i, vs, bs):
+  waits(i, vs, bs, h, passes(i, vs, bs, h))
