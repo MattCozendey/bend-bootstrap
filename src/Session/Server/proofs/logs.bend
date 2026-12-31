@@ -39,6 +39,8 @@ import ../../../Targets/Wasm/Build/spec.bend as BuiSpec
 import ../../../Targets/shared/proofs/log.bend as Logs
 import ../../../Targets/shared/backend.bend as Be
 import ../../../Incremental/Engine/proofs/any.bend as An
+import ../../../Targets/Wasm/Build/proof.bend as Bup
+import ../../../Compiler/Naive/impl.bend as Nv
 
 # A compile leaves no changes
 # ---------------------------
@@ -252,12 +254,18 @@ def plain.log(s: Nt.Side, +ds: Sp.Book(), +d: Bk.Def, side: {Side(s) == True{} :
 def not.tells(+r: Sp.Bytes(), -rt: Ob.Obj, +kn: Bd.Known, +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, e: {r == Sv.Reply.put(Sc.Reply.unknown{}) : Sp.Bytes()}, h: {Sp.Program.has(Nt.Home.def{s, k}, rt, kn, ds) == False{} : Bool}) -> Sp.Tells(r, rt, kn, ds, s, k):
   Inr{(e, h)}
 
+# the replay in the words of this target. Its book goes in as four parts, so that a checker need not
+# compute what is known of it
+def fresh.replays(+f: Nat, +ds: Sp.Book(), +s: Nt.Side, +d: Bk.Def) ->
+  {BuiSpec.Known.replay(Bui.Known.fresh(0n, ds), s, Wk.Out.log(Ob.Obj, Bui.Known.out(Op.Fresh(f, ds), s, d)), d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Op.Fresh(f, ds), s, d))} : Maybe<&2, Ob.Obj>}:
+  Bup.known.ok(f, Nv.Sigs.of(ds), Bd.Defs.ifaces(~Tune.limits(), ds, Bd.Known.found(Op.Fresh(f, ds)), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Op.Fresh(f, ds)), s, d)
+
 def made.tells(m: Maybe<&2, Bk.Def>, +f: Nat, +ds: Sp.Book(), +s: Nt.Side, +k: List<&2, Word(8n)>, +o: Wk.Out<Ob.Obj>, -rt: Ob.Obj, em: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == m : Maybe<&2, Bk.Def>}, e: {Some{o} == Bui.Known.made(m, Op.Fresh(f, ds), s) : Maybe<&2, Wk.Out<Ob.Obj>>}) ->
   Sp.Tells(Says(Some{Wk.Out.log(Ob.Obj, o)}), rt, Op.Fresh(f, ds), ds, s, k):
   match m:
     case Some{+d}:
       %Equal.sym(Wk.Out<Ob.Obj>, o, Bui.Known.out(Op.Fresh(f, ds), s, d), K.some.inj(Wk.Out<Ob.Obj>, o, Bui.Known.out(Op.Fresh(f, ds), s, d), e)) : Sp.Tells(Says(Some{Wk.Out.log(Ob.Obj, _)}), rt, Op.Fresh(f, ds), ds, s, k)
-      Inl{(d, (em, (Wk.Out.log(Ob.Obj, Bui.Known.out(Op.Fresh(f, ds), s, d)), (Logs.log_perm_refl(Wk.Out.log(Ob.Obj, Bui.Known.out(Op.Fresh(f, ds), s, d))), (Logs.fresh.replays(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, f, ds, s, d), {==})))))}
+      Inl{(d, (em, (Wk.Out.log(Ob.Obj, Bui.Known.out(Op.Fresh(f, ds), s, d)), (Logs.log_perm_refl(Wk.Out.log(Ob.Obj, Bui.Known.out(Op.Fresh(f, ds), s, d))), (fresh.replays(f, ds, s, d), {==})))))}
     case None{}:
       K.none.some(Wk.Out<Ob.Obj>, Sp.Tells(Says(Some{Wk.Out.log(Ob.Obj, o)}), rt, Op.Fresh(f, ds), ds, s, k), o, Equal.sym(Maybe<&2, Wk.Out<Ob.Obj>>, Some{o}, None{}, e))
 
@@ -333,7 +341,7 @@ def plain.tells(m: Maybe<&2, Bk.Def>, +n: Op.Seed<Ob.Obj>, +ds: Sp.Book(), +s: N
     case Some{+d}:
       +pl = plain.log(s, ds, d, side)
       Inl{(d, (e, (None{}, ((%Equal.sym(Log(), Wk.Out.log(Ob.Obj, Bui.Known.out(Op.Fresh(0n, ds), s, d)), None{}, pl) : BuiSpec.Log.Perm(_, None{}); Unit{}),
-        ((%pl : {BuiSpec.Known.replay(Bui.Known.fresh(0n, ds), s, _, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Op.Fresh(0n, ds), s, d))} : Maybe<&2, Ob.Obj>}; Logs.fresh.replays(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, 0n, ds, s, d)), {==})))))}
+        ((%pl : {BuiSpec.Known.replay(Bui.Known.fresh(0n, ds), s, _, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Op.Fresh(0n, ds), s, d))} : Maybe<&2, Ob.Obj>}; fresh.replays(0n, ds, s, d)), {==})))))}
     case None{}:
       not.tells(Says(Maybe.map(&2, Bk.Def, Log(), d => None{}, None{})), Op.Seed.runtime(Ob.Obj, n), Op.Fresh(0n, ds), ds, s, k, {==}, no.def(Sp.Program.has(Nt.Home.def{s, k}, Op.Seed.runtime(Ob.Obj, n), Op.Fresh(0n, ds), ds), n, ds, s, k, e, {==}))
 
