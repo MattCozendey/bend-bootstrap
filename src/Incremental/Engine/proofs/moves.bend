@@ -2,19 +2,16 @@
 # ===============================================
 
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Naive/impl.bend as Nv
 import ../../../Compiler/Facts/impl.bend as Fx
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../impl.bend as Inc
-import ../impl.bend as Eg
 import ./sets.bend as St
 import ./tables.bend as Tb
 import ../core.bend as Co
-import ../../../Targets/Wasm/Object/impl.bend as Ob2
-import ../../../Targets/Wasm/Link/impl.bend as Lk2
+import ../../../Compiler/shared.bend as Cfg
 
 type Move is Data:
   Move.load{ds: List<&2, Bk.Def>}
@@ -50,8 +47,8 @@ def Move.types(-R: Data, -O: Data, -L: Data, m: Move, st: Co.Engine<R, O, L>) ->
     case Move.edit{es}:
       Co.Types.edit(es, Co.Engine.types(R, O, L, st))
 
-def Move.run(+m: Move, +st: Eg.Engine) -> Eg.Engine:
-  Eg.Engine.move(Move.names(Ob2.Obj, Ob2.Obj, Lk2.Linked, m, st), st, Move.defs(Ob2.Obj, Ob2.Obj, Lk2.Linked, m, st), Move.sigs(Ob2.Obj, Ob2.Obj, Lk2.Linked, m, st), Move.types(Ob2.Obj, Ob2.Obj, Lk2.Linked, m, st))
+def Move.run(~lim: Cfg.Limits, ~TR: Data, ~TO: Data, ~TL: Data, +m: Move, +st: Co.Engine<TR, TO, TL>) -> Co.Engine<TR, TO, TL>:
+  Co.Engine.move(~lim, TR, TO, TL, Move.names(TR, TO, TL, m, st), st, Move.defs(TR, TO, TL, m, st), Move.sigs(TR, TO, TL, m, st), Move.types(TR, TO, TL, m, st))
 
 # a def whose name is not among those of the move stays
 def move.out(-R: Data, -O: Data, -L: Data, m: Move, +st: Co.Engine<R, O, L>, +k: List<&2, Word(8n)>, +o: St.Out(Move.names(R, O, L, m, st), k)) -> {Nm.Trie.get(Bk.Def, k, Move.defs(R, O, L, m, st)) == Nm.Trie.get(Bk.Def, k, Co.Engine.defs(R, O, L, st)) : Maybe<&2, Bk.Def>}:
