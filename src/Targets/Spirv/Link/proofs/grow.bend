@@ -544,6 +544,12 @@ def HoldsQ(+b: U32, +q_nat: Nat, +q: Nat, +m: Mm.Buffers) -> Data:
 def Gb.buf(fl: Bool) -> U32:
   Bool.pick(U32, fl, 2, 1)
 
+def gb.buf.mem() -> {1 == Gb.buf(False{}) : U32}:
+  {==}
+
+def gb.buf.flat() -> {2 == Gb.buf(True{}) : U32}:
+  {==}
+
 def Gb.obuf(fl: Bool) -> U32:
   Bool.pick(U32, fl, 1, 2)
 
@@ -2025,15 +2031,21 @@ def block.cast(+xs: List<&2, Cd.Instr>, +n: Re.Nums, +m: Mm.Buffers,
   %ekc : Bl.Block(xs, n, m, pc1, _)
   hb
 
-def gb.hb0(fl: Bool, +x: Cd.Ref, +d: Nat, +t: Nat, +rc: U32, +rtop: Nat, +rxs: List<&2, Cd.Instr>,
+# the instructions alone, so that a checker compares them and not all that Block says of them
+def gb.xs(fl: Bool, +x: Cd.Ref, +d: Nat, +t: Nat, +rc: U32, +rtop: Nat, +rxs: List<&2, Cd.Instr>) ->
+  {Out.xs(Cd.Grow.put(Gb.buf(fl), x, d, t, Cd.Out{rc, rtop, rxs})) == GrowTail0(Gb.buf(fl), Gb.p(fl), Gb.q(fl), x, d, t, rc, rxs) : List<&2, Cd.Instr>}:
+  match fl:
+    case False{}:
+      {==}
+    case True{}:
+      {==}
+
+def gb.hb0(+fl: Bool, +x: Cd.Ref, +d: Nat, +t: Nat, +rc: U32, +rtop: Nat, +rxs: List<&2, Cd.Instr>,
   +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32,
   hb: Bl.Block(Out.xs(Cd.Grow.put(Gb.buf(fl), x, d, t, Cd.Out{rc, rtop, rxs})), n, m, pc, kc)) ->
   Bl.Block(GrowTail0(Gb.buf(fl), Gb.p(fl), Gb.q(fl), x, d, t, rc, rxs), n, m, pc, kc):
-  match fl hb:
-    case False{} hb0:
-      hb0
-    case True{} hb0:
-      hb0
+  %gb.xs(fl, x, d, t, rc, rtop, rxs) : Bl.Block(_, n, m, pc, kc)
+  hb
 
 def tail.s01(+b: U32, +p: U32, +q: U32, +x: Cd.Ref, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
   +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32,
@@ -2108,6 +2120,40 @@ def tail.s56(+b: U32, +p: U32, +q: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&
   +my = Cd.Ref.mode(Cd.Ref.local{1n+t}, U32.add(at, Cd.Mode.size(mx)))
   block.cast(GrowTail6(p, q, d, t, rc, rxs), n, m, U32.add(pc5, 4), pc.step(6n, pc),
     U32.add(kc5, Bl.Mode.consts(mx, my)), U32.add(kc5, 2), {==}, {==}, tail)
+
+# the same steps from any place pc
+def tail.any34(+b: U32, +p: U32, +q: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32,
+  hb: Bl.Block(GrowTail3(b, p, q, d, t, rc, rxs), n, m, pc, kc)) ->
+  Bl.Block(GrowTail4(b, p, q, d, t, rc, rxs), n, m, U32.add(pc, 4), U32.add(kc, 0)):
+  (_, (_, tail)) = hb
+  +at = U32.sub(kc, pc)
+  +mx = Cd.Ref.mode(Cd.Ref.reg{q}, at)
+  +my = Cd.Ref.mode(Cd.Ref.local{t}, U32.add(at, Cd.Mode.size(mx)))
+  block.cast(GrowTail4(b, p, q, d, t, rc, rxs), n, m, U32.add(pc, 4), U32.add(pc, 4),
+    U32.add(kc, Bl.Mode.consts(mx, my)), U32.add(kc, 0), {==}, {==}, tail)
+
+def tail.any45(+b: U32, +p: U32, +q: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32,
+  hb: Bl.Block(GrowTail4(b, p, q, d, t, rc, rxs), n, m, pc, kc)) ->
+  Bl.Block(GrowTail5(b, p, q, d, t, rc, rxs), n, m, U32.add(pc, 4), U32.add(kc, 0)):
+  (_, (_, tail)) = hb
+  +at = U32.sub(kc, pc)
+  +mx = Cd.Ref.mode(Cd.Ref.local{t}, at)
+  +my = Cd.Ref.mode(Cd.Ref.reg{q}, U32.add(at, Cd.Mode.size(mx)))
+  block.cast(GrowTail5(b, p, q, d, t, rc, rxs), n, m, U32.add(pc, 4), U32.add(pc, 4),
+    U32.add(kc, Bl.Mode.consts(mx, my)), U32.add(kc, 0), {==}, {==}, tail)
+
+def tail.any56(+b: U32, +p: U32, +q: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
+  +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32,
+  hb: Bl.Block(GrowTail5(b, p, q, d, t, rc, rxs), n, m, pc, kc)) ->
+  Bl.Block(GrowTail6(p, q, d, t, rc, rxs), n, m, U32.add(pc, 4), U32.add(kc, 2)):
+  (_, (_, tail)) = hb
+  +at = U32.sub(kc, pc)
+  +mx = Cd.Ref.mode(Cd.Const(b, 0), at)
+  +my = Cd.Ref.mode(Cd.Ref.local{1n+t}, U32.add(at, Cd.Mode.size(mx)))
+  block.cast(GrowTail6(p, q, d, t, rc, rxs), n, m, U32.add(pc, 4), U32.add(pc, 4),
+    U32.add(kc, Bl.Mode.consts(mx, my)), U32.add(kc, 2), {==}, {==}, tail)
 
 def tail.s67(+p: U32, +q: U32, +d: Nat, +t: Nat, +rc: U32, +rxs: List<&2, Cd.Instr>,
   +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc6: U32,
@@ -2928,9 +2974,6 @@ def exec.host.gen(+fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt
   hat: Sp.InFrame(c, m, pc3, Fr.Depth(cs), top, bank, two, acc, io)) ->
   StepP(9n, n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, c, m, U32.add(U32.add(U32.add(U32.add(pc3, 4), 4), 4), 4), acc, Sp.Streams{Sv.Spirv.rest(Maybe<&2, Nat>, Sp.grants(io)), Sp.inputs(io), Sp.replies(io)}, most,
     m2 => K.P2(K.P2(W.Holds(m2, 0, St.At(Nat.add(t, Fr.Fp(Fr.Depth(cs), top, bank))), U32.from_nat(sum), 0), HoldsQ(Gb.buf(fl), Gb.qn(fl), q2, m2)), {W.Size(m2, Gb.obuf(fl)) == W.Size(m, Gb.obuf(fl)) : Maybe<&2, U32>})):
-  (_, (_, +hb4)) = hb3
-  (_, (_, +hb5)) = hb4
-  (_, (_, +hb6)) = hb5
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
   +s : Nt.State = Nt.State{ws, gs, pg, cap, ok}
@@ -2941,6 +2984,9 @@ def exec.host.gen(+fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt
   +pc6 = U32.add(pc5, 4)
   +kc6 = U32.add(kc5, 2)
   +pc7 = U32.add(pc6, 4)
+  +hb4 = tail.any34(Gb.buf(fl), Gb.p(fl), Gb.q(fl), Nv.Wds.length(vs), t, rc, rxs, n, m, pc3, kc3, hb3)
+  +hb5 = tail.any45(Gb.buf(fl), Gb.p(fl), Gb.q(fl), Nv.Wds.length(vs), t, rc, rxs, n, m, pc4, kc4, hb4)
+  +hb6 = tail.any56(Gb.buf(fl), Gb.p(fl), Gb.q(fl), Nv.Wds.length(vs), t, rc, rxs, n, m, pc5, kc5, hb5)
   +hvs = Li.le([Nv.Wds.length(vs), t, top], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{1n}}, Li.E.v{2n}}], Li.E.v{0n}, Li.E.v{2n}, (ht_lo, (ht_hi, Unit{})), {==})
   +htop = Li.le([t, top], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.k{1n}, Li.E.v{1n}, (ht_hi, Unit{}), {==})
   +ht_hi0 = Li.le([t, top], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}, (ht_hi, Unit{}), {==})
@@ -3766,7 +3812,8 @@ def grow.mem(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<
   hx1: XArg1(x, xv, n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m, pc, kc)) ->
   GrowMemResult(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, xv, c, m, pc, acc, gs_h, xs, qs, most):
   grow.gen.of(False{}, n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, x, xv, t, rc, rtop, rxs, c, m, pc, kc, acc, Sp.Streams{gs_h, xs, qs}, most,
-    Unit{}, hfx, hgs, hdt, ht_hi, hsp, hmost, gb.inv.counts(False{}, n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m, hi5), hq_most, hi5, hb, hat, hx0, hx1)
+    Unit{}, hfx, hgs, hdt, ht_hi, hsp, hmost, gb.inv.counts(False{}, n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m, hi5), hq_most, hi5,
+    (%gb.buf.mem() : Bl.Block(Out.xs(Cd.Grow.put(_, x, Nv.Wds.length(vs), t, Cd.Out{rc, rtop, rxs})), n, m, pc, kc); hb), hat, hx0, hx1)
 
 # LAW: complete 4-branch simulation of Cd.Grow.put(2, ...) matching Native's Nt.State.flat.grow
 def grow.flat(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
@@ -3788,4 +3835,5 @@ def grow.flat(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List
   hx1: XArg1(x, xv, n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m, pc, kc)) ->
   GrowFlatResult(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, xv, c, m, pc, acc, gs_h, xs, qs, most):
   grow.gen.of(True{}, n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, x, xv, t, rc, rtop, rxs, c, m, pc, kc, acc, Sp.Streams{gs_h, xs, qs}, most,
-    hpg1, hfx, hgs, hdt, ht_hi, hsp, hmost, gb.inv.counts(True{}, n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m, hi5), hq_most, hi5, hb, hat, hx0, hx1)
+    hpg1, hfx, hgs, hdt, ht_hi, hsp, hmost, gb.inv.counts(True{}, n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m, hi5), hq_most, hi5,
+    (%gb.buf.flat() : Bl.Block(Out.xs(Cd.Grow.put(_, x, Nv.Wds.length(vs), t, Cd.Out{rc, rtop, rxs})), n, m, pc, kc); hb), hat, hx0, hx1)

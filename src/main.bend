@@ -81,6 +81,11 @@ import ./Targets/Pair/proofs/packet.bend as PairPacketProof
 import ./Targets/Pair/proofs/slots.bend as PairSlotsProof
 import ./Targets/Pair/proofs/link/commands.bend as PairCommandsProof
 import ./Targets/Pair/proofs/link/message.bend as PairMessageProof
+import ./Targets/Pair/proofs/link/ended.bend as PairEndedProof
+import ./Targets/Pair/proofs/link/wake.bend as PairWakeProof
+import ./Targets/Pair/proofs/link/ends.bend as PairEndsProof
+import ./Targets/Pair/proofs/link/died.bend as PairDiedProof
+import ./Targets/Pair/proofs/link/sees.bend as PairSeesProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
@@ -93,6 +98,10 @@ import ./Targets/shared/roles/proofs/field_size.bend as RolesFieldSize
 import ./Targets/shared/roles/proofs/names_fine.bend as RolesNames
 import ./Targets/shared/roles/proofs/valid_codec.bend as RolesCodecValid
 import ./Targets/shared/roles/proofs/valid_more.bend as RolesMoreValid
+import ./Targets/shared/roles/proofs/valid_block.bend as RolesBlockValid
+import ./Targets/shared/roles/proofs/block_write.bend as RolesBlockWrite
+import ./Targets/shared/roles/proofs/offer_count.bend as RolesOfferCount
+import ./Targets/shared/roles/proofs/block_read.bend as RolesBlockRead
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof

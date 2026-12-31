@@ -15,12 +15,19 @@ import ./impl.bend as Rt
 #
 # A lane shows cells only as long as there is no array at all (../../Targets/Spirv/Machine/group.bend). So no word of an
 # array is before the start of the old space or in the memory of another lane, where a sweep would not see it.
+#
+# In a stop, no other lane has work, and the old space starts again where it does with one lane, so that a collection
+# moves the cells of all lanes together. The memory of the other lanes is in the middle of it, mostly empty: a third
+# register says how many words there hold no cell that is needed, and only a stop has another number there than 0.
 
 def Reg.start() -> Nat:
   12n
 
 def Reg.old() -> Nat:
   13n
+
+def Reg.gaps() -> Nat:
+  14n
 
 # the words before the nursery that hold the frames that the machine watches: how many, then the pointers
 def Watch.back() -> Nat:
@@ -134,12 +141,63 @@ def Slide.code() -> Nt.Ins:
       Nt.Ins.store{Rt.L(1n), 0n, Nt.Exp.op{Nt.Op.move{}, w, Nt.Exp.op{Nt.Op.minus{}, a, Rt.Span(Rt.L(1n), Rt.L(0n))}}, next}, same)), same)},
     Rt.Ret(Nt.Wd.num{0n}))
 
-def Fun.slide(b: Bool, c: Nt.Ins) -> Nt.Ins:
-  match b:
-    case True{}:
+# the words from x to the end of the old space, without the gaps
+def Exp.held(x: Nt.Exp) -> Nt.Exp:
+  Rt.Sub(Rt.Span(x, Rt.Reg(Nt.Reg.top())), Nt.Exp.reg{Reg.gaps()})
+
+# Rt.gather, which asks for no room for the gaps
+def Gather.code(+y: Rt.Layout) -> Nt.Ins:
+  +top = {Rt.Reg(Nt.Reg.top()) : Nt.Exp}
+  +old = {Nt.Exp.reg{Reg.old()} : Nt.Exp}
+  +start = {Nt.Exp.reg{Reg.start()} : Nt.Exp}
+  +room = {Rt.Go(Rt.Rt.room(), [Rt.L(0n), Rt.L(2n)]) : Nt.Ins}
+  +major = Rt.Go(Rt.Rt.major(), [Rt.L(0n), Rt.L(1n), Rt.L(2n)])
+  Nt.Ins.let{Rt.Reg(Nt.Reg.from()), Nt.Ins.let{Rt.Reg(Nt.Reg.to()),
+    Nt.Ins.set{Nt.Reg.from(), start, Nt.Ins.set{Nt.Reg.to(), Rt.Reg(Nt.Reg.hp()),
+      Nt.Ins.call{Rt.Rt.scan(), [Rt.L(0n)], Nt.Ins.set{Nt.Reg.hp(), start, Nt.Ins.set{Nt.Reg.from(), Rt.L(4n), Nt.Ins.set{Nt.Reg.to(), Rt.L(5n),
+        Rt.Lt(top, Rt.L(3n), room,
+          Nt.Ins.call{Rt.Rt.ensure(), [Rt.Plus(Rt.Plus(top, Exp.held(old)), Rt.Add(Rt.Add(Rt.L(2n), Rt.L(2n)), Rt.N(Rt.Layout.again(y))))],
+            Rt.If1(Nt.Test.none{}, Rt.L(7n), Nt.Ins.set{Nt.Reg.from(), old, major}, Rt.Lt(top, Rt.L(5n), room, major))})}}}}}}}}
+
+# Rt.major, which asks for no room for the gaps, and leaves none
+def Major.code(+y: Rt.Layout) -> Nt.Ins:
+  +top = {Rt.Reg(Nt.Reg.top()) : Nt.Exp}
+  +old = {Nt.Exp.reg{Reg.old()} : Nt.Exp}
+  +slack = Rt.N(Rt.Layout.slack(y))
+  +u = Rt.L(9n)
+  +h = {Rt.Op1(Nt.Op.half{}, Rt.Span(old, top)) : Nt.Exp}
+  +wide = Rt.Plus(Rt.Plus(top, Rt.Add(u, u)), Nt.Exp.if{Nt.Test.lt{}, slack, h, h, slack})
+  Nt.Ins.let{top, Nt.Ins.let{Rt.Reg(Nt.Reg.from()),
+    Nt.Ins.call{Rt.Rt.ensure(), [Rt.Plus(Rt.Plus(Rt.L(3n), Rt.L(1n)), Exp.held(Rt.L(4n)))], Rt.If1(Nt.Test.none{}, Rt.L(5n), Rt.Ret(Nt.Wd.none{}),
+      Nt.Ins.call{Rt.Rt.copy(), [Rt.L(0n), Rt.L(3n), Rt.L(1n)], Nt.Ins.set{Nt.Reg.top(), Rt.Plus(Rt.L(3n), Rt.L(1n)), Nt.Ins.set{Nt.Reg.to(), Rt.L(3n), Nt.Ins.set{Reg.gaps(), Rt.N(0n),
+        Nt.Ins.call{Rt.Rt.scan(), [Rt.L(3n)], Nt.Ins.call{Rt.Rt.slide(), [Rt.L(3n), Rt.L(4n)],
+          Nt.Ins.let{Rt.Span(Rt.L(3n), top), Nt.Ins.set{Nt.Reg.top(), Rt.Plus(Rt.L(4n), u), Nt.Ins.set{Nt.Reg.to(), wide,
+            Nt.Ins.set{Nt.Reg.full(), Nt.Exp.if{Nt.Test.eq{}, Rt.L(4n), old, Rt.Plus(Rt.Plus(top, Rt.Op1(Nt.Op.half{}, u)), slack), Rt.Reg(Nt.Reg.full())},
+              Rt.Go(Rt.Rt.room(), [Rt.L(4n), Rt.L(2n)])}}}}}}}}}})}}}
+
+# the function that goes on, from a checkpoint, in a function of n words
+def Back.fn(n: Nat) -> Nat:
+  Nat.add(4100n, n)
+
+# q, f: go on with the function f of the n words that are at q
+def Funs.back(n: Nat, +i: Nat) -> List<&2, Nt.Fun>:
+  match n:
+    case 0n:
+      Nil{}
+    case 1n+p:
+      Con{Nt.Fun{Nt.Fn.rt{Back.fn(i)}, 2n, Nt.Ins.goto{Rt.L(1n), Rt.Exp.loads(i, Rt.L(0n), 0n)}}, Funs.back(p, 1n+i)}
+
+# the function u of the runtime, with its places in registers
+def Code.of(u: Nat, c: Nt.Ins, +y: Rt.Layout) -> Nt.Ins:
+  match u:
+    case 12n:
       Slide.code()
-    case False{}:
-      c
+    case 15n:
+      Gather.code(y)
+    case 17n:
+      Major.code(y)
+    case _:
+      Ins.at(c, y)
 
 def Fun.collect(b: Bool, n: Nat, c: Nt.Ins, f: Nt.Fn) -> Nt.Fun:
   match b n:
@@ -158,7 +216,7 @@ def Is.collect(+u: Nat, n: Nat) -> Bool:
 def Fun.of(f: Nt.Fun, +y: Rt.Layout) -> Nt.Fun:
   match f:
     case Nt.Fun{Nt.Fn.rt{+u}, +n, c}:
-      Fun.collect(Is.collect(u, n), n, Fun.slide(Nat.is_eq(u, Rt.Rt.slide()), Ins.at(c, y)), Nt.Fn.rt{u})
+      Fun.collect(Is.collect(u, n), n, Code.of(u, c, y), Nt.Fn.rt{u})
     case Nt.Fun{f0, n, c}:
       Nt.Fun{f0, n, Ins.at(c, y)}
 
@@ -170,4 +228,4 @@ def Funs.of(fs: List<&2, Nt.Fun>, +y: Rt.Layout) -> List<&2, Nt.Fun>:
       Con{Fun.of(f, y), Funs.of(rest, y)}
 
 def Runtime.funs(+y: Rt.Layout) -> List<&2, Nt.Fun>:
-  Funs.of(Rt.Runtime.funs.of(y), y)
+  List.append(&2, Nt.Fun, Funs.of(Rt.Runtime.funs.of(y), y), Funs.back(41n, 0n))

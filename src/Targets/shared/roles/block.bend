@@ -101,6 +101,14 @@ def Label.funs(left: List<&2, Nm.Name()>, +ks: List<&2, Nm.Name()>, +ns: Nm.Name
       Bool.pick(List<&2, Nt.Fun>, List.is_empty(&2, Nm.Name(), ks), Nil{},
         Con{Rt.Def(u, 1n, Label.tests(Label.most(), ks, ns, 1n+u)), Label.funs(rest, Names.drop(Label.most(), ks), ns, 1n+u)})
 
+# the function u gives the number of its label, or none when it is not one of ks
+def Label.all(ks: List<&2, Nm.Name()>, +ns: Nm.Names, +u: Nat) -> List<&2, Nt.Fun>:
+  match ks:
+    case Nil{}:
+      [Rt.Def(u, 1n, Rt.Ret(Nt.Wd.none{}))]
+    case Con{+k, +rest}:
+      Label.funs(Con{k, rest}, Con{k, rest}, ns, u)
+
 # The writer
 # ----------
 #
@@ -264,15 +272,19 @@ def Numbered.with(ks: List<&2, Numbered>, +bit: U32, +set: Bool) -> List<&2, Num
       +more = Numbered.with(rest, bit, set)
       Bool.pick(List<&2, Numbered>, Bool.xor(U32.is_eq(U32.and(n, bit), 0), set), Con{Numbered{n, k}, more}, more)
 
-# the label whose number is at the local 0; m: how many bits from bit on can tell them apart
+def Name.test(n: U32, k: Nm.Name()) -> Nt.Ins:
+  Rt.If.rel(Nt.Rel.eq{}, Rt.L(0n), Cd.Exp.u32(n), Rt.Ret(Nt.Wd.lab{k}), No())
+
+# the label whose number is at the local 0; m: how many bits from bit on can tell them apart. When no bit is left, all of
+# ks are the same label
 def Name.tests(m: Nat, +bit: U32, ks: List<&2, Numbered>) -> Nt.Ins:
   match m ks:
     case _ Nil{}:
       No()
     case _ Con{Numbered{n, k}, Nil{}}:
-      Rt.If.rel(Nt.Rel.eq{}, Rt.L(0n), Cd.Exp.u32(n), Rt.Ret(Nt.Wd.lab{k}), No())
-    case 0n _:
-      No()
+      Name.test(n, k)
+    case 0n Con{Numbered{n, k}, _}:
+      Name.test(n, k)
     case 1n+(+p) +more:
       Rt.If.rel(Nt.Rel.eq{}, Cd.Exp.and(Rt.L(0n), Cd.Exp.u32(bit)), Cd.Exp.u32(0),
         Name.tests(p, U32.shl(bit), Numbered.with(more, bit, False{})), Name.tests(p, U32.shl(bit), Numbered.with(more, bit, True{})))
@@ -352,4 +364,4 @@ def Block.funs(+b: Nat, +ns: Nm.Names, offer: Nt.Ins) -> List<&2, Nt.Fun>:
   match ns:
     case Nm.Names{_, _, +ks, _}:
       Con{Fun.next(b), Con{Fun.push(b), Con{Fun.last(b), Con{Rt.Def(Code.name(b), 1n, Name.tests(24n, 1, Names.numbered(ks, ns))),
-        Con{Fun.read(b, offer), Con{Fun.ctor(b), Con{Fun.bits(b), Label.funs(ks, ks, ns, Code.label(b))}}}}}}}
+        Con{Fun.read(b, offer), Con{Fun.ctor(b), Con{Fun.bits(b), Label.all(ks, ns, Code.label(b))}}}}}}}

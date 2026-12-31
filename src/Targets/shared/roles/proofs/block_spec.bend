@@ -51,13 +51,19 @@ type Entry is Data:
   Entry.val{x: Fl.Val}
   # a value of an offer that does not go over
   Entry.hole{}
-  # a word of the row that is known: a child, or the offer itself
-  Entry.word{lo: U32, hi: U32}
+  # a word of the row that is known: the child i
+  Entry.child{i: U32}
+  # the offer itself: the frame of the name t with n values. A word of a row has 24 bits for their count
+  Entry.offer{t: U32, n: Word(24n)}
 
 def Wd.u32(v: U32) -> Nt.Wd:
   match v:
     case U32{w}:
       Nt.Wd.u32{w}
+
+# the high half of the word of an offer of n values: the 8 bits of Bl.Tag.offer, then n
+def Offer.high(n: Word(24n)) -> U32:
+  U32{WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, n}}}}}}}}}
 
 # the entry e is the words w and f
 def Entry.at(e: Entry, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +w: Nt.Wd, +f: Nt.Wd) -> Data:
@@ -66,8 +72,10 @@ def Entry.at(e: Entry, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<
       Gc.And(Gc.And({Re.Val.is_good(x, Re.Place.value{}) == True{} : Bool}, Ah.Holds(Re.Tree.of(x), m, new, old, w)), {f == Nt.Wd.num{0n} : Nt.Wd})
     case Entry.hole{}:
       Gc.And({w == Nt.Wd.none{} : Nt.Wd}, {f == Nt.Wd.num{0n} : Nt.Wd})
-    case Entry.word{lo, hi}:
-      Gc.And({w == Wd.u32(lo) : Nt.Wd}, {f == Nt.Wd.num{2n+U32.to_nat(hi)} : Nt.Wd})
+    case Entry.child{i}:
+      Gc.And({w == Wd.u32(i) : Nt.Wd}, {f == Nt.Wd.num{19n} : Nt.Wd})
+    case Entry.offer{t, n}:
+      Gc.And({w == Wd.u32(t) : Nt.Wd}, {f == Nt.Wd.num{Nat.add(17n, Nat.mul(256n, Word.to_nat(24n, n)))} : Nt.Wd})
 
 # the entries es, the first one on top, are the words from z to s
 def Entries.at(es: List<&2, Entry>, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +z: Nat, s: Nat) -> Data:
@@ -102,8 +110,10 @@ def Entries.read(es: List<&2, Entry>, +bn: B.Names, +kids: B.Vals(), g: Maybe<&2
       Entries.read(rest, bn, kids, Item.push(B.Item.val{Val.sent(x)}, g))
     case Con{Entry.hole{}, rest}:
       Entries.read(rest, bn, kids, Item.push(B.Item.hole{}, g))
-    case Con{Entry.word{lo, hi}, rest}:
-      Entries.read(rest, bn, kids, Word.push(bn, kids, lo, hi, g))
+    case Con{Entry.child{i}, rest}:
+      Entries.read(rest, bn, kids, Word.push(bn, kids, i, Bl.Tag.child(), g))
+    case Con{Entry.offer{t, n}, rest}:
+      Entries.read(rest, bn, kids, Word.push(bn, kids, t, Offer.high(n), g))
 
 def Entries.item(+es: List<&2, Entry>, +bn: B.Names, +kids: B.Vals()) -> Maybe<&2, B.Item>:
   B.Got.end(Entries.read(es, bn, kids, Some{B.Got{Nil{}, Nil{}}}))
@@ -127,7 +137,7 @@ def Wrote(i: Maybe<&2, B.Item>, +bn: B.Names, +kids: B.Vals(), +m: List<&2, Nt.W
 
 # enough steps for a row of at most k words
 def Steps(+k: Nat, +ns: Nm.Names) -> Nat:
-  Nat.add(Nat.mul(4n, k), Nat.add(4n, Ns.Names.count(ns)))
+  Nat.add(Nat.mul(5n, k), Nat.add(4n, Ns.Names.count(ns)))
 
 def Count(es: List<&2, Entry>) -> Nat:
   List.length(&2, Entry, es)
