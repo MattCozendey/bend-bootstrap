@@ -77,7 +77,7 @@ def first.is(+c: Rup.Source, +max: Nat, +oks: List<&2, Bool>) -> {First(c, max, 
   Equal.cong(Nt.Program, St.Cell, p => St.Cell{p, Sta.State(max, oks)}, Rup.Source.program(~Tune.layout(), c), Rg.Start(So.Parts(c)), So.program(c))
 
 def Goes(+n: Nat, +r: Ro.Run, +main: Bool, +due: Ro.Due, +ns: B.Names, +y: St.Cell, +t: Ro.Talk) -> Type:
-  Ro.Role.goes(~St.Cell, ~Rr.Cell.look, ~St.Cell.drive, ~R.Reach.never{}, ~R.Reach.never{}, n, r, main, due, ns, y, t)
+  Ro.Role.goes(~St.Cell, ~St.Cell.read, ~St.Cell.drive, ~R.Reach.never{}, ~R.Reach.never{}, n, r, main, due, ns, y, t)
 
 def Wasm(+n: Nat, +r: Ro.Run, +main: Bool, +due: Ro.Due, +ns: B.Names, +x: Rs.Res(), +t: Ro.Talk) -> Type:
   Ro.Role.goes(~Rs.Res(), ~Wh.Wasm.read, ~Wh.Wasm.drive, ~R.Reach.never{}, ~R.Reach.never{}, n, r, main, due, ns, x, t)
