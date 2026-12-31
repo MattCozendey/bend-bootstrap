@@ -2,6 +2,7 @@
 # ==================================================
 
 import Base
+import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Flow/spec.bend as Fs
 import ../../../Pair/body.bend as B
@@ -24,6 +25,20 @@ def Names.of(ns: Nm.Names, fs: List<&2, B.Func>) -> B.Names:
   match ns:
     case Nm.Names{+ls, +gs, +ks, +us}:
       B.Names{Labels.of(ks, Nm.Names{ls, gs, ks, us}), fs}
+
+# the numbers of the frames fs, as the law of a pair reads them
+def Funcs.of(fs: List<&2, Nt.Fn>, +ns: Nm.Names) -> List<&2, B.Func>:
+  match fs:
+    case Nil{}: Nil{}
+    case Con{+f, rest}: Con{B.Func{Nm.Names.frame(ns, f), f}, Funcs.of(rest, ns)}
+
+def Names.funcs(ns: Nm.Names) -> List<&2, B.Func>:
+  match ns:
+    case Nm.Names{+ls, +gs, +ks, +fs}: Funcs.of(fs, Nm.Names{ls, gs, ks, fs})
+
+# all names that the law reads for the program with the names ns
+def Names.law(+ns: Nm.Names) -> B.Names:
+  Names.of(ns, Names.funcs(ns))
 
 # each of ks is what its number says, and the number has at most 24 bits
 def Labels.apart(ks: List<&2, Nm.Name()>, +all: List<&2, B.Label>, +ns: Nm.Names) -> Data:

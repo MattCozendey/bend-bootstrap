@@ -19,6 +19,10 @@ import ../block.bend as Bl
 import ./block_spec.bend as S
 import ./names_spec.bend as Ns
 import ./block_items.bend as I
+import ../cut.bend as Cu
+import ../worker.bend as Wk
+import ./read_good.bend as Gd
+import ./call_spec.bend as Cs
 
 def Spots() -> Data:
   List<&2, Gc.Spot>
@@ -26,121 +30,142 @@ def Spots() -> Data:
 # What stays
 # ----------
 
-# all: the bytes of the whole row; the block ends at the place e of it, and has n words. u: the reader knows each word
+# what the reader has to know when the row is a call: that it takes no call (main), or how it finds the cut (a helper)
+def Ext(x: B.Item, +o: Nt.Ins, +fs: List<&2, Nt.Fun>, +ns: Nm.Names, +us: List<&2, B.Func>, +d: Nat, +cs: List<&2, Cu.Cut>, +r: Gc.Regs, +y: Rt.Layout, +n: Nat, +s: Nat) -> Data:
+  match x:
+    case B.Item.val{_}: Unit
+    case B.Item.hole{}: Empty
+    case B.Item.call{_}: Gc.Alt(Gc.And({cs == Nil{} : List<&2, Cu.Cut>}, {o == Bl.No() : Nt.Ins}),
+      Gc.And(Cs.Room(y, r, n, s), Gc.And({o == Wk.Read.call(d) : Nt.Ins}, Gc.And({Nt.Fun.find(fs, Nt.Fn.rt{Wk.Code.part(d)}) == Some{Cs.Part.fun(d, cs, ns)} : Maybe<&2, Nt.Fun>}, Cs.Cuts.named(cs, ns, us)))))
+
+# all: the bytes of the whole row; the block ends at the place e of it, and has n words, which mean x. u: the reader knows each word. d, cs: the number of the function that
+# knows the frames, and their cuts
 type Ctx is Data:
-  Ctx{fs: List<&2, Nt.Fun>, b: Nat, ns: Nm.Names, o: Nt.Ins, linked: Gc.Funs.in(Bl.Block.funs(b, ns, o), fs), fine: Ns.Names.fine(ns), us: List<&2, B.Func>, kids: B.Vals(), y: Rt.Layout, fit: Gc.Layout.fine(y), l: Gc.Lim, max: Nat, m0: List<&2, Nt.Wd>, r: Gc.Regs, g: Hp.Eng, new: List<&2, Gc.Spot>, old: List<&2, Gc.Spot>, live: Hp.Live(y, l, max, r, g, new, old), all: List<&2, Word(8n)>, a: Nat, n: Nat, e: Nat, s: Nat, t: Nat, places: S.Places(y, m0, r, new, old, n, a, By.len(all), s, t, List.length(&2, Fl.Val, kids)), x: Fl.Val, good: {Re.Val.is_good(x, Re.Place.value{}) == True{} : Bool}, u: Bool}
+  Ctx{fs: List<&2, Nt.Fun>, b: Nat, ns: Nm.Names, o: Nt.Ins, linked: Gc.Funs.in(Bl.Block.funs(b, ns, o), fs), fine: Ns.Names.fine(ns), us: List<&2, B.Func>, kids: B.Vals(), y: Rt.Layout, fit: Gc.Layout.fine(y), l: Gc.Lim, max: Nat, m0: List<&2, Nt.Wd>, r: Gc.Regs, g: Hp.Eng, new: List<&2, Gc.Spot>, old: List<&2, Gc.Spot>, live: Hp.Live(y, l, max, r, g, new, old), all: List<&2, Word(8n)>, a: Nat, n: Nat, e: Nat, s: Nat, t: Nat, places: S.Places(y, m0, r, new, old, n, a, By.len(all), s, t, List.length(&2, Fl.Val, kids)), x: B.Item, good: {Gd.Item.ok(x) == True{} : Bool}, u: Bool, d: Nat, cs: List<&2, Cu.Cut>, call: Ext(x, o, fs, ns, us, d, cs, r, y, n, s)}
 
 def C.fs(c: Ctx) -> List<&2, Nt.Fun>:
   match c:
-    case Ctx{fs, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: fs
+    case Ctx{fs, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: fs
 
 def C.b(c: Ctx) -> Nat:
   match c:
-    case Ctx{_, b, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: b
+    case Ctx{_, b, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: b
 
 def C.ns(c: Ctx) -> Nm.Names:
   match c:
-    case Ctx{_, _, ns, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: ns
+    case Ctx{_, _, ns, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: ns
 
 def C.o(c: Ctx) -> Nt.Ins:
   match c:
-    case Ctx{_, _, _, o, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: o
+    case Ctx{_, _, _, o, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: o
 
 def C.linked(c: Ctx) -> Gc.Funs.in(Bl.Block.funs(C.b(c), C.ns(c), C.o(c)), C.fs(c)):
   match c:
-    case Ctx{_, _, _, _, linked, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: linked
+    case Ctx{_, _, _, _, linked, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: linked
 
 def C.fine(c: Ctx) -> Ns.Names.fine(C.ns(c)):
   match c:
-    case Ctx{_, _, _, _, _, fine, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: fine
+    case Ctx{_, _, _, _, _, fine, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: fine
 
 def C.us(c: Ctx) -> List<&2, B.Func>:
   match c:
-    case Ctx{_, _, _, _, _, _, us, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: us
+    case Ctx{_, _, _, _, _, _, us, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: us
 
 def C.kids(c: Ctx) -> B.Vals():
   match c:
-    case Ctx{_, _, _, _, _, _, _, kids, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: kids
+    case Ctx{_, _, _, _, _, _, _, kids, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: kids
 
 def C.y(c: Ctx) -> Rt.Layout:
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, y, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: y
+    case Ctx{_, _, _, _, _, _, _, _, y, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: y
 
 def C.fit(c: Ctx) -> Gc.Layout.fine(C.y(c)):
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, _, fit, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: fit
+    case Ctx{_, _, _, _, _, _, _, _, _, fit, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: fit
 
 def C.l(c: Ctx) -> Gc.Lim:
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, _, _, l, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: l
+    case Ctx{_, _, _, _, _, _, _, _, _, _, l, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: l
 
 def C.max(c: Ctx) -> Nat:
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, _, _, _, max, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: max
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, max, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: max
 
 def C.m0(c: Ctx) -> List<&2, Nt.Wd>:
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, m0, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: m0
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, m0, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: m0
 
 def C.r(c: Ctx) -> Gc.Regs:
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, r, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: r
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, r, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: r
 
 def C.g(c: Ctx) -> Hp.Eng:
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, g, _, _, _, _, _, _, _, _, _, _, _, _, _}: g
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, g, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: g
 
 def C.new(c: Ctx) -> List<&2, Gc.Spot>:
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, new, _, _, _, _, _, _, _, _, _, _, _, _}: new
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, new, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: new
 
 def C.old(c: Ctx) -> List<&2, Gc.Spot>:
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, old, _, _, _, _, _, _, _, _, _, _, _}: old
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, old, _, _, _, _, _, _, _, _, _, _, _, _, _, _}: old
 
 def C.live(c: Ctx) -> Hp.Live(C.y(c), C.l(c), C.max(c), C.r(c), C.g(c), C.new(c), C.old(c)):
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, live, _, _, _, _, _, _, _, _, _, _}: live
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, live, _, _, _, _, _, _, _, _, _, _, _, _, _}: live
 
 def C.all(c: Ctx) -> List<&2, Word(8n)>:
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, all, _, _, _, _, _, _, _, _, _}: all
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, all, _, _, _, _, _, _, _, _, _, _, _, _}: all
 
 def C.a(c: Ctx) -> Nat:
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, a, _, _, _, _, _, _, _, _}: a
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, a, _, _, _, _, _, _, _, _, _, _, _}: a
 
 def C.n(c: Ctx) -> Nat:
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, n, _, _, _, _, _, _, _}: n
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, n, _, _, _, _, _, _, _, _, _, _}: n
 
 def C.e(c: Ctx) -> Nat:
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, e, _, _, _, _, _, _}: e
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, e, _, _, _, _, _, _, _, _, _}: e
 
 def C.s(c: Ctx) -> Nat:
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, s, _, _, _, _, _}: s
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, s, _, _, _, _, _, _, _, _}: s
 
 def C.t(c: Ctx) -> Nat:
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, t, _, _, _, _}: t
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, t, _, _, _, _, _, _, _}: t
 
 def C.places(c: Ctx) -> S.Places(C.y(c), C.m0(c), C.r(c), C.new(c), C.old(c), C.n(c), C.a(c), By.len(C.all(c)), C.s(c), C.t(c), List.length(&2, Fl.Val, C.kids(c))):
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, places, _, _, _}: places
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, places, _, _, _, _, _, _}: places
 
-def C.x(c: Ctx) -> Fl.Val:
+def C.x(c: Ctx) -> B.Item:
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, x, _, _}: x
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, x, _, _, _, _, _}: x
 
-def C.good(c: Ctx) -> {Re.Val.is_good(C.x(c), Re.Place.value{}) == True{} : Bool}:
+def C.good(c: Ctx) -> {Gd.Item.ok(C.x(c)) == True{} : Bool}:
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, good, _}: good
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, good, _, _, _, _}: good
 
 def C.u(c: Ctx) -> Bool:
   match c:
-    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, u}: u
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, u, _, _, _}: u
+
+def C.d(c: Ctx) -> Nat:
+  match c:
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, d, _, _}: d
+
+def C.cs(c: Ctx) -> List<&2, Cu.Cut>:
+  match c:
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, cs, _}: cs
+
+def C.call(c: Ctx) -> Ext(C.x(c), C.o(c), C.fs(c), C.ns(c), C.us(c), C.d(c), C.cs(c), C.r(c), C.y(c), C.n(c), C.s(c)):
+  match c:
+    case Ctx{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, call}: call
 
 def C.bn(+c: Ctx) -> B.Names:
   Ns.Names.of(C.ns(c), C.us(c))
@@ -187,13 +212,24 @@ def at.own(r: Gc.Regs) -> {Hp.Regs.at(r, Gc.Regs.hp(r)) == r : Gc.Regs}:
 def Len(st: B.Stack()) -> Nat:
   List.length(&2, B.Item, st)
 
+# the word w is what the reader has for i: nothing in the place of a hole
+def Itm(i: B.Item, +m: I.Mem(), +new: Spots(), +old: Spots(), +w: Nt.Wd) -> Data:
+  match i:
+    case B.Item.val{x}: Ah.Holds(Re.Tree.of(x), m, new, old, w)
+    case B.Item.hole{}: {w == Nt.Wd.opq{} : Nt.Wd}
+    case B.Item.call{_}: Empty
+
+def itm.keep(i: B.Item, +m: I.Mem(), +new: Spots(), +old: Spots(), +n: I.Mem(), +new2: Spots(), +old2: Spots(), +k: Ah.Keeps(m, new, old, n, new2, old2), +w: Nt.Wd, h: Itm(i, m, new, old, w)) -> Itm(i, n, new2, old2, w):
+  match i h:
+    case B.Item.val{+x} h1: Ah.keep(Re.Tree.of(x), m, new, old, n, new2, old2, k, w, h1)
+    case B.Item.hole{} e: e
+    case B.Item.call{_} e: e
+
 # the words from s on hold the values of st, the last one first
 def Stk(st: B.Stack(), +m: I.Mem(), +new: Spots(), +old: Spots(), +s: Nat) -> Data:
   match st:
     case Nil{}: Unit
-    case Con{B.Item.val{+x}, +rest}: Gc.And(Ah.Holds(Re.Tree.of(x), m, new, old, Nt.Mem.get(m, Nat.add(Len(rest), s))), Stk(rest, m, new, old, s))
-    case Con{B.Item.hole{}, _}: Empty
-    case Con{B.Item.call{_}, _}: Empty
+    case Con{i, +rest}: Gc.And(Itm(i, m, new, old, Nt.Mem.get(m, Nat.add(Len(rest), s))), Stk(rest, m, new, old, s))
 
 # the first word that a run may write
 def Lo(+c: Ctx) -> Nat:
@@ -365,13 +401,11 @@ def stk.off(st: B.Stack(), +ws: List<&2, Nt.Wd>, +p: Nat, +m: I.Mem(), +new: Spo
   Stk(st, Nt.Mem.put(ws, m, p), new2, old2, s):
   match st off h:
     case Nil{} _ _: Unit{}
-    case Con{B.Item.hole{}, _} _ e: e
-    case Con{B.Item.call{_}, _} _ e: e
-    case Con{B.Item.val{+x}, +rest} +of Tuple{a, d}:
+    case Con{+x, +rest} +of Tuple{a, d}:
       +n = Nt.Mem.put(ws, m, p)
       +i = Nat.add(Len(rest), s)
       +e = {Equal.sym(Nt.Wd, Nt.Mem.get(n, i), Nt.Mem.get(m, i), get.off(ws, p, m, 1n+Len(rest), s, Len(rest), K.le.refl(1n+Len(rest)), of)) : {Nt.Mem.get(m, i) == Nt.Mem.get(n, i) : Nt.Wd}}
-      ((%e : Ah.Holds(Re.Tree.of(x), n, new2, old2, _); Ah.keep(Re.Tree.of(x), m, new, old, n, new2, old2, k, Nt.Mem.get(m, i), a)), stk.off(rest, ws, p, m, new, old, new2, old2, k, s, off.prev(ws, p, Len(rest), s, of), d))
+      ((%e : Itm(x, n, new2, old2, _); itm.keep(x, m, new, old, n, new2, old2, k, Nt.Mem.get(m, i), a)), stk.off(rest, ws, p, m, new, old, new2, old2, k, s, off.prev(ws, p, Len(rest), s, of), d))
 
 # FACT: writes that leave the row, the children and the stack
 def rest.off(+c: Ctx, +ws: List<&2, Nt.Wd>, +p: Nat, +m: I.Mem(), +new: Spots(), +old: Spots(), +new2: Spots(), +old2: Spots(), +st: B.Stack(), +k: Ah.Keeps(m, new, old, Nt.Mem.put(ws, m, p), new2, old2),

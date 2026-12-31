@@ -80,17 +80,20 @@ def bodies.dug(s: Re.Seen, +n: U32, +y: L.Shape, +j: U32, hy: {Re.shape(s, n) ==
           Nat.add(I.one_if(L.Dict.has(~L.Shape, a, j)), Nat.add(I.times(f, j), Nat.add(I.times(L.Body.name(g), j), Nat.add(I.times(h, j), I.times(i, j))))) : Nat}
       body.move(U32.is_eq(n, j), a, n, j, y, I.times(f, j), I.times(L.Body.name(g), j), I.times(h, j), I.times(i, j), {==}, hy)
 
-def zero.at(y: L.Shape, -z: Maybe<&2, Nat>, -u: Nat, hu: {L.Shape.users(y) == 0n : Nat}, h: W.Node.is(Some{y}, z, u)) -> {u == 0n : Nat}:
-  Equal.trans(Nat, u, L.Shape.users(y), 0n, Equal.sym(Nat, L.Shape.users(y), u, K.p2.fst({L.Shape.users(y) == u : Nat}, {z == Some{W.Shape.size(y)} : Maybe<&2, Nat>}, h)), hu)
+# nothing uses the node that goes
+def is.none.at(y: L.Shape, -z: Maybe<&2, Nat>, -u: Nat, hu: {L.Shape.users(y) == 0n : Nat}, h: W.Node.is(Some{y}, z, u)) -> {u == 0n : Nat}:
+  match h:
+    case Tuple{a, _}:
+      Equal.trans(Nat, u, L.Shape.users(y), 0n, Equal.sym(Nat, L.Shape.users(y), u, a), hu)
 
 def is.none(b: Bool, -s: Re.Seen, +n: U32, +y: L.Shape, +j: U32, -z: Maybe<&2, Nat>, -u: Nat, e: {U32.is_eq(n, j) == b : Bool}, hy: {Re.shape(s, n) == Some{y} : Maybe<&2, L.Shape>}, hu: {L.Shape.users(y) == 0n : Nat}, h: W.Node.is(Re.shape(s, j), z, u)) -> W.Node.is(Tb.pick(L.Shape, b, None{}, Re.shape(s, j)), z, u):
   match b:
     case True{}:
-      zero.at(y, z, u, hu, (%hy : W.Node.is(_, z, u); %Equal.sym(U32, n, j, Q.eq.of(n, j, e)) : W.Node.is(Re.shape(s, _), z, u); h))
+      is.none.at(y, z, u, hu, (%hy : W.Node.is(_, z, u); %Equal.sym(U32, n, j, Q.eq.of(n, j, e)) : W.Node.is(Re.shape(s, _), z, u); h))
     case False{}:
       h
 
-def node.dug(+s: Re.Seen, +x: Nat, +h: Re.Held, +n: U32, +y: L.Shape, +j: U32, +hy: {Re.shape(s, n) == Some{y} : Maybe<&2, L.Shape>}, hu: {L.Shape.users(y) == 0n : Nat}, h0: Re.Node.of(s, x, h, j)) -> Re.Node.of(dug(s, n, y), x, h, j):
+def node.dug(+s: Re.Seen, +x: Nat, +h: Re.Held, +n: U32, +y: L.Shape, +j: U32, +hy: {Re.shape(s, n) == Some{y} : Maybe<&2, L.Shape>}, +hu: {L.Shape.users(y) == 0n : Nat}, h0: Re.Node.of(s, x, h, j)) -> Re.Node.of(dug(s, n, y), x, h, j):
   match h0:
     case Tuple{a, b}:
       Tuple{(%Equal.sym(Maybe<&2, L.Shape>, Re.shape(dug(s, n, y), j), Tb.pick(L.Shape, U32.is_eq(n, j), None{}, Re.shape(s, j)), shape.dug(s, n, y, j)) :

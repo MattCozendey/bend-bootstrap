@@ -9,6 +9,7 @@ import ../../link.bend as L
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/order.bend as Or
+import ../../../../Shared/proofs/taut.bend as Tt
 import ../../../../Shared/proofs/order_inc.bend as Oi
 import ../../../../Shared/proofs/tree.bend as Tp
 import ./every.bend as Ev
@@ -173,7 +174,7 @@ def take(~V: Data, s: L.Supply, +d: L.Dict(V), +x: V, h: Free(~V, s, d), +ne: Fa
   Free(~V, L.Supply.take(s), Tr.Tree.add(~V, d, L.Supply.next(s), x)):
   match s h:
     case L.Supply{+top, Nil{}} Tuple{+b, _}:
-      %Equal.sym(Bool, U32.is_eq(top, 4294967295), False{}, ne) : Free(~V, L.Supply{Bool.pick(U32, _, top, U32.inc(top)), Nil{}}, Tr.Tree.add(~V, d, top, x))
+      %Equal.sym(Bool, U32.is_eq(top, 4294967295), False{}, ne) : Free(~V, L.Supply{L.Supply.up(_, top), Nil{}}, Tr.Tree.add(~V, d, top, x))
       +lt = {(%Oi.u32.inc_eq(top) : Tr2(U32.is_lt(top, _)); Oi.u32.lt_inc(top, lt.max(top, ne))) : Tr2(U32.is_lt(top, U32.inc(top)))}
       Tuple{below.add(~V, top, U32.inc(top), top, d, x, b, Or.lt.le(top, U32.inc(top), lt), lt), Unit{}}
     case L.Supply{+top, Con{+n, +rest}} Tuple{+b, Tuple{+lt, Tuple{no, Tuple{ap, sp}}}}:
@@ -280,6 +281,65 @@ def not_full(~V: Data, s: L.Supply, +d: L.Dict(V), h: Free(~V, s, d), no: Fa(L.S
     case L.Supply{+top, Con{+n, _}} Tuple{_, Tuple{lt, _}}:
       Q.lt.ne(n, 4294967295, Q.lt.le.trans(n, top, 4294967295, lt, Or.never.le(top)))
 
+# A full supply stays full
+# ------------------------
+
+# s is full only when t is. So when t is not full at the end of a step, no s before it was
+def Since(-s: L.Supply, -t: L.Supply) -> Data:
+  Tr2(Tt.so(L.Supply.is_full(s), L.Supply.is_full(t)))
+
+def so.self(b: Bool) -> Tr2(Tt.so(b, b)):
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def so.then(a: Bool, b: Bool, -c: Bool, h: Tr2(Tt.so(a, b)), g: Tr2(Tt.so(b, c))) -> Tr2(Tt.so(a, c)):
+  match a b:
+    case True{} True{}:
+      g
+    case True{} False{}:
+      K.ff(Tr2(c), h)
+    case False{} _:
+      {==}
+
+def so.not(a: Bool, -b: Bool, h: Tr2(Tt.so(a, b)), no: Fa(b)) -> Fa(a):
+  match a:
+    case True{}:
+      Equal.trans(Bool, True{}, b, False{}, Equal.sym(Bool, b, True{}, h), no)
+    case False{}:
+      {==}
+
+def since.self(+s: L.Supply) -> Since(s, s):
+  so.self(L.Supply.is_full(s))
+
+def since.then(+s: L.Supply, +t: L.Supply, -u: L.Supply, a: Since(s, t), b: Since(t, u)) -> Since(s, u):
+  so.then(L.Supply.is_full(s), L.Supply.is_full(t), L.Supply.is_full(u), a, b)
+
+# LAW: not full at the end is not full before
+def since.not(+s: L.Supply, -t: L.Supply, h: Since(s, t), no: Fa(L.Supply.is_full(t))) -> Fa(L.Supply.is_full(s)):
+  so.not(L.Supply.is_full(s), L.Supply.is_full(t), h, no)
+
+def up.last(b: Bool, +top: U32, e: {U32.is_eq(top, 4294967295) == b : Bool}) -> Tr2(Tt.so(b, U32.is_eq(L.Supply.up(b, top), 4294967295))):
+  match b:
+    case True{}:
+      e
+    case False{}:
+      {==}
+
+def since.take(s: L.Supply) -> Since(s, L.Supply.take(s)):
+  match s:
+    case L.Supply{+top, Nil{}}:
+      up.last(U32.is_eq(top, 4294967295), top, {==})
+    case L.Supply{+top, Con{_, _}}:
+      so.self(U32.is_eq(top, 4294967295))
+
+def since.give(s: L.Supply, -n: U32) -> Since(s, L.Supply.give(s, n)):
+  match s:
+    case L.Supply{+top, _}:
+      so.self(U32.is_eq(top, 4294967295))
+
 # A use with real types, so that our solver checks the templates above
 def real(+s: L.Supply, +d: L.Dict(U32), +x: U32, +h: Free(~U32, s, d), +no: Fa(L.Supply.is_full(s))) ->
   K.P2(Fa(L.Dict.has(~U32, d, L.Supply.next(s))), K.P2(Free(~U32, L.Supply.take(s), Tr.Tree.add(~U32, d, L.Supply.next(s), x)), Free(~U32, L.Supply.new(), Tr.Tree.none{}))):
@@ -288,20 +348,3 @@ def real(+s: L.Supply, +d: L.Dict(U32), +x: U32, +h: Free(~U32, s, d), +no: Fa(L
 def real.give(+s: L.Supply, +d: L.Dict(U32), +n: U32, +x: U32, +h: Free(~U32, s, d), +yes: Tr2(L.Dict.has(~U32, d, n))) ->
   K.P2(Free(~U32, L.Supply.give(s, n), Tr.Tree.del(~U32, d, n)), Free(~U32, s, Tr.Tree.add(~U32, d, n, x))):
   Tuple{give(~U32, s, n, d, h, yes), put(~U32, s, n, d, x, h, yes)}
-
-# A full supply stays full
-# ------------------------
-
-def full.top(b: Bool, +top: U32, e: {U32.is_eq(top, 4294967295) == b : Bool}, h: Fa(U32.is_eq(Bool.pick(U32, b, top, U32.inc(top)), 4294967295))) -> Fa(U32.is_eq(top, 4294967295)):
-  match b:
-    case True{}:
-      h
-    case False{}:
-      e
-
-def full.take(s: L.Supply, h: Fa(L.Supply.is_full(L.Supply.take(s)))) -> Fa(L.Supply.is_full(s)):
-  match s:
-    case L.Supply{+top, Nil{}}:
-      full.top(U32.is_eq(top, 4294967295), top, {==}, h)
-    case L.Supply{+top, Con{_, _}}:
-      h

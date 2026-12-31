@@ -42,11 +42,17 @@ def Supply.next(s: Supply) -> U32:
     case Supply{_, Con{n, _}}: n
     case Supply{top, Nil{}}: top
 
-# without the next number. A full supply stays full, so the end of the step sees it
+# a full supply stays full, so the pair sees it at the end of the step
+def Supply.up(is_last: Bool, top: U32) -> U32:
+  match is_last:
+    case True{}: top
+    case False{}: U32.inc(top)
+
+# without the next number
 def Supply.take(s: Supply) -> Supply:
   match s:
     case Supply{top, Con{_, spare}}: Supply{top, spare}
-    case Supply{+top, Nil{}}: Supply{Bool.pick(U32, U32.is_eq(top, 4294967295), top, U32.inc(top)), Nil{}}
+    case Supply{+top, Nil{}}: Supply{Supply.up(U32.is_eq(top, 4294967295), top), Nil{}}
 
 def Supply.give(s: Supply, n: U32) -> Supply:
   match s:

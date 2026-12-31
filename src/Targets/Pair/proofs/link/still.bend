@@ -142,7 +142,7 @@ def seen.open(m: Maybe<&2, L.Call>) -> {Maybe.is_some(&2, Tc.Opn, I.by(L.Call, T
     case Some{L.Call{_, _, _, _, _, False{}, _, _, _, _}}:
       {==}
 
-def opn.same(-l: L.Link, -m: L.Link, +k: U32, t: Tc.Turn(l, m, Nil{}, Nil{})) -> {Tc.opn(m, k) == Tc.opn(l, k) : Maybe<&2, Tc.Opn>}:
+def opn.same(+l: L.Link, +m: L.Link, +k: U32, t: Tc.Turn(l, m, Nil{}, Nil{})) -> {Tc.opn(m, k) == Tc.opn(l, k) : Maybe<&2, Tc.Opn>}:
   Se.turn.opn(l, m, Nil{}, Nil{}, Se.looks(False{}, l, m, Nil{}, Nil{}, t), k)
 
 def open.same(+l: L.Link, +m: L.Link, +k: U32, t: Tc.Turn(l, m, Nil{}, Nil{})) -> {I.c.open(m, k) == I.c.open(l, k) : Bool}:

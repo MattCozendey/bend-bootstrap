@@ -142,7 +142,7 @@ def dig.goal(q: Dig, +j: U32) -> Data:
 
 def dig.each(+q: Dig, +hs: dig.know(q), +j: U32) -> dig.goal(q, j):
   match q hs:
-    case Dig{+s, +t, +h, +n, +y, _} Tuple{+old, Tuple{+hy, hu}}:
+    case Dig{+s, +t, +h, +n, +y, _} Tuple{+old, Tuple{+hy, +hu}}:
       Rr.node.dug(s, I.sum(~L.Call, ~I.call.uses, t, j), h, n, y, j, hy, hu, Ev.out(i => Re.Node.of(s, I.sum(~L.Call, ~I.call.uses, t, i), h, i), old, j))
 
 def told.know(q: Dig) -> Data:
@@ -171,10 +171,12 @@ def bodies.same(s: Re.Seen, -r: L.Us(), +j: U32) -> {Re.bodies(Rr.dropped(s, r),
     case Re.Seen{_, _, _, _, _, _, _, _, _, _, _, _, _}:
       {==}
 
-def lost.is(b: Bool, -s: Re.Seen, +n: U32, +j: U32, -z: Maybe<&2, Nat>, -u: Nat, e: {U32.is_eq(n, j) == b : Bool}, +hy: {Re.shape(s, n) == None{} : Maybe<&2, L.Shape>}, h: W.Node.is(Re.shape(s, j), z, Nat.add(I.one_if(b), u))) -> W.Node.is(Re.shape(s, j), z, u):
+def lost.is(b: Bool, -s: Re.Seen, +n: U32, +j: U32, -z: Maybe<&2, Nat>, -u: Nat, +e: {U32.is_eq(n, j) == b : Bool}, +hy: {Re.shape(s, n) == None{} : Maybe<&2, L.Shape>}, h: W.Node.is(Re.shape(s, j), z, Nat.add(I.one_if(b), u))) -> W.Node.is(Re.shape(s, j), z, u):
   match b:
     case True{}:
-      Rl.succ.zero(W.Node.is(Re.shape(s, j), z, u), u, (%hy : W.Node.is(_, z, 1n+u); %Equal.sym(U32, n, j, Q.eq.of(n, j, e)) : W.Node.is(Re.shape(s, _), z, 1n+u); h))
+      %Q.eq.of(n, j, e) : W.Node.is(Re.shape(s, _), z, u)
+      %Equal.sym(Maybe<&2, L.Shape>, Re.shape(s, n), None{}, hy) : W.Node.is(_, z, u)
+      K.zero.succ({u == 0n : Nat}, u, Equal.sym(Nat, 1n+u, 0n, (%hy : W.Node.is(_, z, 1n+u); %Equal.sym(U32, n, j, Q.eq.of(n, j, e)) : W.Node.is(Re.shape(s, _), z, 1n+u); h)))
     case False{}:
       h
 
@@ -446,7 +448,7 @@ def bury.few.each(+q: Again, +h: again.know(q), +j: U32) -> bury.few(q, j):
         Tc.Few(L.Shape, Tc.bone(Unit{}, _), Tc.bone(Unit{}, I.shape(l, j)))
       few.if(U32.is_eq(n, j), L.Link.shapes(l), n, j, y, None{}, I.shape(l, j), {==}, h, {==}, Unit{})
 
-def buried(+l: L.Link, +n: U32, +y: L.Shape, +q: St.Mid, +cs: L.Us(), -p: Nat, -o: Nat, +hy: {I.shape(l, n) == Some{y} : Maybe<&2, L.Shape>}, hu: {L.Shape.users(y) == 0n : Nat}, hf: Un.Free(l, n), ha: Un.Alone(l, n), f: St.Fine(l, q, cs, p, o)) -> Kept(l, L.Link.bury(Some{y}, l, n), q, cs, p, o):
+def buried(+l: L.Link, +n: U32, +y: L.Shape, +q: St.Mid, +cs: L.Us(), -p: Nat, -o: Nat, +hy: {I.shape(l, n) == Some{y} : Maybe<&2, L.Shape>}, +hu: {L.Shape.users(y) == 0n : Nat}, hf: Un.Free(l, n), ha: Un.Alone(l, n), f: St.Fine(l, q, cs, p, o)) -> Kept(l, L.Link.bury(Some{y}, l, n), q, cs, p, o):
   match f:
     case Tuple{+old, Tuple{+r, g}}:
       +m = {L.Link.bury(Some{y}, l, n) : L.Link}
