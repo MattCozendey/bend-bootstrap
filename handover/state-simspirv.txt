@@ -182,3 +182,14 @@ THE LINK WITH THE FLAGS OF FORKS (Turns.law in lanes_block.bend). Read only, not
   3. A GAP IN THE STATEMENT: nothing in N.Prog.calls, in N.State or in Fits says that the program is in the buffer 3. Fits says only its word 4. The real state of lanes_real_now.bend has a buffer 3 with this
      word alone, so the state holds where there is no code. Turns.law needs BodiesIn of the flagged program, and that x (Ss.Fix) and g (N.Prog) are of the same source. Lane.law needs it from its state too.
      This is read, not refuted in the solver.
+
+THE FLAGS IN THE LINK, the way that I take (base wip/w35 50f6d183, commit 69fac634). Done: Nums has the field ms (handover/tools/link_marks.ts). Not done: all below.
+  1. A header of a function f does not always have the same flags: they depend on the body that pushes it (the flag 2 by Fk.Frames.first of that body, both by the tables of its def). In one body they are always
+     the same. So a mark also says the body: Mark{c, f, fork, beside}, and Look(ms, c, f) gives the two flags, none when there is no mark. The high half of a header is right when there is a body c with these flags:
+     this is exact, and no weaker than lanes_words.bend now.
+  2. While a body runs, Nums must know which one: an element Mark.at{c} at the front of ms, that Look skips. Lr.Hi of a constant [fn f, high of a header] has the flags of Look(ms, c, f). Then an operand of the code and
+     the word of Native go together as now, and RefMatch, exp.place.match and all that stands on them keep their text.
+  3. Block (block.bend) says the words of an instruction with these constants, and the bit 128 in the first word of a jump. All other code comes through Block, but for BodiesIn in layout.bend, which has to split the
+     flagged words of a body into instructions: Words.flags looks at two words side by side, so a lemma has to say that the word of an instruction is never the high half of a header (its low 8 bits are the number of an op, never 128).
+  4. A jump goes to another body, so the state goes from one Nums to the other: Is, Has, Words, Calls and Inv do not look at Mark.at. Six small inductions.
+  Files: rel, block, layout, decode (the bit 128), control (RefVal, RefHolds), exp (RefMatch, ok.is.whole), ins (the jumps), ops_tag (size), tests, cells (one place).
