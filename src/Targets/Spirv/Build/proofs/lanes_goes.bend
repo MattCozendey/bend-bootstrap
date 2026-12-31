@@ -163,9 +163,9 @@ def Space.regs(s: S.Space) -> Gc.Regs:
 
 # the lane l has the registers r2 after r: only the next new cell goes to another word, or a collection was between, that left whole pages, and the limit of the turn for the first lane
 def Regs.go(+y: Rt.Layout, +q: Ss.Fix, +ck: Maybe<&2, Ss.Call>, +l: Nat, +r: Gc.Regs, +r2: Gc.Regs) -> Data:
-  Gc.Alt(Mg.Bumped(r, r2), Gc.And(Mg.Paged(y, Gc.Regs.end(r2)), Gc.Alt({Nat.is_eq(0n, l) == False{} : Bool}, Em.First(q, ck, r2))))
+  Gc.Alt(Mg.Bumped(r, r2), Gc.And(Mg.Paged(y, r2), Gc.Alt({Nat.is_eq(0n, l) == False{} : Bool}, Em.First(q, ck, r2))))
 
-def regs.pages(+l: Nat, +y: Rt.Layout, +q: Ss.Fix, +ck: Maybe<&2, Ss.Call>, s: S.Space, +r2: Gc.Regs, +rest: List<&2, S.Lane>, +k: Nat, h: Regs.go(y, q, ck, l, Space.regs(s), r2)) -> Gc.Alt(Mg.Ended(Con{S.Lane{k, s}, rest}, Gc.Regs.end(r2)), Mg.Paged(y, Gc.Regs.end(r2))):
+def regs.pages(+l: Nat, +y: Rt.Layout, +q: Ss.Fix, +ck: Maybe<&2, Ss.Call>, s: S.Space, +r2: Gc.Regs, +rest: List<&2, S.Lane>, +k: Nat, h: Regs.go(y, q, ck, l, Space.regs(s), r2)) -> Gc.Alt(Mg.Ended(Con{S.Lane{k, s}, rest}, r2), Mg.Paged(y, r2)):
   match s h:
     case S.Space{_, _, _, _, +r, _} Inl{b}:
       Inl{Inl{Mg.bumped.end(r, r2, b)}}
@@ -192,18 +192,18 @@ def pages.refl(ss: List<&2, S.Lane>, +y: Rt.Layout) -> Mg.Pages.go(ss, ss, y):
     case Nil{}:
       Unit{}
     case Con{S.Lane{+l, S.Space{+a, +b, +c, +d, +r, +w}}, +rest}:
-      (Inl{Inl{{==}}}, Mg.pages.more(rest, S.Lane{l, S.Space{a, b, c, d, r, w}}, rest, y, pages.refl(rest, y)))
+      (Inl{Inl{Mg.bounds.refl(r)}}, Mg.pages.more(rest, S.Lane{l, S.Space{a, b, c, d, r, w}}, rest, y, pages.refl(rest, y)))
 
-def pages.head(+k: Nat, +k2: Nat, +s0: S.Space, s2: S.Space, +rest: List<&2, S.Lane>, +more: List<&2, S.Lane>, +y: Rt.Layout, a: Gc.Alt(Mg.Ended(Con{S.Lane{k, s0}, rest}, Gc.Regs.end(Space.regs(s2))), Mg.Paged(y, Gc.Regs.end(Space.regs(s2)))), t: Mg.Pages.go(more, rest, y)) ->
+def pages.head(+k: Nat, +k2: Nat, +s0: S.Space, s2: S.Space, +rest: List<&2, S.Lane>, +more: List<&2, S.Lane>, +y: Rt.Layout, a: Gc.Alt(Mg.Ended(Con{S.Lane{k, s0}, rest}, Space.regs(s2)), Mg.Paged(y, Space.regs(s2))), t: Mg.Pages.go(more, rest, y)) ->
   Mg.Pages.go(Con{S.Lane{k2, s2}, more}, Con{S.Lane{k, s0}, rest}, y):
   match s2 a:
     case S.Space{_, _, _, _, _, _} a0:
       (a0, Mg.pages.more(more, S.Lane{k, s0}, rest, y, t))
 
-def pages.own(+k: Nat, s0: S.Space, +rest: List<&2, S.Lane>, +y: Rt.Layout) -> Gc.Alt(Mg.Ended(Con{S.Lane{k, s0}, rest}, Gc.Regs.end(Space.regs(s0))), Mg.Paged(y, Gc.Regs.end(Space.regs(s0)))):
+def pages.own(+k: Nat, s0: S.Space, +rest: List<&2, S.Lane>, +y: Rt.Layout) -> Gc.Alt(Mg.Ended(Con{S.Lane{k, s0}, rest}, Space.regs(s0)), Mg.Paged(y, Space.regs(s0))):
   match s0:
-    case S.Space{_, _, _, _, _, _}:
-      Inl{Inl{{==}}}
+    case S.Space{_, _, _, _, +r, _}:
+      Inl{Inl{Mg.bounds.refl(r)}}
 
 # one lane of the list
 # --------------------

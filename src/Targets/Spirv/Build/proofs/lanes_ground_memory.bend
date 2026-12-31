@@ -25,24 +25,29 @@ import ./lanes_ground_turn.bend as Tu
 # What a turn does with the pages
 # -------------------------------
 
-# the pages of a memory that ends at the word e
-def Paged(+y: Rt.Layout, +e: Nat) -> Data:
-  Hp.Ex(Nat, p => Gc.And({e == Nat.mul(p, N.Page.words()) : Nat}, Gc.And(Gc.Le(Rt.Layout.pages(y), p), Gc.Le(p, N.Pages.most()))))
+# the pages of a memory with the registers e, which has all of its old space
+def Paged(+y: Rt.Layout, +e: Gc.Regs) -> Data:
+  Gc.And(Hp.Ex(Nat, p => Gc.And({Gc.Regs.end(e) == Nat.mul(p, N.Page.words()) : Nat}, Gc.And(Gc.Le(Rt.Layout.pages(y), p), Gc.Le(p, N.Pages.most())))), N.Regs.ends(e))
 
-# the memory of one of the lanes ends at e
-def Ended(ss: List<&2, S.Lane>, +e: Nat) -> Data:
+# the old space and the memory of one of the lanes end where those of the registers e do
+def Bounds(e: Gc.Regs, r: Gc.Regs) -> Data:
+  match e r:
+    case Gc.Regs{_, _, _, _, +top2, _, +end2, _} Gc.Regs{_, _, _, _, +top, _, +end, _}:
+      Gc.And({end2 == end : Nat}, {top2 == top : Nat})
+
+def Ended(ss: List<&2, S.Lane>, +e: Gc.Regs) -> Data:
   match ss:
     case Nil{}:
       Empty
     case Con{S.Lane{_, S.Space{_, _, _, _, +r, _}}, rest}:
-      Gc.Alt({e == Gc.Regs.end(r) : Nat}, Ended(rest, e))
+      Gc.Alt(Bounds(e, r), Ended(rest, e))
 
 def Pages.go(ts: List<&2, S.Lane>, +ss: List<&2, S.Lane>, +y: Rt.Layout) -> Data:
   match ts:
     case Nil{}:
       Unit
     case Con{S.Lane{_, S.Space{_, _, _, _, +r, _}}, rest}:
-      Gc.And(Gc.Alt(Ended(ss, Gc.Regs.end(r)), Paged(y, Gc.Regs.end(r))), Pages.go(rest, ss, y))
+      Gc.And(Gc.Alt(Ended(ss, r), Paged(y, r)), Pages.go(rest, ss, y))
 
 # the same registers but for the next new cell
 def Bumped(+r: Gc.Regs, +r2: Gc.Regs) -> Data:
@@ -63,29 +68,44 @@ def Grows(+y: Rt.Layout, +q: Ss.Fix, +ck: Maybe<&2, Ss.Call>, +ss: List<&2, S.La
 # The pages
 # ---------
 
-def ended.pages(ss: List<&2, S.Lane>, +y: Rt.Layout, +e: Nat, p: N.Spaces.pages(ss, y), h: Ended(ss, e)) -> Paged(y, e):
+def bounds.refl(r: Gc.Regs) -> Bounds(r, r):
+  match r:
+    case Gc.Regs{_, _, _, _, _, _, _, _}:
+      ({==}, {==})
+
+def paged.same(+y: Rt.Layout, e: Gc.Regs, r: Gc.Regs, h: Bounds(e, r), a: Hp.Ex(Nat, p => Gc.And({Gc.Regs.end(r) == Nat.mul(p, N.Page.words()) : Nat}, Gc.And(Gc.Le(Rt.Layout.pages(y), p), Gc.Le(p, N.Pages.most())))), o: N.Regs.ends(r)) -> Paged(y, e):
+  match e r h a o:
+    case Gc.Regs{_, _, _, _, +top2, _, +end2, _} Gc.Regs{_, _, _, _, +top, _, +end, _} Tuple{x, z} a0 o0:
+      %Equal.sym(Nat, end2, end, x) : Gc.And(Hp.Ex(Nat, p => Gc.And({_ == Nat.mul(p, N.Page.words()) : Nat}, Gc.And(Gc.Le(Rt.Layout.pages(y), p), Gc.Le(p, N.Pages.most())))), Gc.Le(top2, _))
+      %Equal.sym(Nat, top2, top, z) : Gc.And(Hp.Ex(Nat, p => Gc.And({end == Nat.mul(p, N.Page.words()) : Nat}, Gc.And(Gc.Le(Rt.Layout.pages(y), p), Gc.Le(p, N.Pages.most())))), Gc.Le(_, end))
+      (a0, o0)
+
+def ended.pages(ss: List<&2, S.Lane>, +y: Rt.Layout, +e: Gc.Regs, p: N.Spaces.pages(ss, y), h: Ended(ss, e)) -> Paged(y, e):
   match ss p h:
     case Nil{} _ x:
       match x:
-    case Con{S.Lane{_, S.Space{_, _, _, _, +r, _}}, _} Tuple{a, _} Inl{x}:
-      %Equal.sym(Nat, e, Gc.Regs.end(r), x) : Paged(y, _)
-      a
-    case Con{S.Lane{_, S.Space{_, _, _, _, _, _}}, +rest} Tuple{_, t} Inr{x}:
+    case Con{S.Lane{_, S.Space{_, _, _, _, +r, _}}, _} Tuple{a, Tuple{o, _}} Inl{x}:
+      paged.same(y, e, r, x, a, o)
+    case Con{S.Lane{_, S.Space{_, _, _, _, _, _}}, +rest} Tuple{_, Tuple{_, t}} Inr{x}:
       ended.pages(rest, y, e, t, x)
 
-def paged.of(+ss: List<&2, S.Lane>, +y: Rt.Layout, +e: Nat, +p: N.Spaces.pages(ss, y), h: Gc.Alt(Ended(ss, e), Paged(y, e))) -> Paged(y, e):
+def paged.of(+ss: List<&2, S.Lane>, +y: Rt.Layout, +e: Gc.Regs, +p: N.Spaces.pages(ss, y), h: Gc.Alt(Ended(ss, e), Paged(y, e))) -> Paged(y, e):
   match h:
     case Inl{x}:
       ended.pages(ss, y, e, p, x)
     case Inr{x}:
       x
 
+def pages.with(+r: Gc.Regs, +rest: List<&2, S.Lane>, +y: Rt.Layout, a: Paged(y, r), t: N.Spaces.pages(rest, y)) -> Gc.And(Hp.Ex(Nat, p => Gc.And({Gc.Regs.end(r) == Nat.mul(p, N.Page.words()) : Nat}, Gc.And(Gc.Le(Rt.Layout.pages(y), p), Gc.Le(p, N.Pages.most())))), Gc.And(N.Regs.ends(r), N.Spaces.pages(rest, y))):
+  (b, c) = a
+  (b, (c, t))
+
 def pages(ts: List<&2, S.Lane>, +ss: List<&2, S.Lane>, +y: Rt.Layout, +p: N.Spaces.pages(ss, y), h: Pages.go(ts, ss, y)) -> N.Spaces.pages(ts, y):
   match ts h:
     case Nil{} _:
       Unit{}
     case Con{S.Lane{_, S.Space{_, _, _, _, +r, _}}, +rest} Tuple{a, t}:
-      (paged.of(ss, y, Gc.Regs.end(r), p, a), pages(rest, ss, y, p, t))
+      pages.with(r, rest, y, paged.of(ss, y, r, p, a), pages(rest, ss, y, p, t))
 
 # The limit
 # ---------
@@ -155,22 +175,22 @@ def Calm(ss: List<&2, S.Lane>, ts: List<&2, S.Lane>) -> Data:
     case _ _:
       Empty
 
-def end.at(r: Gc.Regs, +a: Nat) -> {Gc.Regs.end(Hp.Regs.at(r, a)) == Gc.Regs.end(r) : Nat}:
+def bounds.same(r: Gc.Regs, +a: Nat) -> Bounds(Hp.Regs.at(r, a), r):
   match r:
     case Gc.Regs{_, _, _, _, _, _, _, _}:
-      {==}
+      ({==}, {==})
 
-def bumped.end(+r: Gc.Regs, +r2: Gc.Regs, h: Bumped(r, r2)) -> {Gc.Regs.end(r2) == Gc.Regs.end(r) : Nat}:
+def bumped.end(+r: Gc.Regs, +r2: Gc.Regs, h: Bumped(r, r2)) -> Bounds(r2, r):
   (+a, e) = h
-  %Equal.sym(Gc.Regs, r2, Hp.Regs.at(r, a), e) : {Gc.Regs.end(_) == Gc.Regs.end(r) : Nat}
-  end.at(r, a)
+  %Equal.sym(Gc.Regs, r2, Hp.Regs.at(r, a), e) : Bounds(_, r)
+  bounds.same(r, a)
 
-def ended.more(+x: S.Lane, +ss: List<&2, S.Lane>, +e: Nat, h: Ended(ss, e)) -> Ended(Con{x, ss}, e):
+def ended.more(+x: S.Lane, +ss: List<&2, S.Lane>, +e: Gc.Regs, h: Ended(ss, e)) -> Ended(Con{x, ss}, e):
   match x:
     case S.Lane{_, S.Space{_, _, _, _, _, _}}:
       Inr{h}
 
-def more.if(+x: S.Lane, +ss: List<&2, S.Lane>, +y: Rt.Layout, +e: Nat, h: Gc.Alt(Ended(ss, e), Paged(y, e))) -> Gc.Alt(Ended(Con{x, ss}, e), Paged(y, e)):
+def more.if(+x: S.Lane, +ss: List<&2, S.Lane>, +y: Rt.Layout, +e: Gc.Regs, h: Gc.Alt(Ended(ss, e), Paged(y, e))) -> Gc.Alt(Ended(Con{x, ss}, e), Paged(y, e)):
   match h:
     case Inl{a}:
       Inl{ended.more(x, ss, e, a)}
@@ -182,7 +202,7 @@ def pages.more(ts: List<&2, S.Lane>, +x: S.Lane, +ss: List<&2, S.Lane>, +y: Rt.L
     case Nil{} _:
       Unit{}
     case Con{S.Lane{_, S.Space{_, _, _, _, +r, _}}, +rest} Tuple{a, t}:
-      (more.if(x, ss, y, Gc.Regs.end(r), a), pages.more(rest, x, ss, y, t))
+      (more.if(x, ss, y, r, a), pages.more(rest, x, ss, y, t))
 
 def calm.pages(ss: List<&2, S.Lane>, ts: List<&2, S.Lane>, +y: Rt.Layout, h: Calm(ss, ts)) -> Pages.go(ts, ss, y):
   match ss ts h:
