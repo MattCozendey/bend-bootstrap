@@ -146,12 +146,15 @@ def Far.less(a: Far, b: Far) -> Data:
     case Far{+t, +m, +k} Far{+u, +n, +j}:
       Gc.Alt(Gc.Lt(t, u), Gc.And({t == u : Nat}, Gc.Alt(Gc.Lt(m, n), Gc.And({m == n : Nat}, Gc.Lt(k, j)))))
 
-# a value for a frame with an offer comes first, then a step can end, then the program goes on
+# At one place this can come, in this order: 0 an offer, 1 the step ends with it, 2 the call goes on, 3 it gives its value to a frame with an offer,
+# 4 the step ends since there is no answer, 5 the frame goes on. A call that evaluates a finished value takes no step of Flow from 2 to 3
 def Now.stage(c: Sa.Now, rs: List<&2, Sa.Row>) -> Nat:
   match c rs:
     case Sa.Now.give{_} Con{Sa.Row{_, Some{_}}, _}:
-      0n
-    case _ _:
+      3n
+    case Sa.Now.give{_} _:
+      5n
+    case Sa.Now.call{_} _:
       2n
 
 def Runs.far(p: Sa.Place, c: Sa.Now, rs: List<&2, Sa.Row>) -> Far:
@@ -169,7 +172,7 @@ def Offers.far(p: Sa.Place) -> Far:
 def Cuts.far(p: Sa.Place) -> Far:
   match p:
     case Sa.Place{t, m, _, _, _, _}:
-      Far{t, m, 2n}
+      Far{t, m, 5n}
 
 # between two steps. After a request the program is at the start of the next turn
 def Rests.far(p: Sa.Place, s: Sa.Rest) -> Far:
@@ -181,7 +184,7 @@ def Rests.far(p: Sa.Place, s: Sa.Rest) -> Far:
     case Sa.Place{t, m, _, _, _, _} Sa.Rest.offered{_}:
       Far{t, m, 1n}
     case Sa.Place{t, m, _, _, _, _} Sa.Rest.waits{_}:
-      Far{t, m, 1n}
+      Far{t, m, 4n}
 
 # How a stretch of a main ends
 # ----------------------------
@@ -349,7 +352,7 @@ def Join.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat) ->
   @+src: Rup.Source -> @+max: Nat -> @+names: B.Names -> @+r: Sa.Role -> @+run: Ro.Run -> Main.is_of(~memory, ~limits, src, max, names, r, run) ->
   @+t: Ro.Talk -> @+p: Sa.Place -> @+v: Fl.Val -> @+f: Fl.Frame -> @+j: Sa.Held -> @+rs: List<&2, Sa.Row> -> @+o: Ss.Go -> @+ws: List<&2, Nt.Wd> -> @+h: Ss.Here ->
   Sa.Main.runs(r, run, p, Sa.Now.give{v}, Con{Sa.Row{f, Some{j}}, rs}, t, o, ws, h) -> Th.Mines.right(run, Sa.Rows.mines(Con{Sa.Row{f, Some{j}}, rs})) ->
-  @+n: Nat -> Main.next(names, r, run, t, Offers.far(p), steps(r), n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Me.Role.funs(r)))
+  @+n: Nat -> Main.next(names, r, run, t, Runs.far(p, Sa.Now.give{v}, Con{Sa.Row{f, Some{j}}, rs}), steps(r), n, Ss.Go.run(n, o, ws, Ss.Here.state(h), Me.Role.funs(r)))
 
 # 15: the turn ends
 # -----------------
