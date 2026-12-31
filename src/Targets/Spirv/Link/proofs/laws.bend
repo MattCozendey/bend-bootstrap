@@ -83,16 +83,16 @@ def repack.enough(+nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, +i: Re.Bs(), 
 def Ls.a_run_ends_only_as_its_program_does(c, ds, most, w, valid, made, f, i, rs, m, grows, ok, rounds, k, order):
   +nf = Lw.Long(f, rounds)
   repack.only(c, w, f, i, rs, m, grows, ok, rounds, k, order,
-    Ss.run.ends_only_as_program(In.FnBound(nf, Ss.Program.funs(c)), c, ds, most, w, valid, made, f, i, rs, m, grows, ok, rounds, k, order, exec.pool(rs, c, nf)))
+    Ss.run.ends_only_as_program(In.FnBound(nf, Ss.Program.funs(c)), c, ds, w, Ss.compiled.prog.of(c, ds, most, w, valid, made), f, i, rs, m, grows, ok, rounds, k, order, exec.pool(rs, c, nf)))
 
 def Ls.a_run_ends_when_its_program_does(c, ds, most, w, valid, made, n, i, rs, m, k):
   repack.when(n, c, w, i, rs, m, k,
-    Ss.run.ends_when_program_does(O.Page.never(), {==}, In.FnBound(n, Ss.Program.funs(c)), c, ds, most, w, valid, made, n, i, rs, m, k, exec.pool(rs, c, n)))
+    Ss.run.ends_when_program_does(O.Page.never(), {==}, In.FnBound(n, Ss.Program.funs(c)), c, ds, w, Ss.compiled.prog.of(c, ds, most, w, valid, made), n, i, rs, m, k, exec.pool(rs, c, n)))
 
 def Ls.a_run_ends_with_enough_memory(c, ds, most, w, valid, made, n, i, rs, m, k, frames_fit, known):
   repack.enough(n, c, w, i, rs, m, k,
-    Ss.run.ends_with_enough_memory(O.Page.never(), {==}, In.FnBound(n, Ss.Program.funs(c)), c, ds, most, w, valid, made, n, i, rs, m, k, frames_fit, known, exec.pool(rs, c, n)))
+    Ss.run.ends_with_enough_memory(O.Page.never(), {==}, In.FnBound(n, Ss.Program.funs(c)), c, ds, w, Ss.compiled.prog.of(c, ds, most, w, valid, made), n, i, rs, m, k, frames_fit, known, exec.pool(rs, c, n)))
 
 def Ls.a_run_is_in_the_subset(c, ds, most, w, valid, made, f, i, rs, d, safe):
   +nf = Lw.Long(f, Ss.driver.rounds(d))
-  Ss.run.in_subset(In.FnBound(nf, Ss.Program.funs(c)), c, ds, most, w, valid, made, f, i, rs, d, safe, exec.pool(rs, c, nf))
+  Ss.run.in_subset(In.FnBound(nf, Ss.Program.funs(c)), c, ds, w, Ss.compiled.prog.of(c, ds, most, w, valid, made), f, i, rs, d, safe, exec.pool(rs, c, nf))
