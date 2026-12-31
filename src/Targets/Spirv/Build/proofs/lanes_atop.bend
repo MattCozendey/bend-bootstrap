@@ -199,6 +199,45 @@ def ripe.more(+c1: Nat, +o: Nat, +c: Nat, +x: Nat, +d: U32, +hc: Gc.Le(1n+c1, 25
     case Inr{Tuple{+a, Tuple{+l, +g}}}:
       ((%Equal.sym(U32, d, Gr.U(x), e) : {Tp.Min(Gr.U(c1), _) == Gr.U(x) : U32}; min(c1, x, x, hc, Inl{({==}, K.le.trans(x, c, c1, g, lc))})), Inr{(a, (l, K.le.trans(x, c, c1, g, lc)))})
 
+# there is one entry less
+def Fewer(+o: Nat, +c1: Nat, +d: U32) -> Data:
+  Hp.Ex(Nat, x => Gc.And({Tp.Min(Gr.U(c1), d) == Gr.U(x) : U32}, J.Ripe.is(o, c1, x)))
+
+def ripe.min(+c1: Nat, +x: Nat, +y: Nat, +d: U32, +hc: Gc.Le(1n+c1, 25n), +e: {d == Gr.U(x) : U32}, h: Went(c1, x, y)) -> {Tp.Min(Gr.U(c1), d) == Gr.U(y) : U32}:
+  %Equal.sym(U32, d, Gr.U(x), e) : {Tp.Min(Gr.U(c1), _) == Gr.U(y) : U32}
+  min(c1, x, y, hc, h)
+
+def ripe.fork.if(+c1: Nat, +x: Nat, +d: U32, +hc: Gc.Le(1n+c1, 25n), +lo: Gc.Le(8n, c1), +e: {d == Gr.U(x) : U32}, +l: Gc.Le(8n, x), +g: Gc.Le(x, 1n+c1), o: Gc.Alt(Gc.Le(x, c1), Gc.Le(1n+c1, x))) -> Fewer(8n, c1, d):
+  match o:
+    case Inl{+w}:
+      (x, (ripe.min(c1, x, x, d, hc, e, Inl{({==}, w)}), Inr{({==}, (l, w))}))
+    case Inr{+w}:
+      (c1, (ripe.min(c1, x, c1, d, hc, e, Inr{(Li.le.eq(x, 1n+c1, g, w), {==})}), Inr{({==}, (lo, K.le.refl(c1)))}))
+
+# a noted one
+def ripe.fork(+c1: Nat, +o: Nat, +x: Nat, +d: U32, +hc: Gc.Le(1n+c1, 25n), +lo: Gc.Le(o, c1), +e: {d == Gr.U(x) : U32}, h: J.Ripe.is(o, 1n+c1, x)) -> Fewer(o, c1, d):
+  match h:
+    case Inl{+a}:
+      (x, (ripe.min(c1, x, x, d, hc, e, Inl{({==}, (%Equal.sym(Nat, x, o, a) : Gc.Le(_, c1); lo))}), Inl{a}))
+    case Inr{Tuple{+a, Tuple{+l, +g}}}:
+      %Equal.sym(Nat, o, 8n, a) : Fewer(_, c1, d)
+      ripe.fork.if(c1, x, d, hc, (%a : Gc.Le(_, c1); lo), e, l, g, M.le.or(x, c1))
+
+def ripe.all(+c: Nat, +x: Nat, h: J.Ripe.is(c, c, x)) -> {x == c : Nat}:
+  match h:
+    case Inl{+a}:
+      a
+    case Inr{Tuple{+a, Tuple{+l, +g}}}:
+      Li.le.eq(x, c, g, (%Equal.sym(Nat, c, 8n, a) : Gc.Le(_, x); l))
+
+# an offer
+def ripe.offer(+c1: Nat, +x: Nat, +d: U32, +hc: Gc.Le(1n+c1, 25n), +e: {d == Gr.U(x) : U32}, h: J.Ripe.is(1n+c1, 1n+c1, x)) -> Fewer(c1, c1, d):
+  (c1, (ripe.min(c1, x, c1, d, hc, e, Inr{(ripe.all(1n+c1, x, h), {==})}), Inl{{==}}))
+
+# the word that a variable is
+def held.is(+vs: List<&2, U32>, +i: U32, +x: U32, h: S.Vars.has(vs, i, x)) -> {T.D(vs, i) == x : U32}:
+  Equal.cong(Maybe<&2, U32>, U32, z => Maybe.default(&2, U32, z, 0), Me.At(U32, vs, i, 0), Some{x}, h)
+
 # a variable that was not set
 def def.same(+us: Le.Sets(), +vs: List<&2, U32>, +i: U32, +room: Le.Room(vs), +ok: Le.Yes(Le.Sets.ok(us)), e: {Le.Look(us, vs, i) == Me.At(U32, vs, i, 0) : Maybe<&2, U32>}) -> {T.D(Le.Puts(us, vs), i) == T.D(vs, i) : U32}:
   Equal.cong(Maybe<&2, U32>, U32, x => Maybe.default(&2, U32, x, 0), Me.At(U32, Le.Puts(us, vs), i, 0), Me.At(U32, vs, i, 0), Equal.trans(Maybe<&2, U32>, Me.At(U32, Le.Puts(us, vs), i, 0), Le.Look(us, vs, i), Me.At(U32, vs, i, 0), Le.look(us, vs, i, room, ok), e))
