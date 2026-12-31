@@ -40,8 +40,12 @@ import ./Targets/Pair/proofs/partner.bend as OfferProof
 import ./Targets/Pair/Model/proofs/small.bend as PairHostProof
 import ./Targets/Pair/proofs/real.bend as PairStorageProof
 import ./Targets/Pair/Model/proofs/shipped.bend as PairModuleProof
+import ./Targets/Pair/proofs/low_ops.bend as PairLowProof
+import ./Targets/Pair/proofs/erase.bend as PairEraseProof
 import ./Targets/Wasm/Model/proofs/ordinary.bend as OrdinaryProof
 import ./Targets/Wasm/Model/proofs/guard.bend as WasmGuardProof
+import ./Targets/Wasm/Model/proofs/drive.bend as WasmDriveProof
+import ./Targets/Wasm/Model/proofs/reads.bend as WasmReadProof
 import ./Targets/Spirv/Model/proofs/drive.bend as SpirvGuardProof
 import ./Targets/Pair/Model/proofs/follows.bend as PairFollowsProof
 import ./Targets/Pair/proofs/packet.bend as PairPacketProof

@@ -288,7 +288,7 @@ def is_halt(o: Oc.Outcome) -> Bool:
 
 # a run that stops with o is one that stops with out_of_memory, or it ends as not_done and o is not_done
 def Alike(o: Oc.Outcome, a: Oc.Outcome, b: Oc.Outcome) -> Type:
-  Either<{a == b : Oc.Outcome}, Pair<{a == Oc.Outcome.not_done{} : Oc.Outcome}, {o == Oc.Outcome.not_done{} : Oc.Outcome}>>
+  Either<{a == b : Oc.Outcome}, Pair({a == Oc.Outcome.not_done{} : Oc.Outcome}, {o == Oc.Outcome.not_done{} : Oc.Outcome})>
 
 def end.alike(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~next: C -> T.Bytes() -> H.Pulse<C>, fuel: Nat, +p: Raw.Raw.Plan<X>, -h: Raw.Raw.Host<X>, -a: F.Cut<C>, -b: F.Cut<C>, o: Oc.Outcome, e: {is_halt(o) == False{} : Bool}) ->
