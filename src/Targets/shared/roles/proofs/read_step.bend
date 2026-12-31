@@ -56,8 +56,19 @@ def Means(+c: St.Ctx, +cs: B.Cells(), +g: Gd.Got()) -> Data:
 def Ok(+c: St.Ctx, +q: Nat, +h: Nat, +i: Nat, +bs: Bytes(), +j: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots()) -> Data:
   Gc.And(St.Inv(c, h, m, new, old, st), Gc.And(St.Num(c, q, h, j, St.Len(st)), Gc.And(Where(c, i, bs, j), Means(c, Cs(bs), Got(st, Cs(bs))))))
 
+# S.Took, and what stays as it was
+def Full(+c: St.Ctx, +r: Nt.Res) -> Data:
+  Hp.Ex(Nt.Wd, w => Hp.Ex(I.Mem(), n => Hp.Ex(Nat, h => Hp.Ex(St.Spots(), new2 => Hp.Ex(St.Spots(), old2 =>
+    Gc.And({r == Nt.Res.ret{w, Hp.State.of(n, Hp.Regs.at(St.C.r(c), h), St.C.g(c))} : Nt.Res}, Gc.And(Gc.Le(h, Nat.add(St.C.n(c), Gc.Regs.hp(St.C.r(c)))), Gc.And(Hp.Live(St.C.y(c), St.C.l(c), St.C.max(c), Hp.Regs.at(St.C.r(c), h), St.C.g(c), new2, old2),
+      Gc.And(Ah.Keeps(St.C.m0(c), St.C.new(c), St.C.old(c), n, new2, old2), Gc.And(Gc.Alt({w == Nt.Wd.none{} : Nt.Wd}, Ah.Holds(Re.Tree.of(St.C.x(c)), n, new2, old2, w)), St.Rows(c, n)))))))))))
+
+def took.of(+c: St.Ctx, +r: Nt.Res, h: Full(c, r)) -> S.Took(St.C.x(c), St.C.y(c), St.C.l(c), St.C.max(c), St.C.m0(c), St.C.new(c), St.C.old(c), St.C.r(c), St.C.g(c), St.C.n(c), r):
+  match h:
+    case Tuple{+w, Tuple{+n, Tuple{+h, Tuple{+new2, Tuple{+old2, Tuple{e, Tuple{le, Tuple{live, Tuple{keeps, Tuple{a, _}}}}}}}}}}:
+      (w, (n, (h, (new2, (old2, (e, (le, (live, (keeps, a)))))))))
+
 def Res(+c: St.Ctx, +r: Nt.Res) -> Data:
-  Gc.And(S.Took(St.C.x(c), St.C.y(c), St.C.l(c), St.C.max(c), St.C.m0(c), St.C.new(c), St.C.old(c), St.C.r(c), St.C.g(c), St.C.n(c), r), I.Cond(St.C.u(c), S.Gives(r)))
+  Gc.And(Full(c, r), I.Cond(St.C.u(c), S.Gives(r)))
 
 def Next(+c: St.Ctx, +p: Nat) -> Type:
   @+q: Nat -> @+le: Gc.Le(q, p) -> @+h: Nat -> @+i: Nat -> @+bs: Bytes() -> @+j: Nat -> @+st: B.Stack() -> @+m: I.Mem() -> @+new: St.Spots() -> @+old: St.Spots() -> @+ok: Ok(c, q, h, i, bs, j, st, m, new, old) -> Res(c, Rc.Run(c, q, h, i, Nat.add(St.Len(st), St.C.s(c)), m))
@@ -74,8 +85,8 @@ def absurd(u: Bool, -d: Data, h: I.Cond(u, Empty)) -> I.Cond(u, d):
 # FACT: the reader may give none
 def none(+c: St.Ctx, +r: Nt.Res, +h: Nat, +j: Nat, +q: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), inv: St.Inv(c, h, m, new, old, st), num: St.Num(c, q, h, j, St.Len(st)), +e: {r == Nt.Res.ret{Nt.Wd.none{}, Hp.State.of(m, St.Rg(c, h), St.C.g(c))} : Nt.Res}, no: I.Cond(St.C.u(c), Empty)) -> Res(c, r):
   match inv num:
-    case Tuple{Tuple{live, Tuple{keeps, _}}, _} Tuple{_, Tuple{+top, _}}:
-      ((Nt.Wd.none{}, (m, (h, (new, (old, (e, (K.le.trans(h, Nat.add(h, Nat.add(St.Len(st), j)), Nat.add(St.C.n(c), St.C.hp(c)), K.le.add(h, Nat.add(St.Len(st), j)), top), (live, (keeps, Inl{{==}}))))))))), absurd(St.C.u(c), S.Gives(r), no))
+    case Tuple{Tuple{live, Tuple{keeps, _}}, Tuple{rows, _}} Tuple{_, Tuple{+top, _}}:
+      ((Nt.Wd.none{}, (m, (h, (new, (old, (e, (K.le.trans(h, Nat.add(h, Nat.add(St.Len(st), j)), Nat.add(St.C.n(c), St.C.hp(c)), K.le.add(h, Nat.add(St.Len(st), j)), top), (live, (keeps, (Inl{{==}}, rows)))))))))), absurd(St.C.u(c), S.Gives(r), no))
 
 # Numbers
 # -------
@@ -148,7 +159,7 @@ def where.next(+c: St.Ctx, +i: Nat, +b0: Word(8n), +b1: Word(8n), +b2: Word(8n),
 
 def site(+c: St.Ctx, +h: Nat, +i: Nat, +b0: Word(8n), +b1: Word(8n), +b2: Word(8n), +b3: Word(8n), +b4: Word(8n), +b5: Word(8n), +b6: Word(8n), +b7: Word(8n), +rest: Bytes(), +j: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +room: Gc.Le(1n+St.Len(st), St.C.n(c)), inv: St.Inv(c, h, m, new, old, st), w: Where(c, i, Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, rest}}}}}}}}, j)) -> Rc.Site(c, i, Nat.add(St.Len(st), St.C.s(c)), m, b0, b1, b2, b3, b4, b5, b6, b7):
   match inv w:
-    case Tuple{_, Tuple{row, _}} Tuple{Tuple{+e0, Tuple{+e1, Tuple{+e2, Tuple{+e3, Tuple{+e4, Tuple{+e5, Tuple{+e6, Tuple{+e7, _}}}}}}}}, Tuple{+e, Tuple{+le, Tuple{_, Tuple{+two, _}}}}}:
+    case Tuple{_, Tuple{Tuple{row, _}, _}} Tuple{Tuple{+e0, Tuple{+e1, Tuple{+e2, Tuple{+e3, Tuple{+e4, Tuple{+e5, Tuple{+e6, Tuple{+e7, _}}}}}}}}, Tuple{+e, Tuple{+le, Tuple{_, Tuple{+two, _}}}}}:
       +s8 = {(%e : Gc.Le(8n+i, _); L.le.right(8n, 8n+By.len(rest), i, K.le.add(8n, By.len(rest)))) : Gc.Le(8n+i, St.C.e(c))}
       +sl = L.le.up(St.Len(st), St.C.s(c))
       (row, (I.less.ne(i, St.C.e(c), K.le.trans(1n+i, 8n+i, St.C.e(c), L.le.up(7n, 1n+i), s8)), (two, (K.le.trans(8n+i, St.C.e(c), By.len(St.C.all(c)), s8, le), ((e0, (e1, (e2, (e3, (e4, (e5, (e6, e7))))))),
