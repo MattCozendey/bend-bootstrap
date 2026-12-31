@@ -67,11 +67,11 @@ def nil.next(r: Gc.Regs, +m: Ws(), +cells: Ch.Spots(), h: Ah.Holds(Gc.Tree.leaf{
 
 # the talk and the state before the first command
 def new.of(+x: Ss.Fix, +gs: List<&2, Nt.Fun>, +b: Nat, s: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +rs: List<&2, T.Bytes()>, +m: Ws(), +r: Gc.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), t: Sa.Table.at(s, Nil{}, Ss.Here{m, r, g, new, old}),
-  busy: {Nt.Mem.get(m, Wo.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, first: {Nt.Mem.get(m, Wo.First.at()) == Nt.Wd.num{0n} : Nt.Wd}, live: Ss.Here.live(x, Ss.Here{m, r, g, new, old}), next: {Mk.Regs.next(r) == Nt.Wd.nil{} : Nt.Wd}) ->
+  busy: {Nt.Mem.get(m, Wo.Busy.at()) == Nt.Wd.num{0n} : Nt.Wd}, first: {Nt.Mem.get(m, Wo.First.at()) == Nt.Wd.num{0n} : Nt.Wd}, live: Ss.Here.live(x, Ss.Here{m, r, g, new, old}), next: {Mk.Regs.next(r) == Nt.Wd.nil{} : Nt.Wd}, spans: Sa.Spans.at(Ss.Here{m, r, g, new, old})) ->
   Ek.Enter(x, gs, b, s, cs, q, Ro.Talk.new(False{}, rs), Nil{}, Ss.Here{m, r, g, new, old}):
   match s t:
     case Sl.Slots{+a, +c} t:
-      (Nil{}, (Sa.Stop.none{}, (Nil{}, (({==}, {==}), Inr{({==}, ({==}, (({==}, ({==}, {==})), ((none.at(Sl.Slots{a, c}, m, r, g, new, old, t), (busy, first)), (live, next)))))}))))
+      (Nil{}, (Sa.Stop.none{}, (Nil{}, (({==}, {==}), Inr{({==}, ({==}, (({==}, ({==}, {==})), ((none.at(Sl.Slots{a, c}, m, r, g, new, old, t), (busy, first)), (live, (next, spans))))))}))))
 
 # LEMMA
 def fresh(+z: Rt.Layout, +fine: Gc.Layout.fine(z), +max: Nat, +st: Ek.Bls(), +ps: List<&2, Fs.Part>, +gs: List<&2, Nt.Fun>, +u: Nat, +s: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +rs: List<&2, T.Bytes()>, +laid: El.Laid(z, s), +g0: Hp.Eng, +em: {Hp.Eng.max(g0) == max : Nat},
@@ -90,7 +90,7 @@ def fresh(+z: Rt.Layout, +fine: Gc.Layout.fine(z), +max: Nat, +st: Ek.Bls(), +ps
   Inr{Inr{(i, (a, (run1, (sp, new.of(Ek.Fix(z, max, st, ps), gs, u, s, cs, q, rs, m1, r, g, Nil{}, cells,
     El.table.row(z, s, Nil{}, m, r, g, Nil{}, cells, m1, laid, L.fst(Ah.Keeps(m, Nil{}, cells, m1, Nil{}, cells), Ch.First(Rt.Layout.start(z), m, m1), kept), L.snd(Ah.Keeps(m, Nil{}, cells, m1, Nil{}, cells), Ch.First(Rt.Layout.start(z), m, m1), kept), (sl, table)),
     El.low.is(31n, Ef.First.mem(Nil{}), m1, {==}, low, Nt.Wd.num{0n}, {==}), El.low.is(34n, Ef.First.mem(Nil{}), m1, {==}, low, Nt.Wd.num{0n}, {==}),
-    El.live.row(Ek.Fix(z, max, st, ps), m, r, g, Nil{}, cells, vs, a, L.fst(Gc.Le(4n, a), Gc.Le(Rt.Layout.start(z), a), at), live), nil.next(r, m, cells, next))))))}}
+    El.live.row(Ek.Fix(z, max, st, ps), m, r, g, Nil{}, cells, vs, a, L.fst(Gc.Le(4n, a), Gc.Le(Rt.Layout.start(z), a), at), live), nil.next(r, m, cells, next), Ek.spans.to(r, m1, g, Nil{}, cells, spans))))))}}
 
 # Before
 # ------
