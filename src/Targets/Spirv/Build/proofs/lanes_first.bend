@@ -128,7 +128,7 @@ def lanes(k: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: List<&2,
       Unit{}
     case 1n++p Tuple{(+v, ((+f, (+st, +hv)), +zv)), rest}:
       +two = N.Prog.two(g)
-      ((v, ((f, ((0, (st, {==})), blank(N.Prog.nums(g), v, hv))), Inr{(zero.at(128n, v, two, 47n, zv, {==}), (Inl{zero.at(128n, v, two, 87n, zv, {==})}, (Inl{zero.at(128n, v, two, 104n, zv, {==})}, (Inr{Inl{(zero.at(128n, v, two, 17n, zv, {==}), (zero.at(128n, v, two, 44n, zv, {==}), zero.at(128n, v, two, 45n, zv, {==})))}}, Inr{((0, (zero.at(128n, v, two, 86n, zv, {==}), {==})), ({==}, Inl{K.le.of_zero(p)}))}))))})), lanes(p, g, q, s, c, m, x, bs, rest))
+      ((v, ((f, (st, blank(N.Prog.nums(g), v, hv))), Inr{(zero.at(128n, v, two, 47n, zv, {==}), (Inl{zero.at(128n, v, two, 87n, zv, {==})}, (Inl{zero.at(128n, v, two, 104n, zv, {==})}, (Inr{Inl{(zero.at(128n, v, two, 17n, zv, {==}), (zero.at(128n, v, two, 44n, zv, {==}), zero.at(128n, v, two, 45n, zv, {==})))}}, Inr{((0, (zero.at(128n, v, two, 86n, zv, {==}), {==})), ({==}, Inl{K.le.of_zero(p)}))}))))})), lanes(p, g, q, s, c, m, x, bs, rest))
 
 # The first lane
 # --------------

@@ -287,7 +287,7 @@ def state(+pb: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms
   match h:
     case Inl{Tuple{S.Cells{+m, +shown, +notes, +ss}, Tuple{_, Tuple{+p0, Tuple{+k0, Tuple{+c0, Tuple{Tuple{+ot, _}, Tuple{Tuple{+rn, Tuple{+dn, Tuple{_, +rp}}}, _}}}}}}}}:
       by(pb, n, y, top, two, ms, q, s, r, e, w, i, nn, vs, bs, v, ws, ds, sa, vw, w0, a, N.All.tasks(a), Some{far}, xs, tn, m, shown, notes, ss, p0, k0, c0, ba, ot, rn, dn, rp, place)
-    case Inr{Inl{Tuple{S.Cells{+m, +shown, +notes, +ss}, Tuple{+p0, Tuple{+k0, Tuple{+c0, Tuple{_, Tuple{+ot, Tuple{_, Tuple{Tuple{+rn, Tuple{+dn, +rp}}, _}}}}}}}}}}:
+    case Inr{Inl{Tuple{S.Cells{+m, +shown, +notes, +ss}, Tuple{+p0, Tuple{+k0, Tuple{+c0, Tuple{_, Tuple{+ot, Tuple{_, Tuple{Tuple{+rn, Tuple{+dn, Tuple{+rp, _}}}, _}}}}}}}}}}:
       by(pb, n, y, top, two, ms, q, s, r, e, w, i, nn, vs, bs, v, ws, ds, sa, vw, w0, a, S.Tasks.rest(N.All.tasks(a)), None{}, xs, tn, m, shown, notes, ss, p0, k0, c0, ba, ot, rn, dn, rp, place)
     case Inr{Inr{Tuple{_, Tuple{Tuple{_, +qt}, _}}}}:
       quiet.by(pb, n, y, top, two, ms, q, s, r, e, w, i, nn, vs, bs, v, ws, ds, sa, vw, w0, h0, xs, tn, ba, qt)

@@ -1010,8 +1010,8 @@ def Frame.list(x: Gc.Tree) -> Gc.Tree:
     case _:
       Gc.Tree.nil{}
 
-def check.shown() -> Gc.And(N.Shown.sides(Shown(), U32.to_nat(8192)), Gc.And(Lh.Closed(N.Shown.low(Shown(), U32.to_nat(8192)), N.Shown.low(Shown(), U32.to_nat(8192)), Mem()), Gc.And(N.Shown.real(Shown(), Layout()), N.Notes.past(Notes(), U32.to_nat(8192))))):
-  ((Inl{{==}}, Unit{}), (((Frame.list(Re.Frames.tree([Sn.Fr()])), ({==}, ({==}, (({==}, {==}), (({==}, ({==}, ({==}, ({==}, Inr{Inr{Inr{({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))}}})))), Unit{}))))), Unit{}), ((({==}, {==}), Unit{}), ({==}, ({==}, Unit{})))))
+def check.shown() -> Gc.And(N.Shown.sides(Shown(), U32.to_nat(8192)), Gc.And(Lh.Closed(N.Shown.low(Shown(), U32.to_nat(8192)), N.Shown.low(Shown(), U32.to_nat(8192)), Mem()), Gc.And(N.Shown.real(Shown(), Layout()), N.Others.past(Layout(), U32.to_nat(8192), Cs())))):
+  ((Inl{{==}}, Unit{}), (((Frame.list(Re.Frames.tree([Sn.Fr()])), ({==}, ({==}, (({==}, {==}), (({==}, ({==}, ({==}, ({==}, Inr{Inr{Inr{({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))}}})))), Unit{}))))), Unit{}), ((({==}, {==}), Unit{}), ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))
 
 def check.apart() -> Hp.Spots.apart(List.append(&2, Gc.Spot, Notes(), S.Spaces.spans(N.Cells.lanes(Cs()), Layout())), 1536n, 6656n):
   (Inl{{==}}, (Inl{{==}}, (Inr{{==}}, (Inl{{==}}, (Inl{{==}}, (Inl{{==}}, (Inl{{==}}, (Inl{{==}}, Unit{}))))))))
