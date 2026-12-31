@@ -140,3 +140,7 @@ Pl9 ./pair_look.bend
 Pr9 ./pair_free.bend
 Du9 ./dues.bend
 Sz9 ./sizes.bend
+Pf9 ./pair_fit.bend
+Gb9 ./grows_bodies.bend
+Ph1 ./pair_p_hear.bend
+As9 ./asks.bend
