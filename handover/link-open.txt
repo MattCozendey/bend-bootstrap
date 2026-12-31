@@ -1,12 +1,5 @@
-What Pair.is_role (nest.bend) and Coordinator.is_exact (proofs/top_exact.bend) still need. All files are in src/Targets/Pair/proofs/link/ unless said. "Proven": found by our solver in the small book of the file.
-Nothing here is judged as a whole book.
-
-PAIR.IS_ROLE: proven. pair_main.bend, def role, with the real parts as imports; pair_join.bend, def real, uses it with two machines that do nothing (small book: 49147 found, 0 refused, 0 unknown). The text of the law in nest.bend is that of 6973caaf.
-
-COORDINATOR.IS_EXACT: proofs/top_exact.bend has the text
- Told.goes_on, Act.goes_on   proven for Said.law of proofs/top_goes.bend, from: Solo, main runs or Ready, and Asks (the asked body is in the heap)     linkgo
- main runs or Ready          proven from the invariant: solo_ready.bend Started.law                 linkgo
- Solo in each state          proven for each step of the link: homes_step.bend; open for the pair   linkgo
- Marks, Looks in each state  proven for each step of the link: marks_step, looks_step; open for the pair     linkgo
- Facts (1), (2), (3) and Begins of proofs/top_facts.bend                                            open, linkgo with packet2
- proofs/top_says, top_all, top_whole, top_begin, top_law follow the text of the law before the exact one. They do not build here nor on wip/spirv     spirv
+Nothing is open in the link.
+PAIR.IS_ROLE: proven. link/pair_main.bend role; link/pair_join.bend real uses it with two machines that do nothing.
+COORDINATOR.IS_EXACT: proven by rolecall. proofs/top_proof.bend.
+All 350 files of proofs/link in one root (68bda370e): 50768 found, 0 refused, 0 unknown. How: bun handover/tools/shake.ts $PWD $PWD/DIR src/Targets/Pair/proofs/link/*.bend, UNCHECKED=1 bun tools/compile.ts DIR/root.bend OUT, then solve.ts OUT ask. A template that nothing uses is not in it.
+Not here: role with the real machines of Wasm and Spirv (right_join.bend, codec), and a whole book.

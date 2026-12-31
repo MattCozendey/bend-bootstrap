@@ -25,6 +25,8 @@ import ./top_exact.bend as Ex
 import ./top_mem.bend as M
 import ./top_heap.bend as He
 import ./top_facts.bend as Fa
+import ./top_state.bend as Cx
+import ./top_pair.bend as Pr
 import ./top_flags.bend as F
 import ./top_tells.bend as Te
 import ./top_moves.bend as Mo
@@ -232,15 +234,15 @@ def all.more(+f: Ho.Fix, +v: Lo.Fin, +g: Nat, +m: Nat, +k: Nat, +y: Ne.Y, +row: 
     case Tuple{+cs, Tuple{+n, Tuple{a, b}}}: Tuple{cs, Tuple{n, Tuple{K.le.trans(Si.len(cs), m, k, a, l), b}}}
 
 # both roles are there
-def run.sim(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, ~facts: Ma.FF(~Ctx, ~F), +n: Nat, +g: Nat, +f: Ho.Fix, +fate: Si.Vs(), +rs: Si.Bytes(), +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act, +y0: Ne.Y, +y: Ne.Y, +i: T.Bytes(), +c: Ctx,
-  +e: {Ne.begun(y0, i) == y : Ne.Y}, rel: Re.Rel(y, t, m, x, a, b), keeps: F(c)(rs)(Fa.heard(Ne.both(y0, Nil{}), [Ro.Say.begin{i}], 0n, Nil{})), l: Si.NLe(g, 3n+n)) ->
+def run.sim(+n: Nat, +g: Nat, +f: Ho.Fix, +fate: Si.Vs(), +rs: Si.Bytes(), +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act, +y0: Ne.Y, +y: Ne.Y, +i: T.Bytes(), +c: Cx.Ctx,
+  +e: {Ne.begun(y0, i) == y : Ne.Y}, rel: Re.Rel(y, t, m, x, a, b), keeps: Pr.F(c)(rs)(Fa.heard(Ne.both(y0, Nil{}), [Ro.Say.begin{i}], 0n, Nil{})), l: Si.NLe(g, 3n+n)) ->
   All(f, Go.run(n, f, Rn(rs, fate), t, m, a, b, To.Top.say(Ne.link(y), x)), g, Cs1(rs, fate), y0, [Ro.Say.begin{i}], rs):
   +v: Lo.Fin = Go.run(n, f, Rn(rs, fate), t, m, a, b, To.Top.say(Ne.link(y), x))
   +k: Nat = Si.Need(fate, rs, Si.rests(y))
   all.more(f, v, g, 1n+k, Cs1(rs, fate), y0, [Ro.Say.begin{i}], rs, needs.first(fate, rs, Si.rests(y), Si.rests.one(y, L.Side.runs(L.Link.side(Ne.link(Ne.started(y)), L.Who.one{})), {==})),
     all.of(f, v, g, n, k, y0, i, rs, l,
       (%Equal.sym(Ne.Y, Ne.begun(y0, i), y, e) : Si.Says(f, v, n, 1n, k, _, rs, Nil{});
-       Wh.sim(~Ctx, ~F, ~facts, n)(f)(Rn(rs, fate))(t)(m)(x)(a)(b)(y)(c)(rel)((%e : F(c)(rs)(Ne.both(_, Nil{})); %Ne.begun.is(y0, i, Nil{}, Nil{}) : F(c)(rs)(_); keeps)))))
+       Wh.sim(n)(f)(Rn(rs, fate))(t)(m)(x)(a)(b)(y)(c)(rel)((%e : Pr.F(c)(rs)(Ne.both(_, Nil{})); %Ne.begun.is(y0, i, Nil{}, Nil{}) : Pr.F(c)(rs)(_); keeps)))))
 
 # one request of the begin
 def sends(n: Nat, +g: Nat, +j: Nat, +h: Ho.Host(), +c: To.Top, +q: H.Request, +k: Ho.Host(), +y: H.Answer, +act: To.Act(), -G: Lo.Fin -> Data, zero: Zero(g, G), +lj: Si.NLe(Nat.add(j, 0n), Ex.Cost()),
@@ -283,18 +285,14 @@ def helper.starts(+cap: Nat, +slots: U32, +n: Nat, +g: Nat, +a: I.X, +b: I.X, +x
   sends(n, g, 2n, Hw(a, b, x, i, rs, fate), Send2(cap, slots, i), H.Request.start{1n}, Hv(a, b, x, i, rs, fate), H.Answer.ok{}, To.Top.say(L1(cap, slots, i), Xk(i)), End(g, cap, slots, a, b, x, i, rs, fate), end.zero(g, cap, slots, a, b, x, i, rs, fate), {==}, {==},
     start.two(a, b, x, i, rs, fate), Unit{}, next.two(cap, slots, i), go)
 
-def goes.on(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, ~facts: Ma.FF(~Ctx, ~F), +cap: Nat, +slots: U32, +n: Nat, +g: Nat, +a: I.X, +b: I.X, +x: I.X, +i: T.Bytes(), +rs: Si.Bytes(), +fate: List<&2, Bool>, +c: Ctx, begin: F(c)(rs)(Fa.heard(Ne.both(Y0(cap, slots, a, b), Nil{}), [Ro.Say.begin{i}], 0n, Nil{})),
+def goes.on(+cap: Nat, +slots: U32, +n: Nat, +g: Nat, +a: I.X, +b: I.X, +x: I.X, +i: T.Bytes(), +rs: Si.Bytes(), +fate: List<&2, Bool>, +c: Cx.Ctx, begin: Pr.F(c)(rs)(Fa.heard(Ne.both(Y0(cap, slots, a, b), Nil{}), [Ro.Say.begin{i}], 0n, Nil{})),
   same: He.Same(He.Kept.h(H.Range, X1(i)), He.Kept.h(T.Bytes(), Z1(i)), T1(i), M1(i))) -> Goal(g, 3n, n, Hv(a, b, x, i, rs, fate), To.Top.say(L1(cap, slots, i), Xk(i)), End(g, cap, slots, a, b, x, i, rs, fate)):
-  l => run.sim(~Ctx, ~F, ~facts, n, g, Fx(a, b, x, i, rs), fate, rs, T1(i), M1(i), Xk(i), Ho.Act.idle{a}, Ho.Act.idle{b}, Y0(cap, slots, a, b), Y1(cap, slots, a, b, i), i, c, begun.y1(cap, slots, a, b, i), rel1(cap, slots, a, b, i, same), begin, l)
+  l => run.sim(n, g, Fx(a, b, x, i, rs), fate, rs, T1(i), M1(i), Xk(i), Ho.Act.idle{a}, Ho.Act.idle{b}, Y0(cap, slots, a, b), Y1(cap, slots, a, b, i), i, c, begun.y1(cap, slots, a, b, i), rel1(cap, slots, a, b, i, same), begin, l)
 
 # LEMMA: the whole run
-def whole(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, ~facts: Ma.FF(~Ctx, ~F), +cap: Nat, +slots: U32, +n: Nat, +g: Nat, +a: I.X, +b: I.X, +x: I.X, +i: T.Bytes(), +rs: Si.Bytes(), +fate: List<&2, Bool>, +c: Ctx, begin: F(c)(rs)(Fa.heard(Ne.both(Y0(cap, slots, a, b), Nil{}), [Ro.Say.begin{i}], 0n, Nil{})),
+def whole(+cap: Nat, +slots: U32, +n: Nat, +g: Nat, +a: I.X, +b: I.X, +x: I.X, +i: T.Bytes(), +rs: Si.Bytes(), +fate: List<&2, Bool>, +c: Cx.Ctx, begin: Pr.F(c)(rs)(Fa.heard(Ne.both(Y0(cap, slots, a, b), Nil{}), [Ro.Say.begin{i}], 0n, Nil{})),
   h: K.P2(He.Same(He.Kept.h(H.Range, X1(i)), He.Kept.h(T.Bytes(), Z1(i)), T1(i), M1(i)), SameN(i))) ->
   Goal(g, 0n, n, Hz(a, b, x, i, rs, fate), To.Top.start(cap, slots), End(g, cap, slots, a, b, x, i, rs, fate)):
   match h:
     case Tuple{+same, +e}:
-      run.one(cap, slots, n, g, a, b, x, i, rs, fate, e, +j => main.starts(cap, slots, j, g, a, b, x, i, rs, fate, +k => helper.starts(cap, slots, k, g, a, b, x, i, rs, fate, +o => goes.on(~Ctx, ~F, ~facts, cap, slots, o, g, a, b, x, i, rs, fate, c, begin, same))))
-
-def use.whole(+cap: Nat, +slots: U32, +n: Nat, +g: Nat, +a: I.X, +b: I.X, +x: I.X, +i: T.Bytes(), +rs: Si.Bytes(), +fate: List<&2, Bool>, begin: Si.use.F(Unit{})(rs)(Fa.heard(Ne.both(Y0(cap, slots, a, b), Nil{}), [Ro.Say.begin{i}], 0n, Nil{})), h: K.P2(He.Same(He.Kept.h(H.Range, X1(i)), He.Kept.h(T.Bytes(), Z1(i)), T1(i), M1(i)), SameN(i))) ->
-  Goal(g, 0n, n, Hz(a, b, x, i, rs, fate), To.Top.start(cap, slots), End(g, cap, slots, a, b, x, i, rs, fate)):
-  whole(~Unit, ~Si.use.F, ~Ma.use.facts, cap, slots, n, g, a, b, x, i, rs, fate, Unit{}, begin, h)
+      run.one(cap, slots, n, g, a, b, x, i, rs, fate, e, +j => main.starts(cap, slots, j, g, a, b, x, i, rs, fate, +k => helper.starts(cap, slots, k, g, a, b, x, i, rs, fate, +o => goes.on(cap, slots, o, g, a, b, x, i, rs, fate, c, begin, same))))

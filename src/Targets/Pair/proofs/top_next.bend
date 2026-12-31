@@ -41,7 +41,7 @@ def Right(m: Tk.Pulses(), +n: Nat, +r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.T
   Ro.Pulse.is_right(~X.P(), ~N.Both.read(~I.X, ~I.X), m, r, True{}, Pl.free(), ns, t, y => v => Between(n, r, ns, cap, y, v))
 
 def spoke(+n: Nat, +r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>, +t: Ro.Talk, +x: X.P(), +is_last: Bool, h: Tk.Known(n, r, ns, cap, cs, t, x)) -> Right(N.Both.say(~I.X, ~I.X, x, Nil{}, is_last), n, r, ns, cap, t):
-  St.say.last(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, Nil{}, is_last, n, None{}, y => v => Between(n, r, ns, cap, y, v), cs, Tk.env(r, ns, cap), t, x, _ => +y => +v => _ => s => s, h)
+  St.say.last(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, Nil{}, is_last, n, None{}, y => v => Between(n, r, ns, cap, y, v), cs, Unit, Tk.env(r, ns, cap), t, x, _ => +y => +v => _ => _ => s => s, h)
 
 # The next row
 # ------------
@@ -50,9 +50,21 @@ def spoke(+n: Nat, +r: Ro.Run, +ns: B.Names, +cap: Nat, +cs: List<&2, N.Choice>,
 def comes(+n: Nat, +r: Ro.Run, +ns: B.Names, +cap: Nat, +rs: Bs(), +x: X.P(), +u: Ro.Talk, +cs: List<&2, N.Choice>, o: S.Out(u, rs), h: Tk.Known(n, r, ns, cap, cs, u, x)) -> S.State(n, S.Ctx{r, ns, cap}, rs, x):
   (u, (cs, (o, h)))
 
+# what the step remembers of the row is not needed
+def forget.right(b: Bool, -M: Data, +e: Pp.Env, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +a: Ro.Talk, +b1: Ro.Talk, g: St.Unless(b, St.Right(M, e, t, l, h, a, b1))) -> St.Unless(b, St.Right(Unit, e, t, l, h, a, b1)):
+  match b g:
+    case True{} g1: g1
+    case False{} Tuple{x, Tuple{y, _}}: (x, (y, Unit{}))
+
+def forget(+k: Nat, +n: Nat, +cs: List<&2, N.Choice>, -M: Data, +r: Ro.Run, +ns: B.Names, +cap: Nat, +t: Ro.Talk, x: X.P(), h: St.Known(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, k, n, None{}, cs, M, Tk.env(r, ns, cap), t, x)) -> St.Known(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, k, n, None{}, cs, Unit, Tk.env(r, ns, cap), t, x):
+  match x h:
+    case N.Both{+a, +b, +l, +hh, +ha, +hb, +cz} Tuple{+ta, Tuple{+tb, Tuple{g, z}}}: (ta, (tb, (forget.right(St.full(l, hh), M, Tk.env(r, ns, cap), t, l, hh, ta, tb, g), z)))
+
 def hears(+n: Nat, +r: Ro.Run, +ns: B.Names, +cap: Nat, +y: X.P(), +v: Ro.Talk, +row: List<&2, Ro.Say<T.Bytes()>>, +u: Ro.Talk, +cl: List<&2, Ro.Claim>, +places: Nat, +cs: List<&2, N.Choice>,
   +he: {Ro.Says.hear(row, True{}, ns, v) == Some{Ro.Heard{u, cl}} : Maybe<&2, Ro.Heard>}, hc: Ro.Claims.hold(r, cl), h: Between(1n+n, r, ns, cap, y, v)) -> Tk.Known(n, r, ns, cap, cs, u, Fa.heard(y, row, places, cs)):
-  St.heard(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, n, None{}, r, True{}, Pl.free.all(cap), ns, v, u, row, cl, y, cs, Fa.twos(places), h, (Unit{}, (Unit{}, Unit{})), Unit{}, he, hc)
+  +z = {Fa.heard(y, row, places, cs) : X.P()}
+  forget(1n+n, n, cs, St.Memo(Tk.env(r, ns, cap), u, N.Both.link(~I.X, ~I.X, z), N.Both.heap(~I.X, ~I.X, z)), r, ns, cap, u, z,
+    St.heard(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, n, None{}, r, True{}, Pl.free.all(cap), ns, v, u, row, cl, y, cs, Fa.twos(places), h, (Unit{}, (Unit{}, Unit{})), Unit{}, he, hc))
 
 def hold.same(r: Ro.Run, +a: T.Bytes()) -> Ro.Claims.hold(r, [Ro.Claim.same{a, a}]):
   match r:
