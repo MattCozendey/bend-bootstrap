@@ -18,7 +18,7 @@ type Test = {
   // the requests of the coordinator, and the end that it gives after them
   readonly requests: readonly (readonly number[])[];
   readonly end: readonly number[];
-  // the bytes of a result as text, or the name of another end
+  // the bytes of a result as text, the name of another end, or the text of an error of the host
   readonly want: string;
   readonly ordinary?: readonly End[];
   // the requests that the user must have got
@@ -42,7 +42,7 @@ const TESTS: readonly Test[] = [
   { label: "a copy stays after the end of its machine", requests: [[...STARTED, COPY, 0, 0, 6, RUN, 0, WAIT, 0, CLOSE, 0]], end: [1, 1, 0, 6], want: "memory" },
   { label: "each new handle is one more, after a free too", requests: [[...STARTED, COPY, 0, 0, 1, FREE, 1, COPY, 0, 1, 1]], end: [1, 2, 0, 1], want: "e" },
   { label: "a slot that nobody waits for", requests: [[OPEN, 1, RUN, 1]], end: ALL, want: "input" },
-  { label: "a request of main to the user", requests: [[ASK, 0, 0, 2]], end: [1, 1, 0, 3], want: "re:", said: ["in"] },
+  { label: "a request of main to the user", requests: [[ASK, 0, 0, 2]], end: [1, 1, 0, 3], want: "re1", said: ["in"] },
   { label: "an end by its number", requests: [], end: [5], want: "no_result" },
   { label: "free of an unknown handle", requests: [[FREE, 1]], end: ALL, want: NONE },
   { label: "free twice", requests: [[FREE, 0], [FREE, 0]], end: [5], want: NONE },
@@ -51,6 +51,7 @@ const TESTS: readonly Test[] = [
   { label: "a part after its end", requests: [[PART, 0, 3, 3]], end: ALL, want: NONE },
   { label: "a result after its end", requests: [], end: [1, 0, 0, 6], want: NONE },
   { label: "a request to the user after its end", requests: [[ASK, 0, 5, 1]], end: ALL, want: NONE, said: [] },
+  { label: "bytes and parts in one input", requests: [[OPEN, 2, BYTE, 97, BYTE, 98, PART, 0, 1, 3, BYTE, 99, RUN, 2, WAIT, 2]], end: [1, 1, 0, 6], want: "abnpuc" },
   { label: "no byte", requests: [[BYTE, 256]], end: ALL, want: NONE },
   { label: "open twice", requests: [[OPEN, 0, OPEN, 0]], end: ALL, want: NONE },
   { label: "open after close", requests: [[OPEN, 0, CLOSE, 0, OPEN, 0]], end: ALL, want: NONE },
@@ -76,6 +77,22 @@ const TESTS: readonly Test[] = [
     said: ["in", "new"],
   },
   {
+    label: "a request after a replay gets the response after those of the replay",
+    requests: [[ASK, 0, 0, 2], [REPLAY], [ASK, 0, 2, 1]],
+    end: [1, 3, 0, 3],
+    want: "re3",
+    ordinary: [getReply("in"), getReply("new"), { kind: "halt", bytes: new Uint8Array(Buffer.from("ok")) }],
+    said: ["in", "new", "p"],
+  },
+  {
+    label: "a machine that gets lost in a replay",
+    requests: [[REPLAY]],
+    end: ALL,
+    want: "error: a lost machine: gone",
+    ordinary: [getReply("in"), { kind: "lost", text: "gone" }],
+    said: ["in"],
+  },
+  {
     label: "a replay with another old request",
     requests: [[ASK, 0, 0, 2], [REPLAY]],
     end: ALL,
@@ -97,11 +114,25 @@ const TESTS: readonly Test[] = [
 
 const getText = (outcome: Outcome): string => (outcome.kind === "halt" ? Buffer.from(outcome.bytes).toString() : outcome.kind);
 
+const tryText = (plan: Plan): string => {
+  try {
+    return getText(getOutcome(plan));
+  } catch (error) {
+    return `error: ${error instanceof Error ? error.message : error}`;
+  }
+};
+
 // a machine with one good step
 const getMachine = (): Machine => ({
   ...getFixed([getReply("x"), { kind: "trap" }]),
   read: (sites) => (sites.every(({ at, size }) => at + size <= MEMORY.length) ? sites.map(({ at, size }) => MEMORY.slice(at, at + size)) : undefined),
 });
+
+// a machine whose result is its input
+const getEcho = (): Machine => {
+  let bytes = new Uint8Array();
+  return { ...getFixed([]), step: (parts) => (bytes = new Uint8Array(Buffer.concat(parts))), collect: () => ({ kind: "halt", bytes }) };
+};
 
 const getFailure = ({ label, requests, end, want, ordinary = [], said }: Test): readonly string[] => {
   const sent: string[] = [];
@@ -111,16 +142,16 @@ const getFailure = ({ label, requests, end, want, ordinary = [], said }: Test): 
         for (const request of requests) yield request;
         return end;
       }),
-    roles: [getMachine, () => getFixed([{ kind: "unsupported" }])],
+    roles: [getMachine, () => getFixed([{ kind: "unsupported" }]), getEcho],
     ordinary: () => getFixed(ordinary),
     input: INPUT,
     ask: (request) => {
       sent.push(Buffer.from(request).toString());
-      return new Uint8Array(Buffer.from("re:"));
+      return new Uint8Array(Buffer.from(`re${sent.length}`));
     },
     choose: chooseAll,
   };
-  const got = getText(getOutcome(plan));
+  const got = tryText(plan);
   return got === want && (said === undefined || said.join() === sent.join()) ? [] : [`FAIL ${label}: ${got}, sent ${sent.join()}`];
 };
 

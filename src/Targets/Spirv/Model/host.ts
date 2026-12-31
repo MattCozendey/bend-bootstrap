@@ -13,6 +13,9 @@ import type { Bytes, End, Machine } from "../../Pair/Model/machine.ts";
 // as lost, and never with -1
 export type Options = { readonly device: string; readonly maxPages: number; readonly lose: number };
 
+// getDispatches: how many dispatches it did, up to the last collect
+export type SpirvMachine = Machine & { readonly getDispatches: () => number };
+
 // constants
 
 const { bool, i64, pointer, u32, u64, void: nothing } = FFIType;
@@ -20,7 +23,8 @@ const FILE = { win32: "spvmachine.dll", darwin: "libspvmachine.dylib" }[process.
 const LIBRARY = process.env.SPVMACHINE ?? join(import.meta.dirname, "host/target/release", FILE);
 const REQUEST = 1;
 const HALT = 2;
-const ENDS = { 3: "out_of_memory", 4: "no_result", 5: "refused", 6: "unsupported", 7: "lost" } as const;
+const LOST = 7;
+const ENDS = { 3: "out_of_memory", 4: "no_result", 5: "refused", 6: "unsupported" } as const;
 const READ = 0;
 const OUTSIDE = 1;
 
@@ -44,14 +48,15 @@ const getAddress = (bytes: Uint8Array | BigUint64Array): Pointer | null => (byte
 const getList = (numbers: readonly number[]): BigUint64Array => BigUint64Array.from(numbers, BigInt);
 
 // the machine of a program
-export const getSpirvMachine = (program: Uint8Array, { device, maxPages, lose }: Options): Machine => {
+export const getSpirvMachine = (program: Uint8Array, { device, maxPages, lose }: Options): SpirvMachine => {
   const lib = getLibrary();
   const name = Buffer.from(device);
   const slot = lib.spv_new(getAddress(program), program.length, getAddress(name), name.length, maxPages, lose);
-  const said = new BigUint64Array(2);
+  const said = new BigUint64Array(3);
   // the parts of the step that runs
   let kept: readonly Uint8Array[] = [];
   return {
+    getDispatches: () => Number(said[2]),
     isOpen: () => lib.spv_is_open(slot),
     step: (parts) => {
       kept = parts;
@@ -65,6 +70,7 @@ export const getSpirvMachine = (program: Uint8Array, { device, maxPages, lose }:
       const size = Number(said[1]);
       const bytes: Bytes = size === 0 ? new Uint8Array() : new Uint8Array(toArrayBuffer(Number(said[0]) as Pointer, 0, size)).slice();
       if (status === REQUEST || status === HALT) return { kind: status === HALT ? "halt" : "reply", bytes };
+      if (status === LOST) return { kind: "lost", text: `${Buffer.from(bytes)}` };
       const kind = ENDS[status as keyof typeof ENDS];
       if (kind === undefined) throw Error(`SPIR-V machine: ${Buffer.from(bytes)}`);
       return { kind };

@@ -37,6 +37,8 @@ type Host = {
   readonly asked: Asked[];
   top: number;
   input: Uint8Array[];
+  // the bytes after the last part of the input, which become one part
+  bytes: number[];
 };
 
 // constants
@@ -74,6 +76,11 @@ const getResponse = ({ plan, asked }: Host, request: Uint8Array): Bytes | undefi
   return response;
 };
 
+// ends the run without an outcome, since the loss of a machine that has no other in its place says nothing about the program
+const failLost = (text: string): never => {
+  throw Error(`a lost machine: ${text}`);
+};
+
 const getReplay = (host: Host): readonly number[] | undefined => {
   const { plan, asked } = host;
   const old = [...asked];
@@ -85,7 +92,8 @@ const getReplay = (host: Host): readonly number[] | undefined => {
       const end = machine.collect();
       const saved = old[count];
       if (end.kind === "halt" && saved !== undefined) return undefined;
-      if (end.kind !== "reply") return end.kind === "lost" ? undefined : getStop(host, end);
+      if (end.kind === "lost") return failLost(end.text);
+      if (end.kind !== "reply") return getStop(host, end);
       if (saved !== undefined && Buffer.compare(saved.request, end.bytes) !== 0) return undefined;
       const response = saved === undefined ? getResponse(host, end.bytes) : saved.response;
       if (response === undefined) return count + 1 < old.length ? undefined : getStop(host, { kind: "yield" });
@@ -96,10 +104,9 @@ const getReplay = (host: Host): readonly number[] | undefined => {
   }
 };
 
-const addPart = ({ input }: Host, bytes: Uint8Array | undefined): readonly number[] | undefined => {
-  if (bytes === undefined) return undefined;
-  input.push(bytes);
-  return [];
+const flushBytes = (host: Host): void => {
+  if (host.bytes.length > 0) host.input.push(Uint8Array.from(host.bytes));
+  host.bytes = [];
 };
 
 const getSlot = ({ slots }: Host, slot: number, ...states: readonly Slot["state"][]): Slot | undefined => {
@@ -127,15 +134,26 @@ const OPERATIONS: readonly ((host: Host, a: number, b: number, c: number) => rea
     return [1];
   },
   // byte
-  (host, byte) => addPart(host, byte < 256 ? Uint8Array.of(byte) : undefined),
+  ({ bytes }, byte) => {
+    if (byte >= 256) return undefined;
+    bytes.push(byte);
+    return [];
+  },
   // part
-  (host, handle, at, size) => addPart(host, getTaken(host, handle, at, size)),
+  (host, handle, at, size) => {
+    const bytes = getTaken(host, handle, at, size);
+    if (bytes === undefined) return undefined;
+    flushBytes(host);
+    host.input.push(bytes);
+    return [];
+  },
   // run
   (host, slot) => {
     const found = getSlot(host, slot, "new", "idle");
     if (found === undefined) return undefined;
     found.state = "busy";
     found.started = performance.now();
+    flushBytes(host);
     found.machine.step(host.input);
     host.input = [];
     return [];
@@ -218,14 +236,15 @@ const getEnd = (host: Host, numbers: readonly number[] | undefined): Outcome => 
 // runs the pair, and gives how it ended
 export const getOutcome = (plan: Plan): Outcome => {
   const coordinator = plan.coordinator();
-  const host: Host = { plan, slots: new Map(), held: new Map([[0, plan.input]]), asked: [], top: 1, input: [] };
+  const host: Host = { plan, slots: new Map(), held: new Map([[0, plan.input]]), asked: [], top: 1, input: [], bytes: [] };
   try {
     let answers: readonly number[] | undefined = [plan.input.length];
     while (answers !== undefined) {
       coordinator.step([getFieldBytes(answers)]);
       const end = coordinator.collect();
       if (end.kind === "halt") return getEnd(host, getFields(end.bytes));
-      if (end.kind !== "reply") return end.kind === "lost" ? UNSUPPORTED : { kind: end.kind };
+      if (end.kind === "lost") return failLost(end.text);
+      if (end.kind !== "reply") return { kind: end.kind };
       answers = getAnswers(host, getFields(end.bytes));
     }
     return UNSUPPORTED;

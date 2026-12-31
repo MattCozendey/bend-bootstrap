@@ -42,15 +42,7 @@ type Want = { readonly delivered?: number; readonly falls?: string; readonly rep
 
 // constants
 
-// work.bend and all that it imports. The second book needs them at the same places, one from another: a book has the names of
-// its defs from the paths
 const WORK_FILE = "src/Targets/shared/tests/progs/work.bend";
-const FILES = [
-  WORK_FILE,
-  "src/Targets/shared/tests/progs/shared.bend",
-  "src/Compiler/bench/shared.bend",
-  "src/Shared/shared.bend",
-];
 
 const DEPTH = 6;
 const SIZE = 100;
@@ -66,6 +58,13 @@ const JUNK = new Uint8Array(Buffer.from("junk"));
 const PAGE = 65536;
 
 // functions
+
+// a file of the repo and all that it imports, one from another
+const getFiles = (file: string, seen: ReadonlySet<string> = new Set()): ReadonlySet<string> => {
+  if (seen.has(file)) return seen;
+  const imports = Array.from(readFileSync(join(REPO, file), "utf8").matchAll(/^import (\.\S+)/gm), ([, path = ""]) => join(dirname(file), path));
+  return imports.reduce<ReadonlySet<string>>((files, next) => getFiles(next, files), new Set([...seen, file]));
+};
 
 // how the program of the file ends on WASM, built in the folder
 const getWasmEnd = (folder: string, file: string, { input }: Case): End => {
@@ -136,7 +135,8 @@ const twoTest: Case = {
 
 const [oneFolder, twoFolder] = [join(work, "one"), join(work, "two")];
 [oneFolder, twoFolder].forEach((folder) => mkdirSync(folder, { recursive: true }));
-FILES.forEach((file) => {
+// at the same places, one from another: a book has the names of its defs from the paths
+getFiles(WORK_FILE).forEach((file) => {
   mkdirSync(dirname(join(twoFolder, file)), { recursive: true });
   copyFileSync(join(REPO, file), join(twoFolder, file));
 });
