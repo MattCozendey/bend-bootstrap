@@ -10,6 +10,7 @@ import ./operand.bend as O
 import ./together.bend as T
 import ./may_memory.bend as My
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
+import ./answers.bend as An
 
 # GENERATED from operand_may.bend by handover/tools/ruled/memory.py: the same for the words of the memory (./may_memory.bend)
 
@@ -29,6 +30,40 @@ def Arg.fine(o: O.Mode, +zo: Ck.Rule, +e: U32) -> Data:
     case O.Mode.reg{}:
       Unit
 
+# what an operand gives: as O.Arg, without that the turn may read its place in control
+def Got(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32) -> Data:
+  match o:
+    case O.Mode.local{}:
+      K.P2(Unit, O.Two(m, 0, O.Left(U32.add(a, fp), 1n), l, h))
+    case O.Mode.const{}:
+      O.Two(m, 3, U32.add(pc, a), l, h)
+    case O.Mode.cell{p}:
+      K.P2(Unit, K.P2(F.At(m, 0, O.Left(U32.add(fp, a), 1n), p), O.Two(m, 1, U32.add(O.Right(p, 2n), O.Left(e, 1n)), l, h)))
+    case O.Mode.reg{}:
+      K.P2(Unit, O.Two(m, 0, O.Left(U32.add(a, 0), 1n), l, h))
+
+def got(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: O.Arg(o, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
+  match o g:
+    case O.Mode.local{} Tuple{_, t}:
+      (Unit{}, t)
+    case O.Mode.const{} t:
+      t
+    case O.Mode.cell{+p} Tuple{_, t}:
+      (Unit{}, t)
+    case O.Mode.reg{} Tuple{_, t}:
+      (Unit{}, t)
+
+def got.answer(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: An.operand_Arg(o, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
+  match o g:
+    case O.Mode.local{} Tuple{_, t}:
+      (Unit{}, t)
+    case O.Mode.const{} t:
+      t
+    case O.Mode.cell{+p} Tuple{_, t}:
+      (Unit{}, t)
+    case O.Mode.reg{} Tuple{_, t}:
+      (Unit{}, t)
+
 def load(+b: U32, +l: U32, +h: U32, +zo: Ck.Rule, +k: U32, +i: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +j: U32, +e: {Me.At(U32, vs, Ma.U(), 0) == Some{j} : Maybe<&2, U32>}, d: @+x: U32 -> {Me.At(U32, Me.With(U32, vs, l, 0, x), Ma.U(), 0) == Some{j} : Maybe<&2, U32>},
   +p: My.Yes(My.Touch.may(zo, T.Touch{False{}, b, j})), +q: My.Yes(My.Touch.may(zo, T.Touch{False{}, b, U32.add(j, 1)}))) -> My.Fine(zo, Ma.Load(b, Ma.U(), l, h), k, i, vs, m):
   My.set.any(zo, l, Sh.Exp.at{b, Ma.V(Ma.U())}, Ma.Let(h, Sh.Exp.at{b, Ma.Add(Ma.V(Ma.U()), Ma.K(1))}, Ma.End()), k, i, vs, m,
@@ -39,7 +74,7 @@ def load(+b: U32, +l: U32, +h: U32, +zo: Ck.Rule, +k: U32, +i: U32, +vs: List<&2
         My.one(T.Touch{False{}, b, U32.add(j, 1)}, Nil{}, zo, q, {==})), +y => {==}))
 
 def x(+zo: Ck.Rule, o: O.Mode, -P: R.End() -> Data, +c: Sh.Code, +k: U32, +i: U32, +m: Mm.Buffers, +run: U32, +left: U32, +pc: U32, +next: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +code: U32, +pe: U32, +pa: U32, +pb: U32, +pd: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +rh: U32, +many: U32, +to: U32, +ok: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, +l: U32, +h: U32,
-  +e: {U32.and(O.Right(code, 8n), 3) == O.Mode.number(o) : U32}, g: O.Arg(o, pa, pe, pc, fp, m, l, h), +gz: Arg.fine(o, zo, pe), go: @+u2: U32 -> @+w2: U32 -> K.P2(P(R.Run(c, k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, l, h, yl, yh, rl, rh, many, to, ok, u2, w2, fs, fe, fm], m)), My.Fine(zo, c, k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, l, h, yl, yh, rl, rh, many, to, ok, u2, w2, fs, fe, fm], m))) ->
+  +e: {U32.and(O.Right(code, 8n), 3) == O.Mode.number(o) : U32}, g: Got(o, pa, pe, pc, fp, m, l, h), +gz: Arg.fine(o, zo, pe), go: @+u2: U32 -> @+w2: U32 -> K.P2(P(R.Run(c, k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, l, h, yl, yh, rl, rh, many, to, ok, u2, w2, fs, fe, fm], m)), My.Fine(zo, c, k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, l, h, yl, yh, rl, rh, many, to, ok, u2, w2, fs, fe, fm], m))) ->
   K.P2(P(R.Run(Ma.Operand(Ma.Shr(Ma.V(Ma.Code()), 8), Ma.PA(), Ma.XL(), Ma.XHi(), c), k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m)),
     My.Fine(zo, Ma.Operand(Ma.Shr(Ma.V(Ma.Code()), 8), Ma.PA(), Ma.XL(), Ma.XHi(), c), k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m)):
   match o:
@@ -107,7 +142,7 @@ def x(+zo: Ck.Rule, o: O.Mode, -P: R.End() -> Data, +c: Sh.Code, +k: U32, +i: U3
               O.load.x(e2 => {R.Then(e2, Ma.End(), k, i) == Some{Me.St{[run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, l, h, yl, yh, rl, rh, many, to, ok, U32.add(O.Right(p, 2n), O.Left(pe, 1n)), 2, fs, fe, fm], m}} : R.End()}, 1, k, i, m, run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, U32.add(O.Right(p, 2n), O.Left(pe, 1n)), 2, fs, fe, fm, l, h, g2, g3, {==})), f)))
 
 def y(+zo: Ck.Rule, o: O.Mode, -P: R.End() -> Data, +c: Sh.Code, +k: U32, +i: U32, +m: Mm.Buffers, +run: U32, +left: U32, +pc: U32, +next: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +code: U32, +pe: U32, +pa: U32, +pb: U32, +pd: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +rh: U32, +many: U32, +to: U32, +ok: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, +l: U32, +h: U32,
-  +e: {U32.and(O.Right(code, 10n), 3) == O.Mode.number(o) : U32}, g: O.Arg(o, pb, pe, pc, fp, m, l, h), +gz: Arg.fine(o, zo, pe), go: @+u2: U32 -> @+w2: U32 -> K.P2(P(R.Run(c, k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, l, h, rl, rh, many, to, ok, u2, w2, fs, fe, fm], m)), My.Fine(zo, c, k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, l, h, rl, rh, many, to, ok, u2, w2, fs, fe, fm], m))) ->
+  +e: {U32.and(O.Right(code, 10n), 3) == O.Mode.number(o) : U32}, g: Got(o, pb, pe, pc, fp, m, l, h), +gz: Arg.fine(o, zo, pe), go: @+u2: U32 -> @+w2: U32 -> K.P2(P(R.Run(c, k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, l, h, rl, rh, many, to, ok, u2, w2, fs, fe, fm], m)), My.Fine(zo, c, k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, l, h, rl, rh, many, to, ok, u2, w2, fs, fe, fm], m))) ->
   K.P2(P(R.Run(Ma.Operand(Ma.Shr(Ma.V(Ma.Code()), 10), Ma.PB(), Ma.YL(), Ma.YHi(), c), k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m)),
     My.Fine(zo, Ma.Operand(Ma.Shr(Ma.V(Ma.Code()), 10), Ma.PB(), Ma.YL(), Ma.YHi(), c), k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m)):
   match o:
