@@ -1,3 +1,17 @@
+Track simrole. STATE OF 2026-12-31 (this part is newer than all below). Files in src/Targets/shared/roles/proofs.
+DONE
+ 5  stubs.bend, home_found.bend, role_fine.bend, src/Targets/Spirv/proofs/roles_fine.bend. The whole book at e42c5b5: 111,260 of 111,260 defs.
+    Main.role(src, p, q, max) and Work.role(..) are the values of Role of state.bend. FACTS main, worker (Role.fine: Fix.fine and Hv.Fine), stubs, has, has.stubbed, has.join.
+    A helper has no stubs: the frame of a join is never in it.
+ 3  FALSE as it was written. offer_unreal.bend has the counterexample: a well formed program, never wrong, a main has a site there, and no offer of it is Offer.is_real. Nothing imports this file.
+    The case: the straight code of F gets stuck before its push, and the call before it never comes back. So Role.is_right of a main is false for this program (that main sends the offer is read, not proven).
+    What is true: cut_real.bend, FACT placed: the run beside fails before the push, or the offer is there and is Row.offer(f, vs, mask). With cut_offer.bend (the walk) and mask_bits.bend (the test of Fun.levels).
+    WAITS FOR A DECISION: Told.fork and Held.fine ask for a real offer in each case.
+ 7  turns_flow.bend (771 of 771), turns_gives.bend: FACTS halts, asks, back. VERDICT7
+NOT DONE  6 is not needed by 3, 5 or 7 and is SIX
+TOOL  ask2.sh can not judge turns_gives.bend: the book of the Build proofs comes out in a wrong order. Judge it with the whole book.
+
+===== THE TASK LIST AS IT WAS GIVEN =====
 Track simrole: what a role is made of, and what an offer means. TASKS, in this order:
   5, then 6, then 3, then 7. Write the statements of 5 and 3 first and send them to me.
   For 5 read: Prog.main and Prog.worker, valid_hook, valid_roles, cut_names, closed.bend (Hv.Fine), Fix.fine of sim_spec. For 3: cut.bend (Cut.site, Code.cut, the mask), cut_found.bend, value_show, partner.bend (Place.offer). For 7: the Build laws and Session.gives.
