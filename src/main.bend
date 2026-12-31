@@ -696,7 +696,6 @@ import ./Targets/Spirv/Build/proofs/lanes_host.bend as LanesHost
 import ./Targets/Spirv/Build/proofs/lanes_real_book.bend as SpirvLanesRealBook
 import ./Targets/Spirv/Build/proofs/lane_called.bend as SpirvLaneCalled
 import ./Targets/Spirv/Build/proofs/lanes_boot_open.bend as SpirvLanesBootOpen
-import ./Targets/Spirv/Machine/proofs/host/cut_walk.bend as MachineCutWalk
 import ./Targets/Spirv/Build/proofs/lanes_apply_held.bend as SpirvLanesApplyHeld
 import ./Targets/Spirv/Build/proofs/lanes_boarded.bend as SpirvLanesBoarded
 import ./Targets/Spirv/Build/proofs/lanes_first_knows.bend as SpirvLanesFirstKnows
