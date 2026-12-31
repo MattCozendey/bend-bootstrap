@@ -1,7 +1,7 @@
 # lanes: the save after Top
 # =========================
 #
-# A lane that showed runs Top and then saves. Top writes the memory only, so what the save leaves in control is as without Top (LEMMA same0). LAW start: so the task goes on, in the memory that Top wrote. Here the buffers after Show are u, those after Top w, and v is what the lane saved; v0 would be saved without Top.
+# A lane that showed runs Top and then saves. Top writes the memory only, so what the save leaves in control is as without Top (LEMMA same0). LAW start: so the task goes on, in the memory that Top wrote. This is Start.now of ./lanes_lane_call.bend. Here the buffers after Show are u, those after Top w, and v is what the lane saved; v0 would be saved without Top.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -31,6 +31,7 @@ import ./lanes_records_links.bend as Rl
 import ./lanes_save_sees.bend as Sv
 import ./lanes_shows_task.bend as Ta
 import ./lanes_next_call.bend as Nc
+import ./lanes_shows_base.bend as Sb
 
 # The same writes to control
 # --------------------------
@@ -99,17 +100,22 @@ def place(own: Maybe<&2, S.Own>, +u: Mm.Buffers, +v: Mm.Buffers, +e: Wa.Same0(u,
     case Some{_}:
       Wa.link0(u, v, e, two, G.At.echo(), 0, h)
 
-# LAW. ds: the cells after Top. bs2: the buffers of all lanes, in which the lane has v
+# the body of Start.now of ./lanes_lane_call.bend: Task.start of ./lanes_next_call.bend in the memory of cs
+def Now(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ssp.Call, +es: List<&2, S.Entry>) -> Data:
+  Gc.And(S.Records.at(es, cs), Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, l, N.Prog.two(g), v), Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), ep), Gc.And(Gc.And(S.Link.is(v, N.Prog.two(g), 17, S.Doing(l, own)), Gc.And(N.Own.place(own, v, N.Prog.two(g)), N.Ready.of(v, N.Prog.two(g), own, es, said))),
+    Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(cs), l) == Some{s} : Maybe<&2, S.Space>}, Hp.Ex(List<&2, S.Noted>, xs => Hp.Ex(Nt.Wd, k => Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Nc.At.start(g, l, own, e, es, xs, cs, s, S.Cells.mem(cs), Se.Cells.shown(cs), k, x, u, v))))))))))))
+
+# LAW. ds: the cells after Top. bs2: the buffers of all lanes, in which the lane has v. ub: the buffers in which the lane came to its call, with the same writes
 def start(+bp: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +ep: U32, +said: List<&2, Nat>, +bs2: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ssp.Call, +w: Nt.Wd, +es: Ta.Entries(), +zs: Ta.Noteds(), +k: H.Mem(), +k2: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space,
-  +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +ripe: U32, +ent: U32, +jn: U32, +spec: U32, +fc: U32, +ready: U32, +u: Mm.Buffers, +cs: St.Stores(), +kl: Rl.Links(Sl.Slice.links(two)), +tc: St.There(cs, u), +n0: S.Yes(Wa.None0(cs)),
-  +t0: St.There(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}), u), +t1: St.There(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}), St.After(cs, u)), +sc: N.Scan.none(u, two),
-  +call: N.Call.at(n, ms, top, l, c, w, S.Cpu{pc, fp, alt, sp, acc}, St.After(cs, u), S.Cells{k2, shown, notes, ss}, s), +nf: N.Noted.fine(zs, c, N.Entries.deep(es, S.Own.depth(own))),
+  +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +ripe: U32, +ent: U32, +jn: U32, +spec: U32, +fc: U32, +ready: U32, +u: Mm.Buffers, +cs: St.Stores(), +ub: Mm.Buffers, +kl: Rl.Links(Sl.Slice.links(two)), +tc: St.There(cs, u), +n0: S.Yes(Wa.None0(cs)),
+  +t0: St.There(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}), u), +t1: St.There(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}), St.After(cs, u)), +sc: N.Scan.none(ub, two), +se: Nc.Sees(two, ub, St.After(cs, u)),
+  +call: N.Call.at(n, ms, top, l, c, w, S.Cpu{pc, fp, alt, sp, acc}, ub, S.Cells{k2, shown, notes, ss}, s), +nf: N.Noted.fine(zs, c, N.Entries.deep(es, S.Own.depth(own))),
   +l47: S.Link.is(St.After(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}), u), two, G.At.epoch(), ep), +l17: S.Link.is(St.After(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}), u), two, 17, S.Doing(l, own)),
   +pl: N.Own.place(own, St.After(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}), u), two), +rd: N.Ready.of(St.After(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}), u), two, own, es, said),
   +view: S.View.of(bs2, l, two, St.After(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}), St.After(cs, u))), +recs: S.Records.at(es, S.Cells{k2, shown, notes, ss}), +of: {S.Spaces.of(ss, l) == Some{s} : Maybe<&2, S.Space>},
   +room: N.Room.now(k2, s, N.Task.count(own, es, zs)), +watch: N.Watched.at(S.Watched.own(own, S.Call.is_own(own, c), S.Watched.entries(es, S.Watched.noted(zs))), k2, S.Space.lay(s), shown, S.Space.watch(s, 0n), w, List.length(&2, Fl.Frame, S.Call.frames(c))),
   +h: N.Task.words(own, c, w, es, zs, Nil{}, St.After(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}), u), two, S.Cells{k, shown, notes, ss}, s)) ->
-  Nc.Task.start(N.Prog{bp, n, y, top, two, ms}, ep, said, S.Cells{k2, shown, notes, ss}, bs2, l, own, c, es):
+  Now(N.Prog{bp, n, y, top, two, ms}, ep, said, S.Cells{k2, shown, notes, ss}, bs2, l, own, c, es):
   (+rs, (+lr, +rn)) = rd
   +lk = Sl.Slice.links(two)
   +vs = Sv.Writes(lk, pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{})
@@ -120,5 +126,5 @@ def start(+bp: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms
   +f = same0(vs, u, x, e, t0, t1, {==})
   +ds = {S.Cells{k2, shown, notes, ss} : S.Cells}
   (recs, (v, (view, (Wa.link0(v0, v, f, two, G.At.epoch(), ep, l47), ((Wa.link0(v0, v, f, two, 17, S.Doing(l, own), l17), (place(own, v0, v, f, two, pl), (rs, (Wa.link0(v0, v, f, two, G.At.ready(), rs, lr), rn)))),
-    (s, (of, (zs, (k2, (shown, (w, (S.Cpu{pc, fp, alt, sp, acc}, (x, ((scan(u, x, e, two, sc), (Sv.cpu(lk, pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}, x, kl, t1), Sv.sees(two, pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}, x, kl, Unit{}, t1))),
-      (call, ((Gk.more.refl(shown), Gk.same.refl(Con{Se.Bottom(), shown}, k2)), (nf, words(own, c, w, es, zs, v0, v, f, two, k, k2, shown, notes, ss, s, room, watch, h))))))))))))))))))
+    (s, (of, (zs, (w, (S.Cpu{pc, fp, alt, sp, acc}, (ub, ((sc, (Sv.cpu(lk, pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}, x, kl, t1), Sb.trans(two, ub, x, v, se, Sv.sees(two, pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}, x, kl, Unit{}, t1)))),
+      (call, ((Gk.more.refl(shown), Gk.same.refl(Con{Se.Bottom(), shown}, k2)), (nf, words(own, c, w, es, zs, v0, v, f, two, k, k2, shown, notes, ss, s, room, watch, h))))))))))))))))
