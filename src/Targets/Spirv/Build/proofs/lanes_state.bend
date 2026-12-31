@@ -965,7 +965,7 @@ def Arrays.at(l: Nat, +n: Lr.Nums, +v: Mm.Buffers, +m: List<&2, Nt.Wd>, +s: Spac
     case 0n Space{_, _, _, _, +r, _}:
       Gc.And(Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v), Hp.Ex(Nat, p => Gc.And({Gc.Regs.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, Ls.Counts(v, 1, 16n, p))))
     case 1n+_ _:
-      Words.zero(16n, v, 2)
+      Words.zero(17n, v, 2)
 
 # the machine of the lane l is at the start of the function of the call c, one call deep, with its words, in the memory s. top: the words of a frame
 def Call.at(+y: Rt.Layout, +n: Lr.Nums, +top: Nat, +l: Nat, +c: Ss.Call, x: Cpu, +v: Mm.Buffers, +cs: Cells, +s: Space) -> Data:
