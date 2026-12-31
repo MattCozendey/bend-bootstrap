@@ -510,7 +510,6 @@ def op.ctor(+k: Nm.Name(), +vs: Fl.Val, g: Got(), +h: Fields.good(vs)) -> {Op.ct
       {==}
     case Some{B.Got{+st, +r}}:
       +n = Len(List.of(vs))
-      +mk = {v => Some{Fl.Val.ctor{k, v}} : Fl.Val -> Maybe<&2, Fl.Val>}
       %Equal.sym(Got(), Push.all(List.of(vs), Some{B.Got{st, r}}), Some{B.Got{Stack.all(List.of(vs), st), r}}, all.some(List.of(vs), st, r)) : {Op.ctor(k, n, _) == Some{B.Got{Con{B.Item.val{Fl.Val.ctor{k, vs}}, st}, r}} : Got()}
       %K.add.zero(n) : {B.Got.with(r, v => Some{Fl.Val.ctor{k, v}}, B.Stack.take(_, Stack.all(List.of(vs), st), False{}, Fl.Val.nil{}, Nil{})) == Some{B.Got{Con{B.Item.val{Fl.Val.ctor{k, vs}}, st}, r}} : Got()}
       +e = take.all(vs, 0n, st, Fl.Val.nil{}, L.snd(Goods(List.of(vs)), Sames(List.of(vs)), ctor.fields(vs, h)))
