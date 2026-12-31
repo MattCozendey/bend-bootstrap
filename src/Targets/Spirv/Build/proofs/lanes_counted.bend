@@ -42,11 +42,11 @@ def Quits(+bs: Mm.Buffers, +two: Nat, +l: Nat, +r: U32) -> Data:
 def Boards(+xs: Ls.Words(), +g: N.Prog, +r: U32, +e: U32, +w: Nat, +w0: Nat, +bs: Mm.Buffers) -> Data:
   Gc.And(N.Shows(xs, bs, N.Prog.two(g), N.Other(r), e), {Ls.Len(xs) == Nat.min(w, w0) : Nat})
 
-def Now(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +o: Nat, +w0: Nat, +a: S.All, +us: T.Tasks(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32) -> Data:
-  Gc.And(N.Others.now(N.Turn{g, q, s, r, e, w}, o, a, us, cs, bs, p, k, c), Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, o, w0, N.All.tasks(a), bs), N.Deal.now(N.Turn{g, q, s, r, e, w}, o, w0, N.All.tasks(a), cs, bs)))
+def Now(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +o: Nat, +w0: Nat, +a: S.All, +us: T.Tasks(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32) -> Data:
+  Gc.And(N.Others.now.far(ix, N.Turn{g, q, s, r, e, w}, o, a, us, cs, bs, p, k, c), Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, o, w0, N.All.tasks(a), bs), N.Deal.now(N.Turn{g, q, s, r, e, w}, o, w0, N.All.tasks(a), cs, bs)))
 
 # STATEMENT. us: the tasks that the state speaks of, all or all but the first one, as in N.Others.now
 def Law() -> Type:
-  @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+w: Nat -> @+l: Nat -> @+w0: Nat -> @+a: S.All -> @+us: T.Tasks() -> @+cs: S.Cells -> @+bs: Mm.Buffers -> @+p: U32 -> @+k: U32 -> @+c: U32 -> @+xs: Ls.Words() ->
+  @+ix: Maybe<&2, N.Far> -> @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+w: Nat -> @+l: Nat -> @+w0: Nat -> @+a: S.All -> @+us: T.Tasks() -> @+cs: S.Cells -> @+bs: Mm.Buffers -> @+p: U32 -> @+k: U32 -> @+c: U32 -> @+xs: Ls.Words() ->
     Gc.And(Gc.And(Gc.Le(1n+l, w), Gc.Le(w, N.Lanes.most())), Gc.And(S.Yes(U32.is_lt(r, 2)), Gc.And(M.Whole(bs, 1), Sw.Small(N.Prog.two(g))))) -> Quits(bs, N.Prog.two(g), l, r) -> Boards(xs, g, r, e, w, w0, bs) ->
-      Now(g, q, s, r, e, w, l, w0, a, us, cs, bs, p, k, c) -> Now(g, q, s, r, e, w, 1n+l, w0, Gv.All.give(l, As.Gives(xs, l), a), Less(l, us), cs, bs, p, k, c)
+      Now(ix, g, q, s, r, e, w, l, w0, a, us, cs, bs, p, k, c) -> Now(ix, g, q, s, r, e, w, 1n+l, w0, Gv.All.give(l, As.Gives(xs, l), a), Less(l, us), cs, bs, p, k, c)
