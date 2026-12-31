@@ -17,7 +17,7 @@ import ./lanes_apart.bend as Ap
 import ./lanes_areas.bend as Ae
 import ./lanes_make_memory.bend as Mk
 import ./lanes_make_numbers.bend as Mn
-import ./lanes_noted.bend as Nd
+import ./lanes_noted_left.bend as Nd
 
 # Records as areas
 # ================

@@ -1,0 +1,14 @@
+YOU PROVE ONE GROUP OF LAWS of draft PR 53 (many lanes on the GPU), in your own git worktree on the common base.
+READ FIRST, in this order: AGENTS.md (it rules); section 0 of REAL_REAL_EMERGENCY_HANDOFF.md; `git show origin/wip/orchestrator:handover/orchestrator/base.txt`;
+the STATE file of each track that your task names: `git show origin/wip/<track>:handover/STATE.txt` (goal, open, next, traps, how). The tracks are all merged in your tree. handover/join/owner.txt has the newest words of the owner.
+HOW TO JUDGE  From the root of your worktree: `bun tools/bend-synth/preflight.ts FILE`, then `WIDTH=900 bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/NAME 14`. It passes only with "N found, 0 refused, 0 unknown",
+  no "NO BOOK", and no "NOT IN THE BOOK" for your defs. About a minute for a file. For a search: `bun src/Solver/scripts/solve.ts BOOK.bendtt hole:<def> ask:<def>`. Only our solver judges: no Lean, no chkdefs, no bend binary.
+MACHINE  4 cores and 15 GB for four of you: ONE check at a time each, never the whole book, never a loop that waits. Put `timeout` before checks.
+RULES  No law gets weaker, no new premise on a law, no hole, no axiom. A law text changes only when it is shown false: then stop on it and report the counterexample. What another task proves is a named premise in your file (a def ending in .law), never an assumption that you hide.
+  Never change: any .md, the submodule bend, src/solver_contract, src/Book, src/Shared/DataForm.lean, src/Targets/*/Model outside proofs/, tests, gates, tolerances, src/main.bend (the main agent joins).
+  A lemma may be proven already on some branch: look with `git grep` in the tree before you prove. Proof quality does not matter; use the shortest way.
+GIT  Commit small and often on the branch of your worktree, locally. Do not push. A commit that does not hold starts with UNFINISHED. End each message with the two lines:
+  Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01JykXMNxo66YaMZ8pebnzXw
+  The repo is public: no names, e-mails or local paths.
+STOP AND REPORT when your laws are proven, a law is false, or you are truly blocked. Report in under 30 lines: the commit, each law with its file and "N found, 0 refused", what is open and why, what you did not check. Do not start agents of your own.

@@ -1,0 +1,5 @@
+OWNER, 31 December 2026
+- Every track works from one common base: the branch claude/lucid-cori-bykx9j. Only a few agents at a time.
+- Slower programs are accepted up to 10% against main for each program (it was 2%). So keep +4.2, share +3.8, bitonic +3.6 pass, and the trial wip/stop-slices is not needed.
+- The PR branch claude/pensive-turing-ksfraf may be pushed once our solver finds every definition of the whole book.
+- Our own solver checks and searches. Lean, the verdict and making proofs cheap for the kernel come last.

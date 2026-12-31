@@ -1,0 +1,1 @@
+cd /home/user/bend-bootstrap; FRONT=${WORK:-/tmp/round}/front_diag.wasm UNCHECKED=1 timeout 1700 bun tools/compile.ts src/main.bend .cache/w.bendtt > .cache/w.said 2>&1; echo "exit $?"; tail -c 900 .cache/w.said; ls -la .cache/w.bendtt

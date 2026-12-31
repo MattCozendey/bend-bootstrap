@@ -18,7 +18,7 @@ import ../../Link/proofs/state.bend as Ls
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
-import ./lanes_noted.bend as Nd
+import ./lanes_noted_left.bend as Nd
 import ./lanes_takes_on.bend as Tk
 
 # What the lane reads of the records of its entries
