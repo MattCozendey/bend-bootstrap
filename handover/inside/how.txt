@@ -1,2 +1,0 @@
-gen.py makes src/Targets/Spirv/Build/proofs/inside/*.bend from src/Compiler/Select/proofs (not sim_spec.bend and sim_path.bend there, which are written by hand); frame.py makes lanes_hop_proof.bend.
-Run both from the root of the repo when a file sim_* of Select/proofs has changed: python3 handover/inside/gen.py && python3 handover/inside/frame.py. clos.py is the one of commit 08975941.
