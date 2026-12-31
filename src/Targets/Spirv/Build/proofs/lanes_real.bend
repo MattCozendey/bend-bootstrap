@@ -1,149 +1,187 @@
-# Each offer that others work for is one of the program
-# =====================================================
+# lanes: the laws of the memory speak of states that there are
+# ============================================================
 #
-# A helper runs a call that the program may never come to. That this call is not wrong needs to know where the offer is from: its frame waits in a run of the
-# program, or in one of the call beside of another such offer. The text S says this of the entries of the program and of a task whose own offer is one of these.
-# So only the own offer of a task has to keep it, and it does so from the step that makes the task on.
+# The premises of lanes_pieces.bend (change), lanes_clean.bend (clean.fine, fresh.fine) hold together in the first state of a program with four lanes: the first lane has shown its cells and
+# made three pieces of 8 pages, and the lanes 1, 2 and 3 have not begun. The numbers are those of ../../tuning.bend and ../../Machine/group.bend.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Compiler/Native/calls.bend as Nc
-import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
-import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
-import ../../../../Compiler/Select/proofs/sim_path.bend as P
-import ../../../../Compiler/Select/proofs/lanes_path.bend as Lp
-import ./lanes_state.bend as T
-import ./lanes_tasks_above.bend as B
-import ./lanes_tasks_entries.bend as E
+import ../../tuning.bend as Tune
+import ./lanes_state.bend as S
+import ../../../../Book/impl.bend as Bk
+import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
+import ./lanes_holds.bend as H
+import ./lanes_apart.bend as Ap
+import ./lanes_show.bend as Sh
+import ./lanes_fresh.bend as Fr
+import ./lanes_clean.bend as Cl
+import ./lanes_pieces.bend as P
 
-# from the step t on, Flow comes to a point where the frame f waits on the frames gs, which are above the frames under
-def Waits(+bs: T.Blocks(), +t: Fl.Step, +under: T.Frames(), +f: Fl.Frame) -> Type:
-  Sigma<T.Point, p => Sigma<T.Frames(), gs => T.Comes(bs, t, T.Point.step(bs, p)) & T.On(T.Point.stay(p), Con{f, gs}) & T.On(gs, under)>>
+# in words: a page, and a piece
+def Page() -> Nat:
+  U32.to_nat(8192)
 
-# k: how many offers are between o and the program, which starts at s
-def Is.real(k: Nat, +bs: T.Blocks(), +s: Fl.Step, +o: T.Offer) -> Type:
-  match k:
-    case 0n:
-      T.Offer.fine(bs, o) & Waits(bs, s, Nil{}, T.Offer.frame(o))
-    case 1n+m:
-      T.Offer.fine(bs, o) & Sigma<T.Offer, u => Sigma<T.Frames(), fs => Is.real(m, bs, s, u) & Waits(bs, T.Beside.go(T.Offer.beside(u), fs), Nc.Beside.frames(T.Offer.beside(u), fs), T.Offer.frame(o))>>
+def Piece() -> Nat:
+  U32.to_nat(65536)
 
-def Real(+bs: T.Blocks(), +s: Fl.Step, +o: T.Offer) -> Type:
-  Sigma<Nat, k => Is.real(k, bs, s, o)>
+# the pieces start at the page 34, behind 1000 words that the first lane has shown
+def Pieces.at() -> Nat:
+  U32.to_nat(278528)
 
-def Own.real(+bs: T.Blocks(), +s: Fl.Step, own: Maybe<&2, T.Own>) -> Type:
-  match own:
-    case None{}:
-      Unit
-    case Some{T.Own{_, o, _}}:
-      Real(bs, s, o)
+def Slack() -> Nat:
+  U32.to_nat(65536)
 
-# the call beside of the offer has not started in this task
-def Phase.waits(q: T.Phase) -> Bool:
-  match q:
-    case T.Phase.open{}:
-      True{}
-    case T.Phase.given{}:
-      True{}
-    case T.Phase.self{_}:
-      False{}
+def Root() -> S.Space:
+  Sh.Space.empty(Slack(), U32.to_nat(1024), U32.to_nat(263104), U32.to_nat(1024), U32.to_nat(475136), U32.to_nat(786432), Nt.Wd.num{0n})
 
-# STATEMENT: an offer that waits among the entries of a fine task is one of the program, when the own offer of the task is one
-def Entry.real() -> Type:
-  @+bs: T.Blocks() -> @+s: Fl.Step -> @+own: Maybe<&2, T.Own> -> @+h: T.Hand -> @+p: T.Point -> @+es: List<&2, T.Entry> -> @+us: List<&2, T.Entry> -> @+id: Nat -> @+o: T.Offer -> @+q: T.Phase -> @+fs: T.Frames() ->
-    {Phase.waits(q) == True{} : Bool} -> T.Task.fine(bs, s, T.Task{own, h, p, List.append(&2, T.Entry, es, Con{T.Entry{id, o, q, fs}, us})}) -> Own.real(bs, s, own) -> Real(bs, s, o)
+def Shown() -> List<&2, Gc.Spot>:
+  [Gc.Spot{U32.to_nat(263168), U32.to_nat(1000)}]
 
-# STATEMENT: so the task that takes this offer has a real one too
-def New.real() -> Type:
-  @+bs: T.Blocks() -> @+s: Fl.Step -> @+own: Maybe<&2, T.Own> -> @+h: T.Hand -> @+p: T.Point -> @+es: List<&2, T.Entry> -> @+us: List<&2, T.Entry> -> @+id: Nat -> @+o: T.Offer -> @+q: T.Phase -> @+fs: T.Frames() ->
-    {Phase.waits(q) == True{} : Bool} -> T.Task.fine(bs, s, T.Task{own, h, p, List.append(&2, T.Entry, es, Con{T.Entry{id, o, q, fs}, us})}) -> Own.real(bs, s, own) -> Own.real(bs, s, Some{T.Own{id, o, fs}})
+def Start() -> S.Cells:
+  S.Cells{Nil{}, Shown(), Fr.Pieces(3n, Pieces.at(), Piece()), [S.Lane{0n, Root()}]}
 
-# Frames
-# ------
+def start.fine() -> S.Cells.fine(Tune.layout(), Start()):
+  ((({==}, Inl{({==}, ({==}, ({==}, (({==}, ({==}, ({==}, {==}))), {==}))))}), Unit{}), (({==}, (({==}, Unit{}), (({==}, ({==}, ({==}, Unit{}))), Unit{}))), {==}))
 
-# xs and the frame f on gs are both among some frames, and xs is no longer than gs
-def tail.if(ks: P.Fs(), js: P.Fs(), +xs: P.Fs(), +f: Fl.Frame, +gs: P.Fs(), +q: {P.On(ks, Con{f, gs}) == P.On(js, xs) : P.Fs()}, +h: Gc.Le(E.Len(xs), E.Len(gs))) -> P.Over(gs, xs):
-  match ks js:
-    case Nil{} +js0:
-      E.over.drop(f, gs, xs, (js0, q), h)
-    case Con{+k, +rest} Nil{}:
-      E.no.longer(P.Over(gs, xs), E.Len(gs), K.le.trans(1n+E.Len(gs), E.Len(P.On(Con{k, rest}, Con{f, gs})), E.Len(gs), E.over.len(P.On(Con{k, rest}, Con{f, gs}), Con{f, gs}, (Con{k, rest}, {==})),
-        (%Equal.sym(P.Fs(), P.On(Con{k, rest}, Con{f, gs}), xs, q) : Gc.Le(E.Len(_), E.Len(gs)); h)))
-    case Con{+k, +rest} Con{+j, +more}:
-      tail.if(rest, more, xs, f, gs, Equal.cong(P.Fs(), P.Fs(), z => Lp.rest(z), P.On(Con{k, rest}, Con{f, gs}), P.On(Con{j, more}, xs), q), h)
+# Fresh, by each lane
+# -------------------
 
-def tail(+all: P.Fs(), +xs: P.Fs(), +f: Fl.Frame, +gs: P.Fs(), a: P.Over(all, Con{f, gs}), b: P.Over(all, xs), +h: Gc.Le(E.Len(xs), E.Len(gs))) -> P.Over(gs, xs):
-  (+ks, p) = a
-  (+js, q) = b
-  tail.if(ks, js, xs, f, gs, Equal.trans(P.Fs(), P.On(ks, Con{f, gs}), all, P.On(js, xs), Equal.sym(P.Fs(), all, P.On(ks, Con{f, gs}), p), q), h)
+def Words() -> Nat:
+  U32.to_nat(32768)
 
-# The entry
-# ---------
+def At(+l: Nat) -> Nat:
+  Nat.add(Nat.mul(l, Piece()), Pieces.at())
 
-def pick.up(+n: Nat, +bs: T.Blocks(), +s: Fl.Step, +p: T.Point, +e: T.Entry, +m: Nat, a: Gc.Le(n, m), h: Gc.Le(m, E.Len(T.Entry.under(e))) & T.Entry.fine(bs, s, p, e)) -> Gc.Le(n, E.Len(T.Entry.under(e))) & T.Entry.fine(bs, s, p, e):
-  (b, c) = h
-  (K.le.trans(n, m, E.Len(T.Entry.under(e)), a, b), c)
+def Mem(+l: Nat) -> S.Space:
+  Cl.Piece.space(Tune.layout(), Slack(), Words(), At(l), Piece(), Nt.Wd.num{0n})
 
-def pick(es: List<&2, T.Entry>, +n: Nat, +bs: T.Blocks(), +s: Fl.Step, +p: T.Point, +e: T.Entry, +us: List<&2, T.Entry>, h: T.Entries.fine(List.append(&2, T.Entry, es, Con{e, us}), bs, s, p, n)) -> Gc.Le(n, E.Len(T.Entry.under(e))) & T.Entry.fine(bs, s, p, e):
-  match es:
-    case Nil{}:
-      (a, (b, _)) = h
-      (a, b)
-    case Con{+x, +rest}:
-      (+a, (_, c)) = h
-      pick.up(n, bs, s, p, e, T.Entry.depth(x), K.le.trans(n, E.Len(T.Entry.under(x)), T.Entry.depth(x), a, K.le.trans(E.Len(T.Entry.under(x)), 1n+E.Len(T.Entry.under(x)), T.Entry.depth(x), K.le.right(1n, E.Len(T.Entry.under(x))), E.under.depth(x))), pick(rest, T.Entry.depth(x), bs, s, p, e, us, c))
+def One() -> List<&2, S.Lane>:
+  P.Lanes.put([S.Lane{0n, Root()}], 1n, Mem(0n))
 
-def entry.parts(q: T.Phase, +bs: T.Blocks(), +s: Fl.Step, +p: T.Point, +id: Nat, +o: T.Offer, +fs: T.Frames(), w: {Phase.waits(q) == True{} : Bool}, h: T.Entry.fine(bs, s, p, T.Entry{id, o, q, fs})) -> T.Offer.fine(bs, o) & T.On(T.Point.stay(p), Con{T.Offer.frame(o), fs}):
-  match q:
-    case T.Phase.open{}:
-      h
-    case T.Phase.given{}:
-      h
-    case T.Phase.self{+r}:
-      K.ff(T.Offer.fine(bs, o) & T.On(T.Point.stay(p), Con{T.Offer.frame(o), fs}), w)
+def Two() -> List<&2, S.Lane>:
+  P.Lanes.put(One(), 2n, Mem(1n))
 
-def on.nil(+fs: T.Frames()) -> T.On(fs, Nil{}):
-  (fs, Equal.sym(T.Frames(), List.append(&2, Fl.Frame, fs, Nil{}), fs, K.app.nil(Fl.Frame, fs)))
+def Three() -> List<&2, S.Lane>:
+  P.Lanes.put(Two(), 3n, Mem(2n))
 
-def enter.stay(u: T.Offer, +gs: T.Frames()) -> {T.Point.stay(T.Point.call{T.Offer.enter(u, gs)}) == Con{T.Offer.frame(u), gs} : T.Frames()}:
-  match u:
-    case T.Offer{Fl.Frame{_, _}, _}:
-      {==}
+def one.fine() -> S.Cells.fine(Tune.layout(), S.Cells{Nil{}, Shown(), Fr.Pieces(2n, At(1n), Piece()), One()}):
+  Cl.fresh.fine(Tune.layout(), Slack(), Nil{}, Shown(), Nil{}, Fr.Pieces(2n, At(1n), Piece()), [S.Lane{0n, Root()}], 1n, Words(), At(0n), Piece(), Nt.Wd.num{0n}, start.fine(), {==}, {==}, {==},
+    ({==}, (({==}, Unit{}), (({==}, ({==}, Unit{})), ({==}, ({==}, ({==}, Unit{})))))))
 
-def own.which(+bs: T.Blocks(), +s: Fl.Step, +u: T.Offer, +gs: T.Frames(), +p: T.Point, +o: T.Offer, +fs: T.Frames(), +k: Nat, r: Is.real(k, bs, s, u), f: T.Offer.fine(bs, o), +l: P.Over(T.Point.stay(p), Con{T.Offer.frame(o), fs}), +n: Gc.Le(E.Len(Nc.Beside.frames(T.Offer.beside(u), gs)), E.Len(fs)),
-  h: Either<{p == T.Point.call{T.Offer.enter(u, gs)} : T.Point}, T.Comes.above(bs, T.Beside.go(T.Offer.beside(u), gs), T.Point.step(bs, p), Nc.Beside.frames(T.Offer.beside(u), gs)) & T.On(T.Point.stay(p), Nc.Beside.frames(T.Offer.beside(u), gs))>) -> Real(bs, s, o):
-  match h:
-    case Inl{q}:
-      E.no.longer(Real(bs, s, o), E.Len(gs), K.le.trans(1n+E.Len(gs), E.Len(Nc.Beside.frames(T.Offer.beside(u), gs)), E.Len(gs), E.beside.len(T.Offer.beside(u), gs), K.le.trans(E.Len(Nc.Beside.frames(T.Offer.beside(u), gs)), E.Len(fs), E.Len(gs), n,
-        E.over.len(Con{T.Offer.frame(u), gs}, Con{T.Offer.frame(o), fs}, (%enter.stay(u, gs) : P.Over(_, Con{T.Offer.frame(o), fs}); %q : P.Over(T.Point.stay(_), Con{T.Offer.frame(o), fs}); l)))))
-    case Inr{w}:
-      (c, z) = w
-      (1n+k, (f, (u, (gs, (r, (p, (fs, (B.above.comes(bs, T.Beside.go(T.Offer.beside(u), gs), T.Point.step(bs, p), Nc.Beside.frames(T.Offer.beside(u), gs), c), (B.over.on(T.Point.stay(p), Con{T.Offer.frame(o), fs}, l),
-        B.over.on(fs, Nc.Beside.frames(T.Offer.beside(u), gs), tail(T.Point.stay(p), Nc.Beside.frames(T.Offer.beside(u), gs), T.Offer.frame(o), fs, l, B.on.over(T.Point.stay(p), Nc.Beside.frames(T.Offer.beside(u), gs), z), n)))))))))))
+def two.fine() -> S.Cells.fine(Tune.layout(), S.Cells{Nil{}, Shown(), Fr.Pieces(1n, At(2n), Piece()), Two()}):
+  Cl.fresh.fine(Tune.layout(), Slack(), Nil{}, Shown(), Nil{}, Fr.Pieces(1n, At(2n), Piece()), One(), 2n, Words(), At(1n), Piece(), Nt.Wd.num{0n}, one.fine(), {==}, {==}, {==},
+    ({==}, (({==}, Unit{}), (({==}, Unit{}), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))
 
-def task.real(own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +p: T.Point, +o: T.Offer, +fs: T.Frames(), c: T.Task.comes(bs, s, own, p), n: Gc.Le(T.Own.depth(own), E.Len(fs)), h: T.Offer.fine(bs, o) & T.On(T.Point.stay(p), Con{T.Offer.frame(o), fs}), r: Own.real(bs, s, own)) -> Real(bs, s, o):
-  match own:
-    case None{}:
-      (f, l) = h
-      (0n, (f, (p, (fs, (c, (l, on.nil(fs)))))))
-    case Some{T.Own{+j, +u, +gs}}:
-      (_, w) = c
-      (f, l) = h
-      (+k, z) = r
-      own.which(bs, s, u, gs, p, o, fs, k, z, f, B.on.over(T.Point.stay(p), Con{T.Offer.frame(o), fs}, l), n, w)
+# four lanes at work
+def three.fine() -> S.Cells.fine(Tune.layout(), S.Cells{Nil{}, Shown(), Nil{}, Three()}):
+  Cl.fresh.fine(Tune.layout(), Slack(), Nil{}, Shown(), Nil{}, Nil{}, Two(), 3n, Words(), At(2n), Piece(), Nt.Wd.num{0n}, two.fine(), {==}, {==}, {==}, ({==}, (({==}, Unit{}), (Unit{}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))
 
-def parts(+own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +p: T.Point, +id: Nat, +o: T.Offer, +q: T.Phase, +fs: T.Frames(), w: {Phase.waits(q) == True{} : Bool}, c: T.Task.comes(bs, s, own, p), h: Gc.Le(T.Own.depth(own), E.Len(fs)) & T.Entry.fine(bs, T.Task.start(bs, s, own), p, T.Entry{id, o, q, fs}), r: Own.real(bs, s, own)) -> Real(bs, s, o):
-  (n, e) = h
-  task.real(own, bs, s, p, o, fs, c, n, entry.parts(q, bs, T.Task.start(bs, s, own), p, id, o, fs, w, e), r)
+# The lane 1 at work
+# ------------------
+#
+# It has two cells of 5 words in its nursery and one of 4 in its old space. It shows them with a record of 6 words, takes another nursery, and is cancelled then.
 
-def whole(+bs: T.Blocks(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +h: T.Hand, +p: T.Point, +es: List<&2, T.Entry>, +us: List<&2, T.Entry>, +id: Nat, +o: T.Offer, +q: T.Phase, +fs: T.Frames(), w: {Phase.waits(q) == True{} : Bool},
-  k: T.Task.fine(bs, s, T.Task{own, h, p, List.append(&2, T.Entry, es, Con{T.Entry{id, o, q, fs}, us})}), r: Own.real(bs, s, own)) -> Real(bs, s, o):
-  (c, (_, e)) = k
-  parts(own, bs, s, p, id, o, q, fs, w, c, pick(es, T.Own.depth(own), bs, T.Task.start(bs, s, own), p, T.Entry{id, o, q, fs}, us, e), r)
+def Lane.start() -> Nat:
+  Nat.add(U32.to_nat(1024), At(0n))
 
-def entry() -> Entry.real():
-  +bs => +s => +own => +h => +p => +es => +us => +id => +o => +q => +fs => w => k => r => whole(bs, s, own, h, p, es, us, id, o, q, fs, w, k, r)
+def Lane.old() -> Nat:
+  Nat.add(Words(), Lane.start())
 
-def new() -> New.real():
-  +bs => +s => +own => +h => +p => +es => +us => +id => +o => +q => +fs => w => k => r => whole(bs, s, own, h, p, es, us, id, o, q, fs, w, k, r)
+def Lane.lim() -> Nat:
+  Nat.sub(Lane.old(), 64n)
+
+def Lane.end() -> Nat:
+  Nat.add(Piece(), At(0n))
+
+def Busy() -> S.Space:
+  S.Space{Lane.start(), Lane.lim(), Lane.start(), Lane.old(), Gc.Regs{Nat.add(10n, Lane.start()), Lane.lim(), Nt.Wd.adr{Lane.old()}, Nt.Wd.adr{Lane.end()}, Nat.add(4n, Lane.old()), Lane.end(), Lane.end(), Nt.Wd.num{0n}},
+    S.Lay{[Gc.Spot{Nat.add(5n, Lane.start()), 5n}, Gc.Spot{Lane.start(), 5n}], [Gc.Spot{Lane.old(), 4n}]}}
+
+def Works() -> List<&2, S.Lane>:
+  [S.Lane{0n, Root()}, S.Lane{1n, Busy()}, S.Lane{2n, Mem(1n)}, S.Lane{3n, Mem(2n)}]
+
+def works.fine() -> S.Cells.fine(Tune.layout(), S.Cells{Nil{}, Shown(), Nil{}, Works()}):
+  ((({==}, Inl{({==}, ({==}, ({==}, (({==}, ({==}, ({==}, {==}))), {==}))))}),
+    (({==}, Inl{({==}, (({==}, ({==}, ({==}, ({==}, {==})))), ({==}, (({==}, ({==}, ({==}, ({==}, {==})))), {==}))))}),
+    (({==}, Inl{({==}, ({==}, ({==}, (({==}, ({==}, ({==}, {==}))), {==}))))}), (({==}, Inl{({==}, ({==}, ({==}, (({==}, ({==}, ({==}, {==}))), {==}))))}), Unit{})))), (({==}, (({==}, Unit{}), (Unit{}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))), {==}))
+
+def Rec() -> List<&2, Gc.Spot>:
+  [Gc.Spot{Nat.add(10n, Lane.start()), 6n}]
+
+def Hp() -> Nat:
+  Nat.add(16n, Lane.start())
+
+def Done() -> List<&2, S.Lane>:
+  P.Lanes.put(Works(), 1n, Sh.Space.empty(Slack(), Hp(), Lane.lim(), Lane.start(), Nat.add(4n, Lane.old()), Lane.end(), Nt.Wd.num{0n}))
+
+def Shown.more() -> List<&2, Gc.Spot>:
+  H.Show.of(S.Lay{[Gc.Spot{Nat.add(5n, Lane.start()), 5n}, Gc.Spot{Lane.start(), 5n}], [Gc.Spot{Lane.old(), 4n}]}, Shown())
+
+def shows.fine() -> S.Cells.fine(Tune.layout(), S.Cells{Nil{}, Shown.more(), Rec(), Done()}):
+  Sh.show.small(Tune.layout(), Slack(), Nil{}, Shown(), Nil{}, Works(), 1n, Lane.start(), Lane.lim(), Lane.start(), Lane.old(), Nat.add(10n, Lane.start()), Nt.Wd.adr{Lane.old()}, Nt.Wd.adr{Lane.end()}, Nat.add(4n, Lane.old()), Lane.end(), Lane.end(), Nt.Wd.num{0n},
+    [Gc.Spot{Nat.add(5n, Lane.start()), 5n}, Gc.Spot{Lane.start(), 5n}], [Gc.Spot{Lane.old(), 4n}], Hp(), Rec(), {==}, works.fine(), {==}, ({==}, ({==}, ({==}, ({==}, {==})))), ({==}, ({==}, {==})), {==}, ({==}, ({==}, {==})), {==}, ({==}, (({==}, ({==}, ({==}, ({==}, Unit{})))), (({==}, Unit{}), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))), ((Inl{{==}}, (Inl{{==}}, Unit{})), ((Inl{{==}}, Unit{}), (Unit{}, Unit{}))))
+
+# another nursery, of 8192 words
+def Again() -> S.Space:
+  Sh.Space.empty(Slack(), Nat.add(4n, Lane.old()), Nat.sub(Nat.add(Page(), Nat.add(4n, Lane.old())), Rt.Layout.spare(Tune.layout())), Lane.start(), Nat.add(Page(), Nat.add(4n, Lane.old())), Lane.end(), Nt.Wd.num{0n})
+
+def again.fine() -> S.Cells.fine(Tune.layout(), S.Cells{Nil{}, Shown.more(), Rec(), P.Lanes.put(Done(), 1n, Again())}):
+  Fr.next.fine(Tune.layout(), Slack(), Nil{}, Shown.more(), Rec(), Done(), 1n, Hp(), Lane.lim(), Lane.start(), Nat.add(4n, Lane.old()), Lane.end(), Nt.Wd.num{0n}, Page(), {==}, shows.fine(), {==}, {==}, ({==}, (({==}, ({==}, ({==}, ({==}, Unit{})))), (({==}, Unit{}), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))
+
+# Clean, from any hp, from, to and top: here those of the state before
+def clean.fine() -> S.Cells.fine(Tune.layout(), S.Cells{Nil{}, Shown(), Nil{}, P.Lanes.put(Works(), 1n, Sh.Space.empty(Slack(), Lane.start(), Lane.lim(), Lane.start(), Lane.old(), Lane.end(), Nt.Wd.num{0n}))}):
+  Cl.clean.fine(Tune.layout(), Slack(), Nil{}, Shown(), Nil{}, Works(), 1n, Lane.start(), Lane.lim(), Lane.start(), Lane.old(), Nat.add(10n, Lane.start()), Lane.lim(), Nt.Wd.adr{Lane.old()}, Nt.Wd.adr{Lane.end()}, Nat.add(4n, Lane.old()), Lane.end(), Lane.end(), Nt.Wd.num{0n}, Nt.Wd.num{0n},
+    S.Lay{[Gc.Spot{Nat.add(5n, Lane.start()), 5n}, Gc.Spot{Lane.start(), 5n}], [Gc.Spot{Lane.old(), 4n}]}, {==}, works.fine(), {==}, {==}, {==}, ({==}, (({==}, Unit{}), (Unit{}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))
+
+# Pieces.start: one lane, whose old space goes on at the word 264168 behind the 1000 words that it has shown
+# ----------------------------------------------------------------------------------------------------------
+
+def Alone() -> S.Space:
+  Sh.Space.empty(Slack(), U32.to_nat(1024), U32.to_nat(263104), U32.to_nat(1024), U32.to_nat(264168), U32.to_nat(270336), Nt.Wd.num{0n})
+
+def alone.fine() -> S.Cells.fine(Tune.layout(), S.Cells{Nil{}, Shown(), Nil{}, [S.Lane{0n, Alone()}]}):
+  ((({==}, Inl{({==}, ({==}, ({==}, (({==}, ({==}, ({==}, {==}))), {==}))))}), Unit{}), (({==}, (({==}, Unit{}), (Unit{}, Unit{}))), {==}))
+
+# it comes to the state that this file starts with
+def pieces.fine() -> S.Cells.fine(Tune.layout(), Start()):
+  Fr.pieces.fine(Tune.layout(), Slack(), Nil{}, Shown(), Nil{}, [S.Lane{0n, Alone()}], 0n, U32.to_nat(1024), U32.to_nat(263104), U32.to_nat(1024), U32.to_nat(264168), U32.to_nat(270336), Nt.Wd.num{0n}, 3n, Pieces.at(), Piece(), U32.to_nat(786432),
+    {==}, alone.fine(), (({==}, Unit{}), (Unit{}, Unit{})), ({==}, Unit{}), ({==}, Unit{}), {==}, {==}, {==}, ({==}, (({==}, Unit{}), (({==}, ({==}, ({==}, Unit{}))), Unit{}))))
+
+# What a word holds
+# -----------------
+#
+# A small memory: a pair of two numbers at the word 7, in a nursery, and one at the word 5 that is shown, which the first one points to.
+
+def Small.ptr(+a: Nat) -> Nt.Wd:
+  Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, True{}, a, False{}}
+
+def Small() -> H.Mem():
+  [Nt.Wd.num{0n}, Nt.Wd.raw{Nil{}}, Nt.Wd.num{0n}, Nt.Wd.num{0n}, Nt.Wd.num{0n}, Nt.Wd.nat{1n}, Nt.Wd.nat{2n}, Nt.Wd.nat{3n}, Small.ptr(5n)]
+
+def Small.pair(x: Gc.Tree, y: Gc.Tree) -> Gc.Tree:
+  Gc.Tree.cell{Nt.Cell.pair{Bk.Quan.Q1{}}, True{}, Gc.Tree.con{x, Gc.Tree.con{y, Gc.Tree.nil{}}}}
+
+def Small.tree() -> Gc.Tree:
+  Small.pair(Gc.Tree.leaf{Nt.Wd.nat{3n}}, Small.pair(Gc.Tree.leaf{Nt.Wd.nat{1n}}, Gc.Tree.leaf{Nt.Wd.nat{2n}}))
+
+def Small.lay() -> S.Lay:
+  S.Lay{[Gc.Spot{7n, 2n}], Nil{}}
+
+def small.holds() -> S.Holds(Small(), Small.lay(), [Gc.Spot{5n, 2n}], Small.tree(), Small.ptr(7n)):
+  Inl{({==}, ({==}, ({==}, ({==}, Inl{(Inl{({==}, {==})}, (({==}, {==}), (({==}, ({==}, ({==}, ({==}, Inr{Inr{Inl{(Inl{({==}, {==})}, ({==}, (({==}, {==}), (({==}, {==}), Unit{}))))}}})))), Unit{})))}))))}
+
+# the word 4 is in no cell: another one there changes nothing
+def small.keep() -> S.Holds(Nt.Wds.set(Small(), 4n, Nt.Wd.nat{9n}), Small.lay(), [Gc.Spot{5n, 2n}], Small.tree(), Small.ptr(7n)):
+  H.keep(Small(), Small.lay(), [Gc.Spot{5n, 2n}], Nt.Wds.set(Small(), 4n, Nt.Wd.nat{9n}), Small.lay(), [Gc.Spot{5n, 2n}], Small.tree(), Small.ptr(7n), ((({==}, Unit{}), (Unit{}, ((Nil{}, {==}), ((Nil{}, {==}), {==})))), (({==}, Unit{}), (Nil{}, {==}))), Inl{{==}}, small.holds())
+
+# both cells are shown
+def small.show() -> S.Holds(Small(), S.Lay{Nil{}, Nil{}}, [Gc.Spot{7n, 2n}, Gc.Spot{5n, 2n}], Small.tree(), Small.ptr(7n)):
+  H.show(Small(), Small.lay(), [Gc.Spot{5n, 2n}], Small.tree(), Small.ptr(7n), {==}, ({==}, (({==}, ({==}, Unit{})), Unit{})), small.holds())
+
+# the lane 2 of the four writes the first word of its nursery: the lane 1 holds what it held, in any memory
+def writes.keep(+m: H.Mem(), +w: Nt.Wd) -> H.Keeps(m, S.Space.lay(Busy()), Shown(), Nt.Wds.set(m, Nat.add(U32.to_nat(1024), At(1n)), w), S.Space.lay(Busy()), Shown()):
+  Ap.others(Tune.layout(), Busy(), m, Nt.Wds.set(m, Nat.add(U32.to_nat(1024), At(1n)), w), Shown(), Shown(), S.Space.spans(Tune.layout(), Mem(1n)), ({==}, Inl{({==}, (({==}, ({==}, ({==}, ({==}, {==})))), ({==}, (({==}, ({==}, ({==}, ({==}, {==})))), {==}))))}), ((Inl{{==}}, (Inl{{==}}, (Inl{{==}}, Unit{}))), ((Inl{{==}}, (Inl{{==}}, (Inl{{==}}, Unit{}))), ((Inl{{==}}, (Inl{{==}}, (Inl{{==}}, Unit{}))), Unit{}))),
+    ((Inl{{==}}, (Inl{{==}}, (Inl{{==}}, Unit{}))), Unit{}), (Inl{{==}}, (Inl{{==}}, (Inl{{==}}, Unit{}))), (Nil{}, {==}), Ap.wrote.one(m, Nat.add(U32.to_nat(1024), At(1n)), w, S.Space.spans(Tune.layout(), Mem(1n)), Inr{Inl{({==}, {==})}}))

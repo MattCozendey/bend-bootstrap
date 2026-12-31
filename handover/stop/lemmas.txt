@@ -63,7 +63,3 @@ MAIN LINE
 BEGIN WITH: C2 (largest and alone), M1, W3, F2, W2, C1, M2. Each works from T or S alone. When a definition of S is false or not what a proof can give, tell stop: the text changes, not the truth.
 WHAT IS NOT IN THE TEXT YET, and is easy to miss: modes and requests of the first lane (W6 will add them), the counts that the host reads, the state in the middle of a stop.
 FOUND WHILE WRITING IT: a lane whose work was cancelled in the middle of a collection kept the rest of a half copied cell and, for the first lane, half set registers. Fixed (Clean).
-
-WHO (each has a branch wip/NAME; the session ids are in the message that each of you gets)
- lanesproof F1 C4 | lanesflow F2 F3 F4 | lanesheap C2 a b c g | lanesmajor C2 d e f, C3 | lanesorder M1 (then W7) | lanesslice M2 W1 B1 | lanesboard W3 W2 | lanescells C1 C6 C7 C5
- not given out yet: M3 M4 W4 W5 W6 W8 B2 B3 X1 X2
