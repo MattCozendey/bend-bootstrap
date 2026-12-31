@@ -112,11 +112,11 @@ def Tell.is_small(w: Ro.Tell) -> Data:
 def Says(+w: Ro.Tell, +z: Nt.State, +e: Nt.Res) -> Data:
   Gc.And({e == Nt.Res.ret{Nt.Status.more(), z} : Nt.Res}, Gc.And({Nt.State.read(z) == Some{Ro.Tell.bytes(w)} : Maybe<&2, T.Bytes()>}, Tell.is_small(w)))
 
-# the program of the run is the one of the book of its bytes, and no home of it has the name of a cut or of the hook
+# the program of the run is the one of the book of its bytes, it is well formed, and no home of it has the name of a cut or of the hook
 def Run.good(~limits: Cfg.Limits, r: Ro.Run) -> Data:
   match r:
     case Ro.Run{+q, +p, _, _}:
-      Hp.Ex(Nat, n => Hp.Ex(List<&2, Bk.Def>, ds => Hp.Ex(List<&2, Nt.Home>, hs => Gc.And({Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, Gc.And(Pr.Homes.are_ok(~limits, n, ds, hs), Gc.And({q == Pr.Book.prog(~limits, n, ds, hs) : Fs.Prog}, Ss.T(Ok.Apart(q))))))))
+      Hp.Ex(Nat, n => Hp.Ex(List<&2, Bk.Def>, ds => Hp.Ex(List<&2, Nt.Home>, hs => Gc.And({Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, Gc.And(Pr.Homes.are_ok(~limits, n, ds, hs), Gc.And({q == Pr.Book.prog(~limits, n, ds, hs) : Fs.Prog}, Gc.And({Fs.Prog.is_ok(q) == True{} : Bool}, Ss.T(Ok.Apart(q)))))))))
 
 # the run of the source program is wrong. Safe.law says that it never is
 def Run.wrong(r: Ro.Run) -> Data:
@@ -239,7 +239,7 @@ def pays.fine() -> Oo.Fine(Tu.pays()):
 
 # st is the state of a main before a step
 def Main.before(~memory: Rt.Layout, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +st: Nt.State) -> Data:
-  Gc.Alt(Gc.And(Sa.Role.starts(memory, True{}, run, t, st), Gc.And({s == Sa.Rest.new{} : Sa.Rest}, Sa.Rest.is_at(Sa.Rest.new{}, run, p, rs))),
+  Gc.Alt(Gc.And(Sa.Role.starts(memory, Ss.Fix.max(Sa.Role.fix(r)), True{}, run, t, st), Gc.And({s == Sa.Rest.new{} : Sa.Rest}, Sa.Rest.is_at(Sa.Rest.new{}, run, p, rs))),
     Hp.Ex(Ss.Here, h => Gc.And({st == Ss.Here.state(h) : Nt.State}, Sa.Main.rests(r, run, t, p, s, rs, h))))
 
 # steps: also for the bytes of the row
@@ -450,7 +450,7 @@ def Work.is_of(~memory: Rt.Layout, ~limits: Cfg.Limits, +src: Rup.Source, +max: 
 
 # st is the state of a helper before a step, for the calls us
 def Work.before(~memory: Rt.Layout, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +st: Nt.State) -> Data:
-  Gc.Alt(Gc.And(Sa.Role.starts(memory, False{}, run, t, st), {us == Nil{} : Ro.Table(Pa.Offer)}), Gc.And(Sa.Work.talk(t), Sa.Work.is_at(r, t, st, us)))
+  Gc.Alt(Gc.And(Sa.Role.starts(memory, Ss.Fix.max(Sa.Role.fix(r)), False{}, run, t, st), {us == Nil{} : Ro.Table(Pa.Offer)}), Gc.And(Sa.Work.talk(t), Sa.Work.is_at(r, t, st, us)))
 
 def Work.enter.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat -> Nat) -> Type:
   @+src: Rup.Source -> @+max: Nat -> @+names: B.Names -> @+r: Sa.Role -> @+run: Ro.Run -> Work.is_of(~memory, ~limits, src, max, names, r, run) ->
