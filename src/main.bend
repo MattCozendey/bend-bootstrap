@@ -203,9 +203,16 @@ import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
 import ./Targets/Spirv/Build/proofs/lanes_outside.bend as LanesOutside
 import ./Targets/Spirv/Build/proofs/lanes_parked.bend as LanesParked
 import ./Targets/Spirv/Build/proofs/lanes_real_code.bend as LanesRealCode
-import ./Targets/Spirv/Build/proofs/lanes_last.bend as LanesLast
+import ./Targets/Spirv/Build/proofs/lanes_kept_last.bend as LanesKeptLast
 import ./Targets/Spirv/Build/proofs/lanes_main_proof.bend as LanesMain
 import ./Targets/Spirv/Build/proofs/lanes_lane_proof.bend as LanesLane
+import ./Targets/Spirv/Build/proofs/lanes_went_ends.bend as LanesWentEnds
+import ./Targets/Spirv/Build/proofs/lanes_most_turns.bend as LanesMostTurns
+import ./Targets/Spirv/Build/proofs/lanes_next_call.bend as LanesNextCall
+import ./Targets/Spirv/Build/proofs/lanes_lane_quiet.bend as LanesLaneQuiet
+import ./Targets/Spirv/Build/proofs/lanes_went_still.bend as LanesWentStill
+import ./Targets/Spirv/Build/proofs/lanes_turn_steps.bend as LanesTurnSteps
+import ./Targets/Spirv/Build/proofs/lanes_sure_real.bend as LanesSureReal
 import ./Targets/Spirv/Build/proofs/lanes_close.bend as LanesClose
 import ./Targets/Spirv/Build/proofs/lanes_first.bend as LanesFirst
 import ./Targets/Spirv/Build/proofs/lanes_linked.bend as LanesLinked
