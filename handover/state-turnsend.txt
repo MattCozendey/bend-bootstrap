@@ -82,11 +82,11 @@ STATE
            4. The control of v is one slice. Fr.Room and Lo.Big ask for whole pages: workroom has this and the caller below a lane (Floor).
    WAY     Link/proofs has the run of one lane as steps of the host (Md.Steps), with ExecOut in ins.bend. Between the two:
            a) is host/walk.bend. b) is Floor of frames.bend and lane_floor.bend (workroom). c) and d) are done:
-   PROVEN  src/Targets/Spirv/Link/proofs/ins_hop.bend (7001 of 7001): from the first instruction of a function to the first one of the next function (Comes), or before the return (Before). Made from the text of ins.bend by
+   PROVEN  src/Targets/Spirv/Link/proofs/ins_hop.bend (7042 of 7042): from the first instruction of a function to the first one of the next function (Comes), or before the return (Before). Made from the text of ins.bend by
            handover/tools/ins_hop/gen.py: run it again when ins.bend changes (simspirv 60d57925 has marks on jumps; it clashes with lanesbase in ins_step.bend and Build/group.bend, so it is not merged here).
-   PROVEN  src/Targets/Spirv/Link/proofs/ins_walk.bend (7127 of 7127), walk: for the answers of the host there are oks, the same for all ends, so that where Native with oks passes a function with its words and memory, there is the
+   PROVEN  src/Targets/Spirv/Link/proofs/ins_walk.bend (7168 of 7168), walk: for the answers of the host there are oks, the same for all ends, so that where Native with oks passes a function with its words and memory, there is the
            machine, in one step or more (Reached); at its last word the machine is before the return (Finished); at a trap it says 6 (Failed).
-   PROVEN  src/Targets/Spirv/Link/proofs/ins_turns.bend (7249 of 7249), follows: the same as steps of host/walk.bend, from anywhere between two turns. lane_start.bend (900 of 900): what the slice of a lane must have (Stands), and that
+   PROVEN  src/Targets/Spirv/Link/proofs/ins_turns.bend (7253 of 7253), follows: the same as steps of host/walk.bend, from anywhere between two turns. lane_start.bend (903 of 903): what the slice of a lane must have (Stands), and that
            the walk starts from it and ends in it.
    HOLES   Both are of the link, not of the shader; until they are closed the walk holds for the program with ONE lane only.
            1. Registers: Compiler/Runtime/lanes.bend reads the registers 12 to 20; Native's is_valid allows those below 8, so Ic.ProgEnv is false for a program with lanes (computed: 52 functions of the runtime of a lane are not valid, 1
@@ -94,6 +94,11 @@ STATE
            2. A helper: its page words (32, 34) are 0 and a question for pages is answered with 0 (Asked of Machine/group.bend). St.Counts and Pages of host/model.bend say something else. Proposed to the supervisor: `most` from 65536 on
               is the host of a helper.
    WHO     Block.law lanesflow; follow (the steps of a lane are steps of the model) linkgo; the clauses that are missing in the state: sent to lanescells. MINE: the texts and proofs of Turns.law and Quits.law.
+   WAITING Turns.law and Quits.law stand on follows. Between them: (a) workroom closes the two holes, then run handover/tools/ins_hop/gen.py and judge ins_turns.bend again; (b) lanescells takes the missing clauses into N.Prog.calls (acc, the
+           words 0, 1, 5, the slice, FlatZero, SizeBound, one field for the marks), and Module of B/lanes_module.bend (simspirv, wip/simspirv) as the clause for buffer 3: its env is the Env of the walk; (c) linkgo: follow.
+           NOBODY HAS: Forks.at in Turns.law, that the frames of forks that the lane pushed on its way are frames of the next call. The walk does not say which turns push such a frame. Way: a test beside Turn.may of host/sure.bend (Turn.forks of
+           lanes_now.bend is 0) in each step of ins_step.bend but that of a cell, and there the pointer. That is about the work of the change from Md.Steps to Sure.Steps.
+           Each step says with Steps.may which words of control it may touch (Touch.may of Machine/proofs/may.bend): simwasm uses this for Touch.law.
    HOW     .cache is not here: a small book is made with tools/bend-synth/preflight.ts, handover/tools/shake.ts, tools/compile.ts and src/Solver/scripts/host.ts, as below.
    FAULT  Ma.Stop(6) of Op.goto sets no Fail: a helper goes on behind the goto in the next dispatch. Seen in a real run on 7a889e795: a copy of tests/progs/work.bend whose last leaf calls a live function with a dead
           argument (one flag of the App changed in the bytes of the book), 500:8, dispatches 28 and 29, lane 3. The next instruction was `return none` there (Select/impl.bend:283), so the output was right.
