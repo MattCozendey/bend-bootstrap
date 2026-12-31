@@ -126,3 +126,9 @@ Gr9 ./grows.bend
 No9 ./told_notes.bend
 Be9 ./below.bend
 Br9 ./below_row.bend
+Fg9 ./flags.bend
+Gm9 ./grows_more.bend
+Pp9 ./pair_parts.bend
+Ck9 ./pair_calm.bend
+Rk9 ./roles.bend
+Fm9 ./flags_more.bend

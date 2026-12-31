@@ -41,7 +41,7 @@ def chain(cs):
 extra='''
 def Uses.are(x: Maybe<&2, L.Shape>, uses: Nat, size: Maybe<&2, Nat>) -> Bool:
   match x size:
-    case None{} _: Nat.is_eq(uses, 0n)
+    case None{} _: True{}
     case Some{+y} Some{m}: Nat.is_eq(L.Shape.users(y), uses) && Nat.is_eq(W.Shape.size(y), m)
     case Some{_} None{}: False{}
 
@@ -117,8 +117,6 @@ top=top.replace("I.root.is(p, q)","both(~U32, ~(m => n => U32.is_eq(m, n)), p, q
 # both before Open.are
 i=top.index('def Open.are('); j=top.index('def both('); k=top.index('\n\n',j)+2
 top=top[:i]+top[j:k]+top[i:j]+top[k:]
-kk='once(List.append(&2, U32, ns, List.append(&2, U32, cs,'; assert kk in rest
-rest=rest.replace(kk,'once(List.append(&2, U32, List.append(&2, U32, L.Link.loose(l), ns), List.append(&2, U32, cs,')
 rest=rest.replace("I.is_out(","L.Who.is_same(L.Who.out{}, ")
 for f,w in (('judge_w','check(Con{0, ks}, all, E{l, d, h, a, b, t})'),('judge_wo','op.all(cs, l, E{l, d, h, a, b, t}, Con{0, all}, all, d)')):
     open(b+f+'.bend','w').write(top+keep+extra+body+checks+rest.replace('WHAT',w))

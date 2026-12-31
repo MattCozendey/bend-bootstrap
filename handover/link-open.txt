@@ -3,16 +3,16 @@ Nothing here is judged as a whole book.
 
 PAIR.IS_ROLE: pair_role.bend, def role, gives it from ~ps (St.Parts), ~first (Pp.First) and ~ends (Ends)
  premise            state    where                              who
- Hear.calm          proven   pair_p_calm.bend hear              linkgo
- Act.calm           proven   pair_p_calm.bend act               linkgo
- Wake.calm          proven   pair_p_calm.bend wake              linkgo
- Died.calm          proven   pair_p_calm.bend died              linkgo
- Taken.calm         proven   pair_p_calm.bend taken             linkgo
- Told.calm          proven   pair_p_calm.bend tells             linkgo
- Give.calm          proven   pair_p_calm.bend give              linkgo
- Clean.calm         proven   pair_p_calm.bend clean             linkgo
- Launch.full        proven   pair_p_calm.bend launch            linkgo
- Say.full           proven   pair_p_calm.bend out               linkgo
+ Hear.calm          proven   pair_calm.bend, told_calm.bend  linkgo
+ Act.calm           proven   pair_calm.bend, told_calm.bend  linkgo
+ Wake.calm          proven   pair_calm.bend, told_calm.bend  linkgo
+ Died.calm          proven   pair_calm.bend, told_calm.bend  linkgo
+ Taken.calm         proven   pair_calm.bend, told_calm.bend  linkgo
+ Told.calm          proven   pair_calm.bend, told_calm.bend  linkgo
+ Give.calm          proven   pair_calm.bend, told_calm.bend  linkgo
+ Clean.calm         proven   pair_calm.bend, told_calm.bend  linkgo
+ Launch.full        proven   pair_calm.bend, told_calm.bend  linkgo
+ Say.full           proven   pair_calm.bend, told_calm.bend  linkgo
  Hear               open     from says.bend, says_room.bend     linkgo
  Act                open     from near.bend                     linkgo
  Wake               open     from pair_quiet.bend wakes         linkgo

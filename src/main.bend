@@ -103,6 +103,10 @@ import ./Targets/Pair/proofs/link/told.bend as PairToldProof
 import ./Targets/Pair/proofs/link/told_names.bend as PairToldNamesProof
 import ./Targets/Pair/proofs/link/says.bend as PairSaysProof
 import ./Targets/Pair/proofs/link/says_room.bend as PairRoomProof
+import ./Targets/Pair/proofs/link/below_row.bend as PairBelowProof
+import ./Targets/Pair/proofs/link/pair_calm.bend as PairCalmProof
+import ./Targets/Pair/proofs/link/told_ends.bend as PairLastProof
+import ./Targets/Pair/proofs/link/told_block.bend as PairBlockProof
 import ./Targets/Pair/proofs/link/begins_out.bend as PairBeginsOutProof
 import ./Targets/Pair/proofs/link/entries.bend as PairEntriesProof
 import ./Targets/Pair/proofs/link/notes.bend as PairNotesProof
@@ -124,11 +128,11 @@ import ./Targets/Pair/proofs/link/alone_died.bend as PairDiedAloneProof
 import ./Targets/Pair/proofs/link/falls_whole.bend as PairTurnsFallProof
 import ./Targets/Pair/proofs/link/goes_word.bend as PairWordProof
 import ./Targets/Pair/proofs/link/solo_waits.bend as PairSoloProof
+import ./Targets/Pair/proofs/link/pair_p_quiet.bend as PairStateQuietProof
 import ./Targets/Pair/proofs/link/homes_step.bend as PairHomeStepProof
 import ./Targets/Pair/proofs/link/solo_owns.bend as PairSoloOwnsProof
 import ./Targets/Pair/proofs/link/solo_ready.bend as PairSoloReadyProof
 import ./Targets/Pair/proofs/top_goes.bend as PairTopGoesProof
-import ./Targets/Pair/proofs/link/pair_p_calm.bend as PairCalmProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Runtime/proofs/lane_regs.bend as LaneRegs
 import ./Compiler/Runtime/proofs/lane_base.bend as LaneBase
