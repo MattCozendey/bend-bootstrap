@@ -33,6 +33,7 @@ import ../../Link/impl.bend as Lk
 import ../../Link/proofs/rel.bend as Lr
 import ../../Link/proofs/state.bend as Ls
 import ../../tuning.bend as Tune
+import ../../Machine/proofs/group.bend as Sl2
 import ./lanes_state.bend as S
 import ./lanes_clean_code.bend as Cc
 import ./lanes_words.bend as Lw
@@ -83,6 +84,13 @@ def Done() -> Nt.Wd:
 def Head() -> Nt.Wd:
   Nt.Wd.hdr{2n, Sn.F()}
 
+# how many frames a lane watches, and how many fewer than 64 words a collection keeps
+def Count() -> Nt.Wd:
+  Nt.Wd.num{1n}
+
+def Kept() -> Nt.Wd:
+  Nt.Wd.num{24n}
+
 # n words of which nothing is said, and then the words ws
 def Raws(n: Nat, ws: List<&2, Nt.Wd>) -> List<&2, Nt.Wd>:
   match n:
@@ -92,11 +100,17 @@ def Raws(n: Nat, ws: List<&2, Nt.Wd>) -> List<&2, Nt.Wd>:
       Con{Nt.Wd.raw{Nil{}}, Raws(p, ws)}
 
 # the last words of the memory, 512 at a time
+def End.s0() -> List<&2, Nt.Wd>:
+  [Kept()]
+
+def End.s1() -> List<&2, Nt.Wd>:
+  Raws(512n, End.s0())
+
 def Tail.s0() -> List<&2, Nt.Wd>:
-  [Frame()]
+  Con{Count(), Con{Frame(), Raws(445n, End.s1())}}
 
 def Tail.s1() -> List<&2, Nt.Wd>:
-  Raws(512n, Tail.s0())
+  Raws(511n, Tail.s0())
 
 def Tail.s2() -> List<&2, Nt.Wd>:
   Raws(512n, Tail.s1())
@@ -138,16 +152,16 @@ def Mid.s1() -> List<&2, Nt.Wd>:
   Raws(512n, Mid.s0())
 
 def Mid.s2() -> List<&2, Nt.Wd>:
-  Raws(512n, Mid.s1())
+  Raws(47n, Con{Kept(), Raws(464n, Mid.s1())})
 
 def Mid.s3() -> List<&2, Nt.Wd>:
   Raws(512n, Mid.s2())
 
 def Low() -> List<&2, Nt.Wd>:
-  Con{Frame(), Raws(398n, Mid.s3())}
+  Con{Count(), Con{Frame(), Raws(398n, Mid.s3())}}
 
 def Mem() -> List<&2, Nt.Wd>:
-  Raws(2n, Con{Done(), Con{Nt.Wd.none{}, Raws(61n, Low())}})
+  Raws(2n, Con{Done(), Con{Nt.Wd.none{}, Raws(60n, Low())}})
 
 def Lo(w: Nt.Wd) -> U32:
   Lr.Lo(Nums(), Cd.Wd.ref(w))
@@ -177,44 +191,49 @@ def Machine(+start: U32, +pc: U32) -> List<&2, Jr.Spot>:
   [Jr.Spot{U32.add(start, 6), pc}, Jr.Spot{U32.add(start, 7), 72}, Jr.Spot{U32.add(start, 8), 76}, Jr.Spot{U32.add(start, 9), 1}]
 
 def Root.words() -> List<&2, Jr.Spot>:
-  [Jr.Spot{2, 1000}, Jr.Spot{32, 5}, Jr.Spot{34, 5}, Jr.Spot{36, 1}, Jr.Spot{38, 1}, Jr.Spot{144, Lo(Frame())}, Jr.Spot{145, Hi(Frame())}]
+  [Jr.Spot{2, 1000}, Jr.Spot{32, 18}, Jr.Spot{34, 18}, Jr.Spot{36, 1}, Jr.Spot{38, 1}, Jr.Spot{144, Lo(Frame())}, Jr.Spot{145, Hi(Frame())}]
 
 def Link(+i: U32, +x: U32) -> Jr.Spot:
   Jr.Spot{U32.add(384, i), x}
 
 def Pieces.word() -> U32:
-  N.Pieces.word(G.Mode.many(), 1, 3, 6)
+  N.Pieces.word(G.Mode.many(), 1, 2, 3)
 
 def Free.board() -> S.Board:
   S.Board{True{}, Nil{}, False{}, 0}
+
+# the lane 1 has used one page of its piece
+def Help.board() -> S.Board:
+  S.Board{False{}, Nil{}, False{}, 1}
 
 def Busy.board() -> S.Board:
   S.Board{False{}, Nil{}, False{}, 0}
 
 # the first lane has one entry, the offer, and it is given: 64 and 65 are its record and its phase
 def Root.links() -> List<&2, Jr.Spot>:
-  [Link(47, 1), Link(49, 2), Link(50, 1), Link(52, Pieces.word()), Link(54, 1), Link(55, 3), Link(100, 6), Link(82, 4), Link(109, S.Board.word(Busy.board(), 1)), Link(20, 1), Link(44, 1), Link(64, S.Bytes(Id())), Link(65, 1)]
+  [Link(47, 1), Link(49, 2), Link(50, 1), Link(52, Pieces.word()), Link(54, 1), Link(55, 2), Link(100, 3), Link(82, 4), Link(109, S.Board.word(Busy.board(), 1)), Link(20, 1), Link(44, 1), Link(45, 1), Link(64, S.Bytes(Id())), Link(65, 1)]
 
-def Lane.words(+start: U32) -> List<&2, Jr.Spot>:
-  [Jr.Spot{U32.add(start, 431), 1}, Jr.Spot{U32.add(start, 493), S.Board.word(Free.board(), 1)}]
+# a lane without work: the lane 2 is free, and there is no piece for the lane 3
+def Lane.words(+start: U32, +x: S.Board) -> List<&2, Jr.Spot>:
+  [Jr.Spot{U32.add(start, 431), 1}, Jr.Spot{U32.add(start, 493), S.Board.word(x, 1)}]
 
 # the lane 1, at the call of F with a hole. Its own work is its one entry, and it has made its piece in this epoch
 def Help.words() -> List<&2, Jr.Spot>:
-  [Jr.Spot{656, Lo(Nt.Wd.opq{})}, Jr.Spot{657, Hi(Nt.Wd.opq{})}, Jr.Spot{658, Lo(Frame())}, Jr.Spot{659, Hi(Frame())}, Jr.Spot{943, 1}, Jr.Spot{1005, S.Board.word(Busy.board(), 1)}, Jr.Spot{913, 1}, Jr.Spot{916, 1}, Jr.Spot{940, 1},
+  [Jr.Spot{656, Lo(Nt.Wd.opq{})}, Jr.Spot{657, Hi(Nt.Wd.opq{})}, Jr.Spot{658, Lo(Frame())}, Jr.Spot{659, Hi(Frame())}, Jr.Spot{943, 1}, Jr.Spot{1005, S.Board.word(Help.board(), 1)}, Jr.Spot{913, 1}, Jr.Spot{916, 1}, Jr.Spot{940, 1}, Jr.Spot{941, 1}, Jr.Spot{917, 1},
     Jr.Spot{960, S.Bytes(Id())}, Jr.Spot{961, 3}, Jr.Spot{998, S.Bytes(Id())}, Jr.Spot{982, 2}]
 
 def Join(a: List<&2, Jr.Spot>, b: List<&2, Jr.Spot>) -> List<&2, Jr.Spot>:
   List.append(&2, Jr.Spot, a, b)
 
 def Spots() -> List<&2, Jr.Spot>:
-  Join(Root.words(), Join(Machine(0, 6), Join(Regs(0, 8192, 12800, 262144, 327680), Join(Root.links(), Join(Help.words(), Join(Machine(512, 106), Join(Regs(512, 73728, 96000, 104000, 131072), Join(Lane.words(1024), Lane.words(1536)))))))))
+  Join(Root.words(), Join(Machine(0, 6), Join(Regs(0, 8192, 12800, 1114112, 1179648), Join(Root.links(), Join(Help.words(), Join(Machine(512, 106), Join(Regs(512, 73728, 96000, 104000, 589824), Join(Lane.words(1024, Free.board()), Lane.words(1536, Busy.board())))))))))
 
 def Control() -> Mm.Buffer:
   Mm.Buffer{Size(), Jr.Words(Spots()), Tr.Tree.none{}}
 
 def Cells() -> Mm.Buffer:
-  Mm.Buffer{81920, Jr.Words([Jr.Spot{4, Lo(Done())}, Jr.Spot{5, Hi(Done())}, Jr.Spot{6, Lo(Nt.Wd.none{})}, Jr.Spot{7, Hi(Nt.Wd.none{})}, Jr.Spot{130, Lo(Frame())}, Jr.Spot{131, Hi(Frame())}, Jr.Spot{4000, Lo(Head())}, Jr.Spot{4001, Head.high()},
-    Jr.Spot{4002, Lo(Bottom())}, Jr.Spot{4003, Hi(Bottom())}, Jr.Spot{4004, Lo(Frame())}, Jr.Spot{4005, Hi(Frame())}, Jr.Spot{16514, Lo(Frame())}, Jr.Spot{16515, Hi(Frame())}]), Tr.Tree.none{}}
+  Mm.Buffer{294912, Jr.Words([Jr.Spot{4, Lo(Done())}, Jr.Spot{5, Hi(Done())}, Jr.Spot{6, Lo(Nt.Wd.none{})}, Jr.Spot{7, Hi(Nt.Wd.none{})}, Jr.Spot{128, Lo(Count())}, Jr.Spot{129, Hi(Count())}, Jr.Spot{2046, Lo(Kept())}, Jr.Spot{2047, Hi(Kept())}, Jr.Spot{130, Lo(Frame())}, Jr.Spot{131, Hi(Frame())}, Jr.Spot{4000, Lo(Head())}, Jr.Spot{4001, Head.high()},
+    Jr.Spot{4002, Lo(Bottom())}, Jr.Spot{4003, Hi(Bottom())}, Jr.Spot{4004, Lo(Frame())}, Jr.Spot{4005, Hi(Frame())}, Jr.Spot{16514, Lo(Frame())}, Jr.Spot{16515, Hi(Frame())}, Jr.Spot{16512, Lo(Count())}, Jr.Spot{16513, Hi(Count())}, Jr.Spot{18430, Lo(Kept())}, Jr.Spot{18431, Hi(Kept())}]), Tr.Tree.none{}}
 
 def Bs() -> Mm.Buffers:
   Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}}, 3, Mm.Buffer{1024, Jr.Words([Jr.Spot{4, 8}]), Tr.Tree.none{}}), 1, Cells()), 2, Mm.Buffer{16384, Tr.Tree.none{}, Tr.Tree.none{}}), 0, Control())
@@ -294,7 +313,7 @@ def at(+l: Nat, +i: U32, +x: U32, +h: Yes(Slice(l)), lt: Yes(U32.is_lt(i, 512)),
 
 # such a lane, 4 + n, has the epoch 0, the parity 0, and nobody counted that it is away
 def Old(+l: Nat) -> Bool:
-  Bool.and(Slice(l), Bool.and(Is(U32.add(Start(l), 431), 0), Bool.and(Is(U32.add(Start(l), 432), 0), Is(U32.add(384, U32.add(90, S.Class(l))), 0))))
+  Bool.and(Slice(l), Bool.and(Is(U32.add(Start(l), 431), 0), Bool.and(Is(U32.add(Start(l), 432), 0), Bool.and(Is(U32.add(384, U32.add(90, S.Class(l))), 0), Is(U32.add(Start(l), 470), 0)))))
 
 def Olds(n: Nat) -> Bool:
   match n:
@@ -303,16 +322,32 @@ def Olds(n: Nat) -> Bool:
     case 1n++p:
       Bool.and(Old(4n+p), Olds(p))
 
-def old.slice(+l: Nat, h: Yes(Old(l))) -> Yes(Slice(l)):
-  K.and.l(Slice(l), Bool.and(Is(U32.add(Start(l), 431), 0), Bool.and(Is(U32.add(Start(l), 432), 0), Is(U32.add(384, U32.add(90, S.Class(l))), 0))), h)
+def Old.a(+l: Nat) -> Bool:
+  Is(U32.add(Start(l), 431), 0)
 
-def old.words(+l: Nat, h: Yes(Old(l))) -> K.P2(Yes(Is(U32.add(Start(l), 431), 0)), K.P2(Yes(Is(U32.add(Start(l), 432), 0)), Yes(Is(U32.add(384, U32.add(90, S.Class(l))), 0)))):
-  +b = Is(U32.add(Start(l), 431), 0)
-  +c = Is(U32.add(Start(l), 432), 0)
-  +d = Is(U32.add(384, U32.add(90, S.Class(l))), 0)
-  +g = K.and.r(Slice(l), Bool.and(b, Bool.and(c, d)), h)
-  +k = K.and.r(b, Bool.and(c, d), g)
-  (K.and.l(b, Bool.and(c, d), g), (K.and.l(c, d, k), K.and.r(c, d, k)))
+def Old.b(+l: Nat) -> Bool:
+  Is(U32.add(Start(l), 432), 0)
+
+def Old.c(+l: Nat) -> Bool:
+  Is(U32.add(384, U32.add(90, S.Class(l))), 0)
+
+def Old.d(+l: Nat) -> Bool:
+  Is(U32.add(Start(l), 470), 0)
+
+def old.slice(+l: Nat, h: Yes(Old(l))) -> Yes(Slice(l)):
+  K.and.l(Slice(l), Bool.and(Old.a(l), Bool.and(Old.b(l), Bool.and(Old.c(l), Old.d(l)))), h)
+
+def old.words(+l: Nat, h: Yes(Old(l))) -> K.P2(Yes(Old.a(l)), K.P2(Yes(Old.b(l)), Yes(Old.c(l)))):
+  +g = K.and.r(Slice(l), Bool.and(Old.a(l), Bool.and(Old.b(l), Bool.and(Old.c(l), Old.d(l)))), h)
+  +k = K.and.r(Old.a(l), Bool.and(Old.b(l), Bool.and(Old.c(l), Old.d(l))), g)
+  +m = K.and.r(Old.b(l), Bool.and(Old.c(l), Old.d(l)), k)
+  (K.and.l(Old.a(l), Bool.and(Old.b(l), Bool.and(Old.c(l), Old.d(l))), g), (K.and.l(Old.b(l), Bool.and(Old.c(l), Old.d(l)), k), K.and.l(Old.c(l), Old.d(l), m)))
+
+def old.made(+l: Nat, h: Yes(Old(l))) -> Yes(Old.d(l)):
+  +g = K.and.r(Slice(l), Bool.and(Old.a(l), Bool.and(Old.b(l), Bool.and(Old.c(l), Old.d(l)))), h)
+  +k = K.and.r(Old.a(l), Bool.and(Old.b(l), Bool.and(Old.c(l), Old.d(l))), g)
+  +m = K.and.r(Old.b(l), Bool.and(Old.c(l), Old.d(l)), k)
+  K.and.r(Old.c(l), Old.d(l), m)
 
 def bank(+l: Nat, +v: Yes(Slice(l)), +p: Yes(Is(U32.add(Start(l), 432), 0)), +a: Yes(Is(U32.add(384, U32.add(90, S.Class(l))), 0))) -> S.Bank.of(Bs(), 8n, 0, l):
   (V(l), (view(l, v), (0, (0, (at(l, 432, 0, v, {==}, p), (reads(U32.add(384, U32.add(90, S.Class(l))), 0, a), {==}))))))
@@ -321,17 +356,17 @@ def bank(+l: Nat, +v: Yes(Slice(l)), +p: Yes(Is(U32.add(Start(l), 432), 0)), +a:
 # ----------------
 
 def Notes() -> List<&2, Gc.Spot>:
-  [Gc.Spot{Id(), 6n}, N.Piece.spot(1n, 1, 6), N.Piece.spot(2n, 1, 6)]
+  [Gc.Spot{Id(), 6n}, N.Piece.spot(1n, 1, 3)]
 
 def Shown() -> List<&2, Gc.Spot>:
   [Gc.Spot{2000n, 2n}]
 
 # the memory of the first lane, and that of the lane 1, in words
 def Root() -> S.Space:
-  Sh.Space.empty(64n, 1024n, 1600n, 1024n, U32.to_nat(32768), U32.to_nat(40960), Nt.Wd.num{0n})
+  Sh.Space.empty(64n, 1024n, 1600n, 1024n, U32.to_nat(139264), U32.to_nat(147456), Nt.Wd.num{0n})
 
 def Help() -> S.Space:
-  Sh.Space.empty(64n, 9216n, 12000n, 9216n, 13000n, 16384n, Nt.Wd.num{0n})
+  Sh.Space.empty(64n, 9216n, 12000n, 9216n, 13000n, U32.to_nat(73728), Nt.Wd.num{0n})
 
 def Cs() -> S.Cells:
   S.Cells{Mem(), Shown(), Notes(), [S.Lane{0n, Root()}, S.Lane{1n, Help()}]}
@@ -351,35 +386,38 @@ def Tasks() -> List<&2, S.Task>:
 def All() -> S.All:
   S.All{Tasks(), Nil{}, None{}}
 
+def Turn() -> N.Turn:
+  N.Turn{Prog(), Ss.Fix{Tune.layout(), Gc.Lim.none{}, 0n, Nil{}, Nil{}}, Sn.Start(), 0, 1, 4n}
+
 def Old.lane(+l: Nat, +v: Mm.Buffers) -> Data:
-  Hp.Ex(U32, x => Gc.And(S.Link.is(v, 8n, G.At.epoch(), x), Yes(U32.is_lt(x, 1))))
+  Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, 8n, G.At.epoch(), x), Yes(U32.is_lt(x, 1)))), N.Made.before(v, 8n, 1))
 
 def Lane.kind(+l: Nat) -> Data:
-  Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(Bs(), 1n+l, 8n, v), Gc.Alt(Old.lane(l, v), Gc.And(S.Link.is(v, 8n, G.At.epoch(), 1), N.Lane.has(Prog(), 1, 4n, Tasks(), Nil{}, Cs(), Bs(), v, 1, 3, 6, l)))))
+  Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(Bs(), 1n+l, 8n, v), Gc.Alt(Old.lane(l, v), Gc.And(S.Link.is(v, 8n, G.At.epoch(), 1), N.Lane.has(Turn(), Prog(), 1, 4n, Tasks(), Nil{}, Cs(), Bs(), v, 1, 2, 3, l)))))
 
 # a free lane whose piece is a note. a: that it is one of the notes
 def free(+l: Nat, +v: Yes(Slice(1n+l)), e: Yes(Is(U32.add(Start(1n+l), 431), 1)), a: Yes(Is(U32.add(Start(1n+l), 488), 0)), b: Yes(Is(U32.add(Start(1n+l), 401), 0)), c: Yes(Is(U32.add(Start(1n+l), 470), 0)),
-  none: {S.Spaces.of(N.Cells.lanes(Cs()), 1n+l) == None{} : Maybe<&2, S.Space>}, note: N.Notes.have(Notes(), N.Piece.spot(l, 1, 6))) -> Lane.kind(l):
-  (V(1n+l), (view(1n+l, v), Inr{(at(1n+l, 431, 1, v, {==}, e), (Inl{at(1n+l, 488, 0, v, {==}, a)}, (Inr{Inl{at(1n+l, 401, 0, v, {==}, b)}}, Inr{((0, (at(1n+l, 470, 0, v, {==}, c), {==})), (none, Inr{note}))})))}))
+  none: {S.Spaces.of(N.Cells.lanes(Cs()), 1n+l) == None{} : Maybe<&2, S.Space>}, note: Gc.Alt(Gc.Le(1n+U32.to_nat(2), 1n+l), N.Notes.have(Notes(), N.Piece.spot(l, 1, 3)))) -> Lane.kind(l):
+  (V(1n+l), (view(1n+l, v), Inr{(at(1n+l, 431, 1, v, {==}, e), (Inl{at(1n+l, 488, 0, v, {==}, a)}, (Inr{Inl{at(1n+l, 401, 0, v, {==}, b)}}, Inr{((0, (at(1n+l, 470, 0, v, {==}, c), {==})), (none, note))})))}))
 
 def lane.one() -> Lane.kind(0n):
   (V(1n), (view(1n, {==}), Inr{(at(1n, 431, 1, {==}, {==}, {==}), (Inl{at(1n, 488, 0, {==}, {==}, {==})}, (Inl{{==}}, Inl{(at(1n, 470, 2, {==}, {==}, {==}), (Help(), ({==}, Inl{{==}})))})))}))
 
 def lane.two() -> Lane.kind(1n):
-  free(1n, {==}, {==}, {==}, {==}, {==}, {==}, Inr{Inl{{==}}})
+  free(1n, {==}, {==}, {==}, {==}, {==}, {==}, Inr{Inr{Inl{{==}}}})
 
 def lane.three() -> Lane.kind(2n):
-  free(2n, {==}, {==}, {==}, {==}, {==}, {==}, Inr{Inr{Inl{{==}}}})
+  free(2n, {==}, {==}, {==}, {==}, {==}, {==}, Inl{{==}})
 
-def lanes(n: Nat, +h: Yes(Olds(n))) -> N.Lanes.now(Nat.add(n, 3n), Prog(), 1, 4n, Tasks(), Nil{}, Cs(), Bs(), 1, 3, 6):
+def lanes(n: Nat, +h: Yes(Olds(n))) -> N.Lanes.now(Nat.add(n, 3n), Turn(), Prog(), 1, 4n, Tasks(), Nil{}, Cs(), Bs(), 1, 2, 3):
   match n:
     case 0n:
       (lane.three(), (lane.two(), (lane.one(), Unit{})))
     case 1n++p:
       +o = K.and.l(Old(4n+p), Olds(p), h)
       +v = old.slice(4n+p, o)
-      %Equal.sym(Nat, Nat.add(p, 3n), 3n+p, K.add.comm(p, 3n)) : Gc.And(Lane.kind(_), N.Lanes.now(Nat.add(p, 3n), Prog(), 1, 4n, Tasks(), Nil{}, Cs(), Bs(), 1, 3, 6))
-      ((V(4n+p), (view(4n+p, v), Inl{(0, (at(4n+p, 431, 0, v, {==}, K.p2.fst(Yes(Is(U32.add(Start(4n+p), 431), 0)), K.P2(Yes(Is(U32.add(Start(4n+p), 432), 0)), Yes(Is(U32.add(384, U32.add(90, S.Class(4n+p))), 0))), old.words(4n+p, o))), {==}))})),
+      %Equal.sym(Nat, Nat.add(p, 3n), 3n+p, K.add.comm(p, 3n)) : Gc.And(Lane.kind(_), N.Lanes.now(Nat.add(p, 3n), Turn(), Prog(), 1, 4n, Tasks(), Nil{}, Cs(), Bs(), 1, 2, 3))
+      ((V(4n+p), (view(4n+p, v), Inl{((0, (at(4n+p, 431, 0, v, {==}, K.p2.fst(Yes(Old.a(4n+p)), K.P2(Yes(Old.b(4n+p)), Yes(Old.c(4n+p))), old.words(4n+p, o))), {==})), (0, (at(4n+p, 470, 0, v, {==}, old.made(4n+p, o)), {==})))})),
         lanes(p, K.and.r(Old(4n+p), Olds(p), h)))
 
 # The boards and the banks
@@ -389,8 +427,8 @@ def board(+l: Nat, +x: S.Board, +v: Yes(Slice(l)), e: Yes(Is(U32.add(Start(l), 4
   (V(l), (view(l, v), (S.Board.word(x, 1), (at(l, 493, S.Board.word(x, 1), v, {==}, e), Inr{(k, (x, ({==}, (fine, rs))))}))))
 
 def boards() -> N.Boards.now(4n, Bs(), 8n, 0, 1, Tasks()):
-  (board(3n, Free.board(), {==}, {==}, {==}, (({==}, (Nil{}, {==})), Inr{{==}}), Unit{}), (board(2n, Free.board(), {==}, {==}, {==}, (({==}, (Nil{}, {==})), Inr{{==}}), Unit{}),
-    (board(1n, Busy.board(), {==}, {==}, {==}, (({==}, (Nil{}, {==})), Inl{{==}}), Unit{}), (board(0n, Busy.board(), {==}, {==}, {==}, (({==}, (Nil{}, {==})), Inl{{==}}), Unit{}), Unit{}))))
+  (board(3n, Busy.board(), {==}, {==}, {==}, (({==}, (Nil{}, {==})), Inl{{==}}), Unit{}), (board(2n, Free.board(), {==}, {==}, {==}, (({==}, (Nil{}, {==})), Inr{{==}}), Unit{}),
+    (board(1n, Help.board(), {==}, {==}, {==}, (({==}, (Nil{}, {==})), Inl{{==}}), Unit{}), (board(0n, Busy.board(), {==}, {==}, {==}, (({==}, (Nil{}, {==})), Inl{{==}}), Unit{}), Unit{}))))
 
 def bank.parity(+l: Nat, w: K.P2(Yes(Is(U32.add(Start(l), 431), 0)), K.P2(Yes(Is(U32.add(Start(l), 432), 0)), Yes(Is(U32.add(384, U32.add(90, S.Class(l))), 0))))) -> Yes(Is(U32.add(Start(l), 432), 0)):
   (_, (a, _)) = w
@@ -450,17 +488,50 @@ def adr(+l: Nat, +v: Yes(Slice(l)), +i: Nat, +a: Nat, +x: U32, low: Cc.Low(a), e
 def zero(+l: Nat, +v: Yes(Slice(l)), +i: Nat, lt: Yes(U32.is_lt(Ls.At(i), 512)), lt2: Yes(U32.is_lt(U32.add(Ls.At(i), 1), 512)), h: Yes(Is(U32.add(Start(l), Ls.At(i)), 0)), g: Yes(Is(U32.add(Start(l), U32.add(Ls.At(i), 1)), 0))) -> Ls.Has(Nums(), Nt.Wd.num{0n}, V(l), 0, i):
   (0, (0, ((({==}, Unit{}), ({==}, {==})), (at(l, Ls.At(i), 0, v, lt, h), at(l, U32.add(Ls.At(i), 1), 0, v, lt2, g)))))
 
+def root.a8() -> Ls.Has(Nums(), Nt.Wd.adr{U32.to_nat(1024)}, V(0n), 0, 8n):
+  adr(0n, {==}, 8n, U32.to_nat(1024), 8192, Rc.low(1024, U32.to_nat(1024), {==}, {==}), {==}, {==}, {==}, {==}, {==})
+
+def root.a9() -> Ls.Has(Nums(), Nt.Wd.adr{U32.to_nat(1600)}, V(0n), 0, 9n):
+  adr(0n, {==}, 9n, U32.to_nat(1600), 12800, Rc.low(1600, U32.to_nat(1600), {==}, {==}), {==}, {==}, {==}, {==}, {==})
+
+def root.a10() -> Ls.Has(Nums(), Nt.Wd.adr{U32.to_nat(139264)}, V(0n), 0, 10n):
+  adr(0n, {==}, 10n, U32.to_nat(139264), 1114112, Rc.low(139264, U32.to_nat(139264), {==}, {==}), {==}, {==}, {==}, {==}, {==})
+
+def root.a11() -> Ls.Has(Nums(), Nt.Wd.adr{U32.to_nat(139328)}, V(0n), 0, 11n):
+  adr(0n, {==}, 11n, U32.to_nat(139328), 1114624, Rc.low(139328, U32.to_nat(139328), {==}, {==}), {==}, {==}, {==}, {==}, {==})
+
+def root.a12() -> Ls.Has(Nums(), Nt.Wd.adr{U32.to_nat(139264)}, V(0n), 0, 12n):
+  adr(0n, {==}, 12n, U32.to_nat(139264), 1114112, Rc.low(139264, U32.to_nat(139264), {==}, {==}), {==}, {==}, {==}, {==}, {==})
+
+def root.a13() -> Ls.Has(Nums(), Nt.Wd.adr{U32.to_nat(139328)}, V(0n), 0, 13n):
+  adr(0n, {==}, 13n, U32.to_nat(139328), 1114624, Rc.low(139328, U32.to_nat(139328), {==}, {==}), {==}, {==}, {==}, {==}, {==})
+
+def root.a14() -> Ls.Has(Nums(), Nt.Wd.adr{U32.to_nat(147456)}, V(0n), 0, 14n):
+  adr(0n, {==}, 14n, U32.to_nat(147456), 1179648, Rc.low(147456, U32.to_nat(147456), {==}, {==}), {==}, {==}, {==}, {==}, {==})
+
+def root.a20() -> Ls.Has(Nums(), Nt.Wd.adr{U32.to_nat(1024)}, V(0n), 0, 20n):
+  adr(0n, {==}, 20n, U32.to_nat(1024), 8192, Rc.low(1024, U32.to_nat(1024), {==}, {==}), {==}, {==}, {==}, {==}, {==})
+
+def root.a21() -> Ls.Has(Nums(), Nt.Wd.adr{U32.to_nat(139264)}, V(0n), 0, 21n):
+  adr(0n, {==}, 21n, U32.to_nat(139264), 1114112, Rc.low(139264, U32.to_nat(139264), {==}, {==}), {==}, {==}, {==}, {==}, {==})
+
+def root.a25() -> Ls.Has(Nums(), Nt.Wd.adr{U32.to_nat(1600)}, V(0n), 0, 25n):
+  adr(0n, {==}, 25n, U32.to_nat(1600), 12800, Rc.low(1600, U32.to_nat(1600), {==}, {==}), {==}, {==}, {==}, {==}, {==})
+
+def root.a27() -> Ls.Has(Nums(), Nt.Wd.adr{U32.to_nat(1024)}, V(0n), 0, 27n):
+  adr(0n, {==}, 27n, U32.to_nat(1024), 8192, Rc.low(1024, U32.to_nat(1024), {==}, {==}), {==}, {==}, {==}, {==}, {==})
+
 def root.space() -> S.Space.at(Nums(), V(0n), Root()):
-  ((adr(0n, {==}, 8n, U32.to_nat(1024), 8192, Rc.low(1024, U32.to_nat(1024), {==}, {==}), {==}, {==}, {==}, {==}, {==}),
-    (adr(0n, {==}, 9n, U32.to_nat(1600), 12800, Rc.low(1600, U32.to_nat(1600), {==}, {==}), {==}, {==}, {==}, {==}, {==}),
-    (adr(0n, {==}, 10n, U32.to_nat(32768), 262144, Rc.low(32768, U32.to_nat(32768), {==}, {==}), {==}, {==}, {==}, {==}, {==}),
-    (adr(0n, {==}, 11n, U32.to_nat(32832), 262656, Rc.low(32832, U32.to_nat(32832), {==}, {==}), {==}, {==}, {==}, {==}, {==}),
-    (adr(0n, {==}, 12n, U32.to_nat(32768), 262144, Rc.low(32768, U32.to_nat(32768), {==}, {==}), {==}, {==}, {==}, {==}, {==}),
-    (adr(0n, {==}, 13n, U32.to_nat(32832), 262656, Rc.low(32832, U32.to_nat(32832), {==}, {==}), {==}, {==}, {==}, {==}, {==}),
-    (adr(0n, {==}, 14n, U32.to_nat(40960), 327680, Rc.low(40960, U32.to_nat(40960), {==}, {==}), {==}, {==}, {==}, {==}, {==}),
+  ((root.a8(),
+    (root.a9(),
+    (root.a10(),
+    (root.a11(),
+    (root.a12(),
+    (root.a13(),
+    (root.a14(),
     (zero(0n, {==}, 15n, {==}, {==}, {==}, {==}),
     Unit{})))))))),
-    (adr(0n, {==}, 20n, U32.to_nat(1024), 8192, Rc.low(1024, U32.to_nat(1024), {==}, {==}), {==}, {==}, {==}, {==}, {==}), (adr(0n, {==}, 21n, U32.to_nat(32768), 262144, Rc.low(32768, U32.to_nat(32768), {==}, {==}), {==}, {==}, {==}, {==}, {==}), (zero(0n, {==}, 22n, {==}, {==}, {==}, {==}), (adr(0n, {==}, 25n, U32.to_nat(1600), 12800, Rc.low(1600, U32.to_nat(1600), {==}, {==}), {==}, {==}, {==}, {==}, {==}), adr(0n, {==}, 27n, U32.to_nat(1024), 8192, Rc.low(1024, U32.to_nat(1024), {==}, {==}), {==}, {==}, {==}, {==}, {==}))))))
+    (root.a20(), (root.a21(), (zero(0n, {==}, 22n, {==}, {==}, {==}, {==}), (root.a25(), root.a27())))))
 
 def help.space() -> S.Space.at(Nums(), V(1n), Help()):
   ((adr(1n, {==}, 8n, U32.to_nat(9216), 73728, Rc.low(9216, U32.to_nat(9216), {==}, {==}), {==}, {==}, {==}, {==}, {==}),
@@ -469,7 +540,7 @@ def help.space() -> S.Space.at(Nums(), V(1n), Help()):
     (adr(1n, {==}, 11n, U32.to_nat(13064), 104512, Rc.low(13064, U32.to_nat(13064), {==}, {==}), {==}, {==}, {==}, {==}, {==}),
     (adr(1n, {==}, 12n, U32.to_nat(13000), 104000, Rc.low(13000, U32.to_nat(13000), {==}, {==}), {==}, {==}, {==}, {==}, {==}),
     (adr(1n, {==}, 13n, U32.to_nat(13064), 104512, Rc.low(13064, U32.to_nat(13064), {==}, {==}), {==}, {==}, {==}, {==}, {==}),
-    (adr(1n, {==}, 14n, U32.to_nat(16384), 131072, Rc.low(16384, U32.to_nat(16384), {==}, {==}), {==}, {==}, {==}, {==}, {==}),
+    (adr(1n, {==}, 14n, U32.to_nat(73728), 589824, Rc.low(73728, U32.to_nat(73728), {==}, {==}), {==}, {==}, {==}, {==}, {==}),
     (zero(1n, {==}, 15n, {==}, {==}, {==}, {==}),
     Unit{})))))))),
     (adr(1n, {==}, 20n, U32.to_nat(9216), 73728, Rc.low(9216, U32.to_nat(9216), {==}, {==}), {==}, {==}, {==}, {==}, {==}), (adr(1n, {==}, 21n, U32.to_nat(13000), 104000, Rc.low(13000, U32.to_nat(13000), {==}, {==}), {==}, {==}, {==}, {==}, {==}), (zero(1n, {==}, 22n, {==}, {==}, {==}, {==}), (adr(1n, {==}, 25n, U32.to_nat(12000), 96000, Rc.low(12000, U32.to_nat(12000), {==}, {==}), {==}, {==}, {==}, {==}, {==}), adr(1n, {==}, 27n, U32.to_nat(9216), 73728, Rc.low(9216, U32.to_nat(9216), {==}, {==}), {==}, {==}, {==}, {==}, {==}))))))
@@ -533,11 +604,23 @@ def mem.bottom(+l: Nat) -> Lw.Has(Nums(), Marks(), Bottom(), V(l), 1, 2001n):
 def mem.head(+l: Nat) -> Lw.Has(Nums(), Marks(), Head(), V(l), 1, 2000n):
   (Lo(Head()), (Head.high(), ((True{}, (False{}, ({==}, (({==}, {==}), ({==}, {==}))))), ({==}, {==}))))
 
-def words.t0(+l: Nat) -> Words(l, Tail.s0(), 8257n):
-  (mem.ptr(l, 8257n, ({==}, {==})), Unit{})
+def mem.count(+l: Nat, +i: Nat, h: W.Holds(V(l), 1, Ls.At(i), Lo(Count()), Hi(Count()))) -> Lw.Has(Nums(), Marks(), Count(), V(l), 1, i):
+  (Lo(Count()), (Hi(Count()), ((({==}, Unit{}), ({==}, {==})), h)))
+
+def mem.kept(+l: Nat, +i: Nat, h: W.Holds(V(l), 1, Ls.At(i), Lo(Kept()), Hi(Kept()))) -> Lw.Has(Nums(), Marks(), Kept(), V(l), 1, i):
+  (Lo(Kept()), (Hi(Kept()), ((({==}, Unit{}), ({==}, {==})), h)))
+
+def words.e0(+l: Nat) -> Words(l, End.s0(), 9215n):
+  (mem.kept(l, 9215n, ({==}, {==})), Unit{})
+
+def words.e1(+l: Nat) -> Words(l, End.s1(), 8703n):
+  raws(512n, l, 8703n, End.s0(), {==}, words.e0(l))
+
+def words.t0(+l: Nat) -> Words(l, Tail.s0(), 8256n):
+  (mem.count(l, 8256n, ({==}, {==})), (mem.ptr(l, 8257n, ({==}, {==})), raws(445n, l, 8258n, End.s1(), {==}, words.e1(l))))
 
 def words.t1(+l: Nat) -> Words(l, Tail.s1(), 7745n):
-  raws(512n, l, 7745n, Tail.s0(), {==}, words.t0(l))
+  raws(511n, l, 7745n, Tail.s0(), {==}, words.t0(l))
 
 def words.t2(+l: Nat) -> Words(l, Tail.s2(), 7233n):
   raws(512n, l, 7233n, Tail.s1(), {==}, words.t1(l))
@@ -579,16 +662,16 @@ def words.m1(+l: Nat) -> Words(l, Mid.s1(), 1488n):
   raws(512n, l, 1488n, Mid.s0(), {==}, words.m0(l))
 
 def words.m2(+l: Nat) -> Words(l, Mid.s2(), 976n):
-  raws(512n, l, 976n, Mid.s1(), {==}, words.m1(l))
+  raws(47n, l, 976n, Con{Kept(), Raws(464n, Mid.s1())}, {==}, (mem.kept(l, 1023n, ({==}, {==})), raws(464n, l, 1024n, Mid.s1(), {==}, words.m1(l))))
 
 def words.m3(+l: Nat) -> Words(l, Mid.s3(), 464n):
   raws(512n, l, 464n, Mid.s2(), {==}, words.m2(l))
 
-def words.low(+l: Nat) -> Words(l, Low(), 65n):
-  (mem.ptr(l, 65n, ({==}, {==})), raws(398n, l, 66n, Mid.s3(), {==}, words.m3(l)))
+def words.low(+l: Nat) -> Words(l, Low(), 64n):
+  (mem.count(l, 64n, ({==}, {==})), (mem.ptr(l, 65n, ({==}, {==})), raws(398n, l, 66n, Mid.s3(), {==}, words.m3(l))))
 
 def memory(+l: Nat) -> Words(l, Mem(), 0n):
-  raws(2n, l, 0n, Con{Done(), Con{Nt.Wd.none{}, Raws(61n, Low())}}, {==}, (mem.done(l), (mem.none(l), raws(61n, l, 4n, Low(), {==}, words.low(l)))))
+  raws(2n, l, 0n, Con{Done(), Con{Nt.Wd.none{}, Raws(60n, Low())}}, {==}, (mem.done(l), (mem.none(l), raws(60n, l, 4n, Low(), {==}, words.low(l)))))
 
 # What the words hold
 # -------------------
@@ -616,7 +699,7 @@ def records() -> S.Records.at(Entries(), Cs()):
 
 def arrays() -> S.Arrays.at(0n, Nums(), V(0n), Mem(), Root()):
   ((Unit{}, (1n, ({==}, ({==}, ({==}, ((root(0n, 36, 1, {==}, {==}, {==}), root(0n, 37, 0, {==}, {==}, {==})), (root(0n, 38, 1, {==}, {==}, {==}), root(0n, 39, 0, {==}, {==}, {==})))))))),
-    (5n, ({==}, (5n, ({==}, ({==}, ({==}, ((root(0n, 32, 5, {==}, {==}, {==}), root(0n, 33, 0, {==}, {==}, {==})), (root(0n, 34, 5, {==}, {==}, {==}), root(0n, 35, 0, {==}, {==}, {==}))))))))))
+    (18n, ({==}, (18n, ({==}, ({==}, ({==}, ((root(0n, 32, 18, {==}, {==}, {==}), root(0n, 33, 0, {==}, {==}, {==})), (root(0n, 34, 18, {==}, {==}, {==}), root(0n, 35, 0, {==}, {==}, {==}))))))))))
 
 def Cpu(+pc: U32) -> S.Cpu:
   S.Cpu{pc, 72, 76, 1, 0}
@@ -630,27 +713,27 @@ def root.args() -> Ls.Words(Root.args(), Nums(), V(0n), 0, 72n):
 def root.holds() -> S.Holds.all(Mem(), Lay(), Shown(), Ss.Call.trees(Sn.Call.a()), Root.args()):
   (frame.of(Lay(), {==}), Unit{})
 
-def root.call() -> N.Call.at(Nums(), Marks(), 4n, 0n, Sn.Call.a(), Cpu(6), V(0n), Cs(), Root()):
-  (False{}, (5, (Root.args(), (({==}, ({==}, {==})), ({==}, ({==}, (root.args(), (root.holds(), (memory(0n), (root.space(), ({==}, arrays())))))))))))
+def root.call() -> N.Call.at(Nums(), Marks(), 4n, 0n, Sn.Call.a(), Frame(), Cpu(6), V(0n), Cs(), Root()):
+  (False{}, (5, (Root.args(), (({==}, ({==}, {==})), ({==}, ({==}, (root.args(), (({==}, root.holds()), (memory(0n), (root.space(), ({==}, arrays())))))))))))
 
 # what N.Lane.goes says, for a lane that is at its call now, in any memory m
-def now(+l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +m: List<&2, Nt.Wd>, +shown: List<&2, Gc.Spot>, +notes: List<&2, Gc.Spot>, +ss: List<&2, S.Lane>, +s: S.Space, +v: Mm.Buffers, +x: S.Cpu,
-  a: N.Call.at(Nums(), Marks(), 4n, l, c, x, v, S.Cells{m, shown, notes, ss}, s), b: S.Vars.cpu(S.Cpu.vars(x, Gr.U(8n)), x), d: S.Cpu.saved(x, v), e: S.View.same(l, v, v, 8n), w: S.Task.words(own, es, Nil{}, S.Call.is_own(own, c), v, 8n, S.Cells{m, shown, notes, ss}, s)) ->
+def now(+l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +m: List<&2, Nt.Wd>, +shown: List<&2, Gc.Spot>, +notes: List<&2, Gc.Spot>, +ss: List<&2, S.Lane>, +s: S.Space, +v: Mm.Buffers, +x: S.Cpu, +k: Nt.Wd,
+  a: N.Call.at(Nums(), Marks(), 4n, l, c, k, x, v, S.Cells{m, shown, notes, ss}, s), b: S.Vars.cpu(S.Cpu.vars(x, Gr.U(8n)), x), d: S.Cpu.saved(x, v), e: S.View.same(l, v, v, 8n), q: N.Scan.none(v, 8n), w: N.Task.words(own, c, k, es, Nil{}, Nil{}, v, 8n, S.Cells{m, shown, notes, ss}, s)) ->
   N.Lane.goes(Prog(), l, own, c, es, S.Cells{m, shown, notes, ss}, s, v):
-  (x, (x, (v, (v, (m, (0n, (a, (({==}, b), (d, (e, (stay(N.Lane.others(l, Tune.layout(), S.Cells{m, shown, notes, ss}), m), (Nil{}, (Unit{}, w)))))))))))))
+  (x, (x, (v, (v, (m, (0n, (Nil{}, (k, ((q, a), (({==}, ({==}, b)), (d, (stay(N.Lane.others(l, Tune.layout(), S.Cells{m, shown, notes, ss}), m), (Nil{}, (Nil{}, (v, (Unit{}, ((Nil{}, {==}), ({==}, ((e, both.self(4n, v, 0, Nat.add(Sl2.Slice.links(8n), 96n))), w)))))))))))))))))))
 
 def saved(+l: Nat, +v: Yes(Slice(l)), +pc: U32, a: Yes(Is(U32.add(Start(l), 6), pc)), b: Yes(Is(U32.add(Start(l), 7), 72)), c: Yes(Is(U32.add(Start(l), 8), 76)), d: Yes(Is(U32.add(Start(l), 9), 1)), e: Yes(Is(U32.add(Start(l), 10), 0))) -> S.Cpu.saved(Cpu(pc), V(l)):
   (at(l, 6, pc, v, {==}, a), (at(l, 7, 72, v, {==}, b), (at(l, 8, 76, v, {==}, c), (at(l, 9, 1, v, {==}, d), at(l, 10, 0, v, {==}, e)))))
 
-def root.words() -> S.Task.words(None{}, Entries(), Nil{}, False{}, V(0n), 8n, Cs(), Root()):
-  (root(0n, 428, 1, {==}, {==}, {==}), (root(0n, 404, 1, {==}, {==}, {==}), (Unit{}, (((root(0n, 448, S.Bytes(Id()), {==}, {==}, {==}), root(0n, 449, 1, {==}, {==}, {==})), Unit{}), (frame.at(65n, {==}), Unit{})))))
+def root.words() -> N.Task.words(None{}, Sn.Call.a(), Frame(), Entries(), Nil{}, Nil{}, V(0n), 8n, Cs(), Root()):
+  ((Entries(), (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (root(0n, 428, 1, {==}, {==}, {==}), root(0n, 429, 1, {==}, {==}, {==})))))))), (root(0n, 404, 1, {==}, {==}, {==}), (Unit{}, (((root(0n, 448, S.Bytes(Id()), {==}, {==}, {==}), root(0n, 449, 1, {==}, {==}, {==})), Unit{}), (Inr{(root(0n, 405, 0, {==}, {==}, {==}), {==})}, (({==}, (24n, ({==}, {==}))), ((frame.at(65n, {==}), ({==}, {==})), Unit{})))))))
 
 def root.goes() -> N.Lane.goes(Prog(), 0n, None{}, Sn.Call.a(), Entries(), Cs(), Root(), V(0n)):
-  now(0n, None{}, Sn.Call.a(), Entries(), Mem(), Shown(), Notes(), N.Cells.lanes(Cs()), Root(), V(0n), Cpu(6), root.call(), ({==}, ({==}, ({==}, ({==}, {==})))), saved(0n, {==}, 6, {==}, {==}, {==}, {==}, {==}),
-    (({==}, ({==}, {==})), both.self(368n, V(0n), 0, 16n)), root.words())
+  now(0n, None{}, Sn.Call.a(), Entries(), Mem(), Shown(), Notes(), N.Cells.lanes(Cs()), Root(), V(0n), Cpu(6), Frame(), root.call(), ({==}, ({==}, ({==}, ({==}, {==})))), saved(0n, {==}, 6, {==}, {==}, {==}, {==}, {==}),
+    (({==}, ({==}, {==})), both.self(368n, V(0n), 0, 16n)), (root(0n, 480, 0, {==}, {==}, {==}), root(0n, 481, 0, {==}, {==}, {==})), root.words())
 
-def root.task() -> N.Task.goes(Prog(), 1, Cs(), Bs(), Task()):
-  (records(), (V(0n), (view(0n, {==}), (root(0n, 431, 1, {==}, {==}, {==}), (root(0n, 401, 0, {==}, {==}, {==}), (Root(), ({==}, root.goes())))))))
+def root.task() -> N.Task.goes(Prog(), 1, Nil{}, Cs(), Bs(), Task()):
+  (records(), (V(0n), (view(0n, {==}), (root(0n, 431, 1, {==}, {==}, {==}), ((root(0n, 401, 0, {==}, {==}, {==}), (root(0n, 503, 0, {==}, {==}, {==}), (0, (root(0n, 487, 0, {==}, {==}, {==}), (Unit{}, (Inl{{==}}, {==})))))), (Root(), ({==}, root.goes())))))))
 
 # The lane 1, at the call of F with a hole
 # ----------------------------------------
@@ -667,32 +750,32 @@ def help.args() -> Ls.Words(Help.args(), Nums(), V(1n), 0, 72n):
 def help.holds() -> S.Holds.all(Mem(), Lay(), Shown(), Ss.Call.trees(Help.call()), Help.args()):
   (Inl{({==}, {==})}, (frame.of(Lay(), {==}), Unit{}))
 
-def help.call() -> N.Call.at(Nums(), Marks(), 4n, 1n, Help.call(), Cpu(106), V(1n), Cs(), Help()):
-  (False{}, (105, (Help.args(), (({==}, ({==}, {==})), ({==}, ({==}, (help.args(), (help.holds(), (memory(1n), (help.space(), ({==},
+def help.call() -> N.Call.at(Nums(), Marks(), 4n, 1n, Help.call(), Frame(), Cpu(106), V(1n), Cs(), Help()):
+  (False{}, (105, (Help.args(), (({==}, ({==}, {==})), ({==}, ({==}, (help.args(), (({==}, help.holds()), (memory(1n), (help.space(), ({==},
     ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))))
 
 def Help.own() -> S.Own:
   S.Own{Id(), Sn.Off(), Nil{}}
 
-def help.words() -> S.Task.words(Some{Help.own()}, Nil{}, Nil{}, True{}, V(1n), 8n, Cs(), Help()):
-  (root(1n, 428, 1, {==}, {==}, {==}), (root(1n, 404, 1, {==}, {==}, {==}), ((root(1n, 448, S.Bytes(Id()), {==}, {==}, {==}), (root(1n, 449, 3, {==}, {==}, {==}), root(1n, 486, S.Bytes(Id()), {==}, {==}, {==}))), (Unit{}, (frame.at(8257n, {==}), Unit{})))))
+def help.words() -> N.Task.words(Some{Help.own()}, Help.call(), Frame(), Nil{}, Nil{}, Nil{}, V(1n), 8n, Cs(), Help()):
+  ((Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (root(1n, 428, 1, {==}, {==}, {==}), root(1n, 429, 1, {==}, {==}, {==})))))))), (root(1n, 404, 1, {==}, {==}, {==}), ((root(1n, 448, S.Bytes(Id()), {==}, {==}, {==}), (root(1n, 449, 3, {==}, {==}, {==}), root(1n, 486, S.Bytes(Id()), {==}, {==}, {==}))), (Unit{}, (Inl{(root(1n, 405, 1, {==}, {==}, {==}), {==})}, (({==}, (24n, ({==}, {==}))), ((frame.at(8257n, {==}), ({==}, {==})), Unit{})))))))
 
 def help.goes() -> N.Lane.goes(Prog(), 1n, Some{Help.own()}, Help.call(), Nil{}, Cs(), Help(), V(1n)):
-  now(1n, Some{Help.own()}, Help.call(), Nil{}, Mem(), Shown(), Notes(), N.Cells.lanes(Cs()), Help(), V(1n), Cpu(106), help.call(), ({==}, ({==}, ({==}, ({==}, {==})))), saved(1n, {==}, 106, {==}, {==}, {==}, {==}, {==}),
-    ({==}, ({==}, both.self(368n, V(1n), 0, 16n))), help.words())
+  now(1n, Some{Help.own()}, Help.call(), Nil{}, Mem(), Shown(), Notes(), N.Cells.lanes(Cs()), Help(), V(1n), Cpu(106), Frame(), help.call(), ({==}, ({==}, ({==}, ({==}, {==})))), saved(1n, {==}, 106, {==}, {==}, {==}, {==}, {==}),
+    ({==}, ({==}, both.self(368n, V(1n), 0, 16n))), (root(1n, 480, 0, {==}, {==}, {==}), root(1n, 481, 0, {==}, {==}, {==})), help.words())
 
-def help.task() -> N.Task.goes(Prog(), 1, Cs(), Bs(), Work()):
-  (Unit{}, (V(1n), (view(1n, {==}), (root(1n, 431, 1, {==}, {==}, {==}), (root(1n, 401, 1, {==}, {==}, {==}), (Help(), ({==}, help.goes())))))))
+def help.task() -> N.Task.goes(Prog(), 1, Nil{}, Cs(), Bs(), Work()):
+  (Unit{}, (V(1n), (view(1n, {==}), (root(1n, 431, 1, {==}, {==}, {==}), ((root(1n, 401, 1, {==}, {==}, {==}), (Unit{}, (0, (root(1n, 487, 0, {==}, {==}, {==}), ({==}, {==}))))), (Help(), ({==}, help.goes())))))))
 
 # THE STATE
 # ---------
 
 def cells() -> S.Cells.fine(Tune.layout(), Cs()):
   ((({==}, Inl{({==}, ({==}, ({==}, (({==}, ({==}, ({==}, {==}))), {==}))))}), (({==}, Inl{({==}, ({==}, ({==}, (({==}, ({==}, ({==}, {==}))), {==}))))}), Unit{})),
-    (({==}, (({==}, Unit{}), (({==}, ({==}, ({==}, Unit{}))), ({==}, ({==}, ({==}, Unit{})))))), {==}))
+    (({==}, (({==}, Unit{}), (({==}, ({==}, Unit{})), ({==}, ({==}, ({==}, Unit{})))))), {==}))
 
-def Turn() -> N.Turn:
-  N.Turn{Prog(), Ss.Fix{Tune.layout(), Gc.Lim.none{}, 0n, Nil{}, Nil{}}, Sn.Start(), 0, 1, 4n}
+def places() -> N.Cells.real(Tune.layout(), Bs(), Cs()):
+  ((({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), Unit{}))))))))), (294912, ({==}, (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), Unit{}))))))))))))
 
 # 60 lanes with 512 words each: a few at a time
 def more(+n: Nat, a: Yes(Old(4n+n)), h: Yes(Olds(n))) -> Yes(Olds(1n+n)):
@@ -762,20 +845,27 @@ def olds() -> Yes(Olds(60n)):
   olds.s60()
 
 # the first lane, and what the lanes from 1 on have
-def others() -> N.Others.now(Turn(), 4n, All(), Tasks(), Cs(), Bs(), 1, 3, 6):
-  ((cells(), ((({==}, {==}), (({==}, {==}), Unit{})), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{root.task()}, (Inl{help.task()}, Unit{})), (Unit{}, ((Inr{((0, ({==}, {==})), (0, ({==}, {==})))}, Unit{}), lanes(60n, olds())))))
+def others() -> N.Others.now(Turn(), 4n, All(), Tasks(), Cs(), Bs(), 1, 2, 3):
+  (((cells(), places()), ((({==}, {==}), (({==}, {==}), Unit{})), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{root.task()}, (Inl{help.task()}, Unit{})), (Unit{}, (((Inr{((0, ({==}, {==})), (0, ({==}, {==})))}, Unit{}), (Unit{}, (Inr{({==}, {==})}, Unit{}))), (Inl{reads(488, 0, {==})}, lanes(60n, olds()))))))
 
-def body() -> N.Body(Turn(), 4n, All(), Cs(), Bs(), G.Mode.many(), 1, 3, 6):
-  (others(), (boards(), (Inl{{==}}, (Unit{}, ((reads(431, 1, {==}), Inl{{==}}), (reads(433, 2, {==}), (Inl{({==}, (reads(438, 1, {==}), (reads(439, 3, {==}), reads(484, 6, {==}))))}, {==})))))))
+def board.word(+l: Nat, +x: S.Board, +v: Yes(Slice(l)), e: Yes(Is(U32.add(Start(l), 493), S.Board.word(x, 1)))) -> N.Lane.link(Bs(), 8n, l, 109, S.Board.word(x, 1)):
+  (V(l), (view(l, v), at(l, 493, S.Board.word(x, 1), v, {==}, e)))
 
-def firsts() -> N.Firsts(Bs(), 8n, 0, 1, 4n, G.Mode.many(), 1, 3, 6):
+def pages() -> N.Boards.pages(3n, Bs(), 8n, 0, 1, Cs(), 1, 2, 3):
+  ((S.Board.word(Busy.board(), 1), (board.word(3n, Busy.board(), {==}, {==}), Inr{(Inr{{==}}, Inl{{==}})})), ((S.Board.word(Free.board(), 1), (board.word(2n, Free.board(), {==}, {==}), Inr{(Inl{{==}}, Inl{{==}})})),
+    ((S.Board.word(Help.board(), 1), (board.word(1n, Help.board(), {==}, {==}), Inr{(Inl{{==}}, Inr{(Help(), ({==}, {==}))})})), Unit{})))
+
+def body() -> N.Body(Turn(), 4n, All(), Cs(), Bs(), G.Mode.many(), 1, 2, 3):
+  (others(), ((boards(), pages()), (Inl{{==}}, (Unit{}, (((reads(431, 1, {==}), ((0, (reads(507, 0, {==}), {==})), (3, (reads(484, 3, {==}), {==})))), Inl{{==}}), (reads(433, 2, {==}), (Inl{({==}, (reads(438, 1, {==}), (reads(439, 2, {==}), reads(484, 3, {==}))))}, {==})))))))
+
+def firsts() -> N.Firsts(Bs(), 8n, 0, 1, 4n, G.Mode.many(), 1, 2, 3):
   (reads(434, 1, {==}), (Inr{reads(466, 4, {==})}, reads(436, Pieces.word(), {==})))
 
 def banks() -> N.Banks.now(Bs(), 8n, 0, 4n, 4n):
   ({==}, (reads(432, 0, {==}), banks.old(60n, olds())))
 
 def works() -> N.Works.now(Turn(), All(), Bs()):
-  (Cs(), (G.Mode.many(), (1, (3, (6, (body(), (firsts(), banks())))))))
+  (Cs(), (G.Mode.many(), (1, (2, (3, (body(), (firsts(), banks())))))))
 
 # What the lanes do is what the program does
 # -----------------------------------------
@@ -808,4 +898,4 @@ def fits() -> M.Fits(Disp(), 8n, 4n, Bs()):
   ({==}, (({==}, ({==}, {==})), (({==}, {==}), ({==}, ({==}, (1000, (reads(2, 1000, {==}), {==})))))))
 
 def answered() -> M.Answered(8n, Bs()):
-  ((reads(0, 0, {==}), (1, (reads(431, 1, {==}), {==}))), (2, (0, (reads(433, 2, {==}), (reads(473, 0, {==}), Inl{({==}, {==})})))))
+  ((reads(0, 0, {==}), (1, (reads(431, 1, {==}), {==}))), ((2, (0, (reads(433, 2, {==}), (reads(473, 0, {==}), Inl{({==}, {==})})))), (0, (reads(507, 0, {==}), Inl{{==}}))))
