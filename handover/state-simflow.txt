@@ -232,7 +232,11 @@ TURN.LAW for notes, pushes, pops, skips and joins (lanes_lane.bend, text of simr
   PREMISES, to be given from the turn: Jo.Returns (the words of the instruction, no late value, no Learn, a frame), Jo.Moves (the run of goto_one from there, Goes 1, no Due, no Soon: is.joins and is.pops of
           lanes_kinds have the last ones as answers), in lanes_pops Goes too (goto_one sets only Goto.vars and writes no buffer)
   DONE    lanes_return_run.bend goes, 705 of 705: the run of goto_one, which gives Goes (and Moves, its second part) but for `no lane is to stop or to show`
-  NEXT    skips (Back forgets the entry because Join is on, and may look at the frame again), then notes and pushes from note.law and pushed.law with the same steps; then G.Group.turn as in lanes_turn_marked of simsteps
+  DONE    lanes_pops_turn.bend turn, 2806 of 2806: the WHOLE G.Group.turn of the kind pops on what the lane sees, from Tracks to Tracks: head, mark, Jumps, Top, the value written into its frame, the count.
+          Below it: lanes_turn_end.bend ends, 674 (the end of a turn that gives one value), lanes_given.bend tracks, 1219 (a value written into a frame changes nothing in Tracks), lanes_control.bend of packet
+  OPEN IN pops  1 Reads: the run of the head, and the value g of the mark; 2 Quiet: Due and Soon are 0 after the operation (lanes_asks of simsteps at the state Done of the Deed; neither reads a variable of First.set);
+          3 Returns and Last from the answers of lanes_kinds is.pops and from Knows, Works; 4 Slot; 5 from the view to the slice, and Pass; 6 the lemma on Saved, with the entries es to as in the own task
+  NEXT    the same for joins (lanes_turn_marked of simsteps has the form with Again 0), then skips (Back forgets the entry because Join is on, and may look at the frame again), then notes and pushes from note.law and pushed.law with the same steps; then G.Group.turn as in lanes_turn_marked of simsteps
   NEEDS   from simwasm: a walk gets one turn longer, and one turn of the walk is one of the lane on what it sees (lanes_walk_more, lanes_own_view, lanes_own_notes on wip/simwasm)
           from nobody yet: the clauses of the OTHER lanes stay when this lane writes in its cells. N.Lane.goes of each lane names the whole memory (S.View.same), so its walk must be run on the changed memory. Each
           Turn.law whose turn writes a cell needs it
