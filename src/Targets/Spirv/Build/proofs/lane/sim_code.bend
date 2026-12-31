@@ -16,18 +16,17 @@ import ./sim_arm.bend as Sm9Q
 import ./sim_tree.bend as Tr9Q
 import ./sim_tail.bend as Tl9Q
 import ./sim_min.bend as Mn9Q
-import ../../../../../Compiler/Select/proofs/sim_pt.bend as Sp
+import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../shared/roles/proofs/any/fine.bend as Hv
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Compiler/Native/impl.bend as Nt
-import ../../../../shared/roles/proofs/any/fine.bend as Hv
 import ../../../../../Compiler/Select/proofs/sim_code.bend as Own9
-import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../../Compiler/Select/impl.bend as Sl
-import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Select/proofs/sim_pt.bend as Sp
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../../Compiler/Select/proofs/valid_fun.bend as Vf
-import ../../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
-import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 
 def code.sim(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), c: Fl.Code, +left: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +fits: Ss.T(Fl.Code.fits(c, left)), +p: Sp.Pt, +at: SpQ.At(own9, x, p, Fl.Code.room(c))) -> Sn9Q.Sim(own9, gs, x, n, c, p):
   match c:

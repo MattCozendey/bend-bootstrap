@@ -968,7 +968,7 @@ def boot.grow.b0(is0: Bool, +c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +m_res:
               Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, mb => Maybe.map(&2, Mm.Buffer, U32, buf => Mm.Buffer.size(buf), mb),
                 Mm.Buffers.at(m5, 0), Some{Mm.Buffer{szb, tws, tcs}}, hat0)), hszg))
       +g_res : Lo.Big(m_res) =
-        (U32.mul(q2, 16384), (hsz_res0, Q.lt.le.trans(16383, szb, U32.mul(q2, 16384), (%Equal.sym(U32, szb, szg, esz) : Ov.Yes(U32.is_lt(16383, _)); hltg), q2_le)))
+        (U32.mul(q2, 16384), (hsz_res0, Q.lt.le.trans(127, szb, U32.mul(q2, 16384), (%Equal.sym(U32, szb, szg, esz) : Ov.Yes(U32.is_lt(127, _)); hltg), q2_le)))
       +one_res : Ov.Reads(m_res, 0, 1, 0) =
         (%Equal.sym(Mm.Buffers, m_res, Hs.Resize(m5, 0, U32.mul(q2, 16384), tws, tcs), emres0) : Ov.Reads(_, 0, 1, 0); Hs.resize.read.same(m5, 0, 1, 0, szb, U32.mul(q2, 16384), tws, tcs, hat0, q2_le, one5))
       +r5_res : Ov.Reads(m_res, 0, 5, 0) =
@@ -1353,12 +1353,12 @@ def dup.block(xs: List<&2, Cd.Instr>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc
   match xs h:
     case Nil{} Unit{}:
       (Unit{}, Unit{})
-    case Con{Cd.Instr{o, x, y, e, d}, rest} Tuple{+c1, Tuple{+c2, tail}}:
+    case Con{Cd.Instr{+o, +x, +y, +e, +d}, rest} Tuple{+c1, Tuple{+c2, tail}}:
       +at = U32.sub(kc, pc)
       +mx = Cd.Ref.mode(x, at)
       +my = Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(mx)))
       dup.block.mk(
-        De.Code(De.Link.words(Cd.Modes.instr(mx, my, Ma.Op.number(o), e, d, Nil{}), n, Nil{}), m, pc),
+        De.Code(De.Link.words(Cd.Modes.instr(mx, my, Ma.Op.number(Re.Op.here(n, o, d)), e, d, Nil{}), n, Nil{}), m, pc),
         De.Code(De.Link.words(Re.Pool(n, x, Re.Pool(n, y, Nil{})), n, Nil{}), m, kc),
         Bl.Block(rest, n, m, U32.add(pc, 4), U32.add(kc, Bl.Mode.consts(mx, my))),
         c1, c2, dup.block(rest, n, m, U32.add(pc, 4), U32.add(kc, Bl.Mode.consts(mx, my)), tail))
@@ -1458,11 +1458,11 @@ def reg.ans.ins(+i: U32, +rest: List<&2, Cd.Instr>, +n: Re.Nums, +m: Mm.Buffers,
   De.instr(m, pc, fp, Ma.Op.set{}, mx, my, 0, Cd.Word32.k{i}, Nil{}, n, O.Mode.reg{}, O.Mode.const{}, ans, 0, w0, 2, {==}, {==}, {==}, hc, hx, hy)
 
 def can.ctl.slot(+m: Mm.Buffers, +k: Nat, +lo: U32, +hi: U32, +g: Lo.Big(m),
-  +hlt: {U32.is_lt(U32.add(St.At(k), 1), 16383) == True{} : Bool},
-  +hlt0: {U32.is_lt(St.At(k), 16383) == True{} : Bool}) -> W.Can.two(m, 0, St.At(k), lo, hi):
+  +hlt: {U32.is_lt(U32.add(St.At(k), 1), 127) == True{} : Bool},
+  +hlt0: {U32.is_lt(St.At(k), 127) == True{} : Bool}) -> W.Can.two(m, 0, St.At(k), lo, hi):
   W.puts.can(m, 0, St.At(k), lo, hi, Lo.big.in(m, St.At(k), g, hlt0), Lo.big.in(m, U32.add(St.At(k), 1), g, hlt))
 
-def ctl.slot.lt0(+i: Nat, +hi_hi: Li.Le(i, Nms.n19())) -> {U32.is_lt(St.At(i), 16383) == True{} : Bool}:
+def ctl.slot.lt0(+i: Nat, +hi_hi: Li.Le(i, Nms.n19())) -> {U32.is_lt(St.At(i), 127) == True{} : Bool}:
   +h39 : {U32.is_lt(St.At(i), 39) == True{} : Bool} =
     (%Equal.sym(U32, St.At(i), Gr.U(Nat.double(i)), St.at.u(i)) : {U32.is_lt(_, 39) == True{} : Bool};
      Nu.lt.yes(Nat.double(i), Nms.n39(), Nu.small(Nms.n31(), Nat.double(i), {==}, N.fits.le(Nms.n31(), Nat.double(i), Nms.n38(),
@@ -1470,9 +1470,9 @@ def ctl.slot.lt0(+i: Nat, +hi_hi: Li.Le(i, Nms.n19())) -> {U32.is_lt(St.At(i), 1
         Li.le([i], [Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}, Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}], Li.E.a{Li.E.v{0n}, Li.E.v{0n}}, Li.E.k{Nms.n38()}, (hi_hi, (hi_hi, Unit{})), {==})), {==})), {==},
        (%Equal.sym(Nat, Nat.double(i), Nat.add(i, i), Q.twice(i)) : Li.Le(1n+_, Nms.n39());
         Li.le([i], [Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}, Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{0n}}}, Li.E.k{Nms.n39()}, (hi_hi, (hi_hi, Unit{})), {==}))))
-  Q.lt.trans(St.At(i), 39, 16383, h39, {==})
+  Q.lt.trans(St.At(i), 39, 127, h39, {==})
 
-def ctl.slot.lt1(+i: Nat, +hi_hi: Li.Le(i, Nms.n19())) -> {U32.is_lt(U32.add(St.At(i), 1), 16383) == True{} : Bool}:
+def ctl.slot.lt1(+i: Nat, +hi_hi: Li.Le(i, Nms.n19())) -> {U32.is_lt(U32.add(St.At(i), 1), 127) == True{} : Bool}:
   +h40 : {U32.is_lt(U32.add(St.At(i), 1), 40) == True{} : Bool} =
     (%Equal.sym(U32, U32.add(St.At(i), 1), Gr.U(1n+Nat.double(i)), St.at.next.u(i)) : {U32.is_lt(_, 40) == True{} : Bool};
      Nu.lt.yes(1n+Nat.double(i), Nms.n40(), Nu.small(Nms.n31(), 1n+Nat.double(i), {==}, N.fits.le(Nms.n31(), 1n+Nat.double(i), Nms.n39(),
@@ -1480,7 +1480,7 @@ def ctl.slot.lt1(+i: Nat, +hi_hi: Li.Le(i, Nms.n19())) -> {U32.is_lt(U32.add(St.
         Li.le([i], [Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}, Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{0n}}}, Li.E.k{Nms.n39()}, (hi_hi, (hi_hi, Unit{})), {==})), {==})), {==},
        (%Equal.sym(Nat, Nat.double(i), Nat.add(i, i), Q.twice(i)) : Li.Le(2n+_, Nms.n40());
         Li.le([i], [Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}, Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}], Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{0n}, Li.E.v{0n}}}, Li.E.k{Nms.n40()}, (hi_hi, (hi_hi, Unit{})), {==}))))
-  Q.lt.trans(U32.add(St.At(i), 1), 40, 16383, h40, {==})
+  Q.lt.trans(U32.add(St.At(i), 1), 40, 127, h40, {==})
 
 # a register of the start may be written
 def slot.puts(+two: U32, +i: Nat, +lo: Li.Le(6n, i), +hi: Li.Le(i, Nms.n19())) -> My.Yes(My.Puts(two, St.At(i))):
@@ -1492,7 +1492,7 @@ def slot.puts(+two: U32, +i: Nat, +lo: Li.Le(6n, i), +hi: Li.Le(i, Nms.n19())) -
 # a register that the program may write: it is not a word that the machine itself keeps, and it is in the first page
 def Slot.good(+two: U32, +i: Nat) -> Data:
   K.P2({N.fits(Nms.n31(), i) == True{} : Bool}, K.P2(My.Yes(My.Puts(two, St.At(i))),
-    K.P2({U32.is_lt(St.At(i), 16383) == True{} : Bool}, {U32.is_lt(U32.add(St.At(i), 1), 16383) == True{} : Bool})))
+    K.P2({U32.is_lt(St.At(i), 127) == True{} : Bool}, {U32.is_lt(U32.add(St.At(i), 1), 127) == True{} : Bool})))
 
 def slot.good.low(+two: U32, +i: Nat, +hi_lo: Li.Le(6n, i), +hi_hi: Li.Le(i, Nms.n19())) -> Slot.good(two, i):
   (N.fits.le(Nms.n31(), i, Nms.n19(), hi_hi, {==}), (slot.puts(two, i, hi_lo, hi_hi), (ctl.slot.lt0(i, hi_hi), ctl.slot.lt1(i, hi_hi))))
@@ -3023,7 +3023,7 @@ def boot.out.count.if(gt1: Bool, +regs: List<&2, Nt.Wd>, +fp_u: U32, +hlen: {Nv.
 
 def boot.out.block.of(o: Cd.Out, +n: Re.Nums, +m: Mm.Buffers,
   ecnt: {Cd.Out.count(o) == U32.from_nat(List.length(&2, Cd.Instr, Out.xs(o))) : U32},
-  hc: De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(o, Lk.Fn.boot(), 0n))), n, Nil{}), m, 5)) ->
+  hc: De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(Re.Out.here(n, o), Lk.Fn.boot(), 0n))), n, Nil{}), m, 5)) ->
   Sigma<&2, &2, U32, kc => Bl.Block(Out.xs(o), n, m, 6, kc)>:
   match o ecnt hc:
     case Cd.Out{+cnt, +t, +xs} ecnt0 hc0:
@@ -3073,7 +3073,7 @@ def start.boot.ok.in(+regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_turn: U
   +hmost_33: {U32.is_le(U32.from_nat(Rt.Start.pages(~Tune.layout())), most) == True{} : Bool},
   +hmost_1: {U32.is_le(1, most) == True{} : Bool},
   +hmost_lt: {U32.is_lt(most, 65536) == True{} : Bool},
-  hboot_code: @+m: Mm.Buffers -> De.Code(linked, m, 5) -> De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n))), n, Nil{}), m, 5),
+  hboot_code: @+m: Mm.Buffers -> De.Code(linked, m, 5) -> De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(Re.Out.here(n, Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top)))), Lk.Fn.boot(), 0n))), n, Nil{}), m, 5),
   he: Sigma<&2, &2, Mm.Buffers, m_r =>
     K.P2(Bl.Same3(Sv.Spirv.first(EntryCode(U32.mul(2, U32.from_nat(top)), linked)), m_r),
       K.P2(Bf.SameBuf2(Sv.Spirv.first(EntryCode(U32.mul(2, U32.from_nat(top)), linked)), m_r),
@@ -3117,7 +3117,7 @@ def start.boot.ok(+regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_turn: U32,
   +hmost_lt: {U32.is_lt(most, 65536) == True{} : Bool},
   +lim: U32, +hl: {u32.hi30(lim) == Word.zero(2n) : Word(2n)},
   +hlim: {Nat.is_le(List.length(&2, U32, EntryCode(U32.mul(2, U32.from_nat(top)), linked)), U32.to_nat(lim)) == True{} : Bool},
-  hboot_code: @+m: Mm.Buffers -> De.Code(linked, m, 5) -> De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n))), n, Nil{}), m, 5)) ->
+  hboot_code: @+m: Mm.Buffers -> De.Code(linked, m, 5) -> De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(Re.Out.here(n, Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top)))), Lk.Fn.boot(), 0n))), n, Nil{}), m, 5)) ->
   BootGranted.of(regs, n, top, U32.mul(2, U32.from_nat(top)), at_turn, max, oks,
     Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, ins),
     Sv.Spirv.first(EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ins, Nil{}, most):
@@ -3158,7 +3158,7 @@ def start.boot.run.in(+regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_turn: 
   hok: AllOk(regs, n),
   +htop: {N.fits(Nms.n24(), top) == True{} : Bool},
   +hmost_lt: {U32.is_lt(most, 65536) == True{} : Bool},
-  hboot_code: @+m: Mm.Buffers -> De.Code(linked, m, 5) -> De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n))), n, Nil{}), m, 5),
+  hboot_code: @+m: Mm.Buffers -> De.Code(linked, m, 5) -> De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(Re.Out.here(n, Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top)))), Lk.Fn.boot(), 0n))), n, Nil{}), m, 5),
   he: Sigma<&2, &2, Mm.Buffers, m_r =>
     K.P2(Bl.Same3(Sv.Spirv.first(EntryCode(U32.mul(2, U32.from_nat(top)), linked)), m_r),
       K.P2(Bf.SameBuf2(Sv.Spirv.first(EntryCode(U32.mul(2, U32.from_nat(top)), linked)), m_r),
@@ -3197,7 +3197,7 @@ def start.boot.run(+regs: List<&2, Nt.Wd>, +top: Nat, +n: Re.Nums, +at_turn: U32
   +hmost_lt: {U32.is_lt(most, 65536) == True{} : Bool},
   +lim: U32, +hl: {u32.hi30(lim) == Word.zero(2n) : Word(2n)},
   +hlim: {Nat.is_le(List.length(&2, U32, EntryCode(U32.mul(2, U32.from_nat(top)), linked)), U32.to_nat(lim)) == True{} : Bool},
-  hboot_code: @+m: Mm.Buffers -> De.Code(linked, m, 5) -> De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n))), n, Nil{}), m, 5)) ->
+  hboot_code: @+m: Mm.Buffers -> De.Code(linked, m, 5) -> De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(Re.Out.here(n, Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top)))), Lk.Fn.boot(), 0n))), n, Nil{}), m, 5)) ->
   BootEither.of(regs, n, top, U32.mul(2, U32.from_nat(top)), at_turn, max, oks,
     Md.Start(EntryCode(U32.mul(2, U32.from_nat(top)), linked), rounds, grows, ins),
     Sv.Spirv.first(EntryCode(U32.mul(2, U32.from_nat(top)), linked)), ins, Nil{}, most):

@@ -82,8 +82,11 @@ def Tail() -> Sh.Code:
 def Far1() -> Sh.Code:
   Pd.Rest(1n, Far())
 
-def Far3() -> Sh.Code:
+def Far2() -> Sh.Code:
   Pd.Rest(1n, Far1())
+
+def Far3() -> Sh.Code:
+  Pd.Rest(1n, Far2())
 
 def Say() -> Sh.Code:
   Ps.First(Tail())
@@ -114,7 +117,10 @@ def Board.exp() -> Sh.Exp:
 def br.is() -> {Br() == Sh.Code.if{G.V(G.Me()), Far(), Near(), Sh.Code.if{Sh.Exp.k{1}, Say(), Ma.End(), Sh.Code.if{G.V(G.T()), Begin(), Ma.End(), Ma.End()}}} : Sh.Code}:
   {==}
 
-def far.is() -> {Far() == Ma.Let(G.Bank(), Rn.Bank.exp(), Sh.Code.if{Sh.Exp.k{1}, G.Group.slice(G.Epoch.see()), Ma.End(), Far3()}) : Sh.Code}:
+def far.is() -> {Far() == Ma.Let(G.Bank(), Rn.Bank.exp(), Sh.Code.if{Sh.Exp.k{1}, G.Group.slice(G.Epoch.see()), Ma.End(), Far2()}) : Sh.Code}:
+  {==}
+
+def far2.is() -> {Far2() == Ma.Let(G.Mode(), G.K(G.Mode.none()), Far3()) : Sh.Code}:
   {==}
 
 def far3.is() -> {Far3() == Ma.Let(G.Piece(), Piece.exp(), Ma.Let(G.T(), Ma.And(Board.exp(), G.K(29)), Ma.End())) : Sh.Code}:

@@ -738,6 +738,8 @@ def calls.write.buf(cs: List<&2, Fr.Saved>, +n: Re.Nums, +top: Nat, +m: Mm.Buffe
           St.apart.buf(b0, j0, 0, St.At(Nat.add(Nms.n32(), d)), hb0), St.apart.buf(b0, j0, 0, U32.add(St.At(Nat.add(Nms.n32(), d)), 1), hb0), hh),
          words.write.buf(ws, m, b0, j0, v, m2, n, 0, Fr.Fp(d, top, bank), hw, hb0, hws))),
        calls.write.buf(rest, n, top, m, b0, j0, v, m2, hw, hb0, more))
+    case Con{Fr.Floor{}, +rest} Tuple{_, more}:
+      (Unit{}, calls.write.buf(rest, n, top, m, b0, j0, v, m2, hw, hb0, more))
 
 def words.write1.below(ws: List<&2, Nt.Wd>, +m: Mm.Buffers, +b: U32, +k: Nat, +lo: U32, +m2: Mm.Buffers, +n: Re.Nums, +i: Nat,
   +hw: Wrote(m, b, St.At(k), lo, m2), +hk: {N.fits(Nms.n31(), k) == True{} : Bool},
@@ -2880,19 +2882,19 @@ def turn.host.halt(+n: Re.Nums, +top: Nat, +two: U32,
 # Instrs 14 & 15: Host.put(3, loc 3, loc 4) + Jump(Fn.turn()) -> TurnAsk
 # ----------------------------------------------------------------------
 
-def jump.fn.ins(+f: Nt.Fn, +at_f: U32, +rest: List<&2, Cd.Instr>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: U32,
-  +hpl: Re.Place.at(n, f, at_f),
-  hb: Bl.Block(Con{Cd.Instr{Ma.Op.jump{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Word32.fn{f}}, rest}, n, m, pc, kc)) ->
+def jump.fn.ins(+at_f: U32, +rest: List<&2, Cd.Instr>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: U32,
+  +hpl: Re.Place.at(n, Lk.Fn.turn(), at_f),
+  hb: Bl.Block(Con{Cd.Instr{Ma.Op.jump{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Word32.fn{Lk.Fn.turn()}}, rest}, n, m, pc, kc)) ->
   S.Ins(m, pc, fp, 62, 0, at_f, De.Pack(Ma.Op.number(Ma.Op.jump{}), 1, 1, 0), 0, De.Pack(Ma.Op.number(Ma.Op.jump{}), 1, 1, 0), 0):
   (+hc, _) = hb
   +w0 = De.Pack(Ma.Op.number(Ma.Op.jump{}), 1, 1, 0)
-  +ef = fn.number.eq(n, f, at_f, hpl)
+  +ef = fn.number.eq(n, Lk.Fn.turn(), at_f, hpl)
   +hc2 : De.Code([w0, 0, 0, at_f], m, pc) =
-    (%ef : De.Code([w0, 0, 0, _], m, pc); code4.fn.nums(n, w0, f, m, pc, hc))
+    (%ef : De.Code([w0, 0, 0, _], m, pc); code4.fn.nums(n, w0, Lk.Fn.turn(), m, pc, hc))
   +hxy = Bl.any.arg(w0, 0, 0, at_f, m, 0, pc, fp, hc2)
   +at = U32.sub(kc, pc)
   %ef : S.Ins(m, pc, fp, 62, 0, _, w0, 0, w0, 0)
-  De.instr(m, pc, fp, Ma.Op.jump{}, Cd.Ref.mode(Cd.Ref.any{}, at), Cd.Ref.mode(Cd.Ref.any{}, U32.add(at, 0)), 0, Cd.Word32.fn{f}, Nil{}, n,
+  De.instr(m, pc, fp, Ma.Op.jump{}, Cd.Ref.mode(Cd.Ref.any{}, at), Cd.Ref.mode(Cd.Ref.any{}, U32.add(at, 0)), 0, Cd.Word32.fn{Lk.Fn.turn()}, Nil{}, n,
     O.Mode.const{}, O.Mode.const{}, w0, 0, w0, 0, {==}, {==}, {==}, hc, hxy, hxy)
 
 def turn.host.ask.jump(+n: Re.Nums, +top: Nat, +two: U32, +at_turn: U32,
@@ -2955,7 +2957,7 @@ def turn.host.ask.jump(+n: Re.Nums, +top: Nat, +two: U32, +at_turn: U32,
           +hinv2 = Sp.inv.low(n, top, two, s, vs, Nil{}, bank, ws2, m1, m2, lw2, hgs, hvs_top, {==}, hcalm2, hinv1)
           +hinv_nb = inv.drop.loc(n, top, two, s, vs, Nil{}, bank, m2, hinv2)
           +w0 = De.Pack(Ma.Op.number(Ma.Op.jump{}), 1, 1, 0)
-          +hins = jump.fn.ins(Lk.Fn.turn(), at_turn, Nil{}, n, m2, U32.add(pc, 4), U32.add(kc, 0), U32.from_nat(fp), hpl_turn,
+          +hins = jump.fn.ins(at_turn, Nil{}, n, m2, U32.add(pc, 4), U32.add(kc, 0), U32.from_nat(fp), hpl_turn,
             Bl.block.same3([Cd.Instr{Ma.Op.jump{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Word32.fn{Lk.Fn.turn()}}], n, m, m2, U32.add(pc, 4), U32.add(kc, 0), s3_all, hbl15))
           hturn = D.none(62, two, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), 0, acc, 0, at_turn, w0, 0, w0, 0, m2,
             False{}, U32.add(at_turn, 1), U32.from_nat(alt), U32.from_nat(fp), 0, acc, 0, w0, 0, U32.from_nat(alt), m2,
@@ -3592,6 +3594,7 @@ def out.block.cast(+o: Cd.Out, +xs_out: List<&2, Cd.Instr>, +xs: List<&2, Cd.Ins
   +cnt: U32, +top: Nat, +f: Nt.Fn, +arity: Nat, +off: U32,
   +n: Re.Nums, +m: Mm.Buffers, +at_f: U32,
   eo: {o == Cd.Out{cnt, top, xs} : Cd.Out},
+  +eh: {Re.Instrs.here(n, xs) == xs : List<&2, Cd.Instr>},
   eq_xs: {xs == xs_out : List<&2, Cd.Instr>},
   ecnt: {cnt == U32.from_nat(List.length(&2, Cd.Instr, xs)) : U32},
   eoff: {U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n) == off : U32},
@@ -3602,14 +3605,15 @@ def out.block.cast(+o: Cd.Out, +xs_out: List<&2, Cd.Instr>, +xs: List<&2, Cd.Ins
   K.p2.snd(F.At(m, 3, at_f, U32.from_nat(arity)),
     Bl.Block(xs, n, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n))),
     La.out.body.block(cnt, top, xs, f, arity, n, m, at_f, ecnt,
-      (%eo : De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(_, f, arity))), n, Nil{}), m, at_f); hc)))
+      (%Equal.sym(List<&2, Cd.Instr>, Re.Instrs.here(n, xs), xs, eh) : De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(Cd.Out{cnt, top, _}, f, arity))), n, Nil{}), m, at_f);
+       (%eo : De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(_, f, arity))), n, Nil{}), m, at_f); hc))))
 
 # LAW: De.Code of Cd.Out.body(Turn.out(), Fn.turn(), 0n) at at_turn yields Bl.Block(Out.xs(Turn.out()), ..., at_turn + 1, at_turn + 77)
 def turn.out.block(+n: Re.Nums, +m: Mm.Buffers, +at_turn: U32,
   hc: De.Code(De.Link.words(Re.Body.here(n, La.Body.ws(Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n))), n, Nil{}), m, at_turn)) ->
   Bl.Block(Out.xs(Lk.Turn.out()), n, m, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)):
   out.block.cast(Lk.Turn.out(), Out.xs(Lk.Turn.out()), Turn.xs0(), 19, 5n, Lk.Fn.turn(), 0n, 76, n, m, at_turn,
-    turn.out.eq(), turn.xs0.out.eq(), turn.xs0.cnt.eq(), turn.xs0.shln.eq(), hc)
+    turn.out.eq(), {==}, turn.xs0.out.eq(), turn.xs0.cnt.eq(), turn.xs0.shln.eq(), hc)
 
 # Full single-turn simulation of Turn.out()
 # -----------------------------------------

@@ -341,6 +341,72 @@ def say(es: List<&2, S.Entry>, +i: U32, +own: Nat, +b: U32, +fc: U32, +ready: U3
     case Con{S.Entry{+id, _, +p, _}, +rest} Tuple{(+hj, _), r} Tuple{x, h}:
       (say.one(D.Is.dropped(D.Slot{S.Bytes(id), S.Phase.number(p)}, i, 0, fc, ready), own, id, b, rl, fin, m, hi, hj, t, ta, o, x), say(rest, U32.inc(i), own, b, fc, ready, rl, fin, m, v, hi, t, ta, o, r, h))
 
+# No word of the memory gets 2, which would say that there is a value
+# ---------------------------------------------------------------------
+
+def No.two(cs: St.Stores()) -> Data:
+  match cs:
+    case Nil{}:
+      Unit
+    case Con{St.Store{b, _, x}, rest}:
+      Gc.And(Gc.Alt({U32.is_eq(b, 1) == False{} : Bool}, {U32.is_eq(x, 2) == False{} : Bool}), No.two(rest))
+
+def Never.two(+v: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  Hp.Ex(St.Stores(), cs => Gc.And({u == St.After(cs, v) : Mm.Buffers}, Gc.And(St.There(cs, v), No.two(cs))))
+
+def no.two.app(ds: St.Stores(), +cs: St.Stores(), h: No.two(ds), g: No.two(cs)) -> No.two(List.append(&2, St.Store, ds, cs)):
+  match ds h:
+    case Nil{} _:
+      g
+    case Con{St.Store{_, _, _}, +rest} Tuple{x, h}:
+      (x, no.two.app(rest, cs, h, g))
+
+def never.then(+v: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, h: Never.two(v, u), g: Never.two(u, w)) -> Never.two(v, w):
+  (+cs, (+e, (+t, a))) = h
+  (+ds, (+f, (x, b))) = g
+  (List.append(&2, St.Store, ds, cs), (Equal.trans(Mm.Buffers, w, St.After(ds, u), St.After(List.append(&2, St.Store, ds, cs), v), f,
+      (%Equal.sym(Mm.Buffers, u, St.After(cs, v), e) : {St.After(ds, _) == St.After(List.append(&2, St.Store, ds, cs), v) : Mm.Buffers}; Equal.sym(Mm.Buffers, St.After(List.append(&2, St.Store, ds, cs), v), St.After(ds, St.After(cs, v)), Ts.after.app(ds, cs, v)))),
+    (Ts.there.app(ds, cs, v, (%e : St.There(ds, _); x), t), no.two.app(ds, cs, b, a))))
+
+def ones.no.two(cs: St.Stores(), h: F.Ones(cs)) -> No.two(cs):
+  match cs h:
+    case Nil{} _:
+      Unit{}
+    case Con{St.Store{+b, _, +x}, +rest} Tuple{_, (+e, h)}:
+      (Inr{(%Equal.sym(U32, x, 1, e) : {U32.is_eq(_, 2) == False{} : Bool}; {==})}, ones.no.two(rest, h))
+
+# what a word of the memory says that is not 2
+def Quiet.at(+u: Mm.Buffers, +j: U32) -> Data:
+  Hp.Ex(U32, x => Gc.And({Me.Read(u, 1, j) == Some{x} : Maybe<&2, U32>}, {U32.is_eq(x, 2) == False{} : Bool}))
+
+def Quiet.got(+m: Maybe<&2, U32>) -> Data:
+  Hp.Ex(U32, x => Gc.And({m == Some{x} : Maybe<&2, U32>}, {U32.is_eq(x, 2) == False{} : Bool}))
+
+def quiet.if(p: Bool, q: Bool, +x: U32, +m: Maybe<&2, U32>, o: Gc.Alt({p == False{} : Bool}, {U32.is_eq(x, 2) == False{} : Bool}), h: Quiet.got(m)) -> Quiet.got(Bool.pick(Maybe<&2, U32>, Bool.and(p, q), Some{x}, m)):
+  match p q o:
+    case True{} True{} Inl{e}:
+      K.ft(Quiet.got(Some{x}), e)
+    case True{} True{} Inr{e}:
+      (x, ({==}, e))
+    case True{} False{} _:
+      h
+    case False{} _ _:
+      h
+
+def quiet.get(cs: St.Stores(), +v: Mm.Buffers, +j: U32, n: No.two(cs), h: Quiet.at(v, j)) -> Quiet.got(St.Get(cs, v, 1, j)):
+  match cs n:
+    case Nil{} _:
+      h
+    case Con{St.Store{+b, +i, +x}, +rest} Tuple{o, n}:
+      quiet.if(U32.is_eq(b, 1), U32.is_eq(i, j), x, St.Get(rest, v, 1, j), o, quiet.get(rest, v, j, n, h))
+
+# LEMMA
+def quiet(+v: Mm.Buffers, +u: Mm.Buffers, +j: U32, n: Never.two(v, u), h: Quiet.at(v, j)) -> Quiet.at(u, j):
+  (+cs, (+e, (t, n))) = n
+  %Equal.sym(Mm.Buffers, u, St.After(cs, v), e) : Quiet.got(Me.Read(_, 1, j))
+  %Equal.sym(Maybe<&2, U32>, Me.Read(St.After(cs, v), 1, j), St.Get(cs, v, 1, j), St.get(cs, v, 1, j, t)) : Quiet.got(_)
+  quiet.get(cs, v, j, n, h)
+
 # The law
 # -------
 
@@ -350,10 +416,10 @@ def Rl(+two: Nat) -> U32:
 # what the lane u has then. q: a jump had a wrong number of words; then the first word is 0, so the host does not hear of it
 def Failed(+v: Mm.Buffers, +u: Mm.Buffers, +q: Bool, +end: U32, +two: Nat, +id: Nat, +es: List<&2, S.Entry>, +b: U32, +fc: U32, +ready: U32) -> Data:
   Gc.And(S.Control.is(u, 0, Bool.pick(U32, q, 0, end)), Gc.And(Gc.And(S.Note.is(u, id, U32.add(2, J.Other(b)), 3), Gc.And(S.Link.is(u, two, G.At.echo(), Sy.Back(id, b)), Gc.And(S.Link.is(u, two, U32.inc(G.At.echo()), 3), S.Link.is(u, two, 17, 0)))),
-    Gc.And(Dropped.say(es, 1, b, fc, ready, u), J.Writes(v, u, [0, J.Link.word(two, G.At.echo()), J.Link.word(two, U32.inc(G.At.echo())), J.Link.word(two, 17)], List.append(&2, U32, Places(es, b), [Sy.Note.at(id, b)])))))
+    Gc.And(Gc.And(Dropped.say(es, 1, b, fc, ready, u), Never.two(v, u)), J.Writes(v, u, [0, J.Link.word(two, G.At.echo()), J.Link.word(two, U32.inc(G.At.echo())), J.Link.word(two, 17)], List.append(&2, U32, Places(es, b), [Sy.Note.at(id, b)])))))
 
 # STATEMENT. The task has the own work id and the offers es, and has failed. The run goes on with Rest: the lane has no entry, its own record says 3 in the bank of the next dispatch, each record that it drops says that
-# nobody needs it, and each other word is as it was
+# nobody needs it, no word of the memory became 2 (a value), and each other word is as it was
 def Failed.law() -> Type:
   @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+v: Mm.Buffers -> @+two: Nat -> @+l: Nat -> @+id: Nat -> @+o: S.Offer -> @+fs: S.Frames() -> @+es: List<&2, S.Entry> -> @+k: Nat -> @+b: U32 -> @+ready: U32 -> @+fail: U32 -> @+me: U32 -> @+aside: U32 -> @+end: U32 ->
     {U32.is_ne(F.Fails(B.Fail(B.Is.wrong(me, aside, end), fail), me, aside), 0) == True{} : Bool} -> Sw.Small(two) -> Le.Room(vs) -> F.Known(vs, Rl(two), b, Gr.U(k), ready, fail, me, aside) -> S.View.of(bs, l, two, v) -> S.Control.is(v, 0, end) ->
@@ -376,6 +442,13 @@ def wrong.writes(q: Bool, +v: Mm.Buffers, +i: W.In(v, 0, 0)) -> J.Writes(v, B.Me
       ([St.Store{0, 0, 0}], ({==}, ((i, Unit{}), (Inl{({==}, Inl{{==}})}, Unit{}))))
     case False{}:
       Ts.writes.none(v, [0], Nil{})
+
+def wrong.never(q: Bool, +v: Mm.Buffers, +i: W.In(v, 0, 0)) -> Never.two(v, B.Mem(q, v)):
+  match q:
+    case True{}:
+      ([St.Store{0, 0, 0}], ({==}, ((i, Unit{}), (Inl{{==}}, Unit{}))))
+    case False{}:
+      (Nil{}, ({==}, (Unit{}, Unit{})))
 
 def own.writes(+m: Mm.Buffers, +two: Nat, +id: Nat, +b: U32, +t: St.There(Sy.All(Rl(two), id, b, 3), m)) -> J.Writes(m, St.After(Sy.All(Rl(two), id, b, 3), m), [J.Link.word(two, G.At.echo()), J.Link.word(two, U32.inc(G.At.echo())), J.Link.word(two, 17)], [Sy.Note.at(id, b)]):
   (Sy.All(Rl(two), id, b, 3), ({==}, (t, (Inl{({==}, Inr{Inr{Inl{{==}}}})}, (Inl{({==}, Inr{Inl{{==}}})}, (Inl{({==}, Inl{{==}})}, (Inr{({==}, Inl{{==}})}, Unit{})))))))
@@ -418,7 +491,8 @@ def finish(+v: Mm.Buffers, +q: Bool, +end: U32, +two: Nat, +sm: Sw.Small(two), +
   +cw = {(cs, ({==}, (t, in))) : J.Writes(m, St.After(cs, m), Nil{}, Places(es, b))}
   (first(q, v, St.After(Sy.All(Rl(two), id, b, 3), St.After(cs, m)), end, two, sm, List.append(&2, U32, Places(es, b), [Sy.Note.at(id, b)]), i, hc, Ts.writes.then(m, St.After(cs, m), St.After(Sy.All(Rl(two), id, b, 3), St.After(cs, m)), Nil{}, Places(es, b), ms, [Sy.Note.at(id, b)], cw, w2)),
   (F.said()(m)(two)(id)(b)(fc)(ready)(Slots(id, es, ds))(ro)(w),
-    (say(es, 1, id, b, fc, ready, Rl(two), cs, m, v, hi, t, ta, o, rm, told(es, ds, 1, b, fc, ready, c0)),
+    ((say(es, 1, id, b, fc, ready, Rl(two), cs, m, v, hi, t, ta, o, rm, told(es, ds, 1, b, fc, ready, c0)),
+      never.then(v, m, St.After(Sy.All(Rl(two), id, b, 3), St.After(cs, m)), wrong.never(q, v, i), never.then(m, St.After(cs, m), St.After(Sy.All(Rl(two), id, b, 3), St.After(cs, m)), (cs, ({==}, (t, ones.no.two(cs, o)))), (Sy.All(Rl(two), id, b, 3), ({==}, (ta, (Inl{{==}}, (Inl{{==}}, (Inl{{==}}, (Inr{{==}}, Unit{})))))))))),
       Ts.writes.then(v, St.After(cs, m), St.After(Sy.All(Rl(two), id, b, 3), St.After(cs, m)), [0], Places(es, b), [J.Link.word(two, G.At.echo()), J.Link.word(two, U32.inc(G.At.echo())), J.Link.word(two, 17)], [Sy.Note.at(id, b)], w1, w2))))
 
 def one.more(+c: Nat, +d: Nat) -> {Nat.add(1n+c, d) == Nat.add(d, Nat.add(c, 1n)) : Nat}:
@@ -434,8 +508,12 @@ def is.eight(+n: Nat, e: {n == 8n : Nat}) -> {Nat.is_eq(n, 8n) == True{} : Bool}
   %Equal.sym(Nat, n, 8n, e) : {Nat.is_eq(_, 8n) == True{} : Bool}
   {==}
 
-def with.places(+vs: List<&2, U32>, +bs: Mm.Buffers, +v: Mm.Buffers, +two: Nat, +l: Nat, +id: Nat, +o: S.Offer, +fs: S.Frames(), +es: List<&2, S.Entry>, +k: Nat, +b: U32, +ready: U32, +fail: U32, +me: U32, +aside: U32, +end: U32, +f: {U32.is_ne(F.Fails(B.Fail(B.Is.wrong(me, aside, end), fail), me, aside), 0) == True{} : Bool}, +sm: Sw.Small(two), +r: Le.Room(vs), +kn: F.Known(vs, Rl(two), b, Gr.U(k), ready, fail, me, aside), +vw: S.View.of(bs, l, two, v), +hc: S.Control.is(v, 0, end),
-    +ho: S.Own.at(Some{S.Own{id, o, fs}}, v, two), +n8: Gc.Le(1n+List.length(&2, S.Entry, es), 8n), +le: Gc.Le(k, 1n+List.length(&2, S.Entry, es)), +rm: Records.in(es, b, v), +hi: {N.fits(Nu.n32(), End(id)) == True{} : Bool}, +wn: W.In(v, 1, Sy.Note.at(id, b)),
+# the links that it writes for its own work are there
+def own.room(+bs: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +id: Nat, +b: U32, +sm: Sw.Small(two), +vw: S.View.of(bs, l, two, v), wn: W.In(v, 1, Sy.Note.at(id, b))) -> F.Own.room(Rl(two), id, b, v):
+  (wn, (link.in(bs, two, l, v, U32.to_nat(G.At.echo()), Ln.there(bs, two, l, v, U32.to_nat(G.At.echo()), {==}, sm, vw)), (link.in(bs, two, l, v, U32.to_nat(U32.inc(G.At.echo())), Ln.there(bs, two, l, v, U32.to_nat(U32.inc(G.At.echo())), {==}, sm, vw)), link.in(bs, two, l, v, 17n, Ln.there(bs, two, l, v, 17n, {==}, sm, vw)))))
+
+def with.places(+vs: List<&2, U32>, +v: Mm.Buffers, +two: Nat, +id: Nat, +o: S.Offer, +fs: S.Frames(), +es: List<&2, S.Entry>, +k: Nat, +b: U32, +ready: U32, +fail: U32, +me: U32, +aside: U32, +end: U32, +f: {U32.is_ne(F.Fails(B.Fail(B.Is.wrong(me, aside, end), fail), me, aside), 0) == True{} : Bool}, +sm: Sw.Small(two), +r: Le.Room(vs), +kn: F.Known(vs, Rl(two), b, Gr.U(k), ready, fail, me, aside), +hc: S.Control.is(v, 0, end),
+    +ho: S.Own.at(Some{S.Own{id, o, fs}}, v, two), +n8: Gc.Le(1n+List.length(&2, S.Entry, es), 8n), +le: Gc.Le(k, 1n+List.length(&2, S.Entry, es)), +rm: Records.in(es, b, v), +hi: {N.fits(Nu.n32(), End(id)) == True{} : Bool}, +w: F.Own.room(Rl(two), id, b, v),
     h: Hp.Ex(Lv.Ones(), ds => Gc.And({P.Count(List.append(&2, Lv.One, P.Ones(Some{S.Own{id, o, fs}}, es), ds)) == 8n : Nat}, Lv.Entries.at(List.append(&2, Lv.One, P.Ones(Some{S.Own{id, o, fs}}, es), ds), v, two, 0n)))) ->
       Hp.Ex(Mm.Buffers, u => Gc.And({R.Run(G.Group.end(), 0, 0, vs, v) == R.Run(B.Rest(), 0, 0, Le.Puts(F.Vars(), B.Vars(B.Is.wrong(me, aside, end), vs)), u) : R.End()}, Failed(v, u, B.Is.wrong(me, aside, end), end, two, id, es, b, Gr.U(k), ready))):
   match h:
@@ -448,11 +526,10 @@ def with.places(+vs: List<&2, U32>, +bs: Mm.Buffers, +v: Mm.Buffers, +two: Nat, 
       +le1 = {(%Equal.sym(Nat, Nat.add(List.length(&2, S.Entry, es), 1n), 1n+List.length(&2, S.Entry, es), K.add.comm(List.length(&2, S.Entry, es), 1n)) : Li.Le(k, _); le) : Li.Le(k, Nat.add(List.length(&2, S.Entry, es), 1n))}
       +hn = {(%Equal.sym(Nat, Nat.add(P.Count(ds), Nat.add(List.length(&2, S.Entry, es), 1n)), 8n, cat.len(es, ds, c)) : Li.Le(_, 8n); {==}) : Li.Le(Nat.add(P.Count(ds), Nat.add(List.length(&2, S.Entry, es), 1n)), 8n)}
       +ro = {(give.no(D.Is.dropped(D.Slot{S.Bytes(id), 3}, 0, 0, Gr.U(k), ready), v, D.Place(S.Bytes(id), b), own.stays(id, 0, Gr.U(k), ready)), rooms.es(es, ds, 1n, b, Gr.U(k), ready, v, rm, rooms.rest(ds, Nat.add(List.length(&2, S.Entry, es), 1n), k, b, ready, v, hk, le1, hn))) : D.Rooms(ss, 0, b, 0, Gr.U(k), ready, v)}
-      +w = {(wn, (link.in(bs, two, l, v, U32.to_nat(G.At.echo()), Ln.there(bs, two, l, v, U32.to_nat(G.At.echo()), {==}, sm, vw)), (link.in(bs, two, l, v, U32.to_nat(U32.inc(G.At.echo())), Ln.there(bs, two, l, v, U32.to_nat(U32.inc(G.At.echo())), {==}, sm, vw)), link.in(bs, two, l, v, 17n, Ln.there(bs, two, l, v, 17n, {==}, sm, vw))))) : F.Own.room(Rl(two), id, b, v)}
       (F.After(ss, Rl(two), id, b, Gr.U(k), ready, B.Mem(q, v)),
         (B.gives.back()(vs)(v)(two)(id)(b)(Gr.U(k))(ready)(fail)(me)(aside)(end)(ss)(f)(sm)(r)(kn)(hc)(Equal.trans(Nat, List.length(&2, D.Slot, ss), P.Count(ws), 8n, P.slots.count(ws), c))(P.slots(ws, v, two, is.eight(P.Count(ws), c), at))(ro)(own.link(id, o, fs, v, two, ho))(bytes(id, hi))(w),
           finish(v, q, end, two, sm, hc, id, es, ds, k, b, ready, hk, le1, hn, i, hi, rm, B.rooms(ss, 0, q, v, b, Gr.U(k), ready, i, ro), B.own(q, v, Rl(two), id, b, i, w))))
 
 def failed() -> Failed.law():
   +vs => +bs => +v => +two => +l => +id => +o => +fs => +es => +k => +b => +ready => +fail => +me => +aside => +end => +f => +sm => +r => +kn => +vw => +hc => +ho => +hs => +n8 => +le => +rm => +hi => +wn =>
-    with.places(vs, bs, v, two, l, id, o, fs, es, k, b, ready, fail, me, aside, end, f, sm, r, kn, vw, hc, ho, n8, le, rm, hi, wn, P.places()(bs)(two)(l)(v)(Some{S.Own{id, o, fs}})(es)(sm)(vw)(ho)(hs)(n8))
+    with.places(vs, v, two, id, o, fs, es, k, b, ready, fail, me, aside, end, f, sm, r, kn, hc, ho, n8, le, rm, hi, own.room(bs, two, l, v, id, b, sm, vw, wn), P.places()(bs)(two)(l)(v)(Some{S.Own{id, o, fs}})(es)(sm)(vw)(ho)(hs)(n8))

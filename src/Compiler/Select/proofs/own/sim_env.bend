@@ -2,15 +2,15 @@
 
 import Base
 import ./sim_spec.bend as SsQ
-import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/arr_hold.bend as Ah
+import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../../../Native/impl.bend as Nt
 import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
-import ../sim_array.bend as Sy
 import ../../../Runtime/proofs/arr_half.bend as Af
 import ../../impl.bend as Sl
+import ../sim_array.bend as Sy
 import ../sim_env.bend as Me9
 import ../../../Flow/impl.bend as Fl
 import ../rel.bend as Re
@@ -75,14 +75,22 @@ def exp.next(+own9: Ow.Own, e: Nt.Exp, +z: Gc.Tree, +ls: List<&2, Nt.Wd>, +h: Ss
     case Nt.Exp.op{_, _, _} _: Empty.absurd(Empty, holds)
     case Nt.Exp.if{+o, +e1, +e2, +e3, +e4} c: half.next(own9, Nt.Exp.if{o, e1, e2, e3, e4}, z, ls, h, k, a, after, x, c)
 
+def exp.loc(+own9: Ow.Own, h: Ss.Here, +i: Nat, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, g: {Nt.Wds.get(ls, i) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Nt.State.exp(SsQ.Here.state(own9, h), Nt.Exp.loc{i}, ls) == Some{w} : Maybe<&2, Nt.Wd>}:
+  match h:
+    case Ss.Here{_, _, _, _, _}: g
+
+def exp.imm(+own9: Ow.Own, h: Ss.Here, +w: Nt.Wd, +ls: List<&2, Nt.Wd>) -> {Nt.State.exp(SsQ.Here.state(own9, h), Nt.Exp.imm{w}, ls) == Some{w} : Maybe<&2, Nt.Wd>}:
+  match h:
+    case Ss.Here{_, _, _, _, _}: {==}
+
 def Evals(+own9: Ow.Own, e: Nt.Exp, +z: Gc.Tree, +ls: List<&2, Nt.Wd>, +h: Ss.Here) -> Data:
-  Hp.Ex(Nt.Wd, w => Gc.And({Nt.State.exp(Ss.Here.state(h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}, SsQ.Here.holds(own9, h, z, w)))
+  Hp.Ex(Nt.Wd, w => Gc.And({Nt.State.exp(SsQ.Here.state(own9, h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}, SsQ.Here.holds(own9, h, z, w)))
 
 def load.eval(+own9: Ow.Own, e: Nt.Exp, +i: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +z: Gc.Tree, +value: Ss.T(Sh.Is.value(z)), +ls: List<&2, Nt.Wd>, holds: Load.holds(own9, e, i, z, ls, h)) ->
   Evals(own9, Nt.Exp.load{e, i}, z, ls, h):
   match e holds:
     case Nt.Exp.loc{+l} Tuple{+w, Tuple{+t, Tuple{+d, Tuple{+zs, Tuple{g, Tuple{no, Tuple{c, at}}}}}}}:
-      ShQ.load(own9, x, fine, h, live, t, no, d, zs, w, c, i, z, at, value, Nt.Exp.loc{l}, ls, Me9.exp.loc(h, l, ls, w, g))
+      ShQ.load(own9, x, fine, h, live, t, no, d, zs, w, c, i, z, at, value, Nt.Exp.loc{l}, ls, exp.loc(own9, h, l, ls, w, g))
     case Nt.Exp.imm{+u} _: Empty.absurd(Evals(own9, Nt.Exp.load{Nt.Exp.imm{u}, i}, z, ls, h), holds)
     case Nt.Exp.reg{+u} _: Empty.absurd(Evals(own9, Nt.Exp.load{Nt.Exp.reg{u}, i}, z, ls, h), holds)
     case Nt.Exp.load{+u, +v} _: Empty.absurd(Evals(own9, Nt.Exp.load{Nt.Exp.load{u, v}, i}, z, ls, h), holds)
@@ -98,8 +106,8 @@ def half.eval(+own9: Ow.Own, +e: Nt.Exp, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: 
 
 def exp.eval(+own9: Ow.Own, e: Nt.Exp, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +z: Gc.Tree, +value: Ss.T(Sh.Is.value(z)), +ls: List<&2, Nt.Wd>, holds: Exp.holds(own9, e, z, ls, h)) -> Evals(own9, e, z, ls, h):
   match e holds:
-    case Nt.Exp.loc{+i} Tuple{+w, Tuple{g, c}}: (w, (Me9.exp.loc(h, i, ls, w, g), c))
-    case Nt.Exp.imm{+w} c: (w, (Me9.exp.imm(h, w, ls), c))
+    case Nt.Exp.loc{+i} Tuple{+w, Tuple{g, c}}: (w, (exp.loc(own9, h, i, ls, w, g), c))
+    case Nt.Exp.imm{+w} c: (w, (exp.imm(own9, h, w, ls), c))
     case Nt.Exp.load{e2, +i} c: load.eval(own9, e2, i, x, fine, h, live, z, value, ls, c)
     case Nt.Exp.reg{+u} _: Empty.absurd(Evals(own9, Nt.Exp.reg{u}, z, ls, h), holds)
     case Nt.Exp.field{+j, +u, +v} _: Empty.absurd(Evals(own9, Nt.Exp.field{j, u, v}, z, ls, h), holds)
