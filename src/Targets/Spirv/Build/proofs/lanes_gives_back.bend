@@ -61,12 +61,19 @@ def Fail(q: Bool, +fail: U32) -> U32:
     case False{}:
       fail
 
+# d: what comes after both parts. It is Rest in Group.end, and the save alone in Save.code of ./lanes_lane.bend
+def Ends(+d: Sh.Code) -> Sh.Code:
+  G.Seq(G.Wrong(), G.Seq(F.Part(), d))
+
 # STATEMENT. The lane has failed: it goes on with Rest, without entries, and its work is given back. What After says of the records is Dropped.law and Said.law of ./lanes_fails.bend
-def Gives.back.law() -> Type:
+def Gives.back.of(+d: Sh.Code) -> Type:
   @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+two: Nat -> @+id: Nat -> @+b: U32 -> @+fc: U32 -> @+ready: U32 -> @+fail: U32 -> @+me: U32 -> @+aside: U32 -> @+end: U32 -> @+es: D.Slots() ->
     {U32.is_ne(F.Fails(Fail(Is.wrong(me, aside, end), fail), me, aside), 0) == True{} : Bool} -> Sw.Small(two) -> Le.Room(vs) -> F.Known(vs, Gr.U(Sl.Slice.links(two)), b, fc, ready, fail, me, aside) -> S.Control.is(v, 0, end) -> {List.length(&2, D.Slot, es) == 8n : Nat} -> D.Slots.at(es, 0, v, Gr.U(Sl.Slice.links(two))) -> D.Rooms(es, 0, b, 0, fc, ready, v) ->
       S.Link.is(v, two, G.At.own(), S.Bytes(id)) -> {N.fits(Nu.n32(), Nat.mul(8n, id)) == True{} : Bool} -> F.Own.room(Gr.U(Sl.Slice.links(two)), id, b, v) ->
-        {R.Run(G.Group.end(), 0, 0, vs, v) == R.Run(Rest(), 0, 0, Le.Puts(F.Vars(), Vars(Is.wrong(me, aside, end), vs)), F.After(es, Gr.U(Sl.Slice.links(two)), id, b, fc, ready, Mem(Is.wrong(me, aside, end), v))) : R.End()}
+        {R.Run(Ends(d), 0, 0, vs, v) == R.Run(d, 0, 0, Le.Puts(F.Vars(), Vars(Is.wrong(me, aside, end), vs)), F.After(es, Gr.U(Sl.Slice.links(two)), id, b, fc, ready, Mem(Is.wrong(me, aside, end), v))) : R.End()}
+
+def Gives.back.law() -> Type:
+  Gives.back.of(Rest())
 
 # STATEMENT. The lane has not failed: Rest comes at once, and nothing changed
 def Goes.on.law() -> Type:
@@ -189,27 +196,30 @@ def in.first(+v: Mm.Buffers, +end: U32, h: S.Control.is(v, 0, end)) -> W.In(v, 0
 # Both parts
 # ----------
 
-def after.part(+vs: List<&2, U32>, +v: Mm.Buffers, +ws: List<&2, U32>, +u: Mm.Buffers, e: J.Runs(F.Part(), vs, v, ws, u)) -> {R.Run(G.Seq(F.Part(), Rest()), 0, 0, vs, v) == R.Run(Rest(), 0, 0, ws, u) : R.End()}:
-  R.if.yes(z => {z == R.Run(Rest(), 0, 0, ws, u) : R.End()}, G.K(1), F.Part(), Ma.End(), Rest(), 0, 0, vs, v, 1, {==}, {==},
-    (%Equal.sym(R.End(), R.Run(F.Part(), 0, 0, vs, v), Some{Me.St{ws, u}}, e) : {R.Then(_, Rest(), 0, 0) == R.Run(Rest(), 0, 0, ws, u) : R.End()}; {==}))
+def after.part(+d: Sh.Code, +vs: List<&2, U32>, +v: Mm.Buffers, +ws: List<&2, U32>, +u: Mm.Buffers, e: J.Runs(F.Part(), vs, v, ws, u)) -> {R.Run(G.Seq(F.Part(), d), 0, 0, vs, v) == R.Run(d, 0, 0, ws, u) : R.End()}:
+  R.if.yes(z => {z == R.Run(d, 0, 0, ws, u) : R.End()}, G.K(1), F.Part(), Ma.End(), d, 0, 0, vs, v, 1, {==}, {==},
+    (%Equal.sym(R.End(), R.Run(F.Part(), 0, 0, vs, v), Some{Me.St{ws, u}}, e) : {R.Then(_, d, 0, 0) == R.Run(d, 0, 0, ws, u) : R.End()}; {==}))
 
 def lows() -> Lows(8n, 0):
   (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), Unit{}))))))))
 
-def gives.back() -> Gives.back.law():
+def gives.back.of(+d: Sh.Code) -> Gives.back.of(d):
   +vs => +v => +two => +id => +b => +fc => +ready => +fail => +me => +aside => +end => +es => +f => +sm => +r => +k => +hc => +n => +sl => +ro => +ho => +fi => +w =>
     +rl = Gr.U(Sl.Slice.links(two))
     +q = Is.wrong(me, aside, end)
     +i = in.first(v, end, hc)
     +ws = Vars(q, vs)
     +m = Mem(q, v)
-    Equal.trans(R.End(), R.Run(G.Group.end(), 0, 0, vs, v), R.Run(G.Seq(F.Part(), Rest()), 0, 0, ws, m), R.Run(Rest(), 0, 0, Le.Puts(F.Vars(), ws), F.After(es, rl, id, b, fc, ready, m)),
-      wrong(q, G.Seq(F.Part(), Rest()), vs, v, X(me, aside, end), test(vs, v, rl, b, fc, ready, fail, me, aside, end, k, hc), D.bits(U32.is_ne(U32.or(me, aside), 0), U32.is_eq(end, 6)), i),
-      after.part(ws, m, Le.Puts(F.Vars(), ws), F.After(es, rl, id, b, fc, ready, m),
+    Equal.trans(R.End(), R.Run(Ends(d), 0, 0, vs, v), R.Run(G.Seq(F.Part(), d), 0, 0, ws, m), R.Run(d, 0, 0, Le.Puts(F.Vars(), ws), F.After(es, rl, id, b, fc, ready, m)),
+      wrong(q, G.Seq(F.Part(), d), vs, v, X(me, aside, end), test(vs, v, rl, b, fc, ready, fail, me, aside, end, k, hc), D.bits(U32.is_ne(U32.or(me, aside), 0), U32.is_eq(end, 6)), i),
+      after.part(d, ws, m, Le.Puts(F.Vars(), ws), F.After(es, rl, id, b, fc, ready, m),
         F.fails()(ws)(m)(rl)(id)(b)(fc)(ready)(Fail(q, fail))(me)(aside)(es)(f)(room(q, vs, r))(known(q, vs, rl, b, fc, ready, fail, me, aside, r, k))(n)(slots(es, 0, q, v, two, sm, i, (%Equal.sym(Nat, List.length(&2, D.Slot, es), 8n, n) : Lows(_, 0); lows()), sl))(rooms(es, 0, q, v, b, fc, ready, i, ro))(link(q, v, two, G.At.own(), S.Bytes(id), sm, i, {==}, ho))(fi)(own(q, v, rl, id, b, i, w))))
+
+def gives.back() -> Gives.back.law():
+  gives.back.of(Rest())
 
 def goes.on() -> Goes.on.law():
   +vs => +v => +rl => +b => +fc => +ready => +fail => +me => +aside => +end => +e => +f => +k => +hc =>
     Equal.trans(R.End(), R.Run(G.Group.end(), 0, 0, vs, v), R.Run(G.Seq(F.Part(), Rest()), 0, 0, vs, v), R.Run(Rest(), 0, 0, vs, v),
       wrong(False{}, G.Seq(F.Part(), Rest()), vs, v, X(me, aside, end), test(vs, v, rl, b, fc, ready, fail, me, aside, end, k, hc), Equal.trans(Bool, U32.is_ne(X(me, aside, end), 0), Is.wrong(me, aside, end), False{}, D.bits(U32.is_ne(U32.or(me, aside), 0), U32.is_eq(end, 6)), e), in.first(v, end, hc)),
-      after.part(vs, v, vs, v, F.keeps()(vs)(v)(rl)(b)(fc)(ready)(fail)(me)(aside)(f)(k)))
+      after.part(Rest(), vs, v, vs, v, F.keeps()(vs)(v)(rl)(b)(fc)(ready)(fail)(me)(aside)(f)(k)))

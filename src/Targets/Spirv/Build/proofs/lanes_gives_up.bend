@@ -186,7 +186,7 @@ def ending(+ws: Gt.Vars(), +y: Mm.Buffers, +two: Nat, +x: U32, +id: Nat, +o: S.O
       +u = Full(y, two, x)
       +os = List.append(&2, Lv.One, P.Ones(Some{S.Own{id, o, fs}}, es), ds)
       %right(me, aside) : Back(ws, u, _, two, id, es, b, k, ready)
-      Fd.with.places(ws, u, two, id, o, fs, es, k, b, ready, 1, me, aside, 0, fails(B.Is.wrong(me, aside, 0), me, aside, hl), sm, r, kn,
+      Fd.with.places(B.Rest(), ws, u, two, id, o, fs, es, k, b, ready, 1, me, aside, 0, fails(B.Is.wrong(me, aside, 0), me, aside, hl), sm, r, kn,
         Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 0), Me.Read(y, 0, 0), Some{0}, stays(y, two, x, 0, 0, i, Q.eq.sym(0, J.Link.word(two, G.At.full()), False{}, B.far(two, G.At.full(), sm, {==}))), hc),
         own(id, o, fs, y, two, x, i, ho), n8, le, records(es, y, two, x, b, i, rm), hi,
         (in(y, two, x, 1, Sy.Note.at(id, b), i, w1), (in(y, two, x, 0, U32.add(Fd.Rl(two), G.At.echo()), i, w2), (in(y, two, x, 0, U32.add(Fd.Rl(two), U32.inc(G.At.echo())), i, w3), in(y, two, x, 0, U32.add(Fd.Rl(two), 17), i, w4)))),
