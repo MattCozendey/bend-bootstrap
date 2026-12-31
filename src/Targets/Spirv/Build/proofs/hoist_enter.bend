@@ -144,7 +144,7 @@ def Still(+ps: Pts(), +f: Nt.Fn, +x: Fl.Block, +y: Fl.Block) -> Data:
 # the same, and the block of f does not push g any more
 def Early(+ps: Pts(), +f: Nt.Fn, +x: Fl.Block, +y: Fl.Block) -> Data:
   Sigma<&2, &2, Nt.Fn, +g => Sigma<&2, &2, Atoms(), +as => Sigma<&2, &2, Nat, +n => Sigma<&2, &2, Fl.Code, +c => Sigma<&2, &2, Nt.Home, +h => Sigma<&2, &2, Bls(), +all => Sigma<&2, &2, Gb.Hoists(), +t =>
-    K.P2(K.P2(Where(ps, h, all, t), Tr(H.Code.is_framed(Fl.Code.push{g, as, c}, h, all))), K.P2(K.P2(Tr(Gb.Atoms.are_early(as)), K.P2(Tr(H.Atoms.are_below(as, n)), {Get(t, g) == None{} : Hm()})),
+    K.P2(K.P2(Where(ps, h, all, t), Tr(H.Code.is_framed(Fl.Code.push{g, as, c}, h, all))), K.P2(K.P2(Tr(H.Atoms.are_early(as)), K.P2(Tr(H.Atoms.are_below(as, n)), {Get(t, g) == None{} : Hm()})),
       K.P2({H.Parts.at(ps, f) == Some{Gb.Hoist{f, g, as}} : Hm()}, K.P2({x == Fl.Block{f, Fl.Way.frame{}, n, Fl.Code.push{g, as, c}} : Fl.Block}, {y == Fl.Block{f, Fl.Way.frame{}, n, Gb.Code.hoist(c, t)} : Fl.Block}))))>>>>>>>
 
 def Entered(+ps: Pts(), +f: Nt.Fn, a: May(), b: May()) -> Data:
@@ -159,7 +159,7 @@ def Entered(+ps: Pts(), +f: Nt.Fn, a: May(), b: May()) -> Data:
 def still.rt(x: Fl.Block, +ps: Pts(), +f: Nt.Fn, +y: Fl.Block, +all: Bls(), o: Tr(H.Block.is_framed(x, Nt.Home.rt{}, all)), +e: {x == y : Fl.Block}, r: Tr(H.Fn.is_rt(f))) -> Still(ps, f, x, y):
   match x:
     case Fl.Block{+f1, +w, +n, +c}:
-      (f1, (w, (n, (c, (Nt.Home.rt{}, (all, (St.E(), ((Inl{({==}, {==})}, K.and.r(H.Start.is_below(Fl.Block{f1, w, n, c}), H.Code.is_framed(c, Nt.Home.rt{}, all), o)), (at.rt(ps, f, r), ({==},
+      (f1, (w, (n, (c, (Nt.Home.rt{}, (all, (St.E(), ((Inl{({==}, {==})}, o), (at.rt(ps, f, r), ({==},
         (%Equal.sym(Fl.Code, Gb.Code.hoist(c, St.E()), c, St.code.empty(c)) : {y == Fl.Block{f1, w, n, _} : Fl.Block}; Equal.sym(Fl.Block, Fl.Block{f1, w, n, c}, y, e))))))))))))
 
 def name.if(z: Bool, +c: Fl.Block, +rest: Bls(), +f: Nt.Fn, +x: Fl.Block, +q: {Fl.Block.is_at(c, f) == z : Bool}, e: {Fl.Block.find.if(z, c, u => Fl.Block.find(rest, f)) == Some{x} : May()}, ih: @e: {Fl.Block.find(rest, f) == Some{x} : May()} -> {Jb.Name.of(x) == f : Nt.Fn}) -> {Jb.Name.of(x) == f : Nt.Fn}:
@@ -208,9 +208,34 @@ def body.some(+f: Nt.Fn, +n: Nat, +g: Nt.Fn, +as: Atoms(), +c: Fl.Code, +t: Gb.H
   %Equal.sym(Hm(), Get(t, f), Some{x}, h) : {Fl.Block{f, Fl.Way.frame{}, n, Gb.Code.hoist(Gb.Body.hoist(Fl.Way.frame{}, _, Fl.Code.push{g, as, c}), t)} == Fl.Block{f, Fl.Way.frame{}, n, Gb.Code.hoist(c, t)} : Fl.Block}
   {==}
 
+# a level that the table takes is one of the block, and not the first one
+def split.atom(a: Fl.Atom, +n: Nat, w: Tr(Gb.Atom.is_early(a, n))) -> K.P2(Tr(H.Atom.is_early(a)), Tr(H.Atom.is_below(a, n))):
+  match a:
+    case Fl.Atom.imm{+v}:
+      ({==}, {==})
+    case Fl.Atom.loc{0n}:
+      K.ff(K.P2(Tr(H.Atom.is_early(Fl.Atom.loc{0n})), Tr(H.Atom.is_below(Fl.Atom.loc{0n}, n))), w)
+    case Fl.Atom.loc{1n+(+p)}:
+      ({==}, w)
+
+def split.con(+a: Fl.Atom, +as: Atoms(), +n: Nat, x: K.P2(Tr(H.Atom.is_early(a)), Tr(H.Atom.is_below(a, n))), y: K.P2(Tr(H.Atoms.are_early(as)), Tr(H.Atoms.are_below(as, n)))) -> K.P2(Tr(H.Atoms.are_early(Con{a, as})), Tr(H.Atoms.are_below(Con{a, as}, n))):
+  (i, j) = x
+  (k, l) = y
+  (K.and.i(H.Atom.is_early(a), H.Atoms.are_early(as), i, k), K.and.i(H.Atom.is_below(a, n), H.Atoms.are_below(as, n), j, l))
+
+def split.atoms(as: Atoms(), +n: Nat, +w: Tr(Gb.Atoms.are_early(as, n))) -> K.P2(Tr(H.Atoms.are_early(as)), Tr(H.Atoms.are_below(as, n))):
+  match as:
+    case Nil{}:
+      ({==}, {==})
+    case Con{+a, +rest}:
+      split.con(a, rest, n, split.atom(a, n, K.and.l(Gb.Atom.is_early(a, n), Gb.Atoms.are_early(rest, n), w)), split.atoms(rest, n, K.and.r(Gb.Atom.is_early(a, n), Gb.Atoms.are_early(rest, n), w)))
+
+def last.split(+n: Nat, +f: Nt.Fn, +g: Nt.Fn, +as: Atoms(), +all: Bls(), l: Tr(Ta.Is.last(n, Ta.All(all), f, g, as))) -> K.P2(Tr(H.Atoms.are_early(as)), Tr(H.Atoms.are_below(as, n))):
+  split.atoms(as, n, K.and.l(Gb.Atoms.are_early(as, n), Maybe.is_none(&2, Gb.Hoist, Get(Ta.All(all), g)), K.and.r(Nt.Nat.fits(Sl.Fn.num(f)), Bool.and(Gb.Atoms.are_early(as, n), Maybe.is_none(&2, Gb.Hoist, Get(Ta.All(all), g))), l)))
+
 # Facts of an entry whose block is x
 def Fact(+f: Nt.Fn, +g: Nt.Fn, +as: Atoms(), +all: Bls(), +x: Fl.Block) -> Data:
-  K.P2({Ta.Start(x) == Some{Gb.Hoist{f, g, as}} : Hm()}, Tr(Ta.Is.last(Ta.All(all), f, g, as)))
+  K.P2({Ta.Start(x) == Some{Gb.Hoist{f, g, as}} : Hm()}, Tr(Ta.Is.last(Ta.Size(x), Ta.All(all), f, g, as)))
 
 def fact(+f: Nt.Fn, +f0: Nt.Fn, +g: Nt.Fn, +as: Atoms(), +all: Bls(), +x: Fl.Block, +e: {Fl.Block.find(all, f) == Some{x} : May()}, w: K.P2({f0 == f : Nt.Fn}, Ta.Entry(all, Ta.All(all), Gb.Hoist{f0, g, as}))) -> K.P2({f0 == f : Nt.Fn}, Fact(f, g, as, all, x)):
   (+n, r) = w
@@ -218,26 +243,25 @@ def fact(+f: Nt.Fn, +f0: Nt.Fn, +g: Nt.Fn, +as: Atoms(), +all: Bls(), +x: Fl.Blo
   (q, r2) = r1
   (s, l) = r2
   +bx = K.some.inj(Fl.Block, b, x, Equal.trans(May(), Some{b}, Fl.Block.find(all, f), Some{x}, (%n : {Some{b} == Fl.Block.find(all, _) : May()}; Equal.sym(May(), Fl.Block.find(all, f0), Some{b}, q)), e))
-  (n, ((%bx : {Ta.Start(_) == Some{Gb.Hoist{f, g, as}} : Hm()}; (%n : {Ta.Start(b) == Some{Gb.Hoist{_, g, as}} : Hm()}; s)), (%n : Tr(Ta.Is.last(Ta.All(all), _, g, as)); l)))
+  (n, ((%bx : {Ta.Start(_) == Some{Gb.Hoist{f, g, as}} : Hm()}; (%n : {Ta.Start(b) == Some{Gb.Hoist{_, g, as}} : Hm()}; s)), (%bx : Tr(Ta.Is.last(Ta.Size(_), Ta.All(all), f, g, as)); (%n : Tr(Ta.Is.last(Ta.Size(b), Ta.All(all), _, g, as)); l))))
 
 def early.of(+ps: Pts(), +f: Nt.Fn, +x: Fl.Block, +y: Fl.Block, +h: Nt.Home, +all: Bls(), +i: J.Among(ps, h, all), +o: Tr(Fs.Blocks.are_of(all, h, 0n)), +f0: Nt.Fn, +g: Nt.Fn, +as: Atoms(), +q: {Get(H.Home.hoists(all), f) == Some{Gb.Hoist{f0, g, as}} : Hm()}, +at: {H.Parts.at(ps, f) == Get(H.Home.hoists(all), f) : Hm()},
   +u: Tr(H.Block.is_framed(x, h, all)), +e: {Gb.Block.hoist(x, H.Home.hoists(all)) == y : Fl.Block}, w: K.P2({f0 == f : Nt.Fn}, Fact(f, g, as, all, x))) -> Early(ps, f, x, y):
   (+n0, r) = w
   (+s, +l) = r
   +t = H.Home.hoists(all)
-  Ta.start.is(x, z => @u: Tr(H.Block.is_framed(z, h, all)) -> @e: {Gb.Block.hoist(z, H.Home.hoists(all)) == y : Fl.Block} -> Early(ps, f, z, y), f, g, as, s,
-    +n => +c => +v => e1 => (g, (as, (n, (c, (h, (all, (t, ((Inr{(i, {==})}, K.and.r(H.Atoms.are_below(as, n), H.Code.is_framed(Fl.Code.push{g, as, c}, h, all), v)),
-      ((K.and.l(Gb.Atoms.are_early(as), Maybe.is_none(&2, Gb.Hoist, Get(Ta.All(all), g)), K.and.r(Nt.Nat.fits(Sl.Fn.num(f)), Bool.and(Gb.Atoms.are_early(as), Maybe.is_none(&2, Gb.Hoist, Get(Ta.All(all), g))), l)),
-        (K.and.l(H.Atoms.are_below(as, n), H.Code.is_framed(Fl.Code.push{g, as, c}, h, all), v), Ta.entry.last(all, h, o, f, g, as, l))),
+  Ta.start.is(x, z => @u: Tr(H.Block.is_framed(z, h, all)) -> @+l: Tr(Ta.Is.last(Ta.Size(z), Ta.All(all), f, g, as)) -> @e: {Gb.Block.hoist(z, H.Home.hoists(all)) == y : Fl.Block} -> Early(ps, f, z, y), f, g, as, s,
+    +n => +c => +v => +l1 => e1 => (g, (as, (n, (c, (h, (all, (t, ((Inr{(i, {==})}, v),
+      ((K.p2.fst(Tr(H.Atoms.are_early(as)), Tr(H.Atoms.are_below(as, n)), last.split(n, f, g, as, all, l1)), (K.p2.snd(Tr(H.Atoms.are_early(as)), Tr(H.Atoms.are_below(as, n)), last.split(n, f, g, as, all, l1)), Ta.entry.last(n, all, h, o, f, g, as, l1))),
       (Equal.trans(Hm(), H.Parts.at(ps, f), Get(t, f), Some{Gb.Hoist{f, g, as}}, at, (%n0 : {Get(H.Home.hoists(all), f) == Some{Gb.Hoist{_, g, as}} : Hm()}; q)),
       ({==}, Equal.trans(Fl.Block, y, Gb.Block.hoist(Fl.Block{f, Fl.Way.frame{}, n, Fl.Code.push{g, as, c}}, t), Fl.Block{f, Fl.Way.frame{}, n, Gb.Code.hoist(c, t)},
-        Equal.sym(Fl.Block, Gb.Block.hoist(Fl.Block{f, Fl.Way.frame{}, n, Fl.Code.push{g, as, c}}, t), y, e1), body.some(f, n, g, as, c, t, Gb.Hoist{f0, g, as}, q))))))))))))))(u, e)
+        Equal.sym(Fl.Block, Gb.Block.hoist(Fl.Block{f, Fl.Way.frame{}, n, Fl.Code.push{g, as, c}}, t), y, e1), body.some(f, n, g, as, c, t, Gb.Hoist{f0, g, as}, q))))))))))))))(u, l, e)
 
 def still.of(x: Fl.Block, +ps: Pts(), +f: Nt.Fn, +y: Fl.Block, +h: Nt.Home, +all: Bls(), +i: J.Among(ps, h, all), +nm: {Jb.Name.of(x) == f : Nt.Fn}, +q: {Get(H.Home.hoists(all), f) == None{} : Hm()}, +at: {H.Parts.at(ps, f) == Get(H.Home.hoists(all), f) : Hm()},
   +u: Tr(H.Block.is_framed(x, h, all)), +e: {Gb.Block.hoist(x, H.Home.hoists(all)) == y : Fl.Block}) -> Still(ps, f, x, y):
   match x:
     case Fl.Block{+f1, +w, +n, +c}:
-      (f1, (w, (n, (c, (h, (all, (H.Home.hoists(all), ((Inr{(i, {==})}, K.and.r(H.Start.is_below(Fl.Block{f1, w, n, c}), H.Code.is_framed(c, h, all), u)), (Equal.trans(Hm(), H.Parts.at(ps, f), Get(H.Home.hoists(all), f), None{}, at, q), ({==},
+      (f1, (w, (n, (c, (h, (all, (H.Home.hoists(all), ((Inr{(i, {==})}, u), (Equal.trans(Hm(), H.Parts.at(ps, f), Get(H.Home.hoists(all), f), None{}, at, q), ({==},
         Equal.trans(Fl.Block, y, Gb.Block.hoist(Fl.Block{f1, w, n, c}, H.Home.hoists(all)), Fl.Block{f1, w, n, Gb.Code.hoist(c, H.Home.hoists(all))}, Equal.sym(Fl.Block, Gb.Block.hoist(Fl.Block{f1, w, n, c}, H.Home.hoists(all)), y, e),
           St.block.none(f1, w, n, c, H.Home.hoists(all), (%Equal.sym(Nt.Fn, f1, f, nm) : {Get(H.Home.hoists(all), _) == None{} : Hm()}; q)))))))))))))
 
@@ -294,11 +318,11 @@ def among.framed(ps: Pts(), +h: Nt.Home, +all: Bls(), i: J.Among(ps, h, all), +o
 
 # the values as of g, when f holds n more than the one that it waits for
 def Bound(+as: Atoms(), +n: Nat) -> Data:
-  K.P2(Tr(Gb.Atoms.are_early(as)), Tr(H.Atoms.are_below(as, 1n+n)))
+  K.P2(Tr(H.Atoms.are_early(as)), Tr(H.Atoms.are_below(as, 1n+n)))
 
-def holds.at(+x: Fl.Block, +f: Nt.Fn, +g: Nt.Fn, +as: Atoms(), +n: Nat, +h: Nt.Home, +all: Bls(), e: {Ta.Start(x) == Some{Gb.Hoist{f, g, as}} : Hm()}, o: Tr(H.Frame.holds(Some{x}, n)), u: Tr(H.Block.is_framed(x, h, all))) -> Tr(H.Atoms.are_below(as, 1n+n)):
-  Ta.start.is(x, z => @o: Tr(H.Frame.holds(Some{z}, n)) -> @u: Tr(H.Block.is_framed(z, h, all)) -> Tr(H.Atoms.are_below(as, 1n+n)), f, g, as, e,
-    +m => +c => o1 => u1 => (%K.eq.nat(m, 1n+n, o1) : Tr(H.Atoms.are_below(as, _)); K.and.l(H.Atoms.are_below(as, m), H.Code.is_framed(Fl.Code.push{g, as, c}, h, all), u1)))(o, u)
+def holds.at(+x: Fl.Block, +f: Nt.Fn, +g: Nt.Fn, +as: Atoms(), +n: Nat, +all: Bls(), e: {Ta.Start(x) == Some{Gb.Hoist{f, g, as}} : Hm()}, o: Tr(H.Frame.holds(Some{x}, n)), l: Tr(Ta.Is.last(Ta.Size(x), Ta.All(all), f, g, as))) -> Bound(as, n):
+  Ta.start.is(x, z => @o: Tr(H.Frame.holds(Some{z}, n)) -> @l: Tr(Ta.Is.last(Ta.Size(z), Ta.All(all), f, g, as)) -> Bound(as, n), f, g, as, e,
+    +m => +c => o1 => l1 => last.split(1n+n, f, g, as, all, (%K.eq.nat(m, 1n+n, o1) : Tr(Ta.Is.last(_, Ta.All(all), f, g, as)); l1)))(o, l)
 
 def own.held(z: Bool, +f: Nt.Fn, +n: Nat, +h: Nt.Home, +all: Bls(), +q: {H.Fn.is_rt(f) == z : Bool}, +i: K.P2(Tr(Fs.Blocks.are_of(all, h, 0n)), Tr(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{})))), +x: Gb.Hoist, +s: {Get(H.Home.hoists(all), f) == Some{x} : Hm()}, e: Tr(Bool.or(z, Bool.and(H.Fn.is_of(f, h), H.Frame.holds(Fl.Block.find(all, f), n))))) -> Tr(H.Frame.holds(Fl.Block.find(all, f), n)):
   match z:
@@ -312,8 +336,7 @@ def bound.of(+f: Nt.Fn, +n: Nat, +h: Nt.Home, +all: Bls(), +f0: Nt.Fn, +g: Nt.Fn
   (+b, r1) = r
   (+q, r2) = r1
   (+s, +l) = r2
-  (K.and.l(Gb.Atoms.are_early(as), Maybe.is_none(&2, Gb.Hoist, Get(Ta.All(all), g)), K.and.r(Nt.Nat.fits(Sl.Fn.num(f0)), Bool.and(Gb.Atoms.are_early(as), Maybe.is_none(&2, Gb.Hoist, Get(Ta.All(all), g))), l)),
-    holds.at(b, f0, g, as, n, h, all, s, (%q : Tr(H.Frame.holds(_, n)); (%Equal.sym(Nt.Fn, f0, f, e) : Tr(H.Frame.holds(Fl.Block.find(all, _), n)); o)), F.find.framed(all, h, all, f0, b, u, q)))
+  holds.at(b, f0, g, as, n, all, s, (%q : Tr(H.Frame.holds(_, n)); (%Equal.sym(Nt.Fn, f0, f, e) : Tr(H.Frame.holds(Fl.Block.find(all, _), n)); o)), l)
 
 # LAW: g takes no value that f waits for, and none that f has not
 def push.bound(+ps: Pts(), +f: Nt.Fn, +n: Nat, +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), w: Where(ps, h, all, t), +o: Tr(Fs.Parts.are_named(ps)), +r: Tr(H.Parts.are_framed(ps)), +e: Tr(H.Push.is_framed(f, n, h, all)), +f0: Nt.Fn, +g: Nt.Fn, +as: Atoms(), +s: {Get(t, f) == Some{Gb.Hoist{f0, g, as}} : Hm()}) -> Bound(as, n):

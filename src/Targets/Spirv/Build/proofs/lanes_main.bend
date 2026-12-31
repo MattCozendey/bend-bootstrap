@@ -53,11 +53,11 @@ def Wide(+n: Nat) -> Nat:
 def Passes(+turns: U32, +two: Nat) -> Nat:
   Nat.add(U32.to_nat(turns), Nat.add(16n, Nat.double(two)))
 
-# what the host puts there: control has a slice for each lane that there can be and the counts, and the loop has passes enough
+# what the host puts there: control has a slice for each lane that there can be and the counts, and the loop has passes enough. Control has fewer than 2^30 words: the shader asks for its length in bytes
 def Fits(d: Disp, +two: Nat, +w: Nat, +bs: Mm.Buffers) -> Data:
   match d:
     case Disp{+n, +size, +k}:
-      Gc.And({w == Wide(n) : Nat}, Gc.And(Gc.And(Gc.Le(1n, w), Gc.And(Gc.Le(w, n), {Nu.fits(Nm.n32(), n) == True{} : Bool})), Gc.And({W.Size(bs, 0) == Some{size} : Maybe<&2, U32>},
+      Gc.And({w == Wide(n) : Nat}, Gc.And(Gc.And(Gc.Le(1n, w), Gc.And(Gc.Le(w, n), {Nu.fits(Nm.n32(), n) == True{} : Bool})), Gc.And(Gc.And({W.Size(bs, 0) == Some{size} : Maybe<&2, U32>}, {Nu.fits(Nm.n30(), U32.to_nat(size)) == True{} : Bool}),
         Gc.And(Gc.Le(Nat.add(Nat.mul(N.Lanes.most(), Sl.Slice.size(two)), N.Lanes.most()), U32.to_nat(size)), Gc.And({Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>},
           Hp.Ex(U32, t => Gc.And(S.Control.is(bs, 2, t), Gc.Le(Passes(t, two), k))))))))
 
