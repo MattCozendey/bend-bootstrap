@@ -150,22 +150,22 @@ def Reads(+w: List<&2, U32>, +s: Whole) -> Data:
 def Words(+o: Sh.Out) -> List<&2, U32>:
   Con{119734787, Con{66816, Con{0, Con{Rw.Out.n(o), Con{0, List.reverse(&2, U32, Rw.Out.ws(o))}}}}}
 
-def valid.out(+o: Sh.Out, +s: Whole, +h: Checked(s), +en: {Rw.Out.n(o) == Bound(s) : U32}, +hr: {De.Module.raws(List.reverse(&2, U32, Rw.Out.ws(o))) == Some{Con{De.Raw{Sx.Opc.Nop{}, Nil{}}, Raws(s)}} : Maybe<&2, List<&2, De.Raw>>}, +hd: Reads(Words(o), s)) ->
+def valid.out(+o: Sh.Out, +s: Whole, +en: {Rw.Out.n(o) == Bound(s) : U32}, +hb: Yes(U32.is_lt(Bound(s), 4194304)), +hc: Yes(Va.Module.check(Raws(s), 66816, Bound(s), Module(List.length(&2, U32, Words(o)), s))), +hr: {De.Module.raws(List.reverse(&2, U32, Rw.Out.ws(o))) == Some{Con{De.Raw{Sx.Opc.Nop{}, Nil{}}, Raws(s)}} : Maybe<&2, List<&2, De.Raw>>}, +hd: Reads(Words(o), s)) ->
   Yes(Va.Module.is_valid(Words(o), [1852399981, 0])):
   +rest = List.reverse(&2, U32, Rw.Out.ws(o))
   +m = Module(List.length(&2, U32, Words(o)), s)
   Mo.valid.header(Rw.Out.n(o), rest, Raws(s), m,
-    (%Equal.sym(U32, Rw.Out.n(o), Bound(s), en) : Yes(U32.is_lt(_, 4194304)); K.p2.fst(Yes(U32.is_lt(Bound(s), 4194304)), Yes(Bool.and(Maybe.is_some(&2, De.Head, Head(s)), Maybe.is_some(&2, Va.Order, Order(s)))), ok.of(s, h))),
-    hr, hd, (%Equal.sym(U32, Rw.Out.n(o), Bound(s), en) : Yes(Va.Module.check(Raws(s), 66816, _, m)); check(s, List.length(&2, U32, Words(o)), h)))
+    (%Equal.sym(U32, Rw.Out.n(o), Bound(s), en) : Yes(U32.is_lt(_, 4194304)); hb),
+    hr, hd, (%Equal.sym(U32, Rw.Out.n(o), Bound(s), en) : Yes(Va.Module.check(Raws(s), 66816, _, m)); hc))
 
 def bound.is(-o: Sh.Out, -n: U32, -out: List<&2, De.Raw> -> List<&2, De.Raw>, h: Rw.Out.ok(o, n, out)) -> {Rw.Out.n(o) == n : U32}:
   (e, _) = h
   e
 
-# LAW: the words w of a shader are a valid module when the checks hold for its instructions
-def valid(+w: List<&2, U32>, +n: U32, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +ks: List<&2, U32>, +id: U32, +ew: {w == Sh.Dispatch.put(n, a, t, b, c, ks) : List<&2, U32>},
+# LEMMA: the words w of a shader are a valid module when the host's check of its instructions holds
+def valid.by(+w: List<&2, U32>, +n: U32, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +ks: List<&2, U32>, +id: U32, +ew: {w == Sh.Dispatch.put(n, a, t, b, c, ks) : List<&2, U32>},
   +ei: {U32.add(U32.add(U32.add(18, U32.from_nat(List.length(&2, U32, ks))), n), 2) == id : U32}, +wa: Yes(Rw.SwOk(a)), +wb: Yes(Rw.SwOk(b)), +wc: Yes(Rw.SwOk(c)), +hd: Reads(w, Whole{n, a, t, b, c, ks, id}),
-  +h: Checked(Whole{n, a, t, b, c, ks, id})) -> Yes(Va.Module.is_valid(w, [1852399981, 0])):
+  +hb: Yes(U32.is_lt(Bound(Whole{n, a, t, b, c, ks, id}), 4194304)), +hc: Yes(Va.Module.check(Raws(Whole{n, a, t, b, c, ks, id}), 66816, Bound(Whole{n, a, t, b, c, ks, id}), Module(List.length(&2, U32, w), Whole{n, a, t, b, c, ks, id})))) -> Yes(Va.Module.is_valid(w, [1852399981, 0])):
   +o = Dt.Made(n, a, t, b, c, ks, id)
   +s = {Whole{n, a, t, b, c, ks, id} : Whole}
   +ids = Tt.Ids.of(ks)
@@ -173,9 +173,17 @@ def valid(+w: List<&2, U32>, +n: U32, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: 
   +e = Equal.trans(List<&2, U32>, w, Sh.Dispatch.put(n, a, t, b, c, ks), Words(o), ew,
     Equal.trans(List<&2, U32>, Sh.Dispatch.put(n, a, t, b, c, ks), Sh.Out.words(o), Words(o), (%ei : {Sh.Dispatch.put(n, a, t, b, c, ks) == Sh.Out.words(Dt.Made(n, a, t, b, c, ks, _)) : List<&2, U32>}; {==}), Td.out.words.eq(o)))
   %Equal.sym(List<&2, U32>, w, Words(o), e) : Yes(Va.Module.is_valid(_, [1852399981, 0]))
-  valid.out(o, s, h,
+  valid.out(o, s,
     bound.is(o, Bound(s), r => Dt.Front.raws(id, Rw.Consts.raws(ks, 18, Dt.Inputs.raws(id, Dt.Start.raws(U32.to_nat(U32.add(n, 2)), U32.to_nat(n), n, ids, id, l,
       Rw.Code.raws(a, ids, U32.inc(Dt.Last(l)), 0, 0, Rw.Loop.raws(Tt.Code.next(a, U32.inc(Dt.Last(l))), t, b, c, ids, r)))))), Dt.made.ok(n, a, t, b, c, ks, id, wa, wb, wc)),
+    hb, (%e : Yes(Va.Module.check(Raws(s), 66816, Bound(s), Module(List.length(&2, U32, _), s))); hc),
     Dt.raws(o, Bound(s), r => Dt.Front.raws(id, Rw.Consts.raws(ks, 18, Dt.Inputs.raws(id, Dt.Start.raws(U32.to_nat(U32.add(n, 2)), U32.to_nat(n), n, ids, id, l,
       Rw.Code.raws(a, ids, U32.inc(Dt.Last(l)), 0, 0, Rw.Loop.raws(Tt.Code.next(a, U32.inc(Dt.Last(l))), t, b, c, ids, r)))))), Raws(s), {==}, Dt.made.ok(n, a, t, b, c, ks, id, wa, wb, wc)),
     (%e : Reads(_, s); hd))
+
+# LAW: and so when the checks above are computed
+def valid(+w: List<&2, U32>, +n: U32, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +ks: List<&2, U32>, +id: U32, +ew: {w == Sh.Dispatch.put(n, a, t, b, c, ks) : List<&2, U32>},
+  +ei: {U32.add(U32.add(U32.add(18, U32.from_nat(List.length(&2, U32, ks))), n), 2) == id : U32}, +wa: Yes(Rw.SwOk(a)), +wb: Yes(Rw.SwOk(b)), +wc: Yes(Rw.SwOk(c)), +hd: Reads(w, Whole{n, a, t, b, c, ks, id}),
+  +h: Checked(Whole{n, a, t, b, c, ks, id})) -> Yes(Va.Module.is_valid(w, [1852399981, 0])):
+  +s = {Whole{n, a, t, b, c, ks, id} : Whole}
+  valid.by(w, n, a, t, b, c, ks, id, ew, ei, wa, wb, wc, hd, K.p2.fst(Yes(U32.is_lt(Bound(s), 4194304)), Yes(Bool.and(Maybe.is_some(&2, De.Head, Head(s)), Maybe.is_some(&2, Va.Order, Order(s)))), ok.of(s, h)), check(s, List.length(&2, U32, w), h))
