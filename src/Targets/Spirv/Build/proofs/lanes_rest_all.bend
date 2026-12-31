@@ -74,7 +74,7 @@ def Told.new(+g: N.Prog, +rs: Re.Recs(), +cs: S.Cells, +cs2: S.Cells, +w: Mm.Buf
 def Rest.law() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers ->
     @+a: S.All -> @+w0: Nat -> @+m: U32 -> @+p: U32 -> @+k: U32 -> @+c: U32 -> Gc.Le(wd, 64n) -> Gc.Le(w0, 64n) -> S.Yes(U32.is_lt(r, 2)) ->
-      Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) -> Re.Echo.over(g, l, ls, u) -> Recs.right(rs, l, a, u) -> Ids.noted(a, cs2) -> Told.new(g, rs, cs, cs2, w) -> Ro.Grows(l, g, q, gone, cs, cs2, N.All.check(a)) -> Ro.Check.right(l, g, q, cs2, w, m, N.All.check(a)) ->
+      Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) -> Re.Back.fine(l, g, rs, gone, cs, u) -> Re.Echo.over(g, l, ls, u) -> Recs.right(rs, l, a, u) -> Ids.noted(a, cs) -> Ids.noted(a, cs2) -> Told.new(g, rs, cs, cs2, w) -> Ro.Grows(l, g, q, gone, cs, cs2, N.All.check(a)) -> Ro.Check.right(l, g, q, cs2, w, m, N.All.check(a)) ->
         L.Body(N.Turn{g, q, s, r, e, wd}, l, a, cs, u, m, p, k, c) -> Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs, u, m, p, k, c) ->
           Gc.And(Body.but(N.Turn{g, q, s, r, e, wd}, l, a, cs2, w, m, p, k, c), Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs2, w, m, p, k, c))
 
@@ -91,7 +91,7 @@ def Tasks.own(ts: Re.Tasks(), +l: Nat, +t: N.Turn, +said: Re.Nats(), +cs: S.Cell
     case Nil{}:
       Unit
     case Con{S.Task{+own, +h, +p, +es}, rest}:
-      Gc.And(Gc.Alt(S.Yes(Re.Hand.not(S.Hand.lane(h), l)), N.Task.now(t, 1n+l, said, cs, bs, S.Task{own, h, p, es})), Tasks.own(rest, l, t, said, cs, bs))
+      Gc.And(Gc.Alt(S.Yes(Re.Hand.not(Re.Hand.lanes(h), l)), N.Task.now(t, 1n+l, said, cs, bs, S.Task{own, h, p, es})), Tasks.own(rest, l, t, said, cs, bs))
 
 # the clause of the lane l among the lanes: the first one has two of its own instead
 def Slot.own(l: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +b: S.All, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32) -> Data:
@@ -101,8 +101,8 @@ def Slot.own(l: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +b: S.All, +cs: S.Cells, +
     case 1n++i:
       Re.Own.lane(t, g, e, 2n+i, N.All.tasks(b), S.Said.ids(N.All.said(b)), cs, bs, p, k, c, i)
 
-# LAW, open. With the lane's own two clauses the state is whole again. For a turn that stays in its call b is a
+# LAW, open. With the lane's own two clauses the state is whole again. For a turn that stays in its call b is a. Alike does not see an entry that is no offer: so the owner says that it made none, or that the mode is many
 def Fill.law() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+cs: S.Cells -> @+w: Mm.Buffers -> @+a: S.All -> @+b: S.All -> @+w0: Nat -> @+m: U32 -> @+p: U32 -> @+k: U32 -> @+c: U32 -> Alike(a, b, l) -> S.All.once(b) ->
-    N.Done.mode(N.All.tasks(b), m) -> Tasks.own(N.All.tasks(b), l, N.Turn{g, q, s, r, e, wd}, S.Said.ids(N.All.said(b)), cs, w) -> Slot.own(l, N.Turn{g, q, s, r, e, wd}, g, e, b, cs, w, p, k, c) ->
+    N.Done.mode(N.All.tasks(b), m) -> Gc.Alt({m == G.Mode.many() : U32}, S.Tasks.are_one(N.All.tasks(b))) -> Tasks.own(N.All.tasks(b), l, N.Turn{g, q, s, r, e, wd}, S.Said.ids(N.All.said(b)), cs, w) -> Slot.own(l, N.Turn{g, q, s, r, e, wd}, g, e, b, cs, w, p, k, c) ->
       Gc.And(Body.but(N.Turn{g, q, s, r, e, wd}, l, a, cs, w, m, p, k, c), Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs, w, m, p, k, c)) -> L.Open.on(N.Turn{g, q, s, r, e, wd}, l, w0, b, w)

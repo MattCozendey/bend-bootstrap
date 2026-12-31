@@ -81,7 +81,7 @@ def loc0(+own9: Ow.Own, +h: Ss.Here, +w: Nt.Wd, +m: Nat) -> TkQ.Exp.is(own9, h, 
 def loc1(+own9: Ow.Own, +h: Ss.Here, +w: Nt.Wd, +m: Nat) -> TkQ.Exp.is(own9, h, Rt.L(1n), Me9.Args(w, m), Tn.Wn(W.Size(m))):
   TkQ.loc(own9, h, 1n, Me9.Args(w, m), Tn.Wn(W.Size(m)), {==})
 
-def half(+own9: Ow.Own, +e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +m: Nat, +em: {Nat.add(e, m) == Nu.n31() : Nat}, +v: Fl.Val, +a: Fl.Val, +c: Fl.Val, +ev: {v == W.Node(a, c) : Fl.Val}, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd,
+def half(+own9: Ow.Own, +e: Nat, +n: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +m: Nat, +em: {Nat.add(e, m) == Nu.n31() : Nat}, +v: Fl.Val, +a: Fl.Val, +c: Fl.Val, +ev: {v == W.Node(a, c) : Fl.Val}, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd,
   +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), ih: Before(own9, e, x, h, m)) -> G(own9, x, h, e, m, v, w, n, Me9.Next.code()):
   %Equal.sym(Fl.Val, v, W.Node(a, c), ev) : G(own9, x, h, e, m, _, w, n, Me9.Next.code())
   next(own9, e, n, x, h, m, em, a, w, Tk.node.fine(True{}, a, c, (%ev : Ss.T(Re.Val.is_good(_, Re.Place.value{})); good)),
@@ -92,7 +92,7 @@ def ret.n(+own9: Ow.Own, +e: Nat, +n: Nat, +x: Ss.Fix, +h: Ss.Here, +m: Nat, +le
   TkQ.ret(own9, r => Said(own9, e, m, Some{0n}, h, n, r), x, n, Rt.L(1n), Me9.Args(w, m), h, Tn.Wn(W.Size(m)), loc1(own9, h, w, m), said.last(own9, e, m, Some{0n}, h, n, Tn.Wn(W.Size(m)),
     (%Equal.sym(Nat, Nat.add(m, 0n), m, K.add.zero(m)) : {Tn.Wn(W.Size(m)) == Ts.Size.wd(Fl.Size.of(Some{_})) : Nt.Wd}; Me9.size.at(m, le))))
 
-def cell.of(+own9: Ow.Own, +e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +m: Nat, +em: {Nat.add(e, m) == Nu.n31() : Nat}, +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd,
+def cell.of(+own9: Ow.Own, +e: Nat, +n: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +m: Nat, +em: {Nat.add(e, m) == Nu.n31() : Nat}, +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd,
   +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), +deep: Tv.Deep(w), s: Tk.Sort(v, w), ih: Before(own9, e, x, h, m)) -> G(own9, x, h, e, m, v, w, n, Me9.Code()):
   match s:
     case Inl{Tuple{Tuple{+u, ev0}, t}}:
@@ -162,19 +162,19 @@ def flat(+own9: Ow.Own, +e: Nat, +n: Nat, +x: Ss.Fix, +h: Ss.Here, +m: Nat, +em:
         TkQ.one(own9, r => Said(own9, e, m, Fl.Val.depth(v), h, n, r), x, n, True{}, Nt.Test.arr{}, Rt.L(0n), Me9.Flat.code(), Me9.Leaf.code(), Me9.Args(Nt.Wd.arr{p, s, k, uw}, m), h, Nt.Wd.arr{p, s, k, uw}, loc0(own9, h, Nt.Wd.arr{p, s, k, uw}, m), {==},
           flat.of(own9, m, e, n, x, h, em, v, p, s, k, uw, Tv.deep.lt(k, deep), t, ist, ea)))
 
-def view(+own9: Ow.Own, +e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +m: Nat, +em: {Nat.add(e, m) == Nu.n31() : Nat}, +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), i: TvQ.View(own9, x, h, v, w), ih: Before(own9, e, x, h, m)) -> G(own9, x, h, e, m, v, w, n, Me9.Code()):
+def view(+own9: Ow.Own, +e: Nat, +n: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +m: Nat, +em: {Nat.add(e, m) == Nu.n31() : Nat}, +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), i: TvQ.View(own9, x, h, v, w), ih: Before(own9, e, x, h, m)) -> G(own9, x, h, e, m, v, w, n, Me9.Code()):
   match i:
     case Inl{+deep}:
       cell.of(own9, e, n, x, fine, h, live, m, em, v, term, good, w, holds, deep, TkQ.kind(own9, h, v, w, term, good, deep, holds), ih)
     case Inr{f}:
       flat(own9, e, n, x, h, m, em, v, w, f)
 
-def step(+own9: Ow.Own, +e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +m: Nat, +em: {Nat.add(e, m) == Nu.n31() : Nat}, +v: Fl.Val, f: Tk.Fine(v), +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), ih: Before(own9, e, x, h, m)) -> Says(own9, x, h, e, m, v, w, n):
+def step(+own9: Ow.Own, +e: Nat, +n: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +m: Nat, +em: {Nat.add(e, m) == Nu.n31() : Nat}, +v: Fl.Val, f: Tk.Fine(v), +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), ih: Before(own9, e, x, h, m)) -> Says(own9, x, h, e, m, v, w, n):
   match f:
     case Tuple{+term, +good}:
       TkQ.fun(own9, r => Said(own9, e, m, Fl.Val.depth(v), h, n, r), x, n, Sl.Rt.tree.size(), 2n, Me9.Code(), Me9.Args(w, m), h, Tk.size.found(x), {==}, view(own9, e, n, x, fine, h, live, m, em, v, term, good, w, holds, TvQ.view(own9, x, h, live, v, term, good, w, holds), ih))
 
-def walk(+own9: Ow.Own, e: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +m: Nat, +em: {Nat.add(e, m) == Nu.n31() : Nat}, +v: Fl.Val, +w: Nt.Wd, +n: Nat, f: Tk.Fine(v), +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w)) -> Says(own9, x, h, e, m, v, w, n):
+def walk(+own9: Ow.Own, e: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +m: Nat, +em: {Nat.add(e, m) == Nu.n31() : Nat}, +v: Fl.Val, +w: Nt.Wd, +n: Nat, f: Tk.Fine(v), +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w)) -> Says(own9, x, h, e, m, v, w, n):
   match e:
     case 0n:
       step(own9, 0n, n, x, fine, h, live, m, em, v, f, w, holds, Unit{})

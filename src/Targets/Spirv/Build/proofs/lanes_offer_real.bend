@@ -10,6 +10,7 @@ import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/calls.bend as Nc
 import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/sim_path.bend as P
@@ -34,13 +35,20 @@ def Frame.real(own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +f: Fl.Frame
     case Some{T.Own{_, +u, +gs}}:
       V.Waits.above(bs, T.Beside.go(T.Offer.beside(u), gs), Nc.Beside.frames(T.Offer.beside(u), gs), f)
 
-# each of the frames fs does, but for those below the own work
+# the frame that Rt.apply has for the other arguments: it only calls the function that it gets. So no call is beside it, and it is no offer. No block need end with it: when the
+# function is stuck, it waits where none ends (lanes_apply_held.bend)
+def Frame.calls(+bs: T.Blocks(), f: Fl.Frame) -> Data:
+  match f:
+    case Fl.Frame{+g, _}:
+      Hp.Ex(Bool, t => {Fl.Block.find(bs, g) == Some{Fl.Block.apply(t)} : Maybe<&2, Fl.Block>})
+
+# each of the frames fs is real or only calls, but for those below the own work
 def Held(fs: T.Frames(), +own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step) -> Data:
   match fs:
     case Nil{}:
       Unit
     case Con{+f, +rest}:
-      Gc.And(Gc.Alt(Gc.Le(1n+E.Len(rest), T.Own.depth(own)), Frame.real(own, bs, s, f)), Held(rest, own, bs, s))
+      Gc.And(Gc.Alt(Gc.Le(1n+E.Len(rest), T.Own.depth(own)), Gc.Alt(Frame.calls(bs, f), Frame.real(own, bs, s, f))), Held(rest, own, bs, s))
 
 # the frames that wait, also those of the call beside that another lane has
 def Point.all(p: T.Point) -> T.Frames():
@@ -86,9 +94,9 @@ def New.real() -> Type:
 # The frames
 # ----------
 
-# how many frames the frames fs have below f: too few, or f is real
+# how many frames the frames fs have below f: too few, or f only calls or is real
 def At(+own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +f: Fl.Frame, +fs: P.Fs()) -> Data:
-  Gc.Alt(Gc.Le(1n+E.Len(fs), T.Own.depth(own)), Frame.real(own, bs, s, f))
+  Gc.Alt(Gc.Le(1n+E.Len(fs), T.Own.depth(own)), Gc.Alt(Frame.calls(bs, f), Frame.real(own, bs, s, f)))
 
 def held.over(js: P.Fs(), +xs: P.Fs(), +own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, h: Held(P.On(js, xs), own, bs, s)) -> Held(xs, own, bs, s):
   match js:
@@ -142,6 +150,32 @@ def entry.parts(q: T.Phase, +bs: T.Blocks(), +s: Fl.Step, +p: T.Point, +id: Nat,
     case T.Phase.self{+r}:
       K.ff(T.Offer.fine(bs, o) & T.On(T.Point.stay(p), Con{T.Offer.frame(o), fs}), w)
 
+# a frame that only calls has no call beside it
+def some.not(m: Maybe<&2, Nc.Beside>) -> Bool:
+  match m:
+    case Some{_}:
+      True{}
+    case None{}:
+      False{}
+
+def calls.none(k: Nat, ok: Bool, +bs: T.Blocks(), +t: Bool, +e: Fl.Val) -> {Nc.Beside.find(k, bs, Fl.Step.start(ok, Fl.Code.apply{t, Fl.Atom.loc{0n}, Fl.Atom.loc{1n}}, e, Nil{}), [0n]) == None{} : Maybe<&2, Nc.Beside>}:
+  match k ok:
+    case 0n _:
+      {==}
+    case 1n+_ True{}:
+      {==}
+    case 1n+_ False{}:
+      {==}
+
+def calls.not(+bs: T.Blocks(), o: T.Offer, c: Frame.calls(bs, T.Offer.frame(o)), h: G.Fine(bs, o)) -> Empty:
+  match o:
+    case T.Offer{Fl.Frame{+g, +vs}, +b}:
+      (+t, +e) = c
+      (+k, +q) = h
+      K.ff(Empty, Equal.cong(Maybe<&2, Nc.Beside>, Bool, m => some.not(m), None{}, Some{b}, Equal.trans(Maybe<&2, Nc.Beside>, None{}, Nc.Beside.find(k, bs, Fl.Step.enter(Some{Fl.Block.apply(t)}, Fl.Way.frame{}, Fl.Val.con{Fl.Val.opq{}, vs}, Nil{}), [0n]), Some{b},
+        Equal.sym(Maybe<&2, Nc.Beside>, Nc.Beside.find(k, bs, Fl.Step.enter(Some{Fl.Block.apply(t)}, Fl.Way.frame{}, Fl.Val.con{Fl.Val.opq{}, vs}, Nil{}), [0n]), None{}, calls.none(k, Nat.is_eq(2n, Fl.Val.length(Fl.Val.con{Fl.Val.opq{}, vs})), bs, t, Fl.Val.con{Fl.Val.opq{}, vs})),
+        (%e : {Nc.Beside.find(k, bs, Fl.Step.enter(_, Fl.Way.frame{}, Fl.Val.con{Fl.Val.opq{}, vs}, Nil{}), [0n]) == Some{b} : Maybe<&2, Nc.Beside>}; q))))
+
 def real.is(own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +o: T.Offer, +f: G.Fine(bs, o), r: Own.real(bs, s, own), w: Frame.real(own, bs, s, T.Offer.frame(o))) -> V.Real(bs, s, o):
   match own:
     case None{}:
@@ -154,7 +188,9 @@ def real.at(+own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +o: T.Offer, +
   match a:
     case Inl{+l}:
       E.no.longer(V.Real(bs, s, o), E.Len(fs), K.le.trans(1n+E.Len(fs), T.Own.depth(own), E.Len(fs), l, n))
-    case Inr{w}:
+    case Inr{Inl{+w}}:
+      Empty.absurd(V.Real(bs, s, o), calls.not(bs, o, w, f))
+    case Inr{Inr{w}}:
       real.is(own, bs, s, o, f, r, w)
 
 def held.first(+f: Fl.Frame, +fs: P.Fs(), +own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, h: Held(Con{f, fs}, own, bs, s)) -> At(own, bs, s, f, fs):

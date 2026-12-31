@@ -1,6 +1,7 @@
 # sim_two.bend, for the heap of a program and for that of a lane (Compiler/Runtime/proofs/own_heap.bend). Made by handover/inside/own.py
 
 import Base
+import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ../../../../../Compiler/Select/proofs/own/sim_pt.bend as SpQ
 import ../../../../../Compiler/Select/proofs/own/sim_test.bend as StQ
 import ./sim_spec.bend as Ss9Q
@@ -25,7 +26,7 @@ import ../../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../../Compiler/Select/impl.bend as Sl
 import ../../../../../Compiler/Select/proofs/leg_run.bend as Lr
 
-def with.two(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +fine: Ss.Fix.fine(x), -y: Nat, -k: Nat, -n: Nat, +p: Sp.Pt, -room: Nat, +at: SpQ.At(own9, x, p, room), +a: Fl.Atom, +b: Fl.Atom, fa: Ss.T(Fl.Atom.fits(a)), fb: Ss.T(Fl.Atom.fits(b)), +s: Fl.State, +l: Ph.Inner(s),
+def with.two(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), -y: Nat, -k: Nat, -n: Nat, +p: Sp.Pt, -room: Nat, +at: SpQ.At(own9, x, p, room), +a: Fl.Atom, +b: Fl.Atom, fa: Ss.T(Fl.Atom.fits(a)), fb: Ss.T(Fl.Atom.fits(b)), +s: Fl.State, +l: Ph.Inner(s),
   -q: Fl.Val -> Fl.Val -> Bool, -f: Fl.Val -> Fl.Val -> Fl.Step, -r: Nt.Res, o: Own9.Two(Ss.Fix.bs(x), s, Sp.Pt.val(p, a), Sp.Pt.val(p, b), q, f),
   go: @+v: Fl.Val -> @+w: Fl.Val -> @+i: Sv.Ad -> @+j: Sv.Ad -> Ss.T(q(v, w)) -> StQ.Given(own9, p, a, v, i) -> StQ.Given(own9, p, b, w, j) -> Ss9Q.Ends(own9, gs, h0, x, y, k, n, f(v, w), r)) -> Ss9Q.Ends(own9, gs, h0, x, y, k, n, Fl.Step.next{s}, r):
   match o:
@@ -63,7 +64,7 @@ def test.use(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +r: Nt.Rel, +c:
     case Tuple{_, h1} Tuple{_, h2}:
       test.go(own9, gs, Fl.Rel.run(r, v, w), x, n, r, c, d, pt, ea, eb, v, w, i, j, {==}, second, h1, h2, i1, i2)
 
-def sim.test(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +r: Nt.Rel, +a: Fl.Atom, +b: Fl.Atom, +c: Fl.Code, +d: Fl.Code, +room: Nat, +p: Sp.Pt, +at: SpQ.At(own9, x, p, room), fa: Ss.T(Fl.Atom.fits(a)), fb: Ss.T(Fl.Atom.fits(b)),
+def sim.test(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +r: Nt.Rel, +a: Fl.Atom, +b: Fl.Atom, +c: Fl.Code, +d: Fl.Code, +room: Nat, +p: Sp.Pt, +at: SpQ.At(own9, x, p, room), fa: Ss.T(Fl.Atom.fits(a)), fb: Ss.T(Fl.Atom.fits(b)),
   i1: Sn9Q.Sim(own9, gs, x, n, c, p), i2: Sn9Q.Sim(own9, gs, x, n, d, p)) -> Sn9Q.Sim(own9, gs, x, n, Fl.Code.test{r, a, b, c, d}, p):
   +s = {Fl.State{Fl.Code.test{r, a, b, c, d}, Sp.Pt.e(p), Sp.Pt.fs(p)} : Fl.State}
   +ea = Sp.Pt.exp(p, a)

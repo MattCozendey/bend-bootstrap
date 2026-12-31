@@ -1,12 +1,15 @@
 # makes src/Compiler/Select/proofs/own/*.bend and src/Targets/Spirv/Build/proofs/lane/*.bend: the lemmas of Select/proofs that the lemmas any/ (src/Targets/shared/roles/proofs/any) stand on and that speak of
 # the heap, and these lemmas any/, for each Own of src/Compiler/Runtime/proofs/own_heap.bend: each of them gets it as its first parameter. own_hand.py has the lemmas that need more than that.
 # Run it from the root of the repo: python3 handover/inside/own.py
-import re,os,collections,shutil
+import re,os,collections,shutil,subprocess
+# the form of any/ that the copies come from: with no sites, and with what the heap keeps from the start of a round (since.bend)
+BASE='f7d9c4a4c'
+def old(p): return subprocess.run(['git','show',BASE+':'+os.path.relpath(p)],capture_output=True,text=True,check=True).stdout
 root=os.getcwd()+'/src/'; SP=root+'Compiler/Select/proofs/'; RP=root+'Compiler/Runtime/proofs/'; ANY=root+'Targets/shared/roles/proofs/any/'; OUT=SP+'own/'; LANE=root+'Targets/Spirv/Build/proofs/lane/'
 mods={}
 def load(p):
     if p in mods: return mods[p]
-    s=open(p).read(); imp={}
+    s=old(p) if p.startswith(ANY) else open(p).read(); imp={}
     for m in re.finditer(r'^import (\S+) as (\S+)',s,re.M):
         q=os.path.normpath(os.path.join(os.path.dirname(p),m[1]))
         if q.startswith(root): imp[m[2]]=q
@@ -44,7 +47,7 @@ def dep(x):
     if x not in deps:
         deps[x]={c for _,c in words(*x) if c!=x and c[1][0]!='{'}|({proof[x]} if x in proof else set())
     return deps[x]
-start=[(ANY+f,d) for f in sorted(os.listdir(ANY)) if f.endswith('.bend') for d in load(ANY+f)[1]]
+start=[(ANY+f,d) for f in sorted(x[len(os.path.relpath(ANY))+1:] for x in subprocess.run(['git','ls-tree','--name-only',BASE,os.path.relpath(ANY)+'/'],capture_output=True,text=True,check=True).stdout.split()) if f.endswith('.bend') for d in load(ANY+f)[1]]
 seen=set(start); todo=list(start)
 while todo:
     for c in dep(todo.pop()):
@@ -55,7 +58,7 @@ for x in seen:
 AH=RP+'arr_hold.bend'; SS=SP+'sim_spec.bend'
 def base(p): return os.path.basename(p)[:-5]
 exec(open('handover/inside/own_hand.py').read())
-seeds={(SS,'Here.live'),(RP+'gc_heap.bend','Live'),(RP+'gc_spec.bend','Regs.fit')}|{(AH,n) for n in ('Holds','Holds.list','Holds.all','Holds.each','Keeps','Cell')}|{(SP+f+'.bend',n) for f,n in more}
+seeds={(SS,'Here.state'),(RP+'gc_heap.bend','State.of'),(RP+'gc_spec.bend','Regs.words'),(SS,'Here.live'),(SS,'Fix.fine'),(RP+'gc_heap.bend','Live'),(RP+'gc_spec.bend','Regs.fit')}|{(AH,n) for n in ('Holds','Holds.list','Holds.all','Holds.each','Keeps','Cell')}|{(SP+f+'.bend',n) for f,n in more}
 T=set(s for s in seen if s in seeds); todo=list(T)
 while todo:
     for b in back[todo.pop()]:
@@ -64,7 +67,7 @@ def out_of(p): return (LANE if p.startswith(ANY) else OUT)+os.path.basename(p)
 copy={x for x in T if x[0].startswith(SP) or x[0].startswith(ANY)}
 gone={x for x in copy if (base(x[0]),x[1]) in drop}
 P='own9'
-new={('gc_heap','Live'):'Live',('gc_heap','up'):'up',('gc_heap','up.cell'):'up.cell',('gc_heap','store'):'store',('gc_new','cell.test'):'cell.test',('gc_grow','live.engine'):'engine',('arr_hold','low.hp'):'low.of'}
+new={('gc_heap','Live'):'Live',('gc_heap','up'):'up',('gc_heap','up.cell'):'up.cell',('gc_heap','store'):'store',('gc_new','cell.test'):'cell.test',('gc_grow','live.engine'):'engine',('arr_hold','low.hp'):'low.of',('gc_heap','State.of'):'state',('gc_spec','Regs.words'):'regs',('gc_heap','set.hp'):'set.hp',('gc_enter','locs.run'):'locs.run'}
 for n in 'Holds Holds.list Holds.all Holds.each Cell Cell.made Keeps keeps.refl keeps.trans keep keep.all keep.list leaf open pointer ptr.of solid all.each arr.in cell load up.holds'.split(): new[('arr_hold',n)]=n
 for d in (OUT,LANE):
     os.makedirs(d,exist_ok=True)
@@ -109,7 +112,7 @@ for f in files:
         t=''.join(out)+t[i:]
         if t.startswith('law '): t=re.sub(r'^(law [^\n]*\n)',lambda m:m[1]+'  for +'+P+': Ow.Own\n',t)
         t=hand(base(f),n,t)
-        for h in set(x.split('.')[0] for x in pat.findall(t) if '.' in x):
+        for h in sorted(set(x.split('.')[0] for x in pat.findall(t) if '.' in x)):
             if h in imp: used.setdefault(h,imp[h])
         used['Ow']=RP+'own_heap.bend'
         for h,g in {'Gce9':RP+'gc_cells.bend','Hp':RP+'gc_heap.bend','L':RP+'gc_lin.bend','K':root+'Shared/proofs/kit.bend'}.items():
@@ -135,3 +138,5 @@ for d in (OUT,LANE): open(d+'all.bend','w').write('# all files of this folder. M
 print(total,size,len(files))
 for w in warn: print(w)
 print('not used:',sorted(set(over)-done))
+exec(open('handover/inside/own_leg.py').read())
+exec(open('handover/inside/own_good.py').read())
