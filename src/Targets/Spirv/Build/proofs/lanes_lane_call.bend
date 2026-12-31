@@ -183,9 +183,13 @@ def Slot(+two: Nat, +z: Me.St) -> Data:
   Hp.Ex(U32, a => Hp.Ex(U32, b => Hp.Ex(Nat, i => Gc.And(Gc.And(L.Var(z, Ma.To(), a), L.Var(z, Ma.PD(), b)), Gc.And({Me.Bin.eval(Sh.Bin.shl{}, U32.add(a, b), 1) == Some{Gr.U(i)} : Maybe<&2, U32>}, Gc.And(Gc.Le(64n, i),
     Gc.Alt(Gc.And(L.Var(z, Ma.Many.var(), 1), Gc.Le(2n+i, Sl.Slice.links(two))), Gc.And(L.Var(z, Ma.Many.var(), 2), Gc.Le(4n+i, Sl.Slice.links(two))))))))))
 
+# a lane watches at most 24 frames
+def Few(+z: Me.St) -> Data:
+  Hp.Ex(Nat, e => Gc.And(L.Var(z, G.Ent(), Gr.U(e)), Gc.Le(e, 24n)))
+
 # THE STATE BEHIND THE OPERATION
 def Called(+h: L.Here, +z: Me.St) -> Type:
-  Gc.And(Lane.vars(h, z), Gc.And(Looks(L.Here.n(h), z), Slot(L.Here.two(h), z))) & Sigma<&2, &1, Me.St, y => {L.Does(Quiet.code(), L.Here.n(h), z) == Some{y} : Maybe<&2, Me.St>} & Sigma<&2, &1, Me.St, w => {L.Does(L.Save.code(), L.Here.n(h), y) == Some{w} : Maybe<&2, Me.St>} &
+  Gc.And(Lane.vars(h, z), Gc.And(Looks(L.Here.n(h), z), Gc.And(Slot(L.Here.two(h), z), Few(z)))) & Sigma<&2, &1, Me.St, y => {L.Does(Quiet.code(), L.Here.n(h), z) == Some{y} : Maybe<&2, Me.St>} & Sigma<&2, &1, Me.St, w => {L.Does(L.Save.code(), L.Here.n(h), y) == Some{w} : Maybe<&2, Me.St>} &
     Sigma<&2, &1, S.All, b => Sigma<&2, &1, Nat, i => N.Means(L.Here.t(h), b) & Gc.And(Opens(L.Here.t(h), L.Here.l(h), L.Here.w0(h), b, C.St.bs(w), z), Gc.And(M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), C.St.bs(w)),
       Gc.And(Bo.Sizes(L.Here.bs(h), C.St.bs(w)), Gc.And(We.Since(L.Here.t(h), L.Here.most(h), b, i, C.St.bs(w)), L.Went.now(True{}, L.Here.t(h), L.Here.l(h), L.Here.a(h), L.Here.j(h), L.Here.bs(h), b, i, C.St.bs(w))))))>>>>
 
