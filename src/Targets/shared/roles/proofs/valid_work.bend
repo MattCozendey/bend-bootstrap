@@ -24,6 +24,7 @@ import ../message.bend as Ms
 import ../names.bend as Nm
 import ../slots.bend as Ss
 import ../worker.bend as Wo
+import ../../../Pair/tuning.bend as Tu
 import ./names_some.bend as So
 import ./names_spec.bend as Ns
 import ./valid_block_spec.bend as Bs
@@ -177,7 +178,7 @@ def Qs(+ps: List<&2, Fs.Part>, +ns: Nm.Names) -> Ps():
   Wo.Cuts.parts(Cu.Parts.cuts(ps, 0n, Cu.End.call{}), ns)
 
 def Hs(~limits: Cfg.Limits, +ps: List<&2, Fs.Part>, +b: Nat) -> Parts():
-  Cu.Homes.role(Cu.Parts.funs(~limits, ps), Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, Cu.End.call{})), Wo.Fun.reply(b))
+  Cu.Homes.role(Cu.Parts.funs(~limits, ps), Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, Cu.End.call{})), Wo.Fun.reply(b, Tu.pays()))
 
 def code(f: Nt.Fun) -> Nt.Ins:
   match f:
@@ -190,7 +191,7 @@ def left(~limits: Cfg.Limits, +r: Funs(), +rs: Funs(), +ss: Funs(), +ps: List<&2
   h: Ba.Given(r, rs, ss, Gl(b, y, ns, Qs(ps, ns)), H.Was(~limits, ps, Cu.End.call{}), Hs(~limits, ps, b), Ba.All(rs, ss, Gl(b, y, ns, Qs(ps, ns)), Hs(~limits, ps, b)), R.Deep(ss, Es(b, ns)))) ->
   Ba.Left(rs, Gl(b, y, ns, Qs(ps, ns)), Es(b, ns), Hs(~limits, ps, b), Ba.All(rs, ss, Gl(b, y, ns, Qs(ps, ns)), Hs(~limits, ps, b)), R.Deep(ss, Es(b, ns))):
   match h:
-    case Tuple{+n, Tuple{+l, Tuple{+low, Tuple{+sub, Tuple{+old, +ap}}}}}:
+    case Tuple{+n, Tuple{+l, Tuple{+low, Tuple{+sub, Tuple{+old, Tuple{+ap, _}}}}}}:
       +hs = Hs(~limits, ps, b)
       +qs = Qs(ps, ns)
       +w = Ba.All(rs, ss, Gl(b, y, ns, qs), hs)
@@ -199,7 +200,7 @@ def left(~limits: Cfg.Limits, +r: Funs(), +rs: Funs(), +ss: Funs(), +ps: List<&2
       +e = {Cu.End.call{} : Cu.End}
       +was = H.Was(~limits, ps, e)
       +ow = Ba.Old(r, ss, was)
-      +f = Wo.Fun.reply(b)
+      +f = Wo.Fun.reply(b, Tu.pays())
       +hk = {(G.skip(R.New(rs, ss, Gl(b, y, ns, qs)), Nt.Parts.funs(hs), Cu.Hook.fn(), 2n, Nt.Home.rt{}, 0n, n, {==}, H.in.hook(Cu.Parts.funs(~limits, ps), Sl.Blocks.sel(Cu.Cuts.blocks(Cu.Parts.cuts(ps, 0n, e))), 2n, code(f), ap)), {==}) : N.Sig.ok(N.Def{Cu.Hook.fn(), 2n}, w, d)}
       +kn = {know(rs, ss, hs, y, ns, qs, b, eb, l, n, low, hk) : N.Know(M.Rows(b), w, d)}
       +ea = {R.each.of(was, ow, V.Depths(), R.stay.homes(r, ss, was, g)) : R.Each(was, ow, V.Depths())}
@@ -222,7 +223,7 @@ def made(~memory: Rt.Layout, ~limits: Cfg.Limits, +fine: F.Fine(Ss.Layout.role(m
   +e = {Cu.End.call{} : Cu.End}
   +qs = Qs(ps, ns)
   Ba.core(~memory, r, T.Funs(b, memory), ss, Gl(b, memory, ns, qs), Es(b, ns), H.Was(~limits, ps, e), Hs(~limits, ps, b), {==}, {==}, {==}, T.same(b, memory), {==}, numbers(b, memory, ns, qs), pairs(b, memory, ns, qs), es.small(b, ns), g,
-    H.grown(~limits, Cu.Parts.funs(~limits, ps), ps, e, Wo.Fun.reply(b), {==}, R.grown.refl(Cu.Parts.funs(~limits, ps))),
+    H.grown(~limits, Cu.Parts.funs(~limits, ps), ps, e, Wo.Fun.reply(b, Tu.pays()), {==}, R.grown.refl(Cu.Parts.funs(~limits, ps))),
     left(~limits, r, T.Funs(b, memory), ss, ps, b, {==}, memory, ns, fine, some, g, w => d => k => o => T.ok(b, memory, fine, w, d, k, o)))
 
 # the bounds of the functions of the helper of p
@@ -232,7 +233,7 @@ def Depths(~limits: Cfg.Limits, p: Fs.Prog) -> Nats():
       +ss = Sl.Home.funs(~limits, st)
       R.Deep(ss, Es(Ba.At(ss), Nm.Prog.names(Fs.Prog{st, ps})))
 
-def with(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Funs(), +ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names, few: Bool, +src: Rup.Source, +ds: Nats(), h: Valid(~memory, Source(~memory, ~limits, ss, ps, b, ns), ds), e: {Wo.Worker.with(~memory, ~limits, ss, ps, b, ns, few) == Some{src} : Maybe<&2, Rup.Source>}) ->
+def with(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Funs(), +ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names, few: Bool, +src: Rup.Source, +ds: Nats(), h: Valid(~memory, Source(~memory, ~limits, ss, ps, b, ns), ds), e: {Wo.Worker.with(~memory, ~limits, ~Tu.pays(), ss, ps, b, ns, few) == Some{src} : Maybe<&2, Rup.Source>}) ->
   Valid(~memory, src, ds):
   match few e:
     case True{} e:
@@ -244,7 +245,7 @@ def with(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Funs(), +ps: List<&2, Fs.
 
 # FACT: a program that has a helper has a valid one. g: the ordinary law (valid_roles.bend)
 def prog(~memory: Rt.Layout, ~limits: Cfg.Limits, +fine: F.Fine(Ss.Layout.role(memory), Ss.Slots.of(memory)), p: Fs.Prog, +g: H.Law(~limits, Ss.Layout.role(memory), p, Cu.End.call{}),
-  +src: Rup.Source, e: {Wo.Prog.worker(~memory, ~limits, p) == Some{src} : Maybe<&2, Rup.Source>}) -> Valid(~memory, src, Depths(~limits, p)):
+  +src: Rup.Source, e: {Wo.Prog.worker(~memory, ~limits, ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}) -> Valid(~memory, src, Depths(~limits, p)):
   match p g e:
     case Fs.Prog{+st, +ps} +g e:
       +ss = Sl.Home.funs(~limits, st)
