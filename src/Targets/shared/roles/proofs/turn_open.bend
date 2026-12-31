@@ -266,13 +266,13 @@ def turns.snoc(t: Nat, +n: Nat, +bs: List<&2, Fl.Block>, +k0: Maybe<&2, Fl.Val>,
 
 # the first step of the turn is the call c
 def new.at(+q: Fs.Prog, +y: T.Bytes(), +i0: T.Bytes(), +rs: List<&2, T.Bytes()>, +j: T.Bytes(), +us: List<&2, T.Bytes()>, +ei: {i0 == j : T.Bytes()}, +er: {rs == us : List<&2, T.Bytes()>}, +u: Fl.Step, e: {Fl.State.step(Fs.Prog.blocks(q), Fs.Turn.start(None{}, j)) == u : Fl.Step}) -> Sa.Run.at(Ro.Run{q, y, i0, rs}, Sa.Place{0n, 1n, None{}, j, us, Nil{}}, u):
-  (0n, (({==}, (ei, er)), e))
+  (0n, (({==}, (ei, er)), (e, {==})))
 
 def asked.at(+q: Fs.Prog, +y: T.Bytes(), +i0: T.Bytes(), +rs: List<&2, T.Bytes()>, +t: Nat, +m: Nat, +k: Maybe<&2, Fl.Val>, +i: T.Bytes(), +asked: List<&2, T.Bytes()>, +f: Fl.Val, +j: T.Bytes(), +us: List<&2, T.Bytes()>, h: Sa.Rest.is_at(Sa.Rest.asked{f}, Ro.Run{q, y, i0, rs}, Sa.Place{t, m, k, i, Con{j, us}, asked}, Nil{}), +u: Fl.Step, e: {Fl.State.step(Fs.Prog.blocks(q), Fs.Turn.start(Some{f}, j)) == u : Fl.Step}) ->
   Sa.Run.at(Ro.Run{q, y, i0, rs}, Sa.Place{1n+t, 1n, Some{f}, j, us, asked}, u):
   match h:
     case Tuple{_, Tuple{+n, Tuple{+a, Tuple{+bs, Tuple{+ea, Tuple{ts, et}}}}}}:
-      (n, ((%Equal.sym(List<&2, T.Bytes()>, asked, List.append(&2, T.Bytes(), bs, [a]), ea) : Sa.Turns.at(1n+t, n, Fs.Prog.blocks(q), None{}, i0, rs, us, _, Some{f}, j); turns.snoc(t, n, Fs.Prog.blocks(q), None{}, i0, rs, us, bs, k, i, j, a, f, ts, et)), e))
+      (n, ((%Equal.sym(List<&2, T.Bytes()>, asked, List.append(&2, T.Bytes(), bs, [a]), ea) : Sa.Turns.at(1n+t, n, Fs.Prog.blocks(q), None{}, i0, rs, us, _, Some{f}, j); turns.snoc(t, n, Fs.Prog.blocks(q), None{}, i0, rs, us, bs, k, i, j, a, f, ts, et)), (e, {==})))
 
 # The law
 # -------

@@ -17,6 +17,7 @@ import ../../../Pair/body.bend as B
 import ../../../Pair/role.bend as Ro
 import ../../../Pair/tuning.bend as Tu
 import ../../../Wasm/tuning.bend as Tune
+import ../../../Spirv/tuning.bend as Tus
 import ../cut.bend as Cu
 import ../slots.bend as Sl2
 import ./role_fine.bend as Rf
@@ -29,14 +30,15 @@ import ./steps.bend as St
 # The session
 # -----------
 
-def told.turn(tn: Fs.Turn, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +p: T.Bytes(), +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, +i: T.Bytes(), +rs: List<&2, T.Bytes()>,
-  +t: Nat, +n1: Nat, +m: Nat, +k: Maybe<&2, Fl.Val>, +j: T.Bytes(), +us: List<&2, T.Bytes()>, +asked: List<&2, T.Bytes()>, at: Sa.Turns.at(t, n1, Fs.Prog.blocks(Pr.Book.prog(~Tune.limits(), n, ds, hs)), None{}, i, rs, us, asked, k, j),
-  +e: {Fs.Flow.turn(m, Fs.Prog.blocks(Pr.Book.prog(~Tune.limits(), n, ds, hs)), k, j) == tn : Fs.Turn}) -> Es.Turn.told(tn, p, i, rs, asked):
+def told.turn(tn: Fs.Turn, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +asked: List<&2, T.Bytes()>, +m: Nat, +k: Maybe<&2, Fl.Val>, +j: T.Bytes(),
+  halts: (@+out: T.Bytes() -> @+e: {Fs.Flow.turn(m, Fs.Prog.blocks(q), k, j) == Fs.Turn.halt{out} : Fs.Turn} -> Es.Turn.told(Fs.Turn.halt{out}, p, i, rs, asked)),
+  asks: (@+a: T.Bytes() -> @+f: Fl.Val -> @+e: {Fs.Flow.turn(m, Fs.Prog.blocks(q), k, j) == Fs.Turn.ask{a, f} : Fs.Turn} -> Es.Turn.told(Fs.Turn.ask{a, f}, p, i, rs, asked)),
+  +e: {Fs.Flow.turn(m, Fs.Prog.blocks(q), k, j) == tn : Fs.Turn}) -> Es.Turn.told(tn, p, i, rs, asked):
   match tn:
     case Fs.Turn.halt{+out}:
-      Tg.halts.wasm(n, ds, hs, ok, p, rd, t, n1, m, i, rs, us, asked, k, j, out, at, e)
+      halts(out)(e)
     case Fs.Turn.ask{+a, +f}:
-      Tg.asks.wasm(n, ds, hs, ok, p, rd, t, n1, m, i, rs, us, asked, k, j, a, f, at, e)
+      asks(a)(f)(e)
     case Fs.Turn.none{}:
       Unit{}
     case Fs.Turn.wrong{}:
@@ -44,17 +46,14 @@ def told.turn(tn: Fs.Turn, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home
     case Fs.Turn.more{}:
       Unit{}
 
-def told(run: Ro.Run, good: St.Run.good(~Tune.limits(), run)) -> Es.Told(run):
+def told(~limits: Cfg.Limits, run: Ro.Run, good: St.Run.good(~limits, run)) -> Es.Told(run):
   match run good:
-    case Ro.Run{+q, +p, +i, +rs} Tuple{+n, Tuple{+ds, Tuple{+hs, Tuple{+rd, Tuple{+ok, +eq}}}}}:
-      +q1 = Pr.Book.prog(~Tune.limits(), n, ds, hs)
+    case Ro.Run{+q, +p, +i, +rs} Tuple{+n, Tuple{+ds, Tuple{+hs, Tuple{+rd, Tuple{+ok, Tuple{+eq, _}}}}}}:
+      +q1 = Pr.Book.prog(~limits, n, ds, hs)
       %Equal.sym(Fs.Prog, q, q1, eq) : Es.Told(Ro.Run{_, p, i, rs})
-      +t => +n1 => +m => +k => +j => +us => +asked => at =>
-        told.turn(Fs.Flow.turn(m, Fs.Prog.blocks(q1), k, j), n, ds, hs, ok, p, rd, i, rs, t, n1, m, k, j, us, asked, at, {==})
-
-# THE LAW Told.law
-def told.law() -> St.Told.law(~Tune.limits()):
-  +run => good => told(run, good)
+      +t => +n1 => +m => +k => +j => +us => +asked => +at =>
+        told.turn(Fs.Flow.turn(m, Fs.Prog.blocks(q1), k, j), q1, p, i, rs, asked, m, k, j, +out => +e => Tg.halts(~limits, n, ds, hs, ok, p, rd, t, n1, m, i, rs, us, asked, k, j, out, at, e),
+          +a => +f => +e => Tg.asks(~limits, n, ds, hs, ok, p, rd, t, n1, m, i, rs, us, asked, k, j, a, f, at, e), {==})
 
 # The end
 # -------
@@ -126,6 +125,19 @@ def done.of(~memory: Rt.Layout, ~limits: Cfg.Limits, told: St.Told.law(~limits))
   +src => +max => +names => +r => +run => is_of => +t => +p => +c => +v => +ec => +o => +ws => +h => runs => +n =>
     done(~memory, ~limits, told, src, max, names, r, run, is_of, t, p, c, v, ec, o, ws, h, runs, n)
 
+# For the targets
+# ---------------
+
+# THE LAW Told.law
+def told.wasm() -> St.Told.law(~Tune.limits()):
+  +run => good => told(~Tune.limits(), run, good)
+
+def told.spirv() -> St.Told.law(~Tus.limits()):
+  +run => good => told(~Tus.limits(), run, good)
+
 # THE LAW Done.law
-def done.law() -> St.Done.law(~Tune.layout(), ~Tune.limits()):
-  done.of(~Tune.layout(), ~Tune.limits(), told.law())
+def done.wasm() -> St.Done.law(~Tune.layout(), ~Tune.limits()):
+  done.of(~Tune.layout(), ~Tune.limits(), told.wasm())
+
+def done.spirv() -> St.Done.law(~Tus.layout(), ~Tus.limits()):
+  done.of(~Tus.layout(), ~Tus.limits(), told.spirv())

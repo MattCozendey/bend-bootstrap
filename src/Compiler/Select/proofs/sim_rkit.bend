@@ -13,6 +13,7 @@ import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
+import ./sim_then.bend as Th
 import ./sim_end.bend as Sn
 import ./sim_tail.bend as Tl
 import ./sim_round.bend as Rd
@@ -33,26 +34,26 @@ def few.steps(+x: Ss.Fix, +n: Nat, e: {n == 0n : Nat}) -> Gc.Lt(n, Sn.Code.steps
   {==}
 
 # c goes over into the call d
-def pass(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +d: Ss.Call, +r: Nt.Res, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step}, rank: Gc.Lt(Rd.Call.rank(d), Rd.Call.rank(c)),
+def pass(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +d: Ss.Call, +r: Nt.Res, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step}, to: Th.Goes.over(c, d), rank: Gc.Lt(Rd.Call.rank(d), Rd.Call.rank(c)),
   words: Ss.T(Ss.Call.is_good(d)) -> Gc.Le(Rd.Call.words(d), Nat.add(Nu.n17(), Rd.Call.words(c))), mk: Mk.Makes(x, n, d, r)) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
   match mk:
     case Inl{Tuple{+n0, more}}:
       Inr{Inr{Inl{(more, few.steps(x, n, n0))}}}
     case Inr{Tuple{+p, Tuple{+np, +is2}}}:
-      Inr{Inr{Inr{Inr{Inr{(d, (p, (e, (rank, (words(Rs.call.good(x, d, p, r, is2)), (fuel.one(n, p, np), is2))))))}}}}}
+      Inr{Inr{Inr{Inr{Inr{(d, (p, (e, (to, (rank, (words(Rs.call.good(x, d, p, r, is2)), (fuel.one(n, p, np), is2)))))))}}}}}
 
 def run.none(+bs: List<&2, Fl.Block>, +t: Fl.Step, +s: Fl.State, e: {t == Fl.Step.next{s} : Fl.Step}) -> Ss.Path(0n, bs, t, s):
   %Equal.sym(Fl.Step, t, Fl.Step.next{s}, e) : Ss.Path(0n, bs, _, s)
   Ph.here(bs, s)
 
 # Flow goes from c to the state s, which calls d
-def next(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +s: Fl.State, +d: Ss.Call, +r: Nt.Res, e1: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.next{s} : Fl.Step}, e2: {Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step},
+def next(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +s: Fl.State, +d: Ss.Call, +r: Nt.Res, e1: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.next{s} : Fl.Step}, e2: {Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step}, to: Th.Ends.in(s, d),
   words: Ss.T(Ss.Call.is_good(d)) -> Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), mk: Mk.Makes(x, n, d, r)) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
   match mk:
     case Inl{Tuple{+n0, more}}:
       Inr{Inr{Inl{(more, few.steps(x, n, n0))}}}
     case Inr{Tuple{+p, Tuple{+np, +is2}}}:
-      Inr{Inr{Inr{Inr{Inl{(0n, (s, (d, (p, (run.none(Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c), s, e1), (e2, (words(Rs.call.good(x, d, p, r, is2)), (fuel.one(n, p, np), is2))))))))}}}}}
+      Inr{Inr{Inr{Inr{Inl{(0n, (s, (d, (p, (run.none(Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c), s, e1), (e2, (to, (words(Rs.call.good(x, d, p, r, is2)), (fuel.one(n, p, np), is2)))))))))}}}}}
 
 # both are stuck
 def halt(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +r: Nt.Res, +s: Nt.State, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.stuck{} : Fl.Step}, g: {r == Nt.Res.ret{Nt.Status.none(), s} : Nt.Res}) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):

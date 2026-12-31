@@ -85,7 +85,7 @@ def turn.done(+m: Nat, +n: Nat, +bs: List<&2, Fl.Block>, +k: Maybe<&2, Fl.Val>, 
 
 def turn.at(run: Ro.Run, p: Sa.Place, +v: Fl.Val, h: Sa.Run.at(run, p, Fl.Step.done{v})) -> Turn.at(run, p, Fs.Val.turn(v)):
   match run p h:
-    case Ro.Run{+q, _, +i, +rs} Sa.Place{+tt, +m, +k, +j, +us, +asked} Tuple{+n, Tuple{+ts, +e}}:
+    case Ro.Run{+q, _, +i, +rs} Sa.Place{+tt, +m, +k, +j, +us, +asked} Tuple{+n, Tuple{+ts, Tuple{+e, _}}}:
       (Nat.add(n, m), (turns.stays(tt, n, m, Fs.Prog.blocks(q), None{}, i, rs, us, asked, k, j, ts), turn.done(m, n, Fs.Prog.blocks(q), k, j, v, e)))
 
 def Run.told(run: Ro.Run, t: Fs.Turn, p: Sa.Place) -> Type:
