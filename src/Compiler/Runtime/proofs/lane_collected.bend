@@ -494,8 +494,8 @@ def Out.is(+y: Rt.Layout, +q2: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words()
   match e:
     case Out.goes{+m, +r, +g, +cs, +vs1, +ys, +fs}:
       Ba.Landed(y, q2, lq, ks, w, x, m0, g0, ws, xs, C.Keep(x, xs, zs), a, ds, m, r, g, cs, vs1, ys, fs)
-    case Out.full{_, _, +g, +hs}:
-      Sp.And(Sp.And(En.Grown(g0, g), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, En.Stopped(y, g0, g))), Sp.Alt({hs == vs : Words()}, {hs == us : Words()}))
+    case Out.full{+m, _, +g, +hs}:
+      Sp.And(Sp.And(En.Grown(g0, g), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, Sp.And(En.Stopped(y, g0, g), Sh.Stays(ks, m0, m)))), Sp.Alt({hs == vs : Words()}, {hs == us : Words()}))
 
 # THE STATEMENT for both: the places may change
 def Finished(+y: Rt.Layout, +q2: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +vs: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +ws: Words(), +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +f: Nt.Fn, +ds: List<&2, A.Blk>) -> Type:
@@ -524,7 +524,7 @@ def goes.pack(+k: Nat, +y: Rt.Layout, +q: R.Places, +q2: R.Places, +lq: Sp.Lim, 
   +m4 = Ba.Mem(m3, w, Sp.Tree.count(xs), Sp.Tree.count(C.Keep(x, xs, zs)), b)
   (Out.goes{m4, rg, h2, cs, Hp.Mem.words(Sp.Tree.count(xs), m4, b), y1, y2}, (fact, +p => Cl.runs(p, 4n+k, Hp.Eng.max(g), C.Collect(1n+p, Sp.Tree.count(xs), ws, a, f, m, r, g, us, fs), Lc.Goes(p, Sp.Tree.count(xs), f, b, Lm.St(m4, rg, h2, vs), m4, fs), steps, runs(p))))
 
-def full.pack(+k: Nat, +y: Rt.Layout, +q: R.Places, +q2: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +vs: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words(), +f: Nt.Fn, +steps: Sp.Le(4n+k, Sp.Steps(Hp.Eng.max(g))), +m3: Words(), +rg: Sp.Regs, +h2: Hp.Eng, +hs: Words(), +fact: Sp.And(En.Grown(g, h2), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, En.Stopped(y, g, h2))), +eh: Sp.Alt({hs == vs : Words()}, {hs == us : Words()}),
+def full.pack(+k: Nat, +y: Rt.Layout, +q: R.Places, +q2: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +vs: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words(), +f: Nt.Fn, +steps: Sp.Le(4n+k, Sp.Steps(Hp.Eng.max(g))), +m3: Words(), +rg: Sp.Regs, +h2: Hp.Eng, +hs: Words(), +fact: Sp.And(En.Grown(g, h2), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, Sp.And(En.Stopped(y, g, h2), Sh.Stays(ks, m, m3)))), +eh: Sp.Alt({hs == vs : Words()}, {hs == us : Words()}),
   runs: @+p: Nat -> St.Later(p, 4n+k, C.Collect(1n+p, Sp.Tree.count(xs), ws, a, f, m, r, g, us, fs), Nt.Res.ret{Nt.Status.memory(), Lm.St(m3, rg, h2, hs)})) -> Done(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, f):
   (Out.full{m3, rg, h2, hs}, ((fact, eh), +p => Cl.runs(p, 4n+k, Hp.Eng.max(g), C.Collect(1n+p, Sp.Tree.count(xs), ws, a, f, m, r, g, us, fs), Nt.Res.ret{Nt.Status.memory(), Lm.St(m3, rg, h2, hs)}, steps, runs(p))))
 
@@ -541,6 +541,20 @@ def goes.of(+k: Nat, +y: Rt.Layout, +q: R.Places, +q2: R.Places, +lq: Sp.Lim, +k
     +p => run.of(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, given, f, be, Nt.Wd.adr{top}, Lm.St(Told(m, w, x, xs, zs), Regs.up(q, hp, top, Count(x, xs, zs), r, end1), h, us), rs, Lc.Goes(p, Sp.Tree.count(xs), f, b, Lm.St(m4, rg, h2, vs), m4, fs), p,
       saved.of(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, given, f, hp, top, h, end1, up, or, Nt.Wd.adr{b}, Lm.St(m3, rg, h2, vs), run, Lc.Goes(p, Sp.Tree.count(xs), f, b, Lm.St(m4, rg, h2, vs), m4, fs), p, back.of(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, given, f, top, b, m3, rg, h2, ok2, pg2, Re.grown.join(g, h, h2, gr, gr2), ob, all, p))))
 
+# the words that stay when Rt.tidy finds no more memory
+def full.stays(+k: Nat, +y: Rt.Layout, +q: R.Places, +q2: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +vs: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words(), +top: Nat, +m3: Words(), ro: Rooted.all(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, top),
+  st: Sh.Stays(C.Marked(ks, w), Filled(m, w, x, xs, zs, ws, top), m3)) -> Sh.Stays(ks, m, m3):
+  (same, _) = ro
+  ((_, (_, s)), bot) = st
+  +m2 = Filled(m, w, x, xs, zs, ws, top)
+  Lm.stays.trans(ks, m, m2, m3, Ba.stays.of(new, old, ks, m, m2, same), (s, bot))
+
+# and when Rt.reserve finds none: only the number of the watched frames is there
+def told.full(+y: Rt.Layout, +lq: Sp.Lim, +ks: Spots(), +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +m: Words(), +g: Hp.Eng, +h: Hp.Eng, +four: Sp.Le(4n, w), +ak: Hp.Spots.apart(ks, w, Rl.Watch.back()), fact: Sp.And(En.Grown(g, h), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, En.Stopped(y, g, h)))) ->
+  Sp.And(En.Grown(g, h), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, Sp.And(En.Stopped(y, g, h), Sh.Stays(ks, m, Told(m, w, x, xs, zs))))):
+  (gr, (no, why)) = fact
+  (gr, (no, (why, Ba.stays.of(Nil{}, Nil{}, ks, m, Told(m, w, x, xs, zs), Ro.same.put(m, Nil{}, Nil{}, ks, [Nt.Wd.num{Sp.Tree.count(C.Keep(x, xs, zs))}], w, four, Unit{}, Unit{}, Ro.apart.part(ks, w, Rl.Watch.back(), w, 1n, ak, K.le.refl(w), L.le.right(1n, Rl.Watch.back(), w, {==})))))))
+
 def tidied.end(+k: Nat, +y: Rt.Layout, +q: R.Places, +q2: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +vs: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words(), +given: Given(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws), +f: Nt.Fn, +steps: Sp.Le(4n+k, Sp.Steps(Hp.Eng.max(g))), +hp: Nat, +top: Nat, +h: Hp.Eng, +end1: Nat, +up: Given.up(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, hp, top, h, end1), +or: Order(q, hp, top), +ro: Rooted.all(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, top), +be: Sp.Le(Nat.add(Rl.Watch.back(), w), Sp.Regs.end(r)),
   +rs: {Rv.Reserve(2n+k, Count(x, xs, zs), Told(m, w, x, xs, zs), r, g, us, fs) == Nt.Res.ret{Nt.Wd.adr{top}, Lm.St(Told(m, w, x, xs, zs), Regs.up(q, hp, top, Count(x, xs, zs), r, end1), h, us)} : Nt.Res}, +fl: Nt.Wd, +ys: Sp.Tree, +kept: Ke.Flat.kept(fl, Hp.Eng.max(h), ds, Roots(x, xs, zs), ys), +ok1: En.Engine(h), +gr: En.Grown(g, h), +li: H.Lists(xs), +len: {Nv.Wds.length(ws) == Sp.Tree.count(xs) : Nat},
   +hs: Words(), e: Rm.Got, +run: {Sp.Fn.run(4n+k, Nt.Fn.rt{Rt.Rt.tidy()}, Lc.Tidy.words(top, Sp.Tree.count(xs), Sp.Tree.count(C.Keep(x, xs, zs)), a, Rs.Regs.full(Regs.up(q, hp, top, Count(x, xs, zs), r, end1))), Lm.St(Filled(m, w, x, xs, zs, ws, top), Regs.up(q, hp, top, Count(x, xs, zs), r, end1), h, us), fs) == R.Res.wide(Rm.Got.res(e), hs) : Nt.Res},
@@ -548,10 +562,10 @@ def tidied.end(+k: Nat, +y: Rt.Layout, +q: R.Places, +q2: R.Places, +lq: Sp.Lim,
   match e run got th:
     case Rm.Got.goes{+b, +m3, +rg, +h2, +cs} +run2 +fact +eh:
       goes.of(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, given, f, steps, hp, top, h, end1, up, or, ro, be, rs, fl, ys, kept, gr, li, b, m3, rg, h2, cs, (%eh : {Sp.Fn.run(4n+k, Nt.Fn.rt{Rt.Rt.tidy()}, Lc.Tidy.words(top, Sp.Tree.count(xs), Sp.Tree.count(C.Keep(x, xs, zs)), a, Rs.Regs.full(Regs.up(q, hp, top, Count(x, xs, zs), r, end1))), Lm.St(Filled(m, w, x, xs, zs, ws, top), Regs.up(q, hp, top, Count(x, xs, zs), r, end1), h, us), fs) == Nt.Res.ret{Nt.Wd.adr{b}, Lm.St(m3, rg, h2, _)} : Nt.Res}; run2), fact)
-    case Rm.Got.full{+m3, +rg, +h2} +run2 Tuple{gr2, Tuple{no, why}} eh:
+    case Rm.Got.full{+m3, +rg, +h2} +run2 Tuple{gr2, Tuple{no, Tuple{why, st}}} eh:
       +t = Lm.St(m3, rg, h2, hs)
       +gg = {gr2 : En.Grown(h, h2)}
-      full.pack(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, f, steps, m3, rg, h2, hs, (Re.grown.join(g, h, h2, gr, gg), (no, Re.stopped.join(y, g, h, h2, gr, why))), eh, +p => run.of(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, given, f, be, Nt.Wd.adr{top}, Lm.St(Told(m, w, x, xs, zs), Regs.up(q, hp, top, Count(x, xs, zs), r, end1), h, us), rs, Nt.Res.ret{Nt.Status.memory(), t}, p,
+      full.pack(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, f, steps, m3, rg, h2, hs, (Re.grown.join(g, h, h2, gr, gg), (no, (Re.stopped.join(y, g, h, h2, gr, why), full.stays(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, top, m3, ro, st)))), eh, +p => run.of(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, given, f, be, Nt.Wd.adr{top}, Lm.St(Told(m, w, x, xs, zs), Regs.up(q, hp, top, Count(x, xs, zs), r, end1), h, us), rs, Nt.Res.ret{Nt.Status.memory(), t}, p,
         saved.of(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, given, f, hp, top, h, end1, up, or, Nt.Wd.none{}, t, run2, Nt.Res.ret{Nt.Status.memory(), t}, p, Lc.ends.none(p, 4n+k, Sp.Tree.count(xs), ws, len, a, f, w, Sp.Tree.count(C.Keep(x, xs, zs)), top, t, fs))))
 
 def tidied.open(+k: Nat, +y: Rt.Layout, +q: R.Places, +q2: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +vs: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words(), +given: Given(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws), +f: Nt.Fn, +steps: Sp.Le(4n+k, Sp.Steps(Hp.Eng.max(g))), +hp: Nat, +top: Nat, +h: Hp.Eng, +end1: Nat, +up: Given.up(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, hp, top, h, end1), +or: Order(q, hp, top), +ro: Rooted.all(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, top),
@@ -574,7 +588,7 @@ def reserved.full(+k: Nat, +y: Rt.Layout, +q: R.Places, +q2: R.Places, +lq: Sp.L
     ((+pg, (+ok, (+sp, ((+grants, +bounds), (+marks, (+seez, +seex)))))), ((+flat, (+vx, +vz)), +much)))) = given
   +t = Lm.St(Told(m, w, x, xs, zs), rg, h, us)
   +len = {Ro.all.count(xs, m, new, old, ks, ws, seex) : {Nv.Wds.length(ws) == Sp.Tree.count(xs) : Nat}}
-  full.pack(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, f, steps, Told(m, w, x, xs, zs), rg, h, us, fact, Inr{{==}}, +p => run.of(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, given, f, be, Nt.Wd.none{}, t, rs, Nt.Res.ret{Nt.Status.memory(), t}, p, Lc.ends.short(p, 4n+k, Sp.Tree.count(xs), ws, len, a, f, w, Sp.Tree.count(C.Keep(x, xs, zs)), t, fs)))
+  full.pack(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, f, steps, Told(m, w, x, xs, zs), rg, h, us, told.full(y, lq, ks, w, x, xs, zs, m, g, h, four, ak, fact), Inr{{==}}, +p => run.of(k, y, q, q2, lq, ks, us, vs, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, given, f, be, Nt.Wd.none{}, t, rs, Nt.Res.ret{Nt.Status.memory(), t}, p, Lc.ends.short(p, 4n+k, Sp.Tree.count(xs), ws, len, a, f, w, Sp.Tree.count(C.Keep(x, xs, zs)), t, fs)))
 
 # where the roots go, and what Rt.tidy does with them
 def Orders(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +new: Spots(), +old: Spots(), +r: Sp.Regs) -> Type:
