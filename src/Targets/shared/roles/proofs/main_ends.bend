@@ -60,17 +60,18 @@ def out.run(+gs: Cl.Funs(), +p: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +c: Ss.H
 # How the run ends
 # ----------------
 
-# the run r of n steps gets to the code q with p steps left, at most s fewer. The bytes ds are there from the address a on, in the heap k
-def Reached(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +ds: List<&2, Word(8n)>, +s: Nat, +n: Nat, +r: Nt.Res) -> Data:
-  Hp.Ex(Ss.Here, k => Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.Wd, w4 => Hp.Ex(Nat, p => Gc.And({r == Mr.Runs(gs, p, q, Dz.Args(w, a, By.len(ds), st1, w4), k) : Nt.Res}, Gc.And(Gc.And(Gc.Le(p, n), Gc.Le(n, Nat.add(s, p))), Gc.And(Dn.Ready(x, k, a, z, ds), Mr.Kept(h, k, l))))))))
+# the run r of n steps gets to the code q with p steps left, at most s fewer. The bytes ds, at most t, are there from the address a on, in
+# the heap k
+def Reached(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +ds: List<&2, Word(8n)>, +s: Nat, +t: Nat, +n: Nat, +r: Nt.Res) -> Data:
+  Hp.Ex(Ss.Here, k => Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.Wd, w4 => Hp.Ex(Nat, p => Gc.And({r == Mr.Runs(gs, p, q, Dz.Args(w, a, By.len(ds), st1, w4), k) : Nt.Res}, Gc.And(Gc.And(Gc.Le(p, n), Gc.And(Gc.Le(n, Nat.add(s, p)), Gc.Le(By.len(ds), t))), Gc.And(Dn.Ready(x, k, a, z, ds), Mr.Kept(h, k, l))))))))
 
 # t: how Flow ends the turn
-def Ended(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +q: Nt.Ins, t: Fs.Turn, +s: Nat, +n: Nat, +r: Nt.Res) -> Data:
-  match t:
+def Ended(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +q: Nt.Ins, o: Fs.Turn, +s: Nat, +t: Nat, +n: Nat, +r: Nt.Res) -> Data:
+  match o:
     case Fs.Turn.halt{+out}:
-      Reached(gs, x, h, l, a, None{}, Nt.Status.ok(), q, out, s, n, r)
+      Reached(gs, x, h, l, a, None{}, Nt.Status.ok(), q, out, s, t, n, r)
     case Fs.Turn.ask{+req, +k}:
-      Gc.And(Ss.T(Fl.Val.is_term(k) && Re.Val.is_good(k, Re.Place.value{})), Reached(gs, x, h, l, a, Some{Re.Tree.of(k)}, Nt.Status.more(), q, req, s, n, r))
+      Gc.And(Ss.T(Fl.Val.is_term(k) && Re.Val.is_good(k, Re.Place.value{})), Reached(gs, x, h, l, a, Some{Re.Tree.of(k)}, Nt.Status.more(), q, req, s, t, n, r))
     case Fs.Turn.none{}:
       Hp.Ex(Nt.State, s => {r == Nt.Res.ret{Nt.Status.none(), s} : Nt.Res})
     case _:
@@ -78,24 +79,24 @@ def Ended(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +q: Nt.In
 
 # the run r of n steps ends the turn whose last value is v, or it takes more steps
 def Goal(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +q: Nt.Ins, +v: Fl.Val, +n: Nat, +r: Nt.Res) -> Data:
-  Gc.Alt(Ss.Ends.more(Ds.Done.steps(Ss.Fix.max(x), v), n, r), Gc.Alt(Ds.Ends.full(x, r), Ended(gs, x, h, l, a, q, Fs.Val.turn(v), 1n+Ds.Val.size(v), n, r)))
+  Gc.Alt(Ss.Ends.more(Ds.Done.steps(Ss.Fix.max(x), v), n, r), Gc.Alt(Ds.Ends.full(x, r), Ended(gs, x, h, l, a, q, Fs.Val.turn(v), 1n+Ds.Val.size(v), Gc.Tree.words(Re.Tree.of(v)), n, r)))
 
 def goal.eq(-gs: Cl.Funs(), -x: Ss.Fix, -h: Ss.Here, -l: Mr.Lw, -a: Nat, -q: Nt.Ins, -v: Fl.Val, -n: Nat, -r: Nt.Res, -r2: Nt.Res, e: {r == r2 : Nt.Res}, g: Goal(gs, x, h, l, a, q, v, n, r2)) -> Goal(gs, x, h, l, a, q, v, n, r):
   %Equal.sym(Nt.Res, r, r2, e) : Goal(gs, x, h, l, a, q, v, n, _)
   g
 
 # from another heap
-def reached.kept(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +i: Ss.Here, +l: Mr.Lw, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +ds: List<&2, Word(8n)>, +s: Nat, +n: Nat, +r: Nt.Res, +kept: Mr.Kept(h, i, l), e: Reached(gs, x, i, l, a, z, st1, q, ds, s, n, r)) -> Reached(gs, x, h, l, a, z, st1, q, ds, s, n, r):
+def reached.kept(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +i: Ss.Here, +l: Mr.Lw, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +ds: List<&2, Word(8n)>, +s: Nat, +t: Nat, +n: Nat, +r: Nt.Res, +kept: Mr.Kept(h, i, l), e: Reached(gs, x, i, l, a, z, st1, q, ds, s, t, n, r)) -> Reached(gs, x, h, l, a, z, st1, q, ds, s, t, n, r):
   match e:
     case Tuple{+k, Tuple{+w, Tuple{+w4, Tuple{+p, Tuple{er, Tuple{steps, Tuple{ready, two}}}}}}}:
       (k, (w, (w4, (p, (er, (steps, (ready, Mr.kept.trans(h, i, k, l, kept, two))))))))
 
-def ended.kept(t: Fs.Turn, +gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +i: Ss.Here, +l: Mr.Lw, +a: Nat, +q: Nt.Ins, +s: Nat, +n: Nat, +r: Nt.Res, +kept: Mr.Kept(h, i, l), e: Ended(gs, x, i, l, a, q, t, s, n, r)) -> Ended(gs, x, h, l, a, q, t, s, n, r):
-  match t e:
+def ended.kept(o: Fs.Turn, +gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +i: Ss.Here, +l: Mr.Lw, +a: Nat, +q: Nt.Ins, +s: Nat, +t: Nat, +n: Nat, +r: Nt.Res, +kept: Mr.Kept(h, i, l), e: Ended(gs, x, i, l, a, q, o, s, t, n, r)) -> Ended(gs, x, h, l, a, q, o, s, t, n, r):
+  match o e:
     case Fs.Turn.halt{+out} e0:
-      reached.kept(gs, x, h, i, l, a, None{}, Nt.Status.ok(), q, out, s, n, r, kept, e0)
+      reached.kept(gs, x, h, i, l, a, None{}, Nt.Status.ok(), q, out, s, t, n, r, kept, e0)
     case Fs.Turn.ask{+req, +k} Tuple{good, e0}:
-      (good, reached.kept(gs, x, h, i, l, a, Some{Re.Tree.of(k)}, Nt.Status.more(), q, req, s, n, r, kept, e0))
+      (good, reached.kept(gs, x, h, i, l, a, Some{Re.Tree.of(k)}, Nt.Status.more(), q, req, s, t, n, r, kept, e0))
     case Fs.Turn.none{} e0:
       e0
     case Fs.Turn.wrong{} e0:
@@ -110,16 +111,16 @@ def goal.kept(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +i: Ss.Here, +l: Mr.Lw, +
     case Inr{Inl{full}}:
       Inr{Inl{full}}
     case Inr{Inr{e}}:
-      Inr{Inr{ended.kept(Fs.Val.turn(v), gs, x, h, i, l, a, q, 1n+Ds.Val.size(v), n, r, kept, e)}}
+      Inr{Inr{ended.kept(Fs.Val.turn(v), gs, x, h, i, l, a, q, 1n+Ds.Val.size(v), Gc.Tree.words(Re.Tree.of(v)), n, r, kept, e)}}
 
 # Rt.output with the list u, which is v or a part of it, after one step
-def reached.up(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +ds: List<&2, Word(8n)>, +s1: Nat, +s: Nat, +n: Nat, +r: Nt.Res, +le: Gc.Le(s1, s), e: Do2.Reached(gs, x, h, l, a, z, st1, q, ds, s1, n, r)) -> Reached(gs, x, h, l, a, z, st1, q, ds, 1n+s, 1n+n, r):
+def reached.up(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +ds: List<&2, Word(8n)>, +s1: Nat, +s: Nat, +t1: Nat, +t: Nat, +n: Nat, +r: Nt.Res, +le: Gc.Le(s1, s), +tt: Gc.Le(t1, t), e: Do2.Reached(gs, x, h, l, a, z, st1, q, ds, s1, t1, n, r)) -> Reached(gs, x, h, l, a, z, st1, q, ds, 1n+s, t, 1n+n, r):
   match e:
-    case Tuple{+k, Tuple{+w, Tuple{+w4, Tuple{+p, Tuple{er, Tuple{Tuple{+l1, +l2}, Tuple{ready, later}}}}}}}:
-      (k, (w, (w4, (p, (er, ((K.le.trans(p, n, 1n+n, l1, L.le.up(1n, n)), L.lin([n, p, s1, s], L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{3n}}, L.V{1n}}, [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}}, L.F{L.V{2n}, L.V{3n}}], (l2, (le, Unit{})), {==})), (ready, Mr.kept.later(h, k, l, later))))))))
+    case Tuple{+k, Tuple{+w, Tuple{+w4, Tuple{+p, Tuple{er, Tuple{Tuple{+l1, Tuple{+l2, +l3}}, Tuple{ready, later}}}}}}}:
+      (k, (w, (w4, (p, (er, ((K.le.trans(p, n, 1n+n, l1, L.le.up(1n, n)), (L.lin([n, p, s1, s], L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{3n}}, L.V{1n}}, [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}}, L.F{L.V{2n}, L.V{3n}}], (l2, (le, Unit{})), {==}), K.le.trans(By.len(ds), t1, t, l3, tt))), (ready, Mr.kept.later(h, k, l, later))))))))
 
 def goal.up(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +q: Nt.Ins, +v: Fl.Val, +z: Maybe<&2, Gc.Tree>, +s: Nt.Wd, +u: Fl.Val, +n: Nat, +r: Nt.Res, le: Gc.Le(Ds.Val.size(u), Ds.Val.size(v)), g: Do2.Goal(gs, x, h, l, a, z, s, q, Nil{}, u, n, r),
-  ends: (Do2.Ends(gs, x, h, l, a, z, s, q, Nil{}, Fs.Val.bytes(u), Ds.Val.size(u), n, r) -> Ended(gs, x, h, l, a, q, Fs.Val.turn(v), 1n+Ds.Val.size(v), 1n+n, r))) -> Goal(gs, x, h, l, a, q, v, 1n+n, r):
+  ends: (Do2.Ends(gs, x, h, l, a, z, s, q, Nil{}, Fs.Val.bytes(u), Ds.Val.size(u), Gc.Tree.words(Re.Tree.of(u)), n, r) -> Ended(gs, x, h, l, a, q, Fs.Val.turn(v), 1n+Ds.Val.size(v), Gc.Tree.words(Re.Tree.of(v)), 1n+n, r))) -> Goal(gs, x, h, l, a, q, v, 1n+n, r):
   match g:
     case Inl{Tuple{e, lt}}:
       Inl{(e, Own.steps.next(Ds.Val.size(u), Ds.Val.size(v), n, Gc.Steps(Ss.Fix.max(x)), le, lt))}
@@ -130,7 +131,7 @@ def goal.up(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +q: Nt.
 
 # LEMMA: the call of Rt.output ends the turn, when what this function gives does
 def out.goal(+gs: Cl.Funs(), n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +q: Nt.Ins, +l: Mr.Lw, +ag: Mr.Same.funs(gs, x), +fd: Do2.Found(gs, q), +v: Fl.Val, +z: Maybe<&2, Gc.Tree>, +u: Fl.Val, +good: Ss.T(Fl.Val.is_term(u) && Re.Val.is_good(u, Re.Place.value{})), +c: Ss.Here, +live: Ss.Here.live(x, c), +bl: Mr.Below(c, l), +a: Nat, +frame: Dl.Frame(x, c, a, z), +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +w: Nt.Wd, +s: Nt.Wd, +ev: {Nt.State.exp(Ss.Here.state(c), e, ls) == Some{w} : Maybe<&2, Nt.Wd>},
-  +holds: Ss.Here.holds(c, Re.Tree.of(u), w), +need: Dg.Need(Ss.Fix.q(x), Gc.Tree.words(Re.Tree.of(u))), +le: Gc.Le(Ds.Val.size(u), Ds.Val.size(v)), ends: (@+r: Nt.Res -> @+p: Nat -> Do2.Ends(gs, x, c, l, a, z, s, q, Nil{}, Fs.Val.bytes(u), Ds.Val.size(u), p, r) -> Ended(gs, x, c, l, a, q, Fs.Val.turn(v), 1n+Ds.Val.size(v), 1n+p, r))) ->
+  +holds: Ss.Here.holds(c, Re.Tree.of(u), w), +need: Dg.Need(Ss.Fix.q(x), Gc.Tree.words(Re.Tree.of(u))), +le: Gc.Le(Ds.Val.size(u), Ds.Val.size(v)), ends: (@+r: Nt.Res -> @+p: Nat -> Do2.Ends(gs, x, c, l, a, z, s, q, Nil{}, Fs.Val.bytes(u), Ds.Val.size(u), Gc.Tree.words(Re.Tree.of(u)), p, r) -> Ended(gs, x, c, l, a, q, Fs.Val.turn(v), 1n+Ds.Val.size(v), Gc.Tree.words(Re.Tree.of(v)), 1n+p, r))) ->
   Goal(gs, x, c, l, a, q, v, n, Mr.Runs(gs, n, Own.Out.code(Own.Layout.of(x), e, s), ls, c)):
   match n:
     case 0n:
@@ -143,26 +144,26 @@ def out.goal(+gs: Cl.Funs(), n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +q: Nt.I
 # A value that is no request
 # --------------------------
 
-def halt.ends(bs: Maybe<&2, List<&2, Word(8n)>>, +gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +q: Nt.Ins, +v: Fl.Val, +p: Nat, +r: Nt.Res, eb: {Fs.Val.bytes(v) == bs : Maybe<&2, List<&2, Word(8n)>>}, ask: {Fs.Val.ask(Fs.Val.live(v)) == Fs.Turn.none{} : Fs.Turn}, o: Do2.Ends(gs, x, h, l, a, None{}, Nt.Status.ok(), q, Nil{}, bs, Ds.Val.size(v), p, r)) -> Ended(gs, x, h, l, a, q, Fs.Val.turn(v), 1n+Ds.Val.size(v), 1n+p, r):
+def halt.ends(bs: Maybe<&2, List<&2, Word(8n)>>, +gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +q: Nt.Ins, +v: Fl.Val, +p: Nat, +r: Nt.Res, eb: {Fs.Val.bytes(v) == bs : Maybe<&2, List<&2, Word(8n)>>}, ask: {Fs.Val.ask(Fs.Val.live(v)) == Fs.Turn.none{} : Fs.Turn}, o: Do2.Ends(gs, x, h, l, a, None{}, Nt.Status.ok(), q, Nil{}, bs, Ds.Val.size(v), Gc.Tree.words(Re.Tree.of(v)), p, r)) -> Ended(gs, x, h, l, a, q, Fs.Val.turn(v), 1n+Ds.Val.size(v), Gc.Tree.words(Re.Tree.of(v)), 1n+p, r):
   match bs:
     case Some{+cs}:
-      %Equal.sym(Fs.Turn, Fs.Val.turn(v), Fs.Turn.halt{cs}, Own.turn.some(v, cs, eb)) : Ended(gs, x, h, l, a, q, _, 1n+Ds.Val.size(v), 1n+p, r)
-      reached.up(gs, x, h, l, a, None{}, Nt.Status.ok(), q, cs, Ds.Val.size(v), Ds.Val.size(v), p, r, K.le.refl(Ds.Val.size(v)), o)
+      %Equal.sym(Fs.Turn, Fs.Val.turn(v), Fs.Turn.halt{cs}, Own.turn.some(v, cs, eb)) : Ended(gs, x, h, l, a, q, _, 1n+Ds.Val.size(v), Gc.Tree.words(Re.Tree.of(v)), 1n+p, r)
+      reached.up(gs, x, h, l, a, None{}, Nt.Status.ok(), q, cs, Ds.Val.size(v), Ds.Val.size(v), Gc.Tree.words(Re.Tree.of(v)), Gc.Tree.words(Re.Tree.of(v)), p, r, K.le.refl(Ds.Val.size(v)), K.le.refl(Gc.Tree.words(Re.Tree.of(v))), o)
     case None{}:
-      %Equal.sym(Fs.Turn, Fs.Val.turn(v), Fs.Turn.none{}, Own.turn.none(v, Fs.Turn.none{}, eb, ask)) : Ended(gs, x, h, l, a, q, _, 1n+Ds.Val.size(v), 1n+p, r)
+      %Equal.sym(Fs.Turn, Fs.Val.turn(v), Fs.Turn.none{}, Own.turn.none(v, Fs.Turn.none{}, eb, ask)) : Ended(gs, x, h, l, a, q, _, 1n+Ds.Val.size(v), Gc.Tree.words(Re.Tree.of(v)), 1n+p, r)
       o
 
 # A request
 # ---------
 
-def ask.ends(bs: Maybe<&2, List<&2, Word(8n)>>, +gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +q: Nt.Ins, +v: Fl.Val, +u: Fl.Val, +b: Fl.Val, +good: Ss.T(Fl.Val.is_term(b) && Re.Val.is_good(b, Re.Place.value{})), +p: Nat, +r: Nt.Res, +le: Gc.Le(Ds.Val.size(u), Ds.Val.size(v)), ea: {Fs.Val.bytes(u) == bs : Maybe<&2, List<&2, Word(8n)>>}, eb: {Fs.Val.bytes(v) == None{} : Maybe<&2, List<&2, Word(8n)>>}, ask: {Fs.Val.ask(Fs.Val.live(v)) == Fs.Ask.if(True{}, Fs.Val.bytes(u), b) : Fs.Turn},
-  o: Do2.Ends(gs, x, h, l, a, Some{Re.Tree.of(b)}, Nt.Status.more(), q, Nil{}, bs, Ds.Val.size(u), p, r)) -> Ended(gs, x, h, l, a, q, Fs.Val.turn(v), 1n+Ds.Val.size(v), 1n+p, r):
+def ask.ends(bs: Maybe<&2, List<&2, Word(8n)>>, +gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +q: Nt.Ins, +v: Fl.Val, +u: Fl.Val, +b: Fl.Val, +good: Ss.T(Fl.Val.is_term(b) && Re.Val.is_good(b, Re.Place.value{})), +p: Nat, +r: Nt.Res, +le: Gc.Le(Ds.Val.size(u), Ds.Val.size(v)), +tt: Gc.Le(Gc.Tree.words(Re.Tree.of(u)), Gc.Tree.words(Re.Tree.of(v))), ea: {Fs.Val.bytes(u) == bs : Maybe<&2, List<&2, Word(8n)>>}, eb: {Fs.Val.bytes(v) == None{} : Maybe<&2, List<&2, Word(8n)>>}, ask: {Fs.Val.ask(Fs.Val.live(v)) == Fs.Ask.if(True{}, Fs.Val.bytes(u), b) : Fs.Turn},
+  o: Do2.Ends(gs, x, h, l, a, Some{Re.Tree.of(b)}, Nt.Status.more(), q, Nil{}, bs, Ds.Val.size(u), Gc.Tree.words(Re.Tree.of(u)), p, r)) -> Ended(gs, x, h, l, a, q, Fs.Val.turn(v), 1n+Ds.Val.size(v), Gc.Tree.words(Re.Tree.of(v)), 1n+p, r):
   match bs:
     case Some{+cs}:
-      %Equal.sym(Fs.Turn, Fs.Val.turn(v), Fs.Turn.ask{cs, b}, Own.turn.none(v, Fs.Turn.ask{cs, b}, eb, Equal.trans(Fs.Turn, Fs.Val.ask(Fs.Val.live(v)), Fs.Ask.if(True{}, Fs.Val.bytes(u), b), Fs.Turn.ask{cs, b}, ask, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Fs.Turn, m => Fs.Ask.if(True{}, m, b), Fs.Val.bytes(u), Some{cs}, ea)))) : Ended(gs, x, h, l, a, q, _, 1n+Ds.Val.size(v), 1n+p, r)
-      (good, reached.up(gs, x, h, l, a, Some{Re.Tree.of(b)}, Nt.Status.more(), q, cs, Ds.Val.size(u), Ds.Val.size(v), p, r, le, o))
+      %Equal.sym(Fs.Turn, Fs.Val.turn(v), Fs.Turn.ask{cs, b}, Own.turn.none(v, Fs.Turn.ask{cs, b}, eb, Equal.trans(Fs.Turn, Fs.Val.ask(Fs.Val.live(v)), Fs.Ask.if(True{}, Fs.Val.bytes(u), b), Fs.Turn.ask{cs, b}, ask, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Fs.Turn, m => Fs.Ask.if(True{}, m, b), Fs.Val.bytes(u), Some{cs}, ea)))) : Ended(gs, x, h, l, a, q, _, 1n+Ds.Val.size(v), Gc.Tree.words(Re.Tree.of(v)), 1n+p, r)
+      (good, reached.up(gs, x, h, l, a, Some{Re.Tree.of(b)}, Nt.Status.more(), q, cs, Ds.Val.size(u), Ds.Val.size(v), Gc.Tree.words(Re.Tree.of(u)), Gc.Tree.words(Re.Tree.of(v)), p, r, le, tt, o))
     case None{}:
-      %Equal.sym(Fs.Turn, Fs.Val.turn(v), Fs.Turn.none{}, Own.turn.none(v, Fs.Turn.none{}, eb, Equal.trans(Fs.Turn, Fs.Val.ask(Fs.Val.live(v)), Fs.Ask.if(True{}, Fs.Val.bytes(u), b), Fs.Turn.none{}, ask, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Fs.Turn, m => Fs.Ask.if(True{}, m, b), Fs.Val.bytes(u), None{}, ea)))) : Ended(gs, x, h, l, a, q, _, 1n+Ds.Val.size(v), 1n+p, r)
+      %Equal.sym(Fs.Turn, Fs.Val.turn(v), Fs.Turn.none{}, Own.turn.none(v, Fs.Turn.none{}, eb, Equal.trans(Fs.Turn, Fs.Val.ask(Fs.Val.live(v)), Fs.Ask.if(True{}, Fs.Val.bytes(u), b), Fs.Turn.none{}, ask, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Fs.Turn, m => Fs.Ask.if(True{}, m, b), Fs.Val.bytes(u), None{}, ea)))) : Ended(gs, x, h, l, a, q, _, 1n+Ds.Val.size(v), Gc.Tree.words(Re.Tree.of(v)), 1n+p, r)
       o
 
 # another word in Reg.next
@@ -197,11 +198,11 @@ def ask.run(+gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +c: Ss.Here, +w: Nt.Wd, +v0: Nt
 def ask.last(+gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +q: Nt.Ins, +l: Mr.Lw, +ag: Mr.Same.funs(gs, x), +fd: Do2.Found(gs, q), +n: Nat, +v: Fl.Val, +c: Ss.Here, +live: Ss.Here.live(x, c), +bl: Mr.Below(c, l), +a: Nat, +frame: Dl.Frame(x, c, a, None{}), +need: Dg.Need(Ss.Fix.q(x), Gc.Tree.words(Re.Tree.of(v))), +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +f0: Fl.Val, +f1: Fl.Val, +w3: Nt.Wd, +w4: Nt.Wd, h3: Ss.Here.holds(c, Re.Tree.of(f0), w3), h4: Ss.Here.holds(c, Re.Tree.of(f1), w4), p0: Dp.Field(f0, v), p1: Dp.Field(f1, v),
   t: Gc.And({Fs.Val.bytes(v) == None{} : Maybe<&2, List<&2, Word(8n)>>}, {Fs.Val.ask(Fs.Val.live(v)) == Fs.Ask.if(True{}, Fs.Val.bytes(f0), f1) : Fs.Turn})) -> Goal(gs, x, c, l, a, q, v, n, Mr.Runs(gs, n, Own.Out.code(Own.Layout.of(x), Rt.L(3n), Nt.Status.more()), [w, v0, u, w3, w4], Own.Here.keep(c, w4))):
   match p0 p1 t:
-    case Tuple{g0, Tuple{+s0, l0}} Tuple{g1, _} Tuple{eb, ask}:
+    case Tuple{g0, Tuple{+s0, +l0}} Tuple{g1, _} Tuple{eb, ask}:
       goal.kept(gs, x, c, Own.Here.keep(c, w4), l, a, q, v, n, Mr.Runs(gs, n, Own.Out.code(Own.Layout.of(x), Rt.L(3n), Nt.Status.more()), [w, v0, u, w3, w4], Own.Here.keep(c, w4)), keep.kept(c, w4, l),
       out.goal(gs, n, x, fine, q, l, ag, fd, v, Some{Re.Tree.of(f1)}, f0, g0, Own.Here.keep(c, w4), Own.keep.live(x, c, w4, live), keep.below(c, w4, l, bl), a, Own.keep.frame(x, c, a, w4, Re.Tree.of(f1), frame, h4), [w, v0, u, w3, w4], Rt.L(3n), w3, Nt.Status.more(), Rk.exp.loc(Own.Here.keep(c, w4), 3n, [w, v0, u, w3, w4], w3, {==}), Own.keep.holds(c, w4, Re.Tree.of(f0), w3, h3),
         Do.need.less(Ss.Fix.q(x), Gc.Tree.words(Re.Tree.of(v)), Gc.Tree.words(Re.Tree.of(f0)), Own.le.less(Gc.Tree.words(Re.Tree.of(f0)), Gc.Tree.words(Re.Tree.of(v)), l0), need), Own.le.less(Ds.Val.size(f0), Ds.Val.size(v), s0),
-        +r => +p => o => ask.ends(Fs.Val.bytes(f0), gs, x, Own.Here.keep(c, w4), l, a, q, v, f0, f1, g1, p, r, Own.le.less(Ds.Val.size(f0), Ds.Val.size(v), s0), {==}, eb, ask, o)))
+        +r => +p => o => ask.ends(Fs.Val.bytes(f0), gs, x, Own.Here.keep(c, w4), l, a, q, v, f0, f1, g1, p, r, Own.le.less(Ds.Val.size(f0), Ds.Val.size(v), s0), Own.le.less(Gc.Tree.words(Re.Tree.of(f0)), Gc.Tree.words(Re.Tree.of(v)), l0), {==}, eb, ask, o)))
 
 def ask.second(+gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +q: Nt.Ins, +l: Mr.Lw, +ag: Mr.Same.funs(gs, x), +fd: Do2.Found(gs, q), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +c: Ss.Here, +live: Ss.Here.live(x, c), +bl: Mr.Below(c, l), +a: Nat, +frame: Dl.Frame(x, c, a, None{}), +need: Dg.Need(Ss.Fix.q(x), Gc.Tree.words(Re.Tree.of(v))), +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +k: List<&2, Word(8n)>, +f0: Fl.Val, +f1: Fl.Val, +ec: {Dr.Read(v) == Some{Fl.View{k, Fl.Val.con{f0, Fl.Val.con{f1, Fl.Val.nil{}}}}} : Maybe<&2, Fl.View>}, +ek: {Sd.Name.is_eq(k, Sn.Session.name.do()) == True{} : Bool}, +w3: Nt.Wd, e3: {Nt.State.exp(Ss.Here.state(c), Nt.Exp.field{Sn.Session.name.do(), Rt.L(2n), 0n}, [w, v0, u]) == Some{w3} : Maybe<&2, Nt.Wd>}, h3: Ss.Here.holds(c, Re.Tree.of(f0), w3), p: Gc.And(Dp.Field(f0, v), Dp.Field(f1, v)), s: Sm.Field(c, [w, v0, u, w3], Rt.L(2n), Sn.Session.name.do(), 1n, f1)) -> Goal(gs, x, c, l, a, q, v, n, Mr.Runs(gs, n, Own.Ask.code(Own.Layout.of(x)), [w, v0, u], c)):
   match p s:

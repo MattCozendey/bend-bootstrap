@@ -71,23 +71,24 @@ def Found(+gs: Cl.Funs(), +q: Nt.Ins) -> Data:
 # What it does
 # ------------
 
-# the run r0 of n steps gets to the code q with p steps left, at most s fewer. The bytes ds are there from the address a on, in the heap k
-def Reached(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +ds: List<&2, Word(8n)>, +s: Nat, +n: Nat, +r0: Nt.Res) -> Data:
-  Hp.Ex(Ss.Here, k => Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.Wd, w4 => Hp.Ex(Nat, p => Gc.And({r0 == Mr.Runs(gs, p, q, Dz.Args(w, a, By.len(ds), st1, w4), k) : Nt.Res}, Gc.And(Gc.And(Gc.Le(p, n), Gc.Le(n, Nat.add(s, p))), Gc.And(Dn.Ready(x, k, a, z, ds), Mr.Later(h, k, l))))))))
+# the run r0 of n steps gets to the code q with p steps left, at most s fewer. The bytes ds, at most t, are there from the address a on, in
+# the heap k
+def Reached(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +ds: List<&2, Word(8n)>, +s: Nat, +t: Nat, +n: Nat, +r0: Nt.Res) -> Data:
+  Hp.Ex(Ss.Here, k => Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.Wd, w4 => Hp.Ex(Nat, p => Gc.And({r0 == Mr.Runs(gs, p, q, Dz.Args(w, a, By.len(ds), st1, w4), k) : Nt.Res}, Gc.And(Gc.And(Gc.Le(p, n), Gc.And(Gc.Le(n, Nat.add(s, p)), Gc.Le(By.len(ds), t))), Gc.And(Dn.Ready(x, k, a, z, ds), Mr.Later(h, k, l))))))))
 
 # out: the bytes of the list, after the bytes bs
-def Ends(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +bs: List<&2, Word(8n)>, out: Maybe<&2, List<&2, Word(8n)>>, +s: Nat, +n: Nat, +r0: Nt.Res) -> Data:
+def Ends(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +bs: List<&2, Word(8n)>, out: Maybe<&2, List<&2, Word(8n)>>, +s: Nat, +t: Nat, +n: Nat, +r0: Nt.Res) -> Data:
   match out:
     case Some{+cs}:
-      Reached(gs, x, h, l, a, z, st1, q, List.append(&2, Word(8n), bs, cs), s, n, r0)
+      Reached(gs, x, h, l, a, z, st1, q, List.append(&2, Word(8n), bs, cs), s, t, n, r0)
     case None{}:
-      Hp.Ex(Nt.State, t => {r0 == Nt.Res.ret{Nt.Status.none(), t} : Nt.Res})
+      Hp.Ex(Nt.State, u => {r0 == Nt.Res.ret{Nt.Status.none(), u} : Nt.Res})
 
 def Goal(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +bs: List<&2, Word(8n)>, +v: Fl.Val, +n: Nat, +r0: Nt.Res) -> Data:
-  Gc.Alt(Ss.Ends.more(Nat.add(Ds.Val.size(v), Nat.add(255n, Gc.Steps(Ss.Fix.max(x)))), n, r0), Gc.Alt(Ds.Ends.full(x, r0), Ends(gs, x, h, l, a, z, st1, q, bs, Fs.Val.bytes(v), Ds.Val.size(v), n, r0)))
+  Gc.Alt(Ss.Ends.more(Nat.add(Ds.Val.size(v), Nat.add(255n, Gc.Steps(Ss.Fix.max(x)))), n, r0), Gc.Alt(Ds.Ends.full(x, r0), Ends(gs, x, h, l, a, z, st1, q, bs, Fs.Val.bytes(v), Ds.Val.size(v), Nat.add(By.len(bs), Gc.Tree.words(Re.Tree.of(v))), n, r0)))
 
 # from a later heap i
-def ends.later(o: Maybe<&2, List<&2, Word(8n)>>, +gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +i: Ss.Here, +l: Mr.Lw, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +bs: List<&2, Word(8n)>, +s: Nat, +n: Nat, +r0: Nt.Res, +later: Mr.Later(h, i, l), e: Ends(gs, x, i, l, a, z, st1, q, bs, o, s, n, r0)) -> Ends(gs, x, h, l, a, z, st1, q, bs, o, s, n, r0):
+def ends.later(o: Maybe<&2, List<&2, Word(8n)>>, +gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +i: Ss.Here, +l: Mr.Lw, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +bs: List<&2, Word(8n)>, +s: Nat, +t: Nat, +n: Nat, +r0: Nt.Res, +later: Mr.Later(h, i, l), e: Ends(gs, x, i, l, a, z, st1, q, bs, o, s, t, n, r0)) -> Ends(gs, x, h, l, a, z, st1, q, bs, o, s, t, n, r0):
   match o e:
     case Some{+cs} Tuple{+k, Tuple{+w, Tuple{+w4, Tuple{+p, Tuple{er, Tuple{steps, Tuple{ready, two}}}}}}}:
       (k, (w, (w4, (p, (er, (steps, (ready, Mr.later.trans(h, i, k, l, later, two))))))))
@@ -101,18 +102,19 @@ def goal.later(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +i: Ss.Here, +l: Mr.Lw, 
     case Inr{Inl{full}}:
       Inr{Inl{full}}
     case Inr{Inr{e}}:
-      Inr{Inr{ends.later(Fs.Val.bytes(v), gs, x, h, i, l, a, z, st1, q, bs, Ds.Val.size(v), n, r0, later, e)}}
+      Inr{Inr{ends.later(Fs.Val.bytes(v), gs, x, h, i, l, a, z, st1, q, bs, Ds.Val.size(v), Nat.add(By.len(bs), Gc.Tree.words(Re.Tree.of(v))), n, r0, later, e)}}
 
 # one step more, for the byte b
-def ends.up(o: Maybe<&2, List<&2, Word(8n)>>, +gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +bs: List<&2, Word(8n)>, +b: Word(8n), +s1: Nat, +s: Nat, +n: Nat, +r0: Nt.Res, +less: Gc.Le(1n+s1, s), e: Ends(gs, x, h, l, a, z, st1, q, Db.snoc(bs, b), o, s1, n, r0)) -> Ends(gs, x, h, l, a, z, st1, q, bs, Pg.Program.unbytes.con(True{}, Some{b}, o), s, 1n+n, r0):
+def ends.up(o: Maybe<&2, List<&2, Word(8n)>>, +gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +bs: List<&2, Word(8n)>, +b: Word(8n), +s1: Nat, +s: Nat, +t1: Nat, +t: Nat, +n: Nat, +r0: Nt.Res, +less: Gc.Le(1n+s1, s), +tt: Gc.Le(t1, t), e: Ends(gs, x, h, l, a, z, st1, q, Db.snoc(bs, b), o, s1, t1, n, r0)) -> Ends(gs, x, h, l, a, z, st1, q, bs, Pg.Program.unbytes.con(True{}, Some{b}, o), s, t, 1n+n, r0):
   match o e:
-    case Some{+cs} Tuple{+k, Tuple{+w, Tuple{+w4, Tuple{+p, Tuple{er, Tuple{Tuple{+l1, +l2}, rest}}}}}}:
-      %K.app.assoc(Word(8n), bs, [b], cs) : Reached(gs, x, h, l, a, z, st1, q, _, s, 1n+n, r0)
-      (k, (w, (w4, (p, (er, ((K.le.trans(p, n, 1n+n, l1, L.le.up(1n, n)), L.lin([n, p, s1, s], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{3n}, L.V{1n}}, [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.V{3n}}], (l2, (less, Unit{})), {==})), rest))))))
+    case Some{+cs} Tuple{+k, Tuple{+w, Tuple{+w4, Tuple{+p, Tuple{er, Tuple{Tuple{+l1, Tuple{+l2, +l3}}, rest}}}}}}:
+      +ds = List.append(&2, Word(8n), Db.snoc(bs, b), cs)
+      %K.app.assoc(Word(8n), bs, [b], cs) : Reached(gs, x, h, l, a, z, st1, q, _, s, t, 1n+n, r0)
+      (k, (w, (w4, (p, (er, ((K.le.trans(p, n, 1n+n, l1, L.le.up(1n, n)), (L.lin([n, p, s1, s], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{3n}, L.V{1n}}, [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.V{3n}}], (l2, (less, Unit{})), {==}), K.le.trans(By.len(ds), t1, t, l3, tt))), rest))))))
     case None{} e0:
       e0
 
-def goal.up(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +bs: List<&2, Word(8n)>, +b: Word(8n), +v: Fl.Val, +f1: Fl.Val, +p: Nat, +r0: Nt.Res, +less: Gc.Le(1n+Ds.Val.size(f1), Ds.Val.size(v)), +eb: {Fs.Val.bytes(v) == Pg.Program.unbytes.con(True{}, Some{b}, Fs.Val.bytes(f1)) : Maybe<&2, List<&2, Word(8n)>>},
+def goal.up(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +bs: List<&2, Word(8n)>, +b: Word(8n), +v: Fl.Val, +f1: Fl.Val, +p: Nat, +r0: Nt.Res, +less: Gc.Le(1n+Ds.Val.size(f1), Ds.Val.size(v)), +fewer: Gc.Le(1n+Gc.Tree.words(Re.Tree.of(f1)), Gc.Tree.words(Re.Tree.of(v))), +eb: {Fs.Val.bytes(v) == Pg.Program.unbytes.con(True{}, Some{b}, Fs.Val.bytes(f1)) : Maybe<&2, List<&2, Word(8n)>>},
   g: Goal(gs, x, h, l, a, z, st1, q, Db.snoc(bs, b), f1, p, r0)) -> Goal(gs, x, h, l, a, z, st1, q, bs, v, 1n+p, r0):
   match g:
     case Inl{Tuple{e, lt}}:
@@ -120,7 +122,7 @@ def goal.up(+gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +l: Mr.Lw, +a: Nat, +z: May
     case Inr{Inl{full}}:
       Inr{Inl{full}}
     case Inr{Inr{e}}:
-      Inr{Inr{(%Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Fs.Val.bytes(v), Pg.Program.unbytes.con(True{}, Some{b}, Fs.Val.bytes(f1)), eb) : Ends(gs, x, h, l, a, z, st1, q, bs, _, Ds.Val.size(v), 1n+p, r0); ends.up(Fs.Val.bytes(f1), gs, x, h, l, a, z, st1, q, bs, b, Ds.Val.size(f1), Ds.Val.size(v), p, r0, less, e))}}
+      Inr{Inr{(%Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Fs.Val.bytes(v), Pg.Program.unbytes.con(True{}, Some{b}, Fs.Val.bytes(f1)), eb) : Ends(gs, x, h, l, a, z, st1, q, bs, _, Ds.Val.size(v), Nat.add(By.len(bs), Gc.Tree.words(Re.Tree.of(v))), 1n+p, r0); ends.up(Fs.Val.bytes(f1), gs, x, h, l, a, z, st1, q, bs, b, Ds.Val.size(f1), Ds.Val.size(v), Nat.add(By.len(Db.snoc(bs, b)), Gc.Tree.words(Re.Tree.of(f1))), Nat.add(By.len(bs), Gc.Tree.words(Re.Tree.of(v))), p, r0, less, Own.need.rest(bs, b, Gc.Tree.words(Re.Tree.of(v)), Gc.Tree.words(Re.Tree.of(f1)), fewer), e))}}
 
 # The rounds
 # ----------
@@ -163,18 +165,18 @@ def Prev(+gs: Cl.Funs(), +x: Ss.Fix, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.W
       Loop(gs, x, a, z, st1, q, l, p)
 
 def round.goal(+gs: Cl.Funs(), n: Nat, +x: Ss.Fix, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +l: Mr.Lw, +ag: Mr.Same.funs(gs, x), +bs: List<&2, Word(8n)>, +b: Word(8n), +v: Fl.Val, +f1: Fl.Val, +w6: Nt.Wd, +k: Ss.Here, +bl: Mr.Below(k, l), +good1: Ss.T(Fl.Val.is_term(f1) && Re.Val.is_good(f1, Re.Place.value{})), +holds: Ss.Here.holds(k, Re.Tree.of(f1), w6), +ready: Dn.Ready(x, k, a, z, Db.snoc(bs, b)),
-  +less: Gc.Le(1n+Ds.Val.size(f1), Ds.Val.size(v)), +eb: {Fs.Val.bytes(v) == Pg.Program.unbytes.con(True{}, Some{b}, Fs.Val.bytes(f1)) : Maybe<&2, List<&2, Word(8n)>>}, +need: Dg.Need(Ss.Fix.q(x), Nat.add(By.len(Db.snoc(bs, b)), Gc.Tree.words(Re.Tree.of(f1)))), prev: Prev(gs, x, a, z, st1, q, l, n)) ->
+  +less: Gc.Le(1n+Ds.Val.size(f1), Ds.Val.size(v)), +fewer: Gc.Le(1n+Gc.Tree.words(Re.Tree.of(f1)), Gc.Tree.words(Re.Tree.of(v))), +eb: {Fs.Val.bytes(v) == Pg.Program.unbytes.con(True{}, Some{b}, Fs.Val.bytes(f1)) : Maybe<&2, List<&2, Word(8n)>>}, +need: Dg.Need(Ss.Fix.q(x), Nat.add(By.len(Db.snoc(bs, b)), Gc.Tree.words(Re.Tree.of(f1)))), prev: Prev(gs, x, a, z, st1, q, l, n)) ->
   Goal(gs, x, k, l, a, z, st1, q, bs, v, n, P2.Round(gs, x, n, P.Next(w6, a, 1n+By.len(bs), st1), k)):
   match n:
     case 0n:
       Inl{({==}, Own.lt.grow(0n, Ds.Val.size(v), Gc.Steps(Ss.Fix.max(x)), {==}))}
     case 1n+(+p):
-      goal.up(gs, x, k, l, a, z, st1, q, bs, b, v, f1, p, Ss9.Helper.run(gs, x, p, Rt.Rt.output(), P.Next(w6, a, 1n+By.len(bs), st1), k), less, eb,
+      goal.up(gs, x, k, l, a, z, st1, q, bs, b, v, f1, p, Ss9.Helper.run(gs, x, p, Rt.Rt.output(), P.Next(w6, a, 1n+By.len(bs), st1), k), less, fewer, eb,
         (%Db.snoc.len(bs, b) : Goal(gs, x, k, l, a, z, st1, q, Db.snoc(bs, b), f1, p, Ss9.Helper.run(gs, x, p, Rt.Rt.output(), P.Next(w6, a, _, st1), k)); prev(k, bl, f1, w6, Db.snoc(bs, b), good1, holds, ready, need)))
 
 # after the write of the byte b in the heap h
 def puts.goal(+gs: Cl.Funs(), +n: Nat, +x: Ss.Fix, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +l: Mr.Lw, +ag: Mr.Same.funs(gs, x), +bs: List<&2, Word(8n)>, +b: Word(8n), +v: Fl.Val, +f1: Fl.Val, +w6: Nt.Wd, +h: Ss.Here, +bl: Mr.Below(h, l), +good1: Ss.T(Fl.Val.is_term(f1) && Re.Val.is_good(f1, Re.Place.value{})), +holds: Ss.Here.holds(h, Re.Tree.of(f1), w6), +frame: Dl.Frame(x, h, a, z),
-  +less: Gc.Le(1n+Ds.Val.size(f1), Ds.Val.size(v)), +eb: {Fs.Val.bytes(v) == Pg.Program.unbytes.con(True{}, Some{b}, Fs.Val.bytes(f1)) : Maybe<&2, List<&2, Word(8n)>>}, +need: Dg.Need(Ss.Fix.q(x), Nat.add(By.len(Db.snoc(bs, b)), Gc.Tree.words(Re.Tree.of(f1)))), prev: Prev(gs, x, a, z, st1, q, l, n), +r0: Nt.Res, p: Dg2.Puts(gs, x, h, a, l, bs, b, n, w6, st1, r0)) ->
+  +less: Gc.Le(1n+Ds.Val.size(f1), Ds.Val.size(v)), +fewer: Gc.Le(1n+Gc.Tree.words(Re.Tree.of(f1)), Gc.Tree.words(Re.Tree.of(v))), +eb: {Fs.Val.bytes(v) == Pg.Program.unbytes.con(True{}, Some{b}, Fs.Val.bytes(f1)) : Maybe<&2, List<&2, Word(8n)>>}, +need: Dg.Need(Ss.Fix.q(x), Nat.add(By.len(Db.snoc(bs, b)), Gc.Tree.words(Re.Tree.of(f1)))), prev: Prev(gs, x, a, z, st1, q, l, n), +r0: Nt.Res, p: Dg2.Puts(gs, x, h, a, l, bs, b, n, w6, st1, r0)) ->
   Goal(gs, x, h, l, a, z, st1, q, bs, v, n, r0):
   match p:
     case Inl{Tuple{e, lt}}:
@@ -185,7 +187,7 @@ def puts.goal(+gs: Cl.Funs(), +n: Nat, +x: Ss.Fix, +a: Nat, +z: Maybe<&2, Gc.Tre
       %Equal.sym(Nt.Res, r0, P2.Round(gs, x, n, P.Next(w6, a, 1n+By.len(bs), st1), k), e) : Goal(gs, x, h, l, a, z, st1, q, bs, v, n, _)
       +cells = L.fst(Dl.Later(h, k), Mr.Stay(h, k, l), later)
       goal.later(gs, x, h, k, l, a, z, st1, q, bs, v, n, P2.Round(gs, x, n, P.Next(w6, a, 1n+By.len(bs), st1), k), later,
-        round.goal(gs, n, x, a, z, st1, q, l, ag, bs, b, v, f1, w6, k, Mr.below.later(h, k, l, cells, bl), good1, Dl.later.holds(h, k, Re.Tree.of(f1), w6, cells, holds), (live, (Dl.later.frame(x, h, k, a, z, cells, frame), bytes)), less, eb, need, prev))
+        round.goal(gs, n, x, a, z, st1, q, l, ag, bs, b, v, f1, w6, k, Mr.below.later(h, k, l, cells, bl), good1, Dl.later.holds(h, k, Re.Tree.of(f1), w6, cells, holds), (live, (Dl.later.frame(x, h, k, a, z, cells, frame), bytes)), less, fewer, eb, need, prev))
 
 # o: the byte that the first field f0 is
 def then.goal(+gs: Cl.Funs(), o: Maybe<&2, Word(8n)>, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +l: Mr.Lw, +ag: Mr.Same.funs(gs, x), +bs: List<&2, Word(8n)>, +v: Fl.Val, +w: Nt.Wd, +w4: Nt.Wd, +f0: Fl.Val, +f1: Fl.Val, +w5: Nt.Wd, +w6: Nt.Wd, +h: Ss.Here, +bl: Mr.Below(h, l), +ready: Dn.Ready(x, h, a, z, bs), +need: Dg.Need(Ss.Fix.q(x), Nat.add(By.len(bs), Gc.Tree.words(Re.Tree.of(v)))), +eo: {Ds.Val.byte(f0) == o : Maybe<&2, Word(8n)>}, +eb: {Fs.Val.bytes(v) == Pg.Program.unbytes.con(True{}, Ds.Val.byte(f0), Fs.Val.bytes(f1)) : Maybe<&2, List<&2, Word(8n)>>},
@@ -193,13 +195,13 @@ def then.goal(+gs: Cl.Funs(), o: Maybe<&2, Word(8n)>, +x: Ss.Fix, +fine: Ss.Fix.
   match o:
     case Some{+b}:
       %Equal.sym(Nt.Res, r0, Mr.Runs(gs, n, Dg.Put.code(), P.Args(w, a, By.len(bs), st1, w4, w5, w6, b, Nil{}), h), t) : Goal(gs, x, h, l, a, z, st1, q, bs, v, n, _)
-      puts.goal(gs, n, x, a, z, st1, q, l, ag, bs, b, v, f1, w6, h, bl, good1, holds, L.fst(Dl.Frame(x, h, a, z), Dl.Here.bytes(h, a, bs), L.snd(Ss.Here.live(x, h), Gc.And(Dl.Frame(x, h, a, z), Dl.Here.bytes(h, a, bs)), ready)), less,
+      puts.goal(gs, n, x, a, z, st1, q, l, ag, bs, b, v, f1, w6, h, bl, good1, holds, L.fst(Dl.Frame(x, h, a, z), Dl.Here.bytes(h, a, bs), L.snd(Ss.Here.live(x, h), Gc.And(Dl.Frame(x, h, a, z), Dl.Here.bytes(h, a, bs)), ready)), less, fewer,
         (%eo : {Fs.Val.bytes(v) == Pg.Program.unbytes.con(True{}, _, Fs.Val.bytes(f1)) : Maybe<&2, List<&2, Word(8n)>>}; eb),
         Own.need.less(Ss.Fix.q(x), Nat.add(By.len(bs), Gc.Tree.words(Re.Tree.of(v))), Nat.add(By.len(Db.snoc(bs, b)), Gc.Tree.words(Re.Tree.of(f1))), Own.need.rest(bs, b, Gc.Tree.words(Re.Tree.of(v)), Gc.Tree.words(Re.Tree.of(f1)), fewer), need), prev, Mr.Runs(gs, n, Dg.Put.code(), P.Args(w, a, By.len(bs), st1, w4, w5, w6, b, Nil{}), h),
         put.here(gs, n, x, h, a, z, bs, fine, ready, l, bl, ag, Own.need.less(Ss.Fix.q(x), Nat.add(By.len(bs), Gc.Tree.words(Re.Tree.of(v))), 1n+By.len(bs), Own.need.byte(By.len(bs), Gc.Tree.words(Re.Tree.of(v)), Gc.Tree.words(Re.Tree.of(f1)), fewer), need), w, st1, w4, w5, w6, b))
     case None{}:
       +no = {(%eo : {Fs.Val.bytes(v) == Pg.Program.unbytes.con(True{}, _, Fs.Val.bytes(f1)) : Maybe<&2, List<&2, Word(8n)>>}; eb) : {Fs.Val.bytes(v) == None{} : Maybe<&2, List<&2, Word(8n)>>}}
-      Inr{Inr{(%Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Fs.Val.bytes(v), None{}, no) : Ends(gs, x, h, l, a, z, st1, q, bs, _, Ds.Val.size(v), n, r0); (Ss.Here.state(h), t))}}
+      Inr{Inr{(%Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Fs.Val.bytes(v), None{}, no) : Ends(gs, x, h, l, a, z, st1, q, bs, _, Ds.Val.size(v), Nat.add(By.len(bs), Gc.Tree.words(Re.Tree.of(v))), n, r0); (Ss.Here.state(h), t))}}
 
 def byte.goal(+gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +l: Mr.Lw, +ag: Mr.Same.funs(gs, x), +bs: List<&2, Word(8n)>, +v: Fl.Val, +w: Nt.Wd, +w4: Nt.Wd, +f0: Fl.Val, +f1: Fl.Val, +w5: Nt.Wd, +w6: Nt.Wd, +h: Ss.Here, +bl: Mr.Below(h, l), +ready: Dn.Ready(x, h, a, z, bs), +need: Dg.Need(Ss.Fix.q(x), Nat.add(By.len(bs), Gc.Tree.words(Re.Tree.of(v)))), +eb: {Fs.Val.bytes(v) == Pg.Program.unbytes.con(True{}, Ds.Val.byte(f0), Fs.Val.bytes(f1)) : Maybe<&2, List<&2, Word(8n)>>},
   +good1: Ss.T(Fl.Val.is_term(f1) && Re.Val.is_good(f1, Re.Place.value{})), +less: Gc.Le(1n+Ds.Val.size(f1), Ds.Val.size(v)), +fewer: Gc.Le(1n+Gc.Tree.words(Re.Tree.of(f1)), Gc.Tree.words(Re.Tree.of(v))), +holds: Ss.Here.holds(h, Re.Tree.of(f1), w6), prev: Prev(gs, x, a, z, st1, q, l, n), +r0: Nt.Res, g: Dy2.Goes(gs, x, h, a, Nt.Byte.words(By.len(bs)), l, n, Dg.Put.code(), Own.Seven(w, a, By.len(bs), st1, w4, w5, w6), f0, r0)) -> Goal(gs, x, h, l, a, z, st1, q, bs, v, n, r0):
@@ -260,14 +262,14 @@ def read.goal(+gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Na
       +u = Dr.Val.read(v)
       %Equal.sym(Nt.Res, Mr.Runs(gs, n, Read(q), Dz.Args(w, a, By.len(bs), st1, w4), h), Mr.Runs(gs, n, Last(q), Dz.Args(w, a, By.len(bs), st1, w4), h), step.if(gs, x, n, False{}, Pg.Program.name.con(), 2n, Own.Con.code(), Last(q), Dz.Args(w, a, By.len(bs), st1, w4), h, u, w4, {==}, {==}, opn, no)) : Goal(gs, x, h, l, a, z, st1, q, bs, v, n, _)
       %Equal.sym(Nt.Res, Mr.Runs(gs, n, Last(q), Dz.Args(w, a, By.len(bs), st1, w4), h), Mr.Runs(gs, n, q, Dz.Args(w, a, By.len(bs), st1, w4), h), step.if(gs, x, n, True{}, Pg.Program.name.nil(), 0n, q, Sl.Ins.stuck(), Dz.Args(w, a, By.len(bs), st1, w4), h, u, w4, {==}, {==}, opn, yes)) : Goal(gs, x, h, l, a, z, st1, q, bs, v, n, _)
-      Inr{Inr{(%Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Fs.Val.bytes(v), Some{Nil{}}, Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Fs.Val.bytes(v), Dr.List.of(Dr.Read(v)), Some{Nil{}}, Dr.bytes.read(v), eb)) : Ends(gs, x, h, l, a, z, st1, q, bs, _, Ds.Val.size(v), n, Mr.Runs(gs, n, q, Dz.Args(w, a, By.len(bs), st1, w4), h));
-        (%Equal.sym(List<&2, Word(8n)>, List.append(&2, Word(8n), bs, Nil{}), bs, K.app.nil(Word(8n), bs)) : Reached(gs, x, h, l, a, z, st1, q, _, Ds.Val.size(v), n, Mr.Runs(gs, n, q, Dz.Args(w, a, By.len(bs), st1, w4), h));
-          (h, (w, (w4, (n, ({==}, ((K.le.refl(n), L.le.up(Ds.Val.size(v), n)), (ready, Mr.later.refl(h, l))))))))))}}
+      Inr{Inr{(%Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Fs.Val.bytes(v), Some{Nil{}}, Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Fs.Val.bytes(v), Dr.List.of(Dr.Read(v)), Some{Nil{}}, Dr.bytes.read(v), eb)) : Ends(gs, x, h, l, a, z, st1, q, bs, _, Ds.Val.size(v), Nat.add(By.len(bs), Gc.Tree.words(Re.Tree.of(v))), n, Mr.Runs(gs, n, q, Dz.Args(w, a, By.len(bs), st1, w4), h));
+        (%Equal.sym(List<&2, Word(8n)>, List.append(&2, Word(8n), bs, Nil{}), bs, K.app.nil(Word(8n), bs)) : Reached(gs, x, h, l, a, z, st1, q, _, Ds.Val.size(v), Nat.add(By.len(bs), Gc.Tree.words(Re.Tree.of(v))), n, Mr.Runs(gs, n, q, Dz.Args(w, a, By.len(bs), st1, w4), h));
+          (h, (w, (w4, (n, ({==}, ((K.le.refl(n), (L.le.up(Ds.Val.size(v), n), K.le.add(By.len(bs), Gc.Tree.words(Re.Tree.of(v))))), (ready, Mr.later.refl(h, l))))))))))}}
     case Inr{Tuple{+no, Inr{Tuple{+not, eb}}}}:
       +u = Dr.Val.read(v)
       %Equal.sym(Nt.Res, Mr.Runs(gs, n, Read(q), Dz.Args(w, a, By.len(bs), st1, w4), h), Mr.Runs(gs, n, Last(q), Dz.Args(w, a, By.len(bs), st1, w4), h), step.if(gs, x, n, False{}, Pg.Program.name.con(), 2n, Own.Con.code(), Last(q), Dz.Args(w, a, By.len(bs), st1, w4), h, u, w4, {==}, {==}, opn, no)) : Goal(gs, x, h, l, a, z, st1, q, bs, v, n, _)
       %Equal.sym(Nt.Res, Mr.Runs(gs, n, Last(q), Dz.Args(w, a, By.len(bs), st1, w4), h), Mr.Runs(gs, n, Sl.Ins.stuck(), Dz.Args(w, a, By.len(bs), st1, w4), h), step.if(gs, x, n, False{}, Pg.Program.name.nil(), 0n, q, Sl.Ins.stuck(), Dz.Args(w, a, By.len(bs), st1, w4), h, u, w4, {==}, {==}, opn, not)) : Goal(gs, x, h, l, a, z, st1, q, bs, v, n, _)
-      Inr{Inr{(%Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Fs.Val.bytes(v), None{}, Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Fs.Val.bytes(v), Dr.List.of(Dr.Read(v)), None{}, Dr.bytes.read(v), eb)) : Ends(gs, x, h, l, a, z, st1, q, bs, _, Ds.Val.size(v), n, Mr.Runs(gs, n, Sl.Ins.stuck(), Dz.Args(w, a, By.len(bs), st1, w4), h)); (Ss.Here.state(h), St.stuck.run(n, Dz.Args(w, a, By.len(bs), st1, w4), h, gs)))}}
+      Inr{Inr{(%Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Fs.Val.bytes(v), None{}, Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Fs.Val.bytes(v), Dr.List.of(Dr.Read(v)), None{}, Dr.bytes.read(v), eb)) : Ends(gs, x, h, l, a, z, st1, q, bs, _, Ds.Val.size(v), Nat.add(By.len(bs), Gc.Tree.words(Re.Tree.of(v))), n, Mr.Runs(gs, n, Sl.Ins.stuck(), Dz.Args(w, a, By.len(bs), st1, w4), h)); (Ss.Here.state(h), St.stuck.run(n, Dz.Args(w, a, By.len(bs), st1, w4), h, gs)))}}
 
 def open.goal(+gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Nat, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +q: Nt.Ins, +l: Mr.Lw, +ag: Mr.Same.funs(gs, x), +bs: List<&2, Word(8n)>, +v: Fl.Val, +w: Nt.Wd, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +h: Ss.Here, +bl: Mr.Below(h, l), +ready: Dn.Ready(x, h, a, z, bs), +need: Dg.Need(Ss.Fix.q(x), Nat.add(By.len(bs), Gc.Tree.words(Re.Tree.of(v)))), prev: Prev(gs, x, a, z, st1, q, l, n), +r0: Nt.Res,
   g: Co2.Goes(gs, x, h, a, Nt.Byte.words(By.len(bs)), l, n, Read(q), P.Next(w, a, By.len(bs), st1), Dr.Val.read(v), r0)) -> Goal(gs, x, h, l, a, z, st1, q, bs, v, n, r0):
