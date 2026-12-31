@@ -15,6 +15,7 @@ import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_ensure.bend as En
+import ../../../../Compiler/Runtime/proofs/gc_keep.bend as Kp
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
 import ../../../../Compiler/Runtime/proofs/gc_sim.bend as Sm
 import ../../../../Compiler/Runtime/proofs/gc_write.bend as Wr
@@ -382,16 +383,45 @@ def collect.go(+ps: Spots(), +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +shown: Spots
   collect.end(ps, y, fs, shown, news, olds, start, lim, base, o, z, gaps, r, us, m, g, ds, c, ws, xs, a, f, x, ys, zs, hp0, l, top0, end, next, hp, top, hx, ry, rz, er, fits, far, cp, wi,
     (asks, (place, (pg1, (ok, (pages, ((Unit{}, Unit{}), (mk, (sz1, sy)))))))), (flat, (vy, vz)))
 
-# LEMMA: the state of a stop gives what the collection needs
-def collect(+ps: Spots(), +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +shown: Spots(), +news: Spots(), +olds: Spots(), +start: Nat, +lim: Nat, +base: Nat, +o: Nat, +z: Nat, +gaps: Nat, +r: Gc.Regs, +us: Words(), +m: Words(), +g: Hp.Eng, +ds: Blks(), +c: Ss.Call, +ws: Words(), +xs: List<&2, S.Noted>, +a: Nat, +f: Nt.Fn,
+def sees.more(ys: Gc.Tree, +m: Words(), +new: Spots(), +old: Spots(), +js: Spots(), +ks: Spots(), +s: Sh.Sub(js, ks), ws: Words(), h: C.Sees.all(ys, m, new, old, js, ws)) -> C.Sees.all(ys, m, new, old, ks, ws):
+  match ys ws h:
+    case Gc.Tree.nil{} Nil{} _:
+      Unit{}
+    case Gc.Tree.con{+x, +rest} Con{+w, +more} Tuple{e, r}:
+      (Sh.widen(x, m, new, old, js, ks, s, Gc.At.word{w}, e), sees.more(rest, m, new, old, js, ks, s, more, r))
+    case Gc.Tree.nil{} Con{_, _} e:
+      match e:
+    case Gc.Tree.con{_, _} Nil{} e:
+      match e:
+    case Gc.Tree.leaf{_} Nil{} e:
+      match e:
+    case Gc.Tree.leaf{_} Con{_, _} e:
+      match e:
+    case Gc.Tree.cell{_, _, _} Nil{} e:
+      match e:
+    case Gc.Tree.cell{_, _, _} Con{_, _} e:
+      match e:
+
+def many.more(+ds: Blks(), +m: Words(), +new: Spots(), +old: Spots(), +js: Spots(), +ks: Spots(), +s: Sh.Sub(js, ks), +zs: Gc.Tree, +ws: Words(), h: Many(ds, m, new, old, js, zs, ws)) -> Many(ds, m, new, old, ks, zs, ws):
+  (+ys, (r, e)) = h
+  (ys, (r, sees.more(ys, m, new, old, js, ks, s, ws, e)))
+
+def listed.more(+ds: Blks(), +m: Words(), +new: Spots(), +old: Spots(), +js: Spots(), +ks: Spots(), +s: Sh.Sub(js, ks), +zs: Gc.Tree, +a: Nat, h: Listed(ds, m, new, old, js, zs, a)) -> Listed(ds, m, new, old, ks, zs, a):
+  (+ys, (r, e)) = h
+  (ys, (r, Sh.widen(ys, m, new, old, js, ks, s, Gc.At.list{a}, e)))
+
+# LEMMA: the state of a stop gives what the collection needs. qs: words before the old space of the stop, as those of a checkpoint that it leaves where it is: they stay in each case, as the shown cells do
+def collect(+ps: Spots(), +qs: Spots(), +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +shown: Spots(), +news: Spots(), +olds: Spots(), +start: Nat, +lim: Nat, +base: Nat, +o: Nat, +z: Nat, +gaps: Nat, +r: Gc.Regs, +us: Words(), +m: Words(), +g: Hp.Eng, +ds: Blks(), +c: Ss.Call, +ws: Words(), +xs: List<&2, S.Noted>, +a: Nat, +f: Nt.Fn,
   +prog: Program(y, fs, Gc.Tree.count(Ss.Call.trees(c)), a), +eng: Engine(y, m, r, g, ds), +places: N.Halted.places(y, shown, news, olds, start, lim, base, o, z, gaps, r), +named: P.Named(us, start, lim, base, o, z, gaps),
-  +holds: S.Holds.all(m, S.Lay{news, olds}, shown, Ss.Call.trees(c), ws), watched: N.Halted.watched(c, N.Call.word(c, ws), xs, m, shown, Space(start, lim, base, o, r, news, olds)), +cp: Sh.Cells(ps), +wi: Ap.Within(ps, base, start)) ->
-  Collected(ps, y, fs, shown, start, lim, base, z, r, us, m, g, ds, c, ws, xs, a, f):
+  +holds: S.Holds.all(m, S.Lay{news, olds}, shown, Ss.Call.trees(c), ws), watched: N.Halted.watched(c, N.Call.word(c, ws), xs, m, shown, Space(start, lim, base, o, r, news, olds)), +cp: Sh.Cells(ps), +wi: Ap.Within(ps, base, start), +cq: Sh.Cells(qs), +wq: Ap.Within(qs, base, o)) ->
+  Collected(ps, y, fs, Kp.app(qs, shown), start, lim, base, z, r, us, m, g, ds, c, ws, xs, a, f):
   (_, (marked, +frames)) = watched
   +dir = engine.dir(y, m, r, g, ds, eng)
-  collect.go(ps, y, fs, shown, news, olds, start, lim, base, o, z, gaps, r, us, m, g, ds, c, ws, xs, a, f, prog, eng,
-    P.place(y, shown, news, olds, start, lim, base, o, z, gaps, r, us, Ga.Most(g), places, named), base.far(y, shown, news, olds, start, lim, base, o, z, gaps, r, places), P.fits(y, shown, news, olds, start, lim, base, o, z, gaps, r, places),
-    marked, many(ds, m, news, olds, shown, dir, Ss.Call.trees(c), ws, holds), listed(S.Watched.noted(xs), ds, m, news, olds, shown, dir, Nat.add(Nat.sub(base, 959n), 0n), N.Call.word(c, ws), List.length(&2, Fl.Frame, S.Call.frames(c)), frames), cp, wi)
+  +sub = Sh.sub.right(shown, qs, shown, Sh.sub.refl(shown))
+  collect.go(ps, y, fs, Kp.app(qs, shown), news, olds, start, lim, base, o, z, gaps, r, us, m, g, ds, c, ws, xs, a, f, prog, eng,
+    P.place(y, Kp.app(qs, shown), news, olds, start, lim, base, o, z, gaps, r, us, Ga.Most(g), P.places.more(qs, y, shown, news, olds, start, lim, base, o, z, gaps, r, cq, wq, places), named), base.far(y, shown, news, olds, start, lim, base, o, z, gaps, r, places), P.fits(y, shown, news, olds, start, lim, base, o, z, gaps, r, places),
+    marked, many.more(ds, m, news, olds, shown, Kp.app(qs, shown), sub, Ss.Call.trees(c), ws, many(ds, m, news, olds, shown, dir, Ss.Call.trees(c), ws, holds)),
+    listed.more(ds, m, news, olds, shown, Kp.app(qs, shown), sub, Frames(xs), Nat.add(Nat.sub(base, 959n), 0n), listed(S.Watched.noted(xs), ds, m, news, olds, shown, dir, Nat.add(Nat.sub(base, 959n), 0n), N.Call.word(c, ws), List.length(&2, Fl.Frame, S.Call.frames(c)), frames)), cp, wi)
 
 # From the state as it is written down
 # ------------------------------------
@@ -441,7 +471,7 @@ def Stop.is(e: Stop, +y: Rt.Layout, +n: Lr.Nums, +two: Nat, +ck: Maybe<&2, Ss.Ca
 def Stop.goes(e: Stop, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +m: Words(), +c: Ss.Call, +ws: Words(), +a: Nat, +f: Nt.Fn) -> Type:
   match e:
     case Stop{+shown, +start, +lim, +base, +o, +z, +gaps, +r, +p, +ds, +xs, _, _}:
-      @+ps: Spots() -> @+cp: Sh.Cells(ps) -> @+wi: Ap.Within(ps, base, start) -> Collected(ps, y, fs, shown, start, lim, base, z, r, P.Us(start, lim, base, o, z, gaps), m, Eng(p, oks), ds, c, ws, xs, a, f)
+      @+ps: Spots() -> @+qs: Spots() -> @+cp: Sh.Cells(ps) -> @+wi: Ap.Within(ps, base, start) -> @+cq: Sh.Cells(qs) -> @+wq: Ap.Within(qs, base, o) -> Collected(ps, y, fs, Kp.app(qs, shown), start, lim, base, z, r, P.Us(start, lim, base, o, z, gaps), m, Eng(p, oks), ds, c, ws, xs, a, f)
 
 def Stopped(+y: Rt.Layout, +n: Lr.Nums, +two: Nat, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +ck: Maybe<&2, Ss.Call>, +m: Words(), +v: Mm.Buffers, +c: Ss.Call, +ws: Words(), +a: Nat, +f: Nt.Fn) -> Type:
   Sigma<&1, &1, Stop, e => Sigma<&1, &1, Stop.is(e, y, n, two, ck, m, v), u => Stop.goes(e, y, fs, oks, m, c, ws, a, f)>>
@@ -453,4 +483,4 @@ def stopped(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +
   +same = pages.eq(p2, p, Nt.Page.words(), {==}, Equal.trans(Nat, Nat.mul(p2, Nt.Page.words()), Gc.Regs.end(r), Nat.mul(p, Nt.Page.words()), Equal.sym(Nat, Gc.Regs.end(r), Nat.mul(p2, Nt.Page.words()), end2), end))
   +least = {(%same : Gc.Le(Rt.Layout.pages(y), _); le2) : Gc.Le(Rt.Layout.pages(y), p)}
   (Stop{shown, start, lim, base, o, z, gaps, r, p, ds, xs, b, x}, ((P.regs(n, v, links, size, start, lim, base, o, z, gaps, r, named), ((counts, flat), (last, from))),
-    +ps => +cp => +wi => collect(ps, y, fs, shown, news, olds, start, lim, base, o, z, gaps, r, P.Us(start, lim, base, o, z, gaps), m, Eng(p, oks), ds, c, ws, xs, a, f, prog, engine.of(y, m, r, v, p, oks, ds, arrays, end, least, counts), places, P.named(start, lim, base, o, z, gaps), holds, watched, cp, wi)))
+    +ps => +qs => +cp => +wi => +cq => +wq => collect(ps, qs, y, fs, shown, news, olds, start, lim, base, o, z, gaps, r, P.Us(start, lim, base, o, z, gaps), m, Eng(p, oks), ds, c, ws, xs, a, f, prog, engine.of(y, m, r, v, p, oks, ds, arrays, end, least, counts), places, P.named(start, lim, base, o, z, gaps), holds, watched, cp, wi, cq, wq)))
