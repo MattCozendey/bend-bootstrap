@@ -7,7 +7,6 @@ import Base
 import ../../../../Compiler/Build/impl.bend as Bd
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../shared/backend.bend as Be
 import ../../../shared/proofs/turns.bend as Tu
 import ../../Build/impl.bend as C
 import ../../Code/impl.bend as Cd

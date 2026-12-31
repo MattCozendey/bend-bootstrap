@@ -3,12 +3,10 @@
 
 import Base
 import ../../../../Shared/bittree.bend as Bt
-import ../../../../Shared/ctrl.bend as Ct
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../../Compiler/Names/impl.bend as Nm
-import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
 import ../relocate.bend as Rl

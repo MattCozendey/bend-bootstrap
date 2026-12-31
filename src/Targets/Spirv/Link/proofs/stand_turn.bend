@@ -5,7 +5,6 @@
 # linker has the program with this turn.
 
 import Base
-import ../../../../Shared/bittree.bend as Bt
 import ../../../../Shared/ctrl.bend as Ct
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Names/impl.bend as Nm
@@ -20,18 +19,13 @@ import ../edit.bend as Ed
 import ../impl.bend as Lk
 import ../relocate.bend as Rl
 import ./cache_homes.bend as Ch
-import ./cell_sums.bend as Cs
-import ./cells_link.bend as L
 import ./cells_row.bend as R
 import ./cells_same.bend as Sa
-import ./delta_count.bend as Dc
-import ./delta_same.bend as Ds
 import ./first_fits.bend as Ff
 import ./first_link.bend as Fl
 import ./first_moved.bend as M
 import ./first_row.bend as Fi
 import ./fit_order.bend as Fo
-import ./fit_sizes.bend as Z
 import ./fun_edits.bend as Fe
 import ./fun_runs.bend as Ru
 import ./fun_steps.bend as Fu
@@ -44,11 +38,9 @@ import ./stand_fine.bend as Sn
 import ./stand_pack.bend as Sk
 import ./stand_plain.bend as Sl
 import ./stand_run.bend as Sr
-import ./stand_size.bend as Sz
 import ./stand_step.bend as Se
 import ./store_ops.bend as So
 import ./store_steps.bend as Sp
-import ./trace.bend as Tc
 
 def Fs() -> Data:
   Od.Fns()

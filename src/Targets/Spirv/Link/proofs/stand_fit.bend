@@ -14,7 +14,6 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../shared/label.bend as Lb
 import ../../../shared/place.bend as Pl
 import ../../../shared/proofs/label_cells.bend as Lc
-import ../../../shared/proofs/label_laws.bend as Ll
 import ../../Code/impl.bend as Cd
 import ../edit.bend as Ed
 import ../impl.bend as Lk

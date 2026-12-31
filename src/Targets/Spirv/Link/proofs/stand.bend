@@ -14,7 +14,6 @@ import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../shared/backend.bend as Be
 import ../../../shared/label.bend as Lb
-import ../../../shared/place.bend as Pl
 import ../../../shared/proofs/label_cells.bend as Lc
 import ../../../shared/proofs/turns.bend as Tu
 import ../../Code/impl.bend as Cd
@@ -32,7 +31,6 @@ import ./delta_same.bend as Ds
 import ./first_fits.bend as Ff
 import ./first_link.bend as Fl
 import ./first_moved.bend as M
-import ./first_row.bend as Fi
 import ./first_slots.bend as S
 import ./fit_sizes.bend as Z
 import ./fun_row.bend as Fr

@@ -11,7 +11,6 @@ import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../shared/backend.bend as Be
 import ../../Code/impl.bend as Cd
-import ../impl.bend as Lk
 import ../relocate.bend as Rl
 import ./callers.bend as Cl
 import ./cells_row.bend as R

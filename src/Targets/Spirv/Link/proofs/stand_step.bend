@@ -9,14 +9,11 @@ import ../../../../Shared/proofs/double.bend as Dou
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/nums.bend as Nu
-import ../../../../Shared/ctrl.bend as Ct
 import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../shared/proofs/label_cells.bend as Lc
 import ../../../shared/proofs/registry.bend as G
 import ../../../shared/proofs/turns.bend as Tu
-import ../../Code/impl.bend as Cd
-import ../edit.bend as Ed
 import ../impl.bend as Lk
 import ../relocate.bend as Rl
 import ./cache_homes.bend as Ch
@@ -35,7 +32,6 @@ import ./fun_edits.bend as Fe
 import ./fun_homes.bend as Fh
 import ./fun_runs.bend as Ru
 import ./fun_steps.bend as Fu
-import ./made_real.bend as Mr
 import ./order.bend as Od
 import ./pieces.bend as P
 import ./run_ahead.bend as Ra
@@ -44,7 +40,6 @@ import ./stand.bend as St
 import ./stand_fine.bend as Sn
 import ./stand_fit.bend as Sf
 import ./stand_go.bend as Sg
-import ./stand_pack.bend as Sk
 import ./stand_plain.bend as Sl
 import ./stand_run.bend as Sr
 import ./stand_size.bend as Sz

@@ -14,7 +14,6 @@ import ./cells_row.bend as R
 import ./cells_same.bend as Sa
 import ./first_slots.bend as S
 import ./pieces.bend as P
-import ./trace.bend as Tc
 
 def Ps() -> Data:
   List<&2, Pl.Part>
