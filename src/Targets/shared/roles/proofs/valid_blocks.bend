@@ -93,7 +93,3 @@ def read.first(+b: Nat, ns: Nm.Names, +more: Nats()) -> {List.get(&2, Nat, List.
   match ns:
     case Nm.Names{+x, +y, +ks, +z}:
       {==}
-
-# the names of a program have those that it starts with
-def some.of(+l: Nm.Name(), +rest: List<&2, Nm.Name()>) -> Gc.Le(1n, List.length(&2, Nm.Name(), Con{l, rest})):
-  {==}
