@@ -187,9 +187,26 @@ def Watches(+n: U32, +x: Me.St) -> Data:
 def Learns(+x: Me.St) -> Data:
   Gc.Alt(Var(x, G.Late.var(), 0), Gc.Alt(Var(x, G.Late.var(), 1), Gc.And(Gc.And(Var(x, G.Late.var(), 2), Var(x, G.Aged(), 0)), Gc.And(Var(x, G.Mode(), G.Mode.new()), Gc.And(Var(x, G.Ent(), 0), Var(x, G.Join(), 0))))))
 
+# The phase of the last entry is the word that the slice has now, or 0. Top of ../../Machine/group.bend sets it, and who writes that word calls Top in the same turn
+def Phase.code() -> Sh.Code:
+  Ma.Let(G.Phase(), Ma.Or0(Ma.And(Ma.Ne(G.V(G.Ent()), G.K(0)), Ma.Eq(G.V(G.Ent()), G.V(G.Fc()))), G.M(G.Last(1))), Ma.End())
+
+# for the first lane f, for another one g
+def Either.lane(l: Nat, f: Data, g: Data) -> Data:
+  match l:
+    case 0n:
+      f
+    case 1n+_:
+      g
+
+# a stop begins an epoch, and after it there is one more: the first lane may begin one. M.Few of ./lanes_main.bend, by the epoch of the turn
+def Stops(l: Nat, +e: U32) -> Data:
+  Either.lane(l, S.Yes(U32.is_lt(U32.inc(e), 4294967294)), Unit)
+
 # What a lane has in its variables between two turns, and does not save. It still knows the epoch of this dispatch: who begins another one takes no more turn
 def Knows(+h: Here, +x: Me.St) -> Data:
-  Gc.And(Known(h, x), Gc.And(Stays(Lo.code(Here.l(h)), Here.n(h), x), Gc.And(Wants(Here.l(h), Here.two(h), x), Gc.And(Var(x, G.Fail(), 0), Gc.And(Var(x, G.Goes(), 0), Gc.And(Var(x, G.Again(), 0), Gc.And(Learns(x), N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), G.At.epoch(), Turn.e(Here.t(h))))))))))
+  Gc.And(Known(h, x), Gc.And(Stays(Lo.code(Here.l(h)), Here.n(h), x), Gc.And(Wants(Here.l(h), Here.two(h), x), Gc.And(Var(x, G.Fail(), 0), Gc.And(Var(x, G.Goes(), 0), Gc.And(Var(x, G.Again(), 0), Gc.And(Learns(x),
+    Gc.And(N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), G.At.epoch(), Turn.e(Here.t(h))), Gc.And(Stays(Phase.code(), Here.n(h), x), Stops(Here.l(h), Turn.e(Here.t(h))))))))))))
 
 # What the lane saves
 # -------------------
@@ -217,14 +234,6 @@ def Question.open(+bs: Mm.Buffers, +two: Nat) -> Data:
     Gc.And(Gc.And({U32.is_eq(p, 2) == False{} : Bool}, Gc.Alt(Gc.And({U32.is_eq(s, 4) == False{} : Bool}, Gc.And({a == 0 : U32}, {U32.is_eq(m, G.Mode.asked()) == False{} : Bool})),
       Gc.And({s == 4 : U32}, Gc.Alt(Gc.And({x == 1 : U32}, Gc.And({a == 0 : U32}, {m == G.Mode.asked() : U32})), Gc.And(Gc.And({x == a : U32}, S.Yes(U32.is_lt(a, 3))), {U32.is_eq(m, G.Mode.asked()) == False{} : Bool}))))),
       Gc.Alt({s == 0 : U32}, Gc.Alt({s == 4 : U32}, Gc.Alt(Gc.Alt({s == 5 : U32}, {s == 6 : U32}), Gc.And(Gc.Alt({m == G.Mode.none() : U32}, {m == G.Mode.new() : U32}), S.Link.is(bs, two, 20, 0))))))))))))
-
-# for the first lane f, for another one g
-def Either.lane(l: Nat, f: Data, g: Data) -> Data:
-  match l:
-    case 0n:
-      f
-    case 1n+_:
-      g
 
 # as N.Body
 def Body(t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32) -> Data:
