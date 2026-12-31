@@ -159,7 +159,7 @@ import ./Targets/Spirv/Machine/proofs/lane_deals.bend as LaneDealsProof
 import ./Targets/Spirv/Machine/proofs/deals.bend as LaneRunsProof
 import ./Targets/Spirv/Machine/proofs/cuts.bend as LaneCutsProof
 import ./Targets/Spirv/Machine/proofs/control_own.bend as LaneControlProof
-import ./Targets/Spirv/Machine/proofs/flow_text.bend as LaneControlProof
+import ./Targets/Spirv/Machine/proofs/flow_text.bend as LaneFlowTextProof
 import ./Targets/Spirv/Machine/proofs/flow_rest.bend as LaneControlRest
 import ./Targets/Spirv/Machine/proofs/dispatch_deal.bend as LaneDispatchDeal
 import ./Targets/Spirv/Machine/proofs/width_touched.bend as LaneWidthTouched
@@ -296,10 +296,6 @@ import ./Targets/shared/roles/proofs/main_go.bend as RolesMainGo
 import ./Targets/shared/roles/proofs/main_room.bend as MainRoomP
 import ./Targets/shared/roles/proofs/main_anew.bend as MainAnewP
 import ./Targets/Wasm/proofs/role_module.bend as RoleWasmProof
-import ./Targets/shared/roles/proofs/main_turn.bend as MainTurnProof
-import ./Targets/shared/roles/proofs/main_end.bend as MainEndProof
-import ./Targets/Wasm/proofs/role_try.bend as RoleWasmProof
-import ./Targets/Spirv/proofs/role_try.bend as RoleSpirvProof
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
 import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
