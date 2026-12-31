@@ -128,19 +128,22 @@ def Hoist.at(h: Maybe<&2, Hoist>, f: Nt.Fn) -> Maybe<&2, Hoist>:
 def Hoists.get(+t: Hoists(), +f: Nt.Fn) -> Maybe<&2, Hoist>:
   Hoist.at(Bt.BitTree.get32(Hoist, t, U32.from_nat(Sl.Fn.num(f))), f)
 
-def Atom.is_early(a: Fl.Atom) -> Bool:
+# whether a block of n values has a, and not as the value that it waits for
+def Atom.is_early(a: Fl.Atom, n: Nat) -> Bool:
   match a:
-    case Fl.Atom.loc{i}:
-      Bool.not(Nat.is_eq(i, 0n))
+    case Fl.Atom.loc{0n}:
+      False{}
+    case Fl.Atom.loc{1n+p}:
+      Nat.is_lt(1n+p, n)
     case Fl.Atom.imm{_}:
       True{}
 
-def Atoms.are_early(as: List<&2, Fl.Atom>) -> Bool:
+def Atoms.are_early(as: List<&2, Fl.Atom>, +n: Nat) -> Bool:
   match as:
     case Nil{}:
       True{}
     case Con{a, rest}:
-      Bool.and(Atom.is_early(a), Atoms.are_early(rest))
+      Bool.and(Atom.is_early(a, n), Atoms.are_early(rest, n))
 
 def Hoists.add(ok: Bool, +u: Nat, h: Hoist, t: Hoists()) -> Hoists():
   match ok:
@@ -154,9 +157,9 @@ def Hoists.all(bs: List<&2, Fl.Block>, t: Hoists()) -> Hoists():
   match bs:
     case Nil{}:
       t
-    case Con{Fl.Block{+f, Fl.Way.frame{}, _, Fl.Code.push{g, +as, _}}, rest}:
+    case Con{Fl.Block{+f, Fl.Way.frame{}, n, Fl.Code.push{g, +as, _}}, rest}:
       +u = Sl.Fn.num(f)
-      Hoists.all(rest, Hoists.add(Bool.and(Nt.Nat.fits(u), Atoms.are_early(as)), u, Hoist{f, g, as}, t))
+      Hoists.all(rest, Hoists.add(Bool.and(Nt.Nat.fits(u), Atoms.are_early(as, n)), u, Hoist{f, g, as}, t))
     case Con{_, rest}:
       Hoists.all(rest, t)
 
@@ -165,9 +168,9 @@ def Hoists.of(bs: List<&2, Fl.Block>, +all: Hoists(), t: Hoists()) -> Hoists():
   match bs:
     case Nil{}:
       t
-    case Con{Fl.Block{+f, Fl.Way.frame{}, _, Fl.Code.push{+g, +as, _}}, rest}:
+    case Con{Fl.Block{+f, Fl.Way.frame{}, n, Fl.Code.push{+g, +as, _}}, rest}:
       +u = Sl.Fn.num(f)
-      Hoists.of(rest, all, Hoists.add(Bool.and(Nt.Nat.fits(u), Bool.and(Atoms.are_early(as), Maybe.is_none(&2, Hoist, Hoists.get(all, g)))), u, Hoist{f, g, as}, t))
+      Hoists.of(rest, all, Hoists.add(Bool.and(Nt.Nat.fits(u), Bool.and(Atoms.are_early(as, n), Maybe.is_none(&2, Hoist, Hoists.get(all, g)))), u, Hoist{f, g, as}, t))
     case Con{_, rest}:
       Hoists.of(rest, all, t)
 

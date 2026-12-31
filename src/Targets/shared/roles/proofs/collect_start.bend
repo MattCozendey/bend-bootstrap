@@ -83,7 +83,7 @@ def late.at(+q: Nat, +b0: Nat, +y: Rt.Layout, +fs: Cr.Fs(), +found: Found(fs, b0
 # the row is at hp, and all else is as it was
 def Free(+y: Rt.Layout, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +b: Nat, +res: Nt.Res) -> Data:
   Sp.And({res == Nt.Res.ret{Nt.Wd.adr{Sp.Regs.hp(r)}, Cr.St(m, Hp.Regs.at(r, Nat.add(Nt.Byte.words(b), Sp.Regs.hp(r))), g)} : Nt.Res}, Sp.And(Sp.Regs.fit(y, Hp.Regs.at(r, Nat.add(Nt.Byte.words(b), Sp.Regs.hp(r))), new, old),
-    Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), Sp.Regs.hp(r)), Sp.Regs.end(r)), Sp.And(Hp.Spots.apart(new, Sp.Regs.hp(r), Nt.Byte.words(b)), Sp.And(Hp.Spots.apart(old, Sp.Regs.hp(r), Nt.Byte.words(b)), Sp.Regs.room(Hp.Regs.at(r, Nat.add(Nt.Byte.words(b), Sp.Regs.hp(r))), 3n))))))
+    Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), Sp.Regs.hp(r)), Sp.Regs.end(r)), Sp.And(Hp.Spots.apart(new, Sp.Regs.hp(r), Nt.Byte.words(b)), Sp.And(Hp.Spots.apart(old, Sp.Regs.hp(r), Nt.Byte.words(b)), Cl.Behind(y, Hp.Regs.at(r, Nat.add(Nt.Byte.words(b), Sp.Regs.hp(r))), b, Sp.Regs.hp(r)))))))
 
 # where Reg.hp and the end of the room are
 def Around(+y: Rt.Layout, +r: Sp.Regs) -> Data:
@@ -103,7 +103,7 @@ def around.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, +new: Ch.Spot
       (K.le.trans(Rt.Layout.start(y), lo, hp, K.le.add(Rt.Layout.start(y), Rt.Layout.nursery(y)), Wr.old.le(from, to, old, lo, hp, fo)), (K.le.trans(hp, Nat.add(Rt.Layout.spare(y), lim), end, x, te),
         (K.le.trans(Rt.Layout.lim(y), lo, Nat.add(Rt.Layout.spare(y), lim), yo, K.le.trans(lo, lim, Nat.add(Rt.Layout.spare(y), lim), ol, sl)), (te, K.le.trans(Rt.Layout.lim(y), lo, lim, yo, ol)))))
 
-def with.room(-new: Ch.Spots(), -old: Ch.Spots(), -a: Nat, -n: Nat, -r: Sp.Regs, room: Sp.Regs.room(r, 3n), h: Sp.And(Sp.Le(Nat.add(2n, Rt.Bottom.frame()), a), Sp.And(Hp.Spots.apart(new, a, n), Hp.Spots.apart(old, a, n)))) -> Sp.And(Hp.Spots.apart(new, a, n), Sp.And(Hp.Spots.apart(old, a, n), Sp.Regs.room(r, 3n))):
+def with.room(-new: Ch.Spots(), -old: Ch.Spots(), -a: Nat, -n: Nat, -Z: Data, room: Z, h: Sp.And(Sp.Le(Nat.add(2n, Rt.Bottom.frame()), a), Sp.And(Hp.Spots.apart(new, a, n), Hp.Spots.apart(old, a, n)))) -> Sp.And(Hp.Spots.apart(new, a, n), Sp.And(Hp.Spots.apart(old, a, n), Z)):
   (_, (x, o)) = h
   (x, (o, room))
 
@@ -116,6 +116,11 @@ def room.after(r: Sp.Regs, +b: Nat, +ly: Nat, +some: Sp.Le(1n, b), li: Sp.Le(ly,
   match r li lt:
     case Sp.Regs{+hp, +lim, _, _, _, _, _, _} +li +lt:
       L.lin([Nt.Byte.words(b), b, hp, ly, lim], L.P{L.C{3n}, L.P{L.V{0n}, L.V{2n}}}, L.V{4n}, [L.F{L.C{1n}, L.V{1n}}, L.F{L.C{1n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.V{1n}}}, L.V{2n}}}, L.V{3n}}, L.F{L.V{3n}, L.V{4n}}], (some, (some, (lt, (li, Unit{})))), {==})
+
+def room.sum(r: Sp.Regs, +b: Nat, +ly: Nat, li: Sp.Le(ly, Hp.Regs.lim(r)), lt: Sp.Le(1n+Sum(b, Sp.Regs.hp(r)), ly)) -> Sp.Regs.room(r, Sp.Alloc.words(b)):
+  match r li lt:
+    case Sp.Regs{+hp, +lim, _, _, _, _, _, _} +li +lt:
+      K.le.trans(Sum(b, hp), 1n+Sum(b, hp), lim, L.le.up(1n, Sum(b, hp)), K.le.trans(1n+Sum(b, hp), ly, lim, lt, li))
 
 def sum.fits(+b: Nat, +hp: Nat, +end: Nat, +cap: Ft.Cap(Sp.Pages.most(), end), +small: Sp.Le(Sp.Alloc.words(b), U32.to_nat(Sp.Ask.most())), +he: Sp.Le(hp, end)) -> {Nt.Nat.fits(Sum(b, hp)) == True{} : Bool}:
   Ft.near(Sum(b, hp), end, cap, L.lin([Sp.Alloc.words(b), hp, U32.to_nat(Sp.Ask.most()), end], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{3n}}}, [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}], (small, (he, Unit{})), {==}))
@@ -150,14 +155,14 @@ def either.run(+q: Nat, +b0: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: 
 # LEMMA: Rt.alloc of a role gives a row, in one of the two ways; or there is no more memory
 def role.of(+y: Rt.Layout, +b: Nat, +some: Sp.Le(1n, b), +fine: Sp.Layout.fine(y), +s: Ss.Slots, +b0: Nat, +q: Nat, +fs: Cr.Fs(), +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +z: Sp.Tree, +vs: Sp.Tree, +ds: Ck.Arrs(), +fit: Sp.Regs.fit(y, r, new, old), ar: Around(y, r),
   late: Cl.RowEnds(y, s, m, g, z, vs, ds, b, Collect(q, b0, b, m, r, g, fs)), o: Goal(q, b0, y, fs, b, m, r, g)) -> Sp.Alt(Free(y, m, r, g, new, old, b, Alloc(1n+q, b, m, r, g, fs)), Cl.RowEnds(y, s, m, g, z, vs, ds, b, Alloc(1n+q, b, m, r, g, fs))):
-  (_, (_, (+lm, (+me, +li)))) = ar
+  (+st, (_, (+lm, (+me, +li)))) = ar
   match o:
     case Inl{Tuple{+lt, run}}:
       +hp = Sp.Regs.hp(r)
       +w = Nt.Byte.words(b)
       +le = {sum.lim(b, hp, Rt.Layout.lim(y), lt) : Sp.Le(Nat.add(w, hp), Rt.Layout.lim(y))}
       +wm = {K.le.trans(Nat.add(w, hp), Rt.Layout.lim(y), Hp.Regs.most(y, r), le, lm) : Sp.Le(Nat.add(w, hp), Hp.Regs.most(y, r))}
-      Inl{(run, (Wr.fit.move(y, fine, r, new, old, fit, Nat.add(w, hp), L.le.up(w, hp), wm), (K.le.trans(Nat.add(w, hp), Hp.Regs.most(y, r), Sp.Regs.end(r), wm, me), with.room(new, old, hp, w, Hp.Regs.at(r, Nat.add(w, hp)), room.after(r, b, Rt.Layout.lim(y), some, li, lt), Hp.apart.hp(y, fine, r, new, old, fit, hp, w, K.le.refl(hp), Inl{wm})))))}
+      Inl{(run, (Wr.fit.move(y, fine, r, new, old, fit, Nat.add(w, hp), L.le.up(w, hp), wm), (K.le.trans(Nat.add(w, hp), Hp.Regs.most(y, r), Sp.Regs.end(r), wm, me), with.room(new, old, hp, w, Cl.Behind(y, Hp.Regs.at(r, Nat.add(w, hp)), b, hp), Cl.behind.of(y, r, b, room.after(r, b, Rt.Layout.lim(y), some, li, lt), st, room.sum(r, b, Rt.Layout.lim(y), li, lt)), Hp.apart.hp(y, fine, r, new, old, fit, hp, w, K.le.refl(hp), Inl{wm})))))}
     case Inr{+run}:
       Inr{(%Equal.sym(Nt.Res, Alloc(1n+q, b, m, r, g, fs), Collect(q, b0, b, m, r, g, fs), run) : Cl.RowEnds(y, s, m, g, z, vs, ds, b, _); late)}
 

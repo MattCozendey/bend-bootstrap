@@ -125,7 +125,7 @@ def vals.len(as: Atoms(), +e: Fl.Val, +vs: Fl.Val, +h: {Fl.Atom.vals(e, as) == S
     case Con{+a, +rest}:
       len.con(e, a, rest, vs, con.inv(Fl.Atom.val(e, a), Fl.Atom.vals(e, rest), vs, h), +ws => g => vals.len(rest, e, ws, g))
 
-def before.atom(a: Fl.Atom, +as: Atoms(), +e: Fl.Val, +vs: Fl.Val, +x: Fl.Val, +i: Tr(Gb.Atom.is_early(a)), +b: Tr(H.Atom.is_below(a, 1n+List.length(&2, Fl.Atom, as))), +h: {Fl.Atom.vals(e, as) == Some{vs} : Vm()}) -> {Fl.Atom.val(e, Gb.Atom.before(a, as)) == Fl.Atom.val(Fl.Val.con{x, vs}, a) : Vm()}:
+def before.atom(a: Fl.Atom, +as: Atoms(), +e: Fl.Val, +vs: Fl.Val, +x: Fl.Val, +i: Tr(H.Atom.is_early(a)), +b: Tr(H.Atom.is_below(a, 1n+List.length(&2, Fl.Atom, as))), +h: {Fl.Atom.vals(e, as) == Some{vs} : Vm()}) -> {Fl.Atom.val(e, Gb.Atom.before(a, as)) == Fl.Atom.val(Fl.Val.con{x, vs}, a) : Vm()}:
   match a:
     case Fl.Atom.imm{+v}:
       {==}
@@ -135,15 +135,15 @@ def before.atom(a: Fl.Atom, +as: Atoms(), +e: Fl.Val, +vs: Fl.Val, +x: Fl.Val, +
       vals.at(as, e, p, vs, b, h)
 
 # the values of g are the same before f waits
-def before(bs: Atoms(), +as: Atoms(), +e: Fl.Val, +vs: Fl.Val, +x: Fl.Val, +i: Tr(Gb.Atoms.are_early(bs)), +b: Tr(H.Atoms.are_below(bs, 1n+List.length(&2, Fl.Atom, as))), +h: {Fl.Atom.vals(e, as) == Some{vs} : Vm()}) -> {Fl.Atom.vals(e, Gb.Atoms.before(bs, as)) == Fl.Atom.vals(Fl.Val.con{x, vs}, bs) : Vm()}:
+def before(bs: Atoms(), +as: Atoms(), +e: Fl.Val, +vs: Fl.Val, +x: Fl.Val, +i: Tr(H.Atoms.are_early(bs)), +b: Tr(H.Atoms.are_below(bs, 1n+List.length(&2, Fl.Atom, as))), +h: {Fl.Atom.vals(e, as) == Some{vs} : Vm()}) -> {Fl.Atom.vals(e, Gb.Atoms.before(bs, as)) == Fl.Atom.vals(Fl.Val.con{x, vs}, bs) : Vm()}:
   match bs:
     case Nil{}:
       {==}
     case Con{+a, +rest}:
       +n = {1n+List.length(&2, Fl.Atom, as) : Nat}
-      %before.atom(a, as, e, vs, x, K.and.l(Gb.Atom.is_early(a), Gb.Atoms.are_early(rest), i), K.and.l(H.Atom.is_below(a, n), H.Atoms.are_below(rest, n), b), h) : {Fl.Atom.vals.con(Fl.Atom.val(e, Gb.Atom.before(a, as)), Fl.Atom.vals(e, Gb.Atoms.before(rest, as))) == Fl.Atom.vals.con(_, Fl.Atom.vals(Fl.Val.con{x, vs}, rest)) : Vm()}
+      %before.atom(a, as, e, vs, x, K.and.l(H.Atom.is_early(a), H.Atoms.are_early(rest), i), K.and.l(H.Atom.is_below(a, n), H.Atoms.are_below(rest, n), b), h) : {Fl.Atom.vals.con(Fl.Atom.val(e, Gb.Atom.before(a, as)), Fl.Atom.vals(e, Gb.Atoms.before(rest, as))) == Fl.Atom.vals.con(_, Fl.Atom.vals(Fl.Val.con{x, vs}, rest)) : Vm()}
       Equal.cong(Vm(), Vm(), z => Fl.Atom.vals.con(Fl.Atom.val(e, Gb.Atom.before(a, as)), z), Fl.Atom.vals(e, Gb.Atoms.before(rest, as)), Fl.Atom.vals(Fl.Val.con{x, vs}, rest),
-        before(rest, as, e, vs, x, K.and.r(Gb.Atom.is_early(a), Gb.Atoms.are_early(rest), i), K.and.r(H.Atom.is_below(a, n), H.Atoms.are_below(rest, n), b), h))
+        before(rest, as, e, vs, x, K.and.r(H.Atom.is_early(a), H.Atoms.are_early(rest), i), K.and.r(H.Atom.is_below(a, n), H.Atoms.are_below(rest, n), b), h))
 
 # What a step of p and one or two of the hoisted program do
 # ---------------------------------------------------------
@@ -177,7 +177,7 @@ def push.right(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists()
     (h, (all, (t, (gd, (%Equal.sym(Hm(), At(ps, f), Some{Gb.Hoist{f0, g, bs}}, at) : {Fl.State{C(d, t), e, Con{F, H.Hoist.under(_, vs, X(st, ps, fs))}} == Fl.State{C(d, t), e, Con{F, Con{Fl.Frame{g, r}, X(st, ps, fs)}}} : Fl.State};
       (%Equal.sym(Vm(), Fl.Atom.vals(Fl.Val.con{Fl.Val.opq{}, vs}, bs), Some{r}, e1) : {Fl.State{C(d, t), e, Con{F, Con{Fl.Frame{g, Maybe.default(&2, Fl.Val, _, Fl.Val.nil{})}, X(st, ps, fs)}}} == Fl.State{C(d, t), e, Con{F, Con{Fl.Frame{g, r}, X(st, ps, fs)}}} : Fl.State}; {==})))))))
 
-def push.vals(mv: Vm(), +st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), +f: Nt.Fn, +f0: Nt.Fn, +g: Nt.Fn, +as: Atoms(), +bs: Atoms(), +d: Fl.Code, +e: Fl.Val, +fs: Frs(), +gd: Go(ps, h, all, t, d), +at: {At(ps, f) == Some{Gb.Hoist{f0, g, bs}} : Hm()}, +n: {Fl.Atom.vals(e, as) == mv : Vm()}, +i: Tr(Gb.Atoms.are_early(bs)), +b: Tr(H.Atoms.are_below(bs, 1n+List.length(&2, Fl.Atom, as)))) ->
+def push.vals(mv: Vm(), +st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), +f: Nt.Fn, +f0: Nt.Fn, +g: Nt.Fn, +as: Atoms(), +bs: Atoms(), +d: Fl.Code, +e: Fl.Val, +fs: Frs(), +gd: Go(ps, h, all, t, d), +at: {At(ps, f) == Some{Gb.Hoist{f0, g, bs}} : Hm()}, +n: {Fl.Atom.vals(e, as) == mv : Vm()}, +i: Tr(H.Atoms.are_early(bs)), +b: Tr(H.Atoms.are_below(bs, 1n+List.length(&2, Fl.Atom, as)))) ->
   S.Twice(st, ps, W(st, ps, fs), Fl.Step.with(mv, vs => Fl.Step.next{Fl.State{d, e, Con{Fl.Frame{f, vs}, fs}}}), Push.new(st, ps, mv, Fl.Atom.vals(e, Gb.Atoms.before(bs, as)), g, f, as, C(d, t), e, X(st, ps, fs))):
   match mv:
     case None{}:
@@ -197,8 +197,8 @@ def push.if(m: Hm(), +st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Ho
         +vs => A.under.none(st, ps, h, all, t, d, e, f, vs, fs, Equal.trans(Hm(), At(ps, f), Gb.Hoists.get(t, f), None{}, at, q), (w, K.and.r(H.Push.is_framed(f, List.length(&2, Fl.Atom, as), h, all), H.Code.is_framed(d, h, all), o))))}
     case Some{Gb.Hoist{+f0, +g, +bs}}:
       +k = E.push.bound(ps, f, List.length(&2, Fl.Atom, as), h, all, t, w, S.named(st, ps, good), framed.parts(st, ps, good), K.and.l(H.Push.is_framed(f, List.length(&2, Fl.Atom, as), h, all), H.Code.is_framed(d, h, all), o), f0, g, bs, q)
-      +i = K.p2.fst(Tr(Gb.Atoms.are_early(bs)), Tr(H.Atoms.are_below(bs, 1n+List.length(&2, Fl.Atom, as))), k)
-      +b = K.p2.snd(Tr(Gb.Atoms.are_early(bs)), Tr(H.Atoms.are_below(bs, 1n+List.length(&2, Fl.Atom, as))), k)
+      +i = K.p2.fst(Tr(H.Atoms.are_early(bs)), Tr(H.Atoms.are_below(bs, 1n+List.length(&2, Fl.Atom, as))), k)
+      +b = K.p2.snd(Tr(H.Atoms.are_early(bs)), Tr(H.Atoms.are_below(bs, 1n+List.length(&2, Fl.Atom, as))), k)
       Inr{push.vals(Fl.Atom.vals(e, as), st, ps, h, all, t, f, f0, g, as, bs, d, e, fs, (w, K.and.r(H.Push.is_framed(f, List.length(&2, Fl.Atom, as), h, all), H.Code.is_framed(d, h, all), o)), Equal.trans(Hm(), At(ps, f), Gb.Hoists.get(t, f), Some{Gb.Hoist{f0, g, bs}}, at, q), {==}, i, b)}
 
 # Jumps

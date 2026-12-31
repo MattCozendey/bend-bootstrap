@@ -75,13 +75,25 @@ def under(u: Ro.Talk, s: Ro.Sent) -> Ro.Talk:
 def Grows(-a: Ro.Blocks(), -b: Ro.Blocks()) -> Data:
   Ev.Every(k => Tc.Few(Bo.Item, Ro.Table.get(~Bo.Item, a, k), Ro.Table.get(~Bo.Item, b, k)))
 
+# what no note changes: the cells of the outside, the wait, the responses and the requests
+type Frame is Data:
+  Frame{got: Ro.Blocks(), wait: Ro.Wait, rest: List<&2, T.Bytes()>, asked: List<&2, T.Bytes()>}
+
+def frame(t: Ro.Talk) -> Frame:
+  match t:
+    case Ro.Talk{got, _, _, wait, _, _, rest, asked}:
+      Frame{got, wait, rest, asked}
+
+def Kin(-t: Ro.Talk, -u: Ro.Talk) -> Data:
+  {frame(u) == frame(t) : Frame}
+
 # the notes ns lead from t to u, whatever blocks come later
 def Right(+ns: Notes(), +r: Ro.Run, +main: Bool, +t: Ro.Talk, +u: Ro.Talk) -> Type:
-  @+s: Ro.Sent -> @+g: Grows(W.sent(u), Sent.of(s)) -> @-N: Talks() -> N(under(u, s)) -> Ro.Notes.are_right(ns, r, main, under(t, s), N)
+  Kin(t, u) & (@+s: Ro.Sent -> @+g: Grows(W.sent(u), Sent.of(s)) -> @-N: Talks() -> N(under(u, s)) -> Ro.Notes.are_right(ns, r, main, under(t, s), N))
 
 # so does the note n
 def Step(+n: Ro.Note, +r: Ro.Run, +main: Bool, +u: Ro.Talk, +v: Ro.Talk) -> Type:
-  @+s: Ro.Sent -> @+g: Grows(W.sent(v), Sent.of(s)) -> @-N: Talks() -> N(under(v, s)) -> Ro.Note.is_right(n, r, main, under(u, s), N)
+  Kin(u, v) & (@+s: Ro.Sent -> @+g: Grows(W.sent(v), Sent.of(s)) -> @-N: Talks() -> N(under(v, s)) -> Ro.Note.is_right(n, r, main, under(u, s), N))
 
 type Gr is Data:
   Gr{a: Ro.Blocks(), b: Ro.Blocks(), c: Ro.Blocks()}
@@ -122,7 +134,14 @@ def grows.same(+a: Ro.Blocks()) -> Grows(a, a):
 
 # LAW: a message with one note more
 def right.note(+ns: Notes(), +n: Ro.Note, +r: Ro.Run, +main: Bool, +t: Ro.Talk, +u: Ro.Talk, +v: Ro.Talk, h: Right(ns, r, main, t, u), +g: Grows(W.sent(u), W.sent(v)), s: Step(n, r, main, u, v)) -> Right(app(ns, [n]), r, main, t, v):
-  +x => +gv => N => nx => notes.app(ns, n, r, main, under(t, x), N, h(x)(grows.then(W.sent(u), W.sent(v), Sent.of(x), g, gv))(z => Ro.Note.is_right(n, r, main, z, N))(s(x)(gv)(N)(nx)))
+  match h s:
+    case Tuple{a, h1} Tuple{b, s1}:
+      Tuple{Equal.trans(Frame, frame(v), frame(u), frame(t), b, a), +x => +gv => N => nx => notes.app(ns, n, r, main, under(t, x), N, h1(x)(grows.then(W.sent(u), W.sent(v), Sent.of(x), g, gv))(z => Ro.Note.is_right(n, r, main, z, N))(s1(x)(gv)(N)(nx)))}
+
+def under.kin(u: Ro.Talk, s: Ro.Sent) -> Kin(u, under(u, s)):
+  match u s:
+    case Ro.Talk{_, _, _, _, _, _, _, _} Ro.Sent{_, _}:
+      {==}
 
 def sent.under(u: Ro.Talk, s: Ro.Sent) -> {W.sent(under(u, s)) == Sent.of(s) : Ro.Blocks()}:
   match u s:
@@ -136,7 +155,9 @@ def under.twice(u: Ro.Talk, s: Ro.Sent, x: Ro.Sent) -> {under(under(u, s), x) ==
 
 # LAW: a message with more blocks, and no note
 def right.blocks(+ns: Notes(), +r: Ro.Run, +main: Bool, +t: Ro.Talk, +u: Ro.Talk, +s0: Ro.Sent, h: Right(ns, r, main, t, u), +g: Grows(W.sent(u), Sent.of(s0))) -> Right(ns, r, main, t, under(u, s0)):
-  +x => +gv => N => nx => h(x)(grows.then(W.sent(u), Sent.of(s0), Sent.of(x), g, (%sent.under(u, s0) : Grows(_, Sent.of(x)); gv)))(N)((%under.twice(u, s0, x) : N(_); nx))
+  match h:
+    case Tuple{a, h1}:
+      Tuple{Equal.trans(Frame, frame(under(u, s0)), frame(u), frame(t), under.kin(u, s0), a), +x => +gv => N => nx => h1(x)(grows.then(W.sent(u), Sent.of(s0), Sent.of(x), g, (%sent.under(u, s0) : Grows(_, Sent.of(x)); gv)))(N)((%under.twice(u, s0, x) : N(_); nx))}
 
 def right.nil(+r: Ro.Run, +main: Bool, +t: Ro.Talk, +s0: Ro.Sent) -> Right(Nil{}, r, main, t, under(t, s0)):
-  +x => +gv => N => nx => (%under.twice(t, s0, x) : N(_); nx)
+  Tuple{under.kin(t, s0), +x => +gv => N => nx => (%under.twice(t, s0, x) : N(_); nx)}
