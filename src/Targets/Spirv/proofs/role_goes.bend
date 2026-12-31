@@ -45,6 +45,7 @@ import ../Machine/proofs/host/loads.bend as Ld
 import ../Link/impl.bend as Lk
 import ../Link/spec.bend as Ls
 import ../Link/proofs/rel.bend as Re
+import ../Link/proofs/state.bend as Lst
 import ../Link/proofs/step.bend as Sp
 import ../Link/proofs/frames.bend as Fr
 import ../Machine/proofs/tail.bend as Tl
@@ -201,7 +202,7 @@ def boot.none(+top: Nat, +linked: List<&2, U32>, +due: Bool, +i: Nat, +f: Nat, +
   seen.ends(due, i, f, Lw.Host(List.length(&2, U32, Ma.Machine.words()), Group(groups), Sv.Spirv.most(m)), Rs.Here(List.length(&2, U32, Ma.Machine.words()), Group(groups), Sv.Spirv.most(m), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, bs),
     Rs.seen(due, i, f, List.length(&2, U32, Ma.Machine.words()), Group(groups), Sv.Spirv.most(m), Lw.Bound(1n+d, Lw.Peak(Group(groups), ts)), Rs.Here(List.length(&2, U32, Ma.Machine.words()), Group(groups), Sv.Spirv.most(m), Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, bs), Sc.Ends(Oc.Outcome.out_of_memory{}),
       time.less(due, Lw.Bound(1n+d, Lw.Peak(Group(groups), ts)), Lw.Bound(Nu.n48(), O.Page.never()), f, Ss.lw.bound.mono(O.Page.never(), {==}, 1n+d, Nu.n48(), Lw.Peak(Group(groups), ts), (%ek : L.Le(_, Nu.n48()); hk)), t),
-      Sd.stops(i, List.length(&2, U32, Ma.Machine.words()), Group(groups), Sv.Spirv.most(m), De.machine.single.le(), De.groups.pos(groups), d, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, [bs], vs, mb, b, r, hq, Hm.free(d, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), ts, grows, [bs]), Sv.Spirv.most(m), Md.Cfg.on{vs, mb, b, r}, {==}, on), Oc.Outcome.out_of_memory{},
+      Sd.stops(i, List.length(&2, U32, Ma.Machine.words()), Group(groups), Sv.Spirv.most(m), De.machine.single.le(), (De.groups.pos(groups), De.most.lt65536(m)), d, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, [bs], vs, mb, b, r, hq, Hm.free(d, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), ts, grows, [bs]), Sv.Spirv.most(m), Md.Cfg.on{vs, mb, b, r}, {==}, on), Oc.Outcome.out_of_memory{},
         (%ek : {Md.Steps(_, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), ts, grows, [bs]), Sv.Spirv.most(m)) == Md.Cfg.end{Oc.Outcome.out_of_memory{}} : Md.Cfg};
          Hm.free(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), ts, grows, [bs]), Sv.Spirv.most(m), Md.Cfg.end{Oc.Outcome.out_of_memory{}}, {==}, e)))))
 
@@ -232,7 +233,7 @@ def boot.goes(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls:
       Rs.begun(Rs.Prog{c, ds, top, ps, ls, turn, alloc, run, ba, br, List.length(&2, U32, Ma.Machine.words()), Group(groups), Sv.Spirv.most(m)}, fx, fy, due, fine, ft, i, f, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), os, ts, grows, bs, kb, hk, long, mo, met, True{}, Nil{}, regs, Rt.Start.pages(~Tune.layout()), oks, mb, g2,
         ({==}, (hk, ((Ss.prog_env.same3(c, ds, top, ps, ls, Nil{}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), mb, s3, env),
           (Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls, Nil{}}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), mb, U32.add(turn, 1), U32.add(U32.add(turn, 1), 76), s3, bl),
-            (inv, (r5, (Ss.flat_zero.of.none(mb, Mm.Buffers.at(mb, 2), {==}, s2), (Ss.size_most.to.bound(mb, 1, Sv.Spirv.most(m), lt, z1), (Ss.size_most.to.bound(mb, 2, Sv.Spirv.most(m), lt, z2), ({==}, len)))))))),
+            (inv, (r5, (Ss.flat_zero.of.none(mb, Mm.Buffers.at(mb, 2), {==}, s2), (Ss.size_most.to.bound(mb, 1, Sv.Spirv.most(m), lt, z1), (Ss.size_most.to.bound(mb, 2, Sv.Spirv.most(m), lt, z2), ({==}, Lst.regs.one(regs, len))))))))),
             (%Hm.same(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), ts, grows, [bs]), Sv.Spirv.most(m), Rs.quiet.sound(Sure.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), ts, grows, [bs]), Sv.Spirv.most(m)), [bs], Nil{}, Rs.starts.quiet(top, turn, True{}, Sure.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), ts, grows, [bs]), Sv.Spirv.most(m)), mb, g2, [bs], Nil{}, at))) : To.Starts(top, turn, True{}, _, mb, g2, [bs], Nil{}); at)))))
 
 def boot.of(+c: Rp.Source, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +turn: U32, +linked: List<&2, U32>, +regs: List<&2, Nt.Wd>, +eregs: {regs == Rp.Start.regs(~Tune.layout()) : List<&2, Nt.Wd>}, +m: Word(64n), +grows: Sr.Grows(), +ts: List<&2, Sv.Spirv.Round>, +groups: Word(16n), +os: List<&2, Nat>, +bs: T.Bytes(),

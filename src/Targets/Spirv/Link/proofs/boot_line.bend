@@ -434,17 +434,17 @@ def ask.goes(s: State, b: Buf, +req: U32, +rest: List<&2, Cd.Instr>, +gs: Grants
     case State{+q0, +q1, +q2, +ans, +hs} Buf.control{} Tuple{Tuple{+a0, +l0}, Tuple{Tuple{+a1, +l1}, Tuple{+a2, +l2}}} +held bl:
       +ho = ask.old(Sv.Spirv.answer(gs), q0, req, most, l0, hm)
       ask.control(q0, q1, q2, ans, hs, req, rest, gs, pc, kc, c, n, m, two, alt, xs, qs, most, (a0, l0), (a1, l1), (a2, l2), held, ho,
-        Bt.boot.grow(c, n, m, pc, kc, 64, alt, 0, two, 4294967295, 0, req, q0, U32.mul(q0, 16384), U32.mul(q0, 16384), U32.mul(q1, 16384), U32.mul(q2, 16384), rest, gs, xs, qs, most, {==}, pages.back(q0, l0), a0, a0, a1, a2,
+        Bt.boot.grow(c, n, m, pc, kc, 64, alt, 0, two, 4294967295, 0, req, q0, U32.mul(q0, 16384), U32.mul(q0, 16384), U32.mul(q1, 16384), U32.mul(q2, 16384), rest, gs, xs, qs, most, hm, {==}, pages.back(q0, l0), a0, a0, a1, a2,
           K.p2.fst({U32.is_le(U32.mul(q0, 16384), U32.mul(Sv.Spirv.grown(Sv.Spirv.answer(gs), q0, req, most), 16384)) == True{} : Bool}, {U32.is_lt(Sv.Spirv.grown(Sv.Spirv.answer(gs), q0, req, most), 65536) == True{} : Bool}, ho), calm, r5, {==}, bl, hat))
     case State{+q0, +q1, +q2, +ans, +hs} Buf.cells{} Tuple{Tuple{+a0, +l0}, Tuple{Tuple{+a1, +l1}, Tuple{+a2, +l2}}} +held bl:
       +ho = ask.old(Sv.Spirv.answer(gs), q1, req, most, l1, hm)
       ask.cells(q0, q1, q2, ans, hs, req, rest, gs, pc, kc, c, n, m, two, alt, xs, qs, most, (a0, l0), (a1, l1), (a2, l2), held, ho,
-        Bt.boot.grow(c, n, m, pc, kc, 64, alt, 0, two, 4294967295, 1, req, q1, U32.mul(q1, 16384), U32.mul(q0, 16384), U32.mul(q1, 16384), U32.mul(q2, 16384), rest, gs, xs, qs, most, {==}, pages.back(q1, l1), a1, a0, a1, a2,
+        Bt.boot.grow(c, n, m, pc, kc, 64, alt, 0, two, 4294967295, 1, req, q1, U32.mul(q1, 16384), U32.mul(q0, 16384), U32.mul(q1, 16384), U32.mul(q2, 16384), rest, gs, xs, qs, most, hm, {==}, pages.back(q1, l1), a1, a0, a1, a2,
           K.p2.fst({U32.is_le(U32.mul(q1, 16384), U32.mul(Sv.Spirv.grown(Sv.Spirv.answer(gs), q1, req, most), 16384)) == True{} : Bool}, {U32.is_lt(Sv.Spirv.grown(Sv.Spirv.answer(gs), q1, req, most), 65536) == True{} : Bool}, ho), calm, r5, {==}, bl, hat))
     case State{+q0, +q1, +q2, +ans, +hs} Buf.bytes{} Tuple{Tuple{+a0, +l0}, Tuple{Tuple{+a1, +l1}, Tuple{+a2, +l2}}} +held bl:
       +ho = ask.old(Sv.Spirv.answer(gs), q2, req, most, l2, hm)
       ask.bytes(q0, q1, q2, ans, hs, req, rest, gs, pc, kc, c, n, m, two, alt, xs, qs, most, (a0, l0), (a1, l1), (a2, l2), held, ho,
-        Bt.boot.grow(c, n, m, pc, kc, 64, alt, 0, two, 4294967295, 2, req, q2, U32.mul(q2, 16384), U32.mul(q0, 16384), U32.mul(q1, 16384), U32.mul(q2, 16384), rest, gs, xs, qs, most, {==}, pages.back(q2, l2), a2, a0, a1, a2,
+        Bt.boot.grow(c, n, m, pc, kc, 64, alt, 0, two, 4294967295, 2, req, q2, U32.mul(q2, 16384), U32.mul(q0, 16384), U32.mul(q1, 16384), U32.mul(q2, 16384), rest, gs, xs, qs, most, hm, {==}, pages.back(q2, l2), a2, a0, a1, a2,
           K.p2.fst({U32.is_le(U32.mul(q2, 16384), U32.mul(Sv.Spirv.grown(Sv.Spirv.answer(gs), q2, req, most), 16384)) == True{} : Bool}, {U32.is_lt(Sv.Spirv.grown(Sv.Spirv.answer(gs), q2, req, most), 65536) == True{} : Bool}, ho), calm, r5, {==}, bl, hat))
 
 # The end

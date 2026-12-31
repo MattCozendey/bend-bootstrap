@@ -1669,7 +1669,7 @@ def run.ends(+f: Nat, +k: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +rs
     o,
     run.eq.host(f, code, i, rs, m, grows, rounds, groups, order, hlim),
     Lw.ends(List.length(&2, U32, Ma.Machine.words()), U32.inc(U32{Sd.Word.pad(Nms.n16(), Nms.n16(), groups)}), Sv.Spirv.most(m), code, order, rounds, grows, Con{i, rs}, k, f, o,
-      machine.single.le(), groups.pos(groups), Hm.free(k, Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m), Md.Cfg.end{o}, {==}, he), enough))
+      machine.single.le(), groups.pos(groups), most.lt65536(m), Hm.free(k, Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m), Md.Cfg.end{o}, {==}, he), enough))
 
 def early.map(+a: Oc.Outcome, +b: Oc.Outcome, +o: Oc.Outcome, e: {a == b : Oc.Outcome},
   h: {b == o : Oc.Outcome} | {b == Oc.Outcome.not_done{} : Oc.Outcome}) ->
@@ -1693,7 +1693,7 @@ def run.early(+f: Nat, +k: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +r
     o,
     run.eq.host(f, code, i, rs, m, grows, rounds, groups, order, hlim),
     Lw.early(List.length(&2, U32, Ma.Machine.words()), U32.inc(U32{Sd.Word.pad(Nms.n16(), Nms.n16(), groups)}), Sv.Spirv.most(m), code, order, rounds, grows, Con{i, rs}, k, f, o,
-      machine.single.le(), groups.pos(groups), Hm.free(k, Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m), Md.Cfg.end{o}, {==}, he)))
+      machine.single.le(), groups.pos(groups), most.lt65536(m), Hm.free(k, Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m), Md.Cfg.end{o}, {==}, he)))
 
 # LAW: Bridge from Md.Steps still running at Long(f, rounds) to Sv.Spirv.run returning not_done
 def run.goes_on(+f: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>,
@@ -1708,7 +1708,7 @@ def run.goes_on(+f: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +rs: List
     Oc.Outcome.not_done{},
     run.eq.host(f, code, i, rs, m, grows, rounds, groups, order, hlim),
     Lw.goes_on(List.length(&2, U32, Ma.Machine.words()), U32.inc(U32{Sd.Word.pad(Nms.n16(), Nms.n16(), groups)}), Sv.Spirv.most(m), code, order, rounds, grows, Con{i, rs}, f, vs, mb, b, r,
-      machine.single.le(), groups.pos(groups), Hm.free(Lw.Long(f, rounds), Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m), Md.Cfg.on{vs, mb, b, r}, {==}, he)))
+      machine.single.le(), groups.pos(groups), most.lt65536(m), Hm.free(Lw.Long(f, rounds), Md.Start(code, rounds, grows, Con{i, rs}), Sv.Spirv.most(m), Md.Cfg.on{vs, mb, b, r}, {==}, he)))
 
 # Section 5: Initial buffer/layout facts on Sv.Spirv.first(code) and Source.bytes unpacking
 # -----------------------------------------------------------------------------------------

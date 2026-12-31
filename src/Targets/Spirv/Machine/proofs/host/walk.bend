@@ -20,9 +20,9 @@ def Vs() -> Data:
 def MS() -> Data:
   Maybe<&2, Me.St>
 
-# what the host does with the buffers m: nothing, or it grows the buffer a
+# what the host does with the buffers m: nothing, or it answers a request for pages
 def Host(+m: Mm.Buffers, +most: U32, +u: Mm.Buffers) -> Data:
-  Sigma<&2, &2, Bool, b => Bool.pick(Data, b, {u == m : Mm.Buffers}, Sigma<&2, &2, U32, a => Sigma<&2, &2, U32, n => Sigma<&2, &2, Maybe<&2, Nat>, x => {Sv.Spirv.grow(m, a, n, x, most) == Some{u} : Maybe<&2, Mm.Buffers>}>>>)>
+  Sigma<&2, &2, Bool, b => Bool.pick(Data, b, {u == m : Mm.Buffers}, Sigma<&2, &2, U32, a => Sigma<&2, &2, U32, n => Sigma<&2, &2, Maybe<&2, Nat>, x => {Md.Granted(m, a, n, x, most) == Some{u} : Maybe<&2, Mm.Buffers>}>>>)>
 
 # the end of a dispatch with the variables vs and the buffers v, and the start of the next one, of 1 + t turns
 def Gap(+vs: Vs(), +v: Mm.Buffers, +most: U32, +ws: Vs(), +w: Mm.Buffers) -> Data:
@@ -91,7 +91,7 @@ def ask.good(+u: Mm.Buffers, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<
   +t = Sv.Spirv.turn(ts)
   next.if(U32.is_eq(Sv.Spirv.control(u, 1), 0), u, t, 1n+t, Md.Rest{Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, Nil{}, Con{x, q}}, vs, v, most, q, +us => +w => l => ({==}, (False{}, (x, {==}))))
 
-def pages.good(g: Maybe<&2, Mm.Buffers>, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +vs: Vs(), +v: Mm.Buffers, +most: U32, +q: Md.Bytes(), +xs: Vs(), +m: Mm.Buffers, +a: U32, +n: U32, +x: Maybe<&2, Nat>, +e: {Sv.Spirv.grow(m, a, n, x, most) == g : Maybe<&2, Mm.Buffers>}, +z: {Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, vs, v) == Some{Me.St{xs, m}} : MS()}) ->
+def pages.good(g: Maybe<&2, Mm.Buffers>, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +vs: Vs(), +v: Mm.Buffers, +most: U32, +q: Md.Bytes(), +xs: Vs(), +m: Mm.Buffers, +a: U32, +n: U32, +x: Maybe<&2, Nat>, +e: {Md.Granted(m, a, n, x, most) == g : Maybe<&2, Mm.Buffers>}, +z: {Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, vs, v) == Some{Me.St{xs, m}} : MS()}) ->
   Good(Md.Next.if(g, Md.Rest{ts, gs, Nil{}, q}), vs, v, most, q):
   match g:
     case Some{+u}:
@@ -125,7 +125,7 @@ def serve.good(s: U32, +a: U32, +n: U32, +ts: List<&2, Sv.Spirv.Round>, +gs: Lis
     case 3:
       said.good(Sv.Spirv.said(m, a, n), m, ts, gs, vs, v, most, q)
     case 4:
-      pages.good(Sv.Spirv.grow(m, a, n, Sv.Spirv.answer(gs), most), ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), vs, v, most, q, xs, m, a, n, Sv.Spirv.answer(gs), {==}, z)
+      pages.good(Md.Granted(m, a, n, Sv.Spirv.answer(gs), most), ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), vs, v, most, q, xs, m, a, n, Sv.Spirv.answer(gs), {==}, z)
     case 5:
       Unit{}
     case 6:

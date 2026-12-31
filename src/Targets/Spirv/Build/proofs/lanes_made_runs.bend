@@ -19,6 +19,7 @@ import ../../Code/impl.bend as Cd
 import ../../Link/proofs/rel.bend as Re
 import ../../Link/proofs/layout.bend as Ly
 import ../../Link/proofs/fronts.bend as Fr
+import ../../Link/proofs/valid.bend as Va
 import ../../Link/proofs/boot_line.bend as Ln
 import ../../Link/proofs/ops_prim.bend as Op
 import ../group.bend as Bg
@@ -51,7 +52,7 @@ def Marks(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, N
 
 # PREMISE: the source of each program of the book is a valid program. os: the names that is_valid may meet
 def Valid(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +os: List<&2, Nat>) -> Type:
-  @+hs: List<&2, Nt.Home> -> Bp.Homes.are_ok(~Tune.limits(), n, ds, hs) -> {Nt.Program.is_valid(Se.Prog(Lf.Source(rt, n, ds, hs)), os) == True{} : Bool}
+  @+hs: List<&2, Nt.Home> -> Bp.Homes.are_ok(~Tune.limits(), n, ds, hs) -> {Va.Program.is_valid(Se.Prog(Lf.Source(rt, n, ds, hs)), os) == True{} : Bool}
 
 # The bodies
 # ----------

@@ -159,11 +159,11 @@ def wake.calm(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U3
 
 # Space available for registers, local slots and frames.
 def Limits(-gs: List<&2, Nt.Wd>, -slots: Nat, -depth: Nat, -top: Nat) -> Data:
-  K.P2(Li.Le(Nv.Wds.length(gs), 8n), K.P2(Li.Le(slots, top), Li.Le(depth, Nu.n16())))
+  K.P2(St.Regs(gs), K.P2(Li.Le(slots, top), Li.Le(depth, Nu.n16())))
 
 # A temporary at offset d must be beyond every live local and inside this frame.
 def ScratchBounds(-gs: List<&2, Nt.Wd>, -vs: List<&2, Nt.Wd>, -cs: List<&2, Fr.Saved>, -d: Nat, -top: Nat) -> Data:
-  K.P2(Li.Le(Nv.Wds.length(gs), 8n),
+  K.P2(St.Regs(gs),
     K.P2(Li.Le(Nv.Wds.length(vs), d), K.P2(Li.Le(1n+d, top), Li.Le(1n+Fr.Depth(cs), Nu.n16()))))
 
 def Inv(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers) -> Data:
@@ -204,7 +204,7 @@ def inv.put.scratch(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&
   +hge64 = Li.le([d, fp], [Li.Two{Li.E.k{Nu.n64()}, Li.E.v{1n}}], Li.E.k{Nu.n64()}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==})
   +hge6 = Li.le([k], [Li.Two{Li.E.k{Nu.n64()}, Li.E.v{0n}}], Li.E.k{6n}, Li.E.v{0n}, (hge64, Unit{}), {==})
   +hge20 = Li.le([k], [Li.Two{Li.E.k{Nu.n64()}, Li.E.v{0n}}], Li.E.k{Nu.n20()}, Li.E.v{0n}, (hge64, Unit{}), {==})
-  +hgs_k = Li.le([Nv.Wds.length(St.State.regs(s)), k], [Li.Two{Li.E.v{0n}, Li.E.k{8n}}, Li.Two{Li.E.k{Nu.n64()}, Li.E.v{1n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.v{1n}, (hgs, (hge64, Unit{})), {==})
+  +hgs_k = Li.le([Nv.Wds.length(St.State.regs(s)), k], [Li.Two{Li.E.v{0n}, Li.E.k{24n}}, Li.Two{Li.E.k{Nu.n64()}, Li.E.v{1n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.v{1n}, (St.regs.le(St.State.regs(s), hgs), (hge64, Unit{})), {==})
   +hvs_k = Li.le([Nv.Wds.length(vs), d, fp], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}], Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}, (hvs_d, Unit{}), {==})
   +hge_base = Li.le([Fr.Base(sp, top), fp, d], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.a{Li.E.v{2n}, Li.E.v{1n}}, (Fr.fp.ge.base(sp, top, bank), Unit{}), {==})
   +hsp16 = Li.le([sp], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nu.n16()}}], Li.E.v{0n}, Li.E.k{Nu.n16()}, (hsp, Unit{}), {==})
@@ -228,7 +228,7 @@ def inv.room(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.W
 # LAW: Lows (plus Calm on m2) preserves Inv
 def inv.low(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +ws: List<&2, Lo.Low>, +m: Mm.Buffers, +m2: Mm.Buffers, +l: Lo.Lows(ws, m, m2),
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
+  +hgs: St.Regs(St.State.regs(s)),
   +hvs: Li.Le(Nv.Wds.length(vs), top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nu.n16()),
   calm2: Aw.Calm(m2, two), hi: Inv(n, top, two, s, vs, cs, bank, m)) ->
@@ -239,8 +239,8 @@ def inv.low(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd
   (hloc, hcalls) = h3
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
-  +hgs_f = N.fits.le(Nu.n31(), Nat.add(Nv.Wds.length(St.State.regs(s)), 8n), Nu.n16(),
-    Li.le([Nv.Wds.length(St.State.regs(s))], [Li.Two{Li.E.v{0n}, Li.E.k{8n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.k{Nu.n16()}, (hgs, Unit{}), {==}), {==})
+  +hgs_f = N.fits.le(Nu.n31(), Nat.add(Nv.Wds.length(St.State.regs(s)), 8n), Nu.n32(),
+    Li.le([Nv.Wds.length(St.State.regs(s))], [Li.Two{Li.E.v{0n}, Li.E.k{24n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.k{Nu.n32()}, (St.regs.le(St.State.regs(s), hgs), Unit{}), {==}), {==})
   +h6f = Li.le([fp], [Li.Two{Li.E.k{Nu.n64()}, Li.E.v{0n}}], Li.E.k{6n}, Li.E.v{0n}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==})
   +hend = Li.le([Nv.Wds.length(vs), top, fp, Nat.mul(1n+sp, Nat.double(top)), Nat.mul(Nu.n16(), Nat.double(top))],
     [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.v{2n}, Li.E.v{1n}}, Li.E.a{Li.E.k{Nu.n64()}, Li.E.v{3n}}}, Li.Two{Li.E.v{3n}, Li.E.v{4n}}],
@@ -256,7 +256,7 @@ def inv.low(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd
 # LAW: writing a new local at d = len(vs) updates Inv with Nt.Wds.snoc(vs, w)
 def inv.put.snoc(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +rl: U32, +rh: U32, +m: Mm.Buffers, +m2: Mm.Buffers,
-  +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
+  +hgs: St.Regs(St.State.regs(s)),
   +hvs: Li.Le(1n+Nv.Wds.length(vs), top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nu.n16()),
   +p: W.Put(m, 0, St.At(Nat.add(Nv.Wds.length(vs), Fr.Fp(Fr.Depth(cs), top, bank))), rl, rh, m2),
@@ -274,7 +274,7 @@ def inv.put.snoc(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, 
   +hge64 = Li.le([Nv.Wds.length(vs), fp], [Li.Two{Li.E.k{Nu.n64()}, Li.E.v{1n}}], Li.E.k{Nu.n64()}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==})
   +hge6 = Li.le([k], [Li.Two{Li.E.k{Nu.n64()}, Li.E.v{0n}}], Li.E.k{6n}, Li.E.v{0n}, (hge64, Unit{}), {==})
   +hge20 = Li.le([k], [Li.Two{Li.E.k{Nu.n64()}, Li.E.v{0n}}], Li.E.k{Nu.n20()}, Li.E.v{0n}, (hge64, Unit{}), {==})
-  +hgs_k = Li.le([Nv.Wds.length(St.State.regs(s)), k], [Li.Two{Li.E.v{0n}, Li.E.k{8n}}, Li.Two{Li.E.k{Nu.n64()}, Li.E.v{1n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.v{1n}, (hgs, (hge64, Unit{})), {==})
+  +hgs_k = Li.le([Nv.Wds.length(St.State.regs(s)), k], [Li.Two{Li.E.v{0n}, Li.E.k{24n}}, Li.Two{Li.E.k{Nu.n64()}, Li.E.v{1n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.v{1n}, (St.regs.le(St.State.regs(s), hgs), (hge64, Unit{})), {==})
   +hge_base = Li.le([Fr.Base(sp, top), fp, Nv.Wds.length(vs)], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.a{Li.E.v{2n}, Li.E.v{1n}}, (Fr.fp.ge.base(sp, top, bank), Unit{}), {==})
   +hsp16 = Li.le([sp], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nu.n16()}}], Li.E.v{0n}, Li.E.k{Nu.n16()}, (hsp, Unit{}), {==})
   (St.calm.put.ctl(m, k, rl, rh, m2, two, p, hk, hge6, calm),

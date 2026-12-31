@@ -1,4 +1,6 @@
 import Base
+import ./valid.bend as Va
+import ./state.bend as St
 import ../../tuning.bend as Tune
 import ../../../../Shared/order.bend as O
 import ../../../../Shared/proofs/order.bend as Ord
@@ -1322,7 +1324,7 @@ def state_inv.same_mem(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, 
   +sm: Tu.SameMem(m, m2),
   +fz: Ce.FlatZero(m, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
   +sb1: Gr.SizeBound(m, 1, most), +sb2: Gr.SizeBound(m, 2, most),
-  +hpg1: Li.Le(1n, pg), +hgs: Li.Le(Nv.Wds.length(gs_r), 8n),
+  +hpg1: Li.Le(1n, pg), +hgs: St.Regs(gs_r),
   +hinv2: Sp.Inv(n, top, two, Nt.State{ws, gs_r, pg, max, Nil{}}, vs, cs, bank, m2),
   +r5_2: Ov.Reads(m2, 0, 5, 0)) ->
   StateInv(n, top, two, ws, gs_r, pg, max, vs, cs, bank, m2, most):
@@ -1337,7 +1339,7 @@ def state_inv.put_bytes(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>,
   +sm: Tu.SameMem(m, m2),
   +fz: Ce.FlatZero(m, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
   +sb1: Gr.SizeBound(m, 1, most), +sb2: Gr.SizeBound(m, 2, most),
-  +hpg1: Li.Le(1n, pg), +hgs: Li.Le(Nv.Wds.length(gs_r), 8n),
+  +hpg1: Li.Le(1n, pg), +hgs: St.Regs(gs_r),
   +hinv2: Sp.Inv(n, top, two, Nt.State{Nt.Mem.put(Nt.Bytes.words(x), ws, 2n+a0), gs_r, pg, max, Nil{}}, vs, cs, bank, m2),
   +r5_2: Ov.Reads(m2, 0, 5, 0)) ->
   StateInv(n, top, two, Nt.Mem.put(Nt.Bytes.words(x), ws, 2n+a0), gs_r, pg, max, vs, cs, bank, m2, most):
@@ -1659,7 +1661,7 @@ def turn.after.run.read0(rd: Maybe<&2, Re.Bs()>, +bound: Nat, +nf: Nat, +c_src: 
   +gs_0: List<&2, Maybe<&2, Nat>>, +gs_2: List<&2, Maybe<&2, Nat>>, +qs: Md.Bytes(), +most: U32,
   +k_pre: Nat, +b_pre: Nat, +oks_pre: List<&2, Bool>,
   +ws_0: List<&2, Nt.Wd>, +gs_0_r: List<&2, Nt.Wd>, +pg_0: Nat,
-  +htop5: Li.Le(5n, top), +hgs2: Li.Le(Nv.Wds.length(gs2), 8n), +hpg2: Li.Le(1n, pg2),
+  +htop5: Li.Le(5n, top), +hgs2: St.Regs(gs2), +hpg2: Li.Le(1n, pg2),
   +hk_pre: L.Le(k_pre, b_pre), +hb_le: L.Le(Nat.add(b_pre, 9n), bound),
   +ecfg: {Sure.Steps(k_pre, cfg0, most) == cfg2 : Md.Cfg},
   +hoat: OpenAllTrue(gs_0, oks_pre),
@@ -1907,7 +1909,7 @@ def turn.after.run.read3(rd: Maybe<&2, Re.Bs()>, +fb: Nat,
   +gs_0: List<&2, Maybe<&2, Nat>>, +gs_2: List<&2, Maybe<&2, Nat>>, +qs: Md.Bytes(), +most: U32,
   +k_pre: Nat, +b_pre: Nat, +oks_pre: List<&2, Bool>,
   +ws_0: List<&2, Nt.Wd>, +gs_0_r: List<&2, Nt.Wd>, +pg_0: Nat,
-  +htop5: Li.Le(5n, top), +hgs2: Li.Le(Nv.Wds.length(gs2), 8n), +hpg2: Li.Le(1n, pg2),
+  +htop5: Li.Le(5n, top), +hgs2: St.Regs(gs2), +hpg2: Li.Le(1n, pg2),
   +hpl_turn: Re.Place.at(Re.Nums{ps, ls, ms}, Lk.Fn.turn(), at_turn),
   hbl_turn: Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls, ms}, m2, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)),
   +hk_pre: L.Le(k_pre, b_pre), +hbp_le: L.Le(Nat.add(b_pre, 15n), TurnStepBound(fb)),
@@ -1981,7 +1983,7 @@ def turn.after.run.code(status: Nat, +fb: Nat,
   +gs_0: List<&2, Maybe<&2, Nat>>, +gs_2: List<&2, Maybe<&2, Nat>>, +qs: Md.Bytes(), +most: U32,
   +k_pre: Nat, +b_pre: Nat, +oks_pre: List<&2, Bool>,
   +ws_0: List<&2, Nt.Wd>, +gs_0_r: List<&2, Nt.Wd>, +pg_0: Nat,
-  +htop5: Li.Le(5n, top), +hgs2: Li.Le(Nv.Wds.length(gs2), 8n), +hpg2: Li.Le(1n, pg2),
+  +htop5: Li.Le(5n, top), +hgs2: St.Regs(gs2), +hpg2: Li.Le(1n, pg2),
   +hpl_turn: Re.Place.at(Re.Nums{ps, ls, ms}, Lk.Fn.turn(), at_turn),
   hbl_turn: Bl.Block(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls, ms}, m2, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76)),
   +hk_pre: L.Le(k_pre, b_pre), +hbp_le: L.Le(Nat.add(b_pre, 15n), TurnStepBound(fb)),
@@ -3139,7 +3141,7 @@ def compiled.prog.at(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n
                             hlok => hbl_bs =>
                               (at_turn, (at_alloc, (at_run, (body_alloc, (body_run,
                                 (ew, (hlim, (ht8, (ht24, (hpl_turn, (hpl_alloc, (hpl_run, (hfind_alloc, (hfind_run,
-                                  ((valid, (ht8, (ht24, (hlocs, (hlok, (hbl_bs, (distinct.drop2(b_boot, b_turn, Ls.Source.bodies(c_src), hdist), hbin_bs))))))),
+                                  ((Va.of_native(Rp.Source.program(~Tune.layout(), c_src), ds, valid), (ht8, (ht24, (hlocs, (hlok, (hbl_bs, (distinct.drop2(b_boot, b_turn, Ls.Source.bodies(c_src), hdist), hbin_bs))))))),
                                    Tu.turn.out.block(Re.Nums{ps, ls, Nil{}}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), at_turn, hcd_turn))))))))))))))))))))))
 
 def compiled.prog.inner(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>,
@@ -3409,8 +3411,8 @@ def run.ends_only.ok(ok: Bool, +fb: Nat,
           +emost = Dp.most.to_nat(m)
           +elen_regs : {Nv.Wds.length(regs) == 8n : Nat} =
             (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : {Nv.Wds.length(_) == 8n : Nat}; {==})
-          +hgs_regs : Li.Le(Nv.Wds.length(regs), 8n) =
-            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : Li.Le(Nv.Wds.length(_), 8n); {==})
+          +hgs_regs : St.Regs(regs) =
+            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : St.Regs(_); ({==}, Unit{}))
           +hrok : Bt.AllOk(regs, Re.Nums{ps, ls, Nil{}}) =
             (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : Bt.AllOk(_, Re.Nums{ps, ls, Nil{}}); Bt.start.regs.ok(Re.Nums{ps, ls, Nil{}}))
           with.code.fits(EndsOnlyGoal(c, w, f, i, rs, m, grows, True{}, rounds, k, order), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), hlim,
@@ -3563,8 +3565,8 @@ def run.ends_when.ok(+limit: U32, +full: {limit == O.Page.never() : U32}, ok: Bo
           +f = Lw.Bound(k_max, limit)
           +elen_regs : {Nv.Wds.length(regs) == 8n : Nat} =
             (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : {Nv.Wds.length(_) == 8n : Nat}; {==})
-          +hgs_regs : Li.Le(Nv.Wds.length(regs), 8n) =
-            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : Li.Le(Nv.Wds.length(_), 8n); {==})
+          +hgs_regs : St.Regs(regs) =
+            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : St.Regs(_); ({==}, Unit{}))
           +hrok : Bt.AllOk(regs, Re.Nums{ps, ls, Nil{}}) =
             (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : Bt.AllOk(_, Re.Nums{ps, ls, Nil{}}); Bt.start.regs.ok(Re.Nums{ps, ls, Nil{}}))
           with.code.fits(EndsWhenInner(f, nf, c, w, i, rs, m, grows, True{}, rounds, k, order), Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), hlim,
@@ -3859,8 +3861,8 @@ def run.enough.branch(+limit: U32, +full: {limit == O.Page.never() : U32}, has33
           +f = Lw.Bound(k_max, limit)
           +elen_regs : {Nv.Wds.length(regs) == 8n : Nat} =
             (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : {Nv.Wds.length(_) == 8n : Nat}; {==})
-          +hgs_regs : Li.Le(Nv.Wds.length(regs), 8n) =
-            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : Li.Le(Nv.Wds.length(_), 8n); {==})
+          +hgs_regs : St.Regs(regs) =
+            (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : St.Regs(_); ({==}, Unit{}))
           +hrok : Bt.AllOk(regs, Re.Nums{ps, ls, Nil{}}) =
             (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : Bt.AllOk(_, Re.Nums{ps, ls, Nil{}}); Bt.start.regs.ok(Re.Nums{ps, ls, Nil{}}))
           +h33_most : Li.Le(Rt.Start.pages(~Tune.layout()), U32.to_nat(most)) = (%Equal.sym(Nat, U32.to_nat(most), Ls.Pages(m), emost) : Li.Le(Rt.Start.pages(~Tune.layout()), _); h33_pg)
