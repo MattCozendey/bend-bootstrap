@@ -79,6 +79,10 @@ import ./Targets/Pair/proofs/slots.bend as PairSlotsProof
 import ./Targets/Pair/proofs/link/commands.bend as PairCommandsProof
 import ./Targets/Pair/proofs/link/message.bend as PairMessageProof
 import ./Targets/Pair/proofs/link/ended.bend as PairEndedProof
+import ./Targets/Pair/proofs/link/wake.bend as PairWakeProof
+import ./Targets/Pair/proofs/link/ends.bend as PairEndsProof
+import ./Targets/Pair/proofs/link/died.bend as PairDiedProof
+import ./Targets/Pair/proofs/link/sees.bend as PairSeesProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
