@@ -353,3 +353,8 @@ GATES REHEARSAL (source 40abe73b), for the report:
 - PROVEN: Block.law with Next.call/Next.end lanesflow 0f5f6b38b (lane_law 11,642). Turn on the slice = plain turn for every kind: simsteps a41a8ed62 (lanes_turn_fit 1,215). End of turn for every kind: lanesmajor 18d88da2c (lanes_lane_quiet 4,031). Save lemma rest-root 8ef6276af. OWN.LAW simrow 176aa9653 (4,438) => joins: FOUR left (Lens, Comes, After, Count). fails = one law from three (Quits engine, Place packet, Settles packet), 3,903. lanesorder: Stay is a matter of one lane, Out.law proven. workroom lanes_scans 2,746.
 - To put on wip/lanesbase: lanescells Check.ends; lanesmajor quiet; helper+lanesproof Rest/Fill; imports of simrole's 6 files. Recs.known gets a third case (helper).
 - My reading on Low(to) was WRONG (built showed 2*u); dropped.
+- (real 21:15) OWNER: quota about to run out, handoff must be crystal clear. Section 0 written anew (PR branch); every track asked for handover/STATE.txt; copies in handover/orchestrator/states/ (missing then: packet, packet2, link3, linkgo, spirv, simfacts, lanesorder).
+- wip/lanesbase 812813aca = 2415c22c4 + simrole 942f94ca9 (renames, sure jump) + lanescells 60513acce (Check.ends) + lanes_jumps/lanes_before of lanesheap + lanesmajor's 7 files + their needs + imports. Whole build stops at lanes_rest_boards:note.of (rest-root rewrites it).
+- simrole: Went was false for Goes.over; repaired on its head (After has Passes): ACCEPTED, to be merged into wip/lanesbase. Count: new lemma for any kind.
+- simrow: End.law false for lane 0 (walk may end with an unread answer of the host): simrow+lanescells repair with the smallest clause. THE ROOM (N.Room.rests when a lane fails mid call): nobody; lanescells asked.
+- joins: THREE left (Lens, Comes, Count).

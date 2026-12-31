@@ -1,0 +1,37 @@
+STATE of the track lanescells (branch wip/lanescells), 31 December, 21:10 UTC. P = src/Targets/Spirv/Build/proofs
+
+GOAL
+ - The text of the state of all lanes on the GPU, N.State(g, a, cs, bs): P/lanes_now.bend (P/lanes_main.bend the root, P/lanes_lane.bend one lane, P/lanes_real_offer.bend a real
+   state that shows that the text is possible). g the program, a the questions of the host, cs the cells of the memory with the spaces of the lanes, bs the buffers.
+   It is CLOSED: a clause changes only when a run or numbers show it false; anything else is a lemma or a named premise at its owner.
+ - The join: N.State's N.Lane.goes (a lane inside a call c, since some turns) gives `Here` of P/lanes_meets.bend (wip/simsteps; it is Tu.Stands of P/lanes_turns.bend with some place,
+   engine, tree, words) and `Lane.tight` of P/lanes_block.bend. Every kind of turn waits for Here. First lane first, then helpers.
+DONE (small books of our solver, 0 refused, on wip/lanesbase 2415c22c4 + this branch)
+ - Check.ends says only the end of the memory (6f08d5fc7): lanes_now 3116, ground 1419, ground_start 1327, make_ground 1125, reads 954, first 3231, close 3295, lane 3479,
+   real_offer 2859, main_proof 4069.
+ - P/lanes_stands_home.bend 1019 (`past`, `more`: the space of the first lane in the form Home of lane_called.bend) and P/lanes_stands_watch.bend 787 (`watched`, `count`: the watched
+   frames of N.State are the one list that the simulation reads; `frames.only`: each of them is a frame, as lanesflow's Watches wants). Judged in a scratch tree, since
+   they import P/lane_called.bend, which is on wip/rolecall (1b1296d42, that has the base), not here. Neither is in src/main.bend.
+ - By runs on the final code (stop d11f0b333, dd27accc4): no clause that words can show is false (11 cases, and 108 random runs with arrays).
+OPEN
+ - Refused also on the base without my change: pieces_make:make, lanes_make_space:space, lanes_make_real:first.idle, again.idle (built, lanesheap), lanes_home_proof:goes, of.prog,
+   lanes_loads_turns:keep, lanes_loads_proof:called, lanes_home_real:keep, leaves (the owners of the way home).
+ - Here for the first lane: not stated yet. What it needs is in NEXT.
+ - FlatZero (the words of buffer 2 behind the directory of the arrays that m names are 0): a named premise of Lane.tight. It is FALSE when m names no arrays (in every run after a way
+   back); it can hold only when m keeps the list of the old array words.
+ - Behind the base, wished: start and base of a lane that leaves in N.Lane.leaves (lanesboard); another form of Lane.gathers for Deed.collected (lanesmajor); `last` of simrow.
+NEXT
+ 1. Merge wip/rolecall for lane_called.bend (or take only that file), judge the two lanes_stands_* files here.
+ 2. P/lanes_stands_first.bend: from N.Works.now with the call c and l = 0 use lanes_stands_home (past, more), lanes_stands_watch (watched, count), then `called` and `words` of
+    lane_called.bend. It needs a lemma: S.Cells.fine and Past hold with fewer shown cells (Hp.Spots.more(ks, shown)), since Lane.memory names a part ks of the shown cells.
+ 3. Then the other parts of Tu.Stands: Where.is, Engine.is (max = N.Pages.most()), Words.at, Ss.Go.fn, Prog.has, Fits (Regs.fit, Buffers.fit; FlatZero a premise). Then helpers
+    l >= 1 with the lemmas less.own, less.apart, less.are of P/lanes_pieces.bend; their max is the end of their piece, not 65536.
+TRAPS
+ - A merge of both_*.bend can drop them: lane_named_both.bend needs both_find.bend. `bend` must stay the commit 6dda2093.
+ - False on the final code, do not take back: the words 23, 27, 11, 13 of a lane are 0 (Freeze writes a carry); without arrays the buffer 2 is 0.
+ - Matched values go in the order of the binders; several at once need Tuple{..}; `+s = X{..}` needs {X{..} : T}; `is` is a keyword.
+ - NO BOOK with "an application past its head's known type": a call with too many arguments, or an import that is missing. preflight does not see it through an alias of an import.
+HOW
+ - bun tools/bend-synth/preflight.ts FILE; then bash handover/tools/t.sh NAME 30 (NAME in P without .bend; a small book, about 20 s, "N found, M refused"), with the place of a compile
+   error: bash handover/tools/err.sh NAME, then /tmp/e.txt. Whole book: only alone, 12 GB (AGENTS.md 2.1.7).
+ - merge: bash handover/tools/merge.sh HASH "NAME"; it keeps this handover/ and shows what is outside proofs.

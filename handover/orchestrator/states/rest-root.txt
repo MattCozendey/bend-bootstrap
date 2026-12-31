@@ -1,0 +1,24 @@
+STATE of wip/rest-root (agent restroot). Written for a reader who knows nothing of it.
+GOAL. A turn of one GPU lane l changes the machine from (cells cs, buffers u) to (cs2, w). All that is not of the lane l must stay. All files: src/Targets/Spirv/Build/proofs/. The state is N.* in lanes_now.bend, L.Body and L.Open in lanes_lane.bend.
+ Rest.law (lanes_rest_all.bend): after a turn (Re.Step), Body.but and Reads hold for cs2, w. The proof that joins the parts is lanes_rest_join.bend.
+ Fill.law (lanes_rest_all.bend; proof lanes_rest_whole.bend): Body.but + Reads + the lane's own clauses (Tasks.own, Slot.own) give L.Open.on.
+ Later: Rest + Fill for Open.on and Open.off with the named cells ds, in the form of Others.at (lanes_next_opens.bend, wip/simsteps); then Lens.law, with its text in lanes_joins_law.bend, in a file of its own.
+BASE. 732a0891d (wip/simrole) + wip/lanesproof 283e8ac0d. The base for all is wip/lanesbase 2415c22c4 (= 732a0891d + one line). The state got new clauses there, so the old proofs break.
+DONE on this base (found, refused, by our own solver):
+ lanes_rest_alone.bend 407/0: N.Alone.first stays, from the new premise Ro.Alone.right (lanes_rest_root.bend; the coordinator said yes).
+ lanes_rest_lines.bend 926/0: N.Lines stays for lanes before l (lines.before) and behind l (lines.behind); N.Lane.still (still).
+ lanes_rest_room.bend 1260/0: N.Room.rests of a lane that has not the turn (rests).
+DONE on the older base (hash 8ef6276af), not judged again here: lanes_turn_keeps 876, lanes_save_keeps 662, lanes_save_quiet 775 (the save lemma, for Lens.law), lanes_joins_law 3669 (simflow holds this file; do not change it).
+OPEN, owner restroot:
+ lanes_rest_first.bend holds (1586): Pieces.law, Read.law, asked, new, echo, Idle.law (with N.Cells.real as a premise).
+ lanes_rest_boards.bend: edited half (Read.law with Lines, Pages.law with the cells); NOT checked. `due` lacks N.Lane.waits, `taken` in the others lacks N.Read.wide.
+ lanes_rest_all, _whole, _join: old text, do not hold on this base.
+OPEN, owner lanesproof: Own.place, Lane.comes, Root.parks, Task.due (lanes_rest_parks, _waits), N.Lane.gathers in Tasks.law, the join.
+NEXT
+ 1. lanes_rest_first, then lanes_rest_boards: in Deal.law add the premise N.Read.pieces(u, two, N.Other(r), p, k, c, cs) with N.Pieces.are; write `waits` (N.Lane.waits = still + Room.rests + N.Due.piece). For N.Due.piece show that N.Pieces.word is injective for p <= 65535, k <= 63, c <= 3: then the piece of the word is the one of Pieces.are, and Gone.right takes another.
+ 2. lanes_rest_others: idle -> Rm.rests; Now with the old register and the bound; leaves with owns, N.Flag.right 6 and 7, links 44, 65, N.Entries.noted; taken with N.Read.wide (the width word is a word of the first lane, 82 + b, in Re.Bank.links); last with x == 3. lanes_rest_opens: taken the same way.
+ 3. lanes_rest_all: Body.but + Lines, Not.first New.now, Asked.now, Not.first Echo.first, Pieces.are with cs; Reads + Heard.pages, Read.pieces; Slot.own(0) + New.now, Echo.first; Rest.law + Ro.Alone.right beside Ro.Grows; Recs.known (in Recs.right and Lanes.law) with the list owns ++ wants ++ said (asked for by engine and packet). Then _whole, _join. After that a second form of Rest.law for the first lane where the mode changes from m to m2 (packet2, mode asked).
+TRAPS
+ A match names its values in the order of the parameters. {Nil == Con ..} and {1n+i == 0n} are not Empty for our solver: use K.ff/K.ft with Equal.cong to a Bool. A template that nothing uses is not in the book and so NOT checked. `bend` is a submodule: never commit it. Never change a law, a premise or a .md file without a yes.
+HOW. One file: `bun tools/bend-synth/preflight.ts FILE`, then `bun tools/check.ts FILE.bend` in the root ("the solver finds N of N defs"). Only one check at a time (15 GB). No whole book.
+LAST CHECK: lanes_rest_first 1586, lanes_rest_opens 1003, lanes_rest_others 1699 found, 0 refused (Lanes.law, Echo.law, Echo.first and Opens.law, with the premises r < 2 and Links.boards(ls)).

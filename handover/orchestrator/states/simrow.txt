@@ -1,0 +1,36 @@
+TRACK simrow, branch wip/simrow. State of 31 December, 21:12 UTC. All files below are in src/Targets/Spirv/Build/proofs. Base: 2415c22c4 of wip/lanesbase, merged in 4baebcb8a.
+More detail: handover/state-simrow.txt, handover/lane-law-join.txt.
+
+GOAL
+ Own.law (lanes_joins_law.bend, on wip/rest-root): in a turn of the kind joins the state has a task for the lane, at a call with an offer, and the first lane has work that is on.
+ End.law (lanes_lane.bend): when a lane saved its words and ends, the state of the dispatch holds after it (Rests), with N.Within.far for the number i of the first lane.
+
+DONE (all 0 refused, 0 unknown, on the base)
+ Own.law: `own` of lanes_own_law.bend, 4471 found. Parts: lanes_own_deed 1159, lanes_own_vars 1662, lanes_own_state 3271. The one line that gives the law is in handover/state-simrow.txt; simflow has it. The line was judged before the base only.
+ Lane.law from its premises: lanes_lane 3479, lanes_lane_proof 4106, lanes_main_proof 4069.
+ End.law, the half on the code (words, facts, step, run, told, count, first, near, banks, vars, code, stay, ran, rests, from, there, own, skip, report, move, ids, lead, bits, board, pages, piece, proof): each lanes_end_* of these holds, none refused.
+ End.law, the half on the state, for each number i of the first lane: lanes_still 580, lanes_still_lane 1136, lanes_still_loaded 1709, lanes_still_task 1935.
+
+OPEN
+ L.End.law IS FALSE on the base for the first lane: the walk in Lane.goes may end with an answer of the host that no turn has read (last = True, word 5 = 0), and Owner.end puts the word 5 := 1 in the mode off; Unread(True) wants it unchanged.
+   Repair proposed to lanescells (owner of the text), simrole and the supervisor: N.Far.on{n, last}, N.Far.gathers{n, last}, and L.After.open(True) says last = False for the first lane. No answer yet.
+   In lanes_still_task.bend the premise is `an: Reads(v, u)` (words 3 to 5 stay). With the repair it becomes: Reads, or last is False.
+ Still (premise of lanes_end_law.bend) is proven by simrole: lanes_went_still.bend, 2e05d04c4 of wip/simrole, 1064 found by his count, for the same number i. Not joined yet.
+ Refused by the new text of the state, to port: lanes_still_state, _first, _end; lanes_end_offers, _shown, _tasks, _says, _lanes, _other (4 defs), _one, _helper, _root, _host, _few, _join, _joins, _law.
+ None of the files lanes_still*, lanes_end_*, lanes_own_* is in src/main.bend.
+
+NEXT
+ 1. lanes_still_state.bend, from `taken` and `due` on. Each statement gets the index: N.Task.now.far(i, ..), N.Tasks.now.far, N.Others.now.far. Call goes, comes, gathers, parks of lanes_still_task.bend with i. A.Ended must also say that the words 3 to 5 stay when a
+    lane from 1 on ends (lanes_end_rests.bend: helpers write none of them), and in each other lane.
+ 2. lanes_still_first.bend (Root.rests has two words of the memory more, Halts.at.far, Root.back.far, Check.ends), then lanes_still_end.bend: N.Within.far.
+ 3. lanes_end_offers (Word.quiet: 0 or 3), _shown, _tasks and those above them, then lanes_end_law with `still` of simrole. How to match the new texts is shown in lanes_own_state.bend (goes, comes, gathers, gone, first.on).
+
+TRAPS
+ The word 20 also counts frames that the lane only watches: it is not the number of offers. Compare it with the word 44.
+ N.Offers.none(v, two) has its arguments in this order; before it was (two, v). A statement (Data) as a parameter is `p` or `-p`, never `+p`. `law`, `is`, `where` cannot be names.
+ N.Check.ends will change on wip/lanesbase (6f08d5fc7 of wip/lanescells). Do not take single commits of other branches; merge wip/lanesbase when it is named.
+ In a merge lanes_now, lanes_state, lanes_lane take the text of the base. lanes_end_words.bend: keep `under`.
+
+HOW (from the root of the repository; about one minute for a file)
+ bun tools/bend-synth/preflight.ts src/Targets/Spirv/Build/proofs/NAME.bend
+ bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/NAME        the last line must be: N found, 0 refused, 0 unknown. No such line is no pass.

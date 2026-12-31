@@ -1,0 +1,39 @@
+STATE of wip/built, 31 December 21:16 UTC. B = src/Targets/Spirv/Build/proofs, M = src/Targets/Spirv/Machine/proofs. Counts: "found, 0 refused", each of its own small book.
+GOAL. The GPU build: the machine code of a lane does what the state of the lanes (B/lanes_now.bend, lanes_state.bend) says. My laws:
+  Makes.law (B/lanes_make.bend): after a collection the first lane makes pieces, and the state with a checkpoint holds.
+  Home.law (lanes_home.bend), Loads.law (lanes_loads.bend), Goes.law (lanes_home_goes.bend): after a stop with a failure the lane goes back to the checkpoint, and the state is N.Root.back.
+  Turn.law(Deed.again{}) (lanes_lane.bend): the turn of the way back, for all lanes. OPEN
+  Wants.law (lanes_lane_call.bend): the pass in which the first lane gets ready for the pieces (Pieces.want of Machine/group.bend). OPEN
+DONE, on the one base (wip/lanesbase 2415c22c4, merged) and my text of Check.ends:
+  lanes_make_proof Makes.law with lanes_make_real (a written-out state) 2740; lanes_home_goes_proof Goes.law with lanes_home_goes_real 3893; lanes_home_again (`ran`: the pass of the way back) with lanes_home_known (`known`) 2096;
+  lanes_home_told (`sure`: Goes.law with the words of the checkpoint only up to its end) 1179; lanes_home_loader 2163 (its Table is proven of the real code in lanes_backs.bend of wip/rolemsg 6ad81b70b); lanes_lets 391.
+  On simoutput 085d48b49: lanes_home_proof 1662, lanes_loads_proof 2114, lanes_home_real 2509. These are in the books above too.
+  lanes_low_half 1228: Kept, Sure and Here.tight hold with the low halves of the registers to and full (Low(to) is false with much live data; no clause needs it).
+  lanes_wants_pass 552: `then`: the rest of the pass is Pieces.want and then the end. M/pieces.bend `wants`: what Pieces.want does in its three cases.
+  M/blind.bend 434, M/blind_text.bend 631, M/blind_given.bend 397, lanes_wants_blind.bend 647: a code does the same on buffers that differ in control words that it does not touch. Tested for the six words of Pieces.want.
+OPEN
+  Wants.law (lanes_lane_call.bend): the pass in which the first lane gets ready for the pieces (Pieces.want of Machine/group.bend). OPEN
+DONE, on simoutput 085d48b49 (merged):
+  lanes_make_proof Makes.law 2529, lanes_make_real (a written-out state) 2738, lanes_home_proof 1662, lanes_loads_proof 2114, lanes_home_goes_proof 3769, lanes_home_real 2509.
+  lanes_low_half 1228: Kept, Sure and Here.tight hold with the low halves of the registers to and full (Low(to) is false with much live data; no clause needs it).
+  lanes_wants_pass 552: `then`: the rest of the pass is Pieces.want and then the end. M/pieces.bend `wants`: what Pieces.want does in its three cases.
+  M/blind.bend 434, M/blind_text.bend 631, M/blind_given.bend 397, lanes_wants_blind.bend 647: a code does the same on buffers that differ in control words that it does not touch. Tested for the six words of Pieces.want.
+  Judged before the merge, NOT since: lanes_home_known 2058 (known), lanes_home_again 2092 (ran), lanes_home_told 1171 (sure), lanes_home_loader 2017, lanes_lets 391, lanes_home_goes_real 3779.
+OPEN
+  again: the state of the OTHER lanes behind the epoch: Rest.law and Fill.law (lanesproof), Since and Went on Seen (simrole), Open.off of lanes_lane.bend; Root.now, Question.open. Kept and Sure at the last stop: lanes_halt_again, lanes_halt_ground LEMMA leaves
+    (lanesmajor). The table of the code: lanes_backs.bend `table` (wip/rolemsg 6ad81b70b).
+  again, second: Root.back must KEEP the long list of old array words in the word 1 of the memory (Arrays.clear writes only the halves 0 to 13 but 2 and 3), or FlatZero is false. Go.Blank and Go.Arrays of lanes_home_goes.bend have only the
+    short list [0, a, 0, 0, 0, 0, 0] with p pages now.
+  Wants: three cases. most = 0: only At.many changes. No memory: mode asked, words 0, 3, 4, At.many, At.base, Run = 0, so Over. Memory: Collect, state Lane.gathers. lanesmajor 18d88da2c lanes_lane_quiet.bend `quiet`, `tail` end the pass.
+NEXT
+  1. When lanescells has put the new Check.ends on wip/lanesbase, merge it (its text wins in lanes_now, lanes_ground) and judge lanes_make_real, lanes_home_goes_real, lanes_home_again again.
+  2. The long list of array words: change Go.Blank and Go.Arrays (lanes_home_goes.bend), then lanes_home_arrays.bend `arrays` and lanes_home_heap.bend.
+  3. Wants, first case: in lanes_wants_blind.bend put the parts together with Bl.seq, Bl.part (blind.bend), Bt.text (blind_text.bend) and blind_given `spot`: no touch of Clear, Top.late, Tested, Last and of the save is one of Spots(). Then Bl.goes and
+     Bl.words give the run and the words after it.
+TRAPS
+  Never change src/Targets/Spirv/Machine/group.bend, src/solver_contract, *.md, bend/. A template with ~ arguments that nothing uses is NOT judged ("NOT IN THE BOOK"). A match only on parameters, once, before all lets; for two things at once write Tuple{a, b}, not (a, b).
+  Words 23 and 27 of a lane (high halves of to and full) may be 1; only the word 57 is 0 (N.Highs.zero), and the register word 28n is the start of the old space (Call.at).
+  Task.goes has three ways now: Inl goes, Inr{Inl} comes, Inr{Inr} gathers. Check.sure: the words of the call end before `top`, not before b.
+  handover/gathers.patch is in the closed state already but for lanes_gathers_real.bend (1971, a witness).
+HOW, from the root: T=110 timeout 119 bash handover/tools-built/ask2.sh Targets/Spirv/Build/proofs/NAME 20
+  It judges the book of one file with our solver in a minute. All is good only with "N found, 0 refused, 0 unknown". Preflight alone: bun tools/bend-synth/preflight.ts FILE. Longer notes: handover/state-built.txt (older).

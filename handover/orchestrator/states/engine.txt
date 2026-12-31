@@ -1,0 +1,37 @@
+STATE OF THE TRACK engine (branch wip/engine), 31 December, 21:12 UTC. Base merged: wip/lanesbase f74ec7734. P = src/Targets/Spirv/Build/proofs
+
+GOAL  (L = P/lanes_lane.bend)
+ L.Decide.law(Way.ended)   a lane whose record says that nobody needs its work gives the work back when the dispatch begins, and the state is whole after it. = Reads.law + After.law of P/lanes_ended_law.bend
+ Quits.law of P/lanes_fails_law.bend (branch wip/packet)   the same after a turn in which the work fails. One join serves both: P/lanes_quits_state.bend, NOT WRITTEN YET. The order is: Quits first, then After, then Reads.
+ Later (end of the PR): the Lean kernel on src/Targets/shared/roles/proofs and others: handover/kernel-left.txt.
+
+DONE  (judged by our solver after the merge of 2415c22c4: found, all with 0 refused)
+ lanes_ended_law 4938: Decide.law from Reads.law and After.law.  lanes_ended_pass 2535: the pass of that lane, all it writes.  lanes_ended_way 984: which way the lane goes, from the bits of the record.
+ lanes_fewer 820: the clauses on records and lanes hold with fewer tasks (noted, quiet, opens, flags, echo, lane).  lanes_fewer_task 296: the list without the own task is Few of the old one (few, numbers, lefts, buts).
+ lanes_saves_writes 1371: saves.law: what L.Save.code writes when the work failed: Left(Gone, J.Writes(..words..), own note 3).  lanes_alike 294: back, then, put, keeps on Like.
+ lanes_own_zones 704: the words of the own slice and of notes are in Re.Zones.  lanes_rest_told_only 1031: With(rs, cs), the cells with the new halves; step gives Re.Step.  lanes_turn_keeps 878 (from wip/rest-root).
+ KERNEL CURES: commits daab7398b, 6fab019c0, a32210af2 (178457 of 178457 with our solver, never with Lean). To take them alone: git cherry-pick these three; drop src/zzroot_*.bend, they are scratch roots.
+   The merges of the base keep them; do not give them to another branch before the end of the PR.
+
+OPEN
+ Quits.law        premises that the join needs: Rest.law and Fill.law (P/lanes_rest_all.bend: the others stay; helper on wip/rest-root and lanesproof), that the first lane fails only when it works for an offer (packet: turn text),
+                  and THE ROOM (next line).
+ THE ROOM         N.Lane.has asks N.Room.rests of a lane without a task: its registers and the two counts of its watched frames. A lane that fails in the middle of a call has them only by an invariant of the walk (N.Since).
+                  Nobody has this lemma yet as far as I see: ask lanescells (lanes_stands_home.bend) and lanesmajor (lanes_lane_call.bend, Called).
+ After.law, Reads.law of ended   the join, then which task has the link 17 == 1, its entries and its record from the state. After.law needs THE ROOM too.
+ works of P/lanes_left_law.bend  refused: L.Works asks for Phase, Stops, Sound, Alone now. Owner: lanesboard, not I.
+
+NEXT
+ 1. lanes_quits_state.bend, the lists: a = packet's Lo.Bef(t, xs, w, ys, ss, ck), b = Lo.Aft(t, xs, ys, ss, ck) (lanes_lost.bend). Re.Tasks.but(tasks a, l) == Re.Tasks.but(tasks b, l), so all Buts lemmas of lanes_rest_whole.bend
+    (busy, offers, boards, mode, read, deal) hold for a and b; the lists wants, open, owns get shorter: lanes_fewer.bend.
+ 2. The own slot: Echo.now with x == 3 (No open or Taken: open.now of lanes_given_up.bend), links 17, 44, 45 are 0 (Gone), Room.rests from THE ROOM; for the first lane the parked task (Task.parks) again.
+ 3. The step: Lo.step.other / Lo.step.first with Lo.other.went, before.same, place.same; Means by Gu.means; once by Lo.once.after. Then After.open.
+
+TRAPS
+ The link 87 (At.full) is in Re.Told.links, so Rest.law has no turn that writes it, but packet's Wrote may. Only the clause of the own lane reads it (N.Full.right): take 87 out of that list, or let Wrote say that it stays.
+ Re.Echo.over: a lane with an own work has echo 0 by N.Own.place, so it holds.  Recs.known must allow the own record that nobody wants (helper makes that change).
+ A match after a local binding is refused; `Word` clashes with Base; never write bin/solver.json by hand; never merge a32210af2's src/zzroot files.
+
+HOW
+ One file:  timeout 280 bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/NAME 12 | tail     ("N found, 0 refused, 0 unknown"; needs bin/solver.wasm, and `bend` = the submodule)
+ Names first: bun tools/bend-synth/preflight.ts FILE.     Steps of the Lean kernel: handover/tools/count.sh BOOK.bendtt

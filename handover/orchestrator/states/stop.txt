@@ -1,0 +1,28 @@
+STATE of branch wip/stop, 2026-12-31 21:05 UTC. SPIR-V target: many lanes of the GPU for one program. CODE = dd27accc; later commits change only handover/.
+WORDS product: tests/lanes.ts unchanged, tests/compile.bend replaced by compile_group.bend: this is THE GATE. lane machine first: Wait.shader is Group.shader by hand, a harder second run, not the gate.
+DONE on dd27accc (driver llvmpipe; there was no real GPU)
+ lane machine first 31 of 31 parts | trial near the need (need.ts) 310 runs, about 50 limits of 256 to 340 pages in 3 forms, all right | leak.bend 240 runs, no page lost | random page limits 672 runs, 0 bad
+ product gate, seed 7: 9 FAIL lines, no wrong output, the same nine as on 2d30bc6c and on the PR head d5fb29a4. All are work, size 883: argument, constructor, even, four, pair on 8 lanes; chain on 8 and 32;
+ even on 32 (too many dispatches), and "no option: one lane in each dispatch". WHY: llvmpipe builds the lane module in 0.2 to 0.4 s, and these runs end before or soon after it. Limits were not changed.
+DONE on d11f0b33 (one condition in Arrays less): book 111,271 of 111,271; random limits 8277, long dispatches 272, forced way back 311, state cases 76: 0 bad; 15 of 15 programs without lanes: bytes as at 20549f2b
+OPEN on dd27accc: the whole book (runs since 21:01), then the wall time against main, at most 2% more for each program. The random, forced and long runs of d11f0b33 were not repeated on it.
+NEXT, from the root, nothing else on the machine for the times:
+ 1 bash handover/stop/book.sh dd27accc > .cache/book.out ; tail -2 .cache/book.out     GOOD: "the solver finds N of N defs", exit 0. 12 GB, about 6 minutes
+ 2 cd .cache/lanes; HOST=spvfinal MESA_SHADER_CACHE_DIR=$PWD/warm CASES=883argument,883chain,883constructor,883even,883four,883pair,keep,bitonic,share_rounds,arrays_kept,turns,keep11,work8,bitonic12,keep13
+   bun start_ms.ts 21 main one prod     GOOD: the % of prod (against main, middle of 21 runs) is at most 2. The noise is up to 4%, so repeat what is over.
+   EXPECT the short ones (keep, bitonic, share, about 65 ms) over it, by 2 to 3 ms: larger file, pages for the other lanes, one more dispatch or two. If so: report, change nothing.
+ Other open points: handover/state-stop.txt (table for the owner, late module with little memory, compile steps).
+TRAPS
+ - The driver cache must be warm (MESA_SHADER_CACHE_DIR), else the first runs time out or get one lane: run spvprobe once on a program of the new compiler. Other work on the machine gives more FAIL lines.
+ - A commit that changes Machine/group.bend, Build/group.bend or Compiler/Runtime/lanes.bend moves the base of many proof tracks: ask the supervisor first.
+ - .cache is not in git: a new container has none of it. Never edit .md files. Do not call the second form "the gate".
+HOW
+ setup (new container): handover/stop/setup.sh, once; it makes .cache/lanes and .cache/t8. It is old: read it before. mkdir -p .cache/lanes; cp handover/stop/*.ts .cache/lanes/
+ trees: bash handover/stop/tree_of.sh tp dd27accc group ; bash handover/stop/gate.sh tp       (product; 3 to 5 minutes; GOOD: the 9 lines and no other)
+        the same with tl, then sed -i '/^def Wait.shader/{n;N;N;N;s/.*/  Group.shader()/}' .cache/tl/src/Targets/Spirv/Machine/group.bend before gate.sh tl      (GOOD: 31 parts, no FAIL)
+ compiler: bun tools/compile.ts src/Targets/Spirv/tests/compile_group.bend .cache/lanes/v/final.wasm ; a program: UNCHECKED=1 bun tools/compile.ts X.bend X.book ; bun src/Compiler/tests/host.ts C.wasm X.book X.KIND.spirv
+   kinds: main = compiler of origin/main (src/Compiler/Spirv/tests/compile.bend), one = tests/compile.bend of today, prod = compile_group.bend
+ host: cargo build --release --manifest-path src/Targets/Spirv/Model/host/Cargo.toml ; copy target/release/spvhost to .cache/lanes/spvhost and spvfinal
+   test hosts: apply handover/stop/host_ready.patch to a copy of that folder (says PAST, LEAK, PARKED; env DELAY, CHECK, PROBE, REFUSE0); used as spvcheck, spvleak, spvdelay
+ variants: handover/stop/variant.sh KIND SED.. (the forced ones: state_cases.sh)
+ trials, from .cache/lanes, KIND SECONDS SEED: need.ts, memory.ts, long.ts, leak.ts, wide.ts, grow.ts ; state_cases.ts SECONDS SEED. GOOD: 0 BAD, 0 PAST, 0 LEAK

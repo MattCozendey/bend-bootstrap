@@ -1,0 +1,32 @@
+STATE of wip/simsteps, 31 December, 21:13 UTC. Base: wip/lanesbase f74ec7734. P = src/Targets/Spirv/Build/proofs. All laws are about the lanes (GPU).
+
+GOAL
+  1. The turn of a lane on its slice is the turn of the plain machine that the state speaks of (N.Since of lanes_now.bend), for every kind of turn.
+  2. When a lane comes to the start of a function after its call c, this is the next call e of the program, and its watched frames are the same cells (First.law, Meets.law of P/lanes_meets.bend).
+  3. The jump that ends a turn of the program (kind `last`): Behind.law of P/lanes_lane_call.bend, so the state Called holds behind the operation.
+DONE (small books on the base, 0 refused, 0 unknown; the whole book is NOT checked, and no file of the list is in src/main.bend)
+  lanes_turn_on 929 code; lanes_turn_fit 1215 turn: goal 1. A user gives Says (touch rules), Barred (the rule forbids load and store of the noted words), Does k (the operation), Plain(l, k).
+  lanes_next_opens 3265 opens (Opens.law), start: the state behind a jump at the next call e, from Own.now (own task) and Others.at (the rest). i is the number of the first lane.
+  lanes_far_any 1441 task: a clause with the number of the first lane says its plain form. lanes_next_watch 513 watched: the watched words over one hop, from Bl.Same.cells.
+  lanes_pass_behind 1118 behind: the first half of Behind.law for each jump (this file was lanes_behind.bend; the base has another file with that name).
+  lanes_last_behind 2418 whole, lanes_last_run 1189, lanes_last_met 1619, lanes_last_slice 2442, lanes_last_turn 1942: the kind `last` up to the state Behind, and the run of Quiet.code from there.
+  lanes_bottom 1109 bottom, bottom.learns: Before for the jump to the bottom frame, also when the first lane still has to look.
+  lanes_track 1347 of.since, cut, same: the way of a lane as a list of acts, with the clause N.Sure (Calm).
+OPEN
+  First.law (mine). Its premises: Block.law, PROVEN in lane_law.bend of wip/lanesflow 0f5f6b38b; Turns.law of P/lanes_turns.bend, wip/turnsend, open, owner turnsend. Told to turnsend, not yet in its text:
+    Calm.at must also say `no sure jump`: Alt(Enters == False, And(hs == Nil, Tr.Jumps(False, two, d, v))); the way to the next call ends with a turn (Tr.Ends.turn); a lane l > 0 whose block makes an array has no clause at all.
+  lanes_meets.bend: does not compile with the new lanes_track.bend and the new Tu.Stands. The proof of Meets.law from First.law (loop, cases, arrived, cut) stays, the types change.
+  Behind.law for `last` (mine), second half Called: Lane.vars, Looks, Slot, Few, Means, Opens (from opens), Fits, Sizes (`sizes` of lanes_sizes_on.bend, wip/simflow), Since, Went.
+    Ls.Before still asks that no late value and no walk is due (nl, ev); the kind `last` gives this only by a run of Late and Learn.
+  Comes.law of lanes_joins_law.bend (wip/simflow, owner simflow, waits for Meets.law of mine).
+NEXT
+  1. New file P/lanes_firsts.bend: First.law from Turns.law and Block.law. Take n = b of Block.law (then `more` cannot be). Ends.call and Ends.pass give Goes.on, Next.call, Cells.same for d; Nexts.all with q = Ck.Rule.all() and ps = Nil gives
+     Arrives; Along says whether the call d is reached before or after the turn. Goes.kept for Rule.all needs: Ps.Passes gives Pc.Passes for Rule.all (not written yet; by induction as `run` of checked_passes.bend). Put Same.cells and the words ws of c into Here and Next of lanes_meets.bend.
+  2. Called for `last`: from `whole` of lanes_last_behind.bend and `opens` of lanes_next_opens.bend.
+TRAPS
+  turnsend's Link/proofs has St.Counts with one argument more: in one tree with the base, Arrays.at of lanes_state.bend needs True{} there, and Hosted of lanes_says.bend needs N.Break.next(v, b). With both, lanes_turns 2876 and lanes_block 2482 hold.
+  Shut of lanes_says.bend forbids only the store; Barred needs load and store (`off` in the rule). N.Task.goes of another cell list is another call: Own.now takes e for the cells cs. Never take 02949c79f (Opens.law with a wrong text).
+  Bend: `is`, `in`, `Kind`, `Or`, `switch` are no names; a match with several things needs Tuple{..} patterns, not (a, b); a function or a pair with one is used only once.
+HOW
+  Judge one file, from the repo root: bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/lanes_turn_fit 12    It must say `N found, 0 refused, 0 unknown` after a fresh line `shaken:`. A fail of preflight prints an OLD verdict or NO BOOK.
+  The whole book: import the files in src/main.bend, then handover/brief.txt says how. No review sweep is done yet.

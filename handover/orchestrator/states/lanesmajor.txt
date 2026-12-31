@@ -1,0 +1,30 @@
+STATE of wip/lanesmajor (track: the turn of one lane, and the stop "Halt" before a collection)
+P = src/Targets/Spirv/Build/proofs, M = src/Targets/Spirv/Machine/proofs, R = src/Compiler/Runtime/proofs
+
+GOAL
+ Halts.law  (P, not written yet): from a called state (P/lanes_lane_call Called / On.with), Halt's code runs and ends in N.Halted.at of P/lanes_now.bend.
+ Deed.halts, Deed.collected (P/lanes_turns or its base text): the same for one turn of the board; for a refused memory it ends in the premises of the track built (Kept, Cells, Sure, Rest of lanes_home_goes.bend on wip/built).
+DONE (base = wip/lanesbase 2415c22c4; f74ec7734 is merged; all 0 refused, 0 unknown)
+ P/lanes_lane_proof 4106: Turn.law for a deed Moves (parts d, e, f and C3 of handover/lemmas.txt).
+ P/lanes_lane_quiet 4334: quiet, tail (a pass with no request), turn (the one split: Moves or Called), jump.
+ P/lanes_lane_call 3456: Called (the state just after a call for a stop): Lane.vars, Looks, Slot, Few, runs of Quiet.code and Save.code.
+ P/lanes_lane_ends 1490, lanes_end_facts 962; M/leaves 442, top_twice 664, pass_end 727, pass_far 968, halt 1017; P/lane_start 4699, lane_enter 5149.
+ The stop, P/lanes_halt_*: places 803 means 920 moves 600 cells 243 gaps 419 pieces 416 numbers 880 mid 484 frames 552 text 813 heard 879 into 466 start 565 plan 1023 after 886 between 1349 join 1067 trees 5194 ground 5219 memory 1276.
+OPEN (the stop on the new base; the laws did not change, the state text did)
+ lanes_halt_same: regs.move must give Check.ends of cs: word 28 (the memory end) is the same from bs to cs. Marks.same must hold it.
+ lanes_halt_enter 7 refused, lanes_halt_state 15 refused, lanes_halt_again (old arity: no book), lanes_halt_watch.watched, lanes_halt_real, lanes_halt_enter_real: not repaired yet.
+ M/pieces_make.bend `make` is refused on the base (old sum of At.base): owner built. It shows as 1 refused in lanes_halt_run, regs, second, next, same.
+ Called is not yet shown on a written-out real state.
+NEXT
+ 1. lanes_halt_same regs.move (Check.ends has only the end e of the memory now), then enter, state, again, watch, real, enter_real.
+ 2. Called on ONE real state: start from `body` of P/lanes_real_offer.bend and P/lanes_halt_enter_real.bend.
+ 3. Halts.law from Called: `Here` of P/lanes_halt_state.bend and Start.now of P/lanes_halt_start.bend (own None, l=0). Then lanes_halt_second for the jump back, Deed.halts, Deed.collected (with Lane.gathers, and: the pieces are always made after it, else there is no progress).
+ Take, do not prove again: keeps (lanes_turn_keeps, wip/rest-root 1433c1271), saved/quiet (lanes_save_*), sizes (lanes_sizes_on), Rest.law/Fill.law (lanes_rest*), Went stays (lanes_went_still), lanes_stay_words, blind.
+TRAPS
+ In Called the clause "word y of bs is word y of z for all y" is FALSE (Given and Top.late write): use Slot/Looks. Entries() is 8, not 24.
+ A conflict in a file of the state (lanes_state, together, lanes_now, lanes_lane): the text of the base wins. No rebase, no force-push, no git stash (bend is a link).
+ `Set`, `Pair`, `is`, `where` are reserved names. Li.le uses each hypothesis once: list it twice if needed.
+ A missing verdict line is not a pass. Do not read or run the closed programs of src/Compiler/bench/real.ts.
+HOW
+ npm/bun modules installed; from the root:  T=300 bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/lanes_lane_call
+ Wanted: "N found, 0 refused, 0 unknown". "NOT IN THE BOOK: x" = x is missing or has a wrong arity.
