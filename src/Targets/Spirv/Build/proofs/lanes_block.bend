@@ -42,14 +42,14 @@ def Words() -> Data:
 type Where is Data:
   Where{q: R.Places, us: Words(), ks: Spots(), w: Nat, x: Nat, far: Maybe<&2, Nat>}
 
-# What the machine sees of the memory. A shown cell may lie past the end of the piece, so a load asks the whole memory. A lane with a piece gets no more pages: the whole memory
-# has all that there can be. The engine g of the piece is what the collector counts with
+# What the machine sees of the memory. A shown cell may lie past the end of the piece, so a load asks the whole memory. A lane with a piece gets no more pages: the most that it may have
+# stays that of the piece, which the piece has. The engine g of the piece is what the collector counts with
 def Far.eng(far: Maybe<&2, Nat>, +g: Hp.Eng) -> Hp.Eng:
   match far:
     case None{}:
       g
     case Some{+n}:
-      Hp.Eng{n, n, Hp.Eng.oks(g)}
+      Hp.Eng{n, Hp.Eng.max(g), Hp.Eng.oks(g)}
 
 # the shown cells and the piece are in the whole memory
 def Far.fine(far: Maybe<&2, Nat>, +g: Hp.Eng, +ks: Spots()) -> Data:
@@ -79,7 +79,7 @@ def Lane.tight(x: Ss.Fix, p: Where, h: Ss.Here, +zs: Gc.Tree) -> Data:
   match x p h:
     case Ss.Fix{+y, +lq, +max, _, _} Where{+q, +us, +ks, +w, +k, +far} Ss.Here{+m, +r, +g, +new, +old}:
       Gc.And(Lc.Place(y, q, lq, ks, us, w, Lg.Most(g)), Gc.And(Hp.Ex(Gc.Tree, ys => Gc.And(Stands(zs, ys, m), Lc.Space(y, q, lq, ks, w, k, m, r, g, new, old, Nil{}, Gc.Tree.nil{}, ys))),
-        Gc.And(Far.fine(far, g, ks), Gc.And({Hp.Eng.max(Far.eng(far, g)) == max : Nat}, Gc.And(Ah.Flats(m, max), Gc.Regs.room(r, 0n))))))
+        Gc.And(Far.fine(far, g, ks), Gc.And({Hp.Eng.max(g) == max : Nat}, Gc.And(Ah.Flats(m, max), Gc.Regs.room(r, 0n))))))
 
 # the words ws hold the trees xs. As S.Holds.all: a word of a flat array stands for its tree
 def Sees.each(xs: Gc.Tree, +m: Words(), +new: Spots(), +old: Spots(), +ks: Spots(), ws: Words()) -> Data:

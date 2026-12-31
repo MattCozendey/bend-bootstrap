@@ -88,7 +88,7 @@ def Live.slot(live: H.Live) -> Nat:
 def drive(+live: H.Live, mapped: Bool, f: Nat, x: St.Cell, bs: T.Bytes()) -> Maybe<&2, H.Pulse<St.Cell>>:
   St.Cell.drive(live, mapped, f, Cell.with(x, Answers(Live.slot(live))), bs)
 
-# n bytes from the address a on, when the memory has all of them. Cell.read also gives no bytes at an address past the end of the memory, where a host fails
+# n bytes from the address a on, when the memory has all of them.
 def look(x: St.Cell, +a: Nat, +n: Nat) -> Maybe<&2, T.Bytes()>:
   match x:
     case St.Cell{_, Nt.State{+m, _, +pages, _, _}}:
