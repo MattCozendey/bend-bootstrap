@@ -82,9 +82,6 @@ def word.le(u: U32) -> Li.Le(U32.to_nat(u), Word.count()):
 def Most.of(+c: Nat) -> Nat:
   Nat.mul(c, Cn.Bound(Tl.Steps(Re.Real(), c)))
 
-def Most() -> Nat:
-  Most.of(Word.count())
-
 def steps.le(+g: Nd.Weights, +a: Nat, +b: Nat, +h: Li.Le(a, b)) -> Li.Le(Tl.Steps(g, a), Tl.Steps(g, b)):
   +w = Nd.Wt(g)
   +p = Nd.Parks(g)
@@ -134,3 +131,80 @@ def new(+words: Nat, +n: U32, +left: Nat, +bs: Mm.Buffers) -> {Ds.Run.new(Gt.Mod
   %Equal.sym(U32, U32.mul(Ds.Three.all(D.Groups(n)), Ds.Three.all(D.One())), n, D.count(n)) : {Ds.Run.start(Ds.Lanes.new(U32.to_nat(_), 0, Gt.Module(words), Gl.Code(words), Gs.Groups(n), Gs.Turns(left)), bs) == Ds.Run.on{Gs.Lanes(U32.to_nat(n), words, Gr.U(U32.to_nat(n)), left, 0n), Mm.Buffers.settle(bs)} : Ds.Run}
   Equal.cong(Maybe<&2, Od.Lanes()>, Ds.Run, x => Ds.Run.start(x, bs), Ds.Lanes.new(U32.to_nat(n), 0, Gt.Module(words), Gl.Code(words), Gs.Groups(n), Gs.Turns(left)), Some{Gs.Lanes(U32.to_nat(n), words, Gr.U(U32.to_nat(n)), left, 0n)},
     (%Pc.u.to(n) : {Ds.Lanes.new(U32.to_nat(n), 0, Gt.Module(words), Gl.Code(words), Gs.Groups(_), Gs.Turns(left)) == Some{Gs.Lanes(U32.to_nat(n), words, Gr.U(U32.to_nat(n)), left, 0n)} : Maybe<&2, Od.Lanes()>}; Ls.made(words, U32.to_nat(n), left, Na.to.fits(n))))
+
+# What the host starts
+# --------------------
+
+def Bs() -> Data:
+  List<&2, List<&2, Word(8n)>>
+
+def Lanes.part(+words: Nat) -> Sv.Spirv.Part:
+  Sv.Spirv.Part{Gt.Module(words), Gl.Code(words)}
+
+# as Started of ./lanes_x2_laws.bend, for a host h, whose dispatches take at most b steps
+def Started(+h: Sv.Spirv.Host, +b: Nat, +two: Nat, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Bs(), +qs: Bs(), +bs: Mm.Buffers) -> Type:
+  +b1 = {On.Fresh(bs, Sv.Spirv.turn(ts)) : Mm.Buffers}
+  Sigma<M.Disp, d => Sigma<Od.Lanes(), ls => Sigma<Ln.Code, c => Sigma<Nat, r =>
+    Gc.And({Sv.Spirv.dispatch(h, bs, order, ts, gs, xs, qs) == Sv.Spirv.Next.go{Sv.Spirv.State{Ds.Run.on{ls, Mm.Buffers.settle(b1)}, c, order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs}} : Sv.Spirv.Next}, Li.Le(Nat.mul(M.Disp.n(d), r), b)) &
+      M.Starts(d, ls, c, r, Mm.Buffers.settle(b1)) & M.Fits(d, two, M.Wide(M.Disp.n(d)), Mm.Buffers.settle(b1))>>>>
+
+# the steps that the host gives a lane, but for its first ones
+def Left(+t: Nat, +words: Nat) -> Nat:
+  Nat.sub(Nat.mul(1n+t, words), 179n)
+
+def left.is(+t: Nat, +words: Nat, +h: Li.Le(179n, Nat.mul(1n+t, words))) -> {Nat.mul(1n+t, words) == Gs.Turns(Left(t, words)) : Nat}:
+  Equal.sym(Nat, Nat.add(179n, Left(t, words)), Nat.mul(1n+t, words), K.le.sub(179n, Nat.mul(1n+t, words), h))
+
+def left.le(+s: Nat, +l: Nat, +b: Nat, +e: {b == Nat.add(179n, l) : Nat}, h: Li.Le(Nat.add(179n, s), b)) -> Li.Le(s, l):
+  Li.lin([s, l], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{179n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{179n}, Li.Ex.v{1n}}}], Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, ((%e : Li.Le(Nat.add(179n, s), _); h), {==}))
+
+def goes(+a: Sv.Spirv.Part, +words: Nat, +g: U32, +most: U32, +bs: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Bs(), +qs: Bs(), +one: {Sv.Spirv.control(bs, 1) == 1 : U32}, +h: Li.Le(179n, Nat.mul(1n+Sv.Spirv.turn(ts), words))) ->
+  {Sv.Spirv.dispatch(Sv.Spirv.Host{[a, Lanes.part(words)], g, most}, bs, order, ts, gs, xs, qs) == Sv.Spirv.Next.go{Sv.Spirv.State{Ds.Run.on{Gs.Lanes(U32.to_nat(Sv.Spirv.groups(ts, g)), words, Gr.U(U32.to_nat(Sv.Spirv.groups(ts, g))), Left(Sv.Spirv.turn(ts), words), 0n), Mm.Buffers.settle(On.Fresh(bs, Sv.Spirv.turn(ts)))}, Gl.Code(words), order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs}} : Sv.Spirv.Next}:
+  +n = Sv.Spirv.groups(ts, g)
+  +t = Sv.Spirv.turn(ts)
+  +b1 = On.Fresh(bs, t)
+  %Equal.sym(U32, Sv.Spirv.control(bs, 1), 1, one) : {Bool.pick(Sv.Spirv.Next, U32.is_lt(_, 65536), Sv.Spirv.or_bad(Maybe.map(&2, Sv.Spirv.Part, Sv.Spirv.Next,
+    p => Sv.Spirv.Part.start(p, Sv.Spirv.groups(ts, g), Sv.Spirv.turn(ts), Sv.Spirv.with_control(bs, 0, 0), order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs), List.get(&2, Sv.Spirv.Part, [a, Lanes.part(words)], U32.to_nat(_)))), Sv.Spirv.bad())
+    == Sv.Spirv.Next.go{Sv.Spirv.State{Ds.Run.on{Gs.Lanes(U32.to_nat(Sv.Spirv.groups(ts, g)), words, Gr.U(U32.to_nat(Sv.Spirv.groups(ts, g))), Left(Sv.Spirv.turn(ts), words), 0n), Mm.Buffers.settle(On.Fresh(bs, Sv.Spirv.turn(ts)))}, Gl.Code(words), order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs}} : Sv.Spirv.Next}
+  Equal.cong(Ds.Run, Sv.Spirv.Next, x => Sv.Spirv.Next.go{Sv.Spirv.State{x, Gl.Code(words), order, Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs}}, Ds.Run.new(Gt.Module(words), Gl.Code(words), Gs.Groups(n), Nat.mul(1n+t, words), b1), Ds.Run.on{Gs.Lanes(U32.to_nat(n), words, Gr.U(U32.to_nat(n)), Left(t, words), 0n), Mm.Buffers.settle(b1)},
+    (%Equal.sym(Nat, Nat.mul(1n+t, words), Gs.Turns(Left(t, words)), left.is(t, words, h)) : {Ds.Run.new(Gt.Module(words), Gl.Code(words), Gs.Groups(n), _, b1) == Ds.Run.on{Gs.Lanes(U32.to_nat(n), words, Gr.U(U32.to_nat(n)), Left(t, words), 0n), Mm.Buffers.settle(b1)} : Ds.Run}; new(words, n, Left(t, words), b1)))
+
+def room(+x: Nat, +s: Nat, h: Li.Le(Nat.add(x, 64n), s)) -> Li.Le(64n, s):
+  K.le.trans(64n, Nat.add(x, 64n), s, K.le.right(x, 64n), h)
+
+# enough words for the first steps of a lane
+def begins(+t: Nat, +words: Nat, +h: Li.Le(81921n, words)) -> Li.Le(179n, Nat.mul(1n+t, words)):
+  K.le.trans(179n, words, Nat.mul(1n+t, words), K.le.trans(179n, 81921n, words, {==}, h), K.le.add(words, Nat.mul(t, words)))
+
+def enough(+t: Nat, +words: Nat, +h: Li.Le(81921n, words)) -> Li.Le(Cn.Steps(Re.Real(), U32.from_nat(t)), Left(t, words)):
+  +s = Tl.Steps(Re.Real(), t)
+  K.le.trans(Cn.Steps(Re.Real(), U32.from_nat(t)), Tl.Steps(Re.Real(), t), Left(t, words), steps.le(Re.Real(), U32.to_nat(U32.from_nat(t)), t, Na.bits.le(t)),
+    left.le(Tl.Steps(Re.Real(), t), Left(t, words), Nat.mul(1n+t, words), left.is(t, words, begins(t, words, h)), Gg.enough(t, words, h)))
+
+def few(+two: Nat, +sm: Li.Le(two, 512n)) -> Pc.Fits(Nat.add(8n, Ps.Two(two))):
+  N.fits.le(Nu.n32(), Nat.add(8n, Ps.Two(two)), 1032n, Li.lin([two], [Li.Hy{2n, Li.Ex.v{0n}, Li.Ex.k{512n}}], Li.Ex.add{Li.Ex.k{8n}, Li.Ex.mul{2n, Li.Ex.v{0n}}}, Li.Ex.k{1032n}, {==}, (sm, {==})), {==})
+
+# LAW: what the host starts when control names the module of all lanes. words: how many the module has. The buffers are those of the dispatch, without marks
+def started(+a: Sv.Spirv.Part, +words: Nat, +g: U32, +most: U32, +b: Nat, +two: Nat, +order: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Bs(), +qs: Bs(), +bs: Mm.Buffers, +size: U32,
+  +hw: Li.Le(81921n, words), +hb: Li.Le(Most.of(Word.count()), b), +sm: Li.Le(two, 512n), +hn: {U32.is_lt(0, Sv.Spirv.groups(ts, g)) == True{} : Bool}, +one: S.Control.is(Mm.Buffers.settle(On.Fresh(bs, Sv.Spirv.turn(ts))), 1, 1),
+  +es: {W.Size(Mm.Buffers.settle(On.Fresh(bs, Sv.Spirv.turn(ts))), 0) == Some{size} : Maybe<&2, U32>}, +small: {N.fits(Nu.n30(), U32.to_nat(size)) == True{} : Bool}, +le: Li.Le(Nat.add(Nat.mul(Nw.Lanes.most(), Sl.Slice.size(two)), Nw.Lanes.most()), U32.to_nat(size)),
+  +r3: {Me.Read(Mm.Buffers.settle(On.Fresh(bs, Sv.Spirv.turn(ts))), 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}, +w1: M.Whole(Mm.Buffers.settle(On.Fresh(bs, Sv.Spirv.turn(ts))), 1), +w2: M.Whole(Mm.Buffers.settle(On.Fresh(bs, Sv.Spirv.turn(ts))), 2)) ->
+  Started(Sv.Spirv.Host{[a, Lanes.part(words)], g, most}, b, two, order, ts, gs, xs, qs, bs):
+  +t = Sv.Spirv.turn(ts)
+  +b1 = On.Fresh(bs, Sv.Spirv.turn(ts))
+  +v = Mm.Buffers.settle(b1)
+  +gn = Sv.Spirv.groups(ts, g)
+  +n = U32.to_nat(gn)
+  +u = U32.from_nat(t)
+  +k = M.Passes(u, two)
+  +rm = {(small, room(Nat.mul(Nw.Lanes.most(), Sl.Slice.size(two)), U32.to_nat(size), le)) : Wa.Room(U32.to_nat(size))}
+  +e1 = {(%Equal.sym(U32, Gr.U(U32.to_nat(size)), size, Pc.u.to(size)) : {W.Size(On.Fresh(bs, Sv.Spirv.turn(ts)), 0) == Some{_} : Maybe<&2, U32>};
+    Equal.trans(Maybe<&2, U32>, W.Size(b1, 0), W.Size(v, 0), Some{size}, Equal.sym(Maybe<&2, U32>, W.Size(v, 0), W.Size(b1, 0), Fr.settled(b1, 0)), es)) : {W.Size(On.Fresh(bs, Sv.Spirv.turn(ts)), 0) == Some{Gr.U(U32.to_nat(size))} : Maybe<&2, U32>}}
+  +r2 = {Equal.trans(Maybe<&2, U32>, Me.Read(v, 0, 2), Me.Read(b1, 0, 2), Some{u}, Lw.read(b1, 0, 2), Fr.turns(U32.to_nat(size), bs, t, rm, e1)) : {Me.Read(Mm.Buffers.settle(On.Fresh(bs, Sv.Spirv.turn(ts))), 0, 2) == Some{U32.from_nat(Sv.Spirv.turn(ts))} : Maybe<&2, U32>}}
+  +g1 = {Equal.trans(Maybe<&2, U32>, Me.Read(b1, 0, 1), Me.Read(v, 0, 1), Some{1}, Equal.sym(Maybe<&2, U32>, Me.Read(v, 0, 1), Me.Read(b1, 0, 1), Lw.read(b1, 0, 1)), one) : {Me.Read(On.Fresh(bs, Sv.Spirv.turn(ts)), 0, 1) == Some{1} : Maybe<&2, U32>}}
+  +o1 = {K.lt.le(0n, U32.to_nat(gn), Q.lt.nat(0, gn, hn)) : Li.Le(1n, U32.to_nat(Sv.Spirv.groups(ts, g)))}
+  +wd = {wide(gn, o1) : K.P2(Li.Le(1n, M.Wide(U32.to_nat(gn))), Li.Le(M.Wide(U32.to_nat(gn)), U32.to_nat(gn)))}
+  (M.Disp{n, size, k}, (Gs.Lanes(n, words, Gr.U(n), Left(t, words), 0n), (Gl.Code(words), (Cn.Bound(Cn.Steps(Re.Real(), u)),
+    ((goes(a, words, g, most, bs, order, ts, gs, xs, qs, Fr.names(U32.to_nat(size), bs, t, 1, rm, e1, g1), begins(t, words, hw)), K.le.trans(Nat.mul(n, Cn.Bound(Tl.Steps(Re.Real(), U32.to_nat(u)))), Most.of(Word.count()), b, most.le(gn, u), hb)),
+      (starts(Re.Real(), Re.enough(), words, n, size, u, two, k, Left(t, words), b1, ((r2, r3), (sm, few(two, sm))), enough(t, words, hw), small, es),
+        ({==}, ((K.p2.fst(Li.Le(1n, M.Wide(n)), Li.Le(M.Wide(n), n), wd), (K.p2.snd(Li.Le(1n, M.Wide(n)), Li.Le(M.Wide(n), n), wd), Na.to.fits(gn))), ((es, small), (le, (r3, ((u, (r2, K.le.refl(k))), (w1, w2)))))))))))))
