@@ -149,11 +149,15 @@ def ask.input(+y: Rt.Layout, +b: Nat, h: Ask(y, b)) -> Sp.Le(b, Rt.Layout.input(
   (a, _) = h
   a
 
+# the row of b bytes is at hp, before Reg.hp, and there is room behind it: 3 words, and 2 for each byte
+def Behind(+y: Rt.Layout, +r: Sp.Regs, +b: Nat, +hp: Nat) -> Data:
+  Sp.And(Sp.Regs.room(r, 3n), Sp.And(Sp.Le(Rt.Layout.start(y), hp), Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), hp), Sp.Regs.hp(r)), Sp.Regs.room(r, Nat.add(b, b)))))
+
 # the row of b bytes is at hp, in no cell, and all that the role has is there
 def Row(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +ds: Ck.Arrs(), +b: Nat, +hp: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng) -> Data:
   Hp.Ex(Ch.Spots(), cs => Hp.Ex(Ck.Arrs(), es => Hp.Ex(Nat, at => Hp.Ex(Nt.Wd, w => Sp.And(Sp.Regs.fit(y, r, Nil{}, cs), Sp.And({Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g), Sp.And(Ck.Spans(r),
     Sp.And(A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), es, Hp.Eng.max(g0)), Sp.And({Sp.Regs.next(r) == w : Nt.Wd}, Sp.And(Ch.After(Sp.Tree.nil{}, z, vs, ds, es, m, cs, at, w, Ss.Slots.values(s)), Sp.And(Ck.Lows(s, m0, m),
-      Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), hp), Sp.Regs.end(r)), Sp.And(Hp.Spots.apart(cs, hp, Nt.Byte.words(b)), Sp.Regs.room(r, 3n))))))))))))))))
+      Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), hp), Sp.Regs.end(r)), Sp.And(Hp.Spots.apart(cs, hp, Nt.Byte.words(b)), Behind(y, r, b, hp))))))))))))))))
 
 def RowEnds(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +ds: Ck.Arrs(), +b: Nat, +res: Nt.Res) -> Data:
   Sp.Alt(Hp.Ex(Nt.State, t => Sp.And({res == Nt.Res.ret{Nt.Wd.none{}, t} : Nt.Res}, Cd2.Stopped(y, g0, t))),
@@ -223,10 +227,23 @@ def three.ask(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +b: Nat, ask
   (_, (some, ns)) = ask
   three.of(y, fine, r, b, some, ns, room, wide)
 
+def hp.start(+y: Rt.Layout, r: Sp.Regs, +new: Ch.Spots(), +old: Ch.Spots(), h: Sp.Regs.fit(y, r, new, old)) -> Sp.Le(Rt.Layout.start(y), Sp.Regs.hp(r)):
+  match r h:
+    case Sp.Regs{+hp, +lim, +from, +to, +top, _, +end, _} Inl{Tuple{_, Tuple{fn, _}}}:
+      Wr.fit.le(new, Rt.Layout.start(y), hp, fn)
+    case Sp.Regs{+hp, +lim, +from, +to, +top, _, +end, _} Inr{Tuple{_, Tuple{_, Tuple{fo, _}}}}:
+      K.le.trans(Rt.Layout.start(y), Rt.Layout.old(y), hp, K.le.add(Rt.Layout.start(y), Rt.Layout.nursery(y)), Wr.old.le(from, to, old, Rt.Layout.old(y), hp, fo))
+
+def behind.of(+y: Rt.Layout, r: Sp.Regs, +b: Nat, three: Sp.Regs.room(Hp.Regs.at(r, Nat.add(Nt.Byte.words(b), Sp.Regs.hp(r))), 3n), st: Sp.Le(Rt.Layout.start(y), Sp.Regs.hp(r)), room: Sp.Regs.room(r, Sp.Alloc.words(b))) -> Behind(y, Hp.Regs.at(r, Nat.add(Nt.Byte.words(b), Sp.Regs.hp(r))), b, Sp.Regs.hp(r)):
+  match r three st room:
+    case Sp.Regs{+hp, +lim, _, _, _, _, _, _} three st +room:
+      +w = Nt.Byte.words(b)
+      (three, (st, (K.le.refl(Nat.add(w, hp)), L.lin([w, b, hp, lim], L.P{L.P{L.V{1n}, L.V{1n}}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}, [L.F{L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.V{1n}}}, L.V{2n}}, L.V{3n}}], (room, Unit{}), {==}))))
+
 def row.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +ds: Ck.Arrs(), +b: Nat, +ask: Ask(y, b), +q: Nat, +fs: Cr.Fs(), +top: Nat, +at: Nat, +m: Ws(), +rg: Sp.Regs, +g: Hp.Eng, +w: Nt.Wd,
   new: Ck.New(y, s, m0, g0, Sp.Tree.nil{}, z, vs, ds, Sp.Alloc.words(b), m, rg, g, w, at)) ->
   Cd2.Ends(res => RowEnds(y, s, m0, g0, z, vs, ds, b, res), Code.row(), q, Nt.Wds.snoc(Cm.Ls2(Nt.Wds.snoc(Ls.row(b), Nt.Wd.adr{top}), Nt.Wd.adr{at}), Nt.Wd.num{0n}), Cr.St(m, Hp.Regs.keep(rg, w), g), fs):
-  (+cs, (+es, (+fit, (+pg, (+ok, (+gr, ((+room, wide), ((sp, _), (fl, (after, lows)))))))))) = new
+  (+cs, (+es, (+fit, (+pg, (+ok, (+gr, ((+room, wide), ((sp, _), (fl, (after, (lows, _))))))))))) = new
   +r = Hp.Regs.keep(rg, w)
   +hp = Sp.Regs.hp(r)
   +wb = Nt.Byte.words(b)
@@ -238,7 +255,7 @@ def row.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +s: Ss.Slots, +m0: Ws(), +g0
   +en = L.snd({Sp.Regs.end(Hp.Regs.at(r, a)) == end : Nat}, {Sp.Regs.next(Hp.Regs.at(r, a)) == w : Nt.Wd}, at.regs(rg, w, a))
   (Nt.Res.ret{Nt.Wd.adr{hp}, Cr.St(m, Hp.Regs.at(r, a), g)}, (row.does(q, Nt.Wds.snoc(Cm.Ls2(Nt.Wds.snoc(Ls.row(b), Nt.Wd.adr{top}), Nt.Wd.adr{at}), Nt.Wd.num{0n}), b, {==}, {==}, m, r, g, fs, Ft.below(a, end, En.cap.of(g, end, ok, pg), ae)),
     Inr{(hp, (m, (Hp.Regs.at(r, a), (g, ({==}, (cs, (es, (at, (w, (Wr.fit.move(y, fine, r, Nil{}, cs, fit, a, L.le.up(wb, hp), le), (Equal.trans(Nat, Sp.Regs.end(Hp.Regs.at(r, a)), end, Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), ea, pg), (ok, (gr, (spans.at(r, a, sp), (fl, (en, (after, (lows,
-      ((%Equal.sym(Nat, Sp.Regs.end(Hp.Regs.at(r, a)), end, ea) : Sp.Le(a, _); ae), (apart.old(y, r, cs, hp, wb, Hp.apart.hp(y, fine, r, Nil{}, cs, fit, hp, wb, K.le.refl(hp), Inl{le})), three.ask(y, fine, r, b, ask, room, wide)))))))))))))))))))))}))
+      ((%Equal.sym(Nat, Sp.Regs.end(Hp.Regs.at(r, a)), end, ea) : Sp.Le(a, _); ae), (apart.old(y, r, cs, hp, wb, Hp.apart.hp(y, fine, r, Nil{}, cs, fit, hp, wb, K.le.refl(hp), Inl{le})), behind.of(y, r, b, three.ask(y, fine, r, b, ask, room, wide), hp.start(y, r, Nil{}, cs, fit), room)))))))))))))))))))))}))
 
 # the stop of a row
 def row.stop(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +ds: Ck.Arrs(), +b: Nat) -> Cd2.Full(res => RowEnds(y, s, m0, g0, z, vs, ds, b, res), y, g0, Nt.Wd.none{}):
