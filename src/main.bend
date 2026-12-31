@@ -332,6 +332,8 @@ import ./Targets/shared/roles/proofs/never_live.bend as RolesNeverLive
 import ./Targets/shared/roles/proofs/kinds_left.bend as RolesKindsLeft
 import ./Targets/shared/roles/proofs/kinds_live.bend as RolesKindsLive
 import ./Targets/shared/roles/proofs/main_law.bend as RolesMainLaw
+import ./Targets/shared/roles/proofs/main_step.bend as RolesMainStep
+import ./Targets/shared/roles/proofs/main_step_law.bend as RolesMainStepLaw
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
