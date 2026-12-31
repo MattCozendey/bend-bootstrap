@@ -69,6 +69,18 @@ const visit = (p: string): void => {
 };
 visit("src/main.bend");
 const at = (p: string) => order.get(p) ?? order.size;
-const all = [...[...lawFiles].filter((p) => !roots.includes(p)).sort((a, b) => at(a) - at(b)), ...roots];
+// a file of proofs comes after those of the laws that it reaches
+const reach = (p: string, seen = new Set<string>()): Set<string> => { if (!seen.has(p) && kept.has(p)) { seen.add(p); for (const t of get(p).imports.values()) reach(t, seen); } return seen; };
+// only a def that uses a law needs its proof first, not the file that says the law
+const uses = new Map([...kept].map(([q, s]) => {
+  const f = get(q);
+  const laws = [...s].filter((c) => c.kind === "def").flatMap((c) => c.tokens.filter((t) => t !== c.name).flatMap((t): [string, string][] => { const i = t.indexOf("."); const a = i < 0 ? undefined : f.imports.get(t.slice(0, i)); return a ? [[q, t], [a, t.slice(i + 1)]] : [[q, t]]; }));
+  return [q, new Set(laws.map(([a, n]) => (kept.has(a) && get(a).by.get(n)?.some((x) => x.kind === "law") ? proofs.get(`${a}:${n}`)?.[0] : undefined)).filter((x): x is string => !!x))] as const;
+}));
+const needs = new Map([...lawFiles].map((p) => [p, new Set([...reach(p)].flatMap((q) => [...(uses.get(q) ?? [])]).filter((x) => x !== p))]));
+if (process.env.CYCLES) for (const [p, s] of needs) for (const q of s) if (needs.get(q)?.has(p) && p < q) console.log("CYCLE", p, q);
+const placed: string[] = []; const place = (p: string, path: string[] = []): void => { if (placed.includes(p) || path.includes(p)) return; for (const q of needs.get(p) ?? []) place(q, [...path, p]); placed.push(p); };
+[...lawFiles].sort((a, b) => at(a) - at(b)).forEach((p) => place(p));
+const all = [...placed.filter((p) => !roots.includes(p)), ...roots];
 writeFileSync(join(to, "root.bend"), ["import Base", ...all.map((p, i) => `import ./${p} as M${i}`), ""].join("\n"));
 console.log(`shaken: ${kept.size} files, ${n} chunks, ${lawFiles.size} files of proofs${missing.length ? `, OPEN: ${missing.join(" ")}` : ""}`);
