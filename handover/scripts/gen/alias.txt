@@ -126,3 +126,5 @@ Pt9 ./parts_said.bend
 Fk ./fork_rest.bend
 Na9 ../../../../Shared/proofs/nat.bend
 Fo ./fork_look.bend
+Fb ./fork_born.bend
+Ac ./add_call.bend
