@@ -37,7 +37,7 @@ def End() -> Data:
 def Amb(+x: Me.St) -> Fw.Amb:
   Fw.Amb{C.St.vs(x), C.St.bs(x), T.D(C.St.vs(x), G.Base()), T.D(C.St.vs(x), G.Rel())}
 
-# WHAT THE TURN DID: from x to y it wrote no more than the words 4 and 5 of the slice and the link 87, and Rel, Base, Fc, Ready, Bank, Me and Aside are as before
+# WHAT THE TURN DID: from x to y it wrote no more than the link 87, and Rel, Base, Fc, Ready, Bank, Me and Aside are as before
 def Wrote(+x: Me.St, +y: Me.St) -> Data:
   Fw.Clean(Amb(x), C.St.vs(y), C.St.bs(y))
 
