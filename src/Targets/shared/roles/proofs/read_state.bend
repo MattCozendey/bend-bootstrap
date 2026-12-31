@@ -195,9 +195,17 @@ def Stk(st: B.Stack(), +m: I.Mem(), +new: Spots(), +old: Spots(), +s: Nat) -> Da
     case Con{B.Item.hole{}, _}: Empty
     case Con{B.Item.call{_}, _}: Empty
 
+# the first word that a run may write
+def Lo(+c: Ctx) -> Nat:
+  Nat.min(C.hp(c), C.s(c))
+
+# the row, and the words below the first one that a run may write, are as they were
+def Rows(+c: Ctx, +m: I.Mem()) -> Data:
+  Gc.And(By.words(C.all(c), m, C.a(c)), {Hp.Mem.words(Lo(c), m, 0n) == Hp.Mem.words(Lo(c), C.m0(c), 0n) : List<&2, Nt.Wd>})
+
 # the memory next to the cells
 def Rest(+c: Ctx, +m: I.Mem(), +new: Spots(), +old: Spots(), +st: B.Stack()) -> Data:
-  Gc.And(By.words(C.all(c), m, C.a(c)), Gc.And(S.Kids.at(C.kids(c), m, new, old, C.t(c)), Gc.And({Nt.Mem.get(m, Bl.Kids.at()) == Nt.Wd.adr{C.t(c)} : Nt.Wd}, Stk(st, m, new, old, C.s(c)))))
+  Gc.And(Rows(c, m), Gc.And(S.Kids.at(C.kids(c), m, new, old, C.t(c)), Gc.And({Nt.Mem.get(m, Bl.Kids.at()) == Nt.Wd.adr{C.t(c)} : Nt.Wd}, Stk(st, m, new, old, C.s(c)))))
 
 def Room(+c: Ctx, +new: Spots(), +old: Spots()) -> Data:
   I.Free(C.s(c), Nat.add(C.n(c), C.s(c)), new, old, C.end(c))
@@ -367,11 +375,12 @@ def stk.off(st: B.Stack(), +ws: List<&2, Nt.Wd>, +p: Nat, +m: I.Mem(), +new: Spo
 
 # FACT: writes that leave the row, the children and the stack
 def rest.off(+c: Ctx, +ws: List<&2, Nt.Wd>, +p: Nat, +m: I.Mem(), +new: Spots(), +old: Spots(), +new2: Spots(), +old2: Spots(), +st: B.Stack(), +k: Ah.Keeps(m, new, old, Nt.Mem.put(ws, m, p), new2, old2),
-  +o1: Off(ws, p, C.rows(c), C.a(c)), +o2: Off(ws, p, C.kn(c), C.t(c)), +lo: Gc.Le(30n, p), +o3: Off(ws, p, Len(st), C.s(c)), h: Rest(c, m, new, old, st)) -> Rest(c, Nt.Mem.put(ws, m, p), new2, old2, st):
-  (+row, (+kids, (+w, +stk))) = h
-  (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(C.rows(c), Nt.Mem.put(ws, m, p), C.a(c)), Hp.Mem.words(C.rows(c), m, C.a(c)), Nt.Bytes.words(C.all(c)), words.off(ws, p, m, C.rows(c), C.a(c), o1), row),
+  +o1: Off(ws, p, C.rows(c), C.a(c)), +o2: Off(ws, p, C.kn(c), C.t(c)), +lo: Gc.Le(Lo(c), p), +o3: Off(ws, p, Len(st), C.s(c)), h: Rest(c, m, new, old, st)) -> Rest(c, Nt.Mem.put(ws, m, p), new2, old2, st):
+  ((+row, +under), (+kids, (+w, +stk))) = h
+  ((Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(C.rows(c), Nt.Mem.put(ws, m, p), C.a(c)), Hp.Mem.words(C.rows(c), m, C.a(c)), Nt.Bytes.words(C.all(c)), words.off(ws, p, m, C.rows(c), C.a(c), o1), row),
+    Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(Lo(c), Nt.Mem.put(ws, m, p), 0n), Hp.Mem.words(Lo(c), m, 0n), Hp.Mem.words(Lo(c), C.m0(c), 0n), words.off(ws, p, m, Lo(c), 0n, Inr{(%Equal.sym(Nat, Nat.add(Lo(c), 0n), Lo(c), K.add.zero(Lo(c))) : Gc.Le(_, p); lo)}), under)),
     (kids.off(C.kids(c), ws, p, m, new, old, new2, old2, k, C.t(c), o2, kids),
-      (Equal.trans(Nt.Wd, Nt.Mem.get(Nt.Mem.put(ws, m, p), 29n), Nt.Mem.get(m, 29n), Nt.Wd.adr{C.t(c)}, M.get.low(ws, m, p, 29n, lo), w), stk.off(st, ws, p, m, new, old, new2, old2, k, C.s(c), o3, stk))))
+      (Equal.trans(Nt.Wd, Nt.Mem.get(Nt.Mem.put(ws, m, p), 29n), Nt.Mem.get(m, 29n), Nt.Wd.adr{C.t(c)}, M.get.low(ws, m, p, 29n, K.le.trans(30n, Lo(c), p, low(c), lo)), w), stk.off(st, ws, p, m, new, old, new2, old2, k, C.s(c), o3, stk))))
 
 # a part of a place that is apart from z
 def off.in(+ws: List<&2, Nt.Wd>, +p: Nat, +n: Nat, +b: Nat, +k: Nat, +z: Nat, +lo: Gc.Le(b, p), +hi: Gc.Le(Nat.add(M.len(ws), p), Nat.add(n, b)), h: S.Apart(k, z, n, b)) -> Off(ws, p, k, z):
