@@ -360,14 +360,19 @@ def work.funs(~memory: Rt.Layout, ~limits: Cfg.Limits, p: Fs.Prog, +src: Rup.Sou
 # The facts
 # ---------
 
-# FACT
-def main(~memory: Rt.Layout, ~limits: Cfg.Limits, +fine: Gc.Layout.fine(Sl2.Layout.role(memory)), +p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +src: Rup.Source, +e: {Ma.Prog.main(~memory, ~limits, ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}, +q: Gc.Lim, +max: Nat) ->
+# the fact for a memory y by its name, for the numbers of it
+def layout.at(~memory: Rt.Layout, +y: Rt.Layout, +e: {y == memory : Rt.Layout}, h: Gc.Layout.fine(Sl2.Layout.role(y))) -> Gc.Layout.fine(Sl2.Layout.role(memory)):
+  %e : Gc.Layout.fine(Sl2.Layout.role(_))
+  h
+
+# FACT. p comes before fine, since the kernel evaluates all numbers in the type of a first parameter
+def main(~memory: Rt.Layout, ~limits: Cfg.Limits, +p: Fs.Prog, +fine: Gc.Layout.fine(Sl2.Layout.role(memory)), +ok: T(Fs.Prog.is_ok(p)), +src: Rup.Source, +e: {Ma.Prog.main(~memory, ~limits, ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}, +q: Gc.Lim, +max: Nat) ->
   Role.fine(Main.role(~memory, ~limits, p, src, q, max)):
   +f = Flow(~limits, p, Cu.End.value{})
   (fix.fine(Sl2.Layout.role(memory), fine, q, max, Prog.stubbed(f), stubbed(f, flow(~limits, p, Cu.End.value{}, ok, Vr.main.apart(~memory, ~limits, p, src, e)))), main.funs(~memory, ~limits, p, src, e))
 
 # FACT
-def worker(~memory: Rt.Layout, ~limits: Cfg.Limits, +fine: Gc.Layout.fine(Sl2.Layout.role(memory)), +p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +src: Rup.Source, +e: {Wo.Prog.worker(~memory, ~limits, ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}, +q: Gc.Lim, +max: Nat) ->
+def worker(~memory: Rt.Layout, ~limits: Cfg.Limits, +p: Fs.Prog, +fine: Gc.Layout.fine(Sl2.Layout.role(memory)), +ok: T(Fs.Prog.is_ok(p)), +src: Rup.Source, +e: {Wo.Prog.worker(~memory, ~limits, ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}, +q: Gc.Lim, +max: Nat) ->
   Role.fine(Work.role(~memory, ~limits, p, src, q, max)):
   (fix.fine(Sl2.Layout.role(memory), fine, q, max, Flow(~limits, p, Cu.End.call{}), flow(~limits, p, Cu.End.call{}, ok, Vr.worker.apart(~memory, ~limits, p, src, e))), work.funs(~memory, ~limits, p, src, e))
 
@@ -408,11 +413,11 @@ def layout.wasm() -> Gc.Layout.fine(Sl2.Layout.role(Tune.layout())):
 
 def main.wasm(+p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +src: Rup.Source, +e: {Ma.Prog.main(~Tune.layout(), ~Tune.limits(), ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}, +q: Gc.Lim, +max: Nat) ->
   Role.fine(Main.role(~Tune.layout(), ~Tune.limits(), p, src, q, max)):
-  main(~Tune.layout(), ~Tune.limits(), layout.wasm(), p, ok, src, e, q, max)
+  main(~Tune.layout(), ~Tune.limits(), p, layout.at(~Tune.layout(), Tune.layout(), {==}, layout.wasm()), ok, src, e, q, max)
 
 def worker.wasm(+p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +src: Rup.Source, +e: {Wo.Prog.worker(~Tune.layout(), ~Tune.limits(), ~Tu.pays(), p) == Some{src} : Maybe<&2, Rup.Source>}, +q: Gc.Lim, +max: Nat) ->
   Role.fine(Work.role(~Tune.layout(), ~Tune.limits(), p, src, q, max)):
-  worker(~Tune.layout(), ~Tune.limits(), layout.wasm(), p, ok, src, e, q, max)
+  worker(~Tune.layout(), ~Tune.limits(), p, layout.at(~Tune.layout(), Tune.layout(), {==}, layout.wasm()), ok, src, e, q, max)
 
 def has.wasm(+p: Fs.Prog, +e: Cu.End, +ok: T(Fs.Prog.is_ok(Flow(~Tune.limits(), p, e)))) -> K.P2(Prog.has(p, e, Fs.Prog.blocks(Flow(~Tune.limits(), p, e))), K.P2(Prog.has(p, e, Fs.Prog.blocks(Prog.stubbed(Flow(~Tune.limits(), p, e)))),
   {Fl.Block.find(Fs.Prog.blocks(Prog.stubbed(Flow(~Tune.limits(), p, e))), Nt.Fn.rt{Ma.Code.join(First(~Tune.limits(), p))}) == Some{Join.block(First(~Tune.limits(), p))} : Bl()})):

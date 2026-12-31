@@ -52,6 +52,7 @@ import ./main_anew.bend as An
 import ./main_room.bend as Jr
 import ./main_end_spec.bend as Es
 import ./offer_right.bend as Or
+import ./powers.bend as Pw
 
 # The functions of a main
 # -----------------------
@@ -59,8 +60,18 @@ import ./offer_right.bend as Or
 def Own(+b: Nat, +y: Rt.Layout, +ns: Nm.Names, +gs: Cl.Funs()) -> Data:
   Gc.Funs.in(Ma.Role.funs(b, Sl.Layout.role(y), Tu.pays(), Sl.Slots.of(y), Co.Collect.funs(Ma.Code.collect(b), y), Bl.Block.funs(Ma.Code.block(b), ns, Bl.No())), gs)
 
+def pays.work(-u: Unit) -> Mm.Small(Py.Pays.work(Tu.pays())):
+  Pw.number.le(Py.Pays.work(Tu.pays()), Nat.add(2n, 12n), 16384, Gc.Ask.most(), Equal.trans(Nat, Pw.Pow(Nat.add(2n, 12n)), 16384n, Py.Pays.work(Tu.pays()), Pw.product(2n, 12n, 4n, 4096n, {==}, {==}), {==}), {==}, {==}, {==})
+
+def pays.most(-u: Unit) -> Mm.Small(Nat.add(Py.Pays.most(Tu.pays()), Py.Pays.most(Tu.pays()))):
+  Pw.double.le(Py.Pays.most(Tu.pays()), Nat.add(12n, 12n), 33554432, Gc.Ask.most(), Equal.trans(Nat, Pw.Pow(Nat.add(12n, 12n)), 16777216n, Py.Pays.most(Tu.pays()), Pw.product(12n, 12n, 4096n, 4096n, {==}, {==}), {==}), {==}, {==}, {==})
+
+# u: the kernel evaluates all numbers of a type that stands alone
+def pays.of(-u: Unit) -> Mm.Pays.fine(Tu.pays()):
+  (K.le.of_zero(U32.to_nat(Gc.Ask.most())), (pays.work(Unit{}), (pays.most(Unit{}), {==})))
+
 def pays.fine() -> Mm.Pays.fine(Tu.pays()):
-  ({==}, ({==}, ({==}, {==})))
+  pays.of(Unit{})
 
 # what Fun.join and Fun.act need
 def Links(+b: Nat, +y: Rt.Layout, +gs: Cl.Funs()) -> Data:

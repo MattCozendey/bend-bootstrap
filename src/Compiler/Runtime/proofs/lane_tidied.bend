@@ -283,22 +283,25 @@ def tidied.of(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ds: Blks(), +k
   %Equal.sym(Nt.Res, Sp.Fn.run(1n+k, Nt.Fn.rt{Rt.Rt.tidy()}, Ti.Words(r, Sp.Tree.count(xs), a, u), Lm.St(m, rg, g, us), fs), res, D.fun.run(Lt.Tidy.fun(), k, Ti.Words(r, Sp.Tree.count(xs), a, u), Lm.St(m, rg, g, us), fs, res, found, {==}, does)) : Kept(y, q, lq, Hp.Eng.max(g), ds, ks, us, g, xs, a, m, r, _)
   got
 
+def now.is(+q: R.Places, +us: Words(), +m: Words(), +b: Nat, +c: Nat, +hp: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng) -> {Lt.Now(q, us, m, b, c, hp, top, full, end, next, g) == Lm.St(m, G.Gather.regs(q, b, c, hp, top, full, end, next), g, us) : Nt.State}:
+  {==}
+
 def tidy.go(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +ds: Blks(), +ks: Spots(), +fs: List<&2, Nt.Fun>, +us: Words(), +xs: Sp.Tree, +a: Nat, +known: G.Known(y, R.Places{start, lim, o}, lq, fs, M.Major.fun(y), us, ks, xs, a), +r: Nat, +m: Words(), +u: Nat, +b: Nat, +c: Nat, +hp: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +new: Spots(), +old: Spots(),
   +sp: Sp.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)), +so: Sp.Le(1n+Rt.Layout.start(y), o), +before: G.Before(k, y, R.Places{start, lim, o}, lq, fl, False{}, ks, xs, r, m, u, b, c, hp, full, end, g, new, old), +much: Ti.Much(g, k), +flat: A.Flat.is(fl, ds, Hp.Eng.max(g)), +valid: Ke.Valid(xs, ds)) ->
   Tidied(4n+k, y, R.Places{start, lim, o}, lq, ds, ks, fs, us, xs, a, r, u, m, G.Gather.regs(R.Places{start, lim, o}, b, c, hp, Nat.add(Sp.Tree.count(xs), r), full, end, next), g):
   (+fine, (+linked, (_, (+placed, (_, (_, (+ck, +hk))))))) = known
   (_, (_, (_, (_, (_, (_, (+wf, _))))))) = before
-  +q = {R.Places{start, lim, o} : R.Places}
   +n = Sp.Tree.count(xs)
   +rm = Lm.Room.fun(y)
   +mj = M.Major.fun(y)
   +st = Rt.Layout.start(y)
   +four = K.le.trans(4n, 1n+st, o, K.le.trans(4n, st, 1n+st, Mj.fine.start(y, fine), L.le.up(1n, st)), so)
-  tidied.of(3n+k, y, q, lq, ds, ks, fs, us, xs, a, r, u, m, G.Gather.regs(q, b, c, hp, Nat.add(n, r), full, end, next), g, Lt.found.tidy(y, fine, fs, rm, mj, linked),
-    bodied(y, fine, start, lim, o, lq, fl, ks, us, placed, fs, rm, mj, linked, m, r, g, xs, a, u, ds, k, much, flat, valid, wf, ck, hk, Gd.outside.at(k, y, start, lim, o, lq, fl, False{}, ks, xs, r, m, u, b, c, hp, full, end, g, new, old, before), four, hp, b, c, Nat.add(n, r), full, end, next,
-      Gd.gather.lane(k, y, q, lq, fl, False{}, ks, fs, us, xs, a, known, r, m, u, b, c, hp, full, end, next, g, new, old, sp, so, before),
-      Gd.gather.lane(k, y, q, lq, fl, True{}, ks, fs, us, xs, a, known, r, m, 0n, o, o, hp, full, end, next, g, new, Yo.Plain(old), sp, so, before.all(k, y, q, lq, fl, ks, xs, r, m, u, b, c, hp, full, end, g, new, old, before)),
-      Ti.due(fl, Lt.Pages(), Fu.words.some(Rt.Sweep.pages(), {==}), ds, Hp.Eng.max(g), flat)))
+  tidied.of(3n+k, y, R.Places{start, lim, o}, lq, ds, ks, fs, us, xs, a, r, u, m, G.Gather.regs(R.Places{start, lim, o}, b, c, hp, Nat.add(n, r), full, end, next), g, Lt.found.tidy(y, fine, fs, rm, mj, linked),
+    (%now.is(R.Places{start, lim, o}, us, m, b, c, hp, Nat.add(n, r), full, end, next, g) : Bodied(3n+k, y, R.Places{start, lim, o}, lq, ds, ks, us, g, xs, a, r, u, m, _, fs);
+      bodied(y, fine, start, lim, o, lq, fl, ks, us, placed, fs, rm, mj, linked, m, r, g, xs, a, u, ds, k, much, flat, valid, wf, ck, hk, Gd.outside.at(k, y, start, lim, o, lq, fl, False{}, ks, xs, r, m, u, b, c, hp, full, end, g, new, old, before), four, hp, b, c, Nat.add(n, r), full, end, next,
+      Gd.gather.lane(k, y, R.Places{start, lim, o}, lq, fl, False{}, ks, fs, us, xs, a, known, r, m, u, b, c, hp, full, end, next, g, new, old, sp, so, before),
+      Gd.gather.lane(k, y, R.Places{start, lim, o}, lq, fl, True{}, ks, fs, us, xs, a, known, r, m, 0n, o, o, hp, full, end, next, g, new, Yo.Plain(old), sp, so, before.all(k, y, R.Places{start, lim, o}, lq, fl, ks, xs, r, m, u, b, c, hp, full, end, g, new, old, before)),
+      Ti.due(fl, Lt.Pages(), Fu.words.some(Rt.Sweep.pages(), {==}), ds, Hp.Eng.max(g), flat))))
 
 # LEMMA TIDY: outside of a stop, Rt.tidy gives the roots at r the trees that they hold, and room, as Rt.gather does; and it keeps the arrays that these trees need
 def tidy.lane(+k: Nat, +y: Rt.Layout, q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +ds: Blks(), +ks: Spots(), +fs: List<&2, Nt.Fun>, +us: Words(), +xs: Sp.Tree, +a: Nat, +known: G.Known(y, q, lq, fs, M.Major.fun(y), us, ks, xs, a), +r: Nat, +m: Words(), +u: Nat, +b: Nat, +c: Nat, +hp: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +new: Spots(), +old: Spots(),

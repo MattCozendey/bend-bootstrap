@@ -97,7 +97,7 @@ def due() -> Ti.Big(Flat(), Lt.Pages(), Blks()):
 # -----------
 
 def known(+y: Rt.Layout, +fine: Sp.Layout.fine(y)) -> G.Known(y, R.Places.of(y), Sp.Lim.none{}, W.Funs(y), M.Major.fun(y), Rr.Regs(y), Rr.Shown(), Roots(), 1n):
-  (fine, (Sw.in.onto(W.Funs(y), Nil{}, {==}), ((Cr.few.of(Sp.Lim.none{}, 1n, {==}), (Unit{}, Nm.lit.le(1, Sp.Ask.most(), {==}))), (({==}, ({==}, {==})), ({==}, (Unit{}, (Unit{}, ({==}, Unit{}))))))))
+  (fine, (Rr.own.in(y), ((Cr.few.of(Sp.Lim.none{}, 1n, {==}), (Unit{}, Nm.lit.le(1, Sp.Ask.most(), {==}))), (({==}, ({==}, {==})), ({==}, (Unit{}, (Unit{}, ({==}, Unit{}))))))))
 
 def mul.more(k: Nat, +p: Nat, +w: Nat) -> Sp.Le(Nat.mul(p, w), Nat.mul(Nat.add(k, p), w)):
   match k:
@@ -114,6 +114,25 @@ def fits.end(+y: Rt.Layout, +fine: Sp.Layout.fine(y)) -> Sp.Le(2n+Rt.Layout.old(
   +e = {K.le.trans(o, Nat.mul(p, w), Nat.mul(64n+p, w), op, mul.more(64n, p, w)) : Sp.Le(o, Nat.mul(64n+p, w))}
   Rr.room(64n+p, o, e)
 
+# the steps are enough for a sweep. Each name is changed for its value on its own, or the kernel counts the words of 65 pages
+def end.max(+y: Rt.Layout) -> {65n+Rt.Layout.pages(y) == Hp.Eng.max(Eng(y)) : Nat}:
+  {==}
+
+def end.of(+y: Rt.Layout) -> {End(y) == Nat.mul(65n+Rt.Layout.pages(y), Nt.Page.words()) : Nat}:
+  {==}
+
+def steps.of(+y: Rt.Layout) -> {Steps(y) == 8n+Nat.double(Nat.double(End(y))) : Nat}:
+  {==}
+
+def much.of(+g: Hp.Eng, +k: Nat, +x: Nat, +p: Nat, e: {x == Nat.mul(p, Nt.Page.words()) : Nat}, f: {p == Hp.Eng.max(g) : Nat}, d: {k == 8n+Nat.double(Nat.double(x)) : Nat}) -> Ti.Much(g, k):
+  %f : Sp.Le(8n+Nat.double(Nat.double(Nat.mul(_, Nt.Page.words()))), k)
+  %e : Sp.Le(8n+Nat.double(Nat.double(_)), k)
+  %d : Sp.Le(_, k)
+  K.le.refl(k)
+
+def much(+y: Rt.Layout) -> Ti.Much(Eng(y), Steps(y)):
+  much.of(Eng(y), Steps(y), End(y), 65n+Rt.Layout.pages(y), end.of(y), end.max(y), steps.of(y))
+
 def held(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +few: Sp.Le(65n+Rt.Layout.pages(y), U32.to_nat(Sp.Pages.most()))) -> G.Held(Steps(y), y, R.Places.of(y), Sp.Lim.none{}, 0n, Eng(y), End(y)):
   +st = Rt.Layout.start(y)
   +o = Rt.Layout.old(y)
@@ -121,7 +140,7 @@ def held(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +few: Sp.Le(65n+Rt.Layout.page
   +n = Rt.Layout.nursery(y)
   +oe = {K.le.trans(o, 2n+o, End(y), L.le.up(2n, o), fits.end(y, fine)) : Sp.Le(o, End(y))}
   +le = {Wr.lim.eq(y, fine) : {Nat.add(sp, Rt.Layout.lim(y)) == o : Nat}}
-  ({==}, ((K.le.refl(65n+Rt.Layout.pages(y)), few), (Ti.enough.much(Eng(y), Steps(y), K.le.refl(Steps(y))), (((%Equal.sym(Nat, Nat.add(sp, Rt.Layout.lim(y)), o, le) : Sp.Le(st, _); K.le.add(st, n)), K.le.trans(st, o, End(y), K.le.add(st, n), oe)),
+  ({==}, ((K.le.refl(65n+Rt.Layout.pages(y)), few), (Ti.enough.much(Eng(y), Steps(y), much(y)), (((%Equal.sym(Nat, Nat.add(sp, Rt.Layout.lim(y)), o, le) : Sp.Le(st, _); K.le.add(st, n)), K.le.trans(st, o, End(y), K.le.add(st, n), oe)),
     (K.le.trans(sp, o, End(y), K.le.trans(sp, n, o, Mj.fine.spare(y, fine), L.le.up(st, n)), oe), Unit{})))))
 
 def root(+m: Words(), +o: Nat) -> Sp.And({Root() == Nt.Mem.get(Nt.Wds.set(m, o, Root()), o) : Nt.Wd}, {Sp.Wd.is_plain(Nt.Mem.get(Nt.Wds.set(m, o, Root()), o)) == True{} : Bool}):
@@ -144,9 +163,13 @@ def before(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +few: Sp.Le(65n+Rt.Layout.pa
       (flat(y, fine), (Unit{}, ((Inl{s5}, (Inl{K.le.trans(5n, st, o, s5, K.le.add(st, Rt.Layout.nursery(y)))}, Unit{})))))))))))
 
 # so the lemma tells what this program does: it keeps the array of the root
+def top(+o: Nat) -> {Nat.add(Sp.Tree.count(Roots()), o) == 1n+o : Nat}:
+  {==}
+
 def tidy(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +few: Sp.Le(65n+Rt.Layout.pages(y), U32.to_nat(Sp.Pages.most()))) ->
   Td.Tidied(4n+Steps(y), y, R.Places.of(y), Sp.Lim.none{}, Blks(), Rr.Shown(), W.Funs(y), Rr.Regs(y), Roots(), 1n, Rt.Layout.old(y), 0n, Mem(y), G.Gather.regs(R.Places.of(y), Rt.Layout.old(y), Rt.Layout.old(y), 1n+Rt.Layout.start(y), 1n+Rt.Layout.old(y), 0n, End(y), Nt.Wd.num{0n}), Eng(y)):
   +o = Rt.Layout.old(y)
   +p = Rt.Layout.pages(y)
+  %top(o) : Td.Tidied(4n+Steps(y), y, R.Places.of(y), Sp.Lim.none{}, Blks(), Rr.Shown(), W.Funs(y), Rr.Regs(y), Roots(), 1n, Rt.Layout.old(y), 0n, Mem(y), G.Gather.regs(R.Places.of(y), Rt.Layout.old(y), Rt.Layout.old(y), 1n+Rt.Layout.start(y), _, 0n, End(y), Nt.Wd.num{0n}), Eng(y))
   Td.tidy.lane(Steps(y), y, R.Places.of(y), Sp.Lim.none{}, Flat(), Blks(), Rr.Shown(), W.Funs(y), Rr.Regs(y), Roots(), 1n, known(y, fine), o, Mem(y), 0n, o, o, 1n+Rt.Layout.start(y), 0n, End(y), Nt.Wd.num{0n}, Eng(y),
-    [Sp.Spot{Rt.Layout.start(y), 1n}], Nil{}, L.le.up(65n, p), Rr.nursery(y, fine), before(y, fine, few), K.le.refl(Steps(y)), arrays(65n+p, K.le.add(65n, p)), valid())
+    [Sp.Spot{Rt.Layout.start(y), 1n}], Nil{}, L.le.up(65n, p), Rr.nursery(y, fine), before(y, fine, few), much(y), arrays(65n+p, K.le.add(65n, p)), valid())

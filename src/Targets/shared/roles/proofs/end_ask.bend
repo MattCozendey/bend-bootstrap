@@ -326,12 +326,11 @@ def grow.goal(n0: Nat, +gs: Cl.Funs(), +b: Nat, +fw: Mf.Writes(Ma.Code.codec(b),
       grow.split(gs, b, fw, p, y, fine, q, max, st, ps, m, r, g, new, old, flats, a, free, bs, ws, z, next, w, st1, w4,
         Dg.ensure.grows(y, fine, Ss.Fix.fs(x), Rs.linked(y, q, max, st, ps), q, max, m, r, g, new, old, live, e, Inl{none}))
 
+def nine.sum(+p: Nat, +end: Nat, +cap: Nat, +ask: Nat, two: Gc.Le(p, Nat.add(end, end)), +ce: Gc.Le(end, cap), nine: Gc.Le(9n, ask)) -> Gc.Le(9n+p, Nat.add(ask, Nat.add(cap, cap))):
+  L.lin([p, end, cap, ask], L.P{L.C{9n}, L.V{0n}}, L.P{L.V{3n}, L.P{L.V{2n}, L.V{2n}}}, [L.F{L.V{0n}, L.P{L.V{1n}, L.V{1n}}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.C{9n}, L.V{3n}}], (two, (ce, (ce, (nine, Unit{})))), {==})
+
 def nine.fits(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +p: Nat, +two: Gc.Le(p, Nat.add(Gc.Regs.end(r), Gc.Regs.end(r)))) -> {Nt.Nat.fits(9n+p) == True{} : Bool}:
-  +end = Gc.Regs.end(r)
-  +cap = Nat.mul(Hp.Eng.max(g), Nt.Page.words())
-  +ce = Fr.end.cap(y, q, max, r, g, new, old, live)
-  Fr.near.live(y, q, max, r, g, new, old, live, 9n+p,
-    L.lin([p, end, cap, U32.to_nat(Gc.Ask.most())], L.P{L.C{9n}, L.V{0n}}, L.P{L.V{3n}, L.P{L.V{2n}, L.V{2n}}}, [L.F{L.V{0n}, L.P{L.V{1n}, L.V{1n}}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.C{9n}, L.V{3n}}], (two, (ce, (ce, (Nu.lit.le(9, Gc.Ask.most(), {==}), Unit{})))), {==}))
+  Fr.near.live(y, q, max, r, g, new, old, live, 9n+p, nine.sum(p, Gc.Regs.end(r), Nat.mul(Hp.Eng.max(g), Nt.Page.words()), U32.to_nat(Gc.Ask.most()), two, Fr.end.cap(y, q, max, r, g, new, old, live), Nu.lit.le(9, Gc.Ask.most(), {==})))
 
 # LEMMA: what Rt.output of a main does at the end of a request
 def ask.goal(+n0: Nat, +gs: Cl.Funs(), +b: Nat, +fw: Mf.Writes(Ma.Code.codec(b), gs), x: Ss.Fix, +ag: Fd.Same(x, gs), fine: Ss.Fix.fine(x), +none: {Hp.Lim.is_none(Ss.Fix.q(x)) == True{} : Bool}, h: Ss.Here, +a: Nat, +bs: S.Bytes(), +z: Maybe<&2, Gc.Tree>, ready: Dn.Ready(x, h, a, z, bs), +w: Nt.Wd, +st1: Nt.Wd, +w4: Nt.Wd) ->

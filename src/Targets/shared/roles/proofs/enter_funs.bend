@@ -38,6 +38,10 @@ def Funs() -> Data:
 def rise(+u: Nat, +y: Rt.Layout) -> {Sk.Funs.rise(Cw.Funs(u, y), 0n) == True{} : Bool}:
   {==}
 
+# the functions rs that a list starts with are in it, since their names have rising numbers
+def in.start(+rs: Funs(), +as: Funs(), +bs: Funs(), +t: {Sk.Funs.rise(rs, 0n) == True{} : Bool}) -> Gc.Funs.in(rs, Rf.Fcat(Rf.Fcat(rs, as), bs)):
+  Sk.in.program(rs, as, bs, t)
+
 # the runtime of a helper, as the two files of its laws have it
 def runtime(+u: Nat, +y: Rt.Layout) -> {Cw.Funs(u, y) == Tw.Funs(u, y) : Funs()}:
   {==}
@@ -50,7 +54,7 @@ def linked.with(~memory: Rt.Layout, ~limits: Cfg.Limits, +st: Funs(), +ps: List<
       Rf.src.some(Vw.Source(~memory, ~limits, st, ps, u, ns), src, r => Gc.Funs.in(Cw.Funs(u, memory), Rf.Src.funs(~memory, r)), e,
         Rf.src.funs(~memory, Tw.Funs(u, memory), R.Cat(st, gl), Vw.Hs(~limits, ps, u), Vw.Source(~memory, ~limits, st, ps, u, ns), Vw.source.parts(~memory, ~limits, st, ps, u, ns), r => Gc.Funs.in(Cw.Funs(u, memory), r),
           (%runtime(u, memory) : Gc.Funs.in(Cw.Funs(u, memory), Rf.Fcat(Rf.Fcat(_, R.Cat(st, gl)), Nt.Parts.funs(Vw.Hs(~limits, ps, u))));
-            Sk.in.program(Cw.Funs(u, memory), R.Cat(st, gl), Nt.Parts.funs(Vw.Hs(~limits, ps, u)), rise(u, memory)))))
+            in.start(Cw.Funs(u, memory), R.Cat(st, gl), Nt.Parts.funs(Vw.Hs(~limits, ps, u)), rise(u, memory)))))
     case False{} e:
       K.none.some(Rup.Source, Gc.Funs.in(Cw.Funs(u, memory), Rf.Src.funs(~memory, src)), src, e)
 

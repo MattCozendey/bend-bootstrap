@@ -187,8 +187,7 @@ def sum.fits(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +r:
   +hp = Gc.Regs.hp(r)
   +end = Gc.Regs.end(r)
   +cap = Nat.mul(Hp.Eng.max(g), Nt.Page.words())
-  Fr.near.live(y, q, max, r, g, new, old, live, Nat.add(n, hp), L.lin([n, hp, end, cap, U32.to_nat(Gc.Ask.most())], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{4n}, L.P{L.V{3n}, L.V{3n}}}, [L.F{L.V{0n}, L.V{4n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{2n}, L.V{3n}}],
-    (h, (hp.end(y, fine, q, max, r, g, new, old, live, room), (Fr.end.cap(y, q, max, r, g, new, old, live), Unit{}))), {==}))
+  Fr.near.live(y, q, max, r, g, new, old, live, Nat.add(n, hp), Ft.near.sum(n, hp, U32.to_nat(Gc.Ask.most()), cap, Ft.ask.le(n, h), K.le.trans(hp, end, cap, hp.end(y, fine, q, max, r, g, new, old, live, room), Fr.end.cap(y, q, max, r, g, new, old, live))))
 
 # FACT: the run of Mark.set
 def mark.run(+p: Nat, +gs: List<&2, Nt.Fun>, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +room: Gc.Regs.room(r, 0n), +far: Gc.Le(39n, Rt.Layout.start(y)), +n: Nat, +hn: Sa.Small(n), +c: Nt.Ins, +ls: T.Mem()) ->

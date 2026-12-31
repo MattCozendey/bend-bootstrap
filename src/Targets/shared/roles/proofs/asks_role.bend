@@ -39,10 +39,6 @@ def Funs() -> Data:
 def Pts() -> Data:
   List<&2, Fs.Part>
 
-# the functions rs that a list starts with are in it, since their names have rising numbers
-def in.start(+rs: Funs(), +as: Funs(), +bs: Funs(), +t: {Lk.Funs.rise(rs, 0n) == True{} : Bool}) -> Gc.Funs.in(rs, Rf.Fcat(Rf.Fcat(rs, as), bs)):
-  Sr.in.app(rs, Rf.Fcat(rs, as), bs, Lk.in.first(rs, as, 0n, t))
-
 # The main
 # --------
 
@@ -61,7 +57,7 @@ def main.with(~memory: Rt.Layout, ~limits: Cfg.Limits, +ss: Funs(), +ps: Pts(), 
         (%Vm.source.eq(~memory, ~limits, ss, ps, b, ns) : Gc.Funs.in(Cm.Funs(b, memory, Tu.pays()), Rf.Src.funs(~memory, _));
           Rf.src.funs(~memory, Tm.Funs(b, memory), Rf.Fcat(ss, Vm.Gl(b, memory, ns)), Vm.Hs(~limits, ps, b, memory, ns), Vm.Source(~memory, ~limits, ss, ps, b, ns), Vm.source.parts(~memory, ~limits, ss, ps, b, ns), r => Gc.Funs.in(Cm.Funs(b, memory, Tu.pays()), r),
             (%main.funs(b, memory) : Gc.Funs.in(Cm.Funs(b, memory, Tu.pays()), Rf.Fcat(Rf.Fcat(_, Rf.Fcat(ss, Vm.Gl(b, memory, ns))), Nt.Parts.funs(Vm.Hs(~limits, ps, b, memory, ns))));
-              in.start(Cm.Funs(b, memory, Tu.pays()), Rf.Fcat(ss, Vm.Gl(b, memory, ns)), Nt.Parts.funs(Vm.Hs(~limits, ps, b, memory, ns)), main.rise(b, memory))))))
+              Ef.in.start(Cm.Funs(b, memory, Tu.pays()), Rf.Fcat(ss, Vm.Gl(b, memory, ns)), Nt.Parts.funs(Vm.Hs(~limits, ps, b, memory, ns)), main.rise(b, memory))))))
     case False{} e:
       K.none.some(Rup.Source, Gc.Funs.in(Cm.Funs(b, memory, Tu.pays()), Rf.Src.funs(~memory, src)), src, e)
 

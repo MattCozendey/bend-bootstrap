@@ -255,7 +255,7 @@ def offer.run(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +after: Gc.Le(40n, Rt.Lay
   +new2 = New(y, n, r, new)
   +old2 = Old(y, n, r, old)
   +fit1 = Wr.live.fit(y, l, max, r1, g, new2, old2, live1)
-  +fb = {Sb.free.fits(y, fine, l, max, r1, g, new2, old2, live1, Oo.Far(), Ft.upto.of(Oo.Far(), Gc.Ask.most(), K.le.refl(Oo.Far()))) : {Nt.Nat.fits(Nat.add(Oo.Far(), Hp.Regs.free(y, r1))) == True{} : Bool}}
+  +fb = {Sb.free.fits(y, fine, l, max, r1, g, new2, old2, live1, Oo.Far(), Ft.upto.of(Oo.Far(), Gc.Ask.most(), Oo.far.le())) : {Nt.Nat.fits(Nat.add(Oo.Far(), Hp.Regs.free(y, r1))) == True{} : Bool}}
   +sums = {(at.hp(r, Nat.add(2n+n, Gc.Regs.hp(r)), Oo.Far(), Sg.fits.less(Nat.add(Oo.Far(), Gc.Regs.hp(r1)), Nat.add(Oo.Far(), Hp.Regs.free(y, r1)), K.le.mono(Oo.Far(), Gc.Regs.hp(r1), Hp.Regs.free(y, r1), Sb.free.hp(y, fine, r1, new2, old2, fit1)), fb)), pf) : Oo.Sums(pays, Nat.add(2n+n, Gc.Regs.hp(r)))}
   +fit = Wr.live.fit(y, l, max, r, g, new, old, live)
   +pg = {Gr.live.pages(y, l, max, r, g, new, old, live) : {Gc.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}}
@@ -313,7 +313,7 @@ def full.does(+b: Nat, +bs: Nat, +y: Rt.Layout, +pays: Py.Pays, +d: Nat, +n: Nat
       +x = {Nat.add(2n+n, hp) : Nat}
       Inr{(Ao.test.at(Nt.Test.lt{}, Nt.State.exp(R.St(m, rs, g), Rt.Reg(1n), ls), Nt.State.exp(R.St(m, rs, g), Rt.Plus(Rt.Reg(0n), Rt.N(2n+n)), ls), Nt.Wd.adr{lim}, Nt.Wd.adr{x}, Some{False{}}, {==}, O.plus(hp, 2n+n, Ft.below(x, end, cap, K.le.trans(x, lim, end, room, le))), O.lt.no(lim, x, room)),
         Inl{(R.test.of(m, rs, g, ls, Nt.Test.lt{}, Rt.N(Ma.Open.most()), Ma.Low.get(26n), Ma.Open.most(), t, True{}, {==}, Sp.low.exp(m, rs, g, end, pg, ls, 26n, t, K.le.trans(27n, 39n, end, {==}, low), ht), O.less.yes(Ma.Open.most(), t, full)),
-          Oa.off.does(pays, d, n, ws, k, f, name, mask, h, ls, has, m, rs, g, end, pg, low, q, fs, dist, sums))})}
+          Oa.off.does(pays, d, n, ws, k, f, name, mask, h, ls, has, m, rs, g, end, pg, low, q, fs, dist, Oo.sums.at(pays, Gc.Regs.hp(Gc.Regs{hp, lim, from, to, top, full2, end2, nx}), Gc.Regs.hp(rs), {==}, sums)))})}
 
 # its way ends with the goto to the call
 def full.ends(+b: Nat, +bs: Nat, +y: Rt.Layout, +pays: Py.Pays, +d: Nat, +n: Nat, +ws: T.Mem(), +k: Nt.Wd, +f: Nt.Fn, +name: Nt.Wd, +mask: Nt.Wd, +h: Nt.Fn, +ls: T.Mem(), +has: Op.Call.has(Op.Call{ws, k, f, name, mask, h}, n, ls), +m: T.Mem(), r: Gc.Regs, +g: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +cap: Ft.Cap(Gc.Pages.most(), end), +low: Gc.Le(39n, end),
@@ -322,7 +322,7 @@ def full.ends(+b: Nat, +bs: Nat, +y: Rt.Layout, +pays: Py.Pays, +d: Nat, +n: Nat
   match r room le sums:
     case Gc.Regs{+hp, +lim, +from, +to, +top, +full2, +end2, +nx} +room +le +sums:
       +rs = {Gc.Regs{hp, lim, from, to, top, full2, end2, nx} : Gc.Regs}
-      Oa.off.ends(pays, d, n, ws, k, f, name, mask, h, ls, has, m, rs, g, end, pg, low, q, fs, dist, sums)
+      Oa.off.ends(pays, d, n, ws, k, f, name, mask, h, ls, has, m, rs, g, end, pg, low, q, fs, dist, Oo.sums.at(pays, Gc.Regs.hp(Gc.Regs{hp, lim, from, to, top, full2, end2, nx}), Gc.Regs.hp(rs), {==}, sums))
 
 # FACT: when all tickets are out, main goes on with the call and makes no cell
 def offer.full(+b: Nat, +bs: Nat, +y: Rt.Layout, +pays: Py.Pays, +d: Nat, +n: Nat, +ws: T.Mem(), +k: Nt.Wd, +f: Nt.Fn, +name: Nt.Wd, +mask: Nt.Wd, +h: Nt.Fn, +ls: T.Mem(), +has: Op.Call.has(Op.Call{ws, k, f, name, mask, h}, n, ls), +len: {Nv.Wds.length(ls) == 4n+n : Nat}, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +cap: Ft.Cap(Gc.Pages.most(), end), +low: Gc.Le(39n, end),

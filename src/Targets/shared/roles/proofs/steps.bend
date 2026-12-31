@@ -67,6 +67,8 @@ import ./state.bend as Sa
 import ./main_row_spec.bend as Ms
 import ./work_row_spec.bend as Ws
 import ./main_end_spec.bend as Me
+import ./powers.bend as Pw
+import ../pays.bend as Py
 
 # Ends that both roles have
 # -------------------------
@@ -245,8 +247,16 @@ def Main.next(+names: B.Names, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +a: Far, 
 # ----------------------------
 
 # FACT: the numbers of a main are small enough, for both targets: they have the same ones
+def pays.far(-u: Unit) -> Gc.Le(Nat.add(Py.Pays.most(Tu.pays()), Py.Pays.most(Tu.pays())), Oo.Far()):
+  %Equal.sym(Nat, Oo.Far(), U32.to_nat(Gc.Ask.most()), Oo.far.is()) : Gc.Le(Nat.add(Py.Pays.most(Tu.pays()), Py.Pays.most(Tu.pays())), _)
+  Pw.double.le(Py.Pays.most(Tu.pays()), Nat.add(12n, 12n), 33554432, Gc.Ask.most(), Equal.trans(Nat, Pw.Pow(Nat.add(12n, 12n)), 16777216n, Py.Pays.most(Tu.pays()), Pw.product(12n, 12n, 4096n, 4096n, {==}, {==}), {==}), {==}, {==}, {==})
+
+# u: the kernel evaluates all numbers of a type that stands alone
+def pays.of(-u: Unit) -> Oo.Fine(Tu.pays()):
+  (pays.far(Unit{}), {==})
+
 def pays.fine() -> Oo.Fine(Tu.pays()):
-  ({==}, {==})
+  pays.of(Unit{})
 
 # st is the state of a main before a step
 def Main.before(~memory: Rt.Layout, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +st: Nt.State) -> Data:

@@ -24,6 +24,7 @@ import ../worker.bend as Wo
 import ../main.bend as Ma
 import ./collect_run.bend as Cr
 import ./collect_mid.bend as Cm
+import ./powers.bend as Pw
 
 def Ws() -> Data:
   List<&2, Nt.Wd>
@@ -323,16 +324,27 @@ def least.run(c: Bool, +x: Nat) -> {Nt.Exp.if.run(Some{c}, Some{Nt.Wd.num{x}}, S
       {==}
 
 def most.is() -> {1073741824n == U32.to_nat(1073741824) : Nat}:
-  {==}
+  Pw.number(1073741824n, Nat.add(Nat.add(6n, 12n), 12n), 1073741824, Pw.product(Nat.add(6n, 12n), 12n, 262144n, 4096n, Pw.product(6n, 12n, 64n, 4096n, {==}, {==}), {==}), {==}, {==})
+
+# a is n by another name
+def small.at(+n: Nat, +a: Nat, e: {n == a : Nat}, h: Small(n)) -> Small(a):
+  %e : Small(_)
+  h
+
+def small.lt(+x: Nat, h: {Nat.is_lt(x, 1073741824n) == True{} : Bool}) -> Small(x):
+  %most.is() : Gc.Le(x, _)
+  K.le.trans(x, 1n+x, 1073741824n, L.le.up(1n, x), K.lt.le(x, 1073741824n, h))
+
+def small.most(-u: Unit) -> Small(1073741824n):
+  %most.is() : Gc.Le(1073741824n, _)
+  K.le.refl(1073741824n)
 
 def least.small(c: Bool, +x: Nat, +h: {Nat.is_lt(x, 1073741824n) == c : Bool}) -> Small(Least(c, x)):
   match c h:
     case True{} +h:
-      %most.is() : Gc.Le(x, _)
-      K.le.trans(x, 1n+x, 1073741824n, L.le.up(1n, x), K.lt.le(x, 1073741824n, h))
+      small.at(x, Least(True{}, x), {==}, small.lt(x, h))
     case False{} _:
-      %most.is() : Gc.Le(1073741824n, _)
-      K.le.refl(1073741824n)
+      small.at(1073741824n, Least(False{}, x), {==}, small.most(Unit{}))
 
 def First(+m: Ws(), +r: Gc.Regs, +g: Hp.Eng, +ls: Ws()) -> Data:
   Hp.Ex(Nat, k => Gc.And({Nt.State.exp(Cr.St(m, r, g), First.exp(), ls) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}, Small(k)))
@@ -345,7 +357,7 @@ def first.least(+m: Ws(), +r: Gc.Regs, +g: Hp.Eng, +ls: Ws(), +x: Nat, +h33: {Nt
       least.run(c, x)), least.small(c, x, {==})))
 
 def made.sum(+k: Nat, +s: Nat, +hp: Nat, +end: Nat, +sm: Small(k), +le: Gc.Le(s, hp), +he: Gc.Le(hp, end)) -> Gc.Le(Nat.add(s, k), Nat.add(U32.to_nat(Gc.Ask.most()), Nat.add(end, end))):
-  L.lin([s, k, hp, end, U32.to_nat(Gc.Ask.most())], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{4n}, L.P{L.V{3n}, L.V{3n}}}, [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{1n}, L.V{4n}}], (le, (he, (sm, Unit{}))), {==})
+  Ft.near.sum(s, k, U32.to_nat(Gc.Ask.most()), end, sm, he)
 
 def made.exp(+m: Ws(), +r: Gc.Regs, +g: Hp.Eng, +ls: Ws(), +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +cap: Ft.Cap(Gc.Pages.most(), end), +le: Gc.Le(40n, end), +he: Gc.Le(Gc.Regs.hp(r), end), +k: Nat, +h38: {Nt.Mem.get(m, 38n) == Nt.Wd.num{k} : Nt.Wd}, +sm: Small(k), +a: Nat, +h39: {Nt.Mem.get(m, 39n) == Nt.Wd.adr{a} : Nt.Wd}, +la: Gc.Le(a, Gc.Regs.hp(r))) ->
   {Nt.State.exp(Cr.St(m, r, g), Wo.Exp.made(), ls) == Some{Nt.Wd.num{Nat.add(Nat.sub(Gc.Regs.hp(r), a), k)}} : Maybe<&2, Nt.Wd>}:

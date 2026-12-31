@@ -212,7 +212,7 @@ def main.of(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: Fits(memory), +src: 
       +ns = Nm.Prog.names(q)
       +s2 = Se.Home.blocks(~limits, st)
       +fn = {Cu.End.value{} : Cu.End}
-      +fine = {Rf.main(~memory, ~limits, lay, q, ok, src, e, Gc.Lim.none{}, max) : Rf.Role.fine(Rf.Main.role(~memory, ~limits, q, src, Gc.Lim.none{}, max))}
+      +fine = {Rf.main(~memory, ~limits, q, lay, ok, src, e, Gc.Lim.none{}, max) : Rf.Role.fine(Rf.Main.role(~memory, ~limits, q, src, Gc.Lim.none{}, max))}
       main.join(~memory, ~limits, src, max, st, ps, p, i, rs, good, e, slots, below, fine,
         names.fine(q, K.and.r(Cu.Parts.are_apart(ps), Nm.Names.are_few(ns), few)), Cn.built(st, ps, Cu.End.value{}, K.and.r(Cu.Parts.are_apart(ps), Nm.Names.are_few(ns), few)),
         main.with(~memory, ~limits, st, ps, ns, List.append(&2, Fl.Block, s2, Sa.Stubs(Sb.Next(s2))), Rf.Homes(~limits, ps, fn), Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns), src, main.in(~memory, ~limits, fit, st, ps, ns, ok, K.and.l(Cu.Parts.are_apart(ps), Nm.Names.are_few(ns), few)), e))
@@ -237,7 +237,7 @@ def work.of(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: Fits(memory), +src: 
       +q = {Fs.Prog{st, ps} : Fs.Prog}
       +ns = Nm.Prog.names(q)
       +n1 = {K.and.r(Cu.Parts.are_apart(ps), Nm.Names.are_few(ns), few) : {Nm.Names.are_few(ns) == True{} : Bool}}
-      work.join(~memory, ~limits, src, max, st, ps, p, i, rs, good, e, slots, Rf.worker(~memory, ~limits, lay, q, ok, src, e, Gc.Lim.none{}, max), names.fine(q, n1), Cn.built(st, ps, Cu.End.call{}, n1),
+      work.join(~memory, ~limits, src, max, st, ps, p, i, rs, good, e, slots, Rf.worker(~memory, ~limits, q, lay, ok, src, e, Gc.Lim.none{}, max), names.fine(q, n1), Cn.built(st, ps, Cu.End.call{}, n1),
         work.with(~memory, ~limits, st, ps, ns, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns), src, work.in(~memory, ~limits, fit, st, ps, ns, ok, K.and.l(Cu.Parts.are_apart(ps), Nm.Names.are_few(ns), few)), e))
 
 # FACT: Main.built.law of steps.bend

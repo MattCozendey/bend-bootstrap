@@ -1,0 +1,29 @@
+The Lean kernel (bend/bend2/bendtt.lean): what it still refuses, or is slow at. Not taken up before the end of the PR.
+Measured by .cache/cq (source: handover/tools/count.*) on the books of c40fda3e, 07f5a33d and of the pair files after it. The CI log of f7c03ea2
+(run 53004379076) names the same defs. Limit: 400M steps for one comparison ("out of fuel" = refused). About 17M steps a second.
+
+CAUSES
+1. {==} on a number above 10,000, or Le on U32.to_nat(2^30). Cure: roles/proofs/powers.bend (number, number.le, double.le), gc_fits.near.sum (the bound is a variable).
+2. One thing by two names (f(x) and what f gives; Tune.layout() and its numbers; Fcat and List.append; an annotated {C{..} : T} and C{..}): the kernel compares the
+   texts first, and if they differ it evaluates both. Cure: a lemma `a.is(..) : {a == b}` by {==} with open variables, and %a.is(..) : Motive(_).
+3. The type of the first parameter of a def, and the type of a def without parameters, is evaluated with all its numbers. Cure: another parameter first; or
+   `def x() : T: x.of(Unit{})` with x.of(-u: Unit).
+4. A + value under a match keeps the constructor without its annotation; the same value by a let has it. Write the constructor out in the types.
+
+CURED, JUDGED (07f5a33d, 178399 of 178399 defs): together_try, 152 rest.main of pair_main, asks_role, the 34 Layout.fits of the roles.
+CURED, COUNTED, NOT JUDGED (this commit): pair_main ends.falls, rank.falls, rank.most; outs_msg last.of, ended, empty; outs_last add; told_ends named.are; pair_falls leaves.
+CHANGED, NEITHER COUNTED NOR JUDGED (this commit): outs_msg heard, says_cancel shut and cancel.at; collect_mark far.fits, collect_start/main_mark/turn_mark sum.fits, end_ask
+nine.fits, work_then made.sum/most.is/least.small, steps and main_wrap pays.fine; offer_law full.next, offer_whole offer.run/full.does/full.ends; enter_helper role.enter;
+role_fine main/worker, Spirv roles_fine main/worker, enter_funs linked.with; lane_due held/known/tidy, lane_real known/tidy, lane_tidied tidy.go.
+
+LEFT, REFUSED (400M in one comparison)
+  Spirv/Machine: flow_text pass.first, pass.other; width floor (Floors by {==}); width_touched wide; board_case_run reads.last; width widens.of (399.7M, just below)
+  Spirv/Build: hoist_words p.is_ok, lanes_flags_shown names (Prog.is_ok of a program with a number, 2^24 or so), lanes_note_law base.shr (n32 against 3+n29)
+  not by fuel ("expected an equation" / "a sigma type"): lanes_real shows.fine, again.fine, clean.fine, lanes_real_more show.room
+LEFT, NEVER ENDS IN CI: lanes_real start.fine, works.fine; lanes_jumps_real back; lanes_real_offer (63 defs), lanes_note_real
+LEFT, SLOW (steps in all, one def)
+  484M+ lanes_jumps_real start; 511M+ board_case knows.after; 454M+ cuts holds; 452M step turn; 407M passes_start ends; 401M board_case finds.last; 384M role_fine main.same;
+  376M role_fine work.same; 366M board_case_run marks.first; 363M width_touched floors; 361M module base.vs.init; 346M lane_tidied swept.run, lane_tidy big.does, small.does,
+  test.pages; 324M label_table program.of; 305M module code.ok.floats; 298M collect_laid wasm, spirv; 283M Compiler/proofs/big (3); 281M Spirv/proofs/laws fourth;
+  243M lane_tidied pages.fit, lane_gather scanned; 240M floats/root run.num; 235M floats/mul run; 226M law_compile plain.good; 222M start consts (4); 212M turn, others, start
+  (8); 208M lane_due arrays, due, ends. And by the text they write: lane_due fits.end, laws mem.eq, floats/add lose3.lt, room memory.is, right_top enough.of (4), dispatch_tree adds.one.
