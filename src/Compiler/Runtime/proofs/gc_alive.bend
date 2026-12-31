@@ -106,6 +106,14 @@ def engine(-y: Rt.Layout, -q: Sp.Lim, -max: Nat, -r: Sp.Regs, +g: Hp.Eng, -new: 
   (_, ((p, m), _)) = h
   Gr.engine.of(g, p, Ft.upto.le(Hp.Eng.max(g), Sp.Pages.most(), m))
 
+def pages(-y: Rt.Layout, -q: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: Spots(), -old: Spots(), -h: Alive(y, q, max, r, g, new, old)) -> {Top(g) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}:
+  {==}
+
+# gc_ensure.bend and others: the pages and the most of them
+def counts(-y: Rt.Layout, -q: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: Spots(), -old: Spots(), h: Alive(y, q, max, r, g, new, old)) -> Sp.And(Sp.Le(Hp.Eng.pages(g), Hp.Eng.max(g)), Sp.Upto(Hp.Eng.max(g), Sp.Pages.most())):
+  (_, (p, _)) = h
+  p
+
 def max.of(-y: Rt.Layout, -q: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: Spots(), -old: Spots(), h: Alive(y, q, max, r, g, new, old)) -> {Hp.Eng.max(g) == max : Nat}:
   (_, (_, (_, x))) = h
   x
@@ -314,6 +322,18 @@ def hp.apart.of(+y: Rt.Layout, +top: Nat, +r: Sp.Regs, +new: Spots(), +old: Spot
 def hp.apart(+y: Rt.Layout, +top: Nat, +fine: Fine(y), +r: Sp.Regs, +new: Spots(), +old: Spots(), +h: Fit(y, top, r, new, old), +a: Nat, +n: Nat, +past: Sp.Le(Sp.Regs.hp(r), a), +room: Sp.Le(Nat.add(n, a), Hp.Regs.most(y, r))) -> Apart(new, old, a, n):
   hp.apart.of(y, top, r, new, old, case.of(y, top, fine, r, new, old, h), a, n, past, room)
 
+def top.up(+a: Nat, +b: Nat, +e: Nat, +top: Nat, h: Sp.And(Sp.Le(a, e), Sp.Le(b, e)), +t: Sp.Le(e, top)) -> Sp.And(Sp.Le(a, top), Sp.Le(b, top)):
+  (x, y) = h
+  (K.le.trans(a, e, top, x, t), K.le.trans(b, e, top, y, t))
+
+# gc_cells.bend, end.of, with the end of the memory
+def top.of(+y: Rt.Layout, +top: Nat, +fine: Fine(y), +r: Sp.Regs, +new: Spots(), +old: Spots(), +h: Fit(y, top, r, new, old)) -> Sp.And(Sp.Le(4n, top), Sp.Le(Hp.Regs.most(y, r), top)):
+  top.up(4n, Hp.Regs.most(y, r), Sp.Regs.end(r), top, end.of(y, top, fine, r, new, old, h), end.top(y, top, r, new, old, h))
+
+# gc_heap.bend, apart.hp
+def apart.hp(+y: Rt.Layout, +top: Nat, +fine: Fine(y), +r: Sp.Regs, +new: Spots(), +old: Spots(), +h: Fit(y, top, r, new, old), +a: Nat, +n: Nat, +past: Sp.Le(Sp.Regs.hp(r), a), +room: Sp.Le(Nat.add(n, a), Hp.Regs.most(y, r))) -> Sp.And(Sp.Le(4n, a), Apart(new, old, a, n)):
+  (K.le.trans(4n, Sp.Regs.hp(r), a, low.of(y, top, fine, r, new, old, h), past), hp.apart(y, top, fine, r, new, old, h, a, n, past, room))
+
 # hp moves up
 # -----------
 
@@ -420,10 +440,10 @@ def has.end(+pages: Nat, +a: Nat, h: Sp.Le(1n+a, Nat.mul(pages, Nt.Page.words())
   K.le.lt(a, Nat.mul(pages, Nt.Page.words()), h)
 
 # LEMMA: gc_heap.bend, store
-def store(+y: Rt.Layout, +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +live: Alive(y, q, max, r, g, new, old), +a: Nat, +w: Nt.Wd, +le: Sp.Lt(a, Sp.Regs.end(r)), +no: {Nat.is_eq(a, Nt.Flat.at()) == False{} : Bool}) ->
+def store(+y: Rt.Layout, +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +live: Alive(y, q, max, r, g, new, old), +a: Nat, +w: Nt.Wd, +le: Sp.Lt(a, Top(g)), +no: {Nat.is_eq(a, Nt.Flat.at()) == False{} : Bool}) ->
   {Nt.State.store(Hp.State.of(m, r, g), a, w) == Some{Hp.State.of(Nt.Mem.put([w], m, a), r, g)} : Maybe<&2, Nt.State>}:
   %Equal.sym(Bool, Bool.and(Nt.Mem.has(a, Hp.Eng.pages(g)), Bool.not(Nat.is_eq(a, Nt.Flat.at()))), True{},
-    K.and.i(Nt.Mem.has(a, Hp.Eng.pages(g)), Bool.not(Nat.is_eq(a, Nt.Flat.at())), has.end(Hp.Eng.pages(g), a, K.le.trans(1n+a, Sp.Regs.end(r), Top(g), K.lt.le(a, Sp.Regs.end(r), le), end.top(y, Top(g), r, new, old, fit(y, q, max, r, g, new, old, live)))),
+    K.and.i(Nt.Mem.has(a, Hp.Eng.pages(g)), Bool.not(Nat.is_eq(a, Nt.Flat.at())), has.end(Hp.Eng.pages(g), a, K.lt.le(a, Top(g), le)),
       (%Equal.sym(Bool, Nat.is_eq(a, Nt.Flat.at()), False{}, no) : {Bool.not(_) == True{} : Bool}; {==} : {Bool.not(Nat.is_eq(a, Nt.Flat.at())) == True{} : Bool}))) :
     {Nt.State.store.if(_, a, w, m, Sp.Regs.words(r), Hp.Eng.pages(g), Hp.Eng.max(g), Hp.Eng.oks(g)) == Some{Hp.State.of(Nt.Mem.put([w], m, a), r, g)} : Maybe<&2, Nt.State>}
   {==}

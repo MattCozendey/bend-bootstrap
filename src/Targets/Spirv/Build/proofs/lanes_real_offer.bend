@@ -705,6 +705,10 @@ def records() -> S.Records.at(Entries(), Cs()):
 # The first lane, at the call of A
 # --------------------------------
 
+# there are no arrays
+def flats() -> Ah.Flats(Mem(), N.Pages.most()):
+  (Nil{}, (Unit{}, ((Inl{({==}, {==})}, (Inl{({==}, {==})}, ((0n, ({==}, {==})), ((Inl{{==}}, (Unit{}, {==})), (0n, ({==}, {==})))))), (Inl{({==}, {==})}, ({==}, ({==}, {==}))))))
+
 def arrays() -> S.Arrays.at(0n, Nums(), V(0n), Mem(), Root()):
   ((Unit{}, (1n, ({==}, ({==}, ({==}, ((root(0n, 36, 1, {==}, {==}, {==}), root(0n, 37, 0, {==}, {==}, {==})), (root(0n, 38, 1, {==}, {==}, {==}), root(0n, 39, 0, {==}, {==}, {==})))))))),
     (18n, ({==}, (18n, ({==}, ({==}, ({==}, ((root(0n, 32, 18, {==}, {==}, {==}), root(0n, 33, 0, {==}, {==}, {==})), (root(0n, 34, 18, {==}, {==}, {==}), root(0n, 35, 0, {==}, {==}, {==}))))))))))
@@ -722,7 +726,7 @@ def root.holds() -> S.Holds.all(Mem(), Lay(), Shown(), Ss.Call.trees(Sn.Call.a()
   (frame.of(Lay(), {==}), Unit{})
 
 def root.call() -> N.Call.at(Nums(), Marks(), 4n, 0n, Sn.Call.a(), Frame(), Cpu(6), V(0n), Cs(), Root()):
-  (False{}, (5, (Root.args(), (({==}, ({==}, {==})), ({==}, ({==}, (root.args(), (({==}, root.holds()), (memory(0n), (root.space(), ({==}, arrays())))))))))))
+  (False{}, (5, (Root.args(), (({==}, ({==}, {==})), ({==}, ({==}, (root.args(), (({==}, root.holds()), (memory(0n), (root.space(), ({==}, (arrays(), flats()))))))))))))
 
 # what N.Lane.goes says, for a lane that is at its call now, in any memory m
 def now(+l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +m: List<&2, Nt.Wd>, +shown: List<&2, Gc.Spot>, +notes: List<&2, Gc.Spot>, +ss: List<&2, S.Lane>, +s: S.Space, +v: Mm.Buffers, +x: S.Cpu, +k: Nt.Wd,
@@ -760,7 +764,7 @@ def help.holds() -> S.Holds.all(Mem(), Lay(), Shown(), Ss.Call.trees(Help.call()
 
 def help.call() -> N.Call.at(Nums(), Marks(), 4n, 1n, Help.call(), Frame(), Cpu(106), V(1n), Cs(), Help()):
   (False{}, (105, (Help.args(), (({==}, ({==}, {==})), ({==}, ({==}, (help.args(), (({==}, help.holds()), (memory(1n), (help.space(), ({==},
-    ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))))
+    (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))), flats()))))))))))))
 
 def Help.own() -> S.Own:
   S.Own{Id(), Sn.Off(), Nil{}}
@@ -897,8 +901,11 @@ def check.holds() -> Ss.Here.all(Check.here(), Ss.Call.trees(Sn.Call.a()), Root.
 def check() -> N.Check.now(Prog(), Fix(), Cs(), Bs(), G.Mode.many(), Some{Sn.Call.a()}):
   (U32.to_nat(8192), ((Check.here(), (1999n, (5, (Root.args(), ((reads(508, 65536, {==}), {==}), (reads(442, 15992, {==}), (reads(443, 5, {==}), ({==}, ({==}, (check.tight(), (check.holds(), (Unit{}, ({==}, ({==}, ({==}, ({==}, (reads(444, 12288, {==}), (reads(445, 12800, {==}), (reads(446, 16016, {==}), (reads(447, 0, {==}), {==})))))))))))))))))))), ((({==}, {==}), (({==}, {==}), Unit{})), ((0n, (reads(509, 0, {==}), Inl{{==}})), reads(511, 0, {==})))))
 
+def pages.all() -> N.Spaces.pages(N.Cells.lanes(Cs()), Layout()):
+  ((18n, ({==}, ({==}, {==}))), ((9n, ({==}, ({==}, {==}))), Unit{}))
+
 def body() -> N.Body(Turn(), 4n, All(), Cs(), Bs(), G.Mode.many(), 1, 2, 3):
-  (others(), ((boards(), pages()), ((Inl{{==}}, Unit{}), (check(), (((reads(431, 1, {==}), ((0, (reads(507, 0, {==}), {==})), (3, (reads(484, 3, {==}), {==})))), Inl{{==}}), (reads(433, 2, {==}), (Inl{({==}, (reads(438, 1, {==}), (reads(439, 2, {==}), reads(484, 3, {==}))))}, {==})))))))
+  (others(), ((boards(), pages()), ((Inl{{==}}, Unit{}), ((check(), pages.all()), (((reads(431, 1, {==}), ((0, (reads(507, 0, {==}), {==})), (3, (reads(484, 3, {==}), {==})))), Inl{{==}}), (reads(433, 2, {==}), (Inl{({==}, (reads(438, 1, {==}), (reads(439, 2, {==}), reads(484, 3, {==}))))}, {==})))))))
 
 def firsts() -> N.Firsts(Bs(), 8n, 0, 1, 4n, G.Mode.many(), 1, 2, 3):
   (reads(434, 1, {==}), (Inr{reads(466, 4, {==})}, reads(436, Pieces.word(), {==})))
@@ -923,7 +930,7 @@ def taken() -> S.All.fine(Sn.Bs(), Sn.Start(), S.All{Tasks(), Nil{}, None{}}):
 
 # the frame F waits below the call of A, in the run of the program
 def means() -> N.Means(Turn(), All()):
-  (P.check()(Sn.Bs())(Sn.Start())(0n)(Sn.Call.a())(Entries())([Work()])(Nil{})(None{})(taken()), (Unit{}, ((0n, (Sn.fine.off(), (S.Point.call{Sn.Call.a()}, (Nil{}, ((0n, {==}), ((Nil{}, {==}), (Nil{}, {==}))))))), Unit{})))
+  (P.check()(Sn.Bs())(Sn.Start())(0n)(Sn.Call.a())(Entries())([Work()])(Nil{})(None{})(taken()), (((Unit{}, Sn.held.a()), (Sn.shown.real(Id()), Unit{})), Sn.held.a()))
 
 # THE STATE, of buffers without marks
 def state() -> N.State(Turn(), Bs()):
