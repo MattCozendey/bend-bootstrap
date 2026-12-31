@@ -286,3 +286,12 @@ def given.of(+xs: List<&2, U32>, +j: Nat, +k: Nat, +h: Li.Le(1n+k, Gives(xs, j))
 
 def given.taken() -> Given.taken():
   +xs => +j => +k => h => given.of(xs, j, k, K.lt.le(k, Gives(xs, j), h))
+
+# A lane does not take an offer of its own, as a free lane shows none: it has no task (Board.ids.fine of ../../Build/proofs/lanes_state.bend)
+def Idle(+xs: List<&2, U32>) -> Type:
+  @+l: Nat -> Yes(Free(Gr.Nth(l, xs))) -> {Open(Gr.Nth(l, xs)) == 0n : Nat}
+
+def not.own(+xs: List<&2, U32>, +l: Nat, +k: Nat, i: Idle(xs), t: Takes(xs, l, l, k)) -> Empty:
+  match t:
+    case (f, (_, h)):
+      K.lt.zero(Empty, k, (%i(l)(f) : Yes(Nat.is_lt(k, _)); h))
