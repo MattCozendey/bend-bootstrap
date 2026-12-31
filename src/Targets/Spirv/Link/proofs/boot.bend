@@ -2604,7 +2604,7 @@ def boot.run.after0(lt0: Bool, +regs: List<&2, Nt.Wd>, +c: Md.Cfg, +n: Re.Nums, 
            %Fr.mul.times2(13n, q0n) : Li.Le(Nat.mul(U32.to_nat(fp_u), Q.times2(13n, 1n)), _);
            Fr.mul.le.l(U32.to_nat(fp_u), q0n, Q.times2(13n, 1n), hle_fp_q0)))
       +hroom1 : Fr.Room(m1, top) =
-        (q0n, ((%Equal.sym(U32, U32.from_nat(q0n), q0_u, U321.back(q0_u)) : {W.Size(m1, 0) == Some{U32.mul(_, 16384)} : Maybe<&2, U32>}; hsz0_1a), (fq0, hle_end)))
+        Fr.room.pages(m1, top, q0n, (%Equal.sym(U32, U32.from_nat(q0n), q0_u, U321.back(q0_u)) : {W.Size(m1, 0) == Some{U32.mul(_, 16384)} : Maybe<&2, U32>}; hsz0_1a), fq0, hle_end)
       boot.either.chain(5n, Nms.n17(), Nms.n36(), regs, n, top, two, at_turn, max, oks, c, k0, m0, m1, Sp.inputs(io), Sp.replies(io), most, hk0, s3_0, s2_0,
         boot.o2(regs, Md.Steps(k0, c, most), n, m1, U32.add(pc, 8), U32.add(kc, 6), top, two, at_turn, max, oks, U32.mul(q0_u, 16384),
           gs1, Sp.inputs(io), Sp.replies(io), most, hpl, hlen, hok, hmost_lt, hsz0_1a, hsz1_1a, hsz2_1a, hcalm1, r5_1, hroom1, hbl_o2, hat1))
@@ -2634,7 +2634,7 @@ def boot.run.branch(gt1: Bool, +regs: List<&2, Nt.Wd>, +c: Md.Cfg, +n: Re.Nums, 
           (%Fr.mul.times2(13n, U32.to_nat(fp_u)) : Li.Le(_, Q.times2(13n, 1n));
            %Fr.mul.times2(13n, 1n) : Li.Le(Nat.mul(U32.to_nat(fp_u), Q.times2(13n, 1n)), _);
            Fr.mul.le.l(U32.to_nat(fp_u), 1n, Q.times2(13n, 1n), hfp_le1)))
-      +hroom0 : Fr.Room(m0, top) = (1n, (hsz0, ({==}, hend1)))
+      +hroom0 : Fr.Room(m0, top) = Fr.room.pages(m0, top, 1n, hsz0, {==}, hend1)
       boot.either.weaken(Nms.n17(), Nms.n22(), Nms.n36(), Nms.n41(), regs, n, top, two, at_turn, max, oks, c, m0, Sp.inputs(io), Sp.replies(io), most, {==}, {==},
         boot.o2(regs, c, n, m0, pc, kc, top, two, at_turn, max, oks, 16384, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hpl, hlen, hok, hmost_lt, hsz0, hsz1, hsz2, hcalm, r5, hroom0, hbl_o2, hat))
     case True{} _ hbl_ask0:
@@ -2847,7 +2847,7 @@ def boot.ok.after0(+regs: List<&2, Nt.Wd>, +c: Md.Cfg, +n: Re.Nums, +m0: Mm.Buff
        %Fr.mul.times2(13n, q0n) : Li.Le(Nat.mul(U32.to_nat(fp_u), Q.times2(13n, 1n)), _);
        Fr.mul.le.l(U32.to_nat(fp_u), q0n, Q.times2(13n, 1n), hle_fp_q0)))
   +hroom1 : Fr.Room(m1, top) =
-    (q0n, ((%Equal.sym(U32, U32.from_nat(q0n), q0_u, U321.back(q0_u)) : {W.Size(m1, 0) == Some{U32.mul(_, 16384)} : Maybe<&2, U32>}; hsz0_1a), (fq0, hle_end)))
+    Fr.room.pages(m1, top, q0n, (%Equal.sym(U32, U32.from_nat(q0n), q0_u, U321.back(q0_u)) : {W.Size(m1, 0) == Some{U32.mul(_, 16384)} : Maybe<&2, U32>}; hsz0_1a), fq0, hle_end)
   boot.granted.chain(5n, Nms.n36(), regs, n, top, two, at_turn, max, oks, c, k0, m0, m1, Sp.inputs(io), Sp.replies(io), most, hk0, s3_0, s2_0,
     boot.o2.ok(regs, Md.Steps(k0, c, most), n, m1, U32.add(pc, 8), U32.add(kc, 6), top, two, at_turn, max, oks, U32.mul(q0_u, 16384),
       Sp.Streams{gs1, Sp.inputs(io), Sp.replies(io)}, most, hpl, hlen, hok, hgrants1, hmost_33, hmost_1, hmost_lt, hsz0_1a, hsz1_1a, hsz2_1a, hcalm1, r5_1, hroom1, hbl_o2, hat1))
@@ -2881,7 +2881,7 @@ def boot.ok.branch(gt1: Bool, +regs: List<&2, Nt.Wd>, +c: Md.Cfg, +n: Re.Nums, +
           (%Fr.mul.times2(13n, U32.to_nat(fp_u)) : Li.Le(_, Q.times2(13n, 1n));
            %Fr.mul.times2(13n, 1n) : Li.Le(Nat.mul(U32.to_nat(fp_u), Q.times2(13n, 1n)), _);
            Fr.mul.le.l(U32.to_nat(fp_u), 1n, Q.times2(13n, 1n), hfp_le1)))
-      +hroom0 : Fr.Room(m0, top) = (1n, (hsz0, ({==}, hend1)))
+      +hroom0 : Fr.Room(m0, top) = Fr.room.pages(m0, top, 1n, hsz0, {==}, hend1)
       boot.granted.weaken(Nms.n36(), Nms.n41(), regs, n, top, two, at_turn, max, oks, c, m0, Sp.inputs(io), Sp.replies(io), most, {==},
         boot.o2.ok(regs, c, n, m0, pc, kc, top, two, at_turn, max, oks, 16384, io, most,
           hpl, hlen, hok, hgrants, hmost_33, hmost_1, hmost_lt, hsz0, hsz1, hsz2, hcalm, r5, hroom0, hbl_o2, hat))

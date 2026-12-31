@@ -1260,9 +1260,7 @@ def room.resize.other(+m: Mm.Buffers, +b: U32, +top: Nat,
   +sz2: U32, +tws: Tr.Tree<Word(Nms.n32())>, +tcs: Tr.Tree<Mm.Cell>,
   +hne0: {U32.is_eq(0, b) == False{} : Bool},
   hr: Fr.Room(m, top)) -> Fr.Room(Hs.Resize(m, b, sz2, tws, tcs), top):
-  (+q, (sz, (fq, le))) = hr
-  (q, (Equal.trans(Maybe<&2, U32>, W.Size(Hs.Resize(m, b, sz2, tws, tcs), 0), W.Size(m, 0), Some{U32.mul(U32.from_nat(q), 16384)},
-    Hs.resize.size.other(m, b, 0, sz2, tws, tcs, hne0), sz), (fq, le)))
+  Fr.room.move(m, Hs.Resize(m, b, sz2, tws, tcs), top, Hs.resize.size.other(m, b, 0, sz2, tws, tcs, hne0), hr)
 
 def calls.resize.other(cs: List<&2, Fr.Saved>, +n: Re.Nums, +top: Nat, +m: Mm.Buffers, +b: U32,
   +sz2: U32, +tws: Tr.Tree<Word(Nms.n32())>, +tcs: Tr.Tree<Mm.Cell>,
