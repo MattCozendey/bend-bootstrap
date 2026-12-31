@@ -5,7 +5,7 @@
 # begin where Op.code of ./lanes_lane.bend is done, in Jumps of ../../Machine/group.bend, whatever jump it was. This is the one text of that state, so a jump is proven once, and each of the three once.
 #
 #   Behind      the state behind Op.code, from the state x in which the pass begins
-#   Called      what is so there. IF NOTHING MORE CAME IN THIS PASS (Quiet.code), the lane would save the state Open, and its own task would be at the start of a call, as Task.start of ./lanes_next_call.bend says it. It is said in this
+#   Called      what is so there. IF NOTHING MORE CAME IN THIS PASS (Quiet.code), the lane would save the state Open, and its own task would be at the start of a call, as Start.now says it (Task.start of ./lanes_next_call.bend). It is said in this
 #               way, since behind Op.code the next place is in the variable Next only, and the old one is in Pc still
 #   Behind.law  each jump that ends a call gives it. After a collection the lane is not at a new call: that jump (Deed.collected) is not of this law
 #   Halts.law, Wants.law, Shows.law     what may come then
@@ -17,6 +17,7 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
+import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Shader/proofs/code.bend as C
 import ../../Machine/impl.bend as Ma
@@ -31,6 +32,7 @@ import ./lanes_went.bend as We
 import ../../Link/proofs/rel.bend as Lr
 import ./lanes_all.bend as Al
 import ./lanes_next_call.bend as Nc
+import ./lanes_sees.bend as Se
 import ./lanes_lane.bend as L
 
 # The code
@@ -115,12 +117,21 @@ def Off.with(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +cs: S.Ce
 def Place(g: N.Prog, +e: Ss.Call, +z: Me.St) -> Data:
   Hp.Ex(U32, at => Gc.And(L.Var(z, G.KF(), at), Lr.Place.at(N.Prog.nums(g), Ss.Call.fn(e), at)))
 
+# Task.start of ./lanes_next_call.bend, where the memory that the lane sees is the memory of now, and its shown cells are those of now: the jump has just been made. For Halt this counts: the checkpoint and the shown cells are said of the memory of cs
+def Start.now(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>) -> Data:
+  Gc.And(S.Records.at(es, cs), Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, l, N.Prog.two(g), v), Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), ep), Gc.And(Gc.And(S.Link.is(v, N.Prog.two(g), 17, S.Doing(l, own)), Gc.And(N.Own.place(own, v, N.Prog.two(g)), N.Ready.of(v, N.Prog.two(g), own, es, said))),
+    Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(cs), l) == Some{s} : Maybe<&2, S.Space>}, Hp.Ex(List<&2, S.Noted>, xs => Hp.Ex(Nt.Wd, k => Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Nc.At.start(g, l, own, e, es, xs, cs, s, S.Cells.mem(cs), Se.Cells.shown(cs), k, x, u, v))))))))))))
+
+def start(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, h: Start.now(g, ep, said, cs, bs, l, own, e, es)) -> Nc.Task.start(g, ep, said, cs, bs, l, own, e, es):
+  (re, (+v, (vo, (ek, (ow, (+s, (sp, (+xs, (+k, (+x, (+u, at))))))))))) = h
+  (re, (v, (vo, (ek, (ow, (s, (sp, (xs, (S.Cells.mem(cs), (Se.Cells.shown(cs), (k, (x, (u, at)))))))))))))
+
 # the own task of the lane is at the start of the call e, in the cells cs. u: the buffers with what the lane saves
 def Starts(t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +z: Me.St) -> Data:
   match t:
     case N.Turn{+g, _, _, _, +ep, _}:
       Hp.Ex(List<&2, S.Task>, xs => Hp.Ex(List<&2, S.Task>, ys => Hp.Ex(Maybe<&2, S.Own>, own => Hp.Ex(Ss.Call, e => Hp.Ex(List<&2, S.Entry>, es =>
-        Gc.And({N.All.tasks(a) == Al.Tasks.at(xs, Nc.Runs(l, own, e, es), ys) : List<&2, S.Task>}, Gc.And(Place(g, e, z), Nc.Task.start(g, ep, S.Said.ids(N.All.said(a)), cs, u, l, own, e, es))))))))
+        Gc.And({N.All.tasks(a) == Al.Tasks.at(xs, Nc.Runs(l, own, e, es), ys) : List<&2, S.Task>}, Gc.And(Place(g, e, z), Start.now(g, ep, S.Said.ids(N.All.said(a)), cs, u, l, own, e, es))))))))
 
 def Opens(+t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +u: Mm.Buffers, +z: Me.St) -> Data:
   Gc.And(L.Open(t, l, w0, a, u), Hp.Ex(S.Cells, cs => Gc.And(Gc.Alt(On.with(t, l, w0, a, u, cs), Off.with(t, l, w0, a, u, cs)), Starts(t, l, a, cs, u, z))))
