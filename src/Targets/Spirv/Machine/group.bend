@@ -67,16 +67,21 @@ import ./peers.bend as Pr
 # Only the first lane stops the others, at a jump: when there is much garbage, when a piece is full, when there are more
 # lanes than pieces, and at the end of a turn, so that the next one starts in the state of one lane. It raises the
 # number of the epoch and ends its part of the dispatch. In the next one, each lane sees the new epoch and forgets
-# its work before it touches a cell. So the first lane can collect in that same dispatch, all from the start of the
-# old space on, and nobody waits.
+# its work before it touches a cell. So the first lane can collect in that same dispatch, all behind the checkpoint, and
+# nobody waits. The stop at the end of a turn collects from the start of the old space on.
 #
 # The checkpoint
 # --------------
 #
-# Until the next stop, nothing below the first piece moves. So the state just before the pieces came stays there: the call
-# that the lane was about to make has its words in the old space, where the collection put them. When the host refuses memory
-# to the first lane, it goes back to that state, with one lane until the end of the turn. So lanes never need memory
-# that one lane does not need.
+# A turn has one. It is made when the first pieces come: the call that the first lane was about to make has its words in the
+# old space, where the collection put them. Nothing below the first piece moves from then on, until the collection of the last
+# stop of the turn has its memory. It keeps the function, the word of the call, and the registers from, to, top and full. Up to then
+# the first lane ran only blocks that push each frame where the source does, so this is a state of the program for one lane.
+#
+# When the host refuses memory to the first lane, it goes back to that state. All that the turn did since is thrown away: the cells
+# behind the checkpoint, the entries and records, the parked place, the arrays, the work of the others, by a new epoch. What it had asked the host
+# for has its answer already. The rest of the turn runs with one lane and without those blocks. So lanes never need memory that one lane does not
+# need, and a refusal after that is the one that the program for one lane gets.
 #
 # The epoch goes to all lanes without a race: the first lane writes one of two banks, and the others read the other one. Which
 # one it is, is the parity of the dispatches, which each lane counts by itself; for those that are not there, the
