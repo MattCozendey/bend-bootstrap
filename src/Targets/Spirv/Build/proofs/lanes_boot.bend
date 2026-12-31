@@ -242,3 +242,54 @@ def steps.pick(b: Bool, +forks: Bool, +on: Bool, +nn: Re.Nums, +most: U32, +n: U
 def steps.facts(+forks: Bool, +on: Bool, +nn: Re.Nums, +most: U32, +n: U32, +all: U32, +a: U32, +gs: Ln.Grants(), +hm: {U32.is_lt(most, 65536) == True{} : Bool}) ->
   Facts(nn, n, all, most, Ln.Run(Steps(on, n, all, forks), nn, most, Ln.State{1, 0, 0, a, [Ln.Reg{26n, 0, 0}]}, gs)):
   steps.pick(U32.is_lt(1, n), forks, on, nn, most, n, all, a, gs, hm, {==})
+
+# The state at the first turn
+# ---------------------------
+
+def konst(nn: Re.Nums, +x: U32, +i: Nat, +m: Mm.Buffers, h: W.Holds(m, 0, St.At(i), Re.Lo(nn, Cd.Const(x, 0)), Re.Hi(nn, Cd.Const(x, 0)))) -> W.Holds(m, 0, St.At(i), x, 0):
+  match nn h:
+    case Re.Nums{_, _, _} g: g
+
+def words(ws: List<&2, Nt.Wd>, +i: Nat, +nn: Re.Nums, +rs: List<&2, Ln.Reg>, +m: Mm.Buffers, ok: Bt.AllOk(ws, nn), +h: Ln.Held(rs, m), f: Filled(ws, i, nn, rs)) -> St.Words(ws, nn, m, 0, i):
+  match ws ok f:
+    case Nil{} _ _: Unit{}
+    case Con{+w, +rest} Tuple{+a, b} Tuple{e, t}:
+      ((Re.Lo(nn, Cd.Wd.ref(w)), (Re.Hi(nn, Cd.Wd.ref(w)), (Hd.whole.is(nn, w, Re.Lo(nn, Cd.Wd.ref(w)), Re.Hi(nn, Cd.Wd.ref(w)), (a, ({==}, {==}))), held.find(rs, i, Of(nn, i, w), m, h, e)))), words(rest, 1n+i, nn, rs, m, b, h, t))
+
+def counts(+m: Mm.Buffers, +b: U32, +i: Nat, +p: Nat, +q: U32, +back: {U32.to_nat(U32.from_nat(p)) == p : Nat}, +le: {U32.is_le(U32.from_nat(p), q) == True{} : Bool}, z: Ln.Pages(m, b, q), hp: W.Holds(m, 0, St.At(i), U32.from_nat(p), 0), +hq: W.Holds(m, 0, St.At(1n+i), q, 0)) -> St.Counts(m, b, i, p):
+  (+sz, +l) = z
+  +e = U321.back(q)
+  (U32.to_nat(q), ((%back : {Nat.is_le(_, U32.to_nat(q)) == True{} : Bool}; Q.le.nat(U32.from_nat(p), q, le)), (Q.lt.nat(q, 65536, l),
+    ((%Equal.sym(U32, U32.from_nat(U32.to_nat(q)), q, e) : {W.Size(m, b) == Some{U32.mul(_, 16384)} : Maybe<&2, U32>}; sz), (hp, (%Equal.sym(U32, U32.from_nat(U32.to_nat(q)), q, e) : W.Holds(m, 0, St.At(1n+i), _, 0); hq))))))
+
+def oks.more(+nn: Re.Nums, h: Bt.AllOk(Regs(), nn)) -> K.P2(Bt.AllOk([First(), Old()], nn), Bt.AllOk([Lim()], nn)):
+  (+a, (+b, (+d, _))) = h
+  ((a, (d, Unit{})), (b, Unit{}))
+
+def room(+m: Mm.Buffers, +top: Nat, +two: U32, +q: U32, z: Ln.Pages(m, 0, q), +le: {U32.is_le(Lk.Frames.pages(U32.from_nat(top)), q) == True{} : Bool}, +t24: {N.fits(Nms.n24(), top) == True{} : Bool}, +e2: {two == U32.from_nat(Nat.double(top)) : U32}, calm: Aw.Calm(m, two)) -> Fr.Room(m, top):
+  (+sz, +l) = z
+  +f = Lk.Frames.pages(U32.from_nat(top))
+  Fr.room.pages(m, top, U32.to_nat(q), (%Equal.sym(U32, U32.from_nat(U32.to_nat(q)), q, U321.back(q)) : {W.Size(m, 0) == Some{U32.mul(_, 16384)} : Maybe<&2, U32>}; sz), Bt.u32.lt_most.fits16(q, l),
+    K.le.trans(Fr.Frame.end(top), Q.times2(13n, U32.to_nat(f)), Q.times2(13n, U32.to_nat(q)), Bt.frames.pages.end(top, t24),
+      (%Fr.mul.times2(13n, U32.to_nat(f)) : Li.Le(_, Q.times2(13n, U32.to_nat(q))); %Fr.mul.times2(13n, U32.to_nat(q)) : Li.Le(Nat.mul(U32.to_nat(f), Q.times2(13n, 1n)), _);
+       Fr.mul.le.l(U32.to_nat(f), U32.to_nat(q), Q.times2(13n, 1n), Q.le.nat(f, q, le)))), Bt.calm.frames(m, top, two, e2, calm))
+
+def wide(+nn: Re.Nums, +m: Mm.Buffers, +all: U32, +q: U32, +rs: List<&2, Ln.Reg>, +sz: {W.Size(m, 0) == Some{U32.mul(q, 16384)} : Maybe<&2, U32>}, +h: Ln.Held(rs, m),
+  w: Either<&2, &2, Has(rs, 26n, Ln.Reg{26n, 0, 0}), K.P2(Has(rs, 26n, Const(nn, 26n, 1)), {U32.is_le(all, q) == True{} : Bool})>) -> Wide(m, all):
+  match w:
+    case Inl{e}: Inl{held.find(rs, 26n, Ln.Reg{26n, 0, 0}, m, h, e)}
+    case Inr{Tuple{e, le}}: Inr{(konst(nn, 1, 26n, m, held.find(rs, 26n, Const(nn, 26n, 1), m, h, e)), (q, (sz, le)))}
+
+def ready.of(+q0: U32, +q1: U32, +q2: U32, +ans: U32, +rs: List<&2, Ln.Reg>, +nn: Re.Nums, +top: Nat, +two: U32, +turn: U32, +max: Nat, +oks: List<&2, Bool>, +all: U32, +c: Md.Cfg, +m: Mm.Buffers, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +gs: Ln.Grants(),
+  +e2: {two == U32.from_nat(Nat.double(top)) : U32}, +t24: {N.fits(Nms.n24(), top) == True{} : Bool}, +k: Nat, +m2: Mm.Buffers, hk: L.Le(k, 90n), s3: Bl.Same3(m, m2), s2: Bf.SameBuf2(m, m2),
+  g: Ln.Means(Ln.State{q0, q1, q2, ans, rs}, two, m2), f: Fine(nn, Lk.Frames.pages(U32.from_nat(top)), all, most, Ln.State{q0, q1, q2, ans, rs}), o: K.P2(Bt.AllOk([First(), Old()], nn), Bt.AllOk([Lim()], nn)),
+  hat: Aw.At(Sure.Steps(k, c, most), m2, U32.add(turn, 1), U32.from_nat(Fr.Alt(0n, top, False{})), 64, 0, two, 4294967295, gs, xs, qs)) -> Done(90n, nn, top, two, turn, max, oks, all, c, m, xs, qs, most, gs):
+  (+calm, (r5, (_, ((+z0, (+z1, +z2)), +h)))) = g
+  ((+l0, (+l1, (+l2, (+g1, +g2)))), ((h16, (h17, (h18, h19))), (f8, (f20, (f25, (f27, w)))))) = f
+  (+o1, +o2) = o
+  (k, (m2, ((hk, (s3, (s2, ((q1, (K.p2.fst({W.Size(m2, 1) == Some{U32.mul(q1, 16384)} : Maybe<&2, U32>}, {U32.is_lt(q1, 65536) == True{} : Bool}, z1), g1)), ((q2, (K.p2.fst({W.Size(m2, 2) == Some{U32.mul(q2, 16384)} : Maybe<&2, U32>}, {U32.is_lt(q2, 65536) == True{} : Bool}, z2), g2)), (r5,
+    ((calm, (room(m2, top, two, q0, z0, l0, t24, e2, calm), ((words(Regs(), 8n, nn, rs, m2, Bt.start.regs.ok(nn), h, f8), (Unit{},
+      (counts(m2, 1, 16n, Rt.Start.pages(~Tune.layout()), q1, {==}, l1, z1, konst(nn, Pages(), 16n, m2, held.find(rs, 16n, Const(nn, 16n, Pages()), m2, h, h16)), held.find(rs, 17n, Ln.Reg{17n, q1, 0}, m2, h, h17)), (Unit{},
+        counts(m2, 2, 18n, 1n, q2, {==}, l2, z2, konst(nn, 1, 18n, m2, held.find(rs, 18n, Const(nn, 18n, 1), m2, h, h18)), held.find(rs, 19n, Ln.Reg{19n, q2, 0}, m2, h, h19)))))), (Unit{}, Unit{})))), hat))))))),
+    (words([First(), Old()], 20n, nn, rs, m2, o1, h, f20), (words([Lim()], 25n, nn, rs, m2, o2, h, f25), (words([First(), Old()], 27n, nn, rs, m2, o1, h, f27),
+      wide(nn, m2, all, q0, rs, K.p2.fst({W.Size(m2, 0) == Some{U32.mul(q0, 16384)} : Maybe<&2, U32>}, {U32.is_lt(q0, 65536) == True{} : Bool}, z0), h, w)))))))
