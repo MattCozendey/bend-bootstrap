@@ -13,6 +13,7 @@ import ./marks.bend as Ma
 import ./marks_ops.bend as Mo
 import ./marks_end.bend as Me
 import ./marks_new.bend as Mn
+import ./goes.bend as G
 
 def In(+v: L.Who, +x: L.Line) -> Data:
   Ma.Marks(v, L.Line.link(x))
@@ -166,7 +167,7 @@ def keep(+v: L.Who, x: L.Line, +w: L.Who, +n: L.News, h: In(v, x)) -> In(v, L.Li
     case L.Line{+l, +rev, +room, +o}:
       +s = {L.Link.side(l, w) : L.Side}
       +ns = {L.News.join(n, L.Side.news(s)) : L.News}
-      with.In(v, L.Line{l, rev, room, o}, L.Link.set(l, w, L.Side.with_news(s, ns)), Le0.set(l, w, L.Side.with_news(s, ns), Le0.news(s, ns)), h)
+      Mn.set(v, l, w, L.Side.with_news(s, ns), h, Mo.news.near(s, ns))
 
 def cancels(+v: L.Who, g: L.Taken, +w: L.Who, +a: L.Queue, +s: L.Queue, h: TakenIn(v, g)) -> In(v, L.Taken.cancels(g, w, a, s)):
   match g:
@@ -191,3 +192,203 @@ def first(+v: L.Who, g: L.Went, +w: L.Who, n: L.News, h: WentIn(v, g)) -> In(v, 
     case L.Went{+x, Con{_, _}} +all:
       keep(v, x, w, all, h)
 
+# LAW: all that a side hears
+def word(u: Maybe<&2, Ro.Say<L.Body>>, +v: L.Who, x: L.Line, h: In(v, x)) -> In(v, L.Line.user(x, u)):
+  match u x:
+    case Some{+s} L.Line{+l, _, _, _}:
+      Mn.by(v, l, L.Link.gone_too(l, L.Say.body(s)), h, Mn.gone_too.same(l, L.Say.body(s), v))
+    case None{} L.Line{_, _, _, _}:
+      h
+
+def line(+v: L.Who, +w: L.Who, +x: L.Line, h: In(v, x)) -> In(v, L.Link.line(w, x)):
+  +l = {L.Line.link(x) : L.Link}
+  +s = {L.Link.side(l, w) : L.Side}
+  +m = {L.Link.set(l, w, L.Side.unheard(s)) : L.Link}
+  +y = {L.Line.user(L.Line.with_link(x, m), L.Side.user(s)) : L.Line}
+  first(v, L.Line.go(L.Side.first(s), L.What.answer{}, w, y), w, L.Side.news(s), go(L.Side.first(s), v, L.What.answer{}, w, y, word(L.Side.user(s), v, L.Line.with_link(x, m), with(v, x, m, Mn.set(v, l, w, L.Side.unheard(s), h, Mo.unheard.near(s))))))
+
+# Cells that go
+# -------------
+
+def bury(+v: L.Who, +l: L.Link, +n: U32, h: Ma.Marks(v, l)) -> Ma.Marks(v, L.Link.bury(Tr.Tree.get(~L.Shape, L.Link.shapes(l), n), l, n)):
+  Mn.by(v, l, L.Link.bury(Tr.Tree.get(~L.Shape, L.Link.shapes(l), n), l, n), h, Mn.bury(Tr.Tree.get(~L.Shape, L.Link.shapes(l), n), l, n, v))
+
+def settle.if(b: Bool, +v: L.Who, +l: L.Link, +n: U32, h: Ma.Marks(v, l)) -> Ma.Marks(v, L.Link.settle.if(b, l, n)):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      bury(v, l, n, h)
+
+def settle(+v: L.Who, +l: L.Link, +n: U32, h: Ma.Marks(v, l)) -> Ma.Marks(v, L.Link.settle(l, n)):
+  settle.if(L.Link.holds(l, L.Who.one{}, n) || L.Link.holds(l, L.Who.two{}, n) || L.Link.holds(l, L.Who.out{}, n), v, l, n, h)
+
+def unheld.if(b: Bool, +v: L.Who, +l: L.Link, +n: U32, h: Ma.Marks(v, l)) -> Ma.Marks(v, L.Link.unheld.if(b, l, n)):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      settle(v, l, n, h)
+
+def unheld(+v: L.Who, +l: L.Link, +n: U32, h: Ma.Marks(v, l)) -> Ma.Marks(v, L.Link.unheld(l, n)):
+  unheld.if(L.Shape.is_used(Tr.Tree.get(~L.Shape, L.Link.shapes(l), n)), v, l, n, h)
+
+def EvictedIn(+v: L.Who, x: L.Evicted) -> Data:
+  match x:
+    case L.Evicted{+m, _, _, _, _}:
+      Ma.Marks(v, m)
+
+def add(c: Maybe<&2, U32>, b: Bool, x: L.Evicted, +v: L.Who, +w: L.Who, +n: U32, h: EvictedIn(v, x)) -> EvictedIn(v, L.Evicted.add(c, b, x, w, n)):
+  match c b x:
+    case None{} _ L.Evicted{_, _, _, _, _}:
+      h
+    case Some{_} False{} L.Evicted{_, _, _, _, _}:
+      h
+    case Some{+k} True{} L.Evicted{+m, +u, _, _, _}:
+      +u2 = {L.View.drop(u, L.Who.is_same(w, L.Who.out{}), n, k) : L.View}
+      unheld(v, viewed(m, w, u2), n, view(v, m, w, u2, h))
+
+def all(ns: L.Us(), +v: L.Who, +w: L.Who, +x: L.Evicted, h: EvictedIn(v, x)) -> EvictedIn(v, L.Evicted.all(ns, w, x)):
+  match ns:
+    case Nil{}:
+      h
+    case Con{+n, +rest}:
+      +b = {Nat.is_le(5n, L.Evicted.room(x)) : Bool}
+      +c = {L.View.of(L.Evicted.view(x), n) : Maybe<&2, U32>}
+      all(rest, v, w, L.Evicted.add(c, b, x, w, n), add(c, b, x, v, w, n, h))
+
+def dropped(+v: L.Who, +l: L.Link, +w: L.Who, +ns: L.Us(), h: Ma.Marks(v, l)) -> Ma.Marks(v, L.Link.set(l, w, L.Side.with_drops(L.Link.side(l, w), ns))):
+  Mn.set(v, l, w, L.Side.with_drops(L.Link.side(l, w), ns), h, Mo.drops.near(L.Link.side(l, w), ns))
+
+def lined(x: L.Evicted, +v: L.Who, +w: L.Who, -rev: List<&2, L.Put>, -room: Nat, -o: Bool, h: EvictedIn(v, x)) -> In(v, L.Evicted.line(x, w, rev, room, o)):
+  match x:
+    case L.Evicted{+m, _, _, _, +left}:
+      dropped(v, m, w, left, h)
+
+def evict(+v: L.Who, x: L.Line, +w: L.Who, h: In(v, x)) -> In(v, L.Line.evict(x, w)):
+  match x:
+    case L.Line{+l, +rev, +room, +o}:
+      +s = {L.Link.side(l, w) : L.Side}
+      +y = {L.Evicted{L.Link.set(l, w, L.Side.with_drops(s, Nil{})), L.Side.view(s), Nil{}, L.Link.cap(l), Nil{}} : L.Evicted}
+      lined(L.Evicted.all(L.Side.drops(s), w, y), v, w, rev, room, o, all(L.Side.drops(s), v, w, y, dropped(v, l, w, Nil{}, h)))
+
+# A step of a role starts
+# -----------------------
+
+def Launch.link(x: L.Launch) -> L.Link:
+  match x:
+    case L.Launch{l, _}:
+      l
+
+def started(+v: L.Who, x: L.Line, +w: L.Who, h: In(v, x)) -> Ma.Marks(v, Launch.link(L.Line.start.if(True{}, x, w))):
+  match x:
+    case L.Line{+l, _, _, _}:
+      Mn.set(v, l, w, L.Side.with_runs(L.Link.side(l, w), True{}), h, Mo.runs.near(L.Link.side(l, w), True{}))
+
+def waits(+v: L.Who, x: L.Line, -w: L.Who, h: In(v, x)) -> Ma.Marks(v, Launch.link(L.Line.start.if(False{}, x, w))):
+  match x:
+    case L.Line{_, _, _, _}:
+      h
+
+def start(b: Bool, +v: L.Who, +x: L.Line, +w: L.Who, h: In(v, x)) -> Ma.Marks(v, Launch.link(L.Line.start.if(b, L.Line.last(b, x, w), w))):
+  match b:
+    case True{}:
+      started(v, L.Line.evict(x, w), w, evict(v, x, w, h))
+    case False{}:
+      waits(v, x, w, h)
+
+def launch.if(b: Bool, +v: L.Who, +l: L.Link, +w: L.Who, h: Ma.Marks(v, l)) -> Ma.Marks(v, Launch.link(L.Link.launch.if(b, l, w))):
+  match b:
+    case True{}:
+      +x = {L.Line{l, Nil{}, L.Link.cap(l), L.Wait.is_none(L.Side.wait(L.Link.side(l, w)))} : L.Line}
+      +y = {L.Link.line(w, x) : L.Line}
+      start(L.Line.is_over(y), v, y, w, line(v, w, x, h))
+    case False{}:
+      h
+
+# LAW
+def launch(+v: L.Who, +l: L.Link, +w: L.Who, h: Ma.Marks(v, l)) -> Ma.Marks(v, Launch.link(L.Link.launch(l, w))):
+  launch.if(L.Link.is_ready(l, w), v, l, w, h)
+
+# The message
+# -----------
+
+def near(x: L.Wait, +v: L.Who, +l: L.Link, +w: L.Who, h: Ma.Marks(v, l)) -> Ma.Marks(v, G.Woken.link(L.Wait.near(x, l, w))):
+  match x:
+    case L.Wait.named{+cs, +wake}:
+      +y = {L.Wait.named{cs, L.Calls.near(wake, l, w)} : L.Wait}
+      Mn.set(v, l, w, L.Side.with_wait(L.Link.side(l, w), y), h, Mo.wait.near(L.Link.side(l, w), y))
+    case L.Wait.any{}:
+      h
+    case L.Wait.none{}:
+      h
+    case L.Wait.user{}:
+      h
+
+def near.if(b: Bool, +v: L.Who, +l: L.Link, +w: L.Who, h: Ma.Marks(v, l)) -> Ma.Marks(v, G.Woken.link(L.Woken.if(b, l, w))):
+  match b:
+    case True{}:
+      near(L.Side.wait(L.Link.side(l, w)), v, l, w, h)
+    case False{}:
+      h
+
+# LAW: a look for an offer that the other role has
+def looked(+v: L.Who, +l: L.Link, +w: L.Who, h: Ma.Marks(v, l)) -> Ma.Marks(v, G.Woken.link(L.Link.near(l, w))):
+  near.if(L.Side.is_idle(L.Link.side(l, w)) && Bool.not(L.Side.hears(L.Link.side(l, w))), v, l, w, h)
+
+def Rest.link(r: L.Rest) -> L.Link:
+  match r:
+    case L.Rest{l, _}:
+      l
+
+def rested(x: L.Woken, -w: L.Who, -v: L.Who, h: Ma.Marks(v, G.Woken.link(x))) -> Ma.Marks(v, Rest.link(L.Woken.rest(x, w))):
+  match x:
+    case L.Woken{_, _}:
+      h
+
+def rest.or(r: L.Rest, -more: L.Link -> L.Rest, -v: L.Who, h: Ma.Marks(v, Rest.link(r)), ih: @+m: L.Link -> Ma.Marks(v, m) -> Ma.Marks(v, Rest.link(more(m)))) -> Ma.Marks(v, Rest.link(L.Rest.or(r, more))):
+  match r:
+    case L.Rest{_, Some{_}}:
+      h
+    case L.Rest{+m, None{}}:
+      ih(m)(h)
+
+def rest.all(r: L.Rest, b: Bool, -v: L.Who, h: Ma.Marks(v, Rest.link(r))) -> Ma.Marks(v, Rest.link(L.Rest.all(r, b))):
+  match r b:
+    case L.Rest{_, _} True{}:
+      h
+    case L.Rest{_, _} False{}:
+      h
+
+def rest(b: Bool, +v: L.Who, +l: L.Link, +i: Bool, h: Ma.Marks(v, l)) -> Ma.Marks(v, Rest.link(L.Link.rest(b, l, i))):
+  match b:
+    case True{}:
+      rest.all(L.Woken.rest(L.Link.near(l, L.Who.one{}), L.Who.one{}), i || Bool.not(L.Link.runs(l)), v, rested(L.Link.near(l, L.Who.one{}), L.Who.one{}, v, looked(v, l, L.Who.one{}, h)))
+    case False{}:
+      rest.all(L.Rest.or(L.Woken.rest(L.Link.near(l, L.Who.one{}), L.Who.one{}), (+m) => L.Rest.or(L.Woken.rest(L.Link.near(m, L.Who.two{}), L.Who.two{}), k => L.Rest{k, None{}})),
+        Bool.not(L.Link.runs(l)) && Nat.is_lt(0n, L.Side.count(L.Link.side(l, L.Who.out{}))), v,
+        rest.or(L.Woken.rest(L.Link.near(l, L.Who.one{}), L.Who.one{}), (+m) => L.Rest.or(L.Woken.rest(L.Link.near(m, L.Who.two{}), L.Who.two{}), k => L.Rest{k, None{}}), v, rested(L.Link.near(l, L.Who.one{}), L.Who.one{}, v, looked(v, l, L.Who.one{}, h)),
+          +m => i => rest.or(L.Woken.rest(L.Link.near(m, L.Who.two{}), L.Who.two{}), k => L.Rest{k, None{}}, v, rested(L.Link.near(m, L.Who.two{}), L.Who.two{}, v, looked(v, m, L.Who.two{}, i)), +k => j => j)))
+
+def Out.link(x: L.Out) -> L.Link:
+  match x:
+    case L.Out{l, _}:
+      l
+
+def end(x: L.Said, r: L.Rest, +v: L.Who, h: Ma.Marks(v, Rest.link(r))) -> Ma.Marks(v, Out.link(L.Said.end(x, r))):
+  match x r:
+    case L.Said{_, _} L.Rest{+l, _}:
+      Mn.by(v, l, L.Link.ask_said(l), h, Mn.said.same(l, v))
+
+def out.line(+v: L.Who, x: L.Line, +i: Bool, h: In(v, x)) -> Ma.Marks(v, Out.link(L.Line.out(x, i))):
+  match x:
+    case L.Line{+l, +rev, _, _}:
+      +b = {Bool.not(L.News.is_some(L.Side.news(L.Link.side(l, L.Who.out{})))) : Bool}
+      +r = {L.Link.rest(L.Link.main(l), l, i) : L.Rest}
+      end(L.Puts.tell(rev, L.Said{Nil{}, Nil{}}), L.Rest.all(r, b), v, rest.all(r, b, v, rest(L.Link.main(l), v, l, i, h)))
+
+# LAW
+def out_of(+v: L.Who, +l: L.Link, +i: Bool, h: Ma.Marks(v, l)) -> Ma.Marks(v, Out.link(L.Link.out_of(l, i))):
+  +x = {L.Line{l, Nil{}, L.Link.cap(l), True{}} : L.Line}
+  +y = {L.Line.evict(x, L.Who.out{}) : L.Line}
+  out.line(v, L.Link.line(L.Who.out{}, y), i, line(v, L.Who.out{}, y, evict(v, x, L.Who.out{}, h)))
