@@ -188,8 +188,11 @@ def boot.fine(+bs: Fs()) -> One(Fl.Boot(bs)):
   +o = Lk.Boot.out.of(Lk.Box.regs(Lk.Box{}), Lk.Frames.pages(Fl.Top(bs)))
   ((Ff.out.sized(o, Lk.Fn.boot(), 0n), Ff.out.full(o, Lk.Fn.boot(), 0n)), Ms.out.few(o, Lk.Fn.boot(), 0n))
 
+def turn.is(-u: Unit) -> {Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n) == M.Turn() : Cd.Body}:
+  {==}
+
 def whole.fine(+bs: Fs(), h: Fine(bs)) -> Fine(Ff.Whole(bs)):
-  (boot.fine(bs), (((Ff.out.sized(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ff.out.full(Lk.Turn.out(), Lk.Fn.turn(), 0n)), Ms.out.few(Lk.Turn.out(), Lk.Fn.turn(), 0n)), h))
+  (boot.fine(bs), (((Ff.out.sized(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ff.out.full(Lk.Turn.out(), Lk.Fn.turn(), 0n)), (%turn.is(Unit{}) : Ms.Few(_); Ms.out.few(Lk.Turn.out(), Lk.Fn.turn(), 0n))), h))
 
 # FACT: a program that fits has functions whose words 32 bits count
 def fits.oks(+bs: Fs(), +h: Fine(bs), +most: U32, +e: {Ff.Asks(bs, most) == True{} : Bool}) -> Fe.Oks(True{}, Ff.Whole(bs)):

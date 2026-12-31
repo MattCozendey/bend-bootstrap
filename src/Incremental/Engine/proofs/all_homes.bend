@@ -72,8 +72,7 @@ def apart.rt(ps: Parts(), +o: Ob.Obj, d: Ag.Homed(ps)) -> Apart(ps, [Pt.Part{Nt.
 # LAW
 def Li.the_turns_new(t, ts, comes):
   +c = {comes : Li.Comes(t, ts)}
-  new(Tn.Turns.homes(Con{t, ts}), [Pt.Part{Nt.Home.rt{}, Tn.Turn.runtime(t)}], Th.turns.is(Con{t, ts}),
-    apart.rt(Tn.Turns.homes(Con{t, ts}), Tn.Turn.runtime(t), Th.next.homed(t, ts, Th.comes.fair(t, ts, c), Th.turns.homed(ts, Th.comes.right(t, ts, c)))))
+  new(Tn.Turns.homes(Ob.Obj, Ob.Obj, Con{t, ts}), [Pt.Part{Nt.Home.rt{}, Tn.Turn.runtime(Ob.Obj, Ob.Obj, t)}], Th.turns.is(Con{t, ts}), apart.rt(Tn.Turns.homes(Ob.Obj, Ob.Obj, Con{t, ts}), Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Th.next.homed(t, ts, Th.comes.fair(t, ts, c), Th.turns.homed(ts, Th.comes.right(t, ts, c)))))
 
 # From nothing
 # ------------
@@ -151,4 +150,4 @@ def under.nil(qs: Parts()) -> Under(Nil{}, qs):
 
 # LAW
 def Li.the_turns_homes(t, ts, comes):
-  edits.end(Tn.Turns.homes(Con{t, ts}), Nil{}, Th.turns.is(Con{t, ts}), under.nil(Tn.Turns.homes(Con{t, ts})))
+  edits.end(Tn.Turns.homes(Ob.Obj, Ob.Obj, Con{t, ts}), Nil{}, Th.turns.is(Con{t, ts}), under.nil(Tn.Turns.homes(Ob.Obj, Ob.Obj, Con{t, ts})))

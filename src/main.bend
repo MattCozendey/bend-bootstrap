@@ -113,6 +113,7 @@ import ./Targets/shared/roles/proofs/valid_codec.bend as RolesCodecValid
 import ./Targets/shared/roles/proofs/valid_more.bend as RolesMoreValid
 import ./Targets/shared/roles/proofs/valid_block.bend as RolesBlockValid
 import ./Targets/shared/roles/proofs/valid_roles.bend as RolesValid
+import ./Targets/Spirv/proofs/roles_valid.bend as SpirvRolesValid
 import ./Targets/shared/roles/proofs/block_write.bend as RolesBlockWrite
 import ./Targets/shared/roles/proofs/offer_count.bend as RolesOfferCount
 import ./Targets/shared/roles/proofs/block_read.bend as RolesBlockRead

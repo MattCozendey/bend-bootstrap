@@ -22,9 +22,9 @@ def Stays(+l: Lk.Linked, +o: Lk.Linked, +h: Nt.Home, +v: Nat, +b: Ob.Body) -> Da
 
 # LAW: for a turn t after u and ts whose step starts from the program before it (kept)
 law a_quiet_home_stays:
-  for +t: Tn.Turn()
-  for +u: Tn.Turn()
-  for +ts: Tn.Turns()
+  for +t: Tn.Turn(Ob.Obj, Ob.Obj)
+  for +u: Tn.Turn(Ob.Obj, Ob.Obj)
+  for +ts: Tn.Turns(Ob.Obj, Ob.Obj)
   for +deep: Nat
   for +ed: T.Is(deep)
   for +r: Tn.Right(Con{t, Con{u, ts}})
