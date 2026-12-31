@@ -1,6 +1,5 @@
 # compiler: the program that the interpreter runs (README 2.5)
-# =============================================================
-#
+# ======================================================#
 # main is our own compiler: it takes the bytes of a book, as the Lean writer
 # writes them, and gives the bytes of its WASM module. The laws of Targets/Wasm/spec.bend
 # and their proofs (Targets/Wasm/proof.bend) are in this file's book, so that a book that
@@ -135,6 +134,8 @@ import ./Targets/Spirv/Machine/proofs/lane_try.bend as LaneZonesTry
 import ./Targets/Spirv/Machine/proofs/lane_turns.bend as LaneTurnsProof
 import ./Targets/Spirv/Machine/proofs/lane_deals.bend as LaneDealsProof
 import ./Targets/Spirv/Machine/proofs/deals.bend as LaneRunsProof
+import ./Targets/Spirv/Machine/proofs/cuts.bend as LaneCutsProof
+import ./Targets/Spirv/Machine/proofs/flow.bend as LaneControlProof
 import ./Targets/Spirv/Build/proofs/lanes_walk.bend as LanesWalk
 import ./Targets/Spirv/Build/proofs/lanes_marks.bend as LanesMarks
 import ./Targets/Spirv/Build/proofs/lanes_quiet_choice.bend as LanesQuiet
