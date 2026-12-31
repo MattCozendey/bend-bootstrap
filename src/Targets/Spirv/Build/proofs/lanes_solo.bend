@@ -27,6 +27,7 @@ import ../../Machine/proofs/host/model.bend as Md
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_boots.bend as B
+import ./lanes_track.bend as Tk
 import ./lanes_boots_act.bend as A
 import ./lanes_boots_host.bend as Bh
 
@@ -54,7 +55,7 @@ def Way.turn(-P: B.Later(), +two: Nat, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +
 def Way.at(-P: B.Later(), -R: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: B.Says) -> Type:
   match q o:
     case 0n B.Says.has{}:
-      Either<B.Arrives(g, fx, s, z, u), (Way.turn(P, N.Prog.two(g), B.Says.has{}, xs, z, u) & B.Road.turn(R, N.Prog.two(g), B.Says.has{}, xs, z, u))>
+      Either<B.Came(True{}, g, fx, s, z, u), (Way.turn(P, N.Prog.two(g), B.Says.has{}, xs, z, u) & B.Road.turn(R, N.Prog.two(g), B.Says.has{}, xs, z, u))>
     case 0n +o0:
       Way.turn(P, N.Prog.two(g), o0, xs, z, u) & B.Road.turn(R, N.Prog.two(g), o0, xs, z, u)
     case 1n B.Says.wants{}:
@@ -93,13 +94,28 @@ def Early.pages(-P: B.Later(), +d: B.Driver, +o: B.Says, +xs: Md.Bytes(), +z: S.
   @+x: Maybe<&2, Nat> -> B.Driver.gives(d, x) -> Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w =>
     Gc.And(Gc.And(S.Yes(U32.is_lt(a, 3)), B.Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, B.Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & P(True{}, o, xs, z, B.Served(w))>>>
 
+# The start of the program writes the register of the nursery three turns before that of the watched frames (Boot.out of ../group.bend). A dispatch may end between them, and only the first module comes next, which reads neither (found by rolecall)
+def Early.count(+v: Mm.Buffers) -> Data:
+  Gc.Alt(S.Control.is(v, G.Reg.base(), 0), B.Count.zero(v))
+
+# no word of control behind the machine of the first lane is written, to the end of control. So they are 0 when the lanes begin
+def Behind.same(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Hp.Ex(U32, n => Gc.And({W.Size(u, 0) == Some{n} : Maybe<&2, U32>}, S.Words.both(Nat.sub(U32.to_nat(n), Sl.Slice.links(two)), u, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two))))
+
+# as Way.turn
+def Early.turn(-P: B.Later(), +two: Nat, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) -> Type:
+  @+i: U32 -> @+vs: B.Vars() -> B.Runs(vs, two, z, i) ->
+    Sigma<B.Vars(), ws => Sigma<S.Cpu, y => Sigma<Mm.Buffers, w => Sigma<U32, q =>
+      Gc.And({Me.Code.run(Ma.Turn(), 0, 0, 0, vs, u) == Some{Me.St{ws, w}} : Maybe<&2, Me.St>}, Gc.And(B.Ran(ws, two, y, i, q),
+        Gc.And(S.Control.is(w, 0, q), Gc.And(Behind.same(two, u, w), Gc.And(Early.count(w), B.Kept(Bool.not(U32.is_eq(q, 0)), w)))))) & P(Bool.not(U32.is_eq(q, 0)), o, xs, y, w)>>>>
+
 # as Way.at, but only the first module runs
 def Early.at(-P: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: B.Says) -> Type:
   match q o:
     case 0n B.Says.has{}:
-      Either<B.Arrives(g, fx, s, z, u), Way.turn(P, N.Prog.two(g), B.Says.has{}, xs, z, u)>
+      Either<B.Came(True{}, g, fx, s, z, u), Early.turn(P, N.Prog.two(g), B.Says.has{}, xs, z, u)>
     case 0n +o0:
-      Way.turn(P, N.Prog.two(g), o0, xs, z, u)
+      Early.turn(P, N.Prog.two(g), o0, xs, z, u)
     case 1n B.Says.wants{}:
       B.Road.input(P, xs, z, u)
     case 2n B.Says.gives{Fs.Turn.halt{+out}}:
@@ -117,13 +133,21 @@ def Early.at(-P: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, 
     case _ _:
       Empty
 
-# WITHIN k STEPS a Way begins, or the first module comes to the next first call with the word still 0, or the run ends
+# control has a slice for each lane, and the counts behind them, as Fits of ./lanes_main.bend asks
+def Sliced(+two: Nat, +v: Mm.Buffers) -> Data:
+  Hp.Ex(U32, n => Gc.And({W.Size(v, 0) == Some{n} : Maybe<&2, U32>}, Gc.Le(Nat.add(Nat.mul(N.Lanes.most(), Sl.Slice.size(two)), N.Lanes.most()), U32.to_nat(n))))
+
+# The program has got the pages for the lanes, so a Way begins: on what the first lane sees of v, its slice
+def Begins(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
+  Gc.And(B.Count.zero(v), Sliced(N.Prog.two(g), v)) & (@+w: Mm.Buffers -> S.View.of(v, 0n, N.Prog.two(g), w) -> Way(k, d, g, fx, s, keep, o, xs, z, w))
+
+# WITHIN k STEPS a Way begins, or the first module comes to the next first call with the word still 0, or the run ends. v: the buffers as they are, and not a slice of them: control may be shorter than one slice at the start of the program
 def Early(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
   match k:
     case 0n:
       Empty
     case 1n+p:
-      Either<Way(1n+p, d, g, fx, s, keep, o, xs, z, v), (S.Control.is(v, G.Wait.wide(), 0) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) ->
+      Either<Begins(1n+p, d, g, fx, s, keep, o, xs, z, v), (Gc.And(S.Control.is(v, G.Wait.wide(), 0), B.Placed(z)) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) ->
         Early.at(keep2 => o2 => ys => y => w => Early(p, d, g, fx, s, keep2, o2, ys, y, w), d, g, fx, s, xs, z, u, B.Status(u), o)))>
 
 # The start of the lanes
@@ -189,10 +213,30 @@ def by.input(xs: Md.Bytes(), +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s:
     case Con{+x, +rest} f:
       e => input.of(p, d, g, fx, s, z, u, x, rest, r, f(e))
 
+def act.loose(a: Tk.Act, +h: Bool, e: {B.Act.fine(a, True{}, h) == True{} : Bool}) -> {B.Act.fine(a, False{}, h) == True{} : Bool}:
+  match a e:
+    case Tk.Act.turn{} _:
+      {==}
+    case Tk.Act.bulk{_, _} _:
+      {==}
+    case Tk.Act.host{_} e:
+      e
+
+def acts.loose(as: Tk.Acts(), +h: Bool, +e: {B.Acts.fine(as, True{}, h) == True{} : Bool}) -> {B.Acts.fine(as, False{}, h) == True{} : Bool}:
+  match as:
+    case Nil{}:
+      {==}
+    case Con{+a, +rest}:
+      K.and.i(B.Act.fine(a, False{}, h), B.Acts.fine(rest, False{}, B.Act.hosts(a)), act.loose(a, h, K.and.l(B.Act.fine(a, True{}, h), B.Acts.fine(rest, True{}, B.Act.hosts(a)), e)), acts.loose(rest, B.Act.hosts(a), K.and.r(B.Act.fine(a, True{}, h), B.Acts.fine(rest, True{}, B.Act.hosts(a)), e)))
+
+def came.loose(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, h: B.Came(True{}, g, fx, s, z, v)) -> B.Came(False{}, g, fx, s, z, v):
+  (st, (+z0, (+v0, ((pl, (+r, (+hs, (+e, t)))), a)))) = h
+  (st, (z0, (v0, ((pl, (r, (hs, (acts.loose(r, False{}, e), t)))), a))))
+
 def by.start(+p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: At(p, d, g, fx, s, xs, z, u, 0n, B.Says.has{})) -> To(p, d, g, fx, s, xs, z, u, 0n, B.Says.has{}):
   match h:
     case Inl{a}:
-      Inl{a}
+      Inl{came.loose(g, fx, s, z, u, a)}
     case Inr{Tuple{_, t}}:
       Inr{t}
 

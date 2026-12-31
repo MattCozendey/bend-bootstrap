@@ -62,10 +62,10 @@ def Halted(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Sa
   Sigma<B.Vars(), ws => Sigma<S.Cpu, y => Sigma<Mm.Buffers, w => Sigma<Mm.Buffers, cs2 => Sigma<U32, q => Sigma<Nat, j => Gc.And({Loop(m, vs, cs) == Some{Me.St{ws, cs2}} : Mst()}, Gc.And(Gc.And(B.Full(ws, Ma.Vars.count()), S.Vars.cpu(ws, y)),
     Gc.And(S.Control.is(w, 0, q), Gc.And(Gc.And(Same(N.Prog.two(g), u, w), Held(N.Prog.two(g), cs, cs2, w)), Gc.And(B.Count.zero(w), Gc.And(B.Kept(Asked(q), w), Gc.Le(1n+j, k))))))) & So.Way(j, d, g, fx, s, Asked(q), o, xs, y, w)>>>>>>
 
-# or the lane is at the first call, and the loop goes on from there with i turns after the next one
+# or the lane is at a call, or behind one, and the loop goes on from there with i turns after the next one
 def Came(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +m: Nat, +vs: B.Vars(), +u: Mm.Buffers, +cs: Mm.Buffers) -> Type:
   Sigma<B.Vars(), ws => Sigma<S.Cpu, y => Sigma<Mm.Buffers, w => Sigma<Mm.Buffers, cs2 => Sigma<U32, i => Sigma<Nat, n => Gc.And({Loop(m, vs, cs) == Loop(n, ws, cs2) : Mst()}, Gc.And(Gc.And(B.Runs(ws, N.Prog.two(g), y, i), Gc.Le(1n+U32.to_nat(i), n)),
-    Gc.And(Gc.And(Same(N.Prog.two(g), u, w), Held(N.Prog.two(g), cs, cs2, w)), Gc.And(B.Count.zero(w), Gc.And({o == B.Says.has{} : B.Says}, B.Placed(y)))))) & B.Arrives(g, fx, s, y, w)>>>>>>
+    Gc.And(Gc.And(Same(N.Prog.two(g), u, w), Held(N.Prog.two(g), cs, cs2, w)), Gc.And(B.Count.zero(w), Gc.And({o == B.Says.has{} : B.Says}, B.Placed(y)))))) & B.Came(True{}, g, fx, s, y, w)>>>>>>
 
 def After(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +xs: Md.Bytes(), +m: Nat, +vs: B.Vars(), +u: Mm.Buffers, +cs: Mm.Buffers) -> Type:
   Either<Halted(k, d, g, fx, s, o, xs, m, vs, u, cs), Came(g, fx, s, o, m, vs, u, cs)>

@@ -274,6 +274,14 @@ import ./Targets/Spirv/Build/proofs/lanes_echo_touched.bend as LanesEchoOwner
 import ./Targets/Spirv/Build/proofs/lanes_boots_deal.bend as LanesBootsDeal
 import ./Targets/Spirv/Build/proofs/lanes_arrives_real.bend as LanesArrivesReal
 import ./Targets/Spirv/Build/proofs/lanes_solo_on.bend as LanesSoloOn
+import ./Targets/Spirv/Build/proofs/lanes_solo_goes.bend as LanesSoloGoes
+import ./Targets/Spirv/Build/proofs/lanes_solo_kept.bend as LanesSoloKept
+import ./Targets/Spirv/Machine/proofs/code_kept.bend as LanesCodeKept
+import ./Targets/Spirv/Build/proofs/lanes_solo_state.bend as LanesSoloState
+import ./Targets/Spirv/Build/proofs/lanes_stay_dispatch.bend as LanesStayDispatch
+import ./Targets/Spirv/Build/proofs/lanes_stay_deal.bend as LanesStayDeal
+import ./Targets/Spirv/Build/proofs/lanes_stay_words.bend as LanesStayWords
+import ./Targets/Spirv/Build/proofs/lanes_saved.bend as LanesSaved
 import ./Targets/Spirv/Build/proofs/lanes_solo_call_real.bend as LanesSoloCallReal
 import ./Targets/Spirv/Build/proofs/lanes_since.bend as LanesSince
 import ./Targets/Spirv/Build/proofs/lanes_track.bend as LanesTrack

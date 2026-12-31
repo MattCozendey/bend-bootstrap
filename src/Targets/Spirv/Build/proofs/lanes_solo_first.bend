@@ -229,8 +229,8 @@ def count.saves(+y: S.Cpu, +w: Mm.Buffers, +g: Wrote5(y, w), h: B.Count.zero(w))
   match h:
     case Inl{z}:
       Inl{moved(y, w, G.Reg.start(), 0, far(y, w, G.Reg.start(), {==}, g), z)}
-    case Inr{Tuple{z, m}}:
-      Inr{(moved(y, w, G.Reg.base(), G.Start.bytes(), far(y, w, G.Reg.base(), {==}, g), z), (%Equal.cong(MB(), Mu(), m => Maybe.bind(&2, Mm.Buffer, U32, m, c => Me.Read.of(c, 128)), Mm.Buffers.at(w, 1), Mm.Buffers.at(Saves(y, w), 1), beside(y, w, 1, {==})) : {_ == Some{0} : Mu()}; m))}
+    case Inr{Tuple{z, Tuple{m, q}}}:
+      Inr{(moved(y, w, G.Reg.base(), G.Start.bytes(), far(y, w, G.Reg.base(), {==}, g), z), ((%Equal.cong(MB(), Mu(), m => Maybe.bind(&2, Mm.Buffer, U32, m, c => Me.Read.of(c, 128)), Mm.Buffers.at(w, 1), Mm.Buffers.at(Saves(y, w), 1), beside(y, w, 1, {==})) : {_ == Some{0} : Mu()}; m), Bh.arrays.there(w, Saves(y, w), Equal.sym(MB(), Mm.Buffers.at(w, 2), Mm.Buffers.at(Saves(y, w), 2), beside(y, w, 2, {==})), q)))}
 
 def kept.saves(+keep: Bool, +y: S.Cpu, +w: Mm.Buffers, +g: Wrote5(y, w), h: B.Kept(keep, w)) -> B.Kept(keep, Saves(y, w)):
   match h:
@@ -249,14 +249,14 @@ def Run(+m: Nat, +cs: Mm.Buffers) -> Mst():
 def Works(+m: Nat, +cs: Mm.Buffers) -> Mst():
   Me.St.then(Md.Load(cs), vs => bs => Tn.Loop(m, vs, bs))
 
-# the dispatch ends, and leaves the buffers u for the host. The Way is shorter
+# the dispatch ends, and leaves the buffers u for the host. The Way is shorter. It wrote no word of control behind its machine (Tail), and not the program (`machine` of ../../Machine/proofs/code_kept.bend)
 def Ends(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +r: U32, +w: Nat, +xs: Md.Bytes(), +m: Nat, +cs: Mm.Buffers) -> Type:
-  Sigma<B.Vars(), ws => Sigma<Mm.Buffers, u => {Run(m, cs) == Some{Me.St{ws, u}} : Mst()} & Sigma<Nat, j => Gc.Le(1n+j, k) & Sh.Asked(j, d, o, g, fx, s, r, w, xs, u)>>>
+  Sigma<B.Vars(), ws => Sigma<Mm.Buffers, u => Gc.And({Run(m, cs) == Some{Me.St{ws, u}} : Mst()}, Fr.Tail(N.Prog.two(g), cs, u)) & Sigma<Nat, j => Gc.Le(1n+j, k) & Sh.Asked(j, d, o, g, fx, s, r, w, xs, u)>>>
 
-# the lane is at the first call, with i turns after the next one, and n passes of the loop. v: its view. It wrote no word of control behind its machine, in no slice (Tail)
+# the lane is at a call, or behind one, with i turns after the next one, and n passes of the loop. v: its view. It wrote no word of control behind its machine, in no slice (Tail)
 def Comes(+o: B.Says, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +r: U32, +w: Nat, +m: Nat, +cs: Mm.Buffers) -> Type:
   Sigma<B.Vars(), ws => Sigma<S.Cpu, y => Sigma<Mm.Buffers, v => Sigma<Mm.Buffers, u => Sigma<U32, i => Sigma<Nat, n => Gc.And({Works(m, cs) == Tn.Loop(n, ws, u) : Mst()}, Gc.And(Gc.And(B.Runs(ws, N.Prog.two(g), y, i), Gc.Le(1n+U32.to_nat(i), n)),
-    Gc.And(Gc.And(Gc.And(S.View.of(u, 0n, N.Prog.two(g), v), Fr.Tail(N.Prog.two(g), cs, u)), Gc.And(So.Blank(v, N.Prog.two(g)), A.Rest(g, r, 0, w, u))), Gc.And(B.Memory(v), Gc.And(B.Count.zero(v), Gc.And({o == B.Says.has{} : B.Says}, B.Placed(y))))))) & B.Arrives(g, fx, s, y, v)>>>>>>
+    Gc.And(Gc.And(Gc.And(S.View.of(u, 0n, N.Prog.two(g), v), Fr.Tail(N.Prog.two(g), cs, u)), Gc.And(So.Blank(v, N.Prog.two(g)), A.Rest(g, r, 0, w, u))), Gc.And(B.Memory(v), Gc.And(B.Count.zero(v), Gc.And({o == B.Says.has{} : B.Says}, B.Placed(y))))))) & B.Came(True{}, g, fx, s, y, v)>>>>>>
 
 # A DISPATCH OF THE FIRST MODULE. m: the most passes of the loop. n: the turns after the first one, as the host wrote them
 def First.law() -> Type:
@@ -281,10 +281,11 @@ def stops.of(+j: Nat, +k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Sx.Fix
   (b1, b2) = sa
   (+u, (e, (+vw, t2))) = h
   +two = N.Prog.two(g)
+  +tl = {Bh.both.trans(Nat.sub(Nat.mul(N.Lanes.most(), Sl.Slice.size(two)), Sl.Slice.links(two)), cs, cs2, u, Sl.Slice.links(two), t, t2) : Fr.Tail(two, cs, u)}
   +x = Saves(y, w)
   +b = {Bh.both.trans(128n, v, w, x, Sl.Slice.links(two), b1, sv) : Behind(two, v, x)}
   +st2 = {moved(y, w, 0, q, near(y, w, 0, {==}, {==}, {==}, {==}, {==}, g5), st) : S.Control.is(x, 0, q)}
-  (ws, (u, (run(m, cs, vs, ws, cs2, u, a, l, e), (j, (le, (x, (y, (((vw, saved(y, w, g5)), ((blank(two, v, x, b, bl), Fr.rest(g, r, 0, n0, cs, u, Bh.both.trans(Nat.sub(Nat.mul(N.Lanes.most(), Sl.Slice.size(two)), Sl.Slice.links(two)), cs, cs2, u, Sl.Slice.links(two), t, t2), (x, vw), rs)),
+  (ws, (u, ((run(m, cs, vs, ws, cs2, u, a, l, e), tl), (j, (le, (x, (y, (((vw, saved(y, w, g5)), ((blank(two, v, x, b, bl), Fr.rest(g, r, 0, n0, cs, u, tl, (x, vw), rs)),
     ((q, (st2, kept.saves(Tn.Asked(q), y, w, g5, kept))), (memory.saves(y, w, memory(v, w, b2, mem)), count.saves(y, w, g5, c))))),
       (%Equal.sym(U32, Sv.Spirv.control(x, 0), q, Bh.control(x, 0, q, st2)) : So.Way(j, d, g, fx, s, Bh.Keep(_), o, xs, y, x); way(j, d, g, fx, s, Tn.Asked(q), o, xs, y, y, w, f, g5, wy))))))))))
 
