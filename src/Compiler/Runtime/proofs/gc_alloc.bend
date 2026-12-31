@@ -246,7 +246,7 @@ def ended.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2,
   start: Starts(k, y, fs, b, m, r, g, at, m1, r1, h), +c: Ft.Cap(Sp.Pages.most(), end), +grants: Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)), +ds: List<&2, A.Blk>, +fl: Lws.Low, +x2: Sp.Tree, +kp: Ke.Flat.kept(Lws.Low.flat(fl), Hp.Eng.max(g), ds, One(x), One(x2)), e: Rm.Got,
   +run: {Ti.Tidy(4n+k, at, 1n, Sp.Alloc.words(b), 0n, Hp.State.of(m1, r1, h), fs) == Rm.Got.res(e) : Nt.Res}, +got: Rm.Got.is(y, lq, fl, False{}, g, One(x2), Sp.Alloc.words(b), e)) -> Ended(y, lq, fs, m, r, g, x, b, ds):
   match e run got:
-    case Rm.Got.goes{+to, +m2, +rg, +h2, +cs} +run2 Tuple{Tuple{Tuple{lw, _}, _}, Tuple{f1, Tuple{f2, Tuple{f3, Tuple{f4, Tuple{f5, Tuple{f6, Tuple{f7, Tuple{f8, Tuple{f9, _}}}}}}}}}}:
+    case Rm.Got.goes{+to, +m2, +rg, +h2, +cs} +run2 Tuple{Tuple{Tuple{Tuple{lw, _}, _}, _}, Tuple{f1, Tuple{f2, Tuple{f3, Tuple{f4, Tuple{f5, Tuple{f6, Tuple{f7, Tuple{f8, Tuple{f9, Tuple{te, _}}}}}}}}}}}:
       +a = Sp.Alloc.words(b)
       +w = Nt.Mem.get(m2, to)
       +rs = By.Regs.settled(y, b, rg)
@@ -266,7 +266,7 @@ def ended.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2,
             two.next(p, 2n+k, 4n+k, L.le.up(2n, 2n+k), By.Alloc(1n+p, b, Hp.State.of(m, r, g), fs), Nt.Ins.run(1n+p, By.Code.gather(y), By.Ls(b, [Nt.Wd.adr{at}]), Hp.State.of(m1, r1, h), fs), Ti.Tidy(p, at, 1n, a, 0n, Hp.State.of(m1, r1, h), fs),
               Nt.Res.ret{Nt.Wd.adr{to}, Hp.State.of(m2, rg, h2)}, By.Last.res(y, b, w, m2, rg, h2), start(p),
               St.later(p, 4n+k, Nt.Fn.rt{Rt.Rt.tidy()}, Ti.Words(at, 1n, a, 0n), Hp.State.of(m1, r1, h), fs, Nt.Wd.adr{to}, Hp.State.of(m2, rg, h2), run2),
-              x0 => By.found.goes(p, y, fs, b, small, end, c, at, m1, r1, h, to, m2, rg, h2, en2, f2, c2, f8, room, Mj.fine.slack(y, fine), placed, x0), x0 => By.found.more(p, y, fs, b, small, end, c, at, m1, r1, h, x0)))
+              x0 => By.found.goes(p, y, fs, b, small, end, c, at, m1, r1, h, to, m2, rg, h2, en2, f2, c2, K.le.trans(Nat.add(1n, to), Rm.Top(rg), en2, f8, te), room, Mj.fine.slack(y, fine), placed, x0), x0 => By.found.more(p, y, fs, b, small, end, c, at, m1, r1, h, x0)))
           : Sp.Runs(p, Hp.Eng.max(g), By.Alloc(1n+p, b, Hp.State.of(m, r, g), fs), Sp.End.alloced(goes, b))))))
     case Rm.Got.full{+m2, +rg, +h2} +run2 Tuple{gr, Tuple{no, why}}:
       +a = Sp.Alloc.words(b)
@@ -350,7 +350,7 @@ def ended(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2, Nt
   +small: Sp.Le(Sp.Alloc.words(b), U32.to_nat(Sp.Ask.most())), +asks: Sp.Lim.asks(lq, x, Sp.Alloc.words(b)), +holds: Sp.Holds(x, m, new, old, Sp.Regs.next(r)), +ds: List<&2, A.Blk>, +flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, Hp.Eng.max(g)), +valid: Ke.Valid(x, ds), +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +k: Nat, +ok: En.Engine(g), +much: Ti.Much(g, k),
   +steps: Sp.Le(4n+k, Sp.Steps(Hp.Eng.max(g))), +fits: Sp.Lim.fits(y, lq, Hp.State.of(m, r, g), r), re: Rs.Reserved(y, lq, 2n+k, 1n, m, r, g, new, old, fs)) -> Ended(y, lq, fs, m, r, g, x, b, ds):
   (+p, (+pre, +kept)) = re
-  from.reserved(y, lq, fs, m, r, g, x, b, le, new, old, Mj.good.of(y, lq, fs, One(x), Sp.Alloc.words(b), fine, Cr.core(y, fs, linked), Cr.few.of(lq, 1n, {==}), asks.one(lq, x, Sp.Alloc.words(b), asks), small), linked, small, holds, ds, flat, valid, pg, k, ok, much, steps, Cl.bound.of(y, lq, m, r, g, fits), Cl.grants.of(y, lq, m, r, g, fits), p, pre, kept)
+  from.reserved(y, lq, fs, m, r, g, x, b, le, new, old, Mj.good.of(y, lq, fs, One(x), Sp.Alloc.words(b), fine, Cr.core(y, fs, linked), Cr.few.of(lq, 1n, {==}), asks.one(lq, x, Sp.Alloc.words(b), asks), Ft.wide.up(Sp.Alloc.words(b), small)), linked, small, holds, ds, flat, valid, pg, k, ok, much, steps, Cl.bound.of(y, lq, m, r, g, fits), Cl.grants.of(y, lq, m, r, g, fits), p, pre, kept)
 
 # k is a variable here: Bend would count its words
 def ended.any(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +x: Sp.Tree, +b: Nat, +le: Sp.Le(b, Rt.Layout.input(y)), +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>,

@@ -86,6 +86,17 @@ def Here.past(h: Ss.Here, a: Nat) -> Data:
     case Ss.Here{_, r, _, _, _}:
       Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), a)
 
+# the k words at the address a are none that such a run writes: they are past those words, or between the fixed ones and the cells
+def Here.apart(h: Ss.Here, +a: Nat, +k: Nat) -> Data:
+  match h:
+    case Ss.Here{_, +r, _, _, _}:
+      Gc.Alt(Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), a), Gc.And(Gc.Le(24n, a), Gc.Le(Nat.add(k, a), Gc.Regs.hp(r))))
+
+def past.apart(h: Ss.Here, -a: Nat, -k: Nat, p: Here.past(h, a)) -> Here.apart(h, a, k):
+  match h:
+    case Ss.Here{_, _, _, _, _}:
+      Inl{p}
+
 # in the memory m the cells of h are as they were, and so are the k words at the address a; the
 # flat arrays are good
 def Here.keeps(h: Ss.Here, +m: List<&2, Nt.Wd>, +a: Nat, +k: Nat) -> Data:

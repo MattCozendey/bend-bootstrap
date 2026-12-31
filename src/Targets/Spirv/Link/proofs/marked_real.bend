@@ -48,4 +48,4 @@ def After() -> Mm.Buffers:
   Or.none(B.Slide.locals(Slid(), 200, Cd.Low8(7n), Cd.Low8(5n)))
 
 def next() -> Sigma<&2, &2, Bs.Vs(), +ws => K.P2(K.P2(Mt.Does(Gr.Group.turn(), Tn.Vars(), Memory(), ws, After()), B.V(ws, Ma.Pc(), 44)), K.P2({Bs.Mask(Mt.Changed(), ws) == Bs.Mask(Mt.Changed(), Tn.Vars()) : Bs.Vs()}, K.P2(B.V(ws, Ma.Left(), 8), B.V(ws, Ma.Run(), 1))))>:
-  Ms.slide.next()(Tn.Vars(), Memory(), After(), Slid(), 200, 40, 9, 1, Cd.Low8(4n), 0, Cd.Low8(2n), 0, Cd.Low8(7n), Cd.Low8(5n), Cd.Low8(2n), Cd.Low8(7n), {==}, (({==}, {==}), ({==}, {==})), ({==}, {==}), (({==}, {==}), ({==}, {==})), (({==}, {==}), ({==}, ({==}, {==}))), {==}, {==}, {==}, {==})
+  Ms.slide.next()(Tn.Vars(), Memory(), After(), Slid(), 200, 40, 9, 1, Cd.Low8(4n), 0, Cd.Low8(2n), 0, Cd.Low8(7n), Cd.Low8(5n), Cd.Low8(2n), Cd.Low8(7n), {==}, (({==}, {==}), ({==}, {==})), ({==}, {==}), (({==}, {==}), ({==}, {==})), (({==}, {==}), ({==}, ({==}, ({==}, {==})))), {==}, {==}, {==}, {==})

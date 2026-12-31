@@ -222,10 +222,24 @@ def Choice.last() -> Choice:
 type Next is Data:
   Next{c: Choice, is_last: Bool, rest: List<&2, Choice>}
 
-def Next.of(cs: List<&2, Choice>) -> Next:
-  match cs:
-    case Nil{}: Next{Choice.last(), True{}, Nil{}}
-    case Con{c, rest}: Next{c, False{}, rest}
+# the word of the user, which only main hears
+def Say.is_user(-A: Data, s: Ro.Say<A>) -> Bool:
+  match s:
+    case Ro.Say.begin{_}: True{}
+    case Ro.Say.response{_}: True{}
+    case _: False{}
+
+def Says.has_user(-A: Data, ss: List<&2, Ro.Say<A>>) -> Bool:
+  match ss:
+    case Nil{}: False{}
+    case Con{s, rest}: Say.is_user(A, s) || Says.has_user(A, rest)
+
+# without a choice left: the word of the user starts main, so nobody is taken in then
+def Next.of(cs: List<&2, Choice>, has_user: Bool) -> Next:
+  match cs has_user:
+    case Nil{} True{}: Next{Choice{Nil{}, Nil{}, Nil{}}, True{}, Nil{}}
+    case Nil{} False{}: Next{Choice.last(), True{}, Nil{}}
+    case Con{c, rest} _: Next{c, False{}, rest}
 
 # lent: all that the role published, to say what the host may protect. Only this statement has it. row: the bytes of the step that runs now
 type Held is Data:
@@ -273,15 +287,10 @@ def Both.start(~Da: Data, ~Db: Data, ~A: Data, ~B: Data, ~start_a: T.Bytes() -> 
     case Con{m, rest}: Both.start.of(~Da, ~Db, ~A, ~B, ~start_a, ~start_b, F.Bytes.unpack(rest), Nat.is_eq(Word.to_nat(8n, m), 1n), d)
     case Nil{}: Both.start.of(~Da, ~Db, ~A, ~B, ~start_a, ~start_b, None{}, False{}, d)
 
-def Body.read(x: Maybe<&2, T.Bytes()>, n: Nat) -> Maybe<&2, T.Bytes()>:
-  match x:
-    case Some{+bs}: Bool.pick(Maybe<&2, T.Bytes()>, Nat.is_eq(Ro.size(bs), n), Some{bs}, None{})
-    case None{}: None{}
-
 # the address of a block is the number of its body
 def Both.read(~A: Data, ~B: Data, x: Both<A, B>, a: Nat, n: Nat) -> Maybe<&2, T.Bytes()>:
   match x:
-    case Both{_, _, _, h, _, _, _}: Body.read(Heap.get(~T.Bytes(), h, U32.from_nat(a)), n)
+    case Both{_, _, _, h, _, _, _}: Ro.Bytes.exact(Heap.get(~T.Bytes(), h, U32.from_nat(a)), n)
 
 def Pulses(-A: Data, -B: Data) -> Data:
   Maybe<&2, H.Pulse<Both<A, B>>>
@@ -354,9 +363,15 @@ def Both.end.if(~A: Data, ~B: Data, is_over: Bool, +x: Both<A, B>, w: L.Who, o: 
     case True{}: Some{H.Pulse.end{x, o}}
     case False{}: next(Both.with_link(~A, ~B, x, L.Link.died(Both.link(~A, ~B, x), w)))
 
-# the role w ended with o. The pair ends with its main, and lives on without a helper
-def Both.end(~A: Data, ~B: Data, +x: Both<A, B>, +w: L.Who, o: Oc.Outcome, next: Both<A, B> -> Pulses(A, B)) -> Pulses(A, B):
-  Both.end.if(~A, ~B, Both.is_main(~A, ~B, x, w), x, w, o, next)
+def Outcome.is_short(o: Oc.Outcome) -> Bool:
+  match o:
+    case Oc.Outcome.not_done{}: True{}
+    case _: False{}
+
+# the role w ended with o. The pair ends with its main, and lives on without a helper. A role with too little fuel ends the pair in the same way: End.is_right
+# (role.bend) allows not_done only without Due, and Due holds for a helper too
+def Both.end(~A: Data, ~B: Data, +x: Both<A, B>, +w: L.Who, +o: Oc.Outcome, next: Both<A, B> -> Pulses(A, B)) -> Pulses(A, B):
+  Both.end.if(~A, ~B, Both.is_main(~A, ~B, x, w) || Outcome.is_short(o), x, w, o, next)
 
 def Tell.heard(~A: Data, ~B: Data, ~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, t: Maybe<&2, Ro.Tell>, y: X, x: Both<A, B>, w: L.Who, next: Both<A, B> -> Pulses(A, B)) -> Pulses(A, B):
   match t:
@@ -434,7 +449,7 @@ def Both.hear(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes(
   ~gives_a: R.Reach, ~gives_b: R.Reach, ~takes_a: R.Reach, ~takes_b: R.Reach,
   row: Maybe<&2, List<&2, Ro.Say<T.Bytes()>>>, f: Nat, +x: Both<A, B>) -> Pulses(A, B):
   match row:
-    case Some{ss}: Both.next(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, Next.of(Both.choices(~A, ~B, x)), ss, f, x)
+    case Some{+ss}: Both.next(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, Next.of(Both.choices(~A, ~B, x), Says.has_user(T.Bytes(), ss)), ss, f, x)
     case None{}: Some{H.Pulse.end{x, Oc.Outcome.unsupported{}}}
 
 # The pair copies its input, so it does not look at mapped. It uses the place of a block again when nobody needs the block. So it gives with Never, and does not look at live

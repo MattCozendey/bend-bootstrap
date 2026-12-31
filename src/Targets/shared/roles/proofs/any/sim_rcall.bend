@@ -1,0 +1,104 @@
+# sim_rcall.bend of Compiler/Select/proofs, for each list gs of functions that has those of fine.bend. Made by a script
+
+import Base
+import ../../../../../Shared/shared.bend as Sd
+import ../../../../../Shared/proofs/kit.bend as K
+import ../../../../../Compiler/Code/impl.bend as Cd
+import ../../../../../Compiler/Native/impl.bend as Nt
+import ../../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../../Compiler/Select/impl.bend as Sl
+import ../../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../../Compiler/Select/proofs/rel.bend as Re
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../../Compiler/Select/proofs/sim_then.bend as Th
+import ../../../../../Compiler/Select/proofs/sim_heap.bend as Sh
+import ../../../../../Compiler/Select/proofs/sim_run.bend as Sr
+import ../../../../../Compiler/Select/proofs/sim_val.bend as Sv
+import ../../../../../Compiler/Select/proofs/sim_env.bend as Se
+import ../../../../../Compiler/Select/proofs/sim_end.bend as Sn
+import ../../../../../Compiler/Select/proofs/sim_round.bend as Rd
+import ../../../../../Compiler/Select/proofs/sim_words.bend as Wo
+import ../../../../../Compiler/Select/proofs/sim_rkit.bend as Rk
+import ../../../../../Compiler/Select/proofs/sim_take.bend as Tk
+import ../../../../../Compiler/Select/proofs/sim_dispatch.bend as Dp
+import ../../../../../Shared/proofs/nums.bend as Nu
+import ./sim_dispatch.bend as Dp9
+import ./sim_makes.bend as Mk9
+import ./sim_round.bend as Rd9
+import ./sim_rkit.bend as Rk9
+import ./sim_take.bend as Tk9
+import ../../../../../Compiler/Select/proofs/sim_rcall.bend as Own9
+import ../closed.bend as Cl
+
+def applied(+gs: Cl.Funs(), +h0: Ss.Here, v: Fl.Val, +x: Ss.Fix, +n: Nat, +c: Ss.Call, +d0: Bool, +u: Fl.Val, +fs: List<&2, Fl.Frame>, +r: Nt.Res, +s: Nt.State, +step: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.app(Ss.Fix.bs(x), d0, v, u, fs) : Fl.Step}, +to: {Th.Call.then(c) == Th.App.then(d0, v, u, fs) : Th.Then}, +one: {Rd.Call.rank(c) == 1n : Nat},
+  +less: Gc.Le(Gc.Tree.words(Gc.Tree.con{Re.Tree.of(v), Gc.Tree.con{Re.Tree.of(u), Re.Flag.trees(d0, Re.Frames.tree(fs))}}), Nat.add(Nu.n17(), Rd.Call.words(c))), a: Mk9.Applied(gs, h0, v, x, n, d0, u, fs, r, s)) -> Rd9.Round(gs, h0, x, Sn.Code.steps(x), 1n, n, c, r):
+  match v:
+    case Fl.Val.lab{+k1}:
+      Rk9.halt(gs, h0, x, n, c, r, s, step, a)
+    case Fl.Val.rfl{}:
+      Rk9.halt(gs, h0, x, n, c, r, s, step, a)
+    case Fl.Val.opq{}:
+      Rk9.halt(gs, h0, x, n, c, r, s, step, a)
+    case Fl.Val.tup{+q1, +a1, +b1}:
+      Rk9.halt(gs, h0, x, n, c, r, s, step, a)
+    case Fl.Val.ctor{+k1, +vs1}:
+      Rk9.halt(gs, h0, x, n, c, r, s, step, a)
+    case Fl.Val.nat{+n1}:
+      Rk9.halt(gs, h0, x, n, c, r, s, step, a)
+    case Fl.Val.u32{+u1}:
+      Rk9.halt(gs, h0, x, n, c, r, s, step, a)
+    case Fl.Val.word{+n1, +w1}:
+      Rk9.halt(gs, h0, x, n, c, r, s, step, a)
+    case Fl.Val.odd{+k1}:
+      Rk9.halt(gs, h0, x, n, c, r, s, step, a)
+    case Fl.Val.fun{+f1, +vs1}:
+      Rk9.pass(gs, h0, x, n, c, Ss.Call.block{f1, Fl.Way.fun{d0}, Fl.Val.con{u, vs1}, fs}, r, step, Inl{to}, (%Equal.sym(Nat, Rd.Call.rank(c), 1n, one) : Gc.Lt(0n, _); {==}), _ => less, a)
+    case Fl.Val.exp{+f1, +vs1}:
+      Rk9.halt(gs, h0, x, n, c, r, s, step, a)
+    case Fl.Val.nil{}:
+      Rk9.halt(gs, h0, x, n, c, r, s, step, a)
+    case Fl.Val.con{+a1, +b1}:
+      Rk9.halt(gs, h0, x, n, c, r, s, step, a)
+
+def app(+gs: Cl.Funs(), +t: Bool, +d0: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +lb: List<&2, Word(8n)>, +v: Fl.Val, +u: Fl.Val, +fs: List<&2, Fl.Frame>, +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 3n), +i: Sv.Ad, +j: Sv.Ad, +wk: Nt.Wd, +h1: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, i)), +h2: Ss.Here.holds(h, Re.Tree.of(u), Sv.Val.word(u, j)), +hk: Ss.Here.holds(h, Re.Frames.tree(fs), wk), +term: Ss.T(Fl.Val.is_term(v)), +o1: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +o2: Ss.T(Re.Val.is_good(u, Re.Place.value{})), +gf: Ss.T(Re.Frames.are_good(fs)), +step: {Ss.Call.step(Ss.Fix.bs(x), Ss.Call.call{t, lb, v, u, fs}) == Fl.Step.app(Ss.Fix.bs(x), d0, v, u, fs) : Fl.Step}, +to: {Th.Call.then(Ss.Call.call{t, lb, v, u, fs}) == Th.App.then(d0, v, u, fs) : Th.Then}) -> Rd9.Round(gs, h, x, Sn.Code.steps(x), 1n, n, Ss.Call.call{t, lb, v, u, fs}, Nt.Ins.run(n, Sl.Ins.app(d0, Rt.L(1n), Rt.L(2n), Rt.L(3n)), [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk], Ss.Here.state(h), gs)):
+  applied(gs, h, v, x, n, Ss.Call.call{t, lb, v, u, fs}, d0, u, fs, Nt.Ins.run(n, Sl.Ins.app(d0, Rt.L(1n), Rt.L(2n), Rt.L(3n)), [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk], Ss.Here.state(h), gs), Ss.Here.state(h), step, to, {==}, Own9.words(d0, Re.Tree.of(v), Re.Tree.of(u), Re.Frames.tree(fs), Nt.Wd.lab{lb}),
+    Mk9.app(gs, v, x, fine, n, d0, fs, Rt.L(1n), Rt.L(2n), Rt.L(3n), [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk], h, (live, Sh.room.less(h, 0n, 3n, room)), i, j, u, Se.exp.loc(h, 1n, [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk], Sv.Val.word(v, i), {==}), h1, o1, Se.exp.loc(h, 2n, [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk], Sv.Val.word(u, j), {==}), h2, o2, gf, wk, Se.exp.loc(h, 3n, [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk], wk, {==}), hk, term))
+
+def eval.on(+gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +lb: List<&2, Word(8n)>, +v: Fl.Val, +u: Fl.Val, +fs: List<&2, Fl.Frame>, +h: Ss.Here, +room: Ss.Here.room(h, 3n), +i: Sv.Ad, +j: Sv.Ad, +wk: Nt.Wd, +h2: Ss.Here.holds(h, Re.Tree.of(u), Sv.Val.word(u, j)), +o1: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +o2: Ss.T(Re.Val.is_good(u, Re.Place.value{})), +gf: Ss.T(Re.Frames.are_good(fs)), +e: {Sd.Name.is_eq(lb, Cd.Name.quan(True{})) == False{} : Bool}, +tu: Ss.T(Fl.Val.is_term(u)), +w: Nt.Wd, +h3: Ss.Here, +live3: Ss.Here.live(x, h3), +after: Ss.Here.after(3n, h, h3), +hw: Ss.Here.holds(h3, Re.Frames.tree(Con{Fl.Frame{Fl.Rt.app(), Fl.Val.con{v, Fl.Val.nil{}}}, fs}), w)) -> Rd9.Round(gs, h3, x, Sn.Code.steps(x), 1n, n, Ss.Call.call{True{}, lb, v, u, fs}, Nt.Ins.run(n, Sl.Ins.eval(Rt.L(2n), Rt.L(4n)), [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk, w], Ss.Here.state(h3), gs)):
+  Rk9.next(gs, h3, x, n, Ss.Call.call{True{}, lb, v, u, fs}, Rk.Eval.state(u, Con{Fl.Frame{Fl.Rt.app(), Fl.Val.con{v, Fl.Val.nil{}}}, fs}), Ss.Eval.call(Fl.Val.is_data(u), u, Con{Fl.Frame{Fl.Rt.app(), Fl.Val.con{v, Fl.Val.nil{}}}, fs}), Nt.Ins.run(n, Sl.Ins.eval(Rt.L(2n), Rt.L(4n)), [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk, w], Ss.Here.state(h3), gs), Own9.eval.step(Ss.Fix.bs(x), lb, v, u, fs, e),
+    Equal.trans(Fl.Step, Fl.State.step(Ss.Fix.bs(x), Rk.Eval.state(u, Con{Fl.Frame{Fl.Rt.app(), Fl.Val.con{v, Fl.Val.nil{}}}, fs})), Fl.Step.eval(Ss.Fix.bs(x), u, Con{Fl.Frame{Fl.Rt.app(), Fl.Val.con{v, Fl.Val.nil{}}}, fs}), Ss.Call.step(Ss.Fix.bs(x), Ss.Eval.call(Fl.Val.is_data(u), u, Con{Fl.Frame{Fl.Rt.app(), Fl.Val.con{v, Fl.Val.nil{}}}, fs})), Rk.state.step(Ss.Fix.bs(x), u, Con{Fl.Frame{Fl.Rt.app(), Fl.Val.con{v, Fl.Val.nil{}}}, fs}, tu), Rk.eval.step(Ss.Fix.bs(x), u, Con{Fl.Frame{Fl.Rt.app(), Fl.Val.con{v, Fl.Val.nil{}}}, fs})), Inl{{==}}, good => Wo.eval.call(Fl.Val.is_data(u), u, Con{Fl.Frame{Fl.Rt.app(), Fl.Val.con{v, Fl.Val.nil{}}}, fs}, good),
+    Mk9.eval(gs, x, fine, n, Con{Fl.Frame{Fl.Rt.app(), Fl.Val.con{v, Fl.Val.nil{}}}, fs}, u, Rt.L(2n), Rt.L(4n), [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk, w], h3, (live3, Sh.room.after(3n, h, h3, after, 0n, room)), j, Se.exp.loc(h3, 2n, [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk, w], Sv.Val.word(u, j), {==}), Sh.keep(3n, h, h3, after, Re.Tree.of(u), Sv.Val.word(u, j), h2), o2,
+      K.and.i(Re.Val.is_good(Fl.Val.con{v, Fl.Val.nil{}}, Re.Place.held{}), Re.Frames.are_good(fs), K.and.i(Re.Val.is_good(v, Re.Place.value{}), True{}, o1, {==}), gf), tu, w, Se.exp.loc(h3, 4n, [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk, w], w, {==}), hw))
+
+def eval(+gs: Cl.Funs(), m: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +lb: List<&2, Word(8n)>, +v: Fl.Val, +u: Fl.Val, +fs: List<&2, Fl.Frame>, +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 3n), +i: Sv.Ad, +j: Sv.Ad, +wk: Nt.Wd, +h1: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, i)), +h2: Ss.Here.holds(h, Re.Tree.of(u), Sv.Val.word(u, j)), +hk: Ss.Here.holds(h, Re.Frames.tree(fs), wk), +o1: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +o2: Ss.T(Re.Val.is_good(u, Re.Place.value{})), +gf: Ss.T(Re.Frames.are_good(fs)), +e: {Sd.Name.is_eq(lb, Cd.Name.quan(True{})) == False{} : Bool}, +em: {Fl.Val.is_term(u) == m : Bool}) -> Rd9.Round(gs, h, x, Sn.Code.steps(x), 1n, n, Ss.Call.call{True{}, lb, v, u, fs}, Nt.Ins.run(n, Rt.Call.live(True{}), [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk], Ss.Here.state(h), gs)):
+  match m:
+    case True{}:
+      Tk9.frame(gs, x, fine, n, h, live, room, Fl.Rt.app(), Rt.L(3n), Sl.Ins.eval(Rt.L(2n), Rt.L(4n)), [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk], wk, Se.exp.loc(h, 3n, [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk], wk, {==}), fs, hk, v, Rt.L(1n), i, Se.exp.loc(h, 1n, [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk], Sv.Val.word(v, i), {==}), h1, r => Rd9.Round(gs, h, x, Sn.Code.steps(x), 1n, n, Ss.Call.call{True{}, lb, v, u, fs}, r),
+        +w => +h3 => +live3 => +after => since => +hw => Rd9.since(gs, h, h3, x, Sn.Code.steps(x), 1n, n, Ss.Call.call{True{}, lb, v, u, fs}, Nt.Ins.run(n, Sl.Ins.eval(Rt.L(2n), Rt.L(4n)), [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk, w], Ss.Here.state(h3), gs), since, eval.on(gs, x, fine, n, lb, v, u, fs, h, room, i, j, wk, h2, o1, o2, gf, e, em, w, h3, live3, after, hw)))
+    case False{}:
+      Rk9.wrong.next(gs, h, x, n, Ss.Call.call{True{}, lb, v, u, fs}, Rk.Eval.state(u, Con{Fl.Frame{Fl.Rt.app(), Fl.Val.con{v, Fl.Val.nil{}}}, fs}), Nt.Ins.run(n, Rt.Call.live(True{}), [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk], Ss.Here.state(h), gs), Own9.eval.step(Ss.Fix.bs(x), lb, v, u, fs, e), Rk.state.wrong(Ss.Fix.bs(x), u, Con{Fl.Frame{Fl.Rt.app(), Fl.Val.con{v, Fl.Val.nil{}}}, fs}, em))
+
+def first(+gs: Cl.Funs(), b: Bool, t: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +lb: List<&2, Word(8n)>, +v: Fl.Val, +u: Fl.Val, +fs: List<&2, Fl.Frame>, +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 3n), +i: Sv.Ad, +j: Sv.Ad, +wk: Nt.Wd, +h1: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, i)), +h2: Ss.Here.holds(h, Re.Tree.of(u), Sv.Val.word(u, j)), +hk: Ss.Here.holds(h, Re.Frames.tree(fs), wk), +term: Ss.T(Fl.Val.is_term(v)), +o1: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +o2: Ss.T(Re.Val.is_good(u, Re.Place.value{})), +gf: Ss.T(Re.Frames.are_good(fs)), +e: {Sd.Name.is_eq(lb, Cd.Name.quan(True{})) == b : Bool}) -> Rd9.Round(gs, h, x, Sn.Code.steps(x), 1n, n, Ss.Call.call{t, lb, v, u, fs}, Nt.Ins.run(n, Sr.Pick(b, Sl.Ins.app(True{}, Rt.L(1n), Rt.L(2n), Rt.L(3n)), Rt.Call.live(t)), [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk], Ss.Here.state(h), gs)):
+  match b t:
+    case True{} True{}:
+      app(gs, True{}, True{}, x, fine, n, lb, v, u, fs, h, live, room, i, j, wk, h1, h2, hk, term, o1, o2, gf, Own9.dead.step(True{}, Ss.Fix.bs(x), lb, v, u, fs, e), Own9.dead.then(True{}, lb, v, u, fs, e))
+    case True{} False{}:
+      app(gs, False{}, True{}, x, fine, n, lb, v, u, fs, h, live, room, i, j, wk, h1, h2, hk, term, o1, o2, gf, Own9.dead.step(False{}, Ss.Fix.bs(x), lb, v, u, fs, e), Own9.dead.then(False{}, lb, v, u, fs, e))
+    case False{} True{}:
+      eval(gs, Fl.Val.is_term(u), x, fine, n, lb, v, u, fs, h, live, room, i, j, wk, h1, h2, hk, o1, o2, gf, e, {==})
+    case False{} False{}:
+      app(gs, False{}, False{}, x, fine, n, lb, v, u, fs, h, live, room, i, j, wk, h1, h2, hk, term, o1, o2, gf, Own9.live.step(Ss.Fix.bs(x), lb, v, u, fs, e), Own9.live.then(lb, v, u, fs, e))
+
+def code(+gs: Cl.Funs(), +t: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +lb: List<&2, Word(8n)>, +v: Fl.Val, +u: Fl.Val, +fs: List<&2, Fl.Frame>, +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 3n), +i: Sv.Ad, +j: Sv.Ad, +wk: Nt.Wd, +h1: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, i)), +h2: Ss.Here.holds(h, Re.Tree.of(u), Sv.Val.word(u, j)), +hk: Ss.Here.holds(h, Re.Frames.tree(fs), wk), +term: Ss.T(Fl.Val.is_term(v)), +o1: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +o2: Ss.T(Re.Val.is_good(u, Re.Place.value{})), +gf: Ss.T(Re.Frames.are_good(fs))) -> Rd9.Round(gs, h, x, Sn.Code.steps(x), 1n, n, Ss.Call.call{t, lb, v, u, fs}, Nt.Ins.run(n, Dp.Call.code(t), [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk], Ss.Here.state(h), gs)):
+  +run: Dp.Run = Dp.Run{x, n, Ss.Call.call{t, lb, v, u, fs}, [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk], h}
+  Dp9.choose(gs, run, 0n, Nt.Wd.lab{lb}, Sd.Name.is_eq(lb, Cd.Name.quan(True{})), Nt.Test.lab{Cd.Name.quan(True{})}, Sl.Ins.app(True{}, Rt.L(1n), Rt.L(2n), Rt.L(3n)), Rt.Call.live(t), {==}, {==}, first(gs, Sd.Name.is_eq(lb, Cd.Name.quan(True{})), t, x, fine, n, lb, v, u, fs, h, live, room, i, j, wk, h1, h2, hk, term, o1, o2, gf, {==}))
+
+def body(+gs: Cl.Funs(), +t: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +lb: List<&2, Word(8n)>, +v: Fl.Val, +u: Fl.Val, +fs: List<&2, Fl.Frame>, +good: Ss.T(Ss.Call.is_good(Ss.Call.call{t, lb, v, u, fs})), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 3n), +ws: List<&2, Nt.Wd>, +all: Ss.Here.all(h, Ss.Call.trees(Ss.Call.call{t, lb, v, u, fs}), ws)) -> Rd9.Round(gs, h, x, Sn.Code.steps(x), 1n, n, Ss.Call.call{t, lb, v, u, fs}, Nt.Ins.run(n, Dp.Call.code(t), ws, Ss.Here.state(h), gs)):
+  +g3 = K.and.l(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{}) && Re.Val.is_good(u, Re.Place.value{}), Re.Frames.are_good(fs), good)
+  +g2 = K.and.l(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{}), Re.Val.is_good(u, Re.Place.value{}), g3)
+  Tk.four(h, Gc.Tree.leaf{Nt.Wd.lab{lb}}, Re.Tree.of(v), Re.Tree.of(u), Re.Frames.tree(fs), ws, l => Rd9.Round(gs, h, x, Sn.Code.steps(x), 1n, n, Ss.Call.call{t, lb, v, u, fs}, Nt.Ins.run(n, Dp.Call.code(t), l, Ss.Here.state(h), gs)), all, +w0 => +w1 => +w2 => +wk => a0 => +a1 => +a2 => +hk =>
+    Tk.leaf(h, Nt.Wd.lab{lb}, w => Rd9.Round(gs, h, x, Sn.Code.steps(x), 1n, n, Ss.Call.call{t, lb, v, u, fs}, Nt.Ins.run(n, Dp.Call.code(t), [w, w1, w2, wk], Ss.Here.state(h), gs)), w0, a0,
+      Tk.word(h, v, w => Rd9.Round(gs, h, x, Sn.Code.steps(x), 1n, n, Ss.Call.call{t, lb, v, u, fs}, Nt.Ins.run(n, Dp.Call.code(t), [Nt.Wd.lab{lb}, w, w2, wk], Ss.Here.state(h), gs)), w1, a1, +i => +h1 =>
+        Tk.word(h, u, w => Rd9.Round(gs, h, x, Sn.Code.steps(x), 1n, n, Ss.Call.call{t, lb, v, u, fs}, Nt.Ins.run(n, Dp.Call.code(t), [Nt.Wd.lab{lb}, Sv.Val.word(v, i), w, wk], Ss.Here.state(h), gs)), w2, a2, +j => +h2 =>
+          code(gs, t, x, fine, n, lb, v, u, fs, h, live, room, i, j, wk, h1, h2, hk, K.and.l(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), g2), K.and.r(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), g2), K.and.r(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{}), Re.Val.is_good(u, Re.Place.value{}), g3), K.and.r(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{}) && Re.Val.is_good(u, Re.Place.value{}), Re.Frames.are_good(fs), good))))))
