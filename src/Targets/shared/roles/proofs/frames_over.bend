@@ -18,6 +18,7 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ../cut.bend as Cu
+import ./hook_free.bend as Hk
 import ./job_next.bend as Jn
 import ./more_run.bend as M
 import ./state.bend as Sa
@@ -34,92 +35,26 @@ def Fms() -> Data:
 # Codes that push no hook
 # -----------------------
 
-def Fn.free(f: Nt.Fn) -> Bool:
-  Bool.not(Sa.Fn.is_hook(f))
-
-def Code.free(c: Fl.Code) -> Bool:
-  match c:
-    case Fl.Code.push{f, _, d}:
-      Fn.free(f) && Code.free(d)
-    case Fl.Code.op{_, d}:
-      Code.free(d)
-    case Fl.Code.open{_, d}:
-      Code.free(d)
-    case Fl.Code.split{_, _, d}:
-      Code.free(d)
-    case Fl.Code.unpair{_, d}:
-      Code.free(d)
-    case Fl.Code.pair{_, _, d}:
-      Code.free(d)
-    case Fl.Code.data{_, d}:
-      Code.free(d)
-    case Fl.Code.rfl{_, d}:
-      Code.free(d)
-    case Fl.Code.norm{_, d}:
-      Code.free(d)
-    case Fl.Code.mat{_, _, h, m}:
-      Code.free(h) && Code.free(m)
-    case Fl.Code.more{_, h, m}:
-      Code.free(h) && Code.free(m)
-    case Fl.Code.num{_, _, h, m}:
-      Code.free(h) && Code.free(m)
-    case Fl.Code.test{_, _, _, h, m}:
-      Code.free(h) && Code.free(m)
-    case Fl.Code.len{_, h, m}:
-      Code.free(h) && Code.free(m)
-    case Fl.Code.at{_, _, _, h, m}:
-      Code.free(h) && Code.free(m)
-    case Fl.Code.put{_, _, _, _, h, m}:
-      Code.free(h) && Code.free(m)
-    case Fl.Code.arm{_, _, _, h, o, m}:
-      Code.free(h) && (Code.free(o) && Code.free(m))
-    case Fl.Code.ret{_}:
-      True{}
-    case Fl.Code.eval{_}:
-      True{}
-    case Fl.Code.app{_, _, _}:
-      True{}
-    case Fl.Code.apply{_, _, _}:
-      True{}
-    case Fl.Code.jump{_, _}:
-      True{}
-    case Fl.Code.min{_, _}:
-      True{}
-    case Fl.Code.stuck{}:
-      True{}
-
-def Block.free(b: Fl.Block) -> Bool:
-  match b:
-    case Fl.Block{_, _, _, c}:
-      Code.free(c)
-
-def Blocks.free(bs: List<&2, Fl.Block>) -> Bool:
-  match bs:
-    case Nil{}:
-      True{}
-    case Con{b, rest}:
-      Block.free(b) && Blocks.free(rest)
-
 def May.free(m: Maybe<&2, Fl.Block>) -> Bool:
   match m:
     case Some{b}:
-      Block.free(b)
+      Hk.Block.free(b)
     case None{}:
       True{}
 
-def find.if(z: Bool, +b: Fl.Block, +m: Maybe<&2, Fl.Block>, h: T(Block.free(b)), r: T(May.free(m))) -> T(May.free(Fl.Block.find.if(z, b, u => m))):
+def find.if(z: Bool, +b: Fl.Block, +m: Maybe<&2, Fl.Block>, h: T(Hk.Block.free(b)), r: T(May.free(m))) -> T(May.free(Fl.Block.find.if(z, b, u => m))):
   match z:
     case True{}:
       h
     case False{}:
       r
 
-def find.free(bs: List<&2, Fl.Block>, +f: Nt.Fn, +h: T(Blocks.free(bs))) -> T(May.free(Fl.Block.find(bs, f))):
+def find.free(bs: List<&2, Fl.Block>, +f: Nt.Fn, +h: T(Hk.Blocks.free(bs))) -> T(May.free(Fl.Block.find(bs, f))):
   match bs:
     case Nil{}:
       {==}
     case Con{+b, +rest}:
-      find.if(Fl.Block.is_at(b, f), b, Fl.Block.find(rest, f), K.and.l(Block.free(b), Blocks.free(rest), h), find.free(rest, f, K.and.r(Block.free(b), Blocks.free(rest), h)))
+      find.if(Fl.Block.is_at(b, f), b, Fl.Block.find(rest, f), K.and.l(Hk.Block.free(b), Hk.Blocks.free(rest), h), find.free(rest, f, K.and.r(Hk.Block.free(b), Hk.Blocks.free(rest), h)))
 
 # The frames of a state
 # ---------------------
@@ -138,7 +73,7 @@ def Below(+c: Fl.Code, fs: Fms()) -> Data:
 def Fine(t: Fl.Step) -> Data:
   match t:
     case Fl.Step.next{Fl.State{+c, _, fs}}:
-      K.P2(T(Code.free(c)), Below(c, fs))
+      K.P2(T(Hk.Code.free(c)), Below(c, fs))
     case Fl.Step.done{_}:
       Unit
     case Fl.Step.stuck{}:
@@ -155,9 +90,9 @@ def below.of(+c: Fl.Code, fs: Fms(), h: Over(fs)) -> Below(c, fs):
 
 # what is known of the blocks: they push no hook, and the hook is there
 def Ready(+bs: M.Bs()) -> Data:
-  K.P2(T(Blocks.free(bs)), Vf.Has.hook(bs))
+  K.P2(T(Hk.Blocks.free(bs)), Vf.Has.hook(bs))
 
-def Blocks.of(+bs: M.Bs(), h: Ready(bs)) -> T(Blocks.free(bs)):
+def Blocks.of(+bs: M.Bs(), h: Ready(bs)) -> T(Hk.Blocks.free(bs)):
   (a, _) = h
   a
 
@@ -165,18 +100,18 @@ def Hook.of(+bs: M.Bs(), h: Ready(bs)) -> Vf.Has.hook(bs):
   (_, b) = h
   b
 
-def go(+c: Fl.Code, +e: Fl.Val, +fs: Fms(), h: T(Code.free(c)), o: Over(fs)) -> Fine(Fl.Step.next{Fl.State{c, e, fs}}):
+def go(+c: Fl.Code, +e: Fl.Val, +fs: Fms(), h: T(Hk.Code.free(c)), o: Over(fs)) -> Fine(Fl.Step.next{Fl.State{c, e, fs}}):
   (h, below.of(c, fs, o))
 
 # one frame more, which is no hook
-def over.push(+f: Nt.Fn, +vs: Fl.Val, fs: Fms(), +n: T(Fn.free(f)), +o: Over(fs)) -> Over(Con{Fl.Frame{f, vs}, fs}):
+def over.push(+f: Nt.Fn, +vs: Fl.Val, fs: Fms(), +n: T(Hk.Fn.free(f)), +o: Over(fs)) -> Over(Con{Fl.Frame{f, vs}, fs}):
   match fs:
     case Nil{}:
       K.ff(Over([Fl.Frame{f, vs}]), o)
     case Con{+g, +rest}:
       K.and.i(Bool.not(Sa.Fn.is_hook(f)), Sa.Frames.over(Con{g, rest}), n, o)
 
-def free.a(q: Bk.Quan) -> T(Fn.free(Fl.Rt.pair_a(q))):
+def free.a(q: Bk.Quan) -> T(Hk.Fn.free(Fl.Rt.pair_a(q))):
   match q:
     case Bk.Quan.Q0{}:
       {==}
@@ -185,7 +120,7 @@ def free.a(q: Bk.Quan) -> T(Fn.free(Fl.Rt.pair_a(q))):
     case Bk.Quan.Q2{}:
       {==}
 
-def free.b(q: Bk.Quan) -> T(Fn.free(Fl.Rt.pair_b(q))):
+def free.b(q: Bk.Quan) -> T(Hk.Fn.free(Fl.Rt.pair_b(q))):
   match q:
     case Bk.Quan.Q0{}:
       {==}
@@ -194,7 +129,7 @@ def free.b(q: Bk.Quan) -> T(Fn.free(Fl.Rt.pair_b(q))):
     case Bk.Quan.Q2{}:
       {==}
 
-def free.apply(t: Bool) -> T(Fn.free(Fl.Rt.apply(t))):
+def free.apply(t: Bool) -> T(Hk.Fn.free(Fl.Rt.apply(t))):
   match t:
     case True{}:
       {==}
@@ -204,7 +139,7 @@ def free.apply(t: Bool) -> T(Fn.free(Fl.Rt.apply(t))):
 # The end of a block
 # ------------------
 
-def f.start(z: Bool, +c: Fl.Code, +vs: Fl.Val, +fs: Fms(), h: T(Code.free(c)), l: Below(c, fs)) -> Fine(Fl.Step.start(z, c, vs, fs)):
+def f.start(z: Bool, +c: Fl.Code, +vs: Fl.Val, +fs: Fms(), h: T(Hk.Code.free(c)), l: Below(c, fs)) -> Fine(Fl.Step.start(z, c, vs, fs)):
   match z:
     case True{}:
       (h, l)
@@ -218,7 +153,7 @@ def f.enter(b: Maybe<&2, Fl.Block>, +w: Fl.Way, +vs: Fl.Val, +fs: Fms(), h: T(Ma
     case None{}:
       Unit{}
 
-def f.app.if(y: Bool, z: Bool, +c: Fl.Code, +vs: Fl.Val, +fs: Fms(), h: T(Code.free(c)), +o: Over(fs)) -> Fine(Fl.Step.app.if(y, z, c, vs, fs)):
+def f.app.if(y: Bool, z: Bool, +c: Fl.Code, +vs: Fl.Val, +fs: Fms(), h: T(Hk.Code.free(c)), +o: Over(fs)) -> Fine(Fl.Step.app.if(y, z, c, vs, fs)):
   match y:
     case True{}:
       f.start(z, c, vs, fs, h, below.of(c, fs, o))
@@ -586,21 +521,21 @@ def f.with2(m: Maybe<&2, Fl.Val>, n: Maybe<&2, Fl.Val>, -k: Fl.Val -> Fl.Val -> 
     case None{} None{}:
       Unit{}
 
-def f.if(z: Bool, +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +h: T(Code.free(c)), +o: Over(fs)) -> Fine(Fl.Step.if(z, Fl.State{c, e, fs})):
+def f.if(z: Bool, +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +h: T(Hk.Code.free(c)), +o: Over(fs)) -> Fine(Fl.Step.if(z, Fl.State{c, e, fs})):
   match z:
     case True{}:
       go(c, e, fs, h, o)
     case False{}:
       Unit{}
 
-def f.pick(z: Bool, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Code.free(h)), +b: T(Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.pick(z, h, m, e, fs)):
+def f.pick(z: Bool, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Hk.Code.free(h)), +b: T(Hk.Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.pick(z, h, m, e, fs)):
   match z:
     case True{}:
       go(h, e, fs, a, o)
     case False{}:
       go(m, e, fs, b, o)
 
-def f.open(v: Fl.Val, +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +h: T(Code.free(c)), +o: Over(fs)) -> Fine(Fl.Step.open(v, c, e, fs)):
+def f.open(v: Fl.Val, +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +h: T(Hk.Code.free(c)), +o: Over(fs)) -> Fine(Fl.Step.open(v, c, e, fs)):
   match v:
     case Fl.Val.con{+a, +b}:
       go(c, Fl.Val.snoc(Fl.Val.snoc(e, a), b), fs, h, o)
@@ -629,21 +564,21 @@ def f.open(v: Fl.Val, +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +h: T(Code.free(c)), 
     case Fl.Val.nil{}:
       Unit{}
 
-def f.split(t: Maybe<&2, Fl.Two>, +d: Bool, +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +h: T(Code.free(c)), +o: Over(fs)) -> Fine(Fl.Step.split(d, t, c, e, fs)):
+def f.split(t: Maybe<&2, Fl.Two>, +d: Bool, +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +h: T(Hk.Code.free(c)), +o: Over(fs)) -> Fine(Fl.Step.split(d, t, c, e, fs)):
   match t:
     case Some{Fl.Two{+q, +a, +b}}:
       f.if(Nt.Bool.is_eq(d, Cd.Quan.is_dead(q)), c, Fl.Val.snoc(Fl.Val.snoc(e, a), b), fs, h, o)
     case None{}:
       Unit{}
 
-def f.unpair(t: Maybe<&2, Fl.Two>, +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +h: T(Code.free(c)), +o: Over(fs)) -> Fine(Fl.Step.unpair(t, c, e, fs)):
+def f.unpair(t: Maybe<&2, Fl.Two>, +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +h: T(Hk.Code.free(c)), +o: Over(fs)) -> Fine(Fl.Step.unpair(t, c, e, fs)):
   match t:
     case Some{Fl.Two{+q, +a, +b}}:
       go(c, Fl.Val.snoc(Fl.Val.snoc(Fl.Val.snoc(e, Fl.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q))}), a), b), fs, h, o)
     case None{}:
       Unit{}
 
-def f.rfl(v: Fl.Val, +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +h: T(Code.free(c)), +o: Over(fs)) -> Fine(Fl.Step.rfl(v, Fl.State{c, e, fs})):
+def f.rfl(v: Fl.Val, +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +h: T(Hk.Code.free(c)), +o: Over(fs)) -> Fine(Fl.Step.rfl(v, Fl.State{c, e, fs})):
   match v:
     case Fl.Val.rfl{}:
       go(c, e, fs, h, o)
@@ -672,7 +607,7 @@ def f.rfl(v: Fl.Val, +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +h: T(Code.free(c)), +
     case Fl.Val.con{_, _}:
       Unit{}
 
-def f.mat(v: Fl.Val, +k: List<&2, Word(8n)>, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Code.free(h)), +b: T(Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.mat(v, k, h, m, e, fs)):
+def f.mat(v: Fl.Val, +k: List<&2, Word(8n)>, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Hk.Code.free(h)), +b: T(Hk.Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.mat(v, k, h, m, e, fs)):
   match v:
     case Fl.Val.lab{+j}:
       f.pick(Sd.Name.is_eq(j, k), h, m, e, fs, a, b, o)
@@ -701,7 +636,7 @@ def f.mat(v: Fl.Val, +k: List<&2, Word(8n)>, +h: Fl.Code, +m: Fl.Code, +e: Fl.Va
     case Fl.Val.con{_, _}:
       Unit{}
 
-def f.more(v: Fl.Val, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Code.free(h)), +b: T(Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.more(v, h, m, e, fs)):
+def f.more(v: Fl.Val, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Hk.Code.free(h)), +b: T(Hk.Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.more(v, h, m, e, fs)):
   match v:
     case Fl.Val.con{_, _}:
       go(h, e, fs, a, o)
@@ -730,56 +665,56 @@ def f.more(v: Fl.Val, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Co
     case Fl.Val.exp{_, _}:
       Unit{}
 
-def f.found(v: Maybe<&2, Fl.Val>, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Code.free(h)), +b: T(Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.found(v, h, m, e, fs)):
+def f.found(v: Maybe<&2, Fl.Val>, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Hk.Code.free(h)), +b: T(Hk.Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.found(v, h, m, e, fs)):
   match v:
     case Some{+x}:
       go(h, Fl.Val.snoc(e, x), fs, a, o)
     case None{}:
       go(m, e, fs, b, o)
 
-def f.bind(v: Maybe<&2, Fl.Val>, +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +h: T(Code.free(c)), +o: Over(fs)) -> Fine(Fl.Step.bind(v, c, e, fs)):
+def f.bind(v: Maybe<&2, Fl.Val>, +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +h: T(Hk.Code.free(c)), +o: Over(fs)) -> Fine(Fl.Step.bind(v, c, e, fs)):
   match v:
     case Some{+x}:
       go(c, Fl.Val.snoc(e, x), fs, h, o)
     case None{}:
       Unit{}
 
-def f.array(v: Maybe<&2, Maybe<&2, Fl.Val>>, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Code.free(h)), +b: T(Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.array(v, h, m, e, fs)):
+def f.array(v: Maybe<&2, Maybe<&2, Fl.Val>>, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Hk.Code.free(h)), +b: T(Hk.Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.array(v, h, m, e, fs)):
   match v:
     case Some{+x}:
       f.found(x, h, m, e, fs, a, b, o)
     case None{}:
       Unit{}
 
-def f.test(v: Maybe<&2, Bool>, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Code.free(h)), +b: T(Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.test(v, h, m, e, fs)):
+def f.test(v: Maybe<&2, Bool>, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Hk.Code.free(h)), +b: T(Hk.Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.test(v, h, m, e, fs)):
   match v:
     case Some{+x}:
       f.pick(x, h, m, e, fs, a, b, o)
     case None{}:
       Unit{}
 
-def f.hit(z: Bool, +vs: Fl.Val, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Code.free(h)), +b: T(Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.arm.hit(z, vs, h, m, e, fs)):
+def f.hit(z: Bool, +vs: Fl.Val, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Hk.Code.free(h)), +b: T(Hk.Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.arm.hit(z, vs, h, m, e, fs)):
   match z:
     case True{}:
       go(h, Fl.Val.append(e, vs), fs, a, o)
     case False{}:
       go(m, e, fs, b, o)
 
-def f.arm.if(z: Bool, +n: Nat, +vs: Fl.Val, +h: Fl.Code, +p: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Code.free(h)), +b: T(Code.free(p)), +c: T(Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.arm.if(z, n, vs, h, p, m, e, fs)):
+def f.arm.if(z: Bool, +n: Nat, +vs: Fl.Val, +h: Fl.Code, +p: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Hk.Code.free(h)), +b: T(Hk.Code.free(p)), +c: T(Hk.Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.arm.if(z, n, vs, h, p, m, e, fs)):
   match z:
     case True{}:
       f.hit(Nat.is_eq(n, Fl.Val.length(vs)), vs, h, p, e, fs, a, b, o)
     case False{}:
       go(m, e, fs, c, o)
 
-def f.arm.of(v: Maybe<&2, Fl.View>, +k: List<&2, Word(8n)>, +n: Nat, +h: Fl.Code, +p: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Code.free(h)), +b: T(Code.free(p)), +c: T(Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.arm.of(v, k, n, h, p, m, e, fs)):
+def f.arm.of(v: Maybe<&2, Fl.View>, +k: List<&2, Word(8n)>, +n: Nat, +h: Fl.Code, +p: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Hk.Code.free(h)), +b: T(Hk.Code.free(p)), +c: T(Hk.Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.arm.of(v, k, n, h, p, m, e, fs)):
   match v:
     case Some{Fl.View{+j, +vs}}:
       f.arm.if(Sd.Name.is_eq(j, k), n, vs, h, p, m, e, fs, a, b, c, o)
     case None{}:
       Unit{}
 
-def f.arm(v: Fl.Val, +k: List<&2, Word(8n)>, +n: Nat, +h: Fl.Code, +p: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Code.free(h)), +b: T(Code.free(p)), +c: T(Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.arm(v, k, n, h, p, m, e, fs)):
+def f.arm(v: Fl.Val, +k: List<&2, Word(8n)>, +n: Nat, +h: Fl.Code, +p: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: Fms(), +a: T(Hk.Code.free(h)), +b: T(Hk.Code.free(p)), +c: T(Hk.Code.free(m)), +o: Over(fs)) -> Fine(Fl.Step.arm(v, k, n, h, p, m, e, fs)):
   match v:
     case Fl.Val.odd{+j}:
       f.pick(Sd.Name.is_eq(j, k), p, m, e, fs, b, c, o)
@@ -808,7 +743,7 @@ def f.arm(v: Fl.Val, +k: List<&2, Word(8n)>, +n: Nat, +h: Fl.Code, +p: Fl.Code, 
     case Fl.Val.con{+a0, +a1}:
       f.arm.of(Fl.Val.view(Fl.Val.con{a0, a1}), k, n, h, p, m, e, fs, a, b, c, o)
 
-def f.push(m: Maybe<&2, Fl.Val>, +f: Nt.Fn, +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +n: T(Fn.free(f)), +h: T(Code.free(c)), +o: Over(fs)) -> Fine(Fl.Step.with(m, vs => Fl.Step.next{Fl.State{c, e, Con{Fl.Frame{f, vs}, fs}}})):
+def f.push(m: Maybe<&2, Fl.Val>, +f: Nt.Fn, +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +n: T(Hk.Fn.free(f)), +h: T(Hk.Code.free(c)), +o: Over(fs)) -> Fine(Fl.Step.with(m, vs => Fl.Step.next{Fl.State{c, e, Con{Fl.Frame{f, vs}, fs}}})):
   match m:
     case Some{+vs}:
       (h, over.push(f, vs, fs, n, o))
@@ -822,12 +757,12 @@ def f.jump(m: Maybe<&2, Fl.Val>, +bs: M.Bs(), +F: Ready(bs), +f: Nt.Fn, +fs: Fms
     case None{}:
       Unit{}
 
-def step.of(c: Fl.Code, +bs: M.Bs(), +F: Ready(bs), +e: Fl.Val, +fs: Fms(), +h: T(Code.free(c)), +o: Over(fs)) -> Fine(Fl.State.step.of(bs, Fl.State{c, e, fs})):
+def step.of(c: Fl.Code, +bs: M.Bs(), +F: Ready(bs), +e: Fl.Val, +fs: Fms(), +h: T(Hk.Code.free(c)), +o: Over(fs)) -> Fine(Fl.State.step.of(bs, Fl.State{c, e, fs})):
   match c:
     case Fl.Code.op{+p, +d}:
       f.with(Fl.Op.run(p, e), v => Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, v), fs}}, +v => go(d, Fl.Val.snoc(e, v), fs, h, o))
     case Fl.Code.push{+f, +as, +d}:
-      f.push(Fl.Atom.vals(e, as), f, d, e, fs, K.and.l(Fn.free(f), Code.free(d), h), K.and.r(Fn.free(f), Code.free(d), h), o)
+      f.push(Fl.Atom.vals(e, as), f, d, e, fs, K.and.l(Hk.Fn.free(f), Hk.Code.free(d), h), K.and.r(Hk.Fn.free(f), Hk.Code.free(d), h), o)
     case Fl.Code.open{+a, +d}:
       f.with(Fl.Atom.val(e, a), v => Fl.Step.open(v, d, e, fs), +v => f.open(v, d, e, fs, h, o))
     case Fl.Code.split{+z, +a, +d}:
@@ -843,21 +778,21 @@ def step.of(c: Fl.Code, +bs: M.Bs(), +F: Ready(bs), +e: Fl.Val, +fs: Fms(), +h: 
     case Fl.Code.norm{+a, +d}:
       f.with(Fl.Atom.val(e, a), v => Fl.Step.bind(Fl.Val.norm(v), d, e, fs), +v => f.bind(Fl.Val.norm(v), d, e, fs, h, o))
     case Fl.Code.mat{+a, +k, +p, +m}:
-      f.with(Fl.Atom.val(e, a), v => Fl.Step.mat(v, k, p, m, e, fs), +v => f.mat(v, k, p, m, e, fs, K.and.l(Code.free(p), Code.free(m), h), K.and.r(Code.free(p), Code.free(m), h), o))
+      f.with(Fl.Atom.val(e, a), v => Fl.Step.mat(v, k, p, m, e, fs), +v => f.mat(v, k, p, m, e, fs, K.and.l(Hk.Code.free(p), Hk.Code.free(m), h), K.and.r(Hk.Code.free(p), Hk.Code.free(m), h), o))
     case Fl.Code.more{+a, +p, +m}:
-      f.with(Fl.Atom.val(e, a), v => Fl.Step.more(v, p, m, e, fs), +v => f.more(v, p, m, e, fs, K.and.l(Code.free(p), Code.free(m), h), K.and.r(Code.free(p), Code.free(m), h), o))
+      f.with(Fl.Atom.val(e, a), v => Fl.Step.more(v, p, m, e, fs), +v => f.more(v, p, m, e, fs, K.and.l(Hk.Code.free(p), Hk.Code.free(m), h), K.and.r(Hk.Code.free(p), Hk.Code.free(m), h), o))
     case Fl.Code.arm{+a, +k, +n, +p, +q, +m}:
-      f.with(Fl.Atom.val(e, a), v => Fl.Step.arm(v, k, n, p, q, m, e, fs), +v => f.arm(v, k, n, p, q, m, e, fs, K.and.l(Code.free(p), Code.free(q) && Code.free(m), h), K.and.l(Code.free(q), Code.free(m), K.and.r(Code.free(p), Code.free(q) && Code.free(m), h)), K.and.r(Code.free(q), Code.free(m), K.and.r(Code.free(p), Code.free(q) && Code.free(m), h)), o))
+      f.with(Fl.Atom.val(e, a), v => Fl.Step.arm(v, k, n, p, q, m, e, fs), +v => f.arm(v, k, n, p, q, m, e, fs, K.and.l(Hk.Code.free(p), Hk.Code.free(q) && Hk.Code.free(m), h), K.and.l(Hk.Code.free(q), Hk.Code.free(m), K.and.r(Hk.Code.free(p), Hk.Code.free(q) && Hk.Code.free(m), h)), K.and.r(Hk.Code.free(q), Hk.Code.free(m), K.and.r(Hk.Code.free(p), Hk.Code.free(q) && Hk.Code.free(m), h)), o))
     case Fl.Code.num{+t, +a, +p, +m}:
-      f.with(Fl.Atom.val(e, a), v => Fl.Step.pick(Fl.Val.is_num(t, v), p, m, e, fs), +v => f.pick(Fl.Val.is_num(t, v), p, m, e, fs, K.and.l(Code.free(p), Code.free(m), h), K.and.r(Code.free(p), Code.free(m), h), o))
+      f.with(Fl.Atom.val(e, a), v => Fl.Step.pick(Fl.Val.is_num(t, v), p, m, e, fs), +v => f.pick(Fl.Val.is_num(t, v), p, m, e, fs, K.and.l(Hk.Code.free(p), Hk.Code.free(m), h), K.and.r(Hk.Code.free(p), Hk.Code.free(m), h), o))
     case Fl.Code.test{+r, +a, +b, +p, +m}:
-      f.with2(Fl.Atom.val(e, a), Fl.Atom.val(e, b), x => y => Fl.Step.test(Fl.Rel.run(r, x, y), p, m, e, fs), +x => +y => f.test(Fl.Rel.run(r, x, y), p, m, e, fs, K.and.l(Code.free(p), Code.free(m), h), K.and.r(Code.free(p), Code.free(m), h), o))
+      f.with2(Fl.Atom.val(e, a), Fl.Atom.val(e, b), x => y => Fl.Step.test(Fl.Rel.run(r, x, y), p, m, e, fs), +x => +y => f.test(Fl.Rel.run(r, x, y), p, m, e, fs, K.and.l(Hk.Code.free(p), Hk.Code.free(m), h), K.and.r(Hk.Code.free(p), Hk.Code.free(m), h), o))
     case Fl.Code.len{+a, +p, +m}:
-      f.with(Fl.Atom.val(e, a), v => Fl.Step.found(Fl.Val.size(v), p, m, e, fs), +v => f.found(Fl.Val.size(v), p, m, e, fs, K.and.l(Code.free(p), Code.free(m), h), K.and.r(Code.free(p), Code.free(m), h), o))
+      f.with(Fl.Atom.val(e, a), v => Fl.Step.found(Fl.Val.size(v), p, m, e, fs), +v => f.found(Fl.Val.size(v), p, m, e, fs, K.and.l(Hk.Code.free(p), Hk.Code.free(m), h), K.and.r(Hk.Code.free(p), Hk.Code.free(m), h), o))
     case Fl.Code.at{+a, +n, +i, +p, +m}:
-      f.with(Fl.Atom.val(e, a), v => Fl.Step.with2(Fl.Atom.val(e, n), Fl.Atom.val(e, i), y => z => Fl.Step.array(Fl.Val.index(Fl.Atom.is_nil(n), v, y, z, n0 => i0 => Fl.Val.look(v, n0, i0)), p, m, e, fs)), +v => f.with2(Fl.Atom.val(e, n), Fl.Atom.val(e, i), y => z => Fl.Step.array(Fl.Val.index(Fl.Atom.is_nil(n), v, y, z, n0 => i0 => Fl.Val.look(v, n0, i0)), p, m, e, fs), +y => +z => f.array(Fl.Val.index(Fl.Atom.is_nil(n), v, y, z, n0 => i0 => Fl.Val.look(v, n0, i0)), p, m, e, fs, K.and.l(Code.free(p), Code.free(m), h), K.and.r(Code.free(p), Code.free(m), h), o)))
+      f.with(Fl.Atom.val(e, a), v => Fl.Step.with2(Fl.Atom.val(e, n), Fl.Atom.val(e, i), y => z => Fl.Step.array(Fl.Val.index(Fl.Atom.is_nil(n), v, y, z, n0 => i0 => Fl.Val.look(v, n0, i0)), p, m, e, fs)), +v => f.with2(Fl.Atom.val(e, n), Fl.Atom.val(e, i), y => z => Fl.Step.array(Fl.Val.index(Fl.Atom.is_nil(n), v, y, z, n0 => i0 => Fl.Val.look(v, n0, i0)), p, m, e, fs), +y => +z => f.array(Fl.Val.index(Fl.Atom.is_nil(n), v, y, z, n0 => i0 => Fl.Val.look(v, n0, i0)), p, m, e, fs, K.and.l(Hk.Code.free(p), Hk.Code.free(m), h), K.and.r(Hk.Code.free(p), Hk.Code.free(m), h), o)))
     case Fl.Code.put{+a, +n, +i, +x0, +p, +m}:
-      f.with2(Fl.Atom.val(e, a), Fl.Atom.val(e, x0), v => w => Fl.Step.with2(Fl.Atom.val(e, n), Fl.Atom.val(e, i), y => z => Fl.Step.array(Fl.Val.index(Fl.Atom.is_nil(n), v, y, z, n0 => i0 => Fl.Val.write(v, n0, i0, w)), p, m, e, fs)), +v => +w => f.with2(Fl.Atom.val(e, n), Fl.Atom.val(e, i), y => z => Fl.Step.array(Fl.Val.index(Fl.Atom.is_nil(n), v, y, z, n0 => i0 => Fl.Val.write(v, n0, i0, w)), p, m, e, fs), +y => +z => f.array(Fl.Val.index(Fl.Atom.is_nil(n), v, y, z, n0 => i0 => Fl.Val.write(v, n0, i0, w)), p, m, e, fs, K.and.l(Code.free(p), Code.free(m), h), K.and.r(Code.free(p), Code.free(m), h), o)))
+      f.with2(Fl.Atom.val(e, a), Fl.Atom.val(e, x0), v => w => Fl.Step.with2(Fl.Atom.val(e, n), Fl.Atom.val(e, i), y => z => Fl.Step.array(Fl.Val.index(Fl.Atom.is_nil(n), v, y, z, n0 => i0 => Fl.Val.write(v, n0, i0, w)), p, m, e, fs)), +v => +w => f.with2(Fl.Atom.val(e, n), Fl.Atom.val(e, i), y => z => Fl.Step.array(Fl.Val.index(Fl.Atom.is_nil(n), v, y, z, n0 => i0 => Fl.Val.write(v, n0, i0, w)), p, m, e, fs), +y => +z => f.array(Fl.Val.index(Fl.Atom.is_nil(n), v, y, z, n0 => i0 => Fl.Val.write(v, n0, i0, w)), p, m, e, fs, K.and.l(Hk.Code.free(p), Hk.Code.free(m), h), K.and.r(Hk.Code.free(p), Hk.Code.free(m), h), o)))
     case Fl.Code.ret{+a}:
       f.with(Fl.Atom.val(e, a), v => Fl.Step.ret(bs, v, fs), +v => f.ret(bs, F, v, fs, o))
     case Fl.Code.eval{+a}:
@@ -873,7 +808,7 @@ def step.of(c: Fl.Code, +bs: M.Bs(), +F: Ready(bs), +e: Fl.Val, +fs: Fms(), +h: 
     case Fl.Code.stuck{}:
       Unit{}
 
-def step.if(z: Bool, +bs: M.Bs(), +F: Ready(bs), +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +h: T(Code.free(c)), +o: Over(fs)) -> Fine(Fl.State.step.if(z, bs, Fl.State{c, e, fs})):
+def step.if(z: Bool, +bs: M.Bs(), +F: Ready(bs), +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +h: T(Hk.Code.free(c)), +o: Over(fs)) -> Fine(Fl.State.step.if(z, bs, Fl.State{c, e, fs})):
   match z:
     case True{}:
       step.of(c, bs, F, e, fs, h, o)
@@ -881,7 +816,7 @@ def step.if(z: Bool, +bs: M.Bs(), +F: Ready(bs), +c: Fl.Code, +e: Fl.Val, +fs: F
       Unit{}
 
 # FACT: one step keeps the hook below all frames, or it takes all frames
-def step(+bs: M.Bs(), +F: Ready(bs), +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +h: T(Code.free(c)), +o: Over(fs)) -> Fine(Fl.State.step(bs, Fl.State{c, e, fs})):
+def step(+bs: M.Bs(), +F: Ready(bs), +c: Fl.Code, +e: Fl.Val, +fs: Fms(), +h: T(Hk.Code.free(c)), +o: Over(fs)) -> Fine(Fl.State.step(bs, Fl.State{c, e, fs})):
   step.if(Fl.State.is_fine(Fl.State{c, e, fs}), bs, F, c, e, fs, h, o)
 
 # The next call
@@ -894,7 +829,7 @@ def stuck.step(+c: Fl.Code, +e1: Fl.Val, +bs: M.Bs(), h: {c == Fl.Code.stuck{} :
   %Equal.sym(Fl.Code, c, Fl.Code.stuck{}, h) : {Fl.State.step(bs, Fl.State{_, e1, Nil{}}) == Fl.Step.stuck{} : Fl.Step}
   {==}
 
-def path.next(fs: Fms(), +m: Nat, +bs: M.Bs(), +F: Ready(bs), +c: Fl.Code, +e1: Fl.Val, +s: Fl.State, h: T(Code.free(c)), b: Below(c, fs), +e: {Fl.State.run(m, bs, Fl.State.step(bs, Fl.State{c, e1, fs})) == Fl.Step.next{s} : Fl.Step},
+def path.next(fs: Fms(), +m: Nat, +bs: M.Bs(), +F: Ready(bs), +c: Fl.Code, +e1: Fl.Val, +s: Fl.State, h: T(Hk.Code.free(c)), b: Below(c, fs), +e: {Fl.State.run(m, bs, Fl.State.step(bs, Fl.State{c, e1, fs})) == Fl.Step.next{s} : Fl.Step},
   ih: @+t: Fl.Step -> Fine(t) -> {Fl.State.run(m, bs, t) == Fl.Step.next{s} : Fl.Step} -> Fine(Fl.Step.next{s})) -> Fine(Fl.Step.next{s}):
   match fs:
     case Nil{}:

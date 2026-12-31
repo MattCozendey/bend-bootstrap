@@ -10,6 +10,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Compiler/Select/impl.bend as Sl
 import ../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../Compiler/Runtime/proofs/gc_fits.bend as Ft
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Sp
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
@@ -248,4 +249,4 @@ def run(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs
       %Equal.sym(Nt.Res, Sp.Fn.run(1n+q, Nt.Fn.rt{Sl.Rt.collect(n)}, Cl.Ls(ws, a, f), Cr.St(m, r, g), fs), Nt.Ins.run(1n+q, Cd.Code(n, s, 0n, c), Cl.Ls(ws, a, f), Cr.St(m, r0, g), fs), fn.code(s, 1n+q, fs, u, n, found, m, r, g, ws, len, a, f)) :
         Ends(y, s, 1n+q, 5n+k, fs, m, g, xs, ss, a, f, _)
       ends.of(y, heap.fine(y, r, g, new, old, k, heap), s, lo, so, q, 4n+k, fs, m, g, ws, xs, len, ss, a, f, u, d, ed, small, Nt.Ins.run(1n+q, Cd.Code(n, s, 0n, c), Cl.Ls(ws, a, f), Cr.St(m, r0, g), fs),
-        An.run(y, s, k, fs, core, m, r0, g, new, old, ws, xs, Nil.tree(), ss, sl, a, f, 0n, c, heap.keep(y, r, g, new, old, k, nil, heap), px, {==}, flats, hx, nil.next(m, r, new, old), t, room, ask, q))
+        An.run(y, s, k, fs, core, m, r0, g, new, old, ws, xs, Nil.tree(), ss, sl, a, f, 0n, c, heap.keep(y, r, g, new, old, k, nil, heap), px, {==}, flats, hx, nil.next(m, r, new, old), t, room, Ft.wide.up(a, ask), q))

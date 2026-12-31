@@ -67,7 +67,7 @@ def Slots(+y: Rt.Layout, +s: Ss.Slots, +m: Ws(), +u: Nat) -> Data:
 
 # the roots are not too many, and a words are asked for
 def Asks(+n: Nat, +a: Nat) -> Data:
-  Sp.And(Gc.Few(Lq(), n), Sp.Le(a, U32.to_nat(Sp.Ask.most())))
+  Sp.And(Gc.Few(Lq(), n), Sp.Le(a, U32.to_nat(Ft.Ask.wide())))
 
 # After it
 # --------
@@ -106,14 +106,14 @@ def wide.keep(-y: Rt.Layout, r: Sp.Regs, -w: Nt.Wd, -a: Nat, h: Rm.Wide(y, r, a)
 
 # the n words at b are in the old space, which no new cell has: they are before Reg.hp, or past the end of the room
 def Past(+y: Rt.Layout, +r: Sp.Regs, +n: Nat, +b: Nat) -> Data:
-  Sp.Alt(Sp.Le(Nat.add(n, b), Sp.Regs.hp(r)), Sp.Le(Hp.Regs.most(y, r), b))
+  Sp.And(Sp.Le(Rt.Layout.old(y), b), Sp.Alt(Sp.Le(Nat.add(n, b), Sp.Regs.hp(r)), Sp.Le(Hp.Regs.most(y, r), b)))
 
 def past.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, +cs: Ch.Spots(), +n: Nat, +k: Nat, +b: Nat, +nk: Sp.Le(n, k), h: Rm.Topped(y, r, cs), +top: Sp.Le(Nat.add(k, b), Rm.Top(r)), +ob: Sp.Le(Rt.Layout.old(y), b)) -> Past(y, r, n, b):
   match r h top:
     case Sp.Regs{+hp, +lim, +from, +to, +tp, _, _, _} Tuple{_, Inl{+e}} _:
-      Inr{(%Equal.sym(Nat, lim, Rt.Layout.lim(y), e) : Sp.Le(Nat.add(Rt.Layout.spare(y), _), b); (%Equal.sym(Nat, Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)), Rt.Layout.old(y), Wr.lim.eq(y, fine)) : Sp.Le(_, b); ob))}
+      (ob, Inr{(%Equal.sym(Nat, lim, Rt.Layout.lim(y), e) : Sp.Le(Nat.add(Rt.Layout.spare(y), _), b); (%Equal.sym(Nat, Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)), Rt.Layout.old(y), Wr.lim.eq(y, fine)) : Sp.Le(_, b); ob))})
     case Sp.Regs{+hp, +lim, +from, +to, +tp, _, _, _} Tuple{_, Inr{+th}} +top:
-      Inl{L.lin([n, k, b, tp, hp], L.P{L.V{0n}, L.V{2n}}, L.V{4n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}, L.F{L.V{3n}, L.V{4n}}], (nk, (top, (th, Unit{}))), {==})}
+      (ob, Inl{L.lin([n, k, b, tp, hp], L.P{L.V{0n}, L.V{2n}}, L.V{4n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}, L.F{L.V{3n}, L.V{4n}}], (nk, (top, (th, Unit{}))), {==})})
 
 # the role goes on with the memory m, the registers r and w in Reg.next; its words are at b
 def New(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +ds: Arrs(), +a: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +w: Nt.Wd, +b: Nat) -> Data:
@@ -280,6 +280,6 @@ def out.pre(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y
 def out.run(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +ws: Ws(), +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +ds: Arrs(), +a: Nat, heap: Heap(y, r, g, new, old, k),
   +hold: Holds(s, m, r, new, old, ws, xs, z, vs), +arr: Arrays(m, g, xs, z, vs, ds), +sl: Slots(y, s, m, Sp.Tree.count(vs)), +asks: Asks(Sp.Tree.count(Ch.Roots(xs, z, vs)), a)) -> Out(y, s, k, fs, m, r, g, ws, xs, z, vs, ds, a):
   (+fine, (+fit, (+pg, (+ok, +much)))) = heap
-  +few = {L.fst(Gc.Few(Lq(), Sp.Tree.count(Ch.Roots(xs, z, vs))), Sp.Le(a, U32.to_nat(Sp.Ask.most())), asks) : Gc.Few(Lq(), Sp.Tree.count(Ch.Roots(xs, z, vs)))}
+  +few = {L.fst(Gc.Few(Lq(), Sp.Tree.count(Ch.Roots(xs, z, vs))), Sp.Le(a, U32.to_nat(Ft.Ask.wide())), asks) : Gc.Few(Lq(), Sp.Tree.count(Ch.Roots(xs, z, vs)))}
   out.pre(y, s, k, fs, core, m, r, g, new, old, ws, xs, z, vs, ds, a, fine, ok, much, hold, arr, sl, asks,
     Rs.reserve.run(2n+k, y, fine, Lq(), fs, core, Cm.Size(Sp.Tree.count(xs), Sp.Tree.count(vs)), (%size.eq(xs, z, vs) : Gc.Few(Lq(), _); few), m, r, g, new, old, pg, ok, Ti.enough.much(g, 2n+k, much.up(g, k, much)), Unit{}, fit, Unit{}))

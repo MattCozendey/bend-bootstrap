@@ -8,6 +8,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../Compiler/Runtime/proofs/gc_fits.bend as Ft
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Sp
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_list.bend as Li
@@ -229,7 +230,7 @@ def few.same(+xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +x1: Sp.Tree, +z1: Sp.Tree
   few
 
 def collect.of(-P: Nt.Res -> Data, +y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +ws: Ws(), +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +a: Nat, +f: Nt.Fn, +e: Nat, +c: Nt.Ins,
-  +heap: Ck.Heap(y, r, g, new, old, k), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), Cm.Size(Sp.Tree.count(xs), Sp.Tree.count(vs))), +small: Sp.Le(Nat.add(e, a), U32.to_nat(Sp.Ask.most())), full: Cd.Full(P, y, g, Nt.Status.memory()), goes: Goes(P, y, s, 4n+k, fs, m, g, xs, z, vs, Nat.add(e, a), Cl.Ls(ws, a, f), c),
+  +heap: Ck.Heap(y, r, g, new, old, k), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), Cm.Size(Sp.Tree.count(xs), Sp.Tree.count(vs))), +small: Sp.Le(Nat.add(e, a), U32.to_nat(Ft.Ask.wide())), full: Cd.Full(P, y, g, Nt.Status.memory()), goes: Goes(P, y, s, 4n+k, fs, m, g, xs, z, vs, Nat.add(e, a), Cl.Ls(ws, a, f), c),
   +ds: List<&2, A.Blk>, +x1: Sp.Tree, +z1: Sp.Tree, +v1: Sp.Tree, +raw: Raw(Hp.Eng.max(g), xs, z, vs, x1, z1, v1, ds, Nt.Mem.get(m, Nt.Flat.at())), +hold: Ck.Holds(s, m, r, new, old, ws, x1, z1, v1), +arr: Ck.Arrays(m, g, x1, z1, v1, ds), +e1: {Sp.Tree.count(x1) == Sp.Tree.count(xs) : Nat}, +e2: {Sp.Tree.count(v1) == Sp.Tree.count(vs) : Nat}) ->
   Cd.Ends(P, Cd.Code(Sp.Tree.count(xs), s, e, c), 4n+k, Cl.Ls(ws, a, f), Cr.St(m, r, g), fs):
   %e1 : Cd.Ends(P, Cd.Code(_, s, e, c), 4n+k, Cl.Ls(ws, a, f), Cr.St(m, r, g), fs)
@@ -245,7 +246,7 @@ def raw.last(-max: Nat, -xs: Sp.Tree, -z: Sp.Tree, -vs: Sp.Tree, -x1: Sp.Tree, -
   e
 
 def collect.based(-P: Nt.Res -> Data, +y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +ws: Ws(), +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +a: Nat, +f: Nt.Fn, +e: Nat, +c: Nt.Ins,
-  +heap: Ck.Heap(y, r, g, new, old, k), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), Cm.Size(Sp.Tree.count(xs), Sp.Tree.count(vs))), +small: Sp.Le(Nat.add(e, a), U32.to_nat(Sp.Ask.most())), full: Cd.Full(P, y, g, Nt.Status.memory()), goes: Goes(P, y, s, 4n+k, fs, m, g, xs, z, vs, Nat.add(e, a), Cl.Ls(ws, a, f), c),
+  +heap: Ck.Heap(y, r, g, new, old, k), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), Cm.Size(Sp.Tree.count(xs), Sp.Tree.count(vs))), +small: Sp.Le(Nat.add(e, a), U32.to_nat(Ft.Ask.wide())), full: Cd.Full(P, y, g, Nt.Status.memory()), goes: Goes(P, y, s, 4n+k, fs, m, g, xs, z, vs, Nat.add(e, a), Cl.Ls(ws, a, f), c),
   h: Based(s, m, r, g, new, old, ws, xs, z, vs)) -> Cd.Ends(P, Cd.Code(Sp.Tree.count(xs), s, e, c), 4n+k, Cl.Ls(ws, a, f), Cr.St(m, r, g), fs):
   (+ds, (+x1, (+z1, (+v1, (+raw, (+hold, +arr)))))) = h
   +fw = Nt.Mem.get(m, Nt.Flat.at())
@@ -254,7 +255,7 @@ def collect.based(-P: Nt.Res -> Data, +y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs:
 
 # LEMMA: collect_role.bend, collect.run
 def collect.run(-P: Nt.Res -> Data, +y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +ws: Ws(), +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, +a: Nat, +f: Nt.Fn, +e: Nat, +c: Nt.Ins,
-  +heap: Ck.Heap(y, r, g, new, old, k), +pures: Pures(xs, z, vs), +flats: Ah.Flats(m, Hp.Eng.max(g)), +hold: Holds(s, m, r, new, old, ws, xs, z, vs), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), Cm.Size(Sp.Tree.count(xs), Sp.Tree.count(vs))), +small: Sp.Le(Nat.add(e, a), U32.to_nat(Sp.Ask.most())),
+  +heap: Ck.Heap(y, r, g, new, old, k), +pures: Pures(xs, z, vs), +flats: Ah.Flats(m, Hp.Eng.max(g)), +hold: Holds(s, m, r, new, old, ws, xs, z, vs), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), Cm.Size(Sp.Tree.count(xs), Sp.Tree.count(vs))), +small: Sp.Le(Nat.add(e, a), U32.to_nat(Ft.Ask.wide())),
   full: Cd.Full(P, y, g, Nt.Status.memory()), goes: Goes(P, y, s, 4n+k, fs, m, g, xs, z, vs, Nat.add(e, a), Cl.Ls(ws, a, f), c)) -> Cd.Ends(P, Cd.Code(Sp.Tree.count(xs), s, e, c), 4n+k, Cl.Ls(ws, a, f), Cr.St(m, r, g), fs):
   collect.based(P, y, s, k, fs, core, m, r, g, new, old, ws, xs, z, vs, a, f, e, c, heap, sl, few, small, full, goes, based(s, m, r, g, new, old, ws, xs, z, vs, Cd.heap.engine(y, r, g, new, old, k, heap), pures, flats, hold))
 
