@@ -320,13 +320,19 @@ def start.helper(b: Bool, p: Bool, c: Nat, +h: Yes(Nat.is_lt(c, 7n))) -> Yes(Hel
     case False{} False{} 7n+(+d):
       K.ff(Yes(Helper.starts(Me.Bit(False{}), Me.Bit(False{}), U32.from_nat(7n+d))), lt.no(d, h))
 
-def passes(w: Who) -> Yes(Le.Code.leads(Gr.Group.pass(), Env.loop(w, [1, 2, 3, 4, 5, 6, 7, 8]), Env.loop(w, [2, 3, 4, 5, 6, 7, 8, 9]), Fars(w), Side.pass(w, True{}))):
-  match w:
-    case Who.first{}:
+def passes(w: Who, low: Bool) -> Yes(Le.Code.leads(Gr.Group.pass(), Env.loop(w, [1, 2, 3, 4, 5, 6, 7, 8]), Env.loop(w, [1, 2, 3, 4, 5, 6, 7, 8, 9]), Fars(w), Side.pass(w, low))):
+  match w low:
+    case Who.first{} True{}:
       {==}
-    case Who.aside{}:
+    case Who.first{} False{}:
       {==}
-    case Who.helper{}:
+    case Who.aside{} True{}:
+      {==}
+    case Who.aside{} False{}:
+      {==}
+    case Who.helper{} True{}:
+      {==}
+    case Who.helper{} False{}:
       {==}
 
 def decides(w: Who, low: Bool) -> Yes(Le.Code.leads(Gr.Group.pass(), Env.decide(w), Env.turn(w), Fars(w), Side.pass(w, low))):
