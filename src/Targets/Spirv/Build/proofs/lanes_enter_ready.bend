@@ -46,6 +46,8 @@ import ./lanes_state.bend as S
 import ./lanes_takes_on.bend as To
 import ./lanes_topped.bend as Td2
 import ./lanes_watch.bend as Wa
+import ./lanes_lane.bend as La
+import ../../Machine/proofs/again.bend as Ag
 
 def Xs() -> Data:
   List<&2, U32>
@@ -103,11 +105,15 @@ def seen.first(+u: Mm.Buffers, +two: Nat, +id: Nat, +b: Bool, +sa: U32, h: To.Se
   (_, (_, (_, (a, _)))) = h
   a
 
-# The run m ends with xs and the buffers cs, where the lane l sees y, and there Top changes nothing
-def Ends(+m: End(), +l: Nat, +two: Nat, +n: U32, +xs: Xs(), +y: Mm.Buffers) -> Data:
-  Hp.Ex(Mm.Buffers, cs => Gc.And({m == Some{Me.St{xs, cs}} : End()}, Gc.And(S.View.of(cs, l, two, y), {T.Code(G.Top(), n, xs, cs) == Some{Me.St{xs, cs}} : End()})))
+# Top changes nothing, and the phase is that of the last entry
+def Again(+n: U32, +xs: Xs(), +cs: Mm.Buffers) -> Data:
+  Gc.And({T.Code(G.Top(), n, xs, cs) == Some{Me.St{xs, cs}} : End()}, Ag.Still(G.Group.slice(La.Phase.code()), n, xs, cs))
 
-def ends.of(+m: End(), +l: Nat, +two: Nat, +n: U32, +vs: Xs(), +cs0: Mm.Buffers, +xs: Xs(), +y: Mm.Buffers, +bs: Mm.Buffers, +e: {m == T.Code(G.Top(), n, vs, cs0) : End()}, go: @+cs: Mm.Buffers -> {T.Code(G.Top(), n, vs, cs0) == Some{Me.St{xs, cs}} : End()} -> {T.Code(G.Top(), n, xs, cs) == Some{Me.St{xs, cs}} : End()}, h: To.Ran(m, l, two, bs, xs, y)) -> To.Ran(m, l, two, bs, xs, y) & Ends(m, l, two, n, xs, y):
+# The run m ends with xs and the buffers cs, where the lane l sees y, and it is so there
+def Ends(+m: End(), +l: Nat, +two: Nat, +n: U32, +xs: Xs(), +y: Mm.Buffers) -> Data:
+  Hp.Ex(Mm.Buffers, cs => Gc.And({m == Some{Me.St{xs, cs}} : End()}, Gc.And(S.View.of(cs, l, two, y), Again(n, xs, cs))))
+
+def ends.of(+m: End(), +l: Nat, +two: Nat, +n: U32, +vs: Xs(), +cs0: Mm.Buffers, +xs: Xs(), +y: Mm.Buffers, +bs: Mm.Buffers, +e: {m == T.Code(G.Top(), n, vs, cs0) : End()}, go: @+cs: Mm.Buffers -> {T.Code(G.Top(), n, vs, cs0) == Some{Me.St{xs, cs}} : End()} -> Again(n, xs, cs), h: To.Ran(m, l, two, bs, xs, y)) -> To.Ran(m, l, two, bs, xs, y) & Ends(m, l, two, n, xs, y):
   (+cs, h1) = h
   (+a, h2) = h1
   (+vw, h3) = h2
@@ -125,14 +131,14 @@ def ends.enter(+l: Nat, +two: Nat, +n: U32, +vs: Xs(), +bs: Mm.Buffers, +us: Xs(
   +e2 = To.ends(l, two, n, ws, cs, u, id, bk, me, md, lt, fl, sa, sm, vw, nz, r, ha, se)
   +h65 = {seen.first(u, two, id, bk, sa, se) : S.Link.is(u, two, 65, 3)}
   ends.of(T.Code(Y.Rest(), n, vs, bs), l, two, n, Ee.Runs(ws), cs, xs, y, bs, Equal.trans(End(), T.Code(Y.Rest(), n, vs, bs), T.Code(Y.Last(), n, Ee.Runs(ws), cs), T.Code(G.Top(), n, Ee.Runs(ws), cs), e1, e2),
-    +ds => +r1 => Tw.fixed(Ln.Halves(two), b, s, 1n, me, md, ag, 1, 1, sp, 0, Tw.Seen(u, b, 0n), Tw.Seen(u, b, 959n), A.Num{Tw.Seen(u, b, 1n)}, A.Num{3}, n, Ee.Runs(ws), cs, {==}, ft, L.room.puts([L.Known{Ma.Run(), 1}], ws, r), tp, Tw.words(two, l, b, u, cs, p, sm, fq, pg, le, vw, h54, h65), xs, ds, r1), g)
+    +ds => +r1 => (Tw.fixed(Ln.Halves(two), b, s, 1n, me, md, ag, 1, 1, sp, 0, Tw.Seen(u, b, 0n), Tw.Seen(u, b, 959n), A.Num{Tw.Seen(u, b, 1n)}, A.Num{3}, n, Ee.Runs(ws), cs, {==}, ft, L.room.puts([L.Known{Ma.Run(), 1}], ws, r), tp, Tw.words(two, l, b, u, cs, p, sm, fq, pg, le, vw, h54, h65), xs, ds, r1), Tw.phase(Ln.Halves(two), b, s, 0n, me, md, ag, 1, 1, sp, 0, Tw.Seen(u, b, 0n), Tw.Seen(u, b, 959n), A.Num{Tw.Seen(u, b, 1n)}, A.Num{3}, n, Ee.Runs(ws), cs, {==}, {==}, ft, L.room.puts([L.Known{Ma.Run(), 1}], ws, r), tp, Tw.words(two, l, b, u, cs, p, sm, fq, pg, le, vw, h54, h65), xs, ds, r1)), g)
 
 # What Watches and Knows of ./lanes_lane.bend ask
 # -----------------------------------------------
 
 def good.of(+n: U32, +vs: Xs(), +bs: Mm.Buffers, +l: Nat, +two: Nat, +lt: U32, +xs: Xs(), +y: Mm.Buffers, +ru: Bt.Vars.has(vs, Ma.Run(), 1), +ne: {U32.is_eq(n, 0) == False{} : Bool}, +o: Gc.Alt({lt == 0 : U32}, {lt == 1 : U32}), +rx: L.Room(xs), +ks: K.P2(L.Has.all(Ll.Rows(), xs), Bt.Vars.has(xs, G.Late.var(), lt)), h: Ends(Me.Code.run(Pa.Pass(), n, 0, 0, vs, bs), l, two, n, xs, y)) -> Ll.Good(n, vs, bs):
-  (+cs, (+a, (_, +t))) = h
-  (xs, (cs, ((a, ru), (K.p2.fst(L.Has.all(Ll.Rows(), xs), Bt.Vars.has(xs, G.Late.var(), lt), ks), (late(lt, xs, K.p2.snd(L.Has.all(Ll.Rows(), xs), Bt.Vars.has(xs, G.Late.var(), lt), ks), o), (t, (rx, ne)))))))
+  (+cs, (+a, (_, (+t, +ph)))) = h
+  (xs, (cs, ((a, ru), (K.p2.fst(L.Has.all(Ll.Rows(), xs), Bt.Vars.has(xs, G.Late.var(), lt), ks), (late(lt, xs, K.p2.snd(L.Has.all(Ll.Rows(), xs), Bt.Vars.has(xs, G.Late.var(), lt), ks), o), (t, (rx, (ne, ph))))))))
 
 # LEMMA. us: the variables at Enter; ws, u: after it; xs, y: after Top
 def good(+n: U32, +vs: Xs(), +bs: Mm.Buffers, +l: Nat, +two: Nat, +lt: U32, +us: Xs(), +ws: Xs(), +xs: Xs(), +y: Mm.Buffers, +ru: Bt.Vars.has(vs, Ma.Run(), 1), +ne: {U32.is_eq(n, 0) == False{} : Bool}, +o: Gc.Alt({lt == 0 : U32}, {lt == 1 : U32}), +r0: L.Room(us), +rw: L.Room(ws), +ks: L.Has.all(Left(lt), us), +js: J.Sets(us, ws, E.Enter.vars()), +js2: J.Sets(Ee.Runs(ws), xs, J.Top.vars()),

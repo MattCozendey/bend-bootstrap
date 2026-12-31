@@ -9,6 +9,7 @@ import ../../Shader/proofs/code.bend as C
 import ../../Machine/impl.bend as Ma
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/areas_then.bend as T
+import ../../Machine/proofs/again.bend as Ag
 import ../../Machine/proofs/board_text.bend as Bt
 import ../../Machine/proofs/lens.bend as Le
 import ../../Machine/proofs/lets.bend as L
@@ -58,15 +59,19 @@ def Reads.right(r: Reads, +l: Nat, +vs: Xs(), +bs: Mm.Buffers) -> Data:
 def Seen(+h: La.Here, +x: Me.St) -> Data:
   Gc.And(Gc.And(Gc.And(La.Var(x, G.Stage(), 9), Gc.And(La.Var(x, Ma.Run(), 1), La.Fresh(h, x))), Gc.And(La.Known(h, x), Gc.And(La.Loaded(h, x), Gc.And(La.Boarded(h, x), Gc.And(La.Echoed(h, x), Gc.And(N.Lane.link(C.St.bs(x), La.Here.two(h), La.Here.l(h), G.At.epoch(), La.Turn.e(La.Here.t(h))),
     Gc.And(M.Fits(La.Here.d(h), La.Here.two(h), M.Turn.w(La.Here.t(h)), C.St.bs(x)), M.Ready(La.Here.l(h), La.Here.two(h), C.St.bs(x))))))))),
-    Hp.Ex(Me.St, y => Gc.And({La.Does(La.Kept.code(), La.Here.n(h), x) == Some{y} : Maybe<&2, Me.St>}, Gc.And(N.Within(La.Here.t(h), La.Here.l(h), La.Here.w0(h), La.Here.a(h), C.St.bs(y)), We.Since(La.Here.t(h), La.Here.most(h), La.Here.a(h), La.Here.j(h), C.St.bs(y))))))
+    Hp.Ex(Me.St, y => Gc.And({La.Does(La.Kept.code(), La.Here.n(h), x) == Some{y} : Maybe<&2, Me.St>}, Gc.And(N.Within.far(Some{La.Here.j(h)}, La.Here.t(h), La.Here.l(h), La.Here.w0(h), La.Here.a(h), C.St.bs(y)), We.Near(La.Here.most(h), La.Here.j(h))))))
 
 # WHAT THE LANE READS. Open
 def Reads.law() -> Type:
   @+h: La.Here -> @+x: Me.St -> Gc.Le(1n+La.Here.l(h), M.Turn.w(La.Here.t(h))) -> {La.Way.of(h, x) == La.Way.leaves{} : La.Way} -> Seen(h, x) -> Hp.Ex(Reads, r => Reads.right(r, La.Here.l(h), C.St.vs(x), C.St.bs(x)))
 
-# THE STATE RIGHT AFTER THE PASS. Open. q: the lane has turns
+# the state at y is Saved, and the lane has the epoch of this dispatch, and no wrong jump behind it. q: the lane has turns
+def Now(+q: Bool, +h: La.Here, +y: Me.St) -> Type:
+  Gc.And(N.Lane.link(C.St.bs(y), La.Here.two(h), La.Here.l(h), G.At.epoch(), La.Turn.e(La.Here.t(h))), La.Sound(La.Here.n(h), y)) & La.Saved(Bool.not(q), h, y)
+
+# THE STATE RIGHT AFTER THE PASS. Open
 def After.law() -> Type:
-  @+h: La.Here -> @+x: Me.St -> M.Right(La.Here.t(h)) -> Gc.Le(1n+La.Here.l(h), M.Turn.w(La.Here.t(h))) -> {La.Way.of(h, x) == La.Way.leaves{} : La.Way} -> La.Decides(h, x) -> @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} -> @+q: Bool -> La.Var(y, Ma.Run(), Me.Bit(q)) -> La.Saved(Bool.not(q), h, y)
+  @+h: La.Here -> @+x: Me.St -> M.Right(La.Here.t(h)) -> Gc.Le(1n+La.Here.l(h), M.Turn.w(La.Here.t(h))) -> {La.Way.of(h, x) == La.Way.leaves{} : La.Way} -> La.Decides(h, x) -> @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} -> @+q: Bool -> La.Var(y, Ma.Run(), Me.Bit(q)) -> Now(q, h, y)
 
 # What the runs give
 # ------------------
@@ -77,15 +82,15 @@ def Rows() -> L.Sets():
 # with turns: all that Knows and Watches ask, but for what the lane is
 def Good(+n: U32, +vs: Xs(), +bs: Mm.Buffers) -> Data:
   Hp.Ex(Xs(), ys => Hp.Ex(Mm.Buffers, cs => Gc.And(Gc.And({Me.Code.run(Pa.Pass(), n, 0, 0, vs, bs) == Some{Me.St{ys, cs}} : Maybe<&2, Me.St>}, Bt.Vars.has(vs, Ma.Run(), 1)), Gc.And(L.Has.all(Rows(), ys), Gc.And(Gc.Alt(Bt.Vars.has(ys, G.Late.var(), 0), Bt.Vars.has(ys, G.Late.var(), 1)),
-    Gc.And({T.Code(G.Top(), n, ys, cs) == Some{Me.St{ys, cs}} : Maybe<&2, Me.St>}, Gc.And(L.Room(ys), {U32.is_eq(n, 0) == False{} : Bool})))))))
+    Gc.And({T.Code(G.Top(), n, ys, cs) == Some{Me.St{ys, cs}} : Maybe<&2, Me.St>}, Gc.And(L.Room(ys), Gc.And({U32.is_eq(n, 0) == False{} : Bool}, Ag.Still(G.Group.slice(La.Phase.code()), n, ys, cs)))))))))
 
 def Good.of(i: Lp.Words, +vs: Xs(), +bs: Mm.Buffers) -> Data:
   Good(Gr.U(Lane(i)), vs, bs)
 
 def good.from(i: Lp.Words, j: Lg.Tops, +vs: Xs(), +bs: Mm.Buffers, h: Lg.Found(i, j, vs, bs), d: Lg.Done(i, vs, bs)) -> Good.of(i, vs, bs):
   match i j h d:
-    case Lp.W{+two, +l, +tn, +b, +p, +m, +jo, +se, +rd, +fc, +rp, +f, +r0, +p0, +r1, +p1, +r2, +p2, +r3, +p3, +r4, +p4, +r5, +p5, +r6, +p6, +r7, +p7, +v0, +v1, +v2, +v3, +v4, +v5, +v6, +v7, +w, +hd, +lf, +y, +t, +x, +o, +own, +bw, +e, +xs, +sa} Lg.Tops{+a, +o0, +o1, +wa, +ph} Tuple{Tuple{+en, Tuple{_, +ne}}, Tuple{Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+ru, _}}}}}}, _}, _}} Tuple{+ys, Tuple{+cs, Tuple{+go, Tuple{Tuple{+h1, Tuple{+h2, Tuple{+h3, Tuple{+h4, Tuple{+h5, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+h6, Tuple{+h7, _}}}}}}}}}}}}}}}}}}}}, Tuple{+lt, Tuple{+tp, +ln}}}}}}:
-      (ys, (cs, ((go, ru), ((h1, (h2, (h3, (h4, (h5, (h6, (h7, Unit{}))))))), (lt, (tp, (Lp.many(vs, ys, en, ln), ne)))))))
+    case Lp.W{+two, +l, +tn, +b, +p, +m, +jo, +se, +rd, +fc, +rp, +f, +r0, +p0, +r1, +p1, +r2, +p2, +r3, +p3, +r4, +p4, +r5, +p5, +r6, +p6, +r7, +p7, +v0, +v1, +v2, +v3, +v4, +v5, +v6, +v7, +w, +hd, +lf, +y, +t, +x, +o, +own, +bw, +e, +xs, +sa} Lg.Tops{+a, +o0, +o1, +wa, +ph} Tuple{Tuple{+en, Tuple{_, +ne}}, Tuple{Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+ru, _}}}}}}, _}, _}} Tuple{+ys, Tuple{+cs, Tuple{+go, Tuple{Tuple{+h1, Tuple{+h2, Tuple{+h3, Tuple{+h4, Tuple{+h5, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+h6, Tuple{+h7, _}}}}}}}}}}}}}}}}}}}}, Tuple{+lt, Tuple{+tp, Tuple{+ln, +sp}}}}}}}:
+      (ys, (cs, ((go, ru), ((h1, (h2, (h3, (h4, (h5, (h6, (h7, Unit{}))))))), (lt, (tp, (Lp.many(vs, ys, en, ln), (ne, sp))))))))
 
 def good(+i: Lp.Words, +j: Lg.Tops, +vs: Xs(), +bs: Mm.Buffers, +h: Lg.Found(i, j, vs, bs)) -> Good.of(i, vs, bs):
   good.from(i, j, vs, bs, h, Lg.passes(i, j, vs, bs, h))
@@ -138,6 +143,20 @@ def wants(l: Nat, +two: Nat, +y: Me.St, +ne: {U32.is_eq(Gr.U(l), 0) == False{} :
     case 1n+(+k):
       (hw, hf)
 
+def stops(l: Nat, +e: U32, +ne: {U32.is_eq(Gr.U(l), 0) == False{} : Bool}) -> La.Stops(l, e):
+  match l:
+    case 0n:
+      K.ft(La.Stops(0n, e), ne)
+    case 1n+(+k):
+      Unit{}
+
+def alone(l: Nat, +two: Nat, +cs: Mm.Buffers, +ne: {U32.is_eq(Gr.U(l), 0) == False{} : Bool}) -> La.Alone(l, two, cs):
+  match l:
+    case 0n:
+      K.ft(La.Alone(0n, two, cs), ne)
+    case 1n+(+k):
+      Unit{}
+
 def learns(+y: Me.St, h: Gc.Alt(La.Var(y, G.Late.var(), 0), La.Var(y, G.Late.var(), 1))) -> La.Learns(y):
   match h:
     case Inl{+a}:
@@ -145,28 +164,32 @@ def learns(+y: Me.St, h: Gc.Alt(La.Var(y, G.Late.var(), 0), La.Var(y, G.Late.var
     case Inr{+a}:
       Inr{Inl{a}}
 
-def works(+h: La.Here, +ys: Xs(), +cs: Mm.Buffers, +a: L.Has.all(Rows(), ys), +lt: Gc.Alt(Bt.Vars.has(ys, G.Late.var(), 0), Bt.Vars.has(ys, G.Late.var(), 1)), +tp: {T.Code(G.Top(), La.Here.n(h), ys, cs) == Some{Me.St{ys, cs}} : Maybe<&2, Me.St>}, +r: L.Room(ys), +ne: {U32.is_eq(La.Here.n(h), 0) == False{} : Bool},
-    s: La.Saved(False{}, h, Me.St{ys, cs})) -> La.Works(h, Me.St{ys, cs}):
+def works(+h: La.Here, +ys: Xs(), +cs: Mm.Buffers, +a: L.Has.all(Rows(), ys), +lt: Gc.Alt(Bt.Vars.has(ys, G.Late.var(), 0), Bt.Vars.has(ys, G.Late.var(), 1)), +tp: {T.Code(G.Top(), La.Here.n(h), ys, cs) == Some{Me.St{ys, cs}} : Maybe<&2, Me.St>}, +r: L.Room(ys), +ne: {U32.is_eq(La.Here.n(h), 0) == False{} : Bool}, +sp: Ag.Still(G.Group.slice(La.Phase.code()), La.Here.n(h), ys, cs),
+    s: Now(True{}, h, Me.St{ys, cs})) -> La.Works(h, Me.St{ys, cs}):
   match a s:
-    case Tuple{+h1, Tuple{+h2, Tuple{+h3, Tuple{+h4, Tuple{+h5, Tuple{+h6, Tuple{+h7, _}}}}}}} Tuple{Tuple{+kn, +lo}, more}:
+    case Tuple{+h1, Tuple{+h2, Tuple{+h3, Tuple{+h4, Tuple{+h5, Tuple{+h6, Tuple{+h7, _}}}}}}} Tuple{Tuple{+ep, +so}, Tuple{Tuple{+kn, +lo}, more}}:
       +y = {Me.St{ys, cs} : Me.St}
-      ((h3, (h4, ((kn, (lo, (wants(La.Here.l(h), La.Here.two(h), y, ne, h7, h5), (h6, (h1, (h2, learns(y, lt))))))), watches(La.Here.n(h), ys, cs, r, tp)))), ((kn, lo), more))
+      ((h3, (h4, ((kn, (lo, (wants(La.Here.l(h), La.Here.two(h), y, ne, h7, h5), (h6, (h1, (h2, (learns(y, lt), (ep, (sp, (stops(La.Here.l(h), La.Turn.e(La.Here.t(h)), ne), (so, alone(La.Here.l(h), La.Here.two(h), cs, ne)))))))))))), watches(La.Here.n(h), ys, cs, r, tp)))), ((kn, lo), more))
 
 def runs(+ys: Xs(), h: L.Has.all(Rows(), ys)) -> Bt.Vars.has(ys, Ma.Run(), 1):
   (_, (_, (_, (a, _)))) = h
   a
 
-def go.works(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, g: Good(La.Here.n(h), vs, bs), after: @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), Me.St{vs, bs}) == Some{y} : Maybe<&2, Me.St>} -> @+q: Bool -> La.Var(y, Ma.Run(), Me.Bit(q)) -> La.Saved(Bool.not(q), h, y)) -> La.Decided(h, Me.St{vs, bs}):
+def go.works(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, g: Good(La.Here.n(h), vs, bs), after: @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), Me.St{vs, bs}) == Some{y} : Maybe<&2, Me.St>} -> @+q: Bool -> La.Var(y, Ma.Run(), Me.Bit(q)) -> Now(q, h, y)) -> La.Decided(h, Me.St{vs, bs}):
   match g:
-    case Tuple{+ys, Tuple{+cs, Tuple{Tuple{+go, +ru}, Tuple{+a, Tuple{+lt, Tuple{+tp, Tuple{+r, +ne}}}}}}}:
-      (Me.St{ys, cs}, (((1, (ru, {==})), go), Inl{Inl{works(h, ys, cs, a, lt, tp, r, ne, after(Me.St{ys, cs})(go)(True{})(runs(ys, a)))}}))
+    case Tuple{+ys, Tuple{+cs, Tuple{Tuple{+go, +ru}, Tuple{+a, Tuple{+lt, Tuple{+tp, Tuple{+r, Tuple{+ne, +sp}}}}}}}}:
+      (Me.St{ys, cs}, (((1, (ru, {==})), go), Inl{Inl{works(h, ys, cs, a, lt, tp, r, ne, sp, after(Me.St{ys, cs})(go)(True{})(runs(ys, a)))}}))
 
-def go.rests(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, g: Rest(La.Here.n(h), vs, bs), after: @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), Me.St{vs, bs}) == Some{y} : Maybe<&2, Me.St>} -> @+q: Bool -> La.Var(y, Ma.Run(), Me.Bit(q)) -> La.Saved(Bool.not(q), h, y)) -> La.Decided(h, Me.St{vs, bs}):
+def saved(+h: La.Here, +y: Me.St, s: Now(False{}, h, y)) -> La.Saved(True{}, h, y):
+  (_, a) = s
+  a
+
+def go.rests(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, g: Rest(La.Here.n(h), vs, bs), after: @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), Me.St{vs, bs}) == Some{y} : Maybe<&2, Me.St>} -> @+q: Bool -> La.Var(y, Ma.Run(), Me.Bit(q)) -> Now(q, h, y)) -> La.Decided(h, Me.St{vs, bs}):
   match g:
     case Tuple{+ru, Tuple{+ys, Tuple{+cs, Tuple{+go, +r0}}}}:
-      (Me.St{ys, cs}, (((1, (ru, {==})), go), Inl{Inr{(r0, after(Me.St{ys, cs})(go)(False{})(r0))}}))
+      (Me.St{ys, cs}, (((1, (ru, {==})), go), Inl{Inr{(r0, saved(h, Me.St{ys, cs}, after(Me.St{ys, cs})(go)(False{})(r0)))}}))
 
-def pick(r: Reads, +h: La.Here, +vs: Xs(), +bs: Mm.Buffers, w: Reads.right(r, La.Here.l(h), vs, bs), after: @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), Me.St{vs, bs}) == Some{y} : Maybe<&2, Me.St>} -> @+q: Bool -> La.Var(y, Ma.Run(), Me.Bit(q)) -> La.Saved(Bool.not(q), h, y)) -> La.Decided(h, Me.St{vs, bs}):
+def pick(r: Reads, +h: La.Here, +vs: Xs(), +bs: Mm.Buffers, w: Reads.right(r, La.Here.l(h), vs, bs), after: @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), Me.St{vs, bs}) == Some{y} : Maybe<&2, Me.St>} -> @+q: Bool -> La.Var(y, Ma.Run(), Me.Bit(q)) -> Now(q, h, y)) -> La.Decided(h, Me.St{vs, bs}):
   match r w:
     case Reads.waits{+i} Tuple{+e, +f}:
       go.rests(h, vs, bs, (%e : Rest(Gr.U(_), vs, bs); wait(i, vs, bs, f)), after)
@@ -175,7 +198,7 @@ def pick(r: Reads, +h: La.Here, +vs: Xs(), +bs: Mm.Buffers, w: Reads.right(r, La
     case Reads.works{+i, +j} Tuple{+e, +f}:
       go.works(h, vs, bs, (%e : Good(Gr.U(_), vs, bs); good(i, j, vs, bs, f)), after)
 
-def found(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, w: Hp.Ex(Reads, r => Reads.right(r, La.Here.l(h), vs, bs)), after: @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), Me.St{vs, bs}) == Some{y} : Maybe<&2, Me.St>} -> @+q: Bool -> La.Var(y, Ma.Run(), Me.Bit(q)) -> La.Saved(Bool.not(q), h, y)) -> La.Decided(h, Me.St{vs, bs}):
+def found(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, w: Hp.Ex(Reads, r => Reads.right(r, La.Here.l(h), vs, bs)), after: @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), Me.St{vs, bs}) == Some{y} : Maybe<&2, Me.St>} -> @+q: Bool -> La.Var(y, Ma.Run(), Me.Bit(q)) -> Now(q, h, y)) -> La.Decided(h, Me.St{vs, bs}):
   match w:
     case Tuple{+r, +a}:
       pick(r, h, vs, bs, a, after)

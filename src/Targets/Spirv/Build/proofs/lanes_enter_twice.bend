@@ -39,6 +39,9 @@ import ./lanes_takes_on.bend as To
 import ./lanes_topped.bend as Td2
 import ./lanes_watch.bend as Wa
 import ./lanes_atop.bend as At
+import ./lanes_top_phase.bend as Tph
+import ./lanes_lane.bend as La
+import ../../Machine/proofs/again.bend as Ag
 
 def Xs() -> Data:
   List<&2, U32>
@@ -79,6 +82,24 @@ def fixed.of(+links: Nat, +a: Nat, +s: U32, +n: Nat, +me: U32, +md: U32, +ag: U3
 def fixed(+links: Nat, +a: Nat, +s: U32, +n: Nat, +me: U32, +md: U32, +ag: U32, +fc: U32, +rp: U32, +sp: U32, +rd: U32, +o0: U32, +o1: U32, +w: A.Val, +ph: A.Val, +t: U32, +vs: Xs(), +bs: Mm.Buffers, +hn: {Nat.is_lt(n, 9n) == True{} : Bool}, +fi: A.Areas.fine(Y.Areas(links, a)), +r: L.Room(vs), +ha: L.Has.all(V.Un(Y.Facts(s, n, me, md, ag, fc, rp, sp, rd), Y.Areas(links, a)), vs), +al: V.All(Y.Words(n, o0, o1, w, ph), Y.Areas(links, a), s, bs),
   +ys: Xs(), +cs: Mm.Buffers, +r1: {T.Code(G.Top(), t, vs, bs) == Some{Me.St{ys, cs}} : End()}) -> {T.Code(G.Top(), t, ys, cs) == Some{Me.St{ys, cs}} : End()}:
   fixed.of(links, a, s, n, me, md, ag, fc, rp, sp, rd, o0, o1, w, ph, t, vs, bs, hn, fi, r, ha, al, ys, cs, r1, Tp.tops()(vs)(bs)(links)(a)(t)(s)(n)(me)(md)(ag)(fc)(rp)(sp)(rd)(o0)(o1)(w)(ph)(2)(0)(hn)(fi)(r)(ha)(al)(Sp.misses(Y.Words(n, o0, o1, w, ph), Y.Areas(links, a), s)))
+
+# the phase is that of the last entry
+def phase.of(+links: Nat, +a: Nat, +s: U32, +k: Nat, +me: U32, +md: U32, +ag: U32, +fc: U32, +rp: U32, +sp: U32, +rd: U32, +o0: U32, +o1: U32, +w: A.Val, +ph: A.Val, +t: U32, +vs: Xs(), +bs: Mm.Buffers, +hn: {Nat.is_lt(1n+k, 9n) == True{} : Bool}, +h8: Gc.Le(1n+k, 8n), +fi: A.Areas.fine(Y.Areas(links, a)), +r: L.Room(vs), +ha: L.Has.all(V.Un(Y.Facts(s, 1n+k, me, md, ag, fc, rp, sp, rd), Y.Areas(links, a)), vs), +al: V.All(Y.Words(1n+k, o0, o1, w, ph), Y.Areas(links, a), s, bs),
+  +ys: Xs(), +cs: Mm.Buffers, +r1: {T.Code(G.Top(), t, vs, bs) == Some{Me.St{ys, cs}} : End()}, x: R.Ends(T.Code(G.Top(), t, vs, bs), Y.Topped(1n+k, me, md, ag, fc, rp, sp, rd, w, ph), vs, Y.Facts(s, 1n+k, me, md, ag, fc, rp, sp, rd), bs, Y.Areas(links, a), s, 2, 0)) -> Ag.Still(G.Group.slice(La.Phase.code()), t, ys, cs):
+  match x:
+    case Tuple{+es, Tuple{+go, Tuple{Tuple{_, Tuple{_, Tuple{_, +ac}}}, _}}}:
+      +zs = L.Puts(V.Un(Ta.Us(1n+k, U32.is_eq(U32.from_nat(1n+k), Y.Less(1n+k, fc)), w, ph, ag, fc, rp, sp, rd), Y.Areas(links, a)), vs)
+      +e = {Equal.trans(End(), Some{Me.St{zs, es}}, T.Code(G.Top(), t, vs, bs), Some{Me.St{ys, cs}}, Equal.sym(End(), T.Code(G.Top(), t, vs, bs), Some{Me.St{zs, es}}, go), r1) : {Some{Me.St{zs, es}} == Some{Me.St{ys, cs}} : End()}}
+      +e1 = {Equal.cong(End(), Xs(), m => vs.of(zs, m), Some{Me.St{zs, es}}, Some{Me.St{ys, cs}}, e) : {zs == ys : Xs()}}
+      +e2 = {Equal.cong(End(), Mm.Buffers, m => bs.of(es, m), Some{Me.St{zs, es}}, Some{Me.St{ys, cs}}, e) : {es == cs : Mm.Buffers}}
+      %e1 : Ag.Still(G.Group.slice(La.Phase.code()), t, _, cs)
+      %e2 : Ag.Still(G.Group.slice(La.Phase.code()), t, zs, _)
+      Tph.topped(k, links, a, s, me, md, ag, fc, rp, sp, rd, U32.from_nat(1n+k), Y.Keeps(me, md), w, ph, t, vs, es, h8, fi, r, ha, ac)
+
+# LEMMA. When the first Top ends with ys and cs, Phase.code changes nothing there
+def phase(+links: Nat, +a: Nat, +s: U32, +k: Nat, +me: U32, +md: U32, +ag: U32, +fc: U32, +rp: U32, +sp: U32, +rd: U32, +o0: U32, +o1: U32, +w: A.Val, +ph: A.Val, +t: U32, +vs: Xs(), +bs: Mm.Buffers, +hn: {Nat.is_lt(1n+k, 9n) == True{} : Bool}, +h8: Gc.Le(1n+k, 8n), +fi: A.Areas.fine(Y.Areas(links, a)), +r: L.Room(vs), +ha: L.Has.all(V.Un(Y.Facts(s, 1n+k, me, md, ag, fc, rp, sp, rd), Y.Areas(links, a)), vs), +al: V.All(Y.Words(1n+k, o0, o1, w, ph), Y.Areas(links, a), s, bs),
+  +ys: Xs(), +cs: Mm.Buffers, +r1: {T.Code(G.Top(), t, vs, bs) == Some{Me.St{ys, cs}} : End()}) -> Ag.Still(G.Group.slice(La.Phase.code()), t, ys, cs):
+  phase.of(links, a, s, k, me, md, ag, fc, rp, sp, rd, o0, o1, w, ph, t, vs, bs, hn, h8, fi, r, ha, al, ys, cs, r1, Tp.tops()(vs)(bs)(links)(a)(t)(s)(1n+k)(me)(md)(ag)(fc)(rp)(sp)(rd)(o0)(o1)(w)(ph)(2)(0)(hn)(fi)(r)(ha)(al)(Sp.misses(Y.Words(1n+k, o0, o1, w, ph), Y.Areas(links, a), s)))
 
 # The words of a lane with one entry
 # ----------------------------------
