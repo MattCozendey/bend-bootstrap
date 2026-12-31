@@ -1,9 +1,8 @@
-# The steps of Machine/proofs/bulk_spec.bend are Rt.scan: one word
-# ================================================================
+# A word of a scan and its halves
+# ===============================
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/nums.bend as Nms
 import ../../../../Shared/proofs/numop.bend as Q
@@ -12,7 +11,6 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../shared/word.bend as Wo
 import ../../../shared/proofs/word.bend as Wp
 import ../../Shader/proofs/meaning.bend as Me
-import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/bulk_spec.bend as B
 import ../../Machine/proofs/floats/numbers.bend as Nu

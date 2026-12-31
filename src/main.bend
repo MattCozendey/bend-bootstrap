@@ -67,8 +67,6 @@ import ./Targets/Spirv/Link/proofs/slide_code.bend as SlideCodeProof
 import ./Targets/Spirv/Link/proofs/slide_real.bend as SlideRealProof
 import ./Compiler/Runtime/proofs/scan_code.bend as ScanCodeProof
 import ./Compiler/Runtime/proofs/scan_heap.bend as ScanHeapProof
-import ./Targets/Spirv/Link/proofs/scan_means.bend as ScanMeansProof
-import ./Targets/Spirv/Link/proofs/scan_real.bend as ScanRealProof
 import ./Targets/Spirv/Link/proofs/turn_bulk.bend as ScanTurnProof
 import ./Targets/Spirv/Link/proofs/turn_real.bend as ScanTurnRealProof
 import ./Targets/Spirv/Link/proofs/turn_row.bend as ScanRowProof

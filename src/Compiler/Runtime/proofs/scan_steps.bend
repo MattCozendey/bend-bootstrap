@@ -3,7 +3,7 @@
 #
 # Rt.scan, Rt.follow, Rt.move and Rt.copy call each other. Here is what they do as one row of steps: a step looks at one word, and
 # moves the cell that it points to. After a cell has moved the last word of the old space comes next (Rt.follow), else the word at x.
-# The shader goes the same steps on the halves of the words (Targets/Spirv/Machine/proofs/bulk_spec.bend), some of them in a turn.
+# The shader goes the same steps on the halves of the words (Targets/Spirv/Link/proofs/turn_spec.bend), some of them in a turn.
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
