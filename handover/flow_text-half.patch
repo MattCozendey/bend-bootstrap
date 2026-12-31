@@ -1,0 +1,183 @@
+diff --git a/src/Targets/Spirv/Machine/proofs/flow_text.bend b/src/Targets/Spirv/Machine/proofs/flow_text.bend
+index 56bcc377..3842b36d 100644
+--- a/src/Targets/Spirv/Machine/proofs/flow_text.bend
++++ b/src/Targets/Spirv/Machine/proofs/flow_text.bend
+@@ -1,10 +1,13 @@
+ import Base
++import ../../../../Shared/proofs/kit.bend as K
+ import ../../Shader/impl.bend as Sh
+ import ../impl.bend as Ma
+ import ../group.bend as G
+ import ./touched.bend as To
+ import ./control_text.bend as Ct
++import ./control_sites.bend as Cs
+ import ./flow_facts.bend as Fa
++import ./flow_places.bend as Pl
+ import ./flow.bend as Fl
+ 
+ # The words of control that a lane writes at the end of a dispatch
+@@ -66,19 +69,160 @@ def Vars(ss: List<&2, Sh.Exp>) -> Bool:
+     case Con{+i, rest}:
+       (Ct.Exp.has(i, [Ma.Fp(), Ma.U(), G.Ent(), G.T2(), G.Fc(), G.U0(), G.CH()]) || Ct.Exp.loads(i)) && Vars(rest)
+ 
++# The same, answered along the code, for a first lane (0n) or another one (1n). The kernel computes it without a variable
++def Put.fine(+s: To.Site, +fs: Fa.Facts(), +k: Nat, +b: Bool) -> Bool:
++  Pl.Known(s, fs, k, b) || Vars(Writes([s]))
++
++def Code.fine(c: Sh.Code, +fs: Fa.Facts(), +k: Nat, +b: Bool) -> Bool:
++  match c:
++    case Sh.Code.end{}:
++      True{}
++    case Sh.Code.set{+u, +e, d}:
++      Code.fine(d, Fa.Facts.set(fs, u, e), k, b)
++    case Sh.Code.put{+a, +i, _, d}:
++      Put.fine(To.Site{True{}, a, i}, fs, k, b) && Code.fine(d, fs, k, b)
++    case Sh.Code.if{_, +x, +y, d}:
++      Code.fine(x, fs, k, b) && (Code.fine(y, fs, k, b) && Code.fine(d, Fa.Facts.after(Fa.Facts.after(fs, x), y), k, b))
++    case Sh.Code.switch{_, +cs, d}:
++      Code.fine(cs, fs, k, b) && Code.fine(d, Fa.Facts.after(fs, cs), k, b)
++    case Sh.Code.case{x, cs}:
++      Code.fine(x, fs, k, b) && Code.fine(cs, fs, k, b)
++
++# what is known of a site is the same for all lanes but the first
++def like.link(m: Maybe<&2, U32>, l: Nat, +b: Bool, +w: Bool) -> {Pl.At.link(m, Pl.Like(l), b, w) == Pl.At.link(m, l, b, w) : Bool}:
++  match m l:
++    case None{} _:
++      {==}
++    case Some{+c} 0n:
++      {==}
++    case Some{+c} 1n+p:
++      {==}
++
++def like.rel(m: Maybe<&2, Sh.Exp>, +fs: Fa.Facts(), +l: Nat, +b: Bool, +w: Bool) -> {Pl.At.rel(m, fs, Pl.Like(l), b, w) == Pl.At.rel(m, fs, l, b, w) : Bool}:
++  match m:
++    case None{}:
++      {==}
++    case Some{+y}:
++      %like.link(Fa.Off(y, fs), l, b, w) : {(Pl.At.link(Fa.Off(y, fs), Pl.Like(l), b, w) || Pl.At.taken(Pl.Taken(y, G.Base()), fs, b, w)) == (_ || Pl.At.taken(Pl.Taken(y, G.Base()), fs, b, w)) : Bool}
++      {==}
++
++def like.base(m: Maybe<&2, Sh.Exp>, +fs: Fa.Facts(), +l: Nat, +b: Bool, +w: Bool) -> {Pl.At.base(m, fs, Pl.Like(l), b, w) == Pl.At.base(m, fs, l, b, w) : Bool}:
++  match m:
++    case None{}:
++      {==}
++    case Some{+x}:
++      %like.rel(Cs.Strip(x, G.Rel()), fs, l, b, w) : {(Pl.At.reg(Fa.Off(x, fs)) || Pl.At.rel(Cs.Strip(x, G.Rel()), fs, Pl.Like(l), b, w)) == (Pl.At.reg(Fa.Off(x, fs)) || _) : Bool}
++      {==}
++
++def like(s: To.Site, +fs: Fa.Facts(), +l: Nat, +b: Bool) -> {Pl.Known(s, fs, Pl.Like(l), b) == Pl.Known(s, fs, l, b) : Bool}:
++  match s:
++    case To.Site{+w, +c, +i}:
++      %like.base(Cs.Strip(i, G.Base()), fs, l, b, w) : {(U32.is_eq(c, 0) && Pl.At.base(Cs.Strip(i, G.Base()), fs, Pl.Like(l), b, w)) == (U32.is_eq(c, 0) && _) : Bool}
++      {==}
++
++# a read adds nothing
++def read(x: Bool, +a: U32, +i: Sh.Exp, +ss: To.Sites(), h: Yes(Vars(Writes(ss)))) -> Yes(Vars(Writes(Bool.pick(To.Sites(), x, ss, Con{To.Site{False{}, a, i}, ss})))):
++  match x:
++    case True{}:
++      h
++    case False{}:
++      h
++
++def exp(e: Sh.Exp, +ss: To.Sites(), +fs: Fa.Facts(), +q: Fl.At, h: Yes(Vars(Writes(ss)))) -> Yes(Vars(Writes(Fl.Exp.open(e, ss, fs, q)))):
++  match e:
++    case Sh.Exp.k{_}:
++      h
++    case Sh.Exp.var{_}:
++      h
++    case Sh.Exp.lane{}:
++      h
++    case Sh.Exp.at{+a, +i}:
++      read(Pl.Known(To.Site{False{}, a, i}, fs, Fl.At.l(q), Fl.At.b(q)), a, i, Fl.Exp.open(i, ss, fs, q), exp(i, ss, fs, q, h))
++    case Sh.Exp.op{_, +x, +y}:
++      exp(x, Fl.Exp.open(y, ss, fs, q), fs, q, exp(y, ss, fs, q, h))
++    case Sh.Exp.ones{+x}:
++      exp(x, ss, fs, q, h)
++    case Sh.Exp.pick{+c, +x, +y}:
++      exp(c, Fl.Exp.open(x, Fl.Exp.open(y, ss, fs, q), fs, q), fs, q, exp(x, Fl.Exp.open(y, ss, fs, q), fs, q, exp(y, ss, fs, q, h)))
++
++# a write is known, or good
++def wrote(z: Bool, +i: Sh.Exp, +rest: List<&2, Sh.Exp>, g: Yes(Vars(Bool.pick(List<&2, Sh.Exp>, z, [i], Nil{}))), h: Yes(Vars(rest))) -> Yes(Vars(Bool.pick(List<&2, Sh.Exp>, z, Con{i, rest}, rest))):
++  match z:
++    case True{}:
++      K.and.i(Ct.Exp.has(i, [Ma.Fp(), Ma.U(), G.Ent(), G.T2(), G.Fc(), G.U0(), G.CH()]) || Ct.Exp.loads(i), Vars(rest), K.and.l(Ct.Exp.has(i, [Ma.Fp(), Ma.U(), G.Ent(), G.T2(), G.Fc(), G.U0(), G.CH()]) || Ct.Exp.loads(i), True{}, g), h)
++    case False{}:
++      h
++
++def write(x: Bool, +a: U32, +i: Sh.Exp, +ss: To.Sites(), g: Yes(x || Vars(Writes([To.Site{True{}, a, i}]))), h: Yes(Vars(Writes(ss)))) -> Yes(Vars(Writes(Bool.pick(To.Sites(), x, ss, Con{To.Site{True{}, a, i}, ss})))):
++  match x:
++    case True{}:
++      h
++    case False{}:
++      wrote(U32.is_eq(a, 0), i, Writes(ss), g, h)
++
++def code(c: Sh.Code, +ss: To.Sites(), +fs: Fa.Facts(), +q: Fl.At, +g: Yes(Code.fine(c, fs, Pl.Like(Fl.At.l(q)), Fl.At.b(q))), h: Yes(Vars(Writes(ss)))) -> Yes(Vars(Writes(Fl.Code.open(c, ss, fs, q)))):
++  match c:
++    case Sh.Code.end{}:
++      h
++    case Sh.Code.set{+u, +e, +d}:
++      exp(e, Fl.Code.open(d, ss, Fa.Facts.set(fs, u, e), q), fs, q, code(d, ss, Fa.Facts.set(fs, u, e), q, g, h))
++    case Sh.Code.put{+a, +i, +e, +d}:
++      +k = Pl.Like(Fl.At.l(q))
++      +b = Fl.At.b(q)
++      +s : To.Site = To.Site{True{}, a, i}
++      +sd = Fl.Code.open(d, ss, fs, q)
++      +se = Fl.Exp.open(e, sd, fs, q)
++      write(Pl.Known(s, fs, Fl.At.l(q), b), a, i, Fl.Exp.open(i, se, fs, q),
++        (%like(s, fs, Fl.At.l(q), b) : Yes(_ || Vars(Writes([s]))); K.and.l(Put.fine(s, fs, k, b), Code.fine(d, fs, k, b), g)),
++        exp(i, se, fs, q, exp(e, sd, fs, q, code(d, ss, fs, q, K.and.r(Put.fine(s, fs, k, b), Code.fine(d, fs, k, b), g), h))))
++    case Sh.Code.if{+e, +x, +y, +d}:
++      +k = Pl.Like(Fl.At.l(q))
++      +b = Fl.At.b(q)
++      +f2 = Fa.Facts.after(Fa.Facts.after(fs, x), y)
++      +sd = Fl.Code.open(d, ss, f2, q)
++      +sy = Fl.Code.open(y, sd, fs, q)
++      +g2 = K.and.r(Code.fine(x, fs, k, b), Code.fine(y, fs, k, b) && Code.fine(d, f2, k, b), g)
++      exp(e, Fl.Code.open(x, sy, fs, q), fs, q, code(x, sy, fs, q, K.and.l(Code.fine(x, fs, k, b), Code.fine(y, fs, k, b) && Code.fine(d, f2, k, b), g),
++        code(y, sd, fs, q, K.and.l(Code.fine(y, fs, k, b), Code.fine(d, f2, k, b), g2), code(d, ss, f2, q, K.and.r(Code.fine(y, fs, k, b), Code.fine(d, f2, k, b), g2), h))))
++    case Sh.Code.switch{+e, +cs, +d}:
++      +k = Pl.Like(Fl.At.l(q))
++      +b = Fl.At.b(q)
++      +f2 = Fa.Facts.after(fs, cs)
++      +sd = Fl.Code.open(d, ss, f2, q)
++      exp(e, Fl.Code.open(cs, sd, fs, q), fs, q, code(cs, sd, fs, q, K.and.l(Code.fine(cs, fs, k, b), Code.fine(d, f2, k, b), g), code(d, ss, f2, q, K.and.r(Code.fine(cs, fs, k, b), Code.fine(d, f2, k, b), g), h)))
++    case Sh.Code.case{+x, +cs}:
++      +k = Pl.Like(Fl.At.l(q))
++      +b = Fl.At.b(q)
++      code(x, Fl.Code.open(cs, ss, fs, q), fs, q, K.and.l(Code.fine(x, fs, k, b), Code.fine(cs, fs, k, b), g), code(cs, ss, fs, q, K.and.r(Code.fine(x, fs, k, b), Code.fine(cs, fs, k, b), g), h))
++
++def whole(+c: Sh.Code, +b: Bool, +l: Nat, +two: Nat, +w: U32, +k: Nat, +e: {k == Pl.Like(l) : Nat}, +g: Yes(Code.fine(G.Group.slice(c), Bank(b), k, b))) -> Yes(Vars(Writes(Open(c, b, l, two, w)))):
++  code(G.Group.slice(c), Nil{}, Bank(b), Fl.At{l, two, b, w}, (%e : Yes(Code.fine(G.Group.slice(c), Bank(b), _, b)); g), {==})
++
++def fine.first.f() -> Yes(Code.fine(G.Group.slice(G.Group.pass()), Bank(False{}), 0n, False{})):
++  {==}
++
++def fine.first.t() -> Yes(Code.fine(G.Group.slice(G.Group.pass()), Bank(True{}), 0n, True{})):
++  {==}
++
++def fine.other.f() -> Yes(Code.fine(G.Group.slice(G.Group.pass()), Bank(False{}), 1n, False{})):
++  {==}
++
++def fine.other.t() -> Yes(Code.fine(G.Group.slice(G.Group.pass()), Bank(True{}), 1n, True{})):
++  {==}
++
+ def pass.first(b: Bool, +two: Nat, +w: U32) -> Yes(Vars(Writes(Open(G.Group.pass(), b, 0n, two, w)))):
+   match b:
+     case False{}:
+-      {==}
++      whole(G.Group.pass(), False{}, 0n, two, w, 0n, {==}, fine.first.f())
+     case True{}:
+-      {==}
++      whole(G.Group.pass(), True{}, 0n, two, w, 0n, {==}, fine.first.t())
+ 
+ def pass.other(b: Bool, +p: Nat, +two: Nat, +w: U32) -> Yes(Vars(Writes(Open(G.Group.pass(), b, 1n+p, two, w)))):
+   match b:
+     case False{}:
+-      {==}
++      whole(G.Group.pass(), False{}, 1n+p, two, w, 1n, {==}, fine.other.f())
+     case True{}:
+-      {==}
++      whole(G.Group.pass(), True{}, 1n+p, two, w, 1n, {==}, fine.other.t())
+ 
+ # what a lane needs that its law asks: no code of a lane sets where the slice and the links start, once they are set
+ def leaves() -> {(To.Code.leaves(G.Group.slice(G.Group.pass()), Fl.Ends()) && To.Code.leaves(G.Group.slice(G.Group.end()), Fl.Ends())) == True{} : Bool}:

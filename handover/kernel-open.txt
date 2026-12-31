@@ -1,0 +1,7 @@
+Kernel work, parked until the very end of the PR. Base 07f5a33d6. All of these are found by our own solver; they are too heavy for the Lean kernel.
+Done: Spirv/Machine/proofs/width.bend (all 60 defs under the limits).
+Open, measured (stopped at 3 GB unless said):
+  flow_text      pass.first 249M steps, pass.other 253M; half done in flow_text-half.patch (849 of 849 by our solver, four closed runs still stop after about 204M: each + argument that holds code is walked again at each call; next: one walk that also returns the variables that the code sets)
+  width_touched  wide 237M; floors (worst finished comparison 116M); rest ends at 214M. Try the lemma `let` of width.bend
+  board_case_run reads.last 139M; marks.first 184M
+Not measured: hoist_words, lanes_flags_shown, lanes_note_law, lanes_real*, lanes_jumps_real, lanes_note_real.
