@@ -54,10 +54,10 @@ import ./end_loop.bend as El
 # -------------------
 
 # n bytes from the byte address a on
-def Text(s: Nt.State, a: Nat, n: Nat) -> Maybe<&2, S.Bytes()>:
+def Text(s: Nt.State, +a: Nat, +n: Nat) -> Maybe<&2, S.Bytes()>:
   match s:
-    case Nt.State{m, _, +pages, _, _}:
-      Nt.Mem.bytes(n, a, 0n, m, pages)
+    case Nt.State{+m, _, +pages, _, _}:
+      Nt.State.read.if(Nat.is_le(Nt.Byte.words(Nat.add(a, n)), Nat.mul(pages, Nt.Page.words())), Nt.Mem.bytes(n, a, 0n, m, pages))
 
 # the step ends with a message, whose spot has the bytes bs. The cells of the heap h are there, and Reg.next holds z
 def Told(+x: Ss.Fix, +h: Ss.Here, +z: Maybe<&2, Gc.Tree>, +bs: S.Bytes(), +r0: Nt.Res) -> Data:
@@ -108,6 +108,21 @@ def fits.of(+n: Nat, h: {Nt.Nat.fits(n) == True{} : Bool}) -> Mb.Fits(n):
 def bytes.are(+a: Nat, +n: Nat, +f8: {Nt.Nat.fits8(a) == True{} : Bool}, +fn: {Nt.Nat.fits(n) == True{} : Bool}) -> {Et.Bytes(Db.eight(a), n) == Ro.Tell.bytes(Es.Tell.ask(Db.eight(a), n)) : S.Bytes()}:
   Et.bytes.are(Db.eight(a), n, fits.of(Db.eight(a), f8), fits.of(n, fn))
 
+def words.flat(k: Nat, +n: Nat) -> {Nt.Byte.words(Nat.add(Db.eight(k), n)) == Nat.add(k, Nt.Byte.words(n)) : Nat}:
+  match k:
+    case 0n:
+      {==}
+    case 1n+(+p):
+      Equal.cong(Nat, Nat, x => 1n+x, Nt.Byte.words(Nat.add(Db.eight(p), n)), Nat.add(p, Nt.Byte.words(n)), words.flat(p, n))
+
+# the memory has all of these bytes
+def text.of(+a: Nat, +n: Nat, +m: List<&2, Nt.Wd>, +pages: Nat, +end: Nat, +bs: S.Bytes(), +pg: {end == Nat.mul(pages, Nt.Page.words()) : Nat}, +le: Gc.Le(Nat.add(Nt.Byte.words(n), a), end), e: {Nt.Mem.bytes(n, Db.eight(a), 0n, m, pages) == Some{bs} : Maybe<&2, S.Bytes()>}) ->
+  {Nt.State.read.if(Nat.is_le(Nt.Byte.words(Nat.add(Db.eight(a), n)), Nat.mul(pages, Nt.Page.words())), Nt.Mem.bytes(n, Db.eight(a), 0n, m, pages)) == Some{bs} : Maybe<&2, S.Bytes()>}:
+  +w = Nt.Byte.words(n)
+  +ok = {(%pg : Gc.Le(Nt.Byte.words(Nat.add(Db.eight(a), n)), _); (%Equal.sym(Nat, Nt.Byte.words(Nat.add(Db.eight(a), n)), Nat.add(a, w), words.flat(a, n)) : Gc.Le(_, end); (%K.add.comm(w, a) : Gc.Le(_, end); le))) : Gc.Le(Nt.Byte.words(Nat.add(Db.eight(a), n)), Nat.mul(pages, Nt.Page.words()))}
+  %Equal.sym(Bool, Nat.is_le(Nt.Byte.words(Nat.add(Db.eight(a), n)), Nat.mul(pages, Nt.Page.words())), True{}, ok) : {Nt.State.read.if(_, Nt.Mem.bytes(n, Db.eight(a), 0n, m, pages)) == Some{bs} : Maybe<&2, S.Bytes()>}
+  e
+
 # LEMMA: what is there after the code of Te.tail.run
 def told(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +flats: Ah.Flats(m, max), +a: Nat, +free: {Hp.Regs.free(y, r) == a : Nat}, +bs: S.Bytes(), +ws: By.words(bs, m, a), +z: Maybe<&2, Gc.Tree>, +next: Dl.Here.next(Ss.Here{m, r, g, new, old}, z),
   +room: Gc.Le(Nat.add(8n, To(By.len(bs), a)), Gc.Regs.end(r)), +low: Gc.Le(4n, a), +f8: {Nt.Nat.fits8(a) == True{} : Bool}, +fn: {Nt.Nat.fits(By.len(bs)) == True{} : Bool}, +r0: Nt.Res, +e: {r0 == Nt.Res.ret{Nt.Status.more(), Hp.State.of(Te.Mem.told(Et.Bytes(Db.eight(a), By.len(bs)), m, To(By.len(bs), a)), r, g)} : Nt.Res}) ->
@@ -136,9 +151,9 @@ def told(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: Li
   (Ss.Here{m3, r, g, new, old}, (a, (e, (
     (%bytes.are(a, n, f8, fn) : {Nt.State.read(Hp.State.of(m3, r, g)) == Some{_} : Maybe<&2, S.Bytes()>};
       Db.read.all(m3, Hp.Eng.pages(g), end, p, t, pg, M.get.same(m2, 0n, sw), P.to.eight(y, q, max, r, g, new, old, live, p, p1), wt, words.told(t, m, p, K.le.trans(1n, 4n, p, {==}, lp)))),
-    (Equal.trans(Maybe<&2, S.Bytes()>, Nt.Mem.bytes(n, Db.eight(a), 0n, m3, Hp.Eng.pages(g)), Nt.Mem.bytes(n, 0n, a, m3, Hp.Eng.pages(g)), Some{bs}, Et.bytes.flat(n, a, m3, Hp.Eng.pages(g)),
-        Db.bytes.all(bs, Nil{}, m3, Hp.Eng.pages(g), end, a, pg, K.le.trans(Nat.add(Nt.Byte.words(n), a), p, end, le, pe), words.stay(bs, t, m, a, p, one, le, ws))),
-      (Sh.live.in(y, q, max, st, ps, m3, r, g, new, old, live, Ah.flats.move(m2, m3, max, Dz.two.same(m2, sw), Ah.flats.put(vs, m, p, max, lp, flats))), (Dz.next.zero(z, m, r, g, new, old, m3, keep, next), keep)))))))
+    (text.of(a, n, m3, Hp.Eng.pages(g), end, bs, pg, K.le.trans(Nat.add(Nt.Byte.words(n), a), p, end, le, pe), Equal.trans(Maybe<&2, S.Bytes()>, Nt.Mem.bytes(n, Db.eight(a), 0n, m3, Hp.Eng.pages(g)), Nt.Mem.bytes(n, 0n, a, m3, Hp.Eng.pages(g)), Some{bs}, Et.bytes.flat(n, a, m3, Hp.Eng.pages(g)),
+        Db.bytes.all(bs, Nil{}, m3, Hp.Eng.pages(g), end, a, pg, K.le.trans(Nat.add(Nt.Byte.words(n), a), p, end, le, pe), words.stay(bs, t, m, a, p, one, le, ws)))),
+      (Sh.live.in(y, q, max, st, ps, m3, r, g, new, old, live, Ah.flats.move(m2, m3, max, Dz.two.same(m2, sw), Ah.flats.put(vs, m, p, max, lp, flats))), (Dz.next.zero(z, m, r, g, new, old, m3, keep, next), (keep, {==}))))))))
 
 # The run
 # -------
@@ -240,7 +255,7 @@ def grown.goal(ok: Bool, +gs: Cl.Funs(), +b: Nat, +fw: Mf.Writes(Ma.Code.codec(b
       +t = Nt.Ins.run(n0, Te.Tail.code(b), Te.Tail.ls(w, a, n, st1, w4, To(n, a), Nt.Wd.num{0n}), Hp.State.of(m, r2, i), gs)
       +room = {(%Equal.sym(Nat, Gc.Regs.end(r2), end, Dl.ended.end(r, end)) : Gc.Le(Nat.add(8n, To(n, a)), _); le) : Gc.Le(Nat.add(8n, To(n, a)), Gc.Regs.end(r2))}
       %Equal.sym(Nt.Res, Then(gs, b, n0, l0, Nt.Res.ret{Nt.Wd.num{0n}, Hp.State.of(m, r2, i)}), t, then.yes(gs, b, n0, w, a, n, st1, w4, m, r2, i)) : Goal(x, h, z, bs, n0, _)
-      goal.later(x, h, Ss.Here{m, r2, i, new, old}, z, bs, n0, t, Ah.keeps.refl(m, new, old),
+      goal.later(x, h, Ss.Here{m, r2, i, new, old}, z, bs, n0, t, (Ah.keeps.refl(m, new, old), El.old.ended(r, end)),
         yes.goal(gs, b, fw, n0, y, fine, q, max, st, ps, m, r2, i, new, old, live, flats, a, Equal.trans(Nat, Hp.Regs.free(y, r2), Hp.Regs.free(y, r), a, Dl.ended.free(y, r, end), free), bs, ws,
           bound.of(bs, a, Gc.Regs.end(r2), K.le.trans(Nat.add(Nt.Byte.words(n), a), To(n, a), Gc.Regs.end(r2), past(n, a), K.le.trans(To(n, a), Nat.add(8n, To(n, a)), Gc.Regs.end(r2), L.le.up(8n, To(n, a)), room))),
           z, Dl.next.keep(z, m, r, g, new, old, m, end, i, Ah.keeps.refl(m, new, old), next), room, w, st1, w4))

@@ -70,27 +70,49 @@ def out.run(+gs: Cl.Funs(), +ee: Nt.Ins, +found: Found(gs, ee), +x: Ss.Fix, +n: 
 # What stays
 # ----------
 
-# the cells of the heap h are in the heap k
+# the registers of the old space
+def Regs.old(r: Gc.Regs) -> List<&2, Nt.Wd>:
+  match r:
+    case Gc.Regs{_, _, from, _, top, _, _, _}:
+      [from, Nt.Wd.adr{top}]
+
+# the cells of the heap h are in the heap k, and the old space is the same
 def Still(h: Ss.Here, k: Ss.Here) -> Data:
   match h k:
-    case Ss.Here{+m, _, _, +new, +old} Ss.Here{+m2, _, _, +new2, +old2}:
-      Ah.Keeps(m, new, old, m2, new2, old2)
+    case Ss.Here{+m, +r, _, +new, +old} Ss.Here{+m2, +r2, _, +new2, +old2}:
+      Gc.And(Ah.Keeps(m, new, old, m2, new2, old2), {Regs.old(r2) == Regs.old(r) : List<&2, Nt.Wd>})
 
 def still.refl(h: Ss.Here) -> Still(h, h):
   match h:
     case Ss.Here{+m, _, _, +new, +old}:
-      Ah.keeps.refl(m, new, old)
+      (Ah.keeps.refl(m, new, old), {==})
 
 def still.trans(h: Ss.Here, k: Ss.Here, j: Ss.Here, one: Still(h, k), two: Still(k, j)) -> Still(h, j):
-  match h k j:
-    case Ss.Here{+m, _, _, +new, +old} Ss.Here{+m2, _, _, +new2, +old2} Ss.Here{+m3, _, _, +new3, +old3}:
-      Ah.keeps.trans(m, new, old, m2, new2, old2, m3, new3, old3, one, two)
+  match h k j one two:
+    case Ss.Here{+m, +r, _, +new, +old} Ss.Here{+m2, +r2, _, +new2, +old2} Ss.Here{+m3, +r3, _, +new3, +old3} Tuple{a, e} Tuple{b, f}:
+      (Ah.keeps.trans(m, new, old, m2, new2, old2, m3, new3, old3, a, b), Equal.trans(List<&2, Nt.Wd>, Regs.old(r3), Regs.old(r2), Regs.old(r), f, e))
+
+def old.ended(r: Gc.Regs, +e: Nat) -> {Regs.old(Hp.Regs.ended(r, e)) == Regs.old(r) : List<&2, Nt.Wd>}:
+  match r:
+    case Gc.Regs{_, _, _, _, _, _, _, _}:
+      {==}
+
+def old.keep(r: Gc.Regs, +w: Nt.Wd) -> {Regs.old(Hp.Regs.keep(r, w)) == Regs.old(r) : List<&2, Nt.Wd>}:
+  match r:
+    case Gc.Regs{_, _, _, _, _, _, _, _}:
+      {==}
 
 def still.of(h: Ss.Here, +k: Ss.Here, later: Dl.Later(h, k)) -> Still(h, k):
   match h later:
     case Ss.Here{+m, +r, +g, +new, +old} Tuple{+n, Tuple{+e, Tuple{+i, Tuple{ek, +keep}}}}:
       %Equal.sym(Ss.Here, k, Ss.Here{n, Hp.Regs.ended(r, e), i, new, old}, ek) : Still(Ss.Here{m, r, g, new, old}, _)
-      keep
+      (keep, old.ended(r, e))
+
+# a word holds the same tree
+def still.holds(h: Ss.Here, k: Ss.Here, +z: Gc.Tree, +w: Nt.Wd, still: Still(h, k), one: Ss.Here.holds(h, z, w)) -> Ss.Here.holds(k, z, w):
+  match h k still:
+    case Ss.Here{+m, _, _, +new, +old} Ss.Here{+m2, _, _, +new2, +old2} Tuple{keep, _}:
+      Ah.keep(z, m, new, old, m2, new2, old2, keep, w, one)
 
 def still.later(+z: Ss.Here, +h: Ss.Here, +k: Ss.Here, later: Dl.Later(h, k), one: Still(z, h)) -> Still(z, k):
   still.trans(z, h, k, one, still.of(h, k, later))

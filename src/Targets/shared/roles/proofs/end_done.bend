@@ -154,9 +154,9 @@ def safe.keep(+c: Ss.Here, +lo: Nat, +m0: Lo.Ws(), +w: Nt.Wd, h: Lo.Safe(lo, m0,
   Lo.set(lo, m0, Ss.Here.state(c), Nt.Reg.next(), w, Inr{{==}}, h)
 
 def still.keep(c: Ss.Here, +hz: Ss.Here, +w: Nt.Wd, h: El.Still(hz, c)) -> El.Still(hz, De.Here.keep(c, w)):
-  match c hz:
-    case Ss.Here{_, _, _, _, _} Ss.Here{_, _, _, _, _}:
-      h
+  match c hz h:
+    case Ss.Here{_, +r, _, _, _} Ss.Here{_, +r0, _, _, _} Tuple{a, e}:
+      (a, Equal.trans(List<&2, Nt.Wd>, El.Regs.old(Hp.Regs.keep(r, w)), El.Regs.old(r), El.Regs.old(r0), El.old.keep(r, w), e))
 
 # The steps
 # ---------

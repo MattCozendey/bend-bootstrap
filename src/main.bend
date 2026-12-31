@@ -113,6 +113,7 @@ import ./Targets/shared/roles/proofs/commands_kids.bend as RolesCommandsKids
 import ./Targets/shared/roles/proofs/talk_held.bend as RolesTalkHeld
 import ./Targets/shared/roles/proofs/talk_slots.bend as RolesTalkSlots
 import ./Targets/shared/roles/proofs/commands_held.bend as RolesCommandsHeld
+import ./Targets/shared/roles/proofs/commands_state.bend as RolesCommandsState
 import ./Targets/shared/roles/proofs/main_row_spec.bend as RolesMainRowSpec
 import ./Targets/shared/roles/proofs/message_fields.bend as RolesMessageFields
 import ./Targets/shared/roles/proofs/message_put.bend as RolesMessagePut
@@ -123,6 +124,8 @@ import ./Targets/shared/roles/proofs/valid_block.bend as RolesBlockValid
 import ./Targets/shared/roles/proofs/valid_roles.bend as RolesValid
 import ./Targets/Spirv/proofs/roles_valid.bend as SpirvRolesValid
 import ./Targets/shared/roles/proofs/block_write.bend as RolesBlockWrite
+import ./Targets/shared/roles/proofs/block_fits.bend as RolesBlockFits
+import ./Targets/shared/roles/proofs/block_good.bend as RolesBlockGood
 import ./Targets/shared/roles/proofs/offer_count.bend as RolesOfferCount
 import ./Targets/shared/roles/proofs/block_read.bend as RolesBlockRead
 import ./Targets/shared/roles/proofs/call_read.bend as RolesCallRead
@@ -132,6 +135,10 @@ import ./Targets/Wasm/proofs/role_goes.bend as WasmRoleGoes
 import ./Targets/shared/roles/proofs/call_names.bend as RolesCallNames
 import ./Targets/shared/roles/proofs/says_row.bend as RolesSaysRow
 import ./Targets/shared/roles/proofs/row_free.bend as RolesRowFree
+import ./Targets/shared/roles/proofs/said_wait.bend as RolesSaidWait
+import ./Targets/shared/roles/proofs/said_ask.bend as RolesSaidAsk
+import ./Targets/shared/roles/proofs/offer_whole.bend as RolesOfferWhole
+import ./Targets/shared/roles/proofs/finish_run.bend as RolesFinishRun
 import ./Targets/shared/roles/proofs/cut_names.bend as RolesCutNames
 import ./Targets/shared/roles/proofs/cut_quiet.bend as RolesCutQuiet
 import ./Targets/shared/roles/proofs/more_run.bend as RolesMoreRun
@@ -143,6 +150,12 @@ import ./Targets/shared/roles/proofs/closed.bend as RolesClosed
 import ./Targets/shared/roles/proofs/end_main.bend as RolesEndMain
 import ./Targets/shared/roles/proofs/turn_open.bend as RolesTurnOpen
 import ./Targets/shared/roles/proofs/end_role.bend as RolesEndRole
+import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
+import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
+import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
+import ./Targets/shared/roles/proofs/turns_gives.bend as RolesTurnsGives
+import ./Targets/shared/roles/proofs/tree_one.bend as RolesTreeOne
+import ./Targets/shared/roles/proofs/word_one.bend as RolesWordOne
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof

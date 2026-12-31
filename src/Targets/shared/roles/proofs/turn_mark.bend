@@ -18,6 +18,8 @@ import ../../../../Compiler/Runtime/proofs/gc_free.bend as Fr
 import ../../../../Compiler/Runtime/proofs/gc_cells.bend as Ce
 import ../../../../Compiler/Runtime/proofs/gc_write.bend as Wr
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
+import ../../../../Compiler/Select/proofs/rel.bend as Re
+import ../../../../Compiler/Select/proofs/turn_spec.bend as Tp
 import ../../../../Compiler/Select/proofs/rt_kit.bend as Rk
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/sim_heap.bend as Sh
@@ -217,7 +219,7 @@ def mark.still(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +m: T.Mem(), +r: Gc.Regs, +
 def here.still(x: Ss.Fix, h: Ss.Here, tight: Ss.Here.tight(x, h), +far: Gc.Le(39n, Rt.Layout.start(De.Layout.of(x))), +n: Nat) -> El.Still(h, Mark.here(h, n)):
   match x h tight:
     case Ss.Fix{+y, +q, +max, +st, +ps} Ss.Here{+m, +r, +g, +new, +old} Tuple{+live, _}:
-      mark.still(y, q, max, m, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live), far, n)
+      (mark.still(y, q, max, m, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live), far, n), El.old.keep(r, Nt.Wd.adr{Far(Gc.Regs.hp(r), Hp.Regs.lim(r), n)}))
 
 def here.tight(x: Ss.Fix, h: Ss.Here, tight: Ss.Here.tight(x, h), +n: Nat) -> Ss.Here.tight(x, Mark.here(h, n)):
   match x h tight:
@@ -227,13 +229,13 @@ def here.tight(x: Ss.Fix, h: Ss.Here, tight: Ss.Here.tight(x, h), +n: Nat) -> Ss
       (Sh.live.in(y, q, max, st, ps, Mark.mem(m, r, n), Mark.regs(r, n), g, new, old, Hp.next(y, q, max, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live), w), Ah.flats.put([v], m, 28n, max, {==}, Sh.live.flats(y, q, max, st, ps, m, r, g, new, old, live))), keep.room(r, w, room))
 
 def here.all(h: Ss.Here, k: Ss.Here, +zs: Gc.Tree, +ws: T.Mem(), still: El.Still(h, k), all: Ss.Here.all(h, zs, ws)) -> Ss.Here.all(k, zs, ws):
-  match h k:
-    case Ss.Here{+m, _, _, +new, +old} Ss.Here{+m2, _, _, +new2, +old2}:
+  match h k still:
+    case Ss.Here{+m, _, _, +new, +old} Ss.Here{+m2, _, _, +new2, +old2} Tuple{still, _}:
       Ah.keep.all(zs, m, new, old, m2, new2, old2, still, ws, all)
 
 def here.holds(h: Ss.Here, k: Ss.Here, +z: Gc.Tree, +w: Nt.Wd, still: El.Still(h, k), one: Ss.Here.holds(h, z, w)) -> Ss.Here.holds(k, z, w):
-  match h k:
-    case Ss.Here{+m, _, _, +new, +old} Ss.Here{+m2, _, _, +new2, +old2}:
+  match h k still:
+    case Ss.Here{+m, _, _, +new, +old} Ss.Here{+m2, _, _, +new2, +old2} Tuple{still, _}:
       Ah.keep(z, m, new, old, m2, new2, old2, still, w, one)
 
 def here.marked(h: Ss.Here, +n: Nat) -> Mk.Here.marked(Mark.here(h, n)):
@@ -265,8 +267,8 @@ def left.small(h: Ss.Here, room: Ss.Here.room(h, 0n), +n: Nat, +hn: Sa.Small(n))
       K.le.trans(Left(hp, lim, n), n, U32.to_nat(1073741824), left.le(Nat.is_lt(Nat.add(n, hp), lim), hp, lim, n, hp.lim(r, room), {==}), hn)
 
 def table.mark(s: Sl2.Slots, +ss: Th.Seens(), h: Ss.Here, +y: Rt.Layout, below: Es.Slots.below(s, y), +n: Nat, still: El.Still(h, Mark.here(h, n)), t: Sa.Table.at(s, ss, h)) -> Sa.Table.at(s, ss, Mark.here(h, n)):
-  match s h below t:
-    case Sl2.Slots{+a, +c} Ss.Here{+m, +r, _, +new, +old} Tuple{+la, _} Tuple{+xs, t}:
+  match s h below still t:
+    case Sl2.Slots{+a, +c} Ss.Here{+m, +r, _, +new, +old} Tuple{+la, _} Tuple{still, _} Tuple{+xs, t}:
       +ha = {K.le.trans(29n, 32n, a, {==}, la) : Gc.Le(29n, a)}
       (xs, Ts.table.set(ss, xs, m, new, old, a, c, 28n, Nt.Wd.num{Left(Gc.Regs.hp(r), Hp.Regs.lim(r), n)}, ({==}, (Inl{ha}, Inl{K.le.trans(29n, a, Nat.add(a, c), ha, K.le.add(a, c))})), still, t))
 
@@ -276,10 +278,15 @@ def has.mark(t: Ro.Talk, +m: T.Mem(), +r: Gc.Regs, +ms: List<&2, Th.Mine>, +ss: 
       +i = {1n+List.length(&2, Th.Mine, ms) : Nat}
       (a, (b, (Equal.trans(Nt.Wd, Nt.Mem.get(Mark.mem(m, r, n), 26n), Nt.Mem.get(m, 26n), Nt.Wd.num{i}, Me.get.other(m, 28n, 26n, Nt.Wd.num{Left(Gc.Regs.hp(r), Hp.Regs.lim(r), n)}, {==}), c), d)))
 
+def spans.mark(h: Ss.Here, +n: Nat, s: Sa.Spans.at(h)) -> Sa.Spans.at(Mark.here(h, n)):
+  match h:
+    case Ss.Here{_, Gc.Regs{_, _, _, _, _, _, _, _}, _, _, _}:
+      s
+
 # FACT: the state of a main while its program runs, from that before the turn
-def keeps.mark(r: Sa.Role, +y: Rt.Layout, +t: Ro.Talk, h: Ss.Here, +room: Ss.Here.room(h, 0n), +below: Es.Slots.below(Ek.Role.slots(r), y), +n: Nat, +hn: Sa.Small(n), +still: El.Still(h, Mark.here(h, n)), g: Es.Main.steers(r, t, h)) -> Sa.Main.keeps(r, Nil{}, t, Mark.here(h, n)):
+def keeps.mark(r: Sa.Role, +y: Rt.Layout, +t: Ro.Talk, h: Ss.Here, +room: Ss.Here.room(h, 0n), +below: Es.Slots.below(Ek.Role.slots(r), y), +n: Nat, +hn: Sa.Small(n), +still: El.Still(h, Mark.here(h, n)), bottom: Sa.Bottom.at(h), spans: Sa.Spans.at(h), g: Es.Main.steers(r, t, h)) -> Sa.Main.keeps(r, Nil{}, t, Mark.here(h, n)):
   match r h g:
     case Sa.Role{_, _, _, +s, _, _} Ss.Here{+m, +r1, +e, +new, +old} Tuple{Tuple{+d, Tuple{+o, Tuple{Tuple{e1, e2}, Tuple{sd, fo}}}}, Tuple{+ss, Tuple{table, has}}}:
       +h1 = {Ss.Here{m, r1, e, new, old} : Ss.Here}
       ((d, (Here.left(h1, n), (o, ((low.other(h1, n, 25n, d, {==}, e1), (left.at(h1, n), low.other(h1, n, 38n, o, {==}, e2))), (sd, (left.small(h1, room, n, hn), fo)))))),
-        (ss, (table.mark(s, ss, h1, y, below, n, still, table), has.mark(t, m, r1, Nil{}, ss, n, has))))
+        (ss, (table.mark(s, ss, h1, y, below, n, still, table), (has.mark(t, m, r1, Nil{}, ss, n, has), (here.holds(h1, Mark.here(h1, n), Re.Frames.tree(Nil{}), Tp.Turn.frame(), still, bottom), spans.mark(h1, n, spans))))))

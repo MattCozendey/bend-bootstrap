@@ -12,10 +12,13 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_keep.bend as Hk
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
+import ../../../../Compiler/Runtime/proofs/gc_grow.bend as Gr
+import ../../../../Compiler/Select/proofs/sim_heap.bend as Sh
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/turn_bytes.bend as By
+import ../../../../Compiler/Select/proofs/turn_spec.bend as Ts
 import ../../../Pair/partner.bend as Pa
 import ../../../Pair/role.bend as Ro
 import ../slots.bend as Sl2
@@ -109,8 +112,8 @@ def held.stay(ss: Th.Seens(), xs: T.Slots(), +m: T.Mem(), +new: List<&2, Gc.Spot
 
 # the table in the heap k
 def table.stay(+s: Sl2.Slots, +ss: Th.Seens(), +y: Rt.Layout, +below: Es.Slots.below(s, y), h: Ss.Here, k: Ss.Here, +low: Low(Rt.Layout.start(y), Lh.Here.mem(h), Lh.Here.mem(k)), +still: El.Still(h, k), t: Sa.Table.at(s, ss, h)) -> Sa.Table.at(s, ss, k):
-  match s below h k t:
-    case Sl2.Slots{+a, +c} Tuple{+la, Tuple{+ends, +far}} Ss.Here{+m, _, _, +new, +old} Ss.Here{+n, _, _, +new2, +old2} Tuple{+xs, Tuple{Tuple{+used, Tuple{+len, has}}, Tuple{gaps, held}}}:
+  match s below h k still t:
+    case Sl2.Slots{+a, +c} Tuple{+la, Tuple{+ends, +far}} Ss.Here{+m, _, _, +new, +old} Ss.Here{+n, _, _, +new2, +old2} Tuple{+still, _} Tuple{+xs, Tuple{Tuple{+used, Tuple{+len, has}}, Tuple{gaps, held}}}:
       +end = Rt.Layout.start(y)
       +v = Nat.add(a, c)
       +lo = {K.le.trans(24n, 32n, a, {==}, la) : Gc.Le(24n, a)}
@@ -155,12 +158,39 @@ def Role.slots(r: Sa.Role) -> Sl2.Slots:
     case Sa.Role{_, _, _, s, _, _}:
       s
 
+# the old space, when the memory did not shrink
+def spans.of(+from: Nt.Wd, +top: Nat, +end: Nat, +from2: Nt.Wd, +top2: Nat, +end2: Nat, +e: {[from2, Nt.Wd.adr{top2}] == [from, Nt.Wd.adr{top}] : T.Mem()}, le: Gc.Le(end, end2), h: Gc.And({from == Nt.Wd.adr{Gc.Wd.place(from)} : Nt.Wd}, Gc.And(Gc.Le(Gc.Wd.place(from), top), Gc.Le(top, end)))) ->
+  Gc.And({from2 == Nt.Wd.adr{Gc.Wd.place(from2)} : Nt.Wd}, Gc.And(Gc.Le(Gc.Wd.place(from2), top2), Gc.Le(top2, end2))):
+  +ef = {Equal.cong(T.Mem(), Nt.Wd, ws => Nt.Mem.get(ws, 0n), [from2, Nt.Wd.adr{top2}], [from, Nt.Wd.adr{top}], e) : {from2 == from : Nt.Wd}}
+  +et = {Equal.cong(T.Mem(), Nat, ws => Gc.Wd.place(Nt.Mem.get(ws, 1n)), [from2, Nt.Wd.adr{top2}], [from, Nt.Wd.adr{top}], e) : {top2 == top : Nat}}
+  +hs = {h : Gc.And({from == Nt.Wd.adr{Gc.Wd.place(from)} : Nt.Wd}, Gc.And(Gc.Le(Gc.Wd.place(from), top), Gc.Le(top, end)))}
+  +a = L.fst({from == Nt.Wd.adr{Gc.Wd.place(from)} : Nt.Wd}, Gc.And(Gc.Le(Gc.Wd.place(from), top), Gc.Le(top, end)), hs)
+  +bc = L.snd({from == Nt.Wd.adr{Gc.Wd.place(from)} : Nt.Wd}, Gc.And(Gc.Le(Gc.Wd.place(from), top), Gc.Le(top, end)), hs)
+  %Equal.sym(Nt.Wd, from2, from, ef) : Gc.And({_ == Nt.Wd.adr{Gc.Wd.place(_)} : Nt.Wd}, Gc.And(Gc.Le(Gc.Wd.place(_), top2), Gc.Le(top2, end2)))
+  %Equal.sym(Nat, top2, top, et) : Gc.And({from == Nt.Wd.adr{Gc.Wd.place(from)} : Nt.Wd}, Gc.And(Gc.Le(Gc.Wd.place(from), _), Gc.Le(_, end2)))
+  (a, (L.fst(Gc.Le(Gc.Wd.place(from), top), Gc.Le(top, end), bc), K.le.trans(top, end, end2, L.snd(Gc.Le(Gc.Wd.place(from), top), Gc.Le(top, end), bc), le)))
+
+def Here.pages(h: Ss.Here) -> Nat:
+  match h:
+    case Ss.Here{_, _, +g, _, _}:
+      Hp.Eng.pages(g)
+
+def spans.stay(x: Ss.Fix, h: Ss.Here, k: Ss.Here, still: El.Still(h, k), live: Ss.Here.live(x, h), live2: Ss.Here.live(x, k), +up: Gc.Le(Here.pages(h), Here.pages(k)), s: Sa.Spans.at(h)) -> Sa.Spans.at(k):
+  match x h k still:
+    case Ss.Fix{+y, +q, +max, +st, +ps} Ss.Here{+m, Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next}, +g, +new, +old} Ss.Here{+m2, Gc.Regs{+hp2, +lim2, +from2, +to2, +top2, +full2, +end2, +next2}, +g2, +new2, +old2} Tuple{_, +e}:
+      +r = {Gc.Regs{hp, lim, from, to, top, full, end, next} : Gc.Regs}
+      +r2 = {Gc.Regs{hp2, lim2, from2, to2, top2, full2, end2, next2} : Gc.Regs}
+      +pg = {Gr.live.pages(y, q, max, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live)) : {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}}
+      +pg2 = {Gr.live.pages(y, q, max, r2, g2, new2, old2, Sh.live.out(y, q, max, st, ps, m2, r2, g2, new2, old2, live2)) : {end2 == Nat.mul(Hp.Eng.pages(g2), Nt.Page.words()) : Nat}}
+      +le = {(%Equal.sym(Nat, end, Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), pg) : Gc.Le(_, end2); (%Equal.sym(Nat, end2, Nat.mul(Hp.Eng.pages(g2), Nt.Page.words()), pg2) : Gc.Le(Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), _); L.le.mul(Hp.Eng.pages(g), Hp.Eng.pages(g2), Nt.Page.words(), up))) : Gc.Le(end, end2)}
+      spans.of(from, top, end, from2, top2, end2, e, le, s)
+
 # FACT: all of Main.keeps
-def keeps.stay(r: Sa.Role, +y: Rt.Layout, +t: Ro.Talk, +u: Ro.Talk, +like: Talk.like(t, u), +rs: List<&2, Sa.Row>, h: Ss.Here, k: Ss.Here, +below: Es.Slots.below(Role.slots(r), y), +low: Low(Rt.Layout.start(y), Lh.Here.mem(h), Lh.Here.mem(k)), +still: El.Still(h, k), g: Sa.Main.keeps(r, rs, t, h)) -> Sa.Main.keeps(r, rs, u, k):
+def keeps.stay(r: Sa.Role, +y: Rt.Layout, +t: Ro.Talk, +u: Ro.Talk, +like: Talk.like(t, u), +rs: List<&2, Sa.Row>, h: Ss.Here, k: Ss.Here, +below: Es.Slots.below(Role.slots(r), y), +low: Low(Rt.Layout.start(y), Lh.Here.mem(h), Lh.Here.mem(k)), +still: El.Still(h, k), +spans: Sa.Spans.at(k), g: Sa.Main.keeps(r, rs, t, h)) -> Sa.Main.keeps(r, rs, u, k):
   match r h k g:
-    case Sa.Role{_, _, _, +s, _, _} Ss.Here{+m, +r1, +e, +new, +old} Ss.Here{+n, +r2, +e2, +new2, +old2} Tuple{free, Tuple{+ss, Tuple{table, has}}}:
+    case Sa.Role{_, _, _, +s, _, _} Ss.Here{+m, +r1, +e, +new, +old} Ss.Here{+n, +r2, +e2, +new2, +old2} Tuple{free, Tuple{+ss, Tuple{table, Tuple{has, Tuple{bottom, _}}}}}:
       +h1 = {Ss.Here{m, r1, e, new, old} : Ss.Here}
       +k1 = {Ss.Here{n, r2, e2, new2, old2} : Ss.Here}
       +end = Rt.Layout.start(y)
       +far = far.of(s, y, below)
-      (free.stay(end, h1, k1, low, far, free), (ss, (table.stay(s, ss, y, below, h1, k1, low, still, table), has.stay(t, u, like, Sa.Rows.mines(rs), ss, end, m, n, low, far, has))))
+      (free.stay(end, h1, k1, low, far, free), (ss, (table.stay(s, ss, y, below, h1, k1, low, still, table), (has.stay(t, u, like, Sa.Rows.mines(rs), ss, end, m, n, low, far, has), (El.still.holds(h1, k1, Re.Frames.tree(Nil{}), Ts.Turn.frame(), still, bottom), spans)))))

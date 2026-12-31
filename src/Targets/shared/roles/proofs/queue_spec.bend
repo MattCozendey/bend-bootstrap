@@ -22,6 +22,7 @@ import ./slots_table.bend as T
 import ./slots_number.bend as Nu
 import ./slots_run.bend as R
 import ./talk_held.bend as Th
+import ./talk_slots.bend as Ts
 
 # the slots at a: two for each number that has one
 def Slots(+a: Nat) -> Ss.Slots:
@@ -31,16 +32,18 @@ def Slots(+a: Nat) -> Ss.Slots:
 type Place is Data:
   Place{b: Nat, a: Nat, end: Nat, r: Gc.Regs, g: Hp.Eng, new: List<&2, Gc.Spot>, old: List<&2, Gc.Spot>, cs: List<&2, Cu.Cut>, fs: List<&2, Nt.Fun>}
 
-# no cell is in the words of a role, from 32 on, or in the slots
-def Clear(+a: Nat, +ps: List<&2, Gc.Spot>) -> Data:
-  +c = U32.to_nat(Ss.Slots.count())
-  Hp.Spots.apart(ps, 32n, Nat.sub(Nat.add(c, Nat.add(a, c)), 32n))
-
-# the functions are there, and the slots are in the memory, apart from the cells
+# the functions are there; the slots are in the memory, after the words of a role and in front of all cells
 def Place.fine(p: Place) -> Data:
   match p:
     case Place{+b, +a, +end, _, +g, +new, +old, _, +fs}:
-      Gc.And(Gc.And(Clear(a, new), Clear(a, old)), Gc.And(R.Place(a, U32.to_nat(Ss.Slots.count()), end, g), Gc.Funs.in(Con{Wk.Fun.next(b, Slots(a)), Con{Wk.Fun.submit(b, Slots(a)), Con{Wk.Fun.cancel(b, Slots(a)), Ss.Slots.funs(Wk.Code.slots(b), Slots(a))}}}, fs)))
+      +c = U32.to_nat(Ss.Slots.count())
+      Gc.And(Gc.And(Gc.Le(1n+Wk.Base.at(), a), Ts.Low(new, old, Nat.add(c, Nat.add(a, c)))),
+        Gc.And(R.Place(a, c, end, g), Gc.Funs.in(Con{Wk.Fun.next(b, Slots(a)), Con{Wk.Fun.submit(b, Slots(a)), Con{Wk.Fun.cancel(b, Slots(a)), Ss.Slots.funs(Wk.Code.slots(b), Slots(a))}}}, fs)))
+
+# there is place for a cell of two words, for which Fun.next asks: else a collection comes first
+def Place.room(p: Place) -> Data:
+  match p:
+    case Place{_, _, +end, +r, _, _, _, _, _}: Gc.And(Gc.Regs.room(r, 2n), Gc.Le(Hp.Regs.lim(r), end))
 
 # the helper with the memory m knows t. run: the call that runs; qs: those that wait
 def Knows(p: Place, +t: Pr.Talk, +run: List<&2, Th.Call>, +qs: Th.Nexts(), +m: T.Mem()) -> Data:
@@ -105,3 +108,7 @@ def Begun(+p: Place, +t: Pr.Talk, u: Maybe<&2, Turn>, +m: T.Mem(), +q: Nat, +r: 
       +pl = {Place{b, a, end, rs, g, new, old, cs, fs} : Place}
       Hp.Ex(T.Mem(), n => Hp.Ex(Nat, k => Hp.Ex(Nt.Wd, w => Hp.Ex(Nat, st => Gc.And({r == Nt.Ins.run(k, Wk.Ins.start(Rt.L(3n), 5n), [S.Wd.u32(tk), Nt.Wd.num{Nu.Ticket(tk)}, Nt.Wd.num{st}, w, Nt.Wd.num{0n}], Hp.State.of(n, rs, g), fs) : Nt.Res}, Gc.And(Gc.Le(q, k),
         Gc.And(Call.held(pl, o, n, w), Gc.And(Ready(pl, t, Th.Call{tk, o}, qs, n), Ah.Keeps(m, new, old, n, new, old)))))))))
+
+# steps for a put, a free and a trim, whatever the table has
+def Steps() -> Nat:
+  Nat.add(16n, Nat.mul(8n, Nu.Room()))
