@@ -113,6 +113,13 @@ F. WHAT A LANE THAT WORKS HAS (src/Targets/Spirv/Build/proofs/lanes_lane.bend)
     L.Lane.law speaks of each Here too, so it asks for the same: who uses it picks the number. No text has used it so far; Lane.law of lanes_main.bend has no such number and is as it was.
     Who gives it: lanes_x2.bend picks Calls() = Tn.Most(Words.most()) for each call. FACT calls of lanes_inside_most.bend gives Bounds from it. The number must stay a name there (most, with an equation): the solver can not write it out.
     Judged with it, 0 refused: lanes_inside_most 1184, lanes_lane_proof 4128, lanes_fails_law 3942, lanes_joins_after 6089, lanes_lane_call 3467, lanes_lane_quiet 4345. No whole book is judged.
+ F3 Sound, a clause of Knows (lanes_lane.bend): MORE IS SAID of the word 0 of the slice, the status, while the lane works. No other law gets less from it.
+    old  {Is(Ma.Eq(Sh.Exp.at{0, G.K(0)}, G.K(6)), n, x) == False{} : Bool}      (it is not 6)
+    new  {Is(Sh.Exp.at{0, G.K(0)}, n, x) == False{} : Bool}                     (it is 0)
+    Why  Went asks for steps of N.Turned, and N.Turned asks for a status of 0 before the turn. The old text allows a lane that works with a status of 4: then a turn that makes a value is no step, and Goes has no proof.
+         Such a state is not real: each write of another number than 0 is a stop (Run is 0 behind it) or the end of Group.end, and a dispatch starts with 0 (M.Ready). Found by reading the code, not by a run.
+    Judged with it, 0 refused: lanes_first_knows 1688, lanes_own_vars 1663, lanes_ends_on 1608, lanes_lane_ends 1491, lanes_owner_has 1301, lanes_lane_quiet 4351, lanes_joins_after 6093,
+    lanes_fails_law 3943, lanes_enter_decides 7629, lanes_ended_law 4950, lanes_away_law 5191. No whole book is judged.
 
 G. THE STATE BEHIND A JUMP (src/Targets/Spirv/Build/proofs/lanes_lane_call.bend)
  G1 Start.now, the task of the lane at the start of the call that it goes on with: the memory that the lane sees has a name of its own.
@@ -126,3 +133,18 @@ G. THE STATE BEHIND A JUMP (src/Targets/Spirv/Build/proofs/lanes_lane_call.bend)
     TO SEE by who proves Halts.law: if it needs the words of the checkpoint in m, that clause is to be added.
     Used by on of ./lanes_shows_views.bend and ./lanes_shows_same.bend, which take the clause as they find it.
     Judged with it, 0 refused: lanes_next_opens 3275, lanes_shows_views 1173, lanes_shows_same 1052, lanes_lane_quiet 4351, lanes_lane_call 3472.
+
+H. A LANE THAT DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.bend)
+ H1 Decides, the premise of each Decide.law and a part of what Start.law gives: MORE IS SAID of what the lane wrote before it decides. Lane.law and the premise Before of Start.law have the same text.
+    old  Gc.And(..) & Sigma y => {Does(Kept.code(), n, x) == Some{y}} & Before(h, bs y)
+    new  Gc.And(..) & Sigma y => {Does(Kept.code(), n, x) == Some{y}} & Came(h, bs y)
+         Came(h, u) = Means & And(Within.far .., And(We.Near(..), Since(h, u))): Before and Since.
+         Since(h, u) = And(Bo.Sizes(Here.bs(h), u), We.Went(t, 1+l, Seen(two, a, Here.bs(h)), Left(most, j), Here.bs(h), Seen(two, a, u), Left(most, j), u)): no buffer got longer or shorter, and nothing that counts moved.
+    Why  Decide.law was false with the old text, for each way. All that it gives (Works, Over, Backs) has Saved, and After.open there says Bo.Sizes(Here.bs(h), u) and Went from Here.bs(h). The old Decides says nothing of Here.bs(h).
+         Counterexample: h and x with Decides; put the empty Mm.Buffers in the place of Here.bs(h). Decides, Way.of, Right and the width stay as they are, and Sizes is false, as Fits gives the buffer 0 of the lane a size.
+    Found by reading the code, not by a run.
+    Start.law can give Since (by reading, not proven yet): up to there a lane writes its clock, the epoch, the word At.echo and the words 20, 21, 22, 44, 45 and 103 of its slice, and one word of a record (Echo). No number of
+         ./lanes_went.bend reads one of the words of the slice. The word of the record says that the work is lost or has a value. When it says lost, the offer is lost after it. When not, Echo.now says that the offer has a value, or that nobody
+         wants it. So each offer that somebody had is had still, and no offer gets free. No write changes a size.
+    Judged with it, 0 refused: lanes_lane 3493 found, lanes_left_law 5174, lanes_left_read_law 5819, lanes_ended_law 4951, lanes_enter_runs 7058, lanes_enter_decides 7630, lanes_away_law 5192, lanes_lane_proof 4120,
+    lanes_stay_lane 4163, lanes_decide_enter 1908, lanes_decide_rests 4637. No whole book is judged.

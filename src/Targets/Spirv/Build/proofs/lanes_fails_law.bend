@@ -5,7 +5,7 @@
 # ./lanes_fail_writes.bend.
 #
 # PREMISES, each a law of its own, with what gives it:
-#   Place.law     where the lane is: at the end of a collection, or Calm. The variables come from the entries of its task and the frames of its call
+#   Place.law     where the lane is: at the end of a collection, or Placed. The variables come from the entries of its task and the frames of its call
 #   Quits.law     the lane gives its work back, and the state is whole without this task                                     ./lanes_quits_state.bend of wip/engine
 #   Settles.law   the same behind a collection that left too little room: that turn has moved the cells of the lane as well
 
@@ -29,6 +29,7 @@ import ./lanes_main.bend as M
 import ./lanes_lane.bend as L
 import ./lanes_turn_fails.bend as Tf
 import ./lanes_fail_writes.bend as Fw
+import ./lanes_fail_lent.bend as Fl
 
 def End() -> Data:
   Maybe<&2, Me.St>
@@ -37,7 +38,7 @@ def End() -> Data:
 def Amb(+x: Me.St) -> Fw.Amb:
   Fw.Amb{C.St.vs(x), C.St.bs(x), T.D(C.St.vs(x), G.Base()), T.D(C.St.vs(x), G.Rel())}
 
-# WHAT THE TURN DID: from x to y it wrote no more than the words 4 and 5 of the slice and the link 87, and Rel, Base, Fc, Ready, Bank, Me and Aside are as before
+# WHAT THE TURN DID: from x to y it wrote no more than the link 87, and Rel, Base, Fc, Ready, Bank, Me and Aside are as before
 def Wrote(+x: Me.St, +y: Me.St) -> Data:
   Fw.Clean(Amb(x), C.St.vs(y), C.St.bs(y))
 
@@ -53,13 +54,21 @@ def Headed(+h: L.Here, +x: Me.St, +m: Me.St) -> Data:
 def Collected(+xs: List<&2, U32>) -> Data:
   Hp.Ex(U32, c => Hp.Ex(U32, y => Gc.And(S.Vars.has(xs, Ma.Code(), c), Gc.And(S.Vars.has(xs, Ma.XHi(), y), {(U32.is_eq(c, Fw.Goto()) && U32.is_eq(y, 1920)) == True{} : Bool}))))
 
+# the lane works for an offer: its number or its parked place is not 0
+def Lent(+xs: List<&2, U32>) -> Data:
+  Hp.Ex(U32, m => Hp.Ex(U32, a => Gc.And(S.Vars.has(xs, G.Me(), m), Gc.And(S.Vars.has(xs, G.Aside(), a), {U32.is_ne(U32.or(m, a), 0) == True{} : Bool}))))
+
+# where the lane is: nothing before the end of the turn writes more (Calm), and it works for an offer, or for nobody and then its last entry is not its own work
+def Placed(+xs: List<&2, U32>) -> Data:
+  Gc.And(Fw.Calm(xs), Gc.Alt(Lent(xs), Fl.Free(xs)))
+
 # LAW, open. It gives the state back, as a state can be used once
 def Place.law() -> Type:
-  @+h: L.Here -> @+x: Me.St -> M.Right(L.Here.t(h)) -> Gc.Le(1n+L.Here.l(h), M.Turn.w(L.Here.t(h))) -> L.Works(h, x) -> @+m: Me.St -> Headed(h, x, m) -> Gc.Alt(Collected(C.St.vs(m)), Fw.Calm(C.St.vs(m))) & (M.Right(L.Here.t(h)) & L.Works(h, x))
+  @+h: L.Here -> @+x: Me.St -> M.Right(L.Here.t(h)) -> Gc.Le(1n+L.Here.l(h), M.Turn.w(L.Here.t(h))) -> L.Works(h, x) -> @+m: Me.St -> Headed(h, x, m) -> Gc.Alt(Collected(C.St.vs(m)), Placed(C.St.vs(m))) & (M.Right(L.Here.t(h)) & L.Works(h, x))
 
 # LAW, open
 def Quits.law() -> Type:
-  @+h: L.Here -> @+x: Me.St -> M.Right(L.Here.t(h)) -> Gc.Le(1n+L.Here.l(h), M.Turn.w(L.Here.t(h))) -> L.Works(h, x) -> @+y: Me.St -> Fails(h, x, y) -> Wrote(x, y) -> L.Saved(True{}, h, y)
+  @+h: L.Here -> @+x: Me.St -> M.Right(L.Here.t(h)) -> Gc.Le(1n+L.Here.l(h), M.Turn.w(L.Here.t(h))) -> L.Works(h, x) -> @+y: Me.St -> Fails(h, x, y) -> Wrote(x, y) -> Lent(C.St.vs(x)) -> L.Saved(True{}, h, y)
 
 # LAW, open
 def Settles.law() -> Type:
@@ -96,16 +105,49 @@ def wrote(+h: L.Here, +x: Me.St, +y: Me.St, m: Me.St, +r: Le.Room(C.St.vs(x)), +
       +rl = T.D(vs, G.Rel())
       clean(x, y, Fw.headed(vs, v, b, rl, L.Here.n(h), xs, u, y, places(x, r), k, s, Fw.head(vs, v, b, rl, L.Here.n(h), xs, u, places(x, r), w, e)), f)
 
+def same(+j: U32, +us: List<&2, U32>, +vs: List<&2, U32>, +x: U32, e: {Me.At(U32, us, j, 0) == Me.At(U32, vs, j, 0) : Maybe<&2, U32>}, h: S.Vars.has(us, j, x)) -> S.Vars.has(vs, j, x):
+  Equal.trans(Maybe<&2, U32>, Me.At(U32, vs, j, 0), Me.At(U32, us, j, 0), Some{x}, Equal.sym(Maybe<&2, U32>, Me.At(U32, us, j, 0), Me.At(U32, vs, j, 0), e), h)
+
+def lent.back(+vs: List<&2, U32>, +xs: List<&2, U32>, s: Fw.Stay(Fw.Kept(), vs, xs), h: Lent(xs)) -> Lent(vs):
+  match s h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+m, Tuple{+a, _}}}}}}} Tuple{+x, Tuple{+y, Tuple{+p, Tuple{+q, +n}}}}:
+      (x, (y, (same(G.Me(), xs, vs, x, m, p), (same(G.Aside(), xs, vs, y, a, q), n))))
+
+def lent.now(+vs: List<&2, U32>, +v: Mm.Buffers, +b: U32, +rl: U32, +xs: List<&2, U32>, +u: Mm.Buffers, h: Fw.Now(Fw.Amb{vs, v, b, rl}, [Fw.St{True{}, Nil{}, Fw.Ins(Some{0})}], xs, u), l: Lent(xs)) -> Lent(vs):
+  match h:
+    case Inr{e}:
+      Empty.absurd(Lent(vs), e)
+    case Inl{Tuple{_, Tuple{Inl{e}, _}}}:
+      K.ft(Lent(vs), e)
+    case Inl{Tuple{_, Tuple{Inr{Tuple{s, _}}, _}}}:
+      lent.back(vs, xs, s, l)
+
+# LEMMA: a lane that fails works for an offer
+def lent(+h: L.Here, +x: Me.St, +y: Me.St, m: Me.St, +r: Le.Room(C.St.vs(x)), +w: Fw.Rests(C.St.vs(x)), +e: Headed(h, x, m), +k: Fw.Calm(C.St.vs(m)), q: Gc.Alt(Lent(C.St.vs(m)), Fl.Free(C.St.vs(m))), s: {Me.Code.run(G.Group.slice(Gt.Group.sw()), L.Here.n(h), 0, 0, C.St.vs(m), C.St.bs(m)) == Some{y} : End()}, f: Hp.Ex(U32, f => Gc.And(S.Vars.has(C.St.vs(y), G.Fail(), f), {U32.is_eq(f, 0) == False{} : Bool}))) -> Lent(C.St.vs(x)):
+  match m e k q s:
+    case Me.St{+xs, +u} +e k Inl{l} s:
+      +vs = C.St.vs(x)
+      +v = C.St.bs(x)
+      +b = T.D(vs, G.Base())
+      +rl = T.D(vs, G.Rel())
+      lent.now(vs, v, b, rl, xs, u, Fw.head(vs, v, b, rl, L.Here.n(h), xs, u, places(x, r), w, e), l)
+    case Me.St{+xs, +u} +e k Inr{+l} s:
+      +vs = C.St.vs(x)
+      +v = C.St.bs(x)
+      +b = T.D(vs, G.Base())
+      +rl = T.D(vs, G.Rel())
+      Empty.absurd(Lent(vs), no.fail(y, f, Fl.headed(vs, v, b, rl, L.Here.n(h), xs, u, y, places(x, r), k, l, s, Fw.head(vs, v, b, rl, L.Here.n(h), xs, u, places(x, r), w, e))))
+
 # The kind
 # --------
 
 def by.place(quits: Quits.law(), settles: Settles.law(), +h: L.Here, +x: Me.St, +le: Gc.Le(1n+L.Here.l(h), M.Turn.w(L.Here.t(h))), +y: Me.St, +f: Fails(h, x, y), +m: Me.St, +r: Le.Room(C.St.vs(x)), +w: Fw.Rests(C.St.vs(x)), +e: Headed(h, x, m), +s: {Me.Code.run(G.Group.slice(Gt.Group.sw()), L.Here.n(h), 0, 0, C.St.vs(m), C.St.bs(m)) == Some{y} : End()},
-  p: Gc.Alt(Collected(C.St.vs(m)), Fw.Calm(C.St.vs(m))) & (M.Right(L.Here.t(h)) & L.Works(h, x))) -> L.Saved(True{}, h, y):
+  p: Gc.Alt(Collected(C.St.vs(m)), Placed(C.St.vs(m))) & (M.Right(L.Here.t(h)) & L.Works(h, x))) -> L.Saved(True{}, h, y):
   match f p:
     case +f Tuple{Inl{c}, Tuple{right, works}}:
       settles(h)(x)(right)(le)(works)(y)(f)(m)(e)(c)
-    case Tuple{+q, +n} Tuple{Inr{c}, Tuple{right, works}}:
-      quits(h)(x)(right)(le)(works)(y)((q, n))(wrote(h, x, y, m, r, w, e, c, s, n))
+    case Tuple{+q, +n} Tuple{Inr{Tuple{+c, o}}, Tuple{right, works}}:
+      quits(h)(x)(right)(le)(works)(y)((q, n))(wrote(h, x, y, m, r, w, e, c, s, n))(lent(h, x, y, m, r, w, e, c, o, s, n))
 
 def by.parts(place: Place.law(), quits: Quits.law(), settles: Settles.law(), +h: L.Here, +x: Me.St, right: M.Right(L.Here.t(h)), +le: Gc.Le(1n+L.Here.l(h), M.Turn.w(L.Here.t(h))), works: L.Works(h, x), +y: Me.St, +f: Fails(h, x, y), +r: Le.Room(C.St.vs(x)), +w: Fw.Rests(C.St.vs(x)), p: Fw.Parts(Fw.Head(), G.Group.slice(Gt.Group.sw()), L.Here.n(h), C.St.vs(x), C.St.bs(x), y)) -> L.Saved(True{}, h, y):
   match p:

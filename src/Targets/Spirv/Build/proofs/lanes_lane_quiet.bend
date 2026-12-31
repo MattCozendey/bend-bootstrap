@@ -222,7 +222,7 @@ def busy.at(l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +
     case 1n+(+k) a:
       En.lane.link(1n+k, two, b, vs, bs, ws, cs, 17n, 1, e, {==}, a)
 
-# no wrong jump is behind the lane
+# the word 0 of the machine stays
 def ask.by(m: Maybe<&2, U32>, +n: U32, +vs: Vs(), +bs: Mm.Buffers, +e: Sh.Exp, +rm: Le.Room(vs), +h: {Lv.Eval(Tw.X(e), n, vs, bs) == m : Maybe<&2, U32>}) -> {L.Ask(e, n, Me.St{vs, bs}) == Maybe.default(&2, U32, m, 0) : U32}:
   match m:
     case None{}:
@@ -232,10 +232,10 @@ def ask.by(m: Maybe<&2, U32>, +n: U32, +vs: Vs(), +bs: Mm.Buffers, +e: Sh.Exp, +
       ask.is(e, n, vs, bs, x, rm, h)
 
 def sound.after(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +e: En.Ended(l, two, b, vs, bs, ws, cs), +r: Lv.Ran(Pe.End(), Gr.U(l), vs, bs, ws, cs), +rm: Le.Room(vs), +rw: Le.Room(ws), h: L.Sound(Gr.U(l), Me.St{vs, bs})) -> L.Sound(Gr.U(l), Me.St{ws, cs}):
-  +m = Lv.Eval(En.Six(), Gr.U(l), vs, bs)
-  +q = Ma.Eq(Sh.Exp.at{0, G.K(0)}, G.K(6))
-  +a = ask.by(Lv.Eval(En.Six(), Gr.U(l), vs, bs), Gr.U(l), vs, bs, Ma.Eq(Sh.Exp.at{0, G.K(0)}, G.K(6)), rm, {==})
-  +c = ask.by(Lv.Eval(En.Six(), Gr.U(l), vs, bs), Gr.U(l), ws, cs, Ma.Eq(Sh.Exp.at{0, G.K(0)}, G.K(6)), rw, En.six.same(l, two, b, vs, bs, ws, cs, e, r))
+  +m = Lv.Eval(En.Status(), Gr.U(l), vs, bs)
+  +q = {Sh.Exp.at{0, G.K(0)} : Sh.Exp}
+  +a = ask.by(Lv.Eval(En.Status(), Gr.U(l), vs, bs), Gr.U(l), vs, bs, Sh.Exp.at{0, G.K(0)}, rm, {==})
+  +c = ask.by(Lv.Eval(En.Status(), Gr.U(l), vs, bs), Gr.U(l), ws, cs, Sh.Exp.at{0, G.K(0)}, rw, En.status.same(l, two, b, vs, bs, ws, cs, e, r))
   (%Equal.trans(U32, L.Ask(q, Gr.U(l), Me.St{vs, bs}), Maybe.default(&2, U32, m, 0), L.Ask(q, Gr.U(l), Me.St{ws, cs}), a, Equal.sym(U32, L.Ask(q, Gr.U(l), Me.St{ws, cs}), Maybe.default(&2, U32, m, 0), c)) : {U32.is_ne(_, 0) == False{} : Bool}; h)
 
 # The frame that it watches
