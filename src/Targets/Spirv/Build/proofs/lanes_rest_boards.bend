@@ -22,10 +22,10 @@ def Boards.law() -> Type:
   @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) ->
     @+k: Nat -> @+b: U32 -> @+e: U32 -> @+ts: Re.Tasks() -> Gc.Le(k, 64n) -> S.Yes(U32.is_lt(b, 2)) -> N.Boards.now(k, u, N.Prog.two(g), b, e, ts) -> N.Boards.now(k, w, N.Prog.two(g), b, e, ts)
 
-# LAW, open. What the boards say of the pages, for the lanes from 1 to k: all before l, as l itself may get its space in this turn
+# LAW, open. What the boards say of the pages, for the lanes from 1 to k: all before l, as l itself may get its space in this turn. p, n and c are the pieces that the first lane has
 def Pages.law() -> Type:
   @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) ->
-    @+k: Nat -> @+b: U32 -> @+e: U32 -> @+p: U32 -> @+n: U32 -> @+c: U32 -> Gc.Alt({k == 0n : Nat}, Gc.Le(1n+k, l)) -> S.Yes(U32.is_lt(b, 2)) -> N.Boards.pages(k, u, N.Prog.two(g), b, e, cs, p, n, c) -> N.Boards.pages(k, w, N.Prog.two(g), b, e, cs2, p, n, c)
+    @+k: Nat -> @+b: U32 -> @+e: U32 -> @+p: U32 -> @+n: U32 -> @+c: U32 -> @+m: U32 -> N.Pieces.are(u, N.Prog.two(g), m, p, n, c) -> N.Class.now(u, N.Prog.two(g)) -> Gc.Alt({k == 0n : Nat}, Gc.Le(1n+k, l)) -> S.Yes(U32.is_lt(b, 2)) -> N.Boards.pages(k, u, N.Prog.two(g), b, e, cs, p, n, c) -> N.Boards.pages(k, w, N.Prog.two(g), b, e, cs2, p, n, c)
 
 # LAW, open. What the lanes read
 def Read.law() -> Type:

@@ -157,13 +157,32 @@ def Shown.new(js: Spots(), +ps: Spots()) -> Data:
 def Own.spans(+ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout) -> Spots():
   S.Spaces.spans(Lanes.only(ss, l), y)
 
-# The lane l may show cells of its own (js), take the notes gone for its own memory (its piece), and get another space. All that the other lanes have stays. What it takes was a note, and is none after it
+def Places.rest(ps: Spots()) -> Spots():
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{_, rest}:
+      rest
+
+# those of its spans that have cells: not the first one, the watched frames
+def Own.room(+ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout) -> Spots():
+  Places.rest(Own.spans(ss, l, y))
+
+# where new cells and new notes of the lane l may be
+def New.places(+ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, +gone: Spots()) -> Spots():
+  List.append(&2, Gc.Spot, Own.room(ss, l, y), gone)
+
+# the notes notes2 are some new ones, and some of notes
+def Notes.step(+notes: Spots(), +notes2: Spots(), +ps: Spots()) -> Data:
+  Hp.Ex(Spots(), ns => Hp.Ex(Spots(), ks => Gc.And({notes2 == List.append(&2, Gc.Spot, ns, ks) : Spots()}, Gc.And(Shown.new(ns, ps), All.had(ks, notes)))))
+
+# The lane l may show cells of its own (js), write new records beside them, take the notes gone for its own memory (its piece), and get another space. All that the other lanes have stays. What it takes was a note, and is none after it
 def Cells.step(+y: Rt.Layout, +l: Nat, +rs: Recs(), +gone: Spots(), cs: S.Cells, cs2: S.Cells) -> Data:
   match cs cs2:
     case S.Cells{+m, +shown, +notes, +ss} S.Cells{+m2, +shown2, +notes2, +ss2}:
       Gc.And(Gc.And(S.Cells.fine(y, S.Cells{m, shown, notes, ss}), S.Cells.fine(y, S.Cells{m2, shown2, notes2, ss2})),
-        Gc.And(Gc.And(Hp.Ex(Spots(), js => Gc.And({shown2 == List.append(&2, Gc.Spot, js, shown) : Spots()}, Shown.new(js, List.append(&2, Gc.Spot, Own.spans(ss, l, y), gone)))), {P.Lanes.less(ss, l) == P.Lanes.less(ss2, l) : List<&2, S.Lane>}),
-          Gc.And(Gc.And(Gc.And(All.had(notes2, notes), All.had(notes, List.append(&2, Gc.Spot, notes2, gone))), Gc.And(All.had(gone, notes), Ap.Apart(gone, notes2))), Gc.And(Gc.And(N.Spaces.order(ss2, y), N.Spaces.few(ss2)),
+        Gc.And(Gc.And(Hp.Ex(Spots(), js => Gc.And({shown2 == List.append(&2, Gc.Spot, js, shown) : Spots()}, Shown.new(js, New.places(ss, l, y, gone)))), {P.Lanes.less(ss, l) == P.Lanes.less(ss2, l) : List<&2, S.Lane>}),
+          Gc.And(Gc.And(Gc.And(Notes.step(notes, notes2, New.places(ss, l, y, gone)), All.had(notes, List.append(&2, Gc.Spot, notes2, gone))), Gc.And(All.had(gone, notes), Ap.Apart(gone, notes2))), Gc.And(Gc.And(N.Spaces.order(ss2, y), N.Spaces.few(ss2)),
             S.Wrote(m, m2, List.append(&2, Gc.Spot, Own.spans(ss, l, y), List.append(&2, Gc.Spot, gone, Rec.spots(rs))))))))
 
 # The step
@@ -215,9 +234,13 @@ def Ends.right(l: Nat, +g: N.Prog, +cs2: S.Cells, +w: Mm.Buffers) -> Data:
     case 1n+_:
       Unit
 
+# the shader reads no word of a buffer from the number 2^30 on
+def Memory.fits(+w: Mm.Buffers) -> Data:
+  Hp.Ex(U32, n => Gc.And({W.Size(w, 1) == Some{n} : Maybe<&2, U32>}, Gc.Le(U32.to_nat(n), 1073741824n)))
+
 # THE PREMISE OF ALL LAWS. A law that reads the words of the first lane, or what lanes before l say, has Links.miss too, so a turn that writes such a word can still use the other laws. rs, ls and gone are Nil for a turn that stays in its call
 def Step(+g: N.Prog, +l: Nat, +rs: Recs(), +ls: List<&2, U32>, +gone: Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Gc.Le(1n+l, 64n), Room(N.Prog.two(g))), Gc.And(Sa.Keeps(Zones(g, l, cs, rs, ls, gone), u, w), Gc.And(Cells.step(N.Prog.layout(g), l, rs, gone, cs, cs2), Gc.And(Gc.And(Gone.right(l, g, gone, cs, u), Recs.now(rs, cs, u, w)), Gc.And(Links.fine(ls), Ends.right(l, g, cs2, w))))))
+  Gc.And(Gc.And(Gc.Le(1n+l, 64n), Room(N.Prog.two(g))), Gc.And(Sa.Keeps(Zones(g, l, cs, rs, ls, gone), u, w), Gc.And(Cells.step(N.Prog.layout(g), l, rs, gone, cs, cs2), Gc.And(Gc.And(Gone.right(l, g, gone, cs, u), Recs.now(rs, cs, u, w)), Gc.And(Links.fine(ls), Gc.And(Ends.right(l, g, cs2, w), Memory.fits(w)))))))
 
 # Holes
 # -----

@@ -20,12 +20,12 @@ def Real.law() -> Type:
   @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) ->
     N.Cells.real(N.Prog.layout(g), u, cs) -> N.Cells.real(N.Prog.layout(g), w, cs2)
 
-# the places that are new to tell: what the lane shows now and did not before, and the records with a new word
+# the places that are new to tell: what the lane shows now and did not before with its new notes (js), and the records with a new word
 def Fresh(+rs: Re.Recs(), +js: Re.Spots()) -> Re.Spots():
   List.append(&2, Gc.Spot, js, Re.Rec.spots(rs))
 
-# LAW, open. The buffers have the words of the bottom frame, the shown cells and the notes. js: the new shown cells. That the buffers have the words of the places in Fresh comes from the owner
+# LAW, open. The buffers have the words of the bottom frame, the shown cells and the notes. js: the new shown cells; ns: the new notes, and ks those that stay. That the buffers have the words of the places in Fresh comes from the owner
 def Told.law() -> Type:
   @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) ->
-    @+js: Re.Spots() -> {Se.Cells.shown(cs2) == List.append(&2, Gc.Spot, js, Se.Cells.shown(cs)) : Re.Spots()} -> N.Cells.real(N.Prog.layout(g), u, cs) -> Se.Spots.told(Fresh(rs, js), N.Prog.nums(g), N.Prog.marks(g), S.Cells.mem(cs2), w) ->
+    @+js: Re.Spots() -> @+ns: Re.Spots() -> @+ks: Re.Spots() -> {Se.Cells.shown(cs2) == List.append(&2, Gc.Spot, js, Se.Cells.shown(cs)) : Re.Spots()} -> {N.Cells.notes(cs2) == List.append(&2, Gc.Spot, ns, ks) : Re.Spots()} -> Re.All.had(ks, N.Cells.notes(cs)) -> N.Cells.real(N.Prog.layout(g), u, cs) -> Se.Spots.told(Fresh(rs, List.append(&2, Gc.Spot, js, ns)), N.Prog.nums(g), N.Prog.marks(g), S.Cells.mem(cs2), w) ->
       Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), u, cs) -> Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), w, cs2)

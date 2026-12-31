@@ -67,7 +67,8 @@ def Ids.noted(+a: S.All, +cs: S.Cells) -> Data:
 
 # the words of the places that are new to tell
 def Told.new(+g: N.Prog, +rs: Re.Recs(), +cs: S.Cells, +cs2: S.Cells, +w: Mm.Buffers) -> Data:
-  Hp.Ex(Re.Spots(), js => Gc.And({Se.Cells.shown(cs2) == List.append(&2, Gc.Spot, js, Se.Cells.shown(cs)) : Re.Spots()}, Se.Spots.told(Ce.Fresh(rs, js), N.Prog.nums(g), N.Prog.marks(g), S.Cells.mem(cs2), w)))
+  Hp.Ex(Re.Spots(), js => Hp.Ex(Re.Spots(), ns => Hp.Ex(Re.Spots(), ks => Gc.And(Gc.And({Se.Cells.shown(cs2) == List.append(&2, Gc.Spot, js, Se.Cells.shown(cs)) : Re.Spots()}, Gc.And({N.Cells.notes(cs2) == List.append(&2, Gc.Spot, ns, ks) : Re.Spots()}, Re.All.had(ks, N.Cells.notes(cs)))),
+    Se.Spots.told(Ce.Fresh(rs, List.append(&2, Gc.Spot, js, ns)), N.Prog.nums(g), N.Prog.marks(g), S.Cells.mem(cs2), w)))))
 
 # LAW, open. All that is not of the lane l stays
 def Rest.law() -> Type:
