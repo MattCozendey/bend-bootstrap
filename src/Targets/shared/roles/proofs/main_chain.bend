@@ -45,34 +45,23 @@ def Many(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, n: Nat
 # The end of a chain
 # ------------------
 
-# y: the steps of Flow that are enough for each turn, when they are known
-def Known(y: Maybe<&2, Nat>, +run: Ro.Run) -> Data:
-  match y:
-    case None{}: Unit
-    case Some{z}: Fa.Over(z, run)
-
 def Within(y: Maybe<&2, Nat>, +run: Ro.Run, +a: Sp.Far) -> Data:
   match y:
     case None{}: Unit
     case Some{z}: Fa.Within(Fa.Run.turns(run), z, a)
 
-def Short(y: Maybe<&2, Nat>, +max: Nat, +b: Nat, +run: Ro.Run, +a: Sp.Far, +n: Nat) -> Data:
-  match y:
-    case None{}: Unit
-    case Some{z}: Gc.Lt(n, Fa.All(z, max, b, run, a))
-
 # HOW A STEP OF A MAIN ENDS: the source program is wrong, or the step has too few steps, or it gives up, halts or says its message. a: how far the main
 # was with n steps left
 def Ends(+names: B.Names, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +max: Nat, +y: Maybe<&2, Nat>, +b: Nat, +a: Sp.Far, +n: Nat, +e: Nt.Res) -> Type:
-  Either<Gc.Alt(Sp.Run.wrong(run), Gc.And({e == Nt.Res.more{} : Nt.Res}, Short(y, max, b, run, a, n))), Either<Sp.Gives.up(e), Either<Sp.Main.halts(run, t, e), Sp.Main.tells(names, r, run, t, a, e)>>>
+  Either<Gc.Alt(Sp.Run.wrong(run), Gc.And({e == Nt.Res.more{} : Nt.Res}, Fa.Short(y, max, b, run, a, n))), Either<Sp.Gives.up(e), Either<Sp.Main.halts(run, t, e), Sp.Main.tells(names, r, run, t, a, e)>>>
 
-def short.first(y: Maybe<&2, Nat>, +max: Nat, +b: Nat, +run: Ro.Run, +a: Sp.Far, +n: Nat, +h: Gc.Lt(n, b)) -> Short(y, max, b, run, a, n):
+def short.first(y: Maybe<&2, Nat>, +max: Nat, +b: Nat, +run: Ro.Run, +a: Sp.Far, +n: Nat, +h: Gc.Lt(n, b)) -> Fa.Short(y, max, b, run, a, n):
   match y:
     case None{}: Unit{}
     case Some{+z}:
       K.lt.le.lt(n, b, Fa.All(z, max, b, run, a), h, K.le.trans(b, Fa.Most(Fa.Run.turns(run), z, b, a), Fa.All(z, max, b, run, a), K.le.add(b, Nat.mul(Fa.Left(Fa.Run.turns(run), z, a), b)), K.le.add(Fa.Most(Fa.Run.turns(run), z, b, a), Fa.Ends.cost(z, max, run))))
 
-def short.back(y: Maybe<&2, Nat>, +max: Nat, +b: Nat, +run: Ro.Run, +a: Sp.Far, +c: Sp.Far, +n: Nat, +m: Nat, w: Within(y, run, c), +l: Sp.Far.less(a, c), f: Sp.Fuel(b, n, m), h: Short(y, max, b, run, c, m)) -> Short(y, max, b, run, a, n):
+def short.back(y: Maybe<&2, Nat>, +max: Nat, +b: Nat, +run: Ro.Run, +a: Sp.Far, +c: Sp.Far, +n: Nat, +m: Nat, w: Within(y, run, c), +l: Sp.Far.less(a, c), f: Sp.Fuel(b, n, m), h: Fa.Short(y, max, b, run, c, m)) -> Fa.Short(y, max, b, run, a, n):
   match y w f h:
     case None{} _ _ _: Unit{}
     case Some{+z} +w1 Tuple{_, +fuel} +h1:
@@ -123,7 +112,7 @@ def back(+names: B.Names, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +max: Nat, +y:
   %Equal.sym(Nt.Res, e, e2, eq) : Ends(names, r, run, t, max, y, b, a, n, _)
   back.at(names, r, run, t, max, y, b, a, c, n, m, e2, w, l, f, h)
 
-def ends.of(+names: B.Names, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +max: Nat, +y: Maybe<&2, Nat>, +b: Nat, +a: Sp.Far, +n: Nat, +e: Nt.Res, +c: Nat, w: Gc.Lt(n, c) -> Short(y, max, b, run, a, n), h: Sp.Main.ends(names, r, run, t, a, c, n, e)) -> Ends(names, r, run, t, max, y, b, a, n, e):
+def ends.of(+names: B.Names, +r: Sa.Role, +run: Ro.Run, +t: Ro.Talk, +max: Nat, +y: Maybe<&2, Nat>, +b: Nat, +a: Sp.Far, +n: Nat, +e: Nt.Res, +c: Nat, w: Gc.Lt(n, c) -> Fa.Short(y, max, b, run, a, n), h: Sp.Main.ends(names, r, run, t, a, c, n, e)) -> Ends(names, r, run, t, max, y, b, a, n, e):
   match h:
     case Inl{Inl{h1}}: Inl{Inl{h1}}
     case Inl{Inr{Tuple{em, lt}}}: Inl{Inr{(em, w(lt))}}
@@ -187,12 +176,12 @@ def Paid(y: Maybe<&2, Nat>, +max: Nat, +run: Ro.Run, +v: Fl.Val) -> Data:
     case None{}: Unit
     case Some{z}: Gc.Le(Me.End.steps(max, v), Fa.Ends.cost(z, max, run))
 
-def paid.of(y: Maybe<&2, Nat>, +max: Nat, +run: Ro.Run, +p: Sa.Place, +v: Fl.Val, kn: Known(y, run), +h: Sa.Run.at(run, p, Fl.Step.done{v})) -> Paid(y, max, run, v):
+def paid.of(y: Maybe<&2, Nat>, +max: Nat, +run: Ro.Run, +p: Sa.Place, +v: Fl.Val, kn: Fa.Known(y, run), +h: Sa.Run.at(run, p, Fl.Step.done{v})) -> Paid(y, max, run, v):
   match y kn:
     case None{} _: Unit{}
     case Some{+z} +kn1: place.done(z, max, run, p, v, kn1, h, place.early(z, run, p, Fl.Step.done{v}, kn1, h))
 
-def short.done(y: Maybe<&2, Nat>, +max: Nat, +b: Nat, +run: Ro.Run, +a: Sp.Far, +n: Nat, +v: Fl.Val, g: Paid(y, max, run, v), +h: Gc.Lt(n, Me.End.steps(max, v))) -> Short(y, max, b, run, a, n):
+def short.done(y: Maybe<&2, Nat>, +max: Nat, +b: Nat, +run: Ro.Run, +a: Sp.Far, +n: Nat, +v: Fl.Val, g: Paid(y, max, run, v), +h: Gc.Lt(n, Me.End.steps(max, v))) -> Fa.Short(y, max, b, run, a, n):
   match y g:
     case None{} _: Unit{}
     case Some{+z} +g1:
@@ -209,17 +198,17 @@ def within.k(+w: Nat, +z: Nat, +t: Nat, +m: Nat, +k: Nat, x: Gc.And(Gc.Le(t, w),
   (a, b) = x
   (a, (b, l))
 
-def within.runs(y: Maybe<&2, Nat>, +run: Ro.Run, p: Sa.Place, +c: Sa.Now, +rs: List<&2, Sa.Row>, kn: Known(y, run), h: Hp.Ex(Fl.Step, s => Sa.Run.at(run, p, s))) -> Within(y, run, Sp.Runs.far(p, c, rs)):
+def within.runs(y: Maybe<&2, Nat>, +run: Ro.Run, p: Sa.Place, +c: Sa.Now, +rs: List<&2, Sa.Row>, kn: Fa.Known(y, run), h: Hp.Ex(Fl.Step, s => Sa.Run.at(run, p, s))) -> Within(y, run, Sp.Runs.far(p, c, rs)):
   match y p kn h:
     case None{} _ _ _: Unit{}
     case Some{+z} Sa.Place{+t, +m, +k, +j, +us, +asked} +kn1 Tuple{+s, +x}: within.k(Fa.Run.turns(run), z, t, m, Sp.Now.stage(c, rs), place.early(z, run, Sa.Place{t, m, k, j, us, asked}, s, kn1, x), stage.most(c, rs))
 
-def within.offers(y: Maybe<&2, Nat>, +run: Ro.Run, p: Sa.Place, kn: Known(y, run), h: Hp.Ex(Fl.Step, s => Sa.Run.at(run, p, s))) -> Within(y, run, Sp.Offers.far(p)):
+def within.offers(y: Maybe<&2, Nat>, +run: Ro.Run, p: Sa.Place, kn: Fa.Known(y, run), h: Hp.Ex(Fl.Step, s => Sa.Run.at(run, p, s))) -> Within(y, run, Sp.Offers.far(p)):
   match y p kn h:
     case None{} _ _ _: Unit{}
     case Some{+z} Sa.Place{+t, +m, +k, +j, +us, +asked} +kn1 Tuple{+s, +x}: within.k(Fa.Run.turns(run), z, t, m, 0n, place.early(z, run, Sa.Place{t, m, k, j, us, asked}, s, kn1, x), {==})
 
-def within.cuts(y: Maybe<&2, Nat>, +run: Ro.Run, p: Sa.Place, kn: Known(y, run), h: Hp.Ex(Fl.Step, s => Sa.Run.at(run, p, s))) -> Within(y, run, Sp.Cuts.far(p)):
+def within.cuts(y: Maybe<&2, Nat>, +run: Ro.Run, p: Sa.Place, kn: Fa.Known(y, run), h: Hp.Ex(Fl.Step, s => Sa.Run.at(run, p, s))) -> Within(y, run, Sp.Cuts.far(p)):
   match y p kn h:
     case None{} _ _ _: Unit{}
     case Some{+z} Sa.Place{+t, +m, +k, +j, +us, +asked} +kn1 Tuple{+s, +x}: within.k(Fa.Run.turns(run), z, t, m, 2n, place.early(z, run, Sa.Place{t, m, k, j, us, asked}, s, kn1, x), {==})
@@ -279,7 +268,7 @@ def stretch(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, bk:
     case Sa.Now.call{Ss.Call.apply{+t1, +f1, +q1, +fs1}} +rs1 _ +x1 mn1: after.block(names, r, run, t, max, p, Sp.Runs.far(p, Sa.Now.call{Ss.Call.apply{t1, f1, q1, fs1}}, rs1), steps(r), m, Ss.Go.run(m, o, ws, Ss.Here.state(h), Me.Role.funs(r)), bk(src, max, names, r, run, of, t, p, Sa.Now.call{Ss.Call.apply{t1, f1, q1, fs1}}, rs1, Unit{}, o, ws, h, x1, mn1, m))
     case Sa.Now.call{Ss.Call.call{+t1, +q1, +f1, +v1, +fs1}} +rs1 _ +x1 mn1: after.block(names, r, run, t, max, p, Sp.Runs.far(p, Sa.Now.call{Ss.Call.call{t1, q1, f1, v1, fs1}}, rs1), steps(r), m, Ss.Go.run(m, o, ws, Ss.Here.state(h), Me.Role.funs(r)), bk(src, max, names, r, run, of, t, p, Sa.Now.call{Ss.Call.call{t1, q1, f1, v1, fs1}}, rs1, Unit{}, o, ws, h, x1, mn1, m))
 
-def after.ends(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, ofr: Sp.Offer.law(~memory, ~limits, ~steps), +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, +run: Ro.Run, +of: Sp.Main.is_of(~memory, ~limits, src, max, names, r, run), +t: Ro.Talk, +y: Maybe<&2, Nat>, +kn: Known(y, run), +p: Sa.Place, +a: Sp.Far, +m: Nat, +e: Nt.Res,
+def after.ends(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, ofr: Sp.Offer.law(~memory, ~limits, ~steps), +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, +run: Ro.Run, +of: Sp.Main.is_of(~memory, ~limits, src, max, names, r, run), +t: Ro.Talk, +y: Maybe<&2, Nat>, +kn: Fa.Known(y, run), +p: Sa.Place, +a: Sp.Far, +m: Nat, +e: Nt.Res,
   k: @+a2: Sp.Far -> @+m2: Nat -> Gc.Le(m2, m) -> @+e2: Nt.Res -> Sp.Main.next(names, r, run, t, a2, steps(r), m2, e2) -> Ends(names, r, run, t, max, y, steps(r), a2, m2, e2),
   z: After(names, r, run, t, max, p, a, steps(r), m, e)) -> Ends(names, r, run, t, max, y, steps(r), a, m, e):
   match z:
@@ -296,7 +285,7 @@ def left(+p: Nat, +n: Nat, +m: Nat, +le: Gc.Le(n, 1n+p), +lt: Gc.Lt(m, n)) -> Gc
   K.le.trans(1n+m, n, 1n+p, K.lt.le(m, n, lt), le)
 
 # FACT: from what a stretch comes to, the step ends. s: at least the steps that are left
-def chain(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, s: Nat, laws: Many(~memory, ~limits, ~steps, s), +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, +run: Ro.Run, +of: Sp.Main.is_of(~memory, ~limits, src, max, names, r, run), +t: Ro.Talk, +y: Maybe<&2, Nat>, +kn: Known(y, run), +a: Sp.Far, +n: Nat, +le: Gc.Le(n, s), +e: Nt.Res, x: Sp.Main.next(names, r, run, t, a, steps(r), n, e)) ->
+def chain(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, s: Nat, laws: Many(~memory, ~limits, ~steps, s), +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, +run: Ro.Run, +of: Sp.Main.is_of(~memory, ~limits, src, max, names, r, run), +t: Ro.Talk, +y: Maybe<&2, Nat>, +kn: Fa.Known(y, run), +a: Sp.Far, +n: Nat, +le: Gc.Le(n, s), +e: Nt.Res, x: Sp.Main.next(names, r, run, t, a, steps(r), n, e)) ->
   Ends(names, r, run, t, max, y, steps(r), a, n, e):
   match s laws le x:
     case +s1 _ _ Inl{h}: ends.of(names, r, run, t, max, y, steps(r), a, n, e, steps(r), +lt => short.first(y, max, steps(r), run, a, n, lt), h)
@@ -312,7 +301,7 @@ def chain(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, s: Na
         chain(~memory, ~limits, ~steps, q, more, src, max, names, r, run, of, t, y, kn, Sp.Cuts.far(p), m, left(q, n, m, l1, fuel.lt(steps(r), n, m, f)), Ss.Go.run(m, o, ws, Ss.Here.state(h), Me.Role.funs(r)), ct(src, max, names, r, run, of, t, p, v, u, fr, j, rs, o, ws, h, x1, mn, m)))
 
 # FACT: THE STEP OF A MAIN AFTER ITS ROW ends in a message or an end, or it has too few steps
-def after.row(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, act: Sp.Act.law(~memory, ~limits, ~steps), +n: Nat, laws: Many(~memory, ~limits, ~steps, n), +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, +run: Ro.Run, +of: Sp.Main.is_of(~memory, ~limits, src, max, names, r, run), +t: Ro.Talk, +y: Maybe<&2, Nat>, +kn: Known(y, run), +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +i: Maybe<&2, T.Bytes()>, +h: Ss.Here, +k: Ss.Here,
+def after.row(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, act: Sp.Act.law(~memory, ~limits, ~steps), +n: Nat, laws: Many(~memory, ~limits, ~steps, n), +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, +run: Ro.Run, +of: Sp.Main.is_of(~memory, ~limits, src, max, names, r, run), +t: Ro.Talk, +y: Maybe<&2, Nat>, +kn: Fa.Known(y, run), +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +i: Maybe<&2, T.Bytes()>, +h: Ss.Here, +k: Ss.Here,
   x: Ms.Main.acts(Sp.Main.made(~memory, Sp.Run.prog(run)), r, run, t, p, s, rs, i, h, k), mn: Th.Mines.right(run, Sa.Rows.mines(rs))) -> Ends(names, r, run, t, max, y, steps(r), Sp.Rests.far(p, s), n, Sp.Role.call(r, b => Ma.Code.act(b), n, Nil{}, k)):
   chain(~memory, ~limits, ~steps, n, laws, src, max, names, r, run, of, t, y, kn, Sp.Rests.far(p, s), n, K.le.refl(n), Sp.Role.call(r, b => Ma.Code.act(b), n, Nil{}, k), act(src, max, names, r, run, of, t, p, s, rs, i, h, k, x, mn, n))
 
@@ -320,6 +309,6 @@ def after.row(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, a
 # --------------------------------
 
 # written out: the solver takes no template that nothing uses
-def Wasm.after.row(act: Sp.Act.law(~Tune.layout(), ~Tune.limits(), ~Sp.One), +n: Nat, laws: Many(~Tune.layout(), ~Tune.limits(), ~Sp.One, n), +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, +run: Ro.Run, +of: Sp.Main.is_of(~Tune.layout(), ~Tune.limits(), src, max, names, r, run), +t: Ro.Talk, +y: Maybe<&2, Nat>, +kn: Known(y, run), +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +i: Maybe<&2, T.Bytes()>, +h: Ss.Here, +k: Ss.Here,
+def Wasm.after.row(act: Sp.Act.law(~Tune.layout(), ~Tune.limits(), ~Sp.One), +n: Nat, laws: Many(~Tune.layout(), ~Tune.limits(), ~Sp.One, n), +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, +run: Ro.Run, +of: Sp.Main.is_of(~Tune.layout(), ~Tune.limits(), src, max, names, r, run), +t: Ro.Talk, +y: Maybe<&2, Nat>, +kn: Fa.Known(y, run), +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +i: Maybe<&2, T.Bytes()>, +h: Ss.Here, +k: Ss.Here,
   x: Ms.Main.acts(Sp.Main.made(~Tune.layout(), Sp.Run.prog(run)), r, run, t, p, s, rs, i, h, k), mn: Th.Mines.right(run, Sa.Rows.mines(rs))) -> Ends(names, r, run, t, max, y, Sp.One(r), Sp.Rests.far(p, s), n, Sp.Role.call(r, b => Ma.Code.act(b), n, Nil{}, k)):
   after.row(~Tune.layout(), ~Tune.limits(), ~Sp.One, act, n, laws, src, max, names, r, run, of, t, y, kn, p, s, rs, i, h, k, x, mn)

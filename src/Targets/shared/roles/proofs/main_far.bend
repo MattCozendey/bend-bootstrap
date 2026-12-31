@@ -167,3 +167,17 @@ def early(m: Nat, +z: Nat, +bs: Tf.Bls(), +s: Fl.Step, +ends: {Sp.Step.is_next(F
   match m real:
     case 0n _: K.le.of_zero(z)
     case 1n+(+p) +g: K.lt.le(p, z, Ne.early(Nat.is_lt(p, z), p, z, bs, s, Fl.State.run(p, bs, s), {==}, {==}, (%K.sub.zero(p) : {Sp.Step.is_next(Fl.State.run(_, bs, s)) == True{} : Bool}; g), ends))
+
+# When the end is known
+# ---------------------
+
+# y: the steps of Flow that are enough for each turn, when they are known
+def Known(y: Maybe<&2, Nat>, +run: Ro.Run) -> Data:
+  match y:
+    case None{}: Unit
+    case Some{z}: Over(z, run)
+
+def Short(y: Maybe<&2, Nat>, +max: Nat, +b: Nat, +run: Ro.Run, +a: Sp.Far, +n: Nat) -> Data:
+  match y:
+    case None{}: Unit
+    case Some{z}: Gc.Lt(n, All(z, max, b, run, a))
