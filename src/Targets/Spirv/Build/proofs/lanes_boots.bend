@@ -42,6 +42,7 @@ import ./lanes_main.bend as M
 import ./lanes_over.bend as La
 import ./lanes_offer_real.bend as Of
 import ./lanes_sees.bend as Se
+import ./lanes_track.bend as Tr
 
 def Vars() -> Data:
   List<&2, U32>
@@ -147,6 +148,42 @@ def Arrives(g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> T
         Gc.And(N.Prog.calls(N.Prog{bs, n, y, top, two, ms}, 0n, c, w, z, v, One(m, x), x), Gc.And(Gc.And(S.Cells.fine(y, One(m, x)), Gc.And(N.Cells.real(y, v, One(m, x)), Se.Cells.told(n, ms, v, One(m, x)))), Gc.And(Gc.And(N.Spaces.order([S.Lane{0n, x}], y), N.Room.now(m, x, 0n)),
           Gc.And(N.Spaces.pages([S.Lane{0n, x}], y), Gc.And(N.Root.limits([S.Lane{0n, x}], y, fx, None{}), N.Rested(y, None{}, 0n, 0, x))))))))))>
 
+# The start of a dispatch takes a 0 in the word 7, the frame, for the very first dispatch (Machine.resume of ../../Machine/impl.bend). After a turn it is never 0, as the frames start at the word 64
+def Placed(z: S.Cpu) -> Data:
+  match z:
+    case S.Cpu{_, fp, _, _, _}:
+      {U32.is_eq(fp, 0) == False{} : Bool}
+
+# The link does not say that the machine is at the call for the first time: for each schedule there is some way to a call, and that of another schedule may end before the place where the lane is by now (rolecall). So the road says that the
+# lane was at a call some steps ago, or none. Two answers of the host do not follow each other: what is written between two turns is one. plain: no turn moves more than one word of the memory, as in the first module
+def Act.fine(a: Tr.Act, plain: Bool, host: Bool) -> Bool:
+  match a:
+    case Tr.Act.turn{}:
+      True{}
+    case Tr.Act.bulk{_, _}:
+      Bool.not(plain)
+    case Tr.Act.host{_}:
+      Bool.not(host)
+
+def Act.hosts(a: Tr.Act) -> Bool:
+  match a:
+    case Tr.Act.host{_}:
+      True{}
+    case _:
+      False{}
+
+# host: the step before was an answer
+def Acts.fine(as: Tr.Acts(), +plain: Bool, host: Bool) -> Bool:
+  match as:
+    case Nil{}:
+      True{}
+    case Con{+a, rest}:
+      Act.fine(a, plain, host) && Acts.fine(rest, plain, Act.hosts(a))
+
+# r: the steps since then
+def Came(+plain: Bool, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Type:
+  S.Control.is(v, 0, 0) & Sigma<S.Cpu, z0 => Sigma<Mm.Buffers, v0 => Gc.And(Placed(z0), Hp.Ex(Tr.Acts(), r => Hp.Ex(N.Halfs(), hs => Gc.And({Acts.fine(r, plain, False{}) == True{} : Bool}, Tr.Track(r, N.Prog.two(g), z0, v0, z, v, hs))))) & Arrives(g, fx, s, z0, v0)>>
+
 # The road
 # --------
 
@@ -248,7 +285,7 @@ def Stuck(+g: N.Prog, +s: Fl.Step) -> Data:
 def Road.at(-P: Later(), +d: Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: Says) -> Type:
   match q o:
     case 0n Says.has{}:
-      Either<Arrives(g, fx, s, z, u), Road.turn(P, N.Prog.two(g), Says.has{}, xs, z, u)>
+      Either<Came(False{}, g, fx, s, z, u), Road.turn(P, N.Prog.two(g), Says.has{}, xs, z, u)>
     case 0n +o0:
       Road.turn(P, N.Prog.two(g), o0, xs, z, u)
     case 1n Says.wants{}:
@@ -267,12 +304,6 @@ def Road.at(-P: Later(), +d: Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: 
       Stuck(g, s)
     case _ _:
       Empty
-
-# The start of a dispatch takes a 0 in the word 7, the frame, for the very first dispatch (Machine.resume of ../../Machine/impl.bend). After a turn it is never 0, as the frames start at the word 64
-def Placed(z: S.Cpu) -> Data:
-  match z:
-    case S.Cpu{_, fp, _, _, _}:
-      {U32.is_eq(fp, 0) == False{} : Bool}
 
 # WITHIN k STEPS, from the registers z and the buffers v, whatever changes between two of them. s: where the next turn starts
 def Road(k: Nat, +d: Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
