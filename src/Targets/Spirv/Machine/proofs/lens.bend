@@ -8,6 +8,10 @@ import ./rooms.bend as Ro
 import ./areas_then.bend as T
 
 import ./sizes.bend as Sz
+import ./lets.bend as L
+import ../group.bend as G
+import ./board_text.bend as Bt
+import ./bulk_slide.bend as Bs
 
 # A code does not change how many variables there are
 # ==================================================
@@ -96,3 +100,36 @@ def lens(c: Sh.Code, +w: {Sz.Plain(c) == True{} : Bool}) -> Same(c):
       K.ff(Same(Sh.Code.switch{e, a, d}), w)
     case Sh.Code.case{+a, +d}:
       K.ff(Same(Sh.Code.case{a, d}), w)
+
+# As many variables as the shader has are enough for it
+# -----------------------------------------------------
+
+def next(k: Nat, +j: U32) -> {Bs.inc(k, U32.inc(j)) == U32.inc(Bs.inc(k, j)) : U32}:
+  match k:
+    case 0n:
+      {==}
+    case 1n+(+p):
+      next(p, U32.inc(j))
+
+def some(m: Maybe<&2, U32>, h: Sigma<&2, &2, U32, a => {m == Some{a} : Maybe<&2, U32>}>) -> L.Yes(Maybe.is_some(&2, U32, m)):
+  match h:
+    case (+a, e):
+      %Equal.sym(Maybe<&2, U32>, m, Some{a}, e) : L.Yes(Maybe.is_some(&2, U32, _))
+      {==}
+
+# the n variables from the number k on
+def there(n: Nat, +k: Nat, +vs: List<&2, U32>, +h: {Nat.is_le(Nat.add(n, k), List.length(&2, U32, vs)) == True{} : Bool}) -> L.Yes(Bt.Vars.there(n, Bs.inc(k, 0), vs)):
+  match n:
+    case 0n:
+      {==}
+    case 1n+(+p):
+      +m = List.length(&2, U32, vs)
+      +lt = K.le.lt(k, m, K.le.trans(1n+k, 1n+Nat.add(p, k), m, K.le.right(p, k), h))
+      K.and.i(Maybe.is_some(&2, U32, Me.At(U32, vs, Bs.inc(k, 0), 0)), Bt.Vars.there(p, U32.inc(Bs.inc(k, 0)), vs), some(Me.At(U32, vs, Bs.inc(k, 0), 0), Bs.there(k, vs, 0, lt)),
+        (%next(k, 0) : L.Yes(Bt.Vars.there(p, _, vs)); there(p, 1n+k, vs, (%Equal.sym(Nat, Nat.add(p, 1n+k), 1n+Nat.add(p, k), K.add.succ(p, k)) : {Nat.is_le(_, m) == True{} : Bool}; h))))
+
+def Enough(+vs: List<&2, U32>) -> Data:
+  {Nat.is_le(U32.to_nat(G.Vars()), List.length(&2, U32, vs)) == True{} : Bool}
+
+def room(+vs: List<&2, U32>, +h: Enough(vs)) -> L.Room(vs):
+  there(U32.to_nat(G.Vars()), 0n, vs, h)
