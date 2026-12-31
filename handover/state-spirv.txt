@@ -13,7 +13,10 @@ CHANGED CODE
   in a pack, and S6 and S7 were false: handover/spirv/s6_unreachable.bend and s7_unreachable.bend are the counterexamples.
   This code was proven before, so the owner must be asked for a review sweep.
 
-NOT CHECKED  the GPU, wall times, the bench fan256-256. The binaries in bin/ were not made again.
+RAN ON LLVMPIPE (software driver, not a GPU): the edit programs of tests/edits.ts for fan32-32, fan256-32 and fan256-256, 200 edits each. The programs
+  after 0, 1, 199 and 200 edits (edited, packed, fresh) give the wanted bytes, 36 of 36. The order of each pack is right.
+  This was a copy of the gate: one round, no times, no small-function case. The gate itself asks for an Intel and an NVIDIA device.
+NOT CHECKED  a real GPU, wall times. The binaries in bin/ were not made again.
 
 SCRIPTS (put them in .cache of the worktree; run from its root)
 == .cache/roots.ts : made from check.ts, so it stays the same rule
