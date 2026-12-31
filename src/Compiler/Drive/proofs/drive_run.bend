@@ -92,6 +92,9 @@ def here.below(~limits: Cfg.Limits, -cx: Dr.Ctx, -t: Dr.Tpl, -lo: Nat, -x: R.Cx,
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{a, _}, b}}}}}:
       (a, b)
 
+def here.stands(~limits: Cfg.Limits, -cx: Dr.Ctx, -t: Dr.Tpl, -lo: Nat, +x: R.Cx, -env0: Fl.Val, +fs: List<&2, Fl.Frame>, h: Here(~limits, cx, t, lo, x, env0, fs)) -> N.Stands(R.Cx.env(x), fs):
+  Kt.stands.of(R.Cx.env(x), False{}, fs, R.Cx.frames(x), here.below(~limits, cx, t, lo, x, env0, fs, h))
+
 # u: the block of the plain version of t in the world w
 def back.runs(~limits: Cfg.Limits, +cx: Dr.Ctx, +t: Dr.Tpl, +lo: Nat, +x: R.Cx, +g: Nt.Fn, +p: Fs.Prog, +env0: Fl.Val, +env: Fl.Val, +fs: List<&2, Fl.Frame>, h: Here(~limits, cx, t, lo, x, env0, fs), m: T.Longer(env0, env), yes: R.True(R.Cx.plain(x)), +u: Nat, +w: Dr.World, f: W.World.fits(w, t, lo),
   +e: {W.Todos.find(W.World.todos(w), u) == Some{Dr.Tpl.plain(t)} : Maybe<&2, Dr.Tpl>}, own: W.Todos.own(W.World.todos(w), cx, R.Cx.env(x))) -> N.Runs(p, x, R.Cx.start(x), N.Rank.of(g, t), Fl.State{Dr.Plain.code(cx, u, t), env, fs}):
@@ -106,10 +109,10 @@ def back.runs(~limits: Cfg.Limits, +cx: Dr.Ctx, +t: Dr.Tpl, +lo: Nat, +x: R.Cx, 
 # k: what the run does after the step, from a state that is right.
 
 def bind.on(+b: Dr.Bind, d: Dr.Driven, -cx: Dr.Ctx, +x: R.Cx, -q: Nat, +p: Fs.Prog, +env0: Fl.Val, +env: Fl.Val, +fs: List<&2, Fl.Frame>, -s: Dr.St, i: R.Act.is(Dr.Act.bind{b, s}, x, env), +m: T.Longer(env0, env),
-  k: @+env2: Fl.Val -> @+m: T.Longer(env0, env2) -> @+h: R.Right(s, x, env2) -> Do.Does(d, cx, x, q, p, env2, fs)) -> Do.Does(Dr.Driven.bind(b, d), cx, x, q, p, env, fs):
+  hs: N.Stands(R.Cx.env(x), fs), k: @+env2: Fl.Val -> @+m: T.Longer(env0, env2) -> @+h: R.Right(s, x, env2) -> Do.Does(d, cx, x, q, p, env2, fs)) -> Do.Does(Dr.Driven.bind(b, d), cx, x, q, p, env, fs):
   match i:
     case Tuple{a, v}:
-      Do.bind.does(R.Bind.ran(b, env), b, d, cx, x, q, p, env, fs, s, {==}, v, a, env2 => e => h => k(env2)(Lo.bind.longer(b, env, env2, env0, m, e))(h))
+      Do.bind.does(R.Bind.ran(b, env), b, d, cx, x, q, p, env, fs, s, {==}, v, a, hs, env2 => e => h => k(env2)(Lo.bind.longer(b, env, env2, env0, m, e))(h))
 
 # u: the block that has the template of the closure
 def hold.at(~limits: Cfg.Limits, +u: Nat, +w: Dr.World, +h: Dr.Tpl, +as: List<&2, Fl.Atom>, +j: Nat, +nd: Dr.Node, +s: Dr.St, +n: Nat, +cx: Dr.Ctx, +t: Dr.Tpl, +c: Dr.Chooser, +lo: Nat, +x: R.Cx, -q: Nat, +p: Fs.Prog, +env0: Fl.Val, +env: Fl.Val, +fs: List<&2, Fl.Frame>,
@@ -147,12 +150,12 @@ def ask.on(r: Dr.Chosen, +yes: Dr.St, +no: Dr.St, -next: Dr.St -> Dr.Chooser -> 
       Do.chosen.does(r, yes, no, next, cx, x, q, p, env, fs, a, b, k)
 
 def fork.on(~limits: Cfg.Limits, +k: Dr.Fork, +s: Dr.St, +s2: Dr.St, +n: Nat, +cx: Dr.Ctx, +t: Dr.Tpl, +c: Dr.Chooser, +lo: Nat, +w: Dr.World, +x: R.Cx, -q: Nat, +p: Fs.Prog, +env0: Fl.Val, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +f: W.World.fits(w, t, lo),
-  i: R.Act.is(Dr.Act.fork{k, s, s2}, x, env), m: T.Longer(env0, env), yes: @+env2: Fl.Val -> @+m: T.Longer(env0, env2) -> @+h: R.Right(s, x, env2) -> Do.Does(Dr.Drive.run(~limits, n, cx, t, Dr.World.next(~limits, cx, s, w), c), cx, x, q, p, env2, fs),
+  +hs: N.Stands(R.Cx.env(x), fs), i: R.Act.is(Dr.Act.fork{k, s, s2}, x, env), m: T.Longer(env0, env), yes: @+env2: Fl.Val -> @+m: T.Longer(env0, env2) -> @+h: R.Right(s, x, env2) -> Do.Does(Dr.Drive.run(~limits, n, cx, t, Dr.World.next(~limits, cx, s, w), c), cx, x, q, p, env2, fs),
   no: @+h: R.Right(s2, x, env) -> @+w2: Dr.World -> @+c2: Dr.Chooser -> @f: W.World.fits(w2, t, lo) -> Do.Does(Dr.Drive.run(~limits, n, cx, t, Dr.World.next(~limits, cx, s2, w2), c2), cx, x, q, p, env, fs)) ->
   Do.Does(Dr.Driven.fork(k, Fl.Code.stuck{}, Dr.Drive.run(~limits, n, cx, t, Dr.World.next(~limits, cx, s, w), c), w2 => c2 => Dr.Drive.run(~limits, n, cx, t, Dr.World.next(~limits, cx, s2, w2), c2)), cx, x, q, p, env, fs):
   Do.fork.does(Dr.Drive.run(~limits, n, cx, t, Dr.World.next(~limits, cx, s, w), c), R.Fork.way(k, env), k, Fl.Code.stuck{}, w2 => c2 => Dr.Drive.run(~limits, n, cx, t, Dr.World.next(~limits, cx, s2, w2), c2), t, lo, w, cx, x, q, p, env, fs, {==},
     went(~limits, n, cx, t, s, w, c, lo, f), w2 => c2 => f2 => went(~limits, n, cx, t, s2, w2, c2, lo, f2),
-    Ba.way.paths(R.Fork.way(k, env), Dr.Drive.run(~limits, n, cx, t, Dr.World.next(~limits, cx, s, w), c), w2 => c2 => Dr.Drive.run(~limits, n, cx, t, Dr.World.next(~limits, cx, s2, w2), c2), t, lo, cx, x, q, p, env0, env, fs, s, s2, i, Lo.fork.going(k, env, env0, m), yes, no))
+    Ba.way.paths(R.Fork.way(k, env), Dr.Drive.run(~limits, n, cx, t, Dr.World.next(~limits, cx, s, w), c), w2 => c2 => Dr.Drive.run(~limits, n, cx, t, Dr.World.next(~limits, cx, s2, w2), c2), t, lo, cx, x, q, p, env0, env, fs, s, s2, i, Lo.fork.going(k, env, env0, m), hs, yes, no), hs)
 
 # the constructor k has j fields, or else the plain version goes on
 def shape.at(~limits: Cfg.Limits, +j: Nat, +a: Fl.Atom, +k: List<&2, Word(8n)>, +v: Nat, +y: Nat, +z: Nat, +s: Dr.St, +s2: Dr.St, +n: Nat, +cx: Dr.Ctx, +t: Dr.Tpl, +c: Dr.Chooser, +lo: Nat, +w: Dr.World, +x: R.Cx, +g: Nt.Fn, +p: Fs.Prog, +env0: Fl.Val, +env: Fl.Val, +fs: List<&2, Fl.Frame>,
@@ -167,7 +170,7 @@ def shape.at(~limits: Cfg.Limits, +j: Nat, +a: Fl.Atom, +k: List<&2, Word(8n)>, 
       own => Do.fork.does(Dr.Drive.run(~limits, n, cx, t, Dr.World.next(~limits, cx, Dr.St.shaped(s, a, k, v, y, z, j), w1), c), R.Fork.way(Dr.Fork.arm{a, k, j}, env), Dr.Fork.arm{a, k, j}, Dr.Plain.code(cx, u, t), w2 => c2 => Dr.Drive.run(~limits, n, cx, t, Dr.World.next(~limits, cx, s2, w2), c2), t, lo, w1, cx, x, N.Rank.of(g, t), p, env, fs, {==},
         went(~limits, n, cx, t, Dr.St.shaped(s, a, k, v, y, z, j), w1, c, lo, f1), w2 => c2 => f2 => went(~limits, n, cx, t, s2, w2, c2, lo, f2),
         Ba.arm.paths(Fl.Atom.val(env, a), Dr.Drive.run(~limits, n, cx, t, Dr.World.next(~limits, cx, Dr.St.shaped(s, a, k, v, y, z, j), w1), c), w2 => c2 => Dr.Drive.run(~limits, n, cx, t, Dr.World.next(~limits, cx, s2, w2), c2), Dr.Plain.code(cx, u, t), t, lo, cx, x, N.Rank.of(g, t), p, env0, env, fs, a, k, v, y, z, s, s2, j, i, m,
-          back.runs(~limits, cx, t, lo, x, g, p, env0, env, fs, h, m, yes, u, w1, f1, e1, own), hit(w1)(f1), miss))))
+          back.runs(~limits, cx, t, lo, x, g, p, env0, env, fs, h, m, yes, u, w1, f1, e1, own), hit(w1)(f1), miss), here.stands(~limits, cx, t, lo, x, env0, fs, h))))
 
 # The run
 # -------
@@ -207,7 +210,7 @@ def run.go(~limits: Cfg.Limits, n: Nat, +cx: Dr.Ctx, +t: Dr.Tpl, r: Dr.Acted, +c
     case 1n+(+n0) Dr.Acted{Dr.Act.step{+s}, +w}:
       run.go(~limits, n0, cx, t, Dr.World.next(~limits, cx, s, w), c, lo, x, g, p, env0, env, fs, h, m, next.fine(~limits, w, cx, s, t, lo, f), next.right(~limits, w, cx, s, x, env, here.real(~limits, cx, t, lo, x, env0, fs, h), here.made(~limits, cx, t, lo, x, env0, fs, h), i))
     case 1n+(+n0) Dr.Acted{Dr.Act.bind{+b, +s}, +w}:
-      bind.on(b, Dr.Drive.run(~limits, n0, cx, t, Dr.World.next(~limits, cx, s, w), c), cx, x, N.Rank.of(g, t), p, env0, env, fs, s, i, m,
+      bind.on(b, Dr.Drive.run(~limits, n0, cx, t, Dr.World.next(~limits, cx, s, w), c), cx, x, N.Rank.of(g, t), p, env0, env, fs, s, i, m, here.stands(~limits, cx, t, lo, x, env0, fs, h),
         env2 => m2 => r2 => run.go(~limits, n0, cx, t, Dr.World.next(~limits, cx, s, w), c, lo, x, g, p, env0, env2, fs, h, m2, next.fine(~limits, w, cx, s, t, lo, f), next.right(~limits, w, cx, s, x, env2, here.real(~limits, cx, t, lo, x, env0, fs, h), here.made(~limits, cx, t, lo, x, env0, fs, h), r2)))
     case 1n+(+n0) Dr.Acted{Dr.Act.hold{+k, +as, +j, +nd, +s}, +w}:
       hold.on(~limits, Dr.World.place(~limits, w, k), k, as, j, nd, s, n0, cx, t, c, lo, w, x, N.Rank.of(g, t), p, env0, env, fs, F.place.go(~limits, w, k, t, lo, f), i, m,
@@ -221,7 +224,7 @@ def run.go(~limits: Cfg.Limits, n: Nat, +cx: Dr.Ctx, +t: Dr.Tpl, r: Dr.Acted, +c
     case 1n+(+n0) Dr.Acted{Dr.Act.memo{+s}, +w}:
       run.go(~limits, n0, cx, t, Dr.World.recall(~limits, s, w), c, lo, x, g, p, env0, env, fs, h, m, recall.fine(Dr.World.recall(~limits, s, w), t, lo, w, F.recall.go(~limits, s, w, t, lo, f)), Re.recall.of(~limits, Dr.World.has(w, Dr.St.hash(Dr.St.topped(~limits, s))), s, w, x, env, i))
     case 1n+(+n0) Dr.Acted{Dr.Act.fork{+k, +s, +s2}, +w}:
-      fork.on(~limits, k, s, s2, n0, cx, t, c, lo, w, x, N.Rank.of(g, t), p, env0, env, fs, f, i, m,
+      fork.on(~limits, k, s, s2, n0, cx, t, c, lo, w, x, N.Rank.of(g, t), p, env0, env, fs, f, here.stands(~limits, cx, t, lo, x, env0, fs, h), i, m,
         env2 => m2 => r2 => run.go(~limits, n0, cx, t, Dr.World.next(~limits, cx, s, w), c, lo, x, g, p, env0, env2, fs, h, m2, next.fine(~limits, w, cx, s, t, lo, f), next.right(~limits, w, cx, s, x, env2, here.real(~limits, cx, t, lo, x, env0, fs, h), here.made(~limits, cx, t, lo, x, env0, fs, h), r2)),
         r2 => w2 => c2 => f2 => run.go(~limits, n0, cx, t, Dr.World.next(~limits, cx, s2, w2), c2, lo, x, g, p, env0, env, fs, h, m, next.fine(~limits, w2, cx, s2, t, lo, f2), next.right(~limits, w2, cx, s2, x, env, here.real(~limits, cx, t, lo, x, env0, fs, h), here.made(~limits, cx, t, lo, x, env0, fs, h), r2)))
     case 1n+(+n0) Dr.Acted{Dr.Act.shape{+a, +k, +v, +y, +z, +s, +s2, +s3}, +w}:

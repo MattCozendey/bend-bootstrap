@@ -121,6 +121,22 @@ def Stack.takes(+E: D.Env, fs: List<&2, Fl.Frame>, g: Bool) -> Bool:
 def Below(-E: D.Env, -g: Bool, -fs: List<&2, Fl.Frame>, -kf: List<&2, Cd.Frame>) -> Data:
   R.P2({D.Stack.den(E, fs) == Some{kf} : Maybe<&2, List<&2, Cd.Frame>>}, R.True(Stack.takes(E, fs, g)))
 
+# what the first of the frames fs waits for
+def Stack.top(E: D.Env, fs: List<&2, Fl.Frame>) -> Bool:
+  match fs:
+    case Nil{}:
+      False{}
+    case Con{Fl.Frame{f, _}, _}:
+      Fn.waits(E, f)
+
+# fs are frames of K, whatever they take
+def Stands(-E: D.Env, -fs: List<&2, Fl.Frame>) -> Data:
+  Sigma<&2, &2, List<&2, Cd.Frame>, kf => Below(E, Stack.top(E, fs), fs, kf)>
+
+# K is stuck, and the frames fs of the program are right
+def Halts(-x: R.Cx, -fs: List<&2, Fl.Frame>) -> Data:
+  R.P2(R.Stuck(x), Stands(R.Cx.env(x), fs))
+
 # Starts
 # ------
 
@@ -247,7 +263,7 @@ def End.right(e: Fl.State, -x: R.Cx, -n: Nat, -q: Nat) -> Data:
           Sigma<&2, &2, Fl.Val, vs => R.P2({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, Enters(g, Fl.Way.run{}, x, n, q, vs, fs))>
         # an instruction that is stuck, where K is stuck too
         case c0:
-          R.P2({Fl.State.step(Nil{}, Fl.State{c0, env, fs}) == Fl.Step.stuck{} : Fl.Step}, R.Stuck(x))
+          R.P2({Fl.State.step(Nil{}, Fl.State{c0, env, fs}) == Fl.Step.stuck{} : Fl.Step}, Halts(x, fs))
 
 # Blocks
 # ------

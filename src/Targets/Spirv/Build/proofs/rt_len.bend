@@ -17,6 +17,7 @@ import ../../Machine/impl.bend as Ma
 import ../../Code/impl.bend as Cd
 import ../../Link/spec.bend as Ls
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../../Code/proofs/words_open.bend as Wop
 
 # Parameterized word/label measure on SPIR-V Code
 # -----------------------------------------------
@@ -178,6 +179,7 @@ def instrs.words.m(+a: Nat, ins: List<&2, Cd.Instr>, +at: U32, +ks: List<&2, Cd.
       +ks2 = List.reverse.go(&2, Cd.Word32, ms, ks)
       +tail = Cd.Instrs.words(rest, at2, ks2)
       +rhs = Nat.add(Nat.add(Nat.add(Nat.mul(3n, a), Nat.add(W32.m(a, d), Nat.add(Ref.m(a, x), Ref.m(a, y)))), Instrs.m(a, rest)), Ws.m(a, ks))
+      %Equal.sym(List<&2, Cd.Word32>, Cd.Instrs.words(Con{Cd.Instr{o, x, y, e, d}, rest}, at, ks), Cd.Modes.instr(m, l, Ma.Op.number(o), e, d, tail), Wop.words.open(o, x, y, e, d, rest, at, ks)) : {Ws.m(a, _) == Nat.add(Instrs.m(a, Con{Cd.Instr{o, x, y, e, d}, rest}), Ws.m(a, ks)) : Nat}
       %Equal.sym(Nat, Ws.m(a, Cd.Modes.instr(m, l, Ma.Op.number(o), e, d, tail)), Nat.add(Nat.mul(3n, a), Nat.add(W32.m(a, d), Ws.m(a, tail))), modes.instr.m(a, m, l, Ma.Op.number(o), e, d, tail)) : {_ == rhs : Nat}
       %Equal.sym(Nat, Ws.m(a, tail), Nat.add(Instrs.m(a, rest), Ws.m(a, ks2)), instrs.words.m(a, rest, at2, ks2)) : {Nat.add(Nat.mul(3n, a), Nat.add(W32.m(a, d), _)) == rhs : Nat}
       %Equal.sym(Nat, Ws.m(a, ks2), Nat.add(Ws.m(a, ms), Ws.m(a, ks)), ws.m.rev(a, ms, ks)) : {Nat.add(Nat.mul(3n, a), Nat.add(W32.m(a, d), Nat.add(Instrs.m(a, rest), _))) == rhs : Nat}

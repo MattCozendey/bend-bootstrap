@@ -74,7 +74,7 @@ def guard.back(v: Maybe<&2, Fl.Val>, r: Dr.Driven, +t: Nt.Num, +a: Fl.Atom, +no:
 # what the relation says of a way gives what the two branches do. K is stuck where a
 # constructor has other fields
 def way.paths(w: R.Way, r: Dr.Driven, next: Dr.World -> Dr.Chooser -> Dr.Driven, -t: Dr.Tpl, -lo: Nat, -cx: Dr.Ctx, +x: R.Cx, -q: Nat, -p: Fs.Prog, +env0: Fl.Val, +env: Fl.Val, +fs: List<&2, Fl.Frame>, -s: Dr.St, -m: Dr.St, i: R.Way.is(w, x, env, s, m), g: Lo.Going(w, env0),
-  yes: @+env2: Fl.Val -> @+m: T.Longer(env0, env2) -> @+h: R.Right(s, x, env2) -> Do.Does(r, cx, x, q, p, env2, fs),
+  +hs: N.Stands(R.Cx.env(x), fs), yes: @+env2: Fl.Val -> @+m: T.Longer(env0, env2) -> @+h: R.Right(s, x, env2) -> Do.Does(r, cx, x, q, p, env2, fs),
   no: @+h: R.Right(m, x, env) -> @+w: Dr.World -> @+c: Dr.Chooser -> @f: W.World.fits(w, t, lo) -> Do.Does(next(w, c), cx, x, q, p, env, fs)) -> Do.Paths(w, r, next, Fl.Code.stuck{}, t, lo, cx, x, q, p, env, fs):
   match w:
     case R.Way.yes{+env2}:
@@ -82,7 +82,7 @@ def way.paths(w: R.Way, r: Dr.Driven, next: Dr.World -> Dr.Chooser -> Dr.Driven,
     case R.Way.no{}:
       no(i)
     case R.Way.other{}:
-      Kt.end(p, x, R.Cx.start(x), q, Fl.State{Fl.Code.stuck{}, env, fs}, ({==}, i))
+      Kt.end(p, x, R.Cx.start(x), q, Fl.State{Fl.Code.stuck{}, env, fs}, ({==}, (i, hs)))
     case R.Way.stuck{}:
       i
     case R.Way.wrong{}:
