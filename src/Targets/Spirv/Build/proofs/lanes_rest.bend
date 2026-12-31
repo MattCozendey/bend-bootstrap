@@ -122,9 +122,9 @@ def Told.has(xs: List<&2, U32>, +i: U32) -> Bool:
     case Con{x, rest}:
       Bool.or(U32.is_eq(x, i), Told.has(rest, i))
 
-# the lane l keeps what it still has to say (104, 105), or had nothing to say before
+# the lane l keeps what it still has to say (104, 105) and the epoch of it, or had nothing to say before
 def Echo.over(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +u: Mm.Buffers) -> Data:
-  Gc.Alt(Gc.And({Told.has(ls, G.At.echo()) == False{} : Bool}, {Told.has(ls, U32.inc(G.At.echo())) == False{} : Bool}), N.Lane.link(u, N.Prog.two(g), l, G.At.echo(), 0))
+  Gc.Alt(Gc.And({Told.has(ls, G.At.echo()) == False{} : Bool}, Gc.And({Told.has(ls, U32.inc(G.At.echo())) == False{} : Bool}, {Told.has(ls, G.At.epoch()) == False{} : Bool})), N.Lane.link(u, N.Prog.two(g), l, G.At.echo(), 0))
 
 # the lane l with its memory, when it has one
 def Lanes.only(ss: List<&2, S.Lane>, +l: Nat) -> List<&2, S.Lane>:
@@ -157,13 +157,32 @@ def Shown.new(js: Spots(), +ps: Spots()) -> Data:
 def Own.spans(+ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout) -> Spots():
   S.Spaces.spans(Lanes.only(ss, l), y)
 
-# The lane l may show cells of its own (js), take the notes gone for its own memory (its piece), and get another space. All that the other lanes have stays. What it takes was a note, and is none after it
+def Places.rest(ps: Spots()) -> Spots():
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{_, rest}:
+      rest
+
+# those of its spans that have cells: not the first one, the watched frames
+def Own.room(+ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout) -> Spots():
+  Places.rest(Own.spans(ss, l, y))
+
+# where new cells and new notes of the lane l may be
+def New.places(+ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, +gone: Spots()) -> Spots():
+  List.append(&2, Gc.Spot, Own.room(ss, l, y), gone)
+
+# the notes notes2 are some new ones, and some of notes
+def Notes.step(+notes: Spots(), +notes2: Spots(), +ps: Spots()) -> Data:
+  Hp.Ex(Spots(), ns => Hp.Ex(Spots(), ks => Gc.And({notes2 == List.append(&2, Gc.Spot, ns, ks) : Spots()}, Gc.And(Shown.new(ns, ps), All.had(ks, notes)))))
+
+# The lane l may show cells of its own (js), write new records beside them, take the notes gone for its own memory (its piece), and get another space. All that the other lanes have stays. What it takes was a note, and is none after it
 def Cells.step(+y: Rt.Layout, +l: Nat, +rs: Recs(), +gone: Spots(), cs: S.Cells, cs2: S.Cells) -> Data:
   match cs cs2:
     case S.Cells{+m, +shown, +notes, +ss} S.Cells{+m2, +shown2, +notes2, +ss2}:
       Gc.And(Gc.And(S.Cells.fine(y, S.Cells{m, shown, notes, ss}), S.Cells.fine(y, S.Cells{m2, shown2, notes2, ss2})),
-        Gc.And(Gc.And(Hp.Ex(Spots(), js => Gc.And({shown2 == List.append(&2, Gc.Spot, js, shown) : Spots()}, Shown.new(js, List.append(&2, Gc.Spot, Own.spans(ss, l, y), gone)))), {P.Lanes.less(ss, l) == P.Lanes.less(ss2, l) : List<&2, S.Lane>}),
-          Gc.And(Gc.And(Gc.And(All.had(notes2, notes), All.had(notes, List.append(&2, Gc.Spot, notes2, gone))), Gc.And(All.had(gone, notes), Ap.Apart(gone, notes2))), Gc.And(Gc.And(N.Spaces.order(ss2, y), N.Spaces.few(ss2)),
+        Gc.And(Gc.And(Hp.Ex(Spots(), js => Gc.And({shown2 == List.append(&2, Gc.Spot, js, shown) : Spots()}, Shown.new(js, New.places(ss, l, y, gone)))), {P.Lanes.less(ss, l) == P.Lanes.less(ss2, l) : List<&2, S.Lane>}),
+          Gc.And(Gc.And(Gc.And(Notes.step(notes, notes2, New.places(ss, l, y, gone)), All.had(notes, List.append(&2, Gc.Spot, notes2, gone))), Gc.And(All.had(gone, notes), Ap.Apart(gone, notes2))), Gc.And(Gc.And(N.Spaces.order(ss2, y), N.Spaces.few(ss2)),
             S.Wrote(m, m2, List.append(&2, Gc.Spot, Own.spans(ss, l, y), List.append(&2, Gc.Spot, gone, Rec.spots(rs))))))))
 
 # The step
@@ -192,20 +211,35 @@ def Room(+two: Nat) -> Data:
 def Gone.right(l: Nat, +g: N.Prog, +gone: Spots(), +cs: S.Cells, +u: Mm.Buffers) -> Data:
   Gc.Alt({gone == Nil{} : Spots()}, Piece.gone(l, g, gone, cs, u))
 
-def Links.miss(ls: List<&2, U32>) -> Data:
+# the turn writes none of the words xs
+def Links.apart(ls: List<&2, U32>, +xs: List<&2, U32>) -> Data:
   match ls:
     case Nil{}:
       Unit
     case Con{+i, rest}:
-      Gc.And({Told.has(Told.links(), i) == False{} : Bool}, Links.miss(rest))
+      Gc.And({Told.has(xs, i) == False{} : Bool}, Links.apart(rest, xs))
 
-# they are in the slice, and none is the epoch
+def Links.miss(+ls: List<&2, U32>) -> Data:
+  Links.apart(ls, Told.links())
+
+# Those of the banks and the boards alone. A turn that begins an epoch, or that stops the lanes, writes others of Told.links(), but none of these
+def Bank.links() -> List<&2, U32>:
+  [48, 50, 51, 52, 53, 82, 83, 90, 91, 92, 93, 94, 95, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118]
+
+def Links.boards(+ls: List<&2, U32>) -> Data:
+  Links.apart(ls, Bank.links())
+
+# the words of a lane that others read also after its turn: its boards
+def Shared.links() -> List<&2, U32>:
+  [109, 110, 111, 112, 113, 114, 115, 116, 117, 118]
+
+# they are in the slice, and none is one of these
 def Links.fine(ls: List<&2, U32>) -> Data:
   match ls:
     case Nil{}:
       Unit
     case Con{+i, rest}:
-      Gc.And(Gc.And(Gc.Le(1n+U32.to_nat(i), 128n), {U32.is_eq(i, G.At.epoch()) == False{} : Bool}), Links.fine(rest))
+      Gc.And(Gc.And(Gc.Le(1n+U32.to_nat(i), 128n), {Told.has(Shared.links(), i) == False{} : Bool}), Links.fine(rest))
 
 # the space of the first lane ends in the memory. For another lane this follows, as its space is before the old one of the first
 def Ends.right(l: Nat, +g: N.Prog, +cs2: S.Cells, +w: Mm.Buffers) -> Data:
@@ -215,12 +249,24 @@ def Ends.right(l: Nat, +g: N.Prog, +cs2: S.Cells, +w: Mm.Buffers) -> Data:
     case 1n+_:
       Unit
 
-# THE PREMISE OF ALL LAWS. A law that reads the words of the first lane, or what lanes before l say, has Links.miss too, so a turn that writes such a word can still use the other laws. rs, ls and gone are Nil for a turn that stays in its call
+# the shader reads no word of a buffer from the number 2^30 on
+def Memory.fits(+w: Mm.Buffers) -> Data:
+  Hp.Ex(U32, n => Gc.And({W.Size(w, 1) == Some{n} : Maybe<&2, U32>}, Gc.Le(U32.to_nat(n), 1073741824n)))
+
+# THE PREMISE OF ALL LAWS. A law that reads the words of the first lane has Links.miss too, one on the boards or the banks Links.boards, so a turn that writes such a word can still use the other laws. rs, ls and gone are Nil for a turn that stays in its call
 def Step(+g: N.Prog, +l: Nat, +rs: Recs(), +ls: List<&2, U32>, +gone: Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Gc.Le(1n+l, 64n), Room(N.Prog.two(g))), Gc.And(Sa.Keeps(Zones(g, l, cs, rs, ls, gone), u, w), Gc.And(Cells.step(N.Prog.layout(g), l, rs, gone, cs, cs2), Gc.And(Gc.And(Gone.right(l, g, gone, cs, u), Recs.now(rs, cs, u, w)), Gc.And(Links.fine(ls), Ends.right(l, g, cs2, w))))))
+  Gc.And(Gc.And(Gc.Le(1n+l, 64n), Room(N.Prog.two(g))), Gc.And(Sa.Keeps(Zones(g, l, cs, rs, ls, gone), u, w), Gc.And(Cells.step(N.Prog.layout(g), l, rs, gone, cs, cs2), Gc.And(Gc.And(Gone.right(l, g, gone, cs, u), Recs.now(rs, cs, u, w)), Gc.And(Links.fine(ls), Gc.And(Ends.right(l, g, cs2, w), Memory.fits(w)))))))
 
 # Holes
 # -----
+
+# the lane that has the task. A program that is parked is of the first lane: when this has the turn, its owner says the clause again
+def Hand.lanes(h: S.Hand) -> Nats():
+  match h:
+    case S.Hand.parks{}:
+      [0n]
+    case h:
+      S.Hand.lane(h)
 
 def Hand.not(ls: Nats(), +l: Nat) -> Bool:
   Bool.not(S.Nats.has(ls, l))
@@ -232,7 +278,7 @@ def Tasks.but(ts: Tasks(), +l: Nat) -> Tasks():
       Nil{}
     case Con{S.Task{own, +h, p, es}, rest}:
       +r = Tasks.but(rest, l)
-      Bool.pick(Tasks(), Hand.not(S.Hand.lane(h), l), Con{S.Task{own, h, p, es}, r}, r)
+      Bool.pick(Tasks(), Hand.not(Hand.lanes(h), l), Con{S.Task{own, h, p, es}, r}, r)
 
 # the clause of N.Lanes.now on the lane 1 + l
 def Own.lane(+t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: Tasks(), +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32, +l: Nat) -> Data:
@@ -246,3 +292,7 @@ def Lanes.but(k: Nat, +l: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: Ta
       Unit
     case 1n++i:
       Gc.And(Gc.Alt({1n+i == l : Nat}, Own.lane(t, g, e, o, ts, said, cs, bs, p, n, c, i)), Lanes.but(i, l, t, g, e, o, ts, said, cs, bs, p, n, c))
+
+# The first lane may be on its way back to the checkpoint (N.Lane.comes), and then it reads all of the memory. So another lane either writes no memory in its turn, or there are many lanes, and then nobody is on that way
+def Back.fine(+l: Nat, +g: N.Prog, +rs: Recs(), +gone: Spots(), +cs: S.Cells, +u: Mm.Buffers) -> Data:
+  Gc.Alt({l == 0n : Nat}, Gc.Alt(Gc.And({rs == Nil{} : Recs()}, Gc.And({gone == Nil{} : Spots()}, {Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)) == Nil{} : Spots()})), S.Link.is(u, N.Prog.two(g), G.At.mode(), G.Mode.many())))

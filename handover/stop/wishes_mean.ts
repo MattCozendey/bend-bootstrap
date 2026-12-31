@@ -1,7 +1,0 @@
-// wishes_mean.ts KIND..: keep13 on 8 lanes with little memory, the mean, the middle and the most dispatches over many dispatches at which the module comes. As wishes.ts. From .cache/lanes
-import { writeFileSync } from "node:fs"; import { join } from "node:path"; import { LARGE, SMALL } from "./cases.ts";
-const D = import.meta.dir, c = ({ ...SMALL, ...LARGE } as any).keep13, ks = process.argv.slice(2); writeFileSync("/tmp/wm.in", c.input);
-const run = async (k: string, d: number, m: number) => { const p = Bun.spawn(["timeout", "100", join(D, "spvdelay"), "--stats", "--turns", "2000", "--groups", "8", "--max-pages", `${m}`, join(D, `keep.${k}.spirv`), "/tmp/wm.in"], { env: { ...process.env, DELAY: `${d}` }, stdout: "pipe", stderr: "pipe" });
-  const [o, e] = await Promise.all([new Response(p.stdout).bytes(), new Response(p.stderr).text()]); await p.exited; if (!Buffer.from(c.want).equals(Buffer.from(o))) console.log("WRONG", k, d, m, e.slice(-80)); return (e.match(/"turns":/g) ?? []).length; };
-const from = Array.from({ length: 18 }, (_, i) => 100 + 437 * i);
-for (const m of [177, 200, 300]) for (const k of ks) { const r: number[] = []; for (let i = 0; i < from.length; i += 3) r.push(...await Promise.all(from.slice(i, i + 3).map((d) => run(k, d, m)))); const s = r.toSorted((a, b) => a - b); console.log(m, "pages", k, "mean", Math.round(r.reduce((a, b) => a + b) / r.length), "middle", s[9], "most", s.at(-1), "|", r.join(" ")); }

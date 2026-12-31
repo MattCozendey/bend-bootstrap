@@ -110,7 +110,7 @@ def Go(+own9: Ow.Own, +x: Ss.Fix, +j: Me9.Job) -> Data:
 law down:
   for +own9: Ow.Own
   for +x: Ss.Fix
-  for +fine: Ss.Fix.fine(x)
+  for +fine: SsQ.Fix.fine(own9, x)
   for +j: Me9.Job
   for +ok: Ok(own9, x, j)
   Go(own9, x, j)

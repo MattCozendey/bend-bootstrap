@@ -8,6 +8,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/calls.bend as Nc
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ../../../../Compiler/Select/proofs/lanes_flag.bend as Fg
 import ./lanes_state.bend as T
 
@@ -16,7 +17,7 @@ import ./lanes_state.bend as T
 
 # i steps inside of one block, from the start of the call c to the state u, which makes the call d
 def Hop(+bs: T.Blocks(), +i: Nat, +u: Fl.State, +c: Ss.Call, +d: Ss.Call) -> Type:
-  Fg.Goes(i, bs, Ss.Call.step(bs, c), u) & {Ss.Tail.call(u) == Some{d} : Maybe<&2, Ss.Call>} & {Fl.State.step(bs, u) == Ss.Call.step(bs, d) : Fl.Step}
+  Fg.Goes(i, bs, Ss.Call.step(bs, c), u) & Th.Ends.in(u, d) & {Fl.State.step(bs, u) == Ss.Call.step(bs, d) : Fl.Step}
 
 # the frames that wait while the block of c runs
 def Call.rest(+bs: T.Blocks(), +c: Ss.Call) -> T.Frames():

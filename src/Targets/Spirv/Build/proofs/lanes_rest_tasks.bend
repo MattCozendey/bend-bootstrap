@@ -15,9 +15,9 @@ import ./lanes_sees.bend as Se
 import ./lanes_now.bend as N
 import ./lanes_rest.bend as Re
 
-# LAW, open. us: some tasks, of which only those that are not in the hand of l count. What the turn writes into a record of one of these tasks, or of one of their entries, is nothing new for the task (Recs.harmless)
+# LAW, open. It needs one more clause of the state: that the mode is not that of many lanes when the first lane is on its way back (N.Lane.comes). us: some tasks, of which only those that are not in the hand of l count. What the turn writes into a record of one of these tasks, or of one of their entries, is nothing new for the task (Recs.harmless)
 def Tasks.law() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) ->
-    @+us: Re.Tasks() -> @+o: Nat -> @+said: Re.Nats() -> Gc.Le(1n+l, o) -> Gc.Le(wd, 64n) -> N.Spaces.order(N.Cells.lanes(cs), N.Prog.layout(g)) -> N.Cells.real(N.Prog.layout(g), u, cs) ->
+    @+us: Re.Tasks() -> @+o: Nat -> @+said: Re.Nats() -> Gc.Le(1n+l, o) -> Gc.Le(wd, 64n) -> S.Yes(U32.is_lt(r, 2)) -> Re.Back.fine(l, g, rs, gone, cs, u) -> N.Spaces.order(N.Cells.lanes(cs), N.Prog.layout(g)) -> N.Cells.real(N.Prog.layout(g), u, cs) ->
       Re.Recs.harmless(rs, List.append(&2, Nat, S.Tasks.owns(Re.Tasks.but(us, l)), S.Tasks.wants(Re.Tasks.but(us, l))), u) -> Re.Echo.over(g, l, ls, u) ->
         N.Tasks.now(Re.Tasks.but(us, l), N.Turn{g, q, s, r, e, wd}, o, said, cs, u) -> N.Tasks.now(Re.Tasks.but(us, l), N.Turn{g, q, s, r, e, wd}, o, said, cs2, w)
