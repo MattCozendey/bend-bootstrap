@@ -8,6 +8,16 @@ COMMON
   handover/tools/ask2.sh NAME judges the small book of one file in about a minute. The whole book decides; do it when a task is done, with your files imported in src/main.bend.
   state.bend at this commit is through preflight; its check by the solver was still running when this was written.
 
+STATUS (written by the session on wip/simsteps)
+  LEMMA 13 IS DONE. The whole book with it: the solver finds 111611 of 111611 defs. Files: roles/proofs/main_*.bend, laws below.
+    a) main_act.turns: no call waits: Fun.act, 1 step to Rt.turn with Low.Word.   b) main_rests.offered: a call waited for its offer: 2 steps to it, room 3.
+    c) main_act.waits: a value waited and the offer is settled: 2 steps to the frame (local) or to its cut (value: Cut.runs of main_settled).
+    d) main_answer.answer: the hook gives the value of the offer. 1 step.   e) main_joined.join: Fun.join with room 3: settled, as c); open: the message wait{[n]} and Main.rests, or no memory (Want).
+    Steps: settle and hook leave u >= 2 + slots; the message u >= 5 and 2 + max pages.
+  Premises that the state of a main must give: Same(run, pg); Loose (Free.at with small numbers); Pays.fine (small numbers of pays.bend); room 3 at Fun.act and Fun.join (lemma 9).
+  LEMMA 17 IS OPEN. work_resume.resume is done (part c). work_calls and work_counts are its parts; work_start and work_reply come.
+  handover/tools/whole.sh judges the whole book and lists the defs of main_* and work_* that are not in it.
+
 THE OPEN LEMMAS OF THE SIMULATION (P3, P4, P5 of the law Role.is_right in src/Targets/Pair/role.bend). Sizes are guesses, in lines.
 The relation of states is Bend text: src/Targets/shared/roles/proofs/state.bend (Main.runs, Work.runs, Main.rests, Work.rests, Main.state, Work.state; Cell, Cell.drive, Cell.read).
 The slots: talk_held.bend (Main.has, Worker.has), with the lemmas of talk_slots.bend.
