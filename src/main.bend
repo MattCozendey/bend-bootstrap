@@ -220,6 +220,10 @@ import ./Targets/shared/roles/proofs/work_go.bend as RolesWorkGo
 import ./Targets/shared/roles/proofs/work_asks.bend as RolesWorkAsks
 import ./Targets/shared/roles/proofs/work_any.bend as RolesWorkAny
 import ./Targets/shared/roles/proofs/main_go.bend as RolesMainGo
+import ./Targets/shared/roles/proofs/end_main.bend as RolesEndMain
+import ./Targets/shared/roles/proofs/done_law.bend as RolesDoneLaw
+import ./Targets/shared/roles/proofs/turn_open.bend as RolesTurnOpen
+import ./Targets/shared/roles/proofs/end_role.bend as RolesEndRole
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
 import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
