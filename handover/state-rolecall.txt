@@ -23,3 +23,12 @@ TOOLS
   handover/tools/ask2.sh NAME   a small book of what one file reaches, about 1 minute. It is for the work; the whole book decides.
 TRICKS
   A let of a type (+x = T(..)) breaks a check: write the type out. some.inj needs its first argument relevant: turn the equation. Proof files of laws first in the root.
+
+FAULT 1 (2026-12-31): Read.call (worker.bend) goes WRONG at each offer of one value or more
+  Code.part gives the first word of the cell: a header hdr{n, g} when the frame has n >= 2 values with the one that it waits for. Read.call then tests this word with Test.none, and the model has no
+  result for Test.none on a header (Test.is_ok: Sort.head only takes ptr, fwd, arr). So the run is Nt.Res.wrong{}. A real WASM compares words and goes on, so real runs did not show it.
+  Smallest row: a hole, then the offer of a frame of two values, bytes [0,0,0,0, 18,0,0,0, 72,0,0,0, 15,1,0,0]; the part is Part{72, hdr{2, g}}. The law reads a call of one value; the run is wrong.
+  Only offers of 0 values are right (the word is fun{g}), and rows whose frame has no part (none).
+  Shown in handover/try_call.bend: copy it to src/Targets/shared/roles/proofs/zz_try.bend, then `bash handover/tools/ask2.sh zz_try`. c.head, c.wrong: found. t1, t4, t5: refused.
+  NOT repaired. A way that a scratch copy there shows right on the same rows (n1 to n5): Parts.tests gives the pointer to the bottom frame, not none, when there is no such frame, and Read.call tests it
+  with Test.ptr, which a header takes. Code.part has no other caller.
