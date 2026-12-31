@@ -170,6 +170,10 @@ def Said.goes_on(F: List<&2, T.Bytes()> -> X.P() -> Type, rs: List<&2, T.Bytes()
 def Runs.fine(+x: X.P(), +w: L.Who) -> Data:
   {Bool.not(L.Side.runs(L.Link.side(link(x), w))) || Maybe.is_some(&2, H.Pulse<I.X>, step(x, w)) == True{} : Bool}
 
+# no number is left for a call or a body
+def is_full(+x: X.P()) -> Bool:
+  L.Link.is_full(link(x)) || N.Heap.is_full(T.Bytes(), N.Both.heap(~I.X, ~I.X, x))
+
 # F: what holds of the pair each time before it starts its roles, with the responses that are left. places: only the helper gets calls.
 # A proof uses F(rs)(x) once: for a take or for the start
 def Facts(-F: List<&2, T.Bytes()> -> X.P() -> Type) -> Type:
@@ -177,8 +181,8 @@ def Facts(-F: List<&2, T.Bytes()> -> X.P() -> Type) -> Type:
   (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> @+w: L.Who -> @+is_lost: Bool -> F(rs)(x) ->
     ({L.Side.runs(L.Link.side(link(x), w)) == True{} : Bool} -> Pulse.is_fair(w, step(x, w))) & Took.keeps(F(rs), take(x, w, is_lost))) &
   # (2) each body of a row that starts is in the heap (D5), the steps that start are fine, and the pair gives each body up once.
-  # (3) After the message the asked body is in the heap, or main goes on (D6), and F holds after the next row. is_last: no choice is left
-  (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> F(rs)(x) ->
+  # x is not full: else the coordinator starts nothing. (3) After the message the asked body is in the heap, or main goes on (D6), and F holds after the next row. is_last: no choice is left
+  (@+rs: List<&2, T.Bytes()> -> @+x: X.P() -> {is_full(x) == False{} : Bool} -> F(rs)(x) ->
     Launch.is_there(L.Link.launch(link(cleaned(x)), L.Who.two{}), N.Both.heap(~I.X, ~I.X, x)) &
     Launch.is_there(L.Link.launch(link(N.Both.two(~I.X, ~I.X, cleaned(x))), L.Who.one{}), N.Both.heap(~I.X, ~I.X, x)) &
     Runs.fine(started(x), L.Who.one{}) & Runs.fine(started(x), L.Who.two{}) & He.Once(gone(x)) &

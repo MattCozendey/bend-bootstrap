@@ -156,7 +156,7 @@ def look(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, ~facts: FF(~Ctx, ~F
 
 def use.facts(c: Unit) -> Fa.Facts(Si.use.F(c)):
   (+rs => +x => +w => +is_lost => no => Empty.absurd(({L.Side.runs(L.Link.side(Fa.link(x), w)) == True{} : Bool} -> Fa.Pulse.is_fair(w, Fa.step(x, w))) & Fa.Took.keeps(p => Empty, Fa.take(x, w, is_lost)), no),
-   +rs => +x => no => Empty.absurd(Fa.Launch.is_there(L.Link.launch(Fa.link(Fa.cleaned(x)), L.Who.two{}), N.Both.heap(~I.X, ~I.X, x)) &
+   +rs => +x => few => no => Empty.absurd(Fa.Launch.is_there(L.Link.launch(Fa.link(Fa.cleaned(x)), L.Who.two{}), N.Both.heap(~I.X, ~I.X, x)) &
     Fa.Launch.is_there(L.Link.launch(Fa.link(N.Both.two(~I.X, ~I.X, Fa.cleaned(x))), L.Who.one{}), N.Both.heap(~I.X, ~I.X, x)) &
     Fa.Runs.fine(Fa.started(x), L.Who.one{}) & Fa.Runs.fine(Fa.started(x), L.Who.two{}) & He.Once(Fa.gone(x)) &
     (@+is_last: Bool -> Fa.Said.goes_on(q => p => Empty, rs, N.Both.say(~I.X, ~I.X, x, Nil{}, is_last))), no))

@@ -20,7 +20,9 @@ import ./link/message.bend as Me
 import ./top_text.bend as X
 import ./top_facts.bend as Fa
 import ./top_nest.bend as Ne
+import ./top_out.bend as Ou
 import ./top_sim.bend as Si
+import ./top_full.bend as Fu
 
 # The message
 # -----------
@@ -131,6 +133,71 @@ def flat(+y: Ne.Y, -F: Si.Bytes() -> X.P() -> Type, -rs: Si.Bytes(), h: Fa.Said.
        (%e2 : Fa.Said.goes_on(F, rs, N.Out.pulse(~I.X, ~I.X, L.Link.out_of(_, True{}), ps));
         %e1 : Fa.Said.goes_on(F, rs, N.Both.out(~I.X, ~I.X, _, True{}));
         h))))
+
+# A full pair
+# -----------
+
+def left.heap(o: L.Out, y: Ne.Y) -> {Ne.heap(Ne.left(o, y)) == N.Heap.free(~T.Bytes(), L.Link.gone(Ne.Out.l(o)), Ne.heap(y)) : N.Heap<T.Bytes()>}:
+  match o y:
+    case L.Out{_, _} Ne.Y{_, _, _, _, _, _, _, _}: {==}
+
+def out.l(o: L.Out) -> {Ne.Out.l(o) == Fu.go.Out.l(o) : L.Link}:
+  match o:
+    case L.Out{_, _}: {==}
+
+def launch.l(x: L.Launch) -> {Ne.Launch.l(x) == Fu.Launch.l(x) : L.Link}:
+  match x:
+    case L.Launch{_, _}: {==}
+
+def launched(+l: L.Link, +w: L.Who) -> Fu.E(l, Ne.Launch.l(L.Link.launch(l, w))):
+  %Equal.sym(L.Link, Ne.Launch.l(L.Link.launch(l, w)), Fu.Launch.l(L.Link.launch(l, w)), launch.l(L.Link.launch(l, w))) : Fu.E(l, _)
+  Fu.go.launch(l, w)
+
+def outed(+l: L.Link) -> Fu.E(l, Ne.Out.l(L.Link.out_of(l, False{}))):
+  %Equal.sym(L.Link, Ne.Out.l(L.Link.out_of(l, False{})), Fu.go.Out.l(L.Link.out_of(l, False{})), out.l(L.Link.out_of(l, False{}))) : Fu.E(l, _)
+  Fu.go.out_of(l, False{})
+
+def Full(+y: Ne.Y) -> Bool:
+  L.Link.is_full(Ne.link(y)) || N.Heap.is_full(T.Bytes(), Ne.heap(y))
+
+# LEMMA: the pair is full before its start when it is full after its message
+def full.is(y: Ne.Y) -> {Ne.full(y) == Full(y) : Bool}:
+  match y:
+    case Ne.Y{+ya, +yb, +l, +z, +la, +ra, +lb, +rb}:
+      +y: Ne.Y = Ne.Y{ya, yb, l, z, la, ra, lb, rb}
+      +c: L.Link = L.Link.clean(l)
+      +l2: L.Link = Ne.Launch.l(L.Link.launch(c, L.Who.two{}))
+      +l1: L.Link = Ne.Launch.l(L.Link.launch(l2, L.Who.one{}))
+      +o: L.Out = L.Link.out_of(l1, False{})
+      +e: Fu.E(l, Ne.Out.l(o)) = Fu.tr(l, c, Ne.Out.l(o), Fu.clean(l), Fu.tr(c, l2, Ne.Out.l(o), launched(c, L.Who.two{}), Fu.tr(l2, l1, Ne.Out.l(o), launched(l2, L.Who.one{}), outed(l1))))
+      +s: Ne.Y = Ne.started(y)
+      %Equal.sym(N.Heap<T.Bytes()>, Ne.heap(Ne.left(o, s)), N.Heap.free(~T.Bytes(), L.Link.gone(Ne.Out.l(o)), z), left.heap(o, s)) : {L.Link.is_full(Ne.Out.l(o)) || N.Heap.is_full(T.Bytes(), _) == Full(y) : Bool}
+      %Equal.sym(Bool, N.Heap.is_full(T.Bytes(), N.Heap.free(~T.Bytes(), L.Link.gone(Ne.Out.l(o)), z)), N.Heap.is_full(T.Bytes(), z), Ou.free.full(L.Link.gone(Ne.Out.l(o)), z)) : {L.Link.is_full(Ne.Out.l(o)) || _ == Full(y) : Bool}
+      Equal.cong(U32, Bool, n => U32.is_eq(n, 4294967295) || N.Heap.is_full(T.Bytes(), z), Fu.top(Ne.Out.l(o)), Fu.top(l), e)
+
+def pulse.same(b: Bool, +p: X.P(), +w: Ro.Tell, +u: Ro.Tell, e: {b == True{} : Bool}) -> {Said(b, p, w) == Said(b, p, u) : Ne.MP()}:
+  match b:
+    case True{}: {==}
+    case False{}: K.ff({Said(False{}, p, w) == Said(False{}, p, u) : Ne.MP()}, e)
+
+def pulse.full(o1: L.Out, o2: L.Out, y: Ne.Y, a: Alike(o1, o2), e: {L.Link.is_full(Ne.Out.l(o2)) || N.Heap.is_full(T.Bytes(), Ne.heap(Ne.left(o2, y))) == True{} : Bool}) ->
+  {N.Out.pulse(~I.X, ~I.X, o1, Ne.both(y, Nil{})) == N.Out.pulse(~I.X, ~I.X, o2, Ne.both(y, Nil{})) : Ne.MP()}:
+  match o1 o2 y:
+    case L.Out{+l1, +w1} L.Out{+l2, +w2} Ne.Y{+ya, +yb, +l, +z, +la, +ra, +lb, +rb}:
+      (+e1, _) = a
+      +old: X.P() = Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{})
+      %Equal.sym(L.Link, l1, l2, e1) : {N.Out.pulse(~I.X, ~I.X, L.Out{_, w1}, old) == N.Out.pulse(~I.X, ~I.X, L.Out{l2, w2}, old) : Ne.MP()}
+      +k: N.Heap<T.Bytes()> = N.Heap.free(~T.Bytes(), L.Link.gone(l2), z)
+      pulse.same(L.Link.is_full(l2) || N.Heap.is_full(T.Bytes(), k), Ne.both(Ne.Y{ya, yb, L.Link.with_gone(l2, Nil{}), k, la, ra, lb, rb}, Nil{}), w1, w2, e)
+
+def flat.full(+y: Ne.Y, e: {Ne.full(y) == True{} : Bool}) -> Si.Flat(y):
+  +p: X.P() = Ne.both(y, Nil{})
+  +s: Ne.Y = Ne.started(y)
+  +ps: X.P() = Ne.both(s, Nil{})
+  %Ne.say.is(y, Nil{}) : {N.Both.say(~I.X, ~I.X, p, Nil{}, True{}) == _ : Ne.MP()}
+  %Equal.sym(X.P(), Fa.started(p), ps, Ne.started.is(y, Nil{})) : {N.Both.out(~I.X, ~I.X, _, True{}) == N.Both.out(~I.X, ~I.X, _, False{}) : Ne.MP()}
+  %Equal.sym(L.Link, N.Both.link(~I.X, ~I.X, ps), Ne.link(s), Ne.link.is(s, Nil{})) : {N.Out.pulse(~I.X, ~I.X, L.Link.out_of(_, True{}), ps) == N.Out.pulse(~I.X, ~I.X, L.Link.out_of(_, False{}), ps) : Ne.MP()}
+  pulse.full(L.Link.out_of(Ne.link(s), True{}), L.Link.out_of(Ne.link(s), False{}), s, out.alike(Ne.link(s)), e)
 
 # The step without a choice
 # -------------------------
