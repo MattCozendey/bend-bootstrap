@@ -39,6 +39,10 @@ import ./lanes_now.bend as N
 import ./lanes_holds.bend as H
 import ./lanes_loads.bend as Lo
 import ./lanes_ticks.bend as Ti
+import ./lanes_home.bend as Hm
+import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Shared/proofs/order_inc.bend as Oi
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ./lanes_loads_turns.bend as Lt
 
@@ -318,3 +322,22 @@ def loop(k: Nat, +nn: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +s: S.Space, +tp: N
         two.word(nn, ms, m, s, tp, a, fw, hf, ar, acc, i, U32.add(pc, 4), Lo.Code(j, 2n+i, ar), v2, keep.local(nn, ms, m, s, tp, a, fw, hf, ar, v, yl, yh, v2, t3, p, kp), t3, fa, tl, l41, lt, args.stay(nn, ms, m, s, tp, a, fw, hf, ar, i, v, yl, yh, v2, t3, h1, kp, p, pl), yl, yh, ir2, local.is(nn, ms, m, s, tp, a, fw, hf, ar, v, yl, yh, v2, t3, kp, p),
           blk.put(Con{Cd.Instr{Ma.Op.arg_two{}, Cd.Ref.cell{0n, i}, Cd.Ref.local{2n}, 0, Cd.Word32.k{U32.from_nat(i)}}, Lo.Code(j, 2n+i, ar)}, nn, v, U32.add(pc, 4), Nat.add(Lo.F(tp), 2n), yl, yh, v2, p, blk.tail(Lo.Moves(1n+i), Con{Cd.Instr{Ma.Op.arg_two{}, Cd.Ref.cell{0n, i}, Cd.Ref.local{2n}, 0, Cd.Word32.k{U32.from_nat(i)}}, Lo.Code(j, 2n+i, ar)}, nn, v, pc, hb)), of.word(nn, ms, m, s, tp, a, fw, hf, ar, v2, i, lt1, keep.local(nn, ms, m, s, tp, a, fw, hf, ar, v, yl, yh, v2, t3, p, kp)),
           +v3 => +kp3 => +pl3 => +hb3 => loop(j, nn, ms, m, s, tp, a, fw, hf, ar, acc, 2n+i, U32.add(U32.add(pc, 4), 4), v3, kp3, t3, fa, tl, l41, e2, pl3, hb3)))
+
+# The start of the call
+# ---------------------
+
+def called(+nn: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +s: S.Space, +tp: Nat, +a: Nat, +fw: U32, +hf: U32, +ar: U32, +acc: U32, +w: Mm.Buffers, +c: Ss.Call, +pf: Lr.Place.at(nn, Ss.Call.fn(c), fw), +ho: S.Holds.all(m, S.Space.lay(s), Nil{}, Ss.Call.trees(c), Lo.Words(m, a, ar)), +ti: S.Space.is_tight(s), +fl: Ah.Flats(m, N.Pages.most()), ws: Ls.Words(Lo.Words(m, a, ar), nn, w, 0, Lo.A(tp)), k: Lo.Keep(nn, ms, m, s, tp, a, fw, hf, ar, w)) ->
+  N.Call.at(nn, ms, tp, 0n, c, N.Call.word(c, Lo.Words(m, a, ar)), S.Cpu{U32.add(fw, 1), U32.from_nat(Lo.A(tp)), U32.from_nat(Lo.F(tp)), 1, acc}, w, Hm.Cells(m, s), s):
+  match k:
+    case (_, (_, (_, (_, (_, (_, (sp, (hi23, (hi27, (ar0, me)))))))))):
+      (True{}, (fw, (Lo.Words(m, a, ar), (({==}, (Nu.u32.from(Lo.A(tp)), Nu.u32.from(Lo.F(tp)))), (pf, (Oi.u32.inc_eq(fw), (ws, (({==}, ho), (me, (sp, ((ti, (hi23, hi27)), (ar0, fl))))))))))))
+
+def comes(+nn: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +s: S.Space, +tp: Nat, +a: Nat, +fw: U32, +hf: U32, +ar: U32, +two: Nat, +acc: U32, +pc: U32, +v: Mm.Buffers, +c: Ss.Call, +e2: {two == Nat.double(tp) : Nat}, +pf: Lr.Place.at(nn, Ss.Call.fn(c), fw), +ho: S.Holds.all(m, S.Space.lay(s), Nil{}, Ss.Call.trees(c), Lo.Words(m, a, ar)), +ti: S.Space.is_tight(s), +fl: Ah.Flats(m, N.Pages.most()), r: Arr(nn, ms, m, s, tp, a, fw, hf, ar, acc, pc, v)) -> Hm.Comes(nn, ms, tp, two, c, m, s, S.Cpu{pc, U32.from_nat(Lo.F(tp)), U32.from_nat(Lo.A(tp)), 1, acc}, v):
+  match r:
+    case (+j, (+w, (way, (kp, ws)))):
+      (S.Cpu{U32.add(fw, 1), U32.from_nat(Lo.A(tp)), U32.from_nat(Lo.F(tp)), 1, acc}, (w, (j, (N.Call.word(c, Lo.Words(m, a, ar)), ((%Equal.sym(Nat, two, Nat.double(tp), e2) : N.Steps(j, _, S.Cpu{pc, U32.from_nat(Lo.F(tp)), U32.from_nat(Lo.A(tp)), 1, acc}, v, S.Cpu{U32.add(fw, 1), U32.from_nat(Lo.A(tp)), U32.from_nat(Lo.F(tp)), 1, acc}, w); Ti.steps(j, Nat.double(tp), S.Cpu{pc, U32.from_nat(Lo.F(tp)), U32.from_nat(Lo.A(tp)), 1, acc}, v, S.Cpu{U32.add(fw, 1), U32.from_nat(Lo.A(tp)), U32.from_nat(Lo.F(tp)), 1, acc}, w, way)), called(nn, ms, m, s, tp, a, fw, hf, ar, acc, w, c, pf, ho, ti, fl, ws, kp))))))
+
+# LAW
+def loads() -> Lo.Loads.law():
+  +nn => +ms => +m => +s => +tp => +two => +a => +fw => +hf => +ar => +k => +acc => +pc => +kc => +v => +c => e2 => +t3 => +tl => +l41 => +ek => +fa => +kp => +hb => pf => ho => ti => fl =>
+    comes(nn, ms, m, s, tp, a, fw, hf, ar, two, acc, pc, v, c, e2, pf, ho, ti, fl, loop(k, nn, ms, m, s, tp, a, fw, hf, ar, acc, 0n, pc, v, kp, t3, fa, tl, l41, (%K.add.comm(1n, k) : {_ == U32.to_nat(ar) : Nat}; ek), Unit{}, (kc, hb)))
