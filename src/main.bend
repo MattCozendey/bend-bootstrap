@@ -169,6 +169,7 @@ import ./Targets/shared/roles/proofs/alloc_any.bend as RolesAllocAny
 import ./Targets/shared/roles/proofs/cut_way.bend as RolesCutWay
 import ./Targets/shared/roles/proofs/since_here.bend as RolesSinceHere
 import ./Targets/shared/roles/proofs/cut_role.bend as RolesCutRole
+import ./Targets/shared/roles/proofs/cut_step.bend as RolesCutStep
 import ./Targets/shared/roles/proofs/cut_hook.bend as RolesCutHook
 import ./Targets/shared/roles/proofs/collect_laid.bend as RolesCollectLaid
 import ./Targets/shared/roles/proofs/collect_main.bend as RolesCollectMain

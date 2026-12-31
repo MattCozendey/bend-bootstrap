@@ -59,6 +59,22 @@ for (const [p, s] of kept) {
   writeFileSync(join(to, p), ["import Base", ...im, "", ...cs.map((c) => c.text + "\n")].join("\n"));
 }
 const lawFiles = new Set([...kept].flatMap(([p, s]) => [...s].filter((c) => c.kind === "law").map((c) => proofs.get(`${p}:${c.name}`)?.[0]).filter((x): x is string => !!x)));
-const all = [...[...lawFiles].filter((p) => !roots.includes(p)), ...roots];
+// a file comes after those that it imports, and after the proofs of the laws that it uses
+const order: string[] = []; const seen = new Set<string>();
+const visit = (p: string): void => {
+  if (seen.has(p) || !kept.has(p)) return;
+  seen.add(p);
+  const f = get(p);
+  for (const c of f.chunks) if (kept.get(p)!.has(c)) for (const t of c.tokens) {
+    const i = t.indexOf("."); const q = i > 0 ? f.imports.get(t.slice(0, i)) : undefined;
+    for (const [a, n] of [[p, t], [q, t.slice(i + 1)]] as [string | undefined, string][]) if (a && kept.has(a)) {
+      visit(a);
+      if (get(a).by.get(n)?.some((x) => x.kind === "law")) { const g = proofs.get(`${a}:${n}`); if (g) visit(g[0]); }
+    }
+  }
+  if (lawFiles.has(p)) order.push(p);
+};
+for (const r of roots) visit(r);
+const all = [...[...new Set([...order, ...lawFiles])].filter((p) => !roots.includes(p)), ...roots];
 writeFileSync(join(to, "root.bend"), ["import Base", ...all.map((p, i) => `import ./${p} as M${i}`), ""].join("\n"));
 console.log(`shaken: ${kept.size} files, ${n} chunks, ${lawFiles.size} files of proofs${missing.length ? `, OPEN: ${missing.join(" ")}` : ""}`);
