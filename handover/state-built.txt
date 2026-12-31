@@ -12,16 +12,18 @@ DONE, PIECES
 
 DONE, THE WAY BACK
   M/back_text, back, back_case; back_flat_text, back_flat, back_flat_case      Back.go on words, without and with flat arrays
-  B/lanes_home.bend, lanes_home_proof.bend                  Home.law: N.Root.back from Was, Leaves and Comes. 1609 of 1609
+  B/lanes_home.bend, lanes_home_proof.bend                  Home.law: N.Root.back from Was, Leaves and Comes. 1617 of 1617
   B/lanes_ticks.bend                                        turns one after another make N.Steps. 1010 of 1010
-  B/lanes_loads.bend, _turns, _proof                        Loads.law: Back.fn(i) loads the words of the call and comes to its start: gives Comes. 2098 of 2098
+  B/lanes_loads.bend, _turns, _proof                        Loads.law: Back.fn(i) loads the words of the call and comes to its start: gives Comes. 2103 of 2103
       code.is: the instructions are those of the compiler (Cd.Goto.put)
 
+  B/lanes_home_real.bend                                    both laws on one state that is written down. 2464 of 2464
+  B/lanes_home_turn.bend, lanes_home_turn_proof.bend        Turn.law: all words after the turn with Back.go, and after Save.code of lanes_lane.bend then, with and without arrays. 1671 of 1671
+
 OPEN
-  1 that the turn with Back.go leaves Leaves (lanes_home.bend): Back.go, then Top at the end of the turn, then Save.code of lanes_lane.bend (simrow)
+  1 that the words of Turn.law are Leaves (lanes_home.bend) and Keep (lanes_loads.bend), and that a pass of the loop with the question 5 is this turn
   2 the memory of the checkpoint: a memory m that has the words below the checkpoint and says nothing of the others, out of Backs of lanes_ground.bend (simoutput)
   3 the start of Loads.law: that the module has Lo.Code at the place that Back.go reads, and Keep (lanes_loads.bend)
-  4 real states for Home.law and Loads.law
   5 Turn.law(Deed.again{}) and Turn.law(Deed.wants{}) of lanes_lane.bend (simrow) from all this
 
 ASKED OF OTHERS
