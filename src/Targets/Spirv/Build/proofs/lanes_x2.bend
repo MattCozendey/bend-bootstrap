@@ -410,7 +410,7 @@ def Kept.by(said: Bool, +keep: Bool, +v: Mm.Buffers) -> Data:
 # host may never give them; when it does, a Way begins
 def Ahead(+said: Bool, +k: Nat, +z: Fixed, +o: Br.Says, +s: Fl.Step, +xs: Bs(), +m: Mm.Buffers) -> Type:
   Sigma<Mm.Buffers, v => Sigma<S.Cpu, x => Sigma<Bool, keep => Gc.And(Gc.And(S.View.of(m, 0n, Fixed.two(z), v), Gc.And(S.Cpu.saved(x, v), Kept.by(said, keep, v))), Gc.And(Gc.And(So.Blank(v, Fixed.two(z)), Ba.Rest(Fixed.g(z), 0, 0, 1n, m)), Gc.And(Br.Kept(keep, v), Gc.And(Br.Memory(v), Br.Count.zero(v))))) &
-    So.Early(k, Fixed.driver(z), Fixed.g(z), s, keep, o, xs, x, v)>>>
+    So.Early(k, Fixed.driver(z), Fixed.g(z), Fixed.x(z), s, keep, o, xs, x, v)>>>
 
 # behind a call of the turn at s: the premises of `first` in lanes_first.bend
 def Called(g: N.Prog, +c: Ss.Call, +k: List<&2, Nt.Wd>, +x: S.Space, +m: Mm.Buffers) -> Data:
