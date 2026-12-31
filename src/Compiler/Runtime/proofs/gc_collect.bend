@@ -140,7 +140,7 @@ def ended.of(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +m: List<&2, Nt.
   +grants: Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)), +ds: List<&2, A.Blk>, +fl: Lws.Low, +ys: Sp.Tree, +ec: {Sp.Tree.count(ys) == Sp.Tree.count(xs) : Nat}, e: Rm.Got, +run: {Co.Gather(4n+k, at, Sp.Tree.count(xs), a, Nt.Mem.put(ws, m, at), r1, h, fs) == Rm.Got.res(e) : Nt.Res}, +got: Rm.Got.is(y, lq, fl, False{}, g, ys, a, e), +kp: Ke.Flat.kept(Lws.Low.flat(fl), Hp.Eng.max(g), ds, xs, ys)) -> Ended(y, lq, fs, m, r, g, ws, xs, a, f, ds):
   (linked, (few, (len, (pg, (fit, (two, (res1, steps))))))) = first
   match e run got:
-    case Rm.Got.goes{+b, +m2, +rg, +h2, +cs} +run2 Tuple{Tuple{lw, _}, Tuple{f1, Tuple{f2, Tuple{f3, Tuple{f4, Tuple{f5, Tuple{f6, Tuple{f7, Tuple{+f8, _}}}}}}}}}:
+    case Rm.Got.goes{+b, +m2, +rg, +h2, +cs} +run2 Tuple{Tuple{Tuple{lw, _}, _}, Tuple{f1, Tuple{f2, Tuple{f3, Tuple{f4, Tuple{f5, Tuple{f6, Tuple{f7, Tuple{+f8, _}}}}}}}}}:
       +n = Sp.Tree.count(xs)
       +vs = Hp.Mem.words(n, m2, b)
       +t = Hp.State.of(m2, rg, h2)

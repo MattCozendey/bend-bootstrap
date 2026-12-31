@@ -37,6 +37,10 @@ def Low.is(+m: List<&2, Nt.Wd>, f: Low) -> Data:
 def Low.below(+y: Rt.Layout, +m: List<&2, Nt.Wd>, +f: Low) -> Data:
   Sp.And(Low.is(m, f), Sp.Le(Low.over(f), Rt.Layout.start(y)))
 
+# and the roots, at r, are in the old space
+def Low.rooted(+y: Rt.Layout, +m: List<&2, Nt.Wd>, +f: Low, +r: Nat) -> Data:
+  Sp.And(Low.below(y, m, f), Sp.Le(Rt.Layout.old(y), r))
+
 # a write past them
 def put(+vs: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +a: Nat, f: Low, +le: Sp.Le(Low.over(f), a), h: Low.is(m, f)) -> Low.is(Nt.Mem.put(vs, m, a), f):
   match f le h:
