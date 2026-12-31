@@ -68,6 +68,8 @@ STATE
    FALSE   Turns.law of lanes_block.bend: Calls.at says only that the runs from c and from d have the same result. Two functions that both return none meet it, and the one never calls the other (computed).
    PROVEN  src/Compiler/Native/proofs/passes.bend (578 of 578): Passes, a run comes to the function f with the words ws and the memory s, with j steps left; run: then both have the same result.
            Calls.at must say Passes; so must the end of Block.law. Told to lanescells.
+   PROVEN  src/Targets/Spirv/Machine/proofs/host/walk.bend (592 of 592): between two states of a program with a host, with no input and no request on the way, each step is a turn (Turned) or the end of a dispatch
+           (Gap: the machine keeps its variables, the host does nothing or grows a buffer, the machine loads them again). This is a) below.
    WAY     Link/proofs has the run of one lane as steps of the host (Md.Steps), with ExecOut in ins.bend. Between the two:
            a) a step of the host is a turn, or the end of a dispatch and the answer of the host (Host.puts must let the words 6 to 10 change: asked of lanescells); turn_same.bend: the other variables do not matter;
            b) a lane is at sp = 1 and has no caller below it that the state knows: Fr.Calls asks for one;
