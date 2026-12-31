@@ -2,7 +2,7 @@
 # ===================================
 #
 # A block with a cut has no branch before its first push, and only one push. ../../../../Compiler/Drive/proofs/offer_prog.bend says that this frame then waits
-# for a term. FACT waits: so it is with each frame that a cut of a program of a book offers, and it is not the frame of the runtime that joins a list.
+# for a term. FACT firsts: so it is with each frame that a cut of a program of a book offers, and it is not the frame of the runtime that joins a list.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -320,10 +320,6 @@ def three.join(g: Nt.Fn, vs: Fl.Val, -fs: List<&2, Fl.Frame>, h: No(Of.Three(g))
     case Nt.Fn.def{Nt.Side.tree{}, _, 4n+_} _:
       {==}
 
-# E has frames for the cuts of the blocks bs, and they wait for terms
-def Firsts(+E: D.Env, +bs: List<&2, Fl.Block>) -> Type:
-  @+g: Nt.Fn -> Cf.Offers(bs, g) -> No(N.Fn.waits(E, g)) & (@+vs: Fl.Val -> @+fs: List<&2, Fl.Frame> -> No(N.Frames.join(Con{Fl.Frame{g, vs}, fs})))
-
 def fine.waits(-E: D.Env, +g: Nt.Fn, h: Of.Fine(E, g)) -> No(N.Fn.waits(E, g)) & (@+vs: Fl.Val -> @+fs: List<&2, Fl.Frame> -> No(N.Frames.join(Con{Fl.Frame{g, vs}, fs}))):
   (a, b) = h
   (a, vs => fs => three.join(g, vs, fs, b))
@@ -333,12 +329,16 @@ def offer.fine(-E: D.Env, +bs: List<&2, Fl.Block>, +g: Nt.Fn, a: Of.Blocks.off(E
   cut.fine(c, E, n, [0n], Cu.End.call{}, r, g, Op.find.off(E, bs, f, Fl.Block{f, Fl.Way.frame{}, n, c}, a, e), q, p)
 
 # FACT
-def waits(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> Firsts(B.Book.env(~limits, n, ds, hs), Fs.Prog.blocks(Bp.Book.prog(~limits, n, ds, hs))):
-  +g => o => fine.waits(B.Book.env(~limits, n, ds, hs), g, offer.fine(B.Book.env(~limits, n, ds, hs), Fs.Prog.blocks(Bp.Book.prog(~limits, n, ds, hs)), g, Op.prog.off(~limits, n, ds, hs), o))
+def firsts(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(~limits, n, ds, hs), +g: Nt.Fn, o: Cf.Offers(Fs.Prog.blocks(Bp.Book.prog(~limits, n, ds, hs)), g)) ->
+  {N.Fn.waits(B.Book.env(~limits, n, ds, hs), g) == False{} : Bool} & (@+vs: Fl.Val -> @+fs: List<&2, Fl.Frame> -> {N.Frames.join(Con{Fl.Frame{g, vs}, fs}) == False{} : Bool}):
+  +E = B.Book.env(~limits, n, ds, hs)
+  fine.waits(E, g, offer.fine(E, Fs.Prog.blocks(Bp.Book.prog(~limits, n, ds, hs)), g, Op.prog.off(~limits, n, ds, hs), o))
 
 # with the limits of the targets, so that the solver sees them
-def wasm.waits(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> Firsts(B.Book.env(~Tune.limits(), n, ds, hs), Fs.Prog.blocks(Bp.Book.prog(~Tune.limits(), n, ds, hs))):
-  waits(~Tune.limits(), n, ds, hs)
+def wasm.firsts(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(~Tune.limits(), n, ds, hs), +g: Nt.Fn, o: Cf.Offers(Fs.Prog.blocks(Bp.Book.prog(~Tune.limits(), n, ds, hs)), g)) ->
+  {N.Fn.waits(B.Book.env(~Tune.limits(), n, ds, hs), g) == False{} : Bool} & (@+vs: Fl.Val -> @+fs: List<&2, Fl.Frame> -> {N.Frames.join(Con{Fl.Frame{g, vs}, fs}) == False{} : Bool}):
+  firsts(~Tune.limits(), n, ds, hs, ok, g, o)
 
-def spirv.waits(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> Firsts(B.Book.env(~Tus.limits(), n, ds, hs), Fs.Prog.blocks(Bp.Book.prog(~Tus.limits(), n, ds, hs))):
-  waits(~Tus.limits(), n, ds, hs)
+def spirv.firsts(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(~Tus.limits(), n, ds, hs), +g: Nt.Fn, o: Cf.Offers(Fs.Prog.blocks(Bp.Book.prog(~Tus.limits(), n, ds, hs)), g)) ->
+  {N.Fn.waits(B.Book.env(~Tus.limits(), n, ds, hs), g) == False{} : Bool} & (@+vs: Fl.Val -> @+fs: List<&2, Fl.Frame> -> {N.Frames.join(Con{Fl.Frame{g, vs}, fs}) == False{} : Bool}):
+  firsts(~Tus.limits(), n, ds, hs, ok, g, o)
