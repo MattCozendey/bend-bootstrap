@@ -1,0 +1,608 @@
+# A mark leaves alone each word that it may not write
+# ===================================================
+#
+# FACT kept: a word that is in none of the places Fn.writes of ./bulk_mark.bend is after the mark what it was.
+
+import Base
+import ../../../Shared/proofs/kit.bend as K
+import ../../Native/impl.bend as Nt
+import ./gc_spec.bend as Sp
+import ./gc_heap.bend as Hp
+import ./gc_mem.bend as M
+import ./gc_copy.bend as Cp
+import ./gc_move.bend as Mv
+import ./scan_steps.bend as S
+import ./scan_code.bend as Sc
+import ./lane_slide.bend as Ls
+import ./bulk_mark.bend as Bm
+import ./bulk_mark_is.bend as Bi
+
+# y is not one of the places from a to b
+def Off(+y: Nat, +a: Nat, +b: Nat) -> Data:
+  Sp.Alt(Sp.Le(1n+y, a), Sp.Le(b, y))
+
+def ne(+a: Nat, +y: Nat, +lo: Nat, +hi: Nat, l: Sp.Le(lo, a), h: Sp.Le(1n+a, hi), o: Off(y, lo, hi)) -> {Nat.is_eq(a, y) == False{} : Bool}:
+  match o:
+    case Inl{e}:
+      M.ne.gt(a, y, K.le.trans(1n+y, lo, a, e, l))
+    case Inr{e}:
+      M.ne.lt(a, y, K.le.trans(1n+a, hi, y, h, e))
+
+def first(-x: Nt.Wd, -y: Nt.Wd, h: {[x] == [y] : S.Ws()}) -> {x == y : Nt.Wd}:
+  Equal.cong(S.Ws(), Nt.Wd, w => Nt.Mem.get(w, 0n), [x], [y], h)
+
+def len.words(k: Nat, +m: S.Ws(), +a: Nat) -> {M.len(Hp.Mem.words(k, m, a)) == k : Nat}:
+  match k:
+    case 0n:
+      {==}
+    case 1n+p:
+      Equal.cong(Nat, Nat, n => 1n+n, M.len(Hp.Mem.words(p, m, 1n+a)), p, len.words(p, m, 1n+a))
+
+def copied(+k: Nat, +m: S.Ws(), +b: Nat, +top: Nat, +y: Nat, o: Off(y, top, Nat.add(k, top))) -> {Nt.Mem.get(Cp.Copied(k, m, b, top), y) == Nt.Mem.get(m, y) : Nt.Wd}:
+  match o:
+    case Inl{e}:
+      M.get.low(Hp.Mem.words(k, m, b), m, top, y, e)
+    case Inr{e}:
+      first(Nt.Mem.get(Cp.Copied(k, m, b, top), y), Nt.Mem.get(m, y), M.put.high(Hp.Mem.words(k, m, b), 1n, m, top, y, (%Equal.sym(Nat, M.len(Hp.Mem.words(k, m, b)), k, len.words(k, m, b)) : Sp.Le(Nat.add(_, top), y); e)))
+
+def moved(+k: Nat, +m: S.Ws(), +b: Nat, +top: Nat, +y: Nat, n: {Nat.is_eq(b, y) == False{} : Bool}, o: Off(y, top, Nat.add(k, top))) -> {Nt.Mem.get(Mv.Mem.moved(k, m, b, top), y) == Nt.Mem.get(m, y) : Nt.Wd}:
+  Equal.trans(Nt.Wd, Nt.Mem.get(Mv.Mem.moved(k, m, b, top), y), Nt.Mem.get(Cp.Copied(k, m, b, top), y), Nt.Mem.get(m, y), M.get.other(Cp.Copied(k, m, b, top), b, y, Nt.Wd.fwd{top}, n), copied(k, m, b, top, y, o))
+
+# Rt.scan
+# -------
+
+def Last(b: Bool, +x0: Nat, +top: Nat) -> Data:
+  S.If(b, Sp.Le(1n+x0, top))
+
+# where a scan from x0 is, in a memory of end words
+def At(s: S.Pass, +x0: Nat, +end: Nat) -> Data:
+  match s:
+    case S.Pass{_, +top, +x, +last}:
+      Sp.And(Sp.And(Sp.Le(x0, x), Sp.Le(x0, top)), Sp.And(Sp.Le(top, end), Last(last, x0, top)))
+
+def Good(+s: S.Pass, +ws: S.Ws(), +x0: Nat, +end: Nat, +y: Nat) -> Data:
+  Sp.And(At(s, x0, end), {Nt.Mem.get(S.Pass.words(s), y) == Nt.Mem.get(ws, y) : Nt.Wd})
+
+# a step at the word a
+def Place(+a: Nat, +top: Nat, +x1: Nat, +x0: Nat, +end: Nat) -> Data:
+  Sp.And(Sp.And(Sp.Le(x0, a), Sp.Le(1n+a, end)), Sp.And(Sp.Le(x0, x1), Sp.And(Sp.Le(x0, top), Sp.Le(top, end))))
+
+def Outs(+y: Nat, +lo: Nat, +hi: Nat, +x0: Nat, +end: Nat) -> Data:
+  Sp.And(Off(y, lo, hi), Off(y, x0, end))
+
+def off.in(+y: Nat, +a: Nat, +b: Nat, +c: Nat, +d: Nat, l: Sp.Le(a, c), h: Sp.Le(d, b), o: Off(y, a, b)) -> Off(y, c, d):
+  match o:
+    case Inl{e}:
+      Inl{K.le.trans(1n+y, a, c, e, l)}
+    case Inr{e}:
+      Inr{K.le.trans(d, b, y, h, e)}
+
+def more(k: Nat, +n: Nat, h: Sp.Le(1n, k)) -> Sp.Le(1n+n, Nat.add(k, n)):
+  match k:
+    case 0n:
+      K.ff({Nat.is_le(1n+n, n) == True{} : Bool}, h)
+    case 1n+(+p):
+      K.le.right(p, n)
+
+def set.a(+ws: S.Ws(), +a: Nat, +w: Nt.Wd, +y: Nat, +x0: Nat, +end: Nat, l: Sp.Le(x0, a), h: Sp.Le(1n+a, end), o: Off(y, x0, end)) -> {Nt.Mem.get(Nt.Wds.set(ws, a, w), y) == Nt.Mem.get(ws, y) : Nt.Wd}:
+  M.get.other(ws, a, y, w, ne(a, y, x0, end, l, h, o))
+
+def grown(+k: Nat, +t: Nt.Cell, +d: Bool, +o: Bool, +b: Nat, +ws: S.Ws(), +a: Nat, +top: Nat, +x1: Nat, +lo: Nat, +hi: Nat, +x0: Nat, +end: Nat, +y: Nat, p: Place(a, top, x1, x0, end), out: Outs(y, lo, hi, x0, end),
+  +lb: Sp.Le(lo, b), +hb: Sp.Le(1n+b, hi), +k1: Sp.Le(1n, k), +room: Sp.Le(Nat.add(k, top), end)) -> Good(S.Grown(Some{Nt.Wd.num{k}}, t, d, o, b, ws, a, top, x1), ws, x0, end, y):
+  ((+la, +ha), (+lx, (+lt, +ht))) = p
+  (+o1, +o2) = out
+  +m = Mv.Mem.moved(k, ws, b, top)
+  (((lx, K.le.trans(x0, top, Nat.add(k, top), lt, K.le.right(k, top))), (room, K.le.trans(1n+x0, 1n+top, Nat.add(k, top), lt, more(k, top, k1)))),
+    Equal.trans(Nt.Wd, Nt.Mem.get(Nt.Wds.set(m, a, Nt.Wd.ptr{t, d, top, o}), y), Nt.Mem.get(m, y), Nt.Mem.get(ws, y), set.a(m, a, Nt.Wd.ptr{t, d, top, o}, y, x0, end, la, ha, o2), moved(k, ws, b, top, y, ne(b, y, lo, hi, lb, hb, o1), off.in(y, x0, end, top, Nat.add(k, top), lt, room, o2))))
+
+def stay(+ws: S.Ws(), +a: Nat, +top: Nat, +x1: Nat, +x0: Nat, +end: Nat, +y: Nat, p: Place(a, top, x1, x0, end)) -> Good(S.Pass{ws, top, x1, False{}}, ws, x0, end, y):
+  (_, (+lx, (+lt, +ht))) = p
+  (((lx, lt), (ht, Unit{})), {==})
+
+def forward(+ws: S.Ws(), +a: Nat, +w: Nt.Wd, +top: Nat, +x1: Nat, +x0: Nat, +end: Nat, +y: Nat, p: Place(a, top, x1, x0, end), o: Off(y, x0, end)) -> Good(S.Pass{Nt.Wds.set(ws, a, w), top, x1, False{}}, ws, x0, end, y):
+  ((+la, +ha), (+lx, (+lt, +ht))) = p
+  (((lx, lt), (ht, Unit{})), set.a(ws, a, w, y, x0, end, la, ha, o))
+
+def within(+t: Nt.Cell, +b: Nat, +ws: S.Ws(), +top: Nat, +lo: Nat, +hi: Nat, +end: Nat, h: S.Cell(t, b, ws, top, lo, hi, end)) -> Sp.And(Sp.Le(lo, b), Sp.Le(1n+b, hi)):
+  (a, _) = h
+  a
+
+def cell(+t: Nt.Cell, +d: Bool, +b: Nat, +o: Bool, +ws: S.Ws(), +a: Nat, +top: Nat, +x1: Nat, +lo: Nat, +hi: Nat, +x0: Nat, +end: Nat, +y: Nat, +p: Place(a, top, x1, x0, end), +out: Outs(y, lo, hi, x0, end), h: S.Cell(t, b, ws, top, lo, hi, end)) ->
+  Good(S.Moved(Nt.Mem.get(ws, b), t, d, o, b, ws, a, top, x1), ws, x0, end, y):
+  match h:
+    case Tuple{Tuple{+lb, +hb}, Inl{Tuple{+c, Tuple{+e, _}}}}:
+      %Equal.sym(Nt.Wd, Nt.Mem.get(ws, b), Nt.Wd.fwd{c}, e) : Good(S.Moved(_, t, d, o, b, ws, a, top, x1), ws, x0, end, y)
+      forward(ws, a, Nt.Wd.ptr{t, d, c, o}, top, x1, x0, end, y, p, K.p2.snd(Off(y, lo, hi), Off(y, x0, end), out))
+    case Tuple{Tuple{+lb, +hb}, Inr{Tuple{+k, Tuple{Tuple{+n, +z}, Tuple{+k1, Tuple{_, Tuple{_, +room}}}}}}}:
+      %Equal.sym(S.Pass, S.Moved(Nt.Mem.get(ws, b), t, d, o, b, ws, a, top, x1), S.Grown(Nt.Op.size.of(t, Nt.Mem.get(ws, b)), t, d, o, b, ws, a, top, x1), Sc.moved.new(Nt.Mem.get(ws, b), t, d, o, b, ws, a, top, x1, n)) : Good(_, ws, x0, end, y)
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Op.size.of(t, Nt.Mem.get(ws, b)), Some{Nt.Wd.num{k}}, z) : Good(S.Grown(_, t, d, o, b, ws, a, top, x1), ws, x0, end, y)
+      grown(k, t, d, o, b, ws, a, top, x1, lo, hi, x0, end, y, p, out, lb, hb, k1, room)
+
+def at(+w: Nt.Wd, +ws: S.Ws(), +a: Nat, +top: Nat, +x1: Nat, +lo: Nat, +hi: Nat, +x0: Nat, +end: Nat, +y: Nat, +p: Place(a, top, x1, x0, end), +out: Outs(y, lo, hi, x0, end), h: S.Word.fine(w, ws, top, lo, hi, end)) -> Good(S.Pass.at(w, ws, a, top, x1, lo, hi), ws, x0, end, y):
+  match h:
+    case Inl{e}:
+      %Equal.sym(S.Pass, S.Pass.at(w, ws, a, top, x1, lo, hi), S.Pass{ws, top, x1, False{}}, Sc.at.plain(w, ws, a, top, x1, lo, hi, e)) : Good(_, ws, x0, end, y)
+      stay(ws, a, top, x1, x0, end, y, p)
+    case Inr{Tuple{+t, Tuple{+d, Tuple{+b, Tuple{+o, Tuple{+e, Inl{Tuple{_, +f}}}}}}}}:
+      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, b, o}, e) : Good(S.Pass.at(_, ws, a, top, x1, lo, hi), ws, x0, end, y)
+      %Equal.sym(S.Pass, S.Pass.at(Nt.Wd.ptr{t, d, b, o}, ws, a, top, x1, lo, hi), S.Pass{ws, top, x1, False{}}, Sc.at.past(t, d, b, o, ws, a, top, x1, lo, hi, f)) : Good(_, ws, x0, end, y)
+      stay(ws, a, top, x1, x0, end, y, p)
+    case Inr{Tuple{+t, Tuple{+d, Tuple{+b, Tuple{+o, Tuple{+e, Inr{+c}}}}}}}:
+      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, b, o}, e) : Good(S.Pass.at(_, ws, a, top, x1, lo, hi), ws, x0, end, y)
+      +l = K.p2.fst(Sp.Le(lo, b), Sp.Le(1n+b, hi), within(t, b, ws, top, lo, hi, end, c))
+      +g = K.p2.snd(Sp.Le(lo, b), Sp.Le(1n+b, hi), within(t, b, ws, top, lo, hi, end, c))
+      %Equal.sym(S.Pass, S.Pass.at(Nt.Wd.ptr{t, d, b, o}, ws, a, top, x1, lo, hi), S.Moved(Nt.Mem.get(ws, b), t, d, o, b, ws, a, top, x1), Sc.at.in(t, d, b, o, ws, a, top, x1, lo, hi, l, g)) : Good(_, ws, x0, end, y)
+      cell(t, d, b, o, ws, a, top, x1, lo, hi, x0, end, y, p, out, c)
+
+# the last word of the old space
+def before(top: Nat, +x0: Nat, +end: Nat, h: Sp.Le(1n+x0, top), g: Sp.Le(top, end)) -> Sp.And(Sp.Le(x0, S.Before(top)), Sp.Le(1n+S.Before(top), end)):
+  match top:
+    case 0n:
+      K.ff(Sp.And(Sp.Le(x0, 0n), Sp.Le(1n, end)), h)
+    case 1n+_:
+      (h, g)
+
+def Yes(b: Bool) -> Data:
+  {b == True{} : Bool}
+
+def step(s: S.Pass, +lo: Nat, +hi: Nat, +x0: Nat, +end: Nat, +y: Nat, +out: Outs(y, lo, hi, x0, end), a: At(s, x0, end), m: Yes(S.Pass.more(s)), f: S.Pass.fine(s, lo, hi, end)) -> Good(S.Pass.step(s, lo, hi), S.Pass.words(s), x0, end, y):
+  match s a:
+    case S.Pass{+ws, +top, +x, True{}} Tuple{Tuple{+lx, +lt}, Tuple{+ht, +l}}:
+      at(Nt.Mem.get(ws, S.Before(top)), ws, S.Before(top), top, x, lo, hi, x0, end, y, (before(top, x0, end, l, ht), (lx, (lt, ht))), out, f)
+    case S.Pass{+ws, +top, +x, False{}} Tuple{Tuple{+lx, +lt}, Tuple{+ht, _}}:
+      at(Nt.Mem.get(ws, x), ws, x, top, 1n+x, lo, hi, x0, end, y, ((lx, K.le.trans(1n+x, top, end, M.lt.to(x, top, m), ht)), (K.le.succ(x0, x, lx), (lt, ht))), out, f)
+
+def steps.if(b: Bool, +n: Nat, +s: S.Pass, +lo: Nat, +hi: Nat, +x0: Nat, +end: Nat, +y: Nat, +out: Outs(y, lo, hi, x0, end), +a: At(s, x0, end), +m: {S.Pass.more(s) == b : Bool}, f: S.If(b, Sp.And(S.Pass.fine(s, lo, hi, end), S.Fine(n, S.Pass.step(s, lo, hi), lo, hi, end))),
+  ih: @+c: At(S.Pass.step(s, lo, hi), x0, end) -> S.Fine(n, S.Pass.step(s, lo, hi), lo, hi, end) -> {Nt.Mem.get(S.Pass.words(S.Pass.steps(n, S.Pass.step(s, lo, hi), lo, hi)), y) == Nt.Mem.get(S.Pass.words(S.Pass.step(s, lo, hi)), y) : Nt.Wd}) ->
+  {Nt.Mem.get(S.Pass.words(Bool.pick(S.Pass, b, S.Pass.steps(n, S.Pass.step(s, lo, hi), lo, hi), s)), y) == Nt.Mem.get(S.Pass.words(s), y) : Nt.Wd}:
+  match b f:
+    case True{} Tuple{+f1, +f2}:
+      +g = step(s, lo, hi, x0, end, y, out, a, m, f1)
+      +t = S.Pass.step(s, lo, hi)
+      +e = K.p2.snd(At(t, x0, end), {Nt.Mem.get(S.Pass.words(t), y) == Nt.Mem.get(S.Pass.words(s), y) : Nt.Wd}, g)
+      Equal.trans(Nt.Wd, Nt.Mem.get(S.Pass.words(S.Pass.steps(n, t, lo, hi)), y), Nt.Mem.get(S.Pass.words(t), y), Nt.Mem.get(S.Pass.words(s), y), ih(K.p2.fst(At(t, x0, end), {Nt.Mem.get(S.Pass.words(t), y) == Nt.Mem.get(S.Pass.words(s), y) : Nt.Wd}, g))(f2), e)
+    case False{} _:
+      {==}
+
+# LEMMA: the steps of a scan leave the word y alone
+def steps(n: Nat, +s: S.Pass, +lo: Nat, +hi: Nat, +x0: Nat, +end: Nat, +y: Nat, +out: Outs(y, lo, hi, x0, end), +a: At(s, x0, end), f: S.Fine(n, s, lo, hi, end)) -> {Nt.Mem.get(S.Pass.words(S.Pass.steps(n, s, lo, hi)), y) == Nt.Mem.get(S.Pass.words(s), y) : Nt.Wd}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+(+p):
+      steps.if(S.Pass.more(s), p, s, lo, hi, x0, end, y, out, a, {==}, f, +c => g => steps(p, S.Pass.step(s, lo, hi), lo, hi, x0, end, y, out, c, g))
+
+# Rt.slide
+# --------
+
+def down(n: Nat, +x: Nat, +to: Nat, +top: Nat, +ws: S.Ws(), +i: Nat, +j: Nat, +y: Nat, +o: Off(y, j, Nat.add(n, j))) -> {Nt.Mem.get(Bm.Down(n, x, to, top, ws, i, j), y) == Nt.Mem.get(ws, y) : Nt.Wd}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+(+p):
+      +w = Ls.Shift.word(x, to, top, Nt.Mem.get(ws, i))
+      +m = Nt.Wds.set(ws, j, w)
+      +e = K.add.succ(p, j)
+      Equal.trans(Nt.Wd, Nt.Mem.get(Bm.Down(p, x, to, top, m, 1n+i, 1n+j), y), Nt.Mem.get(m, y), Nt.Mem.get(ws, y),
+        down(p, x, to, top, m, 1n+i, 1n+j, y, off.in(y, j, 1n+Nat.add(p, j), 1n+j, Nat.add(p, 1n+j), K.le.succ(j, j, K.le.refl(j)), (%Equal.sym(Nat, Nat.add(p, 1n+j), 1n+Nat.add(p, j), e) : Sp.Le(_, 1n+Nat.add(p, j)); K.le.refl(1n+Nat.add(p, j))), o)),
+        M.get.other(ws, j, y, w, ne(j, y, j, 1n+Nat.add(p, j), K.le.refl(j), K.le.right(p, j), o)))
+
+# The two functions
+# -----------------
+
+# y is in none of the places
+def Out(ps: List<&2, Sp.Spot>, +y: Nat) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{Sp.Spot{+a, +n}, r}:
+      Sp.And(Off(y, a, Nat.add(n, a)), Out(r, y))
+
+# in the state where the code goes on, the word y is v
+def Kept(e: Maybe<&2, Bm.Entry>, +y: Nat, +v: Nt.Wd) -> Data:
+  match e:
+    case Some{Bm.Entry{_, +u}}:
+      {Nt.State.get(u, y) == v : Nt.Wd}
+    case None{}:
+      Unit
+
+def end.of(+a: Nat, +b: Nat, h: Sp.Le(a, b)) -> {Nat.add(Nat.sub(b, a), a) == b : Nat}:
+  Equal.trans(Nat, Nat.add(Nat.sub(b, a), a), Nat.add(a, Nat.sub(b, a)), b, K.add.comm(Nat.sub(b, a), a), K.le.sub(a, b, h))
+
+def off.end(+y: Nat, +a: Nat, +b: Nat, h: Sp.Le(a, b), o: Off(y, a, Nat.add(Nat.sub(b, a), a))) -> Off(y, a, b):
+  (%end.of(a, b, h) : Off(y, a, _); o)
+
+def done(e: S.Pass, +y: Nat, +v: Nt.Wd, +m: S.Ws(), +gs: S.Ws(), +pg: Nat, +max: Nat, +oks: List<&2, Bool>, h: {Nt.Mem.get(S.Pass.words(e), y) == v : Nt.Wd}) -> Kept(Some{Bm.Scan.done(e, Nt.State{m, gs, pg, max, oks})}, y, v):
+  match e:
+    case S.Pass{_, _, _, _}:
+      h
+
+def scan.if(b: Bool, +m: S.Ws(), +gs: S.Ws(), +pg: Nat, +max: Nat, +oks: List<&2, Bool>, +lo: Nat, +hi: Nat, +x: Nat, +top: Nat, +end: Nat, +y: Nat, +e: {Bm.Scan.right(m, lo, hi, x, top, end) == b : Bool}, o: Out([Sp.Spot{lo, Nat.sub(hi, lo)}, Sp.Spot{x, Nat.sub(end, x)}], y)) ->
+  Kept(Bool.pick(Maybe<&2, Bm.Entry>, b, Some{Bm.Scan.done(S.Pass.steps(Bm.Many(end), S.Pass{m, top, x, False{}}, lo, hi), Nt.State{m, gs, pg, max, oks})}, None{}), y, Nt.Mem.get(m, y)):
+  match b o:
+    case True{} Tuple{+o1, Tuple{+o2, _}}:
+      +a1 = Nat.is_le(2n, lo) && Nat.is_le(lo, hi)
+      +b1 = Nat.is_le(hi, x) && Nat.is_le(x, top)
+      +c1 = Bm.Steps.ok(Bm.Many(end), S.Pass{m, top, x, False{}}, lo, hi, end)
+      +r = K.and.r(a1, b1 && (Nat.is_le(top, end) && c1), e)
+      +lh = K.and.r(Nat.is_le(2n, lo), Nat.is_le(lo, hi), K.and.l(a1, b1 && (Nat.is_le(top, end) && c1), e))
+      +xt = K.and.r(Nat.is_le(hi, x), Nat.is_le(x, top), K.and.l(b1, Nat.is_le(top, end) && c1, r))
+      +q = K.and.r(b1, Nat.is_le(top, end) && c1, r)
+      +te = K.and.l(Nat.is_le(top, end), c1, q)
+      +s = {S.Pass{m, top, x, False{}} : S.Pass}
+      done(S.Pass.steps(Bm.Many(end), s, lo, hi), y, Nt.Mem.get(m, y), m, gs, pg, max, oks, steps(Bm.Many(end), s, lo, hi, x, end, y, (off.end(y, lo, hi, lh, o1), off.end(y, x, end, K.le.trans(x, top, end, xt, te), o2)), ((K.le.refl(x), xt), (te, Unit{})),
+        K.p2.snd(Bi.No(S.Pass.more(S.Pass.steps(Bm.Many(end), s, lo, hi))), S.Fine(Bm.Many(end), s, lo, hi, end), Bi.steps.to(Bm.Many(end), s, lo, hi, end, K.and.r(Nat.is_le(top, end), c1, q)))))
+    case False{} _:
+      Unit{}
+
+def slide.if(b: Bool, +m: S.Ws(), +gs: S.Ws(), +pg: Nat, +max: Nat, +oks: List<&2, Bool>, +i: Nat, +j: Nat, +to: Nat, +top: Nat, +end: Nat, +y: Nat, +e: {Bm.Slide.right(m, i, j, to, top, end) == b : Bool}, +o: Out([Sp.Spot{j, Nat.sub(top, j)}], y)) ->
+  Kept(Bool.pick(Maybe<&2, Bm.Entry>, b, Some{Bm.Entry{[Nt.Wd.adr{Nat.add(Nat.sub(top, i), i)}, Nt.Wd.adr{Nat.add(Nat.sub(top, i), j)}], Nt.State{Bm.Down(Nat.sub(top, i), Nat.sub(i, j), to, top, m, i, j), gs, pg, max, oks}}}, None{}), y, Nt.Mem.get(m, y)):
+  match b:
+    case True{}:
+      +a1 = Nat.is_le(2n, j) && Nat.is_le(j, i)
+      +b1 = Nat.is_le(i, top) && Nat.is_le(top, end)
+      +c1 = ((Nat.is_le(1n, to) && Nat.is_le(Nat.sub(i, j), to)) && Nat.is_le(to, top)) && Bm.Asks.ok(Nat.sub(top, i), m, i)
+      +ji = K.and.r(Nat.is_le(2n, j), Nat.is_le(j, i), K.and.l(a1, b1 && c1, e))
+      +it = K.and.l(Nat.is_le(i, top), Nat.is_le(top, end), K.and.l(b1, c1, K.and.r(a1, b1 && c1, e)))
+      +c = Nat.sub(top, i)
+      down(c, Nat.sub(i, j), to, top, m, i, j, y, off.in(y, j, top, j, Nat.add(c, j), K.le.refl(j), (%end.of(i, top, it) : Sp.Le(Nat.add(c, j), _); K.le.mono(c, j, i, ji)), off.end(y, j, top, K.le.trans(j, i, top, ji, it), K.p2.fst(Off(y, j, Nat.add(Nat.sub(top, j), j)), Unit, o))))
+    case False{}:
+      Unit{}
+
+def scan.at(w: Nt.Wd, s: Nt.State, +y: Nat, o: Out(Bm.Rt.writes(11n, [w], s), y)) -> Kept(Bm.Scan.entry([w], s), y, Nt.State.get(s, y)):
+  match w s o:
+    case Nt.Wd.adr{+x} Nt.State{+m, +gs, +pg, +max, +oks} o0:
+      scan.if(Bm.Scan.right(m, Bm.Adr(Nt.Mem.get(gs, Nt.Reg.from())), Bm.Adr(Nt.Mem.get(gs, Nt.Reg.to())), x, Bm.Adr(Nt.Mem.get(gs, Nt.Reg.top())), Nat.mul(pg, Nt.Page.words())), m, gs, pg, max, oks, Bm.Adr(Nt.Mem.get(gs, Nt.Reg.from())), Bm.Adr(Nt.Mem.get(gs, Nt.Reg.to())), x, Bm.Adr(Nt.Mem.get(gs, Nt.Reg.top())), Nat.mul(pg, Nt.Page.words()), y, {==}, o0)
+    case Nt.Wd.ptr{_, _, _, _} _ _:
+      Unit{}
+    case Nt.Wd.ctor{_} _ _:
+      Unit{}
+    case Nt.Wd.odd{_} _ _:
+      Unit{}
+    case Nt.Wd.lab{_} _ _:
+      Unit{}
+    case Nt.Wd.rfl{} _ _:
+      Unit{}
+    case Nt.Wd.opq{} _ _:
+      Unit{}
+    case Nt.Wd.nil{} _ _:
+      Unit{}
+    case Nt.Wd.nat{_} _ _:
+      Unit{}
+    case Nt.Wd.word{_, _} _ _:
+      Unit{}
+    case Nt.Wd.u32{_} _ _:
+      Unit{}
+    case Nt.Wd.fun{_} _ _:
+      Unit{}
+    case Nt.Wd.exp{_} _ _:
+      Unit{}
+    case Nt.Wd.none{} _ _:
+      Unit{}
+    case Nt.Wd.hdr{_, _} _ _:
+      Unit{}
+    case Nt.Wd.fwd{_} _ _:
+      Unit{}
+    case Nt.Wd.num{_} _ _:
+      Unit{}
+    case Nt.Wd.arr{_, _, _, _} _ _:
+      Unit{}
+    case Nt.Wd.flat{_, _} _ _:
+      Unit{}
+    case Nt.Wd.slot{_, _} _ _:
+      Unit{}
+    case Nt.Wd.raw{_} _ _:
+      Unit{}
+
+def scan.long(w: Nt.Wd, +v: Nt.Wd, +r: S.Ws(), +s: Nt.State, +y: Nat) -> Kept(Bm.Scan.entry(Con{w, Con{v, r}}, s), y, Nt.State.get(s, y)):
+  match w:
+    case Nt.Wd.ptr{_, _, _, _}:
+      Unit{}
+    case Nt.Wd.ctor{_}:
+      Unit{}
+    case Nt.Wd.odd{_}:
+      Unit{}
+    case Nt.Wd.lab{_}:
+      Unit{}
+    case Nt.Wd.rfl{}:
+      Unit{}
+    case Nt.Wd.opq{}:
+      Unit{}
+    case Nt.Wd.nil{}:
+      Unit{}
+    case Nt.Wd.nat{_}:
+      Unit{}
+    case Nt.Wd.word{_, _}:
+      Unit{}
+    case Nt.Wd.u32{_}:
+      Unit{}
+    case Nt.Wd.fun{_}:
+      Unit{}
+    case Nt.Wd.exp{_}:
+      Unit{}
+    case Nt.Wd.none{}:
+      Unit{}
+    case Nt.Wd.hdr{_, _}:
+      Unit{}
+    case Nt.Wd.fwd{_}:
+      Unit{}
+    case Nt.Wd.adr{_}:
+      Unit{}
+    case Nt.Wd.num{_}:
+      Unit{}
+    case Nt.Wd.arr{_, _, _, _}:
+      Unit{}
+    case Nt.Wd.flat{_, _}:
+      Unit{}
+    case Nt.Wd.slot{_, _}:
+      Unit{}
+    case Nt.Wd.raw{_}:
+      Unit{}
+
+def scan(ws: S.Ws(), +s: Nt.State, +y: Nat, o: Out(Bm.Rt.writes(11n, ws, s), y)) -> Kept(Bm.Scan.entry(ws, s), y, Nt.State.get(s, y)):
+  match ws o:
+    case Nil{} _:
+      Unit{}
+    case [+w] o0:
+      scan.at(w, s, y, o0)
+    case Con{+w, Con{+v, +r}} _:
+      scan.long(w, v, r, s, y)
+
+def slide.to(w: Nt.Wd, +i: Nat, s: Nt.State, +y: Nat, o: Out(Bm.Rt.writes(12n, [Nt.Wd.adr{i}, w], s), y)) -> Kept(Bm.Slide.entry([Nt.Wd.adr{i}, w], s), y, Nt.State.get(s, y)):
+  match w s o:
+    case Nt.Wd.adr{+j} Nt.State{+m, +gs, +pg, +max, +oks} o0:
+      slide.if(Bm.Slide.right(m, i, j, Bm.Adr(Nt.Mem.get(gs, Nt.Reg.to())), Bm.Adr(Nt.Mem.get(gs, Nt.Reg.top())), Nat.mul(pg, Nt.Page.words())), m, gs, pg, max, oks, i, j, Bm.Adr(Nt.Mem.get(gs, Nt.Reg.to())), Bm.Adr(Nt.Mem.get(gs, Nt.Reg.top())), Nat.mul(pg, Nt.Page.words()), y, {==}, o0)
+    case Nt.Wd.ptr{_, _, _, _} _ _:
+      Unit{}
+    case Nt.Wd.ctor{_} _ _:
+      Unit{}
+    case Nt.Wd.odd{_} _ _:
+      Unit{}
+    case Nt.Wd.lab{_} _ _:
+      Unit{}
+    case Nt.Wd.rfl{} _ _:
+      Unit{}
+    case Nt.Wd.opq{} _ _:
+      Unit{}
+    case Nt.Wd.nil{} _ _:
+      Unit{}
+    case Nt.Wd.nat{_} _ _:
+      Unit{}
+    case Nt.Wd.word{_, _} _ _:
+      Unit{}
+    case Nt.Wd.u32{_} _ _:
+      Unit{}
+    case Nt.Wd.fun{_} _ _:
+      Unit{}
+    case Nt.Wd.exp{_} _ _:
+      Unit{}
+    case Nt.Wd.none{} _ _:
+      Unit{}
+    case Nt.Wd.hdr{_, _} _ _:
+      Unit{}
+    case Nt.Wd.fwd{_} _ _:
+      Unit{}
+    case Nt.Wd.num{_} _ _:
+      Unit{}
+    case Nt.Wd.arr{_, _, _, _} _ _:
+      Unit{}
+    case Nt.Wd.flat{_, _} _ _:
+      Unit{}
+    case Nt.Wd.slot{_, _} _ _:
+      Unit{}
+    case Nt.Wd.raw{_} _ _:
+      Unit{}
+
+def slide.at(v: Nt.Wd, +w: Nt.Wd, +s: Nt.State, +y: Nat, o: Out(Bm.Rt.writes(12n, [v, w], s), y)) -> Kept(Bm.Slide.entry([v, w], s), y, Nt.State.get(s, y)):
+  match v o:
+    case Nt.Wd.adr{+i} o0:
+      slide.to(w, i, s, y, o0)
+    case Nt.Wd.ptr{_, _, _, _} _:
+      Unit{}
+    case Nt.Wd.ctor{_} _:
+      Unit{}
+    case Nt.Wd.odd{_} _:
+      Unit{}
+    case Nt.Wd.lab{_} _:
+      Unit{}
+    case Nt.Wd.rfl{} _:
+      Unit{}
+    case Nt.Wd.opq{} _:
+      Unit{}
+    case Nt.Wd.nil{} _:
+      Unit{}
+    case Nt.Wd.nat{_} _:
+      Unit{}
+    case Nt.Wd.word{_, _} _:
+      Unit{}
+    case Nt.Wd.u32{_} _:
+      Unit{}
+    case Nt.Wd.fun{_} _:
+      Unit{}
+    case Nt.Wd.exp{_} _:
+      Unit{}
+    case Nt.Wd.none{} _:
+      Unit{}
+    case Nt.Wd.hdr{_, _} _:
+      Unit{}
+    case Nt.Wd.fwd{_} _:
+      Unit{}
+    case Nt.Wd.num{_} _:
+      Unit{}
+    case Nt.Wd.arr{_, _, _, _} _:
+      Unit{}
+    case Nt.Wd.flat{_, _} _:
+      Unit{}
+    case Nt.Wd.slot{_, _} _:
+      Unit{}
+    case Nt.Wd.raw{_} _:
+      Unit{}
+
+def slide.one(w: Nt.Wd, +s: Nt.State, +y: Nat) -> Kept(Bm.Slide.entry([w], s), y, Nt.State.get(s, y)):
+  match w:
+    case Nt.Wd.ptr{_, _, _, _}:
+      Unit{}
+    case Nt.Wd.ctor{_}:
+      Unit{}
+    case Nt.Wd.odd{_}:
+      Unit{}
+    case Nt.Wd.lab{_}:
+      Unit{}
+    case Nt.Wd.rfl{}:
+      Unit{}
+    case Nt.Wd.opq{}:
+      Unit{}
+    case Nt.Wd.nil{}:
+      Unit{}
+    case Nt.Wd.nat{_}:
+      Unit{}
+    case Nt.Wd.word{_, _}:
+      Unit{}
+    case Nt.Wd.u32{_}:
+      Unit{}
+    case Nt.Wd.fun{_}:
+      Unit{}
+    case Nt.Wd.exp{_}:
+      Unit{}
+    case Nt.Wd.none{}:
+      Unit{}
+    case Nt.Wd.hdr{_, _}:
+      Unit{}
+    case Nt.Wd.fwd{_}:
+      Unit{}
+    case Nt.Wd.adr{_}:
+      Unit{}
+    case Nt.Wd.num{_}:
+      Unit{}
+    case Nt.Wd.arr{_, _, _, _}:
+      Unit{}
+    case Nt.Wd.flat{_, _}:
+      Unit{}
+    case Nt.Wd.slot{_, _}:
+      Unit{}
+    case Nt.Wd.raw{_}:
+      Unit{}
+
+def slide.long2(w: Nt.Wd, +i: Nat, +v: Nt.Wd, +r: S.Ws(), +s: Nt.State, +y: Nat) -> Kept(Bm.Slide.entry(Con{Nt.Wd.adr{i}, Con{w, Con{v, r}}}, s), y, Nt.State.get(s, y)):
+  match w:
+    case Nt.Wd.ptr{_, _, _, _}:
+      Unit{}
+    case Nt.Wd.ctor{_}:
+      Unit{}
+    case Nt.Wd.odd{_}:
+      Unit{}
+    case Nt.Wd.lab{_}:
+      Unit{}
+    case Nt.Wd.rfl{}:
+      Unit{}
+    case Nt.Wd.opq{}:
+      Unit{}
+    case Nt.Wd.nil{}:
+      Unit{}
+    case Nt.Wd.nat{_}:
+      Unit{}
+    case Nt.Wd.word{_, _}:
+      Unit{}
+    case Nt.Wd.u32{_}:
+      Unit{}
+    case Nt.Wd.fun{_}:
+      Unit{}
+    case Nt.Wd.exp{_}:
+      Unit{}
+    case Nt.Wd.none{}:
+      Unit{}
+    case Nt.Wd.hdr{_, _}:
+      Unit{}
+    case Nt.Wd.fwd{_}:
+      Unit{}
+    case Nt.Wd.adr{_}:
+      Unit{}
+    case Nt.Wd.num{_}:
+      Unit{}
+    case Nt.Wd.arr{_, _, _, _}:
+      Unit{}
+    case Nt.Wd.flat{_, _}:
+      Unit{}
+    case Nt.Wd.slot{_, _}:
+      Unit{}
+    case Nt.Wd.raw{_}:
+      Unit{}
+
+def slide.long(u: Nt.Wd, +w: Nt.Wd, +v: Nt.Wd, +r: S.Ws(), +s: Nt.State, +y: Nat) -> Kept(Bm.Slide.entry(Con{u, Con{w, Con{v, r}}}, s), y, Nt.State.get(s, y)):
+  match u:
+    case Nt.Wd.ptr{_, _, _, _}:
+      Unit{}
+    case Nt.Wd.ctor{_}:
+      Unit{}
+    case Nt.Wd.odd{_}:
+      Unit{}
+    case Nt.Wd.lab{_}:
+      Unit{}
+    case Nt.Wd.rfl{}:
+      Unit{}
+    case Nt.Wd.opq{}:
+      Unit{}
+    case Nt.Wd.nil{}:
+      Unit{}
+    case Nt.Wd.nat{_}:
+      Unit{}
+    case Nt.Wd.word{_, _}:
+      Unit{}
+    case Nt.Wd.u32{_}:
+      Unit{}
+    case Nt.Wd.fun{_}:
+      Unit{}
+    case Nt.Wd.exp{_}:
+      Unit{}
+    case Nt.Wd.none{}:
+      Unit{}
+    case Nt.Wd.hdr{_, _}:
+      Unit{}
+    case Nt.Wd.fwd{_}:
+      Unit{}
+    case Nt.Wd.adr{+i}:
+      slide.long2(w, i, v, r, s, y)
+    case Nt.Wd.num{_}:
+      Unit{}
+    case Nt.Wd.arr{_, _, _, _}:
+      Unit{}
+    case Nt.Wd.flat{_, _}:
+      Unit{}
+    case Nt.Wd.slot{_, _}:
+      Unit{}
+    case Nt.Wd.raw{_}:
+      Unit{}
+
+def slide(ws: S.Ws(), +s: Nt.State, +y: Nat, o: Out(Bm.Rt.writes(12n, ws, s), y)) -> Kept(Bm.Slide.entry(ws, s), y, Nt.State.get(s, y)):
+  match ws o:
+    case Nil{} _:
+      Unit{}
+    case [+w] _:
+      slide.one(w, s, y)
+    case [+v, +w] o0:
+      slide.at(v, w, s, y, o0)
+    case Con{+u, Con{+w, Con{+v, +r}}} _:
+      slide.long(u, w, v, r, s, y)
+
+def by.slide(b: Bool, +u: Nat, +ws: S.Ws(), +s: Nt.State, +y: Nat, +e: {Nat.is_eq(u, 12n) == b : Bool}, o: Out(Bm.Rt.writes(u, ws, s), y)) -> Kept(Bool.pick(Maybe<&2, Bm.Entry>, b, Bm.Slide.entry(ws, s), Some{Bm.Entry{ws, s}}), y, Nt.State.get(s, y)):
+  match b:
+    case True{}:
+      slide(ws, s, y, (%K.eq.nat(u, 12n, e) : Out(Bm.Rt.writes(_, ws, s), y); o))
+    case False{}:
+      {==}
+
+def by.scan(b: Bool, +u: Nat, +ws: S.Ws(), +s: Nt.State, +y: Nat, +e: {Nat.is_eq(u, 11n) == b : Bool}, o: Out(Bm.Rt.writes(u, ws, s), y)) ->
+  Kept(Bool.pick(Maybe<&2, Bm.Entry>, b, Bm.Scan.entry(ws, s), Bool.pick(Maybe<&2, Bm.Entry>, Nat.is_eq(u, 12n), Bm.Slide.entry(ws, s), Some{Bm.Entry{ws, s}})), y, Nt.State.get(s, y)):
+  match b:
+    case True{}:
+      scan(ws, s, y, (%K.eq.nat(u, 11n, e) : Out(Bm.Rt.writes(_, ws, s), y); o))
+    case False{}:
+      by.slide(Nat.is_eq(u, 12n), u, ws, s, y, {==}, o)
+
+# FACT
+def kept(f: Nt.Fn, +ws: S.Ws(), +s: Nt.State, +y: Nat, o: Out(Bm.Fn.writes(f, ws, s), y)) -> Kept(Bm.Fn.entry(f, ws, s), y, Nt.State.get(s, y)):
+  match f:
+    case Nt.Fn.rt{+u}:
+      by.scan(Nat.is_eq(u, 11n), u, ws, s, y, {==}, o)
+    case Nt.Fn.def{_, _, _}:
+      {==}
