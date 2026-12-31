@@ -120,6 +120,7 @@ import ./Compiler/Runtime/proofs/lane_real.bend as LaneReal
 import ./Compiler/Runtime/proofs/lane_real_collect.bend as LaneRealCollect
 import ./Compiler/Runtime/proofs/lane_outside.bend as LaneOutside
 import ./Compiler/Runtime/proofs/lane_own.bend as LaneOwn
+import ./Compiler/Runtime/proofs/lane_paged.bend as LanePaged
 import ./Compiler/Runtime/proofs/lane_due.bend as LaneDue
 import ./Compiler/Runtime/proofs/lane_real_asked.bend as LaneRealAsked
 import ./Targets/Spirv/Machine/proofs/passes_start.bend as LanePasses

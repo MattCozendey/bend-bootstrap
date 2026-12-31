@@ -41,4 +41,5 @@ the shader changes, and they are not in src/main.bend. For it, Fits says that co
 
 THE HEAP LEMMAS FOR D1 (lanesheap): lane_heap.bend (no flat arrays), lane_own.bend (with them), src/Compiler/Runtime/proofs: cell, load, put, keep, keep.all, fits.move. The pages of the state are a number of
 their own: end <= pages * words, and each shown cell ends below them (Lh.Under).
-MORE PAGES (lanesheap, next): a run of Native that is not wrong with p pages and no more to get is the same with W >= p pages.
+MORE PAGES (lanesheap, proven): lane_pages.bend, run: a run of Native that is not wrong with p pages and max p is the same with q >= p pages and max p (the max must stay: arrays grow up to it). lane_paged.bend:
+call (for a function of n words) and funs (the premise holds for the runtime of a lane), 6317 of 6317.
