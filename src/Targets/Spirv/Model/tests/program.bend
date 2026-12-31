@@ -67,9 +67,9 @@ def Grows.of(n: U32) -> List<&2, Maybe<&2, Nat>>:
 def Rounds.of(n: U32) -> List<&2, Sv.Spirv.Round>:
   match n:
     case 3:
-      [Sv.Spirv.Round{1n, Sd.Word.pad(8n, 8n, Sd.Byte.from_u32(1))}, Sv.Spirv.Round{2n, Word.zero(16n)}, Sv.Spirv.Round{3n, Sd.Word.pad(8n, 8n, Sd.Byte.from_u32(1))}, Sv.Spirv.Round{4n, Word.zero(16n)}]
+      [Sv.Spirv.Round{1n, Sd.Word.pad(8n, 8n, Sd.Byte.from_u32(1)), False{}}, Sv.Spirv.Round{2n, Word.zero(16n), False{}}, Sv.Spirv.Round{3n, Sd.Word.pad(8n, 8n, Sd.Byte.from_u32(1)), False{}}, Sv.Spirv.Round{4n, Word.zero(16n), False{}}]
     case 4:
-      [Sv.Spirv.Round{1n, Word.zero(16n)}, Sv.Spirv.Round{2n, Sd.Word.pad(8n, 8n, Sd.Byte.from_u32(1))}, Sv.Spirv.Round{3n, Word.zero(16n)}, Sv.Spirv.Round{4n, Sd.Word.pad(8n, 8n, Sd.Byte.from_u32(1))}]
+      [Sv.Spirv.Round{1n, Word.zero(16n), False{}}, Sv.Spirv.Round{2n, Sd.Word.pad(8n, 8n, Sd.Byte.from_u32(1)), False{}}, Sv.Spirv.Round{3n, Word.zero(16n), False{}}, Sv.Spirv.Round{4n, Sd.Word.pad(8n, 8n, Sd.Byte.from_u32(1)), False{}}]
     case _:
       Nil{}
 

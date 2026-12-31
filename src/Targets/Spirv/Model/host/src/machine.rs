@@ -2,7 +2,7 @@
 //! It never asks the driver for more than it can stop: a dispatch aims at Options::ms, and memory grows by copies up to a limit.
 use crate::{gpu, module};
 use ash::vk;
-use std::sync::{atomic::{AtomicBool, Ordering}, Arc};
+use std::sync::{atomic::{AtomicBool, Ordering}, Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 pub const PAGE: u64 = 65536;
@@ -21,10 +21,59 @@ const OWN: usize = 11;
 const STOPS: usize = 12;
 const USEFUL: usize = 13;
 const HELPERS: [usize; 2] = [14, 15];
+/// How often a wait for a module looks whether the machine is over.
+const LOOK: Duration = Duration::from_millis(10);
 
 struct Buf { b: vk::Buffer, m: vk::DeviceMemory, pages: u64 }
 
-struct Host { g: gpu::Gpu, bufs: Vec<Buf>, stage: vk::Buffer, stage_memory: vk::DeviceMemory, at: *mut u8, stage_size: u64, set_layout: vk::DescriptorSetLayout, layout: vk::PipelineLayout, sets: vk::DescriptorPool, set: vk::DescriptorSet, cb: vk::CommandBuffer, fence: vk::Fence, max_pages: u64, stamps: Option<vk::QueryPool> }
+/// The pipeline of a module, or the call that failed.
+type Built = Result<vk::Pipeline, (&'static str, vk::Result)>;
+
+#[derive(Clone, Copy)]
+enum Build { Idle, Runs, Done(Built) }
+
+/// The device, with what a thread that builds a module needs of it. The machine never waits for such a thread at its end: the
+/// last of them that lets the device go destroys it.
+struct Device { g: gpu::Gpu, set_layout: vk::DescriptorSetLayout, layout: vk::PipelineLayout, builds: Mutex<Vec<Build>>, bell: Condvar }
+
+impl Device {
+    // no check that it is valid: the proof a_run_is_in_the_subset (../../../Link/spec.bend) says so of what our compiler makes
+    unsafe fn build(&self, words: &[u32], how: vk::PipelineCreateFlags) -> Built {
+        let d = &self.g.d;
+        let m = d.create_shader_module(&vk::ShaderModuleCreateInfo::default().code(words), None).map_err(|x| ("shader module", x))?;
+        let st = vk::PipelineShaderStageCreateInfo::default().stage(vk::ShaderStageFlags::COMPUTE).module(m).name(c"main");
+        let made = d.create_compute_pipelines(vk::PipelineCache::null(), &[vk::ComputePipelineCreateInfo::default().stage(st).layout(self.layout).flags(how)], None);
+        d.destroy_shader_module(m, None);
+        made.map(|ps| ps[0]).map_err(|x| ("pipeline", x.1))
+    }
+
+    /// Takes the module k from the cache of the driver, or builds it beside the run.
+    unsafe fn start(self: &Arc<Self>, k: usize, words: Vec<u32>) -> R<()> {
+        if self.g.tells_cache {
+            let built = self.build(&words, vk::PipelineCreateFlags::FAIL_ON_PIPELINE_COMPILE_REQUIRED);
+            if !matches!(built, Err((_, vk::Result::PIPELINE_COMPILE_REQUIRED))) { self.builds.lock().unwrap()[k] = Build::Done(built); return Ok(()) }
+        }
+        self.builds.lock().unwrap()[k] = Build::Runs;
+        let its = self.clone();
+        std::thread::Builder::new().spawn(move || unsafe {
+            let built = its.build(&words, Default::default());
+            its.builds.lock().unwrap()[k] = Build::Done(built);
+            its.bell.notify_all();
+            its.release()
+        }).map_err(|x| format!("thread: {x}"))?;
+        Ok(())
+    }
+
+    unsafe fn release(self: Arc<Self>) {
+        let Some(Device { g, set_layout, layout, builds, .. }) = Arc::into_inner(self) else { return };
+        for b in builds.into_inner().unwrap() { if let Build::Done(Ok(p)) = b { g.d.destroy_pipeline(p, None) } }
+        g.d.destroy_pipeline_layout(layout, None);
+        g.d.destroy_descriptor_set_layout(set_layout, None);
+        g.free()
+    }
+}
+
+struct Host { v: Arc<Device>, bufs: Vec<Buf>, stage: vk::Buffer, stage_memory: vk::DeviceMemory, at: *mut u8, stage_size: u64, sets: vk::DescriptorPool, set: vk::DescriptorSet, cb: vk::CommandBuffer, fence: vk::Fence, max_pages: u64, stamps: Option<vk::QueryPool> }
 
 /// Why there is no outcome. Error: of the tool or the driver. Limit: the device allows less than an option or a module needs.
 /// Refused: the driver or its limits do not take the program. Unsupported: the program does what the contract does not have.
@@ -96,16 +145,16 @@ impl Host {
         let stamps = if stats && g.stamp_bits > 0 {
             Some(e("clock", d.create_query_pool(&vk::QueryPoolCreateInfo::default().query_type(vk::QueryType::TIMESTAMP).query_count(2), None))?)
         } else { None };
-        Ok(Host { g, bufs: vec![], stage, stage_memory: sm, at, stage_size, set_layout: sl, layout, sets: pool, set, cb, fence, max_pages, stamps })
+        Ok(Host { v: Arc::new(Device { g, set_layout: sl, layout, builds: Mutex::default(), bell: Condvar::new() }), bufs: vec![], stage, stage_memory: sm, at, stage_size, sets: pool, set, cb, fence, max_pages, stamps })
     }
 
     /// Records commands, and waits for their end.
     unsafe fn submit(&self, f: impl FnOnce(&ash::Device, vk::CommandBuffer)) -> R<()> {
-        let d = &self.g.d;
+        let d = &self.v.g.d;
         e("begin", d.begin_command_buffer(self.cb, &vk::CommandBufferBeginInfo::default().flags(vk::CommandBufferUsageFlags::ONE_TIME_SUBMIT)))?;
         f(d, self.cb);
         e("end", d.end_command_buffer(self.cb))?;
-        e("submit", d.queue_submit(self.g.q, &[vk::SubmitInfo::default().command_buffers(&[self.cb])], self.fence))?;
+        e("submit", d.queue_submit(self.v.g.q, &[vk::SubmitInfo::default().command_buffers(&[self.cb])], self.fence))?;
         // a dispatch that does not end is an error of the tool, and never an outcome
         e("the driver did not end the dispatch in time", d.wait_for_fences(&[self.fence], true, 1_500_000_000))?;
         e("reset", d.reset_fences(&[self.fence]))
@@ -115,7 +164,7 @@ impl Host {
     unsafe fn buffer(&self, pages: u64) -> R<Option<Buf>> {
         use vk::{AccessFlags as A, PipelineStageFlags as S};
         let u = vk::BufferUsageFlags::STORAGE_BUFFER | vk::BufferUsageFlags::TRANSFER_SRC | vk::BufferUsageFlags::TRANSFER_DST;
-        let Some((b, m)) = make(&self.g, (pages * PAGE).max(PAGE), u, vk::MemoryPropertyFlags::DEVICE_LOCAL, vk::MemoryPropertyFlags::empty())? else { return Ok(None) };
+        let Some((b, m)) = make(&self.v.g, (pages * PAGE).max(PAGE), u, vk::MemoryPropertyFlags::DEVICE_LOCAL, vk::MemoryPropertyFlags::empty())? else { return Ok(None) };
         self.submit(|d, c| {
             d.cmd_fill_buffer(c, b, 0, vk::WHOLE_SIZE, 0);
             bar(d, c, S::TRANSFER, S::TRANSFER, A::TRANSFER_WRITE, A::TRANSFER_READ | A::TRANSFER_WRITE);
@@ -126,7 +175,7 @@ impl Host {
     unsafe fn bind(&self) {
         for (k, b) in self.bufs.iter().enumerate() {
             let bi = [vk::DescriptorBufferInfo::default().buffer(b.b).range(vk::WHOLE_SIZE)];
-            self.g.d.update_descriptor_sets(&[vk::WriteDescriptorSet::default().dst_set(self.set).dst_binding(k as u32).descriptor_type(vk::DescriptorType::STORAGE_BUFFER).buffer_info(&bi)], &[]);
+            self.v.g.d.update_descriptor_sets(&[vk::WriteDescriptorSet::default().dst_set(self.set).dst_binding(k as u32).descriptor_type(vk::DescriptorType::STORAGE_BUFFER).buffer_info(&bi)], &[]);
         }
     }
 
@@ -181,8 +230,8 @@ impl Host {
         let Some(new) = new else { return Ok(old) };
         let was = std::mem::replace(&mut self.bufs[k], new);
         if old > 0 { let to = self.bufs[k].b; self.submit(|d, c| d.cmd_copy_buffer(c, was.b, to, &[vk::BufferCopy::default().size(old * PAGE)]))? }
-        self.g.d.destroy_buffer(was.b, None);
-        self.g.d.free_memory(was.m, None);
+        self.v.g.d.destroy_buffer(was.b, None);
+        self.v.g.d.free_memory(was.m, None);
         self.bind();
         Ok(self.bufs[k].pages)
     }
@@ -219,9 +268,9 @@ impl Host {
         Ok(())
     }
 
-    /// Gives back all that the device holds for it.
+    /// Gives back all that the device holds for it, but for a module that is still being built.
     unsafe fn free(self) {
-        let d = &self.g.d;
+        let d = &self.v.g.d;
         // after a loss there is nothing to wait for
         let _ = d.device_wait_idle();
         for b in &self.bufs { d.destroy_buffer(b.b, None); d.free_memory(b.m, None) }
@@ -230,9 +279,7 @@ impl Host {
         if let Some(q) = self.stamps { d.destroy_query_pool(q, None) }
         d.destroy_fence(self.fence, None);
         d.destroy_descriptor_pool(self.sets, None);
-        d.destroy_pipeline_layout(self.layout, None);
-        d.destroy_descriptor_set_layout(self.set_layout, None);
-        self.g.free()
+        self.v.release()
     }
 }
 
@@ -263,8 +310,9 @@ pub struct Tally { pub dispatches: u64, pub full_turns: u64, pub busy: f64, tick
 /// Bytes that stay where they are until the machine has read them.
 pub type Input<'a> = Vec<&'a [u8]>;
 
-/// over: whoever sets it wants no more of the machine, and no dispatch starts after that.
-pub struct Machine { pub over: Arc<AtomicBool>, h: Host, o: Options, pipes: Vec<vk::Pipeline>, c: [u32; SEEN_WORDS], most_groups: u32, turns: u32, pub compile: Duration, pub tally: Tally }
+/// over: whoever sets it wants no more of the machine, and no dispatch starts after that. pipes: of the modules that are ready.
+/// later: the words of the modules that nobody builds yet.
+pub struct Machine { pub over: Arc<AtomicBool>, h: Host, o: Options, pipes: Vec<Option<vk::Pipeline>>, later: Vec<Vec<u32>>, c: [u32; SEEN_WORDS], most_groups: u32, turns: u32, pub compile: Duration, pub tally: Tally }
 
 fn quoted(s: &str) -> String {
     let inner: String = s.chars().map(|c| match c { '"' => "\\\"".into(), '\\' => "\\\\".into(), c if c < ' ' => format!("\\u{:04x}", c as u32), c => c.to_string() }).collect();
@@ -306,19 +354,19 @@ impl Machine {
         for m in &modules { module::check(m, &g.limits)? }
         let t0 = Instant::now();
         let mut h = Host::new(g, o.max_pages.unwrap_or(8192).min(most_pages), o.stats)?;
-        let mut pipes = vec![];
-        // no check that they are valid: the proof a_run_is_in_the_subset (../../../Link/spec.bend) says so of what our compiler makes
-        for words in modules {
-            let m = taken("shader module", h.g.d.create_shader_module(&vk::ShaderModuleCreateInfo::default().code(words), None))?;
-            let st = vk::PipelineShaderStageCreateInfo::default().stage(vk::ShaderStageFlags::COMPUTE).module(m).name(c"main");
-            pipes.push(taken("pipeline", h.g.d.create_compute_pipelines(vk::PipelineCache::null(), &[vk::ComputePipelineCreateInfo::default().stage(st).layout(h.layout)], None).map_err(|x| x.1))?[0]);
-            h.g.d.destroy_shader_module(m, None);
+        let (mut pipes, mut later) = (vec![None; modules.len()], vec![vec![]; modules.len()]);
+        *h.v.builds.lock().unwrap() = vec![Build::Idle; modules.len()];
+        for (k, words) in modules.into_iter().enumerate() {
+            if k > 0 { later[k] = words.to_vec(); continue }
+            let built = h.v.build(words, Default::default());
+            h.v.builds.lock().unwrap()[k] = Build::Done(built);
+            pipes[k] = Some(built.or_else(|(what, x)| taken(what, Err(x)))?);
         }
         let compile = t0.elapsed();
         for pages in [1, 0, 0, code_pages] { let b = taken("the first pages and the code", h.buffer(pages)?.ok_or(vk::Result::ERROR_OUT_OF_DEVICE_MEMORY))?; h.bufs.push(b) }
         h.bind();
         h.write(3, 0, &[&p[p.len() - code.len() * 4..]])?;
-        Ok(Machine { over: Arc::default(), h, o: o.clone(), pipes, c: [0; SEEN_WORDS], most_groups, turns: o.turns.unwrap_or(2000), compile, tally: Tally::default() })
+        Ok(Machine { over: Arc::default(), h, o: o.clone(), pipes, later, c: [0; SEEN_WORDS], most_groups, turns: o.turns.unwrap_or(2000), compile, tally: Tally::default() })
     }
 
     /// Goes on to the next stop, with the input that the program asks for on its way there.
@@ -354,14 +402,39 @@ impl Machine {
                 4 if at < 3 => self.c[4] = self.h.grow(at as usize, n as u64)? as u32,
                 5 => return Ok(Stop::OutOfMemory),
                 6 => return Ok(Stop::NoResult),
+                7 => self.c[4] = self.is_ready(at as usize)? as u32,
                 s => return unsupported(format!("status {s}")),
             }
             self.dispatch()?
         }
     }
 
+    /// How far the module k is. The first time, it begins.
+    unsafe fn build(&mut self, k: usize) -> R<Build> {
+        let look = |v: &Device| v.builds.lock().unwrap()[k];
+        if let Build::Idle = look(&self.h.v) { self.h.v.start(k, std::mem::take(&mut self.later[k]))? }
+        let now = look(&self.h.v);
+        if let Build::Done(Ok(p)) = now { self.pipes[k] = Some(p) }
+        Ok(now)
+    }
+
+    unsafe fn is_ready(&mut self, k: usize) -> R<bool> {
+        Ok(k < self.pipes.len() && (self.pipes[k].is_some() || matches!(self.build(k)?, Build::Done(Ok(_)))))
+    }
+
+    /// The pipeline of the module k, when it is ready.
+    unsafe fn pipe(&mut self, k: usize) -> R<vk::Pipeline> {
+        loop {
+            if self.over.load(Ordering::Relaxed) { return Err("stopped".into()) }
+            if let Some(p) = *self.pipes.get(k).ok_or("no such module")? { return Ok(p) }
+            if let Build::Done(Err((what, x))) = self.build(k)? { return taken(what, Err(x)) }
+            let v = &self.h.v;
+            drop(v.bell.wait_timeout_while(v.builds.lock().unwrap(), LOOK, |b| !matches!(b[k], Build::Done(_))).unwrap())
+        }
+    }
+
     unsafe fn dispatch(&mut self) -> R<()> {
-        if self.over.load(Ordering::Relaxed) { return Err("stopped".into()) }
+        let pipe = self.pipe(self.c[1] as usize)?;
         let Machine { h, o, c, tally, .. } = self;
         let round = match o.rounds.len() {
             0 => Round { turns: self.turns, groups: o.groups.unwrap_or(c[OFFER].clamp(1, self.most_groups)) },
@@ -372,14 +445,13 @@ impl Machine {
         c[2] = round.turns - 1;
         std::ptr::copy_nonoverlapping(c.as_ptr() as *const u8, h.at, HOST_WORDS * 4);
         let t = Instant::now();
-        let pipe = *self.pipes.get(c[1] as usize).ok_or("no such module")?;
         h.submit(|d, cb| {
             use vk::{AccessFlags as A, PipelineStageFlags as S};
             bar(d, cb, S::TRANSFER | S::COMPUTE_SHADER, S::TRANSFER, A::TRANSFER_WRITE | A::SHADER_WRITE, A::TRANSFER_WRITE);
             d.cmd_copy_buffer(cb, h.stage, h.bufs[0].b, &[vk::BufferCopy::default().size(HOST_WORDS as u64 * 4)]);
             bar(d, cb, S::TRANSFER | S::COMPUTE_SHADER, S::COMPUTE_SHADER, A::TRANSFER_WRITE | A::SHADER_WRITE, A::SHADER_READ | A::SHADER_WRITE);
             d.cmd_bind_pipeline(cb, vk::PipelineBindPoint::COMPUTE, pipe);
-            d.cmd_bind_descriptor_sets(cb, vk::PipelineBindPoint::COMPUTE, h.layout, 0, &[h.set], &[]);
+            d.cmd_bind_descriptor_sets(cb, vk::PipelineBindPoint::COMPUTE, h.v.layout, 0, &[h.set], &[]);
             if let Some(q) = h.stamps { d.cmd_reset_query_pool(cb, q, 0, 2); d.cmd_write_timestamp(cb, S::COMPUTE_SHADER, q, 0) }
             d.cmd_dispatch(cb, round.groups, 1, 1);
             if let Some(q) = h.stamps { d.cmd_write_timestamp(cb, S::COMPUTE_SHADER, q, 1) }
@@ -398,8 +470,8 @@ impl Machine {
             tally.useful += c[USEFUL].wrapping_sub(was) as u64;
             if let Some(q) = h.stamps {
                 let mut at = [0u64; 2];
-                e("clock", h.g.d.get_query_pool_results(q, 0, &mut at, vk::QueryResultFlags::TYPE_64 | vk::QueryResultFlags::WAIT))?;
-                tally.ticks += at[1].wrapping_sub(at[0]) & (u64::MAX >> (64 - h.g.stamp_bits));
+                e("clock", h.v.g.d.get_query_pool_results(q, 0, &mut at, vk::QueryResultFlags::TYPE_64 | vk::QueryResultFlags::WAIT))?;
+                tally.ticks += at[1].wrapping_sub(at[0]) & (u64::MAX >> (64 - h.v.g.stamp_bits));
             }
         }
         if c[0] == 0 {
@@ -413,12 +485,12 @@ impl Machine {
     /// What it did, for a run that ended so: a line, or JSON.
     pub unsafe fn report(&self, end: &str, json: bool) -> R<String> {
         let Machine { h, tally: t, .. } = self;
-        let (name, compile, ran, pages) = (&h.g.name, self.compile.as_secs_f64() * 1e3, t.ran.as_secs_f64() * 1e3, h.bufs.iter().map(|b| b.pages).collect::<Vec<_>>());
+        let (name, compile, ran, pages) = (&h.v.g.name, self.compile.as_secs_f64() * 1e3, t.ran.as_secs_f64() * 1e3, h.bufs.iter().map(|b| b.pages).collect::<Vec<_>>());
         if !json {
             return Ok(format!("{end}: {name} | compile {compile:.0} ms, run {ran:.0} ms, {} dispatches (busy {:.0} ms), {:.2} M turns in full ones, last {} | pages {pages:?}", t.dispatches, t.busy, t.full_turns as f64 / 1e6, self.turns));
         }
         let rounds: Vec<_> = t.rounds.iter().map(|r| format!(r#"{{"turns":{},"groups":{}}}"#, r.turns, r.groups)).collect();
-        let gpu = h.stamps.map_or("null".into(), |_| format!("{:.3}", t.ticks as f64 * h.g.limits.timestamp_period as f64 / 1e6));
+        let gpu = h.stamps.map_or("null".into(), |_| format!("{:.3}", t.ticks as f64 * h.v.g.limits.timestamp_period as f64 / 1e6));
         Ok(format!(r#"{{"end":"{end}","device":{},"compileMs":{compile:.3},"ms":{ran:.3},"busyMs":{:.3},"gpuMs":{gpu},"pages":{pages:?},"maxPages":{},"maxGroups":{},{},"dispatches":[{}]}}"#,
             quoted(name), t.busy, h.max_pages, self.most_groups, self.lanes()?, rounds.join(",")))
     }
@@ -439,7 +511,6 @@ impl Machine {
 
     /// Gives back all that the device holds for it.
     pub unsafe fn free(self) {
-        for p in &self.pipes { self.h.g.d.destroy_pipeline(*p, None) }
         self.h.free()
     }
 }
