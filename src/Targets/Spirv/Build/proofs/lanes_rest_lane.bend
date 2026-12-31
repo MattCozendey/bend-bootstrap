@@ -103,8 +103,8 @@ def place(own: Maybe<&2, S.Own>, +two: Nat, +v: Mm.Buffers, +x: Mm.Buffers, +e: 
   match own h:
     case None{} h:
       link(v, x, two, G.At.park(), 0, e, h)
-    case Some{_} _:
-      Unit{}
+    case Some{_} h:
+      link(v, x, two, G.At.echo(), 0, e, h)
 
 def status(+w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(v, x), h: N.Status.now(w, v)) -> N.Status.now(w, x):
   match h:
