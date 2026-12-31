@@ -55,12 +55,16 @@ def long.le(k: Nat, ws: List<&2, U32>, h: {Long(k, ws) == True{} : Bool}) -> Li.
     case 1n++p Con{_, +rest}:
       long.con(p, rest, long.le(p, List.drop(&2, U32, rest, 4095n), h))
 
+# the words are a parameter, so that nobody computes them
+def words.of(+ws: List<&2, U32>, h: {Long(20n, ws) == True{} : Bool}) -> Li.Le(81921n, List.length(&2, U32, ws)):
+  long.le(20n, ws, h)
+
 def group(-u: Unit) -> {Long(20n, G.Group.words()) == True{} : Bool}:
   {==}
 
 # LEMMA: the module has more than 81,920 words
-def words() -> Li.Le(81921n, Len(G.Group.words())):
-  long.le(20n, G.Group.words(), group(Unit{}))
+def words() -> Li.Le(81921n, List.length(&2, U32, G.Group.words())):
+  words.of(G.Group.words(), group(Unit{}))
 
 # The steps
 # ---------

@@ -1,0 +1,4 @@
+Module.law of wip/link3 (lanes_x2_laws.bend), proven: module of lanes_x2_module.bend, 8030 of 8030 defs, 0 refused, 0 unknown, on 9048cfd3f of wip/link3.
+To take it: put lanes_x2_module.bend into src/Targets/Spirv/Build/proofs, apply lanes_x2.patch, and take these two from wip/lanesslice: Build/proofs/lanes_host_starts.bend, Machine/proofs/group_long.bend.
+The patch takes the stand-in Dispatch.most out of Built. In its place stands Hs.Enough(Made.b(m)): b is the number of steps for as many lanes and turns as there are words. The number is about 2^77, and one comparison of it by two
+names makes the core count, so Enough gives its factor a name. A program is made with b = Hs.Most.of(Hs.Word.count()), and Hs.enough.is() is its proof.
