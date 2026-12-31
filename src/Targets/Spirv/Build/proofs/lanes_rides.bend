@@ -348,6 +348,18 @@ def answers(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +h: Qu.Ri
     case Inr{Tuple{w5, Inr{Tuple{w4, Tuple{a1, a2}}}}}:
       Inr{(w5, Inr{(w4, (Equal.trans(MB(), Mm.Buffers.at(w, 1), Mm.Buffers.at(v, 1), Mm.Buffers.at(e, 1), a1, Equal.sym(MB(), Mm.Buffers.at(e, 1), Mm.Buffers.at(v, 1), q1)), Equal.trans(MB(), Mm.Buffers.at(w, 2), Mm.Buffers.at(v, 2), Mm.Buffers.at(e, 2), a2, Equal.sym(MB(), Mm.Buffers.at(e, 2), Mm.Buffers.at(v, 2), q2))))})}
 
+def known(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +x: U32, +y: U32, +h: Qu.Rides(two, e, v), a: Gc.Alt({x == y : U32}, Gc.Alt(S.Control.is(w, 34, y), Gc.Alt(S.Control.is(w, 34, 0), N.Pages.asked(v, w))))) ->
+  Gc.Alt({x == y : U32}, Gc.Alt(S.Control.is(w, 34, y), Gc.Alt(S.Control.is(w, 34, 0), N.Pages.asked(e, w)))):
+  match a:
+    case Inl{a}:
+      Inl{a}
+    case Inr{Inl{a}}:
+      Inr{Inl{a}}
+    case Inr{Inr{Inl{a}}}:
+      Inr{Inr{Inl{a}}}
+    case Inr{Inr{Inr{Tuple{Tuple{a, b}, c}}}}:
+      Inr{Inr{Inr{((high(two, e, v, 0n, 4, {==}, {==}, h, a), high(two, e, v, 3n, 1, {==}, {==}, h, b)), Equal.trans(Mu(), Me.Read(w, 0, 34), Me.Read(v, 0, 34), Me.Read(e, 0, 34), c, Equal.sym(Mu(), Me.Read(e, 0, 34), Me.Read(v, 0, 34), read(two, e, v, 34n, {==}, {==}, h))))}}}
+
 def open(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +h: Qu.Rides(two, e, v), a: N.Status.open(v)) -> N.Status.open(e):
   match a:
     case Inl{a}:
@@ -363,11 +375,11 @@ def page(+e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +i: U32, +b: U32, r: {M
       Inr{a}
 
 def breaks.of(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +f: A.Fits(two), +h: Qu.Rides(two, e, v), p: N.Break.puts(v, w, two), q: Sc.Shared.same(e, v)) -> N.Break.puts(e, w, two):
-  (z0, (b, ((an, (+x, (+y, ((a1, a2), kn)))), (op, (m, (n, (p1, (p2, (l1, (l2, c3)))))))))) = p
+  (z0, (b, ((an, (+x, (+y, ((a1, a2), (ls, kn))))), (op, (m, (n, (p1, (p2, (l1, (l2, c3)))))))))) = p
   (+q1, (+q2, +q3)) = q
   +fs = A.size.fits(two, f)
   +d = Nat.sub(Sl.Slice.size(two), 39n)
-  (z0, (Bh.both.trans(23n, e, v, w, 11n, both(23n, two, e, v, 11n, fs, {==}, {==}, h), b), ((answers(two, e, v, w, h, q1, q2, an), (x, (y, ((are(e, v, 1, x, q1, a1), a2), kn)))), (open(two, e, v, h, op),
+  (z0, (Bh.both.trans(23n, e, v, w, 11n, both(23n, two, e, v, 11n, fs, {==}, {==}, h), b), ((answers(two, e, v, w, h, q1, q2, an), (x, (y, ((are(e, v, 1, x, q1, a1), a2), (ls, known(two, e, v, w, x, y, h, kn)))))), (open(two, e, v, h, op),
     (Bh.both.trans(3n, e, v, w, 35n, both(3n, two, e, v, 35n, fs, {==}, {==}, h), m), (Bh.both.trans(d, e, v, w, 39n, both(d, two, e, v, 39n, fs, {==}, (%Equal.sym(Nat, Nat.add(39n, d), Sl.Slice.size(two), K.le.sub(39n, Sl.Slice.size(two), {==})) : Gc.Le(_, Sl.Slice.size(two)); K.le.refl(Sl.Slice.size(two))), h), n),
       (page(e, v, w, 34, 1, read(two, e, v, 34n, {==}, {==}, h), p1), (page(e, v, w, 38, 2, read(two, e, v, 38n, {==}, {==}, h), p2), (longer(e, v, w, 1, q1, l1), (longer(e, v, w, 2, q2, l2), Equal.trans(MB(), Mm.Buffers.at(w, 3), Mm.Buffers.at(v, 3), Mm.Buffers.at(e, 3), c3, Equal.sym(MB(), Mm.Buffers.at(e, 3), Mm.Buffers.at(v, 3), q3))))))))))))
 

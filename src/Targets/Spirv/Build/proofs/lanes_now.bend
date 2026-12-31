@@ -210,9 +210,13 @@ def Pages.are(+v: Mm.Buffers, +b: U32, +p: U32) -> Data:
 def Pages.more(+v: Mm.Buffers, +b: U32, +q: U32) -> Data:
   Hp.Ex(U32, y => Hp.Ex(U32, p => Gc.And(S.Control.is(v, 4, y), Gc.And(Pages.are(v, b, p), Gc.Alt({p == q : U32}, Gc.Le(Nat.add(U32.to_nat(p), U32.to_nat(y)), U32.to_nat(q)))))))
 
-# when the memory got longer, the word 34 of the first lane says so, whoever asked. A helper has 0 there
+# the program asked for the memory itself, and nobody wrote the word 34 yet: it does so when it goes on (Grow.put of ../../Code/impl.bend). So it is in the first module, which has no Owner.start
+def Pages.asked(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(S.Control.is(v, 0, 4), S.Control.is(v, 3, 1)), {Me.Read(w, 0, 34) == Me.Read(v, 0, 34) : Maybe<&2, U32>})
+
+# when the memory got longer, the word 34 of the first lane says so, whoever asked, or the program writes it (Pages.asked). A helper has 0 there
 def Pages.known(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Pages.are(v, 1, p), Pages.are(w, 1, q)), Gc.And(S.Yes(U32.is_le(p, q)), Gc.Alt({p == q : U32}, Gc.Alt(S.Control.is(w, 34, q), S.Control.is(w, 34, 0)))))))
+  Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Pages.are(v, 1, p), Pages.are(w, 1, q)), Gc.And(S.Yes(U32.is_le(p, q)), Gc.Alt({p == q : U32}, Gc.Alt(S.Control.is(w, 34, q), Gc.Alt(S.Control.is(w, 34, 0), Pages.asked(v, w))))))))
 
 # What the host puts for a question of the program, for pages of the memory or of the arrays: how many pages there are now, more than before or as many. A helper gets none, and nothing changes (Asked of
 # ../../Machine/group.bend). The high half of the answer, the word 5, is 0
