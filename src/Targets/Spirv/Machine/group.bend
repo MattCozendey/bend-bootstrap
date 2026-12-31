@@ -391,6 +391,10 @@ def At.hole() -> U32:
 def At.live() -> U32:
   126
 
+# whether the stop is the last one in the turn. The checkpoint stays until it has its memory
+def At.last() -> U32:
+  127
+
 # of Bulk: whether the last word of the old space comes next; how many words of a cell are still to copy, from where, and to where
 def At.follow() -> U32:
   96
@@ -952,9 +956,13 @@ def Rest.from(+a: Sh.Exp) -> Sh.Exp:
 def Nursery.rest() -> Sh.Exp:
   Rest.from(Pick(Ma.Eq(Reg(18), Reg(Reg.lim())), Reg(16), Reg(Reg.start())))
 
+# whether a stop leaves the checkpoint where it is
+def Grounded() -> Sh.Exp:
+  Ma.And(Ma.Ne(M(K(At.ground())), K(0)), Ma.Eq(M(K(At.last())), K(0)))
+
 # where the memory starts that a stop collects: behind the checkpoint, or that of one lane
 def Ground() -> Sh.Exp:
-  Pick(M(K(At.ground())), M(K(At.ground())), K(Start.bytes()))
+  Pick(Grounded(), M(K(At.ground())), K(Start.bytes()))
 
 # how many bytes from there on hold no cell: what the others have not used, the nursery before the pieces, the rest of this one, and at the end of a turn the
 # first nursery, which is before the checkpoint
@@ -962,11 +970,11 @@ def Gaps() -> Sh.Exp:
   Ma.Add(Ma.Add(Ma.Or0(Ma.Eq(V(Mode()), K(Mode.many())), Ma.Shl(Ma.Sub(Ma.Mul(M(K(At.many())), V(Piece())), Used.pages()), 16)), M(K(At.hole()))), Nursery.rest())
 
 # stop the other lanes, and collect all behind the checkpoint, then go on in the function at f, whose words are there. The entries stay, but none is
-# offered. At the end of a turn nobody needs the checkpoint any more, and the state is that of one lane again
+# offered. At the end of a turn nobody needs the checkpoint after that, and the state is that of one lane again
 def Halt(+f: Sh.Exp) -> Sh.Code:
-  Seq(When(Ma.And(Ma.Eq(V(Wish()), K(2)), Ma.Ne(M(K(At.ground())), K(0))), Hold(K(At.ground()), K(0), Hold(K(At.hole()), Ma.Add(M(K(At.hole())), K(U32.sub(Old.bytes(), Start.bytes()))), Ma.Let(Early.var(), K(0), Ma.End())))),
+  Seq(When(Ma.And(Ma.Eq(V(Wish()), K(2)), Ma.Ne(M(K(At.ground())), K(0))), Hold(K(At.last()), K(1), Hold(K(At.hole()), Ma.Add(M(K(At.hole())), K(U32.sub(Old.bytes(), Start.bytes()))), Ma.End()))),
     Ma.Put(0, K(Reg.gaps()), Ma.Shr(Gaps(), 3), Epoch.next(Mode.put(Mode.stop(), Ma.Let(Allowed(), K(0), Ma.Let(Wish(), K(0),
-      Ma.Put(0, K(Reg.slide()), Pick(M(K(At.ground())), Ma.Add(M(K(At.ground())), Nursery.bytes()), K(Old.bytes())),
+      Ma.Put(0, K(Reg.slide()), Pick(Grounded(), Ma.Add(M(K(At.ground())), Nursery.bytes()), K(Old.bytes())),
         Ma.Put(0, K(Reg.old()), Ground(), Ma.Put(0, K(20), Ground(), Ma.Put(0, K(22), K(0), Ma.Put(0, K(26), K(0),
           Seq(Forget(), Seq(Tops(), Collect(f, Sh.Exp.at{3, f}))))))))))))))
 
@@ -976,14 +984,14 @@ def Arrays.clear() -> Sh.Code:
 
 # go back to the checkpoint, with one lane until the end of the turn
 def Back.go() -> Sh.Code:
-  Hold(K(At.park()), K(0), Hold(K(At.solo()), K(0), Hold(K(17), K(0), Ma.Let(Aside(), K(0), Epoch.next(Mode.put(Mode.off(), Ma.Let(Allowed(), K(0), Ma.Let(Wish(), K(0), Ma.Let(Ent(), K(0),
+  Hold(K(At.last()), K(0), Hold(K(At.park()), K(0), Hold(K(At.solo()), K(0), Hold(K(17), K(0), Ma.Let(Aside(), K(0), Epoch.next(Mode.put(Mode.off(), Ma.Let(Allowed(), K(0), Ma.Let(Wish(), K(0), Ma.Let(Ent(), K(0),
     Ma.Put(0, K(Reg.start()), K(Start.bytes()), Ma.Put(0, K(Reg.lim()), K(Lim.bytes()), Ma.Put(0, K(16), K(Start.bytes()), Ma.Put(0, K(18), K(Lim.bytes()), Hold(K(At.ground()), K(0), Hold(K(At.hole()), K(0), Ma.Let(Early.var(), K(0), Ma.Put(0, K(Reg.slide()), K(Old.bytes()), Ma.Put(0, K(Reg.old()), K(Old.bytes()), Ma.Put(0, K(Reg.gaps()), K(0),
       Ma.Put(0, K(20), M(K(U32.add(At.back(), 2))), Ma.Put(0, K(22), M(K(U32.add(At.back(), 3))), Ma.Put(0, K(24), M(K(U32.add(At.back(), 4))), Ma.Put(0, K(26), M(K(U32.add(At.back(), 5))),
         Seq(Forget(), Seq(Tops(), Seq(Arrays.clear(),
           Ma.Let(Ma.Sp(), K(1), Ma.Let(Ma.Fp(), Ma.Deep(K(1)), Ma.Let(Ma.Alt(), Ma.Add(V(Ma.Fp()), Ma.Shr(V(Ma.Two()), 1)), Ma.Let(Ma.Acc(), None32(),
             Ma.Let(U0(), Ma.Shl(V(Ma.Fp()), 1), Ma.Let(T(), M(K(U32.add(At.back(), 1))),
               Ma.Put(0, V(U0()), M(K(At.back())), Ma.Put(0, Ma.Add(V(U0()), K(1)), K(0), Ma.Put(0, Ma.Add(V(U0()), K(2)), V(T()), Ma.Put(0, Ma.Add(V(U0()), K(3)), K(1920),
-                Ma.Let(Ma.Next(), Ma.Add(Sh.Exp.at{3, Ma.Add(Sh.Exp.at{3, K(1)}, Ma.Add(Sh.Exp.at{3, V(T())}, K(42)))}, K(1)), Ma.End())))))))))))))))))))))))))))))))))))))
+                Ma.Let(Ma.Next(), Ma.Add(Sh.Exp.at{3, Ma.Add(Sh.Exp.at{3, K(1)}, Ma.Add(Sh.Exp.at{3, V(T())}, K(42)))}, K(1)), Ma.End()))))))))))))))))))))))))))))))))))))))
 
 # the nursery after a collection, when shown cells left little of it: another one. A lane that gets none would collect again and again. So a
 # helper gives up, and its piece is full, and the first lane asks for more memory. With arrays the old space must not move: a sweep reads it from its start on
@@ -994,7 +1002,7 @@ def Settle() -> Sh.Code:
 # a lane has collected, and goes on with the entries that the collection has kept
 def Collected() -> Sh.Code:
   Ma.Let(Ent(), Sh.Exp.at{1, Ma.Sub(Ma.Shr(Reg(Reg.base()), 2), K(1920))}, Seq(When(Ma.Ne(V(Mode()), K(Mode.stop())), Sh.Code.if{V(Me()), Hold(K(At.count()), Ma.Add(M(K(At.count())), K(1)), Ma.End()), Bump(Host.own(), K(1), Ma.End()), Ma.End()}),
-    Seq(When(Ma.Eq(V(Mode()), K(Mode.stop())), Ma.Put(0, K(Reg.start()), Ground(), Ma.Put(0, K(16), Ground(), Ma.Put(0, K(18), Ma.Sub(Reg(Reg.old()), K(512)), Ma.Put(0, K(Reg.lim()), Ma.Sub(Reg(Reg.old()), K(512)), Hold(K(At.hole()), K(0), Hold(K(At.full()), K(0), Mode.put(Mode.none(), Ma.End())))))))),
+    Seq(When(Ma.Eq(V(Mode()), K(Mode.stop())), Ma.Put(0, K(Reg.start()), Ground(), Ma.Put(0, K(16), Ground(), Ma.Put(0, K(18), Ma.Sub(Reg(Reg.old()), K(512)), Ma.Put(0, K(Reg.lim()), Ma.Sub(Reg(Reg.old()), K(512)), Hold(K(At.hole()), K(0), Hold(K(At.full()), K(0), Mode.put(Mode.none(), When(M(K(At.last())), Hold(K(At.last()), K(0), Hold(K(At.ground()), K(0), Ma.Let(Early.var(), K(0), Ma.End())))))))))))),
       Seq(When(Ma.And(Ma.And(Ma.Lt(V(Ripe()), V(Ent())), Bare()), Ma.And(Ma.Eq(V(Flat()), K(0)), Ma.Eq(Reg(18), Reg(Reg.lim())))), Pieces.make()), Seq(Settle(), Tops())))))
 
 # whether the hook has put something else in place of the instruction
