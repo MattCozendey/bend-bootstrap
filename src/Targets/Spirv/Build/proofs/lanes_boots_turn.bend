@@ -46,12 +46,6 @@ import ./lanes_idle_quiet.bend as Iq
 # The laws of the parts
 # ---------------------
 
-# What Boots says of the lanes but the first one, and of the words that the first one says to them. This is no function
-def Around(t: N.Turn, +bs: Mm.Buffers) -> Data:
-  match t:
-    case N.Turn{+g, +q, +s, +r, +e, +w}:
-      Gc.And(B.Others(N.Turn{g, q, s, r, e, w}, g, r, e, w, bs), Gc.And(N.Firsts(bs, N.Prog.two(g), r, e, w, 0, 0, 0, 0), N.Banks.now(bs, N.Prog.two(g), r, w, w)))
-
 # the same in the middle of a dispatch
 def Amid(t: N.Turn, +l: Nat, +w0: Nat, +bs: Mm.Buffers) -> Data:
   match t:
@@ -81,7 +75,7 @@ def Idle.after(+t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +k: Nat, +h: B.Driver,
   Sigma<&2, &1, Me.St, x => {M.Run(d, 1n+l, bs) == Some{x} : Maybe<&2, Me.St>} & B.Mid(k, h, o, t, xs, 2n+l, w0, T.St.buffers(x)) & Mp.Fits(t, d, T.St.buffers(x))>
 
 def Apart.law() -> Type:
-  @+t: N.Turn -> @+d: M.Disp -> @+w0: Nat -> @+bs: Mm.Buffers -> Mp.Fits(t, d, bs) -> Around(M.Turn.last(t, w0), bs) -> S.Yes(Maybe.is_some(&2, Me.St, M.Run(d, 0n, bs))) ->
+  @+t: N.Turn -> @+d: M.Disp -> @+w0: Nat -> @+bs: Mm.Buffers -> Mp.Fits(t, d, bs) -> Iq.Around(M.Turn.last(t, w0), bs) -> S.Yes(Maybe.is_some(&2, Me.St, M.Run(d, 0n, bs))) ->
     Or.Apart(Tl.Touches.of(M.Disp.n(d), 0n, G.Group.shader(), M.Vars(d), M.Disp.k(d), bs))
 
 # no lane writes the word 1 of control, which says which module comes next
@@ -95,12 +89,12 @@ def Over.law() -> Type:
 # The state in parts
 # ------------------
 
-def boots.around(t: N.Turn, +said: Bool, +k: Nat, +d: B.Driver, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, h: B.Boots(said, k, d, o, t, xs, bs)) -> Root.of(said, k, d, o, t, xs, Mm.Buffers.settle(bs)) & Around(t, Mm.Buffers.settle(bs)):
+def boots.around(t: N.Turn, +said: Bool, +k: Nat, +d: B.Driver, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, h: B.Boots(said, k, d, o, t, xs, bs)) -> Root.of(said, k, d, o, t, xs, Mm.Buffers.settle(bs)) & Iq.Around(t, Mm.Buffers.settle(bs)):
   match t h:
     case N.Turn{_, _, _, _, _, _} x:
       x
 
-def boots.of(t: N.Turn, +said: Bool, +k: Nat, +d: B.Driver, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, h: Root.of(said, k, d, o, t, xs, Mm.Buffers.settle(bs)), a: Around(t, Mm.Buffers.settle(bs))) -> B.Boots(said, k, d, o, t, xs, bs):
+def boots.of(t: N.Turn, +said: Bool, +k: Nat, +d: B.Driver, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, h: Root.of(said, k, d, o, t, xs, Mm.Buffers.settle(bs)), a: Iq.Around(t, Mm.Buffers.settle(bs))) -> B.Boots(said, k, d, o, t, xs, bs):
   match t h a:
     case N.Turn{_, _, _, _, _, _} x y:
       (x, y)
@@ -172,7 +166,7 @@ def idle.next(+p: Nat, +l: Nat, +t: N.Turn, +d: M.Disp, +w0: Nat, +k: Nat, +h: B
       idle.go(p, 1n+l, t, d, w0, k, h, o, xs, bs, x, e, go(x)(f)(mid))
 
 # the last dispatch had no more lanes than there can be
-def last.few(t: N.Turn, +w0: Nat, +bs: Mm.Buffers, a: Around(M.Turn.last(t, w0), bs)) -> Gc.Le(w0, 64n):
+def last.few(t: N.Turn, +w0: Nat, +bs: Mm.Buffers, a: Iq.Around(M.Turn.last(t, w0), bs)) -> Gc.Le(w0, 64n):
   match t a:
     case N.Turn{+g, +q, +s, +r, +e, +w} Tuple{Tuple{Tuple{_, +le}, _}, _}:
       le
@@ -199,7 +193,7 @@ def Alls(n: Nat, +l: Nat, +d: M.Disp, +bs: Mm.Buffers) -> Data:
     case 1n++p:
       Gc.And(S.Yes(Maybe.is_some(&2, Me.St, M.Run(d, l, bs))), Alls(p, 1n+l, d, bs))
 
-def alls(n: Nat, +l: Nat, +t: N.Turn, +d: M.Disp, +w0: Nat, +w1: Gc.Le(1n, w0), +bs: Mm.Buffers, +e: {Nat.add(n, 1n+l) == M.Disp.n(d) : Nat}, +f: Mp.Fits(t, d, bs), +a: Around(M.Turn.last(t, w0), bs)) -> Alls(n, 1n+l, d, bs):
+def alls(n: Nat, +l: Nat, +t: N.Turn, +d: M.Disp, +w0: Nat, +w1: Gc.Le(1n, w0), +bs: Mm.Buffers, +e: {Nat.add(n, 1n+l) == M.Disp.n(d) : Nat}, +f: Mp.Fits(t, d, bs), +a: Iq.Around(M.Turn.last(t, w0), bs)) -> Alls(n, 1n+l, d, bs):
   match n:
     case 0n:
       Unit{}
@@ -343,7 +337,7 @@ def is_some.of(+m: Maybe<&2, Me.St>, +x: Me.St, e: {m == Some{x} : Maybe<&2, Me.
 
 # n is one more than m
 def begun(+m: Nat, +t: N.Turn, +d: M.Disp, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, +n: {1n+m == M.Disp.n(d) : Nat}, +w1: Gc.Le(1n, M.Turn.w(t)), +f: Mp.Fits(t, d, Mm.Buffers.settle(bs)),
-  +a: Around(M.Turn.last(t, w0), Mm.Buffers.settle(bs)), +wa: Gc.Le(1n, w0), apart: Apart.law(), close: Ends.laws(), go: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)), +x: Me.St, +e: {M.Run(d, 0n, Mm.Buffers.settle(bs)) == Some{x} : Maybe<&2, Me.St>},
+  +a: Iq.Around(M.Turn.last(t, w0), Mm.Buffers.settle(bs)), +wa: Gc.Le(1n, w0), apart: Apart.law(), close: Ends.laws(), go: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)), +x: Me.St, +e: {M.Run(d, 0n, Mm.Buffers.settle(bs)) == Some{x} : Maybe<&2, Me.St>},
   y: All.after(m, 1n, t, d, w0, k, h, o, xs, T.St.buffers(x))) -> Kept(t, d, k, h, o, xs, bs, ls, c, r, order):
   +some = {is_some.of(M.Run(d, 0n, Mm.Buffers.settle(bs)), x, e) : S.Yes(Maybe.is_some(&2, Me.St, M.Run(d, 0n, Mm.Buffers.settle(bs))))}
   closed(t, d, w0, k, h, o, xs, bs, ls, c, r, order, w1, f, close,
@@ -357,7 +351,7 @@ def count(+w: Nat, +n: Nat, +w1: Gc.Le(1n, w), +le: Gc.Le(w, n)) -> {1n+Nat.add(
 
 def firsts(+t: N.Turn, +d: M.Disp, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>,
   +wa: Gc.Le(1n, w0), apart: Apart.law(), lanes: M.Lane.laws(Nat.sub(M.Turn.w(t), 1n), t, d), rests: M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))), close: Ends.laws(), +w1: Gc.Le(1n, M.Turn.w(t)), +le: Gc.Le(M.Turn.w(t), M.Disp.n(d)), +f: Mp.Fits(t, d, Mm.Buffers.settle(bs)),
-  +a: Around(M.Turn.last(t, w0), Mm.Buffers.settle(bs)), go: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)), y: First.after(t, d, w0, k, h, o, xs, Mm.Buffers.settle(bs))) -> Kept(t, d, k, h, o, xs, bs, ls, c, r, order):
+  +a: Iq.Around(M.Turn.last(t, w0), Mm.Buffers.settle(bs)), go: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)), y: First.after(t, d, w0, k, h, o, xs, Mm.Buffers.settle(bs))) -> Kept(t, d, k, h, o, xs, bs, ls, c, r, order):
   match y:
     case (+x, (+e, (gives, +f1))):
       +w = M.Turn.w(t)
@@ -368,7 +362,7 @@ def firsts(+t: N.Turn, +d: M.Disp, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.Says, 
           Equal.trans(Nat, Nat.add(q, w), Nat.add(w, q), M.Disp.n(d), K.add.comm(q, w), K.le.sub(w, M.Disp.n(d), le)), f1, gives))
 
 def opened(+t: N.Turn, +d: M.Disp, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, laws: Laws(t, d), right: M.Right(t), +wa: Gc.Le(1n, w0), +few: M.Few(M.Turn.two(t), Mm.Buffers.settle(bs)), +f: Mp.Fits(t, d, Mm.Buffers.settle(bs)),
-  go: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)), st: Root.of(True{}, k, h, o, M.Turn.last(t, w0), xs, Mm.Buffers.settle(bs)) & Around(M.Turn.last(t, w0), Mm.Buffers.settle(bs))) -> Kept(t, d, k, h, o, xs, bs, ls, c, r, order):
+  go: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)), st: Root.of(True{}, k, h, o, M.Turn.last(t, w0), xs, Mm.Buffers.settle(bs)) & Iq.Around(M.Turn.last(t, w0), Mm.Buffers.settle(bs))) -> Kept(t, d, k, h, o, xs, bs, ls, c, r, order):
   match laws st:
     case Tuple{first, Tuple{apart, Tuple{lanes, Tuple{rests, close}}}} Tuple{root, +a}:
       firsts(t, d, w0, k, h, o, xs, bs, ls, c, r, order, wa, apart, lanes, rests, close, Mp.fits.one(d, M.Turn.two(t), M.Turn.w(t), Mm.Buffers.settle(bs), f), Mp.fits.le(d, M.Turn.two(t), M.Turn.w(t), Mm.Buffers.settle(bs), f), f, a, go,

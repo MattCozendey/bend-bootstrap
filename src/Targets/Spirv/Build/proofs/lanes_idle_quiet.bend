@@ -157,7 +157,7 @@ def runs(+two: Nat, +w: Nat, +n: Nat, +size: U32, +kk: Nat, +l: Nat, +w0: Nat, +
     case Tuple{+u, Tuple{+le, +to}}:
       boards(two, w, n, size, kk, l, w0, b, e, bs, fw, hl, hw0, ew, hn, fi, ow, bk, u, le, to, y(u)(le))
 
-# as Around of ./lanes_boots_turn.bend
+# the state of a turn without the parts of the first lane
 def Around(t: N.Turn, +bs: Mm.Buffers) -> Data:
   match t:
     case N.Turn{+g, +q, +s0, +r, +e, +w0}:
