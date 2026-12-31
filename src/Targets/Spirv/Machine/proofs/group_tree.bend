@@ -16,7 +16,7 @@ import ./group_ok.bend as Go
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
 
-def parts() -> {G.Group.shader() == Sh.Shader{84, Go.A(), Ma.V(Ma.Run()), Go.Turns(), Go.Z()} : Sh.Shader}:
+def parts() -> {G.Group.shader() == Sh.Shader{85, Go.A(), Ma.V(Ma.Run()), Go.Turns(), Go.Z()} : Sh.Shader}:
   {==}
 
 def struct.a() -> Yes(Td.StructOk(Go.A(), False{})):
@@ -50,9 +50,9 @@ def facts() -> Dt.Facts(Go.Wide()):
   (({==}, ({==}, ({==}, ({==}, ({==}, {==}))))), ({==}, ({==}, ({==}, {==}))))
 
 def Module(words: Nat) -> Sx.Module:
-  Dt.Module(words, 84, Go.A(), Ma.V(Ma.Run()), Go.Turns(), Go.Z(), Go.Constants(), Go.Wide())
+  Dt.Module(words, 85, Go.A(), Ma.V(Ma.Run()), Go.Turns(), Go.Z(), Go.Constants(), Go.Wide())
 
 # LEMMA: the module that the host gives to the driver is the one whose shader Go.ok and Go.placed are of
 def tree() -> {De.Module.decode(G.Group.words(), [1852399981, 0]) == Some{Module(List.length(&2, U32, G.Group.words()))} : Maybe<&2, Sx.Module>}:
-  Dt.shader(G.Group.shader(), 84, Go.A(), Ma.V(Ma.Run()), Go.Turns(), Go.Z(), Go.Constants(), Go.Wide(), parts(), constants(), {==}, {==}, struct.a(), struct.b(), struct.z(), switch.a(), switch.b(), switch.z(),
+  Dt.shader(G.Group.shader(), 85, Go.A(), Ma.V(Ma.Run()), Go.Turns(), Go.Z(), Go.Constants(), Go.Wide(), parts(), constants(), {==}, {==}, struct.a(), struct.b(), struct.z(), switch.a(), switch.b(), switch.z(),
     reads(), adds(), facts())
