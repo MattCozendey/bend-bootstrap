@@ -117,7 +117,7 @@ def has(ws: H.Mem(), k: Nat, +i: Nat, +x: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +v:
 # its high half is 0
 def high.of(+x: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +k: Nat, h: Lw.Has(n, ms, Nt.Wd.num{x}, v, 1, k)) -> {Me.Read(v, 1, U32.add(Ls.At(k), 1)) == Some{0} : Maybe<&2, U32>}:
   (+lo, (+hi, (+a, (_, b)))) = h
-  %In.wd.num.hi(n, x, lo, hi, a) : {Me.Read(v, 1, U32.add(Ls.At(k), 1)) == Some{_} : Maybe<&2, U32>}
+  %In.wd.num.hi(Lw.Marked(n, ms), x, lo, hi, a) : {Me.Read(v, 1, U32.add(Ls.At(k), 1)) == Some{_} : Maybe<&2, U32>}
   b
 
 def high(+m: H.Mem(), +k: Nat, +x: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, h: Lw.Words(m, n, ms, v, 1, 0n), +e: {Nt.Mem.get(m, k) == Nt.Wd.num{x} : Nt.Wd}) -> {Me.Read(v, 1, U32.add(Ls.At(k), 1)) == Some{0} : Maybe<&2, U32>}:
@@ -134,7 +134,7 @@ def put(+m: H.Mem(), +k: Nat, +old: Nat, +x: Nat, +n: Lr.Nums, +ms: Lw.Marks(), 
   +t = {(slot(v, k, p, fq, pg, le), Unit{}) : St.There(cs, v)}
   +ne = Ls.at.ne.next(k, Wa.fits31(k, p, fq, Wa.before(k, Q.times2(13n, p), le)))
   Wa.put(m, k, n, ms, cs, v, p, Nt.Wd.num{x}, t, fq, pg, (({==}, Inl{{==}}), Unit{}), le,
-    (U32.from_nat(x), (0, (Gw.num.is(n, x, fx),
+    (U32.from_nat(x), (0, (Gw.num.is(Lw.Marked(n, ms), x, fx),
       (Equal.trans(Maybe<&2, U32>, Me.Read(St.After(cs, v), 1, j), St.Get(cs, v, 1, j), Some{U32.from_nat(x)}, St.get(cs, v, 1, j, t), (%Equal.sym(Bool, U32.is_eq(j, j), True{}, Q.eq.same(j)) : {Bool.pick(Maybe<&2, U32>, Bool.and(True{}, _), Some{U32.from_nat(x)}, Me.Read(v, 1, j)) == Some{U32.from_nat(x)} : Maybe<&2, U32>}; {==})),
         Equal.trans(Maybe<&2, U32>, Me.Read(St.After(cs, v), 1, U32.add(j, 1)), St.Get(cs, v, 1, U32.add(j, 1)), Some{0}, St.get(cs, v, 1, U32.add(j, 1), t), (%Equal.sym(Bool, U32.is_eq(j, U32.add(j, 1)), False{}, ne) : {Bool.pick(Maybe<&2, U32>, Bool.and(True{}, _), Some{U32.from_nat(x)}, Me.Read(v, 1, U32.add(j, 1))) == Some{0} : Maybe<&2, U32>};
           high(m, k, old, n, ms, v, h, e))))))), h)
