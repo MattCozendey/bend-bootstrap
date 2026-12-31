@@ -73,9 +73,9 @@ def dispatched(+z: X.Fixed, +w: X.Pos, +order: List<&2, Nat>, +ts: X.Rounds(), +
 def ready(+z: X.Fixed, +w: X.Pos, +x: Sv.Spirv.Next, disp: X.Dispatch.law(), host: X.Host.law(),
   i: Sigma<List<&2, Nat>, order => Sigma<X.Rounds(), ts => Sigma<X.Grows(), gs => Sigma<Mm.Buffers, bs => X.Ready(z, w, order, ts, gs, bs, x)>>>>) -> Step(z, w, x):
   match i:
-    case Tuple{+order, Tuple{+ts, Tuple{+gs, Tuple{+bs, Tuple{h, Tuple{+e, Tuple{+one, +gr}}}}}}}:
+    case Tuple{+order, Tuple{+ts, Tuple{+gs, Tuple{+bs, Tuple{h, Tuple{+e, +gr}}}}}}:
       %Equal.sym(Sv.Spirv.Next, x, X.Goes(z, w, order, ts, gs, bs), e) : Step(z, w, _)
-      dispatched(z, w, order, ts, gs, X.Goes(z, w, order, ts, gs, bs), gr, host, disp(z)(w)(order)(ts)(gs)(bs)(h)(one))
+      dispatched(z, w, order, ts, gs, X.Goes(z, w, order, ts, gs, bs), gr, host, disp(z)(w)(order)(ts)(gs)(bs)(h))
 
 def step.at(+z: X.Fixed, +h: Sv.Spirv.Host, +b: Nat, +w: X.Pos, +x: Sv.Spirv.Next, disp: X.Dispatch.law(), host: X.Host.law(), i: X.Inv(z, h, b, w, x)) -> Lo.Step(~X.Fixed, ~X.Pos, ~X.Inv, ~X.Left, ~Good, z, h, b, w, x):
   match i:
