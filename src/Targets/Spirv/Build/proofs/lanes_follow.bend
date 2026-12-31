@@ -74,13 +74,13 @@ def Host.of(l: Nat) -> U32:
     case 1n+_:
       65536
 
-# as is a way without marks, and what the host puts on it is what a host puts: only an answer to a question (N.Break.next)
+# as is a way without marks, and what the host puts on it is what a host puts: an answer to a question, or more memory that the lanes need (N.Break.next)
 def Hosted(as: Tr.Acts(), +waits: Bool, +most: U32, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   match as:
     case Nil{}:
       Unit
     case Con{Tr.Act.host{+w}, rest}:
-      Hp.Ex(Bool, b => Gc.And(Gc.And(N.Break.next(v, b), Answers(Md.Has.host(most), most, v, w)), Hosted(rest, b, most, two, d, w)))
+      Hp.Ex(Bool, b => Gc.And(Gc.And(N.Break.next(waits, v, w, b), Answers(Md.Has.host(most), most, v, w)), Hosted(rest, b, most, two, d, w)))
     case Con{Tr.Act.turn{}, rest}:
       Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), Hosted(rest, False{}, most, two, d1, u)))))
     case Con{Tr.Act.bulk{_, _}, _}:
