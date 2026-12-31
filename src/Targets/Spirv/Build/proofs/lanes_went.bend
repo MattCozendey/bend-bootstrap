@@ -282,18 +282,6 @@ def Task.point(t: S.Task) -> S.Point:
     case S.Task{_, _, p, _}:
       p
 
-# The point p became q by n steps of Flow. The work for an offer enters the frame of the offer with a hole, and goes from there to the start of the call beside: this is one step more. From then on it stays above the frames that get its
-# value, but for the last step
-def Point.went(own: Maybe<&2, S.Own>, +bl: S.Blocks(), +p: S.Point, +q: S.Point, +n: Nat) -> Data:
-  match own:
-    case None{}:
-      {Fl.State.run(n, bl, S.Point.step(bl, p)) == S.Point.step(bl, q) : Fl.Step}
-    case Some{S.Own{_, +o, +fs}}:
-      +b = S.Offer.beside(o)
-      +gs = Nc.Beside.frames(b, fs)
-      Gc.Alt(Gc.And({n == 0n : Nat}, {p == q : S.Point}), Gc.Alt(Gc.And(Gc.Le(1n, n), Gc.And({Fl.State.run(n, bl, S.Point.step(bl, p)) == S.Point.step(bl, q) : Fl.Step}, Ss.Above(Nat.sub(n, 1n), bl, S.Point.step(bl, p), gs))),
-        Gc.And({p == S.Point.call{S.Offer.enter(o, fs)} : S.Point}, Hp.Ex(Nat, m => Gc.And({n == 1n+m : Nat}, Gc.And({Fl.State.run(m, bl, S.Beside.go(b, fs)) == S.Point.step(bl, q) : Fl.Step}, Ss.Above(Nat.sub(m, 1n), bl, S.Beside.go(b, fs), gs)))))))
-
 # A helper that began is not at the enter of the frame of its offer (S.Call.is_own, lanes_own.bend)
 def Point.begun(own: Maybe<&2, S.Own>, p: S.Point) -> Data:
   match p:
@@ -301,6 +289,19 @@ def Point.begun(own: Maybe<&2, S.Own>, p: S.Point) -> Data:
       {S.Call.is_own(own, c) == False{} : Bool}
     case _:
       Unit
+
+# The point p became q by n steps of Flow. The work for an offer enters the frame of the offer with a hole, and goes from there to the start of the call beside: this is one step more. From then on it stays above the frames that get its
+# value, but for the last step.
+# With no step it is at the same point, or its call went over into another one (Goes.over of sim_then.bend)
+def Point.went(own: Maybe<&2, S.Own>, +bl: S.Blocks(), +p: S.Point, +q: S.Point, +n: Nat) -> Data:
+  match own:
+    case None{}:
+      {Fl.State.run(n, bl, S.Point.step(bl, p)) == S.Point.step(bl, q) : Fl.Step}
+    case Some{S.Own{+id, +o, +fs}}:
+      +b = S.Offer.beside(o)
+      +gs = Nc.Beside.frames(b, fs)
+      Gc.Alt(Gc.And({n == 0n : Nat}, Gc.Alt({p == q : S.Point}, Gc.And(Gc.And(Point.begun(Some{S.Own{id, o, fs}}, p), Point.begun(Some{S.Own{id, o, fs}}, q)), {S.Point.step(bl, p) == S.Point.step(bl, q) : Fl.Step}))), Gc.Alt(Gc.And(Gc.Le(1n, n), Gc.And({Fl.State.run(n, bl, S.Point.step(bl, p)) == S.Point.step(bl, q) : Fl.Step}, Ss.Above(Nat.sub(n, 1n), bl, S.Point.step(bl, p), gs))),
+        Gc.And({p == S.Point.call{S.Offer.enter(o, fs)} : S.Point}, Hp.Ex(Nat, m => Gc.And({n == 1n+m : Nat}, Gc.And({Fl.State.run(m, bl, S.Beside.go(b, fs)) == S.Point.step(bl, q) : Fl.Step}, Ss.Above(Nat.sub(m, 1n), bl, S.Beside.go(b, fs), gs)))))))
 
 # the frames that get the value of the work
 def Own.frames(own: Maybe<&2, S.Own>) -> S.Frames():

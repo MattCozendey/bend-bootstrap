@@ -169,7 +169,7 @@ def point(own: Maybe<&2, S.Own>, +bl: S.Blocks(), +p: S.Point) -> We.Point.went(
     case None{}:
       run.none(bl, S.Point.step(bl, p))
     case Some{S.Own{_, _, _}}:
-      Inl{({==}, {==})}
+      Inl{({==}, Inl{{==}})}
 
 # a task whose lane did nothing
 def stays(+own: Maybe<&2, S.Own>, +hd: S.Hand, +p: S.Point, +es: List<&2, S.Entry>, +bl: S.Blocks(), +had: Nats(), +had1: Nats(), h: Kept(S.Entries.ids(es), had, had1)) -> We.Task.went(bl, had, had1, S.Task{own, hd, p, es}, S.Task{own, hd, p, es}, 0n):
