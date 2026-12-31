@@ -674,7 +674,7 @@ def Number(t: N.Turn, +turns: Nat, +a: S.All, +most: Nat, +o: Nat, +w: Nat, +r: 
     case N.Turn{+g, _, _, _, _, _}:
       D.Num(Parts(N.Prog.two(g), a, o, w, r, bs), Base(most, turns), 0n)
 
-# AT MOST n DISPATCHES ARE LEFT until the turn is over. a: what the lanes do. r: the turns that the first lane has left in its call (Since of lanes_went.bend). turns: no call takes more
+# AT MOST n DISPATCHES ARE LEFT until the turn is over. a: what the lanes do. r: the turns that the first lane has left in its call (Left of lanes_went.bend). turns: no call takes more
 def Rank(+t: N.Turn, +turns: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +n: Nat) -> Data:
   Hp.Ex(Nat, most => Hp.Ex(Nat, o => Hp.Ex(T.Rows(), ta => Gc.And(Begins(t, most), Gc.And(Lives(t, most, a, bs, o, ta), T.Le(Number(t, turns, a, most, o, T.Sum(ta), r, bs), n))))))
 

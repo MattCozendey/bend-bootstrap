@@ -642,10 +642,11 @@ def Arrays.none(l: Nat, +w: Mm.Buffers) -> Data:
     case 1n+_:
       S.Words.zero(17n, w, 2)
 
-# HOW FAR THE FIRST LANE IS, for the progress of a turn (./lanes_went.bend): so many turns since the start of its call, or so many before it
+# HOW FAR THE FIRST LANE IS, for the progress of a turn (./lanes_went.bend): so many turns since the start of its call, or so many before it on the way back, or so many since it began to collect for a call that it then makes again
 type Far is Data:
   Far.on{n: Nat}
   Far.to{n: Nat}
+  Far.gathers{n: Nat}
 
 # X, and when i names the number of the first lane, it is f. Each clause of the state that knows the walk of a lane has a form .far with this i, and its plain name asks for no number
 def Asked(i: Maybe<&2, Far>, l: Nat, +f: Far, X: Data) -> Data:
