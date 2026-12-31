@@ -9,6 +9,8 @@ GOAL
 DONE (small books of our solver, 0 refused, on wip/lanesbase 2415c22c4 + this branch)
  - Check.ends says only the end of the memory (6f08d5fc7): lanes_now 3116, ground 1419, ground_start 1327, make_ground 1125, reads 954, first 3231, close 3295, lane 3479,
    real_offer 2859, main_proof 4069.
+ - The number of the first lane says whether an answer of the host waits, and after a turn none does (N.Far.on, N.Far.gathers, L.Walked; 00672cd8b, found by simrow: End.law was false):
+   lanes_went 1025, lanes_next_call 3481, lanes_lane 3480, lane_call 3455, lane_proof 4107, saved 3418, close 3295, now 3116, 0 refused.
  - P/lanes_stands_home.bend 1019 (`past`, `more`: the space of the first lane in the form Home of lane_called.bend) and P/lanes_stands_watch.bend 787 (`watched`, `count`: the watched
    frames of N.State are the one list that the simulation reads; `frames.only`: each of them is a frame, as lanesflow's Watches wants). Judged in a scratch tree, since
    they import P/lane_called.bend, which is on wip/rolecall (1b1296d42, that has the base), not here. Neither is in src/main.bend.
@@ -26,6 +28,8 @@ NEXT
     lane_called.bend. It needs a lemma: S.Cells.fine and Past hold with fewer shown cells (Hp.Spots.more(ks, shown)), since Lane.memory names a part ks of the shown cells.
  3. Then the other parts of Tu.Stands: Where.is, Engine.is (max = N.Pages.most()), Words.at, Ss.Go.fn, Prog.has, Fits (Regs.fit, Buffers.fit; FlatZero a premise). Then helpers
     l >= 1 with the lemmas less.own, less.apart, less.are of P/lanes_pieces.bend; their max is the end of their piece, not 65536.
+ 4. THE ROOM (asked by the supervisor, nobody has it): a lane that fails in the middle of a call has N.Room.rests (its registers and the two counts of its watched frames), as an invariant
+    of the walk N.Since. Quits.law (After of `ended`) and packet need it. Parts: Called of P/lanes_lane_call.bend, `marks` of lane_called.bend, P/lanes_stands_home.bend.
 TRAPS
  - A merge of both_*.bend can drop them: lane_named_both.bend needs both_find.bend. `bend` must stay the commit 6dda2093.
  - False on the final code, do not take back: the words 23, 27, 11, 13 of a lane are 0 (Freeze writes a carry); without arrays the buffer 2 is 0.
