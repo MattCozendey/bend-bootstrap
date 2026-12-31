@@ -29,37 +29,37 @@ import ./lanes_boots_act.bend as Ac
 
 # LAW. The boards of the lanes before l, which had their turn
 def Boards.law() -> Type:
-  @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) ->
+  @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.boards(ls) ->
     @+k: Nat -> @+b: U32 -> @+e: U32 -> @+ts: Re.Tasks() -> Gc.Le(k, 64n) -> S.Yes(U32.is_lt(b, 2)) -> N.Boards.now(k, u, N.Prog.two(g), b, e, ts) -> N.Boards.now(k, w, N.Prog.two(g), b, e, ts)
 
 # LAW. What the boards say of the pages, for the lanes from 1 to k: all before l, as l itself may get its space in this turn. p, n and c are the pieces that the first lane has
 def Pages.law() -> Type:
-  @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) ->
+  @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.boards(ls) ->
     @+k: Nat -> @+b: U32 -> @+e: U32 -> @+p: U32 -> @+n: U32 -> @+c: U32 -> @+m: U32 -> N.Pieces.are(u, N.Prog.two(g), m, p, n, c) -> N.Class.now(u, N.Prog.two(g)) -> Gc.Alt({k == 0n : Nat}, Gc.Le(1n+k, l)) -> S.Yes(U32.is_lt(b, 2)) -> N.Boards.pages(k, u, N.Prog.two(g), b, e, cs, p, n, c) -> N.Boards.pages(k, w, N.Prog.two(g), b, e, cs2, p, n, c)
 
 # LAW. What the lanes read
 def Read.law() -> Type:
-  @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) ->
+  @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.boards(ls) ->
     @+o: Nat -> @+w0: Nat -> @+ts: Re.Tasks() -> Gc.Le(1n+l, o) -> Gc.Le(w0, 64n) -> S.Yes(U32.is_lt(r, 2)) -> N.Read.now(N.Turn{g, q, s, r, e, wd}, o, w0, ts, u) -> N.Read.now(N.Turn{g, q, s, r, e, wd}, o, w0, ts, w)
 
 # LAW. Who takes what. The records of the tasks that are due say the same (Recs.harmless)
 def Deal.law() -> Type:
-  @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) ->
+  @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.boards(ls) ->
     @+o: Nat -> @+w0: Nat -> @+ts: Re.Tasks() -> Gc.Le(1n+l, o) -> Gc.Le(w0, 64n) -> Gc.Le(wd, 64n) -> S.Yes(U32.is_lt(r, 2)) -> Re.Recs.harmless(rs, S.Tasks.owns(Re.Tasks.but(ts, l)), u) -> N.Deal.now(N.Turn{g, q, s, r, e, wd}, o, w0, ts, cs, u) -> N.Deal.now(N.Turn{g, q, s, r, e, wd}, o, w0, ts, cs2, w)
 
 # LAW. The words that the first lane says to all
 def Firsts.law() -> Type:
-  @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) ->
+  @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.boards(ls) ->
     @+b: U32 -> @+e: U32 -> @+n: Nat -> @+m: U32 -> @+p: U32 -> @+k: U32 -> @+c: U32 -> S.Yes(U32.is_lt(b, 2)) -> N.Firsts(u, N.Prog.two(g), b, e, n, m, p, k, c) -> N.Firsts(w, N.Prog.two(g), b, e, n, m, p, k, c)
 
 # LAW. The banks
 def Banks.law() -> Type:
-  @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) ->
+  @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.boards(ls) ->
     @+r: U32 -> @+o: Nat -> @+n: Nat -> N.Banks.now(u, N.Prog.two(g), r, o, n) -> N.Banks.now(w, N.Prog.two(g), r, o, n)
 
 # LAW. The mode
 def Mode.law() -> Type:
-  @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) ->
+  @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.boards(ls) ->
     @+r: U32 -> @+e: U32 -> @+ts: Re.Tasks() -> @+o: Nat -> @+m: U32 -> Gc.Le(o, 64n) -> S.Yes(U32.is_lt(r, 2)) -> N.Mode.now(u, N.Prog.two(g), r, e, ts, o, m) -> N.Mode.now(w, N.Prog.two(g), r, e, ts, o, m)
 
 # Proofs
@@ -71,7 +71,7 @@ def Runs(n: Nat, +i: U32) -> Bool:
     case 0n:
       True{}
     case 1n+p:
-      Re.Told.has(Re.Told.links(), i) && Runs(p, U32.inc(i))
+      Re.Told.has(Re.Bank.links(), i) && Runs(p, U32.inc(i))
 
 def Head(+b: U32) -> U32:
   U32.add(109, U32.mul(5, b))
@@ -114,7 +114,7 @@ def Classes(k: Nat) -> Bool:
     case 0n:
       True{}
     case 1n++p:
-      Re.Told.has(Re.Told.links(), U32.add(G.At.away(), S.Class(p))) && Classes(p)
+      Re.Told.has(Re.Bank.links(), U32.add(G.At.away(), S.Class(p))) && Classes(p)
 
 def bank.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +k: Nat, +v: Mm.Buffers, +b: U32, +hk: Gc.Le(1n+k, 64n), +hc: Wo.Named(U32.add(G.At.away(), S.Class(k))), +st: Wo.Pre(g, l, rs, ls, gone, cs, u, w), +a: S.View.of(u, k, N.Prog.two(g), v), h: Hp.Ex(U32, x => Hp.Ex(U32, y => Gc.And(S.Link.is(v, N.Prog.two(g), G.At.parity(), x),
   Gc.And(S.Link.is(u, N.Prog.two(g), U32.add(G.At.away(), S.Class(k)), y), {U32.xor(x, y) == b : U32})))), n: Hp.Ex(Mm.Buffers, x => S.View.of(w, k, N.Prog.two(g), x))) -> S.Bank.of(w, N.Prog.two(g), b, k):
@@ -135,7 +135,7 @@ def banks.next(k: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, 
     case 0n _:
       Unit{}
     case 1n++p Tuple{a, b}:
-      +t = Re.Told.has(Re.Told.links(), U32.add(G.At.away(), S.Class(1n+p)))
+      +t = Re.Told.has(Re.Bank.links(), U32.add(G.At.away(), S.Class(1n+p)))
       (bank(g, l, rs, ls, gone, cs, u, w, 1n+p, N.Bank.next(r, o, n, 1n+p), hk, K.and.l(t, Classes(1n+p), hc), st, a), banks.next(p, g, l, rs, ls, gone, cs, u, w, r, o, n, less(1n+p, hk), K.and.r(t, Classes(1n+p), hc), st, b))
 
 def banks.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +r: U32, +o: Nat, +n: Nat, +st: Wo.Pre(g, l, rs, ls, gone, cs, u, w), h: N.Banks.now(u, N.Prog.two(g), r, o, n)) -> N.Banks.now(w, N.Prog.two(g), r, o, n):
@@ -186,7 +186,7 @@ def records(ids: List<&2, Nat>, n: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls
     case Con{+id, +rest} 0n _:
       K.ff(S.Board.records(Con{id, rest}, v2, N.Prog.two(g), i), hn)
     case Con{+id, +rest} 1n+(+p) Tuple{x, r}:
-      (Wo.link(g, l, rs, ls, gone, cs, u, w, k, v, v2, i, S.Bytes(id), hk, K.and.l(Re.Told.has(Re.Told.links(), i), Runs(p, U32.inc(i)), hi), st, a, a2, x), records(rest, p, g, l, rs, ls, gone, cs, u, w, k, v, v2, U32.inc(i), hk, hn, K.and.r(Re.Told.has(Re.Told.links(), i), Runs(p, U32.inc(i)), hi), st, a, a2, r))
+      (Wo.link(g, l, rs, ls, gone, cs, u, w, k, v, v2, i, S.Bytes(id), hk, K.and.l(Re.Told.has(Re.Bank.links(), i), Runs(p, U32.inc(i)), hi), st, a, a2, x), records(rest, p, g, l, rs, ls, gone, cs, u, w, k, v, v2, U32.inc(i), hk, hn, K.and.r(Re.Told.has(Re.Bank.links(), i), Runs(p, U32.inc(i)), hi), st, a, a2, r))
 
 def few(x: S.Board, +ts: Re.Tasks(), +k: Nat, h: S.Board.ids.fine(x, ts, k)) -> Gc.Le(List.length(&2, Nat, S.Board.offers(x)), 4n):
   match x h:
@@ -345,7 +345,7 @@ def pages.of(k: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +g
       +hi = under(i, l, hk)
       (page(g, l, rs, ls, gone, cs, u, w, cs2, i, b, e, m, p, n, c, hl, hb, hi, bf, st, a), pages.of(i, g, l, rs, ls, gone, cs, u, w, cs2, b, e, m, p, n, c, hl, hb, Inr{K.le.trans(1n+i, 2n+i, l, K.le.succ(1n+i, 1n+i, K.le.refl(1n+i)), hi)}, bf, st, r))
 
-def pages.all(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +cs2: S.Cells, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +miss: Re.Links.miss(ls), +m: U32, +p: U32, +n: U32, +c: U32, +pa: N.Pieces.are(u, N.Prog.two(g), m, p, n, c), +cl: N.Class.now(u, N.Prog.two(g)), +k: Nat, +b: U32, +e: U32, +hk: Gc.Alt({k == 0n : Nat}, Gc.Le(1n+k, l)), +hb: S.Yes(U32.is_lt(b, 2)), h: N.Boards.pages(k, u, N.Prog.two(g), b, e, cs, p, n, c)) -> N.Boards.pages(k, w, N.Prog.two(g), b, e, cs2, p, n, c):
+def pages.all(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +cs2: S.Cells, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +miss: Re.Links.boards(ls), +m: U32, +p: U32, +n: U32, +c: U32, +pa: N.Pieces.are(u, N.Prog.two(g), m, p, n, c), +cl: N.Class.now(u, N.Prog.two(g)), +k: Nat, +b: U32, +e: U32, +hk: Gc.Alt({k == 0n : Nat}, Gc.Le(1n+k, l)), +hb: S.Yes(U32.is_lt(b, 2)), h: N.Boards.pages(k, u, N.Prog.two(g), b, e, cs, p, n, c)) -> N.Boards.pages(k, w, N.Prog.two(g), b, e, cs2, p, n, c):
   match st:
     case Tuple{Tuple{+hl, _}, Tuple{_, Tuple{+cst, Tuple{Tuple{+gr, _}, _}}}}:
       pages.of(k, g, l, rs, ls, gone, cs, u, w, cs2, b, e, m, p, n, c, hl, hb, hk, ((cl, pa), (cst, gr)), Wo.pre(g, l, rs, ls, gone, cs, cs2, u, w, st, miss), h)
