@@ -12,6 +12,7 @@ import ../../tuning.bend as Tune
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
 import ./homes.bend as H
+import ../../Code/proofs/words_open.bend as Wop
 
 def Ws() -> Data:
   List<&2, Cd.Word32>
@@ -81,6 +82,7 @@ def words.len(xs: List<&2, Cd.Instr>, +at: U32, +ks: Ws()) -> {Len(Cd.Instrs.wor
       +w = Weight(rest)
       +n = Len(ks)
       +end = Nat.add(n, Nat.add(4n, Nat.add(z, w)))
+      %Equal.sym(List<&2, Cd.Word32>, Cd.Instrs.words(Con{Cd.Instr{o, x, y, e, d}, rest}, at, ks), Cd.Modes.instr(m, l, Ma.Op.number(o), e, d, more), Wop.words.open(o, x, y, e, d, rest, at, ks)) : {Len(_) == Nat.add(Len(ks), Weight(Con{Cd.Instr{o, x, y, e, d}, rest})) : Nat}
       %Equal.sym(Nat, Len(Cd.Modes.instr(m, l, Ma.Op.number(o), e, d, more)), Nat.add(4n, Len(more)), instr.len(m, l, Ma.Op.number(o), e, d, more)) : {_ == end : Nat}
       %Equal.sym(Nat, Len(more), Nat.add(Len(ks1), w), words.len(rest, a3, ks1)) : {Nat.add(4n, _) == end : Nat}
       %Equal.sym(Nat, Len(ks1), Nat.add(z, n), pool.len(x, y, at, a2, ks)) : {Nat.add(4n, Nat.add(_, w)) == end : Nat}
