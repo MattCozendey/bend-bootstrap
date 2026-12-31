@@ -328,6 +328,6 @@ def steps(+on: Bool, +due: Bool, +fx: Nat, +fy: Nat, +long: Nat, +x: Rs.Res(), +
 
 # LEMMA
 def goes(+n: Nat, +r: Ro.Run, +main: Bool, +due: Bool, +fx: Nat, +fy: Nat, +long: Nat, +most: Nat, +ns: B.Names, +w: T.Bytes(), +d: W.Wasm.Engine, +y: St.Cell, +t: Ro.Talk, +h: Rs.New.at(due, fx, fy, w, d, y),
-  g: Ro.Role.goes(~St.Cell, ~Rr.Cell.look, ~St.Cell.drive, ~R.Reach.never{}, ~R.Reach.never{}, n, r, main, Ro.Due{due, fy, long, most}, ns, y, t)) ->
+  g: Ro.Role.goes(~St.Cell, ~St.Cell.read, ~St.Cell.drive, ~R.Reach.never{}, ~R.Reach.never{}, n, r, main, Ro.Due{due, fy, long, most}, ns, y, t)) ->
   Ro.Role.goes(~Rs.Res(), ~Wh.Wasm.read, ~Wh.Wasm.drive, ~R.Reach.never{}, ~R.Reach.never{}, n, r, main, Ro.Due{due, fx, long, most}, ns, Wh.Wasm.Resident.new{w, d}, t):
-  G.goes.map(~Rs.Res(), ~St.Cell, ~Rs.Rel, ~Wh.Wasm.read, ~Rr.Cell.look, ~Wh.Wasm.drive, ~St.Cell.drive, ~Rs.reads, ~steps, n, r, main, False{}, due, fx, fy, long, most, ns, Wh.Wasm.Resident.new{w, d}, y, h, t, g)
+  G.goes.map(~Rs.Res(), ~St.Cell, ~Rs.Rel, ~Wh.Wasm.read, ~St.Cell.read, ~Wh.Wasm.drive, ~St.Cell.drive, ~Rs.reads, ~steps, n, r, main, False{}, due, fx, fy, long, most, ns, Wh.Wasm.Resident.new{w, d}, y, h, t, g)

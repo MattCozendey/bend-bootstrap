@@ -166,15 +166,15 @@ def answers(+fate: Si.Vs(), +f: Ho.Fix, +v: Lo.Fin, +gg: Nat, +i: Nat, +m: Nat, 
     case Si.Alt.live{Tuple{+cs, Tuple{+n, M.P3{+l, is0, +flat}}}}:
       hears.by(fate, f, v, gg, i, m, y, [Ro.Say.response{q}], rest, all, Ne.choice(Nil{}, 0n), cs, n, cs => Ne.said(Ne.answered(y, q), cs), fit, l, Si.after(n, Ne.said(Ne.answered(y, q), cs), rest, all), {==}, u => answers.con(y, q, cs), e => answers.nil(y, q, flat), is0)
 
-def read.is(y: Ne.Y, -cs: Si.Cs(), -a: Nat, -n: Nat) -> {N.Both.read(~I.X, ~I.X, Ne.both(y, cs), a, n) == N.Body.read(N.Heap.get(~T.Bytes(), Ne.heap(y), U32.from_nat(a)), n) : Maybe<&2, T.Bytes()>}:
+def read.is(y: Ne.Y, -cs: Si.Cs(), -a: Nat, -n: Nat) -> {N.Both.read(~I.X, ~I.X, Ne.both(y, cs), a, n) == Ro.Bytes.exact(N.Heap.get(~T.Bytes(), Ne.heap(y), U32.from_nat(a)), n) : Maybe<&2, T.Bytes()>}:
   match y:
     case Ne.Y{_, _, _, _, _, _, _, _}: {==}
 
 def Get(-y: Ne.Y, -a: Nat, -n: Nat, -bs: T.Bytes()) -> Data:
-  {N.Body.read(N.Heap.get(~T.Bytes(), Ne.heap(y), U32.from_nat(a)), n) == Some{bs} : Maybe<&2, T.Bytes()>}
+  {Ro.Bytes.exact(N.Heap.get(~T.Bytes(), Ne.heap(y), U32.from_nat(a)), n) == Some{bs} : Maybe<&2, T.Bytes()>}
 
 def read.at(+y: Ne.Y, -cs: Si.Cs(), +a: Nat, +n: Nat, +bs: T.Bytes(), e: Get(y, a, n, bs)) -> {N.Both.read(~I.X, ~I.X, Ne.both(y, cs), a, n) == Some{bs} : Maybe<&2, T.Bytes()>}:
-  Equal.trans(Maybe<&2, T.Bytes()>, N.Both.read(~I.X, ~I.X, Ne.both(y, cs), a, n), N.Body.read(N.Heap.get(~T.Bytes(), Ne.heap(y), U32.from_nat(a)), n), Some{bs}, read.is(y, cs, a, n), e)
+  Equal.trans(Maybe<&2, T.Bytes()>, N.Both.read(~I.X, ~I.X, Ne.both(y, cs), a, n), Ro.Bytes.exact(N.Heap.get(~T.Bytes(), Ne.heap(y), U32.from_nat(a)), n), Some{bs}, read.is(y, cs, a, n), e)
 
 # the session of y, when it says a request
 def quests(+y: Ne.Y, +cs: Si.Cs(), +a: Nat, +n: Nat, rs: Si.Bytes(), qs: Si.Bytes(), k: Nat) -> Ex.Run:

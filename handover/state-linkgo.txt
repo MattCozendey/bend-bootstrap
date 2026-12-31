@@ -15,4 +15,25 @@ STATE (newest last)
    lower files: turns, lessens (each step of the link in a row, without the invariant), tally, tally_row, tally_evict, most (bytes at most).
    left for L9 (nest.bend): Shapes.fit and Word.fits of the state (the heap has at most the bytes that the link counts), and that the word of the user is not longer than the row it came in.
  The last judged whole book: commit bcb7fd9e plus goes_act.bend, our solver finds 112125 of 112125 defs, and all defs of task 1 are in it. A single check of dues.bend ends with main.fine~memory, so only the whole book judges it.
- 2. goes.bend: the statements of task 2. Proven: Act.law (goes_act), Start.law (goes_row, goes_start, goes_main), Wake.law (goes_wake, goes_due). Open: End.law, then the marks in Side.near as an invariant of its own, then the way from the wake to the start of main (Link.clean and the start of role two come between).
+ 2. goes.bend: the statements of task 2. Proven: Act.law (goes_act), Start.law (goes_row, goes_start, goes_main), Wake.law (goes_wake, goes_due), End.law (goes_out, goes_end). The marks and the way from the wake to the start of main: see below.
+   marks_*.bend (Marks): a mark in Side.near is an open offer without an answer. looks_*.bend (Looks): what a wait did not look at yet is named and awaited. Both hold in the first link and after every step, for each side; marks_told needs that the next number is free.
+   hits.bend, and act in marks_told.bend: each wake of Link.act hits an offer that its side waits for.
+   goes_on.bend (On.law): after a wake main starts in the same step, through other takes, give_up, clean and the start of role two. due*.bend: what stays until then (Due).
+   Open in task 2: the number of steps for P5. It needs the pair step of L9; what gets less is the turns (sizes.bend), then the cells of the outside.
+ 3. Partner, the link's part: alone.bend has the statements. Proven: Rest.law, Idle.law, Offer.law (alone_link), Died.law (alone_died; silent, pend, pend_end: main waits for a call without an answer while calls of role two end). The text went to packet (L9).
+ EXACT LENGTH: 98618ed3 (one commit on d5fb29a4, merged here). Who used Ne.Body.read uses Ro.Bytes.exact now. For a proof of Entries.read or Told.ask of a machine: the read gives Some{bs} with size(bs) == n, so Bytes.exact(Some{bs}, n) == Some{bs} by Nat.is_eq(n, n).
+ THE TURNS, for the sum of the steps in L9: falls_whole.bend (Step.law): a whole step (row, takes, give_up, clean, both starts, message) has no more Sz.turns at its end than at its start, when the row has no submit and no message of a role a fork.
+   So the third way of End.law (the turns got less) comes at most Sz.turns times in a row. falls, falls_row and falls_step have the pieces (Falls: each call has no more turns than before).
+ NO CHOICE LEFT AND THE WORD OF THE USER (wip/spirv 56bbaf2e, takes = []): goes_word.bend (Word.law): main waits for the user, is idle, and the word is there => main starts. Between the row and its start clean and the start of role two do not touch its side (Quiet of rows.bend).
+ CAP AND BUFFERS: nothing of the coordinator or the hosts has a buffer of cap bytes. A row goes to the host as a list of parts with their own sizes (low.bend Tabs.input, raw.ts part/run); the machine adds them up and makes room by that sum, or ends with out_of_memory (Wasm thread.ts, Spirv machine.rs status 1).
+ THE FACTS THAT spirv NEEDS (Told.goes_on, Act.goes_on of proofs/top_facts.bend at 8f6cce31), said of the link alone, since that file is not in this branch:
+   solo.bend: Solo: no call is with the outside or from there, no word and no drop there. Then the message has no entry and no note (message).
+   solo_goes.bend (Told.law, for is_last True and False): the message is a request, or go; after go the next act takes main, or wakes a call c, and main runs after wake c, clean, start of two, start of one. Never a wait.
+   solo_waits.bend (Waits.law): its premise Waits out of the clauses of inv.bend.
+   homes.bend, homes_row.bend, homes_step.bend (Home): each step keeps Solo when all places are role two.
+   solo_owns.bend (Owns.law): no call lists an offer of main and no ticket of role two names one, from the clauses parts, parent and names.
+   solo_ready.bend (Ready.law, Started.law): after its start main runs, or Ready holds. From the clauses, Role and Waiting of main (whole.bend), Homes, Marks, Looks and G.Asks.
+   proofs/top_goes.bend (Said.law): the pair itself (N.Both.say). Told.goes_on and Act.goes_on are there word for word as in 8f6cce31; when that top_facts.bend is merged, delete the two copies and use those.
+     Its premise Asks: the asked body is in the heap after the free, with the size that the link says. That is left for the heap part of the invariant (L9).
+ MERGED: 17beee9f (packet, the taken-back Link.taken), 56bbaf2e (spirv, nest.bend). Judged as small books only. top_sim.bend and top_says.bend, which main.bend does not reach, still say N.Body.read: now Ro.Bytes.exact.
+ LEFT FOR L9: the premises above hold in each state of the pair; the word of the user is not longer than its row; the bytes in the heap are those that the link counts; the number of steps from falls_whole.

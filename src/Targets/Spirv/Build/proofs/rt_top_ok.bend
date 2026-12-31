@@ -20,6 +20,7 @@ import ../../Code/impl.bend as Cd
 import ../../Link/impl.bend as Lk
 import ../../Link/spec.bend as Ls
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../../Code/proofs/words_open.bend as Wop
 
 # Small helpers
 # -------------
@@ -767,6 +768,7 @@ def instrs_words.all(xs: List<&2, Cd.Instr>, +at: U32, +ks: List<&2, Cd.Word32>,
       +mw = Cd.Mode.words(m, Cd.Mode.words(l, Nil{}))
       +ks2 = List.reverse.go(&2, Cd.Word32, mw, ks)
       +hmw : AllWs(mw, PF, PL) = mode_words.all(m, Cd.Mode.words(l, Nil{}), PF, PL, ref_mode.all(x, at, PF, PL, hrx), mode_words.all(l, Nil{}, PF, PL, ref_mode.all(y, a2, PF, PL, hry), Unit{}))
+      %Equal.sym(List<&2, Cd.Word32>, Cd.Instrs.words(Con{Cd.Instr{o, x, y, e, d}, rest}, at, ks), Cd.Modes.instr(m, l, Ma.Op.number(o), e, d, Cd.Instrs.words(rest, U32.sub(U32.add(a2, Cd.Mode.size(l)), 4), ks2)), Wop.words.open(o, x, y, e, d, rest, at, ks)) : AllWs(_, PF, PL)
       modes_instr.all(m, l, Ma.Op.number(o), e, d, Cd.Instrs.words(rest, U32.sub(U32.add(a2, Cd.Mode.size(l)), 4), ks2), PF, PL, hd,
         instrs_words.all(rest, U32.sub(U32.add(a2, Cd.Mode.size(l)), 4), ks2, PF, PL, hrest, ws_all.rev_go(mw, ks, PF, PL, hmw, hk)))
 

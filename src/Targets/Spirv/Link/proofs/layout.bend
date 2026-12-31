@@ -18,6 +18,7 @@ import ./rel.bend as Re
 import ./decode.bend as De
 import ./block.bend as Bl
 import ./nums.bend as Ln
+import ../../Code/proofs/words_open.bend as Wop
 
 # Code-buffer layout: Instrs.words, Out.body, and Bodies.link
 # ===========================================================
@@ -278,7 +279,7 @@ def instrs.block.go(xs: List<&2, Cd.Instr>, +at: U32, +ks: List<&2, Cd.Word32>, 
             List.append(&2, U32, De.Link.words(ins, n, Nil{}), De.Link.words(rw, n, Nil{})),
             Bl.link.append(ins, rw, n, Nil{}),
             Bl.link.words.app(ins, n, De.Link.words(rw, n, Nil{})))) :
-        De.Code(_, m, pc); h0) : De.Code(List.append(&2, U32, De.Link.words(ins, n, Nil{}), De.Link.words(rw, n, Nil{})), m, pc)}
+        De.Code(_, m, pc); (%Wop.words.open(o, x, y, e, d, rest, at, ks) : De.Code(De.Link.words(_, n, Nil{}), m, pc); h0)) : De.Code(List.append(&2, U32, De.Link.words(ins, n, Nil{}), De.Link.words(rw, n, Nil{})), m, pc)}
       instrs.block.step(o, x, y, e, d, rest, at, ks, n, m, pc, hat,
         Bl.code.split(De.Link.words(ins, n, Nil{}), De.Link.words(rw, n, Nil{}), m, pc, h0a),
         +at3 => +ks3 => +hat3 => hr3 => instrs.block.go(rest, at3, ks3, n, m, U32.add(pc, 4), hat3, hr3))

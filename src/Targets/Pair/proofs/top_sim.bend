@@ -211,7 +211,7 @@ def body.if(b: Bool, +cs: T.Bytes(), +bs: T.Bytes(), h: {Bool.pick(Maybe<&2, T.B
     case True{}: h
     case False{}: K.none.some(T.Bytes(), {Some{cs} == Some{bs} : Maybe<&2, T.Bytes()>}, bs, h)
 
-def body.read(b: Maybe<&2, T.Bytes()>, +n: Nat, +bs: T.Bytes(), h: {N.Body.read(b, n) == Some{bs} : Maybe<&2, T.Bytes()>}) -> {b == Some{bs} : Maybe<&2, T.Bytes()>}:
+def body.read(b: Maybe<&2, T.Bytes()>, +n: Nat, +bs: T.Bytes(), h: {Ro.Bytes.exact(b, n) == Some{bs} : Maybe<&2, T.Bytes()>}) -> {b == Some{bs} : Maybe<&2, T.Bytes()>}:
   match b:
     case None{}: h
     case Some{+cs}: body.if(Nat.is_eq(Ro.size(cs), n), cs, bs, h)

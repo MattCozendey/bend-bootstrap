@@ -109,14 +109,14 @@ def sent.calm(+d: I.Items(), +l: L.Link, +m: L.Link, +w: L.Who, +k: U32, e: {Tc.
 def shut.role(+d: I.Items(), +l: L.Link, +m: L.Link, -g: I.Ranks(), -x: I.X, -y: I.X, +hl: Se.Fine(l, d, g, x), +hm: Se.Fine(m, d, g, y), +w: L.Who, +j: U32, +c: U32, +hc: {Se.tick(l, w, j) == Some{c} : Maybe<&2, U32>}, +t: Tc.Turn(l, m, [c], Nil{}), +v: L.Who, +k: U32) ->
   {role4(d, m, v, k) == Four{I.role.got(d, l, v, k), I.role.sent(d, l, v, k), Tb.pick(Ro.Open, L.Who.is_same(w, v) && U32.is_eq(j, k), None{}, I.role.open(d, l, v, k)), I.role.work(d, l, v, k)} : Four}:
   +e = {En.side.turn(l, m, [c], Nil{}, v, t) : {Tc.calm.side(L.Link.side(m, v)) == Tc.calm.side(L.Link.side(l, v)) : Tc.CalmSide}}
-  +u = {Se.looks(False{}, l, m, [c], Nil{}, t) : Se.Turns(l, m, [c], Nil{})}
+  +u = {Ov.turn.every(l, m, [c], Nil{}, t) : Se.Turns(l, m, [c], Nil{})}
   four.eq(I.role.got(d, m, v, k), I.role.got(d, l, v, k), I.role.sent(d, m, v, k), I.role.sent(d, l, v, k), I.role.open(d, m, v, k), Tb.pick(Ro.Open, L.Who.is_same(w, v) && U32.is_eq(j, k), None{}, I.role.open(d, l, v, k)), I.role.work(d, m, v, k), I.role.work(d, l, v, k),
     got.calm(d, l, m, v, k, e), sent.calm(d, l, m, v, k, e), Se.role.open.one(l, m, d, g, x, y, hl, hm, w, j, c, hc, Nil{}, u, v, k), Se.role.work.turn(l, m, d, [c], Nil{}, u, v, k))
 
 def shut.out(+d: I.Items(), +l: L.Link, +m: L.Link, -g: I.Ranks(), -x: I.X, -y: I.X, +hl: Se.Fine(l, d, g, x), +hm: Se.Fine(m, d, g, y), +w: L.Who, +j: U32, +c: U32, +hc: {Se.tick(l, w, j) == Some{c} : Maybe<&2, U32>}, +t: Tc.Turn(l, m, [c], Nil{}), +k: U32) ->
   {out4(d, m, k) == Four{I.out.got(d, l, k), I.out.sent(d, l, k), I.out.open(d, l, k), Tb.pick(Pa.Offer, L.Who.is_same(w, L.Who.out{}) && U32.is_eq(j, k), None{}, I.out.work(d, l, k))} : Four}:
   +e = {En.side.turn(l, m, [c], Nil{}, L.Who.out{}, t) : {Tc.calm.side(L.Link.side(m, L.Who.out{})) == Tc.calm.side(L.Link.side(l, L.Who.out{})) : Tc.CalmSide}}
-  +u = {Se.looks(False{}, l, m, [c], Nil{}, t) : Se.Turns(l, m, [c], Nil{})}
+  +u = {Ov.turn.every(l, m, [c], Nil{}, t) : Se.Turns(l, m, [c], Nil{})}
   four.eq(I.out.got(d, m, k), I.out.got(d, l, k), I.out.sent(d, m, k), I.out.sent(d, l, k), I.out.open(d, m, k), I.out.open(d, l, k), I.out.work(d, m, k), Tb.pick(Pa.Offer, L.Who.is_same(w, L.Who.out{}) && U32.is_eq(j, k), None{}, I.out.work(d, l, k)),
     sent.calm(d, l, m, L.Who.out{}, k, e), got.calm(d, l, m, L.Who.out{}, k, e), Se.out.open.turn(l, m, d, g, x, y, hl, hm, [c], Nil{}, u, k), Se.out.work.one(l, m, d, g, x, y, hl, hm, w, j, c, hc, Nil{}, u, k))
 

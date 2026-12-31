@@ -1,6 +1,5 @@
 # compiler: the program that the interpreter runs (README 2.5)
-# =============================================================
-#
+# ======================================================#
 # main is our own compiler: it takes the bytes of a book, as the Lean writer
 # writes them, and gives the bytes of its WASM module. The laws of Targets/Wasm/spec.bend
 # and their proofs (Targets/Wasm/proof.bend) are in this file's book, so that a book that
@@ -60,6 +59,10 @@ import ./Targets/shared/roles/proofs/field_write.bend as RoleFieldProof
 import ./Targets/Spirv/Build/group.bend as LaneBuild
 import ./Targets/Spirv/Machine/proofs/group.bend as LaneSliceProof
 import ./Targets/Spirv/Machine/proofs/slice_view.bend as LaneViewProof
+import ./Targets/Spirv/Build/proofs/hoist_run.bend as HoistProof
+import ./Targets/Spirv/Build/proofs/hoist_words.bend as HoistWordsProof
+import ./Targets/Spirv/Machine/proofs/bulk_slide.bend as BulkSlideProof
+import ./Targets/Spirv/Machine/proofs/group_turn.bend as LaneTurnProof
 import ./Targets/Spirv/Link/proofs/homes.bend as LinkHomesProof
 import ./Targets/Spirv/Link/proofs/slot_sums.bend as LinkSumsProof
 import ./Targets/Spirv/Link/proofs/cells_same.bend as LinkCellsProof
@@ -96,17 +99,52 @@ import ./Targets/Pair/live.bend as PairLive
 import ./Targets/Pair/make.bend as PairMake
 import ./Targets/Pair/proofs/link/grows.bend as PairGrowsProof
 import ./Targets/Pair/proofs/link/grows_bodies.bend as PairBodiesProof
+import ./Targets/Pair/proofs/link/told.bend as PairToldProof
+import ./Targets/Pair/proofs/link/told_names.bend as PairToldNamesProof
+import ./Targets/Pair/proofs/link/told_pair.bend as PairToldPairProof
 import ./Targets/Pair/proofs/link/says.bend as PairSaysProof
 import ./Targets/Pair/proofs/link/says_room.bend as PairRoomProof
+import ./Targets/Pair/proofs/link/below_row.bend as PairBelowProof
+import ./Targets/Pair/proofs/link/pair_calm.bend as PairCalmProof
+import ./Targets/Pair/proofs/link/told_ends.bend as PairLastProof
+import ./Targets/Pair/proofs/link/told_block.bend as PairBlockProof
+import ./Targets/Pair/proofs/link/begins_out.bend as PairBeginsOutProof
+import ./Targets/Pair/proofs/link/entries.bend as PairEntriesProof
+import ./Targets/Pair/proofs/link/notes.bend as PairNotesProof
+import ./Targets/Pair/proofs/link/roots2.bend as PairRootsOutProof
+import ./Targets/Pair/proofs/link/starts.bend as PairStartsProof
+import ./Targets/Pair/proofs/live_fair.bend as PairLiveFairProof
+import ./Targets/Pair/proofs/link/pair_try.bend as PairStepProof
+import ./Targets/Pair/proofs/link/pair_quiet.bend as PairQuietProof
 import ./Targets/Pair/proofs/link/dues.bend as PairDuesProof
 import ./Targets/Pair/proofs/link/goes_act.bend as PairActProof
 import ./Targets/Pair/proofs/link/goes_due.bend as PairWakeRunsProof
+import ./Targets/Pair/proofs/link/goes_end.bend as PairGoesOnProof
+import ./Targets/Pair/proofs/link/goes_on.bend as PairWakeStartsProof
+import ./Targets/Pair/proofs/link/marks_told.bend as PairMarksProof
+import ./Targets/Pair/proofs/link/looks_call.bend as PairLooksToldProof
+import ./Targets/Pair/proofs/link/looks_step.bend as PairLooksProof
+import ./Targets/Pair/proofs/link/alone_link.bend as PairAloneProof
+import ./Targets/Pair/proofs/link/alone_died.bend as PairDiedAloneProof
+import ./Targets/Pair/proofs/link/falls_whole.bend as PairTurnsFallProof
+import ./Targets/Pair/proofs/link/goes_word.bend as PairWordProof
+import ./Targets/Pair/proofs/link/solo_waits.bend as PairSoloProof
+import ./Targets/Pair/proofs/link/pair_p_small.bend as PairStateQuietProof
+import ./Targets/Pair/proofs/link/pair_p_hear.bend as PairHearProof
+import ./Targets/Pair/proofs/link/homes_step.bend as PairHomeStepProof
+import ./Targets/Pair/proofs/link/solo_owns.bend as PairSoloOwnsProof
+import ./Targets/Pair/proofs/link/solo_ready.bend as PairSoloReadyProof
+import ./Targets/Pair/proofs/top_goes.bend as PairTopGoesProof
+import ./Targets/Pair/proofs/read_size.bend as PairReadSizeProof
+import ./Targets/Pair/proofs/top_law.bend as PairTopProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Runtime/proofs/lane_regs.bend as LaneRegs
 import ./Compiler/Runtime/proofs/lane_base.bend as LaneBase
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
-import ./Targets/Spirv/Build/proofs/lanes_apart.bend as LanesApart
+import ./Targets/Spirv/Build/proofs/lanes_clean.bend as LanesClean
 import ./Targets/Spirv/Machine/proofs/together.bend as LanesTogether
+import ./Targets/Spirv/Machine/proofs/together_try.bend as LanesInEachOrder
+import ./Targets/Spirv/Machine/proofs/touched.bend as LanesTouched
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath
@@ -124,11 +162,16 @@ import ./Targets/shared/roles/proofs/cut_place.bend as RolesCutPlace
 import ./Targets/shared/roles/proofs/role_has.bend as RolesRoleHas
 import ./Targets/shared/roles/proofs/next_call.bend as RolesNextCall
 import ./Targets/shared/roles/proofs/source_call.bend as RolesSourceCall
+import ./Targets/shared/roles/proofs/role_round.bend as RolesRound
+import ./Targets/shared/roles/proofs/hook_source.bend as RolesHookSource
+import ./Targets/shared/roles/proofs/helper_answer.bend as RolesHelperAnswer
 import ./Targets/shared/roles/proofs/commands_evict.bend as RolesCommandsEvict
 import ./Targets/shared/roles/proofs/commands_kids.bend as RolesCommandsKids
 import ./Targets/shared/roles/proofs/talk_held.bend as RolesTalkHeld
 import ./Targets/shared/roles/proofs/talk_slots.bend as RolesTalkSlots
 import ./Targets/shared/roles/proofs/queue_proof.bend as RolesQueueProof
+import ./Targets/shared/roles/proofs/queue_ends.bend as RolesQueueEnds
+import ./Targets/shared/roles/proofs/work_chain.bend as RolesWorkChain
 import ./Targets/shared/roles/proofs/commands_held.bend as RolesCommandsHeld
 import ./Targets/shared/roles/proofs/commands_state.bend as RolesCommandsState
 import ./Targets/shared/roles/proofs/commands_read.bend as RolesCommandsRead
@@ -156,6 +199,7 @@ import ./Targets/shared/roles/proofs/call_names.bend as RolesCallNames
 import ./Targets/shared/roles/proofs/says_row.bend as RolesSaysRow
 import ./Targets/shared/roles/proofs/row_free.bend as RolesRowFree
 import ./Targets/shared/roles/proofs/collect_talk.bend as RolesCollectTalk
+import ./Targets/shared/roles/proofs/collect_site.bend as RolesCollectSite
 import ./Targets/shared/roles/proofs/collect_main.bend as RolesCollectMain
 import ./Targets/shared/roles/proofs/collect_work.bend as RolesCollectWork
 import ./Targets/shared/roles/proofs/said_wait.bend as RolesSaidWait
@@ -170,13 +214,17 @@ import ./Targets/shared/roles/proofs/value_joined.bend as RolesValueJoined
 import ./Targets/shared/roles/proofs/value_main.bend as RolesValueMain
 import ./Targets/shared/roles/proofs/value_show.bend as RolesValueShow
 import ./Targets/shared/roles/proofs/closed.bend as RolesClosed
+import ./Targets/shared/roles/proofs/main_turn.bend as MainTurnProof
+import ./Targets/shared/roles/proofs/main_end.bend as MainEndProof
+import ./Targets/shared/roles/proofs/names_law.bend as NamesLawProof
+import ./Targets/Wasm/proofs/role_try.bend as RoleWasmProof
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
 import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
 import ./Targets/shared/roles/proofs/turns_gives.bend as RolesTurnsGives
+import ./Targets/shared/roles/proofs/turns_law.bend as RolesTurnsLaw
 import ./Targets/shared/roles/proofs/tree_one.bend as RolesTreeOne
 import ./Targets/shared/roles/proofs/word_one.bend as RolesWordOne
-import ./Targets/Wasm/proofs/role_try.bend as RoleWasmProof
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof
