@@ -1,6 +1,5 @@
 # compiler: the program that the interpreter runs (README 2.5)
-# =============================================================
-#
+# ======================================================#
 # main is our own compiler: it takes the bytes of a book, as the Lean writer
 # writes them, and gives the bytes of its WASM module. The laws of Targets/Wasm/spec.bend
 # and their proofs (Targets/Wasm/proof.bend) are in this file's book, so that a book that
@@ -95,6 +94,7 @@ import ./Targets/Pair/proofs/link/evict.bend as PairEvictProof
 import ./Targets/Pair/proofs/link/cut_go.bend as PairCutProof
 import ./Targets/Pair/proofs/link/sees.bend as PairSeesProof
 import ./Targets/Pair/proofs/link/row_go.bend as PairRowProof
+import ./Targets/Pair/proofs/link/out_law.bend as PairOutProof
 import ./Targets/Pair/live.bend as PairLive
 import ./Targets/Pair/make.bend as PairMake
 import ./Targets/Pair/proofs/link/grows.bend as PairGrowsProof
