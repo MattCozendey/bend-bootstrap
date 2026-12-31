@@ -7,7 +7,7 @@ TASKS, in this order:
  Statement first for each, pushed, a few lines to me and to stop. If hoist or Bulk is wrong for some program, that is the most important report; do not change the code of the lanes yourself, tell stop.
  The lanes are not used by the product yet; no law of today changes.
 
-STATE OF THE TRACK lanesproof, 2026-12-31, after the merges of 63fe19c6 (wip/w34) and f50e61ddc (wip/lanescells) (newer than the task list above)
+STATE OF THE TRACK lanesproof, 2026-12-31, after the merges of 63fe19c6 (wip/w34), f50e61ddc (wip/lanescells) and 2134c3811 (wip/lanesbase) (newer than the task list above)
 
 WHOLE BOOK: 112,287 of 112,287 at 5a18c2a1 (hash 9d892a85bd970c44). 36b56277: 117,283 of 117,283. d02f2665: 117,424 of 117,424. 924328c4: 118,015 of 118,015, with Turn, Row and M4. b1ccb28a: 118,128 of 118,128, with the machine turns (C7).
  Where 6ffec66d is merged the book does not compile without the repair of gc_back.bend and lane_collected.bend in 7357c54a: collect_run.bend uses a lemma that 6ffec66d had overwritten. 924328c4 has these two files.
@@ -36,6 +36,7 @@ WHOLE BOOK: 112,287 of 112,287 at 5a18c2a1 (hash 9d892a85bd970c44). 36b56277: 11
  Machine/proofs/marked_turn.bend  Turn.marked: at a marked instruction Group.turn runs Bulk, takes the next instruction that Bulk leaves, counts itself, and does nothing else. For any work of Bulk. PROVEN.
  Link/proofs/turn_next.bend       Scan.next: from one turn of the machine to the next in Rt.scan (Here), or the scan is over (Done): then At.follow and At.copy are 0 again. begin: with 0 there, a scan starts right. PROVEN; a real state: turn_real.
  Machine/proofs/marked_slide.bend Slide.next: the same for Rt.slide. PROVEN; a real state: Link/proofs/marked_real.bend.
+ Turn.early in marked_turn.bend: the turn at the start of a block that has a new one (Go.early): to the new block when the lane wants it, else 8 words on; no memory changes. PROVEN.
  That Clean writes 0 in both words is proven by lanescells (Build/proofs/lanes_clean_code.bend on its branch), not in this one.
  The border of a dispatch while a scan runs. PROVEN:
  Machine/proofs/known.bend, known_facts, known_law, known_leads   a text of what is known of variables and words, and a computation that says what a code of the shader makes of it (the law `leads`).
@@ -44,12 +45,14 @@ WHOLE BOOK: 112,287 of 112,287 at 5a18c2a1 (hash 9d892a85bd970c44). 36b56277: 11
  Link/proofs/turn_border.bend     Border.over, Border.start, Border.pass, Border.decide, Border.again: after the border the lane is at the same instruction with the same work left (Here with the same s and k).
  Premises that the user of these laws gives: others leave the listed words, the code and Good alone (lanes_areas of lanesboard); the parts of control are apart; a lane at work is not in FL (lanesboard); a helper reads the bank First(90 + the number of its highest bit) xor its word 48,
   and the first lane says its epoch there (lanescells). Tested with handover/trials/lanes of wip/trials on more than 200,000 states of lanes, also with 8 lanes and then 2, 3 or 4: none is false.
+  Since Group.end begins with Wrong: the word 0 of a lane at the work of an offer is not 6 when its last turn is over (border.bend, Stop).
  A lane at an offer that goes back to its own place (Stage 11) loses this work, as the code says.
 3. Found by reading Clean: register 17 (word 34) stays too low when a request for pages of lane 0's lent work is dropped before its answer. Told to stop and to the supervisor. Not run.
 4. M4, Build/proofs/back.bend: a program with two modules has the bytes of Sh.Dispatch.words and Words.bytes. PROVEN.
 5. Two versions of a block: hoist_both.bend of wip/rolemsg (Turns.follow, for each book). This track had proven the same as Both.swap and Both.follow, with the limit of 2^20 blocks as a premise; it is taken out again. To read it: commit 61037d76f.
  The files hoist_* are rolemsg's. On f50e61ddc alone hoist_run.bend does not fit the code.
-6. B2 (the change of the module): not begun. The state file of lanesslice has it too.
+6. Turn.law(Deed.bulk{}) of Build/proofs/lanes_lane.bend (wip/simrow): this track has it (the supervisor, 16:14). NOT BEGUN: the text is only on wip/simrow. What there is for it: Scan.next, Slide.next, Turn.early, and the border.
+7. B2 (the change of the module): not begun. The state file of lanesslice has it too.
 
 FILES OF OTHER TRACKS THAT THIS ONE CHANGED, for the review at the end (no law changed):
  Compiler/Drive/proofs/prog_run, prog_land, prog_opt, prog_part, prog_whole; Compiler/Flat/proofs/whole_plain; Targets/Spirv/Build/group.bend (Atom.is_early, Atoms.are_early, Hoists.all, Hoists.of); src/main.bend (imports).
