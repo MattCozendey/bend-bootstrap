@@ -212,7 +212,7 @@ def comes(+g: N.Prog, +e: U32, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gon
   match ok:
     case Tuple{+hi, Tuple{+p, sh}}:
       comes.on(u, w, N.Prog.two(g), e, o, id, i, H.half(g, l, rs, ls, gone, cs, cs2, u, w, id, i, x => Two(x), hi, rl, hm, hn, goods(rs, ids, id, i, h, p, v), st), c,
-        a => E.waits(g, l, rs, ls, gone, cs, u, w, e, o, id, i, 2, f, sh, fine, room, Qu.sizes(Re.Zones(g, l, cs, rs, ls, gone), u, w, 0, k), k, over, a))
+        a => E.waits(g, l, rs, ls, gone, cs, u, w, e, o, id, i, 2, f, sh, fine, room, Qu.sizes(Re.Zones(g, l, cs, rs, ls, gone), u, w, 0, k, {==}), k, over, a))
 
 # what the step says of the cells
 def Told(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
@@ -226,7 +226,7 @@ def more(+y: Rt.Layout, +l: Nat, +rs: Re.Recs(), +gone: Re.Spots(), cs: S.Cells,
 def told.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +rl: N.Cells.real(N.Prog.layout(g), u, cs), st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), k: Gc.And(Sn.Known(g, l, rs, ls, gone, cs, cs2, u, w), Sn.Parts(g, cs))) -> Told(g, l, rs, ls, gone, cs, cs2, u, w):
   match st k:
     case Tuple{_, Tuple{+kp, Tuple{+c, Tuple{_, Tuple{_, Tuple{_, f}}}}}} Tuple{a, b}:
-      (a, (b, (small(g, cs, u, w, Qu.sizes(Re.Zones(g, l, cs, rs, ls, gone), u, w, 1, kp), rl, f), (more(N.Prog.layout(g), l, rs, gone, cs, cs2, c), c))))
+      (a, (b, (small(g, cs, u, w, Qu.sizes(Re.Zones(g, l, cs, rs, ls, gone), u, w, 1, kp, {==}), rl, f), (more(N.Prog.layout(g), l, rs, gone, cs, cs2, c), c))))
 
 def far.small(+g: N.Prog, +cs: S.Cells, +id: Nat, +h: Gc.Spots.has(N.Cells.notes(cs), id, 6n), s: Small(g, cs)) -> E.Far(id):
   match s:

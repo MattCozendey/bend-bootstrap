@@ -152,7 +152,7 @@ def own(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots
   +c = {T.Touch{True{}, 0, j} : T.Touch}
   Pl.keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w, 0, j,
     Ss.have.app(Sa.Control(a, two), List.append(&2, Zo.Zone, Re.Link.zones(ls, a, two), r), c, control(a, two, p, j, e, o),
-      Ss.have.app(Re.Link.zones(ls, a, two), r, c, links(ls, a, two, j, p, e, n), V.out(r, j, 0n, 0n, Ss.rest.low(g, l, cs, rs, gone), Inr{K.le.add(0n, U32.to_nat(j))}))), h)
+      Ss.have.app(Re.Link.zones(ls, a, two), r, c, links(ls, a, two, j, p, e, n), V.out(r, j, 0n, 0n, Ss.rest.low(g, l, cs, rs, gone), Inr{K.le.add(0n, U32.to_nat(j))}))), h, {==})
 
 def same(q: Bool, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: Nat, +p: Nat, +e: {Nat.is_eq(m, l) == q : Bool}, +fine: Re.Links.fine(ls), +room: Re.Room(N.Prog.two(g)), +hm: Gc.Le(1n+m, 64n), +hp: Gc.Le(1n+p, 128n), b: Left(q, ls, p), h: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w)) ->
   Sp.Same(u, w, 0, Place(m, N.Prog.two(g), p)):
