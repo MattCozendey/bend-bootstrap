@@ -62,6 +62,7 @@ import ./offer_off.bend as Oo
 import ./role_fine.bend as Rf
 import ./paged.bend as Pd
 import ./names_spec.bend as Ns
+import ./cut_ok.bend as Ok
 import ./state.bend as Sa
 import ./main_row_spec.bend as Ms
 import ./work_row_spec.bend as Ws
@@ -111,11 +112,11 @@ def Tell.is_small(w: Ro.Tell) -> Data:
 def Says(+w: Ro.Tell, +z: Nt.State, +e: Nt.Res) -> Data:
   Gc.And({e == Nt.Res.ret{Nt.Status.more(), z} : Nt.Res}, Gc.And({Nt.State.read(z) == Some{Ro.Tell.bytes(w)} : Maybe<&2, T.Bytes()>}, Tell.is_small(w)))
 
-# the program of the run is the one of the book of its bytes
+# the program of the run is the one of the book of its bytes, it is well formed, and no home of it has the name of a cut or of the hook
 def Run.good(~limits: Cfg.Limits, r: Ro.Run) -> Data:
   match r:
     case Ro.Run{+q, +p, _, _}:
-      Hp.Ex(Nat, n => Hp.Ex(List<&2, Bk.Def>, ds => Hp.Ex(List<&2, Nt.Home>, hs => Gc.And({Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, Gc.And(Pr.Homes.are_ok(~limits, n, ds, hs), {q == Pr.Book.prog(~limits, n, ds, hs) : Fs.Prog})))))
+      Hp.Ex(Nat, n => Hp.Ex(List<&2, Bk.Def>, ds => Hp.Ex(List<&2, Nt.Home>, hs => Gc.And({Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, Gc.And(Pr.Homes.are_ok(~limits, n, ds, hs), Gc.And({q == Pr.Book.prog(~limits, n, ds, hs) : Fs.Prog}, Gc.And({Fs.Prog.is_ok(q) == True{} : Bool}, Ss.T(Ok.Apart(q)))))))))
 
 # the run of the source program is wrong. Safe.law says that it never is
 def Run.wrong(r: Ro.Run) -> Data:

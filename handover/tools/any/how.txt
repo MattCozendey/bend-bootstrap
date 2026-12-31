@@ -1,0 +1,1 @@
+gen_any.py makes src/Targets/shared/roles/proofs/any/*.bend from src/Compiler/Select/proofs. Run it from the root of the repo: python3 handover/tools/any/gen_any.py. For the runtime calls: add the entry points of sim_round to st in reach(), and the leaves to HAND.
