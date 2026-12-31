@@ -476,11 +476,17 @@ def Main.of(~memory: Rt.Layout, ~limits: Cfg.Limits, st: List<&2, Nt.Fun>, ps: L
   Rup.Source{Runtime.role(Co.Runtime.funs(~(n => 0n), ~(u => n => a => Co.Go.on(u, n, a)), Code.collect(b), memory), b, y),
     List.append(&2, Nt.Fun, st, Role.funs(b, y, Ss.Slots.of(memory), Co.Collect.funs(Code.collect(b), memory), blocks)), Parts.role(~limits, ps, b, List.length(&2, Nt.Fun, blocks), ns)}
 
-# the main of p that offers calls
-def Prog.main(~memory: Rt.Layout, ~limits: Cfg.Limits, +p: Fs.Prog) -> Rup.Source:
+def Main.with(~memory: Rt.Layout, ~limits: Cfg.Limits, st: List<&2, Nt.Fun>, ps: List<&2, Fs.Part>, +b: Nat, +ns: Nm.Names, few: Bool) -> Maybe<&2, Rup.Source>:
+  match few:
+    case True{}:
+      Some{Main.of(~memory, ~limits, st, ps, b, ns, Bl.Block.funs(Code.block(b), ns, Bl.No()))}
+    case False{}:
+      None{}
+
+# the main of p that offers calls; none when p has too many names
+def Prog.main(~memory: Rt.Layout, ~limits: Cfg.Limits, +p: Fs.Prog) -> Maybe<&2, Rup.Source>:
   match p:
     case Fs.Prog{+st, +ps}:
       +ss = Sl.Home.funs(~limits, st)
-      +b = Nat.add(Rt.Rt.start(), List.length(&2, Nt.Fun, ss))
       +ns = Nm.Prog.names(Fs.Prog{st, ps})
-      Main.of(~memory, ~limits, ss, ps, b, ns, Bl.Block.funs(Code.block(b), ns, Bl.No()))
+      Main.with(~memory, ~limits, ss, ps, Nat.add(Rt.Rt.start(), List.length(&2, Nt.Fun, ss)), ns, Nm.Names.are_few(ns))

@@ -209,6 +209,15 @@ def Names.of(n: Seen) -> Names:
 def Prog.names(p: Fs.Prog) -> Names:
   Names.of(Seen.blocks(Fs.Prog.blocks(p), Seen{Keys.all(Labels.known(), Nm.Trie.empty{}), Nm.Trie.empty{}, Nil{}}))
 
+# whether all numbers differ: from 2^23 labels on whose hash another one has, two get one number
+def Labels.are_few(ls: Lb.Labels) -> Bool:
+  Nat.is_lt(List.length(&2, Name(), Lb.Labels.others(ls)), U32.to_nat(8388608))
+
+def Names.are_few(ns: Names) -> Bool:
+  match ns:
+    case Names{ls, gs, _, _}:
+      Labels.are_few(ls) && Labels.are_few(gs)
+
 def Number.of(+k: Name(), ls: Lb.Labels) -> U32:
   Lb.Label.number(Nm.Name.hash(k), k, ls)
 

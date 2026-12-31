@@ -9,7 +9,7 @@ import ../../../Compiler/Runtime/impl.bend as Rt
 # slot of a number is a place in the memory, so it costs the same however many there are. The
 # slots are in front of the nursery: the functions of a role take a layout whose nursery starts
 # after them. A role gives a number again as soon as it can, since a collection moves the values of
-# all slots up to the last one that was used.
+# all slots up to the last one that is used.
 
 type State is Data:
   # nothing is known of the number
@@ -53,7 +53,7 @@ def Slots.of(+y: Rt.Layout) -> Slots:
   Slots{Rt.Layout.start(y), U32.to_nat(Slots.count(y))}
 
 # the word of the memory, one of those that no function of the runtime uses, that has the number
-# of slots up to the last one that was used
+# of slots up to the last one that is used
 def Used.at() -> Nat:
   31n
 
@@ -87,7 +87,7 @@ def Slots.most(s: Slots) -> Nat:
 def Slot.state(s: Slots, +i: Nt.Exp) -> Nt.Exp:
   Nt.Exp.if{Nt.Test.lt{}, i, Exp.used(), Nt.Exp.load{Rt.Plus(Rt.A(Slots.states(s)), i), 0n}, Rt.N(0n)}
 
-# the value of a slot that was used
+# the value of a slot that is not free
 def Slot.value(s: Slots, i: Nt.Exp) -> Nt.Exp:
   Nt.Exp.load{Rt.Plus(Rt.A(Slots.values(s)), i), 0n}
 
@@ -101,12 +101,18 @@ def Slots.set(+s: Slots, +i: Nt.Exp, t: Nt.Exp, v: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
 def Code.put(b: Nat) -> Nat:
   b
 
+def Code.free(b: Nat) -> Nat:
+  Nat.add(1n, b)
+
+def Code.trim(b: Nat) -> Nat:
+  Nat.add(2n, b)
+
 # how many functions there are
 def Code.count() -> Nat:
-  1n
+  3n
 
 # i, t, v: the slot i gets the state t and the value v; none when there is no such slot. Slots
-# below it that were never used are free
+# below it that were not used are free
 def Fun.put(+b: Nat, +s: Slots) -> Nt.Fun:
   +i = Rt.L(0n)
   Rt.Def(Code.put(b), 3n, Rt.Lt(i, Exp.used(), Slots.set(s, i, Rt.L(1n), Rt.L(2n), Rt.Ret(Nt.Wd.num{0n})),
@@ -117,9 +123,20 @@ def Fun.put(+b: Nat, +s: Slots) -> Nt.Fun:
 def Slot.put(b: Nat, i: Nt.Exp, t: State, v: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
   Nt.Ins.call{Code.put(b), [i, Rt.N(State.number(t)), v], c}
 
-# the number of the slot i is free again
-def Slot.free(b: Nat, i: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
-  Slot.put(b, i, State.free{}, Rt.W(Nt.Wd.nil{}), c)
+# i: the slot i is free
+def Fun.free(b: Nat, +s: Slots) -> Nt.Fun:
+  Rt.Def(Code.free(b), 1n, Rt.Lt(Rt.L(0n), Exp.used(), Slots.set(s, Rt.L(0n), Rt.N(State.number(State.free{})), Rt.W(Nt.Wd.nil{}), Rt.Go(Code.trim(b), [])), Rt.Ret(Nt.Wd.num{0n})))
 
-def Slots.funs(b: Nat, s: Slots) -> List<&2, Nt.Fun>:
-  [Fun.put(b, s)]
+# leave out the free slots at the end. Each one was put there once, so this adds nothing to the
+# cost of a slot
+def Fun.trim(+b: Nat, s: Slots) -> Nt.Fun:
+  +last = Rt.L(0n)
+  Rt.Def(Code.trim(b), 0n, Rt.Eq(Exp.used(), Rt.N(0n), Rt.Ret(Nt.Wd.num{0n}), Nt.Ins.let{Rt.Sub(Exp.used(), Rt.N(1n)),
+    Slot.is(s, last, State.free{}, Nt.Ins.store{Rt.A(Used.at()), 0n, last, Rt.Go(Code.trim(b), [])}, Rt.Ret(Nt.Wd.num{0n}))}))
+
+# the slot i is free, and its number can be used again. Binds a number
+def Slot.free(b: Nat, i: Nt.Exp, c: Nt.Ins) -> Nt.Ins:
+  Nt.Ins.call{Code.free(b), [i], c}
+
+def Slots.funs(+b: Nat, +s: Slots) -> List<&2, Nt.Fun>:
+  [Fun.put(b, s), Fun.free(b, s), Fun.trim(b, s)]

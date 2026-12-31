@@ -316,7 +316,7 @@ def Fun.read(+b: Nat, offer: Nt.Ins) -> Nt.Fun:
     Rt.Go(Code.bits(b), [Rt.L(0n), Rt.L(1n), Rt.L(2n), Rt.L(3n), Rt.L(4n), Rt.L(6n)]))) : Nt.Ins}
   +rest = {Tag.is(Tag.nil(), Read.push(b, Rt.L(3n), Rt.W(Nt.Wd.nil{})), Tag.is(Tag.con(), Read.con(b),
     Tag.is(Tag.odd(), Read.name(b, Read.push(b, Rt.L(3n), Rt.Op1(Nt.Op.odd{}, Rt.L(7n)))), Tag.is(Tag.hole(), Read.push(b, Rt.L(3n), Rt.W(Nt.Wd.opq{})),
-      Tag.is(Tag.child(), Read.push(b, Rt.L(3n), Nt.Exp.load{Rt.Plus(Nt.Exp.load{Rt.A(Kids.at()), 0n}, Rt.Op1(Nt.Op.num{}, Rt.L(4n))), 0n}), Tag.is(Tag.offer(), offer, No())))))) : Nt.Ins}
+      Tag.is(Tag.child(), Read.push(b, Rt.L(3n), Rt.Op1(Nt.Op.share{}, Nt.Exp.load{Rt.Plus(Nt.Exp.load{Rt.A(Kids.at()), 0n}, Rt.Op1(Nt.Op.num{}, Rt.L(4n))), 0n})), Tag.is(Tag.offer(), offer, No())))))) : Nt.Ins}
   Rt.Def(Code.read(b), 4n, Rt.Eq(Rt.L(1n), Rt.L(2n), Nt.Ins.ret{Nt.Exp.load{Read.top(1n), 0n}},
     Nt.Ins.let{Cd.Half.get(Rt.L(0n), Rt.L(1n)), Nt.Ins.let{Cd.Byte.get(Rt.L(0n), Cd.Exp.skip(Rt.L(1n), 4n)), Nt.Ins.let{Cd.Exp.right(Cd.Half.get(Rt.L(0n), Cd.Exp.skip(Rt.L(1n), 4n)), 8n),
       Tag.is(Tag.ctor(), Read.ctor(b), Tag.below(Tag.ctor(), Tag.below(3, one, pair), Tag.below(Tag.fun(), num, rest)))}}}))

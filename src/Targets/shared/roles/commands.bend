@@ -9,7 +9,8 @@ import ./slots.bend as Ss
 # ====================
 #
 # What both roles read in a row of commands (Pair/role.bend): a value as the cells that it has, and
-# the cells that are free again. The value of a cell stays in its slot until then.
+# the cells that are free again. The value of a cell stays in its slot until then, and other cells
+# can point to it too: so its word says that it has more than one owner.
 
 # the numbers of the functions here, of the codec, of a block and of the slots, and the slots
 type Ways is Data:
@@ -54,7 +55,7 @@ def Fun.handle(w: Ways) -> Nt.Fun:
           Nt.Ins.call{Code.kids(b), [p, Exp.next(), Rt.L(6n), Rt.Op1(Nt.Op.num{}, Rt.L(5n)), Rt.W(Nt.Wd.num{0n})],
             Cd.Field.get(c, p, Exp.next(), Nt.Ins.let{Exp.next(), Nt.Ins.let{Nt.Exp.op{Nt.Op.add{}, Rt.L(9n), Rt.Op1(Nt.Op.num{}, Rt.L(8n))}, Rt.If1(Nt.Test.none{}, Rt.L(7n), next,
               Nt.Ins.store{Rt.A(Bl.Kids.at()), 0n, Rt.L(6n), Nt.Ins.call{Bl.Code.read(bl), [p, Rt.L(9n), Rt.L(10n), Rt.Plus(hp, Rt.Op1(Nt.Op.words{}, Rt.Op1(Nt.Op.num{}, Rt.L(8n))))],
-                Rt.If1(Nt.Test.none{}, Rt.L(11n), next, Ss.Slot.put(sl, Ss.Slot.cell(Rt.L(4n)), Ss.State.value{}, Rt.L(11n), next))}})}})}}}))))
+                Rt.If1(Nt.Test.none{}, Rt.L(11n), next, Ss.Slot.put(sl, Ss.Slot.cell(Rt.L(4n)), Ss.State.value{}, Rt.Op1(Nt.Op.share{}, Rt.L(11n)), next))}})}})}}}))))
 
 def Kids.next(b: Nat, ok: Nt.Exp) -> Nt.Ins:
   Rt.Go(Code.kids(b), [Rt.L(0n), Exp.next(), Rt.Plus(Rt.L(2n), Rt.N(1n)), Rt.Sub(Rt.L(3n), Rt.N(1n)), ok])
