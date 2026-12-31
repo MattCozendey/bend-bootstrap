@@ -16,79 +16,28 @@ import ../../../../Compiler/Runtime/proofs/gc_ops.bend as O
 import ../../../../Compiler/Runtime/proofs/arr_ops.bend as Ao
 import ../../../../Compiler/Runtime/proofs/gc_fits.bend as Ft
 import ../../../../Compiler/Select/proofs/turn_bytes.bend as By
-import ../../../Pair/Model/impl.bend as F
 import ../../../../Compiler/Select/impl.bend as Sl
-import ../../../../Shared/proofs/num.bend as N
 import ../codec.bend as Cd
 import ../slots.bend as Ss
 import ../commands.bend as Cm
 import ../../../../Shared/proofs/u32.bend as Ub
 import ./field_spec.bend as S
 import ./field_read.bend as Fr
+import ./row_bytes.bend as Rb
 import ./slots_table.bend as T
 import ./slots_run.bend as R
 import ./slots_free.bend as Fe
 
-# Rows of names
-# -------------
-
-def go.if(b: Bool, +n: Nat, +tail: S.Bytes(), +k: Nat, ih: {F.Field.go(k, Nat.div(n, 128n), tail) == S.Plus(F.Field.go(k, Nat.div(n, 128n), Nil{}), tail) : S.Bytes()}) ->
-  {F.Field.write(b, n, tail, m => bs => F.Field.go(k, m, bs)) == S.Plus(F.Field.write(b, n, Nil{}, m => bs => F.Field.go(k, m, bs)), tail) : S.Bytes()}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      Equal.cong(S.Bytes(), S.Bytes(), r => Con{N.from(8n, Nat.add(128n, Nat.mod(n, 128n))), r}, F.Field.go(k, Nat.div(n, 128n), tail), S.Plus(F.Field.go(k, Nat.div(n, 128n), Nil{}), tail), ih)
-
-def go.app(k: Nat, +n: Nat, +tail: S.Bytes()) -> {F.Field.go(k, n, tail) == S.Plus(F.Field.go(k, n, Nil{}), tail) : S.Bytes()}:
-  match k:
-    case 0n:
-      {==}
-    case 1n+(+j):
-      go.if(Nat.is_lt(n, 128n), n, tail, j, go.app(j, Nat.div(n, 128n), tail))
-
-# what Name.put and Names.put of Pair/role.bend put
-def Name(v: U32, tail: S.Bytes()) -> S.Bytes():
-  F.Field.put(U32.to_nat(v), tail)
-
-def Names(ns: List<&2, U32>, tail: S.Bytes()) -> S.Bytes():
-  match ns:
-    case Nil{}:
-      tail
-    case Con{v, rest}:
-      Name(v, Names(rest, tail))
-
-# a name is its field, and then the rest
-def name.app(+v: U32, +tail: S.Bytes()) -> {Name(v, tail) == S.Plus(S.Field(v), tail) : S.Bytes()}:
-  go.app(U32.to_nat(v), U32.to_nat(v), tail)
-
-# the bytes before the ones that are read next, after the names ns
-def End(ns: List<&2, U32>, +bs: S.Bytes()) -> S.Bytes():
-  match ns:
-    case Nil{}:
-      bs
-    case Con{+v, rest}:
-      End(rest, S.Plus(bs, S.Field(v)))
-
-def plus.plus(+a: S.Bytes(), +b: S.Bytes(), +c: S.Bytes()) -> {S.Plus(S.Plus(a, b), c) == S.Plus(a, S.Plus(b, c)) : S.Bytes()}:
-  K.app.assoc(Word(8n), a, b, c)
-
-def end.is(ns: List<&2, U32>, +bs: S.Bytes(), +cs: S.Bytes()) -> {S.Plus(End(ns, bs), cs) == S.Plus(bs, Names(ns, cs)) : S.Bytes()}:
-  match ns:
-    case Nil{}:
-      {==}
-    case Con{+v, +rest}:
-      +ys = Names(rest, cs)
-      Equal.trans(S.Bytes(), S.Plus(End(rest, S.Plus(bs, S.Field(v))), cs), S.Plus(S.Plus(bs, S.Field(v)), ys), S.Plus(bs, Name(v, ys)), end.is(rest, S.Plus(bs, S.Field(v)), cs),
-        (%Equal.sym(S.Bytes(), Name(v, ys), S.Plus(S.Field(v), ys), name.app(v, ys)) : {S.Plus(S.Plus(bs, S.Field(v)), ys) == S.Plus(bs, _) : S.Bytes()}; plus.plus(bs, S.Field(v), ys)))
+# Rows
+# ----
 
 # the row xs is at the address e, past the slots
 def Row(+xs: S.Bytes(), +m: T.Mem(), +e: Nat, +a: Nat, +c: Nat, +end: Nat, +g: Hp.Eng) -> Data:
   Gc.And(S.Room(xs, e, end, g), Gc.And(By.words(xs, m, e), Gc.Le(Nat.add(c, Nat.add(a, c)), e)))
 
-def row.next(+v: U32, +bs: S.Bytes(), +cs: S.Bytes(), +m: T.Mem(), +e: Nat, +a: Nat, +c: Nat, +end: Nat, +g: Hp.Eng, h: Row(S.Plus(bs, Name(v, cs)), m, e, a, c, end, g)) -> Row(S.Plus(S.Plus(bs, S.Field(v)), cs), m, e, a, c, end, g):
-  %Equal.sym(S.Bytes(), S.Plus(S.Plus(bs, S.Field(v)), cs), S.Plus(bs, S.Plus(S.Field(v), cs)), plus.plus(bs, S.Field(v), cs)) : Row(_, m, e, a, c, end, g)
-  %name.app(v, cs) : Row(S.Plus(bs, _), m, e, a, c, end, g)
+def row.next(+v: U32, +bs: S.Bytes(), +cs: S.Bytes(), +m: T.Mem(), +e: Nat, +a: Nat, +c: Nat, +end: Nat, +g: Hp.Eng, h: Row(S.Plus(bs, Rb.Name(v, cs)), m, e, a, c, end, g)) -> Row(S.Plus(S.Plus(bs, S.Field(v)), cs), m, e, a, c, end, g):
+  %Equal.sym(S.Bytes(), S.Plus(S.Plus(bs, S.Field(v)), cs), S.Plus(bs, S.Plus(S.Field(v), cs)), Rb.plus.plus(bs, S.Field(v), cs)) : Row(_, m, e, a, c, end, g)
+  %Rb.name.app(v, cs) : Row(S.Plus(bs, _), m, e, a, c, end, g)
   h
 
 def out.of(+b: Nat, +a: Nat, +c: Nat, +lo: Gc.Le(32n, a), +h: Gc.Le(Nat.add(c, Nat.add(a, c)), b)) -> Fe.Out(b, a, c):
@@ -215,7 +164,7 @@ def step.next(+v: U32, +bs: S.Bytes(), +xs: T.Slots(), +m: T.Mem(), +a: Nat, +c:
   Equal.trans(Nt.Wd, Nt.Mem.get(Step.mem(v, bs, xs, m, a, c), 24n), Nt.Mem.get(n, 24n), w, Fe.free.same(Nat.is_lt(Cell(v), T.Len(xs)), xs, n, a, c, Cell(v), 24n, {==}, hc, out.low(24n, a, c, lo, {==})), Me.get.same(m, 24n, w))
 
 def step.row(+v: U32, +bs: S.Bytes(), +cs: S.Bytes(), +xs: T.Slots(), +m: T.Mem(), +e: Nat, +a: Nat, +c: Nat, +end: Nat, +g: Hp.Eng, +lo: Gc.Le(32n, a), +hc: Gc.Le(T.Len(xs), c), +past: Gc.Le(Nat.add(c, Nat.add(a, c)), e),
-  +h: Row(S.Plus(bs, Name(v, cs)), m, e, a, c, end, g)) -> Row(S.Plus(S.Plus(bs, S.Field(v)), cs), Step.mem(v, bs, xs, m, a, c), e, a, c, end, g):
+  +h: Row(S.Plus(bs, Rb.Name(v, cs)), m, e, a, c, end, g)) -> Row(S.Plus(S.Plus(bs, S.Field(v)), cs), Step.mem(v, bs, xs, m, a, c), e, a, c, end, g):
   +zs = S.Plus(S.Plus(bs, S.Field(v)), cs)
   +k = Nt.Byte.words(By.len(zs))
   +n = {Read.mem(v, bs, m) : T.Mem()}
@@ -262,17 +211,17 @@ def evict.args(+m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +end: Nat, +e: {end == Nat.
 
 # FACT: evict frees the slots of the cells ns, and gives the place after them
 def evict.run(ns: List<&2, U32>, q: Nat, +bs: S.Bytes(), +cs: S.Bytes(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +e: Nat, +a: Nat, +c: Nat, +end: Nat, +p: R.Place(a, c, end, g), +b: Nat, +cd: Nat, +bl: Nat, +sl: Nat, +fs: R.Funs(),
-  +fd: Found(b, cd, bl, sl, a, c, fs), +row: Row(S.Plus(bs, Names(ns, cs)), m, e, a, c, end, g), +t: T.Table(xs, m, a, c), small: Smalls(ns), +fits: Gc.Le(1n+len(ns), end), +steps: Gc.Le(Nat.add(len(ns), 8n+c), q)) ->
-  {Gc.Fn.run(q, Nt.Fn.rt{Cm.Code.evict(b)}, Evict.args(e, bs, len(ns)), R.St(m, r, g), fs) == Nt.Res.ret{Nt.Wd.num{By.len(End(ns, bs))}, R.St(Evict.mem(ns, bs, xs, m, a, c), r, g)} : Nt.Res}:
+  +fd: Found(b, cd, bl, sl, a, c, fs), +row: Row(S.Plus(bs, Rb.Names(ns, cs)), m, e, a, c, end, g), +t: T.Table(xs, m, a, c), small: Smalls(ns), +fits: Gc.Le(1n+len(ns), end), +steps: Gc.Le(Nat.add(len(ns), 8n+c), q)) ->
+  {Gc.Fn.run(q, Nt.Fn.rt{Cm.Code.evict(b)}, Evict.args(e, bs, len(ns)), R.St(m, r, g), fs) == Nt.Res.ret{Nt.Wd.num{By.len(Rb.End(ns, bs))}, R.St(Evict.mem(ns, bs, xs, m, a, c), r, g)} : Nt.Res}:
   match ns q p fd row small:
     case ns 0n _ _ _ _:
-      K.ff({Gc.Fn.run(0n, Nt.Fn.rt{Cm.Code.evict(b)}, Evict.args(e, bs, len(ns)), R.St(m, r, g), fs) == Nt.Res.ret{Nt.Wd.num{By.len(End(ns, bs))}, R.St(Evict.mem(ns, bs, xs, m, a, c), r, g)} : Nt.Res}, K.le.trans(1n, Nat.add(len(ns), 8n+c), 0n, some.steps(len(ns), 7n+c), steps))
+      K.ff({Gc.Fn.run(0n, Nt.Fn.rt{Cm.Code.evict(b)}, Evict.args(e, bs, len(ns)), R.St(m, r, g), fs) == Nt.Res.ret{Nt.Wd.num{By.len(Rb.End(ns, bs))}, R.St(Evict.mem(ns, bs, xs, m, a, c), r, g)} : Nt.Res}, K.le.trans(1n, Nat.add(len(ns), 8n+c), 0n, some.steps(len(ns), 7n+c), steps))
     case Nil{} 1n+(+u) _ Tuple{+fe, _} _ _:
       Do.fun.run(Cm.Fun.evict(Cm.Ways{b, cd, bl, sl, Ss.Slots{a, c}}), u, Evict.args(e, bs, 0n), R.St(m, r, g), fs, Nt.Res.ret{Nt.Wd.num{By.len(bs)}, R.St(m, r, g)}, fe, {==}, Inl{({==}, (Nt.Wd.num{By.len(bs)}, ({==}, {==})))})
     case Con{+v, +rest} 1n+(+u) Tuple{+eq, Tuple{+cap, Tuple{+lo, +le}}} Tuple{+fe, Tuple{+fr, Tuple{+ff, +ft}}} Tuple{+room, Tuple{+ws, +past}} Tuple{+sv, +sr}:
       +n = len(rest)
       +ls = Evict.args(e, bs, 1n+n)
-      +ys = Names(rest, cs)
+      +ys = Rb.Names(rest, cs)
       +low = {R.low.end(a, c, end, lo, le) : Gc.Le(32n, end)}
       +hc = {table.few(xs, m, a, c, t) : Gc.Le(T.Len(xs), c)}
       +m1 = {Read.mem(v, bs, m) : T.Mem()}
@@ -281,13 +230,13 @@ def evict.run(ns: List<&2, U32>, q: Nat, +bs: S.Bytes(), +cs: S.Bytes(), +xs: T.
       +lt = Nat.is_lt(Cell(v), T.Len(xs))
       +xs2 = {Fe.Free(lt, xs, Cell(v)) : T.Slots()}
       +w = {Nt.Wd.num{By.len(bs2)} : Nt.Wd}
-      +z = {Nt.Res.ret{Nt.Wd.num{By.len(End(rest, bs2))}, R.St(Evict.mem(rest, bs2, xs2, m2, a, c), r, g)} : Nt.Res}
+      +z = {Nt.Res.ret{Nt.Wd.num{By.len(Rb.End(rest, bs2))}, R.St(Evict.mem(rest, bs2, xs2, m2, a, c), r, g)} : Nt.Res}
       +nf = {R.fits(n, end, cap, K.le.trans(1n+n, 2n+n, end, L.le.up(1n, 1n+n), fits)) : {Nt.Nat.fits(n) == True{} : Bool}}
       +su = {steps : Gc.Le(Nat.add(n, 8n+c), u)}
       +sc = {K.le.trans(8n+c, Nat.add(n, 8n+c), u, L.le.up(n, 8n+c), su) : Gc.Le(8n+c, u)}
       Do.fun.run(Cm.Fun.evict(Cm.Ways{b, cd, bl, sl, Ss.Slots{a, c}}), u, ls, R.St(m, r, g), fs, z, fe, {==},
         Inr{({==}, ([Nt.Wd.adr{e}, Nt.Wd.num{By.len(bs)}, S.Wd.u32(0), S.Wd.u32(1)], (S.Wd.u32(v), (R.St(m1, r, g), ({==}, (
-          S.field.read(fs, cd, fr, m, r, g, e, end, bs, v, ys, (%name.app(v, ys) : S.Room(S.Plus(bs, _), e, end, g); room), (%name.app(v, ys) : By.words(S.Plus(bs, _), m, e); ws), K.le.trans(25n, 32n, end, {==}, low), u, K.le.trans(5n, 8n+c, u, K.le.of_zero(3n+c), sc)),
+          S.field.read(fs, cd, fr, m, r, g, e, end, bs, v, ys, (%Rb.name.app(v, ys) : S.Room(S.Plus(bs, _), e, end, g); room), (%Rb.name.app(v, ys) : By.words(S.Plus(bs, _), m, e); ws), K.le.trans(25n, 32n, end, {==}, low), u, K.le.trans(5n, 8n+c, u, K.le.of_zero(3n+c), sc)),
           ([Nt.Wd.num{Cell(v)}], (Nt.Wd.num{0n}, (R.St(m2, r, g), (one.arg(m1, r, g, Nt.Wds.snoc(ls, S.Wd.u32(v)), Ss.Slot.cell(Rt.L(3n)), Cell(v), cell.exp(m1, r, g, Nt.Wds.snoc(ls, S.Wd.u32(v)), Rt.L(3n), v, {==}, sv)), (
             Fe.free.run(lt, u, sl, xs, m1, r, g, a, c, end, (eq, (cap, (lo, le))), fs, ff, ft, Cell(v), {==}, table.low(xs, m, a, c, 24n, w, lo, {==}, t), K.le.trans(2n+T.Len(xs), 8n+c, u, K.le.trans(2n+T.Len(xs), 2n+c, 8n+c, hc, L.le.up(6n, c)), sc)),
             ([Nt.Wd.adr{e}, w, Nt.Wd.num{n}], (evict.args(m2, r, g, end, eq, low, w, Nt.Wd.adr{e}, Nt.Wd.num{By.len(bs)}, n, S.Wd.u32(v), Nt.Wd.num{0n}, nf, step.next(v, bs, xs, m, a, c, lo, hc)),
