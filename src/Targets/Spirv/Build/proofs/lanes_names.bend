@@ -49,10 +49,6 @@ def Flag.finds() -> Type:
   @+h: Nt.Home -> @+k: Nat -> @+bs: Bs() -> Yes(Fs.Blocks.are_of(bs, h, k)) -> @+u: Gb.Loud() -> @+g: Nt.Fn -> Yes(M.Fork(M.Table(bs), u, g)) ->
     Hp.Ex(Nat, n => Hp.Ex(Fl.Code, c => Gc.And({Fl.Block.find(bs, g) == Some{Fl.Block{g, Fl.Way.frame{}, n, c}} : Maybe<&2, Fl.Block>}, Yes(Fk.Block.is_quiet(Fl.Block{g, Fl.Way.frame{}, n, c})))))
 
-# STATEMENT: the hoist of frames keeps the names of a home
-def Hoist.names() -> Type:
-  @+h: Nt.Home -> @+u: Nat -> @+bs: Bs() -> Yes(Fs.Blocks.are_of(bs, h, u)) -> Yes(Fs.Blocks.are_of(Gb.Blocks.hoist(bs), h, u))
-
 # STATEMENT: the function of the block of a frame
 def Frame.fun() -> Type:
   @+h: Nt.Home -> @+all: Bs() -> @+f: Nt.Fn -> @+n: Nat -> @+c: Fl.Code ->
@@ -324,23 +320,6 @@ def flag.of(+h: Nt.Home, +k: Nat, +bs: Bs(), +a: Yes(Fs.Blocks.are_of(bs, h, k))
 
 def flag.finds() -> Flag.finds():
   +h => +k => +bs => +a => +u => +g => f => flag.of(h, k, bs, a, g, M.flag()(bs, u, g, f))
-
-def hoist.at(b: Fl.Block, +t: Gb.Hoists(), +f: Nt.Fn) -> {Fl.Block.is_at(Gb.Block.hoist(b, t), f) == Fl.Block.is_at(b, f) : Bool}:
-  match b:
-    case Fl.Block{+g, +w, +n, +c}:
-      {==}
-
-def hoist.in(bs: Bs(), +t: Gb.Hoists(), +h: Nt.Home, +u: Nat, +a: Yes(Fs.Blocks.are_of(bs, h, u))) -> Yes(Fs.Blocks.are_of(Gb.Blocks.hoist.in(bs, t), h, u)):
-  match bs:
-    case Nil{}:
-      {==}
-    case Con{+b, +rest}:
-      K.and.i(Fl.Block.is_at(Gb.Block.hoist(b, t), Fn(h, u)), Fs.Blocks.are_of(Gb.Blocks.hoist.in(rest, t), h, 1n+u),
-        Equal.trans(Bool, Fl.Block.is_at(Gb.Block.hoist(b, t), Fn(h, u)), Fl.Block.is_at(b, Fn(h, u)), True{}, hoist.at(b, t, Fn(h, u)), K.and.l(Fl.Block.is_at(b, Fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), a)),
-        hoist.in(rest, t, h, 1n+u, K.and.r(Fl.Block.is_at(b, Fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), a)))
-
-def hoist() -> Hoist.names():
-  +h => +u => +bs => +a => hoist.in(bs, Gb.Hoists.of(bs, Gb.Hoists.all(bs, Bt.BitTree.none{}), Bt.BitTree.none{}), h, u, a)
 
 # The function of a frame
 # -----------------------

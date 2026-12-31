@@ -367,8 +367,8 @@ def label.of.bounds(+os: Lc.Ops(), +k: Re.Bs(), +f: Ll.Few(Lc.Run(os)), p: Ll.Po
        {U32.is_lt(Lk.Label.of(k, Lc.Run(os)), 16777216) == True{} : Bool}):
   label.of.bounds.if(Sd.Name.is_eq(k, Nt.Name.bool(False{})), Sd.Name.is_eq(k, Nt.Name.bool(True{})), os, k, f, p)
 
-def label.of.is(+ps: Pl.Places, +os: Lc.Ops(), +k: Re.Bs(), +f: Ll.Few(Lc.Run(os)), p: Ll.Pos(Lc.Count(os, k))) ->
-  Re.Label(Re.Nums{ps, Lc.Run(os)}, k):
+def label.of.is(+ps: Pl.Places, +ms: Re.Marks(), +os: Lc.Ops(), +k: Re.Bs(), +f: Ll.Few(Lc.Run(os)), p: Ll.Pos(Lc.Count(os, k))) ->
+  Re.Label(Re.Nums{ps, Lc.Run(os), ms}, k):
   (Lk.Label.of(k, Lc.Run(os)), ({==}, label.of.bounds(os, k, f, p)))
 
 def num.ne64(-G: Type, +os: Lc.Ops(), +k: Re.Bs(), +f: Ll.Few(Lc.Run(os)), +e: {Ll.Num(os, k) == 64 : U32}) -> G:
@@ -442,48 +442,48 @@ def BodiesLabels(bs: List<&2, Cd.Body>, +n: Re.Nums) -> Data:
     case Con{Cd.Body{_, _, _, ws}, rest}:
       K.P2(WordsLabels(ws, n), BodiesLabels(rest, n))
 
-def words.labels.go(ws: List<&2, Cd.Word32>, +r: Lc.Ops(), +rest_b: List<&2, Cd.Body>, +ps: Pl.Places,
+def words.labels.go(ws: List<&2, Cd.Word32>, +r: Lc.Ops(), +rest_b: List<&2, Cd.Body>, +ms: Re.Marks(), +ps: Pl.Places,
   +f: Ll.Few(Lc.Run(Bodies.ops(rest_b, Words.ops(ws, r))))) ->
-  WordsLabels(ws, Re.Nums{ps, Lc.Run(Bodies.ops(rest_b, Words.ops(ws, r)))}):
+  WordsLabels(ws, Re.Nums{ps, Lc.Run(Bodies.ops(rest_b, Words.ops(ws, r))), ms}):
   match ws:
     case Nil{}:
       Unit{}
     case Con{Cd.Word32.label{+k}, +rest}:
-      (label.of.is(ps, Bodies.ops(rest_b, Words.ops(rest, Con{Lc.Op.more{k}, r})), k, f,
+      (label.of.is(ps, ms, Bodies.ops(rest_b, Words.ops(rest, Con{Lc.Op.more{k}, r})), k, f,
          bodies.ops.keep(rest_b, Words.ops(rest, Con{Lc.Op.more{k}, r}), k,
            words.ops.keep(rest, Con{Lc.Op.more{k}, r}, k, ops.more.here(k, r)))),
-       words.labels.go(rest, Con{Lc.Op.more{k}, r}, rest_b, ps, f))
+       words.labels.go(rest, Con{Lc.Op.more{k}, r}, rest_b, ms, ps, f))
     case Con{Cd.Word32.high{+k, _}, +rest}:
-      (label.of.is(ps, Bodies.ops(rest_b, Words.ops(rest, Con{Lc.Op.more{k}, r})), k, f,
+      (label.of.is(ps, ms, Bodies.ops(rest_b, Words.ops(rest, Con{Lc.Op.more{k}, r})), k, f,
          bodies.ops.keep(rest_b, Words.ops(rest, Con{Lc.Op.more{k}, r}), k,
            words.ops.keep(rest, Con{Lc.Op.more{k}, r}, k, ops.more.here(k, r)))),
-       words.labels.go(rest, Con{Lc.Op.more{k}, r}, rest_b, ps, f))
+       words.labels.go(rest, Con{Lc.Op.more{k}, r}, rest_b, ms, ps, f))
     case Con{Cd.Word32.k{_}, +rest}:
-      words.labels.go(rest, r, rest_b, ps, f)
+      words.labels.go(rest, r, rest_b, ms, ps, f)
     case Con{Cd.Word32.fn{_}, +rest}:
-      words.labels.go(rest, r, rest_b, ps, f)
+      words.labels.go(rest, r, rest_b, ms, ps, f)
 
-def bodies.labels.go(bs: List<&2, Cd.Body>, +r: Lc.Ops(), +ps: Pl.Places,
+def bodies.labels.go(bs: List<&2, Cd.Body>, +ms: Re.Marks(), +r: Lc.Ops(), +ps: Pl.Places,
   +f: Ll.Few(Lc.Run(Bodies.ops(bs, r)))) ->
-  BodiesLabels(bs, Re.Nums{ps, Lc.Run(Bodies.ops(bs, r))}):
+  BodiesLabels(bs, Re.Nums{ps, Lc.Run(Bodies.ops(bs, r)), ms}):
   match bs:
     case Nil{}:
       Unit{}
     case Con{Cd.Body{_, _, _, +ws}, +rest}:
-      (words.labels.go(ws, r, rest, ps, f), bodies.labels.go(rest, Words.ops(ws, r), ps, f))
+      (words.labels.go(ws, r, rest, ms, ps, f), bodies.labels.go(rest, ms, Words.ops(ws, r), ps, f))
 
 # LAW: Labels.of starting from Lb.Labels.none() satisfies LabelsOk and BodiesLabels when Labels.fit holds
-def labels.program(+bs: List<&2, Cd.Body>, +ps: Pl.Places,
+def labels.program(+bs: List<&2, Cd.Body>, +ms: Re.Marks(), +ps: Pl.Places,
   +hres: {Lk.Labels.fit(Lk.Labels.of(bs, Lb.Labels.none())) == True{} : Bool}) ->
   K.P2(LabelsOk(Lk.Labels.of(bs, Lb.Labels.none())),
-    BodiesLabels(bs, Re.Nums{ps, Lk.Labels.of(bs, Lb.Labels.none())})):
+    BodiesLabels(bs, Re.Nums{ps, Lk.Labels.of(bs, Lb.Labels.none()), ms})):
   +ls = Lk.Labels.of(bs, Lb.Labels.none())
   +os = Bodies.ops(bs, Nil{})
   +erun : {ls == Lc.Run(os) : Lb.Labels} = labels.of.run(bs, Nil{})
   +hf : Ll.Few(ls) = labels.fit.few(ls, hres)
   +hfr : Ll.Few(Lc.Run(os)) = (%erun : Ll.Few(_); hf)
   ((os, (erun, hf)),
-   (%Equal.sym(Lb.Labels, ls, Lc.Run(os), erun) : BodiesLabels(bs, Re.Nums{ps, _}); bodies.labels.go(bs, Nil{}, ps, hfr)))
+   (%Equal.sym(Lb.Labels, ls, Lc.Run(os), erun) : BodiesLabels(bs, Re.Nums{ps, _, ms}); bodies.labels.go(bs, ms, Nil{}, ps, hfr)))
 
 # Pigeonhole bound on Lb.Labels.others (for Build/proofs/{plain_labs,status}.bend)
 # --------------------------------------------------------------------------------
@@ -952,9 +952,9 @@ def places.absent(bs: List<&2, Cd.Body>, +at: U32, +t: Nm.Trie<U32>, +k: Re.Bs()
         places.absent(rest, U32.add(at, len), Nm.Trie.set(U32, Lk.Fn.key(f), Some{at}, t), k, hrest),
         Nmp.get.other(U32, k, Lk.Fn.key(f), Some{at}, t, hne))
 
-def places.trie.at(bs: List<&2, Cd.Body>, +at: U32, +t: Nm.Trie<U32>, +full: List<&2, Cd.Body>, +ls: Lb.Labels,
+def places.trie.at(bs: List<&2, Cd.Body>, +at: U32, +t: Nm.Trie<U32>, +full: List<&2, Cd.Body>, +ls: Lb.Labels, +ms: Re.Marks(),
   +et: {Pt.Places.of(bs, at, t) == Pt.Places.of(full, 5, Nm.Trie.empty{}) : Nm.Trie<U32>},
-  hd: DistinctKeys(bs)) -> PlacesAt(bs, at, Re.Nums{Lk.Bodies.places(full), ls}):
+  hd: DistinctKeys(bs)) -> PlacesAt(bs, at, Re.Nums{Lk.Bodies.places(full), ls, ms}):
   match bs et hd:
     case Nil{} _ _:
       Unit{}
@@ -976,12 +976,12 @@ def places.trie.at(bs: List<&2, Cd.Body>, +at: U32, +t: Nm.Trie<U32>, +full: Lis
               Nm.Trie.get(U32, Lk.Fn.key(f), t1), Some{at},
               places.absent(rest, U32.add(at, len), t1, Lk.Fn.key(f), habs),
               Nmp.get.same(U32, Lk.Fn.key(f), Some{at}, t))))
-      (hp, places.trie.at(rest, U32.add(at, len), t1, full, ls, et0, hd_r))
+      (hp, places.trie.at(rest, U32.add(at, len), t1, full, ls, ms, et0, hd_r))
 
 # LAW: Bodies.places assigns every distinct-key body its exact running offset from 5
-def places.of(+bs: List<&2, Cd.Body>, +ls: Lb.Labels, hd: DistinctKeys(bs)) ->
-  PlacesAt(bs, 5, Re.Nums{Lk.Bodies.places(bs), ls}):
-  places.trie.at(bs, 5, Nm.Trie.empty{}, bs, ls, {==}, hd)
+def places.of(+bs: List<&2, Cd.Body>, +ls: Lb.Labels, +ms: Re.Marks(), hd: DistinctKeys(bs)) ->
+  PlacesAt(bs, 5, Re.Nums{Lk.Bodies.places(bs), ls, ms}):
+  places.trie.at(bs, 5, Nm.Trie.empty{}, bs, ls, ms, {==}, hd)
 
 def is_none.some(m: Maybe<&2, U32>, h: {Maybe.is_none(&2, U32, m) == False{} : Bool}) ->
   Sigma<&2, &2, U32, x => {m == Some{x} : Maybe<&2, U32>}>:

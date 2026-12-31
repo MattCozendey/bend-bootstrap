@@ -16,6 +16,7 @@ import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Machine/group.bend as G
 import ./lanes_state.bend as S
+import ./lanes_all_lists.bend as L
 import ./lanes_all_proof.bend as Ap
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
@@ -55,20 +56,34 @@ def older(+x: U32, +e: U32, +l: S.Yes(U32.is_lt(e, Lim())), h: S.Yes(U32.is_lt(x
 def Old(+g: N.Prog, +e: U32, +v: Mm.Buffers) -> Data:
   Hp.Ex(U32, x => Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), x), S.Yes(U32.is_lt(x, e))))
 
-def lane.old(+g: N.Prog, +e: U32, +l: S.Yes(U32.is_lt(e, Lim())), +v: Mm.Buffers, -A: Data, h: Gc.Alt(Old(g, e, v), Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), A))) -> Old(g, U32.inc(e), v):
+# it used its piece in the epoch e, or before
+def made.old(+g: N.Prog, +e: U32, +l: S.Yes(U32.is_lt(U32.inc(e), Lim())), +v: Mm.Buffers, h: N.Made.before(v, N.Prog.two(g), e)) -> N.Made.before(v, N.Prog.two(g), U32.inc(e)):
   match h:
-    case Inl{(+x, (+k, lt))}:
-      (x, (k, older(x, e, l, lt)))
-    case Inr{(+k, _)}:
-      (e, (k, lt.self(e, l)))
+    case (+x, (a, b)):
+      (x, (a, older(x, U32.inc(e), l, b)))
 
-def lanes.old(n: Nat, +g: N.Prog, +e: U32, +l: S.Yes(U32.is_lt(e, Lim())), +o: Nat, +ts: List<&2, S.Task>, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32, +o2: Nat, +ts2: List<&2, S.Task>, +said2: List<&2, Nat>, +cs2: S.Cells, +p2: U32, +k2: U32, +c2: U32,
-  h: N.Lanes.now(n, g, e, o, ts, said, cs, bs, p, k, c)) -> N.Lanes.now(n, g, U32.inc(e), o2, ts2, said2, cs2, bs, p2, k2, c2):
+def piece.old(+g: N.Prog, +e: U32, +l: S.Yes(U32.is_lt(U32.inc(e), Lim())), +q: Nat, cs: S.Cells, +bs: Mm.Buffers, +v: Mm.Buffers, +p: U32, +k: U32, +c: U32, +b: Bool, h: N.Piece.now(g, e, q, cs, bs, v, p, k, c, b)) -> N.Made.before(v, N.Prog.two(g), U32.inc(e)):
+  match cs h:
+    case S.Cells{_, _, _, _} Inl{(a, _)}:
+      (U32.inc(e), (a, lt.self(U32.inc(e), l)))
+    case S.Cells{_, _, _, _} Inr{(a, _)}:
+      made.old(g, e, l, v, a)
+
+def lane.old(+t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task>, +vs: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32, +q: Nat, +l: S.Yes(U32.is_lt(e, Lim())), +l2: S.Yes(U32.is_lt(U32.inc(e), Lim())), +v: Mm.Buffers,
+  h: Gc.Alt(Gc.And(Old(g, e, v), N.Made.before(v, N.Prog.two(g), e)), Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), N.Lane.has(t, g, e, o, ts, vs, cs, bs, v, p, k, c, q)))) -> Gc.And(Old(g, U32.inc(e), v), N.Made.before(v, N.Prog.two(g), U32.inc(e))):
+  match h:
+    case Inl{((+x, (+k0, lt)), m)}:
+      ((x, (k0, older(x, e, l, lt))), made.old(g, e, l2, v, m))
+    case Inr{(+k0, (_, (_, d)))}:
+      ((e, (k0, lt.self(e, l))), piece.old(g, e, l2, q, cs, bs, v, p, k, c, S.Nats.has(S.Tasks.lanes(ts), 1n+q), d))
+
+def lanes.old(n: Nat, +t: N.Turn, +t2: N.Turn, +g: N.Prog, +e: U32, +l: S.Yes(U32.is_lt(e, Lim())), +l2: S.Yes(U32.is_lt(U32.inc(e), Lim())), +o: Nat, +ts: List<&2, S.Task>, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32, +o2: Nat, +ts2: List<&2, S.Task>, +said2: List<&2, Nat>, +cs2: S.Cells, +p2: U32, +k2: U32, +c2: U32,
+  h: N.Lanes.now(n, t, g, e, o, ts, said, cs, bs, p, k, c)) -> N.Lanes.now(n, t2, g, U32.inc(e), o2, ts2, said2, cs2, bs, p2, k2, c2):
   match n h:
     case 0n _:
       Unit{}
     case 1n++q Tuple{Tuple{+v, Tuple{+w, x}}, rest}:
-      ((v, (w, Inl{lane.old(g, e, l, v, N.Lane.has(g, e, o, ts, said, cs, bs, v, p, k, c, q), x)})), lanes.old(q, g, e, l, o, ts, said, cs, bs, p, k, c, o2, ts2, said2, cs2, p2, k2, c2, rest))
+      ((v, (w, Inl{lane.old(t, g, e, o, ts, said, cs, bs, p, k, c, q, l, l2, v, x)})), lanes.old(q, t, t2, g, e, l, l2, o, ts, said, cs, bs, p, k, c, o2, ts2, said2, cs2, p2, k2, c2, rest))
 
 # Boards
 # ------
@@ -91,6 +106,25 @@ def boards.now(n: Nat, +bs: Mm.Buffers, +two: Nat, +r: U32, +e: U32, +l: S.Yes(U
     case 1n++q Tuple{Tuple{+v, Tuple{+w, Tuple{+x, Tuple{+k, ep}}}}, rest}:
       ((v, (w, (x, (k, Inl{(last.epoch(x, e, ep), lt.first(e, l))})))), boards.now(q, bs, two, r, e, l, ts, zero, rest))
 
+def sub.zero(a: Nat) -> {Nat.sub(a, 0n) == a : Nat}:
+  match a:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+# the boards of the others are of the epoch before
+def pages(n: Nat, +bs: Mm.Buffers, +two: Nat, +r: U32, +e: U32, +l: S.Yes(U32.is_lt(e, Lim())), +cs: S.Cells, h: N.Boards.known(n, bs, two, r, e)) -> N.Boards.pages(n, bs, two, r, U32.inc(e), cs, 0, 0, 0):
+  match n h:
+    case 0n _:
+      Unit{}
+    case 1n++q Tuple{Tuple{+v, Tuple{+w, Tuple{+x, Tuple{+k, ep}}}}, rest}:
+      ((x, ((v, (w, k)), Inl{(last.epoch(x, e, ep), lt.first(e, l))})), pages(q, bs, two, r, e, l, cs, rest))
+
+def pages.all(+n: Nat, +bs: Mm.Buffers, +two: Nat, +r: U32, +e: U32, +l: S.Yes(U32.is_lt(e, Lim())), +cs: S.Cells, h: N.Boards.known(n, bs, two, r, e)) -> N.Boards.pages(Nat.sub(1n+n, 1n), bs, two, r, U32.inc(e), cs, 0, 0, 0):
+  %Equal.sym(Nat, Nat.sub(n, 0n), n, sub.zero(n)) : N.Boards.pages(_, bs, two, r, U32.inc(e), cs, 0, 0, 0)
+  pages(n, bs, two, r, e, l, cs, h)
+
 # The three cases
 # ---------------
 
@@ -109,6 +143,28 @@ def stops(+g: N.Prog, +s: Fl.Step, a: S.All, h: Meant(g, s, a)) -> Meant(g, s, S
   match a h:
     case S.All{+ts, +ss, +ck} Tuple{f, o}:
       (Ap.stop.fine(N.Prog.blocks(g), s, S.All{ts, ss, ck}, f), stop.real(g, s, ts, ss, ck, o))
+
+# LEMMA: as Ap.stop.fine, but the program may still go back to the checkpoint
+def halt.fine(+bs: S.Blocks(), +s: Fl.Step, a: S.All, h: S.All.fine(bs, s, a)) -> S.All.fine(bs, s, N.All.halt(a)):
+  match a:
+    case S.All{Nil{}, +ss, +ck}:
+      h
+    case S.All{Con{S.Task{+own, +hd, +p, +es}, +rest}, +ss, +ck}:
+      ((h0, _), (_, ((c1, _), (h4, k)))) = h
+      ((Ap.stop.task(bs, s, own, hd, p, es, h0), Unit{}), (Unit{}, ((Ap.lead.less(own, hd, p, es, rest, c1), (Unit{}, (Ap.lane.once(hd), (Ap.own.once(own, hd, p), Ap.point.once(p))))),
+        (Ap.text.to([S.Task{own, hd, p, Nil{}}], Nil{}, L.one.sub(Ap.Named([S.Task{own, hd, p, Nil{}}], Nil{}), Ap.Named(Con{S.Task{own, hd, p, es}, rest}, ss), Ap.stop.names(own, hd, p, es, rest, ss), Ap.text.of(Con{S.Task{own, hd, p, es}, rest}, ss, h4))), k))))
+
+def halt.with(+g: N.Prog, +s: Fl.Step, ts: List<&2, S.Task>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, h: Meant(g, s, S.All{ts, ss, ck})) -> Meant(g, s, N.All.halt(S.All{ts, ss, ck})):
+  match ts h:
+    case Nil{} h0:
+      h0
+    case Con{S.Task{+own, +hd, +p, +es}, +rest} Tuple{a, Tuple{Tuple{x, _}, k}}:
+      (halt.fine(N.Prog.blocks(g), s, S.All{Con{S.Task{own, hd, p, es}, rest}, ss, ck}, a), ((x, Unit{}), k))
+
+def halts.mean(+g: N.Prog, +s: Fl.Step, a: S.All, h: Meant(g, s, a)) -> Meant(g, s, N.All.halt(a)):
+  match a:
+    case S.All{+ts, +ss, +ck}:
+      halt.with(g, s, ts, ss, ck, h)
 
 # the call of the checkpoint is of the program
 def back.real(ck: Maybe<&2, Ss.Call>, +g: N.Prog, +s: Fl.Step, +ts: List<&2, S.Task>, +ss: List<&2, S.Said>, h: N.All.real(S.All{ts, ss, ck}, N.Prog.blocks(g), s)) -> N.All.real(S.All.back(S.All{ts, ss, ck}), N.Prog.blocks(g), s):
@@ -143,72 +199,74 @@ def stop(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Na
     case (body, (_, (first, banks))):
       (e, (a, (means, Inr{(body, (said.first(w, N.Firsts(bs, N.Prog.two(g), r, e, 1n+w, G.Mode.stop(), 0, 0, 0), first), banks))})))
 
-def sub.zero(a: Nat) -> {Nat.sub(a, 0n) == a : Nat}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
 def Known(+g: N.Prog, +r: U32, +e: U32, +n: Nat, +bs: Mm.Buffers) -> Data:
   N.Boards.known(n, bs, N.Prog.two(g), r, e)
 
 # the first lane has stopped the others: the program goes on alone, in the collection of the stop
 def halts(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +a: S.All, +bs: Mm.Buffers, means: Meant(g, s, a), +l: S.Yes(U32.is_lt(e, Lim())), +l2: S.Yes(U32.is_lt(U32.inc(e), Lim())),
-  lanes: N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), g, U32.inc(e), 1n+w, Nil{}, Nil{}, S.Cells{Nil{}, Nil{}, Nil{}, Nil{}}, bs, 0, 0, 0), known: Known(g, r, e, w, bs), zero: N.Board.quiet(bs, N.Prog.two(g), r, U32.inc(e), 0n),
-  ep: Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), U32.inc(e)), N.Asks.now(bs, N.Prog.two(g))), firsts: N.Firsts(bs, N.Prog.two(g), r, U32.inc(e), 1n+w, 0, 0, 0, 0), banks: N.Banks.now(bs, N.Prog.two(g), r, 1n+w, 1n+w),
-  h: Hp.Ex(Ss.Call, c => Gc.And({S.All.stop(a) == N.Alone(c) : S.All}, Gc.And(Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), N.Halts.at(g, c, v))), S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.stop()))))) -> Closed(g, q, s, r, 1n+w, bs):
+  lanes: N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), N.Turn{g, q, s, r, U32.inc(e), 1n+w}, g, U32.inc(e), 1n+w, Nil{}, Nil{}, S.Cells{Nil{}, Nil{}, Nil{}, Nil{}}, bs, 0, 0, 0), known: Known(g, r, e, w, bs), zero: N.Board.quiet(bs, N.Prog.two(g), r, U32.inc(e), 0n),
+  ep: Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), U32.inc(e)), N.Root.now(bs, N.Prog.two(g))), firsts: N.Firsts(bs, N.Prog.two(g), r, U32.inc(e), 1n+w, 0, 0, 0, 0), banks: N.Banks.now(bs, N.Prog.two(g), r, 1n+w, 1n+w),
+  h: Hp.Ex(Ss.Call, c => Gc.And({N.All.halt(a) == N.Alone(c, N.All.check(a)) : S.All}, Gc.And(Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), N.Halts.at(g, q, c, N.All.check(a), v))), S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.stop()))))) -> Closed(g, q, s, r, 1n+w, bs):
   match h:
     case (+c, (+eq, (halted, mode))):
-      (U32.inc(e), (S.All.stop(a), (stops(g, s, a, means),
-        Inr{(((c, (eq, halted)), (lanes, (boards.quiet(w, bs, N.Prog.two(g), r, e, l, zero, known), (ep, (mode, l2))))), (firsts, banks))})))
+      (U32.inc(e), (N.All.halt(a), (halts.mean(g, s, a, means),
+        Inr{(((c, (N.All.check(a), (eq, halted))), (lanes, (boards.quiet(w, bs, N.Prog.two(g), r, e, l, zero, known), (ep, (mode, l2))))), (firsts, banks))})))
 
-def check.none(g: N.Prog, +q: Ss.Fix, +cs: S.Cells, +bs: Mm.Buffers) -> N.Check.at(g, q, cs, bs, None{}):
-  match g cs:
-    case N.Prog{_, _, _, _, _, _} S.Cells{_, _, _, _}:
+# no turn ends at the checkpoint, so nothing is said of the mode
+def goes.on(c: Ss.Call, h: N.Call.goes(c)) -> N.Done.mode(N.All.tasks(N.Alone(c, None{})), G.Mode.off()):
+  match c h:
+    case Ss.Call.done{_} x:
+      match x:
+    case Ss.Call.block{_, _, _, _} _:
+      Unit{}
+    case Ss.Call.eval{_, _} _:
+      Unit{}
+    case Ss.Call.apply{_, _, _, _} _:
+      Unit{}
+    case Ss.Call.call{_, _, _, _, _} _:
       Unit{}
 
 # the program is back at the call of the checkpoint, and has no lanes in this turn any more
 def backs(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +a: S.All, +cs: S.Cells, +p: U32, +k: U32, +c0: U32, +bs: Mm.Buffers, means: Meant(g, s, a), +l: S.Yes(U32.is_lt(e, Lim())), +l2: S.Yes(U32.is_lt(U32.inc(e), Lim())),
-  others: N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), g, e, 1n+w, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs, bs, p, k, c0), +known: Known(g, r, e, w, bs), +zero: N.Board.quiet(bs, N.Prog.two(g), r, U32.inc(e), 0n),
-  ep: Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), U32.inc(e)), N.Asks.now(bs, N.Prog.two(g))), firsts: N.Firsts(bs, N.Prog.two(g), r, U32.inc(e), 1n+w, 0, 0, 0, 0), banks: N.Banks.now(bs, N.Prog.two(g), r, 1n+w, 1n+w),
-  h: Hp.Ex(Ss.Call, c => Gc.And({S.All.back(a) == N.Alone(c) : S.All}, Gc.And({N.All.check(a) == Some{c} : Maybe<&2, Ss.Call>}, Gc.And(Gc.And(N.Root.back(g, U32.inc(e), c, bs), N.Board.now(bs, N.Prog.two(g), r, U32.inc(e), N.All.tasks(N.Alone(c)), 0n)),
+  others: N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), N.Turn{g, q, s, r, e, 1n+w}, g, e, 1n+w, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs, bs, p, k, c0), +known: Known(g, r, e, w, bs), +zero: N.Board.quiet(bs, N.Prog.two(g), r, U32.inc(e), 0n),
+  ep: Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), U32.inc(e)), N.Root.now(bs, N.Prog.two(g))), firsts: N.Firsts(bs, N.Prog.two(g), r, U32.inc(e), 1n+w, 0, 0, 0, 0), banks: N.Banks.now(bs, N.Prog.two(g), r, 1n+w, 1n+w),
+  h: Hp.Ex(Ss.Call, c => Gc.And({S.All.back(a) == N.Alone(c, None{}) : S.All}, Gc.And({N.All.check(a) == Some{c} : Maybe<&2, Ss.Call>}, Gc.And(Gc.And(N.Root.back(g, q, U32.inc(e), c, bs), N.Board.now(bs, N.Prog.two(g), r, U32.inc(e), N.All.tasks(N.Alone(c, None{})), 0n)),
     S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.off())))))) -> Closed(g, q, s, r, 1n+w, bs):
   match h:
-    case (+c, (+eq, (_, (((+m, (+x, ((fine, order), goes))), +board), mode)))):
+    case (+c, (+eq, (_, (((+m, (+x, (((fine, order), (echo, goes)), (check, still)))), +board), mode)))):
       +cs2 = {S.Cells{m, Nil{}, Nil{}, [S.Lane{0n, x}]} : S.Cells}
-      +ts2 = {N.All.tasks(N.Alone(c)) : List<&2, S.Task>}
-      (U32.inc(e), (N.Alone(c), ((%eq : Meant(g, s, _); goes.back(g, s, a, means)),
+      +ts2 = {N.All.tasks(N.Alone(c, None{})) : List<&2, S.Task>}
+      (U32.inc(e), (N.Alone(c, None{}), ((%eq : Meant(g, s, _); goes.back(g, s, a, means)),
         Inl{(cs2, (G.Mode.off(), (0, (0, (0,
-          ((((fine, (order, ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{goes}, Unit{}), (Unit{}, (Unit{}, lanes.old(Nat.sub(N.Lanes.most(), 1n), g, e, l, 1n+w, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs, bs, p, k, c0, 1n+w, ts2, Nil{}, cs2, 0, 0, 0, others))))),
-            (boards.now(w, bs, N.Prog.two(g), r, e, l, ts2, board, known), (Inr{(Unit{}, boards.quiet(w, bs, N.Prog.two(g), r, e, l, zero, known))}, (check.none(g, q, cs2, bs), ((ep, Inl{{==}}), (mode, (Inr{({==}, {==})}, l2))))))),
+          ((((fine, (order, ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{goes}, Unit{}), (Unit{}, ((Unit{}, (Unit{}, Unit{})), (Inl{echo}, lanes.old(Nat.sub(N.Lanes.most(), 1n), N.Turn{g, q, s, r, e, 1n+w}, N.Turn{g, q, s, r, U32.inc(e), 1n+w}, g, e, l, l2, 1n+w, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs, bs, p, k, c0, 1n+w, ts2, Nil{}, cs2, 0, 0, 0, others)))))),
+            ((boards.now(w, bs, N.Prog.two(g), r, e, l, ts2, board, known), pages.all(w, bs, N.Prog.two(g), r, e, l, cs2, known)), ((Inr{(Unit{}, boards.quiet(w, bs, N.Prog.two(g), r, e, l, zero, known))}, goes.on(c, still)), (check, ((ep, Inl{{==}}), (mode, (Inr{({==}, {==})}, l2))))))),
             (firsts, banks)))))))})))
 
 def off.root(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +a: S.All, +cs: S.Cells, +p: U32, +k: U32, +c0: U32, +bs: Mm.Buffers, means: Meant(g, s, a), +l: S.Yes(U32.is_lt(e, Lim())), +l2: S.Yes(U32.is_lt(U32.inc(e), Lim())),
-  +others: N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), g, e, 1n+w, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs, bs, p, k, c0), +known: Known(g, r, e, w, bs), +zero: N.Board.quiet(bs, N.Prog.two(g), r, U32.inc(e), 0n),
-  +ep: Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), U32.inc(e)), N.Asks.now(bs, N.Prog.two(g))), +firsts: N.Firsts(bs, N.Prog.two(g), r, U32.inc(e), 1n+w, 0, 0, 0, 0), +banks: N.Banks.now(bs, N.Prog.two(g), r, 1n+w, 1n+w), h: N.Root.new(g, r, e, a, bs)) -> Closed(g, q, s, r, 1n+w, bs):
+  +others: N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), N.Turn{g, q, s, r, e, 1n+w}, g, e, 1n+w, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs, bs, p, k, c0), +known: Known(g, r, e, w, bs), +zero: N.Board.quiet(bs, N.Prog.two(g), r, U32.inc(e), 0n),
+  +ep: Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), U32.inc(e)), N.Root.now(bs, N.Prog.two(g))), +firsts: N.Firsts(bs, N.Prog.two(g), r, U32.inc(e), 1n+w, 0, 0, 0, 0), +banks: N.Banks.now(bs, N.Prog.two(g), r, 1n+w, 1n+w), h: N.Root.new(g, q, r, e, a, bs)) -> Closed(g, q, s, r, 1n+w, bs):
   match h:
     case Inl{x}:
-      halts(g, q, s, r, e, w, a, bs, means, l, l2, lanes.old(Nat.sub(N.Lanes.most(), 1n), g, e, l, 1n+w, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs, bs, p, k, c0, 1n+w, Nil{}, Nil{}, S.Cells{Nil{}, Nil{}, Nil{}, Nil{}}, 0, 0, 0, others), known, zero, ep, firsts, banks, x)
+      halts(g, q, s, r, e, w, a, bs, means, l, l2, lanes.old(Nat.sub(N.Lanes.most(), 1n), N.Turn{g, q, s, r, e, 1n+w}, N.Turn{g, q, s, r, U32.inc(e), 1n+w}, g, e, l, l2, 1n+w, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs, bs, p, k, c0, 1n+w, Nil{}, Nil{}, S.Cells{Nil{}, Nil{}, Nil{}, Nil{}}, 0, 0, 0, others), known, zero, ep, firsts, banks, x)
     case Inr{x}:
       backs(g, q, s, r, e, w, w0, a, cs, p, k, c0, bs, means, l, l2, others, known, zero, ep, firsts, banks, x)
 
 def off(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, means: Meant(g, s, a), h: N.Mid.off(N.Turn{g, q, s, r, e, 1n+w}, 1n+w, w0, a, bs)) -> Closed(g, q, s, r, 1n+w, bs):
   match h:
-    case (+cs, (+p, (+k, (+c, (_, ((_, (_, (_, (_, +lanes)))), ((+known, +zero), (_, (root, (+ep, (+firsts, (+banks, (+l, +l2))))))))))))):
+    case (+cs, (+p, (+k, (+c, (_, ((_, (_, (_, (_, (_, +lanes))))), ((+known, +zero), (_, (root, (+ep, (+firsts, (+banks, (+l, +l2))))))))))))):
       +n = {(%sub.zero(w) : N.Boards.known(_, bs, N.Prog.two(g), r, e); known) : Known(g, r, e, w, bs)}
       off.root(g, q, s, r, e, w, w0, a, cs, p, k, c, bs, means, l, l2, lanes, n, zero, ep, firsts, banks, root)
 
-def closes(t: N.Turn, +w0: Nat, +a: S.All, +bs: Mm.Buffers, w1: Gc.Le(1n, M.Turn.w(t)), means: N.Means(t, a), h: N.Within(t, M.Turn.w(t), w0, a, bs)) -> Sigma<U32, e => Sigma<S.All, a1 => N.Means(t, a1) & N.Between(M.Turn.next(t, e), a1, bs)>>:
+def closes(t: N.Turn, +w0: Nat, +a: S.All, +bs: Mm.Buffers, w1: Gc.Le(1n, M.Turn.w(t)), means: N.Means(t, a), h: N.Within(t, M.Turn.w(t), w0, a, bs)) -> Sigma<U32, e => Sigma<S.All, a1 => N.Means(t, a1) & N.Between(M.Turn.next(t, e), a1, bs)>> & N.Question.now(bs, M.Turn.two(t)):
   match t w1 means h:
     case N.Turn{+g, +q, +s, +r, +e, 0n} z _ _:
-      Empty.absurd(Closed(g, q, s, r, 0n, bs), K.lt.zero(Empty, 0n, z))
-    case N.Turn{+g, +q, +s, +r, +e, 1n++w} _ m Inl{x}:
-      on(g, q, s, r, e, w, w0, a, bs, m, x)
-    case N.Turn{+g, +q, +s, +r, +e, 1n++w} _ m Inr{Inl{x}}:
-      off(g, q, s, r, e, w, w0, a, bs, m, x)
-    case N.Turn{+g, +q, +s, +r, +e, 1n++w} _ m Inr{Inr{x}}:
-      stop(g, q, s, r, e, w, w0, a, bs, m, x)
+      Empty.absurd(Closed(g, q, s, r, 0n, bs) & N.Question.now(bs, N.Prog.two(g)), K.lt.zero(Empty, 0n, z))
+    case N.Turn{+g, +q, +s, +r, +e, 1n++w} _ m Tuple{Inl{x}, k}:
+      (on(g, q, s, r, e, w, w0, a, bs, m, x), said.first(w, N.Question.now(bs, N.Prog.two(g)), k))
+    case N.Turn{+g, +q, +s, +r, +e, 1n++w} _ m Tuple{Inr{Inl{x}}, k}:
+      (off(g, q, s, r, e, w, w0, a, bs, m, x), said.first(w, N.Question.now(bs, N.Prog.two(g)), k))
+    case N.Turn{+g, +q, +s, +r, +e, 1n++w} _ m Tuple{Inr{Inr{x}}, k}:
+      (stop(g, q, s, r, e, w, w0, a, bs, m, x), said.first(w, N.Question.now(bs, N.Prog.two(g)), k))
 
 # LAW: Close.law of lanes_main.bend
 def close() -> M.Close.law():

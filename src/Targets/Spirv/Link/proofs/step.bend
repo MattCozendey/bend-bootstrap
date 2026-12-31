@@ -13,6 +13,7 @@ import ../../Machine/proofs/step.bend as S
 import ../../Machine/proofs/writes.bend as W
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../Machine/proofs/host/model.bend as Md
+import ../../Machine/proofs/host/sure.bend as Sure
 import ../../Machine/proofs/host/live.bend as Lv
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/host/over.bend as Ov
@@ -70,7 +71,7 @@ def Advance(+two: U32, +pc: U32, +sp: Nat, +top: Nat, +bank: Bool, +acc: U32, +m
 def WokeCalm(-c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   -io: Streams, -most: U32) -> Data:
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, List<&2, Lo.Low>, ws => Sigma<&2, &2, U32, left => Sigma<&2, &2, Nat, b => Sigma<&2, &2, List<&2, Sv.Spirv.Round>, ts =>
-    K.P2(L.Le(k, 1n), K.P2(Lo.Lows(ws, m, m2), K.P2(Aw.Calm(m2, two), Aw.Up(Md.Steps(k, c, most), m2, left, pc, fp, alt, sp, two, acc, b, Rest(ts, io)))))>>>>>>
+    K.P2(L.Le(k, 1n), K.P2(Lo.Lows(ws, m, m2), K.P2(Aw.Calm(m2, two), Aw.Up(Sure.Steps(k, c, most), m2, left, pc, fp, alt, sp, two, acc, b, Rest(ts, io)))))>>>>>>
 
 def calm.ready(+m5: Mm.Buffers, +t: Nat, +two: U32, +g5: Lo.Big(m5), one5: Ov.Reads(m5, 0, 1, 0), r4: Ov.Reads(m5, 3, 4, two)) ->
   Aw.Calm(Md.Ready(m5, t), two):
@@ -91,7 +92,7 @@ def calm.ready(+m5: Mm.Buffers, +t: Nat, +two: U32, +g5: Lo.Big(m5), one5: Ov.Re
 def wake.idle.of(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +ts: List<&2, Sv.Spirv.Round>, +io: Streams, +most: U32, +a: U32, +n: U32,
   +g: Lo.Big(m), nz: Ov.Yes(U32.is_ne(fp, 0)), one: Ov.Reads(m, 0, 1, 0), r4: Ov.Reads(m, 3, 4, two),
-  +m5: Mm.Buffers, e: {Md.Step(c, most) == Md.Serve(0, m5, a, n, Rest(ts, io), most) : Md.Cfg},
+  +m5: Mm.Buffers, e: {Sure.Step(c, most) == Md.Serve(0, m5, a, n, Rest(ts, io), most) : Md.Cfg},
   k: Ov.Kept(m5, pc, fp, alt, sp, acc), +l: Lo.Lows(Ov.Keeps(pc, fp, alt, sp, acc), m, m5)) ->
   WokeCalm(c, m, pc, fp, alt, sp, two, acc, io, most):
   +t = Sv.Spirv.turn(ts)
@@ -101,7 +102,7 @@ def wake.idle.of(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp:
   (1n, (Md.Ready(m5, t), (List.append(&2, Lo.Low, Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t)), (U32.from_nat(t), (1n+t, (Sv.Spirv.rest(Sv.Spirv.Round, ts),
     ({==}, (Lo.join(Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t), m, m5, Md.Ready(m5, t), l, Ov.ready(m5, t, g5)),
       (calm.ready(m5, t, two, g5, one5, r4_5),
-       (Aw.kept.move(Md.Step(c, most), Md.Next(m5, Rest(ts, io)), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, grants(io), inputs(io), replies(io)), e,
+       (Aw.kept.move(Sure.Step(c, most), Md.Next(m5, Rest(ts, io)), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, grants(io), inputs(io), replies(io)), e,
           Ov.next(m5, ts, grants(io), inputs(io), replies(io), pc, fp, alt, sp, two, acc, g5, nz, one5, r4_5, k)),
         Na.bits.le(t)))))))))))
 
@@ -175,6 +176,11 @@ def Inv(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +
 def Inv5(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers) -> Data:
   K.P2(Inv(n, top, two, s, vs, cs, bank, m), Ov.Reads(m, 0, 5, 0))
 
+# the size of the frames as the code has it
+def inv.r4(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers, h: Inv(n, top, two, s, vs, cs, bank, m)) -> Ov.Reads(m, 3, 4, two):
+  ((_, (_, (_, r4))), _) = h
+  r4
+
 # Writes beyond the live locals preserve the machine state and word 5.
 def r5.put.ctl(+m: Mm.Buffers, +k: Nat, +l0: U32, +h0: U32, +m2: Mm.Buffers,
   +p: W.Put(m, 0, St.At(k), l0, h0, m2), +hk: {N.fits(Nu.n31(), k) == True{} : Bool}, +hge: Li.Le(6n, k), r5: Ov.Reads(m, 0, 5, 0)) -> Ov.Reads(m2, 0, 5, 0):
@@ -203,7 +209,7 @@ def inv.put.scratch(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&
   +hge_base = Li.le([Fr.Base(sp, top), fp, d], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.a{Li.E.v{2n}, Li.E.v{1n}}, (Fr.fp.ge.base(sp, top, bank), Unit{}), {==})
   +hsp16 = Li.le([sp], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nu.n16()}}], Li.E.v{0n}, Li.E.k{Nu.n16()}, (hsp, Unit{}), {==})
   ((St.calm.put.ctl(m, k, rl, rh, m2, two, p, hk, hge6, calm),
-    (Fr.room.put(m, 0, St.At(k), rl, rh, m2, top, p, hr),
+    (Fr.room.put(m, 0, {==}, St.At(k), rl, rh, m2, top, p, hr),
      (St.is.put.ctl(m, k, rl, rh, m2, n, s, p, hk, hge20, hgs_k, his),
       (St.words.put.above(vs, m, 0, k, rl, rh, m2, n, fp, p, hk, hvs_k, hloc),
        Fr.calls.put.above(cs, n, top, m, k, rl, rh, m2, p, hk, hsp16, hge_base, hcalls))))),
@@ -272,7 +278,7 @@ def inv.put.snoc(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, 
   +hge_base = Li.le([Fr.Base(sp, top), fp, Nv.Wds.length(vs)], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.a{Li.E.v{2n}, Li.E.v{1n}}, (Fr.fp.ge.base(sp, top, bank), Unit{}), {==})
   +hsp16 = Li.le([sp], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nu.n16()}}], Li.E.v{0n}, Li.E.k{Nu.n16()}, (hsp, Unit{}), {==})
   (St.calm.put.ctl(m, k, rl, rh, m2, two, p, hk, hge6, calm),
-   (Fr.room.put(m, 0, St.At(k), rl, rh, m2, top, p, hr),
+   (Fr.room.put(m, 0, {==}, St.At(k), rl, rh, m2, top, p, hr),
     (St.is.put.ctl(m, k, rl, rh, m2, n, s, p, hk, hge20, hgs_k, his),
      (St.words.put.snoc(vs, m, 0, rl, rh, m2, n, w, fp, p, hk, rw, hloc),
       Fr.calls.put.above(cs, n, top, m, k, rl, rh, m2, p, hk, hsp16, hge_base, hcalls)))))
@@ -280,12 +286,12 @@ def inv.put.snoc(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, 
 # Universal single-turn step for any value-producing op appending to `vs`
 # -----------------------------------------------------------------------
 
-def steps.succ(k: Nat, +c: Md.Cfg, +most: U32) -> {Md.Steps(1n+k, c, most) == Md.Step(Md.Steps(k, c, most), most) : Md.Cfg}:
+def steps.succ(k: Nat, +c: Md.Cfg, +most: U32) -> {Sure.Steps(1n+k, c, most) == Sure.Step(Sure.Steps(k, c, most), most) : Md.Cfg}:
   match k:
     case 0n:
       {==}
     case 1n+p:
-      steps.succ(p, Md.Step(c, most), most)
+      steps.succ(p, Sure.Step(c, most), most)
 
 def place.comm(+fp: Nat, +d: Nat) -> {S.Place(U32.from_nat(fp), U32.from_nat(d)) == St.At(Nat.add(d, fp)) : U32}:
   %K.add.comm(fp, d) : {S.Place(U32.from_nat(fp), U32.from_nat(d)) == St.At(_) : U32}

@@ -39,11 +39,11 @@ import ../../Flow/proofs/view.bend as Vf
 # --------------
 
 def app.end(as: List<&2, Fl.Atom>, +d: Bool, +x: R.Cx, +env: Fl.Val, +n: Nat, +u: Cd.Val, +v: Cd.Val, +gs: List<&2, Cd.Frame>, i: Tl.Each(as, R.Cx.env(x), env, Sy.two(u, v)), +w: R.True(Ks.Val.are_terms(Sy.two(u, v))), l: Ki.Lt(R.Cx.start(x), n),
-  k: {R.Cx.at(x, n) == Cd.Step.app(R.Cx.defs(x), d, u, v, gs) : Cd.Step}, m: R.Held(x, n, 0n, Nat.add(Wo.one(u), R.Hands(v, gs)))) -> R.End.is(Dr.Fin.end(Dr.Fin.app{d}, as), x, env, gs):
+  k: {R.Cx.at(x, n) == Cd.Step.app(R.Cx.defs(x), d, u, v, gs) : Cd.Step}, m: R.Held(x, n, 0n, Nat.add(Wo.one(u), R.Hands(v, gs))), hd: R.Had(x, Cd.Step.app(R.Cx.defs(x), d, u, v, gs), gs)) -> R.End.is(Dr.Fin.end(Dr.Fin.app{d}, as), x, env, gs):
   match as:
     case Con{+a, Con{+b, _}}:
       (p, (p2, _)) = i
-      (u, (v, ((p, K.and.l(Ks.Val.is_term(u), Bool.and(Ks.Val.is_term(v), True{}), w)), ((p2, K.and.l(Ks.Val.is_term(v), True{}, K.and.r(Ks.Val.is_term(u), Bool.and(Ks.Val.is_term(v), True{}), w))), (n, (l, (k, m)))))))
+      (u, (v, ((p, K.and.l(Ks.Val.is_term(u), Bool.and(Ks.Val.is_term(v), True{}), w)), ((p2, K.and.l(Ks.Val.is_term(v), True{}, K.and.r(Ks.Val.is_term(u), Bool.and(Ks.Val.is_term(v), True{}), w))), ((n, (l, (k, m))), hd)))))
     case Nil{}: Empty.absurd(R.End.is(Dr.Fin.end(Dr.Fin.app{d}, Nil{}), x, env, gs), i)
     case Con{+a, Nil{}}:
       (_, q) = i
@@ -51,16 +51,16 @@ def app.end(as: List<&2, Fl.Atom>, +d: Bool, +x: R.Cx, +env: Fl.Val, +n: Nat, +u
 
 # a state that calls the function u of f with the value v of y
 def At(-d: Bool, -f: Dr.Sym, -y: Dr.Sym, -fs: List<&2, Dr.Fr>, -x: R.Cx, -r: D.Rho(), -n: Nat, -u: Cd.Val, -v: Cd.Val, -gs: List<&2, Cd.Frame>) -> Data:
-  R.P5(St.Below(fs, x, r, gs), R.Is(D.Sym.den(R.Cx.defs(x), r, f), u), R.Is(D.Sym.den(R.Cx.defs(x), r, y), v), {R.Cx.at(x, n) == Cd.Step.app(R.Cx.defs(x), d, u, v, gs) : Cd.Step},
-    R.Held(x, n, 0n, Nat.add(Nat.add(Wo.one(u), Wo.one(v)), Sp.Frames.words(gs))))
+  R.P6(St.Below(fs, x, r, gs), R.Is(D.Sym.den(R.Cx.defs(x), r, f), u), R.Is(D.Sym.den(R.Cx.defs(x), r, y), v), {R.Cx.at(x, n) == Cd.Step.app(R.Cx.defs(x), d, u, v, gs) : Cd.Step},
+    R.Held(x, n, 0n, Nat.add(Nat.add(Wo.one(u), Wo.one(v)), Sp.Frames.words(gs))), Cs.Hads(x, Cd.Step.app(R.Cx.defs(x), d, u, v, gs), gs))
 
 def tail.ok(~limits: Cfg.Limits, +d: Bool, +f: Dr.Sym, +y: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, x, env, r, n), +u: Cd.Val, +v: Cd.Val, +gs: List<&2, Cd.Frame>, s: At(d, f, y, fs, x, r, n, u, v, gs)) ->
   R.Act.is(Dr.St.tail(~limits, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, Dr.Mode.goes(o), [f, y], Dr.Fin.app{d}), x, env):
-  (+a, (+b, (+c, (+k0, m)))) = s
+  (+a, (+b, (+c, (+k0, (m, (tp, hd)))))) = s
   +m2 = {(%Cc.add_assoc(Wo.one(u), Wo.one(v), Sp.Frames.words(gs)) : R.Held(x, n, 0n, _); m) : R.Held(x, n, 0n, Nat.add(Wo.one(u), R.Hands(v, gs)))}
   St.ok.use(Dr.Run.app{d, f, y}, fs, t, o, x, env, r, n, R.Act.is(Dr.St.tail(~limits, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, Dr.Mode.goes(o), [f, y], Dr.Fin.app{d}), x, env), h,
-    _ => _ => went => _ => _ => _ => Tl.tail.ok(~limits, Dr.Run.app{d, f, y}, fs, t, o, Dr.Mode.goes(o), [f, y], Dr.Fin.app{d}, x, env, r, n, h, gs, a, Sy.two(u, v), Sy.syms.two(f, y, R.Cx.defs(x), r, u, v, b, c),
-      as => ea => ws => go => app.end(as, d, x, env, n, u, v, gs, ea, ws, (%go : R.Went(_, x, n); went), k0, m2)))
+    _ => _ => went => _ => _ => _ => Tl.tail.ok(~limits, Dr.Run.app{d, f, y}, fs, t, o, Dr.Mode.goes(o), [f, y], Dr.Fin.app{d}, x, env, r, n, h, gs, a, Sy.two(u, v), Sy.syms.two(f, y, R.Cx.defs(x), r, u, v, b, c), tp,
+      as => ea => ws => go => app.end(as, d, x, env, n, u, v, gs, ea, ws, (%go : R.Went(_, x, n); went), k0, m2, hd)))
 
 # K is stuck
 def stuck.ok(-d: Bool, -f: Dr.Sym, -y: Dr.Sym, -fs: List<&2, Dr.Fr>, +x: R.Cx, +env: Fl.Val, -r: D.Rho(), +n: Nat, +u: Cd.Val, +v: Cd.Val, +gs: List<&2, Cd.Frame>, s: At(d, f, y, fs, x, r, n, u, v, gs), e: {Cd.Step.app(R.Cx.defs(x), d, u, v, gs) == Cd.Step.stuck{} : Cd.Step}) -> R.Act.is(Dr.Act.stuck(), x, env):
@@ -155,14 +155,14 @@ def pap.when(~limits: Cfg.Limits, b: Bool, +cx: Dr.Ctx, +d: Bool, +e: Bool, +f: 
   +eb: {Nt.Bool.is_eq(d, e) == b : Bool}) -> R.Act.is(Dr.Act.when(b, u => Dr.St.args.as(~limits, cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, k, p2)), x, env):
   match b:
     case True{}:
-      (+a, (_, (_, (+k0, m)))) = s
+      (+a, (_, (_, (+k0, (m, (tp, _)))))) = s
       +xs = Cd.Val.append(ws, Arg(d, v))
       +fw = Sp.Frames.words(gs)
       +m2 = {Wo.held.by(x, n, 0n, Nat.add(Nat.add(Wo.in(ws), Wo.one(v)), fw), 2n, R.Hands(xs, gs), m, Li.lin([Wo.one(xs), Wo.in(ws), Wo.one(v), fw], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}],
         Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, Li.Ex.k{2n}}, {==}, (Wo.snoc.le(ws, d, v), {==}))) : R.Held(x, n, 2n, R.Hands(xs, gs))}
       St.ok.use(Dr.Run.app{d, f, y}, fs, t, o, x, env, r, n, R.Act.is(Dr.St.args.as(~limits, cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, k, p2), x, env), h,
         tb => _ => went => _ => tk => pl => Ca.args.ok(~limits, cx, k, p2, fs, t, o, x, env, r, n, Cs.st.args(k, p2, fs, t, o, x, env, r, n, tb, gs, a, xs, b2,
-          Equal.trans(Cd.Step, R.Cx.at(x, n), Cd.Step.app(R.Cx.defs(x), d, Cd.Val.pap{k, e, ws}, v, gs), Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, gs), k0, pap.yes(d, e, R.Cx.defs(x), k, ws, v, gs, eb)), went, m2, tk, pl), own, kn, w))
+          Equal.trans(Cd.Step, R.Cx.at(x, n), Cd.Step.app(R.Cx.defs(x), d, Cd.Val.pap{k, e, ws}, v, gs), Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, gs), k0, pap.yes(d, e, R.Cx.defs(x), k, ws, v, gs, eb)), went, m2, tp, tk, pl), own, kn, w))
     case False{}: stuck.ok(d, f, y, fs, x, env, r, n, Cd.Val.pap{k, e, ws}, v, gs, s, pap.not(d, e, R.Cx.defs(x), k, ws, v, gs, eb))
 
 # A call of a function whose code is known
@@ -215,7 +215,7 @@ def fun.when(~limits: Cfg.Limits, b: Bool, +d: Bool, +e: Bool, +c: Cd.Code, +vs:
   R.Act.is(Dr.Act.when(b, u => Dr.Act.step{Dr.St.enter(~limits, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, c, Dr.Syms.snoc(vs, y))}), x, env):
   match b:
     case True{}:
-      (+a, (_, (+dy, (+k0, m)))) = s
+      (+a, (_, (+dy, (+k0, (m, _))))) = s
       +fw = Sp.Frames.words(gs)
       +es = Cd.Val.snoc(us, v)
       +w = Wo.one(Cd.Val.fun{e, c, us})
@@ -403,7 +403,7 @@ def look.ok(~limits: Cfg.Limits, l: Dr.Look, +cx: Dr.Ctx, +d: Bool, +f: Dr.Sym, 
 def call.ok(~limits: Cfg.Limits, +cx: Dr.Ctx, +d: Bool, +f: Dr.Sym, +y: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, x, env, r, n), own: R.Ctx.own(cx, R.Cx.env(x)),
   kc: @+k: List<&2, Word(8n)> -> R.Name.known(~limits, cx, R.Cx.env(x), k), w: R.Fine(x, n)) -> R.Act.is(Dr.St.call(~limits, cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, d, f, y), x, env):
   Cs.app.use(d, f, y, fs, t, o, x, env, r, n, R.Act.is(Dr.St.call(~limits, cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, d, f, y), x, env), h,
-    u => v => gs => a => b => c => k0 => m => look.ok(~limits, Dr.Tab.look(t, f), cx, d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, (a, (b, (c, (k0, m)))),
+    u => v => gs => a => b => c => k0 => m => hd => look.ok(~limits, Dr.Tab.look(t, f), cx, d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, (a, (b, (c, (k0, (m, hd))))),
       T.look.ok(t, x, env, r, St.tab.of(Dr.Run.app{d, f, y}, fs, t, o, x, env, r, n, h), f, u, b), own, kc, w))
 
 # LAW: what the optimizer does with a call of the function f is right

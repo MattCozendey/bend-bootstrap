@@ -1,9 +1,8 @@
 # The words of the memory in a program with forks
 # ===============================================
 #
-# As ../../Link/proofs/rel.bend, but the header of a frame has the flags that Words.flags of ../group.bend writes: bit 0 when the frame is a fork, bit 1 when it is the
-# frame of a call beside for the block that pushes it. The first one depends on the function of the frame alone. The second one depends on the block that pushes it too, so a
-# function may have more than one mark.
+# ../../Link/proofs/rel.bend with the marks of a program. The header of a frame has the flags that Words.flags of ../group.bend writes: bit 0 when the frame is a fork, bit 1
+# when it is the frame of a call beside for the block that pushes it. The first one depends on the function of the frame alone.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -15,6 +14,8 @@ import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../shared/word.bend as Wo
+import ../../../shared/place.bend as Pl
+import ../../../shared/label.bend as Lb
 import ../../Model/shared/memory.bend as Mm
 import ../../Machine/proofs/writes.bend as W
 import ../../Code/impl.bend as Cd
@@ -27,163 +28,99 @@ import ../../../../Compiler/Select/impl.bend as Sl
 import ../../../../Compiler/Select/forks.bend as Fk
 import ../group.bend as Bg
 
-# Marks
-# -----
-
-type Mark is Data:
-  Mark{f: Nt.Fn, fork: Bool, beside: Bool}
-
 def Marks() -> Data:
-  List<&2, Mark>
-
-# whether the module has flags for the function f
-def Marks.know(ms: Marks(), +f: Nt.Fn) -> Bool:
-  match ms:
-    case Nil{}:
-      False{}
-    case Con{Mark{g, _, _}, rest}:
-      Bool.or(Nt.Fn.is_eq(g, f), Marks.know(rest, f))
-
-def Marks.in(ms: Marks(), +f: Nt.Fn, +a: Bool, +b: Bool) -> Bool:
-  match ms:
-    case Nil{}:
-      False{}
-    case Con{Mark{g, c, d}, rest}:
-      Bool.or(Bool.and(Nt.Fn.is_eq(g, f), Bool.and(Nt.Bool.is_eq(c, a), Nt.Bool.is_eq(d, b))), Marks.in(rest, f, a, b))
-
-# whether a frame of the function f may have the flags a and b: a function without a mark has none
-def Marks.has(+ms: Marks(), +f: Nt.Fn, +a: Bool, +b: Bool) -> Bool:
-  Bool.or(Marks.in(ms, f, a, b), Bool.and(Bool.not(Marks.know(ms, f)), Bool.not(Bool.or(a, b))))
+  Lr.Marks()
 
 # The marks of a program
 # ----------------------
 # t and u: the tables of Bodies.flags. A header stands in the words of a block as its function and its high half.
 
-def Mark.of(+f: Nt.Fn, +t: Bt.BitTree<Fk.Entry>, +u: Bg.Loud(), +gs: List<&2, Nc.Rejoin>) -> Mark:
-  Mark{f, Bool.and(Bg.Entry.is_some(Fk.Frames.at(t, f)), Bg.Loud.is(Bt.BitTree.get32(Nt.Fn, u, U32.from_nat(Sl.Fn.num(f))), f)), Bg.Rejoins.has(gs, f)}
+def Mark.of(+c: Nt.Fn, +f: Nt.Fn, +t: Bt.BitTree<Fk.Entry>, +u: Bg.Loud(), +gs: List<&2, Nc.Rejoin>) -> Lr.Mark:
+  Lr.Mark{c, f, Bool.and(Bg.Entry.is_some(Fk.Frames.at(t, f)), Bg.Loud.is(Bt.BitTree.get32(Nt.Fn, u, U32.from_nat(Sl.Fn.num(f))), f)), Bg.Rejoins.has(gs, f)}
 
-def Words.marks(ws: List<&2, Cd.Word32>, +t: Bt.BitTree<Fk.Entry>, +u: Bg.Loud(), +gs: List<&2, Nc.Rejoin>, r: Marks()) -> Marks():
+def Words.marks(ws: List<&2, Cd.Word32>, +c: Nt.Fn, +t: Bt.BitTree<Fk.Entry>, +u: Bg.Loud(), +gs: List<&2, Nc.Rejoin>, r: Marks()) -> Marks():
   match ws:
+    case Con{Cd.Word32.fn{+f}, Con{Cd.Word32.k{_}, rest}}:
+      Con{Mark.of(c, f, t, u, gs), Words.marks(rest, c, t, u, gs, r)}
+    case Con{_, Con{_, rest}}:
+      Words.marks(rest, c, t, u, gs, r)
+    case _:
+      r
+
+def Body.marks(ws: List<&2, Cd.Word32>, +c: Nt.Fn, +t: Bt.BitTree<Fk.Entry>, +u: Bg.Loud(), +gs: List<&2, Nc.Rejoin>, r: Marks()) -> Marks():
+  match ws:
+    case Con{_, rest}:
+      Words.marks(rest, c, t, u, gs, r)
     case Nil{}:
       r
-    case Con{Cd.Word32.fn{+f}, Con{Cd.Word32.k{+x}, rest}}:
-      Con{Mark.of(f, t, u, gs), Words.marks(rest, t, u, gs, r)}
-    case Con{_, rest}:
-      Words.marks(rest, t, u, gs, r)
 
 def Bodies.marks(bs: List<&2, Cd.Body>, +t: Bt.BitTree<Fk.Entry>, +u: Bg.Loud()) -> Marks():
   match bs:
     case Nil{}:
       Nil{}
     case Con{Cd.Body{+f, _, _, ws}, rest}:
-      Words.marks(ws, t, u, Fk.Frames.first(t, f), Bodies.marks(rest, t, u))
+      Body.marks(ws, f, t, u, Fk.Frames.first(t, f), Bodies.marks(rest, t, u))
 
 # The relation
 # ------------
 
 def Bits(a: Bool, b: Bool) -> U32:
-  U32.or(Bg.Flag.of(a, 1), Bg.Flag.of(b, 2))
+  Lr.Bits(a, b)
 
 # the high half of the header of a frame of m words
 def High(+m: Nat, a: Bool, b: Bool) -> U32:
   Bool.pick(U32, Bg.High.is_frame(Wo.High.hdr(m)), U32.or(Wo.High.hdr(m), Bits(a, b)), Wo.High.hdr(m))
 
-def Mark.high(+m: Nat, k: Mark) -> U32:
-  match k:
-    case Mark{_, a, b}:
-      High(m, a, b)
 
-def Header(+n: Lr.Nums, +ms: Marks(), +m: Nat, +f: Nt.Fn, +lo: U32, +hi: U32) -> Data:
-  Hp.Ex(Bool, a => Hp.Ex(Bool, b => Gc.And({Marks.has(ms, f, a, b) == True{} : Bool}, Gc.And(Lr.Ok(n, Nt.Wd.hdr{m, f}), Gc.And({lo == Lr.Lo(n, Cd.Wd.ref(Nt.Wd.hdr{m, f})) : U32}, {hi == High(m, a, b) : U32})))))
+def Mark.high(+m: Nat, k: Lr.Mark) -> U32:
+  match k:
+    case Lr.Mark{_, _, a, b}:
+      High(m, a, b)
+    case Lr.Mark.at{_}:
+      High(m, False{}, False{})
+
+# LEMMA: the constant of a header in the block c, after Words.flags
+def module(+c: Nt.Fn, +f: Nt.Fn, +m: Nat, +t: Bt.BitTree<Fk.Entry>, +u: Bg.Loud(), +gs: List<&2, Nc.Rejoin>) ->
+  {Bg.Words.flags([Cd.Word32.fn{f}, Cd.Word32.k{Wo.High.hdr(m)}], t, u, gs) == [Cd.Word32.fn{f}, Cd.Word32.k{Mark.high(m, Mark.of(c, f, t, u, gs))}] : List<&2, Cd.Word32>}:
+  {==}
+
+def Nums.ps(n: Lr.Nums) -> Pl.Places:
+  match n:
+    case Lr.Nums{ps, _, _}:
+      ps
+
+def Nums.ls(n: Lr.Nums) -> Lb.Labels:
+  match n:
+    case Lr.Nums{_, ls, _}:
+      ls
+
+# the numbers n with the marks ms
+def Marked(+n: Lr.Nums, +ms: Marks()) -> Lr.Nums:
+  Lr.Nums{Nums.ps(n), Nums.ls(n), ms}
 
 # THE HALVES lo AND hi ARE THE WORD w, in a program with the numbers n and the marks ms
-def Is(+n: Lr.Nums, +ms: Marks(), w: Nt.Wd, +lo: U32, +hi: U32) -> Data:
-  match w:
-    case Nt.Wd.hdr{+m, +f}:
-      Header(n, ms, m, f, lo, hi)
-    case +w0:
-      Lr.Is(n, w0, lo, hi)
+def Is(+n: Lr.Nums, +ms: Marks(), +w: Nt.Wd, +lo: U32, +hi: U32) -> Data:
+  Lr.Is(Marked(n, ms), w, lo, hi)
+
+# a number is no header, so the marks do not change it
+def number(+n: Lr.Nums, +ms: Marks(), +w: Cd.Word32) -> {Lr.Number(Marked(n, ms), w) == Lr.Number(n, w) : U32}:
+  match n:
+    case Lr.Nums{_, _, _}:
+      {==}
+
+# nor is a pointer to a frame
+def pointer(+n: Lr.Nums, +ms: Marks(), +a: Nat, +o: Bool, +lo: U32, +hi: U32, h: Lr.Is(n, Nt.Wd.ptr{Nt.Cell.frame{}, False{}, a, o}, lo, hi)) -> Is(n, ms, Nt.Wd.ptr{Nt.Cell.frame{}, False{}, a, o}, lo, hi):
+  match n h:
+    case Lr.Nums{_, _, _} h0:
+      h0
 
 # the word i of the buffer b is w
 def Has(+n: Lr.Nums, +ms: Marks(), +w: Nt.Wd, +v: Mm.Buffers, +b: U32, +i: Nat) -> Data:
-  Hp.Ex(U32, lo => Hp.Ex(U32, hi => Gc.And(Is(n, ms, w, lo, hi), W.Holds(v, b, Ls.At(i), lo, hi))))
+  Ls.Has(Marked(n, ms), w, v, b, i)
 
 # the words ws are there from the word i on
 def Words(ws: List<&2, Nt.Wd>, +n: Lr.Nums, +ms: Marks(), +v: Mm.Buffers, +b: U32, +i: Nat) -> Data:
-  match ws:
-    case Nil{}:
-      Unit
-    case Con{+w, rest}:
-      Gc.And(Has(n, ms, w, v, b, i), Words(rest, n, ms, v, b, 1n+i))
-
-# It is what the module writes
-# ----------------------------
-
-# LEMMA: the constant of a header in a block, after Words.flags
-def module(+f: Nt.Fn, +m: Nat, +t: Bt.BitTree<Fk.Entry>, +u: Bg.Loud(), +gs: List<&2, Nc.Rejoin>) ->
-  {Bg.Words.flags([Cd.Word32.fn{f}, Cd.Word32.k{Wo.High.hdr(m)}], t, u, gs) == [Cd.Word32.fn{f}, Cd.Word32.k{Mark.high(m, Mark.of(f, t, u, gs))}] : List<&2, Cd.Word32>}:
-  {==}
-
-# Without marks
-# -------------
-
-def none.high(+m: Nat, a: Bool, b: Bool, h: {Marks.has(Nil{}, Nt.Fn.rt{0n}, a, b) == True{} : Bool}) -> {High(m, a, b) == High(m, False{}, False{}) : U32}:
-  match a b:
-    case False{} False{}:
-      {==}
-    case True{} +b0:
-      K.ff({High(m, True{}, b0) == High(m, False{}, False{}) : U32}, h)
-    case False{} True{}:
-      K.ff({High(m, False{}, True{}) == High(m, False{}, False{}) : U32}, h)
-
-def or.none(x: U32) -> {U32.or(x, 0) == x : U32}:
-  match x:
-    case U32{+w}:
-      Equal.cong(Word(Nu.n32()), U32, z => U32{z}, Word.or(Nu.n32(), w, Word.zero(Nu.n32())), w, Wd.or.zero(Nu.n32(), w))
-
-def pick.same(b: Bool, +x: U32, +y: U32, h: {x == y : U32}) -> {Bool.pick(U32, b, x, y) == y : U32}:
-  match b:
-    case True{}:
-      h
-    case False{}:
-      {==}
-
-def plain.high(+m: Nat) -> {High(m, False{}, False{}) == Wo.High.hdr(m) : U32}:
-  pick.same(Bg.High.is_frame(Wo.High.hdr(m)), U32.or(Wo.High.hdr(m), 0), Wo.High.hdr(m), or.none(Wo.High.hdr(m)))
-
-def number(+n: Lr.Nums, +m: Nat) -> {Lr.Number(n, Cd.Word32.k{Wo.High.hdr(m)}) == Wo.High.hdr(m) : U32}:
-  Ex.number.k(n, Wo.High.hdr(m))
-
-def plain.to(+n: Lr.Nums, +m: Nat, +f: Nt.Fn, +lo: U32, +hi: U32, h: Header(n, Nil{}, m, f, lo, hi)) -> Lr.Is(n, Nt.Wd.hdr{m, f}, lo, hi):
-  (+a, (+b, (r, (ok, (e, g))))) = h
-  (ok, (e, Equal.trans(U32, hi, High(m, a, b), Lr.Number(n, Cd.Word32.k{Wo.High.hdr(m)}), g,
-    Equal.trans(U32, High(m, a, b), High(m, False{}, False{}), Lr.Number(n, Cd.Word32.k{Wo.High.hdr(m)}), none.high(m, a, b, r),
-      Equal.trans(U32, High(m, False{}, False{}), Wo.High.hdr(m), Lr.Number(n, Cd.Word32.k{Wo.High.hdr(m)}), plain.high(m), Equal.sym(U32, Lr.Number(n, Cd.Word32.k{Wo.High.hdr(m)}), Wo.High.hdr(m), number(n, m)))))))
-
-def plain.from(+n: Lr.Nums, +m: Nat, +f: Nt.Fn, +lo: U32, +hi: U32, h: Lr.Is(n, Nt.Wd.hdr{m, f}, lo, hi)) -> Header(n, Nil{}, m, f, lo, hi):
-  (ok, (e, g)) = h
-  (False{}, (False{}, ({==}, (ok, (e, Equal.trans(U32, hi, Wo.High.hdr(m), High(m, False{}, False{}), Equal.trans(U32, hi, Lr.Number(n, Cd.Word32.k{Wo.High.hdr(m)}), Wo.High.hdr(m), g, number(n, m)), Equal.sym(U32, High(m, False{}, False{}), Wo.High.hdr(m), plain.high(m))))))))
-
-# LEMMAS: with no marks it is the relation of the program for one lane
-def plain(+n: Lr.Nums, w: Nt.Wd, +lo: U32, +hi: U32, h: Is(n, Nil{}, w, lo, hi)) -> Lr.Is(n, w, lo, hi):
-  Nv.wd.at.f(13n, Data, w, u => Is(n, Nil{}, u, lo, hi), u => Lr.Is(n, u, lo, hi), u => R => R -> Lr.Is(n, u, lo, hi), +u => e => e, {==}, +m => +f => e => plain.to(n, m, f, lo, hi, e))(h)
-
-def plain.back(+n: Lr.Nums, w: Nt.Wd, +lo: U32, +hi: U32, h: Lr.Is(n, w, lo, hi)) -> Is(n, Nil{}, w, lo, hi):
-  Nv.wd.at.f(13n, Data, w, u => Is(n, Nil{}, u, lo, hi), u => Lr.Is(n, u, lo, hi), u => R => Lr.Is(n, u, lo, hi) -> R, +u => e => e, {==}, +m => +f => e => plain.from(n, m, f, lo, hi, e))(h)
-
-def plain.words(ws: List<&2, Nt.Wd>, +n: Lr.Nums, +v: Mm.Buffers, +b: U32, +i: Nat, h: Words(ws, n, Nil{}, v, b, i)) -> Ls.Words(ws, n, v, b, i):
-  match ws h:
-    case Nil{} _:
-      Unit{}
-    case Con{+w, +rest} Tuple{Tuple{+lo, Tuple{+hi, Tuple{r, x}}}, more}:
-      ((lo, (hi, (plain(n, w, lo, hi, r), x))), plain.words(rest, n, v, b, 1n+i, more))
-
-def plain.words.back(ws: List<&2, Nt.Wd>, +n: Lr.Nums, +v: Mm.Buffers, +b: U32, +i: Nat, h: Ls.Words(ws, n, v, b, i)) -> Words(ws, n, Nil{}, v, b, i):
-  match ws h:
-    case Nil{} _:
-      Unit{}
-    case Con{+w, +rest} Tuple{Tuple{+lo, Tuple{+hi, Tuple{r, x}}}, more}:
-      ((lo, (hi, (plain.back(n, w, lo, hi, r), x))), plain.words.back(rest, n, v, b, 1n+i, more))
+  Ls.Words(ws, Marked(n, ms), v, b, i)
 
 # The readers of a header
 # -----------------------
