@@ -13,12 +13,24 @@ NEWS 2026-12-31, 15:30 (what stands below under NEWS is older)
   5bde6ebf lanes that come and go made one stop after the other (bitonic12, --rounds 1000:4,500:1 did not end). Older than the checkpoint
   cfc3a0b5 Rt.major; the echo of a lane that was away for an odd number of dispatches wrote the bank that is read (found by lanesorder); the flag of a lane that leaves had the same gap (by reading)
   385d4080 the two memory faults. The code that the lanes tracks prove against
-  3de775fe the lane machine learns the forks on the stack when it comes (Learn); no pieces from epoch 2^32 - 8 on; one lane when a function has more than 256 values (n is at most 104 in the 24 programs
-           of src/Compiler/bench/progs and tests/progs, 98 in those of Targets/shared/tests/progs)
+  3de775fe the lane machine learns the forks on the stack when it comes (Learn); no pieces from epoch 2^32 - 8 on; one lane when a function has more than 256 values (at most 52 in the 24 programs
+           of src/Compiler/bench/progs and tests/progs, 49 in those of Targets/shared/tests/progs)
   820b205e a lane that stops for a wrong number of words (status 6) has failed (found by turnsend)
+  02a242c1 constants keep their bits (Words.flags, simspirv); is_early with n (lanescells); new blocks only below 2^20 (rolemsg)
+  9523abe4 a first jump without a frame does not skip the walk of Learn (packet)
+  16061ec0 Boot.out: a refusal of the slices leaves one lane (lanesslice). Seen: a host that refuses those 13 pages, work8: out of memory before, right after
+  7b3ff5d9 Nursery.fits asks for the memory of now too (spirv); the mark of a jump on the instruction (simspirv); the two conditions of the link in Program.code (lanesslice); 256 values, before by a slip 128
  CHECKED at 385d4080: book 111,251 of 111,251; random limits seeds 801 (small nurseries), 802, 803 (product): 7116 runs, 0 bad; forced way back 252 runs, 0 bad (25 parked, 32 in a stop, 57 with offers);
   state_cases.sh 80 runs, 0 bad. At 3de775fe: random limits 911 (HOSTBIN=spvwait: the module comes at dispatch 7) 858 runs, 912 (product) 2435 runs, 0 bad.
  COMPILE STEPS, both modules, main line / 2d30bc6c / before the repairs of cfc3a0b5: count 1120.3 / 1005.6 / 1028.2 M; bitonic 1613 / 1493.6 / 1513.3 M; arrays - / 1613.9 / 1487.2 M. Not measured on the head
+ CHECKED at 16061ec0: book 111,263 of 111,263; lane machine first 31 of 31; product: the 9 lines; random limits seeds 1001 to 1004, 5215 runs; forced way back 188; state cases 60; 0 bad.
+  In product runs with other work on the machine there are more lines, as the module comes later: the two of getStopFailures (the small run got no lanes: NaN), and once keep at 177 pages.
+ THE CASE OF spirv (need_case.bend) was not met on the host: grow.bend and grow.ts, 330 runs, long.ts. The room that a collection asks for (Layout.again, 64 pages) covers it with full nurseries.
+ WHAT THE START OF THE LANE MODULE COSTS (start_ms.ts 21 runs, llvmpipe, no options, middle, against today's one-lane module), asked from dispatch 8 / 32 / 128 on: argument 5.3 / 1.3 / -0.3 %,
+  chain 8.1 / -0.3 / -0.8, even 5.1 / -1.0 / -0.8, keep 5.8 / 2.4 / 2.5, bitonic 10.6 / 3.0 / 4.4, share 6.1 / 6.3 / -0.4. With 128 it never asks in these runs: what is left is noise and the
+  second module in the file (2 to 4 ms). Not decided, not in the code.
+ OPEN, SPEED: with little memory a module that comes late can be worse than one lane (keep13, 177 pages). wishes.ts and wishes_mean.ts are there to measure a change of Wishes; no valid numbers yet: the
+  first table was made with a host that did not hold the module back exactly, and single points change much with a few dispatches.
 FOR THE OWNER: THE 9 LINES (product, llvmpipe). Limits are as they were. work, size 883, --turns 2000; one lane alone needs about 947
   case, lanes          limit   385d4080   module at dispatch 7 (host waits)
   even, 8              290     600        139
