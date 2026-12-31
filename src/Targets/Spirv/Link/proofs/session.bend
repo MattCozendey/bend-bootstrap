@@ -1433,11 +1433,11 @@ def with.ask(-R: Type, +b: Nat, +n: Re.Nums, +top: Nat, +two: U32, +at_turn: U32
   -c: Md.Cfg, +m: Mm.Buffers, +acc: U32, -io: Sp.Streams, -most: U32,
   h: Tu.TurnAsk.at(b, n, top, two, at_turn, bank, s_out, q, c, m, acc, io, most),
   go: @+k: Nat -> @+m2: Mm.Buffers -> L.Le(k, b) -> @+s3: Bl.Same3(m, m2) -> @+sm: Tu.SameMem(m, m2) ->
-    @+r5: Ov.Reads(m2, 0, 5, 0) -> @+hinv: Sp.Inv(n, top, two, s_out, Nil{}, Nil{}, Bool.not(bank), m2) ->
+    @+r5: Ov.Reads(m2, 0, 5, 0) -> @+hinv: Sp.Inv(n, top, two, s_out, Nil{}, Nil{}, Bool.not(bank), m2) -> Hs.Posed(c, k, m2, q, io, most) ->
     Aw.At(Md.Steps(k, c, most), m2, U32.add(at_turn, 1),
       U32.from_nat(Fr.Fp(0n, top, Bool.not(bank))), U32.from_nat(Fr.Alt(0n, top, Bool.not(bank))), 0, two, acc, Sp.grants(io), Sp.inputs(io), Con{q, Sp.replies(io)}) -> R) -> R:
-  (+k, (+m2, (hk, (+s3, (+sm, (+r5, (+hinv, hat))))))) = h
-  go(k)(m2)(hk)(s3)(sm)(r5)(hinv)(hat)
+  (+k, (+m2, (hk, (+s3, (+sm, (+r5, (+hinv, (hp, hat)))))))) = h
+  go(k)(m2)(hk)(s3)(sm)(r5)(hinv)(hp)(hat)
 
 def with.gt1(-R: Type, +a: Nat, h: Sigma<&2, &2, Nat, a0 => {a == 2n+a0 : Nat}>,
   go: @+a0: Nat -> @+ea: {a == 2n+a0 : Nat} -> R) -> R:
@@ -1942,7 +1942,7 @@ def turn.after.run.read3(rd: Maybe<&2, Re.Bs()>, +fb: Nat,
         15n, n, top, two, at_turn, bank, Nt.State{ws2, gs2, pg2, U32.to_nat(most), Nil{}}, q_out, cfg2, m2, 4294967295, Sp.Streams{gs_2, rs, qs}, most,
         Tu.turn.after.run.ask(Re.Nums{ps, ls}, top, two, at_turn, ws2, gs2, pg2, U32.to_nat(most), Nil{}, w_len, w_adr, bank, q_out,
           cfg2, m2, pc9, kc9, 4294967295, gs_2, rs, qs, most, htop5, hgs2, hpg2, hpl_turn, erd0, r5_2, hinv2, hbl9, hat2),
-        +k_a => +m3 => hk_a => +s3_a => +sm_a => +r5_3 => +hinv3 => hat3 =>
+        +k_a => +m3 => hk_a => +s3_a => +sm_a => +r5_3 => +hinv3 => _ => hat3 =>
           +k03 = Nat.add(k_pre, k_a)
           +hk03 : L.Le(k03, tb) = K.le.trans(k03, Nat.add(b_pre, 15n), tb, le.add(k_pre, b_pre, k_a, 15n, hk_pre, hk_a), hbp_le)
           +ec03 : {Md.Steps(k03, cfg0, most) == Md.Steps(k_a, cfg2, most) : Md.Cfg} =

@@ -383,18 +383,47 @@ def serve.halt(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U
     Md.Cfg.end{Oc.Outcome.halt{List.reverse(&2, List<&2, Word(8n)>, qs), out}}, ec,
     Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Md.Cfg, o => Md.Halt(o, Md.Rest{ts, gs, xs, qs}), Sv.Spirv.said(m5, a, n), Some{out}, es)))))
 
+# in k steps the program asks q: j steps after c it runs without the request, one step later the host makes it and starts a dispatch with the
+# buffers ms, and in the r steps that are left the cells stay as they are
+def Posed(-c: Md.Cfg, +k: Nat, +m2: Mm.Buffers, +q: List<&2, Word(8n)>, -io: Sp.Streams, -most: U32) -> Data:
+  Sigma<&2, &2, Nat, j => Sigma<&2, &2, Nat, r => Sigma<&2, &2, Mm.Buffers, ms => Sigma<&2, &2, List<&2, Sv.Spirv.Round>, ts => Sigma<&2, &2, List<&2, U32>, vs => Sigma<&2, &2, Mm.Buffers, mb => Sigma<&2, &2, Nat, b => Sigma<&2, &2, Md.Rest, s =>
+    K.P2({k == Nat.add(1n+j, r) : Nat}, K.P2({Md.Rest.reqs(s) == Sp.replies(io) : Md.Bytes()}, K.P2({Md.Steps(j, c, most) == Md.Cfg.on{vs, mb, b, s} : Md.Cfg},
+      K.P2({Md.Steps(1n+j, c, most) == Md.Next(ms, Md.Rest{ts, Sp.grants(io), Sp.inputs(io), Con{q, Sp.replies(io)}}) : Md.Cfg}, {Mm.Buffers.at(m2, 1) == Mm.Buffers.at(ms, 1) : Maybe<&2, Mm.Buffer>}))))>>>>>>>>
+
+def posed.after(+k1: Nat, +k2: Nat, +c: Md.Cfg, +m2: Mm.Buffers, +q: List<&2, Word(8n)>, +io: Sp.Streams, +most: U32, h: Posed(Md.Steps(k1, c, most), k2, m2, q, io, most)) -> Posed(c, Nat.add(k1, k2), m2, q, io, most):
+  (+j, (+r, (+ms, (+ts, (+vs, (+mb, (+b, (+s, (ek, (hq, (on, (en, hm)))))))))))) = h
+  (Nat.add(k1, j), (r, (ms, (ts, (vs, (mb, (b, (s, (
+    (%Equal.sym(Nat, k2, Nat.add(1n+j, r), ek) : {Nat.add(k1, _) == 1n+Nat.add(Nat.add(k1, j), r) : Nat};
+      Equal.trans(Nat, Nat.add(k1, 1n+Nat.add(j, r)), 1n+Nat.add(k1, Nat.add(j, r)), 1n+Nat.add(Nat.add(k1, j), r), K.add.succ(k1, Nat.add(j, r)),
+        Equal.cong(Nat, Nat, x => 1n+x, Nat.add(k1, Nat.add(j, r)), Nat.add(Nat.add(k1, j), r), Equal.sym(Nat, Nat.add(Nat.add(k1, j), r), Nat.add(k1, Nat.add(j, r)), K.add.assoc(k1, j, r))))),
+    (hq, (Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, j), c, most), Md.Steps(j, Md.Steps(k1, c, most), most), Md.Cfg.on{vs, mb, b, s}, steps.add(k1, j, c, most), on),
+      ((%K.add.succ(k1, j) : {Md.Steps(_, c, most) == Md.Next(ms, Md.Rest{ts, Sp.grants(io), Sp.inputs(io), Con{q, Sp.replies(io)}}) : Md.Cfg};
+        Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, 1n+j), c, most), Md.Steps(1n+j, Md.Steps(k1, c, most), most), Md.Next(ms, Md.Rest{ts, Sp.grants(io), Sp.inputs(io), Con{q, Sp.replies(io)}}), steps.add(k1, 1n+j, c, most), en)), hm))))))))))))
+
+def posed.more(+k: Nat, +n: Nat, +c: Md.Cfg, +m1: Mm.Buffers, +m2: Mm.Buffers, +q: List<&2, Word(8n)>, +io: Sp.Streams, +most: U32, same: Bf.Same(m1, m2, 1), h: Posed(c, k, m1, q, io, most)) -> Posed(c, Nat.add(k, n), m2, q, io, most):
+  (+j, (+r, (+ms, (+ts, (+vs, (+mb, (+b, (+s, (ek, (hq, (on, (en, hm)))))))))))) = h
+  (j, (Nat.add(r, n), (ms, (ts, (vs, (mb, (b, (s, (
+    (%Equal.sym(Nat, k, Nat.add(1n+j, r), ek) : {Nat.add(_, n) == Nat.add(1n+j, Nat.add(r, n)) : Nat}; K.add.assoc(1n+j, r, n)),
+    (hq, (on, (en, Bf.trans(1, m2, m1, ms, same, hm)))))))))))))
+
+def posed.at(+c: Md.Cfg, +k: Nat, +m5: Mm.Buffers, +ts: List<&2, Sv.Spirv.Round>, +q: List<&2, Word(8n)>, +io: Sp.Streams, +most: U32, h: Shut(c, k, Sp.replies(io), most),
+  +e: {Md.Steps(k, c, most) == Md.Next(m5, Md.Rest{ts, Sp.grants(io), Sp.inputs(io), Con{q, Sp.replies(io)}}) : Md.Cfg}) -> Posed(c, k, m5, q, io, most):
+  (+j, (+vs, (+mb, (+b, (+r, (+ek, (hq, on))))))) = h
+  (j, (0n, (m5, (ts, (vs, (mb, (b, (r, ((%Equal.sym(Nat, Nat.add(1n+j, 0n), 1n+j, K.add.zero(1n+j)) : {k == _ : Nat}; ek), (hq, (on,
+    ((%ek : {Md.Steps(_, c, most) == Md.Next(m5, Md.Rest{ts, Sp.grants(io), Sp.inputs(io), Con{q, Sp.replies(io)}}) : Md.Cfg}; e), {==}))))))))))))
+
 def serve.ask.go(+c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +ws: List<&2, Lo.Low>, +k: Nat,
   +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +q: List<&2, Word(8n)>, +io: Sp.Streams, +most: U32,
-  hk: L.Le(k, 3n), l: Lo.Lows(ws, m, m5),
+  hk: L.Le(k, 3n), l: Lo.Lows(ws, m, m5), hp: Posed(c, k, m5, q, io, most),
   hnext: Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, List<&2, Lo.Low>, ws2 =>
     K.P2(Lo.Lows(ws2, m5, m2), K.P2(Aw.Calm(m2, two), K.P2(Ov.Reads(m2, 0, 5, 0),
       Aw.At(Md.Steps(k, c, most), m2, U32.add(pc, 4), fp, alt, sp, two, acc, Sp.grants(io), Sp.inputs(io), Con{q, Sp.replies(io)}))))>>) ->
   Sigma<&2, &2, Nat, k0 => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, List<&2, Lo.Low>, ws0 =>
     K.P2(L.Le(k0, 3n), K.P2(Lo.Lows(ws0, m, m2), K.P2(Aw.Calm(m2, two), K.P2(Ov.Reads(m2, 0, 5, 0),
-      Aw.At(Md.Steps(k0, c, most), m2, U32.add(pc, 4), fp, alt, sp, two, acc, Sp.grants(io), Sp.inputs(io), Con{q, Sp.replies(io)})))))>>>:
-  (+m2, (+ws2, (l2, (hcalm2, (r5_2, hat2))))) = hnext
-  (k, (m2, (List.append(&2, Lo.Low, ws, ws2), (hk, (Lo.join(ws, ws2, m, m5, m2, l, l2), (hcalm2, (r5_2, hat2)))))))
+      K.P2(Posed(c, k0, m2, q, io, most), Aw.At(Md.Steps(k0, c, most), m2, U32.add(pc, 4), fp, alt, sp, two, acc, Sp.grants(io), Sp.inputs(io), Con{q, Sp.replies(io)}))))))>>>:
+  (+m2, (+ws2, (+l2, (hcalm2, (r5_2, hat2))))) = hnext
+  (k, (m2, (List.append(&2, Lo.Low, ws, ws2), (hk, (Lo.join(ws, ws2, m, m5, m2, l, l2), (hcalm2, (r5_2, ((%K.add.zero(k) : Posed(c, _, m2, q, io, most); posed.more(k, 0n, c, m5, m2, q, io, most, Bf.low(ws2, m5, m2, 1, {==}, l2), hp)), hat2))))))))
 
 # LAW: status 3 with valid Spirv.said appends the request and resumes Aw.At in <= 3 steps
 def serve.ask(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
@@ -404,12 +433,12 @@ def serve.ask(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U3
   fsaid: @+m5: Mm.Buffers -> @+ws: List<&2, Lo.Low> -> Lo.Lows(ws, m, m5) -> {Sv.Spirv.said(m5, a, n) == Some{q} : Maybe<&2, List<&2, Word(8n)>>}) ->
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, List<&2, Lo.Low>, ws =>
     K.P2(L.Le(k, 3n), K.P2(Lo.Lows(ws, m, m2), K.P2(Aw.Calm(m2, two), K.P2(Ov.Reads(m2, 0, 5, 0),
-      Aw.At(Md.Steps(k, c, most), m2, U32.add(pc, 4), fp, alt, sp, two, acc, gs, xs, Con{q, qs})))))>>>:
-  (+k, (+m5, (+ws, (+ts, ((hk, _), (ec, (+l, (g5, (one5, (r5_5, (r4_5, hkept))))))))))) = hs
+      K.P2(Posed(c, k, m2, q, Sp.Streams{gs, xs, qs}, most), Aw.At(Md.Steps(k, c, most), m2, U32.add(pc, 4), fp, alt, sp, two, acc, gs, xs, Con{q, qs}))))))>>>:
+  (+k, (+m5, (+ws, (+ts, ((hk, hsh), (ec, (+l, (g5, (one5, (r5_5, (r4_5, hkept))))))))))) = hs
   +ec2 : {Md.Steps(k, c, most) == Md.Next(m5, Md.Rest{ts, gs, xs, Con{q, qs}}) : Md.Cfg} =
     Equal.trans(Md.Cfg, Md.Steps(k, c, most), Md.Ask(Sv.Spirv.said(m5, a, n), m5, Md.Rest{ts, gs, xs, qs}), Md.Next(m5, Md.Rest{ts, gs, xs, Con{q, qs}}), ec,
       Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Md.Cfg, o => Md.Ask(o, m5, Md.Rest{ts, gs, xs, qs}), Sv.Spirv.said(m5, a, n), Some{q}, fsaid(m5)(ws)(l)))
-  serve.ask.go(c, m, m5, ws, k, pc, fp, alt, sp, two, acc, q, Sp.Streams{gs, xs, qs}, most, hk, l,
+  serve.ask.go(c, m, m5, ws, k, pc, fp, alt, sp, two, acc, q, Sp.Streams{gs, xs, qs}, most, hk, l, posed.at(c, k, m5, ts, q, Sp.Streams{gs, xs, qs}, most, hsh, ec2),
     next.at(Md.Steps(k, c, most), m5, ts, gs, xs, Con{q, qs}, U32.add(pc, 4), fp, alt, sp, two, acc, ec2, g5, nz, one5, r5_5, r4_5, hkept))
 
 # Status 1 (input / response): yield and short query

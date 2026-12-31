@@ -79,7 +79,8 @@ def Asks(ctx: Ss.TurnContext, -t: Nt.Turn, -cfg0: Md.Cfg) -> Data:
             K.P2(K.P2(L.Le(Nat.add(k1, k2), Ss.TurnStepBound(fb)), L.Le(k2, 15n)),
               K.P2(Quiet(Md.Steps(k1, cfg0, most), rs, qs),
                 K.P2(Stand(c_src, ds, top, ps, ls, at_turn, Bool.not(bank), most, ws2, gs2, pg2, m3),
-                  Starts(top, at_turn, Bool.not(bank), Md.Steps(k2, Md.Steps(k1, cfg0, most), most), m3, gs3, rs, Con{q, qs})))))>>>>>>>>
+                  K.P2(Starts(top, at_turn, Bool.not(bank), Md.Steps(k2, Md.Steps(k1, cfg0, most), most), m3, gs3, rs, Con{q, qs}),
+                    Hs.Posed(Md.Steps(k1, cfg0, most), k2, m3, q, Sp.Streams{gs3, rs, qs}, most))))))>>>>>>>>
 
 def Goes(ctx: Ss.TurnContext, -cfg0: Md.Cfg) -> Data:
   match ctx:
@@ -248,7 +249,7 @@ def turn.after.run.read3(rd: Maybe<&2, Re.Bs()>, +fb: Nat,
         15n, n, top, two, at_turn, bank, Nt.State{ws2, gs2, pg2, U32.to_nat(most), Nil{}}, q_out, cfg2, m2, 4294967295, Sp.Streams{gs_2, rs, qs}, most,
         Tu.turn.after.run.ask(Re.Nums{ps, ls}, top, two, at_turn, ws2, gs2, pg2, U32.to_nat(most), Nil{}, w_len, w_adr, bank, q_out,
           cfg2, m2, pc9, kc9, 4294967295, gs_2, rs, qs, most, htop5, hgs2, hpg2, hpl_turn, erd0, r5_2, hinv2, hbl9, hat2k),
-        +k_a => +m3 => +hk_a => +s3_a => +sm_a => +r5_3 => +hinv3 => hat3 =>
+        +k_a => +m3 => +hk_a => +s3_a => +sm_a => +r5_3 => +hinv3 => hp3 => hat3 =>
           (oks_pre, Inr{Inr{Inr{(q_out, (ws2, (gs2, (pg2, (m3, (gs_2, (k_pre, (k_a, (
             (%K.app.nil(Bool, oks_pre) : {Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), _}) == Nt.Turn.ask{q_out, Nt.State{ws2, gs2, pg2, U32.to_nat(most), Nil{}}} : Nt.Turn}; et0(Nil{})),
             ((bound.end(fb, 15n, k_pre, b_pre, k_a, hk_pre, hk_a, {==}, hbp_le), hk_a),
@@ -256,7 +257,8 @@ def turn.after.run.read3(rd: Maybe<&2, Re.Bs()>, +fb: Nat,
                 ((Ss.prog_env.same3(c_src, ds, top, ps, ls, m2, m3, s3_a, henv2),
                   (Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls}, m2, m3, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), s3_a, hbl_turn),
                     Ss.state_inv.same_mem(n, top, two, ws2, gs2, pg2, U32.to_nat(most), Nil{}, Nil{}, Bool.not(bank), m2, m3, most, sm_a, fz2, sb1_2, sb2_2, hpg2, hgs2, hinv3, r5_3))),
-                  (%Equal.sym(Md.Cfg, Md.Steps(k_pre, cfg0, most), cfg2, ecfg) : Starts(top, at_turn, Bool.not(bank), Md.Steps(k_a, _, most), m3, gs_2, rs, Con{q_out, qs}); hat3)))))))))))))}}}))
+                  ((%Equal.sym(Md.Cfg, Md.Steps(k_pre, cfg0, most), cfg2, ecfg) : Starts(top, at_turn, Bool.not(bank), Md.Steps(k_a, _, most), m3, gs_2, rs, Con{q_out, qs}); hat3),
+                    (%Equal.sym(Md.Cfg, Md.Steps(k_pre, cfg0, most), cfg2, ecfg) : Hs.Posed(_, k_a, m3, q_out, Sp.Streams{gs_2, rs, qs}, most); hp3))))))))))))))}}}))
 
 def turn.after.run.code(status: Nat, +fb: Nat,
   +nf: Nat, +c_src: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +at_turn: U32,

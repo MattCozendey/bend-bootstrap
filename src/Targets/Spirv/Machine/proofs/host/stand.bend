@@ -267,10 +267,10 @@ def stops(+i: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), wor
 # The first request
 # -----------------
 
-# the host is at the start of a dispatch with the request q, from which the model comes to c in j steps, k at most
+# the host is at the start of a dispatch with the request q, from which the model comes to c in j steps, fewer than k
 def Waits(+i: Nat, +words: Nat, +g: U32, +most: U32, +bound: Nat, +k: Nat, +x: Sv.Spirv.Next, +q: Pa.Bs(), +c: M.Cfg) -> Type:
   Sigma<&2, &1, Mm.Buffers, ds => Sigma<&2, &1, List<&2, Nat>, os => Sigma<&2, &1, List<&2, Sv.Spirv.Round>, ts => Sigma<&2, &1, Sr.Grows(), gs => Sigma<&2, &1, Nat, j =>
-    Sigma<&2, &1, K.P2({Sv.Spirv.control(ds, 1) == 0 : U32}, K.P2(L.Le(j, k), {M.Steps(j, M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, Nil{}, [q]}), most) == c : M.Cfg})), _ =>
+    Sigma<&2, &1, K.P2({Sv.Spirv.control(ds, 1) == 0 : U32}, K.P2(L.Le(1n+j, k), {M.Steps(j, M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, Nil{}, [q]}), most) == c : M.Cfg})), _ =>
       Comes(i, words, g, most, bound, x, Some{H.Pulse.reply{Live(words, g, most, ds, os, ts, gs), q}})>>>>>>
 
 def request.ins(+s: M.Rest, +r: M.Rest, +xs: M.Bytes(), +ei: {M.Rest.ins(r) == Nil{} : M.Bytes()}, +es: {M.Rest.ins(s) == xs : M.Bytes()}, h: Pa.Past(r, s)) -> {xs == Nil{} : M.Bytes()}:
@@ -300,15 +300,15 @@ def cancel(a: Nat, +b: Nat, +c: Nat, e: {Nat.add(a, b) == Nat.add(a, c) : Nat}) 
     case 1n++p:
       cancel(p, b, c, Equal.cong(Nat, Nat, x => K.pred(x), 1n+Nat.add(p, b), 1n+Nat.add(p, c), e))
 
-# n1 of k steps are left
-def left(+a: Nat, +d: Nat, +n0: Nat, +n1: Nat, +k: Nat, +en: {Nat.add(a, k) == Nat.add(n0, n1) : Nat}, +ed: {n0 == Nat.add(1n+a, d) : Nat}) -> L.Le(n1, k):
+# fewer than k steps are left
+def left(+a: Nat, +d: Nat, +n0: Nat, +n1: Nat, +k: Nat, +en: {Nat.add(a, k) == Nat.add(n0, n1) : Nat}, +ed: {n0 == Nat.add(1n+a, d) : Nat}) -> L.Le(1n+n1, k):
   %Equal.sym(Nat, k, Nat.add(1n+d, n1), cancel(a, k, Nat.add(1n+d, n1), Equal.trans(Nat, Nat.add(a, k), Nat.add(n0, n1), Nat.add(a, Nat.add(1n+d, n1)), en,
     (%Equal.sym(Nat, n0, Nat.add(1n+a, d), ed) : {Nat.add(_, n1) == Nat.add(a, Nat.add(1n+d, n1)) : Nat};
       Equal.trans(Nat, Nat.add(Nat.add(1n+a, d), n1), 1n+Nat.add(a, Nat.add(d, n1)), Nat.add(a, Nat.add(1n+d, n1)), Equal.cong(Nat, Nat, x => 1n+x, Nat.add(Nat.add(a, d), n1), Nat.add(a, Nat.add(d, n1)), K.add.assoc(a, d, n1)),
-        Equal.sym(Nat, Nat.add(a, 1n+Nat.add(d, n1)), 1n+Nat.add(a, Nat.add(d, n1)), K.add.succ(a, Nat.add(d, n1)))))))) : L.Le(n1, _)
-  K.le.right(1n+d, n1)
+        Equal.sym(Nat, Nat.add(a, 1n+Nat.add(d, n1)), 1n+Nat.add(a, Nat.add(d, n1)), K.add.succ(a, Nat.add(d, n1)))))))) : L.Le(1n+n1, _)
+  K.le.right(d, n1)
 
-def asks.at(+i: Nat, +words: Nat, +g: U32, +most: U32, +bound: Nat, +k: Nat, +x: Sv.Spirv.Next, +n1: Nat, +ds: Mm.Buffers, +os: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +p: Pa.Bs(), +ps: M.Bytes(), +q: Pa.Bs(), +c: M.Cfg, +u: Nat, +hu: L.Le(u, bound), +hk: L.Le(n1, k),
+def asks.at(+i: Nat, +words: Nat, +g: U32, +most: U32, +bound: Nat, +k: Nat, +x: Sv.Spirv.Next, +n1: Nat, +ds: Mm.Buffers, +os: List<&2, Nat>, +ts: List<&2, Sv.Spirv.Round>, +gs: Sr.Grows(), +xs: M.Bytes(), +p: Pa.Bs(), +ps: M.Bytes(), +q: Pa.Bs(), +c: M.Cfg, +u: Nat, +hu: L.Le(u, bound), +hk: L.Le(1n+n1, k),
   +e1: {M.Steps(n1, M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, Con{p, ps}}), most) == c : M.Cfg}, go: @+f: Nat -> {Sl.Adv(i, Nat.add(u, f), Lw.Host(words, g, most), x) == Sl.Adv(i, f, Lw.Host(words, g, most), Sl.Next(words, g, most, ds, os, ts, gs, xs, Con{p, ps})) : Sl.Slice()},
   h: K.P2({Sv.Spirv.control(Mm.Buffers.settle(ds), 1) == 0 : U32}, K.P2({xs == Nil{} : M.Bytes()}, K.P2({p == q : Pa.Bs()}, {ps == Nil{} : M.Bytes()})))) -> Waits(i, words, g, most, bound, k, x, q, c):
   (+one, (+ex, (+ep, +es))) = h
