@@ -9,6 +9,7 @@ import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
+import ../../Machine/group.bend as G
 import ../../Machine/proofs/assign.bend as As
 import ../../Machine/proofs/board_text.bend as Bt
 import ../../Machine/proofs/group.bend as Sl
@@ -18,6 +19,8 @@ import ./lanes_now.bend as N
 import ./lanes_saved.bend as Sa
 import ./lanes_rest.bend as Re
 import ./lanes_rest_view.bend as V
+import ./lanes_rest_told.bend as To
+import ./lanes_boots_act.bend as Ac
 
 def No(b: Bool) -> Data:
   {b == False{} : Bool}
@@ -177,3 +180,15 @@ def lines.behind(+o: Nat, +w0: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: Li
 # LEMMA. The lanes before l
 def lines.before(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +b: U32, +ep: U32, +hl: Gc.Le(l, 64n), +pr: Pre(g, l, rs, ls, gone, cs, u, w), h: N.Lines(l, 0n, u, N.Prog.two(g), b, ep)) -> N.Lines(l, 0n, w, N.Prog.two(g), b, ep):
   lines(l, 0n, g, l, rs, ls, gone, cs, u, w, b, ep, Inr{(%Equal.sym(Nat, Nat.add(l, 0n), l, K.add.zero(l)) : Gc.Le(_, l); K.le.refl(l))}, hl, pr, h)
+
+# How many boards the lanes read
+# ------------------------------
+
+def other(+r: U32, h: S.Yes(U32.is_lt(r, 2))) -> S.Yes(U32.is_lt(N.Other(r), 2)):
+  Ac.bit(r, q => S.Yes(U32.is_lt(N.Other(q), 2)), h, {==}, {==})
+
+# LEMMA. The word is of the first lane, and no turn of a lane writes it
+def wide(+xs: List<&2, U32>, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +b: U32, +n: Nat, +hb: S.Yes(U32.is_lt(b, 2)), +st: To.Pre(g, l, rs, ls, gone, cs, u, w), h: N.Read.wide(xs, u, N.Prog.two(g), b, n)) -> N.Read.wide(xs, w, N.Prog.two(g), b, n):
+  match h:
+    case Tuple{a, Tuple{+x, Tuple{c, d}}}:
+      (a, (x, (To.first(g, l, rs, ls, gone, cs, u, w, U32.add(G.At.width(), b), x, Ac.bit(b, q => To.Named(U32.add(G.At.width(), q)), hb, {==}, {==}), st, c), d)))

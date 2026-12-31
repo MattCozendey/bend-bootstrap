@@ -10,9 +10,9 @@ DONE on this base (found, refused, by our own solver):
  lanes_rest_room.bend 1260/0: N.Room.rests of a lane that has not the turn (rests).
 DONE on the older base (hash 8ef6276af), not judged again here: lanes_turn_keeps 876, lanes_save_keeps 662, lanes_save_quiet 775 (the save lemma, for Lens.law), lanes_joins_law 3669 (simflow holds this file; do not change it).
 OPEN, owner restroot:
- lanes_rest_first.bend: edited (Pieces.law, Read.law, asked, new, echo, Idle.law with N.Cells.real as a premise); the check was started, result: see the last line.
+ lanes_rest_first.bend holds (1586): Pieces.law, Read.law, asked, new, echo, Idle.law (with N.Cells.real as a premise).
  lanes_rest_boards.bend: edited half (Read.law with Lines, Pages.law with the cells); NOT checked. `due` lacks N.Lane.waits, `taken` in the others lacks N.Read.wide.
- lanes_rest_lanes, _others, _opens, _all, _whole, _join: old text, do not hold on this base.
+ lanes_rest_lanes, _others, _opens: edited for the new base, NOT judged. _all, _whole, _join: old text, do not hold on this base.
 OPEN, owner lanesproof: Own.place, Lane.comes, Root.parks, Task.due (lanes_rest_parks, _waits), N.Lane.gathers in Tasks.law, the join.
 NEXT
  1. lanes_rest_first, then lanes_rest_boards: in Deal.law add the premise N.Read.pieces(u, two, N.Other(r), p, k, c, cs) with N.Pieces.are; write `waits` (N.Lane.waits = still + Room.rests + N.Due.piece). For N.Due.piece show that N.Pieces.word is injective for p <= 65535, k <= 63, c <= 3: then the piece of the word is the one of Pieces.are, and Gone.right takes another.
@@ -21,4 +21,4 @@ NEXT
 TRAPS
  A match names its values in the order of the parameters. {Nil == Con ..} and {1n+i == 0n} are not Empty for our solver: use K.ff/K.ft with Equal.cong to a Bool. A template that nothing uses is not in the book and so NOT checked. `bend` is a submodule: never commit it. Never change a law, a premise or a .md file without a yes.
 HOW. One file: `bun tools/bend-synth/preflight.ts FILE`, then `bun tools/check.ts FILE.bend` in the root ("the solver finds N of N defs"). Only one check at a time (15 GB). No whole book.
-LAST CHECK of lanes_rest_first.bend: refused lanes__rest__first_3a_idle.regs   refused: lanes__rest__first_3a_idle.regs: its body has not the type 1586 found, 1 refused, 0 unknown 
+LAST CHECK: lanes_rest_first.bend 1586 found, 0 refused.
