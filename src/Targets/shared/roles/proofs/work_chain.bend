@@ -195,7 +195,14 @@ def within.idle(y: Maybe<&2, Nat>, +qs: Th.Nexts()) -> Within(y, Sp.Idle.near(qs
 
 # what a stretch comes to from the call c, which is a place where Flow goes on
 def Moves(+r: Sa.Role, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +c: Ss.Call, +a: Sp.Near, +b: Nat, +n: Nat, +e: Nt.Res) -> Data:
-  Gc.Alt(Stops(r, us, b, n, e), Gc.And({Goes(r, c) == True{} : Bool}, Sp.Work.next(r, t, us, a, b, n, e)))
+  Gc.Alt(Gc.Alt(Stops(r, us, b, n, e), Sp.Work.closes(r, t, us, a, b, n, e)), Gc.And({Goes(r, c) == True{} : Bool}, Sp.Work.next(r, t, us, a, b, n, e)))
+
+def stuck.of(+r: Sa.Role, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +a: Sp.Near, +b: Nat, +n: Nat, +e: Nt.Res, h: Gc.Alt(Sa.Works.wrong(r, us), Gc.Alt(Ss.Ends.more(b, n, e), Gc.Alt(Sp.Gives.up(e), Sp.Work.closes(r, t, us, a, b, n, e))))) -> Gc.Alt(Stops(r, us, b, n, e), Sp.Work.closes(r, t, us, a, b, n, e)):
+  match h:
+    case Inl{x}: Inl{Inl{x}}
+    case Inr{Inl{x}}: Inl{Inr{Inl{x}}}
+    case Inr{Inr{Inl{x}}}: Inl{Inr{Inr{x}}}
+    case Inr{Inr{Inr{x}}}: Inr{x}
 
 def runs.kind(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, rp: Sp.Reply.law(~memory, ~limits, ~steps), bk: Sp.Work.block.law(~memory, ~limits, ~steps), +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, +run: Ro.Run, +of: Sp.Work.is_of(~memory, ~limits, src, max, names, r, run), +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +i: Nat, +c: Ss.Call, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +g: Ss.Go, +ws: List<&2, Nt.Wd>, +h: Ss.Here,
   +x: Sa.Work.runs(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h), +n: Nat, s: Split(c)) -> Sp.Work.next(r, t, us, Sp.Runs.near(qs, i), steps(r), n, Ss.Go.run(n, g, ws, Ss.Here.state(h), Me.Role.funs(r))):
@@ -207,7 +214,7 @@ def runs.moves(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, 
   +x: Sa.Work.runs(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h), +n: Nat, b: Bool, +e: {Goes(r, c) == b : Bool}) -> Moves(r, t, us, c, Sp.Runs.near(qs, i), steps(r), n, Ss.Go.run(n, g, ws, Ss.Here.state(h), Me.Role.funs(r))):
   match b e:
     case True{} +e1: Inr{(e1, runs.kind(~memory, ~limits, ~steps, rp, bk, src, max, names, r, run, of, t, us, k, o, i, c, ds, vs, qs, g, ws, h, x, n, split(c, jobs.over(Sa.Role.cuts(r), Role.bs(r), us, k, i, c, runs.jobs(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h, x)))))}
-    case False{} e1: Inl{st(src, max, names, r, run, of, t, us, k, o, i, c, ds, vs, qs, g, ws, h, x, e1, n, Ss.Go.run(n, g, ws, Ss.Here.state(h), Me.Role.funs(r)), {==})}
+    case False{} e1: Inl{stuck.of(r, t, us, Sp.Runs.near(qs, i), steps(r), n, Ss.Go.run(n, g, ws, Ss.Here.state(h), Me.Role.funs(r)), st(src, max, names, r, run, of, t, us, k, o, i, c, ds, vs, qs, g, ws, h, x, e1, n, Ss.Go.run(n, g, ws, Ss.Here.state(h), Me.Role.funs(r)), {==}))}
 
 def finish(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, +run: Ro.Run, +of: Sp.Work.is_of(~memory, ~limits, src, max, names, r, run), +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +y: Maybe<&2, Nat>, +js: List<&2, Th.Call>, +c: Sa.Stop, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +w: Nt.Wd, +h: Ss.Here, +x: Sp.Work.last(r, t, us, js, c, ds, vs, qs, w, h), +n: Nat, +e: Nt.Res,
   z: Gc.Alt(Ss.Ends.more(steps(r), n, e), Gc.Alt(Sp.Gives.up(e), Sp.Work.tells(names, Prog(~memory, src), r, t, us, ds, vs, h, e)))) -> Ends(names, Prog(~memory, src), r, t, us, y, steps(r), Sp.Last.near(qs), n, e):
@@ -226,12 +233,33 @@ def fuel.lt(+b: Nat, +n: Nat, +m: Nat, f: Sp.Fuel(b, n, m)) -> Gc.Lt(m, n):
 def left(+p: Nat, +n: Nat, +m: Nat, +le: Gc.Le(n, 1n+p), +lt: Gc.Lt(m, n)) -> Gc.Le(m, p):
   K.le.trans(1n+m, n, 1n+p, K.lt.le(m, n, lt), le)
 
+def short.last(y: Maybe<&2, Nat>, +b: Nat, +qs: Th.Nexts(), +i: Nat, +us: Th.Nexts(), +n: Nat, +m: Nat, +l: Sp.Near.less(Sp.Runs.near(qs, i), Sp.Last.near(us)), f: Sp.Fuel(b, n, m), h: Short(y, b, Sp.Last.near(us), m)) -> Short(y, b, Sp.Runs.near(qs, i), n):
+  match y f h:
+    case None{} _ _: Unit{}
+    case Some{+y} Tuple{_, +fuel} +h1: Ne.most.back(y, b, Sp.Runs.near(qs, i), Sp.Last.near(us), n, m, Ne.last.less(y, List.length(&2, Th.Next, qs), i, List.length(&2, Th.Next, us), l), fuel, h1)
+
+def back.last(+names: B.Names, +prog: Nt.Program, +r: Sa.Role, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +y: Maybe<&2, Nat>, +b: Nat, +qs: Th.Nexts(), +i: Nat, +q2: Th.Nexts(), +n: Nat, +m: Nat, +e: Nt.Res, +l: Sp.Near.less(Sp.Runs.near(qs, i), Sp.Last.near(q2)), +f: Sp.Fuel(b, n, m),
+  h: Ends(names, prog, r, t, us, y, b, Sp.Last.near(q2), m, e)) -> Ends(names, prog, r, t, us, y, b, Sp.Runs.near(qs, i), n, e):
+  match h:
+    case Inl{h1}: Inl{h1}
+    case Inr{Inl{Tuple{em, s}}}: Inr{Inl{(em, short.last(y, b, qs, i, q2, n, m, l, f, s))}}
+    case Inr{Inr{h1}}: Inr{Inr{h1}}
+
+# a stretch that closes the step
+def closed(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, fi: Sp.Finish.law(~memory, ~limits, ~steps), +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, +run: Ro.Run, +of: Sp.Work.is_of(~memory, ~limits, src, max, names, r, run), +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +y: Maybe<&2, Nat>, +qs: Th.Nexts(), +i: Nat, +n: Nat, +e: Nt.Res, h: Sp.Work.closes(r, t, us, Sp.Runs.near(qs, i), steps(r), n, e)) -> Ends(names, Prog(~memory, src), r, t, us, y, steps(r), Sp.Runs.near(qs, i), n, e):
+  match h:
+    case Tuple{+js, Tuple{+c, Tuple{+ds, Tuple{+vs, Tuple{+q2, Tuple{+v, Tuple{+h1, Tuple{+m, Tuple{+eq, Tuple{+f, Tuple{+ls, +x1}}}}}}}}}}}:
+      %Equal.sym(Nt.Res, e, Sp.Role.call(r, u => Wo.Code.finish(u), m, [v], h1), eq) : Ends(names, Prog(~memory, src), r, t, us, y, steps(r), Sp.Runs.near(qs, i), n, _)
+      back.last(names, Prog(~memory, src), r, t, us, y, steps(r), qs, i, q2, n, m, Sp.Role.call(r, u => Wo.Code.finish(u), m, [v], h1), ls, f,
+        finish(~memory, ~limits, ~steps, src, max, names, r, run, of, t, us, y, js, c, ds, vs, q2, v, h1, x1, m, Sp.Role.call(r, u => Wo.Code.finish(u), m, [v], h1), fi(src, max, names, r, run, of, t, us, js, c, ds, vs, q2, v, h1, x1, m, Sp.Role.call(r, u => Wo.Code.finish(u), m, [v], h1), {==})))
+
 # a call runs: the step ends here, or the rest of the chain ends it
 def from.runs(~memory: Rt.Layout, +src: Rup.Source, +names: B.Names, +r: Sa.Role, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +y: Maybe<&2, Nat>, +kn: Known(y, r, us), +b: Nat, +k: U32, +i: Nat, +c: Ss.Call, +qs: Th.Nexts(), +m: Nat, +e: Nt.Res,
-  +j: Sa.Jobs.at(Sa.Role.cuts(r), Role.bs(r), us, k, i, c), z: Moves(r, t, us, c, Sp.Runs.near(qs, i), b, m, e), next: Within(y, Sp.Runs.near(qs, i)) -> Sp.Work.next(r, t, us, Sp.Runs.near(qs, i), b, m, e) -> Ends(names, Prog(~memory, src), r, t, us, y, b, Sp.Runs.near(qs, i), m, e)) ->
+  +j: Sa.Jobs.at(Sa.Role.cuts(r), Role.bs(r), us, k, i, c), z: Moves(r, t, us, c, Sp.Runs.near(qs, i), b, m, e), close: Sp.Work.closes(r, t, us, Sp.Runs.near(qs, i), b, m, e) -> Ends(names, Prog(~memory, src), r, t, us, y, b, Sp.Runs.near(qs, i), m, e), next: Within(y, Sp.Runs.near(qs, i)) -> Sp.Work.next(r, t, us, Sp.Runs.near(qs, i), b, m, e) -> Ends(names, Prog(~memory, src), r, t, us, y, b, Sp.Runs.near(qs, i), m, e)) ->
   Ends(names, Prog(~memory, src), r, t, us, y, b, Sp.Runs.near(qs, i), m, e):
   match z:
-    case Inl{h}: stops.ends(names, Prog(~memory, src), r, t, us, y, b, Sp.Runs.near(qs, i), m, e, h)
+    case Inl{Inr{h}}: close(h)
+    case Inl{Inl{h}}: stops.ends(names, Prog(~memory, src), r, t, us, y, b, Sp.Runs.near(qs, i), m, e, h)
     case Inr{Tuple{+go, x}}: next(within.runs(y, r, us, kn, k, i, c, qs, j, go))(x)
 
 # FACT: from what a stretch comes to, the step ends. s: more than the steps that are left
@@ -245,7 +273,7 @@ def chain(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat, s: Na
     case 1n+(+p) Tuple{Tuple{nx, Tuple{rp, Tuple{rf, Tuple{bk, Tuple{fi, st}}}}}, more} +l1 Inr{Inr{Inr{Inl{Tuple{+k, Tuple{+o, Tuple{+i, Tuple{+c, Tuple{+ds, Tuple{+vs, Tuple{+qs, Tuple{+g, Tuple{+ws, Tuple{+h, Tuple{+m, Tuple{+eq, Tuple{+f, Tuple{+ls, +x1}}}}}}}}}}}}}}}}}}:
       back(names, Prog(~memory, src), r, t, us, y, steps(r), a, Sp.Runs.near(qs, i), n, m, e, Ss.Go.run(m, g, ws, Ss.Here.state(h), Me.Role.funs(r)), eq, w, Unit{}, ls, f,
         from.runs(~memory, src, names, r, t, us, y, kn, steps(r), k, i, c, qs, m, Ss.Go.run(m, g, ws, Ss.Here.state(h), Me.Role.funs(r)), runs.jobs(r, t, us, k, o, i, c, ds, vs, qs, g, ws, h, x1), runs.moves(~memory, ~limits, ~steps, rp, bk, st, src, max, names, r, run, of, t, us, k, o, i, c, ds, vs, qs, g, ws, h, x1, m, Goes(r, c), {==}),
-          w2 => x2 => chain(~memory, ~limits, ~steps, p, more, src, max, names, r, run, of, t, us, same, y, kn, Sp.Runs.near(qs, i), w2, m, left(p, n, m, l1, fuel.lt(steps(r), n, m, f)), Ss.Go.run(m, g, ws, Ss.Here.state(h), Me.Role.funs(r)), x2)))
+          x2 => closed(~memory, ~limits, ~steps, fi, src, max, names, r, run, of, t, us, y, qs, i, m, Ss.Go.run(m, g, ws, Ss.Here.state(h), Me.Role.funs(r)), x2), w2 => x2 => chain(~memory, ~limits, ~steps, p, more, src, max, names, r, run, of, t, us, same, y, kn, Sp.Runs.near(qs, i), w2, m, left(p, n, m, l1, fuel.lt(steps(r), n, m, f)), Ss.Go.run(m, g, ws, Ss.Here.state(h), Me.Role.funs(r)), x2)))
     case 0n _ +l1 Inr{Inr{Inr{Inr{Inl{Tuple{+k, Tuple{+o, Tuple{+ds, Tuple{+vs, Tuple{+qs, Tuple{+g, Tuple{+ws, Tuple{+h, Tuple{+m, Tuple{+eq, Tuple{+f, Tuple{+ls, +x1}}}}}}}}}}}}}}}}}: K.lt.zero(Ends(names, Prog(~memory, src), r, t, us, y, steps(r), a, n, e), m, K.lt.le.lt(m, n, 0n, fuel.lt(steps(r), n, m, f), l1))
     case 1n+(+p) Tuple{Tuple{nx, Tuple{rp, Tuple{rf, Tuple{bk, Tuple{fi, st}}}}}, more} +l1 Inr{Inr{Inr{Inr{Inl{Tuple{+k, Tuple{+o, Tuple{+ds, Tuple{+vs, Tuple{+qs, Tuple{+g, Tuple{+ws, Tuple{+h, Tuple{+m, Tuple{+eq, Tuple{+f, Tuple{+ls, +x1}}}}}}}}}}}}}}}}}:
       back(names, Prog(~memory, src), r, t, us, y, steps(r), a, Sp.Runs.near(qs, 0n), n, m, e, Ss.Go.run(m, g, ws, Ss.Here.state(h), Me.Role.funs(r)), eq, w, Unit{}, ls, f,

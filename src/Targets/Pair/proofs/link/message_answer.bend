@@ -55,7 +55,7 @@ def ended(+l: L.Link, +q: St.Mid, +c: U32, +node: U32, +j: U32, +under: Maybe<&2
   Cs.close.out(l, q, c, Nil{}, node, j, under, root, runs, ans, parts, away, 0n, hx, fl)
 
 def cut.opn(+l: L.Link, +m: L.Link, +c: U32, +done: L.Us(), t: Tc.Turn(l, m, [c], done)) -> {Tc.opn(m, c) == None{} : Maybe<&2, Tc.Opn>}:
-  Equal.trans(Maybe<&2, Tc.Opn>, Tc.opn(m, c), Tb.pick(Tc.Opn, I.has([c], c), None{}, Tc.opn(l, c)), None{}, Se.turn.opn(l, m, [c], done, Se.looks(False{}, l, m, [c], done, t), c),
+  Equal.trans(Maybe<&2, Tc.Opn>, Tc.opn(m, c), Tb.pick(Tc.Opn, I.has([c], c), None{}, Tc.opn(l, c)), None{}, Se.turn.opn(l, m, [c], done, Ov.turn.every(l, m, [c], done, t), c),
     (%Equal.sym(Bool, U32.is_eq(c, c), True{}, At.eq.refl(c)) : {Tb.pick(Tc.Opn, _ || False{}, None{}, Tc.opn(l, c)) == None{} : Maybe<&2, Tc.Opn>}; {==}))
 
 def told(+l: L.Link, +m: L.Link, +c: U32, +done: L.Us(), t: Tc.Turn(l, m, [c], done)) -> Rh.Told(m, c, L.Who.out{}):

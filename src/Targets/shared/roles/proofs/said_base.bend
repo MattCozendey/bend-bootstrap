@@ -149,11 +149,11 @@ def Space(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +e: Nat) -> Data:
 def Has.ensure(+y: Rt.Layout, +fs: R.Funs()) -> Data:
   {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.ensure()}) == Some{Rt.Fun.ensure(y)} : Maybe<&2, Nt.Fun>}
 
-# how the call of Rt.ensure ends
+# how the call of Rt.ensure ends. The end of the memory never goes back
 def Grew(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +q: Nat, +e: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +fs: R.Funs()) -> Data:
-  Hp.Ex(Hp.Eng, h => Hp.Ex(Nat, end => Gc.And(Hp.Live(y, l, max, Hp.Regs.ended(r, end), h, new, old),
+  Hp.Ex(Hp.Eng, h => Hp.Ex(Nat, end => Gc.And(Hp.Live(y, l, max, Hp.Regs.ended(r, end), h, new, old), Gc.And(Gc.Le(Gc.Regs.end(r), end),
     Gc.Alt(Gc.And(Gc.Le(e, end), {En.Ensure(q, e, m, r, g, fs) == Nt.Res.ret{Nt.Wd.num{0n}, R.St(m, Hp.Regs.ended(r, end), h)} : Nt.Res}),
-      Gc.And({Hp.Lim.is_none(l) == True{} : Bool}, {En.Ensure(q, e, m, r, g, fs) == Nt.Res.ret{Nt.Wd.none{}, R.St(m, Hp.Regs.ended(r, end), h)} : Nt.Res})))))
+      Gc.And({Hp.Lim.is_none(l) == True{} : Bool}, {En.Ensure(q, e, m, r, g, fs) == Nt.Res.ret{Nt.Wd.none{}, R.St(m, Hp.Regs.ended(r, end), h)} : Nt.Res}))))))
 
 def grew.alt(+y: Rt.Layout, +l: Gc.Lim, +q: Nat, +e: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +h: Hp.Eng, +end: Nat, ok: Bool, +fs: R.Funs(),
   +run: {En.Ensure(q, e, m, r, g, fs) == Nt.Res.ret{Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), R.St(m, Hp.Regs.ended(r, end), h)} : Nt.Res},
@@ -180,8 +180,8 @@ def engine.run(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Nat, +e: Nat, +m: T.
 
 def grew.of(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +q: Nat, +e: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +fs: R.Funs(), +live: Hp.Live(y, l, max, r, g, new, old), +room: Re.Roomy(y, l, g, e),
   h: En.Ensured(y, q, e, m, r, g, fs)) -> Grew(y, l, max, q, e, m, r, g, new, old, fs):
-  (+h, (+end, (+ok, (+run, (+pg, (+gr, (up, +alt))))))) = h
-  (h, (end, (Gr.live.ended(y, l, max, r, g, new, old, live, h, end, pg, gr, up), grew.alt(y, l, q, e, m, r, g, h, end, ok, fs, run, Gr.reached(y, l, g, h, e, end, ok, pg, gr, room, alt)))))
+  (+h, (+end, (+ok, (+run, (+pg, (+gr, (+up, +alt))))))) = h
+  (h, (end, (Gr.live.ended(y, l, max, r, g, new, old, live, h, end, pg, gr, up), (up, grew.alt(y, l, q, e, m, r, g, h, end, ok, fs, run, Gr.reached(y, l, g, h, e, end, ok, pg, gr, room, alt))))))
 
 # LEMMA: with a step for each page and two more, the memory reaches e; or it can not
 def ensured(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +q: Nat, +e: Nat, +m: T.Mem(), +r: Gc.Regs, g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +fs: R.Funs(), +found: Has.ensure(y, fs), +live: Hp.Live(y, l, max, r, g, new, old),

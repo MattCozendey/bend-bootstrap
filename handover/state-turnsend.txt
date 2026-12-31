@@ -1,0 +1,34 @@
+Track turnsend: the pair proof, what a session of the source program says about the calls that a helper runs
+READ FIRST: src/Targets/shared/roles/proofs/steps.bend (the text of the main line: every lemma that it needs has a name there), then src/Targets/shared/roles/proofs/never.bend (Real, Helper.at), turns_gives.bend, src/Targets/Pair/role.bend (Offer.is_real = Offer.is_needed | Offer.is_stuck, Role.is_right, Role.ends).
+TASKS, in this order. The statements are in steps.bend; you prove them and do not change them. If one is false, tell the supervisor with the case: that is worth more than a proof.
+1. Told.law and Turns.law. The track simrole (session_01S71dGjuQCKXVE5FZrjPnYd) has both in turns_gives.bend; only the form is new. Ask it for a hint if you need one; it works on Never.law.
+2. Ends.law, for P5 of a helper: when the session has a trace, each real call ends in the helper within one bound of steps. BEFORE the proof, look for a program that breaks it: a real call that is stuck and that the source never makes; a call that the source would make only after a request of the session that did not come; a call that never ends beside a main that ends. Is Bounds, the bound from the trace, enough for all of them?
+3. Then ask the supervisor for more.
+
+STATE
+1. Told.law and Turns.law: PROVEN, src/Targets/shared/roles/proofs/turns_law.bend (told.wasm, turns.wasm; the bound of the turns is `bound`), imported in src/main.bend.
+   Whole book of the merge 7e88db4: 115,739 of 115,739 defs. Whole book of the merge 95ac7d1 (with 646ede7, Run.good with Apart): 116,056 of 116,056. All defs of the file are in both.
+2. Kinds.law: OPEN, no proof written; simrole may take it (it asked for part 2). Text in steps.bend: part 1 the levels of the frame at each Pa.Path.fork, part 2 what a helper gives to its hook.
+   FOUND  a frame of the plain code (Nt.Side.tree) can get a LIST: bench/progs/inc.bend with n = 0. So "each value that comes to a frame is a term" is false; the law does not say it.
+   TRIED  a scan of Flow over 25 programs of bench/progs and tests/progs, n = 0 and n = 64, 300,000 steps: no frame with a mixed or odd level, no Op.con whose tail is no list. It looked at the ordinary run only, not at child paths or holes.
+   FACT   Drive/impl.bend emits no Fl.Op.con: lists come from Flat (Code.flat), Rt.lists and the frame of Rt.apply only. State.is_fine checks the head of a con, not its tail.
+   PLAN   an invariant on Flow states, with no simulation, so that it holds for child paths and holes too: a level is a term, a list, or odd (Code.norm). It needs from the blocks: the tail of each Op.con is a list
+          (from def.kinds of Flat/proofs/run_kind.bend), and no odd level in a push. Difficulty: a block of Flat gets lists as parameters, so each function needs a table entry that says which ones.
+          In the other way, by simulation, Lvs.are of Flat/proofs/run_env.bend says already that each level of a plain block is a term or a list; but it speaks of real runs, with no holes. simrole is asked.
+   PART 2 Code.cut takes no code with a push whose rest makes a call, so the call beside is a jump, app, apply or eval, which gives a term in the plain code (Kd of Code/proofs/kinds.bend).
+3. Ends.law: proven in the small book (eval.flow stubbed there); THE WHOLE BOOK HAS NOT JUDGED IT YET. src/Targets/shared/roles/proofs/ends_law.bend (ends, ends.wasm), imported in src/main.bend. No text of a law changed; is_ok(q) and Apart(q) come from Run.good (merge of a11b069).
+   ONE BOUND for Ends.law and Turns.law: `bound` of ends_law.bend, with `turns` / `turns.wasm` for Turns.law at this bound. Use bound(~Tune.limits()) with ends.wasm and turns.wasm of ends_law.bend.
+   The bound of turns_law.bend is the smaller one, for Turns.law only: do not mix the two.
+   Also `run` / `run.wasm`: at this bound Flow.run.of of the whole run is not `more` (the form of main_paid.bend of simrow).
+   b: the steps of the trace (eval.flow of Compiler/proofs/core.bend). Time = size(blocks of the helper) + 1 + Few(b). bound = b + Time. It does not depend on the offer, on its values or on the cut.
+   The way of the proof:
+   ends_place.bend   each place of a session with a trace is good: with some real values the run goes on from there to an end in b steps
+   steps_bound.bend  a run of the program that ends in n steps ends in Few(n) steps in the joined and recoded blocks (with code_size.bend: a stretch with no call is no longer than its code)
+   cut_short.bend    the cut comes to its call in at most as many steps as it has instructions
+   cut_call.bend     the cuts of the program are blocks of the helper
+   ends_call.bend    the call comes back to the hook in the helper, and is stuck there one step later
+   ends_role.bend    these together: the helper of a call that the program comes to ends in Time steps
+   ends_law.bend     the offer has such a call; a frame that is stuck before its call (Nv.Stuck) cannot be there, since the program would be stuck too
+
+HOW TO CHECK: tools/check.ts cannot judge a file that needs Compiler/proofs/core.bend alone (a_program_is_valid~memory has no use there). Copy src, let flow.eval and eval.flow of core.bend call themselves, shake it
+(handover/tools/shake.ts): the only refusals must be these two. Then the whole book, which counts. compile.ts and then `;` hides its failure: look for the .bendtt.

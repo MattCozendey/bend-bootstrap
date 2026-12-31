@@ -6,8 +6,6 @@ RD='%s -> Nat -> Nat -> Maybe<&2, T.Bytes()>'
 DR='H.Live -> Bool -> Nat -> %s -> T.Bytes() -> Maybe<&2, H.Pulse<%s>>'
 D='~A: Data, ~B: Data, ~read_a: '+RD%'A'+', ~read_b: '+RD%'B'+', ~drive_a: '+DR%('A','A')+', ~drive_b: '+DR%('B','B')+', ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach'
 G='~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b'
-PD=D+', ~ps: Parts(~A, ~B, ~read_a, ~read_b)'
-PG=G+', ~ps'
 GA='~A, ~read_a, ~drive_a, ~gives_a, ~takes_a'
 GB='~B, ~read_b, ~drive_b, ~gives_b, ~takes_b'
 o=open('handover/scripts/gen/pair_step.tpl').read()
@@ -33,15 +31,12 @@ def both(m):
         out+=t
     return out
 o=re.sub(r'\n<<BOTH\n(.*?)\n>>BOTH(?=\n)',lambda m:'\n'+both(m),o,flags=re.S)
-o=o.replace('$PD',PD).replace('$PG',PG).replace('$D',D).replace('$GA',GA).replace('$GB',GB).replace('$G',G)
-NS=[('hear','Pp.Hear(Unit{})'),('hear.calm','Pp.Hear.calm(Unit{})'),('act','Pp.Act(Unit{})'),('act.calm','Pp.Act.calm(Unit{})'),('wake','Pp.Wake(Unit{})'),('wake.calm','Pp.Wake.calm(Unit{})'),('died','Pp.Died(Unit{})'),('died.calm','Pp.Died.calm(Unit{})'),
-('fell','Pp.Fell(Unit{})'),('taken.calm','Pp.Taken.calm(Unit{})'),('told.one','Pp.Told(~A, ~read_a)'),('told.two','Pp.Told(~B, ~read_b)'),('told.calm','Pp.Told.calm(Unit{})'),('give','Pp.Give(Unit{})'),('give.calm','Pp.Give.calm(Unit{})'),('clean','Pp.Clean(Unit{})'),('clean.calm','Pp.Clean.calm(Unit{})'),
-('launch','Pp.Launch(Unit{})'),('launch.full','Pp.Launch.full(Unit{})'),('say','Pp.Say(Unit{})'),('say.full','Pp.Say.full(Unit{})')]
-ac=''
-for i,(n,t) in enumerate(NS):
-    p='Tuple{x, _}' if i<len(NS)-1 else 'x'
-    for _ in range(i): p='Tuple{_, '+p+'}'
-    ac+=f"def get.{n}(~A: Data, ~B: Data, ~read_a: {RD%'A'}, ~read_b: {RD%'B'}, h: Parts(~A, ~B, ~read_a, ~read_b)) -> {t}:\n  match h:\n    case {p}:\n      x\n\ndef p.{n}({PD}) -> {t}:\n  get.{n}(~A, ~B, ~read_a, ~read_b, ps)\n\n"
+o=o.replace('$D',D).replace('$GA',GA).replace('$GB',GB).replace('$G',G)
+# the parts, with their proofs
+NS=[('hear','Pp.Hear(Unit{})','Jh.hear()'),('hear.calm','Pp.Hear.calm(Unit{})','Jc.Hear.calm(Unit{})'),('act.calm','Pp.Act.calm(Unit{})','Jc.Act.calm(Unit{})'),('wake.calm','Pp.Wake.calm(Unit{})','Jc.Wake.calm(Unit{})'),('died.calm','Pp.Died.calm(Unit{})','Jc.Died.calm(Unit{})'),
+('taken.calm','Pp.Taken.calm(Unit{})','Jc.Taken.calm(Unit{})'),('told.calm','Pp.Told.calm(Unit{})','Jm.proven(Unit{})'),('give.calm','Pp.Give.calm(Unit{})','Jc.Give.calm(Unit{})'),('clean.calm','Pp.Clean.calm(Unit{})','Jc.Clean.calm(Unit{})'),
+('launch','Pp.Launch(Unit{})','Jn.proven(Unit{})'),('launch.full','Pp.Launch.full(Unit{})','Jc.Launch.full(Unit{})'),('say','Pp.Say(Unit{})','Jy.Say(Unit{})'),('say.full','Pp.Say.full(Unit{})','Jc.Say.full(Unit{})')]
+ac=''.join(f"def p.{n}({D}) -> {t}:\n  {v}\n\n" for n,t,v in NS)
 o=o.replace('$ACCESS\n',ac)
 open(P,'w').write(o)
 
@@ -52,13 +47,10 @@ RP='src/Targets/Pair/proofs/link/pair_role.bend'
 o=open('handover/scripts/gen/pair_role.tpl').read()
 RDX='~Da: Data, ~Db: Data, ~Sa: Data, ~Sb: Data, '+D+', ~size_a: Da -> Sa, ~size_b: Db -> Sb, ~start_a: T.Bytes() -> Da -> A, ~start_b: T.Bytes() -> Db -> B, ~names: Fs.Prog -> Bo.Names'
 RGX='~Da, ~Db, ~Sa, ~Sb, '+G+', ~size_a, ~size_b, ~start_a, ~start_b, ~names'
-for a,b in [('$H',G[len('~A, ~B, '):]),('$SD',D+', '+SD),('$SG',G+', '+SG),('$RD',RDX),('$RG',RGX),('$PD',D+', ~ps: St.Parts(~A, ~B, ~read_a, ~read_b)'),('$PG',G+', ~ps'),('$D',D),('$G',G)]: o=o.replace(a,b)
+for a,b in [('$H',G[len('~A, ~B, '):]),('$SD',D+', '+SD),('$SG',G+', '+SG),('$RD',RDX),('$RG',RGX),('$D',D),('$G',G)]: o=o.replace(a,b)
 open(RP,'w').write(o)
 
 # P5 of a main pair
-ND=', ~rank: L.Link -> Nat, ~most: Nat, ~bound: La.Bound(~rank, ~most), ~falls: La.Falls(~rank)'
-NG=', ~rank, ~most, ~bound, ~falls'
-PS=', ~ps: St.Parts(~A, ~B, ~read_a, ~read_b)'
 o=open('handover/scripts/gen/pair_main.tpl').read()
-for a,b in [('$MD',D+PS+ND),('$MG',G+', ~ps'+NG),('$ED',RDX+PS+', ~first: Pp.First(Unit{})'+ND),('$EG',RGX+', ~ps, ~first'+NG),('$H',G[len('~A, ~B, '):]),('$SG',G+', '+SG),('$RD',RDX),('$RG',RGX),('$PD',D+PS),('$PG',G+', ~ps'),('$D',D),('$G',G)]: o=o.replace(a,b)
+for a,b in [('$H',G[len('~A, ~B, '):]),('$SG',G+', '+SG),('$RD',RDX),('$RG',RGX),('$D',D),('$G',G)]: o=o.replace(a,b)
 open('src/Targets/Pair/proofs/link/pair_main.bend','w').write(o)

@@ -128,7 +128,8 @@ def End.law(+l: L.Link) -> Type:
 # A wake
 # ------
 
-# an open offer of main without an answer, that main waits for
+# an open offer of main without an answer, that main waits for. A wait by names needs the mark in awaits too: the answer of a call that is named but has no mark
+# does not come first (Side.first), so main would not hear it. looks.bend shows that main has the mark for each call that a wake looks at
 def Awaited(-l: L.Link, +c: U32) -> Data:
   K.P2(So(I.c.open(l, c) && (I.c.from(l, c, L.Who.one{}) && I.c.silent(l, c))), So(L.Wait.is_any(L.Side.wait(one(l))) || (I.s.named(l, L.Who.one{}, c) && I.s.awaits(l, L.Who.one{}, c))))
 
