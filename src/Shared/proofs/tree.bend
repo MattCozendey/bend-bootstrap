@@ -295,3 +295,94 @@ def drop.same(~V: Data, +t: T.Tree<Maybe<&2, V>>, +k: U32) -> {T.Tree.get(~V, T.
 
 def drop.other(~V: Data, +t: T.Tree<Maybe<&2, V>>, +j: U32, +k: U32, h: {U32.is_eq(j, k) == False{} : Bool}) -> {T.Tree.get(~V, T.Tree.drop(~V, t, j), k) == T.Tree.get(~V, t, k) : Maybe<&2, V>}:
   tree.other(~Maybe<&2, V>, ~None{}, t, j, k, None{}, h)
+
+# Tables that get smaller again
+# -----------------------------
+
+def MV(-V: Data) -> Data:
+  Maybe<&2, V>
+
+def cut(-V: Data, w: Pa.Path, t: T.Tree<Maybe<&2, V>>) -> T.Tree<Maybe<&2, V>>:
+  match w t:
+    case _ T.Tree.none{}: T.Tree.none{}
+    case Pa.Path.here{} T.Tree.node{_, lo, hi}: T.Tree.join(V, None{}, lo, hi)
+    case Pa.Path.lo{r} T.Tree.node{x, lo, hi}: T.Tree.join(V, x, cut(V, r, lo), hi)
+    case Pa.Path.hi{r} T.Tree.node{x, lo, hi}: T.Tree.join(V, x, lo, cut(V, r, hi))
+
+# an empty branch that is gone holds what it held
+def join.at(-V: Data, w: Pa.Path, x: Maybe<&2, V>, lo: T.Tree<Maybe<&2, V>>, hi: T.Tree<Maybe<&2, V>>) ->
+  {at(MV(V), w, T.Tree.join(V, x, lo, hi), None{}) == at(MV(V), w, T.Tree.node{x, lo, hi}, None{}) : Maybe<&2, V>}:
+  match w x lo hi:
+    case Pa.Path.here{} None{} T.Tree.none{} T.Tree.none{}: {==}
+    case Pa.Path.lo{s} None{} T.Tree.none{} T.Tree.none{}: Equal.sym(MV(V), at(MV(V), s, T.Tree.none{}, None{}), None{}, at.none(MV(V), s, None{}))
+    case Pa.Path.hi{s} None{} T.Tree.none{} T.Tree.none{}: Equal.sym(MV(V), at(MV(V), s, T.Tree.none{}, None{}), None{}, at.none(MV(V), s, None{}))
+    case _ None{} T.Tree.none{} T.Tree.node{_, _, _}: {==}
+    case _ None{} T.Tree.node{_, _, _} _: {==}
+    case _ Some{_} _ _: {==}
+
+def cut.same(-V: Data, w: Pa.Path, t: T.Tree<Maybe<&2, V>>) -> {at(MV(V), w, cut(V, w, t), None{}) == None{} : Maybe<&2, V>}:
+  match w t:
+    case +w0 T.Tree.none{}: at.none(MV(V), w0, None{})
+    case Pa.Path.here{} T.Tree.node{_, +lo, +hi}: join.at(V, Pa.Path.here{}, None{}, lo, hi)
+    case Pa.Path.lo{+r} T.Tree.node{+x, +lo, +hi}:
+      Equal.trans(MV(V), at(MV(V), Pa.Path.lo{r}, T.Tree.join(V, x, cut(V, r, lo), hi), None{}), at(MV(V), r, cut(V, r, lo), None{}), None{}, join.at(V, Pa.Path.lo{r}, x, cut(V, r, lo), hi), cut.same(V, r, lo))
+    case Pa.Path.hi{+r} T.Tree.node{+x, +lo, +hi}:
+      Equal.trans(MV(V), at(MV(V), Pa.Path.hi{r}, T.Tree.join(V, x, lo, cut(V, r, hi)), None{}), at(MV(V), r, cut(V, r, hi), None{}), None{}, join.at(V, Pa.Path.hi{r}, x, lo, cut(V, r, hi)), cut.same(V, r, hi))
+
+def cut.other(-V: Data, v: Pa.Path, w: Pa.Path, t: T.Tree<Maybe<&2, V>>, h: {Pa.Path.is_eq(v, w) == False{} : Bool}) -> {at(MV(V), w, cut(V, v, t), None{}) == at(MV(V), w, t, None{}) : Maybe<&2, V>}:
+  match v w t:
+    case _ _ T.Tree.none{}: {==}
+    case Pa.Path.here{} Pa.Path.here{} T.Tree.node{x, lo, hi}: K.ft({at(MV(V), Pa.Path.here{}, T.Tree.join(V, None{}, lo, hi), None{}) == x : Maybe<&2, V>}, h)
+    case Pa.Path.here{} Pa.Path.lo{+s} T.Tree.node{_, +lo, +hi}: join.at(V, Pa.Path.lo{s}, None{}, lo, hi)
+    case Pa.Path.here{} Pa.Path.hi{+s} T.Tree.node{_, +lo, +hi}: join.at(V, Pa.Path.hi{s}, None{}, lo, hi)
+    case Pa.Path.lo{+r} Pa.Path.here{} T.Tree.node{+x, +lo, +hi}: join.at(V, Pa.Path.here{}, x, cut(V, r, lo), hi)
+    case Pa.Path.hi{+r} Pa.Path.here{} T.Tree.node{+x, +lo, +hi}: join.at(V, Pa.Path.here{}, x, lo, cut(V, r, hi))
+    case Pa.Path.lo{+r} Pa.Path.hi{+s} T.Tree.node{+x, +lo, +hi}: join.at(V, Pa.Path.hi{s}, x, cut(V, r, lo), hi)
+    case Pa.Path.hi{+r} Pa.Path.lo{+s} T.Tree.node{+x, +lo, +hi}: join.at(V, Pa.Path.lo{s}, x, lo, cut(V, r, hi))
+    case Pa.Path.lo{+r} Pa.Path.lo{+s} T.Tree.node{+x, +lo, +hi}:
+      Equal.trans(MV(V), at(MV(V), Pa.Path.lo{s}, T.Tree.join(V, x, cut(V, r, lo), hi), None{}), at(MV(V), s, cut(V, r, lo), None{}), at(MV(V), s, lo, None{}), join.at(V, Pa.Path.lo{s}, x, cut(V, r, lo), hi), cut.other(V, r, s, lo, h))
+    case Pa.Path.hi{+r} Pa.Path.hi{+s} T.Tree.node{+x, +lo, +hi}:
+      Equal.trans(MV(V), at(MV(V), Pa.Path.hi{s}, T.Tree.join(V, x, lo, cut(V, r, hi)), None{}), at(MV(V), s, cut(V, r, hi), None{}), at(MV(V), s, hi, None{}), join.at(V, Pa.Path.hi{s}, x, lo, cut(V, r, hi)), cut.other(V, r, s, hi, h))
+
+def del.is.if(~V: Data, zero: Bool, odd: Bool, +w: Pa.Path, +x: Maybe<&2, V>, +lo: T.Tree<Maybe<&2, V>>, +hi: T.Tree<Maybe<&2, V>>, +s: U32,
+  ih: {zero == False{} : Bool} -> @+t: T.Tree<Maybe<&2, V>> -> {T.Tree.del(~V, t, s) == cut(V, w, t) : T.Tree<Maybe<&2, V>>}) ->
+  {T.Tree.if(T.Tree<Maybe<&2, V>>, zero, odd, u => T.Tree.join(V, None{}, lo, hi), u => T.Tree.join(V, x, T.Tree.del(~V, lo, s), hi), u => T.Tree.join(V, x, lo, T.Tree.del(~V, hi, s))) ==
+    cut(V, way.if(zero, odd, w), T.Tree.node{x, lo, hi}) : T.Tree<Maybe<&2, V>>}:
+  match zero odd:
+    case True{} _:
+      {==}
+    case False{} True{}:
+      Equal.cong(T.Tree<Maybe<&2, V>>, T.Tree<Maybe<&2, V>>, u => T.Tree.join(V, x, lo, u), T.Tree.del(~V, hi, s), cut(V, w, hi), ih({==}, hi))
+    case False{} False{}:
+      Equal.cong(T.Tree<Maybe<&2, V>>, T.Tree<Maybe<&2, V>>, u => T.Tree.join(V, x, u, hi), T.Tree.del(~V, lo, s), cut(V, w, lo), ih({==}, lo))
+
+def cut.none(-V: Data, w: Pa.Path) -> {T.Tree.none{} == cut(V, w, T.Tree.none{}) : T.Tree<Maybe<&2, V>>}:
+  match w:
+    case Pa.Path.here{}: {==}
+    case Pa.Path.lo{_}: {==}
+    case Pa.Path.hi{_}: {==}
+
+def del.is(~V: Data, d: Nat, t: T.Tree<Maybe<&2, V>>, +k: U32, +hb: {B.u32.hi_zero(d, k) == True{} : Bool}) -> {T.Tree.del(~V, t, k) == cut(V, way(1n+d, k), t) : T.Tree<Maybe<&2, V>>}:
+  match d t:
+    case +d0 T.Tree.none{}: cut.none(V, way(1n+d0, k))
+    case 0n T.Tree.node{+x, +lo, +hi}:
+      +s = U32.shr(U32.sub(k, 1))
+      del.is.if(~V, U32.is_zero(k), T.Key.is_odd(U32.sub(k, 1)), Pa.Path.here{}, x, lo, hi, s, g => +t0 => zero.no({T.Tree.del(~V, t0, s) == cut(V, Pa.Path.here{}, t0) : T.Tree<Maybe<&2, V>>}, k, hb, g))
+    case 1n++p T.Tree.node{+x, +lo, +hi}:
+      +s = U32.shr(U32.sub(k, 1))
+      del.is.if(~V, U32.is_zero(k), T.Key.is_odd(U32.sub(k, 1)), way(1n+p, s), x, lo, hi, s, g => +t0 => del.is(~V, p, t0, s, B.u32.hi_zero.step(k, p, hb, g)))
+
+# LAW: what was taken out is gone
+def del.same(~V: Data, +t: T.Tree<Maybe<&2, V>>, +k: U32) -> {T.Tree.get(~V, T.Tree.del(~V, t, k), k) == None{} : Maybe<&2, V>}:
+  +w = way(Nu.n33(), k)
+  %Equal.sym(MV(V), T.Tree.at(~MV(V), ~None{}, T.Tree.del(~V, t, k), k), at(MV(V), w, T.Tree.del(~V, t, k), None{}), at.of(~MV(V), ~None{}, T.Tree.del(~V, t, k), k)) : {_ == None{} : Maybe<&2, V>}
+  %Equal.sym(T.Tree<Maybe<&2, V>>, T.Tree.del(~V, t, k), cut(V, w, t), del.is(~V, Nu.n32(), t, k, small(k))) : {at(MV(V), w, _, None{}) == None{} : Maybe<&2, V>}
+  cut.same(V, w, t)
+
+# LAW: and nothing else is
+def del.other(~V: Data, +t: T.Tree<Maybe<&2, V>>, +j: U32, +k: U32, h: {U32.is_eq(j, k) == False{} : Bool}) -> {T.Tree.get(~V, T.Tree.del(~V, t, j), k) == T.Tree.get(~V, t, k) : Maybe<&2, V>}:
+  +w = way(Nu.n33(), k)
+  %Equal.sym(MV(V), T.Tree.at(~MV(V), ~None{}, T.Tree.del(~V, t, j), k), at(MV(V), w, T.Tree.del(~V, t, j), None{}), at.of(~MV(V), ~None{}, T.Tree.del(~V, t, j), k)) : {_ == T.Tree.get(~V, t, k) : Maybe<&2, V>}
+  %Equal.sym(MV(V), T.Tree.at(~MV(V), ~None{}, t, k), at(MV(V), w, t, None{}), at.of(~MV(V), ~None{}, t, k)) : {at(MV(V), w, T.Tree.del(~V, t, j), None{}) == _ : Maybe<&2, V>}
+  %Equal.sym(T.Tree<Maybe<&2, V>>, T.Tree.del(~V, t, j), cut(V, way(Nu.n33(), j), t), del.is(~V, Nu.n32(), t, j, small(j))) : {at(MV(V), w, _, None{}) == at(MV(V), w, t, None{}) : Maybe<&2, V>}
+  cut.other(V, way(Nu.n33(), j), w, t, way.apart(j, k, h))

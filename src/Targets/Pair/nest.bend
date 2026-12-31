@@ -25,23 +25,31 @@ import ./link.bend as L
 # The link has a number for each body. Here is what the number stands for: bytes in this statement, a range of memory in the compiled coordinator
 
 type Heap<-A: Data> is Data:
-  Heap{next: U32, bodies: L.Dict(A)}
+  Heap{names: L.Supply, bodies: L.Dict(A)}
 
 type Kept<-A: Data> is Data:
   Kept{h: Heap<A>, n: U32}
 
 def Heap.add(~A: Data, h: Heap<A>, x: A) -> Kept<A>:
   match h:
-    case Heap{+next, bodies}: Kept{Heap{U32.inc(next), Tr.Tree.add(~A, bodies, next, x)}, next}
+    case Heap{+names, bodies}:
+      +n = L.Supply.next(names)
+      Kept{Heap{L.Supply.take(names), Tr.Tree.add(~A, bodies, n, x)}, n}
+
+# these bodies are not needed any more
+def Heap.free(~A: Data, ns: L.Us(), h: Heap<A>) -> Heap<A>:
+  match ns h:
+    case Nil{} same: same
+    case Con{+n, rest} Heap{names, bodies}: Heap.free(~A, rest, Heap{L.Supply.give(names, n), Tr.Tree.del(~A, bodies, n)})
 
 def Heap.get(~A: Data, h: Heap<A>, n: U32) -> Maybe<&2, A>:
   match h:
     case Heap{_, bodies}: Tr.Tree.get(~A, bodies, n)
 
-# the last number is never used: a pair that comes to it ends
+# a pair that has no number left ends
 def Heap.is_full(-A: Data, h: Heap<A>) -> Bool:
   match h:
-    case Heap{next, _}: U32.is_eq(next, 4294967295)
+    case Heap{names, _}: L.Supply.is_full(names)
 
 type Slices<-A: Data> is Data:
   Slices{h: Heap<A>, rev: List<&2, Ro.Slice<L.Body>>}
@@ -191,17 +199,17 @@ def Entries.lend(es: List<&2, Ro.Entry>, xs: List<&2, Ro.Spot>) -> List<&2, Ro.S
 
 # What the pair does in one step. All of it is free, and the law holds for each list of choices.
 # who: whose step is taken in. live, mapped: what the host protects in that step, and whether it read its input in place. places: who gets the calls that come now, one after
-# the other. evicts: the cells or keys that each side gives up. is_lost: the machine of who is lost
+# the other. evicts: cells or keys that a side gives up, although they are still of use. is_lost: the machine of who is lost
 type Evict is Data:
   Evict{w: L.Who, cell: U32}
 
 type Choice is Data:
   Choice{who: L.Who, live: H.Live, mapped: Bool, places: List<&2, L.Who>, evicts: List<&2, Evict>, is_lost: Bool}
 
-def Evicts.of(es: List<&2, Evict>, +w: L.Who) -> L.Us():
+def Evicts.give_up(es: List<&2, Evict>, l: L.Link) -> L.Link:
   match es:
-    case Nil{}: Nil{}
-    case Con{Evict{v, cell}, rest}: Rd.Us.if(L.Who.is_same(v, w), cell, Evicts.of(rest, w))
+    case Nil{}: l
+    case Con{Evict{w, k}, rest}: Evicts.give_up(rest, L.Link.give_up(l, w, k))
 
 # main does all by itself
 def Choice.last() -> Choice:
@@ -215,32 +223,45 @@ def Next.of(cs: List<&2, Choice>) -> Next:
     case Nil{}: Next{Choice.last(), True{}, Nil{}}
     case Con{c, rest}: Next{c, False{}, rest}
 
-type Both<-A: Data, -B: Data> is Data:
-  Both{a: A, b: B, l: L.Link, h: Heap<T.Bytes()>, lent_a: List<&2, Ro.Spot>, lent_b: List<&2, Ro.Spot>, choices: List<&2, Choice>}
+# lent: all that the role published, to say what the host may protect. Only this statement has it. row: the bytes of the step that runs now
+type Held is Data:
+  Held{lent: List<&2, Ro.Spot>, row: T.Bytes()}
 
-# cap: about the most bytes that go to a role or to the outside at once
+type Both<-A: Data, -B: Data> is Data:
+  Both{a: A, b: B, l: L.Link, h: Heap<T.Bytes()>, of_a: Held, of_b: Held, choices: List<&2, Choice>}
+
+def Held.lend(x: Held, es: List<&2, Ro.Entry>) -> Held:
+  match x:
+    case Held{lent, row}: Held{Entries.lend(es, lent), row}
+
+def Held.start(row: Maybe<&2, List<&2, Ro.Say<L.Body>>>, x: Held, h: Heap<T.Bytes()>) -> Held:
+  match row x:
+    case Some{ss} Held{lent, _}: Held{lent, Ro.Says.bytes(Says.of(~T.Bytes(), ~Nil{}, ss, h))}
+    case None{} same: same
+
+# cap: about the most bytes that go to a role or to the outside at once. slots: how many calls and blocks a role has room for
 type Driver<-A: Data, -B: Data> is Data:
-  Driver{a: A, b: B, choices: List<&2, Choice>, cap: Nat}
+  Driver{a: A, b: B, choices: List<&2, Choice>, cap: Nat, slots: U32}
 
 type Size<-A: Data, -B: Data> is Data:
   Size{a: A, b: B, choices: Nat, cap: Nat}
 
 def Driver.size(~Da: Data, ~Db: Data, ~Sa: Data, ~Sb: Data, ~size_a: Da -> Sa, ~size_b: Db -> Sb, d: Driver<Da, Db>) -> Size<Sa, Sb>:
   match d:
-    case Driver{a, b, choices, cap}: Size{size_a(a), size_b(b), List.length(&2, Choice, choices), cap}
+    case Driver{a, b, choices, cap, _}: Size{size_a(a), size_b(b), List.length(&2, Choice, choices), cap}
 
 # the program of the pair: its first byte says whether it is main
 def Both.program(main: Bool, wa: T.Bytes(), wb: T.Bytes()) -> T.Bytes():
   Con{Sd.Word.from_nat(8n, Bool.pick(Nat, main, 1n, 0n)), F.Bytes.pack(wa, wb)}
 
-def Both.new(~A: Data, ~B: Data, a: A, b: B, main: Bool, choices: List<&2, Choice>, cap: Nat) -> Both<A, B>:
-  Both{a, b, L.Link.new(main, cap), Heap{0, Tr.Tree.none{}}, Nil{}, Nil{}, choices}
+def Both.new(~A: Data, ~B: Data, a: A, b: B, main: Bool, choices: List<&2, Choice>, cap: Nat, slots: U32) -> Both<A, B>:
+  Both{a, b, L.Link.new(main, cap, slots), Heap{L.Supply.new(), Tr.Tree.none{}}, Held{Nil{}, Nil{}}, Held{Nil{}, Nil{}}, choices}
 
 def Both.start.of(~Da: Data, ~Db: Data, ~A: Data, ~B: Data, ~start_a: T.Bytes() -> Da -> A, ~start_b: T.Bytes() -> Db -> B,
   m: Maybe<&2, F.Modules>, main: Bool, d: Driver<Da, Db>) -> Both<A, B>:
   match m d:
-    case Some{F.Modules{wa, wb}} Driver{a, b, choices, cap}: Both.new(~A, ~B, start_a(wa)(a), start_b(wb)(b), main, choices, cap)
-    case None{} Driver{a, b, choices, cap}: Both.new(~A, ~B, start_a(Nil{})(a), start_b(Nil{})(b), main, choices, cap)
+    case Some{F.Modules{wa, wb}} Driver{a, b, choices, cap, slots}: Both.new(~A, ~B, start_a(wa)(a), start_b(wb)(b), main, choices, cap, slots)
+    case None{} Driver{a, b, choices, cap, slots}: Both.new(~A, ~B, start_a(Nil{})(a), start_b(Nil{})(b), main, choices, cap, slots)
 
 def Both.start(~Da: Data, ~Db: Data, ~A: Data, ~B: Data, ~start_a: T.Bytes() -> Da -> A, ~start_b: T.Bytes() -> Db -> B,
   w: T.Bytes(), d: Driver<Da, Db>) -> Both<A, B>:
@@ -253,7 +274,7 @@ def Body.read(x: Maybe<&2, T.Bytes()>, n: Nat) -> Maybe<&2, T.Bytes()>:
     case Some{+bs}: Bool.pick(Maybe<&2, T.Bytes()>, Nat.is_eq(Ro.size(bs), n), Some{bs}, None{})
     case None{}: None{}
 
-# the address of a block is the number of its body. The pair has all that it published here, so it never writes there
+# the address of a block is the number of its body
 def Both.read(~A: Data, ~B: Data, x: Both<A, B>, a: Nat, n: Nat) -> Maybe<&2, T.Bytes()>:
   match x:
     case Both{_, _, _, h, _, _, _}: Body.read(Heap.get(~T.Bytes(), h, U32.from_nat(a)), n)
@@ -271,8 +292,8 @@ def Both.with_link(~A: Data, ~B: Data, x: Both<A, B>, l: L.Link) -> Both<A, B>:
 
 def Both.told_by(~A: Data, ~B: Data, x: Both<A, B>, w: L.Who, l: L.Link, h: Heap<T.Bytes()>, es: List<&2, Ro.Entry>) -> Both<A, B>:
   match x w:
-    case Both{a, b, _, _, xa, xb, choices} L.Who.one{}: Both{a, b, l, h, Entries.lend(es, xa), xb, choices}
-    case Both{a, b, _, _, xa, xb, choices} _: Both{a, b, l, h, xa, Entries.lend(es, xb), choices}
+    case Both{a, b, _, _, xa, xb, choices} L.Who.one{}: Both{a, b, l, h, Held.lend(xa, es), xb, choices}
+    case Both{a, b, _, _, xa, xb, choices} _: Both{a, b, l, h, xa, Held.lend(xb, es), choices}
 
 def Parts.told(~A: Data, ~B: Data, p: Parts<T.Bytes()>, +x: Both<A, B>, +w: L.Who, es: List<&2, Ro.Entry>, ns: List<&2, Ro.Note>, last: Ro.Last, q: Maybe<&2, L.Body>) -> Both<A, B>:
   match p:
@@ -292,15 +313,32 @@ def Both.told(~A: Data, ~B: Data, ~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, 
     case Ro.Tell{es, ns, +last}: Asked.told(~A, ~B, ~X, ~read, Last.name(~T.Bytes(), ~X, ~read, ~Nil{}, last, y, Both.heap(~A, ~B, x)), y, x, w, es, ns, last)
 
 def Out.pulse(~A: Data, ~B: Data, o: L.Out, x: Both<A, B>) -> Pulses(A, B):
-  match o:
-    case L.Out{+l, w}:
-      +y = Both.with_link(~A, ~B, x, l)
-      Some{Bool.pick(H.Pulse<Both<A, B>>, L.Link.is_full(l) || Heap.is_full(T.Bytes(), Both.heap(~A, ~B, y)), H.Pulse.end{y, Oc.Outcome.out_of_memory{}}, H.Pulse.reply{y, Ro.Tell.bytes(w)})}
+  match o x:
+    case L.Out{+l, w} Both{a, b, _, h, xa, xb, choices}:
+      +k = Heap.free(~T.Bytes(), L.Link.gone(l), h)
+      +y: Both<A, B> = Both{a, b, L.Link.with_gone(l, Nil{}), k, xa, xb, choices}
+      Some{Bool.pick(H.Pulse<Both<A, B>>, L.Link.is_full(l) || Heap.is_full(T.Bytes(), k), H.Pulse.end{y, Oc.Outcome.out_of_memory{}}, H.Pulse.reply{y, Ro.Tell.bytes(w)})}
+
+def Launch.one(~A: Data, ~B: Data, x: L.Launch, y: Both<A, B>) -> Both<A, B>:
+  match x y:
+    case L.Launch{l, row} Both{a, b, _, +h, xa, xb, choices}: Both{a, b, l, h, Held.start(row, xa, h), xb, choices}
+
+def Launch.two(~A: Data, ~B: Data, x: L.Launch, y: Both<A, B>) -> Both<A, B>:
+  match x y:
+    case L.Launch{l, row} Both{a, b, _, +h, xa, xb, choices}: Both{a, b, l, h, xa, Held.start(row, xb, h), choices}
+
+def Both.one(~A: Data, ~B: Data, +x: Both<A, B>) -> Both<A, B>:
+  Launch.one(~A, ~B, L.Link.launch(Both.link(~A, ~B, x), L.Who.one{}), x)
+
+def Both.two(~A: Data, ~B: Data, +x: Both<A, B>) -> Both<A, B>:
+  Launch.two(~A, ~B, L.Link.launch(Both.link(~A, ~B, x), L.Who.two{}), x)
+
+def Both.out(~A: Data, ~B: Data, +x: Both<A, B>, is_last: Bool) -> Pulses(A, B):
+  Out.pulse(~A, ~B, L.Link.out_of(Both.link(~A, ~B, x), is_last), x)
 
 # both roles start before the pair speaks, so they run while the outside works
-def Both.say(~A: Data, ~B: Data, +x: Both<A, B>, +es: List<&2, Evict>, is_last: Bool) -> Pulses(A, B):
-  Out.pulse(~A, ~B, L.Link.out_of(L.Link.launch(L.Link.launch(Both.link(~A, ~B, x), L.Who.two{}, Evicts.of(es, L.Who.two{})), L.Who.one{}, Evicts.of(es, L.Who.one{})),
-    Evicts.of(es, L.Who.out{}), is_last), x)
+def Both.say(~A: Data, ~B: Data, +x: Both<A, B>, es: List<&2, Evict>, is_last: Bool) -> Pulses(A, B):
+  Both.out(~A, ~B, Both.one(~A, ~B, Both.two(~A, ~B, Both.with_link(~A, ~B, x, L.Link.clean(Evicts.give_up(es, Both.link(~A, ~B, x)))))), is_last)
 
 def Both.is_main(~A: Data, ~B: Data, x: Both<A, B>, w: L.Who) -> Bool:
   L.Link.main(Both.link(~A, ~B, x)) && L.Who.is_same(w, L.Who.one{})
@@ -327,20 +365,17 @@ def Both.taken(~A: Data, ~B: Data, ~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2,
     case Some{H.Pulse.reply{+y, bs}}: Tell.heard(~A, ~B, ~X, ~read, Rd.Tell.read(bs), y, put(y), w, es, is_last)
     case Some{H.Pulse.end{y, o}}: Both.end(~A, ~B, put(y), w, o, es, is_last)
 
-def Row.bytes(ss: List<&2, Ro.Say<L.Body>>, h: Heap<T.Bytes()>) -> T.Bytes():
-  Ro.Says.bytes(Says.of(~T.Bytes(), ~Nil{}, ss, h))
-
 def Both.act(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>,
   ~gives_a: R.Reach, ~gives_b: R.Reach, ~takes_a: R.Reach, ~takes_b: R.Reach,
   act: L.Act, x: Both<A, B>, f: Nat, live: H.Live, mapped: Bool, es: List<&2, Evict>, is_last: Bool) -> Pulses(A, B):
   match act x:
-    case L.Act.take{L.Who.one{}, row} Both{a, b, l, +h, +xa, xb, choices}:
-      Both.taken(~A, ~B, ~A, ~read_a, drive_a(Live.of(live, Ro.Lent.by(gives_a, xa)))(Mapped.of(takes_a, mapped))(f)(a)(Row.bytes(row, h)),
-        y => Both{y, b, L.Link.taken(l, L.Who.one{}), h, xa, xb, choices}, L.Who.one{}, es, is_last)
-    case L.Act.take{_, row} Both{a, b, l, +h, xa, +xb, choices}:
-      Both.taken(~A, ~B, ~B, ~read_b, drive_b(Live.of(live, Ro.Lent.by(gives_b, xb)))(Mapped.of(takes_b, mapped))(f)(b)(Row.bytes(row, h)),
-        y => Both{a, y, L.Link.taken(l, L.Who.two{}), h, xa, xb, choices}, L.Who.two{}, es, is_last)
+    case L.Act.take{L.Who.one{}} Both{a, b, l, h, Held{+lent, row}, xb, choices}:
+      Both.taken(~A, ~B, ~A, ~read_a, drive_a(Live.of(live, Ro.Lent.by(gives_a, lent)))(Mapped.of(takes_a, mapped))(f)(a)(row),
+        y => Both{y, b, L.Link.taken(l, L.Who.one{}), h, Held{lent, Nil{}}, xb, choices}, L.Who.one{}, es, is_last)
+    case L.Act.take{_} Both{a, b, l, h, xa, Held{+lent, row}, choices}:
+      Both.taken(~A, ~B, ~B, ~read_b, drive_b(Live.of(live, Ro.Lent.by(gives_b, lent)))(Mapped.of(takes_b, mapped))(f)(b)(row),
+        y => Both{a, y, L.Link.taken(l, L.Who.two{}), h, xa, Held{lent, Nil{}}, choices}, L.Who.two{}, es, is_last)
     case L.Act.wake{c} +y: Both.say(~A, ~B, Both.with_link(~A, ~B, y, L.Link.wake(Both.link(~A, ~B, y), c)), es, is_last)
     case L.Act.idle{} y: Both.say(~A, ~B, y, es, is_last)
 
@@ -363,7 +398,7 @@ def Both.turn(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes(
 
 def Row.heard(~A: Data, ~B: Data, s: Says<T.Bytes()>, x: Both<A, B>, places: List<&2, L.Who>, rest: List<&2, Choice>) -> Both<A, B>:
   match s x:
-    case Says{h, ss} Both{a, b, l, _, xa, xb, _}: Both{a, b, L.Link.says(ss, L.Link.with_places(l, places)), h, xa, xb, rest}
+    case Says{h, ss} Both{a, b, l, _, xa, xb, _}: Both{a, b, L.Link.says(ss, L.Link.next(l, places)), h, xa, xb, rest}
 
 def Both.choices(~A: Data, ~B: Data, x: Both<A, B>) -> List<&2, Choice>:
   match x:
@@ -386,7 +421,7 @@ def Both.hear(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes(
     case Some{ss}: Both.next(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, Next.of(Both.choices(~A, ~B, x)), ss, f, x)
     case None{}: Some{H.Pulse.end{x, Oc.Outcome.unsupported{}}}
 
-# The pair writes to nothing that it published, so it does not look at live. It copies its input, so it does not look at mapped
+# The pair copies its input, so it does not look at mapped. It uses the place of a block again when nobody needs the block. So it gives with Never, and does not look at live
 def Both.drive(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>,
   ~gives_a: R.Reach, ~gives_b: R.Reach, ~takes_a: R.Reach, ~takes_b: R.Reach,
@@ -397,7 +432,7 @@ def Both.drive(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes
 # -------------------------------
 #
 # When wa is a right role of the program q (main or a helper), and wb is a right helper of it, their pair is a right role of q, main or a helper as
-# wa is. It gives and takes with any reach. So it can be put into another pair
+# wa is. Its two roles can have any reach. The pair takes with any reach, and gives with Never. So it can be put into another pair
 def Pair.is_role(~Da: Data, ~Db: Data, ~Sa: Data, ~Sb: Data, ~A: Data, ~B: Data, ~size_a: Da -> Sa, ~size_b: Db -> Sb,
   ~start_a: T.Bytes() -> Da -> A, ~start_b: T.Bytes() -> Db -> B, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>,
@@ -408,4 +443,4 @@ def Pair.is_role(~Da: Data, ~Db: Data, ~Sa: Data, ~Sb: Data, ~A: Data, ~B: Data,
     Ro.Role.is_right(~Driver<Da, Db>, ~Size<Sa, Sb>, ~Both<A, B>, ~Driver.size(~Da, ~Db, ~Sa, ~Sb, ~size_a, ~size_b),
       ~Both.start(~Da, ~Db, ~A, ~B, ~start_a, ~start_b), ~Both.read(~A, ~B),
       ~Both.drive(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b),
-      ~R.Reach.always{}, ~R.Reach.always{}, ~names, main, Both.program(main, wa, wb), q, p)
+      ~R.Reach.never{}, ~R.Reach.always{}, ~names, main, Both.program(main, wa, wb), q, p)
