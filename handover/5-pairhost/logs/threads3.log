@@ -1,0 +1,15 @@
+stopped in their step | before 17 threads, 89 MB
+batch 0, 8 busy at the stop: 29 threads, 114 MB
+batch 1, 8 busy at the stop: 30 threads, 117 MB
+batch 2, 8 busy at the stop: 29 threads, 119 MB
+batch 3, 8 busy at the stop: 29 threads, 120 MB
+batch 4, 8 busy at the stop: 31 threads, 128 MB
+batch 5, 8 busy at the stop: 31 threads, 129 MB
+never stopped | before 17 threads, 90 MB
+batch 0, 8 busy at the stop: 42 threads, 448 MB
+batch 1, 8 busy at the stop: 58 threads, 768 MB
+batch 2, 8 busy at the stop: 70 threads, 1084 MB
+batch 3, 8 busy at the stop: 79 threads, 1389 MB
+batch 4, 8 busy at the stop: 87 threads, 1693 MB
+batch 5, 8 busy at the stop: 94 threads, 1998 MB
+exit 0, peak 2339340288 bytes

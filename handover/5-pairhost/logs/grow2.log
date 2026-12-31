@@ -1,0 +1,13 @@
+Intel start 161 MB, 119 handles, 27 threads
+1 199 MB, 318 handles, 31 threads
+25 201 MB, 318 handles, 31 threads
+50 174 MB, 307 handles, 19 threads
+75 179 MB, 307 handles, 19 threads
+100 159 MB, 307 handles, 19 threads
+NVIDIA start 164 MB, 119 handles, 27 threads
+1 227 MB, 321 handles, 30 threads
+25 213 MB, 381 handles, 18 threads
+50 215 MB, 457 handles, 18 threads
+75 225 MB, 532 handles, 19 threads
+100 217 MB, 605 handles, 19 threads
+exit 0, peak 317906944 bytes

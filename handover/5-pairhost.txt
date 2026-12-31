@@ -4,8 +4,8 @@ Paths are from the root of the repo. In handover/5-pairhost/ REPO = the repo, TR
 STATE
   merge/5-ready 757d56fe = main-line 8fcca3b0 + my newest host files. It is the commit to JOIN NEXT. All trees are clean, nothing is pushed.
     The merge had 6 conflicts. In each of them main-line held exactly an older commit of mine, so my newest file won and no work of others is lost.
-    Checked: types 87 files 0 errors (with the real type checker, see below), raw cases 42 of 42, Intel 135 of 135 tool checks and 28 of 28 machine checks.
-    NOT SEEN YET: the pair gate and compare.ts on Intel, and all of NVIDIA. @@READY@@
+    Checked on its own tree and build: types 87 files 0 errors (with the real type checker, see below), raw cases 42 of 42, on Intel and NVIDIA each 135 of 135 tool checks,
+    28 of 28 machine checks, 23 of 23 pair gate, 23 of 23 compare.ts. No whole book was run for it: it changes no Bend file of main-line.
     Its parent 3fad7359 passed everything on its own tree: types 86 files, raw cases 37 of 37, on Intel and NVIDIA each 135 of 135 tool checks, 28 of 28 machine
     checks, 21 of 21 pair gate, 23 of 23 compare.ts. Differences since then: ten files, all named by git diff 8fcca3b0 757d56fe.
   merge/5-pairhost 9b230cec = 77160b7e + the common base 283e6cac of the pair tracks. It has the same host files, and in addition the case with 1,000 calls in one step
@@ -37,13 +37,14 @@ FINDING, CAUSE KNOWN: 1,000 CALLS IN ONE STEP (src/Targets/Pair/tests/progs/many
     calls   NVIDIA dispatches, run time   Intel dispatches, run time   turns in most dispatches
       250       182     3.6 s                 757    15.1 s            about 78,700 on NVIDIA and 17,100 on Intel; 2,000 in the first six
       500       396     7.9 s               1,964    39.5 s
-    1,000       836    16.7 s               see sup5-scale2 if it was saved, else not measured
-    2,000     2,445    49.5 s               not measured
+    1,000       836    16.7 s               3,952    79.5 s
+    2,000     2,445    49.5 s               8,507   170.8 s
   ANSWER: the host aims at 20 ms for a dispatch. In that time Intel does 17,100 turns and NVIDIA 78,700. Dispatches times turns is the same on both: about 13 to 14 million for 250
-  calls, 31 to 34 million for 500, 66 million for 1,000 (NVIDIA). So the helper does not leave its step for a call, and no answer costs a dispatch. Pages do not grow in the
-  run (161 from 250 calls on). It is the work of the program: about 55,000 to 66,000 turns for each call, and about 98,000 at 2,000 calls.
+  calls, 31 to 34 million for 500, 66 to 68 million for 1,000. So the helper does not leave its step for a call, and no answer costs a dispatch. Pages do not grow in the
+  run (161 from 250 calls on). It is the work of the program: about 52,000 to 68,000 turns for each call.
+  The turns are an estimate: dispatches times the most common number of turns. At 2,000 calls it gives 145 million on Intel and 195 million on NVIDIA, so do not trust it there.
   On WASM the same step takes 36 ms for 1,000 calls. On one lane of NVIDIA 16.7 s, so about 460 times as long. That is the real cost to look at.
-  NOT known: why a call costs so many turns, and why it costs more with 2,000 calls. Suspects, only read: numbers byte by byte with Nat (Field.put, Field.read), collections
+  NOT known: why a call costs so many turns, and whether the cost for each call grows with the number of calls. Suspects, only read: numbers byte by byte with Nat (Field.put, Field.read), collections
   that copy more each time.
   The limit "dispatches < calls" measures the speed of the device and not a loss for each answer. Nothing was changed. Proposal for the supervisor: compare turns for each call
   between 10 and 1,000 calls, since turns are the same on each device. Tell the owner of the role builds (3b-roles) that the end of a step is not the cause.
@@ -58,7 +59,7 @@ ROLE TRIAL ON SPIR-V (code of merge/3b-roles 51fa74c3): no difference to WASM
   B alone 16, and 2,000 random rows come back byte for byte. Not in it: offer word, holes, children, the collector, more than one lane.
 
 IN WORK, NEXT STEPS
-  1. RUN 1 on merge/5-ready 757d56fe, then tell the supervisor the commit for the join. lanes-ready takes it as its base (it owns machine.rs and gpu.rs now).
+  1. merge/5-ready 757d56fe waits for the join by the supervisor. lanes-ready takes it as its base (it owns machine.rs and gpu.rs now).
   2. A better limit for the 1,000-call case (see the finding), approved by the supervisor. Then it can go in.
   3. When the compiled coordinator exists: put getWasmMachine(module) in the place of getCoordinator in tests/gate.ts. The cases stay.
   4. A step for CI and milestones.yml: tests/raw.ts needs no GPU; tests/gate.ts needs the drivers that compare.ts has there (SPV_ICD is not passed on by host.ts yet).
@@ -76,7 +77,7 @@ IDEAS, TRAPS, DEAD ENDS
   - "main waits as long as it ran": with equal small work Intel was too slow for all 3 offers, NVIDIA delivered 3 of 3. The answer is right in both.
 
 OWED
-  to the supervisor: the join commit after RUN 1; the final gates below.
+  to the supervisor: the final gates below.
   by the pair tracks: the compiled coordinator; the lemma that it asks nothing after a replay that ended badly; raw.bend == Loop (3b-parts, sup3b-rawloop.txt).
   Known differences raw.ts to raw.bend: after a request without a response raw.ts would ask the user again, raw.bend never gives one; the operation replay after such a request
   gives yield in raw.ts and unsupported in raw.bend. No coordinator of ours does either.

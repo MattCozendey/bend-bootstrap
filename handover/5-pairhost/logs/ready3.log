@@ -1,0 +1,14 @@
+    Finished `release` profile [optimized] target(s) in 7.86s
+42 cases of the raw host; 0 failures
+
+Intel: 135 checks, 0 failures
+Intel: 28 checks, 0 failures
+23 cases of a pair on Intel; 0 failures
+23 SPIR-V vs WASM cases; 0 failures
+NVIDIA: 135 checks, 0 failures
+NVIDIA: 28 checks, 0 failures
+23 cases of a pair on NVIDIA; 0 failures
+23 SPIR-V vs WASM cases; 0 failures
+tool 059BC5F6F74C2C47
+
+exit 0, peak 1615302656 bytes

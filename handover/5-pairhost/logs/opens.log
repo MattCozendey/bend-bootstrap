@@ -1,0 +1,12 @@
+   Compiling spvhost v0.1.0 (LOCAL
+   Compiling opens v0.1.0 (LOCAL
+    Finished `release` profile [optimized] target(s) in 34.72s
+Intel 1: 16 MB, 289 handles
+Intel 30: 17 MB, 290 handles
+Intel 60: 17 MB, 290 handles
+Intel 90: 19 MB, 290 handles
+NVIDIA 1: 36 MB, 287 handles
+NVIDIA 30: 44 MB, 374 handles
+NVIDIA 60: 49 MB, 464 handles
+NVIDIA 90: 48 MB, 554 handles
+exit 0, peak 1079889920 bytes

@@ -1,0 +1,65 @@
+Copy-Item: LOCAL
+Line |
+   3 |  Copy-Item "$W/src/Targets/Spirv/Model/host/target/release/spvmachine. …
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | The process cannot access the file
+     | 'LOCAL' because it is being used by
+     | another process.
+
+42 cases of the raw host; 0 failures
+seed 7
+ok   offers 000: halt, 0 calls started, 0 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   offers 100: halt, 1 calls started, 1 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   offers 010: halt, 1 calls started, 1 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   offers 110: halt, 2 calls started, 2 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   offers 001: halt, 1 calls started, 1 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   offers 101: halt, 2 calls started, 2 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   offers 011: halt, 2 calls started, 2 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   offers 111: halt, 3 calls started, 3 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   a helper on WASM: halt, 3 calls started, 3 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   main waits as long as it ran: halt, 3 calls started, 0 delivered, falls: slow,slow,slow, replays 0, ends of the coordinator 0
+ok   no GPU: halt, 0 calls started, 0 delivered, falls: no machine, replays 0, ends of the coordinator 0
+ok   a lost GPU: halt, 1 calls started, 0 delivered, falls: lost, replays 0, ends of the coordinator 0
+ok   a refused helper: halt, 1 calls started, 0 delivered, falls: refused, replays 0, ends of the coordinator 0
+ok   a helper without memory: halt, 1 calls started, 0 delivered, falls: out_of_memory, replays 0, ends of the coordinator 0
+ok   a refused main: halt, 0 calls started, 0 delivered, falls: none, replays 1, ends of the coordinator 0
+ok   main without memory after a request to the user: halt, 2 calls started, 2 delivered, falls: none, replays 1, ends of the coordinator 0
+ok   main in the least memory of the sequential run, 49 pages: halt, 3 calls started, 3 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   a replay that ends badly after new requests: no_result, 0 calls started, 0 delivered, falls: none, replays 1, ends of the coordinator 0
+ok   a coordinator without memory: halt, 1 calls started, 1 delivered, falls: none, replays 0, ends of the coordinator 1
+ok   a coordinator without memory at its start: halt, 0 calls started, 0 delivered, falls: none, replays 0, ends of the coordinator 1
+ok   a user that leaves: yield, 2 calls started, 2 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   a copy from WASM: 4 bytes from 74752
+ok   a copy from SPIR-V: 4 bytes from 74752
+ok   10 calls in one step: steps of main and helper 2 and 1, 3 requests, 14 dispatches
+FAIL 1000 calls in one step: steps of main and helper 2 and 1, 3 requests, 4267 dispatches
+FAIL 1000 calls in one step: steps of main and helper 2 and 1, 3 requests, 4267 dispatches
+25 cases of a pair on Intel; 1 failures
+seed 7
+ok   offers 000: halt, 0 calls started, 0 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   offers 100: halt, 1 calls started, 1 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   offers 010: halt, 1 calls started, 1 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   offers 110: halt, 2 calls started, 2 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   offers 001: halt, 1 calls started, 1 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   offers 101: halt, 2 calls started, 2 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   offers 011: halt, 2 calls started, 2 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   offers 111: halt, 3 calls started, 3 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   a helper on WASM: halt, 3 calls started, 3 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   main waits as long as it ran: halt, 3 calls started, 3 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   no GPU: halt, 0 calls started, 0 delivered, falls: no machine, replays 0, ends of the coordinator 0
+ok   a lost GPU: halt, 1 calls started, 0 delivered, falls: lost, replays 0, ends of the coordinator 0
+ok   a refused helper: halt, 1 calls started, 0 delivered, falls: refused, replays 0, ends of the coordinator 0
+ok   a helper without memory: halt, 1 calls started, 0 delivered, falls: out_of_memory, replays 0, ends of the coordinator 0
+ok   a refused main: halt, 0 calls started, 0 delivered, falls: none, replays 1, ends of the coordinator 0
+ok   main without memory after a request to the user: halt, 2 calls started, 2 delivered, falls: none, replays 1, ends of the coordinator 0
+ok   main in the least memory of the sequential run, 49 pages: halt, 3 calls started, 3 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   a replay that ends badly after new requests: no_result, 0 calls started, 0 delivered, falls: none, replays 1, ends of the coordinator 0
+ok   a coordinator without memory: halt, 1 calls started, 1 delivered, falls: none, replays 0, ends of the coordinator 1
+ok   a coordinator without memory at its start: halt, 0 calls started, 0 delivered, falls: none, replays 0, ends of the coordinator 1
+ok   a user that leaves: yield, 2 calls started, 2 delivered, falls: none, replays 0, ends of the coordinator 0
+ok   a copy from WASM: 4 bytes from 74752
+ok   a copy from SPIR-V: 4 bytes from 74752
+ok   10 calls in one step: steps of main and helper 2 and 1, 3 requests, 11 dispatches
+ok   1000 calls in one step: steps of main and helper 2 and 1, 3 requests, 760 dispatches
+25 cases of a pair on NVIDIA; 0 failures
+exit 1, peak 1572749312 bytes

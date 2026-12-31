@@ -1,0 +1,14 @@
+WASM 250 calls, 4121 bytes in, reply 4608 bytes, 26.8 ms
+WASM 500 calls, 8621 bytes in, reply 9608 bytes, 32.5 ms
+WASM 1000 calls, 17621 bytes in, reply 19608 bytes, 36.0 ms
+WASM 2000 calls, 35621 bytes in, reply 39609 bytes, 99.5 ms
+WASM 4000 calls, 71621 bytes in, reply 81562 bytes, 179.4 ms
+NVIDIA 250 
+NVIDIA 500 
+NVIDIA 1000 
+NVIDIA 2000 
+Intel 250 
+Intel 500 
+Intel 1000 
+Intel 2000 
+exit 0, peak 207761408 bytes

@@ -1,0 +1,45 @@
+Copy-Item: LOCAL
+Line |
+   3 |  Copy-Item "$W/src/Targets/Spirv/Model/host/target/release/spvmachine. …
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | The process cannot access the file
+     | 'LOCAL' because it is being used by
+     | another process.
+
+names 16 different 16 | mask of F 2
+sizes 263804 263964 263964 263948
+ok   nat status 0, 1 words
+ok   u32 status 0, 1 words
+ok   rfl status 0, 1 words
+ok   opq status 0, 1 words
+ok   nil status 0, 1 words
+ok   label status 0, 1 words
+ok   True status 0, 1 words
+ok   word 1 status 0, 1 words
+ok   word 3 status 0, 1 words
+ok   word 8 status 0, 1 words
+ok   word 16 status 0, 1 words
+ok   word 31 status 0, 1 words
+ok   word 32 status 0, 1 words
+ok   con(5, Q1(u32, byte)) status 0, 5 words
+ok   list of 3 status 0, 7 words
+ok   random values 0 written back, largest 0 words, 0 above the limit, 0 wrong
+ok   a chain at the limit status 0, 4001 words
+ok   a chain above the limit is refused 
+ok   a name that nobody has is refused 
+ok   F as always 121,8
+ok   F with the value 16 from outside 121,8
+ok   F with the value 7 from outside 112,8
+ok   B alone, without the value of A 16,8
+Intel ALL OK
+
+ok   random values 250 written back, largest 250 words, 0 above the limit, 0 wrong
+ok   random values 250 written back, largest 228 words, 0 above the limit, 0 wrong
+ok   random values 250 written back, largest 228 words, 0 above the limit, 0 wrong
+ok   random values 250 written back, largest 228 words, 0 above the limit, 0 wrong
+ok   random values 250 written back, largest 228 words, 0 above the limit, 0 wrong
+ok   random values 250 written back, largest 228 words, 0 above the limit, 0 wrong
+ok   random values 250 written back, largest 228 words, 0 above the limit, 0 wrong
+ok   random values 250 written back, largest 228 words, 0 above the limit, 0 wrong
+
+exit 0, peak 336343040 bytes
