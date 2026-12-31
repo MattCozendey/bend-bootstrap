@@ -30,9 +30,19 @@ def heard(g: Nat, m: Mo.Module, p: Raw.Raw.Plan<I.X>, vs: List<&2, Raw.Raw.Seen>
 def says(as: List<&2, T.Bytes()>, m: Mo.Module) -> List<&2, F.Said>:
   F.talk(~Mo.Module, ~Mo.Module.next, as, m)
 
-# the same for the steps
+# the same for the steps, from the state s
+def steps.one(turn: H.Pulse<St.State()>, more: St.State() -> List<&2, F.Said>) -> List<&2, F.Said>:
+  match turn:
+    case H.Pulse.reply{s, q}: Con{F.Said.asks{q}, more(s)}
+    case H.Pulse.end{_, o}: [F.Said.ends{o}]
+
+def steps.from(as: List<&2, T.Bytes()>, s: St.State()) -> List<&2, F.Said>:
+  match as:
+    case Nil{}: Nil{}
+    case Con{a, rest}: steps.one(St.step(s, a), t => steps.from(rest, t))
+
 def steps(as: List<&2, T.Bytes()>) -> List<&2, F.Said>:
-  F.talk(~St.State(), ~St.step, as, St.start())
+  steps.from(as, St.start())
 
 # how many inputs the module answers before it stops without a result, these inputs, and how it stops
 def count(g: Nat, +m: Mo.Module, p: Raw.Raw.Plan<I.X>, vs: List<&2, Raw.Raw.Seen>) -> Nat:
@@ -98,3 +108,10 @@ law answers_are_a_trace:
   for +rs: List<&2, T.Bytes()>
   for +hears: {answered(g, Mo.Module.new{f, w, e}, p, vs) == Con{i, rs} : List<&2, T.Bytes()>}
   {is_trace(W.Wasm.run_session(f, w, i, rs, e)) == True{} : Bool}
+
+# LAW, a step gives a request, or a result of bytes and no requests with it
+law a_step_asks_or_ends:
+  for +s: St.State()
+  for +a: T.Bytes()
+  Either<Sigma<St.State(), t => Sigma<T.Bytes(), q => {St.step(s, a) == H.Pulse.reply{t, q} : H.Pulse<St.State()>}>>,
+    Sigma<St.State(), t => Sigma<T.Bytes(), bs => {St.step(s, a) == H.Pulse.end{t, Oc.Outcome.halt{Nil{}, bs}} : H.Pulse<St.State()>}>>>
