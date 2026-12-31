@@ -25,6 +25,7 @@ import ./slots_run.bend as R
 import ./state.bend as St
 import ./main_cell.bend as Mc
 import ./main_goes.bend as Mg
+import ../../../../Compiler/Runtime/proofs/gc_zero.bend as Dz
 
 # The words of a call
 # -------------------
@@ -159,3 +160,13 @@ def resume.with(+x: Ss.Fix, +gs: R.Funs(), +d: Ss.Call, +h: Ss.Here, +u: Nat, +z
 def resume(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +gs: R.Funs(), +b: Nat, +d: Ss.Call, +w: Nt.Wd, +h: Ss.Here, +u: Nat, +found: Mg.Name(gs, Wo.Fun.resume(b, Gc.Tree.count(Ss.Call.trees(d)))), +tight: Ss.Here.tight(x, h), +good: Ss.T(Ss.Call.is_good(d)), +holds: Ss.Here.holds(h, St.Stop.tree(b, St.Stop.at{d}), w)) ->
   At(x, gs, d, h, u, Gc.Fn.run(1n+u, Nt.Fn.rt{Wo.Code.resume(b, Gc.Tree.count(Ss.Call.trees(d)))}, [w], Ss.Here.state(h), gs)):
   resume.with(x, gs, d, h, u, Gc.Fn.run(1n+u, Nt.Fn.rt{Wo.Code.resume(b, Gc.Tree.count(Ss.Call.trees(d)))}, [w], Ss.Here.state(h), gs), tight, good, goes(x, fine, gs, b, Ss.Call.fn(d), Ss.Call.trees(d), listed.call(d), w, h, u, found, Sh.tight.live(x, h, tight), holds))
+
+# with no steps
+def none.of(+gs: R.Funs(), +b: Nat, +f: Nt.Fn, +zs: Gc.Tree, +w: Nt.Wd, +h: Ss.Here, +found: Mg.Name(gs, Wo.Fun.resume(b, Gc.Tree.count(zs))), a: Hp.Ex(T.Mem(), ws => Gc.And(Do.Does(Code(zs), 0n, [w], Ss.Here.state(h), gs, Ss.Go.run(0n, Fun.goto(f), ws, Ss.Here.state(h), gs)), Ss.Here.all(h, zs, ws)))) ->
+  {Gc.Fn.run(0n, Nt.Fn.rt{Wo.Code.resume(b, Gc.Tree.count(zs))}, [w], Ss.Here.state(h), gs) == Nt.Res.more{} : Nt.Res}:
+  match a:
+    case Tuple{+ws, Tuple{+does, _}}: Dz.fun(Wo.Fun.resume(b, Gc.Tree.count(zs)), 0n, [w], Ss.Here.state(h), gs, Ss.Go.run(0n, Fun.goto(f), ws, Ss.Here.state(h), gs), found, {==}, {==}, does)
+
+def none(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +gs: R.Funs(), +b: Nat, +f: Nt.Fn, +zs: Gc.Tree, +vals: Listed(zs), +w: Nt.Wd, +h: Ss.Here, +found: Mg.Name(gs, Wo.Fun.resume(b, Gc.Tree.count(zs))), +live: Ss.Here.live(x, h), +holds: Ss.Here.holds(h, St.Stop.cell(b, f, zs), w)) ->
+  {Gc.Fn.run(0n, Nt.Fn.rt{Wo.Code.resume(b, Gc.Tree.count(zs))}, [w], Ss.Here.state(h), gs) == Nt.Res.more{} : Nt.Res}:
+  none.of(gs, b, f, zs, w, h, found, loads(x, fine, gs, b, f, zs, vals, w, h, 0n, live, holds))
