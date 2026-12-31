@@ -56,33 +56,3 @@ law field.write:
   {Gc.Fn.run(q, Nt.Fn.rt{Cd.Code.field.write(b)}, [Nt.Wd.adr{a}, Nt.Wd.num{By.len(bs)}, Wd.u32(v)], Hp.State.of(Mem.with(bs, m, a), r, g), fs)
     == Nt.Res.ret{Nt.Wd.num{By.len(Plus(bs, Field(v)))}, Hp.State.of(Mem.with(Plus(bs, Field(v)), m, a), r, g)} : Nt.Res}
 
-# LAW: where the memory has the bytes bs, the field of v and the bytes cs, the code reads v at the place
-# after bs, and leaves the place of cs in the word at Place.at
-law field.read:
-  for +fs: List<&2, Nt.Fun>
-  for +b: Nat
-  for +found: {Nt.Fun.find(fs, Nt.Fn.rt{Cd.Code.field.read(b)}) == Some{Cd.Fun.field.read(b)} : Maybe<&2, Nt.Fun>}
-  for +m: List<&2, Nt.Wd>
-  for +r: Gc.Regs
-  for +g: Hp.Eng
-  for +a: Nat
-  for +end: Nat
-  for +bs: Bytes()
-  for +v: U32
-  for +cs: Bytes()
-  for +room: Room(Plus(bs, Plus(Field(v), cs)), a, end, g)
-  for +there: By.words(Plus(bs, Plus(Field(v), cs)), m, a)
-  for +at: Gc.Le(1n+Cd.Place.at(), end)
-  for +q: Nat
-  for +steps: Gc.Le(5n, q)
-  {Gc.Fn.run(q, Nt.Fn.rt{Cd.Code.field.read(b)}, [Nt.Wd.adr{a}, Nt.Wd.num{By.len(bs)}, Wd.u32(0), Wd.u32(1)], Hp.State.of(m, r, g), fs)
-    == Nt.Res.ret{Wd.u32(v), Hp.State.of(Nt.Wds.set(m, Cd.Place.at(), Nt.Wd.num{By.len(Plus(bs, Field(v)))}), r, g)} : Nt.Res}
-
-# LAW: the expression for the length of a field gives it
-law field.size:
-  for +s: Nt.State
-  for +ls: List<&2, Nt.Wd>
-  for +e: Nt.Exp
-  for +v: U32
-  for +means: {Nt.State.exp(s, e, ls) == Some{Wd.u32(v)} : Maybe<&2, Nt.Wd>}
-  {Nt.State.exp(s, Cd.Field.size(e), ls) == Some{Wd.u32(U32.from_nat(By.len(Field(v))))} : Maybe<&2, Nt.Wd>}
