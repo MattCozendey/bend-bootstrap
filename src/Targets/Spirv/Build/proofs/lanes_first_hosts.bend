@@ -196,7 +196,7 @@ def status(i: Nat, +two: Nat, +k: Mm.Buffers, +u: Mm.Buffers, +hs: Puts(), +f: F
     case 0n:
       st
     case 1n+(+i):
-      Inl{both(6n, i, two, k, u, hs, f, hi, {==}, o, h)}
+      Inl{both(5n, i, two, k, u, hs, f, hi, {==}, o, h)}
 
 def slices(n: Nat, +r: Bool, +two: Nat, +k: Mm.Buffers, +u: Mm.Buffers, +hs: Puts(), +sm: Sw.Small(two), +f: Fa.Fit(two), +hn: Gc.Le(n, 64n), +o: Ws.All.host(hs), +h: {Kw.Puts(hs, k) == Some{u} : Mb()}, +st: Q.Status(k, u, 0n)) -> Q.Slices.sim(n, 0n, r, two, k, u):
   match n:
