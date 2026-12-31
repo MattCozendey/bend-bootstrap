@@ -185,11 +185,11 @@ def low.control(+a: Nat, +two: Nat) -> Low(Sa.Control(a, two), a, Hi(a, two)):
   (Inr{(Li.le([a], Nil{}, Li.E.v{0n}, Li.E.a{Li.E.v{0n}, Li.E.k{6n}}, Unit{}, {==}), Li.le([a, m], Nil{}, Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.k{6n}}, Li.E.a{Li.E.k{122n}, Li.E.v{1n}}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{256n}, Li.E.v{1n}}}, Unit{}, {==}))},
     (link(a, two, 20n, 1n, {==}), (link(a, two, 21n, 1n, {==}), (link(a, two, 22n, 1n, {==}), (link(a, two, 44n, 1n, {==}), (link(a, two, 45n, 1n, {==}), (link(a, two, 103n, 1n, {==}), (link(a, two, 96n, 4n, {==}), Unit{}))))))))
 
-def low.links(ls: List<&2, U32>, +a: Nat, +two: Nat, h: Re.Links.miss(ls)) -> Low(Re.Link.zones(ls, a, two), a, Hi(a, two)):
+def low.links(ls: List<&2, U32>, +a: Nat, +two: Nat, h: Re.Links.fine(ls)) -> Low(Re.Link.zones(ls, a, two), a, Hi(a, two)):
   match ls h:
     case Nil{} _:
       Unit{}
-    case Con{+i, +rest} Tuple{Tuple{_, k}, r}:
+    case Con{+i, +rest} Tuple{Tuple{k, _}, r}:
       (link(a, two, U32.to_nat(i), 1n, (%K.add.comm(1n, U32.to_nat(i)) : Gc.Le(_, 128n); k)), low.links(rest, a, two, r))
 
 def free.links(ls: List<&2, U32>, +a: Nat, +two: Nat, +b: U32, +e: No(U32.is_eq(b, 0))) -> Free(Re.Link.zones(ls, a, two), b):
@@ -199,26 +199,26 @@ def free.links(ls: List<&2, U32>, +a: Nat, +two: Nat, +b: U32, +e: No(U32.is_eq(
     case Con{+i, rest}:
       (e, free.links(rest, a, two, b, e))
 
-def low.zones(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), h: Re.Links.miss(ls)) -> Low(Re.Zones(g, l, cs, rs, ls, gone), Nat.mul(l, Sl.Slice.size(N.Prog.two(g))), Hi(Nat.mul(l, Sl.Slice.size(N.Prog.two(g))), N.Prog.two(g))):
+def low.zones(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), h: Re.Links.fine(ls)) -> Low(Re.Zones(g, l, cs, rs, ls, gone), Nat.mul(l, Sl.Slice.size(N.Prog.two(g))), Hi(Nat.mul(l, Sl.Slice.size(N.Prog.two(g))), N.Prog.two(g))):
   +two = N.Prog.two(g)
   +a = Nat.mul(l, Sl.Slice.size(two))
   +hi = Hi(a, two)
-  +own = Sa.Spots(S.Spaces.spans(Re.Lanes.only(N.Cells.lanes(cs), l), N.Prog.layout(g)))
+  +own = Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)))
   +z1 = List.append(&2, Zo.Zone, Sa.Spots(gone), own)
   +z2 = List.append(&2, Zo.Zone, Sa.Arrays(l), z1)
   +z3 = List.append(&2, Zo.Zone, Re.Rec.zones(rs), z2)
   low.app(Sa.Control(a, two), List.append(&2, Zo.Zone, Re.Link.zones(ls, a, two), z3), a, hi, low.control(a, two), low.app(Re.Link.zones(ls, a, two), z3, a, hi, low.links(ls, a, two, h), low.app(Re.Rec.zones(rs), z2, a, hi, low.recs(rs, a, hi),
-    low.app(Sa.Arrays(l), z1, a, hi, low.arrays(l, a, hi), low.app(Sa.Spots(gone), own, a, hi, low.spots(gone, a, hi), low.spots(S.Spaces.spans(Re.Lanes.only(N.Cells.lanes(cs), l), N.Prog.layout(g)), a, hi))))))
+    low.app(Sa.Arrays(l), z1, a, hi, low.arrays(l, a, hi), low.app(Sa.Spots(gone), own, a, hi, low.spots(gone, a, hi), low.spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), a, hi))))))
 
 def free.zones(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +b: U32, +e0: No(U32.is_eq(b, 0)), +e1: No(U32.is_eq(b, 1)), f: Free(Sa.Arrays(l), b)) -> Free(Re.Zones(g, l, cs, rs, ls, gone), b):
   +two = N.Prog.two(g)
   +a = Nat.mul(l, Sl.Slice.size(two))
-  +own = Sa.Spots(S.Spaces.spans(Re.Lanes.only(N.Cells.lanes(cs), l), N.Prog.layout(g)))
+  +own = Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)))
   +z1 = List.append(&2, Zo.Zone, Sa.Spots(gone), own)
   +z2 = List.append(&2, Zo.Zone, Sa.Arrays(l), z1)
   +z3 = List.append(&2, Zo.Zone, Re.Rec.zones(rs), z2)
   free.app(Sa.Control(a, two), List.append(&2, Zo.Zone, Re.Link.zones(ls, a, two), z3), b, (e0, (e0, (e0, (e0, (e0, (e0, (e0, (e0, Unit{})))))))), free.app(Re.Link.zones(ls, a, two), z3, b, free.links(ls, a, two, b, e0), free.app(Re.Rec.zones(rs), z2, b, free.recs(rs, b, e1),
-    free.app(Sa.Arrays(l), z1, b, f, free.app(Sa.Spots(gone), own, b, free.spots(gone, b, e1), free.spots(S.Spaces.spans(Re.Lanes.only(N.Cells.lanes(cs), l), N.Prog.layout(g)), b, e1))))))
+    free.app(Sa.Arrays(l), z1, b, f, free.app(Sa.Spots(gone), own, b, free.spots(gone, b, e1), free.spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), b, e1))))))
 
 def free.arrays(l: Nat) -> Free(Sa.Arrays(l), 3):
   match l:
@@ -290,7 +290,7 @@ def here(+m: Nat, +two: Nat, +p: Nat, f: Pc.Fits(Nat.add(Nat.mul(m, Sl.Slice.siz
   Pc.to.u(Nat.add(i, p), f)
 
 # LEMMA. A word of the slice of m is as before
-def word(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: Nat, +p: Nat, +miss: Re.Links.miss(ls), +room: Re.Room(N.Prog.two(g)), +hm: Gc.Le(1n+m, 64n), +ne: No(Nat.is_eq(m, l)), +hp: Gc.Le(1n+p, Sl.Slice.size(N.Prog.two(g))),
+def word(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: Nat, +p: Nat, +miss: Re.Links.fine(ls), +room: Re.Room(N.Prog.two(g)), +hm: Gc.Le(1n+m, 64n), +ne: No(Nat.is_eq(m, l)), +hp: Gc.Le(1n+p, Sl.Slice.size(N.Prog.two(g))),
   h: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w)) -> Sp.Same(u, w, 0, U32.add(Gr.U(Nat.mul(m, Sl.Slice.size(N.Prog.two(g)))), Gr.U(p))):
   +two = N.Prog.two(g)
   +size = Sl.Slice.size(two)
@@ -305,7 +305,7 @@ def word(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spot
 def at.read(+v: Mm.Buffers, +x: Mm.Buffers, +b: U32, +i: U32, e: Sc.Buffer.same(x, v, b)) -> {Me.Read(x, b, i) == Me.Read(v, b, i) : Maybe<&2, U32>}:
   Equal.cong(Mb(), Maybe<&2, U32>, d => W.Read.at(d, i), Mm.Buffers.at(x, b), Mm.Buffers.at(v, b), e)
 
-def words(n: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: Nat, +v: Mm.Buffers, +x: Mm.Buffers, +miss: Re.Links.miss(ls), +room: Re.Room(N.Prog.two(g)), +hm: Gc.Le(1n+m, 64n), +ne: No(Nat.is_eq(m, l)),
+def words(n: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: Nat, +v: Mm.Buffers, +x: Mm.Buffers, +miss: Re.Links.fine(ls), +room: Re.Room(N.Prog.two(g)), +hm: Gc.Le(1n+m, 64n), +ne: No(Nat.is_eq(m, l)),
   +hn: Gc.Le(n, Sl.Slice.size(N.Prog.two(g))), +e: Sc.Buffer.same(x, v, 0), +h: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), y: Sc.Words.same(n, v, u, Gr.U(Nat.mul(m, Sl.Slice.size(N.Prog.two(g)))))) -> Sc.Words.same(n, x, w, Gr.U(Nat.mul(m, Sl.Slice.size(N.Prog.two(g))))):
   match n y:
     case 0n _:
@@ -326,7 +326,7 @@ def new.of(d: Mb(), +v: Mm.Buffers, +w: Mm.Buffers, +n: U32, +e: {Mm.Buffers.at(
     case Some{+d}:
       (Mm.Buffers.with(w, 0, d), (Equal.trans(Mb(), Mm.Buffers.at(Mm.Buffers.with(w, 0, d), 0), Some{d}, Mm.Buffers.at(v, 0), W.with.same(w, 0, d), Equal.sym(Mb(), Mm.Buffers.at(v, 0), Some{d}, e)), (W.with.other(w, 0, d, 1, {==}), (W.with.other(w, 0, d, 2, {==}), W.with.other(w, 0, d, 3, {==})))))
 
-def view.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: Nat, +v: Mm.Buffers, +miss: Re.Links.miss(ls), +room: Re.Room(N.Prog.two(g)), +hm: Gc.Le(1n+m, 64n), +ne: No(Nat.is_eq(m, l)), +h: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w),
+def view.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: Nat, +v: Mm.Buffers, +miss: Re.Links.fine(ls), +room: Re.Room(N.Prog.two(g)), +hm: Gc.Le(1n+m, 64n), +ne: No(Nat.is_eq(m, l)), +h: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w),
   +a: Sc.Words.same(Sl.Slice.size(N.Prog.two(g)), v, u, Gr.U(Nat.mul(m, Sl.Slice.size(N.Prog.two(g))))), +b: {W.Size(v, 0) == Some{Gr.U(Sl.Slice.size(N.Prog.two(g)))} : Maybe<&2, U32>}, q: Hp.Ex(Mm.Buffers, x => New(v, w, x))) -> Hp.Ex(Mm.Buffers, x => Gc.And(New(v, w, x), S.View.of(w, m, N.Prog.two(g), x))):
   match q:
     case Tuple{+x, Tuple{+e, +sh}}:
@@ -334,7 +334,7 @@ def view.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.S
         ((%Equal.sym(Mb(), Mm.Buffers.at(x, 0), Mm.Buffers.at(v, 0), e) : {W.Size.of(_) == Some{Gr.U(Sl.Slice.size(N.Prog.two(g)))} : Maybe<&2, U32>}; b), sh))))
 
 # LAW. The lane m, which is not l, saw v. Now it sees x: its control is as before
-def view(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: Nat, +v: Mm.Buffers, +miss: Re.Links.miss(ls), +room: Re.Room(N.Prog.two(g)), +hm: Gc.Le(1n+m, 64n), +ne: No(Nat.is_eq(m, l)), +h: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w),
+def view(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: Nat, +v: Mm.Buffers, +miss: Re.Links.fine(ls), +room: Re.Room(N.Prog.two(g)), +hm: Gc.Le(1n+m, 64n), +ne: No(Nat.is_eq(m, l)), +h: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w),
   y: S.View.of(u, m, N.Prog.two(g), v)) -> Hp.Ex(Mm.Buffers, x => Gc.And(New(v, w, x), S.View.of(w, m, N.Prog.two(g), x))):
   match y:
     case Tuple{+a, Tuple{+b, _}}:

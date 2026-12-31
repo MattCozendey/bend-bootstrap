@@ -26,6 +26,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/zones.bend as Zo
+import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/turn_touches.bend as Tt
 import ../../Link/proofs/state.bend as Ls
 import ./lanes_state.bend as S
@@ -109,10 +110,10 @@ def Link.zones(ls: List<&2, U32>, +a: Nat, +two: Nat) -> Zo.Zones():
     case Con{i, rest}:
       Con{Sa.One.word(Nat.add(Nat.add(a, Sl.Slice.links(two)), U32.to_nat(i))), Link.zones(rest, a, two)}
 
-# The words behind the machine that the state names in a clause on epochs, banks, the mode, the pieces, the boards, or the first lane: 47 to 63, 80 to 95, 100, 101 and 106 to 127, but not 122. None of them may be in ls. The words of the
-# lane's own task may: what it does (17), its entries (64 to 79), its record (102), and what it still has to say (104, 105). A turn that writes the mode (49) needs one more step
+# The words behind the machine that the state names in a clause on epochs, banks, the mode, the pieces, the boards, or the first lane: 47 to 63, 80 to 95, 100, 101 and 106 to 127, but not 86 and 122, which only the clause of
+# the lane itself reads
 def Told.links() -> List<&2, U32>:
-  [47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 100, 101, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 123, 124, 125, 126, 127]
+  [47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 95, 100, 101, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 123, 124, 125, 126, 127]
 
 def Told.has(xs: List<&2, U32>, +i: U32) -> Bool:
   match xs:
@@ -144,13 +145,26 @@ def All.had(ps: Spots(), +qs: Spots()) -> Data:
     case Con{Gc.Spot{+a, +n}, rest}:
       Gc.And(Gc.Spots.has(qs, a, n), All.had(rest, qs))
 
-# The lane l may show cells of its own, take the notes gone for its own memory (its piece), and get another space. All that the other lanes have stays
+# each of js has a word, and is in one of the places ps
+def Shown.new(js: Spots(), +ps: Spots()) -> Data:
+  match js:
+    case Nil{}:
+      Unit
+    case Con{Gc.Spot{+a, +n}, rest}:
+      Gc.And(Gc.And(Gc.Le(1n, n), S.In(ps, a, n)), Shown.new(rest, ps))
+
+# the spans of the lane l alone
+def Own.spans(+ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout) -> Spots():
+  S.Spaces.spans(Lanes.only(ss, l), y)
+
+# The lane l may show cells of its own (js), take the notes gone for its own memory (its piece), and get another space. All that the other lanes have stays. What it takes was a note, and is none after it
 def Cells.step(+y: Rt.Layout, +l: Nat, +rs: Recs(), +gone: Spots(), cs: S.Cells, cs2: S.Cells) -> Data:
   match cs cs2:
     case S.Cells{+m, +shown, +notes, +ss} S.Cells{+m2, +shown2, +notes2, +ss2}:
-      Gc.And(Gc.And(S.Cells.fine(y, S.Cells{m, shown, notes, ss}), S.Cells.fine(y, S.Cells{m2, shown2, notes2, ss2})), Gc.And(Gc.And(Hp.Spots.more(shown, shown2), {P.Lanes.less(ss, l) == P.Lanes.less(ss2, l) : List<&2, S.Lane>}),
-        Gc.And(Gc.And(All.had(notes2, notes), All.had(notes, List.append(&2, Gc.Spot, notes2, gone))), Gc.And(Gc.And(N.Spaces.order(ss2, y), N.Spaces.few(ss2)),
-          S.Wrote(m, m2, List.append(&2, Gc.Spot, S.Spaces.spans(Lanes.only(ss, l), y), List.append(&2, Gc.Spot, gone, Rec.spots(rs))))))))
+      Gc.And(Gc.And(S.Cells.fine(y, S.Cells{m, shown, notes, ss}), S.Cells.fine(y, S.Cells{m2, shown2, notes2, ss2})),
+        Gc.And(Gc.And(Hp.Ex(Spots(), js => Gc.And({shown2 == List.append(&2, Gc.Spot, js, shown) : Spots()}, Shown.new(js, List.append(&2, Gc.Spot, Own.spans(ss, l, y), gone)))), {P.Lanes.less(ss, l) == P.Lanes.less(ss2, l) : List<&2, S.Lane>}),
+          Gc.And(Gc.And(Gc.And(All.had(notes2, notes), All.had(notes, List.append(&2, Gc.Spot, notes2, gone))), Gc.And(All.had(gone, notes), Ap.Apart(gone, notes2))), Gc.And(Gc.And(N.Spaces.order(ss2, y), N.Spaces.few(ss2)),
+            S.Wrote(m, m2, List.append(&2, Gc.Spot, Own.spans(ss, l, y), List.append(&2, Gc.Spot, gone, Rec.spots(rs))))))))
 
 # The step
 # --------
@@ -159,7 +173,7 @@ def Cells.step(+y: Rt.Layout, +l: Nat, +rs: Recs(), +gone: Spots(), cs: S.Cells,
 def Zones(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Recs(), +ls: List<&2, U32>, +gone: Spots()) -> Zo.Zones():
   +a = Nat.mul(l, Sl.Slice.size(N.Prog.two(g)))
   List.append(&2, Zo.Zone, Sa.Control(a, N.Prog.two(g)), List.append(&2, Zo.Zone, Link.zones(ls, a, N.Prog.two(g)), List.append(&2, Zo.Zone, Rec.zones(rs), List.append(&2, Zo.Zone, Sa.Arrays(l),
-    List.append(&2, Zo.Zone, Sa.Spots(gone), Sa.Spots(S.Spaces.spans(Lanes.only(N.Cells.lanes(cs), l), N.Prog.layout(g))))))))
+    List.append(&2, Zo.Zone, Sa.Spots(gone), Sa.Spots(Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))))))))
 
 def Piece.gone(l: Nat, +g: N.Prog, +gone: Spots(), +cs: S.Cells, +u: Mm.Buffers) -> Data:
   match l:
@@ -167,13 +181,13 @@ def Piece.gone(l: Nat, +g: N.Prog, +gone: Spots(), +cs: S.Cells, +u: Mm.Buffers)
       Empty
     case 1n++i:
       Hp.Ex(U32, p => Hp.Ex(U32, c => Gc.And(Gc.And(S.Link.is(u, N.Prog.two(g), G.At.base(), p), S.Link.is(u, N.Prog.two(g), G.At.class(), c)), Gc.And({gone == [N.Piece.spot(i, p, c)] : Spots()},
-        Gc.And({S.Spaces.of(N.Cells.lanes(cs), 1n+i) == None{} : Maybe<&2, S.Space>}, Gc.And({Nat.is_eq(Nat.mul(N.Piece.pages(c), N.Page.words()), Nat.add(N.Left.words(), N.Prog.two(g))) == False{} : Bool}, N.Notes.have(N.Cells.notes(cs), N.Piece.spot(i, p, c))))))))
+        Gc.And({S.Spaces.of(N.Cells.lanes(cs), 1n+i) == None{} : Maybe<&2, S.Space>}, {Nat.is_eq(Nat.mul(N.Piece.pages(c), N.Page.words()), Nat.add(N.Left.words(), N.Prog.two(g))) == False{} : Bool})))))
 
 # control has numbers of 30 bits for the words of all lanes, as Fits of ./lanes_boots_act.bend
 def Room(+two: Nat) -> Data:
   S.Yes(Nu.fits(Nm.n30(), Nat.mul(N.Lanes.most(), Sl.Slice.size(two))))
 
-# What the lane takes out of the notes: nothing, or its own piece, which was a note, when it had no space before. p and c are the words of the first lane: where the pieces start, and their class. The place where the first lane parks has another size, so it is
+# What the lane takes out of the notes: nothing, or its own piece when it had no space before. p and c are the words of the first lane: where the pieces start, and their class. The place where the first lane parks has another size, so it is
 # no piece
 def Gone.right(l: Nat, +g: N.Prog, +gone: Spots(), +cs: S.Cells, +u: Mm.Buffers) -> Data:
   Gc.Alt({gone == Nil{} : Spots()}, Piece.gone(l, g, gone, cs, u))
@@ -183,11 +197,27 @@ def Links.miss(ls: List<&2, U32>) -> Data:
     case Nil{}:
       Unit
     case Con{+i, rest}:
-      Gc.And(Gc.And({Told.has(Told.links(), i) == False{} : Bool}, Gc.Le(1n+U32.to_nat(i), 128n)), Links.miss(rest))
+      Gc.And({Told.has(Told.links(), i) == False{} : Bool}, Links.miss(rest))
 
-# THE PREMISE OF ALL LAWS. rs, ls and gone are Nil for a turn that stays in its call
+# they are in the slice, and none is the epoch
+def Links.fine(ls: List<&2, U32>) -> Data:
+  match ls:
+    case Nil{}:
+      Unit
+    case Con{+i, rest}:
+      Gc.And(Gc.And(Gc.Le(1n+U32.to_nat(i), 128n), {U32.is_eq(i, G.At.epoch()) == False{} : Bool}), Links.fine(rest))
+
+# the space of the first lane ends in the memory. For another lane this follows, as its space is before the old one of the first
+def Ends.right(l: Nat, +g: N.Prog, +cs2: S.Cells, +w: Mm.Buffers) -> Data:
+  match l:
+    case 0n:
+      Hp.Ex(U32, n => Gc.And({W.Size(w, 1) == Some{n} : Maybe<&2, U32>}, Ap.Within(Own.spans(N.Cells.lanes(cs2), 0n, N.Prog.layout(g)), 0n, U32.to_nat(U32.shrn(n, 1n)))))
+    case 1n+_:
+      Unit
+
+# THE PREMISE OF ALL LAWS. A law that reads the words of the first lane, or what lanes before l say, has Links.miss too, so a turn that writes such a word can still use the other laws. rs, ls and gone are Nil for a turn that stays in its call
 def Step(+g: N.Prog, +l: Nat, +rs: Recs(), +ls: List<&2, U32>, +gone: Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Gc.Le(1n+l, 64n), Room(N.Prog.two(g))), Gc.And(Sa.Keeps(Zones(g, l, cs, rs, ls, gone), u, w), Gc.And(Cells.step(N.Prog.layout(g), l, rs, gone, cs, cs2), Gc.And(Gc.And(Gone.right(l, g, gone, cs, u), Recs.now(rs, cs, u, w)), Links.miss(ls)))))
+  Gc.And(Gc.And(Gc.Le(1n+l, 64n), Room(N.Prog.two(g))), Gc.And(Sa.Keeps(Zones(g, l, cs, rs, ls, gone), u, w), Gc.And(Cells.step(N.Prog.layout(g), l, rs, gone, cs, cs2), Gc.And(Gc.And(Gone.right(l, g, gone, cs, u), Recs.now(rs, cs, u, w)), Gc.And(Links.fine(ls), Ends.right(l, g, cs2, w))))))
 
 # Holes
 # -----
