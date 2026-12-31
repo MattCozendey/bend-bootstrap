@@ -24,19 +24,18 @@ TOOLS
 TRICKS
   A let of a type (+x = T(..)) breaks a check: write the type out. some.inj needs its first argument relevant: turn the equation. Proof files of laws first in the root.
 
-FAULT FOUND in the executed code (worker.bend, Fun.reply), not repaired: the frame of a call that is done has a raw number (Wd.num) as its word 4, the words that the call made.
-  A collection while that call waits in Reg.next (the next call of the same step collects) scans the frame: Rt.scan asks Test.ptr of the number, and the Native machine is wrong{} there.
-  handover/reply_fault.bend has the run and a control. So Role.is_right of a helper can not go through the Native machine before the word is a value.
+FAULT FOUND earlier (word 4 of the frame of a done call was a raw number): repaired in the code. handover/reply_fault.bend is the run that showed it on the old code.
 
-DONE (2026-12-31), all in the whole book of src/main.bend: 111,378 of 111,378 defs
+DONE (2026-12-31), all in the whole book of src/main.bend, on 112685e of wip/sim and 3ae16b51 of wip/rolecall: 113,362 of 113,362 defs
   6 wait: said_wait.bend join.wait.  ask: said_ask.bend ask.run.  fork: part of 7.  Base for them: said_base, said_put, said_rows, offer_fields
   7 offer_whole.bend: offer.fork (tickets are left) and offer.full (all 64 are out). Below them offer_levels, offer_frame, offer_off, offer_open, offer_write, offer_say, offer_slot, offer_sums, offer_after, offer_run, offer_item
-  What offer.fork takes from others: start(y) >= 40 and the slots end before it; words 25, 26, 38 are numbers (d <= 2 * Pays.most, the ticket, at most Offer.words); the table of the slots; Live and what the words of the
+  What offer.fork takes from others: start(y) >= 40 and the slots end before it; words 25, 26, 38 are numbers (d <= 2^30, the ticket, at most Offer.words); the table of the slots; Live and what the words of the
   call and the frame hold; the frame is good and has at most 31 values (offer_count.bend cut.few); its name is a number of its function; steps enough. The case of Fun.offer and Fun.join that starts a collection is not here.
-  offer_slot.bend slot.exp is on Slot.ticket(e) = 2 * num(e). The repair with least(num(e), slots()) changes that one lemma.
+  offer_slot.bend slot.exp is on Slot.ticket(e) = 2 * least(num(e), slots()). Each block and request is in the memory (said_ask In), also when it has no byte.
   8 finish_run.bend: finish.run, for any list of calls that are done (at most 64). Below it pack_spec (Done, Tell, Blocks, Packs), pack_write, pack_words, pack_step, pack_end, pack_inv, pack_run, pack_loop, pack_all.
   The message is Tell{Entries, Notes, go}: one note for each call in the order of their ends, none{t}, or ready{t, k} with block{Spot{8p, len bs}, k, []}, bs at p in the last memory and B.Body.is(bs) = Item.val of Val.sent(x).
-  What finish.run takes from others: Done (pack_spec.bend) for the word of Reg.next: each frame before the free memory, its ticket a U32, its value good and held, its word 4 a number (Ps.Worth, the only place that says how: a repair of the
-  fault changes Worth and load of word 4 in pack_write most.does); the word 34 is how many they are; Live; start(y) >= 40; Space for 8,193 words for each call and 24,580 more; steps: kk is enough for Rt.ensure, for a row of 8,193 words and for 520 fields.
+  What finish.run takes from others: Done (pack_spec.bend) for the word of Reg.next: each frame before the free memory, its ticket a U32, its value good and held, its word 4 a U32 of at most Value.words (Ps.Worth); the word 34 is how many they are; Live; start(y) >= 40; Space for 8,193 words for each call and 24,580 more; steps: kk is enough for Rt.ensure, for a row of 8,193 words and for 520 fields.
   Fun.pack gives a none when the writer gives none. That the writer gives a block when it can is the law block.writes, not used here.
   src/main.bend imports said_wait, said_ask, offer_whole and finish_run.
+
+NEXT: said_state.bend has the statements in the words of state.bend: Offer.is_right (14), Wait.is_right, Finish.is_right (18). They are not proven. Open too: the branches of Fun.offer and Fun.join that start a collection.

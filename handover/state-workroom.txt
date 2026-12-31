@@ -1,0 +1,8 @@
+Track workroom: the pair proof, how a helper asks for room
+READ FIRST: src/Targets/shared/roles/collect.bend and worker.bend, then src/Targets/shared/roles/proofs/state.bend (Work.keeps, Work.runs, Counts.at, Stop.tree), steps.bend (the text of the main line), and the proven collections of a role: collect_talk.bend (collect.run, alloc.run), collect_work.bend (core, start, collect), collect_start.bend.
+TASKS, in this order. The track codec (session_01S71dGjKXVPpGKwZ8mosHeN) does the same for main and proves the sizes (Room, Ck.Spans); agree with it on the shape of the lemma in the first minutes.
+1. The helper's Collect.first before a collection and Collect.then after it: the call goes on, or the step ends and the call goes into the cell Stop.tree, when the turns of this step are used up. One lemma in the words of state.bend: from Work.runs at a function that asks for room, to Work.runs with that room, or to the end of a step with Stop.tree, or no more memory (the helper gives up, always allowed).
+2. The helper's Rt.alloc for a row that comes: Alloc.first around Fun.start (collect_work.Start). collect_talk.alloc.run does not apply directly, since Alloc.first stands before it.
+3. Fun.next without room for 2 words: it collects first and then goes on as helper.next (queue_laws.bend) says. rolecall (session_01S71dGjGxDN9HrEAXDwt3vt) uses it in the step of the helper.
+4. Rest.law of steps.bend (a small one), if simsteps (session_01S71dGoD2Bb7mExiiNVu5rX) has not begun it: ask first.
+Statement first for each, pushed, a few lines to the supervisor and to codec.
