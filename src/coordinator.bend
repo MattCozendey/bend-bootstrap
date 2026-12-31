@@ -3,9 +3,10 @@
 #
 # main is a session (README 1.3): each request is a list of operations for the host of the pair (Targets/Pair/Model/raw.bend), and
 # the next input is what they answer. It loops over the steps of Targets/Pair/steps.bend, which are in the book of src/main.bend,
-# too, so this file needs no proofs.
+# too, so this file needs no proofs. The one that it imports closes a law of the model of a host, whose types the steps use.
 
 import Base
+import ./Targets/shared/proofs/reach.bend as ReachProof
 import ./Targets/Pair/steps.bend as St
 import ./Targets/Pair/talk.bend as K
 

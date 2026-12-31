@@ -15,16 +15,13 @@ import ./module.bend as Mo
 def drive(l: H.Live, x: I.X, bs: T.Bytes()) -> Maybe<&2, H.Pulse<I.X>>:
   I.step(l, False{}, x, bs)
 
-def Stopped.next(k: F.Cut<St.State()>, a: T.Bytes()) -> H.Pulse<F.Cut<St.State()>>:
-  F.Cut.next(~St.State(), ~St.step, k, a)
-
 # the run with the module m
 def run(g: Nat, m: Mo.Module, p: Raw.Raw.Plan<I.X>, vs: List<&2, Raw.Raw.Seen>) -> Oc.Outcome:
   Raw.Raw.session(~I.X, ~drive, ~I.read, ~I.restore, ~Mo.Module, ~Mo.Module.next, g, m, p, vs)
 
 # the run with the steps, which end with o after n inputs
 def run.stopped(g: Nat, n: Nat, o: Oc.Outcome, p: Raw.Raw.Plan<I.X>, vs: List<&2, Raw.Raw.Seen>) -> Oc.Outcome:
-  Raw.Raw.session(~I.X, ~drive, ~I.read, ~I.restore, ~F.Cut<St.State()>, ~Stopped.next, g, F.Cut{n, o, St.start()}, p, vs)
+  Raw.Raw.session(~I.X, ~drive, ~I.read, ~I.restore, ~F.Cut<St.State()>, ~(k => x => F.Cut.next(~St.State(), ~St.step, k, x)), g, F.Cut{n, o, St.start()}, p, vs)
 
 # the inputs of the module in its run, and what it says to them
 def heard(g: Nat, m: Mo.Module, p: Raw.Raw.Plan<I.X>, vs: List<&2, Raw.Raw.Seen>) -> List<&2, T.Bytes()>:

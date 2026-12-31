@@ -18,7 +18,7 @@ def stopped(+g: Nat, +m: Mo.Module, +p: Raw.Raw.Plan<I.X>, +vs: List<&2, Raw.Raw
   +e: {Sh.steps(Sh.answered(g, m, p, vs)) == Sh.says(Sh.answered(g, m, p, vs), m) : List<&2, F.Said>}) ->
   {Sh.run(g, m, p, vs) == Sh.run.stopped(g, Sh.count(g, m, p, vs), Sh.stop(g, m, p, vs), p, vs) : Oc.Outcome}:
   Equal.sym(Oc.Outcome, Sh.run.stopped(g, Sh.count(g, m, p, vs), Sh.stop(g, m, p, vs), p, vs), Sh.run(g, m, p, vs),
-    Fo.session.same(~I.X, ~Sh.drive, ~I.read, ~I.restore, ~F.Cut<St.State()>, ~Sh.Stopped.next, ~Mo.Module, ~Mo.Module.next, g,
+    Fo.session.same(~I.X, ~Sh.drive, ~I.read, ~I.restore, ~F.Cut<St.State()>, ~(k => x => F.Cut.next(~St.State(), ~St.step, k, x)), ~Mo.Module, ~Mo.Module.next, g,
       F.Cut{Sh.count(g, m, p, vs), Sh.stop(g, m, p, vs), St.start()}, m, p, vs,
       Fo.cut.same(~St.State(), ~St.step, ~Mo.Module, ~Mo.Module.next, Sh.heard(g, m, p, vs), St.start(), m, e)))
 
