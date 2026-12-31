@@ -17,7 +17,9 @@ HOW THE PROOF GOES
  top_says, top_all, top_whole: one step, then all the fuel. top_begin: the three requests before it. top_into: the pair of two roles is a pair of machines of the host.
  A proof argument (~is_a) of a template must not speak of another template with a type argument: its copies are not convertible. So I.wrap has its type erased.
 
-WHERE IT STANDS (newest last)
- top_proof.bend is the law without a premise: given (top_law.bend) with begins (top_begins.bend) and facts (top_pair.bend) of rolecall. top_main, one, pick, all, whole, begin and law import the facts, since the front end cannot write a proof as a ~ argument.
- One law of the state is open: Sight.law of top_moves_on.bend (packet2). Until it is there, top_pair.bend has ~si, and top_main and all above it do not compile. So main.bend has no import of top_proof.bend yet. When ~si is gone: add `import ./Targets/Pair/proofs/top_proof.bend as PairTopProof` to main.bend.
- Judged with the stub: `bash handover/tools/parts.sh handover/facts/use_exact.bend`: 39505 found, 1 refused, and that is the stub.
+WHERE IT STANDS
+ CLOSED. top_proof.bend is the law without a premise: given (top_law.bend) with begins (top_begins.bend) and facts (top_pair.bend) of rolecall. In its own reduced book: 39117 found, 0 refused, 0 unknown (bash handover/tools/ask2.sh Targets/Pair/proofs/top_proof 3).
+ top_main, one, pick, all, whole, begin and law import the facts, since the front end cannot write a proof as a ~ argument.
+ src/Targets/Pair is that of rolecall 85aea0cad, by path; roles_right.bend and pair_right.bend there need role_plain.bend of w36. main.bend imports top_proof.bend. The whole book is not judged on this branch.
+ DO NOT MERGE wip/spirv: its history has 5816f7cc5 of rolecall, with the merge that took lanes files away (repaired in 85aea0cad). Take src/Targets/Pair from the join (w39), and handover/ from here by path.
+ binaries.txt: how the binaries are made. law-changes-top.txt: the full pair.

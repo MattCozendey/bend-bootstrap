@@ -18,6 +18,7 @@ import ./whole.bend as W
 import ./rows.bend as R
 import ./says_law.bend as Sl
 import ./pair_state.bend as Ps
+import ./pair_parts.bend as Pp
 import ./pair_last.bend as La
 import ./pair_talk.bend as Pt
 
@@ -354,3 +355,60 @@ def mark.falls(r: Bool, +x: Nat, +y: Nat, h: {r || Nat.is_lt(x, y) == True{} : B
       K.le.of_zero(y)
     case False{}:
       K.lt.le(x, y, h)
+
+# What a state says, as data
+# --------------------------
+
+def split(-A: Type, -B: Data, -G: Type, p: A & B, k: A -> @+b: B -> G) -> G:
+  match p:
+    case Tuple{a, +b}:
+      k(a)(b)
+
+def starts.of(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, s: Ps.Start(f, a, b)) -> Ps.Start(f, a, b) & La.Starts(f, a, b):
+  match s:
+    case Tuple{Tuple{k, +q}, +p}:
+      Tuple{Tuple{Tuple{k, q}, p}, Tuple{q, p}}
+
+def owes.of(+f: R.Fix, +a: Ro.Talk, ask: Maybe<&2, L.Body>, s: Ps.Owes(f, a, ask)) -> Ps.Owes(f, a, ask) & La.Owed(f, a, ask):
+  match ask s:
+    case None{} +o:
+      Tuple{o, o}
+    case Some{L.Body{_, _}} o:
+      Tuple{o, Unit{}}
+
+def mids.of(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, s: Ps.Mid(f, a, b)) -> Ps.Mid(f, a, b) & La.Mids(f, a, b):
+  match s:
+    case Tuple{Tuple{k, +q}, Tuple{Tuple{+w, Tuple{+x, +y}}, o}}:
+      split(Ps.Owes(f, a, L.Link.ask(R.Fix.l0(f))), La.Owed(f, a, L.Link.ask(R.Fix.l0(f))), Ps.Mid(f, a, b) & La.Mids(f, a, b), owes.of(f, a, L.Link.ask(R.Fix.l0(f)), o),
+        o1 => +o2 => Tuple{Tuple{Tuple{k, q}, Tuple{Tuple{w, Tuple{x, y}}, o1}}, Tuple{q, Tuple{w, Tuple{x, Tuple{y, o2}}}}})
+
+# in a step
+def Between(+e: Pp.Env, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap()) -> Data:
+  Sigma<&2, &2, I.Items(), d => Sigma<&2, &2, I.Ranks(), g => Sigma<&2, &2, I.Ranks(), z => Sigma<&2, &2, I.Ranks(), o => Sigma<&2, &2, Ro.Talk, a => Sigma<&2, &2, Ro.Talk, b => La.Mids(Pp.fix(e, t, l, h, d, g, z, o), a, b)>>>>>>
+
+def good.of(+e: Pp.Env, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +a: Ro.Talk, +b: Ro.Talk, s: Pp.Good(e, t, l, h, a, b)) -> Pp.Good(e, t, l, h, a, b) & Between(e, t, l, h):
+  match s:
+    case Tuple{+d, Tuple{+g, Tuple{+z, Tuple{+o, Tuple{s0, +sm}}}}}:
+      +f = {Pp.fix(e, t, l, h, d, g, z, o) : R.Fix}
+      split(Ps.Mid(f, a, b), La.Mids(f, a, b), Pp.Good(e, t, l, h, a, b) & Between(e, t, l, h), mids.of(f, a, b, s0),
+        s1 => +q => Tuple{Tuple{d, Tuple{g, Tuple{z, Tuple{o, Tuple{s1, sm}}}}}, Tuple{d, Tuple{g, Tuple{z, Tuple{o, Tuple{a, Tuple{b, q}}}}}}})
+
+# LAW: a role that runs is not started again
+def launch.runs(-G: Type, s: L.Side, -x: Bool, h: {L.Side.is_idle(s) && x == True{} : Bool}, r: {L.Side.runs(s) == True{} : Bool}) -> G:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, True{}, _}:
+      K.ff(G, h)
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, False{}, _}:
+      K.ff(G, r)
+
+def launch.keeps(b: Bool, +l: L.Link, +eb: {L.Link.is_ready(l, L.Who.one{}) == b : Bool}, +r: {I.s.runs(l, L.Who.one{}) == True{} : Bool}) -> {I.s.runs(Pp.Launch.link(L.Link.launch.if(b, l, L.Who.one{})), L.Who.one{}) == True{} : Bool}:
+  match b:
+    case False{}:
+      r
+    case True{}:
+      +s = {L.Link.side(l, L.Who.one{}) : L.Side}
+      launch.runs({I.s.runs(Pp.Launch.link(L.Link.launch.if(True{}, l, L.Who.one{})), L.Who.one{}) == True{} : Bool}, s, L.Side.hears(s) || (L.Wait.is_none(L.Side.wait(s)) && ((L.Link.main(l) && L.Who.is_same(L.Who.one{}, L.Who.one{})) || Nat.is_lt(0n, L.Side.count(s)))), eb, r)
+
+# LAW: main did not run at the end, so it did not run before its start
+def launch.no(+l: L.Link, h: {I.s.runs(Pp.Launch.link(L.Link.launch(l, L.Who.one{})), L.Who.one{}) == False{} : Bool}) -> {I.s.runs(l, L.Who.one{}) == False{} : Bool}:
+  not.true(I.s.runs(l, L.Who.one{}), +r => Equal.trans(Bool, True{}, I.s.runs(Pp.Launch.link(L.Link.launch(l, L.Who.one{})), L.Who.one{}), False{}, Equal.sym(Bool, I.s.runs(Pp.Launch.link(L.Link.launch(l, L.Who.one{})), L.Who.one{}), True{}, launch.keeps(L.Link.is_ready(l, L.Who.one{}), l, {==}, r)), h))

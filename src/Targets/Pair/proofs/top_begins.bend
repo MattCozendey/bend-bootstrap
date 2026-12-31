@@ -38,7 +38,7 @@ def ctx(+q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: Bs(), +ns: B.Names) -> S
   S.Ctx{Ro.Run{q, p, i, rs}, ns, 0n}
 
 def new(+n: Nat, +r: Ro.Run, +ns: B.Names, +rs: Bs(), +a: I.X, +b: I.X, ga: Ca.Goes.x(n, r, True{}, ns, a, Ro.Talk.new(True{}, rs)), gb: Ca.Goes.x(n, r, False{}, ns, b, Ro.Talk.new(False{}, rs))) -> Nx.Between(n, r, ns, 0n, New(a, b), Ro.Talk.new(True{}, rs)):
-  Rl.starts(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, n, r, True{}, ns, rs, a, b, St0.cap(), St0.slots(), Nil{}, Rl.p.first(), ga, gb)
+  Rl.starts(~I.X, ~I.X, ~I.read, ~I.read, ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~(l => m => f => x => bs => I.step(l, m, x, bs)), ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, ~R.Reach.never{}, n, r, True{}, ns, rs, a, b, St0.cap(), St0.slots(), Nil{}, ga, gb)
 
 # after the first row, which is the input
 def heard(+n: Nat, +q: Fs.Prog, +p: T.Bytes(), +i: T.Bytes(), +rs: Bs(), +ns: B.Names, +a: I.X, +b: I.X, +cs: List<&2, N.Choice>, h: Nx.Between(1n+n, Ro.Run{q, p, i, rs}, ns, 0n, New(a, b), Ro.Talk.new(True{}, rs))) ->
