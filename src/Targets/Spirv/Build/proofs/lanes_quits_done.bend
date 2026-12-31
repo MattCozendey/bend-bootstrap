@@ -17,6 +17,8 @@ import ../../Machine/proofs/areas_then.bend as T
 import ../../Machine/proofs/lens.bend as Ln2
 import ../../Machine/proofs/lets.bend as Le
 import ../../Machine/proofs/sizes.bend as Sz
+import ../../Machine/proofs/slot_view.bend as Sw
+import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/writes.bend as W
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
@@ -39,6 +41,9 @@ import ./lanes_fails_law.bend as Fa
 import ./lanes_failed.bend as Fd
 import ./lanes_steps.bend as Ls
 import ./lanes_quits_free.bend as Qf
+import ./lanes_joins_keeps.bend as Jk
+import ./lanes_joins_slice.bend as Js
+import ./lanes_rest_view.bend as V
 import ./lanes_quits_notes.bend as Qn
 import ./lanes_quits_saves.bend as Qs
 import ./lanes_quits_task.bend as Qt
@@ -74,6 +79,45 @@ def from.of(+l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ds: Mm.Buffers, +hb
   %At.held.is(vs, G.Rel(), Fd.Rl(two), hr) : Sa.From(Fw.Words(Ls.D(vs, G.Base()), _), bs, ds)
   h
 
+# The link 87
+# -----------
+
+# where the link 87 of the lane is
+def Full(+l: Nat, +two: Nat) -> U32:
+  Fw.Spot(Ln.Start(l, two), Fd.Rl(two))
+
+# LEMMA: the save keeps it
+def save.full(+l: Nat, +two: Nat, +bs: Mm.Buffers, +yb: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), h: Sa.From(Jk.Thin(Jk.Start(l, two), two), bs, yb)) -> {Me.Read(yb, 0, Full(l, two)) == Me.Read(bs, 0, Full(l, two)) : Maybe<&2, U32>}:
+  match h:
+    case Tuple{+ps, Tuple{e, i}}:
+      +a = Jk.Start(l, two)
+      V.same.read(bs, yb, 0, Full(l, two), Pl.puts(ps, Jk.Thin(a, two), bs, yb, 0, Full(l, two), Js.high.no(a, two, G.At.full(), Full(l, two), Equal.trans(Nat, U32.to_nat(Full(l, two)), Nat.add(a, Nat.add(Sl.Slice.links(two), 87n)), Nat.add(Nat.add(a, Sl.Slice.links(two)), 87n), Q0.full.at(l, two, hl, ro),
+        Equal.sym(Nat, Nat.add(Nat.add(a, Sl.Slice.links(two)), 87n), Nat.add(a, Nat.add(Sl.Slice.links(two), 87n)), K.add.assoc(a, Sl.Slice.links(two), 87n))), {==}), e, i))
+
+def saved(+l: Nat, +two: Nat, +b: Bool, +wd: Nat, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +yb: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), +g0: Et.Longs(two, bs), +rm: Le.Room(vs), +hf: Ef.Has(vs, G.Fail(), 0), +so: L.Sound(Gr.U(l), Me.St{vs, bs}), +fx: Ef.Fix(l, two, b, wd, vs), +rn: {T.Code(L.Save.code(), Gr.U(l), vs, bs) == Some{Me.St{yv, yb}} : Maybe<&2, Me.St>}) ->
+  Sa.From(Jk.Thin(Jk.Start(l, two), two), bs, yb):
+  +sm = {Et.small(two, bs, g0) : Sw.Small(two)}
+  +hb = {Qv.based(l, two, b, wd, vs, fx) : Ef.Has(vs, G.Base(), Ln.Start(l, two))}
+  +vb = {Qs.At(l, two, bs) : Mm.Buffers}
+  +vw = {Qs.view(l, two, bs, hl, g0, sm) : S.View.of(bs, l, two, vb)}
+  Jk.one(l, two, Jk.Thin(Jk.Start(l, two), two), vs, bs, Me.St{yv, yb}, vb, Jk.thin.saved(l, two, hl, ro), rm, Qs.sees(l, two, vs, bs, vb, sm, hb, vw), Qv.reled(l, two, b, wd, vs, fx), rn, (hf, Q0.seen(l, two, bs, vb, Q0.before(l, two, vs, bs, rm, hb, so, Et.there(l, two, bs, 0n, hl, {==}, g0)), vw)))
+
+def bits.of(+j: U32, +yb: Mm.Buffers, +bs: Mm.Buffers, +ds: Mm.Buffers, e: {Me.Read(yb, 0, j) == Me.Read(bs, 0, j) : Maybe<&2, U32>}, h: Fw.Bits(j, bs, ds)) -> Fw.Bits(j, yb, ds):
+  match h:
+    case Inl{x}:
+      Inl{Equal.trans(Maybe<&2, U32>, Me.Read(ds, 0, j), Me.Read(bs, 0, j), Me.Read(yb, 0, j), x, Equal.sym(Maybe<&2, U32>, Me.Read(yb, 0, j), Me.Read(bs, 0, j), e))}
+    case Inr{x}:
+      Inr{x}
+
+def bits.at(+l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ds: Mm.Buffers, +hb: Ef.Has(vs, G.Base(), Ln.Start(l, two)), +hr: Ef.Has(vs, G.Rel(), Fd.Rl(two)), h: Fw.Bits(Fw.Spot(Ls.D(vs, G.Base()), Ls.D(vs, G.Rel())), bs, ds)) -> Fw.Bits(Full(l, two), bs, ds):
+  %At.held.is(vs, G.Base(), Ln.Start(l, two), hb) : Fw.Bits(Fw.Spot(_, Fd.Rl(two)), bs, ds)
+  %At.held.is(vs, G.Rel(), Fd.Rl(two), hr) : Fw.Bits(Fw.Spot(Ls.D(vs, G.Base()), _), bs, ds)
+  h
+
+# the save of the lane behind the turn, and what the turn left in the link 87
+def Done(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +yb: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers) -> Data:
+  Gc.And(Qs.Done(g, l, cs, id, es, b, yb, ys, ds, Qs.At(l, N.Prog.two(g), ds)), Fw.Bits(Full(l, N.Prog.two(g)), yb, ds))
+
 # Fc is at most the number of the lane's own offer and of its entries
 def free.of(+f: U32, +k: U32, +n: Nat, a: Gc.Le(U32.to_nat(k), U32.to_nat(f)), b: Gc.Le(U32.to_nat(f), n)) -> Gc.Le(U32.to_nat(k), n):
   K.le.trans(U32.to_nat(k), U32.to_nat(f), n, a, b)
@@ -92,12 +136,13 @@ def Turned(+vs: Vs(), +bs: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers) -> Data:
 
 def with(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +o: S.Offer, +fs: S.Frames(), +es: Es(), +b: Bool, +w: Nat, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +yb: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +vu: Mm.Buffers, +fc: U32, +ready: U32, +me: U32, +as: U32, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +rmy: Le.Room(ys), +hf: Ef.Has(vs, G.Fail(), 0), +so: L.Sound(Gr.U(l), Me.St{vs, bs}), +hc: Ef.Has(vs, G.Fc(), fc), +hd: Ef.Has(vs, G.Ready(), ready), +hm: Ef.Has(vs, G.Me(), me), +ha: Ef.Has(vs, G.Aside(), as),
   +rn: {T.Code(L.Save.code(), Gr.U(l), vs, bs) == Some{Me.St{yv, yb}} : Maybe<&2, Me.St>}, +nz: {U32.is_ne(U32.or(me, as), 0) == True{} : Bool}, +vwu: S.View.of(yb, l, N.Prog.two(g), vu), +fi: Qt.Finds(N.Prog.two(g), S.Own{id, o, fs}, es, vu), +lk: Gc.Le(U32.to_nat(fc), 1n+List.length(&2, S.Entry, es)),
-  has: {W.Size(Qs.At(l, N.Prog.two(g), ds), 1) == W.Size(yb, 1) : Maybe<&2, U32>} -> Qn.Has(Qs.At(l, N.Prog.two(g), ds), id, es, Me.Bit(b)), wr: Turned(vs, bs, ys, ds), va: Gc.And(Ln2.Enough(vs), El.Vars(l, N.Prog.two(g), b, w, vs, bs))) -> Qs.Done(g, l, cs, id, es, Me.Bit(b), yb, ys, ds, Qs.At(l, N.Prog.two(g), ds)):
+  has: {W.Size(Qs.At(l, N.Prog.two(g), ds), 1) == W.Size(yb, 1) : Maybe<&2, U32>} -> Qn.Has(Qs.At(l, N.Prog.two(g), ds), id, es, Me.Bit(b)), wr: Turned(vs, bs, ys, ds), va: Gc.And(Ln2.Enough(vs), El.Vars(l, N.Prog.two(g), b, w, vs, bs))) -> Done(g, l, cs, id, es, Me.Bit(b), yb, ys, ds):
   match wr va:
-    case Tuple{+f1, Tuple{+st, Tuple{+t0, _}}} Tuple{_, Tuple{+rm, Tuple{+g0, Tuple{+fx, _}}}}:
+    case Tuple{+f1, Tuple{+st, Tuple{+t0, +fu}}} Tuple{_, Tuple{+rm, Tuple{+g0, Tuple{+fx, _}}}}:
       +two = N.Prog.two(g)
       +t1 = {from.of(l, two, vs, bs, ds, Qv.based(l, two, b, w, vs, fx), Qv.reled(l, two, b, w, vs, fx), t0) : Sa.From(Fw.Words(Ln.Start(l, two), Fd.Rl(two)), bs, ds)}
-      Qs.saves(g, l, cs, id, o, fs, es, b, w, vs, bs, yv, yb, ys, ds, vu, fc, ready, me, as, hl, ro, g0, rm, rmy, hf, so, fx, (hc, (hd, (hm, ha))), rn, nz, f1, st, t1, fi, vwu, lk, has(size.of(l, two, vs, bs, yv, yb, ds, hl, ro, g0, rn, t1)))
+      (Qs.saves(g, l, cs, id, o, fs, es, b, w, vs, bs, yv, yb, ys, ds, vu, fc, ready, me, as, hl, ro, g0, rm, rmy, hf, so, fx, (hc, (hd, (hm, ha))), rn, nz, f1, st, t1, fi, vwu, lk, has(size.of(l, two, vs, bs, yv, yb, ds, hl, ro, g0, rn, t1))),
+        bits.of(Full(l, two), yb, bs, ds, save.full(l, two, bs, yb, hl, ro, saved(l, two, b, w, vs, bs, yv, yb, hl, ro, g0, rm, hf, so, fx, rn)), bits.at(l, two, vs, bs, ds, Qv.based(l, two, b, w, vs, fx), Qv.reled(l, two, b, w, vs, fx), fu)))
 
 def whole(d: M.Disp, +two: Nat, +w: Nat, +bs: Mm.Buffers, f: M.Fits(d, two, w, bs)) -> M.Whole(bs, 1):
   match d f:
@@ -121,24 +166,24 @@ def has(+v: Mm.Buffers, +yb: Mm.Buffers, +y0: Rl.Layout, +cs: S.Cells, +id: Nat,
       Qn.there(v, yb, y0, cs, id, es, Me.Bit(b), sz, re, wh, bank(b), a, n)
 
 def at.bit(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +o: S.Offer, +fs: S.Frames(), +es: Es(), +q: Bool, +w: Nat, +d: M.Disp, +y0: Rl.Layout, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +yb: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +vu: Mm.Buffers, +fc: U32, +ready: U32, +hl: Gc.Le(1n+l, 64n), +rmy: Le.Room(ys), +hc: Ef.Has(vs, G.Fc(), fc), +hd: Ef.Has(vs, G.Ready(), ready), +ft: M.Fits(d, N.Prog.two(g), w, yb),
-  +rn: {T.Code(L.Save.code(), Gr.U(l), vs, bs) == Some{Me.St{yv, yb}} : Maybe<&2, Me.St>}, +vwu: S.View.of(yb, l, N.Prog.two(g), vu), +fi: Qt.Finds(N.Prog.two(g), S.Own{id, o, fs}, es, vu), +lk: Gc.Le(U32.to_nat(fc), 1n+List.length(&2, S.Entry, es)), +wr: Turned(vs, bs, ys, ds), +to: Told(y0, cs, id, es, yb), kn: Known(l, N.Prog.two(g), Me.Bit(q), w, d, vs, bs), le: Fa.Lent(vs)) -> Qs.Done(g, l, cs, id, es, N.Other(Me.Bit(q)), yb, ys, ds, Qs.At(l, N.Prog.two(g), ds)):
+  +rn: {T.Code(L.Save.code(), Gr.U(l), vs, bs) == Some{Me.St{yv, yb}} : Maybe<&2, Me.St>}, +vwu: S.View.of(yb, l, N.Prog.two(g), vu), +fi: Qt.Finds(N.Prog.two(g), S.Own{id, o, fs}, es, vu), +lk: Gc.Le(U32.to_nat(fc), 1n+List.length(&2, S.Entry, es)), +wr: Turned(vs, bs, ys, ds), +to: Told(y0, cs, id, es, yb), kn: Known(l, N.Prog.two(g), Me.Bit(q), w, d, vs, bs), le: Fa.Lent(vs)) -> Done(g, l, cs, id, es, N.Other(Me.Bit(q)), yb, ys, ds):
   match kn le:
     case Tuple{+kp, Tuple{+hf, +so}} Tuple{+me, Tuple{+as, Tuple{+hm, Tuple{+ha, +nz}}}}:
       +two = N.Prog.two(g)
-      %Equal.sym(U32, N.Other(Me.Bit(q)), Me.Bit(Bool.not(q)), Co.other.bit(q)) : Qs.Done(g, l, cs, id, es, _, yb, ys, ds, Qs.At(l, two, ds))
+      %Equal.sym(U32, N.Other(Me.Bit(q)), Me.Bit(Bool.not(q)), Co.other.bit(q)) : Done(g, l, cs, id, es, _, yb, ys, ds)
       with(g, l, cs, id, o, fs, es, Bool.not(q), w, vs, bs, yv, yb, ys, ds, vu, fc, ready, me, as, hl, Qs.room(d, two, w, yb, ft), rmy, hf, so, hc, hd, hm, ha, rn, nz, vwu, fi, lk, +sz => has(Qs.At(l, two, ds), yb, y0, cs, id, es, Bool.not(q), whole(d, two, w, yb, ft), sz, to), wr, El.vars.of(d, l, two, q, w, vs, bs, yv, yb, hl, rn, ft, kp))
 
 def at(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +o: S.Offer, +fs: S.Frames(), +es: Es(), +r: U32, +hr: {U32.is_lt(r, 2) == True{} : Bool}, +w: Nat, +d: M.Disp, +y0: Rl.Layout, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +yb: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +vu: Mm.Buffers, +fc: U32, +ready: U32, +hl: Gc.Le(1n+l, 64n), +rmy: Le.Room(ys), +hc: Ef.Has(vs, G.Fc(), fc), +hd: Ef.Has(vs, G.Ready(), ready), +ft: M.Fits(d, N.Prog.two(g), w, yb),
-  +rn: {T.Code(L.Save.code(), Gr.U(l), vs, bs) == Some{Me.St{yv, yb}} : Maybe<&2, Me.St>}, +vwu: S.View.of(yb, l, N.Prog.two(g), vu), +fi: Qt.Finds(N.Prog.two(g), S.Own{id, o, fs}, es, vu), +wr: Turned(vs, bs, ys, ds), +to: Told(y0, cs, id, es, yb), +kn: Known(l, N.Prog.two(g), r, w, d, vs, bs), +le: Fa.Lent(vs)) -> Qs.Done(g, l, cs, id, es, N.Other(r), yb, ys, ds, Qs.At(l, N.Prog.two(g), ds)):
+  +rn: {T.Code(L.Save.code(), Gr.U(l), vs, bs) == Some{Me.St{yv, yb}} : Maybe<&2, Me.St>}, +vwu: S.View.of(yb, l, N.Prog.two(g), vu), +fi: Qt.Finds(N.Prog.two(g), S.Own{id, o, fs}, es, vu), +wr: Turned(vs, bs, ys, ds), +to: Told(y0, cs, id, es, yb), +kn: Known(l, N.Prog.two(g), r, w, d, vs, bs), +le: Fa.Lent(vs)) -> Done(g, l, cs, id, es, N.Other(r), yb, ys, ds):
   +two = N.Prog.two(g)
   +e = {Br.bit.of(r, hr) : {Me.Bit(U32.is_eq(r, 1)) == r : U32}}
   +lk = {free(l, two, r, hr, w, d, vs, bs, yv, yb, vu, S.Own{id, o, fs}, es, fc, hl, ft, rn, hc, vwu, kn, fi) : Gc.Le(U32.to_nat(fc), 1n+List.length(&2, S.Entry, es))}
   +kb = {(%Equal.sym(U32, Me.Bit(U32.is_eq(r, 1)), r, e) : Known(l, two, _, w, d, vs, bs); kn) : Known(l, two, Me.Bit(U32.is_eq(r, 1)), w, d, vs, bs)}
-  %e : Qs.Done(g, l, cs, id, es, N.Other(_), yb, ys, ds, Qs.At(l, two, ds))
+  %e : Done(g, l, cs, id, es, N.Other(_), yb, ys, ds)
   at.bit(g, l, cs, id, o, fs, es, U32.is_eq(r, 1), w, d, y0, vs, bs, yv, yb, ys, ds, vu, fc, ready, hl, rmy, hc, hd, ft, rn, vwu, fi, lk, wr, to, kb, le)
 
 def pick(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +o: S.Offer, +fs: S.Frames(), +es: Es(), +r: U32, +hr: {U32.is_lt(r, 2) == True{} : Bool}, +w: Nat, +d: M.Disp, +y0: Rl.Layout, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +yb: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +vu: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +rmy: Le.Room(ys), +ft: M.Fits(d, N.Prog.two(g), w, yb), +rn: {T.Code(L.Save.code(), Gr.U(l), vs, bs) == Some{Me.St{yv, yb}} : Maybe<&2, Me.St>},
-  +vwu: S.View.of(yb, l, N.Prog.two(g), vu), +fi: Qt.Finds(N.Prog.two(g), S.Own{id, o, fs}, es, vu), +wr: Turned(vs, bs, ys, ds), +to: Told(y0, cs, id, es, yb), +kn: Known(l, N.Prog.two(g), r, w, d, vs, bs), +le: Fa.Lent(vs), a: Hp.Ex(U32, x => Ef.Has(vs, G.Fc(), x)), b: Hp.Ex(U32, x => Ef.Has(vs, G.Ready(), x))) -> Qs.Done(g, l, cs, id, es, N.Other(r), yb, ys, ds, Qs.At(l, N.Prog.two(g), ds)):
+  +vwu: S.View.of(yb, l, N.Prog.two(g), vu), +fi: Qt.Finds(N.Prog.two(g), S.Own{id, o, fs}, es, vu), +wr: Turned(vs, bs, ys, ds), +to: Told(y0, cs, id, es, yb), +kn: Known(l, N.Prog.two(g), r, w, d, vs, bs), +le: Fa.Lent(vs), a: Hp.Ex(U32, x => Ef.Has(vs, G.Fc(), x)), b: Hp.Ex(U32, x => Ef.Has(vs, G.Ready(), x))) -> Done(g, l, cs, id, es, N.Other(r), yb, ys, ds):
   match a b:
     case Tuple{+fc, +hc} Tuple{+ready, +hd}:
       at(g, l, cs, id, o, fs, es, r, hr, w, d, y0, vs, bs, yv, yb, ys, ds, vu, fc, ready, hl, rmy, hc, hd, ft, rn, vwu, fi, wr, to, kn, le)
@@ -150,7 +195,7 @@ def room(+l: Nat, +two: Nat, +r: U32, +w: Nat, +d: M.Disp, +vs: Vs(), +bs: Mm.Bu
 
 # LEMMA
 def done(+ix: Rt.Far(), +g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +o: S.Offer, +fs: S.Frames(), +c: Ss.Call, +es: Es(), +r: U32, +hr: {U32.is_lt(r, 2) == True{} : Bool}, +w: Nat, +d: M.Disp, +y0: Rl.Layout, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +yb: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +rmy: Le.Room(ys), +ft: M.Fits(d, N.Prog.two(g), w, yb), +rn: {T.Code(L.Save.code(), Gr.U(l), vs, bs) == Some{Me.St{yv, yb}} : Maybe<&2, Me.St>},
-  +wr: Turned(vs, bs, ys, ds), +to: Told(y0, cs, id, es, yb), +kn: Known(l, N.Prog.two(g), r, w, d, vs, bs), +le: Fa.Lent(vs), mi: Qt.Mine(ix, g, l, S.Own{id, o, fs}, c, es, cs, yb)) -> Qs.Done(g, l, cs, id, es, N.Other(r), yb, ys, ds, Qs.At(l, N.Prog.two(g), ds)):
+  +wr: Turned(vs, bs, ys, ds), +to: Told(y0, cs, id, es, yb), +kn: Known(l, N.Prog.two(g), r, w, d, vs, bs), +le: Fa.Lent(vs), mi: Qt.Mine(ix, g, l, S.Own{id, o, fs}, c, es, cs, yb)) -> Done(g, l, cs, id, es, N.Other(r), yb, ys, ds):
   match mi:
     case Tuple{+vu, Tuple{_, Tuple{+vwu, Tuple{+fi, _}}}}:
       +rm = {room(l, N.Prog.two(g), r, w, d, vs, bs, kn) : Le.Room(vs)}
