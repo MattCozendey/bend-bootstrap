@@ -30,6 +30,7 @@ import ../../Machine/group.bend as G
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/slice_view.bend as Vw
 import ../../Machine/proofs/writes.bend as W
+import ../../Machine/proofs/assign.bend as As
 import ../../Code/impl.bend as Cd
 import ../../Link/impl.bend as Lk
 import ../../Link/proofs/rel.bend as Lr
@@ -905,10 +906,23 @@ def olds() -> Yes(Olds(60n)):
 
 # the first lane, and what the lanes from 1 on have
 def others() -> N.Others.now(Turn(), 4n, All(), Tasks(), Cs(), Bs(), 1, 2, 3):
-  (((cells(), (places(), Se.spots.told(Con{Se.Bottom(), List.append(&2, Gc.Spot, Shown(), Notes())}, Nums(), Marks(), Mem(), V(0n), Bs(), {==}, memory(0n)))), (((({==}, {==}), (({==}, {==}), Unit{})), ({==}, ({==}, Unit{}))), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{root.task()}, (Inl{help.task()}, Unit{})), (Unit{}, (((Inr{((0, ({==}, {==})), (0, ({==}, {==})))}, Unit{}), (Unit{}, (Inr{({==}, {==})}, Unit{}))), (Inl{reads(488, 0, {==})}, lanes(60n, olds()))))))
+  (((cells(), (places(), Se.spots.told(Con{Se.Bottom(), List.append(&2, Gc.Spot, Shown(), Notes())}, Nums(), Marks(), Mem(), V(0n), Bs(), {==}, memory(0n)))), (((({==}, {==}), (({==}, {==}), Unit{})), ({==}, ({==}, Unit{}))), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{root.task()}, (Inl{help.task()}, Unit{})), (Unit{}, ((((Inr{((0, ({==}, {==})), (0, ({==}, {==})))}, Unit{}), (Inl{({==}, {==})}, (Inl{({==}, {==})}, Unit{}))), (Unit{}, (Inr{({==}, {==})}, Unit{}))), (Inl{reads(488, 0, {==})}, lanes(60n, olds()))))))
 
 def board.word(+l: Nat, +x: S.Board, +v: Yes(Slice(l)), e: Yes(Is(U32.add(Start(l), 493), S.Board.word(x, 1)))) -> N.Lane.link(Bs(), 8n, l, 109, S.Board.word(x, 1)):
   (V(l), (view(l, v), at(l, 493, S.Board.word(x, 1), v, {==}, e)))
+
+# the boards show no offers, so no entry has to be there
+def rows.none(+n: Nat, +f: Nat, +v: Mm.Buffers, e: {n == 0n : Nat}) -> N.Rows(n, 0n, f, v, 8n, False{}):
+  %(Equal.sym(Nat, n, 0n, e)) : N.Rows(_, 0n, f, v, 8n, False{})
+  Unit{}
+
+def lined(+l: Nat, +w: U32, +f: Nat, vw: S.View.of(Bs(), l, 8n, V(l)), a: S.Link.is(V(l), 8n, 109, w), b: S.Link.is(V(l), 8n, 44, Gr.U(f)), free: Gc.Alt({As.Free(w) == False{} : Bool}, N.Lane.still(l, V(l), 8n)), c: {As.Open(w) == 0n : Nat}) -> N.Lined(Bs(), 8n, 0, 1, l):
+  rows : N.Rows(As.Open(w), 0n, f, V(l), 8n, False{}) = rows.none(As.Open(w), f, V(l), c)
+  (V(l), (vw, (w, (a, Inr{(free, (f, (b, rows)))}))))
+
+def lines() -> N.Lines(4n, 0n, Bs(), 8n, 0, 1):
+  (lined(0n, S.Board.word(Busy.board(), 1), 1n, view(0n, {==}), {==}, {==}, Inl{{==}}, {==}), (lined(1n, S.Board.word(Help.board(), 1), 1n, view(1n, {==}), {==}, {==}, Inl{{==}}, {==}),
+    (lined(2n, S.Board.word(Free.board(), 1), 0n, view(2n, {==}), {==}, {==}, Inr{({==}, ({==}, {==}))}, {==}), (lined(3n, S.Board.word(Busy.board(), 1), 0n, view(3n, {==}), {==}, {==}, Inl{{==}}, {==}), Unit{}))))
 
 def pages() -> N.Boards.pages(3n, Bs(), 8n, 0, 1, Cs(), 1, 2, 3):
   ((S.Board.word(Busy.board(), 1), (board.word(3n, Busy.board(), {==}, {==}), Inr{(Inr{{==}}, ({==}, Inl{{==}}))})), ((S.Board.word(Free.board(), 1), (board.word(2n, Free.board(), {==}, {==}), Inr{(Inl{{==}}, ({==}, Inl{{==}}))})),
@@ -973,7 +987,7 @@ def pages.all() -> N.Spaces.pages(N.Cells.lanes(Cs()), Layout()):
   ((18n, ({==}, ({==}, {==}))), ({==}, ((9n, ({==}, ({==}, {==}))), ({==}, Unit{}))))
 
 def body() -> N.Body(Turn(), 4n, All(), Cs(), Bs(), G.Mode.many(), 1, 2, 3):
-  (others(), ((boards(), pages()), ((Inl{{==}}, (Unit{}, (Inl{{==}}, Inl{{==}}))), ((check(), (pages.all(), ({==}, Unit{}))), (((reads(431, 1, {==}), ((0, (reads(507, 0, {==}), {==})), (3, (reads(484, 3, {==}), {==})))), Inl{{==}}), (reads(433, 4, {==}), (Inl{({==}, (reads(438, 1, {==}), (reads(439, 2, {==}), (reads(484, 3, {==}), {==}))))}, {==})))))))
+  (others(), (((boards(), lines()), pages()), ((Inl{{==}}, (Unit{}, (Inl{{==}}, Inl{{==}}))), ((check(), (pages.all(), ({==}, Unit{}))), (((reads(431, 1, {==}), ((0, (reads(507, 0, {==}), {==})), (3, (reads(484, 3, {==}), {==})))), Inl{{==}}), (reads(433, 4, {==}), (Inl{({==}, (reads(438, 1, {==}), (reads(439, 2, {==}), (reads(484, 3, {==}), {==}))))}, {==})))))))
 
 def firsts() -> N.Firsts(Bs(), 8n, 0, 1, 4n, G.Mode.many(), 1, 2, 3):
   (reads(434, 1, {==}), (Inr{reads(466, 4, {==})}, reads(436, Pieces.word(), {==})))
