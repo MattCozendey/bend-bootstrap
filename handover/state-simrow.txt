@@ -29,6 +29,11 @@ SECOND TASK, the chain of a main (Main.step.law of steps.bend):
  main_chain NEEDS a change of steps.bend that is NOT in this branch yet: Now.is_placed(c, rs) in Main.goes after Main.runs (Empty for Now.call{Call.done{_}} with a row, else Unit).
  With it the small book of main_chain is 6,360 of 6,360 defs. Without it main_chain does not check, so src/main.bend does not import it.
 
+THIRD TASK, the premises of a main from Main.is_of: main_wrap.bend. FACTS join.wasm, join.spirv: Join.law; act.wasm, act.spirv: Act.law, all four cases of Rest; no premise.
+ It stands on wip/simsteps (6445f777: main_room, main_go, main_act, turn_open, offer_right) and on Steers of wip/roles 84709bec. This branch has neither, so the file does not check here and no file imports it.
+ Judged in a copy of wip/simsteps with that one line of Steers: 10,686 of 10,686 defs (small book).
+ With the new Far of wip/sim 39c5ff30: far.same goes (Join.law starts at Runs.far), and rests.two needs Go.waits at the stage 4 and not 1.
+
 Fun.handle HAS ONE PROOF: commands_handle.bend, taken as it is from wip/roles abedcf9e. help_handle.bend is the bridge to it (handle.run in the words of help_state.bend).
  The word of the flat arrays (1) stays by Lows of Held, so Held did not change. The steps and the words of the slices come from their bytes (sizes).
 
