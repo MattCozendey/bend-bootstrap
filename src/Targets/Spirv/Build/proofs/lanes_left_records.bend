@@ -13,7 +13,7 @@ import ./lanes_lane.bend as La
 import ./lanes_left_outcome.bend as Lo
 import ./lanes_left_which.bend as Lh
 import ./lanes_main.bend as M
-import ./lanes_noted.bend as Nd
+import ./lanes_noted_left.bend as Nd
 import ./lanes_note_areas.bend as Nr
 import ./lanes_now.bend as N
 import ./lanes_state.bend as S

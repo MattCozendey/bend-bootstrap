@@ -10,7 +10,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/passes.bend as P
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../../../../Compiler/Native/proofs/checked_hop.bend as Hc
-import ../../../../Compiler/Native/proofs/checked_all.bend as Al
+import ../../../../Compiler/Native/proofs/checked_all_run.bend as Al
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm

@@ -30,7 +30,7 @@ import ./lanes_left_law.bend as Ll
 import ./lanes_left_pass.bend as Lp
 import ./lanes_left_waits.bend as Lw
 import ./lanes_links.bend as Ln
-import ./lanes_noted.bend as Nd
+import ./lanes_noted_left.bend as Nd
 import ./lanes_takes_on.bend as Tk
 import ./lanes_told_entries.bend as Te
 

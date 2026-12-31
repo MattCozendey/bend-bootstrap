@@ -110,28 +110,16 @@ def talks(+l: L.Link, +m: L.Link, +d: I.Items(), +u: Ro.Talk, +t: U32, +e: Ev.Ev
 def End(+l: L.Link, +c: U32, +x: L.Call) -> L.Link:
   Cs.closing(l, c, x)
 
-# three names of the link after the call: each is changed for the next where the call is made of variables
-def part.is(+l: L.Link, +c: U32, +node: U32, +t: U32, +under: Maybe<&2, U32>, +root: Maybe<&2, U32>, +runs: L.Runs, +ans: L.Answer, +parts: L.Marks(), +away: L.Marks()) -> {Cs.close.part.link(L.Link.free_all(Tr.Tree.keys(~Unit, away), l), c, node, L.Who.out{}, t, under, root, runs, ans, parts) == End(l, c, L.Call{node, L.Who.out{}, t, under, root, True{}, runs, ans, parts, away}) : L.Link}:
-  {==}
-
-def end.is(+l: L.Link, +c: U32, +node: U32, +t: U32, +under: Maybe<&2, U32>, +root: Maybe<&2, U32>, +runs: L.Runs, +ans: L.Answer, +parts: L.Marks(), +away: L.Marks()) -> {End(l, c, L.Call{node, L.Who.out{}, t, under, root, True{}, runs, ans, parts, away}) == L.Link.close.if(L.Call.is_open(St.read(Some{L.Call{node, L.Who.out{}, t, under, root, True{}, runs, ans, parts, away}})), l, c, St.read(Some{L.Call{node, L.Who.out{}, t, under, root, True{}, runs, ans, parts, away}})) : L.Link}:
-  {==}
-
-def with.is(+d: I.Items(), +g: I.Ranks(), +h: I.Ranks()) -> {Fr.with(Sv0.q0(d, g, h), Nil{}, Nil{}, Nil{}, Nil{}) == Sv0.q0(d, g, h) : St.Mid}:
-  {==}
-
 def shut(+r: Ro.Run, +main: Bool, +u: Ro.Talk, +l: L.Link, +d: I.Items(), +g: I.Ranks(), +h: I.Ranks(), +o: I.Ranks(), +ns: Bo.Names, +names: L.Supply, +b: L.Dict(T.Bytes()), +a: Ro.Talk, +t: U32, +c: U32, +node: U32, +under: Maybe<&2, U32>, +root: Maybe<&2, U32>, +runs: L.Runs, +ans: L.Answer, +parts: L.Marks(), +away: L.Marks(),
   +hx: {I.call(l, c) == Some{L.Call{node, L.Who.out{}, t, under, root, True{}, runs, ans, parts, away}} : Maybe<&2, L.Call>}, +hc: {Se.tick(l, L.Who.out{}, t) == Some{c} : Maybe<&2, U32>}, tk: Tk.Tokens(r, l, d), st: Sl.Stands(As.at(r, main, u, l, d, g, h, o, ns, names, b)), wd: Sl.Words(As.at(r, main, u, l, d, g, h, o, ns, names, b), a)) ->
   Sp.To(As.at(r, main, u, l, d, g, h, o, ns, names, b), a, Sa.stopped(u, t), End(l, c, L.Call{node, L.Who.out{}, t, under, root, True{}, runs, ans, parts, away}), names, b):
   match st:
     case Tuple{+f, Tuple{+hb, Tuple{+hp, Tuple{+ht, +ha}}}}:
       +x = {L.Call{node, L.Who.out{}, t, under, root, True{}, runs, ans, parts, away} : L.Call}
-      +m = {End(l, c, L.Call{node, L.Who.out{}, t, under, root, True{}, runs, ans, parts, away}) : L.Link}
+      +m = {End(l, c, x) : L.Link}
       +q = {Sv0.q0(d, g, h) : St.Mid}
       +done = {Fr.undone(Tr.Tree.keys(~Unit, away)) : L.Us()}
-      +y = {(%part.is(l, c, node, t, under, root, runs, ans, parts, away) : Fr.Then(l, _, q, Nil{}, 0n, 0n, [c], done);
-        %with.is(d, g, h) : Fr.Then(l, Cs.close.part.link(L.Link.free_all(Tr.Tree.keys(~Unit, away), l), c, node, L.Who.out{}, t, under, root, runs, ans, parts), _, Nil{}, 0n, 0n, [c], done);
-        Cs.close.out(l, q, c, Nil{}, node, t, under, root, runs, ans, parts, away, 0n, hx, f)) : Fr.Then(l, m, q, Nil{}, 0n, 0n, [c], done)}
+      +y = {Cs.close.out(l, q, c, Nil{}, node, t, under, root, runs, ans, parts, away, 0n, hx, f) : Fr.Then(l, m, q, Nil{}, 0n, 0n, [c], done)}
       +fm = {Fr.then.fine(l, m, q, Nil{}, 0n, 0n, [c], done, y) : Sp.Stood(m, d, g, h)}
       +tt = {Fr.then.turn(l, m, q, Nil{}, 0n, 0n, [c], done, y) : Tc.Turn(l, m, [c], done)}
       +kn = {Tuple{hx, Tuple{Cs.fit.away(parts, away, Rs.fits.of(l, Re.Held{h, Nil{}}, 0n, 0n, c, x, hx, Sb.rest.of(l, q, f))), Tuple{Sp.spots(l, d, g, h, f), Tuple{Sp.spots(m, d, g, h, fm), Tuple{hc, Tuple{tt, Unit{}}}}}}} : Os0.know(Os0.Sh{l, m, d, g, Sp.none(), Sp.none(), L.Who.out{}, c, node, t, under, root, runs, ans, parts, away})}
@@ -152,7 +140,6 @@ def cancel.at(m: Maybe<&2, L.Call>, +r: Ro.Run, +main: Bool, +u: Ro.Talk, +l: L.
     case Some{L.Call{+node, L.Who.out{}, +j, +under, +root, True{}, +runs, +ans, +parts, +away}}:
       +ej = {Q.eq.of(j, t, hn) : {j == t : U32}}
       %Equal.sym(U32, j, t, ej) : Goal(r, main, u, l, d, g, h, o, ns, names, b, a, t, c, Some{L.Call{node, L.Who.out{}, _, under, root, True{}, runs, ans, parts, away}})
-      %end.is(l, c, node, t, under, root, runs, ans, parts, away) : Sp.To(As.at(r, main, u, l, d, g, h, o, ns, names, b), a, Sa.stopped(u, t), _, names, b)
       shut(r, main, u, l, d, g, h, o, ns, names, b, a, t, c, node, under, root, runs, ans, parts, away, (%ej : {I.call(l, c) == Some{L.Call{node, L.Who.out{}, _, under, root, True{}, runs, ans, parts, away}} : Maybe<&2, L.Call>}; hx), hc, tk, st, wd)
     case Some{L.Call{+node, L.Who.one{}, +j, +under, +root, True{}, +runs, +ans, +parts, +away}}:
       K.ff(Goal(r, main, u, l, d, g, h, o, ns, names, b, a, t, c, Some{L.Call{node, L.Who.one{}, j, under, root, True{}, runs, ans, parts, away}}), hn)

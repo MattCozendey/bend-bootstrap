@@ -90,7 +90,7 @@ def pieces.word(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, 
   %Equal.sym(U32, N.Other(Me.Bit(r)), Me.Bit(Bool.not(r)), Bk.other(r)) : S.Link.is(cs, two, U32.add(G.At.pieces(), _), x)
   F.told(l, r, two, bs, cs, 52n, G.At.pieces(), Bool.not(r), x, A.first(l, r, two, bs, cs, n), Inl{{==}}, F.at.pieces(Bool.not(r)), {==}, {==}, {==}, (%Bk.other(r) : S.Link.is(bs, two, U32.add(G.At.pieces(), _), x); h))
 
-def pieces.read(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +p: U32, +k: U32, +c: U32, +ks: S.Cells, +n: A.Ended(l, r, two, bs, cs), h: Ln.Read.pieces(bs, two, N.Other(Me.Bit(r)), p, k, c, ks)) -> N.Read.pieces(cs, two, N.Other(Me.Bit(r)), p, k, c, ks):
+def pieces.read(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +p: U32, +k: U32, +c: U32, +ks: S.Cells, +n: A.Ended(l, r, two, bs, cs), h: N.Read.pieces(bs, two, N.Other(Me.Bit(r)), p, k, c, ks)) -> N.Read.pieces(cs, two, N.Other(Me.Bit(r)), p, k, c, ks):
   match h:
     case Inl{Tuple{a, d}}:
       Inl{(pieces.word(l, r, two, bs, cs, N.Pieces.word(G.Mode.many(), p, k, c), n, a), d)}
@@ -114,7 +114,7 @@ def on.body(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +l:
 
 # ALL LANES GO ON
 def on(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: A.Ended(l, r, N.Prog.two(g), bs, cs), +hl: Gc.Le(1n+l, w), +hw: Gc.Le(w, 64n), +h0: Gc.Le(w0, 64n), +bank: N.Banks.now(cs, N.Prog.two(g), Me.Bit(r), 1n+l, w),
-  tells: @+ks: S.Cells -> @+m: U32 -> @+p: U32 -> @+k: U32 -> @+c: U32 -> Ln.Body(Turn(g, q, s, r, e, w), l, a, ks, bs, m, p, k, c) -> Ln.Read.pieces(bs, N.Prog.two(g), N.Other(Me.Bit(r)), p, k, c, ks) -> Tells.on(g, r, e, w, l, N.All.tasks(a), ks, cs, m, p, k, c), h: Ln.Open.on(Turn(g, q, s, r, e, w), l, w0, a, bs)) -> N.Mid.on(Turn(g, q, s, r, e, w), 1n+l, w0, a, cs):
+  tells: @+ks: S.Cells -> @+m: U32 -> @+p: U32 -> @+k: U32 -> @+c: U32 -> Ln.Body(Turn(g, q, s, r, e, w), l, a, ks, bs, m, p, k, c) -> N.Read.pieces(bs, N.Prog.two(g), N.Other(Me.Bit(r)), p, k, c, ks) -> Tells.on(g, r, e, w, l, N.All.tasks(a), ks, cs, m, p, k, c), h: Ln.Open.on(Turn(g, q, s, r, e, w), l, w0, a, bs)) -> N.Mid.on(Turn(g, q, s, r, e, w), 1n+l, w0, a, cs):
   match h:
     case (+ks, (+m, (+p, (+k, (+c, (+body, (((x1, +xp), x2), (x3, _)))))))):
       (ks, (m, (p, (k, (c, on.body(g, q, s, r, e, w, l, w0, a, ks, bs, cs, m, p, k, c, n, hl, hw, bank, tells(ks)(m)(p)(k)(c)(body)(xp), body, read(g, q, s, e, w, 1n+l, l, r, w0, N.All.tasks(a), bs, cs, n, h0, x1), pieces.read(l, r, N.Prog.two(g), bs, cs, p, k, c, ks, n, xp), A.deal(g, q, s, e, w, 1n+l, l, r, w0, N.All.tasks(a), ks, bs, cs, n, hw, x2), x3))))))
@@ -271,7 +271,7 @@ def asked(l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: A.E
 
 # what the lane tells, whatever the state is. bs: when it has saved its words; cs: when it ended
 def Tells(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +cs: Mm.Buffers) -> Type:
-  (@+ks: S.Cells -> @+m: U32 -> @+p: U32 -> @+k: U32 -> @+c: U32 -> Ln.Body(Turn(g, q, s, r, e, w), l, a, ks, bs, m, p, k, c) -> Ln.Read.pieces(bs, N.Prog.two(g), N.Other(Me.Bit(r)), p, k, c, ks) -> Tells.on(g, r, e, w, l, N.All.tasks(a), ks, cs, m, p, k, c)) &
+  (@+ks: S.Cells -> @+m: U32 -> @+p: U32 -> @+k: U32 -> @+c: U32 -> Ln.Body(Turn(g, q, s, r, e, w), l, a, ks, bs, m, p, k, c) -> N.Read.pieces(bs, N.Prog.two(g), N.Other(Me.Bit(r)), p, k, c, ks) -> Tells.on(g, r, e, w, l, N.All.tasks(a), ks, cs, m, p, k, c)) &
     (Ln.Open.off(Turn(g, q, s, r, e, w), l, w0, a, bs) -> Tells.off(g, r, e, w, l, cs)) &
       (@+c: Ss.Call -> N.Root.back(g, q, U32.inc(e), c, bs) -> S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.off()) -> {l == 0n : Nat} -> N.Board.now(cs, N.Prog.two(g), Me.Bit(r), U32.inc(e), N.All.tasks(N.Alone(c, None{})), 0n)) &
         (Ln.Open.stop(Turn(g, q, s, r, e, w), l, w0, a, bs) -> Tells.stop(g, r, e, w, l, cs)) & Gc.And(N.Banks.now(cs, N.Prog.two(g), Me.Bit(r), 1n+l, w), Gc.Alt(Gc.Le(1n, l), N.Question.now(cs, N.Prog.two(g))))

@@ -42,7 +42,7 @@ def Fine(+zo: Ck.Rule, +c: Sh.Code, +k: U32, +i: U32, +vs: List<&2, U32>, +m: Mm
 def Fine.exp(+zo: Ck.Rule, +e: Sh.Exp, +vs: List<&2, U32>, +m: Mm.Buffers) -> Data:
   Yes(Touches.may(zo, T.Exp.touches(e, 0, vs, m)))
 
-# What a turn may touch, one that reads the answer may touch too (./may_answer.bend)
+# What such a turn may touch, one that looks for the pages may touch too, and so may one that reads the answer
 # Parts
 # -----
 

@@ -35,7 +35,7 @@ import ./lanes_main.bend as M
 import ./lanes_make_memory.bend as Mk
 import ./lanes_make_numbers.bend as Mn
 import ./lanes_make_places.bend as Mp
-import ./lanes_noted.bend as Nd
+import ./lanes_noted_left.bend as Nd
 import ./lanes_now.bend as N
 import ./lanes_state.bend as S
 import ./lanes_takes_on.bend as Tk

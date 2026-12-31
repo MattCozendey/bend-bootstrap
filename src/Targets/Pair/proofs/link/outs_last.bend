@@ -104,11 +104,6 @@ def less(cells: L.Us(), +t: L.Dict(U32), +s: L.Dict(U32), +n: U32, +g: So(Maybe.
     case Con{_, _}:
       K.le.trans(1n+H.num(H.top(), Tr.Tree.del(~U32, s, n)), 1n+H.num(H.top(), s), H.num(H.top(), t), H.del.le(H.top(), s, n), h)
 
-# s2 is s by another name: the two are changed here, where they are variables, or the kernel counts the blocks
-def cells.put(+c: U32, +cells: L.Us(), +t: L.Dict(U32), +s: L.Dict(U32), +s2: L.Dict(U32), e: {s == s2 : L.Dict(U32)}, h: Tu.Le(1n+H.num(H.top(), s), H.num(H.top(), t))) -> Cells(Con{c, cells}, t, s2):
-  %e : Cells(Con{c, cells}, t, _)
-  h
-
 def add(c: Maybe<&2, U32>, b: Bool, x: L.Evicted, +n: U32, +t: L.Dict(U32), +e: {L.View.of(L.Evicted.view(x), n) == c : Maybe<&2, U32>}, h: Gone(t, x)) -> Gone(t, L.Evicted.add(c, b, x, out(), n)):
   match c b x h:
     case None{} _ L.Evicted{_, _, _, _, _} +h0:
@@ -121,7 +116,7 @@ def add(c: Maybe<&2, U32>, b: Bool, x: L.Evicted, +n: U32, +t: L.Dict(U32), +e: 
       +m2 = {L.Link.set(m, out(), s) : L.Link}
       Tuple{Equal.trans(L.Dict(U32), H.has(L.Link.unheld(m2, n)), H.has(m2), L.View.has(v), unheld.has(L.Shape.is_used(Tr.Tree.get(~L.Shape, L.Link.shapes(m2), n)), m2, n),
           Equal.trans(L.Dict(U32), H.has(m2), L.View.has(L.Side.view(s)), L.View.has(v), set.has(m, s), viewed(L.Link.side(m, out()), v))),
-        cells.put(k, cells, t, L.View.has(v), L.View.has(L.View.drop(view, L.Who.is_same(out(), L.Who.out{}), n, k)), {==}, (%Equal.sym(L.Dict(U32), L.View.has(v), Tr.Tree.del(~U32, L.View.has(view), n), drop.has(view, n, k)) : Tu.Le(1n+H.num(H.top(), _), H.num(H.top(), t)); less(cells, t, L.View.has(view), n, is.some(L.View.of(view, n), k, e), h2)))}
+        (%Equal.sym(L.Dict(U32), L.View.has(v), Tr.Tree.del(~U32, L.View.has(view), n), drop.has(view, n, k)) : Tu.Le(1n+H.num(H.top(), _), H.num(H.top(), t)); less(cells, t, L.View.has(view), n, is.some(L.View.of(view, n), k, e), h2))}
 
 def all(ns: L.Us(), +x: L.Evicted, +t: L.Dict(U32), h: Gone(t, x)) -> Gone(t, L.Evicted.all(ns, out(), x)):
   match ns:

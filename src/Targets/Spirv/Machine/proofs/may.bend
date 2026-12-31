@@ -6,7 +6,6 @@ import ../../Shader/proofs/meaning.bend as Me
 import ./run.bend as R
 import ./together.bend as T
 import ./may_pages.bend as Pg
-import ./may_arrays.bend as Ar
 import ./may_answer.bend as An
 import ./may_loose.bend as Ls
 import ./touched.bend as To
@@ -17,7 +16,7 @@ import ./touched.bend as To
 # One fact for the two modules of a program with forks. The first module (./wait.bend) counts and asks in the words 1, 3 and 46 to 49 of control: a turn reads none of them, and
 # writes none of them but the word 3, its request. And the lanes have their words behind the machine of the first one (../../Build/proofs/lanes_first.bend): a turn writes none
 # of the words from the end of the frames on. A turn may touch each word of the other buffers. Nor does a turn read these: the words 2 and 6 to 10, how many turns the dispatch has
-# and where the machine was at the end of the last one; the words 4 and 5, the answer of the host; and the words 34 and 38, how many pages the memory and the arrays have. For the turns that do there are ./may_answer.bend, ./may_pages.bend and ./may_arrays.bend.
+# and where the machine was at the end of the last one; the words 4 and 5, the answer of the host; and the word 34, how many pages the memory has. For the turns that do there are ./may_answer.bend and ./may_pages.bend.
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -34,7 +33,7 @@ def End(two: U32) -> U32:
   U32.add(128, U32.mul(two, 32))
 
 def Reads(+i: U32) -> Bool:
-  Bool.not(Among([1, 3, 46, 47, 48, 49], i)) && (Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)) && (Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i))))
+  Bool.not(Among([1, 3, 46, 47, 48, 49], i)) && (Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)) && Bool.not(U32.is_eq(34, i)))
 
 def Writes(+two: U32, +i: U32) -> Bool:
   Bool.not(Among([1, 46, 47, 48, 49], i)) && (U32.is_lt(i, 128) || U32.is_lt(i, End(two)))
@@ -67,20 +66,21 @@ def Fine(+two: U32, +c: Sh.Code, +k: U32, +i: U32, +vs: List<&2, U32>, +m: Mm.Bu
 def Fine.exp(+two: U32, +e: Sh.Exp, +vs: List<&2, U32>, +m: Mm.Buffers) -> Data:
   Yes(Touches.may(two, T.Exp.touches(e, 0, vs, m)))
 
-# What such a turn may touch, one that looks for the pages may touch too, and so may one that reads how many the arrays have, or the answer
-def pages.reads(+i: U32, +g: Yes(Reads(i))) -> Yes(Pg.Reads(i)):
-  K.and.i(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)) && Bool.not(U32.is_eq(38, i)), K.and.l(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)) && (Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i))), g), K.and.i(Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)), Bool.not(U32.is_eq(38, i)), K.and.l(Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)), Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i)), K.and.r(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)) && (Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i))), g)), K.and.r(Bool.not(U32.is_eq(34, i)), Bool.not(U32.is_eq(38, i)), K.and.r(Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)), Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i)), K.and.r(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)) && (Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i))), g)))))
+# What such a turn may touch, one that looks for the pages may touch too, and so may one that reads the answer
+def pages.or(a: Bool, +b: Bool, +c: Bool, +d: Bool, +h: Yes(a || (b && (c && d)))) -> Yes(a || (b && c)):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      K.and.i(b, c, K.and.l(b, c && d, h), K.and.l(c, d, K.and.r(b, c && d, h)))
 
-def arrays.reads(+i: U32, +g: Yes(Reads(i))) -> Yes(Ar.Reads(i)):
-  K.and.i(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)) && Bool.not(U32.is_eq(34, i)), K.and.l(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)) && (Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i))), g), K.and.i(Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)), Bool.not(U32.is_eq(34, i)), K.and.l(Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)), Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i)), K.and.r(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)) && (Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i))), g)), K.and.l(Bool.not(U32.is_eq(34, i)), Bool.not(U32.is_eq(38, i)), K.and.r(Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)), Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i)), K.and.r(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)) && (Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i))), g)))))
-
-def answer.reads(+i: U32, +g: Yes(Reads(i))) -> Yes(An.Reads(i)):
-  K.and.i(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i)), K.and.l(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)) && (Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i))), g), K.and.r(Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)), Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i)), K.and.r(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)) && (Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i))), g)))
+def pages.reads(+i: U32, h: Yes(Reads(i))) -> Yes(Pg.Reads(i)):
+  pages.or(False{}, Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)), Bool.not(U32.is_eq(34, i)), h)
 
 def pages.touch(+two: U32, t: T.Touch, h: Yes(Touch.may(two, t))) -> Yes(Pg.Touch.may(two, t)):
   match t h:
     case T.Touch{False{}, +b, +i} h0:
-      Ls.by(Bool.not(U32.is_eq(b, 0)), Reads(i), Pg.Reads(i), +g => pages.reads(i, g), h0)
+      pages.or(Bool.not(U32.is_eq(b, 0)), Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)), Bool.not(U32.is_eq(34, i)), h0)
     case T.Touch{True{}, +b, +i} h0:
       h0
 
@@ -94,27 +94,17 @@ def pages(ts: T.Touches(), +two: U32, +h: Yes(Touches.may(two, ts))) -> Yes(Pg.T
     case Con{+t, +rest}:
       pages.con(two, t, rest, h, pages(rest, two, K.and.r(Touch.may(two, t), Touches.may(two, rest), h)))
 
-def arrays.touch(+two: U32, t: T.Touch, h: Yes(Touch.may(two, t))) -> Yes(Ar.Touch.may(two, t)):
-  match t h:
-    case T.Touch{False{}, +b, +i} h0:
-      Ls.by(Bool.not(U32.is_eq(b, 0)), Reads(i), Ar.Reads(i), +g => arrays.reads(i, g), h0)
-    case T.Touch{True{}, +b, +i} h0:
-      h0
-
-def arrays.con(+two: U32, +t: T.Touch, +rest: T.Touches(), +h: Yes(Touch.may(two, t) && Touches.may(two, rest)), r: Yes(Ar.Touches.may(two, rest))) -> Yes(Ar.Touches.may(two, Con{t, rest})):
-  K.and.i(Ar.Touch.may(two, t), Ar.Touches.may(two, rest), arrays.touch(two, t, K.and.l(Touch.may(two, t), Touches.may(two, rest), h)), r)
-
-def arrays(ts: T.Touches(), +two: U32, +h: Yes(Touches.may(two, ts))) -> Yes(Ar.Touches.may(two, ts)):
-  match ts:
-    case Nil{}:
+def answer.or(a: Bool, +b: Bool, +c: Bool, +d: Bool, +h: Yes(a || (b && (c && d)))) -> Yes(a || (b && d)):
+  match a:
+    case True{}:
       {==}
-    case Con{+t, +rest}:
-      arrays.con(two, t, rest, h, arrays(rest, two, K.and.r(Touch.may(two, t), Touches.may(two, rest), h)))
+    case False{}:
+      K.and.i(b, d, K.and.l(b, c && d, h), K.and.r(c, d, K.and.r(b, c && d, h)))
 
 def answer.touch(+two: U32, t: T.Touch, h: Yes(Touch.may(two, t))) -> Yes(An.Touch.may(two, t)):
   match t h:
     case T.Touch{False{}, +b, +i} h0:
-      Ls.by(Bool.not(U32.is_eq(b, 0)), Reads(i), An.Reads(i), +g => answer.reads(i, g), h0)
+      answer.or(Bool.not(U32.is_eq(b, 0)), Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)), Bool.not(U32.is_eq(34, i)), h0)
     case T.Touch{True{}, +b, +i} h0:
       h0
 
@@ -131,12 +121,8 @@ def answer(ts: T.Touches(), +two: U32, +h: Yes(Touches.may(two, ts))) -> Yes(An.
 def loose(+ts: T.Touches(), +two: U32, h: Yes(Touches.may(two, ts))) -> Yes(Ls.Touches.may(two, ts)):
   Pg.loose(ts, two, pages(ts, two, h))
 
-# it reads neither the word 34 nor the word 38
 def none(+ts: T.Touches(), +two: U32, h: Yes(Touches.may(two, ts))) -> {Ls.Touches.pages(ts) == False{} : Bool}:
   An.none(ts, two, answer(ts, two, h))
-
-def none.arrays(+ts: T.Touches(), +two: U32, h: Yes(Touches.may(two, ts))) -> {Ls.Touches.arrays(ts) == False{} : Bool}:
-  An.none.arrays(ts, two, answer(ts, two, h))
 
 # Parts
 # -----

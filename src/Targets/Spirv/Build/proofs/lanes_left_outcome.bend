@@ -14,7 +14,7 @@ import ./lanes_left_pass.bend as Lp
 import ./lanes_left_reads.bend as Ld
 import ./lanes_left_watch.bend as Wa
 import ./lanes_main.bend as M
-import ./lanes_noted.bend as Nd
+import ./lanes_noted_left.bend as Nd
 import ./lanes_now.bend as N
 import ./lanes_state.bend as S
 

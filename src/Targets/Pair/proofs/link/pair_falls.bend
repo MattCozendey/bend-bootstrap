@@ -355,14 +355,10 @@ def leaves.same(-o: L.Out, +m: L.Link, +z: L.Link, s: Same3(m, L.Link.with_gone(
       %Equal.sym(Bool, Fi.Finds(n), Fi.Finds(m), w) : Left(Tu.of(m), H.of(m), Tu.of(z), H.of(z), Out.waits(o) || _)
       h
 
-def out.is(+z: L.Link) -> {L.Link.with_gone(Pp.Out.link(L.Link.out_of(z, True{})), Nil{}) == out(z) : L.Link}:
-  {==}
-
 def leaves(+z: L.Link, hm: {L.Link.main(z) == True{} : Bool}, st: G.Stuck(z), a: G.Asks(z)) -> Left(Tu.of(out(z)), H.of(out(z)), Tu.of(z), H.of(z), Out.waits(L.Link.out_of(z, True{})) || Fi.Finds(out(z))):
   +o = {L.Link.out_of(z, True{}) : L.Out}
   +m = {Pp.Out.link(o) : L.Link}
-  %out.is(z) : Left(Tu.of(_), H.of(_), Tu.of(z), H.of(z), Out.waits(L.Link.out_of(z, True{})) || Fi.Finds(_))
-  leaves.same(o, m, z, same.all(m, L.Link.with_gone(m, Nil{}), gone.eye(m, Nil{})), {==},
+  leaves.same(o, m, z, same.all(m, out(z), gone.eye(m, Nil{})), {==},
     left.or(Tu.of(m), H.of(m), Tu.of(z), H.of(z), Fi.Rests(o), Out.waits(o) || Fi.Finds(m), (%out.links(o) : Left(Tu.of(_), H.of(_), Tu.of(z), H.of(z), Fi.Rests(o)); Om.last(z)(hm)(st)(a)), h => rests.is(o, h)))
 
 # The start of main

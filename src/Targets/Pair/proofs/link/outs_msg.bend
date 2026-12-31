@@ -176,14 +176,6 @@ def kept.has(+m: L.Link, -room: Nat, -o: Bool) -> {H.has(Ge.kept(m, room, o)) ==
   keep.has(Ge.unheard(m), L.News.none())
 
 # the row without cells
-# In the lemmas below a line is changed for the same one by another name while its link is a variable, or the kernel counts what the outside holds
-def link.is(+n: L.Link, +rev: List<&2, L.Put>, +room: Nat, +o: Bool) -> {n == L.Line.link(L.Line{n, rev, room, o}) : L.Link}:
-  {==}
-
-def stays(+w: Nat, +b: Nat, +n: L.Link, +room: Nat, +o: Bool, e: {Tu.of(n) == w : Nat}, h: G.Alt<Tu.Le(1n+H.of(n), b), K.P2({H.of(n) == b : Nat}, So(Fi.Rests(L.Line.out(L.Line{n, Nil{}, room, o}, True{}))))>) -> Left(w, b, L.Line.out(L.Line{n, Nil{}, room, o}, True{})):
-  stayed(w, b, L.Line{n, Nil{}, room, o}, (%link.is(n, Nil{}, room, o) : {Tu.of(_) == w : Nat}; e),
-    (%link.is(n, Nil{}, room, o) : G.Alt<Tu.Le(1n+H.of(_), b), K.P2({H.of(_) == b : Nat}, So(Fi.Rests(L.Line.out(L.Line{n, Nil{}, room, o}, True{}))))>; h))
-
 def empty(+l: L.Link, +m: L.Link, +room: Nat, +o: Bool, +y: L.Line, +ek: {Tu.of(Ge.unheard(m)) == Tu.of(l) : Nat}, +eb: {H.of(Ge.unheard(m)) == H.of(l) : Nat}, a: O.Row(Tu.of(l), Ge.empty(m, room, o), y), +e: Ge.Same(l, m), hm: {L.Link.main(l) == True{} : Bool}, st: G.Stuck(l), u: So(Tt.so(I.is_user(L.Side.wait(G.one(l))), Maybe.is_some(&2, L.Body, L.Link.ask(l))))) ->
   Left(Tu.of(l), H.of(l), L.Line.out(y, True{})):
   match a:
@@ -191,29 +183,17 @@ def empty(+l: L.Link, +m: L.Link, +room: Nat, +o: Bool, +y: L.Line, +ek: {Tu.of(
       went(Tu.of(l), H.of(l), y, h)
     case G.Alt.r{q}:
       +n = {Ge.kept(m, room, o) : L.Link}
+      +z = {L.Line{n, Nil{}, room, o} : L.Line}
       +k = {Ge.kept.facts(m, room, o) : K.P2({Ge.facts(n) == Ge.facts(m) : Ge.Facts}, {L.Side.news(L.Link.side(n, L.Who.out{})) == L.News.none() : L.News})}
       %Equal.sym(L.Line, y, L.Line.keep(Ge.empty(m, room, o), L.Who.out{}, L.News.none()), q) : Left(Tu.of(l), H.of(l), L.Line.out(_, True{}))
       %Ge.kept.line(m, room, o) : Left(Tu.of(l), H.of(l), L.Line.out(_, True{}))
-      stays(Tu.of(l), H.of(l), n, room, o, Equal.trans(Nat, Tu.of(n), Tu.of(Ge.unheard(m)), Tu.of(l), calls.of(n, Ge.unheard(m), kept.calls(m, room, o)), ek),
+      stayed(Tu.of(l), H.of(l), z, Equal.trans(Nat, Tu.of(n), Tu.of(Ge.unheard(m)), Tu.of(l), calls.of(n, Ge.unheard(m), kept.calls(m, room, o)), ek),
         G.Alt.r{Tuple{Equal.trans(Nat, H.of(n), H.of(Ge.unheard(m)), H.of(l), has.of(n, Ge.unheard(m), kept.has(m, room, o)), eb),
           Fi.quiet.of(l, n, room, o, Equal.trans(Ge.Facts, Ge.facts(n), Ge.facts(m), Ge.facts(l), K.p2.fst({Ge.facts(n) == Ge.facts(m) : Ge.Facts}, {L.Side.news(L.Link.side(n, L.Who.out{})) == L.News.none() : L.News}, k), Equal.cong(Ge.Own, Ge.Facts, z => Ge.Own.facts(z), Ge.own(m), Ge.own(l), e)),
             K.p2.snd({Ge.facts(n) == Ge.facts(m) : Ge.Facts}, {L.Side.news(L.Link.side(n, L.Who.out{})) == L.News.none() : L.News}, k), hm, st, u)}})
 
 def same.calls(+l: L.Link, +m: L.Link, e: Ge.Same(l, m)) -> {Tu.of(Ge.unheard(m)) == Tu.of(l) : Nat}:
   calls.of(Ge.unheard(m), l, Equal.trans(Tu.Calls(), L.Link.calls(Ge.unheard(m)), L.Link.calls(m), L.Link.calls(l), unheard.calls(m), Equal.cong(Ge.Own, Tu.Calls(), z => Ge.Own.calls(z), Ge.own(m), Ge.own(l), e)))
-
-def empty.is(+m: L.Link, +room: Nat, +o: Bool) -> {Ge.empty(m, room, o) == L.Line{Ge.unheard(m), Nil{}, room, o} : L.Line}:
-  {==}
-
-def user.none(+n: L.Link, +rev: List<&2, L.Put>, +room: Nat, +o: Bool) -> {L.Line{n, rev, room, o} == L.Line.user(L.Line{n, rev, room, o}, None{}) : L.Line}:
-  {==}
-
-def line.is(+m: L.Link, +rev: List<&2, L.Put>, +room: Nat, +o: Bool) ->
-  {L.Went.first(L.Line.go(L.Side.first(L.Link.side(m, L.Who.out{})), L.What.answer{}, L.Who.out{}, L.Line.user(L.Line{Ge.unheard(m), rev, room, o}, L.Side.user(L.Link.side(m, L.Who.out{})))), L.Who.out{}, L.Side.news(L.Link.side(m, L.Who.out{}))) == L.Link.line(L.Who.out{}, L.Line{m, rev, room, o}) : L.Line}:
-  {==}
-
-def evict.is(+l: L.Link) -> {L.Line.out(L.Link.line(L.Who.out{}, L.Line.evict(L.Line{l, Nil{}, L.Link.cap(l), True{}}, L.Who.out{})), True{}) == L.Link.out_of(l, True{}) : L.Out}:
-  {==}
 
 def heard(+l: L.Link, +m: L.Link, +rev: List<&2, L.Put>, +room: Nat, +o: Bool, +e: Ge.Same(l, m), +ho: So(o), f: La.Fewer(l, L.Line{m, rev, room, o}), hm: {L.Link.main(l) == True{} : Bool}, st: G.Stuck(l), u: So(Tt.so(I.is_user(L.Side.wait(G.one(l))), Maybe.is_some(&2, L.Body, L.Link.ask(l))))) ->
   Left(Tu.of(l), H.of(l), L.Line.out(L.Went.first(L.Line.go(L.Side.first(L.Link.side(m, L.Who.out{})), L.What.answer{}, L.Who.out{}, L.Line{Ge.unheard(m), rev, room, o}), L.Who.out{}, L.Side.news(L.Link.side(m, L.Who.out{}))), True{})):
@@ -223,31 +203,28 @@ def heard(+l: L.Link, +m: L.Link, +rev: List<&2, L.Put>, +room: Nat, +o: Bool, +
       %Equal.sym(List<&2, L.Put>, rev, Nil{}, q) : Left(Tu.of(l), H.of(l), L.Line.out(L.Went.first(L.Line.go(L.Side.first(s), L.What.answer{}, L.Who.out{}, L.Line{Ge.unheard(m), _, room, o}), L.Who.out{}, L.Side.news(s)), True{}))
       +x = {Ge.empty(m, room, o) : L.Line}
       +i = {same.calls(l, m, e) : {Tu.of(Ge.unheard(m)) == Tu.of(l) : Nat}}
-      %empty.is(m, room, o) : Left(Tu.of(l), H.of(l), L.Line.out(L.Went.first(L.Line.go(L.Side.first(s), L.What.answer{}, L.Who.out{}, _), L.Who.out{}, L.Side.news(s)), True{}))
       empty(l, m, room, o, L.Went.first(L.Line.go(L.Side.first(s), L.What.answer{}, L.Who.out{}, x), L.Who.out{}, L.Side.news(s)), i,
         has.of(Ge.unheard(m), l, Equal.trans(L.Dict(U32), H.has(Ge.unheard(m)), H.has(m), H.has(l), unheard.has(m), j)),
         O.row(Tu.of(l), L.Side.first(s), L.Side.news(s), x, {==}, ho, eq.le(Tu.of(Ge.unheard(m)), Tu.of(l), i)), e, hm, st, u)
     case G.Alt.r{j}:
       +s = {L.Link.side(m, L.Who.out{}) : L.Side}
+      +x = {L.Line{Ge.unheard(m), rev, room, o} : L.Line}
       +i = {same.calls(l, m, e) : {Tu.of(Ge.unheard(m)) == Tu.of(l) : Nat}}
-      dropped(Tu.of(l), H.of(l), L.Line{Ge.unheard(m), rev, room, o}, L.Went.first(L.Line.go(L.Side.first(s), L.What.answer{}, L.Who.out{}, L.Line{Ge.unheard(m), rev, room, o}), L.Who.out{}, L.Side.news(s)), (%link.is(Ge.unheard(m), rev, room, o) : {Tu.of(_) == Tu.of(l) : Nat}; i),
-        (%link.is(Ge.unheard(m), rev, room, o) : Tu.Le(1n+H.of(_), H.of(l)); %Equal.sym(Nat, H.of(Ge.unheard(m)), H.of(m), has.of(Ge.unheard(m), m, unheard.has(m))) : Tu.Le(1n+_, H.of(l)); j), La.row(Tu.of(l), L.Side.first(s), L.Side.news(s), L.Line{Ge.unheard(m), rev, room, o}, (%link.is(Ge.unheard(m), rev, room, o) : Tu.Le(Tu.of(_), Tu.of(l)); eq.le(Tu.of(Ge.unheard(m)), Tu.of(l), i))))
+      dropped(Tu.of(l), H.of(l), x, L.Went.first(L.Line.go(L.Side.first(s), L.What.answer{}, L.Who.out{}, x), L.Who.out{}, L.Side.news(s)), i,
+        (%Equal.sym(Nat, H.of(Ge.unheard(m)), H.of(m), has.of(Ge.unheard(m), m, unheard.has(m))) : Tu.Le(1n+_, H.of(l)); j), La.row(Tu.of(l), L.Side.first(s), L.Side.news(s), x, eq.le(Tu.of(Ge.unheard(m)), Tu.of(l), i)))
 
 def ended(x: L.Line, +l: L.Link, a: K.P2(Ge.Same(l, L.Line.link(x)), {L.Line.is_over(x) == True{} : Bool}), b: La.Fewer(l, x), +hu: {L.Side.user(L.Link.side(l, L.Who.out{})) == None{} : Maybe<&2, Ro.Say<L.Body>>}, hm: {L.Link.main(l) == True{} : Bool}, st: G.Stuck(l), u: So(Tt.so(I.is_user(L.Side.wait(G.one(l))), Maybe.is_some(&2, L.Body, L.Link.ask(l))))) ->
   Left(Tu.of(l), H.of(l), L.Line.out(L.Link.line(L.Who.out{}, x), True{})):
   match x a b:
     case L.Line{+m, +rev, +room, +o} Tuple{+e, +ho} +f:
       +s = {L.Link.side(m, L.Who.out{}) : L.Side}
-      %line.is(m, rev, room, o) : Left(Tu.of(l), H.of(l), L.Line.out(_, True{}))
       %Equal.sym(Maybe<&2, Ro.Say<L.Body>>, L.Side.user(s), None{}, Equal.trans(Maybe<&2, Ro.Say<L.Body>>, L.Side.user(s), L.Side.user(L.Link.side(l, L.Who.out{})), None{}, Equal.cong(Ge.Own, Maybe<&2, Ro.Say<L.Body>>, z => Ge.Own.user(z), Ge.own(m), Ge.own(l), e), hu)) :
         Left(Tu.of(l), H.of(l), L.Line.out(L.Went.first(L.Line.go(L.Side.first(s), L.What.answer{}, L.Who.out{}, L.Line.user(L.Line{Ge.unheard(m), rev, room, o}, _)), L.Who.out{}, L.Side.news(s)), True{}))
-      %user.none(Ge.unheard(m), rev, room, o) : Left(Tu.of(l), H.of(l), L.Line.out(L.Went.first(L.Line.go(L.Side.first(s), L.What.answer{}, L.Who.out{}, _), L.Who.out{}, L.Side.news(s)), True{}))
       heard(l, m, rev, room, o, e, ho, f, hm, st, u)
 
 def last.of(+l: L.Link, hm: {L.Link.main(l) == True{} : Bool}, st: G.Stuck(l), a: G.Asks(l)) -> Left(Tu.of(l), H.of(l), L.Link.out_of(l, True{})):
   match a:
     case Tuple{u, +hu}:
-      %evict.is(l) : Left(Tu.of(l), H.of(l), _)
       ended(L.Line.evict(L.Line{l, Nil{}, L.Link.cap(l), True{}}, L.Who.out{}), l, Ge.evict(l, Nil{}, L.Link.cap(l), True{}), La.evict(l, L.Link.cap(l), True{}), hu, hm, st, u)
 
 # LAW

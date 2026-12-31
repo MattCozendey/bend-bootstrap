@@ -1,12 +1,12 @@
 // selfhost.ts WORK: README 2.5, from the proofs to the binary, in one run. tools/verdict.ts checks
 // the proofs of src/main.bend, and leaves its book in WORK; nothing checks them a second time. On
 // that book, src/Joining/scripts/Trusted.lean checks that it holds what the theorems are about,
-// also of the programs of src/server.bend, src/front.bend, src/coordinator.bend and src/pair.bend, and src/Book/scripts/Write.lean writes its pruned book. Then bin/seed.wasm, the last trusted
+// also of the programs of src/server.bend and src/front.bend, and src/Book/scripts/Write.lean writes its pruned book. Then bin/seed.wasm, the last trusted
 // binary, compiles that, and the result compiles it again, so that our compiler's own
 // optimizations apply to it. By next_binary (src/Joining/SelfHost.lean), this gives the binary
 // that the interpreter would write. The new binary also compiles the SPIR-V compiler, which then
 // compiles itself, and src/coordinator.bend, the program that runs a pair. Nothing here compares
-// the defs of the SPIR-V compiler with those of the judged book. Each compile runs in two engines, bun's
+// the defs of these two with those of the judged book. Each compile runs in two engines, bun's
 // JavaScriptCore and node's V8, which must write the same bytes. On success, they become
 // bin/seed.wasm, bin/seed.spirv and bin/coordinator.wasm, and the solver of the book
 // bin/solver.wasm (src/Solver/scripts/accepted.ts).
@@ -22,7 +22,7 @@
 
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { getMain, getPart, getReached } from "../src/Front/lower.ts";
+import { getFront, getMain, getPart } from "../src/Front/lower.ts";
 import { writeBin } from "../src/Solver/scripts/accepted.ts";
 import { getArgs, getFileHash, getLake, HOST, REPO, run, SEED } from "../src/Shared/shared.ts";
 
@@ -53,15 +53,11 @@ run({ cmd: [process.execPath, join(REPO, "tools/verdict.ts"), work] });
 const hash = getFileHash(book);
 run(getPart(join(REPO, "src/server.bend"), at("server.bendtt")));
 run(getPart(join(REPO, "src/front.bend"), at("front.bendtt")));
-run(getReached(join(REPO, "src/coordinator.bend"), at("coordinator.bendtt")));
-run(getReached(join(REPO, "src/pair.bend"), at("pair.bendtt")));
 run(
   getLake(["lean", "src/Joining/scripts/Trusted.lean", "--", "--tstack=4194304"], {
     BOOK: book,
     SERVER: at("server.bendtt"),
     FRONT: at("front.bendtt"),
-    COORDINATOR: at("coordinator.bendtt"),
-    PAIR: at("pair.bendtt"),
   }),
 );
 run(
@@ -89,7 +85,7 @@ const getBinary = async (module: string, input: string, name: string): Promise<s
 };
 // the book of only the defs that the main of a file needs
 const getBook = (file: string, name: string): string => {
-  run(getReached(join(REPO, file), at(name)));
+  run({ ...getFront(join(REPO, file), at(name)), env: { ...process.env, REACH: "1" } });
   return at(name);
 };
 const next = await getBinary(await getBinary(SEED, at("main.book"), "first.wasm"), at("main.book"), "second.wasm");
