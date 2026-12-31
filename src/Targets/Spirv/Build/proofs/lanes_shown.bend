@@ -20,6 +20,8 @@ import ./lanes_tasks_said.bend as Td
 import ./lanes_all.bend as S
 import ./lanes_all_proof.bend as P
 import ./lanes_all_more.bend as M
+import ./lanes_end.bend as E
+import ./lanes_end_proof.bend as Ep
 
 # The program
 # -----------
@@ -200,3 +202,16 @@ def shown.stop() -> All.of([Task.a(Nil{})], Nil{}, None{}):
 
 def shown.back() -> All.of([Task.a(Nil{})], Nil{}, None{}):
   P.back()(Bs(), Start(), T.All{[Parked(), Helper()], Nil{}, Some{Call.a()}}, shown.park())
+
+# The program ends with 7 while the lane 1 still works for the offer
+def Last() -> T.Task:
+  T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Ss.Call.done{Seven()}}, Nil{}}
+
+def last() -> All.of([Last(), Helper()], Nil{}, Some{Call.a()}):
+  ((((5n, {==}), ({==}, Unit{})), (shown.new(), Unit{})), (Unit{}, (({==}, (Unit{}, ({==}, ({==}, {==})))), ((Unit{}, Unit{}), ((0n, {==}), {==})))))
+
+def shown.turn() -> Ep.Ended(Bs(), Start(), Seven(), Last(), [Helper()], Nil{}, Some{Call.a()}, Nil{}):
+  Ep.end()(Bs(), Start(), Nil{}, None{}, T.Hand.runs{0n}, Seven(), Nil{}, [Helper()], Nil{}, Some{Call.a()}, last())
+
+def shown.next() -> T.All.fine(Bs(), Start(), E.Alone(Call.a())):
+  Ep.start()(Bs(), Call.a(), {==})
