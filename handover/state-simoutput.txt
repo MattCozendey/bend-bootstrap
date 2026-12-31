@@ -33,6 +33,7 @@ THE BUFFER HAS THE WORDS OF THE CHECKPOINT: N.Check.told of lanes_now.bend, the 
   nursery, old space, note or place comes before, the words of buffer 1 from Layout.old up to b stay. memory, within, called, noted.memory, popped.memory, notes, pops and joins ask for Quiet too (lanes_goes_runs 1629 of 1629).
   lanes_told_words.bend: moved and kept take such words from one buffer to another. Pieces.make: Comes.now says Mk.Told (the words up to the top of now), Alone.now says N.Check.told; both hold in the two states of lanes_make_real.bend
   and N.Check.told in that of lanes_real_offer.bend (checking that file takes 106 s; it took 100 s before).
+  N.Check.sure says that the words of the call end before the top of the registers at the checkpoint (asked by built), no longer only before b. So Check.told has all of them.
   Spaces.pages says of each lane too that its old space does not end past its memory (Regs.ends): Grows gives it (Bounds: both ends stay; Paged: whole pages, and this).
 GAP FOR THE ORDINARY TURN (plain, inner, calls): within and called ask for S.Wrote(memory now, memory then, places of the lane). Nobody gives it. 1. The walk of turnsend says which words of CONTROL a turn may touch, not which of the memory.
   2. The clause N.Stay(N.Lane.others(l, y, cs), ..) of N.Lane.goes, and with it Turns.law and Where.is of lanes_block.bend, name the bottom frame, the shown cells, the notes and the places of other lanes, but not the words of the checkpoint

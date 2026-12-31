@@ -101,7 +101,7 @@ def held.start(g: N.Prog, +q: Ss.Fix, +m: H.Mem(), +v: Mm.Buffers, +c: Ss.Call, 
     case N.Prog{_, +n, +y, _, +two, _} t0 a0 Tuple{pl, Tuple{wm, Tuple{go, Tuple{lo, +hi}}}} Tuple{l0, Tuple{l1, Tuple{l2, Tuple{l3, Tuple{l4, Tuple{l5, l6}}}}}}:
       (Ss.Here{m, Gc.Regs{Rt.Layout.start(y), Rt.Layout.lim(y), from, to, top, full, end, next}, e, Nil{}, olds}, (a, (fw, (ws,
         (((l0, some), (l1, (l2, (pl, (wm, (t0, (a0, (go, ({==}, ({==}, ({==}, (tb, (l3, (l4, (l5, (l6, {==})))))))))))))))),
-          ((lo, (K.le.trans(Nat.add(List.length(&2, Nt.Wd, ws), a), top, b, hi, tb), wide)), ({==}, none)))))))
+          ((lo, (hi, wide)), ({==}, none)))))))
 
 def pieces.behind(n: Nat, +b: Nat, +p: Nat, +lo: Nat, +le: Gc.Le(lo, b)) -> E.Notes.past(Fr.Pieces(n, b, p), lo):
   match n:
@@ -143,10 +143,11 @@ def held.same.of(+q: Ss.Fix, +n: Lr.Nums, +y: Rt.Layout, +two: Nat, +m: H.Mem(),
       Tuple{Tuple{+t0, +ne}, Tuple{+t1, Tuple{+t2, Tuple{+pl, Tuple{+wm, Tuple{+ti, Tuple{+al, Tuple{+go, Tuple{+r1, Tuple{+r2, Tuple{+r3, Tuple{+r4, Tuple{+t3, Tuple{+t4, Tuple{+t5, Tuple{+t6, +was}}}}}}}}}}}}}}}} Tuple{Tuple{+s1, Tuple{+s2, +s3}}, Tuple{+bot, +none}}:
       +lo = Rt.Layout.old(y)
       +ln = List.length(&2, Nt.Wd, ws)
-      +lb = K.le.trans(lo, a, b, s1, K.le.trans(a, Nat.add(ln, a), b, K.le.right(ln, a), s2))
+      +sb = {K.le.trans(Nat.add(ln, a), top, b, s2, r4) : Gc.Le(Nat.add(ln, a), b)}
+      +lb = K.le.trans(lo, a, b, s1, K.le.trans(a, Nat.add(ln, a), b, K.le.right(ln, a), sb))
       +far = {Ap.end.up(lo, b) : Gc.Le(b, Nat.add(E.Below(y, b), lo))}
       +n0 = Nat.sub(top, lo)
-      +kw = {E.part(ln, E.Below(y, b), m, k, lo, a, low, s1, K.le.trans(Nat.add(ln, a), b, Nat.add(E.Below(y, b), lo), s2, far)) : {Hp.Mem.words(ln, k, a) == Hp.Mem.words(ln, m, a) : List<&2, Nt.Wd>}}
+      +kw = {E.part(ln, E.Below(y, b), m, k, lo, a, low, s1, K.le.trans(Nat.add(ln, a), b, Nat.add(E.Below(y, b), lo), sb, far)) : {Hp.Mem.words(ln, k, a) == Hp.Mem.words(ln, m, a) : List<&2, Nt.Wd>}}
       +ko = {E.part(n0, E.Below(y, b), m, k, lo, lo, low, K.le.refl(lo), K.le.trans(Nat.add(n0, lo), b, Nat.add(E.Below(y, b), lo), E.part.le(lo, top, b, r4, lb, M.le.or(lo, top)), far)) : {Hp.Mem.words(n0, k, lo) == Hp.Mem.words(n0, m, lo) : List<&2, Nt.Wd>}}
       (((E.link.move(v, w, two, G.At.ground(), S.Bytes(b), l0, t0), ne), (E.link.move(v, w, two, G.At.back(), S.Bytes(a), l1, t1), (E.link.move(v, w, two, U32.inc(G.At.back()), fw, l2, t2), (pl,
           (Equal.trans(List<&2, Nt.Wd>, ws, Hp.Mem.words(ln, m, a), Hp.Mem.words(ln, k, a), wm, Equal.sym(List<&2, Nt.Wd>, Hp.Mem.words(ln, k, a), Hp.Mem.words(ln, m, a), kw)), (ti, (al, (go, (r1, (r2, (r3, (r4,
