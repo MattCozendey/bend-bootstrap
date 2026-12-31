@@ -237,7 +237,7 @@ def last(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, x: Ro.Last, +
     case Ro.Last.go{}:
       Tuple{u, Tuple{h, {==}}}
     case Ro.Last.ask{Ro.Spot{+a, +n}}:
-      ask(r, main, u, read(y)(a)(n), Q, h)
+      ask(r, main, u, Ro.Bytes.exact(read(y)(a)(n), n), Q, h)
     case Ro.Last.wait{+ts}:
       wait(ts, u, Q, h)
 
@@ -271,7 +271,7 @@ def lends(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, es: List<&2,
     case Nil{}:
       {==}
     case Con{Ro.Entry.block{Ro.Spot{+a, +n}, +k, +kids}, +rest}:
-      lends.next(~X, ~read, Ro.Blocks.add(ns, sent, k, kids, read(y)(a)(n)), rest, ns, y, Con{Ro.Spot{a, n}, lent}, Ne.Entries.lend(rest, Con{Ro.Spot{a, n}, lent}), lends.none(~X, ~read, rest, ns, y, Ne.Entries.lend(rest, Con{Ro.Spot{a, n}, lent})),
+      lends.next(~X, ~read, Ro.Blocks.add(ns, sent, k, kids, Ro.Bytes.exact(read(y)(a)(n), n)), rest, ns, y, Con{Ro.Spot{a, n}, lent}, Ne.Entries.lend(rest, Con{Ro.Spot{a, n}, lent}), lends.none(~X, ~read, rest, ns, y, Ne.Entries.lend(rest, Con{Ro.Spot{a, n}, lent})),
         +s => lends(~X, ~read, rest, ns, y, s, Con{Ro.Spot{a, n}, lent}))
     case Con{Ro.Entry.retire{+k}, +rest}:
       lends(~X, ~read, rest, ns, y, Ro.Table.del(~Bo.Item, sent, k), lent)
@@ -348,7 +348,7 @@ def last.map(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, x: Ro.Las
     case Ro.Last.go{}:
       k(u)(h)
     case Ro.Last.ask{Ro.Spot{+a, +n}}:
-      ask.map(r, main, u, read(y)(a)(n), P, Q, k, h)
+      ask.map(r, main, u, Ro.Bytes.exact(read(y)(a)(n), n), P, Q, k, h)
     case Ro.Last.wait{+ts}:
       wait.map(ts, u, P, Q, k, h)
 

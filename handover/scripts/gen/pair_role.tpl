@@ -119,6 +119,12 @@ def safe.all($SD, ~names: Fs.Prog -> Bo.Names, ~ps: St.Parts(~A, ~B, ~read_a, ~r
   Safe(~Ne.Driver<Da, Db>, ~Ne.Both<A, B>, ~Ne.Both.start(~Da, ~Db, ~A, ~B, ~start_a, ~start_b), ~Ne.Both.read(~A, ~B), ~Ne.Both.drive($G), ~Rc.Reach.never{}, ~Rc.Reach.always{}, ~names, main, Ne.Both.program(main, wa, wb), q, p, i, rs):
   +n => +d => safe.start($SG, ~names, ~ps, main, q, p, wa, wb, i, rs, first, ha, hb, n, d)
 
+def p.first(~first: Pp.First(Unit{})) -> Pp.First(Unit{}):
+  first
+
+def p.ends($RD, ~ends: Ends($RG)) -> Ends($RG):
+  ends
+
 def halves($RD, ~ps: St.Parts(~A, ~B, ~read_a, ~read_b), ~first: Pp.First(Unit{}), ~ends: Ends($RG), +main: Bool, +q: Fs.Prog, +p: T.Bytes(), +wa: T.Bytes(), +wb: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>,
   ha: Safe(~Da, ~A, ~start_a, ~read_a, ~drive_a, ~gives_a, ~takes_a, ~names, main, wa, q, p, i, rs) & Comes(~Da, ~Sa, ~A, ~size_a, ~start_a, ~read_a, ~drive_a, ~gives_a, ~takes_a, ~names, main, wa, q, p, i, rs),
   hb: Safe(~Db, ~B, ~start_b, ~read_b, ~drive_b, ~gives_b, ~takes_b, ~names, False{}, wb, q, p, i, rs) & Comes(~Db, ~Sb, ~B, ~size_b, ~start_b, ~read_b, ~drive_b, ~gives_b, ~takes_b, ~names, False{}, wb, q, p, i, rs)) ->
@@ -127,8 +133,8 @@ def halves($RD, ~ps: St.Parts(~A, ~B, ~read_a, ~read_b), ~first: Pp.First(Unit{}
       main, Ne.Both.program(main, wa, wb), q, p, i, rs):
   match ha hb:
     case Tuple{sa, ca} Tuple{sb, cb}:
-      Tuple{safe.all($SG, ~names, ~ps, main, q, p, wa, wb, i, rs, first, sa, sb),
-        ends(main)(q)(p)(wa)(wb)(i)(rs)(ca)(cb)}
+      Tuple{safe.all($SG, ~names, ~ps, main, q, p, wa, wb, i, rs, p.first(~first), sa, sb),
+        p.ends($RG, ~ends)(main)(q)(p)(wa)(wb)(i)(rs)(ca)(cb)}
 
 # LAW: Pair.is_role of nest.bend, from the parts of a step, the first state and P5
 def role($RD, ~ps: St.Parts(~A, ~B, ~read_a, ~read_b), ~first: Pp.First(Unit{}), ~ends: Ends($RG)) ->

@@ -48,7 +48,7 @@ def Gives(r: Ro.Run, +as: List<&2, T.Bytes()>, q: T.Bytes(), ns: List<&2, Nat>) 
 
 # role one asked, and the outside does not know it yet: the talk a has one request more
 def Asks(+f: R.Fix, +a: Ro.Talk, n: U32, size: Nat) -> Type:
-  Sigma<T.Bytes(), q => Sigma<List<&2, Nat>, ns => K.P2({R.Fix.main(f) == True{} : Bool}, K.P2({Ne.Body.read(Ne.Heap.get(~T.Bytes(), Sl.heap(f), n), size) == Some{q} : Maybe<&2, T.Bytes()>},
+  Sigma<T.Bytes(), q => Sigma<List<&2, Nat>, ns => K.P2({R.Fix.main(f) == True{} : Bool}, K.P2({Ro.Bytes.exact(Ne.Heap.get(~T.Bytes(), Sl.heap(f), n), size) == Some{q} : Maybe<&2, T.Bytes()>},
     K.P2(Gives(R.Fix.r(f), W.asked(R.Fix.t(f)), q, ns), K.P2({W.asked(a) == List.append(&2, T.Bytes(), W.asked(R.Fix.t(f)), [q]) : List<&2, T.Bytes()>}, K.P2({W.rest(a) == W.rest(R.Fix.t(f)) : List<&2, T.Bytes()>},
       K.P2({W.wait(a) == Ro.Wait.response{} : Ro.Wait}, K.P2({L.Side.wait(L.Link.side(R.Fix.l0(f), L.Who.one{})) == L.Wait.user{} : L.Wait}, K.P2({I.s.runs(R.Fix.l0(f), L.Who.one{}) == False{} : Bool}, {I.s.word(R.Fix.l0(f), L.Who.one{}) == False{} : Bool}))))))))>>
 

@@ -273,7 +273,7 @@ def Out.link(x: L.Out) -> L.Link:
 
 # the heap reads a body by its number
 def look(x: Heap(), a: Nat, n: Nat) -> Maybe<&2, T.Bytes()>:
-  Ne.Body.read(Ne.Heap.get(~T.Bytes(), x, U32.from_nat(a)), n)
+  Ro.Bytes.exact(Ne.Heap.get(~T.Bytes(), x, U32.from_nat(a)), n)
 
 # the bodies that nobody needs are gone, and the message can be read in the heap that is left
 def Sent(+e: Env, +t: Ro.Talk, +l: L.Link, +h: Heap(), +a: Ro.Talk, +b: Ro.Talk, x: L.Out) -> Type:
