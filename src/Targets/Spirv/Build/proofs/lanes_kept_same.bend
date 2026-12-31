@@ -2,6 +2,7 @@ import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/numop.bend as No
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
@@ -138,6 +139,35 @@ def same(hs: List<&2, Held>, +n: U32, +vs: Xs(), +bs: Mm.Buffers, +y: Me.St, +b:
 def Six(+m: U32, +jo: U32, +se: U32, +rd: U32, +fc: U32, +rp: U32) -> List<&2, Held>:
   [Held{45, G.Ripe(), rp}, Held{20, G.Ent(), m}, Held{21, G.Join(), jo}, Held{22, G.Spec(), se}, Held{44, G.Fc(), fc}, Held{G.At.ready(), G.Ready(), rd}]
 
-# LEMMA
-def kept(+m: U32, +jo: U32, +se: U32, +rd: U32, +fc: U32, +rp: U32, +n: U32, +vs: Xs(), +bs: Mm.Buffers, +y: Me.St, +b: U32, +i: U32, +a: Holds(Six(m, jo, se, rd, fc, rp), n, vs, bs), run: {Run(La.Kept.code(), n, vs, bs) == Some{y} : End()}) -> {Me.Read(C.St.bs(y), b, i) == Me.Read(bs, b, i) : Maybe<&2, U32>}:
-  same(Six(m, jo, se, rd, fc, rp), n, vs, bs, y, b, i, a, run)
+# cs: the memory after it
+def Kept(+bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
+  Hp.Ex(List<&2, Held>, hs => Hp.Ex(U32, n => Hp.Ex(Xs(), vs => Hp.Ex(Me.St, y => Gc.And(Holds(hs, n, vs, bs), Gc.And({Run(Code(hs), n, vs, bs) == Some{y} : End()}, {C.St.bs(y) == cs : Mm.Buffers}))))))
+
+def read.one(+bs: Mm.Buffers, +cs: Mm.Buffers, +b: U32, +i: U32, k: Kept(bs, cs)) -> {Me.Read(cs, b, i) == Me.Read(bs, b, i) : Maybe<&2, U32>}:
+  match k:
+    case Tuple{+hs, Tuple{+n, Tuple{+vs, Tuple{+y, Tuple{+a, Tuple{+run, +e}}}}}}:
+      %e : {Me.Read(_, b, i) == Me.Read(bs, b, i) : Maybe<&2, U32>}
+      same(hs, n, vs, bs, y, b, i, a, run)
+
+# one of the two is the memory after it
+def Same(+bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
+  Gc.Alt(Kept(bs, cs), Kept(cs, bs))
+
+def flip(+bs: Mm.Buffers, +cs: Mm.Buffers, k: Same(bs, cs)) -> Same(cs, bs):
+  match k:
+    case Inl{+a}:
+      Inr{a}
+    case Inr{+a}:
+      Inl{a}
+
+# LEMMA. What the one has, the other one has too
+def read(+bs: Mm.Buffers, +cs: Mm.Buffers, +b: U32, +i: U32, +x: U32, k: Same(bs, cs), h: {Me.Read(cs, b, i) == Some{x} : Maybe<&2, U32>}) -> {Me.Read(bs, b, i) == Some{x} : Maybe<&2, U32>}:
+  match k:
+    case Inl{+a}:
+      Equal.trans(Maybe<&2, U32>, Me.Read(bs, b, i), Me.Read(cs, b, i), Some{x}, Equal.sym(Maybe<&2, U32>, Me.Read(cs, b, i), Me.Read(bs, b, i), read.one(bs, cs, b, i, a)), h)
+    case Inr{+a}:
+      Equal.trans(Maybe<&2, U32>, Me.Read(bs, b, i), Me.Read(cs, b, i), Some{x}, read.one(cs, bs, b, i, a), h)
+
+# LEMMA. Kept.code gives such a memory
+def saved(+m: U32, +jo: U32, +se: U32, +rd: U32, +fc: U32, +rp: U32, +n: U32, +vs: Xs(), +bs: Mm.Buffers, +y: Me.St, +a: Holds(Six(m, jo, se, rd, fc, rp), n, vs, bs), +run: {Run(La.Kept.code(), n, vs, bs) == Some{y} : End()}) -> Same(bs, C.St.bs(y)):
+  Inl{(Six(m, jo, se, rd, fc, rp), (n, (vs, (y, (a, (run, {==}))))))}
