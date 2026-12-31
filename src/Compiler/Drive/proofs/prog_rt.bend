@@ -252,17 +252,17 @@ def long.terms(z: Cd.Val, h: R.True(D.Val.fits(1n, z))) -> R.True(Ks.Val.are_ter
 
 # the frame that holds a list of arguments, and waits for the function
 def apply.end(+t: Bool, -p: Fs.Prog, +x: R.Cx, +n: Nat, -r: Nat, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +a: Fl.Val, +b: Fl.Val, +y: Cd.Val, +z: Cd.Val, da: R.Is(D.Val.den(R.Cx.env(x), a), y), db: R.Is(D.Val.den(R.Cx.env(x), b), z), +f: R.True(D.Vals.fit.of([0n, 1n], Cd.Val.con{y, Cd.Val.con{z, Cd.Val.nil{}}})),
-  at: {R.Cx.at(x, n) == Cd.Step.next{Runs.at(Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, y, z, kf)} : Cd.Step}, below: N.Below(R.Cx.env(x), False{}, fs, kf)) ->
+  +at: {R.Cx.at(x, n) == Cd.Step.next{Runs.at(Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, y, z, kf)} : Cd.Step}, below: N.Below(R.Cx.env(x), False{}, fs, kf)) ->
   N.Runs(p, x, n, r, Fl.State{Fl.Code.apply{t, Fl.Atom.loc{0n}, Fl.Atom.loc{1n}}, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}, fs}):
   Rk.end(p, x, n, r, Fl.State{Fl.Code.apply{t, Fl.Atom.loc{0n}, Fl.Atom.loc{1n}}, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}, fs}, (y, (z, (kf, ((da, K.and.l(Ks.Val.is_term(y), Bool.and(D.Val.fits(1n, z), True{}), f)), (db,
-    (long.terms(z, K.and.l(D.Val.fits(1n, z), True{}, K.and.r(Ks.Val.is_term(y), Bool.and(D.Val.fits(1n, z), True{}), f))), (below, two.gets(x, n, Runs.at(Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, y, z, kf), y, z, kf, at, {==})))))))))
+    (long.terms(z, K.and.l(D.Val.fits(1n, z), True{}, K.and.r(Ks.Val.is_term(y), Bool.and(D.Val.fits(1n, z), True{}), f))), (below, (two.gets(x, n, Runs.at(Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, y, z, kf), y, z, kf, at, {==}), Rk.had.now(x, Cd.Step.apply(R.Cx.defs(x), t, y, z, kf), n, Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, Cd.Val.con{z, Cd.Val.con{y, Cd.Val.nil{}}}, kf, at))))))))))
 
 # the frame that holds a function, and waits for its argument
 def app.end(-p: Fs.Prog, +x: R.Cx, +n: Nat, -r: Nat, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +a: Fl.Val, +b: Fl.Val, +y: Cd.Val, +z: Cd.Val, da: R.Is(D.Val.den(R.Cx.env(x), a), y), db: R.Is(D.Val.den(R.Cx.env(x), b), z), ty: R.True(Ks.Val.is_term(y)), tz: R.True(Ks.Val.is_term(z)),
-  at: {R.Cx.at(x, n) == Cd.Step.next{Runs.at(Cd.Code.app{False{}, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, y, z, kf)} : Cd.Step}, below: N.Below(R.Cx.env(x), False{}, fs, kf)) ->
+  +at: {R.Cx.at(x, n) == Cd.Step.next{Runs.at(Cd.Code.app{False{}, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, y, z, kf)} : Cd.Step}, below: N.Below(R.Cx.env(x), False{}, fs, kf)) ->
   N.Runs(p, x, n, r, Fl.State{Fl.Code.app{False{}, Fl.Atom.loc{1n}, Fl.Atom.loc{0n}}, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}, fs}):
   Rk.end(p, x, n, r, Fl.State{Fl.Code.app{False{}, Fl.Atom.loc{1n}, Fl.Atom.loc{0n}}, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}, fs}, (z, (y, (kf, ((db, tz), ((da, ty), (below,
-    two.gets(x, n, Runs.at(Cd.Code.app{False{}, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, y, z, kf), z, y, kf, at, {==}))))))))
+    (two.gets(x, n, Runs.at(Cd.Code.app{False{}, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, y, z, kf), z, y, kf, at, {==}), Rk.had.now(x, Cd.Step.app(R.Cx.defs(x), False{}, z, y, kf), n, Cd.Code.app{False{}, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, Cd.Val.con{z, Cd.Val.con{y, Cd.Val.nil{}}}, kf, at)))))))))
 
 # Blocks
 # ------
@@ -349,8 +349,8 @@ def stuck.pos(+l: D.Fit, +E: D.Env, +env: Fl.Val, +kf: List<&2, Cd.Frame>, +ys: 
 
 def stuck.runs(+p: Fs.Prog, +x: R.Cx, +n: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, -r: Nat, b: N.Begins(Fl.Rt.stuck(), Stuck.tpl(), x, n, env, fs, kf)) -> N.Runs(p, x, n, r, Fl.State{Fl.Code.stuck{}, env, fs}):
   match b:
-    case (_, (bw, ((at, (_, (+ys, (d, _)))), _))):
-      Rk.end(p, x, n, r, Fl.State{Fl.Code.stuck{}, env, fs}, ({==}, ((1n+n, next(x, n, Cd.State{Cd.Code.stuck{}, Cd.Val.nil{}, kf}, stuck.pos(D.Fn.gets(R.Cx.env(x), Fl.Rt.stuck()), R.Cx.env(x), env, kf, ys, R.Cx.at(x, n), d, at))), Rk.stands.of(R.Cx.env(x), N.Fn.gives(R.Cx.env(x), Fl.Rt.stuck()), fs, kf, bw))))
+    case (_, (bw, ((+at, (_, (+ys, (+d, _)))), _))):
+      Rk.end(p, x, n, r, Fl.State{Fl.Code.stuck{}, env, fs}, ({==}, ((1n+n, next(x, n, Cd.State{Cd.Code.stuck{}, Cd.Val.nil{}, kf}, stuck.pos(D.Fn.gets(R.Cx.env(x), Fl.Rt.stuck()), R.Cx.env(x), env, kf, ys, R.Cx.at(x, n), d, at))), Rk.stands.of(x, N.Fn.gives(R.Cx.env(x), Fl.Rt.stuck()), fs, kf, bw, Rk.made.now(x, n, Cd.Code.stuck{}, Cd.Val.nil{}, kf, stuck.pos(D.Fn.gets(R.Cx.env(x), Fl.Rt.stuck()), R.Cx.env(x), env, kf, ys, R.Cx.at(x, n), d, at))))))
 
 # The law
 # -------

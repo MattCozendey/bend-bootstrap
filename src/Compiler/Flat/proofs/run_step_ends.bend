@@ -166,12 +166,12 @@ def app.end(+d: Bool, +a: Cd.Atom, +a2: Cd.Atom, +x: R.Cx, +n0: Nat, -env: Fl.Va
   +e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.app{d, a, a2}, xs, kf}} : Cd.Step}, w: N.Below(R.Cx.env(x), False{}, fs, kf), h: Holds(y => R.True(Ks.Val.is_term(y)), Cd.Atom.val(R.Cx.defs(x), xs, a), x, env, b),
   h2: Holds(y => R.True(Ks.Val.is_term(y)), Cd.Atom.val(R.Cx.defs(x), xs, a2), x, env, b2)) ->
   Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
-    R.P4(N.Term(x, env, b, u), N.Term(x, env, b2, v), N.Below(R.Cx.env(x), False{}, fs, kf), N.Gets(x, n0, Cd.Step.app(R.Cx.defs(x), d, u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))))>>>:
+    R.P5(N.Term(x, env, b, u), N.Term(x, env, b2, v), N.Below(R.Cx.env(x), False{}, fs, kf), N.Gets(x, n0, Cd.Step.app(R.Cx.defs(x), d, u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))), R.Had(x, Cd.Step.app(R.Cx.defs(x), d, u, v, kf), kf))>>>:
   match h h2:
     case Tuple{+u, Tuple{+i, Tuple{r1, t1}}} Tuple{+v, Tuple{+j, Tuple{r2, t2}}}:
-      (u, (v, (kf, ((r1, t1), ((r2, t2), (w, Sk.gets.now(x, n0, m, Cd.State{Cd.Code.app{d, a, a2}, xs, kf}, Cd.Step.app(R.Cx.defs(x), d, u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), l, e,
+      (u, (v, (kf, ((r1, t1), ((r2, t2), (w, (Sk.gets.now(x, n0, m, Cd.State{Cd.Code.app{d, a, a2}, xs, kf}, Cd.Step.app(R.Cx.defs(x), d, u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), l, e,
         two.step(Cd.Atom.val(R.Cx.defs(x), xs, a), Cd.Atom.val(R.Cx.defs(x), xs, a2), u, v, u => v => Cd.Step.app(R.Cx.defs(x), d, u, v, kf), i, j),
-        two.words(Cd.Atom.val(R.Cx.defs(x), xs, a), Cd.Atom.val(R.Cx.defs(x), xs, a2), u, v, kf, i, j))))))))
+        two.words(Cd.Atom.val(R.Cx.defs(x), xs, a), Cd.Atom.val(R.Cx.defs(x), xs, a2), u, v, kf, i, j)), Kt.had.now(x, Cd.Step.app(R.Cx.defs(x), d, u, v, kf), m, Cd.Code.app{d, a, a2}, xs, kf, e))))))))
 
 def app.right(+d: Bool, +a: Cd.Atom, +a2: Cd.Atom, -p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, -n: Nat, +g: Bool, k: K.P3(K.False(g), K.True(K.Sh.is_term(K.Atom.sh(a, R.Cx.defs(x), Re.Lvs.shs(ls)))), K.True(K.Sh.is_term(K.Atom.sh(a2, R.Cx.defs(x), Re.Lvs.shs(ls))))),
   +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, h: C.Here(Cd.Code.app{d, a, a2}, ls, n, g, x, n0, env, fs)) -> N.Runs(p, x, n0, q, Fl.State{Fl.Code.app{d, C.Atom.at(ls, a), C.Atom.at(ls, a2)}, env, fs}):
@@ -184,12 +184,12 @@ def apply.end(+d: Bool, +a: Cd.Atom, +a2: Cd.Atom, +x: R.Cx, +n0: Nat, -env: Fl.
   +e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.apply{d, a, a2}, xs, kf}} : Cd.Step}, w: N.Below(R.Cx.env(x), False{}, fs, kf), h: Holds(y => R.True(Ks.Val.is_term(y)), Cd.Atom.val(R.Cx.defs(x), xs, a), x, env, b),
   h2: Holds(y => R.True(Ks.Val.are_terms(y)), Cd.Atom.val(R.Cx.defs(x), xs, a2), x, env, b2)) ->
   Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
-    R.P5(N.Term(x, env, b, u), R.Atom.is(R.Cx.env(x), env, b2, v), R.True(Ks.Val.are_terms(v)), N.Below(R.Cx.env(x), False{}, fs, kf), N.Gets(x, n0, Cd.Step.apply(R.Cx.defs(x), d, u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))))>>>:
+    R.P6(N.Term(x, env, b, u), R.Atom.is(R.Cx.env(x), env, b2, v), R.True(Ks.Val.are_terms(v)), N.Below(R.Cx.env(x), False{}, fs, kf), N.Gets(x, n0, Cd.Step.apply(R.Cx.defs(x), d, u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))), R.Had(x, Cd.Step.apply(R.Cx.defs(x), d, u, v, kf), kf))>>>:
   match h h2:
     case Tuple{+u, Tuple{+i, Tuple{r1, t1}}} Tuple{+v, Tuple{+j, Tuple{r2, t2}}}:
-      (u, (v, (kf, ((r1, t1), (r2, (t2, (w, Sk.gets.now(x, n0, m, Cd.State{Cd.Code.apply{d, a, a2}, xs, kf}, Cd.Step.apply(R.Cx.defs(x), d, u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), l, e,
+      (u, (v, (kf, ((r1, t1), (r2, (t2, (w, (Sk.gets.now(x, n0, m, Cd.State{Cd.Code.apply{d, a, a2}, xs, kf}, Cd.Step.apply(R.Cx.defs(x), d, u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), l, e,
         two.step(Cd.Atom.val(R.Cx.defs(x), xs, a), Cd.Atom.val(R.Cx.defs(x), xs, a2), u, v, u => v => Cd.Step.apply(R.Cx.defs(x), d, u, v, kf), i, j),
-        two.words(Cd.Atom.val(R.Cx.defs(x), xs, a), Cd.Atom.val(R.Cx.defs(x), xs, a2), u, v, kf, i, j)))))))))
+        two.words(Cd.Atom.val(R.Cx.defs(x), xs, a), Cd.Atom.val(R.Cx.defs(x), xs, a2), u, v, kf, i, j)), Kt.had.now(x, Cd.Step.apply(R.Cx.defs(x), d, u, v, kf), m, Cd.Code.apply{d, a, a2}, xs, kf, e)))))))))
 
 def apply.right(+d: Bool, +a: Cd.Atom, +a2: Cd.Atom, -p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, -n: Nat, +g: Bool, k: K.P3(K.False(g), K.True(K.Sh.is_term(K.Atom.sh(a, R.Cx.defs(x), Re.Lvs.shs(ls)))), K.True(K.Sh.is_list(K.Atom.sh(a2, R.Cx.defs(x), Re.Lvs.shs(ls))))),
   +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, h: C.Here(Cd.Code.apply{d, a, a2}, ls, n, g, x, n0, env, fs)) -> N.Runs(p, x, n0, q, Fl.State{Fl.Code.apply{d, C.Atom.at(ls, a), C.Atom.at(ls, a2)}, env, fs}):
@@ -202,12 +202,12 @@ def min.end(+a: Cd.Atom, +a2: Cd.Atom, +x: R.Cx, +n0: Nat, -env: Fl.Val, -b: Fl.
   +e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.min{a, a2}, xs, kf}} : Cd.Step}, w: N.Below(R.Cx.env(x), False{}, fs, kf), h: Holds(y => R.True(Ks.Val.is_term(y)), Cd.Atom.val(R.Cx.defs(x), xs, a), x, env, b),
   h2: Holds(y => R.True(Ks.Val.is_term(y)), Cd.Atom.val(R.Cx.defs(x), xs, a2), x, env, b2)) ->
   Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
-    R.P4(N.Term(x, env, b, u), N.Term(x, env, b2, v), N.Below(R.Cx.env(x), False{}, fs, kf), N.Gets(x, n0, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))))>>>:
+    R.P5(N.Term(x, env, b, u), N.Term(x, env, b2, v), N.Below(R.Cx.env(x), False{}, fs, kf), N.Gets(x, n0, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))), R.Had(x, Cd.Step.min(u, v, kf), kf))>>>:
   match h h2:
     case Tuple{+u, Tuple{+i, Tuple{r1, t1}}} Tuple{+v, Tuple{+j, Tuple{r2, t2}}}:
-      (u, (v, (kf, ((r1, t1), ((r2, t2), (w, Sk.gets.now(x, n0, m, Cd.State{Cd.Code.min{a, a2}, xs, kf}, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), l, e,
+      (u, (v, (kf, ((r1, t1), ((r2, t2), (w, (Sk.gets.now(x, n0, m, Cd.State{Cd.Code.min{a, a2}, xs, kf}, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), l, e,
         two.step(Cd.Atom.val(R.Cx.defs(x), xs, a), Cd.Atom.val(R.Cx.defs(x), xs, a2), u, v, u => v => Cd.Step.min(u, v, kf), i, j),
-        two.words(Cd.Atom.val(R.Cx.defs(x), xs, a), Cd.Atom.val(R.Cx.defs(x), xs, a2), u, v, kf, i, j))))))))
+        two.words(Cd.Atom.val(R.Cx.defs(x), xs, a), Cd.Atom.val(R.Cx.defs(x), xs, a2), u, v, kf, i, j)), Kt.had.now(x, Cd.Step.min(u, v, kf), m, Cd.Code.min{a, a2}, xs, kf, e))))))))
 
 def min.right(+a: Cd.Atom, +a2: Cd.Atom, -p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, -n: Nat, +g: Bool, k: K.P3(K.False(g), K.True(K.Sh.is_term(K.Atom.sh(a, R.Cx.defs(x), Re.Lvs.shs(ls)))), K.True(K.Sh.is_term(K.Atom.sh(a2, R.Cx.defs(x), Re.Lvs.shs(ls))))),
   +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, h: C.Here(Cd.Code.min{a, a2}, ls, n, g, x, n0, env, fs)) -> N.Runs(p, x, n0, q, Fl.State{Fl.Code.min{C.Atom.at(ls, a), C.Atom.at(ls, a2)}, env, fs}):
@@ -219,4 +219,4 @@ def min.right(+a: Cd.Atom, +a2: Cd.Atom, -p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps
 # K is stuck
 def stuck.right(-p: Fs.Prog, +x: R.Cx, -ls: List<&2, Ps.Lv>, -n: Nat, +g: Bool, -n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, h: C.Here(Cd.Code.stuck{}, ls, n, g, x, n0, env, fs)) -> N.Runs(p, x, n0, q, Fl.State{Fl.Code.stuck{}, env, fs}):
   here.use(Cd.Code.stuck{}, ls, n, g, x, n0, env, fs, N.Runs(p, x, n0, q, Fl.State{Fl.Code.stuck{}, env, fs}), h, m => xs => kf => l => e => i => s => b =>
-    Sk.stuck.runs(p, x, n0, q, env, fs, ((1n+m, Ru.at.next(x, m, Cd.State{Cd.Code.stuck{}, xs, kf}, e)), Kt.stands.of(R.Cx.env(x), g, fs, kf, b))))
+    Sk.stuck.runs(p, x, n0, q, env, fs, ((1n+m, Ru.at.next(x, m, Cd.State{Cd.Code.stuck{}, xs, kf}, e)), Kt.stands.of(x, g, fs, kf, b, Kt.made.now(x, m, Cd.Code.stuck{}, xs, kf, e)))))

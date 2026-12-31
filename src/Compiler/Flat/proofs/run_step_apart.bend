@@ -332,7 +332,7 @@ def split.pick(b: Bool, +q0: Bool, +q1: Bk.Quan, +eb: {Cd.Bool.is_eq(q0, Cd.Quan
         split.goes(Fa.Code.needs_pair(c2, n, 8n), q0, j, c2, p, x, n0, q, env, fs, u, e2, tu, q1, a1, b1, n, {==}, s, et, quan.is(q0, Cd.Quan.is_dead(q1), True{}, eb), h), z => z)
     case False{}:
       +stk = {(Sk.stuck.now(x, m, Cd.State{Cd.Code.split{q0, a, d}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.split{q0, a, d}, xs, kf}), Cd.Step.split(q0, Cd.Val.tup{q1, y1, z1}, d, xs, kf), Cd.Step.stuck{}, st,
-        (%Equal.sym(Bool, Cd.Bool.is_eq(q0, Cd.Quan.is_dead(q1)), False{}, eb) : {Cd.Step.if(_, Cd.State{d, Cd.Val.snoc(Cd.Val.snoc(xs, y1), z1), kf}) == Cd.Step.stuck{} : Cd.Step}; {==}))), Kt.stands.of(R.Cx.env(x), g, fs, kf, b0)) : N.Halts(x, fs)}
+        (%Equal.sym(Bool, Cd.Bool.is_eq(q0, Cd.Quan.is_dead(q1)), False{}, eb) : {Cd.Step.if(_, Cd.State{d, Cd.Val.snoc(Cd.Val.snoc(xs, y1), z1), kf}) == Cd.Step.stuck{} : Cd.Step}; {==}))), Kt.stands.of(x, g, fs, kf, b0, Kt.made.now(x, m, Cd.Code.split{q0, a, d}, xs, kf, e))) : N.Halts(x, fs)}
       Sk.with.stuck(c2, c => Fa.Split.code(q0, Fl.Atom.loc{j}, n, c), p, x, n0, q, env, fs, stk, split.stops(Fa.Code.needs_pair(c2, n, 8n), q0, j, c2, p, x, n0, q, env, fs, u, e2, tu,
         (%Equal.sym(Maybe<&2, Fl.Two>, Fl.Val.two(u), Some{Fl.Two{q1, a1, b1}}, et) : {Fl.Step.split(q0, _, c2, env, fs) == Fl.Step.stuck{} : Fl.Step};
           (%Equal.sym(Bool, Nt.Bool.is_eq(q0, Cd.Quan.is_dead(q1)), False{}, quan.is(q0, Cd.Quan.is_dead(q1), False{}, eb)) : {Fl.Step.if(_, Fl.State{c2, Fl.Val.snoc(Fl.Val.snoc(env, a1), b1), fs}) == Fl.Step.stuck{} : Fl.Step}; {==})), stk))
@@ -355,7 +355,7 @@ def split.two(w: Maybe<&2, Fl.Two>, +q0: Bool, +a: Cd.Atom, +j: Nat, +d: Cd.Code
     case Some{Fl.Two{+q1, +a1, +b1}} Tuple{+y1, Tuple{+z1, Tuple{da, Tuple{db, ey}}}}:
       split.some(q0, q1, a, j, d, c2, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, l, e, i, s, b0, y, u, e2, tu, a1, b1, y1, z1, ew, da, db, d1, st, ey, k)
     case None{} no:
-      +stk = {(Sk.stuck.now(x, m, Cd.State{Cd.Code.split{q0, a, d}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.split{q0, a, d}, xs, kf}), Cd.Step.split(q0, y, d, xs, kf), Cd.Step.stuck{}, st, split.none(q0, y, d, xs, kf, no))), Kt.stands.of(R.Cx.env(x), g, fs, kf, b0)) : N.Halts(x, fs)}
+      +stk = {(Sk.stuck.now(x, m, Cd.State{Cd.Code.split{q0, a, d}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.split{q0, a, d}, xs, kf}), Cd.Step.split(q0, y, d, xs, kf), Cd.Step.stuck{}, st, split.none(q0, y, d, xs, kf, no))), Kt.stands.of(x, g, fs, kf, b0, Kt.made.now(x, m, Cd.Code.split{q0, a, d}, xs, kf, e))) : N.Halts(x, fs)}
       Sk.with.stuck(c2, c => Fa.Split.code(q0, Fl.Atom.loc{j}, n, c), p, x, n0, q, env, fs, stk, split.stops(Fa.Code.needs_pair(c2, n, 8n), q0, j, c2, p, x, n0, q, env, fs, u, e2, tu,
         (%Equal.sym(Maybe<&2, Fl.Two>, Fl.Val.two(u), None{}, ew) : {Fl.Step.split(q0, _, c2, env, fs) == Fl.Step.stuck{} : Fl.Step}; {==}), stk))
 
@@ -376,7 +376,7 @@ def split.at(at: Fl.Atom, +q0: Bool, +a: Cd.Atom, +d: Cd.Code, +c2: Fl.Code, +p:
     case Fl.Atom.loc{+j}:
       split.val(q0, a, j, d, c2, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, l, e, i, s, b0, y, e1, Op.term.val(Fl.Atom.loc{j}, R.Cx.env(x), env, y, i1, t1), k(Unit{}))
     case Fl.Atom.imm{+v}:
-      Sk.stuck.runs(p, x, n0, q, env, fs, (Sk.stuck.now(x, m, Cd.State{Cd.Code.split{q0, a, d}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.split{q0, a, d}, xs, kf}), Cd.Step.split(q0, y, d, xs, kf), Cd.Step.stuck{}, Equal.cong(Maybe<&2, Cd.Val>, Cd.Step, z => Cd.Step.with(z, w => Cd.Step.split(q0, w, d, xs, kf)), Cd.Atom.val(R.Cx.defs(x), xs, a), Some{y}, e1), split.none(q0, y, d, xs, kf, imm.none(R.Cx.env(x), v, y, i1)))), Kt.stands.of(R.Cx.env(x), g, fs, kf, b0)))
+      Sk.stuck.runs(p, x, n0, q, env, fs, (Sk.stuck.now(x, m, Cd.State{Cd.Code.split{q0, a, d}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.split{q0, a, d}, xs, kf}), Cd.Step.split(q0, y, d, xs, kf), Cd.Step.stuck{}, Equal.cong(Maybe<&2, Cd.Val>, Cd.Step, z => Cd.Step.with(z, w => Cd.Step.split(q0, w, d, xs, kf)), Cd.Atom.val(R.Cx.defs(x), xs, a), Some{y}, e1), split.none(q0, y, d, xs, kf, imm.none(R.Cx.env(x), v, y, i1)))), Kt.stands.of(x, g, fs, kf, b0, Kt.made.now(x, m, Cd.Code.split{q0, a, d}, xs, kf, e))))
 
 # LEMMA
 def split.right(+q0: Bool, +a: Cd.Atom, +d: Cd.Code, +c2: Fl.Code, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, +g: Bool, +ka: R.True(K.Sh.is_term(K.Atom.sh(a, R.Cx.defs(x), Re.Lvs.shs(ls)))), +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>,
@@ -429,7 +429,7 @@ def unpair.two(w: Maybe<&2, Fl.Two>, +a: Cd.Atom, +j: Nat, +d: Cd.Code, +c2: Fl.
     case Some{Fl.Two{+q1, +a1, +b1}} Tuple{+y1, Tuple{+z1, Tuple{da, Tuple{db, ey}}}}:
       unpair.some(q1, a, j, d, c2, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, l, e, i, s, b0, y, u, e2, tu, a1, b1, y1, z1, ew, da, db, d1, st, ey, k)
     case None{} no:
-      +stk = {(Sk.stuck.now(x, m, Cd.State{Cd.Code.unpair{a, d}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.unpair{a, d}, xs, kf}), Cd.Step.unpair(y, d, xs, kf), Cd.Step.stuck{}, st, unpair.none(y, d, xs, kf, no))), Kt.stands.of(R.Cx.env(x), g, fs, kf, b0)) : N.Halts(x, fs)}
+      +stk = {(Sk.stuck.now(x, m, Cd.State{Cd.Code.unpair{a, d}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.unpair{a, d}, xs, kf}), Cd.Step.unpair(y, d, xs, kf), Cd.Step.stuck{}, st, unpair.none(y, d, xs, kf, no))), Kt.stands.of(x, g, fs, kf, b0, Kt.made.now(x, m, Cd.Code.unpair{a, d}, xs, kf, e))) : N.Halts(x, fs)}
       Sk.with.stuck(c2, c => Fl.Code.unpair{Fl.Atom.loc{j}, c}, p, x, n0, q, env, fs, stk, Kt.end(p, x, n0, q, Fl.State{Fl.Code.unpair{Fl.Atom.loc{j}, c2}, env, fs},
         (Equal.trans(Fl.Step, Fl.State.step(Nil{}, Fl.State{Fl.Code.unpair{Fl.Atom.loc{j}, c2}, env, fs}), Fl.Step.unpair(Fl.Val.two(u), c2, env, fs), Fl.Step.stuck{}, unpair.step(Fl.Atom.loc{j}, c2, env, fs, Nil{}, u, e2, tu),
           Equal.cong(Maybe<&2, Fl.Two>, Fl.Step, z => Fl.Step.unpair(z, c2, env, fs), Fl.Val.two(u), None{}, ew)), stk)))
@@ -448,7 +448,7 @@ def unpair.at(at: Fl.Atom, +a: Cd.Atom, +d: Cd.Code, +c2: Fl.Code, +p: Fs.Prog, 
     case Fl.Atom.loc{+j}:
       unpair.val(a, j, d, c2, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, l, e, i, s, b0, y, e1, Op.term.val(Fl.Atom.loc{j}, R.Cx.env(x), env, y, i1, t1), k(Unit{}))
     case Fl.Atom.imm{+v}:
-      Sk.stuck.runs(p, x, n0, q, env, fs, (Sk.stuck.now(x, m, Cd.State{Cd.Code.unpair{a, d}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.unpair{a, d}, xs, kf}), Cd.Step.unpair(y, d, xs, kf), Cd.Step.stuck{}, Equal.cong(Maybe<&2, Cd.Val>, Cd.Step, z => Cd.Step.with(z, w => Cd.Step.unpair(w, d, xs, kf)), Cd.Atom.val(R.Cx.defs(x), xs, a), Some{y}, e1), unpair.none(y, d, xs, kf, imm.none(R.Cx.env(x), v, y, i1)))), Kt.stands.of(R.Cx.env(x), g, fs, kf, b0)))
+      Sk.stuck.runs(p, x, n0, q, env, fs, (Sk.stuck.now(x, m, Cd.State{Cd.Code.unpair{a, d}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.unpair{a, d}, xs, kf}), Cd.Step.unpair(y, d, xs, kf), Cd.Step.stuck{}, Equal.cong(Maybe<&2, Cd.Val>, Cd.Step, z => Cd.Step.with(z, w => Cd.Step.unpair(w, d, xs, kf)), Cd.Atom.val(R.Cx.defs(x), xs, a), Some{y}, e1), unpair.none(y, d, xs, kf, imm.none(R.Cx.env(x), v, y, i1)))), Kt.stands.of(x, g, fs, kf, b0, Kt.made.now(x, m, Cd.Code.unpair{a, d}, xs, kf, e))))
 
 # LEMMA
 def unpair.right(+a: Cd.Atom, +d: Cd.Code, +c2: Fl.Code, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, +g: Bool, +ka: R.True(K.Sh.is_term(K.Atom.sh(a, R.Cx.defs(x), Re.Lvs.shs(ls)))), +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>,

@@ -11,6 +11,7 @@ import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
+import ../../Naive/proofs/kit.bend as Nk
 import ../../Drive/proofs/den.bend as D
 import ../../Drive/proofs/rel.bend as R
 import ../../Drive/proofs/run.bend as N
@@ -42,7 +43,7 @@ def Passes(a: Fl.Atom, -ok: Fl.Val -> Bool) -> Data:
 
 # the block tests its value at run time. b: whether the test passes
 def test.loc(b: Bool, f: Fl.Code -> Fl.Code, +d: Cd.Code, +c2: Fl.Code, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, +g: Bool, +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +m: Nat, +sk: Cd.State, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, l: R.True(Nat.is_le(n0, m)),
-  e: {R.Cx.at(x, m) == Cd.Step.next{sk} : Cd.Step}, i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), s: {Fl.Val.length(env) == n : Nat}, +b0: N.Below(R.Cx.env(x), g, fs, kf), st: {Cd.State.step(R.Cx.defs(x), sk) == Cd.Step.if(b, Cd.State{d, xs, kf}) : Cd.Step},
+  +e: {R.Cx.at(x, m) == Cd.Step.next{sk} : Cd.Step}, i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), s: {Fl.Val.length(env) == n : Nat}, +b0: N.Below(R.Cx.env(x), g, fs, kf), on: Kt.On(Nk.State.after(R.Cx.defs(x), sk), kf), st: {Cd.State.step(R.Cx.defs(x), sk) == Cd.Step.if(b, Cd.State{d, xs, kf}) : Cd.Step},
   w: {0n == Fs.State.words(Fl.State{f(c2), env, fs}) : Nat}, fl: @+bs: List<&2, Fl.Block> -> {Fl.State.step(bs, Fl.State{f(c2), env, fs}) == Fl.Step.if(b, Fl.State{c2, env, fs}) : Fl.Step},
   en: @h: R.P2({Fl.State.step(Nil{}, Fl.State{f(c2), env, fs}) == Fl.Step.stuck{} : Fl.Step}, N.Halts(x, fs)) -> N.End.right(Fl.State{f(c2), env, fs}, x, n0, q),
   k: @here: C.Here(d, ls, n, g, x, n0, env, fs) -> N.Runs(p, x, n0, q, Fl.State{c2, env, fs})) -> N.Runs(p, x, n0, q, Fl.State{Fa.Code.with(c2, f), env, fs}):
@@ -51,18 +52,18 @@ def test.loc(b: Bool, f: Fl.Code -> Fl.Code, +d: Cd.Code, +c2: Fl.Code, +p: Fs.P
       +h = {k(Bi.here.next(d, ls, n, g, x, n0, env, fs, m, sk, xs, kf, l, e, st, i, s, b0)) : N.Runs(p, x, n0, q, Fl.State{c2, env, fs})}
       Sk.with.runs(c2, f, p, x, n0, q, env, fs, env, fs, h, Sk.quiet(p, x, n0, q, Fl.State{f(c2), env, fs}, Fl.State{c2, env, fs}, fl(Fs.Prog.blocks(p)), w, h), z => z)
     case False{}:
-      +stk = {(Sk.stuck.now(x, m, sk, e, st), Kt.stands.of(R.Cx.env(x), g, fs, kf, b0)) : N.Halts(x, fs)}
+      +stk = {(Sk.stuck.now(x, m, sk, e, st), Kt.stands.of(x, g, fs, kf, b0, Kt.made.of(x, m, sk, kf, e, on))) : N.Halts(x, fs)}
       Sk.with.stuck(c2, f, p, x, n0, q, env, fs, stk, Kt.end(p, x, n0, q, Fl.State{f(c2), env, fs}, en((fl(Nil{}), stk))))
 
 # the test of a constant
 def test.imm(b: Bool, +d: Cd.Code, -c2: Fl.Code, -p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, +g: Bool, +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +m: Nat, +sk: Cd.State, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, l: R.True(Nat.is_le(n0, m)),
-  e: {R.Cx.at(x, m) == Cd.Step.next{sk} : Cd.Step}, i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), s: {Fl.Val.length(env) == n : Nat}, +b0: N.Below(R.Cx.env(x), g, fs, kf), st: {Cd.State.step(R.Cx.defs(x), sk) == Cd.Step.if(b, Cd.State{d, xs, kf}) : Cd.Step},
+  +e: {R.Cx.at(x, m) == Cd.Step.next{sk} : Cd.Step}, i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), s: {Fl.Val.length(env) == n : Nat}, +b0: N.Below(R.Cx.env(x), g, fs, kf), on: Kt.On(Nk.State.after(R.Cx.defs(x), sk), kf), st: {Cd.State.step(R.Cx.defs(x), sk) == Cd.Step.if(b, Cd.State{d, xs, kf}) : Cd.Step},
   k: @lo: R.True(b) -> @here: C.Here(d, ls, n, g, x, n0, env, fs) -> N.Runs(p, x, n0, q, Fl.State{c2, env, fs})) -> N.Runs(p, x, n0, q, Fl.State{C.Code.if(b, z => c2, z => Fl.Code.stuck{}), env, fs}):
   match b:
     case True{}:
       k({==})(Bi.here.next(d, ls, n, g, x, n0, env, fs, m, sk, xs, kf, l, e, st, i, s, b0))
     case False{}:
-      Sk.stuck.runs(p, x, n0, q, env, fs, (Sk.stuck.now(x, m, sk, e, st), Kt.stands.of(R.Cx.env(x), g, fs, kf, b0)))
+      Sk.stuck.runs(p, x, n0, q, env, fs, (Sk.stuck.now(x, m, sk, e, st), Kt.stands.of(x, g, fs, kf, b0, Kt.made.of(x, m, sk, kf, e, on))))
 
 # The test for rfl
 # ----------------
@@ -101,7 +102,7 @@ def data.k(+a: Cd.Atom, +d: Cd.Code, +x: R.Cx, +xs: Cd.Val, +kf: List<&2, Cd.Fra
 def data.go(+a: Cd.Atom, +j: Nat, +d: Cd.Code, +c2: Fl.Code, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, +g: Bool, +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, l: R.True(Nat.is_le(n0, m)),
   +e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.data{a, d}, xs, kf}} : Cd.Step}, i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), +s: {Fl.Val.length(env) == n : Nat}, +b0: N.Below(R.Cx.env(x), g, fs, kf), +y: Cd.Val, +e1: {Cd.Atom.val(R.Cx.defs(x), xs, a) == Some{y} : Maybe<&2, Cd.Val>}, +u: Fl.Val, +e2: {Fl.Atom.val(env, Fl.Atom.loc{j}) == Some{u} : Maybe<&2, Fl.Val>}, +d1: R.Is(D.Val.den(R.Cx.env(x), u), y), +tu: R.True(Fl.Val.is_term(u)),
   k: @here: C.Here(d, ls, n, g, x, n0, env, fs) -> N.Runs(p, x, n0, q, Fl.State{c2, env, fs})) -> N.Runs(p, x, n0, q, Fl.State{Fa.Code.with(c2, c => Fl.Code.data{Fl.Atom.loc{j}, c}), env, fs}):
-  test.loc(Fl.Val.is_data(u), c => Fl.Code.data{Fl.Atom.loc{j}, c}, d, c2, p, x, ls, n, g, n0, q, env, fs, m, Cd.State{Cd.Code.data{a, d}, xs, kf}, xs, kf, l, e, i, s, b0, data.k(a, d, x, xs, kf, y, u, e1, d1), {==}, bs => Ap.data.step(Fl.Atom.loc{j}, c2, env, fs, bs, u, e2, tu), h => h, k)
+  test.loc(Fl.Val.is_data(u), c => Fl.Code.data{Fl.Atom.loc{j}, c}, d, c2, p, x, ls, n, g, n0, q, env, fs, m, Cd.State{Cd.Code.data{a, d}, xs, kf}, xs, kf, l, e, i, s, b0, (Nil{}, {==}), data.k(a, d, x, xs, kf, y, u, e1, d1), {==}, bs => Ap.data.step(Fl.Atom.loc{j}, c2, env, fs, bs, u, e2, tu), h => h, k)
 
 def data.val(+a: Cd.Atom, +j: Nat, +d: Cd.Code, +c2: Fl.Code, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, +g: Bool, +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, l: R.True(Nat.is_le(n0, m)),
   +e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.data{a, d}, xs, kf}} : Cd.Step}, i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), +s: {Fl.Val.length(env) == n : Nat}, +b0: N.Below(R.Cx.env(x), g, fs, kf), +y: Cd.Val, +e1: {Cd.Atom.val(R.Cx.defs(x), xs, a) == Some{y} : Maybe<&2, Cd.Val>}, h: Sigma<&2, &2, Fl.Val, u => R.P3({Fl.Atom.val(env, Fl.Atom.loc{j}) == Some{u} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(R.Cx.env(x), u), y), R.True(Fl.Val.is_term(u)))>,
@@ -117,7 +118,7 @@ def data.at(at: Fl.Atom, +a: Cd.Atom, +d: Cd.Code, +c2: Fl.Code, +p: Fs.Prog, +x
     case Fl.Atom.loc{+j}:
       data.val(a, j, d, c2, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, l, e, i, s, b0, y, e1, Op.term.val(Fl.Atom.loc{j}, R.Cx.env(x), env, y, i1, t1), k(Unit{}))
     case Fl.Atom.imm{+v}:
-      test.imm(Fl.Val.is_data(v), d, c2, p, x, ls, n, g, n0, q, env, fs, m, Cd.State{Cd.Code.data{a, d}, xs, kf}, xs, kf, l, e, i, s, b0, data.k(a, d, x, xs, kf, y, v, e1, imm.den(R.Cx.env(x), v, y, env, i1)), k)
+      test.imm(Fl.Val.is_data(v), d, c2, p, x, ls, n, g, n0, q, env, fs, m, Cd.State{Cd.Code.data{a, d}, xs, kf}, xs, kf, l, e, i, s, b0, (Nil{}, {==}), data.k(a, d, x, xs, kf, y, v, e1, imm.den(R.Cx.env(x), v, y, env, i1)), k)
 
 # LEMMA
 def data.right(+a: Cd.Atom, +d: Cd.Code, +c2: Fl.Code, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, +g: Bool, +ka: R.True(K.Sh.is_term(K.Atom.sh(a, R.Cx.defs(x), Re.Lvs.shs(ls)))), +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>,
@@ -137,7 +138,7 @@ def rfl.k(+a: Cd.Atom, +d: Cd.Code, +x: R.Cx, +xs: Cd.Val, +kf: List<&2, Cd.Fram
 def rfl.go(+a: Cd.Atom, +j: Nat, +d: Cd.Code, +c2: Fl.Code, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, +g: Bool, +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, l: R.True(Nat.is_le(n0, m)),
   +e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.rfl{a, d}, xs, kf}} : Cd.Step}, i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), +s: {Fl.Val.length(env) == n : Nat}, +b0: N.Below(R.Cx.env(x), g, fs, kf), +y: Cd.Val, +e1: {Cd.Atom.val(R.Cx.defs(x), xs, a) == Some{y} : Maybe<&2, Cd.Val>}, +u: Fl.Val, +e2: {Fl.Atom.val(env, Fl.Atom.loc{j}) == Some{u} : Maybe<&2, Fl.Val>}, +d1: R.Is(D.Val.den(R.Cx.env(x), u), y), +tu: R.True(Fl.Val.is_term(u)),
   k: @here: C.Here(d, ls, n, g, x, n0, env, fs) -> N.Runs(p, x, n0, q, Fl.State{c2, env, fs})) -> N.Runs(p, x, n0, q, Fl.State{Fa.Code.with(c2, c => Fl.Code.rfl{Fl.Atom.loc{j}, c}), env, fs}):
-  test.loc(Fa.Val.is_rfl(u), c => Fl.Code.rfl{Fl.Atom.loc{j}, c}, d, c2, p, x, ls, n, g, n0, q, env, fs, m, Cd.State{Cd.Code.rfl{a, d}, xs, kf}, xs, kf, l, e, i, s, b0, rfl.k(a, d, x, xs, kf, y, u, e1, d1), {==}, bs => Equal.trans(Fl.Step, Fl.State.step(bs, Fl.State{Fl.Code.rfl{Fl.Atom.loc{j}, c2}, env, fs}), Fl.Step.rfl(u, Fl.State{c2, env, fs}), Fl.Step.if(Fa.Val.is_rfl(u), Fl.State{c2, env, fs}), Ap.rfl.step(Fl.Atom.loc{j}, c2, env, fs, bs, u, e2, tu), flow.rfl(u, Fl.State{c2, env, fs})), h => h, k)
+  test.loc(Fa.Val.is_rfl(u), c => Fl.Code.rfl{Fl.Atom.loc{j}, c}, d, c2, p, x, ls, n, g, n0, q, env, fs, m, Cd.State{Cd.Code.rfl{a, d}, xs, kf}, xs, kf, l, e, i, s, b0, (Nil{}, {==}), rfl.k(a, d, x, xs, kf, y, u, e1, d1), {==}, bs => Equal.trans(Fl.Step, Fl.State.step(bs, Fl.State{Fl.Code.rfl{Fl.Atom.loc{j}, c2}, env, fs}), Fl.Step.rfl(u, Fl.State{c2, env, fs}), Fl.Step.if(Fa.Val.is_rfl(u), Fl.State{c2, env, fs}), Ap.rfl.step(Fl.Atom.loc{j}, c2, env, fs, bs, u, e2, tu), flow.rfl(u, Fl.State{c2, env, fs})), h => h, k)
 
 def rfl.val(+a: Cd.Atom, +j: Nat, +d: Cd.Code, +c2: Fl.Code, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, +g: Bool, +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, l: R.True(Nat.is_le(n0, m)),
   +e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.rfl{a, d}, xs, kf}} : Cd.Step}, i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), +s: {Fl.Val.length(env) == n : Nat}, +b0: N.Below(R.Cx.env(x), g, fs, kf), +y: Cd.Val, +e1: {Cd.Atom.val(R.Cx.defs(x), xs, a) == Some{y} : Maybe<&2, Cd.Val>}, h: Sigma<&2, &2, Fl.Val, u => R.P3({Fl.Atom.val(env, Fl.Atom.loc{j}) == Some{u} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(R.Cx.env(x), u), y), R.True(Fl.Val.is_term(u)))>,
@@ -153,7 +154,7 @@ def rfl.at(at: Fl.Atom, +a: Cd.Atom, +d: Cd.Code, +c2: Fl.Code, +p: Fs.Prog, +x:
     case Fl.Atom.loc{+j}:
       rfl.val(a, j, d, c2, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, l, e, i, s, b0, y, e1, Op.term.val(Fl.Atom.loc{j}, R.Cx.env(x), env, y, i1, t1), k(Unit{}))
     case Fl.Atom.imm{+v}:
-      test.imm(Fa.Val.is_rfl(v), d, c2, p, x, ls, n, g, n0, q, env, fs, m, Cd.State{Cd.Code.rfl{a, d}, xs, kf}, xs, kf, l, e, i, s, b0, rfl.k(a, d, x, xs, kf, y, v, e1, imm.den(R.Cx.env(x), v, y, env, i1)), k)
+      test.imm(Fa.Val.is_rfl(v), d, c2, p, x, ls, n, g, n0, q, env, fs, m, Cd.State{Cd.Code.rfl{a, d}, xs, kf}, xs, kf, l, e, i, s, b0, (Nil{}, {==}), rfl.k(a, d, x, xs, kf, y, v, e1, imm.den(R.Cx.env(x), v, y, env, i1)), k)
 
 # LEMMA
 def rfl.right(+a: Cd.Atom, +d: Cd.Code, +c2: Fl.Code, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, +g: Bool, +ka: R.True(K.Sh.is_term(K.Atom.sh(a, R.Cx.defs(x), Re.Lvs.shs(ls)))), +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>,

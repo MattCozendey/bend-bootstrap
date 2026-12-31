@@ -296,6 +296,19 @@ def app.part(d: Bool, +kd: List<&2, Cd.Def>, -k: List<&2, Word(8n)>, -ys: Cd.Val
     case False{}:
       {==}
 
+def call.live(d: Maybe<&2, Cd.Def>, -xs: Cd.Val, -gs: List<&2, Cd.Frame>) -> {R.Step.is_stuck(Cd.Step.call(d, xs, gs)) == False{} : Bool}:
+  match d:
+    case Some{Cd.Def.fun{_, _, _}}:
+      {==}
+    case Some{Cd.Def.run{_, _}}:
+      {==}
+    case None{}:
+      {==}
+
+def part.live(+d: Bool, +kd: List<&2, Cd.Def>, +k: List<&2, Word(8n)>, +ys: Cd.Val, +v: Cd.Val, +gs: List<&2, Cd.Frame>) -> {R.Step.is_stuck(Cd.Step.app(kd, d, Cd.Val.pap{k, d, ys}, v, gs)) == False{} : Bool}:
+  %Equal.sym(Cd.Step, Cd.Step.app(kd, d, Cd.Val.pap{k, d, ys}, v, gs), Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(ys, N.ar(d, v, Cd.Val.nil{})), gs), app.part(d, kd, k, ys, v, gs)) : {R.Step.is_stuck(_) == False{} : Bool}
+  call.live(Cd.Def.find(kd, k), Cd.Val.append(ys, N.ar(d, v, Cd.Val.nil{})), gs)
+
 # the call becomes a call of the def on all arguments but the last one
 def part.ok(+k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n), +xs: Cd.Val, +gs: List<&2, Cd.Frame>,
   +a: St.Below(fs, x, r, gs), +k0: {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, gs) : Cd.Step}, +m: R.Held(x, n, 2n, R.Hands(xs, gs)), +d: Bool, +p2: Dr.Sym, +y: Dr.Sym, +ys: Cd.Val, +v: Cd.Val,
@@ -317,7 +330,7 @@ def part.ok(+k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab
           Li.lin([Wo.one(w), Wo.one(v), Sp.Frames.words(gs), Wo.one(xs)], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{3n}}],
             Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Ex.k{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, Li.Ex.k{0n}}, {==},
             ((%Equal.sym(Cd.Val, xs, Cd.Val.append(ys, N.ar(d, v, Cd.Val.nil{})), q) : Ki.Le(2n+Nat.add(Wo.in(ys), Wo.one(v)), Wo.one(_)); Wo.snoc.ge(ys, pr, d, v)), {==}))),
-        St.tasks.grow(St.tasks(o), r, r2, g, tk), pl)))))
+        (True{}, part.live(d, kd, k, ys, v, gs)), St.tasks.grow(St.tasks(o), r, r2, g, tk), pl)))))
 
 def some.ok(~limits: Cfg.Limits, +cx: Dr.Ctx, +il: Bool, few: Bool, +e: Bool, +bd: Maybe<&2, Fc.Body>, +k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n), +xs: Cd.Val,
   +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs), +b: R.Is(D.Sym.den(R.Cx.defs(x), r, p), xs), +k0: {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, gs) : Cd.Step}, +m: R.Held(x, n, 2n, R.Hands(xs, gs)),

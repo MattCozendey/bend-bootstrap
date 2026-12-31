@@ -59,7 +59,7 @@ def runs.end(+p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat, +s: Fl.State, h: N.Runs(p,
 def stuck.back(+p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, h: N.Runs(p, x, n, q, Fl.State{Fl.Code.stuck{}, env, fs})) -> N.Halts(x, fs):
   Tk.snd({Fl.State.step(Nil{}, Fl.State{Fl.Code.stuck{}, env, fs}) == Fl.Step.stuck{} : Fl.Step}, N.Halts(x, fs), runs.end(p, x, n, q, Fl.State{Fl.Code.stuck{}, env, fs}, h, {==}))
 
-def halts.up(-x: R.Cx, -fs: List<&2, Fl.Frame>, -fs2: List<&2, Fl.Frame>, up: N.Stands(R.Cx.env(x), fs2) -> N.Stands(R.Cx.env(x), fs), h: N.Halts(x, fs2)) -> N.Halts(x, fs):
+def halts.up(-x: R.Cx, -fs: List<&2, Fl.Frame>, -fs2: List<&2, Fl.Frame>, up: N.Stands(x, fs2) -> N.Stands(x, fs), h: N.Halts(x, fs2)) -> N.Halts(x, fs):
   (a, b) = h
   (a, up(b))
 
@@ -69,7 +69,7 @@ def stuck.runs(-p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<
 # the code d comes after the instruction f, and goes on with the values env2 and the frames
 # fs2. go: what the instruction does
 def with.runs(+d: Fl.Code, -f: Fl.Code -> Fl.Code, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +env2: Fl.Val, +fs2: List<&2, Fl.Frame>, +h: N.Runs(p, x, n, q, Fl.State{d, env2, fs2}),
-  go: N.Runs(p, x, n, q, Fl.State{f(d), env, fs}), up: N.Stands(R.Cx.env(x), fs2) -> N.Stands(R.Cx.env(x), fs)) -> N.Runs(p, x, n, q, Fl.State{Fa.Code.with(d, f), env, fs}):
+  go: N.Runs(p, x, n, q, Fl.State{f(d), env, fs}), up: N.Stands(x, fs2) -> N.Stands(x, fs)) -> N.Runs(p, x, n, q, Fl.State{Fa.Code.with(d, f), env, fs}):
   with.use(d, f, z => N.Runs(p, x, n, q, Fl.State{z, env, fs}), e => stuck.runs(p, x, n, q, env, fs, halts.up(x, fs, fs2, up, stuck.back(p, x, n, q, env2, fs2, (%e : N.Runs(p, x, n, q, Fl.State{_, env2, fs2}); h)))), go)
 
 # the program does an instruction that counts no word, and goes on from the state s2
@@ -85,11 +85,11 @@ def with.stuck(+d: Fl.Code, -f: Fl.Code -> Fl.Code, -p: Fs.Prog, +x: R.Cx, -n: N
 
 # the same for the two codes c and d after an instruction f
 def or.first(+c: Fl.Code, +d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +env2: Fl.Val, +fs2: List<&2, Fl.Frame>, +h: N.Runs(p, x, n, q, Fl.State{c, env2, fs2}),
-  go: N.Runs(p, x, n, q, Fl.State{f(c, d), env, fs}), up: N.Stands(R.Cx.env(x), fs2) -> N.Stands(R.Cx.env(x), fs)) -> N.Runs(p, x, n, q, Fl.State{Fa.Code.or(c, d, f), env, fs}):
+  go: N.Runs(p, x, n, q, Fl.State{f(c, d), env, fs}), up: N.Stands(x, fs2) -> N.Stands(x, fs)) -> N.Runs(p, x, n, q, Fl.State{Fa.Code.or(c, d, f), env, fs}):
   or.use(c, d, f, z => N.Runs(p, x, n, q, Fl.State{z, env, fs}), e => _ => stuck.runs(p, x, n, q, env, fs, halts.up(x, fs, fs2, up, stuck.back(p, x, n, q, env2, fs2, (%e : N.Runs(p, x, n, q, Fl.State{_, env2, fs2}); h)))), go)
 
 def or.second(+c: Fl.Code, +d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +env2: Fl.Val, +fs2: List<&2, Fl.Frame>, +h: N.Runs(p, x, n, q, Fl.State{d, env2, fs2}),
-  go: N.Runs(p, x, n, q, Fl.State{f(c, d), env, fs}), up: N.Stands(R.Cx.env(x), fs2) -> N.Stands(R.Cx.env(x), fs)) -> N.Runs(p, x, n, q, Fl.State{Fa.Code.or(c, d, f), env, fs}):
+  go: N.Runs(p, x, n, q, Fl.State{f(c, d), env, fs}), up: N.Stands(x, fs2) -> N.Stands(x, fs)) -> N.Runs(p, x, n, q, Fl.State{Fa.Code.or(c, d, f), env, fs}):
   or.use(c, d, f, z => N.Runs(p, x, n, q, Fl.State{z, env, fs}), _ => e => stuck.runs(p, x, n, q, env, fs, halts.up(x, fs, fs2, up, stuck.back(p, x, n, q, env2, fs2, (%e : N.Runs(p, x, n, q, Fl.State{_, env2, fs2}); h)))), go)
 
 def or.stuck(+c: Fl.Code, +d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, h: N.Halts(x, fs), go: N.Runs(p, x, n, q, Fl.State{f(c, d), env, fs})) -> N.Runs(p, x, n, q, Fl.State{Fa.Code.or(c, d, f), env, fs}):
