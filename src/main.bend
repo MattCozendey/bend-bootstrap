@@ -61,6 +61,8 @@ import ./Targets/Spirv/Model/proofs/drive.bend as SpirvGuardProof
 import ./Targets/Pair/Model/proofs/follows.bend as PairFollowsProof
 import ./Targets/Pair/proofs/packet.bend as PairPacketProof
 import ./Targets/Pair/proofs/slots.bend as PairSlotsProof
+import ./Targets/Pair/proofs/link/commands.bend as PairCommandsProof
+import ./Targets/Pair/proofs/link/message.bend as PairMessageProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
