@@ -52,20 +52,20 @@ def good.on(a: L.Answer, -d: I.Items(), +l: L.Link, +m: L.Link, -cut: L.Us(), -d
 
 
 # a call that nobody runs
-def idle.at(m: Maybe<&2, L.Call>, h: {I.there(L.Call, m, x => L.Runs.is_none(L.Call.runs(x))) == True{} : Bool}) -> {I.by(L.Call, Tc.Has, m, Tc.Call.has) == None{} : Maybe<&2, Tc.Has>}:
+def idle.at(m: Maybe<&2, L.Call>, h: {I.there(L.Call, m, x => L.Runs.is_none(L.Call.runs(x))) == True{} : Bool}) -> K.P2({I.by(L.Call, Tc.Has, m, Tc.Call.has) == None{} : Maybe<&2, Tc.Has>}, {I.by(L.Call, Tc.Has, m, Tc.Call.new) == None{} : Maybe<&2, Tc.Has>}):
   match m:
     case None{}:
-      {==}
+      Tuple{{==}, {==}}
     case Some{L.Call{_, _, _, _, _, _, L.Runs.none{}, _, _, _}}:
-      {==}
-    case Some{L.Call{n, w, t, u, s, b, L.Runs.new{v}, a, p, y}}:
-      {==}
+      Tuple{{==}, {==}}
+    case Some{L.Call{+n, w, t, u, +s, b, L.Runs.new{+v}, a, p, y}}:
+      K.ff(K.P2({I.by(L.Call, Tc.Has, Some{L.Call{n, w, t, u, s, b, L.Runs.new{v}, a, p, y}}, Tc.Call.has) == None{} : Maybe<&2, Tc.Has>}, {I.by(L.Call, Tc.Has, Some{L.Call{n, w, t, u, s, b, L.Runs.new{v}, a, p, y}}, Tc.Call.new) == None{} : Maybe<&2, Tc.Has>}), h)
     case Some{L.Call{+n, w, t, u, +s, b, L.Runs.at{+v}, a, p, y}}:
-      K.ff({Some{Tc.Has{n, v, s}} == None{} : Maybe<&2, Tc.Has>}, h)
+      K.ff(K.P2({I.by(L.Call, Tc.Has, Some{L.Call{n, w, t, u, s, b, L.Runs.at{v}, a, p, y}}, Tc.Call.has) == None{} : Maybe<&2, Tc.Has>}, {I.by(L.Call, Tc.Has, Some{L.Call{n, w, t, u, s, b, L.Runs.at{v}, a, p, y}}, Tc.Call.new) == None{} : Maybe<&2, Tc.Has>}), h)
     case Some{L.Call{+n, w, t, u, +s, b, L.Runs.stop{+v}, a, p, y}}:
-      K.ff({Some{Tc.Has{n, v, s}} == None{} : Maybe<&2, Tc.Has>}, h)
+      K.ff(K.P2({I.by(L.Call, Tc.Has, Some{L.Call{n, w, t, u, s, b, L.Runs.stop{v}, a, p, y}}, Tc.Call.has) == None{} : Maybe<&2, Tc.Has>}, {I.by(L.Call, Tc.Has, Some{L.Call{n, w, t, u, s, b, L.Runs.stop{v}, a, p, y}}, Tc.Call.new) == None{} : Maybe<&2, Tc.Has>}), h)
 
-def idle.has(l: L.Link, c: U32, h: Cs.So(Ov.idle(l, c))) -> {Tc.has(l, c) == None{} : Maybe<&2, Tc.Has>}:
+def idle.has(l: L.Link, c: U32, h: Cs.So(Ov.idle(l, c))) -> K.P2({Tc.has(l, c) == None{} : Maybe<&2, Tc.Has>}, {Tc.new(l, c) == None{} : Maybe<&2, Tc.Has>}):
   idle.at(I.call(l, c), h)
 
 def twice(b: Bool) -> {(b || (b || False{})) == (b || False{}) : Bool}:
@@ -77,7 +77,7 @@ def twice(b: Bool) -> {(b || (b || False{})) == (b || False{}) : Bool}:
 
 def twice.at(-l: L.Link, -m: L.Link, -cut: L.Us(), +c: U32, +k: U32, h: Tc.Turn.at(l, m, cut, [c, c], k)) -> Tc.Turn.at(l, m, cut, [c], k):
   %twice(U32.is_eq(c, k)) : K.P2({Tc.opn(m, k) == Tb.pick(Tc.Opn, I.has(cut, k), None{}, Tc.opn(l, k)) : Maybe<&2, Tc.Opn>}, K.P2({Tc.has(m, k) == Tb.pick(Tc.Has, _, None{}, Tc.has(l, k)) : Maybe<&2, Tc.Has>},
-    K.P2(Tc.Few(Tc.Has, Tc.new(m, k), Tc.new(l, k)), Tc.Less(Tc.Val, _, Tc.val(m, k), Tc.val(l, k)))))
+    K.P2(Tc.Gone(Tc.Has, _, Tc.new(m, k), Tc.new(l, k)), Tc.Less(Tc.Val, _, Tc.val(m, k), Tc.val(l, k)))))
   h
 
 type Twice is Data:
@@ -143,7 +143,7 @@ def answer.local(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +node: U32, +w1: 
   Tuple{Tuple{Tuple{An.answer(l, St.Mid.d(q), St.Mid.g(q), c, node, w1, t0, under, root, L.Runs.none{}, parts, away, Nil{}, Con{c, zs}, Nil{}, Nil{}, Nil{}, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q), hx, Fr.fine.spots(l, Fr.with(q, Con{c, zs}, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n, f), {==}),
         Rs.rest.push(k, w1, L.Dict.has(~Unit, L.Side.awaits(L.Link.side(k, w1)), c), L.What.answer{}, c, St.Mid.h(q), p, 0n, Rs.rest.far(m, w1, c, St.Mid.h(q), p, 0n, Rs.rest.put(l, St.Mid.h(q), c, L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.none{}, parts, away}, L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.local{}, parts, away}, p, 0n, p, 0n, hx, {==},
           Rs.fits.of(l, St.Mid.h(q), p, 0n, c, L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.none{}, parts, away}, hx, Fr.fine.rest(l, Fr.with(q, Con{c, zs}, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n, f)), Rs.step.same(W.count(~Unit, parts), I.one_if(Maybe.is_some(&2, U32, under)), p, 0n), Fr.fine.rest(l, Fr.with(q, Con{c, zs}, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n, f))))},
-      Tc.turn.then(l, k, j, Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, m, k, Nil{}, [c], Nil{}, Nil{}, Tc.turn.put(False{}, True{}, l, c, L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.none{}, parts, away}, L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.local{}, parts, away}, hx, {==}, {==}, Unit{}, Unit{}), Tc.turn.far(m, w1, c)), Tc.turn.push(k, w1, L.Dict.has(~Unit, L.Side.awaits(L.Link.side(k, w1)), c), L.What.answer{}, c))}, done.due(j, c, L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.local{}, parts, away}, hy, {==}, I.x.freed(j, I.X{Nil{}, Con{c, zs}, Nil{}, Nil{}, Nil{}, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c))}
+      Tc.turn.then(l, k, j, Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, m, k, Nil{}, [c], Nil{}, Nil{}, Tc.turn.put(False{}, True{}, l, c, L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.none{}, parts, away}, L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.local{}, parts, away}, hx, {==}, {==}, {==}, Unit{}), Tc.turn.far(m, w1, c)), Tc.turn.push(k, w1, L.Dict.has(~Unit, L.Side.awaits(L.Link.side(k, w1)), c), L.What.answer{}, c))}, done.due(j, c, L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.local{}, parts, away}, hy, {==}, I.x.freed(j, I.X{Nil{}, Con{c, zs}, Nil{}, Nil{}, Nil{}, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c))}
 
 def answer.value(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +node: U32, +w1: L.Who, +t0: U32, +under: Maybe<&2, U32>, +root: Maybe<&2, U32>, +n1: U32, +sh: L.Shape, +parts: L.Marks(), +away: L.Marks(), +p: Nat, +hx: {I.call(l, c) == Some{L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.none{}, parts, away}} : Maybe<&2, L.Call>}, +hs: {I.shape(l, n1) == Some{sh} : Maybe<&2, L.Shape>},
   +hv: Cs.So(I.d.value(St.Mid.d(q), n1)), +hn: Cs.So(I.l.node(l, n1)), +f: St.Fine(l, Fr.with(q, Con{c, zs}, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n)) ->
@@ -159,7 +159,7 @@ def answer.value(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +node: U32, +w1: 
   Tuple{Tuple{Tuple{Av.answer_value(l, St.Mid.d(q), St.Mid.g(q), c, node, w1, t0, under, root, L.Runs.none{}, n1, sh, parts, away, Nil{}, Con{c, zs}, Nil{}, Nil{}, Nil{}, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q), hx, Fr.fine.spots(l, Fr.with(q, Con{c, zs}, Nil{}, Nil{}, Nil{}), Nil{}, p, 0n, f), {==}, hv, hn, h1),
         Rs.rest.push(k, w1, L.Dict.has(~Unit, L.Side.awaits(L.Link.side(k, w1)), c), L.What.answer{}, c, St.Mid.h(q), p, 0n, Rs.rest.far(u, w1, c, St.Mid.h(q), p, 0n, Us.rest.value(l, St.Mid.h(q), c, L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.none{}, parts, away}, L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.value{n1}, parts, away}, n1, sh, p, 0n, hx, {==}, {==}, hs,
           Rs.fits.of(l, St.Mid.h(q), p, 0n, c, L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.none{}, parts, away}, hx, r), Rs.step.same(W.count(~Unit, parts), I.one_if(Maybe.is_some(&2, U32, under)), p, 0n), r)))},
-      Tc.turn.then(l, k, j, Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, u, k, Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, m, u, Nil{}, [c], Nil{}, Nil{}, Tc.turn.put(False{}, True{}, l, c, L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.none{}, parts, away}, L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.value{n1}, parts, away}, hx, {==}, {==}, Unit{}, Unit{}), turn.use(m, n1, sh, h1)), Tc.turn.far(u, w1, c)), Tc.turn.push(k, w1, L.Dict.has(~Unit, L.Side.awaits(L.Link.side(k, w1)), c), L.What.answer{}, c))}, done.due(j, c, L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.value{n1}, parts, away}, hy, {==}, I.x.freed(j, I.X{Nil{}, Con{c, zs}, Nil{}, Nil{}, Nil{}, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c))}
+      Tc.turn.then(l, k, j, Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, u, k, Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, m, u, Nil{}, [c], Nil{}, Nil{}, Tc.turn.put(False{}, True{}, l, c, L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.none{}, parts, away}, L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.value{n1}, parts, away}, hx, {==}, {==}, {==}, Unit{}), turn.use(m, n1, sh, h1)), Tc.turn.far(u, w1, c)), Tc.turn.push(k, w1, L.Dict.has(~Unit, L.Side.awaits(L.Link.side(k, w1)), c), L.What.answer{}, c))}, done.due(j, c, L.Call{node, w1, t0, under, root, True{}, L.Runs.none{}, L.Answer.value{n1}, parts, away}, hy, {==}, I.x.freed(j, I.X{Nil{}, Con{c, zs}, Nil{}, Nil{}, Nil{}, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c))}
 
 def shape.is(m: Maybe<&2, L.Shape>, -l: L.Link, h: Cs.So(Maybe.is_some(&2, L.Shape, m))) -> {m == Some{read(m)} : Maybe<&2, L.Shape>}:
   match m:

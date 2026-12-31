@@ -7,6 +7,7 @@ import Base
 import ../../../../Shared/tree.bend as Tr
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/lin.bend as Li
+import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/taut.bend as Tt
 import ../../link.bend as L
 import ./inv.bend as I
@@ -206,7 +207,7 @@ def same.free(m: Maybe<&2, L.Call>, +l: L.Link, +c: U32, +e: U32, ne: {U32.is_eq
 def none.know(q: Tc.Four) -> Data:
   match q:
     case Tc.Four{l, _, cs, _}:
-      Ev.Every(k => {Tb.pick(Tc.Has, I.has(cs, k), None{}, Tc.has(l, k)) == Tc.has(l, k) : Maybe<&2, Tc.Has>})
+      K.P2(Ev.Every(k => {Tb.pick(Tc.Has, I.has(cs, k), None{}, Tc.has(l, k)) == Tc.has(l, k) : Maybe<&2, Tc.Has>}), Ev.Every(k => Tc.Gone(Tc.Has, I.has(cs, k), Tc.new(l, k), Tc.new(l, k))))
 
 def none.goal(q: Tc.Four, +k: U32) -> Data:
   match q:
@@ -214,9 +215,9 @@ def none.goal(q: Tc.Four, +k: U32) -> Data:
       Tc.Turn.at(l, l, Nil{}, cs, k)
 
 def none.each(+q: Tc.Four, +hs: none.know(q), +k: U32) -> none.goal(q, k):
-  match q:
-    case Tc.Four{+l, _, +cs, _}:
-      Tuple{{==}, Tuple{Equal.sym(Maybe<&2, Tc.Has>, Tb.pick(Tc.Has, I.has(cs, k), None{}, Tc.has(l, k)), Tc.has(l, k), Ev.out(j => {Tb.pick(Tc.Has, I.has(cs, j), None{}, Tc.has(l, j)) == Tc.has(l, j) : Maybe<&2, Tc.Has>}, hs, k)), Tuple{Tc.few.same(Tc.Has, Tc.new(l, k)), Tc.less.of(Tc.Val, I.has(cs, k), Tc.val(l, k), Tc.val(l, k), Tc.few.same(Tc.Val, Tc.val(l, k)))}}}
+  match q hs:
+    case Tc.Four{+l, _, +cs, _} Tuple{+hs, +hn}:
+      Tuple{{==}, Tuple{Equal.sym(Maybe<&2, Tc.Has>, Tb.pick(Tc.Has, I.has(cs, k), None{}, Tc.has(l, k)), Tc.has(l, k), Ev.out(j => {Tb.pick(Tc.Has, I.has(cs, j), None{}, Tc.has(l, j)) == Tc.has(l, j) : Maybe<&2, Tc.Has>}, hs, k)), Tuple{Ev.out(j => Tc.Gone(Tc.Has, I.has(cs, j), Tc.new(l, j), Tc.new(l, j)), hn, k), Tc.less.of(Tc.Val, I.has(cs, k), Tc.val(l, k), Tc.val(l, k), Tc.few.same(Tc.Val, Tc.val(l, k)))}}}
 
 type First is Data:
   First{l: L.Link, c: U32}
@@ -240,9 +241,36 @@ def first.each(+q: First, +h: first.know(q), +k: U32) -> first.goal(q, k):
 def none.first(+l: L.Link, +c: U32, +h: {Tc.has(l, c) == None{} : Maybe<&2, Tc.Has>}) -> Ev.Every(k => {Tb.pick(Tc.Has, I.has([c], k), None{}, Tc.has(l, k)) == Tc.has(l, k) : Maybe<&2, Tc.Has>}):
   Ev.in(~First, ~first.know, ~first.goal, ~first.each, First{l, c}, h)
 
+def new.know(q: First) -> Data:
+  match q:
+    case First{l, c}:
+      {Tc.new(l, c) == None{} : Maybe<&2, Tc.Has>}
+
+def new.goal(q: First, +k: U32) -> Data:
+  match q:
+    case First{l, c}:
+      Tc.Gone(Tc.Has, I.has([c], k), Tc.new(l, k), Tc.new(l, k))
+
+def new.if(b: Bool, l: L.Link, +c: U32, +k: U32, e: {U32.is_eq(c, k) == b : Bool}, h: {Tc.new(l, c) == None{} : Maybe<&2, Tc.Has>}) -> Tc.Gone(Tc.Has, b, Tc.new(l, k), Tc.new(l, k)):
+  match b:
+    case True{}:
+      %Q.eq.of(c, k, e) : {Tc.new(l, _) == None{} : Maybe<&2, Tc.Has>}
+      h
+    case False{}:
+      Tc.few.same(Tc.Has, Tc.new(l, k))
+
+def new.each(+q: First, +h: new.know(q), +k: U32) -> new.goal(q, k):
+  match q:
+    case First{+l, +c}:
+      %At.or.false(U32.is_eq(c, k)) : Tc.Gone(Tc.Has, _, Tc.new(l, k), Tc.new(l, k))
+      new.if(U32.is_eq(c, k), l, c, k, {==}, h)
+
+def new.first(+l: L.Link, +c: U32, +h: {Tc.new(l, c) == None{} : Maybe<&2, Tc.Has>}) -> Ev.Every(k => Tc.Gone(Tc.Has, I.has([c], k), Tc.new(l, k), Tc.new(l, k))):
+  Ev.in(~First, ~new.know, ~new.goal, ~new.each, First{l, c}, h)
+
 # nobody had it
-def turn.none(+l: L.Link, +c: U32, h: {Tc.has(l, c) == None{} : Maybe<&2, Tc.Has>}) -> Tc.Turn(l, l, Nil{}, [c]):
-  Tuple{{==}, Ev.in(~Tc.Four, ~none.know, ~none.goal, ~none.each, Tc.Four{l, l, [c], Nil{}}, none.first(l, c, h))}
+def turn.none(+l: L.Link, +c: U32, +h: K.P2({Tc.has(l, c) == None{} : Maybe<&2, Tc.Has>}, {Tc.new(l, c) == None{} : Maybe<&2, Tc.Has>})) -> Tc.Turn(l, l, Nil{}, [c]):
+  Tuple{{==}, Ev.in(~Tc.Four, ~none.know, ~none.goal, ~none.each, Tc.Four{l, l, [c], Nil{}}, Tuple{none.first(l, c, K.p2.fst({Tc.has(l, c) == None{} : Maybe<&2, Tc.Has>}, {Tc.new(l, c) == None{} : Maybe<&2, Tc.Has>}, h)), new.first(l, c, K.p2.snd({Tc.has(l, c) == None{} : Maybe<&2, Tc.Has>}, {Tc.new(l, c) == None{} : Maybe<&2, Tc.Has>}, h))})}
 
 # the root of a call stays
 def root.free(+l: L.Link, +c: U32, +x: L.Call, +y: L.Call, +w: L.Who, +root: Maybe<&2, U32>, +rs: L.Us(), +h: {I.call(l, c) == Some{x} : Maybe<&2, L.Call>},
@@ -298,7 +326,7 @@ def free.new(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +rs: L.Us(), +os: L.U
   +g = {Tuple{Fn.free_new(l, St.Mid.d(q), St.Mid.g(q), c, node, w1, t0, under, root, is_open, w0, ans, parts, away, Nil{}, zs, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q), h, old),
     Rs.rest.back(j, w0, root, c, St.Mid.h(q), p, o, Rs.rest.work(m, w0, c, St.Mid.h(q), p, o, Rs.rest.put(l, St.Mid.h(q), c, L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, p, o, p, o, h, {==}, Rs.fits.of(l, St.Mid.h(q), p, o, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}, h, r),
       Rs.step.same(W.count(~Unit, parts), I.one_if(is_open && Maybe.is_some(&2, U32, under)), p, o), r)))} : St.Fine(b, with(q, Con{c, zs}, rs, os, ps), Nil{}, p, o)}
-  +t = {Tc.turn.then(l, j, b, Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, m, j, Nil{}, [c], Nil{}, Nil{}, Tc.turn.put(False{}, True{}, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, h, St.turn.opn(is_open, node, w1, t0, under, root, L.Runs.new{w0}, L.Runs.none{}, ans, ans, parts, away), {==}, Unit{}, Unit{}), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c)) : Tc.Turn(l, b, Nil{}, [c])}
+  +t = {Tc.turn.then(l, j, b, Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, m, j, Nil{}, [c], Nil{}, Nil{}, Tc.turn.put(False{}, True{}, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, h, St.turn.opn(is_open, node, w1, t0, under, root, L.Runs.new{w0}, L.Runs.none{}, ans, ans, parts, away), {==}, {==}, Unit{}), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c)) : Tc.Turn(l, b, Nil{}, [c])}
   +hr = {or.true(Bool.not(I.c.open(b, c) && (I.c.silent(b, c) && Bool.not(I.c.goes(b, c)))), I.x.freed(b, I.X{Nil{}, Con{c, zs}, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c), Equal.trans(Bool, I.of(b, c, y => I.there(U32, L.Call.root(y), (+r) => I.has(rs, r))), I.of(l, c, y => I.there(U32, L.Call.root(y), (+r) => I.has(rs, r))), True{}, root.free(l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, w0, root, rs, h, {==}), rooted(l, q, c, zs, rs, os, ps, L.Call{node, w1, t0, under, root, is_open, L.Runs.new{w0}, ans, parts, away}, h, old))) : {Bool.not(I.c.open(b, c) && (I.c.silent(b, c) && Bool.not(I.c.goes(b, c)))) || I.x.freed(b, I.X{Nil{}, Con{c, zs}, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c) == True{} : Bool}}
   then.more(l, b, L.Link.tidy(b, c), with(q, zs, rs, os, ps), p, o, Nil{}, [c], t, tidy.one(I.call(b, c), b, q, c, zs, rs, os, ps, p, o, {==}, g, hr))
 
@@ -312,7 +340,7 @@ def free.at(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +rs: L.Us(), +os: L.Us
   +g = {Tuple{Fa.free_at(l, St.Mid.d(q), St.Mid.g(q), c, node, w1, t0, under, root, is_open, w0, ans, parts, away, Nil{}, zs, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q), h, old),
     Rs.rest.back(j, w0, root, c, St.Mid.h(q), p, o, Rs.rest.work(m, w0, c, St.Mid.h(q), p, o, Rs.rest.put(l, St.Mid.h(q), c, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, p, o, p, o, h, {==}, Rs.fits.of(l, St.Mid.h(q), p, o, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, h, r),
       Rs.step.same(W.count(~Unit, parts), I.one_if(is_open && Maybe.is_some(&2, U32, under)), p, o), r)))} : St.Fine(b, with(q, Con{c, zs}, rs, os, ps), Nil{}, p, o)}
-  +t = {Tc.turn.then(l, j, b, Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, m, j, Nil{}, [c], Nil{}, Nil{}, Tc.turn.put(False{}, True{}, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, h, St.turn.opn(is_open, node, w1, t0, under, root, L.Runs.at{w0}, L.Runs.none{}, ans, ans, parts, away), {==}, Unit{}, Unit{}), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c)) : Tc.Turn(l, b, Nil{}, [c])}
+  +t = {Tc.turn.then(l, j, b, Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, m, j, Nil{}, [c], Nil{}, Nil{}, Tc.turn.put(False{}, True{}, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, h, St.turn.opn(is_open, node, w1, t0, under, root, L.Runs.at{w0}, L.Runs.none{}, ans, ans, parts, away), {==}, {==}, Unit{}), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c)) : Tc.Turn(l, b, Nil{}, [c])}
   +hr = {or.true(Bool.not(I.c.open(b, c) && (I.c.silent(b, c) && Bool.not(I.c.goes(b, c)))), I.x.freed(b, I.X{Nil{}, Con{c, zs}, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c), Equal.trans(Bool, I.of(b, c, y => I.there(U32, L.Call.root(y), (+r) => I.has(rs, r))), I.of(l, c, y => I.there(U32, L.Call.root(y), (+r) => I.has(rs, r))), True{}, root.free(l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, w0, root, rs, h, {==}), rooted(l, q, c, zs, rs, os, ps, L.Call{node, w1, t0, under, root, is_open, L.Runs.at{w0}, ans, parts, away}, h, old))) : {Bool.not(I.c.open(b, c) && (I.c.silent(b, c) && Bool.not(I.c.goes(b, c)))) || I.x.freed(b, I.X{Nil{}, Con{c, zs}, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c) == True{} : Bool}}
   then.more(l, b, L.Link.tidy(b, c), with(q, zs, rs, os, ps), p, o, Nil{}, [c], t, tidy.one(I.call(b, c), b, q, c, zs, rs, os, ps, p, o, {==}, g, hr))
 
@@ -326,21 +354,21 @@ def free.stop(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +rs: L.Us(), +os: L.
   +g = {Tuple{Fs.free_stop(l, St.Mid.d(q), St.Mid.g(q), c, node, w1, t0, under, root, is_open, w0, ans, parts, away, Nil{}, zs, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q), h, old),
     Rs.rest.back(j, w0, root, c, St.Mid.h(q), p, o, Rs.rest.work(m, w0, c, St.Mid.h(q), p, o, Rs.rest.put(l, St.Mid.h(q), c, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, p, o, p, o, h, {==}, Rs.fits.of(l, St.Mid.h(q), p, o, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, h, r),
       Rs.step.same(W.count(~Unit, parts), I.one_if(is_open && Maybe.is_some(&2, U32, under)), p, o), r)))} : St.Fine(b, with(q, Con{c, zs}, rs, os, ps), Nil{}, p, o)}
-  +t = {Tc.turn.then(l, j, b, Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, m, j, Nil{}, [c], Nil{}, Nil{}, Tc.turn.put(False{}, True{}, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, h, St.turn.opn(is_open, node, w1, t0, under, root, L.Runs.stop{w0}, L.Runs.none{}, ans, ans, parts, away), {==}, Unit{}, Unit{}), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c)) : Tc.Turn(l, b, Nil{}, [c])}
+  +t = {Tc.turn.then(l, j, b, Nil{}, [c], Nil{}, Nil{}, Tc.turn.then(l, m, j, Nil{}, [c], Nil{}, Nil{}, Tc.turn.put(False{}, True{}, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, h, St.turn.opn(is_open, node, w1, t0, under, root, L.Runs.stop{w0}, L.Runs.none{}, ans, ans, parts, away), {==}, {==}, Unit{}), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c)) : Tc.Turn(l, b, Nil{}, [c])}
   +hr = {or.true(Bool.not(I.c.open(b, c) && (I.c.silent(b, c) && Bool.not(I.c.goes(b, c)))), I.x.freed(b, I.X{Nil{}, Con{c, zs}, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c), Equal.trans(Bool, I.of(b, c, y => I.there(U32, L.Call.root(y), (+r) => I.has(rs, r))), I.of(l, c, y => I.there(U32, L.Call.root(y), (+r) => I.has(rs, r))), True{}, root.free(l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, w0, root, rs, h, {==}), rooted(l, q, c, zs, rs, os, ps, L.Call{node, w1, t0, under, root, is_open, L.Runs.stop{w0}, ans, parts, away}, h, old))) : {Bool.not(I.c.open(b, c) && (I.c.silent(b, c) && Bool.not(I.c.goes(b, c)))) || I.x.freed(b, I.X{Nil{}, Con{c, zs}, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c) == True{} : Bool}}
   then.more(l, b, L.Link.tidy(b, c), with(q, zs, rs, os, ps), p, o, Nil{}, [c], t, tidy.one(I.call(b, c), b, q, c, zs, rs, os, ps, p, o, {==}, g, hr))
 
-def free.tidy(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +rs: L.Us(), +os: L.Us(), +ps: L.Us(), +p: Nat, +o: Nat, +x: Maybe<&2, L.Call>, +h: {I.call(l, c) == x : Maybe<&2, L.Call>}, u: {Tc.has(l, c) == None{} : Maybe<&2, Tc.Has>}, +g: St.Fine(l, with(q, Con{c, zs}, rs, os, ps), Nil{}, p, o), +hr: {Bool.not(I.c.open(l, c) && (I.c.silent(l, c) && Bool.not(I.c.goes(l, c)))) || I.x.freed(l, I.X{Nil{}, Con{c, zs}, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c) == True{} : Bool}) ->
+def free.tidy(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +rs: L.Us(), +os: L.Us(), +ps: L.Us(), +p: Nat, +o: Nat, +x: Maybe<&2, L.Call>, +h: {I.call(l, c) == x : Maybe<&2, L.Call>}, u: K.P2({Tc.has(l, c) == None{} : Maybe<&2, Tc.Has>}, {Tc.new(l, c) == None{} : Maybe<&2, Tc.Has>}), +g: St.Fine(l, with(q, Con{c, zs}, rs, os, ps), Nil{}, p, o), +hr: {Bool.not(I.c.open(l, c) && (I.c.silent(l, c) && Bool.not(I.c.goes(l, c)))) || I.x.freed(l, I.X{Nil{}, Con{c, zs}, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c) == True{} : Bool}) ->
   Then(l, L.Link.tidy(l, c), with(q, zs, rs, os, ps), Nil{}, p, o, Nil{}, [c]):
   then.more(l, l, L.Link.tidy(l, c), with(q, zs, rs, os, ps), p, o, Nil{}, [c], turn.none(l, c, u), tidy.one(I.call(l, c), l, q, c, zs, rs, os, ps, p, o, {==}, g, hr))
 
 def free.one(m: Maybe<&2, L.Call>, +l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +rs: L.Us(), +os: L.Us(), +ps: L.Us(), +p: Nat, +o: Nat, +h: {I.call(l, c) == m : Maybe<&2, L.Call>}, +f: St.Fine(l, with(q, zs, rs, Con{c, os}, ps), Nil{}, p, o)) -> Then(l, freed.tidied(m, l, c), with(q, zs, rs, os, ps), Nil{}, p, o, Nil{}, [c]):
   match m:
     case None{}:
-      free.tidy(l, q, c, zs, rs, os, ps, p, o, None{}, h, (%Equal.sym(Maybe<&2, L.Call>, I.call(l, c), None{}, h) : {I.by(L.Call, Tc.Has, _, Tc.Call.has) == None{} : Maybe<&2, Tc.Has>}; {==}),
+      free.tidy(l, q, c, zs, rs, os, ps, p, o, None{}, h, Tuple{(%Equal.sym(Maybe<&2, L.Call>, I.call(l, c), None{}, h) : {I.by(L.Call, Tc.Has, _, Tc.Call.has) == None{} : Maybe<&2, Tc.Has>}; {==}), (%Equal.sym(Maybe<&2, L.Call>, I.call(l, c), None{}, h) : {I.by(L.Call, Tc.Has, _, Tc.Call.new) == None{} : Maybe<&2, Tc.Has>}; {==})},
         none.free(l, q, c, zs, rs, os, ps, p, o, f, no.of(l, c, h, I.c.idle(l, c))), or.left(Bool.not(I.c.open(l, c) && (I.c.silent(l, c) && Bool.not(I.c.goes(l, c)))), I.x.freed(l, I.X{Nil{}, Con{c, zs}, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c), St.there.no(l, c, h, y => L.Call.is_open(y), I.c.silent(l, c) && Bool.not(I.c.goes(l, c)))))
     case Some{L.Call{+node, +w1, +t0, +under, +root, +is_open, L.Runs.none{}, +ans, +parts, +away}}:
-      free.tidy(l, q, c, zs, rs, os, ps, p, o, Some{L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}}, h, Tc.ask.at(Tc.Has, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, Tc.Call.has, h),
+      free.tidy(l, q, c, zs, rs, os, ps, p, o, Some{L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}}, h, Tuple{Tc.ask.at(Tc.Has, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, Tc.Call.has, h), Tc.ask.at(Tc.Has, l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, Tc.Call.new, h)},
         none.free(l, q, c, zs, rs, os, ps, p, o, f, or.true(Bool.not(I.c.has(l, c)), I.c.idle(l, c), At.of.at(l, c, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, y => L.Runs.is_none(L.Call.runs(y)), h))),
         or.true(Bool.not(I.c.open(l, c) && (I.c.silent(l, c) && Bool.not(I.c.goes(l, c)))), I.x.freed(l, I.X{Nil{}, Con{c, zs}, rs, os, ps, St.Mid.bs(q), St.Mid.ov(q), St.Mid.di(q)}, c), rooted(l, q, c, zs, rs, os, ps, L.Call{node, w1, t0, under, root, is_open, L.Runs.none{}, ans, parts, away}, h, fine.spots(l, with(q, zs, rs, Con{c, os}, ps), Nil{}, p, o, f))))
     case Some{L.Call{+node, +w1, +t0, +under, +root, +is_open, L.Runs.new{+w0}, +ans, +parts, +away}}:

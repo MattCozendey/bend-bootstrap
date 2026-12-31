@@ -176,6 +176,14 @@ def Less(-A: Data, b: Bool, m: Maybe<&2, A>, -a: Maybe<&2, A>) -> Data:
     case False{}:
       Few(A, m, a)
 
+# b: it is gone
+def Gone(-A: Data, b: Bool, m: Maybe<&2, A>, -a: Maybe<&2, A>) -> Data:
+  match b:
+    case True{}:
+      {m == None{} : Maybe<&2, A>}
+    case False{}:
+      Few(A, m, a)
+
 def few.same(-A: Data, m: Maybe<&2, A>) -> Few(A, m, m):
   match m:
     case Some{_}:
@@ -208,6 +216,29 @@ def less.then(-A: Data, b: Bool, c: Bool, n: Maybe<&2, A>, -m: Maybe<&2, A>, -a:
       Unit{}
     case False{} True{}:
       Unit{}
+    case False{} False{}:
+      few.then(A, n, m, a, f, g)
+
+def few.none(-A: Data, n: Maybe<&2, A>, f: Few(A, n, None{})) -> {n == None{} : Maybe<&2, A>}:
+  match n:
+    case Some{x}:
+      Equal.sym(Maybe<&2, A>, None{}, Some{x}, f)
+    case None{}:
+      {==}
+
+def gone.of(-A: Data, b: Bool, m: Maybe<&2, A>, -a: Maybe<&2, A>, e: {b == True{} : Bool} -> {m == None{} : Maybe<&2, A>}, f: Few(A, m, a)) -> Gone(A, b, m, a):
+  match b:
+    case True{}:
+      e({==})
+    case False{}:
+      f
+
+def gone.then(-A: Data, b: Bool, c: Bool, n: Maybe<&2, A>, -m: Maybe<&2, A>, -a: Maybe<&2, A>, f: Gone(A, b, n, m), g: Gone(A, c, m, a)) -> Gone(A, b || c, n, a):
+  match b c:
+    case True{} _:
+      f
+    case False{} True{}:
+      few.none(A, n, (%g : Few(A, n, _); f))
     case False{} False{}:
       few.then(A, n, m, a, f, g)
 
@@ -251,10 +282,10 @@ def calm(l: L.Link) -> Calm:
     case L.Link{main, cap, slots, _, shapes, _, one, two, out, places, ask, asked, _, gone}:
       Calm{main, cap, slots, bones(shapes), calm.side(one), calm.side(two), calm.side(out), places, ask, asked, gone}
 
-# from l to m: cut are the calls that are not open any longer, done those that nobody has any longer. No call is new, and only one that is done can have a new value
+# from l to m: cut are the calls that are not open any longer, done those that nobody has any longer. No call is new, one that is done is not, and only that one can have a new value
 def Turn.at(-l: L.Link, -m: L.Link, -cut: L.Us(), -done: L.Us(), +k: U32) -> Data:
   K.P2({opn(m, k) == Tb.pick(Opn, I.has(cut, k), None{}, opn(l, k)) : Maybe<&2, Opn>}, K.P2({has(m, k) == Tb.pick(Has, I.has(done, k), None{}, has(l, k)) : Maybe<&2, Has>},
-    K.P2(Few(Has, new(m, k), new(l, k)), Less(Val, I.has(done, k), val(m, k), val(l, k)))))
+    K.P2(Gone(Has, I.has(done, k), new(m, k), new(l, k)), Less(Val, I.has(done, k), val(m, k), val(l, k)))))
 
 def Turn(-l: L.Link, -m: L.Link, -cut: L.Us(), -done: L.Us()) -> Data:
   K.P2({calm(m) == calm(l) : Calm}, Ev.Every(k => Turn.at(l, m, cut, done, k)))
@@ -289,12 +320,16 @@ def then.less(-B: Data, -a: Maybe<&2, B>, -b: Maybe<&2, B>, c: Maybe<&2, B>, +xs
   %Equal.sym(Bool, I.has(List.append(&2, U32, ys, xs), k), I.has(ys, k) || I.has(xs, k), At.in.append(ys, xs, k)) : Less(B, _, c, a)
   less.then(B, I.has(ys, k), I.has(xs, k), c, b, a, f, g)
 
+def then.gone(-B: Data, -a: Maybe<&2, B>, -b: Maybe<&2, B>, c: Maybe<&2, B>, +xs: L.Us(), +ys: L.Us(), +k: U32, f: Gone(B, I.has(ys, k), c, b), g: Gone(B, I.has(xs, k), b, a)) -> Gone(B, I.has(List.append(&2, U32, ys, xs), k), c, a):
+  %Equal.sym(Bool, I.has(List.append(&2, U32, ys, xs), k), I.has(ys, k) || I.has(xs, k), At.in.append(ys, xs, k)) : Gone(B, _, c, a)
+  gone.then(B, I.has(ys, k), I.has(xs, k), c, b, a, f, g)
+
 def then.two(-l: L.Link, -m: L.Link, +n: L.Link, +c1: L.Us(), +d1: L.Us(), +c2: L.Us(), +d2: L.Us(), +k: U32, a: Turn.at(l, m, c1, d1, k), b: Turn.at(m, n, c2, d2, k)) ->
   Turn.at(l, n, List.append(&2, U32, c2, c1), List.append(&2, U32, d2, d1), k):
   match a b:
     case Tuple{a1, Tuple{a2, Tuple{a3, a4}}} Tuple{b1, Tuple{b2, Tuple{b3, b4}}}:
       Tuple{then.one(Opn, opn(l, k), opn(m, k), opn(n, k), c1, c2, k, a1, b1), Tuple{then.one(Has, has(l, k), has(m, k), has(n, k), d1, d2, k, a2, b2),
-        Tuple{few.then(Has, new(n, k), new(m, k), new(l, k), b3, a3), then.less(Val, val(l, k), val(m, k), val(n, k), d1, d2, k, b4, a4)}}}
+        Tuple{then.gone(Has, new(l, k), new(m, k), new(n, k), d1, d2, k, b3, a3), then.less(Val, val(l, k), val(m, k), val(n, k), d1, d2, k, b4, a4)}}}
 
 def then.each(+q: Then, +hs: then.know(q), +k: U32) -> then.goal(q, k):
   match q hs:
@@ -345,7 +380,7 @@ type Put is Data:
 def put.know(q: Put) -> Data:
   match q:
     case Put{b1, b2, l, c, x, y}:
-      K.P2({I.call(l, c) == Some{x} : Maybe<&2, L.Call>}, K.P2({Call.opn(y) == Tb.pick(Opn, b1, None{}, Call.opn(x)) : Maybe<&2, Opn>}, K.P2({Call.has(y) == Tb.pick(Has, b2, None{}, Call.has(x)) : Maybe<&2, Has>}, K.P2(Few(Has, Call.new(y), Call.new(x)), Less(Val, b2, Call.val(y), Call.val(x))))))
+      K.P2({I.call(l, c) == Some{x} : Maybe<&2, L.Call>}, K.P2({Call.opn(y) == Tb.pick(Opn, b1, None{}, Call.opn(x)) : Maybe<&2, Opn>}, K.P2({Call.has(y) == Tb.pick(Has, b2, None{}, Call.has(x)) : Maybe<&2, Has>}, K.P2(Gone(Has, b2, Call.new(y), Call.new(x)), Less(Val, b2, Call.val(y), Call.val(x))))))
 
 def put.goal(q: Put, +k: U32) -> Data:
   match q:
@@ -372,6 +407,22 @@ def put.new(-B: Data, d: Bool, l: L.Link, +c: U32, +k: U32, -u: Maybe<&2, B>, q:
     case False{}:
       few.same(B, ask(B, l, k, q))
 
+def put.not(-B: Data, d: Bool, l: L.Link, +c: U32, +k: U32, -u: Maybe<&2, B>, q: L.Call -> Maybe<&2, B>, e: {u == None{} : Maybe<&2, B>}) -> Gone(B, d, Tb.pick(B, d, u, ask(B, l, k, q)), ask(B, l, k, q)):
+  match d:
+    case True{}:
+      e
+    case False{}:
+      few.same(B, ask(B, l, k, q))
+
+def put.gone(-B: Data, b: Bool, +l: L.Link, +c: U32, -x: L.Call, +y: L.Call, +k: U32, q: L.Call -> Maybe<&2, B>, h: {I.call(l, c) == Some{x} : Maybe<&2, L.Call>}, f: Gone(B, b, q(y), q(x))) -> Gone(B, I.has(one(b, c), k), ask(B, L.Link.put(l, c, y), k, q), ask(B, l, k, q)):
+  match b:
+    case True{}:
+      %At.or.false(U32.is_eq(c, k)) : Gone(B, _, ask(B, L.Link.put(l, c, y), k, q), ask(B, l, k, q))
+      %Equal.sym(Maybe<&2, B>, ask(B, L.Link.put(l, c, y), k, q), Tb.pick(B, U32.is_eq(c, k), q(y), ask(B, l, k, q)), ask.put(B, l, c, y, k, q)) : Gone(B, U32.is_eq(c, k), _, ask(B, l, k, q))
+      put.not(B, U32.is_eq(c, k), l, c, k, q(y), q, f)
+    case False{}:
+      put.few(B, l, c, x, y, k, q, h, f)
+
 def put.less(-B: Data, b: Bool, +l: L.Link, +c: U32, -x: L.Call, +y: L.Call, +k: U32, q: L.Call -> Maybe<&2, B>, h: {I.call(l, c) == Some{x} : Maybe<&2, L.Call>}, f: Less(B, b, q(y), q(x))) -> Less(B, I.has(one(b, c), k), ask(B, L.Link.put(l, c, y), k, q), ask(B, l, k, q)):
   match b:
     case True{}:
@@ -384,7 +435,7 @@ def put.less(-B: Data, b: Bool, +l: L.Link, +c: U32, -x: L.Call, +y: L.Call, +k:
 def put.each(+q: Put, +hs: put.know(q), +k: U32) -> put.goal(q, k):
   match q hs:
     case Put{+b1, +b2, +l, +c, +x, +y} Tuple{+h, Tuple{+e, Tuple{+f, Tuple{+fn, +fv}}}}:
-      Tuple{put.one(Opn, b1, l, c, x, y, Call.opn, k, h, e), Tuple{put.one(Has, b2, l, c, x, y, Call.has, k, h, f), Tuple{put.few(Has, l, c, x, y, k, Call.new, h, fn), put.less(Val, b2, l, c, x, y, k, Call.val, h, fv)}}}
+      Tuple{put.one(Opn, b1, l, c, x, y, Call.opn, k, h, e), Tuple{put.one(Has, b2, l, c, x, y, Call.has, k, h, f), Tuple{put.gone(Has, b2, l, c, x, y, k, Call.new, h, fn), put.less(Val, b2, l, c, x, y, k, Call.val, h, fv)}}}
 
 def put.calm(l: L.Link, -c: U32, -y: L.Call) -> {calm(L.Link.put(l, c, y)) == calm(l) : Calm}:
   match l:
@@ -392,7 +443,7 @@ def put.calm(l: L.Link, -c: U32, -y: L.Call) -> {calm(L.Link.put(l, c, y)) == ca
       {==}
 
 def turn.put(+b1: Bool, +b2: Bool, +l: L.Link, +c: U32, +x: L.Call, +y: L.Call, +h: {I.call(l, c) == Some{x} : Maybe<&2, L.Call>}, +e: {Call.opn(y) == Tb.pick(Opn, b1, None{}, Call.opn(x)) : Maybe<&2, Opn>},
-  +f: {Call.has(y) == Tb.pick(Has, b2, None{}, Call.has(x)) : Maybe<&2, Has>}, +fn: Few(Has, Call.new(y), Call.new(x)), +fv: Less(Val, b2, Call.val(y), Call.val(x))) -> Turn(l, L.Link.put(l, c, y), one(b1, c), one(b2, c)):
+  +f: {Call.has(y) == Tb.pick(Has, b2, None{}, Call.has(x)) : Maybe<&2, Has>}, +fn: Gone(Has, b2, Call.new(y), Call.new(x)), +fv: Less(Val, b2, Call.val(y), Call.val(x))) -> Turn(l, L.Link.put(l, c, y), one(b1, c), one(b2, c)):
   Tuple{put.calm(l, c, y), Ev.in(~Put, ~put.know, ~put.goal, ~put.each, Put{b1, b2, l, c, x, y}, Tuple{h, Tuple{e, Tuple{f, Tuple{fn, fv}}}})}
 
 # A call is taken out
