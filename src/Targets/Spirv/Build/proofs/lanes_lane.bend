@@ -22,11 +22,13 @@ import ../../Machine/proofs/passes.bend as Pa
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
+import ./lanes_boots.bend as Bo
+import ./lanes_went.bend as We
 
 # Runs
 # ----
 
-# Which lane, in which dispatch, and where it began: a is what the lanes did, the first lane was j turns after its call, and bs are the buffers. most: no call takes more turns
+# Which lane, in which dispatch, and where it began: a is what the lanes did, the first lane had j turns left in its call, and bs are the buffers. most: no call takes more turns
 type Here is Data:
   Here{t: N.Turn, d: M.Disp, l: Nat, w0: Nat, most: Nat, a: S.All, j: Nat, bs: Mm.Buffers}
 
@@ -120,26 +122,18 @@ def End() -> Sh.Code:
 # The state
 # ---------
 
-# STAND-IN for a text of simrole and lanescells: the first lane is j turns after its call, as in N.Walk
-def Since(+t: N.Turn, +a: S.All, +j: Nat, +bs: Mm.Buffers) -> Data:
-  Unit
-
-# STAND-IN for Went of lanes_went.bend (wip/simrole 49629d62d), with its arguments: what the lane l did, from a, j and bs to b, i and u. The first lane made some progress. Another one left all that counts as it was
-def Went(+t: N.Turn, +most: Nat, +l: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers, +b: S.All, +i: Nat, +u: Mm.Buffers) -> Data:
-  Unit
-
 # before its first turn the first lane made no progress yet: then it is as another lane, which left all as it was
-def Went.now(moved: Bool, +t: N.Turn, +most: Nat, +l: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers, +b: S.All, +i: Nat, +u: Mm.Buffers) -> Data:
+def Went.now(moved: Bool, +t: N.Turn, +l: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers, +b: S.All, +i: Nat, +u: Mm.Buffers) -> Data:
   match moved:
     case True{}:
-      Went(t, most, l, a, j, bs, b, i, u)
+      We.Went(t, l, a, j, bs, b, i, u)
     case False{}:
-      Gc.Alt(Went(t, most, l, a, j, bs, b, i, u), Went(t, most, 1n+l, a, j, bs, b, i, u))
+      Gc.Alt(We.Went(t, l, a, j, bs, b, i, u), We.Went(t, 1n+l, a, j, bs, b, i, u))
 
-# THE STATE AFTER THE LANE, in the buffers u: what the lanes do now, how far the first one is, and what this one did
+# THE STATE AFTER THE LANE, in the buffers u: what the lanes do now, how far the first one is, and what this one did. No buffer gets longer or shorter
 def After(moved: Bool, +h: Here, +u: Mm.Buffers) -> Type:
   Sigma<&2, &1, S.All, b => Sigma<&2, &1, Nat, i => N.Means(Here.t(h), b) & Gc.And(N.Within(Here.t(h), 1n+Here.l(h), Here.w0(h), b, u), Gc.And(M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), u),
-    Gc.And(Since(Here.t(h), b, i, u), Went.now(moved, Here.t(h), Here.most(h), Here.l(h), Here.a(h), Here.j(h), Here.bs(h), b, i, u))))>>
+    Gc.And(Bo.Sizes(Here.bs(h), u), Gc.And(We.Since(Here.t(h), Here.most(h), b, i, u), Went.now(moved, Here.t(h), Here.l(h), Here.a(h), Here.j(h), Here.bs(h), b, i, u)))))>>
 
 # WHEN THE LANE ENDS HERE, this is the state after it
 def Rests(moved: Bool, +h: Here, +x: Me.St) -> Type:
@@ -253,7 +247,7 @@ def Turn.e(t: N.Turn) -> U32:
 
 # the state after the lanes before this one, in the buffers u
 def Before(+h: Here, +u: Mm.Buffers) -> Type:
-  N.Means(Here.t(h), Here.a(h)) & Gc.And(N.Within(Here.t(h), Here.l(h), Here.w0(h), Here.a(h), u), Since(Here.t(h), Here.a(h), Here.j(h), u))
+  N.Means(Here.t(h), Here.a(h)) & Gc.And(N.Within(Here.t(h), Here.l(h), Here.w0(h), Here.a(h), u), We.Since(Here.t(h), Here.most(h), Here.a(h), Here.j(h), u))
 
 # THE LANE DECIDES. The state is still the one after l lanes, and now this lane knows the epoch
 def Decides(+h: Here, +x: Me.St) -> Type:

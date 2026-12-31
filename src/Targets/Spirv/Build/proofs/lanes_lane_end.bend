@@ -20,6 +20,8 @@ import ../../Machine/group.bend as G
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
+import ./lanes_boots.bend as Bo
+import ./lanes_went.bend as We
 import ./lanes_lane.bend as L
 
 # The first half of Group.end, in its order. Skip and the seven words come after the board there, which reads none of these words
@@ -96,7 +98,7 @@ def Open(+t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
 # as L.After
 def After.open(moved: Bool, +h: L.Here, +u: Mm.Buffers) -> Type:
   Sigma<&2, &1, S.All, b => Sigma<&2, &1, Nat, i => N.Means(L.Here.t(h), b) & Gc.And(Open(L.Here.t(h), L.Here.l(h), L.Here.w0(h), b, u), Gc.And(M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), u),
-    Gc.And(L.Since(L.Here.t(h), b, i, u), L.Went.now(moved, L.Here.t(h), L.Here.most(h), L.Here.l(h), L.Here.a(h), L.Here.j(h), L.Here.bs(h), b, i, u))))>>
+    Gc.And(Bo.Sizes(L.Here.bs(h), u), Gc.And(We.Since(L.Here.t(h), L.Here.most(h), b, i, u), L.Went.now(moved, L.Here.t(h), L.Here.l(h), L.Here.a(h), L.Here.j(h), L.Here.bs(h), b, i, u)))))>>
 
 # WHAT AN OWNER SHOWS OF x: the lane has its constant variables, and when it saves its words here, the state is Open
 def Saved(moved: Bool, +h: L.Here, +x: Me.St) -> Type:

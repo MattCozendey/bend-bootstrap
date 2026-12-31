@@ -447,6 +447,8 @@ import ./Targets/shared/roles/proofs/push_kinds.bend as RolesPushKinds
 import ./Targets/shared/roles/proofs/frames_alive.bend as RolesFramesAlive
 import ./Targets/Spirv/Build/proofs/lanes_joined.bend as SpirvLanesJoined
 import ./Targets/Spirv/Build/proofs/lanes_past.bend as SpirvLanesPast
+import ./Targets/Spirv/Build/proofs/lanes_back.bend as SpirvLanesBack
+import ./Targets/Spirv/Build/proofs/lanes_popped.bend as SpirvLanesPopped
 import ./Targets/shared/roles/proofs/now_placed.bend as RolesNowPlaced
 import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
 import ./Targets/shared/roles/proofs/live_laws.bend as RolesLiveLaws
@@ -456,8 +458,6 @@ import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
 import ./Targets/shared/roles/proofs/main_step.bend as RolesMainStep
 import ./Targets/shared/roles/proofs/main_step_law.bend as RolesMainStepLaw
 import ./Targets/shared/roles/proofs/main_here.bend as RolesMainHere
-import ./Targets/Spirv/Build/proofs/lanes_back.bend as SpirvLanesBack
-import ./Targets/Spirv/Build/proofs/lanes_popped.bend as SpirvLanesPopped
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
