@@ -128,6 +128,7 @@ import ./Targets/Pair/proofs/link/homes_step.bend as PairHomeStepProof
 import ./Targets/Pair/proofs/link/solo_owns.bend as PairSoloOwnsProof
 import ./Targets/Pair/proofs/link/solo_ready.bend as PairSoloReadyProof
 import ./Targets/Pair/proofs/top_goes.bend as PairTopGoesProof
+import ./Targets/Pair/proofs/link/pair_p_calm.bend as PairCalmProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Runtime/proofs/lane_regs.bend as LaneRegs
 import ./Compiler/Runtime/proofs/lane_base.bend as LaneBase
