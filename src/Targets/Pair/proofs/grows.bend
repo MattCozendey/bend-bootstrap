@@ -285,23 +285,21 @@ def external(~X: Data, ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&
 # The records of a reply
 # ----------------------
 
-def published(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, e: Env(X), +k: Nat, +x: X, -q: T.Bytes(), +a: Nat, +n: Nat, link: Maybe<&2, R.Reach>, bs: Maybe<&2, T.Bytes()>,
+def published(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, e: Env(X), +k: Nat, +x: X, -q: T.Bytes(), +a: Nat, +n: Nat, reach: R.Reach, bs: Maybe<&2, T.Bytes()>,
   eq: {read(x)(a)(n) == bs : Maybe<&2, T.Bytes()>}) ->
-  Grown(X, Shown(X, read, k, H.Pulse.reply{x, q}, False{}), Env.core(X, e), After(X, B.publish.one(~X, e, k, a, n, link, bs))):
-  match e link bs:
-    case M.Env{p, l, M.Mail{+t, m}, rs, seen} Some{R.Reach.never{}} Some{+b}:
+  Grown(X, Shown(X, read, k, H.Pulse.reply{x, q}, False{}), Env.core(X, e), After(X, B.publish.one(~X, e, k, a, n, reach, bs))):
+  match e reach bs:
+    case M.Env{p, l, M.Mail{+t, m}, rs, seen} R.Reach.never{} Some{+b}:
       stored(~X, Shown(X, read, k, H.Pulse.reply{x, q}, False{}), p, l, t, m, rs, seen, None{}, 0n, n, Some{b}, Tuple{Unit{}, Unit{}})
-    case M.Env{p, l, M.Mail{+t, m}, rs, seen} Some{R.Reach.between{}} Some{+b}:
+    case M.Env{p, l, M.Mail{+t, m}, rs, seen} R.Reach.between{} Some{+b}:
       stored(~X, Shown(X, read, k, H.Pulse.reply{x, q}, False{}), p, l, t, m, rs, seen, Some{k}, a, n, None{}, Tuple{Unit{}, Tuple{{==}, Tuple{{==}, Tuple{b, eq}}}})
-    case M.Env{p, l, M.Mail{+t, m}, rs, seen} Some{R.Reach.always{}} Some{+b}:
+    case M.Env{p, l, M.Mail{+t, m}, rs, seen} R.Reach.always{} Some{+b}:
       stored(~X, Shown(X, read, k, H.Pulse.reply{x, q}, False{}), p, l, t, m, rs, seen, Some{k}, a, n, None{}, Tuple{Unit{}, Tuple{{==}, Tuple{{==}, Tuple{b, eq}}}})
-    case M.Env{p, _, M.Mail{t, m}, _, _} Some{R.Reach.never{}} None{}:
+    case M.Env{p, _, M.Mail{t, m}, _, _} R.Reach.never{} None{}:
       same(X, Shown(X, read, k, H.Pulse.reply{x, q}, False{}), Core{p, M.Mail{t, m}})
-    case M.Env{p, _, M.Mail{t, m}, _, _} Some{R.Reach.between{}} None{}:
+    case M.Env{p, _, M.Mail{t, m}, _, _} R.Reach.between{} None{}:
       same(X, Shown(X, read, k, H.Pulse.reply{x, q}, False{}), Core{p, M.Mail{t, m}})
-    case M.Env{p, _, M.Mail{t, m}, _, _} Some{R.Reach.always{}} None{}:
-      same(X, Shown(X, read, k, H.Pulse.reply{x, q}, False{}), Core{p, M.Mail{t, m}})
-    case M.Env{p, _, M.Mail{t, m}, _, _} None{} _:
+    case M.Env{p, _, M.Mail{t, m}, _, _} R.Reach.always{} None{}:
       same(X, Shown(X, read, k, H.Pulse.reply{x, q}, False{}), Core{p, M.Mail{t, m}})
 
 def next(~X: Data, -ok: Put -> Data, -m: Core<X>, r: H.Response<Env(X)>, +h: T.Bytes(), -go: Env(X) -> H.Part -> H.Response<Env(X)>, hr: Grown(X, ok, m, After(X, r)),
@@ -339,28 +337,25 @@ def next(~X: Data, -ok: Put -> Data, -m: Core<X>, r: H.Response<Env(X)>, +h: T.B
     case H.Response{_, H.Answer.not_done{}}:
       hr
 
-def link(~X: Data, e: Env(X), +k: Nat, +dest: Nat) -> Maybe<&2, R.Reach>:
-  Bool.pick(Maybe<&2, R.Reach>, Nat.is_eq(k, dest), Some{R.Reach.never{}}, M.route(~X, ~T.Bytes(), e, k, dest))
-
 def all(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, entries: List<&2, Q.Entry>, +x: X, -q: T.Bytes(), +e: Env(X), +k: Nat, +head: T.Bytes(), +rev: List<&2, H.Part>) ->
   Grown(X, Shown(X, read, k, H.Pulse.reply{x, q}, False{}), Env.core(X, e), After(X, B.publish.all(~X, ~read, entries, x, e, k, head, rev))):
   match entries:
     case Nil{}:
       same(X, Shown(X, read, k, H.Pulse.reply{x, q}, False{}), Env.core(X, e))
-    case Con{Q.Entry{_, 0n, 0n, Con{a, b}}, tail}:
+    case Con{Q.Entry{0n, 0n, Con{a, b}}, tail}:
       all(~X, ~read, tail, x, q, e, k, head, Con{H.Part{H.Range{0n, 0n, 0n, 0n}, Con{a, b}}, rev})
-    case Con{Q.Entry{+dest, 0n, 0n, Nil{}}, +tail}:
-      next(~X, Shown(X, read, k, H.Pulse.reply{x, q}, False{}), Env.core(X, e), B.publish.one(~X, e, k, 0n, 0n, link(~X, e, k, dest), read(x)(0n)(0n)), Nil{},
+    case Con{Q.Entry{0n, 0n, Nil{}}, +tail}:
+      next(~X, Shown(X, read, k, H.Pulse.reply{x, q}, False{}), Env.core(X, e), B.publish.one(~X, e, k, 0n, 0n, M.gives(~X, ~T.Bytes(), e, k), read(x)(0n)(0n)), Nil{},
         g => part => B.publish.all(~X, ~read, tail, x, g, k, head, Con{part, rev}),
-        published(~X, ~read, e, k, x, q, 0n, 0n, link(~X, e, k, dest), read(x)(0n)(0n), {==}), +g => +part => all(~X, ~read, tail, x, q, g, k, head, Con{part, rev}))
-    case Con{Q.Entry{+dest, 0n, 1n+(+n), +h}, +tail}:
-      next(~X, Shown(X, read, k, H.Pulse.reply{x, q}, False{}), Env.core(X, e), B.publish.one(~X, e, k, 0n, 1n+n, link(~X, e, k, dest), read(x)(0n)(1n+n)), h,
+        published(~X, ~read, e, k, x, q, 0n, 0n, M.gives(~X, ~T.Bytes(), e, k), read(x)(0n)(0n), {==}), +g => +part => all(~X, ~read, tail, x, q, g, k, head, Con{part, rev}))
+    case Con{Q.Entry{0n, 1n+(+n), +h}, +tail}:
+      next(~X, Shown(X, read, k, H.Pulse.reply{x, q}, False{}), Env.core(X, e), B.publish.one(~X, e, k, 0n, 1n+n, M.gives(~X, ~T.Bytes(), e, k), read(x)(0n)(1n+n)), h,
         g => part => B.publish.all(~X, ~read, tail, x, g, k, head, Con{part, rev}),
-        published(~X, ~read, e, k, x, q, 0n, 1n+n, link(~X, e, k, dest), read(x)(0n)(1n+n), {==}), +g => +part => all(~X, ~read, tail, x, q, g, k, head, Con{part, rev}))
-    case Con{Q.Entry{+dest, 1n+(+a), +n, +h}, +tail}:
-      next(~X, Shown(X, read, k, H.Pulse.reply{x, q}, False{}), Env.core(X, e), B.publish.one(~X, e, k, 1n+a, n, link(~X, e, k, dest), read(x)(1n+a)(n)), h,
+        published(~X, ~read, e, k, x, q, 0n, 1n+n, M.gives(~X, ~T.Bytes(), e, k), read(x)(0n)(1n+n), {==}), +g => +part => all(~X, ~read, tail, x, q, g, k, head, Con{part, rev}))
+    case Con{Q.Entry{1n+(+a), +n, +h}, +tail}:
+      next(~X, Shown(X, read, k, H.Pulse.reply{x, q}, False{}), Env.core(X, e), B.publish.one(~X, e, k, 1n+a, n, M.gives(~X, ~T.Bytes(), e, k), read(x)(1n+a)(n)), h,
         g => part => B.publish.all(~X, ~read, tail, x, g, k, head, Con{part, rev}),
-        published(~X, ~read, e, k, x, q, 1n+a, n, link(~X, e, k, dest), read(x)(1n+a)(n), {==}), +g => +part => all(~X, ~read, tail, x, q, g, k, head, Con{part, rev}))
+        published(~X, ~read, e, k, x, q, 1n+a, n, M.gives(~X, ~T.Bytes(), e, k), read(x)(1n+a)(n), {==}), +g => +part => all(~X, ~read, tail, x, q, g, k, head, Con{part, rev}))
 
 def packet(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, +x: X, -q: T.Bytes(), +e: Env(X), +k: Nat, p: Maybe<&2, Q.Packet>, port: Maybe<&2, H.Port>) ->
   Grown(X, Shown(X, read, k, H.Pulse.reply{x, q}, False{}), Env.core(X, e), After(X, Maybe.default(&2, H.Response<Env(X)>, Maybe.map(&2, Q.Packet, H.Response<Env(X)>,
@@ -459,14 +454,14 @@ def all.lost(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, entries: 
   match entries:
     case Nil{}:
       {==}
-    case Con{Q.Entry{_, 0n, 0n, Con{a, b}}, tail}:
+    case Con{Q.Entry{0n, 0n, Con{a, b}}, tail}:
       all.lost(~X, ~read, tail, x, e, k, head, Con{H.Part{H.Range{0n, 0n, 0n, 0n}, Con{a, b}}, rev})
-    case Con{Q.Entry{+dest, 0n, 0n, Nil{}}, +tail}:
-      next.lost(~X, B.publish.one(~X, e, k, 0n, 0n, link(~X, e, k, dest), read(x)(0n)(0n)), Nil{}, g => part => B.publish.all(~X, ~read, tail, x, g, k, head, Con{part, rev}), +g => +part => all.lost(~X, ~read, tail, x, g, k, head, Con{part, rev}))
-    case Con{Q.Entry{+dest, 0n, 1n+(+n), +h}, +tail}:
-      next.lost(~X, B.publish.one(~X, e, k, 0n, 1n+n, link(~X, e, k, dest), read(x)(0n)(1n+n)), h, g => part => B.publish.all(~X, ~read, tail, x, g, k, head, Con{part, rev}), +g => +part => all.lost(~X, ~read, tail, x, g, k, head, Con{part, rev}))
-    case Con{Q.Entry{+dest, 1n+(+a), +n, +h}, +tail}:
-      next.lost(~X, B.publish.one(~X, e, k, 1n+a, n, link(~X, e, k, dest), read(x)(1n+a)(n)), h, g => part => B.publish.all(~X, ~read, tail, x, g, k, head, Con{part, rev}), +g => +part => all.lost(~X, ~read, tail, x, g, k, head, Con{part, rev}))
+    case Con{Q.Entry{0n, 0n, Nil{}}, +tail}:
+      next.lost(~X, B.publish.one(~X, e, k, 0n, 0n, M.gives(~X, ~T.Bytes(), e, k), read(x)(0n)(0n)), Nil{}, g => part => B.publish.all(~X, ~read, tail, x, g, k, head, Con{part, rev}), +g => +part => all.lost(~X, ~read, tail, x, g, k, head, Con{part, rev}))
+    case Con{Q.Entry{0n, 1n+(+n), +h}, +tail}:
+      next.lost(~X, B.publish.one(~X, e, k, 0n, 1n+n, M.gives(~X, ~T.Bytes(), e, k), read(x)(0n)(1n+n)), h, g => part => B.publish.all(~X, ~read, tail, x, g, k, head, Con{part, rev}), +g => +part => all.lost(~X, ~read, tail, x, g, k, head, Con{part, rev}))
+    case Con{Q.Entry{1n+(+a), +n, +h}, +tail}:
+      next.lost(~X, B.publish.one(~X, e, k, 1n+a, n, M.gives(~X, ~T.Bytes(), e, k), read(x)(1n+a)(n)), h, g => part => B.publish.all(~X, ~read, tail, x, g, k, head, Con{part, rev}), +g => +part => all.lost(~X, ~read, tail, x, g, k, head, Con{part, rev}))
 
 def packet.lost(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, +x: X, +e: Env(X), +k: Nat, p: Maybe<&2, Q.Packet>, port: Maybe<&2, H.Port>) ->
   {Lost(X, Maybe.default(&2, H.Response<Env(X)>, Maybe.map(&2, Q.Packet, H.Response<Env(X)>, p => B.publish.packet(~X, ~read, x, e, k, p, port), p), H.Response{e, H.Answer.unsupported{}})) == False{} : Bool}:

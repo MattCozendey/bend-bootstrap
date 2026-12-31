@@ -118,6 +118,28 @@ def Routes.get(m: Routes(), a: Nat, b: Nat) -> Maybe<&2, R.Reach>:
   Maybe.bind(&2, Tr.Tree<Maybe<&2, R.Reach>>, R.Reach, Tn.Tree.nat.get(~Tr.Tree<Maybe<&2, R.Reach>>, m, a),
     row => Tn.Tree.nat.get(~R.Reach, row, b))
 
+def Reach.least(a: R.Reach, b: R.Reach) -> R.Reach:
+  match a b:
+    case R.Reach.always{} c: c
+    case R.Reach.between{} R.Reach.never{}: R.Reach.never{}
+    case R.Reach.between{} _: R.Reach.between{}
+    case R.Reach.never{} _: R.Reach.never{}
+
+def Reach.join(a: Maybe<&2, R.Reach>, b: Maybe<&2, R.Reach>) -> Maybe<&2, R.Reach>:
+  match a b:
+    case None{} c: c
+    case Some{x} None{}: Some{x}
+    case Some{x} Some{y}: Some{Reach.least(x, y)}
+
+def Reach.all(row: Tr.Tree<Maybe<&2, R.Reach>>) -> Maybe<&2, R.Reach>:
+  match row:
+    case Tr.Tree.none{}: None{}
+    case Tr.Tree.node{r, left, right}: Reach.join(r, Reach.join(Reach.all(left), Reach.all(right)))
+
+# How a slot gives what it publishes, before anybody knows who reads it: as its weakest link does. Without a link nobody else reads it
+def Routes.gives(m: Routes(), a: Nat) -> R.Reach:
+  Maybe.default(&2, R.Reach, Maybe.bind(&2, Tr.Tree<Maybe<&2, R.Reach>>, R.Reach, Tn.Tree.nat.get(~Tr.Tree<Maybe<&2, R.Reach>>, m, a), Reach.all), R.Reach.never{})
+
 # the answer to a request about a link, for its reach and the next decision
 def Link.answer(l: Maybe<&2, Link>, q: H.Request, yes: Bool) -> H.Answer:
   match l q:
