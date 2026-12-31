@@ -31,6 +31,7 @@ import ./prog_homes.bend as H
 import ./prog_vals.bend as Pv
 import ./step_kind.bend as Kd
 import ./step_apply.bend as Al
+import ../../../Shared/proofs/nums.bend as Nms
 
 # Terms
 # -----
@@ -58,7 +59,7 @@ def word.term(n: Nat, w: Word(n)) -> {Pg.Program.word(n, w) == Sp.Term.of(D.K.wo
 def u32.term(x: U32) -> {Fs.Val.term(Fl.Val.u32{x}, False{}) == Sp.Term.of(D.K.u32(x)) : Bk.Term}:
   match x:
     case U32{+w}:
-      %word.term(32n, w) : {Pg.Program.ctor(Nt.Name.u32(), [Pg.Program.word(32n, w)]) == Pg.Program.ctor(Nt.Name.u32(), [_]) : Bk.Term}
+      %word.term(Nms.n32(), w) : {Pg.Program.ctor(Nt.Name.u32(), [Pg.Program.word(Nms.n32(), w)]) == Pg.Program.ctor(Nt.Name.u32(), [_]) : Bk.Term}
       {==}
 
 # a value of this form is a term with bytes

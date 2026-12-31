@@ -17,6 +17,7 @@ import ../Naive/proofs/peak.bend as Pk
 import ../Naive/proofs/sessions.bend as Se
 import ../Native/impl.bend as Nt
 import ../Flow/spec.bend as Fs
+import ../../Shared/proofs/nums.bend as Nms
 
 def Bytes() -> Data:
   List<&2, Word(8n)>
@@ -229,19 +230,19 @@ def word.size(n: Nat, w: Word(n)) -> Li.Le(Nat.mul(8n, n), Pg.Term.size(Pg.Progr
             Li.Ex.mul{8n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}},
             Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1n}}}}}, {==}, (word.size(p, t), (bit.size(b), {==})))
 
-def bytes.size(i: Bytes()) -> Li.Le(Nat.mul(24n, List.length(&2, Word(8n), i)), Pg.Term.size(Pg.Program.bytes(i))):
+def bytes.size(i: Bytes()) -> Li.Le(Nat.mul(Nms.n24(), List.length(&2, Word(8n), i)), Pg.Term.size(Pg.Program.bytes(i))):
   match i:
     case Nil{}:
       {==}
     case Con{+b, +rest}:
-      Li.lin([List.length(&2, Word(8n), rest), Pg.Term.size(Pg.Program.bytes(rest)), Pg.Term.size(Pg.Program.word(8n, b))], [Li.Hy{1n, Li.Ex.mul{24n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.k{64n}, Li.Ex.v{2n}}],
-        Li.Ex.mul{24n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}},
+      Li.lin([List.length(&2, Word(8n), rest), Pg.Term.size(Pg.Program.bytes(rest)), Pg.Term.size(Pg.Program.word(8n, b))], [Li.Hy{1n, Li.Ex.mul{Nms.n24(), Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.k{Nms.n64()}, Li.Ex.v{2n}}],
+        Li.Ex.mul{Nms.n24(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}},
         Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1n}}}}}, {==}, (bytes.size(rest), (word.size(8n, b), {==})))
 
 def input.few(+i: Bytes()) -> Li.Le(Nat.mul(8n, Fs.Input.room(i)), Pg.Term.size(Pg.Program.bytes(i))):
   +n = List.length(&2, Word(8n), i)
   Li.lin([n, Nat.double(n), Nt.Byte.words(n), Pg.Term.size(Pg.Program.bytes(i))],
-    [Li.Hy{8n, Li.Ex.v{1n}, Li.Ex.mul{2n, Li.Ex.v{0n}}}, Li.Hy{8n, Li.Ex.v{2n}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.mul{24n, Li.Ex.v{0n}}, Li.Ex.v{3n}}],
+    [Li.Hy{8n, Li.Ex.v{1n}, Li.Ex.mul{2n, Li.Ex.v{0n}}}, Li.Hy{8n, Li.Ex.v{2n}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.mul{Nms.n24(), Li.Ex.v{0n}}, Li.Ex.v{3n}}],
     Li.Ex.mul{8n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}, {==}, (double.le(n), (words.le(n), (bytes.size(i), {==}))))
 
 # the input of a turn is in its first term

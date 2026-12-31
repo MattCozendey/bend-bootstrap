@@ -31,6 +31,7 @@ import ./sim_run.bend as Sr
 import ./rt_kit.bend as Rk
 import ./turn_spec.bend as Ts
 import ./turn_bytes.bend as By
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Runs in parts
 # -------------
@@ -115,10 +116,10 @@ def Input.run(+p: Nat, +a: Nat, +n: Nat, +w: Nt.Wd, +s: Nt.State, +fs: List<&2, 
   Gc.Fn.run(p, Nt.Fn.rt{Rt.Rt.input()}, [Nt.Wd.adr{a}, Nt.Wd.num{n}, w], s, fs)
 
 def input.found(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.input()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.input()}, 3n, Input.code()}} : Maybe<&2, Nt.Fun>}:
-  Fu.find(Rt.Runtime.funs.of(y), 25n, Nt.Fun{Nt.Fn.rt{Rt.Rt.input()}, 3n, Input.code()}, fs, linked, {==})
+  Fu.find(Rt.Runtime.funs.of(y), Nu.n25(), Nt.Fun{Nt.Fn.rt{Rt.Rt.input()}, 3n, Input.code()}, fs, linked, {==})
 
 def turn.found(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.turn()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.turn()}, 1n, Ts.Turn.code()}} : Maybe<&2, Nt.Fun>}:
-  Fu.find(Rt.Runtime.funs.of(y), 26n, Nt.Fun{Nt.Fn.rt{Rt.Rt.turn()}, 1n, Ts.Turn.code()}, fs, linked, {==})
+  Fu.find(Rt.Runtime.funs.of(y), Nu.n26(), Nt.Fun{Nt.Fn.rt{Rt.Rt.turn()}, 1n, Ts.Turn.code()}, fs, linked, {==})
 
 # with no byte left it jumps to Rt.turn
 def last.run(+p: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +a: Nat, +w: Nt.Wd, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng) ->

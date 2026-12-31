@@ -41,6 +41,7 @@ import ./solver_reach.bend as Re
 import ../../../Theory/proofs/weak_good.bend as Wg
 import ../../../Theory/proofs/part_book.bend as Pb
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nms
 
 # The core that stays
 # ===================
@@ -80,14 +81,14 @@ def none_part(+i: D.Instance) -> Sp.Stay.Part<V.Stay.none{}, i>:
 def Fit(ds: Ctx.Defs()) -> Data:
   Bo.True(V.Index.fits(List.length(&2, Bk.Def, ds)))
 
-def index_back(+n: Nat, h: Bo.True(V.Index.fits(n))) -> Bo.True(Nu.fits(32n, n)):
+def index_back(+n: Nat, h: Bo.True(V.Index.fits(n))) -> Bo.True(Nu.fits(Nms.n32(), n)):
   +e0 : {U32.add(0, U32.from_nat(n)) == U32.from_nat(n) : U32} = Lt.add_none(U32.from_nat(n))
-  %Equal.sym(Nat, n, U32.to_nat(U32.from_nat(n)), K.eq.nat(n, U32.to_nat(U32.from_nat(n)), (%e0 : Bo.True(Nat.is_eq(n, U32.to_nat(_))); h))) : Bo.True(Nu.fits(32n, _))
+  %Equal.sym(Nat, n, U32.to_nat(U32.from_nat(n)), K.eq.nat(n, U32.to_nat(U32.from_nat(n)), (%e0 : Bo.True(Nat.is_eq(n, U32.to_nat(_))); h))) : Bo.True(Nu.fits(Nms.n32(), _))
   Gr.nat_ok(U32.from_nat(n))
 
 def fit_at(+ds: Ctx.Defs(), +n: Nat, -d: Bk.Def, get: {List.get(&2, Bk.Def, ds, n) == Some{d} : Maybe<&2, Bk.Def>}, f: Fit(ds)) -> Bo.True(V.Index.fits(n)):
   +l = List.length(&2, Bk.Def, ds)
-  Lt.index_fits(n, Nu.fits.le(32n, n, l, K.lt.weak(n, l, Ls.get.lt(Bk.Def, ds, n, d, get)), index_back(l, f)))
+  Lt.index_fits(n, Nu.fits.le(Nms.n32(), n, l, K.lt.weak(n, l, Ls.get.lt(Bk.Def, ds, n, d, get)), index_back(l, f)))
 
 # the index m of the name k, in a trie of the defs ds from the index j on
 type At.Of<-ds: Ctx.Defs(), -k: Ctx.Name(), -m: U32, -j: Nat> is Data:
@@ -866,7 +867,7 @@ def keep_len(ds: Ctx.Defs(), +ks: List<&2, Ctx.Name()>) -> Bo.True(Nat.is_le(Lis
 def fit_keep(+ds: Ctx.Defs(), +ks: List<&2, Ctx.Name()>, f: Fit(ds)) -> Fit(D.Defs.keep(ds, ks)):
   +n = List.length(&2, Bk.Def, D.Defs.keep(ds, ks))
   +l = List.length(&2, Bk.Def, ds)
-  Lt.index_fits(n, Nu.fits.le(32n, n, l, keep_len(ds, ks), index_back(l, f)))
+  Lt.index_fits(n, Nu.fits.le(Nms.n32(), n, l, keep_len(ds, ks), index_back(l, f)))
 
 def at_has(+ds: Ctx.Defs(), -k: Ctx.Name(), -m: U32, x: At.Of<ds, k, m, 0n>) -> Bo.True(Th.Names.has(Sl.Defs.names(ds), k)):
   match x:

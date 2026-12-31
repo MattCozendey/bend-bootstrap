@@ -12,6 +12,7 @@ import ../impl.bend as Lk
 import ../../../../Shared/proofs/nat.bend as T
 import ../../../../Shared/proofs/double.bend as Dou
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Powers of two
 # -------------
@@ -19,12 +20,12 @@ import ../../../../Shared/proofs/u32.bend as U321
 def Two(e: Nat) -> Nat:
   Q.times2(e, 1n)
 
-def two.fits(+e: Nat, +h: {Nat.is_le(1n+e, 32n) == True{} : Bool}) -> {N.fits(32n, Two(e)) == True{} : Bool}:
-  %K.le.sub(1n+e, 32n, h) : {N.fits(_, Two(e)) == True{} : Bool}
-  N.fits.more(1n+e, Nat.sub(32n, 1n+e), Two(e), (%K.add.comm(e, 1n) : {N.fits(_, Two(e)) == True{} : Bool}; Dou.fits.times2(e, 1n, 1n, {==}) : {N.fits(1n+e, Two(e)) == True{} : Bool}))
+def two.fits(+e: Nat, +h: {Nat.is_le(1n+e, Nu.n32()) == True{} : Bool}) -> {N.fits(Nu.n32(), Two(e)) == True{} : Bool}:
+  %K.le.sub(1n+e, Nu.n32(), h) : {N.fits(_, Two(e)) == True{} : Bool}
+  N.fits.more(1n+e, Nat.sub(Nu.n32(), 1n+e), Two(e), (%K.add.comm(e, 1n) : {N.fits(_, Two(e)) == True{} : Bool}; Dou.fits.times2(e, 1n, 1n, {==}) : {N.fits(1n+e, Two(e)) == True{} : Bool}))
 
 # FACT: a tree of the depth 1 + e has 2^e places on each side
-def half.two(+e: Nat, +h: {Nat.is_le(1n+e, 32n) == True{} : Bool}) -> {Lk.Pages.half(e) == Two(e) : Nat}:
+def half.two(+e: Nat, +h: {Nat.is_le(1n+e, Nu.n32()) == True{} : Bool}) -> {Lk.Pages.half(e) == Two(e) : Nat}:
   Equal.trans(Nat, U32.to_nat(U32.shln(1, e)), U32.to_nat(U32.from_nat(Two(e))), Two(e), Equal.cong(U32, Nat, u => U32.to_nat(u), U32.shln(1, e), U32.from_nat(Two(e)), Q.u32.shl(e, 1n)), U321.to.from(Two(e), two.fits(e, h)))
 
 def two.step(+e: Nat) -> {Two(1n+e) == Nat.add(Two(e), Two(e)) : Nat}:
@@ -95,20 +96,20 @@ def ne.zero(-G: Type, +p: Nat, +q: Nat, h: {Nat.is_eq(p, q) == False{} : Bool}, 
   K.ft(G, (%K.lt.one(q, hq) : {Nat.is_eq(0n, _) == False{} : Bool}; (%K.lt.one(p, hp) : {Nat.is_eq(_, q) == False{} : Bool}; h)))
 
 # a place on the second side, from there
-def rest.lt(+e: Nat, +p: Nat, +hd: {Nat.is_le(1n+e, 32n) == True{} : Bool}, b: {Nat.is_lt(p, Lk.Pages.half(e)) == False{} : Bool}, hp: {Nat.is_lt(p, Two(1n+e)) == True{} : Bool}) -> {Nat.is_lt(Nat.sub(p, Lk.Pages.half(e)), Two(e)) == True{} : Bool}:
+def rest.lt(+e: Nat, +p: Nat, +hd: {Nat.is_le(1n+e, Nu.n32()) == True{} : Bool}, b: {Nat.is_lt(p, Lk.Pages.half(e)) == False{} : Bool}, hp: {Nat.is_lt(p, Two(1n+e)) == True{} : Bool}) -> {Nat.is_lt(Nat.sub(p, Lk.Pages.half(e)), Two(e)) == True{} : Bool}:
   T.sub.lt(Lk.Pages.half(e), p, Two(e), K.lt.not(p, Lk.Pages.half(e), b),
     (%Equal.sym(Nat, Lk.Pages.half(e), Two(e), half.two(e, hd)) : {Nat.is_lt(p, Nat.add(_, Two(e))) == True{} : Bool};
      %two.step(e) : {Nat.is_lt(p, _) == True{} : Bool}; hp : {Nat.is_lt(p, Nat.add(Lk.Pages.half(e), Two(e))) == True{} : Bool}))
 
 # FACT: a change at another place does not show
-def add.other(d: Nat, +t: Lk.Changes, +p: Nat, +q: Nat, +c: Lk.Change, +hd: {Nat.is_le(d, 32n) == True{} : Bool}, +h: {Nat.is_eq(p, q) == False{} : Bool}, +hp: {Nat.is_lt(p, Two(d)) == True{} : Bool}, +hq: {Nat.is_lt(q, Two(d)) == True{} : Bool}) ->
+def add.other(d: Nat, +t: Lk.Changes, +p: Nat, +q: Nat, +c: Lk.Change, +hd: {Nat.is_le(d, Nu.n32()) == True{} : Bool}, +h: {Nat.is_eq(p, q) == False{} : Bool}, +hp: {Nat.is_lt(p, Two(d)) == True{} : Bool}, +hq: {Nat.is_lt(q, Two(d)) == True{} : Bool}) ->
   {Ch(d, Lk.Changes.add(d, t, p, c), q) == Ch(d, t, q) : Changes()}:
   match d:
     case 0n:
       ne.zero({Ch(0n, Lk.Changes.add(0n, t, p, c), q) == Ch(0n, t, q) : Changes()}, p, q, h, hp, hq)
     case 1n++e:
       +z = half.two(e, hd)
-      +he = le.pred(e, 32n, hd)
+      +he = le.pred(e, Nu.n32(), hd)
       go.other(Nat.is_lt(p, Lk.Pages.half(e)), Nat.is_lt(q, Lk.Pages.half(e)), t, a => Lk.Changes.add(e, a, p, c), a => Lk.Changes.add(e, a, Nat.sub(p, Lk.Pages.half(e)), c), a => Cell(e, a, q), a => Cell(e, a, Nat.sub(q, Lk.Pages.half(e))),
         b1 => b2 => add.other(e, Lk.Changes.lo(t), p, q, c, he, h, (%z : {Nat.is_lt(p, _) == True{} : Bool}; b1), (%z : {Nat.is_lt(q, _) == True{} : Bool}; b2)),
         +b1 => +b2 => add.other(e, Lk.Changes.hi(t), Nat.sub(p, Lk.Pages.half(e)), Nat.sub(q, Lk.Pages.half(e)), c, he,
@@ -307,10 +308,10 @@ def change.funcs(d: Nat, +t: Lk.Pages, cs: Lk.Changes, +n: Nat, +a: U32, +y: Lk.
 # the first number that comes 2^e after a
 def two.after(+a: Nat, +e: Nat) -> {U32.add(U32.from_nat(a), U32.shln(1, e)) == U32.from_nat(Nat.add(a, Two(e))) : U32}:
   %Equal.sym(U32, U32.shln(1, e), U32.from_nat(Two(e)), Q.u32.shl(e, 1n)) : {U32.add(U32.from_nat(a), _) == U32.from_nat(Nat.add(a, Two(e))) : U32}
-  %Equal.sym(U32, U32.from_nat(a), U32{N.from(32n, a)}, N.u32.from(a)) : {U32.add(_, U32.from_nat(Two(e))) == U32.from_nat(Nat.add(a, Two(e))) : U32}
-  %Equal.sym(U32, U32.from_nat(Two(e)), U32{N.from(32n, Two(e))}, N.u32.from(Two(e))) : {U32.add(U32{N.from(32n, a)}, _) == U32.from_nat(Nat.add(a, Two(e))) : U32}
-  %Equal.sym(U32, U32.from_nat(Nat.add(a, Two(e))), U32{N.from(32n, Nat.add(a, Two(e)))}, N.u32.from(Nat.add(a, Two(e)))) : {U32.add(U32{N.from(32n, a)}, U32{N.from(32n, Two(e))}) == _ : U32}
-  Equal.cong(Word(32n), U32, w => U32{w}, Word.add(32n, N.from(32n, a), N.from(32n, Two(e))), N.from(32n, Nat.add(a, Two(e))), N.add(a, Two(e), 32n))
+  %Equal.sym(U32, U32.from_nat(a), U32{N.from(Nu.n32(), a)}, N.u32.from(a)) : {U32.add(_, U32.from_nat(Two(e))) == U32.from_nat(Nat.add(a, Two(e))) : U32}
+  %Equal.sym(U32, U32.from_nat(Two(e)), U32{N.from(Nu.n32(), Two(e))}, N.u32.from(Two(e))) : {U32.add(U32{N.from(Nu.n32(), a)}, _) == U32.from_nat(Nat.add(a, Two(e))) : U32}
+  %Equal.sym(U32, U32.from_nat(Nat.add(a, Two(e))), U32{N.from(Nu.n32(), Nat.add(a, Two(e)))}, N.u32.from(Nat.add(a, Two(e)))) : {U32.add(U32{N.from(Nu.n32(), a)}, U32{N.from(Nu.n32(), Two(e))}) == _ : U32}
+  Equal.cong(Word(Nu.n32()), U32, w => U32{w}, Word.add(Nu.n32(), N.from(Nu.n32(), a), N.from(Nu.n32(), Two(e))), N.from(Nu.n32(), Nat.add(a, Two(e))), N.add(a, Two(e), Nu.n32()))
 
 # t has n pages, or as many as it can, and each one is what its functions make. a: the
 # first one
@@ -349,19 +350,19 @@ def Many(d: Nat, -o: Nat, -n: Nat) -> Data:
 def many.lo(+e: Nat, +o: Nat, +n: Nat, h: Many(1n+e, o, n)) -> Many(e, o, n):
   T.min.down(Two(e), Two(e), o, n, (%two.step(e) : {Nat.min(o, _) == Nat.min(n, _) : Nat}; h))
 
-def many.hi(+e: Nat, +o: Nat, +n: Nat, +hd: {Nat.is_le(1n+e, 32n) == True{} : Bool}, h: Many(1n+e, o, n)) -> Many(e, Nat.sub(o, Lk.Pages.half(e)), Nat.sub(n, Lk.Pages.half(e))):
+def many.hi(+e: Nat, +o: Nat, +n: Nat, +hd: {Nat.is_le(1n+e, Nu.n32()) == True{} : Bool}, h: Many(1n+e, o, n)) -> Many(e, Nat.sub(o, Lk.Pages.half(e)), Nat.sub(n, Lk.Pages.half(e))):
   %Equal.sym(Nat, Lk.Pages.half(e), Two(e), half.two(e, hd)) : Many(e, Nat.sub(o, _), Nat.sub(n, _))
   T.min.rest(Two(e), Two(e), o, n, (%two.step(e) : {Nat.min(o, _) == Nat.min(n, _) : Nat}; h))
 
-def good.same(d: Nat, +o: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages, +hd: {Nat.is_le(d, 32n) == True{} : Bool}, +h: Many(d, o, n), g: Good(d, o, a, y, deep, t)) -> Good(d, n, a, y, deep, t):
+def good.same(d: Nat, +o: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages, +hd: {Nat.is_le(d, Nu.n32()) == True{} : Bool}, +h: Many(d, o, n), g: Good(d, o, a, y, deep, t)) -> Good(d, n, a, y, deep, t):
   match d:
     case 0n:
       leaf.same(o, n, t, Lk.Pages.funcs(t), U32.from_nat(a), y, deep, h, g)
     case 1n++e:
       (p, q) = g
       (l, r) = q
-      (p, (good.same(e, o, n, a, y, deep, Lk.Pages.lo(t), le.pred(e, 32n, hd), many.lo(e, o, n, h), l),
-        good.same(e, Nat.sub(o, Lk.Pages.half(e)), Nat.sub(n, Lk.Pages.half(e)), Nat.add(a, Two(e)), y, deep, Lk.Pages.hi(t), le.pred(e, 32n, hd), many.hi(e, o, n, hd, h), r)))
+      (p, (good.same(e, o, n, a, y, deep, Lk.Pages.lo(t), le.pred(e, Nu.n32(), hd), many.lo(e, o, n, h), l),
+        good.same(e, Nat.sub(o, Lk.Pages.half(e)), Nat.sub(n, Lk.Pages.half(e)), Nat.add(a, Two(e)), y, deep, Lk.Pages.hi(t), le.pred(e, Nu.n32(), hd), many.hi(e, o, n, hd, h), r)))
 
 # where there are no changes, no page comes or goes
 def Cover(d: Nat, +o: Nat, +n: Nat, cs: Lk.Changes) -> Data:
@@ -373,7 +374,7 @@ def Cover(d: Nat, +o: Nat, +n: Nat, cs: Lk.Changes) -> Data:
     case 1n++e +c0:
       K.P2(Cover(e, o, n, Lk.Changes.lo(c0)), Cover(e, Nat.sub(o, Lk.Pages.half(e)), Nat.sub(n, Lk.Pages.half(e)), Lk.Changes.hi(c0)))
 
-def cover.same(d: Nat, +o: Nat, +n: Nat, cs: Lk.Changes, +hd: {Nat.is_le(d, 32n) == True{} : Bool}, +h: Many(d, o, n)) -> Cover(d, o, n, cs):
+def cover.same(d: Nat, +o: Nat, +n: Nat, cs: Lk.Changes, +hd: {Nat.is_le(d, Nu.n32()) == True{} : Bool}, +h: Many(d, o, n)) -> Cover(d, o, n, cs):
   match d cs:
     case _ Lk.Changes.none{}:
       h
@@ -382,9 +383,9 @@ def cover.same(d: Nat, +o: Nat, +n: Nat, cs: Lk.Changes, +hd: {Nat.is_le(d, 32n)
     case 0n Lk.Changes.node{_, _}:
       Unit{}
     case 1n++e Lk.Changes.page{_}:
-      (cover.same(e, o, n, Lk.Changes.none{}, le.pred(e, 32n, hd), many.lo(e, o, n, h)), cover.same(e, Nat.sub(o, Lk.Pages.half(e)), Nat.sub(n, Lk.Pages.half(e)), Lk.Changes.none{}, le.pred(e, 32n, hd), many.hi(e, o, n, hd, h)))
+      (cover.same(e, o, n, Lk.Changes.none{}, le.pred(e, Nu.n32(), hd), many.lo(e, o, n, h)), cover.same(e, Nat.sub(o, Lk.Pages.half(e)), Nat.sub(n, Lk.Pages.half(e)), Lk.Changes.none{}, le.pred(e, Nu.n32(), hd), many.hi(e, o, n, hd, h)))
     case 1n++e Lk.Changes.node{+l, +r}:
-      (cover.same(e, o, n, l, le.pred(e, 32n, hd), many.lo(e, o, n, h)), cover.same(e, Nat.sub(o, Lk.Pages.half(e)), Nat.sub(n, Lk.Pages.half(e)), r, le.pred(e, 32n, hd), many.hi(e, o, n, hd, h)))
+      (cover.same(e, o, n, l, le.pred(e, Nu.n32(), hd), many.lo(e, o, n, h)), cover.same(e, Nat.sub(o, Lk.Pages.half(e)), Nat.sub(n, Lk.Pages.half(e)), r, le.pred(e, Nu.n32(), hd), many.hi(e, o, n, hd, h)))
 
 def range.zero.cover(b: Bool, +o: Nat, +n: Nat, +cs: Lk.Changes, h: {Lk.Range.same(o, n, 1n) == b : Bool}) -> Cover(0n, o, n, Lk.Range.if(b, cs, t => Lk.Changes.page{Lk.Changes.list(t)})):
   match b:
@@ -393,7 +394,7 @@ def range.zero.cover(b: Bool, +o: Nat, +n: Nat, +cs: Lk.Changes, h: {Lk.Range.sa
     case False{}:
       Unit{}
 
-def range.succ.cover(b: Bool, +e: Nat, +o: Nat, +n: Nat, +cs: Lk.Changes, +hd: {Nat.is_le(1n+e, 32n) == True{} : Bool}, h: {Lk.Range.same(o, n, Nat.add(Lk.Pages.half(e), Lk.Pages.half(e))) == b : Bool}, -lo: Lk.Changes -> Lk.Changes, -hi: Lk.Changes -> Lk.Changes,
+def range.succ.cover(b: Bool, +e: Nat, +o: Nat, +n: Nat, +cs: Lk.Changes, +hd: {Nat.is_le(1n+e, Nu.n32()) == True{} : Bool}, h: {Lk.Range.same(o, n, Nat.add(Lk.Pages.half(e), Lk.Pages.half(e))) == b : Bool}, -lo: Lk.Changes -> Lk.Changes, -hi: Lk.Changes -> Lk.Changes,
   cl: Cover(e, o, n, lo(Lk.Changes.lo(cs))), cr: Cover(e, Nat.sub(o, Lk.Pages.half(e)), Nat.sub(n, Lk.Pages.half(e)), hi(Lk.Changes.hi(cs)))) -> Cover(1n+e, o, n, Lk.Range.if(b, cs, +t => Lk.Changes.node{lo(Lk.Changes.lo(t)), hi(Lk.Changes.hi(t))})):
   match b:
     case True{}:
@@ -404,14 +405,14 @@ def range.succ.cover(b: Bool, +e: Nat, +o: Nat, +n: Nat, +cs: Lk.Changes, +hd: {
       (cl, cr)
 
 # FACT: the pages that come or go have changes
-def range.cover(d: Nat, +o: Nat, +n: Nat, +cs: Lk.Changes, +hd: {Nat.is_le(d, 32n) == True{} : Bool}) -> Cover(d, o, n, Lk.Changes.range(d, o, n, cs)):
+def range.cover(d: Nat, +o: Nat, +n: Nat, +cs: Lk.Changes, +hd: {Nat.is_le(d, Nu.n32()) == True{} : Bool}) -> Cover(d, o, n, Lk.Changes.range(d, o, n, cs)):
   match d:
     case 0n:
       range.zero.cover(Lk.Range.same(o, n, 1n), o, n, cs, {==})
     case 1n++e:
       +z = Lk.Pages.half(e)
       range.succ.cover(Lk.Range.same(o, n, Nat.add(z, z)), e, o, n, cs, hd, {==}, t => Lk.Changes.range(e, o, n, t), t => Lk.Changes.range(e, Nat.sub(o, z), Nat.sub(n, z), t),
-        range.cover(e, o, n, Lk.Changes.lo(cs), le.pred(e, 32n, hd)), range.cover(e, Nat.sub(o, z), Nat.sub(n, z), Lk.Changes.hi(cs), le.pred(e, 32n, hd)))
+        range.cover(e, o, n, Lk.Changes.lo(cs), le.pred(e, Nu.n32(), hd)), range.cover(e, Nat.sub(o, z), Nat.sub(n, z), Lk.Changes.hi(cs), le.pred(e, Nu.n32(), hd)))
 
 def pair.good(+e: Nat, +n: Nat, +a: Nat, -y: Lk.Layout, -deep: Nat, +l: Lk.Pages, +h: Lk.Pages, gl: Good(e, n, a, y, deep, l), gh: Good(e, Nat.sub(n, Lk.Pages.half(e)), Nat.add(a, Two(e)), y, deep, h)) -> Good(1n+e, n, a, y, deep, Lk.Pages.pair(l, h)):
   +el = pair.lo(l, h)
@@ -429,7 +430,7 @@ def change.good.node(+e: Nat, +t: Lk.Pages, +l: Lk.Changes, +r: Lk.Changes, +n: 
   pair.good(e, n, a, y, deep, Lk.Pages.change(e, Lk.Pages.lo(t), l, n, U32.from_nat(a), y, deep), Lk.Pages.change(e, Lk.Pages.hi(t), r, Nat.sub(n, Lk.Pages.half(e)), U32.from_nat(Nat.add(a, Two(e))), y, deep), gl, gr)
 
 # FACT: a tree stays good. o: how many pages there were; n: how many there are now
-def change.good(d: Nat, +t: Lk.Pages, cs: Lk.Changes, +o: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +hd: {Nat.is_le(d, 32n) == True{} : Bool}, g: Good(d, o, a, y, deep, t), c: Cover(d, o, n, cs)) -> Good(d, n, a, y, deep, Lk.Pages.change(d, t, cs, n, U32.from_nat(a), y, deep)):
+def change.good(d: Nat, +t: Lk.Pages, cs: Lk.Changes, +o: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +hd: {Nat.is_le(d, Nu.n32()) == True{} : Bool}, g: Good(d, o, a, y, deep, t), c: Cover(d, o, n, cs)) -> Good(d, n, a, y, deep, Lk.Pages.change(d, t, cs, n, U32.from_nat(a), y, deep)):
   match d cs:
     case 0n Lk.Changes.none{}:
       good.same(0n, o, n, a, y, deep, t, hd, c, g)
@@ -444,12 +445,12 @@ def change.good(d: Nat, +t: Lk.Pages, cs: Lk.Changes, +o: Nat, +n: Nat, +a: Nat,
       (gl, gr) = q
       (cl, cr) = c
       change.good.node(e, t, Lk.Changes.none{}, Lk.Changes.none{}, n, a, y, deep,
-        change.good(e, Lk.Pages.lo(t), Lk.Changes.none{}, o, n, a, y, deep, le.pred(e, 32n, hd), gl, cl),
-        change.good(e, Lk.Pages.hi(t), Lk.Changes.none{}, Nat.sub(o, Lk.Pages.half(e)), Nat.sub(n, Lk.Pages.half(e)), Nat.add(a, Two(e)), y, deep, le.pred(e, 32n, hd), gr, cr))
+        change.good(e, Lk.Pages.lo(t), Lk.Changes.none{}, o, n, a, y, deep, le.pred(e, Nu.n32(), hd), gl, cl),
+        change.good(e, Lk.Pages.hi(t), Lk.Changes.none{}, Nat.sub(o, Lk.Pages.half(e)), Nat.sub(n, Lk.Pages.half(e)), Nat.add(a, Two(e)), y, deep, le.pred(e, Nu.n32(), hd), gr, cr))
     case 1n++e Lk.Changes.node{+l, +r}:
       (_, q) = g
       (gl, gr) = q
       (cl, cr) = c
       change.good.node(e, t, l, r, n, a, y, deep,
-        change.good(e, Lk.Pages.lo(t), l, o, n, a, y, deep, le.pred(e, 32n, hd), gl, cl),
-        change.good(e, Lk.Pages.hi(t), r, Nat.sub(o, Lk.Pages.half(e)), Nat.sub(n, Lk.Pages.half(e)), Nat.add(a, Two(e)), y, deep, le.pred(e, 32n, hd), gr, cr))
+        change.good(e, Lk.Pages.lo(t), l, o, n, a, y, deep, le.pred(e, Nu.n32(), hd), gl, cl),
+        change.good(e, Lk.Pages.hi(t), r, Nat.sub(o, Lk.Pages.half(e)), Nat.sub(n, Lk.Pages.half(e)), Nat.add(a, Two(e)), y, deep, le.pred(e, Nu.n32(), hd), gr, cr))

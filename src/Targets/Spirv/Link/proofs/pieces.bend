@@ -16,6 +16,7 @@ import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
 import ../relocate.bend as Rl
 import ./edit.bend as J
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Ws() -> Data:
   List<&2, Cd.Word32>
@@ -212,7 +213,7 @@ def Holds(+t: Rl.Changes(), +i: Nat, xs: Fs()) -> Data:
 
 # the indices up to n are numbers of 32 bits
 def Small(+n: Nat) -> Data:
-  {N.fits(32n, n) == True{} : Bool}
+  {N.fits(Nu.n32(), n) == True{} : Bool}
 
 def put.other(x: Rl.Fragment, +t: Rl.Changes(), +i: Nat, +k: Nat, +n: Nat, +small: Small(n), e: Numbered([x], i),
   +lt: {Nat.is_lt(k, i) == True{} : Bool}, +le: {Nat.is_lt(i, n) == True{} : Bool}) -> {At(Put(x, t), k) == At(t, k) : Maybe<&2, Rl.Fragment>}:
@@ -220,8 +221,8 @@ def put.other(x: Rl.Fragment, +t: Rl.Changes(), +i: Nat, +k: Nat, +n: Nat, +smal
     case Rl.Fragment{+j, +w, +top, +ws} Tuple{+q, _}:
       %Equal.sym(Nat, j, i, q) : {At(Rl.Changes.set(t, _, w, top, ws), k) == At(t, k) : Maybe<&2, Rl.Fragment>}
       Btp.get32.other(Rl.Fragment, U32.from_nat(k), U32.from_nat(i), Rl.Fragment{i, w, top, ws}, t,
-        J.nat.ne.u32(k, i, N.fits.le(32n, k, n, K.lt.weak(k, n, K.lt.le.lt(k, i, n, lt, K.lt.weak(i, n, le))), small),
-          N.fits.le(32n, i, n, K.lt.weak(i, n, le), small), K.lt.ne(k, i, lt)))
+        J.nat.ne.u32(k, i, N.fits.le(Nu.n32(), k, n, K.lt.weak(k, n, K.lt.le.lt(k, i, n, lt, K.lt.weak(i, n, le))), small),
+          N.fits.le(Nu.n32(), i, n, K.lt.weak(i, n, le), small), K.lt.ne(k, i, lt)))
 
 def put.here(x: Rl.Fragment, +t: Rl.Changes(), +i: Nat, e: Numbered([x], i)) -> {At(Put(x, t), i) == Some{x} : Maybe<&2, Rl.Fragment>}:
   match x e:

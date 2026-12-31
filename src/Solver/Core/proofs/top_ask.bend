@@ -20,6 +20,7 @@ import ./top_core.bend as Co
 import ./top_data.bend as Da
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A question
 # ==========
@@ -129,7 +130,7 @@ def idle_one(-bs: Ctx.Name(), +bad: Bool, -t: C.Tell, -i: U32, h: AnyOne<True{},
     case AnyOne{+b, c, e, k, q}:
       Asked{b, c, e, Asking.idle{bad, k, n}, ByteOk.none{n}}
 
-def good_byte(-bs: Ctx.Name(), +x: St.Ctx, +b: U32, -i: U32, er: Ds(bs, x), nb: Bo.True(N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x)))),
+def good_byte(-bs: Ctx.Name(), +x: St.Ctx, +b: U32, -i: U32, er: Ds(bs, x), nb: Bo.True(N.fits(Nu.n32(), List.length(&2, Bk.Def, St.Ctx.ds(x)))),
   q: St.If<I.Is1(b), Co.Ran<x, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>>) -> ByteOk<bs, Sd.Byte.from_u32(b), i>:
   match q:
     case St.If.no{e}:
@@ -137,12 +138,12 @@ def good_byte(-bs: Ctx.Name(), +x: St.Ctx, +b: U32, -i: U32, er: Ds(bs, x), nb: 
     case St.If.yes{t}:
       ByteOk.yes{x, er, nb, t}
 
-def fits_of(-x: St.Ctx, -c: C.Core, k: Co.Checking<x, c>) -> Bo.True(N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x)))):
+def fits_of(-x: St.Ctx, -c: C.Core, k: Co.Checking<x, c>) -> Bo.True(N.fits(Nu.n32(), List.length(&2, Bk.Def, St.Ctx.ds(x)))):
   match k:
     case Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, fx, o, ok, eo, sd, fu, ec, nb, er}:
       nb
 
-def good_one(-bs: Ctx.Name(), +x: St.Ctx, -t: C.Tell, -i: U32, +er: Ds(bs, x), nb: Bo.True(N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x)))),
+def good_one(-bs: Ctx.Name(), +x: St.Ctx, -t: C.Tell, -i: U32, +er: Ds(bs, x), nb: Bo.True(N.fits(Nu.n32(), List.length(&2, Bk.Def, St.Ctx.ds(x)))),
   h: Co.One<x, t, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>) -> Asked<bs, t, i>:
   match h:
     case Co.One{+b, c, e, k, q}:

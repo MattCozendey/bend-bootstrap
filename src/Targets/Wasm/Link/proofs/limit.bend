@@ -9,23 +9,24 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/word.bend as W
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/double.bend as Dou
+import ../../../../Shared/proofs/nums.bend as Nu
 
-def limit.of(+w: Word(18n)) -> {N.fits(18n, U32.to_nat(U32{Sd.Word.pad(18n, 14n, w)})) == True{} : Bool}:
-  %Equal.sym(Nat, N.to(32n, Sd.Word.pad(18n, 14n, w)), N.to(18n, w), N.to.pad(18n, 14n, w)) : {N.fits(18n, _) == True{} : Bool}
-  Dou.fits.to(18n, w)
+def limit.of(+w: Word(Nu.n18())) -> {N.fits(Nu.n18(), U32.to_nat(U32{Sd.Word.pad(Nu.n18(), 14n, w)})) == True{} : Bool}:
+  %Equal.sym(Nat, N.to(Nu.n32(), Sd.Word.pad(Nu.n18(), 14n, w)), N.to(Nu.n18(), w), N.to.pad(Nu.n18(), 14n, w)) : {N.fits(Nu.n18(), _) == True{} : Bool}
+  Dou.fits.to(Nu.n18(), w)
 
 # The limit, whose bits are ones. This stands alone: the kernel in Lean counts it up where its two
 # sides are not the same text
-def ones.is() -> {U32{Sd.Word.pad(18n, 14n, W.ones(18n))} == 262143 : U32}:
+def ones.is() -> {U32{Sd.Word.pad(Nu.n18(), 14n, W.ones(Nu.n18()))} == 262143 : U32}:
   {==}
 
 def limit.is() -> {Nt.Cell.limit() == U32.to_nat(262143) : Nat}:
   K.prev.eq(Nt.Cell.limit(), U32.to_nat(262143), {==})
 
-def limit.fits() -> {N.fits(18n, U32.to_nat(262143)) == True{} : Bool}:
-  %ones.is() : {N.fits(18n, U32.to_nat(_)) == True{} : Bool}
-  limit.of(W.ones(18n))
+def limit.fits() -> {N.fits(Nu.n18(), U32.to_nat(262143)) == True{} : Bool}:
+  %ones.is() : {N.fits(Nu.n18(), U32.to_nat(_)) == True{} : Bool}
+  limit.of(W.ones(Nu.n18()))
 
 # a code may have the first word of a cell of n words
-def head(+n: Nat, +f: Nt.Fn, h: {Nt.Wd.is_const(Nt.Wd.hdr{n, f}) == True{} : Bool}) -> {N.fits(18n, n) == True{} : Bool}:
-  N.fits.le(18n, n, U32.to_nat(262143), (%limit.is() : {Nat.is_le(n, _) == True{} : Bool}; %Nh.is_const.hdr(n, f) : {_ == True{} : Bool}; h), limit.fits())
+def head(+n: Nat, +f: Nt.Fn, h: {Nt.Wd.is_const(Nt.Wd.hdr{n, f}) == True{} : Bool}) -> {N.fits(Nu.n18(), n) == True{} : Bool}:
+  N.fits.le(Nu.n18(), n, U32.to_nat(262143), (%limit.is() : {Nat.is_le(n, _) == True{} : Bool}; %Nh.is_const.hdr(n, f) : {_ == True{} : Bool}; h), limit.fits())

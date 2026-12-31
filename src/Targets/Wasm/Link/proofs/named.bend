@@ -20,6 +20,7 @@ import ./nums.bend as Nu
 import ./toks.bend as Tk
 import ./out.bend as Ot
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -74,7 +75,7 @@ def Part.bytes(p: Ob.Part, +t: Ob.Rows, r: Bs()) -> Bs():
   match p:
     case Ob.Part.byte{b}: U321.Put(b, r)
     case Ob.Part.two{+w}: U321.Put(w, U321.Put(U32.shrn(w, 8n), r))
-    case Ob.Part.three{+w}: U321.Put(w, U321.Put(U32.shrn(w, 8n), U321.Put(U32.shrn(w, 16n), r)))
+    case Ob.Part.three{+w}: U321.Put(w, U321.Put(U32.shrn(w, 8n), U321.Put(U32.shrn(w, Nms.n16()), r)))
     case Ob.Part.half{a, b, c, d}: Ob.Four(d, Ob.Four(c, Ob.Four(b, Ob.Four(a, r))))
     case Ob.Part.pair{a, b}: Ob.Four(b, Ob.Four(a, r))
     case Ob.Part.four{w}: Ob.Four(w, r)

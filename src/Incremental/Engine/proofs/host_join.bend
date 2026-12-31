@@ -19,6 +19,7 @@ import ../spec.bend as Sp
 import ./host_at.bend as A
 import ./host_looks.bend as L
 import ./host_nums.bend as M
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Bs() -> Data:
   A.Bs()
@@ -100,7 +101,7 @@ def code.app(ps: List<&2, Ob.Part>, +t: Ob.Rows, +r: Bs(), +s: Bs()) -> {B.Then(
     case Con{Ob.Part.two{+y}, +rest}:
       code.app(rest, t, By.Put(y, By.Put(U32.shrn(y, 8n), r)), s)
     case Con{Ob.Part.three{+y}, +rest}:
-      code.app(rest, t, By.Put(y, By.Put(U32.shrn(y, 8n), By.Put(U32.shrn(y, 16n), r))), s)
+      code.app(rest, t, By.Put(y, By.Put(U32.shrn(y, 8n), By.Put(U32.shrn(y, Nu.n16()), r))), s)
     case Con{Ob.Part.half{+y0, +y1, +y2, +y3}, +rest}:
       code.app(rest, t, Ob.Four(y3, Ob.Four(y2, Ob.Four(y1, Ob.Four(y0, r)))), s)
     case Con{Ob.Part.pair{+y0, +y1}, +rest}:

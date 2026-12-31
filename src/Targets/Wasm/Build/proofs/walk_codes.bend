@@ -22,6 +22,7 @@ import ../../Link/numbers.bend as Nu
 import ../../Link/proofs/object.bend as Oj
 import ../spec.bend as Sp
 import ../../../../Compiler/Build/proofs/kit.bend as K
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -68,15 +69,15 @@ def parts.len(ps: List<&2, Ob.Part>, +t: Ob.Rows, +r: Bs()) -> {F.len(Ob.Parts.b
     case Con{Ob.Part.two{+y}, +rest}:
       part.len(2n, rest, t, By.Put(y, By.Put(U32.shrn(y, 8n), r)), r, {==}, parts.len(rest, t, By.Put(y, By.Put(U32.shrn(y, 8n), r))))
     case Con{Ob.Part.three{+y}, +rest}:
-      part.len(3n, rest, t, By.Put(y, By.Put(U32.shrn(y, 8n), By.Put(U32.shrn(y, 16n), r))), r, {==}, parts.len(rest, t, By.Put(y, By.Put(U32.shrn(y, 8n), By.Put(U32.shrn(y, 16n), r)))))
+      part.len(3n, rest, t, By.Put(y, By.Put(U32.shrn(y, 8n), By.Put(U32.shrn(y, Nms.n16()), r))), r, {==}, parts.len(rest, t, By.Put(y, By.Put(U32.shrn(y, 8n), By.Put(U32.shrn(y, Nms.n16()), r)))))
     case Con{Ob.Part.half{+y0, +y1, +y2, +y3}, +rest}:
-      part.len(16n, rest, t, Ob.Four(y3, Ob.Four(y2, Ob.Four(y1, Ob.Four(y0, r)))), r, {==}, parts.len(rest, t, Ob.Four(y3, Ob.Four(y2, Ob.Four(y1, Ob.Four(y0, r))))))
+      part.len(Nms.n16(), rest, t, Ob.Four(y3, Ob.Four(y2, Ob.Four(y1, Ob.Four(y0, r)))), r, {==}, parts.len(rest, t, Ob.Four(y3, Ob.Four(y2, Ob.Four(y1, Ob.Four(y0, r))))))
     case Con{Ob.Part.pair{+y0, +y1}, +rest}:
       part.len(8n, rest, t, Ob.Four(y1, Ob.Four(y0, r)), r, {==}, parts.len(rest, t, Ob.Four(y1, Ob.Four(y0, r))))
     case Con{Ob.Part.four{+w}, +rest}:
       part.len(4n, rest, t, Ob.Four(w, r), r, {==}, parts.len(rest, t, Ob.Four(w, r)))
     case Con{Ob.Part.eight{+a, +b, +c, +d, +e, +f, +g, +h}, +rest}:
-      part.len(32n, rest, t, Ob.Four(h, Ob.Four(g, Ob.Four(f, Ob.Four(e, Ob.Four(d, Ob.Four(c, Ob.Four(b, Ob.Four(a, r)))))))), r, {==}, parts.len(rest, t, Ob.Four(h, Ob.Four(g, Ob.Four(f, Ob.Four(e, Ob.Four(d, Ob.Four(c, Ob.Four(b, Ob.Four(a, r))))))))))
+      part.len(Nms.n32(), rest, t, Ob.Four(h, Ob.Four(g, Ob.Four(f, Ob.Four(e, Ob.Four(d, Ob.Four(c, Ob.Four(b, Ob.Four(a, r)))))))), r, {==}, parts.len(rest, t, Ob.Four(h, Ob.Four(g, Ob.Four(f, Ob.Four(e, Ob.Four(d, Ob.Four(c, Ob.Four(b, Ob.Four(a, r))))))))))
     case Con{Ob.Part.fn{+s, +p, +u}, +rest}:
       +m = Ob.Leb4(Ob.Rows.fn(s, p, u, t), r)
       part.len(4n, rest, t, m, r, {==}, parts.len(rest, t, m))
@@ -185,7 +186,7 @@ def items(+f: Nat, n: Nat, bs: Bs()) -> Item():
   Dc.Wasm.decode.items(~Bs(), ~(g => b => Dc.Wasm.decode.bytes(b)), f, n, bs)
 
 # lim: how many bytes the section has at most
-def codes.read(ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked, +f: Nat, +lim: Nat, h: All.sized(ss), +e: {Nw.fits(32n, lim) == True{} : Bool}, +g: {Nat.is_le(F.len(Nu.Slots.code(ss, rt, ps, l, Nil{})), lim) == True{} : Bool}) ->
+def codes.read(ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked, +f: Nat, +lim: Nat, h: All.sized(ss), +e: {Nw.fits(Nms.n32(), lim) == True{} : Bool}, +g: {Nat.is_le(F.len(Nu.Slots.code(ss, rt, ps, l, Nil{})), lim) == True{} : Bool}) ->
   {items(f, List.length(&2, Nu.Slot, ss), Nu.Slots.code(ss, rt, ps, l, Nil{})) == L.Got(List<&2, Bs()>, Codes(ss, rt, ps, l), Nil{}) : Item()}:
   match ss:
     case Nil{}:
@@ -199,13 +200,13 @@ def codes.read(ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: L
       +q = {body.sized(y, t, m, a) : {Ob.Body.bytes(y, t, m) == F.Sized(c, m) : Bs()}}
       +g2 = {(%q : {Nat.is_le(F.len(_), lim) == True{} : Bool}; g) : {Nat.is_le(F.len(F.Sized(c, m)), lim) == True{} : Bool}}
       %Equal.sym(Bs(), Ob.Body.bytes(y, t, m), F.Sized(c, m), q) : {items(f, 1n+List.length(&2, Nu.Slot, rest), _) == L.Got(List<&2, Bs()>, Con{c, Codes(rest, rt, ps, l)}, Nil{}) : Item()}
-      %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<Bs()>>, Dc.Wasm.decode.bytes(F.Sized(c, m)), L.Got(Bs(), c, m), It.bytes(c, m, Nw.fits.le(32n, F.len(c), lim, Kt.le.trans(F.len(c), F.len(F.Sized(c, m)), lim, F.sized.le(c, m), g2), e))) :
+      %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<Bs()>>, Dc.Wasm.decode.bytes(F.Sized(c, m)), L.Got(Bs(), c, m), It.bytes(c, m, Nw.fits.le(Nms.n32(), F.len(c), lim, Kt.le.trans(F.len(c), F.len(F.Sized(c, m)), lim, F.sized.le(c, m), g2), e))) :
         {Dc.Wasm.decode.bind(Bs(), List<&2, Bs()>, _, x => r => Dc.Wasm.decode.cons(Bs(), x, items(f, List.length(&2, Nu.Slot, rest), r))) == L.Got(List<&2, Bs()>, Con{c, Codes(rest, rt, ps, l)}, Nil{}) : Item()}
       Equal.cong(Item(), Item(), x => Dc.Wasm.decode.cons(Bs(), c, x), items(f, List.length(&2, Nu.Slot, rest), m), L.Got(List<&2, Bs()>, Codes(rest, rt, ps, l), Nil{}),
         codes.read(rest, rt, ps, l, f, lim, b, e, Kt.le.trans(F.len(m), F.len(F.Sized(c, m)), lim, F.sized.le.r(c, m), g2)))
 
 # FACT: the content of the section of the codes, read back
-def codes.section(+ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked, +h: All.sized(ss), +n: {Nw.fits(32n, List.length(&2, Nu.Slot, ss)) == True{} : Bool}, +e: {Nw.fits(32n, F.len(Nu.Slots.code(ss, rt, ps, l, Nil{}))) == True{} : Bool}) ->
+def codes.section(+ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked, +h: All.sized(ss), +n: {Nw.fits(Nms.n32(), List.length(&2, Nu.Slot, ss)) == True{} : Bool}, +e: {Nw.fits(Nms.n32(), F.len(Nu.Slots.code(ss, rt, ps, l, Nil{}))) == True{} : Bool}) ->
   {Sp.Codes.section(L.Uleb(U32.from_nat(List.length(&2, Nu.Slot, ss)), Nu.Slots.code(ss, rt, ps, l, Nil{}))) == Some{Codes(ss, rt, ps, l)} : Maybe<&2, List<&2, Bs()>>}:
   +c = Nu.Slots.code(ss, rt, ps, l, Nil{})
   It.listed(Bs(), k => r => items(0n, k, r), List.length(&2, Nu.Slot, ss), c, Codes(ss, rt, ps, l), n, code.count(ss, rt, ps, l, h), codes.read(ss, rt, ps, l, 0n, F.len(c), h, e, Kt.le.refl(F.len(c))))

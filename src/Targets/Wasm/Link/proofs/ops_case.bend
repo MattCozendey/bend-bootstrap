@@ -18,6 +18,7 @@ import ./place.bend as Pc
 import ./good.bend as Go
 import ./ops_view.bend as Vw
 import ./sim_tests.bend as Se
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Bit(x: Nt.Wd) -> Bool:
   Maybe.default(&2, Bool, Nt.Wd.bit(x), False{})
@@ -117,7 +118,7 @@ def result(-o: Nt.Op, -x: Nt.Wd, -y: Nt.Wd,
       use(w, e, Frame{p, ps, hx, lx, hy, ly, st, h, l, w, r, m, rx, ry, e, f})
 
 def first.nat(+p: Nt.Prim, +x: Nt.Wd, +y: Nt.Wd,
-  n0: @+v: Word(32n) -> @+b: Nt.Number -> {Nt.Prim.run(p, Nt.Number.u32{U32{v}}, b) == None{} : Maybe<&2, Nt.Number>},
+  n0: @+v: Word(Nms.n32()) -> @+b: Nt.Number -> {Nt.Prim.run(p, Nt.Number.u32{U32{v}}, b) == None{} : Maybe<&2, Nt.Number>},
   n1: @+n: Nat -> @+v: Word(n) -> @+b: Nt.Number -> {Nt.Prim.run(p, Nt.Number.word{n, v}, b) == None{} : Maybe<&2, Nt.Number>},
   hit: @+n: Nat -> Proof(Nt.Op.prim{p}, Nt.Wd.nat{n}, y)) -> Proof(Nt.Op.prim{p}, x, y):
   result(Nt.Op.prim{p}, x, y, +w => e =>
@@ -126,7 +127,7 @@ def first.nat(+p: Nt.Prim, +x: Nt.Wd, +y: Nt.Wd,
 def first.u32(+p: Nt.Prim, +x: Nt.Wd, +y: Nt.Wd,
   n0: @+n: Nat -> @+b: Nt.Number -> {Nt.Prim.run(p, Nt.Number.nat{n}, b) == None{} : Maybe<&2, Nt.Number>},
   n1: @+n: Nat -> @+v: Word(n) -> @+b: Nt.Number -> {Nt.Prim.run(p, Nt.Number.word{n, v}, b) == None{} : Maybe<&2, Nt.Number>},
-  hit: @+v: Word(32n) -> Proof(Nt.Op.prim{p}, Nt.Wd.u32{v}, y)) -> Proof(Nt.Op.prim{p}, x, y):
+  hit: @+v: Word(Nms.n32()) -> Proof(Nt.Op.prim{p}, Nt.Wd.u32{v}, y)) -> Proof(Nt.Op.prim{p}, x, y):
   result(Nt.Op.prim{p}, x, y, +w => e =>
     Vw.one.u32(x, y, w, p, v => Proof(Nt.Op.prim{p}, v, y), n0, n1, hit, e))
 

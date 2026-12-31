@@ -22,6 +22,7 @@ import ./func.bend as F
 import ./items.bend as It
 import ./sections.bend as Sc
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Modules
 # -------
@@ -326,9 +327,9 @@ def parts(+c1: List<&2, Word(8n)>, +c3: List<&2, Word(8n)>, +c4: List<&2, Word(8
 # ----------------
 
 # a list has no more items than bytes
-def list.fits(+n: Nat, +b: List<&2, Word(8n)>, +g: {Nat.is_le(n, F.len(b)) == True{} : Bool}, +h: {N.fits(32n, F.len(Sc.List.of(n, b))) == True{} : Bool}) -> {N.fits(32n, n) == True{} : Bool}:
+def list.fits(+n: Nat, +b: List<&2, Word(8n)>, +g: {Nat.is_le(n, F.len(b)) == True{} : Bool}, +h: {N.fits(Nu.n32(), F.len(Sc.List.of(n, b))) == True{} : Bool}) -> {N.fits(Nu.n32(), n) == True{} : Bool}:
   +c = Sc.List.of(n, b)
-  N.fits.le(32n, n, F.len(c), K.le.trans(n, F.len(b), F.len(c), g, F.skips.le(c, b, R.skip.uleb(U32.from_nat(n), b))), h)
+  N.fits.le(Nu.n32(), n, F.len(c), K.le.trans(n, F.len(b), F.len(c), g, F.skips.le(c, b, R.skip.uleb(U32.from_nat(n), b))), h)
 
 def upto.len(n: Nat, +i: Nat) -> {List.length(&2, U32, Upto(n, i)) == n : Nat}:
   match n:
@@ -370,13 +371,13 @@ def sorted(+c1: List<&2, Word(8n)>, +c3: List<&2, Word(8n)>, +c4: List<&2, Word(
     {Dc.Wasm.decode.module.if(Dc.Wasm.sections.is_ordered(_, 0n), _) == Some{m} : Maybe<&2, Sx.Wasm.Module>}
   e
 
-def funcs.nums(+fs: List<&2, F.Fn>, +e: {N.fits(32n, List.length(&2, F.Fn, fs)) == True{} : Bool}) ->
+def funcs.nums(+fs: List<&2, F.Fn>, +e: {N.fits(Nu.n32(), List.length(&2, F.Fn, fs)) == True{} : Bool}) ->
   {Dc.Wasm.decode.part(~U32, ~(f => b => Dc.Wasm.decode.u32(b)), Some{Sc.List.of(List.length(&2, F.Fn, fs), It.Nums.bytes(F.Fns.types(fs), Nil{}))}) == Some{F.Fns.types(fs)} : Maybe<&2, List<&2, U32>>}:
   %types.len(fs) : {Dc.Wasm.decode.part(~U32, ~(f => b => Dc.Wasm.decode.u32(b)), Some{Sc.List.of(_, It.Nums.bytes(F.Fns.types(fs), Nil{}))}) == Some{F.Fns.types(fs)} : Maybe<&2, List<&2, U32>>}
-  Sc.nums(F.Fns.types(fs), (%Equal.sym(Nat, List.length(&2, U32, F.Fns.types(fs)), List.length(&2, F.Fn, fs), types.len(fs)) : {N.fits(32n, _) == True{} : Bool}; e : {N.fits(32n, List.length(&2, U32, F.Fns.types(fs))) == True{} : Bool}))
+  Sc.nums(F.Fns.types(fs), (%Equal.sym(Nat, List.length(&2, U32, F.Fns.types(fs)), List.length(&2, F.Fn, fs), types.len(fs)) : {N.fits(Nu.n32(), _) == True{} : Bool}; e : {N.fits(Nu.n32(), List.length(&2, U32, F.Fns.types(fs))) == True{} : Bool}))
 
-def upto.fits(+n: Nat, +e: {N.fits(32n, n) == True{} : Bool}) -> {N.fits(32n, List.length(&2, U32, Upto(n, 0n))) == True{} : Bool}:
-  %Equal.sym(Nat, List.length(&2, U32, Upto(n, 0n)), n, upto.len(n, 0n)) : {N.fits(32n, _) == True{} : Bool}
+def upto.fits(+n: Nat, +e: {N.fits(Nu.n32(), n) == True{} : Bool}) -> {N.fits(Nu.n32(), List.length(&2, U32, Upto(n, 0n))) == True{} : Bool}:
+  %Equal.sym(Nat, List.length(&2, U32, Upto(n, 0n)), n, upto.len(n, 0n)) : {N.fits(Nu.n32(), _) == True{} : Bool}
   e
 
 def joined(+fs: List<&2, F.Fn>, -ts: List<&2, Sx.Wasm.Functype>, -tabs: List<&2, Sx.Wasm.Table>, -mems: List<&2, Sx.Wasm.Memtype>, -gs: List<&2, Sx.Wasm.Global>, -es: List<&2, Sx.Wasm.Export>, -els: List<&2, Sx.Wasm.Elem>) ->
@@ -414,17 +415,17 @@ def read(m: Mod, +h: {Mod.ok(m) == True{} : Bool}, +e: {Sc.Secs.fit(Mod.secs(m))
       +s4 = {Con{Sc.Sec{5, c5}, s5} : List<&2, Sc.Sec>}
       +s3 = {Con{Sc.Sec{4, c4}, s4} : List<&2, Sc.Sec>}
       +s1 = {Con{Sc.Sec{3, c3}, s3} : List<&2, Sc.Sec>}
-      +l1 = K.and.r(N.fits(32n, F.len(c1)), Sc.Secs.fit(s1), e)
-      +l3 = K.and.r(N.fits(32n, F.len(c3)), Sc.Secs.fit(s3), l1)
-      +l4 = K.and.r(N.fits(32n, F.len(c4)), Sc.Secs.fit(s4), l3)
-      +l5 = K.and.r(N.fits(32n, F.len(c5)), Sc.Secs.fit(s5), l4)
-      +l6 = K.and.r(N.fits(32n, F.len(c6)), Sc.Secs.fit(s6), l5)
-      +l7 = K.and.r(N.fits(32n, F.len(c7)), Sc.Secs.fit(s7), l6)
-      +l9 = K.and.r(N.fits(32n, F.len(c9)), Sc.Secs.fit(s9), l7)
-      +k1 = K.and.l(N.fits(32n, F.len(c1)), Sc.Secs.fit(s1), e)
-      +k6 = K.and.l(N.fits(32n, F.len(c6)), Sc.Secs.fit(s6), l5)
-      +k7 = K.and.l(N.fits(32n, F.len(c7)), Sc.Secs.fit(s7), l6)
-      +k10 = K.and.l(N.fits(32n, F.len(c10)), Sc.Secs.fit(names.secs(ns)), l9)
+      +l1 = K.and.r(N.fits(Nu.n32(), F.len(c1)), Sc.Secs.fit(s1), e)
+      +l3 = K.and.r(N.fits(Nu.n32(), F.len(c3)), Sc.Secs.fit(s3), l1)
+      +l4 = K.and.r(N.fits(Nu.n32(), F.len(c4)), Sc.Secs.fit(s4), l3)
+      +l5 = K.and.r(N.fits(Nu.n32(), F.len(c5)), Sc.Secs.fit(s5), l4)
+      +l6 = K.and.r(N.fits(Nu.n32(), F.len(c6)), Sc.Secs.fit(s6), l5)
+      +l7 = K.and.r(N.fits(Nu.n32(), F.len(c7)), Sc.Secs.fit(s7), l6)
+      +l9 = K.and.r(N.fits(Nu.n32(), F.len(c9)), Sc.Secs.fit(s9), l7)
+      +k1 = K.and.l(N.fits(Nu.n32(), F.len(c1)), Sc.Secs.fit(s1), e)
+      +k6 = K.and.l(N.fits(Nu.n32(), F.len(c6)), Sc.Secs.fit(s6), l5)
+      +k7 = K.and.l(N.fits(Nu.n32(), F.len(c7)), Sc.Secs.fit(s7), l6)
+      +k10 = K.and.l(N.fits(Nu.n32(), F.len(c10)), Sc.Secs.fit(names.secs(ns)), l9)
       +fn = list.fits(n, F.Fns.bytes(fs, Nil{}), Sc.fns.le(fs, Nil{}), k10)
       +h1 = K.and.l(It.Tys.ok(ts), F.Fns.ok(fs) && (It.Gls.ok(gs) && It.Xps.ok(xs)), h)
       +h2 = K.and.r(It.Tys.ok(ts), F.Fns.ok(fs) && (It.Gls.ok(gs) && It.Xps.ok(xs)), h)

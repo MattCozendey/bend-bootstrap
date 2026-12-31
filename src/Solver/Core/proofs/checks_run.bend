@@ -27,6 +27,7 @@ import ./solver_told.bend as To
 import ./store_grow.bend as Gr
 import ./ctx.bend as Ctx
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nms
 
 # What the last run of a question says
 # ====================================
@@ -100,9 +101,9 @@ def at_lt(bs: Ctx.Name(), j: Nat, -b: Word(8n), h: {La.Bytes.at(bs, j) == Some{b
     case Con{_, rest} 1n+p: at_lt(rest, p, b, h)
 
 # an index that has a letter is a U32
-def letter_fits(+n: Sl.Sizes, +ds: Ctx.Defs(), +j: Nat, -b: Word(8n), h: {La.Bytes.at(V.Core.letters(n, ds), j) == Some{b} : Maybe<&2, Word(8n)>}) -> Bo.True(Nu.fits(32n, j)):
+def letter_fits(+n: Sl.Sizes, +ds: Ctx.Defs(), +j: Nat, -b: Word(8n), h: {La.Bytes.at(V.Core.letters(n, ds), j) == Some{b} : Maybe<&2, Word(8n)>}) -> Bo.True(Nu.fits(Nms.n32(), j)):
   +m = U32.to_nat(V.Defs.count(ds))
-  Nu.fits.le(32n, j, m, K.le.trans(j, 1n+j, m, K.le.succ(j, j, K.le.refl(j)), (%To.letters_len(n, ds) : Le(1n+j, _); at_lt(V.Core.letters(n, ds), j, b, h))), Gr.nat_ok(V.Defs.count(ds)))
+  Nu.fits.le(Nms.n32(), j, m, K.le.trans(j, 1n+j, m, K.le.succ(j, j, K.le.refl(j)), (%To.letters_len(n, ds) : Le(1n+j, _); at_lt(V.Core.letters(n, ds), j, b, h))), Gr.nat_ok(V.Defs.count(ds)))
 
 # each def has a letter, when the run is sure
 def sure_long(ds: Ctx.Defs(), bs: Ctx.Name(), +from: Nat, +why: List<&2, V.Why>, +sure: Bool, h: Bo.True(Le.Sure(V.Heard.of(ds, bs, from, why, sure)))) -> Le(Len(ds), List.length(&2, Word(8n), bs)):
@@ -111,8 +112,8 @@ def sure_long(ds: Ctx.Defs(), bs: Ctx.Name(), +from: Nat, +why: List<&2, V.Why>,
     case Con{+d, +rest} Nil{}: K.ff(Le(1n+Len(rest), 0n), h)
     case Con{+d, +rest} Con{+b, +more}: sure_long(rest, more, 1n+from, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b))), La.Def.name(d), from, b, why), Bool.and(sure, V.Index.fits(from)), h)
 
-def sure_fits(+n: Sl.Sizes, +ds: Ctx.Defs(), h: Bo.True(Le.Sure(V.Core.heard(n, ds)))) -> Bo.True(Nu.fits(32n, Len(ds))):
-  Nu.fits.le(32n, Len(ds), U32.to_nat(V.Defs.count(ds)), (%To.letters_len(n, ds) : Le(Len(ds), _); sure_long(ds, V.Core.letters(n, ds), 0n, Nil{}, True{}, h)), Gr.nat_ok(V.Defs.count(ds)))
+def sure_fits(+n: Sl.Sizes, +ds: Ctx.Defs(), h: Bo.True(Le.Sure(V.Core.heard(n, ds)))) -> Bo.True(Nu.fits(Nms.n32(), Len(ds))):
+  Nu.fits.le(Nms.n32(), Len(ds), U32.to_nat(V.Defs.count(ds)), (%To.letters_len(n, ds) : Le(Len(ds), _); sure_long(ds, V.Core.letters(n, ds), 0n, Nil{}, True{}, h)), Gr.nat_ok(V.Defs.count(ds)))
 
 # The core does not say of each def of a book that is too large that it is right
 # -------------------------------------------------------------------------------
@@ -130,12 +131,12 @@ def less(a: Nat, m: Nat, h: Le(a, 1n+m), e: Bo.False(Nat.is_eq(a, 1n+m))) -> Le(
     case 1n+(1n+_) 0n: h
     case 1n+a 1n+m: less(a, m, h, e)
 
-def le_or(b: Bool, +a: Nat, +m: Nat, +e: {Nat.is_eq(a, 1n+m) == b : Bool}, h: Le(a, 1n+m), no: Bo.False(Nu.fits(32n, 1n+m)), ha: Bo.True(Nu.fits(32n, a))) -> Le(a, m):
+def le_or(b: Bool, +a: Nat, +m: Nat, +e: {Nat.is_eq(a, 1n+m) == b : Bool}, h: Le(a, 1n+m), no: Bo.False(Nu.fits(Nms.n32(), 1n+m)), ha: Bo.True(Nu.fits(Nms.n32(), a))) -> Le(a, m):
   match b:
-    case True{}: K.ft(Le(a, m), Equal.trans(Bool, True{}, Nu.fits(32n, a), False{}, Equal.sym(Bool, Nu.fits(32n, a), True{}, ha), (%Equal.sym(Nat, a, 1n+m, K.eq.nat(a, 1n+m, e)) : Bo.False(Nu.fits(32n, _)); no)))
+    case True{}: K.ft(Le(a, m), Equal.trans(Bool, True{}, Nu.fits(Nms.n32(), a), False{}, Equal.sym(Bool, Nu.fits(Nms.n32(), a), True{}, ha), (%Equal.sym(Nat, a, 1n+m, K.eq.nat(a, 1n+m, e)) : Bo.False(Nu.fits(Nms.n32(), _)); no)))
     case False{}: less(a, m, h, e)
 
-def last_none(+n: Sl.Sizes, +ds: Ctx.Defs(), +m: Nat, +el: {Len(ds) == 1n+m : Nat}, +no: Bo.False(Nu.fits(32n, 1n+m))) -> {Sl.Letter(n, ds, m) == None{} : Maybe<&2, Word(8n)>}:
+def last_none(+n: Sl.Sizes, +ds: Ctx.Defs(), +m: Nat, +el: {Len(ds) == 1n+m : Nat}, +no: Bo.False(Nu.fits(Nms.n32(), 1n+m))) -> {Sl.Letter(n, ds, m) == None{} : Maybe<&2, Word(8n)>}:
   +c = U32.from_nat(Len(ds))
   %Equal.sym(Maybe<&2, Word(8n)>, La.Bytes.at(Cs.Reply(n, ds, c), Nat.add(12n, m)), La.Bytes.at(V.Bytes.drop(12n, Cs.Reply(n, ds, c)), m), Ck.at_drop(12n, Cs.Reply(n, ds, c), m)) : {_ == None{} : Maybe<&2, Word(8n)>}
   none_at(V.Bytes.drop(12n, Cs.Reply(n, ds, c)), m, (%Equal.sym(Nat, List.length(&2, Word(8n), V.Bytes.drop(12n, Cs.Reply(n, ds, c))), U32.to_nat(c), Le.ask_letters(Sl.Commands.whole(n, ds), c)) : Le(_, m); le_or(Nat.is_eq(U32.to_nat(c), 1n+m), U32.to_nat(c), m, {==}, (%el : Le(U32.to_nat(c), _); Nn.bits.le(Len(ds))), no, Gr.nat_ok(c))))
@@ -146,7 +147,7 @@ def name_there(ds: Ctx.Defs(), m: Nat, +r: Ctx.Names(), h: Le(1n+m, Len(ds)), +h
     case Con{Bk.Def{+k, _, _, _}, rest} 0n: K.and.l(Th.Names.has(r, k), Th.Names.within(Sl.Defs.names(rest), r), hr)
     case Con{Bk.Def{+k, _, _, _}, +rest} 1n+p: name_there(rest, p, r, h, K.and.r(Th.Names.has(r, k), Th.Names.within(Sl.Defs.names(rest), r), hr))
 
-def huge_at(-G: Type, m: Nat, +n: Sl.Sizes, +ds: Ctx.Defs(), +r: Ctx.Names(), +el: {Len(ds) == m : Nat}, +no: Bo.False(Nu.fits(32n, m)), +hr: O.In(Sl.Defs.names(ds), r), l: Sl.Letters(True{}, n, ds, r, m)) -> G:
+def huge_at(-G: Type, m: Nat, +n: Sl.Sizes, +ds: Ctx.Defs(), +r: Ctx.Names(), +el: {Len(ds) == m : Nat}, +no: Bo.False(Nu.fits(Nms.n32(), m)), +hr: O.In(Sl.Defs.names(ds), r), l: Sl.Letters(True{}, n, ds, r, m)) -> G:
   match m l:
     case 0n _: K.ft(G, no)
     case 1n++p Tuple{h, _}: K.ff(G, (%Equal.trans(Bool, True{}, Sl.Letter.when(Sl.Name.among(Sl.Name.at(ds, p), r), Sl.Letter(n, ds, p), True{}), False{}, Equal.sym(Bool, Sl.Letter.when(Sl.Name.among(Sl.Name.at(ds, p), r), Sl.Letter(n, ds, p), True{}), True{}, h), (%Equal.sym(Bool, Sl.Name.among(Sl.Name.at(ds, p), r), True{}, name_there(ds, p, r, (%Equal.sym(Nat, Len(ds), 1n+p, el) : Le(1n+p, _); K.le.refl(1n+p)), hr)) : Bo.False(Sl.Letter.when(_, Sl.Letter(n, ds, p), True{})); %Equal.sym(Maybe<&2, Word(8n)>, Sl.Letter(n, ds, p), None{}, last_none(n, ds, p, el, no)) : Bo.False(Sl.Letter.when(True{}, _, True{})); {==})) : Bo.True(_); {==}))
@@ -234,8 +235,8 @@ type Facts<-book: Ctx.Defs(), -open: Ctx.Names(), -w: Ctx.Terms(), -x: Sh.Shelf,
     wk: H.Whys(Ran(book, open, w, x, asked), Ls.Failed.why(f)), size: Size<step, Ran(book, open, w, x, asked), Ls.Failed.why(f), V.Names.part(ks, x)>,
     inn: Bo.True(Y.Names.in(ks, V.Part.s(V.Job.p(V.Failed.j(f))))), ec: {Job.choices(V.Failed.j(f)) == Nil{} : List<&2, Sl.Choice>}}
 
-def index_back(+n: Nat, h: Bo.True(V.Index.fits(n))) -> Bo.True(Nu.fits(32n, n)):
-  %Equal.sym(Nat, n, U32.to_nat(U32.from_nat(n)), K.eq.nat(n, U32.to_nat(U32.from_nat(n)), (%Le.add_none(U32.from_nat(n)) : Bo.True(Nat.is_eq(n, U32.to_nat(_))); h))) : Bo.True(Nu.fits(32n, _))
+def index_back(+n: Nat, h: Bo.True(V.Index.fits(n))) -> Bo.True(Nu.fits(Nms.n32(), n)):
+  %Equal.sym(Nat, n, U32.to_nat(U32.from_nat(n)), K.eq.nat(n, U32.to_nat(U32.from_nat(n)), (%Le.add_none(U32.from_nat(n)) : Bo.True(Nat.is_eq(n, U32.to_nat(_))); h))) : Bo.True(Nu.fits(Nms.n32(), _))
   Gr.nat_ok(U32.from_nat(n))
 
 def old_nil(old: V.Part, m: Sp.Part.Marked(old), h: Bo.True(V.Part.is_empty(old))) -> {old == V.Part{Nil{}, Nm.Trie.empty{}} : V.Part}:
@@ -259,7 +260,7 @@ def made_heard(+book: Ctx.Defs(), +open: Ctx.Names(), +w: Ctx.Terms(), +x: Sh.Sh
   %Pt.book_is(x, ds, sf, asked) : {V.Job.heard(Fd.Made(D.Instance{book, open}, w, x, asked, V.Part{Nil{}, Nm.Trie.empty{}}, step), x) == V.Core.heard(V.Sizes.of(step, _), _) : V.Heard}
   none_old(V.Part.ks(p), p, step, x, ds, (%ks_same(p) : {D.Defs.keep(ds, _) == V.Part.book(p, x) : Ctx.Defs()}; Equal.sym(Ctx.Defs(), V.Part.book(p, x), D.Defs.keep(ds, Pt.C(x, asked)), Pt.book_is(x, ds, sf, asked))))
 
-def fit_len(+ds: Ctx.Defs(), +open: Ctx.Names(), h: Bo.True(Bool.and(V.Index.fits(Len(ds)), Sl.Choices.fit(V.Choices.of(ds, open), open, Sl.Defs.names(ds))))) -> Bo.True(Nu.fits(32n, Len(ds))):
+def fit_len(+ds: Ctx.Defs(), +open: Ctx.Names(), h: Bo.True(Bool.and(V.Index.fits(Len(ds)), Sl.Choices.fit(V.Choices.of(ds, open), open, Sl.Defs.names(ds))))) -> Bo.True(Nu.fits(Nms.n32(), Len(ds))):
   index_back(Len(ds), K.and.l(V.Index.fits(Len(ds)), Sl.Choices.fit(V.Choices.of(ds, open), open, Sl.Defs.names(ds)), h))
 
 def room_of(same: Bool, +book: Ctx.Defs(), +open: Ctx.Names(), +w: Ctx.Terms(), +x: Sh.Shelf, +ks: Ctx.Names(), +r: Ctx.Names(), +hr: O.In(Pt.C(x, ks), r), +asked: Ctx.Names(), -rest: Bool, es: {V.Names.same(asked, ks) == same : Bool}, h: Bo.True(Bool.or(same, Bool.and(Fd.Fit(D.Instance{book, open}, Ran(book, open, w, x, asked)), rest)))) -> Room<Ran(book, open, w, x, asked), r>:
@@ -267,7 +268,7 @@ def room_of(same: Bool, +book: Ctx.Defs(), +open: Ctx.Names(), +w: Ctx.Terms(), 
     case True{}: %Equal.sym(Ctx.Names(), asked, ks, Go.names_eq(asked, ks, es)) : Room<Ran(book, open, w, x, _), r>; Room.own{R.in_trans(Sl.Defs.names(Ran(book, open, w, x, ks)), Pt.C(x, ks), r, Pt.keep_names(D.Defs.fill(book, open, w), Pt.C(x, ks)), hr)}
     case False{}: Room.fits{fit_len(Ran(book, open, w, x, asked), open, K.and.l(Fd.Fit(D.Instance{book, open}, Ran(book, open, w, x, asked)), rest, h))}
 
-def whole_len(sure: Bool, +n: Sl.Sizes, +ds: Ctx.Defs(), +open: Ctx.Names(), -why: List<&2, V.Why>, eh: {V.Core.heard(n, ds) == V.Heard{why, sure} : V.Heard}, h: Bo.True(Bool.or(sure, Bool.and(V.Index.fits(Len(ds)), Sl.Choices.fit(V.Choices.of(ds, open), open, Sl.Defs.names(ds)))))) -> Bo.True(Nu.fits(32n, Len(ds))):
+def whole_len(sure: Bool, +n: Sl.Sizes, +ds: Ctx.Defs(), +open: Ctx.Names(), -why: List<&2, V.Why>, eh: {V.Core.heard(n, ds) == V.Heard{why, sure} : V.Heard}, h: Bo.True(Bool.or(sure, Bool.and(V.Index.fits(Len(ds)), Sl.Choices.fit(V.Choices.of(ds, open), open, Sl.Defs.names(ds)))))) -> Bo.True(Nu.fits(Nms.n32(), Len(ds))):
   match sure:
     case True{}: sure_fits(n, ds, Equal.cong(V.Heard, Bool, y => Le.Sure(y), V.Core.heard(n, ds), V.Heard{why, True{}}, eh))
     case False{}: fit_len(ds, open, h)

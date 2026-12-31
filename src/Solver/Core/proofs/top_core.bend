@@ -31,6 +31,7 @@ import ./seal_back.bend as Sbk
 import ./session.bend as Ss
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The core between the commands
 # =============================
@@ -58,7 +59,7 @@ def used_eq(m: St.M) -> {C.St.used(St.st(m)) == C.Used{St.st(m), St.M.n(m), St.M
     case St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}:
       {==}
 
-def limit_is(+room: U32, +mark: U32, +n: Nat, +p: Nat, em: {mark == U.U(n) : U32}, er: {room == U.U(p) : U32}, h: Bo.True(Nat.is_le(n, p)), hp: Bo.True(N.fits(32n, p))) ->
+def limit_is(+room: U32, +mark: U32, +n: Nat, +p: Nat, em: {mark == U.U(n) : U32}, er: {room == U.U(p) : U32}, h: Bo.True(Nat.is_le(n, p)), hp: Bo.True(N.fits(Nu.n32(), p))) ->
   Bo.True(Nat.is_le(Nat.add(n, U32.to_nat(C.Core.limit(room, mark))), p)):
   %Equal.sym(U32, mark, U.U(n), em) : Bo.True(Nat.is_le(Nat.add(n, U32.to_nat(C.Core.limit(room, _))), p))
   %Equal.sym(U32, room, U.U(p), er) : Bo.True(Nat.is_le(Nat.add(n, U32.to_nat(C.Core.limit(_, U.U(n)))), p))
@@ -371,7 +372,7 @@ type One<-x: St.Ctx, -t: C.Tell, -self: U32> is Data:
 
 def one_marked(
   +x: St.Ctx, -r: C.Mark, +order: Lf.Leaf<U32>, +n: Da.NM, +count: U32, +bad: Bool, +room: U32, +known: Kn.Known, +steps: U32, +most: U32, +reads: U32, +all: U32, -self: U32,
-  fx: I.Fixed<x>, ec: {count == U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))) : U32}, nb: Bo.True(N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x)))),
+  fx: I.Fixed<x>, ec: {count == U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))) : U32}, nb: Bo.True(N.fits(Nu.n32(), List.length(&2, Bk.Def, St.Ctx.ds(x)))),
   er: {room == U.U(P.Pow(St.Ctx.d(x))) : U32}, +o: Bool, -D: Lf.Leaf<S.Def>, sd: SessOk<x, D>, q: I.Checked<After(x, o), D, o, r, Ran<x, self>>
 ) -> One<x, C.Core.marked(r, Da.na(n), Ar.arr(U32, order), count, bad, room, known, True{}, steps, most, reads, all), self>:
   match q:

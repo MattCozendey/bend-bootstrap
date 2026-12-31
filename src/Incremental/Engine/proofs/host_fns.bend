@@ -17,6 +17,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ./host_at.bend as A
 import ./host_sent.bend as S
 import ../../../Shared/proofs/order.bend as Ord
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Bodies() -> Data:
   List<&2, Ob.Body>
@@ -75,7 +76,7 @@ def parts.same(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>, +t: Ob.Rows, +u: Ob
     case Con{Ob.Part.two{+a0}, +ps2} Con{Ob.Part.two{+b0}, +qs2}:
       same.u32(a0, b0, ps2, qs2, t, u, +x => By.Put(x, By.Put(U32.shrn(x, 8n), r)), h, +r0 => h1 => parts.same(ps2, qs2, t, u, r0, h1))
     case Con{Ob.Part.three{+a0}, +ps2} Con{Ob.Part.three{+b0}, +qs2}:
-      same.u32(a0, b0, ps2, qs2, t, u, +x => By.Put(x, By.Put(U32.shrn(x, 8n), By.Put(U32.shrn(x, 16n), r))), h, +r0 => h1 => parts.same(ps2, qs2, t, u, r0, h1))
+      same.u32(a0, b0, ps2, qs2, t, u, +x => By.Put(x, By.Put(U32.shrn(x, 8n), By.Put(U32.shrn(x, Nu.n16()), r))), h, +r0 => h1 => parts.same(ps2, qs2, t, u, r0, h1))
     case Con{Ob.Part.fn{+a0, +a1, +a2}, +ps2} Con{Ob.Part.fn{+b0, +b1, +b2}, +qs2}:
       same.u32(Ob.Rows.fn(a0, a1, a2, t), Ob.Rows.fn(b0, b1, b2, u), ps2, qs2, t, u, +x => Ob.Leb4(x, r), h, +r0 => h1 => parts.same(ps2, qs2, t, u, r0, h1))
     case Con{Ob.Part.fn_low{+a0, +a1, +a2}, +ps2} Con{Ob.Part.fn_low{+b0, +b1, +b2}, +qs2}:

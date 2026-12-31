@@ -10,6 +10,7 @@ import ../../Flow/proofs/view.bend as V
 import ../impl.bend as Nt
 import ../calls.bend as Nc
 import ./alike.bend as A
+import ../../../Shared/proofs/nums.bend as Nu
 
 # If a then b, as one Bool
 # ------------------------
@@ -416,7 +417,7 @@ def con.term(b: Bool, +h: List<&2, Word(8n)>, +n: Nat, +w: Word(n), +k: List<&2,
 
 def pack.term(+k: List<&2, Word(8n)>, +vs: Fl.Val) -> A.T(Fl.Val.is_term(Fl.Val.pack(k, vs))):
   V.pack.elim(Nt.Special.of(k), k, vs, _ => _ => r => A.T(Fl.Val.is_term(r)), {==}, n => nat.term(Nt.Nat.is_top(n), n, k, Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}), {==},
-    h => n => w => con.term(Nat.is_lt(n, 32n), h, n, w, k, Fl.Val.con{Fl.Val.ctor{h, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}),
+    h => n => w => con.term(Nat.is_lt(n, Nu.n32()), h, n, w, k, Fl.Val.con{Fl.Val.ctor{h, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}),
     n => w => V.pack.u32.elim(n, w, k, m => z => Fl.Val.con{Fl.Val.word{m, z}, Fl.Val.nil{}}, _ => _ => r => A.T(Fl.Val.is_term(r)), _ => {==}, _ => _ => _ => {==}),
     _ => _ => {==})
 

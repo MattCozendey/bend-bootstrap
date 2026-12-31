@@ -21,6 +21,7 @@ import ../../Select/impl.bend as Sl
 import ../impl.bend as Fa
 import ./run_levels.bend as L
 import ./bytes.bend as By
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Le(a: Nat, b: Nat) -> Data:
   {Nat.is_le(a, b) == True{} : Bool}
@@ -70,9 +71,9 @@ def least.l(+a: Nat, +b: Nat, +c: Nat) -> Le(a, Nat.add(c, Nat.add(a, b))):
 def least.r(+a: Nat, +b: Nat, +c: Nat) -> Le(b, Nat.add(c, Nat.add(a, b))):
   Li.lin([a, b, c], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, {==}, {==})
 
-def room(+r: Nat, few: Lt(r, 16n)) -> Le(Nat.add(r, 0n), 16n):
-  %Equal.sym(Nat, Nat.add(r, 0n), r, K.add.zero(r)) : Le(_, 16n)
-  K.lt.weak(r, 16n, few)
+def room(+r: Nat, few: Lt(r, Nu.n16())) -> Le(Nat.add(r, 0n), Nu.n16()):
+  %Equal.sym(Nat, Nat.add(r, 0n), r, K.add.zero(r)) : Le(_, Nu.n16())
+  K.lt.weak(r, Nu.n16(), few)
 
 # 5-case view of By.Block.cost
 # ----------------------------
@@ -86,7 +87,7 @@ def block.elim(-P: Cd.Code -> Type, c: Cd.Code, +kn: List<&2, By.Know>, +nw: Nat
   f_any: @+d: Cd.Code -> {By.Block.cost(d, kn, nw, k, x, m, y) == By.Fun.cost(nw, x, m, y) : Nat} -> P(d)) -> P(c):
   +fc = By.Fun.cost(nw, x, m, y)
   -F = @+d: Cd.Code -> {By.Block.cost(d, kn, nw, k, x, m, y) == fc : Nat} -> P(d)
-  Cv.code.at.f4(4n, 3n, 20n, 9n, Nat, c, u => By.Block.cost(u, kn, nw, k, x, m, y), _ => fc,
+  Cv.code.at.f4(4n, 3n, Nu.n20(), 9n, Nat, c, u => By.Block.cost(u, kn, nw, k, x, m, y), _ => fc,
     u => r => F -> {By.Block.cost(u, kn, nw, k, x, m, y) == r : Nat} -> P(u),
     +u => fa => eq => fa(u, eq), {==},
     +q => +ff => +p => _ => _ => f_apply(q, ff, p),
@@ -97,11 +98,11 @@ def block.elim(-P: Cd.Code -> Type, c: Cd.Code, +kn: List<&2, By.Know>, +nw: Nat
         u => r => F -> {By.Block.cost(Cd.Code.con{a, b, u}, kn, nw, k, x, m, y) == r : Nat} -> P(Cd.Code.con{a, b, u}),
         +u => fa1 => eq => fa1(Cd.Code.con{a, b, u}, eq), {==},
         +a2 => +b2 => +c2 => fa1 => _ =>
-          Cv.code.at.f(21n, Nat, c2, u => By.Block.cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, u}}, kn, nw, k, x, m, y), _ => fc,
+          Cv.code.at.f(Nu.n21(), Nat, c2, u => By.Block.cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, u}}, kn, nw, k, x, m, y), _ => fc,
             u => r => F -> {By.Block.cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, u}}, kn, nw, k, x, m, y) == r : Nat} -> P(Cd.Code.con{a, b, Cd.Code.con{a2, b2, u}}),
             +u => fa2 => eq => fa2(Cd.Code.con{a, b, Cd.Code.con{a2, b2, u}}, eq), {==},
             +as => +c3 => fa2 => _ =>
-              Cv.code.at.f(23n, Nat, c3, u => By.Block.cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, u}}}, kn, nw, k, x, m, y), _ => fc,
+              Cv.code.at.f(Nu.n23(), Nat, c3, u => By.Block.cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, u}}}, kn, nw, k, x, m, y), _ => fc,
                 u => r => F -> {By.Block.cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, u}}}, kn, nw, k, x, m, y) == r : Nat} -> P(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, u}}}),
                 +u => fa3 => eq => fa3(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, u}}}, eq), {==},
                 _ => _ => f_lists(a, b, a2, b2, as))(fa2, {==}))(fa1, {==}))(fa, {==}))(f_any, {==})
@@ -299,25 +300,25 @@ def le.sub.add(a: Nat, b: Nat) -> Le(a, Nat.add(Nat.sub(a, b), b)):
       Li.lin([p, Nat.sub(p, q), q], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}],
         Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}, {==}, (le.sub.add(p, q), {==}))
 
-def fun.cost.x1(+nw: Nat, +x1: Nat, +x2: Nat, +x3: Nat) -> Le(Nat.add(42n, Nat.add(Nat.mul(2n, nw), x1)), By.Fun.cost(nw, x1, x2, x3)):
-  max.l(Nat.add(42n, Nat.add(Nat.mul(2n, nw), x1)),
-    Nat.max(Nat.sub(Nat.add(47n, Nat.add(Nat.mul(2n, nw), x2)), 123n), Nat.sub(Nat.add(61n, Nat.add(Nat.mul(2n, nw), x3)), 5000n)))
+def fun.cost.x1(+nw: Nat, +x1: Nat, +x2: Nat, +x3: Nat) -> Le(Nat.add(Nu.n42(), Nat.add(Nat.mul(2n, nw), x1)), By.Fun.cost(nw, x1, x2, x3)):
+  max.l(Nat.add(Nu.n42(), Nat.add(Nat.mul(2n, nw), x1)),
+    Nat.max(Nat.sub(Nat.add(Nu.n47(), Nat.add(Nat.mul(2n, nw), x2)), Nu.n123()), Nat.sub(Nat.add(Nu.n61(), Nat.add(Nat.mul(2n, nw), x3)), Nu.n5000())))
 
-def fun.cost.x3(+nw: Nat, +x1: Nat, +x2: Nat, +x3: Nat) -> Le(x3, Nat.add(By.Fun.cost(nw, x1, x2, x3), 5000n)):
-  +a = Nat.add(61n, Nat.add(Nat.mul(2n, nw), x3))
-  +m2 = Nat.max(Nat.sub(Nat.add(47n, Nat.add(Nat.mul(2n, nw), x2)), 123n), Nat.sub(a, 5000n))
-  +hsub : Le(Nat.sub(a, 5000n), By.Fun.cost(nw, x1, x2, x3)) =
-    K.le.trans(Nat.sub(a, 5000n), m2, By.Fun.cost(nw, x1, x2, x3),
-      max.r(Nat.sub(Nat.add(47n, Nat.add(Nat.mul(2n, nw), x2)), 123n), Nat.sub(a, 5000n)),
-      max.r(Nat.add(42n, Nat.add(Nat.mul(2n, nw), x1)), m2))
-  Li.lin([nw, x3, Nat.sub(a, 5000n), By.Fun.cost(nw, x1, x2, x3)],
-    [Li.Hy{1n, Li.Ex.add{Li.Ex.k{61n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{5000n}}},
+def fun.cost.x3(+nw: Nat, +x1: Nat, +x2: Nat, +x3: Nat) -> Le(x3, Nat.add(By.Fun.cost(nw, x1, x2, x3), Nu.n5000())):
+  +a = Nat.add(Nu.n61(), Nat.add(Nat.mul(2n, nw), x3))
+  +m2 = Nat.max(Nat.sub(Nat.add(Nu.n47(), Nat.add(Nat.mul(2n, nw), x2)), Nu.n123()), Nat.sub(a, Nu.n5000()))
+  +hsub : Le(Nat.sub(a, Nu.n5000()), By.Fun.cost(nw, x1, x2, x3)) =
+    K.le.trans(Nat.sub(a, Nu.n5000()), m2, By.Fun.cost(nw, x1, x2, x3),
+      max.r(Nat.sub(Nat.add(Nu.n47(), Nat.add(Nat.mul(2n, nw), x2)), Nu.n123()), Nat.sub(a, Nu.n5000())),
+      max.r(Nat.add(Nu.n42(), Nat.add(Nat.mul(2n, nw), x1)), m2))
+  Li.lin([nw, x3, Nat.sub(a, Nu.n5000()), By.Fun.cost(nw, x1, x2, x3)],
+    [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n61()}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{Nu.n5000()}}},
      Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}],
-    Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{5000n}}, {==}, (le.sub.add(a, 5000n), (hsub, {==})))
+    Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{Nu.n5000()}}, {==}, (le.sub.add(a, Nu.n5000()), (hsub, {==})))
 
 def hold.cost.eq(cnt: Nat, +r: Nat, +o: Nat, +xs: List<&2, By.Know>, +b: Nat, f: By.Know -> Bool -> Nat, +late: Bool) ->
   {Bool.pick(Nat, Nat.is_eq(cnt, 0n), Nat.add(b, f(By.Know.imm{}, late)),
-     Nat.add(Nat.add(Nat.add(23n, Nat.add(Nat.mul(3n, r), o)), By.Caps.cost(xs, r, o)), Nat.add(b, f(By.Know.loc(r), True{})))) ==
+     Nat.add(Nat.add(Nat.add(Nu.n23(), Nat.add(Nat.mul(3n, r), o)), By.Caps.cost(xs, r, o)), Nat.add(b, f(By.Know.loc(r), True{})))) ==
    Nat.add(By.Hold.cost(cnt, r, o, xs), Nat.add(b, f(By.Hold.know(cnt, r), By.Hold.late(cnt, late)))) : Nat}:
   match cnt:
     case 0n: {==}
@@ -714,14 +715,14 @@ def code.with.elim(-P: Fl.Code -> Type, +fc: Fl.Code, -f: Fl.Code -> Fl.Code,
   hstuck: {fc == Fl.Code.stuck{} : Fl.Code} -> P(Fl.Code.stuck{}),
   hgo: @+c0: Fl.Code -> {fc == c0 : Fl.Code} -> P(f(c0))) ->
   P(Fa.Code.with(fc, f)):
-  Fv.code.at.f(23n, Fl.Code, fc, u => Fa.Code.with(u, f), f, u => r => {fc == u : Fl.Code} -> P(r),
+  Fv.code.at.f(Nu.n23(), Fl.Code, fc, u => Fa.Code.with(u, f), f, u => r => {fc == u : Fl.Code} -> P(r),
     +u => eq => hgo(u, eq), {==}, hstuck)({==})
 
 def code.or.elim.stuck(-P: Fl.Code -> Type, +c2: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code,
   hstuck: {c2 == Fl.Code.stuck{} : Fl.Code} -> P(Fl.Code.stuck{}),
   hgo: @+b: Fl.Code -> {c2 == b : Fl.Code} -> P(f(Fl.Code.stuck{}, b))) ->
   P(Fa.Code.or(Fl.Code.stuck{}, c2, f)):
-  Fv.code.at.f(23n, Fl.Code, c2, u => Fa.Code.or(Fl.Code.stuck{}, u, f), u => f(Fl.Code.stuck{}, u),
+  Fv.code.at.f(Nu.n23(), Fl.Code, c2, u => Fa.Code.or(Fl.Code.stuck{}, u, f), u => f(Fl.Code.stuck{}, u),
     u => r => {c2 == u : Fl.Code} -> P(r), +u => eq => hgo(u, eq), {==}, hstuck)({==})
 
 def code.or.elim(-P: Fl.Code -> Type, +c1: Fl.Code, +c2: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code,
@@ -729,7 +730,7 @@ def code.or.elim(-P: Fl.Code -> Type, +c1: Fl.Code, +c2: Fl.Code, -f: Fl.Code ->
   hgo: @+a: Fl.Code -> @+b: Fl.Code -> {c1 == a : Fl.Code} -> {c2 == b : Fl.Code} -> P(f(a, b))) ->
   P(Fa.Code.or(c1, c2, f)):
   -H = @+a: Fl.Code -> @+b: Fl.Code -> {c1 == a : Fl.Code} -> {c2 == b : Fl.Code} -> P(f(a, b))
-  Fv.code.at.f(23n, Fl.Code, c1, u => Fa.Code.or(u, c2, f), u => f(u, c2),
+  Fv.code.at.f(Nu.n23(), Fl.Code, c1, u => Fa.Code.or(u, c2, f), u => f(u, c2),
     u => r => H -> {c1 == u : Fl.Code} -> P(r),
     +u => hg => eq => hg(u, c2, eq, {==}), {==},
     hg => +e1 => code.or.elim.stuck(P, c2, f, e2 => hstuck(e1, e2), +b => e2 => hg(Fl.Code.stuck{}, b, e1, e2)))(hgo, {==})
@@ -756,12 +757,12 @@ def flat.more.imm.elim(-P: Fa.Flat -> Type, +v: Fl.Val,
 
 def open.cost.sixteen(+r: Nat, +o: Nat, +late: Bool, -costf: By.Know -> By.Know -> Bool -> Nat, +csub: Nat,
   ecsub: {costf(By.Know.loc(r), By.Know.loc(r), False{}) == csub : Nat}) ->
-  Le(Nat.add(Nat.add(12n, Nat.mul(4n, r)), csub), Nat.add(Nat.add(12n, Nat.mul(4n, r)), Nat.add(By.Late(late, r, o), Nat.add(16n, costf(By.Know.loc(r), By.Know.loc(r), False{}))))):
+  Le(Nat.add(Nat.add(12n, Nat.mul(4n, r)), csub), Nat.add(Nat.add(12n, Nat.mul(4n, r)), Nat.add(By.Late(late, r, o), Nat.add(Nu.n16(), costf(By.Know.loc(r), By.Know.loc(r), False{}))))):
   %Equal.sym(Nat, costf(By.Know.loc(r), By.Know.loc(r), False{}), csub, ecsub) :
-    Le(Nat.add(Nat.add(12n, Nat.mul(4n, r)), csub), Nat.add(Nat.add(12n, Nat.mul(4n, r)), Nat.add(By.Late(late, r, o), Nat.add(16n, _))))
+    Le(Nat.add(Nat.add(12n, Nat.mul(4n, r)), csub), Nat.add(Nat.add(12n, Nat.mul(4n, r)), Nat.add(By.Late(late, r, o), Nat.add(Nu.n16(), _))))
   Li.lin([r, By.Late(late, r, o), csub], Nil{},
     Li.Ex.add{Li.Ex.add{Li.Ex.k{12n}, Li.Ex.mul{4n, Li.Ex.v{0n}}}, Li.Ex.v{2n}},
-    Li.Ex.add{Li.Ex.add{Li.Ex.k{12n}, Li.Ex.mul{4n, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{2n}}}}, {==}, {==})
+    Li.Ex.add{Li.Ex.add{Li.Ex.k{12n}, Li.Ex.mul{4n, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{Nu.n16()}, Li.Ex.v{2n}}}}, {==}, {==})
 
 def open.cost.ge(+r: Nat, +o: Nat, k: By.Know, +late: Bool, -costf: By.Know -> By.Know -> Bool -> Nat, +csub: Nat,
   ecsub: {costf(By.Know.loc(r), By.Know.loc(r), False{}) == csub : Nat},

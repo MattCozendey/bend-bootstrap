@@ -24,6 +24,7 @@ import ./walk_wrong.bend as Wr
 import ./join_env.bend as E
 import ../../../Shared/proofs/u32.bend as U321
 import ../../Flow/proofs/view.bend as Fv
+import ../../../Shared/proofs/nums.bend as Nu
 
 def E1(+a: Fl.Val, rest: Fl.Val) -> Fl.Val:
   Fl.Val.con{a, rest}
@@ -160,14 +161,14 @@ def shr.hf(+n: Nat, +f: W.Fits(n)) -> {U32.shr(U.U(n)) == U.U(Hf(n)) : U32}:
 
 def fits.hf(+n: Nat, +f: W.Fits(n)) -> W.Fits(Hf(n)):
   %hf.eq(n) : W.Fits(_)
-  N.fits.le(32n, Q.half(n), n, Q.half.le(n), f)
+  N.fits.le(Nu.n32(), Q.half(n), n, Q.half.le(n), f)
 
 def sub.le(+i: Nat, +h: Nat, +l: W.T(Nat.is_le(h, i))) -> W.T(Nat.is_le(Nat.sub(i, h), i)):
   +j = Nat.sub(i, h)
   (%{K.le.sub(h, i, l) : {Nat.add(h, j) == i : Nat}} : W.T(Nat.is_le(j, _)); L.le.up(h, j))
 
 def fits.sub(+i: Nat, +h: Nat, +l: W.T(Nat.is_le(h, i)), +f: W.Fits(i)) -> W.Fits(Nat.sub(i, h)):
-  N.fits.le(32n, Nat.sub(i, h), i, sub.le(i, h, l), f)
+  N.fits.le(Nu.n32(), Nat.sub(i, h), i, sub.le(i, h, l), f)
 
 # whether i is in the first half of n
 def Low(+n: Nat, +i: Nat) -> Bool:
@@ -468,7 +469,7 @@ def sz(v: Fl.Val, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +g: Nt.Fn, +ty:
 def size.of(m: Dm(), +x: Fl.Val, h: {Fl.Size.of(m) == Some{x} : E.Mv()}) -> Hp.Ex(Nat, +d => K.P2({m == Some{d} : Dm()}, {W.Num(W.Size(d)) == x : Fl.Val})):
   match m:
     case Some{+d}:
-      (d, ({==}, K.some.inj(Fl.Val, W.Num(W.Size(d)), x, K.p2.snd(W.T(Nat.is_lt(d, 32n)), {Some{W.Num(W.Size(d))} == Some{x} : E.Mv()}, when.yes(Nat.is_lt(d, 32n), Some{W.Num(W.Size(d))}, x, h)))))
+      (d, ({==}, K.some.inj(Fl.Val, W.Num(W.Size(d)), x, K.p2.snd(W.T(Nat.is_lt(d, Nu.n32())), {Some{W.Num(W.Size(d))} == Some{x} : E.Mv()}, when.yes(Nat.is_lt(d, Nu.n32()), Some{W.Num(W.Size(d))}, x, h)))))
     case None{}:
       E.none.at(Hp.Ex(Nat, +d => K.P2({None{} == Some{d} : Dm()}, {W.Num(W.Size(d)) == x : Fl.Val})), x, h)
 

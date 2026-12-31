@@ -18,6 +18,7 @@ import ./live_comp.bend as Cp
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/double.bend as Dou
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Whether a call may be there
 # ===========================
@@ -56,7 +57,7 @@ def calls_below(ys: List<&2, Sp.Call>, +T: Bk.Term, h: R.Tr(Mg.Term.below(Sp.Cal
 # Quantities
 # ----------
 
-def live_go(n: Nat, -a: U32, u: {U.U(U32.to_nat(a)) == a : U32}, e: {U32.to_nat(a) == n : Nat}, +f: R.Tr(N.fits(32n, n))) -> R.Bl(S.Quan.live(a), Ev.Quan.live(Mg.Quan.up(n))):
+def live_go(n: Nat, -a: U32, u: {U.U(U32.to_nat(a)) == a : U32}, e: {U32.to_nat(a) == n : Nat}, +f: R.Tr(N.fits(Nu.n32(), n))) -> R.Bl(S.Quan.live(a), Ev.Quan.live(Mg.Quan.up(n))):
   match n:
     case 0n:
       %Cp.quan_eq(a, 0n, u, e) : R.Bl(S.Quan.live(_), Ev.Quan.live(Mg.Quan.up(0n)))
@@ -135,7 +136,7 @@ def drop_le(j: Nat, xs: Bools, -c: Bool, -r: Bools, h: {Drop(j, xs) == Con{c, r}
     case 1n+p Con{x, rest}:
       drop_le(p, rest, c, r, h)
 
-def inc_to(+a: U32, +h: R.Tr(N.fits(32n, 1n+U32.to_nat(a)))) -> {U32.to_nat(U32.inc(a)) == 1n+U32.to_nat(a) : Nat}:
+def inc_to(+a: U32, +h: R.Tr(N.fits(Nu.n32(), 1n+U32.to_nat(a)))) -> {U32.to_nat(U32.inc(a)) == 1n+U32.to_nat(a) : Nat}:
   +n = U32.to_nat(a)
   %R.u_to(a) : {U32.to_nat(U32.inc(_)) == 1n+n : Nat}
   U321.to.from(1n+n, h)
@@ -263,10 +264,10 @@ def down_dead(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -Q: Data, -s: S.St, z: Sl.Halte
       %Equal.sym(S.St, s, St.st(m2), e) : St.Said<c, w, m, (_, False{}), Q>
       St.Said{w, m2, False{}, {==}, ok, la, St.If.no{{==}}}
 
-def down_fits(+j: Nat, +xs: Bools, -c: Bool, -r: Bools, h: {Drop(j, xs) == Con{c, r} : Bools}, f: R.Tr(N.fits(32n, List.length(&2, Bool, xs)))) -> R.Tr(N.fits(32n, 1n+j)):
-  N.fits.le(32n, 1n+j, List.length(&2, Bool, xs), drop_le(j, xs, c, r, h), f)
+def down_fits(+j: Nat, +xs: Bools, -c: Bool, -r: Bools, h: {Drop(j, xs) == Con{c, r} : Bools}, f: R.Tr(N.fits(Nu.n32(), List.length(&2, Bool, xs)))) -> R.Tr(N.fits(Nu.n32(), 1n+j)):
+  N.fits.le(Nu.n32(), 1n+j, List.length(&2, Bool, xs), drop_le(j, xs, c, r, h), f)
 
-def down_next(+j: U32, +xs: Bools, -c: Bool, -r: Bools, +h: {Drop(U32.to_nat(j), xs) == Con{c, r} : Bools}, f: R.Tr(N.fits(32n, List.length(&2, Bool, xs)))) -> {Drop(U32.to_nat(U32.inc(j)), xs) == r : Bools}:
+def down_next(+j: U32, +xs: Bools, -c: Bool, -r: Bools, +h: {Drop(U32.to_nat(j), xs) == Con{c, r} : Bools}, f: R.Tr(N.fits(Nu.n32(), List.length(&2, Bool, xs)))) -> {Drop(U32.to_nat(U32.inc(j)), xs) == r : Bools}:
   %Equal.sym(Nat, U32.to_nat(U32.inc(j)), 1n+U32.to_nat(j), inc_to(j, down_fits(U32.to_nat(j), xs, c, r, h, f))) : {Drop(_, xs) == r : Bools}
   drop_next(U32.to_nat(j), xs, c, r, h)
 
@@ -320,7 +321,7 @@ def down_arg(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -q: U32, -x: U32, -rest: E.Args,
       %Equal.sym(List<&2, Sp.Call>, ys, Con{Sp.Call{Mg.Quan.of(q), X}, ys2}, h) : St.Said<c, w, m, F(L.Down.next(r, rest, more)), Dq(0n, _, G, j)>
       down_then(c, w, m, r, Lv.Arg.cmp(G, j, Ev.Arg{Mg.Quan.of(q), X}), rest, more, F, ys2, G, 1n+j, a(X, px), k(ys2, p))
 
-def down(n: Nat, way: Nat, xs: E.Args, cols: Bools, -c: St.Ctx, -i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +k: Nat, +l: U32, +hu: R.Under(g, k, l), +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)), +fa: R.Tr(N.fits(32n, List.length(&2, Bool, L.Guard.cols(g)))), +j: U32, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -ys: List<&2, Sp.Call>, pa: Sp.Args.Of<c, w, False{}, xs, ys>,
+def down(n: Nat, way: Nat, xs: E.Args, cols: Bools, -c: St.Ctx, -i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +k: Nat, +l: U32, +hu: R.Under(g, k, l), +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)), +fa: R.Tr(N.fits(Nu.n32(), List.length(&2, Bool, L.Guard.cols(g)))), +j: U32, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -ys: List<&2, Sp.Call>, pa: Sp.Args.Of<c, w, False{}, xs, ys>,
   +hd: {Drop(U32.to_nat(j), L.Guard.cols(g)) == cols : Bools}
 ) -> St.Said<c, w, m, L.Down.go(n, L.Down{way, St.st(m), xs, cols}, g, l, j), Dq(way, ys, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j))>:
   match n way xs cols:

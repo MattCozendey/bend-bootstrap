@@ -18,6 +18,7 @@ import ./rows_facts.bend as Rf
 import ./kind_view.bend as Kv
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The facts of all defs, in a part of the book
 # ============================================
@@ -62,7 +63,7 @@ def leaf_lost_3(-N: Mg.Names, +s: Pc.Split<N>, +ks: Pc.Ks(), +t: U32, +ok: Bo.Tr
   LeafLost{{==}, Pc.has_cut(N, s, ks, S.Ref.at(t), hn), Pc.cut_yes(N, s, ks, S.Ref.at(t), hn, h)}
 
 def leaf_lost(+k: Nat, -N: Mg.Names, +s: Pc.Split<N>, +ks: Pc.Ks(), +t: U32, f: {Mg.Form(k) == 0n : Nat}, ok: Bo.True(Mg.Leaf.ok(N, k, t)), nt: Bo.False(Mg.Ref.is_new(t)), h: Bo.False(Lw.Term.within(Mg.Leaf(N, k, S.Ref.at(t)), ks))) -> LeafLost<Pc.Cuts(N, ks), k, t>:
-  Kv.on_form0_eq(k, k0 => Bo.True(Mg.Leaf.ok(N, k0, t)) -> Bo.False(Lw.Term.within(Mg.Leaf(N, k0, S.Ref.at(t)), ks)) -> LeafLost<Pc.Cuts(N, ks), k0, t>, f, ok => h => leaf_lost_3(N, s, ks, t, ok, h), ok => h => Ar.no(LeafLost<Pc.Cuts(N, ks), 12n, t>, Equal.sym(Bool, True{}, False{}, h)), ok => h => Ar.no(LeafLost<Pc.Cuts(N, ks), 15n, t>, Equal.sym(Bool, True{}, False{}, h)), ok => h => tf(LeafLost<Pc.Cuts(N, ks), 16n, t>, Mg.Ref.is_new(t), Kt.and.r(S.Ref.is_closed(t), Mg.Ref.is_new(t), ok), nt), ok => h => Ar.no(LeafLost<Pc.Cuts(N, ks), 22n, t>, Equal.sym(Bool, True{}, False{}, h)), ok => h => Ar.no(LeafLost<Pc.Cuts(N, ks), 23n, t>, Equal.sym(Bool, True{}, False{}, h)))(ok, h)
+  Kv.on_form0_eq(k, k0 => Bo.True(Mg.Leaf.ok(N, k0, t)) -> Bo.False(Lw.Term.within(Mg.Leaf(N, k0, S.Ref.at(t)), ks)) -> LeafLost<Pc.Cuts(N, ks), k0, t>, f, ok => h => leaf_lost_3(N, s, ks, t, ok, h), ok => h => Ar.no(LeafLost<Pc.Cuts(N, ks), 12n, t>, Equal.sym(Bool, True{}, False{}, h)), ok => h => Ar.no(LeafLost<Pc.Cuts(N, ks), 15n, t>, Equal.sym(Bool, True{}, False{}, h)), ok => h => tf(LeafLost<Pc.Cuts(N, ks), Nu.n16(), t>, Mg.Ref.is_new(t), Kt.and.r(S.Ref.is_closed(t), Mg.Ref.is_new(t), ok), nt), ok => h => Ar.no(LeafLost<Pc.Cuts(N, ks), Nu.n22(), t>, Equal.sym(Bool, True{}, False{}, h)), ok => h => Ar.no(LeafLost<Pc.Cuts(N, ks), Nu.n23(), t>, Equal.sym(Bool, True{}, False{}, h)))(ok, h)
 
 def leaf_of(-N2: Mg.Names, -w: Mg.Rows, -t: U32, f: {Mg.Form(Mg.Knd(t)) == 0n : Nat}, l: LeafLost<N2, Mg.Knd(t), t>) -> Mg.Unmeant<N2, w, t>:
   match l:

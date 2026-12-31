@@ -34,6 +34,7 @@ import ./spec.bend as Sp
 import ../Shared/tree.bend as Tr
 import ../Shared/set.bend as Se
 import ../Incremental/Engine/core.bend as Co
+import ../Shared/proofs/nums.bend as Nu
 
 # Proofs of src/Demand/spec.bend
 # ==============================
@@ -703,7 +704,7 @@ def with_sync_uniq(
   match uniq:
     case True{}:
       +changes = Dm.Solver.diff_ordered(old_ds, new_ds)
-      with_sync_len(Nat.is_le(List.length(&2, Sl.Change, changes), 64n), old_ds, new_ds, sk, fuel, r, hu, hseq, P, k)
+      with_sync_len(Nat.is_le(List.length(&2, Sl.Change, changes), Nu.n64()), old_ds, new_ds, sk, fuel, r, hu, hseq, P, k)
     case False{}:
       k(Dm.Check.compile_kept(Dm.Check.compile(D.Instance{new_ds, Nil{}}, fuel)), compile_kept_rep(D.Instance{new_ds, Nil{}}, fuel))
 

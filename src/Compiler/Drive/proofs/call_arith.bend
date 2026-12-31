@@ -31,6 +31,7 @@ import ./call_prim.bend as Pr
 import ../../../Shared/f32.bend as F32
 import ./call_flo.bend as Cf
 import ../../Prims/proofs/view_prim.bend as Vp
+import ../../../Shared/proofs/nums.bend as Nms
 
 # Numbers of a kind
 # -----------------
@@ -99,7 +100,7 @@ def u32_two(+d: Fc.Does, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: Lis
 
 def u32_one(+d: Fc.Does, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +a: Fc.Arith, +xs: List<&2, Nt.Number>,
   ha: {Some{Fc.Arith{[Nt.Num.u32{}], d}} == Some{a} : Maybe<&2, Fc.Arith>}, +hx: {Nu.Arith.fits(a, xs) == True{} : Bool},
-  f: @+x: Word(32n) -> Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}], d}, [Nt.Number.u32{U32{x}}])) -> Ok(ds, k, kf, a, xs):
+  f: @+x: Word(Nms.n32()) -> Ok(ds, k, kf, Fc.Arith{[Nt.Num.u32{}], d}, [Nt.Number.u32{U32{x}}])) -> Ok(ds, k, kf, a, xs):
   +a0 = {Fc.Arith{[Nt.Num.u32{}], d} : Fc.Arith}
   use.arith(a0, a, ds, k, kf, xs, ha, hx, h0 => one(xs, Nt.Num.u32{}, h0, ys => Ok(ds, k, kf, a0, ys),
     x => gx => Vn.u32.use(x, gx, z => Ok(ds, k, kf, a0, [z]), n1 => f(n1))))
@@ -152,11 +153,11 @@ def a.word_to_nat(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, C
 def a.flo.of(two: Bool, +o: F32.Flo, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +a: Fc.Arith, +xs: List<&2, Nt.Number>, +h: Ps.Is(Bd.Defs.of(ds), k, Cf.P(o)), +g: {F32.Flo.is_two(o) == two : Bool}, ha: {Fc.Arith.flo.of(two, o) == Some{a} : Maybe<&2, Fc.Arith>}, +hx: {Nu.Arith.fits(a, xs) == True{} : Bool}) -> Ok(ds, k, kf, a, xs):
   match two:
     case True{}:
-      w_two(32n, Fc.Does.prim{Nt.Prim.f32{o}}, ds, k, kf, a, xs, ha, hx, x => y =>
-        (D.K.word(32n, F32.Flo.run(o, x, y)), Equal.cong(Maybe<&2, Nt.Number>, Maybe<&2, Cd.Val>, m => Nu.Num.val(m), Nt.Prim.run(Nt.Prim.f32{o}, Nt.Number.word{32n, x}, Nt.Number.word{32n, y}), Some{Nt.Number.word{32n, F32.Flo.run(o, x, y)}}, Cf.run(True{}, o, x, y, g)), Cf.two(o, ds, k, kf, h, x, y, g)))
+      w_two(Nms.n32(), Fc.Does.prim{Nt.Prim.f32{o}}, ds, k, kf, a, xs, ha, hx, x => y =>
+        (D.K.word(Nms.n32(), F32.Flo.run(o, x, y)), Equal.cong(Maybe<&2, Nt.Number>, Maybe<&2, Cd.Val>, m => Nu.Num.val(m), Nt.Prim.run(Nt.Prim.f32{o}, Nt.Number.word{Nms.n32(), x}, Nt.Number.word{Nms.n32(), y}), Some{Nt.Number.word{Nms.n32(), F32.Flo.run(o, x, y)}}, Cf.run(True{}, o, x, y, g)), Cf.two(o, ds, k, kf, h, x, y, g)))
     case False{}:
-      w_one(32n, Fc.Does.prim{Nt.Prim.f32{o}}, ds, k, kf, a, xs, ha, hx, x =>
-        (D.K.word(32n, F32.Flo.run(o, x, x)), Equal.cong(Maybe<&2, Nt.Number>, Maybe<&2, Cd.Val>, m => Nu.Num.val(m), Nt.Prim.run(Nt.Prim.f32{o}, Nt.Number.word{32n, x}, Nt.Number.word{32n, x}), Some{Nt.Number.word{32n, F32.Flo.run(o, x, x)}}, Cf.run(False{}, o, x, x, g)), Cf.one(o, ds, k, kf, h, x, g)))
+      w_one(Nms.n32(), Fc.Does.prim{Nt.Prim.f32{o}}, ds, k, kf, a, xs, ha, hx, x =>
+        (D.K.word(Nms.n32(), F32.Flo.run(o, x, x)), Equal.cong(Maybe<&2, Nt.Number>, Maybe<&2, Cd.Val>, m => Nu.Num.val(m), Nt.Prim.run(Nt.Prim.f32{o}, Nt.Number.word{Nms.n32(), x}, Nt.Number.word{Nms.n32(), x}), Some{Nt.Number.word{Nms.n32(), F32.Flo.run(o, x, x)}}, Cf.run(False{}, o, x, x, g)), Cf.one(o, ds, k, kf, h, x, g)))
 
 def a.flo(m: Maybe<&2, F32.Flo>, +f: Pm.Flt, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +a: Fc.Arith, +xs: List<&2, Nt.Number>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.flt{f}), hm: {Fc.Flt.flo(f) == m : Maybe<&2, F32.Flo>}, ha: {Fc.Arith.flo(m) == Some{a} : Maybe<&2, Fc.Arith>}, +hx: {Nu.Arith.fits(a, xs) == True{} : Bool}) -> Ok(ds, k, kf, a, xs):
   match m:
@@ -231,8 +232,8 @@ def all.arith(q: Vp.ArithPrim, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +k
     case Vp.AP.u32_log2{}: u32_one(Fc.Does.prim{Nt.Prim.u32_count{Nt.Count.log{}}}, ds, k, kf, a, xs, ha, hx, x => (D.K.nat(U32.log2(U32{x})), {==}, Pr.k.u32_log2()(ds, k, kf, h, U32{x})))
     case Vp.AP.u32_from_nat{}: nat1(Fc.Does.prim{Nt.Prim.u32_from_nat{}}, ds, k, kf, a, xs, ha, hx, x => (D.K.u32(U32.from_nat(x)), {==}, Pr.k.u32_from_nat()(ds, k, kf, h, x)))
     case Vp.AP.byte_is_eq{}: w_two(8n, Fc.Does.rel{Nt.Rel.eq{}, False{}, False{}}, ds, k, kf, a, xs, ha, hx, x => y => (D.K.bool(Sd.Byte.is_eq(x, y)), Nu.r.byte_is_eq(x, y), Pr.k.byte_is_eq()(ds, k, kf, h, x, y)))
-    case Vp.AP.byte_from_u32{}: u32_one(Fc.Does.prim{Nt.Prim.u32_fit{8n}}, ds, k, kf, a, xs, ha, hx, x => (D.K.word(8n, Sd.Byte.from_u32(U32{x})), Equal.cong(Word(8n), Maybe<&2, Cd.Val>, w => Some{D.K.word(8n, w)}, Sd.Word.resize(32n, 8n, x), Sd.Word.low(8n, 24n, x), W.resize.low(8n, 24n, x)), Pr.k.byte_from_u32()(ds, k, kf, h, U32{x})))
-    case Vp.AP.byte_to_u32{}: w_one(8n, Fc.Does.prim{Nt.Prim.word_u32{8n}}, ds, k, kf, a, xs, ha, hx, x => (D.K.u32(Sd.Byte.to_u32(x)), Equal.cong(Word(32n), Maybe<&2, Cd.Val>, w => Some{D.K.u32(U32{w})}, Sd.Word.resize(8n, 32n, x), Sd.Word.pad(8n, 24n, x), W.resize.pad(8n, 24n, x)), Pr.k.byte_to_u32()(ds, k, kf, h, x)))
+    case Vp.AP.byte_from_u32{}: u32_one(Fc.Does.prim{Nt.Prim.u32_fit{8n}}, ds, k, kf, a, xs, ha, hx, x => (D.K.word(8n, Sd.Byte.from_u32(U32{x})), Equal.cong(Word(8n), Maybe<&2, Cd.Val>, w => Some{D.K.word(8n, w)}, Sd.Word.resize(Nms.n32(), 8n, x), Sd.Word.low(8n, Nms.n24(), x), W.resize.low(8n, Nms.n24(), x)), Pr.k.byte_from_u32()(ds, k, kf, h, U32{x})))
+    case Vp.AP.byte_to_u32{}: w_one(8n, Fc.Does.prim{Nt.Prim.word_u32{8n}}, ds, k, kf, a, xs, ha, hx, x => (D.K.u32(Sd.Byte.to_u32(x)), Equal.cong(Word(Nms.n32()), Maybe<&2, Cd.Val>, w => Some{D.K.u32(U32{w})}, Sd.Word.resize(8n, Nms.n32(), x), Sd.Word.pad(8n, Nms.n24(), x), W.resize.pad(8n, Nms.n24(), x)), Pr.k.byte_to_u32()(ds, k, kf, h, x)))
     case Vp.AP.nat_divmod{}: nat2(Fc.Does.divmod{}, ds, k, kf, a, xs, ha, hx, x => y => (Nu.Pair.of(D.K.nat(Nat.div(x, y)), D.K.nat(Nat.mod(x, y))), Nu.r.nat_divmod(x, y), Pr.k.nat_divmod(ds, k, kf, h, x, y)))
 
 def AllRes(b: Bool, T: Type) -> Type:

@@ -13,6 +13,7 @@ import ./specs.bend as Ps
 import ./run_kind.bend as K
 import ../../../Shared/shared.bend as Sd
 import ../../Code/proofs/whole_kinds.bend as Ck
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Generic
 # -------
@@ -219,7 +220,7 @@ def terms.whole(as: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +ss: List<&2, K.Sh
 # -----
 
 def last.whole(c: Cd.Code, -n: Nat, h: K.Last(c, n)) -> K.Last(Cd.Code.whole(c), n):
-  Cv.code.at.f(24n, Data, c, u => K.Last(Cd.Code.whole(u), n), u => K.Last(u, n),
+  Cv.code.at.f(Nu.n24(), Data, c, u => K.Last(Cd.Code.whole(u), n), u => K.Last(u, n),
     u => r => K.Last(u, n) -> r, +_ => x => x, {==}, Unit{})(h)
 
 def gives.con(-a: Cd.Atom, -b: Cd.Atom, c2: Cd.Code, r: {Ps.Code.gives(Cd.Code.whole(c2)) == Ps.Code.gives(c2) : Bool}) ->

@@ -25,6 +25,7 @@ import ../../../../Shared/proofs/word.bend as W
 import ./ops_tag.bend as Ot
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../shared/proofs/fit.bend as Fit
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Numbers of the bit
 # ------------------
@@ -47,30 +48,30 @@ def KM(u: Bool) -> U32:
 def or.ones(x: U32) -> {U32.or(x, 4294967295) == 4294967295 : U32}:
   match x:
     case U32{+w}:
-      Equal.cong(Word(32n), U32, y => U32{y}, Word.or(32n, w, W.ones(32n)), W.ones(32n), Tg.ones.or(32n, w))
+      Equal.cong(Word(Nms.n32()), U32, y => U32{y}, Word.or(Nms.n32(), w, W.ones(Nms.n32())), W.ones(Nms.n32()), Tg.ones.or(Nms.n32(), w))
 
 # Flags of a pointer
 # ------------------
 
-def owned.low(u: Bool, d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.and(Tg.Owned(u, Em.Wd.ptr.flags(d, m)), 63) == Em.Wd.ptr.flags(d, m) : U32}:
+def owned.low(u: Bool, d: Bool, m: Nat, h: {Nat.is_lt(m, Nms.n16()) == True{} : Bool}) -> {U32.and(Tg.Owned(u, Em.Wd.ptr.flags(d, m)), 63) == Em.Wd.ptr.flags(d, m) : U32}:
   +u = u
   +d = d
   +m = m
   U321.u32.eq(U32.and(Tg.Owned(u, Em.Wd.ptr.flags(d, m)), 63), Em.Wd.ptr.flags(d, m), Tg.all.bbm(~(+u0 => +d0 => +k => U32.is_eq(U32.and(Tg.Owned(u0, Em.Wd.ptr.flags(d0, k)), 63), Em.Wd.ptr.flags(d0, k))), u, d, m, h, {==}))
 
-def owned.set(u: Bool, d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.or(Tg.Owned(u, Em.Wd.ptr.flags(d, m)), 64) == Tg.Owned(True{}, Em.Wd.ptr.flags(d, m)) : U32}:
+def owned.set(u: Bool, d: Bool, m: Nat, h: {Nat.is_lt(m, Nms.n16()) == True{} : Bool}) -> {U32.or(Tg.Owned(u, Em.Wd.ptr.flags(d, m)), 64) == Tg.Owned(True{}, Em.Wd.ptr.flags(d, m)) : U32}:
   +u = u
   +d = d
   +m = m
   U321.u32.eq(U32.or(Tg.Owned(u, Em.Wd.ptr.flags(d, m)), 64), Tg.Owned(True{}, Em.Wd.ptr.flags(d, m)), Tg.all.bbm(~(+u0 => +d0 => +k => U32.is_eq(U32.or(Tg.Owned(u0, Em.Wd.ptr.flags(d0, k)), 64), Tg.Owned(True{}, Em.Wd.ptr.flags(d0, k)))), u, d, m, h, {==}))
 
-def owned.bit(u: Bool, d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.and(Tg.Owned(u, Em.Wd.ptr.flags(d, m)), 64) == B64(u) : U32}:
+def owned.bit(u: Bool, d: Bool, m: Nat, h: {Nat.is_lt(m, Nms.n16()) == True{} : Bool}) -> {U32.and(Tg.Owned(u, Em.Wd.ptr.flags(d, m)), 64) == B64(u) : U32}:
   +u = u
   +d = d
   +m = m
   U321.u32.eq(U32.and(Tg.Owned(u, Em.Wd.ptr.flags(d, m)), 64), B64(u), Tg.all.bbm(~(+u0 => +d0 => +k => U32.is_eq(U32.and(Tg.Owned(u0, Em.Wd.ptr.flags(d0, k)), 64), B64(u0))), u, d, m, h, {==}))
 
-def owned.keep(u: Bool, d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}) -> {U32.or(Tg.Owned(u, Em.Wd.ptr.flags(d, m)), 4294967231) == KM(u) : U32}:
+def owned.keep(u: Bool, d: Bool, m: Nat, h: {Nat.is_lt(m, Nms.n16()) == True{} : Bool}) -> {U32.or(Tg.Owned(u, Em.Wd.ptr.flags(d, m)), 4294967231) == KM(u) : U32}:
   +u = u
   +d = d
   +m = m

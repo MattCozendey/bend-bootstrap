@@ -12,6 +12,7 @@ import ./store_mk.bend as Mk
 import ./store_loose.bend as Lo
 import ./store_two.bend as Tw
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A λ-match, and the value of a variable
 # ======================================
@@ -20,16 +21,16 @@ import ../../../Shared/proofs/bools.bend as Bo
 # -------------
 
 # the number of a name has 24 bits
-def name_len(-N: Mg.Names, n: Tw.Names<N>, +j: U32, h: Bo.True(Mg.Names.has(N, j)), +dn: Nat, fn: {Nat.is_le(dn, 24n) == True{} : Bool}, ln: {Nat.is_le(List.length(&2, Mg.Name, N), P.Pow(dn)) == True{} : Bool}) -> {B.Fits(24n, j) == True{} : Bool}:
+def name_len(-N: Mg.Names, n: Tw.Names<N>, +j: U32, h: Bo.True(Mg.Names.has(N, j)), +dn: Nat, fn: {Nat.is_le(dn, Nu.n24()) == True{} : Bool}, ln: {Nat.is_le(List.length(&2, Mg.Name, N), P.Pow(dn)) == True{} : Bool}) -> {B.Fits(Nu.n24(), j) == True{} : Bool}:
   match n:
     case Tw.Names{+M, +e}:
-      B.fits_nat(24n, j, K.lt.le.lt(U32.to_nat(j), P.Pow(dn), P.Pow(24n),
+      B.fits_nat(Nu.n24(), j, K.lt.le.lt(U32.to_nat(j), P.Pow(dn), P.Pow(Nu.n24()),
         K.lt.le.lt(U32.to_nat(j), List.length(&2, Mg.Name, M), P.Pow(dn),
           K.and.r(Bool.not(U32.is_zero(j)), Nat.is_lt(U32.to_nat(j), List.length(&2, Mg.Name, M)), (%Equal.sym(Mg.Names, M, N, e) : Bo.True(Mg.Names.has(_, j)); h)),
           (%Equal.sym(Mg.Names, M, N, e) : {Nat.is_le(List.length(&2, Mg.Name, _), P.Pow(dn)) == True{} : Bool}; ln)),
-        Kp.pow_le(dn, 24n, fn)))
+        Kp.pow_le(dn, Nu.n24(), fn)))
 
-def name_fits(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +ok: St.Ok<c, w, m>, +j: U32, h: Bo.True(Mg.Names.has(St.Ctx.N(c), j))) -> {B.Fits(24n, j) == True{} : Bool}:
+def name_fits(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +ok: St.Ok<c, w, m>, +j: U32, h: Bo.True(Mg.Names.has(St.Ctx.N(c), j))) -> {B.Fits(Nu.n24(), j) == True{} : Bool}:
   match ok:
     case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, St.WorldOk{hb, +dn, fd, fn, ln, de, sa, so}}:
       name_len(St.Ctx.N(c), Tw.names(c, w, m, ok), j, h, dn, fn, ln)

@@ -7,6 +7,7 @@ import ../../Native/impl.bend as Nt
 import ../../Native/proofs/view.bend as Nv
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
+import ../../../Shared/proofs/nums.bend as Nu
 
 # b is the run a with more steps
 def Same(a: Nt.Res, b: Nt.Res) -> Data:
@@ -59,7 +60,7 @@ def same.num(w: Maybe<&2, Nt.Wd>, -f: Nat -> Nt.Res, -g: Nat -> Nt.Res, h: @+x: 
   match w:
     case None{}: same.refl(Nt.Res.wrong{})
     case Some{u}:
-      Nv.wd.at.f(16n, K.P2(Nt.Res, Nt.Res), u,
+      Nv.wd.at.f(Nu.n16(), K.P2(Nt.Res, Nt.Res), u,
         v => (Nt.Res.num(Some{v}, f), Nt.Res.num(Some{v}, g)),
         _ => (Nt.Res.wrong{}, Nt.Res.wrong{}),
         _ => p => Same(K.p2.fst(Nt.Res, Nt.Res, p), K.p2.snd(Nt.Res, Nt.Res, p)),

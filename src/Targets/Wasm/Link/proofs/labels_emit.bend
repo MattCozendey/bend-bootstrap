@@ -14,6 +14,7 @@ import ./table.bend as Tb
 import ./uses.bend as Us
 import ./labs.bend as La
 import ./op_put.bend as OpPut
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def Is() -> Data:
   List<&2, Em.Instr>
@@ -107,7 +108,7 @@ def word.by(wk: WdK, +ps: Is(), +n: Nu.Nums) -> WdK.d(wk, ps, n):
     case WdK.plain{}: h => (Unit{}, h)
 
 def word(w: Nt.Wd, +ps: Is(), +n: Nu.Nums, h: Us.Knows(Em.Wd.put(w, ps), n)) -> K.P2(La.Wd.labs(n, w), Us.Knows(ps, n)):
-  Nv.wd.at.f(99n, Type, w, z => Us.Knows(Em.Wd.put(z, ps), n) -> K.P2(La.Wd.labs(n, z), Us.Knows(ps, n)), z => WdK.d(WdK.of(z), ps, n), _ => T => T, z => word.by(WdK.of(z), ps, n), {==}, Unit{})(h)
+  Nv.wd.at.f(Nms.n99(), Type, w, z => Us.Knows(Em.Wd.put(z, ps), n) -> K.P2(La.Wd.labs(n, z), Us.Knows(ps, n)), z => WdK.d(WdK.of(z), ps, n), _ => T => T, z => word.by(WdK.of(z), ps, n), {==}, Unit{})(h)
 
 # Fields
 # ------
@@ -214,7 +215,7 @@ def exact(s: Nt.Special, +k: Tb.Key(), +c: Nat, +t: U32, +ps: Is(), +n: Nu.Nums,
     case Nt.Special.u32{}: exact.if(Nat.is_eq(Em.Special.count(Nt.Special.u32{}), c), Nt.Special.u32{}, k, c, t, ps, n, h)
 
 def test.mid(o: Nt.Test, -t: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Test.mid(o, t, ps), n)) -> K.P2(Us.Knows(Em.Test.mid(o, 0, Nil{}), n), Us.Knows(ps, n)):
-  Nv.test.at.f(19n, Type, o,
+  Nv.test.at.f(Nms.n19(), Type, o,
     q => Us.Knows(Em.Test.mid(q, t, ps), n) -> K.P2(Us.Knows(Em.Test.mid(q, 0, Nil{}), n), Us.Knows(ps, n)),
     _ => Us.Knows(ps, n) -> K.P2(Unit, Us.Knows(ps, n)),
     _ => T => T, _ => h0 => (Unit{}, h0), {==},
@@ -262,7 +263,7 @@ def test.fin.by(tk: TFinK, +t: U32, +ps: Is(), +n: Nu.Nums) -> TFinK.d(tk, t, ps
     case TFinK.plain{}: h => (Unit{}, h)
 
 def test.fin(o: Nt.Test, +t: U32, +ps: Is(), +n: Nu.Nums, +h: Us.Knows(Em.Test.fin(o, t, ps), n)) -> K.P2(Us.Knows(Em.Test.fin(o, 0, Nil{}), n), Us.Knows(ps, n)):
-  Nv.test.at.f(99n, Type, o,
+  Nv.test.at.f(Nms.n99(), Type, o,
     q => Us.Knows(Em.Test.fin(q, t, ps), n) -> K.P2(Us.Knows(Em.Test.fin(q, 0, Nil{}), n), Us.Knows(ps, n)),
     q => TFinK.d(TFinK.of(q), t, ps, n), _ => T => T, q => test.fin.by(TFinK.of(q), t, ps, n), {==}, Unit{})(h)
 
@@ -270,7 +271,7 @@ def test.fin(o: Nt.Test, +t: U32, +ps: Is(), +n: Nu.Nums, +h: Us.Knows(Em.Test.f
 # ----------
 
 def prim.mid(p: Nt.Prim, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Prim.mid(p, ps), n)) -> K.P2(Us.Knows(Em.Prim.mid(p, Nil{}), n), Us.Knows(ps, n)):
-  Nv.prim.at.f(99n, Type, p,
+  Nv.prim.at.f(Nms.n99(), Type, p,
     q => Us.Knows(Em.Prim.mid(q, ps), n) -> K.P2(Us.Knows(Em.Prim.mid(q, Nil{}), n), Us.Knows(ps, n)),
     _ => Us.Knows(ps, n) -> K.P2(Unit, Us.Knows(ps, n)), _ => T => T, _ => h0 => (Unit{}, h0), {==}, Unit{})(h)
 
@@ -299,7 +300,7 @@ def op.mid.by(ok: OpMidK, -ps: Is(), -n: Nu.Nums) -> OpMidK.d(ok, ps, n):
     case OpMidK.plain{}: h => (Unit{}, h)
 
 def op.mid(o: Nt.Op, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Op.mid(o, ps), n)) -> K.P2(Us.Knows(Em.Op.mid(o, Nil{}), n), Us.Knows(ps, n)):
-  Nv.op.at.f(99n, Type, o,
+  Nv.op.at.f(Nms.n99(), Type, o,
     q => Us.Knows(Em.Op.mid(q, ps), n) -> K.P2(Us.Knows(Em.Op.mid(q, Nil{}), n), Us.Knows(ps, n)),
     q => OpMidK.d(OpMidK.of(q), ps, n), _ => T => T, q => op.mid.by(OpMidK.of(q), ps, n), {==}, Unit{})(h)
 
@@ -310,7 +311,7 @@ def prim.fin.count(c0: Nt.Count, -t: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em
     case Nt.Count.log{}: h
 
 def prim.fin(p: Nt.Prim, -t: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Prim.fin(p, t, ps), n)) -> Us.Knows(ps, n):
-  Nv.prim.at.f(22n, Data, p,
+  Nv.prim.at.f(Nms.n22(), Data, p,
     q => Us.Knows(Em.Prim.fin(q, t, ps), n), _ => Us.Knows(ps, n),
     _ => T => T -> Us.Knows(ps, n), _ => h0 => h0, {==},
     +c0 => h0 => prim.fin.count(c0, t, ps, n, h0))(h)
@@ -374,15 +375,15 @@ def op.go(+o: Nt.Op, +y: Nt.Exp, +x: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums,
     case OpPut.Put.plain{ep}:
       plain(o, x, y, at, ps, n, ix(After(o, y, at, ps), (%ep : Us.Knows(_, n); h)), iy)
     case OpPut.Put.shln{+j, eo, ey, ep}:
-      +qs = Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shl32{}, U32.from_nat(j), ps)
+      +qs = Em.Shift.by(Nat.is_lt(j, Nms.n32()), Em.Opcode.shl32{}, U32.from_nat(j), ps)
       %Equal.sym(Nt.Op, o, Nt.Op.prim{Nt.Prim.u32_shln{}}, eo) : Has(Nt.Exp.op{_, x, y}, ps, n)
       %Equal.sym(Nt.Exp, y, Nt.Exp.imm{Nt.Wd.nat{j}}, ey) : Has(Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shln{}}, x, _}, ps, n)
-      short(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.imm{Nt.Wd.nat{j}}, ps, n, qs, ix(qs, (%ep : Us.Knows(_, n); h)), (Unit{}, Unit{}), a => bool.id(Nat.is_lt(j, 32n), b => Us.Knows(Em.Shift.by(b, Em.Opcode.shl32{}, U32.from_nat(j), ps), n), Us.Knows(ps, n), {==}, {==}, a))
+      short(Nt.Op.prim{Nt.Prim.u32_shln{}}, x, Nt.Exp.imm{Nt.Wd.nat{j}}, ps, n, qs, ix(qs, (%ep : Us.Knows(_, n); h)), (Unit{}, Unit{}), a => bool.id(Nat.is_lt(j, Nms.n32()), b => Us.Knows(Em.Shift.by(b, Em.Opcode.shl32{}, U32.from_nat(j), ps), n), Us.Knows(ps, n), {==}, {==}, a))
     case OpPut.Put.shrn{+j, eo, ey, ep}:
-      +qs = Em.Shift.by(Nat.is_lt(j, 32n), Em.Opcode.shr32{}, U32.from_nat(j), ps)
+      +qs = Em.Shift.by(Nat.is_lt(j, Nms.n32()), Em.Opcode.shr32{}, U32.from_nat(j), ps)
       %Equal.sym(Nt.Op, o, Nt.Op.prim{Nt.Prim.u32_shrn{}}, eo) : Has(Nt.Exp.op{_, x, y}, ps, n)
       %Equal.sym(Nt.Exp, y, Nt.Exp.imm{Nt.Wd.nat{j}}, ey) : Has(Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, _}, ps, n)
-      short(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{Nt.Wd.nat{j}}, ps, n, qs, ix(qs, (%ep : Us.Knows(_, n); h)), (Unit{}, Unit{}), a => bool.id(Nat.is_lt(j, 32n), b => Us.Knows(Em.Shift.by(b, Em.Opcode.shr32{}, U32.from_nat(j), ps), n), Us.Knows(ps, n), {==}, {==}, a))
+      short(Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{Nt.Wd.nat{j}}, ps, n, qs, ix(qs, (%ep : Us.Knows(_, n); h)), (Unit{}, Unit{}), a => bool.id(Nat.is_lt(j, Nms.n32()), b => Us.Knows(Em.Shift.by(b, Em.Opcode.shr32{}, U32.from_nat(j), ps), n), Us.Knows(ps, n), {==}, {==}, a))
     case OpPut.Put.plus{+j, eo, ey, ep}:
       +qs = Em.Eight.put(j, Em.Put.add(ps))
       %Equal.sym(Nt.Op, o, Nt.Op.plus{}, eo) : Has(Nt.Exp.op{_, x, y}, ps, n)

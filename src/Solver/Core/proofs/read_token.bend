@@ -32,6 +32,7 @@ import ./store_is.bend as Si
 import ./read_stack.bend as Ss
 import ./subst_terms.bend as Tms
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nms
 
 # The state of the reader
 # =======================
@@ -151,7 +152,7 @@ def bits_of(-e: Se.Lt, -l: Se.Lts, -rows: Lf.Leaf<R.Letter>, c: Se.Cut<e, l, row
       Bits.some{(%Equal.sym(Se.Lt, e, Se.Lt{i, Sd.Byte.to_u32(bt), p, n, Con{bt, kp}}, ee) : Bo.False(U32.is_zero(Rn.Lt.b(_))); nb)}
 
 def byte_nat(+c: Word(8n), h: Bo.False(U32.is_zero(Sd.Byte.to_u32(c)))) -> Bo.False(Nat.is_eq(Word.to_nat(8n, c), 0n)):
-  %Nu.to.pad(8n, 24n, c) : Bo.False(Nat.is_eq(_, 0n))
+  %Nu.to.pad(8n, Nms.n24(), c) : Bo.False(Nat.is_eq(_, 0n))
   %Na.eq.to(Sd.Byte.to_u32(c), 0) : Bo.False(_)
   h
 
@@ -437,7 +438,7 @@ def t_typ(+N: Mg.Names, +ds: Ctx.Defs(), -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: S
   pop_term(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.typ(u), u => R.Token.high(2n, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
     +I1 => +its => +x1 => +r1 => +p1 => +o1 => sk =>
       tk_made(S.Mk.one(St.st(m), 19, 0, x1, 0), Bk.Term.Typ{I1}, N, ds, w, m, n, l, order, count, d, dn, kp, its, r1, en, sk,
-        Sl.mk_one(Rr.Cx(N, ds, d), w, m, ok_en(N, ds, w, m, n, l, count, d, dn, kp, en), 19n, 0, x1, I1, {==}, {==}, p1, older(Rr.Cx(N, ds, d), x1, {==}, o1))),
+        Sl.mk_one(Rr.Cx(N, ds, d), w, m, ok_en(N, ds, w, m, n, l, count, d, dn, kp, en), Nms.n19(), 0, x1, I1, {==}, {==}, p1, older(Rr.Cx(N, ds, d), x1, {==}, o1))),
     {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==})
 
 def t_min(+N: Mg.Names, +ds: Ctx.Defs(), -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
@@ -462,7 +463,7 @@ def t_all(+N: Mg.Names, +ds: Ctx.Defs(), -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: S
       pop_quan(N, ds, w, l, d, dn, kp, its2, r2, sk2, u => Bk.Book.read.all(Con{Bk.Item.term{I1}, Con{Bk.Item.term{I2}, u}}), u => R.Token.high(4n, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{x1, Con{x2, u}}),
         +I3 => +its => +r3 => sk =>
           tk_made(S.Mk.two(St.st(m), 17, Bm(I3, S.Ref.is_closed(x1)), x2, x1, 1), Bk.Term.All{I3, I2, I1}, N, ds, w, m, n, l, order, count, d, dn, kp, its, r3, en, sk,
-        (%bound_of(I3, S.Ref.is_closed(x1)) : Sl.made(Rr.Cx(N, ds, d), w, m, S.Mk.two(St.st(m), 17, Bm(I3, S.Ref.is_closed(x1)), x2, x1, 1), Bk.Term.All{_, I2, I1}); Sl.mk_two(Rr.Cx(N, ds, d), w, m, ok_en(N, ds, w, m, n, l, count, d, dn, kp, en), 17n, Bm(I3, S.Ref.is_closed(x1)), x2, x1, I2, I1, {==}, bound_keep(I3, S.Ref.is_closed(x1)), p2, p1, older(Rr.Cx(N, ds, d), x2, {==}, o2), older(Rr.Cx(N, ds, d), x1, {==}, o1), bound_ok(I3, S.Ref.is_closed(x1), N, w, x1, I1, {==}, p1)))),
+        (%bound_of(I3, S.Ref.is_closed(x1)) : Sl.made(Rr.Cx(N, ds, d), w, m, S.Mk.two(St.st(m), 17, Bm(I3, S.Ref.is_closed(x1)), x2, x1, 1), Bk.Term.All{_, I2, I1}); Sl.mk_two(Rr.Cx(N, ds, d), w, m, ok_en(N, ds, w, m, n, l, count, d, dn, kp, en), Nms.n17(), Bm(I3, S.Ref.is_closed(x1)), x2, x1, I2, I1, {==}, bound_keep(I3, S.Ref.is_closed(x1)), p2, p1, older(Rr.Cx(N, ds, d), x2, {==}, o2), older(Rr.Cx(N, ds, d), x1, {==}, o1), bound_ok(I3, S.Ref.is_closed(x1), N, w, x1, I1, {==}, p1)))),
         {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}),
       {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}),
     {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==})
@@ -477,7 +478,7 @@ def t_sig(+N: Mg.Names, +ds: Ctx.Defs(), -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: S
       pop_quan(N, ds, w, l, d, dn, kp, its2, r2, sk2, u => Bk.Book.read.sig(Con{Bk.Item.term{I1}, Con{Bk.Item.term{I2}, u}}), u => R.Token.high(7n, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{x1, Con{x2, u}}),
         +I3 => +its => +r3 => sk =>
           tk_made(S.Mk.two(St.st(m), 18, Bm(I3, S.Ref.is_closed(x1)), x2, x1, 1), Bk.Term.Sig{I3, I2, I1}, N, ds, w, m, n, l, order, count, d, dn, kp, its, r3, en, sk,
-        (%bound_of(I3, S.Ref.is_closed(x1)) : Sl.made(Rr.Cx(N, ds, d), w, m, S.Mk.two(St.st(m), 18, Bm(I3, S.Ref.is_closed(x1)), x2, x1, 1), Bk.Term.Sig{_, I2, I1}); Sl.mk_two(Rr.Cx(N, ds, d), w, m, ok_en(N, ds, w, m, n, l, count, d, dn, kp, en), 18n, Bm(I3, S.Ref.is_closed(x1)), x2, x1, I2, I1, {==}, bound_keep(I3, S.Ref.is_closed(x1)), p2, p1, older(Rr.Cx(N, ds, d), x2, {==}, o2), older(Rr.Cx(N, ds, d), x1, {==}, o1), bound_ok(I3, S.Ref.is_closed(x1), N, w, x1, I1, {==}, p1)))),
+        (%bound_of(I3, S.Ref.is_closed(x1)) : Sl.made(Rr.Cx(N, ds, d), w, m, S.Mk.two(St.st(m), 18, Bm(I3, S.Ref.is_closed(x1)), x2, x1, 1), Bk.Term.Sig{_, I2, I1}); Sl.mk_two(Rr.Cx(N, ds, d), w, m, ok_en(N, ds, w, m, n, l, count, d, dn, kp, en), Nms.n18(), Bm(I3, S.Ref.is_closed(x1)), x2, x1, I2, I1, {==}, bound_keep(I3, S.Ref.is_closed(x1)), p2, p1, older(Rr.Cx(N, ds, d), x2, {==}, o2), older(Rr.Cx(N, ds, d), x1, {==}, o1), bound_ok(I3, S.Ref.is_closed(x1), N, w, x1, I1, {==}, p1)))),
         {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}),
       {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}),
     {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==})
@@ -543,19 +544,19 @@ def t_eql(+N: Mg.Names, +ds: Ctx.Defs(), -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: S
       pop_term(N, ds, w, l, d, dn, kp, its2, r2, sk2, u => Bk.Book.read.eql(Con{Bk.Item.term{I1}, Con{Bk.Item.term{I2}, u}}), u => R.Token.high(14n, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{x1, Con{x2, u}}),
         +I3 => +its => +x3 => +r3 => +p3 => +o3 => sk =>
           tk_made(S.Mk.three(St.st(m), 21, x3, x2, x1, 0), Bk.Term.Eql{I3, I2, I1}, N, ds, w, m, n, l, order, count, d, dn, kp, its, r3, en, sk,
-        Sl.mk_three(Rr.Cx(N, ds, d), w, m, ok_en(N, ds, w, m, n, l, count, d, dn, kp, en), 21n, x3, x2, x1, I3, I2, I1, {==}, p3, p2, p1, older(Rr.Cx(N, ds, d), x3, {==}, o3), older(Rr.Cx(N, ds, d), x2, {==}, o2), older(Rr.Cx(N, ds, d), x1, {==}, o1))),
+        Sl.mk_three(Rr.Cx(N, ds, d), w, m, ok_en(N, ds, w, m, n, l, count, d, dn, kp, en), Nms.n21(), x3, x2, x1, I3, I2, I1, {==}, p3, p2, p1, older(Rr.Cx(N, ds, d), x3, {==}, o3), older(Rr.Cx(N, ds, d), x2, {==}, o2), older(Rr.Cx(N, ds, d), x1, {==}, o1))),
         {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}),
       {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}),
     {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => {==})
 
 def t_rwt(+N: Mg.Names, +ds: Ctx.Defs(), -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Lf.Leaf<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
-  Tk<Bk.Book.read.rwt(its), R.Token.high(16n, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
+  Tk<Bk.Book.read.rwt(its), R.Token.high(Nms.n16(), St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   +en = en
-  pop_term(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.rwt(u), u => R.Token.high(16n, St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
+  pop_term(N, ds, w, l, d, dn, kp, its, st, sk, u => Bk.Book.read.rwt(u), u => R.Token.high(Nms.n16(), St.st(m), Da.na(n), Ar.arr(U32, order), count, u),
     +I1 => +its1 => +x1 => +r1 => +p1 => +o1 => sk1 =>
-    pop_term(N, ds, w, l, d, dn, kp, its1, r1, sk1, u => Bk.Book.read.rwt(Con{Bk.Item.term{I1}, u}), u => R.Token.high(16n, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{x1, u}),
+    pop_term(N, ds, w, l, d, dn, kp, its1, r1, sk1, u => Bk.Book.read.rwt(Con{Bk.Item.term{I1}, u}), u => R.Token.high(Nms.n16(), St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{x1, u}),
       +I2 => +its2 => +x2 => +r2 => +p2 => +o2 => sk2 =>
-      pop_term(N, ds, w, l, d, dn, kp, its2, r2, sk2, u => Bk.Book.read.rwt(Con{Bk.Item.term{I1}, Con{Bk.Item.term{I2}, u}}), u => R.Token.high(16n, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{x1, Con{x2, u}}),
+      pop_term(N, ds, w, l, d, dn, kp, its2, r2, sk2, u => Bk.Book.read.rwt(Con{Bk.Item.term{I1}, Con{Bk.Item.term{I2}, u}}), u => R.Token.high(Nms.n16(), St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{x1, Con{x2, u}}),
         +I3 => +its => +x3 => +r3 => +p3 => +o3 => sk =>
           tk_made(S.Mk.three(St.st(m), 7, x3, x2, x1, 2), Bk.Term.Rwt{I3, I2, I1}, N, ds, w, m, n, l, order, count, d, dn, kp, its, r3, en, sk,
         Sl.mk_three(Rr.Cx(N, ds, d), w, m, ok_en(N, ds, w, m, n, l, count, d, dn, kp, en), 7n, x3, x2, x1, I3, I2, I1, {==}, p3, p2, p1, older(Rr.Cx(N, ds, d), x3, {==}, o3), older(Rr.Cx(N, ds, d), x2, {==}, o2), older(Rr.Cx(N, ds, d), x1, {==}, o1))),

@@ -20,6 +20,7 @@ import ../../Flow/spec.bend as Fs
 import ./fun_names.bend as Fun
 import ../../../Shared/proofs/bools.bend as Boo
 import ../../Native/proofs/same.bend as Sam
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Names in Flow
 # -------------
@@ -571,7 +572,7 @@ def exp.seen(t: Sl.Tree, +e: Nt.Exp, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Fu
 
 # a code with a name is not stuck
 def stuck.no(o: Fl.Code, -b: Bool, -x: Bool, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Code.has(o, s, k)), i: Boo.True(x)) -> Boo.True(Bool.and(Bool.not(Bool.and(Sl.Code.is_stuck(o), b)), x)):
-  Vf.code.at.f(23n, Bool, o, Sl.Code.is_stuck, _ => False{},
+  Vf.code.at.f(Nu.n23(), Bool, o, Sl.Code.is_stuck, _ => False{},
     u => fl => Boo.True(Code.has(u, s, k)) -> Boo.True(x) -> Boo.True(Bool.and(Bool.not(Bool.and(fl, b)), x)),
     _ => _ => i0 => i0, {==}, h0 => _ => K.ff(Boo.True(Bool.and(Bool.not(Bool.and(True{}, b)), x)), h0))(h, i)
 

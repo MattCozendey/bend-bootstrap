@@ -25,6 +25,7 @@ import ./both.bend as Bo
 import ../../../Theory/proofs/part_fill.bend as Pf
 import ../../../Shared/proofs/bools.bend as Bos
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A check that said 1, again in a part of the book
 # ===============================================
@@ -161,7 +162,7 @@ def part_began_if(stamps: Bool, +k: Bool, +N: Mg.Names, +ds: Ctx.Defs(), +w0: Mg
   +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left0: U32,
   +book: Lf.Leaf<S.Head>, +bm: U32, +defs: Lf.Leaf<S.Def>, +same: Lf.Leaf<S.Same>, +seen: Lf.Leaf<U32>, +log: Lf.Leaf<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open0: Bool,
   ok: St.Ok<Co.After(St.Ctx{k, N, ds, w0, d}, o0), w, St.M{rows, heads, mask, weak, n, g, new, left0, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open0}}>,
-  +no: St.NamesOk<N>, +dn: Nat, +fd: P.Full(S.Def, dn, defs), +fn: Bos.True(Nat.is_le(dn, 24n)), +ln: Bos.True(Nat.is_le(List.length(&2, Mg.Name, N), P.Pow(dn))), +de: St.DefsOk(N, ds, w0, defs, P.Pow(dn)),
+  +no: St.NamesOk<N>, +dn: Nat, +fd: P.Full(S.Def, dn, defs), +fn: Bos.True(Nat.is_le(dn, Nu.n24())), +ln: Bos.True(Nat.is_le(List.length(&2, Mg.Name, N), P.Pow(dn))), +de: St.DefsOk(N, ds, w0, defs, P.Pow(dn)),
   +hc: Bos.True(k), +uc: St.Uncut(N), +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, ks), +steps: U32,
   hl: Bos.True(Nat.is_le(Nat.add(U32.to_nat(mark), U32.to_nat(steps)), P.Pow(d))), es: {U32.is_lt(g, 4294967280) == stamps : Bool}, hs: Bos.True(U32.is_lt(g, 4294967280))
 ) -> I.Begun<Z(St.Ctx{k, N, ds, w0, d}, ks, o), defs, o, C.St.begun(stamps, (St.wo(St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, wtop, wera, o}), mark), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, steps)>:

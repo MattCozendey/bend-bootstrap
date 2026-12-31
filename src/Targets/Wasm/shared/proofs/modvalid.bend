@@ -24,6 +24,7 @@ import ./valid.bend as V
 import ./typed.bend as T
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/double.bend as Dou
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Functions
 # ---------
@@ -313,7 +314,7 @@ def global.types(gs: List<&2, List<&2, C.As>>) -> {Vd.Wasm.valid.globals(It.Gls.
 # ----------------
 
 def low.le(+p: U32, +q: U32) -> {Vd.Wasm.valid.is_le64(H.W64(0, p), H.W64(0, q)) == U32.is_le(p, q) : Bool}:
-  Equal.cong(Cmp, Bool, c => Cmp.is_le(c), Word.cmp(64n, H.W64(0, p), H.W64(0, q)), U32.cmp(p, q), H.cmp(0, p, 0, q))
+  Equal.cong(Cmp, Bool, c => Cmp.is_le(c), Word.cmp(Nu.n64(), H.W64(0, p), H.W64(0, q)), U32.cmp(p, q), H.cmp(0, p, 0, q))
 
 def mem(+p: U32, h: {U32.is_le(p, 65536) == True{} : Bool}) -> {Vd.Wasm.valid.is_mems([Sc.Mem.of(p), It.Far()]) == True{} : Bool}:
   %Equal.sym(Bool, Vd.Wasm.valid.is_le64(H.W64(0, p), H.W64(0, 65536)), U32.is_le(p, 65536), low.le(p, 65536)) : {Bool.and(_, True{}) == True{} : Bool}
@@ -345,7 +346,7 @@ def ones.most(n: Nat, a: Word(n)) -> {Cmp.is_le(Word.cmp(n, a, W.ones(n))) == Tr
 def most(u: U32) -> {U32.is_le(u, 4294967295) == True{} : Bool}:
   match u:
     case U32{w}:
-      ones.most(32n, w)
+      ones.most(Nu.n32(), w)
 
 def table(+n: U32, -c: Vd.Wasm.Ctx) -> {Vd.Wasm.valid.is_tables([Sc.Table.of(n)], c) == True{} : Bool}:
   %Equal.sym(Bool, Vd.Wasm.valid.is_le64(H.W64(0, n), H.W64(0, 4294967295)), U32.is_le(n, 4294967295), low.le(n, 4294967295)) :
@@ -425,15 +426,15 @@ def upto.ref(+i: Nat, +m: Nat, +n: V.Cn, +r: List<&2, U32>, +hr: {outer.refs(n) 
   %K.add.zero(i) : {has(Refs(m, 0n, r), U32.from_nat(_)) == True{} : Bool}
   refs.has(m, 0n, i, r, h)
 
-def func.at(+i: Nat, +m: Nat, +fs: List<&2, U32>, +hf: {List.length(&2, U32, fs) == m : Nat}, +hm: {N.fits(32n, m) == True{} : Bool}, +h: {Nat.is_lt(i, m) == True{} : Bool}) ->
+def func.at(+i: Nat, +m: Nat, +fs: List<&2, U32>, +hf: {List.length(&2, U32, fs) == m : Nat}, +hm: {N.fits(Nu.n32(), m) == True{} : Bool}, +h: {Nat.is_lt(i, m) == True{} : Bool}) ->
   {Vd.Wasm.at(U32, fs, U32.from_nat(i)) == Some{K.Maybe.or_else(U32, List.get(&2, U32, fs, i), 0)} : Maybe<&2, U32>}:
   Equal.trans(Maybe<&2, U32>, Vd.Wasm.at(U32, fs, U32.from_nat(i)), List.get(&2, U32, fs, i), Some{K.Maybe.or_else(U32, List.get(&2, U32, fs, i), 0)},
-    I.vat(U32, fs, i, N.fits.le(32n, i, m, K.le.trans(i, 1n+i, m, K.le.succ(i, i, K.le.refl(i)), K.lt.le(i, m, h)), hm)),
+    I.vat(U32, fs, i, N.fits.le(Nu.n32(), i, m, K.le.trans(i, 1n+i, m, K.le.succ(i, i, K.le.refl(i)), K.lt.le(i, m, h)), hm)),
     get.has(fs, i, (%Equal.sym(Nat, List.length(&2, U32, fs), m, hf) : {Nat.is_lt(i, _) == True{} : Bool}; h : {Nat.is_lt(i, List.length(&2, U32, fs)) == True{} : Bool})))
 
 # the elements i to i + p of the m that there are
 def exprs(p: Nat, +i: Nat, +m: Nat, +n: V.Cn, +r: List<&2, U32>, +e: {Nat.add(p, i) == m : Nat}, +hr: {outer.refs(n) == Refs(m, 0n, r) : List<&2, U32>},
-  +hf: {List.length(&2, U32, outer.fs(n)) == m : Nat}, +hm: {N.fits(32n, m) == True{} : Bool}) -> {Vd.Wasm.valid.is_exprs(Dc.Wasm.elem.funcs(M.Upto(p, i)), Outer(n), Funcref()) == True{} : Bool}:
+  +hf: {List.length(&2, U32, outer.fs(n)) == m : Nat}, +hm: {N.fits(Nu.n32(), m) == True{} : Bool}) -> {Vd.Wasm.valid.is_exprs(Dc.Wasm.elem.funcs(M.Upto(p, i)), Outer(n), Funcref()) == True{} : Bool}:
   match p:
     case 0n:
       {==}
@@ -447,7 +448,7 @@ def elem.mode(n: V.Cn) -> {Vd.Wasm.valid.is_elem.mode(Outer(n), Sc.start(), Func
     case V.Cn{_, _, _, _, _, _, _}:
       {==}
 
-def elems(+m: Nat, +n: V.Cn, +r: List<&2, U32>, +hr: {outer.refs(n) == Refs(m, 0n, r) : List<&2, U32>}, +hf: {List.length(&2, U32, outer.fs(n)) == m : Nat}, +hm: {N.fits(32n, m) == True{} : Bool}) ->
+def elems(+m: Nat, +n: V.Cn, +r: List<&2, U32>, +hr: {outer.refs(n) == Refs(m, 0n, r) : List<&2, U32>}, +hf: {List.length(&2, U32, outer.fs(n)) == m : Nat}, +hm: {N.fits(Nu.n32(), m) == True{} : Bool}) ->
   {Vd.Wasm.valid.is_elems([Sc.Elem.of(M.Upto(m, 0n))], Outer(n)) == True{} : Bool}:
   %Equal.sym(Bool, Vd.Wasm.valid.is_exprs(Dc.Wasm.elem.funcs(M.Upto(m, 0n)), Outer(n), Funcref()), True{}, exprs(m, 0n, m, n, r, K.add.zero(m), hr, hf, hm)) :
     {Bool.and(Bool.and(Bool.and(True{}, _), Vd.Wasm.valid.is_elem.mode(Outer(n), Sc.start(), Funcref())), True{}) == True{} : Bool}
@@ -591,7 +592,7 @@ def Mod.fs(m: M.Mod) -> List<&2, F.Fn>:
       fs
 
 # the module of m is valid
-def valid(m: M.Mod, +h: {Mod.valid(m) == True{} : Bool}, +e: {N.fits(32n, List.length(&2, F.Fn, Mod.fs(m))) == True{} : Bool}) -> {Vd.Wasm.valid.module(M.Mod.module(m)) == True{} : Bool}:
+def valid(m: M.Mod, +h: {Mod.valid(m) == True{} : Bool}, +e: {N.fits(Nu.n32(), List.length(&2, F.Fn, Mod.fs(m))) == True{} : Bool}) -> {Vd.Wasm.valid.module(M.Mod.module(m)) == True{} : Bool}:
   match m:
     case M.Mod{+ts, +fs, +pages, +gs, +xs, +ns}:
       +n = List.length(&2, F.Fn, fs)

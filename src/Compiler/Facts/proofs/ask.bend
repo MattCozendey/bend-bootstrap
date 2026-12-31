@@ -28,6 +28,7 @@ import ../../../Shared/proofs/numop.bend as Q
 import ../impl.bend as F
 import ./feed.bend as Fe
 import ./groups.bend as G
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -70,22 +71,22 @@ def marks.at(n: Nat, +bs: Bs(), +j: Nat, h: {F.Marks.are_found(n, bs) == True{} 
 # One def
 # -------
 
-def fits.of(+n: Nat, h: {Nat.is_eq(U32.to_nat(U32.from_nat(n)), n) == True{} : Bool}) -> {N.fits(32n, n) == True{} : Bool}:
+def fits.of(+n: Nat, h: {Nat.is_eq(U32.to_nat(U32.from_nat(n)), n) == True{} : Bool}) -> {N.fits(Nu.n32(), n) == True{} : Bool}:
   %N.u32.from(n) : {Nat.is_eq(U32.to_nat(_), n) == True{} : Bool}
   h
 
-def place(+a: Nat, +q: Nat, +f: {N.fits(32n, Nat.add(a, q)) == True{} : Bool}) -> {Nat.add(a, q) == U32.to_nat(U32.add(U32.from_nat(a), U32.from_nat(q))) : Nat}:
-  %Equal.sym(U32, U32.from_nat(a), U32{N.from(32n, a)}, N.u32.from(a)) : {Nat.add(a, q) == U32.to_nat(U32.add(_, U32.from_nat(q))) : Nat}
-  %Equal.sym(U32, U32.from_nat(q), U32{N.from(32n, q)}, N.u32.from(q)) : {Nat.add(a, q) == U32.to_nat(U32.add(U32{N.from(32n, a)}, _)) : Nat}
-  %Equal.sym(Word(32n), Word.add(32n, N.from(32n, a), N.from(32n, q)), N.from(32n, Nat.add(a, q)), N.add(a, q, 32n)) : {Nat.add(a, q) == U32.to_nat(U32{_}) : Nat}
-  Equal.sym(Nat, N.to(32n, N.from(32n, Nat.add(a, q))), Nat.add(a, q), N.fits.eq(32n, Nat.add(a, q), f))
+def place(+a: Nat, +q: Nat, +f: {N.fits(Nu.n32(), Nat.add(a, q)) == True{} : Bool}) -> {Nat.add(a, q) == U32.to_nat(U32.add(U32.from_nat(a), U32.from_nat(q))) : Nat}:
+  %Equal.sym(U32, U32.from_nat(a), U32{N.from(Nu.n32(), a)}, N.u32.from(a)) : {Nat.add(a, q) == U32.to_nat(U32.add(_, U32.from_nat(q))) : Nat}
+  %Equal.sym(U32, U32.from_nat(q), U32{N.from(Nu.n32(), q)}, N.u32.from(q)) : {Nat.add(a, q) == U32.to_nat(U32.add(U32{N.from(Nu.n32(), a)}, _)) : Nat}
+  %Equal.sym(Word(Nu.n32()), Word.add(Nu.n32(), N.from(Nu.n32(), a), N.from(Nu.n32(), q)), N.from(Nu.n32(), Nat.add(a, q)), N.add(a, q, Nu.n32())) : {Nat.add(a, q) == U32.to_nat(U32{_}) : Nat}
+  Equal.sym(Nat, N.to(Nu.n32(), N.from(Nu.n32(), Nat.add(a, q))), Nat.add(a, q), N.fits.eq(Nu.n32(), Nat.add(a, q), f))
 
 # the answer for the n defs of S from the place a on
 def Answer(rows: U32, e: U32, S: Tr.Defs(), a: Nat, n: Nat) -> Bs():
   F.Book.marks(rows, e, S, U32.from_nat(a), U32.from_nat(n))
 
 # the q-th def of those that were asked is found
-def one(+S: Tr.Defs(), +rows: U32, +e: U32, +a: Nat, +n: Nat, +q: Nat, m: {F.Marks.are_found(n, Answer(rows, e, S, a, n)) == True{} : Bool}, +f: {N.fits(32n, Nat.add(a, q)) == True{} : Bool}, l: {Nat.is_lt(q, n) == True{} : Bool}) -> La.Found<S, Nat.add(a, q)>:
+def one(+S: Tr.Defs(), +rows: U32, +e: U32, +a: Nat, +n: Nat, +q: Nat, m: {F.Marks.are_found(n, Answer(rows, e, S, a, n)) == True{} : Bool}, +f: {N.fits(Nu.n32(), Nat.add(a, q)) == True{} : Bool}, l: {Nat.is_lt(q, n) == True{} : Bool}) -> La.Found<S, Nat.add(a, q)>:
   +cs = Fe.Commands(rows, e, S)
   +w = La.Command.ask(U32.from_nat(a), U32.from_nat(n))
   La.Found{cs, U32.from_nat(a), U32.from_nat(n), q,
@@ -115,14 +116,14 @@ def less(+q: Nat, +l: Nat, +n: Nat, e: {Nat.add(q, 1n+l) == n : Nat}) -> {Nat.is
   K.le.lt(q, 1n+Nat.add(q, l), K.le.add(q, l))
 
 # d and more: the book S from the place of the name k on
-def placed.con(+S: Tr.Defs(), +rows: U32, +e: U32, +a: Nat, +n: Nat, +q: Nat, +l: Nat, +k: Tr.Name(), +d: Bk.Def, -more: Tr.Defs(), m: {F.Marks.are_found(n, Answer(rows, e, S, a, n)) == True{} : Bool}, +f: {N.fits(32n, List.length(&2, Bk.Def, S)) == True{} : Bool},
+def placed.con(+S: Tr.Defs(), +rows: U32, +e: U32, +a: Nat, +n: Nat, +q: Nat, +l: Nat, +k: Tr.Name(), +d: Bk.Def, -more: Tr.Defs(), m: {F.Marks.are_found(n, Answer(rows, e, S, a, n)) == True{} : Bool}, +f: {N.fits(Nu.n32(), List.length(&2, Bk.Def, S)) == True{} : Bool},
   en: {Nat.add(q, 1n+l) == n : Nat}, es: {Lp.drop(Nat.add(a, q), S) == Con{d, more} : Tr.Defs()}, ek: {La.Def.name(d) == k : Tr.Name()}) -> Sigma<&2, &1, Nat, i => Sigma<La.Found<S, i>, _ => {Lv.Book.index(S, k) == Some{i} : Maybe<&2, Nat>}>>:
   +i = Nat.add(a, q)
   +g = K.p2.fst({List.get(&2, Bk.Def, S, i) == Some{d} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+i, S) == more : Tr.Defs()}, G.get.drop(i, S, d, more, es))
   named.at(S, i, d, k, g, ek, one(S, rows, e, a, n, q, m,
-    N.fits.le(32n, i, List.length(&2, Bk.Def, S), K.lt.weak(i, List.length(&2, Bk.Def, S), Ls.get.lt(Bk.Def, S, i, d, g)), f), less(q, l, n, en)))
+    N.fits.le(Nu.n32(), i, List.length(&2, Bk.Def, S), K.lt.weak(i, List.length(&2, Bk.Def, S), Ls.get.lt(Bk.Def, S, i, d, g)), f), less(q, l, n, en)))
 
-def placed(js: Tr.Names(), rest: Tr.Defs(), +S: Tr.Defs(), +rows: U32, +e: U32, +a: Nat, +n: Nat, +q: Nat, +m: {F.Marks.are_found(n, Answer(rows, e, S, a, n)) == True{} : Bool}, +f: {N.fits(32n, List.length(&2, Bk.Def, S)) == True{} : Bool},
+def placed(js: Tr.Names(), rest: Tr.Defs(), +S: Tr.Defs(), +rows: U32, +e: U32, +a: Nat, +n: Nat, +q: Nat, +m: {F.Marks.are_found(n, Answer(rows, e, S, a, n)) == True{} : Bool}, +f: {N.fits(Nu.n32(), List.length(&2, Bk.Def, S)) == True{} : Bool},
   +en: {Nat.add(q, List.length(&2, Tr.Name(), js)) == n : Nat}, +es: {Lp.drop(Nat.add(a, q), S) == rest : Tr.Defs()}, h: {F.Defs.begin(js, rest) == True{} : Bool}) -> Placed(js, S):
   match js rest:
     case Nil{} _:
@@ -188,7 +189,7 @@ def tried(+k: U32, +e: U32, +S: Tr.Defs(), +a: Nat, +n: Nat, h: {F.Defs.try(k, e
   +rows = U32.sub(U32.max(e, 14), 4)
   try.good(U32.to_nat(U32.shr(U32.sub(U32.max(k, rows), rows))), rows, e, S, a, n, h)
 
-def ran.placed(+S: Tr.Defs(), +js: Tr.Names(), +a: Nat, +f: {N.fits(32n, List.length(&2, Bk.Def, S)) == True{} : Bool}, b: At(S, js, a), r: Ran<S, a, List.length(&2, Tr.Name(), js)>) -> Placed(js, S):
+def ran.placed(+S: Tr.Defs(), +js: Tr.Names(), +a: Nat, +f: {N.fits(Nu.n32(), List.length(&2, Bk.Def, S)) == True{} : Bool}, b: At(S, js, a), r: Ran<S, a, List.length(&2, Tr.Name(), js)>) -> Placed(js, S):
   match r:
     case Ran{+rows, +e, +m}:
       placed(js, Lp.drop(Nat.add(a, 0n), S), S, rows, e, a, List.length(&2, Tr.Name(), js), 0n, m, f, {==}, {==},

@@ -21,6 +21,7 @@ import ./place.bend as Pc
 import ./sim_op.bend as Op
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/double.bend as Dou
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # The divisor
 # -----------
@@ -42,14 +43,14 @@ def divisor(+p: Pc.Pl, +ps: Pc.Is(), +o: Em.Opcode, +k: U32, +g: U32, +x: U32, +
     [Fg.Fr.tee{}, Fg.Fr.as{C.As.i64{0, 4294967295}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.and{}}}}, Fg.Fr.as{C.As.i64{1, 0}}, Fg.Fr.get{}, Fg.Fr.as{C.As.op{C.Op.wrap{}}}, Fg.Fr.as{C.As.op{C.Op.eqz32{}}}, Fg.Fr.as{C.As.op{C.Op.eqz32{}}}, Fg.Fr.as{C.As.op{C.Op.select{}}}],
     Con{Fg.El.w{g, y}, Con{Fg.El.w{0, x}, st}}, h, l, Con{Fg.El.w{Dh(g, y), Dl(y)}, Con{Fg.El.w{0, x}, st}}, g, y, r, {==}, {==})
 
-def not.zero(+c: Nat, +h: {N.fits(32n, 1n+c) == True{} : Bool}) -> {U32.is_zero(U.U(1n+c)) == False{} : Bool}:
+def not.zero(+c: Nat, +h: {N.fits(Nu.n32(), 1n+c) == True{} : Bool}) -> {U32.is_zero(U.U(1n+c)) == False{} : Bool}:
   Dv.zero.is(1n+c, h)
 
-def dh.some(+g: U32, +c: Nat, +h: {N.fits(32n, 1n+c) == True{} : Bool}) -> {Dh(g, U.U(1n+c)) == 0 : U32}:
+def dh.some(+g: U32, +c: Nat, +h: {N.fits(Nu.n32(), 1n+c) == True{} : Bool}) -> {Dh(g, U.U(1n+c)) == 0 : U32}:
   %Equal.sym(Bool, U32.is_zero(U.U(1n+c)), False{}, not.zero(c, h)) : {Bool.pick(U32, Bool.not(_), U32.and(g, 0), 1) == 0 : U32}
   H.u32.and.zero(g)
 
-def dl.some(+c: Nat, +h: {N.fits(32n, 1n+c) == True{} : Bool}) -> {Dl(U.U(1n+c)) == U.U(1n+c) : U32}:
+def dl.some(+c: Nat, +h: {N.fits(Nu.n32(), 1n+c) == True{} : Bool}) -> {Dl(U.U(1n+c)) == U.U(1n+c) : U32}:
   %Equal.sym(Bool, U32.is_zero(U.U(1n+c)), False{}, not.zero(c, h)) : {Bool.pick(U32, Bool.not(_), U32.and(U.U(1n+c), 4294967295), 0) == U.U(1n+c) : U32}
   H.u32.and.ones(U.U(1n+c))
 
@@ -57,12 +58,12 @@ def dl.some(+c: Nat, +h: {N.fits(32n, 1n+c) == True{} : Bool}) -> {Dl(U.U(1n+c))
 # ---------
 
 # the halves of a result of 32 bits, with the kind k
-def div.res(+k: U32, -w: Word(64n), +q: U32, +e: {w == H.W64(0, q) : Word(64n)}) -> K.P2({U32.or(H.hi(w), k) == k : U32}, {U32.or(H.lo(w), 0) == q : U32}):
-  %Equal.sym(Word(64n), w, H.W64(0, q), e) : K.P2({U32.or(H.hi(_), k) == k : U32}, {U32.or(H.lo(_), 0) == q : U32})
+def div.res(+k: U32, -w: Word(Nu.n64()), +q: U32, +e: {w == H.W64(0, q) : Word(Nu.n64())}) -> K.P2({U32.or(H.hi(w), k) == k : U32}, {U32.or(H.lo(w), 0) == q : U32}):
+  %Equal.sym(Word(Nu.n64()), w, H.W64(0, q), e) : K.P2({U32.or(H.hi(_), k) == k : U32}, {U32.or(H.lo(_), 0) == q : U32})
   ((%Equal.sym(U32, H.hi(H.W64(0, q)), 0, H.hi.of(0, q)) : {U32.or(_, k) == k : U32}; H.u32.zero.or(k)), (%Equal.sym(U32, H.lo(H.W64(0, q)), q, H.lo.of(0, q)) : {U32.or(_, 0) == q : U32}; H.u32.or.zero(q)))
 
 # by a divisor that is not 0
-def div.by(+p: Pc.Pl, +ps: Pc.Is(), +k: U32, +x: U32, +dh: U32, +dl: U32, +q: U32, +e: {Bool.and(U32.is_zero(dh), U32.is_zero(dl)) == False{} : Bool}, +i: {H.Quot(0, x, dh, dl) == H.W64(0, q) : Word(64n)}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) ->
+def div.by(+p: Pc.Pl, +ps: Pc.Is(), +k: U32, +x: U32, +dh: U32, +dl: U32, +q: U32, +e: {Bool.and(U32.is_zero(dh), U32.is_zero(dl)) == False{} : Bool}, +i: {H.Quot(0, x, dh, dl) == H.W64(0, q) : Word(Nu.n64())}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) ->
   Op.Gives(p, After(Em.Opcode.div{}, k, ps), Con{Fg.El.w{dh, dl}, Con{Fg.El.w{0, x}, st}}, h, l, ps, Em.Hi(k, Em.Flag.data()), q, st):
   +w = H.Quot(0, x, dh, dl)
   +g = Em.Hi(k, Em.Flag.data())
@@ -73,12 +74,12 @@ def div.by(+p: Pc.Pl, +ps: Pc.Is(), +k: U32, +x: U32, +dh: U32, +dl: U32, +q: U3
           {Fg.Then.st(Fg.Pushed(Fg.Div.exec(_, Fg.El.w{H.hi(w), H.lo(w)}), st), s1 => Fg.Fr.exec([Fg.Fr.as{C.As.i64{g, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], s1, h, l)) == Some{Fg.Mc{Con{Fg.El.w{U32.or(H.hi(w), g), U32.or(H.lo(w), 0)}, st}, h, l}} : Maybe<&2, Fg.Mc>};
         {==})))
 
-def div.of(+p: Pc.Pl, +ps: Pc.Is(), +k: U32, +g: U32, +a: Nat, b: Nat, +fa: {N.fits(32n, a) == True{} : Bool}, +fb: {N.fits(32n, b) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) ->
+def div.of(+p: Pc.Pl, +ps: Pc.Is(), +k: U32, +g: U32, +a: Nat, b: Nat, +fa: {N.fits(Nu.n32(), a) == True{} : Bool}, +fb: {N.fits(Nu.n32(), b) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) ->
   Op.Gives(p, Em.Div.put(Em.Opcode.div{}, k, Pc.Pl.t(p), ps), Con{Fg.El.w{g, U.U(b)}, Con{Fg.El.w{0, U.U(a)}, st}}, h, l, ps, Em.Hi(k, Em.Flag.data()), U.U(Nat.div(a, b)), st):
   match b:
     case 0n:
       Pc.then(p, Em.Div.put(Em.Opcode.div{}, k, Pc.Pl.t(p), ps), Con{Fg.El.w{g, U.U(0n)}, Con{Fg.El.w{0, U.U(a)}, st}}, h, l, After(Em.Opcode.div{}, k, ps), Con{Fg.El.w{1, 0}, Con{Fg.El.w{0, U.U(a)}, st}}, ps, Con{Fg.El.w{Em.Hi(k, Em.Flag.data()), U.U(Nat.div(a, 0n))}, st},
-        divisor(p, ps, Em.Opcode.div{}, k, g, U.U(a), U.U(0n), st, h, l, r), +h2 => +l2 => div.by(p, ps, k, U.U(a), 1, 0, U.U(Nat.div(a, 0n)), {==}, Dv.quot.top(32n, a, {==}, fa), st, h2, l2, r))
+        divisor(p, ps, Em.Opcode.div{}, k, g, U.U(a), U.U(0n), st, h, l, r), +h2 => +l2 => div.by(p, ps, k, U.U(a), 1, 0, U.U(Nat.div(a, 0n)), {==}, Dv.quot.top(Nu.n32(), a, {==}, fa), st, h2, l2, r))
     case 1n++c:
       Pc.then(p, Em.Div.put(Em.Opcode.div{}, k, Pc.Pl.t(p), ps), Con{Fg.El.w{g, U.U(1n+c)}, Con{Fg.El.w{0, U.U(a)}, st}}, h, l, After(Em.Opcode.div{}, k, ps), Con{Fg.El.w{0, U.U(1n+c)}, Con{Fg.El.w{0, U.U(a)}, st}}, ps, Con{Fg.El.w{Em.Hi(k, Em.Flag.data()), U.U(Nat.div(a, 1n+c))}, st},
         (%dh.some(g, c, fb) : Pc.Runs(p, Em.Div.put(Em.Opcode.div{}, k, Pc.Pl.t(p), ps), Con{Fg.El.w{g, U.U(1n+c)}, Con{Fg.El.w{0, U.U(a)}, st}}, h, l, After(Em.Opcode.div{}, k, ps), Con{Fg.El.w{_, U.U(1n+c)}, Con{Fg.El.w{0, U.U(a)}, st}});
@@ -90,12 +91,12 @@ def div.of(+p: Pc.Pl, +ps: Pc.Is(), +k: U32, +g: U32, +a: Nat, b: Nat, +fa: {N.f
 # ----------
 
 # the halves of a result of 32 bits, with the kind k
-def rem.res(+k: U32, -w: Word(64n), +q: U32, +e: {w == H.W64(0, q) : Word(64n)}) -> K.P2({U32.or(H.hi(w), k) == k : U32}, {U32.or(H.lo(w), 0) == q : U32}):
-  %Equal.sym(Word(64n), w, H.W64(0, q), e) : K.P2({U32.or(H.hi(_), k) == k : U32}, {U32.or(H.lo(_), 0) == q : U32})
+def rem.res(+k: U32, -w: Word(Nu.n64()), +q: U32, +e: {w == H.W64(0, q) : Word(Nu.n64())}) -> K.P2({U32.or(H.hi(w), k) == k : U32}, {U32.or(H.lo(w), 0) == q : U32}):
+  %Equal.sym(Word(Nu.n64()), w, H.W64(0, q), e) : K.P2({U32.or(H.hi(_), k) == k : U32}, {U32.or(H.lo(_), 0) == q : U32})
   ((%Equal.sym(U32, H.hi(H.W64(0, q)), 0, H.hi.of(0, q)) : {U32.or(_, k) == k : U32}; H.u32.zero.or(k)), (%Equal.sym(U32, H.lo(H.W64(0, q)), q, H.lo.of(0, q)) : {U32.or(_, 0) == q : U32}; H.u32.or.zero(q)))
 
 # by a divisor that is not 0
-def rem.by(+p: Pc.Pl, +ps: Pc.Is(), +k: U32, +x: U32, +dh: U32, +dl: U32, +q: U32, +e: {Bool.and(U32.is_zero(dh), U32.is_zero(dl)) == False{} : Bool}, +i: {H.Rest(0, x, dh, dl) == H.W64(0, q) : Word(64n)}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) ->
+def rem.by(+p: Pc.Pl, +ps: Pc.Is(), +k: U32, +x: U32, +dh: U32, +dl: U32, +q: U32, +e: {Bool.and(U32.is_zero(dh), U32.is_zero(dl)) == False{} : Bool}, +i: {H.Rest(0, x, dh, dl) == H.W64(0, q) : Word(Nu.n64())}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) ->
   Op.Gives(p, After(Em.Opcode.rem{}, k, ps), Con{Fg.El.w{dh, dl}, Con{Fg.El.w{0, x}, st}}, h, l, ps, Em.Hi(k, Em.Flag.data()), q, st):
   +w = H.Rest(0, x, dh, dl)
   +g = Em.Hi(k, Em.Flag.data())
@@ -106,12 +107,12 @@ def rem.by(+p: Pc.Pl, +ps: Pc.Is(), +k: U32, +x: U32, +dh: U32, +dl: U32, +q: U3
           {Fg.Then.st(Fg.Pushed(Fg.Div.exec(_, Fg.El.w{H.hi(w), H.lo(w)}), st), s1 => Fg.Fr.exec([Fg.Fr.as{C.As.i64{g, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], s1, h, l)) == Some{Fg.Mc{Con{Fg.El.w{U32.or(H.hi(w), g), U32.or(H.lo(w), 0)}, st}, h, l}} : Maybe<&2, Fg.Mc>};
         {==})))
 
-def rem.of(+p: Pc.Pl, +ps: Pc.Is(), +k: U32, +g: U32, +a: Nat, b: Nat, +fa: {N.fits(32n, a) == True{} : Bool}, +fb: {N.fits(32n, b) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) ->
+def rem.of(+p: Pc.Pl, +ps: Pc.Is(), +k: U32, +g: U32, +a: Nat, b: Nat, +fa: {N.fits(Nu.n32(), a) == True{} : Bool}, +fb: {N.fits(Nu.n32(), b) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) ->
   Op.Gives(p, Em.Div.put(Em.Opcode.rem{}, k, Pc.Pl.t(p), ps), Con{Fg.El.w{g, U.U(b)}, Con{Fg.El.w{0, U.U(a)}, st}}, h, l, ps, Em.Hi(k, Em.Flag.data()), U.U(Nat.mod(a, b)), st):
   match b:
     case 0n:
       Pc.then(p, Em.Div.put(Em.Opcode.rem{}, k, Pc.Pl.t(p), ps), Con{Fg.El.w{g, U.U(0n)}, Con{Fg.El.w{0, U.U(a)}, st}}, h, l, After(Em.Opcode.rem{}, k, ps), Con{Fg.El.w{1, 0}, Con{Fg.El.w{0, U.U(a)}, st}}, ps, Con{Fg.El.w{Em.Hi(k, Em.Flag.data()), U.U(Nat.mod(a, 0n))}, st},
-        divisor(p, ps, Em.Opcode.rem{}, k, g, U.U(a), U.U(0n), st, h, l, r), +h2 => +l2 => rem.by(p, ps, k, U.U(a), 1, 0, U.U(Nat.mod(a, 0n)), {==}, Dv.rest.top(32n, a, {==}, fa), st, h2, l2, r))
+        divisor(p, ps, Em.Opcode.rem{}, k, g, U.U(a), U.U(0n), st, h, l, r), +h2 => +l2 => rem.by(p, ps, k, U.U(a), 1, 0, U.U(Nat.mod(a, 0n)), {==}, Dv.rest.top(Nu.n32(), a, {==}, fa), st, h2, l2, r))
     case 1n++c:
       Pc.then(p, Em.Div.put(Em.Opcode.rem{}, k, Pc.Pl.t(p), ps), Con{Fg.El.w{g, U.U(1n+c)}, Con{Fg.El.w{0, U.U(a)}, st}}, h, l, After(Em.Opcode.rem{}, k, ps), Con{Fg.El.w{0, U.U(1n+c)}, Con{Fg.El.w{0, U.U(a)}, st}}, ps, Con{Fg.El.w{Em.Hi(k, Em.Flag.data()), U.U(Nat.mod(a, 1n+c))}, st},
         (%dh.some(g, c, fb) : Pc.Runs(p, Em.Div.put(Em.Opcode.rem{}, k, Pc.Pl.t(p), ps), Con{Fg.El.w{g, U.U(1n+c)}, Con{Fg.El.w{0, U.U(a)}, st}}, h, l, After(Em.Opcode.rem{}, k, ps), Con{Fg.El.w{_, U.U(1n+c)}, Con{Fg.El.w{0, U.U(a)}, st}});

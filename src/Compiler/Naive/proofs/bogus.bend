@@ -16,6 +16,7 @@ import ./ops.bend as O
 import ./pick.bend as P
 import ./nodes.bend as N
 import ./nodes2.bend as M
+import ../../../Shared/proofs/nums.bend as Nu
 
 def split.no(d: Bool, v: Cd.Val, -c: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, h: {M.is_tup(v) == False{} : Bool}) ->
   {K.At{Cd.Step.split(d, v, c, e, fs), 0n} == K.At{Cd.Step.stuck{}, 0n} : K.At}:
@@ -183,7 +184,7 @@ def bog.mode(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, n: Maybe<&2, Nat>, 
   Bog(Z, kd, Nv.Mat.out(me, Con{Nv.Pend.two{t}, rest}, Nv.Mat.mode(Con{Nv.Pend.two{t}, rest}, n), k, a, b), vs, x, r, fs):
   match n:
     case Some{+m}:
-      bog.mat(me, Z, Nat.is_lt(m, 16n), m, t, rest, k, a, b, kd, vs, x, r, fs, h)
+      bog.mat(me, Z, Nat.is_lt(m, Nu.n16()), m, t, rest, k, a, b, kd, vs, x, r, fs, h)
     case None{}:
       bog.mat(me, Z, False{}, 0n, t, rest, k, a, b, kd, vs, x, r, fs, h)
 

@@ -34,6 +34,7 @@ import ../../../Shared/proofs/lin.bend as Li
 import ../../../Shared/proofs/double.bend as Dou
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nms
 
 # The defs of numbers
 # ===================
@@ -314,8 +315,8 @@ def u_at(+k: U32, +n: Nat, e: {U32.to_nat(k) == n : Nat}) -> {k == U.U(n) : U32}
   %e : {k == U.U(_) : U32}
   Equal.sym(U32, U.U(U32.to_nat(k)), k, Bi.u_of(k))
 
-def fits_at(+k: U32, +n: Nat, e: {U32.to_nat(k) == n : Nat}) -> Bo.True(N.fits(32n, n)):
-  %e : Bo.True(N.fits(32n, _))
+def fits_at(+k: U32, +n: Nat, e: {U32.to_nat(k) == n : Nat}) -> Bo.True(N.fits(Nms.n32(), n)):
+  %e : Bo.True(N.fits(Nms.n32(), _))
   Dou.fits.u32(k)
 
 def big(
@@ -341,10 +342,10 @@ def double_go(
     case True{} Above{+p, +ek, lk, nz, eX, pr, tr}:
       +f = Ne.five(St.Ctx.N(c), Es.ok_names(c, w, m, ok))
       +eu = u_at(k, 1n+p, ek)
-      +f31 = Q.fits.double(1n+p, 30n, W.small(30n, 1n+p, 1073741824, {==}, fits_at(k, 1n+p, ek), (%eu : Bo.True(U32.is_lt(_, 1073741824)); es)))
+      +f31 = Q.fits.double(1n+p, Nms.n30(), W.small(Nms.n30(), 1n+p, 1073741824, {==}, fits_at(k, 1n+p, ek), (%eu : Bo.True(U32.is_lt(_, 1073741824)); es)))
       +es2: {U32.shl(k) == U.U(Nat.double(1n+p)) : U32} = (%Equal.sym(U32, k, U.U(1n+p), eu) : {U32.shl(_) == U.U(Nat.double(1n+p)) : U32}; W.shl_u(1n+p))
-      sum_of(c, w, m, hc, f, T0, t0, U32.shl(k), Nat.double(1n+p), (%Equal.sym(U32, U32.shl(k), U.U(Nat.double(1n+p)), es2) : {U32.to_nat(_) == Nat.double(1n+p) : Nat}; Bi.nat_u(Nat.double(1n+p), N.fits.more(31n, 1n, Nat.double(1n+p), f31))),
-        (%Equal.sym(U32, U32.shl(k), U.U(Nat.double(1n+p)), es2) : Bo.True(U32.is_lt(_, 2147483648)); W.small_lt(31n, Nat.double(1n+p), 2147483648, {==}, {==}, f31)), rest, RS, p0, ps, Nu.Half(R),
+      sum_of(c, w, m, hc, f, T0, t0, U32.shl(k), Nat.double(1n+p), (%Equal.sym(U32, U32.shl(k), U.U(Nat.double(1n+p)), es2) : {U32.to_nat(_) == Nat.double(1n+p) : Nat}; Bi.nat_u(Nat.double(1n+p), N.fits.more(Nms.n31(), 1n, Nat.double(1n+p), f31))),
+        (%Equal.sym(U32, U32.shl(k), U.U(Nat.double(1n+p)), es2) : Bo.True(U32.is_lt(_, 2147483648)); W.small_lt(Nms.n31(), Nat.double(1n+p), 2147483648, {==}, {==}, f31)), rest, RS, p0, ps, Nu.Half(R),
         on_one(c, m, T0, q, Bk.Term.Ref{Nu.Dn()}, Z, Nu.Sucs(1n+p, R), RS, Nu.Sucs(Nat.double(1n+p), Nu.Half(R)), a, (%eX : St.May<m, J.Runs(c, Z, _)>; qx), Nu.double(St.Ctx.ds(c), p, ha, Mg.Quan.of(q), R)),
         S.Mk.app(St.st(m), 1, h, rr),
         gives_app(c, w, m, hc, 1, rr, Bk.Term.Ref{Nu.Dn()}, R, (St.st(m), h), {==}, pr, tr, J.gives(c, w, m, ok, hc, h, Bk.Term.Ref{Nu.Dn()}, ph, {==})))
@@ -352,7 +353,7 @@ def double_go(
       +f = Ne.five(St.Ctx.N(c), Es.ok_names(c, w, m, ok))
       +eu = u_at(k, 1n+p, ek)
       +hk = fits_at(k, 1n+p, ek)
-      +hp = N.fits.pred(32n, p, hk)
+      +hp = N.fits.pred(Nms.n32(), p, hk)
       +el: {U32.sub(k, 1) == U.U(p) : U32} = Ne.left_u(1n, p, 1n+p, k, {==}, eu)
       big(c, w, m, hc, f, T0, t0, h, ph, rest, RS, p0, ps, Nu.Sucs(p, R),
         on_one(c, m, T0, q, Bk.Term.Ref{Nu.Dn()}, Z, Nu.Suc(Nu.Sucs(p, R)), RS, Nu.Suc(Nu.Suc(Nu.Half(Nu.Sucs(p, R)))), a, (%eX : St.May<m, J.Runs(c, Z, _)>; qx), Nu.double_one(St.Ctx.ds(c), ha, Mg.Quan.of(q), Nu.Sucs(p, R))),
@@ -643,10 +644,10 @@ def less_sub(+k: U32, +c: U32, +n: Nat, +a: Nat, +kk: Nat, ek: {k == U.U(kk) : U
 type Rest<-k: U32, -c: U32, -a: Nat> is Data:
   Rest{en: {U32.to_nat(U32.sub(k, c)) == a : Nat}, ln: Bo.True(U32.is_lt(U32.sub(k, c), 2147483648))}
 
-def rest_of(+k: U32, +c: U32, +n: Nat, +a: Nat, +kk: Nat, +ek: {k == U.U(kk) : U32}, ec: {c == U.U(n) : U32}, +ea: {Nat.add(n, a) == kk : Nat}, +fk: Bo.True(N.fits(32n, kk)), lk: Bo.True(U32.is_lt(k, 2147483648))) -> Rest<k, c, a>:
+def rest_of(+k: U32, +c: U32, +n: Nat, +a: Nat, +kk: Nat, +ek: {k == U.U(kk) : U32}, ec: {c == U.U(n) : U32}, +ea: {Nat.add(n, a) == kk : Nat}, +fk: Bo.True(N.fits(Nms.n32(), kk)), lk: Bo.True(U32.is_lt(k, 2147483648))) -> Rest<k, c, a>:
   +es = less_sub(k, c, n, a, kk, ek, ec, ea)
   +le: Bo.True(Nat.is_le(a, kk)) = (%ea : Bo.True(Nat.is_le(a, _)); Kt.le.right(n, a))
-  +fa = N.fits.le(32n, a, kk, le, fk)
+  +fa = N.fits.le(Nms.n32(), a, kk, le, fk)
   Rest{(%Equal.sym(U32, U32.sub(k, c), U.U(a), es) : {U32.to_nat(_) == a : Nat}; Bi.nat_u(a, fa)),
     (%Equal.sym(U32, U32.sub(k, c), U.U(a), es) : Bo.True(U32.is_lt(_, 2147483648)); Ne.less_u(a, kk, 2147483648, fa, fk, le, (%ek : Bo.True(U32.is_lt(_, 2147483648)); lk)))}
 
@@ -667,8 +668,8 @@ def less_go(
 def less(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +q2: U32, +rest: E.Args, +kn: Mg.Name, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   p0: St.Is(c, w, t0, T0), ph: St.Is(c, w, h, Bk.Term.Ref{kn}), a: St.May<m, J.Runs(c, T0, Sp.Calls(J.Con1(q, Z, J.Con1(q2, Y, RS)), Bk.Term.Ref{kn}))>, ps: Sp.Args.Is(c, w, rest, RS), l: Lesses<St.Ctx.ds(c), kn>,
-  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(32n, 1n+p)), lk: Bo.True(U32.is_lt(k, 2147483648)), pr: St.Is(c, w, rr, R), tr: Sl.Tight(R), qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
-  +n: U32, +vv: U32, +V: Bk.Term, +j: Nat, +en: {n == U.U(1n+j) : U32}, +fn: Bo.True(N.fits(32n, 1n+j)), ln: Bo.True(U32.is_lt(n, 2147483648)), pv: St.Is(c, w, vv, V), tv: Sl.Tight(V), qy: St.May<m, J.Runs(c, Y, Nu.Sucs(1n+j, V))>,
+  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(Nms.n32(), 1n+p)), lk: Bo.True(U32.is_lt(k, 2147483648)), pr: St.Is(c, w, rr, R), tr: Sl.Tight(R), qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
+  +n: U32, +vv: U32, +V: Bk.Term, +j: Nat, +en: {n == U.U(1n+j) : U32}, +fn: Bo.True(N.fits(Nms.n32(), 1n+j)), ln: Bo.True(U32.is_lt(n, 2147483648)), pv: St.Is(c, w, vv, V), tv: Sl.Tight(V), qy: St.May<m, J.Runs(c, Y, Nu.Sucs(1n+j, V))>,
   co: W.Common<1n+p, 1n+j, U32.min(U.U(1n+p), U.U(1n+j))>
 ) -> J.Stepped<c, w, m, T0, E.Fast.less.a(S.Mk.suc(St.st(m), U32.sub(k, U32.min(k, n)), rr), t0, h, U32.sub(n, U32.min(k, n)), vv, rest)>:
   match co:
@@ -684,7 +685,7 @@ def less(
 # Nat.mul
 # -------
 
-def mul_at(+k: U32, +n: U32, +a: Nat, +b: Nat, ek: {k == U.U(a) : U32}, en: {n == U.U(b) : U32}, fa: Bo.True(N.fits(32n, a))) -> {U32.mul(k, n) == U.U(Nat.mul(a, b)) : U32}:
+def mul_at(+k: U32, +n: U32, +a: Nat, +b: Nat, ek: {k == U.U(a) : U32}, en: {n == U.U(b) : U32}, fa: Bo.True(N.fits(Nms.n32(), a))) -> {U32.mul(k, n) == U.U(Nat.mul(a, b)) : U32}:
   %Equal.sym(U32, k, U.U(a), ek) : {U32.mul(_, n) == U.U(Nat.mul(a, b)) : U32}
   %Equal.sym(U32, n, U.U(b), en) : {U32.mul(U.U(a), _) == U.U(Nat.mul(a, b)) : U32}
   W.mul_u(a, b, fa)
@@ -723,8 +724,8 @@ def bit_one(b: Bool) -> {U32.is_eq(Bool.to_u32(b), 1) == b : Bool}:
       {==}
 
 def low_odd(+n: Nat) -> {U321.Bit(U.U(n)) == Q.odd(n) : Bool}:
-  %Equal.sym(U32, U.U(n), U32{N.from(32n, n)}, N.u32.from(n)) : {U321.Bit(_) == Q.odd(n) : Bool}
-  %Equal.sym(Word(32n), N.from(32n, n), WCon{Q.odd(n), N.from(31n, Q.half(n))}, Q.from.half(n, 31n)) : {U321.Bit(U32{_}) == Q.odd(n) : Bool}
+  %Equal.sym(U32, U.U(n), U32{N.from(Nms.n32(), n)}, N.u32.from(n)) : {U321.Bit(_) == Q.odd(n) : Bool}
+  %Equal.sym(Word(Nms.n32()), N.from(Nms.n32(), n), WCon{Q.odd(n), N.from(Nms.n31(), Q.half(n))}, Q.from.half(n, Nms.n31())) : {U321.Bit(U32{_}) == Q.odd(n) : Bool}
   {==}
 
 def and_odd(+n: Nat) -> {U32.is_eq(U32.and(U.U(n), 1), 1) == Q.odd(n) : Bool}:
@@ -740,7 +741,7 @@ def Odd(o: Bool, mn: Nat) -> Nat:
     case False{}:
       0n
 
-def odd_u(o: Bool, +mm: U32, +mn: Nat, +em: {mm == U.U(mn) : U32}, +hm: Bo.True(N.fits(32n, mn))) -> {U32.to_nat(Bool.pick(U32, o, mm, 0)) == Odd(o, mn) : Nat}:
+def odd_u(o: Bool, +mm: U32, +mn: Nat, +em: {mm == U.U(mn) : U32}, +hm: Bo.True(N.fits(Nms.n32(), mn))) -> {U32.to_nat(Bool.pick(U32, o, mm, 0)) == Odd(o, mn) : Nat}:
   match o:
     case True{}:
       %Equal.sym(U32, mm, U.U(mn), em) : {U32.to_nat(_) == mn : Nat}
@@ -748,11 +749,11 @@ def odd_u(o: Bool, +mm: U32, +mn: Nat, +em: {mm == U.U(mn) : U32}, +hm: Bo.True(
     case False{}:
       {==}
 
-def odd_lt(o: Bool, +mm: U32, +mn: Nat, +em: {mm == U.U(mn) : U32}, +hm: Bo.True(N.fits(31n, mn))) -> Bo.True(U32.is_lt(Bool.pick(U32, o, mm, 0), 2147483648)):
+def odd_lt(o: Bool, +mm: U32, +mn: Nat, +em: {mm == U.U(mn) : U32}, +hm: Bo.True(N.fits(Nms.n31(), mn))) -> Bo.True(U32.is_lt(Bool.pick(U32, o, mm, 0), 2147483648)):
   match o:
     case True{}:
       %Equal.sym(U32, mm, U.U(mn), em) : Bo.True(U32.is_lt(_, 2147483648))
-      W.small_lt(31n, mn, 2147483648, {==}, {==}, hm)
+      W.small_lt(Nms.n31(), mn, 2147483648, {==}, {==}, hm)
     case False{}:
       {==}
 
@@ -785,32 +786,32 @@ def not_lt2(x: Nat, h: Bo.True(Nat.is_lt(2n+x, 2n))) -> Empty:
       Kt.ff(Empty, h)
 
 # k is 0 or 1: the product is no more than m
-def one_or_zero(kn: Nat, +mn: Nat, h: Bo.True(Nat.is_lt(kn, 2n)), hm: Bo.True(N.fits(31n, mn))) -> Bo.True(N.fits(31n, Nat.mul(kn, mn))):
+def one_or_zero(kn: Nat, +mn: Nat, h: Bo.True(Nat.is_lt(kn, 2n)), hm: Bo.True(N.fits(Nms.n31(), mn))) -> Bo.True(N.fits(Nms.n31(), Nat.mul(kn, mn))):
   match kn:
     case 0n:
       {==}
     case 1n:
-      %Equal.sym(Nat, Nat.add(mn, 0n), mn, Kt.add.zero(mn)) : Bo.True(N.fits(31n, _))
+      %Equal.sym(Nat, Nat.add(mn, 0n), mn, Kt.add.zero(mn)) : Bo.True(N.fits(Nms.n31(), _))
       hm
     case 2n+x:
-      Empty.absurd(Bo.True(N.fits(31n, Nat.mul(kn, mn))), not_lt2(x, h))
+      Empty.absurd(Bo.True(N.fits(Nms.n31(), Nat.mul(kn, mn))), not_lt2(x, h))
 
 def prod_gives(
   n: Nat, -c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +f: Ne.Five<St.Ctx.N(c)>, b: Bool, +k: U32, +mm: U32, +kn: Nat, +mn: Nat,
-  +ek: {k == U.U(kn) : U32}, +em: {mm == U.U(mn) : U32}, +hk: Bo.True(N.fits(n, kn)), +hk32: Bo.True(N.fits(32n, kn)), +hm: Bo.True(N.fits(31n, mn)), +eb: {E.Prod.fits(k, mm) == b : Bool},
+  +ek: {k == U.U(kn) : U32}, +em: {mm == U.U(mn) : U32}, +hk: Bo.True(N.fits(n, kn)), +hk32: Bo.True(N.fits(Nms.n32(), kn)), +hm: Bo.True(N.fits(Nms.n31(), mn)), +eb: {E.Prod.fits(k, mm) == b : Bool},
   +F: Bk.Term, -r: S.St & U32, g: J.Gives(c, w, m, F, r)
 ) -> J.Gives(c, w, m, Nu.Sucs(Nat.mul(kn, mn), F), E.Prod.of(n, b, r, k, mm)):
   match n b:
     case _ True{}:
-      +hm32 = N.fits.more(31n, 1n, mn, hm)
+      +hm32 = N.fits.more(Nms.n31(), 1n, mn, hm)
       +nn = Nat.mul(kn, mn)
       +em2 = mul_at(k, mm, kn, mn, ek, em, hk32)
-      +f31 : Bo.True(N.fits(31n, nn)) = W.or_of(U32.is_lt(k, 2), E.Fast.fits(k, mm), Bo.True(N.fits(31n, nn)), eb,
+      +f31 : Bo.True(N.fits(Nms.n31(), nn)) = W.or_of(U32.is_lt(k, 2), E.Fast.fits(k, mm), Bo.True(N.fits(Nms.n31(), nn)), eb,
         e1 => one_or_zero(kn, mn, Equal.trans(Bool, Nat.is_lt(kn, 2n), U32.is_lt(U.U(kn), U.U(2n)), True{}, Equal.sym(Bool, U32.is_lt(U.U(kn), U.U(2n)), Nat.is_lt(kn, 2n), U321.lt.nat(kn, 2n, hk32, {==})),
           (%ek : Bo.True(U32.is_lt(_, 2)); e1)), hm),
-        e2 => N.fits.more(30n, 1n, nn, W.mul_fits(kn, mn, hk32, hm32, (%ek : Bo.True(E.Fast.fits(_, U.U(mn))); (%em : Bo.True(E.Fast.fits(k, _)); e2)))))
-      gives_sucs(c, w, m, hc, f, U32.mul(k, mm), nn, (%Equal.sym(U32, U32.mul(k, mm), U.U(nn), em2) : {U32.to_nat(_) == nn : Nat}; Bi.nat_u(nn, N.fits.more(31n, 1n, nn, f31))),
-        (%Equal.sym(U32, U32.mul(k, mm), U.U(nn), em2) : Bo.True(U32.is_lt(_, 2147483648)); W.small_lt(31n, nn, 2147483648, {==}, {==}, f31)), F, r, g)
+        e2 => N.fits.more(Nms.n30(), 1n, nn, W.mul_fits(kn, mn, hk32, hm32, (%ek : Bo.True(E.Fast.fits(_, U.U(mn))); (%em : Bo.True(E.Fast.fits(k, _)); e2)))))
+      gives_sucs(c, w, m, hc, f, U32.mul(k, mm), nn, (%Equal.sym(U32, U32.mul(k, mm), U.U(nn), em2) : {U32.to_nat(_) == nn : Nat}; Bi.nat_u(nn, N.fits.more(Nms.n31(), 1n, nn, f31))),
+        (%Equal.sym(U32, U32.mul(k, mm), U.U(nn), em2) : Bo.True(U32.is_lt(_, 2147483648)); W.small_lt(Nms.n31(), nn, 2147483648, {==}, {==}, f31)), F, r, g)
     case 0n False{}:
       +e0 = W.zero_of(kn, hk)
       +ez: {U32.mul(k, mm) == 0 : U32} = (%e0 : {U32.mul(k, mm) == U.U(Nat.mul(_, mn)) : U32}; mul_at(k, mm, kn, mn, ek, em, hk32))
@@ -823,11 +824,11 @@ def prod_gives(
       +h = U32.shr(k)
       +eh: {h == U.U(hn) : U32} = (%Equal.sym(U32, k, U.U(kn), ek) : {U32.shr(_) == U.U(hn) : U32}; U321.shr.half(kn, hk32))
       +hp = Q.fits.half(kn, p, hk)
-      +hh32 = Q.half.fits(kn, 31n, hk32)
+      +hh32 = Q.half.fits(kn, Nms.n31(), hk32)
       +od = Bool.pick(U32, U32.is_eq(U32.and(k, 1), 1), mm, 0)
       +eo: {od == Bool.pick(U32, o, mm, 0) : U32} = (%Equal.sym(U32, k, U.U(kn), ek) : {Bool.pick(U32, U32.is_eq(U32.and(_, 1), 1), mm, 0) == Bool.pick(U32, o, mm, 0) : U32}; (%Equal.sym(Bool, U32.is_eq(U32.and(U.U(kn), 1), 1), Q.odd(kn), and_odd(kn)) : {Bool.pick(U32, _, mm, 0) == Bool.pick(U32, o, mm, 0) : U32}; {==}))
       +g1 : J.Gives(c, w, m, Nu.Sucs(Odd(o, mn), F), Suc.of(r, od)) = (%Equal.sym(U32, od, Bool.pick(U32, o, mm, 0), eo) : J.Gives(c, w, m, Nu.Sucs(Odd(o, mn), F), Suc.of(r, _));
-        gives_sucs(c, w, m, hc, f, Bool.pick(U32, o, mm, 0), Odd(o, mn), odd_u(o, mm, mn, em, N.fits.more(31n, 1n, mn, hm)), odd_lt(o, mm, mn, em, hm), F, r, g))
+        gives_sucs(c, w, m, hc, f, Bool.pick(U32, o, mm, 0), Odd(o, mn), odd_u(o, mm, mn, em, N.fits.more(Nms.n31(), 1n, mn, hm)), odd_lt(o, mm, mn, em, hm), F, r, g))
       +b2 = E.Prod.fits(h, mm)
       +g2 = prod_gives(p, c, w, m, hc, f, b2, h, mm, hn, mn, eh, em, hp, hh32, hm, {==}, Nu.Sucs(Odd(o, mn), F), Suc.of(r, od), g1)
       +g3 = prod_gives(p, c, w, m, hc, f, b2, h, mm, hn, mn, eh, em, hp, hh32, hm, {==}, Nu.Sucs(Nat.mul(hn, mn), Nu.Sucs(Odd(o, mn), F)), E.Prod.of(p, b2, Suc.of(r, od), h, mm), g2)
@@ -841,10 +842,10 @@ def mul_runs(
   -c: St.Ctx, -w: Mg.Rows, zb: Bool, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y: U32, +rest: E.Args, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, Bk.Term.Ref{Nu.Mn()}, J.Con1(q, Z, J.Con1(q2, Y, RS))>, ps: Sp.Args.Is(c, w, rest, RS),
   +hm: Nu.Has<St.Ctx.ds(c), Nu.Mn(), K.Kt.mul()>, ha: Nu.Has<St.Ctx.ds(c), Nu.An(), K.Kt.add()>,
-  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(32n, 1n+p)), +pr: St.Is(c, w, rr, R), +tr: Sl.Tight(R), qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
+  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(Nms.n32(), 1n+p)), +pr: St.Is(c, w, rr, R), +tr: Sl.Tight(R), qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
   +v: U32, +VV: Bk.Term, +pvv: St.Is(c, w, v, VV), +tvv: Sl.Tight(VV), qy: St.May<m, J.Runs(c, Y, VV)>,
-  +n: U32, +j: Nat, +eZ: {VV == Nu.Sucs(1n+j, Nu.Zero()) : Bk.Term}, +en: {n == U.U(1n+j) : U32}, +fn: Bo.True(N.fits(32n, 1n+j)), +eb: Bo.False(E.Fast.fits(k, n)),
-  +hk: Bo.True(N.fits(31n, 1n+p)), +hn: Bo.True(N.fits(31n, 1n+j)), +ez: {U32.is_eq(rr, S.ZERO()) == zb : Bool}
+  +n: U32, +j: Nat, +eZ: {VV == Nu.Sucs(1n+j, Nu.Zero()) : Bk.Term}, +en: {n == U.U(1n+j) : U32}, +fn: Bo.True(N.fits(Nms.n32(), 1n+j)), +eb: Bo.False(E.Fast.fits(k, n)),
+  +hk: Bo.True(N.fits(Nms.n31(), 1n+p)), +hn: Bo.True(N.fits(Nms.n31(), 1n+j)), +ez: {U32.is_eq(rr, S.ZERO()) == zb : Bool}
 ) -> J.Stepped<c, w, m, T0, E.Fast.mul.runs(zb, St.st(m), t0, h, k, rr, n, v, rest)>:
   match zb:
     case True{}:
@@ -864,8 +865,8 @@ def mul_runs(
             J.run_calls(St.Ctx.ds(c), RS, A, Nu.Sucs(nn, Nu.Zero()),
               (%Equal.sym(Bk.Term, R, Nu.Zero(), e0) : Rn.Run(St.Ctx.ds(c), Nu.Sucs(nn, Nu.On(Nu.Q1(), Mg.Quan.of(2), Bk.Term.Ref{Nu.Mn()}, _, VV)), Nu.Sucs(nn, Nu.Zero()));
                Nu.sucs_run(St.Ctx.ds(c), nn, Nu.On(Nu.Q1(), Mg.Quan.of(2), Bk.Term.Ref{Nu.Mn()}, Nu.Zero(), VV), Nu.Zero(), Nu.mul_zero(St.Ctx.ds(c), hm, Nu.Q1(), Mg.Quan.of(2), VV)))))),
-        E.Prod.of(31n, E.Prod.fits(k, n), (St.st(m), S.ZERO()), k, n),
-        prod_gives(31n, c, w, m, hc, f, E.Prod.fits(k, n), k, n, 1n+p, 1n+j, ek, en, hk, fk, hn, {==}, Nu.Zero(), (St.st(m), S.ZERO()), J.gives(c, w, m, ok, hc, S.ZERO(), Nu.Zero(), zero_is(c, w, m, ok, ba), {==})))
+        E.Prod.of(Nms.n31(), E.Prod.fits(k, n), (St.st(m), S.ZERO()), k, n),
+        prod_gives(Nms.n31(), c, w, m, hc, f, E.Prod.fits(k, n), k, n, 1n+p, 1n+j, ek, en, hk, fk, hn, {==}, Nu.Zero(), (St.st(m), S.ZERO()), J.gives(c, w, m, ok, hc, S.ZERO(), Nu.Zero(), zero_is(c, w, m, ok, ba), {==})))
     case False{}:
       +f = Ne.five(St.Ctx.N(c), Es.ok_names(c, w, m, ok))
       +nn = Nat.mul(1n+p, 1n+j)
@@ -879,8 +880,8 @@ def mul_runs(
       +ph = head_is(c, w, m, T0, t0, h, xs, Bk.Term.Ref{Nu.Mn()}, XS, he)
       +F = Nu.On(Nu.Q1(), Mg.Quan.of(2), Bk.Term.Ref{Nu.Mn()}, R, VV)
       at_let(c, w, m, T0, t0, rest, RS, whole_is(c, w, m, T0, t0, h, xs, Bk.Term.Ref{Nu.Mn()}, XS, he), ps, Nu.Sucs(nn, F), qa,
-        E.Prod.of(31n, E.Prod.fits(k, n), E.Fast.call2(S.Mk.app(St.st(m), 1, h, rr), 2, v), k, n),
-        prod_gives(31n, c, w, m, hc, f, E.Prod.fits(k, n), k, n, 1n+p, 1n+j, ek, en, hk, fk, hn, {==}, F, E.Fast.call2(S.Mk.app(St.st(m), 1, h, rr), 2, v),
+        E.Prod.of(Nms.n31(), E.Prod.fits(k, n), E.Fast.call2(S.Mk.app(St.st(m), 1, h, rr), 2, v), k, n),
+        prod_gives(Nms.n31(), c, w, m, hc, f, E.Prod.fits(k, n), k, n, 1n+p, 1n+j, ek, en, hk, fk, hn, {==}, F, E.Fast.call2(S.Mk.app(St.st(m), 1, h, rr), 2, v),
           gives_app(c, w, m, hc, 2, v, Bk.Term.App{Nu.Q1(), Bk.Term.Ref{Nu.Mn()}, R}, VV, S.Mk.app(St.st(m), 1, h, rr), {==}, pvv, tvv,
             gives_app(c, w, m, hc, 1, rr, Bk.Term.Ref{Nu.Mn()}, R, (St.st(m), h), {==}, pr, tr, J.gives(c, w, m, ok, hc, h, Bk.Term.Ref{Nu.Mn()}, ph, {==})))))
 
@@ -888,26 +889,26 @@ def mul_big(
   -c: St.Ctx, -w: Mg.Rows, sm: Bool, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y: U32, +rest: E.Args, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, Bk.Term.Ref{Nu.Mn()}, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +f: Nat, +body: U32, fa: J.Fast<c, w, h, f, body, Bk.Term.Ref{Nu.Mn()}>, ps: Sp.Args.Is(c, w, rest, RS),
   +hm: Nu.Has<St.Ctx.ds(c), Nu.Mn(), K.Kt.mul()>, ha: Nu.Has<St.Ctx.ds(c), Nu.An(), K.Kt.add()>,
-  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(32n, 1n+p)), +pr: St.Is(c, w, rr, R), +tr: Sl.Tight(R), qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
+  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(Nms.n32(), 1n+p)), +pr: St.Is(c, w, rr, R), +tr: Sl.Tight(R), qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
   +v: U32, +VV: Bk.Term, +pvv: St.Is(c, w, v, VV), +tvv: Sl.Tight(VV), qy: St.May<m, J.Runs(c, Y, VV)>,
-  +n: U32, +j: Nat, +eZ: {VV == Nu.Sucs(1n+j, Nu.Zero()) : Bk.Term}, +en: {n == U.U(1n+j) : U32}, +fn: Bo.True(N.fits(32n, 1n+j)), +eb: Bo.False(E.Fast.fits(k, n)),
+  +n: U32, +j: Nat, +eZ: {VV == Nu.Sucs(1n+j, Nu.Zero()) : Bk.Term}, +en: {n == U.U(1n+j) : U32}, +fn: Bo.True(N.fits(Nms.n32(), 1n+j)), +eb: Bo.False(E.Fast.fits(k, n)),
   +lk: Bo.True(U32.is_lt(k, 2147483648)), +ln: Bo.True(U32.is_lt(n, 2147483648)), +es: {E.Mulc.few(k, n) == sm : Bool}
 ) -> J.Stepped<c, w, m, T0, E.Fast.mul.big(sm, St.st(m), t0, h, q, z, q2, y, rest, body, k, rr, n, v)>:
   match sm:
     case False{}:
       none(c, w, m, ok, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, Bk.Term.Ref{Nu.Mn()}, J.Con1(q, Z, J.Con1(q2, Y, RS)), he, f, body, fa)
     case True{}:
-      +hk = W.small(31n, 1n+p, 2147483648, {==}, fk, (%ek : Bo.True(U32.is_lt(_, 2147483648)); lk))
-      +hn = W.small(31n, 1n+j, 2147483648, {==}, fn, (%en : Bo.True(U32.is_lt(_, 2147483648)); ln))
+      +hk = W.small(Nms.n31(), 1n+p, 2147483648, {==}, fk, (%ek : Bo.True(U32.is_lt(_, 2147483648)); lk))
+      +hn = W.small(Nms.n31(), 1n+j, 2147483648, {==}, fn, (%en : Bo.True(U32.is_lt(_, 2147483648)); ln))
       mul_runs(c, w, U32.is_eq(rr, S.ZERO()), m, ok, hc, ba, T0, t0, h, q, z, q2, y, rest, Z, Y, RS, he, ps, hm, ha, k, rr, R, p, ek, fk, pr, tr, qz, v, VV, pvv, tvv, qy, n, j, eZ, en, fn, eb, hk, hn, {==})
 
 def mul(
   -c: St.Ctx, -w: Mg.Rows, b: Bool, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y: U32, +rest: E.Args, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, Bk.Term.Ref{Nu.Mn()}, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +f: Nat, +body: U32, fa: J.Fast<c, w, h, f, body, Bk.Term.Ref{Nu.Mn()}>, ps: Sp.Args.Is(c, w, rest, RS),
   +hm: Nu.Has<St.Ctx.ds(c), Nu.Mn(), K.Kt.mul()>, ha: Nu.Has<St.Ctx.ds(c), Nu.An(), K.Kt.add()>,
-  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(32n, 1n+p)), +lk: Bo.True(U32.is_lt(k, 2147483648)), pr: St.Is(c, w, rr, R), tr: Sl.Tight(R), qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
+  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(Nms.n32(), 1n+p)), +lk: Bo.True(U32.is_lt(k, 2147483648)), pr: St.Is(c, w, rr, R), tr: Sl.Tight(R), qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
   +v: U32, +VV: Bk.Term, pvv: St.Is(c, w, v, VV), tvv: Sl.Tight(VV), qy: St.May<m, J.Runs(c, Y, VV)>,
-  +n: U32, +vv: U32, +V: Bk.Term, +j: Nat, +en: {n == U.U(1n+j) : U32}, +fn: Bo.True(N.fits(32n, 1n+j)), +eV: {VV == Nu.Sucs(1n+j, V) : Bk.Term}, pv: St.Is(c, w, vv, V),
+  +n: U32, +vv: U32, +V: Bk.Term, +j: Nat, +en: {n == U.U(1n+j) : U32}, +fn: Bo.True(N.fits(Nms.n32(), 1n+j)), +eV: {VV == Nu.Sucs(1n+j, V) : Bk.Term}, pv: St.Is(c, w, vv, V),
   +e0: {V == Nu.Zero() : Bk.Term}, +ln: Bo.True(U32.is_lt(n, 2147483648)), +eb: {E.Fast.fits(k, n) == b : Bool}
 ) -> J.Stepped<c, w, m, T0, E.Fast.mul(b, St.st(m), t0, h, q, z, q2, y, rest, body, k, rr, n, v)>:
   match b:
@@ -920,7 +921,7 @@ def mul(
       +nn = Nat.mul(1n+p, 1n+j)
       +em = mul_at(k, n, 1n+p, 1n+j, ek, en, fk)
       +f30 = W.mul_fits(1n+p, 1n+j, fk, fn, (%ek : Bo.True(E.Fast.fits(_, U.U(1n+j))); (%en : Bo.True(E.Fast.fits(k, _)); eb)))
-      +ee: {U32.to_nat(U32.mul(k, n)) == nn : Nat} = (%Equal.sym(U32, U32.mul(k, n), U.U(nn), em) : {U32.to_nat(_) == nn : Nat}; Bi.nat_u(nn, N.fits.more(30n, 2n, nn, f30)))
+      +ee: {U32.to_nat(U32.mul(k, n)) == nn : Nat} = (%Equal.sym(U32, U32.mul(k, n), U.U(nn), em) : {U32.to_nat(_) == nn : Nat}; Bi.nat_u(nn, N.fits.more(Nms.n30(), 2n, nn, f30)))
       +ll: Bo.True(U32.is_lt(U32.mul(k, n), 2147483648)) = (%Equal.sym(U32, U32.mul(k, n), U.U(nn), em) : Bo.True(U32.is_lt(_, 2147483648)); W.lt31(nn, f30))
       mul_of(c, w, U32.is_eq(rr, S.ZERO()), m, ok, hc, ba, T0, t0, h, head_is(c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, Bk.Term.Ref{Nu.Mn()}, J.Con1(q, Z, J.Con1(q2, Y, RS)), he), U32.mul(k, n), nn, ee, ll,
         rr, R, pr, tr, v, VV, pvv, tvv, rest, RS, whole_is(c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, Bk.Term.Ref{Nu.Mn()}, J.Con1(q, Z, J.Con1(q2, Y, RS)), he), ps, hm,
@@ -967,7 +968,7 @@ def mulc_eq(+p: Nat, +t: Nat, +i: Nat, -A2: Bk.Term, +A: Bk.Term, +B: Bk.Term, u
 def mulc_next(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y0: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +body: U32, +fa: J.Fast<c, w, h, 5n, body, H>, +eH: {H == Bk.Term.Ref{Nu.Mn()} : Bk.Term}, +hm: Nu.Has<St.Ctx.ds(c), Nu.Mn(), K.Kt.mul()>, +ha: Nu.Has<St.Ctx.ds(c), Nu.An(), K.Kt.add()>,
-  +ps: Sp.Args.Is(c, w, rest, RS), +k: U32, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(31n, 1n+p)), +X: Bk.Term, +W: Bk.Term, +B: Bk.Term, +rb: St.May<m, J.Runs(c, Nu.Rec(Nu.Mn(), Nu.Q2(), X, W), B)>,
+  +ps: Sp.Args.Is(c, w, rest, RS), +k: U32, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(Nms.n31(), 1n+p)), +X: Bk.Term, +W: Bk.Term, +B: Bk.Term, +rb: St.May<m, J.Runs(c, Nu.Rec(Nu.Mn(), Nu.Q2(), X, W), B)>,
   +qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, X))>, +qy: St.May<m, J.Runs(c, Y, W)>, +t: Nat, +A: Bk.Term, +qa: St.May<m, {A == Nu.Sucs(Nat.mul(1n+p, t), B) : Bk.Term}>, +i: Nat, +yr: U32, +Yr: Bk.Term, +pyr: St.Is(c, w, yr, Yr), +tyr: Sl.Tight(Yr),
   +qw2: St.May<m, J.Runs(c, W, Nu.Sucs(Nat.add(t, 1n+i), Yr))>, -r: S.St & U32, g: J.Gives(c, w, m, Nu.Sucs(Nat.mul(1n+p, 1n+i), A), r)
 ) -> J.Stepped<c, w, m, T0, E.Mulc.next(r, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, rest}}, body, k, yr)>:
@@ -986,8 +987,8 @@ def mulc_next(
 def mulc_row(
   few: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y0: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +body: U32, +fa: J.Fast<c, w, h, 5n, body, H>, +eH: {H == Bk.Term.Ref{Nu.Mn()} : Bk.Term}, +hm: Nu.Has<St.Ctx.ds(c), Nu.Mn(), K.Kt.mul()>, +ha: Nu.Has<St.Ctx.ds(c), Nu.An(), K.Kt.add()>,
-  +ps: Sp.Args.Is(c, w, rest, RS), +k: U32, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(31n, 1n+p)), +X: Bk.Term, +W: Bk.Term, +B: Bk.Term, +rb: St.May<m, J.Runs(c, Nu.Rec(Nu.Mn(), Nu.Q2(), X, W), B)>,
-  +qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, X))>, +qy: St.May<m, J.Runs(c, Y, W)>, +t: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Nu.Sucs(Nat.mul(1n+p, t), B) : Bk.Term}>, +mi: U32, +i: Nat, +emi: {mi == U.U(1n+i) : U32}, +fmi: Bo.True(N.fits(32n, 1n+i)), +lmi: Bo.True(U32.is_lt(mi, 2147483648)),
+  +ps: Sp.Args.Is(c, w, rest, RS), +k: U32, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(Nms.n31(), 1n+p)), +X: Bk.Term, +W: Bk.Term, +B: Bk.Term, +rb: St.May<m, J.Runs(c, Nu.Rec(Nu.Mn(), Nu.Q2(), X, W), B)>,
+  +qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, X))>, +qy: St.May<m, J.Runs(c, Y, W)>, +t: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Nu.Sucs(Nat.mul(1n+p, t), B) : Bk.Term}>, +mi: U32, +i: Nat, +emi: {mi == U.U(1n+i) : U32}, +fmi: Bo.True(N.fits(Nms.n32(), 1n+i)), +lmi: Bo.True(U32.is_lt(mi, 2147483648)),
   +yr: U32, +Yr: Bk.Term, +pyr: St.Is(c, w, yr, Yr), +tyr: Sl.Tight(Yr), +qw2: St.May<m, J.Runs(c, W, Nu.Sucs(t, Nu.Sucs(1n+i, Yr)))>, +eb: {E.Mulc.few(k, mi) == few : Bool}
 ) -> J.Stepped<c, w, m, T0, E.Mulc.row(few, St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, rest}}, body, k, a, mi, yr)>:
   match few:
@@ -995,9 +996,9 @@ def mulc_row(
       none(c, w, m, ok, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS)), he, 5n, body, fa)
     case True{}:
       +f5 = Ne.five(St.Ctx.N(c), Es.ok_names(c, w, m, ok))
-      mulc_next(c, w, m, ok, hc, ba, T0, t0, h, q, z, q2, y0, rest, H, Z, Y, RS, he, body, fa, eH, hm, ha, ps, k, p, ek, fk, X, W, B, rb, qz, qy, t, A, qa, i, yr, Yr, pyr, tyr, (%Nu.sucs_add(t, 1n+i, Yr) : St.May<m, J.Runs(c, W, _)>; qw2), E.Prod.of(31n, E.Prod.fits(k, mi), (St.st(m), a), k, mi),
-        prod_gives(31n, c, w, m, hc, f5, E.Prod.fits(k, mi), k, mi, 1n+p, 1n+i, ek, emi, fk, N.fits.more(31n, 1n, 1n+p, fk),
-          W.small(31n, 1n+i, 2147483648, {==}, fmi, (%emi : Bo.True(U32.is_lt(_, 2147483648)); lmi)), {==}, A, (St.st(m), a), J.gives(c, w, m, ok, hc, a, A, pa, ta)))
+      mulc_next(c, w, m, ok, hc, ba, T0, t0, h, q, z, q2, y0, rest, H, Z, Y, RS, he, body, fa, eH, hm, ha, ps, k, p, ek, fk, X, W, B, rb, qz, qy, t, A, qa, i, yr, Yr, pyr, tyr, (%Nu.sucs_add(t, 1n+i, Yr) : St.May<m, J.Runs(c, W, _)>; qw2), E.Prod.of(Nms.n31(), E.Prod.fits(k, mi), (St.st(m), a), k, mi),
+        prod_gives(Nms.n31(), c, w, m, hc, f5, E.Prod.fits(k, mi), k, mi, 1n+p, 1n+i, ek, emi, fk, N.fits.more(Nms.n31(), 1n, 1n+p, fk),
+          W.small(Nms.n31(), 1n+i, 2147483648, {==}, fmi, (%emi : Bo.True(U32.is_lt(_, 2147483648)); lmi)), {==}, A, (St.st(m), a), J.gives(c, w, m, ok, hc, a, A, pa, ta)))
 
 # the rows are over: the product
 def mulc_runs(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y0: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
@@ -1023,7 +1024,7 @@ def mulc_end(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Che
 
 def mulc_above(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y0: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +body: U32, +fa: J.Fast<c, w, h, 5n, body, H>, +eH: {H == Bk.Term.Ref{Nu.Mn()} : Bk.Term}, +hm: Nu.Has<St.Ctx.ds(c), Nu.Mn(), K.Kt.mul()>, +ha: Nu.Has<St.Ctx.ds(c), Nu.An(), K.Kt.add()>,
-  +ps: Sp.Args.Is(c, w, rest, RS), +k: U32, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(31n, 1n+p)), +X: Bk.Term, +W: Bk.Term, +B: Bk.Term, +rb: St.May<m, J.Runs(c, Nu.Rec(Nu.Mn(), Nu.Q2(), X, W), B)>,
+  +ps: Sp.Args.Is(c, w, rest, RS), +k: U32, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(Nms.n31(), 1n+p)), +X: Bk.Term, +W: Bk.Term, +B: Bk.Term, +rb: St.May<m, J.Runs(c, Nu.Rec(Nu.Mn(), Nu.Q2(), X, W), B)>,
   +qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, X))>, +qy: St.May<m, J.Runs(c, Y, W)>, +t: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Nu.Sucs(Nat.mul(1n+p, t), B) : Bk.Term}>, +mi: U32, +yr: U32, +Yr: Bk.Term, +VV: Bk.Term, su: Above<c, w, VV, mi, yr, Yr>, +qw1: St.May<m, J.Runs(c, W, Nu.Sucs(t, VV))>) ->
   J.Stepped<c, w, m, T0, E.Mulc.row(E.Mulc.few(k, mi), St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, rest}}, body, k, a, mi, yr)>:
   match su:
@@ -1032,7 +1033,7 @@ def mulc_above(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.C
 
 def mulc_view(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y0: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +body: U32, +fa: J.Fast<c, w, h, 5n, body, H>, +eH: {H == Bk.Term.Ref{Nu.Mn()} : Bk.Term}, +hm: Nu.Has<St.Ctx.ds(c), Nu.Mn(), K.Kt.mul()>, +ha: Nu.Has<St.Ctx.ds(c), Nu.An(), K.Kt.add()>,
-  +ps: Sp.Args.Is(c, w, rest, RS), +k: U32, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(31n, 1n+p)), +X: Bk.Term, +W: Bk.Term, +B: Bk.Term, +rb: St.May<m, J.Runs(c, Nu.Rec(Nu.Mn(), Nu.Q2(), X, W), B)>,
+  +ps: Sp.Args.Is(c, w, rest, RS), +k: U32, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(Nms.n31(), 1n+p)), +X: Bk.Term, +W: Bk.Term, +B: Bk.Term, +rb: St.May<m, J.Runs(c, Nu.Rec(Nu.Mn(), Nu.Q2(), X, W), B)>,
   +qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, X))>, +qy: St.May<m, J.Runs(c, Y, W)>, +t: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Nu.Sucs(Nat.mul(1n+p, t), B) : Bk.Term}>, +v: U32, +VV: Bk.Term, +qw1: St.May<m, J.Runs(c, W, Nu.Sucs(t, VV))>, rd: Rowd<c, w, m, v, VV>) ->
   J.Stepped<c, w, m, T0, E.Mulc.view(S.Row.view(St.st(m), v), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, rest}}, body, k, a)>:
   match rd:
@@ -1044,7 +1045,7 @@ def mulc_view(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Ch
 def mulc_of(
   b0: Bool, b1: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y0: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +body: U32, +fa: J.Fast<c, w, h, 5n, body, H>, +eH: {H == Bk.Term.Ref{Nu.Mn()} : Bk.Term}, +hm: Nu.Has<St.Ctx.ds(c), Nu.Mn(), K.Kt.mul()>, +ha: Nu.Has<St.Ctx.ds(c), Nu.An(), K.Kt.add()>,
-  +ps: Sp.Args.Is(c, w, rest, RS), +k: U32, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(31n, 1n+p)), +X: Bk.Term, +W: Bk.Term, +B: Bk.Term, +rb: St.May<m, J.Runs(c, Nu.Rec(Nu.Mn(), Nu.Q2(), X, W), B)>,
+  +ps: Sp.Args.Is(c, w, rest, RS), +k: U32, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(Nms.n31(), 1n+p)), +X: Bk.Term, +W: Bk.Term, +B: Bk.Term, +rb: St.May<m, J.Runs(c, Nu.Rec(Nu.Mn(), Nu.Q2(), X, W), B)>,
   +qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, X))>, +qy: St.May<m, J.Runs(c, Y, W)>, +t: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Nu.Sucs(Nat.mul(1n+p, t), B) : Bk.Term}>, +v: U32, +VV: Bk.Term, +pv: St.Is(c, w, v, VV), tv: Sl.Tight(VV), +qw1: St.May<m, J.Runs(c, W, Nu.Sucs(t, VV))>,
   e0: {U32.is_eq(v, S.ZERO()) == b0 : Bool}, e2: {S.Ref.is(v, S.K.SUC()) == b1 : Bool}
 ) -> J.Stepped<c, w, m, T0, E.Mulc.of(Bool.pick(Nat, b0, 0n, Bool.pick(Nat, b1, 1n, 2n)), St.st(m), v, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, rest}}, body, k, a)>:
@@ -1060,7 +1061,7 @@ def mulc_of(
 # the weak head of the rest is there
 def after_mulc(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y0: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +body: U32, +fa: J.Fast<c, w, h, 5n, body, H>, +eH: {H == Bk.Term.Ref{Nu.Mn()} : Bk.Term}, +hm: Nu.Has<St.Ctx.ds(c), Nu.Mn(), K.Kt.mul()>, +ha: Nu.Has<St.Ctx.ds(c), Nu.An(), K.Kt.add()>,
-  +ps: Sp.Args.Is(c, w, rest, RS), +k: U32, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(31n, 1n+p)), +X: Bk.Term, +W: Bk.Term, +B: Bk.Term, +rb: St.May<m, J.Runs(c, Nu.Rec(Nu.Mn(), Nu.Q2(), X, W), B)>,
+  +ps: Sp.Args.Is(c, w, rest, RS), +k: U32, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(Nms.n31(), 1n+p)), +X: Bk.Term, +W: Bk.Term, +B: Bk.Term, +rb: St.May<m, J.Runs(c, Nu.Rec(Nu.Mn(), Nu.Q2(), X, W), B)>,
   +qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, X))>, +qy: St.May<m, J.Runs(c, Y, W)>, +t: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Nu.Sucs(Nat.mul(1n+p, t), B) : Bk.Term}>, +YR: Bk.Term, +qw: St.May<m, J.Runs(c, W, Nu.Sucs(t, YR))>, -r0: S.St & U32, g: J.Got(c, w, m, YR, r0)) ->
   J.Stepped<c, w, m, T0, E.After.mulc(r0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, rest}}, body, k, a)>:
   match g:
@@ -1078,32 +1079,32 @@ def after_mulc(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +ba: Sl.Bas
 def mulc_start(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y0: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +body: U32, +fa: J.Fast<c, w, h, 5n, body, H>, +eH: {H == Bk.Term.Ref{Nu.Mn()} : Bk.Term}, +hm: Nu.Has<St.Ctx.ds(c), Nu.Mn(), K.Kt.mul()>, +ha: Nu.Has<St.Ctx.ds(c), Nu.An(), K.Kt.add()>,
-  +ps: Sp.Args.Is(c, w, rest, RS), +k: U32, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(31n, 1n+p)), +X: Bk.Term, +W: Bk.Term,
-  +qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, X))>, +qy: St.May<m, J.Runs(c, Y, W)>, +mi: U32, +j: Nat, +emi: {mi == U.U(1n+j) : U32}, +fmi: Bo.True(N.fits(32n, 1n+j)), +lmi: Bo.True(U32.is_lt(mi, 2147483648)),
+  +ps: Sp.Args.Is(c, w, rest, RS), +k: U32, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(Nms.n31(), 1n+p)), +X: Bk.Term, +W: Bk.Term,
+  +qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, X))>, +qy: St.May<m, J.Runs(c, Y, W)>, +mi: U32, +j: Nat, +emi: {mi == U.U(1n+j) : U32}, +fmi: Bo.True(N.fits(Nms.n32(), 1n+j)), +lmi: Bo.True(U32.is_lt(mi, 2147483648)),
   +vv: U32, +V: Bk.Term, +pv: St.Is(c, w, vv, V), +tv: Sl.Tight(V), +eV: {W == Nu.Sucs(1n+j, V) : Bk.Term}, -r: S.St & U32, mb: MBase<c, w, m, r, X, W>
-) -> J.Stepped<c, w, m, T0, E.Mulc.next(E.Prod.of(31n, E.Prod.fits(k, mi), r, k, mi), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, rest}}, body, k, vv)>:
+) -> J.Stepped<c, w, m, T0, E.Mulc.next(E.Prod.of(Nms.n31(), E.Prod.fits(k, mi), r, k, mi), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, rest}}, body, k, vv)>:
   match mb:
     case MBase{+B, g, +rb}:
       +f5 = Ne.five(St.Ctx.N(c), Es.ok_names(c, w, m, ok))
       mulc_next(c, w, m, ok, hc, ba, T0, t0, h, q, z, q2, y0, rest, H, Z, Y, RS, he, body, fa, eH, hm, ha, ps, k, p, ek, fk, X, W, B, rb, qz, qy, 0n, B, St.May.yes{(%Equal.sym(Nat, Nat.mul(1n+p, 0n), 0n, Li.mul.zero(1n+p)) : {B == Nu.Sucs(_, B) : Bk.Term}; {==})}, j, vv, V, pv, tv,
-        St.May.yes{(%Equal.sym(Bk.Term, W, Nu.Sucs(1n+j, V), eV) : J.Runs(c, _, Nu.Sucs(1n+j, V)); Rn.same(St.Ctx.ds(c), Nu.Sucs(1n+j, V)))}, E.Prod.of(31n, E.Prod.fits(k, mi), r, k, mi),
-        prod_gives(31n, c, w, m, hc, f5, E.Prod.fits(k, mi), k, mi, 1n+p, 1n+j, ek, emi, fk, N.fits.more(31n, 1n, 1n+p, fk),
-          W.small(31n, 1n+j, 2147483648, {==}, fmi, (%emi : Bo.True(U32.is_lt(_, 2147483648)); lmi)), {==}, B, r, g))
+        St.May.yes{(%Equal.sym(Bk.Term, W, Nu.Sucs(1n+j, V), eV) : J.Runs(c, _, Nu.Sucs(1n+j, V)); Rn.same(St.Ctx.ds(c), Nu.Sucs(1n+j, V)))}, E.Prod.of(Nms.n31(), E.Prod.fits(k, mi), r, k, mi),
+        prod_gives(Nms.n31(), c, w, m, hc, f5, E.Prod.fits(k, mi), k, mi, 1n+p, 1n+j, ek, emi, fk, N.fits.more(Nms.n31(), 1n, 1n+p, fk),
+          W.small(Nms.n31(), 1n+j, 2147483648, {==}, fmi, (%emi : Bo.True(U32.is_lt(_, 2147483648)); lmi)), {==}, B, r, g))
 
 # the second argument is n successors of vv, and they are rows
 def mul_rows(
   few: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y0: U32, +rest: E.Args, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, rest}}, Bk.Term.Ref{Nu.Mn()}, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +body: U32, +fa: J.Fast<c, w, h, 5n, body, Bk.Term.Ref{Nu.Mn()}>, +ps: Sp.Args.Is(c, w, rest, RS),
   +hm: Nu.Has<St.Ctx.ds(c), Nu.Mn(), K.Kt.mul()>, +ha: Nu.Has<St.Ctx.ds(c), Nu.An(), K.Kt.add()>,
-  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(32n, 1n+p)), +lk: Bo.True(U32.is_lt(k, 2147483648)), +pr: St.Is(c, w, rr, R), +tr: Sl.Tight(R), +qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
-  +v: U32, +VV: Bk.Term, +qy: St.May<m, J.Runs(c, Y, VV)>, +n: U32, +vv: U32, +V: Bk.Term, +j: Nat, +en: {n == U.U(1n+j) : U32}, +fn: Bo.True(N.fits(32n, 1n+j)), +ln: Bo.True(U32.is_lt(n, 2147483648)),
+  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(Nms.n32(), 1n+p)), +lk: Bo.True(U32.is_lt(k, 2147483648)), +pr: St.Is(c, w, rr, R), +tr: Sl.Tight(R), +qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
+  +v: U32, +VV: Bk.Term, +qy: St.May<m, J.Runs(c, Y, VV)>, +n: U32, +vv: U32, +V: Bk.Term, +j: Nat, +en: {n == U.U(1n+j) : U32}, +fn: Bo.True(N.fits(Nms.n32(), 1n+j)), +ln: Bo.True(U32.is_lt(n, 2147483648)),
   +eV: {VV == Nu.Sucs(1n+j, V) : Bk.Term}, +pv: St.Is(c, w, vv, V), +tv: Sl.Tight(V), +pvv: St.Is(c, w, v, VV), +tvv: Sl.Tight(VV), +eb: {E.Mulc.few(k, n) == few : Bool}
 ) -> J.Stepped<c, w, m, T0, E.Fast.mul.rows(few, St.st(m), t0, h, q, z, q2, y0, rest, body, k, rr, n, v, vv)>:
   match few:
     case False{}:
       none(c, w, m, ok, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, rest}}, Bk.Term.Ref{Nu.Mn()}, J.Con1(q, Z, J.Con1(q2, Y, RS)), he, 5n, body, fa)
     case True{}:
-      +fk31 = W.small(31n, 1n+p, 2147483648, {==}, fk, (%ek : Bo.True(U32.is_lt(_, 2147483648)); lk))
+      +fk31 = W.small(Nms.n31(), 1n+p, 2147483648, {==}, fk, (%ek : Bo.True(U32.is_lt(_, 2147483648)); lk))
       +ph = head_is(c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, rest}}, Bk.Term.Ref{Nu.Mn()}, J.Con1(q, Z, J.Con1(q2, Y, RS)), he)
       mulc_start(c, w, m, ok, hc, ba, T0, t0, h, q, z, q2, y0, rest, Bk.Term.Ref{Nu.Mn()}, Z, Y, RS, he, body, fa, {==}, hm, ha, ps, k, p, ek, fk31, R, VV, qz, qy, n, j, en, fn, ln, vv, V, pv, tv, eV,
         E.Mulc.base(U32.is_eq(rr, S.ZERO()), St.st(m), h, rr, v), mulc_base(U32.is_eq(rr, S.ZERO()), c, w, m, ok, hc, ba, h, ph, hm, rr, R, pr, tr, v, VV, pvv, tvv, {==}))
@@ -1112,9 +1113,9 @@ def mul_lit(
   -c: St.Ctx, -w: Mg.Rows, b0: Bool, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y: U32, +rest: E.Args, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, Bk.Term.Ref{Nu.Mn()}, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +f: Nat, +body: U32, fa: J.Fast<c, w, h, f, body, Bk.Term.Ref{Nu.Mn()}>, ps: Sp.Args.Is(c, w, rest, RS),
   +hm: Nu.Has<St.Ctx.ds(c), Nu.Mn(), K.Kt.mul()>, ha: Nu.Has<St.Ctx.ds(c), Nu.An(), K.Kt.add()>,
-  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(32n, 1n+p)), +lk: Bo.True(U32.is_lt(k, 2147483648)), pr: St.Is(c, w, rr, R), tr: Sl.Tight(R), qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
+  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(Nms.n32(), 1n+p)), +lk: Bo.True(U32.is_lt(k, 2147483648)), pr: St.Is(c, w, rr, R), tr: Sl.Tight(R), qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
   +v: U32, +VV: Bk.Term, pvv: St.Is(c, w, v, VV), tvv: Sl.Tight(VV), qy: St.May<m, J.Runs(c, Y, VV)>,
-  +n: U32, +vv: U32, +V: Bk.Term, +j: Nat, +en: {n == U.U(1n+j) : U32}, +fn: Bo.True(N.fits(32n, 1n+j)), +ln: Bo.True(U32.is_lt(n, 2147483648)), +eV: {VV == Nu.Sucs(1n+j, V) : Bk.Term}, +pv: St.Is(c, w, vv, V), +tv: Sl.Tight(V),
+  +n: U32, +vv: U32, +V: Bk.Term, +j: Nat, +en: {n == U.U(1n+j) : U32}, +fn: Bo.True(N.fits(Nms.n32(), 1n+j)), +ln: Bo.True(U32.is_lt(n, 2147483648)), +eV: {VV == Nu.Sucs(1n+j, V) : Bk.Term}, +pv: St.Is(c, w, vv, V), +tv: Sl.Tight(V),
   +ef: {f == 5n : Nat}, +e0: {U32.is_eq(vv, S.ZERO()) == b0 : Bool}
 ) -> J.Stepped<c, w, m, T0, E.Fast.mul.lit(b0, St.st(m), t0, h, q, z, q2, y, rest, body, k, rr, n, v, vv)>:
   match b0:
@@ -1186,8 +1187,8 @@ def not_not(b: Bool, h: Bo.True(Bool.not(Bool.not(b)))) -> Bo.True(b):
       h
 
 # a and b have no carry: their sum fits
-def no_carry(+an: Nat, +bn: Nat, +fa: Bo.True(N.fits(32n, an)), +fb: Bo.True(N.fits(32n, bn)), h: Bo.True(U32.is_ge(U32.add(U.U(an), U.U(bn)), U.U(bn)))) -> Bo.True(N.fits(32n, Nat.add(an, bn))):
-  not_not(N.fits(32n, Nat.add(an, bn)), (%U.carry(an, bn, fa, fb) : Bo.True(Bool.not(_)); (%U.over(U.U(an), U.U(bn)) : Bo.True(_); h)))
+def no_carry(+an: Nat, +bn: Nat, +fa: Bo.True(N.fits(Nms.n32(), an)), +fb: Bo.True(N.fits(Nms.n32(), bn)), h: Bo.True(U32.is_ge(U32.add(U.U(an), U.U(bn)), U.U(bn)))) -> Bo.True(N.fits(Nms.n32(), Nat.add(an, bn))):
+  not_not(N.fits(Nms.n32(), Nat.add(an, bn)), (%U.carry(an, bn, fa, fb) : Bo.True(Bool.not(_)); (%U.over(U.U(an), U.U(bn)) : Bo.True(_); h)))
 
 # what the rows before the next one and the next one are
 def dm_arith(+n: Nat, +i: Nat, +qn: Nat, +rn: Nat, +dq: Nat, +dr: Nat, +dj: Nat, eq: {n == Nat.add(Nat.mul(qn, 1n+dj), rn) : Nat}, ei: {Nat.add(rn, 1n+i) == Nat.add(Nat.mul(dq, 1n+dj), dr) : Nat}) ->
@@ -1204,8 +1205,8 @@ def dm_arith(+n: Nat, +i: Nat, +qn: Nat, +rn: Nat, +dq: Nat, +dr: Nat, +dj: Nat,
 def dmc_next(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +body: U32, +fa: J.Fast<c, w, h, 8n, body, H>, +eH: {H == Bk.Term.Ref{Dv.Vn()} : Bk.Term}, +hv: Nu.Has<St.Ctx.ds(c), Dv.Vn(), K.Kt.divmod()>,
-  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), 23n), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
-  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(31n, 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +rr2: U32, +yr: U32, +Yr: Bk.Term, +py: St.Is(c, w, yr, Yr), +ty: Sl.Tight(Yr), +n2: Nat, +rn2: Nat, +er2: {rr2 == U.U(rn2) : U32}, +lr2: Bo.True(Nat.is_le(rn2, dj)),
+  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), Nms.n23()), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
+  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(Nms.n31(), 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +rr2: U32, +yr: U32, +Yr: Bk.Term, +py: St.Is(c, w, yr, Yr), +ty: Sl.Tight(Yr), +n2: Nat, +rn2: Nat, +er2: {rr2 == U.U(rn2) : U32}, +lr2: Bo.True(Nat.is_le(rn2, dj)),
   +dq: Nat, +qn: Nat, +eq2: {n2 == Nat.add(Nat.mul(Nat.add(dq, qn), 1n+dj), rn2) : Nat}, +rz2: St.May<m, J.Runs(c, Z, Nu.Sucs(n2, Yr))>, +A: Bk.Term, +qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>,
   -r: S.St & U32, g: J.Gives(c, w, m, Nu.Sucs(dq, A), r)
 ) -> J.Stepped<c, w, m, T0, E.Dmc.next(r, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, body, mm, rr2, yr)>:
@@ -1223,9 +1224,9 @@ def dmc_next(
 def dmc_row(
   b: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +body: U32, +fa: J.Fast<c, w, h, 8n, body, H>, +eH: {H == Bk.Term.Ref{Dv.Vn()} : Bk.Term}, +hv: Nu.Has<St.Ctx.ds(c), Dv.Vn(), K.Kt.divmod()>,
-  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), 23n), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
-  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(31n, 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +n: Nat, +qn: Nat, +rn: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, +r: U32, +er: {r == U.U(rn) : U32},
-  +lr: Bo.True(Nat.is_le(rn, dj)), +eq: {n == Nat.add(Nat.mul(qn, 1n+dj), rn) : Nat}, +nr: U32, +i: Nat, +enr: {nr == U.U(1n+i) : U32}, +fnr: Bo.True(N.fits(32n, 1n+i)), +yr: U32, +Yr: Bk.Term, +py: St.Is(c, w, yr, Yr), +ty: Sl.Tight(Yr),
+  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), Nms.n23()), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
+  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(Nms.n31(), 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +n: Nat, +qn: Nat, +rn: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, +r: U32, +er: {r == U.U(rn) : U32},
+  +lr: Bo.True(Nat.is_le(rn, dj)), +eq: {n == Nat.add(Nat.mul(qn, 1n+dj), rn) : Nat}, +nr: U32, +i: Nat, +enr: {nr == U.U(1n+i) : U32}, +fnr: Bo.True(N.fits(Nms.n32(), 1n+i)), +yr: U32, +Yr: Bk.Term, +py: St.Is(c, w, yr, Yr), +ty: Sl.Tight(Yr),
   +rz: St.May<m, J.Runs(c, Z, Nu.Sucs(n, Nu.Sucs(1n+i, Yr)))>, +eb: {Bool.and(U32.is_ge(U32.add(r, nr), nr), U32.is_lt(U32.div(U32.add(r, nr), mm), 2147483648)) == b : Bool}
 ) -> J.Stepped<c, w, m, T0, E.Dmc.row(b, St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, body, mm, a, U32.add(r, nr), yr)>:
   match b:
@@ -1235,8 +1236,8 @@ def dmc_row(
       +t = U32.add(r, nr)
       +tn = Nat.add(rn, 1n+i)
       +f5 = Ne.five(St.Ctx.N(c), Es.ok_names(c, w, m, ok))
-      +fm32 = N.fits.more(31n, 1n, 1n+dj, fm)
-      +fr32 = N.fits.more(31n, 1n, rn, N.fits.le(31n, rn, dj, lr, N.fits.pred(31n, dj, fm)))
+      +fm32 = N.fits.more(Nms.n31(), 1n, 1n+dj, fm)
+      +fr32 = N.fits.more(Nms.n31(), 1n, rn, N.fits.le(Nms.n31(), rn, dj, lr, N.fits.pred(Nms.n31(), dj, fm)))
       +c0 = Kt.and.l(U32.is_ge(t, nr), U32.is_lt(U32.div(t, mm), 2147483648), eb)
       +lq = Kt.and.r(U32.is_ge(t, nr), U32.is_lt(U32.div(t, mm), 2147483648), eb)
       +c1 : Bo.True(U32.is_ge(U32.add(U.U(rn), nr), nr)) = (%er : Bo.True(U32.is_ge(U32.add(_, nr), nr)); c0)
@@ -1253,15 +1254,15 @@ def dmc_row(
       +li = Kt.p2.snd({tn == Nat.add(Nat.mul(dq, 1n+dj), dr) : Nat}, Bo.True(Nat.is_le(dr, dj)), di)
       dmc_next(c, w, m, ok, hc, ba, T0, t0, h, q, z, q2, y, rest, H, Z, Y, RS, he, body, fa, eH, hv, e1, ps, mm, dj, em, fm, ry, U32.mod(t, mm), yr, Yr, py, ty, Nat.add(n, 1n+i), dr, um, li, dq, qn, dm_arith(n, i, qn, rn, dq, dr, dj, eq, ei),
         (%Nu.sucs_add(n, 1n+i, Yr) : St.May<m, J.Runs(c, Z, _)>; rz), A, qa, E.Prod.suc((St.st(m), a), U32.div(t, mm)),
-        gives_sucs(c, w, m, hc, f5, U32.div(t, mm), dq, (%Equal.sym(U32, U32.div(t, mm), U.U(dq), ud) : {U32.to_nat(_) == dq : Nat}; Bi.nat_u(dq, Dd.div.fits(32n, tn, 1n+dj, ft))),
+        gives_sucs(c, w, m, hc, f5, U32.div(t, mm), dq, (%Equal.sym(U32, U32.div(t, mm), U.U(dq), ud) : {U32.to_nat(_) == dq : Nat}; Bi.nat_u(dq, Dd.div.fits(Nms.n32(), tn, 1n+dj, ft))),
           lq, A, (St.st(m), a), J.gives(c, w, m, ok, hc, a, A, pa, ta)))
 
 def dmc_step(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +body: U32, +fa: J.Fast<c, w, h, 8n, body, H>, +eH: {H == Bk.Term.Ref{Dv.Vn()} : Bk.Term}, +hv: Nu.Has<St.Ctx.ds(c), Dv.Vn(), K.Kt.divmod()>,
-  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), 23n), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
-  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(31n, 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +n: Nat, +qn: Nat, +rn: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, +r: U32, +er: {r == U.U(rn) : U32},
-  +lr: Bo.True(Nat.is_le(rn, dj)), +eq: {n == Nat.add(Nat.mul(qn, 1n+dj), rn) : Nat}, +nr: U32, +i: Nat, +enr: {nr == U.U(1n+i) : U32}, +fnr: Bo.True(N.fits(32n, 1n+i)), +yr: U32, +Yr: Bk.Term, +py: St.Is(c, w, yr, Yr), +ty: Sl.Tight(Yr),
+  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), Nms.n23()), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
+  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(Nms.n31(), 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +n: Nat, +qn: Nat, +rn: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, +r: U32, +er: {r == U.U(rn) : U32},
+  +lr: Bo.True(Nat.is_le(rn, dj)), +eq: {n == Nat.add(Nat.mul(qn, 1n+dj), rn) : Nat}, +nr: U32, +i: Nat, +enr: {nr == U.U(1n+i) : U32}, +fnr: Bo.True(N.fits(Nms.n32(), 1n+i)), +yr: U32, +Yr: Bk.Term, +py: St.Is(c, w, yr, Yr), +ty: Sl.Tight(Yr),
   +rz: St.May<m, J.Runs(c, Z, Nu.Sucs(n, Nu.Sucs(1n+i, Yr)))>
 ) -> J.Stepped<c, w, m, T0, E.Dmc.step(St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, body, mm, a, r, nr, yr)>:
   dmc_row(Bool.and(U32.is_ge(U32.add(r, nr), nr), U32.is_lt(U32.div(U32.add(r, nr), mm), 2147483648)), c, w, m, ok, hc, ba, T0, t0, h, q, z, q2, y, rest, H, Z, Y, RS, he, body, fa, eH, hv, e1, ps, mm, dj, em, fm, ry, n, qn, rn, a, A, pa, ta, qa, r, er, lr, eq, nr, i, enr, fnr, yr, Yr, py, ty, rz, {==})
@@ -1270,8 +1271,8 @@ def dmc_step(
 def dmc_fin(
   b: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +body: U32, +fa: J.Fast<c, w, h, 8n, body, H>, +eH: {H == Bk.Term.Ref{Dv.Vn()} : Bk.Term}, +hv: Nu.Has<St.Ctx.ds(c), Dv.Vn(), K.Kt.divmod()>,
-  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), 23n), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
-  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(31n, 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +n: Nat, +qn: Nat, +rn: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, +r: U32, +er: {r == U.U(rn) : U32},
+  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), Nms.n23()), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
+  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(Nms.n31(), 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +n: Nat, +qn: Nat, +rn: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, +r: U32, +er: {r == U.U(rn) : U32},
   +lr: Bo.True(Nat.is_le(rn, dj)), +eq: {n == Nat.add(Nat.mul(qn, 1n+dj), rn) : Nat}, +rz: St.May<m, J.Runs(c, Z, Dv.Num(n))>, h3: St.If<b, Ar.Both<Unit, Nu.Has<St.Ctx.ds(c), Dv.Gn(), K.Kt.divgo()>>>
 ) -> J.Stepped<c, w, m, T0, E.Fast.dm.of(b, St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, body, a, r)>:
   match b h3:
@@ -1283,7 +1284,7 @@ def dmc_fin(
       +f5 = Ne.five(St.Ctx.N(c), Es.ok_names(c, w, m, ok))
       +l = dlabs(St.Ctx.N(c), Es.ok_names(c, w, m, ok))
       +O = Dv.Res(Dv.Num(qn), Dv.Num(rn))
-      +fr31 = N.fits.le(31n, rn, dj, lr, N.fits.pred(31n, dj, fm))
+      +fr31 = N.fits.le(Nms.n31(), rn, dj, lr, N.fits.pred(Nms.n31(), dj, fm))
       +dd = Dd.divmod.of(n, qn, dj, rn, (eq, lr))
       +ed = Kt.p2.fst({Nat.div(n, 1n+dj) == qn : Nat}, {Nat.mod(n, 1n+dj) == rn : Nat}, dd)
       +emd = Kt.p2.snd({Nat.div(n, 1n+dj) == qn : Nat}, {Nat.mod(n, 1n+dj) == rn : Nat}, dd)
@@ -1294,15 +1295,15 @@ def dmc_fin(
            Dv.divmod(St.Ctx.ds(c), hv, hg, Mg.Quan.of(q), Mg.Quan.of(q2), n, 1n+dj))),
         E.Dm.r(E.Prod.suc((St.st(m), S.ZERO()), r), a),
         dm_r(c, w, m, hc, l, a, A, pa, ta, Dv.Num(qn), qa, Dv.Num(rn), E.Prod.suc((St.st(m), S.ZERO()), r),
-          gives_sucs(c, w, m, hc, f5, r, rn, (%Equal.sym(U32, r, U.U(rn), er) : {U32.to_nat(_) == rn : Nat}; Bi.nat_u(rn, N.fits.more(31n, 1n, rn, fr31))),
-            (%Equal.sym(U32, r, U.U(rn), er) : Bo.True(U32.is_lt(_, 2147483648)); W.small_lt(31n, rn, 2147483648, {==}, {==}, fr31)),
+          gives_sucs(c, w, m, hc, f5, r, rn, (%Equal.sym(U32, r, U.U(rn), er) : {U32.to_nat(_) == rn : Nat}; Bi.nat_u(rn, N.fits.more(Nms.n31(), 1n, rn, fr31))),
+            (%Equal.sym(U32, r, U.U(rn), er) : Bo.True(U32.is_lt(_, 2147483648)); W.small_lt(Nms.n31(), rn, 2147483648, {==}, {==}, fr31)),
             Nu.Zero(), (St.st(m), S.ZERO()), J.gives(c, w, m, ok, hc, S.ZERO(), Nu.Zero(), zero_is(c, w, m, ok, ba), {==}))))
 
 def dmc_asked(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +body: U32, +fa: J.Fast<c, w, h, 8n, body, H>, +eH: {H == Bk.Term.Ref{Dv.Vn()} : Bk.Term}, +hv: Nu.Has<St.Ctx.ds(c), Dv.Vn(), K.Kt.divmod()>,
-  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), 23n), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
-  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(31n, 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +n: Nat, +qn: Nat, +rn: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, +r: U32, +er: {r == U.U(rn) : U32},
+  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), Nms.n23()), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
+  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(Nms.n31(), 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +n: Nat, +qn: Nat, +rn: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, +r: U32, +er: {r == U.U(rn) : U32},
   +lr: Bo.True(Nat.is_le(rn, dj)), +eq: {n == Nat.add(Nat.mul(qn, 1n+dj), rn) : Nat}, +rz: St.May<m, J.Runs(c, Z, Dv.Num(n))>, -rb: S.St & Bool, ak: As.Asked<c, w, m, rb, Ar.Both<Unit, Nu.Has<St.Ctx.ds(c), Dv.Gn(), K.Kt.divgo()>>>
 ) -> J.Stepped<c, w, m, T0, E.Fast.dm.end(rb, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, body, a, r)>:
   match ak:
@@ -1317,8 +1318,8 @@ def dmc_asked(
 # Nat.divmod asks for the body of Nat.divmod.go
 def dmc_end(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +body: U32, +fa: J.Fast<c, w, h, 8n, body, H>, +eH: {H == Bk.Term.Ref{Dv.Vn()} : Bk.Term}, +hv: Nu.Has<St.Ctx.ds(c), Dv.Vn(), K.Kt.divmod()>,
-  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), 23n), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
-  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(31n, 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +n: Nat, +qn: Nat, +rn: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, +r: U32, +er: {r == U.U(rn) : U32},
+  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), Nms.n23()), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
+  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(Nms.n31(), 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +n: Nat, +qn: Nat, +rn: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, +r: U32, +er: {r == U.U(rn) : U32},
   +lr: Bo.True(Nat.is_le(rn, dj)), +eq: {n == Nat.add(Nat.mul(qn, 1n+dj), rn) : Nat}, +rz: St.May<m, J.Runs(c, Z, Dv.Num(n))>, l: DLabs<St.Ctx.N(c)>) -> J.Stepped<c, w, m, T0, E.Fast.dm.end(E.Asked.dm(St.st(m)), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, body, a, r)>:
   match l:
     case DLabs{e4, h4, e23, h23, e24, h24}:
@@ -1326,8 +1327,8 @@ def dmc_end(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Chec
 
 def dmc_above(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +body: U32, +fa: J.Fast<c, w, h, 8n, body, H>, +eH: {H == Bk.Term.Ref{Dv.Vn()} : Bk.Term}, +hv: Nu.Has<St.Ctx.ds(c), Dv.Vn(), K.Kt.divmod()>,
-  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), 23n), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
-  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(31n, 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +n: Nat, +qn: Nat, +rn: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, +r: U32, +er: {r == U.U(rn) : U32},
+  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), Nms.n23()), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
+  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(Nms.n31(), 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +n: Nat, +qn: Nat, +rn: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, +r: U32, +er: {r == U.U(rn) : U32},
   +lr: Bo.True(Nat.is_le(rn, dj)), +eq: {n == Nat.add(Nat.mul(qn, 1n+dj), rn) : Nat}, +nr: U32, +yr: U32, +Yr: Bk.Term, +VV: Bk.Term, su: Above<c, w, VV, nr, yr, Yr>, +rz: St.May<m, J.Runs(c, Z, Nu.Sucs(n, VV))>) ->
   J.Stepped<c, w, m, T0, E.Dmc.step(St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, body, mm, a, r, nr, yr)>:
   match su:
@@ -1336,8 +1337,8 @@ def dmc_above(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Ch
 
 def dmc_view(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +body: U32, +fa: J.Fast<c, w, h, 8n, body, H>, +eH: {H == Bk.Term.Ref{Dv.Vn()} : Bk.Term}, +hv: Nu.Has<St.Ctx.ds(c), Dv.Vn(), K.Kt.divmod()>,
-  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), 23n), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
-  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(31n, 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +n: Nat, +qn: Nat, +rn: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, +r: U32, +er: {r == U.U(rn) : U32},
+  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), Nms.n23()), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
+  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(Nms.n31(), 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +n: Nat, +qn: Nat, +rn: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, +r: U32, +er: {r == U.U(rn) : U32},
   +lr: Bo.True(Nat.is_le(rn, dj)), +eq: {n == Nat.add(Nat.mul(qn, 1n+dj), rn) : Nat}, +v: U32, +VV: Bk.Term, +rz: St.May<m, J.Runs(c, Z, Nu.Sucs(n, VV))>, rd: Rowd<c, w, m, v, VV>) ->
   J.Stepped<c, w, m, T0, E.Dmc.view(S.Row.view(St.st(m), v), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, body, mm, a, r)>:
   match rd:
@@ -1349,8 +1350,8 @@ def dmc_view(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Che
 def dmc_of(
   b0: Bool, b1: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +body: U32, +fa: J.Fast<c, w, h, 8n, body, H>, +eH: {H == Bk.Term.Ref{Dv.Vn()} : Bk.Term}, +hv: Nu.Has<St.Ctx.ds(c), Dv.Vn(), K.Kt.divmod()>,
-  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), 23n), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
-  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(31n, 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +n: Nat, +qn: Nat, +rn: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, +r: U32, +er: {r == U.U(rn) : U32},
+  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), Nms.n23()), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
+  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(Nms.n31(), 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +n: Nat, +qn: Nat, +rn: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, +r: U32, +er: {r == U.U(rn) : U32},
   +lr: Bo.True(Nat.is_le(rn, dj)), +eq: {n == Nat.add(Nat.mul(qn, 1n+dj), rn) : Nat}, +v: U32, +VV: Bk.Term, +pv: St.Is(c, w, v, VV), tv: Sl.Tight(VV), +rz: St.May<m, J.Runs(c, Z, Nu.Sucs(n, VV))>,
   e0: {U32.is_eq(v, S.ZERO()) == b0 : Bool}, e2: {S.Ref.is(v, S.K.SUC()) == b1 : Bool}
 ) -> J.Stepped<c, w, m, T0, E.Dmc.of(Bool.pick(Nat, b0, 0n, Bool.pick(Nat, b1, 1n, 2n)), St.st(m), v, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, body, mm, a, r)>:
@@ -1366,8 +1367,8 @@ def dmc_of(
 # the weak head of the rest is there
 def after_dmc(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +body: U32, +fa: J.Fast<c, w, h, 8n, body, H>, +eH: {H == Bk.Term.Ref{Dv.Vn()} : Bk.Term}, +hv: Nu.Has<St.Ctx.ds(c), Dv.Vn(), K.Kt.divmod()>,
-  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), 23n), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
-  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(31n, 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +n: Nat, +qn: Nat, +rn: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, +r: U32, +er: {r == U.U(rn) : U32},
+  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), Nms.n23()), K.Kt.divgo()>, +ps: Sp.Args.Is(c, w, rest, RS),
+  +mm: U32, +dj: Nat, +em: {mm == U.U(1n+dj) : U32}, +fm: Bo.True(N.fits(Nms.n31(), 1n+dj)), +ry: St.May<m, J.Runs(c, Y, Dv.Num(1n+dj))>, +n: Nat, +qn: Nat, +rn: Nat, +a: U32, +A: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, +r: U32, +er: {r == U.U(rn) : U32},
   +lr: Bo.True(Nat.is_le(rn, dj)), +eq: {n == Nat.add(Nat.mul(qn, 1n+dj), rn) : Nat}, +X: Bk.Term, +rz: St.May<m, J.Runs(c, Z, Nu.Sucs(n, X))>, -r0: S.St & U32, g: J.Got(c, w, m, X, r0)) ->
   J.Stepped<c, w, m, T0, E.After.dmc(r0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, body, mm, a, r)>:
   match g:
@@ -1384,9 +1385,9 @@ def after_dmc(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +ba: Sl.Base
 def dm_lit(
   b0: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y: U32, +rest: E.Args, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, Bk.Term.Ref{Dv.Vn()}, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +body: U32, +fa: J.Fast<c, w, h, 8n, body, Bk.Term.Ref{Dv.Vn()}>, +ps: Sp.Args.Is(c, w, rest, RS), +hv: Nu.Has<St.Ctx.ds(c), Dv.Vn(), K.Kt.divmod()>,
-  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), 23n), K.Kt.divgo()>,
-  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(32n, 1n+p)), +pr: St.Is(c, w, rr, R), +tr: Sl.Tight(R), +qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
-  +VV: Bk.Term, +qy: St.May<m, J.Runs(c, Y, VV)>, +n: U32, +vv: U32, +V: Bk.Term, +j: Nat, +en: {n == U.U(1n+j) : U32}, +fn: Bo.True(N.fits(32n, 1n+j)), +ln: Bo.True(U32.is_lt(n, 2147483648)),
+  +e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), Nms.n23()), K.Kt.divgo()>,
+  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(Nms.n32(), 1n+p)), +pr: St.Is(c, w, rr, R), +tr: Sl.Tight(R), +qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
+  +VV: Bk.Term, +qy: St.May<m, J.Runs(c, Y, VV)>, +n: U32, +vv: U32, +V: Bk.Term, +j: Nat, +en: {n == U.U(1n+j) : U32}, +fn: Bo.True(N.fits(Nms.n32(), 1n+j)), +ln: Bo.True(U32.is_lt(n, 2147483648)),
   +eV: {VV == Nu.Sucs(1n+j, V) : Bk.Term}, +pv: St.Is(c, w, vv, V), +eb: {U32.is_eq(vv, S.ZERO()) == b0 : Bool}
 ) -> J.Stepped<c, w, m, T0, E.Fast.dm(b0, St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, body, k, rr, n)>:
   match b0:
@@ -1394,7 +1395,7 @@ def dm_lit(
       none(c, w, m, ok, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, Bk.Term.Ref{Dv.Vn()}, J.Con1(q, Z, J.Con1(q2, Y, RS)), he, 8n, body, fa)
     case True{}:
       +eZ: {V == Nu.Zero() : Bk.Term} = Sl.is_one(c, w, m, ok, vv, V, Nu.Zero(), pv, (%Equal.sym(U32, vv, S.ZERO(), Q.eq.of(vv, S.ZERO(), eb)) : St.Is(c, w, _, Nu.Zero()); zero_is(c, w, m, ok, ba)))
-      dmc_step(c, w, m, ok, hc, ba, T0, t0, h, q, z, q2, y, rest, Bk.Term.Ref{Dv.Vn()}, Z, Y, RS, he, body, fa, {==}, hv, e1, ps, n, j, en, W.small(31n, 1n+j, 2147483648, {==}, fn, (%en : Bo.True(U32.is_lt(_, 2147483648)); ln)),
+      dmc_step(c, w, m, ok, hc, ba, T0, t0, h, q, z, q2, y, rest, Bk.Term.Ref{Dv.Vn()}, Z, Y, RS, he, body, fa, {==}, hv, e1, ps, n, j, en, W.small(Nms.n31(), 1n+j, 2147483648, {==}, fn, (%en : Bo.True(U32.is_lt(_, 2147483648)); ln)),
         (%eZ : St.May<m, J.Runs(c, Y, Nu.Sucs(1n+j, _))>; %eV : St.May<m, J.Runs(c, Y, _)>; qy),
         0n, 0n, 0n, S.ZERO(), Nu.Zero(), zero_is(c, w, m, ok, ba), {==}, St.May.yes{{==}}, 0, {==}, Kt.le.of_zero(j), {==},
         k, p, ek, fk, rr, R, pr, tr, qz)
@@ -1408,7 +1409,7 @@ def no_rule(-f: Nat, +n: Nat, -G: Type, e: {f == n : Nat}, h: Bo.True(J.Two(f)),
 def two_suc(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +f: Nat, +body: U32, +fa: J.Fast<c, w, h, f, body, H>, +hf: Bo.True(J.Two(f)), +ps: Sp.Args.Is(c, w, rest, RS),
-  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(32n, 1n+p)), lk: Bo.True(U32.is_lt(k, 2147483648)), pr: St.Is(c, w, rr, R), tr: Sl.Tight(R), +qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
+  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(Nms.n32(), 1n+p)), lk: Bo.True(U32.is_lt(k, 2147483648)), pr: St.Is(c, w, rr, R), tr: Sl.Tight(R), +qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
   +v: U32, +VV: Bk.Term, +pvv: St.Is(c, w, v, VV), +tvv: Sl.Tight(VV), +qy: St.May<m, J.Runs(c, Y, VV)>,
   +n: U32, +vv: U32, +V: Bk.Term, su: Above<c, w, VV, n, vv, V>, ru: Ruled<c, f, H>
 ) -> J.Stepped<c, w, m, T0, E.Fast.two.suc(f, St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, body, k, rr, n, vv, v)>:
@@ -1447,7 +1448,7 @@ def two_suc(
 def two_rowd(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +f: Nat, +body: U32, +fa: J.Fast<c, w, h, f, body, H>, +hf: Bo.True(J.Two(f)), +ps: Sp.Args.Is(c, w, rest, RS),
-  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(32n, 1n+p)), lk: Bo.True(U32.is_lt(k, 2147483648)), pr: St.Is(c, w, rr, R), tr: Sl.Tight(R), +qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
+  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(Nms.n32(), 1n+p)), lk: Bo.True(U32.is_lt(k, 2147483648)), pr: St.Is(c, w, rr, R), tr: Sl.Tight(R), +qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
   +v: U32, +VV: Bk.Term, +pvv: St.Is(c, w, v, VV), +tvv: Sl.Tight(VV), +qy: St.May<m, J.Runs(c, Y, VV)>, rd: Rowd<c, w, m, v, VV>
 ) -> J.Stepped<c, w, m, T0, E.Fast.two.view(S.Row.view(St.st(m), v), v, f, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, body, k, rr)>:
   match rd:
@@ -1458,7 +1459,7 @@ def two_rowd(
 def two(
   -c: St.Ctx, -w: Mg.Rows, b: Bool, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +T0: Bk.Term, +t0: U32, +h: U32, +q: U32, +z: U32, +q2: U32, +y: U32, +rest: E.Args, +H: Bk.Term, +Z: Bk.Term, +Y: Bk.Term, +RS: List<&2, Sp.Call>,
   +he: J.Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, H, J.Con1(q, Z, J.Con1(q2, Y, RS))>, +f: Nat, +body: U32, +fa: J.Fast<c, w, h, f, body, H>, +hf: Bo.True(J.Two(f)), +ps: Sp.Args.Is(c, w, rest, RS),
-  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(32n, 1n+p)), lk: Bo.True(U32.is_lt(k, 2147483648)), pr: St.Is(c, w, rr, R), tr: Sl.Tight(R), +qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
+  +k: U32, +rr: U32, +R: Bk.Term, +p: Nat, +ek: {k == U.U(1n+p) : U32}, +fk: Bo.True(N.fits(Nms.n32(), 1n+p)), lk: Bo.True(U32.is_lt(k, 2147483648)), pr: St.Is(c, w, rr, R), tr: Sl.Tight(R), +qz: St.May<m, J.Runs(c, Z, Nu.Sucs(1n+p, R))>,
   +v: U32, +VV: Bk.Term, +pvv: St.Is(c, w, v, VV), +tvv: Sl.Tight(VV), +qy: St.May<m, J.Runs(c, Y, VV)>, eb: {S.Ref.is(v, S.K.SUC()) == b : Bool}
 ) -> J.Stepped<c, w, m, T0, E.Fast.two(b, St.st(m), v, f, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, rest}}, body, k, rr)>:
   match b:

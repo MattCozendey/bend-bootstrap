@@ -26,6 +26,7 @@ import ./sim_read.bend as Sr
 import ../../../../Book/impl.bend as Bk
 import ../../../../Shared/proofs/eight.bend as Ei
 import ./new_args.bend as Ar
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Halves
 # ------
@@ -34,18 +35,18 @@ def zero.add(+x: U32) -> {U32.add(0, x) == x : U32}:
   Equal.trans(U32, U32.add(0, x), U32.add(x, 0), x, U32.add_comm(0, x), H.u32.add.zero(x))
 
 # the address a and i words more, with the high half x of a pointer
-def halves(+x: U32, +i: Nat, +a: Nat, +f: {N.fits(32n, Q.times2(3n, Nat.add(i, a))) == True{} : Bool}) -> K.P2({H.plus(Op.Ah(a), x, H.carry(Op.Al(a), Ar.Off(i))) == x : U32}, {U32.add(Op.Al(a), Ar.Off(i)) == Op.Al(Nat.add(i, a)) : U32}):
+def halves(+x: U32, +i: Nat, +a: Nat, +f: {N.fits(Nms.n32(), Q.times2(3n, Nat.add(i, a))) == True{} : Bool}) -> K.P2({H.plus(Op.Ah(a), x, H.carry(Op.Al(a), Ar.Off(i))) == x : U32}, {U32.add(Op.Al(a), Ar.Off(i)) == Op.Al(Nat.add(i, a)) : U32}):
   +u = Q.times2(3n, a)
   +v = Q.times2(3n, i)
   +e = {Equal.trans(Nat, Q.times2(3n, Nat.add(i, a)), Nat.add(v, u), Nat.add(u, v), A.times2.add(3n, i, a), K.add.comm(v, u)) : {Q.times2(3n, Nat.add(i, a)) == Nat.add(u, v) : Nat}}
-  +g = {(%e : {N.fits(32n, _) == True{} : Bool}; f : {N.fits(32n, Nat.add(u, v)) == True{} : Bool}) : {N.fits(32n, Nat.add(u, v)) == True{} : Bool}}
-  +fu = N.fits.add(32n, u, v, g)
-  +fv = N.fits.part(u, 32n, v, g)
+  +g = {(%e : {N.fits(Nms.n32(), _) == True{} : Bool}; f : {N.fits(Nms.n32(), Nat.add(u, v)) == True{} : Bool}) : {N.fits(Nms.n32(), Nat.add(u, v)) == True{} : Bool}}
+  +fu = N.fits.add(Nms.n32(), u, v, g)
+  +fv = N.fits.part(u, Nms.n32(), v, g)
   +s = {Ei.small(a, fu) : K.P2({Op.Ah(a) == 0 : U32}, {Op.Al(a) == U.U(u) : U32})}
   +s2 = {Ei.small(Nat.add(i, a), f) : K.P2({Op.Ah(Nat.add(i, a)) == 0 : U32}, {Op.Al(Nat.add(i, a)) == U.U(Q.times2(3n, Nat.add(i, a))) : U32})}
   +hi = {K.p2.fst({Op.Ah(a) == 0 : U32}, {Op.Al(a) == U.U(u) : U32}, s) : {Op.Ah(a) == 0 : U32}}
   +lo = {K.p2.snd({Op.Ah(a) == 0 : U32}, {Op.Al(a) == U.U(u) : U32}, s) : {Op.Al(a) == U.U(u) : U32}}
-  +cy = {Equal.trans(Bool, H.carry(U.U(u), U.U(v)), Bool.not(N.fits(32n, Nat.add(u, v))), False{}, U.carry(u, v, fu, fv), Equal.cong(Bool, Bool, b => Bool.not(b), N.fits(32n, Nat.add(u, v)), True{}, g)) : {H.carry(U.U(u), U.U(v)) == False{} : Bool}}
+  +cy = {Equal.trans(Bool, H.carry(U.U(u), U.U(v)), Bool.not(N.fits(Nms.n32(), Nat.add(u, v))), False{}, U.carry(u, v, fu, fv), Equal.cong(Bool, Bool, b => Bool.not(b), N.fits(Nms.n32(), Nat.add(u, v)), True{}, g)) : {H.carry(U.U(u), U.U(v)) == False{} : Bool}}
   ((%Equal.sym(U32, Op.Al(a), U.U(u), lo) : {H.plus(Op.Ah(a), x, H.carry(_, Ar.Off(i))) == x : U32};
     %Equal.sym(Bool, H.carry(U.U(u), U.U(v)), False{}, cy) : {H.plus(Op.Ah(a), x, _) == x : U32};
     %Equal.sym(U32, Op.Ah(a), 0, hi) : {H.plus(_, x, False{}) == x : U32};
@@ -82,7 +83,7 @@ def sum(t: Nt.Cell, +d: Bool, +p: Pc.Pl, +i: Nat, +a: Nat, +ps: Pc.Is(), +st: Pc
       Pc.frag(p, Em.Ptr.put(Nt.Cell.frame{}, d, True{}, Ar.Off(i), Em.Put.add(ps)), ps, [Fg.Fr.as{C.As.i64{Em.Hi(Em.Kind.frame(), U32.or(64, Em.Wd.ptr.flags(d, 0n))), Ar.Off(i)}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.add{}}}}], Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}, h, l, Con{Fg.El.w{H.plus(Op.Ah(a), Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{Nt.Cell.frame{}, d, Nat.add(i, a), True{}}), H.carry(Op.Al(a), Ar.Off(i))), U32.add(Op.Al(a), Ar.Off(i))}, st}, h, l, r, {==}, {==})
 
 # the code pushes the pointer to the cell at the address i + a, when the address a is in the local j
-def pointer(+t: Nt.Cell, +d: Bool, +p: Pc.Pl, +j: U32, +i: Nat, +a: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +at: Sa.At(Pc.Pl.ls(p), U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +ap: {Nat.is_eq(U32.to_nat(Pc.Pl.t(p)), U32.to_nat(j)) == False{} : Bool}, +f: {N.fits(32n, Q.times2(3n, Nat.add(i, a))) == True{} : Bool}) -> Pc.Runs(p, Em.Put.get(j, Em.Ptr.put(t, d, True{}, Ar.Off(i), Em.Put.add(ps))), st, h, l, ps, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{t, d, Nat.add(i, a), True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{t, d, Nat.add(i, a), True{}})}, st}):
+def pointer(+t: Nt.Cell, +d: Bool, +p: Pc.Pl, +j: U32, +i: Nat, +a: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +at: Sa.At(Pc.Pl.ls(p), U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +ap: {Nat.is_eq(U32.to_nat(Pc.Pl.t(p)), U32.to_nat(j)) == False{} : Bool}, +f: {N.fits(Nms.n32(), Q.times2(3n, Nat.add(i, a))) == True{} : Bool}) -> Pc.Runs(p, Em.Put.get(j, Em.Ptr.put(t, d, True{}, Ar.Off(i), Em.Put.add(ps))), st, h, l, ps, Con{Fg.El.w{Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{t, d, Nat.add(i, a), True{}}), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{t, d, Nat.add(i, a), True{}})}, st}):
   +s = {halves(Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{t, d, Nat.add(i, a), True{}}), i, a, f) : K.P2({H.plus(Op.Ah(a), Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{t, d, Nat.add(i, a), True{}}), H.carry(Op.Al(a), Ar.Off(i))) == Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{t, d, Nat.add(i, a), True{}}) : U32}, {U32.add(Op.Al(a), Ar.Off(i)) == Op.Al(Nat.add(i, a)) : U32})}
   %K.p2.fst({H.plus(Op.Ah(a), Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{t, d, Nat.add(i, a), True{}}), H.carry(Op.Al(a), Ar.Off(i))) == Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{t, d, Nat.add(i, a), True{}}) : U32}, {U32.add(Op.Al(a), Ar.Off(i)) == Op.Al(Nat.add(i, a)) : U32}, s) : Pc.Runs(p, Em.Put.get(j, Em.Ptr.put(t, d, True{}, Ar.Off(i), Em.Put.add(ps))), st, h, l, ps, Con{Fg.El.w{_, Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{t, d, Nat.add(i, a), True{}})}, st})
   %Equal.trans(U32, U32.add(Op.Al(a), Ar.Off(i)), Op.Al(Nat.add(i, a)), Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{t, d, Nat.add(i, a), True{}}), K.p2.snd({H.plus(Op.Ah(a), Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{t, d, Nat.add(i, a), True{}}), H.carry(Op.Al(a), Ar.Off(i))) == Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{t, d, Nat.add(i, a), True{}}) : U32}, {U32.add(Op.Al(a), Ar.Off(i)) == Op.Al(Nat.add(i, a)) : U32}, s), Equal.sym(U32, Re.Lw(Pc.Pl.n(p), Nt.Wd.ptr{t, d, Nat.add(i, a), True{}}), Op.Al(Nat.add(i, a)), Ot.cell.lo(t, d, Nat.add(i, a), True{}, Pc.Pl.n(p)))) : Pc.Runs(p, Em.Put.get(j, Em.Ptr.put(t, d, True{}, Ar.Off(i), Em.Put.add(ps))), st, h, l, ps, Con{Fg.El.w{H.plus(Op.Ah(a), Re.Hi(Pc.Pl.n(p), Nt.Wd.ptr{t, d, Nat.add(i, a), True{}}), H.carry(Op.Al(a), Ar.Off(i))), _}, st})

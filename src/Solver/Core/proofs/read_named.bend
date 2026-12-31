@@ -22,6 +22,7 @@ import ./read_freeze.bend as Fz
 import ../../../Compiler/Prims/proofs/kit.bend as Pr
 import ./store_two.bend as Tw
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A name more
 # ===========
@@ -95,7 +96,7 @@ def made_one_v(-k: Nat, v: Kv.KView<k>, -N: Mg.Names, -N2: Mg.Names, -m: U32, -a
     case Kv.KV.f3{w, _}: Kv.elim_k3(k, k0 => {Mg.Made1(N, k0, m, a, X) == Mg.Made1(N2, k0, m, a, X) : Bk.Term}, w, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
     case Kv.KV.f4{e, _}: %Equal.sym(Nat, k, 11n, e) : {Mg.Made1(N, _, m, a, X) == Mg.Made1(N2, _, m, a, X) : Bk.Term}; {==}
     case Kv.KV.f5{w, _}: Kv.elim_k5(k, k0 => {Mg.Made1(N, k0, m, a, X) == Mg.Made1(N2, k0, m, a, X) : Bk.Term}, w, {==}, {==})
-    case Kv.KV.f6{e, _}: %Equal.sym(Nat, k, 20n, e) : {Mg.Made1(N, _, m, a, X) == Mg.Made1(N2, _, m, a, X) : Bk.Term}; {==}
+    case Kv.KV.f6{e, _}: %Equal.sym(Nat, k, Nu.n20(), e) : {Mg.Made1(N, _, m, a, X) == Mg.Made1(N2, _, m, a, X) : Bk.Term}; {==}
     case Kv.KV.f7{w, _}:
       match w:
         case Kv.K7.k0{e}: %Equal.sym(Nat, k, 0n, e) : {Mg.Made1(N, _, m, a, X) == Mg.Made1(N2, _, m, a, X) : Bk.Term}; {==}
@@ -112,7 +113,7 @@ def made_two_v(-k: Nat, v: Kv.KView<k>, -N: Mg.Names, -N2: Mg.Names, -m: U32, -a
     case Kv.KV.f3{w, _}: Kv.elim_k3(k, k0 => {Mg.Made2(N, k0, m, a, X, Y) == Mg.Made2(N2, k0, m, a, X, Y) : Bk.Term}, w, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})
     case Kv.KV.f4{e, _}: %Equal.sym(Nat, k, 11n, e) : {Mg.Made2(N, _, m, a, X, Y) == Mg.Made2(N2, _, m, a, X, Y) : Bk.Term}; Equal.cong(Mg.Name, Bk.Term, z => Bk.Term.Mat{z, X, Y}, Mg.Names.get(N, a), Mg.Names.get(N2, a), Equal.sym(Mg.Name, Mg.Names.get(N2, a), Mg.Names.get(N, a), ea))
     case Kv.KV.f5{w, _}: Kv.elim_k5(k, k0 => {Mg.Made2(N, k0, m, a, X, Y) == Mg.Made2(N2, k0, m, a, X, Y) : Bk.Term}, w, {==}, {==})
-    case Kv.KV.f6{e, _}: %Equal.sym(Nat, k, 20n, e) : {Mg.Made2(N, _, m, a, X, Y) == Mg.Made2(N2, _, m, a, X, Y) : Bk.Term}; {==}
+    case Kv.KV.f6{e, _}: %Equal.sym(Nat, k, Nu.n20(), e) : {Mg.Made2(N, _, m, a, X, Y) == Mg.Made2(N2, _, m, a, X, Y) : Bk.Term}; {==}
     case Kv.KV.f7{w, _}:
       match w:
         case Kv.K7.k0{e}: %Equal.sym(Nat, k, 0n, e) : {Mg.Made2(N, _, m, a, X, Y) == Mg.Made2(N2, _, m, a, X, Y) : Bk.Term}; {==}
@@ -220,8 +221,8 @@ def rule_named(-N: Mg.Names, +no: St.NamesOk<N>, -ds: Ctx.Defs(), -k: Mg.Name, -
     case St.RuleOk.sub{ef, ek, ev}: St.RuleOk.sub{ef, ek, ev}
     case St.RuleOk.mul{ef, ek, ev, n, T, ea}: St.RuleOk.mul{ef, ek, ev, n, T, ea}
     case St.RuleOk.nat{ef, ek, ev, e1, e2, e3}: St.RuleOk.nat{ef, ek, ev, dep_named(N, no, ds, k, Mg.Names.go(Kt.Kt.names(), 12n), Kt.Kt.inc(), e1), dep_named(N, no, ds, k, Mg.Names.go(Kt.Kt.names(), 13n), Kt.Kt.step(), e2), dep_named(N, no, ds, k, Mg.Names.go(Kt.Kt.names(), 14n), Kt.Kt.u32(0n), e3)}
-    case St.RuleOk.wnat{ef, ek, ev, e1, e2}: St.RuleOk.wnat{ef, ek, ev, dep_named(N, no, ds, k, Mg.Names.go(Kt.Kt.names(), 13n), Kt.Kt.step(), e1), dep_named(N, no, ds, k, Mg.Names.go(Kt.Kt.names(), 20n), Kt.Kt.wzero(), e2)}
-    case St.RuleOk.divmod{ef, ek, ev, e1}: St.RuleOk.divmod{ef, ek, ev, dep_named(N, no, ds, k, Mg.Names.go(Kt.Kt.names(), 23n), Kt.Kt.divgo(), e1)}
+    case St.RuleOk.wnat{ef, ek, ev, e1, e2}: St.RuleOk.wnat{ef, ek, ev, dep_named(N, no, ds, k, Mg.Names.go(Kt.Kt.names(), 13n), Kt.Kt.step(), e1), dep_named(N, no, ds, k, Mg.Names.go(Kt.Kt.names(), Nu.n20()), Kt.Kt.wzero(), e2)}
+    case St.RuleOk.divmod{ef, ek, ev, e1}: St.RuleOk.divmod{ef, ek, ev, dep_named(N, no, ds, k, Mg.Names.go(Kt.Kt.names(), Nu.n23()), Kt.Kt.divgo(), e1)}
 
 def def_named(-N: Mg.Names, +no: St.NamesOk<N>, -ds: Ctx.Defs(), -w: Mg.Rows, -k: Mg.Name, +i: U32, -x: S.Def, o: St.DefOk<N, ds, w, i, x>) -> St.DefOk<Named(N, k), ds, w, i, x>:
   match o:

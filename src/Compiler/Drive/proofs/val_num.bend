@@ -15,6 +15,7 @@ import ./den.bend as D
 import ./rel.bend as R
 import ./val_spec.bend as S
 import ./val_kit.bend as K
+import ../../../Shared/proofs/nums.bend as Nu
 
 def S.val.number(E, z):
   match z:
@@ -79,7 +80,7 @@ def S.num.data(z):
     case Nt.Number.nat{n}:
       nat.data(n)
     case Nt.Number.u32{U32{+w}}:
-      K.and.i(Cd.Val.is_data(D.K.word(32n, w)), True{}, word.data(32n, w), {==})
+      K.and.i(Cd.Val.is_data(D.K.word(Nu.n32(), w)), True{}, word.data(Nu.n32(), w), {==})
     case Nt.Number.word{+n, w}:
       word.data(n, w)
 
@@ -170,7 +171,7 @@ def num.back(z: Nt.Number) -> {Val.back(D.K.num(z)) == Some{z} : Maybe<&2, Nt.Nu
     case Nt.Number.nat{n}:
       nat.back(n)
     case Nt.Number.u32{U32{+w}}:
-      %Equal.sym(Maybe<&2, Nt.Number>, Val.back(D.K.word(32n, w)), Some{Nt.Number.word{32n, w}}, word.back(32n, w)) :
+      %Equal.sym(Maybe<&2, Nt.Number>, Val.back(D.K.word(Nu.n32(), w)), Some{Nt.Number.word{Nu.n32(), w}}, word.back(Nu.n32(), w)) :
         {Back.one(Nt.Special.u32{}, _) == Some{Nt.Number.u32{U32{w}}} : Maybe<&2, Nt.Number>}
       {==}
     case Nt.Number.word{n, w}:
@@ -217,7 +218,7 @@ def nat.use(x: Nt.Number, h: Of(x, Nt.Num.nat{}), -G: Nt.Number -> Type, f: @+n:
     case Nt.Number.word{+n, +w}:
       K.ff(G(Nt.Number.word{n, w}), h)
 
-def u32.use(x: Nt.Number, h: Of(x, Nt.Num.u32{}), -G: Nt.Number -> Type, f: @+w: Word(32n) -> G(Nt.Number.u32{U32{w}})) -> G(x):
+def u32.use(x: Nt.Number, h: Of(x, Nt.Num.u32{}), -G: Nt.Number -> Type, f: @+w: Word(Nu.n32()) -> G(Nt.Number.u32{U32{w}})) -> G(x):
   match x:
     case Nt.Number.nat{+n}:
       K.ff(G(Nt.Number.nat{n}), h)
@@ -368,8 +369,8 @@ def word.empty() -> R.View(D.K.num(Nt.Number.word{0n, WNil{}}), Pg.Program.name.
 def Field(-p: Nt.Prim, -k: List<&2, Word(8n)>, -z: Nt.Number) -> Data:
   Sigma<&2, &2, Nt.Number, y => R.P3({Nt.Prim.run(p, z, z) == Some{y} : Maybe<&2, Nt.Number>}, Of(y, Nt.Prim.num(p)), R.View(D.K.num(z), k, 1n, D.K.one(D.K.num(y))))>
 
-def u32.field(+w: Word(32n)) -> Field(Nt.Prim.u32_word{}, Nt.Name.u32(), Nt.Number.u32{U32{w}}):
-  (Nt.Number.word{32n, w}, {==}, {==}, Cd.Val.tup{Bk.Quan.Q1{}, D.K.word(32n, w), Cd.Val.lab{Pg.Program.name.unit()}}, {==}, {==})
+def u32.field(+w: Word(Nu.n32())) -> Field(Nt.Prim.u32_word{}, Nt.Name.u32(), Nt.Number.u32{U32{w}}):
+  (Nt.Number.word{Nu.n32(), w}, {==}, {==}, Cd.Val.tup{Bk.Quan.Q1{}, D.K.word(Nu.n32(), w), Cd.Val.lab{Pg.Program.name.unit()}}, {==}, {==})
 
 # z is the constructor WCon of its first bit and of the other n bits
 def Bits(-n: Nat, -z: Nt.Number) -> Data:

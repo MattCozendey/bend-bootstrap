@@ -6,6 +6,7 @@ import ../../Model/shared/shared/proofs/tree.bend as Tp
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ./tail.bend as T
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # What a write to the buffers leaves
 # ==================================
@@ -49,16 +50,16 @@ def of(x: U32) -> {U32{Me.Word.of(x)} == x : U32}:
 def word.same(d: Mm.Buffer, +i: U32, +x: U32, h: {Me.Has(d, i) == True{} : Bool}) -> {Me.Read.of(Mm.Buffer.with_word(d, i, Me.Word.of(x)), i) == Some{x} : Maybe<&2, U32>}:
   match d:
     case Mm.Buffer{+n, +ws, +cs}:
-      %Equal.sym(Bool, Me.Has(Mm.Buffer{n, ws, cs}, i), True{}, h) : {Bool.pick(Maybe<&2, U32>, _, Some{U32{Maybe.default(&2, Word(32n), Tr.Tree.get(Word(32n), Tr.Tree.set(Word(32n), ws, i, Me.Word.of(x)), i), Word.zero(32n))}}, None{}) == Some{x} : Maybe<&2, U32>}
-      %Equal.sym(Maybe<&2, Word(32n)>, Tr.Tree.get(Word(32n), Tr.Tree.set(Word(32n), ws, i, Me.Word.of(x)), i), Some{Me.Word.of(x)}, Tp.set(Word(32n), i, Me.Word.of(x), ws)) :
-        {Some{U32{Maybe.default(&2, Word(32n), _, Word.zero(32n))}} == Some{x} : Maybe<&2, U32>}
+      %Equal.sym(Bool, Me.Has(Mm.Buffer{n, ws, cs}, i), True{}, h) : {Bool.pick(Maybe<&2, U32>, _, Some{U32{Maybe.default(&2, Word(Nu.n32()), Tr.Tree.get(Word(Nu.n32()), Tr.Tree.set(Word(Nu.n32()), ws, i, Me.Word.of(x)), i), Word.zero(Nu.n32()))}}, None{}) == Some{x} : Maybe<&2, U32>}
+      %Equal.sym(Maybe<&2, Word(Nu.n32())>, Tr.Tree.get(Word(Nu.n32()), Tr.Tree.set(Word(Nu.n32()), ws, i, Me.Word.of(x)), i), Some{Me.Word.of(x)}, Tp.set(Word(Nu.n32()), i, Me.Word.of(x), ws)) :
+        {Some{U32{Maybe.default(&2, Word(Nu.n32()), _, Word.zero(Nu.n32()))}} == Some{x} : Maybe<&2, U32>}
       Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, U32{Me.Word.of(x)}, x, of(x))
 
 def word.other(d: Mm.Buffer, +i: U32, +x: U32, +j: U32, h: {U32.is_eq(j, i) == False{} : Bool}) -> {Me.Read.of(Mm.Buffer.with_word(d, i, Me.Word.of(x)), j) == Me.Read.of(d, j) : Maybe<&2, U32>}:
   match d:
     case Mm.Buffer{+n, +ws, +cs}:
-      Equal.cong(Maybe<&2, Word(32n)>, Maybe<&2, U32>, z => Bool.pick(Maybe<&2, U32>, Me.Has(Mm.Buffer{n, ws, cs}, j), Some{U32{Maybe.default(&2, Word(32n), z, Word.zero(32n))}}, None{}),
-        Tr.Tree.get(Word(32n), Tr.Tree.set(Word(32n), ws, i, Me.Word.of(x)), j), Tr.Tree.get(Word(32n), ws, j), Tp.other(Word(32n), j, i, Me.Word.of(x), ws, h))
+      Equal.cong(Maybe<&2, Word(Nu.n32())>, Maybe<&2, U32>, z => Bool.pick(Maybe<&2, U32>, Me.Has(Mm.Buffer{n, ws, cs}, j), Some{U32{Maybe.default(&2, Word(Nu.n32()), z, Word.zero(Nu.n32()))}}, None{}),
+        Tr.Tree.get(Word(Nu.n32()), Tr.Tree.set(Word(Nu.n32()), ws, i, Me.Word.of(x)), j), Tr.Tree.get(Word(Nu.n32()), ws, j), Tp.other(Word(Nu.n32()), j, i, Me.Word.of(x), ws, h))
 
 def word.size(d: Mm.Buffer, -i: U32, -x: U32) -> {Mm.Buffer.size(Mm.Buffer.with_word(d, i, Me.Word.of(x))) == Mm.Buffer.size(d) : U32}:
   match d:

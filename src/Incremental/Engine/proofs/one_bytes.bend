@@ -17,6 +17,7 @@ import ../../../Targets/Wasm/Link/proofs/num_rows.bend as Ro
 import ../../../Targets/Wasm/shared/bytes.bend as By
 import ./one_facts.bend as Fa
 import ../../../Shared/tree.bend as Tr
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -105,7 +106,7 @@ def parts.is(ps: List<&2, Ob.Part>, +o: Ob.Obj, +l: Lk.Linked, +m: Lk.Linked, +q
     case Con{Ob.Part.two{+y}, +rest}:
       parts.is(rest, o, l, m, q, By.Put(y, By.Put(U32.shrn(y, 8n), r)))
     case Con{Ob.Part.three{+y}, +rest}:
-      parts.is(rest, o, l, m, q, By.Put(y, By.Put(U32.shrn(y, 8n), By.Put(U32.shrn(y, 16n), r))))
+      parts.is(rest, o, l, m, q, By.Put(y, By.Put(U32.shrn(y, 8n), By.Put(U32.shrn(y, Nu.n16()), r))))
     case Con{Ob.Part.half{+y0, +y1, +y2, +y3}, +rest}:
       parts.is(rest, o, l, m, q, Ob.Four(y3, Ob.Four(y2, Ob.Four(y1, Ob.Four(y0, r)))))
     case Con{Ob.Part.pair{+y0, +y1}, +rest}:
@@ -207,7 +208,7 @@ def digits.is(h: Nt.Home, u: Nat, +a: U32, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.
     case Nt.Home.def{_, _} 0n:
       {==}
     case Nt.Home.def{+s, +k} 1n+_:
-      %first.is(l, m, q, s, a, k) : {Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), a, a, k)), 0n))} == Some{Lk.Bits.digits(32n, _)} : Maybe<&2, List<&2, U32>>}
+      %first.is(l, m, q, s, a, k) : {Some{Lk.Bits.digits(Nu.n32(), Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Hm.Homes.side(Lk.Member, s, Lk.Linked.members(l)), a, a, k)), 0n))} == Some{Lk.Bits.digits(Nu.n32(), _)} : Maybe<&2, List<&2, U32>>}
       {==}
 
 def short.is(ss: List<&2, Lk.Slot>, +i: U32, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m), +r: Bs()) -> {Lk.Slots.short(ss, i, Lk.Linked.members(l), r) == Lk.Slots.short(ss, i, Lk.Linked.members(m), r) : Bs()}:

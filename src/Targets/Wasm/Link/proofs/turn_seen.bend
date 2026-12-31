@@ -35,6 +35,7 @@ import ./called.bend as Cl
 import ./ins_call.bend as Ic
 import ./host.bend as Ho
 import ./turn_call.bend as Tc
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # What the host gets
 # ------------------
@@ -299,13 +300,13 @@ def Run.cost(+p: Nat, +fs: List<&2, Nt.Fun>, +n: Nu.Nums) -> Nat:
   5n+Nat.add(Wl.Most(1n+p, fs, n), 2n)
 
 # a number, and an address of 8 bytes, as words
-def is.num(+n: Nu.Nums, +k: Nat, h: {N.fits(32n, k) == True{} : Bool}) -> Re.Is(n, Nt.Wd.num{k}, 0, U.U(k)):
+def is.num(+n: Nu.Nums, +k: Nat, h: {N.fits(Nms.n32(), k) == True{} : Bool}) -> Re.Is(n, Nt.Wd.num{k}, 0, U.U(k)):
   Re.own(n, Nt.Wd.num{k}, ((%Equal.sym(Bool, Nt.Nat.fits(k), True{}, Lm.fits.back(k, h)) : {Nt.Op.fit(_, Nt.Wd.num{k}) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}; {==} : {Nt.Wd.fit(Nt.Wd.num{k}) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}), Unit{}))
 
-def is.adr(+n: Nu.Nums, +a: Nat, +h: {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}) -> Re.Is(n, Nt.Wd.adr{a}, 0, U.U(Q.times2(3n, a))):
-  +e = {Ei.small(a, h) : K.P2({U32.shrn(U.U(a), 29n) == 0 : U32}, {U32.shln(U.U(a), 3n) == U.U(Q.times2(3n, a)) : U32})}
-  %K.p2.fst({U32.shrn(U.U(a), 29n) == 0 : U32}, {U32.shln(U.U(a), 3n) == U.U(Q.times2(3n, a)) : U32}, e) : Re.Is(n, Nt.Wd.adr{a}, _, U.U(Q.times2(3n, a)))
-  %K.p2.snd({U32.shrn(U.U(a), 29n) == 0 : U32}, {U32.shln(U.U(a), 3n) == U.U(Q.times2(3n, a)) : U32}, e) : Re.Is(n, Nt.Wd.adr{a}, U32.shrn(U.U(a), 29n), _)
+def is.adr(+n: Nu.Nums, +a: Nat, +h: {N.fits(Nms.n32(), Q.times2(3n, a)) == True{} : Bool}) -> Re.Is(n, Nt.Wd.adr{a}, 0, U.U(Q.times2(3n, a))):
+  +e = {Ei.small(a, h) : K.P2({U32.shrn(U.U(a), Nms.n29()) == 0 : U32}, {U32.shln(U.U(a), 3n) == U.U(Q.times2(3n, a)) : U32})}
+  %K.p2.fst({U32.shrn(U.U(a), Nms.n29()) == 0 : U32}, {U32.shln(U.U(a), 3n) == U.U(Q.times2(3n, a)) : U32}, e) : Re.Is(n, Nt.Wd.adr{a}, _, U.U(Q.times2(3n, a)))
+  %K.p2.snd({U32.shrn(U.U(a), Nms.n29()) == 0 : U32}, {U32.shln(U.U(a), 3n) == U.U(Q.times2(3n, a)) : U32}, e) : Re.Is(n, Nt.Wd.adr{a}, U32.shrn(U.U(a), Nms.n29()), _)
   Re.own(n, Nt.Wd.adr{a}, ((%Equal.sym(Bool, Nt.Nat.fits(a), True{}, Lm.fits.back(a, Ei.small.fits(a, h))) : {Nt.Op.fit(_, Nt.Wd.adr{a}) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}; {==} : {Nt.Wd.fit(Nt.Wd.adr{a}) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}), Unit{}))
 
 # the word x of an argument
@@ -335,7 +336,7 @@ def run.pre(+fx: Ex.Wasm.Fixed, +cs: Do.Asks(), +x: U32, +y: U32, +s: Ex.Wasm.St
 
 # the host asks for k bytes
 def alloc(+p: Nat, +g: Nat, +k: Nat, +s: Nt.State, +gl: Pc.Values(), +mem: Ms.Two, +cs: Do.Asks(), +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +w: Wl.World(fs, fx, o, n, fs, ds), +gb: Do.Glob(fx, n, gl, mem, s),
-  +fk: {N.fits(32n, k) == True{} : Bool}, cal: Ic.Calls(p, fx, o, n, fs, ds)) ->
+  +fk: {N.fits(Nms.n32(), k) == True{} : Bool}, cal: Ic.Calls(p, fx, o, n, fs, ds)) ->
   Seen(Tc.Native(p, Rt.Rt.alloc(), [Nt.Wd.num{k}], s, fs), p, g, Alloc.cost(p, fs, n), fx, o, n, cs, Wm.Wasm.invoke(g, Wm.Wasm.Instance{fx, Do.Store(o, gl, mem, s), cs}, Wm.Wasm.name.alloc(), [S.I(U.U(k))])):
   +st = Do.Store(o, gl, mem, s)
   +x = U.U(k)
@@ -348,7 +349,7 @@ def alloc(+p: Nat, +g: Nat, +k: Nat, +s: Nt.State, +gl: Pc.Values(), +mem: Ms.Tw
 
 # the host runs the program with the k bytes at the word c
 def run(+p: Nat, +g: Nat, +c: Nat, +k: Nat, +s: Nt.State, +gl: Pc.Values(), +mem: Ms.Two, +cs: Do.Asks(), +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, +h: Ho.Host(fx, a, r), +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +w: Wl.World(fs, fx, o, n, fs, ds), +gb: Do.Glob(fx, n, gl, mem, s),
-  +fc: {N.fits(32n, Q.times2(3n, c)) == True{} : Bool}, +fk: {N.fits(32n, k) == True{} : Bool}, cal: Ic.Calls(p, fx, o, n, fs, ds)) ->
+  +fc: {N.fits(Nms.n32(), Q.times2(3n, c)) == True{} : Bool}, +fk: {N.fits(Nms.n32(), k) == True{} : Bool}, cal: Ic.Calls(p, fx, o, n, fs, ds)) ->
   Seen(Tc.Native(p, Rt.Rt.run(), [Nt.Wd.adr{c}, Nt.Wd.num{k}], s, fs), p, g, Run.cost(p, fs, n), fx, o, n, cs, Wm.Wasm.invoke(g, Wm.Wasm.Instance{fx, Do.Store(o, gl, mem, s), cs}, Wm.Wasm.name.run(), [S.I(U.U(Q.times2(3n, c))), S.I(U.U(k))])):
   +st = Do.Store(o, gl, mem, s)
   +x = U.U(Q.times2(3n, c))

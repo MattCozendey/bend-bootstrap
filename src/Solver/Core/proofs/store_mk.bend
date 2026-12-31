@@ -16,6 +16,7 @@ import ./rows_base.bend as Rs
 
 import ./store_grow.bend as Gr
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A term is made
 # ==============
@@ -90,7 +91,7 @@ type Next<-k: Bool, -M: Nat, -w: Mg.Rows, -n: U32, -new: U32, -left: U32, -d: Na
     md: Bo.True(Mode(k, M, Con{Mg.Ent{U32.or(n, new), m, a, b, c}, w})),
     nb: {St.Nb(Con{Mg.Ent{U32.or(n, new), m, a, b, c}, w}) == Bool.pick(Nat, k, St.Nb(w), 1n+St.Nb(w)) : Nat}}
 
-def nz_nat(+q: Nat, fq: Bo.True(N.fits(32n, q)), h: Bo.True(Nat.is_lt(0n, q))) -> Bo.False(U32.is_zero(U.U(q))):
+def nz_nat(+q: Nat, fq: Bo.True(N.fits(Nu.n32(), q)), h: Bo.True(Nat.is_lt(0n, q))) -> Bo.False(U32.is_zero(U.U(q))):
   match q:
     case 0n:
       K.ff(Bo.False(U32.is_zero(U.U(0n))), h)
@@ -107,7 +108,7 @@ def room_lt(+q: Nat, +left: U32, +z: Nat, nz: Bo.False(U32.is_zero(left)), h: Bo
   Gr.len_lt(q, U32.to_nat(U32.sub(left, 1)), z, room_one(q, left, z, nz, h))
 
 def next_check(
-  +M: Nat, +w: Mg.Rows, +left: U32, +d: Nat, +hd: Bo.True(Nat.is_le(d, 24n)), -m: U32, -a: U32, -b: U32, -c: U32,
+  +M: Nat, +w: Mg.Rows, +left: U32, +d: Nat, +hd: Bo.True(Nat.is_le(d, Nu.n24())), -m: U32, -a: U32, -b: U32, -c: U32,
   +ro: Bo.True(Nat.is_le(Nat.add(Nat.add(St.Nc(w), M), U32.to_nat(left)), P.Pow(d))), +nz: Bo.False(U32.is_zero(left)), +md: Bo.True(Nat.is_le(1n+St.Nb(w), M))
 ) -> Next<True{}, M, w, U.U(Nat.add(St.Nc(w), M)), 2147483648, left, d, m, a, b, c>:
   +q = Nat.add(St.Nc(w), M)
@@ -137,7 +138,7 @@ def eq_zero(+x: Nat, h: Bo.True(Nat.is_eq(x, 0n))) -> {x == 0n : Nat}:
   K.eq.nat(x, 0n, h)
 
 def next_read(
-  +M: Nat, +w: Mg.Rows, +left: U32, +d: Nat, +hd: Bo.True(Nat.is_le(d, 24n)), -m: U32, -a: U32, -b: U32, -c: U32,
+  +M: Nat, +w: Mg.Rows, +left: U32, +d: Nat, +hd: Bo.True(Nat.is_le(d, Nu.n24())), -m: U32, -a: U32, -b: U32, -c: U32,
   +ro: Bo.True(Nat.is_le(Nat.add(1n+St.Nb(w), U32.to_nat(left)), P.Pow(d))), +nz: Bo.False(U32.is_zero(left)), +md: Bo.True(Bool.and(Nat.is_eq(M, 0n), Nat.is_eq(St.Nc(w), 0n)))
 ) -> Next<False{}, M, w, U.U(1n+St.Nb(w)), 0, left, d, m, a, b, c>:
   +q : Nat = 1n+St.Nb(w)
@@ -167,7 +168,7 @@ def next_read(
 
 # the next row, as each mode of the store has it
 def next_of(
-  k: Bool, +M: Nat, +w: Mg.Rows, -n: U32, -new: U32, +left: U32, +d: Nat, +hd: Bo.True(Nat.is_le(d, 24n)), -m: U32, -a: U32, -b: U32, -c: U32,
+  k: Bool, +M: Nat, +w: Mg.Rows, -n: U32, -new: U32, +left: U32, +d: Nat, +hd: Bo.True(Nat.is_le(d, Nu.n24())), -m: U32, -a: U32, -b: U32, -c: U32,
   en: {n == U.U(St.Next(k, M, w)) : U32}, nw: {new == B.New(k) : U32}, ro: Bo.True(Nat.is_le(Nat.add(St.Next(k, M, w), U32.to_nat(left)), P.Pow(d))),
   nz: Bo.False(U32.is_zero(left)), md: Bo.True(Mode(k, M, w))
 ) -> Next<k, M, w, n, new, left, d, m, a, b, c>:
@@ -189,7 +190,7 @@ def knows_b(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ml: St.Based<c, w, m>) -> Knows<S
       Knows{True{}, Equal.sym(Bool, St.Ctx.checks(c), True{}, e)}
 
 def next_kn(
-  -c: St.Ctx, +w: Mg.Rows, -rows: Lf.Leaf<S.Row>, -heads: Lf.Leaf<S.Head>, -mask: U32, -weak: Lf.Leaf<S.Weak>, -n: U32, -g: U32, -new: U32, +left: U32, +v: St.World, kn: Knows<St.Ctx.checks(c)>, +d: Nat, +hd: Bo.True(Nat.is_le(d, 24n)),
+  -c: St.Ctx, +w: Mg.Rows, -rows: Lf.Leaf<S.Row>, -heads: Lf.Leaf<S.Head>, -mask: U32, -weak: Lf.Leaf<S.Weak>, -n: U32, -g: U32, -new: U32, +left: U32, +v: St.World, kn: Knows<St.Ctx.checks(c)>, +d: Nat, +hd: Bo.True(Nat.is_le(d, Nu.n24())),
   en: {n == U.U(St.Next(St.Ctx.checks(c), U32.to_nat(St.World.mark(v)), w)) : U32}, nw: {new == Bool.pick(U32, St.Ctx.checks(c), 2147483648, 0) : U32},
   ro: Bo.True(Nat.is_le(Nat.add(St.Next(St.Ctx.checks(c), U32.to_nat(St.World.mark(v)), w), U32.to_nat(left)), P.Pow(d))), nz: Bo.False(U32.is_zero(left)),
   md: Bo.True(Mode(St.Ctx.checks(c), U32.to_nat(St.World.mark(v)), w)), -m: U32, -a: U32, -b: U32, -c3: U32
@@ -243,7 +244,7 @@ def stays_x(x: Bool, -w: Mg.Rows, +o: U32, +m: U32, +a: U32, +b: U32, +c: U32, +
       {==}
     case False{}:
       %Equal.sym(Bool, Mg.Ref.is_new(o), False{}, nn) : Bo.True(Bool.or(_, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, U32.or(c, f)))))))
-      %Equal.sym(Bool, Mg.Ref.is_new(U32.or(a, U32.or(b, U32.or(c, f)))), False{}, old4(a, b, c, f, K.not.t(Mg.Ref.is_new(U32.or(a, U32.or(b, c))), K.and.l(Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, c)))), Bool.or(Bool.not(U32.is_eq(U32.shrn(m, 27n), 24)), S.Ref.is_closed(b)), op)), num_old(w, f, nf))) : Bo.True(Bool.or(False{}, Bool.not(_)))
+      %Equal.sym(Bool, Mg.Ref.is_new(U32.or(a, U32.or(b, U32.or(c, f)))), False{}, old4(a, b, c, f, K.not.t(Mg.Ref.is_new(U32.or(a, U32.or(b, c))), K.and.l(Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, c)))), Bool.or(Bool.not(U32.is_eq(U32.shrn(m, Nu.n27()), 24)), S.Ref.is_closed(b)), op)), num_old(w, f, nf))) : Bo.True(Bool.or(False{}, Bool.not(_)))
       {==}
 
 # the row that is made stays when its number has no bit 31
