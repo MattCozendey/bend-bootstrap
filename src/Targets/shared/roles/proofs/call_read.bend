@@ -30,7 +30,7 @@ import ./call_laws.bend as Lw
 def called.of(+c: St.Ctx, +f: Nt.Fn, +vs: Fl.Val, +hs: Nc.Holes(), +top: Nat, +r: Nt.Res, h: Sp.Full.at(c, B.Item.call{Pa.Offer{f, vs, hs}}, top, r)) ->
   C.Called(St.C.cs(c), f, vs, St.C.y(c), St.C.l(c), St.C.max(c), St.C.m0(c), St.C.new(c), St.C.old(c), St.C.r(c), St.C.g(c), top, r):
   match h:
-    case Tuple{+w, Tuple{+n, Tuple{+h1, Tuple{+new2, Tuple{+old2, Tuple{e, Tuple{le, Tuple{live, Tuple{keeps, Tuple{a, _}}}}}}}}}}:
+    case Tuple{+w, Tuple{+n, Tuple{+h1, Tuple{+new2, Tuple{+old2, Tuple{e, Tuple{Tuple{_, le}, Tuple{live, Tuple{keeps, Tuple{a, _}}}}}}}}}}:
       (w, (n, (h1, (new2, (old2, (e, (le, (live, (keeps, a)))))))))
 
 def low.le(cs: List<&2, Cu.Cut>, +low: Nat, +top: Nat, +le: Gc.Le(low, top)) -> Gc.Le(Sp.Top.call(cs, low, top), top):
@@ -40,8 +40,8 @@ def low.le(cs: List<&2, Cu.Cut>, +low: Nat, +top: Nat, +le: Gc.Le(low, top)) -> 
 
 def wide(+c: St.Ctx, +x: B.Item, +low: Nat, +top: Nat, +r: Nt.Res, +up: Gc.Le(low, top), h: Sp.Full.at(c, x, low, r)) -> Sp.Full.at(c, x, top, r):
   match h:
-    case Tuple{+w, Tuple{+n, Tuple{+h1, Tuple{+new2, Tuple{+old2, Tuple{e, Tuple{le, more}}}}}}}:
-      (w, (n, (h1, (new2, (old2, (e, (K.le.trans(h1, low, top, le, up), more)))))))
+    case Tuple{+w, Tuple{+n, Tuple{+h1, Tuple{+new2, Tuple{+old2, Tuple{e, Tuple{Tuple{lo, le}, more}}}}}}}:
+      (w, (n, (h1, (new2, (old2, (e, ((lo, K.le.trans(h1, low, top, le, up)), more)))))))
 
 def helper.top(+c: St.Ctx, +t: Pa.Offer, +r: Nt.Res, room: C.Room(St.C.y(c), St.C.r(c), St.C.n(c), St.C.s(c)), h: Sp.Full.at(c, B.Item.call{t}, Sp.Top.call(St.C.cs(c), Nat.add(St.C.n(c), St.C.hp(c)), Nat.add(St.C.n(c), St.C.s(c))), r)) -> Sp.Full.at(c, B.Item.call{t}, Nat.add(St.C.n(c), St.C.s(c)), r):
   (+e, _) = room
@@ -60,7 +60,7 @@ def Lw.call.read(fs, b, ns, d, cs, linked, fine, us, named, kids, y, layout, q, 
 # the run gives none, and all stays as it was
 def Quit(+c: St.Ctx, +r: Nt.Res) -> Data:
   Hp.Ex(List<&2, Nt.Wd>, n => Hp.Ex(Nat, h => Hp.Ex(St.Spots(), new2 => Hp.Ex(St.Spots(), old2 =>
-    Gc.And({r == Nt.Res.ret{Nt.Wd.none{}, Hp.State.of(n, Hp.Regs.at(St.C.r(c), h), St.C.g(c))} : Nt.Res}, Gc.And(Gc.Le(h, Nat.add(St.C.n(c), St.C.hp(c))), Gc.And(Hp.Live(St.C.y(c), St.C.l(c), St.C.max(c), Hp.Regs.at(St.C.r(c), h), St.C.g(c), new2, old2),
+    Gc.And({r == Nt.Res.ret{Nt.Wd.none{}, Hp.State.of(n, Hp.Regs.at(St.C.r(c), h), St.C.g(c))} : Nt.Res}, Gc.And(Gc.And(Gc.Le(St.C.hp(c), h), Gc.Le(h, Nat.add(St.C.n(c), St.C.hp(c)))), Gc.And(Hp.Live(St.C.y(c), St.C.l(c), St.C.max(c), Hp.Regs.at(St.C.r(c), h), St.C.g(c), new2, old2),
       Gc.And(Ah.Keeps(St.C.m0(c), St.C.new(c), St.C.old(c), n, new2, old2), St.Rows(c, n)))))))))
 
 def none.is(t: Pa.Offer, +w: Nt.Wd, +m: List<&2, Nt.Wd>, +new: St.Spots(), +old: St.Spots(), h: Gc.Alt({w == Nt.Wd.none{} : Nt.Wd}, Sp.Shows(B.Item.call{t}, Nil{}, m, new, old, w))) -> {w == Nt.Wd.none{} : Nt.Wd}:
