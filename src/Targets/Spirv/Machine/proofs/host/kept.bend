@@ -41,16 +41,16 @@ def first(ok: Bool, +q: Qr.Rule, +p: Nat, +c: Md.Cfg, +most: U32, k: May.Case(Su
         %Equal.sym(Bool, Qr.Guard(q, c, Su.Step(c, most)), True{}, e) : {(_ && Steps.kept(q, p, Su.Step(c, most), most)) == True{} : Bool};
         K.p2.snd({Qr.Steps(q, p, Su.Step(c, most), most) == Su.Steps(p, Su.Step(c, most), most) : Md.Cfg}, {Steps.kept(q, p, Su.Step(c, most), most) == True{} : Bool}, w)))
 
-def both(k: Nat, +q: Qr.Rule, +c: Md.Cfg, +most: U32, h: May.Sound(Qr.Steps(q, k, c, most))) -> Both(q, k, c, most):
+def both(k: Nat, +q: Qr.Rule, +c: Md.Cfg, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}, h: May.Sound(Qr.Steps(q, k, c, most))) -> Both(q, k, c, most):
   match k h:
     case 0n _:
       ({==}, {==})
     case 1n++p h0:
-      first(Qr.Guard(q, c, Su.Step(c, most)), q, p, c, most, May.step.case(c, most), {==}, h0, +d => g => both(p, q, d, most, g))
+      first(Qr.Guard(q, c, Su.Step(c, most)), q, p, c, most, May.step.case(c, most, pl), {==}, h0, +d => g => both(p, q, d, most, pl, g))
 
-def sure(+q: Qr.Rule, +k: Nat, +c: Md.Cfg, +most: U32, +d: Md.Cfg, ok: May.Sound(d), +e: {Qr.Steps(q, k, c, most) == d : Md.Cfg}) -> {Su.Steps(k, c, most) == d : Md.Cfg}:
-  %K.p2.fst({Qr.Steps(q, k, c, most) == Su.Steps(k, c, most) : Md.Cfg}, {Steps.kept(q, k, c, most) == True{} : Bool}, both(k, q, c, most, (%Equal.sym(Md.Cfg, Qr.Steps(q, k, c, most), d, e) : May.Sound(_); ok))) : {_ == d : Md.Cfg}
+def sure(+q: Qr.Rule, +k: Nat, +c: Md.Cfg, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}, +d: Md.Cfg, ok: May.Sound(d), +e: {Qr.Steps(q, k, c, most) == d : Md.Cfg}) -> {Su.Steps(k, c, most) == d : Md.Cfg}:
+  %K.p2.fst({Qr.Steps(q, k, c, most) == Su.Steps(k, c, most) : Md.Cfg}, {Steps.kept(q, k, c, most) == True{} : Bool}, both(k, q, c, most, pl, (%Equal.sym(Md.Cfg, Qr.Steps(q, k, c, most), d, e) : May.Sound(_); ok))) : {_ == d : Md.Cfg}
   e
 
-def kept(+q: Qr.Rule, +k: Nat, +c: Md.Cfg, +most: U32, h: May.Sound(Qr.Steps(q, k, c, most))) -> {Steps.kept(q, k, c, most) == True{} : Bool}:
-  K.p2.snd({Qr.Steps(q, k, c, most) == Su.Steps(k, c, most) : Md.Cfg}, {Steps.kept(q, k, c, most) == True{} : Bool}, both(k, q, c, most, h))
+def kept(+q: Qr.Rule, +k: Nat, +c: Md.Cfg, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}, h: May.Sound(Qr.Steps(q, k, c, most))) -> {Steps.kept(q, k, c, most) == True{} : Bool}:
+  K.p2.snd({Qr.Steps(q, k, c, most) == Su.Steps(k, c, most) : Md.Cfg}, {Steps.kept(q, k, c, most) == True{} : Bool}, both(k, q, c, most, pl, h))

@@ -894,7 +894,7 @@ def boot.grow.fin(+c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +m_res: Mm.Buffer
   +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +b: U32, +req: U32, +szb: U32, +q2: U32, +sz0: U32, +sz1: U32, +sz2: U32,
   +tws: Tr.Tree<Word(Nms.n32())>, +tcs: Tr.Tree<Mm.Cell>, +io: Sp.Streams, +most: U32,
-  +hm: {Md.Has.host(most) == True{} : Bool},
+  +hm: {Md.Plain(most) == True{} : Bool},
   +hb: {U32.is_lt(b, 3) == True{} : Bool},
   +hk: L.Le(k, 3n),
   nz: Ov.Yes(U32.is_ne(fp, 0)),
@@ -937,7 +937,7 @@ def boot.grow.b0(is0: Bool, +c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +m_res:
   +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +b: U32, +req: U32, +szb: U32, +q2: U32, +sz0: U32, +sz1: U32, +sz2: U32,
   +tws: Tr.Tree<Word(Nms.n32())>, +tcs: Tr.Tree<Mm.Cell>, +io: Sp.Streams, +most: U32,
-  +hm: {Md.Has.host(most) == True{} : Bool},
+  +hm: {Md.Plain(most) == True{} : Bool},
   +hb: {U32.is_lt(b, 3) == True{} : Bool},
   +hk: L.Le(k, 3n),
   +q2_le: {U32.is_le(szb, U32.mul(q2, 16384)) == True{} : Bool},
@@ -1052,7 +1052,7 @@ def host.const.ins(+b: U32, +req: U32, +rest: List<&2, Cd.Instr>, +n: Re.Nums, +
 def boot.grow.split(+c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +ws1: List<&2, Lo.Low>, +ts: List<&2, Sv.Spirv.Round>, +k: Nat,
   +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +b: U32, +req: U32, +old: U32, +szb: U32, +sz0: U32, +sz1: U32, +sz2: U32, +io: Sp.Streams, +most: U32,
-  +hm: {Md.Has.host(most) == True{} : Bool},
+  +hm: {Md.Plain(most) == True{} : Bool},
   +hb: {U32.is_lt(b, 3) == True{} : Bool},
   +hk: L.Le(k, 3n),
   +eold: {U32.div(szb, 16384) == old : U32},
@@ -1079,7 +1079,7 @@ def boot.grow.split(+c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +ws1: List<&2, 
 
 def boot.grow.served(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +b: U32, +req: U32, +old: U32, +szb: U32, +sz0: U32, +sz1: U32, +sz2: U32, +io: Sp.Streams, +most: U32,
-  +hm: {Md.Has.host(most) == True{} : Bool},
+  +hm: {Md.Plain(most) == True{} : Bool},
   +hb: {U32.is_lt(b, 3) == True{} : Bool},
   +eold: {U32.div(szb, 16384) == old : U32},
   +hszb: {W.Size(m, b) == Some{szb} : Maybe<&2, U32>},
@@ -1102,7 +1102,7 @@ def boot.grow.served(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, 
 def boot.grow(+c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +b: U32, +req: U32, +old: U32, +szb: U32, +sz0: U32, +sz1: U32, +sz2: U32, +rest: List<&2, Cd.Instr>,
   +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +hm: {Md.Has.host(most) == True{} : Bool},
+  +hm: {Md.Plain(most) == True{} : Bool},
   +hb: {U32.is_lt(b, 3) == True{} : Bool},
   +eold: {U32.div(szb, 16384) == old : U32},
   +hszb: {W.Size(m, b) == Some{szb} : Maybe<&2, U32>},
@@ -1116,7 +1116,7 @@ def boot.grow(+c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: 
   BootGrow(c, m, pc, fp, alt, sp, two, acc, b, Sv.Spirv.grown(Sv.Spirv.answer(gs), old, req, most), sz0, sz1, sz2, Sp.Streams{gs, xs, qs}, most):
   boot.grow.served(c, m, pc, fp, alt, sp, two, acc, b, req, old, szb, sz0, sz1, sz2, Sp.Streams{gs, xs, qs}, most, hm,
     hb, eold, hszb, hsz0, hsz1, hsz2, q2_le, nz,
-    Hs.host.serve(c, m, pc, fp, alt, sp, two, acc, 4, b, 0, req, 0, gs, xs, qs, most, hcalm, r5, nz, hat,
+    Hs.host.serve(c, m, pc, fp, alt, sp, two, acc, 4, b, 0, req, 0, gs, xs, qs, most, hcalm, r5, nz, hat, Md.plain.quiet(Sure.Question.of(4, b), most, hm),
       +m1 => +ws0 => l0 => host.const.ins(b, req, rest, n, m1, pc, kc, fp, Bl.block.same3(Con{Cd.Instr{Ma.Op.host{}, Cd.Const(b, 0), Cd.Const(req, 0), 0, Cd.Word32.k{4}}, rest}, n, m, m1, pc, kc, Bl.same3.low(ws0, m, m1, l0), hbl))))
 
 # Stop(5, End()) -> Outcome.out_of_memory
@@ -1156,7 +1156,7 @@ def boot.stop5(+c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp:
   +w0 = De.Pack(Ma.Op.number(Ma.Op.host{}), 1, 1, 0)
   boot.stop5.of(c, most, qs,
     Hs.serve.oom(c, m, pc, fp, alt, sp, two, acc, w0, w0, gs, xs, qs, most,
-      Hs.host.serve(c, m, pc, fp, alt, sp, two, acc, 5, w0, 0, w0, 0, gs, xs, qs, most, hcalm, r5, nz, hat,
+      Hs.host.serve(c, m, pc, fp, alt, sp, two, acc, 5, w0, 0, w0, 0, gs, xs, qs, most, hcalm, r5, nz, hat, {==},
         +m1 => +ws0 => l0 => stop5.ins(n, m1, pc, kc, fp,
           Bl.block.same3(Con{Stop5Instr(), Nil{}}, n, m, m1, pc, kc, Bl.same3.low(ws0, m, m1, l0), hbl)))))
 
@@ -1395,7 +1395,7 @@ def pages.ask.peel2(+k_req: U32, +cnt: U32, +t: Nat, +xs_r: List<&2, Cd.Instr>,
 def boot.pages.ask(+c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +b: U32, +req: U32, +k_req: U32, +old: U32, +szb: U32, +sz0: U32, +sz1: U32, +sz2: U32, r: Cd.Out,
   +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +hq: {Sure.is.none(qs) == True{} : Bool},
-  +hm: {Md.Has.host(most) == True{} : Bool},
+  +hm: {Md.Plain(most) == True{} : Bool},
   +hb: {U32.is_lt(b, 3) == True{} : Bool},
   +eold: {U32.div(szb, 16384) == old : U32},
   +hszb: {W.Size(m, b) == Some{szb} : Maybe<&2, U32>},
@@ -1495,7 +1495,7 @@ def ctl.slot.lt1(+i: Nat, +hi_hi: Li.Le(i, Nms.n19())) -> {U32.is_lt(U32.add(St.
 # a register of the start may be written
 def slot.puts(+two: U32, +i: Nat, +lo: Li.Le(6n, i), +hi: Li.Le(i, Nms.n19())) -> My.Yes(My.Puts(two, St.At(i))):
   Ms.puts.low(two, i,
-    Ms.loads.low(i, Li.le([i], [Li.Two{Li.E.k{6n}, Li.E.v{0n}}], Li.E.k{6n}, Li.E.v{0n}, (lo, Unit{}), {==}),
+    Ms.pages.low(i, Li.le([i], [Li.Two{Li.E.k{6n}, Li.E.v{0n}}], Li.E.k{6n}, Li.E.v{0n}, (lo, Unit{}), {==}),
       Li.le([i], [Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{23n}, (hi, Unit{}), {==})),
     Li.le([i], [Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{64n}, (hi, Unit{}), {==}))
 

@@ -22,6 +22,7 @@ exec(open('handover/tools/ruled/cell.py').read())
 AL={m:{a:path(p) for p,a in R[m][0]} for m in MODS}
 MOF={os.path.normpath(D+m+'.bend'):m for m in MODS}
 AW='src/Targets/Spirv/Machine/proofs/host/awake.bend'; AC='src/Targets/Spirv/Machine/proofs/host/act.bend'
+AWS=('going','going.first','going.read','ending','looks','Looked','Takes') # what host/rule.bend has of host/awake.bend, for steps that keep the rule
 TOK=re.compile(r'(?<![\w.])[A-Za-z_][\w]*(?:\.\w+)*')
 def deps(m,k):
     out=set(); code=R[m][1][k]
@@ -32,13 +33,13 @@ def deps(m,k):
             if q==SURE: out.add(('!',r))
             elif q in MOF: out.add((MOF[q],r))
             elif q in NAT and r in NAT[q]: out.add(('!','Steps'))
-            elif q==AW and r in('going','going.first','ending'): out.add(('!',r))
+            elif q==AW and r in AWS: out.add(('!',r))
             elif q==AC and r in('over','Served'): out.add(('!',r))
         elif w in R[m][1] and w!=k: out.add((m,w))
     return out
 G={(m,k):deps(m,k) for m in MODS for k in R[m][2]}
-T={('!',x) for x in('Steps','Step','going','going.first','ending','over','Served')}
-T|={('step','Advance'),('ins_turns','Way'),('ins_turns','Fails')}|{(m,k) for m in INS if m in R for k in R[m][2] if re.search(NT,R[m][1][k])}|{(m,k) for m in MODS for k in R[m][2] if (m,k) not in ORIG}
+T={('!',x) for x in('Steps','Step','over','Served')+AWS}
+T|={('step','Advance'),('ins_turns','Way'),('ins_turns','Fails'),('ins_turns','Lost'),('grow','TurnQ'),('grow','ask.turn')}|{(m,k) for m in INS if m in R for k in R[m][2] if re.search(NT,R[m][1][k])}|{(m,k) for m in MODS for k in R[m][2] if (m,k) not in ORIG}
 go=True
 while go:
     go=False
@@ -63,6 +64,7 @@ def copy(m,k):
             q=AL[m][a]
             if q in MOF and (MOF[q],r) in S: return a+'q.'+r+(o+('nr' if MOF[q] in INS else HOST)+', ' if o else '')
             if q in NAT and r in NAT[q] and o: return a+'c.'+r+'(nr, '
+            if q==SURE and r not in('Steps','Step'): return 'Sl0.'+r+o
             if q==SURE and o: return t+o+HOST+', '
             return t+o
         if t in CON[m] and p[w.end():w.end()+1]=='{': return 'Own.'+t+o
@@ -71,7 +73,7 @@ def copy(m,k):
         return t+o
     p=re.sub(r'(?<![\w.])([A-Za-z_]\w*(?:\.\w+)*)(\(?)',f,p)
     for a,q in AL[m].items():
-        if q==AW: p=re.sub(r'\b'+a+r'\.(going\.first|going|ending)\(',r'Qr.\1(ru, ',p)
+        if q==AW: p=re.sub(r'\b'+a+r'\.(going\.first|going\.read|going|ending|looks|Looked|Takes)\(',lambda w:'Qr.'+w[1].replace('going.read','going.pages')+'(ru, ',p)
         if q==AC: p=re.sub(r'\b'+a+r'\.(over|Served)\(',r'Qr.\1(ru, ',p)
     return POST.get((m,k),lambda x:x)(overs(p))
 n=0

@@ -1,8 +1,8 @@
 # A turn that reads the answer of the host
 # ========================================
 #
-# As the lemmas of ./operand.bend, ./step.bend, ./given.bend, ./does.bend, ./tests.bend, ./values.bend and ./changes.bend, for a turn that may
-# read the words 4 and 5 of control (./may_answer.bend). Made from these files by handover/tools/answers.py: run it again when one of them changes.
+# As the lemmas of ./operand.bend, ./step.bend, ./given.bend, ./does.bend, ./tests.bend, ./values.bend and ./changes.bend, for a turn that
+# may read the words 4 and 5 of control (./may_answer.bend). Made from these files by handover/tools/answers.py: run it again when one of them changes.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as InSharedKit
@@ -415,3 +415,11 @@ def changes_set(+two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +
   +run => +left => +pa => +pb => +ok => +u => +w => +fs => +fe => +fm => (InMachineOperand.Left(d, 1n), (w,
     (InMachineTail.puts(e0 => {e0 == Some{InShaderMeaning.St{[run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 58, e, pa, pb, d, x1, x2, y1, y2, x1, x2, 0, fp, ok, InMachineOperand.Left(d, 1n), w, fs, fe, fm], m2}} : InMachineRun.End()}, 0, InMachineImpl.V(InMachineImpl.U()), InMachineImpl.X(), InMachineImpl.Add(InMachineImpl.V(InMachineImpl.U()), InMachineImpl.K(1)), InMachineImpl.XH(), InMachineImpl.End(), 58, 58, [run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 58, e, pa, pb, d, x1, x2, y1, y2, x1, x2, 0, fp, ok, InMachineOperand.Left(d, 1n), w, fs, fe, fm], m, InMachineOperand.Left(d, 1n), x1, x2, m2, {==}, {==}, c => {==}, c => {==}, hw, {==}),
       op_may_set(pc, fp, alt, sp, two, acc, e, d, x1, x2, y1, y2, m, run, left, pa, pb, ok, u, w, fs, fe, fm, pl))))
+
+def changes_host(+two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: InModelSharedMemory.Buffers, +m2: InModelSharedMemory.Buffers, +m3: InModelSharedMemory.Buffers, +m4: InModelSharedMemory.Buffers, +hw: {InShaderMeaning.Write(m, 0, 3, x1) == Some{m2} : Maybe<&2, InModelSharedMemory.Buffers>}, +hw2: {InShaderMeaning.Write(m2, 0, 4, y1) == Some{m3} : Maybe<&2, InModelSharedMemory.Buffers>}, +hw3: {InShaderMeaning.Write(m3, 0, 0, d) == Some{m4} : Maybe<&2, InModelSharedMemory.Buffers>}) ->
+  step_Does(70, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, True{}, U32.add(pc, 4), fp, alt, sp, acc, d, x1, x2, fp, 0, m4):
+  +run => +left => +pa => +pb => +ok => +u => +w => +fs => +fe => +fm => (u, (w,
+    (InMachineRun.put(e0 => {e0 == Some{InShaderMeaning.St{[0, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 70, e, pa, pb, d, x1, x2, y1, y2, x1, x2, 0, fp, ok, u, w, fs, fe, fm], m4}} : InMachineRun.End()}, 0, InMachineImpl.K(3), InMachineImpl.X(), InMachineImpl.Put(0, InMachineImpl.K(4), InMachineImpl.Y(), InMachineImpl.Put(0, InMachineImpl.K(0), InMachineImpl.V(InMachineImpl.PD()), InMachineImpl.Let(InMachineImpl.Run(), InMachineImpl.K(0), InMachineImpl.End()))), 70, 70, [run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 70, e, pa, pb, d, x1, x2, y1, y2, x1, x2, 0, fp, ok, u, w, fs, fe, fm], m, 3, x1, m2, {==}, {==}, hw,
+    InMachineRun.put(e0 => {e0 == Some{InShaderMeaning.St{[0, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 70, e, pa, pb, d, x1, x2, y1, y2, x1, x2, 0, fp, ok, u, w, fs, fe, fm], m4}} : InMachineRun.End()}, 0, InMachineImpl.K(4), InMachineImpl.Y(), InMachineImpl.Put(0, InMachineImpl.K(0), InMachineImpl.V(InMachineImpl.PD()), InMachineImpl.Let(InMachineImpl.Run(), InMachineImpl.K(0), InMachineImpl.End())), 70, 70, [run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 70, e, pa, pb, d, x1, x2, y1, y2, x1, x2, 0, fp, ok, u, w, fs, fe, fm], m2, 4, y1, m3, {==}, {==}, hw2,
+    InMachineRun.put(e0 => {e0 == Some{InShaderMeaning.St{[0, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 70, e, pa, pb, d, x1, x2, y1, y2, x1, x2, 0, fp, ok, u, w, fs, fe, fm], m4}} : InMachineRun.End()}, 0, InMachineImpl.K(0), InMachineImpl.V(InMachineImpl.PD()), InMachineImpl.Let(InMachineImpl.Run(), InMachineImpl.K(0), InMachineImpl.End()), 70, 70, [run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 70, e, pa, pb, d, x1, x2, y1, y2, x1, x2, 0, fp, ok, u, w, fs, fe, fm], m3, 0, d, m4, {==}, {==}, hw3, {==}))),
+      step_Op.quiet(70, pc, fp, alt, sp, two, acc, e, d, x1, x2, y1, y2, m, run, left, pa, pb, ok, u, w, fs, fe, fm, {==}))))

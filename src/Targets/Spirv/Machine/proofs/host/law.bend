@@ -62,7 +62,7 @@ law ends:
   for +o: Oc.Outcome
   for few: L.Le(Single(), words)
   for some: {U32.is_lt(0, groups) == True{} : Bool}
-  for small: {M.Has.host(most) == True{} : Bool}
+  for small: {M.Plain(most) == True{} : Bool}
   for e: {M.Steps(k, M.Start(code, rounds, grows, ins), most) == M.Cfg.end{o} : M.Cfg}
   for enough: L.Le(Bound(k, Peak(groups, rounds)), f)
   {Run(f, Host(words, groups, most), code, order, rounds, grows, ins) == o : Oc.Outcome}
@@ -82,7 +82,7 @@ law early:
   for +o: Oc.Outcome
   for few: L.Le(Single(), words)
   for some: {U32.is_lt(0, groups) == True{} : Bool}
-  for small: {M.Has.host(most) == True{} : Bool}
+  for small: {M.Plain(most) == True{} : Bool}
   for e: {M.Steps(k, M.Start(code, rounds, grows, ins), most) == M.Cfg.end{o} : M.Cfg}
   {Run(f, Host(words, groups, most), code, order, rounds, grows, ins) == o : Oc.Outcome} |
     {Run(f, Host(words, groups, most), code, order, rounds, grows, ins) == Oc.Outcome.not_done{} : Oc.Outcome}
@@ -104,6 +104,6 @@ law goes_on:
   for +r: M.Rest
   for few: L.Le(Single(), words)
   for some: {U32.is_lt(0, groups) == True{} : Bool}
-  for small: {M.Has.host(most) == True{} : Bool}
+  for small: {M.Plain(most) == True{} : Bool}
   for e: {M.Steps(Long(f, rounds), M.Start(code, rounds, grows, ins), most) == M.Cfg.on{vs, m, b, r} : M.Cfg}
   {Run(f, Host(words, groups, most), code, order, rounds, grows, ins) == Oc.Outcome.not_done{} : Oc.Outcome}
