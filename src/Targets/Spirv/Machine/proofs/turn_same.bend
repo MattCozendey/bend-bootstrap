@@ -3,8 +3,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/nat.bend as Nt
 import ../../../../Shared/proofs/u32.bend as U321
-import ../../../../Shared/proofs/numop.bend as Q
-import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../../Shared/proofs/sums.bend as Su
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
@@ -13,6 +12,7 @@ import ../../Shader/proofs/code.bend as C
 import ../impl.bend as Ma
 import ./ks.bend as Ks
 import ./run.bend as R
+import ./slice.bend as Sc
 import ./group_turn.bend as Gt
 
 # What a turn reads of the variables
@@ -619,3 +619,193 @@ def same(c: Sh.Code, +k: U32, +i: U32, +m: Mask(), +n: Mask(), +vs: Gt.Vars(), +
           (%K.some.inj(Mask(), Mask.meet(x, y), n, e) : Same(_, R.Run(Sh.Code.case{a, rest}, k, i, us, v), s);
             fork(U32.is_eq(i, k), x, y, R.Run(a, k, i, vs, v), R.Run(rest, k, U32.inc(i), vs, v), R.Run(a, k, i, us, v), R.Run(rest, k, U32.inc(i), us, v), s, run,
               ha => same(a, k, i, m, x, vs, us, v, s, fa, q, fv, fu, ha), hb => same(rest, k, U32.inc(i), m, y, vs, us, v, s, fb, q, fv, fu, hb)))))
+
+# A variable that the code does not set
+# -------------------------------------
+
+def Code.keeps(c: Sh.Code, +w: U32) -> Bool:
+  match c:
+    case Sh.Code.end{}:
+      True{}
+    case Sh.Code.set{x, _, d}:
+      Bool.not(U32.is_eq(x, w)) && Code.keeps(d, w)
+    case Sh.Code.put{_, _, _, d}:
+      Code.keeps(d, w)
+    case Sh.Code.if{_, a, b, d}:
+      Code.keeps(a, w) && (Code.keeps(b, w) && Code.keeps(d, w))
+    case Sh.Code.switch{_, cs, d}:
+      Code.keeps(cs, w) && Code.keeps(d, w)
+    case Sh.Code.case{a, rest}:
+      Code.keeps(a, w) && Code.keeps(rest, w)
+
+def St.vs(s: Me.St) -> Gt.Vars():
+  match s:
+    case Me.St{vs, _}:
+      vs
+
+def Stays(+w: U32, +vs: Gt.Vars(), +s: Me.St) -> Data:
+  {Me.At(U32, St.vs(s), w, 0) == Me.At(U32, vs, w, 0) : Maybe<&2, U32>}
+
+def not.no(b: Bool, h: Yes(Bool.not(b))) -> {b == False{} : Bool}:
+  match b:
+    case True{}:
+      K.ff({True{} == False{} : Bool}, h)
+    case False{}:
+      {==}
+
+def stays.fork(b: Bool, +w: U32, +vs: Gt.Vars(), +A: R.End(), +B: R.End(), +s: Me.St, run: {Bool.pick(R.End(), b, A, B) == Some{s} : R.End()}, f: {A == Some{s} : R.End()} -> Stays(w, vs, s), g: {B == Some{s} : R.End()} -> Stays(w, vs, s)) -> Stays(w, vs, s):
+  match b:
+    case True{}:
+      f(run)
+    case False{}:
+      g(run)
+
+def stays(c: Sh.Code, +k: U32, +i: U32, +w: U32, +vs: Gt.Vars(), +v: Mm.Buffers, +s: Me.St, +ok: Yes(Code.keeps(c, w)), +run: {R.Run(c, k, i, vs, v) == Some{s} : R.End()}) -> Stays(w, vs, s):
+  match c:
+    case Sh.Code.end{}:
+      %K.some.inj(Me.St, Me.St{vs, v}, s, run) : Stays(w, vs, _)
+      {==}
+    case Sh.Code.set{+x, +e, +d}:
+      X.given(U32, Me.St, Stays(w, vs, s), Me.Exp.eval(e, 0, vs, v), y => R.Run(d, k, i, Me.With(U32, vs, x, 0, y), v), s, run, y => p => r =>
+        Equal.trans(Maybe<&2, U32>, Me.At(U32, St.vs(s), w, 0), Me.At(U32, Me.With(U32, vs, x, 0, y), w, 0), Me.At(U32, vs, w, 0),
+          stays(d, k, i, w, Me.With(U32, vs, x, 0, y), v, s, K.and.r(Bool.not(U32.is_eq(x, w)), Code.keeps(d, w), ok), r), Sc.with.other(vs, x, 0, y, w, not.no(U32.is_eq(x, w), K.and.l(Bool.not(U32.is_eq(x, w)), Code.keeps(d, w), ok)))))
+    case Sh.Code.put{+b, +a, +e, +d}:
+      X.given(U32, Me.St, Stays(w, vs, s), Me.Exp.eval(a, 0, vs, v), +j => Maybe.bind(&2, U32, Me.St, Me.Exp.eval(e, 0, vs, v), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(v, b, j, x), cs => R.Run(d, k, i, vs, cs))), s, run, j => p => r =>
+        X.given(U32, Me.St, Stays(w, vs, s), Me.Exp.eval(e, 0, vs, v), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(v, b, j, x), cs => R.Run(d, k, i, vs, cs)), s, r, x => p2 => r2 =>
+          X.given(Mm.Buffers, Me.St, Stays(w, vs, s), Me.Write(v, b, j, x), cs => R.Run(d, k, i, vs, cs), s, r2, cs => h => r3 => stays(d, k, i, w, vs, cs, s, ok, r3))))
+    case Sh.Code.if{+t, +a, +b, +d}:
+      +ok2 = K.and.r(Code.keeps(a, w), Code.keeps(b, w) && Code.keeps(d, w), ok)
+      X.given(U32, Me.St, Stays(w, vs, s), Me.Exp.eval(t, 0, vs, v), z => R.Then(Bool.pick(R.End(), U32.is_ne(z, 0), R.Run(a, k, i, vs, v), R.Run(b, k, i, vs, v)), d, k, i), s, run, z => p => r =>
+        C.ran(Stays(w, vs, s), Bool.pick(R.End(), U32.is_ne(z, 0), R.Run(a, k, i, vs, v), R.Run(b, k, i, vs, v)), ws => ds => R.Run(d, k, i, ws, ds), s, r, ws => u => h => r2 =>
+          Equal.trans(Maybe<&2, U32>, Me.At(U32, St.vs(s), w, 0), Me.At(U32, ws, w, 0), Me.At(U32, vs, w, 0), stays(d, k, i, w, ws, u, s, K.and.r(Code.keeps(b, w), Code.keeps(d, w), ok2), r2),
+            stays.fork(U32.is_ne(z, 0), w, vs, R.Run(a, k, i, vs, v), R.Run(b, k, i, vs, v), Me.St{ws, u}, h, ha => stays(a, k, i, w, vs, v, Me.St{ws, u}, K.and.l(Code.keeps(a, w), Code.keeps(b, w) && Code.keeps(d, w), ok), ha),
+              hb => stays(b, k, i, w, vs, v, Me.St{ws, u}, K.and.l(Code.keeps(b, w), Code.keeps(d, w), ok2), hb)))))
+    case Sh.Code.switch{+e, +cs, +d}:
+      X.given(U32, Me.St, Stays(w, vs, s), Me.Exp.eval(e, 0, vs, v), z => R.Then(R.Run(cs, z, 0, vs, v), d, k, i), s, run, z => p => r =>
+        C.ran(Stays(w, vs, s), R.Run(cs, z, 0, vs, v), ws => ds => R.Run(d, k, i, ws, ds), s, r, ws => u => h => r2 =>
+          Equal.trans(Maybe<&2, U32>, Me.At(U32, St.vs(s), w, 0), Me.At(U32, ws, w, 0), Me.At(U32, vs, w, 0), stays(d, k, i, w, ws, u, s, K.and.r(Code.keeps(cs, w), Code.keeps(d, w), ok), r2),
+            stays(cs, z, 0, w, vs, v, Me.St{ws, u}, K.and.l(Code.keeps(cs, w), Code.keeps(d, w), ok), h))))
+    case Sh.Code.case{+a, +rest}:
+      stays.fork(U32.is_eq(i, k), w, vs, R.Run(a, k, i, vs, v), R.Run(rest, k, U32.inc(i), vs, v), s, run, ha => stays(a, k, i, w, vs, v, s, K.and.l(Code.keeps(a, w), Code.keeps(rest, w), ok), ha),
+        hb => stays(rest, k, U32.inc(i), w, vs, v, s, K.and.r(Code.keeps(a, w), Code.keeps(rest, w), ok), hb))
+
+# The machine
+# -----------
+#
+# The operations before the number 6 are tests: they set Ok, which only the end of their turn reads.
+
+# Pc, Fp, Alt, Sp and Acc, which control keeps, and Two, which comes from the program
+def Kept() -> Mask():
+  [False{}, False{}, True{}, False{}, True{}, True{}, True{}, True{}, True{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}]
+
+# after the head of a turn, and after an operation; and after a test
+def Seen() -> Mask():
+  [False{}, False{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, False{}, True{}, True{}, False{}, False{}, False{}]
+
+def Seen.test() -> Mask():
+  [False{}, False{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, True{}, False{}, False{}, False{}]
+
+def Ends(m: Masks()) -> Mask():
+  match m:
+    case None{}:
+      Nil{}
+    case Some{x}:
+      x
+
+def flow.head() -> {Code.flow(Ks.Turn.head(), Kept()) == Some{Seen()} : Masks()}:
+  {==}
+
+def flow.ops() -> {Code.flow(Ma.Ops.cases(Ma.Ops.all()), Seen()) == Some{Seen()} : Masks()}:
+  {==}
+
+# the end of a turn that is no test
+def No() -> Sh.Code:
+  Sh.Code.if{Ma.K(0), Ma.End(), Sh.Code.if{Ma.Lt(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Ma.K(71)), Ma.End(), Ma.Floats(), Ma.Given()}, Ks.Turn.tail()}
+
+def flow.no() -> {Code.flow(No(), Seen()) == Some{Ends(Code.flow(No(), Seen()))} : Masks()}:
+  {==}
+
+def flow.test() -> {Code.flow(Ma.Tested(Ks.Turn.tail()), Seen.test()) == Some{Ends(Code.flow(Ma.Tested(Ks.Turn.tail()), Seen.test()))} : Masks()}:
+  {==}
+
+def kept.no() -> {Mask.meet(Kept(), Ends(Code.flow(No(), Seen()))) == Kept() : Mask()}:
+  {==}
+
+def kept.test() -> {Mask.meet(Kept(), Ends(Code.flow(Ma.Tested(Ks.Turn.tail()), Seen.test()))) == Kept() : Mask()}:
+  {==}
+
+def kept(+n: Mask(), +r: R.End(), +s: Me.St, e: {Mask.meet(Kept(), n) == Kept() : Mask()}, h: Same(n, r, s)) -> Same(Kept(), r, s):
+  %e : Same(_, r, s)
+  less(Mask.meet(Kept(), n), n, r, s, h, vs => meet.r(vs, Kept(), n), vs => meet.r(vs, Kept(), n))
+
+def tested.no(+zs: Gt.Vars(), +v: Mm.Buffers, +k: U32, +a: R.Is(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), zs, v, k), +l: {U32.is_lt(k, 6) == False{} : Bool}) -> {R.Run(Ma.Tested(Ks.Turn.tail()), 0, 0, zs, v) == R.Run(No(), 0, 0, zs, v) : R.End()}:
+  R.if.no(o => {o == R.Run(No(), 0, 0, zs, v) : R.End()}, Ma.Lt(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Ma.K(6)), Sh.Code.if{Ma.Eq(Ma.V(Ma.Ok()), Ma.Shr(Ma.V(Ma.Code()), 7)), Ma.Let(Ma.Next(), Ma.Add(Ma.V(Ma.Pc()), Ma.V(Ma.PD())), Ma.End()), Ma.End(), Ma.End()}, Sh.Code.if{Ma.Lt(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Ma.K(71)), Ma.End(), Ma.Floats(), Ma.Given()}, Ks.Turn.tail(), 0, 0, zs, v, 0,
+    R.bin(Sh.Bin.lt{}, Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Ma.K(6), zs, v, k, 6, 0, a, {==}, (%Equal.sym(Bool, U32.is_lt(k, 6), False{}, l) : {Some{Me.Bit(_)} == Some{0} : Maybe<&2, U32>}; {==})), {==}, {==})
+
+# the operation k is one of the tests
+def Test.of(+k: U32, +xs: Gt.Vars(), +us: Gt.Vars(), +v: Mm.Buffers, +s: Me.St) -> Data:
+  Same(Seen.test(), R.Run(Ma.Ops.cases(Ma.Ops.all()), k, 0, us, v), s)
+
+def test.at(+k: U32, +j: U32, +xs: Gt.Vars(), +us: Gt.Vars(), +v: Mm.Buffers, +s: Me.St, +e: {j == k : U32}, +run: {R.Run(Ma.Ops.cases(Ma.Ops.all()), k, 0, xs, v) == Some{s} : R.End()}, f: {R.Run(Ma.Ops.cases(Ma.Ops.all()), j, 0, xs, v) == Some{s} : R.End()} -> Test.of(j, xs, us, v, s)) -> Test.of(k, xs, us, v, s):
+  %e : Test.of(_, xs, us, v, s)
+  f((%Equal.sym(U32, j, k, e) : {R.Run(Ma.Ops.cases(Ma.Ops.all()), _, 0, xs, v) == Some{s} : R.End()}; run))
+
+def past(p: Nat) -> {Cmp.is_lt(Nat.cmp(6n+p, 6n)) == False{} : Bool}:
+  match p:
+    case 0n:
+      {==}
+    case 1n+q:
+      {==}
+
+def low.no(+p: Nat, +k: U32, +e: {U32.from_nat(6n+p) == k : U32}, +fit: {N.fits(32n, 6n+p) == True{} : Bool}, l: {U32.is_lt(k, 6) == True{} : Bool}) -> {True{} == False{} : Bool}:
+  Equal.trans(Bool, True{}, U32.is_lt(U32.from_nat(6n+p), 6), False{}, Equal.sym(Bool, U32.is_lt(U32.from_nat(6n+p), 6), True{}, (%Equal.sym(U32, U32.from_nat(6n+p), k, e) : {U32.is_lt(_, 6) == True{} : Bool}; l)),
+    Equal.trans(Bool, U32.is_lt(U32.from_nat(6n+p), 6), Cmp.is_lt(Nat.cmp(6n+p, 6n)), False{}, Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), U32.cmp(U32.from_nat(6n+p), U32.from_nat(6n)), Nat.cmp(6n+p, 6n), Su.cmp(6n+p, 6n, fit, {==})), past(p)))
+
+def test(n: Nat, +k: U32, +xs: Gt.Vars(), +us: Gt.Vars(), +v: Mm.Buffers, +s: Me.St, +e: {U32.from_nat(n) == k : U32}, +fit: {N.fits(32n, n) == True{} : Bool}, +l: {U32.is_lt(k, 6) == True{} : Bool},
+  +q: {Only(xs, Seen()) == Only(us, Seen()) : Gt.Vars()}, +fx: Gt.Full(xs), +fu: Gt.Full(us), +run: {R.Run(Ma.Ops.cases(Ma.Ops.all()), k, 0, xs, v) == Some{s} : R.End()}) -> Test.of(k, xs, us, v, s):
+  match n:
+    case 0n:
+      test.at(k, 0, xs, us, v, s, e, run, r => same(Ma.Op.code(Ma.Op.eq{}), 0, 0, Seen(), Seen.test(), xs, us, v, s, {==}, q, fx, fu, r))
+    case 1n:
+      test.at(k, 1, xs, us, v, s, e, run, r => same(Ma.Op.code(Ma.Op.lt{}), 1, 1, Seen(), Seen.test(), xs, us, v, s, {==}, q, fx, fu, r))
+    case 2n:
+      test.at(k, 2, xs, us, v, s, e, run, r => same(Ma.Op.code(Ma.Op.kind{}), 2, 2, Seen(), Seen.test(), xs, us, v, s, {==}, q, fx, fu, r))
+    case 3n:
+      test.at(k, 3, xs, us, v, s, e, run, r => same(Ma.Op.code(Ma.Op.high{}), 3, 3, Seen(), Seen.test(), xs, us, v, s, {==}, q, fx, fu, r))
+    case 4n:
+      test.at(k, 4, xs, us, v, s, e, run, r => same(Ma.Op.code(Ma.Op.low{}), 4, 4, Seen(), Seen.test(), xs, us, v, s, {==}, q, fx, fu, r))
+    case 5n:
+      test.at(k, 5, xs, us, v, s, e, run, r => same(Ma.Op.code(Ma.Op.near{}), 5, 5, Seen(), Seen.test(), xs, us, v, s, {==}, q, fx, fu, r))
+    case 6n++p:
+      K.ft(Test.of(k, xs, us, v, s), low.no(p, k, e, fit, l))
+
+# after the operation comes the end of the turn
+def after.if(b: Bool, +k: U32, +xs: Gt.Vars(), +us: Gt.Vars(), +v: Mm.Buffers, +ws: Gt.Vars(), +u: Mm.Buffers, +s: Me.St, +l: {U32.is_lt(k, 6) == b : Bool}, +a: R.Is(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), xs, v, k), +q: {Only(xs, Seen()) == Only(us, Seen()) : Gt.Vars()}, +fx: Gt.Full(xs), +fu: Gt.Full(us),
+  +run: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), k, 0, xs, v, ws, u), +last: {R.Run(Ma.Tested(Ks.Turn.tail()), 0, 0, ws, u) == Some{s} : R.End()}) -> Same(Kept(), R.Then(R.Run(Ma.Ops.cases(Ma.Ops.all()), k, 0, us, v), Ma.Tested(Ks.Turn.tail()), 0, 0), s):
+  match b:
+    case True{}:
+      then(Seen.test(), Kept(), Ma.Tested(Ks.Turn.tail()), 0, 0, R.Run(Ma.Ops.cases(Ma.Ops.all()), k, 0, us, v), ws, u, s, test(U32.to_nat(k), k, xs, us, v, Me.St{ws, u}, U321.back(k), Nt.to.fits(k), l, q, fx, fu, run), zs => q2 => fw => fz =>
+        kept(Ends(Code.flow(Ma.Tested(Ks.Turn.tail()), Seen.test())), R.Run(Ma.Tested(Ks.Turn.tail()), 0, 0, zs, u), s, kept.test(), same(Ma.Tested(Ks.Turn.tail()), 0, 0, Seen.test(), Ends(Code.flow(Ma.Tested(Ks.Turn.tail()), Seen.test())), ws, zs, u, s, flow.test(), q2, fw, fz, last)))
+    case False{}:
+      then(Seen(), Kept(), Ma.Tested(Ks.Turn.tail()), 0, 0, R.Run(Ma.Ops.cases(Ma.Ops.all()), k, 0, us, v), ws, u, s, same(Ma.Ops.cases(Ma.Ops.all()), k, 0, Seen(), Seen(), xs, us, v, Me.St{ws, u}, flow.ops(), q, fx, fu, run), zs => q2 => fw => fz =>
+        (+a1 = Equal.trans(Maybe<&2, U32>, Me.Exp.eval(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), 0, ws, u), Me.Exp.eval(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), 0, xs, v), Some{k},
+            Equal.cong(Maybe<&2, U32>, Maybe<&2, U32>, z => Maybe.bind(&2, U32, U32, z, x => Some{U32.and(x, 127)}), Me.At(U32, ws, Ma.Code(), 0), Me.At(U32, xs, Ma.Code(), 0), stays(Ma.Ops.cases(Ma.Ops.all()), k, 0, Ma.Code(), xs, v, Me.St{ws, u}, {==}, run)), a);
+          %Equal.sym(R.End(), R.Run(Ma.Tested(Ks.Turn.tail()), 0, 0, zs, u), R.Run(No(), 0, 0, zs, u), tested.no(zs, u, k, value(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Seen(), ws, zs, u, k, {==}, q2, a1), l)) : Same(Kept(), _, s);
+          kept(Ends(Code.flow(No(), Seen())), R.Run(No(), 0, 0, zs, u), s, kept.no(), same(No(), 0, 0, Seen(), Ends(Code.flow(No(), Seen())), ws, zs, u, s, flow.no(), q2, fw, fz,
+            Equal.trans(R.End(), R.Run(No(), 0, 0, ws, u), R.Run(Ma.Tested(Ks.Turn.tail()), 0, 0, ws, u), Some{s}, Equal.sym(R.End(), R.Run(Ma.Tested(Ks.Turn.tail()), 0, 0, ws, u), R.Run(No(), 0, 0, ws, u), tested.no(ws, u, k, a1, l)), last)))))
+
+def turn.split(+vs: Gt.Vars(), +v: Mm.Buffers) -> {R.Run(Ma.Turn(), 0, 0, vs, v) == R.Then(R.Run(Ks.Turn.head(), 0, 0, vs, v), Ks.Turn.sw(), 0, 0) : R.End()}:
+  %Equal.sym(Sh.Code, Ma.Turn(), Ks.Seq(Ks.Turn.head(), Ks.Turn.sw()), Ks.turn.split()) : {R.Run(_, 0, 0, vs, v) == R.Then(R.Run(Ks.Turn.head(), 0, 0, vs, v), Ks.Turn.sw(), 0, 0) : R.End()}
+  Gt.seq(Ks.Turn.head(), Ks.Turn.sw(), 0, 0, vs, v, {==})
+
+# LEMMA: a turn reads no variable but Pc, Fp, Alt, Sp, Acc and Two: from others that have the same values in these, it ends with the same buffers, and again the same values in these.
+# So how many turns are left, and what the last turns left in the other variables, changes nothing
+def turn(+vs: Gt.Vars(), +us: Gt.Vars(), +v: Mm.Buffers, +s: Me.St, +q: {Only(vs, Kept()) == Only(us, Kept()) : Gt.Vars()}, +fv: Gt.Full(vs), +fu: Gt.Full(us), +run: {R.Run(Ma.Turn(), 0, 0, vs, v) == Some{s} : R.End()}) -> Same(Kept(), R.Run(Ma.Turn(), 0, 0, us, v), s):
+  %Equal.sym(R.End(), R.Run(Ma.Turn(), 0, 0, us, v), R.Then(R.Run(Ks.Turn.head(), 0, 0, us, v), Ks.Turn.sw(), 0, 0), turn.split(us, v)) : Same(Kept(), _, s)
+  C.ran(Same(Kept(), R.Then(R.Run(Ks.Turn.head(), 0, 0, us, v), Ks.Turn.sw(), 0, 0), s), R.Run(Ks.Turn.head(), 0, 0, vs, v), ws => ds => R.Run(Ks.Turn.sw(), 0, 0, ws, ds), s,
+    Equal.trans(R.End(), R.Then(R.Run(Ks.Turn.head(), 0, 0, vs, v), Ks.Turn.sw(), 0, 0), R.Run(Ma.Turn(), 0, 0, vs, v), Some{s}, Equal.sym(R.End(), R.Run(Ma.Turn(), 0, 0, vs, v), R.Then(R.Run(Ks.Turn.head(), 0, 0, vs, v), Ks.Turn.sw(), 0, 0), turn.split(vs, v)), run),
+    xs => y => h => r => then(Seen(), Kept(), Ks.Turn.sw(), 0, 0, R.Run(Ks.Turn.head(), 0, 0, us, v), xs, y, s, same(Ks.Turn.head(), 0, 0, Kept(), Seen(), vs, us, v, Me.St{xs, y}, flow.head(), q, fv, fu, h), zs => q2 => fx => fz =>
+      X.given(U32, Me.St, Same(Kept(), R.Run(Ks.Turn.sw(), 0, 0, zs, y), s), Me.Exp.eval(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), 0, xs, y), k => R.Then(R.Run(Ma.Ops.cases(Ma.Ops.all()), k, 0, xs, y), Ma.Tested(Ks.Turn.tail()), 0, 0), s, r, k => a => r2 =>
+        R.switch(o => Same(Kept(), o, s), Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Ma.Ops.cases(Ma.Ops.all()), Ma.Tested(Ks.Turn.tail()), 0, 0, zs, y, k, value(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Seen(), xs, zs, y, k, {==}, q2, a),
+          C.ran(Same(Kept(), R.Then(R.Run(Ma.Ops.cases(Ma.Ops.all()), k, 0, zs, y), Ma.Tested(Ks.Turn.tail()), 0, 0), s), R.Run(Ma.Ops.cases(Ma.Ops.all()), k, 0, xs, y), ws => ds => R.Run(Ma.Tested(Ks.Turn.tail()), 0, 0, ws, ds), s, r2, ws => u => c => r3 =>
+            after.if(U32.is_lt(k, 6), k, xs, zs, y, ws, u, s, {==}, a, q2, fx, fz, c, r3))))))
