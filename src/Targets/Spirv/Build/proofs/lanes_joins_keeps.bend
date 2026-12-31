@@ -149,7 +149,7 @@ def step(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +ls: List<&2, U32>, 
 
 def Thin(+a: Nat, +two: Nat) -> Zo.Zones():
   +k = Nat.add(a, Sl.Slice.links(two))
-  [Zo.Zone{True{}, 0, Nat.add(a, 6n), 5n}, Zo.Zone{True{}, 0, Nat.add(a, 64n), Nat.sub(Sl.Slice.links(two), 64n)}, Sa.One.word(Nat.add(k, 20n)), Sa.One.word(Nat.add(k, 21n)), Sa.One.word(Nat.add(k, 22n)), Sa.One.word(Nat.add(k, 44n)), Sa.One.word(Nat.add(k, 45n)), Sa.One.word(Nat.add(k, 103n))]
+  [Zo.Zone{True{}, 0, Nat.add(a, 6n), 5n}, Zo.Zone{True{}, 0, Nat.add(a, 64n), Nat.sub(Sl.Slice.links(two), 64n)}, Sa.One.word(Nat.add(k, 20n)), Sa.One.word(Nat.add(k, 21n)), Sa.One.word(Nat.add(k, 22n)), Sa.One.word(Nat.add(k, 44n)), Sa.One.word(Nat.add(k, 45n)), Sa.One.word(Nat.add(k, 103n)), Zo.Zone{True{}, 0, Nat.add(k, 96n), 4n}]
 
 # the word n of the slice, in a zone of q words from its word b on
 def one.at(+l: Nat, +two: Nat, +zs: Zo.Zones(), +n: Nat, +b: Nat, +q: Nat, +h6: Gc.Le(b, n), +hb: Gc.Le(1n+n, Nat.add(b, q)), +h: Gc.Le(1n+n, Sl.Slice.links(two)), +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), i: Oz.In(zs, Zo.Zone{True{}, 0, Nat.add(Start(l, two), b), q})) -> Yes(Tt.Writes(zs, 0, U32.add(Ko.Start(l, two), Gr.U(n)))):
