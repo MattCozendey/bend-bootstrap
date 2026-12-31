@@ -19,6 +19,10 @@ import ./gc_write.bend as Wr
 import ./gc_young.bend as Yo
 import ./gc_marks.bend as Mk
 import ./gc_reach.bend as Re
+import ./gc_ensure.bend as En
+import ./gc_inv.bend as In
+import ./gc_done.bend as Dn
+import ./gc_low.bend as Lw
 import ./gc_ops.bend as O
 import ./gc_fits.bend as Ft
 import ./gc_held.bend as Hd
@@ -299,3 +303,103 @@ def bound.of(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +full: Nat, +xs: Sp.Tree, +y
       %Equal.sym(Nat, Dest(y, b), b, ed) : Mj.Low.bound(y, q, g, a, _, u, Full.of(y, b, o, _, u, full), end)
       %Equal.sym(Nat, o, Rt.Layout.old(y), eo) : Mj.Low.bound(y, q, g, a, b, u, Full.of(y, b, _, b, u, full), end)
       Mj.bound.low(Nat.is_eq(b, Rt.Layout.old(y)), y, q, g, full, xs, a, t, top, b, u, end, bd0, k0, lt0, {==}, L.le.eq(Nat.add(t, u), top, tu), le, few, ub)
+
+# The registers of the lane
+# -------------------------
+
+def get.other(us: List<&2, Nt.Wd>, i: Nat, j: Nat, +w: Nt.Wd, +v: Nt.Wd, ne: {Nat.is_eq(i, j) == False{} : Bool}, e: {Nt.Wds.get(us, j) == Some{v} : Maybe<&2, Nt.Wd>}) -> {Nt.Wds.get(Nt.Wds.set(us, i, w), j) == Some{v} : Maybe<&2, Nt.Wd>}:
+  match us i j:
+    case Nil{} +i0 +j0:
+      K.none.some(Nt.Wd, {Nt.Wds.get(Nt.Wds.set(Nil{}, i0, w), j0) == Some{v} : Maybe<&2, Nt.Wd>}, v, e)
+    case Con{+x, +rest} 0n 0n:
+      K.ft({Nt.Wds.get(Con{w, rest}, 0n) == Some{v} : Maybe<&2, Nt.Wd>}, ne)
+    case Con{_, _} 0n 1n+_:
+      e
+    case Con{_, _} 1n+_ 0n:
+      e
+    case Con{_, rest} 1n+p 1n+q:
+      get.other(rest, p, q, w, v, ne, e)
+
+def placed.gaps(+us: List<&2, Nt.Wd>, q: R.Places, h: R.Placed(us, q)) -> R.Placed(With.gaps(us), q):
+  match q h:
+    case R.Places{+start, +lim, +old} Tuple{a, Tuple{b, c}}:
+      (get.other(us, 6n, 4n, Nt.Wd.num{0n}, Nt.Wd.adr{start}, {==}, a), (get.other(us, 6n, 9n, Nt.Wd.num{0n}, Nt.Wd.adr{lim}, {==}, b), get.other(us, 6n, 5n, Nt.Wd.num{0n}, Nt.Wd.adr{old}, {==}, c)))
+
+def placed.old(+us: List<&2, Nt.Wd>, +start: Nat, +lim: Nat, +o: Nat, +o2: Nat, h: R.Placed(us, R.Places{start, lim, o})) -> R.Placed(With.old(us, o2), R.Places{start, lim, o2}):
+  (a, (b, _)) = h
+  (get.other(us, 5n, 4n, Nt.Wd.adr{o2}, Nt.Wd.adr{start}, {==}, a), (get.other(us, 5n, 9n, Nt.Wd.adr{o2}, Nt.Wd.adr{lim}, {==}, b), get.set(us, 5n, Nt.Wd.adr{o2})))
+
+# The state after the slide
+# -------------------------
+
+def Own(+y: Rt.Layout, +b: Nat, +t: Nat, +ns: Spots(), +rest: Spots()) -> Spots():
+  Kp.app(Lw.Shift.spots(Nat.sub(t, Dest(y, b)), ns), rest)
+
+# when dn is True, all cells of the old space move
+def Fresh(dn: Bool, +o2: Nat, +d: Nat) -> Data:
+  match dn:
+    case True{}:
+      {o2 == d : Nat}
+    case False{}:
+      Unit
+
+def dense.low(dn: Bool, +start: Nat, +lim: Nat, +o2: Nat, +d: Nat, +m: List<&2, Nt.Wd>, +own: Spots(), +ks: Spots(), +zs: Sp.Tree, +u: Nat, fr: Fresh(dn, o2, d), hz: Sh.Sees.list(zs, m, Nil{}, own, ks, d), +eu: {u == Sp.Tree.count(zs) : Nat}, +n: Nat, +nz: Sp.Le(n, Sp.Tree.count(zs)), +xs: Sp.Tree, +pz: In.Parts(zs, xs)) ->
+  Lm.Dense(dn, R.Places{start, lim, o2}, m, own, ks, Nat.add(u, d), n, d, xs):
+  match dn:
+    case False{}:
+      Unit{}
+    case True{}:
+      +e = {fr : {o2 == d : Nat}}
+      %Equal.sym(Nat, o2, d, e) : Lm.Dense(True{}, R.Places{start, lim, _}, m, own, ks, Nat.add(u, d), n, d, xs)
+      (zs, (hz, (Equal.cong(Nat, Nat, k => Nat.add(k, d), Sp.Tree.count(zs), u, Equal.sym(Nat, u, Sp.Tree.count(zs), eu)), (K.le.refl(d), (L.le.right(n, u, d, (%Equal.sym(Nat, u, Sp.Tree.count(zs), eu) : Sp.Le(n, _); nz)), pz)))))
+
+# what is known before the scan: the cells ys from b to t move; rest are the lane's own cells that do not, with their mark; js are shown cells, closed, and enough for the roots
+def Moving(+y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +dn: Bool, +ks: Spots(), +m0: List<&2, Nt.Wd>, +m1: List<&2, Nt.Wd>, +us: List<&2, Nt.Wd>, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +b: Nat, +t: Nat, +full: Nat, +end: Nat, +ys: Spots(), +rest: Spots(), +js: Spots()) -> Data:
+  Sp.And(R.Placed(us, R.Places{start, lim, o}), Sp.And(Lm.Alone(lq, y, R.Places{start, lim, Olds(y, b, o)}), Sp.And(Lm.Places.fine(y, R.Places{start, lim, Olds(y, b, o)}, end), Sp.And({end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g),
+    Sp.And(Sp.And(Sp.Le(4n, Olds(y, b, o)), Sp.Le(Dest(y, b), t)), Sp.And(Yo.Shut(rest, Olds(y, b, o), Dest(y, b)), Sp.And(Sp.And(Sh.Cells(js), Sp.And(Sh.Closed(js, js, m0), Sh.Sub(js, ks))), Sp.And(Sp.And(Sh.High(ks), Sh.Stays(ks, m0, m1)),
+      Sp.And(Fresh(dn, Olds(y, b, o), Dest(y, b)), Sp.And(Sp.Le(Nat.add(Mk.Size(ys), Nat.add(Sp.Tree.count(xs), t)), end), Sp.And(Counted(lq, y, ys, Sp.Tree.count(xs), b, o, t), Sp.And(Re.Bound(y, lq, g, full), Mj.Later(y, lq, b, a, t, end))))))))))))))
+
+def Zone.of(+b: Nat, +t: Nat, +ys: Spots(), +old: Spots(), +xs: Sp.Tree, +fl: Nt.Wd, +m1: List<&2, Nt.Wd>) -> In.Zone:
+  +n = Sp.Tree.count(xs)
+  In.Zone{b, t, t, Nat.add(n, t), Nat.add(Mk.Size(ys), Nat.add(n, t)), ys, old, xs, fl, m1}
+
+# what the slide leaves in m3
+def Slid.is(+y: Rt.Layout, +b: Nat, +t: Nat, +ns: Spots(), +rest: Spots(), +js: Spots(), +ks: Spots(), +xs: Sp.Tree, +zs: Sp.Tree, +fl: Nt.Wd, +m2: List<&2, Nt.Wd>, +m3: List<&2, Nt.Wd>) -> Data:
+  +cs = Kp.app(Lw.Shift.spots(Nat.sub(t, Dest(y, b)), ns), Kp.app(rest, js))
+  Sp.And({Nt.Mem.get(m3, Nt.Flat.at()) == fl : Nt.Wd}, Sp.And(Sp.Holds.list(xs, m3, Nil{}, cs, Dest(y, b)), Sp.And(Sp.Holds.list(zs, m3, Nil{}, cs, Dest(y, b)), Sh.Stays(ks, m2, m3))))
+
+def after.slide(+y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +m0: List<&2, Nt.Wd>, +m1: List<&2, Nt.Wd>, +us: List<&2, Nt.Wd>, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +asks: Sp.Lim.asks(lq, xs, a), +few: Sp.Le(Sp.Tree.count(xs), Nu.n40()), +b: Nat, +t: Nat, +full: Nat, +end: Nat, +next: Nt.Wd,
+  +ys: Spots(), +rest: Spots(), +js: Spots(), mv: Moving(y, start, lim, o, lq, dn, ks, m0, m1, us, g, xs, a, b, t, full, end, ys, rest, js), +m2: List<&2, Nt.Wd>, +top: Nat, +ns: Spots(), +zs: Sp.Tree, new: Dn.Heap.new(Zone.of(b, t, ys, Kp.app(rest, js), xs, fl, m1), m2, top, ns, zs), +sm: Sh.Stays(ks, m1, m2),
+  +le: Sp.Le(top, Nat.add(Sp.Tree.words(xs), Nat.add(Sp.Tree.count(xs), t))), +m3: List<&2, Nt.Wd>, sl: Slid.is(y, b, t, ns, rest, js, ks, xs, zs, fl, m2, m3)) ->
+  Lm.Before(y, R.Places{start, lim, Olds(y, b, o)}, lq, fl, dn, ks, m0, Dest(y, b), a, m3, Low.rest(y, b, o, Nat.sub(top, t), full, end, next), g, With.old(us, Olds(y, b, o)), Own(y, b, t, ns, rest), xs):
+  (placed, (al, (pf, (+pg, (+ok, ((+four, +dt), (+shut, ((+cj, (+cl, +sj)), ((+hk, st), (+fr, (+he, (co, (bd, lt))))))))))))) = mv
+  (_, (_, (_, (+fit, (+sum, (+tens, (+pz, _))))))) = new
+  (+f3, (hx, (hz, s3))) = sl
+  +n = Sp.Tree.count(xs)
+  +d = Dest(y, b)
+  +o2 = Olds(y, b, o)
+  +x = Nat.sub(t, d)
+  +u = Nat.sub(top, t)
+  +cz = Sp.Tree.count(zs)
+  +qs = Lw.Shift.spots(x, ns)
+  +own = Kp.app(qs, rest)
+  +c = En.cap.of(g, end, ok, pg)
+  +te = K.le.trans(top, Nat.add(Mk.Size(ys), Nat.add(n, t)), end, tens, he)
+  +ntop = Wr.fit.le(ns, Nat.add(n, t), top, fit)
+  +tt = K.le.trans(t, Nat.add(n, t), top, L.le.up(n, t), ntop)
+  +tu = K.le.sub(t, top, tt)
+  +eu = Equal.trans(Nat, Nat.add(u, t), Nat.add(t, u), top, K.add.comm(u, t), tu)
+  +ex = Equal.trans(Nat, Nat.add(x, d), Nat.add(d, x), t, K.add.comm(x, d), K.le.sub(d, t, dt))
+  +fq = Mj.cells.low(ns, x, n, d, t, top, u, ex, eu, fit)
+  +ages = Yo.join(qs, rest, o2, d, Nat.add(n, d), Nat.add(u, d), fq, shut, L.le.up(n, d))
+  +od = L.fst(Sp.Le(o2, d), Sp.Le(d, Nat.add(u, d)), Wr.aged.from(own, o2, Nat.add(u, d), d, ages))
+  +ho = high.app(qs, rest, high.fit(qs, Nat.add(n, d), Nat.add(u, d), K.le.trans(4n, d, Nat.add(n, d), K.le.trans(4n, o2, d, four, od), L.le.up(n, d)), fq), high.shut(rest, o2, d, four, shut))
+  +s0 = stays.trans(ks, m0, m2, m3, stays.trans(ks, m0, m1, m2, st, sm), s3)
+  +eq = {K.app.assoc(Sp.Spot, qs, rest, js) : {Kp.app(Kp.app(qs, rest), js) == Kp.app(qs, Kp.app(rest, js)) : Spots()}}
+  +seex = sees.of(xs, m0, m3, own, js, ks, d, cj, cl, sj, hk, ho, s0, (%Equal.sym(Spots(), Kp.app(own, js), Kp.app(qs, Kp.app(rest, js)), eq) : Sp.Holds.list(xs, m3, Nil{}, _, d); hx))
+  +seez = sees.of(zs, m0, m3, own, js, ks, d, cj, cl, sj, hk, ho, s0, (%Equal.sym(Spots(), Kp.app(own, js), Kp.app(qs, Kp.app(rest, js)), eq) : Sp.Holds.list(zs, m3, Nil{}, _, d); hz))
+  +euz = Lw.sub.of(t, cz, top, Equal.trans(Nat, Nat.add(t, cz), Nat.add(cz, t), top, K.add.comm(t, cz), sum))
+  +nz = L.le.less(t, n, cz, L.lin([t, n, cz, top], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{0n}, L.V{2n}}, [L.F{L.P{L.V{1n}, L.V{0n}}, L.V{3n}}, L.F{L.V{3n}, L.P{L.V{2n}, L.V{0n}}}], (ntop, (L.eq.le(top, Nat.add(cz, t), sum), Unit{})), {==}))
+  +ud = K.le.trans(Nat.add(u, d), top, end, (%eu : Sp.Le(Nat.add(u, d), _); K.le.mono(u, d, t, dt)), te)
+  (placed.old(us, start, lim, o, o2, placed), (al, (pf, (seex, (f3, (s0, (dense.low(dn, start, lim, o2, d, m3, own, ks, zs, u, fr, seez, euz, n, nz, xs, pz),
+    (pg, (c, (ok, (({==}, ({==}, ages)), (ud, (Wr.fit.le(qs, Nat.add(n, d), Nat.add(u, d), fq), bound.of(y, lq, g, full, xs, ys, a, t, top, b, o, end, co, bd, asks, lt, tt, tens, le, few))))))))))))))
