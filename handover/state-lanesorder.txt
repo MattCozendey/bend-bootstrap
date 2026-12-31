@@ -36,3 +36,12 @@ STATE OF 2026-12-31, 16:00 (this part is newer than all above)
        At.last = 0, and N.Alone has the checkpoint. Turn.law is about the shader, so its proof begins on the new base.
  TESTED  The first text (4c70f5473) on real states, with the shader of base 50f6d183: work_even, keep, turns.bend with three responses; 1 to 4000 turns, 1 to 8 lanes: no clause false. keep11 was cut off after 90 s. The parts that are
        new since then (Near, Says, Driver) were not run on real states.
+
+STATE OF 2026-12-31, 16:10 (newer than the part before)
+ BASE  bcd93ec45 of wip/lanescells is merged, as the supervisor named it. Boots and Host.law are on it: lanes_boots.bend 2506, lanes_boots_act.bend 1039, lanes_boots_host.bend 2517, all found in their own books.
+ SOLO  lanes_solo.bend, 2037 of 2037: Way is the Road for both modules; `road`: a Way is a Road; `switch`: at the change of the module a Way gives Boots for the epoch 0 and the bank 1. Its other case, a call that was, is
+       `first` of lanes_first.bend (lanesslice), which is not on this branch: it must first follow N.Alone with the checkpoint.
+ OPEN  a Way exists once control has the slices, and a dispatch of Wait.shader keeps it (lanesslice has the turns: wait.bend). The word 1 of control as a law of its own.
+ OTHERS  Turn.law: simfacts. Done.law: rolecall; it is false until N.Host.puts asks that word 0 is 0 or 4 (lanescells).
+ TESTED  on the shader of 385d4080, no clause false: the lane machine alone (work_even 500:8 and 1:8, keep 40:8, turns 4000:8 and 900:8,700:3,50:1), and files with both modules (work_even 1:8, keep 40:8, turns 3:8,300:8).
+       keep11 9:8,300:3 was cut off after 100 s. Snapshots between dispatches only: the Road and Near were not run.
