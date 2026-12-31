@@ -1086,7 +1086,7 @@ def prog_env.same3(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places,
   +m: Mm.Buffers, +m2: Mm.Buffers, +s3: Bl.Same3(m, m2), henv: Ic.ProgEnv(c, ds, top, ps, ls, ms, m)) ->
   Ic.ProgEnv(c, ds, top, ps, ls, ms, m2):
   (hv, (ht8, (ht24, (hloc, (hlok, (hbl, (hdist, hin))))))) = henv
-  (hv, (ht8, (ht24, (hloc, (hlok, (hbl, (hdist, bodies.in.same3(Ls.Source.bodies(c), Re.Nums{ps, ls, ms}, m, m2, s3, hin))))))))
+  (hv, (ht8, (ht24, (hloc, (hlok, (hbl, (hdist, bodies.in.same3(Ly.Source.here(Re.Nums{ps, ls, ms}, c), Re.Nums{ps, ls, ms}, m, m2, s3, hin))))))))
 
 # Finding a function's Place.at from Fun.find + Ly.BodiesIn(Source.bodies(c), n, m)
 
@@ -1155,18 +1155,18 @@ def fun.mem.app.split(xs: List<&2, Nt.Fun>, +ys: List<&2, Nt.Fun>, +x: Nt.Fun, h
       fun.mem.app.step(d, rest, ys, x, fun.mem.app.split(rest, ys, x, hr))
 
 def body.in.of.funs(fs: List<&2, Nt.Fun>, +r: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, +x: Nt.Fun,
-  hm: FunMem(x, fs), hin: Ly.BodiesIn(Ls.Funs.bodies(fs, r), n, m)) -> Ly.BodyIn(n, m, Cd.Fun.body(x)):
+  hm: FunMem(x, fs), hin: Ly.BodiesIn(Ly.Funs.here(n, fs, r), n, m)) -> Ly.BodyIn(n, m, Ly.Fun.here(n, x)):
   match fs hm hin:
     case Nil{} e _:
-      Empty.absurd(Ly.BodyIn(n, m, Cd.Fun.body(x)), e)
+      Empty.absurd(Ly.BodyIn(n, m, Ly.Fun.here(n, x)), e)
     case Con{_, _} Inl{eq} Tuple{hb, _}:
-      %eq : Ly.BodyIn(n, m, Cd.Fun.body(_))
+      %eq : Ly.BodyIn(n, m, Ly.Fun.here(n, _))
       hb
     case Con{_, +rest} Inr{hr} Tuple{_, hin_r}:
       body.in.of.funs(rest, r, n, m, x, hr, hin_r)
 
 def bodies.in.drop.funs(fs: List<&2, Nt.Fun>, +r: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers,
-  hin: Ly.BodiesIn(Ls.Funs.bodies(fs, r), n, m)) -> Ly.BodiesIn(r, n, m):
+  hin: Ly.BodiesIn(Ly.Funs.here(n, fs, r), n, m)) -> Ly.BodiesIn(r, n, m):
   match fs hin:
     case Nil{} hr:
       hr
@@ -1174,66 +1174,66 @@ def bodies.in.drop.funs(fs: List<&2, Nt.Fun>, +r: List<&2, Cd.Body>, +n: Re.Nums
       bodies.in.drop.funs(rest, r, n, m, hr)
 
 def body.in.of.parts.step(+fs: List<&2, Nt.Fun>, +rest: List<&2, Nt.Part>, +r: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, +x: Nt.Fun,
-  hin0: Ly.BodiesIn(Ls.Funs.bodies(fs, Ls.Parts.bodies(rest, r)), n, m),
-  hrec: FunMem(x, Nt.Parts.funs(rest)) -> Ly.BodiesIn(Ls.Parts.bodies(rest, r), n, m) -> Ly.BodyIn(n, m, Cd.Fun.body(x)),
-  sp: Either<&2, &2, FunMem(x, fs), FunMem(x, Nt.Parts.funs(rest))>) -> Ly.BodyIn(n, m, Cd.Fun.body(x)):
+  hin0: Ly.BodiesIn(Ly.Funs.here(n, fs, Ly.Parts.here(n, rest, r)), n, m),
+  hrec: FunMem(x, Nt.Parts.funs(rest)) -> Ly.BodiesIn(Ly.Parts.here(n, rest, r), n, m) -> Ly.BodyIn(n, m, Ly.Fun.here(n, x)),
+  sp: Either<&2, &2, FunMem(x, fs), FunMem(x, Nt.Parts.funs(rest))>) -> Ly.BodyIn(n, m, Ly.Fun.here(n, x)):
   match sp:
     case Inl{hfs}:
-      body.in.of.funs(fs, Ls.Parts.bodies(rest, r), n, m, x, hfs, hin0)
+      body.in.of.funs(fs, Ly.Parts.here(n, rest, r), n, m, x, hfs, hin0)
     case Inr{hrest}:
-      hrec(hrest)(bodies.in.drop.funs(fs, Ls.Parts.bodies(rest, r), n, m, hin0))
+      hrec(hrest)(bodies.in.drop.funs(fs, Ly.Parts.here(n, rest, r), n, m, hin0))
 
 def body.in.of.parts(ps: List<&2, Nt.Part>, +r: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, +x: Nt.Fun,
-  hm: FunMem(x, Nt.Parts.funs(ps)), hin: Ly.BodiesIn(Ls.Parts.bodies(ps, r), n, m)) -> Ly.BodyIn(n, m, Cd.Fun.body(x)):
+  hm: FunMem(x, Nt.Parts.funs(ps)), hin: Ly.BodiesIn(Ly.Parts.here(n, ps, r), n, m)) -> Ly.BodyIn(n, m, Ly.Fun.here(n, x)):
   match ps hm hin:
     case Nil{} e _:
-      Empty.absurd(Ly.BodyIn(n, m, Cd.Fun.body(x)), e)
+      Empty.absurd(Ly.BodyIn(n, m, Ly.Fun.here(n, x)), e)
     case Con{Nt.Part{_, +fs}, +rest} hm0 hin0:
       body.in.of.parts.step(fs, rest, r, n, m, x, hin0, hr => hi => body.in.of.parts(rest, r, n, m, x, hr, hi),
         fun.mem.app.split(fs, Nt.Parts.funs(rest), x, hm0))
 
 def bodies.in.drop.parts(ps: List<&2, Nt.Part>, +r: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers,
-  hin: Ly.BodiesIn(Ls.Parts.bodies(ps, r), n, m)) -> Ly.BodiesIn(r, n, m):
+  hin: Ly.BodiesIn(Ly.Parts.here(n, ps, r), n, m)) -> Ly.BodiesIn(r, n, m):
   match ps hin:
     case Nil{} hr:
       hr
     case Con{Nt.Part{_, +fs}, +rest} hin0:
-      bodies.in.drop.parts(rest, r, n, m, bodies.in.drop.funs(fs, Ls.Parts.bodies(rest, r), n, m, hin0))
+      bodies.in.drop.parts(rest, r, n, m, bodies.in.drop.funs(fs, Ly.Parts.here(n, rest, r), n, m, hin0))
 
 def body.in.of.rs_ss(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>, +n: Re.Nums, +m: Mm.Buffers, +x: Nt.Fun,
-  hin_rs: Ly.BodiesIn(Ls.Funs.bodies(rs, Ls.Funs.bodies(ss, Nil{})), n, m),
-  sp: Either<&2, &2, FunMem(x, rs), FunMem(x, ss)>) -> Ly.BodyIn(n, m, Cd.Fun.body(x)):
+  hin_rs: Ly.BodiesIn(Ly.Funs.here(n, rs, Ly.Funs.here(n, ss, Nil{})), n, m),
+  sp: Either<&2, &2, FunMem(x, rs), FunMem(x, ss)>) -> Ly.BodyIn(n, m, Ly.Fun.here(n, x)):
   match sp:
     case Inl{hrs}:
-      body.in.of.funs(rs, Ls.Funs.bodies(ss, Nil{}), n, m, x, hrs, hin_rs)
+      body.in.of.funs(rs, Ly.Funs.here(n, ss, Nil{}), n, m, x, hrs, hin_rs)
     case Inr{hss}:
-      body.in.of.funs(ss, Nil{}, n, m, x, hss, bodies.in.drop.funs(rs, Ls.Funs.bodies(ss, Nil{}), n, m, hin_rs))
+      body.in.of.funs(ss, Nil{}, n, m, x, hss, bodies.in.drop.funs(rs, Ly.Funs.here(n, ss, Nil{}), n, m, hin_rs))
 
 def body.in.of.source.step(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>, +ps: List<&2, Nt.Part>, +n: Re.Nums, +m: Mm.Buffers, +x: Nt.Fun,
-  hin0: Ly.BodiesIn(Ls.Parts.bodies(ps, Ls.Funs.bodies(rs, Ls.Funs.bodies(ss, Nil{}))), n, m),
-  sp: Either<&2, &2, FunMem(x, List.append(&2, Nt.Fun, rs, ss)), FunMem(x, Nt.Parts.funs(ps))>) -> Ly.BodyIn(n, m, Cd.Fun.body(x)):
+  hin0: Ly.BodiesIn(Ly.Parts.here(n, ps, Ly.Funs.here(n, rs, Ly.Funs.here(n, ss, Nil{}))), n, m),
+  sp: Either<&2, &2, FunMem(x, List.append(&2, Nt.Fun, rs, ss)), FunMem(x, Nt.Parts.funs(ps))>) -> Ly.BodyIn(n, m, Ly.Fun.here(n, x)):
   match sp:
     case Inl{hrss}:
-      body.in.of.rs_ss(rs, ss, n, m, x, bodies.in.drop.parts(ps, Ls.Funs.bodies(rs, Ls.Funs.bodies(ss, Nil{})), n, m, hin0),
+      body.in.of.rs_ss(rs, ss, n, m, x, bodies.in.drop.parts(ps, Ly.Funs.here(n, rs, Ly.Funs.here(n, ss, Nil{})), n, m, hin0),
         fun.mem.app.split(rs, ss, x, hrss))
     case Inr{hps}:
-      body.in.of.parts(ps, Ls.Funs.bodies(rs, Ls.Funs.bodies(ss, Nil{})), n, m, x, hps, hin0)
+      body.in.of.parts(ps, Ly.Funs.here(n, rs, Ly.Funs.here(n, ss, Nil{})), n, m, x, hps, hin0)
 
 def body.in.of.source(c: Rp.Source, +n: Re.Nums, +m: Mm.Buffers, +x: Nt.Fun,
-  hm: FunMem(x, Program.funs(c)), hin: Ly.BodiesIn(Ls.Source.bodies(c), n, m)) -> Ly.BodyIn(n, m, Cd.Fun.body(x)):
+  hm: FunMem(x, Program.funs(c)), hin: Ly.BodiesIn(Ly.Source.here(n, c), n, m)) -> Ly.BodyIn(n, m, Ly.Fun.here(n, x)):
   match c hm hin:
     case Rp.Source{+rs, +ss, +ps} hm0 hin0:
       body.in.of.source.step(rs, ss, ps, n, m, x, hin0,
         fun.mem.app.split(List.append(&2, Nt.Fun, rs, ss), Nt.Parts.funs(ps), x, hm0))
 
 def body.in.place.out(o: Cd.Out, +f: Nt.Fn, +ar: Nat, +n: Re.Nums, +m: Mm.Buffers,
-  hb: Ly.BodyIn(n, m, Cd.Out.body(o, f, ar))) -> Sigma<&2, &2, U32, at => Re.Place.at(n, f, at)>:
+  hb: Ly.BodyIn(n, m, Cd.Out.body(Re.Out.here(Re.Nums.at(n, f), o), f, ar))) -> Sigma<&2, &2, U32, at => Re.Place.at(n, f, at)>:
   match o hb:
     case Cd.Out{_, _, _} Tuple{+at, Tuple{hpl, _}}:
       (at, hpl)
 
 def body.in.place(+f: Nt.Fn, +ar: Nat, +bd: Nt.Ins, +n: Re.Nums, +m: Mm.Buffers,
-  hb: Ly.BodyIn(n, m, Cd.Fun.body(Nt.Fun{f, ar, bd}))) -> Sigma<&2, &2, U32, at => Re.Place.at(n, f, at)>:
+  hb: Ly.BodyIn(n, m, Ly.Fun.here(n, Nt.Fun{f, ar, bd}))) -> Sigma<&2, &2, U32, at => Re.Place.at(n, f, at)>:
   body.in.place.out(Cd.Ins.code(bd, ar, Cd.Out{0, ar, Nil{}}), f, ar, n, m, hb)
 
 # Extract Fun.find == Some{Fun{f, ar, body}} from Fun.is_in == True
@@ -1623,12 +1623,12 @@ def dup.block(xs: List<&2, Cd.Instr>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc
   match xs hb:
     case Nil{} Unit{}:
       (Unit{}, Unit{})
-    case Con{Cd.Instr{o, x, y, e, d}, rest} Tuple{+c1, Tuple{+c2, tail}}:
+    case Con{Cd.Instr{+o, +x, +y, +e, +d}, rest} Tuple{+c1, Tuple{+c2, tail}}:
       +at = U32.sub(kc, pc)
       +mx = Cd.Ref.mode(x, at)
       +my = Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(mx)))
       dup.block.pair(
-        De.Code(De.Link.words(Cd.Modes.instr(mx, my, Ma.Op.number(o), e, d, Nil{}), n, Nil{}), m, pc),
+        De.Code(De.Link.words(Cd.Modes.instr(mx, my, Ma.Op.number(Re.Op.here(n, o, d)), e, d, Nil{}), n, Nil{}), m, pc),
         De.Code(De.Link.words(Re.Pool(n, x, Re.Pool(n, y, Nil{})), n, Nil{}), m, kc),
         Bl.Block(rest, n, m, U32.add(pc, 4), U32.add(kc, Bl.Mode.consts(mx, my))),
         c1, c2, dup.block(rest, n, m, U32.add(pc, 4), U32.add(kc, Bl.Mode.consts(mx, my)), tail))
@@ -3104,7 +3104,10 @@ def compiled.prog.at(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n
   with.bodies.in.all(CompiledProgOf(c_src, ds, w, top, ps, ls, linked), b_boot, b_turn, Ls.Source.bodies(c_src),
     Re.Nums{ps, ls, Nil{}}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)),
     hin,
-    hb_turn => +hbin_bs =>
+    hb_turn => hbin_raw =>
+      +hbin_bs : Ly.BodiesIn(Ly.Source.here(Re.Nums{ps, ls, Nil{}}, c_src), Re.Nums{ps, ls, Nil{}}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked))) =
+        (%Equal.sym(List<&2, Cd.Body>, Ly.Source.here(Re.Nums{ps, ls, Nil{}}, c_src), Ls.Source.bodies(c_src), Ly.source.plain(c_src, ps, ls)) :
+          Ly.BodiesIn(_, Re.Nums{ps, ls, Nil{}}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked))); hbin_raw)
       with.out.body.in(CompiledProgOf(c_src, ds, w, top, ps, ls, linked), Lk.Turn.out(), Lk.Fn.turn(), 0n,
         Re.Nums{ps, ls, Nil{}}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)),
         (%eb_turn : Ly.BodyIn(Re.Nums{ps, ls, Nil{}}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), _); hb_turn),
@@ -3291,12 +3294,14 @@ def compiled.prog.of(+c_src: Rp.Source, +ds: List<&2, Nat>, +most_c: U32, +w: Li
               compiled.prog.top(c_src, ds, most_c, w, regs, lim, code, Lk.Bodies.top(Ls.Source.bodies(c_src), 8n),
                 valid0, eregs, {==}, ew0, hlim0, hpok))))
 
-def boot.code.extract.go(+b_boot: Cd.Body, +ps: Pl.Places, +lt: Lb.Labels, +linked: List<&2, U32>, +m: Mm.Buffers,
-  boots: Boots(b_boot, ps, lt, linked), hc: De.Code(linked, m, 5)) ->
-  De.Code(De.Link.words(Re.Body.here(Re.Nums{ps, lt, Nil{}}, Ly.Body.ws(b_boot)), Re.Nums{ps, lt, Nil{}}, Nil{}), m, 5):
+def boot.code.extract.go(+o: Cd.Out, +f: Nt.Fn, +k: Nat, +ps: Pl.Places, +lt: Lb.Labels, +linked: List<&2, U32>, +m: Mm.Buffers,
+  boots: Boots(Cd.Out.body(o, f, k), ps, lt, linked), hc: De.Code(linked, m, 5)) ->
+  De.Code(De.Link.words(Re.Body.here(Re.Nums{ps, lt, Nil{}}, Ly.Body.ws(Cd.Out.body(Re.Out.here(Re.Nums{ps, lt, Nil{}}, o), f, k))), Re.Nums{ps, lt, Nil{}}, Nil{}), m, 5):
   (+more, e) = boots
-  %Equal.sym(List<&2, Cd.Word32>, Re.Body.here(Re.Nums{ps, lt, Nil{}}, Ly.Body.ws(b_boot)), Ly.Body.ws(b_boot), Hd.body.plain(Ly.Body.ws(b_boot), ps, lt)) : De.Code(De.Link.words(_, Re.Nums{ps, lt, Nil{}}, Nil{}), m, 5)
-  Mv.linked.prefix(Ly.Body.ws(b_boot), Re.Nums{ps, lt, Nil{}}, more, m, 5, (%e : De.Code(_, m, 5); hc))
+  +ws = Ly.Body.ws(Cd.Out.body(o, f, k))
+  %Equal.sym(Cd.Out, Re.Out.here(Re.Nums{ps, lt, Nil{}}, o), o, Ly.out.plain(o, ps, lt)) : De.Code(De.Link.words(Re.Body.here(Re.Nums{ps, lt, Nil{}}, Ly.Body.ws(Cd.Out.body(_, f, k))), Re.Nums{ps, lt, Nil{}}, Nil{}), m, 5)
+  %Equal.sym(List<&2, Cd.Word32>, Re.Body.here(Re.Nums{ps, lt, Nil{}}, ws), ws, Hd.body.plain(ws, ps, lt)) : De.Code(De.Link.words(_, Re.Nums{ps, lt, Nil{}}, Nil{}), m, 5)
+  Mv.linked.prefix(ws, Re.Nums{ps, lt, Nil{}}, more, m, 5, (%e : De.Code(_, m, 5); hc))
 
 def prog.run.if.true(+nf: Nat, +ps: List<&2, Nt.Part>, +alloc: Nat, +run: Nat, +gs: List<&2, Nt.Wd>, +pages: Nat,
   +i: Re.Bs(), +rs: Md.Bytes(), +max: Nat, +oks: List<&2, Bool>,
@@ -3415,7 +3420,7 @@ def run.ends_only.ok(ok: Bool, +fb: Nat,
                 Bt.start.boot.run(regs, top, Re.Nums{ps, ls, Nil{}}, at_turn, U32.to_nat(most), Nil{}, linked, rounds, grows, Con{i, rs}, most,
                   hpl_turn, elen_regs, hrok, ht24, hmost_lt, lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen0,
                   +mb => hcd => boot.code.extract.go(
-                    Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n),
+                    Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n,
                     ps, ls, linked, mb, elinked, hcd)),
                 +kb => _ => eoom =>
                   with.early(EndsOnlyGoal(c, w, f, i, rs, m, grows, True{}, rounds, k, order),
@@ -3569,7 +3574,7 @@ def run.ends_when.ok(+limit: U32, +full: {limit == O.Page.never() : U32}, ok: Bo
                 Bt.start.boot.run(regs, top, Re.Nums{ps, ls, Nil{}}, at_turn, U32.to_nat(most), Nil{}, linked, rounds, grows, Con{i, rs}, most,
                   hpl_turn, elen_regs, hrok, ht24, hmost_lt, lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen0,
                   +mb => hcd => boot.code.extract.go(
-                    Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n),
+                    Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n,
                     ps, ls, linked, mb, elinked, hcd)),
                 +kb => hkb => eoom =>
                   (Nil{}, known => Inr{Inl{
@@ -3823,7 +3828,7 @@ def run.enough.branch(+limit: U32, +full: {limit == O.Page.never() : U32}, has33
                 Bt.start.boot.run(regs, top, Re.Nums{ps, ls, Nil{}}, at_turn, U32.to_nat(most), Nil{}, linked, rounds, grows, Con{i, rs}, most,
                   hpl_turn, elen_regs, hrok, ht24, hmost_lt, lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen0,
                   +mb => hcd => boot.code.extract.go(
-                    Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n),
+                    Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n,
                     ps, ls, linked, mb, elinked, hcd)),
                 +kb => hkb => eoom =>
                   %Equal.sym(Oc.Outcome, Ls.End.outcome(Nt.Program.run(nf, prog, i, rs, Ls.Pages(m), Nil{})), Oc.Outcome.out_of_memory{}, eout_m) :
@@ -3874,7 +3879,7 @@ def run.enough.branch(+limit: U32, +full: {limit == O.Page.never() : U32}, has33
                 Bt.start.boot.ok(regs, top, Re.Nums{ps, ls, Nil{}}, at_turn, U32.to_nat(most), Nil{}, linked, rounds, grows, Con{i, rs}, most,
                   hpl_turn, elen_regs, hrok, ht24, grants, hmost_fp, hmost_33, hmost_1, hmost_lt, lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen0,
                   +mb => hcd => boot.code.extract.go(
-                    Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n),
+                    Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n,
                     ps, ls, linked, mb, elinked, hcd)),
                 +gs_b => hgr_b => +kb => +mb => hkb => +s3_b => s2_b => sm1_b => sm2_b => r5_b => hinv_b => hat_b =>
                   +htop5 = Li.le([top], [Li.Two{Li.E.k{8n}, Li.E.v{0n}}], Li.E.k{5n}, Li.E.v{0n}, (ht8, Unit{}), {==})

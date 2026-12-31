@@ -919,7 +919,7 @@ def env_ok.like(+ev: Env, +f: Nt.Fn, +cl: Cal, +m: Mm.Buffers, +d: Nat, h: EnvOk
   (hm, ((hv, (h8, (h24, (hl, (hk, (hb, (hd, hin))))))), rest)) = h
   +bs = Ls.Source.bodies(Env.c(ev))
   (hm, ((hv, (h8, (h24, (hl, (hk, (Al.bodies.labels.like(bs, Env.ps(ev), Env.ls(ev), Env.ms(ev), Re.Marks.at(Env.ms(ev), f), hb),
-    (hd, Al.bodies.like(bs, f, Env.ps(ev), Env.ls(ev), Env.ms(ev), m, hin)))))))), rest))
+    (hd, Al.source.like(Env.c(ev), f, Env.ps(ev), Env.ls(ev), Env.ms(ev), m, hin)))))))), rest))
 
 def out.back(+b: Nat, +nf: Nat, +ev: Env, +f: Nt.Fn, +cl: Cal, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: St, +mc: Mch,
   sub: ExecOut(b, nf, Env.at(ev, f), cl, body, vs, st, mc)) -> ExecOut(b, nf, ev, cl, body, vs, st, mc):

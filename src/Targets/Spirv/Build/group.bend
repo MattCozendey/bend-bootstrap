@@ -76,25 +76,54 @@ def Words.flags(ws: List<&2, Cd.Word32>, +t: Bt.BitTree<Fk.Entry>, +u: Loud(), +
     case vs:
       vs
 
-# whether the first word x is of a jump that says where it goes
-def Word.is_jump(+x: U32) -> Bool:
-  U32.is_lt(U32.sub(U32.and(x, 255), 62), 3)
+# the operation o, or a jump with a mark: the machine does the same, and sees that it goes to a function of a def
+def Op.mark(o: Ma.Op, z: Bool) -> Ma.Op:
+  match o:
+    case Ma.Op.jump{}:
+      Bool.pick(Ma.Op, z, Ma.Op.no{Ma.Op.jump{}}, Ma.Op.jump{})
+    case Ma.Op.jump_one{}:
+      Bool.pick(Ma.Op, z, Ma.Op.no{Ma.Op.jump_one{}}, Ma.Op.jump_one{})
+    case Ma.Op.jump_two{}:
+      Bool.pick(Ma.Op, z, Ma.Op.no{Ma.Op.jump_two{}}, Ma.Op.jump_two{})
+    case p:
+      p
 
-# the instructions ws, with a mark on each jump to a function of a def
-def Words.marks(ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
-  match ws:
-    case Con{Cd.Word32.k{+o}, Con{a, Con{b, Con{Cd.Word32.fn{Nt.Fn.def{s, k, u}}, rest}}}}:
-      Con{Cd.Word32.k{Bool.pick(U32, Word.is_jump(o), U32.or(o, 128), o)}, Con{a, Con{b, Con{Cd.Word32.fn{Nt.Fn.def{s, k, u}}, Words.marks(rest)}}}}
-    case Con{o, Con{a, Con{b, Con{d, rest}}}}:
-      Con{o, Con{a, Con{b, Con{d, Words.marks(rest)}}}}
-    case vs:
-      vs
+def Op.to(o: Ma.Op, d: Cd.Word32, z: Bool) -> Ma.Op:
+  match d:
+    case Cd.Word32.fn{Nt.Fn.def{_, _, _}}:
+      Op.mark(o, z)
+    case _:
+      o
+
+def Instrs.mark(xs: List<&2, Cd.Instr>) -> List<&2, Cd.Instr>:
+  match xs:
+    case Nil{}:
+      Nil{}
+    case Con{Cd.Instr{o, x, y, e, +d}, rest}:
+      Con{Cd.Instr{Op.to(o, d, True{}), x, y, e, d}, Instrs.mark(rest)}
+
+def Out.mark(o: Cd.Out) -> Cd.Out:
+  match o:
+    case Cd.Out{n, top, xs}:
+      Cd.Out{n, top, Instrs.mark(xs)}
+
+def Fun.body(f: Nt.Fun) -> Cd.Body:
+  match f:
+    case Nt.Fun{g, +n, c}:
+      Cd.Out.body(Out.mark(Cd.Ins.code(c, n, Cd.Out{0, n, Nil{}})), g, n)
+
+def Funs.bodies(fs: List<&2, Nt.Fun>) -> List<&2, Cd.Body>:
+  match fs:
+    case Nil{}:
+      Nil{}
+    case Con{f, rest}:
+      Con{Fun.body(f), Funs.bodies(rest)}
 
 # the words ws of a body: how many values it has, and then its code
 def Body.flags(ws: List<&2, Cd.Word32>, +t: Bt.BitTree<Fk.Entry>, +u: Loud(), +gs: List<&2, Nc.Rejoin>) -> List<&2, Cd.Word32>:
   match ws:
     case Con{n, rest}:
-      Con{n, Words.marks(Words.flags(rest, t, u, gs))}
+      Con{n, Words.flags(rest, t, u, gs)}
     case Nil{}:
       Nil{}
 
@@ -390,7 +419,7 @@ def Blocks.loud(bs: List<&2, Fl.Block>, t: Loud()) -> Loud():
       Blocks.loud(rest, Code.loud(c, t))
 
 def Obj.of.in(+bs: List<&2, Fl.Block>) -> List<&2, Cd.Body>:
-  Bodies.flags(Bui.Obj.of(Sl.Blocks.sel(bs)), Fk.Frames.index(bs, Bt.BitTree.none{}), Blocks.loud(bs, Bt.BitTree.none{}))
+  Bodies.flags(Funs.bodies(Sl.Blocks.sel(bs)), Fk.Frames.index(bs, Bt.BitTree.none{}), Blocks.loud(bs, Bt.BitTree.none{}))
 
 def Obj.of(bs: List<&2, Fl.Block>) -> List<&2, Cd.Body>:
   Obj.of.in(Blocks.hoist(Sl.Home.blocks(~Tune.limits(), bs)))

@@ -15,6 +15,7 @@ import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../../shared/word.bend as Wo
 import ../../Code/impl.bend as Cd
+import ../../Build/group.bend as Bg
 import ../impl.bend as Lk
 import ./buffers.bend as Bf
 import ./rel.bend as Re
@@ -41,9 +42,18 @@ def Block(xs: List<&2, Cd.Instr>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U3
       +mx = Cd.Ref.mode(x, at)
       +a2 = U32.add(at, Cd.Mode.size(mx))
       +my = Cd.Ref.mode(y, a2)
-      K.P2(De.Code(De.Link.words(Cd.Modes.instr(mx, my, Ma.Op.number(o), e, d, Nil{}), n, Nil{}), m, pc),
+      K.P2(De.Code(De.Link.words(Cd.Modes.instr(mx, my, Ma.Op.number(Re.Op.here(n, o, d)), e, d, Nil{}), n, Nil{}), m, pc),
         K.P2(De.Code(De.Link.words(Re.Pool(n, x, Re.Pool(n, y, Nil{})), n, Nil{}), m, kc),
           Block(rest, n, m, U32.add(pc, 4), U32.add(kc, Mode.consts(mx, my)))))
+
+# an operation that is no jump has no mark
+def op.same(d: Cd.Word32, +o: Ma.Op, +z: Bool, e: {Bg.Op.mark(o, z) == o : Ma.Op}) -> {Bg.Op.to(o, d, z) == o : Ma.Op}:
+  match d:
+    case Cd.Word32.k{_}: {==}
+    case Cd.Word32.label{_}: {==}
+    case Cd.Word32.high{_, _}: {==}
+    case Cd.Word32.fn{Nt.Fn.rt{_}}: {==}
+    case Cd.Word32.fn{Nt.Fn.def{_, _, _}}: e
 
 # Universal buffer-3 preservation
 # -------------------------------
@@ -84,7 +94,7 @@ def block.same3(xs: List<&2, Cd.Instr>, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buf
       +mx = Cd.Ref.mode(x, at)
       +a2 = U32.add(at, Cd.Mode.size(mx))
       +my = Cd.Ref.mode(y, a2)
-      (code.same3(De.Link.words(Cd.Modes.instr(mx, my, Ma.Op.number(o), e, d, Nil{}), n, Nil{}), m, m2, pc, same, hc),
+      (code.same3(De.Link.words(Cd.Modes.instr(mx, my, Ma.Op.number(Re.Op.here(n, o, d)), e, d, Nil{}), n, Nil{}), m, m2, pc, same, hc),
        (code.same3(De.Link.words(Re.Pool(n, x, Re.Pool(n, y, Nil{})), n, Nil{}), m, m2, kc, same, hk),
         block.same3(rest, n, m, m2, U32.add(pc, 4), U32.add(kc, Mode.consts(mx, my)), same, hr)))
 
