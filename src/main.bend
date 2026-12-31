@@ -295,6 +295,8 @@ import ./Targets/shared/roles/proofs/never_end.bend as RolesNeverEnd
 import ./Targets/shared/roles/proofs/offer_gives.bend as RolesOfferGives
 import ./Targets/shared/roles/proofs/never_held.bend as RolesNeverHeld
 import ./Targets/shared/roles/proofs/never_live.bend as RolesNeverLive
+import ./Targets/shared/roles/proofs/kinds_left.bend as RolesKindsLeft
+import ./Targets/shared/roles/proofs/kinds_live.bend as RolesKindsLive
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)

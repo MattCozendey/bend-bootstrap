@@ -3,7 +3,7 @@
 #
 # helper_step.bend has Work.step.law with the number of steps.bend, which says nothing. Here it is with the bound of ends_law.bend, for which Ends.law is
 # proven, with the laws of the stretches (work_all.bend) and with what the program of a helper is (built.bend). LEMMA step: the law of one step. LEMMAS wasm,
-# spirv: Work.law of both targets, from Never.law and Kinds.law alone.
+# spirv: Work.law of both targets, from Turns.live of never_live.bend alone.
 
 import Base
 import ../../../Pair/role.bend as Ro
@@ -30,7 +30,7 @@ def Steps(+r: Sa.Role) -> Nat -> Nat -> Nat:
 def Most(+r: Sa.Role) -> Nat:
   Si.Big(Si.Max(r))
 
-# the two facts of the source program as often as asked
+# Turns.live as often as asked
 def Stock() -> Type:
   @+n: Nat -> Al.Facts(n)
 
@@ -54,7 +54,7 @@ def step(one: Stock(), two: Stock()) -> Wl.Law(~Bound(), ~Steps, ~Most):
 # All steps
 # ---------
 
-# for n steps. When Never.law and Kinds.law are closed defs, this is a recursion on n
+# for n steps. When Turns.live is a closed def, this is a recursion on n
 def Stocks(n: Nat) -> Type:
   match n:
     case 0n: Unit

@@ -144,9 +144,9 @@ THE HELPER ON SPIR-V (work_law.bend: spirv.step, spirv)
  and most, so it fits Wasm.law of work_step.bend (wip/rolecall) as it is. Small book: 6362 of 6362. Nothing else of the step depends on the machine:
  the machine comes in at goes / is_right of the engine (role_right, roles_right.bend). When one tuning.bend changes alone, both are refused.
 
-THE HELPER (work_here.bend): Work.law of both targets, from Never.law and Kinds.law alone. The bound is that of ends_law.bend, Work.built.law is that of built.bend.
+THE HELPER (work_here.bend): Work.law of both targets, from Turns.live of never_live.bend alone (it gives Never.law and Kinds.law). The bound is that of ends_law.bend, Work.built.law is that of built.bend.
  work_all.bend says all laws of the stretches with one number of steps (All, the sum of theirs), and gives them as often as asked (source).
- When Never.law and Kinds.law are closed defs: give them to `copies` of work_all.bend; Facts, Stock and Stocks then go, and wasm and spirv take nothing.
+ When Turns.live is a closed def: give it to `source.facts` of work_all.bend; Facts, Stock and Stocks then go, and wasm and spirv take nothing.
 THE MAIN (main_here.bend): Main.law, from Main.step.law alone. Turns.law is turns.wasm of ends_law.bend, Main.built.law is main.wasm of built.bend.
  simrow makes Main.step.law; then its numbers of steps and bytes go into `main`, and main.here goes.
 CHECK  Small books. work_all: 22715 of 22715. work_here: 24736 found, 2 refused. Both are `enough` of ends_law.bend, where the use of eval.flow is stubbed: the small
