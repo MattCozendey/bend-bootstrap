@@ -467,3 +467,154 @@ def news(cs: Bs(), +i: Nat, +bs: Bs(), +t: Gb.Hoists(), +h: Nt.Home, +st: Bs(), 
       +two = Fs.Blocks.are_of(rest, h, 1n+i)
       +a = K.and.l(one, two, c)
       add.plain(Gb.Block.early(x, t), x, t, Gb.Blocks.early(rest, t), h, all, walk.plain(Gb.Block.hoist(x, t), h, all, +u => +v => new.none(x, i, bs, t, h, u, v, st, ps, o, r, l, g, ok, a)), news(rest, 1n+i, bs, t, h, st, ps, K.and.r(one, two, c), o, r, l, g, ok))
+
+# The selection
+# -------------
+
+def Both(+bs: Bs(), +t: Gb.Hoists()) -> Bs():
+  On.On(bs, Gb.Blocks.early(bs, t))
+
+def open.side(s: Nt.Side, n: Nat, +k: List<&2, Word(8n)>, +u: Nat, +w: Fl.Way, +d: Fl.Code, +c: Fl.Block, +r: Bs(), +q: Bs()) ->
+  {Sl.Blocks.are_open(Con{Fl.Block{Nt.Fn.def{s, k, u}, w, n, d}, Con{c, r}}) == Sl.Blocks.are_open(Con{Fl.Block{Nt.Fn.def{s, k, u}, w, n, d}, Con{c, q}}) : Bool}:
+  match s n:
+    case Nt.Side.call{} 0n:
+      {==}
+    case Nt.Side.call{} 1n+(+m):
+      {==}
+    case Nt.Side.value{} 0n:
+      {==}
+    case Nt.Side.value{} 1n+(+m):
+      {==}
+    case Nt.Side.tree{} 0n:
+      {==}
+    case Nt.Side.tree{} 1n+(+m):
+      {==}
+
+def open.name(f: Nt.Fn, +n: Nat, +w: Fl.Way, +d: Fl.Code, +c: Fl.Block, +r: Bs(), +q: Bs()) -> {Sl.Blocks.are_open(Con{Fl.Block{f, w, n, d}, Con{c, r}}) == Sl.Blocks.are_open(Con{Fl.Block{f, w, n, d}, Con{c, q}}) : Bool}:
+  match f:
+    case Nt.Fn.def{+s, +k, +u}:
+      open.side(s, n, k, u, w, d, c, r, q)
+    case Nt.Fn.rt{+u}:
+      {==}
+
+def open.same(b: Fl.Block, +c: Fl.Block, +r: Bs(), +q: Bs()) -> {Sl.Blocks.are_open(Con{b, Con{c, r}}) == Sl.Blocks.are_open(Con{b, Con{c, q}}) : Bool}:
+  match b:
+    case Fl.Block{+f, +w, +n, +d}:
+      open.name(f, n, w, d, c, r, q)
+
+def one.side(s: Nt.Side, n: Nat, +k: List<&2, Word(8n)>, +u: Nat, +w: Fl.Way, +d: Fl.Code) -> {Sl.Blocks.are_open([Fl.Block{Nt.Fn.def{s, k, u}, w, n, d}]) == False{} : Bool}:
+  match s n:
+    case Nt.Side.call{} 0n:
+      {==}
+    case Nt.Side.call{} 1n+(+m):
+      {==}
+    case Nt.Side.value{} 0n:
+      {==}
+    case Nt.Side.value{} 1n+(+m):
+      {==}
+    case Nt.Side.tree{} 0n:
+      {==}
+    case Nt.Side.tree{} 1n+(+m):
+      {==}
+
+def one.name(f: Nt.Fn, +n: Nat, +w: Fl.Way, +d: Fl.Code) -> {Sl.Blocks.are_open([Fl.Block{f, w, n, d}]) == False{} : Bool}:
+  match f:
+    case Nt.Fn.def{+s, +k, +u}:
+      one.side(s, n, k, u, w, d)
+    case Nt.Fn.rt{+u}:
+      {==}
+
+def open.one(b: Fl.Block) -> {Sl.Blocks.are_open([b]) == False{} : Bool}:
+  match b:
+    case Fl.Block{+f, +w, +n, +d}:
+      one.name(f, n, w, d)
+
+# the walk over all of them
+def walked(+bs: Bs(), +t: Gb.Hoists(), +h: Nt.Home, +st: Bs(), +ps: List<&2, Fs.Part>, +o: F.T(Fs.Blocks.are_of(bs, h, 0n)), +r: Lb.Own(h), +l: Few(bs), +g: Good(st, ps), +ok: F.T(Fs.Blocks.are_ok(bs, Fs.Prog.blocks(Fs.Prog{st, ps})))) ->
+  {Sl.Funs.walk(Both(bs, t), h, Both(bs, t)) == List.append(&2, Nt.Fun, Sl.Funs.walk(bs, h, bs), Sl.Blocks.each(Gb.Blocks.early(bs, t))) : List<&2, Nt.Fun>}:
+  +ns = Gb.Blocks.early(bs, t)
+  +all = Both(bs, t)
+  Equal.trans(List<&2, Nt.Fun>, Sl.Funs.walk(all, h, all), List.append(&2, Nt.Fun, Sl.Funs.walk(bs, h, all), Sl.Funs.walk(ns, h, all)), List.append(&2, Nt.Fun, Sl.Funs.walk(bs, h, bs), Sl.Blocks.each(ns)), walk.app(bs, ns, h, all),
+    (%Equal.sym(List<&2, Nt.Fun>, Sl.Funs.walk(bs, h, all), Sl.Funs.walk(bs, h, bs), olds(bs, bs, t, h, o, r, l)) : {List.append(&2, Nt.Fun, _, Sl.Funs.walk(ns, h, all)) == List.append(&2, Nt.Fun, Sl.Funs.walk(bs, h, bs), Sl.Blocks.each(ns)) : List<&2, Nt.Fun>};
+     %Equal.sym(List<&2, Nt.Fun>, Sl.Funs.walk(ns, h, all), Sl.Blocks.each(ns), news(bs, 0n, bs, t, h, st, ps, o, o, r, l, g, ok)) : {List.append(&2, Nt.Fun, Sl.Funs.walk(bs, h, bs), _) == List.append(&2, Nt.Fun, Sl.Funs.walk(bs, h, bs), Sl.Blocks.each(ns)) : List<&2, Nt.Fun>};
+     {==}))
+
+# one block alone is not Array.new: the start is no frame
+def Block.is_run(b: Fl.Block) -> Bool:
+  match b:
+    case Fl.Block{_, Fl.Way.run{}, _, _}:
+      True{}
+    case _:
+      False{}
+
+def way.start(+f: Nt.Fn, +h: Nt.Home, +u: Nat, +v: Nat) -> {Block.is_run(Ws.Start(Ws.New{h, f, u, v})) == True{} : Bool}:
+  {==}
+
+def way.first(+f: Nt.Fn, +h: Nt.Home, +u: Nat, +v: Nat) -> {Block.is_run(Ws.First(Ws.New{h, f, u, v})) == False{} : Bool}:
+  {==}
+
+def only.at(u: Nat, +b: Fl.Block, +x: Fl.Block, e: Ws.At([b], u, x)) -> {b == x : Fl.Block}:
+  match u:
+    case 0n:
+      K.some.inj(Fl.Block, b, x, e)
+    case 1n+_:
+      K.none.some(Fl.Block, {b == x : Fl.Block}, x, e)
+
+def only.new(+b: Fl.Block, +h: Nt.Home, w: Ws.Is.new(h, [b], b)) -> Empty:
+  (+f, w1) = w
+  (+u, w2) = w1
+  (+v, w3) = w2
+  ((at, _), +eb) = w3
+  +n = {Ws.New{h, f, u, v} : Ws.New}
+  +e = {only.at(u, b, Ws.First(n), at) : {b == Ws.First(n) : Fl.Block}}
+  K.ff(Empty, Equal.trans(Bool, False{}, Block.is_run(b), True{}, Equal.sym(Bool, Block.is_run(b), False{}, Equal.trans(Bool, Block.is_run(b), Block.is_run(Ws.First(n)), False{}, Equal.cong(Fl.Block, Bool, z => Block.is_run(z), b, Ws.First(n), e), way.first(f, h, u, v))),
+    Equal.trans(Bool, Block.is_run(b), Block.is_run(Ws.Start(n)), True{}, Equal.cong(Fl.Block, Bool, z => Block.is_run(z), b, Ws.Start(n), eb), way.start(f, h, u, v))))
+
+def only.if(q: Bool, +b: Fl.Block, +h: Nt.Home, +u: Nat, +v: Nat, +e: {Sl.Walk.is(Sl.Walk.new{u, v}, h, [b], b) == q : Bool}) -> {q == False{} : Bool}:
+  match q:
+    case False{}:
+      {==}
+    case True{}:
+      Empty.absurd({True{} == False{} : Bool}, only.new(b, h, Ws.new.is(b, h, [b], u, v, e)))
+
+def only(+b: Fl.Block, +h: Nt.Home) -> {Sl.Funs.walk([b], h, [b]) == Sl.Blocks.each([b]) : List<&2, Nt.Fun>}:
+  Equal.cong(Nt.Fun, List<&2, Nt.Fun>, z => Con{z, Nil{}}, Fun(h, [b], b), Sl.Block.fun(b), walk.plain(b, h, [b], +u => +v => only.if(Sl.Walk.is(Sl.Walk.new{u, v}, h, [b], b), b, h, u, v, {==})))
+
+# either way of the selection gives them
+def either(q: Bool, +all: Bs(), +h: Nt.Home, +out: List<&2, Nt.Fun>, +e: {Sl.Blocks.home(all) == h : Nt.Home}, a: {Sl.Funs.walk(all, h, all) == out : List<&2, Nt.Fun>}, b: {Sl.Blocks.each(all) == out : List<&2, Nt.Fun>}) -> {Sl.Funs.if(q, all) == out : List<&2, Nt.Fun>}:
+  match q:
+    case True{}:
+      %Equal.sym(Nt.Home, Sl.Blocks.home(all), h, e) : {Sl.Funs.walk(all, _, all) == out : List<&2, Nt.Fun>}
+      a
+    case False{}:
+      b
+
+# both ways, the same one before and after
+def alike.if(q: Bool, +bs: Bs(), +ns: Bs(), +h: Nt.Home, +e: {Sl.Blocks.home(On.On(bs, ns)) == h : Nt.Home}, +e2: {Sl.Blocks.home(bs) == h : Nt.Home}, a: {Sl.Funs.walk(On.On(bs, ns), h, On.On(bs, ns)) == List.append(&2, Nt.Fun, Sl.Funs.walk(bs, h, bs), Sl.Blocks.each(ns)) : List<&2, Nt.Fun>}) ->
+  {Sl.Funs.if(q, On.On(bs, ns)) == List.append(&2, Nt.Fun, Sl.Funs.if(q, bs), Sl.Blocks.each(ns)) : List<&2, Nt.Fun>}:
+  match q:
+    case True{}:
+      %Equal.sym(Nt.Home, Sl.Blocks.home(On.On(bs, ns)), h, e) : {Sl.Funs.walk(On.On(bs, ns), _, On.On(bs, ns)) == List.append(&2, Nt.Fun, Sl.Funs.walk(bs, Sl.Blocks.home(bs), bs), Sl.Blocks.each(ns)) : List<&2, Nt.Fun>}
+      %Equal.sym(Nt.Home, Sl.Blocks.home(bs), h, e2) : {Sl.Funs.walk(On.On(bs, ns), h, On.On(bs, ns)) == List.append(&2, Nt.Fun, Sl.Funs.walk(bs, _, bs), Sl.Blocks.each(ns)) : List<&2, Nt.Fun>}
+      a
+    case False{}:
+      each.app(bs, ns)
+
+# LEMMA
+def home(bs: Bs(), +t: Gb.Hoists(), +h: Nt.Home, +st: Bs(), +ps: List<&2, Fs.Part>, +o: F.T(Fs.Blocks.are_of(bs, h, 0n)), +r: Lb.Own(h), +l: Few(bs), +g: Good(st, ps), +ok: F.T(Fs.Blocks.are_ok(bs, Fs.Prog.blocks(Fs.Prog{st, ps})))) ->
+  {Sl.Blocks.sel(Both(bs, t)) == List.append(&2, Nt.Fun, Sl.Blocks.sel(bs), Sl.Blocks.each(Gb.Blocks.early(bs, t))) : List<&2, Nt.Fun>}:
+  match bs:
+    case Nil{}:
+      {==}
+    case Con{+b, Nil{}}:
+      +ns = Gb.Blocks.early([b], t)
+      +w = {walked([b], t, h, st, ps, o, r, l, g, ok) : {Sl.Funs.walk(Con{b, ns}, h, Con{b, ns}) == List.append(&2, Nt.Fun, Sl.Funs.walk([b], h, [b]), Sl.Blocks.each(ns)) : List<&2, Nt.Fun>}}
+      %Equal.sym(Bool, Sl.Blocks.are_open([b]), False{}, open.one(b)) : {Sl.Funs.if(Sl.Blocks.are_open(Con{b, ns}), Con{b, ns}) == List.append(&2, Nt.Fun, Sl.Funs.if(_, [b]), Sl.Blocks.each(ns)) : List<&2, Nt.Fun>}
+      either(Sl.Blocks.are_open(Con{b, ns}), Con{b, ns}, h, Con{Sl.Block.fun(b), Sl.Blocks.each(ns)}, Fo.home.of(b, ns, h, 0n, K.and.l(Fl.Block.is_at(b, Nt.Home.fn(h, 0n)), True{}, o)),
+        (%only(b, h) : {Sl.Funs.walk(Con{b, ns}, h, Con{b, ns}) == List.append(&2, Nt.Fun, _, Sl.Blocks.each(ns)) : List<&2, Nt.Fun>}; w), {==})
+    case Con{+b, Con{+c, +rest}}:
+      +xs = {Con{b, Con{c, rest}} : Bs()}
+      +ns = Gb.Blocks.early(xs, t)
+      +a = K.and.l(Fl.Block.is_at(b, Nt.Home.fn(h, 0n)), Fs.Blocks.are_of(Con{c, rest}, h, 1n), o)
+      %open.same(b, c, On.On(rest, ns), rest) : {Sl.Funs.if(Sl.Blocks.are_open(On.On(xs, ns)), On.On(xs, ns)) == List.append(&2, Nt.Fun, Sl.Funs.if(_, xs), Sl.Blocks.each(ns)) : List<&2, Nt.Fun>}
+      alike.if(Sl.Blocks.are_open(On.On(xs, ns)), xs, ns, h, Fo.home.of(b, On.On(Con{c, rest}, ns), h, 0n, a), Fo.home.of(b, Con{c, rest}, h, 0n, a), walked(xs, t, h, st, ps, o, r, l, g, ok))
