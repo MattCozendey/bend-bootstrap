@@ -138,14 +138,14 @@ def eval.right(+a: Fl.Atom, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +x: R.Cx, +gs
 def app.right(+d: Bool, +f: Fl.Atom, +a: Fl.Atom, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +x: R.Cx, +gs: List<&2, Cd.Frame>, -q: Nat, i: R.End.is(Dr.End.app{d, f, a}, x, env, gs), b: N.Below(R.Cx.env(x), False{}, fs, gs)) ->
   N.End.right(Fl.State{Fl.Code.app{d, f, a}, env, fs}, x, R.Cx.start(x), q):
   match i:
-    case Tuple{+u, Tuple{+v, Tuple{t, Tuple{t2, g}}}}:
-      (u, (v, (gs, (t, (t2, (b, g))))))
+    case Tuple{+u, Tuple{+v, Tuple{t, Tuple{t2, Tuple{g, hd}}}}}:
+      (u, (v, (gs, (t, (t2, (b, (g, hd)))))))
 
 def min.right(+a: Fl.Atom, +c: Fl.Atom, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +x: R.Cx, +gs: List<&2, Cd.Frame>, -q: Nat, i: R.End.is(Dr.End.min{a, c}, x, env, gs), b: N.Below(R.Cx.env(x), False{}, fs, gs)) ->
   N.End.right(Fl.State{Fl.Code.min{a, c}, env, fs}, x, R.Cx.start(x), q):
   match i:
-    case Tuple{+u, Tuple{+v, Tuple{t, Tuple{t2, g}}}}:
-      (u, (v, (gs, (t, (t2, (b, g))))))
+    case Tuple{+u, Tuple{+v, Tuple{t, Tuple{t2, Tuple{g, hd}}}}}:
+      (u, (v, (gs, (t, (t2, (b, (g, hd)))))))
 
 # the block f, of the template h, gets values of terms where K is after m steps
 def enters.of(+f: Nt.Fn, +h: Dr.Tpl, +w: Fl.Way, +x: R.Cx, +q: Nat, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, +gs: List<&2, Cd.Frame>, +m: Nat, +way: {R.Tpl.way(h) == w : Fl.Way}, +o1: {D.Spec.at(R.Cx.env(x), f) == Some{h} : Maybe<&2, Dr.Tpl>},
@@ -203,7 +203,7 @@ def later.on(w1: Dr.World, +cx: Dr.Ctx, -t: Dr.Tpl, +lo: Nat, +u: Nat, +h: Dr.Tp
 
 # gs: the frames of K below the end, which the pushes ps make on fs
 def end.does(~limits: Cfg.Limits, e: Dr.End, +ps: List<&2, Dr.Push>, +cx: Dr.Ctx, +w: Dr.World, +t: Dr.Tpl, +lo: Nat, +after: R.True(W.Ctx.after(cx, lo)), +x: R.Cx, +q: Nat, +p: Fs.Prog, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +gs: List<&2, Cd.Frame>, +f: W.World.fits(w, t, lo),
-  +d: {R.Pushes.den(ps, R.Cx.env(x), env, R.Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, +b: N.Below(R.Cx.env(x), False{}, fs, R.Cx.frames(x)), +i: R.End.is(e, x, env, gs)) -> Coded.does(Dr.End.code(~limits, e, ps, cx, w), cx, x, q, p, env, fs):
+  +d: {R.Pushes.den(ps, R.Cx.env(x), env, R.Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, +b: N.Below(R.Cx.env(x), False{}, fs, R.Cx.frames(x)), +hm: R.Made(x, R.Cx.frames(x)), +i: R.End.is(e, x, env, gs)) -> Coded.does(Dr.End.code(~limits, e, ps, cx, w), cx, x, q, p, env, fs):
   match e:
     case Dr.End.ret{+a}:
       push.does(~limits, ps, cx, Fl.Code.ret{a}, w, t, lo, x, q, p, env, fs, R.Cx.frames(x), gs, f, d, b, own => calls => fs2 => b2 => Kt.end(p, x, R.Cx.start(x), q, Fl.State{Fl.Code.ret{a}, env, fs2}, ret.right(a, env, fs2, x, gs, q, i, b2)))
@@ -228,13 +228,13 @@ def end.does(~limits: Cfg.Limits, e: Dr.End, +ps: List<&2, Dr.Push>, +cx: Dr.Ctx
         u => w1 => f1 => _ => e1 => push.does(~limits, ps, cx, Fl.Code.push{Dr.Ctx.fn(cx, u), as, Fl.Code.ret{Fl.Atom.imm{Fl.Val.rfl{}}}}, w1, t, lo, x, q, p, env, fs, R.Cx.frames(x), gs, f1, d, b,
           own => calls => fs2 => b2 => box.runs(h, as, cx, u, env, fs2, x, gs, q, p, i, G.own.find(W.World.todos(w1), u, h, cx, R.Cx.env(x), e1, own), b2)))
     case Dr.End.stuck{}:
-      own => calls => Kt.end(p, x, R.Cx.start(x), q, Fl.State{Fl.Code.stuck{}, env, fs}, ({==}, i))
+      own => calls => Kt.end(p, x, R.Cx.start(x), q, Fl.State{Fl.Code.stuck{}, env, fs}, ({==}, (i, Kt.stands.of(x, False{}, fs, R.Cx.frames(x), b, hm))))
     case Dr.End.none{}:
       Unit{}
 
 # the act end of a run
 def act.does(~limits: Cfg.Limits, -h: Dr.Chooser, +e: Dr.End, +ps: List<&2, Dr.Push>, +cx: Dr.Ctx, +w: Dr.World, +t: Dr.Tpl, +lo: Nat, +after: R.True(W.Ctx.after(cx, lo)), +x: R.Cx, +q: Nat, +p: Fs.Prog, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +f: W.World.fits(w, t, lo),
-  +b: N.Below(R.Cx.env(x), False{}, fs, R.Cx.frames(x)), i: R.Act.is(Dr.Act.end{ps, e}, x, env)) -> Do.Does(Dr.Coded.driven(Dr.End.code(~limits, e, ps, cx, w), h), cx, x, q, p, env, fs):
+  +b: N.Below(R.Cx.env(x), False{}, fs, R.Cx.frames(x)), +hm: R.Made(x, R.Cx.frames(x)), i: R.Act.is(Dr.Act.end{ps, e}, x, env)) -> Do.Does(Dr.Coded.driven(Dr.End.code(~limits, e, ps, cx, w), h), cx, x, q, p, env, fs):
   match i:
     case Tuple{+gs, Tuple{d, k}}:
-      coded.driven(Dr.End.code(~limits, e, ps, cx, w), h, cx, x, q, p, env, fs, end.does(~limits, e, ps, cx, w, t, lo, after, x, q, p, env, fs, gs, f, d, b, k))
+      coded.driven(Dr.End.code(~limits, e, ps, cx, w), h, cx, x, q, p, env, fs, end.does(~limits, e, ps, cx, w, t, lo, after, x, q, p, env, fs, gs, f, d, b, hm, k))

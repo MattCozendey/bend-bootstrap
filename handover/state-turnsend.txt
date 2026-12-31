@@ -32,7 +32,7 @@ STATE
 
 4. Turns.live (never_live.bend of wip/built), a part of the work of simrole (handover/live.txt of wip/simrole d09a4c8):
    W1, W2, W3 PROVEN: src/Compiler/Drive/proofs/live_walk.bend (here.step, right.run, never, walk; wasm.* and spirv.*). 16,170 of 16,170 defs, nothing stubbed, ON THE TREE OF wip/simrole d09a4c8 with over_run.bend.
-      This branch has no live.bend and older Drive proofs, so the file does not compile HERE, and nothing imports it. simrole takes it with src/Compiler/Native/proofs/over_run.bend.
+      Merged here with d09a4c85e, so it compiles on this branch too.
    turns_known.bend: each turn that comes in a session is one of K, with Nu.Waits and B.Waiting. 24,580 of 24,580, nothing stubbed, on this branch.
 
 HOW TO CHECK: tools/check.ts cannot judge a file that needs Compiler/proofs/core.bend alone (a_program_is_valid~memory has no use there). Copy src, let flow.eval and eval.flow of core.bend call themselves, shake it

@@ -136,7 +136,7 @@ def vx.fst(+tree: Bool, +t: Bool, +q: Bk.Quan, +r: Bk.Quan, +a: Gh.G, +b: Gh.G, 
 def k.efq.a1(+ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +t: Bool, +q: Bk.Quan, +x: Gh.G, +xs: List<&2, Pd.AI>, +hp: Pd.POk(Pd.Pn.args{Con{Pd.AI{t, q, x}, xs}}, Y, Nv.Me.tree(me), ds)) ->
   Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Efq{}, es, Pd.Pn.args{Con{Pd.AI{t, q, x}, xs}}, w):
   ((+hv, +hg), _) = hp
-  Kt.KW.none{(1n, {==}), Ev.efq.no(Nv.Me.tree(me), ds, Gh.te(es), q, Gh.tm(x), Pd.agx(Pd.cat(xs, Y)), Kt.vx.of(Nv.Me.tree(me), t, q, x, ds, (hv, hg)))}
+  Kt.KW.none{(1n, ({==}, {==})), Ev.efq.no(Nv.Me.tree(me), ds, Gh.te(es), q, Gh.tm(x), Pd.agx(Pd.cat(xs, Y)), Kt.vx.of(Nv.Me.tree(me), t, q, x, ds, (hv, hg)))}
 
 def k.efq(p: Pd.Pn, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +hs: Gh.we(es, ds), +hp: Pd.POk(p, Y, Nv.Me.tree(me), ds), hf: Pd.Fit(p, Bk.Term.Efq{}), hw: Gh.Imp(Kt.nil(p), {w == Kt.uwP(Bk.Term.Efq{}, es, p, Y, F) : Nat}), +hl: Kt.HL(Y, me, Bk.Term.Efq{}, es, p)) ->
   Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Efq{}, es, p, w):
@@ -147,7 +147,7 @@ def k.efq(p: Pd.Pn, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, C
       k.efq.a1(ds, sg, kd, me, Z, Y, kf, F, w, es, t, q, x, xs, hp)
     case Pd.Pn.two{+t, +q, +r, +a, +b, +xs}:
       (+hq, +h1, +h2) = hp
-      Kt.KW.none{(1n, {==}), Ev.efq.no(Nv.Me.tree(me), ds, Gh.te(es), El.Quan.fld(r, q), Gh.tm(a), Pd.agx(Pd.cat(Con{Pd.AI{t, q, b}, xs}, Y)),
+      Kt.KW.none{(1n, ({==}, {==})), Ev.efq.no(Nv.Me.tree(me), ds, Gh.te(es), El.Quan.fld(r, q), Gh.tm(a), Pd.agx(Pd.cat(Con{Pd.AI{t, q, b}, xs}, Y)),
         vx.fst(Nv.Me.tree(me), t, q, r, a, b, xs, Y, ds, Pd.flat.ok(Pd.Pn.two{t, q, r, a, b, xs}, Y, Nv.Me.tree(me), ds, (hq, h1, h2), {==})))}
     case Pd.Pn.fds{+t, +q, +fs, +xs}:
       Pd.mn.no(Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Efq{}, es, Pd.Pn.fds{t, q, fs, xs}, w), Pd.flen(fs), hf)
