@@ -404,3 +404,8 @@ def put(+b: U32, +at: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +us: Sets(), +vs
     {Maybe.bind(&2, U32, Me.St, _, y => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(bs, b, j, y), ds => Me.Code.run(d, n, 0, 0, vz, ds))) == Me.Code.run(d, n, 0, 0, vz, cs) : Maybe<&2, Me.St>}
   %Equal.sym(Maybe<&2, Mm.Buffers>, Me.Write(bs, b, j, x), Some{cs}, w) : {Maybe.bind(&2, Mm.Buffers, Me.St, _, ds => Me.Code.run(d, n, 0, 0, vz, ds)) == Me.Code.run(d, n, 0, 0, vz, cs) : Maybe<&2, Me.St>}
   {==}
+
+# values that were only read are as they were
+def but.known(+us: Sets(), +kn: Sets(), +ks: List<&2, U32>, +vs: List<&2, U32>, +r: Room(vs), +h: Has.all(kn, vs), +g: Yes(Sets.ok(us)), +a: Yes(Sets.of(us, ks))) -> Bt.Vars.but(ks, vs, Puts(us, Puts(kn, vs))):
+  %Equal.sym(List<&2, U32>, Puts(kn, vs), vs, selfs(kn, vs, h)) : Bt.Vars.but(ks, vs, Puts(us, _))
+  but(us, ks, vs, r, g, a)
