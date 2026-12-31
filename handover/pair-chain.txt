@@ -1,0 +1,66 @@
+THE CHAIN OF THE PAIR, from the two laws down to the leaves. Track codec, 2026-12-31, from the heads of 15:00.
+Marks: CLOSED a def with no premise (track in brackets when it is not on wip/w34 63fe19c6). JOIN all below it is closed, the def that puts it together is missing. OPEN not proven, with its owner. FALSE as stated.
+"Found": by our solver in a small book, unless a whole book is named. The marks of other tracks are taken from their own notes and commits. Run here: only the case of F1.
+R = src/Targets/shared/roles/proofs, L = src/Targets/Pair/proofs/link, Q = src/Targets/Pair/proofs
+
+NO SOURCE: none is left. Each premise has a def or an owner who proves it.
+FALSE: one, Falls of L/pair_last.bend, and its repair is found already (see F1).
+
+0. THE LAWS: Wasm.is_right and Spirv.is_right of src/Targets/Pair/right.bend. No proof is in src/main.bend yet.
+   Q/right_join.bend (new, codec; through preflight, not judged by our solver yet) gives both from ~ main, work, exact, pair:
+     its parts    roles_right.bend wasm.main, wasm.helper, spirv.helper                      -> Role.is_right of main and helper
+                  pair_right.bend wasm, spirv (over right_top, loop_join, right_loop)        -> R.Right
+     read, few, made of the law give Prog.is_ok and Run.good (make_homes, prog_ok, valid_roles)     CLOSED
+   The main of both pairs is the WASM one. So Main.law for SPIR-V is not needed by any pair.
+
+   WASM pair:    A Main.law wasm   B Work.law wasm    C Wasm.pair    D Wasm.exact
+   SPIR-V pair:  A Main.law wasm   B Work.law spirv   C Spirv.pair   D Spirv.exact
+
+A. Main.law wasm      R/main_here.bend main, for a bound ~bk [simfacts 119b4ada]                 JOIN when S2 is there: give ~bk = Most of main_block.bend, and a recursion on n for Opens
+   Main.built         built.bend main.wasm                                                      CLOSED (new text with the names of the cuts: [built c59bdef1])
+   Main.step.law      main_step_law.bend, from Wasm.Open(~bk) = A1 and S                         CLOSED but for them
+     Cut.law          cut_done.bend wasm                                                         CLOSED
+     Main.enter, Join, Act, Done, Told, Turns.law, Ends.law, main_row, main_paid                  CLOSED
+     Offer.law of steps.bend   offer_safe.bend, from Kinds.law                                   CLOSED but for S
+   A1 Main.block.law  main_block_done.bend wasm [workroom ecd177ac]                              CLOSED (small book from Safe.law and Turns.live; the last file is still to be judged in a whole book)
+                      Its text is right only with the new Main.built of wip/built, which wip/workroom has.
+B. Work.law           R/work_here.bend wasm, spirv [workroom], from S only                       JOIN when S is there (a recursion on n)
+   Work.built, Next, Reply, Refuse, Work.block, Finish, Stuck, Rest, Go, Work.enter, row, Answer, Ends.law      CLOSED
+   The older work_here.bend of 63fe19c6 (with ~Sp.One, ~Sp.Two) asks for bounds that nobody can prove: take the newer one, over work_all.bend with ~All.
+S. the source program
+   Safe.law           run_safe.bend                                                              CLOSED
+   Never.law          never_live.bend, from Turns.live(False)                                    CLOSED but for S1
+   Kinds.law          kinds_live.bend, from Turns.live(True) twice and (False)                    CLOSED but for S1, S2
+   S1 Turns.live(False)   turns_live.bend turns [simrole]                                        CLOSED (25,661 of 25,661 on a scratch merge, by turnsend). Its import in src/main.bend: simrole 8c3dc944
+   S2 Turns.live(True)    the same with the kinds                                                OPEN, simrole (push_kinds.bend) with built (Ask.back is weaker since f6887468: only the frame of a cut)
+      Where it can break: a call beside that gives back a LIST. built found it in the plain code and changed the text; no other case found.
+
+C. Pair.is_role       L/pair_role.bend role, from ~ps (Parts), ~first (First), ~ends (Ends)       JOIN, linkgo
+   Hear Act Wake Fell Give Clean, all .calm, Launch.full, Say.full                                CLOSED [linkgo, packet, link3]
+   First              pair_p_first.bend proven                                                    CLOSED [link3]
+   Say                pair_say.bend                                                               CLOSED [packet c61cffd9]
+   Told (one, two)    told_pair.bend proven, for the last text                                    CLOSED [link3 d25421d9]
+   Launch             pair_p_launch.bend launch [link3 ea8d33f4], from Shapes.fit and Word.fits    JOIN: pair_fit.bend [packet 79cca111, c6b8de36] has both from the state
+   Ends, the pair is a helper                                                                     CLOSED [packet2]
+   Ends, the pair is a main    from Bound and Falls of pair_last.bend                              OPEN, packet2
+     Bound, for the number of pair_falls.bend            one number for all links in Starts. No counterexample found: names have 32 bits, so each list with different names is bounded. The rank must count no list that can have a name twice        OPEN, linkgo
+     Falls            Falls.law of L/pair_falls.bend [linkgo c74f49f4], 3414 of 3414              CLOSED. The text of pair_last.bend is FALSE (F1): packet2 has to take the new one and its number, and prove Bound for it
+
+D. Coordinator.is_exact   Q/top_law.bend given [spirv], from ~facts and Begins for one F           JOIN after D1 to D3
+   F = State of top_state.bend [rolecall]: for all n: Known(1n+n, n) of pair_step.bend. No number falls, and F is used once
+   D1 Facts (1)       found [rolecall], from Parts. A test on the pulse (top_test.bend) says whether it is fair, so one use of F gives both parts     CLOSED but for Parts
+   D2 Facts (2)       OPEN, rolecall. It is asked only when x is not full (is_full of spirv's top_facts.bend). The text with this premise is on wip/rolecall since 7873149d
+   D3 Facts (3)       top_goes.bend Said.law [linkgo], from Solo, main, Started.law (solo_ready.bend), Asks. Asks: packet, with Say.     OPEN: that F has Solo, Marks, Looks, rolecall
+   D4 Begins          OPEN, rolecall. One use of each Role.is_right is enough: its first half is for all n
+
+FINDINGS
+F1. FALLS IS FALSE, for each rank. Main waits for call 1, which an earlier choice gave to the outside. Role two runs call 2. The pair said go, since a choice was left. Now no choice is left: the row is empty, the act is take two,
+    role two says go with no parts, and the pair starts nothing. The link after ends is the link of the start, and main does not run. So rank(l) < rank(l) is asked.
+    Found by our solver on a concrete link in a scratch file on the tree of wip/packet2 2b8039b7 (755 found, 0 refused): the two links are equal, main does not run, the act is take two. That Starts holds there is read, not judged.
+    P5 itself holds in this case: the pair says wait in this step, and the next row must bring the answer.
+    REPAIR, done by linkgo: the number reads also whether the pair waits, and whether main has what a take would wake (rank(w, l) of pair_falls.bend). The case above goes from 1 to 0 there.
+F2. WITHDRAWN: that Facts (1) and Begins have no F, since a role can be used once. rolecall has one (D).
+F3. Three merges matter for the truth, not only for the text: wip/built (Main.built with the names of the cuts) before Main.block.law; work_here.bend with work_all.bend and not the older one; top_facts.bend of wip/spirv before Facts (2) (done, rolecall 7873149d).
+
+LOOKED AT FOR A COUNTEREXAMPLE, NONE FOUND (by reading): First (any dues and slots), Bound, Facts (2) with x not full, Begins (empty i, no responses), Said.law (main waits for a call of the helper: Link.near gives main the call),
+   Main.block.law with the new Main.built (a program with no cut has no waiter, so no offer), Turns.live (no responses; a stuck turn: S2 asks only for a frame of a cut).
