@@ -45,7 +45,7 @@ IDEAS, TRAPS
  - A template argument (~) can not be a closure over a number that is known only at run time. So collect.bend gives b to "on" as an argument (Code.base takes it back).
  - Rejected: a tree of tickets with copied paths. A row can have many cancels of 2 bytes, and no collection can start inside a row, so there is no room for the paths.
  - Rejected: storing a new pointer into an old cell. The collector of the young part does not see it. Only slots, Reg.next and words that are no pointers may be written in place.
- - TO LOOK AT, only read: a pointer can have a bit that says that nobody else has the cell, and code may then write in place. 9f5d5d33 takes this bit from the word of a cell and of a child
+ - TO LOOK AT, only read: a pointer can have a bit that says that nobody else has the cell, and code may then write in place. 26197a8a takes this bit from the word of a cell and of a child
    (Op.share). A call that is submitted twice from one cell also shares the words INSIDE its cell of F. I do not know if they can still have the bit. kids.ts does submit twice ("twice").
  - Known cost: a call that makes no cells can not be stopped, so a cancel is heard only after it (accepted, decision 171).
  - The build needs 1.1 GB. A trial that loads two compilers at once comes close to 1.2 GB. The new wbook has both roles in one.
@@ -60,7 +60,7 @@ FOR THE PROOF S4 (what each part will need; not started)
  I7 finish makes no cell, and its bytes lie past Exp.free, so they stay until the next row.
 
 OWED
- By me, on top of 9f5d5d33 of merge/3b-roles (slots that shrink, Names.are_few). That commit is NOT in my branch, and its author says that it was not checked and has not run. The exact text for
+ By me, on top of 26197a8a of merge/3b-roles (slots that shrink, Names.are_few; NOT 9f5d5d33, whose slots.bend the quick checker refuses). It is NOT in my branch, and its author says that its repair is not checked and has not run. The exact text for
    worker.bend is in handover/roles-worker/next.txt; it was only written, never checked. The safe base is c22ff7c2: its author says that it passed the quick checker and ran right on WASM,
    with children and with handles from earlier rows. That is the word of the roles track; I did not run it with the helper.
  To me, by the link track (link.bend): (a) a limit, so that a ticket or cell past the table of a role does not go there; it said that it adds it now. (b) the smallest free number for a new

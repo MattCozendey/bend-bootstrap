@@ -8,7 +8,7 @@ STATE. Branch merge/3a-lanes, commit bc2895b9, nothing uncommitted. Base in it: 
  joined already in main-line (3886aced): bytes by shifts, search for a shader constant stops at its hit. GitHub: 83,675 of 83,675.
  a8cfb9ca  GitHub 83,409 of 83,409. But the lane files were NOT in that book: nothing imports them. The check of today adds them as roots.
  e570d15b  the lane code with all repairs. Judged by: quick checker 0 fail; compiler builds; NVIDIA 156 of 156 small cases equal to today's module, both
-           programs of arrays.bend right. GitHub run checks/3a-lanes was still open when this was written: read it first. Intel, the large set and lanes.ts:
+           programs of arrays.bend right. GitHub: 83,692 of 83,692 with our own solver, 283 more than a8cfb9ca, as the lane files are roots now (types only, no Lean). Intel, the large set and lanes.ts:
            not run on it. NO PROOF except proof c (slices of control stay apart, Machine/proofs/group.bend, 11 ok, quick checker).
  bc2895b9  adds turns.bend (its commit text says not judged; it was judged after that, see IN WORK 1).
  b2136908 (older): NVIDIA and Intel 208 of 208 and 28 of 28 equal, logs in evidence/. These cases have no array, no second turn and showed no wrong slide.

@@ -1,4 +1,4 @@
-THE NEXT CHANGE OF src/Targets/shared/roles/worker.bend, after a merge of 9f5d5d33 (merge/3b-roles). Written, NOT checked and NOT run.
+THE NEXT CHANGE OF src/Targets/shared/roles/worker.bend, after a merge of 26197a8a (merge/3b-roles; not 9f5d5d33, which the quick checker refuses). Written, NOT checked and NOT run.
 
 1. Fun.next: free the slot with Slot.free, so that the table can shrink. The call binds one local, so the next free local is 5 and not 4.
  old:  Ma.Low.put(First.at(), after, Ss.Slots.set(s, i, Rt.N(0n), Rt.W(Nt.Wd.nil{}), Rt.If1(Nt.Test.nil{}, w, Rt.Go(Code.next(b), []),

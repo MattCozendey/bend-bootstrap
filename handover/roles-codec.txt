@@ -1,21 +1,19 @@
-HANDOVER roles-codec: proofs that the roles write and read fields and blocks as the law of the pair reads them (S2a, S2b), and that their functions are valid code (S1). 22:55.
+HANDOVER roles-codec: proofs that the roles write and read fields and blocks as the law of the pair reads them (S2a, S2b), and that their functions are valid code (S1). Second save, after the first proof.
 
 STATE
- Branch merge/roles-codec, commit 85b94e72 (UNFINISHED), from 89abf452 of merge/3b-roles. Only new files, all in src/Targets/shared/roles/proofs, and src/Targets/Pair/body.bend, a copy
+ Branch merge/roles-codec, commit 8c22dbb1 (UNFINISHED), from 89abf452 of merge/3b-roles. Only new files, all in src/Targets/shared/roles/proofs, and src/Targets/Pair/body.bend, a copy
  of 9613e8e9 (merge/3b-pair), byte for byte. Git should join it without a conflict.
- NO LAW IS PROVEN. Nothing was judged by our own solver or on GitHub. What there is:
-  field_spec.bend   3 laws of S2a. Types pass the quick checker.
-  block_spec.bend   names.fine, block.write, block.writes, block.read, block.reads. All types passed the quick checker (38 ok) BEFORE names.fine got its premise Names.few; not checked since.
-  valid_spec.bend   codec.valid, block.valid, more.valid. Types pass the quick checker.
-  field_num.bend    digits of a field, bits against numbers. 34 ok, quick checker only.
-  field_put.bend    one byte more in the memory (state.put). 5 ok, quick checker only.
-  field_go.bend     the first byte of F.Field.put, and what is left; at most 5 bytes. NEVER CHECKED (its job got no slot).
-  field_write.bend  the proof of the law field.write. NEVER CHECKED in this form; preflight refused the form before it (a call of a later def), and I changed that.
+ ONE LAW IS PROVEN: field.write (S2a), judged by our own solver on field_write.bend and all that it imports: 6,329 of 6,329 defs. Not on GitHub: src/main.bend does not import it yet.
+  field_spec.bend   the forms, and the law field.write.
+  field_num.bend, field_go.bend, field_put.bend, field_write.bend    its proof. All in the count above.
+  field_open.bend   the laws field.read and field.size. OPEN. Types pass the quick checker.
+  block_spec.bend   names.fine (with its premise Names.few), block.write, block.writes, block.read, block.reads. OPEN. Types pass the quick checker (39 ok).
+  valid_spec.bend   codec.valid, block.valid, more.valid. OPEN. Types pass the quick checker.
  In handover/roles-codec/: roles-codec-statement.txt (plain words, all laws, attacks), attacks.bend (25 ok, quick checker: put it into src/Targets/shared/roles/proofs to run it),
  lawtypes.py and the check scripts.
 
 IN WORK (S2a)
- 1. chk.sh on field_go.bend, then on field_write.bend, then block_spec.bend through lawtypes.py. Repair what fails.
+ 1. Join merge/3b-roles when its commit is there (see OWED).
  2. field_read.bend: the law field.read. The facts on numbers are ready in field_num: num.last (the test below 128), num.low (and 127), shifted, digit, quotient. The bytes come from By.byte.at of
     turn_bytes.bend. INVARIANT for the loop: from v and m the code gives U32.from_nat(v + m * n), n the number of the field that is left. Sums: S.add, S.mul of Shared/proofs/sums.bend.
     S.mul needs that its FIRST factor fits: for m * 128 take to_nat(m) as that factor, which always fits.
@@ -37,6 +35,9 @@ IDEAS
  - chk.sh does NOT check the types of laws. lawtypes.py SPEC OUT makes a def of each law; check OUT, then delete it.
  - chk.sh trusts imports. "Checked" means own.sh or GitHub.
  - `is` is a keyword; Pair is a name of Base. A def can not call a later one, also not through a law of the same file: hand the recursion on as an argument (Next in field_write.bend).
+ - Our own solver takes no book with an open law. Open laws stay in files of their own; and the file that it gets must import the proofs of all laws of the collector:
+   own_field_write.bend in handover/roles-codec/ does this (put it into proofs/ to run it). 15 s, 991 MB.
+ - A match, also (a, b) = ..., needs a parameter: use K.p2.fst and K.p2.snd on a computed pair.
  - Shell pipes hide the exit code of the check: read DONE ok/fail in the log. A job that got no slot has no log.
  FACTS, computed by Bend
  - Without "no list inside of a list" (Re.Val.is_good) block.read is false: the row of [5, nil] is read by the law as this list, and the cells hold 5. The law round of Select gives this premise for each value of a run.
@@ -60,5 +61,5 @@ DECISIONS
 RUN (from the root of the worktree; the scripts are in handover/roles-codec/, with REPOS in place of the folder of the checkouts: put them into .cache/merge of the worktree)
  setup.sh    in WSL, once: makes the run copy outside of the tree and writes its path to .cache/merge/path
  c.sh NAME FILE [REGEX]     preflight and chk.sh on a file of proofs/, through run.ps1. SLOT=-Small (1200 MB) was enough for all (at most 190 MB used)
- own.sh FILE..     in WSL, through run.ps1 -Light: our own solver on a file and all that it imports. Not used yet
+ own.sh FILE..     in WSL, through run.ps1 -Light: our own solver on a file and all that it imports
  gh-check.sh roles-codec COMMIT     the whole book on GitHub. Not used yet

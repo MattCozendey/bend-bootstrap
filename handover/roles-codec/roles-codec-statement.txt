@@ -1,6 +1,6 @@
 STATEMENTS OF THE TRACK roles-codec (S2a fields, S2b blocks, S1 valid code). 2026-12-30.
 Branch merge/roles-codec, from 89abf452. Part 3 to 6 are the Bend files themselves; every type in them passes the quick checker (each law also as a def that gives its type).
-NOT CHECKED: the text of block_spec.bend after the correction of names.fine (Names.few and the import of label_laws.bend). Before it, all 38 types passed.
+field.write is proven (our own solver). field.read and field.size stand in field_open.bend now, with the same text.
 body.bend is not on merge/3b-roles, so this branch has the file of 9613e8e9, byte for byte. partner.bend is the same on both.
 
 1. IN PLAIN WORDS
