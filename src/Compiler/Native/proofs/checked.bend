@@ -1,5 +1,8 @@
 import Base
 import ../impl.bend as Nt
+import ../../Runtime/proofs/gc_spec.bend as Sp
+import ../../Runtime/proofs/bulk_mark.bend as Bm
+import ./same_res.bend as Sm
 
 # A run that keeps a rule
 # =======================
@@ -189,6 +192,57 @@ def Cell.ok(+o: Rule, +t: Nt.Cell, +a: Nat, +n: Nat) -> Bool:
 def State.cell(+own9: Rule, +s: Nt.State, +t: Nt.Cell, +ws: Words()) -> Nt.Made:
   Bool.pick(Nt.Made, Cell.ok(own9, t, State.next(s), List.length(&2, Nt.Wd, ws)), Nt.State.cell(s, t, ws), Nt.Made.wrong{})
 
+# The two functions with a mark
+# -----------------------------
+#
+# Rt.scan (11) and Rt.slide (12) start with a mark (../../Runtime/proofs/bulk_mark.bend): there a machine does the work of the function in turns of its own. So a run here takes them only by a call, on a heap that is
+# right for the mark, when it may write all the places that the mark writes, and when the code after the mark gives what the whole code gives. Each other way to them is wrong.
+
+def Is.bulk(f: Nt.Fn) -> Bool:
+  match f:
+    case Nt.Fn.rt{+u}:
+      Nat.is_eq(u, 11n) || Nat.is_eq(u, 12n)
+    case Nt.Fn.def{_, _, _}:
+      False{}
+
+# the function f, when it has no mark
+def Plain.find(+fs: List<&2, Nt.Fun>, +f: Nt.Fn) -> Maybe<&2, Nt.Fun>:
+  Bool.pick(Maybe<&2, Nt.Fun>, Is.bulk(f), None{}, Nt.Fun.find(fs, f))
+
+def Plain.named(+fs: List<&2, Nt.Fun>, f: Maybe<&2, Nt.Fn>) -> Maybe<&2, Nt.Fun>:
+  match f:
+    case Some{+g}:
+      Plain.find(fs, g)
+    case None{}:
+      None{}
+
+def Spots.ok(+o: Rule, ps: List<&2, Sp.Spot>) -> Bool:
+  match ps:
+    case Nil{}:
+      True{}
+    case Con{Sp.Spot{+a, +n}, r}:
+      Puts.ok(o, a, n) && Spots.ok(o, r)
+
+# all: what the whole code gives. go: what the code gives from words and a state on
+def Mark.run(e: Maybe<&2, Bm.Entry>, ok: Bool, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res) -> Nt.Res:
+  match e:
+    case Some{Bm.Entry{+ws, +s}}:
+      +r = go(ws)(s)
+      Bool.pick(Nt.Res, ok && Sm.Same(all, r), r, Nt.Res.wrong{})
+    case None{}:
+      Nt.Res.wrong{}
+
+def Call.if(bulk: Bool, +o: Rule, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res) -> Nt.Res:
+  match bulk:
+    case True{}:
+      Mark.run(Bm.Fn.entry(f, ws, s), Spots.ok(o, Bm.Fn.writes(f, ws, s)), all, go)
+    case False{}:
+      go(ws)(s)
+
+# a call of f with the words ws in s
+def Call.run(+o: Rule, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res) -> Nt.Res:
+  Call.if(Is.bulk(f), o, f, ws, s, all, go)
+
 def Ins.run(+own9: Rule, n: Nat, c: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
   match n c:
     case +n0 Nt.Ins.let{e, d}:
@@ -215,24 +269,24 @@ def Ins.run(+own9: Rule, n: Nat, c: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, 
       Nt.Res.num(State.exp(own9, s, e, ls), k => Nt.Res.made(Nt.State.flat.grow(s, k), w => s2 => Ins.run(own9, n0, d, Nt.Wds.snoc(ls, w), s2, fs)))
     case 0n Nt.Ins.call{_, _, _}:
       Nt.Res.more{}
-    case 1n+(+p) Nt.Ins.call{f, es, +d}:
-      Nt.Res.words(State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b =>
-        Nt.Res.then(Ins.run(own9, p, b, ws, s, fs), w => s2 => Ins.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))
+    case 1n+(+p) Nt.Ins.call{+f, es, +d}:
+      Nt.Res.words(State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), +b =>
+        Nt.Res.then(Call.run(own9, Nt.Fn.rt{f}, ws, s, Nt.Ins.run(p, b, ws, s, fs), +ws2 => +s0 => Ins.run(own9, p, b, ws2, s0, fs)), w => s2 => Ins.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))
     case 0n Nt.Ins.fix{o, x, y, a, _, _, d}:
       Nt.Res.fix(State.test(own9, s, o, x, y, ls), State.exp(own9, s, a, ls), w => Ins.run(own9, 0n, d, Nt.Wds.snoc(ls, w), s, fs), u => Nt.Res.more{})
     case 1n+(+p) Nt.Ins.fix{o, x, y, a, f, es, +d}:
       Nt.Res.fix(State.test(own9, s, o, x, y, ls), State.exp(own9, s, a, ls), w => Ins.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), u =>
-        Nt.Res.words(State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b =>
+        Nt.Res.words(State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Plain.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b =>
           Nt.Res.need(Ins.run(own9, p, b, ws, s, fs), w => s2 => Ins.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))))
     case 0n Nt.Ins.jump{_, _}:
       Nt.Res.more{}
     case 1n+p Nt.Ins.jump{f, es}:
-      Nt.Res.words(State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, ws)), b => Ins.run(own9, p, b, ws, s, fs)))
+      Nt.Res.words(State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Plain.find(fs, f), List.length(&2, Nt.Wd, ws)), b => Ins.run(own9, p, b, ws, s, fs)))
     case 0n Nt.Ins.goto{_, _}:
       Nt.Res.more{}
     case 1n+p Nt.Ins.goto{i, es}:
       Nt.Res.words(State.exps(own9, s, es, ls), +ws => Nt.Res.word(State.exp(own9, s, i, ls), x =>
-        Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ins.run(own9, p, b, ws, s, fs))))
+        Nt.Res.goto(Plain.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ins.run(own9, p, b, ws, s, fs))))
     case _ Nt.Ins.ret{e}:
       Nt.Res.word(State.exp(own9, s, e, ls), w => Nt.Res.ret{w, s})
     case _ Nt.Ins.trap{}:

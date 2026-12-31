@@ -13,6 +13,8 @@ import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Nt
 import ./leg.bend as Leg
 import ./checked.bend as Ck
+import ./same_res.bend as Sm
+import ../../Runtime/proofs/bulk_mark.bend as Bm
 
 def Either2(-A: Data, -B: Data) -> Data:
   Either<&2, &2, A, B>
@@ -353,12 +355,72 @@ def r.goto(d: Maybe<&2, Nt.Fun>, +n: Nat, -f: Nt.Ins -> Nt.Res, -g: Nt.Ins -> Nt
       r.goto.if(Nat.is_eq(m, n), c, f, g, k)
     case None{{}}:
       Inl{{{{==}}}}
+
+def r.goto.at(+d: Maybe<&2, Nt.Fun>, -d2: Maybe<&2, Nt.Fun>, h: Un(Nt.Fun, d, d2), +n: Nat, -f: Nt.Ins -> Nt.Res, -g: Nt.Ins -> Nt.Res, k: @+a: Nt.Ins -> Sub(f(a), g(a))) -> Sub(Nt.Res.goto(d, n, f), Nt.Res.goto(d2, n, g)):
+  rchain(Nt.Fun, d, d2, a => Nt.Res.goto(a, n, f), a => Nt.Res.goto(a, n, g), h, {{==}}, r.goto(d, n, f, g, k))
+''')
+o.append('''# Functions
+# ---------
+
+def none.or(b: Bool, -x: Maybe<&2, Nt.Fun>) -> Un(Nt.Fun, Bool.pick(Maybe<&2, Nt.Fun>, b, None{}, x), x):
+  match b:
+    case True{}:
+      Inl{{==}}
+    case False{}:
+      Inr{{==}}
+
+def s.find(+fs: List<&2, Nt.Fun>, +f: Nt.Fn) -> Un(Nt.Fun, Ck.Plain.find(fs, f), Nt.Fun.find(fs, f)):
+  none.or(Ck.Is.bulk(f), Nt.Fun.find(fs, f))
+
+def s.named(+fs: List<&2, Nt.Fun>, m: Maybe<&2, Nt.Fn>) -> Un(Nt.Fun, Ck.Plain.named(fs, m), Nt.Fun.named(fs, m)):
+  match m:
+    case Some{+g}:
+      s.find(fs, g)
+    case None{}:
+      Inl{{==}}
+
+def s.code(+fs: List<&2, Nt.Fun>, +f: Nt.Fn, +n: Nat) -> Un(Nt.Ins, Nt.Fun.code(Ck.Plain.find(fs, f), n), Nt.Fun.code(Nt.Fun.find(fs, f), n)):
+  chain(Nt.Fun, Nt.Ins, Ck.Plain.find(fs, f), Nt.Fun.find(fs, f), a => Nt.Fun.code(a, n), a => Nt.Fun.code(a, n), s.find(fs, f), {==}, Inr{{==}})
+
+# all is the run of the whole code from ws and s
+def m.same(b: Bool, +all: Nt.Res, +r: Nt.Res, +e: {Sm.Same(all, r) == b : Bool}) -> Sub(Bool.pick(Nt.Res, b, r, Nt.Res.wrong{}), all):
+  match b:
+    case True{}:
+      Inr{Equal.sym(Nt.Res, all, r, Sm.same.eq(all, r, e))}
+    case False{}:
+      Inl{{==}}
+
+def m.if(ok: Bool, +all: Nt.Res, +r: Nt.Res) -> Sub(Bool.pick(Nt.Res, ok && Sm.Same(all, r), r, Nt.Res.wrong{}), all):
+  match ok:
+    case True{}:
+      m.same(Sm.Same(all, r), all, r, {==})
+    case False{}:
+      Inl{{==}}
+
+def m.run(e: Maybe<&2, Bm.Entry>, +ok: Bool, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res) -> Sub(Ck.Mark.run(e, ok, all, go), all):
+  match e:
+    case Some{Bm.Entry{+ws, +s}}:
+      m.if(ok, all, go(ws)(s))
+    case None{}:
+      Inl{{==}}
+
+def call.if(b: Bool, +o: Ck.Rule, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, h: Sub(go(ws)(s), all)) -> Sub(Ck.Call.if(b, o, f, ws, s, all, go), all):
+  match b:
+    case True{}:
+      m.run(Bm.Fn.entry(f, ws, s), Ck.Spots.ok(o, Bm.Fn.writes(f, ws, s)), all, go)
+    case False{}:
+      h
+
+# FACT: a call is the run of the whole code
+def call(+o: Ck.Rule, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, h: Sub(go(ws)(s), all)) -> Sub(Ck.Call.run(o, f, ws, s, all, go), all):
+  call.if(Ck.Is.bulk(f), o, f, ws, s, all, go, h)
 ''')
 # the run up to its first jump, for a rule
 t=LG[LG.index('def run('):LG.index('# The result of the whole run')]
 t=t.replace('def run(','def Run(+own9: Ck.Rule, ').replace(' run(',' Run(own9, ')
 t=re.sub(r'Nt\.(State\.(?:exp|exps|test|store|put|cell)|Ins\.run)\(',r'Ck.\1(own9, ',t)
 t=re.sub(r'(?<![\w.])(need|jump|goto|done)\(',r'Leg.\1(',t)
+from ck import call_of; t=call_of(t)
 o.append('# The runs\n# --------\n\n# leg.bend, run\n'+t)
 SE=lambda e:f'Ck.State.exp(o, s, {e}, ls), Nt.State.exp(s, {e}, ls), s.exp(o, s, {e}, ls)'
 SS='Ck.State.exps(o, s, es, ls), Nt.State.exps(s, es, ls), s.exps(o, s, es, ls)'
@@ -389,15 +451,20 @@ def run(name,A,B,leg):
         q=st('Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Ck.State.exp(o, s, a, ls), w), s)','Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Nt.State.exp(s, a, ls), w), s)','s.set(o, s, a, ls, w)')
         L.append(('flat_set{+a, +e, +d}',f'r.word({SE("e")}, {wrap("w",*q)})'))
         FC='Nt.Fun.code(Nt.Fun.find(fs, F), List.length(&2, Nt.Wd, ws))'
-        def code(F,q): c=FC.replace('F)',F+')',1); return [f'Nt.Res.code({c}, b => {q[0]})',f'Nt.Res.code({c}, b => {q[1]})',f'r.code({c}, {c}, Inr{{{{==}}}}, {wrap("b",*q)})']
-        def after(T,l): 
-            r=R(n,'d',N,'u'); return [f'{T}(Ck.Ins.run(o, p, b, ws, s, fs), w => u => {r[0]})',f'{T}(Nt.Ins.run(p, b, ws, s, fs), w => u => {r[1]})',f'{l}(Ck.Ins.run(o, p, b, ws, s, fs), Nt.Ins.run(p, b, ws, s, fs), ins(o, p, b, ws, s, fs), {lam("w => u",r)})']
+        # own: the function may have a mark
+        def code(F,q,own=0):
+            c=FC.replace('F)',F+')',1); c0=c if own else c.replace('Nt.Fun.find(','Ck.Plain.find('); h='Inr{{==}}' if own else f's.code(fs, {F}, List.length(&2, Nt.Wd, ws))'
+            return [f'Nt.Res.code({c0}, b => {q[0]})',f'Nt.Res.code({c}, b => {q[1]})',f'r.code({c0}, {c}, {h}, {wrap("b",*q)})']
+        def after(T,l,own=0):
+            r=R(n,'d',N,'u'); x='Ck.Ins.run(o, p, b, ws, s, fs)'; h='ins(o, p, b, ws, s, fs)'
+            if own: g='Nt.Fn.rt{f}, ws, s, Nt.Ins.run(p, b, ws, s, fs), +ws2 => +s0 => Ck.Ins.run(o, p, b, ws2, s0, fs)'; x=f'Ck.Call.run(o, {g})'; h=f'call(o, {g}, {h})'
+            return [f'{T}({x}, w => u => {r[0]})',f'{T}(Nt.Ins.run(p, b, ws, s, fs), w => u => {r[1]})',f'{l}({x}, Nt.Ins.run(p, b, ws, s, fs), {h}, {lam("w => u",r)})']
         if n=='0n':
             L.append(('call{_, _, _}','Inr{{==}}'))
             L.append(('fix{+t, +x, +y, +a, _, _, +d}',f'r.fix({ST}, {SE("a")}, w => {R(n,"d",N)[0]}, z => Nt.Res.more{{}}, w => {R(n,"d",N)[1]}, z => Nt.Res.more{{}}, +w => {R(n,"d",N)[2]}, Inr{{{{==}}}})'))
             L.append(('jump{_, _}','Inr{{==}}')); L.append(('goto{_, _}','Inr{{==}}'))
         else:
-            L.append(('call{+f, +es, +d}',f'r.words({SS}, {wrap("ws",*code("Nt.Fn.rt{f}",after("Nt.Res.then","r.then")))})'))
+            L.append(('call{+f, +es, +d}',f'r.words({SS}, {wrap("ws",*code("Nt.Fn.rt{f}",after("Nt.Res.then","r.then",1),1))})'))
             q=code('Nt.Fn.rt{f}',after(*(('Leg.need','l.need') if leg else ('Nt.Res.need','r.need'))))
             q=[f'Nt.Res.words(Ck.State.exps(o, s, es, ls), ws => {q[0]})',f'Nt.Res.words(Nt.State.exps(s, es, ls), ws => {q[1]})',f'r.words({SS}, {wrap("ws",*q)})']
             L.append(('fix{+t, +x, +y, +a, +f, +es, +d}',f'r.fix({ST}, {SE("a")}, w => {R(n,"d",N)[0]}, z => {q[0]}, w => {R(n,"d",N)[1]}, z => {q[1]}, +w => {R(n,"d",N)[2]}, {q[2]})'))
@@ -407,8 +474,8 @@ def run(name,A,B,leg):
             else:
                 r=['Ck.Ins.run(o, p, b, ws, s, fs)','Nt.Ins.run(p, b, ws, s, fs)','ins(o, p, b, ws, s, fs)']
                 L.append(('jump{+f, +es}',f'r.words({SS}, {wrap("ws",*code("f",r))})'))
-                g='Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws)'
-                q=[f'Nt.Res.goto({g}, b => {r[0]})',f'Nt.Res.goto({g}, b => {r[1]})',f'r.goto({g}, {wrap("b",*r)})']
+                g='Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws)'; g0=g.replace('Nt.Fun.named','Ck.Plain.named')
+                q=[f'Nt.Res.goto({g0}, b => {r[0]})',f'Nt.Res.goto({g}, b => {r[1]})',f'r.goto.at({g0.replace("), List","), Nt.Fun.named(fs, Nt.Wd.fn(x)), s.named(fs, Nt.Wd.fn(x)), List")}, {wrap("b",*r)})']
                 q=[f'Nt.Res.word(Ck.State.exp(o, s, i, ls), x => {q[0]})',f'Nt.Res.word(Nt.State.exp(s, i, ls), x => {q[1]})',f'r.word({SE("i")}, {wrap("x",*q)})']
             L.append(('goto{+i, +es}',f'r.words({SS}, {wrap("ws",*q)})'))
         e='Leg.done(w, s)' if leg else 'Nt.Res.ret{w, s}'
