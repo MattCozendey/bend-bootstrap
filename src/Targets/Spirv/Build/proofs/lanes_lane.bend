@@ -207,10 +207,28 @@ def Stops(l: Nat, +e: U32) -> Data:
 def Alone(l: Nat, +two: Nat, +bs: Mm.Buffers) -> Data:
   Either.lane(l, S.Link.is(bs, two, G.At.echo(), 0), Unit)
 
+def Asked(m: Maybe<&2, Me.St>) -> U32:
+  match m:
+    case None{}:
+      0
+    case Some{x}:
+      Maybe.default(&2, U32, Me.At(U32, C.St.vs(x), G.T(), 0), 0)
+
+# the value of e, on the slice; 0 when it has none
+def Ask(e: Sh.Exp, +n: U32, +x: Me.St) -> U32:
+  Asked(Does(Ma.Let(G.T(), e, Ma.End()), n, x))
+
+def Is(e: Sh.Exp, +n: U32, +x: Me.St) -> Bool:
+  U32.is_ne(Ask(e, n, x), 0)
+
+# No wrong jump is behind a lane that works: with one it has Run = 0 (Ma.Stop), and at its end it gives up the work (Wrong of ../../Machine/group.bend)
+def Sound(+n: U32, +x: Me.St) -> Data:
+  {Is(Ma.Eq(Sh.Exp.at{0, G.K(0)}, G.K(6)), n, x) == False{} : Bool}
+
 # What a lane has in its variables between two turns, and does not save. It still knows the epoch of this dispatch: who begins another one takes no more turn
 def Knows(+h: Here, +x: Me.St) -> Data:
   Gc.And(Known(h, x), Gc.And(Stays(Lo.code(Here.l(h)), Here.n(h), x), Gc.And(Wants(Here.l(h), Here.two(h), x), Gc.And(Var(x, G.Fail(), 0), Gc.And(Var(x, G.Goes(), 0), Gc.And(Var(x, G.Again(), 0), Gc.And(Learns(x),
-    Gc.And(N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), G.At.epoch(), Turn.e(Here.t(h))), Gc.And(Stays(Phase.code(), Here.n(h), x), Gc.And(Stops(Here.l(h), Turn.e(Here.t(h))), Alone(Here.l(h), Here.two(h), C.St.bs(x))))))))))))
+    Gc.And(N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), G.At.epoch(), Turn.e(Here.t(h))), Gc.And(Stays(Phase.code(), Here.n(h), x), Gc.And(Stops(Here.l(h), Turn.e(Here.t(h))), Gc.And(Sound(Here.n(h), x), Alone(Here.l(h), Here.two(h), C.St.bs(x)))))))))))))
 
 # What the lane saves
 # -------------------
@@ -348,20 +366,6 @@ def Sees(l: Nat) -> Sh.Exp:
       Ma.Eq(G.V(G.Mode()), G.K(G.Mode.many()))
     case 1n+_:
       Ma.And(G.Board(G.V(G.Me()), G.K(0)), G.K(29))
-
-def Asked(m: Maybe<&2, Me.St>) -> U32:
-  match m:
-    case None{}:
-      0
-    case Some{x}:
-      Maybe.default(&2, U32, Me.At(U32, C.St.vs(x), G.T(), 0), 0)
-
-# the value of e, on the slice; 0 when it has none
-def Ask(e: Sh.Exp, +n: U32, +x: Me.St) -> U32:
-  Asked(Does(Ma.Let(G.T(), e, Ma.End()), n, x))
-
-def Is(e: Sh.Exp, +n: U32, +x: Me.St) -> Bool:
-  U32.is_ne(Ask(e, n, x), 0)
 
 # the bits of the boards are in the variables, with the pages of all lanes and whether one has a full piece. They are what the boards of this dispatch show
 def Boarded(+h: Here, +x: Me.St) -> Data:
