@@ -60,6 +60,17 @@ WHAT FAILED, AND TRICKS
    compile_group.bend in its place judges the lane module with the gate unchanged.
 
 NEWS, newest first (this part rules over the text above)
+2026-12-31, 10:20. ORDER NOW: part R has begun in other sessions; this track answers for the text and the code of the lanes.
+ TEXT of part R: Machine/proofs/together.bend, Build/proofs/lanes_state.bend (definitions only, not imported by src/main.bend), and handover/stop/lemmas.txt.
+ PARKING (8d62eed): the first lane parks its place in shown cells and does other work while it waits (Park.*, Patience 64 dispatches). work8 on 8 lanes: 496 dispatches.
+ FAULT in 8d62eed, repaired in bb61973e: after a lane was cancelled in a collection, At.copy and the registers of the first lane stayed as they were. Clean starts them again. Do not join 8d62eed.
+ e9cc8574: 111,199 of 111,199 in the book; gate 31 of 31 parts, 0 failures (seed 7). Lane module 102,275 words: Tops marks that the entries changed, Top.late works it out once at the end of the turn.
+ 85b1ec9a: Code.is_short in Build/group.bend: a call with a number below 64 that stands in the program makes no fork. count 1005.6 M steps (main line 1120.3), deep 1013.3 M. Gate 0 failures.
+ LESSON: a smaller module can cost MORE compile steps, as the collections of the compiler come at another moment (1274 M to 1341 M). Bool.pick works out both sides: never recurse in it.
+ COLD START: with an empty driver cache llvmpipe builds the lane module at its first dispatch, over the 1.5 s of the host: exit 1. The host is not ours; the supervisor knows.
+ kd.ts counts the schedule "leaves in the dispatch in which the value comes" (variant kd, with At.count + 1000000 in Leave.end). cold.ts, ms.ts: start and time of a program.
+ variant.sh needs now: '/^def Wait.shader/{n;N;N;N;s/.*/  Group.shader()/}' to begin with the lane machine.
+
 2026-12-31, 09:20, point 3 (part A) is built, and THE GATE HAS 0 FAILURES: tests/lanes.ts, unchanged, in parts, all 31 with seed 7, 17 of 31 with seed 4242; llvmpipe, warm cache of the driver.
  HOW: the head of Machine/group.bend says it: records, the board, a lane that leaves, the lane that goes on in its place. peers.bend gives only the clocks and the parent bit now.
  Blocks.hoist in Build/group.bend: a frame that a block pushes first, without the value that it waits for, is pushed before. Else the fork of work chain comes after half of its leaf.
