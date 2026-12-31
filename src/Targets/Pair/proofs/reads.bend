@@ -26,6 +26,7 @@ def Closed(-X: Data, -read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>) -> Type:
 def none(-G: Data, -bs: T.Bytes(), h: {None{} == Some{bs} : Maybe<&2, T.Bytes()>}) -> G:
   K.none.some(T.Bytes(), G, bs, h)
 
+# the numbers are written as Wasm.slice has them: under a name the kernel would compare 65536 with it one by one
 def wasm.mem(m: Maybe<&2, Wm.Wasm.Mem>, +a: Nat, +n: Nat, +off: Nat, +size: Nat, +bs: T.Bytes(),
   h: {Maybe.bind(&2, Wm.Wasm.Mem, T.Bytes(), m, m => W.Wasm.slice(a, n, m)) == Some{bs} : Maybe<&2, T.Bytes()>}, fits: {Nat.is_le(Nat.add(off, size), n) == True{} : Bool}) ->
   S.Ex(T.Bytes(), out => {Maybe.bind(&2, Wm.Wasm.Mem, T.Bytes(), m, m => W.Wasm.slice(Nat.add(a, off), size, m)) == Some{out} : Maybe<&2, T.Bytes()>}):
@@ -33,8 +34,8 @@ def wasm.mem(m: Maybe<&2, Wm.Wasm.Mem>, +a: Nat, +n: Nat, +off: Nat, +size: Nat,
     case None{}:
       none(S.Ex(T.Bytes(), out => {None{} == Some{out} : Maybe<&2, T.Bytes()>}), bs, h)
     case Some{Wm.Wasm.Mem{+wide, +pages, _, +bytes}}:
-      Sub.slice(a, n, off, size, Nat.min(Word.to_nat(Nu.n80(), Wm.Wasm.Mem.size_bytes(pages)), Nat.mul(Nu.n65536(), Word.to_nat(Nu.n80(), Wm.Wasm.Mem.grow.limit(wide)))),
-        Wi.Wasm.mem.read_bytes(n, wide, bytes, Sd.Word.from_nat(Nu.n64(), a)), Wi.Wasm.mem.read_bytes(size, wide, bytes, Sd.Word.from_nat(Nu.n64(), Nat.add(a, off))), bs, h, fits)
+      Sub.slice(a, n, off, size, Nat.min(Word.to_nat(80n, Wm.Wasm.Mem.size_bytes(pages)), Nat.mul(65536n, Word.to_nat(80n, Wm.Wasm.Mem.grow.limit(wide)))),
+        Wi.Wasm.mem.read_bytes(n, wide, bytes, Sd.Word.from_nat(64n, a)), Wi.Wasm.mem.read_bytes(size, wide, bytes, Sd.Word.from_nat(64n, Nat.add(a, off))), bs, h, fits)
 
 # LAW: Closed holds for the WASM reader
 def wasm.closed(x: W.Wasm.Resident, +a: Nat, +n: Nat, +off: Nat, +size: Nat, +bs: T.Bytes(), h: {W.Wasm.read(x, a, n) == Some{bs} : Maybe<&2, T.Bytes()>},
