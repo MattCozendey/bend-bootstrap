@@ -4,6 +4,7 @@ import ../../../../Shared/proofs/numop.bend as No
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
+import ../group.bend as G
 import ./board_text.bend as Bt
 
 # Code on variables of which some have a name
@@ -44,7 +45,7 @@ def In(n: Nat, +j: U32, +i: U32) -> Bool:
       Bool.or(U32.is_eq(j, i), In(p, U32.inc(j), i))
 
 def Ok(+i: U32) -> Bool:
-  In(84n, 0, i)
+  In(U32.to_nat(G.Vars()), 0, i)
 
 def Sets.ok(us: Sets()) -> Bool:
   match us:
@@ -57,7 +58,7 @@ def There(+vs: List<&2, U32>, +i: U32) -> Data:
   Yes(Maybe.is_some(&2, U32, Me.At(U32, vs, i, 0)))
 
 def Room(+vs: List<&2, U32>) -> Data:
-  Yes(Bt.Vars.there(84n, 0, vs))
+  Yes(Bt.Vars.there(U32.to_nat(G.Vars()), 0, vs))
 
 # One variable
 # ------------
@@ -135,7 +136,7 @@ def there.in(n: Nat, +j: U32, +vs: List<&2, U32>, +i: U32, h: Yes(Bt.Vars.there(
       there.if(U32.is_eq(j, i), p, j, vs, i, {==}, h, g, a => b => there.in(p, U32.inc(j), vs, i, a, b))
 
 def there(+vs: List<&2, U32>, +i: U32, h: Room(vs), g: Yes(Ok(i))) -> There(vs, i):
-  there.in(84n, 0, vs, i, h, g)
+  there.in(U32.to_nat(G.Vars()), 0, vs, i, h, g)
 
 def there.with.if(b: Bool, +vs: List<&2, U32>, +i: U32, +x: U32, +k: U32, +e: {U32.is_eq(i, k) == b : Bool}, h: There(vs, k)) -> There(Me.With(U32, vs, i, 0, x), k):
   match b:
@@ -167,7 +168,7 @@ def room.puts.in(n: Nat, +j: U32, +us: Sets(), +vs: List<&2, U32>, +h: Yes(Bt.Va
         room.puts.in(p, U32.inc(j), us, vs, K.and.r(Maybe.is_some(&2, U32, Me.At(U32, vs, j, 0)), Bt.Vars.there(p, U32.inc(j), vs), h)))
 
 def room.puts(+us: Sets(), +vs: List<&2, U32>, h: Room(vs)) -> Room(Puts(us, vs)):
-  room.puts.in(84n, 0, us, vs, h)
+  room.puts.in(U32.to_nat(G.Vars()), 0, us, vs, h)
 
 # What the known values say
 # -------------------------

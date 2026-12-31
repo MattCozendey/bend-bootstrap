@@ -68,7 +68,7 @@ def Vars.there(n: Nat, +i: U32, +vs: List<&2, U32>) -> Bool:
 
 # the lane l knows where it is, and reads the bank b in the epoch e
 def Knows(+vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +l: Nat, +b: Bool, +e: U32) -> Data:
-  K.P2(A.Yes(Vars.there(84n, 0, vs)), K.P2(Vars.has(vs, G.Me(), Gr.U(l)), K.P2(Vars.has(vs, G.Base(), Gr.U(Nat.mul(l, Sl.Slice.size(two)))), K.P2(Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))),
+  K.P2(A.Yes(Vars.there(U32.to_nat(G.Vars()), 0, vs)), K.P2(Vars.has(vs, G.Me(), Gr.U(l)), K.P2(Vars.has(vs, G.Base(), Gr.U(Nat.mul(l, Sl.Slice.size(two)))), K.P2(Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))),
     K.P2(Vars.has(vs, Ma.Two(), Gr.U(two)), K.P2(Vars.has(vs, G.Bank(), Me.Bit(b)), Slot.is(bs, two, l, 47n, e)))))))
 
 # Reading
