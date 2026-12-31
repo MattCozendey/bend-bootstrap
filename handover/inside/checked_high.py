@@ -521,10 +521,24 @@ def m.pick(b: Bool, +p: Nat, +r: Nt.Res, h: Fitted(p, r)) -> Both(p, Bool.pick(N
     case False{{}}:
       {U}
 
-def m.res(+b: Bool, +p: Nat, +all: Nt.Res, +r: Nt.Res, -q: Nt.Res, h: Both(p, r, q)) -> Both(p, Bool.pick(Nt.Res, b && Sm.Same(all, r), r, Nt.Res.wrong{{}}), Bool.pick(Nt.Res, b && Sm.Same(all, q), q, Nt.Res.wrong{{}})):
+def m.meet(b: Bool, +p: Nat, +all: Nt.Res, +r: Nt.Res, h: Fitted(p, r)) -> Fitted(p, Bool.pick(Nt.Res, b, Nt.Res.more{{}}, Bool.pick(Nt.Res, Sm.Same(all, r), r, Nt.Res.wrong{{}}))):
+  match b:
+    case True{{}}:
+      Unit{{}}
+    case False{{}}:
+      K.p2.snd({{Bool.pick(Nt.Res, Sm.Same(all, r), r, Nt.Res.wrong{{}}) == Bool.pick(Nt.Res, Sm.Same(all, r), r, Nt.Res.wrong{{}}) : Nt.Res}}, Fitted(p, Bool.pick(Nt.Res, Sm.Same(all, r), r, Nt.Res.wrong{{}})), m.pick(Sm.Same(all, r), p, r, h))
+
+def m.ok(b: Bool, +p: Nat, +all: Nt.Res, +r: Nt.Res, h: Fitted(p, r)) -> Both(p, Bool.pick(Nt.Res, b, Ck.Meet(all, r), Nt.Res.wrong{{}}), Bool.pick(Nt.Res, b, Ck.Meet(all, r), Nt.Res.wrong{{}})):
+  match b:
+    case True{{}}:
+      ({{==}}, m.meet(Ck.Is.more(all) || Ck.Is.more(r), p, all, r, h))
+    case False{{}}:
+      ({{==}}, Unit{{}})
+
+def m.res(+b: Bool, +p: Nat, +all: Nt.Res, +r: Nt.Res, -q: Nt.Res, h: Both(p, r, q)) -> Both(p, Bool.pick(Nt.Res, b, Ck.Meet(all, r), Nt.Res.wrong{{}}), Bool.pick(Nt.Res, b, Ck.Meet(all, q), Nt.Res.wrong{{}})):
   (+e, f) = h
-  %e : Both(p, Bool.pick(Nt.Res, b && Sm.Same(all, r), r, Nt.Res.wrong{{}}), Bool.pick(Nt.Res, b && Sm.Same(all, _), _, Nt.Res.wrong{{}}))
-  m.pick(b && Sm.Same(all, r), p, r, f)
+  %e : Both(p, Bool.pick(Nt.Res, b, Ck.Meet(all, r), Nt.Res.wrong{{}}), Bool.pick(Nt.Res, b, Ck.Meet(all, _), Nt.Res.wrong{{}}))
+  m.ok(b, p, all, r, f)
 
 def m.run({VS}, e: Maybe<&2, Bm.Entry>, s: Nt.State, +ps: List<&2, Sp.Spot>, +all: Nt.Res, k: Bk.Sized(e, s, ps), f: Fit(p, s), {GG}) -> Both(p, Ck.Mark.run(e, Ck.Spots.ok({O}, ps), all, go), Ck.Mark.run(e, Ck.Spots.ok({H}, ps), all, go2)):
   match e s k f:

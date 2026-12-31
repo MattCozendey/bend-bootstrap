@@ -17,22 +17,39 @@ def spots(+o: Ck.Rule, +o2: Ck.Rule, ps: List<&2, Sp.Spot>, +mo: More(o, o2), +h
     case Con{Sp.Spot{+a, +n}, +r}:
       K.and.i(Ck.Puts.ok(o2, a, n), Ck.Spots.ok(o2, r), puts(o, o2, a, n, mo, K.and.l(Ck.Puts.ok(o, a, n), Ck.Spots.ok(o, r), h)), spots(o, o2, r, mo, K.and.r(Ck.Puts.ok(o, a, n), Ck.Spots.ok(o, r), h)))
 
-def m.pick(b: Bool, +r: Nt.Res) -> Sub(Bool.pick(Nt.Res, b, Nt.Res.wrong{}, Nt.Res.wrong{}), r):
+def m.bad.at(b: Bool, +r: Nt.Res, e: {Bad(r) == True{} : Bool}) -> {Bad(Bool.pick(Nt.Res, b, r, Nt.Res.wrong{})) == True{} : Bool}:
   match b:
     case True{}:
-      Inl{{==}}
+      e
     case False{}:
+      {==}
+
+def m.bad(b: Bool, d: Bool, +t: Bool, +r: Nt.Res, e: {Bad(r) == True{} : Bool}) -> {Bad(Bool.pick(Nt.Res, b, Bool.pick(Nt.Res, d, Nt.Res.more{}, Bool.pick(Nt.Res, t, r, Nt.Res.wrong{})), Nt.Res.wrong{})) == True{} : Bool}:
+  match b d:
+    case True{} True{}:
+      {==}
+    case True{} False{}:
+      m.bad.at(t, r, e)
+    case False{} _:
+      {==}
+
+def m.ok(b: Bool, c: Bool, +r: Nt.Res, e: {b == True{} : Bool} -> {c == True{} : Bool}) -> Sub(Bool.pick(Nt.Res, b, r, Nt.Res.wrong{}), Bool.pick(Nt.Res, c, r, Nt.Res.wrong{})):
+  match b c e:
+    case False{} _ _:
       Inl{{==}}
+    case True{} True{} _:
+      Inr{{==}}
+    case True{} False{} g:
+      K.ff(Sub(r, Nt.Res.wrong{}), g({==}))
 
 # all is the run of the whole code from ws and s
-def m.sub(+b: Bool, c: Bool, d: Bool, +all: Nt.Res, +r: Nt.Res, +r2: Nt.Res, h: Sub(r, r2), e: {b == True{} : Bool} -> {c == True{} : Bool}, +t: {Sm.Same(all, r) == d : Bool}) -> Sub(Bool.pick(Nt.Res, b && Sm.Same(all, r), r, Nt.Res.wrong{}), Bool.pick(Nt.Res, c && Sm.Same(all, r2), r2, Nt.Res.wrong{})):
+def m.sub(+b: Bool, +c: Bool, +all: Nt.Res, +r: Nt.Res, +r2: Nt.Res, h: Sub(r, r2), e: {b == True{} : Bool} -> {c == True{} : Bool}) -> Sub(Bool.pick(Nt.Res, b, Ck.Meet(all, r), Nt.Res.wrong{}), Bool.pick(Nt.Res, c, Ck.Meet(all, r2), Nt.Res.wrong{})):
   match h:
     case Inl{g}:
-      %Equal.sym(Nt.Res, r, Nt.Res.wrong{}, g) : Sub(Bool.pick(Nt.Res, b && Sm.Same(all, _), _, Nt.Res.wrong{}), Bool.pick(Nt.Res, c && Sm.Same(all, r2), r2, Nt.Res.wrong{}))
-      m.pick(b && Sm.Same(all, Nt.Res.wrong{}), Bool.pick(Nt.Res, c && Sm.Same(all, r2), r2, Nt.Res.wrong{}))
+      Inl{m.bad(b, Ck.Is.more(all) || Ck.Is.more(r), Sm.Same(all, r), r, g)}
     case Inr{g}:
-      %g : Sub(Bool.pick(Nt.Res, b && Sm.Same(all, r), r, Nt.Res.wrong{}), Bool.pick(Nt.Res, c && Sm.Same(all, _), _, Nt.Res.wrong{}))
-      m.ok(b, c, Sm.Same(all, r), r, e)
+      %g : Sub(Bool.pick(Nt.Res, b, Ck.Meet(all, r), Nt.Res.wrong{}), Bool.pick(Nt.Res, c, Ck.Meet(all, _), Nt.Res.wrong{}))
+      m.ok(b, c, Ck.Meet(all, r), e)
 
 def m.run(e: Maybe<&2, Bm.Entry>, +b: Bool, +c: Bool, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, go2: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, h: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Sub(go(ws)(s), go2(ws)(s)), k: {b == True{} : Bool} -> {c == True{} : Bool}) -> Sub(Ck.Mark.run(e, b, all, go), Ck.Mark.run(e, c, all, go2)):
   match e:
@@ -52,16 +69,6 @@ def call(+o: Ck.Rule, +o2: Ck.Rule, +mo: More(o, o2), +f: Nt.Fn, +ws: List<&2, N
   call.if(Ck.Is.bulk(f), o, o2, mo, f, ws, s, all, go, go2, h)
 
 """
-FUNS=FUNS.replace('''def m.sub(+b: Bool, c: Bool, d: Bool, +all''','''def m.sub(+b: Bool, +c: Bool, +all''').replace(''', +t: {Sm.Same(all, r) == d : Bool}) -> Sub(Bool''',''') -> Sub(Bool''').replace('# all is the run of','''def m.ok(b: Bool, c: Bool, +t: Bool, +r: Nt.Res, e: {b == True{} : Bool} -> {c == True{} : Bool}) -> Sub(Bool.pick(Nt.Res, b && t, r, Nt.Res.wrong{}), Bool.pick(Nt.Res, c && t, r, Nt.Res.wrong{})):
-  match b c e:
-    case False{} _ _:
-      Inl{{==}}
-    case True{} True{} _:
-      Inr{{==}}
-    case True{} False{} g:
-      K.ff(Sub(Bool.pick(Nt.Res, t, r, Nt.Res.wrong{}), Nt.Res.wrong{}), g({==}))
-
-# all is the run of''')
 s=s[:fa]+'@FUNS\n\n'+s[fb:]
 s=s.replace('Nt.Fun.named(fs, ','Ck.Plain.named(fs, ')
 def arm(a):

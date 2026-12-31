@@ -19,8 +19,20 @@ def Un(-A: Data, +x: Maybe<&2, A>, +y: Maybe<&2, A>) -> Data:
   Either2({x == None{} : Maybe<&2, A>}, {x == y : Maybe<&2, A>})
 
 # r is wrong, or it is p
+# r does not come to an end: it is wrong, or it takes more steps
+def Bad(r: Nt.Res) -> Bool:
+  match r:
+    case Nt.Res.ret{_, _}:
+      False{}
+    case Nt.Res.trap{}:
+      False{}
+    case Nt.Res.wrong{}:
+      True{}
+    case Nt.Res.more{}:
+      True{}
+
 def Sub(+r: Nt.Res, +p: Nt.Res) -> Data:
-  Either2({r == Nt.Res.wrong{} : Nt.Res}, {r == p : Nt.Res})
+  Either2({Bad(r) == True{} : Bool}, {r == p : Nt.Res})
 
 def Mub(+r: Nt.Made, +p: Nt.Made) -> Data:
   Either2({r == Nt.Made.wrong{} : Nt.Made}, {r == p : Nt.Made})
@@ -33,10 +45,10 @@ def chain(-A: Data, -B: Data, -x: Maybe<&2, A>, -y: Maybe<&2, A>, -F: Maybe<&2, 
       %e : Un(B, F(x), G(_))
       k
 
-def rchain(-A: Data, -x: Maybe<&2, A>, -y: Maybe<&2, A>, -F: Maybe<&2, A> -> Nt.Res, -G: Maybe<&2, A> -> Nt.Res, h: Un(A, x, y), z: {F(None{}) == Nt.Res.wrong{} : Nt.Res}, k: Sub(F(x), G(x))) -> Sub(F(x), G(y)):
+def rchain(-A: Data, -x: Maybe<&2, A>, -y: Maybe<&2, A>, -F: Maybe<&2, A> -> Nt.Res, -G: Maybe<&2, A> -> Nt.Res, h: Un(A, x, y), z: {Bad(F(None{})) == True{} : Bool}, k: Sub(F(x), G(x))) -> Sub(F(x), G(y)):
   match h:
     case Inl{e}:
-      Inl{(%Equal.sym(Maybe<&2, A>, x, None{}, e) : {F(_) == Nt.Res.wrong{} : Nt.Res}; z)}
+      Inl{(%Equal.sym(Maybe<&2, A>, x, None{}, e) : {Bad(F(_)) == True{} : Bool}; z)}
     case Inr{e}:
       %e : Sub(F(x), G(_))
       k
@@ -692,10 +704,21 @@ def r.then.same(r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.Stat
     case Nt.Res.more{}:
       Inr{{==}}
 
+def r.then.bad(r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, e: {Bad(r) == True{} : Bool}) -> {Bad(Nt.Res.then(r, f)) == True{} : Bool}:
+  match r:
+    case Nt.Res.ret{+w, +s}:
+      K.ff({Bad(Nt.Res.then(Nt.Res.ret{w, s}, f)) == True{} : Bool}, e)
+    case Nt.Res.trap{}:
+      K.ff({Bad(Nt.Res.then(Nt.Res.trap{}, f)) == True{} : Bool}, e)
+    case Nt.Res.wrong{}:
+      {==}
+    case Nt.Res.more{}:
+      {==}
+
 def r.then(+r: Nt.Res, -p: Nt.Res, h: Sub(r, p), -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.State -> Nt.Res, k: @+a: Nt.Wd -> @+b: Nt.State -> Sub(f(a, b), g(a, b))) -> Sub(Nt.Res.then(r, f), Nt.Res.then(p, g)):
   match h:
     case Inl{e}:
-      Inl{(%Equal.sym(Nt.Res, r, Nt.Res.wrong{}, e) : {Nt.Res.then(_, f) == Nt.Res.wrong{} : Nt.Res}; {==})}
+      Inl{r.then.bad(r, f, e)}
     case Inr{e}:
       %e : Sub(Nt.Res.then(r, f), Nt.Res.then(_, g))
       r.then.same(r, f, g, k)
@@ -720,10 +743,21 @@ def r.need.same(r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.Stat
     case Nt.Res.more{}:
       Inr{{==}}
 
+def r.need.bad(r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, e: {Bad(r) == True{} : Bool}) -> {Bad(Nt.Res.need(r, f)) == True{} : Bool}:
+  match r:
+    case Nt.Res.ret{+w, +s}:
+      K.ff({Bad(Nt.Res.need(Nt.Res.ret{w, s}, f)) == True{} : Bool}, e)
+    case Nt.Res.trap{}:
+      K.ff({Bad(Nt.Res.need(Nt.Res.trap{}, f)) == True{} : Bool}, e)
+    case Nt.Res.wrong{}:
+      {==}
+    case Nt.Res.more{}:
+      {==}
+
 def r.need(+r: Nt.Res, -p: Nt.Res, h: Sub(r, p), -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.State -> Nt.Res, k: @+a: Nt.Wd -> @+b: Nt.State -> Sub(f(a, b), g(a, b))) -> Sub(Nt.Res.need(r, f), Nt.Res.need(p, g)):
   match h:
     case Inl{e}:
-      Inl{(%Equal.sym(Nt.Res, r, Nt.Res.wrong{}, e) : {Nt.Res.need(_, f) == Nt.Res.wrong{} : Nt.Res}; {==})}
+      Inl{r.need.bad(r, f, e)}
     case Inr{e}:
       %e : Sub(Nt.Res.need(r, f), Nt.Res.need(_, g))
       r.need.same(r, f, g, k)
@@ -748,10 +782,21 @@ def l.need.same(r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.Stat
     case Nt.Res.more{}:
       Inr{{==}}
 
+def l.need.bad(r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, e: {Bad(r) == True{} : Bool}) -> {Bad(Leg.need(r, f)) == True{} : Bool}:
+  match r:
+    case Nt.Res.ret{+w, +s}:
+      K.ff({Bad(Leg.need(Nt.Res.ret{w, s}, f)) == True{} : Bool}, e)
+    case Nt.Res.trap{}:
+      K.ff({Bad(Leg.need(Nt.Res.trap{}, f)) == True{} : Bool}, e)
+    case Nt.Res.wrong{}:
+      {==}
+    case Nt.Res.more{}:
+      {==}
+
 def l.need(+r: Nt.Res, -p: Nt.Res, h: Sub(r, p), -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.State -> Nt.Res, k: @+a: Nt.Wd -> @+b: Nt.State -> Sub(f(a, b), g(a, b))) -> Sub(Leg.need(r, f), Leg.need(p, g)):
   match h:
     case Inl{e}:
-      Inl{(%Equal.sym(Nt.Res, r, Nt.Res.wrong{}, e) : {Leg.need(_, f) == Nt.Res.wrong{} : Nt.Res}; {==})}
+      Inl{l.need.bad(r, f, e)}
     case Inr{e}:
       %e : Sub(Leg.need(r, f), Leg.need(_, g))
       l.need.same(r, f, g, k)
@@ -766,7 +811,7 @@ def r.made.same(r: Nt.Made, -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.Sta
 def r.made(+r: Nt.Made, -p: Nt.Made, h: Mub(r, p), -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.State -> Nt.Res, k: @+a: Nt.Wd -> @+b: Nt.State -> Sub(f(a, b), g(a, b))) -> Sub(Nt.Res.made(r, f), Nt.Res.made(p, g)):
   match h:
     case Inl{e}:
-      Inl{(%Equal.sym(Nt.Made, r, Nt.Made.wrong{}, e) : {Nt.Res.made(_, f) == Nt.Res.wrong{} : Nt.Res}; {==})}
+      Inl{(%Equal.sym(Nt.Made, r, Nt.Made.wrong{}, e) : {Bad(Nt.Res.made(_, f)) == True{} : Bool}; {==})}
     case Inr{e}:
       %e : Sub(Nt.Res.made(r, f), Nt.Res.made(_, g))
       r.made.same(r, f, g, k)
@@ -843,10 +888,17 @@ def m.same(b: Bool, +all: Nt.Res, +r: Nt.Res, +e: {Sm.Same(all, r) == b : Bool})
     case False{}:
       Inl{{==}}
 
-def m.if(ok: Bool, +all: Nt.Res, +r: Nt.Res) -> Sub(Bool.pick(Nt.Res, ok && Sm.Same(all, r), r, Nt.Res.wrong{}), all):
+def m.meet(b: Bool, +all: Nt.Res, +r: Nt.Res) -> Sub(Bool.pick(Nt.Res, b, Nt.Res.more{}, Bool.pick(Nt.Res, Sm.Same(all, r), r, Nt.Res.wrong{})), all):
+  match b:
+    case True{}:
+      Inl{{==}}
+    case False{}:
+      m.same(Sm.Same(all, r), all, r, {==})
+
+def m.if(ok: Bool, +all: Nt.Res, +r: Nt.Res) -> Sub(Bool.pick(Nt.Res, ok, Ck.Meet(all, r), Nt.Res.wrong{}), all):
   match ok:
     case True{}:
-      m.same(Sm.Same(all, r), all, r, {==})
+      m.meet(Ck.Is.more(all) || Ck.Is.more(r), all, r)
     case False{}:
       Inl{{==}}
 

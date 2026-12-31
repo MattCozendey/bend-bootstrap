@@ -224,11 +224,25 @@ def Spots.ok(+o: Rule, ps: List<&2, Sp.Spot>) -> Bool:
       Puts.ok(o, a, n) && Spots.ok(o, r)
 
 # all: what the whole code gives. go: what the code gives from words and a state on
+def Is.more(r: Nt.Res) -> Bool:
+  match r:
+    case Nt.Res.ret{_, _}:
+      False{}
+    case Nt.Res.trap{}:
+      False{}
+    case Nt.Res.wrong{}:
+      False{}
+    case Nt.Res.more{}:
+      True{}
+
+# the one result of two runs; wrong when both come to an end and are not the same
+def Meet(+all: Nt.Res, +r: Nt.Res) -> Nt.Res:
+  Bool.pick(Nt.Res, Is.more(all) || Is.more(r), Nt.Res.more{}, Bool.pick(Nt.Res, Sm.Same(all, r), r, Nt.Res.wrong{}))
+
 def Mark.run(e: Maybe<&2, Bm.Entry>, ok: Bool, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res) -> Nt.Res:
   match e:
     case Some{Bm.Entry{+ws, +s}}:
-      +r = go(ws)(s)
-      Bool.pick(Nt.Res, ok && Sm.Same(all, r), r, Nt.Res.wrong{})
+      Bool.pick(Nt.Res, ok, Meet(all, go(ws)(s)), Nt.Res.wrong{})
     case None{}:
       Nt.Res.wrong{}
 

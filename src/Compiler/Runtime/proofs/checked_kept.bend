@@ -589,8 +589,15 @@ def m.pick(b: Bool, +r: Nt.Res, +x: Nat, +v: Nt.Wd, h: Kept(x, v, r)) -> Kept(x,
     case False{}:
       Unit{}
 
-def m.go(+all: Nt.Res, +r: Nt.Res, +x: Nat, +u: Nt.Wd, +v: Nt.Wd, g: {u == v : Nt.Wd}, h: Kept(x, u, r)) -> Kept(x, v, Bool.pick(Nt.Res, Sm.Same(all, r), r, Nt.Res.wrong{})):
-  m.pick(Sm.Same(all, r), r, x, v, (%g : Kept(x, _, r); h))
+def m.meet(b: Bool, +all: Nt.Res, +r: Nt.Res, +x: Nat, +v: Nt.Wd, h: Kept(x, v, r)) -> Kept(x, v, Bool.pick(Nt.Res, b, Nt.Res.more{}, Bool.pick(Nt.Res, Sm.Same(all, r), r, Nt.Res.wrong{}))):
+  match b:
+    case True{}:
+      Unit{}
+    case False{}:
+      m.pick(Sm.Same(all, r), r, x, v, h)
+
+def m.go(+all: Nt.Res, +r: Nt.Res, +x: Nat, +u: Nt.Wd, +v: Nt.Wd, g: {u == v : Nt.Wd}, h: Kept(x, u, r)) -> Kept(x, v, Ck.Meet(all, r)):
+  m.meet(Ck.Is.more(all) || Ck.Is.more(r), all, r, x, v, (%g : Kept(x, _, r); h))
 
 def m.run(e: Maybe<&2, Bm.Entry>, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, +x: Nat, +v: Nt.Wd, k: Bk.Kept(e, x, v), h: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Kept(x, Nt.State.get(s, x), go(ws)(s))) -> Kept(x, v, Ck.Mark.run(e, True{}, all, go)):
   match e k:

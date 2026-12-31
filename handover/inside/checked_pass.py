@@ -73,10 +73,21 @@ def then.same(r: Nt.Res, {FG}, h: P.In.then(r, f), {NX}) -> P.In.then(r, g):
     case Nt.Res.more{{}}:
       h
 
+def then.bad(r: Nt.Res, -f: Nt.Wd -> Nt.State -> Data, e: {{Cs.Bad(r) == True{{}} : Bool}}, h: P.In.then(r, f)) -> Empty:
+  match r:
+    case Nt.Res.ret{{+w, +s}}:
+      K.ff(Empty, e)
+    case Nt.Res.trap{{}}:
+      h
+    case Nt.Res.wrong{{}}:
+      h
+    case Nt.Res.more{{}}:
+      h
+
 def then(+r: Nt.Res, -p: Nt.Res, u: Cs.Sub(r, p), {FG}, h: P.In.then(r, f), {NX}) -> P.In.then(p, g):
   match u:
     case Inl{{e}}:
-      Empty.absurd(P.In.then(p, g), (%e : P.In.then(_, f); h))
+      Empty.absurd(P.In.then(p, g), then.bad(r, f, e, h))
     case Inr{{e}}:
       %e : P.In.then(_, g)
       then.same(r, f, g, h, next)
@@ -84,7 +95,7 @@ def then(+r: Nt.Res, -p: Nt.Res, u: Cs.Sub(r, p), {FG}, h: P.In.then(r, f), {NX}
 def need(+r: Nt.Res, -p: Nt.Res, u: Cs.Sub(r, p), {FG}, h: P.In.need(r, f), {NX}) -> P.In.need(p, g):
   match u h:
     case Inl{{e}} Tuple{{+w, Tuple{{+s, Tuple{{+a, Tuple{{+b, i}}}}}}}}:
-      K.ff(P.In.need(p, g), Equal.cong(Nt.Res, Bool, z => is_ret(z), Nt.Res.wrong{{}}, Nt.Res.ret{{w, s}}, Equal.trans(Nt.Res, Nt.Res.wrong{{}}, r, Nt.Res.ret{{w, s}}, Equal.sym(Nt.Res, r, Nt.Res.wrong{{}}, e), a)))
+      K.ff(P.In.need(p, g), (%a : {{Cs.Bad(_) == True{{}} : Bool}}; e))
     case Inr{{e}} Tuple{{+w, Tuple{{+s, Tuple{{+a, Tuple{{+b, i}}}}}}}}:
       (w, (s, ((%e : {{_ == Nt.Res.ret{{w, s}} : Nt.Res}}; a), (b, next(w)(s)(i)))))
 

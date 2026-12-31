@@ -937,10 +937,24 @@ def m.pick(b: Bool, +p: Nat, +r: Nt.Res, h: Fitted(p, r)) -> Both(p, Bool.pick(N
     case False{}:
       ({==}, Unit{})
 
-def m.res(+b: Bool, +p: Nat, +all: Nt.Res, +r: Nt.Res, -q: Nt.Res, h: Both(p, r, q)) -> Both(p, Bool.pick(Nt.Res, b && Sm.Same(all, r), r, Nt.Res.wrong{}), Bool.pick(Nt.Res, b && Sm.Same(all, q), q, Nt.Res.wrong{})):
+def m.meet(b: Bool, +p: Nat, +all: Nt.Res, +r: Nt.Res, h: Fitted(p, r)) -> Fitted(p, Bool.pick(Nt.Res, b, Nt.Res.more{}, Bool.pick(Nt.Res, Sm.Same(all, r), r, Nt.Res.wrong{}))):
+  match b:
+    case True{}:
+      Unit{}
+    case False{}:
+      K.p2.snd({Bool.pick(Nt.Res, Sm.Same(all, r), r, Nt.Res.wrong{}) == Bool.pick(Nt.Res, Sm.Same(all, r), r, Nt.Res.wrong{}) : Nt.Res}, Fitted(p, Bool.pick(Nt.Res, Sm.Same(all, r), r, Nt.Res.wrong{})), m.pick(Sm.Same(all, r), p, r, h))
+
+def m.ok(b: Bool, +p: Nat, +all: Nt.Res, +r: Nt.Res, h: Fitted(p, r)) -> Both(p, Bool.pick(Nt.Res, b, Ck.Meet(all, r), Nt.Res.wrong{}), Bool.pick(Nt.Res, b, Ck.Meet(all, r), Nt.Res.wrong{})):
+  match b:
+    case True{}:
+      ({==}, m.meet(Ck.Is.more(all) || Ck.Is.more(r), p, all, r, h))
+    case False{}:
+      ({==}, Unit{})
+
+def m.res(+b: Bool, +p: Nat, +all: Nt.Res, +r: Nt.Res, -q: Nt.Res, h: Both(p, r, q)) -> Both(p, Bool.pick(Nt.Res, b, Ck.Meet(all, r), Nt.Res.wrong{}), Bool.pick(Nt.Res, b, Ck.Meet(all, q), Nt.Res.wrong{})):
   (+e, f) = h
-  %e : Both(p, Bool.pick(Nt.Res, b && Sm.Same(all, r), r, Nt.Res.wrong{}), Bool.pick(Nt.Res, b && Sm.Same(all, _), _, Nt.Res.wrong{}))
-  m.pick(b && Sm.Same(all, r), p, r, f)
+  %e : Both(p, Bool.pick(Nt.Res, b, Ck.Meet(all, r), Nt.Res.wrong{}), Bool.pick(Nt.Res, b, Ck.Meet(all, _), Nt.Res.wrong{}))
+  m.ok(b, p, all, r, f)
 
 def m.run(+lo: Nat, +seen: Ck.Spans(), +off: Ck.Spans(), +shut: Ck.Spans(), +forks: Maybe<&2, List<&2, Nat>>, +p: Nat, +n9: Nat, e: Maybe<&2, Bm.Entry>, s: Nt.State, +ps: List<&2, Sp.Spot>, +all: Nt.Res, k: Bk.Sized(e, s, ps), f: Fit(p, s), go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, go2: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, h: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> @+fit: Fit(p, s) -> Both(p, go(ws)(s), go2(ws)(s))) -> Both(p, Ck.Mark.run(e, Ck.Spots.ok(Ck.Rule{lo, seen, off, shut, forks}, ps), all, go), Ck.Mark.run(e, Ck.Spots.ok(High(lo, seen, off, shut, forks, p, n9), ps), all, go2)):
   match e s k f:

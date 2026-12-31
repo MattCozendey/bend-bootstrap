@@ -471,8 +471,15 @@ def off.none(+a: Nat, +x: Nat, h: Sp.Alt(Sp.Le(1n+x, a), Sp.Le(1n+a, 1n+x))) -> 
     case Inr{e}:
       Inr{le.ne(z, x, n, e)}
 
-# a word that the rule does not''').replace('''def m.run(e:''','''def m.go(+all: Nt.Res, +r: Nt.Res, +x: Nat, +u: Nt.Wd, +v: Nt.Wd, g: {u == v : Nt.Wd}, h: Kept(x, u, r)) -> Kept(x, v, Bool.pick(Nt.Res, Sm.Same(all, r), r, Nt.Res.wrong{})):
-  m.pick(Sm.Same(all, r), r, x, v, (%g : Kept(x, _, r); h))
+# a word that the rule does not''').replace('''def m.run(e:''','''def m.meet(b: Bool, +all: Nt.Res, +r: Nt.Res, +x: Nat, +v: Nt.Wd, h: Kept(x, v, r)) -> Kept(x, v, Bool.pick(Nt.Res, b, Nt.Res.more{}, Bool.pick(Nt.Res, Sm.Same(all, r), r, Nt.Res.wrong{}))):
+  match b:
+    case True{}:
+      Unit{}
+    case False{}:
+      m.pick(Sm.Same(all, r), r, x, v, h)
+
+def m.go(+all: Nt.Res, +r: Nt.Res, +x: Nat, +u: Nt.Wd, +v: Nt.Wd, g: {u == v : Nt.Wd}, h: Kept(x, u, r)) -> Kept(x, v, Ck.Meet(all, r)):
+  m.meet(Ck.Is.more(all) || Ck.Is.more(r), all, r, x, v, (%g : Kept(x, _, r); h))
 
 def m.run(e:''')
 o.append('''def no.flat(+o: Ck.Rule, +x: Nat, no: No(o, x)) -> {Nat.is_eq(Nt.Flat.at(), x) == False{} : Bool}:
