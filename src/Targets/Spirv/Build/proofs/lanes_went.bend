@@ -10,7 +10,7 @@
 # The parts of the number, the one that counts most first. All but Own and Jobs are functions of the state (Before, Place, After):
 #   Live    1, and 0 when the program is at its value
 #   Off     1, and 0 when the turn goes on with one lane until its end
-#   Pages, Class, Less    the pages that the memory may still get; how much smaller a piece can be, and how many fewer pieces
+#   Room, Pages, Class, Less    how much the memory and the arrays may still grow, and what the first lane knows of it; how much smaller a piece can be, and how many fewer pieces
 #   Own     steps of Flow of the first task, which is the program
 #   Mode, Short, Waits    a stop, what the first lane asked the host for, and whether it has parked the program
 #   Jobs    the other tasks, and the offers that nobody has yet (Free). lanes_jobs.bend gives them a weight
@@ -19,12 +19,15 @@
 
 import Base
 import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/impl.bend as Ma
 import ../../Machine/group.bend as G
+import ../../Machine/proofs/writes.bend as W
 import ../../Link/proofs/rel.bend as Lr
 import ../../../../Compiler/Native/calls.bend as Nc
 import ./lanes_state.bend as S
@@ -49,8 +52,13 @@ def At(+two: Nat, +bs: Mm.Buffers, +i: U32) -> Nat:
 def At.is(+two: Nat, +bs: Mm.Buffers, +i: U32, +x: U32) -> Bool:
   Nat.is_eq(At(two, bs, i), U32.to_nat(x))
 
+# the pages that the first lane knows of
 def Pages(+bs: Mm.Buffers) -> Nat:
   U32.to_nat(Maybe.default(&2, U32, Me.Read(bs, 0, G.Pages.all()), 0))
+
+# how many words the buffer b may still get
+def Room(+bs: Mm.Buffers, +b: U32) -> Nat:
+  Nat.sub(Nat.mul(N.Pages.most(), 16384n), U32.to_nat(Maybe.default(&2, U32, W.Size(bs, b), 0)))
 
 # The program
 # -----------
@@ -79,7 +87,7 @@ def Root(a: S.All, f: S.Point -> Nat) -> Nat:
 
 # the parts before Own
 def Before(+two: Nat, +a: S.All, +bs: Mm.Buffers) -> Nats():
-  [Root(a, p => Point.live(p)), Bool.pick(Nat, At.is(two, bs, G.At.mode(), G.Mode.off()), 0n, 1n), Nat.sub(N.Pages.most(), Pages(bs)), Nat.sub(3n, At(two, bs, G.At.class())), Nat.sub(6n, At(two, bs, G.At.less()))]
+  [Root(a, p => Point.live(p)), Bool.pick(Nat, At.is(two, bs, G.At.mode(), G.Mode.off()), 0n, 1n), Room(bs, 1), Room(bs, 2), Nat.sub(N.Pages.most(), Pages(bs)), Nat.sub(3n, At(two, bs, G.At.class())), Nat.sub(6n, At(two, bs, G.At.less()))]
 
 def Has(xs: List<&2, U32>, +m: Nat) -> Bool:
   match xs:
@@ -411,14 +419,27 @@ def Call.starts(+n: Lr.Nums, +d: Ss.Call, z: S.Cpu, +w: Mm.Buffers) -> Data:
     case S.Cpu{+pc, _, _, +sp, _}:
       Gc.Alt(Hp.Ex(U32, at => Gc.And({sp == 1 : U32}, Gc.And(Lr.Place.at(n, Ss.Call.fn(d), at), {pc == U32.inc(at) : U32}))), Hp.Ex(U32, x => Gc.And({Me.Read(w, 0, 0) == Some{x} : Maybe<&2, U32>}, {U32.is_eq(x, 0) == False{} : Bool})))
 
-# THE FIRST LANE HAS r TURNS LEFT IN ITS CALL. most: no call takes more. The answers of the host in between are among these turns, as in N.Steps
+# the host gives no more memory
+def Refused(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
+  Gc.And(N.Break.puts(v, w, two), Gc.And({W.Size(w, 1) == W.Size(v, 1) : Maybe<&2, U32>}, {W.Size(w, 2) == W.Size(v, 2) : Maybe<&2, U32>}))
+
+# As N.Steps, where the host gives no more memory. When it does, Room falls, and that counts more than the turns: so they may be others then
+def Turns.go(j: Nat, +two: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers) -> Data:
+  match j:
+    case 0n:
+      Gc.And({w == v : Mm.Buffers}, S.Vars.cpu(vs, d))
+    case 1n+k:
+      Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.Alt({Me.Code.run(Ma.Turn(), 0, 0, 0, vs, v) == Some{Me.St{ws, u}} : Maybe<&2, Me.St>}, N.Bulk(two, vs, v, ws, u)), Turns.go(k, two, ws, u, d, w)))),
+        Hp.Ex(Mm.Buffers, u => Gc.And(Refused(v, u, two), Turns.go(k, two, vs, u, d, w))))
+
+# THE FIRST LANE HAS r TURNS LEFT IN ITS CALL. most: no call takes more
 def Since.call(c: Maybe<&2, Ss.Call>, t: N.Turn, +most: Nat, +r: Nat, +bs: Mm.Buffers) -> Data:
   match c t:
     case None{} _:
       {r == 0n : Nat}
     case Some{+d} N.Turn{+g, _, _, _, _, _}:
       Gc.And(Gc.And(Gc.Le(1n, r), Gc.Le(r, most)), Hp.Ex(Mm.Buffers, v => Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, w => Hp.Ex(Ss.Call, e => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), Gc.And(S.Cpu.saved(x, v),
-        Gc.And(N.Steps(r, N.Prog.two(g), x, v, z, w), Gc.And(Call.next(At.is(N.Prog.two(g), bs, G.At.mode(), G.Mode.stop()), N.Prog.blocks(g), d, e), Call.starts(N.Prog.nums(g), e, z, w)))))))))))
+        Gc.And(Turns.go(r, N.Prog.two(g), S.Cpu.vars(x, Gr.U(N.Prog.two(g))), v, z, w), Gc.And(Call.next(At.is(N.Prog.two(g), bs, G.At.mode(), G.Mode.stop()), N.Prog.blocks(g), d, e), Call.starts(N.Prog.nums(g), e, z, w)))))))))))
 
 def Since(+t: N.Turn, +most: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers) -> Data:
   Since.call(First.call(N.All.tasks(a)), t, most, r, bs)
