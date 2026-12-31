@@ -50,7 +50,7 @@ def Is.fun(+gs: Cl.Funs(), +u: Nat, +f: Nt.Fun) -> Data:
 
 # the functions gs of a main with the layout y, whose own ones start at b
 def Funs.end(+x: Ss.Fix, +y: Rt.Layout, +gs: Cl.Funs(), +b: Nat, +pays: Py.Pays) -> Data:
-  Gc.And(Cl.Agree(Us(), Us(), Ss.Fix.fs(x), gs), Gc.And(Is.fun(gs, Sl.Rt.done(), Fun.off(Rt.Fun.done(y))), Gc.And(Is.fun(gs, Rt.Rt.output(), Ma.Fun.output(b, y)),
+  Gc.And(Gc.And(Cl.Agree(Us(), Us(), Ss.Fix.fs(x), gs), Gc.Le(Rt.Rt.start(), b)), Gc.And(Is.fun(gs, Sl.Rt.done(), Fun.off(Rt.Fun.done(y))), Gc.And(Is.fun(gs, Rt.Rt.output(), Ma.Fun.output(b, y)),
     Gc.And(Is.fun(gs, Rt.Rt.turn(), Ma.Fun.turn(pays)), Is.fun(gs, Cd.Code.field.write(Ma.Code.codec(b)), Cd.Fun.field.write(Ma.Code.codec(b)))))))
 
 def Fix.y(x: Ss.Fix) -> Rt.Layout:
