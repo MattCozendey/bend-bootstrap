@@ -420,28 +420,52 @@ def op.keep(o: Fl.Op, +env: Sl.Env, +l: Nat, +c: Nt.Ins, +s: Nt.Side, +k: Fun.Na
     case Fl.Op.whole{+x}:
       Boo.or.r(Fun.Exps.has([Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.load{Sl.Atom.exp(env, x), 0n}, Sl.Atom.exp(env, x)}, Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.load{Sl.Atom.exp(env, x), 1n}, Sl.Atom.exp(env, x)}], s, k), Fun.Ins.has(Nt.Ins.let{Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.loc{l}, Sl.Atom.exp(env, x)}, c}, s, k), Boo.or.r(Fun.Exp.has(Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.loc{l}, Sl.Atom.exp(env, x)}, s, k), Fun.Ins.has(c, s, k), h))
 
+def op.has.tup(+q: Bk.Quan, +a: Fl.Atom, +b: Fl.Atom, +env: Sl.Env, +l: Nat, +c: Nt.Ins, +s: Nt.Side, +k: Fun.Name(), g: Boo.True(Op.has(Fl.Op.tup{q, a, b}, s, k))) -> Boo.True(Fun.Ins.has(Sl.Op.ins(Fl.Op.tup{q, a, b}, env, l, c), s, k)):
+  Boo.or.l(Fun.Exps.has([Sl.Atom.exp(env, a), Sl.Atom.exp(env, b)], s, k), Fun.Ins.has(c, s, k), two.exps(env, a, b, s, k, g))
+
+def op.has.con(+a: Fl.Atom, +b: Fl.Atom, +env: Sl.Env, +l: Nat, +c: Nt.Ins, +s: Nt.Side, +k: Fun.Name(), g: Boo.True(Op.has(Fl.Op.con{a, b}, s, k))) -> Boo.True(Fun.Ins.has(Sl.Op.ins(Fl.Op.con{a, b}, env, l, c), s, k)):
+  Boo.or.l(Fun.Exps.has([Sl.Atom.exp(env, a), Sl.Atom.exp(env, b)], s, k), Fun.Ins.has(c, s, k), two.exps(env, a, b, s, k, g))
+
+def op.has.ctor(+j: List<&2, Word(8n)>, +as: List<&2, Fl.Atom>, +env: Sl.Env, +l: Nat, +c: Nt.Ins, +s: Nt.Side, +k: Fun.Name(), g: Boo.True(Op.has(Fl.Op.ctor{j, as}, s, k))) -> Boo.True(Fun.Ins.has(Sl.Op.ins(Fl.Op.ctor{j, as}, env, l, c), s, k)):
+  ctor.has(Sl.Tree.of(j, List.length(&2, Nt.Exp, Sl.Atom.exps(env, as))), Sl.Atom.exps(env, as), j, c, s, k, atoms.exps(as, env, s, k, g))
+
+def op.has.fun(+f: Nt.Fn, +as: List<&2, Fl.Atom>, +env: Sl.Env, +l: Nat, +c: Nt.Ins, +s: Nt.Side, +k: Fun.Name(), g: Boo.True(Op.has(Fl.Op.fun{f, as}, s, k))) -> Boo.True(Fun.Ins.has(Sl.Op.ins(Fl.Op.fun{f, as}, env, l, c), s, k)):
+  hold.has(Sl.Atom.exps(env, as), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, c, s, k, {==}, Boo.or.map(Fun.Fn.is(f, s, k), Atoms.has(as, s, k), Fun.Fn.is(f, s, k), Fun.Exps.has(Sl.Atom.exps(env, as), s, k), g, q => q, q => atoms.exps(as, env, s, k, q)))
+
+def op.has.exp(+f: Nt.Fn, +as: List<&2, Fl.Atom>, +env: Sl.Env, +l: Nat, +c: Nt.Ins, +s: Nt.Side, +k: Fun.Name(), g: Boo.True(Op.has(Fl.Op.exp{f, as}, s, k))) -> Boo.True(Fun.Ins.has(Sl.Op.ins(Fl.Op.exp{f, as}, env, l, c), s, k)):
+  hold.has(Sl.Atom.exps(env, as), Nt.Wd.exp{f}, Nt.Cell.exp{}, f, c, s, k, {==}, Boo.or.map(Fun.Fn.is(f, s, k), Atoms.has(as, s, k), Fun.Fn.is(f, s, k), Fun.Exps.has(Sl.Atom.exps(env, as), s, k), g, q => q, q => atoms.exps(as, env, s, k, q)))
+
+def op.has.prim(+p: Nt.Prim, +a: Fl.Atom, +b: Fl.Atom, +env: Sl.Env, +l: Nat, +c: Nt.Ins, +s: Nt.Side, +k: Fun.Name(), g: Boo.True(Op.has(Fl.Op.prim{p, a, b}, s, k))) -> Boo.True(Fun.Ins.has(Sl.Op.ins(Fl.Op.prim{p, a, b}, env, l, c), s, k)):
+  K.ff(Boo.True(Fun.Ins.has(Sl.Op.ins(Fl.Op.prim{p, a, b}, env, l, c), s, k)), g)
+
+def op.has.pick(+r: Nt.Rel, +a: Fl.Atom, +b: Fl.Atom, +x: Fl.Atom, +y: Fl.Atom, +env: Sl.Env, +l: Nat, +c: Nt.Ins, +s: Nt.Side, +k: Fun.Name(), g: Boo.True(Op.has(Fl.Op.pick{r, a, b, x, y}, s, k))) -> Boo.True(Fun.Ins.has(Sl.Op.ins(Fl.Op.pick{r, a, b, x, y}, env, l, c), s, k)):
+  Boo.or.l(Bool.or(Fun.Exp.has(Sl.Atom.exp(env, x), s, k), Fun.Exp.has(Sl.Atom.exp(env, y), s, k)), Fun.Ins.has(c, s, k), Boo.or.map(Atom.has(x, s, k), Atom.has(y, s, k), Fun.Exp.has(Sl.Atom.exp(env, x), s, k), Fun.Exp.has(Sl.Atom.exp(env, y), s, k), g, q => atom.exp(x, env, s, k, q), q => atom.exp(y, env, s, k, q)))
+
+def op.has.whole(+x: Fl.Atom, +env: Sl.Env, +l: Nat, +c: Nt.Ins, +s: Nt.Side, +k: Fun.Name(), g: Boo.True(Op.has(Fl.Op.whole{x}, s, k))) -> Boo.True(Fun.Ins.has(Sl.Op.ins(Fl.Op.whole{x}, env, l, c), s, k)):
+  Boo.or.l(Fun.Exps.has([Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.load{Sl.Atom.exp(env, x), 0n}, Sl.Atom.exp(env, x)}, Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.load{Sl.Atom.exp(env, x), 1n}, Sl.Atom.exp(env, x)}], s, k), Fun.Ins.has(Nt.Ins.let{Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.loc{l}, Sl.Atom.exp(env, x)}, c}, s, k),
+    Boo.or.l(Fun.Exp.has(Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.load{Sl.Atom.exp(env, x), 0n}, Sl.Atom.exp(env, x)}, s, k), Fun.Exps.has([Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.load{Sl.Atom.exp(env, x), 1n}, Sl.Atom.exp(env, x)}], s, k), Boo.or.r(Fun.Exp.has(Nt.Exp.load{Sl.Atom.exp(env, x), 0n}, s, k), Fun.Exp.has(Sl.Atom.exp(env, x), s, k), atom.exp(x, env, s, k, g))))
+
 def op.has(o: Fl.Op, +env: Sl.Env, +l: Nat, +c: Nt.Ins, +s: Nt.Side, +k: Fun.Name(), g: Boo.True(Op.has(o, s, k))) -> Boo.True(Fun.Ins.has(Sl.Op.ins(o, env, l, c), s, k)):
   match o:
-    case Fl.Op.tup{_, +a, +b}:
-      Boo.or.l(Fun.Exps.has([Sl.Atom.exp(env, a), Sl.Atom.exp(env, b)], s, k), Fun.Ins.has(c, s, k), two.exps(env, a, b, s, k, g))
+    case Fl.Op.tup{+q, +a, +b}:
+      op.has.tup(q, a, b, env, l, c, s, k, g)
     case Fl.Op.con{+a, +b}:
-      Boo.or.l(Fun.Exps.has([Sl.Atom.exp(env, a), Sl.Atom.exp(env, b)], s, k), Fun.Ins.has(c, s, k), two.exps(env, a, b, s, k, g))
+      op.has.con(a, b, env, l, c, s, k, g)
     case Fl.Op.ctor{+j, +as}:
-      ctor.has(Sl.Tree.of(j, List.length(&2, Nt.Exp, Sl.Atom.exps(env, as))), Sl.Atom.exps(env, as), j, c, s, k, atoms.exps(as, env, s, k, g))
+      op.has.ctor(j, as, env, l, c, s, k, g)
     case Fl.Op.fun{+f, +as}:
-      hold.has(Sl.Atom.exps(env, as), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, c, s, k, {==}, Boo.or.map(Fun.Fn.is(f, s, k), Atoms.has(as, s, k), Fun.Fn.is(f, s, k), Fun.Exps.has(Sl.Atom.exps(env, as), s, k), g, q => q, q => atoms.exps(as, env, s, k, q)))
+      op.has.fun(f, as, env, l, c, s, k, g)
     case Fl.Op.exp{+f, +as}:
-      hold.has(Sl.Atom.exps(env, as), Nt.Wd.exp{f}, Nt.Cell.exp{}, f, c, s, k, {==}, Boo.or.map(Fun.Fn.is(f, s, k), Atoms.has(as, s, k), Fun.Fn.is(f, s, k), Fun.Exps.has(Sl.Atom.exps(env, as), s, k), g, q => q, q => atoms.exps(as, env, s, k, q)))
+      op.has.exp(f, as, env, l, c, s, k, g)
     case Fl.Op.prim{+p, +a, +b}:
-      K.ff(Boo.True(Fun.Ins.has(Sl.Op.ins(Fl.Op.prim{p, a, b}, env, l, c), s, k)), g)
-    case Fl.Op.pick{_, +a, +b, +x, +y}:
-      Boo.or.l(Bool.or(Fun.Exp.has(Sl.Atom.exp(env, x), s, k), Fun.Exp.has(Sl.Atom.exp(env, y), s, k)), Fun.Ins.has(c, s, k), Boo.or.map(Atom.has(x, s, k), Atom.has(y, s, k), Fun.Exp.has(Sl.Atom.exp(env, x), s, k), Fun.Exp.has(Sl.Atom.exp(env, y), s, k), g, q => atom.exp(x, env, s, k, q), q => atom.exp(y, env, s, k, q)))
+      op.has.prim(p, a, b, env, l, c, s, k, g)
+    case Fl.Op.pick{+r, +a, +b, +x, +y}:
+      op.has.pick(r, a, b, x, y, env, l, c, s, k, g)
+    case Fl.Op.whole{+x}:
+      op.has.whole(x, env, l, c, s, k, g)
 
 # Calls
 # -----
-    case Fl.Op.whole{+x}:
-      Boo.or.l(Fun.Exps.has([Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.load{Sl.Atom.exp(env, x), 0n}, Sl.Atom.exp(env, x)}, Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.load{Sl.Atom.exp(env, x), 1n}, Sl.Atom.exp(env, x)}], s, k), Fun.Ins.has(Nt.Ins.let{Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.loc{l}, Sl.Atom.exp(env, x)}, c}, s, k),
-        Boo.or.l(Fun.Exp.has(Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.load{Sl.Atom.exp(env, x), 0n}, Sl.Atom.exp(env, x)}, s, k), Fun.Exps.has([Nt.Exp.if{Nt.Test.pair{Bk.Quan.Q2{}}, Sl.Atom.exp(env, x), Sl.Exp.any(), Nt.Exp.load{Sl.Atom.exp(env, x), 1n}, Sl.Atom.exp(env, x)}], s, k), Boo.or.r(Fun.Exp.has(Nt.Exp.load{Sl.Atom.exp(env, x), 0n}, s, k), Fun.Exp.has(Sl.Atom.exp(env, x), s, k), atom.exp(x, env, s, k, g))))
 
 def words.has(d: Bool, +f: Nt.Exp, +x: Nt.Exp, +fr: Nt.Exp, +s: Nt.Side, +k: Fun.Name(), g: Boo.True(Bool.or(Fun.Exp.has(f, s, k), Fun.Exp.has(x, s, k)))) -> Boo.True(Fun.Exps.has(Sl.Call.words(d, f, x, fr), s, k)):
   match d:
