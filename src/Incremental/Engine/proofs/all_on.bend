@@ -6,11 +6,10 @@
 # layout, or whether the names are full (Way). So what holds of one step holds of a turn.
 
 import Base
-import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/label.bend as Lb
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Targets/Wasm/Link/proofs/num_made.bend as Mk
 import ../../../Shared/proofs/kit.bend as K
@@ -39,9 +38,9 @@ def count(o: Lk.Linked, +rt: Ob.Obj, +es: Edits(), +deep: Nat) -> {Lk.Linked.cou
       {==}
 
 # the program l is one step from nothing, with edits that make the homes g
-def New(+deep: Nat, +g: G.Reg(), +rt: Ob.Obj, +l: Lk.Linked) -> Data:
-  Sigma<&2, &2, Edits(), fs => K.P2({l == On(Lk.Linked.empty(), rt, fs, deep) : Lk.Linked}, K.P2(E.Fair(fs, Nil{}), {G.Reg.edits(fs, Nil{}) == g : G.Reg()}))>
+def New(+deep: Nat, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, +l: Lk.Linked) -> Data:
+  Sigma<&2, &2, Edits(), fs => K.P2({l == On(Lk.Linked.empty(), rt, fs, deep) : Lk.Linked}, K.P2(E.Fair(fs, Nil{}), {G.Reg.edits(Ob.Obj, fs, Nil{}) == g : G.Reg(Ob.Obj)}))>
 
 # the program l after the edits es of the program o, whose homes are g
-def Way(+deep: Nat, +o: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, +es: Edits(), +l: Lk.Linked) -> Data:
-  Either<&2, &2, K.P2({Mk.Starts(o, rt, es) == True{} : Bool}, {l == On(o, rt, es, deep) : Lk.Linked}), New(deep, G.Reg.edits(es, g), rt, l)>
+def Way(+deep: Nat, +o: Lk.Linked, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, +es: Edits(), +l: Lk.Linked) -> Data:
+  Either<&2, &2, K.P2({Mk.Starts(o, rt, es) == True{} : Bool}, {l == On(o, rt, es, deep) : Lk.Linked}), New(deep, G.Reg.edits(Ob.Obj, es, g), rt, l)>

@@ -40,7 +40,6 @@ import ../../../../Compiler/Drive/proofs/call_defs.bend as Cf
 import ../../Link/impl.bend as Lk
 import ../../../shared/label.bend as Slb
 import ../../Link/numbers.bend as Nb
-import ../../Link/proofs/num_order.bend as O
 import ../../../shared/proofs/label_sorted.bend as S
 import ../../../shared/proofs/label_cells.bend as La
 import ../../Link/proofs/num_first.bend as Fi
@@ -57,6 +56,7 @@ import ../../Flat/proofs/few_names.bend as Few
 import ../../Flat/proofs/whole_plain.bend as Who
 import ../../../shared/parts.bend as Pt
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../shared/proofs/label_names.bend as Ln
 
 # All long label names of a book
 # ------------------------------
@@ -454,7 +454,7 @@ def within.cat.l(xs: La.Names(), +ys: La.Names(), +zs: La.Names(), h: Lb.Within(
 def mem.within.if(b: Bool, +x: La.Name(), +rest: La.Names(), +ys: La.Names(), +k: La.Name(), eb: {Cmp.is_eq(Slb.Name.cmp(k, x)) == b : Bool}, h: {Bool.or(b, La.Mem(rest, k)) == True{} : Bool}, hx: {La.Mem(ys, x) == True{} : Bool}, ih: {La.Mem(rest, k) == True{} : Bool} -> {La.Mem(ys, k) == True{} : Bool}) -> {La.Mem(ys, k) == True{} : Bool}:
   match b:
     case True{}:
-      %Equal.sym(La.Name(), k, x, O.name.eq(k, x, Wo.is_eq.cmp(Slb.Name.cmp(k, x), eb))) : {La.Mem(ys, _) == True{} : Bool}
+      %Equal.sym(La.Name(), k, x, Ln.name.eq(k, x, Wo.is_eq.cmp(Slb.Name.cmp(k, x), eb))) : {La.Mem(ys, _) == True{} : Bool}
       hx
     case False{}:
       ih(h)

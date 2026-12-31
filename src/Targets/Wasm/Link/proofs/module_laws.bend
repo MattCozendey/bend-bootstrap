@@ -14,7 +14,7 @@ import ../../Object/impl.bend as Ob
 import ../../Module/impl.bend as Md
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
-import ./num_reg.bend as G
+import ../../../shared/proofs/registry.bend as G
 import ./num_state.bend as St
 import ./num_hash.bend as Hs
 import ./num_cells.bend as C
@@ -120,9 +120,9 @@ def linked.tail(+l: Lk.Linked) -> {Lk.Linked.tail(l) == W.Tail(Lk.Pages.depth(),
 
 # what the linker says of the program
 def facts(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}) -> W.Facts(Lk.Pages.depth(), St.Homes.of(ps), Nb.Parts.linked(rt, ps)):
-  W.facts(Lk.Pages.depth(), St.Homes.of(ps), Nb.Parts.linked(rt, ps), G.edits.is(Nb.Parts.edits(ps), Nil{}, Unit{}), Hs.deep(), W.few(Nb.Parts.linked(rt, ps), fits), linked.tail(Nb.Parts.linked(rt, ps)), Nw.paged(rt, ps, new, fits))
+  W.facts(Lk.Pages.depth(), St.Homes.of(ps), Nb.Parts.linked(rt, ps), G.edits.is(Ob.Obj, Nb.Parts.edits(ps), Nil{}, Unit{}), Hs.deep(), W.few(Nb.Parts.linked(rt, ps), fits), linked.tail(Nb.Parts.linked(rt, ps)), Nw.paged(rt, ps, new, fits))
 
-def module.of(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, e: {Nb.Parts.linked(rt, ps) == l : Lk.Linked}, new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool},
+def module.of(+deep: Nat, +g: G.Reg(Ob.Obj), +l: Lk.Linked, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, e: {Nb.Parts.linked(rt, ps) == l : Lk.Linked}, new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool},
   run: {Lk.Linked.runtime(l) == rt : Ob.Obj}, pa: {Lk.Linked.parts(l) == W.All(deep, l) : P.Ps()}, h: W.Facts(deep, g, l)) -> {Lk.Linked.bytes(l) == Nb.Slots.module(Nb.Linked.slots(l), rt, ps, l) : List<&2, Word(8n)>}:
   (c, h1) = h
   (o, h2) = h1
@@ -195,7 +195,7 @@ def small(+deep: Nat, +l: Lk.Linked, +fits: {Lk.Linked.fits(l) == True{} : Bool}
         head.small(L.U(Nb.Slots.count(ns)), B.Size(x), (%hz : {Nt.Nat.fits(Nat.add(Nu.n32(), _)) == True{} : Bool}; K.and.r(Nt.Nat.fits(Nat.add(5n, M.Size(P.Core(Lk.Total.sum(t))))), Nt.Nat.fits(Nat.add(Nu.n32(), M.Names(t))), total.rest(t, ht))))),
        (%Equal.cong(Lk.Sum, U32, s => M.Top(s), P.Core(Lk.Total.sum(t)), P.Sizes(ns, P.Total(ps), 0n), hs) : {U32.is_lt(_, 32768) == True{} : Bool}; total.top(t, ht)))))
 
-def small.of(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, fits: {Lk.Linked.fits(l) == True{} : Bool}, pa: {Lk.Linked.parts(l) == W.All(deep, l) : P.Ps()}, h: W.Facts(deep, g, l)) ->
+def small.of(+deep: Nat, +g: G.Reg(Ob.Obj), +l: Lk.Linked, fits: {Lk.Linked.fits(l) == True{} : Bool}, pa: {Lk.Linked.parts(l) == W.All(deep, l) : P.Ps()}, h: W.Facts(deep, g, l)) ->
   {N.fits(Nu.n27(), List.length(&2, Nb.Slot, Nb.Linked.slots(l))) == True{} : Bool} &
     {N.fits(Nu.n32(), Nat.add(5n, Nb.Slots.size(Nb.Linked.slots(l)))) == True{} : Bool} &
     {N.fits(Nu.n32(), Nat.add(11n, List.length(&2, Word(8n), By.Uleb.nat(Nb.Slots.count(Nb.Linked.slots(l)), Nb.Slots.named(Nb.Linked.slots(l), l))))) == True{} : Bool} &

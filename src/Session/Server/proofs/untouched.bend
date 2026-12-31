@@ -13,11 +13,9 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/bools.bend as Bo
-import ../../../Incremental/impl.bend as Inc
 import ../../../Incremental/Engine/impl.bend as En
 import ../../../Incremental/Engine/core.bend as Co
 import ../../../Incremental/Engine/proofs/sets.bend as St
@@ -44,7 +42,6 @@ import ./after.bend as A
 import ./last.bend as Z
 import ./logs.bend as Lg
 import ./asked.bend as Q
-import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 
 def Yes(b: Bool) -> Data: {b == True{} : Bool}

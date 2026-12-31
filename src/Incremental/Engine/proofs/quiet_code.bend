@@ -14,8 +14,8 @@ import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/shared/label.bend as Lb
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
-import ../../../Targets/Wasm/Link/proofs/num_order.bend as O
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/shared/proofs/home_order.bend as O
+import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Targets/Wasm/Link/proofs/num_mem.bend as Me
 import ../../../Targets/Wasm/Link/proofs/num_old.bend as Ol
@@ -130,7 +130,7 @@ def Labels(+l: Lk.Linked) -> L.Names(): Lb.Labels.others(Lk.Linked.labels(l))
 def Given(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj) -> Data:
   K.P2(T.Is(deep), K.P2(Tn.Right(Con{t, Con{u, ts}}), K.P2(T.Kept(deep, t, Con{u, ts}),
     K.P2({En.Homes.are_in(Q.Out(Tn.Turn.edits(t), Qn.Puts(deep, t, Con{u, ts}), Tn.Turn.users(t), Tn.Turn.odd(t)), Nt.Home.def{s, k}) == False{} : Bool},
-      K.P2({Labels(Now(t, u, ts)) == Labels(Old(u, ts)) : L.Names()}, {G.Get(Tn.Turns.homes(Con{t, Con{u, ts}}), Nt.Home.def{s, k}) == Some{o} : G.Obj()})))))
+      K.P2({Labels(Now(t, u, ts)) == Labels(Old(u, ts)) : L.Names()}, {G.Get(Ob.Obj, Tn.Turns.homes(Con{t, Con{u, ts}}), Nt.Home.def{s, k}) == Some{o} : Maybe<&2, Ob.Obj>})))))
 
 def g.deep(-deep: Nat, -t: Tn.Turn, -u: Tn.Turn, -ts: Tn.Turns(), -s: Nt.Side, -k: Name(), -o: Ob.Obj, g: Given(deep, t, u, ts, s, k, o)) -> T.Is(deep):
   (a, _) = g
@@ -148,13 +148,13 @@ def g.out(-deep: Nat, -t: Tn.Turn, -u: Tn.Turn, -ts: Tn.Turns(), -s: Nt.Side, -k
 def g.labels(-deep: Nat, -t: Tn.Turn, -u: Tn.Turn, -ts: Tn.Turns(), -s: Nt.Side, -k: Name(), -o: Ob.Obj, g: Given(deep, t, u, ts, s, k, o)) -> {Labels(Now(t, u, ts)) == Labels(Old(u, ts)) : L.Names()}:
   (_, (_, (_, (_, (a, _))))) = g
   a
-def g.obj(-deep: Nat, -t: Tn.Turn, -u: Tn.Turn, -ts: Tn.Turns(), -s: Nt.Side, -k: Name(), -o: Ob.Obj, g: Given(deep, t, u, ts, s, k, o)) -> {G.Get(Tn.Turns.homes(Con{t, Con{u, ts}}), Nt.Home.def{s, k}) == Some{o} : G.Obj()}:
+def g.obj(-deep: Nat, -t: Tn.Turn, -u: Tn.Turn, -ts: Tn.Turns(), -s: Nt.Side, -k: Name(), -o: Ob.Obj, g: Given(deep, t, u, ts, s, k, o)) -> {G.Get(Ob.Obj, Tn.Turns.homes(Con{t, Con{u, ts}}), Nt.Home.def{s, k}) == Some{o} : Maybe<&2, Ob.Obj>}:
   (_, (_, (_, (_, (_, a))))) = g
   a
 
-def reg.if(-P: Nt.Home -> Ob.Obj -> Data, c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), ec: {Hm.Home.cmp(h, i) == c : Cmp},
-  e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, x => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()},
-  w: P(i, q), ih: {G.Get(rest, h) == Some{o} : G.Obj()} -> P(h, o)) -> P(h, o):
+def reg.if(-P: Nt.Home -> Ob.Obj -> Data, c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(Ob.Obj), ec: {Hm.Home.cmp(h, i) == c : Cmp},
+  e: {G.Its(Ob.Obj, Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, x => G.Find(Ob.Obj, rest, h))) == Some{o} : Maybe<&2, Ob.Obj>},
+  w: P(i, q), ih: {G.Get(Ob.Obj, rest, h) == Some{o} : Maybe<&2, Ob.Obj>} -> P(h, o)) -> P(h, o):
   match c:
     case LT{}: K.none.some(Ob.Obj, P(h, o), o, e)
     case EQ{}:
@@ -163,14 +163,14 @@ def reg.if(-P: Nt.Home -> Ob.Obj -> Data, c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: 
       w
     case GT{}: ih(e)
 
-def used.at(g: G.Reg(), +us: Tn.Users(), +h: Nt.Home, +o: Ob.Obj, w: Tn.Used(g, us), e: {G.Get(g, h) == Some{o} : G.Obj()}) -> Tn.Uses(Ob.Obj.homes(o, Nil{}), Be.Home.name(h), us):
+def used.at(g: G.Reg(Ob.Obj), +us: Tn.Users(), +h: Nt.Home, +o: Ob.Obj, w: Tn.Used(g, us), e: {G.Get(Ob.Obj, g, h) == Some{o} : Maybe<&2, Ob.Obj>}) -> Tn.Uses(Ob.Obj.homes(o, Nil{}), Be.Home.name(h), us):
   match g:
     case Nil{}: K.none.some(Ob.Obj, Tn.Uses(Ob.Obj.homes(o, Nil{}), Be.Home.name(h), us), o, e)
     case Con{Pt.Part{+i, +q}, +rest}:
       (a, b) = w
       reg.if(i0 => q0 => Tn.Uses(Ob.Obj.homes(q0, Nil{}), Be.Home.name(i0), us), Hm.Home.cmp(h, i), h, i, q, o, rest, {==}, e, a, x => used.at(rest, us, h, o, b, x))
 
-def odd.at(g: G.Reg(), +os: Q.Homes(), +h: Nt.Home, +o: Ob.Obj, w: Tn.Odd(g, os), e: {G.Get(g, h) == Some{o} : G.Obj()}) -> {Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h)) == True{} : Bool}:
+def odd.at(g: G.Reg(Ob.Obj), +os: Q.Homes(), +h: Nt.Home, +o: Ob.Obj, w: Tn.Odd(g, os), e: {G.Get(Ob.Obj, g, h) == Some{o} : Maybe<&2, Ob.Obj>}) -> {Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h)) == True{} : Bool}:
   match g:
     case Nil{}: K.none.some(Ob.Obj, {Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h)) == True{} : Bool}, o, e)
     case Con{Pt.Part{+i, +q}, +rest}:
@@ -302,14 +302,14 @@ def number.by(+a: Lb.Labels, +b: Lb.Labels, +h: U32, +k: Name(), e: {Lb.Labels.a
 def ops.number(+t: Tn.Turn, +ts: Tn.Turns(), +c: La.Comes(t, ts), +h: U32, +k: Name()) -> {Lb.Label.number(h, k, Lk.Linked.labels(Tn.Turns.linked(Con{t, ts}))) == Lb.Label.number(h, k, L.Run(Ops(t, ts))) : U32}:
   number.by(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts})), L.Run(Ops(t, ts)), h, k, ops.at(t, ts, c, Lb.Label.cell(h)), ops.others(t, ts, c))
 
-def users.if(c: Cmp, +k: Name(), +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, x => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()},
-  +n: Yes(Nat.is_lt(0n, Al.Uses(o, k))), ih: {G.Get(rest, h) == Some{o} : G.Obj()} -> Yes(Nat.is_lt(0n, Al.Users(rest, k)))) -> Yes(Nat.is_lt(0n, Nat.add(Al.Uses(q, k), Al.Users(rest, k)))):
+def users.if(c: Cmp, +k: Name(), +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(Ob.Obj), e: {G.Its(Ob.Obj, Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, x => G.Find(Ob.Obj, rest, h))) == Some{o} : Maybe<&2, Ob.Obj>},
+  +n: Yes(Nat.is_lt(0n, Al.Uses(o, k))), ih: {G.Get(Ob.Obj, rest, h) == Some{o} : Maybe<&2, Ob.Obj>} -> Yes(Nat.is_lt(0n, Al.Users(rest, k)))) -> Yes(Nat.is_lt(0n, Nat.add(Al.Uses(q, k), Al.Users(rest, k)))):
   match c:
     case LT{}: K.none.some(Ob.Obj, Yes(Nat.is_lt(0n, Nat.add(Al.Uses(q, k), Al.Users(rest, k)))), o, e)
     case EQ{}: P.some.l(Al.Uses(q, k), Al.Users(rest, k), (%Equal.sym(Ob.Obj, q, o, K.some.inj(Ob.Obj, q, o, e)) : Yes(Nat.is_lt(0n, Al.Uses(_, k))); n))
     case GT{}: P.some.r(Al.Uses(q, k), Al.Users(rest, k), ih(e))
 
-def users.at(g: G.Reg(), +k: Name(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(g, h) == Some{o} : G.Obj()}, +n: Yes(Nat.is_lt(0n, Al.Uses(o, k)))) -> Yes(Nat.is_lt(0n, Al.Users(g, k))):
+def users.at(g: G.Reg(Ob.Obj), +k: Name(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(Ob.Obj, g, h) == Some{o} : Maybe<&2, Ob.Obj>}, +n: Yes(Nat.is_lt(0n, Al.Uses(o, k)))) -> Yes(Nat.is_lt(0n, Al.Users(g, k))):
   match g:
     case Nil{}: K.none.some(Ob.Obj, Yes(Nat.is_lt(0n, 0n)), o, e)
     case Con{Pt.Part{+i, +q}, +rest}: users.if(Hm.Home.cmp(h, i), k, h, i, q, o, rest, e, n, x => users.at(rest, k, h, o, x, n))
@@ -319,17 +319,17 @@ def used.of(n: Nat, +os: L.Ops(), +k: Name(), e: {L.Look(Lb.Labels.at(L.Run(os),
     case 0n: K.ff(Ql.Used(os, k), h)
     case 1n++m: (Lb.Use{k, 1n+m}, e)
 
-def ops.used(+t: Tn.Turn, +ts: Tn.Turns(), +h: Nt.Home, +o: Ob.Obj, +k: Name(), e: {G.Get(Tn.Turns.homes(Con{t, ts}), h) == Some{o} : G.Obj()}, n: Yes(Nat.is_lt(0n, Al.Uses(o, k)))) -> Ql.Used(Ops(t, ts), k):
+def ops.used(+t: Tn.Turn, +ts: Tn.Turns(), +h: Nt.Home, +o: Ob.Obj, +k: Name(), e: {G.Get(Ob.Obj, Tn.Turns.homes(Con{t, ts}), h) == Some{o} : Maybe<&2, Ob.Obj>}, n: Yes(Nat.is_lt(0n, Al.Uses(o, k)))) -> Ql.Used(Ops(t, ts), k):
   +g = Tn.Turns.homes(Con{t, ts})
   +os = Ops(t, ts)
   used.of(L.Count(os, k), os, k, L.at.find(os, k), (%Equal.sym(Nat, L.Count(os, k), Nat.add(Al.Uses(Tn.Turn.runtime(t), k), Al.Users(g, k)), Al.program.users(Tn.Turn.runtime(t), g, k)) : Yes(Nat.is_lt(0n, _)); P.some.r(Al.Uses(Tn.Turn.runtime(t), k), Al.Users(g, k), users.at(g, k, h, o, e, n))))
 
-def g.old(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +g: Given(deep, t, u, ts, s, k, o)) -> {G.Get(Tn.Turns.homes(Con{u, ts}), Nt.Home.def{s, k}) == Some{o} : G.Obj()}:
+def g.old(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +g: Given(deep, t, u, ts, s, k, o)) -> {G.Get(Ob.Obj, Tn.Turns.homes(Con{u, ts}), Nt.Home.def{s, k}) == Some{o} : Maybe<&2, Ob.Obj>}:
   +h = {Nt.Home.def{s, k} : Nt.Home}
   +es = Tn.Turn.edits(t)
   +g1 = Tn.Turns.homes(Con{u, ts})
-  Equal.trans(G.Obj(), G.Get(g1, h), G.After(es, h, G.Get(g1, h)), Some{o}, Equal.sym(G.Obj(), G.After(es, h, G.Get(g1, h)), G.Get(g1, h), E.after.quiet(es, h, G.Get(g1, h), Q.quiet.edit(es, Qn.Puts(deep, t, Con{u, ts}), Tn.Turn.users(t), Tn.Turn.odd(t), s, k, g.out(deep, t, u, ts, s, k, o, g)))),
-    (%G.edits.get(es, g1, h, Th.turns.is(Con{u, ts})) : {_ == Some{o} : G.Obj()}; g.obj(deep, t, u, ts, s, k, o, g)))
+  Equal.trans(Maybe<&2, Ob.Obj>, G.Get(Ob.Obj, g1, h), G.After(Ob.Obj, es, h, G.Get(Ob.Obj, g1, h)), Some{o}, Equal.sym(Maybe<&2, Ob.Obj>, G.After(Ob.Obj, es, h, G.Get(Ob.Obj, g1, h)), G.Get(Ob.Obj, g1, h), E.after.quiet(es, h, G.Get(Ob.Obj, g1, h), Q.quiet.edit(es, Qn.Puts(deep, t, Con{u, ts}), Tn.Turn.users(t), Tn.Turn.odd(t), s, k, g.out(deep, t, u, ts, s, k, o, g)))),
+    (%G.edits.get(Ob.Obj, es, g1, h, Th.turns.is(Con{u, ts})) : {_ == Some{o} : Maybe<&2, Ob.Obj>}; g.obj(deep, t, u, ts, s, k, o, g)))
 
 def runs.others(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +g: Given(deep, t, u, ts, s, k, o)) -> {Lb.Labels.others(L.Run(Ops(t, Con{u, ts}))) == Lb.Labels.others(L.Run(Ops(u, ts))) : L.Names()}:
   +r = g.right(deep, t, u, ts, s, k, o, g)

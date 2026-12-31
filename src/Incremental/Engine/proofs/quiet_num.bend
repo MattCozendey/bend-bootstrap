@@ -11,7 +11,7 @@ import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/Wasm/Link/proofs/num_func.bend as F
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Targets/Wasm/Link/proofs/num_hash.bend as Hs
 import ../../../Targets/Wasm/Link/proofs/num_mem.bend as Me
@@ -27,7 +27,6 @@ import ../../../Targets/Wasm/Link/proofs/num_whole.bend as W
 import ../../../Targets/Wasm/Link/proofs/num_members.bend as Mb
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
-import ../impl.bend as En
 import ./turns.bend as Tn
 import ./laws.bend as La
 import ./turn_homes.bend as Th
@@ -41,14 +40,14 @@ import ../../../Shared/proofs/nums.bend as Nu
 # --------
 
 # the new number of a function, its place now and its place before
-def step.rel(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(), +h: Nt.Home, +u: Nat, +c0: Ob.Body, +dp: Hs.Deep(deep), +gi: G.Is(g), +fr: E.Fair(es, g), +st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: Sa.Paged(deep, g, o),
+def step.rel(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +h: Nt.Home, +u: Nat, +c0: Ob.Body, +dp: Hs.Deep(deep), +gi: G.Is(Ob.Obj, g), +fr: E.Fair(es, g), +st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: Sa.Paged(deep, g, o),
   +few: {N.fits(Nu.n27(), Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool}) ->
   Re.Rel(Me.Last(T.Ps(o, rt, es, deep), F.Fn(h, u, c0)), Mb.Nums(deep, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)), F.Fn(h, u, c0)), Mb.Nums(deep, o, F.Fn(h, u, c0))):
   match o:
     case Lk.Linked{+old, +ms, +ls, +n, +t}:
       +l = {Lk.Linked{old, ms, ls, n, t} : Lk.Linked}
       +m = Lk.Edits.count(es, n)
-      +g2 = G.Reg.edits(es, g)
+      +g2 = G.Reg.edits(Ob.Obj, es, g)
       +en = Sp.paged.count(deep, g, l, p)
       +em = Co.edits.count(es, g, n, gi, fr, en)
       +b = Sp.Wide(n)
@@ -72,7 +71,7 @@ def late.false(b: Bool, -m: E.One(), e: {b == False{} : Bool}, h: {E.Late(b, m) 
       h
 
 # the object p has no function u, so u is past its functions
-def past.of(p: G.Obj(), +h: Nt.Home, +u: Nat, e: {E.Of(p, h, u) == None{} : E.One()}) -> {Nat.is_lt(u, Lk.Maybe.count(p)) == False{} : Bool}:
+def past.of(p: Maybe<&2, Ob.Obj>, +h: Nt.Home, +u: Nat, e: {E.Of(p, h, u) == None{} : E.One()}) -> {Nat.is_lt(u, Lk.Maybe.count(p)) == False{} : Bool}:
   match p:
     case None{}:
       K.lt.none(u)
@@ -81,22 +80,22 @@ def past.of(p: G.Obj(), +h: Nt.Home, +u: Nat, e: {E.Of(p, h, u) == None{} : E.On
       Ls.get.past(Ob.Body, Lk.Obj.bodies(q), u, Pa.its.none(List.get(&2, Ob.Body, Lk.Obj.bodies(q), u), h, u, e))
 
 # m: the edit of the home h
-def gone.if(m: E.Edit(), +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(), +h: Nt.Home, +u: Nat, +c: Ob.Body, +gi: G.Is(g), s: E.Says(es, g, h, u, c, m), +e: {Sa.Fun(G.Reg.edits(es, g), h, u) == None{} : E.One()}, +n: {E.In(Lk.Edits.cuts(es), F.Fn(h, u, c)) == None{} : E.One()}) ->
+def gone.if(m: E.Edit(), +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +h: Nt.Home, +u: Nat, +c: Ob.Body, +gi: G.Is(Ob.Obj, g), s: E.Says(es, g, h, u, c, m), +e: {Sa.Fun(G.Reg.edits(Ob.Obj, es, g), h, u) == None{} : E.One()}, +n: {E.In(Lk.Edits.cuts(es), F.Fn(h, u, c)) == None{} : E.One()}) ->
   {Sa.Fun(g, h, u) == None{} : E.One()}:
   match m:
     case None{}:
       (_, s1) = s
       (_, a) = s1
-      (%a : {E.Of(_, h, u) == None{} : E.One()}; %G.edits.get(es, g, h, gi) : {E.Of(_, h, u) == None{} : E.One()}; e)
+      (%a : {E.Of(_, h, u) == None{} : E.One()}; %G.edits.get(Ob.Obj, es, g, h, gi) : {E.Of(_, h, u) == None{} : E.One()}; e)
     case Some{Be.Edit{_, +o, +p}}:
       (_, s1) = s
       (c1, s2) = s1
       (a, b) = s2
-      %Equal.sym(G.Obj(), G.Get(g, h), o, b) : {E.Of(_, h, u) == None{} : E.One()}
-      late.false(Nat.is_lt(u, Lk.Maybe.count(p)), E.Of(o, h, u), past.of(p, h, u, (%a : {E.Of(_, h, u) == None{} : E.One()}; %G.edits.get(es, g, h, gi) : {E.Of(_, h, u) == None{} : E.One()}; e)), (%c1 : {_ == None{} : E.One()}; n))
+      %Equal.sym(Maybe<&2, Ob.Obj>, G.Get(Ob.Obj, g, h), o, b) : {E.Of(_, h, u) == None{} : E.One()}
+      late.false(Nat.is_lt(u, Lk.Maybe.count(p)), E.Of(o, h, u), past.of(p, h, u, (%a : {E.Of(_, h, u) == None{} : E.One()}; %G.edits.get(Ob.Obj, es, g, h, gi) : {E.Of(_, h, u) == None{} : E.One()}; e)), (%c1 : {_ == None{} : E.One()}; n))
 
 # FACT: a function that is not there after some edits, and was not cut, was not there before
-def gone(+es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(), +h: Nt.Home, +u: Nat, +c: Ob.Body, +gi: G.Is(g), +fr: E.Fair(es, g), +e: {Sa.Fun(G.Reg.edits(es, g), h, u) == None{} : E.One()}, +n: {E.In(Lk.Edits.cuts(es), F.Fn(h, u, c)) == None{} : E.One()}) -> {Sa.Fun(g, h, u) == None{} : E.One()}:
+def gone(+es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +h: Nt.Home, +u: Nat, +c: Ob.Body, +gi: G.Is(Ob.Obj, g), +fr: E.Fair(es, g), +e: {Sa.Fun(G.Reg.edits(Ob.Obj, es, g), h, u) == None{} : E.One()}, +n: {E.In(Lk.Edits.cuts(es), F.Fn(h, u, c)) == None{} : E.One()}) -> {Sa.Fun(g, h, u) == None{} : E.One()}:
   gone.if(E.Edited(es, h), es, g, h, u, c, gi, E.says(es, g, h, u, c, fr), e, n)
 
 # Turns

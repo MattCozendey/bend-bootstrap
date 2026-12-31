@@ -17,7 +17,7 @@ import ../numbers.bend as Nb
 import ../../../../Shared/proofs/nat.bend as T
 import ./num_tree.bend as R
 import ./num_func.bend as F
-import ./num_reg.bend as G
+import ../../../shared/proofs/registry.bend as G
 import ./num_edit.bend as E
 import ./num_state.bend as St
 import ./num_cells.bend as C
@@ -237,7 +237,7 @@ def all.known(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +ps: Kn.Homes(), +new: {Nb
     (Kn.slots.all(Lk.Pages.over(Lk.Linked.pages(l), Nil{}), Nil{}, f => Kn.Known(qs, f), Kn.over.all(deep, Lk.Linked.pages(l), Nil{}, f => Kn.Known(qs, f), t, Unit{}), Unit{}), Unit{})))
 
 # FACT: a function of the homes g is at its number
-def there(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, +dp: Hs.Deep(deep), h: St.Paged(deep, g, l), +w: W.Fits(deep, l), +qs: Kn.Homes(), k: Kn.Parts.All(W.All(deep, l), f => Kn.Known(qs, f)), +z: Lk.Func, +hz: Kn.Known(qs, z), n: Pg.Now(g, z)) ->
+def there(+deep: Nat, +g: G.Reg(Ob.Obj), +l: Lk.Linked, +dp: Hs.Deep(deep), h: St.Paged(deep, g, l), +w: W.Fits(deep, l), +qs: Kn.Homes(), k: Kn.Parts.All(W.All(deep, l), f => Kn.Known(qs, f)), +z: Lk.Func, +hz: Kn.Known(qs, z), n: Pg.Now(g, z)) ->
   There(St.Parts.where(W.All(deep, l), z), 0n, P.Total(W.All(deep, l)), Nb.Parts.slots(W.All(deep, l)), z):
   (_, (+good, (sound, whole))) = h
   +ps = W.All(deep, l)

@@ -12,7 +12,7 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_state.bend as Sa
 import ../../../Targets/Wasm/Link/proofs/num_first.bend as Fi
 import ../../../Targets/Wasm/Link/proofs/num_made.bend as Mk
@@ -28,7 +28,7 @@ import ../../../Targets/shared/backend.bend as Be
 import ../../../Shared/proofs/nums.bend as Nu
 
 # the homes g with the runtime rt, all at once
-def Single(+g: G.Reg(), +rt: Ob.Obj) -> Tn.Turn:
+def Single(+g: G.Reg(Ob.Obj), +rt: Ob.Obj) -> Tn.Turn:
   Tn.Turn{rt, Nb.Parts.edits(g), Nm.Trie.empty{}, Nil{}}
 
 def turn.is(+t: Tn.Turn, +ts: Tn.Turns()) -> {Tn.Turns.linked(Con{t, ts}) == Lk.Step.linked(Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t))) : Lk.Linked}:
@@ -37,35 +37,35 @@ def turn.is(+t: Tn.Turn, +ts: Tn.Turns()) -> {Tn.Turns.linked(Con{t, ts}) == Lk.
 def none.is() -> {Lk.Linked.empty() == Tn.Turns.linked(Nil{}) : Lk.Linked}:
   {==}
 
-def first.is(+t: Tn.Turn, +g: G.Reg(), +rt: Ob.Obj, +er: {rt == Tn.Turn.runtime(t) : Ob.Obj}, +ee: {Nb.Parts.edits(g) == Tn.Turn.edits(t) : List<&2, Be.Edit<Ob.Obj>>}) -> {Nb.Parts.linked(rt, g) == Tn.Turns.linked(Con{t, Nil{}}) : Lk.Linked}:
+def first.is(+t: Tn.Turn, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, +er: {rt == Tn.Turn.runtime(t) : Ob.Obj}, +ee: {Nb.Parts.edits(g) == Tn.Turn.edits(t) : List<&2, Be.Edit<Ob.Obj>>}) -> {Nb.Parts.linked(rt, g) == Tn.Turns.linked(Con{t, Nil{}}) : Lk.Linked}:
   Equal.trans(Lk.Linked, Nb.Parts.linked(rt, g), Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Nb.Parts.edits(g))), Tn.Turns.linked(Con{t, Nil{}}), Equal.sym(Lk.Linked, Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Nb.Parts.edits(g))), Nb.Parts.linked(rt, g), Mk.parts.same(rt, g)),
     (%Equal.sym(Lk.Linked, Tn.Turns.linked(Con{t, Nil{}}), Lk.Step.linked(Lk.Linked.step(Tn.Turns.linked(Nil{}), Tn.Turn.runtime(t), Tn.Turn.edits(t))), turn.is(t, Nil{})) : {Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Nb.Parts.edits(g))) == _ : Lk.Linked};
      (%none.is() : {Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Nb.Parts.edits(g))) == Lk.Step.linked(Lk.Linked.step(_, Tn.Turn.runtime(t), Tn.Turn.edits(t))) : Lk.Linked}; (%er : {Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Nb.Parts.edits(g))) == Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), _, Tn.Turn.edits(t))) : Lk.Linked}; (%ee : {Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Nb.Parts.edits(g))) == Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, _)) : Lk.Linked}; {==})))))
 
 # FACT: the program from nothing is one turn
-def alone.is(+g: G.Reg(), +rt: Ob.Obj) -> {Nb.Parts.linked(rt, g) == Tn.Turns.linked(Con{Single(g, rt), Nil{}}) : Lk.Linked}:
+def alone.is(+g: G.Reg(Ob.Obj), +rt: Ob.Obj) -> {Nb.Parts.linked(rt, g) == Tn.Turns.linked(Con{Single(g, rt), Nil{}}) : Lk.Linked}:
   first.is(Single(g, rt), g, rt, {==}, {==})
 
-def single.comes(+g: G.Reg(), +rt: Ob.Obj, +new: {Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}) -> Lw.Comes(Single(g, rt), Nil{}):
+def single.comes(+g: G.Reg(Ob.Obj), +rt: Ob.Obj, +new: {Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}) -> Lw.Comes(Single(g, rt), Nil{}):
   (Unit{}, Ne.fair(g, Ne.Rt(rt), {==}, new))
 
-def single.homes(+g: G.Reg(), +rt: Ob.Obj, +order: {Sa.Homes.of(g) == g : G.Reg()}) -> {g == Tn.Turns.homes(Con{Single(g, rt), Nil{}}) : G.Reg()}:
-  Equal.sym(G.Reg(), Sa.Homes.of(g), g, order)
+def single.homes(+g: G.Reg(Ob.Obj), +rt: Ob.Obj, +order: {Sa.Homes.of(g) == g : G.Reg(Ob.Obj)}) -> {g == Tn.Turns.homes(Con{Single(g, rt), Nil{}}) : G.Reg(Ob.Obj)}:
+  Equal.sym(G.Reg(Ob.Obj), Sa.Homes.of(g), g, order)
 
 # how many functions it has
-def alone.count(+g: G.Reg(), +rt: Ob.Obj, +new: {Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +order: {Sa.Homes.of(g) == g : G.Reg()}) -> {Lk.Linked.count(Nb.Parts.linked(rt, g)) == Sa.Count(g) : Nat}:
+def alone.count(+g: G.Reg(Ob.Obj), +rt: Ob.Obj, +new: {Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +order: {Sa.Homes.of(g) == g : G.Reg(Ob.Obj)}) -> {Lk.Linked.count(Nb.Parts.linked(rt, g)) == Sa.Count(g) : Nat}:
   +t = Single(g, rt)
   %Equal.sym(Lk.Linked, Nb.Parts.linked(rt, g), Tn.Turns.linked(Con{Single(g, rt), Nil{}}), alone.is(g, rt)) : {Lk.Linked.count(_) == Sa.Count(g) : Nat}
   Equal.trans(Nat, Lk.Linked.count(Tn.Turns.linked(Con{Single(g, rt), Nil{}})), Sa.Count(Tn.Turns.homes(Con{Single(g, rt), Nil{}})), Sa.Count(g), Lw.the_turns_count(Single(g, rt), Nil{}, single.comes(g, rt, new)),
-    Equal.cong(G.Reg(), Nat, x => Sa.Count(x), Tn.Turns.homes(Con{Single(g, rt), Nil{}}), g, Equal.sym(G.Reg(), g, Tn.Turns.homes(Con{Single(g, rt), Nil{}}), single.homes(g, rt, order))))
+    Equal.cong(G.Reg(Ob.Obj), Nat, x => Sa.Count(x), Tn.Turns.homes(Con{Single(g, rt), Nil{}}), g, Equal.sym(G.Reg(Ob.Obj), g, Tn.Turns.homes(Con{Single(g, rt), Nil{}}), single.homes(g, rt, order))))
 
-def alone.made(+g: G.Reg(), +rt: Ob.Obj, +new: {Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +order: {Sa.Homes.of(g) == g : G.Reg()}, few: Lw.Few(Nb.Parts.linked(rt, g))) -> Fa.Made(Nb.Parts.linked(rt, g), g, rt):
+def alone.made(+g: G.Reg(Ob.Obj), +rt: Ob.Obj, +new: {Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +order: {Sa.Homes.of(g) == g : G.Reg(Ob.Obj)}, few: Lw.Few(Nb.Parts.linked(rt, g))) -> Fa.Made(Nb.Parts.linked(rt, g), g, rt):
   (Single(g, rt), (Nil{}, (alone.is(g, rt), (single.homes(g, rt, order), ({==}, (single.comes(g, rt, new), few))))))
 
 # The modules
 # -----------
 
-def made.one(+l: Lk.Linked, +m: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, a: Fa.Made(l, g, rt), b: Fa.Made(m, g, rt)) -> {Lk.Linked.module(l) == Lk.Linked.module(m) : Maybe<&2, Lw.Bytes()>}:
+def made.one(+l: Lk.Linked, +m: Lk.Linked, +g: G.Reg(Ob.Obj), +rt: Ob.Obj, a: Fa.Made(l, g, rt), b: Fa.Made(m, g, rt)) -> {Lk.Linked.module(l) == Lk.Linked.module(m) : Maybe<&2, Lw.Bytes()>}:
   +q = {(g, (rt, (a, b))) : Fa.Twins(l, m)}
   Sm.one(l, m, q, Fa.twins.runtime(l, m, q), Fa.twins.count(l, m, q), Fa.twins.pages(l, m, q))
 

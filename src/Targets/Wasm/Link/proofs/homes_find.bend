@@ -14,7 +14,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
 import ../spec.bend as Ls
-import ./num_order.bend as O
+import ../../../shared/proofs/home_order.bend as O
 import ./labels_there.bend as Lt
 import ./nums.bend as Nu
 import ./slots.bend as Sl

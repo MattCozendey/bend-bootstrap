@@ -11,7 +11,7 @@ import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/Wasm/Link/proofs/num_func.bend as F
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Targets/Wasm/Link/proofs/num_mem.bend as Me
 import ../../../Targets/Wasm/Link/proofs/num_hash.bend as Hs
@@ -38,9 +38,9 @@ import ../../../Shared/proofs/nums.bend as Nms
 # ---------------
 
 # the program l with the runtime rt and the homes g, whose tree of pages has the depth deep
-def Good(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg()) -> Data:
+def Good(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(Ob.Obj)) -> Data:
   K.P2({Lk.Linked.runtime(l) == rt : Ob.Obj}, K.P2(Hs.Deep(deep), K.P2(Sa.Paged(deep, g, l), K.P2(W.Fits(deep, l), K.P2({Lk.Linked.fits(l) == True{} : Bool},
-    K.P2({Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, {Sa.Homes.of(g) == g : G.Reg()}))))))
+    K.P2({Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, {Sa.Homes.of(g) == g : G.Reg(Ob.Obj)}))))))
 
 def Chain(+deep: Nat, +l: Lk.Linked) -> Data:
   P.Chain(W.All(deep, l), 0n)
@@ -51,60 +51,60 @@ def Total(+deep: Nat, +l: Lk.Linked) -> Data:
 def Slots(+deep: Nat, +l: Lk.Linked) -> M.Ns():
   Nb.Parts.slots(W.All(deep, l))
 
-def g.run(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(), h: Good(deep, l, rt, g)) -> {Lk.Linked.runtime(l) == rt : Ob.Obj}:
+def g.run(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(Ob.Obj), h: Good(deep, l, rt, g)) -> {Lk.Linked.runtime(l) == rt : Ob.Obj}:
   (a, _) = h
   a
 
-def g.deep(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(), h: Good(deep, l, rt, g)) -> Hs.Deep(deep):
+def g.deep(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(Ob.Obj), h: Good(deep, l, rt, g)) -> Hs.Deep(deep):
   (_, (a, _)) = h
   a
 
-def g.paged(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(), h: Good(deep, l, rt, g)) -> Sa.Paged(deep, g, l):
+def g.paged(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(Ob.Obj), h: Good(deep, l, rt, g)) -> Sa.Paged(deep, g, l):
   (_, (_, (a, _))) = h
   a
 
-def g.few(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(), h: Good(deep, l, rt, g)) -> W.Fits(deep, l):
+def g.few(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(Ob.Obj), h: Good(deep, l, rt, g)) -> W.Fits(deep, l):
   (_, (_, (_, (a, _)))) = h
   a
 
-def g.fits(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(), h: Good(deep, l, rt, g)) -> {Lk.Linked.fits(l) == True{} : Bool}:
+def g.fits(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(Ob.Obj), h: Good(deep, l, rt, g)) -> {Lk.Linked.fits(l) == True{} : Bool}:
   (_, (_, (_, (_, (a, _))))) = h
   a
 
-def g.new(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(), h: Good(deep, l, rt, g)) -> {Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}:
+def g.new(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(Ob.Obj), h: Good(deep, l, rt, g)) -> {Nb.Parts.are_new(g, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}:
   (_, (_, (_, (_, (_, (a, _)))))) = h
   a
 
-def g.homes(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(), h: Good(deep, l, rt, g)) -> {Sa.Homes.of(g) == g : G.Reg()}:
+def g.homes(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(Ob.Obj), h: Good(deep, l, rt, g)) -> {Sa.Homes.of(g) == g : G.Reg(Ob.Obj)}:
   (_, (_, (_, (_, (_, (_, a)))))) = h
   a
 
-def paged.good(-deep: Nat, -l: Lk.Linked, -g: G.Reg(), p: Sa.Paged(deep, g, l)) -> W.Good(deep, l):
+def paged.good(-deep: Nat, -l: Lk.Linked, -g: G.Reg(Ob.Obj), p: Sa.Paged(deep, g, l)) -> W.Good(deep, l):
   (_, (a, _)) = p
   a
 
-def paged.sound(-deep: Nat, -l: Lk.Linked, -g: G.Reg(), p: Sa.Paged(deep, g, l)) -> Sa.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l)):
+def paged.sound(-deep: Nat, -l: Lk.Linked, -g: G.Reg(Ob.Obj), p: Sa.Paged(deep, g, l)) -> Sa.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l)):
   (_, (_, (a, _))) = p
   a
 
-def g.good(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(), h: Good(deep, l, rt, g)) -> W.Good(deep, l):
+def g.good(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(Ob.Obj), h: Good(deep, l, rt, g)) -> W.Good(deep, l):
   paged.good(deep, l, g, g.paged(deep, l, rt, g, h))
 
-def g.sound(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(), h: Good(deep, l, rt, g)) -> Sa.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l)):
+def g.sound(-deep: Nat, -l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(Ob.Obj), h: Good(deep, l, rt, g)) -> Sa.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l)):
   paged.sound(deep, l, g, g.paged(deep, l, rt, g, h))
 
 # FACT: its parts follow each other, and all numbers fit
-def good.chain(+deep: Nat, +l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(), +h: Good(deep, l, rt, g)) -> Chain(deep, l):
+def good.chain(+deep: Nat, +l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(Ob.Obj), +h: Good(deep, l, rt, g)) -> Chain(deep, l):
   W.chain(deep, l, g.deep(deep, l, rt, g, h), g.good(deep, l, rt, g, h), g.few(deep, l, rt, g, h))
 
-def good.total(+deep: Nat, +l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(), +h: Good(deep, l, rt, g)) -> Total(deep, l):
+def good.total(+deep: Nat, +l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(Ob.Obj), +h: Good(deep, l, rt, g)) -> Total(deep, l):
   Fl.total.fits(deep, l, g.deep(deep, l, rt, g, h), g.good(deep, l, rt, g, h), g.few(deep, l, rt, g, h), g.fits(deep, l, rt, g, h))
 
-def good.owned(+deep: Nat, +l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(), +h: Good(deep, l, rt, g)) -> P.Owned(W.All(deep, l)):
+def good.owned(+deep: Nat, +l: Lk.Linked, -rt: Ob.Obj, -g: G.Reg(Ob.Obj), +h: Good(deep, l, rt, g)) -> P.Owned(W.All(deep, l)):
   W.owned(deep, g, l, g.good(deep, l, rt, g, h), g.sound(deep, l, rt, g, h))
 
 # FACT: the function u of the runtime
-def rt.at(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(), +h: Good(deep, l, rt, g), +u: Nat, +b: Ob.Body, e: Fn.Is(l, Nt.Home.rt{}, u, b)) -> {M.At(Slots(deep, l), U32.to_nat(Fn.Num(l, Nt.Home.rt{}, u))) == M.Fun(Nt.Home.rt{}, u, b) : Maybe<&2, Nb.Slot>}:
+def rt.at(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(Ob.Obj), +h: Good(deep, l, rt, g), +u: Nat, +b: Ob.Body, e: Fn.Is(l, Nt.Home.rt{}, u, b)) -> {M.At(Slots(deep, l), U32.to_nat(Fn.Num(l, Nt.Home.rt{}, u))) == M.Fun(Nt.Home.rt{}, u, b) : Maybe<&2, Nb.Slot>}:
   Fl.runtime.at(deep, l, g.deep(deep, l, rt, g, h), g, rt, g.run(deep, l, rt, g, h), g.paged(deep, l, rt, g, h), g.few(deep, l, rt, g, h), g.fits(deep, l, rt, g, h), u, b, (%g.run(deep, l, rt, g, h) : {List.get(&2, Ob.Body, Lk.Obj.bodies(_), u) == Some{b} : Maybe<&2, Ob.Body>}; e))
 
 # the number of a function by the parts
@@ -112,17 +112,17 @@ def Number(+deep: Nat, +l: Lk.Linked, +h: Nt.Home, +u: Nat, +b: Ob.Body) -> Data
   {Nb.Num.fn(l, h, u) == Maybe.default(&2, U32, Sa.Parts.where(W.All(deep, l), F.Fn(h, u, b)), 0) : U32}
 
 # FACT: the function u of a home
-def def.at(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(), +h: Good(deep, l, rt, g), +i: Nt.Home, +o: Ob.Obj, +u: Nat, +b: Ob.Body, +e: {G.Get(g, i) == Some{o} : G.Obj()}, fn: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>}, num: Number(deep, l, i, u, b)) ->
+def def.at(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(Ob.Obj), +h: Good(deep, l, rt, g), +i: Nt.Home, +o: Ob.Obj, +u: Nat, +b: Ob.Body, +e: {G.Get(Ob.Obj, g, i) == Some{o} : Maybe<&2, Ob.Obj>}, fn: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>}, num: Number(deep, l, i, u, b)) ->
   {M.At(Slots(deep, l), U32.to_nat(Nb.Num.fn(l, i, u))) == M.Fun(i, u, b) : Maybe<&2, Nb.Slot>}:
   +nw = g.new(deep, l, rt, g, h)
   +ho = g.homes(deep, l, rt, g, h)
   %Equal.sym(U32, Nb.Num.fn(l, i, u), Maybe.default(&2, U32, Sa.Parts.where(W.All(deep, l), F.Fn(i, u, b)), 0), num) : {M.At(Slots(deep, l), U32.to_nat(_)) == M.Fun(i, u, b) : Maybe<&2, Nb.Slot>}
-  Fl.home.at(deep, l, g.deep(deep, l, rt, g, h), rt, g, nw, g.run(deep, l, rt, g, h), (%Equal.sym(G.Reg(), Sa.Homes.of(g), g, ho) : Sa.Paged(deep, _, l); g.paged(deep, l, rt, g, h)), g.few(deep, l, rt, g, h), g.fits(deep, l, rt, g, h), i, o, u, b,
-    (%Nw.get(g, rt, i, nw) : {_ == Some{o} : G.Obj()}; (%Equal.sym(G.Reg(), Sa.Homes.of(g), g, ho) : {G.Get(_, i) == Some{o} : G.Obj()}; e)), fn)
+  Fl.home.at(deep, l, g.deep(deep, l, rt, g, h), rt, g, nw, g.run(deep, l, rt, g, h), (%Equal.sym(G.Reg(Ob.Obj), Sa.Homes.of(g), g, ho) : Sa.Paged(deep, _, l); g.paged(deep, l, rt, g, h)), g.few(deep, l, rt, g, h), g.fits(deep, l, rt, g, h), i, o, u, b,
+    (%Nw.get(g, rt, i, nw) : {_ == Some{o} : Maybe<&2, Ob.Obj>}; (%Equal.sym(G.Reg(Ob.Obj), Sa.Homes.of(g), g, ho) : {G.Get(Ob.Obj, _, i) == Some{o} : Maybe<&2, Ob.Obj>}; e)), fn)
 
 # a member of the program, its object and its numbers
 def Mem(+m: Maybe<&2, Lk.Member>, +l: Lk.Linked, +u: Nat, +b: Ob.Body) -> Data:
-  Sigma<&2, &2, Ob.Obj, o => K.P2({Lk.Member.obj(m) == Some{o} : G.Obj()}, K.P2({List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>},
+  Sigma<&2, &2, Ob.Obj, o => K.P2({Lk.Member.obj(m) == Some{o} : Maybe<&2, Ob.Obj>}, K.P2({List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>},
     K.P2({Lk.Numbers.at(Fn.Code.numbers(Lk.Member.code(m, l)), u) == Ob.Fns.at(Lk.Member.fns(m), u) : U32}, {Fn.Code.rows(Lk.Member.code(m, l)) == Lk.Linked.rows(o, l) : Ob.Rows})))>
 
 def member(m: Maybe<&2, Lk.Member>, +l: Lk.Linked, +u: Nat, +b: Ob.Body, e: {Fn.At(Fn.Code.bodies(Lk.Member.code(m, l)), u) == Some{b} : Maybe<&2, Ob.Body>}) -> Mem(m, l, u, b):
@@ -176,14 +176,14 @@ def number.of(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat, +ed: T.Is(deep), +r: Tn.
     Lw.the_turns_numbers(t, ts, comes(t, ts, r), few(t, ts, r), h, d, u, low, b), where.deep(deep, ed, Tn.Turns.linked(Con{t, ts}), F.Fn(h, u, b)))
 
 # the object of the home h, which has a function in the program
-def Obj.is(+l: Lk.Linked, +g: G.Reg(), +h: Nt.Home, +u: Nat, +b: Ob.Body) -> Data:
-  Sigma<&2, &2, Ob.Obj, o => K.P2({G.Get(g, h) == Some{o} : G.Obj()}, K.P2({List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>},
+def Obj.is(+l: Lk.Linked, +g: G.Reg(Ob.Obj), +h: Nt.Home, +u: Nat, +b: Ob.Body) -> Data:
+  Sigma<&2, &2, Ob.Obj, o => K.P2({G.Get(Ob.Obj, g, h) == Some{o} : Maybe<&2, Ob.Obj>}, K.P2({List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>},
     K.P2({Fn.Num(l, h, u) == Nb.Num.fn(l, h, u) : U32}, {Fn.Code.rows(Lk.Home.code(h, l)) == Lk.Linked.rows(o, l) : Ob.Rows})))>
 
-def obj.of(+l: Lk.Linked, +g: G.Reg(), +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +b: Ob.Body, e: {Me.Its(Lk.Linked.members(l), Nt.Home.def{s, k}) == G.Get(g, Nt.Home.def{s, k}) : G.Obj()}, m: Mem(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l)), l, u, b)) -> Obj.is(l, g, Nt.Home.def{s, k}, u, b):
+def obj.of(+l: Lk.Linked, +g: G.Reg(Ob.Obj), +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +b: Ob.Body, e: {Me.Its(Lk.Linked.members(l), Nt.Home.def{s, k}) == G.Get(Ob.Obj, g, Nt.Home.def{s, k}) : Maybe<&2, Ob.Obj>}, m: Mem(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l)), l, u, b)) -> Obj.is(l, g, Nt.Home.def{s, k}, u, b):
   match m:
     case Tuple{+o, Tuple{a, w}}:
-      (o, (Equal.trans(G.Obj(), G.Get(g, Nt.Home.def{s, k}), Me.Its(Lk.Linked.members(l), Nt.Home.def{s, k}), Some{o}, Equal.sym(G.Obj(), Me.Its(Lk.Linked.members(l), Nt.Home.def{s, k}), G.Get(g, Nt.Home.def{s, k}), e), a), w))
+      (o, (Equal.trans(Maybe<&2, Ob.Obj>, G.Get(Ob.Obj, g, Nt.Home.def{s, k}), Me.Its(Lk.Linked.members(l), Nt.Home.def{s, k}), Some{o}, Equal.sym(Maybe<&2, Ob.Obj>, Me.Its(Lk.Linked.members(l), Nt.Home.def{s, k}), G.Get(Ob.Obj, g, Nt.Home.def{s, k}), e), a), w))
 
 # FACT: what a function of a home in the program is
 def its.obj(+t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +b: Ob.Body, e: Fn.Is(Tn.Turns.linked(Con{t, ts}), Nt.Home.def{s, k}, u, b)) -> Obj.is(Tn.Turns.linked(Con{t, ts}), Tn.Turns.homes(Con{t, ts}), Nt.Home.def{s, k}, u, b):

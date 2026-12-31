@@ -9,18 +9,17 @@ import ../../../../Shared/proofs/bools.bend as Bo
 import ../../../../Shared/proofs/word.bend as Wo
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/lin.bend as Li
-import ../../../../Compiler/Names/impl.bend as Nm
 import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk
 import ../../../shared/label.bend as Lb
 import ../../Link/numbers.bend as Nb
-import ../../Link/proofs/num_order.bend as O
 import ../../../shared/proofs/label_sorted.bend as S
 import ../../Link/proofs/num_edit.bend as E
 import ../../../shared/proofs/label_cells.bend as La
 import ./status_code.bend as Sc
 import ../../../../Shared/proofs/order.bend as Ord
 import ../../../shared/parts.bend as Pt
+import ../../../shared/proofs/label_names.bend as Ln
 
 def Len(ks: La.Names()) -> Nat:
   List.length(&2, La.Name(), ks)
@@ -139,7 +138,7 @@ def look.if(b: Bool, +us: La.Uses(), +k: La.Name(), +j: La.Name(), +n: Nat, eb: 
   {Maybe.is_some(&2, Lb.Use, La.Look(us, k)) == True{} : Bool}:
   match b:
     case True{}:
-      %Equal.sym(La.Name(), k, j, O.name.eq(k, j, Wo.is_eq.cmp(Lb.Name.cmp(k, j), eb))) : {Maybe.is_some(&2, Lb.Use, La.Look(us, _)) == True{} : Bool}
+      %Equal.sym(La.Name(), k, j, Ln.name.eq(k, j, Wo.is_eq.cmp(Lb.Name.cmp(k, j), eb))) : {Maybe.is_some(&2, Lb.Use, La.Look(us, _)) == True{} : Bool}
       %La.look.any(us, j, n) : {Maybe.is_some(&2, Lb.Use, _) == True{} : Bool}
       %Equal.sym(Maybe<&2, Lb.Use>, Lb.Sorted.find(~Lb.Use, ~Lb.Use.cmp, us, Lb.Use{j, n}), Some{Lb.Use{j, n}}, a) : {Maybe.is_some(&2, Lb.Use, _) == True{} : Bool}
       {==}

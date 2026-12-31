@@ -17,14 +17,14 @@ import ../../../../Shared/proofs/numop.bend as Q
 import ../impl.bend as Lk
 import ../../../shared/homes.bend as Hm
 import ../../../shared/label.bend as Lb
-import ./num_order.bend as O
+import ../../../shared/proofs/home_order.bend as O
 import ./num_func.bend as F
-import ./num_reg.bend as G
 import ./num_edit.bend as E
 import ../../../../Shared/proofs/tree.bend as Tp
 import ../../../../Shared/order.bend as Ord
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../shared/proofs/label_names.bend as Ln
 
 # Homes
 # -----
@@ -43,10 +43,10 @@ def get.set(-V: Data, h: Nt.Home, +m: Maybe<&2, V>, ms: Hm.Homes<V>, d: {E.Def.i
     case Nt.Home.rt{} _:
       K.ff({Hm.Homes.get(V, Nt.Home.rt{}, Hm.Homes.set(V, Nt.Home.rt{}, m, ms)) == m : Maybe<&2, V>}, d)
 
-def name.apart(+j: O.Name(), +k: O.Name(), +r: Cmp, h: {Cmp.is_eq(Ord.Cmp.or(Lb.Name.cmp(j, k), u => r)) == False{} : Bool}, e: {r == EQ{} : Cmp}) -> {Sd.Name.is_eq(k, j) == False{} : Bool}:
+def name.apart(+j: Ln.Name(), +k: Ln.Name(), +r: Cmp, h: {Cmp.is_eq(Ord.Cmp.or(Lb.Name.cmp(j, k), u => r)) == False{} : Bool}, e: {r == EQ{} : Cmp}) -> {Sd.Name.is_eq(k, j) == False{} : Bool}:
   E.not.by(Sd.Name.is_eq(k, j), g => (%h : {True{} == _ : Bool};
     (%Np.name.eq(k, j, g) : {True{} == Cmp.is_eq(Ord.Cmp.or(Lb.Name.cmp(_, k), u => r)) : Bool};
-     %Equal.sym(Cmp, Lb.Name.cmp(k, k), EQ{}, O.name.refl(k)) : {True{} == Cmp.is_eq(Ord.Cmp.or(_, u => r)) : Bool};
+     %Equal.sym(Cmp, Lb.Name.cmp(k, k), EQ{}, Ln.name.refl(k)) : {True{} == Cmp.is_eq(Ord.Cmp.or(_, u => r)) : Bool};
      %Equal.sym(Cmp, r, EQ{}, e) : {True{} == Cmp.is_eq(_) : Bool}; {==}) : {True{} == Cmp.is_eq(Ord.Cmp.or(Lb.Name.cmp(j, k), u => r)) : Bool}))
 
 # the home i, when h changes
@@ -85,7 +85,7 @@ def get.other(-V: Data, h: Nt.Home, i: Nt.Home, +m: Maybe<&2, V>, ms: Hm.Homes<V
 def Members() -> Data:
   Hm.Homes<Lk.Member>
 
-def number.node(has: Bool, zero: Bool, -i: U32, -l: O.Name(), +m: Maybe<&2, Lk.Member>, -lo: Nm.Trie<Lk.Member>, -hi: Nm.Trie<Lk.Member>, -u: Nat, -n: U32, -b: U32, -h: U32, -k: O.Name(),
+def number.node(has: Bool, zero: Bool, -i: U32, -l: Ln.Name(), +m: Maybe<&2, Lk.Member>, -lo: Nm.Trie<Lk.Member>, -hi: Nm.Trie<Lk.Member>, -u: Nat, -n: U32, -b: U32, -h: U32, -k: Ln.Name(),
   el: {Lk.Trie.number(lo, b, h, k, u, n) == Nm.Trie.put(Lk.Member, lo, b, h, k, Lk.Member.numbered(Nm.Trie.find(Lk.Member, lo, b, h, k), u, n)) : Nm.Trie<Lk.Member>},
   eh: {Lk.Trie.number(hi, b, h, k, u, n) == Nm.Trie.put(Lk.Member, hi, b, h, k, Lk.Member.numbered(Nm.Trie.find(Lk.Member, hi, b, h, k), u, n)) : Nm.Trie<Lk.Member>}) ->
   {Nm.Put.if(Lk.Member, has, zero, x => Nm.Trie.node{i, l, Lk.Member.numbered(m, u, n), lo, hi}, x => Nm.Trie.node{i, l, m, Lk.Trie.number(lo, b, h, k, u, n), hi}, x => Nm.Trie.node{i, l, m, lo, Lk.Trie.number(hi, b, h, k, u, n)}) ==
@@ -101,7 +101,7 @@ def number.node(has: Bool, zero: Bool, -i: U32, -l: O.Name(), +m: Maybe<&2, Lk.M
       Equal.cong(Nm.Trie<Lk.Member>, Nm.Trie<Lk.Member>, t => Nm.Trie.node{i, l, m, lo, t}, Lk.Trie.number(hi, b, h, k, u, n), Nm.Trie.put(Lk.Member, hi, b, h, k, Lk.Member.numbered(Nm.Trie.find(Lk.Member, hi, b, h, k), u, n)), eh)
 
 # a number is put in place of what one finds
-def trie.number(t: Nm.Trie<Lk.Member>, +b: U32, +h: U32, +k: O.Name(), +u: Nat, +n: U32) -> {Lk.Trie.number(t, b, h, k, u, n) == Nm.Trie.put(Lk.Member, t, b, h, k, Lk.Member.numbered(Nm.Trie.find(Lk.Member, t, b, h, k), u, n)) : Nm.Trie<Lk.Member>}:
+def trie.number(t: Nm.Trie<Lk.Member>, +b: U32, +h: U32, +k: Ln.Name(), +u: Nat, +n: U32) -> {Lk.Trie.number(t, b, h, k, u, n) == Nm.Trie.put(Lk.Member, t, b, h, k, Lk.Member.numbered(Nm.Trie.find(Lk.Member, t, b, h, k), u, n)) : Nm.Trie<Lk.Member>}:
   match t:
     case Nm.Trie.empty{}:
       {==}
@@ -125,7 +125,7 @@ def homes.number(h: Nt.Home, +u: Nat, +n: U32, ms: Members()) -> {Lk.Homes.numbe
 # The numbers of some functions
 # -----------------------------
 
-def Its(+ms: Members(), +h: Nt.Home) -> G.Obj():
+def Its(+ms: Members(), +h: Nt.Home) -> Maybe<&2, Ob.Obj>:
   Lk.Member.obj(Hm.Homes.get(Lk.Member, h, ms))
 
 def Num(+ms: Members(), +h: Nt.Home, +u: Nat) -> U32:
@@ -141,7 +141,7 @@ def number.is(f: Lk.Func, +i: U32, +ms: Members(), o: F.Own(f)) -> {Lk.Members.n
       %Equal.sym(Lk.Func, Lk.Func{x, h, u, a, ds, m, w, b}, F.Fn(h, u, b), o) : {Lk.Members.number(Lk.Put{_, i}, ms) == Hm.Homes.set(Lk.Member, h, Lk.Member.numbered(Hm.Homes.get(Lk.Member, h, ms), u, i), ms) : Members()}
       homes.number(h, u, i, ms)
 
-def numbered.obj(m: Maybe<&2, Lk.Member>, -u: Nat, -i: U32) -> {Lk.Member.obj(Lk.Member.numbered(m, u, i)) == Lk.Member.obj(m) : G.Obj()}:
+def numbered.obj(m: Maybe<&2, Lk.Member>, -u: Nat, -i: U32) -> {Lk.Member.obj(Lk.Member.numbered(m, u, i)) == Lk.Member.obj(m) : Maybe<&2, Ob.Obj>}:
   match m:
     case Some{Lk.Member{_, _}}:
       {==}
@@ -149,32 +149,32 @@ def numbered.obj(m: Maybe<&2, Lk.Member>, -u: Nat, -i: U32) -> {Lk.Member.obj(Lk
       {==}
 
 def number.obj.if(b: Bool, +f: Lk.Func, +i: U32, +ms: Members(), +h: Nt.Home, eb: {Cmp.is_eq(Hm.Home.cmp(h, F.H(f))) == b : Bool}, d: {E.Def.is(h) == True{} : Bool}) ->
-  {Its(Hm.Homes.set(Lk.Member, F.H(f), Lk.Member.numbered(Hm.Homes.get(Lk.Member, F.H(f), ms), F.U(f), i), ms), h) == Its(ms, h) : G.Obj()}:
+  {Its(Hm.Homes.set(Lk.Member, F.H(f), Lk.Member.numbered(Hm.Homes.get(Lk.Member, F.H(f), ms), F.U(f), i), ms), h) == Its(ms, h) : Maybe<&2, Ob.Obj>}:
   match b:
     case True{}:
-      %O.home.eq(h, F.H(f), Wo.is_eq.cmp(Hm.Home.cmp(h, F.H(f)), eb)) : {Its(Hm.Homes.set(Lk.Member, _, Lk.Member.numbered(Hm.Homes.get(Lk.Member, _, ms), F.U(f), i), ms), h) == Its(ms, h) : G.Obj()}
+      %O.home.eq(h, F.H(f), Wo.is_eq.cmp(Hm.Home.cmp(h, F.H(f)), eb)) : {Its(Hm.Homes.set(Lk.Member, _, Lk.Member.numbered(Hm.Homes.get(Lk.Member, _, ms), F.U(f), i), ms), h) == Its(ms, h) : Maybe<&2, Ob.Obj>}
       %Equal.sym(Maybe<&2, Lk.Member>, Hm.Homes.get(Lk.Member, h, Hm.Homes.set(Lk.Member, h, Lk.Member.numbered(Hm.Homes.get(Lk.Member, h, ms), F.U(f), i), ms)), Lk.Member.numbered(Hm.Homes.get(Lk.Member, h, ms), F.U(f), i),
-        get.set(Lk.Member, h, Lk.Member.numbered(Hm.Homes.get(Lk.Member, h, ms), F.U(f), i), ms, d)) : {Lk.Member.obj(_) == Its(ms, h) : G.Obj()}
+        get.set(Lk.Member, h, Lk.Member.numbered(Hm.Homes.get(Lk.Member, h, ms), F.U(f), i), ms, d)) : {Lk.Member.obj(_) == Its(ms, h) : Maybe<&2, Ob.Obj>}
       numbered.obj(Hm.Homes.get(Lk.Member, h, ms), F.U(f), i)
     case False{}:
       %Equal.sym(Maybe<&2, Lk.Member>, Hm.Homes.get(Lk.Member, h, Hm.Homes.set(Lk.Member, F.H(f), Lk.Member.numbered(Hm.Homes.get(Lk.Member, F.H(f), ms), F.U(f), i), ms)), Hm.Homes.get(Lk.Member, h, ms),
-        get.other(Lk.Member, F.H(f), h, Lk.Member.numbered(Hm.Homes.get(Lk.Member, F.H(f), ms), F.U(f), i), ms, eb)) : {Lk.Member.obj(_) == Its(ms, h) : G.Obj()}
+        get.other(Lk.Member, F.H(f), h, Lk.Member.numbered(Hm.Homes.get(Lk.Member, F.H(f), ms), F.U(f), i), ms, eb)) : {Lk.Member.obj(_) == Its(ms, h) : Maybe<&2, Ob.Obj>}
       {==}
 
 # FACT: a number changes no object
-def number.obj(+f: Lk.Func, +i: U32, +ms: Members(), +h: Nt.Home, o: F.Own(f), d: {E.Def.is(h) == True{} : Bool}) -> {Its(Lk.Members.number(Lk.Put{f, i}, ms), h) == Its(ms, h) : G.Obj()}:
-  %Equal.sym(Members(), Lk.Members.number(Lk.Put{f, i}, ms), Hm.Homes.set(Lk.Member, F.H(f), Lk.Member.numbered(Hm.Homes.get(Lk.Member, F.H(f), ms), F.U(f), i), ms), number.is(f, i, ms, o)) : {Its(_, h) == Its(ms, h) : G.Obj()}
+def number.obj(+f: Lk.Func, +i: U32, +ms: Members(), +h: Nt.Home, o: F.Own(f), d: {E.Def.is(h) == True{} : Bool}) -> {Its(Lk.Members.number(Lk.Put{f, i}, ms), h) == Its(ms, h) : Maybe<&2, Ob.Obj>}:
+  %Equal.sym(Members(), Lk.Members.number(Lk.Put{f, i}, ms), Hm.Homes.set(Lk.Member, F.H(f), Lk.Member.numbered(Hm.Homes.get(Lk.Member, F.H(f), ms), F.U(f), i), ms), number.is(f, i, ms, o)) : {Its(_, h) == Its(ms, h) : Maybe<&2, Ob.Obj>}
   number.obj.if(Cmp.is_eq(Hm.Home.cmp(h, F.H(f))), f, i, ms, h, {==}, d)
 
 # the number m, when the home o is there; else n
-def Got(o: G.Obj(), m: Maybe<&2, U32>, n: U32) -> U32:
+def Got(o: Maybe<&2, Ob.Obj>, m: Maybe<&2, U32>, n: U32) -> U32:
   match o:
     case Some{_}:
       Maybe.default(&2, U32, m, n)
     case None{}:
       n
 
-def got.none(o: G.Obj(), -n: U32) -> {Got(o, None{}, n) == n : U32}:
+def got.none(o: Maybe<&2, Ob.Obj>, -n: U32) -> {Got(o, None{}, n) == n : U32}:
   match o:
     case Some{_}:
       {==}
@@ -271,7 +271,7 @@ def Fines(ps: List<&2, Lk.Put>) -> Data:
     case Con{Lk.Put{f, _}, rest}:
       K.P2(Fine(f), Fines(rest))
 
-def got.got(o: G.Obj(), m: Maybe<&2, U32>, -a: Maybe<&2, U32>, -n: U32) -> {Got(o, m, Got(o, a, n)) == Got(o, E.First(U32, m, a), n) : U32}:
+def got.got(o: Maybe<&2, Ob.Obj>, m: Maybe<&2, U32>, -a: Maybe<&2, U32>, -n: U32) -> {Got(o, m, Got(o, a, n)) == Got(o, E.First(U32, m, a), n) : U32}:
   match o m:
     case Some{_} Some{_}:
       {==}
@@ -280,14 +280,14 @@ def got.got(o: G.Obj(), m: Maybe<&2, U32>, -a: Maybe<&2, U32>, -n: U32) -> {Got(
     case None{} _:
       {==}
 
-def numbers.obj(ps: List<&2, Lk.Put>, +ms: Members(), +h: Nt.Home, +d: {E.Def.is(h) == True{} : Bool}, fs: Fines(ps)) -> {Its(Lk.Members.numbers(ps, ms), h) == Its(ms, h) : G.Obj()}:
+def numbers.obj(ps: List<&2, Lk.Put>, +ms: Members(), +h: Nt.Home, +d: {E.Def.is(h) == True{} : Bool}, fs: Fines(ps)) -> {Its(Lk.Members.numbers(ps, ms), h) == Its(ms, h) : Maybe<&2, Ob.Obj>}:
   match ps:
     case Nil{}:
       {==}
     case Con{Lk.Put{+f, +i}, +rest}:
       (ff, fr) = fs
       (o, _) = ff
-      Equal.trans(G.Obj(), Its(Lk.Members.numbers(rest, Lk.Members.number(Lk.Put{f, i}, ms)), h), Its(Lk.Members.number(Lk.Put{f, i}, ms), h), Its(ms, h), numbers.obj(rest, Lk.Members.number(Lk.Put{f, i}, ms), h, d, fr), number.obj(f, i, ms, h, o, d))
+      Equal.trans(Maybe<&2, Ob.Obj>, Its(Lk.Members.numbers(rest, Lk.Members.number(Lk.Put{f, i}, ms)), h), Its(Lk.Members.number(Lk.Put{f, i}, ms), h), Its(ms, h), numbers.obj(rest, Lk.Members.number(Lk.Put{f, i}, ms), h, d, fr), number.obj(f, i, ms, h, o, d))
 
 # FACT: the number of a function after some new numbers
 def numbers.num(ps: List<&2, Lk.Put>, +ms: Members(), +h: Nt.Home, +u: Nat, +b0: Ob.Body, +d: {E.Def.is(h) == True{} : Bool}, +hu: {N.fits(Nu.n32(), u) == True{} : Bool}, fs: Fines(ps)) ->
@@ -302,5 +302,5 @@ def numbers.num(ps: List<&2, Lk.Put>, +ms: Members(), +h: Nt.Home, +u: Nat, +b0:
       Equal.trans(U32, Num(Lk.Members.numbers(rest, m1), h, u), Got(Its(m1, h), Last(rest, F.Fn(h, u, b0)), Num(m1, h, u)), Got(Its(ms, h), E.First(U32, Last(rest, F.Fn(h, u, b0)), a), Num(ms, h, u)),
         numbers.num(rest, m1, h, u, b0, d, hu, fr),
         (%Equal.sym(U32, Num(m1, h, u), Got(Its(ms, h), a, Num(ms, h, u)), number.num(f, i, ms, h, u, b0, d, hu, ff)) : {Got(Its(m1, h), Last(rest, F.Fn(h, u, b0)), _) == Got(Its(ms, h), E.First(U32, Last(rest, F.Fn(h, u, b0)), a), Num(ms, h, u)) : U32};
-         %Equal.sym(G.Obj(), Its(m1, h), Its(ms, h), number.obj(f, i, ms, h, K.p2.fst(F.Own(f), {N.fits(Nu.n32(), F.U(f)) == True{} : Bool}, ff), d)) : {Got(_, Last(rest, F.Fn(h, u, b0)), Got(Its(ms, h), a, Num(ms, h, u))) == Got(Its(ms, h), E.First(U32, Last(rest, F.Fn(h, u, b0)), a), Num(ms, h, u)) : U32};
+         %Equal.sym(Maybe<&2, Ob.Obj>, Its(m1, h), Its(ms, h), number.obj(f, i, ms, h, K.p2.fst(F.Own(f), {N.fits(Nu.n32(), F.U(f)) == True{} : Bool}, ff), d)) : {Got(_, Last(rest, F.Fn(h, u, b0)), Got(Its(ms, h), a, Num(ms, h, u))) == Got(Its(ms, h), E.First(U32, Last(rest, F.Fn(h, u, b0)), a), Num(ms, h, u)) : U32};
          got.got(Its(ms, h), Last(rest, F.Fn(h, u, b0)), a, Num(ms, h, u))))

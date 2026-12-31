@@ -30,7 +30,7 @@ import ../../Link/impl.bend as Lk
 import ../../../shared/label.bend as Slb
 import ../../Link/numbers.bend as Nb
 import ../../Link/proofs/object.bend as Oj
-import ../../Link/proofs/num_reg.bend as G
+import ../../../shared/proofs/registry.bend as G
 import ../../Link/proofs/num_tree.bend as R
 import ../../Link/proofs/num_state.bend as St
 import ../../Link/proofs/num_hash.bend as Hs
@@ -127,7 +127,7 @@ def program(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +s: Nat, +q: Nat, +w: Nat, +new
   +p = {Nw.paged.few(rt, ps, new, (%Equal.sym(Nat, Lk.Linked.count(Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps))), Sz.Count(ps), edited.count(rt, ps)) : {N.fits(Nu.n27(), _) == True{} : Bool}; c27)) : St.Paged(d, St.Homes.of(ps), l)}
   +tl = Ml.linked.tail(l)
   Pt.tests(d, l, rt, ps, s, q, w, Hs.deep(), {==}, tl, Kn.runtime.is(rt, ps), ec, lab, new, p, f1, f2, f4, f5, f6, fk, r1, r2, r3, fr, ew, hw, wq, hq, (%Equal.sym(Nat, Lk.Linked.count(l), Sz.Count(ps), ec) : {Nat.is_le(Pf.More(Fo.Few(_), _), Nat.mul(Nu.n144(), q)) == True{} : Bool}; hv), hy,
-    W.facts(d, St.Homes.of(ps), l, G.edits.is(Nb.Parts.edits(ps), Nil{}, Unit{}), Hs.deep(), W.few.at(d, l, {==}, Pf.wide(l, (%Equal.sym(Nat, Lk.Linked.count(l), Sz.Count(ps), ec) : {N.fits(Nu.n27(), _) == True{} : Bool}; c27))), tl, p))
+    W.facts(d, St.Homes.of(ps), l, G.edits.is(Ob.Obj, Nb.Parts.edits(ps), Nil{}, Unit{}), Hs.deep(), W.few.at(d, l, {==}, Pf.wide(l, (%Equal.sym(Nat, Lk.Linked.count(l), Sz.Count(ps), ec) : {N.fits(Nu.n27(), _) == True{} : Bool}; c27))), tl, p))
 
 # The numbers
 # -----------

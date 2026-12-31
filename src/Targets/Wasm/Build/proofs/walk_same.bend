@@ -11,7 +11,7 @@ import ../../../../Compiler/Names/impl.bend as Nm
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/same.bend as Same
 import ../../Object/impl.bend as Ob
-import ../../Link/proofs/num_order.bend as Ord
+import ../../../shared/proofs/home_order.bend as Ord
 import ../../Link/numbers.bend as Nu
 import ../../../../Compiler/Build/impl.bend as Bd
 import ../spec.bend as Sp

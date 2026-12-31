@@ -15,8 +15,7 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/homes.bend as Hm
-import ../../../Targets/Wasm/Link/numbers.bend as Nb
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
@@ -27,7 +26,6 @@ import ./ops.bend as Op
 import ./turns.bend as Tn
 import ./laws.bend as La
 import ./tab_laws.bend as Ta
-import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Targets/shared/backend.bend as Be
 import ../../../Targets/shared/parts.bend as Pt
@@ -140,8 +138,8 @@ def moved.good(-O: Data, -L: Data, -b: Co.Last<O, L>, +a: Co.Last<O, L>, h: Move
 
 # what Stays says, by its parts
 def Held(+i: Nt.Home, +o: Ob.Obj, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, b: Bool, +st: En.Engine) -> Data:
-  K.P2({Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, hs)) == Some{o} : G.Obj()}, K.P2({En.Seen.is_held(Hm.Homes.get(Wk.Seen<Ob.Obj>, i, hs), i, hs, ss) == True{} : Bool},
-    La.Unless(b, K.P2({En.Engine.object(i, st) == Some{o} : G.Obj()}, {En.Homes.are_there(Ob.Obj.homes(o, Nil{}), hs, En.Engine.defs(st)) == True{} : Bool}))))
+  K.P2({Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, hs)) == Some{o} : Maybe<&2, Ob.Obj>}, K.P2({En.Seen.is_held(Hm.Homes.get(Wk.Seen<Ob.Obj>, i, hs), i, hs, ss) == True{} : Bool},
+    La.Unless(b, K.P2({En.Engine.object(i, st) == Some{o} : Maybe<&2, Ob.Obj>}, {En.Homes.are_there(Ob.Obj.homes(o, Nil{}), hs, En.Engine.defs(st)) == True{} : Bool}))))
 
 def unless.get(b: Bool, -p: Data, e: {b == False{} : Bool}, h: La.Unless(b, p)) -> p:
   match b:
@@ -174,9 +172,9 @@ def there(-O: Data, js: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<O>>, +ds: Nm.Tr
 
 # what a home has in the engine st, when the homes hs are there
 def Has(+i: Nt.Home, +o: Ob.Obj, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +st: En.Engine) -> Data:
-  K.P2({En.Engine.object(i, st) == Some{o} : G.Obj()}, {En.Homes.are_there(Ob.Obj.homes(o, Nil{}), hs, En.Engine.defs(st)) == True{} : Bool})
+  K.P2({En.Engine.object(i, st) == Some{o} : Maybe<&2, Ob.Obj>}, {En.Homes.are_there(Ob.Obj.homes(o, Nil{}), hs, En.Engine.defs(st)) == True{} : Bool})
 
-def has.after(+i: Nt.Home, +o: Ob.Obj, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +st: En.Engine, +su: En.Engine, q: K.P2({En.Engine.object(i, su) == Some{o} : G.Obj()}, La.Free(Ob.Obj.homes(o, Nil{}), En.Engine.defs(st), En.Engine.defs(su))),
+def has.after(+i: Nt.Home, +o: Ob.Obj, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +st: En.Engine, +su: En.Engine, q: K.P2({En.Engine.object(i, su) == Some{o} : Maybe<&2, Ob.Obj>}, La.Free(Ob.Obj.homes(o, Nil{}), En.Engine.defs(st), En.Engine.defs(su))),
   t: {En.Homes.are_there(Ob.Obj.homes(o, Nil{}), hs, En.Engine.defs(st)) == True{} : Bool}) -> Has(i, o, hs, su):
   (a, f) = q
   (a, there(Ob.Obj, Ob.Obj.homes(o, Nil{}), hs, En.Engine.defs(st), En.Engine.defs(su), t, f))
@@ -227,7 +225,7 @@ def stays(+n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +m: Mv.Move, +i: N
   %Equal.sym(List<&2, Nt.Home>, En.Last.start(lb), En.Last.start(la), es) : Held(i, o, En.Last.homes(la), _, b, New(n, h, m))
   held(n, h, m, i, o, En.Last.homes(la), En.Last.start(la), g)
 
-def stay(g: G.Reg(), +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +m: Mv.Move, +a: Alike(Ob.Obj, Lk.Linked, En.Engine.last(New(n, h, m)), En.Engine.last(Old(n, h))), s: La.Stay(g, En.Engine.last(Old(n, h)), Old(n, h))) -> La.Stay(g, En.Engine.last(New(n, h, m)), New(n, h, m)):
+def stay(g: G.Reg(Ob.Obj), +n: Op.Seed<Ob.Obj>, +h: Op.Ops(Ob.Obj, Lk.Linked), +m: Mv.Move, +a: Alike(Ob.Obj, Lk.Linked, En.Engine.last(New(n, h, m)), En.Engine.last(Old(n, h))), s: La.Stay(g, En.Engine.last(Old(n, h)), Old(n, h))) -> La.Stay(g, En.Engine.last(New(n, h, m)), New(n, h, m)):
   match g:
     case Nil{}:
       Unit{}

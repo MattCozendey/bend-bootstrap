@@ -1,18 +1,18 @@
-# Link: the orders of the linker
-# ==============================
+# The order of homes
+# ==================
 #
 # An order is a function that compares. It says EQ of a thing and itself; the other way
 # round it says the opposite; and what is less than something less is less.
 
 import Base
-import ../../../../Compiler/Native/impl.bend as Nt
-import ../../../../Shared/proofs/kit.bend as K
-import ../../../shared/label.bend as Lb
-import ../../../../Shared/order.bend as Ord
-import ../../../../Shared/proofs/order.bend as Ord1
-import ../../../shared/proofs/label_names.bend as Ln
-import ../../../../Compiler/Native/proofs/same.bend as Same
-import ../../../shared/homes.bend as Hm
+import ../../../Compiler/Native/impl.bend as Nt
+import ../../../Shared/proofs/kit.bend as K
+import ../label.bend as Lb
+import ../../../Shared/order.bend as Ord
+import ../../../Shared/proofs/order.bend as Ord1
+import ./label_names.bend as Ln
+import ../../../Compiler/Native/proofs/same.bend as Same
+import ../homes.bend as Hm
 
 # Numbers
 # -------
@@ -53,18 +53,6 @@ def nat.trans(a: Nat, b: Nat, c: Nat, h: {Nat.cmp(a, b) == LT{} : Cmp}, g: {Nat.
       Ord1.gt.lt({Nat.cmp(1n+p, 0n) == LT{} : Cmp}, g)
     case 1n+p 1n+q 1n+r:
       nat.trans(p, q, r, h, g)
-
-# Names (forwarded to shared/proofs/label_names.bend for callers outside Wasm/Link)
-# ---------------------------------------------------------------------------------
-
-def Name() -> Data:
-  Ln.Name()
-
-def name.eq(j: Name(), k: Name(), h: {Lb.Name.cmp(j, k) == EQ{} : Cmp}) -> {j == k : Name()}:
-  Ln.name.eq(j, k, h)
-
-def name.refl(k: Name()) -> {Lb.Name.cmp(k, k) == EQ{} : Cmp}:
-  Ln.name.refl(k)
 
 # Homes
 # -----
@@ -163,3 +151,11 @@ def home.trans(h: Nt.Home, i: Nt.Home, j: Nt.Home, x: {Hm.Home.cmp(h, i) == LT{}
       Ord1.or.trans(Lb.Name.cmp(a, b), Lb.Name.cmp(b, c), Lb.Name.cmp(a, c), Nat.cmp(Hm.Side.rank(s), Hm.Side.rank(t)), Nat.cmp(Hm.Side.rank(t), Hm.Side.rank(u)), Nat.cmp(Hm.Side.rank(s), Hm.Side.rank(u)),
         p => q => Ln.name.trans(a, b, c, p, q), p => Ln.name.same.l(a, b, c, p), p => Ln.name.same.r(b, c, a, p),
         p => q => nat.trans(Hm.Side.rank(s), Hm.Side.rank(t), Hm.Side.rank(u), p, q), x, y)
+
+def home.same.l(+a: Nt.Home, +b: Nt.Home, -c: Nt.Home, h: {Hm.Home.cmp(a, b) == EQ{} : Cmp}) -> {Hm.Home.cmp(a, c) == Hm.Home.cmp(b, c) : Cmp}:
+  %home.eq(a, b, h) : {Hm.Home.cmp(a, c) == Hm.Home.cmp(_, c) : Cmp}
+  {==}
+
+def home.same.r(+a: Nt.Home, +b: Nt.Home, -c: Nt.Home, h: {Hm.Home.cmp(a, b) == EQ{} : Cmp}) -> {Hm.Home.cmp(c, b) == Hm.Home.cmp(c, a) : Cmp}:
+  %home.eq(a, b, h) : {Hm.Home.cmp(c, _) == Hm.Home.cmp(c, a) : Cmp}
+  {==}

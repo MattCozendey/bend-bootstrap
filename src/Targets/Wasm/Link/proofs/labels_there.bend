@@ -11,7 +11,7 @@ import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
 import ../numbers.bend as Nb
 import ../spec.bend as Ls
-import ./num_order.bend as O
+import ../../../shared/proofs/home_order.bend as O
 import ../../../shared/parts.bend as Pt
 import ../../../shared/homes.bend as Hm
 

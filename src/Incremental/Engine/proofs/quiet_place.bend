@@ -10,7 +10,6 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/label.bend as Lb
-import ../../../Targets/Wasm/Link/proofs/num_order.bend as O
 import ../../../Targets/shared/proofs/label_cells.bend as L
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
@@ -19,6 +18,7 @@ import ./one_tries.bend as Ot
 import ../../../Shared/tree.bend as Tr
 import ./quiet_out.bend as Q
 import ../../../Compiler/Native/proofs/same.bend as Same
+import ../../../Targets/shared/proofs/label_names.bend as Ln
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -159,7 +159,7 @@ def nodes.at(p: Ob.Place, t: Table(), +h: U32, +k: Name(), +e: {At(p, t) == Some
       +x = L.Pick(Lb.Name.cmp(k, j), 1n, 0n)
       some.r(L.Nodes(Ob.Place, hi, k), Nat.add(L.Nodes(Ob.Place, lo, k), x), some.r(L.Nodes(Ob.Place, lo, k), x,
         (%Equal.cong(Maybe<&2, Spot>, Name(), m => Spot.name(m), Some{Spot{i, j}}, Some{Spot{h, k}}, e) : T(Nat.is_lt(0n, L.Pick(Lb.Name.cmp(_, j), 1n, 0n)));
-         %Equal.sym(Cmp, Lb.Name.cmp(j, j), EQ{}, O.name.refl(j)) : T(Nat.is_lt(0n, L.Pick(_, 1n, 0n))); {==})))
+         %Equal.sym(Cmp, Lb.Name.cmp(j, j), EQ{}, Ln.name.refl(j)) : T(Nat.is_lt(0n, L.Pick(_, 1n, 0n))); {==})))
     case Ob.Place.lo{_} Nm.Trie.empty{}:
       K.none.some(Spot, T(Nat.is_lt(0n, 0n)), Spot{h, k}, e)
     case Ob.Place.lo{+q} Nm.Trie.node{_, +j, _, +lo, +hi}:

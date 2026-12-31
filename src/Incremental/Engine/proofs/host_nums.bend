@@ -21,7 +21,7 @@ import ../../../Targets/Wasm/Link/proofs/num_parts.bend as P
 import ../../../Targets/Wasm/Link/proofs/num_at.bend as Pl
 import ../../../Targets/Wasm/Link/proofs/num_rel.bend as Re
 import ../../../Targets/shared/proofs/label_sorted.bend as So
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_tree.bend as R
 import ../../../Targets/Wasm/Link/proofs/num_known.bend as Kn
 import ../../../Targets/Wasm/Link/proofs/num_whole.bend as W
@@ -319,15 +319,15 @@ def parts.where(ps: L.Parts(), +n: Nat, +k: Nat, +h: Nt.Home, +u: Nat, +b: Ob.Bo
 # -------------------
 
 # f is a function of the homes g
-def Mine(+g: G.Reg(), +f: Lk.Func) -> Data:
+def Mine(+g: G.Reg(Ob.Obj), +f: Lk.Func) -> Data:
   K.P2(F.Own(f), {St.Fun(g, F.H(f), F.U(f)) == Some{f} : E.One()})
 
-def its.mine(-deep: Nat, -g: G.Reg(), -b: U32, -p: Nat, -f: Lk.Func, h: St.Its(deep, g, b, p, f)) -> Mine(g, f):
+def its.mine(-deep: Nat, -g: G.Reg(Ob.Obj), -b: U32, -p: Nat, -f: Lk.Func, h: St.Its(deep, g, b, p, f)) -> Mine(g, f):
   (a, r) = h
   (_, c) = r
   (a, c)
 
-def fns.mine(fs: R.Fns(), -deep: Nat, -g: G.Reg(), -b: U32, -p: Nat, h: So.All(Lk.Func, fs, f => St.Its(deep, g, b, p, f))) -> So.All(Lk.Func, fs, f => Mine(g, f)):
+def fns.mine(fs: R.Fns(), -deep: Nat, -g: G.Reg(Ob.Obj), -b: U32, -p: Nat, h: So.All(Lk.Func, fs, f => St.Its(deep, g, b, p, f))) -> So.All(Lk.Func, fs, f => Mine(g, f)):
   match fs:
     case Nil{}:
       Unit{}
@@ -335,7 +335,7 @@ def fns.mine(fs: R.Fns(), -deep: Nat, -g: G.Reg(), -b: U32, -p: Nat, h: So.All(L
       (a, r) = h
       (its.mine(deep, g, b, p, f, a), fns.mine(rest, deep, g, b, p, r))
 
-def tree.mine(d: Nat, t: Lk.Pages, +n: Nat, +a: Nat, +z: Nat, +y: Lk.Layout, +deep: Nat, +b: U32, -g: G.Reg(), good: R.Good(d, n, a, y, deep, t), sound: St.Sound(d, deep, g, b, z, t)) -> Kn.Tree.All(d, t, f => Mine(g, f)):
+def tree.mine(d: Nat, t: Lk.Pages, +n: Nat, +a: Nat, +z: Nat, +y: Lk.Layout, +deep: Nat, +b: U32, -g: G.Reg(Ob.Obj), good: R.Good(d, n, a, y, deep, t), sound: St.Sound(d, deep, g, b, z, t)) -> Kn.Tree.All(d, t, f => Mine(g, f)):
   match d t:
     case 0n +t0:
       (_, h) = sound
@@ -351,7 +351,7 @@ def tree.mine(d: Nat, t: Lk.Pages, +n: Nat, +a: Nat, +z: Nat, +y: Lk.Layout, +de
       (tree.mine(e, lo, n, a, z, y, deep, b, g, gl, sl), tree.mine(e, hi, Nat.sub(n, Lk.Pages.half(e)), Nat.add(a, R.Two(e)), Nat.add(z, R.Two(e)), y, deep, b, g, gh, sh))
 
 # FACT: each function after the runtime's part is one of the homes
-def tail.mine(+deep: Nat, -g: G.Reg(), +l: Lk.Linked, good: W.Good(deep, l), s: St.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l))) -> Kn.Parts.All(W.Tail(deep, l), f => Mine(g, f)):
+def tail.mine(+deep: Nat, -g: G.Reg(Ob.Obj), +l: Lk.Linked, good: W.Good(deep, l), s: St.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l))) -> Kn.Parts.All(W.Tail(deep, l), f => Mine(g, f)):
   +w = Lk.Linked.pages(l)
   +t = {tree.mine(deep, w, W.Wide(l), 0n, 0n, P.Lay(W.End(l), W.W(l)), deep, Lk.Linked.width(l), g, good, s) : Kn.Tree.All(deep, w, f => Mine(g, f))}
   Kn.parts.all(deep, w, N.U(0n), P.Lay(W.End(l), W.W(l)), [Lk.Linked.over(l)], f => Mine(g, f), t,
@@ -398,23 +398,23 @@ def parts.holds(ps: L.Parts(), +k: Nat, -p: Lk.Func -> Data, +h: Nt.Home, +u: Na
       cut.holds(ss, rest, k, p, h, u, b, a1, g, q => parts.holds(rest, Nat.sub(k, N.Len(ss)), p, h, u, b, a2, q), cut(Nat.is_lt(k, N.Len(ss)), k, N.Len(ss), {==}))
 
 # the home h has the function u, which is b
-def Has(+g: G.Reg(), +h: Nt.Home, +u: Nat, +b: Ob.Body) -> Data:
-  Sigma<&2, &2, Ob.Obj, o => K.P2({G.Get(g, h) == Some{o} : G.Obj()}, {Fn.At(Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>})>
+def Has(+g: G.Reg(Ob.Obj), +h: Nt.Home, +u: Nat, +b: Ob.Body) -> Data:
+  Sigma<&2, &2, Ob.Obj, o => K.P2({G.Get(Ob.Obj, g, h) == Some{o} : Maybe<&2, Ob.Obj>}, {Fn.At(Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>})>
 
-def has.of(m: G.Obj(), +g: G.Reg(), +f: Lk.Func, em: {G.Get(g, F.H(f)) == m : G.Obj()}, e: {E.Of(m, F.H(f), F.U(f)) == Some{f} : E.One()}) -> Has(g, F.H(f), F.U(f), F.B(f)):
+def has.of(m: Maybe<&2, Ob.Obj>, +g: G.Reg(Ob.Obj), +f: Lk.Func, em: {G.Get(Ob.Obj, g, F.H(f)) == m : Maybe<&2, Ob.Obj>}, e: {E.Of(m, F.H(f), F.U(f)) == Some{f} : E.One()}) -> Has(g, F.H(f), F.U(f), F.B(f)):
   match m:
     case Some{+o}:
       (o, (em, Kn.its.get(Fn.At(Lk.Obj.bodies(o), F.U(f)), F.H(f), F.U(f), f, e)))
     case None{}:
       Kn.some.no(Has(g, F.H(f), F.U(f), F.B(f)), Lk.Func, f, e)
 
-def mine.has(+g: G.Reg(), -h: Nt.Home, -u: Nat, -b: Ob.Body, h0: Holds(f => Mine(g, f), h, u, b)) -> Has(g, h, u, b):
+def mine.has(+g: G.Reg(Ob.Obj), -h: Nt.Home, -u: Nat, -b: Ob.Body, h0: Holds(f => Mine(g, f), h, u, b)) -> Has(g, h, u, b):
   match h0:
     case Tuple{+f, Tuple{Tuple{_, e}, Tuple{eh, Tuple{eu, eb}}}}:
       %eh : Has(g, _, u, b)
       %eu : Has(g, F.H(f), _, b)
       %eb : Has(g, F.H(f), F.U(f), _)
-      has.of(G.Get(g, F.H(f)), g, f, {==}, e)
+      has.of(G.Get(Ob.Obj, g, F.H(f)), g, f, {==}, e)
 
 # The runtime
 # -----------

@@ -21,7 +21,7 @@ import ./num_first.bend as Fi
 import ../../../shared/proofs/label_sorted.bend as S
 import ./num_tree.bend as R
 import ./num_func.bend as F
-import ./num_reg.bend as G
+import ../../../shared/proofs/registry.bend as G
 import ./num_edit.bend as E
 import ./num_state.bend as St
 import ./num_cells.bend as C
@@ -243,7 +243,7 @@ def over.fill(+deep: Nat, +l: Lk.Linked, +g: Good(deep, l)) -> {P.Fill([Lk.Linke
         Equal.cong(R.Fns(), Nat, x => Ti.Fl(x), os, t, Equal.trans(R.Fns(), os, Ti.Then(t, Nil{}), t, Ti.over(deep, Wide(l), 0n, P.Lay(End(l), W(l)), deep, Lk.Linked.pages(l), Nil{}, g), K.app.nil(Lk.Func, t))))))
 
 # FACT: how many functions there are
-def fill(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, +gi: G.Is(g), +dp: Hs.Deep(deep), +ec: {Lk.Linked.count(l) == St.Count(g) : Nat}, +good: Good(deep, l), +s: St.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l)), +w: St.Whole(g, deep, Lk.Linked.width(l), Lk.Linked.pages(l))) ->
+def fill(+deep: Nat, +g: G.Reg(Ob.Obj), +l: Lk.Linked, +gi: G.Is(Ob.Obj, g), +dp: Hs.Deep(deep), +ec: {Lk.Linked.count(l) == St.Count(g) : Nat}, +good: Good(deep, l), +s: St.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l)), +w: St.Whole(g, deep, Lk.Linked.width(l), Lk.Linked.pages(l))) ->
   {Lk.Linked.funcs(l) == P.Fill(All(deep, l)) : Nat}:
   +t = Lk.Linked.pages(l)
   +m = Ti.Fl(Ti.Plain(t))
@@ -261,11 +261,11 @@ def fill(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, +gi: G.Is(g), +dp: Hs.Deep(deep
 # Each function has the fields that its home gives it
 # ---------------------------------------------------
 
-def its.own(-deep: Nat, -g: G.Reg(), -b: U32, -p: Nat, -f: Lk.Func, h: St.Its(deep, g, b, p, f)) -> F.Own(f):
+def its.own(-deep: Nat, -g: G.Reg(Ob.Obj), -b: U32, -p: Nat, -f: Lk.Func, h: St.Its(deep, g, b, p, f)) -> F.Own(f):
   (a, _) = h
   a
 
-def fns.own(fs: R.Fns(), -deep: Nat, -g: G.Reg(), -b: U32, -p: Nat, h: S.All(Lk.Func, fs, f => St.Its(deep, g, b, p, f))) -> S.All(Lk.Func, fs, f => F.Own(f)):
+def fns.own(fs: R.Fns(), -deep: Nat, -g: G.Reg(Ob.Obj), -b: U32, -p: Nat, h: S.All(Lk.Func, fs, f => St.Its(deep, g, b, p, f))) -> S.All(Lk.Func, fs, f => F.Own(f)):
   match fs:
     case Nil{}:
       Unit{}
@@ -273,7 +273,7 @@ def fns.own(fs: R.Fns(), -deep: Nat, -g: G.Reg(), -b: U32, -p: Nat, h: S.All(Lk.
       (a, r) = h
       (its.own(deep, g, b, p, f, a), fns.own(rest, deep, g, b, p, r))
 
-def tree.own(d: Nat, t: Lk.Pages, +n: Nat, +a: Nat, +z: Nat, +y: Lk.Layout, +deep: Nat, +b: U32, -g: G.Reg(), good: R.Good(d, n, a, y, deep, t), sound: St.Sound(d, deep, g, b, z, t)) -> Kn.Tree.All(d, t, f => F.Own(f)):
+def tree.own(d: Nat, t: Lk.Pages, +n: Nat, +a: Nat, +z: Nat, +y: Lk.Layout, +deep: Nat, +b: U32, -g: G.Reg(Ob.Obj), good: R.Good(d, n, a, y, deep, t), sound: St.Sound(d, deep, g, b, z, t)) -> Kn.Tree.All(d, t, f => F.Own(f)):
   match d t:
     case 0n +t0:
       (_, h) = sound
@@ -309,7 +309,7 @@ def each.of(ps: P.Ps(), -p: Lk.Func -> Data, h: Kn.Parts.All(ps, p)) -> P.Each(p
       (a, each.of(rest, p, b))
 
 # FACT
-def owned(+deep: Nat, -g: G.Reg(), +l: Lk.Linked, good: Good(deep, l), s: St.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l))) -> P.Owned(All(deep, l)):
+def owned(+deep: Nat, -g: G.Reg(Ob.Obj), +l: Lk.Linked, good: Good(deep, l), s: St.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l))) -> P.Owned(All(deep, l)):
   +t = {tree.own(deep, Lk.Linked.pages(l), Wide(l), 0n, 0n, P.Lay(End(l), W(l)), deep, Lk.Linked.width(l), g, good, s) : Kn.Tree.All(deep, Lk.Linked.pages(l), f => F.Own(f))}
   each.of(All(deep, l), f => F.Own(f), (runtime.own(Lk.Linked.runtime(l)), Kn.parts.all(deep, Lk.Linked.pages(l), L.U(0n), P.Lay(End(l), W(l)), [Lk.Linked.over(l)], f => F.Own(f), t,
     (Kn.slots.all(Lk.Pages.over(Lk.Linked.pages(l), Nil{}), Nil{}, f => F.Own(f), Kn.over.all(deep, Lk.Linked.pages(l), Nil{}, f => F.Own(f), t, Unit{}), Unit{}), Unit{}))))
@@ -416,7 +416,7 @@ def names.size(full: Bool, +deep: Nat, +l: Lk.Linked, +c: P.Chain(All(deep, l), 
 # ----------
 
 # what the linker says of the parts: all that their module needs
-def Facts(+deep: Nat, +g: G.Reg(), +l: Lk.Linked) -> Data:
+def Facts(+deep: Nat, +g: G.Reg(Ob.Obj), +l: Lk.Linked) -> Data:
   K.P2(P.Chain(All(deep, l), 0n), K.P2(P.Owned(All(deep, l)), K.P2({P.Core(Lk.Total.sum(Lk.Linked.total(l))) == P.Sizes(Ns(deep, l), P.Total(All(deep, l)), 0n) : Lk.Sum},
     K.P2({Lk.Linked.size(l) == P.Total(All(deep, l)) : Nat}, K.P2({Lk.Linked.funcs(l) == P.Fill(All(deep, l)) : Nat},
       {M.Names(Lk.Linked.total(l)) == B.Size(Nb.Slots.named(Ns(deep, l), l)) : Nat})))))
@@ -426,7 +426,7 @@ def Facts(+deep: Nat, +g: G.Reg(), +l: Lk.Linked) -> Data:
 def owned.more(+ps: P.Ps(), +o: P.Owned(ps)) -> K.P2(P.Owned(ps), K.P2(P.Owned(ps), P.Owned(ps))):
   (o, (o, o))
 
-def facts.go(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, +gi: G.Is(g), +dp: Hs.Deep(deep), +h: Fits(deep, l), +tl: {Lk.Linked.tail(l) == Tail(deep, l) : P.Ps()},
+def facts.go(+deep: Nat, +g: G.Reg(Ob.Obj), +l: Lk.Linked, +gi: G.Is(Ob.Obj, g), +dp: Hs.Deep(deep), +h: Fits(deep, l), +tl: {Lk.Linked.tail(l) == Tail(deep, l) : P.Ps()},
   +ec: {Lk.Linked.count(l) == St.Count(g) : Nat}, +good: Good(deep, l), +s: St.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l)), +w: St.Whole(g, deep, Lk.Linked.width(l), Lk.Linked.pages(l)), oo: K.P2(P.Owned(All(deep, l)), K.P2(P.Owned(All(deep, l)), P.Owned(All(deep, l))))) -> Facts(deep, g, l):
   (o1, o4) = oo
   (o2, o3) = o4
@@ -434,12 +434,12 @@ def facts.go(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, +gi: G.Is(g), +dp: Hs.Deep(
   (c, (o1, (Equal.trans(Lk.Sum, P.Core(Lk.Total.sum(Lk.Linked.total(l))), P.Sum(All(deep, l)), P.Sizes(Ns(deep, l), P.Total(All(deep, l)), 0n), sum(deep, l, good), P.sizes(All(deep, l), 0n, c, o2)),
     (size(deep, l, dp, good, h), (fill(deep, g, l, gi, dp, ec, good, s, w), names.size(Lk.Linked.is_full(l), deep, l, c, o3, good, {==}, tl))))))
 
-def facts.of(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, +gi: G.Is(g), +dp: Hs.Deep(deep), +h: Fits(deep, l), +tl: {Lk.Linked.tail(l) == Tail(deep, l) : P.Ps()},
+def facts.of(+deep: Nat, +g: G.Reg(Ob.Obj), +l: Lk.Linked, +gi: G.Is(Ob.Obj, g), +dp: Hs.Deep(deep), +h: Fits(deep, l), +tl: {Lk.Linked.tail(l) == Tail(deep, l) : P.Ps()},
   +ec: {Lk.Linked.count(l) == St.Count(g) : Nat}, +good: Good(deep, l), +s: St.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l)), +w: St.Whole(g, deep, Lk.Linked.width(l), Lk.Linked.pages(l))) -> Facts(deep, g, l):
   facts.go(deep, g, l, gi, dp, h, tl, ec, good, s, w, owned.more(All(deep, l), owned(deep, g, l, good, s)))
 
 # FACT
-def facts(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, +gi: G.Is(g), +dp: Hs.Deep(deep), +h: Fits(deep, l), +tl: {Lk.Linked.tail(l) == Tail(deep, l) : P.Ps()}, p: St.Paged(deep, g, l)) -> Facts(deep, g, l):
+def facts(+deep: Nat, +g: G.Reg(Ob.Obj), +l: Lk.Linked, +gi: G.Is(Ob.Obj, g), +dp: Hs.Deep(deep), +h: Fits(deep, l), +tl: {Lk.Linked.tail(l) == Tail(deep, l) : P.Ps()}, p: St.Paged(deep, g, l)) -> Facts(deep, g, l):
   (ec, q) = p
   (good, r) = q
   (s, w) = r

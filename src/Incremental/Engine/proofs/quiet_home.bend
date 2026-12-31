@@ -9,15 +9,14 @@ import Base
 import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/proofs/word.bend as Wo
 import ../../../Shared/proofs/list.bend as Ls
-import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/shared/label.bend as Lb
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
-import ../../../Targets/Wasm/Link/proofs/num_order.bend as O
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/shared/proofs/home_order.bend as O
+import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Targets/Wasm/Link/proofs/num_mem.bend as Me
 import ../../../Targets/Wasm/Link/proofs/num_old.bend as Ol
@@ -101,7 +100,7 @@ def len.nil(bs: List<&2, Ob.Body>, +v: Nat, +b: Ob.Body, -G: Data, e: {List.get(
       K.zero.succ(G, List.length(&2, Ob.Body, rest), Equal.sym(Nat, 1n+List.length(&2, Ob.Body, rest), 0n, z))
 
 # a program without functions has no home with one
-def empty.no(+g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, +v: Nat, +b: Ob.Body, -G: Data, +e: {G.Get(g, h) == Some{o} : G.Obj()}, f: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), v) == Some{b} : Maybe<&2, Ob.Body>}, z: {Sa.Count(g) == 0n : Nat}) -> G:
+def empty.no(+g: G.Reg(Ob.Obj), +h: Nt.Home, +o: Ob.Obj, +v: Nat, +b: Ob.Body, -G: Data, +e: {G.Get(Ob.Obj, g, h) == Some{o} : Maybe<&2, Ob.Obj>}, f: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), v) == Some{b} : Maybe<&2, Ob.Body>}, z: {Sa.Count(g) == 0n : Nat}) -> G:
   len.nil(Lk.Obj.bodies(o), v, b, G, f, Equal.trans(Nat, List.length(&2, Ob.Body, Lk.Obj.bodies(o)), Lk.Obj.count(o), 0n, E.count.len(o),
     le.zero(Lk.Obj.count(o), Sa.Count(g), (%e : Yes(Nat.is_le(Lk.Maybe.count(_), Sa.Count(g))); Ol.count.le(g, h)), z)))
 
@@ -125,16 +124,16 @@ def Kept(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k:
   K.P2(Out(deep, t, u, ts, s, k), {Qc.Labels(Qc.Now(t, u, ts)) == Qc.Labels(Qc.Old(u, ts)) : L.Names()})
 
 # a home without an edit had its object before
-def before.obj(+t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +r: Tn.Right(Con{t, Con{u, ts}}), e: {G.Get(Tn.Turns.homes(Con{t, Con{u, ts}}), Nt.Home.def{s, k}) == Some{o} : G.Obj()}, n: {E.Edited(Tn.Turn.edits(t), Nt.Home.def{s, k}) == None{} : E.Edit()}) ->
-  {G.Get(Tn.Turns.homes(Con{u, ts}), Nt.Home.def{s, k}) == Some{o} : G.Obj()}:
+def before.obj(+t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +r: Tn.Right(Con{t, Con{u, ts}}), e: {G.Get(Ob.Obj, Tn.Turns.homes(Con{t, Con{u, ts}}), Nt.Home.def{s, k}) == Some{o} : Maybe<&2, Ob.Obj>}, n: {E.Edited(Tn.Turn.edits(t), Nt.Home.def{s, k}) == None{} : E.Edit()}) ->
+  {G.Get(Ob.Obj, Tn.Turns.homes(Con{u, ts}), Nt.Home.def{s, k}) == Some{o} : Maybe<&2, Ob.Obj>}:
   +h = {Nt.Home.def{s, k} : Nt.Home}
   +es = Tn.Turn.edits(t)
   +g1 = Tn.Turns.homes(Con{u, ts})
-  Equal.trans(G.Obj(), G.Get(g1, h), G.After(es, h, G.Get(g1, h)), Some{o}, Equal.sym(G.Obj(), G.After(es, h, G.Get(g1, h)), G.Get(g1, h), E.after.quiet(es, h, G.Get(g1, h), n)), (%G.edits.get(es, g1, h, Th.turns.is(Con{u, ts})) : {_ == Some{o} : G.Obj()}; e))
+  Equal.trans(Maybe<&2, Ob.Obj>, G.Get(Ob.Obj, g1, h), G.After(Ob.Obj, es, h, G.Get(Ob.Obj, g1, h)), Some{o}, Equal.sym(Maybe<&2, Ob.Obj>, G.After(Ob.Obj, es, h, G.Get(Ob.Obj, g1, h)), G.Get(Ob.Obj, g1, h), E.after.quiet(es, h, G.Get(Ob.Obj, g1, h), n)), (%G.edits.get(Ob.Obj, es, g1, h, Th.turns.is(Con{u, ts})) : {_ == Some{o} : Maybe<&2, Ob.Obj>}; e))
 
 # z: no function was there before; q: each label has its number
 def homes.if(z: Bool, q: Bool, +deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, Con{u, ts}}), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +v: Nat, +b: Ob.Body,
-  +e: {G.Get(Tn.Turns.homes(Con{t, Con{u, ts}}), Nt.Home.def{s, k}) == Some{o} : G.Obj()}, +f: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), v) == Some{b} : Maybe<&2, Ob.Body>},
+  +e: {G.Get(Ob.Obj, Tn.Turns.homes(Con{t, Con{u, ts}}), Nt.Home.def{s, k}) == Some{o} : Maybe<&2, Ob.Obj>}, +f: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), v) == Some{b} : Maybe<&2, Ob.Body>},
   ez: {Nat.is_eq(Lk.Linked.count(Qc.Old(u, ts)), 0n) == z : Bool}, eq: {Se.Names.same(Qc.Labels(Qc.Old(u, ts)), Qc.Labels(Qc.Now(t, u, ts))) == q : Bool},
   +out: {En.Homes.are_in(En.Step.homes.if(z, q, Qc.Now(t, u, ts), Tn.Turn.edits(t), Qn.Puts(deep, t, Con{u, ts}), Tn.Turn.users(t), Tn.Turn.odd(t)), Nt.Home.def{s, k}) == False{} : Bool}) -> Kept(deep, t, u, ts, s, k):
   match z q:
@@ -148,7 +147,7 @@ def homes.if(z: Bool, q: Bool, +deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Tur
       +h = {Nt.Home.def{s, k} : Nt.Home}
       +ms = Lk.Linked.members(Qc.Now(t, u, ts))
       K.ft(Kept(deep, t, u, ts, s, k), Q.clash(Lk.Homes.all(ms), h, among.in(Lk.Homes.all(ms), h, Ag.in.all(ms, h,
-        (%Equal.sym(G.Obj(), Me.Its(ms, h), Some{o}, Equal.trans(G.Obj(), Me.Its(ms, h), G.Get(Tn.Turns.homes(Con{t, Con{u, ts}}), h), Some{o}, La.the_turns_objects(t, Con{u, ts}, Gd.comes(t, Con{u, ts}, r), h, {==}), e)) : Yes(Maybe.is_some(&2, Ob.Obj, _)); {==}))), out))
+        (%Equal.sym(Maybe<&2, Ob.Obj>, Me.Its(ms, h), Some{o}, Equal.trans(Maybe<&2, Ob.Obj>, Me.Its(ms, h), G.Get(Ob.Obj, Tn.Turns.homes(Con{t, Con{u, ts}}), h), Some{o}, La.the_turns_objects(t, Con{u, ts}, Gd.comes(t, Con{u, ts}, r), h, {==}), e)) : Yes(Maybe.is_some(&2, Ob.Obj, _)); {==}))), out))
     case False{} True{}:
       (out, Equal.sym(L.Names(), Qc.Labels(Qc.Old(u, ts)), Qc.Labels(Qc.Now(t, u, ts)), Ps.names.eq(Qc.Labels(Qc.Old(u, ts)), Qc.Labels(Qc.Now(t, u, ts)), eq)))
 
@@ -156,7 +155,7 @@ def homes.if(z: Bool, q: Bool, +deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Tur
 # -------
 
 def kept.of(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, Con{u, ts}}), +kp: T.Kept(deep, t, Con{u, ts}), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +v: Nat, +b: Ob.Body,
-  +e: {G.Get(Tn.Turns.homes(Con{t, Con{u, ts}}), Nt.Home.def{s, k}) == Some{o} : G.Obj()}, +f: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), v) == Some{b} : Maybe<&2, Ob.Body>}, out: {En.Homes.are_in(T.Hs(t, Con{u, ts}), Nt.Home.def{s, k}) == False{} : Bool}) -> Kept(deep, t, u, ts, s, k):
+  +e: {G.Get(Ob.Obj, Tn.Turns.homes(Con{t, Con{u, ts}}), Nt.Home.def{s, k}) == Some{o} : Maybe<&2, Ob.Obj>}, +f: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), v) == Some{b} : Maybe<&2, Ob.Body>}, out: {En.Homes.are_in(T.Hs(t, Con{u, ts}), Nt.Home.def{s, k}) == False{} : Bool}) -> Kept(deep, t, u, ts, s, k):
   homes.if(Nat.is_eq(Lk.Linked.count(Qc.Old(u, ts)), 0n), Se.Names.same(Qc.Labels(Qc.Old(u, ts)), Qc.Labels(Qc.Now(t, u, ts))), deep, t, u, ts, r, s, k, o, v, b, e, f, {==}, {==},
     (%Equal.sym(Q.Homes(), Hs(Tn.Turns.linked(Con{u, ts}), Tn.Turns.linked(Con{t, Con{u, ts}}), Tn.Turn.edits(t), Qn.Puts(deep, t, Con{u, ts}), Tn.Turn.users(t), Tn.Turn.odd(t)), T.Hs(t, Con{u, ts}), homes.is(deep, t, Con{u, ts}, Qn.kept.goes(deep, t, Con{u, ts}, kp))) :
        {En.Homes.are_in(_, Nt.Home.def{s, k}) == False{} : Bool}; out))
@@ -173,7 +172,7 @@ def old.is(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +
   +m = Hm.Homes.get(Lk.Member, h, Lk.Linked.members(l))
   +r = Gd.right.before(t, Con{u, ts}, Qc.g.right(deep, t, u, ts, s, k, o, g))
   member.is(l, s, k, v, b, Sl.member.of(m, l, o, v, b, Ob.Fns.at(Lk.Member.fns(m), v),
-    Equal.trans(G.Obj(), Me.Its(Lk.Linked.members(l), h), G.Get(Tn.Turns.homes(Con{u, ts}), h), Some{o}, La.the_turns_objects(u, ts, Gd.comes(u, ts, r), h, {==}), Qc.g.old(deep, t, u, ts, s, k, o, g)), f, {==}))
+    Equal.trans(Maybe<&2, Ob.Obj>, Me.Its(Lk.Linked.members(l), h), G.Get(Ob.Obj, Tn.Turns.homes(Con{u, ts}), h), Some{o}, La.the_turns_objects(u, ts, Gd.comes(u, ts, r), h, {==}), Qc.g.old(deep, t, u, ts, s, k, o, g)), f, {==}))
 
 # the number of the function v of the home
 def nums.same(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +g: Qc.Given(deep, t, u, ts, s, k, o), +v: Nat, +b: Ob.Body, +f: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), v) == Some{b} : Maybe<&2, Ob.Body>}) ->
@@ -212,10 +211,10 @@ def stays.old(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side
     case Tuple{+p, Tuple{+e, Tuple{_, Tuple{m, x}}}}:
       +h = {Nt.Home.def{s, k} : Nt.Home}
       stays.is(deep, t, u, ts, s, k, o, g, v, b, f, n, w, m,
-        (%K.some.inj(Ob.Obj, p, o, Equal.trans(G.Obj(), Some{p}, G.Get(Tn.Turns.homes(Con{u, ts}), h), Some{o}, Equal.sym(G.Obj(), G.Get(Tn.Turns.homes(Con{u, ts}), h), Some{p}, e), Qc.g.old(deep, t, u, ts, s, k, o, g))) :
+        (%K.some.inj(Ob.Obj, p, o, Equal.trans(Maybe<&2, Ob.Obj>, Some{p}, G.Get(Ob.Obj, Tn.Turns.homes(Con{u, ts}), h), Some{o}, Equal.sym(Maybe<&2, Ob.Obj>, G.Get(Ob.Obj, Tn.Turns.homes(Con{u, ts}), h), Some{p}, e), Qc.g.old(deep, t, u, ts, s, k, o, g))) :
            {Fn.Code.rows(Lk.Home.code(h, Qc.Old(u, ts))) == Lk.Linked.rows(_, Qc.Old(u, ts)) : Ob.Rows}; x))
 
-def given.of(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +ed: T.Is(deep), +r: Tn.Right(Con{t, Con{u, ts}}), +kp: T.Kept(deep, t, Con{u, ts}), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +e: {G.Get(Tn.Turns.homes(Con{t, Con{u, ts}}), Nt.Home.def{s, k}) == Some{o} : G.Obj()},
+def given.of(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +ed: T.Is(deep), +r: Tn.Right(Con{t, Con{u, ts}}), +kp: T.Kept(deep, t, Con{u, ts}), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +e: {G.Get(Ob.Obj, Tn.Turns.homes(Con{t, Con{u, ts}}), Nt.Home.def{s, k}) == Some{o} : Maybe<&2, Ob.Obj>},
   c: Kept(deep, t, u, ts, s, k)) -> Qc.Given(deep, t, u, ts, s, k, o):
   (a, b) = c
   (ed, (r, (kp, (a, (b, e)))))

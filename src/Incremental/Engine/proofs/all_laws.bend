@@ -8,8 +8,7 @@
 import Base
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
-import ../../../Targets/Wasm/Link/numbers.bend as Nb
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_first.bend as Fi
 import ../../../Shared/proofs/num.bend as N
 import ./turns.bend as Tn
@@ -46,7 +45,7 @@ def turn.fine(+t: Tn.Turn, +ts: Tn.Turns(), +c: La.Comes(t, ts), h: Al.Fine(Tn.T
   %Fa.homes.is(t, ts) : Al.Fine(_, Tn.Turns.linked(Con{t, ts}))
   Al.way.fine(Lk.Pages.depth(), Tn.Turns.linked(ts), Tn.Turns.homes(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), Tn.Turns.linked(Con{t, ts}), Wa.way(t, ts, c), Th.turns.is(ts), Th.comes.fair(t, ts, c), h)
 
-def fine.nil(+g: G.Reg(), +l: Lk.Linked, eg: {Nil{} == g : G.Reg()}, el: {Lk.Linked.empty() == l : Lk.Linked}) -> Al.Fine(g, l):
+def fine.nil(+g: G.Reg(Ob.Obj), +l: Lk.Linked, eg: {Nil{} == g : G.Reg(Ob.Obj)}, el: {Lk.Linked.empty() == l : Lk.Linked}) -> Al.Fine(g, l):
   %eg : Al.Fine(_, l)
   %el : Al.Fine(Nil{}, _)
   Al.empty.fine()

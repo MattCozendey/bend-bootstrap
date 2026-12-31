@@ -10,7 +10,7 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/homes.bend as Hm
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Targets/Wasm/Link/proofs/num_mem.bend as Me
 import ../../../Targets/Wasm/Link/proofs/num_made.bend as Mk
@@ -55,14 +55,14 @@ def fits.two(+n: Nat, h: {Nu.fits(Nms.n21(), n) == True{} : Bool}) -> {Nu.fits(N
   Nu.fits.more(Nms.n23(), 9n, 2n+n, Nu.fits.le(Nms.n23(), 2n+n, Q.bit(True{}, m), K.le.succ(n, Nat.double(Nat.double(n)), K.le.trans(n, Nat.double(n), Nat.double(Nat.double(n)), le.double(n), le.double(Nat.double(n)))),
     Q.fits.bit(True{}, m, Nms.n22(), Q.fits.bit(True{}, n, Nms.n21(), h))))
 
-def len.fits(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(), +ok: Gd.Good(deep, l, rt, g)) -> {Nu.fits(Nms.n32(), Pc.Len(W.All(deep, l))) == True{} : Bool}:
+def len.fits(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(Ob.Obj), +ok: Gd.Good(deep, l, rt, g)) -> {Nu.fits(Nms.n32(), Pc.Len(W.All(deep, l))) == True{} : Bool}:
   %Equal.sym(Nat, Pc.Len(W.All(deep, l)), 2n+W.Wide(l), Pc.all.len(deep, l, Gd.g.deep(deep, l, rt, g, ok), Gd.g.good(deep, l, rt, g, ok), Gd.g.few(deep, l, rt, g, ok))) : {Nu.fits(Nms.n32(), _) == True{} : Bool}
   fits.two(W.Wide(l), Fi.fits.width(l, Gd.g.fits(deep, l, rt, g, ok)))
 
-def places(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(), +ok: Gd.Good(deep, l, rt, g)) -> J.Places(W.All(deep, l), 0n):
+def places(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(Ob.Obj), +ok: Gd.Good(deep, l, rt, g)) -> J.Places(W.All(deep, l), 0n):
   Pc.all.places(deep, l, Gd.g.deep(deep, l, rt, g, ok), Gd.g.good(deep, l, rt, g, ok), Gd.g.few(deep, l, rt, g, ok))
 
-def uniq(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(), +ok: Gd.Good(deep, l, rt, g), +q: Lk.Part, i: L.In(W.All(deep, l), q)) -> S.Uniq(W.All(deep, l), q):
+def uniq(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(Ob.Obj), +ok: Gd.Good(deep, l, rt, g), +q: Lk.Part, i: L.In(W.All(deep, l), q)) -> S.Uniq(W.All(deep, l), q):
   Pc.uniq(W.All(deep, l), q, i, places(deep, l, rt, g, ok), len.fits(deep, l, rt, g, ok))
 
 # the pieces after one turn more
@@ -138,7 +138,7 @@ def gives.fn(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.R
 def goes.of(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: T.Goes(deep, t, ts, Lk.Linked.empty(), rt, es), f: E.Fair(es, Nil{}), +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +b: Ob.Body, m: Gd.Mem(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(Tn.Turns.linked(Con{t, ts}))), Tn.Turns.linked(Con{t, ts}), u, b)) -> Fn.Mem(T.Hs(t, ts), Nt.Home.def{s, k}):
   match m:
     case Tuple{+o, Tuple{e, _}}:
-      Fr.step.goes(Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), rt, es, deep, Tn.Turn.users(t), Tn.Turn.odd(t), g, f, Nt.Home.def{s, k}, {==}, o, (%Equal.sym(Lk.Linked, Lk.Step.linked(Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t))), Tn.Turns.linked(Con{t, ts}), T.now.is(t, ts)) : {Me.Its(Lk.Linked.members(_), Nt.Home.def{s, k}) == Some{o} : G.Obj()}; e))
+      Fr.step.goes(Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), rt, es, deep, Tn.Turn.users(t), Tn.Turn.odd(t), g, f, Nt.Home.def{s, k}, {==}, o, (%Equal.sym(Lk.Linked, Lk.Step.linked(Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t))), Tn.Turns.linked(Con{t, ts}), T.now.is(t, ts)) : {Me.Its(Lk.Linked.members(_), Nt.Home.def{s, k}) == Some{o} : Maybe<&2, Ob.Obj>}; e))
 
 def goes.all(h: Nt.Home, +deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: T.Goes(deep, t, ts, Lk.Linked.empty(), rt, es), f: E.Fair(es, Nil{}), +u: Nat, +b: Ob.Body, i: Fn.Is(Tn.Turns.linked(Con{t, ts}), h, u, b)) -> Fn.Mem(Con{Nt.Home.rt{}, T.Hs(t, ts)}, h):
   match h:
@@ -183,10 +183,10 @@ def kept.names(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), +k: T.Kept(deep, t, ts)
   Kp.keeps.of(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), deep, kept.keeps(deep, t, ts, k))
 
 # the old parts are those of the program before
-def kept.olds(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), +k: T.Kept(deep, t, ts), +rt0: Ob.Obj, +g0: G.Reg(), +ok: Gd.Good(deep, Tn.Turns.linked(ts), rt0, g0)) -> {St.Olds(deep, Tn.Turns.linked(ts), Tn.Turns.linked(Con{t, ts}), Kp.Firsts(Tn.Turns.linked(ts)), Kp.Overs(Tn.Turns.linked(ts))) == W.All(deep, Tn.Turns.linked(ts)) : L.Parts()}:
+def kept.olds(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), +k: T.Kept(deep, t, ts), +rt0: Ob.Obj, +g0: G.Reg(Ob.Obj), +ok: Gd.Good(deep, Tn.Turns.linked(ts), rt0, g0)) -> {St.Olds(deep, Tn.Turns.linked(ts), Tn.Turns.linked(Con{t, ts}), Kp.Firsts(Tn.Turns.linked(ts)), Kp.Overs(Tn.Turns.linked(ts))) == W.All(deep, Tn.Turns.linked(ts)) : L.Parts()}:
   Kp.olds.all(deep, Tn.Turns.linked(ts), Tn.Turns.linked(Con{t, ts}), Gd.g.good(deep, Tn.Turns.linked(ts), rt0, g0, ok), kept.room(deep, t, ts, k))
 
-def part.was(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +k: T.Kept(deep, t, ts), +rt0: Ob.Obj, +g0: G.Reg(), +ok: Gd.Good(deep, Tn.Turns.linked(ts), rt0, g0), +ps: A.Pieces(), +q: Lk.Part, +i: L.In(W.All(deep, Tn.Turns.linked(Con{t, ts})), q),
+def part.was(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +k: T.Kept(deep, t, ts), +rt0: Ob.Obj, +g0: G.Reg(Ob.Obj), +ok: Gd.Good(deep, Tn.Turns.linked(ts), rt0, g0), +ps: A.Pieces(), +q: Lk.Part, +i: L.In(W.All(deep, Tn.Turns.linked(Con{t, ts})), q),
   ih: @+p: Lk.Part -> L.In(W.All(deep, Tn.Turns.linked(ts)), p) -> J.Part.is(ps, p, Lk.Linked.naming(Tn.Turns.linked(ts))), y: A.Only(St.Low(deep, Tn.Turns.linked(ts), Tn.Turns.linked(Con{t, ts}), T.Cs(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), deep), T.Hs(t, ts)), q, Lk.Linked.naming(Tn.Turns.linked(Con{t, ts}))), w: S.Was(St.Olds(deep, Tn.Turns.linked(ts), Tn.Turns.linked(Con{t, ts}), Kp.Firsts(Tn.Turns.linked(ts)), Kp.Overs(Tn.Turns.linked(ts))), q)) ->
   J.Part.is(Se.After(deep, Tn.Turns.linked(ts), Tn.Turns.linked(Con{t, ts}), T.Cs(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), deep), T.Hs(t, ts), ps), q, Lk.Linked.naming(Tn.Turns.linked(Con{t, ts}))):
   match w:
@@ -197,7 +197,7 @@ def part.was(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.R
       Se.part.kept(deep, o, l, T.Cs(o, Tn.Turn.runtime(t), Tn.Turn.edits(t), deep), T.Hs(t, ts), ps, p, q, Lk.Linked.naming(o), y, a,
         Kp.names(deep, o, l, Gd.g.good(deep, o, rt0, g0, ok), Gd.good.owned(deep, o, rt0, g0, ok), Gd.good.owned(deep, l, Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), Gd.good.of(t, ts, deep, ed, r)), p, q, j2, i, kept.names(deep, t, ts, k)), ih(p, j2))
 
-def part.kept(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +k: T.Kept(deep, t, ts), +rt0: Ob.Obj, +g0: G.Reg(), +ok: Gd.Good(deep, Tn.Turns.linked(ts), rt0, g0), +ps: A.Pieces(), +q: Lk.Part, +i: L.In(W.All(deep, Tn.Turns.linked(Con{t, ts})), q),
+def part.kept(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +k: T.Kept(deep, t, ts), +rt0: Ob.Obj, +g0: G.Reg(Ob.Obj), +ok: Gd.Good(deep, Tn.Turns.linked(ts), rt0, g0), +ps: A.Pieces(), +q: Lk.Part, +i: L.In(W.All(deep, Tn.Turns.linked(Con{t, ts})), q),
   ih: @+p: Lk.Part -> L.In(W.All(deep, Tn.Turns.linked(ts)), p) -> J.Part.is(ps, p, Lk.Linked.naming(Tn.Turns.linked(ts)))) -> J.Part.is(Sp.Host.patches(Tn.Turn.patches(t, ts), ps), q, Lk.Linked.naming(Tn.Turns.linked(Con{t, ts}))):
   +o = Tn.Turns.linked(ts)
   +l = Tn.Turns.linked(Con{t, ts})
@@ -208,7 +208,7 @@ def part.kept(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.
   An.part(deep, o, l, cs, hs, ps, Kp.Firsts(o), Kp.Overs(o), T.changed.of(deep, t, ts, o, Tn.Turn.runtime(t), Tn.Turn.edits(t), g), Kp.old(deep, o, l), q, i, uniq(deep, l, Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), Gd.good.of(t, ts, deep, ed, r), q, i),
     y => w => part.was(deep, ed, t, ts, r, k, rt0, g0, ok, ps, q, i, ih, y, w))
 
-def free.kept(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +k: T.Kept(deep, t, ts), +rt0: Ob.Obj, +g0: G.Reg(), +ok: Gd.Good(deep, Tn.Turns.linked(ts), rt0, g0), +ps: A.Pieces(), +x: U32, +z: M.FreeIn(W.All(deep, Tn.Turns.linked(Con{t, ts})), x),
+def free.kept(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +k: T.Kept(deep, t, ts), +rt0: Ob.Obj, +g0: G.Reg(Ob.Obj), +ok: Gd.Good(deep, Tn.Turns.linked(ts), rt0, g0), +ps: A.Pieces(), +x: U32, +z: M.FreeIn(W.All(deep, Tn.Turns.linked(Con{t, ts})), x),
   ih: M.FreeIn(W.All(deep, Tn.Turns.linked(ts)), x) -> An.Filled(ps, x)) -> An.Filled(Sp.Host.patches(Tn.Turn.patches(t, ts), ps), x):
   +o = Tn.Turns.linked(ts)
   +l = Tn.Turns.linked(Con{t, ts})
@@ -265,7 +265,7 @@ def first.if(+deep: Nat, +t: Tn.Turn, f: E.Fair(Tn.Turn.edits(t), Nil{}), d: T.C
 def first(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, r: Tn.Right(Con{t, Nil{}})) -> Fr.Fresh(deep, t, Nil{}):
   first.if(deep, t, Gd.right.fair(t, Nil{}, r), T.cases(deep, ed, t, Nil{}))
 
-def part.case(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +rt0: Ob.Obj, +g0: G.Reg(), +ok: Gd.Good(deep, Tn.Turns.linked(ts), rt0, g0), +ps: A.Pieces(), +q: Lk.Part, +i: L.In(W.All(deep, Tn.Turns.linked(Con{t, ts})), q),
+def part.case(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +rt0: Ob.Obj, +g0: G.Reg(Ob.Obj), +ok: Gd.Good(deep, Tn.Turns.linked(ts), rt0, g0), +ps: A.Pieces(), +q: Lk.Part, +i: L.In(W.All(deep, Tn.Turns.linked(Con{t, ts})), q),
   ih: @+p: Lk.Part -> L.In(W.All(deep, Tn.Turns.linked(ts)), p) -> J.Part.is(ps, p, Lk.Linked.naming(Tn.Turns.linked(ts))), d: T.Case(deep, t, ts)) -> J.Part.is(Sp.Host.patches(Tn.Turn.patches(t, ts), ps), q, Lk.Linked.naming(Tn.Turns.linked(Con{t, ts}))):
   match d:
     case Inl{+k}:
@@ -284,7 +284,7 @@ def part(ts: Tn.Turns(), +t: Tn.Turn, +ps: A.Pieces(), +deep: Nat, +ed: T.Is(dee
       +b = Gd.right.before(t, Con{u, rest}, r)
       part.case(deep, ed, t, Con{u, rest}, r, Tn.Turn.runtime(u), Tn.Turns.homes(Con{u, rest}), Gd.good.of(u, rest, deep, ed, b), Tn.Turns.pieces(Con{u, rest}, ps), q, i, p => j => part(rest, u, ps, deep, ed, b, p, j), T.cases(deep, ed, t, Con{u, rest}))
 
-def free.case(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +rt0: Ob.Obj, +g0: G.Reg(), +ok: Gd.Good(deep, Tn.Turns.linked(ts), rt0, g0), +ps: A.Pieces(), +x: U32, +z: M.FreeIn(W.All(deep, Tn.Turns.linked(Con{t, ts})), x),
+def free.case(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +rt0: Ob.Obj, +g0: G.Reg(Ob.Obj), +ok: Gd.Good(deep, Tn.Turns.linked(ts), rt0, g0), +ps: A.Pieces(), +x: U32, +z: M.FreeIn(W.All(deep, Tn.Turns.linked(Con{t, ts})), x),
   ih: M.FreeIn(W.All(deep, Tn.Turns.linked(ts)), x) -> An.Filled(ps, x), d: T.Case(deep, t, ts)) -> An.Filled(Sp.Host.patches(Tn.Turn.patches(t, ts), ps), x):
   match d:
     case Inl{+k}:

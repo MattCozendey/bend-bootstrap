@@ -11,8 +11,7 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/homes.bend as Hm
-import ../../../Targets/Wasm/Link/numbers.bend as Nb
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Shared/proofs/kit.bend as K
@@ -24,7 +23,6 @@ import ./turns.bend as Tn
 import ./laws.bend as La
 import ./prog_one.bend as Po
 import ./turn_plain.bend as Pl
-import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Targets/shared/backend.bend as Be
 import ../../../Targets/shared/parts.bend as Pt
@@ -47,7 +45,7 @@ def after.defs(-R: Data, -O: Data, -L: Data, st: Co.Engine<R, O, L>, -la: Co.Las
     case Co.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
 
-def after.object(h: Nt.Home, st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>) -> {En.Engine.object(h, After(Ob.Obj, Ob.Obj, Lk.Linked, st, la)) == En.Engine.object(h, st) : G.Obj()}:
+def after.object(h: Nt.Home, st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>) -> {En.Engine.object(h, After(Ob.Obj, Ob.Obj, Lk.Linked, st, la)) == En.Engine.object(h, st) : Maybe<&2, Ob.Obj>}:
   match h st:
     case Nt.Home.def{_, _} Co.Engine{_, _, _, _, _, _, _, _, _}:
       {==}
@@ -55,16 +53,16 @@ def after.object(h: Nt.Home, st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>) -> 
       {==}
 
 # what La.Stays says, when the engine has the object m for the home and the defs es
-def Stays(+i: Nt.Home, +o: Ob.Obj, +lb: Co.Last<Ob.Obj, Lk.Linked>, m: G.Obj(), +es: Nm.Trie<Bk.Def>) -> Data:
-  K.P2({Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, En.Last.homes(lb))) == Some{o} : G.Obj()}, K.P2({En.Seen.is_held(Hm.Homes.get(Wk.Seen<Ob.Obj>, i, En.Last.homes(lb)), i, En.Last.homes(lb), En.Last.start(lb)) == True{} : Bool},
-    La.Unless(Co.Picked.has(En.Last.changes(lb), Be.Home.name(i)), K.P2({m == Some{o} : G.Obj()}, {En.Homes.are_there(Ob.Obj.homes(o, Nil{}), En.Last.homes(lb), es) == True{} : Bool}))))
+def Stays(+i: Nt.Home, +o: Ob.Obj, +lb: Co.Last<Ob.Obj, Lk.Linked>, m: Maybe<&2, Ob.Obj>, +es: Nm.Trie<Bk.Def>) -> Data:
+  K.P2({Wk.Seen.obj(Ob.Obj, Hm.Homes.get(Wk.Seen<Ob.Obj>, i, En.Last.homes(lb))) == Some{o} : Maybe<&2, Ob.Obj>}, K.P2({En.Seen.is_held(Hm.Homes.get(Wk.Seen<Ob.Obj>, i, En.Last.homes(lb)), i, En.Last.homes(lb), En.Last.start(lb)) == True{} : Bool},
+    La.Unless(Co.Picked.has(En.Last.changes(lb), Be.Home.name(i)), K.P2({m == Some{o} : Maybe<&2, Ob.Obj>}, {En.Homes.are_there(Ob.Obj.homes(o, Nil{}), En.Last.homes(lb), es) == True{} : Bool}))))
 
 def stays.after(+i: Nt.Home, +o: Ob.Obj, +lb: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, +la: Co.Last<Ob.Obj, Lk.Linked>, s: La.Stays(i, o, lb, st)) -> La.Stays(i, o, lb, After(Ob.Obj, Ob.Obj, Lk.Linked, st, la)):
-  %Equal.sym(G.Obj(), En.Engine.object(i, After(Ob.Obj, Ob.Obj, Lk.Linked, st, la)), En.Engine.object(i, st), after.object(i, st, la)) : Stays(i, o, lb, _, En.Engine.defs(After(Ob.Obj, Ob.Obj, Lk.Linked, st, la)))
+  %Equal.sym(Maybe<&2, Ob.Obj>, En.Engine.object(i, After(Ob.Obj, Ob.Obj, Lk.Linked, st, la)), En.Engine.object(i, st), after.object(i, st, la)) : Stays(i, o, lb, _, En.Engine.defs(After(Ob.Obj, Ob.Obj, Lk.Linked, st, la)))
   %Equal.sym(Nm.Trie<Bk.Def>, En.Engine.defs(After(Ob.Obj, Ob.Obj, Lk.Linked, st, la)), En.Engine.defs(st), after.defs(Ob.Obj, Ob.Obj, Lk.Linked, st, la)) : Stays(i, o, lb, En.Engine.object(i, st), _)
   s
 
-def stay.after(g: G.Reg(), +lb: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, +la: Co.Last<Ob.Obj, Lk.Linked>, s: La.Stay(g, lb, st)) -> La.Stay(g, lb, After(Ob.Obj, Ob.Obj, Lk.Linked, st, la)):
+def stay.after(g: G.Reg(Ob.Obj), +lb: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, +la: Co.Last<Ob.Obj, Lk.Linked>, s: La.Stay(g, lb, st)) -> La.Stay(g, lb, After(Ob.Obj, Ob.Obj, Lk.Linked, st, la)):
   match g:
     case Nil{}:
       Unit{}
@@ -83,8 +81,8 @@ def The(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +st: En.Engine, +os: List<&
   Tn.Turn{rt, es, En.Engine.users(st), os}
 
 # the program after it
-def Homes(+es: List<&2, Be.Edit<Ob.Obj>>, +us: Tn.Turns()) -> G.Reg():
-  G.Reg.edits(es, Tn.Turns.homes(us))
+def Homes(+es: List<&2, Be.Edit<Ob.Obj>>, +us: Tn.Turns()) -> G.Reg(Ob.Obj):
+  G.Reg.edits(Ob.Obj, es, Tn.Turns.homes(us))
 
 def Last(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +os: List<&2, Nt.Home>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +us: Tn.Turns()) -> Co.Last<Ob.Obj, Lk.Linked>:
   Co.Last{Lk.Step.linked(Step(rt, es, us)), hs, k, Ob.Obj.homes(rt, Nil{}), os, Co.Picked.empty()}
@@ -151,8 +149,8 @@ def unless.kept(b: Bool, +n: Op.Seed<Ob.Obj>, +ds: List<&2, Bk.Def>, +g: Op.Ops(
       Unit{}
 
 # the homes of the new program are those of a fresh compile
-def fresh(+n: Op.Seed<Ob.Obj>, +ds: List<&2, Bk.Def>, +g: G.Reg(), +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +rt: Ob.Obj, +e: {rt == La.Start(Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : Ob.Obj}, p: La.Program(g, hs, Ob.Obj.homes(rt, Nil{}), Op.Seed.fuel(Ob.Obj, n), ds)) ->
-  {g == La.Fresh.homes(Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : G.Reg()}:
+def fresh(+n: Op.Seed<Ob.Obj>, +ds: List<&2, Bk.Def>, +g: G.Reg(Ob.Obj), +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +rt: Ob.Obj, +e: {rt == La.Start(Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : Ob.Obj}, p: La.Program(g, hs, Ob.Obj.homes(rt, Nil{}), Op.Seed.fuel(Ob.Obj, n), ds)) ->
+  {g == La.Fresh.homes(Op.Seed.runtime(Ob.Obj, n), Op.Seed.fuel(Ob.Obj, n), ds) : G.Reg(Ob.Obj)}:
   +r0 = Op.Seed.runtime(Ob.Obj, n)
   +f = Op.Seed.fuel(Ob.Obj, n)
   La.one_program(f, ds, Ob.Obj.homes(La.Start(r0, f, ds), Nil{}), g, hs, La.Fresh.homes(r0, f, ds), La.Walk.table(Ob.Obj, Bd.Book, La.Fresh.walk(r0, f, ds)), (%e : La.Program(g, hs, Ob.Obj.homes(_, Nil{}), f, ds); p), La.the_fresh_program(r0, f, ds))
@@ -169,7 +167,7 @@ def quiet.has(-ob: Data, -b: Bool, -p: Data, e: {b == False{} : Bool}, u: La.Unl
   K.p2.fst(ob, p, (%e : La.Unless(_, K.P2(ob, p)); u))
 
 # a program without changes: the engine has each of its objects
-def had.of(g: G.Reg(), +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, +e: {En.Last.changes(la) == Co.Picked.empty() : Co.Picked}, s: La.Stay(g, la, st)) -> La.Had(g, st):
+def had.of(g: G.Reg(Ob.Obj), +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, +e: {En.Last.changes(la) == Co.Picked.empty() : Co.Picked}, s: La.Stay(g, la, st)) -> La.Had(g, st):
   match g:
     case Nil{}:
       Unit{}
@@ -177,7 +175,7 @@ def had.of(g: G.Reg(), +la: Co.Last<Ob.Obj, Lk.Linked>, +st: En.Engine, +e: {En.
       (a, b) = s
       (_, c) = a
       (_, d) = c
-      (quiet.has({En.Engine.object(i, st) == Some{o} : G.Obj()}, Co.Picked.has(En.Last.changes(la), Be.Home.name(i)), {En.Homes.are_there(Ob.Obj.homes(o, Nil{}), En.Last.homes(la), En.Engine.defs(st)) == True{} : Bool},
+      (quiet.has({En.Engine.object(i, st) == Some{o} : Maybe<&2, Ob.Obj>}, Co.Picked.has(En.Last.changes(la), Be.Home.name(i)), {En.Homes.are_there(Ob.Obj.homes(o, Nil{}), En.Last.homes(la), En.Engine.defs(st)) == True{} : Bool},
         (%Equal.sym(Co.Picked, En.Last.changes(la), Co.Picked.empty(), e) : {Co.Picked.has(_, Be.Home.name(i)) == False{} : Bool}; {==}), d), had.of(rest, la, st, e, b))
 
 # the operations g are h and requests for objects

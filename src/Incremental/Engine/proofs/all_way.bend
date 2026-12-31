@@ -4,10 +4,9 @@
 # From the program before it, or from nothing (all_on.bend, Way).
 
 import Base
-import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_made.bend as Mk
 import ./turns.bend as Tn
 import ./laws.bend as La
@@ -18,7 +17,7 @@ def anew.on(+m: Lk.Linked, +rt: Ob.Obj, +deep: Nat, e: {Lk.Linked.runtime(m) == 
   %e : {Lk.Step.linked(Mk.Anew(m, deep)) == On.On(Lk.Linked.empty(), _, Mk.Again(m), deep) : Lk.Linked}
   {==}
 
-def new.of(+s: Lk.Step, +l: Lk.Linked, +m: Lk.Linked, +rt: Ob.Obj, +deep: Nat, +g: G.Reg(), el: {l == Lk.Step.linked(s) : Lk.Linked}, e: {s == Mk.Anew(m, deep) : Lk.Step}, run: {Lk.Linked.runtime(m) == rt : Ob.Obj}, h: {G.Reg.edits(Mk.Again(m), Nil{}) == g : G.Reg()}) -> On.New(deep, g, rt, l):
+def new.of(+s: Lk.Step, +l: Lk.Linked, +m: Lk.Linked, +rt: Ob.Obj, +deep: Nat, +g: G.Reg(Ob.Obj), el: {l == Lk.Step.linked(s) : Lk.Linked}, e: {s == Mk.Anew(m, deep) : Lk.Step}, run: {Lk.Linked.runtime(m) == rt : Ob.Obj}, h: {G.Reg.edits(Ob.Obj, Mk.Again(m), Nil{}) == g : G.Reg(Ob.Obj)}) -> On.New(deep, g, rt, l):
   (Mk.Again(m), (Equal.trans(Lk.Linked, l, Lk.Step.linked(s), On.On(Lk.Linked.empty(), rt, Mk.Again(m), deep), el,
     Equal.trans(Lk.Linked, Lk.Step.linked(s), Lk.Step.linked(Mk.Anew(m, deep)), On.On(Lk.Linked.empty(), rt, Mk.Again(m), deep), Equal.cong(Lk.Step, Lk.Linked, x => Lk.Step.linked(x), s, Mk.Anew(m, deep), e), anew.on(m, rt, deep, run))), (Th.anew.fair(m), h)))
 

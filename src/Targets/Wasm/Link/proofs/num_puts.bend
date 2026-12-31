@@ -5,15 +5,13 @@
 # (puts.fine). A function that is in no slot has no number, and the other way round.
 
 import Base
-import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../impl.bend as Lk
-import ../numbers.bend as Nb
 import ../../../shared/proofs/label_sorted.bend as S
 import ./num_func.bend as F
-import ./num_reg.bend as G
+import ../../../shared/proofs/registry.bend as G
 import ./num_edit.bend as E
 import ./num_tree.bend as R
 import ./num_cells.bend as C
@@ -33,13 +31,13 @@ def Fine(ss: Re.Slots()) -> Data:
   C.Slots.All(ss, f => Me.Fine(f))
 
 # a function of the program
-def fun.fine(+g: G.Reg(), +f: Lk.Func, +s: Ol.Small(g), o: F.Own(f), +e: {St.Fun(g, F.H(f), F.U(f)) == Some{f} : E.One()}) -> Me.Fine(f):
+def fun.fine(+g: G.Reg(Ob.Obj), +f: Lk.Func, +s: Ol.Small(g), o: F.Own(f), +e: {St.Fun(g, F.H(f), F.U(f)) == Some{f} : E.One()}) -> Me.Fine(f):
   +h = F.H(f)
   +u = F.U(f)
-  +lt = Ol.of.lt(Nat.is_lt(u, Lk.Maybe.count(G.Get(g, h))), G.Get(g, h), h, u, {==}, (%Equal.sym(E.One(), St.Fun(g, h, u), Some{f}, e) : Ol.Is(_); {==}))
-  (o, N.fits.le(Nu.n32(), u, St.Count(g), K.le.trans(u, Lk.Maybe.count(G.Get(g, h)), St.Count(g), K.lt.weak(u, Lk.Maybe.count(G.Get(g, h)), lt), Ol.count.le(g, h)), N.fits.more(Nu.n27(), 5n, St.Count(g), s)))
+  +lt = Ol.of.lt(Nat.is_lt(u, Lk.Maybe.count(G.Get(Ob.Obj, g, h))), G.Get(Ob.Obj, g, h), h, u, {==}, (%Equal.sym(E.One(), St.Fun(g, h, u), Some{f}, e) : Ol.Is(_); {==}))
+  (o, N.fits.le(Nu.n32(), u, St.Count(g), K.le.trans(u, Lk.Maybe.count(G.Get(Ob.Obj, g, h)), St.Count(g), K.lt.weak(u, Lk.Maybe.count(G.Get(Ob.Obj, g, h)), lt), Ol.count.le(g, h)), N.fits.more(Nu.n27(), 5n, St.Count(g), s)))
 
-def its.fine(fs: F.Fns(), +deep: Nat, +g: G.Reg(), +b: U32, -p: Nat, +s: Ol.Small(g), h: S.All(Lk.Func, fs, f => St.Its(deep, g, b, p, f))) -> Ol.Fine(fs):
+def its.fine(fs: F.Fns(), +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, -p: Nat, +s: Ol.Small(g), h: S.All(Lk.Func, fs, f => St.Its(deep, g, b, p, f))) -> Ol.Fine(fs):
   match fs:
     case Nil{}:
       Unit{}
@@ -70,7 +68,7 @@ def leaf.fine(n: Nat, +fs: F.Fns(), +a: U32, +y: Lk.Layout, +deep: Nat, h: Ol.Fi
       page.fine(Lk.Page.of(fs, Lk.Layout.places(y)), Lk.Page.sum(Lk.Page.of(fs, Lk.Layout.places(y)), a, Lk.Layout.at(y, a), deep), C.page.all(fs, Lk.Layout.places(y), f => Me.Fine(f), h))
 
 # FACT: all functions of a tree of the program are such ones
-def tree.fine(d: Nat, +t: Lk.Pages, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +g: G.Reg(), +b: U32, +z: Nat, +s: Ol.Small(g), gd: R.Good(d, n, a, y, deep, t), so: St.Sound(d, deep, g, b, z, t)) -> TreeF(d, t):
+def tree.fine(d: Nat, +t: Lk.Pages, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +z: Nat, +s: Ol.Small(g), gd: R.Good(d, n, a, y, deep, t), so: St.Sound(d, deep, g, b, z, t)) -> TreeF(d, t):
   match d:
     case 0n:
       (_, al) = so

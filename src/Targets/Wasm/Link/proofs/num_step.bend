@@ -6,13 +6,11 @@
 
 import Base
 import ../../../../Shared/proofs/word.bend as Wo
-import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../impl.bend as Lk
-import ../numbers.bend as Nb
-import ./num_reg.bend as G
+import ../../../shared/proofs/registry.bend as G
 import ./num_edit.bend as E
 import ./num_tree.bend as R
 import ./num_hash.bend as Hs
@@ -45,7 +43,7 @@ def empty.good(d: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat) -> R.Good(d, 0n, a, y
     case 1n++e:
       ({==}, (empty.good(e, a, y, deep), empty.good(e, Nat.add(a, R.Two(e)), y, deep)))
 
-def empty.sound(d: Nat, +deep: Nat, +g: G.Reg(), +b: U32, +a: Nat) -> St.Sound(d, deep, g, b, a, Lk.Pages.none{}):
+def empty.sound(d: Nat, +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +a: Nat) -> St.Sound(d, deep, g, b, a, Lk.Pages.none{}):
   match d:
     case 0n:
       (Unit{}, Unit{})
@@ -96,11 +94,11 @@ def room.of(n: Nat, +m: Nat, +e: {m == n : Nat}, h: {N.fits(Nu.n27(), m) == True
 # The step
 # --------
 
-def paged.count(-deep: Nat, -g: G.Reg(), -l: Lk.Linked, p: St.Paged(deep, g, l)) -> {Lk.Linked.count(l) == St.Count(g) : Nat}:
+def paged.count(-deep: Nat, -g: G.Reg(Ob.Obj), -l: Lk.Linked, p: St.Paged(deep, g, l)) -> {Lk.Linked.count(l) == St.Count(g) : Nat}:
   (a, _) = p
   a
 
-def paged.right(-deep: Nat, -g: G.Reg(), -l: Lk.Linked, p: St.Paged(deep, g, l)) -> Pa.Right(deep, g, Lk.Linked.width(l), Lk.Linked.layout(l), Lk.Linked.pages(l)):
+def paged.right(-deep: Nat, -g: G.Reg(Ob.Obj), -l: Lk.Linked, p: St.Paged(deep, g, l)) -> Pa.Right(deep, g, Lk.Linked.width(l), Lk.Linked.layout(l), Lk.Linked.pages(l)):
   (_, a) = p
   a
 
@@ -108,16 +106,16 @@ def layout.of(+rt: Ob.Obj, +n: Nat) -> Lk.Layout:
   Lk.Layout{U32.from_nat(Lk.Runtime.end(rt)), Lk.Form.places(Lk.Form.of(U32.from_nat(n)))}
 
 # the pages of before, for the layout of after
-def turned(+deep: Nat, +g: G.Reg(), +n: Nat, +y: Lk.Layout, +z: Lk.Layout, +t: Lk.Pages, h: {Bool.or(Nat.is_eq(n, 0n), Lk.Layout.is_eq(y, z)) == True{} : Bool}, +r: Pa.Right(deep, g, Wide(n), y, t)) -> Pa.Right(deep, g, Wide(n), z, t):
+def turned(+deep: Nat, +g: G.Reg(Ob.Obj), +n: Nat, +y: Lk.Layout, +z: Lk.Layout, +t: Lk.Pages, h: {Bool.or(Nat.is_eq(n, 0n), Lk.Layout.is_eq(y, z)) == True{} : Bool}, +r: Pa.Right(deep, g, Wide(n), y, t)) -> Pa.Right(deep, g, Wide(n), z, t):
   (turn(Nat.is_eq(n, 0n), deep, n, y, z, t, {==}, h, Pa.right.good(deep, g, Wide(n), y, t, r)), (Pa.right.sound(deep, g, Wide(n), y, t, r), Pa.right.whole(deep, g, Wide(n), y, t, r)))
 
 # FACT: after a step the pages are those of the homes after the edits
-def step.paged(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(), +dp: Hs.Deep(deep), +gi: G.Is(g), +fr: E.Fair(es, g), st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: St.Paged(deep, g, o),
-  +few: {N.fits(Nu.n27(), Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool}) -> St.Paged(deep, G.Reg.edits(es, g), Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))):
+def step.paged(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, +g: G.Reg(Ob.Obj), +dp: Hs.Deep(deep), +gi: G.Is(Ob.Obj, g), +fr: E.Fair(es, g), st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: St.Paged(deep, g, o),
+  +few: {N.fits(Nu.n27(), Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool}) -> St.Paged(deep, G.Reg.edits(Ob.Obj, es, g), Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))):
   match o:
     case Lk.Linked{+old, +ms, +ls, +n, +t}:
       +l = {Lk.Linked{old, ms, ls, n, t} : Lk.Linked}
       +m = Lk.Edits.count(es, n)
       +em = C.edits.count(es, g, n, gi, fr, paged.count(deep, g, l, p))
       (em, Pa.new.right(deep, g, Wide(n), Wide(m), layout.of(rt, m), t, es, dp,
-        turned(deep, g, n, layout.of(old, n), layout.of(rt, m), t, st, paged.right(deep, g, l, p)), gi, fr, room.of(St.Count(G.Reg.edits(es, g)), m, em, few)))
+        turned(deep, g, n, layout.of(old, n), layout.of(rt, m), t, st, paged.right(deep, g, l, p)), gi, fr, room.of(St.Count(G.Reg.edits(Ob.Obj, es, g)), m, em, few)))

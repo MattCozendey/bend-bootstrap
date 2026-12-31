@@ -10,9 +10,8 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Lk
-import ../numbers.bend as Nb
 import ./num_func.bend as F
-import ./num_reg.bend as G
+import ../../../shared/proofs/registry.bend as G
 import ./num_edit.bend as E
 import ./num_tree.bend as R
 import ./num_hash.bend as Hs
@@ -130,7 +129,7 @@ def node.tot(+e: Nat, +t: Lk.Pages, +z: Lk.Func, p: {t == Lk.Pages.pair(Lk.Pages
   Li.swap(W.TTimes(e, l, z), W.TTimes(e, h, z), C.Fns.times(Ti.Plain(l), z), C.Fns.times(Ti.Plain(h), z))
 
 # the page at the end of a way
-def page.tot(+ws: List<&2, Bool>, +n: Nat, +a: Nat, +deep: Nat, +g: G.Reg(), +b: U32, +y: Lk.Layout, +w: Lk.Pages, +h: Nt.Home, +u: Nat, +c0: Ob.Body, +e: {Pa.Whole.depth(ws, 0n) == deep : Nat}, +dp: Hs.Deep(deep), +r: Pa.Right(deep, g, b, y, w),
+def page.tot(+ws: List<&2, Bool>, +n: Nat, +a: Nat, +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +y: Lk.Layout, +w: Lk.Pages, +h: Nt.Home, +u: Nat, +c0: Ob.Body, +e: {Pa.Whole.depth(ws, 0n) == deep : Nat}, +dp: Hs.Deep(deep), +r: Pa.Right(deep, g, b, y, w),
   gd: R.Good(0n, n, a, y, deep, Pa.Down(ws, w))) -> {Tot(0n, Pa.Down(ws, w), F.Fn(h, u, c0)) == Pick(Among(0n, Pa.Place(ws, 0n, 0n), M.Pg(deep, b, F.Fn(h, u, c0))), C.One(St.Fun(g, h, u))) : Nat}:
   +t = Pa.Down(ws, w)
   +z = F.Fn(h, u, c0)
@@ -151,7 +150,7 @@ def page.tot(+ws: List<&2, Bool>, +n: Nat, +a: Nat, +deep: Nat, +g: G.Reg(), +b:
 # All pages
 # ---------
 
-def tree.tot(d: Nat, +ws: List<&2, Bool>, +n: Nat, +a: Nat, +deep: Nat, +g: G.Reg(), +b: U32, +y: Lk.Layout, +w: Lk.Pages, +h: Nt.Home, +u: Nat, +c0: Ob.Body, +e: {Pa.Whole.depth(ws, d) == deep : Nat}, +dp: Hs.Deep(deep), +r: Pa.Right(deep, g, b, y, w),
+def tree.tot(d: Nat, +ws: List<&2, Bool>, +n: Nat, +a: Nat, +deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +y: Lk.Layout, +w: Lk.Pages, +h: Nt.Home, +u: Nat, +c0: Ob.Body, +e: {Pa.Whole.depth(ws, d) == deep : Nat}, +dp: Hs.Deep(deep), +r: Pa.Right(deep, g, b, y, w),
   +gd: R.Good(d, n, a, y, deep, Pa.Down(ws, w))) -> {Tot(d, Pa.Down(ws, w), F.Fn(h, u, c0)) == Pick(Among(d, Pa.Place(ws, d, 0n), M.Pg(deep, b, F.Fn(h, u, c0))), C.One(St.Fun(g, h, u))) : Nat}:
   match d:
     case 0n:
@@ -172,7 +171,7 @@ def tree.tot(d: Nat, +ws: List<&2, Bool>, +n: Nat, +a: Nat, +deep: Nat, +g: G.Re
          Equal.sym(Nat, Pick(Among(1n+f, pl, q), k), Nat.add(Pick(Among(f, pl, q), k), Pick(Among(f, Nat.add(pl, R.Two(f)), q), k)), among.split(f, pl, q, k))))
 
 # FACT: a function of the program is there once, any other one is not there
-def total(+deep: Nat, +g: G.Reg(), +b: U32, +y: Lk.Layout, +w: Lk.Pages, +h: Nt.Home, +u: Nat, +c0: Ob.Body, +dp: Hs.Deep(deep), +r: Pa.Right(deep, g, b, y, w)) -> {Tot(deep, w, F.Fn(h, u, c0)) == C.One(St.Fun(g, h, u)) : Nat}:
+def total(+deep: Nat, +g: G.Reg(Ob.Obj), +b: U32, +y: Lk.Layout, +w: Lk.Pages, +h: Nt.Home, +u: Nat, +c0: Ob.Body, +dp: Hs.Deep(deep), +r: Pa.Right(deep, g, b, y, w)) -> {Tot(deep, w, F.Fn(h, u, c0)) == C.One(St.Fun(g, h, u)) : Nat}:
   Equal.trans(Nat, Tot(deep, w, F.Fn(h, u, c0)), Pick(Among(deep, 0n, M.Pg(deep, b, F.Fn(h, u, c0))), C.One(St.Fun(g, h, u))), C.One(St.Fun(g, h, u)),
     tree.tot(deep, Nil{}, U32.to_nat(b), 0n, deep, g, b, y, w, h, u, c0, {==}, dp, r, Pa.right.good(deep, g, b, y, w, r)),
     (%Equal.sym(Bool, Nat.is_le(0n, M.Pg(deep, b, F.Fn(h, u, c0))), True{}, K.le.of_zero(M.Pg(deep, b, F.Fn(h, u, c0)))) : {Pick(Bool.and(_, Nat.is_lt(M.Pg(deep, b, F.Fn(h, u, c0)), R.Two(deep))), C.One(St.Fun(g, h, u))) == C.One(St.Fun(g, h, u)) : Nat};

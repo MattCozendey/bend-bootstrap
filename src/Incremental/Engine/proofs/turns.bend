@@ -10,8 +10,7 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
-import ../../../Targets/Wasm/Link/numbers.bend as Nb
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
@@ -61,12 +60,12 @@ def Turns.linked(ts: Turns()) -> Lk.Linked:
       Lk.Step.linked(Lk.Linked.step(Turns.linked(rest), Turn.runtime(t), Turn.edits(t)))
 
 # its homes with their objects, in their order
-def Turns.homes(ts: Turns()) -> G.Reg():
+def Turns.homes(ts: Turns()) -> G.Reg(Ob.Obj):
   match ts:
     case Nil{}:
       Nil{}
     case Con{t, rest}:
-      G.Reg.edits(Turn.edits(t), Turns.homes(rest))
+      G.Reg.edits(Ob.Obj, Turn.edits(t), Turns.homes(rest))
 
 # the turn t after the turns ts
 def Turn.step(+t: Turn, ts: Turns()) -> Lk.Step:
@@ -97,7 +96,7 @@ def Uses(hs: List<&2, Nt.Home>, +k: List<&2, Word(8n)>, +us: Users()) -> Data:
       K.P2({Co.Names.has(Co.Home.users(i, us), k) == True{} : Bool}, Uses(rest, k, us))
 
 # each home is among the users of the homes that its object names
-def Used(g: G.Reg(), +us: Users()) -> Data:
+def Used(g: G.Reg(Ob.Obj), +us: Users()) -> Data:
   match g:
     case Nil{}:
       Unit
@@ -105,7 +104,7 @@ def Used(g: G.Reg(), +us: Users()) -> Data:
       K.P2(Uses(Ob.Obj.homes(o, Nil{}), Be.Home.name(h), us), Used(rest, us))
 
 # each home names no hidden function of another one, or it is among os
-def Odd(g: G.Reg(), +os: List<&2, Nt.Home>) -> Data:
+def Odd(g: G.Reg(Ob.Obj), +os: List<&2, Nt.Home>) -> Data:
   match g:
     case Nil{}:
       Unit

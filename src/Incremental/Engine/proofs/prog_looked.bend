@@ -13,14 +13,13 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/homes.bend as Hm
-import ../../../Targets/Wasm/Link/proofs/num_order.bend as O
+import ../../../Targets/shared/proofs/home_order.bend as O
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Targets/Wasm/Link/proofs/num_mem.bend as Me
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
 import ./prog_one.bend as Po
 import ../../../Shared/proofs/bools.bend as Pn
-import ../../../Targets/Wasm/Build/impl.bend as Bui
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/shared/walk.bend as Wk
 import ../../../Compiler/Native/proofs/same.bend as Same

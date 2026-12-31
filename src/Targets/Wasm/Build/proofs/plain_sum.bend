@@ -18,7 +18,7 @@ import ../../../shared/label.bend as Lb
 import ../../Link/numbers.bend as Nb
 import ../../../shared/proofs/label_sorted.bend as S
 import ../../Link/proofs/num_func.bend as F
-import ../../Link/proofs/num_reg.bend as G
+import ../../../shared/proofs/registry.bend as G
 import ../../Link/proofs/num_edit.bend as E
 import ../../Link/proofs/num_state.bend as St
 import ../../Link/proofs/num_tree.bend as R
@@ -226,20 +226,20 @@ def func.or(m: E.One(), f: Lk.Func) -> Lk.Func:
       f
 
 # two functions of the homes with one home and one number are the same
-def now.same(-g: G.Reg(), +x: Lk.Func, +y: Lk.Func, hx: Pg.Now(g, x), hy: Pg.Now(g, y), +e: {Lk.Func.cmp(x, y) == EQ{} : Cmp}) -> {x == y : Lk.Func}:
+def now.same(-g: G.Reg(Ob.Obj), +x: Lk.Func, +y: Lk.Func, hx: Pg.Now(g, x), hy: Pg.Now(g, y), +e: {Lk.Func.cmp(x, y) == EQ{} : Cmp}) -> {x == y : Lk.Func}:
   Equal.cong(E.One(), Lk.Func, m => func.or(m, x), Some{x}, Some{y}, Equal.trans(E.One(), Some{x}, St.Fun(g, F.H(x), F.U(x)), Some{y}, Equal.sym(E.One(), St.Fun(g, F.H(x), F.U(x)), Some{x}, Pg.now.is(x, g, hx)),
     (%Equal.sym(Nt.Home, F.H(x), F.H(y), F.same.h(x, y, e)) : {St.Fun(g, _, F.U(x)) == Some{y} : E.One()};
       (%Equal.sym(Nat, F.U(x), F.U(y), F.same.u(x, y, e)) : {St.Fun(g, F.H(y), _) == Some{y} : E.One()}; Pg.now.is(y, g, hy)))))
 
 # all of fs are functions of the homes
-def Nows(-g: G.Reg(), fs: Fns()) -> Data:
+def Nows(-g: G.Reg(Ob.Obj), fs: Fns()) -> Data:
   match fs:
     case Nil{}:
       Unit
     case Con{f, rest}:
       K.P2(Pg.Now(g, f), Nows(g, rest))
 
-def nows.of(-g: G.Reg(), fs: Fns(), h: S.All(Lk.Func, fs, z => Pg.Now(g, z))) -> Nows(g, fs):
+def nows.of(-g: G.Reg(Ob.Obj), fs: Fns(), h: S.All(Lk.Func, fs, z => Pg.Now(g, z))) -> Nows(g, fs):
   match fs:
     case Nil{}:
       Unit{}
@@ -247,14 +247,14 @@ def nows.of(-g: G.Reg(), fs: Fns(), h: S.All(Lk.Func, fs, z => Pg.Now(g, z))) ->
       (a, r) = h
       (a, nows.of(g, rest, r))
 
-def nows.if(b: Bool, -g: G.Reg(), +y: Lk.Func, +rest: Fns(), +more: Fns(), hy: Pg.Now(g, y), hr: Nows(g, rest), hm: Nows(g, more)) -> Nows(g, Mn.Rem.if(b, y, rest, u => more)):
+def nows.if(b: Bool, -g: G.Reg(Ob.Obj), +y: Lk.Func, +rest: Fns(), +more: Fns(), hy: Pg.Now(g, y), hr: Nows(g, rest), hm: Nows(g, more)) -> Nows(g, Mn.Rem.if(b, y, rest, u => more)):
   match b:
     case True{}:
       hr
     case False{}:
       (hy, hm)
 
-def nows.rem(-g: G.Reg(), fs: Fns(), +x: Lk.Func, h: Nows(g, fs)) -> Nows(g, Mn.Rem(fs, x)):
+def nows.rem(-g: G.Reg(Ob.Obj), fs: Fns(), +x: Lk.Func, h: Nows(g, fs)) -> Nows(g, Mn.Rem(fs, x)):
   match fs:
     case Nil{}:
       Unit{}
@@ -262,7 +262,7 @@ def nows.rem(-g: G.Reg(), fs: Fns(), +x: Lk.Func, h: Nows(g, fs)) -> Nows(g, Mn.
       (hy, +hr) = h
       nows.if(Mn.Is(x, y), g, y, rest, Mn.Rem(rest, x), hy, hr, nows.rem(g, rest, x, hr))
 
-def rem.if(~V: Lk.Func -> Nat, b: Bool, -g: G.Reg(), +x: Lk.Func, +y: Lk.Func, +rest: Fns(), +more: Fns(), +n: Nat, +k: Nat, eb: {Mn.Is(x, y) == b : Bool}, e: {C.Hit(b, n) == 1n+k : Nat}, hx: Pg.Now(g, x), hy: Pg.Now(g, y), ih: {n == 1n+k : Nat} -> {Nat.is_le(Nat.add(V(x), Fs(~V, more)), Fs(~V, rest)) == True{} : Bool}) ->
+def rem.if(~V: Lk.Func -> Nat, b: Bool, -g: G.Reg(Ob.Obj), +x: Lk.Func, +y: Lk.Func, +rest: Fns(), +more: Fns(), +n: Nat, +k: Nat, eb: {Mn.Is(x, y) == b : Bool}, e: {C.Hit(b, n) == 1n+k : Nat}, hx: Pg.Now(g, x), hy: Pg.Now(g, y), ih: {n == 1n+k : Nat} -> {Nat.is_le(Nat.add(V(x), Fs(~V, more)), Fs(~V, rest)) == True{} : Bool}) ->
   {Nat.is_le(Nat.add(V(x), Fs(~V, Mn.Rem.if(b, y, rest, u => more))), Nat.add(V(y), Fs(~V, rest))) == True{} : Bool}:
   match b:
     case True{}:
@@ -272,7 +272,7 @@ def rem.if(~V: Lk.Func -> Nat, b: Bool, -g: G.Reg(), +x: Lk.Func, +y: Lk.Func, +
       Li.lin([V(x), Fs(~V, more), Fs(~V, rest), V(y)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (ih(e), {==}))
 
 # fs has x, and what is there without it
-def rem(~V: Lk.Func -> Nat, fs: Fns(), -g: G.Reg(), +x: Lk.Func, +k: Nat, e: {Mn.Of(fs, x) == 1n+k : Nat}, +hx: Pg.Now(g, x), a: Nows(g, fs)) -> {Nat.is_le(Nat.add(V(x), Fs(~V, Mn.Rem(fs, x))), Fs(~V, fs)) == True{} : Bool}:
+def rem(~V: Lk.Func -> Nat, fs: Fns(), -g: G.Reg(Ob.Obj), +x: Lk.Func, +k: Nat, e: {Mn.Of(fs, x) == 1n+k : Nat}, +hx: Pg.Now(g, x), a: Nows(g, fs)) -> {Nat.is_le(Nat.add(V(x), Fs(~V, Mn.Rem(fs, x))), Fs(~V, fs)) == True{} : Bool}:
   match fs:
     case Nil{}:
       Mn.zero.succ({Nat.is_le(Nat.add(V(x), 0n), 0n) == True{} : Bool}, k, e)
@@ -281,7 +281,7 @@ def rem(~V: Lk.Func -> Nat, fs: Fns(), -g: G.Reg(), +x: Lk.Func, +k: Nat, e: {Mn
       rem.if(~V, Mn.Is(x, y), g, x, y, rest, Mn.Rem(rest, x), Mn.Of(rest, x), k, {==}, e, hx, hy, q => rem(~V, rest, g, x, k, q, hx, ar))
 
 # xs has each of its functions as often as ys
-def perm(~V: Lk.Func -> Nat, xs: Fns(), +ys: Fns(), -g: G.Reg(), h: Mn.Same(xs, ys, xs), a: Nows(g, xs), +b: Nows(g, ys)) -> {Nat.is_le(Fs(~V, xs), Fs(~V, ys)) == True{} : Bool}:
+def perm(~V: Lk.Func -> Nat, xs: Fns(), +ys: Fns(), -g: G.Reg(Ob.Obj), h: Mn.Same(xs, ys, xs), a: Nows(g, xs), +b: Nows(g, ys)) -> {Nat.is_le(Fs(~V, xs), Fs(~V, ys)) == True{} : Bool}:
   match xs:
     case Nil{}:
       Li.le.zero(Fs(~V, ys))
@@ -302,7 +302,7 @@ def fns.sum(~V: Lk.Func -> Nat, bs: List<&2, Ob.Body>, +h: Nt.Home, +u: Nat, +r:
     case Con{+b, +rest}:
       Li.lin([Fs(~V, F.Fns.of(rest, h, 1n+u, r)), Fs(~V, F.Fns.of(rest, h, 1n+u, Nil{})), Fs(~V, r), V(F.Fn(h, u, b))], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, {==}, (fns.sum(~V, rest, h, 1n+u, r), {==}))
 
-def funcs.sum(~V: Lk.Func -> Nat, gs: G.Reg()) -> {Nat.is_le(Fs(~V, Mn.Funcs(gs)), Homes(~V, gs)) == True{} : Bool}:
+def funcs.sum(~V: Lk.Func -> Nat, gs: G.Reg(Ob.Obj)) -> {Nat.is_le(Fs(~V, Mn.Funcs(gs)), Homes(~V, gs)) == True{} : Bool}:
   match gs:
     case Nil{}:
       {==}
@@ -311,7 +311,7 @@ def funcs.sum(~V: Lk.Func -> Nat, gs: G.Reg()) -> {Nat.is_le(Fs(~V, Mn.Funcs(gs)
       %Equal.sym(Fns(), Lk.Maybe.funcs(h, Some{o}, r), F.Fns.of(Lk.Obj.bodies(o), h, 0n, r), Mn.funcs.is(h, o, r)) : {Nat.is_le(Fs(~V, _), Nat.add(Home(~V, h, o), Homes(~V, rest))) == True{} : Bool}
       Li.lin([Fs(~V, F.Fns.of(Lk.Obj.bodies(o), h, 0n, r)), Home(~V, h, o), Fs(~V, r), Homes(~V, rest)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==}, (fns.sum(~V, Lk.Obj.bodies(o), h, 0n, r), (funcs.sum(~V, rest), {==})))
 
-def set.if(~V: Lk.Func -> Nat, c: Cmp, +h: Nt.Home, +o: Ob.Obj, +i: Nt.Home, +q: Ob.Obj, +rest: G.Reg(), +more: G.Reg(), ih: {Nat.is_le(Homes(~V, more), Nat.add(Home(~V, h, o), Homes(~V, rest))) == True{} : Bool}) ->
+def set.if(~V: Lk.Func -> Nat, c: Cmp, +h: Nt.Home, +o: Ob.Obj, +i: Nt.Home, +q: Ob.Obj, +rest: G.Reg(Ob.Obj), +more: G.Reg(Ob.Obj), ih: {Nat.is_le(Homes(~V, more), Nat.add(Home(~V, h, o), Homes(~V, rest))) == True{} : Bool}) ->
   {Nat.is_le(Homes(~V, Lb.Sorted.set.if(Nb.Part, c, Pt.Part{h, o}, Pt.Part{i, q}, rest, u => more)), Nat.add(Home(~V, h, o), Nat.add(Home(~V, i, q), Homes(~V, rest)))) == True{} : Bool}:
   match c:
     case LT{}:
@@ -321,21 +321,21 @@ def set.if(~V: Lk.Func -> Nat, c: Cmp, +h: Nt.Home, +o: Ob.Obj, +i: Nt.Home, +q:
     case GT{}:
       Li.lin([Homes(~V, more), Home(~V, h, o), Homes(~V, rest), Home(~V, i, q)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}}, {==}, (ih, {==}))
 
-def set(~V: Lk.Func -> Nat, g: G.Reg(), +h: Nt.Home, +o: Ob.Obj) -> {Nat.is_le(Homes(~V, G.Reg.set(g, h, o)), Nat.add(Home(~V, h, o), Homes(~V, g))) == True{} : Bool}:
+def set(~V: Lk.Func -> Nat, g: G.Reg(Ob.Obj), +h: Nt.Home, +o: Ob.Obj) -> {Nat.is_le(Homes(~V, G.Reg.set(Ob.Obj, g, h, o)), Nat.add(Home(~V, h, o), Homes(~V, g))) == True{} : Bool}:
   match g:
     case Nil{}:
       K.le.refl(Nat.add(Home(~V, h, o), 0n))
     case Con{Pt.Part{+i, +q}, +rest}:
-      set.if(~V, G.cmp(Pt.Part{h, o}, Pt.Part{i, q}), h, o, i, q, rest, G.Reg.set(rest, h, o), set(~V, rest, h, o))
+      set.if(~V, G.cmp(Ob.Obj, Pt.Part{h, o}, Pt.Part{i, q}), h, o, i, q, rest, G.Reg.set(Ob.Obj, rest, h, o), set(~V, rest, h, o))
 
 # the homes in their order
-def reg(~V: Lk.Func -> Nat, ps: List<&2, Nb.Part>, +g: G.Reg()) -> {Nat.is_le(Homes(~V, G.Reg.edits(Nb.Parts.edits(ps), g)), Nat.add(Homes(~V, ps), Homes(~V, g))) == True{} : Bool}:
+def reg(~V: Lk.Func -> Nat, ps: List<&2, Nb.Part>, +g: G.Reg(Ob.Obj)) -> {Nat.is_le(Homes(~V, G.Reg.edits(Ob.Obj, Nb.Parts.edits(ps), g)), Nat.add(Homes(~V, ps), Homes(~V, g))) == True{} : Bool}:
   match ps:
     case Nil{}:
       K.le.refl(Homes(~V, g))
     case Con{Pt.Part{+h, +o}, +rest}:
-      +k = G.Reg.set(g, h, o)
-      +x = Homes(~V, G.Reg.edits(Nb.Parts.edits(rest), k))
+      +k = G.Reg.set(Ob.Obj, g, h, o)
+      +x = Homes(~V, G.Reg.edits(Ob.Obj, Nb.Parts.edits(rest), k))
       Li.lin([x, Homes(~V, rest), Homes(~V, k), Home(~V, h, o), Homes(~V, g)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}, Li.Ex.v{4n}}, {==}, (reg(~V, rest, k), (set(~V, g, h, o), {==})))
 
 # The program
@@ -348,14 +348,14 @@ def over(~V: Lk.Func -> Nat, +deep: Nat, +l: Lk.Linked, +g: W.Good(deep, l)) -> 
   %Ti.over(deep, W.Wide(l), 0n, P.Lay(W.End(l), W.W(l)), deep, Lk.Linked.pages(l), Nil{}, g) : {Nat.is_le(Ps(~V, [Lk.Linked.over(l)]), Fs(~V, _)) == True{} : Bool}
   Li.lin([Ss(~V, Lk.Funcs.slots(os, Nil{})), Fs(~V, os)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}, {==}, (slots.sum(~V, os, Nil{}), {==}))
 
-def tail.of(~V: Lk.Func -> Nat, +deep: Nat, +g: G.Reg(), +l: Lk.Linked, +gi: G.Is(g), +dp: Hs.Deep(deep), +good: W.Good(deep, l), +s: St.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l)), +w: St.Whole(g, deep, Lk.Linked.width(l), Lk.Linked.pages(l))) -> {Nat.is_le(Ps(~V, W.Tail(deep, l)), Homes(~V, g)) == True{} : Bool}:
+def tail.of(~V: Lk.Func -> Nat, +deep: Nat, +g: G.Reg(Ob.Obj), +l: Lk.Linked, +gi: G.Is(Ob.Obj, g), +dp: Hs.Deep(deep), +good: W.Good(deep, l), +s: St.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l)), +w: St.Whole(g, deep, Lk.Linked.width(l), Lk.Linked.pages(l))) -> {Nat.is_le(Ps(~V, W.Tail(deep, l)), Homes(~V, g)) == True{} : Bool}:
   +t = Lk.Linked.pages(l)
   +o = {[Lk.Linked.over(l)] : P.Ps()}
   +b = Lk.Linked.width(l)
   Li.lin([Ps(~V, W.Tail(deep, l)), Fs(~V, Ti.Plain(t)), Fs(~V, Ti.Flat(deep, t)), Ps(~V, o), Fs(~V, Mn.Funcs(g)), Homes(~V, g)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.v{5n}}], Li.Ex.v{0n}, Li.Ex.v{5n}, {==}, (tree(~V, deep, W.Wide(l), 0n, P.Lay(W.End(l), W.W(l)), deep, t, o, good), (over(~V, deep, l, good), (perm(~V, Ti.Flat(deep, t), Mn.Funcs(g), g, Mn.once.all(Ti.Flat(deep, t), deep, g, b, t, gi, dp, s, w, Mn.flat.now(deep, deep, g, b, 0n, t, s)), nows.of(g, Ti.Flat(deep, t), Mn.flat.now(deep, deep, g, b, 0n, t, s)), nows.of(g, Mn.Funcs(g), Mn.all.now(g, gi))), (funcs.sum(~V, g), {==})))))
 
 # FACT: a measure of all functions but the runtime's is at most that of the homes g
-def tail(~V: Lk.Func -> Nat, +deep: Nat, +g: G.Reg(), +l: Lk.Linked, +gi: G.Is(g), +dp: Hs.Deep(deep), p: St.Paged(deep, g, l)) -> {Nat.is_le(Ps(~V, W.Tail(deep, l)), Homes(~V, g)) == True{} : Bool}:
+def tail(~V: Lk.Func -> Nat, +deep: Nat, +g: G.Reg(Ob.Obj), +l: Lk.Linked, +gi: G.Is(Ob.Obj, g), +dp: Hs.Deep(deep), p: St.Paged(deep, g, l)) -> {Nat.is_le(Ps(~V, W.Tail(deep, l)), Homes(~V, g)) == True{} : Bool}:
   (_, q) = p
   (good, r) = q
   (s, w) = r
@@ -364,4 +364,4 @@ def tail(~V: Lk.Func -> Nat, +deep: Nat, +g: G.Reg(), +l: Lk.Linked, +gi: G.Is(g
 # FACT: and at most that of the parts ps that the program is made of
 def parts(~V: Lk.Func -> Nat, +deep: Nat, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +dp: Hs.Deep(deep), p: St.Paged(deep, St.Homes.of(ps), l)) -> {Nat.is_le(Ps(~V, W.Tail(deep, l)), Homes(~V, ps)) == True{} : Bool}:
   +g = St.Homes.of(ps)
-  Li.lin([Ps(~V, W.Tail(deep, l)), Homes(~V, g), Homes(~V, ps)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{0n}}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (tail(~V, deep, g, l, G.edits.is(Nb.Parts.edits(ps), Nil{}, Unit{}), dp, p), (reg(~V, ps, Nil{}), {==})))
+  Li.lin([Ps(~V, W.Tail(deep, l)), Homes(~V, g), Homes(~V, ps)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{0n}}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (tail(~V, deep, g, l, G.edits.is(Ob.Obj, Nb.Parts.edits(ps), Nil{}, Unit{}), dp, p), (reg(~V, ps, Nil{}), {==})))

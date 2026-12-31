@@ -13,7 +13,6 @@ import ../impl.bend as Lk
 import ../numbers.bend as Nb
 import ../../../shared/proofs/label_sorted.bend as S
 import ./num_func.bend as F
-import ./num_reg.bend as G
 import ./num_edit.bend as E
 import ./num_tree.bend as R
 import ./num_state.bend as St
@@ -178,15 +177,15 @@ def its.get(m: Maybe<&2, Ob.Body>, +h: Nt.Home, +u: Nat, +f: Lk.Func, e: {E.Its(
       some.no({None{} == Some{F.B(f)} : Maybe<&2, Ob.Body>}, Lk.Func, f, e)
 
 # a home of ps is not the runtime
-def find.rest(h: Nt.Home, +rt: Ob.Obj, +ps: Homes(), +o: Ob.Obj, +new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, e: {Nb.Parts.find(ps, h) == Some{o} : G.Obj()}) -> {Nb.Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : G.Obj()}:
+def find.rest(h: Nt.Home, +rt: Ob.Obj, +ps: Homes(), +o: Ob.Obj, +new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, e: {Nb.Parts.find(ps, h) == Some{o} : Maybe<&2, Ob.Obj>}) -> {Nb.Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}:
   match h:
     case Nt.Home.def{_, _}:
       e
     case Nt.Home.rt{}:
-      some.no({Nb.Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, Nt.Home.rt{}) == Some{o} : G.Obj()}, Ob.Obj, o,
-        Equal.trans(G.Obj(), None{}, Nb.Parts.find(ps, Nt.Home.rt{}), Some{o}, Equal.sym(G.Obj(), Nb.Parts.find(ps, Nt.Home.rt{}), None{}, Nw.gone(ps, Nw.Rt(rt), Nt.Home.rt{}, {==}, new)), e))
+      some.no({Nb.Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, Nt.Home.rt{}) == Some{o} : Maybe<&2, Ob.Obj>}, Ob.Obj, o,
+        Equal.trans(Maybe<&2, Ob.Obj>, None{}, Nb.Parts.find(ps, Nt.Home.rt{}), Some{o}, Equal.sym(Maybe<&2, Ob.Obj>, Nb.Parts.find(ps, Nt.Home.rt{}), None{}, Nw.gone(ps, Nw.Rt(rt), Nt.Home.rt{}, {==}, new)), e))
 
-def home.known(m: G.Obj(), +rt: Ob.Obj, +ps: Homes(), +f: Lk.Func, +new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +e: {Nb.Parts.find(ps, F.H(f)) == m : G.Obj()}, g: {E.Of(m, F.H(f), F.U(f)) == Some{f} : E.One()}) -> Known(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, f):
+def home.known(m: Maybe<&2, Ob.Obj>, +rt: Ob.Obj, +ps: Homes(), +f: Lk.Func, +new: {Nb.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +e: {Nb.Parts.find(ps, F.H(f)) == m : Maybe<&2, Ob.Obj>}, g: {E.Of(m, F.H(f), F.U(f)) == Some{f} : E.One()}) -> Known(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, f):
   match m:
     case Some{+o}:
       (o, (find.rest(F.H(f), rt, ps, o, new, e), its.get(List.get(&2, Ob.Body, Lk.Obj.bodies(o), F.U(f)), F.H(f), F.U(f), f, g)))

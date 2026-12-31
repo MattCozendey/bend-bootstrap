@@ -15,12 +15,11 @@ import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/shared/label.bend as Lb
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Targets/Wasm/Link/proofs/num_made.bend as Mk
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Targets/Wasm/Build/proofs/walk_orig.bend as Wo
-import ../../impl.bend as Inc
 import ../impl.bend as En
 import ../core.bend as Co
 import ../../../Book/Same/impl.bend as Sm
@@ -224,7 +223,7 @@ def fresh.linked(+rt: Ob.Obj, +b: Bd.Book) -> {Bui.Walk.linked(Wk.Program.walk(~
 def first.runtime(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>) -> {Tn.Turn.runtime(First(rt, es)) == rt : Ob.Obj}:
   {==}
 
-def first.homes(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>) -> {Tn.Turns.homes(Con{First(rt, es), Nil{}}) == G.Reg.edits(es, Nil{}) : G.Reg()}:
+def first.homes(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>) -> {Tn.Turns.homes(Con{First(rt, es), Nil{}}) == G.Reg.edits(Ob.Obj, es, Nil{}) : G.Reg(Ob.Obj)}:
   {==}
 
 # the type of a law, written as here
@@ -232,7 +231,7 @@ def as.mod(-a: Mod(), -b: Mod(), h: {a == b : Maybe<&2, La.Bytes()>}) -> {a == b
   h
 
 # FACT: the module of a first turn is that of its homes
-def first.module(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, f: E.Fair(es, Nil{})) -> {Lk.Linked.module(Tn.Turns.linked(Con{First(rt, es), Nil{}})) == Lk.Linked.module(Nb.Parts.linked(rt, G.Reg.edits(es, Nil{}))) : Mod()}:
+def first.module(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, f: E.Fair(es, Nil{})) -> {Lk.Linked.module(Tn.Turns.linked(Con{First(rt, es), Nil{}})) == Lk.Linked.module(Nb.Parts.linked(rt, G.Reg.edits(Ob.Obj, es, Nil{}))) : Mod()}:
   %first.homes(rt, es) : {Lk.Linked.module(Tn.Turns.linked(Con{First(rt, es), Nil{}})) == Lk.Linked.module(Nb.Parts.linked(rt, _)) : Mod()}
   %first.runtime(rt, es) : {Lk.Linked.module(Tn.Turns.linked(Con{First(rt, es), Nil{}})) == Lk.Linked.module(Nb.Parts.linked(_, Tn.Turns.homes(Con{First(rt, es), Nil{}}))) : Mod()}
   as.mod(Lk.Linked.module(Tn.Turns.linked(Con{First(rt, es), Nil{}})), Lk.Linked.module(Nb.Parts.linked(Tn.Turn.runtime(First(rt, es)), Tn.Turns.homes(Con{First(rt, es), Nil{}}))), La.one_module(First(rt, es), Nil{}, Unit{}, f))
@@ -243,7 +242,7 @@ def fresh.known(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Known.of(~Tu
 def fresh.start(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) -> {Lk.Runtime.with(rt, Bd.Start.funs(Op.Fresh(f, ds))) == La.Start(rt, f, ds) : Ob.Obj}:
   {==}
 
-def fresh.homes(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) -> {G.Reg.edits(La.Book.edits(La.Start(rt, f, ds), Op.Fresh.book(f, ds)), Nil{}) == La.Fresh.homes(rt, f, ds) : G.Reg()}:
+def fresh.homes(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) -> {G.Reg.edits(Ob.Obj, La.Book.edits(La.Start(rt, f, ds), Op.Fresh.book(f, ds)), Nil{}) == La.Fresh.homes(rt, f, ds) : G.Reg(Ob.Obj)}:
   {==}
 
 def fresh.book(+f: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Book{Bd.Defs.of(ds), Op.Fresh(f, ds)} == Op.Fresh.book(f, ds) : Bd.Book}:
@@ -251,13 +250,13 @@ def fresh.book(+f: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Book{Bd.Defs.of(ds), Op.Fr
 
 # l: the program of the book b, whose runtime with its start is rt
 def whole.module(+l: Lk.Linked, +rt: Ob.Obj, +b: Bd.Book, e: {l == Bui.Walk.linked(Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Book.defs(b), Ob.Obj.homes(rt, Nil{}), b), rt) : Lk.Linked}, f: E.Fair(La.Book.edits(rt, b), Nil{})) ->
-  {Lk.Linked.module(l) == Lk.Linked.module(Nb.Parts.linked(rt, G.Reg.edits(La.Book.edits(rt, b), Nil{}))) : Mod()}:
+  {Lk.Linked.module(l) == Lk.Linked.module(Nb.Parts.linked(rt, G.Reg.edits(Ob.Obj, La.Book.edits(rt, b), Nil{}))) : Mod()}:
   %Equal.sym(Lk.Linked, l, Tn.Turns.linked(Con{First(rt, La.Book.edits(rt, b)), Nil{}}), Equal.trans(Lk.Linked, l, Bui.Walk.linked(Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Book.defs(b), Ob.Obj.homes(rt, Nil{}), b), rt), Tn.Turns.linked(Con{First(rt, La.Book.edits(rt, b)), Nil{}}), e, fresh.linked(rt, b))) :
-    {Lk.Linked.module(_) == Lk.Linked.module(Nb.Parts.linked(rt, G.Reg.edits(La.Book.edits(rt, b), Nil{}))) : Mod()}
+    {Lk.Linked.module(_) == Lk.Linked.module(Nb.Parts.linked(rt, G.Reg.edits(Ob.Obj, La.Book.edits(rt, b), Nil{}))) : Mod()}
   first.module(rt, La.Book.edits(rt, b), f)
 
 def linked.module(+rt: Ob.Obj, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known, f: E.Fair(La.Book.edits(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Bd.Book{t, kn}), Nil{})) ->
-  {Lk.Linked.module(Bui.Book.linked(rt, t, kn)) == Lk.Linked.module(Nb.Parts.linked(Lk.Runtime.with(rt, Bd.Start.funs(kn)), G.Reg.edits(La.Book.edits(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Bd.Book{t, kn}), Nil{}))) : Mod()}:
+  {Lk.Linked.module(Bui.Book.linked(rt, t, kn)) == Lk.Linked.module(Nb.Parts.linked(Lk.Runtime.with(rt, Bd.Start.funs(kn)), G.Reg.edits(Ob.Obj, La.Book.edits(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Bd.Book{t, kn}), Nil{}))) : Mod()}:
   whole.module(Bui.Book.linked(rt, t, kn), Lk.Runtime.with(rt, Bd.Start.funs(kn)), Bd.Book{t, kn}, book.linked(rt, t, kn), f)
 
 # its edits are edits of no program
@@ -270,10 +269,10 @@ def fresh.module(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) -> {Bui.Book.modul
   +kn = Op.Fresh(f, ds)
   +R = Lk.Runtime.with(rt, Bd.Start.funs(kn))
   %fresh.homes(rt, f, ds) : {Bui.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)) == Lk.Linked.module(Nb.Parts.linked(La.Start(rt, f, ds), _)) : Mod()}
-  %fresh.book(f, ds) : {Bui.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)) == Lk.Linked.module(Nb.Parts.linked(La.Start(rt, f, ds), G.Reg.edits(La.Book.edits(La.Start(rt, f, ds), _), Nil{}))) : Mod()}
-  %fresh.start(rt, f, ds) : {Bui.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)) == Lk.Linked.module(Nb.Parts.linked(_, G.Reg.edits(La.Book.edits(_, Bd.Book{Bd.Defs.of(ds), Op.Fresh(f, ds)}), Nil{}))) : Mod()}
+  %fresh.book(f, ds) : {Bui.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)) == Lk.Linked.module(Nb.Parts.linked(La.Start(rt, f, ds), G.Reg.edits(Ob.Obj, La.Book.edits(La.Start(rt, f, ds), _), Nil{}))) : Mod()}
+  %fresh.start(rt, f, ds) : {Bui.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)) == Lk.Linked.module(Nb.Parts.linked(_, G.Reg.edits(Ob.Obj, La.Book.edits(_, Bd.Book{Bd.Defs.of(ds), Op.Fresh(f, ds)}), Nil{}))) : Mod()}
   Equal.trans(Mod(), Bui.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)), Lk.Linked.module(Bui.Book.linked(rt, Bd.Defs.of(ds), Op.Fresh(f, ds))),
-    Lk.Linked.module(Nb.Parts.linked(Lk.Runtime.with(rt, Bd.Start.funs(Op.Fresh(f, ds))), G.Reg.edits(La.Book.edits(Lk.Runtime.with(rt, Bd.Start.funs(Op.Fresh(f, ds))), Bd.Book{Bd.Defs.of(ds), Op.Fresh(f, ds)}), Nil{}))),
+    Lk.Linked.module(Nb.Parts.linked(Lk.Runtime.with(rt, Bd.Start.funs(Op.Fresh(f, ds))), G.Reg.edits(Ob.Obj, La.Book.edits(Lk.Runtime.with(rt, Bd.Start.funs(Op.Fresh(f, ds))), Bd.Book{Bd.Defs.of(ds), Op.Fresh(f, ds)}), Nil{}))),
     book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)), linked.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds), new.edits(rt, f, ds)))
 
 # what Build takes of a module that may be missing, for any other one: Bend would evaluate

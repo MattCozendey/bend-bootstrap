@@ -15,8 +15,7 @@ import ../../../Compiler/Runtime/impl.bend as Rt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/homes.bend as Hm
-import ../../../Targets/Wasm/Link/numbers.bend as Nb
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Targets/Wasm/Build/proofs/walk_sound.bend as Wl
@@ -59,7 +58,7 @@ def known.sized(d: Maybe<&2, Bk.Def>, kn: Bd.Known, +s: Nt.Side) -> Out.sized(Bu
     case None{} Bd.Known{_, _, _, _}:
       Unit{}
 
-def got.sized(m: Maybe<&2, Wk.Out<Ob.Obj>>, +b: Bd.Book, +o: Ob.Obj, z: Out.sized(m), e: {La.Got.obj(Bd.Book, Wk.Got{m, b}) == Some{o} : G.Obj()}) -> Sz.Obj.sized(o):
+def got.sized(m: Maybe<&2, Wk.Out<Ob.Obj>>, +b: Bd.Book, +o: Ob.Obj, z: Out.sized(m), e: {La.Got.obj(Bd.Book, Wk.Got{m, b}) == Some{o} : Maybe<&2, Ob.Obj>}) -> Sz.Obj.sized(o):
   match m:
     case Some{Wk.Out{+ob, _, _}}:
       %K.some.inj(Ob.Obj, ob, o, e) : Sz.Obj.sized(_)
@@ -68,14 +67,14 @@ def got.sized(m: Maybe<&2, Wk.Out<Ob.Obj>>, +b: Bd.Book, +o: Ob.Obj, z: Out.size
       K.none.some(Ob.Obj, Sz.Obj.sized(o), o, e)
 
 # FACT: an object of a fresh compile
-def object.sized(+f: Nat, +ds: List<&2, Bk.Def>, h: Nt.Home, +o: Ob.Obj, e: {La.Object(f, ds, h) == Some{o} : G.Obj()}) -> Sz.Obj.sized(o):
+def object.sized(+f: Nat, +ds: List<&2, Bk.Def>, h: Nt.Home, +o: Ob.Obj, e: {La.Object(f, ds, h) == Some{o} : Maybe<&2, Ob.Obj>}) -> Sz.Obj.sized(o):
   match h:
     case Nt.Home.def{+s, +k}:
       got.sized(Bui.Known.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(f, ds), s), Op.Fresh.book(f, ds), o, known.sized(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(f, ds), s), e)
     case Nt.Home.rt{}:
       K.none.some(Ob.Obj, Sz.Obj.sized(o), o, e)
 
-def reached.sized(gs: G.Reg(), +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, h: La.Reached(gs, g, t, ss, f, ds)) -> Sz.Reg.sized(gs):
+def reached.sized(gs: G.Reg(Ob.Obj), +g: G.Reg(Ob.Obj), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, h: La.Reached(gs, g, t, ss, f, ds)) -> Sz.Reg.sized(gs):
   match gs:
     case Nil{}:
       Unit{}
@@ -86,7 +85,7 @@ def reached.sized(gs: G.Reg(), +g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: 
       (_, r) = y
       (object.sized(f, ds, i, o, a), reached.sized(rest, g, t, ss, f, ds, r))
 
-def program.sized(+g: G.Reg(), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, h: La.Program(g, t, ss, f, ds)) -> Sz.Reg.sized(g):
+def program.sized(+g: G.Reg(Ob.Obj), +t: Hm.Homes<Wk.Seen<Ob.Obj>>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, h: La.Program(g, t, ss, f, ds)) -> Sz.Reg.sized(g):
   (_, x) = h
   (_, y) = x
   (_, r) = y
@@ -114,7 +113,7 @@ def turn.one(+t: Tn.Turn, f: E.Fair(Tn.Turn.edits(t), Nil{}), a: Sz.Obj.sized(Tn
   Sz.turn.sized(t, Nil{}, ((Unit{}, f), (a, b)))
 
 # a program from nothing with sized homes
-def whole.sized(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, f: E.Fair(es, Nil{}), a: Sz.Obj.sized(rt), b: Sz.Reg.sized(G.Reg.edits(es, Nil{}))) -> P.All.sized(En.Step.whole(Lk.Linked.step(Lk.Linked.empty(), rt, es))):
+def whole.sized(+rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, f: E.Fair(es, Nil{}), a: Sz.Obj.sized(rt), b: Sz.Reg.sized(G.Reg.edits(Ob.Obj, es, Nil{}))) -> P.All.sized(En.Step.whole(Lk.Linked.step(Lk.Linked.empty(), rt, es))):
   %Equal.sym(List<&2, Lk.Patch>, En.Step.whole(Lk.Linked.step(Lk.Linked.empty(), rt, es)), Tn.Turn.patches(Se.First(rt, es), Nil{}), Se.whole.first(rt, es)) : P.All.sized(_)
   turn.one(Se.First(rt, es), f, a, b)
 
@@ -131,18 +130,18 @@ def plain.sized(b: Bool, +s: Lk.Step, +st: En.Engine, +rs: List<&2, Nt.Fun>, h: 
       status.sized(En.Engine.runtime(st), rs, Nt.Status.memory(), e)
 
 def bare.sized(+st: En.Engine, +rt: Ob.Obj, +rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +es: List<&2, Be.Edit<Ob.Obj>>, e: {Se.Bare(st) == Lk.Linked.step(Lk.Linked.empty(), La.Start(rt, 0n, ds), es) : Lk.Step}, f: E.Fair(es, Nil{}),
-  eh: {G.Reg.edits(es, Nil{}) == La.Fresh.homes(rt, 0n, ds) : G.Reg()}, er: {rt == Ob.Obj.of(rs) : Ob.Obj}) -> P.All.sized(En.Step.whole(Se.Bare(st))):
+  eh: {G.Reg.edits(Ob.Obj, es, Nil{}) == La.Fresh.homes(rt, 0n, ds) : G.Reg(Ob.Obj)}, er: {rt == Ob.Obj.of(rs) : Ob.Obj}) -> P.All.sized(En.Step.whole(Se.Bare(st))):
   %Equal.sym(Lk.Step, Se.Bare(st), Lk.Linked.step(Lk.Linked.empty(), La.Start(rt, 0n, ds), es), e) : P.All.sized(En.Step.whole(_))
-  whole.sized(La.Start(rt, 0n, ds), es, f, with.sized(rt, rs, Bd.Start.funs(Op.Fresh(0n, ds)), er), (%Equal.sym(G.Reg(), G.Reg.edits(es, Nil{}), La.Fresh.homes(rt, 0n, ds), eh) : Sz.Reg.sized(_); fresh.sized(rt, 0n, ds)))
+  whole.sized(La.Start(rt, 0n, ds), es, f, with.sized(rt, rs, Bd.Start.funs(Op.Fresh(0n, ds)), er), (%Equal.sym(G.Reg(Ob.Obj), G.Reg.edits(Ob.Obj, es, Nil{}), La.Fresh.homes(rt, 0n, ds), eh) : Sz.Reg.sized(_); fresh.sized(rt, 0n, ds)))
 
 # the program of the turn t fits, or the plain one goes out (Lc.end.if)
 def end.sized(ok: Bool, +qs: List<&2, Lk.Patch>, +st: En.Engine, +rt: Ob.Obj, +rs: List<&2, Nt.Fun>, +f: Nat, +ds: List<&2, Bk.Def>, +t: Tn.Turn, +us: Tn.Turns(), eq: {qs == Tn.Turn.patches(t, us) : List<&2, Lk.Patch>}, fr: E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(us)), r: Tn.Right(us),
-  er: {Tn.Turn.runtime(t) == La.Start(rt, f, ds) : Ob.Obj}, eh: {Tn.Turns.homes(Con{t, us}) == La.Fresh.homes(rt, f, ds) : G.Reg()}, +es: {rt == Ob.Obj.of(rs) : Ob.Obj}, ew: {En.Engine.runtime(st) == Ob.Obj.of(rs) : Ob.Obj}, plain: P.All.sized(En.Step.whole(Se.Bare(st)))) -> P.All.sized(Patches.of(En.Compiled.end(Co.Compiled{qs, st, ok}))):
+  er: {Tn.Turn.runtime(t) == La.Start(rt, f, ds) : Ob.Obj}, eh: {Tn.Turns.homes(Con{t, us}) == La.Fresh.homes(rt, f, ds) : G.Reg(Ob.Obj)}, +es: {rt == Ob.Obj.of(rs) : Ob.Obj}, ew: {En.Engine.runtime(st) == Ob.Obj.of(rs) : Ob.Obj}, plain: P.All.sized(En.Step.whole(Se.Bare(st)))) -> P.All.sized(Patches.of(En.Compiled.end(Co.Compiled{qs, st, ok}))):
   match ok:
     case True{}:
       %Equal.sym(List<&2, Lk.Patch>, qs, Tn.Turn.patches(t, us), eq) : P.All.sized(_)
       Sz.turn.sized(t, us, ((r, fr), ((%Equal.sym(Ob.Obj, Tn.Turn.runtime(t), La.Start(rt, f, ds), er) : Sz.Obj.sized(_); with.sized(rt, rs, Bd.Start.funs(Op.Fresh(f, ds)), es)),
-        (%Equal.sym(G.Reg(), Tn.Turns.homes(Con{t, us}), La.Fresh.homes(rt, f, ds), eh) : Sz.Reg.sized(_); fresh.sized(rt, f, ds)))))
+        (%Equal.sym(G.Reg(Ob.Obj), Tn.Turns.homes(Con{t, us}), La.Fresh.homes(rt, f, ds), eh) : Sz.Reg.sized(_); fresh.sized(rt, f, ds)))))
     case False{}:
       %Lc.end.false(qs, st) : P.All.sized(Patches.of(_))
       plain.sized(Lk.Linked.fits(Lk.Step.linked(Se.Bare(st))), Se.Bare(st), st, rs, plain, ew)

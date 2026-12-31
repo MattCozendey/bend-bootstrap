@@ -19,7 +19,6 @@ import ../../../shared/label.bend as Slb
 import ../../Link/numbers.bend as Nb
 import ../../Link/proofs/object.bend as Oj
 import ../../Link/proofs/num_func.bend as F
-import ../../Link/proofs/num_reg.bend as G
 import ../../Link/proofs/num_edit.bend as E
 import ../../Link/proofs/num_state.bend as St
 import ../../Link/proofs/num_hash.bend as Hs

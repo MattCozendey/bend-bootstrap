@@ -11,7 +11,7 @@ import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Shared/proofs/nat.bend as Na
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_first.bend as Fi
 import ../../../Targets/Wasm/Link/proofs/num_new.bend as Nw
 import ../../../Targets/Wasm/Link/proofs/num_state.bend as Sa
@@ -56,10 +56,10 @@ def parts.are(qs: L.Parts(), +t: Tn.Turn, +ts: Tn.Turns(), +ps: A.Pieces(), +dee
 # -----------------------
 
 # the object of the home h in the list of the homes
-def find.of(+t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +h: Nt.Home) -> {G.Get(Tn.Turns.homes(Con{t, ts}), h) == Nb.Parts.find(Tn.Turns.homes(Con{t, ts}), h) : G.Obj()}:
+def find.of(+t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +h: Nt.Home) -> {G.Get(Ob.Obj, Tn.Turns.homes(Con{t, ts}), h) == Nb.Parts.find(Tn.Turns.homes(Con{t, ts}), h) : Maybe<&2, Ob.Obj>}:
   +c = Gd.comes(t, ts, r)
-  %Nw.get(Tn.Turns.homes(Con{t, ts}), Tn.Turn.runtime(t), h, Lw.the_turns_new(t, ts, c)) : {G.Get(Tn.Turns.homes(Con{t, ts}), h) == _ : G.Obj()}
-  %Equal.sym(G.Reg(), Sa.Homes.of(Tn.Turns.homes(Con{t, ts})), Tn.Turns.homes(Con{t, ts}), Lw.the_turns_homes(t, ts, c)) : {G.Get(Tn.Turns.homes(Con{t, ts}), h) == G.Get(_, h) : G.Obj()}
+  %Nw.get(Tn.Turns.homes(Con{t, ts}), Tn.Turn.runtime(t), h, Lw.the_turns_new(t, ts, c)) : {G.Get(Ob.Obj, Tn.Turns.homes(Con{t, ts}), h) == _ : Maybe<&2, Ob.Obj>}
+  %Equal.sym(G.Reg(Ob.Obj), Sa.Homes.of(Tn.Turns.homes(Con{t, ts})), Tn.Turns.homes(Con{t, ts}), Lw.the_turns_homes(t, ts, c)) : {G.Get(Ob.Obj, Tn.Turns.homes(Con{t, ts}), h) == G.Get(Ob.Obj, _, h) : Maybe<&2, Ob.Obj>}
   {==}
 
 def def.rows(+t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +b: Ob.Body, o: Gd.Obj.is(Tn.Turns.linked(Con{t, ts}), Tn.Turns.homes(Con{t, ts}), Nt.Home.def{s, k}, u, b)) ->
@@ -68,7 +68,7 @@ def def.rows(+t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +s: Nt.Side
     case Tuple{+p, Tuple{e, Tuple{_, Tuple{_, er}}}}:
       +h = {Nt.Home.def{s, k} : Nt.Home}
       Equal.trans(Ob.Rows, Fn.Code.rows(Lk.Home.code(h, Tn.Turns.linked(Con{t, ts}))), Lk.Linked.rows(p, Tn.Turns.linked(Con{t, ts})), Nb.Slot.rows(Nb.Slot.fn{h, u, b}, Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), Tn.Turns.linked(Con{t, ts})), er,
-        (%Equal.sym(G.Obj(), Nb.Parts.find(Con{Pt.Part{Nt.Home.rt{}, Tn.Turn.runtime(t)}, Tn.Turns.homes(Con{t, ts})}, h), Some{p}, Kn.find.rest(h, Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), p, Lw.the_turns_new(t, ts, Gd.comes(t, ts, r)), (%find.of(t, ts, r, h) : {_ == Some{p} : G.Obj()}; e))) :
+        (%Equal.sym(Maybe<&2, Ob.Obj>, Nb.Parts.find(Con{Pt.Part{Nt.Home.rt{}, Tn.Turn.runtime(t)}, Tn.Turns.homes(Con{t, ts})}, h), Some{p}, Kn.find.rest(h, Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), p, Lw.the_turns_new(t, ts, Gd.comes(t, ts, r)), (%find.of(t, ts, r, h) : {_ == Some{p} : Maybe<&2, Ob.Obj>}; e))) :
           {Lk.Linked.rows(p, Tn.Turns.linked(Con{t, ts})) == Lk.Linked.rows(Maybe.default(&2, Ob.Obj, _, Tn.Turn.runtime(t)), Tn.Turns.linked(Con{t, ts})) : Ob.Rows}; {==}))
 
 # FACT: the numbers for the names in a function of the program
@@ -161,10 +161,10 @@ def fns.are(ns: M.Ns(), +t: Tn.Turn, +ts: Tn.Turns(), +ps: A.Pieces(), +deep: Na
 # --------
 
 def members(+t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts})) -> Nr.Members(Tn.Turns.homes(Con{t, ts}), Tn.Turns.linked(Con{t, ts})):
-  s => k => Equal.trans(G.Obj(), Lk.Member.obj(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(Tn.Turns.linked(Con{t, ts})))), G.Get(Tn.Turns.homes(Con{t, ts}), Nt.Home.def{s, k}), Nb.Parts.find(Tn.Turns.homes(Con{t, ts}), Nt.Home.def{s, k}), Lw.the_turns_objects(t, ts, Gd.comes(t, ts, r), Nt.Home.def{s, k}, {==}), find.of(t, ts, r, Nt.Home.def{s, k}))
+  s => k => Equal.trans(Maybe<&2, Ob.Obj>, Lk.Member.obj(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(Tn.Turns.linked(Con{t, ts})))), G.Get(Ob.Obj, Tn.Turns.homes(Con{t, ts}), Nt.Home.def{s, k}), Nb.Parts.find(Tn.Turns.homes(Con{t, ts}), Nt.Home.def{s, k}), Lw.the_turns_objects(t, ts, Gd.comes(t, ts, r), Nt.Home.def{s, k}, {==}), find.of(t, ts, r, Nt.Home.def{s, k}))
 
 # the numbers that the linker takes for a function
-def Right(+rt: Ob.Obj, +g: G.Reg(), +l: Lk.Linked, +f: Lk.Func) -> Data:
+def Right(+rt: Ob.Obj, +g: G.Reg(Ob.Obj), +l: Lk.Linked, +f: Lk.Func) -> Data:
   N.Rows(rt, g, l, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l), f)
 
 def slots.right(ss: L.Slots(), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), o: N.Owned(ss)) -> C.Slots.All(ss, f => Right(Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}), Tn.Turns.linked(Con{t, ts}), f)):
@@ -189,7 +189,7 @@ def parts.right(qs: L.Parts(), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t,
 # Counts
 # ------
 
-def fns.count(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(), +ok: Gd.Good(deep, l, rt, g), +x: U32, e: {x == U32.from_nat(Lk.Linked.size(l)) : U32}) -> {U32.to_nat(x) == List.length(&2, Nb.Slot, Gd.Slots(deep, l)) : Nat}:
+def fns.count(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(Ob.Obj), +ok: Gd.Good(deep, l, rt, g), +x: U32, e: {x == U32.from_nat(Lk.Linked.size(l)) : U32}) -> {U32.to_nat(x) == List.length(&2, Nb.Slot, Gd.Slots(deep, l)) : Nat}:
   +n = Lk.Linked.size(l)
   +es = {W.size(deep, l, Gd.g.deep(deep, l, rt, g, ok), Gd.g.good(deep, l, rt, g, ok), Gd.g.few(deep, l, rt, g, ok)) : {n == P.Total(W.All(deep, l)) : Nat}}
   %Equal.sym(U32, x, U32.from_nat(n), e) : {U32.to_nat(_) == List.length(&2, Nb.Slot, Gd.Slots(deep, l)) : Nat}
@@ -200,7 +200,7 @@ def inc.two(+w: U32) -> {U32.inc(U32.inc(w)) == U32.from_nat(2n+U32.to_nat(w)) :
   %Equal.sym(U32, U32.from_nat(U32.to_nat(w)), w, Na.from.to(w)) : {U32.inc(U32.inc(w)) == U32.inc(U32.inc(_)) : U32}
   {==}
 
-def parts.count(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(), +ok: Gd.Good(deep, l, rt, g), +x: U32, e: {x == U32.inc(U32.inc(Lk.Linked.width(l))) : U32}) -> {U32.to_nat(x) == List.length(&2, Lk.Part, W.All(deep, l)) : Nat}:
+def parts.count(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +g: G.Reg(Ob.Obj), +ok: Gd.Good(deep, l, rt, g), +x: U32, e: {x == U32.inc(U32.inc(Lk.Linked.width(l))) : U32}) -> {U32.to_nat(x) == List.length(&2, Lk.Part, W.All(deep, l)) : Nat}:
   +w = Lk.Linked.width(l)
   %Equal.sym(U32, x, U32.inc(U32.inc(w)), e) : {U32.to_nat(_) == List.length(&2, Lk.Part, W.All(deep, l)) : Nat}
   %Equal.sym(U32, U32.inc(U32.inc(w)), U32.from_nat(2n+U32.to_nat(w)), inc.two(w)) : {U32.to_nat(_) == List.length(&2, Lk.Part, W.All(deep, l)) : Nat}

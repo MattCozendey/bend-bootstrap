@@ -12,7 +12,7 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/homes.bend as Hm
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Shared/proofs/kit.bend as K
@@ -34,7 +34,7 @@ def fair.of(-w: Wk.Walk<En.Engine, Ob.Obj>, -n: Op.Seed<Ob.Obj>, -h: Op.Ops(Ob.O
   r
 
 def program.of(-w: Wk.Walk<En.Engine, Ob.Obj>, -n: Op.Seed<Ob.Obj>, -h: Op.Ops(Ob.Obj, Lk.Linked), -ds: List<&2, Bk.Def>, -ss: List<&2, Nt.Home>, q: Sigma<&2, &2, List<&2, Nt.Home>, as => La.Walked(w, as, n, h, ds, ss)>) ->
-  La.Program(G.Reg.edits(La.Walk.edits(En.Engine, w), Nil{}), La.Walk.table(Ob.Obj, En.Engine, w), ss, Op.Seed.fuel(Ob.Obj, n), ds):
+  La.Program(G.Reg.edits(Ob.Obj, La.Walk.edits(En.Engine, w), Nil{}), La.Walk.table(Ob.Obj, En.Engine, w), ss, Op.Seed.fuel(Ob.Obj, n), ds):
   (_, r1) = q
   (_, r2) = r1
   (_, r3) = r2
@@ -51,10 +51,10 @@ def fair(+s: Lo.Src<Ob.Obj, Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +f: Lo.Fi
 
 # FACT: it is the program of the book ds
 def program(+s: Lo.Src<Ob.Obj, Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +f: Lo.Fits(Ob.Obj, Ob.Obj, Lk.Linked, s, ds), +ss: List<&2, Nt.Home>, +u: Nat, +e: {Op.Seed.fuel(Ob.Obj, Lo.Src.seed(Ob.Obj, Ob.Obj, Lk.Linked, s)) == u : Nat}) ->
-  La.Program(G.Reg.edits(La.Walk.edits(Bd.Book, Lo.Src.walk(s, ss)), Nil{}), La.Walk.table(Ob.Obj, Bd.Book, Lo.Src.walk(s, ss)), ss, u, ds):
-  %Lo.edits.same(s, ds, f, ss) : La.Program(G.Reg.edits(_, Nil{}), La.Walk.table(Ob.Obj, Bd.Book, Lo.Src.walk(s, ss)), ss, u, ds)
-  %Lo.table.same(s, ds, f, ss) : La.Program(G.Reg.edits(La.Walk.edits(En.Engine, Lo.Src.engine(s, ss)), Nil{}), _, ss, u, ds)
-  %e : La.Program(G.Reg.edits(La.Walk.edits(En.Engine, Lo.Src.engine(s, ss)), Nil{}), La.Walk.table(Ob.Obj, En.Engine, Lo.Src.engine(s, ss)), ss, _, ds)
+  La.Program(G.Reg.edits(Ob.Obj, La.Walk.edits(Bd.Book, Lo.Src.walk(s, ss)), Nil{}), La.Walk.table(Ob.Obj, Bd.Book, Lo.Src.walk(s, ss)), ss, u, ds):
+  %Lo.edits.same(s, ds, f, ss) : La.Program(G.Reg.edits(Ob.Obj, _, Nil{}), La.Walk.table(Ob.Obj, Bd.Book, Lo.Src.walk(s, ss)), ss, u, ds)
+  %Lo.table.same(s, ds, f, ss) : La.Program(G.Reg.edits(Ob.Obj, La.Walk.edits(En.Engine, Lo.Src.engine(s, ss)), Nil{}), _, ss, u, ds)
+  %e : La.Program(G.Reg.edits(Ob.Obj, La.Walk.edits(En.Engine, Lo.Src.engine(s, ss)), Nil{}), La.Walk.table(Ob.Obj, En.Engine, Lo.Src.engine(s, ss)), ss, _, ds)
   program.of(Lo.Src.engine(s, ss), Lo.Src.seed(Ob.Obj, Ob.Obj, Lk.Linked, s), Lo.Src.ops(Ob.Obj, Ob.Obj, Lk.Linked, s), ds, ss, walked(s, ds, f, ss))
 
 # A fresh compile
@@ -66,7 +66,7 @@ def program(+s: Lo.Src<Ob.Obj, Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +f: Lo
 def fresh.edits(+f: Nat, +rt: Ob.Obj, +ds: List<&2, Bk.Def>, +r: Ob.Obj) -> {La.Walk.edits(Bd.Book, Lo.Src.walk(Lo.Src.fresh{f, rt, ds}, Ob.Obj.homes(r, Nil{}))) == La.Book.edits(r, Op.Fresh.book(f, ds)) : List<&2, Be.Edit<Ob.Obj>>}:
   {==}
 
-def fresh.homes(+f: Nat, +rt: Ob.Obj, +ds: List<&2, Bk.Def>, +r: Ob.Obj) -> {G.Reg.edits(La.Walk.edits(Bd.Book, Lo.Src.walk(Lo.Src.fresh{f, rt, ds}, Ob.Obj.homes(r, Nil{}))), Nil{}) == La.Book.homes(r, Op.Fresh.book(f, ds)) : G.Reg()}:
+def fresh.homes(+f: Nat, +rt: Ob.Obj, +ds: List<&2, Bk.Def>, +r: Ob.Obj) -> {G.Reg.edits(Ob.Obj, La.Walk.edits(Bd.Book, Lo.Src.walk(Lo.Src.fresh{f, rt, ds}, Ob.Obj.homes(r, Nil{}))), Nil{}) == La.Book.homes(r, Op.Fresh.book(f, ds)) : G.Reg(Ob.Obj)}:
   {==}
 
 def fresh.walk(+f: Nat, +rt: Ob.Obj, +ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Home>) -> {Lo.Src.walk(Lo.Src.fresh{f, rt, ds}, ss) == Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Defs.of(ds), ss, Op.Fresh.book(f, ds)) : Wk.Walk<Bd.Book, Ob.Obj>}:
@@ -75,7 +75,7 @@ def fresh.walk(+f: Nat, +rt: Ob.Obj, +ds: List<&2, Bk.Def>, +ss: List<&2, Nt.Hom
 def La.the_fresh_program(rt, f, ds):
   +ss = Ob.Obj.homes(La.Start(rt, f, ds), Nil{})
   %fresh.homes(f, rt, ds, La.Start(rt, f, ds)) : La.Program(_, La.Walk.table(Ob.Obj, Bd.Book, La.Fresh.walk(rt, f, ds)), ss, f, ds)
-  %fresh.walk(f, rt, ds, ss) : La.Program(G.Reg.edits(La.Walk.edits(Bd.Book, Lo.Src.walk(Lo.Src.fresh{f, rt, ds}, ss)), Nil{}), La.Walk.table(Ob.Obj, Bd.Book, _), ss, f, ds)
+  %fresh.walk(f, rt, ds, ss) : La.Program(G.Reg.edits(Ob.Obj, La.Walk.edits(Bd.Book, Lo.Src.walk(Lo.Src.fresh{f, rt, ds}, ss)), Nil{}), La.Walk.table(Ob.Obj, Bd.Book, _), ss, f, ds)
   program(Lo.Src.fresh{f, rt, ds}, ds, {==}, ss, f, {==})
 
 def La.a_fresh_program_is_new(rt, f, ds):
@@ -87,9 +87,9 @@ def La.a_fresh_program_is_new(rt, f, ds):
 
 # FACT: the homes are those of a fresh compile, when it starts with the same ones
 def homes(+s: Lo.Src<Ob.Obj, Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +f: Lo.Fits(Ob.Obj, Ob.Obj, Lk.Linked, s, ds), +rt: Ob.Obj, +u: Nat, +e: {Op.Seed.fuel(Ob.Obj, Lo.Src.seed(Ob.Obj, Ob.Obj, Lk.Linked, s)) == u : Nat}) ->
-  {G.Reg.edits(La.Walk.edits(Bd.Book, Lo.Src.walk(s, Ob.Obj.homes(La.Start(rt, u, ds), Nil{}))), Nil{}) == La.Fresh.homes(rt, u, ds) : G.Reg()}:
+  {G.Reg.edits(Ob.Obj, La.Walk.edits(Bd.Book, Lo.Src.walk(s, Ob.Obj.homes(La.Start(rt, u, ds), Nil{}))), Nil{}) == La.Fresh.homes(rt, u, ds) : G.Reg(Ob.Obj)}:
   +ss = Ob.Obj.homes(La.Start(rt, u, ds), Nil{})
-  La.one_program(u, ds, ss, G.Reg.edits(La.Walk.edits(Bd.Book, Lo.Src.walk(s, ss)), Nil{}), La.Walk.table(Ob.Obj, Bd.Book, Lo.Src.walk(s, ss)), La.Fresh.homes(rt, u, ds), La.Walk.table(Ob.Obj, Bd.Book, La.Fresh.walk(rt, u, ds)),
+  La.one_program(u, ds, ss, G.Reg.edits(Ob.Obj, La.Walk.edits(Bd.Book, Lo.Src.walk(s, ss)), Nil{}), La.Walk.table(Ob.Obj, Bd.Book, Lo.Src.walk(s, ss)), La.Fresh.homes(rt, u, ds), La.Walk.table(Ob.Obj, Bd.Book, La.Fresh.walk(rt, u, ds)),
     program(s, ds, f, ss, u, e), La.the_fresh_program(rt, u, ds))
 
 # two steps are compared by their parts, which are written alike

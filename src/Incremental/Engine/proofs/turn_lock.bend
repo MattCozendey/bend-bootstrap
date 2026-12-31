@@ -13,7 +13,6 @@ import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Targets/shared/homes.bend as Hm
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
@@ -138,12 +137,12 @@ def book.defs(s: Src<Ob.Obj, Ob.Obj, Lk.Linked>) -> {En.Engine.defs(Src.run(s, N
     case Src.fresh{_, _, _}:
       {==}
 
-def book.object(s: Src<Ob.Obj, Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, f: Fits(Ob.Obj, Ob.Obj, Lk.Linked, s, ds), +i: Nt.Home) -> {La.Got.obj(Bd.Book, Bui.Book.get(Src.book(s), i)) == La.Object(Op.Seed.fuel(Ob.Obj, Src.seed(Ob.Obj, Ob.Obj, Lk.Linked, s)), ds, i) : G.Obj()}:
+def book.object(s: Src<Ob.Obj, Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, f: Fits(Ob.Obj, Ob.Obj, Lk.Linked, s, ds), +i: Nt.Home) -> {La.Got.obj(Bd.Book, Bui.Book.get(Src.book(s), i)) == La.Object(Op.Seed.fuel(Ob.Obj, Src.seed(Ob.Obj, Ob.Obj, Lk.Linked, s)), ds, i) : Maybe<&2, Ob.Obj>}:
   match s:
     case Src.bare{+n, +h}:
       La.a_plain_object(n, h, ds, f, i)
     case Src.fresh{+u, _, +es}:
-      %f : {La.Got.obj(Bd.Book, Bui.Book.get(Op.Fresh.book(u, es), i)) == La.Object(u, _, i) : G.Obj()}
+      %f : {La.Got.obj(Bd.Book, Bui.Book.get(Op.Fresh.book(u, es), i)) == La.Object(u, _, i) : Maybe<&2, Ob.Obj>}
       {==}
 
 # the operations after it was asked have the same book
@@ -151,7 +150,7 @@ def asks.same(-O: Data, -L: Data, +as: List<&2, Nt.Home>, +h: Op.Ops(O, L), +ds:
   %Equal.sym(List<&2, Bk.Def>, Op.book(O, L, Op.asks(O, L, as, h)), Op.book(O, L, h), Op.asks.book(O, L, as, h)) : Sp.Books.same(ds, _)
   e
 
-def run.object(+s: Src<Ob.Obj, Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +f: Fits(Ob.Obj, Ob.Obj, Lk.Linked, s, ds), +as: List<&2, Nt.Home>, +i: Nt.Home) -> {La.Got.obj(En.Engine, En.Engine.get(Src.run(s, as), i)) == La.Object(Op.Seed.fuel(Ob.Obj, Src.seed(Ob.Obj, Ob.Obj, Lk.Linked, s)), ds, i) : G.Obj()}:
+def run.object(+s: Src<Ob.Obj, Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +f: Fits(Ob.Obj, Ob.Obj, Lk.Linked, s, ds), +as: List<&2, Nt.Home>, +i: Nt.Home) -> {La.Got.obj(En.Engine, En.Engine.get(Src.run(s, as), i)) == La.Object(Op.Seed.fuel(Ob.Obj, Src.seed(Ob.Obj, Ob.Obj, Lk.Linked, s)), ds, i) : Maybe<&2, Ob.Obj>}:
   La.an_object(Src.seed(Ob.Obj, Ob.Obj, Lk.Linked, s), Op.asks(Ob.Obj, Lk.Linked, as, Src.ops(Ob.Obj, Ob.Obj, Lk.Linked, s)), ds, asks.same(Ob.Obj, Lk.Linked, as, Src.ops(Ob.Obj, Ob.Obj, Lk.Linked, s), ds, fits.same(Ob.Obj, Ob.Obj, Lk.Linked, s, ds, f)), i)
 
 # The same steps
@@ -168,7 +167,7 @@ def Got.book(-O: Data, g: Wk.Got<Bd.Book, O>) -> Bd.Book:
       b
 
 def got(g: Wk.Got<En.Engine, Ob.Obj>, q: Wk.Got<Bd.Book, Ob.Obj>, +s: Src<Ob.Obj, Ob.Obj, Lk.Linked>, +as: List<&2, Nt.Home>, +i: Nt.Home, +p: Maybe<&2, Nt.Home>, +ns: List<&2, Bd.Want>, +hs: Hm.Homes<Wk.Seen<Ob.Obj>>, +k: Nat, +ts: List<&2, Nt.Home>,
-  +e: {La.Got.obj(En.Engine, g) == La.Got.obj(Bd.Book, q) : G.Obj()}, eg: {Op.Got.state(Ob.Obj, Ob.Obj, Lk.Linked, g) == Src.run(s, as) : En.Engine}, eq: {Got.book(Ob.Obj, q) == Src.book(s) : Bd.Book}) -> Both(Wk.Walk.got(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, g, i, p, ns, hs, k, ts), Wk.Walk.got(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, q, i, p, ns, hs, k, ts), s):
+  +e: {La.Got.obj(En.Engine, g) == La.Got.obj(Bd.Book, q) : Maybe<&2, Ob.Obj>}, eg: {Op.Got.state(Ob.Obj, Ob.Obj, Lk.Linked, g) == Src.run(s, as) : En.Engine}, eq: {Got.book(Ob.Obj, q) == Src.book(s) : Bd.Book}) -> Both(Wk.Walk.got(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, g, i, p, ns, hs, k, ts), Wk.Walk.got(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, q, i, p, ns, hs, k, ts), s):
   match g q:
     case Wk.Got{Some{Wk.Out{+o, _, _}}, +st} Wk.Got{Some{Wk.Out{+u, _, _}}, +b}:
       +xs = Bd.Homes.wants(Ob.Obj.homes(o, Nil{}), Some{i}, ns)
@@ -181,7 +180,7 @@ def got(g: Wk.Got<En.Engine, Ob.Obj>, q: Wk.Got<Bd.Book, Ob.Obj>, +s: Src<Ob.Obj
     case Wk.Got{None{}, +st} Wk.Got{Some{Wk.Out{+u, +lg, +ks}}, +b}:
       K.none.some(Ob.Obj, Both(Wk.Walk.got(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, Wk.Got{None{}, st}, i, p, ns, hs, k, ts), Wk.Walk.got(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, Wk.Got{Some{Wk.Out{u, lg, ks}}, b}, i, p, ns, hs, k, ts), s), u, e)
     case Wk.Got{Some{Wk.Out{+o, +lg, +ks}}, +st} Wk.Got{None{}, +b}:
-      K.none.some(Ob.Obj, Both(Wk.Walk.got(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, Wk.Got{Some{Wk.Out{o, lg, ks}}, st}, i, p, ns, hs, k, ts), Wk.Walk.got(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, Wk.Got{None{}, b}, i, p, ns, hs, k, ts), s), o, Equal.sym(G.Obj(), Some{o}, None{}, e))
+      K.none.some(Ob.Obj, Both(Wk.Walk.got(~En.Engine, ~Ob.Obj, ~Bui.Obj.homes, Wk.Got{Some{Wk.Out{o, lg, ks}}, st}, i, p, ns, hs, k, ts), Wk.Walk.got(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, Wk.Got{None{}, b}, i, p, ns, hs, k, ts), s), o, Equal.sym(Maybe<&2, Ob.Obj>, Some{o}, None{}, e))
 
 def get.state(i: Nt.Home, +s: Src<Ob.Obj, Ob.Obj, Lk.Linked>, +as: List<&2, Nt.Home>) -> {Op.Got.state(Ob.Obj, Ob.Obj, Lk.Linked, En.Engine.get(Src.run(s, as), i)) == Src.run(s, Con{i, as}) : En.Engine}:
   match i:
@@ -205,7 +204,7 @@ def if(has: Bool, +s: Src<Ob.Obj, Ob.Obj, Lk.Linked>, +ds: List<&2, Bk.Def>, +f:
     case False{}:
       +g = En.Engine.get(Src.run(s, as), i)
       +q = Bui.Book.get(Src.book(s), i)
-      got(g, q, s, Con{i, as}, i, p, ns, hs, k, ts, Equal.trans(G.Obj(), La.Got.obj(En.Engine, g), La.Object(Op.Seed.fuel(Ob.Obj, Src.seed(Ob.Obj, Ob.Obj, Lk.Linked, s)), ds, i), La.Got.obj(Bd.Book, q), run.object(s, ds, f, as, i), Equal.sym(G.Obj(), La.Got.obj(Bd.Book, q), La.Object(Op.Seed.fuel(Ob.Obj, Src.seed(Ob.Obj, Ob.Obj, Lk.Linked, s)), ds, i), book.object(s, ds, f, i))),
+      got(g, q, s, Con{i, as}, i, p, ns, hs, k, ts, Equal.trans(Maybe<&2, Ob.Obj>, La.Got.obj(En.Engine, g), La.Object(Op.Seed.fuel(Ob.Obj, Src.seed(Ob.Obj, Ob.Obj, Lk.Linked, s)), ds, i), La.Got.obj(Bd.Book, q), run.object(s, ds, f, as, i), Equal.sym(Maybe<&2, Ob.Obj>, La.Got.obj(Bd.Book, q), La.Object(Op.Seed.fuel(Ob.Obj, Src.seed(Ob.Obj, Ob.Obj, Lk.Linked, s)), ds, i), book.object(s, ds, f, i))),
         get.state(i, s, as), get.book(Src.book(s), i))
 
 # Rounds

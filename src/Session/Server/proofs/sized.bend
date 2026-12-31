@@ -5,7 +5,6 @@
 # free number. So it says how many bytes it has, when those of the objects do (turn.sized).
 
 import Base
-import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Targets/Wasm/Object/impl.bend as Ob
 import ../../../Targets/Wasm/Link/impl.bend as Lk
@@ -13,8 +12,7 @@ import ../../../Targets/shared/homes.bend as Hm
 import ../../../Targets/shared/label.bend as Lb
 import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Targets/Wasm/Link/proofs/object.bend as Oj
-import ../../../Targets/Wasm/Link/proofs/num_order.bend as O
-import ../../../Targets/Wasm/Link/proofs/num_reg.bend as G
+import ../../../Targets/shared/proofs/registry.bend as G
 import ../../../Targets/Wasm/Link/proofs/num_mem.bend as Me
 import ../../../Targets/Wasm/Build/proofs/walk_codes.bend as Cd
 import ../../../Targets/Wasm/Build/proofs/walk_sound.bend as Wl
@@ -142,14 +140,14 @@ def code(c: Lk.Code, d: Lk.Code, +r: P.Patches(), z: Code.sized(c), h: P.All.siz
 def Obj.sized(o: Ob.Obj) -> Data:
   Wl.Bodies.sized(Lk.Obj.bodies(o))
 
-def Reg.sized(g: G.Reg()) -> Data:
+def Reg.sized(g: G.Reg(Ob.Obj)) -> Data:
   match g:
     case Nil{}:
       Unit
     case Con{Pt.Part{_, o}, rest}:
       K.P2(Obj.sized(o), Reg.sized(rest))
 
-def get.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), e: {G.Its(Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, x => Lb.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()}, z: Obj.sized(q), ih: {G.Get(rest, h) == Some{o} : G.Obj()} -> Obj.sized(o)) -> Obj.sized(o):
+def get.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(Ob.Obj), e: {G.Its(Ob.Obj, Lb.Sorted.find.if(Nb.Part, c, Pt.Part{i, q}, x => G.Find(Ob.Obj, rest, h))) == Some{o} : Maybe<&2, Ob.Obj>}, z: Obj.sized(q), ih: {G.Get(Ob.Obj, rest, h) == Some{o} : Maybe<&2, Ob.Obj>} -> Obj.sized(o)) -> Obj.sized(o):
   match c:
     case LT{}:
       K.none.some(Ob.Obj, Obj.sized(o), o, e)
@@ -160,7 +158,7 @@ def get.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Re
       ih(e)
 
 # FACT: an object of some homes with sized objects is one
-def get.sized(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, z: Reg.sized(g), e: {G.Get(g, h) == Some{o} : G.Obj()}) -> Obj.sized(o):
+def get.sized(g: G.Reg(Ob.Obj), +h: Nt.Home, +o: Ob.Obj, z: Reg.sized(g), e: {G.Get(Ob.Obj, g, h) == Some{o} : Maybe<&2, Ob.Obj>}) -> Obj.sized(o):
   match g:
     case Nil{}:
       K.none.some(Ob.Obj, Obj.sized(o), o, e)
@@ -168,10 +166,10 @@ def get.sized(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, z: Reg.sized(g), e: {G.Get(g,
       (a, b) = z
       get.if(Hm.Home.cmp(h, i), h, i, q, o, rest, e, a, x => get.sized(rest, h, o, b, x))
 
-def member.sized(m: Maybe<&2, Lk.Member>, +l: Lk.Linked, +g: G.Reg(), +h: Nt.Home, +z: Reg.sized(g), e: {Lk.Member.obj(m) == G.Get(g, h) : G.Obj()}) -> Code.sized(Lk.Member.code(m, l)):
+def member.sized(m: Maybe<&2, Lk.Member>, +l: Lk.Linked, +g: G.Reg(Ob.Obj), +h: Nt.Home, +z: Reg.sized(g), e: {Lk.Member.obj(m) == G.Get(Ob.Obj, g, h) : Maybe<&2, Ob.Obj>}) -> Code.sized(Lk.Member.code(m, l)):
   match m:
     case Some{Lk.Member{+o, +ns}}:
-      get.sized(g, h, o, z, Equal.sym(G.Obj(), Some{o}, G.Get(g, h), e))
+      get.sized(g, h, o, z, Equal.sym(Maybe<&2, Ob.Obj>, Some{o}, G.Get(Ob.Obj, g, h), e))
     case None{}:
       Unit{}
 

@@ -11,7 +11,7 @@ import ../../Object/impl.bend as Ob
 import ../../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
-import ./num_order.bend as O
+import ../../../shared/proofs/home_order.bend as O
 import ../../../shared/proofs/label_names.bend as Ln
 import ../../../../Shared/order.bend as Ord
 import ../../../../Shared/proofs/order.bend as Ord1
@@ -56,14 +56,6 @@ def flip(+f: Lk.Func, +g: Lk.Func) -> {Lk.Func.cmp(g, f) == Ord1.flip(Lk.Func.cm
           {Ord.Cmp.or(_, l => Nat.cmp(v, u)) == Ord1.flip(Ord.Cmp.or(Hm.Home.cmp(h, i), l => Nat.cmp(u, v))) : Cmp};
          Ord1.or.flip(Hm.Home.cmp(h, i), Nat.cmp(u, v), Nat.cmp(v, u), O.nat.flip(u, v))))
 
-def home.same.l(+a: Nt.Home, +b: Nt.Home, -c: Nt.Home, h: {Hm.Home.cmp(a, b) == EQ{} : Cmp}) -> {Hm.Home.cmp(a, c) == Hm.Home.cmp(b, c) : Cmp}:
-  %O.home.eq(a, b, h) : {Hm.Home.cmp(a, c) == Hm.Home.cmp(_, c) : Cmp}
-  {==}
-
-def home.same.r(+a: Nt.Home, +b: Nt.Home, -c: Nt.Home, h: {Hm.Home.cmp(a, b) == EQ{} : Cmp}) -> {Hm.Home.cmp(c, b) == Hm.Home.cmp(c, a) : Cmp}:
-  %O.home.eq(a, b, h) : {Hm.Home.cmp(c, _) == Hm.Home.cmp(c, a) : Cmp}
-  {==}
-
 # FACT: the order goes on
 def trans(+f: Lk.Func, +g: Lk.Func, +e: Lk.Func, p: {Lk.Func.cmp(f, g) == LT{} : Cmp}, q: {Lk.Func.cmp(g, e) == LT{} : Cmp}) -> {Lk.Func.cmp(f, e) == LT{} : Cmp}:
   match f g e:
@@ -71,7 +63,7 @@ def trans(+f: Lk.Func, +g: Lk.Func, +e: Lk.Func, p: {Lk.Func.cmp(f, g) == LT{} :
       Ord1.or.trans(U32.cmp(x, y), U32.cmp(y, z), U32.cmp(x, z), Ord.Cmp.or(Hm.Home.cmp(h, i), l => Nat.cmp(u, v)), Ord.Cmp.or(Hm.Home.cmp(i, j), l => Nat.cmp(v, w)), Ord.Cmp.or(Hm.Home.cmp(h, j), l => Nat.cmp(u, w)),
         a => b => Ord1.u32.trans(x, y, z, a, b), a => Ln.u32.same.l(x, y, z, a), a => Ln.u32.same.r(y, z, x, a),
         a => b => Ord1.or.trans(Hm.Home.cmp(h, i), Hm.Home.cmp(i, j), Hm.Home.cmp(h, j), Nat.cmp(u, v), Nat.cmp(v, w), Nat.cmp(u, w),
-          c => d => O.home.trans(h, i, j, c, d), c => home.same.l(h, i, j, c), c => home.same.r(i, j, h, c),
+          c => d => O.home.trans(h, i, j, c, d), c => O.home.same.l(h, i, j, c), c => O.home.same.r(i, j, h, c),
           c => d => O.nat.trans(u, v, w, c, d), a, b), p, q)
 
 # FACT: two functions that are equal in the order have the same hash, home and number
