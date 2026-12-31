@@ -71,17 +71,22 @@ def incremental() -> G.Incremental.right(~S.After, ~S.Right):
     Is.Session.module(Is.Session.steps(xs, Is.Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}})),
     Is.incremental_equals_fresh(o, n, xs, ds, same))
 
+# FACT: a module w that is that of a fresh compile of b is right for the bytes p of a book with the same defs
+def right_of_fresh(+o: Bd.Own, +n: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +b: List<&2, Bk.Def>,
+  +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}, +same: Is.Books.same(ds, b),
+  +w: List<&2, Word(8n)>, eq: {w == Bui.Book.build(Bui.Own.runtime(o), n, b) : List<&2, Word(8n)>}) -> S.Right(w, p):
+  module_right_of_eq(o, n, p, ds, read, few, w,
+    Equal.trans(List<&2, Word(8n)>, w, Bui.Book.build(Bui.Own.runtime(o), n, b), Bui.Book.build(Bui.Own.runtime(o), n, ds), eq, build_same_books(o, n, b, ds, same)))
+
 def client() -> G.Client.right(~S.Live, ~Sv.Client.module, ~S.Right):
   +o => +n => +t => +before => +after => +p => +ds => once => done => small => +read => +few => +same =>
-  +b = Sv.Requests.book(before, Nil{})
-  +w = Sv.Client.module(Sv.Server.replies(t, o, n, List.append(&2, Sv.Bytes(), before, Con{Sv.Compile(), after})))
-  module_right_of_eq(o, n, p, ds, read, few, w,
-    Equal.trans(List<&2, Word(8n)>, w, Bui.Book.build(Bui.Own.runtime(o), n, b), Bui.Book.build(Bui.Own.runtime(o), n, ds),
-      Sv.a_client_has_the_fresh_module(o, n, t, before, after, once, done, small),
-      build_same_books(o, n, b, ds, same)))
+  right_of_fresh(o, n, p, ds, Sv.Requests.book(before, Nil{}), read, few, same, Sv.Client.module(G.Client.replies(~S.Live, t, o, n, before, after)),
+    SvProof.fresh()(o, n, t, before, after, once, done, small))
 
 def S.incremental_is_right(o, n, xs, p, ds, read, few, same):
   incremental()(o, n, xs, p, ds, read, few, same)
 
 def S.a_client_has_a_right_module(o, n, t, before, after, p, ds, once, done, small, read, few, same):
-  client()(o, n, t, before, after, p, ds, once, done, small, read, few, same)
+  right_of_fresh(o, n, p, ds, Sv.Requests.book(before, Nil{}), read, few, same,
+    Sv.Client.module(Sv.Server.replies(t, o, n, List.append(&2, Sv.Bytes(), before, Con{Sv.Compile(), after}))),
+    Sv.a_client_has_the_fresh_module(o, n, t, before, after, once, done, small))
