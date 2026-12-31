@@ -173,6 +173,7 @@ import ./Targets/Spirv/Build/proofs/lanes_jump_shown.bend as LanesJumpShown
 import ./Targets/Spirv/Build/proofs/lanes_quits.bend as LanesQuits
 import ./Targets/Spirv/Machine/proofs/group_quits.bend as LaneQuitsProof
 import ./Targets/Spirv/Machine/proofs/spots.bend as LaneSpots
+import ./Targets/Spirv/Machine/proofs/group_back.bend as LaneBackProof
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath

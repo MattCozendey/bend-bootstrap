@@ -59,7 +59,12 @@ STATE
            Two faults of my first text, repaired: "at least one turn" is false when the code of the block is only the return; the memory of the conclusion was not tied to the buffers.
            NOT DONE: a check that a real state meets the premises.
    PROVEN  src/Targets/Spirv/Machine/proofs/group_quits.bend, lent: a lane that works for an offer gives up at such a return, in this turn, and writes only its word 87 (866 of 866).
-   NEXT    the program itself (own None): the return is that of one lane (turn of group_turn.bend; Return.test is 0). Asked with 5 and many lanes: Back.go.
+   TOOL    src/Targets/Spirv/Machine/proofs/spots.bend, run (489 of 489): a code of sets, writes and questions is run by computing it (Row), also when it reads words behind the machine (M(K(i))), whose place nobody
+           knows. Premises: the words that the buffers had, as a list (Table); that 128 words from rel on are past the first 128 (Far); that the places are there. Use: group_back.bend, {==} in a second for 45 writes.
+   PROVEN  group_back.bend, back (657 of 657): what Back.go writes when the first lane has no more memory and others are at work (Asked with 5): the registers of the checkpoint with an empty nursery, one lane, no work,
+           the next epoch (After; after.no, after.yes: without and with arrays), and the words of the call (Call.words).
+   NEXT    a) Root.back of lanes_now.bend from Check.at and these words. b) The program itself (own None) otherwise: the return is that of one lane (turn of group_turn.bend; Return.test is 0).
+           Far from the size of a slice (Slice.links) is not proven yet; group_back.bend takes it as a premise.
    FAULT  Ma.Stop(6) of Op.goto sets no Fail: a helper goes on behind the goto in the next dispatch. Seen in a real run on 7a889e795: a copy of tests/progs/work.bend whose last leaf calls a live function with a dead
           argument (one flag of the App changed in the bytes of the book), 500:8, dispatches 28 and 29, lane 3. The next instruction was `return none` there (Select/impl.bend:283), so the output was right.
           Select/impl.bend:281 puts nothing behind the goto. Reported to stop, who owns the code.
