@@ -6,3 +6,26 @@ TASKS, in this order:
  3. Then the lemmas that stop marks as FREE, one at a time: ask stop which one.
  Statement first for each, pushed, a few lines to me and to stop. If hoist or Bulk is wrong for some program, that is the most important report; do not change the code of the lanes yourself, tell stop.
  The lanes are not used by the product yet; no law of today changes.
+
+STATE OF THE TRACK lanesproof, 2026-12-31 (newer than the task list above)
+
+1. Blocks.hoist (Build/proofs)
+ hoist_spec.bend   the statement: Turns.follow (runs) and Blocks.stay (a block that is not touched). Premise: Prog.is_framed.
+ hoist_table.bend  what the table of a home holds.   hoist_stay.bend  what stays, Blocks.stay.   hoist_find.bend, hoist_enter.bend  the block of a name in both programs.
+ hoist_step.bend, hoist_act.bend, hoist_push.bend  each step.   hoist_run.bend  the induction, Turns.follow. PROVEN, 1279 of 1279 (only the reachable part of the book).
+ hoist_words.bend  a well formed program that holds 9 words before hoisting and 18 after.
+ OPEN: Prog.is_framed for each program of the builder. Flat (Flat.push, Block.pap) and Drive (Push.codes.at, End.box) take the names from their own place, so it should hold, but nothing
+   proves it. Way: as Code.to and push.codes in Compiler/Drive/proofs/prog_run.bend do it for jumps; the same for Flat; then through Home.joined and Home.recode.
+   Or a check in Blocks.hoist for a home, for the numbers of values and the levels. The names of frames of OTHER homes still need a proof then.
+ OPEN: memory. "Enough memory" does not follow for hoisted code (Compiler/proofs/memory.bend has little room left), and the way back runs the same hoisted code.
+2. Bulk (Machine/proofs)
+ bulk_spec.bend    the steps of Rt.slide and Rt.scan on the cells, and the statements Slide.turn and Scan.turn.
+ bulk_slide.bend   Slide.turn. PROVEN, 513 of 513 (only the reachable part of the book). Its first half (variables, runs) serves Scan.turn too.
+ OPEN: Scan.turn. And that the steps are what the code of the two functions does (Compiler/Runtime/lanes.bend: Slide.code; impl.bend: Fun.scan, Fun.follow, Fun.move, Fun.copy).
+ LIKELY FAULTS in Machine/group.bend, read and not run: a lane can drop its work in the middle of a collection (Work.start, words 9 and 10 of the record).
+   a) A helper keeps At.copy and At.follow, so its next scan writes the rest of an old cell. b) Lane 0, with its place parked, keeps Reg.from, to and top of the half collection.
+   Proposed: drop only when Sp is 1. Told to stop and to the supervisor.
+3. The free lemmas: stop was asked which ones; no answer yet.
+
+HOW TO CHECK FAST: from the root, `bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/hoist_run` (3 s). It takes only the defs that the file reaches, with the proofs of laws.
+ tools/check.ts cannot judge hoist_run.bend by itself: "no term was found for the type of .. main.fine~memory". The whole book has to.
