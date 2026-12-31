@@ -25,7 +25,7 @@ import ../../Machine/proofs/decides_text.bend as De
 import ../../Machine/proofs/owner_gives.bend as Og
 import ./lanes_state.bend as S
 import ./lanes_links.bend as Ln
-import ./lanes_far.bend as Fa
+import ./lanes_first_writes.bend as Fa
 import ./lanes_make_words.bend as Mw
 import ./lanes_asks.bend as La
 import ./lanes_owner_start.bend as Lo

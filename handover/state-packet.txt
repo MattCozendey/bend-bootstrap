@@ -6,7 +6,7 @@ THIRD TASK: the Way "owner" of Decide.law (Build/proofs/lanes_lane.bend). BEGUN.
         Machine/proofs/owner_rest.bend: when the board gives nothing, Rest is Last (rests), and a lane that asked the host again is done (waits); 666
         all judged on wip/lanesbase 2134c381, small books
   THE RUN IS DONE: Build/proofs/lanes_owner_done.bend (Law, by done), 2742 of 2742 defs: the whole pass, from the stage 9 to its end, in each mode, with the offers that the lane gives, Lates and Top. Its parts:
-        Build/proofs/lanes_far.bend 1039 (writes in the first slice leave the boards of all lanes), Machine/proofs/owner_gives.bend 1497 (Work.start), Machine/proofs/owner_marks.bend 372, Build/proofs/lanes_owner_work.bend 1172, Build/proofs/lanes_owner_last.bend 1454
+        Build/proofs/lanes_first_writes.bend 1039 (writes in the first slice leave the boards of all lanes), Machine/proofs/owner_gives.bend 1497 (Work.start), Machine/proofs/owner_marks.bend 372, Build/proofs/lanes_owner_work.bend 1172, Build/proofs/lanes_owner_last.bend 1454
         Build/proofs/lanes_owner_real.bend 3020: all premises hold together on the memory of lanes_real_offer.bend. There the board of the first lane has no new offer; the case that it marks offers is not shown on a memory with all premises
         generators: mk_lanes_owner_last.py, mk_lanes_owner_done.py, mk_lanes_owner_real.py. Three false variants of the statements are refused, as they must be
   next  THE STATE: from Decides to Saved (lanes_lane.bend of wip/simrow). (1) the premises of lanes_owner_done from Decides and N.Within. (2) Works, Over from its Goal: Knows, Watches. (3) Open after Save.code: the clauses of N stay when the words of
