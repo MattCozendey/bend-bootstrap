@@ -191,17 +191,45 @@ def tasks(ts: Tasks(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +
 # The lane
 # --------
 
+# us: the tasks of which the state speaks. They are all tasks, or all but the first one, which is of the first lane
+def Part(+us: Tasks(), +ts: Tasks()) -> Data:
+  Gc.Alt({us == ts : Tasks()}, Gc.And({us == S.Tasks.rest(ts) : Tasks()}, S.Tasks.lead(ts)))
+
+def rest.has(ts: Tasks(), +k: Nat, h: {S.Nats.has(S.Tasks.lanes(ts), 1n+k) == True{} : Bool}, l: S.Tasks.lead(ts)) -> {S.Nats.has(S.Tasks.lanes(S.Tasks.rest(ts)), 1n+k) == True{} : Bool}:
+  match ts h l:
+    case Con{S.Task{None{}, S.Hand.runs{+m}, _, _}, +more} h +e:
+      (%e : {Bool.or(Nat.is_eq(1n+k, _), S.Nats.has(S.Tasks.lanes(more), 1n+k)) == True{} : Bool}; h)
+    case Con{S.Task{None{}, S.Hand.parks{}, _, _}, +more} h _:
+      h
+    case Con{S.Task{None{}, S.Hand.leaves{_}, _, _}, +more} _ l:
+      Empty.absurd({S.Nats.has(S.Tasks.lanes(more), 1n+k) == True{} : Bool}, l)
+    case Con{S.Task{None{}, S.Hand.left{}, _, _}, +more} _ l:
+      Empty.absurd({S.Nats.has(S.Tasks.lanes(more), 1n+k) == True{} : Bool}, l)
+    case Con{S.Task{Some{_}, _, _, _}, +more} _ l:
+      Empty.absurd({S.Nats.has(S.Tasks.lanes(more), 1n+k) == True{} : Bool}, l)
+    case Nil{} _ l:
+      Empty.absurd({S.Nats.has(S.Tasks.lanes(Nil{}), 1n+k) == True{} : Bool}, l)
+
+def part.has(+us: Tasks(), +ts: Tasks(), +k: Nat, p: Part(us, ts), h: {S.Nats.has(S.Tasks.lanes(ts), 1n+k) == True{} : Bool}) -> {S.Nats.has(S.Tasks.lanes(us), 1n+k) == True{} : Bool}:
+  match p:
+    case Inl{+e}:
+      %Equal.sym(Tasks(), us, ts, e) : {S.Nats.has(S.Tasks.lanes(_), 1n+k) == True{} : Bool}
+      h
+    case Inr{Tuple{+e, +l}}:
+      %Equal.sym(Tasks(), us, S.Tasks.rest(ts), e) : {S.Nats.has(S.Tasks.lanes(_), 1n+k) == True{} : Bool}
+      rest.has(ts, k, h, l)
+
 # its offer was given up
 def Gone(+g: N.Prog, +e: U32, +ts: Tasks(), +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat) -> Data:
   Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, l, N.Prog.two(g), v), Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), N.Lane.gone(N.Prog.two(g), v, bs, N.Cells.notes(cs), S.Tasks.owns(ts), S.Tasks.wants(ts), said))))
 
-def Either.way(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +ts: Tasks(), +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat) -> Data:
-  Gc.Alt(Leaving.in(ts, g, e, said, cs, bs, l), Gone(g, e, ts, said, cs, bs, l))
+def Either.way(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +us: Tasks(), +ts: Tasks(), +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat) -> Data:
+  Gc.Alt(Leaving.in(us, g, e, said, cs, bs, l), Gone(g, e, ts, said, cs, bs, l))
 
-def free(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +ts: Tasks(), +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +v: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +sa: Says(bs, N.Prog.two(g), l), +vw: S.View.of(bs, l, N.Prog.two(g), v), +ep: S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), h: N.Lane.free(N.Prog.two(g), v, bs, N.Cells.notes(cs), S.Tasks.owns(ts), S.Tasks.wants(ts), said)) -> Either.way(g, r, e, w, ts, said, cs, bs, l):
+def free(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +us: Tasks(), +ts: Tasks(), +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +v: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +sa: Says(bs, N.Prog.two(g), l), +vw: S.View.of(bs, l, N.Prog.two(g), v), +ep: S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), h: N.Lane.free(N.Prog.two(g), v, bs, N.Cells.notes(cs), S.Tasks.owns(ts), S.Tasks.wants(ts), said)) -> Either.way(g, r, e, w, us, ts, said, cs, bs, l):
   match h:
     case Inl{Tuple{+a, _}}:
-      never(Either.way(g, r, e, w, ts, said, cs, bs, l), bs, N.Prog.two(g), l, v, 0, sm, vw, a, {==}, sa)
+      never(Either.way(g, r, e, w, us, ts, said, cs, bs, l), bs, N.Prog.two(g), l, v, 0, sm, vw, a, {==}, sa)
     case Inr{+a}:
       Inr{(v, (vw, (ep, a)))}
 
@@ -219,17 +247,17 @@ def epochs(+bs: Mm.Buffers, +two: Nat, +l: Nat, +e: U32, +x: U32, +u: Mm.Buffers
       +z = {(%ex : {U32.is_lt(_, e) == True{} : Bool}; lt) : {U32.is_lt(e, e) == True{} : Bool}}
       K.ft(Empty, Equal.trans(Bool, True{}, U32.is_lt(e, e), False{}, Equal.sym(Bool, U32.is_lt(e, e), True{}, z), No.lt.not(e, e, z)))
 
-def lane(+k: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +n: Nat, +ts: Tasks(), +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +m: U32, +d: U32, +sm: Sw.Small(N.Prog.two(g)), +sa: Says(bs, N.Prog.two(g), 1n+k), +kn: N.Lane.link(bs, N.Prog.two(g), 1n+k, G.At.epoch(), e), +ta: N.Tasks.now(ts, N.Turn{g, q, s, Me.Bit(c), e, w}, n, said, cs, bs),
-    h: Lr.One(k, N.Turn{g, q, s, Me.Bit(c), e, w}, g, e, n, ts, said, cs, bs, p, m, d)) -> Either.way(g, Me.Bit(c), e, w, ts, said, cs, bs, 1n+k):
+def lane(+k: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +n: Nat, +us: Tasks(), +ts: Tasks(), +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +m: U32, +d: U32, +sm: Sw.Small(N.Prog.two(g)), +sa: Says(bs, N.Prog.two(g), 1n+k), +kn: N.Lane.link(bs, N.Prog.two(g), 1n+k, G.At.epoch(), e), +pt: Part(us, ts), +ta: N.Tasks.now(us, N.Turn{g, q, s, Me.Bit(c), e, w}, n, said, cs, bs),
+    h: Lr.One(k, N.Turn{g, q, s, Me.Bit(c), e, w}, g, e, n, ts, said, cs, bs, p, m, d)) -> Either.way(g, Me.Bit(c), e, w, us, ts, said, cs, bs, 1n+k):
   match h:
     case Tuple{+v, Tuple{Tuple{+vw, _}, Inl{Tuple{Tuple{+x, Tuple{+a, +lt}}, _}}}}:
-      Empty.absurd(Either.way(g, Me.Bit(c), e, w, ts, said, cs, bs, 1n+k), epochs(bs, N.Prog.two(g), 1n+k, e, x, v, sm, vw, a, lt, kn))
+      Empty.absurd(Either.way(g, Me.Bit(c), e, w, us, ts, said, cs, bs, 1n+k), epochs(bs, N.Prog.two(g), 1n+k, e, x, v, sm, vw, a, lt, kn))
     case Tuple{+v, Tuple{Tuple{+vw, _}, Inr{Tuple{+ep, Tuple{_, Tuple{_, Tuple{Inl{+a}, _}}}}}}}:
-      Inl{tasks(ts, g, q, s, c, e, w, n, said, cs, bs, 1n+k, sm, sa, a, ta)}
+      Inl{tasks(us, g, q, s, c, e, w, n, said, cs, bs, 1n+k, sm, sa, part.has(us, ts, k, pt, a), ta)}
     case Tuple{+v, Tuple{Tuple{+vw, _}, Inr{Tuple{+ep, Tuple{_, Tuple{_, Tuple{Inr{+a}, _}}}}}}}:
-      free(g, Me.Bit(c), e, w, ts, said, cs, bs, 1n+k, v, sm, sa, vw, ep, a)
+      free(g, Me.Bit(c), e, w, us, ts, said, cs, bs, 1n+k, v, sm, sa, vw, ep, a)
 
-# LEMMA. From the state of all lanes and of the tasks after n lanes
-def which(+k: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +n: Nat, +ts: Tasks(), +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +m: U32, +d: U32, +hk: Gc.Le(1n+k, 63n), +sm: Sw.Small(N.Prog.two(g)), +sa: Says(bs, N.Prog.two(g), 1n+k), +kn: N.Lane.link(bs, N.Prog.two(g), 1n+k, G.At.epoch(), e), +ta: N.Tasks.now(ts, N.Turn{g, q, s, Me.Bit(c), e, w}, n, said, cs, bs),
-    +la: N.Lanes.now(63n, N.Turn{g, q, s, Me.Bit(c), e, w}, g, e, n, ts, said, cs, bs, p, m, d)) -> Either.way(g, Me.Bit(c), e, w, ts, said, cs, bs, 1n+k):
-  lane(k, g, q, s, c, e, w, n, ts, said, cs, bs, p, m, d, sm, sa, kn, ta, Lr.lane.at(63n, k, N.Turn{g, q, s, Me.Bit(c), e, w}, g, e, n, ts, said, cs, bs, p, m, d, la, hk))
+# LEMMA. From the state of all lanes and of the tasks us after n lanes. ts: all tasks
+def which(+k: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +n: Nat, +us: Tasks(), +ts: Tasks(), +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +m: U32, +d: U32, +hk: Gc.Le(1n+k, 63n), +sm: Sw.Small(N.Prog.two(g)), +sa: Says(bs, N.Prog.two(g), 1n+k), +kn: N.Lane.link(bs, N.Prog.two(g), 1n+k, G.At.epoch(), e), +pt: Part(us, ts), +ta: N.Tasks.now(us, N.Turn{g, q, s, Me.Bit(c), e, w}, n, said, cs, bs),
+    +la: N.Lanes.now(63n, N.Turn{g, q, s, Me.Bit(c), e, w}, g, e, n, ts, said, cs, bs, p, m, d)) -> Either.way(g, Me.Bit(c), e, w, us, ts, said, cs, bs, 1n+k):
+  lane(k, g, q, s, c, e, w, n, us, ts, said, cs, bs, p, m, d, sm, sa, kn, pt, ta, Lr.lane.at(63n, k, N.Turn{g, q, s, Me.Bit(c), e, w}, g, e, n, ts, said, cs, bs, p, m, d, la, hk))
