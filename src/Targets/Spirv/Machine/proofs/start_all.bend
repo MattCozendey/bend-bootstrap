@@ -75,9 +75,9 @@ def me.at(+l: Nat, +two: Nat, +w: Nat, +x: U32, +vs: Vals(), h: Le.Has.all(Sr.Kz
   (_, (_, (_, (_, (h5, _))))) = h
   h5
 
-def after(+q: Bool, +l: Nat, +two: Nat, +b: Bool, +u: Nat, +w: Nat, +x: U32, +vs: Vals(), +bs: Mm.Buffers, +hm: Ps.Held(vs, G.Me(), Gr.U(l)), +eq: {U32.is_ne(Gr.U(l), 0) == q : Bool}, +su: Se.Small(u), +sw: Se.Small(w), r: Sr.Came(Ps.Arm(q, Sr.Far(), Sr.Near()), Sf.Kn(l, two, w, b), l, two, b, u, vs, bs)) -> Sm.Ok(Me.Code.run(Sr.Br(), Gr.U(l), 0, 0, vs, bs)):
+def after(+q: Bool, +l: Nat, +two: Nat, +b: Bool, +u: Nat, +w: Nat, +x: U32, +vs: Vals(), +bs: Mm.Buffers, +hm: Ps.Held(vs, G.Me(), Gr.U(l)), +eq: {U32.is_ne(Gr.U(l), 0) == q : Bool}, +su: Se.Small(u), +sw: Se.Small(w), +hl: Li.Le(1n+l, 64n), r: Sr.Came(Ps.Arm(q, Sr.Far(), Sr.Near()), Sf.Kn(l, two, w, b), l, two, b, u, vs, bs)) -> Sm.Ok(Me.Code.run(Sr.Br(), Gr.U(l), 0, 0, vs, bs)):
   (+ws, (+ds, (+e, (+k, +hu)))) = r
-  Sm.ok.eq(Me.Code.run(Sr.Br(), Gr.U(l), 0, 0, vs, bs), Me.Code.run(Sr.Tail(), Gr.U(l), 0, 0, ws, ds), Sr.if.then(q, G.V(G.Me()), Sr.Far(), Sr.Near(), Sr.Tail(), Gr.U(l), vs, bs, Gr.U(l), hm, ws, ds, eq, e), Sr.tail.ok(l, two, b, u, w, ws, ds, k, su, sw, hu))
+  Sm.ok.eq(Me.Code.run(Sr.Br(), Gr.U(l), 0, 0, vs, bs), Me.Code.run(Sr.Tail(), Gr.U(l), 0, 0, ws, ds), Sr.if.then(q, G.V(G.Me()), Sr.Far(), Sr.Near(), Sr.Tail(), Gr.U(l), vs, bs, Gr.U(l), hm, ws, ds, eq, e), Sf.tail.ok(l, two, b, u, w, ws, ds, k, su, sw, hu, hl))
 
 # what the buffers say of the banks for the lane l
 def Banked(l: Nat, +two: Nat, +b: Bool, +x: U32, +bs: Mm.Buffers) -> Data:
@@ -91,9 +91,9 @@ def branch(l: Nat, +two: Nat, +b: Bool, +u: Nat, +w: Nat, +x: U32, +vs: Vals(), 
   match l:
     case 0n:
       +k0 = {(%o : Sr.Knows(Sr.Kz(0n, two, w, _), 0n, two, vs, bs); k) : Sr.Knows(Sr.Kz(0n, two, w, Me.Bit(b)), 0n, two, vs, bs)}
-      after(False{}, 0n, two, b, u, w, x, vs, bs, me.at(0n, two, w, x, vs, Sr.has.of(Sr.Kz(0n, two, w, x), 0n, two, vs, bs, k)), me.no(), su, sw, Sr.near(two, b, u, 0n, w, vs, bs, k0, Sf.says.of(two, b, u, bs, Sf.lite.of(0n, two, b, u, bs, h))))
+      after(False{}, 0n, two, b, u, w, x, vs, bs, me.at(0n, two, w, x, vs, Sr.has.of(Sr.Kz(0n, two, w, x), 0n, two, vs, bs, k)), me.no(), su, sw, hl, Sr.near(two, b, u, 0n, w, vs, bs, k0, h))
     case 1n+(+p):
-      after(True{}, 1n+p, two, b, u, w, x, vs, bs, me.at(1n+p, two, w, x, vs, Sr.has.of(Sr.Kz(1n+p, two, w, x), 1n+p, two, vs, bs, k)), me.yes(p, lane.fits(1n+p, hl)), su, sw, Sf.far(1n+p, two, b, u, w, x, vs, bs, k, h, hx, o, se, K.le.of_zero(p), hl))
+      after(True{}, 1n+p, two, b, u, w, x, vs, bs, me.at(1n+p, two, w, x, vs, Sr.has.of(Sr.Kz(1n+p, two, w, x), 1n+p, two, vs, bs, k)), me.yes(p, lane.fits(1n+p, hl)), su, sw, hl, Sf.far(1n+p, two, b, u, w, x, vs, bs, k, h, hx, o, se, K.le.of_zero(p), hl))
 
 # The words that the lane reads first
 # -----------------------------------
@@ -148,7 +148,11 @@ def Kf(+l: Nat, +two: Nat, +w: Nat) -> Le.Sets():
 def Bank.code() -> Sh.Code:
   Pd.Rest(8n, Sr.Goes.on())
 
-def bank.code() -> {Bank.code() == Ma.Let(G.Bank(), Sr.Links.word(48), Sr.Br()) : Sh.Code}:
+# whether the lane goes to the blocks that push frames in time
+def Turn.code() -> Sh.Code:
+  Pd.Rest(9n, Sr.Goes.on())
+
+def bank.code() -> {Bank.code() == Ma.Let(G.Bank(), Sr.Links.word(48), Turn.code()) : Sh.Code}:
   {==}
 
 def Reads() -> Sh.Code:
@@ -161,12 +165,16 @@ def reads.is() -> {Sr.Goes.on() == Ma.Let(Ma.Run(), G.K(1), Reads()) : Sh.Code}:
 def Rest.ready(+l: Nat, +two: Nat, +b: Bool, +u: Nat, +bs: Mm.Buffers) -> Data:
   K.P2(Sm.Facts(l, two, b, u, bs), K.P2(Sigma<&2, &2, U32, x => K.P2(Bt.Slot.is(bs, two, l, 48n, x), Banked(l, two, b, x, bs))>, Sigma<&2, &2, U32, e => Bt.Slot.is(bs, two, 0n, Nat.add(50n, A.One(b)), e)>))
 
+def turn.go(+l: Nat, +two: Nat, +b: Bool, +u: Nat, +w: Nat, +x: U32, +vs: Vals(), +bs: Mm.Buffers, +hf: Sm.Facts(l, two, b, u, bs), +hx: Bt.Slot.is(bs, two, l, 48n, x), o: Banked(l, two, b, x, bs), se: Sigma<&2, &2, U32, e => Bt.Slot.is(bs, two, 0n, Nat.add(50n, A.One(b)), e)>, +su: Se.Small(u), +sw: Se.Small(w), +hl: Li.Le(1n+l, 64n), r: Walked(1n, Turn.code(), Sr.Kz(l, two, w, x), l, two, vs, bs)) -> Sm.Ok(Me.Code.run(Turn.code(), Gr.U(l), 0, 0, vs, bs)):
+  (+ws, (+e, +k)) = r
+  Sm.ok.eq(Me.Code.run(Turn.code(), Gr.U(l), 0, 0, vs, bs), Me.Code.run(Sr.Br(), Gr.U(l), 0, 0, ws, bs), e, branch(l, two, b, u, w, x, ws, bs, k, hf, hx, o, se, su, sw, hl))
+
 def bank.read(+l: Nat, +two: Nat, +b: Bool, +u: Nat, +w: Nat, +vs: Vals(), +bs: Mm.Buffers, +su: Se.Small(u), +sw: Se.Small(w), +hl: Li.Le(1n+l, 64n), +k: Sr.Knows(Sr.Kr(l, two, w), l, two, vs, bs), h: Rest.ready(l, two, b, u, bs)) -> Sm.Ok(Me.Code.run(Bank.code(), Gr.U(l), 0, 0, vs, bs)):
   (+hf, ((+x, (+hx, o)), se)) = h
   +us = Sr.Kr(l, two, w)
   +ws = Me.With(U32, vs, G.Bank(), 0, x)
-  Sm.ok.eq(Me.Code.run(Bank.code(), Gr.U(l), 0, 0, vs, bs), Me.Code.run(Sr.Br(), Gr.U(l), 0, 0, ws, bs), Tu.set.of(G.Bank(), Sr.Links.word(48), Sr.Br(), Gr.U(l), vs, bs, x, Sr.word.at(us, l, two, vs, bs, Gr.U(l), k, 48n, x, hx)),
-    branch(l, two, b, u, w, x, ws, bs, Sr.knows.more(us, l, two, vs, bs, G.Bank(), x, k, {==}, {==}), hf, hx, o, se, su, sw, hl))
+  Sm.ok.eq(Me.Code.run(Bank.code(), Gr.U(l), 0, 0, vs, bs), Me.Code.run(Turn.code(), Gr.U(l), 0, 0, ws, bs), Tu.set.of(G.Bank(), Sr.Links.word(48), Turn.code(), Gr.U(l), vs, bs, x, Sr.word.at(us, l, two, vs, bs, Gr.U(l), k, 48n, x, hx)),
+    turn.go(l, two, b, u, w, x, ws, bs, hf, hx, o, se, su, sw, hl, walk(1n, Turn.code(), Sr.Kz(l, two, w, x), l, two, ws, bs, Sr.knows.more(us, l, two, vs, bs, G.Bank(), x, k, {==}, {==}), {==})))
 
 def bank.go(+l: Nat, +two: Nat, +b: Bool, +u: Nat, +w: Nat, +vs: Vals(), +bs: Mm.Buffers, +su: Se.Small(u), +sw: Se.Small(w), +hl: Li.Le(1n+l, 64n), +h: Rest.ready(l, two, b, u, bs), r: Walked(7n, Reads(), Sr.Kr(l, two, w), l, two, vs, bs)) -> Sm.Ok(Me.Code.run(Reads(), Gr.U(l), 0, 0, vs, bs)):
   (+ws, (+e, +k)) = r

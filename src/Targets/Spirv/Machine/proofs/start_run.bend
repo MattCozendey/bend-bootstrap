@@ -1,7 +1,7 @@
 # The first code of the lane machine has a meaning: the run
 # =========================================================
 #
-# The parts of Group.start of ../group.bend, from the last one back. A lane but the first one finds the bank, hears of the epoch, says a word again and reads how large its piece is; the first lane reads its own words. Then a
+# The parts of Group.start of ../group.bend, from the last one back. A lane but the first one finds the bank, hears of the epoch and reads how large its piece is; the first lane reads its own words. Then each lane says its word again, and a
 # lane that is free begins to read the board.
 
 import Base
@@ -68,7 +68,7 @@ def Goes.on() -> Sh.Code:
   Ps.First(Pd.Rest(2n, S0()))
 
 def Br() -> Sh.Code:
-  Pd.Rest(9n, Goes.on())
+  Pd.Rest(10n, Goes.on())
 
 def Far() -> Sh.Code:
   Ps.First(Br())
@@ -82,14 +82,11 @@ def Tail() -> Sh.Code:
 def Far1() -> Sh.Code:
   Pd.Rest(1n, Far())
 
-def Far2() -> Sh.Code:
+def Far3() -> Sh.Code:
   Pd.Rest(1n, Far1())
 
-def Far3() -> Sh.Code:
-  Pd.Rest(1n, Far2())
-
 def Say() -> Sh.Code:
-  Ps.First(Far2())
+  Ps.First(Tail())
 
 def Say1() -> Sh.Code:
   Ps.First(Say())
@@ -114,16 +111,20 @@ def Piece.exp() -> Sh.Exp:
 def Board.exp() -> Sh.Exp:
   T.X(G.Board(G.V(G.Me()), G.K(0)))
 
-def br.is() -> {Br() == Sh.Code.if{G.V(G.Me()), Far(), Near(), Sh.Code.if{G.V(G.T()), Begin(), Ma.End(), Ma.End()}} : Sh.Code}:
+def br.is() -> {Br() == Sh.Code.if{G.V(G.Me()), Far(), Near(), Sh.Code.if{Sh.Exp.k{1}, Say(), Ma.End(), Sh.Code.if{G.V(G.T()), Begin(), Ma.End(), Ma.End()}}} : Sh.Code}:
   {==}
 
-def far.is() -> {Far() == Ma.Let(G.Bank(), Rn.Bank.exp(), Sh.Code.if{Sh.Exp.k{1}, G.Group.slice(G.Epoch.see()), Ma.End(), Sh.Code.if{Sh.Exp.k{1}, Say(), Ma.End(), Far3()}}) : Sh.Code}:
+def far.is() -> {Far() == Ma.Let(G.Bank(), Rn.Bank.exp(), Sh.Code.if{Sh.Exp.k{1}, G.Group.slice(G.Epoch.see()), Ma.End(), Far3()}) : Sh.Code}:
   {==}
 
 def far3.is() -> {Far3() == Ma.Let(G.Piece(), Piece.exp(), Ma.Let(G.T(), Ma.And(Board.exp(), G.K(29)), Ma.End())) : Sh.Code}:
   {==}
 
-def say.is() -> {Say() == Sh.Code.if{Links.word(104), Ma.Put(1, Ma.Shr(Links.word(104), 2), Links.word(105), Ma.Put(0, Mine(104), G.K(0), Ma.End())), Ma.End(), Ma.End()} : Sh.Code}:
+# whether the lane says its word again: there is one, and it was said in the other bank
+def Again.exp() -> Sh.Exp:
+  Ma.And(Ma.Ne(Links.word(104), G.K(0)), Ma.Ne(Ma.And(Ma.Shr(Links.word(104), 2), G.K(1)), G.V(G.Bank())))
+
+def say.is() -> {Say() == Sh.Code.if{Again.exp(), Ma.Put(1, Ma.Shr(Links.word(104), 2), Links.word(105), Ma.Put(0, Mine(104), G.K(0), Ma.End())), Ma.End(), Ma.End()} : Sh.Code}:
   {==}
 
 # What a lane knows
@@ -335,16 +336,12 @@ def begin.ok(+l: Nat, +two: Nat, +b: Bool, +u: Nat, +w: Nat, +vs: Vals(), +bs: M
   (+kn, +hw) = k
   begin.end(l, two, vs, bs, ws => Bt.Cleared(ws), ws => Bt.Vars.has(ws, G.J(), Gr.U(Nat.min(u, w))), ws => Bt.Vars.but(Con{G.J(), Bt.Read.vars()}, vs, ws), Bg.begins.of(vs, bs, l, two, b, u, w, r, kn, su, sw, hw, hu))
 
-def tail.ok(+l: Nat, +two: Nat, +b: Bool, +u: Nat, +w: Nat, +vs: Vals(), +bs: Mm.Buffers, +k: Knows(Kz(l, two, w, Me.Bit(b)), l, two, vs, bs), +su: Se.Small(u), +sw: Se.Small(w), +hu: Says(two, b, u, bs)) -> Sm.Ok(Me.Code.run(Tail(), Gr.U(l), 0, 0, vs, bs)):
-  +r = room.vars(Kz(l, two, w, Me.Bit(b)), l, two, vs, bs, k)
-  when.ok(G.V(G.T()), Begin(), Gr.U(l), vs, bs, Su.var.sure(Me.At(U32, vs, G.T(), 0), Le.there(vs, G.T(), r, {==})), begin.ok(l, two, b, u, w, vs, bs, r, begins.known(l, two, b, w, vs, bs, k), su, sw, hu))
-
 # The first lane
 # --------------
 
 # a code ran, and the lane knows us then
 def Came(+c: Sh.Code, +us: Le.Sets(), +l: Nat, +two: Nat, +b: Bool, +u: Nat, +vs: Vals(), +bs: Mm.Buffers) -> Data:
-  Sigma<&2, &2, Vals(), ws => Sigma<&2, &2, Mm.Buffers, ds => K.P2({Me.Code.run(c, Gr.U(l), 0, 0, vs, bs) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}, K.P2(Knows(us, l, two, ws, ds), Says(two, b, u, ds)))>>
+  Sigma<&2, &2, Vals(), ws => Sigma<&2, &2, Mm.Buffers, ds => K.P2({Me.Code.run(c, Gr.U(l), 0, 0, vs, bs) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}, K.P2(Knows(us, l, two, ws, ds), Sm.Facts(l, two, b, u, ds)))>>
 
 def has.same(us: Le.Sets(), +vs: Vals(), +ws: Vals(), h: Le.Has.all(us, vs), s: Su.Same(Names(us), vs, ws)) -> Le.Has.all(us, ws):
   match us h s:
@@ -353,10 +350,10 @@ def has.same(us: Le.Sets(), +vs: Vals(), +ws: Vals(), h: Le.Has.all(us, vs), s: 
     case Con{Le.Known{+i, +x}, +rest} Tuple{e, es} Tuple{+f, fs}:
       (Equal.trans(Maybe<&2, U32>, Me.At(U32, ws, i, 0), Me.At(U32, vs, i, 0), Some{x}, f, e), has.same(rest, vs, ws, es, fs))
 
-def near.end(+us: Le.Sets(), +l: Nat, +two: Nat, +b: Bool, +u: Nat, +vs: Vals(), +bs: Mm.Buffers, h: Le.Has.all(us, vs), +hu: Says(two, b, u, bs), r: Su.Runs(Near(), Gr.U(l), Su.On(), l, two, False{}, Names(us), vs, bs)) -> Came(Near(), us, l, two, b, u, vs, bs):
+def near.end(+us: Le.Sets(), +l: Nat, +two: Nat, +b: Bool, +u: Nat, +vs: Vals(), +bs: Mm.Buffers, h: Le.Has.all(us, vs), +hu: Sm.Facts(l, two, b, u, bs), r: Su.Runs(Near(), Gr.U(l), Su.On(), l, two, False{}, Names(us), vs, bs)) -> Came(Near(), us, l, two, b, u, vs, bs):
   (+ws, (+ds, (+e, (+he, (sm, +wr))))) = r
-  (ws, (ds, (e, ((he, has.same(us, vs, ws, h, sm)), (%Equal.sym(Mm.Buffers, ds, bs, wr) : Says(two, b, u, _); hu)))))
+  (ws, (ds, (e, ((he, has.same(us, vs, ws, h, sm)), (%Equal.sym(Mm.Buffers, ds, bs, wr) : Sm.Facts(l, two, b, u, _); hu)))))
 
-def near(+two: Nat, +b: Bool, +u: Nat, +l: Nat, +w: Nat, +vs: Vals(), +bs: Mm.Buffers, +k: Knows(Kz(l, two, w, Me.Bit(b)), l, two, vs, bs), +hu: Says(two, b, u, bs)) -> Came(Near(), Kz(l, two, w, Me.Bit(b)), l, two, b, u, vs, bs):
+def near(+two: Nat, +b: Bool, +u: Nat, +l: Nat, +w: Nat, +vs: Vals(), +bs: Mm.Buffers, +k: Knows(Kz(l, two, w, Me.Bit(b)), l, two, vs, bs), +hu: Sm.Facts(l, two, b, u, bs)) -> Came(Near(), Kz(l, two, w, Me.Bit(b)), l, two, b, u, vs, bs):
   +us = Kz(l, two, w, Me.Bit(b))
   near.end(us, l, two, b, u, vs, bs, has.of(us, l, two, vs, bs, k), hu, Su.calm(Near(), Gr.U(l), Su.On(), l, two, False{}, Names(us), vs, bs, here.of(us, l, two, vs, bs, k), {==}))
