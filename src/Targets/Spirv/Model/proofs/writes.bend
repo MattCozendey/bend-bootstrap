@@ -478,3 +478,45 @@ def step(+live: H.Live, +lo: Nat, +hi: Nat, l: Ln.Lane, +c: Ln.Code, +bs: Mm.Buf
       finish(live, lo, hi, e, Ln.Lane{me, vs, xs, fs, b, Nil{}, e, x, n}, c, bs)
     case Ln.Lane{+me, +vs, +xs, +fs, +b, Con{+i, +rest}, +e, +x, 1n++n}:
       run(live, lo, hi, i, Ln.Lane{me, vs, xs, fs, b, rest, e, x, n}, c, bs, asked.ins(live, lo, hi, i, me, vs, xs, fs, b, rest, e, x, n, c, h))
+
+# The lane that the order chooses
+# -------------------------------
+
+def Lanes() -> Data:
+  List<&2, Ln.Lane>
+
+# the memory m after some steps of a dispatch
+def On(-live: H.Live, -lo: Nat, -hi: Nat, m: MB(), r: Ds.Run) -> Type:
+  match r:
+    case Ds.Run.unsupported{}:
+      Unit
+    case Ds.Run.on{_, bs}:
+      Kp.Stays(live, lo, hi, m, Mm.Buffers.at(bs, 1))
+
+def after(+live: H.Live, +lo: Nat, +hi: Nat, +m: MB(), s: Maybe<&2, Ln.Stepped>, -before: Lanes(), -rest: Lanes(), h: Kp.Each(Ln.Stepped, Kept(live, lo, hi, m), s)) -> On(live, lo, hi, m, Ds.Run.after(s, before, rest)):
+  match s:
+    case None{}:
+      Unit{}
+    case Some{Ln.Stepped{None{}, _}}:
+      h
+    case Some{Ln.Stepped{Some{_}, _}}:
+      h
+
+def lane(+live: H.Live, +lo: Nat, +hi: Nat, ls: Lanes(), -before: Lanes(), +c: Ln.Code, +bs: Mm.Buffers, h: {Sh.Spirv.lane(live, List.head(&2, Ln.Lane, ls), c, lo, hi) == True{} : Bool}) ->
+  On(live, lo, hi, Mm.Buffers.at(bs, 1), Ds.Run.lane(ls, before, c, bs)):
+  match ls:
+    case Nil{}:
+      Kp.stays.refl(live, lo, hi, Mm.Buffers.at(bs, 1))
+    case Con{+l, +rest}:
+      after(live, lo, hi, Mm.Buffers.at(bs, 1), Ln.Lane.step(l, c, bs), before, rest, step(live, lo, hi, l, c, bs, h))
+
+def get.head(xs: Lanes(), n: Nat) -> {List.get(&2, Ln.Lane, xs, n) == List.head(&2, Ln.Lane, List.drop(&2, Ln.Lane, xs, n)) : Maybe<&2, Ln.Lane>}:
+  match xs n:
+    case Nil{} 0n:
+      {==}
+    case Nil{} 1n+_:
+      {==}
+    case Con{_, _} 0n:
+      {==}
+    case Con{_, rest} 1n+p:
+      get.head(rest, p)
