@@ -14,6 +14,11 @@ import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
 import ./gc_lin.bend as L
 import ./gc_does.bend as D
+import ./gc_keep.bend as Kp
+import ./gc_write.bend as Wr
+import ./gc_young.bend as Yo
+import ./gc_marks.bend as Mk
+import ./gc_reach.bend as Re
 import ./gc_ops.bend as O
 import ./gc_fits.bend as Ft
 import ./gc_held.bend as Hd
@@ -23,6 +28,8 @@ import ./gc_major.bend as Mj
 import ./gc_room.bend as Rm
 import ./lane_regs.bend as R
 import ./lane_room.bend as Lm
+import ./lane_shown.bend as Sh
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Places
 # ------
@@ -223,3 +230,72 @@ def major.low(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.L
   (e, ((Nt.Wd.num{u}, (O.span(top, t, tt, Ft.below(u, end, c, uu)), (Nt.Wd.adr{Nat.add(u, d)}, (top.exp(y, b, u, end, c, ue), (Nt.Wd.adr{Full.of(y, b, o, d, u, full)}, (full.exp(y, us, b, o, d, u, full, eo1, Mj.far.exp(y, d, u, end, c, slack, uu, ue)),
     (Nt.Wd.adr{Olds(y, b, o)}, (olds.exp(y, us, b, o, eo1), (Nt.Wd.adr{d}, (dest.exp(y, b), (Nt.Wd.adr{Wide(y, Olds(y, b, o), d, u)}, (wide.exp(y, With.old(us, Olds(y, b, o)), Olds(y, b, o), d, u, end, c, slack, uu, ue, K.le.trans(Olds(y, b, o), d, Nat.add(u, d), od, L.le.up(u, d)), get.set(us, 5n, Nt.Wd.adr{Olds(y, b, o)})),
       ([Nt.Wd.adr{d}, Nt.Wd.num{a}], (args.exp(y, b, a), run)))))))))))))), got))
+
+# What a lane sees after it
+# -------------------------
+
+def Spots() -> Data:
+  List<&2, Sp.Spot>
+
+def high.fit(ps: Spots(), +lo: Nat, +hi: Nat, +four: Sp.Le(4n, lo), h: Sp.Spots.fit(ps, lo, hi)) -> Sh.High(ps):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+a, _}, +rest} Tuple{_, Tuple{_, +f}}:
+      (K.le.trans(4n, lo, a, four, Wr.fit.le(rest, lo, a, f)), high.fit(rest, lo, a, four, f))
+
+def high.shut(ps: Spots(), +lo: Nat, +b: Nat, +four: Sp.Le(4n, lo), h: Yo.Shut(ps, lo, b)) -> Sh.High(ps):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+a, 0n}, +rest} Tuple{_, +f}:
+      (K.le.trans(4n, lo, a, four, Wr.fit.le(rest, lo, a, f)), high.fit(rest, lo, a, four, f))
+    case Con{Sp.Spot{_, 1n+_}, _} f:
+      match f:
+
+def high.app(ps: Spots(), +qs: Spots(), a: Sh.High(ps), b: Sh.High(qs)) -> Sh.High(Kp.app(ps, qs)):
+  match ps a:
+    case Nil{} _:
+      b
+    case Con{Sp.Spot{_, _}, rest} Tuple{h, t}:
+      (h, high.app(rest, qs, t, b))
+
+# what the collector says of js, shown cells that are closed, is what the lane sees with all shown cells
+def sees.of(+ws: Sp.Tree, +m0: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +own: Spots(), +js: Spots(), +ks: Spots(), +r: Nat, +c: Sh.Cells(js), cl: Sh.Closed(js, js, m0), +s: Sh.Sub(js, ks), +hk: Sh.High(ks), ho: Sh.High(own), st: Sh.Stays(ks, m0, m),
+  h: Sp.Holds.list(ws, m, Nil{}, Kp.app(own, js), r)) -> Sh.Sees.list(ws, m, Nil{}, own, ks, r):
+  (+sa, bot) = st
+  +sj = Sh.same.sub(js, ks, m0, m, sa, s)
+  +hj = Sh.high.sub(js, ks, hk, s)
+  Sh.widen(ws, m, Nil{}, own, js, ks, s, Sp.At.list{r}, Sh.gc.sees(ws, m, own, js, c, Sh.closed.stay(js, js, m0, m, (sj, bot), sj, cl), high.app(own, js, ho, hj), hj, Sp.At.list{r}, h))
+
+def stays.trans(+ks: Spots(), +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +o: List<&2, Nt.Wd>, a: Sh.Stays(ks, m, n), b: Sh.Stays(ks, n, o)) -> Sh.Stays(ks, m, o):
+  (sa, ba) = a
+  (sb, bb) = b
+  (Kp.same.trans(ks, m, n, o, sa, sb), Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(2n, o, Rt.Bottom.frame()), Hp.Mem.words(2n, n, Rt.Bottom.frame()), Hp.Mem.words(2n, m, Rt.Bottom.frame()), bb, ba))
+
+# Memory of one lane
+# ------------------
+
+# what is known only when memory is counted: then nothing goes to another place, the places are those of the layout, and the cells ys, with the roots, have room below t
+def Counted(lq: Sp.Lim, +y: Rt.Layout, +ys: Spots(), +n: Nat, +b: Nat, +o: Nat, +t: Nat) -> Data:
+  match lq:
+    case Sp.Lim.none{}:
+      Unit
+    case Sp.Lim.most{_, _}:
+      Sp.And({Dest(y, b) == b : Nat}, Sp.And({o == Rt.Layout.old(y) : Nat}, Sp.Le(Nat.add(Mk.Size(ys), Nat.add(n, b)), t)))
+
+# the bounds after the slide
+def bound.of(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +full: Nat, +xs: Sp.Tree, +ys: Spots(), +a: Nat, +t: Nat, +top: Nat, +b: Nat, +o: Nat, +end: Nat, co: Counted(lq, y, ys, Sp.Tree.count(xs), b, o, t), bd: Re.Bound(y, lq, g, full), k: Sp.Lim.asks(lq, xs, a), lt: Mj.Later(y, lq, b, a, t, end),
+  +tt: Sp.Le(t, top), +tens: Sp.Le(top, Nat.add(Mk.Size(ys), Nat.add(Sp.Tree.count(xs), t))), +le: Sp.Le(top, Nat.add(Sp.Tree.words(xs), Nat.add(Sp.Tree.count(xs), t))), +few: Sp.Le(Sp.Tree.count(xs), Nu.n40())) ->
+  Mj.Low.bound(y, lq, g, a, Dest(y, b), Nat.sub(top, t), Full.of(y, b, o, Dest(y, b), Nat.sub(top, t), full), end):
+  match lq co bd k lt:
+    case Sp.Lim.none{} _ _ _ _:
+      (Unit{}, Unit{})
+    case Sp.Lim.most{+l, +a0} Tuple{+ed, Tuple{+eo, +sz}} +bd0 +k0 +lt0:
+      +u = Nat.sub(top, t)
+      +q = {Sp.Lim.most{l, a0} : Sp.Lim}
+      +tu = K.le.sub(t, top, tt)
+      +ub = Mj.under.le(u, t, top, Mk.Size(ys), Sp.Tree.count(xs), b, L.le.eq(Nat.add(u, t), top, Equal.trans(Nat, Nat.add(u, t), Nat.add(t, u), top, K.add.comm(u, t), tu)), tens, sz)
+      %Equal.sym(Nat, Dest(y, b), b, ed) : Mj.Low.bound(y, q, g, a, _, u, Full.of(y, b, o, _, u, full), end)
+      %Equal.sym(Nat, o, Rt.Layout.old(y), eo) : Mj.Low.bound(y, q, g, a, b, u, Full.of(y, b, _, b, u, full), end)
+      Mj.bound.low(Nat.is_eq(b, Rt.Layout.old(y)), y, q, g, full, xs, a, t, top, b, u, end, bd0, k0, lt0, {==}, L.le.eq(Nat.add(t, u), top, tu), le, few, ub)
