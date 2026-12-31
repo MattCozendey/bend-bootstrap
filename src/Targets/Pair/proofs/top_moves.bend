@@ -212,12 +212,12 @@ def acts.from(-l: L.Link, -m: L.Link, +e: F.E(l, m), x: L.Acting, +h: Acts(m, x)
     case L.Acting{+n, L.Act.wake{_}}: F.tr(l, m, n, e, h)
     case L.Acting{+n, L.Act.idle{}}: F.tr(l, m, n, e, h)
 
-def woken.act(+l: L.Link, x: L.Woken, -other: L.Link -> L.Acting, +e: F.E(l, Woken.l(x)), go: @+m: L.Link -> Acts(m, other(m))) -> Acts(l, L.Woken.act(x, other)):
+def woken.act(+l: L.Link, x: L.Woken, other: L.Link -> L.Acting, +e: F.E(l, Woken.l(x)), go: @+m: L.Link -> Acts(m, other(m))) -> Acts(l, L.Woken.act(x, other)):
   match x:
     case L.Woken{_, Some{_}}: e
     case L.Woken{+m, None{}}: acts.from(l, m, e, other(m), go(m))
 
-def runs.act(b: Bool, +l: L.Link, +w: L.Who, -other: L.Link -> L.Acting, +e: {L.Side.runs(L.Link.side(l, w)) == b : Bool}, go: @+m: L.Link -> Acts(m, other(m))) -> Acts(l, L.Runs.act(b, l, w, other)):
+def runs.act(b: Bool, +l: L.Link, +w: L.Who, other: L.Link -> L.Acting, +e: {L.Side.runs(L.Link.side(l, w)) == b : Bool}, go: @+m: L.Link -> Acts(m, other(m))) -> Acts(l, L.Runs.act(b, l, w, other)):
   match b:
     case True{}: Tuple{{==}, Equal.trans(Bool, Flag.runs(at(F.flags(l), w)), L.Side.runs(L.Link.side(l, w)), True{}, Equal.sym(Bool, L.Side.runs(L.Link.side(l, w)), Flag.runs(at(F.flags(l), w)), runs.is(l, w)), e)}
     case False{}: woken.act(l, L.Link.near(l, w), other, near(l, w), go)
