@@ -20,6 +20,7 @@ import ./lanes_tasks_said.bend as Td
 import ./lanes_all.bend as S
 import ./lanes_all_proof.bend as P
 import ./lanes_all_more.bend as M
+import ./lanes_far.bend as Fa
 import ./lanes_real.bend as R
 import ./lanes_end.bend as E
 import ./lanes_end_proof.bend as Ep
@@ -235,3 +236,7 @@ def shown.over() -> T.Comes(Stuck.bs(), Stuck.start(), Fl.Step.stuck{}) &
 # The offer that the lane 1 takes is one of the program
 def shown.real() -> R.Own.real(Bs(), Start(), Some{T.Own{1n, Off(), Nil{}}}):
   R.new()(Bs(), Start(), None{}, T.Hand.runs{0n}, T.Point.call{Call.a()}, Nil{}, Nil{}, 1n, Off(), T.Phase.given{}, Nil{}, {==}, offers(T.Phase.given{}, {==}), Unit{})
+
+# The first call of the program, with what the law block says of it
+def shown.far() -> T.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Call.f()}, Ent(T.Phase.given{})}):
+  Fa.far()(Bs(), Start(), None{}, 0n, Call.a(), Call.f(), Ent(T.Phase.given{}), 0n, Fl.State{Fl.Code.ret{Fl.Atom.imm{Five()}}, Fl.Val.nil{}, [Fr()]}, offers(T.Phase.given{}, {==}), (({==}, (Nil{}, {==})), ({==}, {==})), {==}, Unit{}, ((Nil{}, {==}), Unit{}))
