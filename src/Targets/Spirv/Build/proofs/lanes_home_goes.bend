@@ -1,7 +1,7 @@
 # lanes: the way back gives the state
 # ===================================
 #
-# Home.law of lanes_home.bend says N.Root.back from three things. This law gives them, from the state in which the host refused memory (Stand) and the turn with Back.go (lanes_home_kept.bend). m is a memory whose words are there: of it only the bottom
+# Aside.law of lanes_home_aside.bend says N.Root.aside from three things. This law gives them, from the state in which the host refused memory (Stand) and the turn with Back.go (lanes_home_kept.bend). m is a memory whose words are there: of it only the bottom
 # frame and the words between the start of the old space and the word b count, which no lane writes since the checkpoint.
 
 import Base
@@ -89,4 +89,4 @@ def Goes.law() -> Type:
     {N.Prog.layout(g) == Tu.layout() : Rt.Layout} -> {Eg.Fix.layout(q) == N.Prog.layout(g) : Rt.Layout} -> Boa.Fits(N.Prog.two(g)) -> {N.Prog.nums(g) == Lw.Marked(N.Prog.nums(g), Hm.Prog.marks(g)) : Lr.Nums} -> {N.Prog.two(g) == Nat.double(Hm.Prog.top(g)) : Nat} ->
       Hk.Ready(flat, vs, bs, N.Prog.two(g), n, tb, i, z, le) -> S.Link.is(bs, N.Prog.two(g), G.At.epoch(), ep) -> Eg.Kept(q, N.Prog.nums(g), N.Prog.layout(g), N.Prog.two(g), m, bs, c, b, h, a, fw, ws) -> Eg.Sure(N.Prog.layout(g), m, b, h, a, ws) -> {List.length(&2, Nt.Wd, ws) == U32.to_nat(ar) : Nat} -> Ends(h, e) ->
         Cells(N.Prog.nums(g), Hm.Prog.marks(g), N.Prog.layout(g), b, m, f, bs) -> Rest(flat, N.Prog.nums(g), Ss.Fix.max(q), N.Prog.layout(g), Hm.Prog.top(g), N.Prog.two(g), b, e, p, next, f, bs) -> Loader(N.Prog.nums(g), Hm.Prog.top(g), fw, ar, k, z, kc, bs) ->
-          Hp.Ex(Mm.Buffers, cs => Hp.Ex(Mm.Buffers, ds => Gc.And(Hk.Runs(flat, vs, bs, N.Prog.two(g), n, tb, i, z, le, cs, ds), N.Root.back(g, q, U32.add(ep, 1), c, ds))))
+          Hp.Ex(Mm.Buffers, cs => Hp.Ex(Mm.Buffers, ds => Gc.And(Hk.Runs(flat, vs, bs, N.Prog.two(g), n, tb, i, z, le, cs, ds), N.Root.aside.far(None{}, g, q, U32.add(ep, 1), c, b, ds))))

@@ -132,10 +132,30 @@ def new(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +r: U32, +e: U32, +a: S.Al
     case Inr{Tuple{+c, Tuple{x, Tuple{y, Tuple{Tuple{z, u}, f}}}}}:
       Inr{(c, (x, (y, ((back(i, g, q, U32.inc(e), c, bs, z), u), f))))}
 
+# the same while others still work
+def halts.first(i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +b: Nat, +cs: S.Cells, +v: Mm.Buffers, h: N.Halts.first.far(i, g, q, c, ck, b, cs, v)) -> N.Halts.first.far(None{}, g, q, c, ck, b, cs, v):
+  match i h:
+    case None{} h:
+      h
+    case Some{_} Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+last, Tuple{+ps, Tuple{_, r}}}}}}}:
+      (x, (z, (u, (w, (last, (ps, r))))))
+
+def aside(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +e: U32, +c: Ss.Call, +b: Nat, +bs: Mm.Buffers, h: N.Root.aside.far(i, g, q, e, c, b, bs)) -> N.Root.aside.far(None{}, g, q, e, c, b, bs):
+  match h:
+    case Tuple{+m, Tuple{+x, Tuple{p, Tuple{Tuple{a, Tuple{d, Tuple{+v, Tuple{a1, Tuple{a2, Tuple{a3, a4}}}}}}, f}}}}:
+      (m, (x, (p, ((a, (d, (v, (a1, (a2, (a3, comes(i, g, 0n, None{}, c, Nil{}, S.Cells{m, Nil{}, Nil{}, [S.Lane{0n, x}]}, x, v, a4))))))), f))))
+
+def stood(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +r: U32, +e: U32, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, h: N.Root.stood.far(i, g, q, r, e, a, cs, bs)) -> N.Root.stood.far(None{}, g, q, r, e, a, cs, bs):
+  match h:
+    case Tuple{+b, Tuple{p, Inl{Tuple{+c, Tuple{x, Tuple{Tuple{+v, Tuple{y, z}}, u}}}}}}:
+      (b, (p, Inl{(c, (x, ((v, (y, halts.first(i, g, q, c, N.All.check(a), b, cs, v, z))), u)))}))
+    case Tuple{+b, Tuple{p, Inr{Tuple{+c, Tuple{x, Tuple{y, Tuple{Tuple{z, u}, f}}}}}}}:
+      (b, (p, Inr{(c, (x, (y, ((aside(i, g, q, U32.inc(e), c, b, bs, z), u), f))))}))
+
 def off(+i: Maybe<&2, N.Far>, t: N.Turn, +o: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, h: N.Mid.off.far(i, t, o, w0, a, bs)) -> N.Mid.off(t, o, w0, a, bs):
   match t h:
     case N.Turn{+g, +q, +s, +r, +e, +w} Tuple{+cs, Tuple{+p, Tuple{+k, Tuple{+c, Tuple{x1, Tuple{x2, Tuple{x3, Tuple{x4, Tuple{y, z}}}}}}}}}:
-      (cs, (p, (k, (c, (x1, (x2, (x3, (x4, (new(i, g, q, r, e, a, bs, y), z)))))))))
+      (cs, (p, (k, (c, (x1, (x2, (x3, (x4, (stood(i, g, q, r, e, a, cs, bs, y), z)))))))))
 
 def mid.stop(+i: Maybe<&2, N.Far>, t: N.Turn, +o: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, h: N.Mid.stop.far(i, t, o, w0, a, bs)) -> N.Mid.stop(t, o, w0, a, bs):
   match t h:
