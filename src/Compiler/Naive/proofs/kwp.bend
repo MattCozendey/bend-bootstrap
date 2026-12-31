@@ -55,7 +55,7 @@ def k.lam.fld(bf: Bool, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&
     case False{}:
       +rest = {Con{Nv.Pend.fields{Pd.flen(fs), t}, Pd.sdx(xs)} : List<&2, Nv.Pend>}
       +o = Pd.OU(sg, b, Gh.G.con{Nv.Lam.is_raw(Cd.Quan.is_dead(q0), Con{Nv.Pend.field{t}, rest}), a, es}, me, rest)
-      Kt.KW.none{K.kr.of1(kd, Pd.stP(sg, Bk.Term.Lam{q0, b}, es, me, Z, Y, Pd.Pn.fld{t, q, r, a, fs, xs}, kf), Cd.Step.stuck{}, N.lam.field.data(me, Z, q0, t, rest, o, kd, Gh.val(sg, a), N3.fds(Pd.fvs(sg, fs), Pd.plx(sg, Pd.cat(xs, Y))), Gh.val(sg, es), kf, ef)),
+      Kt.KW.none{N.lam.field.data(me, Z, q0, t, rest, o, kd, Gh.val(sg, a), N3.fds(Pd.fvs(sg, fs), Pd.plx(sg, Pd.cat(xs, Y))), Gh.val(sg, es), kf, ef),
         Ev.lam.no(Nv.Me.tree(me), ds, q0, b, Gh.te(es), El.Quan.fld(r, q), Gh.tm(a), Con{El.Arg{q, Pd.bt(fs)}, Pd.agx(Pd.cat(xs, Y))},
           Kt.binds.f(q0, El.Quan.fld(r, q), Gh.tm(a), Equal.trans(Bool, El.Quan.fits(q0, Gh.tm(a)), N.fits(q0, Gh.val(sg, a)), False{}, Equal.sym(Bool, N.fits(q0, Gh.val(sg, a)), El.Quan.fits(q0, Gh.tm(a)), eg), ef)),
           Kt.vx.q(Nv.Me.tree(me), El.Quan.fld(r, q), ds, Gh.tm(a), Kt.vx.of(Nv.Me.tree(me), t, Bk.Quan.Q1{}, a, ds, hx)))}

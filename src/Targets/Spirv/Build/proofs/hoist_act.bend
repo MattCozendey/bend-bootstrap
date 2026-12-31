@@ -98,7 +98,7 @@ def late(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), +g: 
       (%Equal.sym(Vm(), Fl.Atom.vals(Fl.Val.con{Fl.Val.opq{}, vs}, as), Some{r}, e2) : {Fl.State{C(c, t), e, X(st, ps, Con{Fl.Frame{g, r}, fs})} == Fl.State{C(c, t), e, Con{Fl.Frame{g, Maybe.default(&2, Fl.Val, _, Fl.Val.nil{})}, X(st, ps, fs)}} : Fl.State};
         Equal.cong(Frs(), Fl.State, z => Fl.State{C(c, t), e, z}, X(st, ps, Con{Fl.Frame{g, r}, fs}), Con{Fl.Frame{g, r}, X(st, ps, fs)}, stack.none(st, ps, g, r, fs, n))))))))))
 
-def ret.early.if(z: Bool, +st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), +g: Nt.Fn, +as: E.Atoms(), +c: Fl.Code, +n: Nat, +v: Fl.Val, +vs: Fl.Val, +fs: Frs(), +q: {Nat.is_eq(n, 1n+Fl.Val.length(vs)) == z : Bool}, +w: E.Where(ps, h, all, t), +o: Tr(H.Code.is_framed(Fl.Code.push{g, as, c}, h, all)), +i: Tr(Gb.Atoms.are_early(as)), +b: Tr(H.Atoms.are_below(as, n)), +m: {At(ps, g) == None{} : Hm()}) ->
+def ret.early.if(z: Bool, +st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), +g: Nt.Fn, +as: E.Atoms(), +c: Fl.Code, +n: Nat, +v: Fl.Val, +vs: Fl.Val, +fs: Frs(), +q: {Nat.is_eq(n, 1n+Fl.Val.length(vs)) == z : Bool}, +w: E.Where(ps, h, all, t), +o: Tr(H.Code.is_framed(Fl.Code.push{g, as, c}, h, all)), +i: Tr(H.Atoms.are_early(as)), +b: Tr(H.Atoms.are_below(as, n)), +m: {At(ps, g) == None{} : Hm()}) ->
   S.Rel(st, ps, 1n+W(st, ps, fs), Fl.Step.start(z, Fl.Code.push{g, as, c}, Fl.Val.con{v, vs}, fs), Fl.Step.start(z, C(c, t), Fl.Val.con{v, vs}, Con{Fl.Frame{g, Maybe.default(&2, Fl.Val, Fl.Atom.vals(Fl.Val.con{Fl.Val.opq{}, vs}, as), Fl.Val.nil{})}, X(st, ps, fs)})):
   match z:
     case False{}:

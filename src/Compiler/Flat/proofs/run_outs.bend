@@ -156,11 +156,11 @@ def args.some(d: Nv.Pend, rest: List<&2, Nv.Pend>, h: Plain(Con{d, rest})) -> W.
 def leaf.push(+t: Bool, +c: Cd.Code, +p: Cd.Atom, +kd: List<&2, Cd.Def>, +X: List<&2, K.Sh>, +s: List<&2, Bool>, +m: Nat, +hm: W.Le(1n, m), hp: O.Sees(p, kd, X, K.Sh.list{m}), he: O.Sees(Nv.Atom.e(), kd, X, M.Wk(s)), k: Fits(c, kd, C.E1(s))) ->
   K.Kd(Cd.Code.push{Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [p], Cd.Code.cut{[Nv.Atom.e()], c}}, kd, X, False{}):
   (+z, (+e, l)) = hp
-  (gc, kc) = k
+  (+gc, kc) = k
   +f = {Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}} : Cd.Code}
   +c2 = {Cd.Code.cut{[Nv.Atom.e()], c} : Cd.Code}
-  %Equal.sym(Bool, Ps.Code.gives(c), False{}, gc) : K.With(K.Atoms.held([p], kd, X), vs => K.P3({Ps.Code.gives(f) == False{} : Bool}, K.Kd(c2, kd, X, _), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(_)]), False{})))
-  C.wait.held(f, c2, p, kd, X, False{}, False{}, K.Sh.list{m}, z, e, M.held.some(m, z, hm, l), {==}, ({==}, ({==}, {==})), C.cut.one(Nv.Atom.e(), c, kd, X, M.Wk(s), False{}, he, kc))
+  (Equal.sym(Bool, Ps.Code.gives(c), False{}, gc), (%Equal.sym(Bool, Ps.Code.gives(c), False{}, gc) : K.With(K.Atoms.held([p], kd, X), vs => K.P3({Ps.Code.gives(f) == False{} : Bool}, K.Kd(c2, kd, X, _), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(_)]), False{})));
+    C.wait.held(f, c2, p, kd, X, False{}, False{}, K.Sh.list{m}, z, e, M.held.some(m, z, hm, l), {==}, ({==}, ({==}, {==})), C.cut.one(Nv.Atom.e(), c, kd, X, M.Wk(s), False{}, he, kc))))
 
 def leaf.of(o: Nv.Ops, +t: Bool, +c: Cd.Code, +kd: List<&2, Cd.Def>, +X0: List<&2, K.Sh>, +s: List<&2, Bool>, +m: Nat, hm: W.Le(1n, m), h: O.Tr(kd, X0, X0, o, K.Sh.list{m}), he: O.As(Nv.Atom.e(), kd, X0, M.Wk(s)), k: Fits(c, kd, C.E1(s))) ->
   Fits(Nv.Pend.leaf.of(o, t, c), kd, X0):
