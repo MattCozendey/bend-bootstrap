@@ -1,0 +1,15 @@
+What src/Front/short.ts accepts now that it did not accept before (for the owner's review; the file is trusted, README 5.1)
+
+1. It reads the short bytes of the commands U, R and B, which bin/front.wasm writes, and gives the book in its long form or its defs.
+2. What a writer gave before, it reads as before. 21 to 23 were refused. A byte b from 128 on was read as the kind b mod 32, but no
+   writer gave one.
+3. In place of a term, a byte from 128 to 255 is the variable of the number byte - 128. Before, only 0 and a number said a variable.
+4. The byte 23 is the label "()".
+5. The byte 22 and a name k are the pair of the quantity Q1 of the label k and the label "()": a constructor with no fields.
+6. The byte 21, a number n and a term t are n times the constructor Succ around t. Each one is the pair (Succ, (t, ())), all of the quantity Q1.
+7. The names "Succ" and "()" of 4 and 6 are written in short.ts. They need not be in the table of names of the short bytes.
+8. The other kinds, and those of a def (19 and 20), did not change. It is as loose as before with a byte from 96 to 127: it reads the
+   kind b mod 32, with a quantity that does not exist. No writer gives one.
+9. Only the commands U and R write 3 to 6 (src/Front/Short/ids.bend, from src/Front/Emit/pack.bend). B does not.
+10. Evidence, no proof: the book of all sources of ba2f535a (288,775,892 bytes as .bendtt) is the same with the old and the new pair of
+    front end and short.ts; src/Front/tests/run.ts gives 0 different on 1,873 files of bend/tests and bend/demos.
