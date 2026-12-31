@@ -309,6 +309,7 @@ import ./Compiler/Naive/proofs/good.bend as NaiveGood
 import ./Targets/Pair/proofs/prog_ok.bend as PairProgOk
 import ./Targets/shared/roles/proofs/work_row_law.bend as RolesWorkRowLaw
 import ./Compiler/Drive/proofs/live_gift.bend as DriveLiveGift
+import ./Targets/Wasm/proofs/role_try.bend as RoleWasmProof
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof
