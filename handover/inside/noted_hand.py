@@ -190,7 +190,43 @@ def helped(f,n,t):
         c=t.index('Equal.trans(',j); z=close(t,c+11)
         t=t[:i]+G+t[i+len(W9):j]+G+t[j+len(W9):c]+f'Equal.trans(Nt.Res, {G}, {W9}, {R}, Lg.guard.yes(u, {W9}, uq), '+t[c:z]+')'+t[z:]
     return t
+MEMOF="""def memory.of(+own9: Ow.Own, +gs: Cl.Funs(), +x: Own9.Fix, +t: Fl.Step, +r: Nt.Res, +n: Nat, +ls: List<&2, Nt.Wd>, +h: Own9.Here, +live: Own9Q.Here.live(own9, x, h), +e: {r == Lg.run(1n+n, Sl9.Ins.memory(), ls, Own9Q.Here.state(own9, h), gs) : Nt.Res}, ex: Hp.Ex(Nt.State, u => {Nt.Ins.run(1n+n, Sl9.Ins.memory(), ls, Own9Q.Here.state(own9, h), gs) == Nt.Res.ret{Nt.Status.memory(), u} : Nt.Res}),
+  why: Gc.Alt({Hp.Lim.is_none(Own9.Fix.q(x)) == True{} : Bool}, Hp.Ex(Nat, i => Hp.Ex(Fl.State, u => Gc.And({Fl.State.run(i, Own9.Fix.bs(x), t) == Fl.Step.next{u} : Fl.Step}, Own9.Is.large(u)))))) -> Ends.memory(own9, gs, x, t, r):
+  match ex:
+    case Tuple{+s2, em}:
+      ((s2, (%Equal.sym(Nt.Res, r, Lg.run(1n+n, Sl9.Ins.memory(), ls, Own9Q.Here.state(own9, h), gs), e) : {Lg.Last(_, gs) == Nt.Res.ret{Nt.Status.memory(), s2} : Nt.Res};
+        Equal.trans(Nt.Res, Lg.Last(Lg.run(1n+n, Sl9.Ins.memory(), ls, Own9Q.Here.state(own9, h), gs), gs), Nt.Ins.run(1n+n, Sl9.Ins.memory(), ls, Own9Q.Here.state(own9, h), gs), Nt.Res.ret{Nt.Status.memory(), s2}, Equal.sym(Nt.Res, Nt.Ins.run(1n+n, Sl9.Ins.memory(), ls, Own9Q.Here.state(own9, h), gs), Lg.Last(Lg.run(1n+n, Sl9.Ins.memory(), ls, Own9Q.Here.state(own9, h), gs), gs), Lg.last(1n+n, Sl9.Ins.memory(), ls, Own9Q.Here.state(own9, h), gs)), em))),
+        (why, (n, (h, ((%Equal.sym(Nt.Res, r, Lg.run(1n+n, Sl9.Ins.memory(), ls, Own9Q.Here.state(own9, h), gs), e) : {Lg.Strip(_) == Leg.jump(n, Nt.Fn.rt{Sl9.Rt.output()}, SmA.Args(), Own9Q.Here.state(own9, h)) : Nt.Res}; out.jump(n, ls, Own9Q.Here.state(own9, h), gs)), live)))))
+"""
+OUTS="""
+# without a word for a number the run goes on with Rt.output, and there is no memory
+def Outs(+own9: Ow.Own, +x: Own9.Fix, +r: Nt.Res) -> Data:
+  Hp.Ex(Nat, q => Hp.Ex(Own9.Here, h => Gc.And({Lg.Strip(r) == Leg.jump(q, Nt.Fn.rt{Sl9.Rt.output()}, SmA.Args(), Own9Q.Here.state(own9, h)) : Nt.Res}, Own9Q.Here.live(own9, x, h))))
+
+def out.jump(+n: Nat, +ls: List<&2, Nt.Wd>, s: Nt.State, +gs: Cl.Funs()) -> {Lg.Strip(Lg.run(1n+n, Sl9.Ins.memory(), ls, s, gs)) == Leg.jump(n, Nt.Fn.rt{Sl9.Rt.output()}, SmA.Args(), s) : Nt.Res}:
+  match s:
+    case Nt.State{_, _, _, _, _}:
+      {==}
+"""
+extra['sim_spec']+=OUTS
+more['SmA']='src/Compiler/Select/proofs/sim_memory.bend'; more['Sl9']='src/Compiler/Select/impl.bend'
+def noout(t):
+    # Ends.memory also says how the run ends (Outs), so it knows the heap
+    t=t.replace('Ends.memory(+gs','Ends.memory(+own9: Ow.Own, +gs').replace('Ends.memory(gs,','Ends.memory(own9, gs,').replace('More.or(+gs','More.or(+own9: Ow.Own, +gs').replace('More.or(gs,','More.or(own9, gs,')
+    return t.replace('note.memory(+gs','note.memory(+own9: Ow.Own, +gs').replace('note.memory(gs,','note.memory(own9, gs,').replace('; e)), why)','; e)), (why, (q9, (h9, (Equal.trans(Nt.Res, Lg.Strip(Lg.Note(r, Ck.Adr(w, 0n))), Lg.Strip(r), Leg.jump(q9, Nt.Fn.rt{Sl9.Rt.output()}, SmA.Args(), SsQ.Here.state(own9, h9)), Lg.strip.note(r, Ck.Adr(w, 0n)), e9), l9)))))').replace('case Tuple{Tuple{+s, e}, why}:','case Tuple{Tuple{+s, e}, Tuple{why, Tuple{+q9, Tuple{+h9, Tuple{e9, l9}}}}}:')
+for k9 in list(extra): extra[k9]=noout(extra[k9])
 def hand(f,n,t):
+    t=hand1(f,n,t)
+    if (f,n)==('sim_spec','memory.of'): return MEMOF
+    t=noout(t)
+    if (f,n)==('sim_spec','Ends.memory'):
+        i=t.index('    Gc.Alt('); t=t[:i]+'    Gc.And('+t[i+4:].rstrip()[:-1]+', Outs(own9, x, r)))\n'
+    if (f,n) in (('sim_end','ends.step'),('walk_fast','ends.back')):
+        t=re.sub(r'\{\((g|s), (Inl\{\w\}|Inr\{\(.*?\)\})\)\}(?=\}\}\})',r'{(\1, (\2, z9))}',t)
+    if (f,n)==('sim_prim','prim.large'):
+        i=t.index('memory.of(gs,'); t=t[:i]+t[i:].replace('memory.of(gs,','memory.of(own9, gs,',1).replace('1n+q, Sl.Ins.memory(), Nt.Wds.snoc(Sp.Pt.ls(pt), Nt.Wd.none{}), SpQ.Pt.state(own9, pt),\n','q, Nt.Wds.snoc(Sp.Pt.ls(pt), Nt.Wd.none{}), Sp.Pt.h(pt), lv,\n',1); t=t.replace('(lv, _) = at','(+lv, _) = at')
+    return t
+def hand1(f,n,t):
     t=helped(f,n,hand0(f,n,t))
     return third(t) if 'code.sim(' in t else t
 def hand0(f,n,t):

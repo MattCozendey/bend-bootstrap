@@ -22,6 +22,8 @@ import ../../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ../../../../../Compiler/Select/proofs/rel.bend as Re
 import ../lane/sim_spec.bend as Ln9
+import ../../../../../Compiler/Select/proofs/sim_memory.bend as SmA
+import ../../../../../Compiler/Select/impl.bend as Sl9
 
 def callk.since(+own9: Ow.Own, +t: Tp.Top, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss.Here, +x: Ss.Fix, +c: Ss.Call, +p: Nat, -r: Nt.Res, s: NwQ.Since(own9, x, h, i), g: Ss9Q0.Is.callk(own9, t, gs, i, x, c, p, r)) -> Ss9Q0.Is.callk(own9, t, gs, h, x, c, p, r):
   match g:
@@ -36,10 +38,10 @@ def note.callk(+own9: Ow.Own, +t: Tp.Top, +gs: Cl.Funs(), +i: Ss.Here, +x: Ss.Fi
       (o, (ws, (j, ((Con{Ck.Adr(w, 0n), as}, (Equal.cong(Nt.Res, Nt.Res, z => Lg.Note(z, Ck.Adr(w, 0n)), r, Lg.Logs(as, Ln9.Go.leg(p, o, ws, SsQ.Here.state(own9, j))), e), (w, ({==}, (Equal.trans(Nt.Wd, N.Frame.next(Tp.Here.mem(j), w), N.Frame.next(Tp.Here.mem(i), w), Tp.Top.word(t), Tp.next.stays(own9, il, b, i, j, after, f, fs, w, holds), nx), tr))))),
         (nm, (q, (a, (good, (b, after)))))))))
 
-def note.memory(+gs: Cl.Funs(), -x: Ss.Fix, -t: Fl.Step, +r: Nt.Res, +w: Nt.Wd, g: Ss9Q0.Ends.memory(gs, x, t, r)) -> Ss9Q0.Ends.memory(gs, x, t, Lg.Log(Nt.Cell.frame{}, w, r)):
+def note.memory(+own9: Ow.Own, +gs: Cl.Funs(), -x: Ss.Fix, -t: Fl.Step, +r: Nt.Res, +w: Nt.Wd, g: Ss9Q0.Ends.memory(own9, gs, x, t, r)) -> Ss9Q0.Ends.memory(own9, gs, x, t, Lg.Log(Nt.Cell.frame{}, w, r)):
   match g:
-    case Tuple{Tuple{+s, e}, why}:
-      ((s, (%Equal.sym(Nt.Res, Lg.Strip(Lg.Note(r, Ck.Adr(w, 0n))), Lg.Strip(r), Lg.strip.note(r, Ck.Adr(w, 0n))) : {Leg.Last(_, gs) == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res}; e)), why)
+    case Tuple{Tuple{+s, e}, Tuple{why, Tuple{+q9, Tuple{+h9, Tuple{e9, l9}}}}}:
+      ((s, (%Equal.sym(Nt.Res, Lg.Strip(Lg.Note(r, Ck.Adr(w, 0n))), Lg.Strip(r), Lg.strip.note(r, Ck.Adr(w, 0n))) : {Leg.Last(_, gs) == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res}; e)), (why, (q9, (h9, (Equal.trans(Nt.Res, Lg.Strip(Lg.Note(r, Ck.Adr(w, 0n))), Lg.Strip(r), Leg.jump(q9, Nt.Fn.rt{Sl9.Rt.output()}, SmA.Args(), SsQ.Here.state(own9, h9)), Lg.strip.note(r, Ck.Adr(w, 0n)), e9), l9)))))
 
 def note.ends(+own9: Ow.Own, +t: Tp.Top, +gs: Cl.Funs(), +i: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -s: Fl.Step, +r: Nt.Res, +w: Nt.Wd, +f: Fl.Frame, +fs: List<&2, Fl.Frame>, il: Tp.Is.lane(own9), holds: SsQ.Here.holds(own9, i, Re.Frames.tree(Con{f, fs}), w), nx: {N.Frame.next(Tp.Here.mem(i), w) == Tp.Top.word(t) : Nt.Wd},
   e: Ss9Q0.Ends(own9, Tp.Top{w, 1n+Tp.Top.len(t)}, gs, i, x, b, k, n, s, r)) -> Ss9Q0.Ends(own9, t, gs, i, x, b, k, n, s, Lg.Log(Nt.Cell.frame{}, w, r)):
@@ -53,7 +55,7 @@ def note.ends(+own9: Ow.Own, +t: Tp.Top, +gs: Cl.Funs(), +i: Ss.Here, +x: Ss.Fix
     case Inr{Inr{Inl{Tuple{q, l}}}}:
       Inr{Inr{Inl{((%Equal.sym(Nt.Res, r, Nt.Res.more{}, q) : {Lg.Log(Nt.Cell.frame{}, w, _) == Nt.Res.more{} : Nt.Res}; {==}), l)}}}
     case Inr{Inr{Inr{Inl{g}}}}:
-      Inr{Inr{Inr{Inl{note.memory(gs, x, s, r, w, g)}}}}
+      Inr{Inr{Inr{Inl{note.memory(own9, gs, x, s, r, w, g)}}}}
     case Inr{Inr{Inr{Inr{(+j, (+u, (+c, (+p, (e1, (e2, (e3, (l, g))))))))}}}}:
       Inr{Inr{Inr{Inr{(j, (u, (c, (p, (e1, (e2, (e3, (l, note.callk(own9, t, gs, i, x, c, p, r, w, f, fs, il, holds, nx, g)))))))))}}}}
 
@@ -75,10 +77,10 @@ def ends.step(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss
       Inr{Inl{((1n+i, e), g)}}
     case Inr{Inr{Inl{g}}}:
       Inr{Inr{Inl{g}}}
-    case Inr{Inr{Inr{Inl{(g, Inl{l})}}}}:
-      Inr{Inr{Inr{Inl{(g, Inl{l})}}}}
-    case Inr{Inr{Inr{Inl{(g, Inr{(+i, (+u, (e, l)))})}}}}:
-      Inr{Inr{Inr{Inl{(g, Inr{(1n+i, (u, (e, l)))})}}}}
+    case Inr{Inr{Inr{Inl{(g, (Inl{l}, z9))}}}}:
+      Inr{Inr{Inr{Inl{(g, (Inl{l}, z9))}}}}
+    case Inr{Inr{Inr{Inl{(g, (Inr{(+i, (+u, (e, l)))}, z9))}}}}:
+      Inr{Inr{Inr{Inl{(g, (Inr{(1n+i, (u, (e, l)))}, z9))}}}}
     case Inr{Inr{Inr{Inr{(+i, (+u, (+c, (+p, (e, g)))))}}}}:
       Inr{Inr{Inr{Inr{(1n+i, (u, (c, (p, (Ph.step(Ss.Fix.bs(x), i, s, u, l, e), g)))))}}}}
 

@@ -28,10 +28,10 @@ def ends.back(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Ss.Here, +j: Na
       Inr{Inl{((Nat.add(j, i), Own9.run.back(j, i, Ss.Fix.bs(x), t, Fl.Step.next{Fl.State{d, w, js}}, Fl.Step.stuck{}, e, f)), g)}}
     case Inr{Inr{Inl{g}}}:
       Inr{Inr{Inl{g}}}
-    case Inr{Inr{Inr{Inl{(s, Inl{g})}}}}:
-      Inr{Inr{Inr{Inl{(s, Inl{g})}}}}
-    case Inr{Inr{Inr{Inl{(s, Inr{(+i, (+v, (f, g)))})}}}}:
-      Inr{Inr{Inr{Inl{(s, Inr{(Nat.add(j, i), (v, (Own9.run.back(j, i, Ss.Fix.bs(x), t, Fl.Step.next{Fl.State{d, w, js}}, Fl.Step.next{v}, e, f), g)))})}}}}
+    case Inr{Inr{Inr{Inl{(s, (Inl{g}, z9))}}}}:
+      Inr{Inr{Inr{Inl{(s, (Inl{g}, z9))}}}}
+    case Inr{Inr{Inr{Inl{(s, (Inr{(+i, (+v, (f, g)))}, z9))}}}}:
+      Inr{Inr{Inr{Inl{(s, (Inr{(Nat.add(j, i), (v, (Own9.run.back(j, i, Ss.Fix.bs(x), t, Fl.Step.next{Fl.State{d, w, js}}, Fl.Step.next{v}, e, f), g)))}, z9))}}}}
     case Inr{Inr{Inr{Inr{(+i, (+s, (c, (p, (f, g)))))}}}}:
       Inr{Inr{Inr{Inr{(Nat.add(j, i), (s, (c, (p, (Ph.path.on(j, i, Ss.Fix.bs(x), t, d, w, js, s, e, up, f), g)))))}}}}
 
