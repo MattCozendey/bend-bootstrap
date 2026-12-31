@@ -134,7 +134,7 @@ flat('roots',xt('Nil{}',rs='[e]',os='Nil{}',ps='Nil{}'),xt('Nil{}',rs='[e]',os='
 flat('roots2',xt('Nil{}',rs='Nil{}',os='Nil{}',ps='Nil{}'),xt('Nil{}',rs='Nil{}',os='Nil{}',ps='Nil{}'),[],[],xold={'Xs':lambda A,j:F,'Xp':lambda A,j:F})
 flat('facts',xt(),xt(),[],[],xold={})
 flat('direct',xt(ps='Nil{}'),xt(ps='Nil{}'),[],[],xold={'Xp':lambda A,j:F})
-GOALS={'facts':{'no_parts':so(an(a('P',e),no(a('A',e,'one')),no(a('A',e,'two')),no(a('A',e,'out')),no(a('S',e,'one')),no(a('S',e,'two')),no(a('S',e,'out'))),no(a('Pt',e,'k'))),'gone':so(a('Wk','v',e),orr(a('N',e,'v'),a('A',e,'v'),a('S',e,'v'))),'role_part':so(a('Pt',e,'k'),no(a('F','k','out'))),'no_away':so(an(a('F',e,'v'),no(a('W','v','out'))),no(a('Aw',e,'k'))),'no_self':so(a('F',e,'out'),no(a('Aw',e,e))),'no_part':so(a('F',e,'out'),no(a('Ui',e)))},
+GOALS={'facts':{'out_part':so(orr(a('A',e,'out'),a('S',e,'out')),no(a('Pt',e,'k'))),'no_parts':so(an(a('P',e),no(a('A',e,'one')),no(a('A',e,'two')),no(a('A',e,'out')),no(a('S',e,'one')),no(a('S',e,'two')),no(a('S',e,'out'))),no(a('Pt',e,'k'))),'gone':so(a('Wk','v',e),orr(a('N',e,'v'),a('A',e,'v'),a('S',e,'v'))),'role_part':so(a('Pt',e,'k'),no(a('F','k','out'))),'no_away':so(an(a('F',e,'v'),no(a('W','v','out'))),no(a('Aw',e,'k'))),'no_self':so(a('F',e,'out'),no(a('Aw',e,e))),'no_part':so(a('F',e,'out'),no(a('Ui',e)))},
  'direct':{'lists':so(an(a('O',e),a('U',e,'k')),a('Pt','k',e))},
  'roots2':{'part':so(an(a('O','c'),a('An','c'),a('R','c',e)),orr(a('F','c','out'),a('Ui','c'))),'none':so(an(a('F','c','out')),no(a('R','c',e))),
  'up':so(an(a('O','c'),a('An','c'),a('R','c',e),a('U','c','k')),orr(an(a('E','k',e),a('O',e),a('F',e,'out')),an(a('O','k'),a('An','k'),a('R','k',e),a('Lw','k','c'))))},
