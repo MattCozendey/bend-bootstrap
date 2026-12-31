@@ -1,0 +1,35 @@
+TRACK lanesflow, branch wip/lanesflow. Paths are from src/Targets/Spirv/Build/proofs/ when no other is given.
+
+GOAL (the GPU lanes: what a lane does in Native and in Flow)
+ Block.law, text in lanes_block.bend: a call of a lane runs in Native up to its next call as Flow does, or both stop. It also says which cells stay the same (Same.cells), that only the last function on the way makes
+   frames and only frames of the next call (Next.call), and the same for an end before a next call (Next.end, Ends.last).
+ F2 lanes_tasks.bend, lanes_all.bend: each step of a task keeps All.fine. F3 lanes_marks, lanes_walk, lanes_quiet: the flags of the headers. F4 lanes_end.bend: the end of a turn.
+ Part E of Lane.law, lanes_jump_tasks.bend: Jump.law, Stop.law, Back.law, Check.law. Frame.hop, lanes_hop.bend: a frame's block stays inside the block.
+
+DONE (found / refused, small books, on commit 5f7a21731, which has a41d38b76 and 4e7fa4da2)
+ Block.law: lane_law.bend, block(): 11665 / 0. lane_enter 5315 / 0, lane_start 4699 / 0, lanes_block 2470 / 0.
+ Part E: lanes_jump_proof 2391, lanes_jump_shown 2424 (its premises on a program), lanes_jump_held 1355, lanes_tasks_above 1163. Frame.hop: lanes_hop_proof 8418.
+ F2 to F4: lanes_all_proof 898, lanes_all_more 917, lanes_shown 2188 (premises on a program), lanes_far 816, lanes_main 3336, lanes_joined 3387, lanes_live_proof 1549, all 0 refused.
+
+OPEN
+ The premises of Block.law are not shown on a real lane state yet (mine). So nothing proves yet that they can hold together.
+ Watches(zs) in Where.fine of lanes_block.bend: does it follow from N.State? If not, it stays a named premise and lanescells gets it (mine to look).
+ simwasm asks for other own places: He.Own in lane_here.bend fixes ts to [Spot{w, 960}] (mine).
+ F4 for a table with both versions of a hoisted block: waits for the text of the track stop.
+ any/ in place as Own.all, by handover/inside/own.py: later. Turns.law belongs to turnsend, First.law to simsteps.
+ The whole book is not judged since 978d5ab95. Lean's kernel has not judged any of this.
+
+NEXT
+ 1. Merge wip/lanesbase 2415c22c4 (read origin/wip/orchestrator:handover/orchestrator/base.txt), judge the files of DONE, tell the supervisor and turnsend the hash.
+ 2. A new file lane_law_shown.bend: compute Lane.tight, Lane.all, Where.fine, Fix.lanes and Nm.Fix.fine on the state of lane 1 in lanes_real_offer.bend, then give them to block() of lane_law.bend.
+ 3. Watches(zs) from N.State (lanes_now.bend, the watched frames), then ts as a parameter of Own in lane_here.bend and $O2 of handover/inside/lane_law.py.
+
+TRAPS
+ GENERATED, never edit by hand: lane_law.bend (handover/inside/lane_law.py from lane_law.tmpl), noted/ (logged.py, then noted.py with noted_hand.py), lane/ and Select/proofs/own (own.py), lane_ruled (ruled.py), lane_mute (mute.py), lane_quiets (quiets.py).
+ own.py reads the old text of any/ from commit f7d9c4a4c. lane/ is only the source of noted/; src/main.bend does not import lane/all.bend any more.
+ A parameter with the name of another one (q, ps) makes "its type is no type". A def alias of a function type must be written out when it is applied under a lambda.
+ Marks by depth cannot tell a new frame from a popped one; the word of the top frame can (lane_tops.bend). Do not merge a41d38b76 alone: lane_start.bend does not compile there, take 4e7fa4da2.
+
+HOW (from the root of the repo)
+ One file, seconds: bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/NAME 40 -> "N found, 0 refused, 0 unknown"; "NO BOOK" and "NOT IN THE BOOK" are failures.
+ The slow judge: bun tools/check.ts FILE.bend. After an edit of a template: python3 handover/inside/lane_law.py, then the first command.
