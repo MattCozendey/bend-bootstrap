@@ -160,7 +160,7 @@ def top.words(+flat: Bool, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U
         (24, (0, ((({==}, Unit{}), ({==}, {==})), (Hk.got(bs, two, z, ds, 3n, 1918, A.Num{24}, {==}, al), Rg.on(bs, ds, 1, 2047, 0, Hk.kept.cell(flat, vs, bs, two, n, tb, k, z, le, 2047, cs, ds, {==}, {==}, h, r), z2))))))
 
 # the size of the memory stays
-def counts(+flat: Bool, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +tb: U32, +k: U32, +z: U32, +le: U32, +cs: Mm.Buffers, +ds: Mm.Buffers, +p: Nat, +h: Hk.Ready(flat, vs, bs, two, n, tb, k, z, le), +r: Hk.Runs(flat, vs, bs, two, n, tb, k, z, le, cs, ds), k: C.Kept(bs, ds, 1, 0), k1: C.Kept(bs, ds, 0, 32), k2: C.Kept(bs, ds, 0, 33), k3: C.Kept(bs, ds, 0, 34), k4: C.Kept(bs, ds, 0, 35), x: Ls.Counts(bs, 1, 16n, p)) -> Ls.Counts(ds, 1, 16n, p):
+def counts(+flat: Bool, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +tb: U32, +k: U32, +z: U32, +le: U32, +cs: Mm.Buffers, +ds: Mm.Buffers, +p: Nat, +h: Hk.Ready(flat, vs, bs, two, n, tb, k, z, le), +r: Hk.Runs(flat, vs, bs, two, n, tb, k, z, le, cs, ds), k: C.Kept(bs, ds, 1, 0), k1: C.Kept(bs, ds, 0, 32), k2: C.Kept(bs, ds, 0, 33), k3: C.Kept(bs, ds, 0, 34), k4: C.Kept(bs, ds, 0, 35), x: Ls.Counts(True{}, bs, 1, 16n, p)) -> Ls.Counts(True{}, ds, 1, 16n, p):
   match k k1 k2 k3 k4 x:
     case Tuple{_, sz} Tuple{e1, _} Tuple{e2, _} Tuple{e3, _} Tuple{e4, _} Tuple{+q, Tuple{a, Tuple{b, Tuple{c, Tuple{Tuple{d1, d2}, Tuple{d3, d4}}}}}}:
       (q, (a, (b, (Equal.trans(Maybe<&2, U32>, W.Size(ds, 1), W.Size(bs, 1), Some{U32.mul(U32.from_nat(q), 16384)}, sz, c), ((Equal.trans(Maybe<&2, U32>, Me.Read(ds, 0, 32), Me.Read(bs, 0, 32), Some{U32.from_nat(p)}, e1, d1), Equal.trans(Maybe<&2, U32>, Me.Read(ds, 0, 33), Me.Read(bs, 0, 33), Some{0}, e2, d2)),

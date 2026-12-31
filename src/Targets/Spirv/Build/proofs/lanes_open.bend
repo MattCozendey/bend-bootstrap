@@ -80,8 +80,8 @@ def waits.all(+bs: Mm.Buffers, +two: Nat, +e: U32, +o: Nat, +id: Nat, +i: U32, +
   match h:
     case Inl{a}:
       Inl{a}
-    case Inr{(+l, (_, rest))}:
-      Inr{(l, (K.le.of_zero(l), rest))}
+    case Inr{(q, (+l, (_, rest)))}:
+      Inr{(q, (l, (K.le.of_zero(l), rest)))}
 
 def said(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +two: {N.Other(N.Other(r)) == r : U32}, +cs: S.Cells, +bs: Mm.Buffers, x: S.Said, h: N.Said.now(N.Turn{g, q, s, N.Other(r), e, w0}, w0, cs, bs, x)) ->
   N.Said.now(N.Turn{g, q, s, r, e, w}, 0n, cs, bs, x):

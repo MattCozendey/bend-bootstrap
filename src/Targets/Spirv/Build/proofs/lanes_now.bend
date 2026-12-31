@@ -137,9 +137,13 @@ def Echo.waits(+bs: Mm.Buffers, +two: Nat, +e: U32, +o: Nat, +id: Nat, +i: U32, 
   Hp.Ex(Nat, l => Gc.And(Gc.Le(o, l), Gc.And(Gc.Le(1n+l, Lanes.most()), Gc.And(Lane.link(bs, two, l, G.At.epoch(), e),
     Gc.And(Lane.link(bs, two, l, G.At.echo(), U32.add(S.Bytes(id), U32.shln(i, 2n))), Lane.link(bs, two, l, U32.inc(G.At.echo()), x))))))
 
-# the word i of the record is x, or a lane from o on has still to write it
+# the word i of the record id says that there is no value
+def Word.quiet(+bs: Mm.Buffers, +id: Nat, +i: U32) -> Data:
+  Hp.Ex(U32, x => Gc.And(S.Note.is(bs, id, i, x), Gc.Alt({x == 0 : U32}, {x == 3 : U32})))
+
+# the word i of the record is x, or a lane from o on has still to write it, and the word says yet that there is no value
 def Word.comes(+bs: Mm.Buffers, +two: Nat, +e: U32, +o: Nat, +id: Nat, +i: U32, +x: U32) -> Data:
-  Gc.Alt(S.Note.is(bs, id, i, x), Echo.waits(bs, two, e, o, id, i, x))
+  Gc.Alt(S.Note.is(bs, id, i, x), Gc.And(Word.quiet(bs, id, i), Echo.waits(bs, two, e, o, id, i, x)))
 
 # the value of an offer: the bank r has the word for sure when the lane that said it was in the last dispatch
 def Said.now(t: Turn, +o: Nat, cs: S.Cells, +bs: Mm.Buffers, x: S.Said) -> Data:
@@ -153,10 +157,6 @@ def Saids.now(ss: List<&2, S.Said>, +t: Turn, +o: Nat, +cs: S.Cells, +bs: Mm.Buf
       Unit
     case Con{x, rest}:
       Gc.And(Said.now(t, o, cs, bs, x), Saids.now(rest, t, o, cs, bs))
-
-# the word i of the record id says that there is no value
-def Word.quiet(+bs: Mm.Buffers, +id: Nat, +i: U32) -> Data:
-  Hp.Ex(U32, x => Gc.And(S.Note.is(bs, id, i, x), Gc.Alt({x == 0 : U32}, {x == 3 : U32})))
 
 def Record.quiet(+bs: Mm.Buffers, +id: Nat) -> Data:
   Gc.And(Word.quiet(bs, id, 2), Word.quiet(bs, id, 3))
@@ -719,12 +719,18 @@ def Lane.jumps(g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>,
       Hp.Ex(Ss.Call, c => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, w => Gc.And(Makes(bs, r, fs, c), Gc.And({Ss.Call.is_good(c) == True{} : Bool},
         Gc.And(S.Turns(1n, Gr.U(two), x, u, z, w), Gc.And(Scan.none(u, two), Hp.Ex(Nt.Wd, k => Gc.And(Call.at(n, ms, top, l, c, k, z, w, cs2, s), Waits.words(own, c, k, es, gs, cs2, s))))))))))
 
+# where the space of a lane starts, and its watched frames, in the registers of the lane
+def Space.regs(+n: Lr.Nums, +v: Mm.Buffers, s: S.Space) -> Data:
+  match s:
+    case S.Space{+start, _, +base, _, _, _}:
+      Gc.And(Ls.Has(n, Nt.Wd.adr{start}, v, 0, 20n), Ls.Has(n, Nt.Wd.adr{base}, v, 0, 27n))
+
 # as S.Lane.leaves. m, ks: as in Lane.goes
 def Lane.leaves(+g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +r: Nc.Beside, +fs: S.Frames(), +id: Nat, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
   +two = Prog.two(g)
   +k = Gr.U(Nat.add(S.Own.count(own), 1n+List.length(&2, S.Entry, es)))
   Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Gc.And(Se.Lane.held(l, Prog.layout(g), ks, cs, s, m, u, v, two), Gc.And(Scan.same(u, v, two), Gc.And(S.Cpu.saved(x, v), Gc.And(Lane.jumps(g, l, own, es, r, fs, x, u, Se.Cells.seen(cs, m, ks), s),
-    Gc.And(S.Link.is(v, two, 17, 4), Gc.And(S.Link.is(v, two, 21, 1), Gc.And(Gc.And(S.Link.is(v, two, 20, k), Gc.And(S.Link.is(v, two, 44, k), S.Link.is(v, two, 45, k))), Waits.at(v, two, own, es, id))))))))))))
+    Gc.And(S.Link.is(v, two, 17, 4), Gc.And(S.Link.is(v, two, 21, 1), Gc.And(Gc.And(S.Link.is(v, two, 20, k), Gc.And(S.Link.is(v, two, 44, k), S.Link.is(v, two, 45, k))), Gc.And(Waits.at(v, two, own, es, id), Space.regs(Prog.nums(g), v, s)))))))))))))
 
 # the memory of the first lane when it comes back to its place: all that it showed stays, and all else is free (Clean of ../../Machine/group.bend)
 def Space.clean(s: S.Space) -> S.Space:
@@ -783,13 +789,13 @@ def Room.rests(+n: Lr.Nums, cs: S.Cells, +v: Mm.Buffers, +s: S.Space) -> Data:
         Hp.Ex(Nat, a => Hp.Ex(Nat, x => Gc.And(Ls.Has(n, Nt.Wd.num{a}, v, 1, Nat.sub(S.Space.watch(s, 0n), 1n)), Ls.Has(n, Nt.Wd.num{x}, v, 1, S.Space.watch(s, 958n)))))))
 
 # the lane has no entry that it may offer: the word 45 is not past the word 44. Who goes away leaves the two as they are
-def Offers.none(+v: Mm.Buffers, +two: Nat) -> Data:
+def Offers.none(+two: Nat, +v: Mm.Buffers) -> Data:
   Hp.Ex(U32, x => Hp.Ex(U32, y => Gc.And(S.Link.is(v, two, 44, x), Gc.And(S.Link.is(v, two, 45, y), Gc.And(Gc.Le(U32.to_nat(y), U32.to_nat(x)), Gc.Le(U32.to_nat(x), Offers.most()))))))
 
 def Still.offers(l: Nat, +v: Mm.Buffers, +two: Nat) -> Data:
   match l:
     case 0n:
-      Offers.none(v, two)
+      Offers.none(two, v)
     case 1n+_:
       Gc.And(S.Link.is(v, two, 44, 0), S.Link.is(v, two, 45, 0))
 
@@ -1117,7 +1123,7 @@ def Flag.right(+bs: Mm.Buffers, +id: Nat, +i: U32) -> Data:
 # A lane that said it leaves, and does not know that another one has taken its task: there is no value for it, and there will be none, as nobody works for it. When the lane decides, it reads the records of its entries, and
 # whether the task was left
 def Lane.gone(+two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +notes: List<&2, Gc.Spot>, +owns: List<&2, Nat>, +wants: List<&2, Nat>, +said: List<&2, Nat>) -> Data:
-  Gc.And(S.Link.is(v, two, 17, 4), Gc.And(Offers.none(v, two), Hp.Ex(Nat, id => Hp.Ex(Nat, k => Gc.And(Gc.Le(1n+k, Offers.most()), Gc.And(S.Link.is(v, two, 20, Gr.U(1n+k)), Gc.And(S.Link.is(v, two, Gr.U(Nat.add(64n, Nat.double(k))), S.Bytes(id)),
+  Gc.And(S.Link.is(v, two, 17, 4), Gc.And(Offers.none(two, v), Hp.Ex(Nat, id => Hp.Ex(Nat, k => Gc.And(Gc.Le(1n+k, Offers.most()), Gc.And(S.Link.is(v, two, 20, Gr.U(1n+k)), Gc.And(S.Link.is(v, two, Gr.U(Nat.add(64n, Nat.double(k))), S.Bytes(id)),
     Gc.And(Gc.Spots.has(notes, id, S.Record.words()), Gc.And(S.Yes(Bool.not(S.Nats.has(wants, id))), Gc.And(S.Yes(Bool.not(S.Nats.has(said, id))), Gc.And(Gc.And(S.Note.is(bs, id, 2, 0), S.Note.is(bs, id, 3, 0)),
       Gc.And(S.Yes(Bool.not(S.Nats.has(owns, id))), Gc.And(Gc.And(Flag.right(bs, id, 6), Flag.right(bs, id, 7)), Gc.And(Gc.And(S.Link.is(v, two, 44, Gr.U(1n+k)), S.Link.is(v, two, Gr.U(Nat.add(65n, Nat.double(k))), 5)), Entries.noted(1n+k, 0n, v, two, notes)))))))))))))))
 

@@ -206,7 +206,7 @@ def waits(own: Maybe<&2, S.Own>, +n: Nat, +two: Nat, +v: Mm.Buffers, -p: Data, a
 
 def leaves.words(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Le.Es(), +r: Nc.Beside, +fs: S.Frames(), +id: Nat, +cs: S.Cells, +p: S.Space, +v: Mm.Buffers, -o: Data, h: N.Lane.leaves(g, l, own, es, r, fs, id, cs, p, v)) -> Has(N.Prog.two(g), v, o):
   match h:
-    case (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, ((a, (b, _)), ((le, _), (_, (_, (_, d))))))))))))))):
+    case (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, ((a, (b, _)), (((le, _), (_, (_, (_, d)))), _)))))))))))):
       waits(own, L0.Len(es), N.Prog.two(g), v, o, a, b, le, d)
 
 def leaves.at(+g: N.Prog, +b: U32, +e: U32, +l: Nat, +own: Maybe<&2, S.Own>, pt: S.Point, +es: Le.Es(), +said: Le.Ids(), +cs: S.Cells, +yb: Mm.Buffers, -o: Data, h: N.Task.leaves(g, b, e, said, cs, yb, S.Task{own, S.Hand.leaves{l}, pt, es})) -> Seen(l, N.Prog.two(g), yb, o):

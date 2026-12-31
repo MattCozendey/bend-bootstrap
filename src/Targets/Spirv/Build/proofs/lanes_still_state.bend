@@ -281,7 +281,7 @@ def taken(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Na
       (xs, (m, (j, (k, ((a1, a2), (shows(xs, l, r, N.Prog.two(g), bs, cs, e, n, hx, a3), (wide(xs, l, r, N.Prog.two(g), w, bs, cs, n, a4), (a5, record(l, r, N.Prog.two(g), bs, cs, j, k, S.Bytes(id), n, takes.lane(xs, m, j, k, hx, a5), few.word(Gr.Nth(j, xs), k, takes.last(xs, m, j, k, a5)),
         (%Equal.sym(Bool, Nat.is_eq(j, l), False{}, later(l, j, o, ho, a1)) : {_ && Q.Is.link(r, Bt.Place(Bool.not(r), 1n+k)) == False{} : Bool}; {==}), a6)))))))))
 
-def none(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(b, r, two, v, u), h: N.Offers.none(v, two)) -> N.Offers.none(u, two):
+def none(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(b, r, two, v, u), h: N.Offers.none(two, v)) -> N.Offers.none(two, u):
   match h:
     case Tuple{+x, Tuple{+y, Tuple{a, Tuple{c, d}}}}:
       (x, (y, (Q.link(b, r, two, v, u, 44n, x, m, {==}, {==}, a), (Q.link(b, r, two, v, u, 45n, y, m, {==}, {==}, c), d))))
@@ -564,10 +564,10 @@ def word(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +e: U32
   match h:
     case Inl{a}:
       Inl{L.note(bs, cs, id, i, x, memory(l, r, two, bs, cs, n), a)}
-    case Inr{Tuple{+m, Tuple{a1, Tuple{+a2, Tuple{a3, Tuple{a4, a5}}}}}}:
+    case Inr{Tuple{Tuple{+y, Tuple{b1, b2}}, Tuple{+m, Tuple{a1, Tuple{+a2, Tuple{a3, Tuple{a4, a5}}}}}}}:
       +hm = {K.le.lt(m, 64n, a2) : {Nat.is_lt(m, 64n) == True{} : Bool}}
-      Inr{(m, (a1, (a2, (lane.link(l, r, two, bs, cs, m, 47n, e, n, hm, {==}, Q.loose.no(Nat.is_eq(m, l), Q.Is.link(r, 47n), {==}), a3), (lane.link(l, r, two, bs, cs, m, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), n, hm, {==}, Q.loose.no(Nat.is_eq(m, l), Q.Is.link(r, 104n), {==}), a4),
-        lane.link(l, r, two, bs, cs, m, 105n, x, n, hm, {==}, Q.loose.no(Nat.is_eq(m, l), Q.Is.link(r, 105n), {==}), a5))))))}
+      Inr{((y, (L.note(bs, cs, id, i, y, memory(l, r, two, bs, cs, n), b1), b2)), (m, (a1, (a2, (lane.link(l, r, two, bs, cs, m, 47n, e, n, hm, {==}, Q.loose.no(Nat.is_eq(m, l), Q.Is.link(r, 47n), {==}), a3), (lane.link(l, r, two, bs, cs, m, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), n, hm, {==}, Q.loose.no(Nat.is_eq(m, l), Q.Is.link(r, 104n), {==}), a4),
+        lane.link(l, r, two, bs, cs, m, 105n, x, n, hm, {==}, Q.loose.no(Nat.is_eq(m, l), Q.Is.link(r, 105n), {==}), a5)))))))}
 
 def said(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat, +r: Bool, ks: S.Cells, +bs: Mm.Buffers, +cs: Mm.Buffers, x: S.Said, +n: Ended(l, r, N.Prog.two(g), bs, cs), h: N.Said.now(N.Turn{g, q, s, Me.Bit(r), e, w}, o, ks, bs, x)) -> N.Said.now(N.Turn{g, q, s, Me.Bit(r), e, w}, o, ks, cs, x):
   match ks x h:

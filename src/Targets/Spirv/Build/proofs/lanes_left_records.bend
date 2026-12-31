@@ -86,10 +86,6 @@ def part.in(+us: List<&2, S.Task>, +ts: List<&2, S.Task>, +z: S.Task, p: Lh.Part
 def Says(+cs: Mm.Buffers, +id: Nat, +j: U32) -> Data:
   Hp.Ex(Lt.Heard, z => S.Note.is(cs, id, j, Lt.Heard.word(z)))
 
-# THE WORD OF A VALUE THAT IS STILL TO BE SAID. A named premise: a lane has to write 2 into this word yet (N.Echo.waits), and it has nothing else than 0, 2 or 3 now
-def Owed.law() -> Type:
-  @+i: Maybe<&2, N.Far> -> @+t: N.Turn -> @+o: Nat -> @+a: S.All -> @+us: List<&2, S.Task> -> @+cl: S.Cells -> @+cs: Mm.Buffers -> @+p: U32 -> @+m: U32 -> @+d: U32 -> N.Others.now.far(i, t, o, a, us, cl, cs, p, m, d) -> @+id: Nat -> @+j: U32 -> Has(S.Said.ids(N.All.said(a)), id) -> N.Echo.waits(cs, N.Turn.two(t), La.Turn.e(t), 0n, id, j, 2) -> Says(cs, id, j)
-
 def quiet.of(+cs: Mm.Buffers, +id: Nat, +j: U32, h: N.Word.quiet(cs, id, j)) -> Says(cs, id, j):
   match h:
     case Tuple{+x, Tuple{+a, Inl{+e}}}:
@@ -147,20 +143,20 @@ def said(ss: List<&2, S.Said>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e:
 # Both together
 # -------------
 
-def heard.said(owed: Owed.law(), +i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +o: Nat, +a: S.All, +us: List<&2, S.Task>, +cl: S.Cells, +cs: Mm.Buffers, +p: U32, +m: U32, +d: U32, +id: Nat, +ot: N.Others.now.far(i, N.Turn{g, q, s, Me.Bit(c), e, w}, o, a, us, cl, cs, p, m, d), +k: Has(S.Said.ids(N.All.said(a)), id), h: Comes(g, Me.Bit(c), e, cs, id)) -> Says(cs, id, U32.add(2, N.Other(Me.Bit(c)))):
+def heard.said(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +o: Nat, +a: S.All, +us: List<&2, S.Task>, +cl: S.Cells, +cs: Mm.Buffers, +p: U32, +m: U32, +d: U32, +id: Nat, +ot: N.Others.now.far(i, N.Turn{g, q, s, Me.Bit(c), e, w}, o, a, us, cl, cs, p, m, d), +k: Has(S.Said.ids(N.All.said(a)), id), h: Comes(g, Me.Bit(c), e, cs, id)) -> Says(cs, id, U32.add(2, N.Other(Me.Bit(c)))):
   match h:
     case Inl{+x}:
       (Lt.Heard.value{}, x)
-    case Inr{+x}:
-      owed(i)(N.Turn{g, q, s, Me.Bit(c), e, w})(o)(a)(us)(cl)(cs)(p)(m)(d)(ot)(id)(U32.add(2, N.Other(Me.Bit(c))))(k)(x)
+    case Inr{Tuple{x, _}}:
+      quiet.of(cs, id, U32.add(2, N.Other(Me.Bit(c))), x)
 
-def heard.word(owed: Owed.law(), +i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +o: Nat, +a: S.All, +us: List<&2, S.Task>, +cl: S.Cells, +cs: Mm.Buffers, +p: U32, +m: U32, +d: U32, +id: Nat, +ot: N.Others.now.far(i, N.Turn{g, q, s, Me.Bit(c), e, w}, o, a, us, cl, cs, p, m, d), +sd: N.Saids.now(N.All.said(a), N.Turn{g, q, s, Me.Bit(c), e, w}, o, cl, cs), h: Gc.Alt(S.Yes(S.Nats.has(S.Said.ids(N.All.said(a)), id)), N.Record.quiet(cs, id))) -> Says(cs, id, U32.add(2, Me.Bit(Bool.not(c)))):
+def heard.word(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +o: Nat, +a: S.All, +us: List<&2, S.Task>, +cl: S.Cells, +cs: Mm.Buffers, +p: U32, +m: U32, +d: U32, +id: Nat, +ot: N.Others.now.far(i, N.Turn{g, q, s, Me.Bit(c), e, w}, o, a, us, cl, cs, p, m, d), +sd: N.Saids.now(N.All.said(a), N.Turn{g, q, s, Me.Bit(c), e, w}, o, cl, cs), h: Gc.Alt(S.Yes(S.Nats.has(S.Said.ids(N.All.said(a)), id)), N.Record.quiet(cs, id))) -> Says(cs, id, U32.add(2, Me.Bit(Bool.not(c)))):
   match h:
     case Inr{+k}:
       quiet(Bool.not(c), cs, id, k)
     case Inl{+k}:
       %Equal.sym(U32, Me.Bit(Bool.not(c)), N.Other(Me.Bit(c)), Lh.turn(c)) : Says(cs, id, U32.add(2, _))
-      heard.said(owed, i, g, q, s, c, e, w, o, a, us, cl, cs, p, m, d, id, ot, k, said(N.All.said(a), g, q, s, Me.Bit(c), e, w, o, cl, cs, id, sd, k))
+      heard.said(i, g, q, s, c, e, w, o, a, us, cl, cs, p, m, d, id, ot, k, said(N.All.said(a), g, q, s, Me.Bit(c), e, w, o, cl, cs, id, sd, k))
 
 def other(+ly: Rt.Layout, +cl: S.Cells, +cs: Mm.Buffers, +id: Nat, b: Bool, +re: N.Cells.real(ly, cs, cl), +wh: M.Whole(cs, 1), +sp: Gc.Spots.has(N.Cells.notes(cl), id, S.Record.words())) -> Hp.Ex(U32, y => S.Note.is(cs, id, U32.add(2, Me.Bit(Bool.not(b))), y)):
   match b:
@@ -170,10 +166,10 @@ def other(+ly: Rt.Layout, +cl: S.Cells, +cs: Mm.Buffers, +id: Nat, b: Bool, +re:
       Nd.read(ly, cl, cs, id, 6n, 3n, re, wh, sp, {==})
 
 # LEMMA. What the record says: the premise of ./lanes_left_outcome.bend
-def heard(owed: Owed.law(), +i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +o: Nat, +a: S.All, +us: List<&2, S.Task>, +cl: S.Cells, +cs: Mm.Buffers, +p: U32, +m: U32, +d: U32, +id: Nat, +wh: M.Whole(cs, 1), +sp: Gc.Spots.has(N.Cells.notes(cl), id, S.Record.words()), +wa: Has(S.Tasks.wants(N.All.tasks(a)), id), +ot: N.Others.now.far(i, N.Turn{g, q, s, Me.Bit(c), e, w}, o, a, us, cl, cs, p, m, d)) -> Lo.Heard(cs, id, Bool.not(c)):
+def heard(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +o: Nat, +a: S.All, +us: List<&2, S.Task>, +cl: S.Cells, +cs: Mm.Buffers, +p: U32, +m: U32, +d: U32, +id: Nat, +wh: M.Whole(cs, 1), +sp: Gc.Spots.has(N.Cells.notes(cl), id, S.Record.words()), +wa: Has(S.Tasks.wants(N.All.tasks(a)), id), +ot: N.Others.now.far(i, N.Turn{g, q, s, Me.Bit(c), e, w}, o, a, us, cl, cs, p, m, d)) -> Lo.Heard(cs, id, Bool.not(c)):
   match ot:
     case Tuple{Tuple{Tuple{_, Tuple{+re, _}}, _}, Tuple{_, Tuple{+sd, Tuple{Tuple{Tuple{+qu, _}, _}, _}}}}:
-      (heard.word(owed, i, g, q, s, c, e, w, o, a, us, cl, cs, p, m, d, id, ot, sd, record(S.Tasks.wants(N.All.tasks(a)), S.Said.ids(N.All.said(a)), cs, id, qu, wa)), other(N.Prog.layout(g), cl, cs, id, Bool.not(c), re, wh, sp))
+      (heard.word(i, g, q, s, c, e, w, o, a, us, cl, cs, p, m, d, id, ot, sd, record(S.Tasks.wants(N.All.tasks(a)), S.Said.ids(N.All.said(a)), cs, id, qu, wa)), other(N.Prog.layout(g), cl, cs, id, Bool.not(c), re, wh, sp))
 
 # LEMMA. The record of the own work of a task is a note
 def noted(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +o: Nat, +a: S.All, +us: List<&2, S.Task>, +cl: S.Cells, +cs: Mm.Buffers, +p: U32, +m: U32, +d: U32, +own: Nat, +ow: Has(S.Tasks.owns(N.All.tasks(a)), own), ot: N.Others.now.far(i, N.Turn{g, q, s, r, e, w}, o, a, us, cl, cs, p, m, d)) -> Gc.Spots.has(N.Cells.notes(cl), own, S.Record.words()):

@@ -4,6 +4,7 @@
 # The lane l has a task, or it is free, or it is gone. In each case Report shows offers of its task, and it says that the lane is free only when no task has it.
 
 import Base
+import ./lanes_sees.bend as Se
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Shared/proofs/num.bend as Nu
@@ -194,8 +195,8 @@ def words.of(+own: Maybe<&2, S.Own>, +c: Ss.Call, +w: Nt.Wd, +es: Le.Es(), +xs: 
 
 def goes.words(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Le.Es(), +cs: S.Cells, +p: S.Space, +v: Mm.Buffers, h: N.Lane.goes(g, l, own, c, es, cs, p, v)) -> Gc.And(N.Entries.count(v, N.Prog.two(g), S.Own.count(own), es), S.Offers.at(es, v, N.Prog.two(g), Gr.U(Nat.add(64n, Nat.double(S.Own.count(own)))))):
   match g h:
-    case N.Prog{_, _, _, _, +two, _} Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+m, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{a1, Tuple{a2, Tuple{_, Tuple{a6, Tuple{+xs, Tuple{+ys, Tuple{+t, Tuple{a7, Tuple{a8, Tuple{a9, Tuple{_, b3}}}}}}}}}}}}}}}}}}}:
-      words.of(own, c, k, es, xs, ys, v, two, S.Cells.with(cs, m), p, b3)
+    case N.Prog{_, _, _, _, +two, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+m, Tuple{+ks, Tuple{_, Tuple{_, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+xs, Tuple{+ys, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, b3}}}}}}}}}}}}}}}}}}}}:
+      words.of(own, c, k, es, xs, ys, v, two, Se.Cells.seen(cs, m, ks), p, b3)
 
 def comes.words(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Le.Es(), +cs: S.Cells, +p: S.Space, +v: Mm.Buffers, h: N.Lane.comes(g, l, own, c, es, cs, p, v)) -> Gc.And(N.Entries.count(v, N.Prog.two(g), S.Own.count(own), es), S.Offers.at(es, v, N.Prog.two(g), Gr.U(Nat.add(64n, Nat.double(S.Own.count(own)))))):
   match g h:
@@ -204,12 +205,20 @@ def comes.words(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Le
       %Equal.sym(Le.Es(), es, Nil{}, e2) : Gc.And(N.Entries.count(v, two, 0n, _), S.Offers.at(_, v, two, Gr.U(64n)))
       words.of(None{}, c, k, Nil{}, Nil{}, Nil{}, v, two, cs, p, a7)
 
-def either.words(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Le.Es(), +cs: S.Cells, +p: S.Space, +v: Mm.Buffers, h: Gc.Alt(N.Lane.goes(g, l, own, c, es, cs, p, v), N.Lane.comes(g, l, own, c, es, cs, p, v))) -> Gc.And(N.Entries.count(v, N.Prog.two(g), S.Own.count(own), es), S.Offers.at(es, v, N.Prog.two(g), Gr.U(Nat.add(64n, Nat.double(S.Own.count(own)))))):
+def gathers.words(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Le.Es(), +cs: S.Cells, +p: S.Space, +v: Mm.Buffers, h: N.Lane.gathers.far(None{}, g, l, own, c, es, cs, p, v)) -> Gc.And(N.Entries.count(v, N.Prog.two(g), S.Own.count(own), es), S.Offers.at(es, v, N.Prog.two(g), Gr.U(Nat.add(64n, Nat.double(S.Own.count(own)))))):
+  match g h:
+    case N.Prog{_, _, _, _, +two, _} Tuple{Tuple{_, +e1}, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+m, Tuple{+ks, Tuple{_, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+xs, Tuple{_, Tuple{_, a}}}}}}}}}}}}}}}}}}:
+      %Equal.sym(Maybe<&2, S.Own>, own, None{}, e1) : Gc.And(N.Entries.count(v, two, S.Own.count(_), es), S.Offers.at(es, v, two, Gr.U(Nat.add(64n, Nat.double(S.Own.count(_))))))
+      words.of(None{}, c, k, es, xs, Nil{}, v, two, Se.Cells.seen(cs, m, ks), p, a)
+
+def either.words(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Le.Es(), +cs: S.Cells, +p: S.Space, +v: Mm.Buffers, h: Gc.Alt(N.Lane.goes(g, l, own, c, es, cs, p, v), Gc.Alt(N.Lane.comes(g, l, own, c, es, cs, p, v), N.Lane.gathers.far(None{}, g, l, own, c, es, cs, p, v)))) -> Gc.And(N.Entries.count(v, N.Prog.two(g), S.Own.count(own), es), S.Offers.at(es, v, N.Prog.two(g), Gr.U(Nat.add(64n, Nat.double(S.Own.count(own)))))):
   match h:
     case Inl{a}:
       goes.words(g, l, own, c, es, cs, p, v, a)
-    case Inr{a}:
+    case Inr{Inl{a}}:
       comes.words(g, l, own, c, es, cs, p, v, a)
+    case Inr{Inr{a}}:
+      gathers.words(g, l, own, c, es, cs, p, v, a)
 
 # the board of the lane l, for this one task
 def One(+z: Sees, +u: S.Task, +l: Nat) -> Data:
@@ -239,7 +248,7 @@ def leaves.more(+two: Nat, +l: Nat, +v: Mm.Buffers, +z: Sees, +no: N.Offers.none
 
 def leaves.none(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Le.Es(), +q: Nc.Beside, +fs: S.Frames(), +id: Nat, +cs: S.Cells, +p: S.Space, +v: Mm.Buffers, h: N.Lane.leaves(g, l, own, es, q, fs, id, cs, p, v)) -> Gc.And(S.Link.is(v, N.Prog.two(g), 17, 4), N.Offers.none(N.Prog.two(g), v)):
   match h:
-    case Tuple{+x, Tuple{+o, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Tuple{a6, Tuple{Tuple{a7, Tuple{+a8, +a9}}, Tuple{Tuple{+le, _}, _}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{+x, Tuple{+o, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Tuple{a6, Tuple{Tuple{a7, Tuple{+a8, +a9}}, Tuple{Tuple{Tuple{+le, _}, _}, _}}}}}}}}}}}}:
       +k = {Nat.add(S.Own.count(own), 1n+L0.Len(es)) : Nat}
       (a5, none.of(k, v, N.Prog.two(g), (%Equal.sym(Nat, k, 1n+Nat.add(S.Own.count(own), L0.Len(es)), K.add.succ(S.Own.count(own), L0.Len(es))) : Gc.Le(_, 8n); le), a8, a9))
 

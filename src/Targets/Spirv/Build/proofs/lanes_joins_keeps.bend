@@ -1,0 +1,136 @@
+import Base
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/lin.bend as Li
+import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../Model/shared/memory.bend as Mm
+import ../../Shader/proofs/meaning.bend as Me
+import ../../Shader/proofs/code.bend as C
+import ../../Machine/group.bend as G
+import ../../Machine/proofs/group.bend as Sl
+import ../../Machine/proofs/together.bend as T
+import ../../Machine/proofs/zones.bend as Zo
+import ../../Machine/proofs/keeps.bend as Ke
+import ../../Machine/proofs/lets.bend as Le
+import ../../Machine/proofs/group_turn.bend as Gt
+import ../../Machine/proofs/turn_touches.bend as Tt
+import ./lanes_turn_end.bend as Te
+import ./lanes_pops_turn.bend as Pt
+import ./lanes_known_on.bend as Ko
+import ./lanes_knows_on.bend as Kn
+import ./lanes_lane.bend as L
+import ./lanes_on_view.bend as V
+import ./lanes_state.bend as S
+import ./lanes_now.bend as N
+import ./lanes_saved.bend as Sa
+import ./lanes_rest.bend as Re
+import ./lanes_turn_keeps.bend as Tk
+import ./lanes_own_zones.bend as Oz
+import ./lanes_save_keeps.bend as Sk
+import ./lanes_save_quiet.bend as Sq
+
+# A turn that writes one value in the frames of its lane, and the save after it, leave all else as it was
+# =======================================================================================================
+#
+# Keeps of ./lanes_saved.bend for any zones that have those of Sa.Control: with only these, the memory and the arrays are the same.
+
+def Yes(b: Bool) -> Data:
+  {b == True{} : Bool}
+
+def Start(+l: Nat, +two: Nat) -> Nat:
+  Nat.mul(l, Sl.Slice.size(two))
+
+# zs has the zones of the slice
+def All.in(xs: Zo.Zones(), +zs: Zo.Zones()) -> Data:
+  match xs:
+    case Nil{}:
+      Unit
+    case Con{+z, rest}:
+      Gc.And(Oz.In(zs, z), All.in(rest, zs))
+
+def Low(+l: Nat, +two: Nat, +zs: Zo.Zones()) -> Data:
+  All.in(Sa.Control(Start(l, two), two), zs)
+
+def under(+a: Nat, +two: Nat, +n: Nat, +h: Gc.Le(1n+n, Sl.Slice.links(two))) -> Yes(Nat.is_lt(Nat.add(a, n), Nat.add(Nat.add(a, 6n), Nat.sub(Sl.Slice.links(two), 6n)))):
+  K.le.lt(Nat.add(a, n), Nat.add(Nat.add(a, 6n), Nat.add(122n, Nat.mul(32n, two))), Li.lin([a, n, Nat.mul(32n, two)], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}, Li.Ex.add{Li.Ex.k{122n}, Li.Ex.v{2n}}}, {==}, (h, {==})))
+
+# a word of the machine or of the frames
+def low(+l: Nat, +two: Nat, +zs: Zo.Zones(), +n: Nat, +h6: Gc.Le(6n, n), +h: Gc.Le(1n+n, Sl.Slice.links(two)), +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), i: Oz.In(zs, Zo.Zone{True{}, 0, Nat.add(Start(l, two), 6n), Nat.sub(Sl.Slice.links(two), 6n)})) -> Yes(Tt.Writes(zs, 0, U32.add(Ko.Start(l, two), Gr.U(n)))):
+  +a = Start(l, two)
+  +j = U32.add(Gr.U(a), Gr.U(n))
+  +e = {Oz.place(l, two, n, hl, K.le.trans(1n+n, Sl.Slice.links(two), Sl.Slice.size(two), h, K.le.right(128n, Sl.Slice.links(two))), ro) : {U32.to_nat(j) == Nat.add(a, n) : Nat}}
+  Oz.have(zs, Zo.Zone{True{}, 0, Nat.add(a, 6n), Nat.sub(Sl.Slice.links(two), 6n)}, T.Touch{True{}, 0, j}, i,
+    (%Equal.sym(Nat, U32.to_nat(j), Nat.add(a, n), e) : Yes(Nat.is_le(Nat.add(a, 6n), _) && Nat.is_lt(_, Nat.add(Nat.add(a, 6n), Nat.sub(Sl.Slice.links(two), 6n))));
+      K.and.i(Nat.is_le(Nat.add(a, 6n), Nat.add(a, n)), Nat.is_lt(Nat.add(a, n), Nat.add(Nat.add(a, 6n), Nat.sub(Sl.Slice.links(two), 6n))), K.le.mono(a, 6n, n, h6), under(a, two, n, h))))
+
+# the word i behind the machine. n: its number
+def link(+l: Nat, +two: Nat, +zs: Zo.Zones(), +i: U32, +n: Nat, +e: {Gr.U(n) == i : U32}, +hn: Gc.Le(1n+n, 128n), +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), z: Oz.In(zs, Sa.One.word(Nat.add(Nat.add(Start(l, two), Sl.Slice.links(two)), n)))) -> Yes(Tt.Writes(zs, 0, U32.add(Ko.Start(l, two), U32.add(Ko.Rel(two), i)))):
+  +j = U32.add(Ko.Start(l, two), U32.add(Ko.Rel(two), i))
+  +a = Nat.add(Nat.add(Start(l, two), Sl.Slice.links(two)), n)
+  Oz.have(zs, Sa.One.word(a), T.Touch{True{}, 0, j}, z, Oz.one.in(0, a, j, {==}, Oz.link.at(l, two, i, n, e, hn, hl, ro)))
+
+def early(+two: Nat, +n: Nat, +h: Gc.Le(1n+n, 128n)) -> Gc.Le(1n+n, Sl.Slice.links(two)):
+  K.le.trans(1n+n, 128n, Sl.Slice.links(two), h, K.le.add(128n, Nat.mul(32n, two)))
+
+# LEMMA: what each lane saves
+def saved(+l: Nat, +two: Nat, +zs: Zo.Zones(), +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), lo: Low(l, two, zs)) -> Sk.Spots.in(Sk.Saved(), zs, Ko.Start(l, two), Ko.Rel(two)):
+  (+m, (a20, (a21, (a22, (a44, (a45, (a103, _))))))) = lo
+  (low(l, two, zs, 6n, {==}, early(two, 6n, {==}), hl, ro, m), (low(l, two, zs, 7n, {==}, early(two, 7n, {==}), hl, ro, m), (low(l, two, zs, 8n, {==}, early(two, 8n, {==}), hl, ro, m), (low(l, two, zs, 9n, {==}, early(two, 9n, {==}), hl, ro, m), (low(l, two, zs, 10n, {==}, early(two, 10n, {==}), hl, ro, m),
+    (link(l, two, zs, 45, 45n, {==}, {==}, hl, ro, a45), (link(l, two, zs, 20, 20n, {==}, {==}, hl, ro, a20), (link(l, two, zs, 21, 21n, {==}, {==}, hl, ro, a21), (link(l, two, zs, 22, 22n, {==}, {==}, hl, ro, a22), (link(l, two, zs, 44, 44n, {==}, {==}, hl, ro, a44), (link(l, two, zs, G.At.ready(), 103n, {==}, {==}, hl, ro, a103), Unit{})))))))))))
+
+# the two words of the value
+def value(+l: Nat, +two: Nat, +zs: Zo.Zones(), +v: Mm.Buffers, +alt: U32, +e: U32, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), lo: Low(l, two, zs), sl: Pt.Slot(v, two, alt, e)) -> Tk.Control.in([Te.Spot(alt, e), U32.add(Te.Spot(alt, e), 1)], zs, Ko.Start(l, two)):
+  match lo sl:
+    case Tuple{+m, _} Tuple{Tuple{+i, Tuple{+q, Tuple{+a, +b}}}, _}:
+      +p1 = {K.le.trans(1n+i, 2n+i, Sl.Slice.links(two), K.le.succ(1n+i, 1n+i, K.le.refl(1n+i)), b) : Gc.Le(1n+i, Sl.Slice.links(two))}
+      +h6 = {K.le.trans(6n, 64n, i, {==}, a) : Gc.Le(6n, i)}
+      %Equal.sym(U32, Te.Spot(alt, e), Gr.U(i), q) : Tk.Control.in([_, U32.add(_, 1)], zs, Ko.Start(l, two))
+      (low(l, two, zs, i, h6, p1, hl, ro, m), ((%Equal.sym(U32, U32.add(Gr.U(i), 1), Gr.U(1n+i), Pt.next(i)) : Yes(Tt.Writes(zs, 0, U32.add(Ko.Start(l, two), _))); low(l, two, zs, 1n+i, K.le.trans(6n, i, 1n+i, h6, K.le.succ(i, i, K.le.refl(i))), b, hl, ro, m)), Unit{}))
+
+# WHAT THE LANE SAVED: it has an entry
+def Full(+l: Nat, +two: Nat, +u: Mm.Buffers) -> Data:
+  Hp.Ex(U32, n => Gc.And({Me.Read(u, 0, Sq.Place(Ko.Start(l, two), Ko.Rel(two))) == Some{n} : Maybe<&2, U32>}, {U32.is_eq(n, 0) == False{} : Bool}))
+
+def quiet(+l: Nat, +two: Nat, +vs: List<&2, U32>, +bs: Mm.Buffers, +u: Me.St, +n: U32, k: Sq.Ends(vs, bs, u, Ko.Start(l, two), Ko.Rel(two), n), f: Full(l, two, C.St.bs(u))) -> Sk.Quiet(n, vs, bs):
+  match k f:
+    case Inl{q} _:
+      q
+    case Inr{+z} Tuple{+m, Tuple{+e, no}}:
+      +q = {K.some.inj(U32, m, 0, Equal.trans(Maybe<&2, U32>, Some{m}, Me.Read(C.St.bs(u), 0, Sq.Place(Ko.Start(l, two), Ko.Rel(two))), Some{0}, Equal.sym(Maybe<&2, U32>, Me.Read(C.St.bs(u), 0, Sq.Place(Ko.Start(l, two), Ko.Rel(two))), Some{m}, e), z)) : {m == 0 : U32}}
+      K.ft(Sk.Quiet(n, vs, bs), (%q : {U32.is_eq(_, 0) == False{} : Bool}; no))
+
+# LEMMA: one save
+def one(+l: Nat, +two: Nat, +zs: Zo.Zones(), +vs: List<&2, U32>, +bs: Mm.Buffers, +u: Me.St, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), +lo: Low(l, two, zs), +r: Le.Room(vs), +b: Ke.Both(vs, Ko.Start(l, two), Ko.Rel(two)), +e: {L.Does(L.Save.code(), Gr.U(l), Me.St{vs, bs}) == Some{u} : Maybe<&2, Me.St>}, f: Full(l, two, C.St.bs(u))) -> Sa.From(zs, bs, C.St.bs(u)):
+  match u e f:
+    case Me.St{+ws, +cs} +e1 f1:
+      Sk.saved(Gr.U(l), vs, bs, ws, cs, zs, Ko.Start(l, two), Ko.Rel(two), saved(l, two, zs, hl, ro, lo), b, quiet(l, two, vs, bs, Me.St{ws, cs}, Gr.U(l), Sq.quiet(vs, bs, ws, cs, Ko.Start(l, two), Ko.Rel(two), Gr.U(l), r, b, e1), f1), e1)
+
+def based(+vs: List<&2, U32>, +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, s: V.Sees(vs, v, bs, start, size)) -> Ke.Has(vs, G.Base(), start):
+  (_, (b, _)) = s
+  b
+
+# LEMMA. u, w: the saves before and after the turn
+def keeps(+l: Nat, +two: Nat, +zs: Zo.Zones(), +vs: List<&2, U32>, +bs: Mm.Buffers, +ws: List<&2, U32>, +ds: Mm.Buffers, +u: Me.St, +w: Me.St, +v: Mm.Buffers, +v2: Mm.Buffers, +alt: U32, +e: U32, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), +lo: Low(l, two, zs), +on: Yes(Sa.Zones.on(zs, 0)), +r: Le.Room(vs), +r2: Le.Room(ws), +h1: Ke.Has(vs, G.Rel(), Ko.Rel(two)), +h2: Ke.Has(ws, G.Rel(), Ko.Rel(two)),
+  +p: Ko.Passed(l, two, vs, bs, ws, ds, v, v2), +sl: Pt.Slot(v, two, alt, e), +wt: Kn.Value(v, v2, alt, e), +su: {L.Does(L.Save.code(), Gr.U(l), Me.St{vs, bs}) == Some{u} : Maybe<&2, Me.St>}, +sw: {L.Does(L.Save.code(), Gr.U(l), Me.St{ws, ds}) == Some{w} : Maybe<&2, Me.St>}, f1: Full(l, two, C.St.bs(u)), f2: Full(l, two, C.St.bs(w))) -> Sa.Keeps(zs, C.St.bs(u), C.St.bs(w)):
+  ((+s1, +s2), (+run, +e1)) = p
+  Tk.keeps(G.Group.pass(), Gr.U(l), vs, v, bs, ws, v2, ds, Ko.Start(l, two), Ko.Size(two), [Te.Spot(alt, e), U32.add(Te.Spot(alt, e), 1)], Nil{}, zs, C.St.bs(u), C.St.bs(w), on, (Gt.pass.local(), (s1, (run, e1))), value(l, two, zs, v, alt, e, hl, ro, lo, sl), Unit{}, wt,
+    one(l, two, zs, vs, bs, u, hl, ro, lo, r, (based(vs, v, bs, Ko.Start(l, two), Ko.Size(two), s1), h1), su, f1), one(l, two, zs, ws, ds, w, hl, ro, lo, r2, (based(ws, v2, ds, Ko.Start(l, two), Ko.Size(two), s2), h2), sw, f2))
+
+# The zones
+# ---------
+
+# LEMMA: only those of the slice
+def slice(+l: Nat, +two: Nat) -> Low(l, two, Sa.Control(Start(l, two), two)):
+  (Inl{{==}}, (Inr{Inl{{==}}}, (Inr{Inr{Inl{{==}}}}, (Inr{Inr{Inr{Inl{{==}}}}}, (Inr{Inr{Inr{Inr{Inl{{==}}}}}}, (Inr{Inr{Inr{Inr{Inr{Inl{{==}}}}}}}, (Inr{Inr{Inr{Inr{Inr{Inr{Inl{{==}}}}}}}}, (Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{{==}}}}}}}}}, Unit{}))))))))
+
+def lift(xs: Zo.Zones(), +g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), h: All.in(xs, Sa.Control(Start(l, N.Prog.two(g)), N.Prog.two(g)))) -> All.in(xs, Re.Zones(g, l, cs, rs, ls, gone)):
+  match xs h:
+    case Nil{} _:
+      Unit{}
+    case Con{+z, +rest} Tuple{a, b}:
+      (Oz.control(g, l, cs, rs, ls, gone, z, a), lift(rest, g, l, cs, rs, ls, gone, b))
+
+# LEMMA: those of a step
+def step(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots()) -> Low(l, N.Prog.two(g), Re.Zones(g, l, cs, rs, ls, gone)):
+  lift(Sa.Control(Start(l, N.Prog.two(g)), N.Prog.two(g)), g, l, cs, rs, ls, gone, slice(l, N.Prog.two(g)))

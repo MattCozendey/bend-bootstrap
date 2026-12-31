@@ -371,6 +371,11 @@ def has(+n: Lr.Nums, +w: Nt.Wd, +b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +
     case (+lo, (+hi, (z, a))):
       (lo, (hi, (z, holds(b, r, two, v, u, i, p, lo, hi, e, e2, s, hp, n1, n2, a))))
 
+def space.regs(+n: Lr.Nums, p: S.Space, +b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(b, r, two, v, u), h: N.Space.regs(n, v, p)) -> N.Space.regs(n, u, p):
+  match p h:
+    case S.Space{+start, _, +base, _, _, _} Tuple{a, c}:
+      (has(n, Nt.Wd.adr{start}, b, r, two, v, u, 20n, 40n, {==}, {==}, s, {==}, {==}, {==}, a), has(n, Nt.Wd.adr{base}, b, r, two, v, u, 27n, 54n, {==}, {==}, s, {==}, {==}, {==}, c))
+
 def adr(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +i: Nat, +p: Nat, +a: Nat, +e: {Ls.At(i) == Gr.U(p) : U32}, +e2: {U32.add(Ls.At(i), 1) == Gr.U(1n+p) : U32}, +s: Q.Sim(b, r, two, v, u), +hp: Gc.Le(2n+p, 128n), +n1: {Q.Is.loose(r, Sl.Slice.links(two), p) == False{} : Bool}, +n2: {Q.Is.loose(r, Sl.Slice.links(two), 1n+p) == False{} : Bool}, h: Cc.Adr(v, i, a)) -> Cc.Adr(u, i, a):
   holds(b, r, two, v, u, i, p, Cd.Low8(a), 0, e, e2, s, hp, n1, n2, h)
 
