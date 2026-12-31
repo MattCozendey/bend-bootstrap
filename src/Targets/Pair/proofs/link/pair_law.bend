@@ -20,30 +20,33 @@ import ./pair_state.bend as Ps
 def free() -> Ro.Due:
   Ro.Due{False{}, 0n, 0n, 0n}
 
+def free.all(cap: Nat) -> Ps.Dues:
+  Ps.Dues{free(), free(), free(), cap}
+
 # A role
 # ------
 
 # x is right after the talk t, for n steps or more
 def Ready(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: Rc.Reach, ~takes: Rc.Reach,
-  +n: Nat, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +x: X, +t: Ro.Talk) -> Type:
-  Sigma<Nat, i => {Nat.is_le(n, i) == True{} : Bool} & Ro.Role.goes(~X, ~read, ~drive, ~gives, ~takes, i, r, main, free(), ns, x, t)>
+  +n: Nat, +r: Ro.Run, +main: Bool, +due: Ro.Due, +ns: Bo.Names, +x: X, +t: Ro.Talk) -> Type:
+  Sigma<Nat, i => {Nat.is_le(n, i) == True{} : Bool} & Ro.Role.goes(~X, ~read, ~drive, ~gives, ~takes, i, r, main, due, ns, x, t)>
 
 # x hears the row now, and u is the talk after it
 def Busy(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: Rc.Reach, ~takes: Rc.Reach,
-  +n: Nat, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +x: X, +row: T.Bytes(), +u: Ro.Talk) -> Type:
-  Sigma<Ro.Talk, t => Sigma<List<&2, Ro.Say<T.Bytes()>>, ss => Sigma<List<&2, Ro.Claim>, cs => {Ro.Says.hear(ss, main, ns, t) == Some{Ro.Heard{u, cs}} : Maybe<&2, Ro.Heard>} & Ro.Claims.hold(r, cs) & {row == Ro.Says.bytes(ss) : T.Bytes()} &
-    Ready(~X, ~read, ~drive, ~gives, ~takes, n, r, main, ns, x, t)>>>
+  +n: Nat, +r: Ro.Run, +main: Bool, +due: Ro.Due, +ns: Bo.Names, +x: X, +row: T.Bytes(), +u: Ro.Talk) -> Type:
+  Sigma<Ro.Talk, t => Sigma<List<&2, Ro.Say<T.Bytes()>>, ss => Sigma<List<&2, Ro.Claim>, cs => {Ro.Says.hear(ss, main, ns, t) == Some{Ro.Heard{u, cs}} : Maybe<&2, Ro.Heard>} & Ro.Claims.hold(r, cs) & {row == Ro.Says.bytes(ss) : T.Bytes()} & Ps.Fits(due, Ro.size(row)) &
+    Ready(~X, ~read, ~drive, ~gives, ~takes, n, r, main, due, ns, x, t)>>>
 
 # a role that ended does nothing. k: the steps of a role that runs, n: of one that waits
 def Does(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: Rc.Reach, ~takes: Rc.Reach,
-  is_dead: Bool, runs: Bool, +k: Nat, +n: Nat, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +x: X, h: Ne.Held, +u: Ro.Talk) -> Type:
+  is_dead: Bool, runs: Bool, +k: Nat, +n: Nat, +r: Ro.Run, +main: Bool, +due: Ro.Due, +ns: Bo.Names, +x: X, h: Ne.Held, +u: Ro.Talk) -> Type:
   match is_dead runs h:
     case True{} _ _:
       Unit
     case False{} True{} Ne.Held{lent, +row}:
-      {lent == Ro.Talk.lent(u) : List<&2, Ro.Spot>} & Busy(~X, ~read, ~drive, ~gives, ~takes, k, r, main, ns, x, row, u)
+      {lent == Ro.Talk.lent(u) : List<&2, Ro.Spot>} & Busy(~X, ~read, ~drive, ~gives, ~takes, k, r, main, due, ns, x, row, u)
     case False{} False{} Ne.Held{lent, _}:
-      {lent == Ro.Talk.lent(u) : List<&2, Ro.Spot>} & Ready(~X, ~read, ~drive, ~gives, ~takes, n, r, main, ns, x, u)
+      {lent == Ro.Talk.lent(u) : List<&2, Ro.Spot>} & Ready(~X, ~read, ~drive, ~gives, ~takes, n, r, main, due, ns, x, u)
 
 # The pair
 # --------
@@ -61,12 +64,12 @@ def fix(+r: Ro.Run, +main: Bool, +ns: Bo.Names, +t: Ro.Talk, +l: L.Link, h: Ne.H
 def Stands(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>,
   ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach,
-  -Is: Known(), +k: Nat, +n: Nat, +r: Ro.Run, +main: Bool, +ns: Bo.Names, x: Ne.Both<A, B>, +t: Ro.Talk) -> Type:
+  -Is: Known(), +k: Nat, +n: Nat, +r: Ro.Run, +main: Bool, +dues: Ps.Dues, +ns: Bo.Names, x: Ne.Both<A, B>, +t: Ro.Talk) -> Type:
   match x:
     case Ne.Both{+a, +b, +l, +h, +xa, +xb, _}:
-      Sigma<Ro.Talk, ta => Sigma<Ro.Talk, tb => Sigma<I.Items(), d => Sigma<I.Ranks(), g => Sigma<I.Ranks(), z => Sigma<I.Ranks(), o => Is(fix(r, main, ns, t, l, h, d, g, z, o))(ta)(tb) &
-        Does(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, I.s.dead(l, L.Who.one{}), I.s.runs(l, L.Who.one{}), k, n, r, main, ns, a, xa, ta) &
-        Does(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, I.s.dead(l, L.Who.two{}), I.s.runs(l, L.Who.two{}), k, n, r, False{}, ns, b, xb, tb)>>>>>>
+      Sigma<Ro.Talk, ta => Sigma<Ro.Talk, tb => Sigma<I.Items(), d => Sigma<I.Ranks(), g => Sigma<I.Ranks(), z => Sigma<I.Ranks(), o => Is(fix(r, main, ns, t, l, h, d, g, z, o))(ta)(tb) & Ps.Small(dues, l) &
+        Does(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, I.s.dead(l, L.Who.one{}), I.s.runs(l, L.Who.one{}), k, n, r, main, Ps.Dues.one(dues), ns, a, xa, ta) &
+        Does(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, I.s.dead(l, L.Who.two{}), I.s.runs(l, L.Who.two{}), k, n, r, False{}, Ps.Dues.two(dues), ns, b, xb, tb)>>>>>>
 
 # The law
 # -------
@@ -75,8 +78,8 @@ def Stands(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
 def Law(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>,
   ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach) -> Type:
-  @+n: Nat -> @+r: Ro.Run -> @+main: Bool -> @+ns: Bo.Names -> @+x: Ne.Both<A, B> -> @+t: Ro.Talk -> @+f: Nat -> @+live: H.Live -> @+mapped: Bool -> @+ss: List<&2, Ro.Say<T.Bytes()>> -> @+u: Ro.Talk -> @+cs: List<&2, Ro.Claim> ->
-    Stands(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, w => a => b => Ps.Start(w, a, b), 1n+n, 1n+n, r, main, ns, x, t) ->
-    {Ro.Says.hear(ss, main, ns, t) == Some{Ro.Heard{u, cs}} : Maybe<&2, Ro.Heard>} -> Ro.Claims.hold(r, cs) ->
-    Ro.Pulse.is_right(~Ne.Both<A, B>, ~Ne.Both.read(~A, ~B), Ne.Both.drive(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, live, mapped, f, x, Ro.Says.bytes(ss)), r, main, free(), ns, u,
-      y => v => Stands(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, w => a => b => Ps.Start(w, a, b), n, n, r, main, ns, y, v))
+  @+n: Nat -> @+r: Ro.Run -> @+main: Bool -> @+dues: Ps.Dues -> @+ns: Bo.Names -> @+x: Ne.Both<A, B> -> @+t: Ro.Talk -> @+f: Nat -> @+live: H.Live -> @+mapped: Bool -> @+ss: List<&2, Ro.Say<T.Bytes()>> -> @+u: Ro.Talk -> @+cs: List<&2, Ro.Claim> ->
+    Ps.Covers(dues) -> Stands(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, w => a => b => Ps.Start(w, a, b), 1n+n, 1n+n, r, main, dues, ns, x, t) ->
+    {Ro.Says.hear(ss, main, ns, t) == Some{Ro.Heard{u, cs}} : Maybe<&2, Ro.Heard>} -> Ro.Claims.hold(r, cs) -> Ro.Due.is_met(Ps.Dues.all(dues), f, Ro.size(Ro.Says.bytes(ss))) ->
+    Ro.Pulse.is_right(~Ne.Both<A, B>, ~Ne.Both.read(~A, ~B), Ne.Both.drive(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, live, mapped, f, x, Ro.Says.bytes(ss)), r, main, Ps.Dues.all(dues), ns, u,
+      y => v => Stands(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, w => a => b => Ps.Start(w, a, b), n, n, r, main, dues, ns, y, v))

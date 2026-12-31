@@ -38,14 +38,14 @@ def goes.none(main: Bool, -t: Ro.Talk) -> {Bool.not(main) || Bool.not(Ro.Due.is_
       {==}
 
 # LAW: a pair in a right state goes on for n steps
-def goes(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: St.Parts(~A, ~B, ~read_a, ~read_b), n: Nat, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +x: Ne.Both<A, B>, +t: Ro.Talk, s: Pl.Stands(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, w => a => b => Ps.Start(w, a, b), n, n, r, main, ns, x, t)) -> Goes(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, r, main, ns, x, t):
+def goes(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, ~ps: St.Parts(~A, ~B, ~read_a, ~read_b), n: Nat, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +x: Ne.Both<A, B>, +t: Ro.Talk, s: Pl.Stands(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, w => a => b => Ps.Start(w, a, b), n, n, r, main, Pl.free.all(0n), ns, x, t)) -> Goes(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, r, main, ns, x, t):
   match n:
     case 0n:
       goes.none(main, t)
     case 1n+(+m):
-      +f => +live => +mapped => +ss => +u => +cs => +he => hc => _ => _ => _ =>
-        Pt.pulse.map(~Ne.Both<A, B>, ~Ne.Both.read(~A, ~B), Ne.Both.drive(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, live, mapped, f, x, Ro.Says.bytes(ss)), r, main, Pl.free(), ns, u, y => v => Pl.Stands(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, w => a => b => Ps.Start(w, a, b), m, m, r, main, ns, y, v), y => v => Goes(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, m, r, main, ns, y, v),
-          +y => +v => q => goes(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, m, r, main, ns, y, v, q), St.step(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(m)(r)(main)(ns)(x)(t)(f)(live)(mapped)(ss)(u)(cs)(s)(he)(hc))
+      +f => +live => +mapped => +ss => +u => +cs => +he => hc => hf => _ => _ =>
+        Pt.pulse.map(~Ne.Both<A, B>, ~Ne.Both.read(~A, ~B), Ne.Both.drive(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, live, mapped, f, x, Ro.Says.bytes(ss)), r, main, Pl.free(), ns, u, y => v => Pl.Stands(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, w => a => b => Ps.Start(w, a, b), m, m, r, main, Pl.free.all(0n), ns, y, v), y => v => Goes(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, m, r, main, ns, y, v),
+          +y => +v => q => goes(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps, m, r, main, ns, y, v, q), St.step(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~ps)(m)(r)(main)(Pl.free.all(0n))(ns)(x)(t)(f)(live)(mapped)(ss)(u)(cs)(Tuple{Unit{}, Tuple{Unit{}, Unit{}}})(s)(he)(hc)(hf))
 
 # The start
 # ---------
@@ -71,11 +71,17 @@ def start.is(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()
         {Ne.Both.start.of(~Da, ~Db, ~A, ~B, ~start_a, ~start_b, Some{F.Modules{wa, wb}}, _, Ne.Driver{a, b, choices, cap, slots}) == Begun(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, ~Da, ~Db, ~start_a, ~start_b, Ne.Driver{a, b, choices, cap, slots}, main, wa, wb) : Ne.Both<A, B>}
       {==}
 
+# without a due the cap does not matter
+def begin.free(+r: Ro.Run, +main: Bool, +ns: Bo.Names, +cap: Nat, +t: Ro.Talk, +l: L.Link, +h: Pp.Heap(), +a: Ro.Talk, +b: Ro.Talk, g: Pp.Begin(Pp.Env{r, main, ns, Ps.Dues{Pl.free(), Pl.free(), Pl.free(), cap}}, t, l, h, a, b)) -> Pp.Begin(Pp.Env{r, main, ns, Pl.free.all(0n)}, t, l, h, a, b):
+  match h g:
+    case Ne.Heap{_, _} Tuple{+d, Tuple{+x, Tuple{+z, Tuple{+o, Tuple{s, _}}}}}:
+      Tuple{d, Tuple{x, Tuple{z, Tuple{o, Tuple{s, Unit{}}}}}}
+
 # LAW: the first state is right when both roles are right from their start on
 def starts(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>, ~gives_a: Rc.Reach, ~gives_b: Rc.Reach, ~takes_a: Rc.Reach, ~takes_b: Rc.Reach, +n: Nat, +r: Ro.Run, +main: Bool, +ns: Bo.Names, +rs: List<&2, T.Bytes()>, +a: A, +b: B, +cap: Nat, +slots: U32, +cs: List<&2, Ne.Choice>, first: Pp.First(Unit{}),
   ga: Ro.Role.goes(~A, ~read_a, ~drive_a, ~gives_a, ~takes_a, n, r, main, Pl.free(), ns, a, Ro.Talk.new(main, rs)), gb: Ro.Role.goes(~B, ~read_b, ~drive_b, ~gives_b, ~takes_b, n, r, False{}, Pl.free(), ns, b, Ro.Talk.new(False{}, rs))) ->
-  Pl.Stands(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, w => x => y => Ps.Start(w, x, y), n, n, r, main, ns, Ne.Both.new(~A, ~B, a, b, main, cs, cap, slots), Ro.Talk.new(main, rs)):
-  St.begun(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, Pp.Env{r, main, ns}, Ro.Talk.new(main, rs), a, b, L.Link.new(main, cap, slots), Ne.Heap{L.Supply.new(), Tr.Tree.none{}}, Ne.Held{Nil{}, Nil{}}, Ne.Held{Nil{}, Nil{}}, cs, Ro.Talk.new(main, rs), Ro.Talk.new(False{}, rs), first(r)(main)(ns)(rs)(cap)(slots),
+  Pl.Stands(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, w => x => y => Ps.Start(w, x, y), n, n, r, main, Pl.free.all(0n), ns, Ne.Both.new(~A, ~B, a, b, main, cs, cap, slots), Ro.Talk.new(main, rs)):
+  St.begun(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, n, Pp.Env{r, main, ns, Pl.free.all(0n)}, Ro.Talk.new(main, rs), a, b, L.Link.new(main, cap, slots), Ne.Heap{L.Supply.new(), Tr.Tree.none{}}, Ne.Held{Nil{}, Nil{}}, Ne.Held{Nil{}, Nil{}}, cs, Ro.Talk.new(main, rs), Ro.Talk.new(False{}, rs), begin.free(r, main, ns, cap, Ro.Talk.new(main, rs), L.Link.new(main, cap, slots), Ne.Heap{L.Supply.new(), Tr.Tree.none{}}, Ro.Talk.new(main, rs), Ro.Talk.new(False{}, rs), first(r)(main)(ns)(rs)(cap)(slots)(Pl.free())(Pl.free())(Pl.free())),
     Tuple{{==}, Tuple{n, Tuple{K.le.refl(n), ga}}}, Tuple{{==}, Tuple{n, Tuple{K.le.refl(n), gb}}})
 
 # The role

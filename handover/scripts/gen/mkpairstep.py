@@ -12,8 +12,8 @@ GA='~A, ~read_a, ~drive_a, ~gives_a, ~takes_a'
 GB='~B, ~read_b, ~drive_b, ~gives_b, ~takes_b'
 o=open('handover/scripts/gen/pair_step.tpl').read()
 # {{one two: text}} is written once for each role
-R={'one':dict(w='L.Who.one{}',v='L.Who.two{}',X='A',Y='B',x='a',y='b',GX=GA,GY=GB,me='one',he='two',lead='Pp.Env.main(e)',other='False{}',ha='ha',hb='hb'),
-   'two':dict(w='L.Who.two{}',v='L.Who.one{}',X='B',Y='A',x='b',y='a',GX=GB,GY=GA,me='two',he='one',lead='False{}',other='Pp.Env.main(e)',ha='hb',hb='ha')}
+R={'one':dict(w='L.Who.one{}',v='L.Who.two{}',X='A',Y='B',x='a',y='b',GX=GA,GY=GB,me='one',he='two',lead='Pp.Env.main(e)',other='False{}',ha='ha',hb='hb',due='Pp.Env.one(e)'),
+   'two':dict(w='L.Who.two{}',v='L.Who.one{}',X='B',Y='A',x='b',y='a',GX=GB,GY=GA,me='two',he='one',lead='False{}',other='Pp.Env.main(e)',ha='hb',hb='ha',due='Pp.Env.two(e)')}
 def choose(t,k):
     # ?one{{text}} stays only for role one
     out=''; i=0
@@ -35,7 +35,7 @@ def both(m):
 o=re.sub(r'\n<<BOTH\n(.*?)\n>>BOTH(?=\n)',lambda m:'\n'+both(m),o,flags=re.S)
 o=o.replace('$PD',PD).replace('$PG',PG).replace('$D',D).replace('$GA',GA).replace('$GB',GB).replace('$G',G)
 NS=[('hear','Pp.Hear(Unit{})'),('hear.calm','Pp.Hear.calm(Unit{})'),('act','Pp.Act(Unit{})'),('act.calm','Pp.Act.calm(Unit{})'),('wake','Pp.Wake(Unit{})'),('wake.calm','Pp.Wake.calm(Unit{})'),('died','Pp.Died(Unit{})'),('died.calm','Pp.Died.calm(Unit{})'),
-('taken','Pp.Taken(Unit{})'),('taken.calm','Pp.Taken.calm(Unit{})'),('told.one','Pp.Told(~A, ~read_a)'),('told.two','Pp.Told(~B, ~read_b)'),('told.calm','Pp.Told.calm(Unit{})'),('give','Pp.Give(Unit{})'),('give.calm','Pp.Give.calm(Unit{})'),('clean','Pp.Clean(Unit{})'),('clean.calm','Pp.Clean.calm(Unit{})'),
+('fell','Pp.Fell(Unit{})'),('taken.calm','Pp.Taken.calm(Unit{})'),('told.one','Pp.Told(~A, ~read_a)'),('told.two','Pp.Told(~B, ~read_b)'),('told.calm','Pp.Told.calm(Unit{})'),('give','Pp.Give(Unit{})'),('give.calm','Pp.Give.calm(Unit{})'),('clean','Pp.Clean(Unit{})'),('clean.calm','Pp.Clean.calm(Unit{})'),
 ('launch','Pp.Launch(Unit{})'),('launch.full','Pp.Launch.full(Unit{})'),('say','Pp.Say(Unit{})'),('say.full','Pp.Say.full(Unit{})')]
 ac=''
 for i,(n,t) in enumerate(NS):

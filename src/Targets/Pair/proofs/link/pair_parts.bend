@@ -25,38 +25,52 @@ def Heap() -> Data:
 
 # main: whether the pair is main
 type Env is Data:
-  Env{r: Ro.Run, main: Bool, ns: Bo.Names}
+  Env{r: Ro.Run, main: Bool, ns: Bo.Names, d: Ps.Dues}
 
 def Env.r(e: Env) -> Ro.Run:
   match e:
-    case Env{x, _, _}:
+    case Env{x, _, _, _}:
       x
 
 def Env.main(e: Env) -> Bool:
   match e:
-    case Env{_, x, _}:
+    case Env{_, x, _, _}:
       x
 
 def Env.ns(e: Env) -> Bo.Names:
   match e:
-    case Env{_, _, x}:
+    case Env{_, _, x, _}:
       x
+
+def Env.d(e: Env) -> Ps.Dues:
+  match e:
+    case Env{_, _, _, x}:
+      x
+
+def Env.all(e: Env) -> Ro.Due:
+  Ps.Dues.all(Env.d(e))
+
+def Env.one(e: Env) -> Ro.Due:
+  Ps.Dues.one(Env.d(e))
+
+def Env.two(e: Env) -> Ro.Due:
+  Ps.Dues.two(Env.d(e))
 
 # Two states
 # ----------
 
 def fix(e: Env, +t: Ro.Talk, +l: L.Link, h: Heap(), +d: I.Items(), +g: I.Ranks(), +z: I.Ranks(), +o: I.Ranks()) -> R.Fix:
   match e h:
-    case Env{r, main, ns} Ne.Heap{names, b}:
+    case Env{r, main, ns, _} Ne.Heap{names, b}:
       R.Fix{r, main, t, l, L.Who.out{}, d, g, z, o, ns, names, b}
 
 # in a step. t: the talk of the outside, a, b: those of the roles
 def Good(+e: Env, +t: Ro.Talk, +l: L.Link, +h: Heap(), +a: Ro.Talk, +b: Ro.Talk) -> Type:
-  Sigma<I.Items(), d => Sigma<I.Ranks(), g => Sigma<I.Ranks(), z => Sigma<I.Ranks(), o => Ps.Mid(fix(e, t, l, h, d, g, z, o), a, b)>>>>
+  Sigma<I.Items(), d => Sigma<I.Ranks(), g => Sigma<I.Ranks(), z => Sigma<I.Ranks(), o => Ps.Mid(fix(e, t, l, h, d, g, z, o), a, b) & Ps.Small(Env.d(e), l)>>>>
 
 # between two steps
 def Begin(+e: Env, +t: Ro.Talk, +l: L.Link, +h: Heap(), +a: Ro.Talk, +b: Ro.Talk) -> Type:
-  Sigma<I.Items(), d => Sigma<I.Ranks(), g => Sigma<I.Ranks(), z => Sigma<I.Ranks(), o => Ps.Start(fix(e, t, l, h, d, g, z, o), a, b)>>>>
+  Sigma<I.Items(), d => Sigma<I.Ranks(), g => Sigma<I.Ranks(), z => Sigma<I.Ranks(), o => Ps.Start(fix(e, t, l, h, d, g, z, o), a, b) & Ps.Small(Env.d(e), l)>>>>
 
 # there is a number left for the next call, and for the next body
 def Free(+l: L.Link, +h: Heap()) -> Data:
@@ -96,6 +110,13 @@ def put.two(w: L.Who, b: Ro.Talk, v: Ro.Talk) -> Ro.Talk:
     case _:
       v
 
+def due(+e: Env, w: L.Who) -> Ro.Due:
+  match w:
+    case L.Who.one{}:
+      Env.one(e)
+    case _:
+      Env.two(e)
+
 # whether the role w is main
 def leads(+e: Env, w: L.Who) -> Bool:
   match w:
@@ -109,7 +130,7 @@ def leads(+e: Env, w: L.Who) -> Bool:
 
 def Hear(-u: Unit) -> Type:
   @+e: Env -> @+t: Ro.Talk -> @+l: L.Link -> @+h: Heap() -> @+a: Ro.Talk -> @+b: Ro.Talk -> @+ss: List<&2, Ro.Say<T.Bytes()>> -> @+ps: List<&2, L.Who> -> @+u: Ro.Talk -> @+cs: List<&2, Ro.Claim> ->
-    Begin(e, t, l, h, a, b) -> {Ro.Says.hear(ss, Env.main(e), Env.ns(e), t) == Some{Ro.Heard{u, cs}} : Maybe<&2, Ro.Heard>} -> Ro.Claims.hold(Env.r(e), cs) ->
+    Begin(e, t, l, h, a, b) -> {Ro.Says.hear(ss, Env.main(e), Env.ns(e), t) == Some{Ro.Heard{u, cs}} : Maybe<&2, Ro.Heard>} -> Ro.Claims.hold(Env.r(e), cs) -> Ps.Fits(Env.all(e), Ro.size(Ro.Says.bytes(ss))) ->
     Free(Sl.said(Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{h, Nil{}}), L.Link.next(l, ps)), Sl.heap.of(Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{h, Nil{}}))) ->
     Good(e, u, Sl.said(Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{h, Nil{}}), L.Link.next(l, ps)), Sl.heap.of(Ne.Says.name(~T.Bytes(), ~Ro.size, ss, Ne.Says{h, Nil{}})), a, b)
 
@@ -163,12 +184,9 @@ def Died.calm(-u: Unit) -> Type:
 # A step of a role
 # ----------------
 
-# the step of w is taken in, and its message is not read yet
-def Ran(+l: L.Link, +w: L.Who) -> Data:
-  K.P2({L.Side.wait(L.Link.side(l, w)) == L.Wait.none{} : L.Wait}, K.P2({I.s.runs(l, w) == False{} : Bool}, {I.s.dead(l, w) == False{} : Bool}))
-
-def Taken(-u: Unit) -> Type:
-  @+e: Env -> @+t: Ro.Talk -> @+l: L.Link -> @+h: Heap() -> @+a: Ro.Talk -> @+b: Ro.Talk -> @+w: L.Who -> Rk.is.role(w) -> {I.s.runs(l, w) == True{} : Bool} -> Good(e, t, l, h, a, b) -> Good(e, t, L.Link.taken(l, w), h, a, b) & Ran(L.Link.taken(l, w), w)
+# w ran, and ended in this step
+def Fell(-u: Unit) -> Type:
+  @+e: Env -> @+t: Ro.Talk -> @+l: L.Link -> @+h: Heap() -> @+a: Ro.Talk -> @+b: Ro.Talk -> @+w: L.Who -> Rk.is.role(w) -> {leads(e, w) == False{} : Bool} -> {I.s.runs(l, w) == True{} : Bool} -> Good(e, t, l, h, a, b) -> Good(e, t, L.Link.died(L.Link.taken(l, w), w), h, a, b)
 
 def Taken.calm(-u: Unit) -> Type:
   @+l: L.Link -> @+w: L.Who -> Rk.is.role(w) ->
@@ -211,11 +229,11 @@ def entries(m: Ro.Tell) -> List<&2, Ro.Entry>:
     case Ro.Tell{es, _, _}:
       es
 
-# L3
+# L3. w ran, and its step is taken in with its message
 def Told(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>) -> Type:
-  @+e: Env -> @+t: Ro.Talk -> @+l: L.Link -> @+h: Heap() -> @+a: Ro.Talk -> @+b: Ro.Talk -> @+w: L.Who -> @+m: Ro.Tell -> @+y: X -> @-N: (Ro.Talk -> Type) -> Rk.is.role(w) -> Good(e, t, l, h, a, b) -> Ran(l, w) ->
-    Free(Now.l(now(~X, ~read, m, y, l, h, w)), Now.h(now(~X, ~read, m, y, l, h, w))) -> Ro.Tell.is_right(~X, ~read, m, Env.r(e), leads(e, w), Env.ns(e), y, pick(w, a, b), N) ->
-    Sigma<Ro.Talk, v => N(v) & {Ro.Talk.lent(v) == Ne.Entries.lend(entries(m), Ro.Talk.lent(pick(w, a, b))) : List<&2, Ro.Spot>} & Good(e, t, Now.l(now(~X, ~read, m, y, l, h, w)), Now.h(now(~X, ~read, m, y, l, h, w)), put.one(w, a, v), put.two(w, b, v))>
+  @+e: Env -> @+t: Ro.Talk -> @+l: L.Link -> @+h: Heap() -> @+a: Ro.Talk -> @+b: Ro.Talk -> @+w: L.Who -> @+m: Ro.Tell -> @+y: X -> @-N: (Ro.Talk -> Type) -> Rk.is.role(w) -> Good(e, t, l, h, a, b) -> {I.s.runs(l, w) == True{} : Bool} ->
+    Free(Now.l(now(~X, ~read, m, y, L.Link.taken(l, w), h, w)), Now.h(now(~X, ~read, m, y, L.Link.taken(l, w), h, w))) -> {Ro.Due.is_kept(due(e, w), Nat.add(Ro.size(Ro.Tell.bytes(m)), Ro.Tell.size(m))) == True{} : Bool} -> Ro.Tell.is_right(~X, ~read, m, Env.r(e), leads(e, w), Env.ns(e), y, pick(w, a, b), N) ->
+    Sigma<Ro.Talk, v => N(v) & {Ro.Talk.lent(v) == Ne.Entries.lend(entries(m), Ro.Talk.lent(pick(w, a, b))) : List<&2, Ro.Spot>} & Good(e, t, Now.l(now(~X, ~read, m, y, L.Link.taken(l, w), h, w)), Now.h(now(~X, ~read, m, y, L.Link.taken(l, w), h, w)), put.one(w, a, v), put.two(w, b, v))>
 
 # a right message alone gives the talk after it
 def Heard(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>) -> Type:
@@ -254,11 +272,11 @@ def Launched(+e: Env, +t: Ro.Talk, +l: L.Link, +h: Heap(), +a: Ro.Talk, +b: Ro.T
     case L.Launch{+m, None{}}:
       Good(e, t, m, h, a, b) & K.P2({I.s.word(m, w) == False{} : Bool}, K.P2(Flags(l, m, L.Who.one{}), Flags(l, m, L.Who.two{})))
     case L.Launch{+m, Some{+ss}}:
-      Sigma<Ro.Talk, v => Sigma<List<&2, Ro.Claim>, cs => {Ro.Says.hear(Ne.Says.of(~T.Bytes(), ~Nil{}, ss, h), leads(e, w), Env.ns(e), pick(w, a, b)) == Some{Ro.Heard{v, cs}} : Maybe<&2, Ro.Heard>} & Ro.Claims.hold(Env.r(e), cs) &
+      Sigma<Ro.Talk, v => Sigma<List<&2, Ro.Claim>, cs => {Ro.Says.hear(Ne.Says.of(~T.Bytes(), ~Nil{}, ss, h), leads(e, w), Env.ns(e), pick(w, a, b)) == Some{Ro.Heard{v, cs}} : Maybe<&2, Ro.Heard>} & Ro.Claims.hold(Env.r(e), cs) & Ps.Fits(due(e, w), Ro.size(Ro.Says.bytes(Ne.Says.of(~T.Bytes(), ~Nil{}, ss, h)))) &
         Good(e, t, m, h, put.one(w, a, v), put.two(w, b, v)) & K.P2({I.s.word(m, w) == False{} : Bool}, K.P2(Flags(l, m, L.Who.other(w)), K.P2({I.s.runs(l, w) == False{} : Bool}, K.P2({I.s.dead(l, w) == False{} : Bool}, K.P2({I.s.runs(m, w) == True{} : Bool}, {I.s.dead(m, w) == False{} : Bool})))))>>
 
 def Launch(-u: Unit) -> Type:
-  @+e: Env -> @+t: Ro.Talk -> @+l: L.Link -> @+h: Heap() -> @+a: Ro.Talk -> @+b: Ro.Talk -> @+w: L.Who -> Rk.is.role(w) -> Good(e, t, l, h, a, b) -> Launched(e, t, l, h, a, b, w, L.Link.launch(l, w))
+  @+e: Env -> Ps.Covers(Env.d(e)) -> @+t: Ro.Talk -> @+l: L.Link -> @+h: Heap() -> @+a: Ro.Talk -> @+b: Ro.Talk -> @+w: L.Who -> Rk.is.role(w) -> Good(e, t, l, h, a, b) -> Launched(e, t, l, h, a, b, w, L.Link.launch(l, w))
 
 def Launch.full(-u: Unit) -> Type:
   @+l: L.Link -> @+w: L.Who -> Gr.On(l, Launch.link(L.Link.launch(l, w)))
@@ -280,10 +298,10 @@ def Sent(+e: Env, +t: Ro.Talk, +l: L.Link, +h: Heap(), +a: Ro.Talk, +b: Ro.Talk,
   match x:
     case L.Out{+m, +w}:
       Sigma<Ro.Talk, v => (@-N: (Ro.Talk -> Type) -> N(v) -> Ro.Tell.is_right(~Heap(), ~look, w, Env.r(e), Env.main(e), Env.ns(e), Ne.Heap.free(~T.Bytes(), L.Link.gone(m), h), t, N)) &
-        Begin(e, v, L.Link.with_gone(m, Nil{}), Ne.Heap.free(~T.Bytes(), L.Link.gone(m), h), a, b) & K.P2(Flags(l, m, L.Who.one{}), Flags(l, m, L.Who.two{}))>
+        Begin(e, v, L.Link.with_gone(m, Nil{}), Ne.Heap.free(~T.Bytes(), L.Link.gone(m), h), a, b) & K.P2({Ro.Due.is_kept(Env.all(e), Nat.add(Ro.size(Ro.Tell.bytes(w)), Ro.Tell.size(w))) == True{} : Bool}, K.P2(Flags(l, m, L.Who.one{}), Flags(l, m, L.Who.two{})))>
 
 def Say(-u: Unit) -> Type:
-  @+e: Env -> @+t: Ro.Talk -> @+l: L.Link -> @+h: Heap() -> @+a: Ro.Talk -> @+b: Ro.Talk -> @+is_last: Bool -> Good(e, t, l, h, a, b) -> {I.s.word(l, L.Who.one{}) == False{} : Bool} -> Sent(e, t, l, h, a, b, L.Link.out_of(l, is_last))
+  @+e: Env -> Ps.Covers(Env.d(e)) -> @+t: Ro.Talk -> @+l: L.Link -> @+h: Heap() -> @+a: Ro.Talk -> @+b: Ro.Talk -> @+is_last: Bool -> Good(e, t, l, h, a, b) -> {I.s.word(l, L.Who.one{}) == False{} : Bool} -> Sent(e, t, l, h, a, b, L.Link.out_of(l, is_last))
 
 def Say.full(-u: Unit) -> Type:
   @+l: L.Link -> @+is_last: Bool -> Gr.On(l, Out.link(L.Link.out_of(l, is_last)))
@@ -292,5 +310,5 @@ def Say.full(-u: Unit) -> Type:
 # ---------------
 
 def First(-u: Unit) -> Type:
-  @+r: Ro.Run -> @+main: Bool -> @+ns: Bo.Names -> @+rs: List<&2, T.Bytes()> -> @+cap: Nat -> @+slots: U32 ->
-    Begin(Env{r, main, ns}, Ro.Talk.new(main, rs), L.Link.new(main, cap, slots), Ne.Heap{L.Supply.new(), Tr.Tree.none{}}, Ro.Talk.new(main, rs), Ro.Talk.new(False{}, rs))
+  @+r: Ro.Run -> @+main: Bool -> @+ns: Bo.Names -> @+rs: List<&2, T.Bytes()> -> @+cap: Nat -> @+slots: U32 -> @+all: Ro.Due -> @+one: Ro.Due -> @+two: Ro.Due ->
+    Begin(Env{r, main, ns, Ps.Dues{all, one, two, cap}}, Ro.Talk.new(main, rs), L.Link.new(main, cap, slots), Ne.Heap{L.Supply.new(), Tr.Tree.none{}}, Ro.Talk.new(main, rs), Ro.Talk.new(False{}, rs))
