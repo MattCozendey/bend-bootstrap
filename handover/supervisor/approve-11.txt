@@ -1,0 +1,195 @@
+2a. The existing Base already defines Image. Ran calls2a2.log. The parser reports a duplicate declaration.
+Only the name changes. The version, payload, semantics of transfer and premises are identical.
+The original handover_keeps_the_current_value follows by the inverse substitution.
+
+Old
+Track 2a, part 2. Directional reach
+
+src/Targets/shared/reach.bend
+
+import Base
+import ./target.bend as T
+
+type Reach is Data:
+  Reach.never{}
+  Reach.between{}
+  Reach.always{}
+
+type Links is Data:
+  Links{to_helper: Reach, to_main: Reach}
+
+type Image is Data:
+  Image{version: Nat, bytes: T.Bytes()}
+
+type Block is Data:
+  Block{here: Image, there: Maybe<&2, Image>}
+
+type Hand is Data:
+  Hand{copy: Maybe<&2, Image>, block: Block}
+
+# Each history is for one block in one direction, from the first use of that block on the link.
+type History is Data:
+  History.start{bytes: T.Bytes()}
+  History.write{before: History, bytes: T.Bytes()}
+  History.pass{before: History}
+
+def History.version(h: History) -> Nat:
+  match h:
+    case History.start{_}:
+      0n
+    case History.write{before, _}:
+      1n+History.version(before)
+    case History.pass{before}:
+      History.version(before)
+
+def History.bytes(h: History) -> T.Bytes():
+  match h:
+    case History.start{bs}:
+      bs
+    case History.write{_, bs}:
+      bs
+    case History.pass{before}:
+      History.bytes(before)
+
+def History.image(+h: History) -> Image:
+  Image{History.version(h), History.bytes(h)}
+
+def History.copy(r: Reach, h: History) -> Maybe<&2, Image>:
+  match r h:
+    case Reach.never{} History.pass{_}:
+      None{}
+    case Reach.never{} h0:
+      Some{History.image(h0)}
+    case _ _:
+      None{}
+
+def Hand.block(g: Hand) -> Block:
+  match g:
+    case Hand{_, b}:
+      b
+
+def Hand.copy(g: Hand) -> Maybe<&2, Image>:
+  match g:
+    case Hand{c, _}:
+      c
+
+def History.block(+r: Reach, h: History) -> Block:
+  match h:
+    case History.start{bs}:
+      Block{Image{0n, bs}, None{}}
+    case History.write{before, bs}:
+      Block.write(History.block(r, before), bs)
+    case History.pass{before}:
+      Hand.block(Block.give(r, History.block(r, before)))
+
+# New. The receiver sees exactly the current version and bytes, copying each requested version once with no reach and never with reach. Replaces none. Prevents stale, missing and duplicate transfers after writes and reuse.
+law handover_keeps_the_current_value:
+  for +r: Reach
+  for +h: History
+  {Block.read(r, Hand.block(Block.give(r, History.block(r, h)))) == Some{History.image(h)} : Maybe<&2, Image>} &
+    {Hand.copy(Block.give(r, History.block(r, h))) == History.copy(r, h) : Maybe<&2, Image>}
+
+The three operations referenced above have these signatures.
+
+def Block.write(b: Block, bs: T.Bytes()) -> Block
+def Block.give(r: Reach, b: Block) -> Hand
+def Block.read(r: Reach, b: Block) -> Maybe<&2, Image>
+
+Block.write records a change of the owner block, including reuse, collection and in-place array edits. Block.give executes the handover. Hand.copy carries the actual transfer payload. Block.read is the receiver's read after that handover. Only a successful handover advances the receiver state. For each ordered link, hold one Block per owner block, with fresh state if the receiver is lost. Calls hand over arguments and results between steps in opposite directions, even on Reach.always{}. A receiver using Reach.between{} reads while the owner is idle. History is for the law alone. No history is stored in the implementation.
+
+New
+Track 2a, part 2. Directional reach
+
+src/Targets/shared/reach.bend
+
+import Base
+import ./target.bend as T
+
+type Reach is Data:
+  Reach.never{}
+  Reach.between{}
+  Reach.always{}
+
+type Links is Data:
+  Links{to_helper: Reach, to_main: Reach}
+
+type Snapshot is Data:
+  Snapshot{version: Nat, bytes: T.Bytes()}
+
+type Block is Data:
+  Block{here: Snapshot, there: Maybe<&2, Snapshot>}
+
+type Hand is Data:
+  Hand{copy: Maybe<&2, Snapshot>, block: Block}
+
+# Each history is for one block in one direction, from the first use of that block on the link.
+type History is Data:
+  History.start{bytes: T.Bytes()}
+  History.write{before: History, bytes: T.Bytes()}
+  History.pass{before: History}
+
+def History.version(h: History) -> Nat:
+  match h:
+    case History.start{_}:
+      0n
+    case History.write{before, _}:
+      1n+History.version(before)
+    case History.pass{before}:
+      History.version(before)
+
+def History.bytes(h: History) -> T.Bytes():
+  match h:
+    case History.start{bs}:
+      bs
+    case History.write{_, bs}:
+      bs
+    case History.pass{before}:
+      History.bytes(before)
+
+def History.image(+h: History) -> Snapshot:
+  Snapshot{History.version(h), History.bytes(h)}
+
+def History.copy(r: Reach, h: History) -> Maybe<&2, Snapshot>:
+  match r h:
+    case Reach.never{} History.pass{_}:
+      None{}
+    case Reach.never{} h0:
+      Some{History.image(h0)}
+    case _ _:
+      None{}
+
+def Hand.block(g: Hand) -> Block:
+  match g:
+    case Hand{_, b}:
+      b
+
+def Hand.copy(g: Hand) -> Maybe<&2, Snapshot>:
+  match g:
+    case Hand{c, _}:
+      c
+
+def History.block(+r: Reach, h: History) -> Block:
+  match h:
+    case History.start{bs}:
+      Block{Snapshot{0n, bs}, None{}}
+    case History.write{before, bs}:
+      Block.write(History.block(r, before), bs)
+    case History.pass{before}:
+      Hand.block(Block.give(r, History.block(r, before)))
+
+# New. The receiver sees exactly the current version and bytes, copying each requested version once with no reach and never with reach. Replaces none. Prevents stale, missing and duplicate transfers after writes and reuse.
+law handover_keeps_the_current_value:
+  for +r: Reach
+  for +h: History
+  {Block.read(r, Hand.block(Block.give(r, History.block(r, h)))) == Some{History.image(h)} : Maybe<&2, Snapshot>} &
+    {Hand.copy(Block.give(r, History.block(r, h))) == History.copy(r, h) : Maybe<&2, Snapshot>}
+
+The three operations referenced above have these signatures.
+
+def Block.write(b: Block, bs: T.Bytes()) -> Block
+def Block.give(r: Reach, b: Block) -> Hand
+def Block.read(r: Reach, b: Block) -> Maybe<&2, Snapshot>
+
+Block.write records a change of the owner block, including reuse, collection and in-place array edits. Block.give executes the handover. Hand.copy carries the actual transfer payload. Block.read is the receiver's read after that handover. Only a successful handover advances the receiver state. For each ordered link, hold one Block per owner block, with fresh state if the receiver is lost. Calls hand over arguments and results between steps in opposite directions, even on Reach.always{}. A receiver using Reach.between{} reads while the owner is idle. History is for the law alone. No history is stored in the implementation.
+
+NEEDS SUPERVISOR: 11. Approve renaming the reach type and its constructor from Image to Snapshot?

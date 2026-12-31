@@ -1,0 +1,65 @@
+field                 WASM  SPIR-V  main
+inline.body            240     240  same       read by Body.limit
+                                    src/Compiler/Face/impl.bend:657: U32.to_nat(240)
+inline.term            600     600  same       read by Term.limit
+                                    src/Compiler/Face/impl.bend:660: U32.to_nat(600)
+inline.recursive        24      24  same       read by Body.rec.limit
+                                    src/Compiler/Face/impl.bend:722: 24n
+inline.recursive_term      48      48  same       read by Term.rec.limit
+                                    src/Compiler/Face/impl.bend:725: 48n
+template.names         512     512  same       read by Abs.limit
+                                    src/Compiler/Drive/impl.bend:1463: U32.to_nat(512)
+template.visits     100000  100000  same       read by Abs.fuel
+                                    src/Compiler/Drive/impl.bend:1582: 100000n
+template.read           64      64  same       read by Read.first
+                                    src/Compiler/Drive/impl.bend:1772: 64n
+template.memos           8       8  same       read by Memos.limit
+                                    src/Compiler/Drive/impl.bend:1817: 8n
+calls.literal           64      64  same       read by Lit.limit
+                                    src/Compiler/Drive/impl.bend:1908: Bool.any(Lit.is_number(v), u => Nat.is_lt(0n, Lit.left(v, 64n)))
+calls.copy               8       8  same       read by Code.limit
+                                    src/Compiler/Drive/impl.bend:1952: Nat.is_lt(0n, Code.left(c, 8n))
+calls.frames            12      12  same       read by Frs.room
+                                    src/Compiler/Drive/impl.bend:2286: 12n
+calls.jump              38      38  same       read by Jump.limit
+                                    src/Compiler/Drive/impl.bend:2377: 38n
+calls.closed            64      64  same       read by Closed.limit
+                                    src/Compiler/Drive/impl.bend:3636: Nat.is_le(n, 64n)
+calls.short            100     100  same       read by Body.short
+                                    src/Compiler/Drive/impl.bend:3671: U32.to_nat(100)
+search.held             48      48  same       read by Hold.limit
+                                    src/Compiler/Drive/impl.bend:4121: Tab.holds(48n, t, e, i)
+search.data             64      64  same       read by Data.limit
+                                    src/Compiler/Drive/impl.bend:4272: U32.to_nat(64)
+search.closure          96      96  same       read by Node.closure_limit
+                                    src/Compiler/Drive/impl.bend:4504: U32.to_nat(96)
+                                    src/Compiler/Drive/impl.bend:4506: U32.to_nat(96)
+                                    src/Compiler/Drive/impl.bend:4508: U32.to_nat(96)
+search.row             400     400  same       read by Node.row_limit
+                                    src/Compiler/Drive/impl.bend:4510: U32.to_nat(400)
+search.node             24      24  same       read by Node.limit
+                                    src/Compiler/Drive/impl.bend:4512: 24n
+search.arm              24      24  same       read by Arm.steps
+                                    src/Compiler/Drive/impl.bend:4730: 24n
+budget.block           256     256  same       read by Block.limit
+                                    src/Compiler/Drive/impl.bend:4835: U32.to_nat(256)
+budget.recall        10000   10000  same       read by Recall.reserve
+                                    src/Compiler/Drive/impl.bend:5172: U32.to_nat(10000)
+budget.guess           400     400  same       read by Guess.limit
+                                    src/Compiler/Drive/impl.bend:5384: Shape.then(Drive.guess(U32.to_nat(400), cx, St.act(cx, St.opened(s, y, z, k))),
+                                    src/Compiler/Drive/impl.bend:5684: Shape.then(Drive.guess(U32.to_nat(400), cx, St.act(cx, St.opened(s, y, z, k))),
+budget.cases             8       8  same       read by Wish.cases
+                                    src/Compiler/Drive/impl.bend:6324: 8n
+cost.growth           1000    1000  same       read by Growth.initial
+                                    src/Compiler/Drive/impl.bend:6454: Nat.add(U32.to_nat(1000), Nat.mul(8n, z))
+cost.growth_rate         8       8  same       read by Growth.rate
+                                    src/Compiler/Drive/impl.bend:6454: Nat.add(U32.to_nat(1000), Nat.mul(8n, z))
+cost.acts           100000  100000  same       read by Acts.initial
+                                    src/Compiler/Drive/impl.bend:6458: Nat.add(U32.to_nat(100000), Nat.mul(U32.to_nat(1000), z))
+cost.act_rate         1000    1000  same       read by Acts.rate
+                                    src/Compiler/Drive/impl.bend:6458: Nat.add(U32.to_nat(100000), Nat.mul(U32.to_nat(1000), z))
+scope                 1024    1024  same       read by Scope.room
+                                    src/Compiler/Build/impl.bend:167: U32.to_nat(1024)
+join                    24      24  same       read by Join.limit
+                                    src/Compiler/Select/impl.bend:1363: 24n
+30 fields, 0 not the same number at a place of main

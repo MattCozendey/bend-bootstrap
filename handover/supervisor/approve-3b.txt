@@ -1,0 +1,566 @@
+Track 3b. Pairs. Proposal only, no proof or product change.
+
+The trusted step model is part of the approval request. A target's current standalone run and driver stay as they are. The extra entry points below are for participation in a pair, on their own compiled bytes. The recursive construction uses the same operations on a pair. The parent never knows the kinds of its children.
+
+src/Targets/Pair/Model/impl.bend
+
+import Base
+import ../../shared/target.bend as T
+import ../../shared/outcome.bend as Oc
+import ../../shared/reach.bend as R
+import ../../../Compiler/Native/impl.bend as Nt
+import ../../../Compiler/Flow/impl.bend as Fl
+import ../../../Compiler/Flow/spec.bend as Fs
+import ../../../Compiler/Native/calls.bend as Nc
+
+type Driver<-M: Data, -H: Data> is Data:
+  Driver{main: M, helper: Maybe<&2, H>, links: R.Links, choices: List<&2, Bool>, order: List<&2, Bool>, turns: List<&2, Nat>, losses: List<&2, Bool>}
+
+type Side is Data:
+  Side.main{}
+  Side.helper{}
+
+type Clock is Data:
+  Clock{main: Bool, helper: Bool}
+
+type Event is Data:
+  Event.start{who: Side}
+  Event.stop{who: Side}
+  Event.read{owner: Side}
+  Event.write{owner: Side}
+  Event.give{owner: Side}
+  Event.local{}
+  Event.wrong{}
+
+def Clock.busy(c: Clock, side: Side) -> Bool:
+  match c side:
+    case Clock{a, _} Side.main{}:
+      a
+    case Clock{_, b} Side.helper{}:
+      b
+
+def Clock.change(c: Clock, side: Side, run: Bool) -> Clock:
+  match c side:
+    case Clock{_, b} Side.main{}:
+      Clock{run, b}
+    case Clock{a, _} Side.helper{}:
+      Clock{a, run}
+
+def Reach.from(l: R.Links, owner: Side) -> R.Reach:
+  match l owner:
+    case R.Links{out, _} Side.main{}:
+      out
+    case R.Links{_, back} Side.helper{}:
+      back
+
+def Reach.can_read(r: R.Reach, busy: Bool) -> Bool:
+  match r:
+    case R.Reach.never{}:
+      False{}
+    case R.Reach.between{}:
+      Bool.not(busy)
+    case R.Reach.always{}:
+      True{}
+
+def Clock.allow(ok: Bool, c: Clock) -> Maybe<&2, Clock>:
+  match ok:
+    case True{}:
+      Some{c}
+    case False{}:
+      None{}
+
+def Clock.after(l: R.Links, +c: Clock, e: Event) -> Maybe<&2, Clock>:
+  match e:
+    case Event.start{+who}:
+      Clock.allow(Bool.not(Clock.busy(c, who)), Clock.change(c, who, True{}))
+    case Event.stop{+who}:
+      Clock.allow(Clock.busy(c, who), Clock.change(c, who, False{}))
+    case Event.read{+owner}:
+      Clock.allow(Reach.can_read(Reach.from(l, owner), Clock.busy(c, owner)), c)
+    case Event.write{_}:
+      None{}
+    case Event.give{_}:
+      Clock.allow(Bool.not(Clock.busy(c, Side.main{})) && Bool.not(Clock.busy(c, Side.helper{})), c)
+    case Event.local{}:
+      Some{c}
+    case Event.wrong{}:
+      None{}
+
+type Trace is Data:
+  Trace.end{o: Oc.Outcome}
+  Trace.step{e: Event, more: Trace}
+
+def Trace.out(+l: R.Links, c: Maybe<&2, Clock>, t: Trace) -> Oc.Outcome:
+  match c t:
+    case None{} _:
+      Oc.Outcome.unsupported{}
+    case Some{_} Trace.end{o}:
+      o
+    case Some{k} Trace.step{e, rest}:
+      Trace.out(l, Clock.after(l, k, e), rest)
+
+def Trace.run(l: R.Links, t: Trace) -> Oc.Outcome:
+  Trace.out(l, Some{Clock{False{}, False{}}}, t)
+
+Operational meaning of the model
+
+Event.read and Event.write are direct access to another side's addresses. owner is the side whose memory is addressed. The trusted interpreter obtains the owner from its address mapping on every load and store, including host access and every resumed instruction. The program and policy cannot supply events or clocks. A write to another side's block is forbidden even for Always. A read outside of a published range is Event.wrong. Access to a local replica is local. A copy across a Never link uses the host handover operation at a boundary, never a direct load from another side.
+
+A dispatch has two finite lists of events in machine order. The driver supplies any interleaving, with both complete streams retained. At a Between transfer the host keeps the granting side stopped throughout the receiver's read window. It does this by issuing non-overlapping slices whenever a Between mapping would be read. The interleaving function never repairs a bad issue by deleting, rearranging or changing a forbidden event. A cancelled or lost dispatch first contributes its entire executed prefix, including its stop or fault. Cancellation does not erase the events that already happened.
+
+The only operations that change a clock are entry to and completion of a machine step. This includes suspension at a budget boundary. On loss both the access history and any wrong end already reached survive cancellation. At each level, the trusted run emits Trace.step for every such operation in execution order, including failed or discarded helper work, followed by Trace.end for the actual outcome. A nested unsupported end is Event.wrong on the parent link. Every prefix, including fuel exhaustion, goes through Trace.run. None{} from Clock.after immediately makes the final outcome unsupported, even if the next event is fallback or termination. Neither side can hide a violation by answering None{}.
+
+Each Event.give uses the following operation per requested block, once for each direction. The source of b is the sender's owner block and the last receiver image on that link. The caller keeps Hand.block as the next Block and transmits precisely Hand.copy. A write or reuse in the owner uses R.Block.write. No transfer is committed before the receiver has acknowledged it. Loss invalidates the receiver images. A view handed to the receiver is read using R.Block.read.
+
+def Block.pass(l: R.Links, owner: Side, b: R.Block) -> R.Hand:
+  R.Block.give(Reach.from(l, owner), b)
+
+The driver fields are unconstrained observations and choices. The host asks for links, usable memory, lane counts and turn budgets on each launch. It starts each lane count with small steps, then adjusts by measurement. A False choice, unavailable helper, helper loss, refusal, exhaustion or an unfinished step at the join resumes main from its saved continuation. It never waits for another dispatch to complete an overdue helper call. Each step makes progress on main when main is ready. The allowance for helper execution within any main step is bounded independently of the helper driver, choices and requested turn budget. Remaining work and heaps persist into the next step. A helper receives no user session requests.
+
+Resident machine interface. The roots and blocks are the production handover, including on Never. No standalone invocation or byte stream for a call.
+
+type Part is Data:
+  Part{base: Nat, block: R.Block}
+
+type Root is Data:
+  Root{word: Nt.Wd, blocks: List<&2, Part>}
+
+type Path is Data:
+  Path.turn{fuel: Nat, turn: Nat, steps: Nat}
+  Path.child{parent: Path, right: Bool, steps: Nat}
+
+type Request is Data:
+  Request{input: T.Bytes(), responses: List<&2, T.Bytes()>, path: Path, arg: Root, budgets: List<&2, Nat>}
+
+type Answer is Data:
+  Answer.ready{output: Root}
+  Answer.stop{o: Oc.Outcome}
+
+type Result<-X: Data> is Data:
+  Result{state: X, answer: Answer, events: List<&2, Event>}
+
+def Result.state(-X: Data, r: Result<X>) -> X:
+  match r:
+    case Result{s, _, _}:
+      s
+
+def Result.events(-X: Data, r: Result<X>) -> List<&2, Event>:
+  match r:
+    case Result{_, _, es}:
+      es
+
+def Trace.prefix(es: List<&2, Event>, rest: Trace) -> Trace:
+  match es:
+    case Nil{}:
+      rest
+    case Con{e, more}:
+      Trace.step{e, Trace.prefix(more, rest)}
+
+def Trace.merge(xs: List<&2, Event>, ys: List<&2, Event>, order: List<&2, Bool>, rest: Trace) -> Trace:
+  match xs ys order:
+    case Nil{} bs _:
+      Trace.prefix(bs, rest)
+    case as Nil{} _:
+      Trace.prefix(as, rest)
+    case Con{a, as} Con{b, bs} Con{False{}, os}:
+      Trace.step{b, Trace.merge(Con{a, as}, bs, os, rest)}
+    case Con{a, as} Con{b, bs} Con{True{}, os}:
+      Trace.step{a, Trace.merge(as, Con{b, bs}, os, rest)}
+    case as bs Nil{}:
+      Trace.prefix(as, Trace.prefix(bs, rest))
+
+def Answer.checked(a: Answer, o: Oc.Outcome) -> Answer:
+  match o:
+    case Oc.Outcome.not_done{}:
+      a
+    case _:
+      Answer.stop{Oc.Outcome.unsupported{}}
+
+def Result.answer(-X: Data, l: R.Links, r: Result<X>) -> Answer:
+  match r:
+    case Result{_, a, es}:
+      Answer.checked(a, Trace.run(l, Trace.prefix(es, Trace.end{Oc.Outcome.not_done{}})))
+
+def Request.budgets(r: Request) -> List<&2, Nat>:
+  match r:
+    case Request{_, _, _, _, bs}:
+      bs
+
+def Step.fork(s: Fl.Step) -> Maybe<&2, Nc.Fork>:
+  match s:
+    case Fl.Step.next{Fl.State{Fl.Code.eval{atom}, env, _}}:
+      Maybe.bind(&2, Fl.Val, Nc.Fork, v => Nc.Fork.of(v), Fl.Atom.val(env, atom))
+    case _:
+      None{}
+
+def Turn.after(bs: List<&2, Fl.Block>, fuel: Nat, t: Nat, steps: Nat, r: T.Bytes(), rest: List<&2, T.Bytes()>, turn: Fs.Turn) -> Maybe<&2, Nc.Fork>:
+  match turn:
+    case Fs.Turn.ask{_, next}:
+      Turn.fork(bs, fuel, t, steps, Some{next}, r, rest)
+    case _:
+      None{}
+
+def Turn.fork(+bs: List<&2, Fl.Block>, +fuel: Nat, turn: Nat, steps: Nat, k: Maybe<&2, Fl.Val>, i: T.Bytes(), rs: List<&2, T.Bytes()>) -> Maybe<&2, Nc.Fork>:
+  match turn rs:
+    case 0n _:
+      Step.fork(Fl.State.run(steps, bs, Fl.Step.next{Fs.Turn.start(k, i)}))
+    case 1n+t Con{r, rest}:
+      Turn.after(bs, fuel, t, steps, r, rest, Fs.Flow.turn(fuel, bs, k, i))
+    case _ _:
+      None{}
+
+def Child.fork(+bs: List<&2, Fl.Block>, x: Maybe<&2, Nc.Fork>, right: Bool, steps: Nat) -> Maybe<&2, Nc.Fork>:
+  match x:
+    case Some{Nc.Fork{_, a, b}}:
+      Step.fork(Fl.State.run(steps, bs, Fl.Step.eval(bs, Nc.Call.thunk(Bool.pick(Nc.Call, right, b, a)), Nil{})))
+    case None{}:
+      None{}
+
+def Path.fork(+bs: List<&2, Fl.Block>, x: Path, i: T.Bytes(), rs: List<&2, T.Bytes()>) -> Maybe<&2, Nc.Fork>:
+  match x:
+    case Path.turn{fuel, turn, steps}:
+      Turn.fork(bs, fuel, turn, steps, None{}, i, rs)
+    case Path.child{parent, right, steps}:
+      Child.fork(bs, Path.fork(bs, parent, i, rs), right, steps)
+
+def Request.fork(p: Fs.Prog, r: Request) -> Maybe<&2, Nc.Fork>:
+  match r:
+    case Request{i, rs, path, _, _}:
+      Path.fork(Fs.Prog.blocks(p), path, i, rs)
+
+def Request.arg(r: Request) -> Root:
+  match r:
+    case Request{_, _, _, h, _}:
+      h
+
+def Request.safe(p: Fs.Prog, r: Request) -> Type:
+  match r:
+    case Request{i, rs, _, _, _}:
+      Fs.Safe(p, i, rs)
+
+def Root.value(p: Fs.Prog, reach: R.Reach, h: Root) -> Maybe<&2, Fl.Val>
+
+Root.value is the logical read of the root in its published blocks, using R.Block.read at each block and the program's layout of values. It fails for unavailable, unpublished, conflicting, ill-shaped, cyclic or dangling data. It includes array versions and the code/arity of closures. It is a mathematical observation of the actual resident words. Sharing is kept by block address, with repeated references to a word retaining that address. No traversal of an expanded tree in product code.
+
+Path, input and responses are ghost witnesses of the actual offer. They are never sent to a helper. A call dispatches the right child of a whole pair, while the caller continues the left. Path.child also includes actual evaluations inside a started child. This does not assume that the left returns. The caller must establish each offer by its current Flow simulation, with prog.is_ok and prog.safe from Compiler/Build/program.bend. This applies to books regardless of kernel acceptance. Paths that have no such fork cannot justify an offer.
+
+src/Targets/Pair/spec.bend
+
+import Base
+import ../shared/target.bend as T
+import ../shared/outcome.bend as Oc
+import ../shared/reach.bend as R
+import ../../Compiler/Flow/impl.bend as Fl
+import ../../Compiler/Flow/spec.bend as Fs
+import ../../Compiler/Native/calls.bend as Nc
+import ../../Book/impl.bend as Bk
+import ../../Session/impl.bend as Sn
+import ./Model/impl.bend as P
+
+def Offered(+p: Fs.Prog, l: R.Links, +r: P.Request, +b: Nc.Call) -> Type:
+  P.Request.safe(p, r) &
+    Sigma<Bk.Quan, q => Sigma<Nc.Call, a =>
+      {P.Request.fork(p, r) == Some{Nc.Fork{q, a, b}} : Maybe<&2, Nc.Fork>} &
+      {P.Root.value(p, P.Reach.from(l, P.Side.main{}), P.Request.arg(r)) == Some{Nc.Call.thunk(b)} : Maybe<&2, Fl.Val>}>>
+
+def Prior(+p: Fs.Prog, +l: R.Links, rs: List<&2, P.Request>) -> Type:
+  match rs:
+    case Nil{}:
+      Unit
+    case Con{+r, rest}:
+      Sigma<Nc.Call, b => Offered(p, l, r, b)> & Prior(p, l, rest)
+
+def Allowed(+p: Fs.Prog, l: R.Links, b: Nc.Call, ~limit: Oc.Outcome -> Bool, +a: P.Answer) -> Type:
+  Sigma<Oc.Outcome, o => {a == P.Answer.stop{o} : P.Answer} &
+    ({o == Oc.Outcome.not_done{} : Oc.Outcome} | {limit(o) == True{} : Bool})> |
+    Sigma<P.Root, h => Sigma<Fl.Val, v => {a == P.Answer.ready{h} : P.Answer} &
+      {P.Root.value(p, P.Reach.from(l, P.Side.helper{}), h) == Some{v} : Maybe<&2, Fl.Val>} & Nc.Returns(p, b, v)>>
+
+def Slices.prefix(~X: Data, es: List<&2, P.Event>, r: P.Result<X>) -> P.Result<X>:
+  match r:
+    case P.Result{state, answer, events}:
+      P.Result{state, answer, List.append(&2, P.Event, es, events)}
+
+def Slices.after(~X: Data, w: T.Bytes(), l: R.Links, ~resume: T.Bytes() -> R.Links -> X -> Nat -> P.Root -> Nat -> P.Result<X>,
+  ticket: Nat, h: P.Root, +r: P.Result<X>, rest: List<&2, Nat>, answer: P.Answer) -> P.Result<X>:
+  match answer:
+    case P.Answer.stop{Oc.Outcome.not_done{}}:
+      Slices.prefix(~X, P.Result.events(X, r), Slices(~X, w, l, ~resume, ticket, h, P.Result.state(X, r), rest))
+    case _:
+      r
+
+def Slices(~X: Data, +w: T.Bytes(), +l: R.Links, ~resume: T.Bytes() -> R.Links -> X -> Nat -> P.Root -> Nat -> P.Result<X>,
+  +ticket: Nat, +h: P.Root, x: X, ns: List<&2, Nat>) -> P.Result<X>:
+  match ns:
+    case Nil{}:
+      P.Result{x, P.Answer.stop{Oc.Outcome.not_done{}}, Nil{}}
+    case Con{budget, rest}:
+      +r = resume(w, l, x, ticket, h, budget)
+      Slices.after(~X, w, l, ~resume, ticket, h, r, rest, P.Result.answer(X, l, r))
+
+def Current(~X: Data, +w: T.Bytes(), +l: R.Links, ~resume: T.Bytes() -> R.Links -> X -> Nat -> P.Root -> Nat -> P.Result<X>,
+  +ticket: Nat, x: X, past: List<&2, P.Request>) -> X:
+  match past:
+    case Nil{}:
+      x
+    case Con{+r, rest}:
+      Current(~X, w, l, ~resume, 1n+ticket,
+        P.Result.state(X, Slices(~X, w, l, ~resume, ticket, P.Request.arg(r), x, P.Request.budgets(r))), rest)
+
+def Resident(~D: Data, ~X: Data, ~compile: Fs.Prog -> T.Bytes(), ~start: T.Bytes() -> D -> X,
+  ~resume: T.Bytes() -> R.Links -> X -> Nat -> P.Root -> Nat -> P.Result<X>, ~limit: Oc.Outcome -> Bool) -> Type:
+  @+p: Fs.Prog -> {Fs.Prog.is_ok(p) == True{} : Bool} ->
+  @+w: T.Bytes() -> {compile(p) == w : T.Bytes()} ->
+  @+l: R.Links -> @+d: D -> @+past: List<&2, P.Request> -> Prior(p, l, past) ->
+  @+x: X -> {Current(~X, w, l, ~resume, 0n, start(w, d), past) == x : X} ->
+  @+r: P.Request -> @+b: Nc.Call -> Offered(p, l, r, b) ->
+  Allowed(p, l, b, ~limit, P.Result.answer(X, l,
+    Slices(~X, w, l, ~resume, List.length(&2, P.Request, past), P.Request.arg(r), x, P.Request.budgets(r))))
+
+Current describes the resident state after earlier calls on the same compiled bytes and driver. It is an induction in the law. Product code retains X, with its machine instance, heaps, version map, program counter, pending work and remaining driver choices. Each call gets the next ticket. Every continuation of that ticket has exactly the original root and published versions. A pending slice resumes only on not_done. A higher ticket cancels an abandoned earlier ticket before reuse. No earlier reply is accepted for another ticket. Loss ends the residence and invalidates the link caches. This prevents a change of thunk during resumption without replay or recompilation. The interpreter receives only the actual ticket, root and budget, never a ghost witness.
+
+The following definitions are in src/Targets/Pair/Model/impl.bend. They describe an endpoint at the other end of a call as well as an endpoint running the whole session.
+
+type Offer is Data:
+  Offer{program: Fs.Prog, request: Request, call: Nc.Call}
+
+type Used is Data:
+  Used{offer: Offer, value: Maybe<&2, Root>}
+
+type Play is Data:
+  Play{trace: Trace, used: List<&2, Used>, next: Maybe<&2, Offer>}
+
+def Play.trace(g: Play) -> Trace:
+  match g:
+    case Play{t, _, _}:
+      t
+
+def Play.used(g: Play) -> List<&2, Used>:
+  match g:
+    case Play{_, us, _}:
+      us
+
+def Play.next(g: Play) -> Maybe<&2, Offer>:
+  match g:
+    case Play{_, _, o}:
+      o
+
+type Target<-D: Data, -S: Data, -X: Data> is Type:
+  Target{
+    build: Nat -> T.Bytes() -> T.Bytes(),
+    size: D -> S,
+    open: D -> Bool,
+    limit: Oc.Outcome -> Bool,
+    enough: T.Bytes() -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, Nat> -> S -> Bool,
+    lanes: D -> Nat,
+    run: Nat -> T.Bytes() -> T.Bytes() -> List<&2, T.Bytes()> -> D -> Oc.Outcome,
+    compile: Fs.Prog -> T.Bytes(),
+    start: T.Bytes() -> D -> X,
+    resume: T.Bytes() -> R.Links -> X -> Nat -> Root -> Nat -> Result<X>,
+    play: Nat -> T.Bytes() -> T.Bytes() -> List<&2, T.Bytes()> -> D -> R.Links -> List<&2, Maybe<&2, Root>> -> Play}
+
+The record is a compile-time interface. play runs the compiled session in the trusted interpreter at the same fuel, inputs and driver, exposing its actual offers. The list supplies one possible returned root per offer. None{} resumes locally. If the list is exhausted, the current offer appears as next and all remaining work proceeds on the local side. used contains the consumed offers and values in order. No foreign machine, policy or other side's limits appear in this interface.
+
+src/Targets/Pair/spec.bend, continued
+
+def Offer.ok(l: R.Links, o: P.Offer) -> Type:
+  match o:
+    case P.Offer{+p, r, b}:
+      {Fs.Prog.is_ok(p) == True{} : Bool} & Offered(p, l, r, b)
+
+def Use.good(l: R.Links, u: P.Used) -> Type:
+  match u:
+    case P.Used{_, None{}}:
+      Unit
+    case P.Used{P.Offer{+p, _, b}, Some{h}}:
+      Sigma<Fl.Val, v => {P.Root.value(p, P.Reach.from(l, P.Side.helper{}), h) == Some{v} : Maybe<&2, Fl.Val>} & Nc.Returns(p, b, v)>
+
+def Good(+l: R.Links, us: List<&2, P.Used>) -> Type:
+  match us:
+    case Nil{}:
+      Unit
+    case Con{u, rest}:
+      Use.good(l, u) & Good(l, rest)
+
+def Next.ok(l: R.Links, o: Maybe<&2, P.Offer>) -> Type:
+  match o:
+    case None{}:
+      Unit
+    case Some{a}:
+      Offer.ok(l, a)
+
+def Extended(g: P.Play, a: Maybe<&2, P.Root>) -> List<&2, P.Used>:
+  match g:
+    case P.Play{_, us, None{}}:
+      us
+    case P.Play{_, us, Some{o}}:
+      List.append(&2, P.Used, us, [P.Used{o, a}])
+
+def Continues(~D: Data, ~run: Nat -> T.Bytes() -> T.Bytes() -> List<&2, T.Bytes()> -> D -> Oc.Outcome,
+  ~play: Nat -> T.Bytes() -> T.Bytes() -> List<&2, T.Bytes()> -> D -> R.Links -> List<&2, Maybe<&2, P.Root>> -> P.Play,
+  ~limit: Oc.Outcome -> Bool, +w: T.Bytes(), +p: T.Bytes()) -> Type:
+  @+i: T.Bytes() -> @+rs: List<&2, T.Bytes()> -> @+n: Nat ->
+  Sigma<Nat, more => @+f: Nat -> @+d: D -> @+l: R.Links ->
+    {P.Play.used(play(f, w, i, rs, d, l, Nil{})) == Nil{} : List<&2, P.Used>} &
+    (@+answers: List<&2, Maybe<&2, P.Root>> -> @+g: P.Play ->
+      {play(f, w, i, rs, d, l, answers) == g : P.Play} -> Good(l, P.Play.used(g)) ->
+      Next.ok(l, P.Play.next(g)) &
+      (@+a: Maybe<&2, P.Root> ->
+        {P.Play.used(play(f, w, i, rs, d, l, List.append(&2, Maybe<&2, P.Root>, answers, [a]))) ==
+          Extended(g, a) : List<&2, P.Used>}) &
+      {P.Trace.run(l, P.Play.trace(g)) != Oc.Outcome.unsupported{} : Oc.Outcome} &
+      (@+tr: Sn.Session.Trace -> {P.Trace.run(l, P.Play.trace(g)) == T.Outcome.of(tr) : Oc.Outcome} ->
+        Sigma<List<&2, Nat>, ns => {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}>) &
+      ({Nat.is_le(more, f) == True{} : Bool} -> @+tr: Sn.Session.Trace ->
+        ({run(n, w, i, rs, d) == T.Outcome.of(tr) : Oc.Outcome} ->
+          {P.Trace.run(l, P.Play.trace(g)) == T.Outcome.of(tr) : Oc.Outcome}) &
+        (@+ns: List<&2, Nat> -> {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} ->
+          {limit(run(n, w, i, rs, d)) == True{} : Bool} ->
+          ({P.Trace.run(l, P.Play.trace(g)) == T.Outcome.of(tr) : Oc.Outcome} |
+            {limit(P.Trace.run(l, P.Play.trace(g))) == True{} : Bool}))))>
+
+The Partner predicate consumes an ordinary proof-side target record. Each operation is selected at compile time when a concrete endpoint is emitted. Neither the record nor the proof of its laws changes standalone code.
+
+def Partner(~D: Data, ~S: Data, ~X: Data, t: P.Target<D, S, X>) -> Type:
+  match t:
+    case P.Target{build, size, open, limit, enough, _, run, compile, start, resume, play}:
+      Resident(~D, ~X, ~compile, ~start, ~resume, ~limit) &
+        (@+n: Nat -> @+p: T.Bytes() ->
+          T.Right(D, S, size, open, limit, enough, run, build(n, p), p) &
+          Continues(~D, ~run, ~play, ~limit, build(n, p), p))
+
+Continues is the caller half of the same contract. With no answers the machine cannot have consumed any. After a valid prefix, the next offer has a valid fork witness. Appending any answer preserves every earlier consumption and consumes exactly that answer for that very offer, if one was present. This gives Good by induction when the answers come from Resident. If main gives the trace the assisted run must give it too. A main limit may improve to a successful evaluation. It never justifies a wrong answer or a new kind of limit. The progress bound is independent of answers, helper availability, memory and budgets. Standalone T.Right stays unchanged.
+
+Back in src/Targets/Pair/Model/impl.bend
+
+type Dispatch is Data:
+  Dispatch{main: List<&2, Event>, helper: List<&2, Event>, order: List<&2, Bool>}
+
+type Issue is Data:
+  Issue.one{side: Side}
+  Issue.both{}
+
+def Issue.plan(links: R.Links, next: Side) -> Issue:
+  match links:
+    case R.Links{R.Reach.between{}, _}:
+      Issue.one{next}
+    case R.Links{_, R.Reach.between{}}:
+      Issue.one{next}
+    case _:
+      Issue.both{}
+
+def Dispatch.of(-X: Data, main: List<&2, Event>, r: Result<X>, order: List<&2, Bool>) -> Dispatch:
+  Dispatch{main, Result.events(X, r), order}
+
+def Dispatch.trace(ds: List<&2, Dispatch>, out: Oc.Outcome) -> Trace:
+  match ds:
+    case Nil{}:
+      Trace.end{out}
+    case Con{Dispatch{ms, hs, os}, rest}:
+      Trace.merge(ms, hs, os, Dispatch.trace(rest, out))
+
+type Session is Data:
+  Session{steps: List<&2, Dispatch>, outcome: Oc.Outcome}
+
+def Session.end(l: R.Links, s: Session) -> Oc.Outcome:
+  match s:
+    case Session{steps, out}:
+      Trace.run(l, Dispatch.trace(steps, out))
+
+type State<-X: Data, -Y: Data> is Data:
+  State{main: X, helper: Maybe<&2, Y>, forward: List<&2, Part>, back: List<&2, Part>, ticket: Nat}
+
+def Pair.session(~M: Data, ~S: Data, ~X: Data, ~H: Data, ~U: Data, ~Y: Data, ~main: Target<M, S, X>, ~helper: Target<H, U, Y>,
+  f: Nat, w: T.Bytes(), i: T.Bytes(), rs: List<&2, T.Bytes()>, d: Driver<M, H>) -> Session
+
+def Pair.run(~M: Data, ~S: Data, ~X: Data, ~H: Data, ~U: Data, ~Y: Data, ~main: Target<M, S, X>, ~helper: Target<H, U, Y>,
+  f: Nat, w: T.Bytes(), i: T.Bytes(), rs: List<&2, T.Bytes()>, +d: Driver<M, H>) -> Oc.Outcome:
+  match d:
+    case Driver{_, _, links, _, _, _, _}:
+      Session.end(links, Pair.session(~M, ~S, ~X, ~H, ~U, ~Y, ~main, ~helper, f, w, i, rs, d))
+
+def Pair.target(~M: Data, ~S: Data, ~X: Data, ~H: Data, ~U: Data, ~Y: Data, ~main: Target<M, S, X>, ~helper: Target<H, U, Y>) -> Target<Driver<M, H>, S, State<X, Y>>
+
+Pair.session uses Issue.plan before issuing a dispatch. Issue.one starts only its named side and waits for its finite step to stop at the boundary before switching. An unused side has an empty event stream. Issue.both may start both. If a direct Between access nevertheless occurs while the owner is busy, Clock.after still maps it to unsupported. No events are removed from a trace to simulate non-overlap.
+
+Pair.session takes the active machine states from the current main play and resident helper resume. For each actual slice, Dispatch.of takes that main slice's events, the exact Result of that helper slice and the consumed prefix of driver order. An absent or unissued helper contributes an empty stream. At a boundary the host contributes Event.give and uses Block.pass on the requested parts. The next slice takes the resulting state, version maps and remaining budgets. The lists are the logical projection of a single run. No prefix is executed twice. The only end is Session.end of all dispatches, including those discarded after loss or cancellation. Pair.target uses Pair.run for its run field. Its own resume and play use this same guard on every nested link and propagate any inner violation as Event.wrong before reporting to the outer link.
+
+The size and open fields of Pair.target are size(main driver) and open(main driver) from main. The limit and enough fields are exactly main's. Its build supplies the actual two child programs. Its resident compile, start and resume use the same target pair recursively on the caller's Flow program. The session's current owner and helper determine local addresses and foreign mappings at each level. No caller supplies a trace, output, access permission or alternate program outside these model steps.
+
+src/Targets/Pair/spec.bend, conclusion
+
+# New. Any two partners form a partner under every policy, link, driver and failure schedule. Replaces none. Gives T.Right, main's bound, the resident guarantee and continuation property again for nesting.
+law pair_is_a_partner:
+  for ~M: Data
+  for ~S: Data
+  for ~X: Data
+  for ~H: Data
+  for ~U: Data
+  for ~Y: Data
+  for ~main: P.Target<M, S, X>
+  for ~helper: P.Target<H, U, Y>
+  for a: Partner(~M, ~S, ~X, main)
+  for b: Partner(~H, ~U, ~Y, helper)
+  Partner(~P.Driver<M, H>, ~S, ~P.State<X, Y>, P.Pair.target(~M, ~S, ~X, ~H, ~U, ~Y, ~main, ~helper))
+
+# New. When standalone main gives a trace, this pair gives the same trace even under the same marginal main driver. Replaces none. T.Right alone permits a machine limit on that driver.
+law a_pair_keeps_the_main_result:
+  for ~M: Data
+  for ~S: Data
+  for ~X: Data
+  for ~H: Data
+  for ~U: Data
+  for ~Y: Data
+  for ~main: P.Target<M, S, X>
+  for ~helper: P.Target<H, U, Y>
+  for a: Partner(~M, ~S, ~X, main)
+  for b: Partner(~H, ~U, ~Y, helper)
+  for +n: Nat
+  for +p: T.Bytes()
+  for +i: T.Bytes()
+  for +rs: List<&2, T.Bytes()>
+  for +d: M
+  for +f: Nat
+  for +tr: Sn.Session.Trace
+  for gave: {P.Program.run(~M, ~S, ~X, ~main, f, n, p, i, rs, d) == T.Outcome.of(tr) : Oc.Outcome}
+  exs k: Nat
+  @+h: Maybe<&2, H> -> @+l: R.Links -> @+choices: List<&2, Bool> -> @+order: List<&2, Bool> ->
+    @+turns: List<&2, Nat> -> @+losses: List<&2, Bool> ->
+    {P.Pair.run(~M, ~S, ~X, ~H, ~U, ~Y, ~main, ~helper, k,
+      P.Pair.build(~M, ~S, ~X, ~H, ~U, ~Y, ~main, ~helper, n, p), i, rs, P.Driver{d, h, l, choices, order, turns, losses}) ==
+      T.Outcome.of(tr) : Oc.Outcome}
+
+Sn imports ../../Session/impl.bend in the pair spec. P.Program.run projects run(f, build(n,p), i, rs, d) from main. P.Pair.build projects the build field of Pair.target. The second theorem observes the same main driver, with no need to assume it is open or has the full advertised memory.
+
+Concrete instantiations, one new statement per target
+
+In src/Targets/Wasm/spec.bend Pa imports ../Pair/spec.bend and P imports ../Pair/Model/impl.bend.
+
+# New. The resident engine returns the offered value or an allowed limit, and the engine continues correctly on valid answers or local fallback. Reuses the unchanged right law. Needed in both positions of a pair.
+law resident_call_is_right:
+  Pa.Partner(~Wa.Wasm.Engine, ~Word(64n), ~Wa.Wasm.Resident,
+    P.Target{n => p => Bui.Bytes.build(n, p), d => Engine.pages(d), d => Engine.is_open(d), o => Outcome.is_limit(o),
+      p => i => rs => ns => s => Pages.are_enough(p, i, rs, ns, s), d => Wa.Wasm.lanes(d),
+      f => w => i => rs => d => Wa.Wasm.run_session(f, w, i, rs, d),
+      p => Bui.Bytes.resident(p), w => d => Wa.Wasm.resident(w, d),
+      w => l => x => ticket => root => budget => Wa.Wasm.resume(w, l, x, ticket, root, budget),
+      f => w => i => rs => d => l => replies => Wa.Wasm.play(f, w, i, rs, d, l, replies)})
+
+In src/Targets/Spirv/spec.bend Pa imports ../Pair/spec.bend and P imports ../Pair/Model/impl.bend.
+
+# New. The resident driver returns the offered value or an allowed limit, and the driver continues correctly on valid answers or local fallback. Reuses the unchanged right law. Needed in both positions of a pair.
+law resident_call_is_right:
+  Pa.Partner(~Sv.Spirv.Driver, ~Size, ~Sv.Spirv.Resident,
+    P.Target{n => p => C.Bytes.build(n, p), d => Size.of(d), d => Sv.Spirv.Driver.is_open(d), o => Outcome.is_limit(o),
+      p => i => rs => ns => s => Size.is_enough(p, i, rs, ns, s), d => Sv.Spirv.lanes(d),
+      f => w => i => rs => d => Sv.Spirv.run(f, w, i, rs, d),
+      p => C.Bytes.resident(p), w => d => Sv.Spirv.resident(w, d),
+      w => l => x => ticket => root => budget => Sv.Spirv.resume(w, l, x, ticket, root, budget),
+      f => w => i => rs => d => l => replies => Sv.Spirv.play(f, w, i, rs, d, l, replies)})
+
+The model additions resident, resume and play are trusted entry points, with their actual program bytes supplied by the existing target compiler and its resident build. They require the README 4.1 owner review. No other target appears in either statement. All three reaches use these same entries. There is no separate fresh-session call law.
+
+An always unfinished helper could satisfy Resident. Section 8 Pair requires that main actually use results from the helper on one program, under the available reach and Never with short steps, and agree with both standalone results. The shared-memory instance must also implement this same interface.
+
+NEEDS SUPERVISOR: 12. Approve the two resident_call_is_right statements, pair_is_a_partner, a_pair_keeps_the_main_result and the proposed pair model in this file? The trusted entry implementations still require model review.
+

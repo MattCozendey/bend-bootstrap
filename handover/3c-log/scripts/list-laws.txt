@@ -1,0 +1,8 @@
+src/Demand/proof.bend
+src/Targets/Spirv/Build/proof.bend
+src/Targets/Wasm/Build/proof.bend
+src/Targets/shared/proofs/log.bend
+src/Incremental/Engine/proof.bend
+src/Targets/Wasm/proof.bend
+src/Session/Server/proof.bend
+src/Targets/Spirv/spec.bend

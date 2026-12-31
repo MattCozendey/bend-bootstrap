@@ -1,0 +1,366 @@
+Track 2a, part 1. Native independent calls and the target call interface.
+
+This is proposed text for approval. No proof or product change. All existing laws stay, including Link on every valid Native program and T.Right on every book. No premise about kernel acceptance. No new machine limit.
+
+src/Compiler/Native/calls.bend
+
+import Base
+import ../../Book/impl.bend as Bk
+import ../Flow/impl.bend as Fl
+import ../Flow/spec.bend as Fs
+import ./impl.bend as Nt
+
+type Call is Data:
+  Call{f: Nt.Fn, xs: Fl.Val}
+
+def Call.thunk(c: Call) -> Fl.Val:
+  match c:
+    case Call{f, xs}:
+      Fl.Val.exp{f, xs}
+
+type Fork is Data:
+  Fork{q: Bk.Quan, a: Call, b: Call}
+
+def Fork.of(v: Fl.Val) -> Maybe<&2, Fork>:
+  match v:
+    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.exp{f, xs}, Fl.Val.exp{g, ys}}:
+      Some{Fork{Bk.Quan.Q1{}, Call{f, xs}, Call{g, ys}}}
+    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.exp{f, xs}, Fl.Val.exp{g, ys}}:
+      Some{Fork{Bk.Quan.Q2{}, Call{f, xs}, Call{g, ys}}}
+    case _:
+      None{}
+
+def Returns(+p: Fs.Prog, +c: Call, +v: Fl.Val) -> Type:
+  {Fl.Val.is_term(v) == True{} : Bool} &
+    (@+fs: List<&2, Fl.Frame> ->
+      Sigma<Nat, n => {Fl.State.run(n, Fs.Prog.blocks(p), Fl.Step.eval(Fs.Prog.blocks(p), Call.thunk(c), fs)) ==
+        Fl.Step.ret(Fs.Prog.blocks(p), v, fs) : Fl.Step}>)
+
+def Fork.left(q: Bk.Quan, b: Call, fs: List<&2, Fl.Frame>) -> List<&2, Fl.Frame>:
+  Con{Fl.Frame{Fl.Rt.pair_a(q), Fl.Val.con{Call.thunk(b), Fl.Val.nil{}}}, fs}
+
+def Fork.right(q: Bk.Quan, x: Fl.Val, fs: List<&2, Fl.Frame>) -> List<&2, Fl.Frame>:
+  Con{Fl.Frame{Fl.Rt.pair_b(q), Fl.Val.con{x, Fl.Val.nil{}}}, fs}
+
+# New. Every offer enters the left call, must then enter the same right call for any left result and joins exactly as the original evaluation. Replaces none. Rules out work on a branch that could be skipped.
+law a_fork_needs_both_calls:
+  for +p: Fs.Prog
+  for +v: Fl.Val
+  for +q: Bk.Quan
+  for +a: Call
+  for +b: Call
+  for split: {Fork.of(v) == Some{Fork{q, a, b}} : Maybe<&2, Fork>}
+  for +fs: List<&2, Fl.Frame>
+  for +x: Fl.Val
+  for +y: Fl.Val
+  Sigma<Nat, n => {Fl.State.run(n, Fs.Prog.blocks(p), Fl.Step.eval(Fs.Prog.blocks(p), v, fs)) ==
+    Fl.Step.eval(Fs.Prog.blocks(p), Call.thunk(a), Fork.left(q, b, fs)) : Fl.Step}> &
+    Sigma<Nat, m => {Fl.State.run(m, Fs.Prog.blocks(p), Fl.Step.ret(Fs.Prog.blocks(p), x, Fork.left(q, b, fs))) ==
+      Fl.Step.eval(Fs.Prog.blocks(p), Call.thunk(b), Fork.right(q, x, fs)) : Fl.Step}> &
+    (Returns(p, a, x) -> Returns(p, b, y) ->
+      Sigma<Nat, k => {Fl.State.run(k, Fs.Prog.blocks(p), Fl.Step.eval(Fs.Prog.blocks(p), v, fs)) ==
+        Fl.Step.ret(Fs.Prog.blocks(p), Fl.Val.tup{q, x, y}, fs) : Fl.Step}>)
+
+src/Targets/shared/call.bend
+
+import Base
+import ../../Compiler/Native/calls.bend as Nc
+import ../../Compiler/Flow/impl.bend as Fl
+import ../../Compiler/Flow/spec.bend as Fs
+
+def Calls(-Driver: Data, call: Nat -> Fs.Prog -> Nc.Call -> Driver -> Maybe<&2, Fl.Val>) -> Type:
+  @+n: Nat -> @+p: Fs.Prog -> @+c: Nc.Call -> @+d: Driver -> @+v: Fl.Val ->
+    {call(n, p, c, d) == Some{v} : Maybe<&2, Fl.Val>} -> Nc.Returns(p, c, v)
+
+src/Targets/Wasm/spec.bend, additions
+
+import ../shared/call.bend as Tc
+import ./Call/impl.bend as Ca
+
+# New. A successful call on any engine gives exactly the result of the caller's thunk. Replaces none. Allows a caller to use a result from this target without changing its continuation.
+law call_is_right:
+  Tc.Calls(Wa.Wasm.Engine, n => p => c => d => Ca.Call.run(n, p, c, d))
+
+src/Targets/Spirv/spec.bend, additions
+
+import ../shared/call.bend as Tc
+import ./Call/impl.bend as Ca
+
+# New. A successful call on any driver gives exactly the result of the caller's thunk. Replaces none. Allows a caller to use a result from this target without assuming a lane count, schedule or device.
+law call_is_right:
+  Tc.Calls(Sv.Spirv.Driver, n => p => c => d => Ca.Call.run(n, p, c, d))
+
+Interfaces for 3a, 3b and 3c
+
+Nc.Fork is the single independent operation at the Native evaluation boundary. Its operands and result describe the values of Native words independently of heap addresses. A caller can offer it only at evaluation of the entire input v. Fl.Val and Fs.Prog above are the mathematical values, not wire encodings or extra computations in generated code. The targets must use the actual selected code, machine calls and decoded values in Ca.Call.run. The existing sequential Native evaluation is the one-lane implementation. The result of a joined fork is Fl.Val.tup{q, x, y} in that order.
+
+The call arguments in order are fuel, the same Flow program as the caller, the call and the target driver. None{} includes no answer yet, no such helper, refusal, loss and lack of space. The pair must fall back to its main target. The call safety law deliberately permits no answer. Progress and memory belong to T.Right for the whole run and real helper execution belongs to the gates. A pair supplies this same Tc.Calls instance recursively. Each target supplies lanes: Driver -> Nat alongside T.Right, the call, its edit operations and tuning. The policy is free to pick among the available lanes and targets. No law quantifies a preferred policy.
+
+Track 2a, part 2. Directional reach
+
+src/Targets/shared/reach.bend
+
+import Base
+import ./target.bend as T
+
+type Reach is Data:
+  Reach.never{}
+  Reach.between{}
+  Reach.always{}
+
+type Links is Data:
+  Links{to_helper: Reach, to_main: Reach}
+
+type Image is Data:
+  Image{version: Nat, bytes: T.Bytes()}
+
+type Block is Data:
+  Block{here: Image, there: Maybe<&2, Image>}
+
+type Hand is Data:
+  Hand{copy: Maybe<&2, Image>, block: Block}
+
+# Each history is for one block in one direction, from the first use of that block on the link.
+type History is Data:
+  History.start{bytes: T.Bytes()}
+  History.write{before: History, bytes: T.Bytes()}
+  History.pass{before: History}
+
+def History.version(h: History) -> Nat:
+  match h:
+    case History.start{_}:
+      0n
+    case History.write{before, _}:
+      1n+History.version(before)
+    case History.pass{before}:
+      History.version(before)
+
+def History.bytes(h: History) -> T.Bytes():
+  match h:
+    case History.start{bs}:
+      bs
+    case History.write{_, bs}:
+      bs
+    case History.pass{before}:
+      History.bytes(before)
+
+def History.image(+h: History) -> Image:
+  Image{History.version(h), History.bytes(h)}
+
+def History.copy(r: Reach, h: History) -> Maybe<&2, Image>:
+  match r h:
+    case Reach.never{} History.pass{_}:
+      None{}
+    case Reach.never{} h0:
+      Some{History.image(h0)}
+    case _ _:
+      None{}
+
+def Hand.block(g: Hand) -> Block:
+  match g:
+    case Hand{_, b}:
+      b
+
+def Hand.copy(g: Hand) -> Maybe<&2, Image>:
+  match g:
+    case Hand{c, _}:
+      c
+
+def History.block(+r: Reach, h: History) -> Block:
+  match h:
+    case History.start{bs}:
+      Block{Image{0n, bs}, None{}}
+    case History.write{before, bs}:
+      Block.write(History.block(r, before), bs)
+    case History.pass{before}:
+      Hand.block(Block.give(r, History.block(r, before)))
+
+# New. The receiver sees exactly the current version and bytes, copying each requested version once with no reach and never with reach. Replaces none. Prevents stale, missing and duplicate transfers after writes and reuse.
+law handover_keeps_the_current_value:
+  for +r: Reach
+  for +h: History
+  {Block.read(r, Hand.block(Block.give(r, History.block(r, h)))) == Some{History.image(h)} : Maybe<&2, Image>} &
+    {Hand.copy(Block.give(r, History.block(r, h))) == History.copy(r, h) : Maybe<&2, Image>}
+
+The three operations referenced above have these signatures.
+
+def Block.write(b: Block, bs: T.Bytes()) -> Block
+def Block.give(r: Reach, b: Block) -> Hand
+def Block.read(r: Reach, b: Block) -> Maybe<&2, Image>
+
+Block.write records a change of the owner block, including reuse, collection and in-place array edits. Block.give executes the handover. Hand.copy carries the actual transfer payload. Block.read is the receiver's read after that handover. Only a successful handover advances the receiver state. For each ordered link, hold one Block per owner block, with fresh state if the receiver is lost. Calls hand over arguments and results between steps in opposite directions, even on Reach.always{}. A receiver using Reach.between{} reads while the owner is idle. History is for the law alone. No history is stored in the implementation.
+
+Track 2a, part 3. One collector for all targets
+
+No nursery size, device name or measured cutoff in this text. The numbers of each target must satisfy the existing Gc.Layout.fine and layout law. The one-lane implementation stays Rt.Runtime.funs.of(y), with the current gc_kept.collect, enter, alloc, input and gc_heap.cell statements intact. The following additional law handles a stopped group. It uses the same trees, arrays, memory cap and sequential fallback condition.
+
+src/Compiler/Runtime/proofs/gc_lanes.bend
+
+import Base
+import ../../Native/impl.bend as Nt
+import ../impl.bend as Rt
+import ./gc_spec.bend as Gc
+import ./gc_heap.bend as Hp
+import ./gc_kept.bend as K
+import ./arr_spec.bend as A
+import ./gc_pause.bend as M
+
+The model gc_pause.bend supplies these types and operation signatures.
+
+type Lane is Data:
+  Lane{ws: List<&2, Nt.Wd>, ask: Nat, hp: Nat}
+
+type Stop is Data:
+  Stop{s: Nt.State, lanes: List<&2, Lane>}
+
+type Resume is Data:
+  Resume.together{t: Nt.State, lanes: List<&2, Lane>}
+  Resume.alone{e: Gc.End}
+
+def Run.pause(y: Rt.Layout, fs: List<&2, Nt.Fun>, s: Nt.State, ws: List<&2, Nt.Wd>, a: Nat, f: Nt.Fn, lanes: Nat, turns: List<&2, Nat>, order: List<&2, Nat>) -> Maybe<&2, Stop>
+def Run.collect(fuel: Nat, y: Rt.Layout, fs: List<&2, Nt.Fun>, b: Stop, order: List<&2, Nat>) -> Maybe<&2, Resume>
+
+Run.pause describes the actual stopped group reached from the sequential checkpoint s, ws, a, f for this fork, with the given lane count, budgets and schedule. Stop contains the entire shared state and each lane's live words in order, including suspended calls, published values and rollback roots. Run.collect observes the actual generated collector through completion or fuel exhaustion at this barrier. It sees only the stopped state, never a separate copy of the checkpoint. Resume.alone is the recovered main call after abandoning helpers. The checkpoint variables in the law are for the proof, with no second heap charged or passed to Run.collect.
+
+The following definitions and statement are in gc_lanes.bend.
+
+def State.end(s: Nt.State) -> Nat:
+  match s:
+    case Nt.State{_, _, pages, _, _}:
+      Nat.mul(pages, Nt.Page.words())
+
+def Lanes.words(ls: List<&2, M.Lane>) -> List<&2, Nt.Wd>:
+  match ls:
+    case Nil{}:
+      Nil{}
+    case Con{M.Lane{ws, _, _}, rest}:
+      List.append(&2, Nt.Wd, ws, Lanes.words(rest))
+
+def Apart(+a: Nat, +n: Nat, +b: Nat, +m: Nat) -> Data:
+  Gc.Alt({n == 0n : Nat}, Gc.Alt({m == 0n : Nat},
+    Gc.Alt(Gc.Le(Nat.add(a, n), b), Gc.Le(Nat.add(b, m), a))))
+
+def Clear.cells(+a: Nat, +n: Nat, ps: List<&2, Gc.Spot>) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{Gc.Spot{b, m}, rest}:
+      Gc.And(Apart(a, n, b, m), Clear.cells(a, n, rest))
+
+def Clear.lanes(+a: Nat, +n: Nat, ls: List<&2, M.Lane>) -> Data:
+  match ls:
+    case Nil{}:
+      Unit
+    case Con{M.Lane{_, m, b}, rest}:
+      Gc.And(Apart(a, n, b, m), Clear.lanes(a, n, rest))
+
+def Rooms(+lo: Nat, +hi: Nat, +ps: List<&2, Gc.Spot>, before: List<&2, M.Lane>, after: List<&2, M.Lane>) -> Data:
+  match before after:
+    case Nil{} Nil{}:
+      Unit
+    case Con{M.Lane{ws, +n, _}, xs} Con{M.Lane{vs, m, +a}, +ys}:
+      Gc.And({List.length(&2, Nt.Wd, ws) == List.length(&2, Nt.Wd, vs) : Nat},
+        Gc.And({n == m : Nat}, Gc.And(Gc.Le(lo, a), Gc.And(Gc.Le(Nat.add(a, n), hi),
+          Gc.And(Clear.cells(a, n, ps), Gc.And(Clear.lanes(a, n, ys), Rooms(lo, hi, ps, xs, ys)))))))
+    case _ _:
+      Empty
+
+def Kept(+y: Rt.Layout, +s: Nt.State, +q: Gc.Lim, +xs: Gc.Tree, +a: Nat, +ds: List<&2, A.Blk>,
+  +ls: List<&2, M.Lane>, +zs: Gc.Tree, +bs: List<&2, A.Blk>, e: M.Resume) -> Data:
+  match e:
+    case M.Resume.alone{end}:
+      K.End.is(y, end, xs, a, q, s, ds)
+    case M.Resume.together{+t, +more}:
+      Hp.Ex(List<&2, Gc.Spot>, ps => Hp.Ex(Gc.Tree, us =>
+        Gc.And({Gc.State.max(t) == Gc.State.max(s) : Nat},
+          Gc.And(Gc.Le(State.end(t), Nat.mul(Gc.State.max(s), Nt.Page.words())),
+            Gc.And(Gc.Spots.fit(ps, Rt.Layout.start(y), State.end(t)),
+              Gc.And(Gc.Holds.all(us, Gc.State.mem(t), ps, Nil{}, Lanes.words(more)),
+                Gc.And(K.Flat.kept(Nt.Mem.get(Gc.State.mem(t), Nt.Flat.at()), Gc.State.max(s), bs, zs, us),
+                  Rooms(Rt.Layout.start(y), State.end(t), ps, ls, more))))))))
+
+# New. Every stop reached from the same good sequential checkpoint has witnesses for all four live-heap premises of collection_keeps_live_values. Replaces none. Prevents a vacuous collection law at an actual stop.
+law a_stop_has_live_roots:
+  for +y: Rt.Layout
+  for +fine: Gc.Layout.fine(y)
+  for +fs: List<&2, Nt.Fun>
+  for +s: Nt.State
+  for +r: Gc.Regs
+  for +new: List<&2, Gc.Spot>
+  for +old: List<&2, Gc.Spot>
+  for +heap: Gc.Heap(y, s, r, new, old)
+  for +ds: List<&2, A.Blk>
+  for +flat: A.Flat.is(Nt.Mem.get(Gc.State.mem(s), Nt.Flat.at()), ds, Gc.State.max(s))
+  for +ws: List<&2, Nt.Wd>
+  for few: Gc.Le(List.length(&2, Nt.Wd, ws), Gc.Roots.most())
+  for +xs: Gc.Tree
+  for +holds: Gc.Holds.all(xs, Gc.State.mem(s), new, old, ws)
+  for +valid: K.Valid(xs, ds)
+  for +a: Nat
+  for small: Gc.Le(a, U32.to_nat(Gc.Ask.most()))
+  for +f: Nt.Fn
+  for +q: Gc.Lim
+  for +fits: Gc.Lim.fits(y, q, s, r)
+  for +asks: Gc.Lim.asks(q, xs, a)
+  for +k: Nat
+  for +linked: Gc.Funs.in(M.Runtime.funs(y, 1n+k), fs)
+  for +turns: List<&2, Nat>
+  for +order: List<&2, Nat>
+  for +t: Nt.State
+  for +ls: List<&2, M.Lane>
+  for stopped: {M.Run.pause(y, fs, s, ws, a, f, 1n+k, turns, order) == Some{M.Stop{t, ls}} : Maybe<&2, M.Stop>}
+  exs ps: List<&2, Gc.Spot>
+  exs bs: List<&2, A.Blk>
+  exs zs: Gc.Tree
+  Gc.Spots.fit(ps, Rt.Layout.start(y), State.end(t)) &
+    A.Flat.is(Nt.Mem.get(Gc.State.mem(t), Nt.Flat.at()), bs, Gc.State.max(t)) &
+    Gc.Holds.all(zs, Gc.State.mem(t), ps, Nil{}, Lanes.words(ls)) &
+    K.Valid(zs, bs)
+
+# New. At a barrier every lane keeps all reachable values, including arrays, and gets disjoint room, or the main call resumes under precisely its old collection guarantee. Replaces none. Prevents reusing reachable cells or charging helper space against the sequential bound.
+law collection_keeps_live_values:
+  for +y: Rt.Layout
+  for +fine: Gc.Layout.fine(y)
+  for +fs: List<&2, Nt.Fun>
+  for +s: Nt.State
+  for +r: Gc.Regs
+  for +new: List<&2, Gc.Spot>
+  for +old: List<&2, Gc.Spot>
+  for +heap: Gc.Heap(y, s, r, new, old)
+  for +ds: List<&2, A.Blk>
+  for +flat: A.Flat.is(Nt.Mem.get(Gc.State.mem(s), Nt.Flat.at()), ds, Gc.State.max(s))
+  for +ws: List<&2, Nt.Wd>
+  for few: Gc.Le(List.length(&2, Nt.Wd, ws), Gc.Roots.most())
+  for +xs: Gc.Tree
+  for +holds: Gc.Holds.all(xs, Gc.State.mem(s), new, old, ws)
+  for +valid: K.Valid(xs, ds)
+  for +a: Nat
+  for small: Gc.Le(a, U32.to_nat(Gc.Ask.most()))
+  for +f: Nt.Fn
+  for +q: Gc.Lim
+  for +fits: Gc.Lim.fits(y, q, s, r)
+  for +asks: Gc.Lim.asks(q, xs, a)
+  for +k: Nat
+  for +linked: Gc.Funs.in(M.Runtime.funs(y, 1n+k), fs)
+  for +turns: List<&2, Nat>
+  for +order: List<&2, Nat>
+  for +t: Nt.State
+  for +ls: List<&2, M.Lane>
+  for stopped: {M.Run.pause(y, fs, s, ws, a, f, 1n+k, turns, order) == Some{M.Stop{t, ls}} : Maybe<&2, M.Stop>}
+  for +ps: List<&2, Gc.Spot>
+  for +spots: Gc.Spots.fit(ps, Rt.Layout.start(y), State.end(t))
+  for +bs: List<&2, A.Blk>
+  for +arrays: A.Flat.is(Nt.Mem.get(Gc.State.mem(t), Nt.Flat.at()), bs, Gc.State.max(t))
+  for +zs: Gc.Tree
+  for +roots: Gc.Holds.all(zs, Gc.State.mem(t), ps, Nil{}, Lanes.words(ls))
+  for +live: K.Valid(zs, bs)
+  for +moves: List<&2, Nat>
+  exs e: M.Resume
+  exs enough: Nat
+  Kept(y, s, q, xs, a, ds, ls, zs, bs, e) &
+    (@+p: Nat -> Gc.Le(enough, p) ->
+      {M.Run.collect(p, y, fs, M.Stop{t, ls}, moves) == Some{e} : Maybe<&2, M.Resume>})
+
+M.Runtime.funs(y: Rt.Layout, lanes: Nat) -> List<&2, Nt.Fun> is the same generated runtime for both targets. The one-lane case reduces to Rt.Runtime.funs.of(y). No target gains a second collector. ps in this law lists all live cell addresses in descending order across blocks. Passing ps as the first set in Gc.Holds.all forgets generation tags for the public observation of the heap. The collector itself must still handle generations and cross-block references. The existing make operation is Nt.State.cell. Sharing adds a root. Finishing drops that root. A free range must exclude every reachable cell of every retained root. Writes, including relocation and updates to exclusive arrays, are confined to owner blocks by the lane order proof of 3a.
+
+Resume.alone is allowed for any group. The Lanes gate in section 8 must show real work by more than one lane of a single program, with the same result at every tested lane count. This includes continuing together after a collection under the owner's stop B live-data requirement. These laws alone impose no speedup.

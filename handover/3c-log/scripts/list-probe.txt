@@ -1,0 +1,8 @@
+src/Targets/Spirv/Build/proofs/probe.bend ^d1$
+src/Targets/Spirv/Build/proofs/probe.bend ^d2$
+src/Targets/Spirv/Build/proofs/probe.bend ^d3$
+src/Targets/Spirv/Build/proofs/probe.bend ^d4$
+src/Targets/Spirv/Build/proofs/probe.bend ^d5$
+src/Targets/Spirv/Build/proofs/probe.bend ^d6$
+src/Targets/Spirv/Build/proofs/probe.bend ^d7$
+src/Targets/Spirv/Build/proofs/probe.bend ^d8$

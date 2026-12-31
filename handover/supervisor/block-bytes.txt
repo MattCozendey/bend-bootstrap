@@ -1,0 +1,39 @@
+BYTES BETWEEN THE COORDINATOR AND A ROLE.  Version 4 (batch messages, decision 117). It replaces versions 1 to 3, and sections 3 and 4 of roles-owed.txt.
+Bend text: body.bend and role.bend in merge/3b-pair. Where this file and the Bend text differ, the Bend text wins. APPROVED, decision 134. Section 1 is the same as in version 3.
+
+field(n) = Field.put of Model/impl.bend, as today. Tickets, keys and cells are below 2^32.
+
+1. BODY OF A BLOCK: a row of 8-byte words, read once from first to last with a stack of values. A word = lo, hi, both u32, little end first. hi = tag + 256 * n.
+   One word, pushes a value:   0 lab: lo = name   1 rfl   2 opq   7 nat: lo   8 u32: lo   9 word: lo, n = its bits, at most 32   12 nil   14 odd: lo = name
+   Takes two, pushes one:      3, 4, 5 pair Q0, Q1, Q2   13 con.   First a, then b was pushed. A list ends with nil: [x, y] is x, y, nil, con, con.
+   Takes n, pushes one:        6 constructor: lo = name   10 function, 11 suspended: lo = function, n captured values.   The first one was pushed first. n = 0 is allowed.
+   16 flat array of 2^k elements: lo = name of the constructor of its rows (0 for scalars), n = k + 32 * r, r = number of fields of a row (0 for scalars).
+      Then max(r,1) words, one for each column: lo = the hi that all its values have, or 2^32 - 1 when they differ; hi = 0.
+      Then the columns: all values of the first field, then all of the second. 4 bytes for each value (its lo), or 8 when they differ. Each column is filled up with
+      zero bytes to a multiple of 8. A value in a column is one word: a tag of the first line, or 6, 10, 11 with n = 0.
+   17 child: lo = its place in the edges of this block, from 0.   18 hole: only among the values of an offer, for a value that does not go over.
+   15 offer: lo = function of F, n = number of values of F without level 0. Takes n values or holes. It is the last word.
+   For n = 0 the tags 1, 2, 7, 8, 12 and so on need n = 0 exactly. All else has no meaning. At the end one thing is on the stack.
+   A level of an offer that is a list of ONE value may be sent as the value (Level.is_like). The helper owes a value that is right for both.
+   Names: from 64 to 2^24 - 1, one function for both sides, from the names of q alone.
+
+2. TO A ROLE: the commands one after the other, then field(0).
+   1 begin: len, bytes      2 response: len, bytes      3 submit: ticket, handle      4 cancel: ticket      6 local: ticket      7 value: ticket, handle
+   9 evict: count, that many cells      11 offers are welcome, 12 they are not: a hint, it holds until the next one.      5 (left) IS GONE.
+   handle = cell of the root, number of slices, then for each slice: cell, m, m cells of its children, len, body.
+   A child is in a slice before its parent, or came before. A parent has the values that its children had when it was read: a later slice does not change it.
+   local t and value t can come for EACH open offer of the role, in any later row and in any order, and they close it. A row can have many of them.
+   cancel t also closes the offers that t made, without an answer to them.
+   After ask the row has the response. After wait ts the row closes at least one of ts; for a helper a submit in the row is enough, too. After go it can have anything, also nothing.
+
+3. FROM A ROLE: len(head), head, then entries.
+   head = the last word, then the notes, up to the end of the head.
+      last word:  7 go: I can go on      0 ask: only main, the request is the FIRST entry      3, n, t1 .. tn wait: I can not go on before one of them is closed. All are open. n = 0: before ANY of my open offers is closed, and at least one is open.
+      notes:      2, t, at fork      9, t, at, parent fork in a helper      4, t, at ready      5, t none: no value for call t of my work      6, t drop: the offer t is not needed
+   The notes count from left to right. A fork does not wait: its ticket is open from then on. ready t and none t also close all that the helper offered for t.
+   entry = address, size, len(h), h.     block: h = key, m, m keys of its children. A child stands before its parent, or was sent before.
+      retire: h = key, address 0, size 0.     request: h empty.
+   All entries are read before the first note, so two notes can use one block. For the same reason two offers in ONE message need two keys: a key written twice has its last block for both.
+   One set of keys for each role, for offers and results. A range stays as it is until your next step.
+
+GONE: left, join and more as messages; drain, flush, taken, the kind and the depth of a handle; low, pass, drained, flushed, both retires as messages, the release of a value, the receiver.

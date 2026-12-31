@@ -1,0 +1,77 @@
+TRACK 3b-roles: the shared code of the role builds, and the OFFERING MAIN. Written 2026-12-30, about 22:20.
+A pair of two targets runs one program: main runs it and offers independent calls, a helper runs offered calls and gives the values back. Both come from one text in
+src/Targets/shared/roles, with the target as a parameter. The ordinary program of each target does not change. The helper is the track roles-worker, the proofs of codec.bend and
+block.bend are the track roles-codec, the law and the coordinator are 3b-pair (src/Targets/Pair/role.bend, body.bend).
+
+STATE
+ Branch merge/3b-roles, commit 26197a8a. It holds main-line d9f93510, not the newer ones. Everything is committed.
+ WARNING: the last two commits have not run. c22ff7c2 is the last one that passed the QUICK checker as a whole and ran right on WASM.
+ 9f5d5d33 on top of it: main.bend 72 ok and scratch/module.bend 44 ok, but slots.bend 26 ok, 1 FAIL (Fun.free used b twice). 26197a8a repairs that by a "+", and this repair is not checked.
+ names, block, commands and scratch/book.bend were not checked since c22ff7c2. No commit of this track passed our own solver or GitHub as a whole:
+ checks/3b-roles stopped at 89abf452 with "a template argument that depends on a run-time value", a fault of the pair files (type Move in Pair/Model/proofs/host.bend) that 3b-parts repaired
+ (99af2fbb, decision 155). Nothing of the roles is PROVEN. No time is measured. My code has not run on SPIR-V as far as I know (5-pairhost was asked to try blocks and cut there).
+ Files (quick checker, defs ok at c22ff7c2, no fail):
+  names.bend     23  numbers of labels and frames from the program alone. New in 9f5d5d33: Names.are_few
+  codec.bend     27  fields (base 128) and packets in Native code
+  block.bend     61  writer and reader of one block. Block.funs(b, ns, offer): offer is the code for tag 15 (main: Bl.No()). New in 9f5d5d33: Op.share at a child
+  cut.bend       17  F cut at its push of G: End.value gives a word to G (main), End.frame runs B (helper)
+  slots.bend     23  table: number -> state and word, a fixed region in front of the nursery. Tickets 2t, cells 2c + 1. New in 9f5d5d33: free and trim, so that it shrinks
+  collect.bend   16  Rt.collect and Rt.alloc of a role: they keep Reg.next and the slots
+  message.bend   21  last words, notes, entries (block-bytes.txt, version 4), for any number of notes
+  commands.bend  13  a handle with children, and evict. New in 9f5d5d33: Op.share where a value goes into the table
+  main.bend      71  the main. New in 9f5d5d33: Prog.main gives Maybe, None when Names.are_few fails
+ What ran on real WASM modules (c22ff7c2 and older; samples, no proof):
+  blocks: 2,000 random values written back byte for byte, a chain of 4,001 words, one word more is refused; children; real flat arrays refused at 1,996 random places and to a depth of 4,000;
+  the state and a slot kept over 3,000,000 collections; the main of work.bend (a real book, calls inside calls) for 7 inputs with offers and 1 without, answers local or value, at once
+  or when it waits, in parts with children and kept cells, up to 4 offers open. Every output was right. Wrong values, a collector that forgets, a writer that lets arrays through: all are caught.
+  In that run 7 lines said FAIL: "gave no value". That is my test, not the code: its rule went by ticket number. Repaired in out/work.ts (it counts offers now), not run again.
+  roles-worker ran its helper against an OLDER main of mine (before the slots): right for 8 inputs, by its own report. The new main against the real helper has NOT run.
+
+IN WORK (I stopped while the last changes waited for a slot to be checked). Next three steps:
+ 1. Check 26197a8a: bun run check for each file of src/Targets/shared/roles (tools/check.ts is on main-line, take that in first with size-join.py), then the trial programs scratch/module.bend and
+    scratch/book.bend. Build them (RUN) and run out/run.ts and out/work.ts. New case in run.ts: "the table shrinks again" must give 101, 6, 0, 0.
+ 2. The new main against the real helper (roles-worker: worker.bend, its out/one.ts), with work.bend. This is the "first real book" that the supervisor waits for: one line to him.
+ 3. Shared values as blocks of their own (decision 102): the writer gives an offer up after Offer.words = 1024 words, also when a value is small but its parts are shared (2^n paths).
+    Plan: publish a large value once as a block with a key, name it with tag 17 in later offers. The reader can do children already; the writer can put the word (Entry.child), but
+    nothing chooses what to publish, keeps the keys, or retires them.
+ Then: arrays (tag 16, refused until then), captured values (tags 10 and 11), SPIR-V (with roles-worker and 5-pairhost), proofs S1 to S5 (roles-owed.txt), time measurements at the end.
+
+IDEAS
+ The design in short. A site "push F, jump A" gets one load and one compare: no offer before Reg.hp is past Mark.at (Site.ins, Exp.mark in main.bend). An offer ends the step with
+  "go, fork t"; A goes on under the frame of a join in place of F (Fun.offer, Fun.act). Join: slot open -> wait; value -> first part of F with it; local -> F as always (Fun.settle).
+ Offers of main nest, and the last one joins first. So the ticket is one more than how many wait, and no search for a free number is needed. Open.most = 64.
+ The free choice is in ONE place, the head of main.bend: Work.words 16384, Offer.words 1024, Open.most, Args.most.
+ Which calls may be offered: Fk.Frames.arms (Select/forks.bend). Only Arm.push is used; Arm.branch (two ways with two frames) gives no offer yet.
+ The linkers fix the first registers, so a role can not have another memory layout there. Way out: the runtime functions of a role get Layout.role(y), whose nursery starts after the slots, and
+  Fun.start moves Reg.hp there once. The end of the nursery and the old space stay where they were.
+ A tree of cells as the table was dropped: it makes cells while a row is read, and a row of 2 bytes ("local t") has no room for them.
+ No collection can start within a row. So a row may keep addresses in the low words 27 and 29. The words 24 to 31 are free only by the comment of Runtime/impl.bend: owed in S2.
+ Bytes of a word must be put in order; a put at byte 0 clears the word. So a length in front is computed first (Fields.size, Fun.size).
+ Roots of a role, for S2: end of roles-plan.txt.
+ TRAPS: job.sh once showed an old log as a new verdict (it deletes the log first now; look at the time in the log all the same). sync.sh deletes files in the run folder that are not in the
+  worktree, so no check may run beside a build. A test counts only when a wrong version fails: two of mine could not fail at first (collector, array test).
+ roles-plan.txt: its first parts are older than decision 117 (a fork that waits, "left"). This file and the code are newer.
+
+OWED
+ To roles-worker: done: it knows that the last changes are not checked. Its copies of the shared files are older; it takes the branch. Prog.worker should ask Names.are_few too and give none (not done).
+ To roles-codec: the commit with Names.are_few and Op.share is 9f5d5d33. codec.bend and the writer are unchanged; tell that track before a change there.
+ From the supervisor, open: keep Names.are_few (one line, it says what the lemma Ll.Few says) or move Labels.fit out of Spirv/Link/impl.bend into shared (proven files name it)? Advice: keep.
+ S1 to S5 (roles-owed.txt): nobody has begun S3 and S4. From S2 only the fields and blocks are begun (roles-codec); slots, collect, commands and messages are open. The room of a
+  row is part of it: Rt.alloc gives 2 words for each byte, and each command must need no more.
+
+DECISIONS
+ R1  one mechanism: the index of forks, the arms and the cut are shared; the machine of groups stays in SPIR-V.
+ 101 the pair must really work in this PR.     102 give an offer up when it costs too much; publish large shared values once.
+ 117 a step says a list of notes and one last word; a fork does not wait; answers may come for each open ticket; the message none; bounds that do not depend on the rows.
+ 134 the form of the messages is approved (9613e8e9): wait with an empty list means any open offer; a submit ends the wait of a helper.
+ 149 tracks roles-worker and roles-codec; this track keeps the shared files and main.     155 pair tracks take 283e6cac of 3b-parts, or what is joined from it.
+ 158, 159 our own solver (bun run check) takes the place of the quick checker.     171 one text for both roles, small commits.
+ 174, 176 a role build gives nothing when the numbers of names could be equal; Op.share on a loaded child.
+ Always: never `unsupported` from a role; a bad end of main falls back to the ordinary main; the value that crosses never holds a word of a flat array; no change of a law without the supervisor.
+
+RUN (scripts in handover/3b-roles; put your own paths for WORKTREE, REPO, WORK_BOOK and the names with _WSL)
+ setup.sh    makes the run folder in WSL.   sync.sh copies the worktree into it.   chk.sh FILE = the old quick checker.   job.sh NAME -Small|-Light COMMAND waits for a memory slot (run.ps1).
+ module.sh module module_bad book book_bad    builds the trial programs with bin/seed.wasm (1.1 GB, about a minute). Before it: python bad.py, which writes the wrong versions.
+ The trials belong in .cache/merge/scratch and .cache/merge/out of the worktree. Then: bun out/run.ts, bun out/work.ts.
+ WORK_BOOK: UNCHECKED=1 bun tools/compile.ts src/Targets/shared/tests/progs/work.bend work.book
+ scratch/write.bend, fields.bend, packet.bend, collect.bend are older trials in the Native machine; they need the new parameters (Block.funs, Runtime.funs) before they check again.

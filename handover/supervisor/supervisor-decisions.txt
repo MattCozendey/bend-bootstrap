@@ -1,0 +1,256 @@
+Decisions of the supervisor while the owner is away (from 2026-12-30 11:46). For the owner's review.
+1. 11:46 Dropped call_is_right as an isolated session, an_image_keeps_sharing, a_call_has_a_safe_entry, wire.bend and
+   build_call (approve-2a-calls.txt). Reason: the pair does not use them (its own text says so). One law for each
+   target about the resident call replaces them, in approve-3b.txt. Could be wrong if a later target wants a
+   stand-alone call: then the text is still in approve-2a-calls.txt.
+2. 11:53 Cleared stop B: one shared collector; one lane keeps the original code. Evidence: collector-results.txt (240
+   grid runs + 64 paired, both GPUs, all results right). The general code on one lane was 11% (Intel) and 32% (NVIDIA)
+   slower, with full survival 18% and 41%. So it never runs on one lane.
+3. 11:53 Approved the new laws a_stop_has_live_roots and collection_keeps_live_values (approve-2a.txt part 3). They
+   replace no law. Conditions: the pause and collect models use the real Native run, and the right law of SPIR-V keeps
+   its text. Look at in review: "alone" always satisfies the second law, so only the lanes gate shows real sharing.
+4. 11:54 Pure renames need no approval (Image -> Snapshot in the reach contract; compared word by word).
+5. 11:58 Refused the first text of the pair (approve-3b.txt). Main reasons: a stand-alone module would have to carry hooks
+   for pairs, or the model would do what no engine can; the trusted functions were only prose, and a pair that never
+   uses its helper passed all laws. Approved only the access rules (Reach, Event, Clock, Trace).
+6. 12:00 Rules from the owner on sequential work, big-O and shared parts, sent with ten concrete points. Also refuses
+   "one open call at a time" in the pair, which the first audit missed.
+7. 12:08 Approved the shared engine, client, log, reuse, origin and edit laws for WASM and SPIR-V (approve-3c.txt parts
+   1, 2, 4, 5, 6) and the SPIR-V relation after an edit. The ten WASM laws keep their texts. The pair part waits
+   for the new 3b text and must also get the log, reuse and origin laws.
+   FOR THE OWNER, an old gap and not from this branch: an_untouched_group_is_not_optimized_again trusts the report W.
+   A server that leaves a made side out of W would also pass it. No new law was added for this (AGENTS 2.3.1).
+8. 12:09 Lanes: the product must try many lanes by itself in the first run of a program with useful forks. Codex had
+   planned one lane unless an earlier measurement said otherwise. The trial counts in the 2%.
+   OWNER on the gap in decision 7 (the report W): "that gap is fine". Closed. No law, no check, no further mention.
+9. Approved a change of the trusted SPIR-V model: each dispatch has its own number of groups (Spirv.Round). The three Link
+   laws get stronger. FOR THE OWNER to read in the PR: approve-14.txt has old and new text side by side.
+10. Approved one new gate, src/Targets/Spirv/tests/edits.ts: 200 edits of several functions at two program sizes, results and
+   run time against a fresh build on both GPUs (2%), free room at most half of the live code. Removed a condition on
+   the inside of the wire format.
+11. The slowest edit on SPIR-V is compared with a full link on our own server, because main has no SPIR-V server. The
+   product gets no extra option for it.
+12. 12:41 Pushed merge/main-line (13a69a21) and opened draft PR 52 to main, as the owner approved (Q21). No merge.
+13. Pair text, version 3: not yet. Found a hole: a pair whose first try loops forever passed all laws, because the model has
+   fuel and a real host has none. Also: one byte per GPU step, forced lockstep of the two machines, and a forced search for
+   equal values. Released the finished parts for proof. Changed one rule that I had approved: Event.give now asks that
+   the giver stands still at the hand-over and the receiver when it takes, not both at the same time.
+14. Internal laws in proofs/ folders that no public law names need no approval.
+15. A pair may run main a second time from the start when the first try runs out of memory, only as the last way.
+16. Settings of a target are stored as words of any width, not as unary numbers. Every number stays possible. The book
+   of the compiler must come back to its size before 1c, within 2%.
+17. Approved how lanes stop and collect memory together (approve-21.txt). The law on stopping got stronger. Both laws count
+   only when they are closed with the code that the SPIR-V linker really emits.
+18. 13:05 Started all work that waits for nothing (theorems, 3c without 2b, 3b parts, 3a parts, gates, frozen texts), against
+   the order in section 9 of the handoff, which had put track 4 after track 3. The verdict of main moves to track 5.
+19. The edit gate of 2b changes a function that is really called, and grows it more. Harder than before, all limits stay.
+20. Codex can run only four agents at once. Two free jobs (parts of the pair, gate programs) go to two Claude subagents.
+21. The verdict of main is complete (76,530 of 76,530, 652 s, one thread). The branch must check in that time plus 2%.
+22. The pair laws hold for two sides with different settings. Checked that the contract of the helper covers every valid plan.
+23. Pure rewriting of the same function (written-out arguments, order of helpers) needs no approval. Frozen texts are still
+   checked by me, line by line, before the refreeze.
+24. The length field of the pair format counts its steps down, since the text I had approved did not pass the checker. The
+   bytes are the same, and reading back is proven for every pair of programs.
+25. New rule of the owner (13:17): Codex never takes over. After 15 minutes without an answer it pauses and waits. The script
+   that woke it with "take the responsibility" is stopped.
+26. Found by my gate agent: the approved definition of "two independent calls" matched no normal program, so lanes and helper
+   would have had no work while all laws hold. I had missed it. Codex brings a general rule: a call that is certainly needed
+   next and does not use the result of the current one. Both gates are approved, and they fail when lanes or helper get no work.
+27. The owner wants the fork gap fixed first. My subagent writes the general definition and proof, Codex counts forks in real
+   programs and builds the code for it.
+28. One more condition on the memory settings of a target: at most 129 pages at the start. Without it the law on enough memory
+   is false. Both targets use 33. The owner had asked to see each such condition: this one is decided by me for them.
+29. Three more small check slots (1.2 GB each), after the owner said that 4 GB more can be used. Most checks need under 0.5 GB.
+   The guards for free memory stay.
+30. 13:30 The owner is away and my quota ends. Codex works on without questions and pauses when one stays open for 15 minutes.
+31. The kernel rejects 2 of the first 301 definitions of the whole book (template proofs in Flow/proofs/view.bend, new on this
+   branch). File checks and emission had not shown it. Codex looks for all of them with the solver now, and each join needs
+   that run from now on.
+32. Approved the general law of the fork (merge/3b-parts 3e925c75), after reading each definition. It is stronger than the old one,
+   which spoke of no normal program. The old case stays as a proven lemma.
+33. 13:35 The owner lets Codex lead until exactly 14:20. It records each decision in decisions.txt, and I audit each one after that.
+34. If the quota of Codex ends around 16:00, I go on with the work myself from its HANDOVER.txt, and hand it back later.
+35. Correction of 34: the quota of Codex resets at 15:44, it does not end. It works on as usual, without a handover file.
+36. 14:24 Audited the decisions of Codex 28 to 31: all confirmed. The join 038318b3 also held a change to product code that was not
+   named: it needs a measurement of WASM edits against main. Approved question 32, the repair of the last 5 definitions.
+37. The edit tests take their start data from each target. No case, limit or measurement changes.
+38. 14:30 Pushed 065d59b8: the solver finds all 77,953 definitions of the whole book. Not yet a verdict: that needs the
+   accepted solver or the kernel, and the binaries at the end.
+39. The fork law is proven, text as approved. partner.bend of my subagent is the text for places and offers. Its law an_offer_is_enough
+   is NOT approved as sent: its exception was wider than the one of the fork law, and it had an unproven premise. Sharper text asked for.
+40. A call that is offered twice under two names is only wasted work: a mark in the frame, no ledger and no law.
+41. 14:42 Checked and pushed c1291aaa with the proof of the general fork law. The solver finds all 78,380 definitions.
+42. 14:52 Question 34 approved: faster comparison of names, same result for each input. WASM server edits cost 2.7 times the instructions
+   of main on defs_1000 before the repair 71eab53a. All 200 edits must be measured again before the next join.
+43. 14:54 an_offer_is_enough approved in its strict form (2fe5ec96): same exception as the fork law, no unproven premise.
+44. 15:05 Joined and pushed 932d709e: both pair-call laws are in the main book, 78,573 of 78,573 found.
+45. 15:08 The options of the SPIR-V test host go to my agent of 5-gates. Codex must show that its lane scheduler does not starve lanes.
+46. 15:15 Question 35, the pair model version 4. The laws are approved: a pair of any two targets is a target again. The trusted part is NOT
+   approved: about 450 definitions would have been repeated by hand in a host. Now only the use of the machines and their memory is trusted,
+   the logic between them is compiled by our own compiler and runs as proven. This adds one more binary of ours.
+47. About ten test cases of the pair are dropped, since the proven code does what they tested. The cases on real use, speed, memory growth
+   and the trusted parts stay.
+48. 15:22 Question 36, the new trusted boundary of the pair, 890 lines: approved with changes. The main one: shared memory was assumed never to
+   change while the other side reads it. Now a write into it is a wrong end in the model, so the proof must exclude it.
+49. 15:33 Question 37 approved: 13 laws take the memory limits as a function instead of a record, to save memory while emitting. Checked by
+   script that the texts are otherwise the same.
+50. 15:33 The second text of the trusted boundary of the pair is approved for building. The bindings to real pairs still come to me.
+51. Single server edits may not be worse than main by more than 2% either. 1c does not join before that.
+52. 15:36 The options of the SPIR-V test host are accepted (merge/5-gates cf783644). One end (a module that the driver refuses) is corrected
+   to what the model says. My second agent proves the memory safety of the pair host.
+53. 15:42 Question 38 approved: the SPIR-V model checks the true length of an input instead of a rounded one that wrapped just below 4 GiB.
+   No law changes. The scheduler for the lanes is accepted by its simulated rounds, time on the GPU is still to measure.
+54. 15:44 Question 39 approved: the loop of the pair host gives back its last state too, so that the final result can be read. It is read
+   under the same checks as any other shared memory.
+55. 15:52 The compiler does not learn the old spelling of two functions of our own number library. Server edits are compared with each compiler on
+   its own source, paired by the name of the edited function. Single edits over 2% need a cause that main has too.
+56. 15:52 Question 40 approved with four points: the connection of the pair to the real machines. The trusted part of the pair is closed.
+57. 15:47 A gap in the trusted boundary of the pair, found while proving: a machine could be shut down while the other one still read its
+   memory. Now its memory is freed only by a stop, and a stop is refused while anybody reads.
+58. 15:56 From the owner: later "!" suggests parallel calls, with a sequential run as the fallback. The choice what is offered stays in one place,
+   apart from the rule what may be offered, so that it can be set later without a new law.
+59. 15:58 The quota of Codex ends soon. It writes a handover, then I go on alone with my own agents.
+60. 15:58 Question 41 approved: the pair reads shared memory up to its exact end, checked against the real length. Still untested.
+61. 16:00 The owner: spare nothing. As many agents as the memory of the PC allows. New agent on track 4 (Lean theorems, frozen comparison).
+62. 16:00 Codex keeps only the settings per target (1c). My agents take the lanes, the pair and the laws for any target. Rules: agent-brief.txt.
+63. 16:01 Three more agents: many GPU lanes, the pair coordinator, the laws for any target. Six agents and Codex work now.
+64. 16:02 The stop rule in the trusted host text (83ca72d1) is read and approved. A forbidden write ends the whole run at launch, so no other result can follow it.
+65. 16:04 The adapters owe the proof that a forbidden write never runs and ends the slice as wrong, and that no writing instruction is forgotten.
+   WASM alone must be proven equal to the old text of main, because the pair adds a watcher to its call loop.
+66. 16:06 Pair 1: a lemma on protected memory was false for memory sizes that no run reaches. It gets an invariant that each run provably keeps. No
+   trusted text and no law changes. Join order: 3a-put before the pair.
+67. 16:15 New GPU host accepted (c71ffdcd): one lane, run time within 2% of the old host on both GPUs. Code over the size limit of the device ends as "refused".
+68. 16:15 New task for that agent: the real host of the pair (worktree 5-pairhost), with host.bend at 83ca72d1 as its specification.
+69. 16:18 Pair 2 approved: the end bound of the SPIR-V reader is written in another way, since the checker counted to 4 billion with the old one. Same
+   meaning, checked by hand by the agent and by me, not by the checker.
+70. 16:19 Facts for the adapters approved (a42f0221, 2e193670). The lemma on stable bytes must also say that a range can turn unreadable only by a stop.
+71. 16:19 CI verdict of 932d709e: the runner died after 1 minute, 0 of 190 defs failed, likely memory. The Lean agent looks for the cause; no change of CI.
+72. 16:21 The fact that a machine starts with a valid memory size gets the premise that the environment is one of a real run; must be proven for the first one.
+   The equality behind decision 69 is now also checked, for an arbitrary limit (scratch file).
+73. 16:24 Draft of the frozen comparison read (12 laws, 33 theorems, 40 trusted names). 18 theorems have the same conclusion but ask for the new combined
+   law as a premise. Not accepted on words: the old statements must be proven from the new law by the checker, in a scratch book.
+74. 16:28 Facts and proofs of the pair host approved (d180b5a0, a2990412). The size of a module that has not started may not be assumed good, the first run has to show it.
+75. 16:33 Storage of the pair: its five duties are proven and checked by me. WASM alone equals the old call loop of main, for all inputs. The final law of the pair comes to me before it is proven.
+76. 16:34 First GPU times with many lanes: work8 1835 -> 56 ms, bitonic 3554 -> 630 ms at 64 lanes, NVIDIA, one run, not alone, no collection yet. Design kept; next exclusive times, then garbage collection, then the proofs.
+77. 16:50 Exclusive GPU times: 64 lanes, even work 32x (NVIDIA) and 37x (Intel), bitonic 4.9x (NVIDIA). Still without collection and proofs.
+78. 16:55 The owner: exact time measurements come later, speed of the work comes first. The GPU timing had just ended by itself. 1c joins on instruction counts, sizes and proofs;
+   elapsed times are checked in the final gates with the same limits.
+79. 16:56 Real program of the pair: it only does raw work on machines and memory. All tables run as compiled Bend and are proven, so less has to be trusted by hand.
+80. 16:56 All links copy for now (no shared mapping possible in our WASM engine). At a join, WASM waits for the GPU at most as long as it has worked since the offer.
+81. 16:56 Two server laws use the shared "right module" statement in place of main's own. Not accepted on reading: must be proven equal, for all modules, both directions.
+82. 16:58 Pair: the model must fail at the same moment as the real computer. A failed helper counts only when its result is asked for. Only a forbidden write ends the
+   run at once, as "unsupported" (replaces a part of decision 64). The final law of the pair speaks of the program that really runs, for every program and fuel.
+83. 16:59 Join of the settings per target in work; its first half (f4b829aa) read: no law, model or gate changed. Not pushed before the whole join passes the solver.
+84. 17:02 Law on the origin of each function: its pair of place and code gets a shared type for all targets. Same two fields; only a constructor name in the text changes.
+85. 17:03 Design of the pair and its law read (approve-pair-3.txt), approved with corrections:
+   - Size of a pair = main, trial, helper, number of waits; "enough memory" looks at main only.
+   - Each target names the strongest reach it gives to its memory and owes the code fact only for that. WASM and SPIR-V give Never now. The law holds for all three.
+   - Any bad end of the offering main falls back to the ordinary main, any bad end of a helper is a loss. "unsupported" may never come from a role, with or without a trace.
+   - Each slice ends in some fuel only when Eval gives a trace (the first form was false).
+   - The check of the "full" code leaves the trusted text; the gate counts falls to the ordinary main instead.
+   - NEW AGENT for the role builds (offering main and worker for both targets): they did not exist on any branch. Worktree 3b-roles.
+86. 17:06 Costs of single edits against main, accepted: 10 of 200 cost over 2% more, since the number of module parts jumps there; main has the same jump at two other
+   edits, with a larger excess. One edit of the small benchmark costs +139% since a big memory collection falls on it; on main it falls on the edit before.
+   Both edits together are 1.85% cheaper here. For the owner's review.
+87. 17:06 Main's old laws (WASM one run and sessions, SPIR-V) compared with main line by line: the scratch proofs start from main's real words. They follow from the new law.
+88. 17:07 Pair: (a) that a helper delivers each call at some time is speed, not correctness; it leaves the law, and the gate demands delivered values > 0 and prints the
+   falls. (b) A role does not know which helper takes its call; the coordinator picks how memory is reached. (c) A block that goes over may hold many nodes, and a flat
+   array is one node. One node per block would make each large array slow.
+89. 17:09 Join of the settings per target (1662594a) read: no model, protected file, tool or gate changed. 372 -> 373 laws. 77 changed: they now hold for all settings or all
+   proven layouts (stronger); the law on the memory layout exists once per target with the same bound. 3 frozen texts as approved (Q20). Push after the full check.
+90. 17:09 Queue (run.ps1): a waiting exclusive job goes first; no new shared job starts while its request is less than 60 s old.
+91. 17:10 Owner: no bottlenecks. The full check of 1662594a alone is dropped; one check for 1c + 2b together before the push. Whole book once per group of joins and at the end.
+92. 17:12 Codex at 95% of its weekly quota (reset January 6): told to commit, write HANDOVER.txt and wait. Claude takes over 1b, 1c, 2b and all joins. bbe18796 (2b) read: no law changed.
+93. 17:15 approve-pair-4.txt approved after reading it against both machine models. Plan of the role builds approved. Handoff for a new supervisor: section 0 of REAL_REAL_EMERGENCY_HANDOFF.md.
+94. 17:15 The meaning function of a block may follow pointers (not linear): it is law text that nobody runs; the code of the roles stays one pass.
+95. 20:16 raw.bend (trusted host of the pair) read in full and approved without its guard: this host only copies, so nothing is lent. An operation that lends memory will bring its
+   guard, for approval. The general law keeps all three reaches; the pair agent sketches how.
+96. 20:16 Lanes: programs without a fork keep today's module. Programs with forks still need a cure for the 2 to 5% on one lane.
+97. 20:15 The seven laws in Wasm/Link/numbers.bend (track 3c) compared as a whole file: only the constructor Part{ became Pt.Part{. Confirmed.
+98. 20:16 Trusted machine models: main's text is the default. First real difference found: the counter of global variables in the WASM model wraps at 2^32 (read by the supervisor too); no run reaches it, since the file stores the count in 32 bits. Main's text goes back there and wherever it is cheap; shared code (byte tree, vectors, operator templates) keeps the new text and gets a proof old == new.
+99. 20:18 Plan for the machine models approved: every def below Wasm.run_session (110 differ) and Spirv.run (19 differ) gets main's text back, up to a written list of renames, which a script demands. Only three new lemmas (get, set of the byte tree). The model commits join before the pair and the lanes.
+100. 20:21 Lanes: the choice of offers is a parameter of the theorem behind right (all choices), not a new law in spec.bend. Refused memory: drop the helpers' unfinished work and go on; if there is no room, repeat this turn on one lane with today's memory plan (at most once a turn, then half the lanes). Spirv.need unchanged. Open: cost of two modules in one file, and programs with forks where lanes do not pay.
+- Q25 (20:3x): is the working pair part of this PR? Assumed yes until the owner answers.
+101. 20:28 Q25 answered by the owner: the pair must actually work in this PR.
+- Q26 (20:29): may heavy checks run on GitHub from a work branch with its own temporary workflow (public)? Recommended yes, waits for the owner.
+102. 20:32 approve-pair-5 (body.bend, role.bend: P3, P4, P5) approved as text. Conditions: the writer gives an offer up when it costs too much (values that share parts), large shared values are published once; the step "a pair is a role" is stated and type checked BEFORE fact 2.
+103. 20:32 The book may grow by 2.5 MB for 3c; a new agent (track size, worktree bb-merge/size) takes at least 25 MB out of the large proof files.
+104. 20:32 Q26: the owner leaves it to me; yes, the big checks go to GitHub from a work branch of its own.
+105. 20:38 Model commits of 4a accepted after reading the whole rename list and the trials: WASM 1221 of 1247 and SPIR-V 710 of 726 defs have main's text, 21 defs of Shared/num are proven equal. Join after the whole book, Lean build and official tests pass.
+106. 20:38 Lanes: the lane module costs 25 to 41% more compile steps. Its fixed part is to be made once and copied; bytes split by shifts; the driver builds the lane module only when a program first asks for lanes. Limit stays 2%.
+107. 20:38 Host lemmas of the pair (700d5afe) accepted. A name in the storage never moves (duty in the lemmas). 3b-parts now owns the equality raw.bend == Loop, statement first.
+108. 20:40 Size: 115 of 284.6 MB are number literals. Named numbers in proofs only, by a script that can run again; checking time may not grow. Joined right after the repair of main-line.
+109. 20:41 The whole-book check runs on GitHub for all tracks (same 9 refused names as the PC on bbe18796); only the supervisor pushes.
+110. 20:41 laws-3c.txt read whole: laws 1 to 10 say the same as main (Book.found unfolds to main's own expression). The six open SPIR-V laws are the shared sentences.
+111. 20:41 One edit type for both targets (Be.Edit<O>), own commit on top of the repaired main-line; equal compile steps to be shown; the seven laws of Link/numbers.bend go to frozen-changes again.
+112. 20:43 4a: the step to the whole SPIR-V run becomes a proof by script (about 55 lemmas, outside src), the two extra ends too; WASM after that.
+113. 20:45 main-line 478d3d72: 83,550 of 83,550 on GitHub, pushed to PR 52. 4a (7c949ef2) joined as c7679afb, on GitHub as checks/models.
+114. 20:47 Side.rank and Home.cmp move to Targets/shared/homes.bend, same body.
+115. 20:47 The shared base of lanes, pair, roles and host (dispatch widths, 60a7d68a) joined once with main-line by me: merge/widths d5e77614, on GitHub as checks/widths. Model and law text compared with approve-38: stronger, all sequences of widths.
+116. 20:47 3c-log ba0277ea: front.wasm is out of memory while it writes the book, no proof judged. Size goes first.
+117. 20:49 approve-pair-6 read whole. Yes: the message none; P5 with steps and most before long; one link text for statement and compiled coordinator (trees, no O(n) look-up), six old files go. CHANGE of my approval of pair-5: a step says a list of notes and one last word, a fork does not wait, answers may come for each open ticket. Reason: one result per dispatch forces sequential work.
+- Q27 (20:52): keep main's text in the two machine models? Recommended yes. The model commits (c7679afb and later) are NOT pushed to PR 52 until the owner answers; work goes on.  ANSWERED: keep.
+118. 20:53 merge/widths d5e77614 passes our solver on the whole book; main-line moved to it locally, not pushed (Q27). Base for all tracks.
+119. 20:54 Q27 answered by the owner: main's text of the machine models stays. d5e77614 pushed to PR 52.
+120. 20:56 Lanes: the host builds the lane module only when a program asks (status 7, field ready in Spirv.Round), text lanes-ready-text.txt approved; no law text changes. The module as finished, packed words with a proven equality goes on.
+121. 20:56 Faster: measured, the PC runs only 1.4 jobs at a time, the work queues behind single agents. Three new tracks: pair-wasm and pair-spirv (machine facts), spirv-link (linker half of the six SPIR-V laws). Every track starts its own whole-book check on GitHub.
+122. 20:57 Two more tracks: lanes-native (each choice of offers = sequential answer, statement to me first) and lanes-ready (status 7, host builds the lane module late). size c2cb5304 NOT joined: it changed src/solver_contract/proofs/nums.bend; must be restored, script must skip solver_contract, src/Book, bend.
+123. 20:58 checks/size (613fa9c9): only the 9 old refused names, book 200.7 MB in place of 284.6 MB. LEAN=1 in gh-check.sh runs the Lean job.
+124. 20:59 lanes-ready builds the late module in machine.rs of 5-pairhost (one host for single runs and pairs), model first on main-line; free must not wait for the building thread. Model joins only with its host.
+125. 21:00 SPIR-V incremental module: not byte-equal to fresh, by design (order of functions, zero gaps, addresses). spirv-link proves Same/Moved/From of relocation.bend as approved BY THE SUPERVISOR (owner-answers.txt 301), not by the owner. MUST be named to the owner in the final law list as a difference from WASM. Gates still owed: size over 200 edits, run time 2%.
+126. 21:01 raw == Loop statement approved with T1 to T6 (host.bend, bind.bend, control.bend, storage.bend, packet.bend; raw.bend unchanged). Conditions: role duty "never halts with requests" stays; row length never enters enough (README 4.2). low: 3b-parts. Step low to compiled module: 4a writes coordinator-join.txt first.
+127. 21:01 Q28 answered by the OWNER: yes, SPIR-V edits promise the same functions with perhaps other places (relocation.bend), not equal bytes. WASM: owner asked if the same is wise; WASM keeps byte equality. Next question: Q29.
+128. 21:03 Border S1 to S8 between engine and SPIR-V linker approved (3c-border/border.bend, turns.bend). Premise Made is owed by 3c-log; no law gets a premise.
+129. 21:03 Lanes with arrays are WRONG as built (read by lanes-native, to be shown by a run): a sweep moves shown cells; a helper may pass an array word. Rule: sweep never moves cells below Reg.old but corrects array words there; no offer while lane 0 has a memory of arrays. First step only: the shared stop must give array programs their lanes back.
+130. 21:04 Roles: blocks and cut frame ran right on real WASM modules (51fa74c3; hand-written program, nothing proven). SPIR-V trial of the same code: 5-pairhost.
+131. 21:04 A lost ordinary machine or coordinator is an error of the host (exit 1), never an Outcome; raw.bend unchanged. Loss of the helper stays a normal case.
+132. 21:14 size joined: main-line = d9f93510 (83,673 of 83,673; book 199,591,631 bytes, was 283,984,729). Own check sup-size-check2.py: with numbers put back, every file equal token for token. Pushed to PR 52. Tracks join with size-join.py.
+133. 21:14 Coordinator: coordinator-join.txt accepted. A coordinator that ends without a halt is a FALL: the host replays the ordinary program (raw.bend loop, case end o). So its limits never become limits of the pair, "enough" stays that of main (README 3.3, 4.2), and the turn count cannot give a wrong end. New track coord-join: Raw.follows + trusted_pair.
+134. 21:15 approve-pair-7 part A (message = entries, notes, one last word) approved with: wait{Nil} = any open offer (else quadratic); a submit ends the wait of a helper; publish copies by what the owner gives (text of bind.bend to me first). Owed: P5 of the pair, reuse of ticket numbers with a trial.
+135. 21:16 Model of lanes-ready (589a7565) audited against the approved text: same. Joins only with its host.
+136. 21:19 lanes-native statement (three laws over traces): form approved; before the main proof: a concrete nested trace, attack section, yes of the lane agent on the pieces, the lemma that excludes Wrong.
+137. 21:20 checks/3c-log 790b9d0b still out of memory with the small book: source only +190 KB, so a def explodes (suspicion: chains of ~ parameters). 3c-log and size bisect by roots.
+138. 21:24 checks/spirv-link 91aff347 was EMPTY: new files not reached from src/main.bend. gh-check.sh now adds them (gh-reach.py). 48 pair files were never judged by our solver; first real checks: spirv-link 91defc86, pair-wasm 02323986 (holds 3b-pair, 3b-parts).
+139. 21:27 5-pairhost: branch merge/5-ready for an early join (no Bend of 3b-pair). Faults of the WASM thread and numbers of 2^53 are errors of the host, not unsupported.
+140. 21:29 Memory of front.wasm for src/main.bend measured on GitHub (branch checks/memory): main-line, 3c-log, pair. Suspicion: 64 to 71 bytes of memory per byte of source, main-line near 4 GB = a wall for all tracks.
+141. 21:29 coord-raw.txt approved: Raw.fall (yield when the last request has no response), law follows, use with Cut. Duty "what low has sent is always the first requests of the program": on the loop 3b-pair, loop to raw host 3b-parts.
+142. 21:29 Edit+homes of 3c-log accepted: first compile +0.043% steps, edits slightly fewer, same bytes sent.
+143. 21:30 Measured on grow.bend: our solver with writing the book 24 s for 5,663 defs, quick checker 61 s for 225. own.sh is the check for all tracks; 'checked' means own.sh or GitHub.
+144. 21:31 OWNER: delete the old checker (chk.sh, chkdefs) and change the docs that say to use it. size agent builds tools/check.ts first (open laws, --only, slots), then deletes; the supervisor changes the .md files (AGENTS.md 2.1.6 is covered by this permission, that line only).
+145. 21:32 approve-pair-7 part B: link and Pair.is_role go into the branch as UNFINISHED, six old files go. Before the proof: release of blocks by a count of users (tables must not only grow). nest.bend read, link.bend not read line by line by me: owed before the final audit.
+146. 21:32 checks/spirv-link 91defc86 (d77d4b79): 83,736 of 83,736, S1 to S5 are really judged now (+63 defs). New checker: TypeScript, native on Windows (owner).
+147. 21:34 OWNER: leave the old checker, PR first. merge/check stops. Memory wall confirmed: 3c-log out of memory at 46.56 MB of source, pair also at the 4 GB limit. GitHub checks keep the book as an artifact.
+148. 21:34 4a: main's run == ours proven for WASM (model_wasm 541) and SPIR-V (151) at 7c949ef2; for the joins after it (widths, true length) a proof "each driver of main has one of ours" is approved.
+149. 21:35 Two more tracks after the owner's suggestion: roles-worker (helper program) and roles-codec (proofs S1, S2).
+150. 21:40 Q29 answered by the OWNER: NO split. One single PR with everything. Do not ask again. Next question: Q30.
+151. 21:40 GitHub checks run in four parts at the same time (branch checks-parts, about 33 MB of source each); WHOLE=1 for one book. The final check of the PR still needs the whole book in one.
+152. 21:42 Lanes: third fault (read): Rt.alloc at a new turn moves shown cells without any array. Rule a: no collection of lane 0 moves a shown cell, whatever starts it. lanes_spec: Goes says that Flow has not ended before the last step (premise given by Ends.call). Owed by the module: enough memory for all pieces.
+153. 21:42 raw.ts runs the coordinator as an ordinary session, so "drive is the session" is not owed.
+154. 21:44 3a-ready joined: main-line = 3886aced (83,675 of 83,675), pushed to PR 52. Lanes agent found and repaired a 4th fault (slide without upper bound).
+155. 21:44 Template error of the pair files found by 3b-parts (type Move in Pair/Model/proofs/host.bend), repaired in 99af2fbb; pair tracks take 283e6cac.
+156. 21:47 Lanes: packed words dropped (10 MB of book). Compile steps with both modules still to be measured against main (2%).
+157. 21:47 CORRECTION: decisions 140, 144 (memory part), 147, 151 rest on a wrong reading. main-line needs less than 3,000 of 4,096 MiB (measured with limits), so there is NO memory wall. 3c-log has a def that explodes; search by roots on GitHub.
+158. 21:47 OWNER: AGENTS.md no longer says to use the quick checker; our own solver takes its place. tools/check.ts (bun run check) written for it.
+159. 21:51 main-line has tools/check.ts, bun run check and the new AGENTS.md 2.1.6 (owner's order), pushed. Pair proofs of 283e6cac: 6 of 7 roots accepted by our solver.
+160. 21:53 checks/pair-wasm 44467dd9 (313bcd3d): 86,971 of 86,974. Facts 1 and 2 for WASM proven by our solver. Refused: owed hit.under, drops misses, drop.fine (3b-pair repairs). Next join: branch merge/pair-base (parts, WASM and SPIR-V facts), audit of its trusted texts by me.
+161. 21:53 3c-log: all roots measured equal to main-line but Targets/shared/proofs/log.bend, whose job does not end: first suspect.
+162. 21:55 lanes-native: three laws proven in the quick checker, not empty, attacks refused; two more faults of the module (search for G; flag of G by name). Its whole-book check runs. size-drops started for 3c-log.
+163. 21:55 solve.ts (holes) told to all agents. Handoff line on chk.sh changed. Q30 to the owner: name solve.ts in AGENTS.md 2.1.6?
+164. 21:58 trusted-17: all 17 texts read by the supervisor and accepted; owed for the final list: table of settings against main's constants, the eighth field of Layout, the quantity in Session.steps.
+165. 22:00 approve-pair-8 (release of blocks by count of users) approved; before the proof: the trial with n values compiled, time per value flat; Link.clean bounded per step if cheap. Pair gives Never.
+166. 22:00 lanes-native laws accepted by our solver (83,936 of 83,936, 211b52fb). D1: P yes (sim_spec may change, no frozen law), R in the old files (way a), after the design of the shared stop (lanes-stop.txt).
+168. 22:01 Run 52874381113 is void (size-mem.ts opened Base's laws, no control). Corrected run with controls started, with five commits of 3c-log beside it. own.sh and check.ts fail on 0 of 0 (24668ab0).
+169. 22:03 Q30 answered by the OWNER: wait. AGENTS.md 2.1.6 names solve.ts only after the agents have tried it on real lemmas; collect their one-line reports, then ask again. Next question: Q31.
+170. 22:05 T7: the check Ports.stop in observe goes (the real host has none), in a commit of its own after the join of the pair base. Audit of 4a57af2a: Wasm.call.go now runs over Wasm.call.walk with a watcher that does nothing; same machine, lemma in Wasm/Model/proofs/ordinary.bend.
+171. 22:05 Roles: generated main and generated helper ran together as real WASM modules, right results (work.bend, 8 inputs; 4,000 random rows). The helper makes no offers of its own.
+172. 22:06 lanes-native 3fe8c6d0 joined (6c62a89f): three laws of many lanes, text identical to the approved one; 83,824 of 83,824. NEW LAWS for the owner's list, with explanation in laws-new/lanes-native-statement.txt. The module owes D1 to D9.
+173. 22:07 coord-shipped.txt: four laws of shipped.bend yes; trusted_pair must end in the four parts of T.Right for the user's program (no wrong trace, no other failure, enough memory of main, in the subset), parts 1 and 2 are lemmas.
+174. 22:08 roles-codec statements approved; names.fine is too strong (more than 2^24 labels): code must give none or the build checks it. Op.share on a loaded child. 3c-log: controls hold, out of memory already at 721644a3; older commits run.
+175. 22:11 3c-log: evidence with controls: out of memory without Demand/Server/Engine/walk_orig/SPIR-V, and already at 721644a3. Pruned book ends: look at templates without a concrete use.
+176. 22:12 Roles: numbers of labels and frames need the test of the linkers (2^23 collisions give two labels one number); the build gives nothing when it fails. Op.share on a loaded child.
+177. 22:12 pair-base 01c737d3 (87,012 of 87,012) joined locally as 8fcca3b0, checked as checks/joined, push after it passes. OWED by me: full reading of the real hosts (raw.ts, machine.ts, thread.ts, host.ts, ffi.rs, machine.rs, gpu.rs, main.rs) before the end; link.bend line by line.
+180. 22:13 The script name check broke CI's typecheck (bun check): renamed to solvercheck in package.json, AGENTS.md 2.1.6 and the handoff. Tell the owner. Refusal on either side always fails in compare.ts (179). Premises of Session.is_loop as ~free and Data copies (178).
+181. 22:14 Spirv.restore_is_run is false as stated (request while an input is unread gives unsupported in restore). Neither a premise nor 'or unsupported': if the real host has no such check, restore goes on as Spirv.go and compares the saved requests; law for every module. 3c-log: suspect is the fill of the_log_is_the_truth (WASM); repair runs.
+182. 22:15 4a ee07069c joined locally (f0be94d2): 17 names and their Lean statements read; all 30 settings equal to main's constants (t4-review/settings.txt). frozen/laws.txt only as a proposal on merge/4a-frozen. Owed: bytes of the runtime (Blocks.sel in place of Home.funs).
+183. 22:15 No template goes because a list below main.bend calls it unused: programs outside the book use them.
+184. 22:16 OWNER: update the handoff, the work goes on on another machine. All tracks save now (handover/ORDER.txt).

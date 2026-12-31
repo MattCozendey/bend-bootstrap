@@ -1,0 +1,136 @@
+ROLES OWED: what the agent of the role builds (offering main and worker, for WASM and for SPIR-V) must deliver to the pair
+State of 2026-12-30. Branch of the coordinator: merge/3b-pair at 59540c7a. Paths are below src/Targets unless a full path is given.
+"v4" is WORKTREES/3b/.cache/merge/v4/src/Targets.
+
+HOW FIRM IS THIS
+  FIXED     in the branch now, as executed text (commands.bend, packet.bend, impl.bend, the adapters). Build on it.
+  APPROVED  the content is approved by the supervisor, the Bend text of it is not written or not checked.
+  OPEN      a proposal of mine or a question. Do not prove against it.
+SECTIONS 3 AND 4 ARE REPLACED by block-bytes.txt, section 2 by role.bend (approve-pair-5.txt). Gate: on the test programs the helper gives more than 0 values that main really uses, and the number of falls is printed.
+You can write the code of both roles now: it needs sections 1, 3 and 4. Prove P3 and P4 only after their final Bend text is there (section 2).
+
+1. TARGET (content APPROVED, text not checked yet)
+
+ type Target<-D: Data, -S: Data, -X: Data> is Type:
+   Target{
+     build:    Nat -> T.Bytes() -> T.Bytes(),                          the ordinary program of today, not changed
+     run:      Nat -> T.Bytes() -> T.Bytes() -> List<&2, T.Bytes()> -> D -> Oc.Outcome,
+     restore:  Nat -> T.Bytes() -> T.Bytes() -> List<&2, T.Bytes()> -> D -> List<&2, T.Bytes()> -> Oc.Outcome,
+     size:     D -> S,
+     open:     D -> Bool,
+     limit:    Oc.Outcome -> Bool,
+     enough:   T.Bytes() -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, Nat> -> S -> Bool,
+     offer:    Fs.Prog -> Maybe<&2, T.Bytes()>,                        YOURS: the offering main. None: there is no trial, only the ordinary main
+     worker:   Maybe<&2, Fs.Prog> -> T.Bytes(),                        YOURS: the helper. worker(None{}) == Nil{}
+     gives:    R.Reach,                                                the strongest reach that the role gives to what it publishes. Never{} for both now
+     start:    T.Bytes() -> D -> X,                                    Wasm.resident, Spirv.resident
+     read:     X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,                Wasm.read, Spirv.read
+     drive:    H.Live -> Bool -> Nat -> X -> T.Bytes() -> H.Pulse<X>}  one slice. Wasm.drive has this form. Spirv.drive takes a Window for the Bool
+
+ WASM: D = W.Wasm.Engine, S = Word(64n), X = Wasm.Resident.      SPIR-V: D = S.Spirv.Driver, S = Core.Size, X = Spirv.Resident.
+ The fields for the ordinary program are those of v4 Wasm/entry.bend and Spirv/entry.bend. The fields prepare, lanes, fallback, resident and step of v4 are gone:
+ the bundle is Bytes.pack(ordinary, Bytes.pack(offering, worker)), the pair makes it, and the coordinator does what role.bend did.
+
+2. WHAT EACH ROLE OWES (content APPROVED with the corrections of the supervisor. The texts of v4 must be changed as said here)
+
+ P3 MAIN ROLE. v4 name: Continues, Own, Protocol. For each book bytes p, level n, input i, responses rs, driver, fuel f and each legal stream of commands:
+   a) each ask is the next request that Eval gives (Emits). A halt has the output that Eval gives (Halt), and no call is open or held then.
+   b) each fork is at a place of the program: Pa.Fork.at (Pair/partner.bend, in the branch). Its published blocks hold exactly the offer: Root.offer.
+      Its ticket is not in use. After low there is no fork any more.
+   c) each join names an open ticket, each release a held one. Retire gives back only what is published.
+   d) `unsupported` NEVER comes, with or without a trace, at any fuel. The same for an end by yield, or by a halt with requests in it.
+      A pulse that is no legal packet counts as unsupported too.
+   e) not_done may come only while the fuel is below the bound of P5.
+   f) out_of_memory, out_of_stack, refused, trap, no_result: allowed at any time. The ordinary main then decides. (v4 Failed forbids trap and ties
+      no_result to Eval. That is too strong and goes away.)
+   A role that always gives up satisfies this. The gates must count such falls (decision of the supervisor), so do not hide one.
+   legal stream: v4 Protocol says which command follows which hook. v4 Choice: after a fork both answers (local, left) must work.
+   After a join both answers must work: local (main runs the call itself) and value.
+ P4 HELPER ROLE. v4 name: Resident, Preserves, Replies, Actions. For each plan q with Fs.Prog.is_ok(q), each driver, fuel and legal stream of
+   submit, cancel, taken, value, local, evict and drain:
+   a) ready{t} names a call that was submitted, and not taken back before the helper could know. The value is one that this call gives: Offer.gives, Root.value.
+   b) d), e) and f) of P3 hold for it too. An end of the helper is a loss: main runs the open calls itself.
+   c) more{} is always allowed.
+   OPEN: v4 also asks that each call with a value gets ready after finitely many slices (Progress, Fair). Since the wait lists are finite and main then runs the call
+   itself, I think that the pair law does not need it. I ask the supervisor to drop it. Do not prove it before the answer.
+ P5 SLICES. When Sn.Session.gives(p, i, rs, ns) == Some{tr}: there is a fuel, from p, i, rs, ns and the size of the driver, from which on no
+   slice of a role ends with not_done. This holds for each legal stream of this i and rs, also for the calls that the main role offers there. Nothing is owed without a trace.
+   v4 Resident asks one bound for all calls of a program. That is false, since a helper may run a call to its end. Offered must name the same i and rs.
+ P7 PLAN. v4 name: From, Selection, Plan. offering and worker are made of ONE program q. It is the program of the book at the level n or at 0:
+   Bp.Book.prog(~limits, m, ds, hs) == q, m == n or m == 0n, Bp.Homes.are_ok, Fs.Prog.is_ok(q) == True.
+   You get Fs.Safe(q, i, rs) for ALL i and rs from the law prog.safe in src/Compiler/Build/program.bend. So Fork.at is no hole for a program without a trace.
+ P9 CODEC. The role code reads exactly the bytes of Cmd.image and writes exactly the packets that Hook.of reads (sections 3 and 4). It is a part of P3 and P4.
+ NOT YOURS: P1 (ordinary law), P2 (restore), P8 (adapter facts), and P6 (forbidden writes): with gives = Never{} you owe nothing for P6.
+
+3. FROM THE COORDINATOR TO A ROLE (FIXED: commands.bend, Cmd.image; Model/impl.bend, Field)
+
+ field(n) = base 128, low digits first, bit 7 set on each byte but the last. Shortest form only.
+ A step gives the role ONE run of bytes: the commands one after the other, then field(0). With Never the payload is copied into it.
+   1   begin       len, input bytes                                     main, first step only
+   2   response    len, response bytes                                  main, after ask
+   3   submit      ticket, handle                                       helper: a call to run
+   4   cancel      ticket                                               helper: the call is not wanted any more, or its result is not
+   5   left        ticket                                               the offer was taken
+   6   local       ticket                                               run this call yourself (after a fork or a join)
+   7   value       ticket, handle                                       the result of a joined call
+   9   evict       depth, count, then count times (cell, key, version)  forget these received blocks
+   10  taken       ticket                                               helper: you made this result after its cancel was sent; it is dropped
+   11 / 12         prefix of the whole list: the next offer will be taken (11) or not (12). It is used by one offer
+   8   drain       stands AFTER its notices. Stop all calls, answer drained
+   13  flush       stands AFTER its notices. Only take in the notices, answer flushed
+ handle = key, version, depth, cell, kind, slices, field(0)
+   key, version  the root block.  depth: which nesting level the block names belong to.  cell: the cache cell of the root.
+   kind          0 copy (Never), 1 between, 2 always.
+   slices        each NEW block: field(2), cell, field(1), cell, key, version, len, body. The 2 clears the cell, the 1 fills it.
+ A block that is not in the slices is one that the role got before and that was not evicted. The role must keep it, by (depth, cell).
+ A command with two parts comes as both parts in order. idle is nothing, so a step may be only field(0).
+
+4. FROM A ROLE TO THE COORDINATOR (FIXED: packet.bend, impl.bend, commands.bend Hook.of)
+
+ packet = len(head), head, then entries. entry = receiver, address, size, len(h), h.     h and head: at most 64 bytes each. No bytes may follow.
+   address, size  a range in the memory of the role. The payload itself is never in the packet. It must stay as it is until the slice is collected.
+   receiver       the slot that the block goes to. With one receiver per link the pair fixes it. OPEN: how a role in a nested pair learns it.
+   retire         an entry with address 0 and size 0 and h = key.
+   block          size over 0, h = key, edges.    edges = 0 | 1, key | 2, key, key
+ head:
+   0            ask       exactly one entry, h empty: the request bytes
+   2, t, at     fork      ticket t, root block at, then the changed blocks. 9, t, at, parent: a fork inside of the call `parent` (helper)
+   3, t         join
+   4, t, at     ready     helper: the result of t has its root at `at`, then the changed blocks
+   6, t         release   the value of t is not used any more
+   7            more      nothing to say, call me again
+   10           retire of offered blocks, only retire entries, one or more.   11: the same for result blocks.   13: drained, any number
+   12           low       main: no offers from now on
+   14           pass      the choice (11 / 12 of section 3) was not used, keep it
+   15           flushed
+ VERSIONS. A role never sends the version of its block, but it writes it into the bodies of the parents. So it must count like Graph.edit and Graph.version:
+   clock starts at 0 and grows by 1 with each block entry that is no retire. epoch starts at 0 and becomes the clock at each retire entry.
+   A key that is not there gets version = epoch. A key that is there gets its old version + 1. Entries count in the order of the packet.
+ Only blocks that changed are sent. An entry for an unchanged block is not wrong, but the Changed law of v4 forbids it, for the cost.
+
+ BODY OF A BLOCK (v4 partner.bend, Node.is and Root.offer; v4 puts the edges in front of the body, here they are in h). ref = key, version of a child.
+   0 lab: len, name    1 rfl    2 opq    3, 4, 5 pair: ref, ref (by Q0, Q1, Q2)    6 constructor: len, name, ref of the fields    7 nat: n
+   8 u32: n    9 word: size, n (size at most 32)    10 function / 11 suspended: function name, ref of the values    12 nil    13 cons: ref, ref
+   14 odd: len, name    15 offer: function name, count, that many hole numbers, ref of the values that are no holes, in order
+   function name = 0, number | side (1 call, 2 value, 3 tree), len, name, number
+ One block may hold only one node here. For speed a block should hold a whole flat array or many nodes. OPEN: this needs a wider Node.is.
+ If you want it, send the new shape first. It is a law text.
+
+5. HOW THE MACHINES CARRY THE BYTES (FIXED: the adapters)
+
+ WASM: the host calls alloc(len), writes the bytes there and calls run(address, len). Status 0: halt, 1: out of memory, 2: no result, 3: reply. The output range of
+   status 0 and 3 is found as today (Wasm.run.output). The store stays until the next step. alloc gives 2^32 - 1 when memory is full.
+ SPIR-V: control words as today: 1 input, 2 halt, 3 reply, 4 grow, 5 out of memory, 6 no result. After 3 the module must come to 1.
+   Exactly one reply for one input.
+
+6. WHAT OF v4 IS STILL GOOD
+ As it is:      partner.bend: Plan.*, Selection.*, From, Node.*, Root.offer, Root.value, Offer.gives, Level.*, Ordinary, Accepted, Stable, Emits, Halt.
+                Place .. Fork.at and the law an_offer_is_enough are in the branch already (Pair/partner.bend, Pair/proofs/partner.bend).
+ To be changed: Protocol, Fork, Join, Release, Retire, Cursor, Own, Failed, Replies, Preserves, Resident, Continues (section 2; and they speak of a graph
+                that holds bytes, while the coordinator now holds ranges). I write these texts and send them for approval.
+ Not good:      Pair/Model/impl.bend (2,429 lines) and both role.bend: never as trusted text. Read them for ideas only. right.bend: the size is main only, that is false.
+ The entries Wasm/entry.bend and Spirv/entry.bend show how offer comes from a source (offer_source) and tuning. Their role part is old.
+
+7. LIMITS FOR YOU
+ The ordinary modules of WASM and SPIR-V must stay equal, byte for byte. No loss over 2% for them. A hand-over is two requests, and its work grows with the
+ changed blocks, not with all live data. Nothing in Wasm names SPIR-V, and the other way round. Write only in your own worktree, not in 3b-pair and not in 3b-parts.

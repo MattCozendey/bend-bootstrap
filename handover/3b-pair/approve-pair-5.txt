@@ -1,0 +1,926 @@
+PAIR 5: what a block means (Node.is), and what a role owes (P3 main, P4 helper, with P5).   For your reading. Nobody proves against it yet.
+
+FILES in merge/3b-pair, nothing imports them: src/Targets/Pair/body.bend (307 lines) and src/Targets/Pair/role.bend (567 lines). The whole text is at the end of this file.
+CHECKED: prpair5g.log, exit 0: body 55 ok, 0 fail; role 90 ok, 0 fail. That means that the text is well typed. It does not mean that the law says the right thing, and no role
+satisfies it yet, since no role is built.
+
+1. WHAT A BLOCK MEANS (B.Body.is)
+ A block is a row of 8-byte words, read once with a stack: a word pushes a value, or takes n and pushes one. So the function is linear in the bytes, there are no pointers, no cycles, no
+ limit on the number of nodes or of children, and no name of a target. A flat array is one node with 4 bytes for each number. The bytes are agreed with 3b-roles: block-bytes.txt.
+ THIS DIFFERS FROM YOUR ORDER in one point: it is not the layout of the heap. Reason (from 3b-roles): Native reads and writes raw memory only byte by byte, so copying words
+ would gain nothing. And a heap image can not be read in one pass, since a header and a constructor can have the same number.
+ Lost: sharing inside of one block. A shared part can be a block of its own.
+
+2. WHAT A ROLE OWES (Role.is_right, one text for both roles: main = True or False)
+ The old draft spoke of the graph, the pools and the jobs of the coordinator. This one speaks of values only. Both sides keep a Talk: what each cell and key stands for, the open
+ offers, the calls of the helper, the requests so far. For each number of steps, each driver, fuel and row of right commands:
+   right command   the claims hold: the input and the responses are those of the user, a submitted call is one that the run needs, a value is one that the call gives.
+   the role owes   exactly one message. A request is the one that Eval gives next. An offer is a call that the program has at some place of this run (Pa.Fork.at). `ready` has a value
+                   that this call gives. No forbidden write, and never unsupported or yield. A halt has the output of Eval, and only main halts.
+                   It may give up at any time: trap, no_result, out of memory, out of stack, refused.
+   P5              when Eval gives a trace, then for each size of the driver and each length of the commands there is a number b: with fuel b no step ends as not_done, and
+                   main comes to its end within b steps, whatever the answers to its offers are.
+ PLEASE LOOK HARD AT THESE:
+  a) Level.is_like: in memory a list of one value looks like the value. So a sent x stands for x or for [x], and the helper owes a value that is right for each reading.
+  b) b depends on the length of the commands (Due.long). Without that it is false: more commands need more steps. So the coordinator must show a bound for its commands.
+  c) P5 has a part that the old text had and approve-pair-3 forgot: main must END in b steps. Else a main that says `more` for ever would be right, and the pair would never end.
+  d) A helper that never delivers is right (your answer to Q-a). The gate counts the falls.
+  e) The law holds one run (i and rs) for all calls that a helper gets. It does not say that a helper can go from one session to the next.
+
+3. THREE REACHES
+ A role says `gives` (as you decided). NEW, I ask for your yes: also `takes`, how it can read what others publish. Reason: with Between or Always the input of the receiver is the memory of
+ the owner, and a receiver that writes into its own input would be wrong. WASM and SPIR-V say Never for both, so they owe nothing for it. The reach in use is the smallest of the link, gives of
+ the owner, and takes of the receiver. For more than Never the role must not write into anything that it published (Live.is_fair). No reach has left the law.
+
+4. WHAT GOES AWAY from commands and messages, because the law and the main loop have no use for it. I ask for your yes:
+   drain, drained, flush, flushed, low, pass, taken, the second retire, the release of a value, the receiver, the kind, the versions, and the depth (a cell has one number for each role).
+   The choice that is used up by one offer becomes a hint that stays (`welcome`). It has no part in the law, so a choice list from outside needs no new law.
+   New: `drop`, main does not need an offered call any more. `more` can publish and retire.
+   Edges have no maximum. So Answer.checked in host.bend must no longer refuse the header of a part above 64 bytes (Parts.short goes away, the limit for the head of the message stays).
+   This text belongs to 3b-parts. The exact old and new text comes with the change of the codec.
+
+5. A PAIR AS A ROLE. Role.is_right has start, read and drive as parameters and does not say that they are one machine. For a pair inside of a pair I plan: X = both roles and the state of the
+   link between them, drive = the link runs until there is a message for the outside. Then Role.is_right of the pair follows from those of a and b without the host, and one more lemma says
+   that the coordinator over the slots does the same. I have not written or checked this yet. If it fails, the text of P3 and P4 may need a change.
+
+6. STILL MISSING IN THE TEXT
+   Names.of(q), the numbers of labels and functions, is a parameter now. 3b-roles writes the function, then its name stands there.
+   P7 (q is the program of the book p) stays as in the old draft and is not in these files. Role.is_right is only used with such a q.
+
+==== src/Targets/Pair/body.bend
+# What a block of a role means
+# ============================
+#
+# A block is a row of words of 8 bytes: lo, then hi, both with the little end first. hi = tag + 256 * n. They are read once from first
+# to last with a stack: a word pushes a value, or takes n of them and pushes one. At the end one is left. In each target the same bytes mean the same.
+
+import Base
+import ../../Shared/shared.bend as Sd
+import ../shared/target.bend as T
+import ../../Compiler/Native/impl.bend as Nt
+import ../../Compiler/Flow/impl.bend as Fl
+import ../../Book/impl.bend as Bk
+import ./partner.bend as Pa
+
+# the numbers of the labels and of the functions of a program
+type Label is Data:
+  Label{n: U32, k: List<&2, Word(8n)>}
+
+type Func is Data:
+  Func{n: U32, f: Nt.Fn}
+
+type Names is Data:
+  Names{ls: List<&2, Label>, fs: List<&2, Func>}
+
+def Labels.find(ls: List<&2, Label>, +n: U32) -> Maybe<&2, List<&2, Word(8n)>>:
+  match ls:
+    case Nil{}: None{}
+    case Con{Label{m, k}, rest}: Bool.pick(Maybe<&2, List<&2, Word(8n)>>, U32.is_eq(m, n), Some{k}, Labels.find(rest, n))
+
+def Funcs.find(fs: List<&2, Func>, +n: U32) -> Maybe<&2, Nt.Fn>:
+  match fs:
+    case Nil{}: None{}
+    case Con{Func{m, f}, rest}: Bool.pick(Maybe<&2, Nt.Fn>, U32.is_eq(m, n), Some{f}, Funcs.find(rest, n))
+
+def Names.label(ns: Names, n: U32) -> Maybe<&2, List<&2, Word(8n)>>:
+  match ns:
+    case Names{ls, _}: Labels.find(ls, n)
+
+def Names.fn(ns: Names, n: U32) -> Maybe<&2, Nt.Fn>:
+  match ns:
+    case Names{_, fs}: Funcs.find(fs, n)
+
+# Words
+# -----
+
+type Cell is Data:
+  Cell{lo: U32, hi: U32}
+
+def Cells() -> Data:
+  List<&2, Cell>
+
+def Bytes.word(a: Word(8n), b: Word(8n), c: Word(8n), d: Word(8n)) -> U32:
+  U32.or(Sd.Byte.to_u32(a), U32.or(U32.shln(Sd.Byte.to_u32(b), 8n), U32.or(U32.shln(Sd.Byte.to_u32(c), 16n), U32.shln(Sd.Byte.to_u32(d), 24n))))
+
+def Cells.of(bs: T.Bytes()) -> Maybe<&2, Cells()>:
+  match bs:
+    case Nil{}: Some{Nil{}}
+    case Con{a, Con{b, Con{c, Con{d, Con{e, Con{f, Con{g, Con{h, rest}}}}}}}}:
+      Maybe.map(&2, Cells(), Cells(), ws => Con{Cell{Bytes.word(a, b, c, d), Bytes.word(e, f, g, h)}, ws}, Cells.of(rest))
+    case _: None{}
+
+def Word.tag(hi: U32) -> Nat:
+  U32.to_nat(U32.and(hi, 255))
+
+def Word.count(hi: U32) -> Nat:
+  U32.to_nat(U32.shrn(hi, 8n))
+
+# Scalars: the values of one word
+# -------------------------------
+
+def Val.bits(+n: Nat, x: U32) -> Fl.Val:
+  match x:
+    case U32{w}: Fl.Val.word{n, Sd.Word.resize(32n, n, w)}
+
+def Scalar.value(ns: Names, tag: Nat, n: Nat, lo: U32) -> Maybe<&2, Fl.Val>:
+  match tag n:
+    case 0n 0n: Maybe.map(&2, List<&2, Word(8n)>, Fl.Val, k => Fl.Val.lab{k}, Names.label(ns, lo))
+    case 1n 0n: Some{Fl.Val.rfl{}}
+    case 2n 0n: Some{Fl.Val.opq{}}
+    case 6n 0n: Maybe.map(&2, List<&2, Word(8n)>, Fl.Val, k => Fl.Val.ctor{k, Fl.Val.nil{}}, Names.label(ns, lo))
+    case 7n 0n: Some{Fl.Val.nat{U32.to_nat(lo)}}
+    case 8n 0n: Some{Fl.Val.u32{lo}}
+    case 9n +m: Bool.pick(Maybe<&2, Fl.Val>, Nat.is_le(m, 32n), Some{Val.bits(m, lo)}, None{})
+    case 10n 0n: Maybe.map(&2, Nt.Fn, Fl.Val, f => Fl.Val.fun{f, Fl.Val.nil{}}, Names.fn(ns, lo))
+    case 11n 0n: Maybe.map(&2, Nt.Fn, Fl.Val, f => Fl.Val.exp{f, Fl.Val.nil{}}, Names.fn(ns, lo))
+    case 12n 0n: Some{Fl.Val.nil{}}
+    case 14n 0n: Maybe.map(&2, List<&2, Word(8n)>, Fl.Val, k => Fl.Val.odd{k}, Names.label(ns, lo))
+    case _ _: None{}
+
+# Arrays
+# ------
+#
+# 2^k elements: after the word with the tag 16 comes one word for each column with the hi that all its values have, or 2^32 - 1 when they differ. Then
+# the columns: only the lo of each value, up to a full word, or whole words when they differ.
+
+def Vals() -> Data:
+  List<&2, Fl.Val>
+
+def Cell.value(ns: Names, w: Cell) -> Maybe<&2, Fl.Val>:
+  match w:
+    case Cell{lo, +hi}: Scalar.value(ns, Word.tag(hi), Word.count(hi), lo)
+
+def Cells.values(+ns: Names, ws: Cells()) -> Maybe<&2, Vals()>:
+  match ws:
+    case Nil{}: Some{Nil{}}
+    case Con{w, rest}: Maybe.bind(&2, Fl.Val, Vals(), Cell.value(ns, w), v => Maybe.map(&2, Vals(), Vals(), vs => Con{v, vs}, Cells.values(ns, rest)))
+
+def Cells.halves(ws: Cells(), +hi: U32) -> Cells():
+  match ws:
+    case Nil{}: Nil{}
+    case Con{Cell{a, b}, rest}: Con{Cell{a, hi}, Con{Cell{b, hi}, Cells.halves(rest, hi)}}
+
+type Cut is Data:
+  Cut{xs: Cells(), rest: Cells()}
+
+def Cut.add(w: Cell, c: Maybe<&2, Cut>) -> Maybe<&2, Cut>:
+  match c:
+    case Some{Cut{xs, rest}}: Some{Cut{Con{w, xs}, rest}}
+    case None{}: None{}
+
+# the first n words, and the others
+def Cells.cut(n: Nat, ws: Cells()) -> Maybe<&2, Cut>:
+  match n ws:
+    case 0n rest: Some{Cut{Nil{}, rest}}
+    case 1n+m Con{w, rest}: Cut.add(w, Cells.cut(m, rest))
+    case _ Nil{}: None{}
+
+type Columns is Data:
+  Columns{cs: List<&2, Vals()>, rest: Cells()}
+
+def Columns.add(vs: Maybe<&2, Vals()>, c: Maybe<&2, Columns>) -> Maybe<&2, Columns>:
+  match vs c:
+    case Some{v} Some{Columns{cs, rest}}: Some{Columns{Con{v, cs}, rest}}
+    case _ _: None{}
+
+def Columns.next(+ns: Names, whole: Bool, +hi: U32, +n: Nat, c: Maybe<&2, Cut>, more: Cells() -> Maybe<&2, Columns>) -> Maybe<&2, Columns>:
+  match whole c:
+    case True{} Some{Cut{xs, rest}}: Columns.add(Cells.values(ns, xs), more(rest))
+    case False{} Some{Cut{xs, rest}}: Columns.add(Cells.values(ns, List.take(&2, Cell, Cells.halves(xs, hi), n)), more(rest))
+    case _ None{}: None{}
+
+# the columns of n values with the words hs in front of them
+def Columns.of(+ns: Names, hs: Cells(), +n: Nat, ws: Cells()) -> Maybe<&2, Columns>:
+  match hs:
+    case Nil{}: Some{Columns{Nil{}, ws}}
+    case Con{Cell{+hi, _}, more}:
+      +whole = U32.is_eq(hi, 4294967295)
+      Columns.next(ns, whole, hi, n, Cells.cut(Bool.pick(Nat, whole, n, Nat.div(1n+n, 2n)), ws), rest => Columns.of(ns, more, n, rest))
+
+def Rows.none(n: Nat) -> Vals():
+  match n:
+    case 0n: Nil{}
+    case 1n+m: Con{Fl.Val.nil{}, Rows.none(m)}
+
+def Column.join(vs: Vals(), rows: Vals()) -> Vals():
+  match vs rows:
+    case Con{v, a} Con{r, b}: Con{Fl.Val.con{v, r}, Column.join(a, b)}
+    case _ _: Nil{}
+
+def Rows.of(cs: List<&2, Vals()>, +n: Nat) -> Vals():
+  match cs:
+    case Nil{}: Rows.none(n)
+    case Con{c, rest}: Column.join(c, Rows.of(rest, n))
+
+def Rows.ctor(+k: List<&2, Word(8n)>, rows: Vals()) -> Vals():
+  match rows:
+    case Nil{}: Nil{}
+    case Con{r, rest}: Con{Fl.Val.ctor{k, r}, Rows.ctor(k, rest)}
+
+type Part is Data:
+  Part{v: Fl.Val, rest: Vals()}
+
+def Part.node(a: Fl.Val, b: Maybe<&2, Part>) -> Maybe<&2, Part>:
+  match b:
+    case Some{Part{y, rest}}: Some{Part{Fl.Node.val(a, y), rest}}
+    case None{}: None{}
+
+def Part.next(a: Maybe<&2, Part>, more: Vals() -> Maybe<&2, Part>) -> Maybe<&2, Part>:
+  match a:
+    case Some{Part{x, rest}}: Part.node(x, more(rest))
+    case None{}: None{}
+
+# the array of the first 2^k elements, and the others
+def Array.tree(k: Nat, es: Vals()) -> Maybe<&2, Part>:
+  match k es:
+    case 0n Con{x, rest}: Some{Part{Fl.Val.ctor{Fl.Name.leaf(), Fl.Val.con{x, Fl.Val.nil{}}}, rest}}
+    case 0n Nil{}: None{}
+    case 1n++p xs: Part.next(Array.tree(p, xs), rest => Array.tree(p, rest))
+
+type Read is Data:
+  Read{v: Fl.Val, rest: Cells()}
+
+def Array.read(rest: Cells(), p: Maybe<&2, Part>) -> Maybe<&2, Read>:
+  match p:
+    case Some{Part{v, _}}: Some{Read{v, rest}}
+    case None{}: None{}
+
+# the elements from the columns: the values of the only one, or rows
+def Array.made(ns: Names, k: Nat, r: Nat, name: U32, +n: Nat, c: Maybe<&2, Columns>) -> Maybe<&2, Read>:
+  match r c:
+    case 0n Some{Columns{Con{vs, Nil{}}, rest}}: Array.read(rest, Array.tree(k, vs))
+    case 1n+_ Some{Columns{cs, rest}}:
+      Maybe.bind(&2, List<&2, Word(8n)>, Read, Names.label(ns, name), s => Array.read(rest, Array.tree(k, Rows.ctor(s, Rows.of(cs, n)))))
+    case _ _: None{}
+
+def Array.cut(+ns: Names, k: Nat, r: Nat, name: U32, +n: Nat, c: Maybe<&2, Cut>) -> Maybe<&2, Read>:
+  match c:
+    case Some{Cut{hs, rest}}: Array.made(ns, k, r, name, n, Columns.of(ns, hs, n, rest))
+    case None{}: None{}
+
+# c = k + 32 * r
+def Array.of(ns: Names, +c: Nat, name: U32, rest: Cells()) -> Maybe<&2, Read>:
+  +k = Nat.mod(c, 32n)
+  +r = Nat.div(c, 32n)
+  Array.cut(ns, k, r, name, Nt.Flat.size(k), Cells.cut(Nat.max(r, 1n), rest))
+
+# The stack
+# ---------
+
+type Item is Data:
+  Item.val{v: Fl.Val}
+  # stands in an offer for a value that does not go over
+  Item.hole{}
+  # a call with the values that it needs
+  Item.call{t: Pa.Offer}
+
+def Stack() -> Data:
+  List<&2, Item>
+
+type Took is Data:
+  Took{vs: Fl.Val, hs: List<&2, Nat>, st: Stack()}
+
+# the n things on top as a list. The one on top is the last one, at the level n. holes: whether there may be holes
+def Stack.take(+n: Nat, st: Stack(), holes: Bool, vs: Fl.Val, hs: List<&2, Nat>) -> Maybe<&2, Took>:
+  match n st holes:
+    case 0n rest _: Some{Took{vs, hs, rest}}
+    case 1n+m Con{Item.val{v}, rest} +h: Stack.take(m, rest, h, Fl.Val.con{v, vs}, hs)
+    case 1n+(+m) Con{Item.hole{}, rest} True{}: Stack.take(m, rest, True{}, Fl.Val.con{Fl.Val.opq{}, vs}, Con{1n+m, hs})
+    case _ _ _: None{}
+
+type Got is Data:
+  Got{st: Stack(), rest: Cells()}
+
+def Got.val(st: Stack(), rest: Cells(), v: Maybe<&2, Fl.Val>) -> Maybe<&2, Got>:
+  Maybe.map(&2, Fl.Val, Got, x => Got{Con{Item.val{x}, st}, rest}, v)
+
+def Got.with(rest: Cells(), f: Fl.Val -> Maybe<&2, Fl.Val>, t: Maybe<&2, Took>) -> Maybe<&2, Got>:
+  match t:
+    case Some{Took{vs, _, st}}: Got.val(st, rest, f(vs))
+    case None{}: None{}
+
+def Got.array(st: Stack(), r: Maybe<&2, Read>) -> Maybe<&2, Got>:
+  match r:
+    case Some{Read{v, rest}}: Some{Got{Con{Item.val{v}, st}, rest}}
+    case None{}: None{}
+
+def Got.offer(f: Maybe<&2, Nt.Fn>, rest: Cells(), t: Maybe<&2, Took>) -> Maybe<&2, Got>:
+  match f t:
+    case Some{g} Some{Took{vs, hs, st}}: Some{Got{Con{Item.call{Pa.Offer{g, vs, Con{0n, hs}}}, st}, rest}}
+    case _ _: None{}
+
+def Pair.made(q: Bk.Quan, vs: Fl.Val) -> Maybe<&2, Fl.Val>:
+  match vs:
+    case Fl.Val.con{a, Fl.Val.con{b, _}}: Some{Fl.Val.tup{q, a, b}}
+    case _: None{}
+
+def List.made(vs: Fl.Val) -> Maybe<&2, Fl.Val>:
+  match vs:
+    case Fl.Val.con{a, Fl.Val.con{b, _}}: Some{Fl.Val.con{a, b}}
+    case _: None{}
+
+# one more word, with this tag and count. kids: the values of the blocks that this one refers to
+def Word.read(+ns: Names, kids: Vals(), tag: Nat, n: Nat, +lo: U32, +st: Stack(), +rest: Cells()) -> Maybe<&2, Got>:
+  match tag n:
+    case 3n 0n: Got.with(rest, vs => Pair.made(Bk.Quan.Q0{}, vs), Stack.take(2n, st, False{}, Fl.Val.nil{}, Nil{}))
+    case 4n 0n: Got.with(rest, vs => Pair.made(Bk.Quan.Q1{}, vs), Stack.take(2n, st, False{}, Fl.Val.nil{}, Nil{}))
+    case 5n 0n: Got.with(rest, vs => Pair.made(Bk.Quan.Q2{}, vs), Stack.take(2n, st, False{}, Fl.Val.nil{}, Nil{}))
+    case 6n 1n+m: Got.with(rest, vs => Maybe.map(&2, List<&2, Word(8n)>, Fl.Val, k => Fl.Val.ctor{k, vs}, Names.label(ns, lo)), Stack.take(1n+m, st, False{}, Fl.Val.nil{}, Nil{}))
+    case 10n 1n+m: Got.with(rest, vs => Maybe.map(&2, Nt.Fn, Fl.Val, f => Fl.Val.fun{f, vs}, Names.fn(ns, lo)), Stack.take(1n+m, st, False{}, Fl.Val.nil{}, Nil{}))
+    case 11n 1n+m: Got.with(rest, vs => Maybe.map(&2, Nt.Fn, Fl.Val, f => Fl.Val.exp{f, vs}, Names.fn(ns, lo)), Stack.take(1n+m, st, False{}, Fl.Val.nil{}, Nil{}))
+    case 13n 0n: Got.with(rest, List.made, Stack.take(2n, st, False{}, Fl.Val.nil{}, Nil{}))
+    case 15n m: Got.offer(Names.fn(ns, lo), rest, Stack.take(m, st, True{}, Fl.Val.nil{}, Nil{}))
+    case 16n c: Got.array(st, Array.of(ns, c, lo, rest))
+    case 17n 0n: Got.val(st, rest, List.get(&2, Fl.Val, kids, U32.to_nat(lo)))
+    case 18n 0n: Some{Got{Con{Item.hole{}, st}, rest}}
+    case t m: Got.val(st, rest, Scalar.value(ns, t, m, lo))
+
+def Got.end(g: Maybe<&2, Got>) -> Maybe<&2, Item>:
+  match g:
+    case Some{Got{Con{Item.val{v}, Nil{}}, Nil{}}}: Some{Item.val{v}}
+    case Some{Got{Con{Item.call{t}, Nil{}}, Nil{}}}: Some{Item.call{t}}
+    case _: None{}
+
+# left: one for each word that can still come
+def Body.go(left: Cells(), +ns: Names, +kids: Vals(), g: Maybe<&2, Got>) -> Maybe<&2, Item>:
+  match left g:
+    case Con{_, more} Some{Got{st, Con{Cell{lo, +hi}, rest}}}: Body.go(more, ns, kids, Word.read(ns, kids, Word.tag(hi), Word.count(hi), lo, st, rest))
+    case _ end: Got.end(end)
+
+def Body.read(ns: Names, kids: Vals(), ws: Maybe<&2, Cells()>) -> Maybe<&2, Item>:
+  match ws:
+    case Some{+xs}: Body.go(xs, ns, kids, Some{Got{Nil{}, xs}})
+    case None{}: None{}
+
+# what the bytes bs mean: a value or a call. None: nothing
+def Body.is(ns: Names, kids: Vals(), bs: T.Bytes()) -> Maybe<&2, Item>:
+  Body.read(ns, kids, Cells.of(bs))
+
+==== src/Targets/Pair/role.bend
+# What a role owes to the other side
+# ==================================
+#
+# A role is a program that a pair starts: the main that offers calls, or a helper that runs them. It gets a row of commands for
+# each step and answers with one message. The law speaks of values, not of the tables of a coordinator, and names no target.
+
+import Base
+import ../shared/target.bend as T
+import ../shared/outcome.bend as Oc
+import ../shared/reach.bend as R
+import ../../Compiler/Flow/impl.bend as Fl
+import ../../Compiler/Flow/spec.bend as Fs
+import ../../Compiler/Native/impl.bend as Nt
+import ../../Compiler/Native/calls.bend as Nc
+import ../../Session/impl.bend as Sn
+import ./Model/host.bend as H
+import ./Model/impl.bend as F
+import ./partner.bend as Pa
+import ./body.bend as B
+
+# Commands
+# --------
+
+def size(bs: T.Bytes()) -> Nat:
+  List.length(&2, Word(8n), bs)
+
+# a block for the cell of a role. kids: the cells of its children
+type Slice is Data:
+  Slice{cell: U32, kids: List<&2, U32>, body: T.Bytes()}
+
+# the block at the cell root, after these slices
+type Handle is Data:
+  Handle{root: U32, slices: List<&2, Slice>}
+
+type Say is Data:
+  # to main: the input, and the response to its request
+  Say.begin{i: T.Bytes()}
+  Say.response{r: T.Bytes()}
+  # to a helper: a call to run, and a call that nobody needs any more
+  Say.submit{t: U32, h: Handle}
+  Say.cancel{t: U32}
+  # the answer to an offer: somebody else runs the call, or the role does it
+  Say.left{t: U32}
+  # it is also an answer to a join
+  Say.local{t: U32}
+  Say.value{t: U32, h: Handle}
+  Say.evict{cells: List<&2, U32>}
+  # a hint: whether offers are welcome from now on
+  Say.welcome{yes: Bool}
+
+# tickets, keys and cells
+def Name.put(n: U32, tail: T.Bytes()) -> T.Bytes():
+  F.Field.put(U32.to_nat(n), tail)
+
+def Names.put(ns: List<&2, U32>, tail: T.Bytes()) -> T.Bytes():
+  match ns:
+    case Nil{}: tail
+    case Con{n, rest}: Name.put(n, Names.put(rest, tail))
+
+def Names.list(+ns: List<&2, U32>, tail: T.Bytes()) -> T.Bytes():
+  F.Field.put(List.length(&2, U32, ns), Names.put(ns, tail))
+
+def Bytes.put(+bs: T.Bytes(), tail: T.Bytes()) -> T.Bytes():
+  F.Field.put(size(bs), List.append(&2, Word(8n), bs, tail))
+
+def Slices.put(ss: List<&2, Slice>, tail: T.Bytes()) -> T.Bytes():
+  match ss:
+    case Nil{}: tail
+    case Con{Slice{cell, kids, body}, rest}: Name.put(cell, Names.list(kids, Bytes.put(body, Slices.put(rest, tail))))
+
+def Handle.put(h: Handle, tail: T.Bytes()) -> T.Bytes():
+  match h:
+    case Handle{root, +ss}: Name.put(root, F.Field.put(List.length(&2, Slice, ss), Slices.put(ss, tail)))
+
+def Say.put(s: Say, tail: T.Bytes()) -> T.Bytes():
+  match s:
+    case Say.begin{i}: F.Field.put(1n, Bytes.put(i, tail))
+    case Say.response{r}: F.Field.put(2n, Bytes.put(r, tail))
+    case Say.submit{t, h}: F.Field.put(3n, Name.put(t, Handle.put(h, tail)))
+    case Say.cancel{t}: F.Field.put(4n, Name.put(t, tail))
+    case Say.left{t}: F.Field.put(5n, Name.put(t, tail))
+    case Say.local{t}: F.Field.put(6n, Name.put(t, tail))
+    case Say.value{t, h}: F.Field.put(7n, Name.put(t, Handle.put(h, tail)))
+    case Say.evict{cells}: F.Field.put(9n, Names.list(cells, tail))
+    case Say.welcome{yes}: F.Field.put(Bool.pick(Nat, yes, 11n, 12n), tail)
+
+# what a step gets
+def Says.bytes(ss: List<&2, Say>) -> T.Bytes():
+  match ss:
+    case Nil{}: F.Field.put(0n, Nil{})
+    case Con{s, rest}: Say.put(s, Says.bytes(rest))
+
+# Messages
+# --------
+
+# n bytes from the address a on in the memory of the role
+type Spot is Data:
+  Spot{a: Nat, n: Nat}
+
+type Entry is Data:
+  # a block with this key. Its children have the keys kids
+  Entry.block{at: Spot, k: U32, kids: List<&2, U32>}
+  Entry.retire{k: U32}
+
+type Tell is Data:
+  # a request to the user
+  Tell.ask{q: Spot}
+  # an offer of the call in the block at. parent: the call that this one is a part of, in a helper
+  Tell.fork{parent: Maybe<&2, U32>, t: U32, at: U32, es: List<&2, Entry>}
+  # main can not go on without the value
+  Tell.join{t: U32}
+  # the value of a call is in the block at
+  Tell.ready{t: U32, at: U32, es: List<&2, Entry>}
+  # an offered call is not needed any more
+  Tell.drop{t: U32}
+  Tell.more{es: List<&2, Entry>}
+
+def Head.put(+head: T.Bytes(), tail: T.Bytes()) -> T.Bytes():
+  Bytes.put(head, tail)
+
+def Entry.put(a: Nat, n: Nat, h: T.Bytes(), tail: T.Bytes()) -> T.Bytes():
+  F.Field.put(a, F.Field.put(n, Bytes.put(h, tail)))
+
+def Entries.put(es: List<&2, Entry>) -> T.Bytes():
+  match es:
+    case Nil{}: Nil{}
+    case Con{Entry.block{Spot{a, n}, k, kids}, rest}: Entry.put(a, n, Name.put(k, Names.list(kids, Nil{})), Entries.put(rest))
+    case Con{Entry.retire{k}, rest}: Entry.put(0n, 0n, Name.put(k, Nil{}), Entries.put(rest))
+
+def Tell.bytes(w: Tell) -> T.Bytes():
+  match w:
+    case Tell.ask{Spot{a, n}}: Head.put(Names.put([0], Nil{}), Entry.put(a, n, Nil{}, Nil{}))
+    case Tell.fork{None{}, t, at, es}: Head.put(Names.put([2, t, at], Nil{}), Entries.put(es))
+    case Tell.fork{Some{p}, t, at, es}: Head.put(Names.put([9, t, at, p], Nil{}), Entries.put(es))
+    case Tell.join{t}: Head.put(Names.put([3, t], Nil{}), Nil{})
+    case Tell.ready{t, at, es}: Head.put(Names.put([4, t, at], Nil{}), Entries.put(es))
+    case Tell.drop{t}: Head.put(Names.put([6, t], Nil{}), Nil{})
+    case Tell.more{es}: Head.put(Names.put([7], Nil{}), Entries.put(es))
+
+# What both sides know
+# --------------------
+
+type Row<-A: Data> is Data:
+  Row{k: U32, x: A}
+
+def Table(-A: Data) -> Data:
+  List<&2, Row<A>>
+
+def Table.get(~A: Data, t: Table(A), +k: U32) -> Maybe<&2, A>:
+  match t:
+    case Nil{}: None{}
+    case Con{Row{j, x}, rest}: Bool.pick(Maybe<&2, A>, U32.is_eq(j, k), Some{x}, Table.get(~A, rest, k))
+
+def Row.unless(-A: Data, out: Bool, r: Row<A>, rest: Table(A)) -> Table(A):
+  match out:
+    case True{}: rest
+    case False{}: Con{r, rest}
+
+def Table.del(~A: Data, t: Table(A), +k: U32) -> Table(A):
+  match t:
+    case Nil{}: Nil{}
+    case Con{Row{+j, x}, rest}: Row.unless(A, U32.is_eq(j, k), Row{j, x}, Table.del(~A, rest, k))
+
+def Table.put(~A: Data, t: Table(A), +k: U32, x: A) -> Table(A):
+  Con{Row{k, x}, Table.del(~A, t, k)}
+
+def Table.cut(~A: Data, ks: List<&2, U32>, t: Table(A)) -> Table(A):
+  match ks:
+    case Nil{}: t
+    case Con{k, rest}: Table.del(~A, Table.cut(~A, rest, t), k)
+
+# what a cell or a key stands for
+def Blocks() -> Data:
+  Table(B.Item)
+
+def Item.value(x: Maybe<&2, B.Item>) -> Maybe<&2, Fl.Val>:
+  match x:
+    case Some{B.Item.val{v}}: Some{v}
+    case _: None{}
+
+def Item.offer(x: Maybe<&2, B.Item>) -> Maybe<&2, Pa.Offer>:
+  match x:
+    case Some{B.Item.call{t}}: Some{t}
+    case _: None{}
+
+def Blocks.values(+b: Blocks(), ks: List<&2, U32>) -> Maybe<&2, List<&2, Fl.Val>>:
+  match ks:
+    case Nil{}: Some{Nil{}}
+    case Con{k, rest}: Maybe.bind(&2, Fl.Val, List<&2, Fl.Val>, Item.value(Table.get(~B.Item, b, k)),
+      v => Maybe.map(&2, List<&2, Fl.Val>, List<&2, Fl.Val>, vs => Con{v, vs}, Blocks.values(b, rest)))
+
+# with one block more. A parent has the values that its children have now
+def Blocks.add(ns: B.Names, +b: Blocks(), k: U32, kids: List<&2, U32>, bs: Maybe<&2, T.Bytes()>) -> Maybe<&2, Blocks()>:
+  Maybe.map(&2, B.Item, Blocks(), x => Table.put(~B.Item, b, k, x),
+    Maybe.bind(&2, List<&2, Fl.Val>, B.Item, Blocks.values(b, kids), vs => Maybe.bind(&2, T.Bytes(), B.Item, bs, body => B.Body.is(ns, vs, body))))
+
+def Slices.read(ss: List<&2, Slice>, +ns: B.Names, b: Maybe<&2, Blocks()>) -> Maybe<&2, Blocks()>:
+  match ss b:
+    case Nil{} now: now
+    case Con{Slice{cell, kids, body}, rest} Some{now}: Slices.read(rest, ns, Blocks.add(ns, now, cell, kids, Some{body}))
+    case _ None{}: None{}
+
+# a call that was offered, and the call that it is a part of
+type Open is Data:
+  Open{parent: Maybe<&2, U32>, t: Pa.Offer}
+
+# what the next step must bring
+type Wait is Data:
+  Wait.none{}
+  Wait.begin{}
+  Wait.response{}
+  Wait.fork{t: U32, o: Open}
+  Wait.join{t: U32, o: Open}
+
+# got: the cells of the role. sent: its keys. lent: all that it published. open: its offers that somebody else has. work: the calls of a helper.
+# rest: the responses to come. asked: the requests so far
+type Talk is Data:
+  Talk{got: Blocks(), sent: Blocks(), lent: List<&2, Spot>, wait: Wait, open: Table(Open), work: Table(Pa.Offer),
+    rest: List<&2, T.Bytes()>, asked: List<&2, T.Bytes()>}
+
+# both roles start with nothing. main waits for the input
+def Talk.new(main: Bool, rs: List<&2, T.Bytes()>) -> Talk:
+  Talk{Nil{}, Nil{}, Nil{}, Bool.pick(Wait, main, Wait.begin{}, Wait.none{}), Nil{}, Nil{}, rs, Nil{}}
+
+# What a value or a call must be
+# ------------------------------
+
+# the program q of the book p, and what the user sends: the input i and the responses rs
+type Run is Data:
+  Run{q: Fs.Prog, p: T.Bytes(), i: T.Bytes(), rs: List<&2, T.Bytes()>}
+
+# In memory a list of one value looks like this value. So a level of an offer can stand for either
+def Level.is_like(sent: Fl.Val, +real: Fl.Val) -> Type:
+  {sent == real : Fl.Val} | {Fl.Val.con{sent, Fl.Val.nil{}} == real : Fl.Val}
+
+def Levels.are_like(sent: Fl.Val, real: Fl.Val) -> Type:
+  match sent real:
+    case Fl.Val.con{+x, xs} Fl.Val.con{+y, ys}: Level.is_like(x, y) & Levels.are_like(xs, ys)
+    case Fl.Val.nil{} Fl.Val.nil{}: Unit
+    case _ _: Empty
+
+# the sent call can stand for the real one
+def Offer.is_like(sent: Pa.Offer, real: Pa.Offer) -> Type:
+  match sent real:
+    case Pa.Offer{+f, vs, +hs} Pa.Offer{g, us, ks}: {f == g : Nt.Fn} & {hs == ks : Nc.Holes()} & Levels.are_like(vs, us)
+
+# some place of the run needs this call
+def Offer.is_real(r: Run, +o: Pa.Offer) -> Type:
+  match r:
+    case Run{+q, _, +i, +rs}: Sigma<Pa.Path, path => Sigma<Nat, k => Sigma<Pa.Offer, t => Pa.Fork.at(q, i, rs, path, k, t) & Offer.is_like(o, t)>>>
+
+# v is right for each place that it can stand for
+def Offer.gives(r: Run, +o: Pa.Offer, +v: Fl.Val) -> Type:
+  match r:
+    case Run{+q, _, +i, +rs}:
+      {Fl.Val.is_term(v) == True{} : Bool} &
+      (@+path: Pa.Path -> @+k: Nat -> @+t: Pa.Offer -> Pa.Fork.at(q, i, rs, path, k, t) -> Offer.is_like(o, t) ->
+        Sigma<Nc.Beside, b => {Pa.Offer.beside(k, Fs.Prog.blocks(q), t) == Some{b} : Maybe<&2, Nc.Beside>} & Nc.Beside.gives(Fs.Prog.blocks(q), b, v)>)
+
+# What a role may count on
+# ------------------------
+
+type Claim is Data:
+  Claim.input{i: T.Bytes()}
+  Claim.same{a: T.Bytes(), b: T.Bytes()}
+  Claim.real{o: Pa.Offer}
+  Claim.gives{o: Pa.Offer, v: Fl.Val}
+
+def Claim.holds(r: Run, c: Claim) -> Type:
+  match r c:
+    case Run{_, _, i, _} Claim.input{a}: {a == i : T.Bytes()}
+    case _ Claim.same{a, b}: {a == b : T.Bytes()}
+    case s Claim.real{o}: Offer.is_real(s, o)
+    case s Claim.gives{o, v}: Offer.gives(s, o, v)
+
+def Claims.hold(+r: Run, cs: List<&2, Claim>) -> Type:
+  match cs:
+    case Nil{}: Unit
+    case Con{c, rest}: Claim.holds(r, c) & Claims.hold(r, rest)
+
+# None: a command that must not come
+type Heard is Data:
+  Heard{t: Talk, cs: List<&2, Claim>}
+
+type Landed is Data:
+  Landed{got: Blocks(), x: Maybe<&2, B.Item>}
+
+def Landed.of(+b: Blocks(), root: U32) -> Landed:
+  Landed{b, Table.get(~B.Item, b, root)}
+
+def Handle.read(ns: B.Names, b: Blocks(), h: Handle) -> Maybe<&2, Landed>:
+  match h:
+    case Handle{+root, ss}: Maybe.map(&2, Blocks(), Landed, now => Landed.of(now, root), Slices.read(ss, ns, Some{b}))
+
+def Open.is_under(o: Open, +t: U32) -> Bool:
+  match o:
+    case Open{Some{p}, _}: U32.is_eq(p, t)
+    case _: False{}
+
+# the offers that are no part of the call t
+def Opens.without(os: Table(Open), +t: U32) -> Table(Open):
+  match os:
+    case Nil{}: Nil{}
+    case Con{Row{k, +o}, rest}: Row.unless(Open, Open.is_under(o, t), Row{k, o}, Opens.without(rest, t))
+
+def Wait.without(w: Wait, +t: U32) -> Wait:
+  match w:
+    case Wait.fork{k, +o}: Bool.pick(Wait, Open.is_under(o, t), Wait.none{}, Wait.fork{k, o})
+    case Wait.join{k, +o}: Bool.pick(Wait, Open.is_under(o, t), Wait.none{}, Wait.join{k, o})
+    case other: other
+
+def Work.new(there: Maybe<&2, Pa.Offer>, x: Maybe<&2, B.Item>) -> Maybe<&2, Pa.Offer>:
+  match there:
+    case None{}: Item.offer(x)
+    case Some{_}: None{}
+
+def Talk.submit(t: Talk, +k: U32, l: Maybe<&2, Landed>) -> Maybe<&2, Heard>:
+  match t l:
+    case Talk{_, sent, lent, wait, open, +work, rest, asked} Some{Landed{got, x}}:
+      Maybe.map(&2, Pa.Offer, Heard, (+o) => Heard{Talk{got, sent, lent, wait, open, Table.put(~Pa.Offer, work, k, o), rest, asked}, [Claim.real{o}]},
+        Work.new(Table.get(~Pa.Offer, work, k), x))
+    case _ None{}: None{}
+
+def Talk.value(t: Talk, k: U32, l: Maybe<&2, Landed>) -> Maybe<&2, Heard>:
+  match t l:
+    case Talk{_, sent, lent, Wait.join{j, Open{_, o}}, open, work, rest, asked} Some{Landed{got, x}}:
+      Maybe.map(&2, Fl.Val, Heard, v => Heard{Talk{got, sent, lent, Wait.none{}, open, work, rest, asked}, [Claim.gives{o, v}]},
+        Bool.pick(Maybe<&2, Fl.Val>, U32.is_eq(j, k), Item.value(x), None{}))
+    case _ _: None{}
+
+def Talk.local(t: Talk, k: U32) -> Maybe<&2, Heard>:
+  match t:
+    case Talk{got, sent, lent, Wait.join{j, _}, open, work, rest, asked}:
+      Bool.pick(Maybe<&2, Heard>, U32.is_eq(j, k), Some{Heard{Talk{got, sent, lent, Wait.none{}, open, work, rest, asked}, Nil{}}}, None{})
+    case Talk{got, sent, lent, Wait.fork{j, _}, open, work, rest, asked}:
+      Bool.pick(Maybe<&2, Heard>, U32.is_eq(j, k), Some{Heard{Talk{got, sent, lent, Wait.none{}, open, work, rest, asked}, Nil{}}}, None{})
+    case _: None{}
+
+def Talk.left(t: Talk, +k: U32) -> Maybe<&2, Heard>:
+  match t:
+    case Talk{got, sent, lent, Wait.fork{j, o}, open, work, rest, asked}:
+      Bool.pick(Maybe<&2, Heard>, U32.is_eq(j, k), Some{Heard{Talk{got, sent, lent, Wait.none{}, Table.put(~Open, open, k, o), work, rest, asked}, Nil{}}}, None{})
+    case _: None{}
+
+def Talk.cancel(t: Talk, +k: U32) -> Maybe<&2, Heard>:
+  match t:
+    case Talk{got, sent, lent, wait, open, +work, rest, asked}:
+      Bool.pick(Maybe<&2, Heard>, Maybe.is_some(&2, Pa.Offer, Table.get(~Pa.Offer, work, k)),
+        Some{Heard{Talk{got, sent, lent, Wait.without(wait, k), Opens.without(open, k), Table.del(~Pa.Offer, work, k), rest, asked}, Nil{}}}, None{})
+
+def Talk.got(t: Talk) -> Blocks():
+  match t:
+    case Talk{got, _, _, _, _, _, _, _}: got
+
+def Say.hear(s: Say, main: Bool, +ns: B.Names, +t: Talk) -> Maybe<&2, Heard>:
+  match s main t:
+    case Say.begin{i} True{} Talk{got, sent, lent, Wait.begin{}, open, work, rest, asked}:
+      Some{Heard{Talk{got, sent, lent, Wait.none{}, open, work, rest, asked}, [Claim.input{i}]}}
+    case Say.response{r} True{} Talk{got, sent, lent, Wait.response{}, open, work, Con{a, rest}, asked}:
+      Some{Heard{Talk{got, sent, lent, Wait.none{}, open, work, rest, asked}, [Claim.same{r, a}]}}
+    case Say.submit{k, h} False{} +u: Talk.submit(u, k, Handle.read(ns, Talk.got(u), h))
+    case Say.cancel{k} False{} u: Talk.cancel(u, k)
+    case Say.left{k} _ u: Talk.left(u, k)
+    case Say.local{k} _ u: Talk.local(u, k)
+    case Say.value{k, h} _ +u: Talk.value(u, k, Handle.read(ns, Talk.got(u), h))
+    case Say.evict{cells} _ Talk{got, sent, lent, wait, open, work, rest, asked}:
+      Some{Heard{Talk{Table.cut(~B.Item, cells, got), sent, lent, wait, open, work, rest, asked}, Nil{}}}
+    case Say.welcome{_} _ u: Some{Heard{u, Nil{}}}
+    case _ _ _: None{}
+
+def Heard.also(cs: List<&2, Claim>, h: Maybe<&2, Heard>) -> Maybe<&2, Heard>:
+  match h:
+    case Some{Heard{t, ds}}: Some{Heard{t, List.append(&2, Claim, cs, ds)}}
+    case None{}: None{}
+
+# a row of commands is right when at its end the role waits for nothing
+def Talk.ready(t: Talk) -> Maybe<&2, Heard>:
+  match t:
+    case Talk{got, sent, lent, Wait.none{}, open, work, rest, asked}: Some{Heard{Talk{got, sent, lent, Wait.none{}, open, work, rest, asked}, Nil{}}}
+    case _: None{}
+
+def Heard.next(h: Maybe<&2, Heard>, more: Talk -> Maybe<&2, Heard>) -> Maybe<&2, Heard>:
+  match h:
+    case Some{Heard{t, cs}}: Heard.also(cs, more(t))
+    case None{}: None{}
+
+def Says.hear(ss: List<&2, Say>, +main: Bool, +ns: B.Names, t: Talk) -> Maybe<&2, Heard>:
+  match ss:
+    case Nil{}: Talk.ready(t)
+    case Con{s, rest}: Heard.next(Say.hear(s, main, ns, t), u => Says.hear(rest, main, ns, u))
+
+# What a role owes
+# ----------------
+
+type Sent is Data:
+  Sent{sent: Blocks(), lent: List<&2, Spot>}
+
+def Sent.with(lent: List<&2, Spot>, b: Maybe<&2, Blocks()>) -> Maybe<&2, Sent>:
+  Maybe.map(&2, Blocks(), Sent, now => Sent{now, lent}, b)
+
+# x: the role after its step
+def Entries.read(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, es: List<&2, Entry>, +ns: B.Names, +x: X, s: Maybe<&2, Sent>) -> Maybe<&2, Sent>:
+  match es s:
+    case Nil{} now: now
+    case Con{Entry.block{Spot{+a, +n}, k, kids}, rest} Some{Sent{sent, lent}}:
+      Entries.read(~X, ~read, rest, ns, x, Sent.with(Con{Spot{a, n}, lent}, Blocks.add(ns, sent, k, kids, read(x)(a)(n))))
+    case Con{Entry.retire{k}, rest} Some{Sent{sent, lent}}: Entries.read(~X, ~read, rest, ns, x, Some{Sent{Table.del(~B.Item, sent, k), lent}})
+    case _ None{}: None{}
+
+# main offers calls of its own, and a helper calls that are a part of one that it runs
+def Parent.is_ok(main: Bool, parent: Maybe<&2, U32>, work: Table(Pa.Offer)) -> Bool:
+  match main parent:
+    case True{} None{}: True{}
+    case False{} Some{k}: Maybe.is_some(&2, Pa.Offer, Table.get(~Pa.Offer, work, k))
+    case _ _: False{}
+
+def Sent.next(t: Talk, s: Sent, next: Talk -> Type) -> Type:
+  match t s:
+    case Talk{got, _, _, wait, open, work, rest, asked} Sent{sent, lent}: next(Talk{got, sent, lent, wait, open, work, rest, asked})
+
+def Talk.sent(t: Talk) -> Sent:
+  match t:
+    case Talk{_, sent, lent, _, _, _, _, _}: Sent{sent, lent}
+
+# all entries of the message have a meaning
+def Told.sent(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, +ns: B.Names, +x: X, es: List<&2, Entry>, +t: Talk, next: Talk -> Type) -> Type:
+  Sigma<Sent, s => {Entries.read(~X, ~read, es, ns, x, Some{Talk.sent(t)}) == Some{s} : Maybe<&2, Sent>} & Sent.next(t, s, next)>
+
+# the request is the next one that the program gives
+def Told.ask(r: Run, main: Bool, t: Talk, bs: Maybe<&2, T.Bytes()>, next: Talk -> Type) -> Type:
+  match r t:
+    case Run{_, +p, +i, +rs} Talk{got, sent, lent, _, open, work, rest, +asked}:
+      {main == True{} : Bool} &
+      Sigma<T.Bytes(), q => Sigma<List<&2, Nat>, ns =>
+        {bs == Some{q} : Maybe<&2, T.Bytes()>} &
+        {Sn.Session.gives(p, i, List.take(&2, T.Bytes(), rs, List.length(&2, T.Bytes(), asked)), ns) ==
+          Some{Sn.Session.Trace.yield{List.append(&2, T.Bytes(), asked, [q])}} : Maybe<&2, Sn.Session.Trace>} &
+        next(Talk{got, sent, lent, Wait.response{}, open, work, rest, List.append(&2, T.Bytes(), asked, [q])})>>
+
+# the ticket is free, the block at has a call, and some place of the program needs it
+def Told.fork(+r: Run, main: Bool, parent: Maybe<&2, U32>, +k: U32, at: U32, t: Talk, next: Talk -> Type) -> Type:
+  match t:
+    case Talk{got, +sent, lent, _, +open, +work, rest, asked}:
+      {Parent.is_ok(main, parent, work) == True{} : Bool} &
+      {Table.get(~Open, open, k) == None{} : Maybe<&2, Open>} &
+      Sigma<Pa.Offer, o => {Item.offer(Table.get(~B.Item, sent, at)) == Some{o} : Maybe<&2, Pa.Offer>} & Offer.is_real(r, o) &
+        next(Talk{got, sent, lent, Wait.fork{k, Open{parent, o}}, open, work, rest, asked})>
+
+def Told.join(+k: U32, t: Talk, next: Talk -> Type) -> Type:
+  match t:
+    case Talk{got, sent, lent, _, +open, work, rest, asked}:
+      Sigma<Open, o => {Table.get(~Open, open, k) == Some{o} : Maybe<&2, Open>} &
+        next(Talk{got, sent, lent, Wait.join{k, o}, Table.del(~Open, open, k), work, rest, asked})>
+
+def Told.drop(+k: U32, t: Talk, next: Talk -> Type) -> Type:
+  match t:
+    case Talk{got, sent, lent, wait, +open, work, rest, asked}:
+      {Maybe.is_some(&2, Open, Table.get(~Open, open, k)) == True{} : Bool} &
+      next(Talk{got, sent, lent, wait, Table.del(~Open, open, k), work, rest, asked})
+
+# the block at has a value of this call. With it ends all that the helper offered for the call
+def Told.ready(+r: Run, +k: U32, at: U32, t: Talk, next: Talk -> Type) -> Type:
+  match t:
+    case Talk{got, +sent, lent, wait, open, +work, rest, asked}:
+      Sigma<Pa.Offer, o => Sigma<Fl.Val, v =>
+        {Table.get(~Pa.Offer, work, k) == Some{o} : Maybe<&2, Pa.Offer>} &
+        {Item.value(Table.get(~B.Item, sent, at)) == Some{v} : Maybe<&2, Fl.Val>} & Offer.gives(r, o, v) &
+        next(Talk{got, sent, lent, wait, Opens.without(open, k), Table.del(~Pa.Offer, work, k), rest, asked})>>
+
+def Tell.is_right(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, w: Tell, +r: Run, main: Bool, ns: B.Names, +x: X, t: Talk, next: Talk -> Type) -> Type:
+  match w:
+    case Tell.ask{Spot{a, n}}: Told.ask(r, main, t, read(x)(a)(n), next)
+    case Tell.fork{parent, k, at, es}: Told.sent(~X, ~read, ns, x, es, t, u => Told.fork(r, main, parent, k, at, u, next))
+    case Tell.join{k}: Told.join(k, t, next)
+    case Tell.ready{k, at, es}: Told.sent(~X, ~read, ns, x, es, t, u => Told.ready(r, k, at, u, next))
+    case Tell.drop{k}: Told.drop(k, t, next)
+    case Tell.more{es}: Told.sent(~X, ~read, ns, x, es, t, next)
+
+# A role that gives up is right: then the ordinary program goes on, or main runs the call. due: whether the fuel is enough
+def End.is_right(o: Oc.Outcome, r: Run, main: Bool, due: Bool, t: Talk) -> Type:
+  match o r t:
+    case Oc.Outcome.halt{reqs, +out} Run{_, +p, +i, +rs} Talk{_, _, _, _, _, _, _, +asked}:
+      {main == True{} : Bool} & {reqs == Nil{} : List<&2, T.Bytes()>} &
+      Sigma<List<&2, Nat>, ns => {Sn.Session.gives(p, i, rs, ns) == Some{Sn.Session.Trace.halt{asked, out}} : Maybe<&2, Sn.Session.Trace>}>
+    case Oc.Outcome.yield{_} _ _: Empty
+    case Oc.Outcome.unsupported{} _ _: Empty
+    case Oc.Outcome.not_done{} _ _: {due == False{} : Bool}
+    case _ _ _: Unit
+
+# None: a write that is forbidden
+def Pulse.is_right(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, m: Maybe<&2, H.Pulse<X>>,
+  +r: Run, +main: Bool, due: Bool, +ns: B.Names, +t: Talk, next: X -> Talk -> Type) -> Type:
+  match m:
+    case None{}: Empty
+    case Some{H.Pulse.end{_, o}}: End.is_right(o, r, main, due, t)
+    case Some{H.Pulse.reply{+x, +bs}}: Sigma<Tell, w => {bs == Tell.bytes(w) : T.Bytes()} & Tell.is_right(~X, ~read, w, r, main, ns, x, t, next(x))>
+
+# The memory that a role lends
+# ----------------------------
+#
+# A role says how far others can read what it publishes (gives), and how it can read what others publish (takes). With Never each one gets
+# a copy, so nothing is protected. A role that gives more must keep all that it published. A command that gives such memory back to it comes with the first such role.
+
+def Lent.by(gives: R.Reach, lent: List<&2, Spot>) -> List<&2, Spot>:
+  match gives:
+    case R.Reach.never{}: Nil{}
+    case _: lent
+
+def Lent.apart(xs: List<&2, Spot>, +a: Nat, +n: Nat) -> Bool:
+  match xs:
+    case Nil{}: True{}
+    case Con{Spot{+b, +m}, rest}: (Nat.is_le(Nat.add(a, n), b) || Nat.is_le(Nat.add(b, m), a)) && Lent.apart(rest, a, n)
+
+# what the host protects from this step is only what the role lent
+def Live.is_fair(+live: H.Live, +lent: List<&2, Spot>) -> Type:
+  @+a: Nat -> @+n: Nat -> {Lent.apart(lent, a, n) == True{} : Bool} -> {H.Live.safe(live, a, n) == True{} : Bool}
+
+def Mapped.is_fair(takes: R.Reach, mapped: Bool) -> Type:
+  match takes:
+    case R.Reach.never{}: {mapped == False{} : Bool}
+    case _: Unit
+
+def Talk.lent(t: Talk) -> List<&2, Spot>:
+  match t:
+    case Talk{_, _, lent, _, _, _, _, _}: lent
+
+# main has no more to do: the user gives no response
+def Talk.is_over(t: Talk) -> Bool:
+  match t:
+    case Talk{_, _, _, Wait.response{}, _, _, Nil{}, _}: True{}
+    case _: False{}
+
+# How much a step may take. due: with fuel steps for each command row of at most long bytes, no step may come short, and main must come to its end
+type Due is Data:
+  Due{due: Bool, fuel: Nat, long: Nat}
+
+def Due.is_met(d: Due, f: Nat, n: Nat) -> Type:
+  match d:
+    case Due{True{}, fuel, long}: {Nat.is_le(fuel, f) && Nat.is_le(n, long) == True{} : Bool}
+    case Due{False{}, _, _}: Unit
+
+def Due.is_due(d: Due) -> Bool:
+  match d:
+    case Due{due, _, _}: due
+
+# the role x is right for n steps more, whatever right commands come
+def Role.goes(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>,
+  ~gives: R.Reach, ~takes: R.Reach, n: Nat, +r: Run, +main: Bool, +due: Due, +ns: B.Names, +x: X, +t: Talk) -> Type:
+  match n:
+    case 0n: {Bool.not(main) || Bool.not(Due.is_due(due)) || Talk.is_over(t) == True{} : Bool}
+    case 1n+(+m):
+      @+f: Nat -> @+live: H.Live -> @+mapped: Bool -> @+ss: List<&2, Say> -> @+u: Talk -> @+cs: List<&2, Claim> ->
+      {Says.hear(ss, main, ns, t) == Some{Heard{u, cs}} : Maybe<&2, Heard>} -> Claims.hold(r, cs) ->
+      Due.is_met(due, f, size(Says.bytes(ss))) -> Live.is_fair(live, Lent.by(gives, Talk.lent(t))) -> Mapped.is_fair(takes, mapped) ->
+      Pulse.is_right(~X, ~read, drive(live)(mapped)(f)(x)(Says.bytes(ss)), r, main, Due.is_due(due), ns, u,
+        y => v => Role.goes(~X, ~read, ~drive, ~gives, ~takes, m, r, main, due, ns, y, v))
+
+# P3 (main) and P4 (a helper), and with a trace P5: the role w of the program q, which is the one of the book p
+def Role.is_right(~D: Data, ~S: Data, ~X: Data, ~size: D -> S, ~start: T.Bytes() -> D -> X, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+  ~drive: H.Live -> Bool -> Nat -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~gives: R.Reach, ~takes: R.Reach, ~names: Fs.Prog -> B.Names,
+  +main: Bool, +w: T.Bytes(), +q: Fs.Prog, +p: T.Bytes()) -> Type:
+  @+i: T.Bytes() -> @+rs: List<&2, T.Bytes()> ->
+    (@+n: Nat -> @+d: D ->
+      Role.goes(~X, ~read, ~drive, ~gives, ~takes, n, Run{q, p, i, rs}, main, Due{False{}, 0n, 0n}, names(q), start(w)(d), Talk.new(main, rs))) &
+    (@+ns: List<&2, Nat> -> @+tr: Sn.Session.Trace -> @+m: S -> @+long: Nat -> {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} ->
+      Sigma<Nat, b => @+n: Nat -> @+d: D -> {Nat.is_le(b, n) == True{} : Bool} -> {size(d) == m : S} ->
+        Role.goes(~X, ~read, ~drive, ~gives, ~takes, n, Run{q, p, i, rs}, main, Due{True{}, b, long}, names(q), start(w)(d), Talk.new(main, rs))>)

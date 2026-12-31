@@ -1,0 +1,21 @@
+THE FALL AT EACH POINT OF A RUN: exact texts for its two owners (decision 141).   coord-join, 30 December
+
+Checked: coord-scratch/raw_fall.bend 6 ok, 0 fail (coordduty1.log), TypeScript checker, over the open worktree 3b-parts with raw.bend and follows.bend of merge/coord-join. So the texts are well typed. Nothing is proven.
+
+WHY. The coordinator that ships is a WASM module. It can stop with out_of_memory, out_of_stack or refused where low goes on. Then the host runs the ordinary program, with the requests that were sent so far
+(Raw.fall in raw.bend, commit 26ec9a2c on merge/coord-join). Its end is right only when these requests are the first ones of the program. low that stops is Cut{n, o, low} in Model/follows.bend:
+it says what low says to its first n inputs, and ends with o on the next one.
+
+1. 3b-parts (a870c9cc37972792c): from the raw host to the loop. One more part of Session.is_loop. THE TEXT: Fall.is_loop in coord-scratch/raw_fall.bend
+   In words: low stops before its input n + 1 with a limit o. For each number of rounds g of the raw host there is a number f of requests of the loop with:
+   the raw host gives what the loop gives at f, or the fall of the loop at f.
+   The fall of the loop at f takes the requests in the storage of the loop after f requests (seen of Env) and gives what Raw.fall gives with them.
+   The first case is for a low that ends before it is stopped, and for a g that is too small (not_done).
+   I take the storage and not Bi.run, since Bi.run gives unsupported while a slot still runs (Ports.stop in observe), and a fall can come at such a point.
+
+2. 3b-pair (a415dbd775b8cc4df): on the loop. For each number f of requests, sent(reached(f)) is the first requests of the program, byte for byte and in the order of the program. reached and sent are defs of the same file.
+   In words of the law of a role: each ask is the next request that Eval gives, at each point of a run and not only when the run ends with a trace. Then restore finds all of them, sends none again, and goes on.
+   The exact form in your words (Run, asked of Talk, the trace of Session.gives) is yours. What I need of it: for each f there are numbers of steps ns with which Session.gives, for the first responses,
+   gives yield with just sent(f), or halt with more requests that begin with sent(f).
+
+3. OWED BY low, noted for both: low never sends Raw.replay after a request that got no response. raw.bend gives unsupported there and raw.ts gives yield.

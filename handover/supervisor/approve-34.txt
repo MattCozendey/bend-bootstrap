@@ -1,0 +1,42 @@
+34. Change the internal Q2 helper in Compiler/Names/proof.bend and the compiler's implementation of fast name comparison only. No evaluator, reader, public law or bound changes. No change to Name.is_eq or its uses in the evaluator.
+
+The integrated server emits the expression for Facts.move 18 times in Server.step if we pass the generic engine through a lambda. This is already the case before 1c. Trial 71eab53a passes ordinary functions directly, using linear wrapper arguments as in the SPIR-V adapter. This brings Links.go on edit Gen.f660 back from 74,749,656 instructions to 4,152,748 (exactly main). But on the 20 edits starting there (diagnosis only), instruction count is still +2.372% over main. On that edit Name.same.go alone takes 8,587,830 vs main Name.same 6,377,202.
+Use main's short-circuiting algorithm with the existing Shared/ctrl.And.then. Candidate cost follows below. No numeric selection or special case.
+
+src/Shared/shared.bend before
+# Stop as soon as the previous bytes differ.
+def Name.same.go(a: List<&2, Word(8n)>, hit: Bool, b: List<&2, Word(8n)>) -> Bool:
+  match a hit b:
+    case Nil{} True{} Nil{}:
+      True{}
+    case Con{x, xs} True{} Con{y, ys}:
+      Name.same.go(xs, Byte.is_eq(x, y), ys)
+    case _ _ _:
+      False{}
+
+def Name.same(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>) -> Bool:
+  Name.same.go(a, True{}, b)
+
+After, with import ./ctrl.bend as Ct
+# Stop at the first unequal byte.
+def Name.same(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>) -> Bool:
+  match a b:
+    case Nil{} Nil{}:
+      True{}
+    case Con{x, xs} Con{y, ys}:
+      Ct.And.then(Byte.is_eq(x, y), u => Name.same(xs, ys))
+    case _ _:
+      False{}
+
+src/Compiler/Names/proof.bend before
+def name.and(a: List<&2, Word(8n)>, hit: Bool, b: List<&2, Word(8n)>) ->
+  {Sd.Name.same.go(a, hit, b) == Bool.and(hit, Sd.Name.is_eq(a, b)) : Bool}:
+
+After, with import ../../Shared/ctrl.bend as Ct
+def name.and(a: List<&2, Word(8n)>, hit: Bool, b: List<&2, Word(8n)>) ->
+  {Ct.And.then(hit, u => Sd.Name.same(a, b)) == Bool.and(hit, Sd.Name.is_eq(a, b)) : Bool}:
+
+All old hit values and both lists are still arbitrary. False returns False without reading a byte. True gives exactly Name.is_eq on the lists, with the recursive call guarded by equality of the leading bytes. The old worker equality follows by the same induction on a, retaining the old worker body on the old side. No new premise. This is the implementation the compiler and loader call. The old internal proof in approve-1.txt is outside proofs/ and replaced here. No frozen text or caller statement changes.
+
+Scratch serfast1.log, defs_1000 input unchanged vs main. Same sample of 20 edits (indices 3 to 22, including warmup, diagnosis only): -0.178% vs main, worst +1.613%. Gen.f660 is 81,311,054 vs 82,147,533 main. Name.same is 6,372,208 vs 6,377,202 main. First compile is 6,971,810,850 vs 7,026,159,411 main. The full 200-edit comparisons are still required. No changes to a benchmark, workflow or law in this trial. The script uses a separate diagnostic copy for instruction counting.
+NEEDS SUPERVISOR: 34. Approve the exact name.and text and implementation above for the compiler and loader?

@@ -1,0 +1,17 @@
+Windows free 1.043451E+10 B. bbmerge-e08bbb88b2764a8c8d23cbc741f8da0a 1200M. REPOS\bb-merge\3a-lanes. bash .cache/merge/chkc.sh
+start 2026-12-30T20:28:35-03:00
+$ sh -c 'ulimit -s 1953125; BUN_JSC_maxPerThreadStackUsage=2000000000 exec bun tools/bend-synth/chkdefs.ts "$@"' -- src/Targets/Spirv/Machine/proofs/group.bend --quick --keep-going
+CHECK Slice.links
+CHECK Slice.size
+CHECK links.start
+CHECK machine.word
+CHECK link.word
+CHECK lanes.apart
+CHECK lanes.inside
+CHECK group.offset
+CHECK group.index
+CHECK size.nat
+CHECK size.word
+DONE ok=11 fail=0 trusted=2179 in 1.1s
+exit 0 at 2026-12-30T20:28:37-03:00
+114040832

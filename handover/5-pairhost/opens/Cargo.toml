@@ -1,0 +1,6 @@
+[package]
+name = "opens"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+spvhost = { path = "TREES/5-pairhost/src/Targets/Spirv/Model/host" }

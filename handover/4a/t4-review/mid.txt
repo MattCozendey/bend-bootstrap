@@ -1,0 +1,137 @@
+import Base
+import ../../../src/shared/outcome.bend as Oc
+import ../../../src/Shared/shared.bend as Sd
+import ../../../src/Targets/Spirv/Model/shared/shared/syntax.bend as Sx
+import ../../../src/Targets/Spirv/Model/shared/memory.bend as Mm
+import ../../../src/Targets/Spirv/Model/shared/lane.bend as Ln
+import ../../../src/Targets/Spirv/Model/shared/dispatch.bend as Ds
+import ../../../src/Targets/Spirv/Model/impl.bend as Sv
+
+type Mid.Spirv.Driver is Data:
+  Mid.Spirv.Driver{pages: Word(64n), grows: List<&2, Maybe<&2, Nat>>, accepts: Bool,
+    turns: List<&2, Nat>, groups: Word(16n), order: List<&2, Nat>}
+
+type Mid.Spirv.State is Data:
+  Mid.Spirv.State{r: Ds.Run, c: Ln.Code, order: List<&2, Nat>, turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>,
+    ins: List<&2, List<&2, Word(8n)>>, reqs: List<&2, List<&2, Word(8n)>>}
+
+type Mid.Spirv.Next is Data:
+  Mid.Spirv.Next.go{s: Mid.Spirv.State}
+  Mid.Spirv.Next.end{o: Oc.Outcome}
+
+def Mid.Spirv.bad() -> Mid.Spirv.Next:
+  Mid.Spirv.Next.end{Oc.Outcome.unsupported{}}
+
+def Mid.Spirv.or_bad(n: Maybe<&2, Mid.Spirv.Next>) -> Mid.Spirv.Next:
+  Maybe.default(&2, Mid.Spirv.Next, n, Mid.Spirv.bad())
+
+def Mid.Spirv.turn(ts: List<&2, Nat>) -> Nat:
+  Maybe.default(&2, Nat, List.head(&2, Nat, ts), 0n)
+
+def Mid.Spirv.Part.start(p: Sv.Spirv.Part, groups: U32, +t: Nat, bs: Mm.Buffers, order: List<&2, Nat>, turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>,
+  ins: List<&2, List<&2, Word(8n)>>, reqs: List<&2, List<&2, Word(8n)>>) -> Mid.Spirv.Next:
+  match p:
+    case Sv.Spirv.Part{+m, +c}:
+      Mid.Spirv.Next.go{Mid.Spirv.State{Ds.Run.new(m, c, Sx.Three{groups, 1, 1}, Nat.mul(1n+t, Sx.Module.words(m)), Sv.Spirv.with_control(bs, 2, U32.from_nat(t))),
+        c, order, turns, grows, ins, reqs}}
+
+def Mid.Spirv.dispatch(h: Sv.Spirv.Host, +bs: Mm.Buffers, order: List<&2, Nat>, +turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>,
+  ins: List<&2, List<&2, Word(8n)>>, reqs: List<&2, List<&2, Word(8n)>>) -> Mid.Spirv.Next:
+  match h:
+    case Sv.Spirv.Host{ps, groups, _}:
+      +m = Sv.Spirv.control(bs, 1)
+      Bool.pick(Mid.Spirv.Next, U32.is_lt(m, 65536), Mid.Spirv.or_bad(Maybe.map(&2, Sv.Spirv.Part, Mid.Spirv.Next,
+        p => Mid.Spirv.Part.start(p, groups, Mid.Spirv.turn(turns), Sv.Spirv.with_control(bs, 0, 0), order, Sv.Spirv.rest(Nat, turns), grows, ins, reqs),
+        List.get(&2, Sv.Spirv.Part, ps, U32.to_nat(m)))), Mid.Spirv.bad())
+
+def Mid.Spirv.put(+bs: Mm.Buffers, +a: U32, n: U32, +xs: List<&2, Word(8n)>) -> Maybe<&2, Mm.Buffers>:
+  +k = U32.from_nat(List.length(&2, Word(8n), xs))
+  +cs = Sv.Spirv.with_control(bs, 4, k)
+  Bool.pick(Maybe<&2, Mm.Buffers>, U32.is_lt(n, k), Some{cs},
+    Maybe.bind(&2, Mm.Buffer, Mm.Buffers, Mm.Buffers.at(cs, 1), +b => Bool.pick(Maybe<&2, Mm.Buffers>, Sv.Spirv.has(b, a, U32.and(U32.add(k, 3), 4294967292)),
+      Some{Mm.Buffers.with(cs, 1, Sv.Spirv.write(xs, Ln.U32.div4(a), b))}, None{})))
+
+def Mid.Spirv.input.if(ok: Bool, +xs: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, h: Sv.Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order: List<&2, Nat>, turns: List<&2, Nat>,
+  grows: List<&2, Maybe<&2, Nat>>, reqs: List<&2, List<&2, Word(8n)>>) -> Mid.Spirv.Next:
+  match ok:
+    case True{}:
+      Mid.Spirv.or_bad(Maybe.map(&2, Mm.Buffers, Mid.Spirv.Next, cs => Mid.Spirv.dispatch(h, cs, order, turns, grows,
+        Bool.pick(List<&2, List<&2, Word(8n)>>, Sv.Spirv.is_short(xs, n), Con{xs, rest}, rest), reqs), Mid.Spirv.put(bs, a, n, xs)))
+    case False{}:
+      Mid.Spirv.Next.end{Oc.Outcome.out_of_memory{}}
+
+def Mid.Spirv.input(+ins: List<&2, List<&2, Word(8n)>>, h: Sv.Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order: List<&2, Nat>, turns: List<&2, Nat>,
+  grows: List<&2, Maybe<&2, Nat>>, reqs: List<&2, List<&2, Word(8n)>>) -> Mid.Spirv.Next:
+  match ins:
+    case Nil{}:
+      Mid.Spirv.Next.end{Oc.Outcome.yield{List.reverse(&2, List<&2, Word(8n)>, reqs)}}
+    case Con{+xs, +rest}:
+      Mid.Spirv.input.if(Sv.Spirv.input.fits(List.length(&2, Word(8n), xs)), xs, rest, h, bs, a, n, order, turns, grows, reqs)
+
+def Mid.Spirv.serve(s: U32, +h: Sv.Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order: List<&2, Nat>, turns: List<&2, Nat>, +grows: List<&2, Maybe<&2, Nat>>,
+  ins: List<&2, List<&2, Word(8n)>>, +reqs: List<&2, List<&2, Word(8n)>>) -> Mid.Spirv.Next:
+  match s:
+    case 0:
+      Mid.Spirv.dispatch(h, bs, order, turns, grows, ins, reqs)
+    case 1:
+      Mid.Spirv.input(ins, h, bs, a, n, order, turns, grows, reqs)
+    case 2:
+      Mid.Spirv.or_bad(Maybe.map(&2, List<&2, Word(8n)>, Mid.Spirv.Next,
+        out => Mid.Spirv.Next.end{Oc.Outcome.halt{List.reverse(&2, List<&2, Word(8n)>, reqs), out}}, Sv.Spirv.said(bs, a, n)))
+    case 3:
+      Mid.Spirv.or_bad(Maybe.map(&2, List<&2, Word(8n)>, Mid.Spirv.Next, q => Mid.Spirv.dispatch(h, bs, order, turns, grows, ins, Con{q, reqs}), Sv.Spirv.said(bs, a, n)))
+    case 4:
+      Mid.Spirv.or_bad(Maybe.map(&2, Mm.Buffers, Mid.Spirv.Next, cs => Mid.Spirv.dispatch(h, cs, order, turns, Sv.Spirv.rest(Maybe<&2, Nat>, grows), ins, reqs),
+        Sv.Spirv.grow(bs, a, n, Sv.Spirv.answer(grows), Sv.Spirv.Host.most(h))))
+    case 5:
+      Mid.Spirv.Next.end{Oc.Outcome.out_of_memory{}}
+    case 6:
+      Mid.Spirv.Next.end{Oc.Outcome.no_result{}}
+    case _:
+      Mid.Spirv.bad()
+
+def Mid.Spirv.lane(+ls: List<&2, Ln.Lane>, bs: Mm.Buffers, +c: Ln.Code, order: List<&2, Nat>, turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>,
+  ins: List<&2, List<&2, Word(8n)>>, reqs: List<&2, List<&2, Word(8n)>>) -> Mid.Spirv.Next:
+  match order:
+    case Nil{}:
+      Mid.Spirv.Next.go{Mid.Spirv.State{Ds.Run.first(Ds.Run.on{ls, bs}, c), c, Nil{}, turns, grows, ins, reqs}}
+    case Con{o, rest}:
+      Mid.Spirv.Next.go{Mid.Spirv.State{Ds.Run.step(Ds.Run.on{ls, bs}, c, Nat.mod(o, List.length(&2, Ln.Lane, ls))), c, rest, turns, grows, ins, reqs}}
+
+def Mid.Spirv.step(s: Mid.Spirv.State, h: Sv.Spirv.Host) -> Mid.Spirv.Next:
+  match s:
+    case Mid.Spirv.State{r, +c, order, turns, grows, ins, reqs}:
+      match r:
+        case Ds.Run.unsupported{}:
+          Mid.Spirv.bad()
+        case Ds.Run.on{ls, +bs}:
+          match ls:
+            case Nil{}:
+              Mid.Spirv.serve(Sv.Spirv.control(bs, 0), h, bs, Sv.Spirv.control(bs, 3), Sv.Spirv.control(bs, 4), order, turns, grows, ins, reqs)
+            case Con{l, more}:
+              Mid.Spirv.lane(Con{l, more}, bs, c, order, turns, grows, ins, reqs)
+
+def Mid.Spirv.go(f: Nat, n: Mid.Spirv.Next, +h: Sv.Spirv.Host) -> Oc.Outcome:
+  match f n:
+    case _ Mid.Spirv.Next.end{o}:
+      o
+    case 0n Mid.Spirv.Next.go{_}:
+      Oc.Outcome.not_done{}
+    case 1n+p Mid.Spirv.Next.go{s}:
+      Mid.Spirv.go(p, Mid.Spirv.step(s, h), h)
+
+def Mid.Spirv.start(p: Maybe<&2, Sv.Spirv.Program>, ok: Bool, f: Nat, +groups: U32, +most: U32, order: List<&2, Nat>, turns: List<&2, Nat>,
+  grows: List<&2, Maybe<&2, Nat>>, ins: List<&2, List<&2, Word(8n)>>) -> Oc.Outcome:
+  match p ok:
+    case None{} _:
+      Oc.Outcome.unsupported{}
+    case Some{_} False{}:
+      Oc.Outcome.refused{}
+    case Some{Sv.Spirv.Program{+xs, code}} True{}:
+      Mid.Spirv.go(f, Mid.Spirv.dispatch(Sv.Spirv.Host{xs, groups, most}, Sv.Spirv.first(code), order, turns, grows, ins, Nil{}), Sv.Spirv.Host{xs, groups, most})
+
+def Mid.Spirv.run(f: Nat, w: List<&2, Word(8n)>, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>, d: Mid.Spirv.Driver) -> Oc.Outcome:
+  match d:
+    case Mid.Spirv.Driver{m, grows, ok, turns, groups, order}:
+      Mid.Spirv.start(Maybe.bind(&2, List<&2, U32>, Sv.Spirv.Program, Sv.Spirv.words(w), ws => Sv.Spirv.program(ws)), ok, f, U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}),
+        Sv.Spirv.most(m), order, turns, grows, Con{i, rs})

@@ -1,0 +1,207 @@
+import Base
+import ../../../Shared/bittree.bend as Bt
+import ../../../Book/impl.bend as Bk
+import ../../../Compiler/Names/impl.bend as Nm
+import ../../../Compiler/Naive/impl.bend as Nv
+import ../../../Compiler/Native/impl.bend as Nt
+import ../../../Compiler/Native/calls.bend as Nc
+import ../../../Compiler/Runtime/impl.bend as Rt
+import ../../../Compiler/Runtime/lanes.bend as Rl
+import ../../../Compiler/Flow/impl.bend as Fl
+import ../../../Compiler/Face/impl.bend as Fc
+import ../../../Compiler/Drive/impl.bend as Dr
+import ../../../Compiler/Select/impl.bend as Sl
+import ../../../Compiler/Select/forks.bend as Fk
+import ../../../Compiler/Build/impl.bend as Bd
+import ../../shared/walk.bend as Wk
+import ../../shared/build.bend as Tb
+import ../tuning.bend as Tune
+import ../Machine/impl.bend as Ma
+import ../Machine/group.bend as Gr
+import ../Code/impl.bend as Cd
+import ../Link/impl.bend as Lk
+import ./impl.bend as Bui
+
+# The program of a book for many lanes
+# ====================================
+#
+# UNFINISHED (../Machine/group.bend): ./impl.bend with the flags of forks in the headers of frames, with
+# a mark on each jump to a function of a def, and with room for the helpers.
+
+def Layout() -> Rt.Layout:
+  Rt.Layout{1024, Gr.Nursery(), 64, Gr.Slack(), Gr.First.pages(), 16, 134217727, 7n}
+
+# Flags
+# -----
+
+def Rejoins.has(ws: List<&2, Nc.Rejoin>, +g: Nt.Fn) -> Bool:
+  match ws:
+    case Nil{}:
+      False{}
+    case Con{Nc.Rejoin{h, _}, rest}:
+      Bool.or(Nt.Fn.is_eq(g, h), Rejoins.has(rest, g))
+
+def Entry.is_some(e: Maybe<&2, Fk.Entry>) -> Bool:
+  Maybe.is_some(&2, Fk.Entry, e)
+
+def Flag.of(b: Bool, x: U32) -> U32:
+  Bool.pick(U32, b, x, 0)
+
+# whether x is the high half of a header of two words or more
+def High.is_frame(+x: U32) -> Bool:
+  Bool.and(U32.is_eq(U32.and(x, 8191), 1920), U32.is_lt(8191, x))
+
+def Words.flags(ws: List<&2, Cd.Word32>, +t: Bt.BitTree<Fk.Entry>, +gs: List<&2, Nc.Rejoin>) -> List<&2, Cd.Word32>:
+  match ws:
+    case Nil{}:
+      Nil{}
+    case Con{Cd.Word32.fn{+g}, Con{Cd.Word32.k{+x}, rest}}:
+      Con{Cd.Word32.fn{g}, Con{Cd.Word32.k{Bool.pick(U32, High.is_frame(x), U32.or(x, Fk.Frames.fault(t, g)), x)}, Words.flags(rest, t, gs)}}
+    case Con{w, rest}:
+      Con{w, Words.flags(rest, t, gs)}
+
+# whether the first word x is of a jump that says where it goes
+def Word.is_jump(+x: U32) -> Bool:
+  U32.is_lt(U32.sub(U32.and(x, 255), 62), 3)
+
+# the instructions ws, with a mark on each jump to a function of a def
+def Words.marks(ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
+  match ws:
+    case Con{Cd.Word32.k{+o}, Con{a, Con{b, Con{Cd.Word32.fn{Nt.Fn.def{s, k, u}}, rest}}}}:
+      Con{Cd.Word32.k{Bool.pick(U32, Word.is_jump(o), U32.or(o, 128), o)}, Con{a, Con{b, Con{Cd.Word32.fn{Nt.Fn.def{s, k, u}}, Words.marks(rest)}}}}
+    case Con{o, Con{a, Con{b, Con{d, rest}}}}:
+      Con{o, Con{a, Con{b, Con{d, Words.marks(rest)}}}}
+    case vs:
+      vs
+
+def Body.marks(ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
+  match ws:
+    case Con{n, rest}:
+      Con{n, Words.marks(rest)}
+    case Nil{}:
+      Nil{}
+
+def Bodies.flags(bs: List<&2, Cd.Body>, +t: Bt.BitTree<Fk.Entry>) -> List<&2, Cd.Body>:
+  match bs:
+    case Nil{}:
+      Nil{}
+    case Con{Cd.Body{+f, top, n, ws}, rest}:
+      Con{Cd.Body{f, top, n, Body.marks(Words.flags(ws, t, Fk.Frames.first(t, f)))}, Bodies.flags(rest, t)}
+
+def Obj.of(+bs: List<&2, Fl.Block>) -> List<&2, Cd.Body>:
+  Bodies.flags(Bui.Obj.of(Sl.Home.funs(~Tune.limits(), bs)), Fk.Frames.index(Sl.Home.blocks(~Tune.limits(), bs), Bt.BitTree.none{}))
+
+# Walk
+# ----
+#
+# As in ../../shared/walk.bend, with objects that are made of the blocks
+
+def Out.of(o: Dr.Opt, ks: List<&2, List<&2, Word(8n)>>) -> Wk.Out<List<&2, Cd.Body>>:
+  match o:
+    case Dr.Opt{bs, lg}:
+      Wk.Out{Obj.of(bs), lg, ks}
+
+def Def.out(s: Nt.Side, n: Nat, fd: Bool, sg: Nm.Trie<Nv.Sig>, +r: Bd.Scope, i: Fc.Info, d: Bk.Def) -> Wk.Out<List<&2, Cd.Body>>:
+  Out.of(Bd.Def.opt(~Tune.limits(), s, n, fd, sg, r, i, d), Bd.Scope.names(r))
+
+def Known.out(kn: Bd.Known, s: Nt.Side, +d: Bk.Def) -> Wk.Out<List<&2, Cd.Body>>:
+  match kn:
+    case Bd.Known{n, sg, +ifs, fd}:
+      Def.out(s, n, fd, sg, Bd.Scope.of(~Tune.limits(), Bd.Def.names(d), ifs), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d)
+
+def Known.made(d: Maybe<&2, Bk.Def>, kn: Bd.Known, s: Nt.Side) -> Maybe<&2, Wk.Out<List<&2, Cd.Body>>>:
+  match d:
+    case Some{d0}:
+      Some{Known.out(kn, s, d0)}
+    case None{}:
+      None{}
+
+def Book.made(+b: Bd.Book, s: Nt.Side, +k: List<&2, Word(8n)>) -> Wk.Got<Bd.Book, List<&2, Cd.Body>>:
+  match b:
+    case Bd.Book{ds, kn}:
+      Wk.Got{Known.made(Nm.Trie.get(Bk.Def, k, ds), kn, s), b}
+
+def Book.get(b: Bd.Book, h: Nt.Home) -> Wk.Got<Bd.Book, List<&2, Cd.Body>>:
+  match h:
+    case Nt.Home.def{s, k}:
+      Book.made(b, s, k)
+    case Nt.Home.rt{}:
+      Wk.Got{None{}, b}
+
+def Start.bodies(+bs: List<&2, Cd.Body>, +b: Bd.Book) -> List<&2, Cd.Body>:
+  Bui.Walk.bodies(Wk.Program.walk(~Bd.Book, ~List<&2, Cd.Body>, ~Bui.Bodies.homes, ~Book.get, Bd.Book.defs(b), Bui.Bodies.homes(bs), b), bs)
+
+def Book.bodies(rs: List<&2, Nt.Fun>, ds: Nm.Trie<Bk.Def>, +kn: Bd.Known) -> List<&2, Cd.Body>:
+  Start.bodies(Bui.Funs.bodies(rs, Bui.Funs.bodies(Bd.Start.funs(kn), Nil{})), Bd.Book{ds, kn})
+
+# Start
+# -----
+
+def Start.regs(+y: Rt.Layout) -> List<&2, Nt.Wd>:
+  +old = Rt.Layout.old(y)
+  +full = Nat.add(Rt.Layout.slack(y), old)
+  [Nt.Wd.adr{Rt.Layout.start(y)}, Nt.Wd.adr{Rt.Layout.lim(y)}, Nt.Wd.adr{old}, Nt.Wd.adr{full}, Nt.Wd.adr{old}, Nt.Wd.adr{full}, Nt.Wd.adr{Nat.mul(Rt.Layout.pages(y), Nt.Page.words())}, Nt.Wd.nil{}]
+
+# the pages of control for the slices of all lanes, with frames of n words
+def Slices.pages(n: U32) -> U32:
+  U32.inc(U32.shrn(U32.mul(Gr.Lanes(), U32.add(256, U32.mul(64, n))), 14n))
+
+def Boot.out(+n: U32) -> Cd.Out:
+  +all = U32.add(Gr.First.pages(), U32.mul(U32.sub(Gr.Lanes(), 1), Gr.Helper.pages()))
+  +one = Gr.First.pages()
+  +y = Layout()
+  +o1 = Lk.Regs.fill(Start.regs(y), 8, Lk.Regs.fill([Nt.Wd.adr{Rt.Layout.start(y)}, Nt.Wd.adr{Rt.Layout.old(y)}], 20, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End()))))
+  +o2 = Lk.Pages.ask(1, all, all, Cd.Reg.put(16, Cd.Const(one, 0), Cd.Reg.put(17, Cd.Const(one, 0),
+    Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(), o1))))))
+  Lk.Pages.ask(0, n, U32.inc(n), o2)
+
+def Fn.collects() -> Nt.Fn:
+  Nt.Fn.rt{4002n}
+
+def Collects.words(n: Nat, +i: Nat) -> List<&2, Cd.Word32>:
+  match n:
+    case 0n:
+      Nil{}
+    case 1n+p:
+      Con{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.collect(i)}}, Collects.words(p, 1n+i)}
+
+# where the collector is for each number of words, which the machine reads
+def Collects.body() -> Cd.Body:
+  Cd.Body.of(Fn.collects(), 0n, Con{Cd.Word32.k{0}, Collects.words(41n, 0n)})
+
+def Code.head(ws: List<&2, U32>) -> List<&2, U32>:
+  match ws:
+    case Con{a, Con{_, rest}}:
+      Con{a, Con{5, rest}}
+    case vs:
+      vs
+
+# the code starts at the function after the table of the collector
+def Code.skip(ws: List<&2, U32>) -> List<&2, U32>:
+  match ws:
+    case Con{a, Con{b, Con{c, Con{d, rest}}}}:
+      Con{a, Con{b, Con{c, Con{U32.add(d, 42), rest}}}}
+    case vs:
+      vs
+
+def Program.code(+bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, U32>>:
+  +n = U32.from_nat(Lk.Bodies.top(bs, 8n))
+  Maybe.map(&2, List<&2, U32>, List<&2, U32>, ws => Code.skip(Code.head(ws)),
+    Lk.Bodies.code(Con{Collects.body(), Con{Cd.Out.body(Boot.out(Slices.pages(n)), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}}, n))
+
+def Bodies.bytes(bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
+  Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Bui.Code.bytes(Gr.Group.words(), ws), Program.code(bs))
+
+def Fast(rs: List<&2, Nt.Fun>, ds: Nm.Trie<Bk.Def>, kn: Bd.Known) -> Maybe<&2, List<&2, Word(8n)>>:
+  Bodies.bytes(Book.bodies(rs, ds, kn))
+
+def Status(rs: List<&2, Nt.Fun>, s: Nt.Wd) -> List<&2, Word(8n)>:
+  Maybe.default(&2, List<&2, Word(8n)>, Bodies.bytes(Bui.Funs.bodies(rs, Bui.Funs.bodies(Tb.Status.funs(s), Nil{}))), Nil{})
+
+def Own.funs(o: Bd.Own) -> List<&2, Nt.Fun>:
+  match o:
+    case Bd.Own{}:
+      Rl.Runtime.funs(Layout())
+
+def Compiler.compile(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Tb.Bytes.build(~Tune.limits(), ~Bd.Own, ~List<&2, Nt.Fun>, ~Own.funs, ~Fast, ~Fast, ~Status, Bd.Own{}, 1000n, p)

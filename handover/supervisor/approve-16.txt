@@ -1,0 +1,7 @@
+Q15 full link comparison for 2b. No weakening of any existing measurement.
+At 44b0df73 there is no separate SPIR-V Session/Server/spirv.bend. There is no direct timed SPIR-V server baseline there with selection reused. A first C/N on a fresh instance of the current server would include full selection, so it would not isolate the requested comparison.
+
+Proposed measurement in the same test file. For the exact same edit sequence, use a test-only build of the same server on the same tree, with the SPIR-V edit link step forced to the existing full packing path after normal incremental selection for every edit. Both servers start with the same book and get the same requests. Time each update from request through the final part and host application. Both must give the right result and pass the unchanged Q15 comparisons to fresh. Report the slowest single edit including packing, the slowest packing edit if different, their corresponding full-link edit times and ratios. Alternate repetitions for the same complete sequences to resolve noise. Each compared incremental time must be at most 102% of the corresponding full link. The release server and earlier gates stay unchanged.
+Reuse the same selected objects, linker and wire protocol. No new algorithm or target decision in shared code. Full pack touches all emitted words. A normal move touches only changed bodies and affected sites at fixed index depth.
+
+NEEDS SUPERVISOR: 16. For Q15, approve this same-edit full-link measurement with the server's existing full packing path forced in a separate test build?

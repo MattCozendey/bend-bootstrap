@@ -1,0 +1,23 @@
+
+NVIDIA echo old handles 88 344 380 417 444 481 | MiB 131 135 119 119 97 | handles per machine 2.81 | stop ms middle 87.0 most 209 226 253
+NVIDIA echo lr  handles 91 346 382 418 453 483 | MiB 131 136 134 135 124 | handles per machine 2.81 | stop ms middle 79.9 most 181 244 269
+NVIDIA warm old handles 88 347 383 420 451 484 | MiB 147 154 158 148 150 | handles per machine 2.81 | stop ms middle 73.4 most 163 198 238
+NVIDIA warm lr  handles 89 344 380 422 451 486 | MiB 134 133 158 144 137 | handles per machine 2.94 | stop ms middle 93.2 most 180 503 504
+NVIDIA done old handles 89 370 431 491 543 609 | MiB 159 167 162 152 172 | handles per machine 4.94 | stop ms middle 89.3 most 220 237 332
+NVIDIA done lr  handles 88 370 431 491 549 609 | MiB 161 162 168 175 166 | handles per machine 4.94 | stop ms middle 76.2 most 109 129 137
+NVIDIA busy old handles 89 351 387 424 458 487 | MiB 154 160 165 165 156 | handles per machine 2.78 | stop ms middle 68.9 most 124 129 297
+NVIDIA busy lr  handles 90 343 379 417 451 486 | MiB 135 132 142 149 156 | handles per machine 2.97 | stop ms middle 66.9 most 143 158 165
+NVIDIA stop lr  handles 93 354 410 463 516 568 | MiB 227 226 176 167 166 | handles per machine 4.39 | stop ms middle 26.2 most 134 136 151
+NVIDIA stop lr  handles 88 366 418 461 520 574 | MiB 215 169 226 227 229 | handles per machine 4.33 | stop ms middle 23.3 most 117 200 336
+Intel echo old handles 93 304 305 305 305 303 | MiB 98 100 98 98 102 | handles per machine -0.06 | stop ms middle 78.0 most 88 89 90
+Intel echo lr  handles 89 306 307 307 307 307 | MiB 103 106 106 106 104 | handles per machine 0.00 | stop ms middle 75.7 most 88 88 92
+Intel warm old handles 89 306 306 306 306 304 | MiB 103 104 106 103 105 | handles per machine -0.06 | stop ms middle 75.9 most 85 93 94
+Intel warm lr  handles 87 304 304 304 305 303 | MiB 97 96 97 98 100 | handles per machine -0.03 | stop ms middle 76.6 most 90 90 93
+Intel done old handles 91 306 306 307 307 305 | MiB 114 112 114 114 116 | handles per machine -0.03 | stop ms middle 85.3 most 95 95 151
+Intel done lr  handles 88 304 304 305 303 303 | MiB 104 111 111 104 106 | handles per machine -0.03 | stop ms middle 99.1 most 140 157 174
+Intel busy old handles 92 305 305 308 297 298 | MiB 97 106 108 97 94 | handles per machine -0.19 | stop ms middle 89.1 most 176 198 332
+Intel busy lr  handles 93 304 304 304 303 297 | MiB 102 103 106 105 96 | handles per machine -0.19 | stop ms middle 84.4 most 101 105 303
+Intel stop lr  handles 89 306 307 308 304 305 | MiB 120 123 129 128 130 | handles per machine -0.06 | stop ms middle 2.7 most 16 32 61
+Intel stop lr  handles 88 308 306 307 304 304 | MiB 123 121 121 126 124 | handles per machine -0.06 | stop ms middle 1.8 most 16 22 27
+
+exit 0, peak 360017920 bytes

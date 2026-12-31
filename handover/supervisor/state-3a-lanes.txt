@@ -1,0 +1,107 @@
+LANES (track 3a-lanes): one SPIR-V program on many GPU lanes. Handover, 2026-12-30 22:20. Files: handover/3a-lanes/ (REPOS = the folder of the worktrees).
+
+GOAL. Lanes share the work of one program, right by proof, really faster on the GPU, one lane at most 2% slower than main. Offers go only to a lane's own
+children. No lane waits: a call that is not taken or not ready is run by its owner. No work stealing. Which calls MAY be offered: Block.waits
+(src/Compiler/Native/calls.bend, law a_fork_needs_both_calls). Whether one IS offered: one place, Choice() in Machine/group.bend. No reader for "!".
+
+STATE. Branch merge/3a-lanes, commit bc2895b9, nothing uncommitted. Base in it: main-line d5e77614; main-line is newer, so join it first.
+ joined already in main-line (3886aced): bytes by shifts, search for a shader constant stops at its hit. GitHub: 83,675 of 83,675.
+ a8cfb9ca  GitHub 83,409 of 83,409. But the lane files were NOT in that book: nothing imports them. The check of today adds them as roots.
+ e570d15b  the lane code with all repairs. Judged by: quick checker 0 fail; compiler builds; NVIDIA 156 of 156 small cases equal to today's module, both
+           programs of arrays.bend right. GitHub run checks/3a-lanes was still open when this was written: read it first. Intel, the large set and lanes.ts:
+           not run on it. NO PROOF except proof c (slices of control stay apart, Machine/proofs/group.bend, 11 ok, quick checker).
+ bc2895b9  adds turns.bend (its commit text says not judged; it was judged after that, see IN WORK 1).
+ b2136908 (older): NVIDIA and Intel 208 of 208 and 28 of 28 equal, logs in evidence/. These cases have no array, no second turn and showed no wrong slide.
+FILES. src/Compiler/Runtime/lanes.bend collector of a lane. src/Targets/Spirv/Machine/group.bend the module. src/Targets/Spirv/Build/group.bend flags of
+ forks, marks on jumps, room at the start. src/Compiler/Select/forks.bend which frames are forks. tests/compile_group.bend the entry. The product still
+ uses today's module only; the lane module is built by compile_group alone, IN PLACE of today's.
+
+IN WORK
+ 1 turns.bend is SEEN FAILING: with lanes.noalloc.bend (the old list without alloc) in place of Runtime/lanes.bend, "no result" after the first of 5 turns, on
+   2 and 8 lanes; with e570d15b right over 5 turns on 8 lanes (NVIDIA, kept tree of depth 4, one run). Still to do: a case for it in gates.ts and lanes.ts. It ends
+   with exit 3 (no response left), which the gates' helper may not know. It takes 40 s and more: make the list shorter, but see it fail again then.
+ 2 Counts for lanes-native and the supervisor (did the fork faults happen in our programs?): scripts/forks.sh builds a scratch compiler from trial/forks/
+   and all books, bun trial/forks.ts counts. A: frames that lose a name in Block.sure. B: frames with a way to a call and no flagged push. Not run yet.
+ 3 Build the shared stop and the checkpoint (lanes-stop.txt, full text at the end), then both modules in one file with status 7.
+
+NEXT AFTER THAT: memory on demand; one lane within 2%; compile steps of the real compiler with both modules, also for the smallest program; the 12 failing
+ cases of src/Targets/Spirv/tests/lanes.ts; proof of the lanes' collector and proof a; Lean, whole book, final times.
+
+NUMBERS
+ Compile steps in millions, exact: main 44b0df73 / with the two joined commits: count 1120.3 / 973.1, bitonic 1613.0 / 1248.7, defs_1000 12971.6 / 9621.2,
+ same bytes. The lane module alone costs 119.4 (195,620 bytes; the last change of its layout is not measured). So both fit under main BY ADDITION only.
+ Times (lanes-times.txt; no collector, 5 runs, 64 lanes against today's module): work8 31.7x NVIDIA, 37.2x Intel; bitonic12 4.9x and 9.2x. With the
+ collector, one run each, NVIDIA: work8 1828 to 61 ms, bitonic12 3558 to 1163, keep11 1536 to 436, keep13 10579 to 753. Newest module: not timed.
+ The driver needs 1.2 to 3.7 s to build the lane module the first time: this is why status 7 exists.
+
+IDEAS AND TRAPS
+ - The three jumps look at forks. Three copies of that code: fast, 273,812 bytes. One copy after the switch: small, slower in 7 of 8 noisy pairs (10 to 30%).
+   Now: a cheap test in the switch, the long part once (Marked, Jumps). Compare it with a quiet PC before you keep it. Speed decides, not size.
+ - Finished module words as literals in the source: works ({==} in 15 s), but a number costs 508 bytes in the written book. Dropped.
+ - Shader: Bool.pick computes both sides. In hot code use Bool.pick(Unit -> A, ..)(Unit{}) as in tree_nat.bend.
+ - The quick checker accepts what the compiler and our solver refuse (terms that are equal only for a known state, a def without a type). Build and use GitHub.
+ - A build that fails must not leave the old compiler in place: scripts delete it first. An old file gave me one false result.
+ - A new GPU test must be seen failing. "All equal" meant nothing for arrays, turns and pointers to other lanes.
+ - Layout still to choose by one short comparison: Nursery 262,144 words, Helper.pages 64, First.pages 1700. 63 helpers with 2 MiB nurseries are 126 MB.
+ - Fixed addresses: Ins.at in Runtime/lanes.bend is the one place, for every function of the runtime, with no default case. Keep it so.
+
+OWED BY THIS TRACK
+ to lanes-native: that flag 2 is on the header of the frame of this push, from the same joined block; that a frame of the same name from another function
+   has its flag from its own block (by reading: only bodies of frame functions write flag 2, and goto_one alone enters them); that the walk in Beside
+   stops at the frame below F; the counts of IN WORK 2; a message when Code.pushes, Rejoins.count, Rejoins.sure or Block.sure change.
+   I said yes to D1 to D9 of lanes-native-statement.txt. D2 needs collection_keeps_live_values for the LANES' collector, not for Runtime/impl.bend.
+   D4 reads: "the frame that is found lies above the frame below F, and it is the lowest one there with the flag 2".
+ to the supervisor: which six array programs get what cannot be said, they stay closed (185). None of our own 13 cases or test programs uses Array except
+   arrays.bend. Rule b (no new offers after the first array) costs bfs, editdist, gameoflife, hashmap, histogram, terrain their lanes for now.
+OWED TO THIS TRACK
+ by lanes-native: proof of the choice of offers at the level of Native, and of Block.sure ("the lowest flagged frame is the G of Frame.beside").
+ by lanes-ready: status 7 in model, host and today's proofs. Do not touch Model/impl.bend, Model/host/src/main.rs, Machine/proofs/host. Text: lanes-ready-text.txt.
+
+DECISIONS
+ 99  19 defs of the SPIR-V model have main's text; a change of the model goes to the supervisor first, old and new text. Use lemmas of the model, not its inside.
+ 100 Proof a: right_for_any_offers(ch, n, p) as a THEOREM in the proofs, for every ch, not a law in spec.bend; right keeps its text. Refused memory: one lane
+     repeats, at most once in a turn, then half as many lanes; Spirv.need unchanged; a gate case with a refusing driver. Programs that do not gain: within 2%.
+ 106 Module built late, only when asked for; compile steps with both modules within 2% of main; report the file size. Proof c is accepted for the layout;
+     that every write of the module goes to its own slice or a link word belongs to proof a.
+ 120 The text of status 7 is accepted. The program always asks before it dispatches the module; the building thread must not slow the run (2%).
+ 129 Rules a and b for arrays: no collection moves a cell below Reg.old; no word of an array comes into a helper's piece.
+ 152 Rule a holds for every collection. One place for addresses. Room for all pieces is owed by the module.
+ 156 Finished words dropped. A program with no fork at all gets no lane module.
+ 185 The repeat goes back to the last CHECKPOINT, not to the start of the turn. A turn that starts with arrays may have lanes when the old versions stay in
+     the log. Closed programs (real.ts) stay closed: nobody reads or runs them. The design of lanes-stop.txt is accepted in its direction, not line by line.
+ Also: no law weaker; no new law, test or gate without a yes; no .md file; no push except gh-check.sh; exact times only in the final gates.
+
+RUN (PowerShell 7, bun, WSL with a copy of the tree, Rust for the host; scripts/ go to .cache/merge of the worktree, trial/ to .cache/lanes)
+ clone.sh       makes the WSL copy of the branch and writes its place to .cache/merge/path. Again after each join. Needs an older copy for bend and node_modules.
+ go2.ps1 -Name N -Command C -Mode Small   waits for a slot. Builds fit in Small (1.2 GB).
+ buildonly.sh   checks and builds the lane compiler; KINDS="group spirv" builds both. two.sh builds it with and without lanes.noalloc.bend.
+ host/          the trial host with --batch and --dump (cargo build --release). make.ts makes the programs, equal.ts compares (DEVICE, SET=large, WAYS, CASES),
+                try2.sh one run with counters, arr.ts and turns.ts the inputs and wanted results, csteps.ts COMPILER BOOK.. exact steps, emsteps.ts the module alone.
+ The books of the cases come from buildg.sh with PROGS=1.
+
+THE DESIGN OF THE STOP (lanes-stop.txt), complete:
+LANES: THE SHARED STOP AND THE MEMORY. Design, 2026-12-30 22:20. Nothing of parts 1 to 4 is built. Your idea holds; one thing makes it simpler.
+THE LAYOUT. Addresses go up: [nursery of lane 0][its old space so far][the pieces of the helpers][lane 0 goes on here, and grows at the end]. When lanes begin, lane 0 puts the pieces at the end of its memory and moves the start of its old space (Reg.old) behind them. This is the freeze that exists: what is below Reg.old does not move. So the memory still grows only at its end, as today (cures OPEN 3), and ALL pieces lie between the first old address (Layout.old) and the top of lane 0. One range covers all. No second range test, no parallel collector.
+1. THE STOP
+ Who: only lane 0. When, at a jump where it looks at forks anyway: a. what lies between Layout.old and its top is more than twice what lived after the last stop, and more than the slack; b. a sweep of the arrays is due; c. a program ends its turn while pieces hold cells; d. it gets no more memory.
+ How: lane 0 raises a number in its slice (the epoch), drops all its entries, and ends its part of this dispatch. In the next dispatch each other lane first reads the epoch, sees a new one, forgets its work and its own offers, and touches no cell until it gets new work. So lane 0 may collect in that same dispatch. Nobody waits: the safe point is the end of a dispatch, which comes by itself.
+ Open offers and running helpers: dropped; the owner runs these calls. Finished results not yet taken: dropped too. Results taken long ago: ordinary live cells of lane 0 that lie in a piece; the collection moves them.
+ The collection: Reg.old and Reg.from go back to Layout.old, then the major collection of one lane runs, from there to the top. It reads only cells that it reaches, so gaps and garbage in the pieces do not matter. The list of watched frames is empty. After it everything lies together as with one lane, and the pieces are empty. New pieces come behind the new top at the next offer.
+2. WHAT IT GIVES
+ All garbage, also in the pieces and below Reg.old (OPEN 4). A new turn starts from the state of one lane.
+ Arrays, step 1 (now): rule b stays. A program has lanes up to its first array.
+ Arrays, step 2: with a stop before each sweep, offers may go on after the first array. A helper may then pass on a word of an array, but not look into it: lane 0 writes elements in place, and reading them at the same time is a data race. A helper that needs the elements gives up. This breaks "array.no" / D8 of lanes-native, which would have to say: a word of an array may cross when no sweep comes before the join.
+ Arrays, step 3, only an idea: blocks that were there at an offer are not written in place any more; the first write copies the block. Then helpers can read them. This changes array.set.
+ The six programs (bfs, editdist, gameoflife, hashmap, histogram, terrain): I have NOT read them, because of rule 9, so I cannot name what each gets. The rule: calls beside each other that do not touch arrays get lanes with step 2; calls that read arrays need step 3; calls that write into one array never. They stay closed (185).
+3. THE COST
+ A program without a fork, or that never asks for lanes: nothing, it stays in today's module. With lanes and no stop: each helper reads one word more in a dispatch, lane 0 one comparison at a collection. A stop: one copy of all that lives, by one lane, and the lost work of the helpers. By rule a it comes only after as much new memory as twice the live data, so the copies cost a fixed share, as with today's major collection. Not measured. Weak point: with much live data and long calls the lost work hurts; that is the case to measure first (keep13).
+4. ENOUGH MEMORY
+ No new number in the law: Spirv.need stays, and lanes never appear in it. For that, decision 100 in a better form: the repeat does not start at the turn but at the last CHECKPOINT. A checkpoint is the moment before the first offer after a stop: lane 0 has just collected, all it has lies below the top T0, and its next call with its words is saved there. Until the next stop nothing below T0 is moved or written: collections begin above it, and a write into an array keeps the old version in the log. If memory is refused at any time, also in the middle of a stop (it asks for all it needs before it moves the first cell), the program goes back to the checkpoint in today's module with one lane, and gets no lanes again in this turn.
+ Then the bound is the one of one lane: the state at the checkpoint is a state of one lane after a collection, what is above T0 is free, and the buffers are not smaller than before. In words: for each driver with Spirv.need, a run with lanes either has enough, or goes back and has what one lane needs. To be proven, and the weak place: the bound of today must hold from ANY collected state, not only along the run that starts at the beginning. I have not checked that in the proofs. For the arrays the same, after a sweep that the way back must force.
+ Changes against decision 100: back to the checkpoint and not to the start of the turn (less work lost; the input needs no special care); a turn that starts with arrays need not stay on one lane, because versions keep the old values. Both confirmed (185).
+ The room for a stop: today's text asks for the size of the whole range, which would count empty parts of the pieces. So the range minus the gaps, with the gaps in one register, 0 for one lane.
+5. WHAT YOU MAY FREEZE in Runtime/lanes.bend (state of the worktree, checked, built and run; the commit follows)
+ Final: Reg.start, Reg.old, Watch.back, Watch.at, Place.if, Place.of, Exp.at, Exps.at, Ins.at, Collect.code, Fun.collect, Is.collect, Slide.code, Fun.slide.
+ Lane 0 would not need the own slide in the new layout, but helpers do: cells of lane 0 are above them.
+ Will change: a. gather and major get versions of their own: "minus the gaps" in the one place of each where it asks for the room of the copy. b. tidy gets one more condition: sweep only when Reg.old is at Layout.old. c. Fun.of and Runtime.funs, which name these two and one new function. New: Rt.stop, which sets the two registers and goes on as Collect with no watched frame.
+ So the proof can start with copy, move, scan, follow, slide, reserve, room and collect. For gather and major only the number that they ask for changes; what they move, and where to, stays. Wait with their room, and with tidy and alloc, until I send the text.

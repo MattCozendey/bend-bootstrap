@@ -1,0 +1,23 @@
+
+ATTACKS
+-------
+File: .cache/merge/sup3b-host.bend, a small world with four-byte machines, a drive that gives None for each write that is not safe and traps on the input 7, and routes Always (0, 1, 4), Between (2) and Never (3).
+Log: sup3b-hlaws.log: @LAWS. Each attack is a closed equation that the checker computes. They test the text and the wording of the lemmas. Only the last one, instance, uses a lemma: 4e, for a helper that trapped. The others are not instances of the lemmas.
+Two views of one owner   two_views, two_views_free, three_slots, pair_*: the end of one view leaves the other one, its bytes and its owner.
+A view of a view         nested_*: 4 reads 0 while 0 runs and reads 1. No stop of 1 until 0 is collected, no stop of 0 until 4 is.
+An owner that ends       ended_*: still readable, also for a new view. No stop while it is read, no launch, no second start. A stop after the last view gives None.
+Dropped and issued again again_*: the same name finds the same place with OTHER bytes. 1a holds since it asks for the range at each state between, and one of them has none. With no gap the write is forbidden, also when the launch drops the range itself.
+An empty range           empty_*, past_end: it keeps no byte from a write, reads the empty list at the end of the memory, and its view still blocks the stop of its owner.
+Ends of the Loop         trap_unseen, reply_unseen: a helper that traps and is never collected changes nothing. trap_seen, trap_goes_on: a trap is the answer of its collect, and the coordinator
+                         goes on. forbidden_ends: a forbidden step ends the run at its launch. uncollected_blocks_stop: see limit 5.
+                         premise_*: the premise of 4e is true for a run that leaves the helper alone and false for one that collects it.
+
+KNOWN LIMITS
+------------
+1. The duties are premises. That they can all hold together for a real adapter is shown only when the pair agent has proven them. Until then the lemmas could in theory be about nothing.
+2. An unsafe write inside a slice is seen by no lemma here. That drive then gives None is said only by the comment at drive in host.bend and by the lemma that each adapter owes.
+3. launch.gets looks up the ranges in the table AFTER the keep of the launch. Table.back says that each such place was there before, but not under the same name. To chain 1c with 1a by a name, one needs that change never moves a name to another place. That is not a duty today.
+4. The bytes that a slice of Pulse.end wrote are in no lemma: the host keeps the state from before that slice.
+5. 4e compares two results of the SAME slice. It does not say that a slice which is never collected is like one that was never launched: its views still count, so the owner of a
+   range that it reads cannot be stopped. And its launch itself must not hold a forbidden step.
+6. 4e is about the result of a slice that ENDS. A slice that runs forever has the result not_done in the model, so it is covered as long as nobody collects it.

@@ -1,0 +1,5 @@
+src/Session/Server/proof.bend
+src/Session/Server/proofs/last.bend
+src/Session/Server/proofs/untouched.bend
+src/Session/Server/proofs/spirv.bend
+src/Targets/Wasm/proof.bend

@@ -1,0 +1,98 @@
+Track 3c, part 3, paired edit extensions. Revised after Q12 and Q13. The unaffected standalone laws and exact WASM appendix stay in approve-3c.txt.
+
+The plan, optimization log, selection and changes
+
+Both roles get their blocks from Bd.Def.opt at the main tuning and the one plan selected on the main build ladder. The offering side and resident side lower those blocks to their own entry conventions. Each runs Sl.Home.funs with its own instruction limits, its own runtime layout and its own linker's fit checks. The resident build can return an empty segment only under the conditions below. A refusal by a real device does not rewrite any build. The ordinary fallback is separately present in the main segment. Its code is exactly the standalone build with the same o, n and ds.
+
+The Q13 shared Truth and Tells apply the target object constructor to already selected Native functions. That loses the opportunity for the receiving side to select its own instructions. The minimal change moves that parameter to the common list of Flow blocks. It does not move the optimizer, change the choices or alter which book is replayed. Each standalone adapter is now bs => of(Sl.Home.funs(~limits, bs)). Replay uses the same function on the same bs. Sl.Blocks.funs in Q13 is exactly Sl.Home.funs in both list cases. Keep both closed WASM statements verbatim. Keep the original SPIR-V content with the same fixed object builder. This is a change under the shared statements, hence this request for approval.
+
+In Targets/shared/walk.bend as Wk, the implementation used by all three adapters
+
+def Out.selected(~O: Data, ~of: List<&2, Fl.Block> -> O, o: Dr.Opt, ks: List<&2, List<&2, Word(8n)>>) -> Out<O>:
+  match o:
+    case Dr.Opt{bs, lg}:
+      Out{of(bs), lg, ks}
+
+def Known.selected(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Fl.Block> -> O, kn: Bd.Known, s: Nt.Side, +d: Bk.Def) -> Out<O>:
+  match kn:
+    case Bd.Known{n, sg, +ifs, fd}:
+      +r = Bd.Scope.of(~limits, Bd.Def.names(d), ifs)
+      Out.selected(~O, ~of, Bd.Def.opt(~limits, s, n, fd, sg, r, Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d), Bd.Scope.names(r))
+
+In Logs and G, replacing the four same-named definitions of part 4
+
+# the object of the side s of the def d that the log lg gives
+def Known.replay(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Fl.Block> -> O, +kn: Bd.Known, s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, +d: Bk.Def) -> Maybe<&2, O>:
+  Maybe.map(&2, List<&2, Fl.Block>, O, bs => of(bs),
+    Side.replay(~limits, s, lg, Bd.Scope.infos(Bd.Scope.of(~limits, Bd.Def.names(d), Bd.Known.ifaces(kn))),
+      Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Bd.Known.ifaces(kn))), Bd.Def.code(Bd.Known.found(kn), Bd.Known.sigs(kn), d)))
+
+# Replay at zero fuel must recover the exact target object. Generalizes the_log_is_the_truth. A printed log must account for every optimizer choice.
+def Truth(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Fl.Block> -> O) -> Type:
+  @+n: Nat -> @+ds: List<&2, Bk.Def> -> @+s: Nt.Side -> @+d: Bk.Def ->
+  Sigma<Maybe<&2, List<&2, Dr.Choice>>, lg =>
+    Log.Perm(Wk.Out.log(O, Wk.Known.selected(~limits, ~O, ~of, Bd.Known.of(~limits, n, ds), s, d)), lg) &
+      {Known.replay(~limits, ~O, ~of, Bd.Known.of(~limits, 0n, ds), s, lg, d) ==
+        Some{Wk.Out.obj(O, Wk.Known.selected(~limits, ~O, ~of, Bd.Known.of(~limits, n, ds), s, d))} : Maybe<&2, O>}>
+
+def Tells(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Fl.Block> -> O,
+  ~has: Bd.Own -> Nt.Home -> Bd.Known -> Book() -> Bool,
+  +r: Bytes(), o: Bd.Own, +kn: Bd.Known, +ds: Book(), +s: Nt.Side, +k: Bytes()) -> Data:
+  Either<&2, &2,
+    Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}, _ =>
+      Sigma<&2, &2, Maybe<&2, List<&2, Dr.Choice>>, lg =>
+        Sigma<&2, &2, Logs.Log.Perm(Wk.Out.log(O, Wk.Known.selected(~limits, ~O, ~of, kn, s, d)), lg), _ =>
+          Sigma<&2, &2, {Logs.Known.replay(~limits, ~O, ~of, Bd.Known.of(~limits, 0n, ds), s, lg, d) ==
+              Some{Wk.Out.obj(O, Wk.Known.selected(~limits, ~O, ~of, kn, s, d))} : Maybe<&2, O>}, _ =>
+            {r == Sc.Reply.put(~Sc.Made, ~Sc.Made.put, Sc.Reply.log{lg}) : Bytes()}>>>>>,
+    Sigma<&2, &2, {r == Sc.Reply.put(~Sc.Made, ~Sc.Made.put, Sc.Reply.unknown{}) : Bytes()}, _ =>
+      {has(o, Nt.Home.def{s, k}, kn, ds) == False{} : Bool}>>
+
+# The last reply gives the actual fresh log and replays the exact object. Generalizes the_server_tells_the_log. Only a side absent from the fresh walk permits unknown.
+def Server.tells(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Fl.Block> -> O,
+  ~fast: Bd.Own -> Nat -> Book() -> Bool, ~has: Bd.Own -> Nt.Home -> Bd.Known -> Book() -> Bool,
+  ~live: Nat -> Bd.Own -> Nat -> Bytes() -> Sc.Live) -> Type:
+  @+o: Bd.Own -> @+n: Nat -> @+t: Nat -> @+before: List<&2, Bytes()> ->
+  {Requests.have_halt(before) == False{} : Bool} ->
+  @+quiet: List<&2, Bytes()> -> {Requests.are_quiet(quiet) == True{} : Bool} -> @+value: Bool -> @+k: Bytes() ->
+  Tells(~limits, ~O, ~of, ~has, Replies.last(Server.serves(~live, t, o, n, Requests.log(before, quiet, value, k))),
+    o, Used.if(~limits, fast(o, n, Requests.book(before, Nil{})), n, Requests.book(before, Nil{})),
+    Requests.book(before, Nil{}), Side.of(value), k)
+
+The shared Server.reuses, Work.is_new and Origin forms of parts 4 and 5 are unchanged. The old W reply already names the work at the granularity of a side and a home. A side made only for the helper is included with its actual helper counts. Build the reply from the union of the actual side changes for both roles. When more than one role changed the same side, sum the work of that side. A relocation that patches a caller without regenerating the object is not an optimizer invocation. This keeps the existing no-repeat guarantee and the same limits of what W establishes. The gate independently measures the edit time.
+
+Paired instances. Pe is the pair server in the WASM plus SPIR-V entry, WT and ST are the tuning modules, Ob the WASM object, Cd the SPIR-V code, Lw and Ls are the two Link specs. Ordinary fallback and offering have separate segments. The offering code and helper code are built from the same blocks of the main plan. Use the main optimizer settings, select the ordinary side with WT.limits, the offering side with WT.limits and the helper with ST.limits. Their runtime functions take WT.layout, WT.layout and ST.layout respectively. The main links with its existing module bounds, the helper with C.Locals.most() and its own frames bound. The helper never changes which plan the main chooses.
+
+type Object is Data:
+  Object{ordinary: Ob.Obj, offer: Ob.Obj, helper: List<&2, Cd.Body>}
+
+def Object.of(+bs: List<&2, Fl.Block>) -> Object:
+  Object{Ob.Obj.of(Sl.Home.funs(~WT.limits(), bs)), Bui.Offer.of(bs), C.Resident.of(bs)}
+
+def Fast(o: Bd.Own, n: Nat, +ds: G.Book()) -> Bool:
+  Maybe.is_some(&2, T.Bytes(), Bui.Book.module(Bui.Own.runtime(o), Bd.Defs.of(ds), Bui.Known.fresh(n, ds)))
+
+def Has(o: Bd.Own, h: Nt.Home, kn: Bd.Known, ds: G.Book()) -> Bool:
+  Ws.Program.has(h, Bui.Own.runtime(o), kn, ds)
+
+# New pair instance. The same reported choices rebuild all three symbolic objects. This extends Truth to the actual two-role output and fallback. A helper optimized by an unreported choice cannot satisfy it.
+law the_log_is_the_truth:
+  Logs.Truth(~WT.limits(), ~Pe.Object, ~Pe.Object.of)
+
+# New pair instance. G returns the log of this revision's actual objects. This extends the server law to the pair, excluding a reply from a different book or another optimization.
+law the_server_tells_the_log:
+  G.Server.tells(~WT.limits(), ~Pe.Object, ~Pe.Object.of, ~Pe.Fast, ~Pe.Has, ~Ep.Live)
+
+# New pair instance. W names main and helper work and excludes already built members of an untouched closed group. This extends the existing W law to the pair, with the same existing trust in W.
+law an_untouched_group_is_not_optimized_again:
+  G.Server.reuses(~WT.limits(), ~Pe.Has, ~Ep.Live)
+
+The program walk for user homes must be common to both roles. A runtime function, including the private entry, is not a user definition with an invented name. The main plan has the same user homes as the ordinary walk, with only the offered continuations and the resident entry added by target lowering. Has therefore reads the ordinary fresh walk. If a role introduces a new user home this text needs correction before use.
+
+Edits and nesting
+
+The main part of Same is byte equality to P.Bytes.pack(Bui.Book.build(Bui.Own.runtime(o), n, ds), Bui.Book.offering(o, n, ds)). Keep the existing Common pair patch rules in A. Use a nested A.Patch<Wl.Patch, Wl.Patch> and A.Host<List<&2,H.Piece>, List<&2,H.Piece>> for this main. Wh.Host.patches and Ws.Client.module recover its two WASM leaves separately. Call A.Host.bytes and A.Client.module recursively, using P.Bytes.pack at both levels. Keep Resident.same tied to both Pl.From conjuncts. One revision for all leaves.
+
+The first closed instances here are for WASM plus SPIR-V only. The recursive framing, edit relation and 3b generic compositional proof apply to other pairs. Each further closed edit instance requires the corresponding role source and link instantiations. No proof of the closed log, server, edit or origin instances of a second nested pair is claimed.
+
+Pending the challenged entry and plan definitions for 3b, the nested main patch types and the complete origin statement for both roles. No approval requested on this draft.

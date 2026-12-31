@@ -1,0 +1,224 @@
+Change of src/Targets/Pair/Model/host.bend: only stop frees the memory of a slot
+Base: the text with the approved new loop. Launch and start of an ended slot need no change: Host.launch takes only Actor{x, None{}}, and Ports.open refuses a slot that has a port.
+
+=== 1. The mark of an ended slot
+--- old
+# The immutable program table and actual driver belong to env.
+type Actor<-X: Data> is Data:
+  Actor{x: X, pending: Maybe<&2, Pulse<X>>}
+--- new
+# The immutable program table and actual driver belong to env. An ended
+# slot keeps the state from before its last slice until it is stopped.
+type Actor<-X: Data> is Data:
+  Actor{x: X, pending: Maybe<&2, Pulse<X>>}
+  Actor.ended{x: X}
+
+=== 2. Its memory can be read and bound
+--- old
+    case Actor{x, _}: read(x)(a)(n)
+--- new
+    case Actor{x, _}: read(x)(a)(n)
+    case Actor.ended{x}: read(x)(a)(n)
+
+=== 3. Stop is refused while a pin names the slot
+--- old
+def Host.stop(~E: Data, ~X: Data, h: Host<E, X>, ps: Ports(), xs: Tr.Tree<Maybe<&2, Actor<X>>>, k: Nat,
+  p: Maybe<&2, Port>, e: E) -> Response<Host<E, X>>:
+  match p:
+    case Some{Port.idle{0n}}: Response{Host{e, ps, Tn.Tree.nat.set(~Maybe<&2, Actor<X>>, ~None{}, xs, k, None{})}, Answer.ok{}}
+--- new
+def Pins.has(xs: List<&2, Pin>, +slot: Nat) -> Bool:
+  match xs:
+    case Nil{}: False{}
+    case Con{Pin{owner, _, _, _}, rest}: Nat.is_eq(owner, slot) || Pins.has(rest, slot)
+
+def Port.has(p: Maybe<&2, Port>, slot: Nat) -> Bool:
+  match p:
+    case Some{Port.running{pins}}: Pins.has(pins, slot)
+    case _: False{}
+
+# A pin of a running port names the slot, an always-view included.
+def Ports.has(ps: Ports(), +slot: Nat) -> Bool:
+  match ps:
+    case Tr.Tree.none{}: False{}
+    case Tr.Tree.node{p, l, r}: Port.has(p, slot) || Ports.has(l, slot) || Ports.has(r, slot)
+
+# Only this frees the memory of a slot.
+def Host.stop(~E: Data, ~X: Data, +h: Host<E, X>, +ps: Ports(), xs: Tr.Tree<Maybe<&2, Actor<X>>>, +k: Nat,
+  p: Maybe<&2, Port>, e: E) -> Response<Host<E, X>>:
+  match p:
+    case Some{Port.idle{0n}}:
+      Bool.pick(Response<Host<E, X>>, Ports.has(ps, k), Host.bad(~E, ~X, h),
+        Response{Host{e, ps, Tn.Tree.nat.set(~Maybe<&2, Actor<X>>, ~None{}, xs, k, None{})}, Answer.ok{}})
+
+=== 4. The collect of an end keeps the state from before the slice
+--- old
+    case Some{Actor{_, Some{Pulse.end{x, o}}}} Some{+ports}:
+      Host.reply(~E, ~X, ports, Tn.Tree.nat.set(~Maybe<&2, Actor<X>>, ~None{}, xs, k, None{}), publish(ports)(Pulse.end{x, o}))
+--- new
+    case Some{Actor{before, Some{Pulse.end{x, o}}}} Some{+ports}:
+      Host.reply(~E, ~X, ports, Tn.Tree.nat.add(~Actor<X>, xs, k, Actor.ended{before}), publish(ports)(Pulse.end{x, o}))
+
+
+ADDED LATER, A COMMENT ONLY (order of the coordinator), one line above def Host.launch, where drive comes in:
+# drive: A step that writes where Live.safe is false must not run and must end the slice with trap or unsupported.
+
+CHANGE 2 (approve-pair-4.txt, approved), commit 4d3d8c6a: only a forbidden step ends the run at its launch. Lines with - are old, with + are new.
+diff --git a/src/Targets/Pair/Model/host.bend b/src/Targets/Pair/Model/host.bend
+index ad2b1856..06c4de9f 100644
+--- a/src/Targets/Pair/Model/host.bend
++++ b/src/Targets/Pair/Model/host.bend
+@@ -128,9 +128,7 @@ type Response<-H: Data> is Data:
+ def Answer.next(~H: Data, h: H, a: Answer, more: H -> Answer -> Response<H>) -> Response<H>:
+   match a:
+     case Answer.unsupported{}: Response{h, Answer.unsupported{}}
+-    case Answer.trap{}: Response{h, Answer.trap{}}
+     case Answer.not_done{}: Response{h, Answer.not_done{}}
+-    case Answer.no_result{}: Response{h, Answer.no_result{}}
+     case other: more(h)(other)
+ 
+ def Response.next(~H: Data, r: Response<H>, more: H -> Answer -> Response<H>) -> Response<H>:
+@@ -334,10 +332,10 @@ type Launch<-X: Data> is Data:
+   Launch{ports: Ports(), pending: Pulse<X>}
+ 
+ def Port.launch(~X: Data, slot: Nat, p: Maybe<&2, Port>, input: Maybe<&2, InputImage>,
+-  step: Bool -> T.Bytes() -> Pulse<X>) -> Maybe<&2, Launch<X>>:
++  step: Bool -> T.Bytes() -> Maybe<&2, Pulse<X>>) -> Maybe<&2, Launch<X>>:
+   match p input:
+     case Some{Port.idle{0n}} Some{InputImage{mapped, bs, ps, pins}}:
+-      Some{Launch{Tn.Tree.nat.add(~Port, ps, slot, Port.running{pins}), step(mapped)(bs)}}
++      Maybe.map(&2, Pulse<X>, Launch<X>, r => Launch{Tn.Tree.nat.add(~Port, ps, slot, Port.running{pins}), r}, step(mapped)(bs))
+     case _ _: None{}
+ 
+ def Port.public(p: Maybe<&2, Port>, read: Unit -> Maybe<&2, T.Bytes()>) -> Maybe<&2, T.Bytes()>:
+@@ -424,10 +422,6 @@ def Host.expose(~E: Data, ~X: Data, h: Host<E, X>, +ps: Ports(), xs: Tr.Tree<May
+ def Host.record(~E: Data, ~X: Data, h: Host<E, X>, xs: Tr.Tree<Maybe<&2, Actor<X>>>, k: Nat, x: X,
+   result: Maybe<&2, Launch<X>>, after: Maybe<&2, E>) -> Response<Host<E, X>>:
+   match result after:
+-    case Some{Launch{_, Pulse.end{_, Oc.Outcome.trap{}}}} _: Response{h, Answer.trap{}}
+-    case Some{Launch{_, Pulse.end{_, Oc.Outcome.unsupported{}}}} _: Host.bad(~E, ~X, h)
+-    case Some{Launch{_, Pulse.end{_, Oc.Outcome.not_done{}}}} _: Response{h, Answer.not_done{}}
+-    case Some{Launch{_, Pulse.end{_, Oc.Outcome.no_result{}}}} _: Response{h, Answer.no_result{}}
+     case Some{Launch{ps, pending}} Some{env}:
+       Response{Host{env, ps, Tn.Tree.nat.add(~Actor<X>, xs, k, Actor{x, Some{pending}})}, Answer.ok{}}
+     case _ _: Host.bad(~E, ~X, h)
+@@ -445,11 +439,11 @@ def InputImage.of(~E: Data, ~X: Data, ~route: E -> Nat -> Nat -> Maybe<&2, R.Rea
+       InputImage.part(slot, Range.lookup(r, t), False{}, InputImage.of(~E, ~X, ~route, ~read, ~local, e, xs, tail, slot, ps, t),
+         owner => a => n => Host.read(~X, xs, read, local(e), owner, a, n), route(e))
+ 
+-# drive: A step that writes where Live.safe is false must not run and must end the slice with trap or unsupported.
++# drive: A step that writes where Live.safe is false must not run. drive then gives None, and the run ends here.
+ def Host.launch(~E: Data, ~X: Data, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+   ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, h: Host<E, X>, +ps: Ports(), +xs: Tr.Tree<Maybe<&2, Actor<X>>>, +k: Nat,
+   current: Maybe<&2, Actor<X>>, e: Maybe<&2, E>, i: Input, drops: List<&2, Range>,
+-  registry: E -> Regions(), change: E -> Change -> Maybe<&2, E>, drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Pulse<X>) -> Response<Host<E, X>>:
++  registry: E -> Regions(), change: E -> Change -> Maybe<&2, E>, drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Maybe<&2, Pulse<X>>) -> Response<Host<E, X>>:
+   match current e:
+     case Some{Actor{+x, None{}}} Some{+env}:
+       +t = registry(env)
+@@ -470,7 +464,7 @@ def Host.collect(~E: Data, ~X: Data, h: Host<E, X>, xs: Tr.Tree<Maybe<&2, Actor<
+ def Host.perform(~E: Data, ~X: Data, ~registry: E -> Regions(), ~change: E -> Change -> Maybe<&2, E>,
+   ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+   ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>,
+-  ~drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Pulse<X>, ~publish: E -> Nat -> Ports() -> Pulse<X> -> Response<E>,
++  ~drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Maybe<&2, Pulse<X>>, ~publish: E -> Nat -> Ports() -> Pulse<X> -> Response<E>,
+   ~ask: E -> T.Bytes() -> Response<E>, ~external: E -> Request -> Response<E>,
+   +h: Host<E, X>, q: Request) -> Response<Host<E, X>>:
+   match h:
+@@ -498,7 +492,7 @@ def Loop(~C: Data, ~next: C -> Answer -> Action<C>,
+   ~E: Data, ~X: Data, ~registry: E -> Regions(), ~change: E -> Change -> Maybe<&2, E>,
+   ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+   ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>,
+-  ~drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Pulse<X>, ~publish: E -> Nat -> Ports() -> Pulse<X> -> Response<E>,
++  ~drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Maybe<&2, Pulse<X>>, ~publish: E -> Nat -> Ports() -> Pulse<X> -> Response<E>,
+   ~ask: E -> T.Bytes() -> Response<E>, ~external: E -> Request -> Response<E>,
+   fuel: Nat, h: Host<E, X>, action: Action<C>) -> Response<Host<E, X>>:
+   match fuel action:
+
+======================================================================
+CHANGE 3 (30 December): no limit of 64 bytes any more. For approval. NOT applied in a branch. A draft that is checked: .cache/merge/sup3b-raw/new, log sup3b-raw4.log (host 72 ok, packet 13 ok).
+
+I propose to delete the limit WHOLE, also for the head of the message. approve-pair-5 wanted to keep that one. Reasons:
+ 1. raw.bend and raw.ts have no limit. With one the model refuses a message that the real host lets through (run long_head in raw_attack.bend). So the text claims a check that nobody does.
+ 2. The limit guards nothing: no length in the text or in a proof depends on it. Part.short is only handed on in proofs/packet.bend.
+ 3. A head can hold a list too, and then the same fault comes back.
+If you want to keep it for the head of the message, then Answer.checked keeps its case for head and only Parts.short goes. The program low must then do the check, since the real host does not.
+
+YOUR TWO CONDITIONS
+ Linear: host.bend never reads a header, it hands it on. The one reader is Cut.take in packet.bend: one step for each byte, and one reverse. Packet.entries uses the rest of the message as its bound. (READ, not measured.)
+ A wrong head still ends as unsupported: computed for a length that is one too high (wrong_part, wrong_head) and one too low (low_part). Cut.take gives None at the end of the message, and
+ publish makes unsupported of it. A head whose bytes are cut right but have no meaning is Hook.bad in commands.bend: the coordinator ends the run as unsupported. (READ)
+
+HOST.BEND, OLD
+# Each header is at most eight 64-bit control fields. A response with a
+# longer header is invalid. Read the control vector once, never the values.
+def Part.short(bs: T.Bytes()) -> Bool:
+  Nat.is_le(List.length(&2, Word(8n), bs), 64n)
+
+def Parts.short(xs: List<&2, Part>) -> Bool:
+  match xs:
+    case Nil{}: True{}
+    case Con{Part{_, head}, tail}: Part.short(head) && Parts.short(tail)
+
+def Answer.checked(+a: Answer) -> Answer:
+  match a:
+    case Answer.output{head, parts}:
+      Bool.pick(Answer, Part.short(head) && Parts.short(parts), a, Answer.unsupported{})
+    case _: a
+ in Response.next:   case Response{h, a}: Answer.next(~H, h, Answer.checked(a), more)
+ in Loop:            case _ Action.done{out}: Response{h, Answer.checked(out)}
+ comment at Input:   # One batch per step. Only short control fields travel as immediate bytes.
+ comment at Change:  # Two requests per handover. Collect publishes all new ranges and their
+                     # bounded headers together. Step carries ...
+HOST.BEND, NEW
+ The three definitions and their comment are gone (17 lines).
+ in Response.next:   case Response{h, a}: Answer.next(~H, h, a, more)
+ in Loop:            case _ Action.done{out}: Response{h, out}
+ comment at Input:   # One batch per step. Only control fields travel as immediate bytes, one for each edge of a block. Each is read once, the values never.
+ comment at Change:  # Two requests per handover. Collect publishes all new ranges and their
+                     # headers together. Step carries ...
+
+PACKET.BEND (belongs to the pair agent), OLD
+def Cut.checked(+head: T.Bytes(), tail: T.Bytes()) -> Maybe<&2, Cut>:
+  Bool.pick(Maybe<&2, Cut>, H.Part.short(head), Some{Cut{head, tail}}, None{})
+ in Cut.take:        case 0n rest: Cut.checked(List.reverse(&2, Word(8n), rev), rest)
+PACKET.BEND, NEW
+ Cut.checked is gone.
+ in Cut.take:        case 0n rest: Some{Cut{List.reverse(&2, Word(8n), rev), rest}}
+
+PROOFS THAT FOLLOW: mine: results.bend, alone.bend. Pair agent: proofs/packet.bend loses the first part of Header and of Suffix ("the head is short") and the lemma checked.
+
+======================================================================
+CHANGE 4 (30 December, T7, decision 170: approved): observe checks nothing about the ports.
+The end of a run no longer depends on a stop of each running slot in the tables. The raw host has no such check. The lemma stop.frees (Model/proofs/ports.bend) stays.
+
+BIND.BEND, observe, OLD
+    case H.Response{H.Host{+e, +ps, xs}, a}:
+      Bool.pick(O.Outcome, C.Ports.stop(ps), observe.end(~X, e, a, ps,
+        owner => b => n => H.Host.read(~X, xs, read, x => size => local(~X, e, x, size), owner, b, n)), O.Outcome.unsupported{})
+NEW
+    case H.Response{H.Host{+e, +ps, xs}, a}:
+      observe.end(~X, e, a, ps, owner => b => n => H.Host.read(~X, xs, read, x => size => local(~X, e, x, size), owner, b, n))
+
+CONTROL.BEND, OLD (deleted)
+# Shutdown stops only the slots which are still running. The host joins
+# each unmap before destroying its stores. It ignores the pending answers.
+def Ports.cancel(p: Maybe<&2, H.Port>, k: Nat, ps: H.Ports()) -> Maybe<&2, H.Ports()>:
+  match p:
+    case Some{H.Port.running{_}}:
+      H.Ports.stop(ps, k)
+    case _:
+      Some{ps}
+
+def Ports.walk(xs: H.Ports(), +at: Nat, +by: Nat, state: Maybe<&2, H.Ports()>) -> Maybe<&2, H.Ports()>:
+  match xs state:
+    case Tr.Tree.none{} final:
+      final
+    case Tr.Tree.node{p, l, r} Some{ps}:
+      +d = Nat.add(by, by)
+      Ports.walk(r, Nat.add(at, d), d, Ports.walk(l, Nat.add(at, by), d, Ports.cancel(p, at, ps)))
+    case _ None{}:
+      None{}
+
+def Ports.stop(+ps: H.Ports()) -> Bool:
+  Maybe.is_some(&2, H.Ports(), Ports.walk(ps, 0n, 1n, Some{ps}))

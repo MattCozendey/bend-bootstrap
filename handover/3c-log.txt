@@ -1,0 +1,94 @@
+TRACK 3c-log: the laws about the server and its log, stated once for any target. Written 30 December, 22:20.
+Names here: MAIN = the main checkout, WORKTREE = its worktree of branch merge/3c-log, SCRATCH = any folder for scripts. Files: handover/3c-log/.
+
+GOAL (word for word): "the laws about the server and its log (what was compiled, what was reused, where each function comes from, the log is the truth) are
+stated once for any target and hold for WASM and SPIR-V as uses of that one statement. The ten WASM laws keep at least their present strength."
+
+STATE  branch merge/3c-log, commit 0aa84c2a. Local branch 3c-log-fix = 8d053cd8 (790b9d0b plus only the log repair; pushed for a test as checks/3c-log 5c3698f5).
+  46c89063  shared type Part<O>. Pruned book below the origin laws and the server ends judged by our own solver: 44,678 of 44,684 found. The six: four in finish.bend
+            (rewritten since, new form NOT judged by our solver) and two in walk_prog (repaired on main-line). The law every_function_has_the_right_origin
+            for SPIR-V was FOUND there.
+  ba0277ea  204 proofs general over the types R, O, L. Quick checker only.
+  2f37a181  one type Be.Edit<O>, homes.bend. Quick checker: 43 of its 76 files directly, most others in later runs. Step count: see frozen-entry-edit.txt.
+  790b9d0b  join of main-line d9f93510 (named numbers). Whole book: OUT OF MEMORY, no proof judged.
+  509294b5  registry.bend, home_order.bend for any O. Quick checker: all but Link/proofs/module_laws.bend, where a_module_that_fits_is_small is killed at
+            3.1 GB; main-line d9f93510 is killed there too (105 s), so that is no fault of this branch.
+  0aa84c2a  this last commit. Quick checker, files as they are in it: fair edits and turns (55 of 57 files of an earlier step; logs.bend only met a small memory limit),
+            Targets/shared/proofs/turns.bend 33/33, made.bend 6/6, told 9/9, laws, link_laws, turns, turn_move, prog_held 92, prog_test 57, turn_new, facts, num_edit 48.
+            makes 8/8 (side.made 65 s). FAILS: turn_of.bend line 141, def ends: "a match cannot scrutinize a local binder"; q0 must go into a def of its own.
+            So NOT CHECKED: turn_of, turn_compile, turn_next, link_turns, group_work, tab_laws, prog_one, law_compile, session, one_module, all_laws,
+            turn_homes, turn_plain, Engine/proof, Session/Server logs, engine, sized, and the new Wasm/Build/proof.bend. A run over them was just starting (list side2.txt).
+  No Lean kernel run by this track. Read only: Book.found, compared with main by hand.
+
+THE EXPLOSION (front.wasm: out of memory while it writes the book)
+  Shown:
+  - 721644a3 and all later commits, also 0fbdffad and 7c0731c7, are out of memory; e59b4444 (other side of the join 0fbdffad) and main-line are not.
+  - Leaving out Demand, Server, Engine, walk_orig or all of SPIR-V changes nothing. BuildProof (src/Targets/Wasm/Build/proof.bend) stayed in all those runs.
+  - The pruned book of 46c89063 ended (108 MB, 2.06 GB, 298 s); its roots did not need the WASM log law, so pruning left that law out.
+  - Root Wasm/Build/proof + Wasm/proof of 790b9d0b did not end in 412 s. The pruned book of 790b9d0b with walk_orig as a root did not end in about 600 s.
+  - A script over 2,489 templates finds none that calls itself with a growing ~ argument (loops.py). Not size: 190 KB more source than main-line.
+  REFUTED by a test: "the fill of the_log_is_the_truth for WASM is the cause". The idea was that Logs.truth(~Tune.limits(), ..)(n, ds, s, d) makes a checker compare
+  two spellings of the replay with a real book. Repair in 0aa84c2a and 8d053cd8: known.ok in Wasm/Build/proof.bend, fresh.replays in Session/Server/proofs/logs.bend.
+  GitHub run 52876900907 (5c3698f5 = 790b9d0b plus this repair) is OUT OF MEMORY too, after 243 s. And the quick checker needs as long for the old form (59 s) as for
+  main-line's own proof (59 s). The repair does no harm and has main-line's shape. The message of 0aa84c2a says more than is shown. THE CAUSE IS OPEN.
+  What still stands: it came in with 0fbdffad. That join brought src/Targets/shared/proofs/log.bend (one replay proof for any ~limits, ~O, ~of) and its two uses.
+  log.bend alone takes 155 s and 984 MB for a normal book of 12 MB (measured by the size track). Its copies for the real limits of a target were never measured alone.
+  Next tests, each one commit on 790b9d0b:  (a) the SPIR-V log law and its import left out, the WASM law kept;  (b) the WASM law with main-line's own concrete proof
+  (its texts of Wasm/Build/proof.bend and of the replay in Wasm/Build/spec.bend), log.bend not used at all;  (c) all else of 0fbdffad halved by file.
+  If (b) ends, the copies of log.bend for real limits are the cause (side.call, side.value, oracle.is, calls.split meet a number of the limits).
+  A def of mine with the same smell: side.made in makes.bend takes 65 s in the quick checker, though kn is a variable. Look at it before it goes into a book.
+  "Unused" templates (3c-dead790.tsv, 3c-deadmain.tsv) are only unused BELOW main.bend. Demand.open, Meta.open and Server.session are used by demand, demand_spirv
+  and server_spirv: do NOT delete them.
+
+IN WORK  plan 6, engine half for any target. Stage A: restructure while the text still names WASM (so the checker can test it). Stage B: a script makes it general.
+  1. Check stage A: side.sh with side2.txt. Expect small faults in turn_of.bend (ends), turn_compile.bend (fresh.of), turn_next.bend (next.told, tested.good),
+     link_turns.bend (ends, right.is). Then the server files. Then send the commit to the whole-book check.
+  2. Stage B: scratch/gen2.py. It writes the forwards of Engine/impl.bend out and makes the target's functions ~ parameters, only where a def needs them.
+     gen2_files.json = files to convert; it reports what touches the linker and leaves that and its callers out. Dry run over 29 files worked (747 defs, no fault but
+     Bui.Book.get as a value, 9 places). Still by hand before it: names.in and obj.defs (prog_one, tab_laws) and names.found (prog_names) must become ~ facts of a
+     target, like facts.bend; add these names, told.bend, makes.bend and sth/str (start homes, start runtime) to the converter. Op.run starts from En.Link.none(rt).
+  3. an_untouched_group_is_not_optimized_again for SPIR-V first (group_work.bend, Session/Server/proofs/untouched.bend), then the others.
+  The five other open SPIR-V laws: incremental_equals_fresh, incremental_is_right, a_client_has_the_fresh_module, a_client_has_a_right_module, the_server_tells_the_log.
+  They need the linker half of track spirv-link (S1 to S8).
+
+HOW THE NEW TEXT IS BUILT
+  Targets/shared/proofs: registry (Reg, Get, Reg.edits, ext), home_order, home_map, turns (Turn, Turns, Fair, Said, Made, Makes, Own, Asked, Right), made (sources of Made).
+  Engine/proofs: told (Out, Linked, Odd, Used, Told: what turns say to a linker), laws (engine alone; Kept.in has the runtime rt as a new argument), link_laws (WASM linker:
+  one_module, the_host_has_the_module, the_turns_*, the_plain_program), link_turns (general statement -> words of WASM: Turned, Ends, compile.turn), makes, facts.
+  The os of a turn is now what the turn BEFORE asked for; the WASM Turn.odd(t) computes the new one from it. The old section "Hidden functions" of prog_test is gone:
+  link_turns.odd.all gives it by induction over the turns.
+  WASM: an object finds a home that it lists only when it is made (Ob.Obj.of(fs)); the other direction (names -> listed) holds for any object. SPIR-V: S2 gives both.
+
+TRAPS
+  - A ~ proof argument may have a type that names only ~ parameters, never a function that takes ~limits or ~layout: our solver refuses it, the quick checker does not.
+  - A template argument may not hold an erased variable. A constructor cannot be reached through an alias of its type (write Tu.Turn{..}).
+  - Set, Empty, Get-like names can clash with Base. "expected a def whose body is implemented" = the import of the file that fills a law is missing.
+  - ck.ps1 copies the worktree when it gets its slot: change nothing before its log says "synced"; never two at once. side.sh uses a copy of its own.
+  - A log that says "exit 0" can be a run that was killed ("Terminated"): count the DONE lines against the list.
+  - gh-result.sh shows the last ENDED run at first: compare the commit in its answer.
+
+OWED
+  - To spirv-link: S9, the wire (Client.module of the replies == J.Host.bytes of the patches), about Patch.put and Session/pieces.bend: not written yet.
+    Also the commit of made.bend (0aa84c2a), and the name of the SPIR-V form of fair.of/fair (prog_test.bend), which does not exist yet.
+  - From spirv-link: S1 to S8 (border/border.bend; approved, decision 128). My half owes per compile: Asked, Right, Fresh, and Makes and Own (makes.bend).
+  - To the agent of Generated/Build.lean (track 4a): names for one job. src/Joining/Promises.lean line 392: constructor -> Targets_2f_shared_2f_parts_3a_Part (427 stays);
+    Generated/Build.lean lines 370, 371: Targets_2f_Wasm_2f_Link_2f_impl_3a_Edit -> Targets_2f_shared_2f_backend_3a_Edit; Side.rank and Home.cmp are in
+    Targets_2f_shared_2f_homes now, if named. Not sent yet.
+  - laws-3c.txt: its head says that the quick checker accepts the SPIR-V laws the_log_is_the_truth and edit_advances_revision. NOT SHOWN: for the first the tool said
+    "No definitions selected". Correct it after the whole-book check. Part D (facts of a target) must name S1 to S8 and Made.
+  - The final report must say: ask the owner for a review sweep, since proven code was touched.
+
+DECISIONS
+  q16: three frozen laws are on the list of approved changes (an_untouched_group.., every_function_has_the_right_origin, the_log_is_the_truth); that the first trusts the
+       report of the server is accepted by the owner. q13: Moved and From stay together.
+  97: seven laws of numbers.bend with the shared Part confirmed. 103: 2.5 MB more book is accepted for 3c. 110: laws 1 to 10 say the same as main; the six open SPIR-V laws
+  are the right shared sentences. 111: one type Be.Edit<O>. 114: Side.rank and Home.cmp move, no forward stays. 121: the split with spirv-link. 128: border approved.
+  142: the step count +0.043 % is accepted; the final gate counts again.
+  The pair of targets is only listed (which facts it would owe), not built. No join into main-line, no refreeze, no .md file, no review sweep by this track.
+
+RUN (scripts in handover/3c-log/scripts and scratch; set the paths WORKTREE, WSL_WORKTREE, MAIN, SCRATCH in them first; WSL with bun and node 26)
+  ck.ps1 NAME LIST / cks.ps1 (small slot)   preflight and quick check of a list, through run.ps1      side.sh @ LIST   the same in a second copy
+  prunecopy.py OUT ROOT.. + solve2.sh OUT NAME   a smaller book below some roots, written by front.wasm and judged by our own solver (set BROOT for another tree)
+  cmpdef.sh FILE REGEX COMMIT..   one def at several commits      memgrp.sh COMMIT A+B+C   time and memory of front.wasm for a group of roots
+  cntedit.sh BEFORE AFTER   exact steps of the WASM server for edits of defs_1000      editnames.py BASE   shows that only names changed in numbers.bend
+  bendlib.py is the library of all converters. a1 to a5, fair, move3, reg, reg2 are done: kept only to show how the text was made.

@@ -1,0 +1,131 @@
+Question 17. Additional width schedules for the existing whole-program model test under Q14.
+Promise: on every dispatch the trusted model runs exactly the chosen invocations and resumes the fallback width once the list ends. No old law or case replaced. All ten old cases unchanged.
+This catches drivers that ignore a width or only change the budget. The shader marks distinct output words per invocation on dispatches 2 through 5. Dispatch 1 only asks for memory. Both sorted and interleaved lane orders. A timetable of group counts 2,1,2,1 then default 2 and the reverse 1,2,1,2 then default 1. Reuse the shared model, Khronos assembler, validator, runner, byte utilities and existing program test. These are test-only schedules.
+
+src/Targets/Spirv/Model/tests/program.bend
+OLD
+def Program.run(+rest: List<&2, Word(8n)>, groups: Word(8n), seed: Word(8n), grows: Word(8n), +n: Nat) -> List<&2, Word(8n)>:
+  Outcome.show(Sv.Spirv.run(U32.to_nat(100000000), List.take(&2, Word(8n), rest, n), List.drop(&2, Word(8n), rest, n), Nil{},
+    Sv.Spirv.Driver{Sd.Word.pad(16n, 48n, Word.not(16n, Word.zero(16n))), Grows.of(U32{Sd.Word.pad(8n, 24n, grows)}), True{}, Nil{}, Sd.Word.pad(8n, 8n, groups),
+      Order.new(U32{Sd.Word.pad(8n, 24n, seed)})}))
+NEW (also document selectors 3 and 4)
+def Rounds.of(n: U32) -> List<&2, Sv.Spirv.Round>:
+  +one = Word.zero(16n)
+  +two = Sd.Word.pad(8n, 8n, Sd.Byte.from_u32(1))
+  match n:
+    case 3:
+      [Sv.Spirv.Round{1n, two}, Sv.Spirv.Round{2n, one}, Sv.Spirv.Round{3n, two}, Sv.Spirv.Round{4n, one}]
+    case 4:
+      [Sv.Spirv.Round{1n, one}, Sv.Spirv.Round{2n, two}, Sv.Spirv.Round{3n, one}, Sv.Spirv.Round{4n, two}]
+    case _:
+      Nil{}
+
+def Program.run(+rest: List<&2, Word(8n)>, groups: Word(8n), seed: Word(8n), grows: Word(8n), +n: Nat) -> List<&2, Word(8n)>:
+  Outcome.show(Sv.Spirv.run(U32.to_nat(100000000), List.take(&2, Word(8n), rest, n), List.drop(&2, Word(8n), rest, n), Nil{},
+    Sv.Spirv.Driver{Sd.Word.pad(16n, 48n, Word.not(16n, Word.zero(16n))), Grows.of(U32{Sd.Word.pad(8n, 24n, grows)}), True{}, Rounds.of(U32{Sd.Word.pad(8n, 24n, grows)}), Sd.Word.pad(8n, 8n, groups),
+      Order.new(U32{Sd.Word.pad(8n, 24n, seed)})}))
+
+src/Targets/Spirv/Model/tests/program.ts
+OLD
+process.exit(failures.length === 0 ? 0 : 1);
+NEW
+const widthsFile = join(work, "widths.spv");
+run({ cmd: [join(programs, "spirv-as"), "--target-env", "spv1.5", join(import.meta.dir, "widths.spvasm"), "-o", widthsFile] });
+run({ cmd: [join(programs, "spirv-val"), "--target-env", "vulkan1.2", widthsFile] });
+const widthsModule = readFileSync(widthsFile);
+const widths = Buffer.concat([getWord(1), getWord(widthsModule.length / 4), widthsModule]);
+const schedules = [
+  { groups: 1, rounds: 3, words: [1, 2, 0, 0, 5, 0, 7, 8, 9, 0] },
+  { groups: 0, rounds: 4, words: [1, 0, 0, 0, 5, 6, 7, 0, 9, 10] },
+];
+const widthFailures = schedules.flatMap(({ groups, rounds, words }) =>
+  [0, 7].flatMap((seed) => {
+    const input = Buffer.concat([Buffer.from([groups, seed, rounds]), getWord(widths.length / 4), widths]);
+    const output = tryRunner(runner, input);
+    const expected = Buffer.concat([Buffer.from([HALT]), ...words.map(getWord)]);
+    return output && expected.equals(Buffer.from(output)) ? [] : [`FAILED widths ${rounds}, seed ${seed}, got ${output}`];
+  }),
+);
+widthFailures.forEach((failure) => console.log(failure));
+console.log(`${schedules.length * 2} runs of widths.spvasm, ${widthFailures.length} failures`);
+process.exit(failures.length === 0 && widthFailures.length === 0 ? 0 : 1);
+
+src/Targets/Spirv/Model/tests/widths.spvasm
+NEW
+; The first round grows memory. Each later invocation writes one distinct word.
+; The first invocation ends the program on the default round after the list.
+OpCapability Shader
+OpCapability VulkanMemoryModel
+OpMemoryModel Logical Vulkan
+OpEntryPoint GLCompute %main "main" %id %ctl %mem
+OpExecutionMode %main LocalSize 1 1 1
+OpDecorate %id BuiltIn GlobalInvocationId
+OpDecorate %arr ArrayStride 4
+OpDecorate %buf Block
+OpMemberDecorate %buf 0 Offset 0
+OpDecorate %ctl DescriptorSet 0
+OpDecorate %ctl Binding 0
+OpDecorate %mem DescriptorSet 0
+OpDecorate %mem Binding 1
+%void = OpTypeVoid
+%bool = OpTypeBool
+%u = OpTypeInt 32 0
+%v3 = OpTypeVector %u 3
+%arr = OpTypeRuntimeArray %u
+%buf = OpTypeStruct %arr
+%pv3 = OpTypePointer Input %v3
+%pb = OpTypePointer StorageBuffer %buf
+%pu = OpTypePointer StorageBuffer %u
+%fn = OpTypeFunction %void
+%0 = OpConstant %u 0
+%1 = OpConstant %u 1
+%2 = OpConstant %u 2
+%3 = OpConstant %u 3
+%4 = OpConstant %u 4
+%size = OpConstant %u 40
+%id = OpVariable %pv3 Input
+%ctl = OpVariable %pb StorageBuffer
+%mem = OpVariable %pb StorageBuffer
+%main = OpFunction %void None %fn
+%top = OpLabel
+%g = OpLoad %v3 %id
+%n = OpCompositeExtract %u %g 0
+%pt = OpAccessChain %pu %ctl %0 %2
+%t = OpLoad %u %pt NonPrivatePointer
+%first = OpIEqual %bool %t %1
+%zero = OpIEqual %bool %n %0
+%last = OpIEqual %bool %t %0
+%p0 = OpAccessChain %pu %ctl %0 %0
+%p3 = OpAccessChain %pu %ctl %0 %3
+%p4 = OpAccessChain %pu %ctl %0 %4
+OpSelectionMerge %end None
+OpBranchConditional %first %grow %mark
+%grow = OpLabel
+OpSelectionMerge %grown None
+OpBranchConditional %zero %ask %grown
+%ask = OpLabel
+OpStore %p0 %4 NonPrivatePointer
+OpStore %p3 %1 NonPrivatePointer
+OpStore %p4 %1 NonPrivatePointer
+OpBranch %grown
+%grown = OpLabel
+OpBranch %end
+%mark = OpLabel
+%i = OpIAdd %u %t %t
+%j = OpIAdd %u %i %n
+%word = OpAccessChain %pu %mem %0 %j
+%v = OpIAdd %u %j %1
+OpStore %word %v NonPrivatePointer
+%stop = OpLogicalAnd %bool %zero %last
+OpSelectionMerge %marked None
+OpBranchConditional %stop %halt %marked
+%halt = OpLabel
+OpStore %p0 %2 NonPrivatePointer
+OpStore %p3 %0 NonPrivatePointer
+OpStore %p4 %size NonPrivatePointer
+OpBranch %marked
+%marked = OpLabel
+OpBranch %end
+%end = OpLabel
+OpReturn
+OpFunctionEnd

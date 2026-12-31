@@ -1,0 +1,734 @@
+Track 3c. Proposed statements for supervisor review. No proof or product changes.
+
+The existing WASM laws remain corollaries. I keep the existing binders and conclusions in the appendix, with only the already approved 1c tuning changes. The WASM specializations below retain each old statement. The work report uses a field-for-field conversion of its witness. A closed law is required at every instance. No assumption says that an implementation is correct. The same binders cover all edit histories, all compiler fuels, all request sequences and all books allowed today. There is no kernel acceptance premise.
+
+The SPIR-V relation Pl.Same is exactly the text in approve-3c-relocation.txt. The three target instances below use the same four statements about edits and clients. For a pair the components are the two actual programs used by Pair.run, including the special main entry and resident helper. A standalone build can never be substituted for a different pair entry. The SPIR-V and pair laws also require Right on the actual patched program with the same original bounds. The relation to fresh code does not stand in for Right.
+
+1. Engine and client
+
+The shared section below uses the aliases Bk = Book/impl, Bd = Compiler/Build/impl, Is = the Step, Book and Books definitions from Incremental/Engine/spec, Sc = Session/Server/core and T = Targets/shared/target. The protocol definitions of Bytes, Book, Requests, Cmd, Compile, Next, Log, Work, Side, Reply.is_last, Replies, Live.replies, Names and Book.is_apart are the current Session/Server/spec definitions. They move to a shared specification. The shared form uses Sc.Cmd.read, which is the body of Sv.Cmd.read. Book.found is the solver field of Bd.Known.of(~limits, 0n, ds), namely Fx.Book.is_found_whole(Bd.Known.work(Bd.Defs.of(ds)), ds). No optimizer setting enters that field. Requests.keep and Book.keeps stay the same, including the equality of the solver flags for every edit. No target imports another in these definitions.
+
+src/Session/Server/contract.bend as G
+
+def Bytes() -> Data:
+  List<&2, Word(8n)>
+
+def Book() -> Data:
+  List<&2, Bk.Def>
+
+def Server.replies(~live: Nat -> Bd.Own -> Nat -> Bytes() -> Sc.Live, t: Nat, o: Bd.Own, n: Nat, qs: List<&2, Bytes()>) -> List<&2, Bytes()>:
+  match qs:
+    case Nil{}:
+      Nil{}
+    case Con{q, rest}:
+      Live.replies(rest, live(t, o, n, q))
+
+def Server.serves(~live: Nat -> Bd.Own -> Nat -> Bytes() -> Sc.Live, t: Nat, o: Bd.Own, n: Nat, +qs: List<&2, Bytes()>) -> List<&2, Bytes()>:
+  Server.replies(~live, Nat.add(List.length(&2, Bytes(), qs), t), o, n, qs)
+
+def Client.replies(~live: Nat -> Bd.Own -> Nat -> Bytes() -> Sc.Live,
+  t: Nat, o: Bd.Own, n: Nat, before: List<&2, Bytes()>, after: List<&2, Bytes()>) -> List<&2, Bytes()>:
+  Server.replies(~live, t, o, n, List.append(&2, Bytes(), before, Con{Compile(), after}))
+
+The new instances use one shared history. The WASM wrapper has the existing Is.Session shape and the same reduction rules. Inc is Incremental/impl.
+
+type Session<-E: Data, -H: Data> is Data:
+  Session{engine: E, host: H}
+
+def Session.bytes(~E: Data, ~H: Data, ~join: H -> Bytes(), s: Session<E, H>) -> Bytes():
+  match s:
+    case Session{_, out}:
+      join(out)
+
+def History(~E: Data, ~H: Data, ~load: Book() -> E -> E, ~edit: List<&2, Inc.DefDelta> -> E -> E,
+  ~compile: E -> H -> Session<E, H>, ~join: H -> Bytes(), xs: List<&2, Is.Step>, s: Session<E, H>) -> Bytes():
+  match xs s:
+    case Nil{} Session{en, h}:
+      Session.bytes(~E, ~H, ~join, compile(en, h))
+    case Con{Is.Step.load{ds}, rest} Session{en, h}:
+      History(~E, ~H, ~load, ~edit, ~compile, ~join, rest, Session{load(ds, en), h})
+    case Con{Is.Step.edit{es}, rest} Session{en, h}:
+      History(~E, ~H, ~load, ~edit, ~compile, ~join, rest, Session{edit(es, en), h})
+    case Con{Is.Step.compile{}, rest} Session{en, h}:
+      History(~E, ~H, ~load, ~edit, ~compile, ~join, rest, compile(en, h))
+
+# Each host has the fresh program after any edits and a final compile. Generalizes incremental_equals_fresh. Needed to reject stale code, extra functions and stale call edges.
+def Incremental(~after: Bd.Own -> Nat -> List<&2, Is.Step> -> Bytes(),
+  ~build: Bd.Own -> Nat -> Book() -> Bytes(), ~same: Bd.Own -> Nat -> Book() -> Bytes() -> Bytes() -> Type) -> Type:
+  @+o: Bd.Own -> @+n: Nat -> @+xs: List<&2, Is.Step> -> @+ds: Book() ->
+  @+eq: Is.Books.same(ds, Is.Book.steps(xs, Nil{})) ->
+  same(o, n, ds, after(o, n, xs), build(o, n, ds))
+
+# The actual assembled program meets all four target promises. Generalizes incremental_is_right. Needed even when relocation changes the bytes.
+def Incremental.right(~after: Bd.Own -> Nat -> List<&2, Is.Step> -> Bytes(), ~right: Bytes() -> Bytes() -> Type) -> Type:
+  @+o: Bd.Own -> @+n: Nat -> @+xs: List<&2, Is.Step> -> @+p: Bytes() -> @+ds: Book() ->
+  @+read: {Bk.Book.read(p) == Some{ds} : Maybe<Book()>} ->
+  @+few: {Bd.Bytes.are_few(p, 0) == True{} : Bool} ->
+  @+eq: Is.Books.same(ds, Is.Book.steps(xs, Nil{})) ->
+  right(after(o, n, xs), p)
+
+# The last module part yields the program for the book at C. Generalizes a_client_has_the_fresh_module. Later edits must not change the module in flight.
+def Client.fresh(~live: Nat -> Bd.Own -> Nat -> Bytes() -> Sc.Live, ~join: List<&2, Bytes()> -> Bytes(),
+  ~build: Bd.Own -> Nat -> Book() -> Bytes(), ~same: Bd.Own -> Nat -> Book() -> Bytes() -> Bytes() -> Type) -> Type:
+  @+o: Bd.Own -> @+n: Nat -> @+t: Nat -> @+before: List<&2, Bytes()> -> @+after: List<&2, Bytes()> ->
+  {Requests.have_compile(after) == False{} : Bool} ->
+  {Replies.are_done(Client.replies(~live, t, o, n, before, after)) == True{} : Bool} ->
+  {Replies.are_small(Client.replies(~live, t, o, n, before, after)) == True{} : Bool} ->
+  same(o, n, Requests.book(before, Nil{}), join(Client.replies(~live, t, o, n, before, after)),
+    build(o, n, Requests.book(before, Nil{})))
+
+# The actual client program meets all four target promises. Generalizes a_client_has_a_right_module. Needed to cover wire encoding, assembly and later requests.
+def Client.right(~live: Nat -> Bd.Own -> Nat -> Bytes() -> Sc.Live, ~join: List<&2, Bytes()> -> Bytes(),
+  ~right: Bytes() -> Bytes() -> Type) -> Type:
+  @+o: Bd.Own -> @+n: Nat -> @+t: Nat -> @+before: List<&2, Bytes()> -> @+after: List<&2, Bytes()> ->
+  @+p: Bytes() -> @+ds: Book() ->
+  {Requests.have_compile(after) == False{} : Bool} ->
+  {Replies.are_done(Client.replies(~live, t, o, n, before, after)) == True{} : Bool} ->
+  {Replies.are_small(Client.replies(~live, t, o, n, before, after)) == True{} : Bool} ->
+  @+read: {Bk.Book.read(p) == Some{ds} : Maybe<Book()>} ->
+  @+few: {Bd.Bytes.are_few(p, 0) == True{} : Bool} ->
+  @+eq: Is.Books.same(ds, Requests.book(before, Nil{})) ->
+  right(join(Client.replies(~live, t, o, n, before, after)), p)
+
+# A compile always has a final part after sufficiently many N requests. Generalizes a_module_has_a_last_part. Prevents a server from making both client laws vacuous by stalling.
+def Client.finishes(~live: Nat -> Bd.Own -> Nat -> Bytes() -> Sc.Live) -> Type:
+  @+o: Bd.Own -> @+n: Nat -> @+t: Nat -> @+before: List<&2, Bytes()> ->
+  {Requests.have_halt(before) == False{} : Bool} ->
+  Sigma<Nat, m => {Replies.are_done(Server.serves(~live, t, o, n, Requests.whole(before, m))) == True{} : Bool}>
+
+The size premise for each reply in the two client laws remains exactly the current one. The termination law still has no size premise. No promise depends on the order of definitions beyond the existing Books.same.
+
+2. Closed engine and client instances
+
+All three targets use these same five predicates. These are the arguments to their closed laws. Only dependent types of statements use ~. No field may replace the bytes with a second compile or trust an abstract correctness premise.
+
+WASM in src/Targets/Wasm/spec.bend, with the existing aliases Is, En, Sv and Bui and compile server implementation as Ws. The existing laws in the appendix are the WASM corollaries. These arguments give their exact conclusions by reduction. No second set of public WASM laws.
+
+def After(o: Bd.Own, n: Nat, xs: List<&2, Is.Step>) -> T.Bytes():
+  Is.Session.module(Is.Session.steps(xs, Is.Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}}))
+
+def Fresh(o: Bd.Own, n: Nat, ds: G.Book()) -> T.Bytes():
+  Bui.Book.build(Bui.Own.runtime(o), n, ds)
+
+def Same(_o: Bd.Own, _n: Nat, _ds: G.Book(), a: T.Bytes(), b: T.Bytes()) -> Type:
+  {a == b : T.Bytes()}
+
+def Live(t: Nat, o: Bd.Own, n: Nat, q: T.Bytes()) -> Sc.Live:
+  Ws.Live.run(t, Ws.Server.open(o, n), q)
+
+Use G.Incremental(~After, ~Fresh, ~Same), G.Incremental.right(~After, ~Right), G.Client.fresh(~Live, ~Sv.Client.module, ~Fresh, ~Same), G.Client.right(~Live, ~Sv.Client.module, ~Right), G.Client.finishes(~Live). Right is the current definition on Wa.Wasm.run_session.
+
+SPIR-V in src/Targets/Spirv/edits.bend as E. C is Build/impl, Lk is Link/impl, Ed is Link/edit. Es and Ss are the current SPIR-V incremental and server instances. Co is Incremental/Engine/core. J.Host is the existing source model from Link/proofs/edit.bend, with Host.apply, Host.applies and Host.bytes unchanged. Bt is Shared/bittree. Is.Step and Is.Books.same are the target-independent definitions from Incremental/Engine/spec.bend. H.Piece, H.Host.row, H.Host.count, H.Client.pieces are the common record and functions currently named Lk.Piece, Is.Host.row, Is.Host.count, Sv.Client.pieces in the WASM client spec. They use the same wire fields, kind, 32-bit index and 32-bit byte length, with newest values first. Serialized SPIR-V patch pieces use this existing protocol. The client takes bytes from the wire and never sees the engine.
+
+def Compiled(c: Es.Compiled(), h: J.Host) -> G.Session<Es.Engine(), J.Host>:
+  match c:
+    case Co.Compiled{ps, next, _}:
+      G.Session{next, J.Host.applies(ps, h)}
+
+def Compile(en: Es.Engine(), h: J.Host) -> G.Session<Es.Engine(), J.Host>:
+  Compiled(Es.Engine.compile(en), h)
+
+def After(o: Bd.Own, n: Nat, xs: List<&2, Is.Step>) -> T.Bytes():
+  G.History(~Es.Engine(), ~J.Host, ~Es.Engine.load, ~Es.Engine.edit, ~Compile, ~J.Host.bytes,
+    xs, G.Session{Es.Engine.open(Ed.Runtime.own(Lk.Box{}, o), n), J.Host{Nil{}, Nil{}, Bt.BitTree.none{}, 0n}})
+
+def Fresh(o: Bd.Own, n: Nat, ds: G.Book()) -> T.Bytes():
+  C.Book.build(Lk.Box{}, o, n, ds)
+
+def Live(t: Nat, o: Bd.Own, n: Nat, q: T.Bytes()) -> Sc.Live:
+  Ss.Live.run(t, Ss.Server.open(Lk.Box{}, o, n), q)
+
+def Client.join(+ps: List<&2, H.Piece>) -> T.Bytes():
+  H.Host.row(1n, ps, 77, 0, H.Host.row(1n, ps, 72, 0,
+    H.Host.row(U32.to_nat(H.Host.count(ps, 78)), ps, 70, 0, Nil{})))
+
+def Client.module(rs: List<&2, T.Bytes()>) -> T.Bytes():
+  Client.join(H.Client.pieces(rs, Nil{}))
+
+In src/Targets/Spirv/spec.bend. Right is unchanged. It applies T.Right to Sv.Spirv.run with driver Size, current Spirv.need and precisely refusal and memory as limits.
+
+# New instance of incremental_equals_fresh. Every final host module has the exact selected fresh functions up to Pl.Same. Prevents treating a relocated address as permission to change code.
+law incremental_equals_fresh:
+  G.Incremental(~E.After, ~E.Fresh, ~(o => n => ds => a => b => Pl.Same(o, n, ds, a, b)))
+
+# New instance of incremental_is_right. The actual edited bytes meet the existing four guarantees. No trust in address relocation.
+law incremental_is_right:
+  G.Incremental.right(~E.After, ~Right)
+
+# New instance of a_client_has_the_fresh_module. The wire reply reconstructs the chosen functions as of compile. Subsequent edits cannot alter them.
+law a_client_has_the_fresh_module:
+  G.Client.fresh(~E.Live, ~E.Client.module, ~E.Fresh, ~(o => n => ds => a => b => Pl.Same(o, n, ds, a, b)))
+
+# New instance of a_client_has_a_right_module. The client bytes are right for any matching small book. Includes the real driver, order and lane choices.
+law a_client_has_a_right_module:
+  G.Client.right(~E.Live, ~E.Client.module, ~Right)
+
+# New instance of a_module_has_a_last_part. Enough next requests always obtain a last part. Excludes endless streams.
+law a_module_has_a_last_part:
+  G.Client.finishes(~E.Live)
+
+3. Pairs after edits. This is the answer to item 6 of supervisor question 12. It depends on approve-3b.txt and approve-3c-relocation.txt.
+
+src/Targets/Pair/edits.bend. P is Pair/Model/impl. Pe is the actual pair engine and server. Its main and helper patch streams carry their role's code. A pair patch has one child selector and one patch of that child. Applying it updates exactly that host. The main side selects one Flow plan for both sides. Both sides update to the same plan before returning the last part. The helper is never separately optimized. Loss of an installed helper at runtime cannot change the compiled module.
+
+def Same(~main: Bd.Own -> Nat -> G.Book() -> T.Bytes(), ~helper: Bd.Own -> Nat -> G.Book() -> T.Bytes(),
+  ~left: Bd.Own -> Nat -> G.Book() -> T.Bytes() -> T.Bytes() -> Type,
+  ~right: Bd.Own -> Nat -> G.Book() -> T.Bytes() -> T.Bytes() -> Type,
+  +o: Bd.Own, +n: Nat, +ds: G.Book(), +actual: T.Bytes(), +fresh: T.Bytes()) -> Type:
+  {fresh == P.Bytes.pack(main(o, n, ds), helper(o, n, ds)) : T.Bytes()} &
+    {P.Bytes.unpack(fresh) == Some{P.Modules{main(o, n, ds), helper(o, n, ds)}} : Maybe<&2, P.Modules>} &
+    Sigma<T.Bytes(), a => Sigma<T.Bytes(), b =>
+      {actual == P.Bytes.pack(a, b) : T.Bytes()} &
+      {P.Bytes.unpack(actual) == Some{P.Modules{a, b}} : Maybe<&2, P.Modules>} &
+      left(o, n, ds, a, main(o, n, ds)) &
+      right(o, n, ds, b, helper(o, n, ds))>>
+
+This definition composes recursively for a child that is a pair. Both child relations are the actual relations for the role in question. "Same" never allows arbitrary bytes on the grounds that the helper might be unavailable.
+
+First pair, at its concrete entry point. A is Pair/edits, Bui is Wasm/Build/impl, C is Spirv/Build/impl, Fs is Compiler/Flow/spec, Ls is Spirv/Link/spec, Pl is Spirv/Link/relocation. Pe.Engine.open, load, edit and compile run the actual pair engine. Pe.Compiled holds its tagged patch list and next engine. Pe.Host.applies routes each production patch to its child's host. Pe.Host.bytes packs the two child results using P.Bytes.pack. Pe.Client.module reconstructs those same two results from the tagged patches in actual T and M replies. As in the other two instances the client sees only replies.
+
+def Helper(o: Bd.Own, n: Nat, ds: G.Book()) -> T.Bytes():
+  C.Book.resident(Bui.Book.plan(o, n, ds))
+
+def Fresh(+o: Bd.Own, +n: Nat, +ds: G.Book()) -> T.Bytes():
+  P.Bytes.pack(Bui.Book.main(o, n, ds), Helper(o, n, ds))
+
+def Resident.same(plan: Maybe<&2, Fs.Prog>, +actual: T.Bytes(), +fresh: T.Bytes()) -> Type:
+  match plan:
+    case None{}:
+      {actual == fresh : T.Bytes()}
+    case Some{p}:
+      {actual == fresh : T.Bytes()} |
+        Pl.From(Ls.Source.bodies(C.Book.resident_source(p)), C.Locals.most(), actual, fresh)
+
+def Same(o: Bd.Own, n: Nat, ds: G.Book(), actual: T.Bytes(), fresh: T.Bytes()) -> Type:
+  A.Same(~Bui.Book.main, ~Helper, ~(_o => _n => _ds => a => b => {a == b : T.Bytes()}),
+    ~(o0 => n0 => b0 => a => b => Resident.same(Bui.Book.plan(o0, n0, b0), a, b)),
+    o, n, ds, actual, fresh)
+
+C.Book.resident_source is the actual helper source for the chosen Flow plan, including its resident entry. C.Book.resident uses this source with the receiving target's layout. Any absent or too-large helper uses exactly the absent representation of 3b. Pl.From requires the fresh bytes to be the successful link of this very source. The resident source and its entry are part of the 3b model review. If the resident linker uses a different boot entry, its matching From must be submitted for approval before use.
+
+Common pair patch semantics in A. This is a view on the existing wire protocol, using the same piece reader and writer. They apply recursively to any pair. P.Bytes.pack is the exact module framing from 3b, with the unbounded base-128 size of the main program. Host combines the two child patch hosts. H.Piece.put uses the existing serialization of one piece. The outer tag is 0 or 1. Each outer payload contains exactly one child patch's serialized pieces. No child patch crosses a part boundary. Roles are local to the pair and name no target.
+
+type Patch<-X: Data, -Y: Data> is Data:
+  Patch.main{p: X}
+  Patch.helper{p: Y}
+
+type Host<-A: Data, -B: Data> is Data:
+  Host{ma: A, he: B}
+
+def Applies(~X: Data, ~Y: Data, ~A: Data, ~B: Data, ~left: X -> A -> A, ~right: Y -> B -> B,
+  ps: List<&2, Patch<X, Y>>, h: Host<A, B>) -> Host<A, B>:
+  match ps h:
+    case Nil{} h0:
+      h0
+    case Con{Patch.main{p}, rest} Host{ma, he}:
+      Applies(~X, ~Y, ~A, ~B, ~left, ~right, rest, Host{left(p, ma), he})
+    case Con{Patch.helper{p}, rest} Host{ma, he}:
+      Applies(~X, ~Y, ~A, ~B, ~left, ~right, rest, Host{ma, right(p, he)})
+
+def Host.bytes(~A: Data, ~B: Data, ~left: A -> T.Bytes(), ~right: B -> T.Bytes(), h: Host<A, B>) -> T.Bytes():
+  match h:
+    case Host{ma, he}:
+      P.Bytes.pack(left(ma), right(he))
+
+def Patch.put(~X: Data, ~Y: Data, ~left: X -> T.Bytes() -> T.Bytes(), ~right: Y -> T.Bytes() -> T.Bytes(),
+  p: Patch<X, Y>, r: T.Bytes()) -> T.Bytes():
+  match p:
+    case Patch.main{q}:
+      H.Piece.put(H.Piece{0, 0, left(q, Nil{})}, r)
+    case Patch.helper{q}:
+      H.Piece.put(H.Piece{1, 0, right(q, Nil{})}, r)
+
+def Child.take(ok: Bool, bs: T.Bytes(), acc: List<&2, T.Bytes()>) -> List<&2, T.Bytes()>:
+  match ok:
+    case True{}:
+      Con{Con{G.Letter(84), bs}, acc}
+    case False{}:
+      acc
+
+def Child.parts(+tag: U32, ps: List<&2, H.Piece>, acc: List<&2, T.Bytes()>) -> List<&2, T.Bytes()>:
+  match ps:
+    case Nil{}:
+      acc
+    case Con{H.Piece{k, i, bs}, rest}:
+      Child.parts(tag, rest, Child.take(U32.is_eq(k, tag) && U32.is_eq(i, 0), bs, acc))
+
+def Client.module(~left: List<&2, T.Bytes()> -> T.Bytes(), ~right: List<&2, T.Bytes()> -> T.Bytes(),
+  rs: List<&2, T.Bytes()>) -> T.Bytes():
+  +ps = H.Client.pieces(rs, Nil{})
+  P.Bytes.pack(left(Child.parts(0, ps, Nil{})), right(Child.parts(1, ps, Nil{})))
+
+H.Client.pieces returns newest first. Child.parts returns the child patches in their original chronological order for the existing child decoder. A child is handed only T parts because it must reconstruct bytes even when the final M belongs to the other child. The outer replies alone decide completion. A transition to absent helper must reset all active machine, header and count pieces to empty. Otherwise the equality for the empty payload fails.
+
+For the first pair in Pe, Wl is WASM Link/impl, H is the shared piece decoder, Wh is the original WASM host specification, Ws is its original client specification, E is the SPIR-V adapter from part 2, Ed is SPIR-V Link/edit and J is its Host. Pe.Engine.compile gives a list of A.Patch<Wl.Patch, Ed.Patch>. Pe.Live.run uses Sc.Live.run with the pair server's step and its Patch.put specialized below. These Pe host and client definitions are the reference functions over the actual patch list and replies. Host maps used by the executable have the same keys. No host receives source, fresh bytes or hidden server state.
+
+def Host() -> Data:
+  A.Host<List<&2, H.Piece>, J.Host>
+
+def Host.empty() -> Host():
+  A.Host{Nil{}, J.Host{Nil{}, Nil{}, Bt.BitTree.none{}, 0n}}
+
+def Host.applies(ps: List<&2, A.Patch<Wl.Patch, Ed.Patch>>, h: Host()) -> Host():
+  A.Applies(~Wl.Patch, ~Ed.Patch, ~List<&2, H.Piece>, ~J.Host,
+    ~(p => hs => Wh.Host.patches([p], hs)), ~J.Host.apply, ps, h)
+
+def Host.bytes(h: Host()) -> T.Bytes():
+  A.Host.bytes(~List<&2, H.Piece>, ~J.Host, ~Wh.Host.join, ~J.Host.bytes, h)
+
+def Patch.put(p: A.Patch<Wl.Patch, Ed.Patch>, r: T.Bytes()) -> T.Bytes():
+  A.Patch.put(~Wl.Patch, ~Ed.Patch, ~Wl.Patch.put, ~Ed.Patch.put, p, r)
+
+def Client.module(rs: List<&2, T.Bytes()>) -> T.Bytes():
+  A.Client.module(~Ws.Client.module, ~E.Client.module, rs)
+
+Concrete engine adapter Ep.
+
+def Compiled(c: Pe.Compiled, h: Pe.Host()) -> G.Session<Pe.Engine, Pe.Host()>:
+  match c:
+    case Pe.Compiled{ps, next}:
+      G.Session{next, Pe.Host.applies(ps, h)}
+
+def Compile(en: Pe.Engine, h: Pe.Host()) -> G.Session<Pe.Engine, Pe.Host()>:
+  Compiled(Pe.Engine.compile(en), h)
+
+def After(o: Bd.Own, n: Nat, xs: List<&2, Is.Step>) -> T.Bytes():
+  G.History(~Pe.Engine, ~Pe.Host(), ~Pe.Engine.load, ~Pe.Engine.edit, ~Compile, ~Pe.Host.bytes,
+    xs, G.Session{Pe.Engine.open(o, n), Pe.Host.empty()})
+
+def Live(t: Nat, o: Bd.Own, n: Nat, q: T.Bytes()) -> Sc.Live:
+  Pe.Live.run(t, Pe.Server.open(o, n), q)
+
+In the first pair spec, use exactly the Right of the concrete pair in 3b on the reconstructed bytes. It is T.Right on P.Pair.run, quantifying every helper, wait, schedule and loss under main's unchanged limit, size, open and enough predicates. Here Ep is the concrete specialization of the previous block.
+
+# New pair instance of incremental_equals_fresh. Both patched children match their role in the exact fresh pair. Prevents a stale resident or an unmodified standalone program in place of the offering main.
+law incremental_equals_fresh:
+  G.Incremental(~Ep.After, ~Ep.Fresh, ~Ep.Same)
+
+# New pair instance of incremental_is_right. The actual patched pair is right. Child correctness alone cannot guarantee the pair's result.
+law incremental_is_right:
+  G.Incremental.right(~Ep.After, ~Right)
+
+# New pair instance of a_client_has_the_fresh_module. At the final part both child streams reflect the same compile. Excludes mixing revisions.
+law a_client_has_the_fresh_module:
+  G.Client.fresh(~Ep.Live, ~Pe.Client.module, ~Ep.Fresh, ~Ep.Same)
+
+# New pair instance of a_client_has_a_right_module. The trusted paired machine runs the actual reconstructed pair. Includes policy choices, loss and fallback.
+law a_client_has_a_right_module:
+  G.Client.right(~Ep.Live, ~Pe.Client.module, ~Right)
+
+# New pair instance of a_module_has_a_last_part. The last part is reachable for each compile. Prevents making the client claims vacuous.
+law a_module_has_a_last_part:
+  G.Client.finishes(~Ep.Live)
+
+4. Replay, server log and work report
+
+src/Targets/shared/log.bend as Logs. Cfg is Compiler/shared, Cd is Compiler/Code/impl here, Sl is Compiler/Select/impl, Fc is Compiler/Face/impl, Dr is Compiler/Drive/impl, Fl is Compiler/Flow/impl and Wk is Targets/shared/walk. The choice permutation is the existing one. It cannot delete or insert a choice or change the absence of a log. The object constructor and the compile-time limits come from the selected target.
+
+def Opt.blocks(o: Dr.Opt) -> List<&2, Fl.Block>:
+  match o:
+    case Dr.Opt{bs, _}:
+      bs
+
+# the blocks of the side s of the def with the code d, when the optimizer takes all
+# its decisions from the log lg: Some{} when these are the ones that it asks for, no
+# more and no less. A log None{} says that the def has its plain code
+def Side.replay(~limits: Cfg.Limits, s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Maybe<&2, List<&2, Fl.Block>>:
+  match s lg:
+    case Nt.Side.call{} Some{cs}:
+      Dr.Blocks.replayed(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(limits, Fc.Def.size(d))))
+    case Nt.Side.value{} Some{cs}:
+      Dr.Blocks.replayed(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(limits, Fc.Def.size(d))))
+    case s0 _:
+      Some{Opt.blocks(Bd.Side.opt(~limits, s0, 0n, ns, i, d))}
+
+# the object of the side s of the def d that the log lg gives
+def Known.replay(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Nt.Fun> -> O, +kn: Bd.Known, s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, +d: Bk.Def) -> Maybe<&2, O>:
+  Maybe.map(&2, List<&2, Fl.Block>, O, bs => of(Sl.Blocks.funs(~limits, bs)),
+    Side.replay(~limits, s, lg, Bd.Scope.infos(Bd.Scope.of(~limits, Bd.Def.names(d), Bd.Known.ifaces(kn))),
+      Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Bd.Known.ifaces(kn))), Bd.Def.code(Bd.Known.found(kn), Bd.Known.sigs(kn), d)))
+
+# Permutations of optimizer choice logs
+type Choices.Perm<-xs: List<&2, Dr.Choice>, -ys: List<&2, Dr.Choice>> is Data:
+  Choices.Perm.refl{e: {xs == ys : List<&2, Dr.Choice>}}
+  Choices.Perm.skip{x: Dr.Choice, a: List<&2, Dr.Choice>, b: List<&2, Dr.Choice>, ex: {xs == Con{x, a} : List<&2, Dr.Choice>}, ey: {ys == Con{x, b} : List<&2, Dr.Choice>}, p: Choices.Perm<a, b>}
+  Choices.Perm.swap{x: Dr.Choice, y: Dr.Choice, a: List<&2, Dr.Choice>, ex: {xs == Con{x, Con{y, a}} : List<&2, Dr.Choice>}, ey: {ys == Con{y, Con{x, a}} : List<&2, Dr.Choice>}}
+  Choices.Perm.trans{mid: List<&2, Dr.Choice>, p: Choices.Perm<xs, mid>, q: Choices.Perm<mid, ys>}
+
+def Log.Perm(a: Maybe<&2, List<&2, Dr.Choice>>, b: Maybe<&2, List<&2, Dr.Choice>>) -> Data:
+  match a b:
+    case None{} None{}:
+      Unit
+    case Some{xs} Some{ys}:
+      Choices.Perm<xs, ys>
+    case _ _:
+      Empty
+
+# Replay at zero fuel must recover the exact target object. Generalizes the_log_is_the_truth. A printed log must account for every optimizer choice.
+def Truth(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Nt.Fun> -> O) -> Type:
+  @+n: Nat -> @+ds: List<&2, Bk.Def> -> @+s: Nt.Side -> @+d: Bk.Def ->
+  Sigma<Maybe<&2, List<&2, Dr.Choice>>, lg =>
+    Log.Perm(Wk.Out.log(O, Wk.Known.out(~limits, ~O, ~of, Bd.Known.of(~limits, n, ds), s, d)), lg) &
+      {Known.replay(~limits, ~O, ~of, Bd.Known.of(~limits, 0n, ds), s, lg, d) ==
+        Some{Wk.Out.obj(O, Wk.Known.out(~limits, ~O, ~of, Bd.Known.of(~limits, n, ds), s, d))} : Maybe<&2, O>}>
+
+src/Session/Server/contract.bend as G. The WASM and SPIR-V wire encoders both use Sc.Reply.put. Sc.Made and the WASM Sv.Made have the same five fields and the same wire order. The WASM corollary converts the witness field for field. No law assigns meaning to the counts.
+
+def Used.if(~limits: Cfg.Limits, fits: Bool, n: Nat, ds: Book()) -> Bd.Known:
+  match fits:
+    case True{}:
+      Bd.Known.of(~limits, n, ds)
+    case False{}:
+      Bd.Known.of(~limits, 0n, ds)
+
+def Tells(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Nt.Fun> -> O,
+  ~has: Bd.Own -> Nt.Home -> Bd.Known -> Book() -> Bool,
+  +r: Bytes(), o: Bd.Own, +kn: Bd.Known, +ds: Book(), +s: Nt.Side, +k: Bytes()) -> Data:
+  Either<&2, &2,
+    Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}, _ =>
+      Sigma<&2, &2, Maybe<&2, List<&2, Dr.Choice>>, lg =>
+        Sigma<&2, &2, Logs.Log.Perm(Wk.Out.log(O, Wk.Known.out(~limits, ~O, ~of, kn, s, d)), lg), _ =>
+          Sigma<&2, &2, {Logs.Known.replay(~limits, ~O, ~of, Bd.Known.of(~limits, 0n, ds), s, lg, d) ==
+              Some{Wk.Out.obj(O, Wk.Known.out(~limits, ~O, ~of, kn, s, d))} : Maybe<&2, O>}, _ =>
+            {r == Sc.Reply.put(~Sc.Made, ~Sc.Made.put, Sc.Reply.log{lg}) : Bytes()}>>>>>,
+    Sigma<&2, &2, {r == Sc.Reply.put(~Sc.Made, ~Sc.Made.put, Sc.Reply.unknown{}) : Bytes()}, _ =>
+      {has(o, Nt.Home.def{s, k}, kn, ds) == False{} : Bool}>>
+
+# The last reply gives the actual fresh log and replays the exact object. Generalizes the_server_tells_the_log. Only a side absent from the fresh walk permits unknown.
+def Server.tells(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Nt.Fun> -> O,
+  ~fast: Bd.Own -> Nat -> Book() -> Bool, ~has: Bd.Own -> Nt.Home -> Bd.Known -> Book() -> Bool,
+  ~live: Nat -> Bd.Own -> Nat -> Bytes() -> Sc.Live) -> Type:
+  @+o: Bd.Own -> @+n: Nat -> @+t: Nat -> @+before: List<&2, Bytes()> ->
+  {Requests.have_halt(before) == False{} : Bool} ->
+  @+quiet: List<&2, Bytes()> -> {Requests.are_quiet(quiet) == True{} : Bool} -> @+value: Bool -> @+k: Bytes() ->
+  Tells(~limits, ~O, ~of, ~has, Replies.last(Server.serves(~live, t, o, n, Requests.log(before, quiet, value, k))),
+    o, Used.if(~limits, fast(o, n, Requests.book(before, Nil{})), n, Requests.book(before, Nil{})),
+    Requests.book(before, Nil{}), Side.of(value), k)
+
+def Work.is_new(~has: Bd.Own -> Nt.Home -> Bd.Known -> Book() -> Bool,
+  ms: List<&2, Sc.Made>, +ks: Names(), +o: Bd.Own, +kn: Bd.Known, +ds: Book()) -> Bool:
+  match ms:
+    case Nil{}:
+      True{}
+    case Con{Sc.Made{+s, +k, _, _, _}, rest}:
+      Bool.not(Names.have(ks, k) && has(o, Nt.Home.def{s, k}, kn, ds)) &&
+        Work.is_new(~has, rest, ks, o, kn, ds)
+
+# Sides already present in the untouched closed group are absent from W. Generalizes an_untouched_group_is_not_optimized_again. Preserves reuse even if an unrelated part of the book changes.
+def Server.reuses(~limits: Cfg.Limits, ~has: Bd.Own -> Nt.Home -> Bd.Known -> Book() -> Bool,
+  ~live: Nat -> Bd.Own -> Nat -> Bytes() -> Sc.Live) -> Type:
+  @+o: Bd.Own -> @+n: Nat -> @+t: Nat -> @+before: List<&2, Bytes()> ->
+  {Requests.have_halt(before) == False{} : Bool} ->
+  @+ks: Names() -> {Book.is_apart(Requests.book(before, Nil{}), ks) == True{} : Bool} ->
+  @+edits: List<&2, Bytes()> -> Requests.keep(edits, ks, Requests.book(before, Nil{})) ->
+  Sigma<List<&2, Sc.Made>, ms =>
+    Sigma<{Replies.last(Server.serves(~live, t, o, n, Requests.again(before, edits))) ==
+      Sc.Reply.put(~Sc.Made, ~Sc.Made.put, Sc.Reply.made{ms}) : Bytes()}, _ =>
+        {Work.is_new(~has, ms, ks, o, Bd.Known.of(~limits, n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}>>
+
+The last claim still uses the full requested fuel for the first group's membership. It keeps the existing quantified report, with all the existing premises. A dishonest W report which omitted a made side could fool that old law too. The server therefore still gets W from the engine's recorded work. Time for edits is independently measured by section 8. These expressions do not set up a new benchmark.
+
+In the WASM adapter. Use the earlier Live. Sv here is Session/Server/spec. Tune and Ob are WASM tuning and object.
+
+def Fast(o: Bd.Own, n: Nat, +ds: G.Book()) -> Bool:
+  Maybe.is_some(&2, T.Bytes(), Bui.Book.module(Bui.Own.runtime(o), Bd.Defs.of(ds), Bui.Known.fresh(n, ds)))
+
+def Has(o: Bd.Own, h: Nt.Home, kn: Bd.Known, ds: G.Book()) -> Bool:
+  Sv.Program.has(h, Bui.Own.runtime(o), kn, ds)
+
+Use Logs.Truth(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of), G.Server.tells(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, ~Fast, ~Has, ~Live) and G.Server.reuses(~Tune.limits(), ~Has, ~Live). These specialize to the old statements in the appendix.
+
+In the SPIR-V adapter E. Cd here is Targets/Spirv/Code/impl. Tune and C are SPIR-V tuning and build. The walk uses the runtime and start objects and the actual SPIR-V references. It has no list supplied by the incremental server.
+
+def Fast(o: Bd.Own, n: Nat, +ds: G.Book()) -> Bool:
+  Maybe.is_some(&2, T.Bytes(), C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, o}),
+    Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)))
+
+def Walk.has(w: Wk.Walk<Bd.Book, List<&2, Cd.Body>>, h: Nt.Home) -> Bool:
+  match w:
+    case Wk.Walk{_, hs, _, _, _}:
+      Wk.Homes.has(Wk.Seen<List<&2, Cd.Body>>, h, hs)
+
+def Has(o: Bd.Own, h: Nt.Home, +kn: Bd.Known, +ds: G.Book()) -> Bool:
+  Walk.has(Wk.Program.walk(~Bd.Book, ~List<&2, Cd.Body>, ~C.Bodies.homes,
+    ~(st => k => Wk.Book.get(~Tune.limits(), ~List<&2, Cd.Body>, ~C.Obj.of, st, k)),
+    Bd.Defs.of(ds), C.Bodies.homes(C.Funs.bodies(Bd.Own.funs(~Tune.layout(), o), C.Funs.bodies(Bd.Start.funs(kn), Nil{}))),
+    Bd.Book{Bd.Defs.of(ds), kn}), h)
+
+In the SPIR-V target specifications.
+
+# New instance of the_log_is_the_truth. Replay yields the exact symbolic SPIR-V bodies before relocation. Excludes dropped and extra choices.
+law the_log_is_the_truth:
+  Logs.Truth(~Tune.limits(), ~List<&2, Cd.Body>, ~C.Obj.of)
+
+# New instance of the_server_tells_the_log. The actual SPIR-V G reply replays to the selected object's bodies. Prevents a log for another compile.
+law the_server_tells_the_log:
+  G.Server.tells(~Tune.limits(), ~List<&2, Cd.Body>, ~C.Obj.of, ~E.Fast, ~E.Has, ~E.Live)
+
+# New instance of an_untouched_group_is_not_optimized_again. The W reply excludes already compiled sides of a kept group. Rules out reporting repeat work on SPIR-V.
+law an_untouched_group_is_not_optimized_again:
+  G.Server.reuses(~Tune.limits(), ~E.Has, ~E.Live)
+
+5. Function origins
+
+src/Targets/shared/origin.bend as Or. Tried is the existing three cases of Wasm/Build/spec. Its constructors are unchanged.
+
+type Tried is Data:
+  Tried.book{}
+  Tried.plain{}
+  Tried.none{}
+
+# Every function has an origin in the input or the target's own code. Generalizes every_function_has_the_right_origin. Requires the actual build bytes and excludes stale slots, wrong homes and unnamed extra instructions.
+def Origin(~Part: Data, ~build: Nat -> G.Book() -> T.Bytes(),
+  ~made: Tried -> Nat -> G.Book() -> List<&2, Part> -> Type,
+  ~unique: Tried -> Nat -> G.Book() -> List<&2, Part> -> Type,
+  ~placed: Tried -> Nat -> G.Book() -> List<&2, Part> -> Type,
+  ~matches: Tried -> Nat -> G.Book() -> List<&2, Part> -> T.Bytes() -> Type) -> Type:
+  @+n: Nat -> @+ds: G.Book() ->
+  Sigma<Tried, c => Sigma<List<&2, Part>, ps =>
+    made(c, n, ds, ps) & unique(c, n, ds, ps) & placed(c, n, ds, ps) & matches(c, n, ds, ps, build(n, ds))>>
+
+In this file G.Book() is an abbreviation for List<&2, Bk.Def>. No import from a target to the session server core is needed here. The target's representation determines how to read a function and its home. The shared type never assumes a property of those readers.
+
+WASM specialization. In the following arguments, Tried is the same type as Or.Tried above. Every type argument is fixed at the law's declaration. Keep the current WASM spelling in the appendix and derive that corollary. Module.functions still parses the name and code sections and resolves short names as today.
+
+Or.Origin(~Nu.Part,
+  ~(n => ds => Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds)),
+  ~(c => n => ds => ps => Parts.are_made(ps, Tried.made(c, n, ds), Bd.Defs.of(ds))),
+  ~(c => n => ds => ps => {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}]) == True{} : Bool}),
+  ~(c => n => ds => ps => Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}, ps})),
+  ~(c => n => ds => ps => w => {Module.functions(w) ==
+    Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)} : Maybe<&2, List<&2, Function>>}))
+
+SPIR-V specialization in src/Targets/Spirv/Build/spec.bend. Bup is Compiler/Build/program, Rup is Compiler/Runtime/program, Ss is Compiler/Select/proofs/spec, Ls is Spirv/Link/spec. An SPIR-V object has no WASM name section. The source is determined by original definitions at their exact homes, compiled using the source-level program definition of Build/program.bend and the selected target parameters. The source's Native part names must fit every function position, including runtime and start. Then the complete normative link of that very source must produce the actual bytes. This includes boot, turn, object body order, destinations, labels, machine and header. A filler is not a new user function. Pl.Same is used only for edits.
+
+def Origin.build(n: Nat, ds: G.Book()) -> T.Bytes():
+  C.Book.build(Lk.Box{}, Bd.Own{}, n, ds)
+
+def Origin.source(c: Or.Tried, n: Nat, ds: G.Book(), hs: List<&2, Nt.Home>) -> Rup.Source:
+  match c:
+    case Or.Tried.book{}:
+      Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Bup.Book.prog(~Tune.limits(), n, ds, hs))
+    case Or.Tried.plain{}:
+      Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Bup.Book.prog(~Tune.limits(), 0n, ds, hs))
+    case Or.Tried.none{}:
+      Ss.Status.source(~Tune.layout(), False{})
+
+def Origin.made(c: Or.Tried, n: Nat, +ds: G.Book(), hs: List<&2, Nt.Home>) -> Type:
+  match c:
+    case Or.Tried.book{}:
+      {Bup.Prog.is_closed(Bup.Book.prog(~Tune.limits(), n, ds, hs), Bd.Defs.of(ds)) == True{} : Bool}
+    case Or.Tried.plain{}:
+      {Bup.Prog.is_closed(Bup.Book.prog(~Tune.limits(), 0n, ds, hs), Bd.Defs.of(ds)) == True{} : Bool}
+    case Or.Tried.none{}:
+      {hs == Nil{} : List<&2, Nt.Home>}
+
+def Origin.unique(_c: Or.Tried, _n: Nat, _ds: G.Book(), hs: List<&2, Nt.Home>) -> Type:
+  {Bup.Homes.are_once(hs) == True{} : Bool}
+
+def Origin.named(src: Rup.Source) -> Bool:
+  match src:
+    case Rup.Source{rs, ss, ps}:
+      Nt.Parts.are_named(Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs, ss)}, ps})
+
+def Origin.placed(c: Or.Tried, n: Nat, ds: G.Book(), hs: List<&2, Nt.Home>) -> Type:
+  {Origin.named(Origin.source(c, n, ds, hs)) == True{} : Bool}
+
+def Origin.fast_failed(n: Nat, +ds: G.Book()) -> Type:
+  {C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)) ==
+    None{} : Maybe<&2, T.Bytes()>}
+
+def Origin.matches(c: Or.Tried, +n: Nat, +ds: G.Book(), hs: List<&2, Nt.Home>, +w: T.Bytes()) -> Type:
+  match c:
+    case Or.Tried.book{}:
+      {C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)) ==
+        Some{w} : Maybe<&2, T.Bytes()>} &
+        {Ls.Source.bytes(Origin.source(Or.Tried.book{}, n, ds, hs), C.Locals.few()) == Some{w} : Maybe<&2, T.Bytes()>}
+    case Or.Tried.plain{}:
+      Origin.fast_failed(n, ds) &
+        {C.BoxFuns.plain(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))) ==
+          Some{w} : Maybe<&2, T.Bytes()>} &
+        {Ls.Source.bytes(Origin.source(Or.Tried.plain{}, n, ds, hs), C.Locals.most()) == Some{w} : Maybe<&2, T.Bytes()>}
+    case Or.Tried.none{}:
+      Origin.fast_failed(n, ds) &
+        {C.BoxFuns.plain(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))) ==
+          None{} : Maybe<&2, T.Bytes()>} &
+        {Ls.Source.bytes(Origin.source(Or.Tried.none{}, n, ds, hs), C.Locals.few()) == Some{w} : Maybe<&2, T.Bytes()>}
+
+# New SPIR-V instance of every_function_has_the_right_origin. Every selected function traces to a book definition or compiler-owned code. Covers both fallbacks and the actual linked module, without any input premise.
+law every_function_has_the_right_origin:
+  Or.Origin(~Nt.Home, ~Origin.build, ~Origin.made, ~Origin.unique, ~Origin.placed, ~Origin.matches)
+
+Bup.Book.prog gets each non-runtime part from a successful lookup of the exact name and side at that same home. Its Homes.parts emits nothing for an absent def or a runtime home, so neither can justify arbitrary bodies. The conjunction of made and unique in each successful branch is the existing Bup.Homes.are_ok. The placement clause uses the Native predicate already used by Program.is_valid. The existing program.prog and program.status laws remain as they are.
+
+6. Demand
+
+src/Demand/spec.bend in the common part. Dm is the actual parameterized src/Demand/impl.bend. X, L, F and B have their existing imports. The sole type change inside Dm.Meta is the replacement of its engine field by E, the selected incremental engine state. Dm.Demand and Dm.Turn carry this same parameter. Their linear solver and cursor fields retain their quantities. Their projections select the same fields. The actual load and compile branches use the chosen engine. Cmd.edit still calls Handle.edit with Cursor.reclaim on this same state.
+
+def Edit.Good(-E: Data, +meta: Dm.Meta<E>, +path: X.Bytes, +bs: X.Bytes, +next: Dm.Meta<E>) -> Type:
+  {Dm.Meta.rev(E, next) == U32.inc(Dm.Meta.rev(E, meta)) : U32} &
+    {Dm.Meta.kept(E, next) == L.Kept.edit(Dm.Meta.kept(E, meta), path, bs) : L.Kept}
+
+# Any real server edit increments the revision and applies exactly this path and replacement to its kept load. Generalizes edit_advances_revision without requiring an initialized engine.
+def Edit.advances(~E: Data, ~step: Dm.Demand<E> -> Dm.Cmd -> Dm.Turn<E>) -> Type:
+  @+meta: Dm.Meta<E> -> @sk: Maybe<&1, F.Kept<B.Kept>> -> @cur: Dm.Cursor -> @+path: X.Bytes -> @+bs: X.Bytes ->
+  Edit.Good(E, meta, path, bs, Dm.Turn.meta(E, step(Dm.Demand{meta, sk, cur}, Dm.Cmd.edit{path, bs})))
+
+Wd, Spd and Pd below are the actual WASM, SPIR-V and paired Demand adapters. Each Server.step is exactly the function passed to that adapter's session entry, including every existing command. Input E includes any host state kept across incremental compiles. For SPIR-V and the pair this includes the persistent patch host, using the same compile and assembly as parts 2 and 3. No separate step for proofs. The WASM specialization keeps Wd.Engine() = En.Engine. Spd.Engine() holds Es.Engine() and the machine, header, indexed slot map and count from J.Host. Pd.Engine() holds Pe.Engine and the two indexed child hosts. These two state types are the concrete ones used by Demand. The product never imports a proof module or stores a history of old replies. D is Demand/spec.
+
+# WASM corollary of edit_advances_revision. The old edit effect holds on the actual selected engine. Preserves both statements of Edit.Good.
+law edit_advances_revision:
+  D.Edit.advances(~Wd.Engine(), ~Wd.Server.step)
+
+# SPIR-V instance of edit_advances_revision. The same edit effect holds with the SPIR-V engine and its host. Covers state kept across edits.
+law edit_advances_revision:
+  D.Edit.advances(~Spd.Engine(), ~Spd.Server.step)
+
+# Pair instance of edit_advances_revision. The same edit effect holds for the single book revision used for both children. Covers the shared front after a paired compile.
+law edit_advances_revision:
+  D.Edit.advances(~Pd.Engine(), ~Pd.Server.step)
+
+These are in the three different entry specifications. The present WASM declaration in the appendix remains the corollary with the existing names at the WASM entry. There is one checked WASM specialization, not a second product statement. The other five Demand laws keep their present text. These edit laws say precisely what the current Demand edit law says. The incremental and server laws separately cover actual patched bytes. They never derive correctness of a module from its revision number.
+
+7. Layout, shared structures and operation costs
+
+Design targets for the implementation. These are costs to measure at two sizes under the existing compile and edit gates. No timing claim has been run. Let d be the index path depth, k the number of new or changed keys including dependent keys, c the work of reselecting affected code, p the number of new patch pieces and b their payload bytes. The cost of parsing the changed input itself is in addition to these terms. Independent child work may overlap after the common Flow part is available. In-order commands, the order of pieces bearing one key and the common final revision are the required order. There is no extra global ordering over unrelated functions.
+
+Load or cold compile uses the common Incremental/Engine/core, Targets/shared/walk, homes, backend and build. Cost follows the loaded bytes, visited dependency edges, generated code and link work. No auxiliary walk to prove origin in product code.
+
+An edit updates the existing name trie, per-home entries and reverse dependencies. Work follows changed names, edges and changed code, O(k*d + c) plus the target linker's affected callers and new placements. A required full compaction or fallback has the full link cost. No replay of previous requests.
+
+A changed placement uses Targets/shared/place and its existing sums, labels and place_laws. The SPIR-V linker can skip unchanged subtrees via Shared/bittree.MonTree. Updating one path costs O(d). Do not reconstruct the layout in the protocol or in Demand.
+
+An incremental compile and each N reply use the existing Session/Server/core command, reply and cut protocol. Keep pending pieces in Shared/queue to avoid appending behind all pending pieces in Server.compiled. Enqueue and dequeue are amortized O(1) per piece, serialization O(p + b) for the pieces sent. Keep piece sizes with pending work. Never count the byte length again inside a loop.
+
+Receiving a patch uses indexed pieces by kind and index, O(p*d + b). The SPIR-V host uses Shared/bittree.BitTree for the slot number. A pair routes the patch by one child tag at each pair level, O(depth of pair) per routing operation. The separate child hosts keep their own indexes. Aggregate sizes can share the placement tree where needed. Materializing a complete requested module costs O(module bytes + indexed pieces) by ordered traversal and only occurs on a request for the complete result. The law-only Host.row and Requests definitions above are declarative reference functions and never the update algorithm.
+
+A G reply is the trie lookup plus the choices in the requested log. W is linear in changed entries and serialized results plus their key paths. No optimization or whole-book scan to answer either. The proof-only replay and origin predicates are erased. Demand edits update the two kept paths and revision, with the existing cursor reclaim cost, and defer compile until requested.
+
+Shared/wire and the existing patch encoding carry the same command and piece fields. Shared/leaf is suitable for independent batches of dirty work before in-order emission. A streaming queue is needed for ordered, partially drained replies. Shared/path lane ownership, linear permission to touch another device's memory and transfer version summaries belong to 3a and 3b. This server stores code and logs and does not traverse runtime values or touch foreign heaps. Do not recreate those mechanisms here.
+
+Appendix. Existing WASM and Demand conclusions from 01b9d427, after the approved 1c parameters. The old names here are local to each source file. In the WASM entry, Dm.Meta, Dm.Demand, Dm.Turn and Dm.Server.step denote their selected WASM forms after the parameterization in part 6. The exact old argument order and the old edit postcondition remain. No other public law is replaced.
+
+src/Incremental/Engine/spec.bend
+
+law incremental_equals_fresh:
+  for +o: Bd.Own
+  for +n: Nat
+  for +xs: List<&2, Step>
+  for +ds: List<&2, Bk.Def>
+  for +same: Books.same(ds, Book.steps(xs, Nil{}))
+  {Session.module(Session.steps(xs, Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}})) == Bui.Book.build(Bui.Own.runtime(o), n, ds) : List<&2, Word(8n)>}
+
+src/Targets/Wasm/spec.bend
+
+law incremental_is_right:
+  for +o: Bd.Own
+  for +n: Nat
+  for +xs: List<&2, Is.Step>
+  for +p: List<&2, Word(8n)>
+  for +ds: List<&2, Bk.Def>
+  for +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}
+  for +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}
+  for +same: Is.Books.same(ds, Is.Book.steps(xs, Nil{}))
+  Right(Is.Session.module(Is.Session.steps(xs, Is.Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}})), p)
+
+law a_client_has_a_right_module:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Sv.Bytes()>
+  for +after: List<&2, Sv.Bytes()>
+  for +p: Sv.Bytes()
+  for +ds: Sv.Book()
+  for once: {Sv.Requests.have_compile(after) == False{} : Bool}
+  for done: {Sv.Replies.are_done(Sv.Server.replies(t, o, n, List.append(&2, Sv.Bytes(), before, Con{Sv.Compile(), after}))) == True{} : Bool}
+  for small: {Sv.Replies.are_small(Sv.Server.replies(t, o, n, List.append(&2, Sv.Bytes(), before, Con{Sv.Compile(), after}))) == True{} : Bool}
+  for +read: {Bk.Book.read(p) == Some{ds} : Maybe<Sv.Book()>}
+  for +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}
+  for +same: Is.Books.same(ds, Sv.Requests.book(before, Nil{}))
+  Right(Sv.Client.module(Sv.Server.replies(t, o, n, List.append(&2, Sv.Bytes(), before, Con{Sv.Compile(), after}))), p)
+
+src/Session/Server/spec.bend
+
+law a_client_has_the_fresh_module:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for +after: List<&2, Bytes()>
+  for once: {Requests.have_compile(after) == False{} : Bool}
+  for done: {Replies.are_done(Server.replies(t, o, n, List.append(&2, Bytes(), before, Con{Compile(), after}))) == True{} : Bool}
+  for small: {Replies.are_small(Server.replies(t, o, n, List.append(&2, Bytes(), before, Con{Compile(), after}))) == True{} : Bool}
+  {Client.module(Server.replies(t, o, n, List.append(&2, Bytes(), before, Con{Compile(), after}))) == Bui.Book.build(Bui.Own.runtime(o), n, Requests.book(before, Nil{})) : Bytes()}
+
+law a_module_has_a_last_part:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  exs m: Nat
+  {Replies.are_done(Server.serves(t, o, n, Requests.whole(before, m))) == True{} : Bool}
+
+law the_server_tells_the_log:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  for +quiet: List<&2, Bytes()>
+  for only: {Requests.are_quiet(quiet) == True{} : Bool}
+  for +value: Bool
+  for +k: List<&2, Word(8n)>
+  Tells(Replies.last(Server.serves(t, o, n, Requests.log(before, quiet, value, k))),
+    Bui.Own.runtime(o), Used(Bui.Own.runtime(o), n, Requests.book(before, Nil{})), Requests.book(before, Nil{}), Side.of(value), k)
+
+law an_untouched_group_is_not_optimized_again:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  for +ks: Names()
+  for apart: {Book.is_apart(Requests.book(before, Nil{}), ks) == True{} : Bool}
+  for +edits: List<&2, Bytes()>
+  for keep: Requests.keep(edits, ks, Requests.book(before, Nil{}))
+  exs ms: List<&2, Sv.Made>
+  exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sc.Reply.made{ms}) : Bytes()}
+  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bui.Known.fresh(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}
+
+src/Targets/Wasm/Build/spec.bend
+
+law the_log_is_the_truth:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +s: Nt.Side
+  for +d: Bk.Def
+  exs lg: Maybe<&2, List<&2, Dr.Choice>>
+  Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(Bd.Known.of(~Tune.limits(), n, ds), s, d)), lg) &
+    {Known.replay(Bd.Known.of(~Tune.limits(), 0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Bd.Known.of(~Tune.limits(), n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+
+law every_function_has_the_right_origin:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  exs c: Tried
+  exs ps: List<&2, Nu.Part>
+  Parts.are_made(ps, Tried.made(c, n, ds), Bd.Defs.of(ds)) &
+    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}]) == True{} : Bool} &
+    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}, ps}) &
+    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds)) ==
+      Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)} : Maybe<&2, List<&2, Function>>}
+
+src/Demand/spec.bend
+
+law edit_advances_revision:
+  for +meta: Dm.Meta
+  for sk: Maybe<&1, F.Kept<B.Kept>>
+  for cur: Dm.Cursor
+  for +path: X.Bytes
+  for +bs: X.Bytes
+  Edit.Good(meta, path, bs, Dm.Turn.meta(Dm.Server.step(Dm.Demand{meta, sk, cur}, Dm.Cmd.edit{path, bs})))
+
+
+NEEDS SUPERVISOR: 13. Approve the shared and closed laws, Demand edit and paired edit text in approve-3c.txt and the SPIR-V relation in approve-3c-relocation.txt, subject to the 3b review of the actual resident entry?

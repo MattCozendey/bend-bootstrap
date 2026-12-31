@@ -1,0 +1,8 @@
+Windows free 8.520155E+09 B. bbmerge-458d3152166e47efb45d0ff7a4fe7ba3 1200M. REPOS\bend-bootstrap\.cache\merge\coord-scratch. bash REPOS/bend-bootstrap/.cache/merge/coord-duty.sh
+start 2026-12-30T21:35:23-03:00
+== raw_loop
+DONE ok=8 fail=0 trusted=837 in 0.0s
+== raw_fall
+DONE ok=6 fail=0 trusted=855 in 0.0s
+exit 0 at 2026-12-30T21:36:45-03:00
+392028160

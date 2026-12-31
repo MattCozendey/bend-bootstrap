@@ -1,0 +1,39 @@
+count: book 15148 bytes | today 1138024021 steps, 214188 bytes | lanes 1600832312 steps, 437852 bytes | 40.7% more steps
+147.8 M more: ../../../Shared/shared:Word.high (141.6 -> 289.4)
+69.9 M more: ../Shader/impl:Ks.id (10.3 -> 80.2)
+48.3 M more: rt Rt.move (41.8 -> 90.1)
+42.2 M more: rt Rt.scan (36.6 -> 78.8)
+35.1 M more: ../Shader/impl:Ks.with (5.0 -> 40.1)
+27.5 M more: rt Rt.slide (20.0 -> 47.5)
+27.1 M more: rt Rt.follow (22.8 -> 49.9)
+19.3 M more: ../Build/impl:U32.bytes (18.5 -> 37.9)
+11.4 M more: rt Rt.output (10.9 -> 22.3)
+4.6 M more: List.length (8.0 -> 12.7)
+3.6 M more: ../Shader/impl:Exp.put (1.0 -> 4.6)
+3.4 M more: ../Build/impl:Words.bytes (3.3 -> 6.7)
+3.1 M more: List.reverse.go (1.9 -> 5.0)
+2.6 M more: ../Shader/impl:Words.push (0.7 -> 3.4)
+2.5 M more: ../Machine/group:Group.index (0.0 -> 2.5)
+2.4 M more: rt Rt.split (0.4 -> 2.8)
+1.5 M more: ../Shader/impl:Code.out (0.4 -> 1.9)
+1.4 M more: ../Build/group:Words.flags (0.0 -> 1.4)
+1.4 M more: ../Machine/impl:Lane.exp.qv (0.0 -> 1.4)
+0.7 M more: ../Build/group:Words.marks (0.0 -> 0.7)
+0.5 M more: ../Shader/impl:Exp.ks (0.2 -> 0.7)
+0.5 M more: ../Machine/impl:Lane.code.qv (0.0 -> 0.5)
+0.4 M more: ../Code/impl:Exp.put (5.5 -> 5.9)
+0.4 M more: ../Link/impl:Words.link (5.9 -> 6.3)
+0.3 M more: ../../../Compiler/Select/impl:Code.join (0.3 -> 0.6)
+today's largest
+675.4 M rt Rt.array.fill
+141.6 M ../../../Shared/shared:Word.high
+41.8 M rt Rt.move
+36.6 M rt Rt.scan
+22.8 M rt Rt.follow
+20.0 M rt Rt.slide
+18.5 M ../Build/impl:U32.bytes
+10.9 M rt Rt.output
+10.3 M ../Shader/impl:Ks.id
+8.9 M ../../../Solver/Core/read:Token.of
+8.0 M List.length
+6.5 M rt Rt.tidy.clear

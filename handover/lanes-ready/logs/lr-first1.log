@@ -1,0 +1,43 @@
+Intel 20 want 77 4246763273
+  asks 1 {"code":0,"out":[77,4246763273,9],"wall":895.1,"compile":37.035,"run":22.062,"n":67}
+  asks 2 {"code":0,"out":[77,4246763273,1],"wall":749.1,"compile":1.626,"run":5.483,"n":7}
+  asks 3 {"code":0,"out":[77,4246763273,1],"wall":982,"compile":1.201,"run":3.353,"n":7}
+  jumps 1 {"code":0,"out":[77,3399221055,0],"wall":955.6,"compile":13.589,"run":17.996,"n":2}
+  jumps 2 {"code":0,"out":[77,3399221055,0],"wall":1720.2,"compile":6.196,"run":35.002,"n":2}
+  alone, module 0 is the big one, cached: {"code":1,"out":[],"wall":1574.9,"err":"spvhost: unsupported: 12 bytes at 0, in a memory of 0 pages"}
+Intel 1000 want 77 693999853
+  asks 1 {"code":0,"out":[77,693999853,22],"wall":1212,"compile":1.048,"run":298.029,"n":301}
+  asks 2 {"code":0,"out":[77,693999853,1],"wall":515.1,"compile":1.687,"run":3.685,"n":7}
+  asks 3 {"code":0,"out":[77,693999853,2],"wall":869.7,"compile":0.811,"run":4.902,"n":11}
+  jumps 1 {"code":0,"out":[77,2399395254,0],"wall":3173.1,"compile":1.006,"run":721.304,"n":2}
+  jumps 2 {"code":0,"out":[77,2399395254,0],"wall":2200.5,"compile":1.088,"run":33.631,"n":2}
+  alone, module 0 is the big one, cached: {"code":1,"out":[],"wall":1685,"err":"spvhost: unsupported: 12 bytes at 0, in a memory of 0 pages"}
+Intel 8000 want 77 3441976413
+  asks 1 {"code":0,"out":[77,3441976413,127],"wall":5047.9,"compile":22.178,"run":2384.691,"n":8386}
+  asks 2 {"code":0,"out":[77,3441976413,3],"wall":913.9,"compile":1.662,"run":8.375,"n":16}
+  asks 3 {"code":0,"out":[77,3441976413,2],"wall":988.9,"compile":1.834,"run":6.511,"n":11}
+  jumps 1 {"code":0,"out":[77,4207777703,0],"wall":3510.3,"compile":1.663,"run":2098.662,"n":2}
+  jumps 2 {"code":0,"out":[77,4207777703,0],"wall":955.1,"compile":1.946,"run":6.198,"n":2}
+  alone, module 0 is the big one, cached: {"code":1,"out":[],"wall":897.2,"err":"spvhost: unsupported: 12 bytes at 0, in a memory of 0 pages"}
+NVIDIA 20 want 77 4246763273
+  asks 1 {"code":0,"out":[77,4246763273,10],"wall":3333.7,"compile":390.776,"run":19.965,"n":79}
+  asks 2 {"code":0,"out":[77,4246763273,1],"wall":954.9,"compile":2.282,"run":5.033,"n":7}
+  asks 3 {"code":0,"out":[77,4246763273,2],"wall":1052.4,"compile":2.653,"run":5.608,"n":11}
+  jumps 1 {"code":0,"out":[77,3399221055,0],"wall":1082.4,"compile":74.592,"run":17.283,"n":2}
+  jumps 2 {"code":0,"out":[77,3399221055,0],"wall":970.2,"compile":2.147,"run":4.154,"n":2}
+  alone, module 0 is the big one, cached: {"code":1,"out":[],"wall":950.8,"err":"spvhost: unsupported: 12 bytes at 0, in a memory of 0 pages"}
+NVIDIA 1000 want 77 693999853
+  asks 1 {"code":0,"out":[77,693999853,41],"wall":1066.8,"compile":2.469,"run":213.834,"n":947}
+  asks 2 {"code":0,"out":[77,693999853,2],"wall":1003,"compile":2.395,"run":5.384,"n":11}
+  asks 3 {"code":0,"out":[77,693999853,2],"wall":925.7,"compile":2.532,"run":6.673,"n":11}
+  jumps 1 {"code":0,"out":[77,2399395254,0],"wall":768.1,"compile":5.034,"run":191.945,"n":2}
+  jumps 2 {"code":0,"out":[77,2399395254,0],"wall":511.5,"compile":2.266,"run":4.514,"n":2}
+  alone, module 0 is the big one, cached: {"code":1,"out":[],"wall":429.9,"err":"spvhost: unsupported: 12 bytes at 0, in a memory of 0 pages"}
+NVIDIA 8000 want 77 3441976413
+  asks 1 {"code":0,"out":[77,3441976413,136],"wall":2263,"compile":2.409,"run":1794.246,"n":9592}
+  asks 2 {"code":0,"out":[77,3441976413,4],"wall":541.8,"compile":2.747,"run":8.357,"n":22}
+  asks 3 {"code":0,"out":[77,3441976413,4],"wall":574.8,"compile":5.538,"run":11.004,"n":22}
+  jumps 1 {"code":0,"out":[77,4207777703,0],"wall":2437.5,"compile":7.088,"run":1956.919,"n":2}
+  jumps 2 {"code":0,"out":[77,4207777703,0],"wall":883.8,"compile":1.829,"run":7.348,"n":2}
+  alone, module 0 is the big one, cached: {"code":1,"out":[],"wall":912,"err":"spvhost: unsupported: 12 bytes at 0, in a memory of 0 pages"}
+exit 0, peak 325959680 bytes

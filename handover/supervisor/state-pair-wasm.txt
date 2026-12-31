@@ -1,0 +1,9 @@
+STATE of pair-wasm (branch merge/pair-wasm, worktree bb-merge/pair-wasm). 2026-12-30, 21:45
+COMMITS 23c63f25 (loads and stores; keep.bend and still.bend after main's text), 86849840 (joined with main-line d9f93510). Not committed: grows, step, calls, guard in Wasm/Model/proofs.
+DONE, by chk.sh only (no run of our solver over them yet): keep 41, still 86, narrow 23, stores 27, writes 25, steps 29 (load, store, vstore, vstore_lane, fill, copy, init), grows 22 in parts (both forms of grow).
+WRITTEN, NOT CHECKED: step.bend (step.keeps = fact 2 for Wasm.step), calls.bend (walk.keeps, function.keeps), guard.bend (fact 1: forbidden, function.same, function.free, free).
+OPEN 1. "a template argument that depends on a run-time value": the pair files do not get into the book. The supervisor runs the 8 roots on GitHub. pw-diag.sh makes a front end that prints the def.
+     2. Start.sized, Drive.sized, Drive.keeps. A machine that has not started needs: a valid module has at most 2^16 (2^48) pages.
+     3. Drive is the session: NOT started. Owed only if raw.ts runs the coordinator through Wasm.drive (asked ac653c653e2feb375).
+SCRIPTS pw-ck.sh NAME FILE REGEX.. (small check), pw-book.sh FILE.. (book of one file), pw-run.sh NAME -Small|-Light COMMAND, pw-diag.sh.
+TRAPS 2^48: state the lemma over k with k == Bits(w), or the checker counts. Two jobs must not share a WSL folder (WD=...).

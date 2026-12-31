@@ -1,0 +1,162 @@
+Windows free 6.504235E+09 B. bbmerge-201dacb46b91410e8085a1005260b53d 3400M. WORKTREE. CHK_TIMEOUT=200 bash WSL_WORKTREE/.cache/merge/chkset.sh WSL_WORKTREE/.cache/merge/list-reg.txt
+start 2026-12-30T21:20:10-03:00
+synced /var/tmp/bbmerge-3cl-laws-WoKVxmwK
+PREFLIGHT OK: 0 issues across 73 file(s).
+== src/Incremental/Engine/proofs/all_facts.bend 
+DONE ok=21 fail=0 trusted=9023 in 0.2s
+== src/Incremental/Engine/proofs/all_homes.bend 
+DONE ok=18 fail=0 trusted=9005 in 0.1s
+== src/Incremental/Engine/proofs/all_labels.bend 
+DONE ok=30 fail=0 trusted=7154 in 0.1s
+== src/Incremental/Engine/proofs/all_laws.bend 
+DONE ok=9 fail=0 trusted=9074 in 0.1s
+== src/Incremental/Engine/proofs/all_on.bend 
+DONE ok=7 fail=0 trusted=6647 in 0.0s
+== src/Incremental/Engine/proofs/all_way.bend 
+DONE ok=11 fail=0 trusted=9012 in 0.2s
+== src/Incremental/Engine/proofs/group_work.bend 
+DONE ok=26 fail=0 trusted=35768 in 0.4s
+== src/Incremental/Engine/proofs/host_fresh.bend 
+DONE ok=12 fail=0 trusted=9089 in 0.1s
+== src/Incremental/Engine/proofs/host_good.bend 
+DONE ok=40 fail=0 trusted=9621 in 0.2s
+== src/Incremental/Engine/proofs/host_module.bend 
+DONE ok=28 fail=0 trusted=10557 in 0.5s
+== src/Incremental/Engine/proofs/host_nums.bend 
+DONE ok=67 fail=0 trusted=8973 in 0.2s
+== src/Incremental/Engine/proofs/host_slot.bend 
+DONE ok=30 fail=0 trusted=9661 in 0.3s
+== src/Incremental/Engine/proofs/host_turns.bend 
+DONE ok=49 fail=0 trusted=10498 in 0.7s
+== src/Incremental/Engine/proofs/law_compile.bend 
+DONE ok=40 fail=0 trusted=35512 in 2.9s
+== src/Incremental/Engine/proofs/laws.bend 
+DONE ok=43 fail=0 trusted=7287 in 0.1s
+== src/Incremental/Engine/proofs/one_facts.bend 
+DONE ok=27 fail=0 trusted=9121 in 0.1s
+== src/Incremental/Engine/proofs/one_module.bend 
+DONE ok=15 fail=0 trusted=9249 in 0.1s
+== src/Incremental/Engine/proofs/prog_held.bend 
+DONE ok=94 fail=0 trusted=11521 in 0.5s
+== src/Incremental/Engine/proofs/prog_items.bend 
+DONE ok=19 fail=0 trusted=7220 in 0.1s
+== src/Incremental/Engine/proofs/prog_laws.bend 
+DONE ok=23 fail=0 trusted=11650 in 0.8s
+== src/Incremental/Engine/proofs/prog_looked.bend 
+DONE ok=37 fail=0 trusted=7604 in 0.1s
+== src/Incremental/Engine/proofs/prog_one.bend 
+DONE ok=42 fail=0 trusted=7330 in 0.2s
+== src/Incremental/Engine/proofs/prog_test.bend 
+DONE ok=68 fail=0 trusted=11615 in 0.3s
+== src/Incremental/Engine/proofs/prog_walk.bend 
+DONE ok=33 fail=0 trusted=10930 in 0.2s
+== src/Incremental/Engine/proofs/quiet_code.bend 
+DONE ok=67 fail=0 trusted=10141 in 1.0s
+== src/Incremental/Engine/proofs/quiet_home.bend 
+DONE ok=25 fail=0 trusted=10307 in 0.5s
+== src/Incremental/Engine/proofs/quiet_num.bend 
+DONE ok=17 fail=0 trusted=9661 in 0.3s
+== src/Incremental/Engine/proofs/quiet_out.bend 
+DONE ok=35 fail=0 trusted=7641 in 0.1s
+== src/Incremental/Engine/proofs/quiet_place.bend 
+DONE ok=22 fail=0 trusted=7838 in 0.0s
+== src/Incremental/Engine/proofs/session.bend 
+DONE ok=59 fail=0 trusted=34353 in 0.7s
+== src/Incremental/Engine/proofs/tab_laws.bend 
+DONE ok=40 fail=0 trusted=7994 in 1.1s
+== src/Incremental/Engine/proofs/turn_compile.bend 
+DONE ok=8 fail=0 trusted=11778 in 0.4s
+== src/Incremental/Engine/proofs/turn_homes.bend 
+DONE ok=49 fail=0 trusted=8956 in 0.3s
+== src/Incremental/Engine/proofs/turn_lock.bend 
+DONE ok=33 fail=0 trusted=8034 in 0.3s
+== src/Incremental/Engine/proofs/turn_move.bend 
+DONE ok=32 fail=0 trusted=8034 in 0.4s
+== src/Incremental/Engine/proofs/turn_new.bend 
+DONE ok=19 fail=0 trusted=8076 in 0.2s
+== src/Incremental/Engine/proofs/turn_next.bend 
+DONE ok=10 fail=0 trusted=12012 in 0.6s
+== src/Incremental/Engine/proofs/turn_of.bend 
+DONE ok=32 fail=0 trusted=11727 in 0.4s
+== src/Incremental/Engine/proofs/turn_plain.bend 
+DONE ok=21 fail=0 trusted=11706 in 0.4s
+== src/Incremental/Engine/proofs/turns.bend 
+DONE ok=17 fail=0 trusted=7008 in 0.0s
+== src/Session/Server/proofs/engine.bend 
+DONE ok=19 fail=0 trusted=35879 in 0.5s
+== src/Session/Server/proofs/logs.bend 
+SLOW made.tells 40241ms
+DONE ok=56 fail=0 trusted=35840 in 40.9s
+== src/Session/Server/proofs/sized.bend 
+DONE ok=23 fail=0 trusted=11392 in 0.2s
+== src/Session/Server/proofs/untouched.bend 
+DONE ok=59 fail=0 trusted=36496 in 0.4s
+== src/Targets/Wasm/Build/proofs/plain.bend 
+DONE ok=26 fail=0 trusted=35026 in 1.6s
+== src/Targets/Wasm/Build/proofs/plain_distinct.bend 
+DONE ok=40 fail=0 trusted=34578 in 0.5s
+== src/Targets/Wasm/Build/proofs/plain_fits.bend 
+DONE ok=33 fail=0 trusted=34657 in 0.9s
+== src/Targets/Wasm/Build/proofs/plain_labs.bend 
+DONE ok=23 fail=0 trusted=8526 in 0.1s
+== src/Targets/Wasm/Build/proofs/plain_sum.bend 
+DONE ok=37 fail=0 trusted=8273 in 0.1s
+== src/Targets/Wasm/Build/proofs/walk_same.bend 
+DONE ok=8 fail=0 trusted=6963 in 0.0s
+== src/Targets/Wasm/Link/proofs/fn_laws.bend 
+==== FAIL count.le
+97>|       count.if(Hm.Home.cmp(h, i), i, p, o, rest, h, e, q => count.le(rest, h, o, q))
+expected a defined name
+observed Hm.Home.cmp
+DONE ok=18 fail=1 trusted=8562 in 0.1s
+error: script "chkdefs" exited with code 1
+FAILED src/Targets/Wasm/Link/proofs/fn_laws.bend (last: CHECK ../numbers:two_functions_have_two_numbers)
+== src/Targets/Wasm/Link/proofs/homes_find.bend 
+DONE ok=30 fail=0 trusted=9007 in 0.1s
+== src/Targets/Wasm/Link/proofs/labels_there.bend 
+DONE ok=14 fail=0 trusted=7447 in 0.0s
+== src/Targets/Wasm/Link/proofs/module_laws.bend 
+CHK.SH: KILLED (RSS 3239788KB > 3100000KB). The last CHECK line above is the culprit.
+error: script "chkdefs" was terminated by signal SIGTERM (Polite quit request)
+FAILED src/Targets/Wasm/Link/proofs/module_laws.bend (last: CHECK ../numbers:a_module_that_fits_is_small)
+== src/Targets/Wasm/Link/proofs/num_again.bend 
+DONE ok=51 fail=0 trusted=7357 in 0.1s
+== src/Targets/Wasm/Link/proofs/num_at.bend 
+DONE ok=23 fail=0 trusted=8273 in 0.1s
+== src/Targets/Wasm/Link/proofs/num_count.bend 
+DONE ok=11 fail=0 trusted=6710 in 0.0s
+== src/Targets/Wasm/Link/proofs/num_edit.bend 
+DONE ok=60 fail=0 trusted=6564 in 0.3s
+== src/Targets/Wasm/Link/proofs/num_func.bend 
+DONE ok=28 fail=0 trusted=6435 in 0.1s
+== src/Targets/Wasm/Link/proofs/num_known.bend 
+DONE ok=41 fail=0 trusted=7833 in 0.1s
+== src/Targets/Wasm/Link/proofs/num_many.bend 
+DONE ok=56 fail=0 trusted=7897 in 0.1s
+== src/Targets/Wasm/Link/proofs/num_mem.bend 
+DONE ok=31 fail=0 trusted=6678 in 0.2s
+== src/Targets/Wasm/Link/proofs/num_members.bend 
+DONE ok=56 fail=0 trusted=8314 in 0.5s
+== src/Targets/Wasm/Link/proofs/num_new.bend 
+DONE ok=20 fail=0 trusted=7769 in 0.1s
+== src/Targets/Wasm/Link/proofs/num_old.bend 
+DONE ok=40 fail=0 trusted=7188 in 0.1s
+== src/Targets/Wasm/Link/proofs/num_pages.bend 
+DONE ok=114 fail=0 trusted=6989 in 0.3s
+== src/Targets/Wasm/Link/proofs/num_puts.bend 
+DONE ok=24 fail=0 trusted=8060 in 0.1s
+== src/Targets/Wasm/Link/proofs/num_same.bend 
+DONE ok=8 fail=0 trusted=7103 in 0.1s
+== src/Targets/Wasm/Link/proofs/num_state.bend 
+DONE ok=13 fail=0 trusted=6697 in 0.0s
+== src/Targets/Wasm/Link/proofs/num_step.bend 
+DONE ok=13 fail=0 trusted=7449 in 0.2s
+== src/Targets/Wasm/Link/proofs/num_total.bend 
+DONE ok=15 fail=0 trusted=8028 in 0.1s
+== src/Targets/Wasm/Link/proofs/num_whole.bend 
+DONE ok=55 fail=0 trusted=8218 in 0.5s
+== src/Targets/shared/proofs/registry.bend 
+DONE ok=53 fail=0 trusted=5721 in 0.1s
+oom_kill 0
+exit 1 at 2026-12-30T21:28:48-03:00
+3533881344

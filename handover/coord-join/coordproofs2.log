@@ -1,0 +1,16 @@
+Windows free 6.76495E+09 B. bbmerge-fd64b9e9fa6144058ff563aa00b1ca31 1200M. REPOS\bb-merge\coord-join. bash REPOS/bend-bootstrap/.cache/merge/coord-proofs.sh
+start 2026-12-30T22:04:50-03:00
+== src/Targets/Pair/Model/zz_restores.bend
+DONE ok=4 fail=0 trusted=2661 in 0.0s
+== src/Targets/Pair/steps.bend
+DONE ok=4 fail=0 trusted=759 in 0.0s
+== src/Targets/Pair/live.bend
+DONE ok=2 fail=0 trusted=767 in 0.0s
+== src/coordinator.bend
+DONE ok=2 fail=0 trusted=772 in 0.0s
+== src/Targets/Pair/Model/shipped.bend
+DONE ok=14 fail=0 trusted=2822 in 0.1s
+== src/Targets/Pair/Model/proofs/shipped.bend
+DONE ok=7 fail=0 trusted=3318 in 0.1s
+exit 0 at 2026-12-30T22:05:10-03:00
+132730880

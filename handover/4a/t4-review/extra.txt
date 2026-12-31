@@ -1,0 +1,15 @@
+APPROVED CHANGES ON OTHER TRACKS, NOT ON THIS BRANCH (so not judged above; they must be judged again after the join)
+- Q14, three SPIR-V link laws (a_run_ends_only_as, _when, _with_enough_memory): a schedule of widths. Stronger. On 3a.
+- Q36, the WASM call loop with an observer: it needs a proof that it equals the loop without one.
+- Q38, Spirv.put tests the true length and not the rounded one: a change of the TRUSTED MODEL, so DIFFERENT on inputs just below 4 GiB, with no change of a law's text.
+- Q20 (1c): Known.fresh, Tune.limits and Tune.layout in three laws.
+
+NEW LAWS, WITH NO LINE IN frozen/ (additions, no old text)
+- Targets/Wasm/spec right and Targets/Spirv/spec right: they carry laws 5, 6 and 8 to 11.
+- Compiler/Native/calls a_fork_needs_both_calls, Targets/Pair/partner an_offer_is_enough, Targets/shared/reach handover_keeps_the_current_value.
+- Lean: written_is_right, wasm_is_right, spirv_is_right.
+
+LAWS THAT WERE NEVER FROZEN: 367 names at main, 363 now. The eight names that are gone are the old one-run and session laws of both targets, now in right.
+Of the others, one text changed by more than names or types that moved: the_turns_numbers asks fits(32, u) where it asked fits(32, 1 + u), so it is stronger.
+
+IS A THEOREM OR LAW OF MAIN GONE, UNDER ANY NAME? No public theorem of Lean is gone: all 33 frozen ones are there, and none of the 44 names that are gone (of 1757) was marked sound; they are internal lemmas about Wasm.run, Program.gives and the pair Or. Of the laws of Bend, 8 names (12 texts) are gone, and all 12 are proven again from right in old-texts/.

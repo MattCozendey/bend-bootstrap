@@ -1,0 +1,28 @@
+Pair 2. The bound of the SPIR-V reader (src/Targets/Spirv/Model/host.bend, Spirv.slice). The text changes, the meaning does not. NOT applied yet.
+
+Reason: no proof about this reader can be checked with the present text. The checker unfolds Spirv.slice on both sides of an equation and then
+compares 1n+U32.to_nat(4294967295) with itself, one successor at a time: 4 billion steps. Even {Spirv.slice(a, n, b) == its own body} by {==}
+is stopped at 3.2 GB (log prall2). subrange.closed for SPIR-V (question 41) needs such a proof.
+
+OLD
+def Spirv.slice(+a: Nat, +n: Nat, +b: Mm.Buffer) -> Maybe<&2, T.Bytes()>:
+  limit = Nat.min(Nat.mul(4n, U32.to_nat(Mm.Buffer.size(b))), 1n+U32.to_nat(4294967295))
+  +skip = Nat.mod(a, 4n)
+  +size = Nat.add(n, skip)
+  Bool.pick(Unit -> Maybe<&2, T.Bytes()>, Nat.is_le(Nat.add(a, n), limit),
+  (the rest is the same)
+
+NEW
+def Spirv.slice(+a: Nat, +n: Nat, +b: Mm.Buffer) -> Maybe<&2, T.Bytes()>:
+  +end = Nat.add(a, n)
+  +skip = Nat.mod(a, 4n)
+  +size = Nat.add(n, skip)
+  Bool.pick(Unit -> Maybe<&2, T.Bytes()>, Nat.is_le(end, Nat.mul(4n, U32.to_nat(Mm.Buffer.size(b)))) && S.Spirv.input.fits(Nat.sub(end, 1n)),
+  (the rest is the same)
+
+Why the meaning is the same: end <= min(4 * words, 2^32) is end <= 4 * words and end <= 2^32. S.Spirv.input.fits(m) says that m is a 32-bit
+number, so m <= 2^32 - 1. With m = end - 1 (0 for end = 0) this is end <= 2^32. This step is by hand: the equation of old and new cannot be
+checked for the same reason as above. The number of lines stays the same (one goes, one comes).
+
+Checked in a scratch copy, not in the source: subrange.closed for the NEW reader, 7 ok, 0 fail, 86 MB (log prslice1).
+The WASM reader stays as it is: its closure is proven with the present text, 6 ok, 0 fail (log prwasm1; the count includes 3 helpers).

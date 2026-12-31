@@ -1,0 +1,56 @@
+SIZE TRACK: a smaller book, and the memory that front.wasm needs. Written at the handover. All tools are in handover/size/ (each head says its use).
+
+STATE
+Branch merge/size = f0be94d2, the same as main-line at that moment. It has NO work of its own that is not joined; nothing is uncommitted.
+- DONE and joined (d9f93510): large numbers in proofs have names, src/Shared/proofs/nums.bend. A number is written into the book as that many nodes (13 bytes each), above 4096 as
+  q*4096+r, about 53 KB for each use. Book 283,984,729 -> 199,591,631 bytes. Judged by our own solver on GitHub: 83,673 of 83,673, 147 s (main-line before: 132 to 158 s).
+  5,960 defs changed, 4,273 statements of lemmas, each only by the name of a number (size-audit.py writes the numbers back and compares the text; the supervisor checked it with a script of his own).
+- NOT measured: the time of the Lean kernel after it (condition of decision 108: at most 652 s with one thread, +2%). OWED.
+- Branch merge/check: no commit of this track. tools/check.ts (bun run solvercheck) was written by the supervisor, it is on main-line.
+
+IN WORK: where I stopped
+1. Trial on the copies of src/Book/proofs/view_term.bend (17 MB of the book of bbe18796, the largest part left). Tried on ONE caller, bound_shift in src/Theory/proofs/free.bend:
+   its 8 long lambdas after ~ became top-level defs, called through short lambdas. Patch: handover/size/trial-bound_shift.patch. RESULT: IT SAVES NOTHING.
+   Book of that file 14,301,586 -> 14,313,650 bytes (+12,064), all copies of view_term unchanged to the byte (8,445,991). Our solver accepts it (1,992 of 1,992). So it is not in the branch.
+   What I conclude, not proven: front.wasm unfolds a def without a match in a ~ argument, so its name never reaches the copy.
+   Next steps: (a) the same with defs that match on a datatype (as shift.p in src/Compiler/Facts/proofs/used_run.bend): are its copies smaller? size-inst.py and size-callers.py tell;
+   (b) if not, one general proof in place of a template: the templates need ~ because a proof that is a function cannot be used twice; a type or an equation can be an erased parameter;
+   (c) else leave it. src/Book is protected: only the files of the callers may change (about 40; free 2.2 MB, meta_subst 1.8, solver_reach 0.9, term_refs 0.9). Report before going on.
+2. The explosion of 3c-log in front.wasm. My search is HELD by order until the run of its repair ends (fill of the_log_is_the_truth in src/Targets/Wasm/Build/proof.bend).
+   If that does not help: size-prune.py TREE cut:REGEX takes chosen defs out with all that use them; size-cuts.txt has 17 cuts, with a control "none". No yml was written for it, no cut was run.
+
+MEMORY OF front.wasm: what holds, and what was wrong
+- "Memory at the end" is what the runtime TOOK, not what it NEEDS. Need = the smallest limit with which it still ends: size-cap.ts.
+- main-line d9f93510, src/main.bend: ends with 3,000 MiB in 180 s and with 2,600 MiB in 329 s (limit of the machine 4,096). Reading alone ends with 1,750. There is no wall for main-line.
+- 3c-log 790b9d0b and 7 older commits of it (0fbdffad to 2f37a181): out of memory at 4,096. control-main ended and control-3c failed in the same run (52875268842), so that run is evidence. It shows only: the cause is
+  not in files that only Targets/Spirv/proof.bend or only Demand/proof.bend brings in.
+- WRONG and taken back by me: "1 MB less source saves 65 MB"; "main-line stands at the wall" (decision 140); the suspicion of targets/shared/proofs/log.bend by time;
+  all runs with OPEN=1 before 22:1x (52873547615, 52874381113): my tool made the 54 bodyless laws of Base call themselves. Repaired in size-mem.ts.
+  "No single root is guilty": the jobs no-server and no-server-engine-demand took nothing out but Demand, since Targets/Wasm/proof.bend imports the server and the engine itself.
+  e59b4444 is no good commit: it ends with an error of its own ("a term with no known type").
+- A root whose template has no concrete user stops early with "no term was found for the type of X~name". That says nothing about what comes after it.
+
+IDEAS, DEAD ENDS, TRAPS
+- What is left in the book (size-shape.txt, bbe18796 with numbers as names, 179 MB): copies of templates 49 MB, of them view_term 17.0, Compiler/Flow/proofs/view 2.5;
+  Spirv/Link/proofs/ins_step 2.4 (no copies). Names of defs are 120 MB of the text, so shorter paths would help, but nobody may rename for that.
+- Literals of 8 or more outside proof files: 15.8 MB (laws, models, impl). Not to be touched.
+- "Unused" lists (size-prune.py list, size-dead.py) mean: not used below src/main.bend. Other programs use such defs: front, server, server_spirv, demand, demand_spirv, partner,
+  coordinator, tests. Never delete by these lists.
+- There are two files nums.bend: src/Shared/proofs/nums.bend (the names) and src/Targets/Spirv/Link/proofs/nums.bend (something else).
+- size-lawreach.txt (defs that the meaning of a law reaches, never changed by the script) was made from the book of bbe18796. Newer laws are missing in it. Make it again from a newer whole book:
+  python size-lawreach.py BOOK SRC size-lawreach.txt. OWED before the script runs on new law files.
+- Our own solver judges each def ALONE: a def above a refused def is still found.
+- src/Front/Emit/impl.bend splits numbers at 4096 because `bend -o` does (submodule, protected). Do not propose it.
+
+DECISIONS THAT BIND
+- 108: names of numbers in proofs only, by a script that can run again; no law, type, impl file, model or def that a law's meaning reaches; checking time may not grow.
+- 122 and rule: src/solver_contract, src/Book and bend stay byte for byte. My first join broke that (c2cb5304, repaired in d9f93510); the scripts skip them now and the audit fails on them.
+- The order to stop tools/check.ts from this track, and to hold the 3c search. Deletion of chk.sh was ordered and then stopped by the owner: it stays.
+
+RUN (from the root of the repo, TRACK = a worktree with its work committed)
+  Join main-line so that names of numbers never conflict:   python handover/size/size-join.py TRACK merge/main-line     (no commit; read the audit line, then git commit)
+  After real conflicts, or for new proofs:                  python handover/size/size-join.py TRACK
+  It needs the files size-join, size-driver, size-names, size-nums, size-audit (.py) and size-lawreach.txt in ONE folder.
+  Bytes by def: size-defs.py BOOK PART. Copies: size-inst.py, size-callers.py. Two books: size-cmp.py OLD NEW. One file, book and solver: size-trial.sh NAME ROOT (in the checkout, bend/ filled).
+  Memory needed: CAPS=3000,2600 bun size-cap.ts ROOT in the checkout. On GitHub: size-memory.yml and size-drops.yml, only on the branch checks/memory, only the supervisor pushes.
+  The .sh files take HERE, TREES, REPOS and GH_REPO_NAME from the environment. After the paths were replaced they were only checked for syntax, not run.

@@ -1,0 +1,100 @@
+
+warning: multiple fields are never read
+  --> src\gpu.rs:36:42
+   |
+36 | ...ct Gpu { pub d: ash::Device, pub mem: vk::PhysicalDeviceMemoryProperties, pub q: vk::Queue, pub pool: vk::CommandPool, pub name: String, pub limits: vk::PhysicalDeviceLimits, pub stamp_bits: u32, i: a...
+   |       --- fields in this struct     ^^^                                          ^                 ^^^^                       ^^^^              ^^^^^^                                ^^^^^^^^^^       ^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `free` is never used
+  --> src\gpu.rs:62:19
+   |
+38 | impl Gpu {
+   | -------- method in this implementation
+...
+62 |     pub unsafe fn free(self) {
+   |                   ^^^^
+
+warning: `probe` (bin "probe") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 30.77s
+Intel 20 678 words
+  f: PIPELINE_COMPILE_REQUIRED module 0.01 ms, all 0.04 ms
+  f: PIPELINE_COMPILE_REQUIRED module 0.00 ms, all 0.00 ms
+  n: ready module 0.00 ms, all 13.11 ms
+  f: ready module 0.01 ms, all 0.02 ms
+  n: ready module 0.00 ms, all 0.00 ms
+Intel 20 678 words
+  f: ready module 0.02 ms, all 0.27 ms
+  n: ready module 0.01 ms, all 0.02 ms
+  f: ready module 0.00 ms, all 0.01 ms
+Intel 20 678 words
+  n: ready module 0.02 ms, all 0.34 ms
+  f: ready module 0.01 ms, all 0.01 ms
+Intel 2000 38298 words
+  f: PIPELINE_COMPILE_REQUIRED module 0.25 ms, all 0.29 ms
+  f: PIPELINE_COMPILE_REQUIRED module 0.27 ms, all 0.29 ms
+  n: ready module 0.22 ms, all 601.42 ms
+  f: ready module 0.26 ms, all 0.28 ms
+  n: ready module 0.24 ms, all 0.24 ms
+Intel 2000 38298 words
+  f: ready module 0.78 ms, all 1.30 ms
+  n: ready module 0.22 ms, all 0.22 ms
+  f: ready module 0.21 ms, all 0.22 ms
+Intel 2000 38298 words
+  n: ready module 0.23 ms, all 0.70 ms
+  f: ready module 0.22 ms, all 0.23 ms
+Intel 8000 152298 words
+  f: PIPELINE_COMPILE_REQUIRED module 0.58 ms, all 0.62 ms
+  f: PIPELINE_COMPILE_REQUIRED module 0.56 ms, all 0.57 ms
+  n: ready module 0.55 ms, all 2589.29 ms
+  f: ready module 0.65 ms, all 0.66 ms
+  n: ready module 15.94 ms, all 16.96 ms
+Intel 8000 152298 words
+  f: ready module 0.63 ms, all 1.86 ms
+  n: ready module 0.68 ms, all 0.69 ms
+  f: ready module 0.73 ms, all 0.74 ms
+Intel 8000 152298 words
+  n: ready module 0.61 ms, all 1.45 ms
+  f: ready module 0.59 ms, all 0.60 ms
+NVIDIA 20 678 words
+  f: PIPELINE_COMPILE_REQUIRED module 0.01 ms, all 0.11 ms
+  f: PIPELINE_COMPILE_REQUIRED module 0.00 ms, all 0.01 ms
+  n: ready module 0.00 ms, all 27.63 ms
+  f: ready module 0.01 ms, all 0.02 ms
+  n: ready module 0.00 ms, all 0.01 ms
+NVIDIA 20 678 words
+  f: ready module 0.01 ms, all 0.26 ms
+  n: ready module 0.01 ms, all 0.02 ms
+  f: ready module 0.00 ms, all 0.01 ms
+NVIDIA 20 678 words
+  n: ready module 0.01 ms, all 0.42 ms
+  f: ready module 0.01 ms, all 0.02 ms
+NVIDIA 2000 38298 words
+  f: PIPELINE_COMPILE_REQUIRED module 0.17 ms, all 0.27 ms
+  f: PIPELINE_COMPILE_REQUIRED module 0.15 ms, all 0.17 ms
+  n: ready module 0.17 ms, all 391.39 ms
+  f: ready module 0.12 ms, all 0.14 ms
+  n: ready module 0.10 ms, all 0.11 ms
+NVIDIA 2000 38298 words
+  f: ready module 0.27 ms, all 4.14 ms
+  n: ready module 0.15 ms, all 0.18 ms
+  f: ready module 0.17 ms, all 0.18 ms
+NVIDIA 2000 38298 words
+  n: ready module 0.31 ms, all 1.96 ms
+  f: ready module 0.14 ms, all 0.16 ms
+NVIDIA 8000 152298 words
+  f: PIPELINE_COMPILE_REQUIRED module 0.66 ms, all 0.77 ms
+  f: PIPELINE_COMPILE_REQUIRED module 0.66 ms, all 0.69 ms
+  n: ready module 0.57 ms, all 2166.20 ms
+  f: ready module 0.61 ms, all 0.64 ms
+  n: ready module 0.58 ms, all 0.60 ms
+NVIDIA 8000 152298 words
+  f: ready module 0.98 ms, all 3.73 ms
+  n: ready module 0.57 ms, all 0.59 ms
+  f: ready module 0.61 ms, all 0.63 ms
+NVIDIA 8000 152298 words
+  n: ready module 0.61 ms, all 2.72 ms
+  f: ready module 0.76 ms, all 0.79 ms
+
+exit 0, peak 1080553472 bytes

@@ -1,0 +1,64 @@
+Q36 follow-up for the supervisor and the owner of merge/3b-parts
+src/Targets/Pair/Model/host.bend in merge/3b-host
+
+Keep the final host and the exact same answer. The terminal range alone does not give the bytes behind Answer.halt. The same host also holds the real transcript of public requests.
+No new premise or driver fields. At completion the public observer reads the range from the returned host. Wrong ends and not_done still bypass every coordinator continuation.
+All in-file calls are below. No other product call sites in merge/3b-host at this point. Proofs in 3b-parts must project Response.answer and preserve the host on early failure.
+
+128–138 old
+def Answer.next(a: Answer, more: Answer -> Answer) -> Answer:
+  match a:
+    case Answer.unsupported{}: Answer.unsupported{}
+    case Answer.trap{}: Answer.trap{}
+    case Answer.not_done{}: Answer.not_done{}
+    case Answer.no_result{}: Answer.no_result{}
+    case other: more(other)
+
+def Response.next(~H: Data, r: Response<H>, more: H -> Answer -> Answer) -> Answer:
+  match r:
+    case Response{h, a}: Answer.next(Answer.checked(a), more(h))
+
+128–138 new
+def Answer.next(~H: Data, h: H, a: Answer, more: H -> Answer -> Response<H>) -> Response<H>:
+  match a:
+    case Answer.unsupported{}: Response{h, Answer.unsupported{}}
+    case Answer.trap{}: Response{h, Answer.trap{}}
+    case Answer.not_done{}: Response{h, Answer.not_done{}}
+    case Answer.no_result{}: Response{h, Answer.no_result{}}
+    case other: more(h)(other)
+
+def Response.next(~H: Data, r: Response<H>, more: H -> Answer -> Response<H>) -> Response<H>:
+  match r:
+    case Response{h, a}: Answer.next(~H, h, Answer.checked(a), more)
+
+474–487 old
+def Loop(~C: Data, ~next: C -> Answer -> Action<C>,
+  ~E: Data, ~X: Data, ~registry: E -> Regions(), ~change: E -> Change -> Maybe<&2, E>,
+  ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+  ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>,
+  ~drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Pulse<X>, ~publish: E -> Nat -> Ports() -> Pulse<X> -> Response<E>,
+  ~ask: E -> T.Bytes() -> Response<E>, ~external: E -> Request -> Response<E>,
+  fuel: Nat, h: Host<E, X>, action: Action<C>) -> Answer:
+  match fuel action:
+    case _ Action.done{out}: Answer.checked(out)
+    case 0n _: Answer.not_done{}
+    case 1n+rest Action.send{c, q}:
+      Response.next(~Host<E, X>, Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, q),
+        host => reply => Loop(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start,
+          ~drive, ~publish, ~ask, ~external, rest, host, next(c)(reply)))
+
+474–487 new
+def Loop(~C: Data, ~next: C -> Answer -> Action<C>,
+  ~E: Data, ~X: Data, ~registry: E -> Regions(), ~change: E -> Change -> Maybe<&2, E>,
+  ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+  ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>,
+  ~drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Pulse<X>, ~publish: E -> Nat -> Ports() -> Pulse<X> -> Response<E>,
+  ~ask: E -> T.Bytes() -> Response<E>, ~external: E -> Request -> Response<E>,
+  fuel: Nat, h: Host<E, X>, action: Action<C>) -> Response<Host<E, X>>:
+  match fuel action:
+    case _ Action.done{out}: Response{h, Answer.checked(out)}
+    case 0n _: Response{h, Answer.not_done{}}
+    case 1n+rest Action.send{c, q}:
+      Response.next(~Host<E, X>, Host.perform(~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start, ~drive, ~publish, ~ask, ~external, h, q),
+        host => reply => Loop(~C, ~next, ~E, ~X, ~registry, ~change, ~route, ~read, ~local, ~start,
+          ~drive, ~publish, ~ask, ~external, rest, host, next(c)(reply)))

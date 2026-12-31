@@ -1,0 +1,7 @@
+src/Session/Server/proofs/finish.bend
+src/Session/Server/proofs/last.bend
+src/Session/Server/proofs/spirv.bend
+src/Session/Server/proofs/untouched.bend
+src/Session/Server/proof.bend
+src/Incremental/Engine/proofs/tab_history.bend
+src/Session/Server/proofs/logs.bend

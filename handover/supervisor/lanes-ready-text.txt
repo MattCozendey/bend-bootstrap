@@ -1,0 +1,57 @@
+LANES, decision 106 point 4: old and new text for a module that the host builds late. NOTHING OF THIS IS BUILT.
+Base: d5e77614, src/Targets/Spirv/Model/impl.bend and Model/host/src/main.rs.
+
+IDEA: a new status 7, a request like status 4. The program asks whether module a is ready, the host says so in word 4. At the
+first such request the host starts to build the module beside the run, and it says 0 until it is done. The program goes on in
+module 0 and asks again later, at growing distances. The driver's answers are one more field of Spirv.Round, not of
+Spirv.Driver, so no text of a law changes: the laws only say "for +rounds: List<&2, Sv.Spirv.Round>". They get stronger, as
+they now hold for each choice of answers too.
+
+1. MODEL, header
+ old:  #                    4 the buffer a, which is no 3, needs n more pages; 5 no more memory; 6 no result
+ new:  #                    4 the buffer a, which is no 3, needs n more pages; 5 no more memory; 6 no result;
+       #                    7 is the module a ready?
+ old:  #                    has; after status 4, how many pages the buffer now has: as before when the
+       #                    host refuses, else at least what the program needs
+ new:  the same, and then: "; after status 7, 1 when the module is ready, else 0"
+ new, after "goes on ... dispatches again":
+       # The module 0 is ready at the start. The host may build each other one when the program first asks for it, and a
+       # driver that refuses it is one for which it is never ready. A program may dispatch a module without asking: the host
+       # then waits until it is ready, and the driver may refuse the program there.
+
+2. MODEL, Driver comment
+ old:  the list of (turns per lane less 1, groups less 1) for successive dispatches;
+ new:  the list of (turns per lane less 1, groups less 1, whether a module that the program asks for just before is ready) for
+       successive dispatches, past which none is;
+
+3. MODEL, defs
+ old:  type Spirv.Round is Data:
+         Spirv.Round{turns: Nat, groups: Word(16n)}
+ new:  type Spirv.Round is Data:
+         Spirv.Round{turns: Nat, groups: Word(16n), ready: Bool}
+ Spirv.turn and Spirv.groups: one more "_" in the pattern, else unchanged.
+ new:  # what the host says when the program asks for a module
+       def Spirv.ready(ts: List<&2, Spirv.Round>) -> U32:
+         match ts:
+           case Con{Spirv.Round{_, _, True{}}, _}:
+             1
+           case _:
+             0
+ Spirv.serve, old:  rounds: List<&2, Spirv.Round>
+              new:  +rounds: List<&2, Spirv.Round>
+ Spirv.serve, new case after 6:
+           case 7:
+             Spirv.dispatch(h, Spirv.with_control(bs, 4, Spirv.ready(rounds)), order, rounds, grows, ins, reqs)
+ (today 7 falls in "case _: Spirv.bad()")
+
+4. HOST, main.rs
+ old:  a loop before the first dispatch that creates the pipelines of all modules
+ new:  module::check for all modules as today; the pipeline of module 0 before the first dispatch as today; each other one on a
+       thread of its own from the first status 7 that names it. c[4] = 1 when it is done, 0 before that and always when the
+       driver refused it. A dispatch of a module that is not ready waits for it (a refusal is then code 7, as today).
+       A run that ends does not wait for the thread.
+
+5. PROOFS that change: Machine/proofs/host/proof.bend and run.bend (patterns of Round), Model/tests/program.bend (four values).
+   Today's module never gives status 7, so the serve proofs keep their cases.
+
+OPEN: how a driver takes a build on a second thread while the queue runs is not measured. Vulkan allows it.

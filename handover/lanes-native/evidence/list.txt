@@ -1,0 +1,5 @@
+Evidence for the supervisor, not in src. To check one again, copy it (and lanes_case.bend) to src/Compiler/Select/proofs of the worktree.
+lanes_case.bend    82 ok, lnat5.log: a trace on real Native code that meets all premises; a helper takes a value itself.
+lanes_attack.bend  26 ok, lnat5.log: six kinds of wrong machine, each proven impossible.
+lanes_top.bend      6 ok, lnat7.log: F has the flag of a fork, but the frame on top belongs to an outer fork (fault D4).
+lanes_push.bend     5 ok, lnat8.log: one name pushed in two branches, only one of them before a call beside.

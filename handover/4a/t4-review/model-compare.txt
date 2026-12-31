@@ -1,0 +1,59 @@
+FAIL WASM the text of ('src/Shared/bittree.bend', 'BitTree') is not the one read by eye
+WASM TYPE READ BY EYE Wasm.Bytes
+FAIL WASM src/Shared/num/float.bend Float.minmax differs
+FAIL WASM src/Shared/num/float.bend Float.order differs
+FAIL WASM src/Shared/num/float.bend Float.order.of differs
+FAIL WASM src/Shared/num/float.bend Float.sum.of differs
+FAIL WASM src/Shared/num/int.bend Int.div_s differs
+FAIL WASM src/Shared/num/int.bend Int.rem_s differs
+FAIL WASM src/Shared/num/int.bend Int.mod_width.step differs
+FAIL WASM src/Shared/num/int.bend Int.shr_s.go differs
+FAIL WASM src/Shared/num/int.bend Int.shr_s.of differs
+FAIL WASM src/Shared/num/int.bend Int.rem_s.if has no partner below our run
+FAIL WASM src/Shared/num/int.bend Int.abs differs
+FAIL WASM src/Shared/num/int.bend Int.div_s.if has no partner below our run
+FAIL WASM src/Shared/num/int.bend Int.sat_s differs
+FAIL WASM src/Shared/num/int.bend Int.sat.pick has no partner below our run
+FAIL WASM src/Shared/num/int.bend Int.cmp_s differs
+FAIL WASM src/Shared/num/int.bend Int.sat_u differs
+FAIL WASM src/Shared/num/float.bend Float.trunc_sat_u.of differs
+FAIL WASM src/Shared/num/float.bend Float.to_int.num differs
+FAIL WASM src/Shared/num/float.bend Float.trunc_u.of differs
+FAIL WASM src/Shared/num/float.bend Float.trunc_sat_s.of differs
+FAIL WASM src/Shared/num/float.bend Float.trunc_s.of differs
+FAIL WASM src/Shared/num/float.bend Float.convert_s differs
+FAIL WASM src/Shared/num/float.bend Float.Real.integral differs
+FAIL WASM src/Shared/num/int.bend Int.ctz differs
+FAIL WASM src/Shared/num/int.bend Int.ctz.if has no partner below our run
+FAIL WASM src/Shared/ctrl.bend If only below our run
+FAIL WASM src/Shared/ctrl.bend Or.then only below our run
+FAIL WASM src/Shared/ctrl.bend And.then only below our run
+FAIL WASM src/Shared/num/float.bend Float.sum.order only below our run
+FAIL WASM src/Shared/num/int.bend Int.shr_s.loop only below our run
+FAIL WASM src/Shared/ctrl.bend Pick.lazy only below our run
+WASM below main's run 1247 | below ours 1250 | same text 1221
+SPIR-V TYPE WITH MORE CASES Spirv.Outcome -> Outcome more: ['Outcome.out_of_stack', 'Outcome.trap'] used below our run by nothing
+FAIL SPIR-V src/Shared/num/int.bend Int.ctz differs
+FAIL SPIR-V src/Shared/num/int.bend Int.ctz.if has no partner below our run
+FAIL SPIR-V src/Shared/num/float.bend Float.sum.of differs
+FAIL SPIR-V src/Shared/num/float.bend Float.order differs
+FAIL SPIR-V src/Shared/num/float.bend Float.order.of differs
+FAIL SPIR-V src/Shared/num/int.bend Int.shr_s.go differs
+FAIL SPIR-V src/Shared/num/int.bend Int.shr_s.of differs
+FAIL SPIR-V src/Shared/num/int.bend Int.cmp_s differs
+FAIL SPIR-V src/Shared/num/int.bend Int.div_s differs
+FAIL SPIR-V src/Shared/num/int.bend Int.div_s.if has no partner below our run
+FAIL SPIR-V src/Shared/num/int.bend Int.abs differs
+FAIL SPIR-V src/Shared/num/float.bend Float.convert_s differs
+FAIL SPIR-V src/Shared/num/float.bend Float.trunc_s.of differs
+FAIL SPIR-V src/Shared/num/float.bend Float.to_int.num differs
+FAIL SPIR-V src/Shared/num/float.bend Float.trunc_u.of differs
+FAIL SPIR-V src/Shared/num/float.bend Float.sum.order only below our run
+FAIL SPIR-V src/Shared/ctrl.bend If only below our run
+FAIL SPIR-V src/Shared/ctrl.bend Or.then only below our run
+FAIL SPIR-V src/Shared/ctrl.bend And.then only below our run
+FAIL SPIR-V src/Shared/num/int.bend Int.shr_s.loop only below our run
+FAIL SPIR-V src/Shared/ctrl.bend Pick.lazy only below our run
+SPIR-V below main's run 726 | below ours 730 | same text 710
+Wasm.run: below it 1241 | not below run_session 12 | listed as gone 12
+FAILED 53

@@ -1,0 +1,252 @@
+COORD-SHIPPED: the laws of Model/shipped.bend and the planned text of trusted_pair. For the supervisor.   coord-join, 30 December
+
+WHAT IS CHECKED. The quick checker passed the text below: shipped.bend 14 ok, its proofs 7 ok, 0 fail (coordproofs2.log).
+ Our own solver judged an earlier form of the first three laws on GitHub (2ed690be, none of mine refused). Its run over the text below: see the end of this file.
+ Lean: nothing yet. NOT the real coordinator: steps.bend is a placeholder that always asks for a replay. trusted_pair is not done before low is in.
+CHANGED since 7a658a90: steps is now written without a template, since the Lean proof reads it, and a proof shows that it is the talk of follows.bend. The fourth law is new.
+ live.bend is new: the main of src/coordinator.bend once more, in the book of src/main.bend. The Lean theorem compares the two books, as it does for the server.
+
+WORDS
+ run            the run of the raw host, with the module as its coordinator
+ run.stopped    the same run, with the steps as its coordinator, which end with o after n inputs (Cut)
+ answered       the inputs that the module answers in its run, before it stops without a result
+ count, stop    how many these are, and how the module stops. When it does not stop so, stop is out_of_memory, but the steps never come to it
+ says, steps    what the module says to a list of inputs, and what the steps say to them
+ words          what a program says whose session is this trace
+
+THE FOUR LAWS
+ 1. shipped_is_stopped. For each number of rounds, fuel, module, engine, plan and row of decisions: let i and rs be the inputs that the module answers. When the steps say to them what the session of the
+    module says, the run with the module gives the same end as the run with the steps, stopped where the module stops.
+    Its two premises are equations about one finished run. Lean has both sides as values, so none stays open. The second one is where the compiler comes in: the law right says that the session of the
+    module is a run of src/coordinator.bend, and the comparison of the books says that this is a talk of the steps.
+ 2. shipped_is_silent. The same when the module answers no input, so there is nothing to compare. For example the engine refuses it.
+ 3. answers_are_a_trace. The session of the module on the inputs that it answers is a trace (halt or yield) and no limit. Lean needs it to use the first part of the law right.
+ 4. a_step_asks_or_ends. A step gives a request, or a result of bytes with no requests in it. low must have this too, and 3b-parts proves it for low.
+
+ATTACK
+ A wrong module (not the one that the seed writes for these steps): the second premise of law 1 is false for it as soon as it says another word, so the law says nothing. Right.
+ A module that always stops at once: law 2, and the user gets the end of the ordinary program. Safe and slow. Only the gate shows that, by its number of falls.
+ not_done: when the fuel of the model is too small for the module, stop is not_done and the run may be not_done. The theorem says so. No real machine ends so.
+ The three laws are not needed by a user. They are lemmas for trusted_pair. Only trusted_pair must be read with care.
+
+PLANNED TEXT OF trusted_pair (src/Joining/Pair.lean). In words, for your answer BEFORE I prove it:
+ Given: B, the book of src/main.bend, passes the checker. B has the defs that the theorem names. S, the pruned book of src/coordinator.bend, is made of defs of B. The seed writes the module w for S.
+ 1. SAFE. For each engine, fuel, plan, row of decisions and number of rounds: when the pair with w ends with o, then there are n and l, where l is no halt, so that the pair with the steps stopped after n
+    inputs with l ends with o.
+ 2. IT ENDS. For each plan, row and size of the engine's memory: when the pair with the steps ends at some number of rounds, whatever n and l (a limit) stop it, then there is a fuel for w so that for each
+    choice of the engine the pair with w does not end as not_done.
+ 3. ENOUGH (your order in decision 167). When the ordinary machine of the plan has the memory and the stack that ITS law asks for, the pair with w ends with the answer of the program.
+    I can prove 3 only from what others owe: the pair law for the steps stopped at each point (3b-pair, 3b-parts), and "a replay is the session of the ordinary module" (the two adapters).
+    So until these are in B, part 3 has them as laws that B must hold (as trusted_server asks for the laws of the server), and the comparison of the book fails without them. No premise for the user.
+    With the placeholder the pair law is easy, since its only answer is the replay. So I can write and prove part 3 for the placeholder first, and keep its text when low comes.
+
+QUESTIONS
+ Q6 The four laws: yes or no?
+ Q7 The three parts of trusted_pair in this form: yes or no?
+
+THE TEXT OF shipped.bend
+# The pair with the module of its coordinator, and the pair with the steps that the module is made of
+# ===================================================================================================
+
+import Base
+import ../../Wasm/Model/impl.bend as W
+import ../../shared/target.bend as T
+import ../../shared/outcome.bend as Oc
+import ../instances.bend as I
+import ../steps.bend as St
+import ./host.bend as H
+import ./raw.bend as Raw
+import ./follows.bend as F
+import ./module.bend as Mo
+
+def drive(l: H.Live, x: I.X, bs: T.Bytes()) -> Maybe<&2, H.Pulse<I.X>>:
+  I.step(l, False{}, x, bs)
+
+# the run with the module m
+def run(g: Nat, m: Mo.Module, p: Raw.Raw.Plan<I.X>, vs: List<&2, Raw.Raw.Seen>) -> Oc.Outcome:
+  Raw.Raw.session(~I.X, ~drive, ~I.read, ~I.restore, ~Mo.Module, ~Mo.Module.next, g, m, p, vs)
+
+# the run with the steps, which end with o after n inputs
+def run.stopped(g: Nat, n: Nat, o: Oc.Outcome, p: Raw.Raw.Plan<I.X>, vs: List<&2, Raw.Raw.Seen>) -> Oc.Outcome:
+  Raw.Raw.session(~I.X, ~drive, ~I.read, ~I.restore, ~F.Cut<St.State()>, ~(k => x => F.Cut.next(~St.State(), ~St.step, k, x)), g, F.Cut{n, o, St.start()}, p, vs)
+
+# the inputs of the module in its run, and what it says to them
+def heard(g: Nat, m: Mo.Module, p: Raw.Raw.Plan<I.X>, vs: List<&2, Raw.Raw.Seen>) -> List<&2, T.Bytes()>:
+  F.heard(~I.X, ~drive, ~I.read, ~I.restore, ~Mo.Module, ~Mo.Module.next, g, m, p, vs)
+
+def says(as: List<&2, T.Bytes()>, m: Mo.Module) -> List<&2, F.Said>:
+  F.talk(~Mo.Module, ~Mo.Module.next, as, m)
+
+# the same for the steps, from the state s
+def steps.one(turn: H.Pulse<St.State()>, more: St.State() -> List<&2, F.Said>) -> List<&2, F.Said>:
+  match turn:
+    case H.Pulse.reply{s, q}: Con{F.Said.asks{q}, more(s)}
+    case H.Pulse.end{_, o}: [F.Said.ends{o}]
+
+def steps.from(as: List<&2, T.Bytes()>, s: St.State()) -> List<&2, F.Said>:
+  match as:
+    case Nil{}: Nil{}
+    case Con{a, rest}: steps.one(St.step(s, a), t => steps.from(rest, t))
+
+def steps(as: List<&2, T.Bytes()>) -> List<&2, F.Said>:
+  steps.from(as, St.start())
+
+# how many inputs the module answers before it stops without a result, these inputs, and how it stops
+def count(g: Nat, +m: Mo.Module, p: Raw.Raw.Plan<I.X>, vs: List<&2, Raw.Raw.Seen>) -> Nat:
+  F.Cut.count(says(heard(g, m, p, vs), m))
+
+def stop(g: Nat, +m: Mo.Module, p: Raw.Raw.Plan<I.X>, vs: List<&2, Raw.Raw.Seen>) -> Oc.Outcome:
+  F.Cut.last(says(heard(g, m, p, vs), m))
+
+def answered(+g: Nat, +m: Mo.Module, +p: Raw.Raw.Plan<I.X>, +vs: List<&2, Raw.Raw.Seen>) -> List<&2, T.Bytes()>:
+  List.take(&2, T.Bytes(), heard(g, m, p, vs), count(g, m, p, vs))
+
+# what a program says that ends so
+def asks(qs: List<&2, T.Bytes()>, end: List<&2, F.Said>) -> List<&2, F.Said>:
+  match qs:
+    case Nil{}: end
+    case Con{q, rest}: Con{F.Said.asks{q}, asks(rest, end)}
+
+def words(o: Oc.Outcome) -> List<&2, F.Said>:
+  match o:
+    case Oc.Outcome.halt{qs, bs}: asks(qs, [F.Said.ends{Oc.Outcome.halt{Nil{}, bs}}])
+    case Oc.Outcome.yield{qs}: asks(qs, Nil{})
+    case _: Nil{}
+
+def is_trace(o: Oc.Outcome) -> Bool:
+  match o:
+    case Oc.Outcome.halt{_, _}: True{}
+    case Oc.Outcome.yield{_}: True{}
+    case _: False{}
+
+# LAW, the pair that ships: any module, fuel and engine. The inputs that the module answers are i and rs, or none. When the steps say
+# to them what the session of the module says, the run with the module is the run with the steps, which end where the module does
+law shipped_is_stopped:
+  for +g: Nat
+  for +f: Nat
+  for +w: T.Bytes()
+  for +e: W.Wasm.Engine
+  for +p: Raw.Raw.Plan<I.X>
+  for +vs: List<&2, Raw.Raw.Seen>
+  for +i: T.Bytes()
+  for +rs: List<&2, T.Bytes()>
+  for +hears: {answered(g, Mo.Module.new{f, w, e}, p, vs) == Con{i, rs} : List<&2, T.Bytes()>}
+  for +same: {steps(Con{i, rs}) == words(W.Wasm.run_session(f, w, i, rs, e)) : List<&2, F.Said>}
+  {run(g, Mo.Module.new{f, w, e}, p, vs) == run.stopped(g, count(g, Mo.Module.new{f, w, e}, p, vs), stop(g, Mo.Module.new{f, w, e}, p, vs), p, vs) : Oc.Outcome}
+
+# LAW, and when it answers none
+law shipped_is_silent:
+  for +g: Nat
+  for +m: Mo.Module
+  for +p: Raw.Raw.Plan<I.X>
+  for +vs: List<&2, Raw.Raw.Seen>
+  for +hears: {answered(g, m, p, vs) == Nil{} : List<&2, T.Bytes()>}
+  {run(g, m, p, vs) == run.stopped(g, count(g, m, p, vs), stop(g, m, p, vs), p, vs) : Oc.Outcome}
+
+# LAW, the session of the module gives a trace for the inputs that it answers
+law answers_are_a_trace:
+  for +g: Nat
+  for +f: Nat
+  for +w: T.Bytes()
+  for +e: W.Wasm.Engine
+  for +p: Raw.Raw.Plan<I.X>
+  for +vs: List<&2, Raw.Raw.Seen>
+  for +i: T.Bytes()
+  for +rs: List<&2, T.Bytes()>
+  for +hears: {answered(g, Mo.Module.new{f, w, e}, p, vs) == Con{i, rs} : List<&2, T.Bytes()>}
+  {is_trace(W.Wasm.run_session(f, w, i, rs, e)) == True{} : Bool}
+
+# LAW, a step gives a request, or a result of bytes and no requests with it
+law a_step_asks_or_ends:
+  for +s: St.State()
+  for +a: T.Bytes()
+  Either<Sigma<St.State(), t => Sigma<T.Bytes(), q => {St.step(s, a) == H.Pulse.reply{t, q} : H.Pulse<St.State()>}>>,
+    Sigma<St.State(), t => Sigma<T.Bytes(), bs => {St.step(s, a) == H.Pulse.end{t, Oc.Outcome.halt{Nil{}, bs}} : H.Pulse<St.State()>}>>>
+
+THE MAIN: src/coordinator.bend, talk.bend, live.bend
+# coordinator: the program that runs a pair
+# ==========================================
+#
+# main is a session (README 1.3): each request is a list of operations for the host of the pair (Targets/Pair/Model/raw.bend), and
+# the next input is what they answer. It loops over the steps of Targets/Pair/steps.bend, which are in the book of src/main.bend,
+# too, with this main (Targets/Pair/live.bend), so this file needs no proofs. The one that it imports closes a law of the model of a host, whose types the steps use.
+
+import Base
+import ./Targets/shared/proofs/reach.bend as ReachProof
+import ./Targets/shared/target.bend as T
+import ./Targets/Pair/steps.bend as St
+import ./Targets/Pair/talk.bend as K
+
+# A session asks its host with a constructor whose name is Do (Session/impl.bend). In the book of this program only the names of
+# this file have no path before them. So its type is here
+type Live<f: T.Bytes() -> Type> is Type:
+  Do{r: T.Bytes(), k: @a: T.Bytes() -> f(a)}
+
+def main(+i: T.Bytes()) -> K.Rest(~(f => Live<f>), ~St.State(), ~St.step, U32.to_nat(4294967295), St.step(St.start(), i)):
+  K.talk(~(f => Live<f>), ~(f => q => k => Do{q, k}), ~St.State(), ~St.step, U32.to_nat(4294967295), St.step(St.start(), i))
+# The session of a program that goes on in steps
+# ==============================================
+#
+# A step gives a request and the next state, or the end. The type of what a turn stops at follows from the step: for a request it is
+# the type A of the file that has the main, and for a result it is a list of bytes, as README 1.3 asks.
+
+import Base
+import ../shared/target.bend as T
+import ../shared/outcome.bend as Oc
+import ./Model/host.bend as H
+
+def Last(o: Oc.Outcome) -> Type:
+  match o:
+    case Oc.Outcome.halt{_, _}: T.Bytes()
+    case _: Unit
+
+def last(o: Oc.Outcome) -> Last(o):
+  match o:
+    case Oc.Outcome.halt{_, bs}: bs
+    case Oc.Outcome.yield{_}: Unit{}
+    case Oc.Outcome.out_of_memory{}: Unit{}
+    case Oc.Outcome.out_of_stack{}: Unit{}
+    case Oc.Outcome.refused{}: Unit{}
+    case Oc.Outcome.no_result{}: Unit{}
+    case Oc.Outcome.unsupported{}: Unit{}
+    case Oc.Outcome.trap{}: Unit{}
+    case Oc.Outcome.not_done{}: Unit{}
+
+# n: at most how many requests. After them it has no result, so the host goes on without it (Raw.fall)
+def Rest(~A: (T.Bytes() -> Type) -> Type, ~S: Data, ~step: S -> T.Bytes() -> H.Pulse<S>, n: Nat, p: H.Pulse<S>) -> Type:
+  match n p:
+    case 0n H.Pulse.reply{_, _}: Unit
+    case 1n+m H.Pulse.reply{+s, _}: A(a => Rest(~A, ~S, ~step, m, step(s)(a)))
+    case 0n H.Pulse.end{_, o}: Last(o)
+    case 1n+_ H.Pulse.end{_, o}: Last(o)
+
+def talk(~A: (T.Bytes() -> Type) -> Type, ~ask: @-f: (T.Bytes() -> Type) -> @q: T.Bytes() -> @k: (@a: T.Bytes() -> f(a)) -> A(f),
+  ~S: Data, ~step: S -> T.Bytes() -> H.Pulse<S>, n: Nat, p: H.Pulse<S>) -> Rest(~A, ~S, ~step, n, p):
+  match n p:
+    case 0n H.Pulse.reply{_, _}: Unit{}
+    case 1n+m H.Pulse.reply{+s, q}: ask(a => Rest(~A, ~S, ~step, m, step(s)(a)), q, a => talk(~A, ~ask, ~S, ~step, m, step(s)(a)))
+    case 0n H.Pulse.end{_, o}: last(o)
+    case 1n+_ H.Pulse.end{_, o}: last(o)
+# The main of src/coordinator.bend, in the book of src/main.bend
+# ===============================================================
+
+import Base
+import ../shared/target.bend as T
+import ./steps.bend as St
+import ./talk.bend as K
+
+type Live<f: T.Bytes() -> Type> is Type:
+  Do{r: T.Bytes(), k: @a: T.Bytes() -> f(a)}
+
+def run(+i: T.Bytes()) -> K.Rest(~(f => Live<f>), ~St.State(), ~St.step, U32.to_nat(4294967295), St.step(St.start(), i)):
+  K.talk(~(f => Live<f>), ~(f => q => k => Do{q, k}), ~St.State(), ~St.step, U32.to_nat(4294967295), St.step(St.start(), i))
+
+RUN OF OUR OWN SOLVER OVER proofs/shipped.bend AS IT IS HERE (coordown4.log)
+-rw-r--r-- 1 math math 17944134 Dec 30 22:06 work/zz.bendtt
+47
+[0 s] each session reads the book
+[3 s] 4532 defs to check in 1 threads, with shares of 4532 defs, whose work is 30 MiB
+a session read the book in 2.6 s
+[12 s] the solver finds 4532 of 4532 defs, with 1 threads
+exit 0 at 2026-12-30T22:06:46-03:00
+819453952

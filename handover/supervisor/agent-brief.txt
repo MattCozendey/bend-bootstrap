@@ -1,0 +1,72 @@
+RULES FOR EACH AGENT OF THE MERGE (from the supervisor)
+Goal: the branch can be merged into main. Each frozen law still means the same about the same code. WASM and SPIR-V are independent and combinable.
+Read first: AGENTS.md (it rules, never edit a .md file), README.md, REAL_REAL_EMERGENCY_HANDOFF.md, .cache/merge/HANDOVER.txt (state of all tracks),
+.cache/merge/supervisor-decisions.txt, .cache/merge/owner-answers.txt (search your track; the newest answer counts), .cache/merge/status.txt.
+1. BASAL, never changed: the bend submodule, src/solver_contract, src/Book/impl.bend, src/Book/*.lean, src/Book/Generated, src/Book/scripts,
+   src/Shared/DataForm.lean, the theorem read_write.
+2. Never weaken a law: no new premise, no wider exception, no smaller range of programs, no vacuous law. If a law is false or cannot be proven, stop on it
+   and report the smallest counterexample. A change of a law text or of a trusted text needs the supervisor BEFORE you build on it: old text, new text, reason.
+3. No loosened gate, test or benchmark. No loss over 2% against main per program in compile time, run time and check time. No cheating.
+4. Look for forced order and for big-O blowups. Look into src/Shared first for something that exists already.
+5. The compiler and coordinator logic is EXECUTED and proven. Only raw use of machines and memory is trusted.
+6. No push, no refreeze, no join into merge/main-line, no review sweep. Write only in your own worktrees and in your own files in .cache/merge.
+7. Proofs: preflight, `bun run synth prove`, tools/bend-synth/chk.sh through WSL, remaining.sh. The solver is a diagnosis, the Lean kernel is the verdict.
+8. Memory: 31.7 GB for all. Start nothing below 6 GB free in Windows, stop your newest job below 4 GB. Checks go through .cache/merge/run.ps1 (-Small, -Light or
+   the exclusive slot; read it first). Time measurements run alone in the exclusive slot. Never stop a program that you did not start.
+9. src/Compiler/bench/real.ts has closed programs: do not run it, do not read their sources.
+10. The repo is public: no names, e-mails or local paths in committed files. Commit each step that checks. Unfinished work: UNFINISHED in the message.
+    Last line of each message: Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+11. Report: the commits to join, what is proven with the log and its counts, what is not checked, each changed law or trusted text with old and new, open questions.
+12. (16:55, from the owner) Finish as soon as possible: time measurements that need the PC alone come at the END, in the final gates. Limits stay the same. Until then the
+    exclusive slot is only for whole emissions, the solver over a join, and the Lean build. Short single runs that decide a design are fine in a small slot.
+13. (17:09) run.ps1: when a job for the exclusive slot waits, new shared jobs (-Small, -Light, -Double) fail with "An exclusive job waits for the PC". That is no verdict on your
+    work: try again after 20 seconds, and do reading or writing until then. Never delete heavy.wanted.
+
+WHOLE BOOK ON GITHUB (20:55, replaces the older text here)
+  Every track checks the whole book with our own solver on GitHub by itself. About 7 minutes, nothing from the PC, several tracks at one time.
+    bash REPOS/bend-bootstrap/.cache/merge/gh-check.sh TRACK COMMIT     pushes COMMIT to the branch checks/TRACK, never to another one
+    bash REPOS/bend-bootstrap/.cache/merge/gh-result.sh TRACK           waits for the end, prints the refused names (background job)
+  The repo is public. The script stops when a line looks private; then repair the commit, never the script. Never push in another way, and never to
+  merge/*, main or feature/*: only the supervisor does that. Never take the exclusive slot of the PC for the whole book.
+  Check often, also half finished work: the TypeScript checker misses mistakes that this check finds. A new push to checks/TRACK stops the older run.
+  JOIN: when your commit passes there and holds the newest merge/main-line, tell the supervisor the commit. It is audited and joined then.
+  With LEAN=1 in front (LEAN=1 bash .../gh-check.sh TRACK COMMIT) GitHub also builds the Lean library, compares the laws and runs the official WASM tests.
+  Protected in every commit, also in proofs: bend, src/solver_contract, src/Book. Look with git diff --name-only before you send a commit.
+
+JOIN WITH main-line FROM NOW ON (21:15). merge/main-line = d9f93510: large numbers in proofs have names (src/Shared/proofs/nums.bend), the book is 200 MB in place of 284 MB.
+  Commit your work, then from REPOS/bend-bootstrap:   python .cache/merge/size-join.py ../bb-merge/TRACK merge/main-line
+  It does not commit: read its audit line, then git commit. After real conflicts: solve, git add, the same command without the last argument. In new proofs use Nu.n100() and not 100n.
+
+FILES THAT NO CHECK SAW (21:30, important). The whole-book check only covers what src/main.bend imports, directly or not. About 48 files of the pair and each new proof
+  file were outside of it, so "passed" said nothing about them. From now on gh-check.sh names these files (OUTSIDE ...) and imports them in the commit of the check.
+  Read its output. Then compare the result: main-line d9f93510 has 83,673 defs and 199,591,631 bytes; your proofs must make both larger. A template (~) with no concrete
+  user is still not in the book: give it one use, or say in your report that it is unchecked. An unfinished file that does not load stops the whole check: NOADD=1 leaves all out.
+  By hand: python .cache/merge/gh-reach.py merge/main-line HEAD   in your worktree. Your own branch must import its finished proofs from src/main.bend before the join.
+
+OUR OWN SOLVER ON ONE FILE (21:40). Use this as the check of finished proofs, in place of chk.sh or right after it:
+    bash REPOS/bend-bootstrap/.cache/merge/own.sh FILE..      in your WSL copy, through run.ps1 (-Light: 968 MB were enough for a book of 13 MB)
+  Measured on Spirv/Link/proofs/grow.bend: 24 s and 5,663 defs judged, with all imports; chk.sh: 61 s and 225 defs, imports trusted. It also finds what front.wasm refuses.
+  chk.sh stays right for one def that you work on (with a REGEX), and for its messages. "Checked" in a report means own.sh or GitHub from now on; else write "quick checker only".
+
+CHECKS ON GITHUB, STATE OF 21:55. gh-check.sh writes ONE book again (PARTS=1: four parts, on trial; for ten minutes that was the default and failed with "it is open": the
+  supervisor's mistake, not yours). A branch with much more source than main-line may end with "out of memory" there. Then, and for quick answers, use single files:
+    bash REPOS/bend-bootstrap/.cache/merge/gh-roots.sh TRACK COMMIT FILE..     one job for each file, with all imports and the proofs of open laws
+    bash REPOS/bend-bootstrap/.cache/merge/gh-result.sh TRACK-roots
+  Give it the LAST files of your chains. main-line is 3886aced now.
+
+22:00, THREE THINGS THAT CHANGE YOUR WORK
+ 1. The owner changed AGENTS.md 2.1.6: files are checked with our own solver, no longer with chk.sh. In main-line: bun run solvercheck FILE.bend .. , natively on Windows or in WSL (needs the bend
+    submodule in the tree). It adds the files that prove open laws, prints each def that is not found, and exits with 1. chk.sh may still help you to see a message while you
+    work on one def, but it proves nothing in a report.
+ 2. THERE IS NO MEMORY WALL. main-line needs less than 2,600 of 4,096 MiB (measured with limits). Forget what the supervisor wrote about saving source. gh-check.sh TRACK COMMIT (one book) is
+    the right check for each branch. When it says "out of memory", something in your branch explodes.
+ 3. Single files can stop with "no term was found for the type of ...~name": a template with a ~ proof argument that nothing in this small book uses. That is no error of your proof:
+    use gh-check.sh for it. Pair files of 283e6cac: 6 of 7 groups are accepted by our own solver.
+
+OUR OWN SOLVER FINDS PROOFS TOO (22:10). Tried on two small lemmas, one by induction, one by cases: both found in 0.07 s. Not tried on large ones; bend-synth stays allowed.
+    UNCHECKED=1 bun tools/compile.ts FILE.bend work/b.bendtt          the def needs some body that parses; what it is says nothing when it is a hole
+    PROGRAM=bin/solver.wasm bun src/Solver/scripts/solve.ts work/b.bendtt hole:NAME ask:NAME       NAME as it is written in the .bendtt. Without PROGRAM it compiles for a minute
+  It says found with the body (in the text of the kernel, to be written as Bend by you), refused (no body can exist), or unknown with hints: partial bodies and what is still to find.
+  Steps in one session: put:FILE, goal:FILE, before:NAME:FILE, drop:NAME; FUEL and PASSES search longer. The head of solve.ts says all. Tell the supervisor in one line how it does on a real lemma.
+
+22:30 THE TOOL IS NAMED solvercheck NOW: bun run solvercheck FILE.bend ..   (the name "check" hid bun's own type check and made CI red). In a tree that still has the old name: bun tools/check.ts FILE.bend ..

@@ -1,0 +1,70 @@
+FROM THE COORDINATOR'S FUNCTION (low) TO ITS SHIPPED WASM MODULE.   Track 4, 30 December. A design. Nothing of it is built or checked.
+
+SHORT ANSWER
+ - The pair law in Bend stays as it is, about the function low. It needs no new premise.
+ - The step to the module is one new Lean theorem, trusted_pair, of the same kind as trusted_server and trusted_front.
+ - It needs one new law in Bend, about raw.bend alone (Raw.follows, below). That law has a premise, and Lean discharges it for the real book. Nothing stays open for the user.
+ - A change of low forces no work by hand here, as long as its main keeps its form. The build checks the rest by comparing texts.
+
+1. HOW MAIN DOES IT
+ B is the book of src/main.bend, which our solver and Lean accept. S is the small book of one shipped program, for example src/server.bend.
+ a. The seed is right for books: trusted_binary (Joining/SelfHost.lean). A module w that the seed writes for a book gives, in the model of WASM, only what that book gives.
+    It comes from the Bend law right (Targets/Wasm/spec.bend), which B proves and Target.lean reads.
+ b. The runs of the book as Lean terms: trace_in (Joining/Turns.lean). What Session.gives says of the bytes of S is a run of the terms of S.
+    Then talk_of_trace (Joining/Server.lean): this run is a talk, request by request, of the program's main.
+ c. The program is made of the defs of B: Server.missing, Front.missing and missingWhole compare the two books def by def, after a renaming that is computed and then checked.
+    So each run in S is a run in B, and there the Bend laws speak about it. Together: trusted_server, trusted_front, found_whole.
+ The premise of a Bend law is discharged like this. Lean has one finished run. Both sides of the equation that the law asks for have run to the same value, so its proof is plain equality.
+ This works only for a premise that is an equation about one run. It does not work for a premise "for all inputs". The design in 2 follows from that.
+ TRUSTED there: Lean and bendtt.lean, the texts of the theorems, the model of WASM (and that the engine does what it says), `bend -o` for the two books, and the host program that feeds the module.
+ The seed and the module are not trusted. Which bytes are shipped is a check of the build: they must be what the seed writes.
+
+2. THE SAME FOR THE COORDINATOR
+ a. A new law in Bend, Raw.follows, about raw.bend only, for any two coordinators, each with its state and its step:
+      a run of Raw.session with the first one gives the outcome o. as is the list of the answers that this run gave to the first one.
+      PREMISE: on as, both give the same requests, one by one, and the same end.
+      THEN Raw.session with the second one, with the same fuel, plan and row of decisions, also gives o.
+    Proof: one induction on the fuel of Raw.loop. The two coordinators may have different state types. That is needed, since one state is a WASM machine and the other is S.
+ b. The Lean theorem trusted_pair. Given: B passes the checker. Trusted.missing, Pair.missing and Low.missing give nothing. w is the module that the seed writes for the pruned book of src/coordinator.bend. Then:
+      1. SAFE. When Raw.session with the module w as its coordinator ends with the outcome o, either Raw.session with low ends with o, for the same plan and decisions, or o is a limit of the coordinator (3).
+      2. IT ENDS. For each plan, decisions and size of the coordinator's memory for which the run with low ends, there is a fuel such that, for each choice of the engine, the run with w gives the same end or a limit.
+      3. ENOUGH. The same without the limits, when the engine refuses nothing, holds 16 frames at each call, and has the memory that Session.need asks for the coordinator's book in this run.
+    With the pair law and Session.is_loop, part 1 gives the sentence for the user: what the shipped pair answers is what the program gives, or an allowed end.
+    WHO DISCHARGES THE PREMISE OF Raw.follows: a lemma low_talks. It uses the steps a, b and c of point 1 for S = src/coordinator.bend. The talk of w on as is a talk of low on as, for the real book.
+ c. Two pieces that main does not have yet:
+      - talk_of_trace speaks only of sessions that still wait (yield). The coordinator also ends with a result (halt), so the lemma needs that case too. Turns.lean has the rule for it (trace_halt).
+      - Raw.session drives the module step by step (drive of the WASM adapter), and the law right speaks of whole sessions (Wasm.run_session). Somebody must prove that the steps, one after the other, are the session.
+        I searched the approval texts of the pair and found no such lemma, and 3b-parts has none. It belongs to the WASM adapter (a7cb09cdabd93df38, asked), not to low.
+ d. What is generated: the book of src/coordinator.bend (as for the server), and one Lean file with the defs that the statement of Raw.follows and Raw.session names. No copy of the text of low.
+    So a comparison of texts protects low, and no Lean proof looks into it. This is the way of the server and the front end, NOT that of found_whole. found_whole has proofs about the text of the program,
+    and this is why a change of Unpack.part stopped the Lean job today.
+ e. The form of low (the question of 3b-parts): one step function, Low.start and Low.step, with S as Data and no ask in it. The file src/coordinator.bend adds a main that loops over Low.step and asks
+    the host with Do, as src/server.bend does. The laws use the step, the module has the main, and one short Bend lemma says that the main's talk is the steps. This lemma does not look into low either.
+
+3. WHAT THE MODULE MAY DO THAT low DOES NOT
+   out_of_memory, out_of_stack, refused   possible. The law right names just these three as limits of WASM. Raw.loop gives the end on as the end of the run. No answer is ever wrong because of it.
+   unsupported                            never: the fourth part of the law right (InSubset).
+   trap, no_result                        never. low ends for each input (Has.value in Joining/Proved.lean), so the second part of the law right leaves only the right trace or a limit, at some fuel.
+                                          One small lemma is missing: a run that has ended gives the same end with more fuel.
+   not_done                               only when the fuel of the model is too small. The real machine has no fuel.
+ TWO THINGS TO DECIDE
+   Q1. The limits of a pair must then hold these three ends for EVERY pair, also for SPIR-V with SPIR-V, since its coordinator is a WASM module. If the limits of that pair have no out_of_stack, either they get it
+       or the host answers another end there. I have not read the limits of each pair for this.
+   Q2. The main of a session counts its turns with a number. The server takes 2^32 - 1. 3b-parts plans about 4 requests for one hand-over (a plan, not measured), so that is about
+       10^9 hand-overs in one run. A long run could reach it, and then the module would end with no result.
+       The number must be so large that no run reaches it, or low must say what happens there. The compiled form of a larger number must be checked for speed.
+ The memory: Session.need is 64 bytes for each unit of the size of the book and each step of the LARGEST turn, plus 16 MiB. It does not grow with the number of turns, only with the largest one.
+ In part 3 it stays a condition that one can compute for a run, as in self_host_memory. It is no premise of parts 1 and 2.
+ README 4.2 lets "enough" depend only on the program, its input and its steps. So a pair law that promises an answer with enough memory needs either this extra condition or a fixed bound for a turn of low.
+   Q3. Which one? I advise the condition. A fixed bound needs a proof about the steps of low, and that proof would break at each change of low.
+
+4. WHAT IT COSTS
+ Book of main.bend   low itself is in it already for the pair law. New: Raw.follows, the lemma about main's talk, the lemma about drive. My guess is under 100 defs, against 78,404 today.
+ One more small book  that of src/coordinator.bend. For the server `bend -o` took 4 s here, for the front end 14 s.
+ Lean                 trusted_server and trusted_front build in 1.7 s and 0.9 s on GitHub today, and the check of the three books (550 defs, 4,613, 6,751) takes about 12 s. I expect a few seconds more in all.
+ Work, once           about 300 to 500 lines of Lean, most of it as in Server.lean, and the Bend lemmas above. Not measured.
+ Shipping             one more binary in bin/, made by the seed. The build must compare it with what the seed writes, as for the other binaries.
+ When low changes     nothing by hand here: write the book and the binary again, and the comparison runs. The proofs of the pair about low (Session.is_loop) are another matter, and belong to 3b-parts.
+ By hand only when    the form of the main in src/coordinator.bend, the statement of Raw.session, or the model of WASM changes.
+
+ORDER   1. Raw.follows (needs only raw.bend, can start now). 2. The lemma that drive is the session (WASM adapter). 3. low and src/coordinator.bend. 4. The Lean file.

@@ -1,0 +1,99 @@
+Track 3b. Mechanical adjustments to the parts released under Q18. Old and new side by side.
+Line numbers refer to approve-3b-v3.txt. An absent line is marked ·. No change to a protocol, bound, premise or outcome is requested.
+
+1. src/Targets/Pair/Model/impl.bend. V3 lines 149–178. Same replacement as the Field part of v4 and Q23.
+pair3b1 preflight failed on Field.put calling Field.write, Field.read calling Field.take and Field.take calling Field.high before their definitions. The direct calls in the recursive branch move to callbacks supplied by the same callers. These functions still write and read the same canonical unsigned base-128 field. Bytes.pack and Bytes.unpack stay unchanged.
+def Field.put(+n: Nat, tail: T.Bytes()) -> T.Bytes():                                               │ def Field.write(last: Bool, +n: Nat, tail: T.Bytes(), more: Nat -> T.Bytes() -> T.Bytes()) -> T.Bytes():
+  Field.write(Nat.is_lt(n, 128n), n, tail)                                                          │   match last:
+                                                                                                    │     case True{}:
+def Field.write(last: Bool, +n: Nat, tail: T.Bytes()) -> T.Bytes():                                 │       Con{Sd.Word.from_nat(8n, n), tail}
+  match last:                                                                                       │     case False{}:
+    case True{}:                                                                                    │       Con{Sd.Word.from_nat(8n, Nat.add(128n, Nat.mod(n, 128n))), more(Nat.div(n, 128n), tail)}
+      Con{Sd.Word.from_nat(8n, n), tail}                                                            │ 
+    case False{}:                                                                                   │ def Field.put(+n: Nat, tail: T.Bytes()) -> T.Bytes():
+      Con{Sd.Word.from_nat(8n, Nat.add(128n, Nat.mod(n, 128n))), Field.put(Nat.div(n, 128n), tail)} │   Field.write(Nat.is_lt(n, 128n), n, tail, m => bs => Field.put(m, bs))
+                                                                                                    │ 
+def Field.read(xs: T.Bytes()) -> Maybe<&2, Field>:                                                  │ def Field.high(low: Nat, top: Maybe<&2, Field>) -> Maybe<&2, Field>:
+  match xs:                                                                                         │   match top:
+    case Nil{}:                                                                                     │     case Some{Field{1n+h, tail}}:
+      None{}                                                                                        │       Some{Field{Nat.add(low, Nat.mul(128n, 1n+h)), tail}}
+    case Con{+b, rest}:                                                                             │     case _:
+      Field.take(Nat.is_lt(Word.to_nat(8n, b), 128n), Word.to_nat(8n, b), rest)                     │       None{}
+                                                                                                    │ 
+def Field.take(last: Bool, n: Nat, rest: T.Bytes()) -> Maybe<&2, Field>:                            │ def Field.take(last: Bool, n: Nat, rest: T.Bytes(), more: T.Bytes() -> Maybe<&2, Field>) -> Maybe<&2, Field>:
+  match last:                                                                                       │   match last:
+    case True{}:                                                                                    │     case True{}:
+      Some{Field{n, rest}}                                                                          │       Some{Field{n, rest}}
+    case False{}:                                                                                   │     case False{}:
+      Field.high(Nat.sub(n, 128n), Field.read(rest))                                                │       Field.high(Nat.sub(n, 128n), more(rest))
+                                                                                                    │ 
+def Field.high(low: Nat, top: Maybe<&2, Field>) -> Maybe<&2, Field>:                                │ def Field.read(xs: T.Bytes()) -> Maybe<&2, Field>:
+  match top:                                                                                        │   match xs:
+    case Some{Field{1n+h, tail}}:                                                                   │     case Nil{}:
+      Some{Field{Nat.add(low, Nat.mul(128n, 1n+h)), tail}}                                          │       None{}
+    case _:                                                                                         │     case Con{+b, rest}:
+      None{}                                                                                        │       Field.take(Nat.is_lt(Word.to_nat(8n, b), 128n), Word.to_nat(8n, b), rest, bs => Field.read(bs))
+
+2. src/Targets/Pair/partner.bend. V3 lines 1502–1516.
+Turn.after calls Turn.fork before its definition. Pass the same recursive call as a callback. It still occurs only when the current source turn asks for a response. Path.fork, Fork.at and Site keep their text.
+def Turn.after(bs: List<&2, Fl.Block>, fuel: Nat, t: Nat, steps: Nat, r: T.Bytes(), rest: List<&2, T.Bytes()>, turn: Fs.Turn) -> Maybe<&2, Nc.Fork>:          │ def Turn.after(turn: Fs.Turn, resume: Fl.Val -> Maybe<&2, Nc.Fork>) -> Maybe<&2, Nc.Fork>:
+  match turn:                                                                                                                                                 │   match turn:
+    case Fs.Turn.ask{_, next}:                                                                                                                                │     case Fs.Turn.ask{_, next}:
+      Turn.fork(bs, fuel, t, steps, Some{next}, r, rest)                                                                                                      │       resume(next)
+    case _:                                                                                                                                                   │     case _:
+      None{}                                                                                                                                                  │       None{}
+                                                                                                                                                              │ 
+def Turn.fork(+bs: List<&2, Fl.Block>, +fuel: Nat, turn: Nat, steps: Nat, k: Maybe<&2, Fl.Val>, i: T.Bytes(), rs: List<&2, T.Bytes()>) -> Maybe<&2, Nc.Fork>: │ def Turn.fork(+bs: List<&2, Fl.Block>, +fuel: Nat, turn: Nat, steps: Nat, k: Maybe<&2, Fl.Val>, i: T.Bytes(), rs: List<&2, T.Bytes()>) -> Maybe<&2, Nc.Fork>:
+  match turn rs:                                                                                                                                              │   match turn rs:
+    case 0n _:                                                                                                                                                │     case 0n _:
+      Step.fork(Fl.State.run(steps, bs, Fl.Step.next{Fs.Turn.start(k, i)}))                                                                                   │       Step.fork(Fl.State.run(steps, bs, Fl.Step.next{Fs.Turn.start(k, i)}))
+    case 1n+t Con{r, rest}:                                                                                                                                   │     case 1n+t Con{r, rest}:
+      Turn.after(bs, fuel, t, steps, r, rest, Fs.Flow.turn(fuel, bs, k, i))                                                                                   │       Turn.after(Fs.Flow.turn(fuel, bs, k, i), next => Turn.fork(bs, fuel, t, steps, Some{next}, r, rest))
+    case _ _:                                                                                                                                                 │     case _ _:
+      None{}                                                                                                                                                  │       None{}
+
+3. src/Targets/Pair/partner.bend. V3 lines 1359–1370. Add the actual selector of the caller, as in track 1c.
+This keeps the same exact source plan with the caller's layout decisions. Both old uses of the compiler's defaults now use precisely the same limits that built the caller. The emitted helper specializes this source with its own tuning. No limits are chosen by the proof.
+·                  │ import ../../Compiler/shared.bend as Cfg
+def From(+n: Nat, +book: T.Bytes(), plan: Maybe<&2, Fs.Prog>) -> Type:             │ def From(~limits: Cfg.Limits, +n: Nat, +book: T.Bytes(), plan: Maybe<&2, Fs.Prog>) -> Type:
+  match plan:                                                                      │   match plan:
+    case None{}:                                                                   │     case None{}:
+      Unit                                                                         │       Unit
+    case Some{+p}:                                                                 │     case Some{+p}:
+      Sigma<List<&2, Bk.Def>, ds => Sigma<List<&2, Nt.Home>, hs => Sigma<Nat, m => │       Sigma<List<&2, Bk.Def>, ds => Sigma<List<&2, Nt.Home>, hs => Sigma<Nat, m =>
+        {Bk.Book.read(book) == Some{ds} : Maybe<List<&2, Bk.Def>>} &               │         {Bk.Book.read(book) == Some{ds} : Maybe<List<&2, Bk.Def>>} &
+        {Bd.Bytes.are_few(book, 0) == True{} : Bool} &                             │         {Bd.Bytes.are_few(book, 0) == True{} : Bool} &
+        ({m == n : Nat} | {m == 0n : Nat}) &                                       │         ({m == n : Nat} | {m == 0n : Nat}) &
+        Bp.Homes.are_ok(m, ds, hs) &                                               │         Bp.Homes.are_ok(~limits, m, ds, hs) &
+        {Bp.Book.prog(m, ds, hs) == p : Fs.Prog} &                                 │         {Bp.Book.prog(~limits, m, ds, hs) == p : Fs.Prog} &
+        {Fs.Prog.is_ok(p) == True{} : Bool}>>>                                     │         {Fs.Prog.is_ok(p) == True{} : Bool}>>>
+
+4. src/Targets/Pair/partner.bend. V3 lines 1863 and 1870. These two changed lines apply to Partner in v4.
+Partner carries the selected limits into From. Neither the target record nor the runtime driver carries a new field.
+def Partner(~D: Data, ~S: Data, ~X: Data, t: P.Target<D, S, X>) -> Type: │ def Partner(~limits: Cfg.Limits, ~D: Data, ~S: Data, ~X: Data, t: P.Target<D, S, X>) -> Type:
+        From(n, p, plan(n, p)) & │         From(~limits, n, p, plan(n, p)) &
+
+5. src/Targets/Pair/partner.bend. V3 lines 1880–1885 and 1894–1898.
+Each law remains valid for two independently specialized sides. The pair inherits the source choice of its caller. Its ordinary outcome and resource guarantee are unchanged. The old common-setting case follows by choosing the same selector twice.
+  for ~Y: Data                                                                                        │   for ~Y: Data
+  for ~main: P.Target<M, S, X>                                                                        │   for ~caller: Cfg.Limits
+  for ~helper: P.Target<H, U, Y>                                                                      │   for ~receiver: Cfg.Limits
+  for a: Partner(~M, ~S, ~X, main)                                                                    │   for ~main: P.Target<M, S, X>
+  for b: Partner(~H, ~U, ~Y, helper)                                                                  │   for ~helper: P.Target<H, U, Y>
+  Partner(~P.Driver<M, H>, ~S, ~P.State<X, Y>, P.Pair.target(~M, ~S, ~X, ~H, ~U, ~Y, ~main, ~helper)) │   for a: Partner(~caller, ~M, ~S, ~X, main)
+·                                                                                                     │   for b: Partner(~receiver, ~H, ~U, ~Y, helper)
+·                                                                                                     │   Partner(~caller, ~P.Driver<M, H>, ~S, ~P.State<X, Y>, P.Pair.target(~M, ~S, ~X, ~H, ~U, ~Y, ~main, ~helper))
+
+  for ~Y: Data                       │   for ~Y: Data
+  for ~main: P.Target<M, S, X>       │   for ~caller: Cfg.Limits
+  for ~helper: P.Target<H, U, Y>     │   for ~receiver: Cfg.Limits
+  for a: Partner(~M, ~S, ~X, main)   │   for ~main: P.Target<M, S, X>
+  for b: Partner(~H, ~U, ~Y, helper) │   for ~helper: P.Target<H, U, Y>
+·                                    │   for a: Partner(~caller, ~M, ~S, ~X, main)
+·                                    │   for b: Partner(~receiver, ~H, ~U, ~Y, helper)
+
+6. src/Targets/Wasm/spec.bend and src/Targets/Spirv/spec.bend. V3 lines 1952 and 1985.
+Both resident_call_is_right laws must actually discharge the same open contract at their own concrete limits. No public machine law disappears.
+·                  │ import ./tuning.bend as Tune
+  Pa.Partner(~Wa.Wasm.Engine, ~Word(64n), ~P.Role<Wa.Wasm.Engine, Wr.Wasm.Resident>, Wasm.target()) │   Pa.Partner(~Tune.limits(), ~Wa.Wasm.Engine, ~Word(64n), ~P.Role<Wa.Wasm.Engine, Wr.Wasm.Resident>, Wasm.target())
+  Pa.Partner(~Sv.Spirv.Driver, ~Size, ~P.Role<Sv.Spirv.Driver, Sr.Spirv.Resident>, Spirv.target()) │   Pa.Partner(~Tune.limits(), ~Sv.Spirv.Driver, ~Size, ~P.Role<Sv.Spirv.Driver, Sr.Spirv.Resident>, Spirv.target())

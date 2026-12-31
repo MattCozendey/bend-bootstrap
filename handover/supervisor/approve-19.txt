@@ -1,0 +1,268 @@
+Q19. Internal host laws needed by Q14. Draft. Full old/new law file and every altered definition line of the private host semantics below.
+ends: for varying widths the real run ends with the private host outcome once the fuel covers the busiest width. Replaces fixed-width ends, which follows by giving every round the default width. Needed to prove the public termination statements.
+early: for every width schedule, any fuel gives that outcome or not_done. Replaces fixed-width early by the same specialization. Needed for soundness before the ceiling.
+goes_on: an unfinished model cannot produce an early answer on the real run with those widths. Replaces fixed-width goes_on by the same specialization. Needed for divergence.
+Old schedules map each t to Spirv.Round.default{t}. This also preserves arbitrary positive U32 widths used in the private Host laws, including above 65536, with exactly the old result and fuel. At constant width Peak is the same count even for the empty list. No increase in Single, Bound, the 71 idle steps allowed per group, Long, pages or any space premise for any old driver.
+A bound calculated on the default alone need not hold for a varying schedule. Even with a default of one, a first dispatch with 65536 groups needs at least 65535 extra steps for its siblings. No assumption on the list or order is sound. Peak pays the old per-group amount at the largest scheduled width. The public Link laws still choose f before the list. There the ceiling uses the maximum 65536 groups representable by this Driver, independent of both budgets and order. This is a proof fuel witness, never a host budget, measurement tolerance or a memory allowance. Shared/proofs/max, shared/proofs/word and existing host cost arithmetic suffice. No stored schedule scan in product code.
+Q14's explicit count alone cannot state the old host lemma for a default 65537 with a list of budgets, even though no public driver reaches it. To avoid narrowing it I propose this additional budget-only case for the trusted model. It is what the existing fixed-width host supplies when only the time budget changes. On every public Driver it does exactly what substituting its own default count in the explicit Round does. No new outcome. No change to any of Q14's three Link law texts or order of quantification. Use the new case in the old-driver tests alongside Q17. This patch is for the scalar shader on multiple groups. The when-active budget for working siblings is separate in 3a and needs an audit of its own.
+
+src/Targets/Spirv/Model/impl.bend
+OLD
+type Spirv.Round is Data:
+  Spirv.Round{turns: Nat, groups: Word(16n)}
+
+def Spirv.turn(ts: List<&2, Spirv.Round>) -> Nat:
+  match ts:
+    case Nil{}:
+      0n
+    case Con{Spirv.Round{t, _}, _}:
+      t
+
+def Spirv.groups(ts: List<&2, Spirv.Round>, fallback: U32) -> U32:
+  match ts:
+    case Nil{}:
+      fallback
+    case Con{Spirv.Round{_, k}, _}:
+      U32.inc(U32{Sd.Word.pad(16n, 16n, k)})
+NEW
+type Spirv.Round is Data:
+  Spirv.Round{turns: Nat, groups: Word(16n)}
+  Spirv.Round.default{turns: Nat}
+
+def Spirv.turn(ts: List<&2, Spirv.Round>) -> Nat:
+  match ts:
+    case Nil{}:
+      0n
+    case Con{Spirv.Round{t, _}, _}:
+      t
+    case Con{Spirv.Round.default{t}, _}:
+      t
+
+def Spirv.groups(ts: List<&2, Spirv.Round>, fallback: U32) -> U32:
+  match ts:
+    case Nil{}:
+      fallback
+    case Con{Spirv.Round{_, k}, _}:
+      U32.inc(U32{Sd.Word.pad(16n, 16n, k)})
+    case Con{Spirv.Round.default{_}, _}:
+      fallback
+
+src/Targets/Spirv/Machine/proofs/host/law.bend
+OLD
+import Base
+import ../../../../shared/outcome.bend as Oc
+import ../../../Model/impl.bend as Sv
+import ../../../Model/shared/memory.bend as Mm
+import ../../../Model/shared/dispatch.bend as Ds
+import ../../../Shader/proofs/lane.bend as L
+import ../checks.bend as Ck
+import ../turn.bend as T
+import ./model.bend as M
+
+# The run of the host is that of the model
+# ========================================
+#
+# For each number of groups, each order of the lanes and each number of turns that the driver gives. These
+# laws say nothing of a model that comes to Cfg.bad: that it does not is for the proof about our code.
+
+# the steps of a lane that takes one turn, from its first step to its last
+def Single() -> Nat:
+  28n+Nat.add(28n, T.Cost(1n))
+
+# words: how many the module has. A lane may take as many steps as this in each turn (Targets/Spirv/Model/impl.bend)
+def Host(+words: Nat, +groups: U32, most: U32) -> Sv.Spirv.Host:
+  Sv.Spirv.Host{[Sv.Spirv.Part{Ck.Tree(words), Ds.Code.of(Ck.Tree(words))}], groups, most}
+
+# the run of the host, for the most f steps
+def Run(f: Nat, +h: Sv.Spirv.Host, code: List<&2, U32>, order: List<&2, Nat>, turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>, ins: M.Bytes()) -> Oc.Outcome:
+  Sv.Spirv.go(f, Sv.Spirv.dispatch(h, Sv.Spirv.first(code), order, turns, grows, ins, Nil{}), h)
+
+# as many steps as k steps of the model take at most: each other lane takes up to 71. Nothing that the driver
+# decides later is in it
+def Bound(k: Nat, groups: U32) -> Nat:
+  Nat.mul(k, 1n+Nat.add(Single(), Nat.mul(U32.to_nat(groups), 71n)))
+
+# as many steps of the model as the next f dispatches take at most: their turns, and the host after each one
+def Long(f: Nat, +turns: List<&2, Nat>) -> Nat:
+  match f:
+    case 0n:
+      0n
+    case 1n+p:
+      2n+Nat.add(Sv.Spirv.turn(turns), Long(p, Sv.Spirv.rest(Nat, turns)))
+
+# LAW: when the model ends, the host ends the same way, in a number of steps that holds for every driver
+law ends:
+  for +words: Nat
+  for +groups: U32
+  for +most: U32
+  for +code: List<&2, U32>
+  for +order: List<&2, Nat>
+  for +turns: List<&2, Nat>
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +ins: M.Bytes()
+  for +k: Nat
+  for +f: Nat
+  for +o: Oc.Outcome
+  for few: L.Le(Single(), words)
+  for some: {U32.is_lt(0, groups) == True{} : Bool}
+  for e: {M.Steps(k, M.Start(code, turns, grows, ins), most) == M.Cfg.end{o} : M.Cfg}
+  for enough: L.Le(Bound(k, groups), f)
+  {Run(f, Host(words, groups, most), code, order, turns, grows, ins) == o : Oc.Outcome}
+
+# LAW: and with any number of steps, it ends that way or is not done
+law early:
+  for +words: Nat
+  for +groups: U32
+  for +most: U32
+  for +code: List<&2, U32>
+  for +order: List<&2, Nat>
+  for +turns: List<&2, Nat>
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +ins: M.Bytes()
+  for +k: Nat
+  for +f: Nat
+  for +o: Oc.Outcome
+  for few: L.Le(Single(), words)
+  for some: {U32.is_lt(0, groups) == True{} : Bool}
+  for e: {M.Steps(k, M.Start(code, turns, grows, ins), most) == M.Cfg.end{o} : M.Cfg}
+  {Run(f, Host(words, groups, most), code, order, turns, grows, ins) == o : Oc.Outcome} |
+    {Run(f, Host(words, groups, most), code, order, turns, grows, ins) == Oc.Outcome.not_done{} : Oc.Outcome}
+
+# LAW: while the model goes on, the host is not done
+law goes_on:
+  for +words: Nat
+  for +groups: U32
+  for +most: U32
+  for +code: List<&2, U32>
+  for +order: List<&2, Nat>
+  for +turns: List<&2, Nat>
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +ins: M.Bytes()
+  for +f: Nat
+  for +vs: List<&2, U32>
+  for +m: Mm.Buffers
+  for +b: Nat
+  for +r: M.Rest
+  for few: L.Le(Single(), words)
+  for some: {U32.is_lt(0, groups) == True{} : Bool}
+  for e: {M.Steps(Long(f, turns), M.Start(code, turns, grows, ins), most) == M.Cfg.on{vs, m, b, r} : M.Cfg}
+  {Run(f, Host(words, groups, most), code, order, turns, grows, ins) == Oc.Outcome.not_done{} : Oc.Outcome}
+NEW
+import Base
+import ../../../../shared/outcome.bend as Oc
+import ../../../Model/impl.bend as Sv
+import ../../../Model/shared/memory.bend as Mm
+import ../../../Model/shared/dispatch.bend as Ds
+import ../../../Shader/proofs/lane.bend as L
+import ../checks.bend as Ck
+import ../turn.bend as T
+import ./model.bend as M
+
+# The run of the host is that of the model
+# ========================================
+#
+# For each number of groups, each order of the lanes and each number of turns that the driver gives. These
+# laws say nothing of a model that comes to Cfg.bad: that it does not is for the proof about our code.
+
+# the steps of a lane that takes one turn, from its first step to its last
+def Single() -> Nat:
+  28n+Nat.add(28n, T.Cost(1n))
+
+# words: how many the module has. A lane may take as many steps as this in each turn (Targets/Spirv/Model/impl.bend)
+def Host(+words: Nat, +groups: U32, most: U32) -> Sv.Spirv.Host:
+  Sv.Spirv.Host{[Sv.Spirv.Part{Ck.Tree(words), Ds.Code.of(Ck.Tree(words))}], groups, most}
+
+# the run of the host, for the most f steps
+def Run(f: Nat, +h: Sv.Spirv.Host, code: List<&2, U32>, order: List<&2, Nat>, rounds: List<&2, Sv.Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>, ins: M.Bytes()) -> Oc.Outcome:
+  Sv.Spirv.go(f, Sv.Spirv.dispatch(h, Sv.Spirv.first(code), order, rounds, grows, ins, Nil{}), h)
+
+# as many steps as k steps of the model take at most: each other lane takes up to 71. Nothing that the driver
+# decides later is in it
+def Bound(k: Nat, groups: U32) -> Nat:
+  Nat.mul(k, 1n+Nat.add(Single(), Nat.mul(U32.to_nat(groups), 71n)))
+
+# A step pays at most for the widest dispatch in this schedule, including the default.
+def Peak(+groups: U32, rounds: List<&2, Sv.Spirv.Round>) -> U32:
+  match rounds:
+    case Nil{}:
+      groups
+    case Con{r, rest}:
+      U32.max(Sv.Spirv.groups([r], groups), Peak(groups, rest))
+
+# as many steps of the model as the next f dispatches take at most: their turns, and the host after each one
+def Long(f: Nat, +rounds: List<&2, Sv.Spirv.Round>) -> Nat:
+  match f:
+    case 0n:
+      0n
+    case 1n+p:
+      2n+Nat.add(Sv.Spirv.turn(rounds), Long(p, Sv.Spirv.rest(Sv.Spirv.Round, rounds)))
+
+# LAW: when the model ends, the host ends the same way, in a number of steps that holds for every driver
+law ends:
+  for +words: Nat
+  for +groups: U32
+  for +most: U32
+  for +code: List<&2, U32>
+  for +order: List<&2, Nat>
+  for +rounds: List<&2, Sv.Spirv.Round>
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +ins: M.Bytes()
+  for +k: Nat
+  for +f: Nat
+  for +o: Oc.Outcome
+  for few: L.Le(Single(), words)
+  for some: {U32.is_lt(0, groups) == True{} : Bool}
+  for e: {M.Steps(k, M.Start(code, rounds, grows, ins), most) == M.Cfg.end{o} : M.Cfg}
+  for enough: L.Le(Bound(k, Peak(groups, rounds)), f)
+  {Run(f, Host(words, groups, most), code, order, rounds, grows, ins) == o : Oc.Outcome}
+
+# LAW: and with any number of steps, it ends that way or is not done
+law early:
+  for +words: Nat
+  for +groups: U32
+  for +most: U32
+  for +code: List<&2, U32>
+  for +order: List<&2, Nat>
+  for +rounds: List<&2, Sv.Spirv.Round>
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +ins: M.Bytes()
+  for +k: Nat
+  for +f: Nat
+  for +o: Oc.Outcome
+  for few: L.Le(Single(), words)
+  for some: {U32.is_lt(0, groups) == True{} : Bool}
+  for e: {M.Steps(k, M.Start(code, rounds, grows, ins), most) == M.Cfg.end{o} : M.Cfg}
+  {Run(f, Host(words, groups, most), code, order, rounds, grows, ins) == o : Oc.Outcome} |
+    {Run(f, Host(words, groups, most), code, order, rounds, grows, ins) == Oc.Outcome.not_done{} : Oc.Outcome}
+
+# LAW: while the model goes on, the host is not done
+law goes_on:
+  for +words: Nat
+  for +groups: U32
+  for +most: U32
+  for +code: List<&2, U32>
+  for +order: List<&2, Nat>
+  for +rounds: List<&2, Sv.Spirv.Round>
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +ins: M.Bytes()
+  for +f: Nat
+  for +vs: List<&2, U32>
+  for +m: Mm.Buffers
+  for +b: Nat
+  for +r: M.Rest
+  for few: L.Le(Single(), words)
+  for some: {U32.is_lt(0, groups) == True{} : Bool}
+  for e: {M.Steps(Long(f, rounds), M.Start(code, rounds, grows, ins), most) == M.Cfg.on{vs, m, b, r} : M.Cfg}
+  {Run(f, Host(words, groups, most), code, order, rounds, grows, ins) == Oc.Outcome.not_done{} : Oc.Outcome}
+
+src/Targets/Spirv/Machine/proofs/host/model.bend
+OLD
+  Rest{turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>, ins: Bytes(), reqs: Bytes()}
+      Bool.pick(Cfg, U32.is_eq(Sv.Spirv.control(m, 1), 0), On(Load(Ready(m, t)), 1n+t, Rest{Sv.Spirv.rest(Nat, ts), gs, xs, qs}), Cfg.bad{})
+def Start(code: List<&2, U32>, turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>, ins: Bytes()) -> Cfg:
+  Next(Sv.Spirv.first(code), Rest{turns, grows, ins, Nil{}})
+NEW
+  Rest{rounds: List<&2, Sv.Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>, ins: Bytes(), reqs: Bytes()}
+      Bool.pick(Cfg, U32.is_eq(Sv.Spirv.control(m, 1), 0), On(Load(Ready(m, t)), 1n+t, Rest{Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs}), Cfg.bad{})
+def Start(code: List<&2, U32>, rounds: List<&2, Sv.Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>, ins: Bytes()) -> Cfg:
+  Next(Sv.Spirv.first(code), Rest{rounds, grows, ins, Nil{}})

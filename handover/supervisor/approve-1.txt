@@ -1,0 +1,1311 @@
+Stop A. Tracks 1a through 1d. Review text only, based on e1acaabf.
+No new target law. No change to either target's right statement or any frozen file.
+Tracks 1a and 1d propose no law, test or check changes. 1a repairs proof bodies and
+passes a type argument at compile time. The 1d prototypes measure without pass/fail criteria.
+
+Track 1b
+
+src/Compiler/Names/proof.bend
+The short-circuit loop returns the evaluator comparison whenever hit is true, and false otherwise.
+The old internal name.and follows by using the true case to replace the last comparison.
+The old Name.is_eq body comes from 44b0df73, the loop is renamed to Name.same.go.
+def name.and(a: List<&2, Word(8n)>, hit: Bool, b: List<&2, Word(8n)>) ->
+  {Sd.Name.same.go(a, hit, b) == Bool.and(hit, Sd.Name.is_eq(a, b)) : Bool}:
+
+src/Front/tests/same.bend
+Def.adds retains the same comparison of complete serialized definitions and the same two claims
+for each difference. Its old result follows from name.and with hit = True{}.
+def Def.adds(their: Maybe<&2, Bk.Def>, +d: Bk.Def) -> List<&2, Bk.Def>:
+  match their:
+    case Some{+e}:
+      Bool.pick(List<&2, Bk.Def>, Sd.Name.same(Wr.Write.def(e, Nil{}), Wr.Write.def(d, Nil{})), Nil{}, Def.claims(e, d))
+    case None{}:
+      [d]
+
+Track 1c owner review for e1acaabf. Design only. No source changes or runs.
+73 proposed law signatures, 13 existing numeric checks and one test input builder.
+No new public laws, numerical allowances or tests. Both top-level right signatures stay unchanged.
+Names after "Old" refer to the same path at e1acaabf. These are the direct effects of
+track 1c. The general client, server and origin signatures belong to track 3c.
+
+Each template is specialized by the target. It does not quantify over arbitrary invalid
+layouts. A new target must still establish the same layout and validity results.
+Rt imports Compiler/Runtime/impl.bend. Cfg imports Compiler/shared.bend.
+Tune imports the local target tuning module. Tune.layout() and Tune.limits() are closed.
+Bui.Known.fresh(n, ds) is the target specialization of Bd.Known.of(~Tune.limits(), n, ds).
+The forms input builder replaces the old Runtime import with the Build import shown.
+
+Initial settings keep each existing target's numbers. The added final Layout field counts
+extra minimum increments for the first growth attempt. With 7n the attempt is still 8 times
+the minimum. The previous layout follows at Rt.Layout{1024, 262144, 64, 65536, 33, 16, 134217727, 7n}.
+Each target owns its limits. Use the original values for each old-law specialization.
+- Face body and term limits 240 and 600, recursive body and term 24 and 48.
+- Drive template names 512, visit fuel 100000, initial memo read 64, memo list 8.
+- Drive literal size 64, frame room 12, jump arity 38, closed Nat 64, short body 100.
+- Drive held-value search 48, data search 64, node room 96/400/24, arm steps 24.
+- Drive block values 256, recall reserve 10000, shape guess 400.
+- Drive growth 1000 + 8z, acts 100000 + 1000z. Scope room 1024. Join limit 24.
+- Each compiler continues to supply its current optimization fuel of 1000.
+The walk recognizer, word encoding and safety bounds do not depend on those settings.
+
+The templates for calls and values use argument flags. These come from the term alone.
+Use the same Def.args projection directly, so laws on the meaning of values stay unchanged.
+The runtime and start blocks have runtime names. Blocks.are_open returns False there.
+Selecting these closed blocks directly keeps heap laws independent of join tuning.
+
+1. src/Compiler/Build/program.bend
+Every plain-code answer also comes from Flow. Old prog.complete follows with original settings substituted.
+law prog.complete:
+  for ~limits: Cfg.Limits
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +hs: List<&2, Nt.Home>
+  for ok: Homes.are_ok(~limits, n, ds, hs)
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +k: Nat
+  for said: {End.is_answer(Nu.Book.session(k, ds, i, rs)) == True{} : Bool}
+  exs m: Nat
+  {Fs.Flow.run(m, Book.prog(~limits, n, ds, hs), i, rs) == Nu.Book.session(k, ds, i, rs) : Nt.End}
+
+2. src/Compiler/Build/program.bend
+The generated Flow program is well formed under the existing size bound. Old prog.is_ok follows with original settings substituted.
+law prog.is_ok:
+  for ~limits: Cfg.Limits
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for small: {Nat.is_lt(Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}
+  for +hs: List<&2, Nt.Home>
+  for ok: Homes.are_ok(~limits, n, ds, hs)
+  {Fs.Prog.is_ok(Book.prog(~limits, n, ds, hs)) == True{} : Bool}
+
+3. src/Compiler/Build/program.bend
+The existing per-block room bound holds for every selected optimization level. Old prog.room follows with original settings substituted.
+law prog.room:
+  for ~limits: Cfg.Limits
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +hs: List<&2, Nt.Home>
+  for ok: Homes.are_ok(~limits, n, ds, hs)
+  {Nat.is_le(Fs.Blocks.room(Fs.Prog.blocks(Book.prog(~limits, n, ds, hs))), Nat.add(U32.to_nat(262144), Nat.mul(4n, Pg.Form.size.defs(ds)))) == True{} : Bool}
+
+4. src/Compiler/Build/program.bend
+The Flow program never goes wrong. Old prog.safe follows with original settings substituted.
+law prog.safe:
+  for ~limits: Cfg.Limits
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +hs: List<&2, Nt.Home>
+  for ok: Homes.are_ok(~limits, n, ds, hs)
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  Fs.Safe(Book.prog(~limits, n, ds, hs), i, rs)
+
+5. src/Compiler/Build/program.bend
+Every Flow answer is also an answer of plain code. Old prog.sound follows with original settings substituted.
+law prog.sound:
+  for ~limits: Cfg.Limits
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +hs: List<&2, Nt.Home>
+  for ok: Homes.are_ok(~limits, n, ds, hs)
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {End.is_answer(Fs.Flow.run(m, Book.prog(~limits, n, ds, hs), i, rs)) == True{} : Bool}
+  exs k: Nat
+  {Nu.Book.session(k, ds, i, rs) == Fs.Flow.run(m, Book.prog(~limits, n, ds, hs), i, rs) : Nt.End}
+
+6. src/Compiler/Build/program.bend
+Flow holds at most eight more words than plain code. Old prog.words follows with original settings substituted.
+law prog.words:
+  for ~limits: Cfg.Limits
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +hs: List<&2, Nt.Home>
+  for ok: Homes.are_ok(~limits, n, ds, hs)
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  exs k: Nat
+  {Nat.is_le(Fs.Flow.words(m, Book.prog(~limits, n, ds, hs), i, rs), 8n+Nu.Book.words(k, ds, i, rs)) == True{} : Bool}
+
+7. src/Compiler/Drive/proofs/act_spec.bend
+The optimizer preserves the meaning of a valid state. Old act.ok follows with original settings substituted.
+law act.ok:
+  for ~limits: Cfg.Limits
+  for +x: R.Cx
+  for +cx: Dr.Ctx
+  for hc: R.Ctx.fits(~limits, cx, R.Cx.env(x))
+  for +s: Dr.St
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for +n: Nat
+  for h: R.StOk(s, x, env, r, n)
+  for hn: Sane(x, n)
+  for hm: Sane(x, 1n+n)
+  for hk: Sane(x, 2n+n)
+  R.Act.is(Dr.St.act(~limits, cx, s), x, env)
+
+8. src/Compiler/Drive/proofs/act_spec.bend
+The action that processes arguments agrees with the source application. Old args.ok follows with original settings substituted.
+law args.ok:
+  for ~limits: Cfg.Limits
+  for +x: R.Cx
+  for +cx: Dr.Ctx
+  for hc: R.Ctx.fits(~limits, cx, R.Cx.env(x))
+  for +k: List<&2, Word(8n)>
+  for +p: Dr.Sym
+  for +fs: List<&2, Dr.Fr>
+  for +t: Dr.Tab
+  for +o: Dr.Mode
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for +n: Nat
+  for h: R.StOk(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n)
+  for hn: Sane(x, n)
+  R.Act.is(Dr.St.args(~limits, cx, Dr.St{Dr.Run.args{k, p}, fs, t, o}, k, p), x, env)
+
+9. src/Compiler/Drive/proofs/act_spec.bend
+Building the first requested name in a valid state gives the right action. Old build.ok follows with original settings substituted.
+law build.ok:
+  for ~limits: Cfg.Limits
+  for +x: R.Cx
+  for +cx: Dr.Ctx
+  for hc: R.Ctx.fits(~limits, cx, R.Cx.env(x))
+  for +u: Dr.Run
+  for +fs: List<&2, Dr.Fr>
+  for +t: Dr.Tab
+  for +o: Dr.Mode
+  for +i: Nat
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for +n: Nat
+  for h: R.StOk(Dr.St.task(Dr.St{u, fs, t, o}, i), x, env, r, n)
+  R.Act.is(Dr.St.build(~limits, Dr.Tab.at(t, i), cx, Dr.St.task(Dr.St{u, fs, t, o}, i), i), x, env)
+
+10. src/Compiler/Drive/proofs/act_spec.bend
+The action for a function call agrees with its source step. Old call.ok follows with original settings substituted.
+law call.ok:
+  for ~limits: Cfg.Limits
+  for +x: R.Cx
+  for +cx: Dr.Ctx
+  for hc: R.Ctx.fits(~limits, cx, R.Cx.env(x))
+  for +d: Bool
+  for +f: Dr.Sym
+  for +y: Dr.Sym
+  for +fs: List<&2, Dr.Fr>
+  for +t: Dr.Tab
+  for +o: Dr.Mode
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for +n: Nat
+  for h: R.StOk(Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, x, env, r, n)
+  for hn: Sane(x, n)
+  R.Act.is(Dr.St.call(~limits, cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, d, f, y), x, env)
+
+11. src/Compiler/Drive/proofs/act_spec.bend
+Processing the call cases of the code gives a correct action. Old code.calls follows with original settings substituted.
+law code.calls:
+  for ~limits: Cfg.Limits
+  for +x: R.Cx
+  for +cx: Dr.Ctx
+  for hc: R.Ctx.fits(~limits, cx, R.Cx.env(x))
+  for +c: Cd.Code
+  for ic: R.True(Code.is_call(c))
+  for +e: List<&2, Dr.Sym>
+  for +fs: List<&2, Dr.Fr>
+  for +t: Dr.Tab
+  for +o: Dr.Mode
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for +n: Nat
+  for h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n)
+  for hn: Sane(x, n)
+  for hm: Sane(x, 1n+n)
+  Code.right(~limits, c, e, fs, t, o, cx, x, env)
+
+12. src/Compiler/Drive/proofs/act_spec.bend
+Processing source code in a valid state gives a correct action. Old code.ok follows with original settings substituted.
+law code.ok:
+  for ~limits: Cfg.Limits
+  for +x: R.Cx
+  for +cx: Dr.Ctx
+  for hc: R.Ctx.fits(~limits, cx, R.Cx.env(x))
+  for +c: Cd.Code
+  for +e: List<&2, Dr.Sym>
+  for +fs: List<&2, Dr.Fr>
+  for +t: Dr.Tab
+  for +o: Dr.Mode
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for +n: Nat
+  for h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n)
+  for hn: Sane(x, n)
+  for hm: Sane(x, 1n+n)
+  for hk: Sane(x, 2n+n)
+  Code.right(~limits, c, e, fs, t, o, cx, x, env)
+
+13. src/Compiler/Drive/proofs/act_spec.bend
+Processing the test cases of the code gives a correct action. Old code.tests follows with original settings substituted.
+law code.tests:
+  for ~limits: Cfg.Limits
+  for +x: R.Cx
+  for +cx: Dr.Ctx
+  for hc: R.Ctx.fits(~limits, cx, R.Cx.env(x))
+  for +c: Cd.Code
+  for ic: R.True(Code.is_test(c))
+  for +e: List<&2, Dr.Sym>
+  for +fs: List<&2, Dr.Fr>
+  for +t: Dr.Tab
+  for +o: Dr.Mode
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for +n: Nat
+  for h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n)
+  for hn: Sane(x, n)
+  for hm: Sane(x, 1n+n)
+  Code.right(~limits, c, e, fs, t, o, cx, x, env)
+
+14. src/Compiler/Drive/proofs/act_spec.bend
+When a state leaves its block, control and the arguments of its successor are correct. Old leave.ok follows with original settings substituted.
+law leave.ok:
+  for ~limits: Cfg.Limits
+  for +x: R.Cx
+  for +s: Dr.St
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for +n: Nat
+  for h: R.StOk(s, x, env, r, n)
+  for +g: Dr.Tpl
+  for +as: List<&2, Fl.Atom>
+  for m: {Dr.St.made(~limits, Dr.St.topped(~limits, s)) == Dr.Made.ok{g, as} : Dr.Made}
+  Maybe.right(Dr.St.leave(~limits, s, g, as), x, env)
+
+15. src/Compiler/Drive/proofs/act_spec.bend
+The waiting frame receives the correct value. Old ret.ok follows with original settings substituted.
+law ret.ok:
+  for ~limits: Cfg.Limits
+  for +x: R.Cx
+  for +u: Dr.Run
+  for +fs: List<&2, Dr.Fr>
+  for +t: Dr.Tab
+  for +o: Dr.Mode
+  for +y: Dr.Sym
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for +n: Nat
+  for h: R.StOk(Dr.St{Dr.Run.val{y}, fs, t, o}, x, env, r, n)
+  R.Act.is(Dr.St.ret(~limits, Dr.St{u, fs, t, o}, y), x, env)
+
+16. src/Compiler/Drive/proofs/info_spec.bend
+An inline body is the definition from the plain program. Old info.code follows with original settings substituted.
+law info.code:
+  for ~limits: Cfg.Limits
+  for +ds: List<&2, Bk.Def>
+  for +k: List<&2, Word(8n)>
+  for +i: Fc.Info
+  for h: {D.Info.of(~limits, ds, k) == Some{i} : Maybe<&2, Fc.Info>}
+  for +z: Nat
+  for +d: Cd.Def
+  for b: {Info.body(i) == Some{Fc.Body{z, d}} : Maybe<&2, Fc.Body>}
+  {Cd.Def.find(Bw.Book.made(ds), k) == Some{d} : Maybe<&2, Cd.Def>}
+
+17. src/Compiler/Drive/proofs/run_book.bend
+Every generated block agrees with its plain code. Old book.block follows with original settings substituted.
+law book.block:
+  for ~limits: Cfg.Limits
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +hs: List<&2, Nt.Home>
+  for ok: Bp.Homes.are_ok(~limits, n, ds, hs)
+  for +f: Nt.Fn
+  for +t: Dr.Tpl
+  for +c: Fl.Code
+  for has: {Fl.Block.find(Fs.Prog.blocks(Bp.Book.prog(~limits, n, ds, hs)), f) == Some{Dr.Tpl.block(t, f, c)} : Maybe<&2, Fl.Block>}
+  for e: {D.Spec.at(Book.env(~limits, n, ds, hs), f) == Some{t} : Maybe<&2, Dr.Tpl>}
+  N.Block.right(Bp.Book.prog(~limits, n, ds, hs), Book.env(~limits, n, ds, hs), f, t, c)
+
+18. src/Compiler/Drive/proofs/run_book.bend
+Every callable definition has an entry template. Old book.entries follows with original settings substituted.
+law book.entries:
+  for ~limits: Cfg.Limits
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +hs: List<&2, Nt.Home>
+  S.Entries(Book.env(~limits, n, ds, hs))
+
+19. src/Compiler/Drive/proofs/run_book.bend
+Every template in a selected home has a block. Old book.has follows with original settings substituted.
+law book.has:
+  for ~limits: Cfg.Limits
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +hs: List<&2, Nt.Home>
+  for ok: Bp.Homes.are_ok(~limits, n, ds, hs)
+  S.Has(Bp.Book.prog(~limits, n, ds, hs), Book.env(~limits, n, ds, hs))
+
+20. src/Compiler/Drive/proofs/run_book.bend
+The first step of a turn agrees with plain code under the existing rank bound. Old turn.begins follows with original settings substituted.
+law turn.begins:
+  for ~limits: Cfg.Limits
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +hs: List<&2, Nt.Home>
+  for ok: Bp.Homes.are_ok(~limits, n, ds, hs)
+  for +js: List<&2, List<&2, Word(8n)>>
+  for +k: Maybe<&2, Fl.Val>
+  for +u: Maybe<&2, Cd.Val>
+  for w: Nu.Waits(js, u, ds)
+  for h: Waiting(k, u, Book.env(~limits, n, ds, hs), Bp.Book.prog(~limits, n, ds, hs))
+  for +i: List<&2, Word(8n)>
+  S.Step.right(Fl.State.step(Fs.Prog.blocks(Bp.Book.prog(~limits, n, ds, hs)), Fs.Turn.start(k, i)), Bp.Book.prog(~limits, n, ds, hs), Turn.cx(Book.env(~limits, n, ds, hs), u, i), 0n, 8n)
+
+21. src/Compiler/Drive/proofs/run_book.bend
+A plain turn has a matching Flow turn. Old turn.complete follows with original settings substituted.
+law turn.complete:
+  for ~limits: Cfg.Limits
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +hs: List<&2, Nt.Home>
+  for ok: Bp.Homes.are_ok(~limits, n, ds, hs)
+  for +js: List<&2, List<&2, Word(8n)>>
+  for +k: Maybe<&2, Fl.Val>
+  for +u: Maybe<&2, Cd.Val>
+  for w: Nu.Waits(js, u, ds)
+  for h: Waiting(k, u, Book.env(~limits, n, ds, hs), Bp.Book.prog(~limits, n, ds, hs))
+  for +i: List<&2, Word(8n)>
+  for +j: Nat
+  for over: R.True(Turn.is_past(Nu.Book.turn(j, ds, u, i)))
+  exs m: Nat
+  Turn.same(Fs.Flow.turn(m, Fs.Prog.blocks(Bp.Book.prog(~limits, n, ds, hs)), k, i), Nu.Book.turn(j, ds, u, i), Book.env(~limits, n, ds, hs), Bp.Book.prog(~limits, n, ds, hs))
+
+22. src/Compiler/Drive/proofs/run_book.bend
+A Flow turn has a matching plain turn. Old turn.sound follows with original settings substituted.
+law turn.sound:
+  for ~limits: Cfg.Limits
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +hs: List<&2, Nt.Home>
+  for ok: Bp.Homes.are_ok(~limits, n, ds, hs)
+  for +js: List<&2, List<&2, Word(8n)>>
+  for +k: Maybe<&2, Fl.Val>
+  for +u: Maybe<&2, Cd.Val>
+  for w: Nu.Waits(js, u, ds)
+  for h: Waiting(k, u, Book.env(~limits, n, ds, hs), Bp.Book.prog(~limits, n, ds, hs))
+  for +i: List<&2, Word(8n)>
+  for +m: Nat
+  for over: R.True(Turn.is_over(Fs.Flow.turn(m, Fs.Prog.blocks(Bp.Book.prog(~limits, n, ds, hs)), k, i)))
+  exs j: Nat
+  Turn.same(Fs.Flow.turn(m, Fs.Prog.blocks(Bp.Book.prog(~limits, n, ds, hs)), k, i), Nu.Book.turn(j, ds, u, i), Book.env(~limits, n, ds, hs), Bp.Book.prog(~limits, n, ds, hs))
+
+23. src/Compiler/Drive/proofs/run_book.bend
+A Flow turn holds at most eight more words than its plain turn. Old turn.words follows with original settings substituted.
+law turn.words:
+  for ~limits: Cfg.Limits
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +hs: List<&2, Nt.Home>
+  for ok: Bp.Homes.are_ok(~limits, n, ds, hs)
+  for +js: List<&2, List<&2, Word(8n)>>
+  for +k: Maybe<&2, Fl.Val>
+  for +u: Maybe<&2, Cd.Val>
+  for w: Nu.Waits(js, u, ds)
+  for h: Waiting(k, u, Book.env(~limits, n, ds, hs), Bp.Book.prog(~limits, n, ds, hs))
+  for +i: List<&2, Word(8n)>
+  for +m: Nat
+  exs j: Nat
+  R.True(Nat.is_le(Fs.Turn.words(m, Fs.Prog.blocks(Bp.Book.prog(~limits, n, ds, hs)), k, i), 8n+Nu.Turn.words(j, ds, u, i)))
+
+24. src/Compiler/Drive/proofs/run_spec.bend
+Every generated call block agrees with the plain program. Old calls.ok follows with original settings substituted.
+law calls.ok:
+  for ~limits: Cfg.Limits
+  for +ds: List<&2, Bk.Def>
+  for +k: List<&2, Word(8n)>
+  for +d: Bk.Def
+  for at: Def.at(ds, k, d)
+  for +o: Dr.Oracle
+  for +z: Nat
+  for +bs: List<&2, Fl.Block>
+  for +w: Dr.World
+  for +h: Dr.Chooser
+  for e: {Dr.Def.calls(~limits, Def.code(ds, d), Def.info(~limits, ds, d), Def.ctx(~limits, ds, Nt.Side.call{}, d), o, z) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}
+  for +E: D.Env
+  for book: {D.Env.book(E) == ds : List<&2, Bk.Def>}
+  for own: Todos.own(World.todos(w), Def.ctx(~limits, ds, Nt.Side.call{}, d), E)
+  for first: Own(E, Nt.Fn.def{Nt.Side.call{}, k, 0n}, Call.entry(~limits, ds, d))
+  for calls: Entries(E)
+  for +p: Fs.Prog
+  for +u: Nat
+  for +b: Fl.Block
+  for has: Block.at(bs, u, b)
+  Block.done(p, E, Nt.Fn.def{Nt.Side.call{}, k, u}, b)
+
+25. src/Compiler/Drive/proofs/run_spec.bend
+The context supplied by the builder is sound for the book. Old ctx.made follows with original settings substituted.
+law ctx.made:
+  for ~limits: Cfg.Limits
+  for +cx: Dr.Ctx
+  for +E: D.Env
+  for h: Ctx.made(~limits, cx, E)
+  R.Ctx.fits(~limits, cx, E)
+
+26. src/Compiler/Drive/proofs/run_spec.bend
+Placing a template preserves the world and assigns its block the correct number. Old place.fits follows with original settings substituted.
+law place.fits:
+  for ~limits: Cfg.Limits
+  for +w: Dr.World
+  for +h: Dr.Tpl
+  for +t: Dr.Tpl
+  for +lo: Nat
+  for f: World.fits(w, t, lo)
+  for +u: Nat
+  for +w2: Dr.World
+  for e: {Dr.World.place(~limits, w, h) == Dr.Placed{u, w2} : Dr.Placed}
+  R.P3(World.fits(w2, t, lo), World.grows(w, w2), {Todos.find(World.todos(w2), u) == Some{h} : Maybe<&2, Dr.Tpl>})
+
+27. src/Compiler/Drive/proofs/run_spec.bend
+Memo lookup preserves the work list and its consistency. Old recall.fits follows with original settings substituted.
+law recall.fits:
+  for ~limits: Cfg.Limits
+  for +s: Dr.St
+  for +w: Dr.World
+  for +t: Dr.Tpl
+  for +lo: Nat
+  for f: World.fits(w, t, lo)
+  for +a: Dr.Act
+  for +w2: Dr.World
+  for e: {Dr.World.recall(~limits, s, w) == Dr.Acted{a, w2} : Dr.Acted}
+  R.P2(World.fits(w2, t, lo), {World.todos(w2) == World.todos(w) : List<&2, Dr.Todo>})
+
+28. src/Compiler/Drive/proofs/run_spec.bend
+Reusing a shared state gives the correct action. Old recall.ok follows with original settings substituted.
+law recall.ok:
+  for ~limits: Cfg.Limits
+  for +x: R.Cx
+  for +s: Dr.St
+  for +env: Fl.Val
+  for h: R.Right(s, x, env)
+  for +w: Dr.World
+  for +a: Dr.Act
+  for +w2: Dr.World
+  for e: {Dr.World.recall(~limits, s, w) == Dr.Acted{a, w2} : Dr.Acted}
+  R.Act.is(a, x, env)
+
+29. src/Compiler/Drive/proofs/run_spec.bend
+Each pending template gets the corresponding block without losing earlier blocks. Old rounds.made follows with original settings substituted.
+law rounds.made:
+  for ~limits: Cfg.Limits
+  for +n: Nat
+  for +cx: Dr.Ctx
+  for +lo: Nat
+  for +bs0: List<&2, Fl.Block>
+  for +w0: Dr.World
+  for +h0: Dr.Chooser
+  for +t: Dr.Tpl
+  for f: World.fits(Dr.World.plain(w0, None{}), t, lo)
+  for +bs: List<&2, Fl.Block>
+  for +w: Dr.World
+  for +h: Dr.Chooser
+  for e: {Dr.Rounds.run(~limits, n, cx, lo, Dr.Blocks{Some{bs0}, w0, h0}) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}
+  exs new: List<&2, Fl.Block>
+  R.P3({bs == List.append(&2, Fl.Block, new, bs0) : List<&2, Fl.Block>}, World.grows(w0, w), Blocks.made(~limits, new, World.todos(w), cx, lo, w))
+
+30. src/Compiler/Drive/proofs/run_spec.bend
+A successful optimization preserves consistency and earlier entries. Old run.fits follows with original settings substituted.
+law run.fits:
+  for ~limits: Cfg.Limits
+  for +n: Nat
+  for +cx: Dr.Ctx
+  for +t: Dr.Tpl
+  for +a: Dr.Act
+  for +w: Dr.World
+  for +h: Dr.Chooser
+  for +lo: Nat
+  for f: World.fits(w, t, lo)
+  for +c: Fl.Code
+  for +w2: Dr.World
+  for +h2: Dr.Chooser
+  for e: Driven.is(Dr.Drive.run(~limits, n, cx, t, Dr.Acted{a, w}, h), c, w2, h2)
+  R.P2(World.fits(w2, t, lo), World.grows(w, w2))
+
+31. src/Compiler/Drive/proofs/run_spec.bend
+Executing a generated block agrees with the original action. Old run.ok follows with original settings substituted.
+law run.ok:
+  for ~limits: Cfg.Limits
+  for +n: Nat
+  for +cx: Dr.Ctx
+  for +t: Dr.Tpl
+  for +a: Dr.Act
+  for +w: Dr.World
+  for +h: Dr.Chooser
+  for +lo: Nat
+  for after: R.True(Ctx.after(cx, lo))
+  for f: World.fits(w, t, lo)
+  for +c: Fl.Code
+  for +w2: Dr.World
+  for +h2: Dr.Chooser
+  for e: Driven.is(Dr.Drive.run(~limits, n, cx, t, Dr.Acted{a, w}, h), c, w2, h2)
+  for +x: R.Cx
+  for +real: N.Real(x)
+  for +made: Ctx.made(~limits, cx, R.Cx.env(x))
+  for own: Todos.own(World.todos(w2), cx, R.Cx.env(x))
+  for calls: Entries(R.Cx.env(x))
+  for pl: {R.Cx.plain(x) == T.Tpl.has_plain(~limits, t) : Bool}
+  for +env0: Fl.Val
+  for +fs: List<&2, Fl.Frame>
+  for start: R.Starts(t, x, env0, fs)
+  for takes: R.True(N.Stack.takes(R.Cx.env(x), fs, False{}))
+  for +env: Fl.Val
+  for more: T.Longer(env0, env)
+  for right: R.Act.is(a, x, env)
+  for +g: Nt.Fn
+  for +p: Fs.Prog
+  N.Runs(p, x, R.Cx.start(x), N.Rank.of(g, t), Fl.State{c, env, fs})
+
+32. src/Compiler/Drive/proofs/run_spec.bend
+The code for a template agrees with the plain program. Old tpl.ok follows with original settings substituted.
+law tpl.ok:
+  for ~limits: Cfg.Limits
+  for +t: Dr.Tpl
+  for +cx: Dr.Ctx
+  for +w: Dr.World
+  for +h: Dr.Chooser
+  for +lo: Nat
+  for after: R.True(Ctx.after(cx, lo))
+  for f: World.fits(Dr.World.plain(w, None{}), t, lo)
+  for +c: Fl.Code
+  for +w2: Dr.World
+  for +h2: Dr.Chooser
+  for e: Driven.is(Dr.Tpl.drive(~limits, t, cx, w, h), c, w2, h2)
+  for +E: D.Env
+  for made: Ctx.made(~limits, cx, E)
+  for own: Todos.own(World.todos(w2), cx, E)
+  for calls: Entries(E)
+  for +g: Nt.Fn
+  for mine: Own(E, g, t)
+  for +p: Fs.Prog
+  N.Block.right(p, E, g, t, c)
+
+33. src/Compiler/Drive/proofs/run_spec.bend
+Every generated value block agrees with the plain program. Old values.ok follows with original settings substituted.
+law values.ok:
+  for ~limits: Cfg.Limits
+  for +ds: List<&2, Bk.Def>
+  for +k: List<&2, Word(8n)>
+  for +d: Bk.Def
+  for at: Def.at(ds, k, d)
+  for +o: Dr.Oracle
+  for +z: Nat
+  for +bs: List<&2, Fl.Block>
+  for +w: Dr.World
+  for +h: Dr.Chooser
+  for e: {Dr.Def.values(~limits, Def.code(ds, d), Def.info(~limits, ds, d), Def.ctx(~limits, ds, Nt.Side.value{}, d), o, z) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}
+  for +E: D.Env
+  for book: {D.Env.book(E) == ds : List<&2, Bk.Def>}
+  for own: Todos.own(World.todos(w), Def.ctx(~limits, ds, Nt.Side.value{}, d), E)
+  for first: Values.own(~limits, ds, k, d, E)
+  for calls: Entries(E)
+  for +p: Fs.Prog
+  for +u: Nat
+  for +b: Fl.Block
+  for has: Block.at(bs, u, b)
+  Block.done(p, E, Nt.Fn.def{Nt.Side.value{}, k, u}, b)
+
+34. src/Compiler/Drive/proofs/tab_spec.bend
+An expression template closes over the correct arguments. Old exp.tpl follows with original settings substituted.
+law exp.tpl:
+  for ~limits: Cfg.Limits
+  for +t: Dr.Tab
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for h: R.TabOk(t, x, env, r)
+  for +f: Cd.Code
+  for +vs: List<&2, Dr.Sym>
+  for +xs: Cd.Val
+  for e: R.Is(D.Syms.den(R.Cx.defs(x), r, vs), xs)
+  Made.closes(Dr.Exp.tpl(~limits, t, f, vs), x, env, r, Cd.Val.exp{f, xs})
+
+35. src/Compiler/Drive/proofs/tab_spec.bend
+A function template closes over the correct arguments. Old fun.tpl follows with original settings substituted.
+law fun.tpl:
+  for ~limits: Cfg.Limits
+  for +t: Dr.Tab
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for h: R.TabOk(t, x, env, r)
+  for +d: Bool
+  for +f: Cd.Code
+  for +vs: List<&2, Dr.Sym>
+  for +xs: Cd.Val
+  for e: R.Is(D.Syms.den(R.Cx.defs(x), r, vs), xs)
+  Made.closes(Dr.Fun.tpl(~limits, t, d, f, vs), x, env, r, Cd.Val.fun{d, f, xs})
+
+36. src/Compiler/Drive/proofs/tab_spec.bend
+A jump template preserves code, environment and frames. Old go.ok follows with original settings substituted.
+law go.ok:
+  for ~limits: Cfg.Limits
+  for +t: Dr.Tab
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for h: R.TabOk(t, x, env, r)
+  for +w: Fl.Way
+  for +c: Cd.Code
+  for +e: List<&2, Dr.Sym>
+  for +xs: Cd.Val
+  for he: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs)
+  for +sl: Bool
+  for +fs: List<&2, Dr.Fr>
+  for +gs: List<&2, Cd.Frame>
+  for +hs: List<&2, Cd.Frame>
+  for hf: {D.Frs.den(R.Cx.defs(x), r, fs, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
+  for +e0: List<&2, Dr.Sym>
+  for +ys: Cd.Val
+  for h0: R.Is(D.Syms.den(R.Cx.defs(x), r, e0), ys)
+  Made.jumps(Made.kept(~limits, Dr.Go.tpl(~limits, t, w, Way.abs(w), c, e, fs, sl), t, e0), Way.is_first(w), x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, R.Gives(ys, hs))
+
+37. src/Compiler/Drive/proofs/tab_spec.bend
+The first waiting frame gets the correct return value after a jump. Old join.ok follows with original settings substituted.
+law join.ok:
+  for ~limits: Cfg.Limits
+  for +t: Dr.Tab
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for h: R.TabOk(t, x, env, r)
+  for +sl: Bool
+  for +f: Dr.Fr
+  for +fs: List<&2, Dr.Fr>
+  for +gs: List<&2, Cd.Frame>
+  for +hs: List<&2, Cd.Frame>
+  for e: {D.Frs.den(R.Cx.defs(x), r, Con{f, fs}, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
+  for +a: Fl.Atom
+  for +v: Cd.Val
+  for k: R.Atom.is(R.Cx.env(x), env, a, v)
+  for w: R.True(Ks.Val.is_term(v))
+  Made.jumps(Made.first(Dr.Frs.tpl(~limits, t, Fl.Way.run{}, Con{f, fs}, sl), a), False{}, x, env, r, gs, Cd.Step.ret(v, hs), R.Hands(v, hs))
+
+38. src/Compiler/Drive/proofs/tab_spec.bend
+A partial application template closes over the correct arguments. Old pap.tpl follows with original settings substituted.
+law pap.tpl:
+  for ~limits: Cfg.Limits
+  for +t: Dr.Tab
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for h: R.TabOk(t, x, env, r)
+  for +k: List<&2, Word(8n)>
+  for +d: Bool
+  for +p: Dr.Sym
+  for +xs: Cd.Val
+  for e: R.Is(D.Sym.den(R.Cx.defs(x), r, p), xs)
+  Made.closes(Dr.Pap.tpl(~limits, t, k, d, p), x, env, r, Cd.Val.pap{k, d, xs})
+
+39. src/Compiler/Drive/proofs/tab_spec.bend
+Generated frame pushes represent the corresponding source frames. Old pushes.ok follows with original settings substituted.
+law pushes.ok:
+  for ~limits: Cfg.Limits
+  for +t: Dr.Tab
+  for +x: R.Cx
+  for +env: Fl.Val
+  for +r: D.Rho()
+  for h: R.TabOk(t, x, env, r)
+  for +n: Nat
+  for +sl: Bool
+  for +fs: List<&2, Dr.Fr>
+  for +gs: List<&2, Cd.Frame>
+  for +hs: List<&2, Cd.Frame>
+  for e: {D.Frs.den(R.Cx.defs(x), r, fs, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
+  Pushes.make(Dr.Frs.pushes(~limits, n, t, sl, fs), x, env, r, gs, hs)
+
+40. src/Compiler/Drive/proofs/tab_spec.bend
+A template starts in a state that represents its starting environment. Old start.ok follows with original settings substituted.
+law start.ok:
+  for ~limits: Cfg.Limits
+  for +t: Dr.Tpl
+  for +x: R.Cx
+  for p: {R.Cx.plain(x) == Tpl.has_plain(~limits, t) : Bool}
+  for +env: Fl.Val
+  for +fs: List<&2, Fl.Frame>
+  for h: R.Starts(t, x, env, fs)
+  for +cx: Dr.Ctx
+  for hc: R.Ctx.fits(~limits, cx, R.Cx.env(x))
+  for +s: Dr.St
+  for e: {Dr.Tpl.start(~limits, t, cx) == Some{s} : Maybe<&2, Dr.St>}
+  R.Right(s, x, env)
+
+41. src/Compiler/Runtime/proofs/gc_spec.bend
+Each target layout satisfies the collector conditions and the same fixed bound of 1,050,000 words. Old layout follows with original settings substituted.
+law layout:
+  for ~memory: Rt.Layout
+  And(Layout.fine(memory), Le(Need.fixed(memory), U32.to_nat(1050000)))
+
+42. src/Compiler/Select/proofs/join_spec.bend
+Each selected block is the original block or its joined form. Old a_joined_block_is_the_block follows with original settings substituted.
+law a_joined_block_is_the_block:
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +f: Nt.Fn
+  Pairs(~limits, p, Fl.Block.find(Raw(p), f), Fl.Block.find(Mid(~limits, p), f))
+
+43. src/Compiler/Select/proofs/join_spec.bend
+Joining preserves the progress and memory relation for each turn. Old a_joined_turn_goes_the_same follows with original settings substituted.
+law a_joined_turn_goes_the_same:
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +k: Maybe<&2, Fl.Val>
+  for +i: List<&2, Word(8n)>
+  for +n: Nat
+  Either<&2, &2, Sigma<&2, &2, Nat, m => {Goes(m, Raw(p), k, i) == Fl.Step.wrong{} : Fl.Step}>,
+    Sigma<&2, &2, Nat, +a => Sigma<&2, &2, Nat, +b => Sigma<&2, &2, Ends(Goes(Nat.add(n, a), Raw(p), k, i), Goes(Nat.add(n, b), Mid(~limits, p), k, i)), _ =>
+      {Nat.is_le(Fs.Turn.words(Nat.add(n, b), Mid(~limits, p), k, i), Fs.Turn.words(Nat.add(n, a), Raw(p), k, i)) == True{} : Bool}>>>>
+
+44. src/Compiler/Select/proofs/raw_spec.bend
+The selected program passes Native validity, including code outside the run. Old a_program_is_valid follows with original settings substituted.
+law a_program_is_valid:
+  for ~memory: Rt.Layout
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  exs ds: List<&2, Nat>
+  {Nt.Program.is_valid(Rup.Source.program(~memory, Prog.sel(~memory, p)), ds) == True{} : Bool}
+
+45. src/Compiler/Select/proofs/raw_spec.bend
+The selected program runs without memory failure under the same bound. Old a_run_has_enough_memory follows with original settings substituted.
+law a_run_has_enough_memory:
+  for ~memory: Rt.Layout
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {Ss.End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for big: {Nat.is_le(Ss.Need.words(Fs.Flow.words(m, p, i, rs), Fs.Prog.room(p, i, rs), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}
+  for +n: Nat
+  {Nt.Program.run(n, Rup.Source.program(~memory, Prog.sel(~memory, p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}
+
+46. src/Compiler/Select/proofs/raw_spec.bend
+Safe Flow code cannot produce a wrong Native end. Old a_run_is_never_wrong follows with original settings substituted.
+law a_run_is_never_wrong:
+  for ~memory: Rt.Layout
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~memory, Prog.sel(~memory, p)), i, rs, max, oks) != Nt.End.wrong{} : Nt.End}
+
+47. src/Compiler/Select/proofs/raw_spec.bend
+Every reported Native end has a matching Flow end. Old a_run_says_what_flow_says follows with original settings substituted.
+law a_run_says_what_flow_says:
+  for ~memory: Rt.Layout
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for +oks: List<&2, Bool>
+  for said: {Ss.End.is_said(Nt.Program.run(n, Rup.Source.program(~memory, Prog.sel(~memory, p)), i, rs, max, oks)) == True{} : Bool}
+  exs m: Nat
+  {Fs.Flow.run(m, p, i, rs) == Ss.End.said(Nt.Program.run(n, Rup.Source.program(~memory, Prog.sel(~memory, p)), i, rs, max, oks)) : Nt.End}
+
+48. src/Compiler/Select/proofs/raw_spec.bend
+A Flow end has a matching Native end or memory failure under one fuel for all engines. Old flow_says_what_a_run_says follows with original settings substituted.
+law flow_says_what_a_run_says:
+  for ~memory: Rt.Layout
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {Ss.End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  exs n: Nat
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Ss.End.said(Nt.Program.run(n, Rup.Source.program(~memory, Prog.sel(~memory, p)), i, rs, max, oks)) == Fs.Flow.run(m, p, i, rs) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~memory, Prog.sel(~memory, p)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
+
+49. src/Compiler/Select/proofs/spec.bend
+The selected program passes Native validity, including code outside the run. Old a_program_is_valid follows with original settings substituted.
+law a_program_is_valid:
+  for ~memory: Rt.Layout
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  exs ds: List<&2, Nat>
+  {Nt.Program.is_valid(Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), ds) == True{} : Bool}
+
+50. src/Compiler/Select/proofs/spec.bend
+The selected program runs without memory failure under the same bound. Old a_run_has_enough_memory follows with original settings substituted.
+law a_run_has_enough_memory:
+  for ~memory: Rt.Layout
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  for +max: Nat
+  for few: Pages.fit(max)
+  for big: {Nat.is_le(Need.words(Fs.Flow.words(m, p, i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}
+  for +n: Nat
+  {Nt.Program.run(n, Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}
+
+51. src/Compiler/Select/proofs/spec.bend
+Safe Flow code cannot produce a wrong Native end. Old a_run_is_never_wrong follows with original settings substituted.
+law a_run_is_never_wrong:
+  for ~memory: Rt.Layout
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), i, rs, max, oks) != Nt.End.wrong{} : Nt.End}
+
+52. src/Compiler/Select/proofs/spec.bend
+Every reported Native end has a matching Flow end. Old a_run_says_what_flow_says follows with original settings substituted.
+law a_run_says_what_flow_says:
+  for ~memory: Rt.Layout
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  for said: {End.is_said(Nt.Program.run(n, Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), i, rs, max, oks)) == True{} : Bool}
+  exs m: Nat
+  {Fs.Flow.run(m, p, i, rs) == End.said(Nt.Program.run(n, Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), i, rs, max, oks)) : Nt.End}
+
+53. src/Compiler/Select/proofs/spec.bend
+A status program ends with its status or memory failure under one fuel for all engines. Old a_status_ends follows with original settings substituted.
+law a_status_ends:
+  for ~memory: Rt.Layout
+  for +none: Bool
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  exs n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~memory, Status.source(~memory, none)), i, rs, max, oks) == Status.end(none) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~memory, Status.source(~memory, none)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
+
+54. src/Compiler/Select/proofs/spec.bend
+A status program ends only as specified or needs memory or more steps. Old a_status_ends_only_so follows with original settings substituted.
+law a_status_ends_only_so:
+  for ~memory: Rt.Layout
+  for +none: Bool
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~memory, Status.source(~memory, none)), i, rs, max, oks) == Status.end(none) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~memory, Status.source(~memory, none)), i, rs, max, oks) == Nt.End.memory{} : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~memory, Status.source(~memory, none)), i, rs, max, oks) == Nt.End.more{} : Nt.End}
+
+55. src/Compiler/Select/proofs/spec.bend
+A status program is Native-valid. Old a_status_is_valid follows with original settings substituted.
+law a_status_is_valid:
+  for ~memory: Rt.Layout
+  for +none: Bool
+  exs ds: List<&2, Nat>
+  {Nt.Program.is_valid(Rup.Source.program(~memory, Status.source(~memory, none)), ds) == True{} : Bool}
+
+56. src/Compiler/Select/proofs/spec.bend
+A Flow end has a matching Native end or memory failure under one fuel for all engines. Old flow_says_what_a_run_says follows with original settings substituted.
+law flow_says_what_a_run_says:
+  for ~memory: Rt.Layout
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  exs n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {End.said(Nt.Program.run(n, Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), i, rs, max, oks)) == Fs.Flow.run(m, p, i, rs) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
+
+57. src/Session/Server/spec.bend
+A group unaffected by edits requires no repeated optimization after the next compile. Old an_untouched_group_is_not_optimized_again follows with same target settings.
+law an_untouched_group_is_not_optimized_again:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  for +ks: Names()
+  for apart: {Book.is_apart(Requests.book(before, Nil{}), ks) == True{} : Bool}
+  for +edits: List<&2, Bytes()>
+  for keep: Requests.keep(edits, ks, Requests.book(before, Nil{}))
+  exs ms: List<&2, Sv.Made>
+  exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sc.Reply.made{ms}) : Bytes()}
+  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bui.Known.fresh(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}
+
+58. src/Targets/Spirv/Build/program.bend
+The same size bound guarantees a plain program. Old program.plain follows with same target settings.
+law program.plain:
+  for +ds: List<&2, Bk.Def>
+  for few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(4186111)) == True{} : Bool}
+  exs w: List<&2, Word(8n)>
+  {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)), Sb.Locals.most()) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+
+59. src/Targets/Spirv/Build/program.bend
+Plain frame storage fits the same page bound. Old program.plain.frames follows with same target settings.
+law program.plain.frames:
+  for +ds: List<&2, Bk.Def>
+  for +hs: List<&2, Nt.Home>
+  for +hs.ok: Bup.Homes.are_ok(~Tune.limits(), 0n, ds, hs)
+  for +L: Nat
+  for +m: Word(64n)
+  for big: {Nat.is_le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(Pg.Form.size.defs(ds), L)), 16777216n), Nat.mul(960n, Pg.Form.size.defs(ds))), Nat.mul(65536n, Ls.Pages(m))) == True{} : Bool}
+  {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Bup.Book.prog(~Tune.limits(), 0n, ds, hs))), 8n)))), Ls.Pages(m)) == True{} : Bool}
+
+60. src/Targets/Spirv/Build/program.bend
+The compiled bytes represent a program with closed homes. Old program.prog follows with same target settings.
+law program.prog:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +most: U32
+  for +w: List<&2, Word(8n)>
+  for e: {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(~Tune.layout()), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  Program.of(n, ds, most, w)
+
+61. src/Targets/Spirv/Build/program.bend
+The generated status program has the specified status source. Old program.status follows with same target settings.
+law program.status:
+  for +none: Bool
+  {Ls.Source.bytes(Ss.Status.source(~Tune.layout(), none), Sb.Locals.few()) == Some{Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}
+
+62. src/Targets/Spirv/Link/spec.bend
+A driver reports only a matching Native outcome or one of the original exceptions. Old a_run_ends_only_as_its_program_does follows with same target settings.
+law a_run_ends_only_as_its_program_does:
+  for +c: Rup.Source
+  for +ds: List<&2, Nat>
+  for +most: U32
+  for +w: List<&2, Word(8n)>
+  for valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}
+  for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for +f: Nat
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Word(64n)
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +ok: Bool
+  for +turns: List<&2, Nat>
+  for +k: Word(16n)
+  for +order: List<&2, Nat>
+  exs f0: Nat
+  exs oks: List<&2, Bool>
+  {Nt.Program.run(f0, Rup.Source.program(~Tune.layout(), c), i, rs, Pages(m), oks) == Nt.End.wrong{} : Nt.End} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == End.outcome(Nt.Program.run(f0, Rup.Source.program(~Tune.layout(), c), i, rs, Pages(m), oks)) : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.not_done{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}
+
+63. src/Targets/Spirv/Link/spec.bend
+A terminating Native program has a driver fuel bound with the same allowed exceptions. Old a_run_ends_when_its_program_does follows with same target settings.
+law a_run_ends_when_its_program_does:
+  for +c: Rup.Source
+  for +ds: List<&2, Nat>
+  for +most: U32
+  for +w: List<&2, Word(8n)>
+  for valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}
+  for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for +n: Nat
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Word(64n)
+  for +k: Word(16n)
+  exs f: Nat
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +ok: Bool
+  for +turns: List<&2, Nat>
+  for +order: List<&2, Nat>
+  exs oks: List<&2, Bool>
+  for known: {End.is_known(Nt.Program.run(n, Rup.Source.program(~Tune.layout(), c), i, rs, Pages(m), oks)) == True{} : Bool}
+  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(~Tune.layout(), c), i, rs, Pages(m), oks)) : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}
+
+64. src/Targets/Spirv/Link/spec.bend
+An accepting driver with sufficient memory gives the Native result. Old a_run_ends_with_enough_memory follows with same target settings.
+law a_run_ends_with_enough_memory:
+  for +c: Rup.Source
+  for +ds: List<&2, Nat>
+  for +most: U32
+  for +w: List<&2, Word(8n)>
+  for valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}
+  for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for +n: Nat
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Word(64n)
+  for +k: Word(16n)
+  for frames_fit: {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Source.bodies(c), 8n)))), Pages(m)) == True{} : Bool}
+  for known: {End.is_known(Nt.Program.run(n, Rup.Source.program(~Tune.layout(), c), i, rs, Pages(m), Nil{})) == True{} : Bool}
+  exs f: Nat
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +turns: List<&2, Nat>
+  for +order: List<&2, Nat>
+  for grants: {Sv.Spirv.grants(grows) == True{} : Bool}
+  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(~Tune.layout(), c), i, rs, Pages(m), Nil{})) : Oc.Outcome}
+
+65. src/Targets/Spirv/Link/spec.bend
+A safe valid program never returns unsupported. Old a_run_is_in_the_subset follows with same target settings.
+law a_run_is_in_the_subset:
+  for +c: Rup.Source
+  for +ds: List<&2, Nat>
+  for +most: U32
+  for +w: List<&2, Word(8n)>
+  for valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}
+  for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for +f: Nat
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +d: Sv.Spirv.Driver
+  for safe: @+f0: Nat -> @+oks: List<&2, Bool> ->
+    {Nt.Program.run(f0, Rup.Source.program(~Tune.layout(), c), i, rs, Pages(Sv.Spirv.Driver.pages(d)), oks) != Nt.End.wrong{} : Nt.End}
+  {Sv.Spirv.run(f, w, i, rs, d) != Oc.Outcome.unsupported{} : Oc.Outcome}
+
+66. src/Targets/Wasm/Build/program.bend
+The existing size bound guarantees a plain module. Old module.plain follows with same target settings.
+law module.plain:
+  for +ds: List<&2, Bk.Def>
+  for few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(66846720)) == True{} : Bool}
+  exs w: List<&2, Word(8n)>
+  {Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), 0n, ds)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+
+67. src/Targets/Wasm/Build/program.bend
+Each compiled module comes from the book and a valid set of homes. Old module.prog follows with same target settings.
+law module.prog:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +w: List<&2, Word(8n)>
+  for e: {Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  Module.of(n, ds, w)
+
+68. src/Targets/Wasm/Build/program.bend
+A status module is exactly the module of the corresponding status program. Old module.status follows with same target settings.
+law module.status:
+  for +none: Bool
+  {Ls.Source.module(Ss.Status.source(~Tune.layout(), none)) == Some{Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}
+
+69. src/Targets/Wasm/Build/spec.bend
+Every placed function comes from its designated runtime or user object. Old every_function_has_the_right_origin follows with same target settings.
+law every_function_has_the_right_origin:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  exs c: Tried
+  exs ps: List<&2, Nu.Part>
+  Parts.are_made(ps, Tried.made(c, n, ds), Bd.Defs.of(ds)) &
+    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}]) == True{} : Bool} &
+    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}, ps}) &
+    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds)) ==
+      Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)} : Maybe<&2, List<&2, Function>>}
+
+70. src/Targets/Wasm/Build/spec.bend
+Replaying the permitted log permutation with zero fuel reconstructs the exact object. Old the_log_is_the_truth follows with same target settings.
+law the_log_is_the_truth:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +s: Nt.Side
+  for +d: Bk.Def
+  exs lg: Maybe<&2, List<&2, Dr.Choice>>
+  Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(Bd.Known.of(~Tune.limits(), n, ds), s, d)), lg) &
+    {Known.replay(Bd.Known.of(~Tune.limits(), 0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Bd.Known.of(~Tune.limits(), n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+
+71. src/Targets/Wasm/Link/spec.bend
+Each session end matches Native or one of the original exceptions. Old a_session_ends_only_as_its_program_does follows with same target settings.
+law a_session_ends_only_as_its_program_does:
+  for +c: Rup.Source
+  for +ds: List<&2, Nat>
+  for +w: List<&2, Word(8n)>
+  for valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}
+  for made: {Source.module(c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for +f: Nat
+  for +i: List<&2, Word(8n)>
+  for +as: List<&2, List<&2, Word(8n)>>
+  for +m: Word(64n)
+  for +gs: List<&2, Bool>
+  for +a: Bool
+  for +cs: List<&2, Nat>
+  for +x: List<&2, Bool>
+  {Rup.Source.run(~Tune.layout(), f, c, i, as, m, gs) == Nt.End.wrong{} : Nt.End} |
+    {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == End.session(Rup.Source.run(~Tune.layout(), f, c, i, as, m, gs)) : Oc.Outcome} |
+    {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.not_done{} : Oc.Outcome} |
+    {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.out_of_stack{} : Oc.Outcome} |
+    {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.refused{} : Oc.Outcome}
+
+72. src/Targets/Wasm/Link/spec.bend
+A known Native end has a uniform session fuel with only the original exceptions. Old a_session_ends_when_its_program_does follows with same target settings.
+law a_session_ends_when_its_program_does:
+  for +c: Rup.Source
+  for +ds: List<&2, Nat>
+  for +w: List<&2, Word(8n)>
+  for valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}
+  for made: {Source.module(c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for +n: Nat
+  for +as: List<&2, List<&2, Word(8n)>>
+  exs f: Nat
+  for +i: List<&2, Word(8n)>
+  for +m: Word(64n)
+  for +gs: List<&2, Bool>
+  for +a: Bool
+  for +cs: List<&2, Nat>
+  for +x: List<&2, Bool>
+  for known: {End.is_known(Rup.Source.run(~Tune.layout(), n, c, i, as, m, gs)) == True{} : Bool}
+  {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == End.session(Rup.Source.run(~Tune.layout(), n, c, i, as, m, gs)) : Oc.Outcome} |
+    ({a == False{} : Bool} &
+      {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.refused{} : Oc.Outcome}) |
+    ({Wa.Wasm.holds(cs, Pg.Program.frames()) == False{} : Bool} &
+      {Wa.Wasm.run_session(f, w, i, as, Wa.Wasm.Engine{m, gs, a, cs, x}) == Oc.Outcome.out_of_stack{} : Oc.Outcome})
+
+73. src/Targets/Wasm/Link/spec.bend
+A valid module never returns unsupported. Old a_session_is_in_the_subset follows with same target settings.
+law a_session_is_in_the_subset:
+  for +c: Rup.Source
+  for +ds: List<&2, Nat>
+  for +w: List<&2, Word(8n)>
+  for valid: {Nt.Program.is_valid(Rup.Source.program(~Tune.layout(), c), ds) == True{} : Bool}
+  for made: {Source.module(c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for +f: Nat
+  for +i: List<&2, Word(8n)>
+  for +as: List<&2, List<&2, Word(8n)>>
+  for +eng: Wa.Wasm.Engine
+  {Wa.Wasm.run_session(f, w, i, as, eng) != Oc.Outcome.unsupported{} : Oc.Outcome}
+
+74. src/Compiler/Runtime/proofs/gc_layout.bend
+The reserved prefix accommodates the normalization fields. Old Start.test follows with same arguments and ignored extra field.
+def Start.test(y: Rt.Layout) -> Bool:
+  match y:
+    case Rt.Layout{a, _, _, _, _, _, _, _}:
+      U32.is_le(32, a)
+
+75. src/Compiler/Runtime/proofs/gc_layout.bend
+The spare words accommodate a split. Old Spare.test follows with same arguments and ignored extra field.
+def Spare.test(y: Rt.Layout) -> Bool:
+  match y:
+    case Rt.Layout{_, _, c, _, _, _, _, _}:
+      U32.is_le(32, c)
+
+76. src/Compiler/Runtime/proofs/gc_layout.bend
+The spare words fit in the nursery. Old Nursery.test follows with same arguments and ignored extra field.
+def Nursery.test(y: Rt.Layout) -> Bool:
+  match y:
+    case Rt.Layout{_, b, c, _, _, _, _, _}:
+      U32.is_le(c, b)
+
+77. src/Compiler/Runtime/proofs/gc_layout.bend
+The old space starts within the initial pages, with representable arithmetic. Old Old.test follows with same arguments and ignored extra field.
+def Old.test(y: Rt.Layout) -> Bool:
+  match y:
+    case Rt.Layout{+a, +b, _, _, +e, _, _, _}:
+      +n = U32.to_nat(e)
+      Sum.fits(a, b) && (M.Times.fits(n, 8192) && U32.is_le(U32.add(a, b), Pages.words(n)))
+
+78. src/Compiler/Runtime/proofs/gc_layout.bend
+The minimum growth is positive. Old Grow.test follows with same arguments and ignored extra field.
+def Grow.test(y: Rt.Layout) -> Bool:
+  match y:
+    case Rt.Layout{_, _, _, _, _, f, _, _}:
+      U32.is_lt(0, f)
+
+79. src/Compiler/Runtime/proofs/gc_layout.bend
+Slack stays within the same supplied bound. Old Slack.test follows with same arguments and ignored extra field.
+def Slack.test(y: Rt.Layout, k: U32) -> Bool:
+  match y:
+    case Rt.Layout{_, _, _, d, _, _, _, _}:
+      U32.is_le(d, k)
+
+80. src/Compiler/Runtime/proofs/gc_layout.bend
+The maximum input meets the same triple-size bound without overflow. Old Input.test follows with same arguments and ignored extra field.
+def Input.test(y: Rt.Layout, k: U32) -> Bool:
+  match y:
+    case Rt.Layout{_, _, _, _, _, _, +g, _}:
+      Sum.fits(g, g) && (Sum.fits(g, U32.add(g, g)) && U32.is_le(U32.add(g, U32.add(g, g)), k))
+
+81. src/Compiler/Runtime/proofs/gc_layout.bend
+The maximum byte count calculations still fit. Old Bytes.fits follows with same arguments and ignored extra field.
+def Bytes.fits(y: Rt.Layout) -> Bool:
+  match y:
+    case Rt.Layout{_, _, _, _, _, _, +g, _}:
+      +u = U32.add(1, g)
+      Sum.fits(1, g) && (Sum.fits(u, u) && (Sum.fits(u, U32.add(u, u)) && Sum.fits(u, U32.add(u, U32.add(u, u)))))
+
+82. src/Compiler/Runtime/proofs/gc_layout.bend
+The minimum growth in words is at most twice the nursery. Old Turn.test follows with same arguments and ignored extra field.
+def Turn.test(y: Rt.Layout) -> Bool:
+  match y:
+    case Rt.Layout{_, +b, _, _, _, +f, _, _}:
+      M.Twice.fits(13n, f) && (Sum.fits(b, b) && U32.is_le(M.Twice(13n, f), U32.add(b, b)))
+
+83. src/Compiler/Runtime/proofs/gc_layout.bend
+The extra space for a full collection stays within the same bound. Old Again.test follows with same arguments and ignored extra field.
+def Again.test(y: Rt.Layout, +k: U32) -> Bool:
+  match y:
+    case Rt.Layout{_, +b, +c, _, _, _, _, _}:
+      +s = U32.add(b, c)
+      Sum.fits(b, c) && (Sum.fits(s, s) && (Sum.fits(U32.add(s, s), 126) && U32.is_le(Again.u32(b, c), k)))
+
+84. src/Compiler/Runtime/proofs/gc_layout.bend
+The fixed memory calculation stays representable. Old Fixed.test follows with same arguments and ignored extra field.
+def Fixed.test(y: Rt.Layout) -> Bool:
+  match y:
+    case Rt.Layout{+a, +b, +c, +d, _, +f, _, _}:
+      +s = U32.add(d, U32.add(b, c))
+      +g = Pages.words(U32.to_nat(f))
+      Sum.fits(U32.add(a, b), U32.add(U32.add(s, s), U32.add(240, g))) && (Sum.fits(a, b) && (Sum.fits(U32.add(s, s), U32.add(240, g)) &&
+        (Sum.fits(s, s) && (Sum.fits(d, U32.add(b, c)) && (Sum.fits(b, c) && (Sum.fits(240, g) && M.Times.fits(U32.to_nat(f), 8192)))))))
+
+85. src/Compiler/Select/proofs/valid_rt.bend
+The layout sums and the first attempted growth fit in a word. Old Layout.sums follows with extra = 7n.
+def Layout.sums(y: Rt.Layout) -> Bool:
+  match y:
+    case Rt.Layout{+a, +b, _, d, _, f, _, extra}:
+      Gl.Sum.fits(a, b) && (Gl.Sum.fits(d, U32.add(a, b)) && M.Times.fits(Nat.mul(1n+extra, U32.to_nat(f)), 8192))
+
+86. src/Compiler/Select/proofs/valid_rt.bend
+The incremental calculation checks the same sums and growth. Old Layout.sums.go follows with extra = 7n.
+def Layout.sums.go(y: Rt.Layout) -> Bool:
+  match y:
+    case Rt.Layout{+a, +b, _, d, _, f, _, extra}:
+      Gl.Sum.fits(a, b) && (Gl.Sum.fits(d, U32.add(a, b)) && Times.go(Nat.mul(1n+extra, U32.to_nat(f)), 8192, 0))
+
+87. src/Compiler/tests/forms.bend
+The same two modules cover all instruction forms and the status-only runtime. Old main follows with same runtime through the target builder.
+import ../Build/impl.bend as Bd
+
+def main(+i: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  +rt = Bui.Own.runtime(Bd.Own{})
+  Modules.bytes([Lk.Linked.bytes(Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, [Lk.Edit{Nt.Home.def{Nt.Side.call{}, Name.x()}, None{}, Some{Forms.obj()}}]))), Bui.Status.module(rt, Nt.Status.none())])

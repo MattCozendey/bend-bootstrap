@@ -1,0 +1,19 @@
+Windows free 6.473609E+09 B. bbmerge-98f732a7c33247efb5d9656a7ea1f2ca 3400M. WORKTREE. CHK_TIMEOUT=600 bash WSL_WORKTREE/.cache/merge/chkset.sh WSL_WORKTREE/.cache/merge/list-reg2.txt
+start 2026-12-30T21:31:53-03:00
+synced /var/tmp/bbmerge-3cl-laws-WoKVxmwK
+PREFLIGHT OK: 0 issues across 5 file(s).
+== src/Targets/Wasm/Link/proofs/fn_laws.bend 
+DONE ok=19 fail=0 trusted=8562 in 0.2s
+== src/Targets/Wasm/Link/proofs/module_laws.bend 
+CHK.SH: KILLED (RSS 3156408KB > 3100000KB). The last CHECK line above is the culprit.
+error: script "chkdefs" was terminated by signal SIGTERM (Polite quit request)
+FAILED src/Targets/Wasm/Link/proofs/module_laws.bend (last: CHECK ../numbers:a_module_that_fits_is_small)
+== src/Session/Server/proof.bend 
+DONE ok=36 fail=0 trusted=36713 in 3.3s
+== src/Incremental/Engine/proof.bend 
+DONE ok=7 fail=0 trusted=35953 in 2.0s
+== src/Compiler/tests/forms.bend 
+DONE ok=15 fail=0 trusted=5547 in 0.0s
+oom_kill 0
+exit 1 at 2026-12-30T21:34:51-03:00
+3372888064

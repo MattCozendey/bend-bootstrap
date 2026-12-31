@@ -1,0 +1,297 @@
+PAIR 8: when a block, a body and a key can go. Text of the change of link.bend and nest.bend, for your yes (decision 145).
+
+IN SHORT  Each block counts its users. A side that only holds it is no user, so it gives it up in its next row. With the last holder the block, its number and its body are free, and its children lose one user.
+
+CHECKED  ptrial8c.log: link 317 ok, 0 fail. ptrial8d.log: trials 91 ok and 1 that failed as a question (see TRIAL). nest 75 ok in ptrial8a.log. All with the quick TypeScript checker: a run with our own solver is queued
+         (pown8a), it has no result yet. plink8a, 8b and ptrial8a failed on typing errors of mine before. All ten trials of part B pass again; in one the number of a body is 2 and not 3, since a number is used again.
+FILES    Drafts: bb-merge/3b-pair/.cache/merge/pair8/src: Targets/Pair/link.bend, nest.bend, trial.bend (scratch) and Shared/tree.bend.
+
+
+RULES
+ 1. A user of a block is: a key of one of the three sides; a parent block; an offer whose call is not finished; a value that is the answer of such a call. Nothing else. The count is in the block
+    (Shape.users).
+ 2. A user comes only from a key: a new parent names keys, a fork and a ready name a key. So a block without users never gets one again. This is what makes the count safe.
+ 3. An event that takes a user away puts the block into a list (Link.loose): a key that is written again or retired, a call whose two sides are done with it, a parent that goes, a role that ends.
+    The list is worked off once in each step (Link.clean).
+ 4. When the count is 0, each side that has the block in a cell gets it into its list of drops. The next row of this side ends with an evict of these cells; the outside gets the keys as retired. When no side holds
+    the block, it goes at once.
+ 5. Order, so that nobody reads a body that is gone. A row does not give up what it brings itself (Evicted.add, is_old). A role reads a row before it gets the next one, and only a later row gives a cell up. The
+    outside reads a message before the next step. So the body of a block is there as long as a row or a message with it can be read.
+ 6. A word of the user (begin, response) goes when main took the row in. The body of a request goes in the step after it.
+ 7. The free choice to evict stays, for a block that is still of use: it is sent again when somebody needs it.
+ DIFFERENT from your proposal in one point: rows that still have to bring a block are no users of their own. A queue holds the numbers of calls, and the call has the block. So the same count, with fewer events.
+
+COST  Each event is O(log n). Taking a tree of blocks down costs one step for each child that was counted when the tree came, so it is paid by its making; but all of it comes in ONE step of the pair, so a very large
+      tree makes one long step. The evicted cells have room of their own, as much as a row, and a cell needs less room than the block that came into it. So the drops can not pile up.
+      The trees of Shared did not get smaller when a key went (Tree.drop leaves the branch). New in Shared/tree.bend: Tree.del, which cuts an empty branch, and Tree.first.
+      The list of near offers is a tree now, for the same reason.
+
+ONE CONSEQUENCE  The pair uses the place of a block again. So as a role it must say gives = Never, not Always as in part B. Its two roles keep any reach, and the law stays as you read it. In the compiled coordinator
+      a pair is no slot, there each owner says for itself what it gives. So no reach is lost. I changed the one word in Pair.is_role.
+
+FOR THE HOST  In each step the link gives a list of the bodies that nobody needs (Link.gone). The statement frees its bytes with it. The compiled coordinator sends one free for each range, or takes it as the sign for the
+      stop of a slot that ended: a slot can be stopped when all its bodies are gone. Which request that is, I leave to coord-join and 3b-parts.
+
+TRIAL  Main offers two calls with one key, waits for the first, takes the value, drops the second, and does it again with the same tickets. The helper has one key for all values.
+  Written down before: the number of blocks, calls, bodies and numbers is the same after rounds 2 and 3, 3 and 4, 4 and 5. It is.
+  Then I counted every table and every list of the state, 60 or so: all have the same length after rounds 3 to 7 and 9.
+  Then I asked for the whole state, link and bodies, to be EQUAL. After 7, 8, 9 and 10 rounds it is not the one after 6: the free numbers stand in another order. After 12 rounds it IS the one after 6, bit for bit.
+  The two roles and the pattern of the choices repeat, too. So the state goes round in a circle of 6 rounds, and no number of rounds makes it larger. I did not run 1,000 rounds, this says more.
+  Not in the count: the lists of lent places in nest.bend (lent_a, lent_b). They only grow, and only the statement has them, to say what a host may protect. No compiled program has them.
+  One pattern of use is no proof. That the counts are right for each run is an invariant of the proof (refs = the sum of all users; each user is one key, parent, offer or answer).
+
+YOUR SECOND QUESTION (decision 141): the requests at EVERY point of a run
+ Yes, Role.is_right gives it for each prefix of a run. Told.ask judges each request when it is said: with the responses before it, the program gives yield with just the requests so far and this one, byte for byte. And the
+ first half of Role.is_right holds for each number of steps, also when the run never ends. coord-join agreed on this form: with qs = sent(f), qs is Nil or Session.gives(p, i, take(rs, length(qs) - 1), ns) ==
+ yield{qs} for some ns. Two things are NOT there: a proof that any role or the pair is right, and the step from this talk to the loop (reached, sent). The step belongs to the lemma "the coordinator over the
+ slots does what the link does". I take it, and also: no request, and no restore, after a replay that ended badly or after a yield.
+
+==== link.bend: the types that changed
+# A node is a block that somebody published. It has the number of its body, never changes, and its children came before it.
+# users: how often something can still ask for it: a key, a parent, an offer, or an answer. A side that only holds it is no user
+type Shape is Data:
+  Shape{kids: Us(), size: Nat, users: Nat}
+
+# keys: what it published, to node. open: its tickets, to call. work, count: the calls that it runs. awaits: the calls of its wait.
+# near: its offers that the other role has. drops: nodes that it may give up. user: a word of the user. said: the body of that word, while the role reads it. first: answers that it waits for. They are in the news too.
+# row: the commands of the step that runs now
+type Side is Data:
+  Side{view: View, keys: Dict(U32), open: Dict(U32), work: Marks(), count: Nat, wait: Wait, awaits: Marks(), near: Marks(), drops: Us(), user: Maybe<&2, Ro.Say<Body>>, said: Us(), first: Us(), news: News, row: Maybe<&2, List<&2, Ro.Say<Body>>>, is_dead: Bool}
+
+# loose: a node for each user that it lost, to be counted. refs: all users of all nodes. gone: bodies that nobody needs. asked: the body of a request, while the outside reads it.
+# top, spare: the numbers for new calls. places: who gets the calls that come in this step. ask: the request of main, for the next message.
+# cap: how many bytes may go to a side at once, about
+type Link is Data:
+  Link{main: Bool, cap: Nat, top: U32, spare: Us(), shapes: Dict(Shape), calls: Dict(Call), one: Side, two: Side, out: Side, places: List<&2, Who>, ask: Maybe<&2, Body>, asked: Us(), loose: Us(), refs: Nat, gone: Us()}
+
+==== link.bend: users
+# The users of a node
+# -------------------
+
+def Shape.users(x: Shape) -> Nat:
+  match x:
+    case Shape{_, _, users}: users
+
+def Shape.with_users(x: Shape, users: Nat) -> Shape:
+  match x:
+    case Shape{kids, size, _}: Shape{kids, size, users}
+
+def Link.use.of(x: Maybe<&2, Shape>, l: Link, n: U32) -> Link:
+  match x l:
+    case Some{+y} Link{main, cap, top, spare, shapes, calls, one, two, out, places, ask, asked, loose, refs, gone}:
+      Link{main, cap, top, spare, Tr.Tree.add(~Shape, shapes, n, Shape.with_users(y, 1n+Shape.users(y))), calls, one, two, out, places, ask, asked, loose, 1n+refs, gone}
+    case None{} same: same
+
+# one user more
+def Link.use(+l: Link, +n: U32) -> Link:
+  Link.use.of(Tr.Tree.get(~Shape, Link.shapes(l), n), l, n)
+
+def Link.use_all(ns: Us(), l: Link) -> Link:
+  match ns:
+    case Nil{}: l
+    case Con{n, rest}: Link.use_all(rest, Link.use(l, n))
+
+# one user less. The count comes at the end of the step
+def Link.lose(l: Link, n: U32) -> Link:
+  match l:
+    case Link{main, cap, top, spare, shapes, calls, one, two, out, places, ask, asked, loose, refs, gone}: Link{main, cap, top, spare, shapes, calls, one, two, out, places, ask, asked, Con{n, loose}, refs, gone}
+
+def Link.lose_all(ns: Us(), l: Link) -> Link:
+  match ns:
+    case Nil{}: l
+    case Con{n, rest}: Link.lose_all(rest, Link.lose(l, n))
+
+def Link.lose_maybe(l: Link, n: Maybe<&2, U32>) -> Link:
+  match n:
+    case Some{k}: Link.lose(l, k)
+    case None{}: l
+
+def Answer.lose(a: Answer, l: Link) -> Link:
+  match a:
+    case Answer.value{n}: Link.lose(l, n)
+    case _: l
+
+def Answer.use(a: Answer, l: Link) -> Link:
+  match a:
+    case Answer.value{n}: Link.use(l, n)
+    case _: l
+
+==== link.bend: giving up
+# Blocks that nobody needs
+# ------------------------
+#
+# A block without users never gets one again: a key, a parent, an offer and an answer come only from a key. So each side that holds it gives it up in its next row, and with
+# the last one it is gone. A row does not give up what it brings, and a role reads a row before it gets the next one. So a body is there as long as somebody reads it
+
+def View.of(v: View, n: U32) -> Maybe<&2, U32>:
+  Tr.Tree.get(~U32, View.has(v), n)
+
+def Link.holds(+l: Link, +w: Who, n: U32) -> Bool:
+  Dict.has(~U32, View.has(Side.view(Link.side(l, w))), n)
+
+def Link.offer_drop(has: Bool, l: Link, +w: Who, n: U32) -> Link:
+  match has l:
+    case True{} +m:
+      +s = Link.side(m, w)
+      Link.set(m, w, Side.with_drops(s, Con{n, Side.drops(s)}))
+    case False{} same: same
+
+def Link.drop_from(+l: Link, +w: Who, +n: U32) -> Link:
+  Link.offer_drop(Link.holds(l, w, n), l, w, n)
+
+def Link.bury(x: Maybe<&2, Shape>, l: Link, +n: U32) -> Link:
+  match x l:
+    case Some{Shape{kids, _, _}} Link{main, cap, top, spare, shapes, calls, one, two, out, places, ask, asked, loose, refs, gone}:
+      Link{main, cap, top, spare, Tr.Tree.del(~Shape, shapes, n), calls, one, two, out, places, ask, asked, List.append(&2, U32, kids, loose), refs, Con{n, gone}}
+    case None{} same: same
+
+# a node without users goes when no side holds it
+def Link.settle.if(is_held: Bool, +l: Link, +n: U32) -> Link:
+  match is_held:
+    case True{}: l
+    case False{}: Link.bury(Tr.Tree.get(~Shape, Link.shapes(l), n), l, n)
+
+def Link.settle(+l: Link, +n: U32) -> Link:
+  Link.settle.if(Link.holds(l, Who.one{}, n) || Link.holds(l, Who.two{}, n) || Link.holds(l, Who.out{}, n), l, n)
+
+def Link.unused(is_used: Bool, l: Link, +n: U32) -> Link:
+  match is_used:
+    case True{}: l
+    case False{}: Link.settle(Link.drop_from(Link.drop_from(Link.drop_from(l, Who.one{}, n), Who.two{}, n), Who.out{}, n), n)
+
+def Link.uncount(x: Maybe<&2, Shape>, +l: Link, +n: U32) -> Link:
+  match x:
+    case None{}: l
+    case Some{+y}: Link.unused(Nat.is_lt(1n, Shape.users(y)), Link.with_shapes(l, Tr.Tree.add(~Shape, Link.shapes(l), n, Shape.with_users(y, Nat.sub(Shape.users(y), 1n)))), n)
+
+type Loose is Data:
+  Loose{l: Link, n: Maybe<&2, U32>}
+
+def Link.next_loose(l: Link) -> Loose:
+  match l:
+    case Link{main, cap, top, spare, shapes, calls, one, two, out, places, ask, asked, Con{n, loose}, refs, gone}:
+      Loose{Link{main, cap, top, spare, shapes, calls, one, two, out, places, ask, asked, loose, Nat.sub(refs, 1n), gone}, Some{n}}
+    case same: Loose{same, None{}}
+
+def Loose.then(x: Loose, more: Link -> Link) -> Link:
+  match x:
+    case Loose{+l, Some{+n}}: more(Link.uncount(Tr.Tree.get(~Shape, Link.shapes(l), n), l, n))
+    case Loose{l, None{}}: l
+
+# steps: refs, for each one takes one user away. So this work is paid when a user comes
+def Link.count(steps: Nat, l: Link) -> Link:
+  match steps:
+    case 0n: l
+    case 1n+m: Loose.then(Link.next_loose(l), k => Link.count(m, k))
+
+def Link.clean(+l: Link) -> Link:
+  Link.count(Link.refs(l), l)
+
+type Evicted is Data:
+  Evicted{l: Link, view: View, cells: Us(), room: Nat, left: Us()}
+
+def View.drop(v: View, is_out: Bool, n: U32, +k: U32) -> View:
+  match v is_out:
+    case View{has, cells, free, top} False{}: View{Tr.Tree.del(~U32, has, n), Tr.Tree.del(~U32, cells, k), Con{k, free}, top}
+    case View{has, cells, free, top} True{}: View{Tr.Tree.del(~U32, has, n), Tr.Tree.del(~U32, cells, k), free, top}
+
+def Shape.is_used(x: Maybe<&2, Shape>) -> Bool:
+  match x:
+    case Some{Shape{_, _, 0n}}: False{}
+    case _: True{}
+
+def Link.unheld.if(is_used: Bool, l: Link, +n: U32) -> Link:
+  match is_used:
+    case True{}: l
+    case False{}: Link.settle(l, n)
+
+def Link.unheld(+l: Link, +n: U32) -> Link:
+  Link.unheld.if(Shape.is_used(Tr.Tree.get(~Shape, Link.shapes(l), n)), l, n)
+
+# old: what the side had before this row
+def Evicted.add(cell: Maybe<&2, U32>, is_old: Bool, has_room: Bool, x: Evicted, +w: Who, +n: U32) -> Evicted:
+  match cell is_old has_room x:
+    case None{} _ _ same: same
+    case Some{_} False{} _ Evicted{l, view, cells, room, left}: Evicted{l, view, cells, room, Con{n, left}}
+    case Some{_} True{} False{} Evicted{l, view, cells, room, left}: Evicted{l, view, cells, room, Con{n, left}}
+    case Some{+k} True{} True{} Evicted{+l, view, cells, room, left}:
+      +v = View.drop(view, Who.is_same(w, Who.out{}), n, k)
+      Evicted{Link.unheld(Link.set(l, w, Side.with_view(Link.side(l, w), v)), n), v, Con{k, cells}, Nat.sub(room, 5n), left}
+
+def Evicted.view(x: Evicted) -> View:
+  match x:
+    case Evicted{_, view, _, _, _}: view
+
+def Evicted.room(x: Evicted) -> Nat:
+  match x:
+    case Evicted{_, _, _, room, _}: room
+
+def Evicted.all(ns: Us(), +w: Who, +old: View, +x: Evicted) -> Evicted:
+  match ns:
+    case Nil{}: x
+    case Con{+n, rest}: Evicted.all(rest, w, old, Evicted.add(View.of(Evicted.view(x), n), Dict.has(~U32, View.has(old), n), Nat.is_le(5n, Evicted.room(x)), x, w, n))
+
+def Puts.evict(cells: Us(), rev: List<&2, Put>) -> List<&2, Put>:
+  match cells:
+    case Nil{}: rev
+    case Con{k, rest}: Con{Put.evict{Con{k, rest}}, rev}
+
+def Evicted.line(x: Evicted, +w: Who, rev: List<&2, Put>, room: Nat) -> Line:
+  match x:
+    case Evicted{+l, _, cells, _, left}: Line{Link.set(l, w, Side.with_drops(Link.side(l, w), left)), Puts.evict(cells, rev), room}
+
+# The cells that a side gives up have room of their own, as much as a row. A cell needs less room than the block that came into it, so the drops never pile up
+def Line.evict(x: Line, +w: Who, +old: View) -> Line:
+  match x:
+    case Line{+l, rev, room}:
+      +s = Link.side(l, w)
+      Evicted.line(Evicted.all(Side.drops(s), w, old, Evicted{Link.set(l, w, Side.with_drops(s, Nil{})), Side.view(s), Nil{}, Link.cap(l), Nil{}}), w, rev, room)
+
+def Link.want(cell: Maybe<&2, U32>, l: Link, +w: Who) -> Link:
+  match cell:
+    case Some{n}: Link.drop_from(l, w, n)
+    case None{}: l
+
+# the free choice to give up a cell that is still of use: its block goes there again when it must
+def Link.give_up(+l: Link, +w: Who, k: U32) -> Link:
+  Link.want(Tr.Tree.get(~U32, View.cells(Side.view(Link.side(l, w))), k), l, w)
+
+==== Shared/tree.bend: new
+def Tree.join(-V: Data, x: Maybe<&2, V>, lo: Tree<Maybe<&2, V>>, hi: Tree<Maybe<&2, V>>) -> Tree<Maybe<&2, V>>:
+  match x lo hi:
+    case None{} Tree.none{} Tree.none{}:
+      Tree.none{}
+    case y l h:
+      Tree.node{y, l, h}
+
+# as Tree.drop, but no empty branch stays. So a table that numbers come to and go from does not grow
+def Tree.del(~V: Data, t: Tree<Maybe<&2, V>>, +k: U32) -> Tree<Maybe<&2, V>>:
+  match t:
+    case Tree.none{}:
+      Tree.none{}
+    case Tree.node{+x, +lo, +hi}:
+      +p = U32.sub(k, 1)
+      Tree.if(Tree<Maybe<&2, V>>, U32.is_zero(k), Key.is_odd(p), u => Tree.join(V, None{}, lo, hi),
+        u => Tree.join(V, x, Tree.del(~V, lo, U32.shr(p)), hi), u => Tree.join(V, x, lo, Tree.del(~V, hi, U32.shr(p))))
+
+def Tree.first.or(a: Maybe<&2, U32>, more: Unit -> Maybe<&2, U32>) -> Maybe<&2, U32>:
+  match a:
+    case Some{k}:
+      Some{k}
+    case None{}:
+      more(Unit{})
+
+def Tree.first.go(~V: Data, t: Tree<Maybe<&2, V>>, +at: U32, +by: U32) -> Maybe<&2, U32>:
+  match t:
+    case Tree.none{}:
+      None{}
+    case Tree.node{Some{_}, _, _}:
+      Some{at}
+    case Tree.node{None{}, l, r}:
+      +by2 = U32.add(by, by)
+      Tree.first.or(Tree.first.go(~V, l, U32.add(at, by), by2), u => Tree.first.go(~V, r, U32.add(at, by2), by2))
+
+# some key that holds Some. In a tree without empty branches this looks at one branch only
+def Tree.first(~V: Data, t: Tree<Maybe<&2, V>>) -> Maybe<&2, U32>:
+  Tree.first.go(~V, t, 0, 1)
+

@@ -1,0 +1,35 @@
+STATE OF THE SIZE TRACK (branch merge/size, worktree bb-merge/size, from bbe18796)
+CAUSE: 111.5 MB of the 284.6 MB are number literals of 8 or more (13 bytes for each unit); above 4096 the book writes q*4096+r, about 53 KB each.
+  95.7 MB in proof files, 15.8 MB outside them (laws, models, impl, Shared/vec): list in size-lit-files.txt (size-litfiles.py BOOK).
+CURE (decision 108): size-nums.py SRC MIN @size-files.txt puts names (src/Shared/proofs/nums.bend, moved from Compiler/Flat/proofs/weight_nums.bend).
+  size-files.sh REPO makes the list. size-lawreach.txt: defs that the meaning of a law reaches (size-lawreach.py BOOK SRC OUT). size-audit.py REPO BASE judges the change.
+  AFTER A JOIN: take the other side's file, run size-files.sh, size-nums.py, size-audit.py again.
+TOOLS: size-defs.py BOOK PART (bytes by def), size-slice.py (part of a book), size-solve.sh (our solver on a book), size-emit.sh (book of a root), size-run.sh (waits for a slot).
+OPEN: checks of the changed files, solver time old and new, trial of the audit with one mistake of each kind.
+
+21:30 DONE: d9f93510 joined into main-line. Book 283,984,729 -> 199,591,631 bytes, 83,673 of 83,673 found, solver 147 s on GitHub (main-line 132 to 158 s).
+  size-join.py WORKTREE [OTHER] is the one command for all tracks. Trial of the audit with one mistake of each kind: law, type, impl, model, spec, reached by a law,
+  another number, basal folder: all found (mut.out). size-lawreach.txt was made from the book of bbe18796; make it again when a new whole book is at hand.
+  The Lean kernel's time after the change is NOT measured (condition 1 of decision 108).
+THE THREE LARGEST in the book after that (bbe18796 with numbers as names, 179.1 MB; copies of templates 49.2 MB; names are 120 MB of the text):
+  1. Copies of src/Book/proofs/view_term.bend: 17.0 MB. hom_eq_g2 6.57 MB in 59 copies (79 bytes to 392 KB each), bool_imp 3.29 MB in 49.
+     Cause: a caller gives long lambdas as ~ arguments, and the copy repeats each of them in all 19 branches. The callers are outside src/Book, so naming those arguments with a def
+     in the caller's file needs no change below src/Book. NOT tried: that it saves, and that our solver accepts it (a ~ proof argument has failed there before).
+  2. Copies of src/Compiler/Flow/proofs/view.bend: 2.48 MB (val.con.rec 1.37 in 34, val.list.rec 1.03 in 29). Same cause.
+  3. src/Targets/Spirv/Link/proofs/ins_step.bend: 2.41 MB, not copies; 0.53 MB of it are terms repeated inside one def.
+  Unreached defs: 774, 1.49 MB of book, but other tracks use some of them: no.
+MEMORY of front.wasm (read the section of 22:1x, it corrects this one): size-mem.ts (OPEN=1 closes open laws of a part), size-mem3.sh, sizemem*.log, sizeroots*.log. 3c-log against main-line: see the message of 21:30 and size-3c-roots.txt.
+
+22:0x CHECKER (stopped by the owner, nothing committed on merge/check). Findings for later, tried on a small book with bin/solver.wasm:
+  the solver judges each def ALONE: a def above a refused def is still found, so a wrong def under an open law is not hidden by it. An open law can be a def that calls itself
+  (only it is refused); it must be opaque in the book, or a computation may unfold it for ever. A second wall: front.wasm gives NO book when a template (~) has no concrete user
+  ("no term was found for the type of X~param"), which chk.sh accepts. Idea, not tried: write one use of the template with stuck constants.
+
+22:1x MEMORY OF front.wasm, what holds:
+  "memory at the end" is what the runtime took, NOT what it needs. What it needs: size-cap.ts (smaller and smaller limits).
+  main-line d9f93510 main.bend: whole book with a limit of 3,000 MiB (run 52872637638), reading alone with 1,750. Also with 2,600 MiB, but in 329 s and not 180.
+  3c-log 790b9d0b main.bend: out of memory at 4,096 MiB, no tool change in it. So something in 3c-log explodes; where: not known.
+  INVALID: all runs with OPEN=1 before 22:1x (52873547615, 52874381113, sizeroots*.log, sizecut1.log): the 54 bodyless laws of Base were made to call themselves. Repaired in size-mem.ts.
+  NEXT: size-drops.yml (15 jobs, two controls) on checks/memory; started by the supervisor. control-main must end, control-3c must fail, else no evidence.
+  TRAPS: a root whose templates have no concrete user stops early with "no term was found" and says nothing about later parts. WITH=file adds a user.
+  The first reading "1 MB less source saves 65 MB" was wrong for the same reason as the first line. No change of the front end is shown to be needed.

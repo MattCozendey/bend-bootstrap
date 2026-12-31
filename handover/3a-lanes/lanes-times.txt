@@ -1,0 +1,60 @@
+Lanes, first GPU times. Track 3a-lanes, branch merge/3a-lanes, UNFINISHED prototype commit (Machine/group.bend, Build/group.bend).
+
+PRELIMINARY: one run each on NVIDIA, 2026-12-30 about 16:33, NOT alone on the machine (no exclusive slot). Exclusive times follow below when they are done.
+Run ms of the host (without pipeline compile). Results compared with the expected bytes, all right.
+                                         work8 (even, depth 8, size 890)   bitonic, depth 12
+today's module, 1 lane                   1835                              3554
+many-lane module, 1 lane                 1798                              3328
+many-lane, 8 lanes, 1000 turns            379                              1494
+many-lane, 64 lanes, 1000 turns            70                              1137
+same, 16 dispatches in one submission      56                               711
+64 lanes, 250 turns, 16 in one             60                               630
+
+Read these with care:
+- The many-lane module never collects garbage. It has a nursery of 32 MiB for the first lane and 4 MiB for each other lane, and no
+  test case filled them. Today's module has 2 MiB and does collect. So the comparison favours the many-lane module by the cost of
+  collection, and a real one will be slower than this.
+- It takes 5732 pages (358 MiB) of cells for 64 lanes, today's module 161 (10 MiB).
+- "16 in one submission" needs a host option that is only in a scratch copy of spvhost, not in the branch.
+- No proof of anything here. Right results in the runs above only.
+
+EXCLUSIVE, lanes-time1.log, 2026-12-30 16:39 to 16:54, commit b301bcea (no collector, no proof), 5 runs each in alternating order after
+one warm-up, median (least to most) of the run ms of the host. All 200 timed runs gave the expected bytes.
+Base A: today's module, unchanged, 1 lane. Base B: the many-lane module with 1 lane. A/x and B/x are how many times faster than each.
+Dropped rows (batch 1, 4000 turns) are in the log.
+
+                                   run ms                     A/x     B/x    gpu ms
+NVIDIA work8     A  1 lane         1873 (1864 to 1905)                       1785
+                 B  1 lane         1940 (1856 to 2018)       0.97            1777
+                 8 lanes, 1000x16   292 (256 to 334)         6.4     6.6      232
+                 64 lanes, 1000x16   59 (50 to 94)          31.7    32.8       36
+NVIDIA bitonic12 A  1 lane         3745 (3530 to 3763)                       3486
+                 B  1 lane         3561 (3436 to 3675)       1.05            3290
+                 8 lanes, 1000x16  1083 (1054 to 1156)       3.5     3.3      877
+                 64 lanes, 250x16   759 (627 to 1068)        4.9     4.7      490
+Intel  work8     A  1 lane         9567 (9487 to 10072)                      9053
+                 B  1 lane         6724 (6532 to 6784)       1.42            6387
+                 8 lanes, 1000x16  1205 (1150 to 1245)       7.9     5.6     1062
+                 64 lanes, 1000x16  257 (235 to 282)        37.2    26.1      163
+Intel  bitonic12 A  1 lane        18538 (17986 to 20310)                    17803
+                 B  1 lane        12294 (12080 to 13241)     1.51           11965
+                 8 lanes, 250x16   3816 (3721 to 4367)       4.9     3.2     3456
+                 64 lanes, 250x16  2026 (1998 to 2241)       9.2     6.1     1834
+
+"1000x16" is 1000 turns in a dispatch and 16 dispatches in a submission.
+- On Intel, B is 1.4 to 1.5 times faster than A with the same one lane. I do not know why yet: B does not collect, and its dispatches
+  are longer. So on Intel A/x is NOT the gain of sharing work; B/x is nearer to it. The rows must be measured again with a collector.
+- NVIDIA bitonic: 270 of 759 ms are outside the GPU, about 0.5 ms for each of 463 submissions.
+
+WITH A PRIVATE COLLECTOR PER LANE, 2026-12-30, before 17:05, NVIDIA, ONE run each, PC shared: these decide the design, they are no final numbers.
+2 MiB nursery and 4 MiB arena for each helper; no shared stop yet; no proof. All 28 runs right, and before them 208 of 208 small runs
+(13 programs, 1/2/8/64 lanes, 4 turn settings) equal to today's module byte for byte. Intel not run yet with the collector.
+run ms       today  group 1  8 lanes  64 lanes   (8 and 64: 1000 turns x 16)
+work8         1828     1918      291        61
+work8big      7625     7935     4200       164   8 lanes: 9 or more jobs failed for memory and were run again
+bitonic12     3558     3626     1320      1163   WORSE than without collector (1083 and 813): lane 0 promotes 1891 times
+keep11        1536     1585     1132       436
+keep13       10579    10835    10732       753   8 lanes: no gain, 894 or more jobs failed for memory
+deep20         150      165      178       178   no useful fork
+count2          21       33       37        35   no useful fork; about 15 ms is the request for 358 MiB at the start
+- One lane of the group module is 2 to 5% slower here than today's module: over the 2% limit. Not solved.

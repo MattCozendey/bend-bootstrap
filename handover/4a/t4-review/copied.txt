@@ -1,0 +1,6 @@
+model_spirv.bend 68 defs; word for word 68
+model_wasm.bend 243 defs; word for word 239
+   ('Wasm.run_session.turn', [('SessionOutcome', 'Outcome')])
+   ('Wasm.run_session.instance', [('SessionOutcome', 'Outcome')])
+   ('Wasm.run_session.made', [('SessionOutcome', 'Outcome')])
+   ('Wasm.run_session', [('SessionOutcome', 'Outcome')])

@@ -1,0 +1,53 @@
+Windows free 9.800032E+09 B. bbmerge-49716b8343e244ba9951917310abd8dd 1200M. WORKTREE. bash WSL_WORKTREE/.cache/merge/side.sh @ side1.txt
+start 2026-12-30T22:01:27-03:00
+synced
+src/Incremental/Engine/proofs/laws.bend:286: [undefined-qualified-ref] in 'the_users': 'Tn.Uses' is not defined in './turns.bend'
+src/Incremental/Engine/proofs/turn_of.bend:134: [bracket-balance] in 'ends': 1 bracket(s) left open
+src/Incremental/Engine/proofs/link_turns.bend:207: [match-after-statement] in 'ends': parameter 'e' destructured after a local binding or '%' rewrite
+PREFLIGHT FAIL: 3 issue(s) across 16 file(s).
+== src/Targets/shared/proofs/turns.bend
+DONE ok=33 fail=0 trusted=5833 in 0.1s
+== src/Incremental/Engine/proofs/told.bend
+DONE ok=9 fail=0 trusted=6853 in 0.0s
+== src/Incremental/Engine/proofs/laws.bend
+DONE ok=39 fail=0 trusted=7375 in 0.3s
+== src/Incremental/Engine/proofs/link_laws.bend
+DONE ok=4 fail=0 trusted=7414 in 0.1s
+== src/Incremental/Engine/proofs/turns.bend
+DONE ok=16 fail=0 trusted=7097 in 0.0s
+== src/Incremental/Engine/proofs/turn_move.bend
+DONE ok=32 fail=0 trusted=8118 in 0.6s
+== src/Incremental/Engine/proofs/prog_held.bend
+DONE ok=92 fail=0 trusted=11548 in 0.8s
+== src/Incremental/Engine/proofs/prog_test.bend
+DONE ok=57 fail=0 trusted=11640 in 0.5s
+== src/Incremental/Engine/proofs/turn_new.bend
+DONE ok=9 fail=0 trusted=8160 in 0.2s
+== src/Incremental/Engine/proofs/turn_of.bend
+LOADFAIL
+150>| 
+expected ')'
+observed end of input
+== src/Incremental/Engine/proofs/makes.bend
+error: script "chkdefs" was terminated by signal SIGTERM (Polite quit request)
+== src/Incremental/Engine/proofs/facts.bend
+DONE ok=1 fail=0 trusted=5875 in 0.0s
+== src/Incremental/Engine/proofs/turn_compile.bend
+LOADFAIL
+150>| 
+expected ')'
+observed end of input
+== src/Incremental/Engine/proofs/turn_next.bend
+LOADFAIL
+150>| 
+expected ')'
+observed end of input
+== src/Incremental/Engine/proofs/link_turns.bend
+LOADFAIL
+150>| 
+expected ')'
+observed end of input
+== src/Targets/Wasm/Link/proofs/num_edit.bend
+DONE ok=48 fail=0 trusted=6656 in 0.5s
+exit 0 at 2026-12-30T22:06:03-03:00
+1091211264

@@ -1,0 +1,154 @@
+Q32. 14:20 local. May I join the two follow-up branches in one local merge into 038318b3 after the two clean checks, then run one stock emission and solver diagnostic on it? No other branch, no push. This repairs all five remaining failures of kernel038318b3.log.
+merge/1a-special 198e5814. Named look and write callbacks, shared default of vals.same, named tree.default. cispec2 preflight and chk.sh passed, cispec3 diagnosis 32/32. Clean rerun cispec5.
+merge/1a-stay 9cdd7649. Exact rfold step and Engine.try callbacks. cistayclean1 clean preflight, chk.sh 4/4 and kernel 4/4.
+Only internal proofs differ. The full changes follow.
+diff --git a/src/Compiler/Drive/proofs/prog_vals.bend b/src/Compiler/Drive/proofs/prog_vals.bend
+index 99577df9..07400912 100644
+--- a/src/Compiler/Drive/proofs/prog_vals.bend
++++ b/src/Compiler/Drive/proofs/prog_vals.bend
+@@ -423,13 +423,15 @@ def LookGoal(v: Fl.Val) -> Type:
+   @+n: Nat -> @+i: Nat -> @+bk: Nm.Trie<Bk.Def> -> @+ps: List<&2, Fs.Part> -> Ok(v, bk, ps) -> R.True(May.in(Fl.Val.look(v, n, i), bk, ps))
+ 
+ # an element of an array
+-def look.in(v: Fl.Val, +n: Nat, +i: Nat, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h: Ok(v, bk, ps)) -> R.True(May.in(Fl.Val.look(v, n, i), bk, ps)):
+-  Vf.val.ind(~LookGoal,
+-    ~(u => ih => n0 => i0 => b0 => p0 => h0 => Vf.look.elim(u, n0, i0, w => r => Vf.Sub(LookGoal, w) -> Ok(w, b0, p0) -> R.True(May.in(r, b0, p0)),
++def look.step(+u: Fl.Val, ih: Vf.Sub(LookGoal, u)) -> LookGoal(u):
++  +n0 => +i0 => +b0 => +p0 => h0 => Vf.look.elim(u, n0, i0, w => r => Vf.Sub(LookGoal, w) -> Ok(w, b0, p0) -> R.True(May.in(r, b0, p0)),
+       k => x => _ => h1 => when.in(Bool.and(Bool.and(Bool.and(Sd.Name.is_eq(k, Fl.Name.leaf()), Nat.is_eq(n0, 1n)), Nat.is_eq(i0, 0n)), Fl.Val.is_data(x)), Some{x}, b0, p0, K.and.l(H.Val.in(x, b0, p0), True{}, h1)),
+       k => a => b => s => h1 => Vf.sub.node(~LookGoal, k, a, b, R.True(May.in(Fl.Val.look(Fl.Val.ctor{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}}, n0, i0), b0, p0)), s,
+         ga => gb => look.node(k, a, b, n0, i0, b0, p0, h1, ha => ga(Nt.Nat.half(n0), i0, b0, p0, ha), hb => gb(Nt.Nat.half(n0), Nat.sub(i0, Nt.Nat.half(n0)), b0, p0, hb))),
+-      _ => _ => _ => {==})(ih, h0)), v)(n, i, bk, ps, h)
++      _ => _ => _ => {==})(ih, h0)
++
++def look.in(v: Fl.Val, +n: Nat, +i: Nat, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h: Ok(v, bk, ps)) -> R.True(May.in(Fl.Val.look(v, n, i), bk, ps)):
++  Vf.val.ind(~LookGoal, ~look.step, v)(n, i, bk, ps, h)
+ 
+ def node.in(+a: Fl.Val, +b: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(a, bk, ps), g: Ok(b, bk, ps)) -> Ok(Fl.Node.val(a, b), bk, ps):
+   K.and.i(H.Val.in(a, bk, ps), Bool.and(H.Val.in(b, bk, ps), True{}), h, K.and.i(H.Val.in(b, bk, ps), True{}, g, {==}))
+@@ -451,10 +453,12 @@ def WriteGoal(v: Fl.Val) -> Type:
+   @+n: Nat -> @+i: Nat -> @+x: Fl.Val -> @+bk: Nm.Trie<Bk.Def> -> @+ps: List<&2, Fs.Part> -> Ok(v, bk, ps) -> @+g: Ok(x, bk, ps) -> R.True(May.in(Fl.Val.write(v, n, i, x), bk, ps))
+ 
+ # an array with another element
+-def write.in(v: Fl.Val, +n: Nat, +i: Nat, +x: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h: Ok(v, bk, ps), +g: Ok(x, bk, ps)) -> R.True(May.in(Fl.Val.write(v, n, i, x), bk, ps)):
+-  Vf.val.ind(~WriteGoal,
+-    ~(u => ih => n0 => i0 => x0 => b0 => p0 => h0 => g0 => Vf.write.elim(u, n0, i0, x0, w => r => Vf.Sub(WriteGoal, w) -> Ok(w, b0, p0) -> R.True(May.in(r, b0, p0)),
++def write.step(+u: Fl.Val, ih: Vf.Sub(WriteGoal, u)) -> WriteGoal(u):
++  +n0 => +i0 => +x0 => +b0 => +p0 => h0 => +g0 => Vf.write.elim(u, n0, i0, x0, w => r => Vf.Sub(WriteGoal, w) -> Ok(w, b0, p0) -> R.True(May.in(r, b0, p0)),
+       k => _ => _ => _ => when.in(Bool.and(Bool.and(Sd.Name.is_eq(k, Fl.Name.leaf()), Nat.is_eq(n0, 1n)), Nat.is_eq(i0, 0n)), Some{Fl.Val.ctor{Fl.Name.leaf(), Fl.Val.con{x0, Fl.Val.nil{}}}}, b0, p0, K.and.i(H.Val.in(x0, b0, p0), True{}, g0, {==})),
+       k => a => b => s => h1 => Vf.sub.node(~WriteGoal, k, a, b, R.True(May.in(Fl.Val.write(Fl.Val.ctor{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}}, n0, i0, x0), b0, p0)), s,
+         ga => gb => write.node(k, a, b, n0, i0, x0, b0, p0, h1, ha => ga(Nt.Nat.half(n0), i0, x0, b0, p0, ha, g0), hb => gb(Nt.Nat.half(n0), Nat.sub(i0, Nt.Nat.half(n0)), x0, b0, p0, hb, g0))),
+-      _ => _ => _ => {==})(ih, h0)), v)(n, i, x, bk, ps, h, g)
++      _ => _ => _ => {==})(ih, h0)
++
++def write.in(v: Fl.Val, +n: Nat, +i: Nat, +x: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +h: Ok(v, bk, ps), +g: Ok(x, bk, ps)) -> R.True(May.in(Fl.Val.write(v, n, i, x), bk, ps)):
++  Vf.val.ind(~WriteGoal, ~write.step, v)(n, i, x, bk, ps, h, g)
+diff --git a/src/Compiler/Facts/proofs/used_run.bend b/src/Compiler/Facts/proofs/used_run.bend
+index f5634e5a..8c23385d 100644
+--- a/src/Compiler/Facts/proofs/used_run.bend
++++ b/src/Compiler/Facts/proofs/used_run.bend
+@@ -392,7 +392,7 @@ def vals.same(t: Bk.Term, b: Bool, +N: List<&2, List<&2, Word(8n)>>, +ds: List<&
+   Vt.term.vals_ind(
+     ~(List<&2, Bk.Def> -> List<&2, Bk.Def> -> Bool -> P2(Bool)),
+     ~(u => ds0 => es0 => b0 => Tuple{El.Eval.vals(ds0, u, b0), El.Eval.vals(es0, u, b0)}),
+-    ~(u => _ => _ => b0 => Tuple{El.Eval.vals(Nil{}, u, b0), El.Eval.vals(Nil{}, u, b0)}),
++    ~(u => _ => _ => b0 => (+r = El.Eval.vals(Nil{}, u, b0); Tuple{r, r})),
+     ~ValsG,
+     ~(_ => _ => _ => _ => _ => _ => _ => {==}),
+     ~vals.ref,
+diff --git a/src/Theory/proofs/part_live.bend b/src/Theory/proofs/part_live.bend
+index dbf86c4e..4ccbcbf5 100644
+--- a/src/Theory/proofs/part_live.bend
++++ b/src/Theory/proofs/part_live.bend
+@@ -121,6 +121,17 @@ def tree.view(u: Bk.Term) -> List<&2, Bk.Def> -> Nat -> List<&2, Pb.Name()> -> L
+     +ps0 = ps0
+     (Lv.Term.tree(u, Lv.Guard{ds0, i0, cols0, tags0, hits0}, ps0), Lv.Term.tree(u, Lv.Guard{D.Defs.keep(ds0, ks0), Pb.rank(ds0, i0, ks0), cols0, tags0, hits0}, ps0))
+ 
++def tree.default(u: Bk.Term) -> List<&2, Bk.Def> -> Nat -> List<&2, Pb.Name()> -> List<&2, Bool> -> List<&2, Maybe<&2, Lv.Piece>> -> List<&2, Lv.Hit> -> List<&2, Maybe<&2, Lv.Piece>> -> K.P2(Bool, Bool):
++  ds0 => i0 => ks0 => cols0 => tags0 => hits0 => _ =>
++    +u = u
++    +ds0 = ds0
++    +i0 = i0
++    +ks0 = ks0
++    +cols0 = cols0
++    +tags0 = tags0
++    +hits0 = hits0
++    (Lv.Term.live(u, Lv.Guard{ds0, i0, cols0, tags0, hits0}, True{}), Lv.Term.live(u, Lv.Guard{D.Defs.keep(ds0, ks0), Pb.rank(ds0, i0, ks0), cols0, tags0, hits0}, True{}))
++
+ def tree.Goal(u: Bk.Term,
+   r: List<&2, Bk.Def> -> Nat -> List<&2, Pb.Name()> -> List<&2, Bool> -> List<&2, Maybe<&2, Lv.Piece>> -> List<&2, Lv.Hit> -> List<&2, Maybe<&2, Lv.Piece>> -> K.P2(Bool, Bool)) -> Type:
+   @+ds0: List<&2, Bk.Def> -> @+i0: Nat -> @+ks0: List<&2, Pb.Name()> -> @+ek0: {Pb.kept(ds0, i0, ks0) == True{} : Bool} -> @+hw0: {Sl.Term.within(u, ks0) == True{} : Bool} -> @+cols0: List<&2, Bool> -> @+tags0: List<&2, Maybe<&2, Lv.Piece>> -> @+hits0: List<&2, Lv.Hit> -> @+ps0: List<&2, Maybe<&2, Lv.Piece>> -> {K.p2.fst(Bool, Bool, r(ds0, i0, ks0, cols0, tags0, hits0, ps0)) == K.p2.snd(Bool, Bool, r(ds0, i0, ks0, cols0, tags0, hits0, ps0)) : Bool}
+@@ -137,7 +148,7 @@ def tree.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
+ 
+ def tree(t: Bk.Term, +ds: List<&2, Bk.Def>, +i: Nat, +ks: List<&2, Pb.Name()>, +ek: {Pb.kept(ds, i, ks) == True{} : Bool}, +hw: {Sl.Term.within(t, ks) == True{} : Bool}, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +ps: List<&2, Maybe<&2, Lv.Piece>>) -> {Lv.Term.tree(t, Lv.Guard{ds, i, cols, tags, hits}, ps) == Lv.Term.tree(t, Lv.Guard{D.Defs.keep(ds, ks), Pb.rank(ds, i, ks), cols, tags, hits}, ps) : Bool}:
+   Vt.term.walk_ind(~(List<&2, Bk.Def> -> Nat -> List<&2, Pb.Name()> -> List<&2, Bool> -> List<&2, Maybe<&2, Lv.Piece>> -> List<&2, Lv.Hit> -> List<&2, Maybe<&2, Lv.Piece>> -> K.P2(Bool, Bool)), ~tree.view,
+-    ~(u => ds0 => i0 => ks0 => cols0 => tags0 => hits0 => _ => (Lv.Term.live(u, Lv.Guard{ds0, i0, cols0, tags0, hits0}, True{}), Lv.Term.live(u, Lv.Guard{D.Defs.keep(ds0, ks0), Pb.rank(ds0, i0, ks0), cols0, tags0, hits0}, True{}))), ~tree.Goal,
++    ~tree.default, ~tree.Goal,
+     ~(u => ds0 => i0 => ks0 => ek0 => hw0 => cols0 => tags0 => hits0 => _ => live(u, ds0, i0, ks0, ek0, hw0, cols0, tags0, hits0, True{})),
+     ~(q => f => ih => ds0 => i0 => ks0 => ek0 => hw0 => cols0 => tags0 => hits0 => ps0 => tree.lam(q, f, ds0, i0, ks0, ek0, hw0, cols0, tags0, hits0, ps0, ih)),
+     ~tree.app,
+diff --git a/src/Session/Server/proofs/logs.bend b/src/Session/Server/proofs/logs.bend
+index 23411fca..2ae49c6a 100644
+--- a/src/Session/Server/proofs/logs.bend
++++ b/src/Session/Server/proofs/logs.bend
+@@ -51,13 +51,13 @@ def with.last(st: En.Engine, -la: Co.Last<Ob.Obj, Lk.Linked>) -> {En.Engine.last
+     case Co.Engine{_, _, _, _, _, _, _, _, _}:
+       {==}
+ 
+-def try.is(+st: En.Engine) -> {Co.Engine.try(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Lk.Runtime.with, ~Bui.Obj.homes, ~En.Link.none, ~En.Edit.of, ~En.Link.step, st) == En.Engine.try(st) : La.Tried()}:
++def try.is(+st: En.Engine) -> {Co.Engine.try(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Lk.Runtime.with, ~Bui.Obj.homes, ~En.Link.none, ~(h => o => p => Lk.Edit{h, o, p}), ~En.Link.step, st) == En.Engine.try(st) : La.Tried()}:
+   {==}
+ 
+ # FACT: a compile ends with a program without changes
+ def try.quiet(+st: En.Engine) -> An.Quiet(Ob.Obj, Ob.Obj, Lk.Linked, Lk.Patch, En.Engine.try(st)):
+   %try.is(st) : An.Quiet(Ob.Obj, Ob.Obj, Lk.Linked, Lk.Patch, _)
+-  An.try.quiet(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Lk.Runtime.with, ~Bui.Obj.homes, ~En.Link.none, ~En.Edit.of, ~En.Link.step, st)
++  An.try.quiet(~Ob.Obj, ~Ob.Obj, ~Lk.Linked, ~Lk.Patch, ~Lk.Edit, ~Ob.Obj.of, ~Bui.Obj.homes, ~En.Obj.names, ~Lk.Runtime.with, ~Bui.Obj.homes, ~En.Link.none, ~(h => o => p => Lk.Edit{h, o, p}), ~En.Link.step, st)
+ 
+ # What the engine keeps of a compile
+ # ----------------------------------
+diff --git a/src/Solver/Core/proofs/solver_stay.bend b/src/Solver/Core/proofs/solver_stay.bend
+index 8dab4549..caa7afcb 100644
+--- a/src/Solver/Core/proofs/solver_stay.bend
++++ b/src/Solver/Core/proofs/solver_stay.bend
+@@ -305,29 +305,29 @@ def both(wa: Bool, -wb: Bool, -m: Bad(), -rest: Bad(), x: Sp.And<Bo.True(wa), {m
+       both_of(wa, wb, rest, ha, go(em))
+ 
+ def term_clean_go(x: Tr.RTree, +ks: Names(), +rest: Bad(),
+-  h: {Tr.rfold(~Ctx.Marks(), ~Bad(), ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), V.Names.of(ks), x, rest) == None{} : Bad()}) ->
+-  Sp.And<Bo.True(Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, x)), {rest == None{} : Bad()}>:
++  h: {Tr.rfold(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~Tr.bad_step, V.Names.of(ks), x, rest) == None{} : Bad()}) ->
++  Sp.And<Bo.True(Tr.rand(~List<&2, Ctx.Name()>, ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, x)), {rest == None{} : Bad()}>:
+   match x:
+     case Tr.RTree.nil{}:
+       Sp.And{{==}, h}
+     case Tr.RTree.ref{+k}:
+       ref_clean(Nm.Trie.get(Bool, k, V.Names.of(ks)), k, ks, rest, {==}, h)
+     case Tr.RTree.two{+a, +b}:
+-      +rb = Tr.rfold(~Ctx.Marks(), ~Bad(), ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), V.Names.of(ks), b, rest)
+-      both(Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, a), Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, b), rb, rest,
++      +rb = Tr.rfold(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~Tr.bad_step, V.Names.of(ks), b, rest)
++      both(Tr.rand(~List<&2, Ctx.Name()>, ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, a), Tr.rand(~List<&2, Ctx.Name()>, ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, b), rb, rest,
+         term_clean_go(a, ks, rb, h), e => term_clean_go(b, ks, rest, e))
+     case Tr.RTree.tri{+a, +b, +c}:
+-      +rc = Tr.rfold(~Ctx.Marks(), ~Bad(), ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), V.Names.of(ks), c, rest)
+-      +rb = Tr.rfold(~Ctx.Marks(), ~Bad(), ~(ns => k => r => V.Name.bad(Nm.Trie.get(Bool, k, ns), k, r)), V.Names.of(ks), b, rc)
+-      +wa = Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, a)
+-      +wb = Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, b)
+-      +wc = Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, c)
++      +rc = Tr.rfold(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~Tr.bad_step, V.Names.of(ks), c, rest)
++      +rb = Tr.rfold(~Ctx.Marks(), ~Maybe<&2, V.Misnamed>, ~Tr.bad_step, V.Names.of(ks), b, rc)
++      +wa = Tr.rand(~List<&2, Ctx.Name()>, ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, a)
++      +wb = Tr.rand(~List<&2, Ctx.Name()>, ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, b)
++      +wc = Tr.rand(~List<&2, Ctx.Name()>, ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, c)
+       both(Bool.and(wa, wb), wc, rc, rest, both(wa, wb, rb, rc, term_clean_go(a, ks, rb, h), e => term_clean_go(b, ks, rc, e)), e2 => term_clean_go(c, ks, rest, e2))
+ 
+ # a term that names nothing misnamed names only defs of the book (bad_within.bend has the same, but it imports this file)
+ def term_clean(t: Bk.Term, +ks: Names(), +rest: Bad(), h: {V.Term.bad(t, V.Names.of(ks), rest) == None{} : Bad()}) -> Clean(t, ks, rest):
+   Tr.with_term(t, u => {V.Term.bad(u, V.Names.of(ks), rest) == None{} : Bad()} -> Clean(u, ks, rest), +u => h0 =>
+-    (%Equal.sym(Bool, Sl.Term.within(u, ks), Tr.rand(~Names(), ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, Tr.rtree(u)), Tr.within_eq(ks, u)) : Sp.And<Bo.True(_), {rest == None{} : Bad()}>
++    (%Equal.sym(Bool, Sl.Term.within(u, ks), Tr.rand(~List<&2, Ctx.Name()>, ~False{}, ~(ks0 => k => Th.Names.has(ks0, k)), ks, Tr.rtree(u)), Tr.within_eq(ks, u)) : Sp.And<Bo.True(_), {rest == None{} : Bad()}>
+       term_clean_go(Tr.rtree(u), ks, rest, (%Tr.bad_eq(V.Names.of(ks), u, rest) : {_ == None{} : Bad()}; h0))))(h)
+ 
+ def first_of(-a: Bool, -rest: Bad(), x: Sp.And<Bo.True(a), {rest == None{} : Bad()}>) -> Bo.True(a):
+NEEDS SUPERVISOR: 32. May I join 198e5814 and 9cdd7649 locally as one repair after both clean checks pass?

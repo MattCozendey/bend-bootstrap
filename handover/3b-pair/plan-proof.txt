@@ -1,0 +1,109 @@
+PLAN FOR THE PROOF THAT A PAIR IS A ROLE (Pair.is_role, last def of src/Targets/Pair/nest.bend)
+Nothing of this is proven. It is a plan made by reading the text, so each claim here can be wrong. Where I checked something by a run, it says so.
+
+0. WHAT IS TO BE SHOWN
+ Given: Role.is_right for wa (main or helper) and for wb (helper), for the same program q, book p and names. Wanted: Role.is_right for the pair. It has two halves for each input i and responses rs:
+ (P3, P4) for each n and driver: Role.goes(n, .., Due{False}, start, Talk.new). (P5) with a trace: steps and most, then for each long a fuel, so that Role.goes(n, .., Due{True}, ..) for n >= steps.
+ Do the first half first. Write each lemma for any `due`, so that the second half needs only the measure (section 6).
+ Induction: on n of the outer Role.goes. Carry Role.goes of a for some i with n <= i and of b for some j with n <= j. One outer step uses at most one step of a role, so no lemma "goes(1+n) gives goes(n)" is
+ needed. The witnesses in Pulse.is_right (the Tell, the Sent, the offer) may depend on n; that does not hurt when only one n is carried.
+
+1. WHICH TALK BELONGS TO WHICH PART OF THE LINK
+ Three talks: ta of role one, tb of role two, t of the outside (Role.goes of the pair speaks of t). Let D be a ghost map from a node number to its item (B.Item): what the block means.
+ For a role w that is idle, u is its talk. For a role that runs, u is the talk AFTER its row: there is a talk s with Role.goes at s, the bytes in Held.row are Says.bytes(ss), and
+ Says.hear(ss, main, ns, s) == Some{Heard{u, cs}}, and Claims.hold(r, cs). These facts are made when the row starts, and are used when the step is taken in. That is why the row is kept as bytes (nest.bend, Held).
+ State everything with "for each key, get of the list table = get of the tree, then D". Never compare a list with a tree as wholes. Make one small family of lemmas for this relation:
+ Same(table, tree, f) with cases for put/add, del/del, and Opens.without against closing all parts.
+ For a role side w (keys, view, open, calls are fields of link.bend):
+   R1 u.got[k]  = view.cells[k] then D           R2 u.sent[k] = keys[k] then D
+   R3 u.open[t] = Open{p, o}  exactly when  open[t] = c, the call c is from w with ticket t, is_open, D(node) = call o, and p is its `under` (the ticket of a call for its runner is the number of the call)
+   R4 u.work[c] = o  exactly when  the call c has runs at{w} or stop{w}, and D(node) = call o
+   R5 waits: none/none; user with begin or response; named{cs} with any{ts} where cs are the calls of ts; any{} with any{all tickets that were open when the role said it}. While a role waits it opens nothing, so
+      its open tickets are still among them, and an answer to ANY open ticket ends the wait. When the role runs, u.wait is none.
+   R6 a dead role has no talk any more: its view, keys, open and work are empty.
+ For the outside the same tables, seen from the other end:
+   O1 t.got[k]  = keys of out [k] then D         O2 t.sent[k] = cells of out [k] then D (there the cell is the node number itself)
+   O3 t.work[k] = o  exactly when  open of out [k] = c, is_open, D(node) = call o
+   O4 t.open[c] = Open{p, o}  exactly when  the call c has runs at{out} or stop{out}, D(node) = call o, and p is the ticket of its root (none in a main pair)
+   O5 asked and rest: equal in ta and t, except between "main asked" and "the pair said it" (Link.ask is there: ta has one request more), and between "the response came" and "main heard it" (Side.user is there: t has
+      one response less to come). Write it as three cases.
+   O6 t.lent needs nothing: the pair gives with Never, so Lent.by is Nil.
+
+2. WHAT HOLDS INSIDE OF THE LINK
+ Calls   C1 for each call in the table: D(node) = call o, and Offer.is_real(r, o).      C2 answer value{v}: D(v) = val y, and Offer.gives(r, o, y). This is the only place where P3 gets the values right: C2 comes from
+            Told.ready of a role or from Claim.gives of the outside, and it is used for Claim.gives to a role and for Told.ready to the outside.
+         C3 under = Some k: k is in the table, runs at or stop of the side `from`, and c is in parts of k.   C4 parts of k = exactly the open calls with under = Some k. Then Opens.without(open, k) = closing all parts.
+         C5 away of a root r = exactly the calls with this root and runs at{out} or stop{out}. When r is closed there are none. C5 makes "the outside ends a call and all that it has of it" right without a drop.
+         C6 a call that is not open and that nobody runs is not in the table (Link.tidy). So a number is free exactly when no talk knows it.   C7 runs of a call is never `from`; a call from out has no `under`.
+ Queues  Q1 runs new{w}: c is in the submits of w.  Q2 runs stop{w}: c is in the cancels of w.  Q3 open, from w, answered: c is in the answers of w.  Extra (stale) entries are allowed and are skipped.
+         Q4 role w waits for named calls and one of them has its answer: it is in `first`.   Safety needs Q1 to Q4 only where the pair says wait, and where a waiting role gets a row. P5 needs them everywhere.
+ Nodes   N1 each node n in shapes: D(n) is there, its kids are in shapes and are values, Body.is(ns, their values, bytes of n) = D(n), and size = the length of the bytes in the heap (then Both.read gives them).
+         N2 every node that is named by a key, a cell, a kid, a call or an answer is in shapes.
+         N3 users(n) = keys to n + occurrences as a kid + calls with this node + answers with this value + occurrences of n in `loose`. With N3 a node at zero has no key, no parent, no call, no answer.
+         N4 the numbers of bodies in use: shapes, the word in Side.user, ask, asked. All of them are different, and none is in gone or among the free ones.
+ Numbers S1 for each Supply (calls, cells of each role, bodies): the spare ones are below top, all different, and not in use; all in use are below top. Prove the laws of Supply.next, take, give once and use only them.
+            Then the way of choosing (now the last freed one) can change to the smallest one. The role builds want the smallest one (see OWED in handover/3b-pair.txt).
+
+3. THE LAYERS, LARGEST RISK FIRST
+ L1 Rows. For an idle role w with the relation above: Link.line gives a row that Says.hear accepts, its claims hold, and the relation holds again for the talk after it. Prove it for a Line under way: the list rev, read from its end,
+    is heard from s to u, and u is related to the link in the Line. Then each def adds one command: Line.user, Line.submit, Line.cancel, Line.answer, Line.evict. You need: Says.hear of ss ++ [s] without the end check. Say.hear
+    has Talk.ready only at Nil, so first prove a version of Says.hear with a continuation.
+    Hard point: a row for a role that waits must end its wait. Three ways: the user word; an entry of `first` or, for any{}, an answer; a submit for a helper. Line.start does not start an empty row for a role that waits, but a row
+    with ONLY cancels is not empty. Line.cancels is called with can = not (waits and empty), so cancels come only after something that ends the wait. For named waits an answer that is NOT in `first` can
+    make the row non-empty without ending the wait. Side.hears lets such a row start only when `first` is not empty or a submit is there. CHECK THIS CASE FIRST: `first` empty, submits has only entries that are gone or too long,
+    and answers has an answer for a ticket that is not in the wait. Then the row has that answer only, and Wait.is_over is False. I think this is a REAL HOLE for a helper that waits for named calls (for main submits is empty, so
+    Side.hears is False and nothing starts). Repair: in Line.start ask for a flag "the wait is over" that Line.answer of `first` (or of any answer for any{}), Line.submit and Line.user set, and not only for "not empty". The same
+    flag must guard Line.cancels. Not repaired, not tried.
+ L2 Messages to the outside. Same as L1 with notes: Notes.are_right is written with a continuation, so prove: are_right(ns ++ [n], next) follows from are_right(ns, u => Note.is_right(n, u, next)). All entries are read before the first
+    note, but the link adds blocks note by note. That is fine: retired keys stand first, a key is the node number, and D(n) does not change while the message is made, so the last table is right for each note.
+    Then the last word: ask (Told.ask of role one, passed on; the body is in `asked`, so Both.read finds it in the state that is given back), and wait: every named call must be at{out}. Why: it is open and has no answer (else it
+    would be heard), not near (Link.near gave none), and not new{out} (News of out is empty). For any{} one open offer is enough.
+ L3 What a role said: from Tell.is_right(ta) to Link.told, by induction on the notes, with the same order. Link.block against Blocks.add, Link.fork against Told.fork, Link.ended against Told.ready and Told.none, Link.drop against
+    Told.drop. For a fork the outside does not hear of (local) the relation still needs the call: it stays open with the answer local.
+ L4 What the outside said: from Says.hear(t) and Claims.hold to Link.says. Claim.real gives C1, Claim.gives gives C2.
+ L5 The end of calls: Link.stops, Link.close, Link.over, Link.free, Link.tidy keep all of section 2. Do it with ONE statement for "the calls in this list are being stopped". Link.stops has fuel 1 + top: each call goes from at to stop
+    once. If the fuel ended too early, calls would keep running: that breaks P5 and C5, not the values.
+ L6 Release: Link.count, Link.settle, Link.bury, Evicted.add keep N1 to N4 and do not change D for a node that is still named. N3 needs a count over a tree: define Sum(tree, f) and prove it for add and del by paths, as in
+    src/Shared/proofs/tree.bend. Tree.del is proven there (del.same, del.other), Tree.first is not.
+ L7 Choices: Link.died, Link.wake, Evicts.give_up, is_lost, Live.of. Live.is_fair(Live.of(live, xs), xs) is a small lemma alone: every protected region and pin lies in one lent spot.
+ L8 Read and write: Rd.Says.all(Ro.Says.bytes(ss)) == Some{ss} and Rd.Tell.read(Ro.Tell.bytes(w)) == Some{w}. All names are U32, addresses and sizes are Nat without a limit, so no premise is needed. The readers have a number of
+    steps: the length of the bytes is enough, since each command has one byte or more. proofs/packet.bend has the lemma for one field.
+ L9 The step of nest.bend: hear, then one act, clean, launch two, launch one, message, free. It is only a chain of L1 to L8.
+ Start with L8 and the Same family (small, needed everywhere), then the hole in L1, then L1 for main with one ticket, then L3 and L5 together.
+
+4. WHERE THE STATEMENT COULD BE FALSE (check each with a small run before you prove around it)
+ a. the hole in L1 above.
+ b. A call that is under a cancelled call: Under.is_ok asks for runs at{w}, so a fork under a call that is being stopped gets local. If that test were wrong, a call could reach the outside with a root that is closed, and Parent.is_ok of
+    the outer talk would be False.
+ c. ready{k} of a role for a call that is stop{w}: the talk of the role still has it in work, so the note is right. Link.ended must then not answer (is_open is False). It does not.
+ d. The outside gives a value for a call that is stop{out} while the drop is still in the queue. t has it open, so the row is right. The drop must not be said after it: runs is none then, so the entry is skipped.
+ e. Two answers for one call: Link.answer takes the first one only.
+ f. A ticket that is used again in the same message after its drop. Trial `again` runs this with a late answer.
+ g. A key that a role writes again while an offer with the old block waits in a queue: the call has the node number, not the key. The old block stays, since the call is a user (N3).
+ h. A supply that is full ends the pair with out_of_memory, which End.is_right allows. Between "full" and the end of the step numbers can be given twice, so the relation is lost there. The step must go to its end without it: prove
+    is_full(l) = False at the end gives that no number was given twice in the step (top only grows within a step).
+ A cheap test that I recommend before the long proof: a judge that runs. Write the ticket rules of Say.hear, Note.is_right and Last.is_right as Bool functions (without values), let two roles make random notes from a seed, drive the
+ pair, and judge each row of both roles and each message of the pair. The compiled timing program (scripts/link_bench.bend and .ts) shows how to compile and run such a thing in seconds; the checker itself is slow for this.
+
+5. FORM OF THE PROOF FILES
+ - Put the relation and sections 1 and 2 into proofs/link/*.bend over L.Link and a ghost table for D. They do not need the roles, so no ~ for A, B, read or drive there. Only the last file speaks of Both and of the two roles.
+ - A lemma with a ~ PROOF argument is in the book only when something calls it with real arguments (proofs/real.bend). No ~X inside of a type.
+ - A local value with a rewrite inside (+mine = {%e : ..; ..}) passes the TypeScript checker and is refused by our solver. Make it a lemma.
+ - Scrutinees in the order of the binders, before local statements. A match on a computed value is its own def. Bool.pick computes both sides, so never put a recursion into it.
+ - Files that import role.bend pull in 48 files that prove open laws. bun run check then takes 7 to 10 minutes and ended with "no term was found for ..run_start:main.fine~memory", which is the known limit for single files. Use the
+   check of the whole book on GitHub for a verdict, and the quick checker for daily work.
+
+6. P5
+ With a trace, a gives steps_a and most_a before long. The pair: most = cap + the evicted keys (one cap) + most_a (a request) + a constant. steps: bounded by
+   the number of choices + 2 * steps_a + the number of offers that main can make in steps_a messages (each note costs bytes, so at most most_a in one message) + the messages that the queue of the outside needs (each one says one entry or
+   more, and each entry alone fits into cap, or the call becomes local).
+ When the choices are used up (Next.is_last) the default choice takes main first, wakes an offer that the other role has, and gives nothing away (places is empty). So main goes on alone.
+ Weak points to check: after the last choice a helper that still runs can be taken in place of main when main waits for the outside (Link.act looks at the other role); the pair must say wait in that step, and it does (is_last).
+ Stale entries can cost a step without progress; their number is bounded by the entries that were ever made.
+ fuel: the maximum of the fuels of a and b for rows of at most cap + long + a constant bytes.
+ a dead helper, a lost machine and a full supply need no step of main.
+
+7. AFTER IT: THE GENERAL PARTNER LAW
+ Partner(a) & Partner(b) -> Partner(Pair.target(a, b)): the law of README 3.3, for two targets. The pair as an ordinary target is the main pair whose outside is the user: the outside gives begin and the responses, takes no offer
+ (places never says out), so the outer talk has no tickets. Then Role.is_right (halt, asked) gives Partner's result, and a fall to the ordinary program covers every other end. The step from the talk to the loop of the host
+ (coordinator over slots does what the link does) is the lemma that joins coord-join and 3b-parts: for each request number f, sent(f) = the asked of the talk.

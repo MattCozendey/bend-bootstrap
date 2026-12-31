@@ -1,0 +1,372 @@
+Question 21. Track 2a, actual runs for Q10. No change to the public laws. The two statements below are contracts for generated Native functions. See the exact instantiation obligation for 3a at the end.
+
+I found two issues with giving the sketch in Q10 executable bodies.
+
+* Arbitrary fs satisfies Gc.Funs.in when it has the required functions and a foreign f that stores Nt.Wd.none{} at the address of a live cell. A model cannot run this arbitrary f before a pause and conclude that roots are live. Here f is the suspended continuation. Pause is the actual generated prologue of a shared collection, after user steps have ended. It never calls f. Native selection in 3a must establish the good checkpoint at each entry, including the additional roots of already suspended workers. No sequential memory premise may charge them against main.
+* A real Native run gives an Nt.Res. Gc.End.goes also contains two lists of Gc.Spot and an interpretation of eight registers. The same bytes can satisfy Heap with or without an unreachable spot. No Native execution gives those ghost lists. I keep e as an existential witness under Kept as in Q10, and compare with what can actually be observed in Nt.Res. For one lane this is precisely Gc.End.collected, the existing equation in gc_kept.collect. It holds at every larger fuel for the same witness. For a group returning to main, the code first returns a pointer to the recovered main frame. Check its actual state, continuation, ask and words against the witness before calling f. The heap, space and preservation requirements on the witness do not change.
+
+Representation and cost
+-----------------------
+Use shared place offsets and the prefix of Shared/path in each lane's descriptor address. A saved lane contains count, requested room, bump address and count words. The group header contains the continuation, the suspended main request, the count of descriptors and one pointer per saved lane. Roots in a descriptor include its suspended and published work. Descriptors and roots are in the actual memory, charged against the pages. No heap payload is copied to form a checkpoint. This is the interface for a global collection only. Private nursery collection and the single-lane fast path have no group header. A product worker reads its own entry by index and writes only its private output and its owned cells. A shared collection snapshots published blocks before workers move them. Dirty summaries use Shared/bittree. Allocation uses Targets/shared/place and place_laws, with Shared/leaf to combine requests. No global queue or counter. Only the law observer below reconstructs a list by walking the descriptors.
+
+At the start of a group checkpoint main's roots are the original ws. For a group already carrying live work the entry has a pointer to its saved workers. Absence of that pointer recovers the original case, with no extra premise. In the general case all saved roots at entry must denote valid trees, just like ws, and are NOT in Lim.asks. The antecedent of a_stop_has_live_roots concerns the heap before running the generated pause prologue. Its conclusion concerns the heap and all republished roots after that prologue. A fresh header and changed places make these different states. The handoff to 3a must include the proof that all actual runs give the entry witnesses.
+
+Native interface
+----------------
+src/Compiler/Runtime/proofs/gc_pause.bend
+import Base
+import ../../Native/impl.bend as Nt
+import ../../Select/impl.bend as Sl
+import ../impl.bend as Rt
+import ./gc_spec.bend as Gc
+
+type Lane is Data:
+  Lane{ws: List<&2, Nt.Wd>, ask: Nat, hp: Nat}
+
+type Stop is Data:
+  Stop{s: Nt.State, lanes: List<&2, Lane>, base: Nt.Wd}
+
+type Resume is Data:
+  Resume.together{t: Nt.State, lanes: List<&2, Lane>}
+  Resume.alone{e: Gc.End}
+
+# A group image emitted by the generator. The functions are ordinary Native
+# definitions. The selectors are their actual names in this same image.
+type Image is Data:
+  Image{funs: List<&2, Nt.Fun>, enter: List<&2, Nt.Fn>, save: Nt.Fn, seal: Nt.Fn, move: Nt.Fn, finish: Nt.Fn}
+
+def Runtime.funs(+y: Rt.Layout, lanes: Nat, image: Image) -> List<&2, Nt.Fun>:
+  match lanes image:
+    case 0n _:
+      Rt.Runtime.funs.of(y)
+    case 1n _:
+      Rt.Runtime.funs.of(y)
+    case 2n+_ Image{fs, _, _, _, _, _}:
+      fs
+
+def Frame.words(n: Nat, +m: List<&2, Nt.Wd>, +p: Nat) -> List<&2, Nt.Wd>:
+  match n:
+    case 0n:
+      Nil{}
+    case 1n+k:
+      Con{Nt.Mem.get(m, p), Frame.words(k, m, 1n+p)}
+
+def Frame.read(+m: List<&2, Nt.Wd>, p: Nt.Wd) -> Maybe<&2, Lane>:
+  match p:
+    case Nt.Wd.adr{+i}:
+      match Nt.Mem.get(m, i) Nt.Mem.get(m, 1n+i) Nt.Mem.get(m, 2n+i):
+        case Nt.Wd.num{n} Nt.Wd.num{ask} Nt.Wd.adr{hp}:
+          Some{Lane{Frame.words(n, m, 3n+i), ask, hp}}
+        case _ _ _:
+          None{}
+    case _:
+      None{}
+
+def Frame.all(n: Nat, +m: List<&2, Nt.Wd>, +p: Nat) -> Maybe<&2, List<&2, Lane>>:
+  match n:
+    case 0n:
+      Some{Nil{}}
+    case 1n+k:
+      Maybe.bind(&2, Lane, List<&2, Lane>, Frame.read(m, Nt.Mem.get(m, p)), v =>
+        Maybe.map(&2, List<&2, Lane>, List<&2, Lane>, vs => Con{v, vs}, Frame.all(k, m, 1n+p)))
+
+def Frame.others(+m: List<&2, Nt.Wd>, w: Nt.Wd) -> Maybe<&2, List<&2, Lane>>:
+  match w:
+    case Nt.Wd.none{}:
+      Some{Nil{}}
+    case Nt.Wd.adr{+p}:
+      match Nt.Mem.get(m, p):
+        case Nt.Wd.num{n}:
+          Frame.all(n, m, 1n+p)
+        case _:
+          None{}
+    case _:
+      None{}
+
+def Frame.stop(+s: Nt.State, w: Nt.Wd) -> Maybe<&2, Stop>:
+  match w:
+    case Nt.Wd.adr{+p}:
+      Maybe.map(&2, List<&2, Lane>, Stop, vs => Stop{s, vs, Nt.Wd.adr{p}},
+        Frame.others(Gc.State.mem(s), Nt.Wd.adr{2n+p}))
+    case _:
+      None{}
+
+# Each scheduling choice advances generated Native code. A trace orders
+# independent invocations. There is no scheduler loop in the emitted program.
+def Run.work(+p: Nat, +fs: List<&2, Nt.Fun>, +worker: Nt.Fn, +last: Nt.Fn, +lanes: Nat,
+  turns: List<&2, Nat>, order: List<&2, Nat>, r: Nt.Res) -> Nt.Res:
+  match order r:
+    case Nil{} Nt.Res.ret{Nt.Wd.adr{b}, s}:
+      Gc.Fn.run(p, last, [Nt.Wd.adr{b}], s, fs)
+    case Con{i, more} Nt.Res.ret{Nt.Wd.adr{b}, s}:
+      +j = Nat.mod(i, lanes)
+      match turns:
+        case Nil{}:
+          Run.work(p, fs, worker, last, lanes, Nil{}, more,
+            Gc.Fn.run(p, worker, [Nt.Wd.adr{b}, Nt.Wd.num{j}, Nt.Wd.num{0n}], s, fs))
+        case Con{n, ns}:
+          Run.work(p, fs, worker, last, lanes, ns, more,
+            Gc.Fn.run(p, worker, [Nt.Wd.adr{b}, Nt.Wd.num{j}, Nt.Wd.num{n}], s, fs))
+    case _ other:
+      other
+
+def Run.stopped(r: Nt.Res, ws: List<&2, Nt.Wd>, ask: Nat) -> Maybe<&2, Stop>:
+  match r:
+    case Nt.Res.ret{Nt.Wd.none{}, s}:
+      Some{Stop{s, [Lane{ws, ask, 0n}], Nt.Wd.none{}}}
+    case Nt.Res.ret{w, s}:
+      Frame.stop(s, w)
+    case _:
+      None{}
+
+def Run.pause(image: Image, +fs: List<&2, Nt.Fun>, +s: Nt.State, +ws: List<&2, Nt.Wd>, +a: Nat, f: Nt.Fn,
+  saved: Nt.Wd, lanes: Nat, turns: List<&2, Nat>, order: List<&2, Nat>) -> Maybe<&2, Stop>:
+  match lanes image:
+    case 0n _:
+      None{}
+    case 1n _:
+      Some{Stop{s, [Lane{ws, a, 0n}], Nt.Wd.none{}}}
+    case 2n+(+k) Image{_, enter, save, seal, _, _}:
+      +p = Gc.Steps(Gc.State.max(s))
+      match List.get(&2, Nt.Fn, enter, List.length(&2, Nt.Wd, ws)):
+        case None{}:
+          None{}
+        case Some{entry}:
+          Run.stopped(Run.work(p, fs, save, seal, 2n+k, turns, order,
+            Gc.Fn.run(p, entry, List.append(&2, Nt.Wd, ws, [Nt.Wd.num{a}, Nt.Wd.hdr{0n, f}, saved, Nt.Wd.num{2n+k}]), s, fs)), ws, a)
+
+# A group result points at the same frame format. A recovered main
+# result uses a none tag and a single descriptor in place of the array.
+def Run.observed(r: Nt.Res, +a: Nat, +f: Nt.Fn, e: Resume) -> Data:
+  match r e:
+    case Nt.Res.ret{Nt.Wd.adr{+i}, +s} Resume.together{t, ls}:
+      Gc.And({Frame.stop(s, Nt.Wd.adr{i}) == Some{Stop{t, ls, Nt.Wd.adr{i}}} : Maybe<&2, Stop>},
+        Gc.And({Nt.Mem.get(Gc.State.mem(s), i) == Nt.Wd.hdr{0n, f} : Nt.Wd},
+          {Nt.Mem.get(Gc.State.mem(s), 1n+i) == Nt.Wd.num{a} : Nt.Wd}))
+    case Nt.Res.ret{Nt.Wd.adr{+i}, +s} Resume.alone{Gc.End.goes{ws, t, r0, _, _}}:
+      Gc.And({s == t : Nt.State},
+        Gc.And({Nt.Mem.get(Gc.State.mem(s), i) == Nt.Wd.hdr{0n, f} : Nt.Wd},
+          Gc.And({Nt.Mem.get(Gc.State.mem(s), 1n+i) == Nt.Wd.none{} : Nt.Wd},
+            {Frame.read(Gc.State.mem(s), Nt.Wd.adr{2n+i}) == Some{Lane{ws, a, Gc.Regs.hp(r0)}} : Maybe<&2, Lane>})))
+    case Nt.Res.ret{w, s} Resume.alone{Gc.End.full{t}}:
+      Gc.And({w == Nt.Status.memory() : Nt.Wd}, {s == t : Nt.State})
+    case _ _:
+      Empty
+
+def Run.collect(p: Nat, image: Image, +fs: List<&2, Nt.Fun>, b: Stop, +a: Nat, +f: Nt.Fn,
+  +lanes: Nat, moves: List<&2, Nat>, e: Resume) -> Data:
+  match b image e:
+    case Stop{s, Con{Lane{+ws, _, _}, Nil{}}, Nt.Wd.none{}} _ Resume.alone{end}:
+      {Gc.Fn.run(1n+p, Nt.Fn.rt{Sl.Rt.collect(List.length(&2, Nt.Wd, ws))},
+        List.append(&2, Nt.Wd, ws, [Nt.Wd.num{a}, Nt.Wd.hdr{0n, f}]), s, fs) == Gc.End.collected(end, p, f, fs) : Nt.Res}
+    case Stop{s, _, Nt.Wd.adr{i}} Image{_, _, _, _, worker, last} out:
+      Run.observed(Run.work(p, fs, worker, last, lanes, Nil{}, moves, Nt.Res.ret{Nt.Wd.adr{i}, s}), a, f, out)
+    case _ _ _:
+      Empty
+
+src/Compiler/Runtime/proofs/gc_lanes.bend
+Additional import: import ./gc_list.bend as Li
+
+All Q10 defs from State.end through Kept are unchanged. Add the following two.
+
+def Saved(+k: Nat, +s: Nt.State, +saved: Nt.Wd, +workers: List<&2, M.Lane>, +other: Gc.Tree, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +ds: List<&2, A.Blk>) -> Data:
+  Gc.And({M.Frame.others(Gc.State.mem(s), saved) == Some{workers} : Maybe<&2, List<&2, M.Lane>>},
+    Gc.And(Gc.Le(List.length(&2, M.Lane, workers), k),
+      Gc.And(Gc.Holds.all(other, Gc.State.mem(s), new, old, Lanes.words(workers)), K.Valid(other, ds))))
+
+def Entered(+t: Nt.State, base: Nt.Wd, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +a: Nat, +workers: List<&2, M.Lane>, +xs: Gc.Tree, +other: Gc.Tree,
+  ls: List<&2, M.Lane>, +zs: Gc.Tree) -> Data:
+  match base ls:
+    case Nt.Wd.none{} Con{M.Lane{vs, m, _}, Nil{}}:
+      Gc.And({vs == ws : List<&2, Nt.Wd>}, Gc.And({m == a : Nat}, {zs == xs : Gc.Tree}))
+    case Nt.Wd.adr{+i} Con{M.Lane{vs, m, _}, rest}:
+      Gc.And({Nt.Mem.get(Gc.State.mem(t), i) == Nt.Wd.hdr{0n, f} : Nt.Wd},
+        Gc.And({Nt.Mem.get(Gc.State.mem(t), 1n+i) == Nt.Wd.num{a} : Nt.Wd},
+          Gc.And({vs == ws : List<&2, Nt.Wd>}, Gc.And({m == a : Nat},
+            Gc.And({rest == workers : List<&2, M.Lane>}, {zs == Li.Tree.app(xs, other) : Gc.Tree})))))
+    case _ _:
+      Empty
+
+Emit(y, lanes) denotes the image chosen by the actual group generator, NOT a free variable of either theorem. The 2a source packages the two statements as dependent types of an image producer (~Emit: Rt.Layout -> Nat -> M.Image). Their concrete fills in 3a use exactly the function Link uses. No existential image in the result. Do not release the 3a proof until the generator and call sites have been shown with the image. A single lane uses the old runtime, irrespective of that parameter. The group function table must include the original Rt.collect and its dependencies for fallback and the same generated collector bodies used by Link. The image and the host trace are proof observations only.
+
+OLD as approved in Q10
+law a_stop_has_live_roots:
+  for +y: Rt.Layout
+  for +fine: Gc.Layout.fine(y)
+  for +fs: List<&2, Nt.Fun>
+  for +s: Nt.State
+  for +r: Gc.Regs
+  for +new: List<&2, Gc.Spot>
+  for +old: List<&2, Gc.Spot>
+  for +heap: Gc.Heap(y, s, r, new, old)
+  for +ds: List<&2, A.Blk>
+  for +flat: A.Flat.is(Nt.Mem.get(Gc.State.mem(s), Nt.Flat.at()), ds, Gc.State.max(s))
+  for +ws: List<&2, Nt.Wd>
+  for few: Gc.Le(List.length(&2, Nt.Wd, ws), Gc.Roots.most())
+  for +xs: Gc.Tree
+  for +holds: Gc.Holds.all(xs, Gc.State.mem(s), new, old, ws)
+  for +valid: K.Valid(xs, ds)
+  for +a: Nat
+  for small: Gc.Le(a, U32.to_nat(Gc.Ask.most()))
+  for +f: Nt.Fn
+  for +q: Gc.Lim
+  for +fits: Gc.Lim.fits(y, q, s, r)
+  for +asks: Gc.Lim.asks(q, xs, a)
+  for +k: Nat
+  for +linked: Gc.Funs.in(M.Runtime.funs(y, 1n+k), fs)
+  for +turns: List<&2, Nat>
+  for +order: List<&2, Nat>
+  for +t: Nt.State
+  for +ls: List<&2, M.Lane>
+  for stopped: {M.Run.pause(y, fs, s, ws, a, f, 1n+k, turns, order) == Some{M.Stop{t, ls}} : Maybe<&2, M.Stop>}
+  exs ps: List<&2, Gc.Spot>
+  exs bs: List<&2, A.Blk>
+  exs zs: Gc.Tree
+  Gc.Spots.fit(ps, Rt.Layout.start(y), State.end(t)) &
+    A.Flat.is(Nt.Mem.get(Gc.State.mem(t), Nt.Flat.at()), bs, Gc.State.max(t)) &
+    Gc.Holds.all(zs, Gc.State.mem(t), ps, Nil{}, Lanes.words(ls)) &
+    K.Valid(zs, bs)
+
+# New. At a barrier every lane keeps all reachable values, including arrays, and gets disjoint room, or the main call resumes under precisely its old collection guarantee. Replaces none. Prevents reusing reachable cells or charging helper space against the sequential bound.
+law collection_keeps_live_values:
+  for +y: Rt.Layout
+  for +fine: Gc.Layout.fine(y)
+  for +fs: List<&2, Nt.Fun>
+  for +s: Nt.State
+  for +r: Gc.Regs
+  for +new: List<&2, Gc.Spot>
+  for +old: List<&2, Gc.Spot>
+  for +heap: Gc.Heap(y, s, r, new, old)
+  for +ds: List<&2, A.Blk>
+  for +flat: A.Flat.is(Nt.Mem.get(Gc.State.mem(s), Nt.Flat.at()), ds, Gc.State.max(s))
+  for +ws: List<&2, Nt.Wd>
+  for few: Gc.Le(List.length(&2, Nt.Wd, ws), Gc.Roots.most())
+  for +xs: Gc.Tree
+  for +holds: Gc.Holds.all(xs, Gc.State.mem(s), new, old, ws)
+  for +valid: K.Valid(xs, ds)
+  for +a: Nat
+  for small: Gc.Le(a, U32.to_nat(Gc.Ask.most()))
+  for +f: Nt.Fn
+  for +q: Gc.Lim
+  for +fits: Gc.Lim.fits(y, q, s, r)
+  for +asks: Gc.Lim.asks(q, xs, a)
+  for +k: Nat
+  for +linked: Gc.Funs.in(M.Runtime.funs(y, 1n+k), fs)
+  for +turns: List<&2, Nat>
+  for +order: List<&2, Nat>
+  for +t: Nt.State
+  for +ls: List<&2, M.Lane>
+  for stopped: {M.Run.pause(y, fs, s, ws, a, f, 1n+k, turns, order) == Some{M.Stop{t, ls}} : Maybe<&2, M.Stop>}
+  for +ps: List<&2, Gc.Spot>
+  for +spots: Gc.Spots.fit(ps, Rt.Layout.start(y), State.end(t))
+  for +bs: List<&2, A.Blk>
+  for +arrays: A.Flat.is(Nt.Mem.get(Gc.State.mem(t), Nt.Flat.at()), bs, Gc.State.max(t))
+  for +zs: Gc.Tree
+  for +roots: Gc.Holds.all(zs, Gc.State.mem(t), ps, Nil{}, Lanes.words(ls))
+  for +live: K.Valid(zs, bs)
+  for +moves: List<&2, Nat>
+  exs e: M.Resume
+  exs enough: Nat
+  Kept(y, s, q, xs, a, ds, ls, zs, bs, e) &
+    (@+p: Nat -> Gc.Le(enough, p) ->
+      {M.Run.collect(p, y, fs, M.Stop{t, ls}, moves) == Some{e} : Maybe<&2, M.Resume>})
+
+NEW
+# a_stop_has_live_roots. A good checkpoint always reaches a stop with actual main and worker roots or the exact scalar fallback. Implies the Q10 conditional statement by injectivity of Some and Stop. No silent trap or stuck prologue.
+law a_stop_has_live_roots:
+  for +y: Rt.Layout
+  for +fine: Gc.Layout.fine(y)
+  for +fs: List<&2, Nt.Fun>
+  for +s: Nt.State
+  for +r: Gc.Regs
+  for +new: List<&2, Gc.Spot>
+  for +old: List<&2, Gc.Spot>
+  for +heap: Gc.Heap(y, s, r, new, old)
+  for +ds: List<&2, A.Blk>
+  for +flat: A.Flat.is(Nt.Mem.get(Gc.State.mem(s), Nt.Flat.at()), ds, Gc.State.max(s))
+  for +ws: List<&2, Nt.Wd>
+  for few: Gc.Le(List.length(&2, Nt.Wd, ws), Gc.Roots.most())
+  for +xs: Gc.Tree
+  for +holds: Gc.Holds.all(xs, Gc.State.mem(s), new, old, ws)
+  for +valid: K.Valid(xs, ds)
+  for +a: Nat
+  for small: Gc.Le(a, U32.to_nat(Gc.Ask.most()))
+  for +f: Nt.Fn
+  for +q: Gc.Lim
+  for +fits: Gc.Lim.fits(y, q, s, r)
+  for +asks: Gc.Lim.asks(q, xs, a)
+  for +k: Nat
+  for +linked: Gc.Funs.in(M.Runtime.funs(y, 1n+k, Emit(y, 1n+k)), fs)
+  for +saved: Nt.Wd
+  for +workers: List<&2, M.Lane>
+  for +other: Gc.Tree
+  for +ready: Saved(k, s, saved, workers, other, new, old, ds)
+  for +turns: List<&2, Nat>
+  for +order: List<&2, Nat>
+  exs t: Nt.State
+  exs ls: List<&2, M.Lane>
+  exs base: Nt.Wd
+  exs ps: List<&2, Gc.Spot>
+  exs bs: List<&2, A.Blk>
+  exs zs: Gc.Tree
+  {M.Run.pause(Emit(y, 1n+k), fs, s, ws, a, f, saved, 1n+k, turns, order) == Some{M.Stop{t, ls, base}} : Maybe<&2, M.Stop>} &
+    Entered(t, base, f, ws, a, workers, xs, other, ls, zs) &
+    {bs == ds : List<&2, A.Blk>} &
+    {Gc.State.max(t) == Gc.State.max(s) : Nat} &
+    Gc.Spots.fit(ps, Rt.Layout.start(y), State.end(t)) &
+    A.Flat.is(Nt.Mem.get(Gc.State.mem(t), Nt.Flat.at()), bs, Gc.State.max(t)) &
+    Gc.Holds.all(zs, Gc.State.mem(t), ps, Nil{}, Lanes.words(ls)) &
+    K.Valid(zs, bs)
+
+# collection_keeps_live_values. Same Kept for all actual stops, schedules and large fuel. Compares the actual Native result with the same ghost e, as in gc_kept.collect. No new alternative and no extension of the space bound.
+law collection_keeps_live_values:
+  for +y: Rt.Layout
+  for +fine: Gc.Layout.fine(y)
+  for +fs: List<&2, Nt.Fun>
+  for +s: Nt.State
+  for +r: Gc.Regs
+  for +new: List<&2, Gc.Spot>
+  for +old: List<&2, Gc.Spot>
+  for +heap: Gc.Heap(y, s, r, new, old)
+  for +ds: List<&2, A.Blk>
+  for +flat: A.Flat.is(Nt.Mem.get(Gc.State.mem(s), Nt.Flat.at()), ds, Gc.State.max(s))
+  for +ws: List<&2, Nt.Wd>
+  for few: Gc.Le(List.length(&2, Nt.Wd, ws), Gc.Roots.most())
+  for +xs: Gc.Tree
+  for +holds: Gc.Holds.all(xs, Gc.State.mem(s), new, old, ws)
+  for +valid: K.Valid(xs, ds)
+  for +a: Nat
+  for small: Gc.Le(a, U32.to_nat(Gc.Ask.most()))
+  for +f: Nt.Fn
+  for +q: Gc.Lim
+  for +fits: Gc.Lim.fits(y, q, s, r)
+  for +asks: Gc.Lim.asks(q, xs, a)
+  for +k: Nat
+  for +linked: Gc.Funs.in(M.Runtime.funs(y, 1n+k, Emit(y, 1n+k)), fs)
+  for +saved: Nt.Wd
+  for +workers: List<&2, M.Lane>
+  for +other: Gc.Tree
+  for +ready: Saved(k, s, saved, workers, other, new, old, ds)
+  for +turns: List<&2, Nat>
+  for +order: List<&2, Nat>
+  for +t: Nt.State
+  for +ls: List<&2, M.Lane>
+  for +base: Nt.Wd
+  for stopped: {M.Run.pause(Emit(y, 1n+k), fs, s, ws, a, f, saved, 1n+k, turns, order) == Some{M.Stop{t, ls, base}} : Maybe<&2, M.Stop>}
+  for +ps: List<&2, Gc.Spot>
+  for +spots: Gc.Spots.fit(ps, Rt.Layout.start(y), State.end(t))
+  for +bs: List<&2, A.Blk>
+  for +arrays: A.Flat.is(Nt.Mem.get(Gc.State.mem(t), Nt.Flat.at()), bs, Gc.State.max(t))
+  for +zs: Gc.Tree
+  for +roots: Gc.Holds.all(zs, Gc.State.mem(t), ps, Nil{}, Lanes.words(ls))
+  for +live: K.Valid(zs, bs)
+  for +moves: List<&2, Nat>
+  exs e: M.Resume
+  exs enough: Nat
+  Kept(y, s, q, xs, a, ds, ls, zs, bs, e) &
+    (@+p: Nat -> Gc.Le(enough, p) ->
+      M.Run.collect(p, Emit(y, 1n+k), fs, M.Stop{t, ls, base}, a, f, 1n+k, moves, e))
+
+Recover Q10 by saved = Nt.Wd.none{}, workers = Nil{}, other = Gc.Tree.nil{}. Saved is then reflexivity, 0 <= k and two Units. The extra case covers workers already carrying work at the barrier and does not ask them to fit the sequential tree limit. Ungranted space may force a recovered main. A scalar stop uses the unchanged code and the old proof, including Nt.Status.memory() only under Gc.Lim.passed. A group must account for its own header and saved registers. A group refusing help must recover before consuming an answer needed by main. No extra heap of the old state is passed to collect.
+
+The choice lists are proof schedules. For a block-version reduction the owner worker runs a bounded step. A seal or finish must cover the remaining tasks of that phase even for an empty list, using parallel reduction of ready work and owner places. A schedule never authorizes reading a sibling's writes during its dispatch. A code generator must refine the same calls for each allowed order. Stop and Frame are observations of the physical descriptors, not a second interpreter. The Lanes gate must still show real multi-lane work, together after a high-survival collection on both GPUs, and fallback with the one-lane page limit. The full trusted run, each choice of steps and groups, and every public law remain required.

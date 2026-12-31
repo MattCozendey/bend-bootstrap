@@ -1,0 +1,14 @@
+HANDOVER TO ANOTHER MACHINE. Order of 22:45, for every track. It goes before all other work.
+The work goes on on another PC, with new agents. Nothing that is only in your memory, in this folder, in /var/tmp or in a worktree will be there, unless you save it now.
+1. START NOTHING NEW. Let a job end only if it needs less than 5 minutes; stop the others that are your own.
+2. COMMIT all your work in your branch now, also what is half done ("UNFINISHED ..." and what is wrong with it). No file of your worktree may stay uncommitted.
+   Files that are needed but are not in the tree (trial programs, scripts, drafts, evidence): copy them to .cache/merge/handover/TRACK/ (text only, no binary, no log over 1 MB).
+3. WRITE .cache/merge/handover/TRACK.txt, at most 120 lines, for a new agent who knows nothing of this session:
+   STATE      branch and commit; what is finished, and by what it was judged (GitHub run, own solver, quick checker only, only read)
+   IN WORK    exactly where you stopped, and the next three steps, with file and def
+   IDEAS      your plan for the hard part, dead ends, traps, what you have tried and why it failed
+   OWED       to whom, by whom, with the exact text or where it stands
+   DECISIONS  the numbers that bind you, each in one line with its content
+   RUN        the commands that you use, and what they need (WSL copy, GPU, scripts)
+   The file will be public: no path with a user name, no name, no e-mail, no token. Write paths from the root of the repo, or "in handover/TRACK/".
+4. Then send the supervisor ONE line: track, commit, "handover written". After that go on only with reading and writing that you can save within a few minutes, and save again.

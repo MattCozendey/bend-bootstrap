@@ -1,0 +1,75 @@
+TRACK 4a: the Lean theorems, the frozen texts, the two trusted machine models. 30 December, 22:20.
+@REPO@ and @WORKTREES@ in the scripts stand for the folder of the repo and the folder of the worktrees. @OWNER@ is the GitHub account.
+
+STATE
+  Branch merge/4a = ee07069c. Clean. main-line f0be94d2 holds its Lean part; it keeps "bun check" in package.json, since the tool is named solvercheck there. Start a new branch from main-line.
+  Judged by GitHub on 4366cf90 (LEAN=1), word for word:
+    our solver 83,675 of 83,675 defs. "1. ok: the Lean library checks, with no axiom but Lean's own".
+    Trusted "553 defs, 14 laws; missing or different: []", server 4629 [], front end 6758 []. MissingWhole "the program: 2953 defs, the laws: 710 defs; missing or different: 0".
+    STOP at src/Joining/scripts/BendLaws.lean: frozen/laws.txt names laws of main that moved. Not run after it: the other milestones, the official WASM tests. Statements.lean: a statement changed (expected).
+  Finished, judged by our own solver only (no Lean), all in handover/4a/old-texts, evidence that never goes into src:
+    model_wasm.bend 541 ok, model_spirv.bend 151 ok: main's Wasm.run_session and Spirv.run equal ours for all inputs (laws 5, 6, 8 to 11). ends.bend 17 ok: a SPIR-V run never ends in out_of_stack or trap.
+    seals.bend 29 ok: the statements of laws 1 and 2, both ways. The other files: main's old laws from the new ones (273 ok in 12 files).
+    LIMIT: the SPIR-V part holds for the model of 7c949ef2. After it came two approved changes: Q14 (a width for each dispatch) and Q38 (Spirv.put tests the true length).
+    So t4-review/model-compare.py passes at 7c949ef2 and fails later on 13 defs and 2 new ones of SPIR-V. WASM passes in both.
+    All files were checked against the src of 7c949ef2 to c7679afb. Check them again on the new head.
+  Finished by text comparison: settings.txt (30 limits, equal to main's constants on both targets), copied.txt (the copies of main's defs are main's text; 4 differ by the rename SessionOutcome to Outcome).
+  Tests at 7c949ef2: WASM vector scripts 25,077 passed, 0 failed, 69.6 s against 67.6 s before main's text came back (one run each, other jobs running).
+    SPIR-V program 10 runs, 0 failures; random 10,000 and 200 shaders, 0 mismatches; official: 470 of 11,419 decode, floats as asked 418 pass, 8 by own check, 44 unsupported,
+    exact floats 432 pass, 25 by own check, 13 unsupported; validator accepts 0 of 13,810 and 0 of 17,956 bad modules.
+
+IN WORK, in this order, until the refreeze
+  1. frozen/laws.txt as a PROPOSAL, on a branch merge/4a-frozen that is never joined (NOT STARTED).
+     a. handover/4a/bendlaws-names.txt is the table old name, new name, what is compared. DRAFT: the program names are mapped by hand. The supervisor reads it before a commit.
+     b. Fingerprints: in a scratch copy of the tree put the 8 proposed lines (any 16 digits) into frozen/laws.txt and run BendLaws.lean with BOOK=whole.bendtt and WRITE=1. Never with WRITE=1 in a branch that is joined.
+        The book: the artifact "book" of each run of checks/** on GitHub (gh run download -n book). It holds whole.bendtt, 200 MB.
+        The script stops on a program that the law does not reach. Take that name out. A def of the compiler that is reached and is no program would pin the compiler: add it as a program.
+        t4-review/bendlaws.py lists what each law reaches in main's book and in ours. It did not end in 8 minutes over the Windows file system. Copy both books into the Linux file system first.
+     c. Put the lines on merge/4a-frozen and run LEAN=1 gh-check.sh. Behind BendLaws come the other milestones and the official WASM tests. Repair what they show, on the normal branch.
+  2. The runtime of both compilers, byte by byte: scripts/t4-runtime.sh (written, never ran). WHY: Runtime.funs.with (src/Compiler/Runtime/impl.bend) takes two parts through Sl.Blocks.sel now,
+     and main took them through Sl.Home.funs, which can join blocks. If the bytes differ, find the function and ask the supervisor.
+     The eighth field of Layout is no change: main asks for 8n * grow pages at first, ours for (1 + 7) * grow. Write both into t4-review/layout.txt; trusted17.py puts that file at the end of trusted-17.txt.
+  3. Statements.lean: run it, take the theorems that it names, and see that each one is in frozen-changes.txt with old and new text. Four statements got new names in terms written by hand:
+     the_log_is_the_truth, every_function_has_the_right_origin, trusted_server, an_untouched_group_is_not_optimized_again (knownOf, knownFresh, replayLogOf, runtimeFunctions, newOf in Promises.lean and Work.lean).
+  4. main's own SPIR-V tests with scripts/t4-spirv-main.sh 44b0df73, against the numbers above. One test less than main is a stop. The script deletes the copied build folder first; without that cmake refuses.
+  5. The bridge from main's SPIR-V driver to ours (approved): old-texts/drivers.bend is only the start, 6 ok, 2 FAIL.
+  6. frozen-review.txt again: review.py still calls laws 1, 2, 5, 6, 8 to 11 "ARGUMENT, NOT A CHECKED PROOF". Change ARG: they are proven now (files above). For 8 to 11 name 7c949ef2, Q14, Q38 and the bridge,
+     and that main's Outcome has no out_of_stack and no trap, so main's defs are written over our type. review.py asks for the commit in models-passed.txt.
+     The 18 theorems with the premise Trusted become "SAME CONCLUSION, OTHER PREMISE" now that Trusted and MissingWhole report nothing: write premise.txt and status.txt, see review.py.
+  7. After the last join: generate the Lean copies again, run everything again, then the owner's list: trusted-17.txt, bendlaws-names.txt, frozen-review.txt. Only the owner's yes changes frozen/.
+  8. Open since long, not measured: how much memory the kernel needs for the verdict of the CI. Suspects are in src/Targets/Spirv/Link/proofs/grow.bend: exec.host.gen, grow.mem, grow.flat (t4-review/kernel-peak.sh).
+     A repair is a smaller proof, never a larger limit or fewer jobs at one time.
+
+IDEAS
+  Bridge (5). Theorem: for each driver {pages, grows, accepts, turns, groups, order} of 7c949ef2 the driver with rounds = one Round{t, groups} for each t of turns gives the same run, unless an input or a response
+    has a length that does not fit in 32 bits when it is rounded up to 4 (4294967293 to 4294967295 bytes). t4-review/mid.txt has the old text of the 14 defs and 3 types under the prefix Mid (its import of
+    outcome.bend has a wrong path: src/Targets/shared/outcome.bend). Lemmas: a map of the states, turn, groups, rest, Part.start, dispatch, put, input, serve, lane, step, go, start, run.
+    The status in serve needs its bits written out, as in ends.bend: a default case of a U32 does not split.
+    The two failed lemmas: "four" needs four * n = Q.times2(2n, n), then even.to twice (a product of 32 bits is times2(2n, v) for v = the low 30 bits);
+    "up.lt" in the cases (1n+_, 1n), (1n+_, 2n) and (1n+_, 3n): Nat.is_lt does not reduce under the variable. Write 4n+Q.times2(2n, u) with a lemma first.
+    Then composition with model_spirv.bend gives main's run.
+  t4-review/congruence.py writes main's text of each def between the 21 number defs and a run, and one lemma for each: split as the def does, then rewrite each changed call. For a def that takes a function it writes
+    the lemma "equal at each argument, so equal". Traps that it knows: binders are split from left to right; pairs may be used once; a premise about a ~ parameter is a ~ parameter with its type beside it.
+  Trials: a wrong copy must fail. Four wrong copies did. Do this again after a change of congruence.py. copied.py reads main's text a second time, apart from the first reader.
+  Traps: "exit 0" after "Terminated" in a log is no pass. src/Joining/generate.ts names copies such as Bytes.build.qvvvvvvv_1: one v for each ~ parameter, and a number. A new parameter changes the name, in generate.ts,
+    in src/Joining/Server.lean, Promises.lean and Work.lean. The generator needs only the defs outside of proofs: filter the book (35 MB, 850 MB of memory, 30 s), keep serves.same and List.of of the server's proofs.
+  When MissingWhole names a def of src/Solver/Program: src/Solver/generate.ts, then the proof in src/Solver/Whole (scripts/t4-solver-gen.sh). found_whole proves over the text of that program, the server and the front end do not.
+
+OWED
+  To the supervisor: the points 1 to 6 above. To the owner's list: the runtime bytes. To the track coord-join: answers about coordinator-join.txt; build nothing of it.
+  By others: the lemma that Wasm.drive in steps is Wasm.run_session (track pair-wasm). Q36 (the WASM call loop with an observer) and status 7 with the field ready in Spirv.Round (lanes-ready-text.txt):
+  each change of a trusted model comes to the supervisor as old text, new text and reason, and into the lists of model-compare.py only after a yes.
+
+DECISIONS
+  98   main's text is the default for a trusted model. Another text only where other parts build on it, with a proof that both are equal.
+  105  the lists in model-compare.py are accepted; the 21 number defs of src/Shared/num keep the new text.
+  112  the equality of whole runs is proven by script, outside src; the two extra ends for all inputs.
+  133  a coordinator that ends without a halt is a fall: the host runs the ordinary program again. Its limits are no limits of the pair.
+  164  the texts in trusted-17.txt are accepted. The bridge is approved, with the three sizes as the named exception.
+  Never: write into frozen/ on a branch that is joined; change src/Book, src/solver_contract, the submodule bend or a .md file; restate a law to make a check pass.
+
+RUN
+  Check a file with our solver: tools/bend-synth/chk.sh FILE in a WSL copy of the tree. The old-texts go into .cache/merge/old-texts of that copy (scripts/t4-old.sh NAME ..). Each needs under 1.2 GB.
+  python t4-review/congruence.py WORKTREE spirv|wasm OUT; python t4-review/copied.py WORKTREE BOOK ..; python t4-review/model-compare.py WORKTREE COMMIT; python t4-review/settings.py WORKTREE. They need the commits 44b0df73 and 7c949ef2.
+  python t4-review/trusted17.py WORKTREE 7c949ef2 writes trusted-17.txt. python t4-review/review.py WORKTREE COMMIT writes frozen-review.txt.
+  Lean copies: scripts/t4-join-gen.sh BOOK. Lean library alone: scripts/t4-lean.sh TARGET. Everything: LEAN=1 gh-check.sh 4a COMMIT, then gh-result.sh 4a (the supervisor's scripts).

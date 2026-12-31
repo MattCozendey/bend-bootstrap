@@ -1,0 +1,1752 @@
+Track 3b, revision for Q12 and Q13. For adversarial review. Proposal only.
+
+The ordinary compiler and run stay unchanged. A role build adds private request and response frames at the existing machine boundaries. The two actual byte segments of a pair are the offering main and the resident helper. The session and resident laws below mention those segments independently. No call invokes a new session, runs Flow as the helper, or serializes its unfolded value.
+
+The runtime below uses one machine step interface. Each concrete adapter at the end supplies an actual machine transition. States are persistent specifications of machine buffers. Histories, Flow paths and graph observations in the proof section are erased.
+
+src/Targets/Pair/Model/impl.bend as P
+
+import Base
+import ../../shared/target.bend as T
+import ../../shared/outcome.bend as Oc
+import ../../shared/reach.bend as R
+import ../../../Shared/shared.bend as Sd
+import ../../../Shared/bittree.bend as Bt
+import ../../../Shared/leaf.bend as Lf
+import ../../../Compiler/Flow/spec.bend as Fs
+
+type Waits is Data:
+  Waits{budget: Nat, lost: Bool}
+
+type Policy is Data:
+  Policy{choices: List<&2, Bool>, waits: List<&2, List<&2, Waits>>, order: List<&2, List<&2, Bool>>, losses: List<&2, Bool>}
+
+type Driver<-M: Data, -H: Data> is Data:
+  Driver{main: M, helper: Maybe<&2, H>, links: R.Links, policy: Policy}
+
+type Side is Data:
+  Side.main{}
+  Side.helper{}
+
+type Clock is Data:
+  Clock{main: Bool, helper: Bool}
+
+type Event is Data:
+  Event.start{who: Side}
+  Event.stop{who: Side}
+  Event.read{owner: Side}
+  Event.write{owner: Side}
+  Event.give{owner: Side}
+  Event.local{}
+  Event.wrong{}
+
+def Clock.busy(c: Clock, side: Side) -> Bool:
+  match c side:
+    case Clock{a, _} Side.main{}:
+      a
+    case Clock{_, b} Side.helper{}:
+      b
+
+def Clock.change(c: Clock, side: Side, run: Bool) -> Clock:
+  match c side:
+    case Clock{_, b} Side.main{}:
+      Clock{run, b}
+    case Clock{a, _} Side.helper{}:
+      Clock{a, run}
+
+def Reach.from(l: R.Links, owner: Side) -> R.Reach:
+  match l owner:
+    case R.Links{out, _} Side.main{}:
+      out
+    case R.Links{_, back} Side.helper{}:
+      back
+
+def Reach.can_read(r: R.Reach, busy: Bool) -> Bool:
+  match r:
+    case R.Reach.never{}:
+      False{}
+    case R.Reach.between{}:
+      Bool.not(busy)
+    case R.Reach.always{}:
+      True{}
+
+def Clock.allow(ok: Bool, c: Clock) -> Maybe<&2, Clock>:
+  match ok:
+    case True{}:
+      Some{c}
+    case False{}:
+      None{}
+
+def Clock.after(l: R.Links, +c: Clock, e: Event) -> Maybe<&2, Clock>:
+  match e:
+    case Event.start{+who}:
+      Clock.allow(Bool.not(Clock.busy(c, who)), Clock.change(c, who, True{}))
+    case Event.stop{+who}:
+      Clock.allow(Clock.busy(c, who), Clock.change(c, who, False{}))
+    case Event.read{+owner}:
+      Clock.allow(Reach.can_read(Reach.from(l, owner), Clock.busy(c, owner)), c)
+    case Event.write{_}:
+      None{}
+    case Event.give{_}:
+      Clock.allow(Bool.not(Clock.busy(c, Side.main{})) && Bool.not(Clock.busy(c, Side.helper{})), c)
+    case Event.local{}:
+      Some{c}
+    case Event.wrong{}:
+      None{}
+
+type Trace is Data:
+  Trace.end{o: Oc.Outcome}
+  Trace.step{e: Event, more: Trace}
+
+def Trace.out(+l: R.Links, c: Maybe<&2, Clock>, t: Trace) -> Oc.Outcome:
+  match c t:
+    case None{} _:
+      Oc.Outcome.unsupported{}
+    case Some{_} Trace.end{o}:
+      o
+    case Some{k} Trace.step{e, rest}:
+      Trace.out(l, Clock.after(l, k, e), rest)
+
+def Trace.run(l: R.Links, t: Trace) -> Oc.Outcome:
+  Trace.out(l, Some{Clock{False{}, False{}}}, t)
+
+
+def Trace.prefix(es: List<&2, Event>, rest: Trace) -> Trace:
+  match es:
+    case Nil{}:
+      rest
+    case Con{e, more}:
+      Trace.step{e, Trace.prefix(more, rest)}
+
+def Trace.merge(xs: List<&2, Event>, ys: List<&2, Event>, order: List<&2, Bool>, rest: Trace) -> Trace:
+  match xs ys order:
+    case Nil{} bs _:
+      Trace.prefix(bs, rest)
+    case as Nil{} _:
+      Trace.prefix(as, rest)
+    case Con{a, as} Con{b, bs} Con{False{}, os}:
+      Trace.step{b, Trace.merge(Con{a, as}, bs, os, rest)}
+    case Con{a, as} Con{b, bs} Con{True{}, os}:
+      Trace.step{a, Trace.merge(as, Con{b, bs}, os, rest)}
+    case as bs Nil{}:
+      Trace.prefix(as, Trace.prefix(bs, rest))
+
+
+# A direct operation must go through Clock even when its owner is at rest.
+def Trace.check(+l: R.Links, es: List<&2, Event>) -> Bool:
+  Outcome.idle(Trace.run(l, Trace.prefix(es, Trace.end{Oc.Outcome.not_done{}})))
+
+def Outcome.idle(o: Oc.Outcome) -> Bool:
+  match o:
+    case Oc.Outcome.not_done{}:
+      True{}
+    case _:
+      False{}
+
+# Unbounded unsigned base-128 length, little end first.
+type Field is Data:
+  Field{n: Nat, tail: T.Bytes()}
+
+type Modules is Data:
+  Modules{main: T.Bytes(), helper: T.Bytes()}
+
+def Field.put(+n: Nat, tail: T.Bytes()) -> T.Bytes():
+  Field.write(Nat.is_lt(n, 128n), n, tail)
+
+def Field.write(last: Bool, +n: Nat, tail: T.Bytes()) -> T.Bytes():
+  match last:
+    case True{}:
+      Con{Sd.Word.from_nat(8n, n), tail}
+    case False{}:
+      Con{Sd.Word.from_nat(8n, Nat.add(128n, Nat.mod(n, 128n))), Field.put(Nat.div(n, 128n), tail)}
+
+def Field.read(xs: T.Bytes()) -> Maybe<&2, Field>:
+  match xs:
+    case Nil{}:
+      None{}
+    case Con{+b, rest}:
+      Field.take(Nat.is_lt(Word.to_nat(8n, b), 128n), Word.to_nat(8n, b), rest)
+
+def Field.take(last: Bool, n: Nat, rest: T.Bytes()) -> Maybe<&2, Field>:
+  match last:
+    case True{}:
+      Some{Field{n, rest}}
+    case False{}:
+      Field.high(Nat.sub(n, 128n), Field.read(rest))
+
+def Field.high(low: Nat, top: Maybe<&2, Field>) -> Maybe<&2, Field>:
+  match top:
+    case Some{Field{1n+h, tail}}:
+      Some{Field{Nat.add(low, Nat.mul(128n, 1n+h)), tail}}
+    case _:
+      None{}
+
+def Bytes.pack(+ma: T.Bytes(), he: T.Bytes()) -> T.Bytes():
+  Field.put(List.length(&2, Word(8n), ma), List.append(&2, Word(8n), ma, he))
+
+def Bytes.cut(f: Maybe<&2, Field>) -> Maybe<&2, Modules>:
+  match f:
+    case None{}:
+      None{}
+    case Some{Field{+n, +xs}}:
+      Bool.pick(Maybe<&2, Modules>, Nat.is_le(n, List.length(&2, Word(8n), xs)),
+        Some{Modules{List.take(&2, Word(8n), xs, n), List.drop(&2, Word(8n), xs, n)}}, None{})
+
+def Bytes.unpack(w: T.Bytes()) -> Maybe<&2, Modules>:
+  Bytes.cut(Field.read(w))
+
+# A key is a native word. Its low path is the owner lane, the rest its local slot.
+def Key() -> Data:
+  Word(64n)
+
+def Key.of(n: Nat) -> Key():
+  Sd.Word.from_nat(64n, n)
+
+def Key.n(k: Key()) -> Nat:
+  Word.to_nat(64n, k)
+
+def Map.get(~V: Data, t: Bt.BitTree<V>, k: Key()) -> Maybe<&2, V>:
+  Bt.BitTree.get(V, 64n, k, t)
+
+def Map.set(~V: Data, t: Bt.BitTree<V>, k: Key(), v: V) -> Bt.BitTree<V>:
+  Bt.BitTree.set(V, 64n, k, v, t)
+
+def Map.del(~V: Data, t: Bt.BitTree<V>, k: Key()) -> Bt.BitTree<V>:
+  Bt.BitTree.del(V, 64n, k, t)
+
+type Part is Data:
+  Part{k: Key(), dirty: Bool, b: R.Block}
+
+def Graph() -> Data:
+  Bt.MonTree<Bool, Part>
+
+def Part.dirty(p: Part) -> Bool:
+  match p:
+    case Part{_, b, _}:
+      b
+
+def Graph.changed(t: Graph()) -> Bool:
+  Bt.MonTree.measure(~Bool, ~Part, ~False{}, ~Part.dirty, t)
+
+def Graph.at(t: Graph(), k: Key()) -> Maybe<&2, Part>:
+  Bt.MonTree.get(Bool, Part, 64n, k, t)
+
+def Graph.fresh(bs: T.Bytes(), old: Maybe<&2, Part>) -> R.Block:
+  match old:
+    case None{}:
+      R.Block{R.Snapshot{0n, bs}, None{}}
+    case Some{Part{_, _, b}}:
+      R.Block.write(b, bs)
+
+def Graph.write(+t: Graph(), +k: Key(), bs: T.Bytes()) -> Graph():
+  Bt.MonTree.set(~Bool, ~Part, ~False{}, ~Part.dirty, ~Bool.or, 64n, k,
+    Part{k, True{}, Graph.fresh(bs, Graph.at(t, k))}, t)
+
+type Chunk is Data:
+  Chunk{key: Key(), image: R.Snapshot}
+
+def Delta() -> Data:
+  Maybe<&2, Lf.Leaf<Chunk>>
+
+def Delta.plus(a: Delta(), b: Delta()) -> Delta():
+  match a b:
+    case None{} y:
+      y
+    case x None{}:
+      x
+    case Some{x} Some{y}:
+      Some{Lf.Leaf.two{x, y}}
+
+type Moved is Data:
+  Moved{graph: Graph(), copied: Delta()}
+
+def Moved.join(a: Moved, b: Moved) -> Moved:
+  match a b:
+    case Moved{x, u} Moved{y, v}:
+      Moved{Bt.MonTree.join(~Bool, ~Part, ~False{}, ~Part.dirty, ~Bool.or, x, y), Delta.plus(u, v)}
+
+def Moved.one(k: Key(), g: R.Hand) -> Moved:
+  match g:
+    case R.Hand{None{}, b}:
+      Moved{Bt.MonTree.leaf{Part{k, False{}, b}}, None{}}
+    case R.Hand{Some{+s}, R.Block{here, _}}:
+      Moved{Bt.MonTree.leaf{Part{k, False{}, R.Block{here, Some{s}}}}, Some{Lf.Leaf.one{Chunk{k, s}}}}
+
+def Graph.give(r: R.Reach, +t: Graph()) -> Moved:
+  Graph.pass(Graph.changed(t), r, t)
+
+def Graph.pass(changed: Bool, +r: R.Reach, t: Graph()) -> Moved:
+  match changed t:
+    case False{} same:
+      Moved{same, None{}}
+    case True{} Bt.MonTree.node{_, lo, hi}:
+      Moved.join(Graph.give(r, lo), Graph.give(r, hi))
+    case True{} Bt.MonTree.leaf{Part{k, _, b}}:
+      Moved.one(k, R.Block.give(r, b))
+    case True{} Bt.MonTree.none{}:
+      Moved{Bt.MonTree.none{}, None{}}
+
+type Root is Data:
+  Root{at: Key(), graph: Graph(), delta: Delta(), access: R.Reach}
+
+def Root.give(+owner: Side, +l: R.Links, k: Key(), graph: Graph()) -> Root:
+  Root.sent(Reach.from(l, owner), k, Graph.give(Reach.from(l, owner), graph))
+
+def Root.sent(r: R.Reach, k: Key(), moved: Moved) -> Root:
+  match moved:
+    case Moved{t, delta}:
+      Root{k, t, delta, r}
+
+def Root.graph(h: Root) -> Graph():
+  match h:
+    case Root{_, t, _, _}:
+      t
+
+def Root.at(h: Root) -> Key():
+  match h:
+    case Root{k, _, _, _}:
+      k
+
+def Root.access(h: Root) -> R.Reach:
+  match h:
+    case Root{_, _, _, r}:
+      r
+
+def Snapshot.read(r: R.Reach, x: Maybe<&2, Part>) -> Maybe<&2, R.Snapshot>:
+  match x:
+    case Some{Part{_, False{}, b}}:
+      R.Block.read(r, b)
+    case _:
+      None{}
+
+def Root.read(r: R.Reach, h: Root, k: Key()) -> Maybe<&2, R.Snapshot>:
+  Snapshot.read(r, Graph.at(Root.graph(h), k))
+
+
+# Commands to one live instance. A ticket is the slot of one suspended continuation.
+# Co-issued commands are a tree, not a list of previous submissions.
+type Cmd is Data:
+  Cmd.idle{}
+  Cmd.begin{i: T.Bytes()}
+  Cmd.response{bs: T.Bytes()}
+  Cmd.submit{k: Key(), arg: Root}
+  Cmd.cancel{k: Key()}
+  Cmd.left{k: Key()}
+  Cmd.local{k: Key()}
+  Cmd.value{k: Key(), h: Root}
+  Cmd.byte{k: Key(), b: Word(8n)}
+  Cmd.both{a: Cmd, b: Cmd}
+
+def Cmd.plus(a: Cmd, b: Cmd) -> Cmd:
+  match a b:
+    case Cmd.idle{} y:
+      y
+    case x Cmd.idle{}:
+      x
+    case x y:
+      Cmd.both{x, y}
+
+type Hook is Data:
+  Hook.more{}
+  Hook.ask{req: T.Bytes()}
+  Hook.put{key: Key(), data: T.Bytes()}
+  Hook.fork{ticket: Key(), at: Key()}
+  Hook.join{ticket: Key()}
+  Hook.ready{ticket: Key(), at: Key()}
+  Hook.load{direct: Bool, ticket: Key(), key: Key(), offset: Nat}
+  Hook.release{ticket: Key()}
+  Hook.end{o: Oc.Outcome}
+
+type Pulse<-X: Data> is Data:
+  Pulse{x: X, hook: Hook}
+
+# Lengths are in bytes. The receiver retains the addressed block versions.
+def Root.kind(r: R.Reach) -> Nat:
+  match r:
+    case R.Reach.never{}:
+      0n
+    case R.Reach.between{}:
+      1n
+    case R.Reach.always{}:
+      2n
+
+def Root.put(+h: Root, tail: T.Bytes()) -> T.Bytes():
+  Field.put(Key.n(Root.at(h)), Field.put(Root.kind(Root.access(h)), tail))
+
+def Cmd.put(c: Cmd, tail: T.Bytes()) -> T.Bytes():
+  match c:
+    case Cmd.idle{}:
+      tail
+    case Cmd.begin{+i}:
+      Field.put(1n, Field.put(List.length(&2, Word(8n), i), List.append(&2, Word(8n), i, tail)))
+    case Cmd.response{+bs}:
+      Field.put(2n, Field.put(List.length(&2, Word(8n), bs), List.append(&2, Word(8n), bs, tail)))
+    case Cmd.submit{k, h}:
+      Field.put(3n, Field.put(Key.n(k), Root.put(h, tail)))
+    case Cmd.cancel{k}:
+      Field.put(4n, Field.put(Key.n(k), tail))
+    case Cmd.left{k}:
+      Field.put(5n, Field.put(Key.n(k), tail))
+    case Cmd.local{k}:
+      Field.put(6n, Field.put(Key.n(k), tail))
+    case Cmd.value{k, h}:
+      Field.put(7n, Field.put(Key.n(k), Root.put(h, tail)))
+    case Cmd.byte{k, b}:
+      Field.put(8n, Field.put(Key.n(k), Con{b, tail}))
+    case Cmd.both{a, b}:
+      Cmd.put(a, Cmd.put(b, tail))
+
+def Cmd.bytes(c: Cmd) -> T.Bytes():
+  match c:
+    case Cmd.begin{i}:
+      i
+    case Cmd.response{a}:
+      a
+    case other:
+      Cmd.put(other, Field.put(0n, Nil{}))
+
+# Private status-3 requests. Any malformed operation is a fault.
+def Hook.bad() -> Hook:
+  Hook.end{Oc.Outcome.unsupported{}}
+
+def Hook.load_at(direct: Bool, k: Key(), a: Key(), offset: Maybe<&2, Field>) -> Hook:
+  match offset:
+    case Some{Field{off, Nil{}}}:
+      Hook.load{direct, k, a, off}
+    case _:
+      Hook.bad()
+
+def Hook.args(tag: Nat, k: Key(), a: Key(), bs: T.Bytes()) -> Hook:
+  match tag bs:
+    case 2n Nil{}:
+      Hook.fork{k, a}
+    case 4n Nil{}:
+      Hook.ready{k, a}
+    case 5n more:
+      Hook.load_at(True{}, k, a, Field.read(more))
+    case 8n more:
+      Hook.load_at(False{}, k, a, Field.read(more))
+    case _ _:
+      Hook.bad()
+
+def Hook.arg(tag: Nat, k: Key(), a: Maybe<&2, Field>) -> Hook:
+  match a:
+    case Some{Field{+n, rest}}:
+      Bool.pick(Hook, Nat.is_eq(Key.n(Key.of(n)), n), Hook.args(tag, k, Key.of(n), rest), Hook.bad())
+    case None{}:
+      Hook.bad()
+
+def Hook.key(tag: Nat, k: Key(), bs: T.Bytes()) -> Hook:
+  match tag bs:
+    case 1n data:
+      Hook.put{k, data}
+    case 3n Nil{}:
+      Hook.join{k}
+    case 6n Nil{}:
+      Hook.release{k}
+    case t rest:
+      Hook.arg(t, k, Field.read(rest))
+
+def Hook.field(tag: Nat, f: Maybe<&2, Field>) -> Hook:
+  match f:
+    case Some{Field{+n, rest}}:
+      Bool.pick(Hook, Nat.is_eq(Key.n(Key.of(n)), n), Hook.key(tag, Key.of(n), rest), Hook.bad())
+    case None{}:
+      Hook.bad()
+
+def Hook.tag(f: Maybe<&2, Field>) -> Hook:
+  match f:
+    case Some{Field{0n, req}}:
+      Hook.ask{req}
+    case Some{Field{7n, Nil{}}}:
+      Hook.more{}
+    case Some{Field{tag, bs}}:
+      Hook.field(tag, Field.read(bs))
+    case None{}:
+      Hook.bad()
+
+def Hook.of(bs: T.Bytes()) -> Hook:
+  Hook.tag(Field.read(bs))
+
+# Machine entry points for a target. Width, limits, compilation and the ordinary run
+# are independent of its participation in any particular pair.
+type Target<-D: Data, -S: Data, -X: Data> is Type:
+  Target{
+    build: Nat -> T.Bytes() -> T.Bytes(),
+    main: Nat -> T.Bytes() -> T.Bytes(),
+    plan: Nat -> T.Bytes() -> Maybe<&2, Fs.Prog>,
+    worker: Maybe<&2, Fs.Prog> -> T.Bytes(),
+    size: D -> S,
+    open: D -> Bool,
+    limit: Oc.Outcome -> Bool,
+    enough: T.Bytes() -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, Nat> -> S -> Bool,
+    lanes: D -> Nat,
+    run: Nat -> T.Bytes() -> T.Bytes() -> List<&2, T.Bytes()> -> D -> Oc.Outcome,
+    resident: T.Bytes() -> D -> X,
+    step: Nat -> X -> Cmd -> Pulse<X>}
+
+# The names play and resume distinguish which role's actual bytes supplied x.
+# The command changes. Both continue the very same instance.
+def Play(~X: Data) -> Type:
+  Nat -> X -> Cmd -> Pulse<X>
+
+def play(~X: Data, ~step: Play(~X), f: Nat, x: X, reply: Cmd) -> Pulse<X>:
+  step(f, x, reply)
+
+def resume(~X: Data, ~step: Play(~X), f: Nat, x: X, cmd: Cmd) -> Pulse<X>:
+  step(f, x, cmd)
+
+# A block published for one ticket stays reachable through its retained root.
+# The surrounding role holds one persistent address map per directed link.
+type Job is Data:
+  Job.open{arg: Root}
+  Job.ready{arg: Root, out: Root}
+
+def Job.arg(j: Job) -> Root:
+  match j:
+    case Job.open{h}:
+      h
+    case Job.ready{h, _}:
+      h
+
+def Jobs() -> Data:
+  Bt.BitTree<Job>
+
+type Worker<-Y: Data> is Data:
+  Worker{machine: Y, published: Graph(), jobs: Jobs(), pending: Cmd}
+
+type Service<-Y: Data> is Data:
+  Service.off{}
+  Service.closed{jobs: Jobs()}
+  Service.live{worker: Worker<Y>}
+  Service.wrong{}
+
+def Service.open(~H: Data, ~Y: Data, ~install: T.Bytes() -> H -> Y, w: T.Bytes(), d: H) -> Service<Y>:
+  match w:
+    case Nil{}:
+      Service.off{}
+    case Con{x, xs}:
+      Service.live{Worker{install(Con{x, xs}, d), Bt.MonTree.none{}, Bt.BitTree.none{}, Cmd.idle{}}}
+
+def Service.start(~H: Data, ~Y: Data, ~install: T.Bytes() -> H -> Y, w: T.Bytes(), d: Maybe<&2, H>) -> Service<Y>:
+  match d:
+    case None{}:
+      Service.off{}
+    case Some{h}:
+      Service.open(~H, ~Y, ~install, w, h)
+
+def Outcome.space(o: Oc.Outcome) -> Bool:
+  match o:
+    case Oc.Outcome.out_of_memory{}:
+      True{}
+    case Oc.Outcome.out_of_stack{}:
+      True{}
+    case Oc.Outcome.refused{}:
+      True{}
+    case _:
+      False{}
+
+def Service.fail(~Y: Data, ~limit: Oc.Outcome -> Bool, js: Jobs(), +o: Oc.Outcome) -> Service<Y>:
+  Bool.pick(Service<Y>, (Outcome.space(o) && limit(o)) || Outcome.idle(o), Service.closed{js}, Service.wrong{})
+
+# Lease grants a single access to a stopped or continuously readable owner.
+# This is a linear value at its consumer. Clock checks the machine independently.
+type Lease is Type:
+  Lease{r: R.Reach, root: Root}
+
+def Lease.get(permission: Lease, k: Key(), offset: Nat) -> Maybe<&2, Word(8n)>:
+  match permission:
+    case Lease{r, h}:
+      Lease.byte(Root.read(r, h, k), offset)
+
+def Lease.byte(m: Maybe<&2, R.Snapshot>, offset: Nat) -> Maybe<&2, Word(8n)>:
+  match m:
+    case Some{R.Snapshot{_, bs}}:
+      List.get(&2, Word(8n), bs, offset)
+    case None{}:
+      None{}
+
+def Lease.issue(+l: R.Links, +owner: Side, h: Root, k: Key(), offset: Nat) -> Maybe<&2, Word(8n)>:
+  Lease.allow(Trace.check(l, [Event.read{owner}]), Reach.from(l, owner), h, k, offset)
+
+def Lease.allow(ok: Bool, r: R.Reach, h: Root, k: Key(), offset: Nat) -> Maybe<&2, Word(8n)>:
+  match ok:
+    case False{}:
+      None{}
+    case True{}:
+      Lease.get(Lease{r, h}, k, offset)
+
+def Access.byte(direct: Bool, +l: R.Links, +owner: Side, h: Root, k: Key(), off: Nat) -> Maybe<&2, Word(8n)>:
+  match direct:
+    case True{}:
+      Lease.issue(l, owner, h, k, off)
+    case False{}:
+      Access.local(Reach.from(l, owner), h, k, off)
+
+def Access.local(r: R.Reach, h: Root, k: Key(), off: Nat) -> Maybe<&2, Word(8n)>:
+  match r:
+    case R.Reach.never{}:
+      Lease.byte(Root.read(R.Reach.never{}, h, k), off)
+    case _:
+      None{}
+
+def Worker.loaded(~Y: Data, x: Y, g: Graph(), js: Jobs(), ticket: Key(), b: Maybe<&2, Word(8n)>) -> Service<Y>:
+  match b:
+    case None{}:
+      Service.wrong{}
+    case Some{v}:
+      Service.live{Worker{x, g, js, Cmd.byte{ticket, v}}}
+
+def Worker.load(~Y: Data, direct: Bool, l: R.Links, x: Y, g: Graph(), js: Jobs(), t: Key(), k: Key(), off: Nat, job: Maybe<&2, Job>) -> Service<Y>:
+  match job:
+    case Some{Job.open{arg}}:
+      Worker.loaded(~Y, x, g, js, t, Access.byte(direct, l, Side.main{}, arg, k, off))
+    case _:
+      Service.wrong{}
+
+def Worker.save(~Y: Data, x: Y, js: Jobs(), t: Key(), arg: Root, +out: Root) -> Service<Y>:
+  Service.live{Worker{x, Root.graph(out), Map.set(~Job, js, t, Job.ready{arg, out}), Cmd.idle{}}}
+
+def Worker.ready(~Y: Data, l: R.Links, x: Y, g: Graph(), js: Jobs(), t: Key(), a: Key(), job: Maybe<&2, Job>) -> Service<Y>:
+  match job:
+    case Some{Job.open{h}}:
+      Worker.save(~Y, x, js, t, h, Root.give(Side.helper{}, l, a, g))
+    case _:
+      Service.wrong{}
+
+def Worker.after(~Y: Data, ~limit: Oc.Outcome -> Bool, l: R.Links, g: Graph(), +js: Jobs(), result: Pulse<Y>) -> Service<Y>:
+  match result:
+    case Pulse{x, Hook.more{}}:
+      Service.live{Worker{x, g, js, Cmd.idle{}}}
+    case Pulse{x, Hook.put{k, bytes}}:
+      Service.live{Worker{x, Graph.write(g, k, bytes), js, Cmd.idle{}}}
+    case Pulse{x, Hook.ready{+t, a}}:
+      Worker.ready(~Y, l, x, g, js, t, a, Map.get(~Job, js, t))
+    case Pulse{x, Hook.load{direct, +t, k, off}}:
+      Worker.load(~Y, direct, l, x, g, js, t, k, off, Map.get(~Job, js, t))
+    case Pulse{_, Hook.end{o}}:
+      Service.fail(~Y, ~limit, js, o)
+    case _:
+      Service.wrong{}
+
+
+# Each policy entry applies to one offer, join or round. End of a finite wait
+# sequence never consumes more main fuel.
+def Service.advance(~Y: Data, ~step: Play(~Y), ~limit: Oc.Outcome -> Bool, +l: R.Links, f: Nat, s: Service<Y>) -> Service<Y>:
+  match s:
+    case Service.live{Worker{y, g, +js, c}}:
+      Worker.run(~Y, ~step, ~limit, l, f, Bt.BitTree.is_none(Job, js), y, g, js, c)
+    case other:
+      other
+
+def Worker.run(~Y: Data, ~step: Play(~Y), ~limit: Oc.Outcome -> Bool, +l: R.Links, f: Nat, empty: Bool, y: Y, g: Graph(), js: Jobs(), c: Cmd) -> Service<Y>:
+  match empty c:
+    case True{} Cmd.idle{}:
+      Service.live{Worker{y, g, js, Cmd.idle{}}}
+    case _ todo:
+      Worker.after(~Y, ~limit, l, g, js, resume(~Y, ~step, f, y, todo))
+
+def Service.job(~Y: Data, s: Service<Y>, k: Key()) -> Maybe<&2, Job>:
+  match s:
+    case Service.live{Worker{_, _, js, _}}:
+      Map.get(~Job, js, k)
+    case Service.closed{js}:
+      Map.get(~Job, js, k)
+    case _:
+      None{}
+
+def Service.close(~Y: Data, s: Service<Y>, +k: Key(), cancel: Bool) -> Service<Y>:
+  match s:
+    case Service.live{Worker{y, g, js, c}}:
+      Service.live{Worker{y, g, Map.del(~Job, js, k), Cmd.plus(c, Bool.pick(Cmd, cancel, Cmd.cancel{k}, Cmd.idle{}))}}
+    case Service.closed{js}:
+      Service.closed{Map.del(~Job, js, k)}
+    case other:
+      other
+
+def Service.wait(~Y: Data, ~step: Play(~Y), ~limit: Oc.Outcome -> Bool, +l: R.Links, +k: Key(), +s: Service<Y>, waits: List<&2, Waits>) -> Service<Y>:
+  Service.poll(~Y, ~step, ~limit, l, k, s, Service.job(~Y, s, k), waits)
+
+def Service.poll(~Y: Data, ~step: Play(~Y), ~limit: Oc.Outcome -> Bool, +l: R.Links, k: Key(), s: Service<Y>, job: Maybe<&2, Job>, waits: List<&2, Waits>) -> Service<Y>:
+  match job waits:
+    case Some{Job.open{_}} Con{Waits{_, True{}}, _}:
+      Service.off{}
+    case Some{Job.open{_}} Con{Waits{n, False{}}, rest}:
+      Service.wait(~Y, ~step, ~limit, l, k, Service.advance(~Y, ~step, ~limit, l, n, s), rest)
+    case _ _:
+      s
+
+# open records exactly which forks this link claimed. held pins the snapshots
+# that its main machine still reads after those joins.
+type Link<-Y: Data> is Data:
+  Link{service: Service<Y>, graph: Graph(), open: Bt.BitTree<Unit>, held: Bt.BitTree<Root>, reply: Cmd}
+
+type State<-X: Data, -Y: Data> is Data:
+  State.bad{}
+  State{x: X, link: Link<Y>, reaches: R.Links, policy: Policy}
+
+def State.fault(~X: Data, ~Y: Data) -> Pulse<State<X, Y>>:
+  Pulse{State.bad{}, Hook.bad()}
+
+def Link.next(~X: Data, ~Y: Data, x: X, s: Service<Y>, g: Graph(), opened: Bt.BitTree<Unit>, held: Bt.BitTree<Root>, reply: Cmd, l: R.Links, p: Policy, h: Hook) -> Pulse<State<X, Y>>:
+  match s:
+    case Service.wrong{}:
+      State.fault(~X, ~Y)
+    case ok:
+      Pulse{State{x, Link{ok, g, opened, held, reply}, l, p}, h}
+
+def Link.start(~X: Data, ~Y: Data, x: X, y: Y, g: Graph(), js: Jobs(), c: Cmd, opened: Bt.BitTree<Unit>, held: Bt.BitTree<Root>,
+  l: R.Links, p: Policy, +t: Key(), +arg: Root) -> Pulse<State<X, Y>>:
+  Link.next(~X, ~Y, x, Service.live{Worker{y, g, Map.set(~Job, js, t, Job.open{arg}), Cmd.plus(c, Cmd.submit{t, arg})}},
+    Root.graph(arg), Map.set(~Unit, opened, t, Unit{}), held, Cmd.left{t}, l, p, Hook.more{})
+
+def Link.offer(~X: Data, ~Y: Data, x: X, s: Service<Y>, g: Graph(), opened: Bt.BitTree<Unit>, held: Bt.BitTree<Root>, +l: R.Links,
+  p: Policy, t: Key(), at: Key(), already: Maybe<&2, Unit>) -> Pulse<State<X, Y>>:
+  match s p already:
+    case _ _ Some{_}:
+      State.fault(~X, ~Y)
+    case Service.live{Worker{y, yg, js, c}} Policy{Con{True{}, cs}, waits, order, losses} None{}:
+      Link.start(~X, ~Y, x, y, yg, js, c, opened, held, l, Policy{cs, waits, order, losses}, t, Root.give(Side.main{}, l, at, g))
+    case s0 Policy{Con{_, cs}, waits, order, losses} None{}:
+      Link.next(~X, ~Y, x, s0, g, opened, held, Cmd.idle{}, l, Policy{cs, waits, order, losses}, Hook.fork{t, at})
+    case s0 p0 None{}:
+      Link.next(~X, ~Y, x, s0, g, opened, held, Cmd.idle{}, l, p0, Hook.fork{t, at})
+
+def Link.answer(~X: Data, ~Y: Data, x: X, s: Service<Y>, g: Graph(), opened: Bt.BitTree<Unit>, held: Bt.BitTree<Root>,
+  l: R.Links, p: Policy, +t: Key(), job: Maybe<&2, Job>) -> Pulse<State<X, Y>>:
+  match job:
+    case Some{Job.ready{_, +out}}:
+      Link.next(~X, ~Y, x, Service.close(~Y, s, t, False{}), g, Map.del(~Unit, opened, t), Map.set(~Root, held, t, out),
+        Cmd.value{t, out}, l, p, Hook.more{})
+    case _:
+      Link.next(~X, ~Y, x, Service.close(~Y, s, t, True{}), g, Map.del(~Unit, opened, t), held, Cmd.local{t}, l, p, Hook.more{})
+
+def Link.done(~X: Data, ~Y: Data, x: X, +s: Service<Y>, g: Graph(), opened: Bt.BitTree<Unit>, held: Bt.BitTree<Root>, l: R.Links, p: Policy, +t: Key()) -> Pulse<State<X, Y>>:
+  Link.answer(~X, ~Y, x, s, g, opened, held, l, p, t, Service.job(~Y, s, t))
+
+def Link.join(~X: Data, ~Y: Data, ~step: Play(~Y), ~limit: Oc.Outcome -> Bool, x: X, s: Service<Y>, g: Graph(),
+  opened: Bt.BitTree<Unit>, held: Bt.BitTree<Root>, +l: R.Links, p: Policy, +t: Key(), here: Maybe<&2, Unit>) -> Pulse<State<X, Y>>:
+  match p here:
+    case p0 None{}:
+      Link.next(~X, ~Y, x, s, g, opened, held, Cmd.idle{}, l, p0, Hook.join{t})
+    case Policy{cs, Con{wait, rest}, os, ls} Some{_}:
+      Link.done(~X, ~Y, x, Service.wait(~Y, ~step, ~limit, l, t, s, wait), g, opened, held, l, Policy{cs, rest, os, ls}, t)
+    case p0 Some{_}:
+      Link.done(~X, ~Y, x, s, g, opened, held, l, p0, t)
+
+def Link.loaded(~X: Data, ~Y: Data, x: X, s: Service<Y>, g: Graph(), opened: Bt.BitTree<Unit>, held: Bt.BitTree<Root>,
+  l: R.Links, p: Policy, t: Key(), b: Maybe<&2, Word(8n)>) -> Pulse<State<X, Y>>:
+  match b:
+    case None{}:
+      State.fault(~X, ~Y)
+    case Some{v}:
+      Link.next(~X, ~Y, x, s, g, opened, held, Cmd.byte{t, v}, l, p, Hook.more{})
+
+def Link.load(~X: Data, ~Y: Data, x: X, s: Service<Y>, g: Graph(), opened: Bt.BitTree<Unit>, held: Bt.BitTree<Root>,
+  +l: R.Links, p: Policy, direct: Bool, t: Key(), k: Key(), off: Nat, h: Maybe<&2, Root>) -> Pulse<State<X, Y>>:
+  match h:
+    case None{}:
+      Link.next(~X, ~Y, x, s, g, opened, held, Cmd.idle{}, l, p, Hook.load{direct, t, k, off})
+    case Some{out}:
+      Link.loaded(~X, ~Y, x, s, g, opened, held, l, p, t, Access.byte(direct, l, Side.helper{}, out, k, off))
+
+def Link.release(~X: Data, ~Y: Data, x: X, s: Service<Y>, g: Graph(), opened: Bt.BitTree<Unit>, held: Bt.BitTree<Root>,
+  l: R.Links, p: Policy, t: Key(), h: Maybe<&2, Root>) -> Pulse<State<X, Y>>:
+  match h:
+    case None{}:
+      Link.next(~X, ~Y, x, s, g, opened, held, Cmd.idle{}, l, p, Hook.release{t})
+    case Some{_}:
+      Link.next(~X, ~Y, x, s, g, opened, Map.del(~Root, held, t), Cmd.idle{}, l, p, Hook.more{})
+
+def Link.route(~X: Data, ~Y: Data, ~step: Play(~Y), ~limit: Oc.Outcome -> Bool, s: Service<Y>, g: Graph(),
+  +opened: Bt.BitTree<Unit>, +held: Bt.BitTree<Root>, l: R.Links, p: Policy, main: Pulse<X>) -> Pulse<State<X, Y>>:
+  match main:
+    case Pulse{x, Hook.put{+k, +data}}:
+      Link.next(~X, ~Y, x, s, Graph.write(g, k, data), opened, held, Cmd.idle{}, l, p, Hook.put{k, data})
+    case Pulse{x, Hook.fork{+t, at}}:
+      Link.offer(~X, ~Y, x, s, g, opened, held, l, p, t, at, Map.get(~Unit, opened, t))
+    case Pulse{x, Hook.join{+t}}:
+      Link.join(~X, ~Y, ~step, ~limit, x, s, g, opened, held, l, p, t, Map.get(~Unit, opened, t))
+    case Pulse{x, Hook.load{direct, +t, k, off}}:
+      Link.load(~X, ~Y, x, s, g, opened, held, l, p, direct, t, k, off, Map.get(~Root, held, t))
+    case Pulse{x, Hook.release{+t}}:
+      Link.release(~X, ~Y, x, s, g, opened, held, l, p, t, Map.get(~Root, held, t))
+    case Pulse{x, h}:
+      Link.next(~X, ~Y, x, s, g, opened, held, Cmd.idle{}, l, p, h)
+
+
+# The only physical machines in this pair operate inside private address spaces.
+# Mapped reads and transfers are host actions after returning to the boundary.
+# The private intervals can overlap. A driver does not get to supply the events.
+def Span.local(s: Side) -> List<&2, Event>:
+  [Event.start{s}, Event.local{}, Event.stop{s}]
+
+def Span.check(l: R.Links, order: List<&2, Bool>, active: Bool) -> Bool:
+  Outcome.idle(Trace.run(l, Trace.merge(Span.local(Side.main{}),
+    Bool.pick(List<&2, Event>, active, Span.local(Side.helper{}), Nil{}), order,
+    Trace.step{Event.give{Side.main{}}, Trace.step{Event.give{Side.helper{}}, Trace.end{Oc.Outcome.not_done{}}}})))
+
+def Service.active(~Y: Data, s: Service<Y>) -> Bool:
+  match s:
+    case Service.live{Worker{_, _, js, Cmd.idle{}}}:
+      Bool.not(Bt.BitTree.is_none(Job, js))
+    case Service.live{_}:
+      True{}
+    case _:
+      False{}
+
+def Service.loss(~Y: Data, s: Service<Y>, lost: Bool) -> Service<Y>:
+  match s lost:
+    case Service.wrong{} _:
+      Service.wrong{}
+    case _ True{}:
+      Service.off{}
+    case rest False{}:
+      rest
+
+def List.rest(~A: Data, xs: List<&2, A>) -> List<&2, A>:
+  match xs:
+    case Nil{}:
+      Nil{}
+    case Con{_, rest}:
+      rest
+
+def Pair.issue(~X: Data, ~Y: Data, ~left: Play(~X), ~right: Play(~Y), ~limit: Oc.Outcome -> Bool,
+  ok: Bool, +f: Nat, x: X, s: Service<Y>, g: Graph(), opened: Bt.BitTree<Unit>, held: Bt.BitTree<Root>, reply: Cmd, +l: R.Links, p: Policy) -> Pulse<State<X, Y>>:
+  match ok:
+    case False{}:
+      State.fault(~X, ~Y)
+    case True{}:
+      Link.route(~X, ~Y, ~right, ~limit, Service.advance(~Y, ~right, ~limit, l, f, s), g, opened, held, l, p, play(~X, ~left, f, x, reply))
+
+def Pair.round(~X: Data, ~Y: Data, ~left: Play(~X), ~right: Play(~Y), ~limit: Oc.Outcome -> Bool,
+  f: Nat, x: X, +s: Service<Y>, g: Graph(), opened: Bt.BitTree<Unit>, held: Bt.BitTree<Root>, reply: Cmd, +l: R.Links,
+  cs: List<&2, Bool>, waits: List<&2, List<&2, Waits>>, +order: List<&2, List<&2, Bool>>, losses: List<&2, Bool>) -> Pulse<State<X, Y>>:
+  Pair.issue(~X, ~Y, ~left, ~right, ~limit,
+    Span.check(l, Maybe.default(&2, List<&2, Bool>, List.head(&2, List<&2, Bool>, order), Nil{}), Service.active(~Y, s)),
+    f, x, s, g, opened, held, reply, l, Policy{cs, waits, List.rest(~List<&2, Bool>, order), losses})
+
+def Pair.step(~X: Data, ~Y: Data, ~left: Play(~X), ~right: Play(~Y), ~limit: Oc.Outcome -> Bool,
+  f: Nat, state: State<X, Y>, incoming: Cmd) -> Pulse<State<X, Y>>:
+  match state:
+    case State.bad{}:
+      State.fault(~X, ~Y)
+    case State{x, Link{s, g, opened, held, reply}, l, Policy{cs, waits, order, +losses}}:
+      Pair.round(~X, ~Y, ~left, ~right, ~limit, f, x,
+        Service.loss(~Y, s, Maybe.default(&2, Bool, List.head(&2, Bool, losses), False{})),
+        g, opened, held, Cmd.plus(reply, incoming), l, cs, waits, order, List.rest(~Bool, losses))
+
+def Pair.open(~M: Data, ~H: Data, ~X: Data, ~Y: Data, ~a: T.Bytes() -> M -> X, ~b: T.Bytes() -> H -> Y,
+  mods: Maybe<&2, Modules>, d: Driver<M, H>) -> State<X, Y>:
+  match mods d:
+    case Some{Modules{w, v}} Driver{m, h, l, p}:
+      State{a(w, m), Link{Service.start(~H, ~Y, ~b, v, h), Bt.MonTree.none{}, Bt.BitTree.none{}, Bt.BitTree.none{}, Cmd.idle{}}, l, p}
+    case None{} _:
+      State.bad{}
+
+def Pair.resident(~M: Data, ~H: Data, ~X: Data, ~Y: Data, ~a: T.Bytes() -> M -> X, ~b: T.Bytes() -> H -> Y,
+  w: T.Bytes(), d: Driver<M, H>) -> State<X, Y>:
+  Pair.open(~M, ~H, ~X, ~Y, ~a, ~b, Bytes.unpack(w), d)
+
+# Unclaimed forks are carried to the enclosing pair. At the root they are local.
+def Pair.next(~X: Data, ~step: Play(~X), +f: Nat, rest: Nat, r: Pulse<X>, rs: List<&2, T.Bytes()>, reqs: List<&2, T.Bytes()>) -> Oc.Outcome:
+  match r rs:
+    case Pulse{_, Hook.end{Oc.Outcome.halt{Nil{}, out}}} _:
+      Oc.Outcome.halt{List.reverse(&2, T.Bytes(), reqs), out}
+    case Pulse{_, Hook.end{Oc.Outcome.halt{Con{_, _}, _}}} _:
+      Oc.Outcome.unsupported{}
+    case Pulse{_, Hook.end{Oc.Outcome.yield{_}}} _:
+      Oc.Outcome.unsupported{}
+    case Pulse{_, Hook.end{o}} _:
+      o
+    case Pulse{_, Hook.ask{req}} Nil{}:
+      Oc.Outcome.yield{List.reverse(&2, T.Bytes(), Con{req, reqs})}
+    case Pulse{x, Hook.ask{req}} Con{response, more}:
+      Pair.loop(~X, ~step, f, rest, x, Cmd.response{response}, more, Con{req, reqs})
+    case Pulse{x, Hook.fork{k, _}} more:
+      Pair.loop(~X, ~step, f, rest, x, Cmd.local{k}, more, reqs)
+    case Pulse{x, Hook.put{_, _}} more:
+      Pair.loop(~X, ~step, f, rest, x, Cmd.idle{}, more, reqs)
+    case Pulse{x, Hook.more{}} more:
+      Pair.loop(~X, ~step, f, rest, x, Cmd.idle{}, more, reqs)
+    case _ _:
+      Oc.Outcome.unsupported{}
+
+def Pair.loop(~X: Data, ~step: Play(~X), +f: Nat, rest: Nat, x: X, cmd: Cmd, rs: List<&2, T.Bytes()>, reqs: List<&2, T.Bytes()>) -> Oc.Outcome:
+  match rest:
+    case 0n:
+      Oc.Outcome.not_done{}
+    case 1n+n:
+      Pair.next(~X, ~step, f, n, play(~X, ~step, f, x, cmd), rs, reqs)
+
+def Pair.session(~M: Data, ~H: Data, ~X: Data, ~Y: Data, ~a: T.Bytes() -> M -> X, ~b: T.Bytes() -> H -> Y,
+  ~left: Play(~X), ~right: Play(~Y), ~limit: Oc.Outcome -> Bool, +f: Nat, w: T.Bytes(), i: T.Bytes(), rs: List<&2, T.Bytes()>, d: Driver<M, H>) -> Oc.Outcome:
+  Pair.loop(~State<X, Y>, ~(n => x => cmd => Pair.step(~X, ~Y, ~left, ~right, ~limit, n, x, cmd)), f, f,
+    Pair.resident(~M, ~H, ~X, ~Y, ~a, ~b, w, d), Cmd.begin{i}, rs, Nil{})
+
+def Driver.main(~M: Data, ~H: Data, d: Driver<M, H>) -> M:
+  match d:
+    case Driver{m, _, _, _}:
+      m
+
+def Bytes.work(ma: T.Bytes(), he: T.Bytes()) -> T.Bytes():
+  match ma:
+    case Nil{}:
+      Nil{}
+    case Con{x, xs}:
+      Bytes.pack(Con{x, xs}, he)
+
+def Pair.make(~M: Data, ~S: Data, ~X: Data, ~H: Data, ~U: Data, ~Y: Data,
+  a: Target<M, S, X>, b: Target<H, U, Y>) -> Target<Driver<M, H>, S, State<X, Y>>:
+  match a b:
+    case Target{_, main, plan, worker, size, open, limit, enough, lanes, _, start, step} Target{_, _, _, hw, _, _, hl, _, _, _, hs, ht}:
+      Target{
+        +n => +p => Bytes.pack(main(n, p), hw(plan(n, p))),
+        +n => +p => Bytes.pack(main(n, p), hw(plan(n, p))),
+        plan,
+        +q => Bytes.work(worker(q), hw(q)),
+        d => size(Driver.main(~M, ~H, d)), d => open(Driver.main(~M, ~H, d)), limit, enough,
+        d => lanes(Driver.main(~M, ~H, d)),
+        f => w => i => rs => d => Pair.session(~M, ~H, ~X, ~Y, ~start, ~hs, ~step, ~ht, ~hl, f, w, i, rs, d),
+        w => d => Pair.resident(~M, ~H, ~X, ~Y, ~start, ~hs, w, d),
+        f => x => cmd => Pair.step(~X, ~Y, ~step, ~ht, ~hl, f, x, cmd)}
+
+def Pair.target(~M: Data, ~S: Data, ~X: Data, ~H: Data, ~U: Data, ~Y: Data,
+  ~a: Target<M, S, X>, ~b: Target<H, U, Y>) -> Target<Driver<M, H>, S, State<X, Y>>:
+  Pair.make(~M, ~S, ~X, ~H, ~U, ~Y, a, b)
+
+def Program.run.of(~D: Data, ~S: Data, ~X: Data, t: Target<D, S, X>, f: Nat, +n: Nat, +p: T.Bytes(),
+  i: T.Bytes(), rs: List<&2, T.Bytes()>, d: D) -> Oc.Outcome:
+  match t:
+    case Target{build, _, _, _, _, _, _, _, _, run, _, _}:
+      run(f, build(n, p), i, rs, d)
+
+def Program.run(~D: Data, ~S: Data, ~X: Data, ~t: Target<D, S, X>, f: Nat, n: Nat, p: T.Bytes(), i: T.Bytes(), rs: List<&2, T.Bytes()>, d: D) -> Oc.Outcome:
+  Program.run.of(~D, ~S, ~X, t, f, n, p, i, rs, d)
+
+def Program.bytes(~D: Data, ~S: Data, ~X: Data, t: Target<D, S, X>, n: Nat, p: T.Bytes()) -> T.Bytes():
+  match t:
+    case Target{build, _, _, _, _, _, _, _, _, _, _, _}:
+      build(n, p)
+
+def Program.on(~D: Data, ~S: Data, ~X: Data, t: Target<D, S, X>, f: Nat, w: T.Bytes(), i: T.Bytes(), rs: List<&2, T.Bytes()>, d: D) -> Oc.Outcome:
+  match t:
+    case Target{_, _, _, _, _, _, _, _, _, run, _, _}:
+      run(f, w, i, rs, d)
+
+def Pair.build(~M: Data, ~S: Data, ~X: Data, ~H: Data, ~U: Data, ~Y: Data,
+  ~a: Target<M, S, X>, ~b: Target<H, U, Y>, n: Nat, p: T.Bytes()) -> T.Bytes():
+  Program.bytes(~Driver<M, H>, ~S, ~State<X, Y>, Pair.target(~M, ~S, ~X, ~H, ~U, ~Y, ~a, ~b), n, p)
+
+def Pair.run(~M: Data, ~S: Data, ~X: Data, ~H: Data, ~U: Data, ~Y: Data, ~a: Target<M, S, X>, ~b: Target<H, U, Y>,
+  f: Nat, w: T.Bytes(), i: T.Bytes(), rs: List<&2, T.Bytes()>, d: Driver<M, H>) -> Oc.Outcome:
+  Program.on(~Driver<M, H>, ~S, ~State<X, Y>, Pair.target(~M, ~S, ~X, ~H, ~U, ~Y, ~a, ~b), f, w, i, rs, d)
+
+
+# The ordinary and offering instances have independent engine answers.
+# Only a terminal space or refusal end of the offering instance can start
+# the untouched ordinary instance. Its public prefix is internal to restore.
+type Endpoint<-D: Data> is Data:
+  Endpoint{ordinary: D, offer: D}
+
+def Endpoint.ordinary(~D: Data, e: Endpoint<D>) -> D:
+  match e:
+    case Endpoint{d, _}:
+      d
+
+type Interaction is Data:
+  Interaction{request: T.Bytes(), response: T.Bytes()}
+
+type Saved<-D: Data> is Data:
+  Saved{w: T.Bytes(), d: D, i: T.Bytes(), past: List<&2, Interaction>}
+
+type Role<-D: Data, -X: Data> is Data:
+  Role.new{w: T.Bytes(), e: Endpoint<D>}
+  Role.worker{x: X}
+  Role.paired{x: X, saved: Saved<D>}
+  Role.asked{x: X, saved: Saved<D>, q: T.Bytes()}
+  Role.alone{x: X}
+  Role.halted{o: Oc.Outcome}
+
+def Raw(~X: Data) -> Type:
+  Nat -> X -> T.Bytes() -> Pulse<X>
+
+def Role.resident(~D: Data, ~X: Data, w: T.Bytes(), d: Endpoint<D>) -> Role<D, X>:
+  Role.new{w, d}
+
+def Role.end(~D: Data, ~X: Data, +o: Oc.Outcome) -> Pulse<Role<D, X>>:
+  Pulse{Role.halted{o}, Hook.end{o}}
+
+def Role.worker_step(~D: Data, ~X: Data, x: Pulse<X>) -> Pulse<Role<D, X>>:
+  match x:
+    case Pulse{y, h}:
+      Pulse{Role.worker{y}, h}
+
+def Role.compare(a: T.Bytes(), b: T.Bytes()) -> Bool:
+  match a b:
+    case Nil{} Nil{}:
+      True{}
+    case Con{x, xs} Con{y, ys}:
+      Sd.Byte.is_eq(x, y) && Role.compare(xs, ys)
+    case _ _:
+      False{}
+
+def Role.continue(~D: Data, ~X: Data, ~raw: Raw(~X), +f: Nat, same: Bool, x: X, a: T.Bytes(), more: List<&2, Interaction>) -> Pulse<Role<D, X>>:
+  match same:
+    case False{}:
+      Role.end(~D, ~X, Oc.Outcome.unsupported{})
+    case True{}:
+      Role.restore(~D, ~X, ~raw, f, raw(f, x, a), more)
+
+def Role.restore(~D: Data, ~X: Data, ~raw: Raw(~X), +f: Nat, r: Pulse<X>, past: List<&2, Interaction>) -> Pulse<Role<D, X>>:
+  match r past:
+    case Pulse{x, Hook.ask{q}} Nil{}:
+      Pulse{Role.alone{x}, Hook.ask{q}}
+    case Pulse{_, Hook.end{o}} Nil{}:
+      Role.end(~D, ~X, o)
+    case Pulse{x, Hook.ask{q}} Con{Interaction{expected, a}, more}:
+      Role.continue(~D, ~X, ~raw, f, Role.compare(expected, q), x, a, more)
+    case Pulse{_, Hook.end{Oc.Outcome.halt{_, _}}} Con{_, _}:
+      Role.end(~D, ~X, Oc.Outcome.unsupported{})
+    case Pulse{_, Hook.end{o}} Con{_, _}:
+      Role.end(~D, ~X, o)
+    case _ _:
+      Role.end(~D, ~X, Oc.Outcome.unsupported{})
+
+def Role.retry(~D: Data, ~X: Data, ~start: T.Bytes() -> D -> X, ~raw: Raw(~X), +f: Nat, ok: Bool, saved: Saved<D>, o: Oc.Outcome) -> Pulse<Role<D, X>>:
+  match ok saved:
+    case True{} Saved{w, d, i, past}:
+      Role.restore(~D, ~X, ~raw, f, raw(f, start(w, d), i), List.reverse(&2, Interaction, past))
+    case False{} _:
+      Role.end(~D, ~X, o)
+
+def Role.offered(~D: Data, ~X: Data, ~start: T.Bytes() -> D -> X, ~raw: Raw(~X), f: Nat, saved: Saved<D>, r: Pulse<X>) -> Pulse<Role<D, X>>:
+  match r:
+    case Pulse{_, Hook.end{+o}}:
+      Role.retry(~D, ~X, ~start, ~raw, f, Outcome.space(o), saved, o)
+    case Pulse{x, Hook.ask{+q}}:
+      Pulse{Role.asked{x, saved, q}, Hook.ask{q}}
+    case Pulse{x, h}:
+      Pulse{Role.paired{x, saved}, h}
+
+def Role.open(~D: Data, ~X: Data, ~start: T.Bytes() -> D -> X, ~step: Play(~X), ~raw: Raw(~X), +f: Nat,
+  m: Maybe<&2, Modules>, d: D, e: D, +i: T.Bytes()) -> Pulse<Role<D, X>>:
+  match m:
+    case None{}:
+      Role.end(~D, ~X, Oc.Outcome.unsupported{})
+    case Some{Modules{w, v}}:
+      Role.offered(~D, ~X, ~start, ~raw, f, Saved{w, d, i, Nil{}}, step(f, start(v, e), Cmd.begin{i}))
+
+def Role.step(~D: Data, ~X: Data, ~start: T.Bytes() -> D -> X, ~step: Play(~X), ~raw: Raw(~X), +f: Nat,
+  r: Role<D, X>, c: Cmd) -> Pulse<Role<D, X>>:
+  match r c:
+    case Role.new{w, Endpoint{d, e}} Cmd.begin{i}:
+      Role.open(~D, ~X, ~start, ~step, ~raw, f, Bytes.unpack(w), d, e, i)
+    case Role.new{w, Endpoint{d, _}} cmd:
+      Role.worker_step(~D, ~X, step(f, start(w, d), cmd))
+    case Role.worker{x} cmd:
+      Role.worker_step(~D, ~X, step(f, x, cmd))
+    case Role.paired{x, saved} cmd:
+      Role.offered(~D, ~X, ~start, ~raw, f, saved, step(f, x, cmd))
+    case Role.asked{x, Saved{w, d, i, past}, q} Cmd.response{+a}:
+      Role.offered(~D, ~X, ~start, ~raw, f, Saved{w, d, i, Con{Interaction{q, a}, past}}, step(f, x, Cmd.response{a}))
+    case Role.alone{x} Cmd.response{a}:
+      Role.restore(~D, ~X, ~raw, f, raw(f, x, a), Nil{})
+    case Role.halted{o} _:
+      Role.end(~D, ~X, o)
+    case _ _:
+      Role.end(~D, ~X, Oc.Outcome.unsupported{})
+
+def Role.request(private: Bool, bs: T.Bytes()) -> Hook:
+  match private:
+    case True{}:
+      Hook.of(bs)
+    case False{}:
+      Hook.ask{bs}
+
+src/Targets/Wasm/Model/role.bend as Wa
+import Base
+import ./impl.bend as W
+import ../../Pair/Model/impl.bend as P
+import ../../shared/outcome.bend as Oc
+import ../../shared/target.bend as T
+
+type Wasm.Resident is Data:
+  Wasm.Resident.new{w: T.Bytes(), d: W.Wasm.Engine}
+  Wasm.Resident.live{x: W.Wasm.Instance}
+  Wasm.Resident.closed{o: Oc.Outcome}
+
+def Wasm.resident(w: T.Bytes(), d: W.Wasm.Engine) -> Wasm.Resident:
+  Wasm.Resident.new{w, d}
+
+def Wasm.closed(+o: Oc.Outcome) -> P.Pulse<Wasm.Resident>:
+  P.Pulse{Wasm.Resident.closed{o}, P.Hook.end{o}}
+
+def Wasm.answered(private: Bool, t: W.Wasm.Turn) -> P.Pulse<Wasm.Resident>:
+  match t:
+    case W.Wasm.Turn.effect{req, x, _}:
+      P.Pulse{Wasm.Resident.live{x}, P.Role.request(private, req)}
+    case other:
+      Wasm.closed(W.Wasm.run_session.turn(Nil{}, other))
+
+def Wasm.enter(private: Bool, ok: Bool, x: W.Wasm.Instance, f: Nat, bs: T.Bytes()) -> P.Pulse<Wasm.Resident>:
+  match ok:
+    case True{}:
+      Wasm.answered(private, W.Wasm.turn(f, x, bs))
+    case False{}:
+      Wasm.closed(Oc.Outcome.unsupported{})
+
+def Wasm.open(private: Bool, made: W.Wasm.Made, f: Nat, bs: T.Bytes()) -> P.Pulse<Wasm.Resident>:
+  match made:
+    case W.Wasm.Made.instance{+x, used}:
+      Wasm.enter(private, W.Wasm.run.is_host(x), x, Nat.sub(f, used), bs)
+    case other:
+      Wasm.closed(W.Wasm.run_session.made(f, other, bs, Nil{}))
+
+def Wasm.drive(private: Bool, f: Nat, x: Wasm.Resident, bs: T.Bytes()) -> P.Pulse<Wasm.Resident>:
+  match x:
+    case Wasm.Resident.new{w, d}:
+      Wasm.open(private, W.Wasm.instantiate(f, w, d), f, bs)
+    case Wasm.Resident.live{inst}:
+      Wasm.answered(private, W.Wasm.turn(f, inst, bs))
+    case Wasm.Resident.closed{o}:
+      Wasm.closed(o)
+
+def Wasm.step(f: Nat, x: Wasm.Resident, c: P.Cmd) -> P.Pulse<Wasm.Resident>:
+  Wasm.drive(True{}, f, x, P.Cmd.bytes(c))
+
+def Wasm.raw(f: Nat, x: Wasm.Resident, bs: T.Bytes()) -> P.Pulse<Wasm.Resident>:
+  Wasm.drive(False{}, f, x, bs)
+
+src/Targets/Spirv/Model/role.bend as Sv
+import Base
+import ./impl.bend as S
+import ../../../Shared/shared.bend as Sd
+import ../../Pair/Model/impl.bend as P
+import ../../shared/outcome.bend as Oc
+import ../../shared/target.bend as T
+
+type Spirv.Resident is Data:
+  Spirv.Resident.new{w: T.Bytes(), d: S.Spirv.Driver}
+  Spirv.Resident.live{h: S.Spirv.Host, x: S.Spirv.State}
+  Spirv.Resident.closed{o: Oc.Outcome}
+
+def Spirv.resident(w: T.Bytes(), d: S.Spirv.Driver) -> Spirv.Resident:
+  Spirv.Resident.new{w, d}
+
+def Spirv.closed(+o: Oc.Outcome) -> P.Pulse<Spirv.Resident>:
+  P.Pulse{Spirv.Resident.closed{o}, P.Hook.end{o}}
+
+def Spirv.advance(private: Bool, f: Nat, +h: S.Spirv.Host, n: S.Spirv.Next) -> P.Pulse<Spirv.Resident>:
+  match f n:
+    case _ S.Spirv.Next.end{o}:
+      Spirv.closed(o)
+    case _ S.Spirv.Next.go{S.Spirv.State{r, code, order, rounds, grows, Nil{}, Con{req, Nil{}}}}:
+      P.Pulse{Spirv.Resident.live{h, S.Spirv.State{r, code, order, rounds, grows, Nil{}, Nil{}}}, P.Role.request(private, req)}
+    case _ S.Spirv.Next.go{S.Spirv.State{_, _, _, _, _, _, Con{_, _}}}:
+      Spirv.closed(Oc.Outcome.unsupported{})
+    case 0n S.Spirv.Next.go{_}:
+      Spirv.closed(Oc.Outcome.not_done{})
+    case 1n+rest S.Spirv.Next.go{x}:
+      Spirv.advance(private, rest, h, S.Spirv.step(x, h))
+
+def Spirv.begin(private: Bool, f: Nat, +h: S.Spirv.Host, code: List<&2, U32>, order: List<&2, Nat>,
+  rounds: List<&2, S.Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>, bs: T.Bytes()) -> P.Pulse<Spirv.Resident>:
+  Spirv.advance(private, f, h, S.Spirv.dispatch(h, S.Spirv.first(code), order, rounds, grows, [bs], Nil{}))
+
+def Spirv.start(private: Bool, p: Maybe<&2, S.Spirv.Program>, ok: Bool, f: Nat, m: Word(64n), groups: Word(16n), order: List<&2, Nat>,
+  rounds: List<&2, S.Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>, bs: T.Bytes()) -> P.Pulse<Spirv.Resident>:
+  match p ok:
+    case None{} _:
+      Spirv.closed(Oc.Outcome.unsupported{})
+    case Some{_} False{}:
+      Spirv.closed(Oc.Outcome.refused{})
+    case Some{S.Spirv.Program{ps, code}} True{}:
+      Spirv.begin(private, f, S.Spirv.Host{ps, U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}), S.Spirv.most(m)}, code, order, rounds, grows, bs)
+
+def Spirv.drive(private: Bool, f: Nat, x: Spirv.Resident, bs: T.Bytes()) -> P.Pulse<Spirv.Resident>:
+  match x:
+    case Spirv.Resident.new{w, S.Spirv.Driver{m, grows, ok, rounds, groups, order}}:
+      Spirv.start(private, Maybe.bind(&2, List<&2, U32>, S.Spirv.Program, S.Spirv.words(w), ws => S.Spirv.program(ws)),
+        ok, f, m, groups, order, rounds, grows, bs)
+    case Spirv.Resident.live{h, S.Spirv.State{r, code, order, rounds, grows, Nil{}, Nil{}}}:
+      Spirv.advance(private, f, h, S.Spirv.Next.go{S.Spirv.State{r, code, order, rounds, grows, [bs], Nil{}}})
+    case Spirv.Resident.live{_, _}:
+      Spirv.closed(Oc.Outcome.unsupported{})
+    case Spirv.Resident.closed{o}:
+      Spirv.closed(o)
+
+def Spirv.step(f: Nat, x: Spirv.Resident, c: P.Cmd) -> P.Pulse<Spirv.Resident>:
+  Spirv.drive(True{}, f, x, P.Cmd.bytes(c))
+
+def Spirv.raw(f: Nat, x: Spirv.Resident, bs: T.Bytes()) -> P.Pulse<Spirv.Resident>:
+  Spirv.drive(False{}, f, x, bs)
+
+The actual session instructions execute both entries. Status 3 is already a host request. The private module emits a request frame only while it owns the protocol. Its next response uses the same machine instance. Exhaustion of interpreter fuel is not a cooperative return. It gives not_done. Hook.more is a live unfinished continuation. A terminal failure of an offering instance can enter the untouched ordinary module only as Role.retry describes. No worker call re-enters the ordinary module.
+
+src/Targets/Pair/partner.bend as Pa. Logical observation of published blocks.
+
+import Base
+import ./Model/impl.bend as P
+import ../shared/outcome.bend as Oc
+import ../shared/target.bend as T
+import ../shared/reach.bend as R
+import ../../Compiler/Flow/impl.bend as Fl
+import ../../Compiler/Flow/spec.bend as Fs
+import ../../Compiler/Native/impl.bend as Nt
+import ../../Compiler/Native/calls.bend as Nc
+import ../../Book/impl.bend as Bk
+import ../../Session/impl.bend as Sn
+import ../../Shared/bittree.bend as Bt
+
+# The projection below is relational so that there is no fuel or arbitrary
+# unfolding depth, and no fresh session to decode a shared value.
+def Node.tag(q: Bk.Quan) -> Nat:
+  match q:
+    case Bk.Quan.Q0{}:
+      0n
+    case Bk.Quan.Q1{}:
+      1n
+    case Bk.Quan.Q2{}:
+      2n
+
+def Node.side(s: Nt.Side) -> Nat:
+  match s:
+    case Nt.Side.call{}:
+      1n
+    case Nt.Side.value{}:
+      2n
+    case Nt.Side.tree{}:
+      3n
+
+def Node.name(+s: T.Bytes(), tail: T.Bytes()) -> T.Bytes():
+  P.Field.put(List.length(&2, Word(8n), s), List.append(&2, Word(8n), s, tail))
+
+def Node.fn(f: Nt.Fn, tail: T.Bytes()) -> T.Bytes():
+  match f:
+    case Nt.Fn.rt{u}:
+      P.Field.put(0n, P.Field.put(u, tail))
+    case Nt.Fn.def{s, k, u}:
+      P.Field.put(Node.side(s), Node.name(k, P.Field.put(u, tail)))
+
+def Node.fields(v: Fl.Val) -> Bool:
+  match v:
+    case Fl.Val.nil{}:
+      True{}
+    case Fl.Val.con{_, rest}:
+      Node.fields(rest)
+    case _:
+      False{}
+
+def Node.takes(b: Maybe<&2, Fl.Block>, exp: Bool, n: Nat) -> Bool:
+  match b exp:
+    case Some{Fl.Block{_, Fl.Way.exp{}, a, _}} True{}:
+      Nat.is_eq(n, a)
+    case Some{Fl.Block{_, Fl.Way.fun{_}, a, _}} False{}:
+      Nat.is_eq(1n+n, a)
+    case _ _:
+      False{}
+
+def Node.has(+r: R.Reach, +h: P.Root, +at: P.Key(), +bs: T.Bytes()) -> Type:
+  Sigma<Nat, version => {P.Root.read(r, h, at) == Some{R.Snapshot{version, bs}} : Maybe<&2, R.Snapshot>}>
+
+def Node.pair(+p: Fs.Prog, +r: R.Reach, +h: P.Root, at: P.Key(), header: Nat, x: Fl.Val, y: Fl.Val) -> Type:
+  Sigma<P.Key(), a => Sigma<P.Key(), b =>
+    Node.has(r, h, at, P.Field.put(header, P.Field.put(P.Key.n(a), P.Field.put(P.Key.n(b), Nil{})))) &
+    Node.is(p, r, h, a, x) & Node.is(p, r, h, b, y)>>
+
+def Node.closure(+p: Fs.Prog, +r: R.Reach, +h: P.Root, at: P.Key(), +exp: Bool, +f: Nt.Fn, +vs: Fl.Val) -> Type:
+  {Node.takes(Fl.Block.find(Fs.Prog.blocks(p), f), exp, Fl.Val.length(vs)) == True{} : Bool} &
+  {Node.fields(vs) == True{} : Bool} &
+  Sigma<P.Key(), a => Node.has(r, h, at, P.Field.put(Bool.pick(Nat, exp, 11n, 10n),
+    Node.fn(f, P.Field.put(P.Key.n(a), Nil{})))) & Node.is(p, r, h, a, vs)>
+
+def Node.is(+p: Fs.Prog, +r: R.Reach, +h: P.Root, at: P.Key(), v: Fl.Val) -> Type:
+  match v:
+    case Fl.Val.lab{k}:
+      Node.has(r, h, at, P.Field.put(0n, k))
+    case Fl.Val.rfl{}:
+      Node.has(r, h, at, P.Field.put(1n, Nil{}))
+    case Fl.Val.opq{}:
+      Node.has(r, h, at, P.Field.put(2n, Nil{}))
+    case Fl.Val.tup{q, a, b}:
+      Node.pair(p, r, h, at, Nat.add(3n, Node.tag(q)), a, b)
+    case Fl.Val.ctor{k, +vs}:
+      {Node.fields(vs) == True{} : Bool} &
+      Sigma<P.Key(), a => Node.has(r, h, at, P.Field.put(6n, Node.name(k, P.Field.put(P.Key.n(a), Nil{})))) &
+        Node.is(p, r, h, a, vs)>
+    case Fl.Val.nat{n}:
+      Node.has(r, h, at, P.Field.put(7n, P.Field.put(n, Nil{})))
+    case Fl.Val.u32{x}:
+      Node.has(r, h, at, P.Field.put(8n, P.Field.put(U32.to_nat(x), Nil{})))
+    case Fl.Val.word{+n, w}:
+      {Nat.is_le(n, 32n) == True{} : Bool} &
+      Node.has(r, h, at, P.Field.put(9n, P.Field.put(n, P.Field.put(Word.to_nat(n, w), Nil{}))))
+    case Fl.Val.fun{f, vs}:
+      Node.closure(p, r, h, at, False{}, f, vs)
+    case Fl.Val.exp{f, vs}:
+      Node.closure(p, r, h, at, True{}, f, vs)
+    case Fl.Val.nil{}:
+      Node.has(r, h, at, P.Field.put(12n, Nil{}))
+    case Fl.Val.con{x, xs}:
+      Node.pair(p, r, h, at, 13n, x, xs)
+    case Fl.Val.odd{k}:
+      Node.has(r, h, at, P.Field.put(14n, k))
+
+def Root.value(p: Fs.Prog, +r: R.Reach, +h: P.Root, v: Fl.Val) -> Type:
+  {P.Root.access(h) == r : R.Reach} & Node.is(p, r, h, P.Root.at(h), v)
+
+type Path is Data:
+  Path.turn{fuel: Nat, turn: Nat, steps: Nat}
+  Path.child{parent: Path, right: Bool, steps: Nat}
+
+
+def Step.fork(s: Fl.Step) -> Maybe<&2, Nc.Fork>:
+  match s:
+    case Fl.Step.next{Fl.State{Fl.Code.eval{atom}, env, _}}:
+      Maybe.bind(&2, Fl.Val, Nc.Fork, v => Nc.Fork.of(v), Fl.Atom.val(env, atom))
+    case _:
+      None{}
+
+def Turn.after(bs: List<&2, Fl.Block>, fuel: Nat, t: Nat, steps: Nat, r: T.Bytes(), rest: List<&2, T.Bytes()>, turn: Fs.Turn) -> Maybe<&2, Nc.Fork>:
+  match turn:
+    case Fs.Turn.ask{_, next}:
+      Turn.fork(bs, fuel, t, steps, Some{next}, r, rest)
+    case _:
+      None{}
+
+def Turn.fork(+bs: List<&2, Fl.Block>, +fuel: Nat, turn: Nat, steps: Nat, k: Maybe<&2, Fl.Val>, i: T.Bytes(), rs: List<&2, T.Bytes()>) -> Maybe<&2, Nc.Fork>:
+  match turn rs:
+    case 0n _:
+      Step.fork(Fl.State.run(steps, bs, Fl.Step.next{Fs.Turn.start(k, i)}))
+    case 1n+t Con{r, rest}:
+      Turn.after(bs, fuel, t, steps, r, rest, Fs.Flow.turn(fuel, bs, k, i))
+    case _ _:
+      None{}
+
+def Child.fork(+bs: List<&2, Fl.Block>, x: Maybe<&2, Nc.Fork>, right: Bool, steps: Nat) -> Maybe<&2, Nc.Fork>:
+  match x:
+    case Some{Nc.Fork{_, a, b}}:
+      Step.fork(Fl.State.run(steps, bs, Fl.Step.eval(bs, Nc.Call.thunk(Bool.pick(Nc.Call, right, b, a)), Nil{})))
+    case None{}:
+      None{}
+
+def Path.fork(+bs: List<&2, Fl.Block>, x: Path, i: T.Bytes(), rs: List<&2, T.Bytes()>) -> Maybe<&2, Nc.Fork>:
+  match x:
+    case Path.turn{fuel, turn, steps}:
+      Turn.fork(bs, fuel, turn, steps, None{}, i, rs)
+    case Path.child{parent, right, steps}:
+      Child.fork(bs, Path.fork(bs, parent, i, rs), right, steps)
+
+
+def Offer(+p: Fs.Prog, l: R.Links, +i: T.Bytes(), +rs: List<&2, T.Bytes()>, h: P.Root, +b: Nc.Call) -> Type:
+  {Fs.Prog.is_ok(p) == True{} : Bool} & Fs.Safe(p, i, rs) &
+  Sigma<Path, path => Sigma<Bk.Quan, q => Sigma<Nc.Call, a =>
+    {Path.fork(Fs.Prog.blocks(p), path, i, rs) == Some{Nc.Fork{q, a, b}} : Maybe<&2, Nc.Fork>} &
+    Root.value(p, P.Reach.from(l, P.Side.main{}), h, Nc.Call.thunk(b))>>>
+
+def Offered(+p: Fs.Prog, l: R.Links, h: P.Root, b: Nc.Call) -> Type:
+  Sigma<T.Bytes(), i => Sigma<List<&2, T.Bytes()>, rs => Offer(p, l, i, rs, h, b)>>
+
+def Returned(+p: Fs.Prog, l: R.Links, b: Nc.Call, out: P.Root) -> Type:
+  Sigma<Fl.Val, v => Root.value(p, P.Reach.from(l, P.Side.helper{}), out, v) & Nc.Returns(p, b, v)>
+
+# Finite prefixes of the resident machine with any number of outstanding calls.
+# Quantifying the action after a good prefix prevents a proof by excluding bad ends.
+def Replies(~Y: Data, +p: Fs.Prog, +l: R.Links, +s: P.Service<Y>) -> Type:
+  {s != P.Service.wrong{} : P.Service<Y>} &
+    (@+k: P.Key() -> @+h: P.Root -> @+out: P.Root -> @+b: Nc.Call ->
+      {P.Service.job(~Y, s, k) == Some{P.Job.ready{h, out}} : Maybe<&2, P.Job>} ->
+      Offered(p, l, h, b) -> Returned(p, l, b, out))
+
+def Submit(~Y: Data, s: P.Service<Y>, +t: P.Key(), +h: P.Root) -> P.Service<Y>:
+  match s:
+    case P.Service.live{P.Worker{y, g, js, c}}:
+      P.Service.live{P.Worker{y, g, P.Map.set(~P.Job, js, t, P.Job.open{h}), P.Cmd.plus(c, P.Cmd.submit{t, h})}}
+    case other:
+      other
+
+def Preserves(~Y: Data, ~step: P.Play(~Y), ~limit: Oc.Outcome -> Bool, +p: Fs.Prog, +l: R.Links, +s: P.Service<Y>, n: Nat) -> Type:
+  match n:
+    case 0n:
+      Replies(~Y, p, l, s)
+    case 1n+(+rest):
+      Replies(~Y, p, l, s) &
+      (@+k: P.Key() -> @+h: P.Root -> @+b: Nc.Call ->
+        {P.Service.job(~Y, s, k) == None{} : Maybe<&2, P.Job>} -> Offered(p, l, h, b) ->
+        Preserves(~Y, ~step, ~limit, p, l, Submit(~Y, s, k, h), rest)) &
+      (@+budget: Nat -> Preserves(~Y, ~step, ~limit, p, l, P.Service.advance(~Y, ~step, ~limit, l, budget, s), rest)) &
+      (@+k: P.Key() -> @+h: P.Root -> {P.Service.job(~Y, s, k) == Some{P.Job.open{h}} : Maybe<&2, P.Job>} ->
+        Preserves(~Y, ~step, ~limit, p, l, P.Service.close(~Y, s, k, True{}), rest)) &
+      (@+k: P.Key() -> @+h: P.Root -> @+out: P.Root ->
+        {P.Service.job(~Y, s, k) == Some{P.Job.ready{h, out}} : Maybe<&2, P.Job>} ->
+        Preserves(~Y, ~step, ~limit, p, l, P.Service.close(~Y, s, k, False{}), rest))
+
+def Resident(~D: Data, ~X: Data, ~compile: Maybe<&2, Fs.Prog> -> T.Bytes(), ~start: T.Bytes() -> D -> X,
+  ~step: P.Play(~X), ~limit: Oc.Outcome -> Bool) -> Type:
+  @+p: Fs.Prog -> {Fs.Prog.is_ok(p) == True{} : Bool} ->
+  @+w: T.Bytes() -> {compile(Some{p}) == w : T.Bytes()} ->
+  @+d: D -> @+l: R.Links -> @+n: Nat ->
+    Preserves(~X, ~step, ~limit, p, l, P.Service.start(~D, ~X, ~start, w, Some{d}), n)
+
+
+# A ceiling quantifies over actual prefixes of either entry, for the same
+# main driver. Thus pairing a pair preserves even an earlier assisted success.
+def Extends(~limit: Oc.Outcome -> Bool, +p: T.Bytes(), +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +a: Oc.Outcome, +b: Oc.Outcome) -> Type:
+  @+tr: Sn.Session.Trace ->
+    ({a == T.Outcome.of(tr) : Oc.Outcome} -> {b == T.Outcome.of(tr) : Oc.Outcome}) &
+    (@+ns: List<&2, Nat> -> {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} ->
+      {limit(a) == True{} : Bool} ->
+      ({b == T.Outcome.of(tr) : Oc.Outcome} | {limit(b) == True{} : Bool}))
+
+type Goal is Data:
+  Goal{book: T.Bytes(), plan: Maybe<&2, Fs.Prog>, i: T.Bytes(), rs: List<&2, T.Bytes()>,
+    ceiling: Oc.Outcome, fuel: Nat, prior: Nat, bound: Nat}
+
+def Covers(~limit: Oc.Outcome -> Bool, g: Goal, +o: Oc.Outcome) -> Type:
+  match g:
+    case Goal{+p, _, +i, +rs, +c, +f, n, more}:
+      {o != Oc.Outcome.unsupported{} : Oc.Outcome} &
+      {o != Oc.Outcome.trap{} : Oc.Outcome} &
+      (@+tr: Sn.Session.Trace -> {o == T.Outcome.of(tr) : Oc.Outcome} ->
+        Sigma<List<&2, Nat>, ns => {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}>) &
+      ({f == n : Nat} -> Extends(~limit, p, i, rs, o, c)) &
+      ({Nat.is_le(more, f) == True{} : Bool} -> Extends(~limit, p, i, rs, c, o))
+
+# The proof knows which original call each live ticket names. Its source
+# graph is the current published data before any link-specific deliveries.
+type Receipt is Data:
+  Receipt{links: R.Links, root: P.Root}
+
+type Cursor is Data:
+  Cursor{source: P.Graph(), pending: Bt.BitTree<Nc.Call>, held: Bt.BitTree<Receipt>,
+    responses: List<&2, T.Bytes()>, requests: List<&2, T.Bytes()>}
+
+def OfferedNow(g: Goal, src: P.Graph(), at: P.Key(), b: Nc.Call) -> Type:
+  match g:
+    case Goal{_, Some{p}, i, rs, _, _, _, _}:
+      @+l: R.Links -> Offer(p, l, i, rs, P.Root.give(P.Side.main{}, l, at, src), b)
+    case Goal{_, None{}, _, _, _, _, _, _}:
+      Empty
+
+def Answer(g: Goal, l: R.Links, b: Nc.Call, out: P.Root) -> Type:
+  match g:
+    case Goal{_, Some{p}, _, _, _, _, _, _}:
+      Returned(p, l, b, out)
+    case Goal{_, None{}, _, _, _, _, _, _}:
+      Empty
+
+def Own.fork(~X: Data, ~step: P.Play(~X), ~limit: Oc.Outcome -> Bool, +g: Goal, +n: Nat, +x: X, c: Cursor, +t: P.Key(), at: P.Key()) -> Type:
+  match c:
+    case Cursor{+src, +pending, +held, +rs, +qs}:
+      {P.Map.get(~Nc.Call, pending, t) == None{} : Maybe<&2, Nc.Call>} &
+      {P.Map.get(~Receipt, held, t) == None{} : Maybe<&2, Receipt>} &
+      Sigma<Nc.Call, b =>
+        OfferedNow(g, src, at, b) &
+        Own(~X, ~step, ~limit, g, n, x, P.Cmd.local{t}, Cursor{src, pending, held, rs, qs}) &
+        Own(~X, ~step, ~limit, g, n, x, P.Cmd.left{t}, Cursor{src, P.Map.set(~Nc.Call, pending, t, b), held, rs, qs})>
+
+def Own.join(~X: Data, ~step: P.Play(~X), ~limit: Oc.Outcome -> Bool, +g: Goal, +n: Nat, +x: X, c: Cursor, +t: P.Key()) -> Type:
+  match c:
+    case Cursor{+src, +pending, +held, +rs, +qs}:
+      Sigma<Nc.Call, b =>
+        {P.Map.get(~Nc.Call, pending, t) == Some{b} : Maybe<&2, Nc.Call>} &
+        Own(~X, ~step, ~limit, g, n, x, P.Cmd.local{t}, Cursor{src, P.Map.del(~Nc.Call, pending, t), held, rs, qs}) &
+        (@+l: R.Links -> @+out: P.Root -> Answer(g, l, b, out) ->
+          Own(~X, ~step, ~limit, g, n, x, P.Cmd.value{t, out},
+            Cursor{src, P.Map.del(~Nc.Call, pending, t), P.Map.set(~Receipt, held, t, Receipt{l, out}), rs, qs}))>
+
+def Own.read(~X: Data, ~step: P.Play(~X), ~limit: Oc.Outcome -> Bool, g: Goal, n: Nat, x: X, +c: Cursor, direct: Bool, +t: P.Key(), k: P.Key(), off: Nat) -> Type:
+  match c:
+    case Cursor{_, _, held, _, _}:
+      Sigma<R.Links, l => Sigma<P.Root, out => Sigma<Word(8n), v =>
+        {P.Map.get(~Receipt, held, t) == Some{Receipt{l, out}} : Maybe<&2, Receipt>} &
+        {P.Access.byte(direct, l, P.Side.helper{}, out, k, off) == Some{v} : Maybe<&2, Word(8n)>} &
+        Own(~X, ~step, ~limit, g, n, x, P.Cmd.byte{t, v}, c)>>>
+
+def Own.next(~X: Data, ~step: P.Play(~X), ~limit: Oc.Outcome -> Bool, g: Goal, n: Nat, r: P.Pulse<X>, c: Cursor) -> Type:
+  match r c:
+    case P.Pulse{_, P.Hook.end{Oc.Outcome.halt{Nil{}, out}}} Cursor{_, _, _, _, qs}:
+      Covers(~limit, g, Oc.Outcome.halt{List.reverse(&2, T.Bytes(), qs), out})
+    case P.Pulse{_, P.Hook.end{Oc.Outcome.halt{Con{_, _}, _}}} _:
+      Empty
+    case P.Pulse{_, P.Hook.end{Oc.Outcome.yield{_}}} _:
+      Empty
+    case P.Pulse{_, P.Hook.end{o}} _:
+      Covers(~limit, g, o)
+    case P.Pulse{_, P.Hook.ask{q}} Cursor{_, _, _, Nil{}, qs}:
+      Covers(~limit, g, Oc.Outcome.yield{List.reverse(&2, T.Bytes(), Con{q, qs})})
+    case P.Pulse{x, P.Hook.ask{q}} Cursor{src, pending, held, Con{a, rs}, qs}:
+      Own(~X, ~step, ~limit, g, n, x, P.Cmd.response{a}, Cursor{src, pending, held, rs, Con{q, qs}})
+    case P.Pulse{x, P.Hook.put{k, data}} Cursor{src, pending, held, rs, qs}:
+      Own(~X, ~step, ~limit, g, n, x, P.Cmd.idle{}, Cursor{P.Graph.write(src, k, data), pending, held, rs, qs})
+    case P.Pulse{x, P.Hook.fork{t, at}} c0:
+      Own.fork(~X, ~step, ~limit, g, n, x, c0, t, at)
+    case P.Pulse{x, P.Hook.join{t}} c0:
+      Own.join(~X, ~step, ~limit, g, n, x, c0, t)
+    case P.Pulse{x, P.Hook.load{direct, t, k, off}} c0:
+      Own.read(~X, ~step, ~limit, g, n, x, c0, direct, t, k, off)
+    case P.Pulse{x, P.Hook.release{+t}} Cursor{src, pending, +held, rs, qs}:
+      {P.Map.get(~Receipt, held, t) != None{} : Maybe<&2, Receipt>} &
+      Own(~X, ~step, ~limit, g, n, x, P.Cmd.idle{}, Cursor{src, pending, P.Map.del(~Receipt, held, t), rs, qs})
+    case P.Pulse{x, P.Hook.more{}} c0:
+      Own(~X, ~step, ~limit, g, n, x, P.Cmd.idle{}, c0)
+    case _ _:
+      Empty
+
+def Own(~X: Data, ~step: P.Play(~X), ~limit: Oc.Outcome -> Bool, +g: Goal, n: Nat, x: X, cmd: P.Cmd, c: Cursor) -> Type:
+  match n g:
+    case 0n _:
+      Covers(~limit, g, Oc.Outcome.not_done{})
+    case 1n+rest Goal{_, _, _, _, _, fuel, _, _}:
+      Own.next(~X, ~step, ~limit, g, rest, P.play(~X, ~step, fuel, x, cmd), c)
+
+def Continues(~D: Data, ~X: Data,
+  ~run: Nat -> T.Bytes() -> T.Bytes() -> List<&2, T.Bytes()> -> D -> Oc.Outcome,
+  ~start: T.Bytes() -> D -> X, ~step: P.Play(~X), ~limit: Oc.Outcome -> Bool,
+  +ordinary: T.Bytes(), +offering: T.Bytes(), +plan: Maybe<&2, Fs.Prog>, +p: T.Bytes()) -> Type:
+  @+i: T.Bytes() -> @+rs: List<&2, T.Bytes()> -> @+n: Nat ->
+    Sigma<Nat, more => @+d: D -> Sigma<Oc.Outcome, ceiling =>
+      Extends(~limit, p, i, rs, run(n, ordinary, i, rs, d), ceiling) &
+      (@+f: Nat -> Own(~X, ~step, ~limit, Goal{p, plan, i, rs, ceiling, f, n, more}, f,
+        start(offering, d), P.Cmd.begin{i}, Cursor{Bt.MonTree.none{}, Bt.BitTree.none{}, Bt.BitTree.none{}, rs, Nil{}}))>>
+
+def Partner(~D: Data, ~S: Data, ~X: Data, t: P.Target<D, S, X>) -> Type:
+  match t:
+    case P.Target{build, main, plan, worker, size, open, limit, enough, _, run, start, step}:
+      Resident(~D, ~X, ~worker, ~start, ~step, ~limit) &
+      (@+n: Nat -> @+p: T.Bytes() ->
+        T.Right(D, S, size, open, limit, enough, run, build(n, p), p) &
+        Continues(~D, ~X, ~run, ~start, ~step, ~limit, build(n, p), main(n, p), plan(n, p), p))
+
+The extra comparison at the prior fuel matters for nesting. One ceiling covers the real ordinary run and every legal offered run at that fuel. Every sufficiently long offered run must match a successful ceiling, even if the ordinary machine ran into a limit. A limit can improve to success. A prior successful inner pair therefore cannot lose its result to an outer policy. The common bound precedes all drivers and all choices. The ceiling is a proof witness, unavailable to the host.
+
+Every fork on every prefix must be valid even before a receiver accepts it. Own carries the exact post-step instance, saved original call, not-yet-consumed replies and pinned results. Neither an answer nor a later hook can change that prefix. Each result can have its own directed links, as on nested pairs. The reference cursor keeps the untransferred source graph in the proof only. Each actual directed link delivers its own dirty versions. A published version read on any one link must be the one justified by that source graph.
+
+# New. Any two partners form a partner under every policy, link, driver and failure schedule. Replaces none. Gives T.Right, main's bound, the resident guarantee and continuation property again for nesting.
+law pair_is_a_partner:
+  for ~M: Data
+  for ~S: Data
+  for ~X: Data
+  for ~H: Data
+  for ~U: Data
+  for ~Y: Data
+  for ~main: P.Target<M, S, X>
+  for ~helper: P.Target<H, U, Y>
+  for a: Partner(~M, ~S, ~X, main)
+  for b: Partner(~H, ~U, ~Y, helper)
+  Partner(~P.Driver<M, H>, ~S, ~P.State<X, Y>, P.Pair.target(~M, ~S, ~X, ~H, ~U, ~Y, ~main, ~helper))
+
+# New. When standalone main gives a trace, this pair gives the same trace even under the same marginal main driver. Replaces none. T.Right alone permits a machine limit on that driver.
+law a_pair_keeps_the_main_result:
+  for ~M: Data
+  for ~S: Data
+  for ~X: Data
+  for ~H: Data
+  for ~U: Data
+  for ~Y: Data
+  for ~main: P.Target<M, S, X>
+  for ~helper: P.Target<H, U, Y>
+  for a: Partner(~M, ~S, ~X, main)
+  for b: Partner(~H, ~U, ~Y, helper)
+  for +n: Nat
+  for +p: T.Bytes()
+  for +i: T.Bytes()
+  for +rs: List<&2, T.Bytes()>
+  for +d: M
+  for +f: Nat
+  for +tr: Sn.Session.Trace
+  for gave: {P.Program.run(~M, ~S, ~X, ~main, f, n, p, i, rs, d) == T.Outcome.of(tr) : Oc.Outcome}
+  exs k: Nat
+  @+h: Maybe<&2, H> -> @+l: R.Links -> @+policy: P.Policy ->
+    {P.Pair.run(~M, ~S, ~X, ~H, ~U, ~Y, ~main, ~helper, k,
+      P.Pair.build(~M, ~S, ~X, ~H, ~U, ~Y, ~main, ~helper, n, p), i, rs, P.Driver{d, h, l, policy}) ==
+      T.Outcome.of(tr) : Oc.Outcome}
+
+The role builds belong to the pair entry points of the two existing compilers. Their outputs, including the fallback, are bytes of real modules. Bui.Bytes.offering and C.Bytes.offering are the respective offering builds, with status-3 hooks. Bui.Bytes.plan and C.Bytes.plan return that build's actual selected Flow program, or None on the offer-free path. Bui.Bytes.resident and C.Bytes.resident compile that precise caller-selected plan with the receiver's own instruction selection, layout and room. They emit Nil only on absent plan or link failure. C.Book.resident_source(p) is the source actually used for that resident link, including its boot entry. The receiver preserves foreign closure names via that shared plan. There is no new optimization of the helper's source.
+
+In src/Targets/Wasm/Build/impl.bend import ../../Pair/Model/impl.bend as P, ../../shared/target.bend as T.
+
+def Bytes.main(+n: Nat, +p: T.Bytes()) -> T.Bytes():
+  P.Bytes.pack(Bytes.build(n, p), Bytes.offering(n, p))
+
+def Book.main(+o: Bui.Own, +n: Nat, +ds: List<&2, Bk.Def>) -> T.Bytes():
+  P.Bytes.pack(Book.build(Own.runtime(o), n, ds), Book.offering(o, n, ds))
+
+In src/Targets/Spirv/Build/impl.bend import ../../Pair/Model/impl.bend as P, ../../shared/target.bend as T.
+
+def Bytes.main(+n: Nat, +p: T.Bytes()) -> T.Bytes():
+  P.Bytes.pack(Bytes.build(n, p), Bytes.offering(n, p))
+
+In src/Targets/Wasm/spec.bend keep Wa for ./Model/impl.bend and Bui for ./Build/impl.bend. Add imports
+
+import ../Pair/partner.bend as Pa
+import ../Pair/Model/impl.bend as P
+import ./Model/role.bend as Wr
+
+def Wasm.target() -> P.Target<P.Endpoint<Wa.Wasm.Engine>, Word(64n), P.Role<Wa.Wasm.Engine, Wr.Wasm.Resident>>:
+  P.Target{
+    n => p => Bui.Bytes.build(n, p),
+    n => p => Bui.Bytes.main(n, p),
+    n => p => Bui.Bytes.plan(n, p),
+    plan => Bui.Bytes.resident(plan),
+    d => Engine.pages(P.Endpoint.ordinary(~Wa.Wasm.Engine, d)),
+    d => Engine.is_open(P.Endpoint.ordinary(~Wa.Wasm.Engine, d)),
+    o => Outcome.is_limit(o),
+    p => i => rs => ns => s => Pages.are_enough(p, i, rs, ns, s),
+    _d => 1n,
+    f => w => i => rs => d => Wa.Wasm.run_session(f, w, i, rs, P.Endpoint.ordinary(~Wa.Wasm.Engine, d)),
+    w => d => P.Role.resident(~Wa.Wasm.Engine, ~Wr.Wasm.Resident, w, d),
+    f => x => c => P.Role.step(~Wa.Wasm.Engine, ~Wr.Wasm.Resident, ~Wr.Wasm.resident, ~Wr.Wasm.step, ~Wr.Wasm.raw, f, x, c)}
+
+# New. Each live result from these compiled bytes answers its actual call, and the caller resumes correctly. Includes ordinary right. Needed as either endpoint.
+law resident_call_is_right:
+  Pa.Partner(~P.Endpoint<Wa.Wasm.Engine>, ~Word(64n), ~P.Role<Wa.Wasm.Engine, Wr.Wasm.Resident>, Wasm.target())
+
+In src/Targets/Spirv/spec.bend keep Sv for ./Model/impl.bend and C for ./Build/impl.bend. Add imports
+
+import ../Pair/partner.bend as Pa
+import ../Pair/Model/impl.bend as P
+import ./Model/role.bend as Sr
+
+def Spirv.lanes(d: Sv.Spirv.Driver) -> Nat:
+  match d:
+    case Sv.Spirv.Driver{_, _, _, Nil{}, groups, _}:
+      1n+Word.to_nat(16n, groups)
+    case Sv.Spirv.Driver{_, _, _, Con{Sv.Spirv.Round{_, groups}, _}, _, _}:
+      1n+Word.to_nat(16n, groups)
+
+def Spirv.target() -> P.Target<P.Endpoint<Sv.Spirv.Driver>, Size, P.Role<Sv.Spirv.Driver, Sr.Spirv.Resident>>:
+  P.Target{
+    n => p => C.Bytes.build(n, p),
+    n => p => C.Bytes.main(n, p),
+    n => p => C.Bytes.plan(n, p),
+    plan => C.Bytes.resident(plan),
+    d => Size.of(P.Endpoint.ordinary(~Sv.Spirv.Driver, d)),
+    d => Sv.Spirv.Driver.is_open(P.Endpoint.ordinary(~Sv.Spirv.Driver, d)),
+    o => Outcome.is_limit(o),
+    p => i => rs => ns => s => Size.is_enough(p, i, rs, ns, s),
+    d => Spirv.lanes(P.Endpoint.ordinary(~Sv.Spirv.Driver, d)),
+    f => w => i => rs => d => Sv.Spirv.run(f, w, i, rs, P.Endpoint.ordinary(~Sv.Spirv.Driver, d)),
+    w => d => P.Role.resident(~Sv.Spirv.Driver, ~Sr.Spirv.Resident, w, d),
+    f => x => c => P.Role.step(~Sv.Spirv.Driver, ~Sr.Spirv.Resident, ~Sr.Spirv.resident, ~Sr.Spirv.step, ~Sr.Spirv.raw, f, x, c)}
+
+# New. Every dispatch width and driver order preserves the resident job and caller contract. Includes ordinary right. Needed as either endpoint.
+law resident_call_is_right:
+  Pa.Partner(~P.Endpoint<Sv.Spirv.Driver>, ~Size, ~P.Role<Sv.Spirv.Driver, Sr.Spirv.Resident>, Spirv.target())
+
+src/Targets/Pair/spec.bend. Concrete entry point.
+
+import Base
+import ./Model/impl.bend as P
+import ../shared/target.bend as T
+import ../Wasm/spec.bend as Wp
+import ../Wasm/Model/impl.bend as Wa
+import ../Wasm/Model/role.bend as Wr
+import ../Wasm/Build/impl.bend as Bui
+import ../Spirv/spec.bend as Sp
+import ../Spirv/Model/impl.bend as Sv
+import ../Spirv/Model/role.bend as Sr
+import ../Spirv/Build/impl.bend as C
+
+def Right(w: T.Bytes(), p: T.Bytes()) -> Type:
+  T.Right(P.Driver<P.Endpoint<Wa.Wasm.Engine>, P.Endpoint<Sv.Spirv.Driver>>, Word(64n),
+    d => Wp.Engine.pages(P.Endpoint.ordinary(~Wa.Wasm.Engine,
+      P.Driver.main(~P.Endpoint<Wa.Wasm.Engine>, ~P.Endpoint<Sv.Spirv.Driver>, d))),
+    d => Wp.Engine.is_open(P.Endpoint.ordinary(~Wa.Wasm.Engine,
+      P.Driver.main(~P.Endpoint<Wa.Wasm.Engine>, ~P.Endpoint<Sv.Spirv.Driver>, d))),
+    o => Wp.Outcome.is_limit(o),
+    q => i => rs => ns => m => Wp.Pages.are_enough(q, i, rs, ns, m),
+    f => w => i => rs => d =>
+      P.Pair.run(~P.Endpoint<Wa.Wasm.Engine>, ~Word(64n), ~P.Role<Wa.Wasm.Engine, Wr.Wasm.Resident>,
+        ~P.Endpoint<Sv.Spirv.Driver>, ~Sp.Size, ~P.Role<Sv.Spirv.Driver, Sr.Spirv.Resident>,
+        ~Wp.Wasm.target(), ~Sp.Spirv.target(), f, w, i, rs, d),
+    w, p)
+
+# New, freeze for the Lean bridge. These exact paired bytes satisfy the four target laws with only ordinary main's requirements. Replaces none. States the final promise without any Partner hypothesis.
+law right:
+  for +n: Nat
+  for +p: T.Bytes()
+  T.Right(P.Driver<P.Endpoint<Wa.Wasm.Engine>, P.Endpoint<Sv.Spirv.Driver>>, Word(64n),
+    d => Wp.Engine.pages(P.Endpoint.ordinary(~Wa.Wasm.Engine,
+      P.Driver.main(~P.Endpoint<Wa.Wasm.Engine>, ~P.Endpoint<Sv.Spirv.Driver>, d))),
+    d => Wp.Engine.is_open(P.Endpoint.ordinary(~Wa.Wasm.Engine,
+      P.Driver.main(~P.Endpoint<Wa.Wasm.Engine>, ~P.Endpoint<Sv.Spirv.Driver>, d))),
+    o => Wp.Outcome.is_limit(o),
+    q => i => rs => ns => m => Wp.Pages.are_enough(q, i, rs, ns, m),
+    f => w => i => rs => d =>
+      P.Pair.run(~P.Endpoint<Wa.Wasm.Engine>, ~Word(64n), ~P.Role<Wa.Wasm.Engine, Wr.Wasm.Resident>,
+        ~P.Endpoint<Sv.Spirv.Driver>, ~Sp.Size, ~P.Role<Sv.Spirv.Driver, Sr.Spirv.Resident>,
+        ~Wp.Wasm.target(), ~Sp.Spirv.target(), f, w, i, rs, d),
+    P.Bytes.pack(Bui.Bytes.main(n, p), C.Bytes.resident(Bui.Bytes.plan(n, p))), p)
+
+Review index
+
+All new trusted defs of the generic pair host, in src/Targets/Pair/Model/impl.bend
+Clock.busy, Clock.change, Clock.allow, Clock.after
+Reach.from, Reach.can_read
+Trace.out, Trace.run, Trace.prefix, Trace.merge, Trace.check
+Outcome.idle, Outcome.space
+Field.put, Field.write, Field.read, Field.take, Field.high
+Bytes.pack, Bytes.cut, Bytes.unpack, Bytes.work
+Key, Key.of, Key.n
+Map.get, Map.set, Map.del
+Graph, Graph.changed, Graph.at, Graph.fresh, Graph.write, Graph.give, Graph.pass
+Part.dirty
+Delta, Delta.plus
+Moved.join, Moved.one
+Root.give, Root.sent, Root.graph, Root.at, Root.access, Root.read, Root.kind, Root.put
+Snapshot.read
+Cmd.plus, Cmd.put, Cmd.bytes
+Hook.bad, Hook.load_at, Hook.args, Hook.arg, Hook.key, Hook.field, Hook.tag, Hook.of
+Play
+play
+resume
+Job.arg
+Jobs
+Service.open, Service.start, Service.fail, Service.advance, Service.job, Service.close, Service.wait, Service.poll, Service.active, Service.loss
+Lease.get, Lease.byte, Lease.issue, Lease.allow
+Access.byte, Access.local
+Worker.loaded, Worker.load, Worker.save, Worker.ready, Worker.after, Worker.run
+State.fault
+Link.next, Link.start, Link.offer, Link.answer, Link.done, Link.join, Link.loaded, Link.load, Link.release, Link.route
+Span.local, Span.check
+List.rest
+Pair.issue, Pair.round, Pair.step, Pair.open, Pair.resident, Pair.next, Pair.loop, Pair.session, Pair.make, Pair.target, Pair.build, Pair.run
+Driver.main
+Program.run.of, Program.run, Program.bytes, Program.on
+Endpoint.ordinary
+Raw
+Role.resident, Role.end, Role.worker_step, Role.compare, Role.continue, Role.restore, Role.retry, Role.offered, Role.open, Role.step, Role.request
+
+All new trusted defs of the two machine adapters, in their respective Model/role.bend files
+Wasm.resident, Wasm.closed, Wasm.answered, Wasm.enter, Wasm.open, Wasm.drive, Wasm.step, Wasm.raw
+Spirv.resident, Spirv.closed, Spirv.advance, Spirv.begin, Spirv.start, Spirv.drive, Spirv.step, Spirv.raw
+
+The associated Data declarations are part of the model. The previously approved Reach.from, Reach.can_read, Event, Clock and Trace are included for context. The logical observation in Pair/partner.bend and the concrete target records in the specs express the obligations. No proof witness chooses a machine action. New source imports are listed at each file above. New host imports for the emitted modules are zero. On the WASM host, instantiate and the existing alloc and run exports provide the input and request boundaries. The Vulkan host implements the existing status-1 input and status-3 output at dispatch boundaries. In both hosts only the role builds use private messages. A new status-3 request supplies exactly one Hook at a time. Malformed frames fail. The host retains engines, private memories, saved public request and response references, the directed publication maps and open tickets for this session. It discards those objects when the session ends.
+
+The private instructions operate in private buffers. A foreign key is never a pointer into a directly writable peer memory. The only direct foreign read is the synchronous host operation for Hook.load, checked by Trace.run and consuming one Lease. No direct foreign write is available. A foreign store opcode on this interface has no decoding and faults. After each actual private interval both clocks are idle. Trace.merge permits arbitrary overlap of the two local intervals. Only shared access and handover take place at a stopped boundary. No driver supplies permissions or events. Never gives the receiver the new versions from R.Hand, and its reads use the retained local copies. Between and Always read published snapshots by reference. Each open ticket pins the immutable input graph. A delivered result pins its returned graph until explicit release. A loss ends the service, so unresolved joins become local. The host must keep already published snapshots alive while pinned.
+
+The ordinary and offering engines must be distinct. A minimal machine example has a turn whose only calls are alloc and run. The WASM answer stream [1,1,0] allows that turn. An added alloc on the same stream would immediately exhaust its stack allowance. More generally a zero immediately after the last granted call has that effect. Wasm.call consumes one answer even on external entry. Wasm.call.stepped's tail case does not consume one. An offering engine never rewinds its stack or grow answers and never borrows those of the untouched ordinary engine.
+
+Only a terminal refusal, out_of_memory or out_of_stack on the offering instance can activate the untouched ordinary build. It consumes the actual ordinary driver. The replayed requests must agree byte for byte with every saved public request, using the corresponding saved response internally. Each public effect is issued once. The next new request or end resumes ordinary operation permanently. Trap, unsupported, malformed protocol and wrong memory access stay observable as failures. An ordinary helper miss, timeout, cancellation or loss never activates this mechanism.
+
+Cost of that exceptional terminal switch, for explicit supervisor review. In the worst case it re-executes the ordinary public prefix once and reads its saved request bytes once, proportional to ordinary work already done through the failure and saved bytes. There is no replay per step, ticket, handover or ordinary helper loss. This is still history-dependent on that single terminal path. Approval of this exception is needed, or a compatible ordinary checkpoint design that preserves the exact remaining stack and grow decisions. The proposal does not assume that the engine can predict those decisions.
+
+Storage and cost, d the fixed address depth, k the number of newly published versions, b their bytes and j the number of touched tickets
+- Use Shared/path for the owner lane and local slot when forming a native key. Shared/bittree uses the path bits directly. Submission, answer, lookup, release and cancellation each cost O(d) and affect one ticket. A newer ticket never cancels an earlier one.
+- Shared/queue serves per-lane ready work inside the resident program at amortized O(1) per entry. The host commands above are consumed at the next step, with no shared queue that all lanes must visit. Each machine step costs the actual local work plus O(1 + j*d) for changed ticket paths, excluding transfers.
+- A changed publication costs O(d) plus the bytes published. Shared/bittree.MonTree caches the dirty summary. Each directed handover costs O(1 + k*d) plus O(b) only on Never. A clean subtree is skipped in one summary read. Shared/leaf joins the changed chunks with O(k) work and logarithmic depth when balanced. Unchanged blocks and shared subgraphs are retained by reference.
+- A block access costs one path lookup and one indexed byte. The logical lists and expanded Flow values are proof or model views. Product code retains addressed buffers, fixed-width keys and byte slices, with no tree unfolding or prefix-length scan in its hot path.
+- Targets/shared/place and place_laws determine disjoint physical ranges for the new lane blocks in 3a. No separate allocator belongs in the pair host. A terminal wait costs only the consumed driver entries and their actual private steps. Wait lists are outside main fuel.
+- The Pair gate must measure changed publication and ticket work at two sizes and require actual helper values used by main on available reach and Never with short steps. The logical laws allow a compiler that offers no work or a helper that never finishes. The gate excludes both. Include the shared-memory instance of section 8. This paragraph names the gate and costs, and does not assert that tests have run.
+
+After an edit, incremental_equals_fresh and a_client_has_the_fresh_module in the concrete Pair/spec of 3c compare both actual programs against a single corresponding fresh revision, with the helper's allowed relocation. incremental_is_right and a_client_has_a_right_module require the same Right above on actual bytes. The separate 3c pair revision supplies the audit, report, settings and origin terms. The generic pair_is_a_partner and a_pair_keeps_the_main_result apply recursively to execution. This text does not claim closed edit or report laws for deeper pair instances.
+
+Items for adversarial review before submission
+- The stronger ceiling obligation includes earlier assisted successes in addition to ordinary ones. In particular if a speculative machine succeeds where the untouched ordinary driver would hit a limit, the ceiling still requires every alternative admissible choice eventually to succeed. The existence of a suitable resource discipline for that case is not proven in this proposal.
+- The retained terminal replay exception above requires a decision. No authorization is assumed.
+- Verify that status-3 single-message boundaries and chunk ownership permit the intended parallel implementation and all retained views survive device loss. The current model represents one boundary request at a time even though multiple jobs are open. All real machine transitions, including a later recovered run, are in the model above.
+
+Proposal only. Independent challenge and supervisor approval pending. No product changes or proof on this track.
+

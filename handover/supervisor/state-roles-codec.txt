@@ -1,0 +1,12 @@
+STATE OF roles-codec (proofs of S2a, S2b, S1). Updated 2026-12-30 22:10.
+Worktree bb-merge/roles-codec, branch merge/roles-codec from 89abf452. WSL copy: the path in the worktree's .cache/merge/path (setup.sh, sync.sh, chk.sh, own.sh, c.sh there).
+All files in src/Targets/shared/roles/proofs. src/Targets/Pair/body.bend is a copy of the one at 9613e8e9, byte for byte.
+
+DONE
+ field_spec, block_spec, valid_spec: the laws, type checked (lawtypes.py makes a def of each law, since chk.sh does not look at laws). Statement: roles-codec-statement.txt.
+ field_num: digits of a field. 34 ok, quick checker only.
+OPEN  field_put (bytes in the memory), field (S2a). Then S1, names.fine, block.write, block.writes, block.read, block.reads.
+NEXT  S2a
+TRAPS
+ `is` is a keyword, `Pair` is a name of Base. chk.sh does not check the types of laws.
+ The slots of run.ps1 are full most of the time: -Small has been enough so far (190 MB).

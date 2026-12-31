@@ -1,0 +1,2128 @@
+Working audit list. No refreeze. Hash lines for the final checked book pending track 4. The trusted read_write line must stay read_write 8538507f911e106f.
+
+Track 3a. Q14 accepted by supervisor with the spelling rounds. See the actual trusted model diff in model-review.txt.
+1. law a_run_ends_only_as_its_program_does: is stronger. The same allowed finite outcomes cover every width schedule. The old driver embeds by pairing every turns value with its fixed k. No extra premise, loss or machine outcome. No frozen hash yet, these three Link laws have no individual entry by that name in 44b0df73 frozen/laws.txt. Include them in the audit under the SPIR-V public laws.
+Old at e1acaabf
+# LAW, no other end: with fuel f, a SPIR-V run ends as its Native program does for some
+# fuel f0 and grow answers oks, or does not finish, runs out of memory, or is refused
+law a_run_ends_only_as_its_program_does:
+  for +c: Rup.Source
+  for +ds: List<&2, Nat>
+  for +most: U32
+  for +w: List<&2, Word(8n)>
+  for valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for +f: Nat
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Word(64n)
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +ok: Bool
+  for +turns: List<&2, Nat>
+  for +k: Word(16n)
+  for +order: List<&2, Nat>
+  exs f0: Nat
+  exs oks: List<&2, Bool>
+  {Nt.Program.run(f0, Rup.Source.program(c), i, rs, Pages(m), oks) == Nt.End.wrong{} : Nt.End} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == End.outcome(Nt.Program.run(f0, Rup.Source.program(c), i, rs, Pages(m), oks)) : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.not_done{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}
+New on 3a
+# LAW, no other end: with fuel f, a SPIR-V run ends as its Native program does for some
+# fuel f0 and grow answers oks, or does not finish, runs out of memory, or is refused
+law a_run_ends_only_as_its_program_does:
+  for +c: Rup.Source
+  for +ds: List<&2, Nat>
+  for +most: U32
+  for +w: List<&2, Word(8n)>
+  for valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for +f: Nat
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Word(64n)
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +ok: Bool
+  for +rounds: List<&2, Sv.Spirv.Round>
+  for +k: Word(16n)
+  for +order: List<&2, Nat>
+  exs f0: Nat
+  exs oks: List<&2, Bool>
+  {Nt.Program.run(f0, Rup.Source.program(c), i, rs, Pages(m), oks) == Nt.End.wrong{} : Nt.End} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == End.outcome(Nt.Program.run(f0, Rup.Source.program(c), i, rs, Pages(m), oks)) : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.not_done{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}
+
+2. law a_run_ends_when_its_program_does: is stronger. The fuel remains before the universal quantifier for all schedules including all widths. The old driver embeds by pairing every turns value with its fixed k. No extra premise, loss or machine outcome. No frozen hash yet, these three Link laws have no individual entry by that name in 44b0df73 frozen/laws.txt. Include them in the audit under the SPIR-V public laws.
+Old at e1acaabf
+# LAW, an end: when the Native program ends within n for every grow sequence oks, the SPIR-V
+# program ends within one fuel f for all drivers of m pages and k groups, in the same way,
+# out of memory, or refused
+law a_run_ends_when_its_program_does:
+  for +c: Rup.Source
+  for +ds: List<&2, Nat>
+  for +most: U32
+  for +w: List<&2, Word(8n)>
+  for valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for +n: Nat
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Word(64n)
+  for +k: Word(16n)
+  exs f: Nat
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +ok: Bool
+  for +turns: List<&2, Nat>
+  for +order: List<&2, Nat>
+  exs oks: List<&2, Bool>
+  for known: {End.is_known(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), oks)) == True{} : Bool}
+  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), oks)) : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}
+New on 3a
+# LAW, an end: when the Native program ends within n for every grow sequence oks, the SPIR-V
+# program ends within one fuel f for all drivers of m pages and k groups by default, in the same way,
+# out of memory, or refused
+law a_run_ends_when_its_program_does:
+  for +c: Rup.Source
+  for +ds: List<&2, Nat>
+  for +most: U32
+  for +w: List<&2, Word(8n)>
+  for valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for +n: Nat
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Word(64n)
+  for +k: Word(16n)
+  exs f: Nat
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +ok: Bool
+  for +rounds: List<&2, Sv.Spirv.Round>
+  for +order: List<&2, Nat>
+  exs oks: List<&2, Bool>
+  for known: {End.is_known(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), oks)) == True{} : Bool}
+  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), oks)) : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, rounds, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}
+
+3. law a_run_ends_with_enough_memory: is stronger. The same space and fuel guarantees cover all open varying-width drivers. The old driver embeds by pairing every turns value with its fixed k. No extra premise, loss or machine outcome. No frozen hash yet, these three Link laws have no individual entry by that name in 44b0df73 frozen/laws.txt. Include them in the audit under the SPIR-V public laws.
+Old at e1acaabf
+# LAW, enough memory: when frames fit in Pages(m) and the driver is open (accepts modules
+# and grants every grow within m pages), the SPIR-V program gives what Native gives with Nil{}
+law a_run_ends_with_enough_memory:
+  for +c: Rup.Source
+  for +ds: List<&2, Nat>
+  for +most: U32
+  for +w: List<&2, Word(8n)>
+  for valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for +n: Nat
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Word(64n)
+  for +k: Word(16n)
+  for frames_fit: {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Source.bodies(c), 8n)))), Pages(m)) == True{} : Bool}
+  for known: {End.is_known(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), Nil{})) == True{} : Bool}
+  exs f: Nat
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +turns: List<&2, Nat>
+  for +order: List<&2, Nat>
+  for grants: {Sv.Spirv.grants(grows) == True{} : Bool}
+  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), Nil{})) : Oc.Outcome}
+New on 3a
+# LAW, enough memory: when frames fit in Pages(m) and the driver is open (accepts modules
+# and grants every grow within m pages), the SPIR-V program gives what Native gives with Nil{}
+law a_run_ends_with_enough_memory:
+  for +c: Rup.Source
+  for +ds: List<&2, Nat>
+  for +most: U32
+  for +w: List<&2, Word(8n)>
+  for valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for +n: Nat
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Word(64n)
+  for +k: Word(16n)
+  for frames_fit: {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Source.bodies(c), 8n)))), Pages(m)) == True{} : Bool}
+  for known: {End.is_known(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), Nil{})) == True{} : Bool}
+  exs f: Nat
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +rounds: List<&2, Sv.Spirv.Round>
+  for +order: List<&2, Nat>
+  for grants: {Sv.Spirv.grants(grows) == True{} : Bool}
+  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, rounds, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), Nil{})) : Oc.Outcome}
+
+Program and theorem audit for 13a69a21 against main 44b0df73. Read CI milestones. No regeneration or refreeze in this pass.
+
+Program.gives.of and Program.gives are CHANGED to Session.gives.of and Session.gives.
+OLD src/Program/impl.bend at 44b0df73, with the result decoder
+def Program.result.if(ok: Bool, v: Bk.Term) -> Maybe<&2, List<&2, Word(8n)>>:
+  match ok:
+    case True{}:
+      Program.unbytes(v)
+    case False{}:
+      None{}
+
+def Program.result(ds: List<&2, Bk.Def>, r: Maybe<Bk.Term>) -> Maybe<&2, List<&2, Word(8n)>>:
+  match r:
+    case None{}:
+      None{}
+    case Some{+v}:
+      Program.result.if(El.Eval.vals(ds, v, False{}), v)
+
+def Program.gives.of(r: Maybe<List<&2, Bk.Def>>, i: List<&2, Word(8n)>, n: Nat) -> Maybe<&2, List<&2, Word(8n)>>:
+  match r:
+    case None{}:
+      None{}
+    case Some{+ds}:
+      Program.result(ds, El.Eval.steps(n, ds, Program.start(i)))
+
+def Program.gives(p: List<&2, Word(8n)>, i: List<&2, Word(8n)>, n: Nat) -> Maybe<&2, List<&2, Word(8n)>>:
+  Program.gives.of(Bk.Book.read(p), i, n)
+
+NEW src/Session/impl.bend at 13a69a21, with turn and decode logic
+def Session.unstep.or_do(bs: Maybe<&2, List<&2, Word(8n)>>, t: Bk.Term) -> Maybe<&2, Session.Step>:
+  match bs:
+    case Some{out}:
+      Some{Session.Step.halt{out}}
+    case None{}:
+      Session.unstep.from_do(Session.unstep.as_do(t))
+
+def Session.unstep(+t: Bk.Term) -> Maybe<&2, Session.Step>:
+  Session.unstep.or_do(Pg.Program.unbytes(t), t)
+
+def Session.step_of.if(ok: Bool, v: Bk.Term) -> Maybe<&2, Session.Step>:
+  match ok:
+    case True{}:
+      Session.unstep(v)
+    case False{}:
+      None{}
+
+def Session.step_of(ds: List<&2, Bk.Def>, r: Maybe<Bk.Term>) -> Maybe<&2, Session.Step>:
+  match r:
+    case None{}:
+      None{}
+    case Some{+v}:
+      Session.step_of.if(El.Eval.vals(ds, v, False{}), v)
+
+def Session.trace.cons(req: List<&2, Word(8n)>, tr: Maybe<&2, Session.Trace>) -> Maybe<&2, Session.Trace>:
+  match tr:
+    case None{}:
+      None{}
+    case Some{Session.Trace.halt{reqs, out}}:
+      Some{Session.Trace.halt{Con{req, reqs}, out}}
+    case Some{Session.Trace.yield{reqs}}:
+      Some{Session.Trace.yield{Con{req, reqs}}}
+
+def Session.resume(k: Bk.Term, resp: List<&2, Word(8n)>) -> Bk.Term:
+  Bk.Term.App{Bk.Quan.Q1{}, k, Pg.Program.bytes(resp)}
+
+def Session.gives.turn(
+  +ds: List<&2, Bk.Def>,
+  rs: List<&2, List<&2, Word(8n)>>,
+  st: Maybe<&2, Session.Step>,
+  ns: List<&2, Nat>
+) -> Maybe<&2, Session.Trace>:
+  match rs st:
+    case _ None{}:
+      None{}
+    case _ Some{Session.Step.halt{out}}:
+      Some{Session.Trace.halt{[], out}}
+    case Nil{} Some{Session.Step.do{req, _}}:
+      Some{Session.Trace.yield{[req]}}
+    case Con{r, rs2} Some{Session.Step.do{req, k}}:
+      match ns:
+        case Nil{}:
+          None{}
+        case Con{n, ns2}:
+          Session.trace.cons(req,
+            Session.gives.turn(ds, rs2, Session.step_of(ds, El.Eval.steps(n, ds, Session.resume(k, r))), ns2))
+
+def Session.gives.of(
+  r: Maybe<List<&2, Bk.Def>>,
+  ns: List<&2, Nat>,
+  i: List<&2, Word(8n)>,
+  rs: List<&2, List<&2, Word(8n)>>
+) -> Maybe<&2, Session.Trace>:
+  match r ns:
+    case Some{+ds} Con{n0, ns2}:
+      Session.gives.turn(ds, rs, Session.step_of(ds, El.Eval.steps(n0, ds, Pg.Program.start(i))), ns2)
+    case _ _:
+      None{}
+
+def Session.gives(
+  p: List<&2, Word(8n)>,
+  i: List<&2, Word(8n)>,
+  rs: List<&2, List<&2, Word(8n)>>,
+  ns: List<&2, Nat>
+) -> Maybe<&2, Session.Trace>:
+  Session.gives.of(Bk.Book.read(p), ns, i, rs)
+
+Meaning. With rs = [] and ns = [n], old Some{out} is equivalent to new Some{Session.Trace.halt{[], out}}. Same book parse and exact step count. Both call Eval.vals with False. Session.unstep recognizes Program.unbytes first and can yield only in the old no-output case. Yield never counts as an output. The initial halt neither consumes nor fabricates a response. This is the case of Turns.trace_halt at src/Joining/Turns.lean:326. Extra turns extend the promise to ordered request traces. The additional trace theorem still needs its Lean declaration and actual trusted definitions.
+
+Program.largest.of, Program.largest and Program.need are CHANGED to Session.largest.of, Session.largest and Session.need.
+OLD src/Program/impl.bend at 44b0df73
+def Program.largest.of(r: Maybe<List<&2, Bk.Def>>, i: List<&2, Word(8n)>, n: Nat) -> Nat:
+  match r:
+    case None{}:
+      0n
+    case Some{ds}:
+      Program.largest.go(n, ds, Program.start(i))
+
+def Program.largest(p: List<&2, Word(8n)>, i: List<&2, Word(8n)>, n: Nat) -> Nat:
+  Program.largest.of(Bk.Book.read(p), i, n)
+
+def Program.need(+p: List<&2, Word(8n)>, i: List<&2, Word(8n)>, n: Nat) -> Nat:
+  Nat.add(Nat.mul(64n, Nat.add(Program.size(p), Program.largest(p, i, n))), 16777216n)
+
+NEW src/Session/impl.bend at 13a69a21
+def Session.largest.turn(
+  +ds: List<&2, Bk.Def>,
+  rs: List<&2, List<&2, Word(8n)>>,
+  st: Maybe<&2, Session.Step>,
+  ns: List<&2, Nat>
+) -> Nat:
+  match rs st:
+    case Con{r, rs2} Some{Session.Step.do{_, k}}:
+      match ns:
+        case Nil{}:
+          0n
+        case Con{+n, ns2}:
+          +t = Session.resume(k, r)
+          Nat.max(Pg.Program.largest.go(n, ds, t),
+            Session.largest.turn(ds, rs2, Session.step_of(ds, El.Eval.steps(n, ds, t)), ns2))
+    case _ _:
+      0n
+
+def Session.largest.of(
+  r: Maybe<List<&2, Bk.Def>>,
+  ns: List<&2, Nat>,
+  i: List<&2, Word(8n)>,
+  rs: List<&2, List<&2, Word(8n)>>
+) -> Nat:
+  match r ns:
+    case Some{+ds} Con{+n0, ns2}:
+      +t0 = Pg.Program.start(i)
+      Nat.max(Pg.Program.largest.go(n0, ds, t0),
+        Session.largest.turn(ds, rs, Session.step_of(ds, El.Eval.steps(n0, ds, t0)), ns2))
+    case _ _:
+      0n
+
+def Session.largest(
+  p: List<&2, Word(8n)>,
+  i: List<&2, Word(8n)>,
+  rs: List<&2, List<&2, Word(8n)>>,
+  ns: List<&2, Nat>
+) -> Nat:
+  Session.largest.of(Bk.Book.read(p), ns, i, rs)
+
+def Session.need(
+  +p: List<&2, Word(8n)>,
+  i: List<&2, Word(8n)>,
+  rs: List<&2, List<&2, Word(8n)>>,
+  ns: List<&2, Nat>
+) -> Nat:
+  Nat.add(Nat.mul(64n, Nat.add(Pg.Program.size(p), Session.largest(p, i, rs, ns))), 16777216n)
+
+Meaning. For rs = [] and ns = [n], Session.largest.turn returns 0 in every case. The maximum of the former largest.go and 0 is exactly the former largest.go. Parse failure remains 0. The factor 64 and additive 16777216 are unchanged. Later turns with supplied responses contribute their largest intermediates by maximum. The old single-run memory premise is sufficient, as witnessed by fits_one in src/Joining/Turns.lean:443. This does not give permission to move the space bound for helpers.
+
+Lean declarations, signatures checked against source. The following digests are what CI reports, pending review of the transitive definitions. A digest difference is not permission to refreeze.
+
+no_wrong_result in src/Joining/Compiler.lean
+OLD 870ee90c5f445eb8   NEW b28288965337b364
+Identical literal declaration on both revisions
+sound theorem no_wrong_result (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k))
+    (hr : Runs B (wasmRun f w i e) (resultOf o)) :
+    ∃ n, Gives bk i o n
+
+no_other_failure in src/Joining/Compiler.lean
+OLD 6bcf6fa8758f34d9   NEW 296fc77d164845c6
+Identical literal declaration on both revisions
+sound theorem no_other_failure (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k)) (hg : Gives bk i o n) :
+    ∃ f, ∀ gs a cs x, ∃ r ∈ [resultOf o, outOfMemory, outOfStack, refused],
+      Runs B (wasmRun f w i ⟨m, gs, a, cs, x⟩) r
+
+enough_memory in src/Joining/Compiler.lean
+OLD 3224cc23eb7b43e1   NEW 90dbae499082e03d
+Identical literal declaration on both revisions
+sound theorem enough_memory (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k)) (hg : Gives bk i o n)
+    (hm : need bk i n ≤ memory m) :
+    ∃ f, ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x, Runs B (wasmRun f w i ⟨m, [], true, cs, x⟩) (resultOf o)
+
+in_subset in src/Joining/Compiler.lean
+OLD 655bbd5feadda1b4   NEW 3237a58df586aff8
+Identical literal declaration on both revisions
+sound theorem in_subset (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k)) :
+    ¬ Runs B (wasmRun f w i e) unsupported
+
+trusted_binary in src/Joining/SelfHost.lean
+OLD 5d0c7a05d6b7ebf8   NEW 91a9c0246cdd3d26
+Identical literal declaration on both revisions
+sound theorem trusted_binary (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
+    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (hw : Runs B (wasmRun f wc (write (prune bk)) e) (resultOf w)) :
+    (∀ f' e' o, Runs B (wasmRun f' w i e') (resultOf o) → ∃ n, Gives bk i o n) ∧
+    (∀ o n m', Gives bk i o n → ∃ f', ∀ gs a cs x, ∃ r ∈ [resultOf o, outOfMemory, outOfStack, refused],
+      Runs B (wasmRun f' w i ⟨m', gs, a, cs, x⟩) r) ∧
+    (∀ o n m', Gives bk i o n → need (prune bk) i n ≤ memory m' →
+      ∃ f', ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x, Runs B (wasmRun f' w i ⟨m', [], true, cs, x⟩) (resultOf o)) ∧
+    (∀ f' e', ¬ Runs B (wasmRun f' w i e') unsupported)
+
+Still to audit before accepting: the definitions of Trusted, resultOf, wasmRun, outcomeOf, the old and new engine observation, proof of semantic conservativity through Turns, hashes after generation and the four trace declarations. No theorem statement for no_wrong_trace exists yet at this revision. It is absent, not a moved theorem.
+
+Bend source for CI milestones on 13a69a21
+Read with git show at 44b0df73 (old, main) and 13a69a21 (new, PR 52).
+Scope is the 34 named WASM and Session entries of the trusted book and main of the server.
+These are source comparisons. No refreeze, generation, proof run or trusted check was run for this list.
+Identical declarations are printed once with both locations. Each changed declaration has both texts.
+Extra declarations show how the generic replacements apply to WASM. They are evidence for the listed names.
+The three .arms definitions come from their type declarations. Their exact Bend sources are the types shown.
+The regenerated Lean terms and specialization suffixes still need inspection on the joined commit.
+
+WASM BUILD AND LINKER
+
+1. Def.obj
+Changed. The object type is now explicit. Wk.Out.obj at Ob.Obj still returns the first field of Known.out on Some and the function still gives None when the definition is absent.
+
+OLD src/Compiler/Wasm/Build/spec.bend lines 278–283
+def Def.obj(kn: Bd.Known, s: Nt.Side, d: Maybe<&2, Bk.Def>) -> Maybe<&2, Ob.Obj>:
+  match d:
+    case Some{+d0}:
+      Some{Bui.Out.obj(Bui.Known.out(kn, s, d0))}
+    case None{}:
+      None{}
+
+NEW src/Targets/Wasm/Build/spec.bend lines 279–284
+def Def.obj(kn: Bd.Known, s: Nt.Side, d: Maybe<&2, Bk.Def>) -> Maybe<&2, Ob.Obj>:
+  match d:
+    case Some{+d0}:
+      Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(kn, s, d0))}
+    case None{}:
+      None{}
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 26–29
+def Out.obj(o: Out) -> Ob.Obj:
+  match o:
+    case Out{ob, _, _}:
+      ob
+
+New dependency src/Targets/shared/walk.bend lines 31–34
+def Out.obj(-O: Data, o: Out<O>) -> O:
+  match o:
+    case Out{ob, _, _}:
+      ob
+
+New dependency src/Targets/Wasm/Build/impl.bend lines 26–27
+def Known.out(kn: Bui.Known, s: Nt.Side, d: Bk.Def) -> Wk.Out<Ob.Obj>:
+  Wk.Known.out(~Ob.Obj, ~Ob.Obj.of, kn, s, d)
+
+2. Num.fn
+Changed qualifier. Homes.get moved unchanged to shared homes. Runtime numbers remain u converted to U32. The other case looks up the same side and key in the same members table and takes slot u of the same function list.
+
+OLD src/Compiler/Wasm/Link/numbers.bend lines 67–72
+def Num.fn(l: Lk.Linked, h: Nt.Home, u: Nat) -> U32:
+  match h:
+    case Nt.Home.rt{}:
+      U32.from_nat(u)
+    case Nt.Home.def{s, k}:
+      Ob.Fns.at(Lk.Member.fns(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l))), u)
+
+NEW src/Targets/Wasm/Link/numbers.bend lines 69–74
+def Num.fn(l: Lk.Linked, h: Nt.Home, u: Nat) -> U32:
+  match h:
+    case Nt.Home.rt{}:
+      U32.from_nat(u)
+    case Nt.Home.def{s, k}:
+      Ob.Fns.at(Lk.Member.fns(Hm.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l))), u)
+
+Old dependency src/Compiler/Wasm/Link/impl.bend lines 997–1002
+def Homes.get(-V: Data, h: Nt.Home, ms: Homes<V>) -> Maybe<&2, V>:
+  match h:
+    case Nt.Home.def{s, k}:
+      Nm.Trie.get(V, k, Homes.side(V, s, ms))
+    case Nt.Home.rt{}:
+      None{}
+
+New dependency src/Targets/shared/homes.bend lines 27–32
+def Homes.get(-V: Data, h: Nt.Home, ms: Homes<V>) -> Maybe<&2, V>:
+  match h:
+    case Nt.Home.def{s, k}:
+      Nm.Trie.get(V, k, Homes.side(V, s, ms))
+    case Nt.Home.rt{}:
+      None{}
+
+3. Num.label
+Changed qualifier. Label.number moved unchanged to shared label. Hash, full key, labels table, first entry and collision lookup all stay the same.
+
+OLD src/Compiler/Wasm/Link/numbers.bend lines 75–76
+def Num.label(l: Lk.Linked, +k: List<&2, Word(8n)>) -> U32:
+  Lk.Label.number(Nm.Name.hash(k), k, Lk.Linked.labels(l))
+
+NEW src/Targets/Wasm/Link/numbers.bend lines 77–78
+def Num.label(l: Lk.Linked, +k: List<&2, Word(8n)>) -> U32:
+  Lb.Label.number(Nm.Name.hash(k), k, Lk.Linked.labels(l))
+
+Old dependency src/Compiler/Wasm/Link/impl.bend lines 1231–1233
+def Label.number(h: U32, +k: List<&2, Word(8n)>, +ls: Labels) -> U32:
+  +c = Label.cell(h)
+  Label.index.if(Uses.is_first(Labels.at(ls, c), k), U32.or(4194304, c), u => Label.index(Labels.others(ls), k, 0))
+
+New dependency src/Targets/shared/label.bend lines 219–221
+def Label.number(h: U32, +k: List<&2, Word(8n)>, +ls: Labels) -> U32:
+  +c = Label.cell(h)
+  Label.index.if(Uses.is_first(Labels.at(ls, c), k), U32.or(4194304, c), u => Label.index(Labels.others(ls), k, 0))
+
+4. the_log_is_the_truth
+Changed projection names. The quantifiers over fuel, book, side and definition and the existential log are identical. The first obligation still requires Log.Perm of the optimizer log. The second still requires zero-fuel replay to return exactly the optimizer object. Wk.Out.log and Wk.Out.obj project the same fields of Ob.Obj output. Known.out still builds the object with Ob.Obj.of and keeps the log from Bd.Def.opt.
+
+OLD src/Compiler/Wasm/Build/spec.bend lines 70–77
+law the_log_is_the_truth:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +s: Nt.Side
+  for +d: Bk.Def
+  exs lg: Maybe<&2, List<&2, Dr.Choice>>
+  Log.Perm(Bui.Out.log(Bui.Known.out(Bd.Known.of(n, ds), s, d)), lg) &
+    {Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Bui.Out.obj(Bui.Known.out(Bd.Known.of(n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+
+NEW src/Targets/Wasm/Build/spec.bend lines 71–78
+law the_log_is_the_truth:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +s: Nt.Side
+  for +d: Bk.Def
+  exs lg: Maybe<&2, List<&2, Dr.Choice>>
+  Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(Bd.Known.of(n, ds), s, d)), lg) &
+    {Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Bd.Known.of(n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 31–34
+def Out.log(o: Out) -> Maybe<&2, List<&2, Dr.Choice>>:
+  match o:
+    case Out{_, lg, _}:
+      lg
+
+New dependency src/Targets/shared/walk.bend lines 36–39
+def Out.log(-O: Data, o: Out<O>) -> Maybe<&2, List<&2, Dr.Choice>>:
+  match o:
+    case Out{_, lg, _}:
+      lg
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 50–53
+def Known.out(kn: Bui.Known, s: Nt.Side, +d: Bk.Def) -> Out:
+  match kn:
+    case Bui.Known{n, sg, +ifs, fd}:
+      Def.out(s, n, fd, sg, Bui.Scope.of(Bui.Def.names(d), ifs), Bui.Iface.info(Nm.Trie.get(Bui.Iface, Bui.Def.name(d), ifs)), d)
+
+New dependency src/Targets/shared/walk.bend lines 55–58
+def Known.out(~O: Data, ~of: List<&2, Nt.Fun> -> O, kn: Bd.Known, s: Nt.Side, +d: Bk.Def) -> Out<O>:
+  match kn:
+    case Bd.Known{n, sg, +ifs, fd}:
+      Def.out(~O, ~of, s, n, fd, sg, Bd.Scope.of(Bd.Def.names(d), ifs), Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d)
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 46–47
+def Def.out(s: Nt.Side, n: Nat, fd: Bool, sg: Nm.Trie<Nv.Sig>, +r: Bui.Scope, i: Fc.Info, d: Bk.Def) -> Out:
+  Out.of(Bui.Def.opt(s, n, fd, sg, r, i, d), Bui.Scope.names(r))
+
+New dependency src/Targets/shared/walk.bend lines 51–52
+def Def.out(~O: Data, ~of: List<&2, Nt.Fun> -> O, s: Nt.Side, n: Nat, fd: Bool, sg: Nm.Trie<Nv.Sig>, +r: Bd.Scope, i: Fc.Info, d: Bk.Def) -> Out<O>:
+  Out.of(~O, ~of, Bd.Def.opt(s, n, fd, sg, r, i, d), Bd.Scope.names(r))
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 41–44
+def Out.of(o: Dr.Opt, ks: List<&2, List<&2, Word(8n)>>) -> Out:
+  match o:
+    case Dr.Opt{bs, lg}:
+      Out{Ob.Obj.of(Sl.Home.funs(bs)), lg, ks}
+
+New dependency src/Targets/shared/walk.bend lines 46–49
+def Out.of(~O: Data, ~of: List<&2, Nt.Fun> -> O, o: Dr.Opt, ks: List<&2, List<&2, Word(8n)>>) -> Out<O>:
+  match o:
+    case Dr.Opt{bs, lg}:
+      Out{of(Sl.Home.funs(bs)), lg, ks}
+
+5. Bytes.build
+Changed. WASM supplies its own runtime, module builders and status module to shared code. The identical byte limit now runs before parsing. False gives memory regardless of parse result, as before. True parses the same bytes with Bk.Book.read and enters Bytes.build.of. This changes when a rejected book is parsed. It leaves the returned status or module unchanged.
+
+OLD src/Compiler/Wasm/Build/impl.bend lines 229–230
+def Bytes.build(n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Bytes.build.of(Bui.Own{}, Bui.Bytes.are_few(p, 0), n, Bk.Book.read(p))
+
+NEW src/Targets/Wasm/Build/impl.bend lines 104–105
+def Bytes.build(n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Tb.Bytes.build(~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, Bui.Own{}, n, p)
+
+New dependency src/Targets/shared/build.bend lines 84–89
+def Bytes.build(~O: Data, ~R: Data, ~own: O -> R,
+  ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  o: O, n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Bytes.build.read(~O, ~R, ~own, ~fast, ~plain, ~status, o, Bd.Bytes.are_few(p, 0), n, p)
+
+New dependency src/Targets/shared/build.bend lines 73–82
+def Bytes.build.read(~O: Data, ~R: Data, ~own: O -> R,
+  ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  o: O, few: Bool, n: Nat, p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match few:
+    case False{}:
+      status(own(o), Nt.Status.memory())
+    case True{}:
+      Bytes.build.of(~O, ~R, ~own, ~fast, ~plain, ~status, o, True{}, n, Bk.Book.read(p))
+
+Old dependency src/Compiler/Build/impl.bend lines 394–395
+def Bytes.are_few(p: List<&2, Word(8n)>, n: U32) -> Bool:
+  Bytes.few.go(p, True{}, n)
+
+New dependency src/Compiler/Build/impl.bend lines 394–395
+def Bytes.are_few(p: List<&2, Word(8n)>, n: U32) -> Bool:
+  Bytes.few.go(p, True{}, n)
+
+6. Bytes.build.of
+Changed. Instantiate the shared template with Own.runtime, Book.module twice and Status.module. False still means memory, True with None still means none, and True with Some still builds at n from those definitions. The build still first tries the optimized book, then the plain book, then memory. The shared code must remain covered by the trusted comparison.
+
+OLD src/Compiler/Wasm/Build/impl.bend lines 218–225
+def Bytes.build.of(+o: Bui.Own, few: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
+  match few ds:
+    case False{} _:
+      Status.module(Own.runtime(o), Nt.Status.memory())
+    case True{} None{}:
+      Status.module(Own.runtime(o), Nt.Status.none())
+    case True{} Some{ds0}:
+      Book.build(Own.runtime(o), n, ds0)
+
+NEW src/Targets/Wasm/Build/impl.bend lines 99–100
+def Bytes.build.of(+o: Bui.Own, few: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
+  Tb.Bytes.build.of(~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, o, few, n, ds)
+
+New dependency src/Targets/shared/build.bend lines 59–70
+def Bytes.build.of(~O: Data, ~R: Data, ~own: O -> R,
+  ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  +o: O, few: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
+  match few ds:
+    case False{} _:
+      status(own(o), Nt.Status.memory())
+    case True{} None{}:
+      status(own(o), Nt.Status.none())
+    case True{} Some{ds0}:
+      Book.build(~R, ~fast, ~plain, ~status, own(o), n, ds0)
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 198–200
+def Book.build(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
+  +t = Bui.Defs.of(ds)
+  Book.build.of(rt, t, Bui.Known.of.in(n, ds, t))
+
+New dependency src/Targets/shared/build.bend lines 41–46
+def Book.build(~R: Data, ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  rt: R, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
+  +t = Bd.Defs.of(ds)
+  Book.build.of(~R, ~fast, ~plain, ~status, rt, t, Bd.Known.of.in(n, ds, t))
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 186–187
+def Book.build.of(+rt: Ob.Obj, +ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Word(8n)>:
+  Bui.Module.first(Book.module(rt, ds, kn), u => Bui.Module.first(Book.module(rt, ds, Bui.Known.plain(kn)), v => Status.module(rt, Nt.Status.memory())))
+
+New dependency src/Targets/shared/build.bend lines 29–33
+def Book.build.of(~R: Data, ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  +rt: R, +ds: Nm.Trie<Bk.Def>, +kn: Bd.Known) -> List<&2, Word(8n)>:
+  Wk.Book.build(~R, ~fast, ~plain, ~status, rt, ds, kn)
+
+New dependency src/Targets/shared/walk.bend lines 150–152
+def Book.build(~R: Data, ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>, ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>, ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  +rt: R, +ds: Nm.Trie<Bk.Def>, +kn: Bd.Known) -> List<&2, Word(8n)>:
+  Bd.Module.first(fast(rt, ds, kn), u => Bd.Module.first(plain(rt, ds, Bd.Known.plain(kn)), v => status(rt, Nt.Status.memory())))
+
+COMPILE SERVER AND WIRE
+
+7. Bool.byte
+Moved unchanged. A true choice is 1 and a false choice is 0.
+
+OLD src/Session/Server/impl.bend lines 250–255
+NEW src/Shared/wire.bend lines 43–48
+def Bool.byte(b: Bool) -> U32:
+  match b:
+    case True{}:
+      1
+    case False{}:
+      0
+
+8. Choices.put
+Changed. The implementation forwards to the shared server. A choice still writes its boolean byte, its name length in four little-endian bytes, the name, then the rest in order. Put.lp.rev increments once per input byte from zero, giving the same low 32 bits as converting the length to U32. Put.lp.cat prepends the reversed name one byte at a time to restore its original order.
+
+OLD src/Session/Server/impl.bend lines 258–263
+def Choices.put(cs: List<&2, Dr.Choice>) -> List<&2, Word(8n)>:
+  match cs:
+    case Nil{}:
+      Nil{}
+    case Con{Dr.Choice{+k, u}, rest}:
+      Put(Bool.byte(u), Put.number(U32.from_nat(List.length(&2, Word(8n), k)), List.append(&2, Word(8n), k, Choices.put(rest))))
+
+NEW src/Session/Server/impl.bend lines 110–111
+def Choices.put(cs: List<&2, Dr.Choice>) -> List<&2, Word(8n)>:
+  Sc.Choices.put(cs)
+
+New dependency src/Session/Server/core.bend lines 211–216
+def Choices.put(cs: List<&2, Dr.Choice>) -> List<&2, Word(8n)>:
+  match cs:
+    case Nil{}:
+      Nil{}
+    case Con{Dr.Choice{+k, u}, rest}:
+      Wi.Put.bool(u, Wi.Put.lp(k, Choices.put(rest)))
+
+New dependency src/Shared/wire.bend lines 50–51
+def Put.bool(b: Bool, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Put(Bool.byte(b), r)
+
+New dependency src/Shared/wire.bend lines 18–19
+type PutLp is Data:
+  PutLp{len: U32, rev: List<&2, Word(8n)>}
+
+New dependency src/Shared/wire.bend lines 40–41
+def Put.lp(bs: List<&2, Word(8n)>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Put.lp.fin(Put.lp.rev(bs, 0, Nil{}), r)
+
+New dependency src/Shared/wire.bend lines 21–26
+def Put.lp.rev(bs: List<&2, Word(8n)>, n: U32, acc: List<&2, Word(8n)>) -> PutLp:
+  match bs:
+    case Nil{}:
+      PutLp{n, acc}
+    case Con{b, rest}:
+      Put.lp.rev(rest, U32.add(n, 1), Con{b, acc})
+
+New dependency src/Shared/wire.bend lines 35–38
+def Put.lp.fin(p: PutLp, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match p:
+    case PutLp{n, rev}:
+      Put.u32(n, Put.lp.cat(rev, r))
+
+New dependency src/Shared/wire.bend lines 28–33
+def Put.lp.cat(rev: List<&2, Word(8n)>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match rev:
+    case Nil{}:
+      r
+    case Con{b, rest}:
+      Put.lp.cat(rest, Con{b, r})
+
+9. Cmd
+Moved to core. Only comments left the declaration. The same nine constructors occur in the same order with the same fields.
+
+OLD src/Session/Server/impl.bend lines 55–71
+type Cmd is Data:
+  # take the book whose bytes are p in place of the one at hand
+  Cmd.load{p: List<&2, Word(8n)>}
+  # take the defs of the book whose bytes are p in place of those with their names
+  Cmd.upsert{p: List<&2, Word(8n)>}
+  # remove the def k
+  Cmd.remove{k: List<&2, Word(8n)>}
+  Cmd.compile{}
+  # the next part of the module
+  Cmd.next{}
+  # what the optimizer decided for the side s of the def k
+  Cmd.log{s: Nt.Side, k: List<&2, Word(8n)>}
+  # which sides the last compile made
+  Cmd.work{}
+  Cmd.halt{}
+  # bytes that are no command
+  Cmd.bad{}
+
+NEW src/Session/Server/core.bend lines 49–58
+type Cmd is Data:
+  Cmd.load{p: List<&2, Word(8n)>}
+  Cmd.upsert{p: List<&2, Word(8n)>}
+  Cmd.remove{k: List<&2, Word(8n)>}
+  Cmd.compile{}
+  Cmd.next{}
+  Cmd.log{s: Nt.Side, k: List<&2, Word(8n)>}
+  Cmd.work{}
+  Cmd.halt{}
+  Cmd.bad{}
+
+10. Cmd.arms
+Generated from Cmd. The generating declaration above retains every case and payload in order. The defining file moved from Session/Server/impl to Session/Server/core.
+
+OLD generator in src/Session/Server/impl.bend lines 55–71
+NEW generator in src/Session/Server/core.bend lines 49–58
+Exact old and new source under Cmd above.
+
+11. Cmd.if
+Changed to shared If at Cmd. It calls only the selected continuation with Unit, yes on True and no on False.
+
+OLD src/Session/Server/impl.bend lines 220–225
+def Cmd.if(is_it: Bool, c: Unit -> Cmd, other: Unit -> Cmd) -> Cmd:
+  match is_it:
+    case True{}:
+      c(Unit{})
+    case False{}:
+      other(Unit{})
+
+NEW src/Shared/ctrl.bend lines 9–14
+def If(~A: Data, hit: Bool, yes: Unit -> A, no: Unit -> A) -> A:
+  match hit:
+    case True{}:
+      yes(Unit{})
+    case False{}:
+      no(Unit{})
+
+12. Cmd.log.read
+Moved unchanged. Empty input gives bad, otherwise byte 118 selects value and the rest is the name.
+
+OLD src/Session/Server/impl.bend lines 213–218
+NEW src/Session/Server/core.bend lines 187–192
+def Cmd.log.read(p: List<&2, Word(8n)>) -> Cmd:
+  match p:
+    case Con{b, k}:
+      Cmd.log{Side.read(U32.is_eq(Sd.Byte.to_u32(b), 118)), k}
+    case Nil{}:
+      Cmd.bad{}
+
+13. Cmd.of
+Changed to Ct.If at Cmd. The byte tests are still 76, 85, 82, 67, 71, 78, 72 and 87 in order, with the same command, payload and bad default.
+
+OLD src/Session/Server/impl.bend lines 227–235
+def Cmd.of(+b: U32, +p: List<&2, Word(8n)>) -> Cmd:
+  Cmd.if(U32.is_eq(b, 76), u => Cmd.load{p}, u =>
+    Cmd.if(U32.is_eq(b, 85), u => Cmd.upsert{p}, u =>
+      Cmd.if(U32.is_eq(b, 82), u => Cmd.remove{p}, u =>
+        Cmd.if(U32.is_eq(b, 67), u => Cmd.compile{}, u =>
+          Cmd.if(U32.is_eq(b, 71), u => Cmd.log.read(p), u =>
+            Cmd.if(U32.is_eq(b, 78), u => Cmd.next{}, u =>
+              Cmd.if(U32.is_eq(b, 72), u => Cmd.halt{}, u =>
+                Cmd.if(U32.is_eq(b, 87), u => Cmd.work{}, u => Cmd.bad{}))))))))
+
+NEW src/Session/Server/core.bend lines 194–202
+def Cmd.of(+b: U32, +p: List<&2, Word(8n)>) -> Cmd:
+  Ct.If(~Cmd, U32.is_eq(b, 76), u => Cmd.load{p}, u =>
+    Ct.If(~Cmd, U32.is_eq(b, 85), u => Cmd.upsert{p}, u =>
+      Ct.If(~Cmd, U32.is_eq(b, 82), u => Cmd.remove{p}, u =>
+        Ct.If(~Cmd, U32.is_eq(b, 67), u => Cmd.compile{}, u =>
+          Ct.If(~Cmd, U32.is_eq(b, 71), u => Cmd.log.read(p), u =>
+            Ct.If(~Cmd, U32.is_eq(b, 78), u => Cmd.next{}, u =>
+              Ct.If(~Cmd, U32.is_eq(b, 72), u => Cmd.halt{}, u =>
+                Ct.If(~Cmd, U32.is_eq(b, 87), u => Cmd.work{}, u => Cmd.bad{}))))))))
+
+14. Cmd.read
+Moved unchanged. The old entry now forwards to it. The first byte still selects the command and an empty list remains bad.
+
+OLD src/Session/Server/impl.bend lines 237–242
+NEW src/Session/Server/core.bend lines 204–209
+def Cmd.read(p: List<&2, Word(8n)>) -> Cmd:
+  match p:
+    case Con{b, rest}:
+      Cmd.of(Sd.Byte.to_u32(b), rest)
+    case Nil{}:
+      Cmd.bad{}
+
+New dependency src/Session/Server/impl.bend lines 107–108
+def Cmd.read(p: List<&2, Word(8n)>) -> Sc.Cmd:
+  Sc.Cmd.read(p)
+
+15. Live
+Moved unchanged. Do carries one reply and the next request function. End has no fields.
+
+OLD src/Session/Server/impl.bend lines 329–331
+NEW src/Session/Server/core.bend lines 285–287
+type Live is Type:
+  Do{r: List<&2, Word(8n)>, k: List<&2, Word(8n)> -> Live}
+  End{}
+
+16. Live.arms
+Generated from Live. Moving the declaration moves its Do and End labels as well as the type. The program-local Do and End in src/server.bend stay local.
+
+OLD generator in src/Session/Server/impl.bend lines 329–331
+NEW generator in src/Session/Server/core.bend lines 285–287
+Exact old and new source under Live above.
+
+17. Live.run
+Changed. The WASM adapter instantiates the shared server with En.Engine, Lk.Patch, Made, Made.put and Server.step. The same n, server state and first request reach a session that ends at zero, otherwise steps once and consumes one turn. Halt still asks once then ends. Do still continues with the next server. See main below for the additional Lean connection required.
+
+OLD src/Session/Server/impl.bend lines 333–334
+def Live.run(n: Nat, sv: Server, q: List<&2, Word(8n)>) -> Live:
+  Server.session(~Live, ~(r => k => Do{r, k}), ~End{}, n, sv, q)
+
+NEW src/Session/Server/impl.bend lines 128–129
+def Live.run(n: Nat, sv: Sc.Server<En.Engine, Lk.Patch>, q: List<&2, Word(8n)>) -> Sc.Live:
+  Sc.Live.run(~En.Engine, ~Lk.Patch, ~Made, ~Made.put, ~Server.step, n, sv, q)
+
+New dependency src/Session/Server/core.bend lines 289–292
+def Live.run(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> List<&2, Word(8n)> -> List<&2, Word(8n)>,
+  ~step: Server<E, P> -> Cmd -> Turn<E, P, M>,
+  n: Nat, sv: Server<E, P>, q: List<&2, Word(8n)>) -> Live:
+  Server.session(~E, ~P, ~M, ~put_m, ~step, ~Live, ~(r => k => Do{r, k}), ~End{}, n, sv, q)
+
+Old dependency src/Session/Server/impl.bend lines 321–326
+def Server.session(~L: Type, ~ask: List<&2, Word(8n)> -> (List<&2, Word(8n)> -> L) -> L, ~end: L, n: Nat, sv: Server, q: List<&2, Word(8n)>) -> L:
+  match n:
+    case 0n:
+      end
+    case 1n+m:
+      Turn.session(~L, ~ask, ~end, Server.step(sv, Cmd.read(q)), next => r => Server.session(~L, ~ask, ~end, m, next, r))
+
+New dependency src/Session/Server/impl.bend lines 125–126
+def Server.session(~L: Type, ~ask: List<&2, Word(8n)> -> (List<&2, Word(8n)> -> L) -> L, ~end: L, n: Nat, sv: Sc.Server<En.Engine, Lk.Patch>, q: List<&2, Word(8n)>) -> L:
+  Sc.Server.session(~En.Engine, ~Lk.Patch, ~Made, ~Made.put, ~Server.step, ~L, ~ask, ~end, n, sv, q)
+
+New dependency src/Session/Server/core.bend lines 275–283
+def Server.session(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> List<&2, Word(8n)> -> List<&2, Word(8n)>,
+  ~step: Server<E, P> -> Cmd -> Turn<E, P, M>,
+  ~L: Type, ~ask: List<&2, Word(8n)> -> (List<&2, Word(8n)> -> L) -> L, ~end: L,
+  n: Nat, sv: Server<E, P>, q: List<&2, Word(8n)>) -> L:
+  match n:
+    case 0n:
+      end
+    case 1n+m:
+      Turn.session(~E, ~P, ~M, ~put_m, ~L, ~ask, ~end, step(sv, Cmd.read(q)), next => r => Server.session(~E, ~P, ~M, ~put_m, ~step, ~L, ~ask, ~end, m, next, r))
+
+Old dependency src/Session/Server/impl.bend lines 313–318
+def Turn.session(~L: Type, ~ask: List<&2, Word(8n)> -> (List<&2, Word(8n)> -> L) -> L, ~end: L, t: Turn, go: Server -> List<&2, Word(8n)> -> L) -> L:
+  match t:
+    case Turn.halt{r}:
+      ask(Reply.put(r), q => end)
+    case Turn.do{r, sv}:
+      ask(Reply.put(r), go(sv))
+
+New dependency src/Session/Server/core.bend lines 266–273
+def Turn.session(~E: Data, ~P: Data, ~M: Data, ~put_m: M -> List<&2, Word(8n)> -> List<&2, Word(8n)>,
+  ~L: Type, ~ask: List<&2, Word(8n)> -> (List<&2, Word(8n)> -> L) -> L, ~end: L,
+  t: Turn<E, P, M>, go: Server<E, P> -> List<&2, Word(8n)> -> L) -> L:
+  match t:
+    case Turn.halt{r}:
+      ask(Reply.put(~M, ~put_m, r), q => end)
+    case Turn.do{r, sv}:
+      ask(Reply.put(~M, ~put_m, r), go(sv))
+
+Old dependency src/Session/Server/impl.bend lines 174–193
+def Server.step(sv: Server, c: Cmd) -> Turn:
+  match sv c:
+    case Server{st, rev, ps} Cmd.load{p}:
+      Server.load(Sh.Read.share(Bk.Book.read(p)), st, rev, ps)
+    case Server{st, rev, ps} Cmd.upsert{p}:
+      Server.upsert(Sh.Read.share(Bk.Book.read(p)), st, rev, ps)
+    case Server{st, rev, ps} Cmd.remove{k}:
+      Server.changed(En.Engine.edit([Inc.DefDelta.remove{k}], st), rev, ps)
+    case Server{st, rev, ps} Cmd.compile{}:
+      Server.compiled(En.Engine.compile(st), ps, rev)
+    case Server{st, rev, ps} Cmd.next{}:
+      Server.cut(Patches.cut(ps, Reply.room(), Nil{}), st, rev)
+    case Server{+st, rev, ps} Cmd.log{s, k}:
+      Turn.do{Reply.of(En.Engine.log(st, s, k)), Server{st, rev, ps}}
+    case Server{+st, rev, ps} Cmd.work{}:
+      Turn.do{Reply.made{Engine.made(st)}, Server{st, rev, ps}}
+    case Server{_, rev, _} Cmd.halt{}:
+      Turn.halt{Reply.ack{rev}}
+    case sv0 Cmd.bad{}:
+      Turn.do{Reply.no_command{}, sv0}
+
+New dependency src/Session/Server/impl.bend lines 93–102
+def Server.step(sv: Sc.Server<En.Engine, Lk.Patch>, c: Sc.Cmd) -> Sc.Turn<En.Engine, Lk.Patch, Made>:
+  Sc.Server.step(~En.Engine, ~Lk.Patch, ~Made,
+    ~(ds0 => s => En.Engine.load(ds0, s)),
+    ~(es0 => s => En.Engine.edit(es0, s)),
+    ~Compile.turn,
+    ~(s => sd => k => En.Engine.log(s, sd, k)),
+    ~(s => Engine.made(s)),
+    ~Lk.Patch.room,
+    ~Lk.Patch.put,
+    sv, c)
+
+New dependency src/Session/Server/impl.bend lines 90–91
+def Compile.turn(st: En.Engine, ps: List<&2, Lk.Patch>, rev: U32) -> Sc.Turn<En.Engine, Lk.Patch, Made>:
+  Server.compiled(En.Engine.compile(st), ps, rev)
+
+New dependency src/Session/Server/core.bend lines 148–175
+def Server.step(~E: Data, ~P: Data, ~M: Data,
+  ~en_load: List<&2, Bk.Def> -> E -> E,
+  ~en_edit: List<&2, Inc.DefDelta> -> E -> E,
+  ~en_compile: E -> List<&2, P> -> U32 -> Turn<E, P, M>,
+  ~en_log: E -> Nt.Side -> List<&2, Word(8n)> -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>,
+  ~en_made: E -> List<&2, M>,
+  ~room: P -> Nat,
+  ~put: P -> List<&2, Word(8n)> -> List<&2, Word(8n)>,
+  sv: Server<E, P>, c: Cmd) -> Turn<E, P, M>:
+  match sv c:
+    case Server{st, rev, ps} Cmd.load{p}:
+      Server.load(~E, ~P, ~M, ~en_load, Sh.Read.share(Bk.Book.read(p)), st, rev, ps)
+    case Server{st, rev, ps} Cmd.upsert{p}:
+      Server.upsert(~E, ~P, ~M, ~en_edit, Sh.Read.share(Bk.Book.read(p)), st, rev, ps)
+    case Server{st, rev, ps} Cmd.remove{k}:
+      Server.changed(E, P, M, en_edit([Inc.DefDelta.remove{k}], st), rev, ps)
+    case Server{st, rev, ps} Cmd.compile{}:
+      en_compile(st, ps, rev)
+    case Server{st, rev, ps} Cmd.next{}:
+      Server.cut(~E, ~P, ~M, ~put, Patches.cut(~P, ~room, ps, Reply.room(), Nil{}), st, rev)
+    case Server{+st, rev, ps} Cmd.log{s, k}:
+      Turn.do{Reply.of(M, en_log(st, s, k)), Server{st, rev, ps}}
+    case Server{+st, rev, ps} Cmd.work{}:
+      Turn.do{Reply.made{en_made(st)}, Server{st, rev, ps}}
+    case Server{_, rev, _} Cmd.halt{}:
+      Turn.halt{Reply.ack{rev}}
+    case sv0 Cmd.bad{}:
+      Turn.do{Reply.no_command{}, sv0}
+
+18. Mades.put
+Changed. The shared fold puts each item before the remaining items. The WASM adapter passes its original Made fields, still side, function count, byte count, choice count and the length-prefixed name. The three counts still use U32.from_nat and the name uses the same Put.lp as Choices.put.
+
+OLD src/Session/Server/impl.bend lines 276–282
+def Mades.put(ms: List<&2, Made>) -> List<&2, Word(8n)>:
+  match ms:
+    case Nil{}:
+      Nil{}
+    case Con{Made{s, +k, n, size, cs}, rest}:
+      Put(Side.byte(s), Put.number(U32.from_nat(n), Put.number(U32.from_nat(size), Put.number(U32.from_nat(cs),
+        Put.number(U32.from_nat(List.length(&2, Word(8n), k)), List.append(&2, Word(8n), k, Mades.put(rest)))))))
+
+NEW src/Session/Server/impl.bend lines 116–117
+def Mades.put(ms: List<&2, Made>) -> List<&2, Word(8n)>:
+  Sc.Mades.put(~Made, ~Made.put, ms)
+
+New dependency src/Session/Server/core.bend lines 235–240
+def Mades.put(~M: Data, ~put_m: M -> List<&2, Word(8n)> -> List<&2, Word(8n)>, ms: List<&2, M>) -> List<&2, Word(8n)>:
+  match ms:
+    case Nil{}:
+      Nil{}
+    case Con{m, rest}:
+      put_m(m, Mades.put(~M, ~put_m, rest))
+
+New dependency src/Session/Server/impl.bend lines 40–43
+def Made.put(m: Made, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match m:
+    case Made{s, k, n, size, cs}:
+      Sc.Made.put.fields(s, k, n, size, cs, r)
+
+New dependency src/Session/Server/core.bend lines 227–228
+def Made.put.fields(s: Nt.Side, k: List<&2, Word(8n)>, n: Nat, size: Nat, cs: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Wi.Put(Side.byte(s), Wi.Put.u32(U32.from_nat(n), Wi.Put.u32(U32.from_nat(size), Wi.Put.u32(U32.from_nat(cs), Wi.Put.lp(k, r)))))
+
+19. Put
+Moved unchanged. It still adds the low byte before the existing list.
+
+OLD src/Session/Server/impl.bend lines 244–245
+NEW src/Shared/wire.bend lines 12–13
+def Put(b: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Con{Sd.Byte.from_u32(b), r}
+
+20. Put.number
+Moved and renamed to Put.u32. The body still puts the bytes of x shifted by 0, 8, 16 and 24 bits, in that order.
+
+OLD src/Session/Server/impl.bend lines 247–248
+def Put.number(+x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Put(x, Put(U32.shrn(x, 8n), Put(U32.shrn(x, 16n), Put(U32.shrn(x, 24n), r))))
+
+NEW src/Shared/wire.bend lines 15–16
+def Put.u32(+x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Put(x, Put(U32.shrn(x, 8n), Put(U32.shrn(x, 16n), Put(U32.shrn(x, 24n), r))))
+
+21. Reply
+Changed. The new erased M parameter is the original WASM Made type at this use. Only the made payload varies, and with that substitution all eight cases have the original payloads and order.
+
+OLD src/Session/Server/impl.bend lines 78–93
+type Reply is Data:
+  # the book is changed; rev: how many times so far
+  Reply.ack{rev: U32}
+  # the last part of a module, and one that has others after it
+  Reply.module{p: List<&2, Word(8n)>}
+  Reply.part{p: List<&2, Word(8n)>}
+  # the calls that it put code in place of or left, in their order; None{}: it left
+  # the plain code
+  Reply.log{cs: Maybe<&2, List<&2, Dr.Choice>>}
+  # the sides that the last compile made, the first one first
+  Reply.made{ms: List<&2, Made>}
+  # the program at hand has no such functions, or was not compiled
+  Reply.unknown{}
+  # there is no book in the bytes of the command
+  Reply.no_book{}
+  Reply.no_command{}
+
+NEW src/Session/Server/core.bend lines 65–73
+type Reply<-M: Data> is Data:
+  Reply.ack{rev: U32}
+  Reply.module{p: List<&2, Word(8n)>}
+  Reply.part{p: List<&2, Word(8n)>}
+  Reply.log{cs: Maybe<&2, List<&2, Dr.Choice>>}
+  Reply.made{ms: List<&2, M>}
+  Reply.unknown{}
+  Reply.no_book{}
+  Reply.no_command{}
+
+Old dependency src/Session/Server/impl.bend lines 75–76
+type Made is Data:
+  Made{s: Nt.Side, k: List<&2, Word(8n)>, n: Nat, size: Nat, cs: Nat}
+
+New dependency src/Session/Server/impl.bend lines 37–38
+type Made is Data:
+  Made{s: Nt.Side, k: List<&2, Word(8n)>, n: Nat, size: Nat, cs: Nat}
+
+22. Reply.arms
+Generated from Reply. Its moved declaration has the additional erased parameter M. Substitute the unchanged WASM Made for M to recover the same eight alternatives and their fields.
+
+OLD generator in src/Session/Server/impl.bend lines 78–93
+NEW generator in src/Session/Server/core.bend lines 65–73
+Exact old and new source under Reply above.
+
+23. Reply.put
+Changed. The WASM wrapper passes Made.put to the shared writer. Tags stay 65, 77, 84, 71, 80, 87, 78, 66 and 69. The data following each tag retain the same order and encoding, including distinct Some and None log replies.
+
+OLD src/Session/Server/impl.bend lines 284–303
+def Reply.put(r: Reply) -> List<&2, Word(8n)>:
+  match r:
+    case Reply.ack{rev}:
+      Put(65, Put.number(rev, Nil{}))
+    case Reply.module{p}:
+      Put(77, p)
+    case Reply.part{p}:
+      Put(84, p)
+    case Reply.log{Some{cs}}:
+      Put(71, Choices.put(cs))
+    case Reply.log{None{}}:
+      Put(80, Nil{})
+    case Reply.made{ms}:
+      Put(87, Mades.put(ms))
+    case Reply.unknown{}:
+      Put(78, Nil{})
+    case Reply.no_book{}:
+      Put(66, Nil{})
+    case Reply.no_command{}:
+      Put(69, Nil{})
+
+NEW src/Session/Server/impl.bend lines 119–120
+def Reply.put(r: Sc.Reply<Made>) -> List<&2, Word(8n)>:
+  Sc.Reply.put(~Made, ~Made.put, r)
+
+New dependency src/Session/Server/core.bend lines 242–261
+def Reply.put(~M: Data, ~put_m: M -> List<&2, Word(8n)> -> List<&2, Word(8n)>, r: Reply<M>) -> List<&2, Word(8n)>:
+  match r:
+    case Reply.ack{rev}:
+      Wi.Put(65, Wi.Put.u32(rev, Nil{}))
+    case Reply.module{p}:
+      Wi.Put(77, p)
+    case Reply.part{p}:
+      Wi.Put(84, p)
+    case Reply.log{Some{cs}}:
+      Wi.Put(71, Choices.put(cs))
+    case Reply.log{None{}}:
+      Wi.Put(80, Nil{})
+    case Reply.made{ms}:
+      Wi.Put(87, Mades.put(~M, ~put_m, ms))
+    case Reply.unknown{}:
+      Wi.Put(78, Nil{})
+    case Reply.no_book{}:
+      Wi.Put(66, Nil{})
+    case Reply.no_command{}:
+      Wi.Put(69, Nil{})
+
+24. Side.byte
+Moved unchanged. The old entry forwards to it. Call is 99, value is 118 and tree is 116.
+
+OLD src/Session/Server/impl.bend lines 265–272
+NEW src/Session/Server/core.bend lines 218–225
+def Side.byte(s: Nt.Side) -> U32:
+  match s:
+    case Nt.Side.call{}:
+      99
+    case Nt.Side.value{}:
+      118
+    case Nt.Side.tree{}:
+      116
+
+New dependency src/Session/Server/impl.bend lines 113–114
+def Side.byte(s: Nt.Side) -> U32:
+  Sc.Side.byte(s)
+
+25. Side.read
+Moved unchanged. True still gives value and False still gives call.
+
+OLD src/Session/Server/impl.bend lines 206–211
+NEW src/Session/Server/core.bend lines 180–185
+def Side.read(is_value: Bool) -> Nt.Side:
+  match is_value:
+    case True{}:
+      Nt.Side.value{}
+    case False{}:
+      Nt.Side.call{}
+
+SERVER SPECIFICATION
+
+26. Cmd.book
+Changed qualifier from Sv to Sc for the same Cmd. Load, upsert and remove take the same inputs and all other commands leave ds alone.
+
+OLD src/Session/Server/spec.bend lines 56–65
+def Cmd.book(c: Sv.Cmd, ds: Book()) -> Book():
+  match c:
+    case Sv.Cmd.load{p}:
+      Book.loaded(Bk.Book.read(p), ds)
+    case Sv.Cmd.upsert{p}:
+      Book.upserted(Bk.Book.read(p), ds)
+    case Sv.Cmd.remove{k}:
+      Inc.Book.apply_deltas(ds, [Inc.DefDelta.remove{k}])
+    case _:
+      ds
+
+NEW src/Session/Server/spec.bend lines 58–67
+def Cmd.book(c: Sc.Cmd, ds: Book()) -> Book():
+  match c:
+    case Sc.Cmd.load{p}:
+      Book.loaded(Bk.Book.read(p), ds)
+    case Sc.Cmd.upsert{p}:
+      Book.upserted(Bk.Book.read(p), ds)
+    case Sc.Cmd.remove{k}:
+      Inc.Book.apply_deltas(ds, [Inc.DefDelta.remove{k}])
+    case _:
+      ds
+
+27. Cmd.is_compile
+Changed qualifier only. Exactly the compile case is True.
+
+OLD src/Session/Server/spec.bend lines 75–80
+def Cmd.is_compile(c: Sv.Cmd) -> Bool:
+  match c:
+    case Sv.Cmd.compile{}:
+      True{}
+    case _:
+      False{}
+
+NEW src/Session/Server/spec.bend lines 77–82
+def Cmd.is_compile(c: Sc.Cmd) -> Bool:
+  match c:
+    case Sc.Cmd.compile{}:
+      True{}
+    case _:
+      False{}
+
+28. Cmd.is_halt
+Changed qualifier only. Exactly the halt case is True.
+
+OLD src/Session/Server/spec.bend lines 215–220
+def Cmd.is_halt(c: Sv.Cmd) -> Bool:
+  match c:
+    case Sv.Cmd.halt{}:
+      True{}
+    case _:
+      False{}
+
+NEW src/Session/Server/spec.bend lines 217–222
+def Cmd.is_halt(c: Sc.Cmd) -> Bool:
+  match c:
+    case Sc.Cmd.halt{}:
+      True{}
+    case _:
+      False{}
+
+29. Cmd.is_quiet
+Changed qualifier only. Exactly next and log are True.
+
+OLD src/Session/Server/spec.bend lines 289–296
+def Cmd.is_quiet(c: Sv.Cmd) -> Bool:
+  match c:
+    case Sv.Cmd.next{}:
+      True{}
+    case Sv.Cmd.log{_, _}:
+      True{}
+    case _:
+      False{}
+
+NEW src/Session/Server/spec.bend lines 291–298
+def Cmd.is_quiet(c: Sc.Cmd) -> Bool:
+  match c:
+    case Sc.Cmd.next{}:
+      True{}
+    case Sc.Cmd.log{_, _}:
+      True{}
+    case _:
+      False{}
+
+30. Live.replies
+Changed qualifier only. The four request and session cases give the same replies, including the empty placeholders after End and the final reply with no further request.
+
+OLD src/Session/Server/spec.bend lines 105–114
+def Live.replies(qs: List<&2, Bytes()>, l: Sv.Live) -> List<&2, Bytes()>:
+  match qs l:
+    case Con{q, rest} Sv.Do{r, k}:
+      Con{r, Live.replies(rest, k(q))}
+    case Con{_, rest} Sv.End{}:
+      Con{Nil{}, Live.replies(rest, Sv.End{})}
+    case Nil{} Sv.Do{r, _}:
+      [r]
+    case Nil{} Sv.End{}:
+      [Nil{}]
+
+NEW src/Session/Server/spec.bend lines 107–116
+def Live.replies(qs: List<&2, Bytes()>, l: Sc.Live) -> List<&2, Bytes()>:
+  match qs l:
+    case Con{q, rest} Sc.Do{r, k}:
+      Con{r, Live.replies(rest, k(q))}
+    case Con{_, rest} Sc.End{}:
+      Con{Nil{}, Live.replies(rest, Sc.End{})}
+    case Nil{} Sc.Do{r, _}:
+      [r]
+    case Nil{} Sc.End{}:
+      [Nil{}]
+
+31. Program.has
+Changed. The shared walk is instantiated with the WASM object type, Book.get and Obj.homes. That last function is exactly the old Ob.Obj.homes with Nil as tail. Definitions, runtime roots, start functions, state and bound of one plus three rounds per definition are unchanged.
+
+OLD src/Session/Server/spec.bend lines 266–267
+def Program.has(h: Nt.Home, rt: Ob.Obj, +kn: Bd.Known, +ds: Book()) -> Bool:
+  Walk.has(Bui.Program.walk(~Bd.Book, ~Bui.Book.get, Bd.Defs.of(ds), Ob.Obj.homes(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Nil{}), Bd.Book{Bd.Defs.of(ds), kn}), h)
+
+NEW src/Session/Server/spec.bend lines 268–269
+def Program.has(h: Nt.Home, rt: Ob.Obj, +kn: Bd.Known, +ds: Book()) -> Bool:
+  Walk.has(Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Defs.of(ds), Ob.Obj.homes(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Nil{}), Bd.Book{Bd.Defs.of(ds), kn}), h)
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 116–117
+def Program.walk(~S: Data, ~get: S -> Nt.Home -> Got<S>, ds: Nm.Trie<Bk.Def>, ss: List<&2, Nt.Home>, st: S) -> Walk<S>:
+  Walk.go(~S, ~get, 1n+Nat.mul(3n, Bui.Trie.size(Bk.Def, ds, 0n)), Walk{Bui.Homes.wants(ss, None{}, Nil{}), Lk.Homes.none(Seen), 0n, Nil{}, st})
+
+New dependency src/Targets/shared/walk.bend lines 119–120
+def Program.walk(~S: Data, ~O: Data, ~homes: O -> List<&2, Nt.Home>, ~get: S -> Nt.Home -> Got<S, O>, ds: Nm.Trie<Bk.Def>, ss: List<&2, Nt.Home>, st: S) -> Walk<S, O>:
+  Walk.go(~S, ~O, ~homes, ~get, 1n+Nat.mul(3n, Bd.Trie.size(Bk.Def, ds, 0n)), Walk{Bd.Homes.wants(ss, None{}, Nil{}), Hm.Homes.none(Seen<O>), 0n, Nil{}, st})
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 81–86
+def Walk.got(~S: Data, g: Got<S>, +h: Nt.Home, p: Maybe<&2, Nt.Home>, ns: List<&2, Bui.Want>, hs: Lk.Homes<Seen>, +k: Nat, ts: List<&2, Nt.Home>) -> Walk<S>:
+  match g:
+    case Got{Some{Out{+ob, _, _}}, st}:
+      Walk{Bui.Homes.wants(Ob.Obj.homes(ob, Nil{}), Some{h}, ns), Lk.Homes.set(Seen, h, Some{Seen{ob, k, p}}, hs), 1n+k, Con{h, ts}, st}
+    case Got{None{}, st}:
+      Walk{ns, hs, k, ts, st}
+
+New dependency src/Targets/shared/walk.bend lines 84–89
+def Walk.got(~S: Data, ~O: Data, ~homes: O -> List<&2, Nt.Home>, g: Got<S, O>, +h: Nt.Home, p: Maybe<&2, Nt.Home>, ns: List<&2, Bd.Want>, hs: Hm.Homes<Seen<O>>, +k: Nat, ts: List<&2, Nt.Home>) -> Walk<S, O>:
+  match g:
+    case Got{Some{Out{+ob, _, _}}, st}:
+      Walk{Bd.Homes.wants(homes(ob), Some{h}, ns), Hm.Homes.set(Seen<O>, h, Some{Seen{ob, k, p}}, hs), 1n+k, Con{h, ts}, st}
+    case Got{None{}, st}:
+      Walk{ns, hs, k, ts, st}
+
+New dependency src/Targets/Wasm/Build/impl.bend lines 22–23
+def Obj.homes(o: Ob.Obj) -> List<&2, Nt.Home>:
+  Ob.Obj.homes(o, Nil{})
+
+New dependency src/Targets/Wasm/Build/impl.bend lines 32–33
+def Book.get(b: Bui.Book, h: Nt.Home) -> Wk.Got<Bui.Book, Ob.Obj>:
+  Wk.Book.get(~Ob.Obj, ~Ob.Obj.of, b, h)
+
+32. Tells
+Changed. A known definition still needs a name lookup, a permutation of its choices, exact replay at zero fuel and the serialized log. The alternative still requires both the unknown reply and absence of the requested home. Only the projections on Wk.Out at Ob.Obj and the qualifier of the reply constructors change.
+
+OLD src/Session/Server/spec.bend lines 311–317
+def Tells(+r: Bytes(), rt: Ob.Obj, +kn: Bd.Known, +ds: Book(), +s: Nt.Side, +k: List<&2, Word(8n)>) -> Data:
+  Either<&2, &2,
+    Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}, _ =>
+      Sigma<&2, &2, Maybe<&2, List<&2, Dr.Choice>>, lg => Sigma<&2, &2, BuiSpec.Log.Perm(Bui.Out.log(Bui.Known.out(kn, s, d)), lg), _ =>
+        Sigma<&2, &2, {BuiSpec.Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Bui.Out.obj(Bui.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}, _ =>
+          {r == Sv.Reply.put(Sv.Reply.log{lg}) : Bytes()}>>>>>,
+    Sigma<&2, &2, {r == Sv.Reply.put(Sv.Reply.unknown{}) : Bytes()}, _ => {Program.has(Nt.Home.def{s, k}, rt, kn, ds) == False{} : Bool}>>
+
+NEW src/Session/Server/spec.bend lines 313–319
+def Tells(+r: Bytes(), rt: Ob.Obj, +kn: Bd.Known, +ds: Book(), +s: Nt.Side, +k: List<&2, Word(8n)>) -> Data:
+  Either<&2, &2,
+    Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}, _ =>
+      Sigma<&2, &2, Maybe<&2, List<&2, Dr.Choice>>, lg => Sigma<&2, &2, BuiSpec.Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(kn, s, d)), lg), _ =>
+        Sigma<&2, &2, {BuiSpec.Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}, _ =>
+          {r == Sv.Reply.put(Sc.Reply.log{lg}) : Bytes()}>>>>>,
+    Sigma<&2, &2, {r == Sv.Reply.put(Sc.Reply.unknown{}) : Bytes()}, _ => {Program.has(Nt.Home.def{s, k}, rt, kn, ds) == False{} : Bool}>>
+
+33. Walk.has
+Changed. Use the shared Walk and Seen at Ob.Obj. The test still reads the same homes field of the walk and tests whether lookup returns Some.
+
+OLD src/Session/Server/spec.bend lines 259–262
+def Walk.has(w: Bui.Walk<Bd.Book>, h: Nt.Home) -> Bool:
+  match w:
+    case Bui.Walk{_, hs, _, _, _}:
+      Bui.Homes.has(Bui.Seen, h, hs)
+
+NEW src/Session/Server/spec.bend lines 261–264
+def Walk.has(w: Wk.Walk<Bd.Book, Ob.Obj>, h: Nt.Home) -> Bool:
+  match w:
+    case Wk.Walk{_, hs, _, _, _}:
+      Wk.Homes.has(Wk.Seen<Ob.Obj>, h, hs)
+
+Old dependency src/Compiler/Wasm/Build/impl.bend lines 88–89
+def Homes.has(-V: Data, h: Nt.Home, hs: Lk.Homes<V>) -> Bool:
+  Maybe.is_some(&2, V, Lk.Homes.get(V, h, hs))
+
+New dependency src/Targets/shared/walk.bend lines 91–92
+def Homes.has(-V: Data, h: Nt.Home, hs: Hm.Homes<V>) -> Bool:
+  Maybe.is_some(&2, V, Hm.Homes.get(V, h, hs))
+
+34. an_untouched_group_is_not_optimized_again
+Changed one constructor qualifier. Sc.Reply.made is instantiated with the same Sv.Made. All quantified inputs and hypotheses remain, including no halt, separation and preservation. The W reply still has to be exactly the encoding of the witness ms and Work.is_new still rejects a reported previously reached home in the kept group. This law covers the report. It does not independently count work hidden by a false report.
+
+OLD src/Session/Server/spec.bend lines 419–431
+law an_untouched_group_is_not_optimized_again:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  for +ks: Names()
+  for apart: {Book.is_apart(Requests.book(before, Nil{}), ks) == True{} : Bool}
+  for +edits: List<&2, Bytes()>
+  for keep: Requests.keep(edits, ks, Requests.book(before, Nil{}))
+  exs ms: List<&2, Sv.Made>
+  exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sv.Reply.made{ms}) : Bytes()}
+  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bd.Known.of(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}
+
+NEW src/Session/Server/spec.bend lines 421–433
+law an_untouched_group_is_not_optimized_again:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  for +ks: Names()
+  for apart: {Book.is_apart(Requests.book(before, Nil{}), ks) == True{} : Bool}
+  for +edits: List<&2, Bytes()>
+  for keep: Requests.keep(edits, ks, Requests.book(before, Nil{}))
+  exs ms: List<&2, Sv.Made>
+  exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sc.Reply.made{ms}) : Bytes()}
+  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bd.Known.of(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}
+
+Old dependency src/Session/Server/spec.bend lines 407–412
+def Work.is_new(ms: List<&2, Sv.Made>, +ks: Names(), +rt: Ob.Obj, +kn: Bd.Known, +ds: Book()) -> Bool:
+  match ms:
+    case Nil{}:
+      True{}
+    case Con{Sv.Made{+s, +k, _, _, _}, rest}:
+      Bool.not(Names.have(ks, k) && Program.has(Nt.Home.def{s, k}, rt, kn, ds)) && Work.is_new(rest, ks, rt, kn, ds)
+
+New dependency src/Session/Server/spec.bend lines 409–414
+def Work.is_new(ms: List<&2, Sv.Made>, +ks: Names(), +rt: Ob.Obj, +kn: Bd.Known, +ds: Book()) -> Bool:
+  match ms:
+    case Nil{}:
+      True{}
+    case Con{Sv.Made{+s, +k, _, _, _}, rest}:
+      Bool.not(Names.have(ks, k) && Program.has(Nt.Home.def{s, k}, rt, kn, ds)) && Work.is_new(rest, ks, rt, kn, ds)
+
+SERVER PROGRAM
+
+35. main
+Same place and same body. The only file change is the path of the compiler import. Compiler.fuel remains 1000n. The local Live, Do and End, turn count, opening state and session call are unchanged. The Lean name comparison needs the moved Do and a session specialization that agrees with Live.run.
+
+OLD src/server.bend line 10
+import ./Compiler/Wasm/impl.bend as C
+NEW src/server.bend line 10
+import ./Targets/Wasm/impl.bend as C
+
+OLD src/server.bend lines 20–21
+NEW src/server.bend lines 20–21
+def main(i: List<&2, Word(8n)>) -> Live:
+  Sv.Server.session(~Live, ~(r => k => Do{r, k}), ~End{}, U32.to_nat(4294967295), Sv.Server.open(Bd.Own{}, C.Compiler.fuel()), i)
+
+Old dependency src/server.bend lines 16–18
+type Live is Type:
+  Do{r: List<&2, Word(8n)>, k: List<&2, Word(8n)> -> Live}
+  End{}
+
+New dependency src/server.bend lines 16–18
+type Live is Type:
+  Do{r: List<&2, Word(8n)>, k: List<&2, Word(8n)> -> Live}
+  End{}
+
+Old dependency src/Compiler/Wasm/impl.bend lines 10–11
+def Compiler.fuel() -> Nat:
+  1000n
+
+New dependency src/Targets/Wasm/impl.bend lines 10–11
+def Compiler.fuel() -> Nat:
+  1000n
+
+Old dependency src/Session/Server/impl.bend lines 105–106
+def Server.open(o: Bd.Own, n: Nat) -> Server:
+  Server{En.Engine.open(Bui.Own.runtime(o), n), 0, Nil{}}
+
+New dependency src/Session/Server/impl.bend lines 67–68
+def Server.open(o: Bd.Own, n: Nat) -> Sc.Server<En.Engine, Lk.Patch>:
+  Sc.Server.open(En.Engine, Lk.Patch, En.Engine.open(Bui.Own.runtime(o), n))
+
+New dependency src/Session/Server/core.bend lines 83–84
+def Server.open(-E: Data, -P: Data, st: E) -> Server<E, P>:
+  Server{st, 0, Nil{}}
+
+Remaining checks for track 4
+
+Server.Names.wrong in src/Joining/Server.lean lines 92–93 can append ["main"] for a failed mapping.
+At 13a69a21 it requires the old Session_2f_Server_2f_impl_3a_Do. The type of Do in the laws is now in
+Session/Server/core. Lines 123, 166, 331, 349, 362, 370 and 539 refer to the prior session specialization or
+the prior Do. The CI line alone does not identify which comparison emitted main. Check both the actual main
+term and the mapping. Keep the full equalities of name, type, value and opacity, the ban on references to
+main and both swap checks. Follow the path through Sv.Server.session for the program and Sv.Live.run for
+the laws to the same Sc.Server.session with the same arguments. In particular, renaming Do alone does not
+establish this connection.
+
+At 13a69a21 src/Joining/generate.ts still lists the old server definitions in impl. When terms move into
+new helpers, comparing only a forwarding call no longer fixes what that call does. The trusted definitions
+must keep the content of the old ones, including the specialized shared branches for the wire, session and
+Bytes.build. Verify the resulting names against the emitted main and server books. The three generated .arms
+terms must come from that emission, including the erased parameter of Reply. The source comparison cannot
+supply the exact new generated Lean text.
+
+
+Track 2a and 3b-parts, NEW against main 44b0df73
+Old line absent. There is no a_fork_needs_both_calls in main.
+New text from c1291aaa src/Compiler/Native/calls.bend
+# LAW: both calls of a fork are needed, the second one does not depend on the first, and with their values the program
+# goes on as when one call ran after the other. b: found with the values vs and h, of which those at hs are holes.
+# Then for all real values ws and x: the program comes to b with them. Only when a value for a hole is no term
+# can it be wrong before, as it is without a fork
+law a_fork_needs_both_calls:
+  for +bs: List<&2, Fl.Block>
+  for +k: Nat
+  for +hs: Holes()
+  for +f: Nt.Fn
+  for +vs: Fl.Val
+  for +h: Fl.Val
+  for +b: Beside
+  for found: {Frame.beside(k, bs, hs, Fl.Frame{f, vs}, h) == Some{b} : Maybe<&2, Beside>}
+  Beside.is_one(bs, b) &
+    (@+ws: Fl.Val -> @+x: Fl.Val -> Alike(hs, Fl.Val.con{h, vs}, Fl.Val.con{x, ws}) ->
+      Either<Frame.is_wrong(bs, hs, Fl.Frame{f, ws}, x), Beside.comes(k, bs, hs, b, Fl.Frame{f, ws}, x)>)
+
+The supervisor approved this generalization of the intermediate branch law. It covers frame pushes whose continuation reaches an independent call, including saved branches and further calls in a chain. The first call supplies the missing value at level zero. Beside.is_one establishes independence. Beside.comes includes Beside.is_needed, which connects the actual result and continuation to sequential execution. Frame.is_wrong accounts for an invalid value supplied at a hole and gives no extra outcome to a valid run. No previous main law, bound or case is removed. Pending frozen line audit and final hash.
+
+Track 3b-parts, NEW against main 44b0df73
+Old line absent. Main has no an_offer_is_enough.
+New text from 2fe5ec96 src/Targets/Pair/partner.bend
+
+# LAW: the values of an offer are enough. The other machine comes to the same call r, and for all real values of the
+# frame the program needs r: it comes to it, and goes on with the value that r gives. Only when a value for a hole of the
+# place is no term can the program be wrong before, as it is without a fork
+law an_offer_is_enough:
+  for +bs: List<&2, Fl.Block>
+  for +path: Path
+  for +i: T.Bytes()
+  for +rs: List<&2, T.Bytes()>
+  for +k: Nat
+  for +f: Nt.Fn
+  for +vs: Fl.Val
+  for +hs: Nc.Holes()
+  for +b: Nc.Beside
+  for +t: Offer
+  for place: {Path.fork(bs, path, i, rs) == Some{Place{Fl.Frame{f, vs}, hs}} : Maybe<&2, Place>}
+  for found: {Place.beside(k, bs, Place{Fl.Frame{f, vs}, hs}) == Some{b} : Maybe<&2, Nc.Beside>}
+  for offered: {Place.offer(k, bs, Place{Fl.Frame{f, vs}, hs}) == Some{t} : Maybe<&2, Offer>}
+  Sigma<Nc.Beside, r => {Offer.beside(k, bs, t) == Some{r} : Maybe<&2, Nc.Beside>} & Offer.is_like(b, r) & Nc.Beside.is_one(bs, r) &
+    (@+ws: Fl.Val -> @+x: Fl.Val -> Nc.Alike(hs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{x, ws}) ->
+      Either<Nc.Frame.is_wrong(bs, hs, Fl.Frame{f, ws}, x), Nc.Beside.comes(1n+k, bs, Offer.gaps(t), r, Fl.Frame{f, ws}, x)>)>
+
+The offer supplies enough saved values to reconstruct an independent call on the receiver. The witness must match the call found at this particular place, and all completions of the holes must either expose an invalid term there or continue through that call. The witness cannot be an empty or unrelated offer. This adds a condition for an actual fork and removes no earlier case. Supervisor approved the text at 14:54. Pending frozen line audit and final hash.
+
+Q36  Wasm/Model/impl.bend, compared with 932d709e. Proposed in merge/3b-plain.
+The old entry points keep their types and outcomes. The observer receives the frame, store, stack and the real result of Ex.Wasm.step. The ordinary observer always continues with that same result and clears its unused flag. No new fuel step, stack permission or end. A role can instead reject a forbidden write. The extra checks on held regions are model-only. The equality proof against the old recursion is pending.
+OLD
+# the steps of a running call stack, one per unit of fuel, with the engine's
+# answers cs to the calls, after n steps
+def Wasm.call.go(
+  fuel: Nat, n: Nat, +fx: Ex.Wasm.Fixed, frames: List<&2, Ex.Wasm.Frame>, s: Ex.Wasm.Store, cs: List<&2, Nat>
+) -> Wasm.Call:
+  match fuel frames:
+    case 0n _:
+      Wasm.Call.not_done{}
+    case 1n+k Nil{}:
+      Wasm.Call.trap{s, cs}
+    case 1n+k Con{f, callers}:
+      +m: Nat = 1n+n
+      Wasm.call.stepped(Ex.Wasm.step(fx, f, s), callers, cs, m, fs => st => c => Wasm.call.go(k, m, fx, fs, st, c))
+
+# a call of the function, of q results, to the arguments, in order (spec
+# 4.4.10), with the engine's answers cs to the calls: its locals are the
+# arguments, then its own locals at their defaults
+def Wasm.call(
+  fuel: Nat, fx: Ex.Wasm.Fixed, q: Nat, func: Sx.Wasm.Func, args: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, +cs: List<&2, Nat>
+) -> Wasm.Call:
+  match func:
+    case Sx.Wasm.Func{_, ls, body}:
+      Wasm.call.pushed(Wasm.grants.call(cs, 1n),
+        [Ex.Wasm.Frame{body, Nil{}, q, Nil{}, List.append(&2, Sx.Wasm.Value, args, Ex.Wasm.defaults(ls))}], s,
+        List.drop(&2, Nat, cs, 1n), fs => st => c => Wasm.call.go(fuel, 0n, fx, fs, st, c))
+NEW
+# The ordinary call accepts every actual step without an extra observation.
+def Wasm.call.plain(ctx: Unit, denied: Bool, +frame: Ex.Wasm.Frame, +store: Ex.Wasm.Store, callers: List<&2, Ex.Wasm.Frame>,
+  actual: Ex.Wasm.Step, next: Bool -> Ex.Wasm.Step -> Wasm.Call) -> Wasm.Call:
+  next(False{})(actual)
+
+def Wasm.call.walk(~A: Data, ~watch: A -> Bool -> @+frame: Ex.Wasm.Frame -> @+store: Ex.Wasm.Store -> List<&2, Ex.Wasm.Frame> -> Ex.Wasm.Step -> (Bool -> Ex.Wasm.Step -> Wasm.Call) -> Wasm.Call,
+  +ctx: A, fuel: Nat, n: Nat, +fx: Ex.Wasm.Fixed, frames: List<&2, Ex.Wasm.Frame>, +s: Ex.Wasm.Store, cs: List<&2, Nat>, denied: Bool
+) -> Wasm.Call:
+  match fuel frames:
+    case 0n _:
+      Wasm.Call.not_done{}
+    case 1n+k Nil{}:
+      Wasm.Call.trap{s, cs}
+    case 1n+k Con{+f, +callers}:
+      +m: Nat = 1n+n
+      watch(ctx)(denied)(f)(s)(callers)(Ex.Wasm.step(fx, f, s))(seen => actual =>
+        Wasm.call.stepped(actual, callers, cs, m, fs => st => c => Wasm.call.walk(~A, ~watch, ctx, k, m, fx, fs, st, c, seen)))
+
+# the steps of a running call stack, one per unit of fuel, with the engine's
+# answers cs to the calls, after n steps
+def Wasm.call.go(
+  fuel: Nat, n: Nat, +fx: Ex.Wasm.Fixed, frames: List<&2, Ex.Wasm.Frame>, s: Ex.Wasm.Store, cs: List<&2, Nat>
+) -> Wasm.Call:
+  Wasm.call.walk(~Unit, ~Wasm.call.plain, Unit{}, fuel, n, fx, frames, s, cs, False{})
+
+def Wasm.call.with(~A: Data, ~watch: A -> Bool -> @+frame: Ex.Wasm.Frame -> @+store: Ex.Wasm.Store -> List<&2, Ex.Wasm.Frame> -> Ex.Wasm.Step -> (Bool -> Ex.Wasm.Step -> Wasm.Call) -> Wasm.Call,
+  +ctx: A, fuel: Nat, fx: Ex.Wasm.Fixed, q: Nat, func: Sx.Wasm.Func, args: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, +cs: List<&2, Nat>
+) -> Wasm.Call:
+  match func:
+    case Sx.Wasm.Func{_, ls, body}:
+      Wasm.call.pushed(Wasm.grants.call(cs, 1n),
+        [Ex.Wasm.Frame{body, Nil{}, q, Nil{}, List.append(&2, Sx.Wasm.Value, args, Ex.Wasm.defaults(ls))}], s,
+        List.drop(&2, Nat, cs, 1n), fs => st => c => Wasm.call.walk(~A, ~watch, ctx, fuel, 0n, fx, fs, st, c, False{}))
+
+# a call of the function, of q results, to the arguments, in order (spec
+# 4.4.10), with the engine's answers cs to the calls: its locals are the
+# arguments, then its own locals at their defaults
+def Wasm.call(
+  fuel: Nat, fx: Ex.Wasm.Fixed, q: Nat, func: Sx.Wasm.Func, args: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, +cs: List<&2, Nat>
+) -> Wasm.Call:
+  Wasm.call.with(~Unit, ~Wasm.call.plain, Unit{}, fuel, fx, q, func, args, s, cs)
+
+Q38  src/Targets/Spirv/Model/impl.bend, Spirv.put (same on 932d709e and the rounds version).
+OLD
+def Spirv.put(+bs: Mm.Buffers, +a: U32, n: U32, +xs: List<&2, Word(8n)>) -> Maybe<&2, Mm.Buffers>:
+  +k = U32.from_nat(List.length(&2, Word(8n), xs))
+  +cs = Spirv.with_control(bs, 4, k)
+  Bool.pick(Maybe<&2, Mm.Buffers>, U32.is_lt(n, k), Some{cs},
+    Maybe.bind(&2, Mm.Buffer, Mm.Buffers, Mm.Buffers.at(cs, 1), +b => Bool.pick(Maybe<&2, Mm.Buffers>, Spirv.has(b, a, U32.and(U32.add(k, 3), 4294967292)),
+      Some{Mm.Buffers.with(cs, 1, Spirv.write(xs, Ln.U32.div4(a), b))}, None{})))
+NEW
+def Spirv.put(+bs: Mm.Buffers, +a: U32, n: U32, +xs: List<&2, Word(8n)>) -> Maybe<&2, Mm.Buffers>:
+  +k = U32.from_nat(List.length(&2, Word(8n), xs))
+  +cs = Spirv.with_control(bs, 4, k)
+  Bool.pick(Maybe<&2, Mm.Buffers>, U32.is_lt(n, k), Some{cs},
+    Maybe.bind(&2, Mm.Buffer, Mm.Buffers, Mm.Buffers.at(cs, 1), +b => Bool.pick(Maybe<&2, Mm.Buffers>, Spirv.has(b, a, k),
+      Some{Mm.Buffers.with(cs, 1, Spirv.write(xs, Ln.U32.div4(a), b))}, None{})))
+
+Counterexample. A 4294967293-byte input, capacity n = 4294967293, a = 0 and a one-page buffer. The old rounded U32 was zero, so the size check passed. The host checks 4294967296 bytes in u64 and rejects that access. The same error occurs for 4294967294 and 4294967295 bytes.
+Spirv.has already checks alignment of a and compares the unrounded byte count with four times the remaining words. For a multiple of four w, k <= w iff 4 ceil(k/4) <= w. The model permits at most 65535 pages per buffer, so w fits. The new check agrees with the host for all lengths, including the last three. The separate test n < k still requests more space without writing anything. A byte list too long for U32 still takes the existing out_of_memory branch in Spirv.input. Spirv.read already checks the unrounded count so that its successful input is bounded by 65535 pages.
+Proofs. In turn.input use len.le.byte_words8 rather than mask4.le.byte_words8 as the bound for spirv.has.ok. Keep every old public statement, without new assumptions. Update the instance in settle.put in the same way. No host, law, driver or gate change.
+Supervisor approved 15:42. This model correction rejects an invalid write and retains the old theorems. No other premise changes.
+
+Track 3c. Work.is_new, below the frozen law an_untouched_group_is_not_optimized_again. Approved by the supervisor (30 December), on the condition that both types have the same five fields in the same order. They do, see below.
+src/Session/Server/spec.bend
+OLD
+def Work.is_new(ms: List<&2, Sv.Made>, +ks: Names(), +rt: Ob.Obj, +kn: Bd.Known, +ds: Book()) -> Bool:
+  match ms:
+    case Nil{}:
+      True{}
+    case Con{Sv.Made{+s, +k, _, _, _}, rest}:
+      Bool.not(Names.have(ks, k) && Program.has(Nt.Home.def{s, k}, rt, kn, ds)) && Work.is_new(rest, ks, rt, kn, ds)
+NEW
+def Work.is_new(ms: List<&2, Sv.Made>, +ks: Names(), +rt: Ob.Obj, +kn: Bd.Known, +ds: Book()) -> Bool:
+  match ms:
+    case Nil{}:
+      True{}
+    case Con{Sc.Made{+s, +k, _, _, _}, rest}:
+      Bool.not(Names.have(ks, k) && Program.has(Nt.Home.def{s, k}, rt, kn, ds)) && Work.is_new(rest, ks, rt, kn, ds)
+The type of a line of the report. Sv is src/Session/Server/impl.bend, Sc is src/Session/Server/core.bend.
+OLD (Sv)
+type Made is Data:
+  Made{s: Nt.Side, k: List<&2, Word(8n)>, n: Nat, size: Nat, cs: Nat}
+NEW (Sv)
+def Made() -> Data:
+  Sc.Made
+which is (Sc, not changed)
+type Made is Data:
+  Made{s: Nt.Side, k: List<&2, Word(8n)>, n: Nat, size: Nat, cs: Nat}
+Reason. WASM had a second type with the same fields as the shared one, so the shared statement G.Server.reuses could not speak about the report of WASM. The text of the law does not change. All other texts of track 3c, old and new, are in laws-3c.txt.
+
+Track 1c, Q20. Old at main 44b0df73, immediate parent f4b829aa and new from the resolved index with e59b4444.
+All three law bodies below were read from Git. Source text is recorded here before the final refreeze. The emitted dependency lines and final hashes still need the track 4 audit.
+
+Old frozen/statements.txt
+an_untouched_group_is_not_optimized_again ed5cba2ede95fb97
+
+Old 44b0df73 src/Session/Server/spec.bend
+law an_untouched_group_is_not_optimized_again:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  for +ks: Names()
+  for apart: {Book.is_apart(Requests.book(before, Nil{}), ks) == True{} : Bool}
+  for +edits: List<&2, Bytes()>
+  for keep: Requests.keep(edits, ks, Requests.book(before, Nil{}))
+  exs ms: List<&2, Sv.Made>
+  exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sv.Reply.made{ms}) : Bytes()}
+  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bd.Known.of(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}
+
+Parent f4b829aa src/Session/Server/spec.bend
+law an_untouched_group_is_not_optimized_again:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  for +ks: Names()
+  for apart: {Book.is_apart(Requests.book(before, Nil{}), ks) == True{} : Bool}
+  for +edits: List<&2, Bytes()>
+  for keep: Requests.keep(edits, ks, Requests.book(before, Nil{}))
+  exs ms: List<&2, Sv.Made>
+  exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sc.Reply.made{ms}) : Bytes()}
+  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bd.Known.of(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}
+
+New src/Session/Server/spec.bend
+law an_untouched_group_is_not_optimized_again:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  for +ks: Names()
+  for apart: {Book.is_apart(Requests.book(before, Nil{}), ks) == True{} : Bool}
+  for +edits: List<&2, Bytes()>
+  for keep: Requests.keep(edits, ks, Requests.book(before, Nil{}))
+  exs ms: List<&2, Sv.Made>
+  exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sc.Reply.made{ms}) : Bytes()}
+  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bui.Known.fresh(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}
+
+The request book, disjointness and keep premises and the Work.is_new conclusion stay the same. Bui.Known.fresh applies the ordinary WASM limits to the same book and n. The change to the reply name is already in the parent.
+
+Old frozen/statements.txt
+every_function_has_the_right_origin 890902f8605e7a3d
+
+Old 44b0df73 src/Compiler/Wasm/Build/spec.bend
+law every_function_has_the_right_origin:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  exs c: Tried
+  exs ps: List<&2, Nu.Part>
+  Parts.are_made(ps, Tried.made(c, n, ds), Bd.Defs.of(ds)) &
+    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}]) == True{} : Bool} &
+    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}, ps}) &
+    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs()), n, ds)) ==
+      Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)} : Maybe<&2, List<&2, Function>>}
+
+Parent f4b829aa src/Targets/Wasm/Build/spec.bend has the same text.
+
+New src/Targets/Wasm/Build/spec.bend
+law every_function_has_the_right_origin:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  exs c: Tried
+  exs ps: List<&2, Nu.Part>
+  Parts.are_made(ps, Tried.made(c, n, ds), Bd.Defs.of(ds)) &
+    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}]) == True{} : Bool} &
+    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}, ps}) &
+    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds)) ==
+      Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)} : Maybe<&2, List<&2, Function>>}
+
+Rt.Runtime.funs now receives the target layout explicitly. The linked rows and made objects refer to that same runtime, with the same fields and numbers. The hypotheses and the equality of the named functions remain.
+
+Old frozen/statements.txt
+the_log_is_the_truth 0729444b710f7d11
+
+Old 44b0df73 src/Compiler/Wasm/Build/spec.bend
+law the_log_is_the_truth:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +s: Nt.Side
+  for +d: Bk.Def
+  exs lg: Maybe<&2, List<&2, Dr.Choice>>
+  Log.Perm(Bui.Out.log(Bui.Known.out(Bd.Known.of(n, ds), s, d)), lg) &
+    {Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Bui.Out.obj(Bui.Known.out(Bd.Known.of(n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+
+Parent f4b829aa src/Targets/Wasm/Build/spec.bend
+law the_log_is_the_truth:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +s: Nt.Side
+  for +d: Bk.Def
+  exs lg: Maybe<&2, List<&2, Dr.Choice>>
+  Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(Bd.Known.of(n, ds), s, d)), lg) &
+    {Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Bd.Known.of(n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+
+New src/Targets/Wasm/Build/spec.bend
+law the_log_is_the_truth:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +s: Nt.Side
+  for +d: Bk.Def
+  exs lg: Maybe<&2, List<&2, Dr.Choice>>
+  Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(Bd.Known.of(~Tune.limits(), n, ds), s, d)), lg) &
+    {Known.replay(Bd.Known.of(~Tune.limits(), 0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Bd.Known.of(~Tune.limits(), n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+
+Optimization and replay take identical target limits. Replay still starts at zero and must return the very object whose log is in the premise. Wk.Out specializes the shared projections at Ob.Obj. The log permutation and all quantifiers remain.
+
+At main the limits were constants at their use sites. The new Count holds a natural width and a word of that width. Count.value reads it with Word.to_nat, so every old natural remains representable. The WASM and SPIR-V instances choose the same numeric limits as before. No premise on the word width is added to the laws.
+
+
+Track 3c. law every_function_has_the_right_origin (WASM). Approved by the supervisor (30 December): the type of a home with its object is shared, for any object type. Same two fields, same order. The constructor in the law has the name of the shared file (Pt = src/Targets/shared/parts.bend, Nu = src/Targets/Wasm/Link/numbers.bend).
+src/Targets/Wasm/Build/spec.bend, every_function_has_the_right_origin
+OLD
+law every_function_has_the_right_origin:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  exs c: Tried
+  exs ps: List<&2, Nu.Part>
+  Parts.are_made(ps, Tried.made(c, n, ds), Bd.Defs.of(ds)) &
+    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}]) == True{} : Bool} &
+    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}, ps}) &
+    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds)) ==
+      Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)} : Maybe<&2, List<&2, Function>>}
+NEW
+law every_function_has_the_right_origin:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  exs c: Tried
+  exs ps: List<&2, Nu.Part>
+  Parts.are_made(ps, Tried.made(c, n, ds), Bd.Defs.of(ds)) &
+    {Nu.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}]) == True{} : Bool} &
+    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)), Con{Pt.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}, ps}) &
+    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds)) ==
+      Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)} : Maybe<&2, List<&2, Function>>}
+src/Targets/Wasm/Link/numbers.bend, Part
+OLD
+type Part is Data:
+  Part{h: Nt.Home, o: Ob.Obj}
+NEW
+def Part() -> Data:
+  Pt.Part<Ob.Obj>
+src/Targets/Wasm/Build/spec.bend, Parts.are_made
+OLD
+def Parts.are_made(ps: List<&2, Nu.Part>, -m: Made, -ds: Nm.Trie<Bk.Def>) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{Nu.Part{h, o}, rest}:
+      Sigma<&2, &2, {Made.obj(m, h, ds) == Some{o} : Maybe<&2, Ob.Obj>}, _ => Parts.are_made(rest, m, ds)>
+NEW
+def Parts.are_made(ps: List<&2, Nu.Part>, -m: Made, -ds: Nm.Trie<Bk.Def>) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{Pt.Part{h, o}, rest}:
+      Sigma<&2, &2, {Made.obj(m, h, ds) == Some{o} : Maybe<&2, Ob.Obj>}, _ => Parts.are_made(rest, m, ds)>
+src/Targets/Wasm/Link/numbers.bend, Parts.find
+OLD
+def Parts.find(ps: List<&2, Part>, +h: Nt.Home) -> Maybe<&2, Ob.Obj>:
+  match ps:
+    case Nil{}:
+      None{}
+    case Con{Part{i, o}, rest}:
+      Parts.find.if(Home.is_eq(h, i), o, u => Parts.find(rest, h))
+NEW
+def Parts.find(ps: List<&2, Part>, +h: Nt.Home) -> Maybe<&2, Ob.Obj>:
+  match ps:
+    case Nil{}:
+      None{}
+    case Con{Pt.Part{i, o}, rest}:
+      Parts.find.if(Home.is_eq(h, i), o, u => Parts.find(rest, h))
+src/Targets/Wasm/Link/numbers.bend, Parts.are_new
+OLD
+def Parts.are_new(ps: List<&2, Part>, qs: List<&2, Part>) -> Bool:
+  match ps:
+    case Nil{}:
+      True{}
+    case Con{Part{+h, o}, +rest}:
+      +rs = qs
+      Bool.and(Bool.not(Maybe.is_some(&2, Ob.Obj, Parts.find(rs, h))), Parts.are_new(rest, Con{Part{h, o}, rs}))
+NEW
+def Parts.are_new(ps: List<&2, Part>, qs: List<&2, Part>) -> Bool:
+  match ps:
+    case Nil{}:
+      True{}
+    case Con{Pt.Part{+h, o}, +rest}:
+      +rs = qs
+      Bool.and(Bool.not(Maybe.is_some(&2, Ob.Obj, Parts.find(rs, h))), Parts.are_new(rest, Con{Pt.Part{h, o}, rs}))
+src/Targets/Wasm/Link/numbers.bend, Parts.edits
+OLD
+def Parts.edits(ps: List<&2, Part>) -> List<&2, Lk.Edit>:
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{Part{h, o}, rest}:
+      Con{Lk.Edit{h, None{}, Some{o}}, Parts.edits(rest)}
+NEW
+def Parts.edits(ps: List<&2, Part>) -> List<&2, Lk.Edit>:
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{Pt.Part{h, o}, rest}:
+      Con{Lk.Edit{h, None{}, Some{o}}, Parts.edits(rest)}
+src/Targets/Wasm/Link/numbers.bend, Slot.rows
+OLD
+def Slot.rows(s: Slot, +rt: Ob.Obj, ps: List<&2, Part>, +l: Lk.Linked) -> Ob.Rows:
+  match s:
+    case Slot.fn{h, _, _}:
+      Lk.Linked.rows(Maybe.default(&2, Ob.Obj, Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, h), rt), l)
+    case Slot.empty{}:
+      Lk.Rows.none()
+NEW
+def Slot.rows(s: Slot, +rt: Ob.Obj, ps: List<&2, Part>, +l: Lk.Linked) -> Ob.Rows:
+  match s:
+    case Slot.fn{h, _, _}:
+      Lk.Linked.rows(Maybe.default(&2, Ob.Obj, Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, h), rt), l)
+    case Slot.empty{}:
+      Lk.Rows.none()
+src/Targets/shared/parts.bend (new)
+type Part<-O: Data> is Data:
+  Part{h: Nt.Home, o: O}
+Not in the first request: these seven laws of the linker (src/Targets/Wasm/Link/numbers.bend) write the same constructor, and change in the same way. They are not in frozen/laws.txt.
+  a_function_is_at_its_number: Part{ is Pt.Part{, 2 time(s), nothing else
+  two_functions_have_two_numbers: Part{ is Pt.Part{, 3 time(s), nothing else
+  a_label_has_a_small_number: Part{ is Pt.Part{, 1 time(s), nothing else
+  a_used_label_has_its_number: Part{ is Pt.Part{, 2 time(s), nothing else
+  two_labels_have_two_numbers: Part{ is Pt.Part{, 3 time(s), nothing else
+  the_module_is_its_functions: Part{ is Pt.Part{, 1 time(s), nothing else
+  a_module_that_fits_is_small: Part{ is Pt.Part{, 1 time(s), nothing else
+  src/Targets/Wasm/Link/spec.bend, Parts.objs, and the inner law the_turns_new of src/Incremental/Engine/proofs/laws.bend: the same exchange
+Lean names that must follow (track 4a changes them, not this track). A Part is made by
+  OLD Targets_2f_Wasm_2f_Link_2f_numbers_3a_Part (constructor)
+  NEW Targets_2f_shared_2f_parts_3a_Part
+  src/Joining/Promises.lean line 392 (compilersHome: the constructor) must take the new name.
+  src/Joining/Promises.lean line 427 (listOf (Ref "..numbers_3a_Part")): this name stays, it is a def now and not a type.
+  src/Joining/Generated/Build.lean: Part and Part.arms of numbers go or change, Part of parts comes. It is a generated file.
+
+Track 3c. Full texts of the seven laws of src/Targets/Wasm/Link/numbers.bend that write the constructor of Part. CONFIRMED by the supervisor (decision 97): the whole file was compared, 721644a3 against 46c89063.
+a_function_is_at_its_number
+OLD
+law a_function_is_at_its_number:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  for +h: Nt.Home
+  for +o: Ob.Obj
+  for +u: Nat
+  for +b: Ob.Body
+  for there: {Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
+  for fn: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>}
+  {List.get(&2, Slot, Linked.slots(Parts.linked(rt, ps)), U32.to_nat(Num.fn(Parts.linked(rt, ps), h, u))) == Some{Slot.fn{h, u, b}} : Maybe<&2, Slot>}
+NEW
+law a_function_is_at_its_number:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  for +h: Nt.Home
+  for +o: Ob.Obj
+  for +u: Nat
+  for +b: Ob.Body
+  for there: {Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
+  for fn: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>}
+  {List.get(&2, Slot, Linked.slots(Parts.linked(rt, ps)), U32.to_nat(Num.fn(Parts.linked(rt, ps), h, u))) == Some{Slot.fn{h, u, b}} : Maybe<&2, Slot>}
+two_functions_have_two_numbers
+OLD
+law two_functions_have_two_numbers:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  for +h: Nt.Home
+  for +i: Nt.Home
+  for +o: Ob.Obj
+  for +p: Ob.Obj
+  for +u: Nat
+  for +v: Nat
+  for +b: Ob.Body
+  for +c: Ob.Body
+  for has_h: {Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
+  for has_i: {Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, i) == Some{p} : Maybe<&2, Ob.Obj>}
+  for has_u: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>}
+  for has_v: {List.get(&2, Ob.Body, Lk.Obj.bodies(p), v) == Some{c} : Maybe<&2, Ob.Body>}
+  for same: {Num.fn(Parts.linked(rt, ps), h, u) == Num.fn(Parts.linked(rt, ps), i, v) : U32}
+  {h == i : Nt.Home} & {u == v : Nat}
+NEW
+law two_functions_have_two_numbers:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  for +h: Nt.Home
+  for +i: Nt.Home
+  for +o: Ob.Obj
+  for +p: Ob.Obj
+  for +u: Nat
+  for +v: Nat
+  for +b: Ob.Body
+  for +c: Ob.Body
+  for has_h: {Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
+  for has_i: {Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, i) == Some{p} : Maybe<&2, Ob.Obj>}
+  for has_u: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>}
+  for has_v: {List.get(&2, Ob.Body, Lk.Obj.bodies(p), v) == Some{c} : Maybe<&2, Ob.Body>}
+  for same: {Num.fn(Parts.linked(rt, ps), h, u) == Num.fn(Parts.linked(rt, ps), i, v) : U32}
+  {h == i : Nt.Home} & {u == v : Nat}
+a_label_has_a_small_number
+OLD
+law a_label_has_a_small_number:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  for +k: List<&2, Word(8n)>
+  {U32.is_lt(Num.label(Parts.linked(rt, ps), k), 33554431) == True{} : Bool}
+NEW
+law a_label_has_a_small_number:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  for +k: List<&2, Word(8n)>
+  {U32.is_lt(Num.label(Parts.linked(rt, ps), k), 33554431) == True{} : Bool}
+a_used_label_has_its_number
+OLD
+law a_used_label_has_its_number:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  for +h: Nt.Home
+  for +o: Ob.Obj
+  for +k: List<&2, Word(8n)>
+  for there: {Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
+  for uses: {Obj.uses(o, k) == True{} : Bool}
+  {U32.is_le(64, Num.label(Parts.linked(rt, ps), k)) == True{} : Bool}
+NEW
+law a_used_label_has_its_number:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  for +h: Nt.Home
+  for +o: Ob.Obj
+  for +k: List<&2, Word(8n)>
+  for there: {Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
+  for uses: {Obj.uses(o, k) == True{} : Bool}
+  {U32.is_le(64, Num.label(Parts.linked(rt, ps), k)) == True{} : Bool}
+two_labels_have_two_numbers
+OLD
+law two_labels_have_two_numbers:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  for +h: Nt.Home
+  for +i: Nt.Home
+  for +o: Ob.Obj
+  for +p: Ob.Obj
+  for +j: List<&2, Word(8n)>
+  for +k: List<&2, Word(8n)>
+  for has_h: {Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
+  for has_i: {Parts.find(Con{Part{Nt.Home.rt{}, rt}, ps}, i) == Some{p} : Maybe<&2, Ob.Obj>}
+  for uses_j: {Obj.uses(o, j) == True{} : Bool}
+  for uses_k: {Obj.uses(p, k) == True{} : Bool}
+  for same: {Num.label(Parts.linked(rt, ps), j) == Num.label(Parts.linked(rt, ps), k) : U32}
+  {j == k : List<&2, Word(8n)>}
+NEW
+law two_labels_have_two_numbers:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  for +h: Nt.Home
+  for +i: Nt.Home
+  for +o: Ob.Obj
+  for +p: Ob.Obj
+  for +j: List<&2, Word(8n)>
+  for +k: List<&2, Word(8n)>
+  for has_h: {Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : Maybe<&2, Ob.Obj>}
+  for has_i: {Parts.find(Con{Pt.Part{Nt.Home.rt{}, rt}, ps}, i) == Some{p} : Maybe<&2, Ob.Obj>}
+  for uses_j: {Obj.uses(o, j) == True{} : Bool}
+  for uses_k: {Obj.uses(p, k) == True{} : Bool}
+  for same: {Num.label(Parts.linked(rt, ps), j) == Num.label(Parts.linked(rt, ps), k) : U32}
+  {j == k : List<&2, Word(8n)>}
+the_module_is_its_functions
+OLD
+law the_module_is_its_functions:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  {Lk.Linked.bytes(Parts.linked(rt, ps)) == Slots.module(Linked.slots(Parts.linked(rt, ps)), rt, ps, Parts.linked(rt, ps)) : List<&2, Word(8n)>}
+NEW
+law the_module_is_its_functions:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  {Lk.Linked.bytes(Parts.linked(rt, ps)) == Slots.module(Linked.slots(Parts.linked(rt, ps)), rt, ps, Parts.linked(rt, ps)) : List<&2, Word(8n)>}
+a_module_that_fits_is_small
+OLD
+law a_module_that_fits_is_small:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  {N.fits(27n, List.length(&2, Slot, Linked.slots(Parts.linked(rt, ps)))) == True{} : Bool} &
+    {N.fits(32n, Nat.add(5n, Slots.size(Linked.slots(Parts.linked(rt, ps))))) == True{} : Bool} &
+    {N.fits(32n, Nat.add(11n, List.length(&2, Word(8n), By.Uleb.nat(Slots.count(Linked.slots(Parts.linked(rt, ps))), Slots.named(Linked.slots(Parts.linked(rt, ps)), Parts.linked(rt, ps)))))) == True{} : Bool} &
+    {U32.is_lt(Slots.top(Linked.slots(Parts.linked(rt, ps)), 0), 32768) == True{} : Bool}
+NEW
+law a_module_that_fits_is_small:
+  for +rt: Ob.Obj
+  for +ps: List<&2, Part>
+  for new: {Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}
+  for fits: {Lk.Linked.fits(Parts.linked(rt, ps)) == True{} : Bool}
+  {N.fits(27n, List.length(&2, Slot, Linked.slots(Parts.linked(rt, ps)))) == True{} : Bool} &
+    {N.fits(32n, Nat.add(5n, Slots.size(Linked.slots(Parts.linked(rt, ps))))) == True{} : Bool} &
+    {N.fits(32n, Nat.add(11n, List.length(&2, Word(8n), By.Uleb.nat(Slots.count(Linked.slots(Parts.linked(rt, ps))), Slots.named(Linked.slots(Parts.linked(rt, ps)), Parts.linked(rt, ps)))))) == True{} : Bool} &
+    {U32.is_lt(Slots.top(Linked.slots(Parts.linked(rt, ps)), 0), 32768) == True{} : Bool}
+
+Track 3c. Parts.edits and Home.is_eq, below the seven laws of src/Targets/Wasm/Link/numbers.bend. Approved by the supervisor (decisions 111 and 114): one type of edit for both targets, and the order of homes in the shared part.
+Reason. WASM had a type Edit of its own with the same three fields as the shared one (types and order are the same; the fields o and p are called old and new there). Side.rank and Home.cmp moved with the same body to src/Targets/shared/homes.bend. No text of the seven laws changes. Not in frozen/laws.txt.
+Shown by a script (editnames.py, state 77463be4 against the branch). Note: later the import of num_reg in proofs changed, not this file.
+uses of Lk.Home.cmp : 1
+uses of List<&2, Lk.Edit> : 1
+uses of Lk.Edit{ : 1
+uses of import ../../shared/parts.bend as Pt : 1
+numbers.bend, whole file: old text with these names == new text: True
+type Edit, old: type Edit is Data: Edit{h: Nt.Home, o: Maybe<&2, Ob.Obj>, p: Maybe<&2, Ob.Obj>}
+type Edit, new: type Edit<-O: Data> is Data: Edit{h: Nt.Home, old: Maybe<&2, O>, new: Maybe<&2, O>}
+Side.rank same text: True
+def Side.rank(s: Nt.Side) -> Nat:
+  match s:
+    case Nt.Side.call{}:
+      0n
+    case Nt.Side.value{}:
+      1n
+    case Nt.Side.tree{}:
+      2n
+Home.cmp same text: True
+def Home.cmp(h: Nt.Home, i: Nt.Home) -> Cmp:
+  match h i:
+    case Nt.Home.rt{} Nt.Home.rt{}:
+      EQ{}
+    case Nt.Home.rt{} Nt.Home.def{_, _}:
+      LT{}
+    case Nt.Home.def{_, _} Nt.Home.rt{}:
+      GT{}
+    case Nt.Home.def{s, j} Nt.Home.def{t, k}:
+      Ord.Cmp.or(Lb.Name.cmp(j, k), u => Nat.cmp(Side.rank(s), Side.rank(t)))
+OLD
+def Home.is_eq(h: Nt.Home, i: Nt.Home) -> Bool:
+  Cmp.is_eq(Lk.Home.cmp(h, i))
+NEW
+def Home.is_eq(h: Nt.Home, i: Nt.Home) -> Bool:
+  Cmp.is_eq(Hm.Home.cmp(h, i))
+OLD
+def Parts.edits(ps: List<&2, Part>) -> List<&2, Lk.Edit>:
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{Pt.Part{h, o}, rest}:
+      Con{Lk.Edit{h, None{}, Some{o}}, Parts.edits(rest)}
+NEW
+def Parts.edits(ps: List<&2, Part>) -> List<&2, Be.Edit<Ob.Obj>>:
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{Pt.Part{h, o}, rest}:
+      Con{Be.Edit{h, None{}, Some{o}}, Parts.edits(rest)}
+laws in numbers.bend: 7 - law texts equal: True
+Step count, WASM server, defs_1000 (decision 142 accepts it): first compile 6,972,673,291 -> 6,975,679,335 (+0.043 %); six edits between -0.002 % and -0.008 %; bytes sent equal; module 1,645 bytes smaller.

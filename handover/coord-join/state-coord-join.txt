@@ -1,0 +1,14 @@
+STATE of coord-join (branch merge/coord-join, worktree bb-merge/coord-join)
+DONE  26ec9a2c Raw.fall and the law follows with proof (approved, decision 141). Attack file: coord-scratch/follows_attack.bend.
+      Model/module.bend: the module of the coordinator in the ordinary model of WASM (W.Wasm.turn); proofs/module.bend: its words are Wasm.run_session. The lemma on Wasm.drive is not needed.
+      talk.bend, steps.bend (PLACEHOLDER: always a replay; low.bend of 3b-parts takes its place), src/coordinator.bend. Model/shipped.bend: three laws, proofs/shipped.bend.
+      Our own solver over proofs/shipped.bend with all imports: 4528 of 4528 (coordown3.log). 7a658a90 holds main-line 3886aced and 283e6cac of 3b-parts; whole book started as checks/coord-join.
+SENT  raw.ts points to ac653c653e2feb375; coord-duty.txt to a870c9cc37972792c (Fall.is_loop, agreed) and a415dbd775b8cc4df (agreed: sent(f) is Nil, or gives(p, i, take(rs, len - 1), ns) == yield{sent(f)}).
+OPEN  owed by somebody: with those requests, restore is the session of the ordinary module on all responses (so the fall is right). Ask the supervisor.
+      Fall.is_loop has is_limit; the Lean theorem needs each end but halt (or note that Raw.fall does not look at o).
+NEXT  the Lean theorem trusted_pair (src/Joining/Pair.lean), generate.ts for its defs, Trusted.lean and milestones.ts with COORDINATOR, then low in steps.bend.
+CHECK coord-run.sh NAME -Small coord-own.sh (our solver over proofs/shipped.bend). chk through coord-chk.sh.
+TRAPS own.sh writes X.book, and in my copy the solver then says "0 of 0 defs" and own.sh says all is well. With the name X.bendtt it judges. gh-check.sh needs a hash, not HEAD.
+      Two instances of a template with different names for the same ~ argument are not equal for our solver: write the same lambda at both places.
+      main of a session must end with Base's own Con and Nil: so its type depends on the step (talk.bend, Rest).
+      restore of both adapters gives unsupported when the last saved request has no response: Raw.fall yields there.

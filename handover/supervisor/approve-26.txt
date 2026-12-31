@@ -1,0 +1,8 @@
+Q26. Apply the approved SPIR-V origin predicates at the quantity required by the generic function. No proposition, data or domain changes.
+The checker rejects the +ds argument in the function type when passed directly where an arrow of quantity 1 is expected (c3lfirst.log). The body uses the book twice. Keep those internal quantities and apply each predicate once, with exactly the same arguments and in the same order. This matches the WASM application style. No run-time code.
+OLD
+  Or.Origin(~Nt.Home, ~Origin.build, ~Origin.made, ~Origin.unique, ~Origin.placed, ~Origin.matches)
+NEW
+  Or.Origin(~Nt.Home, ~Origin.build, ~(c => n => ds => hs => Origin.made(c, n, ds, hs)), ~Origin.unique, ~Origin.placed,
+    ~(c => n => ds => hs => w => Origin.matches(c, n, ds, hs, w)))
+This beta-reduces to the old statement. The closed law still requires the exact named source and link of the bytes the compiler produced.

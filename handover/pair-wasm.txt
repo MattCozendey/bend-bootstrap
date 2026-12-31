@@ -1,0 +1,82 @@
+HANDOVER OF TRACK pair-wasm (2026-12-30, 22:20). For an agent who knows nothing of the session before.
+TASK: prove what the host of a pair needs from the resident WASM machine (Wasm.resident, read, drive in src/Targets/Wasm/Model/host.bend).
+Only proofs. No change to a law, a spec.bend, a model, executed code, a protected path or an .md file.
+
+STATE
+ Branch merge/pair-wasm 8e745006, all committed. It holds main-line d9f93510, 3b-parts 283e6cac and all of my work. It does NOT hold main-line 8fcca3b0.
+ Branch merge/pair-base 01c737d3: the join that the supervisor asked for. He joined it into main-line as 8fcca3b0. Nothing is left to do on it.
+ In main-line through the pair base: facts 1 and 2. Only on merge/pair-wasm: input.bend, drive.bend, reads.bend (three commits after 313bcd3d, with one comment in calls.bend that the base has, too).
+ All files are in src/Targets/Wasm/Model/proofs:
+  keep, narrow, still, stores, writes   what a write leaves of a memory (keep: Kept, Keeps, Sized). From 3b-pair, repaired by me after main's text of the byte tree came back.
+  steps, grows                          load, store, vstore, vstore_lane, fill, copy, init; both forms of memory.grow
+  step      step.keeps = FACT 2: if Wasm.access allows a step, each byte of the shared memory that is not safe to write stays, and the memory does not get shorter. For every instruction.
+  calls     walk.keeps, function.keeps: the same for a whole watched call
+  guard     FACT 1: forbidden (such a step does not run), function.same (a call that ends is the ordinary one), free and function.free (no range, no view, no mapped input: never None)
+  JUDGED: our solver, whole book on GitHub, checks/pair-base 626d7c2c: 87,012 of 87,012 defs. The Lean kernel, the Lean library and the official tests did not run on it.
+  input     mem.write, project, cleared: the input and the zeros over it go only to safe bytes
+  drive     drive.live: a slice of a RUNNING machine that gives a reply gives a machine of the same module whose shared memory kept the bytes (Reply.to)
+  JUDGED: our solver on GitHub, single file drive.bend with all that it imports (input.bend, too), checks/pair-wasm-roots ad2b1aa1 = commit e89af1b7: 9,550 of 9,550 defs.
+          The messages of the commits e89af1b7 and 8e745006 say "not checked". That was written before this result.
+  reads     NOT CHECKED AT ALL, not even by the quick checker, and not complete.
+ src/main.bend imports guard.bend. It does not import input, drive or reads yet: a whole-book check says nothing about them until it does.
+
+IN WORK: Start.sized, Drive.sized and Drive.keeps for WASM. The forms are in src/Targets/Pair/Model/proofs/facts.bend. Drive facts ask only for drive(..) == Some{Pulse.reply{y, q}}.
+ 1. reads.bend. Check what is there (most, end.in, in.end; most.of is the one that may count to 2^48). Then prove
+      slice.keeps: Kept(live, m, m2), no byte of the n from a safe to write, Wh.Wasm.slice(a, n, m) == Some{bs}  ->  Wh.Wasm.slice(a, n, m2) == Some{bs}
+    See IDEAS for the list of bytes. get.same at the end of the file is one byte.
+ 2. A new file fresh.bend: a machine that W.Wasm.instantiate gives has a shared memory of a size that it can have (Kp.Sized of Store.mem(s, ix)).
+    - Vd.Wasm.valid.is_mems bounds each minimum by valid.bit(64n, 16n) or (64n, 48n). Needed: N.to(n, valid.bit(n, k)) == Q.times2(k, 1n) for k < n, by induction (Q.to.bit, Q.times2.out).
+    - Wasm.mems makes the memories. globals, tables, elems and init.elems leave them (still.bend: Store.with_*). init.data writes with Mem.write, which leaves the pages.
+    - the start function runs WITHOUT the guard (call.plain). Do the induction of calls.bend, walk.keeps, once more for call.plain with ordinary steps: Ca.stepped can be used as it is.
+      The premise of step.keeps (access == True) comes from guard.bend, free, with the window {ix, w, 0n, 0n, Live{0n, none, none}}.
+ 3. A new file facts.bend (or at the end of drive.bend):
+      Resident.sized(x): for live{Instance{fx, s, _}} there is an ix with {W.Wasm.host.index(fx) == Some{ix}} and Kp.Sized(Ex.Wasm.Store.mem(s, ix)); Unit for new and closed.
+      The index must be part of it: without it Wasm.window takes the index 0 and a wide of False, and Wide would be false for a machine that does not export its memory.
+      Start.sized is Unit, since start gives Wasm.Resident.new. Drive.sized: from drive.live, and for new through Wh.Wasm.open (run.is_host gives the index) and fresh.bend.
+      Drive.keeps: read of new and closed is None, so only live counts: drive.live plus slice.keeps.
+    State them for Wh.Wasm.drive and Wh.Wasm.read alone. 3b-pair puts them into the form for X.wasm and X.spirv of src/Targets/Pair/instances.bend. SPIR-V is track pair-spirv.
+    Then import the last file in src/main.bend, name the numbers (size-join.py), and check the whole book.
+
+IDEAS, TRAPS
+ - A list of bytes and functions. Kept holds Same, a FUNCTION over the bytes, and the premise "no byte is safe" is one, too. Bend lets a function be used once (no +), so an induction over the bytes
+   that applies it at each byte is refused. Plan: a lemma without functions that says: either both lists are equal, or there is a j < n where the two bytes differ
+   ({Cmp.is_eq(Word.cmp(8n, ..)) == False}). S.Any and S.Ex of Pair/Model/proofs/host.bend are Data. Then use both functions once, at this j. Not tried yet.
+   My search for a lemma from Cmp.is_eq(Word.cmp(n, a, b)) to a == b in Shared/proofs found none by name; it may have to be written.
+ - keeps.both in drive.bend gives Sized and Keeps back from ONE use of Keeps. Use it when both are needed.
+ - 2^48: a closed Q.times2(48n, 1n) or N.to of a closed word makes the checker count and run out of memory. State the lemma over k with the premise {k == Kp.Bits(w)}, and match on w only
+   in a small lemma that uses it (grows.bend: limit.le, under, within). First form of grows.bend failed for this reason.
+ - Wasm.offset cuts the offset to 32 bits only for a window with wide = False, an address i32 and kind > 0: steps.bend, safe.at and offset.kind.
+ - A def that matches on a number needs all smaller cases written out. The gen_*.py scripts write the long files. guard.bend was changed by a script
+   after it was generated: change the .bend file, do not generate it again. drive.bend is exactly gen_drive1.py followed by gen_drive2.py.
+ - A type declaration has no template parameters: ~X in it fails in our compiler ("a template argument that depends on a run-time value") and passes the quick checker.
+   tilde.py searches only defs, so it misses types.
+ - A lemma with a ~ PROOF argument gets into the book only when a def without templates uses it. My lemmas have none.
+ - LEFT OUT: a call that ends in a trap, an exception or out of stack. No lemma speaks of its memory. Fine while each value is copied (reach Never); a link that lends needs more.
+
+OWED
+ By this track:
+  - Start.sized, Drive.sized, Drive.keeps for WASM, to 3b-pair and 3b-parts.
+  - Wasm.restore_is_run, to coord-join, after the drive facts (decision 167). Text: pair-wasm/restores.bend. A replay with the requests so far is the session of the ordinary module on all responses.
+    Only read, not proven. I found no counterexample, also not with the cases of pair-spirv, since a WASM turn takes one input and gives at most one request. Proof idea: induction on rs, qs and the turn; at fuel f
+    Sent forces the same request, excludes a halt, and P.Request.final gives each other end back. Sent must stay for every fuel g (coord-join asks for it). The SPIR-V form IS broken; decision 181 plans a
+    new text for Spirv.restore. Ask the supervisor whether the WASM text changes with it BEFORE the proof.
+  - One line to the supervisor on solve.ts (hole:NAME) with a real lemma. Not tried yet. The owner waits for it (Q30, Q31).
+  - AGENTS.md 2.1.6: preflight and synth prove come first in every proof. I did not do that for any of my files. Our solver accepts the finished ones, but the step was skipped.
+ To this track: nothing.
+ Not mine, but seen: the text of the real hosts (raw.ts, machine.ts, thread.ts, ffi.rs, machine.rs, main.rs, gpu.rs) has no approval; it is on the supervisor's list for the final audit.
+ The lemma "the slices of Wasm.drive are the session of Wasm.run_session" is NOT owed: raw.ts runs the coordinator as an ordinary session (decision 153).
+
+DECISIONS THAT BIND (numbers of the supervisor's list)
+ 93 the guard and the end of a forbidden step in Wasm/Model/host.bend. 95 this host only copies. 107 the host lemmas; a name in the storage never moves. 126 T1 to T6, the model of the pair host.
+ 141 Raw.fall and the law follows. 153 see above. 160 facts 1 and 2 count as proven. 167 the replay law for WASM is ours. 170 Wasm.call.go runs over Wasm.call.walk; equal to main's text by ordinary.bend.
+ 181 Spirv.restore_is_run is false as stated. Neither a premise nor 'or unsupported': if the real host has no such check, restore goes on as Spirv.go and compares the saved requests. It names SPIR-V only.
+
+RUN (REPOS is the folder with the repo and its worktrees; put your own path in)
+ bun run check FILE.bend        our own solver on a file and all that it imports. This is the check that counts for a file. It needs the bend submodule in the tree and about 1.3 GB.
+ gh-check.sh pair-wasm COMMIT, gh-result.sh pair-wasm            the whole book on GitHub, about 8 minutes. Compare the commit and the number of defs with the push before.
+ gh-roots.sh pair-wasm COMMIT FILE.., gh-result.sh pair-wasm-roots   single files on GitHub, about 1 minute. Good when the PC has no memory.
+ In handover/pair-wasm/:
+  pw-ck.sh NAME FILE REGEX..   the quick checker (chk.sh) in a small slot, files below src/Targets. For messages only, it proves nothing.   pw-pre.sh  preflight and synth first
+  pw-sync.sh, pw-own.sh, pw-run.sh, pw-book.sh   WSL copy with the submodule at its pin 6dda2093, own solver, retries for a slot, the book of one file
+  pw-diag.sh, pw-diag.py       a private front end that names the def when the book cannot be written. Never run to its end.
+  calls_tilde.py, tilde.py     search for wrong ~ arguments      pair-base-trusted.txt  the trusted texts of the pair base with their decisions

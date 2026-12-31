@@ -1,0 +1,28 @@
+STATE OF merge/3b-parts, 2026-12-30 22:10. Commit 4a57af2a, nothing pushed but the branches checks/3b-parts*.
+
+WHOLE BOOK: 86,915 of 86,915 by our solver on GitHub (checks/3b-parts 19111a30 = 4a57af2a). Holds main-line 01d3df85. Told to the supervisor for the join.
+
+DONE
+ T1 to T6 (decision 126): 99af2fbb, host.bend, bind.bend, control.bend, storage.bend, instances.bend, packet.bend and all proofs. Text and reasons: sup3b-rawloop.txt, sup3b-host-stop.txt CHANGE 3.
+ Name duty: Change.names (facts.bend), launch.gets by names, input.since (launch.bend).
+ small.bend (my 14 files) and proofs/real.bend (storage, real machines) give the ~ lemmas a real use. Without that the front end refuses the book.
+ low.bend (b4234996): the coordinator's program. 17 runs equal to the loop: sup3b-raw_low.bend, log sup3b-t8.log, 77 ok (quick checker).
+
+OPEN, IN THIS ORDER
+ 1. Session.is_loop (Model/raw_loop.bend, approved) with S = Low<C>, begin = Low.start, low = Low.step. Plan below.
+ 2. A lemma: each end of Low.step is halt{Nil, bytes}. Owed to coord-join (a13a2540f79ca9ea9) and a85b89c9f9161c007.
+ 3. Fall.is_loop (coord-scratch/raw_fall.bend, agreed), after 1.
+ 4. Change.names for the storage of a415dbd775b8cc4df is NOT proven (told it).
+ 5. T7, waits for an answer: delete C.Ports.stop from observe in bind.bend. If no: prove that the walk never fails.
+ 6. Delete Gone in facts.bend (dead). Update pair-host-laws.txt (list.py) for the new texts.
+ 7. Site and From only when called.
+
+PLAN OF 1
+ Virtual host: v = Raw.all(operations that wait, raw host at the last message). Relation between loop host, tables of low and v, all as Data (Ta.All on trees):
+ same table, links, top; each address of held has a handle k < top whose bytes in v are those of the private memory, and two addresses have two handles, but for 0;
+ slots: idle, runs, ended, gone; no range has an owner; no port has a reader or a pin; asked = seen; the row = fate; queue = the rest of the responses.
+ Doomed: v is None. Then the loop has said unsupported, and low ends as unsupported at its next message or at its end.
+ First half: at most 2 f rounds, plus one when operations wait or the turn has no request left. Second half: equal at some f, or not_done.
+
+HOW: sup3b-run.sh NAME COMMAND (SLOT=-Small for quick checks), gh-roots.sh 3b-parts COMMIT FILE.. for our solver. The .bend files of Model/proofs are generated: sources in sup3b-gen, all.sh
+ generates all and checks. The two scripts sup3b-solve14.sh ROOT and sup3b-names.py count what a book holds.

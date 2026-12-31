@@ -1,0 +1,14 @@
+THE TWO TRUSTED MACHINE MODELS
+How they were compared: t4-review/model-compare.py takes every def below main's Wasm.run_session and Spirv.run (44b0df73), the runs included, follows the
+imports into src/Shared, and asks for the same text after a list of renames that is written out in it. Five trials with a changed def or rename: all failed.
+WASM: 1247 defs of main. 1221 the same text, the type of the byte tree read by eye, 21 with another text and proven equal, 4 helpers of main's text of those 21.
+SPIR-V: 726 defs of main. 710 the same text, the type of the outcome has 2 more cases that our run never uses, 13 of the same 21 with another text, 2 of the helpers.
+Three ways:
+1. MAIN'S TEXT PUT BACK: all of src/Targets/*/Model that had changed (.cache/merge/models-changed.txt has the names).
+2. A RENAME ONLY: Wasm.SessionOutcome and Spirv.Outcome are Outcome; the byte tree is BitTree at Word(8n), with zero, byte, node as none, leaf, node.
+3. ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS, WITH NO PREMISE: 21 defs of src/Shared/num (whole numbers and floats). Main's text there works out both sides of a
+   choice; ours works out one. The compiler's own float code is built on the new text, so main's text is not back. Checked by our solver, not by Lean.
+   The lemmas are one for each def, with its callees in our text.
+WHAT IS NOT PROVEN: that main's whole run equals ours. The 21 lemmas are checked. The step from them, and from the same text of all other defs, up to the whole
+   runs is an argument by going up the calls. No prover checked it. Laws 5, 6 and 8 to 11 rest on it.
+Wasm.run (one run) is gone with 11 helpers. old-texts/turns.bend "run" proves it equal to run_session with no replies, for all inputs.

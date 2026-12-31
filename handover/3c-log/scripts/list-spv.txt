@@ -1,0 +1,6 @@
+src/Session/Server/proofs/finish.bend ^(More|Same|server\.done|finishes)$
+src/Session/Server/proofs/spirv.bend
+src/Session/Server/proofs/last.bend
+src/Session/Server/proof.bend
+src/Session/Server/proofs/asked.bend
+src/Session/Server/proofs/untouched.bend

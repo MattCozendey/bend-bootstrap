@@ -1,0 +1,40 @@
+STATE of 3b-pair (branch merge/3b-pair, worktree bb-merge/3b-pair). 2026-12-30, 20:50
+COMMIT b48ac0d0 (main-line d9f93510, pair-wasm 23c63f25 and 3b-parts 0c3434a3 are in; link and statement are in as UNFINISHED), worktree clean. DRAFT now: pair8 = release of blocks (gen/link8.py, run8.sh).
+ Before: role.bend has the batch messages, approved (decision 134). DRAFT that waits for part B of approve-pair-7: .cache/merge/pair7/src/Targets/Pair/{read,link,nest,trial}.bend.
+ Check drafts with gen/run7.sh NAME FILES. The trial file is made by gen/trial7.py SIZE T1 T2 T3 from gen/trial7.tpl. The link was made by gen/link7b.py from gen/link7a.bend; from now on edit link.bend itself.
+ The machine facts (fact 1, fact 2, Sized, the Drive facts) belong to pair-wasm and pair-spirv (decision 121). The compiled coordinator belongs to coord-join.
+
+CHECKED by chk.sh, file by file, imports trusted. No Lean kernel run and no run of our solver over the whole book.
+ prapply1  after both approved changes: host 76/0, Wasm impl 113/0, Wasm host 36/0, Spirv host 28/0, bind 16/0, instances 6/0, ordinary 8/0, Wasm shared proofs model 19/0, funs 12/0
+ prpair5g  body 55/0, role 90/0
+ BEFORE those changes, not run again since: prowed3 owed 67/0, drops 34/0, fine 36/0, grows 34/0, reads 14/0, back 32/0, slots 28/0, subrange 2/0, packet 23/0.
+   prkeep3 parts 11/0, keep 41/0, stores 27/0, writes 25/0. prpair4b narrow 23/0. prstill2 still 85/0, times 7/0.
+OPEN
+ Fact 2 (list of writing instructions complete, both targets), fact 1, Sized / Start.sized / Drive.sized / Drive.keeps for both. WASM has step lemmas, SPIR-V nothing.
+ Coordinator: not complete. The general Partner law is NOT proven. No use of it exists.
+ pair-trusted.txt has no line counts. My new proof files are not in src/main.bend.
+
+THE THREE REACHES WITH A raw.bend THAT ONLY COPIES (decision 95)
+ 1. A reach is a permission, not a duty: with Between or Always a receiver MAY read the memory of the owner. A copy is right under each reach. So the law can hold for every
+    R.Links of a driver, and this host copies whatever the links say. No premise on the links, no reach leaves the law.
+ 2. The reach in use = the smallest of link, gives of the owner, takes of the receiver. gives and takes are fields of Target (takes waits for approve-pair-5).
+ 3. The duty of a role that gives more than Never stays in the law of a role: Live.is_fair in role.bend. For Never it asks for nothing, so WASM and SPIR-V owe nothing.
+ 4. A host that lends adds ONE operation: Raw.lend{slot, at, size}: a new handle that names these bytes in the memory of the slot, without a copy. Raw.part of it puts them into the
+    input as mapped. Raw.free ends the loan. Copy stays as it is for all others.
+ 5. Its guard comes with it: a step of the owner that writes into a lent handle is None (forbidden). For Between also: run of the owner while a slot still reads the handle is refused.
+ 6. The proof changes in one lemma, "the bytes behind a handle stay": for copy it is trivial, for lend it is Live.is_fair + Drive.keeps. All above it speaks of handles only.
+ 7. The small instance needs a target with gives = takes = Always, for example two WASM machines on one shared memory, and Raw.lend. Its role must never write into what it published.
+
+NEXT  1. Answer to part B: link, read and nest into the branch, the six old files go. Result of ptrial7c (1,000 values).
+      2. Join main-line d9f93510 with size-join.py, import the pair files from src/main.bend, whole-book check on GitHub (gh-check.sh 3b-pair COMMIT). Repair the names that pair-wasm sends.
+      3. Commit of 3b-parts with T1 to T6: then Entry without a receiver in packet.bend, and old and new text of publish.one for the supervisor (what the owner gives decides).
+      4. Proof that a pair is a role (P3, P4, P5), then the general Partner law. Owed too: no request after a replay that ended badly, none after a yield, Change.names, when a node can go.
+DUTIES FROM OTHERS (all owed by me, none proven)
+ a. coord-join, agreed form: for each number f of requests of the loop, qs = sent(f) is Nil or there are ns with Session.gives(p, i, List.take(rs, length(qs) - 1), ns) == Some{Trace.yield{qs}}.
+    Told.ask says it for a role; the step from the talk to reached/sent of coord-scratch/raw_fall.bend is part of "the coordinator over the slots does what the link does".
+ b. The coordinator asks for nothing after a replay that ended badly, nor after a yield. A restore counts as a request: no Request.restore after an ask without a response, none after a yield.
+ c. Change.names (facts.bend) for my storage: only change owes it.   d. Entry without the receiver, publish.one (old and new text first).
+ e. When all is proven: put each lemma with ~ arguments to a real use (proofs/real.bend), or it is not in the book. No ~X inside of a type.
+
+TOOLS in the worktree under .cache/merge: ck.sh NAME FILES (small check), ck4.sh NAME FILES (the same with the drafts of pair5/ on top). Read the log in bend-bootstrap/.cache/merge/NAME.log,
+      exit 0 of a background job says nothing.

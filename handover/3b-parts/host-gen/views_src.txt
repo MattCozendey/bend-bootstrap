@@ -1,0 +1,290 @@
+# The bytes of a range and of a view stay
+# =======================================
+
+import Base
+import ../../../../Shared/tree.bend as Tr
+import ../../../../Shared/tree_nat.bend as Tn
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/bools.bend as Bo
+import ../../../../Shared/proofs/tree_nat.bend as Np
+import ../../../shared/target.bend as T
+import ../../../shared/reach.bend as R
+import ../../../shared/outcome.bend as Oc
+import ../host.bend as H
+import ./host.bend as S
+import ./facts.bend as F
+import ./moves.bend as M
+import ./ports.bend as Po
+import ./results.bend as Re
+import ./safe.bend as Sa
+import ./fine.bend as Fi
+import ./sized.bend as Sz
+import ./collect.bend as Co
+
+def Reads() -> Data:
+  Maybe<&2, T.Bytes()>
+
+# A port that is open stays open
+# ------------------------------
+
+def Open(+ps: H.Ports(), +o: Nat) -> Data:
+  S.Ex(H.Port, p => {S.port(ps, o) == Some{p} : S.MP()})
+
+def open.add(b: Bool, +ps: H.Ports(), +j: Nat, +q: H.Port, +o: Nat, +eb: {Nat.is_eq(j, o) == b : Bool}, h: Open(ps, o)) -> Open(Tn.Tree.nat.add(~H.Port, ps, j, q), o):
+  match b:
+    case True{}:
+      %K.eq.nat(j, o, eb) : Open(Tn.Tree.nat.add(~H.Port, ps, j, q), _)
+      (q, Np.get.same(~H.Port, ps, j, q))
+    case False{}:
+      (+p, e) = h
+      (p, Re.port.other(ps, j, o, q, Some{p}, eb, e))
+
+def open.bound(pins: List<&2, H.Pin>, +t: H.Regions(), +k: Nat, +ps: H.Ports(), +qs: H.Ports(), +o: Nat, b: S.Bound(t, k, ps, pins, qs), h: Open(ps, o)) -> Open(qs, o):
+  match pins:
+    case Nil{}:
+      %b : Open(_, o)
+      h
+    case Con{H.Pin{+j, _, _, True{}}, +rest}:
+      (+ms, (+c, (g, (_, (_, (_, e)))))) = b
+      %Equal.sym(H.Ports(), qs, Tn.Tree.nat.add(~H.Port, ms, j, H.Port.idle{1n+c}), e) : Open(_, o)
+      open.add(Nat.is_eq(j, o), ms, j, H.Port.idle{1n+c}, o, {==}, open.bound(rest, t, k, ps, ms, o, g, h))
+    case Con{H.Pin{_, _, _, False{}}, +rest}:
+      (g, _) = b
+      open.bound(rest, t, k, ps, qs, o, g, h)
+
+def open.freed(pins: List<&2, H.Pin>, +ps: H.Ports(), +qs: H.Ports(), +o: Nat, f: S.Freed(pins, ps, qs), h: Open(ps, o)) -> Open(qs, o):
+  match pins:
+    case Nil{}:
+      %f : Open(_, o)
+      h
+    case Con{H.Pin{_, _, _, False{}}, +rest}:
+      open.freed(rest, ps, qs, o, f, h)
+    case Con{H.Pin{+j, _, _, True{}}, +rest}:
+      (+c, (_, g)) = f
+      open.freed(rest, Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{c}), qs, o, g, open.add(Nat.is_eq(j, o), ps, j, H.Port.idle{c}, o, {==}, h))
+
+$MOVE(open|+o: Nat, op: Open(ps, o)|Open(RP(E, X, @!), o))
+  none op
+  env op
+  open open.add(Nat.is_eq(j, o), ps, j, H.Port.idle{0n}, o, {==}, op)
+  lost open.add(Nat.is_eq(j, o), ps, j, H.Port.idle{0n}, o, {==}, op)
+  launch open.add(Nat.is_eq(j, o), qs, j, H.Port.running{ys}, o, {==}, open.bound(ys, registry(e1), j, ps, qs, o, bound, op))
+  collect open.freed(ys, Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{0n}), qs, o, freed, open.add(Nat.is_eq(j, o), ps, j, H.Port.idle{0n}, o, {==}, op))
+  stop op
+$END
+
+# What a slot shows
+# -----------------
+
+# the machine m has the bytes bs from a on, and so has the one in a reply that waits
+def Sees(-X: Data, -read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, m: Re.MA(X), +a: Nat, +n: Nat, +bs: T.Bytes()) -> Data:
+  match m:
+    case Some{H.Actor{+x, Some{H.Pulse.reply{+y, _}}}}:
+      K.P2({read(x)(a)(n) == Some{bs} : Reads()}, {read(y)(a)(n) == Some{bs} : Reads()})
+    case Some{H.Actor{+x, _}}:
+      {read(x)(a)(n) == Some{bs} : Reads()}
+    case Some{H.Actor.ended{+x}}:
+      {read(x)(a)(n) == Some{bs} : Reads()}
+    case None{}:
+      Empty
+
+def sees.some(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, m: Re.MA(X), +a: Nat, +n: Nat, +bs: T.Bytes(), s: Sees(X, read, m, a, n, bs)) -> {Maybe.bind(&2, H.Actor<X>, T.Bytes(), m, act => H.Actor.read(~X, act, read, a, n)) == Some{bs} : Reads()}:
+  match m:
+    case Some{H.Actor{+x, Some{H.Pulse.reply{+y, _}}}}:
+      K.p2.fst({read(x)(a)(n) == Some{bs} : Reads()}, {read(y)(a)(n) == Some{bs} : Reads()}, s)
+    case Some{H.Actor{+x, Some{H.Pulse.end{_, _}}}}:
+      s
+    case Some{H.Actor{+x, None{}}}:
+      s
+    case Some{H.Actor.ended{+x}}:
+      s
+    case None{}:
+      Empty.absurd({None{} == Some{bs} : Reads()}, s)
+
+# what the slot j shows, if it is o
+def sees.at(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, +xs: S.Actors(X), +j: Nat, +o: Nat, +c: Re.MA(X), +a: Nat, +n: Nat, +bs: T.Bytes(), eq: {Nat.is_eq(j, o) == True{} : Bool}, cur: {S.actor(~X, xs, j) == c : Re.MA(X)},
+  s: Sees(X, read, S.actor(~X, xs, o), a, n, bs)) -> Sees(X, read, c, a, n, bs):
+  %cur : Sees(X, read, _, a, n, bs)
+  %Equal.sym(Nat, j, o, K.eq.nat(j, o, eq)) : Sees(X, read, S.actor(~X, xs, _), a, n, bs)
+  s
+
+def sees.set(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, b: Bool, +xs: S.Actors(X), +j: Nat, +o: Nat, +y: Re.MA(X), +a: Nat, +n: Nat, +bs: T.Bytes(), +eb: {Nat.is_eq(j, o) == b : Bool},
+  new: @+eq: {Nat.is_eq(j, o) == True{} : Bool} -> @+s: Sees(X, read, S.actor(~X, xs, o), a, n, bs) -> Sees(X, read, y, a, n, bs), +old: Sees(X, read, S.actor(~X, xs, o), a, n, bs)) ->
+  Sees(X, read, S.actor(~X, Tn.Tree.nat.set(~Re.MA(X), ~None{}, xs, j, y), o), a, n, bs):
+  match b:
+    case True{}:
+      %K.eq.nat(j, o, eb) : Sees(X, read, S.actor(~X, Tn.Tree.nat.set(~Re.MA(X), ~None{}, xs, j, y), _), a, n, bs)
+      %Equal.sym(Re.MA(X), S.actor(~X, Tn.Tree.nat.set(~Re.MA(X), ~None{}, xs, j, y), j), y, Np.nat.same(~Re.MA(X), ~None{}, xs, j, y)) : Sees(X, read, _, a, n, bs)
+      new(eb)(old)
+    case False{}:
+      %Equal.sym(Re.MA(X), S.actor(~X, Tn.Tree.nat.set(~Re.MA(X), ~None{}, xs, j, y), o), S.actor(~X, xs, o), Np.nat.other(~Re.MA(X), ~None{}, xs, j, o, y, eb)) : Sees(X, read, _, a, n, bs)
+      old
+
+def sees.settle(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, p: H.Pulse<X>, lost: Bool, +xs: S.Actors(X), +j: Nat, +o: Nat, +x: X, +a: Nat, +n: Nat, +bs: T.Bytes(), +cur: {S.actor(~X, xs, j) == Some{H.Actor{x, Some{p}}} : Re.MA(X)},
+  +old: Sees(X, read, S.actor(~X, xs, o), a, n, bs)) -> Sees(X, read, S.actor(~X, S.Actors.settle(~X, xs, j, x, p, lost), o), a, n, bs):
+  match p lost:
+    case H.Pulse.reply{+y, +q} True{}:
+      sees.set(~X, ~read, Nat.is_eq(j, o), xs, j, o, Some{H.Actor.ended{x}}, a, n, bs, {==},
+        +eq => +s => K.p2.fst({read(x)(a)(n) == Some{bs} : Reads()}, {read(y)(a)(n) == Some{bs} : Reads()}, sees.at(~X, ~read, xs, j, o, Some{H.Actor{x, Some{H.Pulse.reply{y, q}}}}, a, n, bs, eq, cur, s)), old)
+    case H.Pulse.reply{+y, +q} False{}:
+      sees.set(~X, ~read, Nat.is_eq(j, o), xs, j, o, Some{H.Actor{y, None{}}}, a, n, bs, {==},
+        +eq => +s => K.p2.snd({read(x)(a)(n) == Some{bs} : Reads()}, {read(y)(a)(n) == Some{bs} : Reads()}, sees.at(~X, ~read, xs, j, o, Some{H.Actor{x, Some{H.Pulse.reply{y, q}}}}, a, n, bs, eq, cur, s)), old)
+    case H.Pulse.end{+y, +q} _:
+      sees.set(~X, ~read, Nat.is_eq(j, o), xs, j, o, Some{H.Actor.ended{x}}, a, n, bs, {==},
+        +eq => +s => sees.at(~X, ~read, xs, j, o, Some{H.Actor{x, Some{H.Pulse.end{y, q}}}}, a, n, bs, eq, cur, s), old)
+
+# a slice keeps the bytes that a range or a view holds
+def sees.launch($P, ~Sized: X -> Data, ~stays: F.Drive.keeps(E, X, read, drive, Sized), p: H.Pulse<X>, +e: E, +k: Nat, +t: H.Regions(), +ps: H.Ports(), +w: Bool, +x: X, +i: T.Bytes(), +a: Nat, +n: Nat, +bs: T.Bytes(),
+  ran: {Some{p} == drive(e)(k)(H.Live{k, t, ps})(w)(x)(i) : Maybe<&2, H.Pulse<X>>}, z: Sized(x), +held: F.Held(t, ps, k, a, n), +s: {read(x)(a)(n) == Some{bs} : Reads()}) -> Sees(X, read, Some{H.Actor{x, Some{p}}}, a, n, bs):
+  match p:
+    case H.Pulse.reply{+y, +q}:
+      (s, stays(e)(k)(t)(ps)(w)(x)(i)(y)(q)(a)(n)(bs)(z)(Equal.sym(Maybe<&2, H.Pulse<X>>, Some{H.Pulse.reply{y, q}}, drive(e)(k)(H.Live{k, t, ps})(w)(x)(i), ran))(+j => +lt => Sa.held.no(t, ps, k, a, n, j, held, lt))(s))
+    case H.Pulse.end{_, _}:
+      s
+
+# The views before a request
+# --------------------------
+
+def raised.back(p: S.MP(), q: S.MP(), +n: Nat, +pins: List<&2, H.Pin>, h: Po.Raised(p, q, n), r: {q == Some{H.Port.running{pins}} : S.MP()}) -> {p == Some{H.Port.running{pins}} : S.MP()}:
+  match p q:
+    case Some{H.Port.running{+a}} Some{H.Port.running{+b}}:
+      %Equal.sym(List<&2, H.Pin>, a, b, K.p2.fst({a == b : List<&2, H.Pin>}, {n == 0n : Nat}, h)) : {Some{H.Port.running{_}} == Some{H.Port.running{pins}} : S.MP()}
+      r
+    case Some{H.Port.running{+a}} Some{H.Port.idle{+d}}:
+      Empty.absurd({Some{H.Port.running{a}} == Some{H.Port.running{pins}} : S.MP()}, h)
+    case Some{H.Port.running{+a}} None{}:
+      Empty.absurd({Some{H.Port.running{a}} == Some{H.Port.running{pins}} : S.MP()}, h)
+    case Some{H.Port.idle{+c}} Some{H.Port.idle{+d}}:
+      Re.runs.idle({Some{H.Port.idle{c}} == Some{H.Port.running{pins}} : S.MP()}, Some{H.Port.idle{d}}, pins, d, r, {==})
+    case Some{H.Port.idle{+c}} Some{H.Port.running{+b}}:
+      Empty.absurd({Some{H.Port.idle{c}} == Some{H.Port.running{pins}} : S.MP()}, h)
+    case Some{H.Port.idle{+c}} None{}:
+      Empty.absurd({Some{H.Port.idle{c}} == Some{H.Port.running{pins}} : S.MP()}, h)
+    case None{} Some{+x}:
+      Empty.absurd({None{} == Some{H.Port.running{pins}} : S.MP()}, Po.raised.no(x, n, h))
+    case None{} None{}:
+      r
+
+def pins.of(m: S.MP()) -> List<&2, H.Pin>:
+  match m:
+    case Some{H.Port.running{pins}}:
+      pins
+    case _:
+      Nil{}
+
+def idle.back(b: Bool, +ps: H.Ports(), +j: Nat, +c: Nat, +i: Nat, +pins: List<&2, H.Pin>, +eb: {Nat.is_eq(j, i) == b : Bool}, at: {S.port(Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{c}), i) == Some{H.Port.running{pins}} : S.MP()}) ->
+  {S.port(ps, i) == Some{H.Port.running{pins}} : S.MP()}:
+  match b:
+    case True{}:
+      Re.runs.idle({S.port(ps, i) == Some{H.Port.running{pins}} : S.MP()}, S.port(Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{c}), i), pins, c, at,
+        (%K.eq.nat(j, i, eb) : {S.port(Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{c}), _) == Some{H.Port.idle{c}} : S.MP()}; Np.get.same(~H.Port, ps, j, H.Port.idle{c})))
+    case False{}:
+      Equal.trans(S.MP(), S.port(ps, i), S.port(Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{c}), i), Some{H.Port.running{pins}},
+        Equal.sym(S.MP(), S.port(Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{c}), i), S.port(ps, i), Np.get.other(~H.Port, ps, j, i, H.Port.idle{c}, eb)), at)
+
+# a view of a slot that is not the one whose port changed
+def pinned.idle(+ps: H.Ports(), +j: Nat, +c: Nat, +o: Nat, +a: Nat, +n: Nat, h: F.Pinned(Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{c}), o, a, n)) -> F.Pinned(ps, o, a, n):
+  (+i, (+pins, (+w, (at, g)))) = h
+  (i, (pins, (w, (idle.back(Nat.is_eq(j, i), ps, j, c, i, pins, {==}, at), g))))
+
+def pinned.freed(ys: List<&2, H.Pin>, +ps: H.Ports(), +qs: H.Ports(), +o: Nat, +a: Nat, +n: Nat, f: S.Freed(ys, ps, qs), h: F.Pinned(qs, o, a, n)) -> F.Pinned(ps, o, a, n):
+  match ys:
+    case Nil{}:
+      %Equal.sym(H.Ports(), ps, qs, f) : F.Pinned(_, o, a, n)
+      h
+    case Con{H.Pin{_, _, _, False{}}, +rest}:
+      pinned.freed(rest, ps, qs, o, a, n, f, h)
+    case Con{H.Pin{+j, _, _, True{}}, +rest}:
+      (+c, (_, g)) = f
+      pinned.idle(ps, j, c, o, a, n, pinned.freed(rest, Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{c}), qs, o, a, n, g, h))
+
+# a view of the slot j, which was launched, or of another one
+def New(+ys: List<&2, H.Pin>, +o: Nat, +a: Nat, +n: Nat) -> Data:
+  S.Ex(Bool, w => F.In(H.Pin, H.Pin{o, a, n, w}, ys))
+
+def run.same(+qs: H.Ports(), +j: Nat, +ys: List<&2, H.Pin>, +i: Nat, +pins: List<&2, H.Pin>, eb: {Nat.is_eq(j, i) == True{} : Bool}, at: {S.port(Po.Run(qs, j, ys), i) == Some{H.Port.running{pins}} : S.MP()}) -> {pins == ys : List<&2, H.Pin>}:
+  Equal.cong(S.MP(), List<&2, H.Pin>, m => pins.of(m), Some{H.Port.running{pins}}, Some{H.Port.running{ys}},
+    Equal.trans(S.MP(), Some{H.Port.running{pins}}, S.port(Po.Run(qs, j, ys), i), Some{H.Port.running{ys}}, Equal.sym(S.MP(), S.port(Po.Run(qs, j, ys), i), Some{H.Port.running{pins}}, at),
+      (%K.eq.nat(j, i, eb) : {S.port(Po.Run(qs, j, ys), _) == Some{H.Port.running{ys}} : S.MP()}; Np.get.same(~H.Port, qs, j, H.Port.running{ys}))))
+
+def run.at(b: Bool, +t: H.Regions(), +ps: H.Ports(), +qs: H.Ports(), +j: Nat, +ys: List<&2, H.Pin>, +o: Nat, +a: Nat, +n: Nat, +i: Nat, +pins: List<&2, H.Pin>, +w: Bool, +eb: {Nat.is_eq(j, i) == b : Bool}, bound: S.Bound(t, j, ps, ys, qs),
+  at: {S.port(Po.Run(qs, j, ys), i) == Some{H.Port.running{pins}} : S.MP()}, g: F.In(H.Pin, H.Pin{o, a, n, w}, pins)) -> S.Any(F.Pinned(ps, o, a, n), New(ys, o, a, n)):
+  match b:
+    case True{}:
+      Inr{(w, (%run.same(qs, j, ys, i, pins, eb, at) : F.In(H.Pin, H.Pin{o, a, n, w}, _); g))}
+    case False{}:
+      Inl{(i, (pins, (w, (raised.back(S.port(ps, i), S.port(qs, i), F.Pins.readers(ys, i), pins, Po.bound.port(ys, t, j, ps, qs, i, bound),
+        Equal.trans(S.MP(), S.port(qs, i), S.port(Po.Run(qs, j, ys), i), Some{H.Port.running{pins}}, Equal.sym(S.MP(), S.port(Po.Run(qs, j, ys), i), S.port(qs, i), Np.get.other(~H.Port, qs, j, i, H.Port.running{ys}, eb)), at)), g))))}
+
+def pinned.run(+t: H.Regions(), +ps: H.Ports(), +qs: H.Ports(), +j: Nat, +ys: List<&2, H.Pin>, +o: Nat, +a: Nat, +n: Nat, bound: S.Bound(t, j, ps, ys, qs), h: F.Pinned(Po.Run(qs, j, ys), o, a, n)) -> S.Any(F.Pinned(ps, o, a, n), New(ys, o, a, n)):
+  (+i, (+pins, (+w, (at, g)))) = h
+  run.at(Nat.is_eq(j, i), t, ps, qs, j, ys, o, a, n, i, pins, w, {==}, bound, at, g)
+
+def Named.pin(+t: H.Regions(), p: H.Pin) -> Data:
+  match p:
+    case H.Pin{+o, +a, +n, _}:
+      S.Named(t, Some{o}, a, n)
+
+# a new view is of a range of the table
+def bound.named(ys: List<&2, H.Pin>, +t: H.Regions(), +k: Nat, +ps: H.Ports(), +qs: H.Ports(), +p: H.Pin, i: F.In(H.Pin, p, ys), b: S.Bound(t, k, ps, ys, qs)) -> Named.pin(t, p):
+  match ys i:
+    case Nil{} i0:
+      Empty.absurd(Named.pin(t, p), i0)
+    case Con{H.Pin{+o, +a, +n, True{}}, +rest} Inl{e}:
+      (_, (_, (_, (nm, _)))) = b
+      %Equal.sym(H.Pin, p, H.Pin{o, a, n, True{}}, e) : Named.pin(t, _)
+      nm
+    case Con{H.Pin{+o, +a, +n, False{}}, +rest} Inl{e}:
+      (_, (nm, _)) = b
+      %Equal.sym(H.Pin, p, H.Pin{o, a, n, False{}}, e) : Named.pin(t, _)
+      nm
+    case Con{H.Pin{_, _, _, True{}}, +rest} Inr{g}:
+      (+ms, (_, (more, _))) = b
+      bound.named(rest, t, k, ps, ms, p, g, more)
+    case Con{H.Pin{_, _, _, False{}}, +rest} Inr{g}:
+      (more, _) = b
+      bound.named(rest, t, k, ps, qs, p, g, more)
+
+def new.named(+ys: List<&2, H.Pin>, +t: H.Regions(), +k: Nat, +ps: H.Ports(), +qs: H.Ports(), +o: Nat, +a: Nat, +n: Nat, b: S.Bound(t, k, ps, ys, qs), i: New(ys, o, a, n)) -> S.Named(t, Some{o}, a, n):
+  (+w, g) = i
+  bound.named(ys, t, k, ps, qs, H.Pin{o, a, n, w}, g, b)
+
+def Lives(~X: Data, +xs: S.Actors(X), +o: Nat) -> Data:
+  S.Ex(H.Actor<X>, y => {S.actor(~X, xs, o) == Some{y} : Re.MA(X)})
+
+def Lives.pin(~X: Data, +xs: S.Actors(X), p: H.Pin) -> Data:
+  match p:
+    case H.Pin{+o, _, _, _}:
+      Lives(~X, xs, o)
+
+# a new view was read
+def viewed.lives(~X: Data, ys: List<&2, H.Pin>, +xs: S.Actors(X), +p: H.Pin, i: F.In(H.Pin, p, ys), v: S.Viewed(~X, xs, ys)) -> Lives.pin(~X, xs, p):
+  match ys i:
+    case Nil{} i0:
+      Empty.absurd(Lives.pin(~X, xs, p), i0)
+    case Con{H.Pin{+o, +a, +n, +w}, +rest} Inl{e}:
+      (l, _) = v
+      %Equal.sym(H.Pin, p, H.Pin{o, a, n, w}, e) : Lives.pin(~X, xs, _)
+      l
+    case Con{H.Pin{_, _, _, _}, +rest} Inr{g}:
+      (_, more) = v
+      viewed.lives(~X, rest, xs, p, g, more)
+
+def new.lives(~X: Data, +ys: List<&2, H.Pin>, +xs: S.Actors(X), +o: Nat, +a: Nat, +n: Nat, v: S.Viewed(~X, xs, ys), i: New(ys, o, a, n)) -> Lives(~X, xs, o):
+  (+w, g) = i
+  viewed.lives(~X, ys, xs, H.Pin{o, a, n, w}, g, v)
+
+# The table before a request
+# --------------------------
+
+def any.left(-A: Data, h: S.Any(A, Empty)) -> A:
+  match h:
+    case Inl{a}:
+      a
+    case Inr{b}:
+      Empty.absurd(A, b)
+
+def change.back($P, ~Fine: E -> Data, ~back: F.Table.back($A0, Fine), +e: E, +g: E, fine: Fine(e), c: S.Ex(H.Change, d => {change(e)(d) == Some{g} : Maybe<&2, E>}), +o: Maybe<&2, Nat>, +a: Nat, +n: Nat, nm: S.Named(registry(g), o, a, n)) -> S.Named(registry(e), o, a, n):
+  (+d, by) = c
+  any.left(S.Named(registry(e), o, a, n), back(e)(g)(S.Moved.change{d, by})(fine)(o)(a)(n)(nm))
+

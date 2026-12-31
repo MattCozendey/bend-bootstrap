@@ -1,0 +1,56 @@
+LANES: THE SHARED STOP AND THE MEMORY. Design, 2026-12-30 22:20. Nothing of parts 1 to 4 is built. Your idea holds; one thing makes it simpler.
+
+THE LAYOUT. Addresses go up: [nursery of lane 0][its old space so far][the pieces of the helpers][lane 0 goes on here, and grows at the end].
+When lanes begin, lane 0 puts the pieces at the end of its memory and moves the start of its old space (Reg.old) behind them. This is the freeze that
+exists: what is below Reg.old does not move. So the memory still grows only at its end, as today (cures OPEN 3), and ALL pieces lie between the first
+old address (Layout.old) and the top of lane 0. One range covers all. No second range test, no parallel collector.
+
+1. THE STOP
+ Who: only lane 0. When, at a jump where it looks at forks anyway: a. what lies between Layout.old and its top is more than twice what lived after the
+ last stop, and more than the slack; b. a sweep of the arrays is due; c. a program ends its turn while pieces hold cells; d. it gets no more memory.
+ How: lane 0 raises a number in its slice (the epoch), drops all its entries, and ends its part of this dispatch. In the next dispatch each other lane
+ first reads the epoch, sees a new one, forgets its work and its own offers, and touches no cell until it gets new work. So lane 0 may collect in that
+ same dispatch. Nobody waits: the safe point is the end of a dispatch, which comes by itself.
+ Open offers and running helpers: dropped; the owner runs these calls. Finished results not yet taken: dropped too. Results taken long ago: ordinary
+ live cells of lane 0 that lie in a piece; the collection moves them.
+ The collection: Reg.old and Reg.from go back to Layout.old, then the major collection of one lane runs, from there to the top. It reads only cells
+ that it reaches, so gaps and garbage in the pieces do not matter. The list of watched frames is empty. After it everything lies together as with one
+ lane, and the pieces are empty. New pieces come behind the new top at the next offer.
+2. WHAT IT GIVES
+ All garbage, also in the pieces and below Reg.old (OPEN 4). A new turn starts from the state of one lane.
+ Arrays, step 1 (now): rule b stays. A program has lanes up to its first array.
+ Arrays, step 2: with a stop before each sweep, offers may go on after the first array. A helper may then pass on a word of an array, but not look into
+ it: lane 0 writes elements in place, and reading them at the same time is a data race. A helper that needs the elements gives up. This breaks
+ "array.no" / D8 of lanes-native, which would have to say: a word of an array may cross when no sweep comes before the join.
+ Arrays, step 3, only an idea: blocks that were there at an offer are not written in place any more; the first write copies the block. Then helpers can
+ read them. This changes array.set.
+ The six programs (bfs, editdist, gameoflife, hashmap, histogram, terrain): I have NOT read them, because of rule 9, so I cannot name what each gets. The
+ rule: calls beside each other that do not touch arrays get lanes with step 2; calls that read arrays need step 3; calls that write into one array never.
+ If I may read them in bend/bench/runtime, I name them.
+3. THE COST
+ A program without a fork, or that never asks for lanes: nothing, it stays in today's module. With lanes and no stop: each helper reads one word more in
+ a dispatch, lane 0 one comparison at a collection. A stop: one copy of all that lives, by one lane, and the lost work of the helpers. By rule a it
+ comes only after as much new memory as twice the live data, so the copies cost a fixed share, as with today's major collection. Not measured. Weak
+ point: with much live data and long calls the lost work hurts; that is the case to measure first (keep13).
+4. ENOUGH MEMORY
+ No new number in the law: Spirv.need stays, and lanes never appear in it. For that, decision 100 in a better form: the repeat does not start at the turn
+ but at the last CHECKPOINT. A checkpoint is the moment before the first offer after a stop: lane 0 has just collected, all it has lies below the top T0,
+ and its next call with its words is saved there. Until the next stop nothing below T0 is moved or written: collections begin above it, and a write into
+ an array keeps the old version in the log. If memory is refused at any time, also in the middle of a stop (it asks for all it needs before it moves the
+ first cell), the program goes back to the checkpoint in today's module with one lane, and gets no lanes again in this turn.
+ Then the bound is the one of one lane: the state at the checkpoint is a state of one lane after a collection, what is above T0 is free, and the
+ buffers are not smaller than before. In words: for each driver with Spirv.need, a run with lanes either has enough, or goes back and has what one lane
+ needs. To be proven, and the weak place: the bound of today must hold from ANY collected state, not only along the run that starts at the beginning. I
+ have not checked that in the proofs. For the arrays the same, after a sweep that the way back must force.
+ Changes against decision 100: back to the checkpoint and not to the start of the turn (less work lost; the input needs no special care); a turn that
+ starts with arrays need not stay on one lane, because versions keep the old values. Please confirm both.
+ The room for a stop: today's text asks for the size of the whole range, which would count empty parts of the pieces. So the range minus the gaps, with
+ the gaps in one register, 0 for one lane.
+5. WHAT YOU MAY FREEZE in Runtime/lanes.bend (state of the worktree, checked, built and run; the commit follows)
+ Final: Reg.start, Reg.old, Watch.back, Watch.at, Place.if, Place.of, Exp.at, Exps.at, Ins.at, Collect.code, Fun.collect, Is.collect, Slide.code, Fun.slide.
+ Lane 0 would not need the own slide in the new layout, but helpers do: cells of lane 0 are above them.
+ Will change: a. gather and major get versions of their own: "minus the gaps" in the one place of each where it asks for the room of the copy. b. tidy gets one
+ more condition: sweep only when Reg.old is at Layout.old. c. Fun.of and Runtime.funs, which name these two and one new function. New: Rt.stop, which
+ sets the two registers and goes on as Collect with no watched frame.
+ So the proof can start with copy, move, scan, follow, slide, reserve, room and collect. For gather and major only the number that they ask for changes;
+ what they move, and where to, stays. Wait with their room, and with tidy and alloc, until I send the text.

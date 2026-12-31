@@ -1,0 +1,15 @@
+TRUSTED TEXTS THAT merge/pair-base 01c737d3 BRINGS, against main-line 193c3d9c, with the decision that I find for each (supervisor-decisions.txt). By pair-wasm.
+BEND
+ Pair/Model/host.bend    new, 488 lines   93 (approve-pair-4), 107 (host lemmas), 126 (T1 to T6, commit 99af2fbb)
+ Pair/Model/bind.bend    new, 132 lines   93, 126
+ Pair/Model/raw.bend     new, 312 lines   95 (read in full), then changed by 26ec9a2c: Raw.fall, 133 and 141
+ Pair/Model/follows.bend new, 80 lines    141 (coord-raw.txt). Statement; its proof is Model/proofs/follows.bend
+ Wasm/Model/host.bend    new, 235 lines   93
+ Wasm/Model/impl.bend    call loop with a watcher (Wasm.call.walk, plain, with). 93, and 170 for go over walk. Proven equal to the old text: Wasm/Model/proofs/ordinary.bend
+ Spirv/Model/host.bend   new, 209 lines   93; the bound of Spirv.slice is approve-pair-2.txt
+ Used by the model, not in a Model folder: Pair/control.bend, storage.bend, packet.bend (126), instances.bend (changed by 99af2fbb with them)
+REAL HOSTS, NO APPROVAL OF THE TEXT FOUND (68 gave the task, 67 accepted the GPU host at c71ffdcd, 139 names merge/5-ready). Their commits say UNFINISHED.
+ Pair/Model/raw.ts, machine.ts, choice.ts, fields.ts; Wasm/Model/host.ts, thread.ts; Spirv/Model/host.ts; Spirv/Model/host/src/ffi.rs, lib.rs, machine.rs, module.rs, and changes in gpu.rs and main.rs
+ OLDER than merge/5-ready 3fad7359: raw.ts, machine.ts, Spirv host.ts, ffi.rs. The others are the same there.
+IN THE TREE, NOT IMPORTED BY src/main.bend (the check added them, and they passed)
+ Pair/Model/raw_loop.bend (statement, proof owed), role.bend and body.bend (statement, nothing proven), link.bend with service, jobs, impl, commands, cache (the coordinator is not complete)

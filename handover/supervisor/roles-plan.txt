@@ -1,0 +1,84 @@
+ROLES PLAN: the offering main and the worker. Branch merge/3b-roles (6712ff30 = main-line f4b829aa + 3b-pair 59540c7a + 3a-lanes cba5d40a). No check has run on it yet.
+
+IDEA
+ Both roles are ordinary Native programs: Rup.Source{rs, ss, ps} (src/Compiler/Runtime/program.bend), made once from the plan q. The laws of both linkers hold for
+ ANY valid Source, so each target only links it. One step of a role = one turn of today: the commands are the input, the packet is the request bytes, status 3.
+ So there is no new machine text, no new export and no copy per target. The ordinary builds do not call any of it: they stay byte for byte.
+
+FILES (all new)
+ src/Targets/shared/roles/names.bend    the number of each label and function of q, by the hash numbers of shared/label.bend: they do not depend on order
+ src/Targets/shared/roles/codec.bend    fields, commands, packets, blocks: Native functions (their numbers: see NUMBERS)
+ src/Targets/shared/roles/offer.bend    the change of the functions of a home: the offers, F with a late join, exits at B
+ src/Targets/shared/roles/impl.bend     Role.main and Role.worker: Fs.Prog -> Rup.Source; the ONE place of the free choice (Choice.take)
+ src/Targets/Wasm/roles.bend      Lw.Source.module of both.       src/Targets/Spirv/roles.bend   Source.bytes of both, with `most`
+ WHAT EACH TARGET GIVES: its linker and its Layout (pages, nursery). Nothing else. Nothing in Wasm names SPIR-V, and the other way round.
+
+THE FORK (from the index of the lanes track, src/Compiler/Select/forks.bend: Frames.index, first, next, arms)
+ - A code that pushes a frame F of the index and goes to A: `jump A (es, k)` becomes `jump offer(n) (es, k, A)`. offer decides, and goes to A at once when it does not
+   offer. When it offers: write the block, save the words in a cell, answer `fork`. The next step goes on with `left` or `local`.
+ - left: A gets a join frame {F_j, F's cell, ticket} in the place of F's cell. local: A gets F's cell, as in the ordinary program.
+ - F_j is the code of F with its cell one load further. At its exit to B under G it does not go to B. It asks for the ticket (`join`): value -> give it to G;
+   local -> go to B. An exit that does not come to B gives the ticket up first. This is the late join of the lanes.
+ - The WORKER enters the same F_j with holes in the frame, and at the exit to B it puts a reply frame in the place of G: the return at G of the lanes. The reply frame
+   answers `ready`. So ONE variant per frame F serves the join and the worker.
+ - Before main offers, it looks whether the arm comes to a B with the values that are there (bounded by the code of one block), and which values go over (arms).
+ THE LANES keep their group machine, which works inside of one SPIR-V module. Shared are the index, the arms and the scheme F / hole / G. The worker is an
+ ordinary Source, so the group machine can run it too. QUESTION R1: is this what you mean by one mechanism? A worker made of the lanes' frames alone would have no WASM twin.
+
+NUMBERS (checked with a script over Runtime, Select and Flow, 2026-12-30 20:15; the first text of this plan was wrong)
+ All runtime numbers 0..126 are taken: Rt.collect(n) has 42..66 and 111..126, the near and tree functions 104..110. The start blocks begin at 127. The functions of the
+ home rt must stand without a gap (Nt.Fun.are_of), and Ins.call can only call this home. So the role functions stand AFTER the start functions of q, from the base
+ b = 127 + (number of start functions), and each role function takes b as a parameter. Functions of the runtime that a role changes (run, input, turn, done, collect)
+ keep their number and are replaced in rs. The list of depths for is_valid gets one entry for each start function and each role function.
+
+BLOCKS: sent to the pair agent today: words of 8 bytes as in shared/word.bend, places inside of the block for addresses, numbers of names for labels and code.
+ An array is one record with 4 bytes per element when all have one kind. Writing is a copy in the way of the collector, reading is one pass with corrected words.
+
+FREE CHOICE, first version: offer when there is no open ticket and main has no `low`; a block over the budget is not offered. main asks for a value with `join` only at
+ the exit to B, so the wait lists of the host bound it. Suggestions can later replace Choice.take without a law.
+
+ENDS: full memory -> status 1, anything that the codec can not do -> no offer, or status 2. `unsupported` can not come: all packets are written by one function,
+ with bounded heads, and a request is only sent with status 3.
+
+STATEMENTS TO PROVE (once, at Nt.Program.run; then moved to each target by a_session_ends_only_as_its_program_does / a_run_ends_only_as_its_program_does)
+ S1 valid   Role.main(q) and Role.worker(q) are valid Sources (Nt.Program.is_valid), so both linkers accept them.                                -> P7, P3 d
+ S2 codec   for each command c the reader gives c from Cmd.image(c); for each packet that a role writes, Hook.of gives its hook; a block that is written
+            and read gives the same value.                                                                                                     -> P9
+ S3 main    each turn of Role.main keeps a state that stands for a state of the flow machine of q, with the open tickets as holes that
+            a_fork_needs_both_calls allows. So asks and the halt are those of Eval, and forks are at Fork.at.                                    -> P3 a-c, f
+ S4 worker  the same for a call that was submitted: it ends in the reply frame only with a value of Offer.gives.                                -> P4 a-c
+ S5 slices  one fuel for the trace, from the bound of the ordinary program plus the codec work of each hand-over.                               -> P5
+ S3 and S4 wait for approve-pair-5.txt. S1 and S2 do not.
+
+ORDER: names + codec, fork on WASM, worker on WASM, a run with a stream made by hand, then SPIR-V, then S1, S2, S5, S3, S4. Times at the end.
+RISK: a value that holds a function needs its number at run time. The role build puts a test at the start of each such function (`name yourself`). It costs one test per
+ call in the roles only. If it costs too much, calls with functions in their values are not offered (free choice), and the gate shows it.
+
+CHANGES TO THIS PLAN, 20:25 (simpler, same scheme F / hole / G)
+ Place: src/Targets/shared/roles, since src/Compiler imports nothing of src/Targets.
+ State: the words 24 to 1015 of the memory are free (Runtime/impl.bend, "The memory, in words"). The numbers of a role stand there: input place, output place, ticket,
+   low, choice, mode. Pointers never stand there over a step: they are in cells that Reg.next or a frame holds. So the collector does not change at all.
+ Site: `jump A es` whose last word is a fresh frame F becomes: when the word "open" is 0, `jump offer(n)` with es, A and the functions of F; else `jump A es`. One load and one test.
+ The three codes of F are Flow codes, made along Frames.arms, and Select makes their functions:
+   P (probe)   comes to the push of G: gives the function that writes the offer of this arm (its mask). Any other end: no offer.
+   R (receive) the code of F with one value r more: at the push of G it pushes G and gives r to it.
+   W (worker)  at the push of G it pushes the reply frame and goes on with B.
+   A's frame after `left` is one runtime function `join`: it asks for the ticket. local: go to F as always. value: go to R. So no F_j, and nothing to give up late: P has shown that F comes to B.
+ First version: no offer when a value holds a function or a thunk. A value is written as a tree (no sharing), up to a budget.
+
+
+ROOTS (for S2; asked for by the supervisor, 2026-12-30). Written from the code; nothing here is proven yet.
+ The other side never holds an address of a cell. It gets bytes, and it names calls by a ticket and values by the number of a cell of the coordinator.
+ The bytes of a message are past the cells. They have to stay only until the next step, and no collection starts between the end of a step and the next one.
+ So only the role itself counts on its cells. Each cell that it needs is reached from one of these four, and each collection of a role takes all four:
+  1. the words of the function that asked for the collection. The frames below hang on the last one of them: F, and the frame of each join (F and its first part);
+  2. Reg.next. While the program runs it is nil. At the end of a step: the call A with its words after an offer (F is the last), or the value of A with the frame of its join
+     when main waits, or the program's own next function after a request;
+  3. the slots of tickets: the value that came for an offer before its join. For the helper: a call that waits;
+  4. the slots of cells: a value that came and has no evict yet. A child in a later row is read from there.
+ An open ticket has no cell of its own in main: its frame is on the way from the running call down (1), and its slot has the state "open" and nil.
+ Both functions that start a collection in the runtime are replaced: Rt.collect (within a step) and Rt.alloc (between two steps). No other function calls Rt.tidy.
+ The low words 24 to 31 have only numbers, or addresses that are used within one row (27 the list of bytes, 29 the children). No collection can start within a row, since
+ the functions of a row never ask for one; what S2 owes for that is that the room of Rt.alloc (2 words for each byte) is enough for each command.
+ A flat array: the writer refuses such a word at any depth, for a value, a call and a result; the reader makes none (tag 16 has no meaning yet). So no array word is in a
+ slot, and a sweep has nothing to correct there. When tag 16 comes, this has to be looked at again.

@@ -1,0 +1,8 @@
+Windows free 6.89467E+09 B. bbmerge-6bf6eb9ce7804e24bfeb578df5572073 3400M. WORKTREE. bash WSL_WORKTREE/.cache/merge/side.sh @ side2.txt
+start 2026-12-30T22:15:08-03:00
+synced
+PREFLIGHT OK: 0 issues across 20 file(s).
+== src/Targets/shared/proofs/made.bend
+DONE ok=6 fail=0 trusted=27059 in 0.1s
+CHECK start.named
+== src/Incremental/Engine/proofs/makes.bend

@@ -1,0 +1,17 @@
+Q15 generator correction only, for approval before changing the gate.
+OLD
+i = x mod N selects leaf_i(x) = mix(1 + i mod 7, x), except 224 hold leaves in the fixed control.
+mix(0,x) = inc^R(x). mix(n+1,x) = mix(n,inc(x)). R grows from 16 to 16 + j on round j.
+NEW
+i = x mod N selects head(leaf_i([x])) with x as default. leaf_i maps each byte x of the list to mix(1 + i mod 7, x), except the same hold leaves.
+mix(n,x) = step(n,inc^R(x)). step(0,x) = x. step(n+1,x) = step(n,inc(x)).
+hold uses the same definition with R always 16. R grows from 16 to 16 + 8*j on round j = 1..50.
+Keep every other Q15 and Q16 condition, including 200 edits in four-step rounds, all inputs, expected values, case sizes, fixed control, every limit and both drivers.
+WHY
+The old selector keeps the entry of mix at 23 words. Only its zero arm grows. None of the leaves point at that arm. The new source puts the varying increments in the entry. Their order preserves every output, since both uses of inc add one modulo 256. The singleton list keeps each leaf as a separate recursive body when the compiler inlines. The larger growth frees enough code to exercise the required half-live compaction even at 256 leaves. No linker or optimizer change.
+READOUT
+Selected body metadata only, b2sdiag7.log. Initial, edit 1, edit 197. The entry grows 407, 599, 10007 words for all cases.
+32 / 32 callers, 32 sites each, whole code 74636, 74960, 85070 words.
+256 / 256 callers, 256 sites each, whole code 383856, 384180, 394290 words.
+256 / 32 callers, 32 sites each, whole code 384786, 385110, 395220 words.
+No timing or GPU result yet.

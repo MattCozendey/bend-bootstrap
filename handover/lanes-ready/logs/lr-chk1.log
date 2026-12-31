@@ -1,0 +1,20 @@
+Windows free 7.961666E+09 B. bbmerge-7616039ec8824a359ad6d7f224de98a2 1200M. REPOS\bb-merge\lanes-ready. bash /mntREPO/.cache/merge/lanes-ready-chk.sh src/Targets/Spirv/Model/impl.bend '' src/Targets/Spirv/Machine/proofs/host/serve.bend '' src/Targets/Spirv/Machine/proofs/host/run.bend '' src/Targets/Spirv/Machine/proofs/host/proof.bend '' src/Targets/Spirv/Model/tests/program.bend ''
+start 2026-12-30T21:00:03-03:00
+bun install v1.5.0 (9749a871a)
+
++ @types/bun@1.5.0
++ typescript@7.1.2
+
+6 packages installed [53.00ms]
+== src/Targets/Spirv/Model/impl.bend 
+DONE ok=58 fail=0 trusted=1176 in 0.1s
+== src/Targets/Spirv/Machine/proofs/host/serve.bend 
+DONE ok=17 fail=0 trusted=2811 in 1.2s
+== src/Targets/Spirv/Machine/proofs/host/run.bend 
+DONE ok=20 fail=0 trusted=3296 in 0.8s
+== src/Targets/Spirv/Machine/proofs/host/proof.bend 
+DONE ok=47 fail=0 trusted=3330 in 7.6s
+== src/Targets/Spirv/Model/tests/program.bend 
+DONE ok=9 fail=0 trusted=1234 in 0.0s
+exit 0 at 2026-12-30T21:01:34-03:00
+481185792

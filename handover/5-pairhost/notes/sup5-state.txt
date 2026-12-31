@@ -1,0 +1,65 @@
+sup5 gates, state on 2026-12-30. Branch merge/5-gates, last commit 6898e024 (from 96d1735d), not pushed.
+
+DONE
+- src/Targets/shared/tests/progs/: work, keep, share, bitonic, shared.bend (reads the input). work has 6 shapes: even (parallel let),
+  chain, pair, constructor, argument, four (a b c e = four calls). share has 3 modes.
+- src/Targets/shared/tests/gates.ts: expected results, build, run of the host, search of the smallest memory.
+- src/Targets/Spirv/tests/lanes.ts WORK [SEED]: L1 to L8. Prints the seed.
+- src/Targets/Pair/tests/gate.ts WORK [SEED]: only the second book with one() = 2, each module alone on WASM. No host part.
+CHECKED (logs sup5-check2.log, sup5-check3.log)
+- preflight: 0 issues in 5 files. Typecheck: no errors in 75 files (before the last line wraps).
+- 89 small cases on WASM (bin/front.wasm and bin/seed.wasm of the branch): 0 failures. gate.ts: 2 books, 0 failures.
+- All programs compile to SPIR-V (sup5-check2.log). None of them ran on SPIR-V.
+- sup5-check7.log, last commit 6898e024: preflight 0 issues, typecheck without errors in 75 files, 89 cases and gate.ts 0 failures.
+  The two books differ in one byte, the number of one().
+- lanes.ts reached its first run and stopped there: WSL has no cargo to build spvhost, and cannot start the .exe in this scope.
+NOT CHECKED
+- The Lanes gate has not run, with no limit tried. Its input does not exist yet (3a), and the compiler offers no forks yet.
+- keep in L3 may be slow: about 26 rounds, 148 M WASM instructions, my guess 38 M turns, near 50 s for one lane on Intel.
+WHAT lanes.ts EXPECTS OF spvhost (my choice, 3a has not fixed it)
+- --turns N. --rounds 500:1,500:8,... (turns:lanes, starts again at its end). No --groups: the product chooses.
+- --stats: last line of stderr is JSON {device, ms, dispatches: [{turns, groups}], pages: [..], collections, stops}.
+- The cache folder of the product follows XDG_CACHE_HOME or LOCALAPPDATA.
+NEXT
+1. Nothing of round 2 is open that can be done before 3a delivers.
+2. Agree the format above with 3a. Then run lanes.ts on lavapipe, SwiftShader and both GPUs.
+3. When it passes: one step in milestones.yml, job spirv, after "Compare SPIR-V against WASM". Not added, it would fail now.
+4. compare.ts (after 3a is done with it): HOST_DIR, HOST_BIN, the cargo build and the driver options become getSpirvHost, COMPILE_BEND
+   and its build getSpirvCompiler, the build of each program getBuilt, the exit codes getSpirvEnd, the type RunResult End.
+
+ROUND 3, spvhost (2026-12-30, afternoon). merge/main-line 932d709e is merged into merge/5-gates (18f8e2fc). Host work is committed: f487a9f3.
+Files: src/Targets/Spirv/Model/host/src/{main,gpu,module}.rs.
+Done in the text: --turns, --rounds N:K,..., --stats as JSON, lanes by default from control word 5 (the offer of the shader, interface in
+status.txt "FOR HOST AGENT") up to the device limit, limits checked with exit code 6, faults apart from "no memory", addresses checked.
+DONE: host f487a9f3, probe of lanes.ts fixed after it. Intel and NVIDIA: compare.ts 23/23 each, sup5-gpu.log 127 checks each (its one FAIL "most groups"
+on NVIDIA is a wrong expectation of the check: that device allows 65536). lanes.ts on NVIDIA with today's shader, seed 7: 12 failures, all need
+lanes that share work (sup5-lanes.log). Typecheck: sup5-type.log.
+NEXT: 1. exclusive slot: sup5-time.ts, one lane, old against new host, at most 2%. NOT RUN. 2. lanes.ts again when the scheduler is wired.
+The one-off scripts are here as sup5-*.ts and sup5-*.ps1. They still name the scratchpad folder of the session, change that first.
+
+ROUND 4 (2026-12-30). Commit c71ffdcd.
+- Exit code 7 = refused: the driver takes no module, no pipeline, or has no memory for the code. A code over the size limit of the device is still 6.
+- compare.ts and lanes.ts use --framed, through getSpirvEnd. Intel crashes (0xC0000005) on a module with a wrong entry point, where NVIDIA refuses it.
+  bun shows that crash as code 5, so getSpirvEnd also reads the last line of the host.
+- OpArrayLength: in none of the 15 modules' files (11 programs of compare.ts, 4 of progs/), sup5-gpu4.log. compare.ts 23/23 on both GPUs.
+- lanes.ts again with --framed on NVIDIA: the same 12 failures as in sup5-lanes.log (sup5-lanes2.log).
+
+THE LATER TRIAL, ONE LANE AGAINST MANY (not built; after the shader is wired)
+1. The host starts with one lane. It thinks about a trial only when control word 5 offers more than one lane.
+2. A trial is 2 dispatches with the same turns: one with one lane, one with the offered lanes. Its measure is useful turns (word 13) for each second of GPU time (timestamps).
+3. At most 3 trials in a run, and many lanes win only when they are better in 2 of them. Else the run stays at one lane.
+4. A trial starts only when its longest possible time (its time limit for each dispatch) is at most 2% of the GPU time already run, for all trials together. So a short program has no trial.
+5. The turns of a trial are real work and are kept. No result depends on the choice, only the time does.
+
+TIME, one lane, old against new host (sup5-time.log exclusive slot, 10 min 8 s; sup5-time-row.log light slot). Run time: -1.69% to +0.78%, all 12 rows in 2%.
+Whole process: 11 of 12 rows in 2%; work on NVIDIA +2.27% with 13 pairs, then -2.79% with 54 pairs in a light slot. The wall time has much noise.
+NEXT, when the scheduler is wired: lanes.ts on both GPUs, differences 1 and 2 against the model text of 3a, the trial above, the step in milestones.yml.
+
+PAIR HOST (worktree 5-pairhost, branch merge/5-pairhost, commit 73e40acc, UNFINISHED). Exit code 7 for code over the size limit: 425263b9 in 5-gates.
+DONE: step 1, the list, sup5-pairhost-map.txt. Of step 2 the machines: Pair/Model/machine.ts, Wasm/Model/host.ts + thread.ts, Spirv/Model/host.ts, host/src/{lib,ffi,machine}.rs.
+CHECKED: sup5-machines2.log 27 checks on each GPU, sup5-pgpu.log 135 checks and compare.ts 23 cases on each GPU, sup5-ptype2.log typecheck 79 files.
+WAITS for the answers to questions 1 to 3 at the end of sup5-pairhost-map.txt. Then: the host loop, the small test coordinator, the gate, the times.
+
+NEW ORDER (rule 12 of agent-brief.txt, 16:55): the host of the pair and its right/wrong tests first. No exclusive slot for times until the final gates.
+FOR THE FINAL GATES, limits unchanged: 1. pair against WASM alone, one large independent call. 2. A pair that offers nothing: at most 2% over WASM alone.
+3. spvhost after its split into a library (73e40acc) against 425263b9: at most 2%, with sup5-time.ts. 4. What the second copy of Never costs (question 2).

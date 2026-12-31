@@ -1,0 +1,64 @@
+PAIR HOST: host.bend at 83ca72d1 (src/Targets/Pair/Model/host.bend), line by line, and the real code. Worktree 5-pairhost.
+BUILT = code is there and ran. OPEN 1..3 = waits for the answer to the question of that number at the end. MODEL = no run needs it.
+Files: P = src/Targets/Pair/Model/machine.ts, W = src/Targets/Wasm/Model/host.ts + thread.ts, V = src/Targets/Spirv/Model/host.ts + host/src/ffi.rs + machine.rs
+
+line     host.bend                    real code                              difference
+12-19    Waits, Policy, Driver        OPEN 3                                 the model has fixed lists, a real run has none
+21-31    Side, Clock, Reach.from      OPEN 2                                 Clock is only a view of the ports
+35-64    Range, Input, Change, Part   OPEN 1                                 no byte form of them exists in any branch
+49-54    Decision                     OPEN 3
+74-101   Request, Answer              OPEN 1                                 the same
+105-117  Part.short, Answer.checked   OPEN 1                                 at most 64 bytes for each header
+121-137  Action, Answer.next          OPEN 1                                 four wrong ends stop the run and never reach the coordinator
+142-146  Backing, Regions             OPEN 1                                 control.bend makes the table, compiled code
+148-169  Pin, Port, Ports.open        OPEN 1. Of one machine: P isBusy       BUILT for one machine
+171-208  Live.safe and its parts      MODEL                                  a real run pays nothing for it (owner answer 15:22, 1b)
+210-219  Range.cut, Range.lookup      OPEN 1. The bound: P read              BUILT: at + size <= real length, and in 32 bit addresses for V.
+                                                                             One range outside: no range is copied
+223-235  Port.copy, Backing.collect   P read, after collect                  BUILT: all ranges of a reply in one batch (V: one submit for 4 MiB)
+241-272  InputImage                   P step(parts)                          BUILT: the parts stay where they are, the thread of the machine
+                                                                             copies them to its memory. A real bind: OPEN 2
+274-299  Port.release, Ports.stop     OPEN 1, the count                      the parts are held until collect
+301-303  Pulse                        P End                                  BUILT. lost is an end of its own, the model has Answer.lost
+305-308  InputImage.clear             nothing                                a copied input is private memory of the receiver, nothing to unmap
+315-331  Request.same, final          OPEN 1, for restore
+333-341  Launch, Port.launch          P step                                 BUILT: comes back at once (0.2 to 0.3 ms)
+343-346  Port.public                  P read refuses during a step (V). W: the caller must not, OPEN 1 checks the port
+350-352  Actor, Actor.ended           W, V: an ended machine keeps its memory and gives the same end again    BUILT
+376-382  Host.start                   getWasmMachine, getSpirvMachine        BUILT. isOpen False = Answer.lost. A refused module: the first
+                                                                             step ends with refused, and each later one too. Never replaced
+384-407  Pins.has, Host.stop          P stop frees. The refusal: OPEN 1      BUILT: only stop frees. V frees at once, after the dispatch that runs.
+                                                                             W: its thread ends then, the engine frees the memory when it wants
+409-422  Host.read, Host.expose       OPEN 1
+424-433  Host.record                  OPEN 1                                 the model knows the end at launch, a real host only at collect.
+                                                                             A wrong end counts at collect. An answer can come before, when
+                                                                             main stops waiting: that is right and wanted
+435-458  InputImage.of, Host.launch   OPEN 1
+460-467  Host.collect                 P collect waits for its own slot only  BUILT
+469-494  Host.perform                 OPEN 1
+496-509  Loop                         OPEN 1                                 no fuel in a real run
+adapters Wasm.access, Spirv.allowed   MODEL                                  proof duty of the adapters
+         Wasm.drive, Spirv.drive      W thread.ts getTurn, V Machine::run    BUILT. RuntimeError = trap, RangeError = out_of_stack
+         Spirv fuel, rounds, grows    machine.rs dispatch, grow              as in spvhost, the same code
+
+FOUND ON THE WAY
+a) A WASM step that runs cannot be ended in bun (terminate still waited after 3 s). Accepted: its step ends by itself, since only calls are offered
+   that the program needs anyway. After close its thread ends with that step, and its memory goes then.
+b) A WASM step has no bound: it runs to its next request or its end. A WASM helper that never stops can only be left, never collected.
+
+QUESTIONS
+1. Where is the line between compiled code and the host? Your answer to question 40 (point 3) says that storage, control and packet run from the
+   same Bend text, and binding-map says that a second one in a host script is not allowed. But Request (74) needs a host that knows the table.
+   WAY A (I recommend it): the compiled coordinator contains storage, control, packet and host.bend. It sends only raw work to the host:
+     open(slot), run(slot, list of: bytes | private handle | owner+address+size), wait(slot), copy(slot, ranges -> private handles),
+     free(handle), close(slot), ask(handle), input, replay(slot), done(handle or end). The host has no table, no count and no packet.
+     The byte form would be Field.put of Model/impl.bend for each number. Its owner must be ONE agent: I ask to write it with the agent of 3b-pair.
+   WAY B: the host keeps the table, the pins and the packets in TypeScript, as host.bend reads. Then about 250 lines are trusted twice.
+2. Reach. approve-3b-v4.txt (2092 and "The mapped transition") says: a host with no real mapping must advertise Never, and one that copies a view into
+   private memory fails. WASM in bun cannot map foreign memory, and our shader has no binding for an input. So each edge is Never, also WASM x WASM.
+   Cost: two copies for each new range (owner to host, host to receiver). With Between and one direct copy at launch it would be one.
+   I recommend Never, as approved. What the second copy costs is measured in the final gates (rule 12).
+3. What does a real host answer to choice, wait and order? The Requests do not say it. I recommend: order = the helper has ended its step.
+   loss = the machine is lost. choice = one function in one file, and the gate can give a list. wait = Some{False} while the helper runs,
+   after a real wait of 1 ms, and None (stop waiting, do the call here) when the wait took longer than main worked since the offer.
+   The last rule is a choice of mine, it needs your yes. Without a limit a slow GPU can hold up main for as long as it likes.

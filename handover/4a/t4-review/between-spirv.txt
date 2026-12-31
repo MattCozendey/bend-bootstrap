@@ -1,0 +1,605 @@
+## float.bend
+def Float.to_int.of(+n: Nat, +w: Nat, c: Float.Class<w>) -> Float.Int<n>:
+  match c:
+    case Float.Class.nan{_}:
+      Float.Int.nan{}
+    case Float.Class.inf{s}:
+      Float.Int.over{s}
+    case Float.Class.zero{s}:
+      Float.Int.of{s, Word.zero(n)}
+    case Float.Class.num{Float.Real{s, g, q}}:
+      Float.to_int.num(n, w, s, g, q)
+## float.bend
+def Float.to_int(+m: Nat, +e: Nat, +n: Nat, a: Word(Float.width(m, e))) -> Float.Int<n>:
+  Float.to_int.of(n, Nat.add(m, 1n), Float.classify(m, e, a))
+## float.bend
+def Float.trunc_u(+m: Nat, +e: Nat, +n: Nat, a: Word(Float.width(m, e))) -> Maybe<&2, Word(n)>:
+  Float.trunc_u.of(n, Float.to_int(m, e, n, a))
+## float.bend
+def Float.trunc_s(+m: Nat, +e: Nat, +n: Nat, a: Word(Float.width(m, e))) -> Maybe<&2, Word(n)>:
+  Float.trunc_s.of(n, Float.to_int(m, e, n, a))
+## value.bend
+def Scalar.one(o: Sx.Opc, a: Sx.Val, k: Sx.Shape, exact: Bool) -> Maybe<&2, Sx.Val>:
+  match o a:
+    case Sx.Opc.LogicalNot{} Sx.Val.bool{b}:
+      Some{Sx.Val.bool{Bool.not(b)}}
+    case Sx.Opc.Not{} Sx.Val.w32{w}:
+      Some{Sx.Val.w32{Word.not(32n, w)}}
+    case Sx.Opc.Not{} Sx.Val.w64{w}:
+      Some{Sx.Val.w64{Word.not(64n, w)}}
+    case Sx.Opc.SNegate{} Sx.Val.w32{w}:
+      Some{Sx.Val.w32{I.Int.neg(32n, w)}}
+    case Sx.Opc.SNegate{} Sx.Val.w64{w}:
+      Some{Sx.Val.w64{I.Int.neg(64n, w)}}
+    case Sx.Opc.BitCount{} Sx.Val.w32{w}:
+      Some{Sx.Val.w32{I.Int.popcnt(32n, w)}}
+    case Sx.Opc.UConvert{} Sx.Val.w32{w}:
+      Some{Sx.Val.w64{Sd.Word.pad(32n, 32n, w)}}
+    case Sx.Opc.UConvert{} Sx.Val.w64{w}:
+      Some{Sx.Val.w32{Sd.Word.low(32n, 32n, w)}}
+    case Sx.Opc.SConvert{} Sx.Val.w32{w}:
+      Some{Sx.Val.w64{Sd.Word.extend(32n, 32n, True{}, w)}}
+    case Sx.Opc.SConvert{} Sx.Val.w64{w}:
+      Some{Sx.Val.w32{Sd.Word.low(32n, 32n, w)}}
+    case Sx.Opc.FNegate{} Sx.Val.f32{+w}:
+      Bool.pick(Maybe<&2, Sx.Val>, exact || Float.is_normal(w), Some{Sx.Val.f32{Float.negate(w)}}, None{})
+    case Sx.Opc.ConvertUToF{} Sx.Val.w32{+w}:
+      Float.from(exact, Maybe.default(&2, Bool, Maybe.map(&2, Word(32n), Bool, x => I.Int.is_eq(32n, x, w),
+        Fl.Float.trunc_u(23n, 8n, 32n, Fl.Float.convert_u(23n, 8n, 32n, w))), False{}), Fl.Float.convert_u(23n, 8n, 32n, w))
+    case Sx.Opc.ConvertUToF{} Sx.Val.w64{+w}:
+      Float.from(exact, Maybe.default(&2, Bool, Maybe.map(&2, Word(64n), Bool, x => I.Int.is_eq(64n, x, w),
+        Fl.Float.trunc_u(23n, 8n, 64n, Fl.Float.convert_u(23n, 8n, 64n, w))), False{}), Fl.Float.convert_u(23n, 8n, 64n, w))
+    case Sx.Opc.ConvertSToF{} Sx.Val.w32{+w}:
+      Float.from(exact, Maybe.default(&2, Bool, Maybe.map(&2, Word(32n), Bool, x => I.Int.is_eq(32n, x, w),
+        Fl.Float.trunc_s(23n, 8n, 32n, Fl.Float.convert_s(23n, 8n, 32n, w))), False{}), Fl.Float.convert_s(23n, 8n, 32n, w))
+    case Sx.Opc.ConvertSToF{} Sx.Val.w64{+w}:
+      Float.from(exact, Maybe.default(&2, Bool, Maybe.map(&2, Word(64n), Bool, x => I.Int.is_eq(64n, x, w),
+        Fl.Float.trunc_s(23n, 8n, 64n, Fl.Float.convert_s(23n, 8n, 64n, w))), False{}), Fl.Float.convert_s(23n, 8n, 64n, w))
+    case Sx.Opc.ConvertFToU{} Sx.Val.f32{+w}:
+      match k:
+        case Sx.Shape.int{False{}, _}:
+          Bool.pick(Maybe<&2, Sx.Val>, exact || Float.is_normal(w), Val.of_word32(Fl.Float.trunc_u(23n, 8n, 32n, w)), None{})
+        case Sx.Shape.int{True{}, _}:
+          Bool.pick(Maybe<&2, Sx.Val>, exact || Float.is_normal(w), Val.of_word64(Fl.Float.trunc_u(23n, 8n, 64n, w)), None{})
+        case _:
+          None{}
+    case Sx.Opc.ConvertFToS{} Sx.Val.f32{+w}:
+      match k:
+        case Sx.Shape.int{False{}, _}:
+          Bool.pick(Maybe<&2, Sx.Val>, exact || Float.is_normal(w), Val.of_word32(Fl.Float.trunc_s(23n, 8n, 32n, w)), None{})
+        case Sx.Shape.int{True{}, _}:
+          Bool.pick(Maybe<&2, Sx.Val>, exact || Float.is_normal(w), Val.of_word64(Fl.Float.trunc_s(23n, 8n, 64n, w)), None{})
+        case _:
+          None{}
+    case Sx.Opc.Bitcast{} Sx.Val.w32{+w}:
+      match k:
+        case Sx.Shape.float{}:
+          Some{Val.cast(w, exact || Float.is_normal(w), Sx.Val.f32{w})}
+        case _:
+          Some{Sx.Val.w32{w}}
+    case _ _:
+      None{}
+## value.bend
+def Vals.one(vs: List<&2, Sx.Val>, +o: Sx.Opc, +k: Sx.Shape, +exact: Bool) -> Maybe<&2, List<&2, Sx.Val>>:
+  match vs:
+    case Nil{}:
+      Some{Nil{}}
+    case Con{v, rest}:
+      Val.cons(Scalar.one(o, v, k, exact), Vals.one(rest, o, k, exact))
+## value.bend
+def Vals.bitcast(p: Sx.Shape, vs: List<&2, Sx.Val>, exact: Bool) -> Maybe<&2, List<&2, Sx.Val>>:
+  match p:
+    case Sx.Shape.int{True{}, _}:
+      Vals.wide(vs)
+    case p:
+      Vals.one(vs, Sx.Opc.Bitcast{}, p, exact)
+## value.bend
+def Val.bitcast(+k: Sx.Shape, v: Sx.Val, exact: Bool) -> Maybe<&2, Sx.Val>:
+  Maybe.map(&2, List<&2, Sx.Val>, Sx.Val, vs => Vals.one_or_all(vs, Shape.is_vector(k)),
+    Vals.bitcast(Shape.part(k), Vals.halves(Val.leaves([v], Nil{})), exact))
+## value.bend
+def Int.two(+n: Nat, o: Sx.Opc, +a: Word(n), +b: Word(n)) -> Maybe<&2, Word(n)>:
+  match o:
+    case Sx.Opc.IAdd{}:
+      Some{Word.add(n, a, b)}
+    case Sx.Opc.ISub{}:
+      Some{Word.sub(n, a, b)}
+    case Sx.Opc.IMul{}:
+      Some{Word.mul(n, a, b)}
+    case Sx.Opc.UDiv{}:
+      I.Int.div_u(n, a, b)
+    case Sx.Opc.SDiv{}:
+      I.Int.div_s(n, a, b)
+    case Sx.Opc.UMod{}:
+      I.Int.rem_u(n, a, b)
+    case Sx.Opc.SRem{}:
+      Bool.pick(Maybe<&2, Word(n)>, Int.are_natural(n, a, b), I.Int.rem_u(n, a, b), None{})
+    case Sx.Opc.SMod{}:
+      Bool.pick(Maybe<&2, Word(n)>, Int.are_natural(n, a, b), I.Int.rem_u(n, a, b), None{})
+    case Sx.Opc.BitwiseAnd{}:
+      Some{Word.and(n, a, b)}
+    case Sx.Opc.BitwiseOr{}:
+      Some{Word.or(n, a, b)}
+    case Sx.Opc.BitwiseXor{}:
+      Some{Word.xor(n, a, b)}
+    case _:
+      None{}
+## int.bend
+def Int.is_lt_s(+n: Nat, a: Word(n), b: Word(n)) -> Bool:
+  Cmp.is_lt(Int.cmp_s(n, a, b))
+## int.bend
+def Int.is_le_s(+n: Nat, a: Word(n), b: Word(n)) -> Bool:
+  Cmp.is_le(Int.cmp_s(n, a, b))
+## int.bend
+def Int.is_gt_s(+n: Nat, a: Word(n), b: Word(n)) -> Bool:
+  Cmp.is_gt(Int.cmp_s(n, a, b))
+## int.bend
+def Int.is_ge_s(+n: Nat, a: Word(n), b: Word(n)) -> Bool:
+  Cmp.is_ge(Int.cmp_s(n, a, b))
+## value.bend
+def Int.test(+n: Nat, o: Sx.Opc, a: Word(n), b: Word(n)) -> Maybe<&2, Bool>:
+  match o:
+    case Sx.Opc.IEqual{}:
+      Some{I.Int.is_eq(n, a, b)}
+    case Sx.Opc.INotEqual{}:
+      Some{I.Int.is_ne(n, a, b)}
+    case Sx.Opc.ULessThan{}:
+      Some{I.Int.is_lt_u(n, a, b)}
+    case Sx.Opc.ULessThanEqual{}:
+      Some{I.Int.is_le_u(n, a, b)}
+    case Sx.Opc.UGreaterThan{}:
+      Some{I.Int.is_gt_u(n, a, b)}
+    case Sx.Opc.UGreaterThanEqual{}:
+      Some{I.Int.is_ge_u(n, a, b)}
+    case Sx.Opc.SLessThan{}:
+      Some{I.Int.is_lt_s(n, a, b)}
+    case Sx.Opc.SLessThanEqual{}:
+      Some{I.Int.is_le_s(n, a, b)}
+    case Sx.Opc.SGreaterThan{}:
+      Some{I.Int.is_gt_s(n, a, b)}
+    case Sx.Opc.SGreaterThanEqual{}:
+      Some{I.Int.is_ge_s(n, a, b)}
+    case _:
+      None{}
+## int.bend
+def Int.shr_s.loop(+n: Nat, k: Nat, +s: Bool, w: Word(n)) -> Word(n):
+  match k:
+    case 0n:
+      w
+    case 1n+p:
+      Int.shr_s.loop(n, p, s, Int.shr_s.of(n, s, w))
+## value.bend
+def Int.shift.if(+n: Nat, small: Bool, o: Sx.Opc, a: Word(n), +k: Nat) -> Maybe<&2, Word(n)>:
+  match small o:
+    case True{} Sx.Opc.ShiftLeftLogical{}:
+      Some{Sd.Word.shl_by(n, k, a)}
+    case True{} Sx.Opc.ShiftRightLogical{}:
+      Some{Sd.Word.shr_by(n, k, a)}
+    case True{} Sx.Opc.ShiftRightArithmetic{}:
+      Some{I.Int.shr_s.go(n, k, a)}
+    case _ _:
+      None{}
+## value.bend
+def Int.shift(+n: Nat, o: Sx.Opc, a: Word(n), +k: Nat) -> Maybe<&2, Word(n)>:
+  Int.shift.if(n, Nat.is_lt(k, n), o, a, k)
+## float.bend
+def Float.sum(+n: Nat, x: Float.Real<n>, y: Float.Real<n>) -> Float.Real<1n+n>:
+  match x y:
+    case Float.Real{sa, ga, qa} Float.Real{sb, gb, qb}:
+      Float.sum.of(n, Float.normalize(n, n, sa, ga, qa), Float.normalize(n, n, sb, gb, qb))
+## float.bend
+def Float.add.class(+w: Nat, a: Float.Class<w>, b: Float.Class<w>) -> Float.Class<1n+Nat.add(w, 3n)>:
+  match a b:
+    case Float.Class.nan{x} Float.Class.nan{y}:
+      Float.Class.nan{x && y}
+    case Float.Class.nan{x} _:
+      Float.Class.nan{x}
+    case _ Float.Class.nan{y}:
+      Float.Class.nan{y}
+    case Float.Class.inf{+sa} Float.Class.inf{sb}:
+      Bool.pick(Float.Class<1n+Nat.add(w, 3n)>, Bool.xor(sa, sb), Float.Class.nan{True{}}, Float.Class.inf{sa})
+    case Float.Class.inf{sa} _:
+      Float.Class.inf{sa}
+    case _ Float.Class.inf{sb}:
+      Float.Class.inf{sb}
+    case Float.Class.zero{sa} Float.Class.zero{sb}:
+      Float.Class.zero{sa && sb}
+    case Float.Class.zero{_} Float.Class.num{y}:
+      Float.Class.num{Float.Real.resize(w, y, 1n+Nat.add(w, 3n))}
+    case Float.Class.num{x} Float.Class.zero{_}:
+      Float.Class.num{Float.Real.resize(w, x, 1n+Nat.add(w, 3n))}
+    case Float.Class.num{x} Float.Class.num{y}:
+      Float.Class.num{Float.sum(Nat.add(w, 3n),
+        Float.Real.resize(w, x, Nat.add(w, 3n)), Float.Real.resize(w, y, Nat.add(w, 3n)))}
+## float.bend
+def Float.add(+m: Nat, +e: Nat, a: Word(Float.width(m, e)), b: Word(Float.width(m, e))) -> Float.Out<Float.width(m, e)>:
+  Float.Class.round(m, e, 1n+Nat.add(Nat.add(m, 1n), 3n),
+    Float.add.class(Nat.add(m, 1n), Float.classify(m, e, a), Float.classify(m, e, b)))
+## f32.bend
+def Float32.add(x: Word(32n), y: Word(32n)) -> Word(32n):
+  Float32.out(Fl.Float.add(23n, 8n, x, y))
+## float.bend
+def Float.sub(+m: Nat, +e: Nat, a: Word(Float.width(m, e)), b: Word(Float.width(m, e))) -> Float.Out<Float.width(m, e)>:
+  Float.add(m, e, a, Float.neg(m, e, b))
+## f32.bend
+def Float32.sub(x: Word(32n), y: Word(32n)) -> Word(32n):
+  Float32.out(Fl.Float.sub(23n, 8n, x, y))
+## value.bend
+def Float.two(o: Sx.Opc, +a: Word(32n), +b: Word(32n)) -> Maybe<&2, Sx.Val>:
+  match o:
+    case Sx.Opc.FAdd{}:
+      Some{Sx.Val.f32{F.Float32.add(a, b)}}
+    case Sx.Opc.FSub{}:
+      Some{Sx.Val.f32{F.Float32.sub(a, b)}}
+    case Sx.Opc.FMul{}:
+      Some{Sx.Val.f32{F.Float32.mul(a, b)}}
+    case Sx.Opc.FOrdEqual{}:
+      Some{Sx.Val.bool{Fl.Float.order.is(Fl.Float.order(23n, 8n, a, b), False{}, True{}, False{})}}
+    case Sx.Opc.FOrdNotEqual{}:
+      Some{Sx.Val.bool{Fl.Float.order.is(Fl.Float.order(23n, 8n, a, b), True{}, False{}, True{})}}
+    case Sx.Opc.FOrdLessThan{}:
+      Some{Sx.Val.bool{Fl.Float.order.is(Fl.Float.order(23n, 8n, a, b), True{}, False{}, False{})}}
+    case Sx.Opc.FOrdLessThanEqual{}:
+      Some{Sx.Val.bool{Fl.Float.order.is(Fl.Float.order(23n, 8n, a, b), True{}, True{}, False{})}}
+    case Sx.Opc.FOrdGreaterThan{}:
+      Some{Sx.Val.bool{Fl.Float.order.is(Fl.Float.order(23n, 8n, a, b), False{}, False{}, True{})}}
+    case Sx.Opc.FOrdGreaterThanEqual{}:
+      Some{Sx.Val.bool{Fl.Float.order.is(Fl.Float.order(23n, 8n, a, b), False{}, True{}, True{})}}
+    case Sx.Opc.FUnordEqual{}:
+      Some{Sx.Val.bool{Bool.not(Fl.Float.order.is(Fl.Float.order(23n, 8n, a, b), True{}, False{}, True{}))}}
+    case Sx.Opc.FUnordNotEqual{}:
+      Some{Sx.Val.bool{Bool.not(Fl.Float.order.is(Fl.Float.order(23n, 8n, a, b), False{}, True{}, False{}))}}
+    case Sx.Opc.FUnordLessThan{}:
+      Some{Sx.Val.bool{Bool.not(Fl.Float.order.is(Fl.Float.order(23n, 8n, a, b), False{}, True{}, True{}))}}
+    case Sx.Opc.FUnordLessThanEqual{}:
+      Some{Sx.Val.bool{Bool.not(Fl.Float.order.is(Fl.Float.order(23n, 8n, a, b), False{}, False{}, True{}))}}
+    case Sx.Opc.FUnordGreaterThan{}:
+      Some{Sx.Val.bool{Bool.not(Fl.Float.order.is(Fl.Float.order(23n, 8n, a, b), True{}, True{}, False{}))}}
+    case Sx.Opc.FUnordGreaterThanEqual{}:
+      Some{Sx.Val.bool{Bool.not(Fl.Float.order.is(Fl.Float.order(23n, 8n, a, b), True{}, False{}, False{}))}}
+    case _:
+      None{}
+## value.bend
+def Float.sum(+a: Word(32n), +b: Word(32n), +r: Word(32n)) -> Maybe<&2, Sx.Val>:
+  Float.sure(r, I.Int.is_eq(32n, F.Float32.sub(r, a), b) && I.Int.is_eq(32n, F.Float32.sub(r, b), a))
+## value.bend
+def Float.spare(w: Word(32n)) -> Nat:
+  Word.to_nat(32n, I.Int.ctz(32n, Word.or(32n, w, F.Float32.bits(8388608))))
+## value.bend
+def Float.product(+a: Word(32n), +b: Word(32n)) -> Maybe<&2, Sx.Val>:
+  Float.sure(F.Float32.mul(a, b), Bool.not(Nat.is_lt(Nat.add(Float.spare(a), Float.spare(b)), 24n)))
+## value.bend
+def Float.loose(o: Sx.Opc, +a: Word(32n), +b: Word(32n)) -> Maybe<&2, Sx.Val>:
+  match o:
+    case Sx.Opc.FAdd{}:
+      Float.sum(a, b, F.Float32.add(a, b))
+    case Sx.Opc.FSub{}:
+      Float.sum(a, Float.negate(b), F.Float32.sub(a, b))
+    case Sx.Opc.FMul{}:
+      Float.product(a, b)
+    case o:
+      Float.two(o, a, b)
+## value.bend
+def Float.either(exact: Bool, o: Sx.Opc, +a: Word(32n), +b: Word(32n)) -> Maybe<&2, Sx.Val>:
+  match exact:
+    case True{}:
+      Float.two(o, a, b)
+    case False{}:
+      Bool.pick(Maybe<&2, Sx.Val>, Float.is_plain(a) && Float.is_plain(b), Float.loose(o, a, b), None{})
+## value.bend
+def Scalar.two(o: Sx.Opc, exact: Bool, a: Sx.Val, b: Sx.Val) -> Maybe<&2, Sx.Val>:
+  match a b:
+    case Sx.Val.w32{+x} Sx.Val.w32{+y}:
+      +op = o
+      Maybe.or(&2, Sx.Val, Val.of_word32(Int.two(32n, op, x, y)), Maybe.or(&2, Sx.Val, Val.of_bool(Int.test(32n, op, x, y)),
+        Val.of_word32(Int.shift(32n, op, x, Word.to_nat(32n, y)))))
+    case Sx.Val.w64{+x} Sx.Val.w64{+y}:
+      +op = o
+      Maybe.or(&2, Sx.Val, Val.of_word64(Int.two(64n, op, x, y)), Maybe.or(&2, Sx.Val, Val.of_bool(Int.test(64n, op, x, y)),
+        Val.of_word64(Int.shift(64n, op, x, U32.to_nat(U32{Sd.Word.low(32n, 32n, y)})))))
+    case Sx.Val.w32{x} Sx.Val.w64{y}:
+      Val.of_word32(Int.shift(32n, o, x, U32.to_nat(U32{Sd.Word.low(32n, 32n, y)})))
+    case Sx.Val.w64{x} Sx.Val.w32{y}:
+      Val.of_word64(Int.shift(64n, o, x, Word.to_nat(32n, y)))
+    case Sx.Val.f32{x} Sx.Val.f32{y}:
+      Float.either(exact, o, x, y)
+    case Sx.Val.bool{x} Sx.Val.bool{y}:
+      Bools.two(o, x, y)
+    case _ _:
+      None{}
+## value.bend
+def Vals.two(xs: List<&2, Sx.Val>, ys: List<&2, Sx.Val>, +o: Sx.Opc, +exact: Bool) -> Maybe<&2, List<&2, Sx.Val>>:
+  match xs ys:
+    case Nil{} Nil{}:
+      Some{Nil{}}
+    case Con{x, xr} Con{y, yr}:
+      Val.cons(Scalar.two(o, exact, x, y), Vals.two(xr, yr, o, exact))
+    case _ _:
+      None{}
+## value.bend
+def Val.apply(o: Sx.Opc, vs: List<&2, Sx.Val>, ns: List<&2, U32>, t: Sx.Ty, exact: Bool) -> Maybe<&2, Sx.Val>:
+  match o vs:
+    case Sx.Opc.Undef{} Nil{}:
+      Some{Val.blank_of(t)}
+    case Sx.Opc.Bitcast{} Con{v, Nil{}}:
+      Val.bitcast(Sx.Ty.shape(t), v, exact)
+    case Sx.Opc.CopyObject{} Con{v, Nil{}}:
+      Some{v}
+    case Sx.Opc.CompositeConstruct{} vs:
+      Some{Val.construct(Sx.Ty.shape(t), vs)}
+    case Sx.Opc.CompositeExtract{} Con{v, Nil{}}:
+      Val.at(ns, v)
+    case Sx.Opc.CompositeInsert{} Con{x, Con{v, Nil{}}}:
+      Val.put(ns, x, v)
+    case Sx.Opc.VectorShuffle{} Con{Sx.Val.parts{xs}, Con{Sx.Val.parts{ys}, Nil{}}}:
+      Val.group(Vals.shuffle(ns, List.append(&2, Sx.Val, xs, ys)))
+    case Sx.Opc.Select{} Con{Sx.Val.bool{c}, Con{x, Con{y, Nil{}}}}:
+      Some{Bool.pick(Sx.Val, c, x, y)}
+    case Sx.Opc.Select{} Con{Sx.Val.parts{cs}, Con{Sx.Val.parts{xs}, Con{Sx.Val.parts{ys}, Nil{}}}}:
+      Val.group(Vals.select(cs, xs, ys))
+    case o Con{Sx.Val.parts{xs}, Nil{}}:
+      Val.group(Vals.one(xs, o, Shape.part(Sx.Ty.shape(t)), exact))
+    case o Con{Sx.Val.parts{xs}, Con{Sx.Val.parts{ys}, Nil{}}}:
+      Val.group(Vals.two(xs, ys, o, exact))
+    case o Con{x, Nil{}}:
+      Scalar.one(o, x, Sx.Ty.shape(t), exact)
+    case o Con{x, Con{y, Nil{}}}:
+      Scalar.two(o, exact, x, y)
+    case _ _:
+      None{}
+## lane.bend
+def Atomic.next(o: Sx.Opc, xs: List<&2, Sx.Val>, +old: Word(32n)) -> Maybe<&2, Word(32n)>:
+  match o xs:
+    case Sx.Opc.AtomicLoad{} Nil{}:
+      Some{old}
+    case Sx.Opc.AtomicIIncrement{} Nil{}:
+      Some{Word.inc(32n, old)}
+    case Sx.Opc.AtomicIDecrement{} Nil{}:
+      Some{Word.sub(32n, old, Sd.Word.from_nat(32n, 1n))}
+    case Sx.Opc.AtomicCompareExchange{} Con{Sx.Val.w32{x}, Con{Sx.Val.w32{y}, Nil{}}}:
+      Some{Bool.pick(Word(32n), I.Int.is_eq(32n, old, y), x, old)}
+    case Sx.Opc.AtomicStore{} Con{Sx.Val.w32{x}, Nil{}}:
+      Some{x}
+    case Sx.Opc.AtomicExchange{} Con{Sx.Val.w32{x}, Nil{}}:
+      Some{x}
+    case Sx.Opc.AtomicIAdd{} Con{Sx.Val.w32{x}, Nil{}}:
+      Some{Word.add(32n, old, x)}
+    case Sx.Opc.AtomicISub{} Con{Sx.Val.w32{x}, Nil{}}:
+      Some{Word.sub(32n, old, x)}
+    case Sx.Opc.AtomicUMin{} Con{Sx.Val.w32{+x}, Nil{}}:
+      Some{Bool.pick(Word(32n), I.Int.is_lt_u(32n, x, old), x, old)}
+    case Sx.Opc.AtomicUMax{} Con{Sx.Val.w32{+x}, Nil{}}:
+      Some{Bool.pick(Word(32n), I.Int.is_lt_u(32n, old, x), x, old)}
+    case Sx.Opc.AtomicSMin{} Con{Sx.Val.w32{+x}, Nil{}}:
+      Some{Bool.pick(Word(32n), I.Int.is_lt_s(32n, x, old), x, old)}
+    case Sx.Opc.AtomicSMax{} Con{Sx.Val.w32{+x}, Nil{}}:
+      Some{Bool.pick(Word(32n), I.Int.is_lt_s(32n, old, x), x, old)}
+    case Sx.Opc.AtomicAnd{} Con{Sx.Val.w32{x}, Nil{}}:
+      Some{Word.and(32n, old, x)}
+    case Sx.Opc.AtomicOr{} Con{Sx.Val.w32{x}, Nil{}}:
+      Some{Word.or(32n, old, x)}
+    case Sx.Opc.AtomicXor{} Con{Sx.Val.w32{x}, Nil{}}:
+      Some{Word.xor(32n, old, x)}
+    case _ _:
+      None{}
+## lane.bend
+def Lane.atomic.at(+l: Lane, +bs: Mm.Buffers, +c: Mm.Buffer, r: U32, has: Bool, o: Sx.Opc, strict: Bool, xs: List<&2, Sx.Val>, +b: U32, +w: U32)
+  -> Maybe<&2, Stepped>:
+  Bool.pick(Maybe<&2, Stepped>, U32.is_lt(w, Mm.Buffer.size(c)),
+    Maybe.bind(&2, Struck, Stepped, Lane.strike(l, strict, Mm.Buffer.cell(c, w), b, w),
+      s => Maybe.map(&2, Word(32n), Stepped, x => Struck.done(s, r, has, Mm.Buffer.word(c, w), b, w, c, bs, x),
+        Atomic.next(o, xs, Mm.Buffer.word(c, w)))), None{})
+## lane.bend
+def Lane.atomic(p: Pointer, +l: Lane, +bs: Mm.Buffers, r: U32, has: Bool, o: Sx.Opc, strict: Bool, xs: List<&2, Sx.Val>) -> Maybe<&2, Stepped>:
+  match p:
+    case Pointer{Sx.Place.buffer{+b, +at}, t}:
+      Bool.pick(Maybe<&2, Stepped>, Ty.is_w32(t) && U32.fits(at, 3), Maybe.bind(&2, Mm.Buffer, Stepped, Mm.Buffers.at(bs, b),
+        c => Lane.atomic.at(l, bs, c, r, has, o, strict, xs, b, U32.div4(at))), None{})
+    case _:
+      None{}
+## lane.bend
+def Lane.run(i: Sx.Ins, +l: Lane, +c: Code, +bs: Mm.Buffers) -> Maybe<&2, Stepped>:
+  match i:
+    case Sx.Ins.pure{r, t, o, xs, ns}:
+      Maybe.bind(&2, List<&2, Sx.Val>, Stepped, Lane.values(xs, l, c), vs => Maybe.map(&2, Sx.Val, Stepped,
+        v => Stepped{Some{Lane.with(l, r, v)}, bs}, Vl.Val.apply(o, vs, ns, t, Code.exact(c))))
+    case Sx.Ins.load{r, _, p, s}:
+      Maybe.bind(&2, Pointer, Stepped, Lane.pointer(l, c, p), q => Maybe.map(&2, Got, Stepped, g => Got.load(g, l, r), Pointer.load(q, l, bs, s)))
+    case Sx.Ins.store{p, x, s}:
+      Maybe.bind(&2, Pointer, Stepped, Lane.pointer(l, c, p), q => Maybe.bind(&2, Sx.Val, Stepped, Lane.val(l, c, x), v => Pointer.store(q, v, l, bs, s)))
+    case Sx.Ins.copy{p, q, +s}:
+      Maybe.bind(&2, Pointer, Stepped, Lane.pointer(l, c, p), to => Maybe.bind(&2, Pointer, Stepped, Lane.pointer(l, c, q),
+        from => Maybe.bind(&2, Got, Stepped, Pointer.load(from, l, bs, s), g => Got.store(g, to, l, s))))
+    case Sx.Ins.chain{r, _, p, path}:
+      Maybe.bind(&2, Pointer, Stepped, Lane.pointer(l, c, p), q => Maybe.bind(&2, List<&2, Sx.Val>, Stepped, Lane.values(path, l, c),
+        vs => Maybe.map(&2, Pointer, Stepped, x => Stepped{Some{Lane.with(l, r, Pointer.val(x))}, bs}, Pointer.chain(vs, q))))
+    case Sx.Ins.atomic{r, t, o, p, s, xs}:
+      Maybe.bind(&2, Pointer, Stepped, Lane.pointer(l, c, p), q => Maybe.bind(&2, List<&2, Sx.Val>, Stepped, Lane.values(xs, l, c),
+        vs => Lane.atomic(q, l, bs, r, Maybe.is_some(&2, Sx.Ty, t), o, s, vs)))
+    case Sx.Ins.length{r, _, p, m}:
+      Maybe.bind(&2, Pointer, Stepped, Lane.pointer(l, c, p), q => Maybe.bind(&2, Pointer, Stepped, Pointer.part(q, m),
+        x => Maybe.map(&2, U32, Stepped, n => Stepped{Some{Lane.with(l, r, Vl.U32.val(n))}, bs}, Pointer.length(x, bs))))
+    case Sx.Ins.call{r, _, f, xs}:
+      Maybe.bind(&2, Sx.Fun, Stepped, Code.fun(c, f), g => Maybe.bind(&2, List<&2, Sx.Val>, Stepped, Lane.values(xs, l, c),
+        vs => Stepped.on(Lane.call(g, vs, l, r), bs)))
+    case Sx.Ins.variable{r, +t, x}:
+      match x:
+        case None{}:
+          Stepped.on(Lane.declare(l, r, t, Ty.blank(t)), bs)
+        case Some{y}:
+          Maybe.bind(&2, Sx.Val, Stepped, Lane.val(l, c, y), v => Stepped.on(Lane.declare(l, r, t, v), bs))
+## lane.bend
+def Lane.step(l: Lane, c: Code, bs: Mm.Buffers) -> Maybe<&2, Stepped>:
+  match l:
+    case Lane{me, vs, xs, fs, b, code, +e, x, n}:
+      match code n:
+        case _ 0n:
+          None{}
+        case Nil{} 1n+p:
+          Lane.finish(e, Lane{me, vs, xs, fs, b, Nil{}, e, x, p}, c, bs)
+        case Con{i, rest} 1n+p:
+          Lane.run(i, Lane{me, vs, xs, fs, b, rest, e, x, p}, c, bs)
+## dispatch.bend
+def Run.lane(ls: List<&2, Ln.Lane>, before: List<&2, Ln.Lane>, c: Ln.Code, bs: Mm.Buffers) -> Run:
+  match ls:
+    case Nil{}:
+      Run.on{before, bs}
+    case Con{l, rest}:
+      Run.after(Ln.Lane.step(l, c, bs), before, rest)
+## dispatch.bend
+def Run.first(r: Run, c: Ln.Code) -> Run:
+  match r:
+    case Run.unsupported{}:
+      Run.unsupported{}
+    case Run.on{ls, bs}:
+      Run.lane(ls, Nil{}, c, bs)
+## dispatch.bend
+def Run.step(r: Run, c: Ln.Code, +n: Nat) -> Run:
+  match r:
+    case Run.unsupported{}:
+      Run.unsupported{}
+    case Run.on{+ls, bs}:
+      Run.lane(List.drop(&2, Ln.Lane, ls, n), List.take(&2, Ln.Lane, ls, n), c, bs)
+## impl.bend
+def Spirv.lane(+ls: List<&2, Ln.Lane>, bs: Mm.Buffers, +c: Ln.Code, order: List<&2, Nat>, turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>,
+  ins: List<&2, List<&2, Word(8n)>>, reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
+  match order:
+    case Nil{}:
+      Spirv.Next.go{Spirv.State{Ds.Run.first(Ds.Run.on{ls, bs}, c), c, Nil{}, turns, grows, ins, reqs}}
+    case Con{o, rest}:
+      Spirv.Next.go{Spirv.State{Ds.Run.step(Ds.Run.on{ls, bs}, c, Nat.mod(o, List.length(&2, Ln.Lane, ls))), c, rest, turns, grows, ins, reqs}}
+## impl.bend
+def Spirv.step(s: Spirv.State, h: Spirv.Host) -> Spirv.Next:
+  match s:
+    case Spirv.State{r, +c, order, turns, grows, ins, reqs}:
+      match r:
+        case Ds.Run.unsupported{}:
+          Spirv.bad()
+        case Ds.Run.on{ls, +bs}:
+          match ls:
+            case Nil{}:
+              Spirv.serve(Spirv.control(bs, 0), h, bs, Spirv.control(bs, 3), Spirv.control(bs, 4), order, turns, grows, ins, reqs)
+            case Con{l, more}:
+              Spirv.lane(Con{l, more}, bs, c, order, turns, grows, ins, reqs)
+## impl.bend
+def Spirv.go(f: Nat, n: Spirv.Next, +h: Spirv.Host) -> Oc.Outcome:
+  match f n:
+    case _ Spirv.Next.end{o}:
+      o
+    case 0n Spirv.Next.go{_}:
+      Oc.Outcome.not_done{}
+    case 1n+p Spirv.Next.go{s}:
+      Spirv.go(p, Spirv.step(s, h), h)
+## impl.bend
+def Spirv.start(p: Maybe<&2, Spirv.Program>, ok: Bool, f: Nat, +groups: U32, +most: U32, order: List<&2, Nat>, turns: List<&2, Nat>,
+  grows: List<&2, Maybe<&2, Nat>>, ins: List<&2, List<&2, Word(8n)>>) -> Oc.Outcome:
+  match p ok:
+    case None{} _:
+      Oc.Outcome.unsupported{}
+    case Some{_} False{}:
+      Oc.Outcome.refused{}
+    case Some{Spirv.Program{+xs, code}} True{}:
+      Spirv.go(f, Spirv.dispatch(Spirv.Host{xs, groups, most}, Spirv.first(code), order, turns, grows, ins, Nil{}), Spirv.Host{xs, groups, most})
+## decode.bend
+def Env.apply(e: Env, o: Sx.Opc, xs: Operands, t: Maybe<&2, Sx.Ty>) -> Maybe<&2, Sx.Val>:
+  match xs t:
+    case Operands{ids, ns} Some{ty}:
+      Maybe.bind(&2, List<&2, Sx.Val>, Sx.Val, Env.values(ids, e), vs => Vl.Val.apply(o, vs, ns, ty, False{}))
+    case _ _:
+      None{}
+## decode.bend
+def Env.step.const.of(ys: List<&2, U32>, o: Sx.Opc, r: U32, +ty: Maybe<&2, Sx.Ty>, +e: Env) -> Maybe<&2, Env>:
+  match ys o:
+    case Nil{} Sx.Opc.ConstantTrue{}:
+      Env.with_const(e, r, ty, Some{Sx.Val.bool{True{}}})
+    case Nil{} Sx.Opc.ConstantFalse{}:
+      Env.with_const(e, r, ty, Some{Sx.Val.bool{False{}}})
+    case Nil{} Sx.Opc.SpecConstantTrue{}:
+      Env.with_const(e, r, ty, Some{Sx.Val.bool{True{}}})
+    case Nil{} Sx.Opc.SpecConstantFalse{}:
+      Env.with_const(e, r, ty, Some{Sx.Val.bool{False{}}})
+    case Nil{} Sx.Opc.ConstantNull{}:
+      Env.with_const(e, r, ty, Maybe.map(&2, Sx.Ty, Sx.Val, x => Vl.Val.null_of(x), ty))
+    case Nil{} Sx.Opc.Undef{}:
+      Env.with_const(e, r, ty, Maybe.map(&2, Sx.Ty, Sx.Val, x => Vl.Val.blank_of(x), ty))
+    case ys Sx.Opc.Constant{}:
+      Env.with_const(e, r, ty, Maybe.bind(&2, Sx.Ty, Sx.Val, ty, x => Val.literal(Sx.Ty.shape(x), ys)))
+    case ys Sx.Opc.SpecConstant{}:
+      Env.with_const(e, r, ty, Maybe.bind(&2, Sx.Ty, Sx.Val, ty, x => Val.literal(Sx.Ty.shape(x), ys)))
+    case ys Sx.Opc.ConstantComposite{}:
+      Env.with_const(e, r, ty, Vl.Val.group(Env.values(ys, e)))
+    case ys Sx.Opc.SpecConstantComposite{}:
+      Env.with_const(e, r, ty, Vl.Val.group(Env.values(ys, e)))
+    case Con{n, zs} Sx.Opc.SpecConstantOp{}:
+      Env.with_const(e, r, ty, Maybe.bind(&2, Sx.Opc, Sx.Val, Sx.Opc.of(n), +p => Env.apply(e, p, Operands.of(p, zs), ty)))
+    case _ _:
+      None{}
+## decode.bend
+def Env.step.const(xs: List<&2, U32>, o: Sx.Opc, +e: Env) -> Maybe<&2, Env>:
+  match xs:
+    case Con{t, Con{r, ys}}:
+      Env.step.const.of(ys, o, r, Env.type(e, t), e)
+    case _:
+      None{}
+## decode.bend
+def Env.step(+o: Sx.Opc, +xs: List<&2, U32>, +e: Env) -> Maybe<&2, Env>:
+  Bool.pick(Maybe<&2, Env>, Opc.is_note(o), Some{e}, Maybe.or(&2, Env, Env.step.type(o, xs, e),
+    Maybe.or(&2, Env, Env.step.const(xs, o, e), Env.step.more(o, xs, e))))
+## decode.bend
+def Head.go(rs: List<&2, Raw>, e: Maybe<&2, Env>, ids: List<&2, U32>) -> Maybe<&2, Head>:
+  match rs e:
+    case _ None{}:
+      None{}
+    case Nil{} Some{x}:
+      Some{Head{x, ids, Nil{}}}
+    case Con{Raw{Sx.Opc.Function{}, xs}, rest} Some{x}:
+      Some{Head{x, ids, Con{Raw{Sx.Opc.Function{}, xs}, rest}}}
+    case Con{Raw{+o, +xs}, rest} Some{x}:
+      Head.go(rest, Env.step(o, xs, x), Sizes.with(o, xs, ids))
+## valid.bend
+def Module.check(+rs: List<&2, De.Raw>, v: U32, bound: U32, +m: Sx.Module) -> Bool:
+  Maybe.holds(Maybe.bind(&2, De.Head, Bool, De.Head.go(rs, Some{De.Env.new()}, Nil{}), h => Maybe.map(&2, Order, Bool,
+    o => Whole.is_valid(Whole{v, Head.env(h), Order.ids(o), Module.entry(m)}, rs, m), Order.go(rs, Some{Order{0, Tr.Tree.none{}}}, bound))))
+## decode.bend
+def Module.decode(+ws: List<&2, U32>, name: List<&2, U32>) -> Maybe<&2, Sx.Module>:
+  match ws:
+    case Con{m, Con{v, Con{_, Con{_, Con{z, rest}}}}}:
+      Bool.pick(Maybe<&2, Sx.Module>, U32.is_eq(m, 119734787) && U32.is_eq(z, 0) && Version.is_known(v),
+        Maybe.bind(&2, List<&2, Raw>, Sx.Module, Module.raws(rest),
+          rs => Maybe.bind(&2, Head, Sx.Module, Head.go(rs, Some{Env.new()}, Nil{}), h => Head.module(h, List.length(&2, U32, ws), name))),
+        None{})
+    case _:
+      None{}
+## valid.bend
+def Module.is_valid(+ws: List<&2, U32>, name: List<&2, U32>) -> Bool:
+  match ws:
+    case Con{m, Con{v, Con{g, Con{+bound, Con{z, +rest}}}}}:
+      U32.is_lt(bound, 4194304) && Maybe.holds(Maybe.bind(&2, List<&2, De.Raw>, Bool, De.Module.raws(rest),
+        rs => Maybe.map(&2, Sx.Module, Bool, x => Module.check(Raws.tail(rs), v, bound, x), De.Module.decode(Con{m, Con{v, Con{g, Con{bound, Con{z, rest}}}}}, name))))
+    case _:
+      False{}
+## impl.bend
+def Spirv.part(+ws: List<&2, U32>) -> Maybe<&2, Spirv.Part>:
+  Bool.pick(Maybe<&2, Spirv.Part>, Va.Module.is_valid(ws, [1852399981, 0]),
+    Maybe.bind(&2, Sx.Module, Spirv.Part, De.Module.decode(ws, [1852399981, 0]),
+      +m => Bool.pick(Maybe<&2, Spirv.Part>, Spirv.are_bound(Va.Globals.bindings(Spirv.globals(m))), Some{Spirv.Part{m, Ds.Code.of(m)}}, None{})), None{})
+## impl.bend
+def Spirv.parts(ns: List<&2, U32>, +ws: List<&2, U32>) -> Maybe<&2, Spirv.Program>:
+  match ns:
+    case Nil{}:
+      Bool.pick(Maybe<&2, Spirv.Program>, Spirv.few.go(ws, True{}, 0), Some{Spirv.Program{Nil{}, ws}}, None{})
+    case Con{+n, rest}:
+      Spirv.parts.con(Spirv.part(List.take(&2, U32, ws, U32.to_nat(n))), Spirv.parts(rest, List.drop(&2, U32, ws, U32.to_nat(n))))
+## impl.bend
+def Spirv.program(ws: List<&2, U32>) -> Maybe<&2, Spirv.Program>:
+  match ws:
+    case Con{+n, +rest}:
+      Spirv.parts(List.take(&2, U32, rest, U32.to_nat(n)), List.drop(&2, U32, rest, U32.to_nat(n)))
+    case Nil{}:
+      None{}
+## impl.bend
+def Spirv.run(f: Nat, w: List<&2, Word(8n)>, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>, d: Spirv.Driver) -> Oc.Outcome:
+  match d:
+    case Spirv.Driver{m, grows, ok, turns, groups, order}:
+      Spirv.start(Maybe.bind(&2, List<&2, U32>, Spirv.Program, Spirv.words(w), ws => Spirv.program(ws)), ok, f, U32.inc(U32{Sd.Word.pad(16n, 16n, groups)}),
+        Spirv.most(m), order, turns, grows, Con{i, rs})

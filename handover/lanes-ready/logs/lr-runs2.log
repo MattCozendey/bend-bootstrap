@@ -1,0 +1,39 @@
+ok   same program as on the model {"code":0,"text":"","out":[77,3659234696,0],"wall":726,"compile":1.792,"run":2.666,"n":4}
+ok     again, cached: ready at the first question {"code":0,"text":"","out":[77,3659234696,0],"wall":456,"compile":1.69,"run":3.259,"n":4}
+ok   asks, cold, 20 {"code":0,"text":"","out":[77,1812702449,7],"wall":520,"compile":1.952,"run":57.526,"n":46}
+ok   asks, cached, 20, 1 {"code":0,"text":"","out":[77,1812702449,0],"wall":447,"compile":1.909,"run":2.763,"n":4}
+ok   asks, cached, 20, 2 {"code":0,"text":"","out":[77,1812702449,0],"wall":410,"compile":1.48,"run":2.659,"n":4}
+ok   no question, cold, 20 {"code":0,"text":"","out":[77,3164939016,0],"wall":478,"compile":12.272,"run":16.969,"n":2}
+ok   asks, cold, 2000 {"code":0,"text":"","out":[77,2848804452,62],"wall":1108,"compile":1.507,"run":658.988,"n":2081}
+ok   asks, cached, 2000, 1 {"code":0,"text":"","out":[77,2848804452,0],"wall":508,"compile":1.703,"run":4.008,"n":4}
+ok   asks, cached, 2000, 2 {"code":0,"text":"","out":[77,2848804452,0],"wall":1154,"compile":1.696,"run":4.036,"n":4}
+ok   no question, cold, 2000 {"code":0,"text":"","out":[77,2880122143,0],"wall":1204,"compile":1.781,"run":703.201,"n":2}
+ok   asks, cold, 8000 {"code":0,"text":"","out":[77,3030556538,69],"wall":3868,"compile":1.975,"run":3079.334,"n":2557}
+ok   asks, cached, 8000, 1 {"code":0,"text":"","out":[77,3030556538,0],"wall":491,"compile":1.561,"run":4.603,"n":4}
+ok   asks, cached, 8000, 2 {"code":0,"text":"","out":[77,3030556538,0],"wall":505,"compile":1.767,"run":4.552,"n":4}
+ok   no question, cold, 8000 {"code":0,"text":"","out":[77,2868994604,0],"wall":2925,"compile":1.701,"run":2440.622,"n":2}
+ok   never asks {"one":{"code":0,"text":"hello","out":[],"wall":643,"compile":17.32,"run":86.11,"n":3},"two":{"code":0,"text":"hello","out":[],"wall":603,"compile":1.838,"run":45.239,"n":3}}
+note no entry main {"code":5,"text":"","out":[],"wall":542,"err":""} {"code":5,"text":"","out":[],"wall":870,"err":""}
+ok   12 ends during a build, then a good run {"walls":[484,411,348,330,375,747,1029,883,589,431,477,462],"after":{"code":0,"text":"","out":[77,1169279526,11],"wall":441,"compile":1.308,"run":24.109,"n":92}}
+Intel: 16 checks, 0 failures
+ok   same program as on the model {"code":0,"text":"","out":[77,3659234696,0],"wall":893,"compile":2.297,"run":100.6,"n":4}
+ok     again, cached: ready at the first question {"code":0,"text":"","out":[77,3659234696,0],"wall":853,"compile":1.781,"run":120.012,"n":4}
+ok   asks, cold, 20 {"code":0,"text":"","out":[77,3317814166,1],"wall":863,"compile":2.337,"run":120.01,"n":7}
+ok   asks, cached, 20, 1 {"code":0,"text":"","out":[77,3317814166,0],"wall":866,"compile":2.513,"run":99.966,"n":4}
+ok   asks, cached, 20, 2 {"code":0,"text":"","out":[77,3317814166,0],"wall":800,"compile":1.949,"run":100.088,"n":4}
+ok   no question, cold, 20 {"code":0,"text":"","out":[77,197289928,0],"wall":834,"compile":37.452,"run":60.545,"n":2}
+ok   asks, cold, 2000 {"code":0,"text":"","out":[77,4083036167,7],"wall":1426,"compile":2.305,"run":659.374,"n":46}
+ok   asks, cached, 2000, 1 {"code":0,"text":"","out":[77,4083036167,0],"wall":950,"compile":3.36,"run":100.252,"n":4}
+ok   asks, cached, 2000, 2 {"code":0,"text":"","out":[77,4083036167,0],"wall":856,"compile":2.395,"run":99.936,"n":4}
+ok   no question, cold, 2000 {"code":0,"text":"","out":[77,1251189196,0],"wall":1288,"compile":3.807,"run":481.278,"n":2}
+ok   asks, cold, 8000 {"code":0,"text":"","out":[77,2194580987,46],"wall":3269,"compile":2.842,"run":2423.342,"n":1177}
+ok   asks, cached, 8000, 1 {"code":0,"text":"","out":[77,2194580987,0],"wall":839,"compile":2.311,"run":5.97,"n":4}
+ok   asks, cached, 8000, 2 {"code":0,"text":"","out":[77,2194580987,0],"wall":1010,"compile":4.199,"run":6.754,"n":4}
+ok   no question, cold, 8000 {"code":0,"text":"","out":[77,3825972660,0],"wall":2744,"compile":1.982,"run":1952.204,"n":2}
+ok   never asks {"one":{"code":0,"text":"hello","out":[],"wall":667,"compile":46.439,"run":3.263,"n":3},"two":{"code":0,"text":"hello","out":[],"wall":710,"compile":3.462,"run":5.503,"n":3}}
+ok   no entry main: ready stays 0 {"code":0,"text":"","out":[55,0,20],"wall":882,"compile":70.187,"run":165.828,"n":232}
+ok   no entry main: a dispatch ends with 7 {"code":7,"text":"","out":[],"wall":781,"err":"spvhost: refused: pipeline: ERROR_UNKNOWN"}
+ok   12 ends during a build, then a good run {"walls":[634,922,993,903,1021,685,493,867,498,402,796,1012],"after":{"code":0,"text":"","out":[77,1360608546,17],"wall":978,"compile":2.574,"run":43.844,"n":191}}
+NVIDIA: 18 checks, 0 failures
+tool 470EA7A7AB7EA3A6
+exit 0, peak 305627136 bytes

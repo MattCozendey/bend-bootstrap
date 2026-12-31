@@ -1,0 +1,8 @@
+Windows free 6.881378E+09 B. bbmerge-68248c55803d408a989329651ae71442 3400M. WORKTREE. bash WSL_WORKTREE/.cache/merge/logcmp.sh d9f93510 790b9d0b
+start 2026-12-30T22:15:08-03:00
+== d9f93510
+SLOW calls.split 5931ms
+SLOW side.ok 5971ms
+DONE ok=28 fail=0 trusted=18770 in 58.8s
+quick 80.69 s 1848564 KiB
+== 790b9d0b

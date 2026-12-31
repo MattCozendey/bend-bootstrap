@@ -1,0 +1,53 @@
+diff --git a/src/Theory/proofs/free.bend b/src/Theory/proofs/free.bend
+index 34c5716e..c597c35f 100644
+--- a/src/Theory/proofs/free.bend
++++ b/src/Theory/proofs/free.bend
+@@ -192,18 +192,39 @@ def bound_shift.ref(m: Maybe<Nat>, -a: Mg.Name, +k: Nat, +b: Nat, +c: Nat) -> {R
+     case None{}: {==}
+     case Some{+i}: (%ge_in(i, b, c) : {Bk.Term.Var{Nat.add(i, Nat.add(Nat.add(b, c), k))} == Bk.Term.Var{Ev.Term.shift.at(_, Nat.add(i, Nat.add(b, c)), k)} : Bk.Term}; %K.add.assoc(i, Nat.add(b, c), k) : {Bk.Term.Var{_} == Bk.Term.Var{Nat.add(Nat.add(i, Nat.add(b, c)), k)} : Bk.Term}; {==})
+ 
++def Four() -> Data:
++  K.P2(Nat, K.P2(Nat, K.P2(Nat, Nat)))
++
++def bound_shift.l(+x: Four(), +e: Nat, +u: Bk.Term) -> Bk.Term:
++  Term.bound(Ev.Term.shift(u, K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))), e), K.p2.fst(Nat, K.P2(Nat, K.P2(Nat, Nat)), x), K.p2.fst(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)), Nat.add(Nat.add(e, K.p2.snd(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)))), K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)))))
++
++def bound_shift.r(+x: Four(), +e: Nat, +u: Bk.Term) -> Bk.Term:
++  Ev.Term.shift(Term.bound(u, K.p2.fst(Nat, K.P2(Nat, K.P2(Nat, Nat)), x), K.p2.fst(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)), Nat.add(e, K.p2.snd(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))))), K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))), e)
++
++def bound_shift.lv(+x: Four(), +e: Nat, +i: Nat) -> Bk.Term:
++  Term.bound(Ev.Term.shift(Bk.Term.Var{i}, K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))), e), K.p2.fst(Nat, K.P2(Nat, K.P2(Nat, Nat)), x), K.p2.fst(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)), Nat.add(Nat.add(e, K.p2.snd(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)))), K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)))))
++
++def bound_shift.rv(+x: Four(), +e: Nat, +i: Nat) -> Bk.Term:
++  Ev.Term.shift(Term.bound(Bk.Term.Var{i}, K.p2.fst(Nat, K.P2(Nat, K.P2(Nat, Nat)), x), K.p2.fst(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)), Nat.add(e, K.p2.snd(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))))), K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))), e)
++
++def bound_shift.lr(+x: Four(), +e: Nat, +a: Mg.Name) -> Bk.Term:
++  Term.bound(Bk.Term.Ref{a}, K.p2.fst(Nat, K.P2(Nat, K.P2(Nat, Nat)), x), K.p2.fst(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)), Nat.add(Nat.add(e, K.p2.snd(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)))), K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)))))
++
++def bound_shift.rr(+x: Four(), +e: Nat, +a: Mg.Name) -> Bk.Term:
++  Ev.Term.shift(Term.bound(Bk.Term.Ref{a}, K.p2.fst(Nat, K.P2(Nat, K.P2(Nat, Nat)), x), K.p2.fst(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)), Nat.add(e, K.p2.snd(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))))), K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))), e)
++
++def bound_shift.hv(+x: Four(), +e: Nat, +i: Nat) -> {bound_shift.lv(x, e, i) == bound_shift.rv(x, e, i) : Bk.Term}:
++  MS.shift_shift.var(Nat.is_lt(i, e), i, K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))), e, K.p2.fst(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)), K.p2.snd(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))), {==})
++
++def bound_shift.hr(+x: Four(), +e: Nat, +a: Mg.Name) -> {bound_shift.lr(x, e, a) == bound_shift.rr(x, e, a) : Bk.Term}:
++  bound_shift.ref(Index(a, K.p2.fst(Nat, K.P2(Nat, K.P2(Nat, Nat)), x), K.p2.fst(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))), a, K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))), e, K.p2.snd(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))))
++
+ # a shift from a lower place on comes before or after (MS.shift_shift)
+ def bound_shift(+t: Bk.Term, +lo: Nat, +n: Nat, +k: Nat, +b: Nat, +c: Nat) -> {Term.bound(Ev.Term.shift(t, k, b), lo, n, Nat.add(Nat.add(b, c), k)) == Ev.Term.shift(Term.bound(t, lo, n, Nat.add(b, c)), k, b) : Bk.Term}:
+   Vt.term.hom_eq(
+-    ~K.P2(Nat, K.P2(Nat, K.P2(Nat, Nat))), ~Nat, ~Nat.add,
+-    ~(x => e => u => Term.bound(Ev.Term.shift(u, K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))), e), K.p2.fst(Nat, K.P2(Nat, K.P2(Nat, Nat)), x), K.p2.fst(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)), Nat.add(Nat.add(e, K.p2.snd(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)))), K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)))))),
+-    ~(x => e => u => Ev.Term.shift(Term.bound(u, K.p2.fst(Nat, K.P2(Nat, K.P2(Nat, Nat)), x), K.p2.fst(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)), Nat.add(e, K.p2.snd(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))))), K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))), e)),
+-    ~(x => e => i => Term.bound(Ev.Term.shift(Bk.Term.Var{i}, K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))), e), K.p2.fst(Nat, K.P2(Nat, K.P2(Nat, Nat)), x), K.p2.fst(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)), Nat.add(Nat.add(e, K.p2.snd(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)))), K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)))))),
+-    ~(x => e => i => Ev.Term.shift(Term.bound(Bk.Term.Var{i}, K.p2.fst(Nat, K.P2(Nat, K.P2(Nat, Nat)), x), K.p2.fst(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)), Nat.add(e, K.p2.snd(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))))), K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))), e)),
+-    ~(x => e => a => Term.bound(Bk.Term.Ref{a}, K.p2.fst(Nat, K.P2(Nat, K.P2(Nat, Nat)), x), K.p2.fst(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)), Nat.add(Nat.add(e, K.p2.snd(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)))), K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)))))),
+-    ~(x => e => a => Ev.Term.shift(Term.bound(Bk.Term.Ref{a}, K.p2.fst(Nat, K.P2(Nat, K.P2(Nat, Nat)), x), K.p2.fst(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)), Nat.add(e, K.p2.snd(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))))), K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))), e)),
+-    ~(x => e => i => MS.shift_shift.var(Nat.is_lt(i, e), i, K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))), e, K.p2.fst(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x)), K.p2.snd(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))), {==})),
+-    ~(x => e => a => bound_shift.ref(Index(a, K.p2.fst(Nat, K.P2(Nat, K.P2(Nat, Nat)), x), K.p2.fst(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))), a, K.p2.fst(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))), e, K.p2.snd(Nat, Nat, K.p2.snd(Nat, K.P2(Nat, Nat), K.p2.snd(Nat, K.P2(Nat, K.P2(Nat, Nat)), x))))),
++    ~Four(), ~Nat, ~Nat.add,
++    ~(x => e => u => bound_shift.l(x, e, u)), ~(x => e => u => bound_shift.r(x, e, u)), ~(x => e => i => bound_shift.lv(x, e, i)), ~(x => e => i => bound_shift.rv(x, e, i)),
++    ~(x => e => a => bound_shift.lr(x, e, a)), ~(x => e => a => bound_shift.rr(x, e, a)), ~(x => e => i => bound_shift.hv(x, e, i)), ~(x => e => a => bound_shift.hr(x, e, a)),
+     t, (lo, (n, (k, c))), b, {==}, {==})
+ 
+ def bound_inst.var2(lt: Bool, +j: Nat, +k: Nat, +w: Bk.Term, +n: Nat, +h: {False{} == Nat.is_lt(j, k) : Bool}) -> {Bk.Term.Var{Ev.Term.shift.at(lt, j, n)} == Ev.Term.lift(Con{w, Nil{}}, k, Ev.Term.shift.at(lt, 1n+j, n)) : Bk.Term}:

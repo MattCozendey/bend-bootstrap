@@ -1,0 +1,74 @@
+HANDOVER lanes-native, 2026-12-30. For a new agent. Paths from the root of the repo; files named "in H" are in handover/lanes-native/.
+
+WHAT THE TRACK IS
+  The SPIR-V module will run one program on many GPU lanes. An owner lane may give a call to a helper lane, take the value later, or run the call itself. This track proves that
+  the answer is the one of a single lane, at the level of the Native machine, not of the module. The module is track 3a-lanes.
+
+STATE   branch merge/lanes-native, worktree clean
+  FINISHED, joined into main-line (6c62a89f holds them):
+    src/Compiler/Select/proofs/lanes_spec.bend    the statement: Trace, Fork, Goes, Makes, Holds.still, Crosses, three laws
+    lanes_calls, lanes_fork, lanes_proof (laws 1 and 2), lanes_count (law 3), lanes_memory (a shown word holds its value)
+    Judged by our own solver on GitHub, whole book: 83,936 of 83,936 at the first check; the supervisor reports 83,824 of 83,824 for the join. Not judged by me: the Lean kernel.
+  d8a6a2e0 UNFINISHED P: the path of Flow stays above the frames that waited. 20 old files with small changes, new file sim_path.bend.
+    Quick checker: sim_path.bend 47 ok, 1 FAIL (kept.way). See IN WORK for the other files.
+  a7f07455 UNFINISHED D4: lanes_flag.bend, 884 lines, passed only the preflight. forks.bend is a copy of merge/3a-lanes e570d15b: when that is joined, take theirs.
+  In H: the statement with its limits, attacks and duties (parts A to E); the page on D1; the page on the form of Holds; lanes-stop.txt as I read it; evidence/ (four small
+  files that the quick checker accepted, see evidence/list.txt); flaggen.py with flagtail.bend, which write lanes_flag.bend.
+
+IN WORK, first P, then D4, then D1
+  1. P, sim_path.bend, def kept.way: the checker says "cannot infer" at the lambdas of Push(c) when the match opens it. Untried idea: write Push with
+     Sigma<&2, &2, A, x => ..> in place of Hp.Ex, or open it in a def of its own that takes p: Push(c). zero.way in lanes_flag.bend opens it in the same way and will need the same.
+  2. P, checked with the quick checker after the commit, 0 fail: sim_end 31, sim_tail 64, walk_flow 40, walk_fast 18, walk_new 33. So the feared place holds, apart from kept.way, which they
+     rest on. NOT CHECKED: sim_op, sim_prim, sim_test, sim_two, sim_arm, sim_local, sim_pair, sim_tree, sim_whole, sim_rkit, sim_round, sim_rstart, run_goes, run_says, and what imports them
+     (join_walk). The message of d8a6a2e0 says that no checker has judged it: that is older than this line. Then the whole book on GitHub.
+  3. D4, what is missing in H/flagtail.bend: the proof of FullPath(j, bs, g) by steps, like zero.path:
+       push, scan of the rest is a B (Re.Is.b True): full.good gives Zero for the rest; then zero.path and seen.first; the found call comes from Re.pushed.
+       push, no B: full.skip and scan.count give "the name is not g" and Full for the rest; then the induction and seen.push.
+       another instruction with all values there (Ac.Head True): kid.full, Wa.goes, seen.up. A cell with a hole: op.full with cell.holes. Else head.zero, zero.path, seen.bare.
+     Then the claim agreed with 3a-lanes: a = block of F, S = names of Block.sure(a, Block.waits(a, [0])). When the machine is some steps inside the block of F, for any
+     value x, and a frame that this code pushed has a name in S, then Frame.beside finds a call within these steps, its G is this frame with the same frames below it, and the
+     machine is in the code of this call. Without such a frame it says nothing.
+
+IDEAS
+  - P. Above(i, bs, t, fs): at each of the first i steps the frames are something on top of fs. A return into fs makes them shorter, so it cannot hide. From this follows "the same
+    path for all frames below" by Native/proofs/one.bend (On.one) and a frame that takes no value (lanes_calls.bend, bad). That last step, from Path to Goes of lanes_spec.bend, is
+    NOT written; it belongs in a new file lanes_path.bend.
+  - walk_fast was the feared place. The only long walk is the one that makes a new array; its lemmas hold for all frames, so above.all (sim_path.bend) gives the path. walk_flow
+    has Rise beside the old Reach, because join_walk.bend needs Reach without the path.
+  - D1 has two parts, P and R (runtime and memory of a lane). See H/lanes-native-d1.txt. R is the largest piece left of the lanes.
+  - Holds for lanes (H/lanes-native-holds.txt): one more list "far", empty for lane 0, used only by helpers. The shared stop is then the full collection of one lane.
+  - The bound on memory from a checkpoint, from ANY collected state, is the weak place of the design of the stop. Look at it before the collector is proven.
+  DEAD ENDS
+  - A trace with only machine facts and no values of Flow: words do not say which value they hold (a list of one value looks like the value), so the values must be in the trace.
+  - Reading "same path for all frames" out of the old Ends.call: its text does not exclude a return into G and a new equal frame. So its text had to change.
+  - A check of a single file with our own solver: its book could not be written (templates without a use). Check the whole book, with an import in src/main.bend.
+  TRAPS
+  - A value of a Type (a function, or a pair with one) may be used only once. No + on it. Makes is two functions for this reason.
+  - In the fill of a law an erased argument has no minus. In a match after a statement, or on a computed value, the preflight complains: use a def of its own.
+  - Names that are taken: Pair, Kind, is.
+
+OWED
+  By the module (3a-lanes), its yes is given for all nine duties D1 to D9 in part D of the statement, D4 in this wording: "the frame that is found lies above the frame below F, and it is
+    the lowest one there with the flag 2". Nothing of them is proven. Also: flags sit only on the header that this push makes; the walk stops at the frame below F by its pointer; shown cells
+    do not move in the dispatch after a drop.
+  By 3a-lanes: two counts over the test programs, whether the optimizer writes blocks where the fork finder was wrong (A: a name lost in Block.sure; B: a flagged F with a way
+    without a flagged push). Asked, not answered.
+  By me: P, D4, then D1; D7 (the join, for the heap of the owner) as far as it does not depend on the text of the heap.
+  Later: when a word of an array may cross (step 2 of the stop), Crosses in lanes_spec.bend must be weaker. The proofs of the laws do not use it; shown_words_hold does.
+  FAULTS OF THE MODULE found here or with 3a-lanes, by reading or by a small computed case, not by a run on a GPU: a sweep of arrays moved shown cells; a helper could give back a word of a
+    flat array; Rt.alloc at a new turn moved shown cells; Rt.slide shifted pointers into other pieces; the search for G could take the frame of an outer fork; the flag of G went by name.
+    3a-lanes reports a repair for each; which of them ran, its own handover must say.
+
+DECISIONS that bind this track, from the supervisor
+  136  the form of the statement is right.
+  152  no collection of lane 0 moves a shown cell or loses one that a taken result still names, whatever starts it; a later shared collection may move them when it corrects every
+       pointer. The texts of Goes and Makes and law 3 are approved. No fourth law on machine steps here; "enough memory for all pieces" is a statement of the module.
+  166  P may change sim_spec.bend and the files around it. R: the old heap files get the third kind of place, one lane is the case with none, in a worktree of its own. The text of
+       the heap waits for the design of the shared stop.
+  No number: evidence stays out of src; the import of the laws is in src/main.bend; new laws or changed law texts go to the supervisor first.
+
+RUN
+  bun tools/bend-synth/preflight.ts FILE                        fast, no memory; it does not check types
+  tools/bend-synth/chk.sh FILE [REGEX]                          the quick checker, in a Linux or WSL copy with the submodule bend at its pin; about 20 s a file and 0.6 GB here
+  whole book: import the file from src/main.bend, push to a branch checks/lanes-native, workflow checks.yml (branch checks/main-line has it)
+  python H/flaggen.py, from the root, with flagtail.bend beside it, writes src/Compiler/Select/proofs/lanes_flag.bend

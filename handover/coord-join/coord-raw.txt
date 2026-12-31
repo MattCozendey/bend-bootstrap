@@ -1,0 +1,168 @@
+COORD-RAW: the fall in raw.bend (TRUSTED) and the statement Raw.follows. For approval.   coord-join, 30 December
+Nothing of it is committed. Drafts are in the worktree bb-merge/coord-join (base 2a20bd7a, main-line d9f93510 joined).
+CHECKED with the TypeScript checker only: raw.bend 43 ok (coord1.log), follows.bend 10 ok (coord1.log), follows_attack.bend 45 ok and the proof of the law 9 ok (coord2.log), 0 fail in each.
+ The first run of the attack file failed on two mistakes of mine in that file. NOT checked: our solver, Lean, the TypeScript host.
+
+FOUND, THREE THINGS
+ 1. The plain fall is WRONG in one case, so the text has one more line than you ordered. The program asks, the user has no response left, and then the coordinator ends without a halt. The right end is
+    yield. But a replay with all requests so far gives unsupported: Request.final (host.bend) says so for each saved request that is left over, and restore of WASM and of SPIR-V both do it (READ; for WASM's
+    shape also computed on a toy: no_response.replayed). raw.ts gives yield there. So the fall does not replay when more requests were sent than there are responses, and gives yield with what was sent.
+    The same difference between raw.ts and raw.bend is there TODAY for Raw.replay after such a request (8 in raw.ts, unsupported in raw.bend). low must not send that. I change nothing there.
+ 2. THE PAIR LAW MUST SAY MORE. That low alone is right does not make the fall right: the end of low says nothing about the requests that it had sent when the module stopped (low could send a wrong one and
+    end as out_of_memory, which the law allows). See DUTY in section 3. I need an owner for it. I propose 3b-parts.
+ 3. A second replay in one run could get other answers of the engine than the first one, but raw.bend has one ordinary machine for both. The host can avoid that: see (b) in section 2.
+
+1. THE TEXT OF raw.bend, old (-) and new (+)
+@@ -282,2 +282,10 @@ def Raw.turn(~X: Data, h: Maybe<&2, Raw.Host<X>>, more: Raw.Host<X> -> T.Bytes()
+ 
++# a coordinator that ends without a result: the ordinary program runs from its start and gives the end of the run. A request that
++# was sent already is not sent again. When the last one has no response, the run ends there
++def Raw.fall(~X: Data, h: Raw.Host<X>, p: Raw.Plan<X>, replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome) -> Oc.Outcome:
++  match p:
++    case Raw.Plan{_, x, i, +rs}:
++      +qs = Raw.sent(~X, h)
++      Bool.pick(Oc.Outcome, Nat.is_lt(List.length(&2, T.Bytes(), rs), List.length(&2, T.Bytes(), qs)), Oc.Outcome.yield{qs}, replay(x)(i)(rs)(qs))
++
+ # next: the machine of the coordinator. fuel: at least the number of its requests
+@@ -288,3 +296,4 @@ def Raw.loop(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>
+     case _ H.Pulse.end{_, Oc.Outcome.halt{_, bs}}: Raw.end(~X, h, Raw.read(bs))
+-    case _ H.Pulse.end{_, o}: o
++    case _ H.Pulse.end{_, Oc.Outcome.not_done{}}: Oc.Outcome.not_done{}
++    case _ H.Pulse.end{_, _}: Raw.fall(~X, h, p, replay)
+     case 0n H.Pulse.reply{_, _}: Oc.Outcome.not_done{}
+
+ WHY SO. "Any other end" holds also trap, unsupported and yield, as you decided. not_done stays: it only says that the fuel of the model is too small, and no real machine ends so. If it were a fall, a
+ run with little fuel would show an end that no real run has. A bad request (Raw.turn, None) and a halt with bad numbers (Raw.end) are no falls, as before. The fall needs no fuel of its own.
+
+2. THE CASES, each one computed on a toy program that asks twice (follows_attack.bend)
+   before the first operation (refused), before the first request, after one, after both     the end of the ordinary program: at0 to at3
+   the last request has no response                                                          yield with both requests: no_response
+   after a replay that ended well                                                            the same end again: after_replay. All its requests count as sent, so nothing is sent twice
+   after a replay that ended as yield                                                        yield: after_yield
+   after a replay that sent NEW requests and then trapped                                    trap: after_trap. raw.bend forgets those requests and raw.ts keeps them. In the model both give the same
+                                                                                             end, since the second run sends the same ones. In raw.ts the user sees each of them once. So raw.ts must
+                                                                                             use its longer list, as it does now
+   not_done                                                                                  not_done: not_done
+   a wrong coordinator, which sent a request that the program does not make                  unsupported, no result: wrong_request. Exception, as for each replay today: when the program itself ends
+                                                                                             in a trap or a limit, the end does not show the wrong request
+ FOR raw.ts (ac653c653e2feb375, I send it after your yes)
+   a. An end of the coordinator that is not halt, reply or lost is a fall. lost stays an error (decision 131). When the last request got no response: yield, without a replay.
+   b. When Raw.replay has run and nothing was asked since, the fall gives the end of that replay and does not run again. In the model it is the same end. In real life a second run could be refused memory
+      that the first one got, and it costs a whole run.
+   c. Stop the machine of the coordinator and all slots BEFORE the replay. The model cannot say this. Without it the ordinary program has less memory than alone, and "enough" would not be that of main.
+   d. The gate prints the number of falls. Else a coordinator that always ends badly looks right and is only slow.
+
+3. THE LAW, follows (Model/follows.bend)
+ IN WORDS. Take any host, any program, any two coordinators c and d, with states of different types. Run Raw.session with d, and take the inputs that d got in this run. If c says the same to these inputs as d
+ (the same requests with the same bytes, one by one, and the same end), then Raw.session with c gives the same end, with the same fuel, plan and row of decisions. The fall is part of Raw.session, so
+ when both end without a halt, both fall at the same place, with the same requests sent.
+ HOW IT IS USED. d is the module. c is Cut{n, o, low}: it says what low says to its first n inputs and ends with o on the next one. From the law right, for the inputs of this run, there are n and o with:
+   A. the module says all that low says. Then the end is that of the pair with the function.
+   B. the module stops with a limit o (out_of_memory, out_of_stack, refused) at input n+1, and said before that what low says. Then the end is that of low stopped there, which is the fall: the replay
+      with the requests that low had sent by then.
+ WHY BOTH ARE RIGHT FOR THE USER
+   A. the pair law speaks of just this run.
+   B. the ordinary program with the ordinary machine gives the end, so it is right by the law of the main target, and the limits and "enough" are those of the main target. The user saw the requests of low so
+      far. They are the first ones of the program (the DUTY), so the replay finds them, sends none of them again, and goes on after the last one.
+ DUTY, new: the pair law must hold for each Cut{n, o, low} with o one of the three limits, and not only for low. In other words: at each turn, what low has sent is the first requests of the program, with the
+   same bytes. For n as large as the fuel it is the law of today, so the new law is stronger. I believe that it is true, since low only asks what main asks, but I have not proven it.
+   For Session.is_loop it means one more part: for each number of rounds, the fall of the raw host is the fall of the loop at some number of requests.
+
+ THE TEXT
+# The host of a pair only sees what its coordinator says
+# ======================================================
+#
+# So two coordinators that say the same to the inputs of one run give the same end of that run. One of them is the function
+# that the laws of a pair speak of, and the other one the module that ships.
+
+import Base
+import ../../../Shared/tree.bend as Tr
+import ../../../Shared/tree_nat.bend as Tn
+import ../../shared/target.bend as T
+import ../../shared/outcome.bend as Oc
+import ./host.bend as H
+import ./raw.bend as Raw
+
+# what a coordinator says to one input
+type Said is Data:
+  Said.asks{q: T.Bytes()}
+  Said.ends{o: Oc.Outcome}
+
+def said(~C: Data, turn: H.Pulse<C>, more: C -> List<&2, Said>) -> List<&2, Said>:
+  match turn:
+    case H.Pulse.reply{c, q}: Con{Said.asks{q}, more(c)}
+    case H.Pulse.end{_, o}: [Said.ends{o}]
+
+# what it says to these inputs, one after the other, up to its end
+def talk(~C: Data, ~next: C -> T.Bytes() -> H.Pulse<C>, as: List<&2, T.Bytes()>, c: C) -> List<&2, Said>:
+  match as:
+    case Nil{}: Nil{}
+    case Con{a, rest}: said(~C, next(c)(a), d => talk(~C, ~next, rest, d))
+
+# the inputs of a coordinator in a run of Raw.session
+def heard.turn(~X: Data, h: Maybe<&2, Raw.Raw.Host<X>>, more: Raw.Raw.Host<X> -> T.Bytes() -> List<&2, T.Bytes()>) -> List<&2, T.Bytes()>:
+  match h:
+    case Some{Raw.Raw.Host{ss, m, top, i, qs, vs, out}}:
+      +answers = Raw.Raw.write(out)
+      Con{answers, more(Raw.Raw.Host{ss, m, top, i, qs, vs, Nil{}})(answers)}
+    case None{}: Nil{}
+
+def heard.loop(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+  ~replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~next: C -> T.Bytes() -> H.Pulse<C>,
+  fuel: Nat, +p: Raw.Raw.Plan<X>, h: Raw.Raw.Host<X>, turn: H.Pulse<C>) -> List<&2, T.Bytes()>:
+  match fuel turn:
+    case 1n+left H.Pulse.reply{+c, bs}:
+      heard.turn(~X, Maybe.bind(&2, List<&2, Raw.Raw>, Raw.Raw.Host<X>, Maybe.bind(&2, List<&2, Nat>, List<&2, Raw.Raw>, Raw.Raw.read(bs), ns => Raw.Raw.ops(ns)),
+        ops => Raw.Raw.all(~X, ~drive, ~read, ~replay, p, ops, Some{h})),
+        g => answers => heard.loop(~X, ~drive, ~read, ~replay, ~C, ~next, left, p, g, next(c)(answers)))
+    case _ _: Nil{}
+
+def heard(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+  ~replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~next: C -> T.Bytes() -> H.Pulse<C>,
+  fuel: Nat, c: C, p: Raw.Raw.Plan<X>, seen: List<&2, Raw.Raw.Seen>) -> List<&2, T.Bytes()>:
+  match p:
+    case Raw.Raw.Plan{roles, x, +i, rs}:
+      +size = Raw.Raw.write([Raw.Raw.size(i)])
+      Con{size, heard.loop(~X, ~drive, ~read, ~replay, ~C, ~next, fuel, Raw.Raw.Plan{roles, x, i, rs},
+        Raw.Raw.Host{Tr.Tree.none{}, Tn.Tree.nat.add(~T.Bytes(), Tr.Tree.none{}, 0n, i), 1n, Nil{}, Nil{}, seen, Nil{}}, next(c)(size))}
+
+# THE LAW. d is followed by c on the inputs of the run of d
+def follows(~X: Data, ~drive: H.Live -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+  ~replay: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~next: C -> T.Bytes() -> H.Pulse<C>,
+  ~D: Data, ~other: D -> T.Bytes() -> H.Pulse<D>) -> Type:
+  @+fuel: Nat -> @+c: C -> @+d: D -> @+p: Raw.Raw.Plan<X> -> @+seen: List<&2, Raw.Raw.Seen> ->
+    {talk(~C, ~next, heard(~X, ~drive, ~read, ~replay, ~D, ~other, fuel, d, p, seen), c)
+      == talk(~D, ~other, heard(~X, ~drive, ~read, ~replay, ~D, ~other, fuel, d, p, seen), d) : List<&2, Said>} ->
+    {Raw.Raw.session(~X, ~drive, ~read, ~replay, ~C, ~next, fuel, c, p, seen)
+      == Raw.Raw.session(~X, ~drive, ~read, ~replay, ~D, ~other, fuel, d, p, seen) : Oc.Outcome}
+
+# The coordinator c that hears at most left inputs, and ends with o on the next one
+type Cut<-C: Data> is Data:
+  Cut{left: Nat, o: Oc.Outcome, c: C}
+
+def Cut.after(~C: Data, left: Nat, o: Oc.Outcome, turn: H.Pulse<C>) -> H.Pulse<Cut<C>>:
+  match turn:
+    case H.Pulse.reply{c, q}: H.Pulse.reply{Cut{left, o, c}, q}
+    case H.Pulse.end{c, last}: H.Pulse.end{Cut{left, o, c}, last}
+
+def Cut.next(~C: Data, ~next: C -> T.Bytes() -> H.Pulse<C>, k: Cut<C>, a: T.Bytes()) -> H.Pulse<Cut<C>>:
+  match k:
+    case Cut{0n, +o, c}: H.Pulse.end{Cut{0n, o, c}, o}
+    case Cut{1n+left, o, c}: Cut.after(~C, left, o, next(c)(a))
+
+ PROOF. It is there already as a draft (Model/proofs/follows.bend, 9 defs, one induction on the fuel), so the law is true for this text as far as the TypeScript checker can tell.
+
+4. ATTACKS ON THE LAW
+   a wrong host          The law is true for each drive, read and replay, also for wrong ones. It does not say that the host is right, and must not be read so. raw.bend and the laws of the two targets say that.
+   a wrong coordinator   liar: the good one, but its last word names the input in place of the result. Its run gives halt{[1], [2], 4} and not 9. The premise is false for it: liar.is_caught (proven).
+   too few inputs        If heard left inputs out, the premise would be too weak and the law false, so it could not be proven. heard needs no trust. Computed: 4 inputs for a run with 3 requests.
+   an empty premise      It is an equation of two computed lists, and Lean can have it for the real module, since the law right holds for each list of inputs. No premise is left open for the user.
+   only the end agrees   Two coordinators with the same limit but other requests before it: talk keeps the requests, so the premise is false.
+   the stopped one       stopped: the good one with no memory at its third input gives the right end (computed).
+   a halt with requests  talk compares also the requests inside of a halt, which the loop ignores. So the premise asks a little too much. The main of coordinator.bend gives only bytes, so this costs nothing.
+   WHAT IT DOES NOT SAY  that raw.ts does what raw.bend says, that the module is fast, that a fall is rare, and that low is right.
+
+QUESTIONS
+ Q1 The text of raw.bend with Raw.fall: yes or no?
+ Q2 The law follows, and its use with Cut: yes or no?
+ Q3 The DUTY: who owns it? I propose 3b-parts, as one more part of Session.is_loop and of the pair law.

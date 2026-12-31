@@ -1,0 +1,90 @@
+TRACK pair-spirv: the facts that the pair needs of its resident SPIR-V machine. P = src/Targets/Spirv/Model/proofs
+
+STATE
+Branch merge/pair-spirv, commit c7647bb0. It holds main-line 3311fbc4 and 4a57af2a (merge/3b-parts); main-line was at f0be94d2 already.
+Finished, no law, spec, model or executed code changed:
+- P/keep, writes, guard.bend: each step that writes is asked for by the guard. Only OpStore, OpCopyMemory and the atomics write.
+  guard.lanes: a step that passes keeps the size and each protected word, for each number of lanes and each order.
+  guard.refused: allowed == False gives None. guard.passed, guard.whole: a slice is the ordinary one when each step passes, else None.
+- P/up, room, slice, pages, serve, drive.bend: drive.bend ends with start.sized, drive.sized, drive.keeps, in the form of
+  src/Targets/Pair/Model/proofs/facts.bend, over Setup{f, w, d}: every module, driver, fuel, and both windows that the pair gives.
+Judged by:
+- Whole book on GitHub, our own solver: only e933c879 (keep, writes, guard): 84013 of 84013 defs.
+- Quick checker (chk.sh) only: up 28, room 15, slice 36, pages 5, serve 33, drive 47 ok, 0 fail. Two false variants of the facts were refused.
+  These files have NOT been judged by our own solver. The run for 1dd1602a stopped before any proof, at a fault in the old pair files.
+- c7647bb0 itself: nothing ran on it. It only joins; the one conflict was in src/main.bend, which now imports drive.bend (it reaches guard.bend).
+- 4a57af2a brought src/Targets/Pair/low.bend, which its own author marks UNFINISHED (proof missing). main-line did not have it at 3311fbc4.
+
+IN WORK
+The replay law for SPIR-V: "restore with the requests so far is the session of the ordinary module". Nothing of it is proven. See REPLAY.
+Next three steps:
+1. Join the newest main-line, then the whole book on GitHub, for the first verdict on P/up .. drive.bend. Send the number to the supervisor.
+2. Send the supervisor the text under REPLAY (old and new restore, the premise, the finding on the real host). It was NOT sent yet. Wait for its yes:
+   Spirv.check, replay and remake in src/Targets/Spirv/Model/host.bend are trusted text.
+3. After the yes: change the text, then prove the law. Induction over the fuel of Spirv.go and Spirv.replay, which use one unit for each step.
+Open, with no owner that I know: src/Targets/Pair/instances.bend wraps both machines (X.wasm, X.spirv) and builds the window. That the facts of
+both sides give Start.sized, Drive.sized and Drive.keeps for X is not proven.
+
+REPLAY (all from reading the text; no module was run, and the checker judged nothing of it)
+Law text: in handover/pair-spirv/restores-law-of-coord-join.bend. Premises: length qs <= length rs, and Sent (a session with the first k
+responses gives a yield with the first k + 1 of qs, or no trace).
+It is FALSE for SPIR-V. Cause: Spirv.check gives unsupported when a request comes while an input is unread; Spirv.go goes on.
+ 1. qs = [], rs = []: a module sends a request before it reads its input, then halts. run = halt, restore = unsupported.
+ 2. qs = [], rs = [r]: it reads twice with no request between. run gets r and halts, restore = yield.
+ 3. qs = [q1], rs = [r1]: it sends q1 and q2 with no read between, then out_of_memory. run = out_of_memory, restore = unsupported.
+ 4. (coord-join) qs = [q1, q2]: it sends q1, then x that is not q2, no read between, then out_of_memory. Sent holds, since the limit hides x.
+ 5. Like 4, but after x it runs for ever: each session is not_done, so Sent holds.
+ 6. Like 4, but it reads r1 before it sends x, and ends with a limit before the next read. Sent holds again. So the premise OneByOne of coord-join
+    (it reads the response before the next request) does not save the law: with k = 1 the limit still hides x.
+ Tried and fine by reading: a request that differs and then a read (Sent excludes it), fewer requests than saved and then a halt (excluded), a
+ limit in the middle (Request.final gives it back as it is), a response that is never read.
+Form C, my draft for decision 181 (goes on as Spirv.go does):
+ def Spirv.check(n, saved, qs, next) -> Outcome:
+   match n:
+     case go{State{r, c, a, b, g, ins, Con{+q, Nil{}}}}:
+       Spirv.send(P.Request.allowed(saved, q), _ => next(go{State{r, c, a, b, g, ins, Nil{}}}, P.List.rest(~T.Bytes(), saved), Con{q, qs}))
+     case other: next(other, saved, qs)
+ def Spirv.replay(f, h, n, saved, qs): as now, without rs.
+ Spirv.remake: the first dispatch gets [i] followed by all of rs (as Spirv.run does) in place of [i].
+ It cures 1, 2 and 3. It does NOT cure 4, 5 and 6: restore gives unsupported there and run does not.
+What cures 4, 5 and 6, my proposal: state Sent on the requests that the module MAKES, not on the ends. For each fuel g, let made(g) be the requests
+ after g steps on all of rs: made(g) begins with qs, or qs begins with made(g). Keep the old Sent beside it: it excludes a halt with too few
+ requests. I believe that form C with both is true for every module; not proven. Who shows made(g) for compiled modules is open. The proofs of
+ the sessions (src/Targets/Spirv/Link/proofs/session.bend) are main's, not mine; I found no lemma there that says it, after a look at the names only.
+The real host (src/Targets/Spirv/Model/host/src):
+- It has NO check for a request at an unread input (machine.rs, go: status 3 returns Request). So the unsupported of Spirv.check never comes there.
+- But it LOSES the unread input: Machine::run owns the input, and drops it when it returns. The next step gives the program the next response in
+  its place. Spirv.go keeps the input. So for cases 1 and 3 the host agrees with neither text. The same holds for spvhost (main.rs), and for a
+  module that learns that its buffer is too short and sends a request before it asks again.
+- Case 2: ffi.rs answers a second read in one step with UNSUPPORTED ("a step has one input"). spvhost takes the next response instead.
+- The replay itself is getReplay in src/Targets/Pair/Model/raw.ts: it compares each saved request byte for byte, and gives undefined (an error)
+  when one differs or when a halt comes too early.
+- A cure in the host would keep the unread input between two steps. The bytes are borrowed until the step ends, so it must copy them.
+
+IDEAS
+- Up(live, b, d) asks for whole pages FIRST: Spirv.grow can make a buffer without whole pages shorter, so Drive.keeps is false without Sized.
+  Sized = most < 65536 and whole pages. "The module is good" is not in it.
+- A hypothesis "for all words" is a function, which a Bend proof may use once. slice.bend looks for the first word that differs and uses it there.
+- serve.bend: the checker does not split a number under `case _`, so each number past 6 has its case by its lowest high bit (generated).
+- Status 7 and the field ready of the lanes track: only serve.serve needs a new case (it has `case 7` alone). No proof matches on Spirv.Round.
+- pages.bend stands alone, since it imports the big proofs of Link.
+- Traps: a binder that a def matches on must not be erased; a pair with a Type part cannot be bound with +; match binders in their order.
+  A push to checks/** can show the older run first: compare the commit.
+
+OWED
+- To the supervisor: the verdict of our own solver on drive.bend, and the text of restore and its law (step 2).
+- To coord-join: an answer to its question whether the sessions already have the fact OneByOne (I do not know of one), and case 6.
+- To pair-wasm: the new text of Wasm.restore, if form C changes it. It found its own law true by reading, since a WASM turn takes one input and
+  gives at most one request.
+
+DECISIONS
+- 167 (quoted by coord-join; I did not find it in the decisions file, the supervisor confirmed the task): I own the replay law for SPIR-V.
+- 181: not "or unsupported" as a second end, and no open premise on the module. If the real host has no such check, form C, with an equation for
+  every module. The resident machine for roles keeps its check (Spirv.advance). Send the old and new text before the proof.
+- Rules for the track: only proofs and proof files. No change of a law, spec, model, executed code, basal file or .md file without a yes.
+
+RUN
+- bun run solvercheck FILE.bend (AGENTS.md 2.1.6; needs the bend submodule in the worktree, which this one did not have).
+- handover/pair-spirv/pspv-job.sh NAME -Small FILE REGEX ... : quick checker in a WSL copy, through run.ps1. -Small is enough (about 250 MB, 15 s).
+  Set REPOS and REPOS_WIN first. The copies of the scripts were cleaned of local paths and not run since.
+- handover/pair-spirv/pspv-replay-draft.bend: two small lemmas on case 1 (the replay stops, the ordinary run goes on). Never checked.

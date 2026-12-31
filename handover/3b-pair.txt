@@ -1,0 +1,75 @@
+TRACK 3b-pair: the pair as a law. Handover of 30 December, 22:25. Files named here are in handover/3b-pair/ or in the tree. Read plan-proof.txt there first: it is the valuable part.
+
+GOAL  Partner(a) & Partner(b) -> Partner(Pair.target(a, b)) for any two targets (README 3.3), so that a pair is a target again. WASM with SPIR-V is one use of it.
+
+STATE
+ Branch merge/3b-pair, commit e76d869c, on top of main-line 193c3d9c and 3b-parts b4234996. The worktree is clean.
+ Judged by the whole book on GitHub, run 52874973171: commit 9ee9d765, 88,466 of 88,466 defs. That is the commit BEFORE e76d869c. Templates (~) that nothing uses are not in that number: so role, link and nest as a law are NOT judged by it.
+ src/Targets/Pair/
+  body.bend     what the bytes of a block mean. Approved (decision 102). Text only.
+  role.bend     P3, P4, P5: what a role owes, with messages as batches. Approved (decision 134). Text only.
+  read.bend     readers of rows and messages. Approved with part B (decision 145).
+  link.bend     the link: calls, blocks, queues, release of blocks. Approved in its rules (decisions 145, 165). Its text was not read line by line by the supervisor: owed before the final audit.
+  nest.bend     the pair as a role, and the statement Pair.is_role (last def). Approved. NOTHING about it is proven.
+  packet, storage, control, instances: owned by me again since 99af2fbb. host.bend and Model/proofs belong to 3b-parts.
+ e76d869c, quick checker only: proofs/tree.bend 42, link 325, nest 82, trials 87, 0 fail (ptrial9b, ptrial9c). It also compiles with our own compiler: scripts/link_bench runs it.
+ NOT in e76d869c as the supervisor read it (tell him): Supply (one part hands out free numbers), slots in Driver and Link (no role gets a number of a call or a block past its table), a row becomes bytes when it starts and not
+  when it is taken in, Link.clean does cap nodes in a step (he asked for that), the count `refs` is gone.
+ The three laws on trees: Tree.del cuts a branch, del.same and del.other are proven in src/Shared/proofs/tree.bend; Tree.first has no proof.
+
+MEASURED, compiled link, one run on a busy PC: 98, 119 and 147 microseconds per value for 100, 1,000 and 10,000 values in one step, with all writing and reading of the messages. Reading and writing alone: 25 per value for one message.
+ So the cost is flat with a factor of log n; the 1,000 values that never ended were the TypeScript checker. A tree of 10,000 blocks that goes at once: under 0.1 s in one step; with cap = 1,000 it goes in steps of 1,000.
+ The supervisor has not got these numbers yet.
+
+IN WORK  I was at the start of the proof. Next three steps:
+ 1. The hole of plan-proof.txt, layer L1: Line.start and Line.cancels in link.bend. A helper that waits for named calls can get a row that has only an answer to another call: Side.hears lets it start for a submit that is then gone or
+    too long. The talk (Wait.is_over in role.bend) forbids such a row. Found by reading, not by a run. Let the Line carry "the wait is over", write a trial for it first, then repair.
+ 2. The judge that runs (plan-proof.txt, end of section 4), before the long proof.
+ 3. The proofs that everything needs: read(write(x)) == x for rows and messages, and the family Same(table, tree, f).
+
+OWED BY ME
+ - The proof of Pair.is_role; then the general Partner law, with WASM + SPIR-V, a pair in a pair and a small target with shared memory as uses. A law without a use is not done.
+ - "The coordinator over the slots does what the link does", which joins the talk with the loop of the host. With it, for coord-join (agreed form): for each number f of requests, qs = sent(f) is Nil, or there are ns with
+     Session.gives(p, i, List.take(rs, length(qs) - 1), ns) == Some{Trace.yield{qs}}.   Told.ask in role.bend says it for a role. reached and sent: raw_fall.bend here.
+ - The coordinator asks for nothing after a replay that ended badly, nor after a yield. A Request.restore counts as a request.
+ - Change.names (Model/proofs/facts.bend) for the storage: a range that a name finds after a change was there under the same name before.
+ - packet.bend: Entry loses its first field `receiver`. The bytes have none since pair-5, packet.bend still reads one. The new type: Entry{address, size, head}. For ask the request is the first entry and others can follow.
+ - publish.one in bind.bend (TRUSTED): it asks the route of the receiver. New rule, direction approved (decision 134): what the OWNER gives decides, never means a private copy. Send old and new text first, with the reason why it is
+   right when the owner gives more than the link allows: then no copy is made at publish, the reader gets one by the link, and the bytes are still the same because the owner owes Live.is_fair.
+ - What a machine must show the pair for release: in each step Link.gone lists the bodies that nobody needs. Which request frees a range is open between coord-join and 3b-parts.
+ - pair-trusted.txt: the list of what is trusted, with line counts and duties. A draft from before most of this; the counts and the state of the duties are old (Table.*, Private.stays are proven; the WASM facts are with pair-wasm).
+ - Tell the supervisor that read, link and nest import what they need and nothing else imports the six old files (deleted).
+OWED TO ME
+ - From the target tracks: Start.sized, Drive.sized, Drive.keeps for WASM and SPIR-V (facts.bend, lines 122 to 138). Fact 1 and 2 for WASM are proven in 313bcd3d of merge/pair-wasm.
+ - From roles: that a role is right (S1 to S5).
+ASKED OF THE LINK BY roles-worker: the smallest free number for tickets and cells, since its tables have 4,096 places and a collection copies up to the highest one in use. Supply.next is the one place to change. The driver gets slots = 4,096
+ from one constant of each target.
+
+IDEAS AND DEAD ENDS
+ - plan-proof.txt has the invariant, the layers, where the statement could be false, P5, and traps of the form.
+ - The old order of P5 (one bound b(long) for all) was circular: what one role publishes is a command of the other, so rows could double without end. So steps and most stand before long.
+ - One message per step with one value was wrong too (decision 117): 1,000 answers needed 1,000 dispatches.
+ - A dead end: rows kept as numbers until the step was taken in. Then a body had to outlive its row. Now the bytes are made when the row starts.
+ - The first runs of the trials found that main heard each word of the user twice. The types did not show it. So run things before you prove them.
+ - The number of a body in a trial changes when bodies are freed earlier. If trials fail after a change, look at the numbers first.
+
+DECISIONS THAT BIND
+ 95 raw.bend only copies, so it has no guard; the general law keeps all three reaches.      101 the pair must work in this PR.
+ 102 body, P3, P4, P5 approved; blocks are read with a stack; a writer gives up an offer that costs too much.      107 a name in the storage never moves.      117 a message is a batch: notes and one last word.
+ 121 the machine facts belong to pair-wasm and pair-spirv.      126 T1 to T6 of the raw host.      134 the types of the batch; wait{} = any open offer; a submit ends the wait of a helper; publish by what the owner gives.
+ 141 at every point of a run the requests are the first ones of the program.      145 link and statement approved, release of blocks before the proof.
+ 165 release by a count of users approved; gives = Never for the pair; clean at most about cap nodes per step; then the proof, P3 with tickets and rows first.
+ And the brief: no weaker law, no push but gh-check.sh, trusted texts only after a yes, no change of AGENTS.md or other .md files, public repo.
+
+RUN
+ - Whole book: gh-check.sh 3b-pair COMMIT, then gh-result.sh 3b-pair. It adds files that src/main.bend does not import. link and nest are not imported there on purpose: the open statement must not be in main-line.
+ - One file with our own solver: bun run check FILE (needs the bend submodule: git submodule update --init bend). For files that import role.bend it takes 7 to 10 minutes and then ends with "no term was found for ..run_start:main.fine~memory":
+   a limit for single files, not a mistake in them. Use GitHub for them.
+ - Quick checker: tools/bend-synth/chk.sh FILE in WSL. scripts/run9.sh NAME FILES does it with drafts laid over the tree (WORKTREES is a placeholder in the scripts).
+ - Trials: python scripts/trial9.py eq:2:3 sizes:5:9 same:6:12 writes trial.bend from trial9.tpl; put it into src/Targets/Pair/ of a scratch copy and check it. It is not for a commit.
+ - Timing: put scripts/link_bench.bend and .ts into .cache/merge/scratch, then
+     bun tools/compile.ts .cache/merge/scratch/link_bench.bend .cache/merge/scratch/link_bench.wasm
+     bun .cache/merge/scratch/link_bench.ts .cache/merge/scratch/link_bench.wasm 1 100,1000,10000        (mode, sizes, and for the modes 2 and 3 a list of steps)
+
+FILES HERE  plan-proof.txt   approve-pair-3, 5, 7, 8.txt (texts and reasons; 7 and 8 have the approved rules)   block-bytes.txt (the bytes between coordinator and role, version 4)   roles-owed.txt   coord-duty.txt   raw_fall.bend
+ pair-trusted.txt   trial.bend   scripts/ (still.py, stores.py and writes.py made the WASM proofs still, stores and writes)

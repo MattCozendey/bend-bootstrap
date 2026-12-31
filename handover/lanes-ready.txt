@@ -1,0 +1,85 @@
+HANDOVER lanes-ready, written 22:20 (30.12.). For an agent who knows nothing of this session.
+
+TASK      A SPIR-V program will hold a second module for many lanes, which the driver takes 1.2 to 3.7 s to build. The host must build it only when the
+          program first asks, beside the run. A new status 7 "is module a ready?" is answered in control word 4. In the model the answer is the new
+          field ready: Bool of Spirv.Round. Approved text: handover/lanes-ready/lanes-ready-text.txt. The lanes track will write the program that asks.
+
+STATE     Branch merge/lanes-ready, commit 02485317, tree clean. Nothing of it is in merge/main-line yet.
+  589a7565  the model (src/Targets/Spirv/Model/impl.bend), the patterns of Round in Machine/proofs/host/proof.bend and run.bend, eight values in Model/tests/program.bend.
+            JUDGED: whole book on GitHub with our own solver, 83,395 of 83,395 (run 52866985798). Text accepted by the supervisor (decision 135).
+            It is the approved text, only the comment lines break elsewhere: handover/lanes-ready/lanes-ready-model.diff. No law text, no spec.bend, no protected file.
+  8a19c1f8, b26ad06f   merges of merge/5-pairhost d12f7d5a and c80b9805. They are needed: main-line has only the old host, without module::check and exit code 7.
+  e3a9d4c0  the host: Model/host/src/machine.rs and gpu.rs. JUDGED: runs on both GPUs, see RESULTS. Trusted code, no proof speaks of it.
+  02485317  join of main-line d9f93510 with size-join.py. JUDGED: only its audit line ("only names of numbers"), and the model diff is the same as in 589a7565.
+            Whole book of 02485317 on GitHub, run 52876442771 with NOADD=1: 83,702 of 83,702 by our own solver. The Lean library checks, no new axiom.
+            Its Lean step then FAILS: "550 defs, 14 laws; missing or different" names 17 defs. They are old copies in src/Joining/Generated of the base d9f93510
+            (names of Wasm/Build, Session/Server, shared/build, and Spirv.Driver.arms); the joined commit of track 4a (ee07069c, in main-line f0be94d2) repairs them,
+            and its own run has an empty list. So 02485317 does not show that all laws compare as equal: that needs step 1 below.
+            The run before it, 52873488689, wrote no book: "a template argument that depends on a run-time value". It is the same commit, but gh-check.sh had added
+            33 files of the pair that no root reaches. So one of these files has the fault, and none of this track. It belongs to the pair tracks.
+
+HOW THE HOST WORKS (machine.rs)
+  - Machine::load checks all modules (module::check), but builds only module 0. later: the words of the others.
+  - Machine::go, status 7: c[4] = is_ready(a). A number that no module has: 0. Module 0: 1.
+  - Device::start, at the first question or at the first dispatch without a question: vkCreateComputePipelines with FAIL_ON_PIPELINE_COMPILE_REQUIRED
+    (extension VK_EXT_pipeline_creation_cache_control, gpu.rs tells_cache). In the cache of the driver: ready at once, 0.3 to 4 ms. Not there: the driver
+    says so in under 1 ms and builds nothing, and then a thread builds the module. Without the extension: always the thread.
+  - Machine::pipe: a dispatch of a module that is not ready waits, and looks at Machine.over every 10 ms, so that spv_stop does not wait for a build.
+    A refused module: ready stays 0, a dispatch ends with Kind::Refused, exit code 7. A device that is lost during a build is Kind::Lost.
+  - Who destroys the device: Arc<Device> holds the device, the layouts and the pipelines. Machine and each thread have one. Whoever lets go last
+    (Arc::into_inner gives it to exactly one) destroys pipelines, layouts, device, instance. Memory and buffers go at Machine::free already.
+    Safe, since nothing is destroyed that a thread uses, and pipelines may be created beside a running queue.
+  - spvhost leaves with TerminateProcess (Linux: _exit) and destroys nothing, as before this change. The system ends the threads.
+
+RESULTS (handover/lanes-ready/logs; "Intel" = the graphics part of the processor, "NVIDIA" = a laptop RTX 4050; Windows)
+  Model    lr-model5.log. Three programs (asks, gives up after 3 questions, dispatches without asking), 11 or 12 choices of answers, 1 and 7 groups with a random order.
+           The answers change only the count of "no" (0 to 6); the other words are equal. spirv-val takes the 4 modules.
+  GPUs     lr-runs2.log, with the host of e3a9d4c0: Intel 16 of 16, NVIDIA 18 of 18. The same program as on the model gives the same words.
+           Cold big module: Intel 69 "no" and 2557 dispatches in module 0 beside a build of about 3 s, NVIDIA 46 and 1177. Cached: ready at the first question, each time.
+           Never asks, with a big cold module 1: no build, same answer. Refused module on NVIDIA: 20 questions, 20 times 0; without a question code 7.
+           12 of 12 runs that end during a build: right answer, code 0, no wait for the build.
+           Intel has no case of a refused module: a module without the entry "main" CRASHES its driver (code 5). The host before this change had the same (sup5-pgpu4).
+  free     lr-free1.log: 84 machines stopped during a build in one process, a new one at once each time: 84 of 84 right on each GPU.
+           The process ends during a build: 10 of 10 with code 0 on each GPU, no crash report. It then takes up to 2.4 s until the process is gone.
+  Handles  lr-free1.log says FAIL twice on NVIDIA. The control runs (lr-leak2.log) show that the driver does it:
+           NVIDIA loses 2.8 handles for each machine and 4.9 when a module is compiled, with the OLD library the same; mine 4.4 when it stops during a build.
+           Intel loses none. Private memory does not grow on either. GPU memory is 0 after the stops (22 MiB with one machine open).
+  Stops    A stop during a build: middle 2 ms Intel, 23 to 26 ms NVIDIA. OPEN: under load NVIDIA had single stops far over 200 ms, with the old library too (up to 332 ms).
+           With mine two were 503 and 504 ms (kind "warm", where no thread runs). Cause not known, not measured on a quiet PC.
+
+NOT CHECKED
+  - Condition 2: a program that asks may lose at most 2%, one that never asks nothing. times.ts is written and assembles, but has NEVER RUN.
+  - The gates on 02485317: spvhost 135 of 135 and 23 of 23, machines 28 of 28, raw 37 of 37, pair gate 21 of 21. My one try (lr-gates1) stopped at my own mistake:
+    the test tree had no folder .cache, so the compiler could not write its file. It says nothing about the host. gate.sh in the handover folder makes the folder.
+  - Linux, a driver without the extension, the Vulkan validation layers, a real lost device during a build, a real module of the lanes track.
+
+NEXT THREE STEPS
+  1. Join main-line f0be94d2 or newer (a trial merge had no conflict). THEN src/Joining/Generated/Spirv.lean IS WRONG FOR THIS TRACK: it now holds a Lean copy of
+     Spirv.Round.arms with two fields (turns, groups), and ours has the third one, ready: Bool. Write it again with src/Joining/generate.ts BOOK, never by hand, and
+     expect that only the copies of Round.arms change. It is part of what the Lean side trusts: show the supervisor old and new BEFORE the join.
+     Then NOADD=1 LEAN=1 gh-check.sh lanes-ready COMMIT. Expected: all defs found, "missing or different: []".
+  2. Build the host (lr_build.ps1), gate.sh COMMIT, gates.ps1. Expected are the numbers above.
+  3. The PC alone: alone.ps1 (times.ts on both GPUs, then leak.ts for stops). Limits: 2% for "new, asks, ..." against "old, one module".
+     Then report commit, model diff, book, gates, times to the supervisor. The join: the model not before its host, the host with or after 5-pairhost.
+
+IDEAS, DEAD ENDS, TRAPS
+  - A fixed wait at the first question for a cached pipeline: not needed, the flag above answers it. Without the flag 1 to 4 questions got "no" for a cached module.
+  - When asking costs more than 2%: lower the priority of the building thread first (Device::start), and ask at growing distances, as asker in progs.ts does.
+  - Bool.pick evaluates both sides: my runner made a list of 4 billion rounds that way. A match does not.
+  - runner.py gives Model/tests/program.bend the values 5 and more (ready after so many dispatches). It is NOT in the repo: AGENTS.md 2.3.1 asks for a yes before a new test.
+  - Get-Counter needs local names on a Windows of another language, the .NET PerformanceCounter does not. A time limit around job.sh ends the wait for a slot.
+  - Seeds of worker in progs.ts must stay below 2^31.
+
+OWED
+  To the supervisor: the report with points 1 to 3. The question whether runner.py and the programs become a test in the repo is not asked yet.
+  To 5-pairhost: nothing. It needs a readable text for each Kind::Lost and Tally.dispatches public; both hold.
+
+DECISIONS  67 host c71ffdcd accepted, code over the limit ends as refused | 106 lane module is built only when a program first asks, limit stays 2% | 120 text of status 7
+           approved | 122 this track | 135 model of 589a7565 accepted. Option B: the host change is made in machine.rs, on top of 5-pairhost. gpu.rs is changed too; its owner
+           gave it free, the supervisor's yes named only machine.rs: say so in the report.
+
+RUN       All in handover/lanes-ready/. In the files REPO, REPOS and SCRATCH stand for the repo, the folder of the repos (with bb-merge/) and a work folder; WSL_ for the same in WSL.
+  WSL_REPO/.cache/merge/lanes-ready-chk.sh FILE REGEX ..   chk.sh in a WSL copy with the submodule at its pin      lr-job.sh NAME COMMAND   the same in a slot of run.ps1
+  lr-model.sh        the programs on the model: needs WSL, spirv-val (built by Model/tests/validator.ts) and runner.py
+  job.sh NAME X.ps1  a Windows job in a light slot (native-light.ps1)      alone.sh NAME X.ps1   the same in the exclusive slot
+  runs.ps1, free.ps1, leak.ps1, quick.ps1 (a short try of times.ts), alone.ps1, probe.ps1: need Windows, bun, cargo and both GPUs. asm.ts and progs.ts make the programs.

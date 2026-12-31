@@ -1,0 +1,1348 @@
+PAIR 6: a pair as a role of another pair. The statement is written and well typed. It is NOT proven. It needs two changes in the approved text of role.bend.
+
+RESULT  The step works as a statement: from "wa is a right role" and "wb is a right helper" follows "their pair is a right role" (Pair.is_role, last def of nest.bend). It has no premise beside
+        these two. Writing it down showed two gaps in the law of a role (section 2). They also matter for one flat pair.
+
+FILES   Drafts, not in the branch: 3b-pair/.cache/merge/pair6/src/Targets/Pair/ role.bend (598 lines), nest.bend (1,206), trial.bend (a scratch file, it will not be committed).
+CHECKED prtrial4.log: role 94 ok, nest 222 ok, trial 29 ok, 0 failures. Runs before it failed on typing errors of mine (prnest1 to 5, prtrial1 to 3), and prtrial3 had one wrong expectation of mine.
+        trial.bend runs the link by evaluation on five scripted cases, and the rows and messages are the ones I expected: a call inside; a call to the outside; a cancel from the outside while a role
+        waits; a lost helper and a call above the limit; and a pair inside of a pair, where the inner main offers a call and the third role runs it. A wrong expectation did fail (prtrial3).
+
+1. THE PAIR AS A ROLE (nest.bend)
+ program  one byte (main or not), then the two programs with Bytes.pack.
+ X        Both{a, b, l}: the two roles and the link. The first is main or a helper, as the pair is. The second is always a helper.
+ start    both roles start from their programs, the link starts empty.
+ read     the bytes of a block that the link holds. The address is the number of the block.
+ drive    hear the row; then do ONE thing; start the next steps of both roles; say one message. If there is nothing to say, it says `more` with no entries. So there is no loop inside of a
+          step, and no bound for one is needed.
+ gives, takes   Always for both: the pair writes to nothing that it published, and does not write into its input. The reach of each inner role is kept: the step of a role gets a live and a
+          mapped from the choices, and the link lets through only what is_fair allows. No reach is lost.
+ names    the same function as for its roles. The link never looks into a body.
+ Free     a list of choices in the driver: whose step is taken in, who gets a call (the other role, the outside, nobody), what is evicted or retired, what the host protects, when a machine is lost.
+          Nothing in the statement depends on them. Size = sizes of both, the number of the choices, and cap.
+ A message of an inner role that is meant for the outside:
+   ask                 is passed on. The response goes to main.
+   fork                goes to the other role, or to the outside with a ticket of the link and with the outer call as its parent, or gets `local`.
+   join                of a call that is outside is passed on. Else the role waits for the other one, or the link gives up and says `local`.
+   ready, none         of an outer call is passed on with the ticket of the outside. Of an inner call it goes to the one that waits. All parts of the call end.
+   drop                stops the runner, or is passed on. more: only the blocks are kept.
+ A command of the outside: begin and response go to main; submit to one of the helpers; cancel ends the call and all its parts in both roles; left, local, value go to the role that asked.
+ The end of main is the end of the pair. A helper that ends only loses its calls.
+
+2. TWO CHANGES IN role.bend (the exact diff is below)
+ a) New message none (head 5, t): a helper has no value for a call of its work. Found by 3b-roles: a value can hold a function, or be too large. Until now the helper could only say `more` for ever, or
+    end and lose all its calls. The pair needs it too, for a value above its limit. It only gives a role more freedom; the coordinator then says local.
+ b) P5, the order of the bounds. OLD: for each long there is one b, for the fuel AND for the number of steps, and nothing bounds what a role publishes.
+    NEW: there are steps and most, for this input and size of the driver, BEFORE long. Then for each long there is a fuel. Each message with its blocks has at most `most` bytes.
+    Why: what one role publishes is a command of the other. With the old text a role could answer a row of n bytes with 2n bytes. Two such roles that call each other give rows that double without end,
+    so no fuel is enough for the pair, and yet each role alone is right. For main also the number of steps could grow with the rows, which closes the same circle.
+    This makes the law STRONGER for a role. 3b-roles says that both bounds are true in its design (not proven): its writer has a limit of words, and each step of main belongs to the evaluation.
+
+3. WHAT I ARGUE AND HAVE NOT PROVEN
+ - That the statement is true. I went through it by hand: rows are always right (the answer comes first, a cancel that comes too late is taken out), a block has the same value for all three, a claim of the
+   outside holds for the inner role and the other way round, and P5 with steps <= steps of a + choices + calls that are dropped.
+ - One rule came out of this that the real coordinator needs too: a limit for the bytes of one row (cap). Without it P5 of the pair is false for a helper.
+ - That the coordinator over the slots does the same as this link. That is a second lemma, and the general law needs it. It is not written.
+
+4. DECISIONS
+ Q1 a) and b): yes or no? 3b-roles waits for this with its proofs.
+ Q2 I propose that the coordinator that we compile IS this link: one text, with a type for the body of a block. The statement uses the bytes, the compiled one uses a Range, and so the payload does not pass
+    through it. Then the second lemma speaks only of the host and not of a second machine. The link has lists now, which are O(n) for each look-up. The compiled one needs the trees of Shared, so I would
+    write the link with trees from the start. The old commands.bend, impl.bend, cache.bend, jobs.bend, link.bend, service.bend (about 1,700 lines, never complete) would go away. Yes or no?
+
+==== DIFF of role.bend, approved text against draft
+113a114,115
+>   # a helper has no value for this call
+>   Tell.none{t: U32}
+136a139
+>     case Tell.none{t}: Head.put(Names.put([5, t], Nil{}), Nil{})
+469a473,479
+> # with it ends all that the helper offered for the call
+> def Told.none(+k: U32, t: Talk, next: Talk -> Type) -> Type:
+>   match t:
+>     case Talk{got, sent, lent, wait, open, +work, rest, asked}:
+>       {Maybe.is_some(&2, Pa.Offer, Table.get(~Pa.Offer, work, k)) == True{} : Bool} &
+>       next(Talk{got, sent, lent, wait, Opens.without(open, k), Table.del(~Pa.Offer, work, k), rest, asked})
+> 
+475a486
+>     case Tell.none{k}: Told.none(k, t, next)
+489a501,532
+> # How much a step may take and give. due: with fuel steps for each command row of at most long bytes, no step may come short, each one publishes at most most bytes, and main must come to its end
+> type Due is Data:
+>   Due{due: Bool, fuel: Nat, long: Nat, most: Nat}
+> 
+> def Due.is_met(d: Due, f: Nat, n: Nat) -> Type:
+>   match d:
+>     case Due{True{}, fuel, long, _}: {Nat.is_le(fuel, f) && Nat.is_le(n, long) == True{} : Bool}
+>     case Due{False{}, _, _, _}: Unit
+> 
+> def Due.is_due(d: Due) -> Bool:
+>   match d:
+>     case Due{due, _, _, _}: due
+> 
+> def Due.is_kept(d: Due, n: Nat) -> Bool:
+>   match d:
+>     case Due{due, _, _, most}: Bool.not(due) || Nat.is_le(n, most)
+> 
+> def Entries.size(es: List<&2, Entry>) -> Nat:
+>   match es:
+>     case Nil{}: 0n
+>     case Con{Entry.block{Spot{_, n}, _, _}, rest}: Nat.add(n, Entries.size(rest))
+>     case Con{Entry.retire{_}, rest}: Entries.size(rest)
+> 
+> # the bytes that the others get by this message
+> def Tell.size(w: Tell) -> Nat:
+>   match w:
+>     case Tell.ask{Spot{_, n}}: n
+>     case Tell.fork{_, _, _, es}: Entries.size(es)
+>     case Tell.ready{_, _, es}: Entries.size(es)
+>     case Tell.more{es}: Entries.size(es)
+>     case _: 0n
+> 
+492c535
+<   +r: Run, +main: Bool, due: Bool, +ns: B.Names, +t: Talk, next: X -> Talk -> Type) -> Type:
+---
+>   +r: Run, +main: Bool, +due: Due, +ns: B.Names, +t: Talk, next: X -> Talk -> Type) -> Type:
+495,496c538,540
+<     case Some{H.Pulse.end{_, o}}: End.is_right(o, r, main, due, t)
+<     case Some{H.Pulse.reply{+x, +bs}}: Sigma<Tell, w => {bs == Tell.bytes(w) : T.Bytes()} & Tell.is_right(~X, ~read, w, r, main, ns, x, t, next(x))>
+---
+>     case Some{H.Pulse.end{_, o}}: End.is_right(o, r, main, Due.is_due(due), t)
+>     case Some{H.Pulse.reply{+x, +bs}}: Sigma<Tell, w => {bs == Tell.bytes(w) : T.Bytes()} &
+>       {Due.is_kept(due, Nat.add(size(bs), Tell.size(w))) == True{} : Bool} & Tell.is_right(~X, ~read, w, r, main, ns, x, t, next(x))>
+533,545d576
+< # How much a step may take. due: with fuel steps for each command row of at most long bytes, no step may come short, and main must come to its end
+< type Due is Data:
+<   Due{due: Bool, fuel: Nat, long: Nat}
+< 
+< def Due.is_met(d: Due, f: Nat, n: Nat) -> Type:
+<   match d:
+<     case Due{True{}, fuel, long}: {Nat.is_le(fuel, f) && Nat.is_le(n, long) == True{} : Bool}
+<     case Due{False{}, _, _}: Unit
+< 
+< def Due.is_due(d: Due) -> Bool:
+<   match d:
+<     case Due{due, _, _}: due
+< 
+555c586
+<       Pulse.is_right(~X, ~read, drive(live)(mapped)(f)(x)(Says.bytes(ss)), r, main, Due.is_due(due), ns, u,
+---
+>       Pulse.is_right(~X, ~read, drive(live)(mapped)(f)(x)(Says.bytes(ss)), r, main, due, ns, u,
+564,567c595,598
+<       Role.goes(~X, ~read, ~drive, ~gives, ~takes, n, Run{q, p, i, rs}, main, Due{False{}, 0n, 0n}, names(q), start(w)(d), Talk.new(main, rs))) &
+<     (@+ns: List<&2, Nat> -> @+tr: Sn.Session.Trace -> @+m: S -> @+long: Nat -> {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} ->
+<       Sigma<Nat, b => @+n: Nat -> @+d: D -> {Nat.is_le(b, n) == True{} : Bool} -> {size(d) == m : S} ->
+<         Role.goes(~X, ~read, ~drive, ~gives, ~takes, n, Run{q, p, i, rs}, main, Due{True{}, b, long}, names(q), start(w)(d), Talk.new(main, rs))>)
+---
+>       Role.goes(~X, ~read, ~drive, ~gives, ~takes, n, Run{q, p, i, rs}, main, Due{False{}, 0n, 0n, 0n}, names(q), start(w)(d), Talk.new(main, rs))) &
+>     (@+ns: List<&2, Nat> -> @+tr: Sn.Session.Trace -> @+m: S -> {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} ->
+>       Sigma<Nat, steps => Sigma<Nat, most => @+long: Nat -> Sigma<Nat, fuel => @+n: Nat -> @+d: D -> {Nat.is_le(steps, n) == True{} : Bool} -> {size(d) == m : S} ->
+>         Role.goes(~X, ~read, ~drive, ~gives, ~takes, n, Run{q, p, i, rs}, main, Due{True{}, fuel, long, most}, names(q), start(w)(d), Talk.new(main, rs))>>>)
+
+==== nest.bend
+# A pair as a role of another pair
+# ================================
+#
+# One target runs the first role, another one the second, and a link joins them. For the outside the three are one role. The second is always
+# a helper. The first is main or a helper, as the pair is. For each step the pair hears a row of commands, lets the link do one
+# thing, and gives one message. The link moves blocks and never looks into them.
+
+import Base
+import ../shared/target.bend as T
+import ../shared/outcome.bend as Oc
+import ../shared/reach.bend as R
+import ../../Shared/shared.bend as Sd
+import ../../Shared/tree.bend as Tr
+import ../../Compiler/Flow/spec.bend as Fs
+import ./Model/host.bend as H
+import ./Model/impl.bend as F
+import ./body.bend as Bo
+import ./role.bend as Ro
+
+def Us() -> Data:
+  List<&2, U32>
+
+def Us.has(xs: Us(), +x: U32) -> Bool:
+  match xs:
+    case Nil{}: False{}
+    case Con{y, rest}: U32.is_eq(x, y) || Us.has(rest, x)
+
+def Us.if(is_in: Bool, x: U32, rest: Us()) -> Us():
+  match is_in:
+    case True{}: Con{x, rest}
+    case False{}: rest
+
+# the names of xs that are in ys
+def Us.meet(xs: Us(), +ys: Us()) -> Us():
+  match xs:
+    case Nil{}: Nil{}
+    case Con{+x, rest}: Us.if(Us.has(ys, x), x, Us.meet(rest, ys))
+
+def Us.less(xs: Us(), +ys: Us()) -> Us():
+  match xs:
+    case Nil{}: Nil{}
+    case Con{+x, rest}: Us.if(Bool.not(Us.has(ys, x)), x, Us.less(rest, ys))
+
+# Reading
+# -------
+#
+# next gets what was read and the bytes after it
+
+def Num.of(-A: Data, f: Maybe<&2, F.Field>, next: Nat -> T.Bytes() -> Maybe<&2, A>) -> Maybe<&2, A>:
+  match f:
+    case Some{F.Field{n, rest}}: next(n)(rest)
+    case None{}: None{}
+
+def Num.read(-A: Data, bs: T.Bytes(), next: Nat -> T.Bytes() -> Maybe<&2, A>) -> Maybe<&2, A>:
+  Num.of(A, F.Field.read(bs), next)
+
+def Name.read(-A: Data, bs: T.Bytes(), next: U32 -> T.Bytes() -> Maybe<&2, A>) -> Maybe<&2, A>:
+  Num.read(A, bs, n => next(U32.from_nat(n)))
+
+def Names.read(n: Nat, -A: Data, bs: T.Bytes(), next: Us() -> T.Bytes() -> Maybe<&2, A>) -> Maybe<&2, A>:
+  match n:
+    case 0n: next(Nil{})(bs)
+    case 1n+m: Name.read(A, bs, x => rest => Names.read(m, A, rest, xs => next(Con{x, xs})))
+
+def Names.list(-A: Data, bs: T.Bytes(), next: Us() -> T.Bytes() -> Maybe<&2, A>) -> Maybe<&2, A>:
+  Num.read(A, bs, n => rest => Names.read(n, A, rest, next))
+
+# all names to the end. steps: at least their number
+def Names.all(steps: Nat, -A: Data, bs: T.Bytes(), next: Us() -> Maybe<&2, A>) -> Maybe<&2, A>:
+  match steps bs:
+    case _ Nil{}: next(Nil{})
+    case 0n Con{_, _}: None{}
+    case 1n+m Con{b, more}: Name.read(A, Con{b, more}, x => rest => Names.all(m, A, rest, xs => next(Con{x, xs})))
+
+def Bytes.take(n: Nat, -A: Data, bs: T.Bytes(), next: T.Bytes() -> T.Bytes() -> Maybe<&2, A>) -> Maybe<&2, A>:
+  match n bs:
+    case 0n rest: next(Nil{})(rest)
+    case 1n+m Con{b, rest}: Bytes.take(m, A, rest, xs => next(Con{b, xs}))
+    case 1n+_ Nil{}: None{}
+
+def Bytes.read(-A: Data, bs: T.Bytes(), next: T.Bytes() -> T.Bytes() -> Maybe<&2, A>) -> Maybe<&2, A>:
+  Num.read(A, bs, n => rest => Bytes.take(n, A, rest, next))
+
+def Slices.read(n: Nat, -A: Data, bs: T.Bytes(), next: List<&2, Ro.Slice> -> T.Bytes() -> Maybe<&2, A>) -> Maybe<&2, A>:
+  match n:
+    case 0n: next(Nil{})(bs)
+    case 1n+m:
+      Name.read(A, bs, cell => r1 => Names.list(A, r1, kids => r2 => Bytes.read(A, r2, body => r3 =>
+        Slices.read(m, A, r3, ss => next(Con{Ro.Slice{cell, kids, body}, ss})))))
+
+def Handle.read(-A: Data, bs: T.Bytes(), next: Ro.Handle -> T.Bytes() -> Maybe<&2, A>) -> Maybe<&2, A>:
+  Name.read(A, bs, root => r1 => Num.read(A, r1, n => r2 => Slices.read(n, A, r2, ss => next(Ro.Handle{root, ss}))))
+
+def Says() -> Data:
+  List<&2, Ro.Say>
+
+# more gets the rest of the row and the commands so far, the last one first
+def Says.next(head: Nat, bs: T.Bytes(), +rev: Says(), more: T.Bytes() -> Says() -> Maybe<&2, Says()>) -> Maybe<&2, Says()>:
+  match head:
+    case 0n: Some{List.reverse(&2, Ro.Say, rev)}
+    case 1n: Bytes.read(Says(), bs, i => rest => more(rest)(Con{Ro.Say.begin{i}, rev}))
+    case 2n: Bytes.read(Says(), bs, r => rest => more(rest)(Con{Ro.Say.response{r}, rev}))
+    case 3n: Name.read(Says(), bs, t => r1 => Handle.read(Says(), r1, h => rest => more(rest)(Con{Ro.Say.submit{t, h}, rev})))
+    case 4n: Name.read(Says(), bs, t => rest => more(rest)(Con{Ro.Say.cancel{t}, rev}))
+    case 5n: Name.read(Says(), bs, t => rest => more(rest)(Con{Ro.Say.left{t}, rev}))
+    case 6n: Name.read(Says(), bs, t => rest => more(rest)(Con{Ro.Say.local{t}, rev}))
+    case 7n: Name.read(Says(), bs, t => r1 => Handle.read(Says(), r1, h => rest => more(rest)(Con{Ro.Say.value{t, h}, rev})))
+    case 9n: Names.list(Says(), bs, cells => rest => more(rest)(Con{Ro.Say.evict{cells}, rev}))
+    case 11n: more(bs)(Con{Ro.Say.welcome{True{}}, rev})
+    case 12n: more(bs)(Con{Ro.Say.welcome{False{}}, rev})
+    case _: None{}
+
+# a row ends with 0. steps: at least the number of its commands
+def Says.read(steps: Nat, bs: T.Bytes(), rev: Says()) -> Maybe<&2, Says()>:
+  match steps:
+    case 0n: None{}
+    case 1n+m: Num.read(Says(), bs, head => rest => Says.next(head, rest, rev, r => ss => Says.read(m, r, ss)))
+
+def Says.all(+bs: T.Bytes()) -> Maybe<&2, Says()>:
+  Says.read(Ro.size(bs), bs, Nil{})
+
+def Tell.read.head(-A: Data, bs: T.Bytes(), next: Nat -> Us() -> T.Bytes() -> Maybe<&2, A>) -> Maybe<&2, A>:
+  Bytes.read(A, bs, +head => rest => Num.read(A, head, k => tail => Names.all(List.length(&2, Word(8n), head), A, tail, xs => next(k)(xs)(rest))))
+
+def Entry.of(-A: Data, a: Nat, n: Nat, names: Us(), next: Ro.Entry -> Maybe<&2, A>) -> Maybe<&2, A>:
+  match names:
+    case Con{k, Nil{}}: next(Ro.Entry.retire{k})
+    case Con{k, Con{_, kids}}: next(Ro.Entry.block{Ro.Spot{a, n}, k, kids})
+    case Nil{}: None{}
+
+# steps: at least the number of the entries
+def Entries.read(steps: Nat, bs: T.Bytes(), rev: List<&2, Ro.Entry>) -> Maybe<&2, List<&2, Ro.Entry>>:
+  match steps bs:
+    case _ Nil{}: Some{List.reverse(&2, Ro.Entry, rev)}
+    case 0n Con{_, _}: None{}
+    case 1n+m Con{b, more}:
+      Num.read(List<&2, Ro.Entry>, Con{b, more}, a => r1 => Num.read(List<&2, Ro.Entry>, r1, n => r2 => Bytes.read(List<&2, Ro.Entry>, r2, +h => r3 =>
+        Names.all(List.length(&2, Word(8n), h), List<&2, Ro.Entry>, h, xs => Entry.of(List<&2, Ro.Entry>, a, n, xs, e => Entries.read(m, r3, Con{e, rev}))))))
+
+def Entries.all(+bs: T.Bytes()) -> Maybe<&2, List<&2, Ro.Entry>>:
+  Entries.read(List.length(&2, Word(8n), bs), bs, Nil{})
+
+def Ask.of(es: Maybe<&2, Ro.Spot>) -> Maybe<&2, Ro.Tell>:
+  Maybe.map(&2, Ro.Spot, Ro.Tell, q => Ro.Tell.ask{q}, es)
+
+def Spot.read(bs: T.Bytes()) -> Maybe<&2, Ro.Spot>:
+  Num.read(Ro.Spot, bs, a => r1 => Num.read(Ro.Spot, r1, n => _ => Some{Ro.Spot{a, n}}))
+
+def Tell.of(k: Nat, xs: Us(), bs: T.Bytes()) -> Maybe<&2, Ro.Tell>:
+  match k xs:
+    case 0n Nil{}: Ask.of(Spot.read(bs))
+    case 2n Con{t, Con{at, Nil{}}}: Maybe.map(&2, List<&2, Ro.Entry>, Ro.Tell, es => Ro.Tell.fork{None{}, t, at, es}, Entries.all(bs))
+    case 9n Con{t, Con{at, Con{p, Nil{}}}}: Maybe.map(&2, List<&2, Ro.Entry>, Ro.Tell, es => Ro.Tell.fork{Some{p}, t, at, es}, Entries.all(bs))
+    case 3n Con{t, Nil{}}: Some{Ro.Tell.join{t}}
+    case 4n Con{t, Con{at, Nil{}}}: Maybe.map(&2, List<&2, Ro.Entry>, Ro.Tell, es => Ro.Tell.ready{t, at, es}, Entries.all(bs))
+    case 5n Con{t, Nil{}}: Some{Ro.Tell.none{t}}
+    case 6n Con{t, Nil{}}: Some{Ro.Tell.drop{t}}
+    case 7n Nil{}: Maybe.map(&2, List<&2, Ro.Entry>, Ro.Tell, es => Ro.Tell.more{es}, Entries.all(bs))
+    case _ _: None{}
+
+def Tell.read(bs: T.Bytes()) -> Maybe<&2, Ro.Tell>:
+  Tell.read.head(Ro.Tell, bs, k => xs => rest => Tell.of(k, xs, rest))
+
+# The link
+# --------
+#
+# A node is a block that somebody published. It has one number for all three, never changes, and its children have smaller numbers.
+
+type Node is Data:
+  Node{kids: Us(), body: T.Bytes()}
+
+type Who is Data:
+  Who.one{}
+  Who.two{}
+  Who.out{}
+
+def Who.is_same(a: Who, b: Who) -> Bool:
+  match a b:
+    case Who.one{} Who.one{}: True{}
+    case Who.two{} Who.two{}: True{}
+    case Who.out{} Who.out{}: True{}
+    case _ _: False{}
+
+# who runs a call. lost: nobody, so the one who offered it runs it. drop: nobody needs it, and the outside does not know that yet
+type Runs is Data:
+  Runs.at{w: Who}
+  Runs.done{v: U32}
+  Runs.lost{}
+  Runs.drop{}
+
+# the offer in the block node. from, t: who offered it, and its ticket there. under: the call that this one is a part of. root: the ticket
+# of the call of the outside that it is a part of. The number of a call is its ticket for the one who runs it
+type Call is Data:
+  Call{node: U32, from: Who, t: U32, under: Maybe<&2, U32>, root: Maybe<&2, U32>, runs: Runs}
+
+# the first command of the next row: what the role waits for
+type Reply is Data:
+  Reply.none{}
+  Reply.bytes{s: Ro.Say}
+  Reply.left{t: U32}
+  Reply.local{t: U32}
+  Reply.value{t: U32, v: U32}
+  # not here yet: a word of the user, or the answer to this call
+  Reply.user{}
+  Reply.call{c: U32}
+
+type Todo is Data:
+  Todo.submit{c: U32}
+  Todo.cancel{c: U32}
+
+# has: the node in each cell of the role. keys: the node of each key. row: the commands of the step that runs now
+type Side is Data:
+  Side{has: Ro.Table(U32), keys: Ro.Table(U32), lent: List<&2, Ro.Spot>, reply: Reply, todo: List<&2, Todo>, row: Maybe<&2, Says()>, is_dead: Bool}
+
+# One thing that the link does. All of it is free, so no choice needs a law. who: the role whose step is taken in. live, mapped: what the host
+# protected in that step, and whether the input was mapped. place: who gets a call that is offered or submitted now. evict: cells that the role must
+# give up, or keys that the pair retires when who is out. is_lost: the machine of the role is lost
+type Choice is Data:
+  Choice{who: Who, live: H.Live, mapped: Bool, place: Who, evict: Us(), is_lost: Bool}
+
+# cap: the most bytes of the blocks in one row or message
+type Link is Data:
+  Link{main: Bool, next: U32, nodes: Ro.Table(Node), calls: Ro.Table(Call), one: Side, two: Side, got: Ro.Table(U32), told: Us(), choices: List<&2, Choice>, cap: Nat}
+
+def Side.new(r: Reply) -> Side:
+  Side{Nil{}, Nil{}, Nil{}, r, Nil{}, None{}, False{}}
+
+def Live.none() -> H.Live:
+  H.Live{0n, Tr.Tree.none{}, Tr.Tree.none{}}
+
+def Choice.first(cs: List<&2, Choice>) -> Choice:
+  match cs:
+    case Con{c, _}: c
+    case Nil{}: Choice{Who.one{}, Live.none(), False{}, Who.one{}, Nil{}, False{}}
+
+def Link.new(+main: Bool, choices: List<&2, Choice>, cap: Nat) -> Link:
+  Link{main, 0, Nil{}, Nil{}, Side.new(Bool.pick(Reply, main, Reply.user{}, Reply.none{})), Side.new(Reply.none{}), Nil{}, Nil{}, choices, cap}
+
+def Link.side(l: Link, w: Who) -> Side:
+  match l w:
+    case Link{_, _, _, _, one, _, _, _, _, _} Who.one{}: one
+    case Link{_, _, _, _, _, two, _, _, _, _} _: two
+
+def Link.set(l: Link, w: Who, s: Side) -> Link:
+  match l w:
+    case Link{main, next, nodes, calls, _, two, got, told, choices, cap} Who.one{}: Link{main, next, nodes, calls, s, two, got, told, choices, cap}
+    case Link{main, next, nodes, calls, one, _, got, told, choices, cap} Who.two{}: Link{main, next, nodes, calls, one, s, got, told, choices, cap}
+    case other Who.out{}: other
+
+def Link.calls(l: Link) -> Ro.Table(Call):
+  match l:
+    case Link{_, _, _, calls, _, _, _, _, _, _}: calls
+
+def Link.with_calls(l: Link, calls: Ro.Table(Call)) -> Link:
+  match l:
+    case Link{main, next, nodes, _, one, two, got, told, choices, cap}: Link{main, next, nodes, calls, one, two, got, told, choices, cap}
+
+def Link.is_main(l: Link) -> Bool:
+  match l:
+    case Link{main, _, _, _, _, _, _, _, _, _}: main
+
+# Sides
+# -----
+
+def Side.with_reply(s: Side, r: Reply) -> Side:
+  match s:
+    case Side{has, keys, lent, _, todo, row, dead}: Side{has, keys, lent, r, todo, row, dead}
+
+def Side.reply(s: Side) -> Reply:
+  match s:
+    case Side{_, _, _, r, _, _, _}: r
+
+def Side.add(s: Side, x: Todo) -> Side:
+  match s:
+    case Side{has, keys, lent, r, todo, row, dead}: Side{has, keys, lent, r, List.append(&2, Todo, todo, [x]), row, dead}
+
+def Todo.without(todo: List<&2, Todo>, +c: U32, last: List<&2, Todo>) -> List<&2, Todo>:
+  match todo:
+    case Nil{}: last
+    case Con{Todo.submit{+d}, +rest}: Bool.pick(List<&2, Todo>, U32.is_eq(d, c), rest, Con{Todo.submit{d}, Todo.without(rest, c, last)})
+    case Con{Todo.cancel{d}, rest}: Con{Todo.cancel{d}, Todo.without(rest, c, last)}
+
+# a call that was not sent yet needs no cancel
+def Side.cancel(s: Side, +c: U32) -> Side:
+  match s:
+    case Side{has, keys, lent, r, todo, row, dead}: Side{has, keys, lent, r, Todo.without(todo, c, [Todo.cancel{c}]), row, dead}
+
+def Todo.settle(todo: List<&2, Todo>, +c: U32) -> List<&2, Todo>:
+  match todo:
+    case Nil{}: Nil{}
+    case Con{Todo.cancel{+d}, +rest}: Bool.pick(List<&2, Todo>, U32.is_eq(d, c), rest, Con{Todo.cancel{d}, Todo.settle(rest, c)})
+    case Con{other, rest}: Con{other, Todo.settle(rest, c)}
+
+# the role ended the call by itself, so a cancel would come too late
+def Side.settle(s: Side, c: U32) -> Side:
+  match s:
+    case Side{has, keys, lent, r, todo, row, dead}: Side{has, keys, lent, r, Todo.settle(todo, c), row, dead}
+
+def Side.is_dead(s: Side) -> Bool:
+  match s:
+    case Side{_, _, _, _, _, _, dead}: dead
+
+def Link.reply(+l: Link, +w: Who, r: Reply) -> Link:
+  Link.set(l, w, Side.with_reply(Link.side(l, w), r))
+
+def Reply.is_for(r: Reply, c: U32) -> Bool:
+  match r:
+    case Reply.call{d}: U32.is_eq(c, d)
+    case _: False{}
+
+# Calls
+# -----
+
+def Link.call(l: Link, c: U32) -> Maybe<&2, Call>:
+  Ro.Table.get(~Call, Link.calls(l), c)
+
+def Link.forget(+l: Link, c: U32) -> Link:
+  Link.with_calls(l, Ro.Table.del(~Call, Link.calls(l), c))
+
+def Call.runs_as(x: Call, r: Runs) -> Call:
+  match x:
+    case Call{node, from, t, under, root, _}: Call{node, from, t, under, root, r}
+
+# the same number, in the same place of the table
+def Calls.put(cs: Ro.Table(Call), +c: U32, +r: Runs) -> Ro.Table(Call):
+  match cs:
+    case Nil{}: Nil{}
+    case Con{Ro.Row{+d, +x}, rest}: Con{Ro.Row{d, Bool.pick(Call, U32.is_eq(d, c), Call.runs_as(x, r), x)}, Calls.put(rest, c, r)}
+
+def Link.runs_as(+l: Link, c: U32, r: Runs) -> Link:
+  Link.with_calls(l, Calls.put(Link.calls(l), c, r))
+
+# the answer to a call of an inner role: now, when the role waits for it
+def Link.answer.if(is_now: Bool, +l: Link, c: U32, w: Who, now: Reply, r: Runs) -> Link:
+  match is_now:
+    case True{}: Link.forget(Link.reply(l, w, now), c)
+    case False{}: Link.runs_as(l, c, r)
+
+def Link.lose(+l: Link, +c: U32, x: Maybe<&2, Call>) -> Link:
+  match x:
+    case None{}: l
+    case Some{Call{_, Who.out{}, _, _, _, _}}: Link.runs_as(l, c, Runs.lost{})
+    case Some{Call{_, +w, t, _, _, _}}: Link.answer.if(Reply.is_for(Side.reply(Link.side(l, w)), c), l, c, w, Reply.local{t}, Runs.lost{})
+
+# One call ends. is_known: the outside ended it, and knows. Else the outside hears that an offer is not needed, so the call stays till then
+def Link.end(is_known: Bool, +l: Link, +c: U32, x: Call) -> Link:
+  match is_known x:
+    case False{} Call{_, _, _, _, _, Runs.at{Who.out{}}}: Link.runs_as(l, c, Runs.drop{})
+    case _ Call{_, _, _, _, _, Runs.at{+w}}: Link.forget(Link.set(l, w, Side.cancel(Link.side(l, w), c)), c)
+    case _ _: Link.forget(l, c)
+
+# the role that offered the call c may still wait for it. Then it does the work itself, and is told next to stop
+def Link.free(+l: Link, +c: U32, x: Call) -> Link:
+  match x:
+    case Call{_, +w, t, _, _, _}:
+      Bool.pick(Link, Reply.is_for(Side.reply(Link.side(l, w)), c), Link.reply(l, w, Reply.local{t}), l)
+
+type Swept is Data:
+  Swept{l: Link, dead: Us()}
+
+def Call.is_under(x: Call, dead: Us()) -> Bool:
+  match x:
+    case Call{_, _, _, Some{p}, _, _}: Us.has(dead, p)
+    case _: False{}
+
+def Swept.add(is_dead: Bool, s: Swept, is_known: Bool, +c: U32, +x: Call) -> Swept:
+  match is_dead s:
+    case True{} Swept{l, dead}: Swept{Link.end(is_known, Link.free(l, c, x), c, x), Con{c, dead}}
+    case False{} other: other
+
+def Swept.dead(s: Swept) -> Us():
+  match s:
+    case Swept{_, dead}: dead
+
+def Swept.link(s: Swept) -> Link:
+  match s:
+    case Swept{l, _}: l
+
+# the oldest call is the last of the table, and a part is younger than its call
+def Calls.sweep(cs: Ro.Table(Call), +is_known: Bool, s: Swept) -> Swept:
+  match cs:
+    case Nil{}: s
+    case Con{Ro.Row{c, +x}, rest}:
+      +before = Calls.sweep(rest, is_known, s)
+      Swept.add(Call.is_under(x, Swept.dead(before)), before, is_known, c, x)
+
+# all that was offered as a part of the calls cs ends
+def Link.sweep(+l: Link, is_known: Bool, cs: Us()) -> Link:
+  Swept.link(Calls.sweep(Link.calls(l), is_known, Swept{l, cs}))
+
+# an outer offer of a role that is not needed any more
+type Found is Data:
+  Found{c: U32, x: Call}
+
+def Call.is_from(x: Call, w: Who, t: U32) -> Bool:
+  match x:
+    case Call{_, from, k, _, _, _}: Who.is_same(from, w) && U32.is_eq(k, t)
+
+def Calls.find(cs: Ro.Table(Call), +w: Who, +t: U32) -> Maybe<&2, Found>:
+  match cs:
+    case Nil{}: None{}
+    case Con{Ro.Row{c, +x}, rest}: Bool.pick(Maybe<&2, Found>, Call.is_from(x, w, t), Some{Found{c, x}}, Calls.find(rest, w, t))
+
+# the call and all its parts end
+def Link.close(+l: Link, +is_known: Bool, f: Maybe<&2, Found>) -> Link:
+  match f:
+    case None{}: l
+    case Some{Found{+c, +x}}: Link.end(is_known, Link.sweep(l, is_known, [c]), c, x)
+
+# Nodes
+# -----
+
+type Kept is Data:
+  Kept{l: Link, at: Maybe<&2, U32>}
+
+def Nodes.of(names: Us(), +t: Ro.Table(U32)) -> Maybe<&2, Us()>:
+  match names:
+    case Nil{}: Some{Nil{}}
+    case Con{x, rest}: Maybe.bind(&2, U32, Us(), Ro.Table.get(~U32, t, x), n => Maybe.map(&2, Us(), Us(), ns => Con{n, ns}, Nodes.of(rest, t)))
+
+# the last number is never used: a link that comes to it ends
+def Link.is_full(l: Link) -> Bool:
+  match l:
+    case Link{_, next, _, _, _, _, _, _, _, _}: U32.is_eq(next, 4294967295)
+
+def Link.node.if(is_full: Bool, l: Link, kids: Us(), body: T.Bytes()) -> Kept:
+  match is_full l:
+    case True{} same: Kept{same, None{}}
+    case False{} Link{main, +next, nodes, calls, one, two, got, told, choices, cap}:
+      Kept{Link{main, U32.inc(next), Con{Ro.Row{next, Node{kids, body}}, nodes}, calls, one, two, got, told, choices, cap}, Some{next}}
+
+def Link.node(+l: Link, kids: Us(), body: T.Bytes()) -> Kept:
+  Link.node.if(Link.is_full(l), l, kids, body)
+
+def Link.with_call.if(is_full: Bool, l: Link, x: Call) -> Kept:
+  match is_full l:
+    case True{} same: Kept{same, None{}}
+    case False{} Link{main, +next, nodes, calls, one, two, got, told, choices, cap}:
+      Kept{Link{main, U32.inc(next), nodes, Con{Ro.Row{next, x}, calls}, one, two, got, told, choices, cap}, Some{next}}
+
+def Link.with_call(+l: Link, x: Call) -> Kept:
+  Link.with_call.if(Link.is_full(l), l, x)
+
+def Link.got(l: Link) -> Ro.Table(U32):
+  match l:
+    case Link{_, _, _, _, _, _, got, _, _, _}: got
+
+def Link.with_got(l: Link, got: Ro.Table(U32)) -> Link:
+  match l:
+    case Link{main, next, nodes, calls, one, two, _, told, choices, cap}: Link{main, next, nodes, calls, one, two, got, told, choices, cap}
+
+def Kept.cell(k: Kept, cell: U32) -> Link:
+  match k:
+    case Kept{+l, Some{at}}: Link.with_got(l, Ro.Table.put(~U32, Link.got(l), cell, at))
+    case Kept{l, None{}}: l
+
+def Kept.by(ks: Maybe<&2, Us()>, l: Link, body: T.Bytes()) -> Kept:
+  match ks:
+    case Some{kids}: Link.node(l, kids, body)
+    case None{}: Kept{l, None{}}
+
+# the blocks that come from outside
+def Link.slices(ss: List<&2, Ro.Slice>, +l: Link) -> Link:
+  match ss:
+    case Nil{}: l
+    case Con{Ro.Slice{cell, kids, body}, rest}: Link.slices(rest, Kept.cell(Kept.by(Nodes.of(kids, Link.got(l)), l, body), cell))
+
+def Link.land(h: Ro.Handle, l: Link) -> Kept:
+  match h:
+    case Ro.Handle{root, ss}:
+      +m = Link.slices(ss, l)
+      Kept{m, Ro.Table.get(~U32, Link.got(m), root)}
+
+def Call.t(x: Call) -> U32:
+  match x:
+    case Call{_, _, t, _, _, _}: t
+
+def Side.keys(s: Side) -> Ro.Table(U32):
+  match s:
+    case Side{_, keys, _, _, _, _, _}: keys
+
+def Side.with_keys(s: Side, keys: Ro.Table(U32)) -> Side:
+  match s:
+    case Side{has, _, lent, r, todo, row, dead}: Side{has, keys, lent, r, todo, row, dead}
+
+def Side.lend(s: Side, x: Ro.Spot) -> Side:
+  match s:
+    case Side{has, keys, lent, r, todo, row, dead}: Side{has, keys, Con{x, lent}, r, todo, row, dead}
+
+def Kept.key(k: Kept, +w: Who, key: U32, x: Ro.Spot) -> Link:
+  match k:
+    case Kept{+l, Some{at}}:
+      +s = Link.side(l, w)
+      Link.set(l, w, Side.lend(Side.with_keys(s, Ro.Table.put(~U32, Side.keys(s), key, at)), x))
+    case Kept{l, None{}}: l
+
+# the blocks that a role publishes. x: the role after its step
+def Link.entries(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, es: List<&2, Ro.Entry>, +x: X, +w: Who, +l: Link) -> Link:
+  match es:
+    case Nil{}: l
+    case Con{Ro.Entry.block{Ro.Spot{+a, +n}, k, kids}, rest}:
+      Link.entries(~X, ~read, rest, x, w, Kept.key(Kept.by(Nodes.of(kids, Side.keys(Link.side(l, w))), l, Maybe.default(&2, T.Bytes(), read(x)(a)(n), Nil{})), w, k, Ro.Spot{a, n}))
+    case Con{Ro.Entry.retire{k}, rest}:
+      +s = Link.side(l, w)
+      Link.entries(~X, ~read, rest, x, w, Link.set(l, w, Side.with_keys(s, Ro.Table.del(~U32, Side.keys(s), k))))
+
+# What a role or the outside does not have yet
+# --------------------------------------------
+
+def Table.all(t: Ro.Table(U32)) -> Us():
+  match t:
+    case Nil{}: Nil{}
+    case Con{Ro.Row{_, x}, rest}: Con{x, Table.all(rest)}
+
+# the nodes under those in need, without those in has. Children stand before their parents
+def Nodes.need(ns: Ro.Table(Node), +need: Us(), +has: Us(), +out: List<&2, Ro.Row<Node>>) -> List<&2, Ro.Row<Node>>:
+  match ns:
+    case Nil{}: out
+    case Con{Ro.Row{+k, Node{+kids, +body}}, rest}:
+      +due = Us.has(need, k) && Bool.not(Us.has(has, k))
+      Nodes.need(rest, Bool.pick(Us(), due, List.append(&2, U32, kids, need), need), has,
+        Bool.pick(List<&2, Ro.Row<Node>>, due, Con{Ro.Row{k, Node{kids, body}}, out}, out))
+
+def Link.nodes(l: Link) -> Ro.Table(Node):
+  match l:
+    case Link{_, _, nodes, _, _, _, _, _, _, _}: nodes
+
+def Link.cap(l: Link) -> Nat:
+  match l:
+    case Link{_, _, _, _, _, _, _, _, _, cap}: cap
+
+def Cells.of(t: Ro.Table(U32), +n: U32) -> U32:
+  match t:
+    case Nil{}: 0
+    case Con{Ro.Row{cell, m}, rest}: Bool.pick(U32, U32.is_eq(m, n), cell, Cells.of(rest, n))
+
+def Cells.map(ns: Us(), +t: Ro.Table(U32)) -> Us():
+  match ns:
+    case Nil{}: Nil{}
+    case Con{n, rest}: Con{Cells.of(t, n), Cells.map(rest, t)}
+
+# the first free cell from k on. So the cells of a role stay small, and are used again. steps: at least the number of the cells
+def Cells.free(steps: Nat, +k: U32, +t: Ro.Table(U32)) -> U32:
+  match steps:
+    case 0n: k
+    case 1n+m: Bool.pick(U32, Maybe.is_some(&2, U32, Ro.Table.get(~U32, t, k)), Cells.free(m, U32.inc(k), t), k)
+
+type Cut is Data:
+  Cut{has: Ro.Table(U32), slices: List<&2, Ro.Slice>}
+
+def Cut.make(rows: List<&2, Ro.Row<Node>>, +has: Ro.Table(U32), rev: List<&2, Ro.Slice>) -> Cut:
+  match rows:
+    case Nil{}: Cut{has, List.reverse(&2, Ro.Slice, rev)}
+    case Con{Ro.Row{n, Node{kids, body}}, rest}:
+      +cell = Cells.free(List.length(&2, Ro.Row<U32>, has), 0, has)
+      Cut.make(rest, Con{Ro.Row{cell, n}, has}, Con{Ro.Slice{cell, Cells.map(kids, has), body}, rev})
+
+def Side.has(s: Side) -> Ro.Table(U32):
+  match s:
+    case Side{has, _, _, _, _, _, _}: has
+
+def Side.with_has(s: Side, has: Ro.Table(U32)) -> Side:
+  match s:
+    case Side{_, keys, lent, r, todo, row, dead}: Side{has, keys, lent, r, todo, row, dead}
+
+# a command, and the cells of the role after it
+type Put is Data:
+  Put{has: Ro.Table(U32), s: Ro.Say}
+
+def Cut.put(c: Cut, +v: U32, say: Ro.Handle -> Ro.Say) -> Put:
+  match c:
+    case Cut{+has, ss}: Put{has, say(Ro.Handle{Cells.of(has, v), ss})}
+
+def Say.size(s: Ro.Say) -> Nat:
+  Ro.size(Ro.Says.bytes([s]))
+
+def Put.within(p: Put, cap: Nat) -> Maybe<&2, Put>:
+  match p:
+    case Put{has, +s}: Bool.pick(Maybe<&2, Put>, Nat.is_le(Say.size(s), cap), Some{Put{has, s}}, None{})
+
+# None: more than cap bytes
+def Link.hand(+l: Link, w: Who, +v: U32, say: Ro.Handle -> Ro.Say) -> Maybe<&2, Put>:
+  +has = Side.has(Link.side(l, w))
+  Put.within(Cut.put(Cut.make(Nodes.need(Link.nodes(l), [v], Table.all(has), Nil{}), has, Nil{}), v, say), Link.cap(l))
+
+# The next row of a role
+# ----------------------
+
+type Line is Data:
+  Line{l: Link, rev: Says(), room: Nat}
+
+def Line.put(p: Put, +l: Link, +w: Who, rev: Says(), room: Nat) -> Line:
+  match p:
+    case Put{has, +s}: Line{Link.set(l, w, Side.with_has(Link.side(l, w), has)), Con{s, rev}, Nat.sub(room, Say.size(s))}
+
+# the first command. A value that is too long does not go over
+def Line.value(p: Maybe<&2, Put>, l: Link, w: Who, t: U32, +cap: Nat) -> Line:
+  match p:
+    case Some{q}: Line.put(q, l, w, Nil{}, cap)
+    case None{}: Line{l, [Ro.Say.local{t}], cap}
+
+def Line.first(r: Reply, +l: Link, +w: Who) -> Line:
+  match r:
+    case Reply.bytes{s}: Line{l, [s], Link.cap(l)}
+    case Reply.left{t}: Line{l, [Ro.Say.left{t}], Link.cap(l)}
+    case Reply.local{t}: Line{l, [Ro.Say.local{t}], Link.cap(l)}
+    case Reply.value{+t, v}: Line.value(Link.hand(l, w, v, h => Ro.Say.value{t, h}), l, w, t, Link.cap(l))
+    case _: Line{l, Nil{}, Link.cap(l)}
+
+def Call.node(x: Maybe<&2, Call>) -> U32:
+  match x:
+    case Some{Call{node, _, _, _, _, _}}: node
+    case None{}: 0
+
+def Todo.put(x: Todo, +l: Link, w: Who) -> Maybe<&2, Put>:
+  match x:
+    case Todo.submit{+c}: Link.hand(l, w, Call.node(Link.call(l, c)), h => Ro.Say.submit{c, h})
+    case Todo.cancel{c}: Some{Put{Side.has(Link.side(l, w)), Ro.Say.cancel{c}}}
+
+def Side.with_todo(s: Side, todo: List<&2, Todo>) -> Side:
+  match s:
+    case Side{has, keys, lent, r, _, row, dead}: Side{has, keys, lent, r, todo, row, dead}
+
+def Line.stop(x: Line, w: Who, todo: List<&2, Todo>) -> Line:
+  match x w:
+    case Line{+l, rev, room} +v: Line{Link.set(l, v, Side.with_todo(Link.side(l, v), todo)), rev, room}
+
+def Todo.lose(x: Todo, +l: Link) -> Link:
+  match x:
+    case Todo.submit{+c}: Link.lose(l, c, Link.call(l, c))
+    case Todo.cancel{_}: l
+
+def Put.size(p: Maybe<&2, Put>) -> Nat:
+  match p:
+    case Some{Put{_, s}}: Say.size(s)
+    case None{}: 0n
+
+# The commands that have room. A call that is too long for any row is lost, and the rest waits for the next row
+def Line.next(p: Maybe<&2, Put>, fits: Bool, x: Todo, +w: Who, line: Line, rest: List<&2, Todo>, more: Line -> Line) -> Line:
+  match p fits line:
+    case None{} _ Line{l, rev, room}: more(Line{Todo.lose(x, l), rev, room})
+    case Some{q} True{} Line{l, rev, room}: more(Line.put(q, l, w, rev, room))
+    case Some{_} False{} other: Line.stop(other, w, Con{x, rest})
+
+def Line.link(x: Line) -> Link:
+  match x:
+    case Line{l, _, _}: l
+
+def Line.room(x: Line) -> Nat:
+  match x:
+    case Line{_, _, room}: room
+
+def Line.todos(todo: List<&2, Todo>, +w: Who, +line: Line) -> Line:
+  match todo:
+    case Nil{}: Line.stop(line, w, Nil{})
+    case Con{+x, +rest}:
+      +p = Todo.put(x, Line.link(line), w)
+      Line.next(p, Nat.is_le(Put.size(p), Line.room(line)), x, w, line, rest, after => Line.todos(rest, w, after))
+
+# only cells that the role has, and only when there is room
+def Line.evict.if(fits: Bool, +cells: Us(), line: Line, w: Who) -> Line:
+  match fits cells line w:
+    case True{} Con{+c, +rest} Line{+l, rev, room} +v:
+      +s = Link.side(l, v)
+      Line{Link.set(l, v, Side.with_has(s, Ro.Table.cut(~U32, Con{c, rest}, Side.has(s)))), Con{Ro.Say.evict{Con{c, rest}}, rev}, room}
+    case _ _ other _: other
+
+def Line.evict(+cells: Us(), +line: Line, w: Who) -> Line:
+  Line.evict.if(Nat.is_le(Say.size(Ro.Say.evict{cells}), Line.room(line)), cells, line, w)
+
+def Table.names(t: Ro.Table(U32)) -> Us():
+  match t:
+    case Nil{}: Nil{}
+    case Con{Ro.Row{k, _}, rest}: Con{k, Table.names(rest)}
+
+def Side.start(s: Side, row: Says()) -> Side:
+  match s:
+    case Side{has, keys, lent, _, todo, _, dead}: Side{has, keys, lent, Reply.none{}, todo, Some{row}, dead}
+
+def Line.start(x: Line, w: Who) -> Link:
+  match x w:
+    case Line{+l, rev, _} +v: Link.set(l, v, Side.start(Link.side(l, v), List.reverse(&2, Ro.Say, rev)))
+
+def Reply.is_here(r: Reply) -> Bool:
+  match r:
+    case Reply.user{}: False{}
+    case Reply.call{_}: False{}
+    case _: True{}
+
+def Reply.is_none(r: Reply) -> Bool:
+  match r:
+    case Reply.none{}: True{}
+    case _: False{}
+
+def Call.is_at(x: Call, w: Who) -> Bool:
+  match x:
+    case Call{_, _, _, _, _, Runs.at{v}}: Who.is_same(v, w)
+    case _: False{}
+
+def Calls.have(cs: Ro.Table(Call), +w: Who) -> Bool:
+  match cs:
+    case Nil{}: False{}
+    case Con{Ro.Row{_, x}, rest}: Call.is_at(x, w) || Calls.have(rest, w)
+
+def Side.is_idle(s: Side) -> Bool:
+  match s:
+    case Side{_, _, _, +r, todo, None{}, False{}}: Reply.is_here(r)
+    case _: False{}
+
+def Side.has_news(s: Side) -> Bool:
+  match s:
+    case Side{_, _, _, r, todo, _, _}: Bool.not(Reply.is_none(r) && Nat.is_eq(List.length(&2, Todo, todo), 0n))
+
+def Side.todo(s: Side) -> List<&2, Todo>:
+  match s:
+    case Side{_, _, _, _, todo, _, _}: todo
+
+# main always goes on. A helper runs only when it has a call or gets a command
+def Link.is_ready(+l: Link, +w: Who) -> Bool:
+  +s = Link.side(l, w)
+  Side.is_idle(s) && ((Link.is_main(l) && Who.is_same(w, Who.one{})) || Side.has_news(s) || Calls.have(Link.calls(l), w))
+
+def Link.launch.if(is_ready: Bool, +l: Link, +w: Who, cells: Us()) -> Link:
+  match is_ready:
+    case True{}:
+      +s = Link.side(l, w)
+      Line.start(Line.evict(Us.meet(cells, Table.names(Side.has(s))), Line.todos(Side.todo(s), w, Line.first(Side.reply(s), l, w)), w), w)
+    case False{}: l
+
+def Choice.cells(c: Choice, w: Who) -> Us():
+  match c:
+    case Choice{who, _, _, _, evict, _}: Bool.pick(Us(), Who.is_same(who, w), evict, Nil{})
+
+def Link.launch(+l: Link, +w: Who, c: Choice) -> Link:
+  Link.launch.if(Link.is_ready(l, w), l, w, Choice.cells(c, w))
+
+# Commands of the outside
+# -----------------------
+
+def Link.is_helper(+l: Link, +w: Who) -> Bool:
+  Bool.not(Who.is_same(w, Who.out{})) && Bool.not(Link.is_main(l) && Who.is_same(w, Who.one{})) && Bool.not(Side.is_dead(Link.side(l, w)))
+
+def Link.submit.at(+l: Link, +w: Who, +c: U32) -> Link:
+  Link.runs_as(Link.set(l, w, Side.add(Link.side(l, w), Todo.submit{c})), c, Runs.at{w})
+
+def Who.other(w: Who) -> Who:
+  match w:
+    case Who.one{}: Who.two{}
+    case _: Who.one{}
+
+# the call goes to w or else to the other helper
+def Link.submit(+l: Link, +w: Who, +c: U32) -> Link:
+  Bool.pick(Link, Link.is_helper(l, w), Link.submit.at(l, w, c),
+    Bool.pick(Link, Link.is_helper(l, Who.other(w)), Link.submit.at(l, Who.other(w), c), Link.runs_as(l, c, Runs.lost{})))
+
+def Kept.submit(k: Kept, w: Who) -> Link:
+  match k:
+    case Kept{l, Some{c}}: Link.submit(l, w, c)
+    case Kept{l, None{}}: l
+
+def Kept.call(k: Kept, +t: U32) -> Kept:
+  match k:
+    case Kept{l, Some{v}}: Link.with_call(l, Call{v, Who.out{}, t, None{}, Some{t}, Runs.lost{}})
+    case Kept{l, None{}}: Kept{l, None{}}
+
+def Kept.value(k: Kept, +c: U32, x: Maybe<&2, Call>) -> Link:
+  match k x:
+    case Kept{+l, Some{v}} Some{Call{_, w, t, _, _, _}}: Link.forget(Link.reply(l, w, Reply.value{t, v}), c)
+    case Kept{l, _} _: l
+
+def Link.left(+l: Link, x: Maybe<&2, Call>) -> Link:
+  match x:
+    case Some{Call{_, w, t, _, _, _}}: Link.reply(l, w, Reply.left{t})
+    case None{}: l
+
+def Link.local(+l: Link, c: U32, x: Maybe<&2, Call>) -> Link:
+  match x:
+    case Some{Call{_, w, t, _, _, _}}: Link.forget(Link.reply(l, w, Reply.local{t}), c)
+    case None{}: l
+
+def Say.hear(s: Ro.Say, +l: Link, place: Who) -> Link:
+  match s:
+    case Ro.Say.begin{i}: Link.reply(l, Who.one{}, Reply.bytes{Ro.Say.begin{i}})
+    case Ro.Say.response{r}: Link.reply(l, Who.one{}, Reply.bytes{Ro.Say.response{r}})
+    case Ro.Say.submit{t, h}: Kept.submit(Kept.call(Link.land(h, l), t), place)
+    case Ro.Say.cancel{t}: Link.close(l, True{}, Calls.find(Link.calls(l), Who.out{}, t))
+    case Ro.Say.left{+c}: Link.left(l, Link.call(l, c))
+    case Ro.Say.local{+c}: Link.local(l, c, Link.call(l, c))
+    case Ro.Say.value{+c, h}: Kept.value(Link.land(h, l), c, Link.call(l, c))
+    case Ro.Say.evict{cells}: Link.with_got(l, Ro.Table.cut(~U32, cells, Link.got(l)))
+    # a hint, and place is free
+    case Ro.Say.welcome{_}: l
+
+def Says.hear(ss: Says(), +place: Who, l: Link) -> Link:
+  match ss:
+    case Nil{}: l
+    case Con{s, rest}: Says.hear(rest, place, Say.hear(s, l, place))
+
+# Messages of an inner role
+# -------------------------
+
+# what the outside hears. None: nothing, so the pair says more
+type Out is Data:
+  Out{l: Link, w: Maybe<&2, Ro.Tell>}
+
+def Link.with_told(l: Link, f: Us() -> Us()) -> Link:
+  match l:
+    case Link{main, next, nodes, calls, one, two, got, told, choices, cap}: Link{main, next, nodes, calls, one, two, got, f(told), choices, cap}
+
+def Link.told(l: Link) -> Us():
+  match l:
+    case Link{_, _, _, _, _, _, _, told, _, _}: told
+
+# the address of a node is its number
+def Rows.entries(rows: List<&2, Ro.Row<Node>>) -> List<&2, Ro.Entry>:
+  match rows:
+    case Nil{}: Nil{}
+    case Con{Ro.Row{+n, Node{kids, body}}, rest}: Con{Ro.Entry.block{Ro.Spot{U32.to_nat(n), Ro.size(body)}, n, kids}, Rows.entries(rest)}
+
+def Rows.names(rows: List<&2, Ro.Row<Node>>) -> Us():
+  match rows:
+    case Nil{}: Nil{}
+    case Con{Ro.Row{n, _}, rest}: Con{n, Rows.names(rest)}
+
+# the message with the blocks that the outside does not have, or else other
+def Out.within(+l: Link, +rows: List<&2, Ro.Row<Node>>, +w: Ro.Tell, other: Out) -> Out:
+  Bool.pick(Out, Nat.is_le(Nat.add(Ro.size(Ro.Tell.bytes(w)), Ro.Tell.size(w)), Link.cap(l)),
+    Out{Link.with_told(l, told => List.append(&2, U32, Rows.names(rows), told)), Some{w}}, other)
+
+def Link.out(+l: Link, v: U32, tell: List<&2, Ro.Entry> -> Ro.Tell, other: Out) -> Out:
+  +rows = Nodes.need(Link.nodes(l), [v], Link.told(l), Nil{})
+  Out.within(l, rows, tell(Rows.entries(rows)), other)
+
+def Kept.ask(k: Kept, w: Who, n: Nat) -> Out:
+  match k:
+    case Kept{+l, Some{q}}: Out{Link.reply(l, w, Reply.user{}), Some{Ro.Tell.ask{Ro.Spot{U32.to_nat(q), n}}}}
+    case Kept{l, None{}}: Out{l, None{}}
+
+def Out.local(+l: Link, w: Who, t: U32) -> Out:
+  Out{Link.reply(l, w, Reply.local{t}), None{}}
+
+# the call c of the role w goes to the other role
+def Kept.inner(k: Kept, +w: Who, v: Who, t: U32) -> Out:
+  match k:
+    case Kept{+l, Some{c}}: Out{Link.submit.at(Link.reply(l, w, Reply.left{t}), v, c), None{}}
+    case Kept{l, None{}}: Out{l, None{}}
+
+def Kept.outer(k: Kept, +w: Who, +v: U32, t: U32, +root: Maybe<&2, U32>, +before: Link) -> Out:
+  match k:
+    case Kept{+l, Some{+c}}:
+      Link.out(Link.runs_as(Link.reply(l, w, Reply.call{c}), c, Runs.at{Who.out{}}), v, es => Ro.Tell.fork{root, c, v, es}, Out.local(before, w, t))
+    case Kept{l, None{}}: Out{l, None{}}
+
+def Fork.at(place: Who, +l: Link, +w: Who, +v: U32, +t: U32, +under: Maybe<&2, U32>, +root: Maybe<&2, U32>) -> Out:
+  match place:
+    case Who.out{}: Kept.outer(Link.with_call(l, Call{v, w, t, under, root, Runs.lost{}}), w, v, t, root, l)
+    case +u:
+      Bool.pick(Out, Link.is_helper(l, u) && Bool.not(Who.is_same(u, w)),
+        Kept.inner(Link.with_call(l, Call{v, w, t, under, root, Runs.lost{}}), w, u, t), Out.local(l, w, t))
+
+# the call that the offer is a part of: main has none, and a helper may have offered for a call that ended
+type Under is Data:
+  Under.gone{}
+  Under.of{p: Maybe<&2, U32>, root: Maybe<&2, U32>}
+
+def Under.find(+p: U32, w: Who, x: Maybe<&2, Call>) -> Under:
+  match x:
+    case Some{Call{_, _, _, _, root, Runs.at{v}}}: Bool.pick(Under, Who.is_same(v, w), Under.of{Some{p}, root}, Under.gone{})
+    case _: Under.gone{}
+
+def Link.under(l: Link, w: Who, p: Maybe<&2, U32>) -> Under:
+  match p:
+    case None{}: Under.of{None{}, None{}}
+    case Some{+k}: Under.find(k, w, Link.call(l, k))
+
+def Link.fork(+l: Link, +w: Who, u: Under, +t: U32, v: Maybe<&2, U32>, place: Who) -> Out:
+  match u v:
+    case Under.of{p, root} Some{n}: Fork.at(place, l, w, n, t, p, root)
+    case _ _: Out.local(l, w, t)
+
+def Link.join(+l: Link, +w: Who, +t: U32, f: Maybe<&2, Found>) -> Out:
+  match f:
+    case Some{Found{+c, Call{_, _, _, _, _, Runs.done{v}}}}: Out{Link.forget(Link.reply(l, w, Reply.value{t, v}), c), None{}}
+    case Some{Found{+c, Call{_, _, _, _, _, Runs.at{Who.out{}}}}}: Out{Link.reply(l, w, Reply.call{c}), Some{Ro.Tell.join{c}}}
+    case Some{Found{+c, Call{_, _, _, _, _, Runs.at{_}}}}: Out{Link.reply(l, w, Reply.call{c}), None{}}
+    case Some{Found{+c, _}}: Out.local(Link.forget(l, c), w, t)
+    case None{}: Out.local(l, w, t)
+
+# the call c has the value v
+def Link.ready.of(+l: Link, +c: U32, x: Call, +v: U32) -> Out:
+  match x:
+    case Call{_, Who.out{}, +t, _, _, _}:
+      +m = Link.forget(Link.sweep(l, True{}, [c]), c)
+      Link.out(m, v, es => Ro.Tell.ready{t, v, es}, Out{m, Some{Ro.Tell.none{t}}})
+    case Call{_, +w, t, _, _, _}:
+      +m = Link.sweep(l, False{}, [c])
+      Out{Link.answer.if(Reply.is_for(Side.reply(Link.side(m, w)), c), m, c, w, Reply.value{t, v}, Runs.done{v}), None{}}
+
+def Link.none.of(+l: Link, +c: U32, x: Call) -> Out:
+  match x:
+    case Call{_, Who.out{}, +t, _, _, _}: Out{Link.forget(Link.sweep(l, True{}, [c]), c), Some{Ro.Tell.none{t}}}
+    case other:
+      +m = Link.sweep(l, False{}, [c])
+      Out{Link.lose(m, c, Some{other}), None{}}
+
+# w ended the call c. When the call is gone, only a cancel was on its way
+def Link.ended(+l: Link, w: Who, c: U32, x: Maybe<&2, Call>, next: Link -> U32 -> Call -> Out) -> Out:
+  match w c x:
+    case +v +d Some{+y}:
+      +m = Link.set(l, v, Side.settle(Link.side(l, v), d))
+      Bool.pick(Unit -> Out, Call.is_at(y, v), _ => next(m)(d)(y), _ => Out{m, None{}})(Unit{})
+    case +v d None{}: Out{Link.set(l, v, Side.settle(Link.side(l, v), d)), None{}}
+
+def Link.ready(l: Link, c: U32, x: Call, v: Maybe<&2, U32>) -> Out:
+  match v:
+    case Some{n}: Link.ready.of(l, c, x, n)
+    case None{}: Link.none.of(l, c, x)
+
+def Link.key(l: Link, w: Who, at: U32) -> Maybe<&2, U32>:
+  Ro.Table.get(~U32, Side.keys(Link.side(l, w)), at)
+
+def Link.take(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, w: Ro.Tell, +x: X, +v: Who, +l: Link, place: Who) -> Out:
+  match w:
+    case Ro.Tell.ask{Ro.Spot{a, +n}}: Kept.ask(Link.node(l, Nil{}, Maybe.default(&2, T.Bytes(), read(x)(a)(n), Nil{})), v, n)
+    case Ro.Tell.fork{p, t, at, es}:
+      +m = Link.entries(~X, ~read, es, x, v, l)
+      Link.fork(m, v, Link.under(m, v, p), t, Link.key(m, v, at), place)
+    case Ro.Tell.join{+t}: Link.join(l, v, t, Calls.find(Link.calls(l), v, t))
+    case Ro.Tell.ready{+c, at, es}:
+      +m = Link.entries(~X, ~read, es, x, v, l)
+      +n = Link.key(m, v, at)
+      Link.ended(m, v, c, Link.call(m, c), m2 => k => y => Link.ready(m2, k, y, n))
+    case Ro.Tell.none{+c}: Link.ended(l, v, c, Link.call(l, c), m2 => k => y => Link.none.of(m2, k, y))
+    case Ro.Tell.drop{t}: Out{Link.close(l, False{}, Calls.find(Link.calls(l), v, t)), None{}}
+    case Ro.Tell.more{es}: Out{Link.entries(~X, ~read, es, x, v, l), None{}}
+
+# What the link does without a message
+# ------------------------------------
+
+def Side.dead(s: Side) -> Side:
+  match s:
+    case Side{has, keys, lent, _, _, _, _}: Side{has, keys, lent, Reply.none{}, Nil{}, None{}, True{}}
+
+def Call.lost(x: Maybe<&2, Call>, +l: Link, +c: U32, +w: Who) -> Link:
+  match x:
+    case Some{+y}:
+      Bool.pick(Link, Call.is_at(y, w), Link.lose(l, c, Some{y}), Bool.pick(Link, Call.is_from(y, w, Call.t(y)), Link.close(l, False{}, Some{Found{c, y}}), l))
+    case None{}: l
+
+def Calls.lost(cs: Ro.Table(Call), +w: Who, +l: Link) -> Link:
+  match cs:
+    case Nil{}: l
+    case Con{Ro.Row{+c, _}, rest}: Calls.lost(rest, w, Call.lost(Link.call(l, c), l, c, w))
+
+# the role w ended. Nobody runs its calls, and nobody needs those that it offered
+def Link.died(+l: Link, +w: Who) -> Link:
+  Calls.lost(Link.calls(l), w, Link.set(l, w, Side.dead(Link.side(l, w))))
+
+# what the outside must hear first
+def Calls.late(cs: Ro.Table(Call), +l: Link) -> Maybe<&2, Out>:
+  match cs:
+    case Nil{}: None{}
+    case Con{Ro.Row{+c, Call{_, _, _, _, _, Runs.drop{}}}, _}: Some{Out{Link.forget(l, c), Some{Ro.Tell.drop{c}}}}
+    case Con{Ro.Row{+c, Call{_, Who.out{}, t, _, _, Runs.lost{}}}, _}: Some{Out{Link.forget(l, c), Some{Ro.Tell.none{t}}}}
+    case Con{_, rest}: Calls.late(rest, l)
+
+type Act is Data:
+  # take in the step of w
+  Act.take{w: Who, row: Says()}
+  # w does not wait for the call any longer
+  Act.wake{c: U32}
+  Act.idle{}
+
+def Side.act(s: Side, w: Who) -> Act:
+  match s:
+    case Side{_, _, _, _, _, Some{row}, False{}}: Act.take{w, row}
+    case Side{_, _, _, Reply.call{c}, _, None{}, False{}}: Act.wake{c}
+    case _: Act.idle{}
+
+def Act.or(a: Act, b: Act) -> Act:
+  match a:
+    case Act.idle{}: b
+    case other: other
+
+# the choice is free, but something is always done when it can be
+def Link.act(+l: Link, who: Who) -> Act:
+  match who:
+    case Who.two{}: Act.or(Side.act(Link.side(l, Who.two{}), Who.two{}), Side.act(Link.side(l, Who.one{}), Who.one{}))
+    case _: Act.or(Side.act(Link.side(l, Who.one{}), Who.one{}), Side.act(Link.side(l, Who.two{}), Who.two{}))
+
+def Link.wake(+l: Link, +c: U32, x: Maybe<&2, Call>) -> Link:
+  match x:
+    case Some{+y}: Link.close(Link.free(l, c, y), False{}, Some{Found{c, y}})
+    case None{}: l
+
+# What the host may protect from a role: only what the role lent
+# --------------------------------------------------------------
+
+def Lent.have(xs: List<&2, Ro.Spot>, +a: Nat, +n: Nat) -> Bool:
+  match xs:
+    case Nil{}: False{}
+    case Con{Ro.Spot{+b, m}, rest}: (Nat.is_le(b, a) && Nat.is_le(Nat.add(a, n), Nat.add(b, m))) || Lent.have(rest, a, n)
+
+def Backing.is_lent(b: Maybe<&2, H.Backing>, slot: Nat, lent: List<&2, Ro.Spot>) -> Bool:
+  match b:
+    case Some{H.Backing{Some{owner}, _, a, +n}}: Bool.not(Nat.is_eq(slot, owner)) || Nat.is_eq(n, 0n) || Lent.have(lent, a, n)
+    case _: True{}
+
+def Regions.are_lent(t: H.Regions(), +slot: Nat, +lent: List<&2, Ro.Spot>) -> Bool:
+  match t:
+    case Tr.Tree.none{}: True{}
+    case Tr.Tree.node{b, x, y}: Backing.is_lent(b, slot, lent) && Regions.are_lent(x, slot, lent) && Regions.are_lent(y, slot, lent)
+
+def Pins.are_lent(xs: List<&2, H.Pin>, +slot: Nat, +lent: List<&2, Ro.Spot>) -> Bool:
+  match xs:
+    case Nil{}: True{}
+    case Con{H.Pin{owner, a, n, _}, rest}: Backing.is_lent(Some{H.Backing{Some{owner}, 0n, a, n}}, slot, lent) && Pins.are_lent(rest, slot, lent)
+
+def Port.is_lent(p: Maybe<&2, H.Port>, slot: Nat, lent: List<&2, Ro.Spot>) -> Bool:
+  match p:
+    case Some{H.Port.running{pins}}: Pins.are_lent(pins, slot, lent)
+    case _: True{}
+
+def Ports.are_lent(t: H.Ports(), +slot: Nat, +lent: List<&2, Ro.Spot>) -> Bool:
+  match t:
+    case Tr.Tree.none{}: True{}
+    case Tr.Tree.node{p, x, y}: Port.is_lent(p, slot, lent) && Ports.are_lent(x, slot, lent) && Ports.are_lent(y, slot, lent)
+
+def Live.of(+live: H.Live, lent: List<&2, Ro.Spot>) -> H.Live:
+  match live lent:
+    case H.Live{+slot, +t, +ps} +xs: Bool.pick(H.Live, Regions.are_lent(t, slot, xs) && Ports.are_lent(ps, slot, xs), H.Live{slot, t, ps}, Live.none())
+
+def Mapped.of(takes: R.Reach, mapped: Bool) -> Bool:
+  match takes:
+    case R.Reach.never{}: False{}
+    case _: mapped
+
+def Side.lent(s: Side) -> List<&2, Ro.Spot>:
+  match s:
+    case Side{_, _, lent, _, _, _, _}: lent
+
+# The pair
+# --------
+
+type Both<-A: Data, -B: Data> is Data:
+  Both{a: A, b: B, l: Link}
+
+# cap: the most bytes that go to a role or to the outside at once. choices: what the link does. All of it is free
+type Driver<-A: Data, -B: Data> is Data:
+  Driver{a: A, b: B, choices: List<&2, Choice>, cap: Nat}
+
+type Size<-A: Data, -B: Data> is Data:
+  Size{a: A, b: B, choices: Nat, cap: Nat}
+
+def Driver.size(~Da: Data, ~Db: Data, ~Sa: Data, ~Sb: Data, ~size_a: Da -> Sa, ~size_b: Db -> Sb, d: Driver<Da, Db>) -> Size<Sa, Sb>:
+  match d:
+    case Driver{a, b, choices, cap}: Size{size_a(a), size_b(b), List.length(&2, Choice, choices), cap}
+
+# the program of the pair: its first byte says whether it is main
+def Both.program(main: Bool, wa: T.Bytes(), wb: T.Bytes()) -> T.Bytes():
+  Con{Sd.Word.from_nat(8n, Bool.pick(Nat, main, 1n, 0n)), F.Bytes.pack(wa, wb)}
+
+def Both.start.of(~Da: Data, ~Db: Data, ~A: Data, ~B: Data, ~start_a: T.Bytes() -> Da -> A, ~start_b: T.Bytes() -> Db -> B,
+  m: Maybe<&2, F.Modules>, main: Bool, d: Driver<Da, Db>) -> Both<A, B>:
+  match m d:
+    case Some{F.Modules{wa, wb}} Driver{a, b, choices, cap}: Both{start_a(wa)(a), start_b(wb)(b), Link.new(main, choices, cap)}
+    case None{} Driver{a, b, choices, cap}: Both{start_a(Nil{})(a), start_b(Nil{})(b), Link.new(main, choices, cap)}
+
+def Both.start(~Da: Data, ~Db: Data, ~A: Data, ~B: Data, ~start_a: T.Bytes() -> Da -> A, ~start_b: T.Bytes() -> Db -> B,
+  w: T.Bytes(), d: Driver<Da, Db>) -> Both<A, B>:
+  match w:
+    case Con{m, rest}: Both.start.of(~Da, ~Db, ~A, ~B, ~start_a, ~start_b, F.Bytes.unpack(rest), Nat.is_eq(Word.to_nat(8n, m), 1n), d)
+    case Nil{}: Both.start.of(~Da, ~Db, ~A, ~B, ~start_a, ~start_b, None{}, False{}, d)
+
+def Node.read(x: Maybe<&2, Node>, n: Nat) -> Maybe<&2, T.Bytes()>:
+  match x:
+    case Some{Node{_, +body}}: Bool.pick(Maybe<&2, T.Bytes()>, Nat.is_eq(Ro.size(body), n), Some{body}, None{})
+    case None{}: None{}
+
+# the pair has all that it published in the link, so it never writes there
+def Both.read(~A: Data, ~B: Data, x: Both<A, B>, a: Nat, n: Nat) -> Maybe<&2, T.Bytes()>:
+  match x:
+    case Both{_, _, l}: Node.read(Ro.Table.get(~Node, Link.nodes(l), U32.from_nat(a)), n)
+
+def Pulses(-A: Data, -B: Data) -> Data:
+  Maybe<&2, H.Pulse<Both<A, B>>>
+
+def Link.rest(l: Link) -> Link:
+  match l:
+    case Link{main, next, nodes, calls, one, two, got, told, choices, cap}: Link{main, next, nodes, calls, one, two, got, told, List.drop(&2, Choice, choices, 1n), cap}
+
+def Link.choice(l: Link) -> Choice:
+  match l:
+    case Link{_, _, _, _, _, _, _, _, choices, _}: Choice.first(choices)
+
+# the next steps start before the pair speaks, so both roles run while the outside works
+def Both.say(~A: Data, ~B: Data, a: A, b: B, o: Out) -> Pulses(A, B):
+  match o:
+    case Out{+l, w}:
+      +c = Link.choice(l)
+      +m = Link.rest(Link.launch(Link.launch(l, Who.two{}, c), Who.one{}, c))
+      +x: Both<A, B> = Both{a, b, m}
+      Some{Bool.pick(H.Pulse<Both<A, B>>, Link.is_full(m), H.Pulse.end{x, Oc.Outcome.out_of_memory{}},
+        H.Pulse.reply{x, Ro.Tell.bytes(Maybe.default(&2, Ro.Tell, w, Ro.Tell.more{Nil{}}))})}
+
+def Side.stopped(s: Side) -> Side:
+  match s:
+    case Side{has, keys, lent, r, todo, _, dead}: Side{has, keys, lent, r, todo, None{}, dead}
+
+def Link.stopped(+l: Link, +w: Who) -> Link:
+  Link.set(l, w, Side.stopped(Link.side(l, w)))
+
+def Choice.place(c: Choice) -> Who:
+  match c:
+    case Choice{_, _, _, place, _, _}: place
+
+# the role w ended with o. The pair ends with its main, and lives on without a helper
+def Both.end(~A: Data, ~B: Data, is_over: Bool, +a: A, +b: B, +l: Link, w: Who, o: Oc.Outcome) -> Pulses(A, B):
+  match is_over:
+    case True{}: Some{H.Pulse.end{Both{a, b, l}, o}}
+    case False{}: Both.say(~A, ~B, a, b, Out{Link.died(l, w), None{}})
+
+def Both.heard(~A: Data, ~B: Data, ~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, w: Maybe<&2, Ro.Tell>, x: X, +a: A, +b: B, +l: Link, v: Who) -> Pulses(A, B):
+  match w:
+    case Some{t}: Both.say(~A, ~B, a, b, Link.take(~X, ~read, t, x, v, l, Choice.place(Link.choice(l))))
+    case None{}: Some{H.Pulse.end{Both{a, b, l}, Oc.Outcome.unsupported{}}}
+
+# a step of w. put: the pair with the role after its step
+def Both.taken(~A: Data, ~B: Data, ~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, p: Maybe<&2, H.Pulse<X>>, a: X -> A, b: X -> B, +l: Link, +w: Who) -> Pulses(A, B):
+  match p:
+    # a forbidden write of a role is one of the pair
+    case None{}: None{}
+    case Some{H.Pulse.reply{+x, bs}}: Both.heard(~A, ~B, ~X, ~read, Tell.read(bs), x, a(x), b(x), l, w)
+    case Some{H.Pulse.end{+x, o}}: Both.end(~A, ~B, Link.is_main(l) && Who.is_same(w, Who.one{}), a(x), b(x), l, w, o)
+
+def Choice.live(c: Choice) -> H.Live:
+  match c:
+    case Choice{_, live, _, _, _, _}: live
+
+def Choice.mapped(c: Choice) -> Bool:
+  match c:
+    case Choice{_, _, mapped, _, _, _}: mapped
+
+def Both.act(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+  ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>,
+  ~gives_a: R.Reach, ~gives_b: R.Reach, ~takes_a: R.Reach, ~takes_b: R.Reach, act: Act, f: Nat, +a: A, +b: B, +l: Link, +c: Choice) -> Pulses(A, B):
+  match act:
+    case Act.take{Who.one{}, row}:
+      Both.taken(~A, ~B, ~A, ~read_a, drive_a(Live.of(Choice.live(c), Ro.Lent.by(gives_a, Side.lent(Link.side(l, Who.one{})))))(Mapped.of(takes_a, Choice.mapped(c)))(f)(a)(Ro.Says.bytes(row)),
+        x => x, _ => b, Link.stopped(l, Who.one{}), Who.one{})
+    case Act.take{_, row}:
+      Both.taken(~A, ~B, ~B, ~read_b, drive_b(Live.of(Choice.live(c), Ro.Lent.by(gives_b, Side.lent(Link.side(l, Who.two{})))))(Mapped.of(takes_b, Choice.mapped(c)))(f)(b)(Ro.Says.bytes(row)),
+        _ => a, x => x, Link.stopped(l, Who.two{}), Who.two{})
+    case Act.wake{+k}: Both.say(~A, ~B, a, b, Out{Link.wake(l, k, Link.call(l, k)), None{}})
+    case Act.idle{}: Both.say(~A, ~B, a, b, Out{l, None{}})
+
+def Us.retire(xs: Us()) -> List<&2, Ro.Entry>:
+  match xs:
+    case Nil{}: Nil{}
+    case Con{x, rest}: Con{Ro.Entry.retire{x}, Us.retire(rest)}
+
+def Link.retire(+l: Link, +xs: Us()) -> Out:
+  +w: Ro.Tell = Ro.Tell.more{Us.retire(xs)}
+  Bool.pick(Out, Nat.is_le(Ro.size(Ro.Tell.bytes(w)), Link.cap(l)), Out{Link.with_told(l, told => Us.less(told, xs)), Some{w}}, Out{l, None{}})
+
+def Both.turn(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+  ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>,
+  ~gives_a: R.Reach, ~gives_b: R.Reach, ~takes_a: R.Reach, ~takes_b: R.Reach, late: Maybe<&2, Out>, c: Choice, f: Nat, +a: A, +b: B, +l: Link) -> Pulses(A, B):
+  match late c:
+    case Some{o} _: Both.say(~A, ~B, a, b, o)
+    case None{} Choice{Who.out{}, _, _, _, evict, _}: Both.say(~A, ~B, a, b, Link.retire(l, Us.meet(evict, Link.told(l))))
+    case None{} Choice{+w, _, _, _, _, True{}}: Both.end(~A, ~B, Link.is_main(l) && Who.is_same(w, Who.one{}), a, b, l, w, Oc.Outcome.no_result{})
+    case None{} Choice{+w, live, mapped, place, evict, False{}}:
+      Both.act(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, Link.act(l, w), f, a, b, l, Choice{w, live, mapped, place, evict, False{}})
+
+def Both.hear(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+  ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>,
+  ~gives_a: R.Reach, ~gives_b: R.Reach, ~takes_a: R.Reach, ~takes_b: R.Reach, ss: Maybe<&2, Says()>, f: Nat, x: Both<A, B>) -> Pulses(A, B):
+  match ss x:
+    case Some{row} Both{a, b, +l}:
+      +m = Says.hear(row, Choice.place(Link.choice(l)), l)
+      Both.turn(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, Calls.late(Link.calls(m), m), Link.choice(m), f, a, b, m)
+    case None{} other: Some{H.Pulse.end{other, Oc.Outcome.unsupported{}}}
+
+# The pair writes to nothing that it published, so it does not look at live. The commands come as bytes, never mapped by itself
+def Both.drive(~A: Data, ~B: Data, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+  ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>,
+  ~gives_a: R.Reach, ~gives_b: R.Reach, ~takes_a: R.Reach, ~takes_b: R.Reach, live: H.Live, mapped: Bool, f: Nat, x: Both<A, B>, bs: T.Bytes()) -> Pulses(A, B):
+  Both.hear(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b, Says.all(bs), f, x)
+
+# The step: from two roles to one
+# -------------------------------
+#
+# When wa is a right role of the program q (main or a helper), and wb is a right helper of it, their pair is a right role of q, main or a helper as
+# wa is. It gives and takes with any reach. So it can be put into another pair
+def Pair.is_role(~Da: Data, ~Db: Data, ~Sa: Data, ~Sb: Data, ~A: Data, ~B: Data, ~size_a: Da -> Sa, ~size_b: Db -> Sb,
+  ~start_a: T.Bytes() -> Da -> A, ~start_b: T.Bytes() -> Db -> B, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+  ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>,
+  ~gives_a: R.Reach, ~gives_b: R.Reach, ~takes_a: R.Reach, ~takes_b: R.Reach, ~names: Fs.Prog -> Bo.Names) -> Type:
+  @+main: Bool -> @+q: Fs.Prog -> @+p: T.Bytes() -> @+wa: T.Bytes() -> @+wb: T.Bytes() ->
+    Ro.Role.is_right(~Da, ~Sa, ~A, ~size_a, ~start_a, ~read_a, ~drive_a, ~gives_a, ~takes_a, ~names, main, wa, q, p) ->
+    Ro.Role.is_right(~Db, ~Sb, ~B, ~size_b, ~start_b, ~read_b, ~drive_b, ~gives_b, ~takes_b, ~names, False{}, wb, q, p) ->
+    Ro.Role.is_right(~Driver<Da, Db>, ~Size<Sa, Sb>, ~Both<A, B>, ~Driver.size(~Da, ~Db, ~Sa, ~Sb, ~size_a, ~size_b),
+      ~Both.start(~Da, ~Db, ~A, ~B, ~start_a, ~start_b), ~Both.read(~A, ~B),
+      ~Both.drive(~A, ~B, ~read_a, ~read_b, ~drive_a, ~drive_b, ~gives_a, ~gives_b, ~takes_a, ~takes_b),
+      ~R.Reach.always{}, ~R.Reach.always{}, ~names, main, Both.program(main, wa, wb), q, p)

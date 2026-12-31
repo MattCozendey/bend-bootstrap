@@ -1,0 +1,72 @@
+TRACK 4 HANDOFF (Lean theorems, comparison of the frozen texts). 2026-12-30 20:35. For a reader who knows nothing of my work.
+CHECKED = a program said it, with the log. READ = I only read it. All paths are under .cache/merge/ unless they start with src/ or C:.
+
+1. COMMIT
+merge/4a 7c949ef2, worktree @WORKTREES@\4a, clean, nothing unfinished in it. Parent c6b554f9 = join of 932d709e.
+merge/main-line has moved on to bbe18796 (settings per target, 2b). That is NOT joined into 4a. See 4 for my jobs.
+
+2. LEAN
+CHECKED: all changed Lean files compile. t4lean5.log (Protocol, Work, Promises, Generated/*), t4lean8.log (Joining.Server, Joining.SelfHost,
+"lake exit 0"). They ran in the scratch archive with the same edits, before the commit. Typecheck of the TypeScript: t4type1.log, passed.
+No open goal is left in src/Joining/Server.lean.
+NOT RUN on this commit: the full `lake build`, Statements.lean, Trusted.lean, MissingWhole.lean, BendLaws.lean, tools/milestones.ts, and so
+the check of axioms and sorry. t4first1 never started, t4first2 was stopped by me after 18 s, before Lean ran: its "exit 0" is NO pass.
+A log passes only with "lake exit 0" / "milestones exit 0". "Terminated" with exit 0 = stopped by the memory watchdog.
+
+3. SCRATCH PROOFS (old-texts/, not in the product). Verdict of our solver by tools/bend-synth/chk.sh, NOT of the Lean kernel.
+extract.py REPO writes old*.bend and table.bend from main's texts. The other files are written by hand.
+CHECKED, 0 failed:
+  turns 26, programs 20, proof_wasm 38, proof_spirv 17 (t4old3.log): main's laws 5, 6, 8-11 from the branch's `right`.
+  table 31 (Unpack.part, all inputs), reads 18 (table of functions, for v + 1 < 2^32) (t4old4.log)
+  module 25: Module.Right of main <-> Right of the branch, all w and p, no law used (t4old5.log)
+NOT CHECKED (t4old6 and t4old7 were cut off in proof_origin with no verdict; their "exit 0" is no pass):
+  proof_origin.bend: law 7 of main word for word for all n and ds from the new law 7 (L.every_function...), and to_new for the way back
+  proof_gate.bend: law 4 (both ways) and law 12 (old from new only)
+  back.bend: four old session laws -> right, for WASM (wasm) and SPIR-V (spirv, spirv.all)
+LIMIT OF ALL OF THEM: they use the BRANCH's machine models and compiler on both sides. See 4.
+
+4. THE TWO MACHINE MODELS (decisions 98 and 99; replaces the old gap text)
+Commits on merge/4a after 5e1eb90d: 74f0e313 SPIR-V, c71300de globals, 5a8e3efc exec+simd, 809da410 run+turn, 7c949ef2 byte tree.
+CHECKED by our solver: t4m1.log (groups 1-3, at 809da410), t4m3.log (groups 4-5, tree.bend 8, num.bend 58, at 7c949ef2).
+CHECKED: t4-review/model-compare.py ../../../../bb-merge/4a HEAD models.txt says PASSED; trials.py shows that it can fail. model-back.py is superseded.
+21 defs of src/Shared/num differ from main and STAY (Compiler/Prims is built on their shape); num.py writes num.bend, which proves them equal.
+t4whole1 was cancelled by order: the whole book, Lean, milestones and official WASM tests run on GitHub, pushed by the coordinator.
+RUNNING: t4simd1 (vector tests, time before and after), t4spirv1 (tests of SPIR-V). The 288,434 steps are the coordinator's, after new binaries.
+Laws 5, 6, 8-11 are SAME MEANING in review.py, with an argument in place of a proof for the model as a whole (ARG in review.py).
+CHECKED on 7c949ef2: all 12 files of old-texts, 273 ok, 0 failed (t4old10.log).
+
+5. LAW 7 AND 2^32
+The bound v + 1 < 2^32 is in my reads.bend only. Main's table uses the way U32.inc(from_nat(u)): at 2^32 - 1 it is 0, the set is lost and a
+read gives 0. READ + CHECKED by the closure (t4cmp1.log): the frozen law 7 lists Linked, Linked.rows, Rows and Parts.bytes as PROGRAMS
+(frozen/laws.txt), so the table is not in its statement, and neither main's law nor the new one has a bound on v.
+
+6. TABLE frozen-review.txt: A DRAFT, written before the gap of 4 was found. It still calls laws 5, 6, 8-11 SAME MEANING: WRONG until 4 is done.
+Written by t4-review/review.py ../../../../bb-merge/4a HEAD (run it in t4-review; reasons in its tables, extra.txt, checked.txt).
+In it: 33 theorems, 18 DIFFERENT with one cause: the premise Trusted now asks rightLaw.missing B = [] and compilerLaw.missing B = [] in place
+of Wasm.run and the one-run laws. When Trusted.lean and MissingWhole.lean both report [], put what was checked into t4-review/premise.txt;
+the 18 then become "SAME CONCLUSION, OTHER PREMISE". READ: 44 of main's 1757 Lean names are gone, none of them frozen or marked sound.
+Not judged: Q14, Q36, Q38; the_turns_numbers asks fits(32,u), was fits(32,1+u); gc_heap.bend holds.count, put, put.words, cell.
+
+7. MEMORY OF THE CI VERDICT (932d709e died about 1 minute into the kernel check)
+From CI logs: main's f00dc8c7 passed on the same runner image, 4 in parallel, 9:48; the logs hold no peak. Five branch commits died after
+1-2 minutes, each with src/Targets/Spirv/Link/proofs/grow.bend exec.host.gen, grow.mem, grow.flat running. NOT MEASURED. Suspicion: the branch
+merged the mem and flat proofs into grow.gen.* over a Bool, and the kernel converts large types there. t4-review/kernel-peak.sh is not run yet.
+
+8. DEAD ENDS AND TRAPS
+Bend: no destructuring of a call, `(a, b) = f(x)`; give it to a helper def as a parameter. A law without a filling cannot be used: import the
+proof file `as _Filled`. No mutual recursion. chk.sh trusts imported defs. Never WRITE=1 on frozen/.
+Template copies carry numbers (If.qv_3, Bytes.build.qvvvvvv_1): the join of bbe18796 can shift them; then src/Joining/generate.ts and the
+names in src/Joining/Protocol.lean and Server.lean must follow, and Known.of (~Tune.limits()), Runtime.funs (~Tune.layout()), Sc.Made, Pt.Part.
+WSL paths from Git Bash: MSYS_NO_PATHCONV=1. t4-path names the scratch archive (bbmerge-t4-y3MyxFQ8: Lean built, server and front books in work/).
+
+9. NEXT STEPS. In @REPO@\.cache\merge: pwsh -NoProfile -File .\t4-wait.ps1 -Name NAME [-Mode Light] -Command '..'
+with M=@REPO@/.cache/merge written out in full:
+  a) -Mode Light 'bash M/t4-old.sh proof_origin proof_gate back'; repair what fails. This was my step when I stopped.
+  b) Correct laws 5, 6, 8-11 in review.py to NOT PROVEN THE SAME and write frozen-review.txt again.
+  c) New old-texts/model_*.bend: main's text of each def of 4c beside the new one, old == new for all inputs. The order given to me: exec first.
+     List def, file and lemma in frozen-review.txt.
+  d) No -Mode (exclusive slot), -MinFree 12: 'bash M/t4-first.sh merge/4a' = clean archive, lake build, Statements, milestones.
+  e) Join merge/main-line, follow the names of 8, then a), d) and t4-compare.sh again.
+  f) No -Mode: 'bash M/t4-review/kernel-peak.sh LABEL BOOK THREADS 1000' with 1 and 4 threads. Branch book: /var/tmp/bbmerge-main-line-L3HzdetT/
+     .cache/merge/whole.bendtt, main's: /var/tmp/bbmerge-0-ms1UghDv/.cache/merge/verdict/main.front.bendtt.
+Limits given to me: no .md file, no basal file, no frozen/ write, no weaker law, no push. The repair for 7 is a smaller proof or term.

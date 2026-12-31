@@ -1,0 +1,105 @@
+TRACK 5-pairhost: the real host of the pair, the SPIR-V host as a library, and their gates. 30.12. 22:20
+Paths are from the root of the repo. In handover/5-pairhost/ REPO = the repo, TREES = the folder of the worktrees, SCRATCH = a folder of your choice.
+
+STATE
+  merge/5-ready 757d56fe = main-line 8fcca3b0 + my newest host files. It is the commit to JOIN NEXT. All trees are clean, nothing is pushed.
+    The merge had 6 conflicts. In each of them main-line held exactly an older commit of mine, so my newest file won and no work of others is lost.
+    Checked: types 87 files 0 errors (with the real type checker, see below), raw cases 42 of 42, Intel 135 of 135 tool checks and 28 of 28 machine checks.
+    NOT SEEN YET: the pair gate and compare.ts on Intel, and all of NVIDIA. @@READY@@
+    Its parent 3fad7359 passed everything on its own tree: types 86 files, raw cases 37 of 37, on Intel and NVIDIA each 135 of 135 tool checks, 28 of 28 machine
+    checks, 21 of 21 pair gate, 23 of 23 compare.ts. Differences since then: ten files, all named by git diff 8fcca3b0 757d56fe.
+  merge/5-pairhost 9b230cec = 77160b7e + the common base 283e6cac of the pair tracks. It has the same host files, and in addition the case with 1,000 calls in one step
+    (src/Targets/Pair/tests/many.ts, progs/many.bend and a part of gate.ts). That case is RED on Intel, so it is not in 5-ready.
+    77160b7e was judged by types (87 files), raw cases 42 of 42, gate 25 of 25 on NVIDIA and 24 of 25 on Intel. 9b230cec itself is not checked.
+  merge/5-gates 425263b9: older, all of it is in both branches.
+  src/Targets/Pair/Model/raw.bend: approved (decisions 95, 141). In main-line, with Raw.fall. The quick checker passed 42 of 42 before Raw.fall. Owner now: 3b-parts and coord-join.
+
+WHAT IT IS
+  src/Targets/Pair/Model/raw.ts       the host loop. Each of the 13 operations does what raw.bend says. getOutcome(plan) runs a pair
+  src/Targets/Pair/Model/{machine,choice,fields}.ts   the interface of a machine; which calls are offered and WAIT_PER_RUN = 1; numbers as bytes
+  src/Targets/Wasm/Model/{host,thread}.ts   the WASM machine: a thread of bun, shared control words, addresses through bun:ffi
+  src/Targets/Spirv/Model/host.ts, host/src/{lib,ffi,machine,module,gpu,main}.rs   one library (spvmachine) for the tool spvhost and for TypeScript
+  src/Targets/Pair/tests/{raw,gate,coordinator,modules}.ts, progs/   raw cases without a GPU; the gate; a coordinator written by hand; machines that fail on purpose
+
+CHANGED TOOLS (against main before my work; decision 179 accepts them)
+  driver refuses a program, or its code is too large    exit 1 -> exit 7
+  --max-pages above the limit of the device             silently lowered -> exit 6
+  no --groups                                           1 lane -> as many as the program offers (OFFER), 1 when it offers none
+  --groups 0 or no number                               accepted or a crash -> error, exit 1
+  --stats                                               a line of text -> JSON in the last line of stderr
+  --turns, --rounds                                     new
+  compare.ts                                            raw output -> framed, must be complete; no_result and out_of_memory need the exit code AND the last line;
+                                                        a refusal on either side always fails, also when both refuse (757d56fe, only read)
+
+FINDING, CAUSE KNOWN: 1,000 CALLS IN ONE STEP (src/Targets/Pair/tests/progs/many.bend, the helper answers all calls of a row in one message)
+  In the gate: 10 calls 14 dispatches on Intel and 11 on NVIDIA; 1,000 calls 4,267 and 760. Steps (2 of main, 1 of the helper) and requests (3) are the same for both.
+  The helper's step alone in spvhost --stats (scale2.ts), one lane, not alone on the PC:
+    calls   NVIDIA dispatches, run time   Intel dispatches, run time   turns in most dispatches
+      250       182     3.6 s                 757    15.1 s            about 78,700 on NVIDIA and 17,100 on Intel; 2,000 in the first six
+      500       396     7.9 s               1,964    39.5 s
+    1,000       836    16.7 s               see sup5-scale2 if it was saved, else not measured
+    2,000     2,445    49.5 s               not measured
+  ANSWER: the host aims at 20 ms for a dispatch. In that time Intel does 17,100 turns and NVIDIA 78,700. Dispatches times turns is the same on both: about 13 to 14 million for 250
+  calls, 31 to 34 million for 500, 66 million for 1,000 (NVIDIA). So the helper does not leave its step for a call, and no answer costs a dispatch. Pages do not grow in the
+  run (161 from 250 calls on). It is the work of the program: about 55,000 to 66,000 turns for each call, and about 98,000 at 2,000 calls.
+  On WASM the same step takes 36 ms for 1,000 calls. On one lane of NVIDIA 16.7 s, so about 460 times as long. That is the real cost to look at.
+  NOT known: why a call costs so many turns, and why it costs more with 2,000 calls. Suspects, only read: numbers byte by byte with Nat (Field.put, Field.read), collections
+  that copy more each time.
+  The limit "dispatches < calls" measures the speed of the device and not a loss for each answer. Nothing was changed. Proposal for the supervisor: compare turns for each call
+  between 10 and 1,000 calls, since turns are the same on each device. Tell the owner of the role builds (3b-roles) that the end of a step is not the cause.
+
+FINDING: THE TYPE CHECK OF main-line CHECKS NOTHING. 193c3d9c added the script "check" to package.json. It hides bun's own "bun check", so "bun run typecheck" ends with the usage of
+  tools/check.ts and exit 1, also in the CI step of .github/workflows/milestones.yml line 67. To run the real one: take the script "check" out of package.json in a copy, then
+  "bun check". Repair for the supervisor: another name for that script. I changed nothing.
+
+ROLE TRIAL ON SPIR-V (code of merge/3b-roles 51fa74c3): no difference to WASM
+  Built with the WASM trial's own module.bend; only the link step differs: Ls.Source.bytes(source(c), 65536) of src/Targets/Spirv/Link/spec.bend. Same cases, same expected bytes.
+  Intel and NVIDIA: 15 single values, a chain of 4,001 words passes, 4,002 are refused, an unknown name is refused, F as always 121, F with 16 from outside 121, with 7: 112,
+  B alone 16, and 2,000 random rows come back byte for byte. Not in it: offer word, holes, children, the collector, more than one lane.
+
+IN WORK, NEXT STEPS
+  1. RUN 1 on merge/5-ready 757d56fe, then tell the supervisor the commit for the join. lanes-ready takes it as its base (it owns machine.rs and gpu.rs now).
+  2. A better limit for the 1,000-call case (see the finding), approved by the supervisor. Then it can go in.
+  3. When the compiled coordinator exists: put getWasmMachine(module) in the place of getCoordinator in tests/gate.ts. The cases stay.
+  4. A step for CI and milestones.yml: tests/raw.ts needs no GPU; tests/gate.ts needs the drivers that compare.ts has there (SPV_ICD is not passed on by host.ts yet).
+
+IDEAS, TRAPS, DEAD ENDS
+  - bun cannot end WASM that runs: worker.terminate() waits. A closed helper ends after its step and gives its memory back: 48 of them leave 129 MB, without it 1,998 MB.
+  - No real mapping between WASM and the GPU in bun, so each link copies (Never). The copy is one operation in raw.ts.
+  - A program of ours cannot name its constructors Con and Nil. A session that ends with bytes uses Live.Con, and gate.ts takes "Live." from the labels of its book.
+  - A program cannot say where its values are. The tests do it for it: getPacketed (coordinator.ts), getPlaced (many.ts).
+  - On Windows a crash of the driver gives exit code 5 in bun, like "no result": also check the last line.
+  - spv_stop joins the thread of the machine. Whatever waits in machine.rs must watch the flag over.
+  - NVIDIA's driver keeps about 3 handles for each device that was opened and closed, also in a program that does only that (opens/). The pair opens one for each run.
+  - Memory does not grow from machine to machine: about 200 MB for one process. The 135 checks with compare.ts need up to 1.6 GB.
+  - A log with exit 0 and no line of the type checker is no pass. A copy script that filters "target" also drops "Targets".
+  - "main waits as long as it ran": with equal small work Intel was too slow for all 3 offers, NVIDIA delivered 3 of 3. The answer is right in both.
+
+OWED
+  to the supervisor: the join commit after RUN 1; the final gates below.
+  by the pair tracks: the compiled coordinator; the lemma that it asks nothing after a replay that ended badly; raw.bend == Loop (3b-parts, sup3b-rawloop.txt).
+  Known differences raw.ts to raw.bend: after a request without a response raw.ts would ask the user again, raw.bend never gives one; the operation replay after such a request
+  gives yield in raw.ts and unsupported in raw.bend. No coordinator of ours does either.
+
+DECISIONS
+  80 each link copies; main waits at a join at most as long as it ran since the offer | 88 the gate demands delivered values > 0 and prints the falls
+  95 raw.bend without a guard | 131 a lost ordinary machine or coordinator is an error of the host, exit 1; the loss of a helper is not
+  133, 141 a coordinator that ends badly: free all machines, then the ordinary program gives the end | 134 batch messages (block-bytes.txt, version 4)
+  139 a fault of the WASM thread and a number from 2^53 on are errors of the host | 155 the common base of the pair tracks | 179 the table above
+  Final gates only: pair against WASM alone; a pair that offers nothing at most 2%; spvhost against main at most 2% (sup5-time.ts); the second copy.
+
+RUN   The scripts are written for one PC with slots for memory. On another PC the bare commands are enough:
+  1. bun check      (not "bun run typecheck" as long as package.json has a script "check")
+     cargo build --manifest-path src/Targets/Spirv/Model/host/Cargo.toml --release --locked
+     bun src/Targets/Pair/tests/raw.ts
+     SPV_DEVICE=Intel bun src/Targets/Pair/tests/gate.ts WORK 7                 and the same with NVIDIA. 7 is the seed
+     SPV_DEVICE=Intel bun src/Targets/Spirv/tests/compare.ts WORK
+     machine checks: machines.ts DEVICE. 135 tool checks: gpu.ts DEVICE NEW_SPVHOST OLD_SPVHOST WORK, with asm.ts and *.spvasm beside it. OLD is spvhost built from main.
+       Both import the repo as ./win beside them (a copy or a link of it), and gpu.ts must run first: it builds the programs that machines.ts reads.
+  2. memory: small.sh and job.sh wait for a slot of run.ps1. pair.ps1, ready.ps1 and pgpu.ps1 show the order of the runs.
+A NEW PC NEEDS
+  bun 1.5.0, Rust 1.94.1 (rust-toolchain.toml picks it; on Windows also the MSVC build tools), node_modules (bun install), bin/front.wasm and bin/seed.wasm of the commit.
+  A Vulkan driver with compute. Seen to work: NVIDIA RTX 4050 Laptop with 32.0.16.1687 and Intel UHD Graphics with 32.0.101.7088, on Windows 11. Linux drivers were never run by me.
+  SPV_DEVICE  a part of the name of the device    SPV_ICD  a driver library, only for spvhost    SPVHOST  another spvhost    SPVMACHINE  another library of the machines
+  VK_LOADER_LAYERS_DISABLE is set by the host itself. The library is spvmachine.dll, libspvmachine.so or libspvmachine.dylib in host/target/release.
+  bend must be checked out: progs/bitonic.bend imports bend/bench/runtime/tree-bitonic.

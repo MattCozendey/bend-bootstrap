@@ -1,0 +1,24 @@
+--- WASM: less or equal for less | exit 1
+FAIL WASM src/Wasm/shared/exec.bend Wasm.irelop differs
+FAILED 1
+--- a def that was proven equal changes | exit 1
+FAIL Int.abs is not the text that was proven
+FAILED 1
+--- WASM: another end when the output cannot be read | exit 1
+FAIL WASM src/Wasm/impl.bend Wasm.run.output differs
+FAIL WASM src/Wasm/impl.bend Wasm.Outcome differs
+FAIL WASM src/Wasm/impl.bend Wasm.run.output.at differs
+FAIL WASM src/Wasm/impl.bend Wasm.run.output.of differs
+FAIL WASM src/Wasm/impl.bend Wasm.run.read.if differs
+FAIL WASM src/Wasm/impl.bend Wasm.run.output.if differs
+FAILED 6
+--- SPIR-V: a def with another name | exit 1
+FAIL SPIR-V src/Spirv/shared/lane.bend Pointer.load differs
+FAIL SPIR-V src/Spirv/shared/lane.bend Pointer.store differs
+FAIL SPIR-V src/Spirv/shared/lane.bend Lane.strike differs
+FAIL SPIR-V src/Spirv/shared/lane.bend Lane.me has no partner below our run
+FAILED 4
+--- a shared def changes | exit 1
+FAIL WASM src/Shared/shared.bend Word.top differs
+FAIL SPIR-V src/Shared/shared.bend Word.top differs
+FAILED 2

@@ -1,0 +1,23 @@
+What is trusted in the pair (branch merge/3b-pair). DRAFT: the line counts and the end of the list come when the coordinator is complete.
+
+Changed trusted texts, one line each
+- Pair 2 (approve-pair-2.txt): Spirv.slice bounds a read by end <= 4 * words && Spirv.input.fits(end - 1) instead of end <= min(4 * words, 2^32). Same
+  meaning, by hand. The equation holds for any largest number L in place of 4294967295: .cache/merge/pair-2-bound.bend, 3 ok (log prgrow2). Same number of lines.
+- Question 41 (approve-41.txt): Wasm.read and Spirv.read are bounded by the exact end of the memory as a natural number, so an empty read at the end works.
+- The watcher in the WASM call loop (Wasm/Model/impl.bend): Wasm.call.go runs through Wasm.call.walk. That the call without a watcher equals the old
+  recursion is proven in Wasm/Model/proofs/ordinary.bend (8 ok, 0 fail, log prshrink). src/main.bend imports it now and loads (log prmain1).
+  The text that it compares with is identical to main's Wasm.call.go and Wasm.call at 932d709e (compared by a script).
+- Host.stop and the pins (sup3b-host-stop.txt), from merge/3b-parts.
+
+What the host needs from the storage and the adapters (forms: src/Targets/Pair/Model/proofs/facts.bend at a2990412)
+Checks are chk.sh of one file (it trusts what the file imports). No run of the Lean kernel or of our solver over the whole book yet.
+- Table.keeps    proven for each X, read, drive, restore, sized: owed.bend table.keeps. Log prowed3 (owed.bend 67 ok, 0 fail)
+- Table.back     proven, given that the reader is closed (Rd.Closed): owed.bend table.back. Log prowed3
+                 The reader of WASM and SPIR-V together is closed: reads.bend closed. Log prowed3 (14 ok, 0 fail)
+- Private.stays  proven: owed.bend private.stays. Log prowed3
+- Table.clean    proven for M.pair and M.nested: owed.bend pair.clean, nested.clean. Log prowed3
+- first Fine     proven for M.pair and M.nested, given that each machine is Sized: fine.bend pair.fine, nested.fine. Log prowed3 (36 ok, 0 fail)
+                 The premise is open until Sized is defined for the two adapters (trivial for a machine that has not started).
+- Start.sized    OPEN (Fine says it of each machine of the plan; not written)
+- Drive.sized    OPEN for both adapters
+- Drive.keeps    OPEN for both adapters

@@ -1,0 +1,38 @@
+D1: EACH HOP OF A LANE DOES WHAT FLOW DOES, WHATEVER FRAMES WAIT BELOW. By lanes-native, 2026-12-30. All of this is by reading; nothing is tried yet.
+
+WHAT IS PROVEN TODAY (Select/proofs/sim_spec.bend, the law block, and the same for eval, apply and call)
+  A function is called with words that hold the trees of a call c. Then the low language makes the next call d, whose words hold too, or it ends in an allowed way.
+  Flow gets there in i steps and has not ended before (Ends.call). At most 3 jumps lie between, and the collector.
+  This holds for the runtime of ONE lane: Runtime/impl.bend, all cells in the nursery or in the old space, at fixed addresses.
+
+WHAT IS MORE. Two separate pieces.
+  P. The path. My Goes wants the i steps of Flow to be the same for all frames below. Today they are given for the frames that are there.
+     Without P a hop could, on paper, return into G and come back to an equal frame. The code cannot do that, but the text of Ends.call does not exclude it.
+  R. The runtime and the memory of a lane. Three things differ from today:
+       - pointers to cells of other lanes, which are in neither of the two spaces of this lane;
+       - the start of the nursery and of the old space come from registers;
+       - another slide and another collect (Runtime/lanes.bend).
+
+CAN TODAY'S PROOF BE MADE GENERAL?
+  P: yes, I expect so, with few changes. The end of a block is built with 0 steps (sim_tail.bend: end.goto, end.jump), and the instructions before it are added one by one.
+     Such a step never looks at the frames; Native/proofs/exits.bend and acts.bend prove that already. So Ends.call gets one more fact, "the path stays above
+     the frames that it started on". Files that build or take Ends.call apart: sim_spec, sim_tail, sim_steps, sim_end, sim_rkit, sim_rstart, walk_fast, run_goes, run_says.
+     walk_fast is the risk: there one function of the low language does the work of many blocks, with frames of its own.
+     It CHANGES sim_spec.bend, a proof text and no frozen law. I need your yes for that; my rule was new files only.
+  R, the simulation (sim_*.bend, 13,795 lines): most of it knows the memory only through Here.live, Here.holds and the laws of gc_heap.bend and arr_hold.bend. If these
+     laws keep their form for the memory of a lane, most files should pass as they are. About 15 of them use deeper files of the collector and must be looked at.
+  R, the collector (gc_*.bend, 14,259 lines): this is the real work. "Holds" needs a third kind of place, a shown cell of any lane, that no collection moves or changes. Scan,
+     move and slide must leave such pointers alone. The proofs of the changed functions (reserve, gather, major, slide, collect, tidy, alloc) must be done again;
+     the others need the new case. The array files (arr_*.bend, 17,137 lines) should hardly change, as a lane that shows cells has no arrays, but they import the same defs.
+
+PARTS FOR OTHERS, each with its own files
+  1. P, as above. One agent. It does not depend on R. I would take it.
+  2. The text of the heap of a lane: Holds with shown cells, Heap for a layout in registers, and the laws of gc_heap.bend for it. FIRST, alone, since 3 and 4 build on it. Your approval.
+  3. The collector of Runtime/lanes.bend over that text. One or two agents: scan and move; slide, gather and major.
+  4. The simulation over that text. One agent, after 2; it can start while 3 runs, since it uses only the laws.
+  5. D7 at the join: after a value is taken, the heap of the owner has the helper's cells among the shown ones. Small, after 2; lanes_memory.bend is its core.
+  Before 3 starts, the code of Runtime/lanes.bend must stand still: each change there undoes proofs.
+
+QUESTION FOR YOU: 2 can be done in two ways. (a) the old files get the third kind of place, and one lane is the case with none: one proof for all, but it touches files that main-line
+  rests on. (b) new files beside the old ones: nothing breaks, but about 14,000 lines exist twice. I advise (a), in its own worktree, joined only when the whole book passes.
+I give no time for this: I have not tried any of it, so I have nothing to measure from. P first would show how well these files take a change.

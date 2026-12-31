@@ -1,0 +1,24 @@
+STATE OF TRACK spirv-link (linker half of the six SPIR-V laws)
+Worktree bb-merge/spirv-link, branch merge/spirv-link, joined with main-line d9f93510. Border: spirv-link-border.txt (approved, decision 128).
+Checks: SLOT=-Small bash spirv-link-run.sh NAME FILE "'REGEX'" [FILE REGEX ..]; log NAME.log. WSL copy /var/tmp/bbmerge-spirv-link.
+Whole book: gh-check.sh spirv-link COMMIT, gh-result.sh spirv-link.
+
+DONE (READ, not proven) Bytes are not equal by design; the relation is Moved with From (approved by the supervisor, not by the owner).
+DONE (TypeScript checker)
+  b644b921 Link/proofs/homes.bend: S1 to S5, boot.top == 0, turn.top <= 8. 28 ok (slJoin1.log). Link/relocation.bend: byte copy from 3bc27aea.
+  e1227b53 Link/proofs/pieces.bend: Split, Puts, words, count, numbers. 23 ok (slJoin1.log).
+  d77d4b79 join of d9f93510. The first GitHub check (91aff347, 83673 of 83673, 199,591,631 bytes) says NOTHING about my files:
+           they are not reached from src/main.bend, both numbers are those of main-line. Repeated check of d77d4b79 (91defc86) with the files in the book: 83736 of 83736, 199,651,738 bytes, so 63 defs more: S1 to S5 found by our solver. ab72ce8b is not checked there yet.
+  ab72ce8b pieces.bend with Fit, puts.holds, holds.puts, holds.app, new.holds: 31 ok (slPieces3.log); pieces_tree.bend (merge keeps, no holes, sites well formed) 38 ok (slTree4.log).
+OPEN
+  Link/proofs/cells_row.bend (row of cells, new function at the end): written, first check slRow1.log.
+NEXT
+  First link: state after Relocation.news as an explicit fold over items (body, width), in the order of the bodies; names as a fold of Trie.set, not as a function.
+  Then Delta.put.bodies from empty (slots, places, labels), then the link equation, then Moved. After that one step, then a list of edits, S6, S7, S8.
+TRAPS
+  Compare defs and bytes of a GitHub check with main-line (83673, 199,591,631): equal numbers mean that new proof files were not in the book.
+  Nested Tuple patterns in a match over an abstract pair do not infer: take the pair apart in the body, (_, (+a, +b)) = h.
+  The name Set is taken by Base.
+  Defs with many ~ parameters may be copied at each use (memory of the book, suspicion of the supervisor, 21:22): use Out, Asked, Right of border.bend for
+  the fixed target, never pass the ~ functions on. S5 uses Edits.new with 3 ~ arguments until 3c-log's -O form is joined.
+The newest state is in handover/spirv-link.txt

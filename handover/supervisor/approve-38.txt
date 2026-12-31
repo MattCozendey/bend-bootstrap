@@ -1,0 +1,19 @@
+Q38  src/Targets/Spirv/Model/impl.bend, Spirv.put (same on 932d709e and the rounds version).
+OLD
+def Spirv.put(+bs: Mm.Buffers, +a: U32, n: U32, +xs: List<&2, Word(8n)>) -> Maybe<&2, Mm.Buffers>:
+  +k = U32.from_nat(List.length(&2, Word(8n), xs))
+  +cs = Spirv.with_control(bs, 4, k)
+  Bool.pick(Maybe<&2, Mm.Buffers>, U32.is_lt(n, k), Some{cs},
+    Maybe.bind(&2, Mm.Buffer, Mm.Buffers, Mm.Buffers.at(cs, 1), +b => Bool.pick(Maybe<&2, Mm.Buffers>, Spirv.has(b, a, U32.and(U32.add(k, 3), 4294967292)),
+      Some{Mm.Buffers.with(cs, 1, Spirv.write(xs, Ln.U32.div4(a), b))}, None{})))
+NEW
+def Spirv.put(+bs: Mm.Buffers, +a: U32, n: U32, +xs: List<&2, Word(8n)>) -> Maybe<&2, Mm.Buffers>:
+  +k = U32.from_nat(List.length(&2, Word(8n), xs))
+  +cs = Spirv.with_control(bs, 4, k)
+  Bool.pick(Maybe<&2, Mm.Buffers>, U32.is_lt(n, k), Some{cs},
+    Maybe.bind(&2, Mm.Buffer, Mm.Buffers, Mm.Buffers.at(cs, 1), +b => Bool.pick(Maybe<&2, Mm.Buffers>, Spirv.has(b, a, k),
+      Some{Mm.Buffers.with(cs, 1, Spirv.write(xs, Ln.U32.div4(a), b))}, None{})))
+
+Counterexample. A 4294967293-byte input, capacity n = 4294967293, a = 0 and a one-page buffer. The old rounded U32 was zero, so the size check passed. The host checks 4294967296 bytes in u64 and rejects that access. The same error occurs for 4294967294 and 4294967295 bytes.
+Spirv.has already checks alignment of a and compares the unrounded byte count with four times the remaining words. For a multiple of four w, k <= w iff 4 ceil(k/4) <= w. The model permits at most 65535 pages per buffer, so w fits. The new check agrees with the host for all lengths, including the last three. The separate test n < k still requests more space without writing anything. A byte list too long for U32 still takes the existing out_of_memory branch in Spirv.input. Spirv.read already checks the unrounded count so that its successful input is bounded by 65535 pages.
+Proofs. In turn.input use len.le.byte_words8 rather than mask4.le.byte_words8 as the bound for spirv.has.ok. Keep every old public statement, without new assumptions. Update the instance in settle.put in the same way. No host, law, driver or gate change.

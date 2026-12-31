@@ -1,0 +1,5 @@
+src/Targets/Wasm/Link/proofs/fn_laws.bend
+src/Targets/Wasm/Link/proofs/module_laws.bend
+src/Session/Server/proof.bend
+src/Incremental/Engine/proof.bend
+src/Compiler/tests/forms.bend

@@ -1,0 +1,11 @@
+Windows free 6.729646E+09 B. bbmerge-d600c8f36e01487baec60dd02a337be4 3400M. WORKTREE. bash WSL_WORKTREE/.cache/merge/memat.sh 790b9d0b src/Incremental/Engine/proof.bend src/Session/Server/proof.bend src/Targets/Spirv/Build/proof.bend src/Targets/Spirv/proof.bend src/Targets/Wasm/Build/proof.bend src/Demand/proof.bend
+start 2026-12-30T21:21:38-03:00
+src/Incremental/Engine/proof.bend U code 0 source 20486933 compact 99 memory 1319174144 (start 706805760) in 24545 ms Error: ../../Targets/Wasm/Build/spec:the_log_is_the_truth: expected a def for this law (it is open)
+26.17 s 1004948 KiB
+src/Session/Server/proof.bend U code 0 source 20943824 compact 99 memory 1352728576 (start 723582976) in 29593 ms Error: ../../Targets/Wasm/Build/spec:the_log_is_the_truth: expected a def for this law (it is open)
+31.23 s 1021408 KiB
+src/Targets/Spirv/Build/proof.bend U code 0 source 10358655 compact 62 memory 673251328 (start 362872832) in 17151 ms Error: ../spec:right: expected a def for this law (it is open)
+18.74 s 604620 KiB
+Terminated
+exit 0 at 2026-12-30T21:24:52-03:00
+1977610240

@@ -1,0 +1,19 @@
+Windows free 1.348731E+10 B. bbmerge-b7c63e4397e44223bec8a5caa50561bd 5200M. WORKTREE. bash WSL_WORKTREE/.cache/merge/solve2.sh pruned c3morigsv3
+start 2026-12-30T20:27:04-03:00
+compile 297.63 s peak 2059300 KiB
+108265549 .cache/merge/c3morigsv3.bendtt
+[0 s] each session reads the book
+a session read the book in 12.6 s
+[13 s] 44684 defs to check in 1 threads, with shares of 44684 defs, whose work is 202 MiB
+[43 s] 0/44684 defs answered
+NOT FOUND Session_2f_Server_2f_proofs_2f_finish_3a_finishes_7e_same: refused: Session_2f_Server_2f_proofs_2f_finish_3a_finishes_7e_same: its body has not the type
+NOT FOUND Session_2f_Server_2f_proofs_2f_finish_3a_finishes_7e_gives: refused: Session_2f_Server_2f_proofs_2f_finish_3a_finishes_7e_gives: its body has not the type
+NOT FOUND Session_2f_Server_2f_proofs_2f_finish_3a_server.done_7e_same: refused: Session_2f_Server_2f_proofs_2f_finish_3a_server.done_7e_same: its body has not the type
+NOT FOUND Session_2f_Server_2f_proofs_2f_finish_3a_next.step_7e_next: refused: Session_2f_Server_2f_proofs_2f_finish_3a_next.step_7e_next: its body has not the type
+NOT FOUND Targets_2f_shared_2f_proofs_2f_walk__prog_3a_blocks.named_7e_names: refused: Targets_2f_shared_2f_proofs_2f_walk__prog_3a_blocks.named_7e_names: its body has not the type
+NOT FOUND Targets_2f_shared_2f_proofs_2f_walk__prog_3a_named.start_7e_has: refused: Targets_2f_shared_2f_proofs_2f_walk__prog_3a_named.start_7e_has: its body has not the type
+[68 s] the solver finds 44678 of 44684 defs, with 1 threads
+solver 71.12 s peak 2197928 KiB
+000ad9331010000ad9431010000ad9531010000ad9631010000ad9731010000ad9831010000ad9931010000ad9a31010000ad9b31010000ad9c31010000ad9d31010000ad9e31010000ad9f31010000ada031010000ada131010000ada231010000ada331010000ada431010000ada531010000ada631010000ada731010000ada831010000ada931010000adaa31010000adab31010000adac31010000adad31010000adae31010000adaf31010000adb031010000adb131010000adb231010000adb331010000adb431010000adb531010000adb631010000adb731010000adb831010000adb931010000adba31010000adbb31010000adbc31010000adbd31010000adbe31010000adbf31010000adc031010000adc131010000adc231010000adc331010000adc431010
+exit 0 at 2026-12-30T20:33:21-03:00
+2761682944

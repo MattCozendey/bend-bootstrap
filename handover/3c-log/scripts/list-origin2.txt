@@ -1,0 +1,6 @@
+src/Targets/Spirv/Build/proofs/origin.bend ^fell$
+src/Targets/Spirv/Build/proofs/origin.bend ^cases\.of$
+src/Targets/Spirv/Build/proofs/origin.bend ^built$
+src/Targets/Spirv/Build/proofs/origin.bend ^build\.same$
+src/Targets/Spirv/Build/proofs/origin.bend ^cases$
+src/Targets/Spirv/Build/proofs/origin.bend ^Sp\.every_function_has_the_right_origin$

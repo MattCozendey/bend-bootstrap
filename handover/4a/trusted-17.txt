@@ -1,0 +1,571 @@
+20 Lean copies in src/Joining/Generated differ from those of 7c949ef2.
+
+==============================================================================================================
+Incremental/Engine/spec: Session.steps    (incrementalVersion)
+WHY: Same meaning. The Bend text did not change. In 71eab53a the two defs that it calls, Engine.load and Engine.edit (src/Incremental/Engine/impl.bend), lost the + of their parameters (ds and st; es and st), so the call writes Q1 where it wrote Q2, 4 times. A quantity only says how often a def may use an argument; the call gets the same arguments and runs the same body, so no value can change.
+BEND TEXT, the same in both
+def Session.steps(xs: List<&2, Step>, s: Session) -> Session:
+  match xs s:
+    case Nil{} s0:
+      s0
+    case Con{Step.load{ds}, rest} Session{st, ps}:
+      Session.steps(rest, Session{En.Engine.load(ds, st), ps})
+    case Con{Step.edit{es}, rest} Session{st, ps}:
+      Session.steps(rest, Session{En.Engine.edit(es, st), ps})
+    case Con{Step.compile{}, rest} Session{st, ps}:
+      Session.steps(rest, Session.compiled(En.Engine.compile(st), ps))
+IN THE LEAN COPY, every difference (4)
+  4 x  Quan.Q2  =>  Quan.Q1
+==============================================================================================================
+Session/Server/spec: Book.found    (serverVersion)
+WHY: Same meaning. It names Known.fresh(n, ds), which is Known.of with the limits of WASM, in place of Known.of(n, ds). The quantity Q1 in place of Q2 says only that Known.fresh uses its book once. The fuel is 0 as before.
+OLD (7c949ef2)
+def Book.found(+ds: Book()) -> Bool:
+  Bd.Known.found(Bd.Known.of(0n, ds))
+NEW
+def Book.found(+ds: Book()) -> Bool:
+  Bd.Known.found(Bui.Known.fresh(0n, ds))
+LINES THAT DIFFER (- old, + new)
+-  Bd.Known.found(Bd.Known.of(0n, ds))
++  Bd.Known.found(Bui.Known.fresh(0n, ds))
+IN THE LEAN COPY, every difference (2)
+  1 x  Quan.Q2  =>  Quan.Q1
+  1 x  "Compiler/Build/impl_3a_Known.of"  =>  "Targets/Wasm/Build/impl_3a_Known.fresh"
+==============================================================================================================
+Session/Server/spec: Tells    (serverVersion)
+WHY: Same meaning. It names Known.fresh(n, ds), which is Known.of with the limits of WASM, in place of Known.of(n, ds). The quantity Q1 in place of Q2 says only that Known.fresh uses its book once. The log is replayed with the fuel 0 as before.
+MAIN (44b0df73, src/Session/Server/spec.bend)
+def Tells(+r: Bytes(), rt: Ob.Obj, +kn: Bd.Known, +ds: Book(), +s: Nt.Side, +k: List<&2, Word(8n)>) -> Data:
+  Either<&2, &2,
+    Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}, _ =>
+      Sigma<&2, &2, Maybe<&2, List<&2, Dr.Choice>>, lg => Sigma<&2, &2, BuiSpec.Log.Perm(Bui.Out.log(Bui.Known.out(kn, s, d)), lg), _ =>
+        Sigma<&2, &2, {BuiSpec.Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Bui.Out.obj(Bui.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}, _ =>
+          {r == Sv.Reply.put(Sv.Reply.log{lg}) : Bytes()}>>>>>,
+    Sigma<&2, &2, {r == Sv.Reply.put(Sv.Reply.unknown{}) : Bytes()}, _ => {Program.has(Nt.Home.def{s, k}, rt, kn, ds) == False{} : Bool}>>
+OLD (7c949ef2)
+def Tells(+r: Bytes(), rt: Ob.Obj, +kn: Bd.Known, +ds: Book(), +s: Nt.Side, +k: List<&2, Word(8n)>) -> Data:
+  Either<&2, &2,
+    Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}, _ =>
+      Sigma<&2, &2, Maybe<&2, List<&2, Dr.Choice>>, lg => Sigma<&2, &2, BuiSpec.Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(kn, s, d)), lg), _ =>
+        Sigma<&2, &2, {BuiSpec.Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}, _ =>
+          {r == Sv.Reply.put(Sc.Reply.log{lg}) : Bytes()}>>>>>,
+    Sigma<&2, &2, {r == Sv.Reply.put(Sc.Reply.unknown{}) : Bytes()}, _ => {Program.has(Nt.Home.def{s, k}, rt, kn, ds) == False{} : Bool}>>
+NEW
+def Tells(+r: Bytes(), rt: Ob.Obj, +kn: Bd.Known, +ds: Book(), +s: Nt.Side, +k: List<&2, Word(8n)>) -> Data:
+  Either<&2, &2,
+    Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}, _ =>
+      Sigma<&2, &2, Maybe<&2, List<&2, Dr.Choice>>, lg => Sigma<&2, &2, BuiSpec.Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(kn, s, d)), lg), _ =>
+        Sigma<&2, &2, {BuiSpec.Known.replay(Bui.Known.fresh(0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}, _ =>
+          {r == Sv.Reply.put(Sc.Reply.log{lg}) : Bytes()}>>>>>,
+    Sigma<&2, &2, {r == Sv.Reply.put(Sc.Reply.unknown{}) : Bytes()}, _ => {Program.has(Nt.Home.def{s, k}, rt, kn, ds) == False{} : Bool}>>
+LINES THAT DIFFER (- old, + new)
+-        Sigma<&2, &2, {BuiSpec.Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}, _ =>
++        Sigma<&2, &2, {BuiSpec.Known.replay(Bui.Known.fresh(0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}, _ =>
+IN THE LEAN COPY, every difference (2)
+  1 x  Quan.Q2  =>  Quan.Q1
+  1 x  "Compiler/Build/impl_3a_Known.of"  =>  "Targets/Wasm/Build/impl_3a_Known.fresh"
+==============================================================================================================
+Session/Server/spec: Used    (serverVersion)
+WHY: Same meaning. It names Known.fresh(n, ds), which is Known.of with the limits of WASM, in place of Known.of(n, ds). The quantity Q1 in place of Q2 says only that Known.fresh uses its book once. 
+OLD (7c949ef2)
+def Used(rt: Ob.Obj, +n: Nat, +ds: Book()) -> Bd.Known:
+  Used.if(Maybe.is_some(&2, Bytes(), Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(n, ds))), n, ds)
+NEW
+def Used(rt: Ob.Obj, +n: Nat, +ds: Book()) -> Bd.Known:
+  Used.if(Maybe.is_some(&2, Bytes(), Bui.Book.module(rt, Bd.Defs.of(ds), Bui.Known.fresh(n, ds))), n, ds)
+LINES THAT DIFFER (- old, + new)
+-  Used.if(Maybe.is_some(&2, Bytes(), Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(n, ds))), n, ds)
++  Used.if(Maybe.is_some(&2, Bytes(), Bui.Book.module(rt, Bd.Defs.of(ds), Bui.Known.fresh(n, ds))), n, ds)
+IN THE LEAN COPY, every difference (2)
+  1 x  Quan.Q2  =>  Quan.Q1
+  1 x  "Compiler/Build/impl_3a_Known.of"  =>  "Targets/Wasm/Build/impl_3a_Known.fresh"
+==============================================================================================================
+Session/Server/spec: Used.if    (serverVersion)
+WHY: Same meaning. It names Known.fresh(n, ds), which is Known.of with the limits of WASM, in place of Known.of(n, ds). The quantity Q1 in place of Q2 says only that Known.fresh uses its book once. The fuel is n or 0 as before.
+OLD (7c949ef2)
+def Used.if(fits: Bool, n: Nat, ds: Book()) -> Bd.Known:
+  match fits:
+    case True{}:
+      Bd.Known.of(n, ds)
+    case False{}:
+      Bd.Known.of(0n, ds)
+NEW
+def Used.if(fits: Bool, n: Nat, ds: Book()) -> Bd.Known:
+  match fits:
+    case True{}:
+      Bui.Known.fresh(n, ds)
+    case False{}:
+      Bui.Known.fresh(0n, ds)
+LINES THAT DIFFER (- old, + new)
+-      Bd.Known.of(n, ds)
++      Bui.Known.fresh(n, ds)
+-      Bd.Known.of(0n, ds)
++      Bui.Known.fresh(0n, ds)
+IN THE LEAN COPY, every difference (4)
+  2 x  Quan.Q2  =>  Quan.Q1
+  2 x  "Compiler/Build/impl_3a_Known.of"  =>  "Targets/Wasm/Build/impl_3a_Known.fresh"
+==============================================================================================================
+Session/Server/spec: an_untouched_group_is_not_optimized_again    (serverVersion)
+WHY: Same meaning. It names Known.fresh(n, ds), which is Known.of with the limits of WASM, in place of Known.of(n, ds). The quantity Q1 in place of Q2 says only that Known.fresh uses its book once. All premises and the conclusion are the same. Approved with Q20.
+MAIN (44b0df73, src/Session/Server/spec.bend)
+law an_untouched_group_is_not_optimized_again:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  for +ks: Names()
+  for apart: {Book.is_apart(Requests.book(before, Nil{}), ks) == True{} : Bool}
+  for +edits: List<&2, Bytes()>
+  for keep: Requests.keep(edits, ks, Requests.book(before, Nil{}))
+  exs ms: List<&2, Sv.Made>
+  exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sv.Reply.made{ms}) : Bytes()}
+  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bd.Known.of(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}
+OLD (7c949ef2)
+law an_untouched_group_is_not_optimized_again:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  for +ks: Names()
+  for apart: {Book.is_apart(Requests.book(before, Nil{}), ks) == True{} : Bool}
+  for +edits: List<&2, Bytes()>
+  for keep: Requests.keep(edits, ks, Requests.book(before, Nil{}))
+  exs ms: List<&2, Sv.Made>
+  exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sc.Reply.made{ms}) : Bytes()}
+  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bd.Known.of(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}
+NEW
+law an_untouched_group_is_not_optimized_again:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  for +ks: Names()
+  for apart: {Book.is_apart(Requests.book(before, Nil{}), ks) == True{} : Bool}
+  for +edits: List<&2, Bytes()>
+  for keep: Requests.keep(edits, ks, Requests.book(before, Nil{}))
+  exs ms: List<&2, Sv.Made>
+  exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sc.Reply.made{ms}) : Bytes()}
+  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bui.Known.fresh(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}
+LINES THAT DIFFER (- old, + new)
+-  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bd.Known.of(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}
++  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bui.Known.fresh(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}
+IN THE LEAN COPY, every difference (2)
+  1 x  Quan.Q2  =>  Quan.Q1
+  1 x  "Compiler/Build/impl_3a_Known.of"  =>  "Targets/Wasm/Build/impl_3a_Known.fresh"
+==============================================================================================================
+Targets/Spirv/Model/impl: Spirv.Driver.arms    (spirvVersion)
+WHY: Stronger (Q14, approved). The driver had a list of numbers of turns, and one number of groups for the whole run. The list now has a pair for each dispatch: its turns, and its own number of groups. A driver of main is the case where all pairs have the same groups. So the laws, which hold for each driver, now speak of more drivers.
+OLD (7c949ef2)
+type Spirv.Driver is Data:
+  Spirv.Driver{pages: Word(64n), grows: List<&2, Maybe<&2, Nat>>, accepts: Bool,
+    turns: List<&2, Nat>, groups: Word(16n), order: List<&2, Nat>}
+NEW
+type Spirv.Driver is Data:
+  Spirv.Driver{pages: Word(64n), grows: List<&2, Maybe<&2, Nat>>, accepts: Bool,
+    rounds: List<&2, Spirv.Round>, groups: Word(16n), order: List<&2, Nat>}
+LINES THAT DIFFER (- old, + new)
+-    turns: List<&2, Nat>, groups: Word(16n), order: List<&2, Nat>}
++    rounds: List<&2, Spirv.Round>, groups: Word(16n), order: List<&2, Nat>}
+IN THE LEAN COPY, every difference (1)
+  1 x  "Nat"  =>  "Targets/Spirv/Model/impl_3a_Spirv.Round"
+==============================================================================================================
+Targets/Spirv/Model/impl: Spirv.Round    (spirvVersion)
+WHY: New in the list, with Spirv.Round.arms.
+OLD (7c949ef2)
+None
+NEW
+type Spirv.Round is Data:
+  Spirv.Round{turns: Nat, groups: Word(16n)}
+LINES THAT DIFFER (- old, + new)
+-
++type Spirv.Round is Data:
++  Spirv.Round{turns: Nat, groups: Word(16n)}
+IN THE LEAN COPY, every difference (1)
+  1 x  (nothing)  =>  def «spirvVersion.Targets/Spirv/Model/impl_3a_Spirv.Round» : Def : = ⟨ "Targets/Spirv/Model/impl_3a_Spirv.Round" , ( Term.Typ ( Term.Lab "Q2" ) ) , ( Term.Sig Quan.Q1 ( Term.Enu [ "Targets/Spirv/Model/impl_3a_Spirv.Round" ] ) ( Term.App Quan.Q1 ( Term.Ref "Targets/Spirv/Model/impl_3a_Spirv.Round.arms" ) ( Term.Var 0 ) ) ) , false ⟩
+==============================================================================================================
+Targets/Spirv/Model/impl: Spirv.Round.arms    (spirvVersion)
+WHY: New in the list, so that the fingerprint also holds what a round is: turns, a Nat, and groups, a word of 16 bits. No old text.
+OLD (7c949ef2)
+None
+NEW
+type Spirv.Round is Data:
+  Spirv.Round{turns: Nat, groups: Word(16n)}
+LINES THAT DIFFER (- old, + new)
+-
++type Spirv.Round is Data:
++  Spirv.Round{turns: Nat, groups: Word(16n)}
+IN THE LEAN COPY, every difference (1)
+  1 x  (nothing)  =>  def «spirvVersion.Targets/Spirv/Model/impl_3a_Spirv.Round.arms» : Def : = ⟨ "Targets/Spirv/Model/impl_3a_Spirv.Round.arms" , ( Term.All Quan.Q1 ( Term.Enu [ "Targets/Spirv/Model/impl_3a_Spirv.Round" ] ) ( Term.Typ ( Term.Lab "Q2" ) ) ) , ( Term.Mat "Targets/Spirv/Model/impl_3a_Spirv.Round" ( Term.Sig Quan.Q1 ( Term.Ref "Nat" ) ( Term.Sig Quan.Q1 ( Term.App Quan.Q1 ( Term.Ref "Word" ) ( Form.nat 16 ) ) ( Term.Enu [ "()" ] ) ) ) Term.Efq ) , false ⟩
+==============================================================================================================
+Targets/Wasm/Build/impl: Book.build    (compileVersion)
+WHY: Same meaning. It gives the shared Book.build one more parameter, the limits of WASM. The copy of the shared def has a name with one more v.
+MAIN (44b0df73, src/Compiler/Wasm/Build/impl.bend)
+def Book.build(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
+  +t = Bui.Defs.of(ds)
+  Book.build.of(rt, t, Bui.Known.of.in(n, ds, t))
+OLD (7c949ef2)
+def Book.build(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
+  Tb.Book.build(~Ob.Obj, ~Book.module, ~Book.module, ~Status.module, rt, n, ds)
+NEW
+def Book.build(rt: Ob.Obj, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
+  Tb.Book.build(~Tune.limits(), ~Ob.Obj, ~Book.module, ~Book.module, ~Status.module, rt, n, ds)
+LINES THAT DIFFER (- old, + new)
+-  Tb.Book.build(~Ob.Obj, ~Book.module, ~Book.module, ~Status.module, rt, n, ds)
++  Tb.Book.build(~Tune.limits(), ~Ob.Obj, ~Book.module, ~Book.module, ~Status.module, rt, n, ds)
+IN THE LEAN COPY, every difference (1)
+  1 x  "Targets/shared/build_3a_Book.build.qvvvv_2"  =>  "Targets/shared/build_3a_Book.build.qvvvvv_2"
+==============================================================================================================
+Targets/Wasm/Build/impl: Bytes.build    (compileVersion)
+WHY: Same meaning. As Book.build.
+MAIN (44b0df73, src/Compiler/Wasm/Build/impl.bend)
+def Bytes.build(n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Bytes.build.of(Bui.Own{}, Bui.Bytes.are_few(p, 0), n, Bk.Book.read(p))
+OLD (7c949ef2)
+def Bytes.build(n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Tb.Bytes.build(~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, Bui.Own{}, n, p)
+NEW
+def Bytes.build(n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Tb.Bytes.build(~Tune.limits(), ~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, Bui.Own{}, n, p)
+LINES THAT DIFFER (- old, + new)
+-  Tb.Bytes.build(~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, Bui.Own{}, n, p)
++  Tb.Bytes.build(~Tune.limits(), ~Bui.Own, ~Ob.Obj, ~Own.runtime, ~Book.module, ~Book.module, ~Status.module, Bui.Own{}, n, p)
+IN THE LEAN COPY, every difference (1)
+  1 x  "Targets/shared/build_3a_Bytes.build.qvvvvvv_1"  =>  "Targets/shared/build_3a_Bytes.build.qvvvvvvv_1"
+==============================================================================================================
+Targets/Wasm/Build/impl: Known.fresh    (serverVersion)
+WHY: New in the list, so that the fingerprint also holds what the laws of the server mean by it: Known.of with the limits of WASM. No old text.
+OLD (7c949ef2)
+None
+NEW
+def Known.fresh(n: Nat, ds: List<&2, Bk.Def>) -> Bui.Known:
+  Bui.Known.of(~Tune.limits(), n, ds)
+LINES THAT DIFFER (- old, + new)
+-
++def Known.fresh(n: Nat, ds: List<&2, Bk.Def>) -> Bui.Known:
++  Bui.Known.of(~Tune.limits(), n, ds)
+IN THE LEAN COPY, every difference (1)
+  1 x  (nothing)  =>  def «serverVersion.Targets/Wasm/Build/impl_3a_Known.fresh» : Def : = ⟨ "Targets/Wasm/Build/impl_3a_Known.fresh" , ( Term.All Quan.Q1 ( Term.Ref "Nat" ) ( Term.All Quan.Q1 ( Term.App Quan.Q0 ( Term.App Quan.Q0 ( Term.Ref "List" ) ( Term.Lab "Q2" ) ) ( Term.Ref "Book/impl_3a_Def" ) ) ( Term.Ref "Compiler/Build/impl_3a_Known" ) ) ) , ( Term.Lam Quan.Q1 ( Term.Lam Quan.Q1 ( Term.App Quan.Q2 ( Term.App Quan.Q1 ( Term.Ref "Compiler/Build/impl_3a_Known.of.qv_1" ) ( Term.Var 1 ) ) ( Term.Var 0 ) ) ) ) , false ⟩
+==============================================================================================================
+Targets/Wasm/Build/spec: Known.replay    (buildVersion)
+WHY: Same meaning. The limits of the optimizer were constants inside of the compiler. They are now a parameter that is filled in when the book is written, and this def names the limits of WASM. The copy with these limits has the ending .qv_1. The log is replayed under the same limits as the compile that wrote it.
+OLD (7c949ef2)
+def Known.replay(+kn: Bd.Known, s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, +d: Bk.Def) -> Maybe<&2, Ob.Obj>:
+  Maybe.map(&2, List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Blocks.funs(bs)),
+    Side.replay(s, lg, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), Bd.Known.ifaces(kn))),
+      Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Bd.Known.ifaces(kn))), Bd.Def.code(Bd.Known.found(kn), Bd.Known.sigs(kn), d)))
+NEW
+def Known.replay(+kn: Bd.Known, s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, +d: Bk.Def) -> Maybe<&2, Ob.Obj>:
+  Maybe.map(&2, List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Blocks.funs(~Tune.limits(), bs)),
+    Side.replay(s, lg, Bd.Scope.infos(Bd.Scope.of(~Tune.limits(), Bd.Def.names(d), Bd.Known.ifaces(kn))),
+      Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Bd.Known.ifaces(kn))), Bd.Def.code(Bd.Known.found(kn), Bd.Known.sigs(kn), d)))
+LINES THAT DIFFER (- old, + new)
+-  Maybe.map(&2, List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Blocks.funs(bs)),
+-    Side.replay(s, lg, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), Bd.Known.ifaces(kn))),
++  Maybe.map(&2, List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Blocks.funs(~Tune.limits(), bs)),
++    Side.replay(s, lg, Bd.Scope.infos(Bd.Scope.of(~Tune.limits(), Bd.Def.names(d), Bd.Known.ifaces(kn))),
+IN THE LEAN COPY, every difference (2)
+  1 x  "Compiler/Select/impl_3a_Blocks.funs"  =>  "Compiler/Select/impl_3a_Blocks.funs.qv_1"
+  1 x  "Compiler/Build/impl_3a_Scope.of"  =>  "Compiler/Build/impl_3a_Scope.of.qv_1"
+==============================================================================================================
+Targets/Wasm/Build/spec: Side.replay    (buildVersion)
+WHY: Same meaning. The limits of the optimizer were constants inside of the compiler. They are now a parameter that is filled in when the book is written, and this def names the limits of WASM. The copy with these limits has the ending .qv_1. As Known.replay.
+OLD (7c949ef2)
+def Side.replay(s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Maybe<&2, List<&2, Fl.Block>>:
+  match s lg:
+    case Nt.Side.call{} Some{cs}:
+      Dr.Blocks.replayed(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(Fc.Def.size(d))))
+    case Nt.Side.value{} Some{cs}:
+      Dr.Blocks.replayed(Dr.Def.values(d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(Fc.Def.size(d))))
+    case s0 _:
+      Some{Opt.blocks(Bd.Side.opt(s0, 0n, ns, i, d))}
+NEW
+def Side.replay(s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Maybe<&2, List<&2, Fl.Block>>:
+  match s lg:
+    case Nt.Side.call{} Some{cs}:
+      Dr.Blocks.replayed(Dr.Def.calls(~Tune.limits(), d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(~Tune.limits(), Fc.Def.size(d))))
+    case Nt.Side.value{} Some{cs}:
+      Dr.Blocks.replayed(Dr.Def.values(~Tune.limits(), d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(~Tune.limits(), Fc.Def.size(d))))
+    case s0 _:
+      Some{Opt.blocks(Bd.Side.opt(~Tune.limits(), s0, 0n, ns, i, d))}
+LINES THAT DIFFER (- old, + new)
+-      Dr.Blocks.replayed(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(Fc.Def.size(d))))
++      Dr.Blocks.replayed(Dr.Def.calls(~Tune.limits(), d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(~Tune.limits(), Fc.Def.size(d))))
+-      Dr.Blocks.replayed(Dr.Def.values(d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(Fc.Def.size(d))))
++      Dr.Blocks.replayed(Dr.Def.values(~Tune.limits(), d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(~Tune.limits(), Fc.Def.size(d))))
+-      Some{Opt.blocks(Bd.Side.opt(s0, 0n, ns, i, d))}
++      Some{Opt.blocks(Bd.Side.opt(~Tune.limits(), s0, 0n, ns, i, d))}
+IN THE LEAN COPY, every difference (7)
+  1 x  "Compiler/Drive/impl_3a_Def.calls"  =>  "Compiler/Drive/impl_3a_Def.calls.qv_1"
+  2 x  "Compiler/Drive/impl_3a_Acts.of"  =>  "Compiler/Drive/impl_3a_Acts.of.qv_1"
+  3 x  "Compiler/Build/impl_3a_Side.opt"  =>  "Compiler/Build/impl_3a_Side.opt.qv_1"
+  1 x  "Compiler/Drive/impl_3a_Def.values"  =>  "Compiler/Drive/impl_3a_Def.values.qv_1"
+==============================================================================================================
+Targets/Wasm/Build/spec: Tried.made    (buildVersion)
+WHY: Same meaning. The limits of the optimizer were constants inside of the compiler. They are now a parameter that is filled in when the book is written, and this def names the limits of WASM. The copy with these limits has the ending .qv_1. The fuel is n or 0 as before.
+OLD (7c949ef2)
+def Tried.made(c: Tried, n: Nat, ds: List<&2, Bk.Def>) -> Made:
+  match c:
+    case Tried.book{}:
+      Made.book{Bd.Known.of(n, ds)}
+    case Tried.plain{}:
+      Made.book{Bd.Known.of(0n, ds)}
+    case Tried.none{}:
+      Made.none{}
+NEW
+def Tried.made(c: Tried, n: Nat, ds: List<&2, Bk.Def>) -> Made:
+  match c:
+    case Tried.book{}:
+      Made.book{Bd.Known.of(~Tune.limits(), n, ds)}
+    case Tried.plain{}:
+      Made.book{Bd.Known.of(~Tune.limits(), 0n, ds)}
+    case Tried.none{}:
+      Made.none{}
+LINES THAT DIFFER (- old, + new)
+-      Made.book{Bd.Known.of(n, ds)}
++      Made.book{Bd.Known.of(~Tune.limits(), n, ds)}
+-      Made.book{Bd.Known.of(0n, ds)}
++      Made.book{Bd.Known.of(~Tune.limits(), 0n, ds)}
+IN THE LEAN COPY, every difference (2)
+  2 x  "Compiler/Build/impl_3a_Known.of"  =>  "Compiler/Build/impl_3a_Known.of.qv_1"
+==============================================================================================================
+Targets/Wasm/Build/spec: every_function_has_the_right_origin    (buildVersion)
+WHY: Same meaning. Runtime.funs now takes the layout of the memory as a parameter that is filled in when the book is written, and the law names the layout of WASM. All else is the same. Approved with Q20.
+OLD (7c949ef2)
+law every_function_has_the_right_origin:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  exs c: Tried
+  exs ps: List<&2, Nu.Part>
+  Parts.are_made(ps, Tried.made(c, n, ds), Bd.Defs.of(ds)) &
+    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}]) == True{} : Bool} &
+    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}, ps}) &
+    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs()), n, ds)) ==
+      Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)} : Maybe<&2, List<&2, Function>>}
+NEW
+law every_function_has_the_right_origin:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  exs c: Tried
+  exs ps: List<&2, Nu.Part>
+  Parts.are_made(ps, Tried.made(c, n, ds), Bd.Defs.of(ds)) &
+    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}]) == True{} : Bool} &
+    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}, ps}) &
+    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds)) ==
+      Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)} : Maybe<&2, List<&2, Function>>}
+LINES THAT DIFFER (- old, + new)
+-    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}]) == True{} : Bool} &
+-    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}, ps}) &
+-    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs()), n, ds)) ==
+-      Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)} : Maybe<&2, List<&2, Function>>}
++    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}]) == True{} : Bool} &
++    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}, ps}) &
++    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds)) ==
++      Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)} : Maybe<&2, List<&2, Function>>}
+IN THE LEAN COPY, every difference (6)
+  6 x  "Compiler/Runtime/impl_3a_Runtime.funs"  =>  "Compiler/Runtime/impl_3a_Runtime.funs.qv_1"
+==============================================================================================================
+Targets/Wasm/Build/spec: the_log_is_the_truth    (buildVersion)
+WHY: Same meaning. The limits of the optimizer were constants inside of the compiler. They are now a parameter that is filled in when the book is written, and this def names the limits of WASM. The copy with these limits has the ending .qv_1. The compile and the replay name the same limits, and the replay has the fuel 0 as before. Approved with Q20.
+MAIN (44b0df73, src/Compiler/Wasm/Build/spec.bend)
+law the_log_is_the_truth:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +s: Nt.Side
+  for +d: Bk.Def
+  exs lg: Maybe<&2, List<&2, Dr.Choice>>
+  Log.Perm(Bui.Out.log(Bui.Known.out(Bd.Known.of(n, ds), s, d)), lg) &
+    {Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Bui.Out.obj(Bui.Known.out(Bd.Known.of(n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+OLD (7c949ef2)
+law the_log_is_the_truth:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +s: Nt.Side
+  for +d: Bk.Def
+  exs lg: Maybe<&2, List<&2, Dr.Choice>>
+  Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(Bd.Known.of(n, ds), s, d)), lg) &
+    {Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Bd.Known.of(n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+NEW
+law the_log_is_the_truth:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +s: Nt.Side
+  for +d: Bk.Def
+  exs lg: Maybe<&2, List<&2, Dr.Choice>>
+  Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(Bd.Known.of(~Tune.limits(), n, ds), s, d)), lg) &
+    {Known.replay(Bd.Known.of(~Tune.limits(), 0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Bd.Known.of(~Tune.limits(), n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+LINES THAT DIFFER (- old, + new)
+-  Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(Bd.Known.of(n, ds), s, d)), lg) &
+-    {Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Bd.Known.of(n, ds), s, d))} : Maybe<&2, Ob.Obj>}
++  Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(Bd.Known.of(~Tune.limits(), n, ds), s, d)), lg) &
++    {Known.replay(Bd.Known.of(~Tune.limits(), 0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Bd.Known.of(~Tune.limits(), n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+IN THE LEAN COPY, every difference (3)
+  3 x  "Compiler/Build/impl_3a_Known.of"  =>  "Compiler/Build/impl_3a_Known.of.qv_1"
+==============================================================================================================
+Targets/shared/build: Bytes.build.of.qvvvvvvv_1    (compileVersion)
+WHY: Same meaning. The text of the copy is the same but for the names of copies. The shared def got one more parameter, the limits, and its body gives them on.
+OLD (7c949ef2)
+def Bytes.build.of(~O: Data, ~R: Data, ~own: O -> R,
+  ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  +o: O, few: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
+  match few ds:
+    case False{} _:
+      status(own(o), Nt.Status.memory())
+    case True{} None{}:
+      status(own(o), Nt.Status.none())
+    case True{} Some{ds0}:
+      Book.build(~R, ~fast, ~plain, ~status, own(o), n, ds0)
+NEW
+def Bytes.build.of(~limits: Cfg.Limits, ~O: Data, ~R: Data, ~own: O -> R,
+  ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  +o: O, few: Bool, n: Nat, ds: Maybe<List<&2, Bk.Def>>) -> List<&2, Word(8n)>:
+  match few ds:
+    case False{} _:
+      status(own(o), Nt.Status.memory())
+    case True{} None{}:
+      status(own(o), Nt.Status.none())
+    case True{} Some{ds0}:
+      Book.build(~limits, ~R, ~fast, ~plain, ~status, own(o), n, ds0)
+LINES THAT DIFFER (- old, + new)
+-def Bytes.build.of(~O: Data, ~R: Data, ~own: O -> R,
++def Bytes.build.of(~limits: Cfg.Limits, ~O: Data, ~R: Data, ~own: O -> R,
+-      Book.build(~R, ~fast, ~plain, ~status, own(o), n, ds0)
++      Book.build(~limits, ~R, ~fast, ~plain, ~status, own(o), n, ds0)
+IN THE LEAN COPY, every difference (3)
+  1 x  «compileVersion.Targets/shared/build_3a_Bytes.build.of.qvvvvvv_1»  =>  «compileVersion.Targets/shared/build_3a_Bytes.build.of.qvvvvvvv_1»
+  1 x  "Targets/shared/build_3a_Bytes.build.of.qvvvvvv_1"  =>  "Targets/shared/build_3a_Bytes.build.of.qvvvvvvv_1"
+  1 x  "Targets/shared/build_3a_Book.build.qvvvv_2"  =>  "Targets/shared/build_3a_Book.build.qvvvvv_2"
+==============================================================================================================
+Targets/shared/build: Bytes.build.qvvvvvvv_1    (compileVersion)
+WHY: Same meaning. The text of the copy is the same but for the names of copies. The shared def got one more parameter, the limits, and its body gives them on.
+OLD (7c949ef2)
+def Bytes.build(~O: Data, ~R: Data, ~own: O -> R,
+  ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  o: O, n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Bytes.build.read(~O, ~R, ~own, ~fast, ~plain, ~status, o, Bd.Bytes.are_few(p, 0), n, p)
+NEW
+def Bytes.build(~limits: Cfg.Limits, ~O: Data, ~R: Data, ~own: O -> R,
+  ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  o: O, n: Nat, +p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Bytes.build.read(~limits, ~O, ~R, ~own, ~fast, ~plain, ~status, o, Bd.Bytes.are_few(p, 0), n, p)
+LINES THAT DIFFER (- old, + new)
+-def Bytes.build(~O: Data, ~R: Data, ~own: O -> R,
++def Bytes.build(~limits: Cfg.Limits, ~O: Data, ~R: Data, ~own: O -> R,
+-  Bytes.build.read(~O, ~R, ~own, ~fast, ~plain, ~status, o, Bd.Bytes.are_few(p, 0), n, p)
++  Bytes.build.read(~limits, ~O, ~R, ~own, ~fast, ~plain, ~status, o, Bd.Bytes.are_few(p, 0), n, p)
+IN THE LEAN COPY, every difference (3)
+  1 x  «compileVersion.Targets/shared/build_3a_Bytes.build.qvvvvvv_1»  =>  «compileVersion.Targets/shared/build_3a_Bytes.build.qvvvvvvv_1»
+  1 x  "Targets/shared/build_3a_Bytes.build.qvvvvvv_1"  =>  "Targets/shared/build_3a_Bytes.build.qvvvvvvv_1"
+  1 x  "Targets/shared/build_3a_Bytes.build.read.qvvvvvv_1"  =>  "Targets/shared/build_3a_Bytes.build.read.qvvvvvvv_1"
+==============================================================================================================
+Targets/shared/build: Bytes.build.read.qvvvvvvv_1    (compileVersion)
+WHY: Same meaning. The text of the copy is the same but for the names of copies. The shared def got one more parameter, the limits, and its body gives them on.
+OLD (7c949ef2)
+def Bytes.build.read(~O: Data, ~R: Data, ~own: O -> R,
+  ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  o: O, few: Bool, n: Nat, p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match few:
+    case False{}:
+      status(own(o), Nt.Status.memory())
+    case True{}:
+      Bytes.build.of(~O, ~R, ~own, ~fast, ~plain, ~status, o, True{}, n, Bk.Book.read(p))
+NEW
+def Bytes.build.read(~limits: Cfg.Limits, ~O: Data, ~R: Data, ~own: O -> R,
+  ~fast: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~plain: R -> Nm.Trie<Bk.Def> -> Bd.Known -> Maybe<&2, List<&2, Word(8n)>>,
+  ~status: R -> Nt.Wd -> List<&2, Word(8n)>,
+  o: O, few: Bool, n: Nat, p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match few:
+    case False{}:
+      status(own(o), Nt.Status.memory())
+    case True{}:
+      Bytes.build.of(~limits, ~O, ~R, ~own, ~fast, ~plain, ~status, o, True{}, n, Bk.Book.read(p))
+LINES THAT DIFFER (- old, + new)
+-def Bytes.build.read(~O: Data, ~R: Data, ~own: O -> R,
++def Bytes.build.read(~limits: Cfg.Limits, ~O: Data, ~R: Data, ~own: O -> R,
+-      Bytes.build.of(~O, ~R, ~own, ~fast, ~plain, ~status, o, True{}, n, Bk.Book.read(p))
++      Bytes.build.of(~limits, ~O, ~R, ~own, ~fast, ~plain, ~status, o, True{}, n, Bk.Book.read(p))
+IN THE LEAN COPY, every difference (3)
+  1 x  «compileVersion.Targets/shared/build_3a_Bytes.build.read.qvvvvvv_1»  =>  «compileVersion.Targets/shared/build_3a_Bytes.build.read.qvvvvvvv_1»
+  1 x  "Targets/shared/build_3a_Bytes.build.read.qvvvvvv_1"  =>  "Targets/shared/build_3a_Bytes.build.read.qvvvvvvv_1"
+  1 x  "Targets/shared/build_3a_Bytes.build.of.qvvvvvv_1"  =>  "Targets/shared/build_3a_Bytes.build.of.qvvvvvvv_1"
+==============================================================================================================
+THE SETTINGS (t4-review/settings.py): each field of Tune.limits() for WASM and SPIR-V, and the lines of main 44b0df73 with the number
+field                 WASM  SPIR-V  main
+inline.body            240     240  same       read by Body.limit
+                                    src/Compiler/Face/impl.bend:657: U32.to_nat(240)
+inline.term            600     600  same       read by Term.limit
+                                    src/Compiler/Face/impl.bend:660: U32.to_nat(600)
+inline.recursive        24      24  same       read by Body.rec.limit
+                                    src/Compiler/Face/impl.bend:722: 24n
+inline.recursive_term      48      48  same       read by Term.rec.limit
+                                    src/Compiler/Face/impl.bend:725: 48n
+template.names         512     512  same       read by Abs.limit
+                                    src/Compiler/Drive/impl.bend:1463: U32.to_nat(512)
+template.visits     100000  100000  same       read by Abs.fuel
+                                    src/Compiler/Drive/impl.bend:1582: 100000n
+template.read           64      64  same       read by Read.first
+                                    src/Compiler/Drive/impl.bend:1772: 64n
+template.memos           8       8  same       read by Memos.limit
+                                    src/Compiler/Drive/impl.bend:1817: 8n
+calls.literal           64      64  same       read by Lit.limit
+                                    src/Compiler/Drive/impl.bend:1908: Bool.any(Lit.is_number(v), u => Nat.is_lt(0n, Lit.left(v, 64n)))
+calls.copy               8       8  same       read by Code.limit
+                                    src/Compiler/Drive/impl.bend:1952: Nat.is_lt(0n, Code.left(c, 8n))
+calls.frames            12      12  same       read by Frs.room
+                                    src/Compiler/Drive/impl.bend:2286: 12n
+calls.jump              38      38  same       read by Jump.limit
+                                    src/Compiler/Drive/impl.bend:2377: 38n
+calls.closed            64      64  same       read by Closed.limit
+                                    src/Compiler/Drive/impl.bend:3636: Nat.is_le(n, 64n)
+calls.short            100     100  same       read by Body.short
+                                    src/Compiler/Drive/impl.bend:3671: U32.to_nat(100)
+search.held             48      48  same       read by Hold.limit
+                                    src/Compiler/Drive/impl.bend:4121: Tab.holds(48n, t, e, i)
+search.data             64      64  same       read by Data.limit
+                                    src/Compiler/Drive/impl.bend:4272: U32.to_nat(64)
+search.closure          96      96  same       read by Node.closure_limit
+                                    src/Compiler/Drive/impl.bend:4504: U32.to_nat(96)
+                                    src/Compiler/Drive/impl.bend:4506: U32.to_nat(96)
+                                    src/Compiler/Drive/impl.bend:4508: U32.to_nat(96)
+search.row             400     400  same       read by Node.row_limit
+                                    src/Compiler/Drive/impl.bend:4510: U32.to_nat(400)
+search.node             24      24  same       read by Node.limit
+                                    src/Compiler/Drive/impl.bend:4512: 24n
+search.arm              24      24  same       read by Arm.steps
+                                    src/Compiler/Drive/impl.bend:4730: 24n
+budget.block           256     256  same       read by Block.limit
+                                    src/Compiler/Drive/impl.bend:4835: U32.to_nat(256)
+budget.recall        10000   10000  same       read by Recall.reserve
+                                    src/Compiler/Drive/impl.bend:5172: U32.to_nat(10000)
+budget.guess           400     400  same       read by Guess.limit
+                                    src/Compiler/Drive/impl.bend:5384: Shape.then(Drive.guess(U32.to_nat(400), cx, St.act(cx, St.opened(s, y, z, k))),
+                                    src/Compiler/Drive/impl.bend:5684: Shape.then(Drive.guess(U32.to_nat(400), cx, St.act(cx, St.opened(s, y, z, k))),
+budget.cases             8       8  same       read by Wish.cases
+                                    src/Compiler/Drive/impl.bend:6324: 8n
+cost.growth           1000    1000  same       read by Growth.initial
+                                    src/Compiler/Drive/impl.bend:6454: Nat.add(U32.to_nat(1000), Nat.mul(8n, z))
+cost.growth_rate         8       8  same       read by Growth.rate
+                                    src/Compiler/Drive/impl.bend:6454: Nat.add(U32.to_nat(1000), Nat.mul(8n, z))
+cost.acts           100000  100000  same       read by Acts.initial
+                                    src/Compiler/Drive/impl.bend:6458: Nat.add(U32.to_nat(100000), Nat.mul(U32.to_nat(1000), z))
+cost.act_rate         1000    1000  same       read by Acts.rate
+                                    src/Compiler/Drive/impl.bend:6458: Nat.add(U32.to_nat(100000), Nat.mul(U32.to_nat(1000), z))
+scope                 1024    1024  same       read by Scope.room
+                                    src/Compiler/Build/impl.bend:167: U32.to_nat(1024)
+join                    24      24  same       read by Join.limit
+                                    src/Compiler/Select/impl.bend:1363: 24n
+30 fields, 0 not the same number at a place of main
+

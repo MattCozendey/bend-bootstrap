@@ -1,0 +1,45 @@
+after 12 stops {"handles":301,"privateMiB":125,"gpuMiB":0}
+after 24 stops {"handles":305,"privateMiB":141,"gpuMiB":0}
+after 36 stops {"handles":305,"privateMiB":140,"gpuMiB":0}
+after 48 stops {"handles":304,"privateMiB":128,"gpuMiB":0}
+after 60 stops {"handles":305,"privateMiB":135,"gpuMiB":0}
+after 72 stops {"handles":306,"privateMiB":126,"gpuMiB":0}
+after 84 stops {"handles":306,"privateMiB":129,"gpuMiB":0}
+ok   a new machine at once "84 of 84"
+ok   a stop does not wait for the build {"most":27.4,"middle":9.3}
+ok   handles and memory do not grow from stop 36 to stop 84 {"a":{"handles":305,"privateMiB":140,"gpuMiB":0},"b":{"handles":306,"privateMiB":129,"gpuMiB":0}}
+ok   a build to its end "halt"
+Intel: 4 checks, 0 failures
+Intel exit of the process during a build 1 (stopped): code 0, 2411 ms, leaves while it builds
+Intel exit of the process during a build 2 (not stopped): code 0, 1990 ms, leaves while it builds
+Intel exit of the process during a build 3 (stopped): code 0, 2166 ms, leaves while it builds
+Intel exit of the process during a build 4 (not stopped): code 0, 2021 ms, leaves while it builds
+Intel exit of the process during a build 5 (stopped): code 0, 2250 ms, leaves while it builds
+Intel exit of the process during a build 6 (not stopped): code 0, 2303 ms, leaves while it builds
+Intel exit of the process during a build 7 (stopped): code 0, 2022 ms, leaves while it builds
+Intel exit of the process during a build 8 (not stopped): code 0, 2366 ms, leaves while it builds
+Intel exit of the process during a build 9 (stopped): code 0, 2215 ms, leaves while it builds
+Intel exit of the process during a build 10 (not stopped): code 0, 1936 ms, leaves while it builds
+after 12 stops {"handles":399,"privateMiB":169,"gpuMiB":0}
+after 24 stops {"handles":499,"privateMiB":195,"gpuMiB":0}
+after 36 stops {"handles":590,"privateMiB":154,"gpuMiB":0}
+after 48 stops {"handles":689,"privateMiB":185,"gpuMiB":0}
+after 60 stops {"handles":785,"privateMiB":192,"gpuMiB":0}
+after 72 stops {"handles":883,"privateMiB":195,"gpuMiB":0}
+after 84 stops {"handles":979,"privateMiB":185,"gpuMiB":0}
+ok   a new machine at once "84 of 84"
+FAIL a stop does not wait for the build {"most":234,"middle":9.4}
+FAIL handles and memory do not grow from stop 36 to stop 84 {"a":{"handles":590,"privateMiB":154,"gpuMiB":0},"b":{"handles":979,"privateMiB":185,"gpuMiB":0}}
+ok   a build to its end "halt"
+NVIDIA: 4 checks, 2 failures
+NVIDIA exit of the process during a build 1 (stopped): code 0, 1918 ms, leaves while it builds
+NVIDIA exit of the process during a build 2 (not stopped): code 0, 1882 ms, leaves while it builds
+NVIDIA exit of the process during a build 3 (stopped): code 0, 2449 ms, leaves while it builds
+NVIDIA exit of the process during a build 4 (not stopped): code 0, 1888 ms, leaves while it builds
+NVIDIA exit of the process during a build 5 (stopped): code 0, 1160 ms, leaves while it builds
+NVIDIA exit of the process during a build 6 (not stopped): code 0, 930 ms, leaves while it builds
+NVIDIA exit of the process during a build 7 (stopped): code 0, 1395 ms, leaves while it builds
+NVIDIA exit of the process during a build 8 (not stopped): code 0, 1939 ms, leaves while it builds
+NVIDIA exit of the process during a build 9 (stopped): code 0, 2064 ms, leaves while it builds
+NVIDIA exit of the process during a build 10 (not stopped): code 0, 1185 ms, leaves while it builds
+exit 1, peak 402997248 bytes

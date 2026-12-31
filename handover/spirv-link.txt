@@ -1,0 +1,79 @@
+TRACK spirv-link: the linker half of the six SPIR-V laws about edits and the server
+
+STATE
+Branch merge/spirv-link, commit 348cca5c, joined with merge/main-line d9f93510. 13 new proof files in src/Targets/Spirv/Link/proofs and src/Targets/Spirv/Link/relocation.bend
+(byte copy from 3bc27aea of merge/3c-log). No law, spec, model, executed code, basal or .md file is changed. Nothing is imported from src/main.bend yet.
+Our own solver (GitHub), 0 not found:
+  homes.bend, pieces.bend, relocation.bend   whole book of d77d4b79: 83,736 of 83,736, 63 defs more than main-line
+  pieces_tree.bend, cells_row.bend, first_row.bend   root first_row.bend: 15,809 of 15,809
+  first_slots.bend, cells_link.bend, cells_place.bend, cells_same.bend   root cells_same.bend at a812e73d: 15,928 of 15,928
+Quick checker only: slot_sums.bend (43 ok, 0 fail).
+Not judged: first_moved.bend (only Sized, news.reals, news.funs, real.out, Turn passed the quick checker, each alone);
+  body_size.bend (an older form did not end; this form was never run); first_link.bend (never run, not even loaded: expect mistakes).
+What is proven:
+  homes        S1 to S5 of the border. The frame of boot is 0, the frame of turn is at most 8.
+  pieces       a function is cut into pieces (Split); their words, count, indexes; written pieces stand at their index (Holds).
+  pieces_tree  a merge keeps written pieces; the trees of all callers are well formed (Sites); a table without holes (NoGap).
+  cells_row    a row of cells (Row), its pieces (Frags), its names (Named); a new function goes to the end.
+  first_row    State, news.state, pack.state: Update.pack makes the row of boot, turn and all functions.
+  first_slots  puts.are: from an empty program the pieces give the places, labels and slots of the row. The names of slots differ.
+  cells_link, cells_place, cells_same   link.same: the slots link to the words of the functions with their gaps (Placed). labels.same: same labels, same order.
+               These also hold for rows with FREE cells, made for the later steps.
+  slot_sums    the tree of slots knows the words of the link and the largest frame.
+The law of the FIRST link is first.moved in first_link.bend: when the first step fits, the bytes of the host are Moved. It is written, NOT proven.
+
+IN WORK (where I stopped)
+1. body_size.bend: run it. The size of boot must be at most the width that Update.pack reserves (width.le). Counted by hand: second request 14 words, other requests 48,
+   the part after the registers 8, a register 6. If asked.weight fails, these numbers are the first suspect.
+2. first_moved.bend, then first_link.bend: run each def alone (spirv-link-times.sh) and repair. Then our solver with gh-roots.sh on first_link.bend and homes.bend.
+3. When accepted: add one import of the last file to src/main.bend and one short sentence in its comment (allowed by the supervisor), check the whole book,
+   send the supervisor the commit. He joins it alone, before S6 to S8.
+
+IDEAS
+S6, first link (fits == fresh fits, BOTH directions). Fits of first_link.bend is the test of the step. The fresh side is C.Bodies.bytes.of(Lk.Box{}, bs, C.Locals.few()).
+  Compare part by part: names twice = Fi.Free false (M.news.ends) against Lk.Bodies.unique; largest frame (slot_sums tops.same); Labels.fit of the same labels (labels.same);
+  size: the reserved room of boot is dropped when it would not fit (room in Update.pack), so 5 + words <= limit holds for one exactly when for the other.
+  Two things need a proof of their own: the count of pieces fits in 32 bits when the program fits (each made function has a word that is no call, so pieces < 2 * words),
+  and Tree.lack is false for every row. By reading: Rl.Fragment.target gives the word 0 for a call of a name that is not there, as the fresh linker does (Lk.Found),
+  and any other call goes to a slot of the row, so no slot is lacking and a dangling call makes neither side give up. If the proof shows a step that gives up
+  where the fresh one fits, it is a hidden loss: report it, do not add a premise.
+S7, one step. Invariant over a row cs WITH free cells: Row, Reals, names == lookups of Named; the slots of the old program are the pieces of cs with the calls through names;
+  places as the running sum (first piece = width, others 0); callers = the sites of cs (as a counted set); labels as counts (shared label_laws.bend), since their order differs.
+  Prove it for Relocation.free, write in place, write in a hole, append, then put.at, replace, edits, boot. A cell never changes its index, width or pieces: this is the key.
+  Every index has either a new piece in the changes, or its old piece whose target did not change. On a move or a deletion the merge with the callers brings the sites.
+  The end is the same as for the first link: Good, link.same and placed.pad take any row with Hole == 0, and boot is always the first cell (Update.finish packs otherwise).
+  The order of the functions differs from the fresh one: Order.swap and Order.then of relocation.bend. Labels.of needs the same labels in another order.
+  The size test after edits counts the gaps: Size.pack packs when 5 + total > limit, so a program with gaps never gives up where a packed one fits. By reading only.
+S7, a list: induction over Right. A pack gives the first link again, so it must hold for every host h. A step that does not fit starts again from nothing.
+S8: the plain or the status program for every host h. Status default Nil and Code.patches(b, Nil) differ, so it needs that the status program fits
+  (law program.status, src/Targets/Spirv/Build/proofs/status.bend). J.patches.full.fin in proofs/edit.bend gives the bytes of a full list of patches.
+Growth: by reading, Size.pack packs when live < 2 * gap, so there is no endless growth. Not measured.
+Dead ends and traps
+- Bytes of an incremental module are NOT equal to the fresh ones (room of boot, moved functions, gaps). Never state equality.
+- The old S6 was false for any objects: us = [A: None -> [f]], t = [B: None -> [f], A: [f] -> []]. The premise Made of the border repairs it.
+- Never compare two whole bodies of boot or turn in a proof: the offsets of the constants double at each instruction and the checker does not end.
+  State lemmas over variables and apply them. The registers of boot have a very large Nat (pages * words): do not compute it.
+- A nested pair pattern over a type that is itself in work does not infer: take it apart in a def of its own, or use K.p2.fst and K.p2.snd.
+- A match must stand before any local. A local that is a constructor or a rewrite needs its type. The name Set is taken by Base.
+- A check of the whole book says nothing about files that src/main.bend does not reach. Compare the number of defs and the bytes with main-line.
+- own.sh stops at "expected a def for this law (it is open)" for files that import Link/spec.bend: use gh-roots.sh for them.
+- Defs with many ~ parameters may be copied at each use (suspicion): in S6 to S8 use Out, Asked, Right of border.bend for the fixed target.
+
+OWED
+- By spirv-link to 3c-log: S6, S7, S8 of handover/spirv-link/3c-border/border.bend. S1 to S5 are done; fresh.bodies (S5) is written for Edits.new with ~O ~E ~mk as on main-line
+  and needs a small change for the -O form of 3c-log. Also a lemma: each object of Turns.homes(us) is Made, by induction over Right.
+- By 3c-log to spirv-link: the name of the SPIR-V form of fair.of / fair (prog_test.bend) for point 2 at the end of the border file; the commit of shared/parts.bend,
+  registry.bend, turns.bend, home_order.bend and Link/host.bend. S9 (the wire) and the last step (Fast and Same of edits.bend) wait for that join.
+- To the supervisor: the commit of the first link when our solver has accepted it.
+
+DECISIONS
+question 13  the relation Same / Chosen / From / Moved of relocation.bend; approved by the supervisor, NOT by the owner. Write it so.
+128          the border S1 to S8 and Asked, Right, Made, Fair stand.
+(no number)  Moved only together with From. No new premise. The ok of the step equals Fast in both directions. relocation.bend stays a byte copy that only proofs read.
+(no number)  no change of a law, spec.bend, model, executed code, basal file or .md file; ask with old and new text. No number above 1000 in a proof; use nums.bend.
+(no number)  keep proof text short: the source of the whole book is near the memory limit of our compiler.
+
+RUN (scripts in handover/spirv-link/, $REPOS = the folder of the repos; they need WSL and run.ps1 of the merge folder)
+  spirv-link-run.sh NAME FILE "'REGEX'"     quick checker, small slot       spirv-link-times.sh NAME FILE [REGEX]   each def alone, at most 45 s each
+  spirv-link-judge.sh NAME FILE..           our own solver (own.sh)         gh-roots.sh spirv-link COMMIT FILE.., gh-result.sh spirv-link-roots   our solver on GitHub
+  spirv-link-sync.sh                        makes the WSL copy; the submodule comes from its pin 6dda2093

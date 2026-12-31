@@ -1,0 +1,125 @@
+Windows free 1.096449E+10 B. bbmerge-4cf34756831e4e03a93285e50b774fea 1200M. WORKTREE. CHK_TIMEOUT=120 bash WSL_WORKTREE/.cache/merge/chkset.sh WSL_WORKTREE/.cache/merge/list-s1.txt
+start 2026-12-30T21:45:18-03:00
+synced /var/tmp/bbmerge-3cl-laws-WoKVxmwK
+PREFLIGHT OK: 0 issues across 57 file(s).
+== src/Incremental/Engine/proof.bend 
+DONE ok=7 fail=0 trusted=35975 in 4.2s
+== src/Incremental/Engine/proofs/all_facts.bend 
+DONE ok=21 fail=0 trusted=9100 in 0.3s
+== src/Incremental/Engine/proofs/all_labels.bend 
+DONE ok=30 fail=0 trusted=7231 in 0.1s
+== src/Incremental/Engine/proofs/all_laws.bend 
+DONE ok=9 fail=0 trusted=9151 in 0.0s
+== src/Incremental/Engine/proofs/all_on.bend 
+DONE ok=7 fail=0 trusted=6724 in 0.0s
+== src/Incremental/Engine/proofs/all_way.bend 
+DONE ok=11 fail=0 trusted=9089 in 0.4s
+== src/Incremental/Engine/proofs/host_fresh.bend 
+DONE ok=12 fail=0 trusted=9166 in 0.0s
+== src/Incremental/Engine/proofs/host_good.bend 
+DONE ok=40 fail=0 trusted=9698 in 0.4s
+== src/Incremental/Engine/proofs/host_module.bend 
+DONE ok=28 fail=0 trusted=10577 in 0.6s
+== src/Incremental/Engine/proofs/host_quiet.bend 
+DONE ok=1 fail=0 trusted=8993 in 0.0s
+== src/Incremental/Engine/proofs/host_same.bend 
+DONE ok=23 fail=0 trusted=8089 in 0.1s
+== src/Incremental/Engine/proofs/host_slot.bend 
+DONE ok=30 fail=0 trusted=9738 in 0.2s
+== src/Incremental/Engine/proofs/host_turn.bend 
+DONE ok=25 fail=0 trusted=8968 in 0.2s
+== src/Incremental/Engine/proofs/host_turns.bend 
+DONE ok=49 fail=0 trusted=10518 in 1.2s
+== src/Incremental/Engine/proofs/law_compile.bend 
+SLOW plain.good 6144ms
+DONE ok=40 fail=0 trusted=35534 in 6.9s
+== src/Incremental/Engine/proofs/laws.bend 
+DONE ok=43 fail=0 trusted=7364 in 0.1s
+== src/Incremental/Engine/proofs/one_facts.bend 
+DONE ok=27 fail=0 trusted=9198 in 0.2s
+== src/Incremental/Engine/proofs/one_module.bend 
+DONE ok=15 fail=0 trusted=9326 in 0.1s
+== src/Incremental/Engine/proofs/ops.bend 
+DONE ok=13 fail=0 trusted=6486 in 0.0s
+== src/Incremental/Engine/proofs/prog_held.bend 
+DONE ok=94 fail=0 trusted=11541 in 0.7s
+== src/Incremental/Engine/proofs/prog_items.bend 
+DONE ok=20 fail=0 trusted=6883 in 0.1s
+== src/Incremental/Engine/proofs/prog_laws.bend 
+DONE ok=23 fail=0 trusted=11604 in 1.4s
+== src/Incremental/Engine/proofs/prog_looked.bend 
+DONE ok=37 fail=0 trusted=7624 in 0.1s
+== src/Incremental/Engine/proofs/prog_test.bend 
+DONE ok=68 fail=0 trusted=11635 in 0.6s
+== src/Incremental/Engine/proofs/prog_walk.bend 
+DONE ok=34 fail=0 trusted=10883 in 0.3s
+== src/Incremental/Engine/proofs/quiet_code.bend 
+DONE ok=67 fail=0 trusted=10161 in 0.9s
+== src/Incremental/Engine/proofs/quiet_home.bend 
+DONE ok=25 fail=0 trusted=10327 in 0.6s
+== src/Incremental/Engine/proofs/quiet_label.bend 
+DONE ok=16 fail=0 trusted=7579 in 0.1s
+== src/Incremental/Engine/proofs/quiet_num.bend 
+DONE ok=17 fail=0 trusted=9738 in 0.4s
+== src/Incremental/Engine/proofs/quiet_out.bend 
+DONE ok=35 fail=0 trusted=7661 in 0.1s
+== src/Incremental/Engine/proofs/session.bend 
+DONE ok=59 fail=0 trusted=34375 in 1.3s
+== src/Incremental/Engine/proofs/turn_compile.bend 
+DONE ok=8 fail=0 trusted=11732 in 0.4s
+== src/Incremental/Engine/proofs/turn_homes.bend 
+DONE ok=49 fail=0 trusted=9033 in 0.5s
+== src/Incremental/Engine/proofs/turn_next.bend 
+DONE ok=10 fail=0 trusted=11966 in 0.8s
+== src/Incremental/Engine/proofs/turn_of.bend 
+DONE ok=32 fail=0 trusted=11681 in 0.7s
+== src/Incremental/Engine/proofs/turn_plain.bend 
+DONE ok=21 fail=0 trusted=11660 in 0.6s
+== src/Incremental/Engine/proofs/turns.bend 
+DONE ok=17 fail=0 trusted=7085 in 0.0s
+== src/Session/Server/proof.bend 
+DONE ok=36 fail=0 trusted=36735 in 5.3s
+== src/Session/Server/proofs/engine.bend 
+DONE ok=19 fail=0 trusted=35901 in 1.0s
+== src/Session/Server/proofs/logs.bend 
+CHK.SH: KILLED (RSS 1083168KB > 1070000KB). The last CHECK line above is the culprit.
+error: script "chkdefs" was terminated by signal SIGTERM (Polite quit request)
+FAILED src/Session/Server/proofs/logs.bend (last: CHECK made.tells)
+== src/Session/Server/proofs/sized.bend 
+DONE ok=23 fail=0 trusted=11469 in 0.3s
+== src/Targets/shared/proofs/home_map.bend 
+DONE ok=4 fail=0 trusted=5859 in 0.1s
+== src/Targets/shared/proofs/registry.bend 
+DONE ok=55 fail=0 trusted=5721 in 0.1s
+== src/Targets/shared/proofs/turns.bend 
+DONE ok=26 fail=0 trusted=5833 in 0.1s
+== src/Targets/Wasm/Build/proofs/plain_names.bend 
+DONE ok=22 fail=0 trusted=10230 in 0.9s
+== src/Targets/Wasm/Link/proofs/num_again.bend 
+DONE ok=51 fail=0 trusted=7434 in 0.1s
+== src/Targets/Wasm/Link/proofs/num_count.bend 
+DONE ok=11 fail=0 trusted=6787 in 0.0s
+== src/Targets/Wasm/Link/proofs/num_edit.bend 
+DONE ok=52 fail=0 trusted=6649 in 0.3s
+== src/Targets/Wasm/Link/proofs/num_many.bend 
+DONE ok=56 fail=0 trusted=7974 in 0.2s
+== src/Targets/Wasm/Link/proofs/num_mem.bend 
+DONE ok=27 fail=0 trusted=6759 in 0.3s
+== src/Targets/Wasm/Link/proofs/num_members.bend 
+DONE ok=56 fail=0 trusted=8391 in 0.5s
+== src/Targets/Wasm/Link/proofs/num_moving.bend 
+DONE ok=69 fail=0 trusted=6949 in 0.1s
+== src/Targets/Wasm/Link/proofs/num_new.bend 
+DONE ok=20 fail=0 trusted=7846 in 0.1s
+== src/Targets/Wasm/Link/proofs/num_old.bend 
+DONE ok=40 fail=0 trusted=7265 in 0.1s
+== src/Targets/Wasm/Link/proofs/num_pages.bend 
+DONE ok=114 fail=0 trusted=7066 in 0.4s
+== src/Targets/Wasm/Link/proofs/num_step.bend 
+DONE ok=13 fail=0 trusted=7526 in 0.2s
+== src/Targets/Wasm/Link/proofs/num_whole.bend 
+DONE ok=55 fail=0 trusted=8295 in 0.4s
+oom_kill 0
+exit 1 at 2026-12-30T21:53:54-03:00
+1212473344
+SMALL memory limit reached (1200M scope or RSS guard). No proof verdict. Retrying the same command with -Light.

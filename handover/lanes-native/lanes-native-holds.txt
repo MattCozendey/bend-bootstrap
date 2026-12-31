@@ -1,0 +1,31 @@
+WHICH FORM OF HOLDS COVERS TODAY'S FREEZE AND THE SHARED STOP. lanes-native, 2026-12-30, after reading lanes-stop.txt and gc_spec.bend. By reading; nothing proven.
+
+SHORT: one more list of cells, "far", besides new and old. Lane 0 needs it empty, always. Only helpers have far cells. The stop is then the full collection of one lane, on a
+heap without far cells, and today's text covers it in principle.
+
+WHY LANE 0 NEEDS NOTHING NEW
+  Today's old space has a mark (Spots.aged, Spots.gen in gc_spec.bend): cells below it are not young, point to no young cell, and a collection of the young part does not move
+  them. That is what "shown" asks for. In the new layout all pieces lie between Layout.old and Reg.old, so below the mark.
+    - shown cells of lane 0: cells below the mark.
+    - a taken result: its cells lie in a piece, so also below the mark. The list of the old space gets longer by them. Gaps are allowed: Spots.fit asks for order and no
+      overlap, not for cells side by side.
+    - the stop: the mark goes back to Layout.old and the full collection runs. It moves shown cells and taken results and corrects every pointer.
+WHAT A HELPER NEEDS
+  Its own nursery and old space lie in its piece. It also points to cells of others, below its piece and above it. These cannot be in its old list, which must lie between the start
+  of its old space and its top. So Holds.at gets a third case beside new and old:
+    a pointer to a cell of far: the cell lies outside the piece of this lane, and what it points to is in far again, or it is the bottom frame.
+  New and old cells may point to far cells. No collection of this lane moves or changes a far cell.
+AT A JOIN, for owner and helper: the cells that hold the value are below the helper's mark and become cells below the mark of lane 0, or far cells of an owner that is a helper.
+  The value itself does not change. This is lanes_memory.bend with other lists.
+AT A STOP: helpers forget all, so no far list survives it. Nothing says "a shown cell never moves"; the text says "no collection of a lane moves its far cells or the cells below
+  its mark", and only the full collection of lane 0, when nobody else has work, takes the mark back.
+
+WHAT IT CHANGES IN THE OLD FILES
+  Holds.at, Holds and Holds.all get one argument more, with Nil for one lane; Keeps gets "the far cells have the same words". Live says that far cells lie outside [start, end).
+  I prefer the argument inside the list old (a second mark) if it can be done: then no signature changes. I have not found such a form yet; far cells above the top break the order
+  of Spots.aged.
+WHAT TODAY'S TEXT DOES NOT GIVE, and must be written new
+  1. The bounds on room: they count from Layout.old to the top, so they count the gaps in the pieces. This is the "minus the gaps" of the design.
+  2. A checkpoint: the bound for one lane from any collected state. The design names this itself as its weak place. I agree: it is the part that could still fail.
+  3. Arrays, step 2: a word of an array may cross. Then Crosses in lanes_spec.bend must be weaker. The proofs of the three laws do not use Crosses, so only its text changes;
+     shown_words_hold (lanes_memory.bend) needs a second form, for a time without a sweep.

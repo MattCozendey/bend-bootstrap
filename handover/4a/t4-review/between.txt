@@ -1,0 +1,13 @@
+WASM below 1250 | of the 21 21 | between 223 | recurse 12 | take a function 0 | have a lambda or pass one 59 | take or pass 59 | lines 1789
+  by file {'exec.bend': 139, 'impl.bend': 40, 'float.bend': 23, 'int.bend': 21}
+  recurse: ['Int.mod_width.go', 'Int.shr_s.loop', 'Wasm.call.go', 'Wasm.elems', 'Wasm.eval.go', 'Wasm.globals', 'Wasm.init.datas', 'Wasm.init.elems', 'Wasm.relaxed.choices', 'Wasm.run_session.turn', 'Wasm.tables', 'Wasm.values']
+  take a function: []
+  biggest: [(122, 'Wasm.step.instr'), (52, 'Wasm.v2'), (40, 'Wasm.ibinop'), (32, 'Wasm.v.irelop'), (23, 'Float.add.class'), (22, 'Wasm.v1'), (20, 'Wasm.run_session.turn'), (20, 'Wasm.iunop64'), (18, 'Wasm.v.relaxed_min'), (18, 'Wasm.v.relaxed_max'), (18, 'Wasm.v.funop'), (18, 'Wasm.run_session.made'), (18, 'Wasm.rel'), (18, 'Wasm.op')]
+  shared only: ['Float.add', 'Float.add.class', 'Float.eq', 'Float.fma', 'Float.ge', 'Float.gt', 'Float.integral', 'Float.integral.class', 'Float.le', 'Float.lt', 'Float.max', 'Float.min', 'Float.ne', 'Float.pmax', 'Float.pmin', 'Float.sub', 'Float.sum', 'Float.to_int', 'Float.to_int.of', 'Float.trunc_s', 'Float.trunc_sat_s', 'Float.trunc_sat_u', 'Float.trunc_u', 'Int.add_sat_s', 'Int.add_sat_u', 'Int.clz', 'Int.is_ge_s', 'Int.is_gt_s', 'Int.is_le_s', 'Int.is_lt_s', 'Int.max_s', 'Int.min_s', 'Int.mod_width', 'Int.mod_width.go', 'Int.narrow', 'Int.q15mulr_sat_s', 'Int.rotl', 'Int.rotr', 'Int.shl', 'Int.shr_s', 'Int.shr_s.loop', 'Int.shr_u', 'Int.sub_sat_s', 'Int.sub_sat_u']
+SPIR-V below 730 | of the 21 13 | between 56 | recurse 6 | take a function 1 | have a lambda or pass one 12 | take or pass 12 | lines 549
+  by file {'int.bend': 5, 'lane.bend': 5, 'impl.bend': 8, 'float.bend': 8, 'value.bend': 17, 'dispatch.bend': 3, 'decode.bend': 6, 'f32.bend': 2, 'valid.bend': 2}
+  recurse: ['Head.go', 'Int.shr_s.loop', 'Spirv.go', 'Spirv.parts', 'Vals.one', 'Vals.two']
+  take a function: ['Lane.atomic.at']
+  biggest: [(60, 'Scalar.one'), (34, 'Float.two'), (34, 'Atomic.next'), (30, 'Val.apply'), (30, 'Lane.run'), (26, 'Int.two'), (26, 'Env.step.const.of'), (24, 'Int.test'), (23, 'Float.add.class'), (20, 'Scalar.two'), (12, 'Spirv.step'), (10, 'Lane.step'), (10, 'Int.shift.if'), (10, 'Head.go')]
+  shared only: ['Float.add', 'Float.add.class', 'Float.sub', 'Float.sum', 'Float.to_int', 'Float.to_int.of', 'Float.trunc_s', 'Float.trunc_u', 'Float32.add', 'Float32.sub', 'Int.is_ge_s', 'Int.is_gt_s', 'Int.is_le_s', 'Int.is_lt_s', 'Int.shr_s.loop']
+both together 266

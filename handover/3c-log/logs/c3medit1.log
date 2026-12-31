@@ -1,0 +1,95 @@
+Windows free 7.383028E+09 B. bbmerge-c87a7c887bca4b8daac3a607fa87a53a 3400M. WORKTREE. CHK_TIMEOUT=120 bash WSL_WORKTREE/.cache/merge/chkset.sh WSL_WORKTREE/.cache/merge/list-edit1.txt
+start 2026-12-30T20:55:41-03:00
+synced /var/tmp/bbmerge-3cl-laws-WoKVxmwK
+PREFLIGHT OK: 0 issues across 76 file(s).
+== src/Demand/proof.bend 
+SLOW spec:why_path_is_valid 42013ms
+DONE ok=70 fail=0 trusted=22183 in 42.2s
+== src/Incremental/Engine/core.bend 
+DONE ok=220 fail=0 trusted=4896 in 0.2s
+== src/Incremental/Engine/impl.bend 
+DONE ok=100 fail=0 trusted=5775 in 0.1s
+== src/Incremental/Engine/proof.bend 
+DONE ok=7 fail=0 trusted=35580 in 1.8s
+== src/Incremental/Engine/proofs/all_labels.bend 
+DONE ok=30 fail=0 trusted=6767 in 0.1s
+== src/Incremental/Engine/proofs/all_on.bend 
+DONE ok=7 fail=0 trusted=6260 in 0.0s
+== src/Incremental/Engine/proofs/any.bend 
+DONE ok=10 fail=0 trusted=5208 in 0.1s
+== src/Incremental/Engine/proofs/group_work.bend 
+DONE ok=26 fail=0 trusted=35395 in 0.3s
+== src/Incremental/Engine/proofs/host_fresh.bend 
+DONE ok=12 fail=0 trusted=8709 in 0.0s
+== src/Incremental/Engine/proofs/host_kept.bend 
+DONE ok=22 fail=0 trusted=9016 in 0.1s
+== src/Incremental/Engine/proofs/host_step.bend 
+DONE ok=28 fail=0 trusted=8462 in 0.3s
+== src/Incremental/Engine/proofs/host_turn.bend 
+DONE ok=25 fail=0 trusted=8507 in 0.2s
+== src/Incremental/Engine/proofs/host_turns.bend 
+DONE ok=49 fail=0 trusted=10123 in 1.2s
+== src/Incremental/Engine/proofs/law_compile.bend 
+DONE ok=40 fail=0 trusted=35139 in 2.7s
+== src/Incremental/Engine/proofs/laws.bend 
+DONE ok=43 fail=0 trusted=6900 in 0.1s
+== src/Incremental/Engine/proofs/one_module.bend 
+DONE ok=15 fail=0 trusted=8869 in 0.1s
+== src/Incremental/Engine/proofs/one_tries.bend 
+DONE ok=33 fail=0 trusted=6661 in 0.3s
+== src/Incremental/Engine/proofs/prog_held.bend 
+DONE ok=94 fail=0 trusted=11139 in 0.4s
+== src/Incremental/Engine/proofs/prog_items.bend 
+DONE ok=21 fail=0 trusted=7061 in 0.1s
+== src/Incremental/Engine/proofs/prog_laws.bend 
+DONE ok=23 fail=0 trusted=11270 in 0.9s
+== src/Incremental/Engine/proofs/prog_looked.bend 
+DONE ok=37 fail=0 trusted=7222 in 0.0s
+== src/Incremental/Engine/proofs/prog_one.bend 
+DONE ok=47 fail=0 trusted=6943 in 0.1s
+== src/Incremental/Engine/proofs/prog_search.bend 
+DONE ok=25 fail=0 trusted=6943 in 0.2s
+== src/Incremental/Engine/proofs/prog_test.bend 
+DONE ok=68 fail=0 trusted=11233 in 0.2s
+== src/Incremental/Engine/proofs/prog_walk.bend 
+DONE ok=33 fail=0 trusted=10550 in 0.2s
+== src/Incremental/Engine/proofs/quiet_code.bend 
+DONE ok=67 fail=0 trusted=9766 in 0.4s
+== src/Incremental/Engine/proofs/quiet_home.bend 
+DONE ok=25 fail=0 trusted=9932 in 0.3s
+== src/Incremental/Engine/proofs/quiet_num.bend 
+DONE ok=17 fail=0 trusted=9281 in 0.2s
+== src/Incremental/Engine/proofs/quiet_out.bend 
+DONE ok=35 fail=0 trusted=7259 in 0.1s
+== src/Incremental/Engine/proofs/session.bend 
+DONE ok=59 fail=0 trusted=33980 in 0.7s
+== src/Incremental/Engine/proofs/tab_books.bend 
+DONE ok=23 fail=0 trusted=6477 in 0.2s
+== src/Incremental/Engine/proofs/turn_compile.bend 
+DONE ok=8 fail=0 trusted=11398 in 0.3s
+== src/Incremental/Engine/proofs/turn_homes.bend 
+DONE ok=49 fail=0 trusted=8576 in 0.2s
+== src/Incremental/Engine/proofs/turn_lock.bend 
+DONE ok=33 fail=0 trusted=7647 in 0.4s
+== src/Incremental/Engine/proofs/turn_new.bend 
+DONE ok=19 fail=0 trusted=7694 in 0.2s
+== src/Incremental/Engine/proofs/turn_next.bend 
+DONE ok=10 fail=0 trusted=11632 in 0.7s
+== src/Incremental/Engine/proofs/turn_of.bend 
+DONE ok=32 fail=0 trusted=11347 in 0.6s
+== src/Incremental/Engine/proofs/turn_plain.bend 
+DONE ok=21 fail=0 trusted=11326 in 0.5s
+== src/Incremental/Engine/proofs/turns.bend 
+DONE ok=17 fail=0 trusted=6621 in 0.0s
+== src/Incremental/Engine/spirv.bend 
+DONE ok=9 fail=0 trusted=5690 in 0.1s
+== src/Session/Server/proof.bend 
+DONE ok=36 fail=0 trusted=36340 in 2.7s
+== src/Session/Server/proofs/engine.bend 
+DONE ok=19 fail=0 trusted=35506 in 0.4s
+== src/Session/Server/proofs/last.bend 
+DONE ok=20 fail=0 trusted=9193 in 1.1s
+== src/Session/Server/proofs/logs.bend 
+Terminated
+exit 0 at 2026-12-30T21:02:13-03:00
+3228180480

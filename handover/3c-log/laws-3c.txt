@@ -1,0 +1,1346 @@
+Track 3c. The laws about the server and its log, one by one
+===========================================================
+
+Compared: main = 44b0df73, the branch = e1acaabf, now = merge/3c-log.
+Part A: the ten WASM laws. Part B: the laws of SPIR-V. Part C: each definition below a law whose
+text is not the one of main. Part D: what a pair of targets would owe. Not built.
+
+How "the same or stronger" is meant. A law here says the same as on main when its text is the same,
+and each definition below it is the same or unfolds to the same term. Where a definition moved to a
+shared file, the old name is still there and calls the shared one with the operations of WASM. So
+Bend itself sees the old sentence.
+The product code below the laws (engine, server, linker, optimizer) is another one than on main. The
+laws speak about the code that runs now. They are proven again for it.
+
+What is checked at this moment (30 December, 20:55, commit ba0277ea)
+  With the TypeScript checker, no failure: all ten WASM laws as uses of the shared statements (c3muses1,
+  c3muses2, c3musers1, c3mfin2), and the SPIR-V laws the_log_is_the_truth, a_module_has_a_last_part and
+  edit_advances_revision.
+  With our own solver (c3morigsv3, a book below some roots): the SPIR-V law
+  every_function_has_the_right_origin with fell and build.same, which the TypeScript checker cannot finish.
+  The Lean kernel has judged nothing of this yet, and the whole book of this branch waits for GitHub.
+  Read by the supervisor and accepted: decision 110 (laws 1 to 10, and the six open sentences of part B).
+  "Same body" in part C is a comparison of the texts by a script.
+  That Right of the branch means the same as Module.Right of main (laws 2 and 3) is proven, both ways:
+  .cache/merge/old-texts/module.bend of track 4a, to_old and to_new, for all bytes. The TypeScript
+  checker accepts both (t4old10.log).
+
+One premise is in many laws: Requests.have_halt(before) == False. It is on main too. After a halt
+there is no server to ask.
+
+
+==========================================================================================
+LAW 1. incremental_equals_fresh
+==========================================================================================
+
+Text on main (src/Incremental/Engine/spec.bend):
+law incremental_equals_fresh:
+  for +o: Bd.Own
+  for +n: Nat
+  for +xs: List<&2, Step>
+  for +ds: List<&2, Bk.Def>
+  for +same: Books.same(ds, Book.steps(xs, Nil{}))
+  {Session.module(Session.steps(xs, Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}})) == Bui.Book.build(Bui.Own.runtime(o), n, ds) : List<&2, Word(8n)>}
+
+Text on the branch (src/Incremental/Engine/spec.bend): the same, word for word.
+
+Text now (src/Incremental/Engine/spec.bend): the same as on main, word for word.
+
+Definitions of the specification below it, main against now (names of files and aliases left out):
+  same text: Session.module, Session.steps, Session, Host.join, Session.pieces, Session.compiled, Host.patches
+  other text: Step, Books.same, Book.steps, Host.count, Host.row, Host.pieces   (see part C)
+  moved or gone: Books.agree, Book.names, Host.count.if, Host.at, Host.at.if, Piece.is, Piece.bytes   (see part C)
+  named outside the specification files, only on main: Book.apply_deltas, Book.get, DefDelta
+  named outside the specification files, only now: Book.steps, Books.same, Host.count, Host.pieces, Host.row, Step
+  new: none
+
+Why it is the same: same text. Step, Book.steps, Books.same and the rules of the host are now in
+shared files with the bodies of main. The WASM law is a use of the shared G.Incremental with
+After, Fresh and Same (bytes are equal) of WASM: Incremental/Engine/proof.bend, incremental().
+Attempts to break it:
+  vacuous?            no. The only premise is that ds has the same defs as the book of the steps.
+                      ds = that book always satisfies it.
+  a server that lies? the law is about the engine and the bytes the host put together. An engine that
+                      sends too little, or old code, gives other bytes than a fresh compile.
+  empty edit          xs = [load ds, compile, edit [], compile]: the module must still be the fresh one.
+  removed function    the book of the steps does not have it, so the fresh module does not. Old code
+                      that stays behind makes the bytes different.
+  renamed function    one def goes, one comes. Same argument.
+  no target feature   ds = [] and a book with no main are inside the range. The fresh module is then
+                      the one that ends at once, and the law asks for its bytes.
+
+
+==========================================================================================
+LAW 2. incremental_is_right
+==========================================================================================
+
+Text on main (src/Compiler/Wasm/spec.bend):
+law incremental_is_right:
+  for +o: Bd.Own
+  for +n: Nat
+  for +xs: List<&2, Is.Step>
+  for +p: List<&2, Word(8n)>
+  for +ds: List<&2, Bk.Def>
+  for +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}
+  for +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}
+  for +same: Is.Books.same(ds, Is.Book.steps(xs, Nil{}))
+  Sp.Module.Right(Is.Session.module(Is.Session.steps(xs, Is.Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}})), p)
+
+Text on the branch (src/Targets/Wasm/spec.bend): 
+law incremental_is_right:
+  for +o: Bd.Own
+  for +n: Nat
+  for +xs: List<&2, Is.Step>
+  for +p: List<&2, Word(8n)>
+  for +ds: List<&2, Bk.Def>
+  for +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}
+  for +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}
+  for +same: Is.Books.same(ds, Is.Book.steps(xs, Nil{}))
+  Right(Is.Session.module(Is.Session.steps(xs, Is.Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}})), p)
+
+Text now (src/Targets/Wasm/spec.bend): the same as on the branch, word for word.
+
+Definitions of the specification below it, main against now (names of files and aliases left out):
+  same text: Session.module, Session.steps, Session, Host.join, Session.pieces, Session.compiled, Host.patches
+  other text: Step, Books.same, Book.steps, Host.count, Host.row, Host.pieces   (see part C)
+  moved or gone: Module.Right, Books.agree, Book.names, Module.NoWrongTrace, Module.NoOtherFailure, Module.EnoughMemory, Module.InSubset, Module.NoWrongTrace.at, Session.outcome_of, Module.InSubset.at, Host.count.if, Host.at, Host.at.if, Piece.is, Piece.bytes   (see part C)
+  named outside the specification files, only on main: Book.apply_deltas, Book.get, DefDelta, Wasm.SessionOutcome
+  named outside the specification files, only now: Book.steps, Books.same, Host.count, Host.pieces, Host.row, Outcome, Step
+  new: Right, Engine.pages, Engine.is_open, Outcome.is_limit, Pages.are_enough, Bytes, NoWrongTrace, NoOtherFailure, EnoughMemory, InSubset, Engine.is_open.of, Outcome.of
+
+Why it is the same: main says Module.Right, the branch says Right of the shared T.Right. This change is
+from the branch, not from this track (it belongs to the law `right` of the target). Track 3c did not
+change the text. Each of the two claims gives the other one: old-texts/module.bend, to_old and to_new. The law is a use of G.Incremental.right: Targets/Wasm/proof.bend, incremental().
+Attempts to break it:
+  vacuous?            the premises are: p is a small book, and ds has the defs of the steps. Any book
+                      that a user sends satisfies them.
+  a server that lies? Right runs the bytes. Wrong bytes give a wrong trace or a wrong failure.
+  empty edit, removed function, renamed function: as in law 1. p is the final book in each case.
+  no target feature   a program that asks for nothing is a session of one turn, and Right covers it.
+
+
+==========================================================================================
+LAW 3. a_client_has_a_right_module
+==========================================================================================
+
+Text on main (src/Compiler/Wasm/spec.bend):
+law a_client_has_a_right_module:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Sv.Bytes()>
+  for +after: List<&2, Sv.Bytes()>
+  for +p: Sv.Bytes()
+  for +ds: Sv.Book()
+  for once: {Sv.Requests.have_compile(after) == False{} : Bool}
+  for done: {Sv.Replies.are_done(Sv.Server.replies(t, o, n, List.append(&2, Sv.Bytes(), before, Con{Sv.Compile(), after}))) == True{} : Bool}
+  for small: {Sv.Replies.are_small(Sv.Server.replies(t, o, n, List.append(&2, Sv.Bytes(), before, Con{Sv.Compile(), after}))) == True{} : Bool}
+  for +read: {Bk.Book.read(p) == Some{ds} : Maybe<Sv.Book()>}
+  for +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}
+  for +same: Is.Books.same(ds, Sv.Requests.book(before, Nil{}))
+  Sp.Module.Right(Sv.Client.module(Sv.Server.replies(t, o, n, List.append(&2, Sv.Bytes(), before, Con{Sv.Compile(), after}))), p)
+
+Text on the branch (src/Targets/Wasm/spec.bend): 
+law a_client_has_a_right_module:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Sv.Bytes()>
+  for +after: List<&2, Sv.Bytes()>
+  for +p: Sv.Bytes()
+  for +ds: Sv.Book()
+  for once: {Sv.Requests.have_compile(after) == False{} : Bool}
+  for done: {Sv.Replies.are_done(Sv.Server.replies(t, o, n, List.append(&2, Sv.Bytes(), before, Con{Sv.Compile(), after}))) == True{} : Bool}
+  for small: {Sv.Replies.are_small(Sv.Server.replies(t, o, n, List.append(&2, Sv.Bytes(), before, Con{Sv.Compile(), after}))) == True{} : Bool}
+  for +read: {Bk.Book.read(p) == Some{ds} : Maybe<Sv.Book()>}
+  for +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}
+  for +same: Is.Books.same(ds, Sv.Requests.book(before, Nil{}))
+  Right(Sv.Client.module(Sv.Server.replies(t, o, n, List.append(&2, Sv.Bytes(), before, Con{Sv.Compile(), after}))), p)
+
+Text now (src/Targets/Wasm/spec.bend): the same as on the branch, word for word.
+
+Definitions of the specification below it, main against now (names of files and aliases left out):
+  same text: Bytes, Book, Requests.have_compile, Replies.are_done, Compile, Replies.are_small, Requests.book, Client.module, Cmd.is_compile, Reply.is_last, Live.replies, Letter, Cmd.book, Host.join, Book.loaded, Book.upserted, Book.takes
+  other text: Server.replies, Books.same, Client.pieces, Host.count, Host.row   (see part C)
+  moved or gone: Module.Right, Books.agree, Book.names, Module.NoWrongTrace, Module.NoOtherFailure, Module.EnoughMemory, Module.InSubset, Module.NoWrongTrace.at, Session.outcome_of, Module.InSubset.at, Host.pieces, Reply.pieces, Host.count.if, Host.at, Reply.pieces.if, Host.at.if, Piece.is, Pieces.read, Piece.bytes, Number.of   (see part C)
+  named outside the specification files, only on main: Book.get, Wasm.SessionOutcome
+  named outside the specification files, only now: Books.same, Client.pieces, Host.count, Host.row, Outcome
+  new: Right, Engine.pages, Engine.is_open, Outcome.is_limit, Pages.are_enough, NoWrongTrace, NoOtherFailure, EnoughMemory, InSubset, Engine.is_open.of, Outcome.of
+
+Why it is the same: as law 2. It is a use of G.Client.right: Targets/Wasm/proof.bend, client().
+Attempts to break it:
+  vacuous?            it asks that the replies are done and small. Law a_module_has_a_last_part says
+                      that they get done. That each reply is small has no law of its own. It was so on
+                      main, and it is not weaker here.
+  a server that lies? the module is read from the bytes on the wire, with the client's own reader. A
+                      reply M that comes too early gives a module with missing parts, and Right fails.
+  edits after C       they are in `after`, and must not show. The law asks for the book at C.
+  empty edit, removed function, renamed function: all are requests in `before`.
+
+
+==========================================================================================
+LAW 4. a_client_has_the_fresh_module
+==========================================================================================
+
+Text on main (src/Session/Server/spec.bend):
+law a_client_has_the_fresh_module:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for +after: List<&2, Bytes()>
+  for once: {Requests.have_compile(after) == False{} : Bool}
+  for done: {Replies.are_done(Server.replies(t, o, n, List.append(&2, Bytes(), before, Con{Compile(), after}))) == True{} : Bool}
+  for small: {Replies.are_small(Server.replies(t, o, n, List.append(&2, Bytes(), before, Con{Compile(), after}))) == True{} : Bool}
+  {Client.module(Server.replies(t, o, n, List.append(&2, Bytes(), before, Con{Compile(), after}))) == Bui.Book.build(Bui.Own.runtime(o), n, Requests.book(before, Nil{})) : Bytes()}
+
+Text on the branch (src/Session/Server/spec.bend): the same, word for word.
+
+Text now (src/Session/Server/spec.bend): the same as on main, word for word.
+
+Definitions of the specification below it, main against now (names of files and aliases left out):
+  same text: Bytes, Requests.have_compile, Replies.are_done, Compile, Replies.are_small, Client.module, Requests.book, Cmd.is_compile, Reply.is_last, Live.replies, Letter, Host.join, Book, Cmd.book, Book.loaded, Book.upserted, Book.takes
+  other text: Server.replies, Client.pieces, Host.count, Host.row   (see part C)
+  moved or gone: Host.pieces, Reply.pieces, Host.count.if, Host.at, Reply.pieces.if, Host.at.if, Piece.is, Pieces.read, Piece.bytes, Number.of   (see part C)
+  named outside the specification files, only on main: none
+  named outside the specification files, only now: Client.pieces, Host.count, Host.row
+  new: none
+
+Why it is the same: same text. It is a use of G.Client.fresh with the operations of WASM:
+Session/Server/proof.bend, fresh().
+Attempts to break it: as law 3. This one asks for equal bytes, so a module that only works as well
+as the fresh one is not enough.
+
+
+==========================================================================================
+LAW 5. a_module_has_a_last_part
+==========================================================================================
+
+Text on main (src/Session/Server/spec.bend):
+law a_module_has_a_last_part:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  exs m: Nat
+  {Replies.are_done(Server.serves(t, o, n, Requests.whole(before, m))) == True{} : Bool}
+
+Text on the branch (src/Session/Server/spec.bend): the same, word for word.
+
+Text now (src/Session/Server/spec.bend): the same as on main, word for word.
+
+Definitions of the specification below it, main against now (names of files and aliases left out):
+  same text: Bytes, Requests.have_halt, Replies.are_done, Requests.whole, Cmd.is_halt, Reply.is_last, Compile, Next, Live.replies, Letter
+  other text: Server.serves, Server.replies   (see part C)
+  moved or gone: none   (see part C)
+  named outside the specification files, only on main: none
+  named outside the specification files, only now: none
+  new: none
+
+Why it is the same: same text. It is a use of G.Client.finishes. The proof is now one proof for any
+target (Session/Server/proofs/finish.bend, finishes). It asks a target for four small facts: only
+a halt ends the session, N cuts the next part, C sends the patches of the compile, and a new
+server gives the replies of its session. WASM (proofs/last.bend) and SPIR-V (proofs/spirv.bend)
+give these.
+Attempts to break it:
+  vacuous?            it promises a number m, for any requests without a halt.
+  a server that lies? one that says "last part" at once passes this law. It cannot pass law 4, which
+                      asks for all the bytes when the last part is there. The two laws belong together.
+  a server that stalls is refused: no m would do.
+  empty edit, removed function, renamed function, empty book: all are in `before`.
+
+
+==========================================================================================
+LAW 6. the_server_tells_the_log
+==========================================================================================
+
+Text on main (src/Session/Server/spec.bend):
+law the_server_tells_the_log:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  for +quiet: List<&2, Bytes()>
+  for only: {Requests.are_quiet(quiet) == True{} : Bool}
+  for +value: Bool
+  for +k: List<&2, Word(8n)>
+  Tells(Replies.last(Server.serves(t, o, n, Requests.log(before, quiet, value, k))),
+    Bui.Own.runtime(o), Used(Bui.Own.runtime(o), n, Requests.book(before, Nil{})), Requests.book(before, Nil{}), Side.of(value), k)
+
+Text on the branch (src/Session/Server/spec.bend): the same, word for word.
+
+Text now (src/Session/Server/spec.bend): the same as on main, word for word.
+
+Definitions of the specification below it, main against now (names of files and aliases left out):
+  same text: Bytes, Requests.have_halt, Requests.are_quiet, Replies.last, Requests.log, Requests.book, Side.of, Cmd.is_halt, Cmd.is_quiet, Book, Log.Perm, Compile, Log, Cmd.book, Choices.Perm, Live.replies, Letter, Side.letter, Book.loaded, Book.upserted, Opt.blocks, Book.takes
+  other text: Tells, Server.serves, Used, Known.replay, Program.has, Server.replies, Used.if, Side.replay, Walk.has   (see part C)
+  moved or gone: none   (see part C)
+  named outside the specification files, only on main: none
+  named outside the specification files, only now: Fun, Known.fresh, Limits, limits
+  new: none
+
+Why it is the same: same text. Tells names the shared reply and report types. Used and Known.replay
+call the shared definitions, with the limits of WASM. It is a use of G.Server.tells:
+Session/Server/proof.bend, tells(). tells.shared and tells.wasm say that the shared sentence for
+WASM and the old sentence are one: each takes the other as it is.
+Attempts to break it:
+  vacuous?            the premises are no halt before, and only quiet requests after the compile.
+  a server that lies? an invented log must be the real one up to order, AND give the exact object when
+                      it is replayed, AND be the bytes of the reply. "Unknown" is allowed only when the
+                      program does not have this side.
+  the book was too large and was compiled again without the optimizer: Used says so, and the log
+                      is then the one of the plain code.
+  empty edit          the log of the same book again.
+  removed function    it is not in the book, so only "unknown" is allowed.
+  renamed function    the old name must be unknown. The new one must have its own log.
+  no target feature   book []: each question is answered with "unknown".
+
+
+==========================================================================================
+LAW 7. an_untouched_group_is_not_optimized_again
+==========================================================================================
+
+Text on main (src/Session/Server/spec.bend):
+law an_untouched_group_is_not_optimized_again:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  for +ks: Names()
+  for apart: {Book.is_apart(Requests.book(before, Nil{}), ks) == True{} : Bool}
+  for +edits: List<&2, Bytes()>
+  for keep: Requests.keep(edits, ks, Requests.book(before, Nil{}))
+  exs ms: List<&2, Sv.Made>
+  exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sv.Reply.made{ms}) : Bytes()}
+  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bd.Known.of(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}
+
+Text on the branch (src/Session/Server/spec.bend): 
+law an_untouched_group_is_not_optimized_again:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  for +ks: Names()
+  for apart: {Book.is_apart(Requests.book(before, Nil{}), ks) == True{} : Bool}
+  for +edits: List<&2, Bytes()>
+  for keep: Requests.keep(edits, ks, Requests.book(before, Nil{}))
+  exs ms: List<&2, Sv.Made>
+  exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sc.Reply.made{ms}) : Bytes()}
+  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bd.Known.of(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}
+
+Text now (src/Session/Server/spec.bend): 
+law an_untouched_group_is_not_optimized_again:
+  for +o: Bd.Own
+  for +n: Nat
+  for +t: Nat
+  for +before: List<&2, Bytes()>
+  for on: {Requests.have_halt(before) == False{} : Bool}
+  for +ks: Names()
+  for apart: {Book.is_apart(Requests.book(before, Nil{}), ks) == True{} : Bool}
+  for +edits: List<&2, Bytes()>
+  for keep: Requests.keep(edits, ks, Requests.book(before, Nil{}))
+  exs ms: List<&2, Sv.Made>
+  exs told: {Replies.last(Server.serves(t, o, n, Requests.again(before, edits))) == Sv.Reply.put(Sc.Reply.made{ms}) : Bytes()}
+  {Work.is_new(ms, ks, Bui.Own.runtime(o), Bui.Known.fresh(n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}
+
+Definitions of the specification below it, main against now (names of files and aliases left out):
+  same text: Bytes, Requests.have_halt, Names, Book.is_apart, Requests.book, Requests.keep, Replies.last, Requests.again, Work.is_new, Cmd.is_halt, Book, Names.have, Names.are_in, Cmd.book, Book.keeps, Compile, Work, Book.loaded, Book.upserted, Live.replies, Letter, Book.takes
+  other text: Server.serves, Server.replies, Program.has, Book.found, Walk.has   (see part C)
+  moved or gone: none   (see part C)
+  named outside the specification files, only on main: Known.found, Known.of
+  named outside the specification files, only now: Book.is_found_whole, Known.fresh, Known.work
+  new: none
+
+Why it is the same: the text is that of main, but for two names: Sv.Reply.made is Sc.Reply.made (the
+reply type is shared since the branch), and Bd.Known.of(n, ..) is Bui.Known.fresh(n, ..), which is
+Bd.Known.of with the limits of WASM. This change is approved (question 16). Sv.Made is now the
+shared report type Sc.Made, with the same five fields. Before, WASM had a second type with the same
+fields. It is a use of G.Server.reuses: Session/Server/proof.bend, reuses().
+Attempts to break it:
+  vacuous?            with ks = [] it says nothing, as on main. With any group that uses no other defs
+                      it says that no side of it is in the report.
+  the group changes   Requests.keep asks each edit to keep the defs of the group. If one edit breaks
+                      it, the law says nothing. That is its meaning.
+  empty edit          edits = []: compile twice. The second report has no side of the group.
+  another function removed or renamed: allowed, when the group keeps its defs and what our solver
+                      says of the book. This last condition is on main too.
+  a function of the group that is new: Work.is_new only counts sides that the first program had.
+
+
+==========================================================================================
+LAW 8. the_log_is_the_truth
+==========================================================================================
+
+Text on main (src/Compiler/Wasm/Build/spec.bend):
+law the_log_is_the_truth:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +s: Nt.Side
+  for +d: Bk.Def
+  exs lg: Maybe<&2, List<&2, Dr.Choice>>
+  Log.Perm(Bui.Out.log(Bui.Known.out(Bd.Known.of(n, ds), s, d)), lg) &
+    {Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Bui.Out.obj(Bui.Known.out(Bd.Known.of(n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+
+Text on the branch (src/Targets/Wasm/Build/spec.bend): 
+law the_log_is_the_truth:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +s: Nt.Side
+  for +d: Bk.Def
+  exs lg: Maybe<&2, List<&2, Dr.Choice>>
+  Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(Bd.Known.of(n, ds), s, d)), lg) &
+    {Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Bd.Known.of(n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+
+Text now (src/Targets/Wasm/Build/spec.bend): 
+law the_log_is_the_truth:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  for +s: Nt.Side
+  for +d: Bk.Def
+  exs lg: Maybe<&2, List<&2, Dr.Choice>>
+  Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(Bd.Known.of(~Tune.limits(), n, ds), s, d)), lg) &
+    {Known.replay(Bd.Known.of(~Tune.limits(), 0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(Bd.Known.of(~Tune.limits(), n, ds), s, d))} : Maybe<&2, Ob.Obj>}
+
+Definitions of the specification below it, main against now (names of files and aliases left out):
+  same text: Log.Perm, Choices.Perm, Opt.blocks
+  other text: Known.replay, Side.replay   (see part C)
+  moved or gone: none   (see part C)
+  named outside the specification files, only on main: none
+  named outside the specification files, only now: Fun, Limits, limits
+  new: none
+
+Why it is the same: the text is that of main with the limits of WASM named (~Tune.limits()), which main
+had fixed in the compiler. Out is the shared Wk.Out<Ob.Obj>. Approved (question 16). It is a use of
+Logs.Truth, whose proof is one proof for any target (Targets/shared/proofs/log.bend).
+Attempts to break it:
+  vacuous?            no premise at all. It promises one log for each def, fuel, side and book.
+  a log that lies     a log with one choice more, less or different is no longer the ordered one that
+                      the replay takes: Dr.Blocks.replayed gives Some only when it uses exactly the log.
+  "up to order"       the optimizer keeps the newest choice first. Only one list, which has the same
+                      choices, is replayed. So a wrong order cannot hide a wrong choice.
+  fuel 0, tree side   the log is None, and the plain code is the object.
+  a def that is not in ds is allowed. That is wider than any use needs.
+
+
+==========================================================================================
+LAW 9. every_function_has_the_right_origin
+==========================================================================================
+
+Text on main (src/Compiler/Wasm/Build/spec.bend):
+law every_function_has_the_right_origin:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  exs c: Tried
+  exs ps: List<&2, Nu.Part>
+  Parts.are_made(ps, Tried.made(c, n, ds), Bd.Defs.of(ds)) &
+    {Nu.Parts.are_new(ps, [Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}]) == True{} : Bool} &
+    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)), Con{Nu.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs()))}, ps}) &
+    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs()), n, ds)) ==
+      Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs())), ps)} : Maybe<&2, List<&2, Function>>}
+
+Text on the branch (src/Targets/Wasm/Build/spec.bend): the same, word for word.
+
+Text now (src/Targets/Wasm/Build/spec.bend): 
+law every_function_has_the_right_origin:
+  for +n: Nat
+  for +ds: List<&2, Bk.Def>
+  exs c: Tried
+  exs ps: List<&2, Nu.Part>
+  Parts.are_made(ps, Tried.made(c, n, ds), Bd.Defs.of(ds)) &
+    {Nu.Parts.are_new(ps, [Pt.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}]) == True{} : Bool} &
+    Slots.are_of(Nu.Linked.slots(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)), Con{Pt.Part{Nt.Home.rt{}, Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())))}, ps}) &
+    {Module.functions(Bui.Book.build(Ob.Obj.of(Rt.Runtime.funs(~Tune.layout())), n, ds)) ==
+      Some{Linked.functions(Nu.Parts.linked(Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps), Made.own(Tried.made(c, n, ds), Ob.Obj.of(Rt.Runtime.funs(~Tune.layout()))), ps)} : Maybe<&2, List<&2, Function>>}
+
+Definitions of the specification below it, main against now (names of files and aliases left out):
+  same text: Tried, Parts.are_made, Made.own, Slots.are_of, Module.functions, Linked.functions, Function, Made, Made.obj, Module.functions.of, Slots.functions, Named, Bytes.section, Names.section, Codes.section, Functions.zip, Names.full, Slot.function, Bytes.sections, Names.section.of, Functions.con, Named.home, Names.next, Name.full, Body.code, Names.section.if, Name.home, Name.full.of, Name.number, Named.read, Name.home.back, Names.at, Name.number.at, Name.home.at, Names.at.if
+  other text: Tried.made, Def.obj   (see part C)
+  moved or gone: none   (see part C)
+  named outside the specification files, only on main: none
+  named outside the specification files, only now: layout, limits
+  new: none
+
+Why it is the same: the text is that of main with the memory layout of WASM named (~Tune.layout()).
+Approved (question 16). Tried is the shared type with the same three cases.
+Attempts to break it:
+  vacuous?            no premise. For each book and fuel it gives the list of the parts, and says that
+                      the functions of the real module are those of the runtime and of the parts, each
+                      with its slot.
+  a function from nowhere: the list of the functions of the bytes must be equal to the one of the parts.
+  removed function    a part is made from a def of ds. A name that ds does not have gives no part.
+  renamed function    the part has the new name.
+  book []             there are no parts, and the functions are those of the runtime.
+
+
+==========================================================================================
+LAW 10. edit_advances_revision
+==========================================================================================
+
+Text on main (src/Demand/spec.bend):
+law edit_advances_revision:
+  for +meta: Dm.Meta
+  for sk: Maybe<&1, F.Kept<B.Kept>>
+  for cur: Dm.Cursor
+  for +path: X.Bytes
+  for +bs: X.Bytes
+  Edit.Good(meta, path, bs, Dm.Turn.meta(Dm.Server.step(Dm.Demand{meta, sk, cur}, Dm.Cmd.edit{path, bs})))
+
+Text on the branch (src/Demand/spec.bend): the same, word for word.
+
+Text now (src/Demand/wasm_spec.bend): 
+law edit_advances_revision:
+  D.Edit.advances(~Wd.Engine(), ~Wd.Server.step)
+
+Definitions of the specification below it, main against now (names of files and aliases left out):
+  same text: none
+  other text: Edit.Good   (see part C)
+  moved or gone: none   (see part C)
+  named outside the specification files, only on main: none
+  named outside the specification files, only now: Engine, Turn
+  new: Edit.advances
+
+Why it is the same or stronger: main says it for the only engine there was. The shared D.Edit.advances
+says it for any engine E, and the law of WASM is this sentence for the WASM engine. The statement
+is in Demand/wasm_spec.bend now, and SPIR-V has the same line in Demand/spirv_spec.bend. The
+quantifiers are those of main, in the same order. Approved with approve-3c.txt.
+Attempts to break it:
+  vacuous?            no premise. It holds for any state.
+  a server that lies? it must count up by one, and keep exactly the edited load.
+  empty edit          an edit with the same bytes also counts up. That is on main too.
+  2^32 edits          the count wraps around (U32.inc). That is on main too.
+
+
+==========================================================================================
+PART B. The laws of SPIR-V
+==========================================================================================
+
+Each text is the approved one (approve-3c.txt).
+
+law the_log_is_the_truth (Targets/Spirv/spec.bend):
+  Logs.Truth(~Tune.limits(), ~List<&2, Cd.Body>, ~C.Obj.of)
+  The same sentence as for WASM, with the limits and the objects of SPIR-V. One proof for both.
+
+law every_function_has_the_right_origin (Targets/Spirv/Build/spec.bend):
+  Or.Origin(~Nt.Home, ~Origin.build, ~Origin.made, ~Origin.unique, ~Origin.placed, ~Origin.matches)
+  main has no such law. Below it: Origin.build, Origin.source, Origin.made, Origin.unique,
+  Origin.placed, Origin.fast_failed and Origin.matches, all in the same file.
+  What it says: there is a list of homes, each once and closed. The bytes that Book.build gives are the
+  bytes of the source of these homes. The case "plain" is allowed only when the fast build really
+  failed, and the case "none" only when both failed.
+  vacuous?            no premise.
+  a lying builder     all the bytes must be equal to those of the source. A function more, or old code,
+                      is refused. The case cannot be chosen freely, since the real build decides it.
+  removed function    a home with no def gives no code. The witness may name such a home, which is
+                      harmless: the law promises the bytes and not the shortest list.
+  book []             the bytes are those of the runtime and the start.
+
+law a_module_has_a_last_part (Targets/Spirv/spec.bend):
+  G.Client.finishes(~E.Live)
+  main has no such law. The same proof as for WASM. Attempts: see law 5.
+
+law edit_advances_revision (Demand/spirv_spec.bend): see law 10.
+
+STATED AS SHARED FORMS, NOT PROVEN FOR SPIR-V. They are not in a specification file yet, since an open
+law stops the compile of the whole book:
+  incremental_equals_fresh, incremental_is_right, a_client_has_the_fresh_module,
+  a_client_has_a_right_module, the_server_tells_the_log, an_untouched_group_is_not_optimized_again.
+
+
+==========================================================================================
+PART C. The definitions with another text
+==========================================================================================
+
+First the text of main, then the text now, then the shared text that it calls.
+Right and its parts (Module.Right and so on) are changed by the branch, not by this track.
+They mean the same as on main: old-texts/module.bend proves it both ways.
+
+Book.found, which is in the premise of law 7 (Requests.keep), has another text and the same meaning. On
+main it is Known.found(Known.of(0n, ds)). Known.of(n, ds) is Known.of.in(n, ds, Defs.of(ds)), and this puts
+is_found_whole(Known.work(Defs.of(ds)), ds) into the field that Known.found reads. That is the text now.
+Known.work, Work.or, Trie.steps and Book.is_found_whole have the text of main. So the premise is not
+stronger, and the law not weaker.
+
+
+Step
+main (Incremental/Engine/spec.bend):
+type Step is Data:
+  Step.load{ds: List<&2, Bk.Def>}
+  Step.edit{es: List<&2, Inc.DefDelta>}
+  Step.compile{}
+now (Incremental/Engine/spec.bend):
+def Step() -> Data:
+  St.Step
+which is (Incremental/Engine/steps.bend):
+type Step is Data:
+  Step.load{ds: List<&2, Bk.Def>}
+  Step.edit{es: List<&2, Inc.DefDelta>}
+  Step.compile{}
+
+Books.same
+main (Incremental/Engine/spec.bend):
+def Books.same(+ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>) -> Data:
+  Books.agree(Book.names(ds, Book.names(es, Nil{})), ds, es)
+now (Incremental/Engine/spec.bend):
+def Books.same(+ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>) -> Data:
+  St.Books.same(ds, es)
+which is (Incremental/Engine/steps.bend):
+def Books.same(+ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>) -> Data:
+  Books.agree(Book.names(ds, Book.names(es, Nil{})), ds, es)
+
+Book.steps
+main (Incremental/Engine/spec.bend):
+def Book.steps(xs: List<&2, Step>, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+  match xs:
+    case Nil{}:
+      ds
+    case Con{Step.load{es}, rest}:
+      Book.steps(rest, es)
+    case Con{Step.edit{es}, rest}:
+      Book.steps(rest, Inc.Book.apply_deltas(ds, es))
+    case Con{Step.compile{}, rest}:
+      Book.steps(rest, ds)
+now (Incremental/Engine/spec.bend):
+def Book.steps(xs: List<&2, Step>, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+  St.Book.steps(xs, ds)
+which is (Incremental/Engine/steps.bend):
+def Book.steps(xs: List<&2, Step>, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
+  match xs:
+    case Nil{}:
+      ds
+    case Con{Step.load{es}, rest}:
+      Book.steps(rest, es)
+    case Con{Step.edit{es}, rest}:
+      Book.steps(rest, Inc.Book.apply_deltas(ds, es))
+    case Con{Step.compile{}, rest}:
+      Book.steps(rest, ds)
+
+Host.count
+main (Incremental/Engine/spec.bend):
+def Host.count(ps: List<&2, Lk.Piece>, +k: U32) -> U32:
+  match ps:
+    case Nil{}:
+      0
+    case Con{Lk.Piece{l, i, _}, rest}:
+      Host.count.if(U32.is_eq(k, l), i, u => Host.count(rest, k))
+now (Incremental/Engine/spec.bend):
+def Host.count(ps: List<&2, Lk.Piece>, +k: U32) -> U32:
+  H.Host.count(ps, k)
+which is (Session/pieces.bend):
+def Host.count(ps: List<&2, Piece>, +k: U32) -> U32:
+  match ps:
+    case Nil{}:
+      0
+    case Con{Piece{l, i, _}, rest}:
+      Host.count.if(U32.is_eq(k, l), i, u => Host.count(rest, k))
+
+Host.row
+main (Incremental/Engine/spec.bend):
+def Host.row(n: Nat, +ps: List<&2, Lk.Piece>, +k: U32, +i: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match n:
+    case 0n:
+      r
+    case 1n+m:
+      List.append(&2, Word(8n), Host.at(ps, k, i), Host.row(m, ps, k, U32.inc(i), r))
+now (Incremental/Engine/spec.bend):
+def Host.row(n: Nat, +ps: List<&2, Lk.Piece>, +k: U32, +i: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  H.Host.row(n, ps, k, i, r)
+which is (Session/pieces.bend):
+def Host.row(n: Nat, +ps: List<&2, Piece>, +k: U32, +i: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match n:
+    case 0n:
+      r
+    case 1n+m:
+      List.append(&2, Word(8n), Host.at(ps, k, i), Host.row(m, ps, k, U32.inc(i), r))
+
+Host.pieces
+main (Incremental/Engine/spec.bend):
+def Host.pieces(qs: List<&2, Lk.Piece>, ps: List<&2, Lk.Piece>) -> List<&2, Lk.Piece>:
+  match qs:
+    case Nil{}:
+      ps
+    case Con{q, rest}:
+      Host.pieces(rest, Con{q, ps})
+now (Incremental/Engine/spec.bend):
+def Host.pieces(qs: List<&2, Lk.Piece>, ps: List<&2, Lk.Piece>) -> List<&2, Lk.Piece>:
+  H.Host.pieces(qs, ps)
+which is (Session/pieces.bend):
+def Host.pieces(qs: List<&2, Piece>, ps: List<&2, Piece>) -> List<&2, Piece>:
+  match qs:
+    case Nil{}:
+      ps
+    case Con{q, rest}:
+      Host.pieces(rest, Con{q, ps})
+
+Server.replies
+main (Session/Server/spec.bend):
+def Server.replies(t: Nat, o: Bd.Own, n: Nat, qs: List<&2, Bytes()>) -> List<&2, Bytes()>:
+  match qs:
+    case Nil{}:
+      Nil{}
+    case Con{q, rest}:
+      Live.replies(rest, Sv.Live.run(t, Sv.Server.open(o, n), q))
+now (Session/Server/contract.bend):
+def Server.replies(~live: Nat -> Bd.Own -> Nat -> Bytes() -> Sc.Live, t: Nat, o: Bd.Own, n: Nat, qs: List<&2, Bytes()>) -> List<&2, Bytes()>:
+  match qs:
+    case Nil{}:
+      Nil{}
+    case Con{q, rest}:
+      Live.replies(rest, live(t, o, n, q))
+which is (Session/Server/contract.bend):
+def Server.replies(~live: Nat -> Bd.Own -> Nat -> Bytes() -> Sc.Live, t: Nat, o: Bd.Own, n: Nat, qs: List<&2, Bytes()>) -> List<&2, Bytes()>:
+  match qs:
+    case Nil{}:
+      Nil{}
+    case Con{q, rest}:
+      Live.replies(rest, live(t, o, n, q))
+
+Client.pieces
+main (Session/Server/spec.bend):
+def Client.pieces(rs: List<&2, Bytes()>, ps: List<&2, Lk.Piece>) -> List<&2, Lk.Piece>:
+  match rs:
+    case Nil{}:
+      ps
+    case Con{r, rest}:
+      Client.pieces(rest, Is.Host.pieces(Reply.pieces(r), ps))
+now (Session/Server/spec.bend):
+def Client.pieces(rs: List<&2, Bytes()>, ps: List<&2, Lk.Piece>) -> List<&2, Lk.Piece>:
+  H.Client.pieces(rs, ps)
+which is (Session/pieces.bend):
+def Client.pieces(rs: List<&2, Bytes()>, ps: List<&2, Piece>) -> List<&2, Piece>:
+  match rs:
+    case Nil{}:
+      ps
+    case Con{r, rest}:
+      Client.pieces(rest, Host.pieces(Reply.pieces(r), ps))
+
+Server.serves
+main (Session/Server/spec.bend):
+def Server.serves(t: Nat, o: Bd.Own, n: Nat, +qs: List<&2, Bytes()>) -> List<&2, Bytes()>:
+  Server.replies(Nat.add(List.length(&2, Bytes(), qs), t), o, n, qs)
+now (Session/Server/contract.bend):
+def Server.serves(~live: Nat -> Bd.Own -> Nat -> Bytes() -> Sc.Live, t: Nat, o: Bd.Own, n: Nat, +qs: List<&2, Bytes()>) -> List<&2, Bytes()>:
+  Server.replies(~live, Nat.add(List.length(&2, Bytes(), qs), t), o, n, qs)
+which is (Session/Server/contract.bend):
+def Server.serves(~live: Nat -> Bd.Own -> Nat -> Bytes() -> Sc.Live, t: Nat, o: Bd.Own, n: Nat, +qs: List<&2, Bytes()>) -> List<&2, Bytes()>:
+  Server.replies(~live, Nat.add(List.length(&2, Bytes(), qs), t), o, n, qs)
+
+Tells
+main (Session/Server/spec.bend):
+def Tells(+r: Bytes(), rt: Ob.Obj, +kn: Bd.Known, +ds: Book(), +s: Nt.Side, +k: List<&2, Word(8n)>) -> Data:
+  Either<&2, &2,
+    Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}, _ =>
+      Sigma<&2, &2, Maybe<&2, List<&2, Dr.Choice>>, lg => Sigma<&2, &2, BuiSpec.Log.Perm(Bui.Out.log(Bui.Known.out(kn, s, d)), lg), _ =>
+        Sigma<&2, &2, {BuiSpec.Known.replay(Bd.Known.of(0n, ds), s, lg, d) == Some{Bui.Out.obj(Bui.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}, _ =>
+          {r == Sv.Reply.put(Sv.Reply.log{lg}) : Bytes()}>>>>>,
+    Sigma<&2, &2, {r == Sv.Reply.put(Sv.Reply.unknown{}) : Bytes()}, _ => {Program.has(Nt.Home.def{s, k}, rt, kn, ds) == False{} : Bool}>>
+now (Session/Server/spec.bend):
+def Tells(+r: Bytes(), rt: Ob.Obj, +kn: Bd.Known, +ds: Book(), +s: Nt.Side, +k: List<&2, Word(8n)>) -> Data:
+  Either<&2, &2,
+    Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}, _ =>
+      Sigma<&2, &2, Maybe<&2, List<&2, Dr.Choice>>, lg => Sigma<&2, &2, BuiSpec.Log.Perm(Wk.Out.log(Ob.Obj, Bui.Known.out(kn, s, d)), lg), _ =>
+        Sigma<&2, &2, {BuiSpec.Known.replay(Bui.Known.fresh(0n, ds), s, lg, d) == Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}, _ =>
+          {r == Sv.Reply.put(Sc.Reply.log{lg}) : Bytes()}>>>>>,
+    Sigma<&2, &2, {r == Sv.Reply.put(Sc.Reply.unknown{}) : Bytes()}, _ => {Program.has(Nt.Home.def{s, k}, rt, kn, ds) == False{} : Bool}>>
+
+Used
+main (Session/Server/spec.bend):
+def Used(rt: Ob.Obj, +n: Nat, +ds: Book()) -> Bd.Known:
+  Used.if(Maybe.is_some(&2, Bytes(), Bui.Book.module(rt, Bd.Defs.of(ds), Bd.Known.of(n, ds))), n, ds)
+now (Session/Server/spec.bend):
+def Used(rt: Ob.Obj, +n: Nat, +ds: Book()) -> Bd.Known:
+  Used.if(Maybe.is_some(&2, Bytes(), Bui.Book.module(rt, Bd.Defs.of(ds), Bui.Known.fresh(n, ds))), n, ds)
+
+Known.replay
+main (Compiler/Wasm/Build/spec.bend):
+def Known.replay(+kn: Bd.Known, s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, +d: Bk.Def) -> Maybe<&2, Ob.Obj>:
+  Maybe.map(&2, List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Blocks.funs(bs)),
+    Side.replay(s, lg, Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), Bd.Known.ifaces(kn))),
+      Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Bd.Known.ifaces(kn))), Bd.Def.code(Bd.Known.found(kn), Bd.Known.sigs(kn), d)))
+now (Targets/shared/log.bend):
+def Known.replay(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Nt.Fun> -> O, +kn: Bd.Known, s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, +d: Bk.Def) -> Maybe<&2, O>:
+  Maybe.map(&2, List<&2, Fl.Block>, O, bs => of(Sl.Blocks.funs(~limits, bs)),
+    Side.replay(~limits, s, lg, Bd.Scope.infos(Bd.Scope.of(~limits, Bd.Def.names(d), Bd.Known.ifaces(kn))),
+      Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Bd.Known.ifaces(kn))), Bd.Def.code(Bd.Known.found(kn), Bd.Known.sigs(kn), d)))
+which is (Targets/shared/log.bend):
+def Known.replay(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Nt.Fun> -> O, +kn: Bd.Known, s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, +d: Bk.Def) -> Maybe<&2, O>:
+  Maybe.map(&2, List<&2, Fl.Block>, O, bs => of(Sl.Blocks.funs(~limits, bs)),
+    Side.replay(~limits, s, lg, Bd.Scope.infos(Bd.Scope.of(~limits, Bd.Def.names(d), Bd.Known.ifaces(kn))),
+      Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Bd.Known.ifaces(kn))), Bd.Def.code(Bd.Known.found(kn), Bd.Known.sigs(kn), d)))
+
+Program.has
+main (Session/Server/spec.bend):
+def Program.has(h: Nt.Home, rt: Ob.Obj, +kn: Bd.Known, +ds: Book()) -> Bool:
+  Walk.has(Bui.Program.walk(~Bd.Book, ~Bui.Book.get, Bd.Defs.of(ds), Ob.Obj.homes(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Nil{}), Bd.Book{Bd.Defs.of(ds), kn}), h)
+now (Session/Server/spec.bend):
+def Program.has(h: Nt.Home, rt: Ob.Obj, +kn: Bd.Known, +ds: Book()) -> Bool:
+  Walk.has(Wk.Program.walk(~Bd.Book, ~Ob.Obj, ~Bui.Obj.homes, ~Bui.Book.get, Bd.Defs.of(ds), Ob.Obj.homes(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Nil{}), Bd.Book{Bd.Defs.of(ds), kn}), h)
+
+Used.if
+main (Session/Server/spec.bend):
+def Used.if(fits: Bool, n: Nat, ds: Book()) -> Bd.Known:
+  match fits:
+    case True{}:
+      Bd.Known.of(n, ds)
+    case False{}:
+      Bd.Known.of(0n, ds)
+now (Session/Server/contract.bend):
+def Used.if(~limits: Cfg.Limits, fits: Bool, n: Nat, ds: Book()) -> Bd.Known:
+  match fits:
+    case True{}:
+      Bd.Known.of(~limits, n, ds)
+    case False{}:
+      Bd.Known.of(~limits, 0n, ds)
+which is (Session/Server/contract.bend):
+def Used.if(~limits: Cfg.Limits, fits: Bool, n: Nat, ds: Book()) -> Bd.Known:
+  match fits:
+    case True{}:
+      Bd.Known.of(~limits, n, ds)
+    case False{}:
+      Bd.Known.of(~limits, 0n, ds)
+
+Side.replay
+main (Compiler/Wasm/Build/spec.bend):
+def Side.replay(s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Maybe<&2, List<&2, Fl.Block>>:
+  match s lg:
+    case Nt.Side.call{} Some{cs}:
+      Dr.Blocks.replayed(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(Fc.Def.size(d))))
+    case Nt.Side.value{} Some{cs}:
+      Dr.Blocks.replayed(Dr.Def.values(d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(Fc.Def.size(d))))
+    case s0 _:
+      Some{Opt.blocks(Bd.Side.opt(s0, 0n, ns, i, d))}
+now (Targets/shared/log.bend):
+def Side.replay(~limits: Cfg.Limits, s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Maybe<&2, List<&2, Fl.Block>>:
+  match s lg:
+    case Nt.Side.call{} Some{cs}:
+      Dr.Blocks.replayed(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(~limits, Fc.Def.size(d))))
+    case Nt.Side.value{} Some{cs}:
+      Dr.Blocks.replayed(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(~limits, Fc.Def.size(d))))
+    case s0 _:
+      Some{Opt.blocks(Bd.Side.opt(~limits, s0, 0n, ns, i, d))}
+which is (Targets/shared/log.bend):
+def Side.replay(~limits: Cfg.Limits, s: Nt.Side, lg: Maybe<&2, List<&2, Dr.Choice>>, ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> Maybe<&2, List<&2, Fl.Block>>:
+  match s lg:
+    case Nt.Side.call{} Some{cs}:
+      Dr.Blocks.replayed(Dr.Def.calls(~limits, d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(~limits, Fc.Def.size(d))))
+    case Nt.Side.value{} Some{cs}:
+      Dr.Blocks.replayed(Dr.Def.values(~limits, d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{cs}, Dr.Acts.of(~limits, Fc.Def.size(d))))
+    case s0 _:
+      Some{Opt.blocks(Bd.Side.opt(~limits, s0, 0n, ns, i, d))}
+
+Walk.has
+main (Session/Server/spec.bend):
+def Walk.has(w: Bui.Walk<Bd.Book>, h: Nt.Home) -> Bool:
+  match w:
+    case Bui.Walk{_, hs, _, _, _}:
+      Bui.Homes.has(Bui.Seen, h, hs)
+now (Session/Server/spec.bend):
+def Walk.has(w: Wk.Walk<Bd.Book, Ob.Obj>, h: Nt.Home) -> Bool:
+  match w:
+    case Wk.Walk{_, hs, _, _, _}:
+      Wk.Homes.has(Wk.Seen<Ob.Obj>, h, hs)
+
+Book.found
+main (Session/Server/spec.bend):
+def Book.found(+ds: Book()) -> Bool:
+  Bd.Known.found(Bd.Known.of(0n, ds))
+now (Session/Server/contract.bend):
+def Book.found(+ds: Book()) -> Bool:
+  Fx.Book.is_found_whole(Bd.Known.work(Bd.Defs.of(ds)), ds)
+which is (Session/Server/contract.bend):
+def Book.found(+ds: Book()) -> Bool:
+  Fx.Book.is_found_whole(Bd.Known.work(Bd.Defs.of(ds)), ds)
+
+Tried.made
+main (Compiler/Wasm/Build/spec.bend):
+def Tried.made(c: Tried, n: Nat, ds: List<&2, Bk.Def>) -> Made:
+  match c:
+    case Tried.book{}:
+      Made.book{Bd.Known.of(n, ds)}
+    case Tried.plain{}:
+      Made.book{Bd.Known.of(0n, ds)}
+    case Tried.none{}:
+      Made.none{}
+now (Targets/Wasm/Build/spec.bend):
+def Tried.made(c: Tried, n: Nat, ds: List<&2, Bk.Def>) -> Made:
+  match c:
+    case Or.Tried.book{}:
+      Made.book{Bd.Known.of(~Tune.limits(), n, ds)}
+    case Or.Tried.plain{}:
+      Made.book{Bd.Known.of(~Tune.limits(), 0n, ds)}
+    case Or.Tried.none{}:
+      Made.none{}
+
+Def.obj
+main (Compiler/Wasm/Build/spec.bend):
+def Def.obj(kn: Bd.Known, s: Nt.Side, d: Maybe<&2, Bk.Def>) -> Maybe<&2, Ob.Obj>:
+  match d:
+    case Some{+d0}:
+      Some{Bui.Out.obj(Bui.Known.out(kn, s, d0))}
+    case None{}:
+      None{}
+now (Targets/Wasm/Build/spec.bend):
+def Def.obj(kn: Bd.Known, s: Nt.Side, d: Maybe<&2, Bk.Def>) -> Maybe<&2, Ob.Obj>:
+  match d:
+    case Some{+d0}:
+      Some{Wk.Out.obj(Ob.Obj, Bui.Known.out(kn, s, d0))}
+    case None{}:
+      None{}
+
+Edit.Good
+main (Demand/spec.bend):
+def Edit.Good(+meta: Dm.Meta, +path: X.Bytes, +bs: X.Bytes, +next: Dm.Meta) -> Type:
+  {Dm.Meta.rev(next) == U32.inc(Dm.Meta.rev(meta)) : U32} &
+    {Dm.Meta.kept(next) == L.Kept.edit(Dm.Meta.kept(meta), path, bs) : L.Kept}
+now (Demand/spec.bend):
+def Edit.Good(-E: Data, +meta: Dm.Meta<E>, +path: X.Bytes, +bs: X.Bytes, +next: Dm.Meta<E>) -> Type:
+  {Dm.Meta.rev(E, next) == U32.inc(Dm.Meta.rev(E, meta)) : U32} &
+    {Dm.Meta.kept(E, next) == L.Kept.edit(Dm.Meta.kept(E, meta), path, bs) : L.Kept}
+
+MOVED DEFINITIONS
+
+Books.agree: Incremental/Engine/spec.bend -> Incremental/Engine/steps.bend, same body
+Book.names: Incremental/Engine/spec.bend -> Incremental/Engine/steps.bend, same body
+Host.count.if: Incremental/Engine/spec.bend -> Session/pieces.bend, same body
+Host.at: Incremental/Engine/spec.bend -> Session/pieces.bend, same body
+Host.at.if: Incremental/Engine/spec.bend -> Session/pieces.bend, same body
+Piece.is: Incremental/Engine/spec.bend -> Session/pieces.bend, same body
+Piece.bytes: Incremental/Engine/spec.bend -> Session/pieces.bend, same body
+Host.pieces: Incremental/Engine/spec.bend -> Session/pieces.bend, same body
+Reply.pieces: Session/Server/spec.bend -> Session/pieces.bend, same body
+Reply.pieces.if: Session/Server/spec.bend -> Session/pieces.bend, same body
+Pieces.read: Session/Server/spec.bend -> Session/pieces.bend, same body
+Number.of: Session/Server/spec.bend -> Session/pieces.bend, same body
+
+Right, which the branch changed (laws 2 and 3)
+
+On main:
+def Module.Right(w: List<&2, Word(8n)>, p: List<&2, Word(8n)>) -> Type:
+  Module.NoWrongTrace(w, p) & Module.NoOtherFailure(w, p) & Module.EnoughMemory(w, p) & Module.InSubset(w)
+def Module.NoWrongTrace(w: List<&2, Word(8n)>, p: List<&2, Word(8n)>) -> Type:
+  @+f: Nat -> Module.NoWrongTrace.at(f, w, p)
+def Module.NoOtherFailure(w: List<&2, Word(8n)>, p: List<&2, Word(8n)>) -> Type:
+  @+i: List<&2, Word(8n)> ->
+  @+rs: List<&2, List<&2, Word(8n)>> ->
+  @+ns: List<&2, Nat> ->
+  @+tr: Sn.Session.Trace ->
+  @+m: Word(64n) ->
+  {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} ->
+  Sigma<Nat, f =>
+    @+gs: List<&2, Bool> ->
+    @+a: Bool ->
+    @+cs: List<&2, Nat> ->
+    @+x: List<&2, Bool> ->
+    Either<{Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}) == Session.outcome_of(tr) : Wa.Wasm.SessionOutcome},
+      Either<{Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.SessionOutcome.out_of_memory{} : Wa.Wasm.SessionOutcome},
+        Either<{Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.SessionOutcome.out_of_stack{} : Wa.Wasm.SessionOutcome},
+          {Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}) == Wa.Wasm.SessionOutcome.refused{} : Wa.Wasm.SessionOutcome}>>>>
+def Module.EnoughMemory(w: List<&2, Word(8n)>, p: List<&2, Word(8n)>) -> Type:
+  @+i: List<&2, Word(8n)> ->
+  @+rs: List<&2, List<&2, Word(8n)>> ->
+  @+ns: List<&2, Nat> ->
+  @+tr: Sn.Session.Trace ->
+  @+m: Word(64n) ->
+  {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} ->
+  {Nat.is_le(Sn.Session.need(p, i, rs, ns), Pg.Program.memory(m)) == True{} : Bool} ->
+  Sigma<Nat, f =>
+    @+cs: List<&2, Nat> ->
+    {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} ->
+    @+x: List<&2, Bool> ->
+    {Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, [], True{}, cs, x}) == Session.outcome_of(tr) : Wa.Wasm.SessionOutcome}>
+def Module.InSubset(w: List<&2, Word(8n)>) -> Type:
+  @+f: Nat -> Module.InSubset.at(f, w)
+def Module.NoWrongTrace.at(f: Nat, w: List<&2, Word(8n)>, p: List<&2, Word(8n)>) -> Type:
+  @+i: List<&2, Word(8n)> ->
+  @+rs: List<&2, List<&2, Word(8n)>> ->
+  @+eng: Wa.Wasm.Engine ->
+  @+tr: Sn.Session.Trace ->
+  {Wa.Wasm.run_session(f, w, i, rs, eng) == Session.outcome_of(tr) : Wa.Wasm.SessionOutcome} ->
+  Sigma<List<&2, Nat>, ns => {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}>
+def Session.outcome_of(tr: Sn.Session.Trace) -> Wa.Wasm.SessionOutcome:
+  match tr:
+    case Sn.Session.Trace.halt{reqs, out}:
+      Wa.Wasm.SessionOutcome.halt{reqs, out}
+    case Sn.Session.Trace.yield{reqs}:
+      Wa.Wasm.SessionOutcome.yield{reqs}
+def Module.InSubset.at(f: Nat, w: List<&2, Word(8n)>) -> Type:
+  @+i: List<&2, Word(8n)> ->
+  @+rs: List<&2, List<&2, Word(8n)>> ->
+  @+eng: Wa.Wasm.Engine ->
+  {Wa.Wasm.run_session(f, w, i, rs, eng) != Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}
+
+Now:
+# Targets/Wasm/spec.bend
+def Right(w: List<&2, Word(8n)>, p: List<&2, Word(8n)>) -> Type:
+  T.Right(Wa.Wasm.Engine, Word(64n), e => Engine.pages(e), e => Engine.is_open(e), o => Outcome.is_limit(o),
+    q => i => rs => ns => m => Pages.are_enough(q, i, rs, ns, m), f => v => i => rs => e => Wa.Wasm.run_session(f, v, i, rs, e), w, p)
+# Targets/shared/target.bend
+def Right(-Driver: Data, -Size: Data, size: Driver -> Size, is_open: Driver -> Bool, is_limit: Oc.Outcome -> Bool,
+  is_enough: Bytes() -> Bytes() -> List<&2, Bytes()> -> List<&2, Nat> -> Size -> Bool, run: Nat -> Bytes() -> Bytes() -> List<&2, Bytes()> -> Driver -> Oc.Outcome,
+  w: Bytes(), p: Bytes()) -> Type:
+  NoWrongTrace(Driver, f => i => rs => d => run(f, w, i, rs, d), p) &
+    NoOtherFailure(Driver, Size, size, is_limit, f => i => rs => d => run(f, w, i, rs, d), p) &
+    EnoughMemory(Driver, Size, size, is_open, is_enough, f => i => rs => d => run(f, w, i, rs, d), p) &
+    InSubset(Driver, f => i => rs => d => run(f, w, i, rs, d))
+# Targets/Wasm/spec.bend
+def Engine.pages(e: Wa.Wasm.Engine) -> Word(64n):
+  match e:
+    case Wa.Wasm.Engine{m, _, _, _, _}:
+      m
+# Targets/Wasm/spec.bend
+def Engine.is_open(e: Wa.Wasm.Engine) -> Bool:
+  match e:
+    case Wa.Wasm.Engine{_, gs, a, cs, _}:
+      Engine.is_open.of(gs, a, cs)
+# Targets/Wasm/spec.bend
+def Outcome.is_limit(o: Oc.Outcome) -> Bool:
+  match o:
+    case Oc.Outcome.out_of_memory{}:
+      True{}
+    case Oc.Outcome.out_of_stack{}:
+      True{}
+    case Oc.Outcome.refused{}:
+      True{}
+    case _:
+      False{}
+# Targets/Wasm/spec.bend
+def Pages.are_enough(+p: List<&2, Word(8n)>, i: List<&2, Word(8n)>, rs: List<&2, List<&2, Word(8n)>>, ns: List<&2, Nat>, m: Word(64n)) -> Bool:
+  Nat.is_le(Sn.Session.need(p, i, rs, ns), Pg.Program.memory(m))
+# Targets/shared/target.bend
+def Bytes() -> Data:
+  List<&2, Word(8n)>
+# Targets/shared/target.bend
+def NoWrongTrace(-Driver: Data, run: Nat -> Bytes() -> List<&2, Bytes()> -> Driver -> Oc.Outcome, p: Bytes()) -> Type:
+  @+f: Nat -> @+i: Bytes() -> @+rs: List<&2, Bytes()> -> @+d: Driver -> @+tr: Sn.Session.Trace ->
+  {run(f, i, rs, d) == Outcome.of(tr) : Oc.Outcome} ->
+  Sigma<List<&2, Nat>, ns => {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}>
+# Targets/shared/target.bend
+def NoOtherFailure(-Driver: Data, -Size: Data, size: Driver -> Size, is_limit: Oc.Outcome -> Bool, run: Nat -> Bytes() -> List<&2, Bytes()> -> Driver -> Oc.Outcome, p: Bytes()) -> Type:
+  @+i: Bytes() -> @+rs: List<&2, Bytes()> -> @+ns: List<&2, Nat> -> @+tr: Sn.Session.Trace -> @+m: Size ->
+  {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} ->
+  Sigma<Nat, f => @+d: Driver -> {size(d) == m : Size} ->
+    Either<{run(f, i, rs, d) == Outcome.of(tr) : Oc.Outcome}, {is_limit(run(f, i, rs, d)) == True{} : Bool}>>
+# Targets/shared/target.bend
+def EnoughMemory(-Driver: Data, -Size: Data, size: Driver -> Size, is_open: Driver -> Bool,
+  is_enough: Bytes() -> Bytes() -> List<&2, Bytes()> -> List<&2, Nat> -> Size -> Bool, run: Nat -> Bytes() -> List<&2, Bytes()> -> Driver -> Oc.Outcome, p: Bytes()) -> Type:
+  @+i: Bytes() -> @+rs: List<&2, Bytes()> -> @+ns: List<&2, Nat> -> @+tr: Sn.Session.Trace -> @+m: Size ->
+  {Sn.Session.gives(p, i, rs, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>} ->
+  {is_enough(p, i, rs, ns, m) == True{} : Bool} ->
+  Sigma<Nat, f => @+d: Driver -> {size(d) == m : Size} -> {is_open(d) == True{} : Bool} ->
+    {run(f, i, rs, d) == Outcome.of(tr) : Oc.Outcome}>
+# Targets/shared/target.bend
+def InSubset(-Driver: Data, run: Nat -> Bytes() -> List<&2, Bytes()> -> Driver -> Oc.Outcome) -> Type:
+  @+f: Nat -> @+i: Bytes() -> @+rs: List<&2, Bytes()> -> @+d: Driver ->
+  {run(f, i, rs, d) != Oc.Outcome.unsupported{} : Oc.Outcome}
+# Targets/Wasm/spec.bend
+def Engine.is_open.of(gs: List<&2, Bool>, a: Bool, cs: List<&2, Nat>) -> Bool:
+  match gs:
+    case Nil{}:
+      a && Wa.Wasm.holds(cs, Pg.Program.frames())
+    case Con{_, _}:
+      False{}
+# Targets/shared/target.bend
+def Outcome.of(tr: Sn.Session.Trace) -> Oc.Outcome:
+  match tr:
+    case Sn.Session.Trace.halt{reqs, out}:
+      Oc.Outcome.halt{reqs, out}
+    case Sn.Session.Trace.yield{reqs}:
+      Oc.Outcome.yield{reqs}
+
+THE SHARED STATEMENTS
+
+# Session/Server/contract.bend
+type Session<-E: Data, -H: Data> is Data:
+  Session{engine: E, host: H}
+
+def Session.bytes(~E: Data, ~H: Data, ~join: H -> Bytes(), s: Session<E, H>) -> Bytes():
+  match s:
+    case Session{_, out}:
+      join(out)
+
+def History(~E: Data, ~H: Data, ~load: Book() -> E -> E, ~edit: List<&2, Inc.DefDelta> -> E -> E,
+  ~compile: E -> H -> Session<E, H>, ~join: H -> Bytes(), xs: List<&2, Is.Step>, s: Session<E, H>) -> Bytes():
+  match xs s:
+    case Nil{} Session{en, h}:
+      Session.bytes(~E, ~H, ~join, compile(en, h))
+    case Con{Is.Step.load{ds}, rest} Session{en, h}:
+      History(~E, ~H, ~load, ~edit, ~compile, ~join, rest, Session{load(ds, en), h})
+    case Con{Is.Step.edit{es}, rest} Session{en, h}:
+      History(~E, ~H, ~load, ~edit, ~compile, ~join, rest, Session{edit(es, en), h})
+    case Con{Is.Step.compile{}, rest} Session{en, h}:
+      History(~E, ~H, ~load, ~edit, ~compile, ~join, rest, compile(en, h))
+
+def Incremental(~after: Bd.Own -> Nat -> List<&2, Is.Step> -> Bytes(),
+  ~build: Bd.Own -> Nat -> Book() -> Bytes(), ~same: Bd.Own -> Nat -> Book() -> Bytes() -> Bytes() -> Type) -> Type:
+  @+o: Bd.Own -> @+n: Nat -> @+xs: List<&2, Is.Step> -> @+ds: Book() ->
+  @+eq: Is.Books.same(ds, Is.Book.steps(xs, Nil{})) ->
+  same(o, n, ds, after(o, n, xs), build(o, n, ds))
+
+def Incremental.right(~after: Bd.Own -> Nat -> List<&2, Is.Step> -> Bytes(), ~right: Bytes() -> Bytes() -> Type) -> Type:
+  @+o: Bd.Own -> @+n: Nat -> @+xs: List<&2, Is.Step> -> @+p: Bytes() -> @+ds: Book() ->
+  @+read: {Bk.Book.read(p) == Some{ds} : Maybe<Book()>} ->
+  @+few: {Bd.Bytes.are_few(p, 0) == True{} : Bool} ->
+  @+eq: Is.Books.same(ds, Is.Book.steps(xs, Nil{})) ->
+  right(after(o, n, xs), p)
+
+def Client.replies(~live: Nat -> Bd.Own -> Nat -> Bytes() -> Sc.Live,
+  t: Nat, o: Bd.Own, n: Nat, before: List<&2, Bytes()>, after: List<&2, Bytes()>) -> List<&2, Bytes()>:
+  Server.replies(~live, t, o, n, List.append(&2, Bytes(), before, Con{Compile(), after}))
+
+def Client.fresh(~live: Nat -> Bd.Own -> Nat -> Bytes() -> Sc.Live, ~join: List<&2, Bytes()> -> Bytes(),
+  ~build: Bd.Own -> Nat -> Book() -> Bytes(), ~same: Bd.Own -> Nat -> Book() -> Bytes() -> Bytes() -> Type) -> Type:
+  @+o: Bd.Own -> @+n: Nat -> @+t: Nat -> @+before: List<&2, Bytes()> -> @+after: List<&2, Bytes()> ->
+  {Requests.have_compile(after) == False{} : Bool} ->
+  {Replies.are_done(Client.replies(~live, t, o, n, before, after)) == True{} : Bool} ->
+  {Replies.are_small(Client.replies(~live, t, o, n, before, after)) == True{} : Bool} ->
+  same(o, n, Requests.book(before, Nil{}), join(Client.replies(~live, t, o, n, before, after)),
+    build(o, n, Requests.book(before, Nil{})))
+
+def Client.right(~live: Nat -> Bd.Own -> Nat -> Bytes() -> Sc.Live, ~join: List<&2, Bytes()> -> Bytes(),
+  ~right: Bytes() -> Bytes() -> Type) -> Type:
+  @+o: Bd.Own -> @+n: Nat -> @+t: Nat -> @+before: List<&2, Bytes()> -> @+after: List<&2, Bytes()> ->
+  @+p: Bytes() -> @+ds: Book() ->
+  {Requests.have_compile(after) == False{} : Bool} ->
+  {Replies.are_done(Client.replies(~live, t, o, n, before, after)) == True{} : Bool} ->
+  {Replies.are_small(Client.replies(~live, t, o, n, before, after)) == True{} : Bool} ->
+  @+read: {Bk.Book.read(p) == Some{ds} : Maybe<Book()>} ->
+  @+few: {Bd.Bytes.are_few(p, 0) == True{} : Bool} ->
+  @+eq: Is.Books.same(ds, Requests.book(before, Nil{})) ->
+  right(join(Client.replies(~live, t, o, n, before, after)), p)
+
+def Client.finishes(~live: Nat -> Bd.Own -> Nat -> Bytes() -> Sc.Live) -> Type:
+  @+o: Bd.Own -> @+n: Nat -> @+t: Nat -> @+before: List<&2, Bytes()> ->
+  {Requests.have_halt(before) == False{} : Bool} ->
+  Sigma<Nat, m => {Replies.are_done(Server.serves(~live, t, o, n, Requests.whole(before, m))) == True{} : Bool}>
+
+def Tells(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Nt.Fun> -> O,
+  ~has: Bd.Own -> Nt.Home -> Bd.Known -> Book() -> Bool,
+  +r: Bytes(), o: Bd.Own, +kn: Bd.Known, +ds: Book(), +s: Nt.Side, +k: Bytes()) -> Data:
+  Either<&2, &2,
+    Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}, _ =>
+      Sigma<&2, &2, Maybe<&2, List<&2, Dr.Choice>>, lg =>
+        Sigma<&2, &2, Logs.Log.Perm(Wk.Out.log(O, Wk.Known.out(~limits, ~O, ~of, kn, s, d)), lg), _ =>
+          Sigma<&2, &2, {Logs.Known.replay(~limits, ~O, ~of, Bd.Known.of(~limits, 0n, ds), s, lg, d) ==
+              Some{Wk.Out.obj(O, Wk.Known.out(~limits, ~O, ~of, kn, s, d))} : Maybe<&2, O>}, _ =>
+            {r == Sc.Reply.put(~Sc.Made, ~Sc.Made.put, Sc.Reply.log{lg}) : Bytes()}>>>>>,
+    Sigma<&2, &2, {r == Sc.Reply.put(~Sc.Made, ~Sc.Made.put, Sc.Reply.unknown{}) : Bytes()}, _ =>
+      {has(o, Nt.Home.def{s, k}, kn, ds) == False{} : Bool}>>
+
+def Server.tells(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Nt.Fun> -> O,
+  ~fast: Bd.Own -> Nat -> Book() -> Bool, ~has: Bd.Own -> Nt.Home -> Bd.Known -> Book() -> Bool,
+  ~live: Nat -> Bd.Own -> Nat -> Bytes() -> Sc.Live) -> Type:
+  @+o: Bd.Own -> @+n: Nat -> @+t: Nat -> @+before: List<&2, Bytes()> ->
+  {Requests.have_halt(before) == False{} : Bool} ->
+  @+quiet: List<&2, Bytes()> -> {Requests.are_quiet(quiet) == True{} : Bool} -> @+value: Bool -> @+k: Bytes() ->
+  Tells(~limits, ~O, ~of, ~has, Replies.last(Server.serves(~live, t, o, n, Requests.log(before, quiet, value, k))),
+    o, Used.if(~limits, fast(o, n, Requests.book(before, Nil{})), n, Requests.book(before, Nil{})),
+    Requests.book(before, Nil{}), Side.of(value), k)
+
+def Work.is_new(~has: Bd.Own -> Nt.Home -> Bd.Known -> Book() -> Bool,
+  ms: List<&2, Sc.Made>, +ks: Names(), +o: Bd.Own, +kn: Bd.Known, +ds: Book()) -> Bool:
+  match ms:
+    case Nil{}:
+      True{}
+    case Con{Sc.Made{+s, +k, _, _, _}, rest}:
+      Bool.not(Names.have(ks, k) && has(o, Nt.Home.def{s, k}, kn, ds)) &&
+        Work.is_new(~has, rest, ks, o, kn, ds)
+
+def Server.reuses(~limits: Cfg.Limits, ~has: Bd.Own -> Nt.Home -> Bd.Known -> Book() -> Bool,
+  ~live: Nat -> Bd.Own -> Nat -> Bytes() -> Sc.Live) -> Type:
+  @+o: Bd.Own -> @+n: Nat -> @+t: Nat -> @+before: List<&2, Bytes()> ->
+  {Requests.have_halt(before) == False{} : Bool} ->
+  @+ks: Names() -> {Book.is_apart(Requests.book(before, Nil{}), ks) == True{} : Bool} ->
+  @+edits: List<&2, Bytes()> -> Requests.keep(edits, ks, Requests.book(before, Nil{})) ->
+  Sigma<List<&2, Sc.Made>, ms =>
+    Sigma<{Replies.last(Server.serves(~live, t, o, n, Requests.again(before, edits))) ==
+      Sc.Reply.put(~Sc.Made, ~Sc.Made.put, Sc.Reply.made{ms}) : Bytes()}, _ =>
+        {Work.is_new(~has, ms, ks, o, Bd.Known.of(~limits, n, Requests.book(before, Nil{})), Requests.book(before, Nil{})) == True{} : Bool}>>
+
+# Targets/shared/log.bend
+def Truth(~limits: Cfg.Limits, ~O: Data, ~of: List<&2, Nt.Fun> -> O) -> Type:
+  @+n: Nat -> @+ds: List<&2, Bk.Def> -> @+s: Nt.Side -> @+d: Bk.Def ->
+  Sigma<Maybe<&2, List<&2, Dr.Choice>>, lg =>
+    Log.Perm(Wk.Out.log(O, Wk.Known.out(~limits, ~O, ~of, Bd.Known.of(~limits, n, ds), s, d)), lg) &
+      {Known.replay(~limits, ~O, ~of, Bd.Known.of(~limits, 0n, ds), s, lg, d) ==
+        Some{Wk.Out.obj(O, Wk.Known.out(~limits, ~O, ~of, Bd.Known.of(~limits, n, ds), s, d))} : Maybe<&2, O>}>
+
+# Targets/shared/origin.bend
+type Tried is Data:
+  Tried.book{}
+  Tried.plain{}
+  Tried.none{}
+
+def Origin(~Part: Data, ~build: Nat -> List<&2, Bk.Def> -> T.Bytes(),
+  ~made: Tried -> Nat -> List<&2, Bk.Def> -> List<&2, Part> -> Type,
+  ~unique: Tried -> Nat -> List<&2, Bk.Def> -> List<&2, Part> -> Type,
+  ~placed: Tried -> Nat -> List<&2, Bk.Def> -> List<&2, Part> -> Type,
+  ~matches: Tried -> Nat -> List<&2, Bk.Def> -> List<&2, Part> -> T.Bytes() -> Type) -> Type:
+  @+n: Nat -> @+ds: List<&2, Bk.Def> ->
+  Sigma<Tried, c => Sigma<List<&2, Part>, ps =>
+    made(c, n, ds, ps) & unique(c, n, ds, ps) & placed(c, n, ds, ps) & matches(c, n, ds, ps, build(n, ds))>>
+
+# Demand/spec.bend
+def Edit.Good(-E: Data, +meta: Dm.Meta<E>, +path: X.Bytes, +bs: X.Bytes, +next: Dm.Meta<E>) -> Type:
+  {Dm.Meta.rev(E, next) == U32.inc(Dm.Meta.rev(E, meta)) : U32} &
+    {Dm.Meta.kept(E, next) == L.Kept.edit(Dm.Meta.kept(E, meta), path, bs) : L.Kept}
+
+def Edit.advances(~E: Data, ~step: Dm.Demand<E> -> Dm.Cmd -> Dm.Turn<E>) -> Type:
+  @+meta: Dm.Meta<E> -> @sk: Maybe<&1, F.Kept<B.Kept>> -> @cur: Dm.Cursor -> @+path: X.Bytes -> @+bs: X.Bytes ->
+  Edit.Good(E, meta, path, bs, Dm.Turn.meta(E, step(Dm.Demand{meta, sk, cur}, Dm.Cmd.edit{path, bs})))
+
+# Targets/Wasm/spec.bend
+def After(o: Bd.Own, n: Nat, xs: List<&2, Is.Step>) -> T.Bytes():
+  Is.Session.module(Is.Session.steps(xs, Is.Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}}))
+
+def Fresh(o: Bd.Own, n: Nat, ds: G.Book()) -> T.Bytes():
+  Bui.Book.build(Bui.Own.runtime(o), n, ds)
+
+def Same(_o: Bd.Own, _n: Nat, _ds: G.Book(), a: T.Bytes(), b: T.Bytes()) -> Type:
+  {a == b : T.Bytes()}
+
+def Live(t: Nat, o: Bd.Own, n: Nat, q: T.Bytes()) -> Sc.Live:
+  Ws.Live.run(t, Ws.Server.open(o, n), q)
+
+def Fast(o: Bd.Own, n: Nat, +ds: G.Book()) -> Bool:
+  Maybe.is_some(&2, T.Bytes(), Bui.Book.module(Bui.Own.runtime(o), Bd.Defs.of(ds), Bui.Known.fresh(n, ds)))
+
+def Has(o: Bd.Own, h: Nt.Home, kn: Bd.Known, ds: G.Book()) -> Bool:
+  Sv.Program.has(h, Bui.Own.runtime(o), kn, ds)
+
+# Targets/Spirv/edits.bend
+def Compiled(c: Es.Compiled(), h: J.Host) -> G.Session<Es.Engine(), J.Host>:
+  match c:
+    case Co.Compiled{ps, next, _}:
+      G.Session{next, J.Host.applies(ps, h)}
+
+def Compile(en: Es.Engine(), h: J.Host) -> G.Session<Es.Engine(), J.Host>:
+  Compiled(Es.Engine.compile(en), h)
+
+def After(o: Bd.Own, n: Nat, xs: List<&2, Is.Step>) -> T.Bytes():
+  G.History(~Es.Engine(), ~J.Host, ~Es.Engine.load, ~Es.Engine.edit, ~Compile, ~J.Host.bytes,
+    xs, G.Session{Es.Engine.open(Ed.Runtime.own(Lk.Box{}, o), n), J.Host{Nil{}, Nil{}, Bt.BitTree.none{}, 0n}})
+
+def Fresh(o: Bd.Own, n: Nat, ds: G.Book()) -> T.Bytes():
+  C.Book.build(Lk.Box{}, o, n, ds)
+
+def Live(t: Nat, o: Bd.Own, n: Nat, q: T.Bytes()) -> Sc.Live:
+  Ss.Live.run(t, Ss.Server.open(Lk.Box{}, o, n), q)
+
+def Client.join(+ps: List<&2, H.Piece>) -> T.Bytes():
+  H.Host.row(1n, ps, 77, 0, H.Host.row(1n, ps, 72, 0,
+    H.Host.row(U32.to_nat(H.Host.count(ps, 78)), ps, 70, 0, Nil{})))
+
+def Client.module(rs: List<&2, T.Bytes()>) -> T.Bytes():
+  Client.join(H.Client.pieces(rs, Nil{}))
+
+def Fast(o: Bd.Own, n: Nat, +ds: G.Book()) -> Bool:
+  Maybe.is_some(&2, T.Bytes(), C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, o}),
+    Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)))
+
+def Walk.has(w: Wk.Walk<Bd.Book, List<&2, Cd.Body>>, h: Nt.Home) -> Bool:
+  match w:
+    case Wk.Walk{_, hs, _, _, _}:
+      Wk.Homes.has(Wk.Seen<List<&2, Cd.Body>>, h, hs)
+
+def Has(o: Bd.Own, h: Nt.Home, +kn: Bd.Known, +ds: G.Book()) -> Bool:
+  Walk.has(Wk.Program.walk(~Bd.Book, ~List<&2, Cd.Body>, ~C.Bodies.homes,
+    ~(st => k => Wk.Book.get(~Tune.limits(), ~List<&2, Cd.Body>, ~C.Obj.of, st, k)),
+    Bd.Defs.of(ds), C.Bodies.homes(C.Funs.bodies(Bd.Own.funs(~Tune.layout(), o), C.Funs.bodies(Bd.Start.funs(kn), Nil{}))),
+    Bd.Book{Bd.Defs.of(ds), kn}), h)
+
+# Targets/Spirv/Build/spec.bend
+def Origin.build(n: Nat, ds: List<&2, Bk.Def>) -> T.Bytes():
+  C.Book.build(Lk.Box{}, Bd.Own{}, n, ds)
+
+def Origin.source(c: Or.Tried, n: Nat, ds: List<&2, Bk.Def>, hs: List<&2, Nt.Home>) -> Rup.Source:
+  match c:
+    case Or.Tried.book{}:
+      Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Bup.Book.prog(~Tune.limits(), n, ds, hs))
+    case Or.Tried.plain{}:
+      Ss.Prog.source(~Tune.layout(), ~Tune.limits(), Bup.Book.prog(~Tune.limits(), 0n, ds, hs))
+    case Or.Tried.none{}:
+      Ss.Status.source(~Tune.layout(), False{})
+
+def Origin.made(c: Or.Tried, n: Nat, +ds: List<&2, Bk.Def>, hs: List<&2, Nt.Home>) -> Type:
+  match c:
+    case Or.Tried.book{}:
+      {Bup.Prog.is_closed(Bup.Book.prog(~Tune.limits(), n, ds, hs), Bd.Defs.of(ds)) == True{} : Bool}
+    case Or.Tried.plain{}:
+      {Bup.Prog.is_closed(Bup.Book.prog(~Tune.limits(), 0n, ds, hs), Bd.Defs.of(ds)) == True{} : Bool}
+    case Or.Tried.none{}:
+      {hs == Nil{} : List<&2, Nt.Home>}
+
+def Origin.unique(_c: Or.Tried, _n: Nat, _ds: List<&2, Bk.Def>, hs: List<&2, Nt.Home>) -> Type:
+  {Bup.Homes.are_once(hs) == True{} : Bool}
+
+def Origin.named(src: Rup.Source) -> Bool:
+  match src:
+    case Rup.Source{rs, ss, ps}:
+      Nt.Parts.are_named(Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs, ss)}, ps})
+
+def Origin.placed(c: Or.Tried, n: Nat, ds: List<&2, Bk.Def>, hs: List<&2, Nt.Home>) -> Type:
+  {Origin.named(Origin.source(c, n, ds, hs)) == True{} : Bool}
+
+def Origin.fast_failed(n: Nat, +ds: List<&2, Bk.Def>) -> Type:
+  {C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)) ==
+    None{} : Maybe<&2, T.Bytes()>}
+
+def Origin.matches(c: Or.Tried, +n: Nat, +ds: List<&2, Bk.Def>, hs: List<&2, Nt.Home>, +w: T.Bytes()) -> Type:
+  match c:
+    case Or.Tried.book{}:
+      {C.BoxFuns.fast(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)) ==
+        Some{w} : Maybe<&2, T.Bytes()>} &
+        {Ls.Source.bytes(Origin.source(Or.Tried.book{}, n, ds, hs), C.Locals.few()) == Some{w} : Maybe<&2, T.Bytes()>}
+    case Or.Tried.plain{}:
+      Origin.fast_failed(n, ds) &
+        {C.BoxFuns.plain(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))) ==
+          Some{w} : Maybe<&2, T.Bytes()>} &
+        {Ls.Source.bytes(Origin.source(Or.Tried.plain{}, n, ds, hs), C.Locals.most()) == Some{w} : Maybe<&2, T.Bytes()>}
+    case Or.Tried.none{}:
+      Origin.fast_failed(n, ds) &
+        {C.BoxFuns.plain(C.BoxOwn.funs(C.BoxOwn{Lk.Box{}, Bd.Own{}}), Bd.Defs.of(ds), Bd.Known.plain(Bd.Known.of(~Tune.limits(), n, ds))) ==
+          None{} : Maybe<&2, T.Bytes()>} &
+        {Ls.Source.bytes(Origin.source(Or.Tried.none{}, n, ds, hs), C.Locals.few()) == Some{w} : Maybe<&2, T.Bytes()>}
+
+law every_function_has_the_right_origin:
+  Or.Origin(~Nt.Home, ~Origin.build, ~(c => n => ds => hs => Origin.made(c, n, ds, hs)), ~Origin.unique, ~Origin.placed,
+    ~(c => n => ds => hs => w => Origin.matches(c, n, ds, hs, w)))
+
+
+==========================================================================================
+PART D. What a pair of targets would owe. Not built
+==========================================================================================
+
+A pair has a main side and a helper side, and one plan for both. It uses the same shared sentences.
+For each one it owes:
+
+  the_log_is_the_truth      nothing new per side. The plan uses the settings of the main side. So the
+                            objects of the helper must be replayed with the settings of the plan, and
+                            not with the helper's own settings.
+  every_function_has_the_right_origin
+                            one witness for each side. The origin must cover the functions of the
+                            helper, its special entry included. The bytes to explain are those of the
+                            helper inside the pair, not of a helper that is built alone.
+  a_module_has_a_last_part  the four facts of finish.bend for the server of the pair. A patch of the
+                            pair names its side, and its size must count that name.
+  the_server_tells_the_log  that "it fits" means that both sides fit. When one side falls back to the
+                            plain code, Used must say the same of the other one.
+  an_untouched_group_is_not_optimized_again
+                            the report must name work that is done for the helper alone. Else a server
+                            could compile the helper again and not say so.
+  incremental_equals_fresh, a_client_has_the_fresh_module
+                            the relation "same" for each side, on the bytes of that side. Both sides
+                            must be at the same book when the last part is sent.
+  incremental_is_right, a_client_has_a_right_module
+                            Right of the pair on the two programs that really run together.
+  edit_advances_revision    one count for both sides.
+
+Facts about the target that every use of the engine owes (so the pair owes them for each side):
+  the homes that an object names have no runtime home; names(o, h) is true exactly for these homes;
+  the start names what the runtime and the start functions name; one step of the linker keeps the
+  program of its parts; and "fits" of a step is "fits" of a fresh build.
+For pairs of pairs, claim no more than is proven.
+

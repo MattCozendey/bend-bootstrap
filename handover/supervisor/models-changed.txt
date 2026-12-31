@@ -1,0 +1,40 @@
+MODELS: DEFS THAT GET MAIN'S TEXT BACK (44b0df73), by track 4, worktree 4a, for the pair and the lanes agent. 2026-12-30.
+Paths are below src/Targets/. "gone" = the def is removed. Each group is one commit; the state of each is at its head.
+
+1. SPIR-V, commit 74f0e313 (written; its proof files pass our solver; the run of the whole book is under way)
+Spirv/Model/shared/lane.bend: Leaves.at, Leaves.times, Layout.of, Phi.from, Case.find
+  gone: U32.or0, Leaves.at.go, Leaves.times.go, Layout.of.go, Phi.from.go, Case.find.go
+Spirv/Model/shared/valid.bend: Tys.are_eq, Tys.are_data, Tys.count, Members.are_data, Members.take, Numbers.below, Numbers.are_zero, Whole.are_inner,
+  Whole.has_funs, Globals.bindings, Globals.builtins, Types.have_wide, Modes.are_valid, Funs.have_entry
+  gone: Tys.are_eq.go, Tys.are_data.go, Tys.count.go, Members.are_data.go, Members.take.go, Numbers.below.go, Numbers.are_zero.go, Whole.are_inner.go,
+  Whole.is_inner_one, Whole.has_funs.or, Types.have_wide.go, Modes.are_valid.go, Funs.have_entry.go
+Proofs: Spirv/Shader/proofs/code.bend: to.case; gone: case.find.pick
+
+2. WASM GLOBALS, commit c71300de (written; its proof files pass our solver; the run of the whole book is under way)
+Wasm/Model/impl.bend: Wasm.globals; back: Wasm.with_global; gone: Wasm.globals.rev
+Wasm/Model/shared/valid.bend: Wasm.valid.is_globals; gone: Wasm.valid.globals.rev
+Wasm/Model/shared/shared/syntax.bend: gone: Wasm.Global.reindex
+Proofs: Wasm/shared/proofs/inst.bend: eval.const (no n any more), globals; gone: globals.rev
+        Wasm/shared/proofs/modvalid.bend: global (no n any more), globals; gone: globals.rev
+
+3. WASM EXEC AND SIMD, commit 5a8e3efc (written; its proof files pass our solver; the run of the whole book is under way)
+Wasm/Model/shared/exec.bend: Wasm.irelop, Wasm.v2, Wasm.br_table.target, Wasm.table.entry, Wasm.exec.table_get.of, table_set.of, table_fill.of, table_init.of,
+  all operators Wasm.v.* with their choosers; back: Wasm.v.iadd .. Wasm.v.fge, one def for each operator
+  gone: Wasm.v.int.*, Wasm.v.float.*, Wasm.br_table.target.if, Wasm.table.entry.if
+Wasm/Model/shared/shared/num/simd.bend: V128.half and all V128.relaxed_*; back: V128.relaxed, type Lanes with Lanes.*
+  gone: V128.relaxed_minmax.alt, and the file Shared/vec.bend (only the model used it)
+
+4. WASM RUN AND TURN, commit 809da410 (written; its proof files pass our solver; the run of the whole book is under way)
+Wasm/Model/impl.bend: Wasm.run.read, run.read.if, run.output, run.output.of, .if, .n, .a, .at give Wasm.Outcome again, not Maybe;
+  Wasm.turn.out_halt and Wasm.turn.out_effect take it; back: type Wasm.Outcome
+Wasm.run_session keeps its type and gives Oc.Outcome.
+
+5. BYTE TREE, commit 7c949ef2 (written; its proof files pass our solver; the run of the whole book is under way)
+The type stays BitTree<Word(8n)>, and Wasm.Bytes(), Wasm.Bytes.zero() stay. Main's text back over it:
+Wasm/Model/shared/shared/memory.bend: Wasm.Bytes.get.go, Wasm.Bytes.set.go;  Wasm/Model/shared/exec.bend: Wasm.Bytes.set
+One new lemma each: equal to BitTree.get_low_or, BitTree.set_low, BitTree.set, for all trees and addresses.
+  gone: BitTree.get_low_or, BitTree.set_low (Shared/bittree.bend) and get_low_or.eq, set_low.eq (Shared/proofs/bittree.bend): only the model used them.
+Proofs of 4: Wasm/Link/proofs/turn.bend: out, status.halt, status.ask; turn_get.bend: heads, body, slot, word0, output; subset.bend: out.halt, out.effect
+
+NOT PUT BACK: 21 defs of src/Shared/num/int.bend and float.bend, which both models call. The compiler's own float code (Compiler/Prims) is built on their new
+text. They stay as they are and are proven equal to main's text for all inputs. A change of one of them must come to track 4: t4-review/model-compare.py fails then.

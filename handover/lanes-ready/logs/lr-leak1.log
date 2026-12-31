@@ -1,0 +1,45 @@
+NVIDIA echo one machine open {"handles":357,"privateMiB":182,"gpuMiB":22}
+NVIDIA echo old handles 86 337 367 398 428 458 | MiB 151 145 118 125 125 | per machine 3.03
+NVIDIA echo one machine open {"handles":358,"privateMiB":168,"gpuMiB":22}
+NVIDIA echo lr handles 92 338 368 399 429 457 | MiB 108 109 109 107 109 | per machine 2.97
+NVIDIA done one machine open {"handles":359,"privateMiB":170,"gpuMiB":22}
+10 |   const id = (x: string) => { if (!ids.has(x)) ids.set(x, ids.size + 1); return ids.get(x)!; };
+11 |   const word = (x: string): number[] => {
+12 |     if (x.startsWith("%")) return [id(x)];
+13 |     if (x.startsWith('"')) { const b = Buffer.alloc((Math.floor((x.length - 2) / 4) + 1) * 4); b.write(x.slice(1, -1)); return [...new Uint32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length))]; }
+14 |     if (/^\d+$/.test(x)) return [Number(x)];
+15 |     if (!(x in WORDS)) throw Error(x);
+                                  ^
+error: NaN
+      at word (SCRATCH\lr\asm.ts:15:30)
+      at <anonymous> (SCRATCH\lr\asm.ts:23:21)
+      at assemble (SCRATCH\lr\asm.ts:18:89)
+      at cold (SCRATCH\lr\leak.ts:8:50)
+      at SCRATCH\lr\leak.ts:15:113
+
+Bun v1.5.0 (Windows x64)
+NVIDIA stop one machine open {"handles":357,"privateMiB":165,"gpuMiB":22}
+10 |   const id = (x: string) => { if (!ids.has(x)) ids.set(x, ids.size + 1); return ids.get(x)!; };
+11 |   const word = (x: string): number[] => {
+12 |     if (x.startsWith("%")) return [id(x)];
+13 |     if (x.startsWith('"')) { const b = Buffer.alloc((Math.floor((x.length - 2) / 4) + 1) * 4); b.write(x.slice(1, -1)); return [...new Uint32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length))]; }
+14 |     if (/^\d+$/.test(x)) return [Number(x)];
+15 |     if (!(x in WORDS)) throw Error(x);
+                                  ^
+error: NaN
+      at word (SCRATCH\lr\asm.ts:15:30)
+      at <anonymous> (SCRATCH\lr\asm.ts:23:21)
+      at assemble (SCRATCH\lr\asm.ts:18:89)
+      at cold (SCRATCH\lr\leak.ts:8:50)
+      at SCRATCH\lr\leak.ts:15:113
+
+Bun v1.5.0 (Windows x64)
+Intel echo one machine open {"handles":324,"privateMiB":136,"gpuMiB":6}
+Intel echo old handles 90 306 306 306 307 307 | MiB 104 96 96 101 96 | per machine 0.03
+Intel echo one machine open {"handles":323,"privateMiB":134,"gpuMiB":6}
+Intel echo lr  handles 89 305 306 306 306 306 | MiB 96 96 96 99 97 | handles per machine 0.00 | stop ms middle 72.7 most 81 81 83
+Intel done one machine open {"handles":323,"privateMiB":133,"gpuMiB":6}
+Intel done lr  handles 88 305 306 306 306 304 | MiB 101 103 109 106 108 | handles per machine -0.06 | stop ms middle 82.9 most 106 109 174
+Intel stop one machine open {"handles":324,"privateMiB":131,"gpuMiB":6}
+Intel stop lr  handles 90 309 307 307 305 305 | MiB 120 117 127 128 132 | handles per machine -0.06 | stop ms middle 4.6 most 33 42 49
+exit 0, peak 266272768 bytes

@@ -1,0 +1,15 @@
+STATE of merge/5-pairhost and merge/5-ready, 30.12. 22:15. Both trees clean, nothing pushed.
+merge/5-ready  3fad7359 = main-line d9f93510 + my files of c80b9805, without raw.bend and any Bend file of 3b-pair. For an early join, then the base of lanes-ready.
+  Checked on its own tree and build (sup5-readytype, sup5-ready2, sup5-readyI): types 0 errors in 86 files, raw cases 37 of 37, on Intel and NVIDIA each: 135 of 135 tool
+  checks, 28 of 28 machine checks, 21 of 21 pair gate, 23 of 23 compare.ts. sup5-ready2 ends with 1 since my copy lacked a file for Intel's tool checks; sup5-readyI is that part again.
+merge/5-pairhost  9b230cec = 77160b7e + the common base 283e6cac of the pair tracks.
+  77160b7e: the fall of the coordinator (decisions 133, 141), errors of the host for a WASM thread fault and numbers from 2^53, the case with 1,000 calls in one step.
+  Checked at 77160b7e: types 0 errors in 87 files (sup5-ptype10), raw cases 42 of 42, gate 25 of 25 on NVIDIA, 24 of 25 on Intel (sup5-pair12).
+  9b230cec itself is NOT checked yet: types, raw.bend, gate.
+RED  "1000 calls in one step" on Intel: right steps (2 and 1) and requests (3), but 4,267 dispatches. 10 calls: 14. NVIDIA: 760 and 11. The program is not quadratic: on WASM 1,000 calls take
+  36 ms and 4,000 take 179 ms (sup5-scale). sup5-scale2 counts turns and lanes per dispatch. Do not raise the limit before the cause is known.
+ROLE TRIAL ON SPIR-V  done, no difference to WASM: all fixed cases and 2,000 random rows on Intel (sup5-rolesI2) and NVIDIA (sup5-rolesN2). Code: sup5-tools/spirv.bend and trial.ts.
+MEMORY  no growth from row to row: about 200 MB for one process (sup5-grow2). NVIDIA's driver keeps 3 handles for each device that was opened and closed, also in a program that does only that (sup5-opens).
+NEXT  1. The cause of the 4,267 dispatches.  2. Check 9b230cec.  3. The compiled coordinator in gate.ts in place of getCoordinator.  4. A step for CI.
+FINAL GATES ONLY  pair against WASM alone; a pair that offers nothing at most 2%; spvhost against main at most 2%; the second copy.
+NOT CHECKED  Linux drivers, a real lost device, the line for a lost coordinator machine, the compiled coordinator.

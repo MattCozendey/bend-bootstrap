@@ -1,0 +1,10 @@
+Windows free 1.121717E+10 B. bbmerge-449e06b05862439e83d2e97333a6380c 3400M. WORKTREE. bash WSL_WORKTREE/.cache/merge/memgrp.sh 790b9d0b Targets/Wasm/Build/proof.bend+Targets/Wasm/proof.bend Targets/shared/proofs/log.bend
+start 2026-12-30T21:53:44-03:00
+== Targets/Wasm/Build/proof.bend+Targets/Wasm/proof.bend
+Command exited with non-zero status 124
+412.49 s 1633988 KiB
+== Targets/shared/proofs/log.bend
+src/zz_g2.bend U code 0 source 9862253 compact 83 memory 639696896 (start 346095616) in 31957 ms Error: Compiler/Naive/turns:session.sound: expected a def for this law (it is open)
+34.51 s 576292 KiB
+exit 0 at 2026-12-30T22:01:12-03:00
+1712185344

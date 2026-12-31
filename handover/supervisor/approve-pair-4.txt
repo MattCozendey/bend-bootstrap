@@ -1,0 +1,357 @@
+PAIR 4: the end of a forbidden step, told apart from every other end.   For approval. NOT applied. Base: merge/3b-pair (its host.bend is that of 3b-parts 83ca72d1).
+
+WHY
+ The real host does not check a write. So a run in which the model forbids one ends at once, as unsupported (decisions 1 and 3), and every other end waits in the slot
+ until collect (decision 2). Today a forbidden write in WASM gives trap, in SPIR-V unsupported, and host.bend ends the run at launch on four kinds of end.
+
+WHAT CHANGES
+ 1. drive gives Maybe<&2, Pulse<X>>. None is the forbidden step, and nothing else gives None. (Form of the 3b-parts agent. It is better than a constructor of Pulse: by its type, no
+    forbidden end can wait in a slot, and collect and publish need no case for it.) Port.launch then gives None, and Host.record ends the run by its last case, which was there before.
+ 2. Host.record: the four cases for trap, unsupported, not_done and no_result are gone. These ends wait like all others.
+ 3. Answer.next: trap and no_result go on to the coordinator. Only unsupported and not_done stop the loop.
+    So after Request.restore the coordinator must send Action.done with exactly the answer it got, else a trap of the ordinary main is lost. This is a duty of my main loop.
+ 4. WASM: Wasm.monitor ends the call with a value of 0 steps when a write is forbidden. The machine itself gives 1 step or more with each value (Wasm.call.walk counts 1n+n), so
+    Wasm.ran can tell them apart. No type of the WASM machine changes. The host's own write of an input into a lent range is forbidden too (Wasm.watch); it was a trap.
+ 5. WASM: a store with missing operands is let through. The machine traps on it and writes nothing (Wasm.exec.store, vstore, vstore_lane, memory_fill, copy, init). SPIR-V: a missing
+    lane is let through; the index is taken modulo the number of lanes, so it is always there. With this, Live.safe True everywhere and no mapped input mean: no step is forbidden.
+    I have read this in the code. The lemma that says it is not written yet.
+ 6. Decision 0.4: Wasm.denied, last, result, type Wasm.Check and Spirv.denied, last, report are deleted, with the parameter full.
+ 7. The comment above Host.launch says None in place of "trap or unsupported".
+
+CHECKED: log prpair4c.log, exit 0, run in a directory of its own with these texts on top of merge/3b-pair: Pair/Model/host.bend 76 ok, 0 fail; Wasm/Model/host.bend 36, 0;
+ Spirv/Model/host.bend 28, 0; Pair/Model/bind.bend 16, 0; Pair/instances.bend 6, 0. Earlier runs prpair4a and prpair4b FAILED: a match on a computed value, and a match in the wrong order,
+ both in the WASM file. NOT CHECKED: any proof over the new texts. Proofs of 3b-parts and mine that name Pulse, Host.record or Answer.next will need changes.
+
+LINES (old, new)
+Pair/Model/host old 510 new 504
+Pair/Model/bind old 121 new 121
+Wasm/Model/host old 250 new 235
+Spirv/Model/host old 231 new 209
+
+NOTE: Wasm.call.walk (Wasm/Model/impl.bend) hands a Bool from step to step for Wasm.last alone. With 6 nobody reads it. Taking it out makes the trusted text smaller and changes
+Wasm.call.plain and ordinary.bend. I propose it as a step of its own after this one.
+
+TEXT (old is -, new is +)
+
+==== src/Targets/Pair/Model/host.bend
+@@ -130,5 +130,3 @@
+     case Answer.unsupported{}: Response{h, Answer.unsupported{}}
+-    case Answer.trap{}: Response{h, Answer.trap{}}
+     case Answer.not_done{}: Response{h, Answer.not_done{}}
+-    case Answer.no_result{}: Response{h, Answer.no_result{}}
+     case other: more(h)(other)
+@@ -336,6 +334,6 @@
+ def Port.launch(~X: Data, slot: Nat, p: Maybe<&2, Port>, input: Maybe<&2, InputImage>,
+-  step: Bool -> T.Bytes() -> Pulse<X>) -> Maybe<&2, Launch<X>>:
++  step: Bool -> T.Bytes() -> Maybe<&2, Pulse<X>>) -> Maybe<&2, Launch<X>>:
+   match p input:
+     case Some{Port.idle{0n}} Some{InputImage{mapped, bs, ps, pins}}:
+-      Some{Launch{Tn.Tree.nat.add(~Port, ps, slot, Port.running{pins}), step(mapped)(bs)}}
++      Maybe.map(&2, Pulse<X>, Launch<X>, r => Launch{Tn.Tree.nat.add(~Port, ps, slot, Port.running{pins}), r}, step(mapped)(bs))
+     case _ _: None{}
+@@ -426,6 +424,2 @@
+   match result after:
+-    case Some{Launch{_, Pulse.end{_, Oc.Outcome.trap{}}}} _: Response{h, Answer.trap{}}
+-    case Some{Launch{_, Pulse.end{_, Oc.Outcome.unsupported{}}}} _: Host.bad(~E, ~X, h)
+-    case Some{Launch{_, Pulse.end{_, Oc.Outcome.not_done{}}}} _: Response{h, Answer.not_done{}}
+-    case Some{Launch{_, Pulse.end{_, Oc.Outcome.no_result{}}}} _: Response{h, Answer.no_result{}}
+     case Some{Launch{ps, pending}} Some{env}:
+@@ -447,3 +441,3 @@
+ 
+-# drive: A step that writes where Live.safe is false must not run and must end the slice with trap or unsupported.
++# drive: A step that writes where Live.safe is false must not run. drive then gives None, and the run ends here.
+ def Host.launch(~E: Data, ~X: Data, ~route: E -> Nat -> Nat -> Maybe<&2, R.Reach>, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+@@ -451,3 +445,3 @@
+   current: Maybe<&2, Actor<X>>, e: Maybe<&2, E>, i: Input, drops: List<&2, Range>,
+-  registry: E -> Regions(), change: E -> Change -> Maybe<&2, E>, drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Pulse<X>) -> Response<Host<E, X>>:
++  registry: E -> Regions(), change: E -> Change -> Maybe<&2, E>, drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Maybe<&2, Pulse<X>>) -> Response<Host<E, X>>:
+   match current e:
+@@ -472,3 +466,3 @@
+   ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>,
+-  ~drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Pulse<X>, ~publish: E -> Nat -> Ports() -> Pulse<X> -> Response<E>,
++  ~drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Maybe<&2, Pulse<X>>, ~publish: E -> Nat -> Ports() -> Pulse<X> -> Response<E>,
+   ~ask: E -> T.Bytes() -> Response<E>, ~external: E -> Request -> Response<E>,
+@@ -500,3 +494,3 @@
+   ~local: E -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~start: E -> Nat -> Maybe<&2, X>,
+-  ~drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Pulse<X>, ~publish: E -> Nat -> Ports() -> Pulse<X> -> Response<E>,
++  ~drive: E -> Nat -> Live -> Bool -> X -> T.Bytes() -> Maybe<&2, Pulse<X>>, ~publish: E -> Nat -> Ports() -> Pulse<X> -> Response<E>,
+   ~ask: E -> T.Bytes() -> Response<E>, ~external: E -> Request -> Response<E>,
+
+==== src/Targets/Pair/Model/bind.bend
+@@ -114,3 +114,3 @@
+ def run(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
+-  ~drive: E(~X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> H.Pulse<X>,
++  ~drive: E(~X) -> Nat -> H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>,
+   ~restore: X -> Nat -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> O.Outcome,
+
+==== src/Targets/Pair/instances.bend
+@@ -18,8 +18,9 @@
+ 
+-def wrap(~A: Data, p: H.Pulse<A>, f: A -> X) -> H.Pulse<X>:
++def wrap(~A: Data, p: Maybe<&2, H.Pulse<A>>, f: A -> X) -> Maybe<&2, H.Pulse<X>>:
+   match p:
+-    case H.Pulse.reply{x, bs}: H.Pulse.reply{f(x), bs}
+-    case H.Pulse.end{x, o}: H.Pulse.end{f(x), o}
++    case None{}: None{}
++    case Some{H.Pulse.reply{x, bs}}: Some{H.Pulse.reply{f(x), bs}}
++    case Some{H.Pulse.end{x, o}}: Some{H.Pulse.end{f(x), o}}
+ 
+-def drive(e: B.E(~X), k: Nat, live: H.Live, mapped: Bool, x: X, bs: T.Bytes()) -> H.Pulse<X>:
++def drive(e: B.E(~X), k: Nat, live: H.Live, mapped: Bool, x: X, bs: T.Bytes()) -> Maybe<&2, H.Pulse<X>>:
+   match e x:
+
+==== src/Targets/Wasm/Model/host.bend
+@@ -72,2 +72,3 @@
+ 
++# With operands missing the machine traps and writes nothing.
+ def Wasm.store(+w: Wasm.Window, ma: Wx.Wasm.Memarg, +bits: Maybe<&2, Nat>, stack: List<&2, Wx.Wasm.Value>) -> Bool:
+@@ -77,3 +78,3 @@
+         Wasm.offset(w, x, Ex.Wasm.store.kind(bits, v), offset)), Wasm.width(bits, v))
+-    case _ _: False{}
++    case _ _: True{}
+ 
+@@ -83,3 +84,3 @@
+       Wasm.allows(w, m, Word.to_nat(64n, Ex.Wasm.addr(d)), Word.to_nat(64n, Ex.Wasm.addr(n)))
+-    case _: False{}
++    case _: True{}
+ 
+@@ -96,45 +97,26 @@
+ 
+-# A software failure must follow the engine denying one page on this
+-# exported memory. An artificial low module maximum is not driver refusal.
+-def Wasm.denied(m: Maybe<&2, Wm.Wasm.Mem>, lim: Word(64n), grows: List<&2, Bool>) -> Bool:
+-  match m:
+-    case Some{Wm.Wasm.Mem{wide, +pages, max, _}}:
+-      +next = Word.inc(80n, Wm.Wasm.Mem.wide(pages))
+-      Bool.not(Cmp.is_le(Word.cmp(80n, next, Wm.Wasm.Mem.wide(lim)))) ||
+-        Bool.not(Cmp.is_le(Word.cmp(80n, next, Wm.Wasm.Mem.grow.limit(wide)))) ||
+-        (Wm.Wasm.Mem.grow.max(next, max) && Bool.not(Ex.Wasm.grants(grows)))
+-    case None{}: False{}
+-
+-def Wasm.last(window: Wasm.Window, fx: Ex.Wasm.Fixed, frame: Ex.Wasm.Frame, +s: Ex.Wasm.Store, prior: Bool) -> Bool:
+-  match window frame:
+-    case Wasm.Window{memory, _, _, _, _} Ex.Wasm.Frame{Con{Wx.Wasm.Instr.memory_grow{+m}, _}, _, _, Con{d, _}, _}:
+-      U32.is_eq(m, memory) && Nat.is_eq(Word.to_nat(64n, Ex.Wasm.addr(d)), 1n) &&
+-        Wasm.denied(Ex.Wasm.Store.mem(s, m), Ex.Wasm.Fixed.pages(fx), Ex.Wasm.Store.grows(s))
+-    case _ _: prior
+-
+-def Wasm.result(+actual: Ex.Wasm.Step, callers: List<&2, Ex.Wasm.Frame>, full: U32, denied: Bool) -> Ex.Wasm.Step:
+-  match actual callers denied:
+-    case Ex.Wasm.Step.done{Con{Wx.Wasm.Value.i32{code}, _}, s} Nil{} False{}:
+-      Bool.pick(Ex.Wasm.Step, U32.is_eq(code, full), Ex.Wasm.Step.trap{s}, actual)
+-    case _ _ _: actual
+-
+-type Wasm.Check is Data:
+-  Wasm.Check{window: Wasm.Window, fixed: Ex.Wasm.Fixed, full: U32}
++# The machine's own values come after one step or more, so 0 steps say that a write was forbidden.
++def Wasm.guarded(ok: Bool, s: Ex.Wasm.Store, actual: Ex.Wasm.Step, next: Bool -> Ex.Wasm.Step -> W.Wasm.Call) -> W.Wasm.Call:
++  match ok:
++    case True{}: next(False{})(actual)
++    case False{}: W.Wasm.Call.done{Nil{}, s, Nil{}, 0n}
+ 
+-def Wasm.monitor(ctx: Wasm.Check, prior: Bool, +f: Ex.Wasm.Frame,
++def Wasm.monitor(window: Wasm.Window, prior: Bool, +f: Ex.Wasm.Frame,
+   +s: Ex.Wasm.Store, callers: List<&2, Ex.Wasm.Frame>, actual: Ex.Wasm.Step, next: Bool -> Ex.Wasm.Step -> W.Wasm.Call) -> W.Wasm.Call:
+-  match ctx:
+-    case Wasm.Check{+w, fx, full}:
+-      +lost = Wasm.last(w, fx, f, s, prior)
+-      next(lost)(Bool.pick(Ex.Wasm.Step, Wasm.access(w, f), Wasm.result(actual, callers, full, lost), Ex.Wasm.Step.trap{s}))
++  Wasm.guarded(Wasm.access(window, f), s, actual, next)
++
++def Wasm.ran(r: W.Wasm.Invoked) -> Maybe<&2, W.Wasm.Invoked>:
++  match r:
++    case W.Wasm.Invoked.values{_, _, 0n}: None{}
++    case other: Some{other}
+ 
++# None says that a write was forbidden.
+ def Wasm.function(+window: Wasm.Window, function: Maybe<&2, Wx.Wasm.Func>, fuel: Nat, +fx: Ex.Wasm.Fixed,
+-  args: List<&2, Wx.Wasm.Value>, +full: U32, store: Ex.Wasm.Store, calls: List<&2, Nat>) -> W.Wasm.Invoked:
++  args: List<&2, Wx.Wasm.Value>, store: Ex.Wasm.Store, calls: List<&2, Nat>) -> Maybe<&2, W.Wasm.Invoked>:
+   match function:
+     case Some{func}:
+-      W.Wasm.invoked(W.Wasm.call.with(~Wasm.Check, ~Wasm.monitor, Wasm.Check{window, fx, full},
+-        fuel, fx, 1n, func, args, store, calls), fx)
+-    case None{}: W.Wasm.Invoked.unsupported{}
++      Wasm.ran(W.Wasm.invoked(W.Wasm.call.with(~Wasm.Window, ~Wasm.monitor, window, fuel, fx, 1n, func, args, store, calls), fx))
++    case None{}: Some{W.Wasm.Invoked.unsupported{}}
+ 
+-def Wasm.alloc(+live: P.Live, export: Maybe<&2, Wx.Wasm.Externidx>, fuel: Nat, +inst: W.Wasm.Instance, n: U32) -> W.Wasm.Invoked:
++def Wasm.alloc(+live: P.Live, export: Maybe<&2, Wx.Wasm.Externidx>, fuel: Nat, +inst: W.Wasm.Instance, n: U32) -> Maybe<&2, W.Wasm.Invoked>:
+   match export inst:
+@@ -144,7 +126,7 @@
+         mem => Wasm.window(live, index, 0, 0, mem), W.Wasm.run.mem(inst)), Wasm.Window{index, False{}, 0n, 0n, live}),
+-        Ex.Wasm.at(Wx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), i), fuel, fx, [Wx.Wasm.Value.i32{n}], 4294967295, s, cs)
+-    case _ _: W.Wasm.Invoked.unsupported{}
++        Ex.Wasm.at(Wx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), i), fuel, fx, [Wx.Wasm.Value.i32{n}], s, cs)
++    case _ _: Some{W.Wasm.Invoked.unsupported{}}
+ 
+ def Wasm.written(+live: P.Live, m: Maybe<&2, Wm.Wasm.Mem>, export: Maybe<&2, Wx.Wasm.Externidx>, +fuel: Nat,
+-  inst: W.Wasm.Instance, +a: U32, +n: U32, mapped: Bool) -> W.Wasm.Turn:
++  inst: W.Wasm.Instance, +a: U32, +n: U32, mapped: Bool) -> Maybe<&2, W.Wasm.Turn>:
+   match m export inst:
+@@ -152,6 +134,7 @@
+       +index = Maybe.default(&2, U32, W.Wasm.host.index(fx), 0)
+-      W.Wasm.turn.ran(Wasm.function(Bool.pick(Wasm.Window, mapped, Wasm.window(live, index, a, n, mem),
+-        Wasm.window(live, index, 0, 0, mem)), Ex.Wasm.at(Wx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), i),
+-        fuel, fx, [Wx.Wasm.Value.i32{a}, Wx.Wasm.Value.i32{n}], 1, Ex.Wasm.Store.with_mem(s, index, mem), cs), fuel)
+-    case _ _ _: W.Wasm.Turn.trap{}
++      Maybe.map(&2, W.Wasm.Invoked, W.Wasm.Turn, r => W.Wasm.turn.ran(r, fuel),
++        Wasm.function(Bool.pick(Wasm.Window, mapped, Wasm.window(live, index, a, n, mem),
++          Wasm.window(live, index, 0, 0, mem)), Ex.Wasm.at(Wx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), i),
++          fuel, fx, [Wx.Wasm.Value.i32{a}, Wx.Wasm.Value.i32{n}], Ex.Wasm.Store.with_mem(s, index, mem), cs))
++    case _ _ _: Some{W.Wasm.Turn.trap{}}
+ 
+@@ -166,22 +149,24 @@
+ 
+-def Wasm.watch(+live: P.Live, mapped: Bool, full: Bool, +inst: W.Wasm.Instance, f: Nat, +a: U32, +n: U32, i: T.Bytes()) -> W.Wasm.Turn:
++def Wasm.watch(+live: P.Live, mapped: Bool, full: Bool, +inst: W.Wasm.Instance, f: Nat, +a: U32, +n: U32, i: T.Bytes()) -> Maybe<&2, W.Wasm.Turn>:
+   match full inst:
+-    case True{} _: W.Wasm.Turn.out_of_memory{}
++    case True{} _: Some{W.Wasm.Turn.out_of_memory{}}
+     case False{} W.Wasm.Instance{fx, _, _}:
+-      Wasm.written(live, Bool.pick(Maybe<&2, Wm.Wasm.Mem>, P.Live.safe(live, U32.to_nat(a), U32.to_nat(n)),
+-        Wasm.project(W.Wasm.run.mem(inst), a, n, i), None{}), W.Wasm.export(W.Wasm.fixed.exports(fx), W.Wasm.name.run()),
+-        f, inst, a, n, mapped)
+-
+-def Wasm.finish(mapped: Bool, t: W.Wasm.Turn, a: U32, bs: T.Bytes()) -> P.Pulse<Wasm.Resident>:
+-  match mapped:
+-    case True{}: Wasm.unmap(t, a, P.InputImage.clear(bs))
+-    case False{}: Wasm.answered(t)
++      Bool.pick(Maybe<&2, W.Wasm.Turn>, P.Live.safe(live, U32.to_nat(a), U32.to_nat(n)),
++        Wasm.written(live, Wasm.project(W.Wasm.run.mem(inst), a, n, i), W.Wasm.export(W.Wasm.fixed.exports(fx), W.Wasm.name.run()),
++          f, inst, a, n, mapped), None{})
++
++def Wasm.finish(mapped: Bool, t: Maybe<&2, W.Wasm.Turn>, a: U32, bs: T.Bytes()) -> Maybe<&2, P.Pulse<Wasm.Resident>>:
++  match mapped t:
++    case _ None{}: None{}
++    case True{} Some{turn}: Some{Wasm.unmap(turn, a, P.InputImage.clear(bs))}
++    case False{} Some{turn}: Some{Wasm.answered(turn)}
+ 
+-def Wasm.mapped(live: P.Live, +mapped: Bool, +alloc: W.Wasm.Invoked, f: Nat, n: U32, +bs: T.Bytes()) -> P.Pulse<Wasm.Resident>:
++def Wasm.mapped(live: P.Live, +mapped: Bool, alloc: Maybe<&2, W.Wasm.Invoked>, f: Nat, n: U32, +bs: T.Bytes()) -> Maybe<&2, P.Pulse<Wasm.Resident>>:
+   match alloc:
+-    case W.Wasm.Invoked.values{Con{Wx.Wasm.Value.i32{+a}, _}, inst, used}:
++    case None{}: None{}
++    case Some{W.Wasm.Invoked.values{Con{Wx.Wasm.Value.i32{+a}, _}, inst, used}}:
+       Wasm.finish(mapped, Wasm.watch(live, mapped, U32.is_eq(a, 4294967295), inst, Nat.sub(f, used), a, n, bs), a, bs)
+-    case _: Wasm.answered(W.Wasm.turn.alloced(alloc, f, n, bs))
++    case Some{other}: Some{Wasm.answered(W.Wasm.turn.alloced(other, f, n, bs))}
+ 
+-def Wasm.borrow(+live: P.Live, mapped: Bool, len: Maybe<&2, U32>, +f: Nat, +x: W.Wasm.Instance, bs: T.Bytes()) -> P.Pulse<Wasm.Resident>:
++def Wasm.borrow(+live: P.Live, mapped: Bool, len: Maybe<&2, U32>, +f: Nat, +x: W.Wasm.Instance, bs: T.Bytes()) -> Maybe<&2, P.Pulse<Wasm.Resident>>:
+   match len x:
+@@ -189,18 +174,18 @@
+       Wasm.mapped(live, mapped, Wasm.alloc(live, W.Wasm.export(W.Wasm.fixed.exports(fx), W.Wasm.name.alloc()), f, x, n), f, n, bs)
+-    case None{} _: Wasm.closed(Oc.Outcome.out_of_memory{})
++    case None{} _: Some{Wasm.closed(Oc.Outcome.out_of_memory{})}
+ 
+-def Wasm.input(live: P.Live, mapped: Bool, f: Nat, x: W.Wasm.Instance, +bs: T.Bytes()) -> P.Pulse<Wasm.Resident>:
++def Wasm.input(live: P.Live, mapped: Bool, f: Nat, x: W.Wasm.Instance, +bs: T.Bytes()) -> Maybe<&2, P.Pulse<Wasm.Resident>>:
+   Wasm.borrow(live, mapped, W.Wasm.length32(bs), f, x, bs)
+ 
+-def Wasm.enter(live: P.Live, mapped: Bool, ok: Bool, x: W.Wasm.Instance, f: Nat, bs: T.Bytes()) -> P.Pulse<Wasm.Resident>:
++def Wasm.enter(live: P.Live, mapped: Bool, ok: Bool, x: W.Wasm.Instance, f: Nat, bs: T.Bytes()) -> Maybe<&2, P.Pulse<Wasm.Resident>>:
+   match ok:
+     case True{}: Wasm.input(live, mapped, f, x, bs)
+-    case False{}: Wasm.closed(Oc.Outcome.unsupported{})
++    case False{}: Some{Wasm.closed(Oc.Outcome.unsupported{})}
+ 
+-def Wasm.open(live: P.Live, mapped: Bool, made: W.Wasm.Made, f: Nat, bs: T.Bytes()) -> P.Pulse<Wasm.Resident>:
++def Wasm.open(live: P.Live, mapped: Bool, made: W.Wasm.Made, f: Nat, bs: T.Bytes()) -> Maybe<&2, P.Pulse<Wasm.Resident>>:
+   match made:
+     case W.Wasm.Made.instance{+x, used}: Wasm.enter(live, mapped, W.Wasm.run.is_host(x), x, Nat.sub(f, used), bs)
+-    case other: Wasm.closed(W.Wasm.run_session.made(f, other, bs, Nil{}))
++    case other: Some{Wasm.closed(W.Wasm.run_session.made(f, other, bs, Nil{}))}
+ 
+-def Wasm.drive(live: P.Live, mapped: Bool, +f: Nat, x: Wasm.Resident, bs: T.Bytes()) -> P.Pulse<Wasm.Resident>:
++def Wasm.drive(live: P.Live, mapped: Bool, +f: Nat, x: Wasm.Resident, bs: T.Bytes()) -> Maybe<&2, P.Pulse<Wasm.Resident>>:
+   match x:
+@@ -208,3 +193,3 @@
+     case Wasm.Resident.live{inst}: Wasm.input(live, mapped, f, inst, bs)
+-    case Wasm.Resident.closed{o}: Wasm.closed(o)
++    case Wasm.Resident.closed{o}: Some{Wasm.closed(o)}
+ 
+
+==== src/Targets/Spirv/Model/host.bend
+@@ -91,3 +91,3 @@
+         case _: True{}
+-    case None{}: False{}
++    case None{}: True{}
+ 
+@@ -108,48 +108,26 @@
+ 
+-def Spirv.guarded(ok: Bool, s: S.Spirv.State, h: S.Spirv.Host) -> S.Spirv.Next:
++def Spirv.guarded(ok: Bool, next: Unit -> Maybe<&2, P.Pulse<Spirv.Resident>>) -> Maybe<&2, P.Pulse<Spirv.Resident>>:
+   match ok:
+-    case False{}: S.Spirv.bad()
+-    case True{}: S.Spirv.step(s, h)
++    case False{}: None{}
++    case True{}: next(Unit{})
+ 
+-def Spirv.denied(m: Maybe<&2, Mm.Buffer>, answer: Maybe<&2, Nat>, most: U32) -> Bool:
+-  match m:
+-    case Some{b}:
+-      +old = S.Spirv.pages(b)
+-      U32.is_eq(S.Spirv.grown(answer, old, 1, most), old)
+-    case None{}: False{}
+-
+-def Spirv.last(s: S.Spirv.State, h: S.Spirv.Host, prior: Bool) -> Bool:
+-  match s:
+-    case S.Spirv.State{Ds.Run.on{Nil{}, +bs}, _, _, _, grows, _, _}:
+-      +a = S.Spirv.control(bs, 3)
+-      Bool.pick(Bool, U32.is_eq(S.Spirv.control(bs, 0), 4),
+-        (U32.is_eq(a, 1) || U32.is_eq(a, 2)) && U32.is_eq(S.Spirv.control(bs, 4), 1) &&
+-        Spirv.denied(Mm.Buffers.at(bs, a), S.Spirv.answer(grows), S.Spirv.Host.most(h)), prior)
+-    case _: prior
+-
+-def Spirv.report(s: S.Spirv.State, denied: Bool) -> Bool:
+-  match s:
+-    case S.Spirv.State{Ds.Run.on{Nil{}, bs}, _, _, _, _, _, _}:
+-      denied || Bool.not(U32.is_eq(S.Spirv.control(bs, 0), 5))
+-    case _: True{}
+-
+-def Spirv.advance(+live: P.Live, f: Nat, +window: Spirv.Window, +h: S.Spirv.Host, n: S.Spirv.Next, +denied: Bool) -> P.Pulse<Spirv.Resident>:
++def Spirv.advance(+live: P.Live, f: Nat, +window: Spirv.Window, +h: S.Spirv.Host, n: S.Spirv.Next) -> Maybe<&2, P.Pulse<Spirv.Resident>>:
+   match f n:
+-    case _ S.Spirv.Next.end{o}: Spirv.closed(o)
++    case _ S.Spirv.Next.end{o}: Some{Spirv.closed(o)}
+     case _ S.Spirv.Next.go{S.Spirv.State{r, code, order, rounds, grows, Nil{}, Con{req, Nil{}}}}:
+-      Spirv.accept(h, Spirv.unmap(window, r), code, order, rounds, grows, req)
+-    case _ S.Spirv.Next.go{S.Spirv.State{_, _, _, _, _, _, Con{_, _}}}: Spirv.closed(Oc.Outcome.unsupported{})
+-    case 0n S.Spirv.Next.go{_}: Spirv.closed(Oc.Outcome.not_done{})
++      Some{Spirv.accept(h, Spirv.unmap(window, r), code, order, rounds, grows, req)}
++    case _ S.Spirv.Next.go{S.Spirv.State{_, _, _, _, _, _, Con{_, _}}}: Some{Spirv.closed(Oc.Outcome.unsupported{})}
++    case 0n S.Spirv.Next.go{_}: Some{Spirv.closed(Oc.Outcome.not_done{})}
+     case 1n+rest S.Spirv.Next.go{+x}:
+-      Spirv.advance(live, rest, Spirv.window(window, x), h, Spirv.guarded(Spirv.allowed(live, window, x) && Spirv.report(x, denied), x, h), Spirv.last(x, h, denied))
++      Spirv.guarded(Spirv.allowed(live, window, x), _ => Spirv.advance(live, rest, Spirv.window(window, x), h, S.Spirv.step(x, h)))
+ 
+ def Spirv.begin(live: P.Live, window: Spirv.Window, f: Nat, +h: S.Spirv.Host, code: List<&2, U32>, order: List<&2, Nat>,
+-  rounds: List<&2, S.Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>, bs: T.Bytes()) -> P.Pulse<Spirv.Resident>:
+-  Spirv.advance(live, f, window, h, S.Spirv.dispatch(h, S.Spirv.first(code), order, rounds, grows, [bs], Nil{}), False{})
++  rounds: List<&2, S.Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>, bs: T.Bytes()) -> Maybe<&2, P.Pulse<Spirv.Resident>>:
++  Spirv.advance(live, f, window, h, S.Spirv.dispatch(h, S.Spirv.first(code), order, rounds, grows, [bs], Nil{}))
+ 
+ def Spirv.start(live: P.Live, window: Spirv.Window, p: Maybe<&2, S.Spirv.Program>, ok: Bool, f: Nat, m: Word(64n), groups: Word(16n), order: List<&2, Nat>,
+-  rounds: List<&2, S.Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>, bs: T.Bytes()) -> P.Pulse<Spirv.Resident>:
++  rounds: List<&2, S.Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>, bs: T.Bytes()) -> Maybe<&2, P.Pulse<Spirv.Resident>>:
+   match p ok:
+-    case None{} _: Spirv.closed(Oc.Outcome.unsupported{})
+-    case Some{_} False{}: Spirv.closed(Oc.Outcome.refused{})
++    case None{} _: Some{Spirv.closed(Oc.Outcome.unsupported{})}
++    case Some{_} False{}: Some{Spirv.closed(Oc.Outcome.refused{})}
+     case Some{S.Spirv.Program{ps, code}} True{}:
+@@ -157,3 +135,3 @@
+ 
+-def Spirv.drive(live: P.Live, window: Spirv.Window, f: Nat, x: Spirv.Resident, bs: T.Bytes()) -> P.Pulse<Spirv.Resident>:
++def Spirv.drive(live: P.Live, window: Spirv.Window, f: Nat, x: Spirv.Resident, bs: T.Bytes()) -> Maybe<&2, P.Pulse<Spirv.Resident>>:
+   match x:
+@@ -163,5 +141,5 @@
+     case Spirv.Resident.live{h, S.Spirv.State{r, code, order, rounds, grows, Nil{}, Nil{}}}:
+-      Spirv.advance(live, f, window, h, S.Spirv.Next.go{S.Spirv.State{r, code, order, rounds, grows, [bs], Nil{}}}, False{})
+-    case Spirv.Resident.live{_, _}: Spirv.closed(Oc.Outcome.unsupported{})
+-    case Spirv.Resident.closed{o}: Spirv.closed(o)
++      Spirv.advance(live, f, window, h, S.Spirv.Next.go{S.Spirv.State{r, code, order, rounds, grows, [bs], Nil{}}})
++    case Spirv.Resident.live{_, _}: Some{Spirv.closed(Oc.Outcome.unsupported{})}
++    case Spirv.Resident.closed{o}: Some{Spirv.closed(o)}
+ 

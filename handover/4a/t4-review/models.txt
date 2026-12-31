@@ -1,0 +1,430 @@
+Float.Real.integral (src/Shared/num/float.bend), below WASM
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.Real.integral
+OLD
+def Float.Real.integral(d: Float.Dir, +w: Nat, x: Float.Real<w>) -> Float.Real<w>:
+  match x:
+    case Float.Real{+s, +g, +q}:
+      Bool.pick(Float.Real<w>, U32.is_ge(q, Float.offset()), Float.Real{s, g, q},
+        Float.Real.integral.of(d, w, s,
+          Float.shr_jam(U32.to_nat(U32.min(U32.sub(Float.offset(), q), U32.from_nat(2n+w))), 2n+w,
+            WCon{False{}, WCon{False{}, g}})))
+NEW
+def Float.Real.integral(d: Float.Dir, +w: Nat, x: Float.Real<w>) -> Float.Real<w>:
+  match x:
+    case Float.Real{+s, +g, +q}:
+      Float.normalize.if(w, U32.is_ge(q, Float.offset()), Float.Real{s, g, q},
+        _ => Float.Real.integral.of(d, w, s,
+          Float.shr_jam(U32.to_nat(U32.min(U32.sub(Float.offset(), q), U32.from_nat(2n+w))), 2n+w,
+            WCon{False{}, WCon{False{}, g}})))
+Float.convert_s (src/Shared/num/float.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.convert_s
+OLD
+def Float.convert_s(+m: Nat, +e: Nat, +n: Nat, +i: Word(n)) -> Word(Float.width(m, e)):
+  Float.round(m, e, n, Float.Real{Sd.Word.msb(n, i),
+    Bool.pick(Word(n), Sd.Word.msb(n, i), Word.sub(n, Word.zero(n), i), i), Float.offset()})
+NEW
+def Float.convert_s(+m: Nat, +e: Nat, +n: Nat, +i: Word(n)) -> Word(Float.width(m, e)):
+  +s = Sd.Word.msb(n, i)
+  Float.round(m, e, n, Float.Real{s,
+    Ct.Pick.lazy(Word(n), s, u => Word.sub(n, Word.zero(n), i), u => i), Float.offset()})
+Float.minmax (src/Shared/num/float.bend), below WASM
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.minmax
+OLD
+def Float.minmax(
+  +m: Nat, +e: Nat, max: Bool, o: Maybe<&2, Cmp>, +a: Word(Float.width(m, e)), +b: Word(Float.width(m, e))
+) -> Float.Out<Float.width(m, e)>:
+  match o:
+    case None{}:
+      Float.Out.nan{Float.Class.is_arithmetic(Nat.add(m, 1n), Float.classify(m, e, a))
+        || Float.Class.is_arithmetic(Nat.add(m, 1n), Float.classify(m, e, b))}
+    case Some{LT{}}:
+      Float.Out.val{Bool.pick(Word(Float.width(m, e)), max, b, a)}
+    case Some{GT{}}:
+      Float.Out.val{Bool.pick(Word(Float.width(m, e)), max, a, b)}
+    case Some{EQ{}}:
+      Float.Out.val{Bool.pick(Word(Float.width(m, e)), Bool.xor(max, Sd.Word.msb(Float.width(m, e), a)), a, b)}
+NEW
+def Float.minmax(
+  +m: Nat, +e: Nat, max: Bool, o: Maybe<&2, Cmp>, +a: Word(Float.width(m, e)), +b: Word(Float.width(m, e))
+) -> Float.Out<Float.width(m, e)>:
+  match o:
+    case None{}:
+      +w = Nat.add(m, 1n)
+      Float.Out.nan{Ct.Or.then(Float.Class.is_arithmetic(w, Float.classify(m, e, a)),
+        u => Float.Class.is_arithmetic(w, Float.classify(m, e, b)))}
+    case Some{LT{}}:
+      Float.Out.val{Bool.pick(Word(Float.width(m, e)), max, b, a)}
+    case Some{GT{}}:
+      Float.Out.val{Bool.pick(Word(Float.width(m, e)), max, a, b)}
+    case Some{EQ{}}:
+      Float.Out.val{Bool.pick(Word(Float.width(m, e)), Bool.xor(max, Sd.Word.msb(Float.width(m, e), a)), a, b)}
+Float.order (src/Shared/num/float.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.order
+OLD
+def Float.order(+m: Nat, +e: Nat, +a: Word(Float.width(m, e)), +b: Word(Float.width(m, e))) -> Maybe<&2, Cmp>:
+  Bool.pick(Maybe<&2, Cmp>,
+    Float.Class.is_nan(Nat.add(m, 1n), Float.classify(m, e, a)) || Float.Class.is_nan(Nat.add(m, 1n), Float.classify(m, e, b)),
+    None{}, Some{Float.order.of(m, e, Float.unpack(m, e, a), Float.unpack(m, e, b))})
+NEW
+def Float.order(+m: Nat, +e: Nat, +a: Word(Float.width(m, e)), +b: Word(Float.width(m, e))) -> Maybe<&2, Cmp>:
+  +w = Nat.add(m, 1n)
+  Ct.If(~Maybe<&2, Cmp>,
+    Ct.Or.then(Float.Class.is_nan(w, Float.classify(m, e, a)), u => Float.Class.is_nan(w, Float.classify(m, e, b))),
+    u => None{}, u => Some{Float.order.of(m, e, Float.unpack(m, e, a), Float.unpack(m, e, b))})
+Float.order.of (src/Shared/num/float.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.order.of
+OLD
+def Float.order.of(+m: Nat, +e: Nat, a: Bool & Word(Nat.add(m, e)), b: Bool & Word(Nat.add(m, e))) -> Cmp:
+  match a b:
+    case Tuple{False{}, ma} Tuple{False{}, mb}:
+      Word.cmp(Nat.add(m, e), ma, mb)
+    case Tuple{True{}, ma} Tuple{True{}, mb}:
+      Word.cmp(Nat.add(m, e), mb, ma)
+    case Tuple{False{}, ma} Tuple{True{}, mb}:
+      Bool.pick(Cmp, Sd.Word.is_zero(Nat.add(m, e), ma) && Sd.Word.is_zero(Nat.add(m, e), mb), EQ{}, GT{})
+    case Tuple{True{}, ma} Tuple{False{}, mb}:
+      Bool.pick(Cmp, Sd.Word.is_zero(Nat.add(m, e), ma) && Sd.Word.is_zero(Nat.add(m, e), mb), EQ{}, LT{})
+NEW
+def Float.order.of(+m: Nat, +e: Nat, a: Bool & Word(Nat.add(m, e)), b: Bool & Word(Nat.add(m, e))) -> Cmp:
+  match a b:
+    case Tuple{False{}, ma} Tuple{False{}, mb}:
+      Word.cmp(Nat.add(m, e), ma, mb)
+    case Tuple{True{}, ma} Tuple{True{}, mb}:
+      Word.cmp(Nat.add(m, e), mb, ma)
+    case Tuple{False{}, ma} Tuple{True{}, mb}:
+      Bool.pick(Cmp, Ct.And.then(Sd.Word.is_zero(Nat.add(m, e), ma), u => Sd.Word.is_zero(Nat.add(m, e), mb)), EQ{}, GT{})
+    case Tuple{True{}, ma} Tuple{False{}, mb}:
+      Bool.pick(Cmp, Ct.And.then(Sd.Word.is_zero(Nat.add(m, e), ma), u => Sd.Word.is_zero(Nat.add(m, e), mb)), EQ{}, LT{})
+Float.sum.of (src/Shared/num/float.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.sum.of
+OLD
+def Float.sum.of(+n: Nat, x: Float.Real<n>, y: Float.Real<n>) -> Float.Real<1n+n>:
+  match x y:
+    case Float.Real{+sa, +ga, +qa} Float.Real{+sb, +gb, +qb}:
+      Bool.pick(Float.Real<1n+n>, U32.is_ge(qa, qb),
+        Float.sum.align(n, sa, ga, qa, sb, gb, qb), Float.sum.align(n, sb, gb, qb, sa, ga, qa))
+NEW
+def Float.sum.of(+n: Nat, x: Float.Real<n>, y: Float.Real<n>) -> Float.Real<1n+n>:
+  match x y:
+    case Float.Real{sa, ga, +qa} Float.Real{sb, gb, +qb}:
+      Float.sum.order(U32.is_ge(qa, qb), n, sa, ga, qa, sb, gb, qb)
+Float.to_int.num (src/Shared/num/float.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.to_int.num
+OLD
+def Float.to_int.num(+n: Nat, +w: Nat, s: Bool, +g: Word(w), +q: U32) -> Float.Int<n>:
+  Float.to_int.fit(n, w, s, Sd.Word.split(n, w, Bool.pick(Word(Nat.add(n, w)), U32.is_ge(q, Float.offset()),
+      Sd.Word.shl_by(Nat.add(n, w), U32.to_nat(U32.min(U32.sub(q, Float.offset()), U32.from_nat(n))), Sd.Word.resize(w, Nat.add(n, w), g)),
+      Sd.Word.resize(w, Nat.add(n, w), Sd.Word.shr_by(w, U32.to_nat(U32.min(U32.sub(Float.offset(), q), U32.from_nat(w))), g)))))
+NEW
+def Float.to_int.num(+n: Nat, +w: Nat, s: Bool, +g: Word(w), +q: U32) -> Float.Int<n>:
+  +nw = Nat.add(n, w)
+  Float.to_int.fit(n, w, s, Sd.Word.split(n, w, Ct.Pick.lazy(Word(nw), U32.is_ge(q, Float.offset()),
+      u => Sd.Word.shl_by(nw, U32.to_nat(U32.min(U32.sub(q, Float.offset()), U32.from_nat(n))), Sd.Word.resize(w, nw, g)),
+      u => Sd.Word.resize(w, nw, Sd.Word.shr_by(w, U32.to_nat(U32.min(U32.sub(Float.offset(), q), U32.from_nat(w))), g)))))
+Float.trunc_s.of (src/Shared/num/float.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.trunc_s.of
+OLD
+def Float.trunc_s.of(+n: Nat, r: Float.Int<n>) -> Maybe<&2, Word(n)>:
+  match r:
+    case Float.Int.of{False{}, +mag}:
+      Bool.pick(Maybe<&2, Word(n)>, Sd.Word.msb(n, mag), None{}, Some{mag})
+    case Float.Int.of{True{}, +mag}:
+      Bool.pick(Maybe<&2, Word(n)>, Cmp.is_le(Word.cmp(n, mag, Sd.Word.top(n))),
+        Some{Word.sub(n, Word.zero(n), mag)}, None{})
+    case _:
+      None{}
+NEW
+def Float.trunc_s.of(+n: Nat, r: Float.Int<n>) -> Maybe<&2, Word(n)>:
+  match r:
+    case Float.Int.of{False{}, +mag}:
+      Bool.pick(Maybe<&2, Word(n)>, Sd.Word.msb(n, mag), None{}, Some{mag})
+    case Float.Int.of{True{}, +mag}:
+      Ct.Pick.lazy(Maybe<&2, Word(n)>, Cmp.is_le(Word.cmp(n, mag, Sd.Word.top(n))),
+        u => Some{Word.sub(n, Word.zero(n), mag)}, u => None{})
+    case _:
+      None{}
+Float.trunc_sat_s.of (src/Shared/num/float.bend), below WASM
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.trunc_sat_s.of
+OLD
+def Float.trunc_sat_s.of(+n: Nat, r: Float.Int<n>) -> Word(n):
+  match r:
+    case Float.Int.nan{}:
+      Word.zero(n)
+    case Float.Int.over{s}:
+      Bool.pick(Word(n), s, Sd.Word.top(n), Word.not(n, Sd.Word.top(n)))
+    case Float.Int.of{False{}, +mag}:
+      Bool.pick(Word(n), Sd.Word.msb(n, mag), Word.not(n, Sd.Word.top(n)), mag)
+    case Float.Int.of{True{}, +mag}:
+      Bool.pick(Word(n), Cmp.is_le(Word.cmp(n, mag, Sd.Word.top(n))), Word.sub(n, Word.zero(n), mag), Sd.Word.top(n))
+NEW
+def Float.trunc_sat_s.of(+n: Nat, r: Float.Int<n>) -> Word(n):
+  match r:
+    case Float.Int.nan{}:
+      Word.zero(n)
+    case Float.Int.over{s}:
+      +t = Sd.Word.top(n)
+      Ct.Pick.lazy(Word(n), s, u => t, u => Word.not(n, t))
+    case Float.Int.of{False{}, +mag}:
+      Ct.Pick.lazy(Word(n), Sd.Word.msb(n, mag), u => Word.not(n, Sd.Word.top(n)), u => mag)
+    case Float.Int.of{True{}, +mag}:
+      +t = Sd.Word.top(n)
+      Ct.Pick.lazy(Word(n), Cmp.is_le(Word.cmp(n, mag, t)), u => Word.sub(n, Word.zero(n), mag), u => t)
+Float.trunc_sat_u.of (src/Shared/num/float.bend), below WASM
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.trunc_sat_u.of
+OLD
+def Float.trunc_sat_u.of(+n: Nat, r: Float.Int<n>) -> Word(n):
+  match r:
+    case Float.Int.nan{}:
+      Word.zero(n)
+    case Float.Int.over{s}:
+      Bool.pick(Word(n), s, Word.zero(n), Word.not(n, Word.zero(n)))
+    case Float.Int.of{s, mag}:
+      Bool.pick(Word(n), s, Word.zero(n), mag)
+NEW
+def Float.trunc_sat_u.of(+n: Nat, r: Float.Int<n>) -> Word(n):
+  match r:
+    case Float.Int.nan{}:
+      Word.zero(n)
+    case Float.Int.over{s}:
+      Ct.Pick.lazy(Word(n), s, u => Word.zero(n), u => Word.not(n, Word.zero(n)))
+    case Float.Int.of{s, mag}:
+      Ct.Pick.lazy(Word(n), s, u => Word.zero(n), u => mag)
+Float.trunc_u.of (src/Shared/num/float.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Float.trunc_u.of
+OLD
+def Float.trunc_u.of(+n: Nat, r: Float.Int<n>) -> Maybe<&2, Word(n)>:
+  match r:
+    case Float.Int.of{s, +mag}:
+      Bool.pick(Maybe<&2, Word(n)>, s && Bool.not(Sd.Word.is_zero(n, mag)), None{}, Some{mag})
+    case _:
+      None{}
+NEW
+def Float.trunc_u.of(+n: Nat, r: Float.Int<n>) -> Maybe<&2, Word(n)>:
+  match r:
+    case Float.Int.of{s, +mag}:
+      Bool.pick(Maybe<&2, Word(n)>, Ct.And.then(s, u => Bool.not(Sd.Word.is_zero(n, mag))), None{}, Some{mag})
+    case _:
+      None{}
+Int.abs (src/Shared/num/int.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.abs
+OLD
+def Int.abs(+n: Nat, +w: Word(n)) -> Word(n):
+  Bool.pick(Word(n), Sd.Word.msb(n, w), Int.neg(n, w), w)
+NEW
+def Int.abs(+n: Nat, +w: Word(n)) -> Word(n):
+  Ct.Pick.lazy(Word(n), Sd.Word.msb(n, w), u => Int.neg(n, w), u => w)
+Int.cmp_s (src/Shared/num/int.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.cmp_s
+OLD
+def Int.cmp_s(+n: Nat, a: Word(n), b: Word(n)) -> Cmp:
+  Word.cmp(n, Word.xor(n, a, Sd.Word.top(n)), Word.xor(n, b, Sd.Word.top(n)))
+NEW
+def Int.cmp_s(+n: Nat, a: Word(n), b: Word(n)) -> Cmp:
+  +t = Sd.Word.top(n)
+  Word.cmp(n, Word.xor(n, a, t), Word.xor(n, b, t))
+Int.ctz (src/Shared/num/int.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.ctz
+OLD
+def Int.ctz(+n: Nat, w: Word(n)) -> Word(n):
+  match n w:
+    case 0n WNil{}:
+      WNil{}
+    case 1n+p WCon{b, t}:
+      Int.ctz.if(p, b, Int.ctz(p, t))
+NEW
+def Int.ctz(+n: Nat, w: Word(n)) -> Word(n):
+  match n w:
+    case 0n WNil{}:
+      WNil{}
+    case 1n+p WCon{True{}, _}:
+      Word.zero(1n+p)
+    case 1n+p WCon{False{}, t}:
+      Word.inc(1n+p, Word.shr.pad(p, Int.ctz(p, t)))
+Int.div_s (src/Shared/num/int.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.div_s
+OLD
+def Int.div_s(+n: Nat, +a: Word(n), +b: Word(n)) -> Maybe<&2, Word(n)>:
+  Int.div_s.if(n, Sd.Word.is_zero(n, b), Bool.xor(Sd.Word.msb(n, a), Sd.Word.msb(n, b)),
+    Int.abs(n, a), Int.abs(n, b))
+NEW
+def Int.div_s(+n: Nat, +a: Word(n), +b: Word(n)) -> Maybe<&2, Word(n)>:
+  Ct.Pick.lazy(Maybe<&2, Word(n)>, Sd.Word.is_zero(n, b), u => None{}, u =>
+    Int.div_s.of(n, Bool.xor(Sd.Word.msb(n, a), Sd.Word.msb(n, b)),
+      Pair.fst(Word(n), Word(n), Sd.Word.divmod(n, n, Int.abs(n, a), Int.abs(n, b)))))
+Int.mod_width.step (src/Shared/num/int.bend), below WASM
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.mod_width.step
+OLD
+def Int.mod_width.step(+n: Nat, +v: Nat) -> Nat:
+  Bool.pick(Nat, Nat.is_ge(v, n), Nat.sub(v, n), v)
+NEW
+def Int.mod_width.step(+n: Nat, +v: Nat) -> Nat:
+  Ct.If(~Nat, Nat.is_ge(v, n), u => Nat.sub(v, n), u => v)
+Int.rem_s (src/Shared/num/int.bend), below WASM
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.rem_s
+OLD
+def Int.rem_s(+n: Nat, +a: Word(n), +b: Word(n)) -> Maybe<&2, Word(n)>:
+  Int.rem_s.if(n, Sd.Word.is_zero(n, b), Sd.Word.msb(n, a), Int.abs(n, a), Int.abs(n, b))
+NEW
+def Int.rem_s(+n: Nat, +a: Word(n), +b: Word(n)) -> Maybe<&2, Word(n)>:
+  Ct.Pick.lazy(Maybe<&2, Word(n)>, Sd.Word.is_zero(n, b), u => None{}, u =>
+    +r = Pair.snd(Word(n), Word(n), Sd.Word.divmod(n, n, Int.abs(n, a), Int.abs(n, b)))
+    Some{Ct.Pick.lazy(Word(n), Sd.Word.msb(n, a), u2 => Int.neg(n, r), u2 => r)})
+Int.sat_s (src/Shared/num/int.bend), below WASM
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.sat_s
+OLD
+def Int.sat_s(+n: Nat, +k: Nat, +w: Word(Nat.add(n, k))) -> Word(n):
+  Int.sat.pick(n,
+    Int.is_lt_s(Nat.add(n, k), w, Sd.Word.extend(n, k, True{}, Sd.Word.top(n))),
+    Int.is_gt_s(Nat.add(n, k), w, Sd.Word.extend(n, k, True{}, Word.not(n, Sd.Word.top(n)))),
+    Sd.Word.top(n), Word.not(n, Sd.Word.top(n)), Sd.Word.low(n, k, w))
+NEW
+def Int.sat_s(+n: Nat, +k: Nat, +w: Word(Nat.add(n, k))) -> Word(n):
+  +lo = Sd.Word.top(n)
+  +m = Nat.add(n, k)
+  Ct.Pick.lazy(Word(n), Int.is_lt_s(m, w, Sd.Word.extend(n, k, True{}, lo)), u => lo, u =>
+    +hi = Word.not(n, lo)
+    Ct.Pick.lazy(Word(n), Int.is_gt_s(m, w, Sd.Word.extend(n, k, True{}, hi)), u2 => hi, u2 =>
+      Sd.Word.low(n, k, w)))
+Int.sat_u (src/Shared/num/int.bend), below WASM
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.sat_u
+OLD
+def Int.sat_u(+n: Nat, +k: Nat, +w: Word(Nat.add(n, k))) -> Word(n):
+  Int.sat.pick(n,
+    Sd.Word.msb(Nat.add(n, k), w),
+    Int.is_gt_u(Nat.add(n, k), w, Sd.Word.pad(n, k, Word.not(n, Word.zero(n)))),
+    Word.zero(n), Word.not(n, Word.zero(n)), Sd.Word.low(n, k, w))
+NEW
+def Int.sat_u(+n: Nat, +k: Nat, +w: Word(Nat.add(n, k))) -> Word(n):
+  +m = Nat.add(n, k)
+  Ct.Pick.lazy(Word(n), Sd.Word.msb(m, w), u => Word.zero(n), u =>
+    +hi = Word.not(n, Word.zero(n))
+    Ct.Pick.lazy(Word(n), Int.is_gt_u(m, w, Sd.Word.pad(n, k, hi)), u2 => hi, u2 =>
+      Sd.Word.low(n, k, w)))
+Int.shr_s.go (src/Shared/num/int.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.shr_s.go
+OLD
+def Int.shr_s.go(+n: Nat, k: Nat, +w: Word(n)) -> Word(n):
+  match k:
+    case 0n:
+      w
+    case 1n+p:
+      Int.shr_s.go(n, p, Int.shr_s.of(n, Sd.Word.msb(n, w), w))
+NEW
+def Int.shr_s.go(+n: Nat, k: Nat, +w: Word(n)) -> Word(n):
+  Int.shr_s.loop(n, k, Sd.Word.msb(n, w), w)
+Int.shr_s.of (src/Shared/num/int.bend), below WASM and SPIR-V
+  ANOTHER TEXT, PROVEN EQUAL FOR ALL INPUTS: old-texts/num.bend, Int.shr_s.of
+OLD
+def Int.shr_s.of(n: Nat, s: Bool, w: Word(n)) -> Word(n):
+  match n w:
+    case 0n WNil{}:
+      WNil{}
+    case 1n+p WCon{b, t}:
+      Sd.Word.push(p, s, t)
+NEW
+def Int.shr_s.of(n: Nat, s: Bool, w: Word(n)) -> Word(n):
+  match n w:
+    case 0n WNil{}:
+      WNil{}
+    case 1n+p WCon{_, t}:
+      Sd.Word.push(p, s, t)
+Spirv.Next (src/Spirv/impl.bend), below SPIR-V
+  SAME TEXT AFTER THE RENAME OF Spirv.Outcome
+Spirv.bad (src/Spirv/impl.bend), below SPIR-V
+  SAME TEXT AFTER THE RENAME OF Spirv.Outcome.unsupported
+Spirv.go (src/Spirv/impl.bend), below SPIR-V
+  SAME TEXT AFTER THE RENAME OF Spirv.Outcome, Spirv.Outcome.not_done
+Wasm.SessionOutcome (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.SessionOutcome, Wasm.SessionOutcome.halt, Wasm.SessionOutcome.no_result, Wasm.SessionOutcome.not_done, Wasm.SessionOutcome.out_of_memory, Wasm.SessionOutcome.out_of_stack, Wasm.SessionOutcome.refused, Wasm.SessionOutcome.trap, Wasm.SessionOutcome.unsupported, Wasm.SessionOutcome.yield
+Wasm.mem.read_bytes (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.run.output.at (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.run.output.if (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.run.read.if (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.run_session (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.SessionOutcome
+Wasm.run_session.instance (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.SessionOutcome, Wasm.SessionOutcome.unsupported
+Wasm.run_session.made (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.SessionOutcome, Wasm.SessionOutcome.not_done, Wasm.SessionOutcome.out_of_memory, Wasm.SessionOutcome.out_of_stack, Wasm.SessionOutcome.refused, Wasm.SessionOutcome.trap, Wasm.SessionOutcome.unsupported
+Wasm.run_session.turn (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.SessionOutcome, Wasm.SessionOutcome.halt, Wasm.SessionOutcome.no_result, Wasm.SessionOutcome.not_done, Wasm.SessionOutcome.out_of_memory, Wasm.SessionOutcome.out_of_stack, Wasm.SessionOutcome.trap, Wasm.SessionOutcome.unsupported, Wasm.SessionOutcome.yield
+Wasm.session.cons (src/Wasm/impl.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.SessionOutcome, Wasm.SessionOutcome.halt, Wasm.SessionOutcome.yield
+Wasm.Bytes.peek (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes, Wasm.Bytes.byte, Wasm.Bytes.node, Wasm.Bytes.zero
+Wasm.Bytes.peek.hi (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes, Wasm.Bytes.node
+Wasm.Bytes.peek.lo (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes, Wasm.Bytes.node
+Wasm.Bytes.set (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes, Wasm.Bytes.byte, Wasm.Bytes.node, Wasm.Bytes.zero
+Wasm.Peek (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.grow32 (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.grow32.done (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.load.of (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.load32 (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.load32.loaded (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.read.bytes (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.read.bytes.of (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.read32 (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.read8 (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.store.of (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.store32 (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.store32.stored (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.write.bytes (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.write32 (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.write8 (src/Wasm/shared/exec.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Bytes.get (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Bytes.get.go (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes, Wasm.Bytes.byte, Wasm.Bytes.node
+Wasm.Bytes.read (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Bytes.set (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Bytes.set.go (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes, Wasm.Bytes.byte, Wasm.Bytes.node, Wasm.Bytes.zero
+Wasm.Bytes.write (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem.Run (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem.Src (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem.alloc (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes.zero
+Wasm.Mem.grow.if (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem.init.of (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem.load.if (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem.run (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem.store.if (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem.write.done (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes
+Wasm.Mem.write.go (src/Wasm/shared/shared/memory.bend), below WASM
+  SAME TEXT AFTER THE RENAME OF Wasm.Bytes

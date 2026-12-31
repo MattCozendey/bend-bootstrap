@@ -1,0 +1,17 @@
+none
+^src/Targets/Wasm/proof.bend:(incremental|client)$
+^src/Session/Server/proofs/finish.bend:
+^src/Session/Server/proofs/(finish|transcript|drain).bend:
+^src/Session/Server/proofs/logs.bend:
+^src/Targets/shared/proofs/log.bend:
+^src/Session/Server/proofs/untouched.bend:
+^src/Session/Server/contract.bend:
+^src/Session/Server/proofs/
+^src/Incremental/Engine/proofs/(host|quiet|session)
+^src/Incremental/Engine/proofs/(turn|law|laws)
+^src/Incremental/Engine/proofs/(prog|tab|group|again)
+^src/Incremental/Engine/proofs/
+^src/Targets/Wasm/Build/proofs/walk_orig.bend:
+^src/Targets/shared/origin.bend:
+^src/Targets/Wasm/Link/proofs/num_
+^src/Targets/shared/parts.bend:

@@ -1,0 +1,81 @@
+TRACK 3b-parts: the trusted host of a pair, its lemmas, and the proof that the raw host does what the loop says. 30 December, 22:55
+
+STATE   branch merge/3b-parts, commit 2088a99b. No open edits.
+ 4a57af2a  The whole book passes: GitHub, checks/3b-parts 19111a30, our own solver 86,915 of 86,915. The supervisor joined it locally as part of 8fcca3b0. In it:
+           T1 to T6 (99af2fbb), the name duty (12cdd858), all lemmas on host.bend (Model/proofs), the storage duties with real machines (proofs/real.bend), low.bend without a proof.
+ ef08a222  T7: observe in Model/bind.bend checks no ports. Own solver: bind.bend 707 of 707. Not run: the whole book after it.
+ e794f75b  Lemmas for the proof below, complete with 2088a99b. Own solver (bun run check): src/Shared/proofs/tree_nat_got.bend 1,249 of 1,249, proofs/low_ops.bend 1,757 of 1,757,
+           proofs/erase.bend 1,687 of 1,687. (e794f75b says UNFINISHED because of erase.all. 2088a99b repairs that.)
+ 145d1c50  Model/raw_loop.bend has the approved new form of the two premises (decision 178), and small.bend uses the statement once. Own solver: raw_loop 1,888 of 1,888, small 3,413 of 3,413.
+ 17 small runs give the same end with low as with the loop, 77 defs, 0 fail, by the QUICK CHECKER only and before T7: handover/3b-parts/sup3b-raw_low.bend (copy it to src/Targets/Pair/Model/raw_low.bend to run it).
+ NOT PROVEN: Session.is_loop, Fall.is_loop, "low ends only with a halt", Change.names for the real storage.
+
+IN WORK, the next steps
+ 1. Bring Fall.is_loop into the same form (OWED 1). Session.is_loop has it already.
+ 2. proofs/low_core.bend: the ghost state of the plan below, and one lemma for each request.
+ 3. The two inductions of the plan, then Fall.is_loop.
+
+THE PLAN FOR Session.is_loop (Model/raw_loop.bend) with S = Low<C>, begin = Low.start(~C), low = Low.step(~C, ~next)
+ GHOST STATE. Do not relate three states with equations. Take one Data record and compute all three from it, then most equations hold by computation:
+   Core{table, mem, held, hs, back, slots, ports, actors, raws, marks, top, asked, row}
+     mem = private memory of the loop (address -> bytes). held = Tabs.held (address -> handle). hs = Raw.Host.held (handle -> bytes). back = ghost, handle -> address, for each handle but 0.
+   loop.of(core)      H.Host{M.Env{M.Plan{roles, Routes.of(ls), x, i, rs}, C.Net{ls, Seen.fate(row)}, M.Mail{table, mem}, List.drop(rs, len asked), asked}, ports, actors}
+   tabs.of(core, ops) Lo.Tabs{table, held, slots, marks, top, len i, ls, Routes.of(ls), ops}
+   raw.of(core)       Raw.Host{raws, hs, top, Nil, asked, row, Nil}
+ INVARIANT Ok(core), all of it Data (Ta.All over trees), since a function can be used only once and the steps need it many times:
+   memory   for each (a, k) in held: a < Table.dest(table), k < top, some bs with mem a = bs = hs k, and k = 0 or back k = a.  For each a in mem: held a is some.  hs 0 = i.
+   slots    for each (k, s) in slots:  idle: port idle{0}, Actor{x, None}, raw idle{x} | runs: port running{Nil}, Actor{x, Some p}, raw busy{p} | ended: port idle{0}, Actor.ended, raw over |
+            gone: port idle{0}, no actor, raw none or over.  And each k in ports, and each k in raws, is in slots.
+   owners   each Backing of the table has owner None. Each port is idle{0} or running{Nil}. So Live.safe is True everywhere, and premise 1 applies.
+   Invariants go from one state to the next with map.got (tree_nat_got.bend): it hands each step the equation "get tree i = Some v", so no second quantifier is needed. erase.all, erase.same and erase.other for Tree.erase.
+ WAITING OPERATIONS. ops (numbers, the last one first) belong to a list os of Raw operations: K.rev(ops, Nil) == codes(os) (low_ops.bend). g0 = raw host at the last message.
+   Alive:  Raw.all(os, Some g0) == Some raw.of(core).   Doomed: Raw.all(os, Some g0) == None. Then the loop has said unsupported, and low ends as unsupported at its next message or at its end.
+   Doomed comes from a copy out of the memory, or from a drive that gives None. More operations behind it change nothing (all.none, all.app).
+ LEMMA FOR EACH REQUEST q: Low.does(tabs, q) against H.Host.perform(loop, q) gives one of
+   bad: Did.bad, and the answer of the loop is unsupported | say: Did.say with the same answer, and a new core, alive | doom: Did.say, the answer of the loop is unsupported, doomed |
+   send: Did.send. The message then gives None (the loop: unsupported), or a host with answers ns, and Low.hears of ns is again bad, say or doom.
+   Order of difficulty: initial, links, decision, stop, start (easy); ask, restore (names a fresh handle); change (Tabs.release against Table.change: uses back); step (input, premise 1); collect (packet, parts).
+   round (low_ops.bend) does one message: Raw.loop at 1n+g on the bytes of low is Raw.turn on Raw.all of os.
+ FIRST HALF, by induction on f, for all states: bound = 2 f + e, where e = 1 when operations wait or when the turn has no request left, else 0. One message that has an answer: 1 + 2 (f - 1) + 1 = 2 f.
+   A request that sends nothing: 2 (f - 1) + 1 <= 2 f. The empty message after 1,000 requests: 1 + 2 f = the bound with e = 1. The last flush: 1. At the start e = 0, so 2 f. Keep Low.most() folded in proofs.
+ SECOND HALF, by induction on g and then on the requests left in the turn. State it locally as: the raw end is the end of the loop at some f, OR it is not_done. At the top, not_done: when the first action is a
+   request, take f = 0. When it is done{a}, nothing waits, so the ends are equal. Without the "or" it is FALSE at Action.done with waiting operations and g = 0, since the loop needs no fuel for done.
+ observe has no check of ports since T7, so an end needs only: Range.lookup on the same table, and take of the same bytes.
+THE PLAN FOR Fall.is_loop (handover/3b-parts/raw_fall.bend, text by coord-join, agreed; form changed as in OWED 1)
+   The same lemmas, with Cut around low. When Cut stops, the raw host gives Raw.fall with asked of g0, and asked of g0 == asked of the core, since an ask never waits. The loop at the number of requests done
+   so far has seen = asked, so both falls are equal. When the state is doomed at that moment, take f BEFORE the request that doomed it: no ask came between. g too small: not_done, first case of the Either.
+
+TRAPS
+ - The quick checker (chk.sh) misses mistakes. "Checked" means bun run check, own.sh or GitHub.
+ - A type (type .. is Data) must not call a def with ~X on its own parameter X: "a template argument that depends on a run-time value". Model/proofs/host.bend, Move, takes such functions as arguments.
+ - A lemma with a ~ PROOF argument is in the book only when a def without templates calls it: Model/proofs/small.bend, proofs/real.bend. The type of such an argument must take -X and -drive, not ~X.
+ - A value that is used twice (+h) must not have the type Ta.All(.., q) or Ta.Holds(.., q) when q is an ERASED argument (-q): our solver says "its body has not the type", and the quick checker says nothing.
+   Then use it once, and hand the recursion on as a function (see side.all in proofs/erase.bend). With a property that is a def, as in F.Good(F.World{live, top}) with + arguments, it is allowed.
+   I found this by repairing erase.all. It may also be the cause of the three refusals in owed.bend and drops.bend: I have not looked at them again.
+ - An erased argument (-h) can not be used in a rewrite. A function argument can be used once. Data with + many times.
+ - match: only parameters, in their order, before any local value. In a match on several values a pair is Tuple{a, b}, not (a, b).
+ - The .bend files in Model/proofs (but pack, follows, small) are generated from handover/3b-parts/host-gen (gen.py, views_gen.py, all.sh), low_ops.bend from low-gen. The committed .bend files are complete:
+   editing them by hand is fine, but then do not run the generators again. In the scripts REPO, WORKTREE and SCRATCH stand for paths that must be set.
+
+OWED
+ 1. By this track to coord-join: Fall.is_loop (handover/3b-parts/raw_fall.bend) in the form of Session.is_loop: ~free: L.Drive.is_free(X, drive) as a template argument in place of @-free,
+    @+copies in place of @-copies, @+limit in place of @-limit. Approved in decision 178. Then tell coord-join the final text and where it is.
+ 2. By this track to coord-join and to the track that joins the coordinator with its module: a lemma that each end of Low.step is Pulse.end{_, Outcome.halt{Nil, bytes}}. By cases, no induction but on `left` in Low.go.
+ 3. By 3b-pair: Change.names for its storage (facts.bend); no request, a restore included, after a replay that ended badly or after a yield; each route is Never when gives is Never.
+    By 3b-pair, planned: Entry loses its receiver, and publish.one gets a rule without it (trusted text, to the supervisor first). The proof here needs only: under Never each published part is a private copy.
+ 4. By the two adapter tracks: Drive.is_free for WASM and SPIR-V. Both use Live only through Live.safe (read, not proven).
+ 5. The track of the coordinator's module asked for: driving the WASM machine step by step is one Wasm.run_session. This track does not have it.
+ 6. Small: delete the unused def Gone in Model/proofs/facts.bend. pair-host-laws.txt describes the texts BEFORE T1 to T7. drops.bend still has its own copy of the lemmas of erase.bend.
+
+DECISIONS THAT BIND
+ 95 and 107 raw.bend copies only; this track owns the equality.  126 statement and T1 to T6; low makes no round for a request that only changes tables, reads no values, walks over no table.
+ 133 a coordinator that ends without a halt is a fall (Raw.fall).  141 Fall.is_loop is owned here.  170 T7, and the empty message after 1,000 requests counts in 2 f.  178 the new form of the premises.
+ Rule for trusted text (host.bend, bind.bend, raw.bend, control.bend, storage.bend, instances.bend): old and new text to the supervisor before anything builds on it.
+
+RUN
+ Own solver on files:  bun run check FILE..   It needs the submodule bend, node_modules and bin/*.wasm in the checkout. About 12 s for each file here. Leave 6 GB of memory free.
+ Whole book:  the GitHub check of the supervisor (gh-check.sh, gh-result.sh, gh-roots.sh), pushes only to checks/TRACK.   Fast pre-check:  bun tools/bend-synth/preflight.ts src/Targets/Pair
+ Which defs and templates a book really holds:  handover/3b-parts/sup3b-names.py BOOK src FILE..
+
+IN handover/3b-parts/  sup3b-rawloop.txt (statement and T1 to T6, with reasons) | sup3b-host-stop.txt (old and new trusted text, changes 1 to 4) | sup3b-raw_attack.bend, sup3b-raw_low.bend, sup3b-host.bend
+ (small runs, not in the repo) | raw_fall.bend, coord-duty.txt (from coord-join) | pair-host-laws.txt | host-gen, low-gen (sources and scripts)

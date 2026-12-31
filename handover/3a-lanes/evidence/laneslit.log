@@ -1,0 +1,16 @@
+Windows free 9.24493E+09 B. bbmerge-48fe471811a54b1b818dff08dc76e200 3400M. REPOS\bb-merge\3a-lanes. bash .cache/merge/lit.sh
+start 2026-12-30T20:52:46-03:00
+PREFLIGHT OK: 0 issues across 2 file(s).
+l1 58959 bytes 2 s
+l1500 201461 bytes 2 s
+lall 1581134 bytes 8 s
+$ sh -c 'ulimit -s 1953125; BUN_JSC_maxPerThreadStackUsage=2000000000 exec bun tools/bend-synth/chkdefs.ts "$@"' -- .cache/lanes/lit/eq.bend same --quick --keep-going
+CHECK same
+SLOW same 14989ms
+DONE ok=1 fail=0 trusted=1138 in 15.0s
+
+real	0m16.318s
+user	0m17.083s
+sys	0m3.470s
+exit 0 at 2026-12-30T20:53:15-03:00
+603865088

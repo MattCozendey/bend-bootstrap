@@ -1,0 +1,651 @@
+GONE Wasm impl.bend Wasm.Outcome
+  OLD type Outcome is Data:Outcome.result{bytes:List<&2,Word(8n)>}Outcome.out_of_memory{}Outcome.out_of_stack{}Outcome.refused{}Outcome.no_result{}Outcome.unsupported{}Outcome.trap{}Outcome.not_done{}
+  NEW None
+GONE Wasm impl.bend Wasm.with_global
+  OLD def Wasm.with_global(+s:Wasm.Store,v:Wasm.Value)->Wasm.Store:Wasm.Store.with_globals(s,List.append(&2,Wasm.Value,Wasm.Store.globals(s),[v]))
+  NEW None
+DIFFERENT Wasm impl.bend Wasm.globals
+  OLD def Wasm.globals(gs:List<&2,Wasm.Global>,+s:Wasm.Store)->Maybe<&2,Wasm.Store>:match gs:case Nil{}:Some{s}case Con{Wasm.Global{_,init},rest}:Maybe.bind(&2,Wasm.Value,Wasm.Store,Wasm.eval(init,s),v =>Wasm.globals(rest,Wasm.with_global(s,v)))
+  NEW def Wasm.globals(gs:List<&2,Wasm.Global>,+s:Wasm.Store)->Maybe<&2,Wasm.Store>:+vs = Wasm.Store.globals(s)Wasm.globals.rev(gs,s,List.reverse(&2,Wasm.Value,vs),U32.from_nat(List.length(&2,Wasm.Value,vs)))
+DIFFERENT Wasm impl.bend Wasm.mem.read_bytes
+  OLD def Wasm.mem.read_bytes(n:Nat,+is64:Bool,+m:Wasm.Bytes,+a:Word(64n))->List<&2,Word(8n)>:match n:case 0n:Nil{}case 1n+p:Con{Wasm.Bytes.get(is64,a,m),Wasm.mem.read_bytes(p,is64,m,Word.inc(64n,a))}
+  NEW def Wasm.mem.read_bytes(n:Nat,+is64:Bool,+m:Wasm.Bytes(),+a:Word(64n))->List<&2,Word(8n)>:match n:case 0n:Nil{}case 1n+p:Con{Wasm.Bytes.get(is64,a,m),Wasm.mem.read_bytes(p,is64,m,Word.inc(64n,a))}
+DIFFERENT Wasm impl.bend Wasm.run.read.if
+  OLD def Wasm.run.read.if(ok:Bool,is64:Bool,m:Wasm.Bytes,a:Word(64n),n:Word(32n))->Outcome:match ok:case True{}:Outcome.result{Wasm.mem.read_bytes(Word.to_nat(32n,n),is64,m,a)}case False{}:Outcome.trap{}
+  NEW def Wasm.run.read.if(ok:Bool,is64:Bool,m:Wasm.Bytes(),a:Word(64n),n:Word(32n))->Maybe<&2,List<&2,Word(8n)>>:match ok:case True{}:Some{Wasm.mem.read_bytes(Word.to_nat(32n,n),is64,m,a)}case False{}:None{}
+DIFFERENT Wasm impl.bend Wasm.run.read
+  OLD def Wasm.run.read(m:Wasm.Mem,+a:Word(32n),+n:Word(32n))->Outcome:match m:case Wasm.Mem{is64,pages,_,bytes}:Wasm.run.read.if(Wasm.Mem.fits(pages,Wasm.Mem.wide(Word.pad(32n,32n,a)),Word.pad(32n,32n,n)),is64,bytes,Word.pad(32n,32n,a),n)
+  NEW def Wasm.run.read(m:Wasm.Mem,+a:Word(32n),+n:Word(32n))->Maybe<&2,List<&2,Word(8n)>>:match m:case Wasm.Mem{is64,pages,_,bytes}:Wasm.run.read.if(Wasm.Mem.fits(pages,Wasm.Mem.wide(Word.pad(32n,32n,a)),Word.pad(32n,32n,n)),is64,bytes,Word.pad(32n,32n,a),n)
+DIFFERENT Wasm impl.bend Wasm.run.output.of
+  OLD def Wasm.run.output.of(a:Maybe<&2,Word(32n)>,n:Maybe<&2,Word(32n)>,m:Wasm.Mem)->Outcome:match a n:case Some{x}Some{k}:Wasm.run.read(m,x,k)case _ _:Outcome.trap{}
+  NEW def Wasm.run.output.of(a:Maybe<&2,Word(32n)>,n:Maybe<&2,Word(32n)>,m:Wasm.Mem)->Maybe<&2,List<&2,Word(8n)>>:match a n:case Some{x}Some{k}:Wasm.run.read(m,x,k)case _ _:None{}
+DIFFERENT Wasm impl.bend Wasm.run.output.if
+  OLD def Wasm.run.output.if(ok:Bool,bytes:Wasm.Bytes,a:U32,n:U32)->Outcome:match ok:case True{}:Outcome.result{Wasm.read.bytes(U32.to_nat(n),bytes,a)}case False{}:Outcome.trap{}
+  NEW def Wasm.run.output.if(ok:Bool,bytes:Wasm.Bytes(),a:U32,n:U32)->Maybe<&2,List<&2,Word(8n)>>:match ok:case True{}:Some{Wasm.read.bytes(U32.to_nat(n),bytes,a)}case False{}:None{}
+DIFFERENT Wasm impl.bend Wasm.run.output.n
+  OLD def Wasm.run.output.n(+p:U32,+a:U32,r:Wasm.Peek<U32>)->Outcome:match r:case Wasm.Peek{+n,bytes}:Wasm.run.output.if(Wasm.fits(p,a,n),bytes,a,n)
+  NEW def Wasm.run.output.n(+p:U32,+a:U32,r:Wasm.Peek<U32>)->Maybe<&2,List<&2,Word(8n)>>:match r:case Wasm.Peek{+n,bytes}:Wasm.run.output.if(Wasm.fits(p,a,n),bytes,a,n)
+DIFFERENT Wasm impl.bend Wasm.run.output.a
+  OLD def Wasm.run.output.a(+p:U32,r:Wasm.Peek<U32>)->Outcome:match r:case Wasm.Peek{a,bytes}:Wasm.run.output.n(p,a,Wasm.read32(bytes,4))
+  NEW def Wasm.run.output.a(+p:U32,r:Wasm.Peek<U32>)->Maybe<&2,List<&2,Word(8n)>>:match r:case Wasm.Peek{a,bytes}:Wasm.run.output.n(p,a,Wasm.read32(bytes,4))
+DIFFERENT Wasm impl.bend Wasm.run.output.at
+  OLD def Wasm.run.output.at(ok:Bool,p:U32,bytes:Wasm.Bytes)->Outcome:match ok:case True{}:Wasm.run.output.a(p,Wasm.read32(bytes,0))case False{}:Outcome.trap{}
+  NEW def Wasm.run.output.at(ok:Bool,p:U32,bytes:Wasm.Bytes())->Maybe<&2,List<&2,Word(8n)>>:match ok:case True{}:Wasm.run.output.a(p,Wasm.read32(bytes,0))case False{}:None{}
+DIFFERENT Wasm impl.bend Wasm.run.output
+  OLD def Wasm.run.output(m:Maybe<&2,Wasm.Mem>)->Outcome:match m:case Some{Wasm.Mem{False{},+pages,_,bytes}}:Wasm.run.output.at(Wasm.fits(Wasm.u32(pages),0,8),Wasm.u32(pages),bytes)case Some{Wasm.Mem{True{},+pages,+max,+bytes}}:Wasm.run.output.of(Wasm.Mem.load(4n,Wasm.Mem{True{},pages,max,bytes},Word.zero(64n),Word.zero(64n)),Wasm.Mem.load(4n,Wasm.Mem{True{},pages,max,bytes},Word.zero(64n),Word.from_nat(64n,4n)),Wasm.Mem{True{},pages,max,bytes})case None{}:Outcome.trap{}
+  NEW def Wasm.run.output(m:Maybe<&2,Wasm.Mem>)->Maybe<&2,List<&2,Word(8n)>>:match m:case Some{Wasm.Mem{False{},+pages,_,bytes}}:Wasm.run.output.at(Wasm.fits(Wasm.u32(pages),0,8),Wasm.u32(pages),bytes)case Some{Wasm.Mem{True{},+pages,+max,+bytes}}:Wasm.run.output.of(Wasm.Mem.load(4n,Wasm.Mem{True{},pages,max,bytes},Word.zero(64n),Word.zero(64n)),Wasm.Mem.load(4n,Wasm.Mem{True{},pages,max,bytes},Word.zero(64n),Word.from_nat(64n,4n)),Wasm.Mem{True{},pages,max,bytes})case None{}:None{}
+GONE Wasm impl.bend Wasm.run.status
+  OLD def Wasm.run.status(zero:Bool,one:Bool,two:Bool,m:Maybe<&2,Wasm.Mem>)->Outcome:match zero one two:case True{}_ _:Wasm.run.output(m)case False{}True{}_:Outcome.out_of_memory{}case False{}False{}True{}:Outcome.no_result{}case False{}False{}False{}:Outcome.trap{}
+  NEW None
+GONE Wasm impl.bend Wasm.run.ran
+  OLD def Wasm.run.ran(r:Wasm.Invoked)->Outcome:match r:case Wasm.Invoked.values{Con{Wasm.Value.i32{+s},_},inst,_}:Wasm.run.status(U32.is_eq(s,0),U32.is_eq(s,1),U32.is_eq(s,2),Wasm.run.mem(inst))case Wasm.Invoked.trap{_}:Outcome.trap{}case Wasm.Invoked.exception{_}:Outcome.trap{}case Wasm.Invoked.out_of_stack{_}:Outcome.out_of_stack{}case Wasm.Invoked.not_done{}:Outcome.not_done{}case Wasm.Invoked.unsupported{}:Outcome.unsupported{}case _:Outcome.trap{}
+  NEW None
+GONE Wasm impl.bend Wasm.run.written
+  OLD def Wasm.run.written(m:Maybe<&2,Wasm.Mem>,f:Nat,inst:Wasm.Instance,a:U32,n:U32)->Outcome:match m inst:case Some{mem}Wasm.Instance{+fx,s,cs}:Wasm.run.ran(Wasm.invoke(f,Wasm.Instance{fx,Wasm.Store.with_mem(s,Maybe.default(&2,U32,Wasm.host.index(fx),0),mem),cs},Wasm.name.run(),[Wasm.Value.i32{a},Wasm.Value.i32{n}]))case None{}_:Outcome.trap{}
+  NEW None
+GONE Wasm impl.bend Wasm.run.written32
+  OLD def Wasm.run.written32(ok:Bool,f:Nat,inst:Wasm.Instance,m:Wasm.Mem,a:U32,n:U32)->Outcome:match ok:case True{}:Wasm.run.written(Some{m},f,inst,a,n)case False{}:Outcome.trap{}
+  NEW None
+GONE Wasm impl.bend Wasm.run.input.of
+  OLD def Wasm.run.input.of(m:Maybe<&2,Wasm.Mem>,f:Nat,inst:Wasm.Instance,+a:U32,+n:U32,i:List<&2,Word(8n)>)->Outcome:match m:case Some{Wasm.Mem{False{},+pages,max,bytes}}:Wasm.run.written32(Wasm.fits(Wasm.u32(pages),a,n),f,inst,Wasm.Mem{False{},pages,max,Wasm.write.bytes(i,a,bytes)},a,n)case Some{Wasm.Mem{True{},pages,max,bytes}}:Wasm.run.written(Wasm.Mem.write(Wasm.Mem{True{},pages,max,bytes},Wasm.w64(a),i),f,inst,a,n)case None{}:Outcome.trap{}
+  NEW None
+GONE Wasm impl.bend Wasm.run.input
+  OLD def Wasm.run.input(f:Nat,+inst:Wasm.Instance,a:U32,n:U32,i:List<&2,Word(8n)>)->Outcome:Wasm.run.input.of(Wasm.run.mem(inst),f,inst,a,n,i)
+  NEW None
+GONE Wasm impl.bend Wasm.run.alloced.if
+  OLD def Wasm.run.alloced.if(full:Bool,f:Nat,inst:Wasm.Instance,a:U32,n:U32,i:List<&2,Word(8n)>)->Outcome:match full:case True{}:Outcome.out_of_memory{}case False{}:Wasm.run.input(f,inst,a,n,i)
+  NEW None
+GONE Wasm impl.bend Wasm.run.alloced
+  OLD def Wasm.run.alloced(r:Wasm.Invoked,f:Nat,n:U32,i:List<&2,Word(8n)>)->Outcome:match r:case Wasm.Invoked.values{Con{Wasm.Value.i32{+a},_},inst,used}:Wasm.run.alloced.if(U32.is_eq(a,4294967295),Nat.sub(f,used),inst,a,n,i)case Wasm.Invoked.trap{_}:Outcome.trap{}case Wasm.Invoked.exception{_}:Outcome.trap{}case Wasm.Invoked.out_of_stack{_}:Outcome.out_of_stack{}case Wasm.Invoked.not_done{}:Outcome.not_done{}case Wasm.Invoked.unsupported{}:Outcome.unsupported{}case _:Outcome.trap{}
+  NEW None
+GONE Wasm impl.bend Wasm.run.sized
+  OLD def Wasm.run.sized(n:Maybe<&2,U32>,+f:Nat,inst:Wasm.Instance,i:List<&2,Word(8n)>)->Outcome:match n:case None{}:Outcome.out_of_memory{}case Some{+k}:Wasm.run.alloced(Wasm.invoke(f,inst,Wasm.name.alloc(),[Wasm.Value.i32{k}]),f,k,i)
+  NEW None
+GONE Wasm impl.bend Wasm.run.instance
+  OLD def Wasm.run.instance(ok:Bool,f:Nat,inst:Wasm.Instance,+i:List<&2,Word(8n)>)->Outcome:match ok:case True{}:Wasm.run.sized(Wasm.length32(i),f,inst,i)case False{}:Outcome.unsupported{}
+  NEW None
+GONE Wasm impl.bend Wasm.run.made
+  OLD def Wasm.run.made(f:Nat,made:Wasm.Made,i:List<&2,Word(8n)>)->Outcome:match made:case Wasm.Made.instance{+inst,used}:Wasm.run.instance(Wasm.run.is_host(inst),Nat.sub(f,used),inst,i)case Wasm.Made.unsupported{}:Outcome.unsupported{}case Wasm.Made.refused{}:Outcome.refused{}case Wasm.Made.out_of_memory{}:Outcome.out_of_memory{}case Wasm.Made.trap{}:Outcome.trap{}case Wasm.Made.exception{}:Outcome.trap{}case Wasm.Made.out_of_stack{}:Outcome.out_of_stack{}case Wasm.Made.not_done{}:Outcome.not_done{}
+  NEW None
+GONE Wasm impl.bend Wasm.run
+  OLD def Wasm.run(+f:Nat,w:List<&2,Word(8n)>,i:List<&2,Word(8n)>,e:Wasm.Engine)->Outcome:Wasm.run.made(f,Wasm.instantiate(f,w,e),i)
+  NEW None
+GONE Wasm impl.bend Wasm.SessionOutcome
+  OLD type Outcome is Data:Outcome.halt{reqs:List<&2,List<&2,Word(8n)>>,out:List<&2,Word(8n)>}Outcome.yield{reqs:List<&2,List<&2,Word(8n)>>}Outcome.out_of_memory{}Outcome.out_of_stack{}Outcome.refused{}Outcome.no_result{}Outcome.unsupported{}Outcome.trap{}Outcome.not_done{}
+  NEW None
+DIFFERENT Wasm impl.bend Wasm.turn.out_halt
+  OLD def Wasm.turn.out_halt(r:Outcome)->Wasm.Turn:match r:case Outcome.result{bs}:Wasm.Turn.halt{bs}case _:Wasm.Turn.trap{}
+  NEW def Wasm.turn.out_halt(r:Maybe<&2,List<&2,Word(8n)>>)->Wasm.Turn:match r:case Some{bs}:Wasm.Turn.halt{bs}case None{}:Wasm.Turn.trap{}
+DIFFERENT Wasm impl.bend Wasm.turn.out_effect
+  OLD def Wasm.turn.out_effect(r:Outcome,inst:Wasm.Instance,left:Nat)->Wasm.Turn:match r:case Outcome.result{req}:Wasm.Turn.effect{req,inst,left}case _:Wasm.Turn.trap{}
+  NEW def Wasm.turn.out_effect(r:Maybe<&2,List<&2,Word(8n)>>,inst:Wasm.Instance,left:Nat)->Wasm.Turn:match r:case Some{req}:Wasm.Turn.effect{req,inst,left}case None{}:Wasm.Turn.trap{}
+NEW Wasm impl.bend Wasm.globals.rev
+  OLD None
+  NEW def Wasm.globals.rev(gs:List<&2,Wasm.Global>,+s:Wasm.Store,+rev:List<&2,Wasm.Value>,+n:U32)->Maybe<&2,Wasm.Store>:match gs:case Nil{}:Some{Wasm.Store.with_globals(s,List.reverse(&2,Wasm.Value,rev))}case Con{Wasm.Global{_,init},rest}:ctx = Wasm.Store.with_globals(s,rev)Maybe.bind(&2,Wasm.Value,Wasm.Store,Wasm.eval(Wasm.Global.reindex(init,n),ctx),v =>Wasm.globals.rev(rest,s,Con{v,rev},U32.inc(n)))
+DIFFERENT Wasm shared/exec.bend Wasm.irelop
+  OLD def Wasm.irelop(+n:Nat,op:Wasm.Relop,+a:Word(n),+b:Word(n))->Bool:match op:case Wasm.Relop.eq{}:Int.is_eq(n,a,b)case Wasm.Relop.ne{}:Int.is_ne(n,a,b)case Wasm.Relop.lt{s}:Bool.pick(Bool,s,Int.is_lt_s(n,a,b),Int.is_lt_u(n,a,b))case Wasm.Relop.gt{s}:Bool.pick(Bool,s,Int.is_gt_s(n,a,b),Int.is_gt_u(n,a,b))case Wasm.Relop.le{s}:Bool.pick(Bool,s,Int.is_le_s(n,a,b),Int.is_le_u(n,a,b))case Wasm.Relop.ge{s}:Bool.pick(Bool,s,Int.is_ge_s(n,a,b),Int.is_ge_u(n,a,b))case _:False{}
+  NEW def Wasm.irelop(+n:Nat,op:Wasm.Relop,+a:Word(n),+b:Word(n))->Bool:match op:case Wasm.Relop.eq{}:Int.is_eq(n,a,b)case Wasm.Relop.ne{}:Int.is_ne(n,a,b)case Wasm.Relop.lt{s}:match s:case True{}:Int.is_lt_s(n,a,b)case False{}:Int.is_lt_u(n,a,b)case Wasm.Relop.gt{s}:match s:case True{}:Int.is_gt_s(n,a,b)case False{}:Int.is_gt_u(n,a,b)case Wasm.Relop.le{s}:match s:case True{}:Int.is_le_s(n,a,b)case False{}:Int.is_le_u(n,a,b)case Wasm.Relop.ge{s}:match s:case True{}:Int.is_ge_s(n,a,b)case False{}:Int.is_ge_u(n,a,b)case _:False{}
+GONE Wasm shared/exec.bend Wasm.v.iadd
+  OLD def Wasm.v.iadd(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.ivbinop(~8n,~(x =>y =>Word.add(8n,x,y)),16n,a,b)case 16n:V128.ivbinop(~16n,~(x =>y =>Word.add(16n,x,y)),8n,a,b)case 32n:V128.ivbinop(~32n,~(x =>y =>Word.add(32n,x,y)),4n,a,b)case 64n:V128.ivbinop(~64n,~(x =>y =>Word.add(64n,x,y)),2n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.isub
+  OLD def Wasm.v.isub(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.ivbinop(~8n,~(x =>y =>Word.sub(8n,x,y)),16n,a,b)case 16n:V128.ivbinop(~16n,~(x =>y =>Word.sub(16n,x,y)),8n,a,b)case 32n:V128.ivbinop(~32n,~(x =>y =>Word.sub(32n,x,y)),4n,a,b)case 64n:V128.ivbinop(~64n,~(x =>y =>Word.sub(64n,x,y)),2n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.add_sat_s
+  OLD def Wasm.v.add_sat_s(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.ivbinop(~8n,~(x =>y =>Int.add_sat_s(8n,x,y)),16n,a,b)case 16n:V128.ivbinop(~16n,~(x =>y =>Int.add_sat_s(16n,x,y)),8n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.add_sat_u
+  OLD def Wasm.v.add_sat_u(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.ivbinop(~8n,~(x =>y =>Int.add_sat_u(8n,x,y)),16n,a,b)case 16n:V128.ivbinop(~16n,~(x =>y =>Int.add_sat_u(16n,x,y)),8n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.sub_sat_s
+  OLD def Wasm.v.sub_sat_s(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.ivbinop(~8n,~(x =>y =>Int.sub_sat_s(8n,x,y)),16n,a,b)case 16n:V128.ivbinop(~16n,~(x =>y =>Int.sub_sat_s(16n,x,y)),8n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.sub_sat_u
+  OLD def Wasm.v.sub_sat_u(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.ivbinop(~8n,~(x =>y =>Int.sub_sat_u(8n,x,y)),16n,a,b)case 16n:V128.ivbinop(~16n,~(x =>y =>Int.sub_sat_u(16n,x,y)),8n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.avgr_u
+  OLD def Wasm.v.avgr_u(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.ivbinop(~8n,~(x =>y =>Int.avgr_u(8n,x,y)),16n,a,b)case 16n:V128.ivbinop(~16n,~(x =>y =>Int.avgr_u(16n,x,y)),8n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.min_s
+  OLD def Wasm.v.min_s(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.ivbinop(~8n,~(x =>y =>Int.min_s(8n,x,y)),16n,a,b)case 16n:V128.ivbinop(~16n,~(x =>y =>Int.min_s(16n,x,y)),8n,a,b)case 32n:V128.ivbinop(~32n,~(x =>y =>Int.min_s(32n,x,y)),4n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.min_u
+  OLD def Wasm.v.min_u(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.ivbinop(~8n,~(x =>y =>Int.min_u(8n,x,y)),16n,a,b)case 16n:V128.ivbinop(~16n,~(x =>y =>Int.min_u(16n,x,y)),8n,a,b)case 32n:V128.ivbinop(~32n,~(x =>y =>Int.min_u(32n,x,y)),4n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.max_s
+  OLD def Wasm.v.max_s(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.ivbinop(~8n,~(x =>y =>Int.max_s(8n,x,y)),16n,a,b)case 16n:V128.ivbinop(~16n,~(x =>y =>Int.max_s(16n,x,y)),8n,a,b)case 32n:V128.ivbinop(~32n,~(x =>y =>Int.max_s(32n,x,y)),4n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.max_u
+  OLD def Wasm.v.max_u(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.ivbinop(~8n,~(x =>y =>Int.max_u(8n,x,y)),16n,a,b)case 16n:V128.ivbinop(~16n,~(x =>y =>Int.max_u(16n,x,y)),8n,a,b)case 32n:V128.ivbinop(~32n,~(x =>y =>Int.max_u(32n,x,y)),4n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.iabs
+  OLD def Wasm.v.iabs(k:Nat,a:Word(128n))->Word(128n):match k:case 8n:V128.ivunop(~8n,~(x =>Int.abs(8n,x)),16n,a)case 16n:V128.ivunop(~16n,~(x =>Int.abs(16n,x)),8n,a)case 32n:V128.ivunop(~32n,~(x =>Int.abs(32n,x)),4n,a)case 64n:V128.ivunop(~64n,~(x =>Int.abs(64n,x)),2n,a)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.ineg
+  OLD def Wasm.v.ineg(k:Nat,a:Word(128n))->Word(128n):match k:case 8n:V128.ivunop(~8n,~(x =>Int.neg(8n,x)),16n,a)case 16n:V128.ivunop(~16n,~(x =>Int.neg(16n,x)),8n,a)case 32n:V128.ivunop(~32n,~(x =>Int.neg(32n,x)),4n,a)case 64n:V128.ivunop(~64n,~(x =>Int.neg(64n,x)),2n,a)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.ieq
+  OLD def Wasm.v.ieq(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.relop(~8n,~(x =>y =>Int.is_eq(8n,x,y)),16n,a,b)case 16n:V128.relop(~16n,~(x =>y =>Int.is_eq(16n,x,y)),8n,a,b)case 32n:V128.relop(~32n,~(x =>y =>Int.is_eq(32n,x,y)),4n,a,b)case 64n:V128.relop(~64n,~(x =>y =>Int.is_eq(64n,x,y)),2n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.ine
+  OLD def Wasm.v.ine(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.relop(~8n,~(x =>y =>Int.is_ne(8n,x,y)),16n,a,b)case 16n:V128.relop(~16n,~(x =>y =>Int.is_ne(16n,x,y)),8n,a,b)case 32n:V128.relop(~32n,~(x =>y =>Int.is_ne(32n,x,y)),4n,a,b)case 64n:V128.relop(~64n,~(x =>y =>Int.is_ne(64n,x,y)),2n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.ilt_s
+  OLD def Wasm.v.ilt_s(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.relop(~8n,~(x =>y =>Int.is_lt_s(8n,x,y)),16n,a,b)case 16n:V128.relop(~16n,~(x =>y =>Int.is_lt_s(16n,x,y)),8n,a,b)case 32n:V128.relop(~32n,~(x =>y =>Int.is_lt_s(32n,x,y)),4n,a,b)case 64n:V128.relop(~64n,~(x =>y =>Int.is_lt_s(64n,x,y)),2n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.ilt_u
+  OLD def Wasm.v.ilt_u(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.relop(~8n,~(x =>y =>Int.is_lt_u(8n,x,y)),16n,a,b)case 16n:V128.relop(~16n,~(x =>y =>Int.is_lt_u(16n,x,y)),8n,a,b)case 32n:V128.relop(~32n,~(x =>y =>Int.is_lt_u(32n,x,y)),4n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.igt_s
+  OLD def Wasm.v.igt_s(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.relop(~8n,~(x =>y =>Int.is_gt_s(8n,x,y)),16n,a,b)case 16n:V128.relop(~16n,~(x =>y =>Int.is_gt_s(16n,x,y)),8n,a,b)case 32n:V128.relop(~32n,~(x =>y =>Int.is_gt_s(32n,x,y)),4n,a,b)case 64n:V128.relop(~64n,~(x =>y =>Int.is_gt_s(64n,x,y)),2n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.igt_u
+  OLD def Wasm.v.igt_u(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.relop(~8n,~(x =>y =>Int.is_gt_u(8n,x,y)),16n,a,b)case 16n:V128.relop(~16n,~(x =>y =>Int.is_gt_u(16n,x,y)),8n,a,b)case 32n:V128.relop(~32n,~(x =>y =>Int.is_gt_u(32n,x,y)),4n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.ile_s
+  OLD def Wasm.v.ile_s(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.relop(~8n,~(x =>y =>Int.is_le_s(8n,x,y)),16n,a,b)case 16n:V128.relop(~16n,~(x =>y =>Int.is_le_s(16n,x,y)),8n,a,b)case 32n:V128.relop(~32n,~(x =>y =>Int.is_le_s(32n,x,y)),4n,a,b)case 64n:V128.relop(~64n,~(x =>y =>Int.is_le_s(64n,x,y)),2n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.ile_u
+  OLD def Wasm.v.ile_u(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.relop(~8n,~(x =>y =>Int.is_le_u(8n,x,y)),16n,a,b)case 16n:V128.relop(~16n,~(x =>y =>Int.is_le_u(16n,x,y)),8n,a,b)case 32n:V128.relop(~32n,~(x =>y =>Int.is_le_u(32n,x,y)),4n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.ige_s
+  OLD def Wasm.v.ige_s(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.relop(~8n,~(x =>y =>Int.is_ge_s(8n,x,y)),16n,a,b)case 16n:V128.relop(~16n,~(x =>y =>Int.is_ge_s(16n,x,y)),8n,a,b)case 32n:V128.relop(~32n,~(x =>y =>Int.is_ge_s(32n,x,y)),4n,a,b)case 64n:V128.relop(~64n,~(x =>y =>Int.is_ge_s(64n,x,y)),2n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.ige_u
+  OLD def Wasm.v.ige_u(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.relop(~8n,~(x =>y =>Int.is_ge_u(8n,x,y)),16n,a,b)case 16n:V128.relop(~16n,~(x =>y =>Int.is_ge_u(16n,x,y)),8n,a,b)case 32n:V128.relop(~32n,~(x =>y =>Int.is_ge_u(32n,x,y)),4n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.shl
+  OLD def Wasm.v.shl(k:Nat,a:Word(128n),n:Word(32n))->Word(128n):match k:case 8n:V128.shiftop(~8n,~(x =>y =>Int.shl(8n,x,y)),16n,a,n)case 16n:V128.shiftop(~16n,~(x =>y =>Int.shl(16n,x,y)),8n,a,n)case 32n:V128.shiftop(~32n,~(x =>y =>Int.shl(32n,x,y)),4n,a,n)case 64n:V128.shiftop(~64n,~(x =>y =>Int.shl(64n,x,y)),2n,a,n)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.shr_s
+  OLD def Wasm.v.shr_s(k:Nat,a:Word(128n),n:Word(32n))->Word(128n):match k:case 8n:V128.shiftop(~8n,~(x =>y =>Int.shr_s(8n,x,y)),16n,a,n)case 16n:V128.shiftop(~16n,~(x =>y =>Int.shr_s(16n,x,y)),8n,a,n)case 32n:V128.shiftop(~32n,~(x =>y =>Int.shr_s(32n,x,y)),4n,a,n)case 64n:V128.shiftop(~64n,~(x =>y =>Int.shr_s(64n,x,y)),2n,a,n)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.shr_u
+  OLD def Wasm.v.shr_u(k:Nat,a:Word(128n),n:Word(32n))->Word(128n):match k:case 8n:V128.shiftop(~8n,~(x =>y =>Int.shr_u(8n,x,y)),16n,a,n)case 16n:V128.shiftop(~16n,~(x =>y =>Int.shr_u(16n,x,y)),8n,a,n)case 32n:V128.shiftop(~32n,~(x =>y =>Int.shr_u(32n,x,y)),4n,a,n)case 64n:V128.shiftop(~64n,~(x =>y =>Int.shr_u(64n,x,y)),2n,a,n)case _:a
+  NEW None
+DIFFERENT Wasm shared/exec.bend Wasm.v.add_sat
+  OLD def Wasm.v.add_sat(k:Nat,s:Bool,a:Word(128n),b:Word(128n))->Word(128n):match s:case True{}:Wasm.v.add_sat_s(k,a,b)case False{}:Wasm.v.add_sat_u(k,a,b)
+  NEW def Wasm.v.add_sat(k:Nat,s:Bool,a:Word(128n),b:Word(128n))->Word(128n):match s:case True{}:Wasm.v.int.narrow(~(+n =>x =>y =>Int.add_sat_s(n,x,y)),k,a,b)case False{}:Wasm.v.int.narrow(~(+n =>x =>y =>Int.add_sat_u(n,x,y)),k,a,b)
+DIFFERENT Wasm shared/exec.bend Wasm.v.sub_sat
+  OLD def Wasm.v.sub_sat(k:Nat,s:Bool,a:Word(128n),b:Word(128n))->Word(128n):match s:case True{}:Wasm.v.sub_sat_s(k,a,b)case False{}:Wasm.v.sub_sat_u(k,a,b)
+  NEW def Wasm.v.sub_sat(k:Nat,s:Bool,a:Word(128n),b:Word(128n))->Word(128n):match s:case True{}:Wasm.v.int.narrow(~(+n =>x =>y =>Int.sub_sat_s(n,x,y)),k,a,b)case False{}:Wasm.v.int.narrow(~(+n =>x =>y =>Int.sub_sat_u(n,x,y)),k,a,b)
+DIFFERENT Wasm shared/exec.bend Wasm.v.min
+  OLD def Wasm.v.min(k:Nat,s:Bool,a:Word(128n),b:Word(128n))->Word(128n):match s:case True{}:Wasm.v.min_s(k,a,b)case False{}:Wasm.v.min_u(k,a,b)
+  NEW def Wasm.v.min(k:Nat,s:Bool,a:Word(128n),b:Word(128n))->Word(128n):match s:case True{}:Wasm.v.int.minmax(~(+n =>x =>y =>Int.min_s(n,x,y)),k,a,b)case False{}:Wasm.v.int.minmax(~(+n =>x =>y =>Int.min_u(n,x,y)),k,a,b)
+DIFFERENT Wasm shared/exec.bend Wasm.v.max
+  OLD def Wasm.v.max(k:Nat,s:Bool,a:Word(128n),b:Word(128n))->Word(128n):match s:case True{}:Wasm.v.max_s(k,a,b)case False{}:Wasm.v.max_u(k,a,b)
+  NEW def Wasm.v.max(k:Nat,s:Bool,a:Word(128n),b:Word(128n))->Word(128n):match s:case True{}:Wasm.v.int.minmax(~(+n =>x =>y =>Int.max_s(n,x,y)),k,a,b)case False{}:Wasm.v.int.minmax(~(+n =>x =>y =>Int.max_u(n,x,y)),k,a,b)
+DIFFERENT Wasm shared/exec.bend Wasm.v.shr
+  OLD def Wasm.v.shr(k:Nat,s:Bool,a:Word(128n),n:Word(32n))->Word(128n):match s:case True{}:Wasm.v.shr_s(k,a,n)case False{}:Wasm.v.shr_u(k,a,n)
+  NEW def Wasm.v.shr(k:Nat,s:Bool,a:Word(128n),n:Word(32n))->Word(128n):match s:case True{}:Wasm.v.int.shift(~(+n =>x =>y =>Int.shr_s(n,x,y)),k,a,n)case False{}:Wasm.v.int.shift(~(+n =>x =>y =>Int.shr_u(n,x,y)),k,a,n)
+GONE Wasm shared/exec.bend Wasm.v.fabs
+  OLD def Wasm.v.fabs(k:Nat,a:Word(128n))->Word(128n):match k:case 32n:V128.ivunop(~32n,~(x =>Wasm.f32.abs(x)),4n,a)case 64n:V128.ivunop(~64n,~(x =>Wasm.f64.abs(x)),2n,a)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.fneg
+  OLD def Wasm.v.fneg(k:Nat,a:Word(128n))->Word(128n):match k:case 32n:V128.ivunop(~32n,~(x =>Wasm.f32.neg(x)),4n,a)case 64n:V128.ivunop(~64n,~(x =>Wasm.f64.neg(x)),2n,a)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.fsqrt
+  OLD def Wasm.v.fsqrt(k:Nat,a:Word(128n),bits:List<&2,Bool>)->Word(128n)& List<&2,Bool>:match k:case 32n:Wasm.v.joined(4n,32n,Wasm.lanes.out(22n,8n,4n,V128.map(~32n,~Float.Out<32n>,~(x =>Wasm.f32.sqrt(x)),4n,a),bits))case 64n:Wasm.v.joined(2n,64n,Wasm.lanes.out(51n,11n,2n,V128.map(~64n,~Float.Out<64n>,~(x =>Wasm.f64.sqrt(x)),2n,a),bits))case _:(a,bits)
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.fceil
+  OLD def Wasm.v.fceil(k:Nat,a:Word(128n),bits:List<&2,Bool>)->Word(128n)& List<&2,Bool>:match k:case 32n:Wasm.v.joined(4n,32n,Wasm.lanes.out(22n,8n,4n,V128.map(~32n,~Float.Out<32n>,~(x =>Wasm.f32.ceil(x)),4n,a),bits))case 64n:Wasm.v.joined(2n,64n,Wasm.lanes.out(51n,11n,2n,V128.map(~64n,~Float.Out<64n>,~(x =>Wasm.f64.ceil(x)),2n,a),bits))case _:(a,bits)
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.ffloor
+  OLD def Wasm.v.ffloor(k:Nat,a:Word(128n),bits:List<&2,Bool>)->Word(128n)& List<&2,Bool>:match k:case 32n:Wasm.v.joined(4n,32n,Wasm.lanes.out(22n,8n,4n,V128.map(~32n,~Float.Out<32n>,~(x =>Wasm.f32.floor(x)),4n,a),bits))case 64n:Wasm.v.joined(2n,64n,Wasm.lanes.out(51n,11n,2n,V128.map(~64n,~Float.Out<64n>,~(x =>Wasm.f64.floor(x)),2n,a),bits))case _:(a,bits)
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.ftrunc
+  OLD def Wasm.v.ftrunc(k:Nat,a:Word(128n),bits:List<&2,Bool>)->Word(128n)& List<&2,Bool>:match k:case 32n:Wasm.v.joined(4n,32n,Wasm.lanes.out(22n,8n,4n,V128.map(~32n,~Float.Out<32n>,~(x =>Wasm.f32.trunc(x)),4n,a),bits))case 64n:Wasm.v.joined(2n,64n,Wasm.lanes.out(51n,11n,2n,V128.map(~64n,~Float.Out<64n>,~(x =>Wasm.f64.trunc(x)),2n,a),bits))case _:(a,bits)
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.fnearest
+  OLD def Wasm.v.fnearest(k:Nat,a:Word(128n),bits:List<&2,Bool>)->Word(128n)& List<&2,Bool>:match k:case 32n:Wasm.v.joined(4n,32n,Wasm.lanes.out(22n,8n,4n,V128.map(~32n,~Float.Out<32n>,~(x =>Wasm.f32.nearest(x)),4n,a),bits))case 64n:Wasm.v.joined(2n,64n,Wasm.lanes.out(51n,11n,2n,V128.map(~64n,~Float.Out<64n>,~(x =>Wasm.f64.nearest(x)),2n,a),bits))case _:(a,bits)
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.fadd
+  OLD def Wasm.v.fadd(k:Nat,a:Word(128n),b:Word(128n),bits:List<&2,Bool>)->Word(128n)& List<&2,Bool>:match k:case 32n:Wasm.v.joined(4n,32n,Wasm.lanes.out(22n,8n,4n,V128.zip(~32n,~Float.Out<32n>,~(x =>y =>Wasm.f32.add(x,y)),4n,a,b),bits))case 64n:Wasm.v.joined(2n,64n,Wasm.lanes.out(51n,11n,2n,V128.zip(~64n,~Float.Out<64n>,~(x =>y =>Wasm.f64.add(x,y)),2n,a,b),bits))case _:(a,bits)
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.fsub
+  OLD def Wasm.v.fsub(k:Nat,a:Word(128n),b:Word(128n),bits:List<&2,Bool>)->Word(128n)& List<&2,Bool>:match k:case 32n:Wasm.v.joined(4n,32n,Wasm.lanes.out(22n,8n,4n,V128.zip(~32n,~Float.Out<32n>,~(x =>y =>Wasm.f32.sub(x,y)),4n,a,b),bits))case 64n:Wasm.v.joined(2n,64n,Wasm.lanes.out(51n,11n,2n,V128.zip(~64n,~Float.Out<64n>,~(x =>y =>Wasm.f64.sub(x,y)),2n,a,b),bits))case _:(a,bits)
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.fmul
+  OLD def Wasm.v.fmul(k:Nat,a:Word(128n),b:Word(128n),bits:List<&2,Bool>)->Word(128n)& List<&2,Bool>:match k:case 32n:Wasm.v.joined(4n,32n,Wasm.lanes.out(22n,8n,4n,V128.zip(~32n,~Float.Out<32n>,~(x =>y =>Wasm.f32.mul(x,y)),4n,a,b),bits))case 64n:Wasm.v.joined(2n,64n,Wasm.lanes.out(51n,11n,2n,V128.zip(~64n,~Float.Out<64n>,~(x =>y =>Wasm.f64.mul(x,y)),2n,a,b),bits))case _:(a,bits)
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.fdiv
+  OLD def Wasm.v.fdiv(k:Nat,a:Word(128n),b:Word(128n),bits:List<&2,Bool>)->Word(128n)& List<&2,Bool>:match k:case 32n:Wasm.v.joined(4n,32n,Wasm.lanes.out(22n,8n,4n,V128.zip(~32n,~Float.Out<32n>,~(x =>y =>Wasm.f32.div(x,y)),4n,a,b),bits))case 64n:Wasm.v.joined(2n,64n,Wasm.lanes.out(51n,11n,2n,V128.zip(~64n,~Float.Out<64n>,~(x =>y =>Wasm.f64.div(x,y)),2n,a,b),bits))case _:(a,bits)
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.fmin
+  OLD def Wasm.v.fmin(k:Nat,a:Word(128n),b:Word(128n),bits:List<&2,Bool>)->Word(128n)& List<&2,Bool>:match k:case 32n:Wasm.v.joined(4n,32n,Wasm.lanes.out(22n,8n,4n,V128.zip(~32n,~Float.Out<32n>,~(x =>y =>Wasm.f32.min(x,y)),4n,a,b),bits))case 64n:Wasm.v.joined(2n,64n,Wasm.lanes.out(51n,11n,2n,V128.zip(~64n,~Float.Out<64n>,~(x =>y =>Wasm.f64.min(x,y)),2n,a,b),bits))case _:(a,bits)
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.fmax
+  OLD def Wasm.v.fmax(k:Nat,a:Word(128n),b:Word(128n),bits:List<&2,Bool>)->Word(128n)& List<&2,Bool>:match k:case 32n:Wasm.v.joined(4n,32n,Wasm.lanes.out(22n,8n,4n,V128.zip(~32n,~Float.Out<32n>,~(x =>y =>Wasm.f32.max(x,y)),4n,a,b),bits))case 64n:Wasm.v.joined(2n,64n,Wasm.lanes.out(51n,11n,2n,V128.zip(~64n,~Float.Out<64n>,~(x =>y =>Wasm.f64.max(x,y)),2n,a,b),bits))case _:(a,bits)
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.pmin
+  OLD def Wasm.v.pmin(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 32n:V128.ivbinop(~32n,~(x =>y =>Wasm.f32.pmin(x,y)),4n,a,b)case 64n:V128.ivbinop(~64n,~(x =>y =>Wasm.f64.pmin(x,y)),2n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.pmax
+  OLD def Wasm.v.pmax(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 32n:V128.ivbinop(~32n,~(x =>y =>Wasm.f32.pmax(x,y)),4n,a,b)case 64n:V128.ivbinop(~64n,~(x =>y =>Wasm.f64.pmax(x,y)),2n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.feq
+  OLD def Wasm.v.feq(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 32n:V128.relop(~32n,~(x =>y =>Wasm.f32.eq(x,y)),4n,a,b)case 64n:V128.relop(~64n,~(x =>y =>Wasm.f64.eq(x,y)),2n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.fne
+  OLD def Wasm.v.fne(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 32n:V128.relop(~32n,~(x =>y =>Wasm.f32.ne(x,y)),4n,a,b)case 64n:V128.relop(~64n,~(x =>y =>Wasm.f64.ne(x,y)),2n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.flt
+  OLD def Wasm.v.flt(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 32n:V128.relop(~32n,~(x =>y =>Wasm.f32.lt(x,y)),4n,a,b)case 64n:V128.relop(~64n,~(x =>y =>Wasm.f64.lt(x,y)),2n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.fgt
+  OLD def Wasm.v.fgt(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 32n:V128.relop(~32n,~(x =>y =>Wasm.f32.gt(x,y)),4n,a,b)case 64n:V128.relop(~64n,~(x =>y =>Wasm.f64.gt(x,y)),2n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.fle
+  OLD def Wasm.v.fle(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 32n:V128.relop(~32n,~(x =>y =>Wasm.f32.le(x,y)),4n,a,b)case 64n:V128.relop(~64n,~(x =>y =>Wasm.f64.le(x,y)),2n,a,b)case _:a
+  NEW None
+GONE Wasm shared/exec.bend Wasm.v.fge
+  OLD def Wasm.v.fge(k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 32n:V128.relop(~32n,~(x =>y =>Wasm.f32.ge(x,y)),4n,a,b)case 64n:V128.relop(~64n,~(x =>y =>Wasm.f64.ge(x,y)),2n,a,b)case _:a
+  NEW None
+DIFFERENT Wasm shared/exec.bend Wasm.v.iunop
+  OLD def Wasm.v.iunop(op:Wasm.Unop,k:Nat,a:Word(128n))->Word(128n):match op:case Wasm.Unop.abs{}:Wasm.v.iabs(k,a)case Wasm.Unop.neg{}:Wasm.v.ineg(k,a)case Wasm.Unop.popcnt{}:Wasm.v.popcnt(k,a)case _:a
+  NEW def Wasm.v.iunop(op:Wasm.Unop,k:Nat,a:Word(128n))->Word(128n):match op:case Wasm.Unop.abs{}:Wasm.v.int.unary(~(+n =>x =>Int.abs(n,x)),k,a)case Wasm.Unop.neg{}:Wasm.v.int.unary(~(+n =>x =>Int.neg(n,x)),k,a)case Wasm.Unop.popcnt{}:Wasm.v.popcnt(k,a)case _:a
+DIFFERENT Wasm shared/exec.bend Wasm.v.funop
+  OLD def Wasm.v.funop(op:Wasm.Unop,k:Nat,a:Word(128n),bits:List<&2,Bool>)->Word(128n)& List<&2,Bool>:match op:case Wasm.Unop.abs{}:(Wasm.v.fabs(k,a),bits)case Wasm.Unop.neg{}:(Wasm.v.fneg(k,a),bits)case Wasm.Unop.sqrt{}:Wasm.v.fsqrt(k,a,bits)case Wasm.Unop.ceil{}:Wasm.v.fceil(k,a,bits)case Wasm.Unop.floor{}:Wasm.v.ffloor(k,a,bits)case Wasm.Unop.trunc{}:Wasm.v.ftrunc(k,a,bits)case Wasm.Unop.nearest{}:Wasm.v.fnearest(k,a,bits)case _:(a,bits)
+  NEW def Wasm.v.funop(op:Wasm.Unop,k:Nat,a:Word(128n),bits:List<&2,Bool>)->Word(128n)& List<&2,Bool>:match op:case Wasm.Unop.abs{}:(Wasm.v.float.bits(~Wasm.f32.abs,~Wasm.f64.abs,k,a),bits)case Wasm.Unop.neg{}:(Wasm.v.float.bits(~Wasm.f32.neg,~Wasm.f64.neg,k,a),bits)case Wasm.Unop.sqrt{}:Wasm.v.float.unary(~Wasm.f32.sqrt,~Wasm.f64.sqrt,k,a,bits)case Wasm.Unop.ceil{}:Wasm.v.float.unary(~Wasm.f32.ceil,~Wasm.f64.ceil,k,a,bits)case Wasm.Unop.floor{}:Wasm.v.float.unary(~Wasm.f32.floor,~Wasm.f64.floor,k,a,bits)case Wasm.Unop.trunc{}:Wasm.v.float.unary(~Wasm.f32.trunc,~Wasm.f64.trunc,k,a,bits)case Wasm.Unop.nearest{}:Wasm.v.float.unary(~Wasm.f32.nearest,~Wasm.f64.nearest,k,a,bits)case _:(a,bits)
+DIFFERENT Wasm shared/exec.bend Wasm.v.ibinop
+  OLD def Wasm.v.ibinop(op:Wasm.Binop,k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match op:case Wasm.Binop.add{}:Wasm.v.iadd(k,a,b)case Wasm.Binop.sub{}:Wasm.v.isub(k,a,b)case Wasm.Binop.mul{}:Wasm.v.imul(k,a,b)case _:a
+  NEW def Wasm.v.ibinop(op:Wasm.Binop,k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match op:case Wasm.Binop.add{}:Wasm.v.int.binary(~(+n =>x =>y =>Word.add(n,x,y)),k,a,b)case Wasm.Binop.sub{}:Wasm.v.int.binary(~(+n =>x =>y =>Word.sub(n,x,y)),k,a,b)case Wasm.Binop.mul{}:Wasm.v.imul(k,a,b)case _:a
+DIFFERENT Wasm shared/exec.bend Wasm.v.fbinop
+  OLD def Wasm.v.fbinop(op:Wasm.Binop,k:Nat,a:Word(128n),b:Word(128n),bits:List<&2,Bool>)->Word(128n)& List<&2,Bool>:match op:case Wasm.Binop.add{}:Wasm.v.fadd(k,a,b,bits)case Wasm.Binop.sub{}:Wasm.v.fsub(k,a,b,bits)case Wasm.Binop.mul{}:Wasm.v.fmul(k,a,b,bits)case Wasm.Binop.fdiv{}:Wasm.v.fdiv(k,a,b,bits)case Wasm.Binop.min{}:Wasm.v.fmin(k,a,b,bits)case Wasm.Binop.max{}:Wasm.v.fmax(k,a,b,bits)case _:(a,bits)
+  NEW def Wasm.v.fbinop(op:Wasm.Binop,k:Nat,a:Word(128n),b:Word(128n),bits:List<&2,Bool>)->Word(128n)& List<&2,Bool>:match op:case Wasm.Binop.add{}:Wasm.v.float.binary(~Wasm.f32.add,~Wasm.f64.add,k,a,b,bits)case Wasm.Binop.sub{}:Wasm.v.float.binary(~Wasm.f32.sub,~Wasm.f64.sub,k,a,b,bits)case Wasm.Binop.mul{}:Wasm.v.float.binary(~Wasm.f32.mul,~Wasm.f64.mul,k,a,b,bits)case Wasm.Binop.fdiv{}:Wasm.v.float.binary(~Wasm.f32.div,~Wasm.f64.div,k,a,b,bits)case Wasm.Binop.min{}:Wasm.v.float.binary(~Wasm.f32.min,~Wasm.f64.min,k,a,b,bits)case Wasm.Binop.max{}:Wasm.v.float.binary(~Wasm.f32.max,~Wasm.f64.max,k,a,b,bits)case _:(a,bits)
+DIFFERENT Wasm shared/exec.bend Wasm.v.irelop
+  OLD def Wasm.v.irelop(op:Wasm.Relop,+k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match op:case Wasm.Relop.eq{}:Wasm.v.ieq(k,a,b)case Wasm.Relop.ne{}:Wasm.v.ine(k,a,b)case Wasm.Relop.lt{s}:match s:case True{}:Wasm.v.ilt_s(k,a,b)case False{}:Wasm.v.ilt_u(k,a,b)case Wasm.Relop.gt{s}:match s:case True{}:Wasm.v.igt_s(k,a,b)case False{}:Wasm.v.igt_u(k,a,b)case Wasm.Relop.le{s}:match s:case True{}:Wasm.v.ile_s(k,a,b)case False{}:Wasm.v.ile_u(k,a,b)case Wasm.Relop.ge{s}:match s:case True{}:Wasm.v.ige_s(k,a,b)case False{}:Wasm.v.ige_u(k,a,b)case _:a
+  NEW def Wasm.v.irelop(op:Wasm.Relop,+k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match op:case Wasm.Relop.eq{}:Wasm.v.int.compare(~(+n =>x =>y =>Int.is_eq(n,x,y)),k,a,b)case Wasm.Relop.ne{}:Wasm.v.int.compare(~(+n =>x =>y =>Int.is_ne(n,x,y)),k,a,b)case Wasm.Relop.lt{s}:match s:case True{}:Wasm.v.int.compare(~(+n =>x =>y =>Int.is_lt_s(n,x,y)),k,a,b)case False{}:Wasm.v.int.unsigned(~(+n =>x =>y =>Int.is_lt_u(n,x,y)),k,a,b)case Wasm.Relop.gt{s}:match s:case True{}:Wasm.v.int.compare(~(+n =>x =>y =>Int.is_gt_s(n,x,y)),k,a,b)case False{}:Wasm.v.int.unsigned(~(+n =>x =>y =>Int.is_gt_u(n,x,y)),k,a,b)case Wasm.Relop.le{s}:match s:case True{}:Wasm.v.int.compare(~(+n =>x =>y =>Int.is_le_s(n,x,y)),k,a,b)case False{}:Wasm.v.int.unsigned(~(+n =>x =>y =>Int.is_le_u(n,x,y)),k,a,b)case Wasm.Relop.ge{s}:match s:case True{}:Wasm.v.int.compare(~(+n =>x =>y =>Int.is_ge_s(n,x,y)),k,a,b)case False{}:Wasm.v.int.unsigned(~(+n =>x =>y =>Int.is_ge_u(n,x,y)),k,a,b)case _:a
+DIFFERENT Wasm shared/exec.bend Wasm.v.frelop
+  OLD def Wasm.v.frelop(op:Wasm.Relop,k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match op:case Wasm.Relop.eq{}:Wasm.v.feq(k,a,b)case Wasm.Relop.ne{}:Wasm.v.fne(k,a,b)case Wasm.Relop.flt{}:Wasm.v.flt(k,a,b)case Wasm.Relop.fgt{}:Wasm.v.fgt(k,a,b)case Wasm.Relop.fle{}:Wasm.v.fle(k,a,b)case Wasm.Relop.fge{}:Wasm.v.fge(k,a,b)case _:a
+  NEW def Wasm.v.frelop(op:Wasm.Relop,k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match op:case Wasm.Relop.eq{}:Wasm.v.float.compare(~Wasm.f32.eq,~Wasm.f64.eq,k,a,b)case Wasm.Relop.ne{}:Wasm.v.float.compare(~Wasm.f32.ne,~Wasm.f64.ne,k,a,b)case Wasm.Relop.flt{}:Wasm.v.float.compare(~Wasm.f32.lt,~Wasm.f64.lt,k,a,b)case Wasm.Relop.fgt{}:Wasm.v.float.compare(~Wasm.f32.gt,~Wasm.f64.gt,k,a,b)case Wasm.Relop.fle{}:Wasm.v.float.compare(~Wasm.f32.le,~Wasm.f64.le,k,a,b)case Wasm.Relop.fge{}:Wasm.v.float.compare(~Wasm.f32.ge,~Wasm.f64.ge,k,a,b)case _:a
+DIFFERENT Wasm shared/exec.bend Wasm.v2
+  OLD def Wasm.v2(r:Wasm.Relaxed,op:Wasm.Vecop,+a:Word(128n),+b:Word(128n),bits:List<&2,Bool>)->Word(128n)& List<&2,Bool>:match op:case Wasm.Vecop.vvand{}:(Word.and(128n,a,b),bits)case Wasm.Vecop.vvandnot{}:(Int.andnot(128n,a,b),bits)case Wasm.Vecop.vvor{}:(Word.or(128n,a,b),bits)case Wasm.Vecop.vvxor{}:(Word.xor(128n,a,b),bits)case Wasm.Vecop.binop{sh,o}:Wasm.v.binop(sh,o,a,b,bits)case Wasm.Vecop.add_sat{sh,s}:(Wasm.v.add_sat(Wasm.Shape.bits(sh),s,a,b),bits)case Wasm.Vecop.sub_sat{sh,s}:(Wasm.v.sub_sat(Wasm.Shape.bits(sh),s,a,b),bits)case Wasm.Vecop.avgr_u{sh}:(Wasm.v.avgr_u(Wasm.Shape.bits(sh),a,b),bits)case Wasm.Vecop.q15mulr_sat_s{}:(Wasm.v.q15mulr(a,b),bits)case Wasm.Vecop.relaxed_q15mulr_s{}:(Wasm.v.relaxed_q15mulr(Wasm.Relaxed.iq15mulr(r),a,b),bits)case Wasm.Vecop.imin{sh,s}:(Wasm.v.min(Wasm.Shape.bits(sh),s,a,b),bits)case Wasm.Vecop.imax{sh,s}:(Wasm.v.max(Wasm.Shape.bits(sh),s,a,b),bits)case Wasm.Vecop.pmin{sh}:(Wasm.v.pmin(Wasm.Shape.bits(sh),a,b),bits)case Wasm.Vecop.pmax{sh}:(Wasm.v.pmax(Wasm.Shape.bits(sh),a,b),bits)case Wasm.Vecop.relaxed_min{sh}:Wasm.v.relaxed_min(Wasm.Shape.bits(sh),Wasm.Relaxed.fmin(r),a,b,bits)case Wasm.Vecop.relaxed_max{sh}:Wasm.v.relaxed_max(Wasm.Shape.bits(sh),Wasm.Relaxed.fmax(r),a,b,bits)case Wasm.Vecop.relop{sh,o}:(Wasm.v.relop(sh,o,a,b),bits)case Wasm.Vecop.swizzle{}:(V128.swizzle(a,b),bits)case Wasm.Vecop.relaxed_swizzle{}:(V128.relaxed_swizzle(Wasm.Relaxed.swizzle(r),a,b),bits)case Wasm.Vecop.shuffle{ls}:(V128.shuffle(ls,a,b),bits)case Wasm.Vecop.extmul{from,_,high,s}:(Wasm.v.extmul(Wasm.Shape.bits(from),high,s,a,b),bits)case Wasm.Vecop.dot_s{}:(Wasm.v.dot(a,b),bits)case Wasm.Vecop.relaxed_dot_s{}:(Wasm.v.relaxed_dot(Wasm.Relaxed.idot(r),a,b),bits)case Wasm.Vecop.narrow{from,_,s}:(Wasm.v.narrow(Wasm.Shape.bits(from),s,a,b),bits)case _:(a,bits)
+  NEW def Wasm.v2(r:Wasm.Relaxed,op:Wasm.Vecop,+a:Word(128n),+b:Word(128n),bits:List<&2,Bool>)->Word(128n)& List<&2,Bool>:match op:case Wasm.Vecop.vvand{}:(Word.and(128n,a,b),bits)case Wasm.Vecop.vvandnot{}:(Int.andnot(128n,a,b),bits)case Wasm.Vecop.vvor{}:(Word.or(128n,a,b),bits)case Wasm.Vecop.vvxor{}:(Word.xor(128n,a,b),bits)case Wasm.Vecop.binop{sh,o}:Wasm.v.binop(sh,o,a,b,bits)case Wasm.Vecop.add_sat{sh,s}:(Wasm.v.add_sat(Wasm.Shape.bits(sh),s,a,b),bits)case Wasm.Vecop.sub_sat{sh,s}:(Wasm.v.sub_sat(Wasm.Shape.bits(sh),s,a,b),bits)case Wasm.Vecop.avgr_u{sh}:(Wasm.v.int.narrow(~(+n =>x =>y =>Int.avgr_u(n,x,y)),Wasm.Shape.bits(sh),a,b),bits)case Wasm.Vecop.q15mulr_sat_s{}:(Wasm.v.q15mulr(a,b),bits)case Wasm.Vecop.relaxed_q15mulr_s{}:(Wasm.v.relaxed_q15mulr(Wasm.Relaxed.iq15mulr(r),a,b),bits)case Wasm.Vecop.imin{sh,s}:(Wasm.v.min(Wasm.Shape.bits(sh),s,a,b),bits)case Wasm.Vecop.imax{sh,s}:(Wasm.v.max(Wasm.Shape.bits(sh),s,a,b),bits)case Wasm.Vecop.pmin{sh}:(Wasm.v.float.pseudo(~Wasm.f32.pmin,~Wasm.f64.pmin,Wasm.Shape.bits(sh),a,b),bits)case Wasm.Vecop.pmax{sh}:(Wasm.v.float.pseudo(~Wasm.f32.pmax,~Wasm.f64.pmax,Wasm.Shape.bits(sh),a,b),bits)case Wasm.Vecop.relaxed_min{sh}:Wasm.v.relaxed_min(Wasm.Shape.bits(sh),Wasm.Relaxed.fmin(r),a,b,bits)case Wasm.Vecop.relaxed_max{sh}:Wasm.v.relaxed_max(Wasm.Shape.bits(sh),Wasm.Relaxed.fmax(r),a,b,bits)case Wasm.Vecop.relop{sh,o}:(Wasm.v.relop(sh,o,a,b),bits)case Wasm.Vecop.swizzle{}:(V128.swizzle(a,b),bits)case Wasm.Vecop.relaxed_swizzle{}:(V128.relaxed_swizzle(Wasm.Relaxed.swizzle(r),a,b),bits)case Wasm.Vecop.shuffle{ls}:(V128.shuffle(ls,a,b),bits)case Wasm.Vecop.extmul{from,_,high,s}:(Wasm.v.extmul(Wasm.Shape.bits(from),high,s,a,b),bits)case Wasm.Vecop.dot_s{}:(Wasm.v.dot(a,b),bits)case Wasm.Vecop.relaxed_dot_s{}:(Wasm.v.relaxed_dot(Wasm.Relaxed.idot(r),a,b),bits)case Wasm.Vecop.narrow{from,_,s}:(Wasm.v.narrow(Wasm.Shape.bits(from),s,a,b),bits)case _:(a,bits)
+DIFFERENT Wasm shared/exec.bend Wasm.v.shift
+  OLD def Wasm.v.shift(op:Wasm.Vecop,a:Word(128n),n:Word(32n))->Word(128n):match op:case Wasm.Vecop.shl{sh}:Wasm.v.shl(Wasm.Shape.bits(sh),a,n)case Wasm.Vecop.shr{sh,s}:Wasm.v.shr(Wasm.Shape.bits(sh),s,a,n)case _:a
+  NEW def Wasm.v.shift(op:Wasm.Vecop,a:Word(128n),n:Word(32n))->Word(128n):match op:case Wasm.Vecop.shl{sh}:Wasm.v.int.shift(~(+n =>x =>y =>Int.shl(n,x,y)),Wasm.Shape.bits(sh),a,n)case Wasm.Vecop.shr{sh,s}:Wasm.v.shr(Wasm.Shape.bits(sh),s,a,n)case _:a
+DIFFERENT Wasm shared/exec.bend Wasm.exec.table_get.of
+  OLD def Wasm.exec.table_get.of(t:Maybe<&2,Wasm.Tab>,+i:Word(64n),stack:List<&2,Wasm.Value>,+s:Wasm.Store)->Wasm.Plain:match t:case Some{Wasm.Tab{_,size,_,refs}}:Bool.pick(Wasm.Plain,Wasm.fits64(size,i,Wasm.one()),Wasm.Plain.ok{Con{Wasm.Refs.get(refs,i),stack},s},Wasm.Plain.trap{s})case None{}:Wasm.Plain.trap{s}
+  NEW def Wasm.exec.table_get.of(t:Maybe<&2,Wasm.Tab>,+i:Word(64n),stack:List<&2,Wasm.Value>,+s:Wasm.Store)->Wasm.Plain:match t:case Some{Wasm.Tab{_,size,_,refs}}:Wasm.plain.if(Wasm.fits64(size,i,Wasm.one()),s,s2 =>Wasm.Plain.ok{Con{Wasm.Refs.get(refs,i),stack},s2})case None{}:Wasm.Plain.trap{s}
+DIFFERENT Wasm shared/exec.bend Wasm.exec.table_set.of
+  OLD def Wasm.exec.table_set.of(t:Maybe<&2,Wasm.Tab>,x:U32,+i:Word(64n),v:Wasm.Value,stack:List<&2,Wasm.Value>,+s:Wasm.Store)->Wasm.Plain:match t:case Some{Wasm.Tab{is64,+size,max,refs}}:Bool.pick(Wasm.Plain,Wasm.fits64(size,i,Wasm.one()),Wasm.Plain.ok{stack,Wasm.Store.with_table(s,x,Wasm.Tab{is64,size,max,Wasm.Refs.set(refs,i,v)})},Wasm.Plain.trap{s})case None{}:Wasm.Plain.trap{s}
+  NEW def Wasm.exec.table_set.of(t:Maybe<&2,Wasm.Tab>,x:U32,+i:Word(64n),v:Wasm.Value,stack:List<&2,Wasm.Value>,+s:Wasm.Store)->Wasm.Plain:match t:case Some{Wasm.Tab{is64,+size,max,refs}}:Wasm.plain.if(Wasm.fits64(size,i,Wasm.one()),s,s2 =>Wasm.Plain.ok{stack,Wasm.Store.with_table(s2,x,Wasm.Tab{is64,size,max,Wasm.Refs.set(refs,i,v)})})case None{}:Wasm.Plain.trap{s}
+DIFFERENT Wasm shared/exec.bend Wasm.exec.table_fill.of
+  OLD def Wasm.exec.table_fill.of(t:Maybe<&2,Wasm.Tab>,x:U32,+i:Word(64n),v:Wasm.Value,+n:Word(64n),stack:List<&2,Wasm.Value>,+s:Wasm.Store)->Wasm.Plain:match t:case Some{Wasm.Tab{is64,+size,max,refs}}:Bool.pick(Wasm.Plain,Wasm.fits64(size,i,n),Wasm.Plain.ok{stack,Wasm.Store.with_table(s,x,Wasm.Tab{is64,size,max,Wasm.Refs.fill(refs,i,v,n)})},Wasm.Plain.trap{s})case None{}:Wasm.Plain.trap{s}
+  NEW def Wasm.exec.table_fill.of(t:Maybe<&2,Wasm.Tab>,x:U32,+i:Word(64n),v:Wasm.Value,+n:Word(64n),stack:List<&2,Wasm.Value>,+s:Wasm.Store)->Wasm.Plain:match t:case Some{Wasm.Tab{is64,+size,max,refs}}:Wasm.plain.if(Wasm.fits64(size,i,n),s,s2 =>Wasm.Plain.ok{stack,Wasm.Store.with_table(s2,x,Wasm.Tab{is64,size,max,Wasm.Refs.fill(refs,i,v,n)})})case None{}:Wasm.Plain.trap{s}
+DIFFERENT Wasm shared/exec.bend Wasm.exec.table_init.of
+  OLD def Wasm.exec.table_init.of(t:Maybe<&2,Wasm.Tab>,xs:Maybe<&2,List<&2,Wasm.Value>>,x:U32,+i:Word(64n),n:Word(64n),stack:List<&2,Wasm.Value>,+s:Wasm.Store)->Wasm.Plain:match t xs:case Some{Wasm.Tab{is64,+size,max,refs}}Some{ys}:Bool.pick(Wasm.Plain,Wasm.fits64(size,i,n),Wasm.Plain.ok{stack,Wasm.Store.with_table(s,x,Wasm.Tab{is64,size,max,Wasm.Refs.write(ys,i,refs)})},Wasm.Plain.trap{s})case _ _:Wasm.Plain.trap{s}
+  NEW def Wasm.exec.table_init.of(t:Maybe<&2,Wasm.Tab>,xs:Maybe<&2,List<&2,Wasm.Value>>,x:U32,+i:Word(64n),n:Word(64n),stack:List<&2,Wasm.Value>,+s:Wasm.Store)->Wasm.Plain:match t xs:case Some{Wasm.Tab{is64,+size,max,refs}}Some{ys}:Wasm.plain.if(Wasm.fits64(size,i,n),s,s2 =>Wasm.Plain.ok{stack,Wasm.Store.with_table(s2,x,Wasm.Tab{is64,size,max,Wasm.Refs.write(ys,i,refs)})})case _ _:Wasm.Plain.trap{s}
+DIFFERENT Wasm shared/exec.bend Wasm.Peek
+  OLD type Wasm.Peek<-A:Data>is Data:Wasm.Peek{v:A,m:Wasm.Bytes}
+  NEW type Wasm.Peek<-A:Data>is Data:Wasm.Peek{v:A,m:Wasm.Bytes()}
+DIFFERENT Wasm shared/exec.bend Wasm.Bytes.peek.lo
+  OLD def Wasm.Bytes.peek.lo(r:Wasm.Peek<Word(8n)>,hi:Wasm.Bytes)->Wasm.Peek<Word(8n)>:match r:case Wasm.Peek{b,lo}:Wasm.Peek{b,Wasm.Bytes.node{lo,hi}}
+  NEW def Wasm.Bytes.peek.lo(r:Wasm.Peek<Word(8n)>,hi:Wasm.Bytes())->Wasm.Peek<Word(8n)>:match r:case Wasm.Peek{b,lo}:Wasm.Peek{b,BitTree.node{lo,hi}}
+DIFFERENT Wasm shared/exec.bend Wasm.Bytes.peek.hi
+  OLD def Wasm.Bytes.peek.hi(lo:Wasm.Bytes,r:Wasm.Peek<Word(8n)>)->Wasm.Peek<Word(8n)>:match r:case Wasm.Peek{b,hi}:Wasm.Peek{b,Wasm.Bytes.node{lo,hi}}
+  NEW def Wasm.Bytes.peek.hi(lo:Wasm.Bytes(),r:Wasm.Peek<Word(8n)>)->Wasm.Peek<Word(8n)>:match r:case Wasm.Peek{b,hi}:Wasm.Peek{b,BitTree.node{lo,hi}}
+DIFFERENT Wasm shared/exec.bend Wasm.Bytes.peek
+  OLD def Wasm.Bytes.peek(n:Nat,w:Word(n),m:Wasm.Bytes)->Wasm.Peek<Word(8n)>:match n:case 0n:match m:case Wasm.Bytes.byte{+b}:Wasm.Peek{b,Wasm.Bytes.byte{b}}case Wasm.Bytes.zero{}:Wasm.Peek{Word.zero(8n),Wasm.Bytes.zero{}}case Wasm.Bytes.node{lo,hi}:Wasm.Peek{Word.zero(8n),Wasm.Bytes.node{lo,hi}}case 1n+p:match w:case WCon{bit,t}:match bit:case False{}:match m:case Wasm.Bytes.node{lo,hi}:Wasm.Bytes.peek.lo(Wasm.Bytes.peek(p,t,lo),hi)case Wasm.Bytes.zero{}:Wasm.Peek{Word.zero(8n),Wasm.Bytes.zero{}}case Wasm.Bytes.byte{b}:Wasm.Peek{Word.zero(8n),Wasm.Bytes.byte{b}}case True{}:match m:case Wasm.Bytes.node{lo,hi}:Wasm.Bytes.peek.hi(lo,Wasm.Bytes.peek(p,t,hi))case Wasm.Bytes.zero{}:Wasm.Peek{Word.zero(8n),Wasm.Bytes.zero{}}case Wasm.Bytes.byte{b}:Wasm.Peek{Word.zero(8n),Wasm.Bytes.byte{b}}
+  NEW def Wasm.Bytes.peek(n:Nat,w:Word(n),m:Wasm.Bytes())->Wasm.Peek<Word(8n)>:match n:case 0n:match m:case BitTree.leaf{+b}:Wasm.Peek{b,BitTree.leaf{b}}case BitTree.none{}:Wasm.Peek{Word.zero(8n),BitTree.none{}}case BitTree.node{lo,hi}:Wasm.Peek{Word.zero(8n),BitTree.node{lo,hi}}case 1n+p:match w:case WCon{bit,t}:match bit:case False{}:match m:case BitTree.node{lo,hi}:Wasm.Bytes.peek.lo(Wasm.Bytes.peek(p,t,lo),hi)case BitTree.none{}:Wasm.Peek{Word.zero(8n),BitTree.none{}}case BitTree.leaf{b}:Wasm.Peek{Word.zero(8n),BitTree.leaf{b}}case True{}:match m:case BitTree.node{lo,hi}:Wasm.Bytes.peek.hi(lo,Wasm.Bytes.peek(p,t,hi))case BitTree.none{}:Wasm.Peek{Word.zero(8n),BitTree.none{}}case BitTree.leaf{b}:Wasm.Peek{Word.zero(8n),BitTree.leaf{b}}
+DIFFERENT Wasm shared/exec.bend Wasm.Bytes.set
+  OLD def Wasm.Bytes.set(n:Nat,w:Word(n),m:Wasm.Bytes,b:Word(8n))->Wasm.Bytes:match n:case 0n:Wasm.Bytes.byte{b}case 1n+p:match w:case WCon{bit,t}:match bit:case False{}:match m:case Wasm.Bytes.node{lo,hi}:Wasm.Bytes.node{Wasm.Bytes.set(p,t,lo,b),hi}case _:Wasm.Bytes.node{Wasm.Bytes.set(p,t,Wasm.Bytes.zero{},b),Wasm.Bytes.zero{}}case True{}:match m:case Wasm.Bytes.node{lo,hi}:Wasm.Bytes.node{lo,Wasm.Bytes.set(p,t,hi,b)}case _:Wasm.Bytes.node{Wasm.Bytes.zero{},Wasm.Bytes.set(p,t,Wasm.Bytes.zero{},b)}
+  NEW def Wasm.Bytes.set(n:Nat,w:Word(n),m:Wasm.Bytes(),b:Word(8n))->Wasm.Bytes():BitTree.set(Word(8n),n,w,b,m)
+DIFFERENT Wasm shared/exec.bend Wasm.read8
+  OLD def Wasm.read8(m:Wasm.Bytes,a:U32)->Wasm.Peek<Word(8n)>:match a:case U32{w}:Wasm.Bytes.peek(32n,w,m)
+  NEW def Wasm.read8(m:Wasm.Bytes(),a:U32)->Wasm.Peek<Word(8n)>:match a:case U32{w}:Wasm.Bytes.peek(32n,w,m)
+DIFFERENT Wasm shared/exec.bend Wasm.write8
+  OLD def Wasm.write8(m:Wasm.Bytes,a:U32,b:Word(8n))->Wasm.Bytes:match a:case U32{w}:Wasm.Bytes.set(32n,w,m,b)
+  NEW def Wasm.write8(m:Wasm.Bytes(),a:U32,b:Word(8n))->Wasm.Bytes():match a:case U32{w}:Wasm.Bytes.set(32n,w,m,b)
+DIFFERENT Wasm shared/exec.bend Wasm.read32
+  OLD def Wasm.read32(m:Wasm.Bytes,+a:U32)->Wasm.Peek<U32>:Wasm.read32.b0(Wasm.read8(m,a),a)
+  NEW def Wasm.read32(m:Wasm.Bytes(),+a:U32)->Wasm.Peek<U32>:Wasm.read32.b0(Wasm.read8(m,a),a)
+DIFFERENT Wasm shared/exec.bend Wasm.write32
+  OLD def Wasm.write32(m:Wasm.Bytes,+a:U32,+v:U32)->Wasm.Bytes:Wasm.write8(Wasm.write8(Wasm.write8(Wasm.write8(m,a,Byte.from_u32(v)),U32.add(a,1),Byte.from_u32(U32.shrn(v,8n))),U32.add(a,2),Byte.from_u32(U32.shrn(v,16n))),U32.add(a,3),Byte.from_u32(U32.shrn(v,24n)))
+  NEW def Wasm.write32(m:Wasm.Bytes(),+a:U32,+v:U32)->Wasm.Bytes():Wasm.write8(Wasm.write8(Wasm.write8(Wasm.write8(m,a,Byte.from_u32(v)),U32.add(a,1),Byte.from_u32(U32.shrn(v,8n))),U32.add(a,2),Byte.from_u32(U32.shrn(v,16n))),U32.add(a,3),Byte.from_u32(U32.shrn(v,24n)))
+DIFFERENT Wasm shared/exec.bend Wasm.read.bytes.of
+  OLD def Wasm.read.bytes.of(r:Wasm.Peek<Word(8n)>,more:Wasm.Bytes ->List<&2,Word(8n)>)->List<&2,Word(8n)>:match r:case Wasm.Peek{b,m}:Con{b,more(m)}
+  NEW def Wasm.read.bytes.of(r:Wasm.Peek<Word(8n)>,more:Wasm.Bytes()->List<&2,Word(8n)>)->List<&2,Word(8n)>:match r:case Wasm.Peek{b,m}:Con{b,more(m)}
+DIFFERENT Wasm shared/exec.bend Wasm.read.bytes
+  OLD def Wasm.read.bytes(n:Nat,m:Wasm.Bytes,+a:U32)->List<&2,Word(8n)>:match n:case 0n:Nil{}case 1n+p:Wasm.read.bytes.of(Wasm.read8(m,a),m2 =>Wasm.read.bytes(p,m2,U32.inc(a)))
+  NEW def Wasm.read.bytes(n:Nat,m:Wasm.Bytes(),+a:U32)->List<&2,Word(8n)>:match n:case 0n:Nil{}case 1n+p:Wasm.read.bytes.of(Wasm.read8(m,a),m2 =>Wasm.read.bytes(p,m2,U32.inc(a)))
+DIFFERENT Wasm shared/exec.bend Wasm.write.bytes
+  OLD def Wasm.write.bytes(xs:List<&2,Word(8n)>,+a:U32,m:Wasm.Bytes)->Wasm.Bytes:match xs:case Nil{}:m case Con{x,rest}:Wasm.write.bytes(rest,U32.inc(a),Wasm.write8(m,a,x))
+  NEW def Wasm.write.bytes(xs:List<&2,Word(8n)>,+a:U32,m:Wasm.Bytes())->Wasm.Bytes():match xs:case Nil{}:m case Con{x,rest}:Wasm.write.bytes(rest,U32.inc(a),Wasm.write8(m,a,x))
+DIFFERENT Wasm shared/exec.bend Wasm.load.of
+  OLD def Wasm.load.of(wide:Bool,m:Wasm.Bytes,a:U32)->Wasm.Peek<U32>:match wide:case True{}:Wasm.read32(m,a)case False{}:Wasm.peek.value(Wasm.read8(m,a))
+  NEW def Wasm.load.of(wide:Bool,m:Wasm.Bytes(),a:U32)->Wasm.Peek<U32>:match wide:case True{}:Wasm.read32(m,a)case False{}:Wasm.peek.value(Wasm.read8(m,a))
+DIFFERENT Wasm shared/exec.bend Wasm.load32.loaded
+  OLD def Wasm.load32.loaded(ok:Bool,wide:Bool,ea:U32,x:U32,pages:Word(64n),max:Maybe<&2,Word(64n)>,bytes:Wasm.Bytes,stack:List<&2,Wasm.Value>,s:Wasm.Store)->Wasm.Plain:match ok:case True{}:Wasm.load32.peeked(Wasm.load.of(wide,bytes,ea),x,pages,max,stack,s)case False{}:Wasm.Plain.trap{s}
+  NEW def Wasm.load32.loaded(ok:Bool,wide:Bool,ea:U32,x:U32,pages:Word(64n),max:Maybe<&2,Word(64n)>,bytes:Wasm.Bytes(),stack:List<&2,Wasm.Value>,s:Wasm.Store)->Wasm.Plain:match ok:case True{}:Wasm.load32.peeked(Wasm.load.of(wide,bytes,ea),x,pages,max,stack,s)case False{}:Wasm.Plain.trap{s}
+DIFFERENT Wasm shared/exec.bend Wasm.load32
+  OLD def Wasm.load32(+w:U32,x:U32,+pages:Word(64n),max:Maybe<&2,Word(64n)>,bytes:Wasm.Bytes,+a:U32,+o:U32,stack:List<&2,Wasm.Value>,s:Wasm.Store)->Wasm.Plain:Wasm.load32.loaded(Wasm.inside(Wasm.u32(pages),a,o,w),U32.is_eq(w,4),U32.add(a,o),x,pages,max,bytes,stack,s)
+  NEW def Wasm.load32(+w:U32,x:U32,+pages:Word(64n),max:Maybe<&2,Word(64n)>,bytes:Wasm.Bytes(),+a:U32,+o:U32,stack:List<&2,Wasm.Value>,s:Wasm.Store)->Wasm.Plain:Wasm.load32.loaded(Wasm.inside(Wasm.u32(pages),a,o,w),U32.is_eq(w,4),U32.add(a,o),x,pages,max,bytes,stack,s)
+DIFFERENT Wasm shared/exec.bend Wasm.store.of
+  OLD def Wasm.store.of(wide:Bool,m:Wasm.Bytes,a:U32,v:U32)->Wasm.Bytes:match wide:case True{}:Wasm.write32(m,a,v)case False{}:Wasm.write8(m,a,Byte.from_u32(v))
+  NEW def Wasm.store.of(wide:Bool,m:Wasm.Bytes(),a:U32,v:U32)->Wasm.Bytes():match wide:case True{}:Wasm.write32(m,a,v)case False{}:Wasm.write8(m,a,Byte.from_u32(v))
+DIFFERENT Wasm shared/exec.bend Wasm.store32.stored
+  OLD def Wasm.store32.stored(ok:Bool,wide:Bool,ea:U32,v:U32,x:U32,pages:Word(64n),max:Maybe<&2,Word(64n)>,bytes:Wasm.Bytes,stack:List<&2,Wasm.Value>,s:Wasm.Store)->Wasm.Plain:match ok:case True{}:Wasm.Plain.ok{stack,Wasm.Store.with_mem(s,x,Wasm.Mem{False{},pages,max,Wasm.store.of(wide,bytes,ea,v)})}case False{}:Wasm.Plain.trap{s}
+  NEW def Wasm.store32.stored(ok:Bool,wide:Bool,ea:U32,v:U32,x:U32,pages:Word(64n),max:Maybe<&2,Word(64n)>,bytes:Wasm.Bytes(),stack:List<&2,Wasm.Value>,s:Wasm.Store)->Wasm.Plain:match ok:case True{}:Wasm.Plain.ok{stack,Wasm.Store.with_mem(s,x,Wasm.Mem{False{},pages,max,Wasm.store.of(wide,bytes,ea,v)})}case False{}:Wasm.Plain.trap{s}
+DIFFERENT Wasm shared/exec.bend Wasm.store32
+  OLD def Wasm.store32(+w:U32,x:U32,+pages:Word(64n),max:Maybe<&2,Word(64n)>,bytes:Wasm.Bytes,+a:U32,+o:U32,v:U32,stack:List<&2,Wasm.Value>,s:Wasm.Store)->Wasm.Plain:Wasm.store32.stored(Wasm.inside(Wasm.u32(pages),a,o,w),U32.is_eq(w,4),U32.add(a,o),v,x,pages,max,bytes,stack,s)
+  NEW def Wasm.store32(+w:U32,x:U32,+pages:Word(64n),max:Maybe<&2,Word(64n)>,bytes:Wasm.Bytes(),+a:U32,+o:U32,v:U32,stack:List<&2,Wasm.Value>,s:Wasm.Store)->Wasm.Plain:Wasm.store32.stored(Wasm.inside(Wasm.u32(pages),a,o,w),U32.is_eq(w,4),U32.add(a,o),v,x,pages,max,bytes,stack,s)
+DIFFERENT Wasm shared/exec.bend Wasm.grow32.done
+  OLD def Wasm.grow32.done(r:Bool & Wasm.Store,x:U32,p:U32,n:U32,max:Maybe<&2,Word(64n)>,bytes:Wasm.Bytes,stack:List<&2,Wasm.Value>)->Wasm.Plain:(ok,s)= r match ok:case True{}:Wasm.Plain.ok{Con{Wasm.Value.i32{p},stack},Wasm.Store.with_mem(s,x,Wasm.Mem{False{},Wasm.w64(n),max,bytes})}case False{}:Wasm.Plain.ok{Con{Wasm.Value.i32{4294967295},stack},Wasm.Store.with_mem(s,x,Wasm.Mem{False{},Wasm.w64(p),max,bytes})}
+  NEW def Wasm.grow32.done(r:Bool & Wasm.Store,x:U32,p:U32,n:U32,max:Maybe<&2,Word(64n)>,bytes:Wasm.Bytes(),stack:List<&2,Wasm.Value>)->Wasm.Plain:(ok,s)= r match ok:case True{}:Wasm.Plain.ok{Con{Wasm.Value.i32{p},stack},Wasm.Store.with_mem(s,x,Wasm.Mem{False{},Wasm.w64(n),max,bytes})}case False{}:Wasm.Plain.ok{Con{Wasm.Value.i32{4294967295},stack},Wasm.Store.with_mem(s,x,Wasm.Mem{False{},Wasm.w64(p),max,bytes})}
+DIFFERENT Wasm shared/exec.bend Wasm.grow32
+  OLD def Wasm.grow32(x:U32,+p:U32,+lim:U32,max:Maybe<&2,Word(64n)>,bytes:Wasm.Bytes,+d:U32,stack:List<&2,Wasm.Value>,+s:Wasm.Store)->Wasm.Plain:+n = U32.add(p,d)Wasm.grow32.done(Wasm.Store.grow(U32.is_ge(n,p)&& U32.is_le(n,lim),s),x,p,n,max,bytes,stack)
+  NEW def Wasm.grow32(x:U32,+p:U32,+lim:U32,max:Maybe<&2,Word(64n)>,bytes:Wasm.Bytes(),+d:U32,stack:List<&2,Wasm.Value>,+s:Wasm.Store)->Wasm.Plain:+n = U32.add(p,d)Wasm.grow32.done(Wasm.Store.grow(U32.is_ge(n,p)&& U32.is_le(n,lim),s),x,p,n,max,bytes,stack)
+DIFFERENT Wasm shared/exec.bend Wasm.br_table.target
+  OLD def Wasm.br_table.target(ls:List<&2,U32>,+i:U32,+d:U32)->U32:match ls:case Nil{}:d case Con{l,rest}:Bool.pick(U32,U32.is_zero(i),l,Wasm.br_table.target(rest,U32.sub(i,1),d))
+  NEW def Wasm.br_table.target(ls:List<&2,U32>,+i:U32,+d:U32)->U32:match ls:case Nil{}:d case Con{l,rest}:Wasm.br_table.target.if(U32.is_zero(i),l,_ =>Wasm.br_table.target(rest,U32.sub(i,1),d))
+DIFFERENT Wasm shared/exec.bend Wasm.table.entry
+  OLD def Wasm.table.entry(t:Maybe<&2,Wasm.Tab>,+i:Word(64n))->Maybe<&2,Wasm.Value>:match t:case Some{Wasm.Tab{_,size,_,refs}}:Bool.pick(Maybe<&2,Wasm.Value>,Wasm.fits64(size,i,Wasm.one()),Some{Wasm.Refs.get(refs,i)},None{})case None{}:None{}
+  NEW def Wasm.table.entry(t:Maybe<&2,Wasm.Tab>,+i:Word(64n))->Maybe<&2,Wasm.Value>:match t:case Some{Wasm.Tab{_,size,_,refs}}:Wasm.table.entry.if(Wasm.fits64(size,i,Wasm.one()),refs,i)case None{}:None{}
+NEW Wasm shared/exec.bend Wasm.v.int.binary
+  OLD None
+  NEW def Wasm.v.int.binary(~op:@+n:Nat ->Word(n)->Word(n)->Word(n),k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.ivbinop(~8n,~(x =>y =>op(8n,x,y)),16n,a,b)case 16n:V128.ivbinop(~16n,~(x =>y =>op(16n,x,y)),8n,a,b)case 32n:V128.ivbinop(~32n,~(x =>y =>op(32n,x,y)),4n,a,b)case 64n:V128.ivbinop(~64n,~(x =>y =>op(64n,x,y)),2n,a,b)case _:a
+NEW Wasm shared/exec.bend Wasm.v.int.narrow
+  OLD None
+  NEW def Wasm.v.int.narrow(~op:@+n:Nat ->Word(n)->Word(n)->Word(n),k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.ivbinop(~8n,~(x =>y =>op(8n,x,y)),16n,a,b)case 16n:V128.ivbinop(~16n,~(x =>y =>op(16n,x,y)),8n,a,b)case _:a
+NEW Wasm shared/exec.bend Wasm.v.int.minmax
+  OLD None
+  NEW def Wasm.v.int.minmax(~op:@+n:Nat ->Word(n)->Word(n)->Word(n),k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.ivbinop(~8n,~(x =>y =>op(8n,x,y)),16n,a,b)case 16n:V128.ivbinop(~16n,~(x =>y =>op(16n,x,y)),8n,a,b)case 32n:V128.ivbinop(~32n,~(x =>y =>op(32n,x,y)),4n,a,b)case _:a
+NEW Wasm shared/exec.bend Wasm.v.int.unary
+  OLD None
+  NEW def Wasm.v.int.unary(~op:@+n:Nat ->Word(n)->Word(n),k:Nat,a:Word(128n))->Word(128n):match k:case 8n:V128.ivunop(~8n,~(x =>op(8n,x)),16n,a)case 16n:V128.ivunop(~16n,~(x =>op(16n,x)),8n,a)case 32n:V128.ivunop(~32n,~(x =>op(32n,x)),4n,a)case 64n:V128.ivunop(~64n,~(x =>op(64n,x)),2n,a)case _:a
+NEW Wasm shared/exec.bend Wasm.v.int.compare
+  OLD None
+  NEW def Wasm.v.int.compare(~op:@+n:Nat ->Word(n)->Word(n)->Bool,k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.relop(~8n,~(x =>y =>op(8n,x,y)),16n,a,b)case 16n:V128.relop(~16n,~(x =>y =>op(16n,x,y)),8n,a,b)case 32n:V128.relop(~32n,~(x =>y =>op(32n,x,y)),4n,a,b)case 64n:V128.relop(~64n,~(x =>y =>op(64n,x,y)),2n,a,b)case _:a
+NEW Wasm shared/exec.bend Wasm.v.int.unsigned
+  OLD None
+  NEW def Wasm.v.int.unsigned(~op:@+n:Nat ->Word(n)->Word(n)->Bool,k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 8n:V128.relop(~8n,~(x =>y =>op(8n,x,y)),16n,a,b)case 16n:V128.relop(~16n,~(x =>y =>op(16n,x,y)),8n,a,b)case 32n:V128.relop(~32n,~(x =>y =>op(32n,x,y)),4n,a,b)case _:a
+NEW Wasm shared/exec.bend Wasm.v.int.shift
+  OLD None
+  NEW def Wasm.v.int.shift(~op:@+n:Nat ->Word(n)->Word(n)->Word(n),k:Nat,a:Word(128n),n:Word(32n))->Word(128n):match k:case 8n:V128.shiftop(~8n,~(x =>y =>op(8n,x,y)),16n,a,n)case 16n:V128.shiftop(~16n,~(x =>y =>op(16n,x,y)),8n,a,n)case 32n:V128.shiftop(~32n,~(x =>y =>op(32n,x,y)),4n,a,n)case 64n:V128.shiftop(~64n,~(x =>y =>op(64n,x,y)),2n,a,n)case _:a
+NEW Wasm shared/exec.bend Wasm.v.float.bits
+  OLD None
+  NEW def Wasm.v.float.bits(~f32:Word(32n)->Word(32n),~f64:Word(64n)->Word(64n),k:Nat,a:Word(128n))->Word(128n):match k:case 32n:V128.ivunop(~32n,~f32,4n,a)case 64n:V128.ivunop(~64n,~f64,2n,a)case _:a
+NEW Wasm shared/exec.bend Wasm.v.float.unary
+  OLD None
+  NEW def Wasm.v.float.unary(~f32:Word(32n)->Float.Out<32n>,~f64:Word(64n)->Float.Out<64n>,k:Nat,a:Word(128n),bits:List<&2,Bool>)->Word(128n)& List<&2,Bool>:match k:case 32n:Wasm.v.joined(4n,32n,Wasm.lanes.out(22n,8n,4n,V128.map(~32n,~Float.Out<32n>,~f32,4n,a),bits))case 64n:Wasm.v.joined(2n,64n,Wasm.lanes.out(51n,11n,2n,V128.map(~64n,~Float.Out<64n>,~f64,2n,a),bits))case _:(a,bits)
+NEW Wasm shared/exec.bend Wasm.v.float.binary
+  OLD None
+  NEW def Wasm.v.float.binary(~f32:Word(32n)->Word(32n)->Float.Out<32n>,~f64:Word(64n)->Word(64n)->Float.Out<64n>,k:Nat,a:Word(128n),b:Word(128n),bits:List<&2,Bool>)->Word(128n)& List<&2,Bool>:match k:case 32n:Wasm.v.joined(4n,32n,Wasm.lanes.out(22n,8n,4n,V128.zip(~32n,~Float.Out<32n>,~f32,4n,a,b),bits))case 64n:Wasm.v.joined(2n,64n,Wasm.lanes.out(51n,11n,2n,V128.zip(~64n,~Float.Out<64n>,~f64,2n,a,b),bits))case _:(a,bits)
+NEW Wasm shared/exec.bend Wasm.v.float.pseudo
+  OLD None
+  NEW def Wasm.v.float.pseudo(~f32:Word(32n)->Word(32n)->Word(32n),~f64:Word(64n)->Word(64n)->Word(64n),k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 32n:V128.ivbinop(~32n,~f32,4n,a,b)case 64n:V128.ivbinop(~64n,~f64,2n,a,b)case _:a
+NEW Wasm shared/exec.bend Wasm.v.float.compare
+  OLD None
+  NEW def Wasm.v.float.compare(~f32:Word(32n)->Word(32n)->Bool,~f64:Word(64n)->Word(64n)->Bool,k:Nat,a:Word(128n),b:Word(128n))->Word(128n):match k:case 32n:V128.relop(~32n,~f32,4n,a,b)case 64n:V128.relop(~64n,~f64,2n,a,b)case _:a
+NEW Wasm shared/exec.bend Wasm.br_table.target.if
+  OLD None
+  NEW def Wasm.br_table.target.if(zero:Bool,l:U32,more:Unit ->U32)->U32:match zero:case True{}:l case False{}:more(Unit{})
+NEW Wasm shared/exec.bend Wasm.table.entry.if
+  OLD None
+  NEW def Wasm.table.entry.if(ok:Bool,refs:Wasm.Refs,i:Word(64n))->Maybe<&2,Wasm.Value>:match ok:case True{}:Some{Wasm.Refs.get(refs,i)}case False{}:None{}
+DIFFERENT Wasm shared/shared/memory.bend Wasm.Bytes
+  OLD type Wasm.Bytes is Data:Wasm.Bytes.zero{}Wasm.Bytes.byte{b:Word(8n)}Wasm.Bytes.node{lo:Wasm.Bytes,hi:Wasm.Bytes}
+  NEW def Wasm.Bytes()->Data:BitTree<Word(8n)>
+DIFFERENT Wasm shared/shared/memory.bend Wasm.Mem
+  OLD type Wasm.Mem is Data:Wasm.Mem{is64:Bool,pages:Word(64n),max:Maybe<&2,Word(64n)>,bytes:Wasm.Bytes}
+  NEW type Wasm.Mem is Data:Wasm.Mem{is64:Bool,pages:Word(64n),max:Maybe<&2,Word(64n)>,bytes:Wasm.Bytes()}
+DIFFERENT Wasm shared/shared/memory.bend Wasm.Mem.Src
+  OLD type Wasm.Mem.Src is Data:Wasm.Mem.Src.byte{b:Word(8n)}Wasm.Mem.Src.bytes{is64:Bool,a:Word(64n),m:Wasm.Bytes}Wasm.Mem.Src.list{xs:List<&2,Word(8n)>}
+  NEW type Wasm.Mem.Src is Data:Wasm.Mem.Src.byte{b:Word(8n)}Wasm.Mem.Src.bytes{is64:Bool,a:Word(64n),m:Wasm.Bytes()}Wasm.Mem.Src.list{xs:List<&2,Word(8n)>}
+DIFFERENT Wasm shared/shared/memory.bend Wasm.Mem.Run
+  OLD type Wasm.Mem.Run is Data:Wasm.Mem.Run{is64:Bool,a:Word(64n),m:Wasm.Bytes,s:Wasm.Mem.Src}
+  NEW type Wasm.Mem.Run is Data:Wasm.Mem.Run{is64:Bool,a:Word(64n),m:Wasm.Bytes(),s:Wasm.Mem.Src}
+DIFFERENT Wasm shared/shared/memory.bend Wasm.Bytes.get.go
+  OLD def Wasm.Bytes.get.go(d:Nat,k:Nat,w:Word(Nat.add(d,k)),+m:Wasm.Bytes)->Word(8n):match d:case 0n:match m:case Wasm.Bytes.byte{b}:b case _:Word.zero(8n)case 1n+p:match w:case WCon{bit,t}:match bit:case False{}:match m:case Wasm.Bytes.node{lo,hi}:Wasm.Bytes.get.go(p,k,t,lo)case _:Word.zero(8n)case True{}:match m:case Wasm.Bytes.node{lo,hi}:Wasm.Bytes.get.go(p,k,t,hi)case _:Word.zero(8n)
+  NEW def Wasm.Bytes.get.go(d:Nat,k:Nat,w:Word(Nat.add(d,k)),m:Wasm.Bytes())->Word(8n):BitTree.get_low_or(~Word(8n),~Word.zero(8n),d,k,w,m)
+DIFFERENT Wasm shared/shared/memory.bend Wasm.Bytes.set.go
+  OLD def Wasm.Bytes.set.go(d:Nat,k:Nat,w:Word(Nat.add(d,k)),m:Wasm.Bytes,b:Word(8n))->Wasm.Bytes:match d:case 0n:Wasm.Bytes.byte{b}case 1n+p:match w:case WCon{bit,t}:match bit:case False{}:match m:case Wasm.Bytes.node{lo,hi}:Wasm.Bytes.node{Wasm.Bytes.set.go(p,k,t,lo,b),hi}case _:Wasm.Bytes.node{Wasm.Bytes.set.go(p,k,t,Wasm.Bytes.zero{},b),Wasm.Bytes.zero{}}case True{}:match m:case Wasm.Bytes.node{lo,hi}:Wasm.Bytes.node{lo,Wasm.Bytes.set.go(p,k,t,hi,b)}case _:Wasm.Bytes.node{Wasm.Bytes.zero{},Wasm.Bytes.set.go(p,k,t,Wasm.Bytes.zero{},b)}
+  NEW def Wasm.Bytes.set.go(d:Nat,k:Nat,w:Word(Nat.add(d,k)),m:Wasm.Bytes(),b:Word(8n))->Wasm.Bytes():BitTree.set_low(Word(8n),d,k,w,b,m)
+DIFFERENT Wasm shared/shared/memory.bend Wasm.Bytes.get
+  OLD def Wasm.Bytes.get(is64:Bool,a:Word(64n),+m:Wasm.Bytes)->Word(8n):match is64:case True{}:Wasm.Bytes.get.go(64n,0n,a,m)case False{}:Wasm.Bytes.get.go(32n,32n,a,m)
+  NEW def Wasm.Bytes.get(is64:Bool,a:Word(64n),+m:Wasm.Bytes())->Word(8n):match is64:case True{}:Wasm.Bytes.get.go(64n,0n,a,m)case False{}:Wasm.Bytes.get.go(32n,32n,a,m)
+DIFFERENT Wasm shared/shared/memory.bend Wasm.Bytes.set
+  OLD def Wasm.Bytes.set(is64:Bool,a:Word(64n),m:Wasm.Bytes,b:Word(8n))->Wasm.Bytes:match is64:case True{}:Wasm.Bytes.set.go(64n,0n,a,m,b)case False{}:Wasm.Bytes.set.go(32n,32n,a,m,b)
+  NEW def Wasm.Bytes.set(is64:Bool,a:Word(64n),m:Wasm.Bytes(),b:Word(8n))->Wasm.Bytes():match is64:case True{}:Wasm.Bytes.set.go(64n,0n,a,m,b)case False{}:Wasm.Bytes.set.go(32n,32n,a,m,b)
+DIFFERENT Wasm shared/shared/memory.bend Wasm.Bytes.read
+  OLD def Wasm.Bytes.read(+k:Nat,+is64:Bool,+m:Wasm.Bytes,+a:Word(64n))->Word(Wasm.Bytes.bits(k)):match k:case 0n:WNil{}case 1n+p:Word.cat(8n,Wasm.Bytes.bits(p),Wasm.Bytes.get(is64,a,m),Wasm.Bytes.read(p,is64,m,Word.inc(64n,a)))
+  NEW def Wasm.Bytes.read(+k:Nat,+is64:Bool,+m:Wasm.Bytes(),+a:Word(64n))->Word(Wasm.Bytes.bits(k)):match k:case 0n:WNil{}case 1n+p:Word.cat(8n,Wasm.Bytes.bits(p),Wasm.Bytes.get(is64,a,m),Wasm.Bytes.read(p,is64,m,Word.inc(64n,a)))
+DIFFERENT Wasm shared/shared/memory.bend Wasm.Bytes.write
+  OLD def Wasm.Bytes.write(k:Nat,+is64:Bool,+a:Word(64n),m:Wasm.Bytes,v:Word(Wasm.Bytes.bits(k)))->Wasm.Bytes:match k:case 0n:m case 1n+p:match v:case WCon{b0,WCon{b1,WCon{b2,WCon{b3,WCon{b4,WCon{b5,WCon{b6,WCon{b7,hi}}}}}}}}:Wasm.Bytes.write(p,is64,Word.inc(64n,a),Wasm.Bytes.set(is64,a,m,WCon{b0,WCon{b1,WCon{b2,WCon{b3,WCon{b4,WCon{b5,WCon{b6,WCon{b7,WNil{}}}}}}}}}),hi)
+  NEW def Wasm.Bytes.write(k:Nat,+is64:Bool,+a:Word(64n),m:Wasm.Bytes(),v:Word(Wasm.Bytes.bits(k)))->Wasm.Bytes():match k:case 0n:m case 1n+p:match v:case WCon{b0,WCon{b1,WCon{b2,WCon{b3,WCon{b4,WCon{b5,WCon{b6,WCon{b7,hi}}}}}}}}:Wasm.Bytes.write(p,is64,Word.inc(64n,a),Wasm.Bytes.set(is64,a,m,WCon{b0,WCon{b1,WCon{b2,WCon{b3,WCon{b4,WCon{b5,WCon{b6,WCon{b7,WNil{}}}}}}}}}),hi)
+DIFFERENT Wasm shared/shared/memory.bend Wasm.Mem.alloc
+  OLD def Wasm.Mem.alloc(is64:Bool,min:Word(64n),max:Maybe<&2,Word(64n)>)->Wasm.Mem:Wasm.Mem{is64,min,max,Wasm.Bytes.zero{}}
+  NEW def Wasm.Mem.alloc(is64:Bool,min:Word(64n),max:Maybe<&2,Word(64n)>)->Wasm.Mem:Wasm.Mem{is64,min,max,Wasm.Bytes.zero()}
+DIFFERENT Wasm shared/shared/memory.bend Wasm.Mem.load.if
+  OLD def Wasm.Mem.load.if(ok:Bool,k:Nat,is64:Bool,m:Wasm.Bytes,a:Word(64n))->Maybe<&2,Word(Wasm.Bytes.bits(k))>:match ok:case True{}:Some{Wasm.Bytes.read(k,is64,m,a)}case False{}:None{}
+  NEW def Wasm.Mem.load.if(ok:Bool,k:Nat,is64:Bool,m:Wasm.Bytes(),a:Word(64n))->Maybe<&2,Word(Wasm.Bytes.bits(k))>:match ok:case True{}:Some{Wasm.Bytes.read(k,is64,m,a)}case False{}:None{}
+DIFFERENT Wasm shared/shared/memory.bend Wasm.Mem.store.if
+  OLD def Wasm.Mem.store.if(ok:Bool,k:Nat,+is64:Bool,pages:Word(64n),max:Maybe<&2,Word(64n)>,bytes:Wasm.Bytes,a:Word(64n),v:Word(Wasm.Bytes.bits(k)))->Maybe<&2,Wasm.Mem>:match ok:case True{}:Some{Wasm.Mem{is64,pages,max,Wasm.Bytes.write(k,is64,a,bytes,v)}}case False{}:None{}
+  NEW def Wasm.Mem.store.if(ok:Bool,k:Nat,+is64:Bool,pages:Word(64n),max:Maybe<&2,Word(64n)>,bytes:Wasm.Bytes(),a:Word(64n),v:Word(Wasm.Bytes.bits(k)))->Maybe<&2,Wasm.Mem>:match ok:case True{}:Some{Wasm.Mem{is64,pages,max,Wasm.Bytes.write(k,is64,a,bytes,v)}}case False{}:None{}
+DIFFERENT Wasm shared/shared/memory.bend Wasm.Mem.grow.if
+  OLD def Wasm.Mem.grow.if(ok:Bool,is64:Bool,+pages:Word(64n),max:Maybe<&2,Word(64n)>,bytes:Wasm.Bytes,n:Word(64n))->Wasm.Mem & Word(64n):match ok:case True{}:(Wasm.Mem{is64,Word.add(64n,pages,n),max,bytes},pages)case False{}:(Wasm.Mem{is64,pages,max,bytes},Word.not(64n,Word.zero(64n)))
+  NEW def Wasm.Mem.grow.if(ok:Bool,is64:Bool,+pages:Word(64n),max:Maybe<&2,Word(64n)>,bytes:Wasm.Bytes(),n:Word(64n))->Wasm.Mem & Word(64n):match ok:case True{}:(Wasm.Mem{is64,Word.add(64n,pages,n),max,bytes},pages)case False{}:(Wasm.Mem{is64,pages,max,bytes},Word.not(64n,Word.zero(64n)))
+DIFFERENT Wasm shared/shared/memory.bend Wasm.Mem.run
+  OLD def Wasm.Mem.run(ok:Bool,+is64:Bool,pages:Word(64n),max:Maybe<&2,Word(64n)>,m:Wasm.Bytes,a:Word(64n),s:Wasm.Mem.Src,+n:Word(64n))->Maybe<&2,Wasm.Mem>:match ok:case True{}:Wasm.Mem.run.done(pages,max,Word.times(~Wasm.Mem.Run,~Wasm.Mem.Run.step,64n,n,Some{Wasm.Mem.Run{is64,a,m,s}}))case False{}:None{}
+  NEW def Wasm.Mem.run(ok:Bool,+is64:Bool,pages:Word(64n),max:Maybe<&2,Word(64n)>,m:Wasm.Bytes(),a:Word(64n),s:Wasm.Mem.Src,+n:Word(64n))->Maybe<&2,Wasm.Mem>:match ok:case True{}:Wasm.Mem.run.done(pages,max,Word.times(~Wasm.Mem.Run,~Wasm.Mem.Run.step,64n,n,Some{Wasm.Mem.Run{is64,a,m,s}}))case False{}:None{}
+DIFFERENT Wasm shared/shared/memory.bend Wasm.Mem.init.of
+  OLD def Wasm.Mem.init.of(ok:Bool,is64:Bool,pages:Word(64n),max:Maybe<&2,Word(64n)>,m:Wasm.Bytes,a:Word(64n),xs:Maybe<&2,List<&2,Word(8n)>>,n:Word(64n))->Maybe<&2,Wasm.Mem>:match xs:case None{}:None{}case Some{rest}:Wasm.Mem.run(ok,is64,pages,max,m,a,Wasm.Mem.Src.list{rest},n)
+  NEW def Wasm.Mem.init.of(ok:Bool,is64:Bool,pages:Word(64n),max:Maybe<&2,Word(64n)>,m:Wasm.Bytes(),a:Word(64n),xs:Maybe<&2,List<&2,Word(8n)>>,n:Word(64n))->Maybe<&2,Wasm.Mem>:match xs:case None{}:None{}case Some{rest}:Wasm.Mem.run(ok,is64,pages,max,m,a,Wasm.Mem.Src.list{rest},n)
+DIFFERENT Wasm shared/shared/memory.bend Wasm.Mem.write.go
+  OLD def Wasm.Mem.write.go(xs:List<&2,Word(8n)>,room:Maybe<&2,Word(80n)>,+is64:Bool,+a:Word(64n),m:Wasm.Bytes)->Maybe<&2,Wasm.Bytes>:match xs:case Nil{}:match room:case None{}:None{}case Some{r}:Some{m}case Con{x,rest}:match room:case None{}:None{}case Some{r}:Wasm.Mem.write.go(rest,Word.pred(80n,r),is64,Word.inc(64n,a),Wasm.Bytes.set(is64,a,m,x))
+  NEW def Wasm.Mem.write.go(xs:List<&2,Word(8n)>,room:Maybe<&2,Word(80n)>,+is64:Bool,+a:Word(64n),m:Wasm.Bytes())->Maybe<&2,Wasm.Bytes()>:match xs:case Nil{}:match room:case None{}:None{}case Some{r}:Some{m}case Con{x,rest}:match room:case None{}:None{}case Some{r}:Wasm.Mem.write.go(rest,Word.pred(80n,r),is64,Word.inc(64n,a),Wasm.Bytes.set(is64,a,m,x))
+DIFFERENT Wasm shared/shared/memory.bend Wasm.Mem.write.done
+  OLD def Wasm.Mem.write.done(is64:Bool,pages:Word(64n),max:Maybe<&2,Word(64n)>,r:Maybe<&2,Wasm.Bytes>)->Maybe<&2,Wasm.Mem>:match r:case None{}:None{}case Some{m}:Some{Wasm.Mem{is64,pages,max,m}}
+  NEW def Wasm.Mem.write.done(is64:Bool,pages:Word(64n),max:Maybe<&2,Word(64n)>,r:Maybe<&2,Wasm.Bytes()>)->Maybe<&2,Wasm.Mem>:match r:case None{}:None{}case Some{m}:Some{Wasm.Mem{is64,pages,max,m}}
+NEW Wasm shared/shared/memory.bend Wasm.Bytes.zero
+  OLD None
+  NEW def Wasm.Bytes.zero()->Wasm.Bytes():BitTree.none{}
+GONE Wasm shared/shared/num/simd.bend Lanes.Nil
+  OLD type Vec.Nil is Data:Vec.nil{}
+  NEW None
+GONE Wasm shared/shared/num/simd.bend Lanes.Con
+  OLD type Vec.Con<-p:Nat,-A:Data>is Data:Vec.con{head:A,tail:Vec(p,A)}
+  NEW None
+GONE Wasm shared/shared/num/simd.bend Lanes
+  OLD def Vec(c:Nat,-A:Data)->Data:match c:case 0n:Vec.Nil case 1n+p:Vec.Con<p,A>
+  NEW None
+GONE Wasm shared/shared/num/simd.bend Lanes.fill
+  OLD def Vec.fill(-A:Data,c:Nat,+x:A)->Vec(c,A):match c:case 0n:Vec.nil{}case 1n+p:Vec.con{x,Vec.fill(A,p,x)}
+  NEW None
+GONE Wasm shared/shared/num/simd.bend Lanes.map
+  OLD def Vec.map(~A:Data,~B:Data,~f:A ->B,c:Nat,xs:Vec(c,A))->Vec(c,B):match c:case 0n:Vec.nil{}case 1n+p:match xs:case Vec.con{x,t}:Vec.con{f(x),Vec.map(~A,~B,~f,p,t)}
+  NEW None
+GONE Wasm shared/shared/num/simd.bend Lanes.zip
+  OLD def Vec.zip(~A:Data,~B:Data,~C:Data,~f:A ->B ->C,c:Nat,xs:Vec(c,A),ys:Vec(c,B))->Vec(c,C):match c:case 0n:Vec.nil{}case 1n+p:match xs ys:case Vec.con{x,xt}Vec.con{y,yt}:Vec.con{f(x,y),Vec.zip(~A,~B,~C,~f,p,xt,yt)}
+  NEW None
+GONE Wasm shared/shared/num/simd.bend Lanes.zip3
+  OLD def Vec.zip3(~A:Data,~B:Data,~C:Data,~D:Data,~f:A ->B ->C ->D,c:Nat,xs:Vec(c,A),ys:Vec(c,B),zs:Vec(c,C))->Vec(c,D):match c:case 0n:Vec.nil{}case 1n+p:match xs ys zs:case Vec.con{x,xt}Vec.con{y,yt}Vec.con{z,zt}:Vec.con{f(x,y,z),Vec.zip3(~A,~B,~C,~D,~f,p,xt,yt,zt)}
+  NEW None
+GONE Wasm shared/shared/num/simd.bend Lanes.pairs
+  OLD def Vec.pairs(~A:Data,~B:Data,~f:A ->A ->B,c:Nat,xs:Vec(Nat.double(c),A))->Vec(c,B):match c:case 0n:Vec.nil{}case 1n+p:match xs:case Vec.con{x,Vec.con{y,t}}:Vec.con{f(x,y),Vec.pairs(~A,~B,~f,p,t)}
+  NEW None
+GONE Wasm shared/shared/num/simd.bend Lanes.all
+  OLD def Vec.all(~A:Data,~f:A ->Bool,c:Nat,xs:Vec(c,A))->Bool:match c:case 0n:True{}case 1n+p:match xs:case Vec.con{x,t}:f(x)&& Vec.all(~A,~f,p,t)
+  NEW None
+GONE Wasm shared/shared/num/simd.bend Lanes.get
+  OLD def Vec.get(-A:Data,c:Nat,xs:Vec(c,A),i:Nat,d:A)->A:match c:case 0n:d case 1n+p:match xs i:case Vec.con{x,_}0n:x case Vec.con{_,t}1n+j:Vec.get(A,p,t,j,d)
+  NEW None
+GONE Wasm shared/shared/num/simd.bend Lanes.set
+  OLD def Vec.set(-A:Data,c:Nat,xs:Vec(c,A),i:Nat,x:A)->Vec(c,A):match c:case 0n:xs case 1n+p:match xs i:case Vec.con{_,t}0n:Vec.con{x,t}case Vec.con{h,t}1n+j:Vec.con{h,Vec.set(A,p,t,j,x)}
+  NEW None
+GONE Wasm shared/shared/num/simd.bend Lanes.append
+  OLD def Vec.append(-A:Data,c:Nat,d:Nat,xs:Vec(c,A),ys:Vec(d,A))->Vec(Nat.add(c,d),A):match c:case 0n:ys case 1n+p:match xs:case Vec.con{x,t}:Vec.con{x,Vec.append(A,p,d,t,ys)}
+  NEW None
+GONE Wasm shared/shared/num/simd.bend Lanes.low
+  OLD def Vec.low(-A:Data,c:Nat,d:Nat,xs:Vec(Nat.add(c,d),A))->Vec(c,A):match c:case 0n:Vec.nil{}case 1n+p:match xs:case Vec.con{x,t}:Vec.con{x,Vec.low(A,p,d,t)}
+  NEW None
+GONE Wasm shared/shared/num/simd.bend Lanes.high
+  OLD def Vec.high(-A:Data,c:Nat,d:Nat,xs:Vec(Nat.add(c,d),A))->Vec(d,A):match c:case 0n:xs case 1n+p:match xs:case Vec.con{_,t}:Vec.high(A,p,d,t)
+  NEW None
+GONE Wasm shared/shared/num/simd.bend Lanes.from_list
+  OLD def Vec.from_list(-A:Data,c:Nat,xs:List<&2,A>,+d:A)->Vec(c,A):match c:case 0n:Vec.nil{}case 1n+p:match xs:case Nil{}:Vec.con{d,Vec.from_list(A,p,Nil{},d)}case Con{x,t}:Vec.con{x,Vec.from_list(A,p,t,d)}
+  NEW None
+GONE Wasm shared/shared/num/simd.bend Lanes.to_word
+  OLD def Vec.to_word(c:Nat,bs:Vec(c,Bool))->Word(c):match c:case 0n:WNil{}case 1n+p:match bs:case Vec.con{b,t}:WCon{b,Vec.to_word(p,t)}
+  NEW None
+DIFFERENT Wasm shared/shared/num/simd.bend V128.half
+  OLD def V128.half(+c:Nat,+k:Nat,high:Bool,v:Word(Nat.mul(Nat.add(c,c),k)))->Vec(c,Word(k)):+ls = V128.to_lanes(Nat.add(c,c),k,v)Bool.pick(Vec(c,Word(k)),high,Vec.high(Word(k),c,c,ls),Vec.low(Word(k),c,c,ls))
+  NEW def V128.half(+c:Nat,+k:Nat,high:Bool,v:Word(Nat.mul(Nat.add(c,c),k)))->Vec(c,Word(k)):+ls = V128.to_lanes(Nat.add(c,c),k,v)Pick.lazy(Vec(c,Word(k)),high,_ =>Vec.high(Word(k),c,c,ls),_ =>Vec.low(Word(k),c,c,ls))
+GONE Wasm shared/shared/num/simd.bend V128.relaxed
+  OLD def V128.relaxed(-A:Type,r:Nat,a0:A,a1:A,a2:A,a3:A)->A:match r:case 0n:a0 case 1n+p:match p:case 0n:a1 case 1n+q:match q:case 0n:a2 case 1n+e:a3
+  NEW None
+DIFFERENT Wasm shared/shared/num/simd.bend V128.relaxed_swizzle.lane
+  OLD def V128.relaxed_swizzle.lane(+r:Bool,+xs:Vec(16n,Word(8n)),+j:Word(8n))->Word(8n):+i = Word.to_nat(8n,j)Bool.pick(Word(8n),Nat.is_lt(i,16n),Vec.get(Word(8n),16n,xs,i,Word.zero(8n)),Bool.pick(Word(8n),r && Bool.not(Word.msb(8n,j)),Vec.get(Word(8n),16n,xs,Nat.mod(i,16n),Word.zero(8n)),Word.zero(8n)))
+  NEW def V128.relaxed_swizzle.lane(+r:Bool,+xs:Vec(16n,Word(8n)),+j:Word(8n))->Word(8n):+i = Word.to_nat(8n,j)Pick.lazy(Word(8n),Nat.is_lt(i,16n),_ =>Vec.get(Word(8n),16n,xs,i,Word.zero(8n)),_ =>Pick.lazy(Word(8n),r && Bool.not(Word.msb(8n,j)),_ =>Vec.get(Word(8n),16n,xs,Nat.mod(i,16n),Word.zero(8n)),_ =>Word.zero(8n)))
+DIFFERENT Wasm shared/shared/num/simd.bend V128.relaxed_trunc.of
+  OLD def V128.relaxed_trunc.of(-n:Nat,t:Maybe<&2,Word(n)>,r:Maybe<&2,Word(n)>,sat:Word(n))->Word(n):match t r:case Some{i}_:i case None{}None{}:sat case None{}Some{x}:x
+  NEW def V128.relaxed_trunc.of(-n:Nat,t:Maybe<&2,Word(n)>,r:Maybe<&2,Word(n)>,sat:Unit ->Word(n))->Word(n):match t r:case Some{i}_:i case None{}None{}:sat(Unit{})case None{}Some{x}:x
+DIFFERENT Wasm shared/shared/num/simd.bend V128.relaxed_trunc.lane
+  OLD def V128.relaxed_trunc.lane(~m:Nat,~n:Nat,~trunc:Word(m)->Maybe<&2,Word(n)>,~trunc_sat:Word(m)->Word(n),r:Maybe<&2,Word(n)>,+z:Word(m))->Word(n):V128.relaxed_trunc.of(n,trunc(z),r,trunc_sat(z))
+  NEW def V128.relaxed_trunc.lane(~m:Nat,~n:Nat,~trunc:Word(m)->Maybe<&2,Word(n)>,~trunc_sat:Word(m)->Word(n),r:Maybe<&2,Word(n)>,+z:Word(m))->Word(n):V128.relaxed_trunc.of(n,trunc(z),r,_ =>trunc_sat(z))
+DIFFERENT Wasm shared/shared/num/simd.bend V128.relaxed_madd
+  OLD def V128.relaxed_madd(~k:Nat,~B:Data,~mul_add:Word(k)->Word(k)->Word(k)->B,~fma:Word(k)->Word(k)->Word(k)->B,+c:Nat,r:Bool,+a:Word(Nat.mul(c,k)),+b:Word(Nat.mul(c,k)),+d:Word(Nat.mul(c,k)))->Vec(c,B):Bool.pick(Vec(c,B),r,V128.zip3(~k,~B,~fma,c,a,b,d),V128.zip3(~k,~B,~mul_add,c,a,b,d))
+  NEW def V128.relaxed_madd(~k:Nat,~B:Data,~mul_add:Word(k)->Word(k)->Word(k)->B,~fma:Word(k)->Word(k)->Word(k)->B,+c:Nat,r:Bool,a:Word(Nat.mul(c,k)),b:Word(Nat.mul(c,k)),d:Word(Nat.mul(c,k)))->Vec(c,B):match r:case True{}:V128.zip3(~k,~B,~fma,c,a,b,d)case False{}:V128.zip3(~k,~B,~mul_add,c,a,b,d)
+DIFFERENT Wasm shared/shared/num/simd.bend V128.relaxed_minmax.lane
+  OLD def V128.relaxed_minmax.lane(~k:Nat,~B:Data,~is_nan:Word(k)->Bool,~op:Word(k)->Word(k)->B,~val:Word(k)->B,+z:Word(k),r:Nat,+a:Word(k),+b:Word(k))->B:+na = is_nan(a)+nb = is_nan(b)+zeros = Word.is_zero(k,Word.shl(k,a))&& Word.is_zero(k,Word.shl(k,b))&& Bool.xor(Word.msb(k,a),Word.msb(k,b))Bool.pick(B,na || nb || zeros,V128.relaxed(B,r,op(a,b),val(a),val(b),val(Bool.pick(Word(k),na,b,Bool.pick(Word(k),nb,a,z)))),op(a,b))
+  NEW def V128.relaxed_minmax.lane(~k:Nat,~B:Data,~is_nan:Word(k)->Bool,~op:Word(k)->Word(k)->B,~val:Word(k)->B,+z:Word(k),r:Nat,+a:Word(k),+b:Word(k))->B:match r:case 0n:op(a,b)case 1n+i:+na = is_nan(a)+nb = is_nan(b)+zeros = Word.is_zero(k,Word.shl(k,a))&& Word.is_zero(k,Word.shl(k,b))&& Bool.xor(Word.msb(k,a),Word.msb(k,b))Pick.lazy(B,na || nb || zeros,_ =>val(V128.relaxed_minmax.alt(k,i,na,nb,a,b,z)),_ =>op(a,b))
+DIFFERENT Wasm shared/shared/num/simd.bend V128.relaxed_q15mulr_s.lane
+  OLD def V128.relaxed_q15mulr_s.lane(~k:Nat,~f:Word(k)->Word(k)->Word(k),r:Bool,+x:Word(k),+y:Word(k))->Word(k):Bool.pick(Word(k),Cmp.is_eq(Word.cmp(k,x,Word.top(k)))&& Cmp.is_eq(Word.cmp(k,y,Word.top(k))),Bool.pick(Word(k),r,Word.top(k),Word.not(k,Word.top(k))),f(x,y))
+  NEW def V128.relaxed_q15mulr_s.lane(~k:Nat,~f:Word(k)->Word(k)->Word(k),r:Bool,+x:Word(k),+y:Word(k))->Word(k):+top = Word.top(k)Pick.lazy(Word(k),And.then(Cmp.is_eq(Word.cmp(k,x,top)),_ =>Cmp.is_eq(Word.cmp(k,y,top))),_ =>Bool.pick(Word(k),r,top,Word.not(k,top)),_ =>f(x,y))
+DIFFERENT Wasm shared/shared/num/simd.bend V128.relaxed_laneselect.mask
+  OLD def V128.relaxed_laneselect.mask(~k:Nat,+c:Nat,r:Bool,+m:Word(Nat.mul(c,k)))->Word(Nat.mul(c,k)):Bool.pick(Word(Nat.mul(c,k)),r,V128.ivunop(~k,~(w =>Word.fill(k,Word.msb(k,w))),c,m),m)
+  NEW def V128.relaxed_laneselect.mask(~k:Nat,+c:Nat,r:Bool,m:Word(Nat.mul(c,k)))->Word(Nat.mul(c,k)):match r:case True{}:V128.ivunop(~k,~(w =>Word.fill(k,Word.msb(k,w))),c,m)case False{}:m
+DIFFERENT Wasm shared/shared/num/simd.bend V128.relaxed_dot
+  OLD def V128.relaxed_dot(~n:Nat,~d:Nat,~mul:Word(Nat.add(n,d))->Word(Nat.add(n,d))->Word(Nat.add(n,d)),~add:Word(Nat.add(n,d))->Word(Nat.add(n,d))->Word(Nat.add(n,d)),~add_sat:Word(Nat.add(n,d))->Word(Nat.add(n,d))->Word(Nat.add(n,d)),+c:Nat,+r:Bool,a:Word(Nat.mul(Nat.double(c),n)),b:Word(Nat.mul(Nat.double(c),n)))->Word(Nat.mul(c,Nat.add(n,d))):+js = V128.dot.products(~n,~d,~mul,Nat.double(c),Bool.not(r),a,b)V128.from_lanes(c,Nat.add(n,d),Bool.pick(Vec(c,Word(Nat.add(n,d))),r,Vec.pairs(~Word(Nat.add(n,d)),~Word(Nat.add(n,d)),~add_sat,c,js),Vec.pairs(~Word(Nat.add(n,d)),~Word(Nat.add(n,d)),~add,c,js)))
+  NEW def V128.relaxed_dot(~n:Nat,~d:Nat,~mul:Word(Nat.add(n,d))->Word(Nat.add(n,d))->Word(Nat.add(n,d)),~add:Word(Nat.add(n,d))->Word(Nat.add(n,d))->Word(Nat.add(n,d)),~add_sat:Word(Nat.add(n,d))->Word(Nat.add(n,d))->Word(Nat.add(n,d)),+c:Nat,+r:Bool,a:Word(Nat.mul(Nat.double(c),n)),b:Word(Nat.mul(Nat.double(c),n)))->Word(Nat.mul(c,Nat.add(n,d))):+js = V128.dot.products(~n,~d,~mul,Nat.double(c),Bool.not(r),a,b)V128.from_lanes(c,Nat.add(n,d),Pick.lazy(Vec(c,Word(Nat.add(n,d))),r,_ =>Vec.pairs(~Word(Nat.add(n,d)),~Word(Nat.add(n,d)),~add_sat,c,js),_ =>Vec.pairs(~Word(Nat.add(n,d)),~Word(Nat.add(n,d)),~add,c,js)))
+NEW Wasm shared/shared/num/simd.bend V128.relaxed_minmax.alt
+  OLD None
+  NEW def V128.relaxed_minmax.alt(-k:Nat,i:Nat,na:Bool,nb:Bool,a:Word(k),b:Word(k),z:Word(k))->Word(k):match i:case 0n:a case 1n:b case _:Bool.pick(Word(k),na,b,Bool.pick(Word(k),nb,a,z))
+NEW Wasm shared/shared/syntax.bend Wasm.Global.reindex
+  OLD None
+  NEW def Wasm.Global.reindex(init:List<&2,Wasm.Instr>,+n:U32)->List<&2,Wasm.Instr>:match init:case Nil{}:Nil{}case Con{Wasm.Instr.global_get{+i},rest}:j = Bool.pick(U32,U32.is_lt(i,n),U32.sub(n,U32.inc(i)),n)Con{Wasm.Instr.global_get{j},Wasm.Global.reindex(rest,n)}case Con{x,rest}:Con{x,Wasm.Global.reindex(rest,n)}
+DIFFERENT Wasm shared/valid.bend Wasm.valid.is_globals
+  OLD def Wasm.valid.is_globals(xs:List<&2,Wasm.Global>,+c:Wasm.Ctx,+gs:List<&2,Wasm.Globaltype>)->Bool:match xs:case Nil{}:True{}case Con{Wasm.Global{+gt,init},rest}:Wasm.valid.is_global(c,gs,gt,init)&& Wasm.valid.is_globals(rest,c,List.append(&2,Wasm.Globaltype,gs,[gt]))
+  NEW def Wasm.valid.is_globals(xs:List<&2,Wasm.Global>,c:Wasm.Ctx,+gs:List<&2,Wasm.Globaltype>)->Bool:Wasm.valid.globals.rev(xs,c,List.reverse(&2,Wasm.Globaltype,gs),U32.from_nat(List.length(&2,Wasm.Globaltype,gs)))
+NEW Wasm shared/valid.bend Wasm.valid.globals.rev
+  OLD None
+  NEW def Wasm.valid.globals.rev(xs:List<&2,Wasm.Global>,+c:Wasm.Ctx,+rev:List<&2,Wasm.Globaltype>,+n:U32)->Bool:match xs:case Nil{}:True{}case Con{Wasm.Global{+gt,init},rest}:Wasm.valid.is_global(c,rev,gt,Wasm.Global.reindex(init,n))&& Wasm.valid.globals.rev(rest,c,Con{gt,rev},U32.inc(n))
+GONE Spirv impl.bend Spirv.Outcome
+  OLD type Outcome is Data:Outcome.halt{reqs:List<&2,List<&2,Word(8n)>>,out:List<&2,Word(8n)>}Outcome.yield{reqs:List<&2,List<&2,Word(8n)>>}Outcome.out_of_memory{}Outcome.refused{}Outcome.no_result{}Outcome.unsupported{}Outcome.not_done{}
+  NEW None
+DIFFERENT Spirv shared/lane.bend Leaves.at
+  OLD def Leaves.at(ls:List<&2,Leaf>,+at:U32)->List<&2,Leaf>:match ls:case Nil{}:Nil{}case Con{Leaf{n,k},rest}:Con{Leaf{U32.add(at,n),k},Leaves.at(rest,at)}
+  NEW def Leaves.at(ls:List<&2,Leaf>,+at:U32)->List<&2,Leaf>:Leaves.at.go(ls,at,Nil{})
+DIFFERENT Spirv shared/lane.bend Leaves.times
+  OLD def Leaves.times(n:Nat,+ls:List<&2,Leaf>,+at:U32,+stride:U32)->List<&2,Leaf>:match n:case 0n:Nil{}case 1n+p:List.append(&2,Leaf,Leaves.at(ls,at),Leaves.times(p,ls,U32.add(at,stride),stride))
+  NEW def Leaves.times(n:Nat,+ls:List<&2,Leaf>,+at:U32,+stride:U32)->List<&2,Leaf>:Leaves.times.go(n,ls,at,stride,Nil{})
+DIFFERENT Spirv shared/lane.bend Layout.of
+  OLD def Layout.of(ms:List<&2,Member>)->List<&2,Leaf>:match ms:case Nil{}:Nil{}case Con{Member{Ty{_,k},+o},rest}:match k:case Shape.group{g,+of}:match g:case Group.vector{n}:List.append(&2,Leaf,Leaves.times(U32.to_nat(n),Layout.of(of),Maybe.default(&2,U32,o,0),Shape.bytes(Member.shape(of))),Layout.of(rest))case Group.array{n,s}:List.append(&2,Leaf,Leaves.times(U32.to_nat(n),Layout.of(of),Maybe.default(&2,U32,o,0),Maybe.default(&2,U32,s,0)),Layout.of(rest))case Group.runtime{_}:Con{Leaf{0,Shape.void{}},Layout.of(rest)}case Group.struct{}:List.append(&2,Leaf,Leaves.at(Layout.of(of),Maybe.default(&2,U32,o,0)),Layout.of(rest))case k:Con{Leaf{Maybe.default(&2,U32,o,0),k},Layout.of(rest)}
+  NEW def Layout.of(ms:List<&2,Member>)->List<&2,Leaf>:Layout.of.go(ms,Nil{})
+DIFFERENT Spirv shared/lane.bend Phi.from
+  OLD def Phi.from(xs:List<&2,From>,+b:U32)->Maybe<&2,U32>:match xs:case Nil{}:None{}case Con{From{x,c},rest}:Bool.pick(Maybe<&2,U32>,U32.is_eq(b,c),Some{x},Phi.from(rest,b))
+  NEW def Phi.from(xs:List<&2,From>,+b:U32)->Maybe<&2,U32>:Phi.from.go(xs,False{},0,b)
+DIFFERENT Spirv shared/lane.bend Case.find
+  OLD def Case.find(cs:List<&2,Case>,+w:Word(64n),d:U32)->U32:match cs:case Nil{}:d case Con{Case{n,to},rest}:Bool.pick(U32,Int.is_eq(64n,n,w),to,Case.find(rest,w,d))
+  NEW def Case.find(cs:List<&2,Case>,+w:Word(64n),d:U32)->U32:Case.find.go(cs,False{},0,w,d)
+NEW Spirv shared/lane.bend U32.or0
+  OLD None
+  NEW def U32.or0(o:Maybe<&2,U32>)->U32:match o:case Some{x}:x case None{}:0
+NEW Spirv shared/lane.bend Leaves.at.go
+  OLD None
+  NEW def Leaves.at.go(ls:List<&2,Leaf>,+at:U32,acc:List<&2,Leaf>)->List<&2,Leaf>:match ls:case Nil{}:acc case Con{Leaf{n,k},rest}:Con{Leaf{U32.add(at,n),k},Leaves.at.go(rest,at,acc)}
+NEW Spirv shared/lane.bend Leaves.times.go
+  OLD None
+  NEW def Leaves.times.go(n:Nat,+ls:List<&2,Leaf>,+at:U32,+stride:U32,acc:List<&2,Leaf>)->List<&2,Leaf>:match n:case 0n:acc case 1n+p:Leaves.at.go(ls,at,Leaves.times.go(p,ls,U32.add(at,stride),stride,acc))
+NEW Spirv shared/lane.bend Layout.of.go
+  OLD None
+  NEW def Layout.of.go(ms:List<&2,Member>,acc:List<&2,Leaf>)->List<&2,Leaf>:match ms:case Nil{}:acc case Con{Member{Ty{_,k},o},rest}:match k:case Shape.group{g,+of}:match g:case Group.vector{n}:Leaves.times.go(U32.to_nat(n),Layout.of.go(of,Nil{}),U32.or0(o),Shape.bytes(Member.shape(of)),Layout.of.go(rest,acc))case Group.array{n,s}:Leaves.times.go(U32.to_nat(n),Layout.of.go(of,Nil{}),U32.or0(o),U32.or0(s),Layout.of.go(rest,acc))case Group.runtime{_}:Con{Leaf{0,Shape.void{}},Layout.of.go(rest,acc)}case Group.struct{}:Leaves.at.go(Layout.of.go(of,Nil{}),U32.or0(o),Layout.of.go(rest,acc))case k:Con{Leaf{U32.or0(o),k},Layout.of.go(rest,acc)}
+NEW Spirv shared/lane.bend Phi.from.go
+  OLD None
+  NEW def Phi.from.go(xs:List<&2,From>,eq:Bool,x:U32,+b:U32)->Maybe<&2,U32>:match xs eq:case _ True{}:Some{x}case Nil{}False{}:None{}case Con{From{x2,c},rest}False{}:Phi.from.go(rest,U32.is_eq(b,c),x2,b)
+NEW Spirv shared/lane.bend Case.find.go
+  OLD None
+  NEW def Case.find.go(cs:List<&2,Case>,eq:Bool,to:U32,+w:Word(64n),d:U32)->U32:match cs eq:case _ True{}:to case Nil{}False{}:d case Con{Case{n,to2},rest}False{}:Case.find.go(rest,Int.is_eq(64n,n,w),to2,w,d)
+DIFFERENT Spirv shared/valid.bend Tys.are_eq
+  OLD def Tys.are_eq(xs:List<&2,Ty>,ys:List<&2,Ty>)->Bool:match xs ys:case Nil{}Nil{}:True{}case Con{x,xr}Con{y,yr}:Ty.is_eq(x,y)&& Tys.are_eq(xr,yr)case _ _:False{}
+  NEW def Tys.are_eq(xs:List<&2,Ty>,ys:List<&2,Ty>)->Bool:Tys.are_eq.go(xs,ys,True{})
+DIFFERENT Spirv shared/valid.bend Tys.are_data
+  OLD def Tys.are_data(ts:List<&2,Ty>)->Bool:match ts:case Nil{}:True{}case Con{t,rest}:Ty.is_data(t)&& Tys.are_data(rest)
+  NEW def Tys.are_data(ts:List<&2,Ty>)->Bool:Tys.are_data.go(ts,True{})
+DIFFERENT Spirv shared/valid.bend Members.are_data
+  OLD def Members.are_data(ms:List<&2,Member>,is_struct:Bool)->Bool:match ms is_struct:case Nil{}_:True{}case Con{Member{Ty{_,Shape.group{Group.runtime{_},_}},_},Nil{}}True{}:True{}case Con{Member{t,_},rest}+b:Ty.is_data(t)&& Members.are_data(rest,b)
+  NEW def Members.are_data(ms:List<&2,Member>,is_struct:Bool)->Bool:Members.are_data.go(ms,is_struct,True{})
+DIFFERENT Spirv shared/valid.bend Members.take
+  OLD def Members.take(ms:List<&2,Member>,ts:List<&2,Ty>)->Bool:match ms ts:case Nil{}Nil{}:True{}case Con{m,mr}Con{t,tr}:Ty.is_eq(Member.type(m),t)&& Members.take(mr,tr)case _ _:False{}
+  NEW def Members.take(ms:List<&2,Member>,ts:List<&2,Ty>)->Bool:Members.take.go(ms,ts,True{})
+DIFFERENT Spirv shared/valid.bend Tys.count
+  OLD def Tys.count(ts:List<&2,Ty>,+t:Ty,n:U32)->Maybe<&2,U32>:match ts:case Nil{}:Some{n}case Con{x,rest}:Bool.pick(Maybe<&2,U32>,Ty.is_eq(x,t),Tys.count(rest,t,U32.inc(n)),None{})
+  NEW def Tys.count(ts:List<&2,Ty>,+t:Ty,n:U32)->Maybe<&2,U32>:Tys.count.go(ts,True{},t,n)
+DIFFERENT Spirv shared/valid.bend Numbers.below
+  OLD def Numbers.below(ns:List<&2,U32>,+m:U32)->Bool:match ns:case Nil{}:True{}case Con{n,rest}:U32.is_lt(n,m)&& Numbers.below(rest,m)
+  NEW def Numbers.below(ns:List<&2,U32>,+m:U32)->Bool:Numbers.below.go(ns,True{},m)
+DIFFERENT Spirv shared/valid.bend Whole.are_inner
+  OLD def Whole.are_inner(ids:List<&2,U32>,+w:Whole)->Bool:match ids:case Nil{}:True{}case Con{+x,rest}:Bool.not(Env.has(Whole.env(w),x,2))&& Bool.not(Env.has(Whole.env(w),x,3))&& Whole.are_inner(rest,w)
+  NEW def Whole.are_inner(ids:List<&2,U32>,+w:Whole)->Bool:Whole.are_inner.go(ids,True{},w)
+DIFFERENT Spirv shared/valid.bend Numbers.are_zero
+  OLD def Numbers.are_zero(ns:List<&2,U32>)->Bool:match ns:case Nil{}:True{}case Con{n,rest}:U32.is_eq(n,0)&& Numbers.are_zero(rest)
+  NEW def Numbers.are_zero(ns:List<&2,U32>)->Bool:Numbers.are_zero.go(ns,True{})
+DIFFERENT Spirv shared/valid.bend Globals.bindings
+  OLD def Globals.bindings(gs:List<&2,Global>)->List<&2,U32>:match gs:case Nil{}:Nil{}case Con{Global{_,_,_,_,_,b,_},rest}:List.append(&2,U32,Numbers.of(b),Globals.bindings(rest))
+  NEW def Globals.bindings(gs:List<&2,Global>)->List<&2,U32>:match gs:case Nil{}:Nil{}case Con{Global{_,_,_,_,_,b,_},rest}:match b:case Some{x}:Con{x,Globals.bindings(rest)}case None{}:Globals.bindings(rest)
+DIFFERENT Spirv shared/valid.bend Globals.builtins
+  OLD def Globals.builtins(gs:List<&2,Global>)->List<&2,U32>:match gs:case Nil{}:Nil{}case Con{Global{_,_,_,_,_,_,b},rest}:List.append(&2,U32,Numbers.of(b),Globals.builtins(rest))
+  NEW def Globals.builtins(gs:List<&2,Global>)->List<&2,U32>:match gs:case Nil{}:Nil{}case Con{Global{_,_,_,_,_,_,b},rest}:match b:case Some{x}:Con{x,Globals.builtins(rest)}case None{}:Globals.builtins(rest)
+DIFFERENT Spirv shared/valid.bend Types.have_wide
+  OLD def Types.have_wide(ts:List<&2,Ty>)->Bool:match ts:case Nil{}:False{}case Con{t,rest}:U32.is_eq(Shape.scalar(Ty.shape(t)),2)|| Types.have_wide(rest)
+  NEW def Types.have_wide(ts:List<&2,Ty>)->Bool:Types.have_wide.go(ts,False{})
+DIFFERENT Spirv shared/valid.bend Modes.are_valid
+  OLD def Modes.are_valid(ms:List<&2,Mode>,+f:U32,+caps:List<&2,U32>)->Bool:match ms:case Nil{}:True{}case Con{m,rest}:Mode.is_valid(m,f,caps)&& Modes.are_valid(rest,f,caps)
+  NEW def Modes.are_valid(ms:List<&2,Mode>,+f:U32,+caps:List<&2,U32>)->Bool:Modes.are_valid.go(ms,True{},f,caps)
+DIFFERENT Spirv shared/valid.bend Funs.have_entry
+  OLD def Funs.have_entry(fs:List<&2,Fun>,+f:U32)->Bool:match fs:case Nil{}:False{}case Con{Fun{g,t,_,_},rest}:(U32.is_eq(g,f)&& Ty.is_entry(t))|| Funs.have_entry(rest,f)
+  NEW def Funs.have_entry(fs:List<&2,Fun>,+f:U32)->Bool:Funs.have_entry.go(fs,False{},f)
+DIFFERENT Spirv shared/valid.bend Whole.has_funs
+  OLD def Whole.has_funs(+w:Whole,+f:U32,+fs:List<&2,Fun>)->Bool:+vs = Globals.types(Env.globals(Whole.env(w)),Consts.types(Env.consts(Whole.env(w))))+cs = Funs.callees(fs,0,Tree.none{})Funs.have_entry(fs,f)&&(Funs.are_valid(fs,vs,Known{Env.consts(Whole.env(w)),cs,f,True{}},0)|| Funs.are_valid(fs,vs,Known{Env.consts(Whole.env(w)),cs,f,False{}},0))
+  NEW def Whole.has_funs(+w:Whole,+f:U32,+fs:List<&2,Fun>)->Bool:+vs = Globals.types(Env.globals(Whole.env(w)),Consts.types(Env.consts(Whole.env(w))))+cs = Funs.callees(fs,0,Tree.none{})Funs.have_entry(fs,f)&& Whole.has_funs.or(Funs.are_valid(fs,vs,Known{Env.consts(Whole.env(w)),cs,f,True{}},0),fs,vs,Env.consts(Whole.env(w)),cs,f)
+NEW Spirv shared/valid.bend Tys.are_eq.go
+  OLD None
+  NEW def Tys.are_eq.go(xs:List<&2,Ty>,ys:List<&2,Ty>,ok:Bool)->Bool:match xs ys ok:case _ _ False{}:False{}case Nil{}Nil{}True{}:True{}case Con{x,xr}Con{y,yr}True{}:Tys.are_eq.go(xr,yr,Ty.is_eq(x,y))case _ _ True{}:False{}
+NEW Spirv shared/valid.bend Tys.are_data.go
+  OLD None
+  NEW def Tys.are_data.go(ts:List<&2,Ty>,ok:Bool)->Bool:match ts ok:case _ False{}:False{}case Nil{}True{}:True{}case Con{t,rest}True{}:Tys.are_data.go(rest,Ty.is_data(t))
+NEW Spirv shared/valid.bend Members.are_data.go
+  OLD None
+  NEW def Members.are_data.go(ms:List<&2,Member>,is_struct:Bool,ok:Bool)->Bool:match ms is_struct ok:case _ _ False{}:False{}case Nil{}_ True{}:True{}case Con{Member{Ty{_,Shape.group{Group.runtime{_},_}},_},Nil{}}True{}True{}:True{}case Con{Member{t,_},rest}+b True{}:Members.are_data.go(rest,b,Ty.is_data(t))
+NEW Spirv shared/valid.bend Members.take.go
+  OLD None
+  NEW def Members.take.go(ms:List<&2,Member>,ts:List<&2,Ty>,ok:Bool)->Bool:match ms ts ok:case _ _ False{}:False{}case Nil{}Nil{}True{}:True{}case Con{m,mr}Con{t,tr}True{}:Members.take.go(mr,tr,Ty.is_eq(Member.type(m),t))case _ _ True{}:False{}
+NEW Spirv shared/valid.bend Tys.count.go
+  OLD None
+  NEW def Tys.count.go(ts:List<&2,Ty>,ok:Bool,+t:Ty,n:U32)->Maybe<&2,U32>:match ts ok:case _ False{}:None{}case Nil{}True{}:Some{n}case Con{x,rest}True{}:Tys.count.go(rest,Ty.is_eq(x,t),t,U32.inc(n))
+NEW Spirv shared/valid.bend Numbers.below.go
+  OLD None
+  NEW def Numbers.below.go(ns:List<&2,U32>,ok:Bool,+m:U32)->Bool:match ns ok:case _ False{}:False{}case Nil{}True{}:True{}case Con{n,rest}True{}:Numbers.below.go(rest,U32.is_lt(n,m),m)
+NEW Spirv shared/valid.bend Whole.is_inner_one
+  OLD None
+  NEW def Whole.is_inner_one(b2:Bool,+x:U32,+e:Env)->Bool:match b2:case True{}:False{}case False{}:Bool.not(Env.has(e,x,3))
+NEW Spirv shared/valid.bend Whole.are_inner.go
+  OLD None
+  NEW def Whole.are_inner.go(ids:List<&2,U32>,ok:Bool,+w:Whole)->Bool:match ids ok:case _ False{}:False{}case Nil{}True{}:True{}case Con{+x,rest}True{}:Whole.are_inner.go(rest,Whole.is_inner_one(Env.has(Whole.env(w),x,2),x,Whole.env(w)),w)
+NEW Spirv shared/valid.bend Numbers.are_zero.go
+  OLD None
+  NEW def Numbers.are_zero.go(ns:List<&2,U32>,ok:Bool)->Bool:match ns ok:case _ False{}:False{}case Nil{}True{}:True{}case Con{n,rest}True{}:Numbers.are_zero.go(rest,U32.is_eq(n,0))
+NEW Spirv shared/valid.bend Types.have_wide.go
+  OLD None
+  NEW def Types.have_wide.go(ts:List<&2,Ty>,hit:Bool)->Bool:match ts hit:case _ True{}:True{}case Nil{}False{}:False{}case Con{t,rest}False{}:Types.have_wide.go(rest,U32.is_eq(Shape.scalar(Ty.shape(t)),2))
+NEW Spirv shared/valid.bend Modes.are_valid.go
+  OLD None
+  NEW def Modes.are_valid.go(ms:List<&2,Mode>,ok:Bool,+f:U32,+caps:List<&2,U32>)->Bool:match ms ok:case _ False{}:False{}case Nil{}True{}:True{}case Con{m,rest}True{}:Modes.are_valid.go(rest,Mode.is_valid(m,f,caps),f,caps)
+NEW Spirv shared/valid.bend Funs.have_entry.go
+  OLD None
+  NEW def Funs.have_entry.go(fs:List<&2,Fun>,hit:Bool,+f:U32)->Bool:match fs hit:case _ True{}:True{}case Nil{}False{}:False{}case Con{Fun{g,t,_,_},rest}False{}:Funs.have_entry.go(rest,U32.is_eq(g,f)&& Ty.is_entry(t),f)
+NEW Spirv shared/valid.bend Whole.has_funs.or
+  OLD None
+  NEW def Whole.has_funs.or(ok:Bool,fs:List<&2,Fun>,vs:Tree<Ty>,consts:Tree<Const>,cs:Tree<Callee>,f:U32)->Bool:match ok:case True{}:True{}case False{}:Funs.are_valid(fs,vs,Known{consts,cs,f,False{}},0)

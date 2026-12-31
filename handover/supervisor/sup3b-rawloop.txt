@@ -1,0 +1,427 @@
+STATEMENT: the real host of a pair (raw.bend) does what the loop of host.bend says. For approval. NOT proven.   3b-parts, 30 December
+
+FILES. All of it is a draft in .cache/merge/sup3b-raw/new/src/Targets/Pair (nothing of it is in a branch):
+  Model/raw_loop.bend     the statement, Session.is_loop
+  Model/raw_attack.bend   small runs of both hosts. The same runs over TODAY'S texts: .cache/merge/sup3b-raw/old
+  Model/host.bend, Model/bind.bend, control.bend, storage.bend   with the changes T1 to T6 below, and packet.bend with T6. raw.bend: NO change.
+ CHECKED (TypeScript checker, sup3b-raw4.log, all exit without a failure): raw_loop 8 ok (the statement is well typed), host 72, control 29, storage 18, bind 18, packet 13,
+ the runs over the new texts 40, the runs over today's texts 38. NOT checked: the proofs of 3b-parts and 3b-pair over the new texts, our solver, Lean.
+
+1. THE STATEMENT IN WORDS
+ For each kind of machine (read, drive, restore), each coordinator (C, next over the Requests of host.bend), all roles, each ordinary machine x, input i, responses rs,
+ links ls, first action and row vs of Seen:
+   first half    when the loop ends within f requests (it does not say not_done), Raw.session gives the same Outcome at EVERY number of rounds g >= 2 f
+   second half   for every number of rounds g there is an f with: Raw.session at g gives what the loop gives at f
+ The Outcome holds the requests to the user (halt, yield), so they are the same, too. 2 f does not depend on the run: the law of the pair needs one fuel for all drivers of a size.
+ The second half is the one that the real host needs: whatever it does, the loop does it, so each law on the loop holds for it.
+ low is the program on the machine of the coordinator: it holds next, does the tables of storage.bend with (handle, size) in place of the bytes, and sends raw operations.
+ The statement has low and begin as parameters. The next step is their text (about 200 lines, run but not trusted). I would write it, with the tables of storage.bend, whose Y is free for this.
+
+2. THE PREMISES. Two, and neither speaks of the coordinator or of a run
+   Drive.is_free     a guard that forbids nothing changes no step: drive with a Live that is safe everywhere = drive with an empty Live.
+                     Owed by both adapters. Needed since the raw host has no guard. WASM and SPIR-V use Live only in Live.safe (READ for both).
+   Links.are_copies  each route in use is Never. Owed by the storage: the route is the smallest of link, gives and takes, and WASM and SPIR-V give Never.
+
+3. PREMISES THAT I DO NOT NEED
+   "The coordinator asks for nothing after a replay that ended badly": raw.bend and the loop forget the same requests there, so they are equal. This is a gap between the TypeScript host and raw.bend
+     (approve-raw-1, point 7a). Somebody still owes it: the coordinator, as a lemma of its own beside this one.
+   "Numbers below 2^53": the same. Both models have all numbers. It belongs to the TypeScript host.
+   "drive never halts with requests", "nothing is asked after a restore", "a lost machine is never launched again", "loss is asked before each collect", "a row for each kind of decision": gone by T2 to T5.
+
+4. SIX CHANGES. T1 to T4 and T6 are places where the two are NOT EQUAL today. Each one is a run in raw_attack.bend that the checker computed over today's texts, and again over the new ones.
+   All are in the trusted model, none in raw.bend.
+   T1 bind.bend, publish.one   A range that a role publishes for itself (to ask, to halt) stays in its memory today. When its next step writes there before the drop, the loop says unsupported, and the
+                               raw host goes on, since it has no guard. NEW: it is a copy, too. You allowed that in 8.2. Then no slot owns a range under Never, and no step can be forbidden.
+   T2 bind.bend, terminal      A slice that ends with a halt which carries requests: today unsupported in the loop, but the raw host cannot see such requests. NEW: they are ignored.
+                               (Else a third premise on drive.)
+   T3 bind.bend, restored      After a replay that ended well with new requests, the loop gives the OLD next response to the next ask. The raw host gives the right one, after those that the replay
+                               took. The loop is wrong here. NEW: the queue is what the replay left.
+   T4 host.bend, Host.collect  A machine that is lost while it runs. The loop has no such collect today: only Decision.loss before it, and only for a helper, and nothing for main. The raw host answers
+                               9 at wait for any slot. NEW: a collect can answer lost, and the slot is ended then. Decision.loss goes away: one request less for each hand-over.
+   T5 host.bend, control.bend  The machines decide with four lists, one of them a list of lists. The raw host has one row in the order of the run. NEW: one row, fate, in the driver. Decision has choice,
+                               order and wait. wait now says "the helper has ended" (Raw.until), so a hand-over needs wait OR order, not both. join goes away.
+                               Policy, Waits, Pick, Chosen go away. The Size of a pair counts the entries of the row in place of the waits.
+      Without T5 the statement needs "there is a policy with ...", built from the run, and the length of the waits would need a lemma of its own.
+   T6 host.bend, packet.bend   The limit of 64 bytes. raw.bend has none. NEW: it goes away whole, for the parts AND for the head of the message. Old and new text: sup3b-host-stop.txt, CHANGE 3.
+   For T5 there is no run with two different ends: the loop has other lists, so the two cannot even get the same decisions.
+   A consequence for instances.bend: the fuel of a machine must be in X, as in raw.bend, and not in the plan of the storage.
+
+5. WHAT THIS STATEMENT DOES NOT SAY
+   a. That the MODULE of the coordinator does what low says. Raw.session takes next as a machine, and low is a Bend function. Between them is the ordinary law of the target for a session
+      program, plus the ends that only the module has (out_of_memory and so on, which Raw.loop hands on as the end of the run). QUESTION 1: who owns this step? It is not in any list that I know.
+   b. That the TypeScript host does what raw.bend says. That is the trusted part.
+   c. Anything on time. A Request that only changes tables costs one empty round to the host in this form (an exit and an entry of the module, no copy). A plan of the coordinator without such
+      requests pays nothing. If they matter, low can do them without a round: the statement stays word for word, since the first half only needs AT MOST 2 f rounds.
+   d. A link that gives Between or Always. For those a raw host that copies gives the same values only by lemma 1a, and it refuses fewer steps. It needs Raw.lend and its own premise.
+
+======================================================================
+THE TEXT OF THE STATEMENT (Model/raw_loop.bend)
+
+# The real host of a pair does what the loop of host.bend says
+# ============================================================
+#
+# Raw.session is the host that only does raw work (raw.bend). Bi.run is the loop of host.bend with the storage of bind.bend.
+# next is the coordinator, over the requests of host.bend. low is the program that runs on the machine of the coordinator: it holds
+# next, does the tables of storage.bend with handles in place of bytes, and sends raw operations.
+
+import Base
+import ../../../Shared/tree.bend as Tr
+import ../../shared/target.bend as T
+import ../../shared/outcome.bend as Oc
+import ../../shared/reach.bend as R
+import ./host.bend as H
+import ./raw.bend as Raw
+import ./bind.bend as Bi
+import ../control.bend as C
+import ../storage.bend as M
+
+def MB() -> Data:
+  Maybe<&2, T.Bytes()>
+
+# PREMISE 1, owed by the machine: a guard that forbids nothing changes no step
+def Drive.is_free(~X: Data, ~drive: H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>) -> Type:
+  @+k: Nat -> @+t: H.Regions() -> @+ps: H.Ports() -> @+x: X -> @+i: T.Bytes() ->
+    (@+a: Nat -> @+n: Nat -> {H.Live.safe(H.Live{k, t, ps}, a, n) == True{} : Bool}) ->
+    {drive(H.Live{k, t, ps})(False{})(x)(i) == drive(H.Live{k, Tr.Tree.none{}, Tr.Tree.none{}})(False{})(x)(i) : Maybe<&2, H.Pulse<X>>}
+
+# PREMISE 2, owed by the targets, since they give the reach never: each link copies
+def Links.are_copies(ls: C.Links()) -> Type:
+  @+a: Nat -> @+b: Nat -> @r: R.Reach -> {C.Routes.get(C.Routes.of(ls, Tr.Tree.none{}), a, b) == Some{r} : Maybe<&2, R.Reach>} -> {r == R.Reach.never{} : R.Reach}
+
+def Seen.fate(vs: List<&2, Raw.Raw.Seen>) -> List<&2, Bool>:
+  match vs:
+    case Nil{}: Nil{}
+    case Con{Raw.Raw.Seen{yes, _}, rest}: Con{yes, Seen.fate(rest)}
+
+def is_done(o: Oc.Outcome) -> Bool:
+  match o:
+    case Oc.Outcome.not_done{}: False{}
+    case _: True{}
+
+def by_raw(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>,
+  ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~S: Data,
+  ~begin: H.Action<C> -> C.Links() -> S, ~low: S -> T.Bytes() -> H.Pulse<S>,
+  g: Nat, roles: Tr.Tree<Maybe<&2, X>>, x: X, i: T.Bytes(), rs: List<&2, T.Bytes()>, ls: C.Links(), action: H.Action<C>, vs: List<&2, Raw.Raw.Seen>) -> Oc.Outcome:
+  Raw.Raw.session(~X, ~(l => y => bs => drive(l)(False{})(y)(bs)), ~read, ~restore, ~S, ~low, g, begin(action)(ls), Raw.Raw.Plan{roles, x, i, rs}, vs)
+
+def by_loop(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>,
+  ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~next: C -> H.Answer -> H.Action<C>,
+  f: Nat, roles: Tr.Tree<Maybe<&2, X>>, x: X, i: T.Bytes(), +rs: List<&2, T.Bytes()>, +ls: C.Links(), action: H.Action<C>, vs: List<&2, Raw.Raw.Seen>) -> Oc.Outcome:
+  Bi.run(~X, ~read, ~(e => k => l => m => y => bs => drive(l)(m)(y)(bs)), ~(y => n => j => qs => saved => restore(y)(j)(qs)(saved)),
+    ~C, ~next, f, M.prepare(~X, ~T.Bytes(), roles, ls, Seen.fate(vs), x, 0n, i, rs), action)
+
+# THE STATEMENT, for each kind of machine and each coordinator.
+# First half: when the loop ends within f requests, the host ends in the same way, and it needs at most two rounds for a request.
+# Second half: whatever the host does, at each number of rounds, the loop does it at some number of requests.
+def Session.is_loop(~X: Data, ~read: X -> Nat -> Nat -> MB(), ~drive: H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>,
+  ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, ~C: Data, ~next: C -> H.Answer -> H.Action<C>, ~S: Data,
+  ~begin: H.Action<C> -> C.Links() -> S, ~low: S -> T.Bytes() -> H.Pulse<S>) -> Type:
+  @-free: Drive.is_free(~X, ~drive) ->
+  @+roles: Tr.Tree<Maybe<&2, X>> -> @+x: X -> @+i: T.Bytes() -> @+rs: List<&2, T.Bytes()> -> @+ls: C.Links() -> @+action: H.Action<C> -> @+vs: List<&2, Raw.Raw.Seen> ->
+  @-copies: Links.are_copies(ls) ->
+    (@+f: Nat -> @+g: Nat -> {Nat.is_le(Nat.add(f, f), g) == True{} : Bool} ->
+      {is_done(by_loop(~X, ~read, ~drive, ~restore, ~C, ~next, f, roles, x, i, rs, ls, action, vs)) == True{} : Bool} ->
+      {by_raw(~X, ~read, ~drive, ~restore, ~C, ~S, ~begin, ~low, g, roles, x, i, rs, ls, action, vs)
+        == by_loop(~X, ~read, ~drive, ~restore, ~C, ~next, f, roles, x, i, rs, ls, action, vs) : Oc.Outcome}) &
+    (@+g: Nat -> Sigma<Nat, f => {by_raw(~X, ~read, ~drive, ~restore, ~C, ~S, ~begin, ~low, g, roles, x, i, rs, ls, action, vs)
+        == by_loop(~X, ~read, ~drive, ~restore, ~C, ~next, f, roles, x, i, rs, ls, action, vs) : Oc.Outcome}>)
+
+======================================================================
+THE CHANGES T1 to T6, old (-) and new (+)
+
+---- Model/host.bend
+@@ -11,10 +11,6 @@
+ # the session. A nested coordinator uses the same operations on its leaves.
+-type Waits is Data:
+-  Waits{lost: Bool}
+-
+-type Policy is Data:
+-  Policy{choices: List<&2, Bool>, waits: List<&2, List<&2, Waits>>, order: List<&2, Bool>, losses: List<&2, Bool>}
+-
++# fate: what the machines decide, one entry for each Decision and for each collect (whether the machine is lost), in the order of
++# the run. With no entry left it is no.
+ type Driver<-M: Data, -H: Data> is Data:
+-  Driver{main: M, trial: M, helper: Maybe<&2, H>, links: R.Links, policy: Policy}
++  Driver{main: M, trial: M, helper: Maybe<&2, H>, links: R.Links, fate: List<&2, Bool>}
+ 
+@@ -37,3 +33,3 @@
+ 
+-# One batch per step. Only short control fields travel as immediate bytes.
++# One batch per step. Only control fields travel as immediate bytes, one for each edge of a block. Each is read once, the values never.
+ # A copy transfers directly between the two memories. A bind is read-only.
+@@ -45,14 +41,11 @@
+ 
+-# Consume the next item from just this stream. A new join selects the next
+-# wait list in constant time, discarding any unused waits on the old list.
+-# The coordinator keeps an unspent choice across intermediate steps.
++# choice: whether to offer the next call. order: whether the step of the helper has ended. wait: the same, but it first waits
++# for that end, at most as long as main ran since the choice.
+ type Decision is Data:
+   Decision.choice{}
+-  Decision.join{}
++  Decision.order{}
+   Decision.wait{}
+-  Decision.order{}
+-  Decision.loss{}
+ 
+ # Two requests per handover. Collect publishes all new ranges and their
+-# bounded headers together. Step carries the entire input and lifetime
++# headers together. Step carries the entire input and lifetime
+ # changes. A final release without another step uses a separate change.
+@@ -88,3 +81,3 @@
+   Answer.links{value: R.Links}
+-  Answer.bit{value: Maybe<&2, Bool>}
++  Answer.bit{value: Bool}
+   Answer.output{head: T.Bytes(), parts: List<&2, Part>}
+@@ -102,18 +95,2 @@
+ 
+-# Each header is at most eight 64-bit control fields. A response with a
+-# longer header is invalid. Read the control vector once, never the values.
+-def Part.short(bs: T.Bytes()) -> Bool:
+-  Nat.is_le(List.length(&2, Word(8n), bs), 64n)
+-
+-def Parts.short(xs: List<&2, Part>) -> Bool:
+-  match xs:
+-    case Nil{}: True{}
+-    case Con{Part{_, head}, tail}: Part.short(head) && Parts.short(tail)
+-
+-def Answer.checked(+a: Answer) -> Answer:
+-  match a:
+-    case Answer.output{head, parts}:
+-      Bool.pick(Answer, Part.short(head) && Parts.short(parts), a, Answer.unsupported{})
+-    case _: a
+-
+ # The host runs this loop with the compiled coordinator as next. One
+@@ -135,3 +112,3 @@
+   match r:
+-    case Response{h, a}: Answer.next(~H, h, Answer.checked(a), more)
++    case Response{h, a}: Answer.next(~H, h, a, more)
+ 
+@@ -454,2 +431,8 @@
+ 
++# A lost machine never runs again
++def Host.landed(~E: Data, ~X: Data, ps: Ports(), xs: Tr.Tree<Maybe<&2, Actor<X>>>, k: Nat, before: X, x: X, r: Response<E>) -> Response<Host<E, X>>:
++  match r:
++    case Response{env, Answer.lost{}}: Response{Host{env, ps, Tn.Tree.nat.add(~Actor<X>, xs, k, Actor.ended{before})}, Answer.lost{}}
++    case Response{env, a}: Response{Host{env, ps, Tn.Tree.nat.add(~Actor<X>, xs, k, Actor{x, None{}})}, a}
++
+ def Host.collect(~E: Data, ~X: Data, h: Host<E, X>, xs: Tr.Tree<Maybe<&2, Actor<X>>>, +k: Nat, current: Maybe<&2, Actor<X>>,
+@@ -457,4 +440,4 @@
+   match current ps:
+-    case Some{Actor{_, Some{Pulse.reply{+x, q}}}} Some{+ports}:
+-      Host.reply(~E, ~X, ports, Tn.Tree.nat.add(~Actor<X>, xs, k, Actor{x, None{}}), publish(ports)(Pulse.reply{x, q}))
++    case Some{Actor{before, Some{Pulse.reply{+x, q}}}} Some{+ports}:
++      Host.landed(~E, ~X, ports, xs, k, before, x, publish(ports)(Pulse.reply{x, q}))
+     case Some{Actor{before, Some{Pulse.end{x, o}}}} Some{+ports}:
+@@ -498,3 +481,3 @@
+   match fuel action:
+-    case _ Action.done{out}: Response{h, Answer.checked(out)}
++    case _ Action.done{out}: Response{h, out}
+     case 0n _: Response{h, Answer.not_done{}}
+
+---- Model/bind.bend
+@@ -38,3 +38,4 @@
+     case Con{Q.Entry{+dest, +a, +n, h}, tail}:
+-      link = Bool.pick(Maybe<&2, R.Reach>, Nat.is_eq(k, dest), Some{R.Reach.always{}}, M.route(~X, ~T.Bytes(), e, k, dest))
++      # what a role publishes for itself, to ask or to halt, is a copy: no step of its own can change it
++      link = Bool.pick(Maybe<&2, R.Reach>, Nat.is_eq(k, dest), Some{R.Reach.never{}}, M.route(~X, ~T.Bytes(), e, k, dest))
+       M.publish.next(~X, ~T.Bytes(), publish.one(~X, e, k, a, n, link, read(x)(a)(n)), h,
+@@ -49,3 +50,3 @@
+   match o:
+-    case O.Outcome.halt{Nil{}, bs}: M.terminal.out(~X, ~T.Bytes(), private(~X, e, bs))
++    case O.Outcome.halt{_, bs}: M.terminal.out(~X, ~T.Bytes(), private(~X, e, bs))
+     case O.Outcome.out_of_memory{}: H.Response{e, H.Answer.out_of_memory{}}
+@@ -58,3 +59,3 @@
+ 
+-def publish(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, +e: E(~X), +k: Nat, +ports: H.Ports(), pulse: H.Pulse<X>) -> H.Response<E(~X)>:
++def published(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, +e: E(~X), +k: Nat, +ports: H.Ports(), pulse: H.Pulse<X>) -> H.Response<E(~X)>:
+   match pulse:
+@@ -65,2 +66,6 @@
+ 
++# what a lost machine gave is gone
++def publish(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, e: E(~X), k: Nat, ports: H.Ports(), pulse: H.Pulse<X>) -> H.Response<E(~X)>:
++  M.decided(~X, ~T.Bytes(), e, lost => +g => Bool.pick(H.Response<E(~X)>, lost, H.Response{g, H.Answer.lost{}}, published(~X, ~read, g, k, ports, pulse)))
++
+ def ask(~X: Data, e: E(~X), q: T.Bytes()) -> H.Response<E(~X)>:
+@@ -70,6 +75,11 @@
+ 
+-def restored(~X: Data, e: E(~X), o: O.Outcome) -> H.Response<E(~X)>:
++# the session has then sent the requests qs, and each one took a response of rs
++def sent(~X: Data, e: E(~X), +qs: List<&2, T.Bytes()>, rs: List<&2, T.Bytes()>) -> E(~X):
++  match e:
++    case M.Env{p, l, m, _, _}: M.Env{p, l, m, List.drop(&2, T.Bytes(), rs, List.length(&2, T.Bytes(), qs)), List.reverse(&2, T.Bytes(), qs)}
++
++def restored(~X: Data, e: E(~X), rs: List<&2, T.Bytes()>, o: O.Outcome) -> H.Response<E(~X)>:
+   match e o:
+-    case M.Env{p, l, m, rs, _} O.Outcome.halt{qs, bs}: M.terminal.out(~X, ~T.Bytes(), private(~X, M.Env{p, l, m, rs, List.reverse(&2, T.Bytes(), qs)}, bs))
+-    case M.Env{p, l, m, rs, _} O.Outcome.yield{qs}: H.Response{M.Env{p, l, m, rs, List.reverse(&2, T.Bytes(), qs)}, H.Answer.yield{}}
++    case state O.Outcome.halt{qs, bs}: M.terminal.out(~X, ~T.Bytes(), private(~X, sent(~X, state, qs, rs), bs))
++    case state O.Outcome.yield{qs}: H.Response{sent(~X, state, qs, rs), H.Answer.yield{}}
+     case state other: terminal(~X, state, other)
+@@ -79,5 +89,5 @@
+     case M.Env{M.Plan{_, _, _, _, i, _}, _, _, _, _} H.Request.initial{}: private(~X, e, i)
+-    case M.Env{M.Plan{_, _, x, fuel, i, rs}, _, _, _, seen} H.Request.restore{0n}:
+-      restored(~X, e, restore(x)(fuel)(i)(rs)(List.reverse(&2, T.Bytes(), seen)))
+-    case M.Env{_, links, _, _, _} other: M.picked(~X, ~T.Bytes(), e, C.Links.choose(links, other))
++    case M.Env{M.Plan{_, _, x, fuel, i, +rs}, _, _, _, seen} H.Request.restore{0n}:
++      restored(~X, e, rs, restore(x)(fuel)(i)(rs)(List.reverse(&2, T.Bytes(), seen)))
++    case _ other: M.picked(~X, ~T.Bytes(), e, other)
+ 
+
+---- control.bend
+@@ -80,3 +80,3 @@
+ type Link is Data:
+-  Link{a: Nat, b: Nat, reach: R.Links, policy: H.Policy, waiting: List<&2, H.Waits>}
++  Link{a: Nat, b: Nat, reach: R.Links}
+ 
+@@ -85,10 +85,11 @@
+ 
+-def Link.new(a: Nat, b: Nat, reach: R.Links, policy: H.Policy) -> Link:
+-  Link{a, b, reach, policy, Nil{}}
++# fate: as in the driver
++type Net is Data:
++  Net{links: Links(), fate: List<&2, Bool>}
+ 
+-def Links.pair(l: R.Links, p: H.Policy) -> Links():
+-  Tn.Tree.nat.add(~Link, Tr.Tree.none{}, 0n, Link.new(0n, 1n, l, p))
++def Links.pair(l: R.Links) -> Links():
++  Tn.Tree.nat.add(~Link, Tr.Tree.none{}, 0n, Link{0n, 1n, l})
+ 
+-def Links.nested(l: R.Links, p: H.Policy, m: R.Links, q: H.Policy) -> Links():
+-  Tn.Tree.nat.add(~Link, Links.pair(l, p), 1n, Link.new(1n, 2n, m, q))
++def Links.nested(l: R.Links, m: R.Links) -> Links():
++  Tn.Tree.nat.add(~Link, Links.pair(l), 1n, Link{1n, 2n, m})
+ 
+@@ -103,3 +104,3 @@
+   match l:
+-    case Some{Link{+a, +b, R.Links{out, back}, _, _}}:
++    case Some{Link{+a, +b, R.Links{out, back}}}:
+       Routes.set(Routes.set(m, a, b, out), b, a, back)
+@@ -119,59 +120,8 @@
+ 
+-type Pick is Data:
+-  Pick{link: Link, answer: H.Answer}
+-
+-def Waits.head(waiting: List<&2, H.Waits>) -> Maybe<&2, Bool>:
+-  match waiting:
+-    case Nil{}:
+-      None{}
+-    case Con{H.Waits{lost}, _}:
+-      Some{lost}
+-
+-def Link.decide(l: Link, d: H.Decision) -> Pick:
+-  match l d:
+-    case Link{a, b, r, H.Policy{+cs, ws, os, ls}, rest} H.Decision.choice{}:
+-      Pick{Link{a, b, r, H.Policy{H.List.rest(~Bool, cs), ws, os, ls}, rest}, H.Answer.bit{List.head(&2, Bool, cs)}}
+-    case Link{a, b, r, H.Policy{cs, +ws, os, ls}, _} H.Decision.join{}:
+-      next = Maybe.default(&2, List<&2, H.Waits>, List.head(&2, List<&2, H.Waits>, ws), Nil{})
+-      Pick{Link{a, b, r, H.Policy{cs, H.List.rest(~List<&2, H.Waits>, ws), os, ls}, next}, H.Answer.ok{}}
+-    case Link{a, b, r, p, +rest} H.Decision.wait{}:
+-      Pick{Link{a, b, r, p, H.List.rest(~H.Waits, rest)}, H.Answer.bit{Waits.head(rest)}}
+-    case Link{a, b, r, H.Policy{cs, ws, +os, ls}, rest} H.Decision.order{}:
+-      Pick{Link{a, b, r, H.Policy{cs, ws, H.List.rest(~Bool, os), ls}, rest}, H.Answer.bit{List.head(&2, Bool, os)}}
+-    case Link{a, b, r, H.Policy{cs, ws, os, +ls}, rest} H.Decision.loss{}:
+-      Pick{Link{a, b, r, H.Policy{cs, ws, os, H.List.rest(~Bool, ls)}, rest}, H.Answer.bit{List.head(&2, Bool, ls)}}
+-
+-def Link.reach(l: Link) -> R.Links:
+-  match l:
+-    case Link{_, _, r, _, _}:
+-      r
+-
+-def Link.pick(l: Maybe<&2, Link>, request: H.Request) -> Maybe<&2, Pick>:
+-  match l request:
+-    case Some{+link} H.Request.links{_}:
+-      Some{Pick{link, H.Answer.links{Link.reach(link)}}}
+-    case Some{link} H.Request.decision{_, d}:
+-      Some{Link.decide(link, d)}
+-    case _ _:
+-      None{}
+-
+-type Chosen is Data:
+-  Chosen{links: Links(), answer: H.Answer}
+-
+-def Links.with(links: Links(), key: Nat, value: Pick) -> Chosen:
+-  match value:
+-    case Pick{l, answer}:
+-      Chosen{Tn.Tree.nat.add(~Link, links, key, l), answer}
+-
+-def Links.at(+links: Links(), +key: Nat, q: H.Request) -> Maybe<&2, Chosen>:
+-  Maybe.map(&2, Pick, Chosen, pair => Links.with(links, key, pair), Link.pick(Tn.Tree.nat.get(~Link, links, key), q))
+-
+-def Links.choose(t: Links(), +q: H.Request) -> Maybe<&2, Chosen>:
+-  match q:
+-    case H.Request.links{k}:
+-      Links.at(t, k, q)
+-    case H.Request.decision{k, _}:
+-      Links.at(t, k, q)
+-    case _:
+-      None{}
++# the answer to a request about a link, for its reach and the next decision
++def Link.answer(l: Maybe<&2, Link>, q: H.Request, yes: Bool) -> H.Answer:
++  match l q:
++    case Some{Link{_, _, reach}} H.Request.links{_}: H.Answer.links{reach}
++    case Some{_} H.Request.decision{_, _}: H.Answer.bit{yes}
++    case _ _: H.Answer.unsupported{}
+ 
+
+---- storage.bend
+@@ -16,3 +16,3 @@
+ type Env<-X: Data, -Y: Data> is Data:
+-  Env{plan: Plan<X, Y>, links: C.Links(), mem: Mail<Y>, queue: List<&2, Y>, seen: List<&2, Y>}
++  Env{plan: Plan<X, Y>, net: C.Net, mem: Mail<Y>, queue: List<&2, Y>, seen: List<&2, Y>}
+ 
+@@ -56,10 +56,21 @@
+ 
+-def picked(~X: Data, ~Y: Data, e: Env<X, Y>, c: Maybe<&2, C.Chosen>) -> H.Response<Env<X, Y>>:
+-  match e c:
+-    case Env{p, _, m, rs, qs} Some{C.Chosen{l, a}}: H.Response{Env{p, l, m, rs, qs}, a}
+-    case state None{}: H.Response{state, H.Answer.unsupported{}}
++# the next decision
++def decided(~X: Data, ~Y: Data, e: Env<X, Y>, more: Bool -> Env<X, Y> -> H.Response<Env<X, Y>>) -> H.Response<Env<X, Y>>:
++  match e:
++    case Env{p, C.Net{ls, Nil{}}, m, rs, qs}: more(False{})(Env{p, C.Net{ls, Nil{}}, m, rs, qs})
++    case Env{p, C.Net{ls, Con{yes, fate}}, m, rs, qs}: more(yes)(Env{p, C.Net{ls, fate}, m, rs, qs})
+ 
+-def prepare(~X: Data, ~Y: Data, roles: Tr.Tree<Maybe<&2, X>>, +links: C.Links(), ordinary: X, fuel: Nat, i: Y, +rs: List<&2, Y>) -> Env<X, Y>:
++def link(~X: Data, ~Y: Data, e: Env<X, Y>, k: Nat) -> Maybe<&2, C.Link>:
++  match e:
++    case Env{_, C.Net{ls, _}, _, _, _}: Tn.Tree.nat.get(~C.Link, ls, k)
++
++def picked(~X: Data, ~Y: Data, +e: Env<X, Y>, +q: H.Request) -> H.Response<Env<X, Y>>:
++  match q:
++    case H.Request.links{k}: H.Response{e, C.Link.answer(link(~X, ~Y, e, k), q, False{})}
++    case H.Request.decision{+k, _}: decided(~X, ~Y, e, yes => g => H.Response{g, C.Link.answer(link(~X, ~Y, e, k), q, yes)})
++    case _: H.Response{e, H.Answer.unsupported{}}
++
++def prepare(~X: Data, ~Y: Data, roles: Tr.Tree<Maybe<&2, X>>, +links: C.Links(), fate: List<&2, Bool>, ordinary: X, fuel: Nat, i: Y, +rs: List<&2, Y>) -> Env<X, Y>:
+   routes = C.Routes.of(links, Tr.Tree.none{})
+-  Env{Plan{roles, routes, ordinary, fuel, i, rs}, links, Mail{C.Table.new(), Tr.Tree.none{}}, rs, Nil{}}
++  Env{Plan{roles, routes, ordinary, fuel, i, rs}, C.Net{links, fate}, Mail{C.Table.new(), Tr.Tree.none{}}, rs, Nil{}}
+ 
+@@ -68,8 +79,8 @@
+ 
+-def pair(~X: Data, ~Y: Data, a: X, b: Maybe<&2, X>, l: R.Links, p: H.Policy, ordinary: X, fuel: Nat, i: Y, rs: List<&2, Y>) -> Env<X, Y>:
+-  prepare(~X, ~Y, roles(~X, a, b), C.Links.pair(l, p), ordinary, fuel, i, rs)
++def pair(~X: Data, ~Y: Data, a: X, b: Maybe<&2, X>, l: R.Links, fate: List<&2, Bool>, ordinary: X, fuel: Nat, i: Y, rs: List<&2, Y>) -> Env<X, Y>:
++  prepare(~X, ~Y, roles(~X, a, b), C.Links.pair(l), fate, ordinary, fuel, i, rs)
+ 
+-def nested(~X: Data, ~Y: Data, a: X, b: Maybe<&2, X>, c: Maybe<&2, X>, l: R.Links, p: H.Policy,
+-  m: R.Links, q: H.Policy, ordinary: X, fuel: Nat, i: Y, rs: List<&2, Y>) -> Env<X, Y>:
++def nested(~X: Data, ~Y: Data, a: X, b: Maybe<&2, X>, c: Maybe<&2, X>, l: R.Links,
++  m: R.Links, fate: List<&2, Bool>, ordinary: X, fuel: Nat, i: Y, rs: List<&2, Y>) -> Env<X, Y>:
+   slots = Tn.Tree.nat.set(~Maybe<&2, X>, ~None{}, roles(~X, a, b), 2n, c)
+-  prepare(~X, ~Y, slots, C.Links.nested(l, p, m, q), ordinary, fuel, i, rs)
++  prepare(~X, ~Y, slots, C.Links.nested(l, m), fate, ordinary, fuel, i, rs)
+
+---- packet.bend
+@@ -16,5 +16,2 @@
+ 
+-def Cut.checked(+head: T.Bytes(), tail: T.Bytes()) -> Maybe<&2, Cut>:
+-  Bool.pick(Maybe<&2, Cut>, H.Part.short(head), Some{Cut{head, tail}}, None{})
+-
+ def Cut.take(n: Nat, bs: T.Bytes(), rev: T.Bytes()) -> Maybe<&2, Cut>:
+@@ -22,3 +19,3 @@
+     case 0n rest:
+-      Cut.checked(List.reverse(&2, Word(8n), rev), rest)
++      Some{Cut{List.reverse(&2, Word(8n), rev), rest}}
+     case 1n+m Con{b, rest}:

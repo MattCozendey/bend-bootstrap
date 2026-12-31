@@ -1,0 +1,111 @@
+Question for the supervisor. Track 1c. Old and new under every ~limits: Cfg.Limits.
+No law, premise, layout, bound, number, compiler output criterion or target test changes.
+The same natural numbers are encoded by an arbitrary-length binary word. Every old natural has
+a binary expansion; there is no U32 limit on the fields. Each new record decodes pointwise by
+Word.to_nat to an old one. Count.of is merely the convenience constructor used for the current
+targets. Count.of(x) decodes by the same definition as U32.to_nat(x). No wrap or truncation.
+
+Why. Direct U32.to_nat in the old Nat record caused exhausted template keys on both targets.
+Direct Nat literals at 48b23c11 emit, but stock REACH WASM compiler book is 42152844 bytes vs
+8016544 before 1c. One related proof sample adds 43247360 bytes at join.has/go.has. A scratch
+projection at each limit use cuts the compiler to 9356756 and the proof to 1398718. Of the
+remaining compiler increase 665274 bytes are just Tune.limits, 461622 the projected unary
+Nats. The binary representation addresses both without restricting the settings. We would
+measure compiler output and keep the change only if beneficial and valid.
+
+src/Compiler/shared.bend
+Old
+import Base
+
+# Limits on the work and the code size of the optimizer.
+
+type Inline is Data:
+  Inline{body: Nat, term: Nat, recursive: Nat, recursive_term: Nat}
+
+type Template is Data:
+  Template{names: Nat, visits: Nat, read: Nat, memos: Nat}
+
+type Calls is Data:
+  Calls{literal: Nat, copy: Nat, frames: Nat, jump: Nat, closed: Nat, short: Nat}
+
+type Search is Data:
+  Search{held: Nat, data: Nat, closure: Nat, row: Nat, node: Nat, arm: Nat}
+
+type Budget is Data:
+  Budget{block: Nat, recall: Nat, guess: Nat, cases: Nat}
+
+type Cost is Data:
+  Cost{growth: Nat, growth_rate: Nat, acts: Nat, act_rate: Nat}
+
+type Limits is Data:
+  Limits{inline: Inline, template: Template, calls: Calls, search: Search, budget: Budget, cost: Cost, scope: Nat, join: Nat}
+
+New
+import Base
+
+# Limits on the work and the code size of the optimizer.
+
+def Count() -> Data:
+  Sigma<&2, &2, Nat, n => Word(n)>
+
+def Count.of(x: U32) -> Count():
+  match x:
+    case U32{w}:
+      (32n, w)
+
+type Inline is Data:
+  Inline{body: Count(), term: Count(), recursive: Count(), recursive_term: Count()}
+
+type Template is Data:
+  Template{names: Count(), visits: Count(), read: Count(), memos: Count()}
+
+type Calls is Data:
+  Calls{literal: Count(), copy: Count(), frames: Count(), jump: Count(), closed: Count(), short: Count()}
+
+type Search is Data:
+  Search{held: Count(), data: Count(), closure: Count(), row: Count(), node: Count(), arm: Count()}
+
+type Budget is Data:
+  Budget{block: Count(), recall: Count(), guess: Count(), cases: Count()}
+
+type Cost is Data:
+  Cost{growth: Count(), growth_rate: Count(), acts: Count(), act_rate: Count()}
+
+type Limits is Data:
+  Limits{inline: Inline, template: Template, calls: Calls, search: Search, budget: Budget, cost: Cost, scope: Count(), join: Count()}
+
+# Project a single count at compile time so only its value goes into the program.
+def limit(~c: Count()) -> Nat:
+  (n, w) = c
+  Word.to_nat(n, w)
+
+src/Targets/Wasm/tuning.bend and src/Targets/Spirv/tuning.bend
+Old
+def limits() -> Cfg.Limits:
+  Cfg.Limits{
+    Cfg.Inline{240n, 600n, 24n, 48n},
+    Cfg.Template{512n, 100000n, 64n, 8n},
+    Cfg.Calls{64n, 8n, 12n, 38n, 64n, 100n},
+    Cfg.Search{48n, 64n, 96n, 400n, 24n, 24n},
+    Cfg.Budget{256n, 10000n, 400n, 8n},
+    Cfg.Cost{1000n, 8n, 100000n, 1000n},
+    1024n, 24n}
+
+New
+def limits() -> Cfg.Limits:
+  Cfg.Limits{
+    Cfg.Inline{Cfg.Count.of(240), Cfg.Count.of(600), Cfg.Count.of(24), Cfg.Count.of(48)},
+    Cfg.Template{Cfg.Count.of(512), Cfg.Count.of(100000), Cfg.Count.of(64), Cfg.Count.of(8)},
+    Cfg.Calls{Cfg.Count.of(64), Cfg.Count.of(8), Cfg.Count.of(12), Cfg.Count.of(38), Cfg.Count.of(64), Cfg.Count.of(100)},
+    Cfg.Search{Cfg.Count.of(48), Cfg.Count.of(64), Cfg.Count.of(96), Cfg.Count.of(400), Cfg.Count.of(24), Cfg.Count.of(24)},
+    Cfg.Budget{Cfg.Count.of(256), Cfg.Count.of(10000), Cfg.Count.of(400), Cfg.Count.of(8)},
+    Cfg.Cost{Cfg.Count.of(1000), Cfg.Count.of(8), Cfg.Count.of(100000), Cfg.Count.of(1000)},
+    Cfg.Count.of(1024), Cfg.Count.of(24)}
+
+Ordinary field selectors in Face, Build, Drive and Select that projected Nat now project
+Cfg.Count(). The selection is evaluated as Cfg.limit(~Selector(limits)); e.g. Abs.fuel(limits)
+becomes Cfg.limit(~Abs.fuel(limits)). Node.room, Growth.of and Acts.of also have a dynamic
+argument. They take the existing limits argument at compile time and project their fields the
+same way. Existing law texts remain exact, including each ~limits: Cfg.Limits. Use this for
+both targets and check every current specialization again.
+NEEDS SUPERVISOR: May 1c store each optimizer limit as an arbitrary-width word and specialize each projected count exactly as above?

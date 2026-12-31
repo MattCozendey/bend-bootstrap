@@ -1,0 +1,150 @@
+Lanes gate and Pair gate. Proposal, round 1. Nothing is built. No compiler, GPU program or test ran for it.
+Marks: (M) measured, with its source. (R) read in the source, not run. (G) my guess, to be measured at the first run.
+(V4) needs a part of approve-3b-v4.txt, which is not approved.
+
+0. A FINDING THAT COMES BEFORE BOTH GATES (R)
+Nc.Fork.of (joined, Native/calls.bend) sees a fork only when Flow evaluates tup{q, exp, exp}: a pair of two calls that wait.
+Step.fork of the pair (approve-3b-v3.txt 1495) uses it too. From the source, no normal program gives that value:
+- a b = f(x) g(y), the parallel form of Bend, becomes two nested lets (Front/Parse/flat.bend, Lets.make). Naive runs a let
+  with a frame, then the next one (Let.live). No pair and no waiting call exists.
+- (f(x), g(y)) and Node{f(l), f(r)} run each part with a frame too (Tup.out). The raw form with exp is taken only for a dead
+  argument (App.out: Code.pick(dead, cx, rx)). And in Node{f(l), f(r)} the second part is a chain that ends in a label (Val.two).
+So a_fork_needs_both_calls is true, but it seems to speak of no compiled program, and then no lane and no helper gets work.
+I found no note that says who emits this form. Both gates below fail until that is solved, and that is right.
+All gate programs use a b = f(x) g(y): 19 of the 20 upstream programs in bench/runtime and demos/pure_* have it (searched).
+
+1. SHARED PARTS
+Programs, in src/Targets/shared/tests/progs/. Each main reads its numbers from the input bytes, so nothing folds at compile time.
+work.bend, equal leaves in two shapes. Each leaf also makes garbage that only it sees.
+  type Got is Data:                                        def join(a: Got, b: Got) -> Got:
+    Got{mix: U32, leaves: U32}                               match a b:
+  def one() -> U32:                                            case Got{x, m} Got{y, k}:
+    1                                                            Got{U32.add(U32.mul(x, 2654435761), y), U32.add(m, k)}
+  def fill(n: Nat, +s: U32) -> List<&2, U32>:              def even(+d: Nat, +n: Nat, +i: U32) -> Got:
+    match n:                                                 match d:
+      case 0n:                                                 case 0n:
+        Nil{}                                                    leaf(n, i)
+      case 1n+p:                                               case 1n+p:
+        Con{s, fill(p, U32.add(U32.mul(s, 1664525), 1))}         a b = even(p, n, U32.shl(i)) even(p, n, U32.inc(U32.shl(i)))
+  def leaf(n: Nat, i: U32) -> Got:                               join(a, b)
+    Got{fold(fill(n, i), 0), one()}                        chain(d, n): the same with a b = leaf(n, U32.from_nat(p)) chain(p, n)
+  fold(xs, acc) is acc * 31 + x over the list. The output is mix and leaves, 8 bytes.
+keep.bend, much data that survives. build(d) makes a tree of 2^d leaves. turn(t) gives Node{a, b} from a b = turn(r) turn(l), and
+  at a leaf v * 1664525 + 1. It runs R rounds of turn, then folds the tree as join does. Each cell of the last tree is read,
+  and each one comes from a cell of each round before, so one wrong copy changes the result.
+share.bend, one value that is handed over again and again. It has a tree of 2^d leaves. Each round does
+  a b = look(t, i) look(t, j), then writes a + b at one leaf: d + 1 new nodes. Second mode: 30 times t = Node{k, t, t}, so 2^30
+  leaves in 31 nodes, and look hashes the k on two paths. Third mode: the right call builds that value and main looks in it.
+bitonic.bend, 8 lines around bend/bench/runtime/tree-bitonic/main.bend, with the depth from the input.
+From src/Compiler/tests/progs: deep and count, which have no parallel let.
+Expected results: plain TypeScript with Math.imul, arrays, reverse and sort. No compiler, model or engine of ours. For bitonic I
+  tried this in node: it gives 971629740 at depth 8 and 3787129428 at depth 23, the values that upstream names (M).
+How work is measured: with a fixed number of turns N for each dispatch, T(k) = dispatches x N on k lanes. It has no noise and is
+  counted by the host, not by the program. Idle lanes cannot make it smaller. A slower one-lane path cannot help
+  either: the 2% against main (handoff section 8) catches that.
+
+2. LANES GATE: bun src/Targets/Spirv/tests/lanes.ts WORK
+L1 Right results. work (both shapes), keep, share and bitonic on 1, 2, 8, 32 and 128 lanes, and with a count that changes at each
+   dispatch (1, 8, 1, 128, 2, ...), with N = 500 and N = 2000. Fails on any other byte. Counts: owner answer 5 and question 14.
+   Catches lost, doubled or swapped results (mix depends on the order) and lanes that do not come back.
+L2 Real work on many lanes. work with 64 leaves of about 16 dispatches each. Fails when T(k) > 2 x (T(1)/k + L), for k = 8 and 32.
+   L is the longest path: one leaf, and 2 dispatches for each fork level (give, take back). For even at k = 8: at most about 312
+   dispatches, one lane needs 1024. Two busy lanes need 512 or more, so they fail. The 2 is half of the ideal: the prototype
+   reached 79% and 65% at 8 lanes, 56% and 62% at 32 (M, collector-results.txt, 4096 rows, Intel and NVIDIA).
+   chain has the limit 544 of 1024. It catches a split that is fixed at the start: that leaves nearly all work in one lane.
+L3 Together after a collection. keep with --max-pages = (smallest for one lane) + 96, which is 12 pages for each of 8 lanes: the
+   prototype took 97 pages in all with nurseries of 128 KiB (M). R is so large that the program makes at least 2 times
+   that memory (words of counters.ts on the WASM module). Same limit as L2 at k = 8. A run that goes on alone after its first
+   collection needs at least 56% of T(1) and fails. The script stops with an error when its own numbers would let that pass.
+L4 Tried by default. work with no option and an empty cache folder. Fails when no dispatch had more than one lane.
+   On both real GPUs also: the median time must be at most 50% of the one with --groups 1 (question 2).
+L5 No loss without gain. Without an option: deep and count must use one lane in each dispatch (CI). On the real GPUs deep, count and
+   work with 1024 empty leaves take at most 102% of --groups 1. 11 pairs in turn, medians, runs of 100 ms or more, as in
+   approve-2b-tests.txt. Catches a trial that is too long, and lanes for tiny calls.
+L6 Little memory. Search the smallest --max-pages where one lane ends well (keep, small). With that number and 2, 8, 32 and 128 lanes:
+   the same bytes. With one page less: the same bytes or out of memory, never another end. Owner question 14.4.
+L7 Handing over between lanes costs what is new. share at d = 8 and d = 12 on 8 lanes. Cost of a later round = (T at 20 rounds - T
+   at 4 rounds) / 16. Fails when d = 12 costs more than 2 times d = 8. New nodes grow 1.44 times (9 to 13), all nodes 16 times.
+L8 Stops of all lanes. work with n and 4n. Private collections must grow at least 3 times, stops of all lanes by at most 2. Owner
+   question 21.3. This is the only number that the program itself must report. See question 8.
+Only reported: time for each lane count, dispatches, lanes used by default and when the trial ended, pages, stops, private
+   collections, pause and collection time at 8 and 128 lanes, all counts of bitonic.
+Lazy or cheating ways, and what stops them
+- Lanes start and stop at once, or spin: T stays at T(1), L2. All lanes do the same work and one result is used: the same.
+- Only the first fork is split: 2 lanes at most, L2. A counter in the program says "all busy": no limit but L8 trusts one.
+- Lanes only with an option: L4. Lanes only until the first collection: L3. Always many lanes: L5.
+- The gate programs are known by name or shape: the script picks depth, n and seed at random for L1 and prints them.
+  This cannot be ruled out fully. Bitonic is not ours, and the closed programs of real.ts stay with the supervisor.
+
+3. PAIR GATE: bun src/Targets/Pair/tests/gate.ts WORK. WASM is main, SPIR-V is the helper. (V4) for all host parts
+The main idea: a second book, equal but for one() = 2. The script packs the main module of the first book with the helper module of
+  the second one (Bytes.pack and unpack are released). Then leaves - 64 is the number of leaves that the helper did AND
+  that main used. No counter of the host or of the program is trusted for this. mix must stay right.
+P1 Right results. work, keep, share and bitonic: WASM alone, SPIR-V alone and the pair give the expected bytes. The pair runs with
+   every reach that the machine has, and with Never and N = 500. For this pair only Never exists today (handoff section 2).
+P2 The helper works and main uses it. work even, 64 leaves, all offers taken, waits allowed, the helper starts when main comes to its
+   first join. Fails when leaves - 64 < 48. The first offer alone is 32 leaves, so 32 is what "one open call at a time" gives.
+   48 needs two open calls. The ideal is 63. Catches: never used, answers thrown away, main does the work again.
+P3 Main does not wait without need. (a) The test holds the first helper step until main comes to its first join. When main stops
+   earlier, neither goes on, and the limit of 20 s fails the run. Catches lockstep. (b) The helper never ends its step and the
+   list of waits is empty: the right result, and leaves = 64.
+P4 A hand-over costs what is new. share at d = 8 and d = 12, cost of a later round as in L7, for three numbers: bytes copied in both
+   directions, instructions of main (counters.ts, exact) and GPU dispatches. Each at most 2 times. Then one single round:
+   dispatches at d = 12 at most 2 times those at d = 8, with 16 times the bytes. Catches one byte or one block for each step.
+P5 Sharing stays. The value of 2^30 leaves: at most 31 x 64 + 256 bytes for the first hand-over, at most 256 for the same value again.
+   In both directions. 31 nodes: owner question 18.4. 64 bytes for a node: enough_memory (handoff section 6). 256: arguments.
+P6 A failed helper changes nothing. No GPU, module refused, lost with an open call, lost after an answer, helper out of memory: the
+   right bytes each time. For work with 2 leaves, lost at the join: main runs at most 1.25 times the instructions of main
+   alone. A second run from the start costs 1.5 or more. A right call with no result: the pair ends with no_result, as main alone.
+P7 Little memory. The script writes a maximum into the memory section of the main module and searches the smallest one where main alone
+   ends well (keep, small). The pair with the same maximum gives the same bytes. Owner question 18.5.
+P8 By default not slower. On the real GPUs: work (large, and with empty leaves), deep and count at most 102% of WASM alone, as in L5.
+P9 A pair with shared memory. P1, P2 and P5 on the small second instance (question 6). Payload bytes copied must be 0: the
+   approved law handover_keeps_the_current_value says that reach never copies.
+Only reported: time of the pair and of each side, bytes and hand-overs, second runs and their time in P7, waits, offers taken.
+Not here, because the comparison of model and host in approve-3b-v4.txt has it: answers in another order, a key used again after a
+   refused offer, a pair in a pair, replay with a wrong request, order of events. That test reads counters of the host
+   (realHelperAnswersUsed). This gate measures from outside. I would keep both, each with its own cases.
+Lazy or cheating ways, and what stops them
+- The helper runs, main ignores it or does the work again: P2. A trivial call is handed over: it holds no leaves, P2.
+- The whole program runs on the helper: main must reach its first join before the helper starts, P3 (a).
+- The whole value is sent each time, or walked by main to find what is new: P4, bytes and instructions.
+- A failure starts main again, and hides it: P6. A pair that is right only with much memory: P7.
+
+4. WHERE AND HOW LONG
+CI, Linux, only software drivers: one new step in the job spirv after "Compare SPIR-V against WASM". Lavapipe runs all but the time limits
+  (L4 second part, L5 second part, P8). SwiftShader runs L1, L6 and P1 only. The Windows runner has no driver, so nothing there.
+  L2, L3, L4 (first part) and L7 are exact in CI, because they count turns and not time.
+Both real GPUs of the PC: the same two commands with SPV_DEVICE=Intel and SPV_DEVICE=NVIDIA and TIMES=1, nothing beside them. Only there:
+  every time limit, L3 as the high-survival test on both GPUs (owner question 10.5), real weak memory order, short steps under WDDM.
+  A real loss of the device is not provoked. The host callback reports one.
+Time: the compare step takes 44 s and 67 s in CI for 46 runs on two drivers with all compiling (M, last two CI runs). One lane does
+  about 0.8 M turns/s on Intel and 3.5 M/s on NVIDIA (M, baseline logs). work has 2 M turns, keep about 7 M (G).
+  Lanes 60 to 90 s, Pair 60 to 90 s for each driver (G), about 2 minutes more for each real GPU with TIMES=1 (G).
+Memory: one run at a time. Under 1 GB (G), one light slot of 3400M is the limit.
+
+5. FILES
+New: src/Targets/shared/tests/progs/{work,keep,share,bitonic}.bend. src/Targets/shared/tests/gates.ts: expected results, build of a
+  program, run of the host, search of the smallest memory. src/Targets/Spirv/tests/lanes.ts. src/Targets/Pair/tests/gate.ts.
+Changed: src/Targets/Spirv/tests/compare.ts gives its build and host code to gates.ts, with the same cases and output.
+  .github/workflows/milestones.yml: one step. No .md file.
+Reused: getArgs, run, runModule, getOutcome, SEED and isKept (Shared/shared.ts), getWorker and getCounted (Compiler/bench), u32_bytes
+  (bench/shared.bend), tools/compile.ts. The compiler for SPIR-V is built once for each WORK and used by all three scripts.
+Needed from track 3a in spvhost: --turns N (fixed), --rounds LIST (turns and count for each dispatch, the Round of the model),
+  no --groups means that the product chooses (today it means 1), and --stats as one JSON line with counts for each dispatch.
+Needed from track 3b (V4): a host that takes the two modules, the policy and the reach from the caller, lets the test hold a helper step,
+  and gives bytes copied in each direction. If the names in version 4 change, only gate.ts changes. The limits do not.
+What does not depend on version 4: section 1, the whole Lanes gate, and the text of P1, P2 and P4 to P8.
+
+6. QUESTIONS (my advice after each)
+1. The finding of section 0: who makes the compiler offer a b = f(x) g(y)? Do Node{f(l), f(r)} and h(f(x), g(y)) have to work too?
+   Advice: first one check by the lead that counts Fork.of over a run of bitonic. The parallel let is the must for the gates.
+2. L4: is "faster" at most 50% of the one-lane time? Advice: yes. The prototype needed 16% and 19% at 8 lanes (M).
+3. Q12 asks for no speedup in CI. L2 asks for a spread of turns, not of time. Is that allowed? Advice: yes, no other exact proof exists.
+4. May I ask track 3a for the host options of section 5, or do you? main.rs is their file.
+5. Must the pair ever be faster than WASM alone on a real GPU? Advice: only report it. One lane is about 100 times slower (REWRITE.md).
+6. Which is the second instance with shared memory? Nobody has named it. Advice: WASM + WASM in one process, between steps.
+7. The comparison test in version 4 and this gate: keep both, split as in section 3? Advice: yes.
+8. L8: a limit, or only a report as question 21.3 says? Advice: a limit. The answer calls growth "wrong".
+9. Is the changed helper module (one() = 2) fine as a test? It breaks the premise of the pair on purpose. Advice: yes, only in gate.ts.
+10. SwiftShader only for L1, L6 and P1, to stay near a minute? Advice: yes.

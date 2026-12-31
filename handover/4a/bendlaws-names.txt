@@ -1,0 +1,112 @@
+DRAFT, NOT CHECKED AGAINST THE BOOK. frozen/laws.txt: old name, new name, what is compared. For the supervisor to read before the owner freezes.
+What BendLaws.lean compares for a line: a hash of the type of the law, and of the type and the body of every def that this type reaches. Of a program in the line it takes the type only.
+No old line is dropped without a law that says it: 12 old lines become 8, because WASM lines 5 and 6 are parts of one law right, and SPIR-V lines 8 to 11 of the other.
+The new fingerprints are NOT computed yet. The new names of the programs are from a map by hand (t4-review/bendlaws.json.map.json); a name that the law does not reach makes the script stop, so take it out then.
+
+1. OLD  Solver/Program/proofs/main: law_seals   d3c12dbb3b9dd683
+   NEW  Solver/Program/proofs/main: law_seals
+   WHY  the same law. Its statement changed only through Unpack.part. seals.bend: seals.old (main's from ours), seals.new (the other way)
+   PROGRAMS (old => new; one name = the same)
+      Solver/Program/proofs/main: reply
+2. OLD  Solver/Program/proofs/main: law_part   7474a7591611f214
+   NEW  Solver/Program/proofs/main: law_part
+   WHY  the same law. seals.bend: part.old, part.new
+   PROGRAMS (old => new; one name = the same)
+      Solver/Program/proofs/main: reply
+3. OLD  Solver/Core/proofs/seal_proof: Law.Seals   c5a1c38abd6d5d19
+   NEW  Solver/Core/proofs/seal_proof: Law.Seals
+   WHY  the same text
+   PROGRAMS (old => new; one name = the same)
+      Solver/Core/impl: Core.run
+      Solver/Core/impl: Core.first
+      Solver/Core/impl: Core
+4. OLD  Front/Gate/proof: Law.Module.Seals   87f135b43ab3c309
+   NEW  Front/Gate/proof: Law.Module.Seals
+   WHY  the same law. proof_gate.bend, both ways
+   PROGRAMS (old => new; one name = the same)
+      Front/Gate/impl: Gate.main
+5. OLD  Compiler/Wasm/spec: no_wrong_result   d98373f2979638c9
+   NEW  Targets/Wasm/spec: right
+   WHY  first part of right (NoWrongTrace). proof_wasm.bend: old_wasm.no_wrong_result. The step from Compiler.compile to Bytes.build is asked by compilerLaw (Trusted.lean)
+   PROGRAMS (old => new; one name = the same)
+      Compiler/Wasm/impl: Compiler.compile => Targets/Wasm/Build/impl: Bytes.build
+6. OLD  Compiler/Wasm/spec: no_wrong_trace   2486ec9c7f111690
+   NEW  Targets/Wasm/spec: right
+   WHY  first part of right. proof_wasm.bend: old_wasm.no_wrong_trace
+   PROGRAMS (old => new; one name = the same)
+      Compiler/Wasm/Build/impl: Bytes.build => Targets/Wasm/Build/impl: Bytes.build
+7. OLD  Compiler/Wasm/Build/spec: every_function_has_the_right_origin   d69d54d95eef16ae
+   NEW  Targets/Wasm/Build/spec: every_function_has_the_right_origin
+   WHY  the same law. proof_origin.bend, both ways
+   PROGRAMS (old => new; one name = the same)
+      Compiler/Wasm/Build/impl: Book.build => Targets/Wasm/Build/impl: Book.build
+      Compiler/Build/impl: Defs.of
+      Compiler/Build/impl: Known
+      Compiler/Build/impl: Known.of => Compiler/Build/impl: Known.of.qv_1
+      Compiler/Wasm/Build/impl: Known.out => Targets/Wasm/Build/impl: Known.out
+      Compiler/Wasm/Build/impl: Out => Targets/shared/walk: Out
+      Compiler/Wasm/Build/impl: Out.obj => Targets/shared/walk: Out.obj
+      Compiler/Build/impl: Start.funs
+      Compiler/Wasm/Build/impl: Status.runtime => Targets/Wasm/Build/impl: Status.runtime
+      Compiler/Wasm/Link/impl: Edit => Targets/Wasm/Link/impl: Edit
+      Compiler/Wasm/Link/impl: Linked => Targets/Wasm/Link/impl: Linked
+      Compiler/Wasm/Link/impl: Linked.empty => Targets/Wasm/Link/impl: Linked.empty
+      Compiler/Wasm/Link/impl: Linked.parts => Targets/Wasm/Link/impl: Linked.parts
+      Compiler/Wasm/Link/impl: Linked.rows => Targets/Wasm/Link/impl: Linked.rows
+      Compiler/Wasm/Link/impl: Linked.step => Targets/Wasm/Link/impl: Linked.step
+      Compiler/Wasm/Link/impl: Obj.bodies => Targets/Wasm/Link/impl: Obj.bodies
+      Compiler/Wasm/Link/impl: Part => Targets/Wasm/Link/impl: Part
+      Compiler/Wasm/Link/impl: Rows.none => Targets/Wasm/Link/impl: Rows.none
+      Compiler/Wasm/Link/impl: Runtime.with => Targets/Wasm/Link/impl: Runtime.with
+      Compiler/Wasm/Link/impl: Slot => Targets/Wasm/Link/impl: Slot
+      Compiler/Wasm/Link/impl: Step => Targets/Wasm/Link/impl: Step
+      Compiler/Wasm/Link/impl: Step.linked => Targets/Wasm/Link/impl: Step.linked
+      Compiler/Names/impl: Trie
+      Compiler/Names/impl: Trie.get
+      Compiler/Native/impl: Fun
+      Compiler/Native/impl: Status.memory
+      Compiler/Native/impl: Wd
+      Compiler/Wasm/Object/impl: Body => Targets/Wasm/Object/impl: Body
+      Compiler/Wasm/Object/impl: Body.filler => Targets/Wasm/Object/impl: Body.filler
+      Compiler/Wasm/Object/impl: Obj => Targets/Wasm/Object/impl: Obj
+      Compiler/Wasm/Object/impl: Obj.of => Targets/Wasm/Object/impl: Obj.of
+      Compiler/Wasm/Object/impl: Part => Targets/Wasm/Object/impl: Part
+      Compiler/Wasm/Object/impl: Parts.bytes => Targets/Wasm/Object/impl: Parts.bytes
+      Compiler/Wasm/Object/impl: Rows => Targets/Wasm/Object/impl: Rows
+      Compiler/Runtime/impl: Runtime.funs => Compiler/Runtime/impl: Runtime.funs.qv_1
+8. OLD  Compiler/Spirv/spec: no_wrong_trace   2892c9c580068743
+   NEW  Targets/Spirv/spec: right
+   WHY  first part of right. proof_spirv.bend: old_spirv.no_wrong_trace
+   PROGRAMS (old => new; one name = the same)
+      Compiler/Spirv/Build/impl: Bytes.build => Targets/Spirv/Build/impl: Bytes.build
+9. OLD  Compiler/Spirv/spec: no_other_failure   aa34062414353c78
+   NEW  Targets/Spirv/spec: right
+   WHY  second part of right (NoOtherFailure). proof_spirv.bend: old_spirv.no_other_failure
+   PROGRAMS (old => new; one name = the same)
+      Compiler/Spirv/Build/impl: Bytes.build => Targets/Spirv/Build/impl: Bytes.build
+10. OLD  Compiler/Spirv/spec: enough_memory   ac03dafb8c3bfed3
+   NEW  Targets/Spirv/spec: right
+   WHY  third part of right (EnoughMemory). proof_spirv.bend: old_spirv.enough_memory
+   PROGRAMS (old => new; one name = the same)
+      Compiler/Spirv/Build/impl: Bytes.build => Targets/Spirv/Build/impl: Bytes.build
+11. OLD  Compiler/Spirv/spec: in_subset   2dab3739e57fcddb
+   NEW  Targets/Spirv/spec: right
+   WHY  fourth part of right (InSubset). proof_spirv.bend: old_spirv.in_subset
+   PROGRAMS (old => new; one name = the same)
+      Compiler/Spirv/Build/impl: Bytes.build => Targets/Spirv/Build/impl: Bytes.build
+12. OLD  Front/Gate/spec: a_spirv_comes_from_a_good_part   67676995bd31511e
+   NEW  Front/Gate/spec: a_spirv_comes_from_a_good_part
+   WHY  the same law. proof_gate.bend
+   PROGRAMS (old => new; one name = the same)
+      Front/Gate/impl: Gate.main
+      Compiler/Spirv/impl: Compiler.compile => Targets/Spirv/impl: Compiler.compile
+
+PROPOSED LINES, with FINGERPRINT to be computed
+Solver_2f_Program_2f_proofs_2f_main_3a_law__seals Solver_2f_Program_2f_proofs_2f_main_3a_reply FINGERPRINT
+Solver_2f_Program_2f_proofs_2f_main_3a_law__part Solver_2f_Program_2f_proofs_2f_main_3a_reply FINGERPRINT
+Solver_2f_Core_2f_proofs_2f_seal__proof_3a_Law.Seals Solver_2f_Core_2f_impl_3a_Core.run,Solver_2f_Core_2f_impl_3a_Core.first,Solver_2f_Core_2f_impl_3a_Core FINGERPRINT
+Front_2f_Gate_2f_proof_3a_Law.Module.Seals Front_2f_Gate_2f_impl_3a_Gate.main FINGERPRINT
+Targets_2f_Wasm_2f_spec_3a_right Targets_2f_Wasm_2f_Build_2f_impl_3a_Bytes.build FINGERPRINT
+Targets_2f_Wasm_2f_Build_2f_spec_3a_every__function__has__the__right__origin Targets_2f_Wasm_2f_Build_2f_impl_3a_Book.build,Compiler_2f_Build_2f_impl_3a_Defs.of,Compiler_2f_Build_2f_impl_3a_Known,Compiler_2f_Build_2f_impl_3a_Known.of.qv_1,Targets_2f_Wasm_2f_Build_2f_impl_3a_Known.out,Targets_2f_shared_2f_walk_3a_Out,Targets_2f_shared_2f_walk_3a_Out.obj,Compiler_2f_Build_2f_impl_3a_Start.funs,Targets_2f_Wasm_2f_Build_2f_impl_3a_Status.runtime,Targets_2f_Wasm_2f_Link_2f_impl_3a_Edit,Targets_2f_Wasm_2f_Link_2f_impl_3a_Linked,Targets_2f_Wasm_2f_Link_2f_impl_3a_Linked.empty,Targets_2f_Wasm_2f_Link_2f_impl_3a_Linked.parts,Targets_2f_Wasm_2f_Link_2f_impl_3a_Linked.rows,Targets_2f_Wasm_2f_Link_2f_impl_3a_Linked.step,Targets_2f_Wasm_2f_Link_2f_impl_3a_Obj.bodies,Targets_2f_Wasm_2f_Link_2f_impl_3a_Part,Targets_2f_Wasm_2f_Link_2f_impl_3a_Rows.none,Targets_2f_Wasm_2f_Link_2f_impl_3a_Runtime.with,Targets_2f_Wasm_2f_Link_2f_impl_3a_Slot,Targets_2f_Wasm_2f_Link_2f_impl_3a_Step,Targets_2f_Wasm_2f_Link_2f_impl_3a_Step.linked,Compiler_2f_Names_2f_impl_3a_Trie,Compiler_2f_Names_2f_impl_3a_Trie.get,Compiler_2f_Native_2f_impl_3a_Fun,Compiler_2f_Native_2f_impl_3a_Status.memory,Compiler_2f_Native_2f_impl_3a_Wd,Targets_2f_Wasm_2f_Object_2f_impl_3a_Body,Targets_2f_Wasm_2f_Object_2f_impl_3a_Body.filler,Targets_2f_Wasm_2f_Object_2f_impl_3a_Obj,Targets_2f_Wasm_2f_Object_2f_impl_3a_Obj.of,Targets_2f_Wasm_2f_Object_2f_impl_3a_Part,Targets_2f_Wasm_2f_Object_2f_impl_3a_Parts.bytes,Targets_2f_Wasm_2f_Object_2f_impl_3a_Rows,Compiler_2f_Runtime_2f_impl_3a_Runtime.funs.qv_1 FINGERPRINT
+Targets_2f_Spirv_2f_spec_3a_right Targets_2f_Spirv_2f_Build_2f_impl_3a_Bytes.build FINGERPRINT
+Front_2f_Gate_2f_spec_3a_a__spirv__comes__from__a__good__part Front_2f_Gate_2f_impl_3a_Gate.main,Targets_2f_Spirv_2f_impl_3a_Compiler.compile FINGERPRINT

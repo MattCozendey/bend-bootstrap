@@ -1,0 +1,10 @@
+Windows free 6.569255E+09 B. bbmerge-c1a7bc0f5a7c4a5597a31a50c5b57b30 1200M. REPOS\bb-merge\coord-join. bash REPOS/bend-bootstrap/.cache/merge/coord-own.sh
+start 2026-12-30T22:06:00-03:00
+-rw-r--r-- 1 math math 17944134 Dec 30 22:06 work/zz.bendtt
+47
+[0 s] each session reads the book
+[3 s] 4532 defs to check in 1 threads, with shares of 4532 defs, whose work is 30 MiB
+a session read the book in 2.6 s
+[12 s] the solver finds 4532 of 4532 defs, with 1 threads
+exit 0 at 2026-12-30T22:06:46-03:00
+819453952

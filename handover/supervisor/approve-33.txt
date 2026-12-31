@@ -1,0 +1,53 @@
+Track 3c. Select concrete wire layouts at the entry points. No check, expected value or measurement changes.
+Proposed edits to the existing tests, for approval before use.
+
+src/Compiler/bench/edits.ts on 209232eb, imports only
+
+Old
+import {
+  compile,
+  getMade,
+  getModule,
+  getPieces,
+  getSession,
+  getSnapshot,
+  getTurn,
+  type Made,
+  type Pieces,
+  type Session,
+} from "../../Session/host.ts";
+
+New
+import {
+  compile,
+  getMade,
+  getModule,
+  getSession,
+  getSnapshot,
+  getTurn,
+  type Made,
+  type Pieces,
+  type Session,
+} from "../../Session/host.ts";
+import { getPieces } from "../../Targets/Wasm/host.ts";
+
+The first command still starts with getPieces(). The WASM adapter gives exactly the rows A,T,E,X,C,F,H,M in order, F counted by N and T,X,M by P. The same compile and getModule still receive and assemble every reply. All saved-state, fresh-byte and time checks stay unchanged.
+
+src/Targets/Spirv/tests/edits.ts on af7d8b23, import and initial rows only
+
+Old
+import { compile, getMade, getModule, getPieces, getSession, getTurn, type Pieces, type Session } from "../../../Session/host.ts";
+
+const getInitial = (): Pieces => {
+  const rows = getPieces();
+  return new Map(["M", "H", "F"].map((kind) => [kind, rows.get(kind)!]));
+};
+
+New
+import { compile, getMade, getModule, getSession, getTurn, type Pieces, type Session } from "../../../Session/host.ts";
+import { getPieces as getInitial } from "../host.ts";
+
+The SPIR-V adapter supplies the same M,H,F rows in order. F is counted by N. M and H are singletons, as the server never sends P. The previous M fallback count was 1 in the absence of P. No new behavior of the actual protocol. Q15, Q16 and Q22 checks, thresholds and measurements remain those already approved. The helper getInitial is now the import of the target adapter and all call sites remain.
+
+src/Session/host.ts now takes the layout of patch kinds and count fields explicitly. The current shared file is used as a library by both targets and does not qualify as a target entry point. A default there would keep a target-specific assumption in shared code. Keeping a private clone of the SPIR-V layout in its test could silently diverge from the product.
+NEEDS SUPERVISOR: 33. May 3c use the target adapters to initialize the same rows in both edit tests, as above?

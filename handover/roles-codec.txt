@@ -1,0 +1,64 @@
+HANDOVER roles-codec: proofs that the roles write and read fields and blocks as the law of the pair reads them (S2a, S2b), and that their functions are valid code (S1). 22:55.
+
+STATE
+ Branch merge/roles-codec, commit 85b94e72 (UNFINISHED), from 89abf452 of merge/3b-roles. Only new files, all in src/Targets/shared/roles/proofs, and src/Targets/Pair/body.bend, a copy
+ of 9613e8e9 (merge/3b-pair), byte for byte. Git should join it without a conflict.
+ NO LAW IS PROVEN. Nothing was judged by our own solver or on GitHub. What there is:
+  field_spec.bend   3 laws of S2a. Types pass the quick checker.
+  block_spec.bend   names.fine, block.write, block.writes, block.read, block.reads. All types passed the quick checker (38 ok) BEFORE names.fine got its premise Names.few; not checked since.
+  valid_spec.bend   codec.valid, block.valid, more.valid. Types pass the quick checker.
+  field_num.bend    digits of a field, bits against numbers. 34 ok, quick checker only.
+  field_put.bend    one byte more in the memory (state.put). 5 ok, quick checker only.
+  field_go.bend     the first byte of F.Field.put, and what is left; at most 5 bytes. NEVER CHECKED (its job got no slot).
+  field_write.bend  the proof of the law field.write. NEVER CHECKED in this form; preflight refused the form before it (a call of a later def), and I changed that.
+ In handover/roles-codec/: roles-codec-statement.txt (plain words, all laws, attacks), attacks.bend (25 ok, quick checker: put it into src/Targets/shared/roles/proofs to run it),
+ lawtypes.py and the check scripts.
+
+IN WORK (S2a)
+ 1. chk.sh on field_go.bend, then on field_write.bend, then block_spec.bend through lawtypes.py. Repair what fails.
+ 2. field_read.bend: the law field.read. The facts on numbers are ready in field_num: num.last (the test below 128), num.low (and 127), shifted, digit, quotient. The bytes come from By.byte.at of
+    turn_bytes.bend. INVARIANT for the loop: from v and m the code gives U32.from_nat(v + m * n), n the number of the field that is left. Sums: S.add, S.mul of Shared/proofs/sums.bend.
+    S.mul needs that its FIRST factor fits: for m * 128 take to_nat(m) as that factor, which always fits.
+ 3. field_size: Cd.Field.size against G.put.last and G.put.more, by the tests 128, 16384, 2097152, 268435456. Take the large numbers as U32 or by name (nums.bend), never as a Nat.
+ Then own.sh on the files, commit, report "S2a". Import the finished proofs from src/main.bend before a join, else no check of the whole book sees them.
+
+IDEAS
+ - Do.Does (gc_does.bend) is the form for a run of Native: a proof is the tuple of its words and tests, in the order of the instructions. Do.fun.run makes the run of the function from it.
+ - The memory after the bytes bs is S.Mem.with(bs, m, a) = Nt.Mem.put(Nt.Bytes.words(bs), m, a), an equation and no "some memory": so runs chain with no lemma on the memory.
+ - block.write, plan: a function on the TREE that the memory really has (with leaves for flat arrays), which gives the row of cells or none. Step 1: the Native code gives exactly this function. Step 2: a row that it gives
+   has no flat array, so the tree is Tree.of(x), and B.Body.go reads it as Val.sent(x). Both soundness (block.write) and block.writes come from it.
+   The stack needs a third kind of entry inside of the proof: flag 1, fields written, the word is next.
+   Induct on n (words that may still come) plus the entries, not on the value: push, last and next call each other in a loop.
+ - block.read, plan: induct on the words of the row. State: the stack of B.Got against the words of the Native stack, each held by its tree; new cells by Hp.up.cell and Hp.up.holds; at most one new word for each word of the row.
+   All values on the stack are parts of the last one, so they are good when it is. That needs a lemma of its own, from the end to the start.
+ - Name.tests (a tree on the bits of the numbers) needs that all numbers differ and have 24 bits: that is Names.fine. From label_laws.bend: number.flat, number.two, number.big, with Ll.Few.
+ - valid: Select/proofs/valid.bend turns is_valid into types; its bound is Call.limit() only, so a form for other bounds is needed.
+ TRAPS
+ - chk.sh does NOT check the types of laws. lawtypes.py SPEC OUT makes a def of each law; check OUT, then delete it.
+ - chk.sh trusts imports. "Checked" means own.sh or GitHub.
+ - `is` is a keyword; Pair is a name of Base. A def can not call a later one, also not through a law of the same file: hand the recursion on as an argument (Next in field_write.bend).
+ - Shell pipes hide the exit code of the check: read DONE ok/fail in the log. A job that got no slot has no log.
+ FACTS, computed by Bend
+ - Without "no list inside of a list" (Re.Val.is_good) block.read is false: the row of [5, nil] is read by the law as this list, and the cells hold 5. The law round of Select gives this premise for each value of a run.
+ - The writer gives none on a pair with room for two words, and the right block with room for three.
+ FACT, from reading only: with 2^23 + 1 labels that collide in 22 bits of their hash two labels have one number, and the writer would put the name of another label.
+
+OWED
+ To me, from 3b-roles: the commit with Names.are_few(ns) in names.bend (asked by Main.with; Prog.main gives None{}) and with Op.share around the child in Fun.read. Its author says that both are in his working copy.
+   Then: join merge/3b-roles. Prove Names.few(ns) from Names.are_few, so that no premise stays open. Add to block.read that the word of a child has no bit of one owner.
+ Changed since my base, in c22ff7c2 of merge/3b-roles: Fun.read(b, offer) and Block.funs(b, ns, offer) have one parameter more, the code for the tag 15. Main gives Bl.No(). block_spec, valid_spec and attacks.bend must follow.
+ By 3b-roles in its own proofs (S2): that Rt.alloc gives the room for cells, stack and table (2 words for each byte of the row), and that the words 24 to 1015 are free.
+ Open with the supervisor, asked by 3b-roles: whether the test Labels.fit of Spirv/Link moves into src/Targets/shared.
+
+DECISIONS
+ 134  the bytes of a block, version 4 (block-bytes.txt). Where it differs from body.bend and role.bend, the Bend text wins.
+ 174  the statements of S2a and S2b are approved, with the correction of names.fine; good values and "a list of one value goes over as this value" are fine; no word of a child keeps the bit of one owner.
+ 176  the build of the roles tests ns.labels and ns.frames for few collisions and gives nothing when it fails; names.fine is proven from that test.
+ Nothing on messages, tickets or commands is to be proven yet. No change to a law, a machine, executed code, a basal file or a .md file. No proof imports src/Targets/Pair/Model beyond impl.bend.
+ No ~ argument whose type mentions a function at ~limits or ~layout. After S2a: S2b, first block.write.
+
+RUN (from the root of the worktree; the scripts are in handover/roles-codec/, with REPOS in place of the folder of the checkouts: put them into .cache/merge of the worktree)
+ setup.sh    in WSL, once: makes the run copy outside of the tree and writes its path to .cache/merge/path
+ c.sh NAME FILE [REGEX]     preflight and chk.sh on a file of proofs/, through run.ps1. SLOT=-Small (1200 MB) was enough for all (at most 190 MB used)
+ own.sh FILE..     in WSL, through run.ps1 -Light: our own solver on a file and all that it imports. Not used yet
+ gh-check.sh roles-codec COMMIT     the whole book on GitHub. Not used yet

@@ -1,0 +1,92 @@
+Track 1c additional signatures. Cfg denotes Compiler/shared.bend and Tune denotes Targets/Wasm/tuning.bend.
+
+src/Compiler/Flat/proofs/run_code.bend
+Flat code agrees with the source machine under truthful information from the selected optimizer. Old code.right follows with the original limits.
+law code.right:
+  for ~limits: Cfg.Limits
+  for +c: Cd.Code
+  for +p: Fs.Prog
+  for +x: R.Cx
+  for +real: N.Real(x)
+  for +h: Nt.Home
+  for +ns: Nm.Trie<Fc.Info>
+  for infos: Pr.Infos.are_true(~limits, ns, R.Cx.env(x))
+  for calls: S.Entries(R.Cx.env(x))
+  for trees: Pr.Trees(p, R.Cx.env(x))
+  for +ls: List<&2, Ps.Lv>
+  for +n: Nat
+  for +u: Nat
+  for +g: Bool
+  for kd: K.Kd(c, R.Cx.defs(x), Re.Lvs.shs(ls), g)
+  for own: Pr.Has(Ps.Sites.specs(Ps.Code.sites(c, ls, n), h, u), R.Cx.env(x))
+  for within: R.True(H.Code.in(Code.plain(c, Fa.Place{h, ns}, ls, n, u), S.Env.names(R.Cx.env(x)), S.Prog.parts(p)))
+  for +n0: Nat
+  for +q: Nat
+  for +env: Fl.Val
+  for +fs: List<&2, Fl.Frame>
+  for here: Here(c, ls, n, g, x, n0, env, fs)
+  N.Runs(p, x, n0, q, Fl.State{Code.plain(c, Fa.Place{h, ns}, ls, n, u), env, fs})
+
+src/Compiler/Flat/proofs/run_spec.bend
+Flat emits every block with a template. Its proof uses the same target-specific interface through made_names.known. Old side.has follows with the original limits.
+law side.has:
+  for ~limits: Cfg.Limits
+  for +ds: List<&2, Bk.Def>
+  for +k: List<&2, Word(8n)>
+  for +d: Bk.Def
+  for at: S.Def.at(ds, k, d)
+  for +s: Nt.Side
+  for +ns: Nm.Trie<Fc.Info>
+  for +as: List<&2, Bool>
+  for +f: Nt.Fn
+  for +t: Dr.Tpl
+  for e: {D.Spec.find(Ps.Side.specs(s, ns, as, S.Def.code(ds, d)), f) == Some{t} : Maybe<&2, Dr.Tpl>}
+  exs c: Fl.Code
+  {Fl.Block.find(Pl.Side.blocks(s, ns, as, S.Def.code(ds, d)), f) == Some{Dr.Tpl.block(t, f, c)} : Maybe<&2, Fl.Block>}
+
+src/Compiler/Flat/proofs/run_spec.bend
+Each plain block for a definition is correct when its selected interface is truthful. Old side.right follows with the original limits.
+law side.right:
+  for ~limits: Cfg.Limits
+  for +E: D.Env
+  for +k: List<&2, Word(8n)>
+  for +d: Bk.Def
+  for at: S.Def.at(D.Env.book(E), k, d)
+  for +s: Nt.Side
+  for +ns: Nm.Trie<Fc.Info>
+  for infos: Infos.are_true(~limits, ns, E)
+  for own: Has(Ps.Side.specs(s, ns, Dr.Info.ds(S.Def.info(~limits, D.Env.book(E), d)), S.Def.code(D.Env.book(E), d)), E)
+  for calls: S.Entries(E)
+  for first: Entry(E, k, d)
+  for +p: Fs.Prog
+  for trees: Trees(p, E)
+  for +u: Nat
+  for +b: Fl.Block
+  for has: {List.get(&2, Fl.Block, Pl.Side.blocks(s, ns, Dr.Info.ds(S.Def.info(~limits, D.Env.book(E), d)), S.Def.code(D.Env.book(E), d)), u) == Some{b} : Maybe<&2, Fl.Block>}
+  for within: Block.in(b, E, p)
+  Done(p, E, Nt.Fn.def{s, k, u}, b)
+
+src/Compiler/Flat/proofs/run_spec.bend
+The plain program starts correctly under truthful information from the selected optimizer. Old start.right follows with the original limits.
+law start.right:
+  for ~limits: Cfg.Limits
+  for +E: D.Env
+  for +ns: Nm.Trie<Fc.Info>
+  for infos: Infos.are_true(~limits, ns, E)
+  for own: Has(Ps.Start.specs(Rt.Rt.start(), ns, Start.code(E)), E)
+  for calls: S.Entries(E)
+  for +p: Fs.Prog
+  for trees: Trees(p, E)
+  for +u: Nat
+  for +b: Fl.Block
+  for has: {List.get(&2, Fl.Block, Fa.Start.flat(Rt.Rt.start(), ns, Start.code(E)), u) == Some{b} : Maybe<&2, Fl.Block>}
+  for within: Block.in(b, E, p)
+  Done(p, E, Nt.Fn.rt{Nat.add(u, Rt.Rt.start())}, b)
+
+src/Targets/Wasm/Flat/proofs/spec.bend
+The selected WASM start functions still fit the existing size bound. Old start follows with the original WASM limits.
+law start:
+  for +sg: Nm.Trie<Nv.Sig>
+  for +ns: Nm.Trie<Fc.Info>
+  {Pla.Start.is_light(Ob.Obj.of(Sl.Home.funs(~Tune.limits(), Fa.Start.flat(Rt.Rt.start(), ns, Nv.Book.start(sg, Pg.Program.name.main()))))) == True{} : Bool}
+

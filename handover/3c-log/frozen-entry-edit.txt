@@ -1,0 +1,53 @@
+
+Track 3c. Parts.edits and Home.is_eq, below the seven laws of src/Targets/Wasm/Link/numbers.bend. Approved by the supervisor (decisions 111 and 114): one type of edit for both targets, and the order of homes in the shared part.
+Reason. WASM had a type Edit of its own with the same three fields as the shared one (types and order are the same; the fields o and p are called old and new there). Side.rank and Home.cmp moved with the same body to src/Targets/shared/homes.bend. No text of the seven laws changes. Not in frozen/laws.txt.
+Shown by a script (editnames.py, state 77463be4 against the branch). Note: later the import of num_reg in proofs changed, not this file.
+uses of Lk.Home.cmp : 1
+uses of List<&2, Lk.Edit> : 1
+uses of Lk.Edit{ : 1
+uses of import ../../shared/parts.bend as Pt : 1
+numbers.bend, whole file: old text with these names == new text: True
+type Edit, old: type Edit is Data: Edit{h: Nt.Home, o: Maybe<&2, Ob.Obj>, p: Maybe<&2, Ob.Obj>}
+type Edit, new: type Edit<-O: Data> is Data: Edit{h: Nt.Home, old: Maybe<&2, O>, new: Maybe<&2, O>}
+Side.rank same text: True
+def Side.rank(s: Nt.Side) -> Nat:
+  match s:
+    case Nt.Side.call{}:
+      0n
+    case Nt.Side.value{}:
+      1n
+    case Nt.Side.tree{}:
+      2n
+Home.cmp same text: True
+def Home.cmp(h: Nt.Home, i: Nt.Home) -> Cmp:
+  match h i:
+    case Nt.Home.rt{} Nt.Home.rt{}:
+      EQ{}
+    case Nt.Home.rt{} Nt.Home.def{_, _}:
+      LT{}
+    case Nt.Home.def{_, _} Nt.Home.rt{}:
+      GT{}
+    case Nt.Home.def{s, j} Nt.Home.def{t, k}:
+      Ord.Cmp.or(Lb.Name.cmp(j, k), u => Nat.cmp(Side.rank(s), Side.rank(t)))
+OLD
+def Home.is_eq(h: Nt.Home, i: Nt.Home) -> Bool:
+  Cmp.is_eq(Lk.Home.cmp(h, i))
+NEW
+def Home.is_eq(h: Nt.Home, i: Nt.Home) -> Bool:
+  Cmp.is_eq(Hm.Home.cmp(h, i))
+OLD
+def Parts.edits(ps: List<&2, Part>) -> List<&2, Lk.Edit>:
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{Pt.Part{h, o}, rest}:
+      Con{Lk.Edit{h, None{}, Some{o}}, Parts.edits(rest)}
+NEW
+def Parts.edits(ps: List<&2, Part>) -> List<&2, Be.Edit<Ob.Obj>>:
+  match ps:
+    case Nil{}:
+      Nil{}
+    case Con{Pt.Part{h, o}, rest}:
+      Con{Be.Edit{h, None{}, Some{o}}, Parts.edits(rest)}
+laws in numbers.bend: 7 - law texts equal: True
+Step count, WASM server, defs_1000 (decision 142 accepts it): first compile 6,972,673,291 -> 6,975,679,335 (+0.043 %); six edits between -0.002 % and -0.008 %; bytes sent equal; module 1,645 bytes smaller.

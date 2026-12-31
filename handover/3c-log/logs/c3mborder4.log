@@ -1,0 +1,13 @@
+Windows free 7.37171E+09 B. bbmerge-403cbae4fc394d299a29d4c464c6ff67 1200M. WORKTREE. bash WSL_WORKTREE/.cache/merge/border.sh WSL_MAIN/.cache/merge/3c-border
+start 2026-12-30T21:05:18-03:00
+PREFLIGHT OK: 0 issues across 4 file(s).
+== src/Targets/shared/proofs/home_order.bend
+DONE ok=13 fail=0 trusted=1412 in 0.0s
+== src/Targets/shared/proofs/registry.bend
+DONE ok=52 fail=0 trusted=5361 in 0.1s
+== src/Targets/shared/proofs/turns.bend
+DONE ok=25 fail=0 trusted=5470 in 0.0s
+== src/Targets/Spirv/Link/proofs/border.bend
+DONE ok=21 fail=0 trusted=6325 in 0.0s
+exit 0 at 2026-12-30T21:05:29-03:00
+150548480

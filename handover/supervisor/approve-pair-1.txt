@@ -1,0 +1,29 @@
+Pair 1. Drive.keeps (src/Targets/Pair/Model/proofs/facts.bend, 83ca72d1) is false for some machine states that no run reaches.
+Found by reading the two models. NOT run and NOT checked yet. Nothing uses Drive.keeps yet (only its definition is in 902899a8).
+
+It asks for ALL x: a readable range that is protected is still readable after a slice that gives a reply. Growing can make a memory shorter
+when its size has an impossible value before:
+
+SPIR-V, smallest case: buffer 1 has 1 word, so not a whole page. Bytes 0 to 4 are readable. The module asks for a page of buffer 1 (status 4).
+Spirv.grown starts from Spirv.pages = 1 / 16384 = 0. When the driver refuses, it gives 0, and Spirv.with_pages sets the size to 0 words.
+Then a later request gives a reply, and the read of bytes 0 to 4 is None. No write took place, so no guard sees it.
+WASM: a 32-bit memory with 2^32 + 1 pages. Wasm.grow32 reads the pages through Wasm.u32, so 1 page is left, also when the engine refuses.
+Reachable states do not have these sizes: buffer 1 starts at 0 words and always gets whole pages, and a valid module has at most 65536 pages.
+So this is no hole in a real run, but the lemma cannot be proven as it stands.
+
+WAY A (I recommend it). No trusted text changes. Drive.keeps gets an invariant of the machine, as Table.keeps has Fine for the environment.
+OLD  def Drive.keeps(-E, -X, -read, -drive) -> Type:
+       @+e -> @+k -> @+t -> @+ps -> @+w -> @+x -> @+i -> @+y -> @+q -> @+a -> @+n -> @+bs ->
+         {drive(e)(k)(H.Live{k, t, ps})(w)(x)(i) == H.Pulse.reply{y, q}} -> (protected) -> {read(x)(a)(n) == Some{bs}} -> {read(y)(a)(n) == Some{bs}}
+NEW  the same with -Sized: X -> Data, the premise Sized(x), and two more duties that the adapter owes:
+       Drive.sized:  Sized(x) -> {drive(...)(x)(i) == H.Pulse.reply{y, q}} -> Sized(y)
+       Start.sized:  {start(e)(k) == Some{x}} -> Sized(x)
+     The premise is discharged for every run by the two duties, so no law about a run gets a premise.
+     SPIR-V: the size of buffer 1 is a multiple of 16384. WASM: a 32-bit memory has at most 65536 pages.
+WAY B. Two trusted readers change: Spirv.slice bounds by whole pages, Wasm.slice reads the pages of a 32-bit memory through Wasm.u32.
+     Then Drive.keeps can stay as it is. The answers are the same in every reachable state. Smaller proof, but trusted text changes.
+
+ADDED LATER. The cases above are now confirmed by evaluation: pair-1-shrink.bend, 5 ok, 0 fail (log prshrink2). It has a third case:
+SPIR-V, a live machine whose own page cap (Spirv.Host.most) is 262144: 262143 pages and one more are 2^32 words, and U32.mul gives 0.
+No run reaches it: Spirv.most gives at most 65535 for every driver. But the cap is in the state of a live machine, so Sized for SPIR-V must say
+a second thing: the cap is at most 65535. Sized is my predicate, so no text of facts.bend and no trusted text changes.

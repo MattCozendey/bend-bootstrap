@@ -1,0 +1,74 @@
+STATE OF TRACK 3c (laws of the server and its log), 30 December, 17:21
+Marks: CHECKED = the TypeScript checker (chk.sh) took it. READ = I only read the code or compared texts. Nothing here has a Lean verdict,
+and nothing has a verdict of our own solver. chk.sh runs the TypeScript checker (chkdefs.ts); our own solver runs only in solve.sh and solve2.sh.
+
+1. WHERE
+Worktree WORKTREE, branch merge/3c-log, commit 46c89063 (UNFINISHED). No open edits. No job of mine runs.
+Merges in it: main-line 932d709e, 2b 403598e2 (can be redone), 1c e59b4444 (my own decision: replace it by the real 1c join).
+Logs: MAIN/.cache/merge/NAME.log. W below is 3c-log/.cache/merge (ignored by git, so it exists only here).
+Law texts, main against branch: laws-3c.txt. Its head is out of date: laws 4, 6 and 7 of WASM are checked now (c3muses2).
+
+2. LAWS OF WASM: all ten are filled as uses of the shared statements. CHECKED, not all of them at 46c89063:
+  c3muses2 (721644a3): Session/Server/proof.bend 36/36. It has the server laws, also a_module_has_a_last_part and an_untouched_group.
+  c3muses1 (just before 721644a3): last 20/20, untouched 59/59, proofs/spirv 12/12, Targets/Wasm/proof 10/10. Its one failure, tells, is fixed in c3muses2.
+  c3mspv2 (after the 1c merge): finish 4/4 new defs, asked 36/36, untouched 59/59, last 20/20.
+  At 46c89063 Session/Server/proof.bend was not checked again, only the 60 files of point 4.
+  Module.Right of main against the shared Right (laws incremental_is_right, a_client_has_a_right_module): READ as equal. The Lean track proves it.
+3. LAWS OF SPIR-V
+  a_module_has_a_last_part: filled in src/Session/Server/proofs/spirv.bend line 69. CHECKED (c3muses1, c3mspv2).
+  every_function_has_the_right_origin (src/Targets/Spirv/Build/spec.bend 72): OPEN. In src/Targets/Spirv/Build/proofs/origin.bend all other steps are
+  CHECKED (c3morig2, 3, 4). fell (line 206) timed out at 60 s, build.same (line 235) was stopped at 3.1 GB. The fill of the law was never checked.
+  OPEN, no proof, and no law text in a spec: an_untouched_group_is_not_optimized_again, the_server_tells_the_log, incremental_equals_fresh,
+  a_client_has_the_fresh_module, incremental_is_right, a_client_has_a_right_module. Do not put a text in a spec without its fill: an open law stops the compile.
+  READ: I found no counterexample. Lk.Fn.key keeps three bytes of a function number: equal keys only from 2^24 functions in one home.
+
+4. Pt.Part<O> (src/Targets/shared/parts.bend; Nu.Part() = Pt.Part<Ob.Obj>), approved with three conditions. 60 changed files, 59 pass:
+  c3mpart1: 55 pass, 5 fail. Four of them lost imports through my script. With the imports back, c3mpart2 passes: prog_laws 23/23, turn_move 32/32,
+  turn_next 10/10, turn_of 32/32, and again turns 17/17 and Session/Server/proofs/engine 19/19.
+  FAILS: src/Targets/Wasm/Build/proofs/plain.bend, def runtime (25 ok, 1 fail). It fails in the same way at 721644a3, before Part (c3mbase1).
+  The file is the same as on the 1c tip. CHECKED: it fails with the same message on main-line bbe18796 and on 1c e59b4444 (c3mbase2, TypeScript checker). So it is older than this track.
+  NOT CHECKED: users of Part outside the 60 files. NOT MEASURED: the cost of the template (condition 3). READ: laws and proofs name it, no running code found.
+  Changed laws, texts in frozen-changes.txt: every_function_has_the_right_origin (approved). Seven of src/Targets/Wasm/Link/numbers.bend, CONFIRMED
+  by the supervisor (decision 97): a_function_is_at_its_number, two_functions_have_two_numbers, a_label_has_a_small_number, a_used_label_has_its_number,
+  two_labels_have_two_numbers, the_module_is_its_functions, a_module_that_fits_is_small. A script confirmed: only Part{ became Pt.Part{.
+  Lean (track 4a): src/Joining/Promises.lean 392, constructor, must become Targets_2f_shared_2f_parts_3a_Part. Line 427 names the type and stays.
+  src/Joining/Generated/Build.lean is generated and must be made again. frozen-changes.txt also has Work.is_new (approved).
+
+5. WHOLE BOOK: no result. c3mwhole2 (721644a3): front.wasm said "out of memory" at 4.64 GB peak while it made the book, before the solver.
+  No parts were judged after that. Source: 43.99 MB here, 43.67 MB on 932d709e. The coordinator wants no more whole-book check on this branch,
+  small slots for the files and their users, and deletion of source that the shared proofs make unnecessary (not started).
+
+6. PLAN FOR an_untouched_group FOR SPIR-V (all READ, nothing built). Files in src/Incremental/Engine/proofs unless a path is given.
+  The engine src/Incremental/Engine/core.bend (Co) is general already. Uses: impl.bend (En, WASM), spirv.bend (Es). The proofs name En, Ob.Obj, Lk.Linked.
+  a. Make files with no linker tie general, over the parameters of Co: tab_objects group_users tab_history entries group_move again prog_tabs tab_types
+     tab_names prog_search picks tab_fresh ops moves tab_books prog_names. WASM callers pass the arguments of En. R (runtime) and O (object) are both
+     Ob.Obj in WASM and differ in SPIR-V (Sp.Runtime and List<Cd.Body>): decide each place by hand (Seed.runtime, Turn.runtime, Start are R).
+  b. Move Reg, Its, Get, Reg.set, Reg.cut, Is, Reg.put, Reg.edits (src/Targets/Wasm/Link/proofs/num_reg.bend) to Targets/shared, over Pt.Part<O>.
+     Lk.Edit can become Be.Edit<Ob.Obj> (Targets/shared/backend.bend).
+  c. Split laws.bend Kept.in (155). Engine half, any target: rank 0 with no turn, start homes, St.Good of the changes, Table (149), Stay (133), with g: Reg
+     in place of Tn.Turns.homes. Linker half, per target: En.Last.linked == Tn.Turns.linked, Tn.Right (turns.bend 125), Tn.Odd (turns.bend 108).
+  d. State a_compile_is_a_turn (laws.bend 238) in general for the engine half: same book, fair edits, Reg.edits(es, old) == the fresh homes, half kept.
+     Linker facts enter in turn_of.bend (Good 99, turned 188, out 220, ends 238), turn_compile, turn_next, turn_new, turn_move.
+  e. group_work.bend (After 106, compile.after 149) and src/Session/Server/proofs/untouched.bend need only the engine half. Then add law and fill for SPIR-V.
+  The linker half may hold only the facts of part D of laws-3c.txt (last lines), same words for both targets: homes(o) has no runtime home; names(o, h)
+  exactly when h is in homes(o); what the start names; a link step keeps the program of its parts; fits of a step is fits of a fresh build. New facts go there.
+  Size: 974 defs, about 5,555 lines below the reuse law name WASM (W/scripts/scope2.py). The other laws also need: ok of the SPIR-V link step equals Fast,
+  and Moved/From for the relocated program. Nobody has proven these.
+
+7. DEAD ENDS AND TRAPS
+  chk.sh on fell and build.same: the checker unfolds the whole runtime. WASM avoids it in Targets/Wasm/Build/proofs/walk_orig.bend (rs as a parameter, and
+  equations own.book 222, made.book). Do the same first. A new wording of the law needs the supervisor before use.
+  Origin.bend alone or root-origin.bend as the root of a book: open laws below it, or "no term was found" for a template with no concrete user.
+  smallroot.py: it closes only at 39.5 MB of source, no gain. prunecopy.py drops unused templates and open laws: 1025 files, 21 MB. Diagnosis only, not a proof
+  of the branch. c3morigsv1 stopped for a missing bend folder (fixed in W/solve2.sh), c3morigsv2 for missing src/solver_contract (fixed in prunecopy.py, not run).
+  W/pruned was half written when I was stopped: make it again.
+  "expected a def whose body is implemented": the import of the file that fills the law is missing, though it looks unused. part.py removed such imports: do not reuse its prune.
+  A constructor is not reachable through an alias def of the type. A def with +ds does not fit a plain ds parameter: wrap it in a lambda.
+
+8. NEXT STEPS (from WORKTREE, PowerShell for the ps1; D = WSL_WORKTREE/.cache/merge)
+  a. runtime: our own solver judges it in the full check of main-line (supervisor). Nothing to do here.
+  b. origin with our own solver:   python .cache/merge/scripts/prunecopy.py (absolute path of W/pruned) Targets/Spirv/Build/proofs/origin.bend
+     then   .cache/merge/job.ps1 -Name c3morigsv3 -Double -Command "bash D/solve2.sh pruned c3morigsv3"
+  c. files:   .cache/merge/ck.ps1 NAME LIST 90   with LIST in W, one "src/..bend [REGEX]" per line. First: Session/Server/proof.bend and users of Part.
+  d. Replace the 1c merge by the join when it is pushed, then plan 6, one commit per step. laws-3c.txt is made by W/scripts/laws3c.py from notes3c.py.
+  Proven code was touched: a review sweep must be asked for.

@@ -1,0 +1,2 @@
+count: book 15148 bytes | today 1138024021 steps, 214188 bytes | lanes 1600832312 steps, 437852 bytes | 40.7% more steps
+bitonic: book 122550 bytes | today 1596144017 steps, 330172 bytes | lanes 1993781074 steps, 553836 bytes | 24.9% more steps

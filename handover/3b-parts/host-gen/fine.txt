@@ -1,0 +1,73 @@
+# What the session knows of its table holds in a run
+# ==================================================
+
+import Base
+import ../../../../Shared/tree.bend as Tr
+import ../../../../Shared/tree_nat.bend as Tn
+import ../../../shared/target.bend as T
+import ../../../shared/reach.bend as R
+import ../../../shared/outcome.bend as Oc
+import ../host.bend as H
+import ./host.bend as S
+import ./facts.bend as F
+import ./moves.bend as M
+import ./ports.bend as Po
+
+def RR(-E: Data, -X: Data) -> Data:
+  H.Response<H.Host<E, X>>
+
+def RP(-E: Data, -X: Data, r: RR(E, X)) -> H.Ports():
+  S.Host.ports(E, X, S.Response.host(H.Host<E, X>, r))
+
+def RA(-E: Data, -X: Data, r: RR(E, X)) -> S.Actors(X):
+  S.Host.actors(E, X, S.Response.host(H.Host<E, X>, r))
+
+def RE(-E: Data, -X: Data, r: RR(E, X)) -> E:
+  S.Host.env(E, X, S.Response.host(H.Host<E, X>, r))
+
+def change.fine($P, ~Fine: E -> Data, ~holds: F.Table.keeps($A0, Fine), +e: E, +g: E, fine: Fine(e), c: S.Ex(H.Change, d => {change(e)(d) == Some{g} : Maybe<&2, E>})) -> Fine(g):
+  (+d, by) = c
+  holds(e)(g)(S.Moved.change{d, by})(fine)
+
+def env.fine($P, ~Fine: E -> Data, ~holds: F.Table.keeps($A0, Fine), +e: E, +g: E, fine: Fine(e), mv: S.Ex(S.Moved<E, X, change, publish, ask, external, e, g>, m => {S.Moved.is_publish($A0, e, g, m) == False{} : Bool})) -> Fine(g):
+  (+m, _) = mv
+  holds(e)(g)(m)(fine)
+
+def move.fine($P, ~Fine: E -> Data, ~holds: F.Table.keeps($A0, Fine), +e: E, +ps: H.Ports(), +xs: S.Actors(X), +q: H.Request, -r: RR(E, X), m: S.Move<$A0, $OPS, e, ps, xs, q, r>, fine: Fine(e)) ->
+  Fine(RE(E, X, r)):
+  match m:
+    case S.Move.none{+an, _, er}:
+      %Equal.sym(RR(E, X), r, H.Response{H.Host{e, ps, xs}, an}, er) : Fine(RE(E, X, _))
+      fine
+    case S.Move.env{_, +g, +an, +mv, er}:
+      %Equal.sym(RR(E, X), r, H.Response{H.Host{g, ps, xs}, an}, er) : Fine(RE(E, X, _))
+      env.fine($A, ~Fine, ~holds, e, g, fine, mv)
+    case S.Move.open{_, +j, +y, +got, +no, er}:
+      %Equal.sym(RR(E, X), r, H.Response{H.Host{e, Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{0n}), Tn.Tree.nat.add(~H.Actor<X>, xs, j, H.Actor{y, None{}})}, H.Answer.ok{}}, er) : Fine(RE(E, X, _))
+      fine
+    case S.Move.lost{_, +j, +no, er}:
+      %Equal.sym(RR(E, X), r, H.Response{H.Host{e, Tn.Tree.nat.add(~H.Port, ps, j, H.Port.idle{0n}), xs}, H.Answer.lost{}}, er) : Fine(RE(E, X, _))
+      fine
+    case S.Move.launch{+j, +c, +i, +qe, +e1, +e2, +x, +z, +w, +ib, +ys, +qs, +m1, +m2, +idle, +cur, +bound, +seen, +ran, er}:
+      %Equal.sym(RR(E, X), r, H.Response{H.Host{e2, Po.Run(qs, j, ys), Tn.Tree.nat.add(~H.Actor<X>, xs, j, H.Actor{x, Some{z}})}, H.Answer.ok{}}, er) : Fine(RE(E, X, _))
+      change.fine($A, ~Fine, ~holds, e1, e2, change.fine($A, ~Fine, ~holds, e, e1, fine, m1), m2)
+    case S.Move.collect{_, +j, +qe, +x, +z, +ys, +qs, +g, +an, +cur, +runs, +freed, +by, er}:
+      %Equal.sym(RR(E, X), r, H.Response{H.Host{g, qs, S.Actors.settle(~X, xs, j, x, z, S.Answer.is_lost(an))}, an}, er) : Fine(RE(E, X, _))
+      holds(e)(g)(S.Moved.publish{j, qs, z, an, by})(fine)
+    case S.Move.stop{_, +j, +qe, +idle, +free, er}:
+      %Equal.sym(RR(E, X), r, H.Response{H.Host{e, ps, S.Actors.end(~X, xs, j)}, H.Answer.ok{}}, er) : Fine(RE(E, X, _))
+      fine
+
+def step.fine($P, ~Fine: E -> Data, ~holds: F.Table.keeps($A0, Fine), h: H.Host<E, X>, +q: H.Request, fine: Fine(S.Host.env(E, X, h))) ->
+  Fine(RE(E, X, H.Host.perform($A, h, q))):
+  match h:
+    case H.Host{+e, +ps, +xs}:
+      move.fine($A, ~Fine, ~holds, e, ps, xs, q, H.Host.perform($A, H.Host{e, ps, xs}, q), M.moves($A, e, ps, xs, q), fine)
+
+# LEMMA: what the session knows of its table holds at each state of a run
+def host.fine($P, ~Fine: E -> Data, ~holds: F.Table.keeps($A0, Fine), +e0: E, qs: List<&2, H.Request>, fine: Fine(e0)) -> Fine(S.Host.env(E, X, S.Host.after($A, S.Host.opened(E, X, e0), qs))):
+  match qs:
+    case Nil{}:
+      fine
+    case Con{+q, +before}:
+      step.fine($A, ~Fine, ~holds, S.Host.after($A, S.Host.opened(E, X, e0), before), q, host.fine($A, ~Fine, ~holds, e0, before, fine))

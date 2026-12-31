@@ -1,0 +1,17 @@
+Windows free 9.513738E+09 B. bbmerge-876e08cf633f480fa3214ea936d33ead 3400M. WORKTREE. bash WSL_WORKTREE/.cache/merge/cmpdef.sh src/Targets/Wasm/Link/proofs/module_laws.bend a_module_that_fits_is_small d9f93510 790b9d0b
+start 2026-12-30T22:01:25-03:00
+== d9f93510
+CHECK ../numbers:a_module_that_fits_is_small
+CHK.SH: KILLED (RSS 3123444KB > 3100000KB). The last CHECK line above is the culprit.
+error: script "chkdefs" was terminated by signal SIGTERM (Polite quit request)
+Command exited with non-zero status 143
+104.70 s 3280152 KiB
+== 790b9d0b
+CHECK ../numbers:a_module_that_fits_is_small
+CHK.SH: KILLED (RSS 3195308KB > 3100000KB). The last CHECK line above is the culprit.
+error: script "chkdefs" was terminated by signal SIGTERM (Polite quit request)
+Command exited with non-zero status 143
+58.36 s 3297360 KiB
+oom_kill 0
+exit 143 at 2026-12-30T22:04:18-03:00
+3518971904

@@ -1,0 +1,375 @@
+Proposed change to 1c against bbcd4c3e.
+Use a named proof function as the template argument instead of normalizing the record.
+One old memory value m gives a function u => m. For every new memory function f the only
+argument is Unit{} and f(Unit{}) has the old record type, with every old proof and bound.
+Specializing at each target selects memory(Unit{}) and the same actual Tune.layout().
+There are no new premises or runtime arguments. No field of Lm.Memory changes.
+The target layout law, every final target law and all code generators keep their text.
+Proof call sites change from (~Lyt.memory(), ...) to (~Lyt.memory, ...).
+Both targets keep calling Sp.layout(), R.fits.of and Rm.start at their old settings.
+
+src/Targets/{Wasm,Spirv}/proofs/layout_proof.bend
+Old
+def memory() -> Lm.Memory:
+  Lm.Memory{Tune.layout(), Sp.layout(), R.fits.of(Tune.layout(), {==}), Rm.start(32, {==}, {==})}
+New
+def memory(u: Unit) -> Lm.Memory:
+  match u:
+    case Unit{}:
+      Lm.Memory{Tune.layout(), Sp.layout(), R.fits.of(Tune.layout(), {==}), Rm.start(32, {==}, {==})}
+
+src/Compiler/Select/proofs/raw_spec.bend
+Every said Native result occurs in Flow. The old law follows by passing the constant function with its memory record.
+Old
+law a_run_says_what_flow_says:
+  for ~memory: Lm.Memory
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for +oks: List<&2, Bool>
+  for said: {Ss.End.is_said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.sel(~Lm.Memory.layout(memory), p)), i, rs, max, oks)) == True{} : Bool}
+  exs m: Nat
+  {Fs.Flow.run(m, p, i, rs) == Ss.End.said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.sel(~Lm.Memory.layout(memory), p)), i, rs, max, oks)) : Nt.End}
+New
+law a_run_says_what_flow_says:
+  for ~memory: Unit -> Lm.Memory
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for +oks: List<&2, Bool>
+  for said: {Ss.End.is_said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Prog.sel(~Lm.Memory.layout(memory(Unit{})), p)), i, rs, max, oks)) == True{} : Bool}
+  exs m: Nat
+  {Fs.Flow.run(m, p, i, rs) == Ss.End.said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Prog.sel(~Lm.Memory.layout(memory(Unit{})), p)), i, rs, max, oks)) : Nt.End}
+
+Every said Flow result has a corresponding Native run, with the same allowance for lack of room. The old law follows by passing the constant function with its memory record.
+Old
+law flow_says_what_a_run_says:
+  for ~memory: Lm.Memory
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {Ss.End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  exs n: Nat
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Ss.End.said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.sel(~Lm.Memory.layout(memory), p)), i, rs, max, oks)) == Fs.Flow.run(m, p, i, rs) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.sel(~Lm.Memory.layout(memory), p)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
+New
+law flow_says_what_a_run_says:
+  for ~memory: Unit -> Lm.Memory
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {Ss.End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  exs n: Nat
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Ss.End.said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Prog.sel(~Lm.Memory.layout(memory(Unit{})), p)), i, rs, max, oks)) == Fs.Flow.run(m, p, i, rs) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Prog.sel(~Lm.Memory.layout(memory(Unit{})), p)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
+
+The same explicit space bound rules out a memory failure. The old law follows by passing the constant function with its memory record.
+Old
+law a_run_has_enough_memory:
+  for ~memory: Lm.Memory
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {Ss.End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for big: {Nat.is_le(Ss.Need.words(Fs.Flow.words(m, p, i, rs), Fs.Prog.room(p, i, rs), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}
+  for +n: Nat
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.sel(~Lm.Memory.layout(memory), p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}
+New
+law a_run_has_enough_memory:
+  for ~memory: Unit -> Lm.Memory
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {Ss.End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for big: {Nat.is_le(Ss.Need.words(Fs.Flow.words(m, p, i, rs), Fs.Prog.room(p, i, rs), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}
+  for +n: Nat
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Prog.sel(~Lm.Memory.layout(memory(Unit{})), p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}
+
+With a safe program the Native run is never wrong. The old law follows by passing the constant function with its memory record.
+Old
+law a_run_is_never_wrong:
+  for ~memory: Lm.Memory
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.sel(~Lm.Memory.layout(memory), p)), i, rs, max, oks) != Nt.End.wrong{} : Nt.End}
+New
+law a_run_is_never_wrong:
+  for ~memory: Unit -> Lm.Memory
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Prog.sel(~Lm.Memory.layout(memory(Unit{})), p)), i, rs, max, oks) != Nt.End.wrong{} : Nt.End}
+
+Selection produces a valid Native program. The old law follows by passing the constant function with its memory record.
+Old
+law a_program_is_valid:
+  for ~memory: Lm.Memory
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  exs ds: List<&2, Nat>
+  {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory), Prog.sel(~Lm.Memory.layout(memory), p)), ds) == True{} : Bool}
+New
+law a_program_is_valid:
+  for ~memory: Unit -> Lm.Memory
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  exs ds: List<&2, Nat>
+  {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Prog.sel(~Lm.Memory.layout(memory(Unit{})), p)), ds) == True{} : Bool}
+
+src/Compiler/Select/proofs/spec.bend
+Every said Native result occurs in Flow. The old law follows by passing the constant function with its memory record.
+Old
+law a_run_says_what_flow_says:
+  for ~memory: Lm.Memory
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  for said: {End.is_said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), i, rs, max, oks)) == True{} : Bool}
+  exs m: Nat
+  {Fs.Flow.run(m, p, i, rs) == End.said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), i, rs, max, oks)) : Nt.End}
+New
+law a_run_says_what_flow_says:
+  for ~memory: Unit -> Lm.Memory
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  for said: {End.is_said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Prog.source(~Lm.Memory.layout(memory(Unit{})), ~limits, p)), i, rs, max, oks)) == True{} : Bool}
+  exs m: Nat
+  {Fs.Flow.run(m, p, i, rs) == End.said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Prog.source(~Lm.Memory.layout(memory(Unit{})), ~limits, p)), i, rs, max, oks)) : Nt.End}
+
+Every said Flow result has a corresponding Native run, with the same allowance for lack of room. The old law follows by passing the constant function with its memory record.
+Old
+law flow_says_what_a_run_says:
+  for ~memory: Lm.Memory
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  exs n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {End.said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), i, rs, max, oks)) == Fs.Flow.run(m, p, i, rs) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
+New
+law flow_says_what_a_run_says:
+  for ~memory: Unit -> Lm.Memory
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  exs n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {End.said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Prog.source(~Lm.Memory.layout(memory(Unit{})), ~limits, p)), i, rs, max, oks)) == Fs.Flow.run(m, p, i, rs) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Prog.source(~Lm.Memory.layout(memory(Unit{})), ~limits, p)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
+
+The same explicit space bound rules out a memory failure. The old law follows by passing the constant function with its memory record.
+Old
+law a_run_has_enough_memory:
+  for ~memory: Lm.Memory
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  for +max: Nat
+  for few: Pages.fit(max)
+  for big: {Nat.is_le(Need.words(Fs.Flow.words(m, p, i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}
+  for +n: Nat
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}
+New
+law a_run_has_enough_memory:
+  for ~memory: Unit -> Lm.Memory
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  for +max: Nat
+  for few: Pages.fit(max)
+  for big: {Nat.is_le(Need.words(Fs.Flow.words(m, p, i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}
+  for +n: Nat
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Prog.source(~Lm.Memory.layout(memory(Unit{})), ~limits, p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}
+
+With a safe program the Native run is never wrong. The old law follows by passing the constant function with its memory record.
+Old
+law a_run_is_never_wrong:
+  for ~memory: Lm.Memory
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), i, rs, max, oks) != Nt.End.wrong{} : Nt.End}
+New
+law a_run_is_never_wrong:
+  for ~memory: Unit -> Lm.Memory
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Prog.source(~Lm.Memory.layout(memory(Unit{})), ~limits, p)), i, rs, max, oks) != Nt.End.wrong{} : Nt.End}
+
+Selection produces a valid Native program. The old law follows by passing the constant function with its memory record.
+Old
+law a_program_is_valid:
+  for ~memory: Lm.Memory
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  exs ds: List<&2, Nat>
+  {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), ds) == True{} : Bool}
+New
+law a_program_is_valid:
+  for ~memory: Unit -> Lm.Memory
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  exs ds: List<&2, Nat>
+  {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Prog.source(~Lm.Memory.layout(memory(Unit{})), ~limits, p)), ds) == True{} : Bool}
+
+A status run can end only as specified. The old law follows by passing the constant function with its memory record.
+Old
+law a_status_ends_only_so:
+  for ~memory: Lm.Memory
+  for +none: Bool
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Status.source(~Lm.Memory.layout(memory), none)), i, rs, max, oks) == Status.end(none) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Status.source(~Lm.Memory.layout(memory), none)), i, rs, max, oks) == Nt.End.memory{} : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Status.source(~Lm.Memory.layout(memory), none)), i, rs, max, oks) == Nt.End.more{} : Nt.End}
+New
+law a_status_ends_only_so:
+  for ~memory: Unit -> Lm.Memory
+  for +none: Bool
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Status.source(~Lm.Memory.layout(memory(Unit{})), none)), i, rs, max, oks) == Status.end(none) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Status.source(~Lm.Memory.layout(memory(Unit{})), none)), i, rs, max, oks) == Nt.End.memory{} : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Status.source(~Lm.Memory.layout(memory(Unit{})), none)), i, rs, max, oks) == Nt.End.more{} : Nt.End}
+
+A status run can complete. The old law follows by passing the constant function with its memory record.
+Old
+law a_status_ends:
+  for ~memory: Lm.Memory
+  for +none: Bool
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  exs n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Status.source(~Lm.Memory.layout(memory), none)), i, rs, max, oks) == Status.end(none) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Status.source(~Lm.Memory.layout(memory), none)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
+New
+law a_status_ends:
+  for ~memory: Unit -> Lm.Memory
+  for +none: Bool
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  exs n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Status.source(~Lm.Memory.layout(memory(Unit{})), none)), i, rs, max, oks) == Status.end(none) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Status.source(~Lm.Memory.layout(memory(Unit{})), none)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
+
+The selected status program is valid. The old law follows by passing the constant function with its memory record.
+Old
+law a_status_is_valid:
+  for ~memory: Lm.Memory
+  for +none: Bool
+  exs ds: List<&2, Nat>
+  {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory), Status.source(~Lm.Memory.layout(memory), none)), ds) == True{} : Bool}
+New
+law a_status_is_valid:
+  for ~memory: Unit -> Lm.Memory
+  for +none: Bool
+  exs ds: List<&2, Nat>
+  {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory(Unit{})), Status.source(~Lm.Memory.layout(memory(Unit{})), none)), ds) == True{} : Bool}

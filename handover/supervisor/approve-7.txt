@@ -1,0 +1,422 @@
+Notes on track 1c. Proposed change for owner approval, after Q2, Q3 and Q4.
+This is a proposal only. No premises or bounds move. The generated program still takes ~memory: Rt.Layout.
+The proof of translation receives a record with the layout and the proofs for that layout, only at compile time.
+
+Reason. The untrusted checker failed fine.main and gc_spec:layout on opaque memory in cimpl.log.
+The bootstrapped front emits a template with an unknown value of every non-finite parameter
+at src/Front/Emit/impl.bend:1194, not just the two target layouts. It cannot verify the
+numeric tests for an unknown value. The tests must evaluate inside each target.
+The previous change to extra, the additional number of minimum increments to try, stays.
+
+The original layout law (src/Compiler/Runtime/proofs/gc_spec.bend at e1acaabf) was
+law layout:
+  And(Layout.fine(Rt.Layout.main()), Le(Need.fixed(Rt.Layout.main()), U32.to_nat(1050000)))
+
+Approved in Q2 as
+law layout:
+  for ~memory: Rt.Layout
+  And(Layout.fine(memory), Le(Need.fixed(memory), U32.to_nat(1050000)))
+
+Replace it with the following closed law in each of src/Targets/Wasm/proofs/layout.bend and src/Targets/Spirv/proofs/layout.bend.
+Each target proves that its layout is fine and the fixed words are at most 1050000. Old layout follows by inserting the prior numbers.
+Gc imports Compiler/Runtime/proofs/gc_spec.bend. Tune imports the local tuning.bend.
+law layout:
+  Gc.And(Gc.Layout.fine(Tune.layout()), Gc.Le(Gc.Need.fixed(Tune.layout()), U32.to_nat(1050000)))
+
+In src/Compiler/Select/proofs/layout.bend, Lm below. Move these two existing tests from valid_rt.bend
+to avoid an import cycle via valid_rt, find, raw_spec and spec. Gl imports gc_layout, M imports gc_num,
+Rt imports Runtime/impl and V imports Select/proofs/valid. Layout.sums is unchanged from Q2.
+Both old checks still hold with extra=7n. Layout.fits still checks that the same sums and collection fit a word.
+def Layout.sums(y: Rt.Layout) -> Bool:
+  match y:
+    case Rt.Layout{+a, +b, _, d, _, f, _, extra}:
+      Gl.Sum.fits(a, b) && (Gl.Sum.fits(d, U32.add(a, b)) && M.Times.fits(Nat.mul(1n+extra, U32.to_nat(f)), 8192))
+
+def Layout.fits(+y: Rt.Layout) -> Bool:
+  Layout.sums(y) && Gl.Again.test(y, 4294967295)
+
+Each target must supply an actual layout, its layout law and its word-fit proof.
+type Memory is Data:
+  Memory{y: Rt.Layout, bound: Gc.And(Gc.Layout.fine(y), Gc.Le(Gc.Need.fixed(y), U32.to_nat(1050000))), fits: V.T(Layout.fits(y))}
+
+def Memory.layout(m: Memory) -> Rt.Layout:
+  match m:
+    case Memory{y, _, _}:
+      y
+
+In both target layout.bend files. R imports Select/proofs/valid_rt. Each uses the same fits.of as main.fits.
+def memory() -> Lm.Memory:
+  Lm.Memory{Tune.layout(), layout(), R.fits.of(Tune.layout(), {==})}
+
+The remaining changes are exactly the thirteen selection laws below. Each receives the layout with evidence.
+Each old law follows at the target's memory(), where Memory.layout(memory()) is Tune.layout().
+All original runtime sources, input lists, outcomes, fuels, status cases, safety and memory tests stay.
+No tuning settings are placed in shared code and no target receives the other target's layout.
+Each original below is the Q2-approved statement.
+
+src/Compiler/Select/proofs/raw_spec.bend
+The selected program passes Native validity, including code outside the run. Old a_program_is_valid follows with original settings substituted.
+Old
+law a_program_is_valid:
+  for ~memory: Rt.Layout
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  exs ds: List<&2, Nat>
+  {Nt.Program.is_valid(Rup.Source.program(~memory, Prog.sel(~memory, p)), ds) == True{} : Bool}
+New
+law a_program_is_valid:
+  for ~memory: Lm.Memory
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  exs ds: List<&2, Nat>
+  {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory), Prog.sel(~Lm.Memory.layout(memory), p)), ds) == True{} : Bool}
+
+src/Compiler/Select/proofs/raw_spec.bend
+The selected program runs without memory failure under the same bound. Old a_run_has_enough_memory follows with original settings substituted.
+Old
+law a_run_has_enough_memory:
+  for ~memory: Rt.Layout
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {Ss.End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for big: {Nat.is_le(Ss.Need.words(Fs.Flow.words(m, p, i, rs), Fs.Prog.room(p, i, rs), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}
+  for +n: Nat
+  {Nt.Program.run(n, Rup.Source.program(~memory, Prog.sel(~memory, p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}
+New
+law a_run_has_enough_memory:
+  for ~memory: Lm.Memory
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {Ss.End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for big: {Nat.is_le(Ss.Need.words(Fs.Flow.words(m, p, i, rs), Fs.Prog.room(p, i, rs), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}
+  for +n: Nat
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.sel(~Lm.Memory.layout(memory), p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}
+
+src/Compiler/Select/proofs/raw_spec.bend
+Safe Flow code cannot produce a wrong Native end. Old a_run_is_never_wrong follows with original settings substituted.
+Old
+law a_run_is_never_wrong:
+  for ~memory: Rt.Layout
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~memory, Prog.sel(~memory, p)), i, rs, max, oks) != Nt.End.wrong{} : Nt.End}
+New
+law a_run_is_never_wrong:
+  for ~memory: Lm.Memory
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.sel(~Lm.Memory.layout(memory), p)), i, rs, max, oks) != Nt.End.wrong{} : Nt.End}
+
+src/Compiler/Select/proofs/raw_spec.bend
+Every reported Native end has a matching Flow end. Old a_run_says_what_flow_says follows with original settings substituted.
+Old
+law a_run_says_what_flow_says:
+  for ~memory: Rt.Layout
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for +oks: List<&2, Bool>
+  for said: {Ss.End.is_said(Nt.Program.run(n, Rup.Source.program(~memory, Prog.sel(~memory, p)), i, rs, max, oks)) == True{} : Bool}
+  exs m: Nat
+  {Fs.Flow.run(m, p, i, rs) == Ss.End.said(Nt.Program.run(n, Rup.Source.program(~memory, Prog.sel(~memory, p)), i, rs, max, oks)) : Nt.End}
+New
+law a_run_says_what_flow_says:
+  for ~memory: Lm.Memory
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for +oks: List<&2, Bool>
+  for said: {Ss.End.is_said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.sel(~Lm.Memory.layout(memory), p)), i, rs, max, oks)) == True{} : Bool}
+  exs m: Nat
+  {Fs.Flow.run(m, p, i, rs) == Ss.End.said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.sel(~Lm.Memory.layout(memory), p)), i, rs, max, oks)) : Nt.End}
+
+src/Compiler/Select/proofs/raw_spec.bend
+A Flow end has a matching Native end or memory failure under one fuel for all engines. Old flow_says_what_a_run_says follows with original settings substituted.
+Old
+law flow_says_what_a_run_says:
+  for ~memory: Rt.Layout
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {Ss.End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  exs n: Nat
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Ss.End.said(Nt.Program.run(n, Rup.Source.program(~memory, Prog.sel(~memory, p)), i, rs, max, oks)) == Fs.Flow.run(m, p, i, rs) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~memory, Prog.sel(~memory, p)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
+New
+law flow_says_what_a_run_says:
+  for ~memory: Lm.Memory
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {Ss.End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  exs n: Nat
+  for +max: Nat
+  for few: Ss.Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Ss.End.said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.sel(~Lm.Memory.layout(memory), p)), i, rs, max, oks)) == Fs.Flow.run(m, p, i, rs) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.sel(~Lm.Memory.layout(memory), p)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
+
+src/Compiler/Select/proofs/spec.bend
+The selected program passes Native validity, including code outside the run. Old a_program_is_valid follows with original settings substituted.
+Old
+law a_program_is_valid:
+  for ~memory: Rt.Layout
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  exs ds: List<&2, Nat>
+  {Nt.Program.is_valid(Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), ds) == True{} : Bool}
+New
+law a_program_is_valid:
+  for ~memory: Lm.Memory
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  exs ds: List<&2, Nat>
+  {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), ds) == True{} : Bool}
+
+src/Compiler/Select/proofs/spec.bend
+The selected program runs without memory failure under the same bound. Old a_run_has_enough_memory follows with original settings substituted.
+Old
+law a_run_has_enough_memory:
+  for ~memory: Rt.Layout
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  for +max: Nat
+  for few: Pages.fit(max)
+  for big: {Nat.is_le(Need.words(Fs.Flow.words(m, p, i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}
+  for +n: Nat
+  {Nt.Program.run(n, Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}
+New
+law a_run_has_enough_memory:
+  for ~memory: Lm.Memory
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  for +max: Nat
+  for few: Pages.fit(max)
+  for big: {Nat.is_le(Need.words(Fs.Flow.words(m, p, i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}
+  for +n: Nat
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}
+
+src/Compiler/Select/proofs/spec.bend
+Safe Flow code cannot produce a wrong Native end. Old a_run_is_never_wrong follows with original settings substituted.
+Old
+law a_run_is_never_wrong:
+  for ~memory: Rt.Layout
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), i, rs, max, oks) != Nt.End.wrong{} : Nt.End}
+New
+law a_run_is_never_wrong:
+  for ~memory: Lm.Memory
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), i, rs, max, oks) != Nt.End.wrong{} : Nt.End}
+
+src/Compiler/Select/proofs/spec.bend
+Every reported Native end has a matching Flow end. Old a_run_says_what_flow_says follows with original settings substituted.
+Old
+law a_run_says_what_flow_says:
+  for ~memory: Rt.Layout
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  for said: {End.is_said(Nt.Program.run(n, Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), i, rs, max, oks)) == True{} : Bool}
+  exs m: Nat
+  {Fs.Flow.run(m, p, i, rs) == End.said(Nt.Program.run(n, Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), i, rs, max, oks)) : Nt.End}
+New
+law a_run_says_what_flow_says:
+  for ~memory: Lm.Memory
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for safe: Fs.Safe(p, i, rs)
+  for +n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  for said: {End.is_said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), i, rs, max, oks)) == True{} : Bool}
+  exs m: Nat
+  {Fs.Flow.run(m, p, i, rs) == End.said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), i, rs, max, oks)) : Nt.End}
+
+src/Compiler/Select/proofs/spec.bend
+A status program ends with its status or memory failure under one fuel for all engines. Old a_status_ends follows with original settings substituted.
+Old
+law a_status_ends:
+  for ~memory: Rt.Layout
+  for +none: Bool
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  exs n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~memory, Status.source(~memory, none)), i, rs, max, oks) == Status.end(none) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~memory, Status.source(~memory, none)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
+New
+law a_status_ends:
+  for ~memory: Lm.Memory
+  for +none: Bool
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  exs n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Status.source(~Lm.Memory.layout(memory), none)), i, rs, max, oks) == Status.end(none) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Status.source(~Lm.Memory.layout(memory), none)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
+
+src/Compiler/Select/proofs/spec.bend
+A status program ends only as specified or needs memory or more steps. Old a_status_ends_only_so follows with original settings substituted.
+Old
+law a_status_ends_only_so:
+  for ~memory: Rt.Layout
+  for +none: Bool
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~memory, Status.source(~memory, none)), i, rs, max, oks) == Status.end(none) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~memory, Status.source(~memory, none)), i, rs, max, oks) == Nt.End.memory{} : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~memory, Status.source(~memory, none)), i, rs, max, oks) == Nt.End.more{} : Nt.End}
+New
+law a_status_ends_only_so:
+  for ~memory: Lm.Memory
+  for +none: Bool
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Status.source(~Lm.Memory.layout(memory), none)), i, rs, max, oks) == Status.end(none) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Status.source(~Lm.Memory.layout(memory), none)), i, rs, max, oks) == Nt.End.memory{} : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Status.source(~Lm.Memory.layout(memory), none)), i, rs, max, oks) == Nt.End.more{} : Nt.End}
+
+src/Compiler/Select/proofs/spec.bend
+A status program is Native-valid. Old a_status_is_valid follows with original settings substituted.
+Old
+law a_status_is_valid:
+  for ~memory: Rt.Layout
+  for +none: Bool
+  exs ds: List<&2, Nat>
+  {Nt.Program.is_valid(Rup.Source.program(~memory, Status.source(~memory, none)), ds) == True{} : Bool}
+New
+law a_status_is_valid:
+  for ~memory: Lm.Memory
+  for +none: Bool
+  exs ds: List<&2, Nat>
+  {Nt.Program.is_valid(Rup.Source.program(~Lm.Memory.layout(memory), Status.source(~Lm.Memory.layout(memory), none)), ds) == True{} : Bool}
+
+src/Compiler/Select/proofs/spec.bend
+A Flow end has a matching Native end or memory failure under one fuel for all engines. Old flow_says_what_a_run_says follows with original settings substituted.
+Old
+law flow_says_what_a_run_says:
+  for ~memory: Rt.Layout
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  exs n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {End.said(Nt.Program.run(n, Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), i, rs, max, oks)) == Fs.Flow.run(m, p, i, rs) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~memory, Prog.source(~memory, ~limits, p)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}
+New
+law flow_says_what_a_run_says:
+  for ~memory: Lm.Memory
+  for ~limits: Cfg.Limits
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Nat
+  for said: {End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  exs n: Nat
+  for +max: Nat
+  for few: Pages.fit(max)
+  for +oks: List<&2, Bool>
+  {End.said(Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), i, rs, max, oks)) == Fs.Flow.run(m, p, i, rs) : Nt.End} |
+    {Nt.Program.run(n, Rup.Source.program(~Lm.Memory.layout(memory), Prog.source(~Lm.Memory.layout(memory), ~limits, p)), i, rs, max, oks) == Nt.End.memory{} : Nt.End}

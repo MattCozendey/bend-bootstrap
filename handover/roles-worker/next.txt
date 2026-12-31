@@ -1,0 +1,23 @@
+THE NEXT CHANGE OF src/Targets/shared/roles/worker.bend, after a merge of 9f5d5d33 (merge/3b-roles). Written, NOT checked and NOT run.
+
+1. Fun.next: free the slot with Slot.free, so that the table can shrink. The call binds one local, so the next free local is 5 and not 4.
+ old:  Ma.Low.put(First.at(), after, Ss.Slots.set(s, i, Rt.N(0n), Rt.W(Nt.Wd.nil{}), Rt.If1(Nt.Test.nil{}, w, Rt.Go(Code.next(b), []),
+         Ma.Low.put(Ticket.at(), Rt.L(0n), Ins.start(b, w, 4n)))))
+ new:  Ma.Low.put(First.at(), after, Ss.Slot.free(Code.slots(b), i, Rt.If1(Nt.Test.nil{}, w, Rt.Go(Code.next(b), []),
+         Ma.Low.put(Ticket.at(), Rt.L(0n), Ins.start(b, w, 5n)))))
+ The queue is not harmed: each ticket in it has a state that is not 0, so the table never shrinks past it.
+ Code.slots, Code.tell and the numbers after them follow Ss.Code.count by themselves.
+
+2. Prog.worker: nothing when two names could get one number (decision 176), in the way of Main.with in main.bend.
+ new def, before Prog.worker:
+def Worker.with(~memory: Rt.Layout, ~limits: Cfg.Limits, st: List<&2, Nt.Fun>, ps: List<&2, Fs.Part>, b: Nat, +ns: Nm.Names, few: Bool) -> Maybe<&2, Rup.Source>:
+  match few:
+    case True{}:
+      Some{Worker.of(~memory, Parts.role(~limits, ps, ns), st, b, ns)}
+    case False{}:
+      None{}
+ Prog.worker then gives Maybe<&2, Rup.Source>, and its last line is:
+      Worker.with(~memory, ~limits, ss, ps, Nat.add(Rt.Rt.start(), List.length(&2, Nt.Fun, ss)), ns, Nm.Names.are_few(ns))
+
+3. scratch/wbook.bend: Prog.main and Prog.worker give a Maybe then, so modes 1 and 3 need a link that gives Nil{} for None{}.
+   bad.py: its texts are still there once each after this change, but it writes modes that call link(...) directly, so they need the same.

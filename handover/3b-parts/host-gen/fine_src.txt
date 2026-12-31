@@ -1,0 +1,52 @@
+# What the session knows of its table holds in a run
+# ==================================================
+
+import Base
+import ../../../../Shared/tree.bend as Tr
+import ../../../../Shared/tree_nat.bend as Tn
+import ../../../shared/target.bend as T
+import ../../../shared/reach.bend as R
+import ../../../shared/outcome.bend as Oc
+import ../host.bend as H
+import ./host.bend as S
+import ./facts.bend as F
+import ./moves.bend as M
+import ./ports.bend as Po
+
+def RR(-E: Data, -X: Data) -> Data:
+  H.Response<H.Host<E, X>>
+
+def RP(-E: Data, -X: Data, r: RR(E, X)) -> H.Ports():
+  S.Host.ports(E, X, S.Response.host(H.Host<E, X>, r))
+
+def RA(-E: Data, -X: Data, r: RR(E, X)) -> S.Actors(X):
+  S.Host.actors(E, X, S.Response.host(H.Host<E, X>, r))
+
+def RE(-E: Data, -X: Data, r: RR(E, X)) -> E:
+  S.Host.env(E, X, S.Response.host(H.Host<E, X>, r))
+
+def change.fine($P, ~Fine: E -> Data, ~holds: F.Table.keeps($A0, Fine), +e: E, +g: E, fine: Fine(e), c: S.Ex(H.Change, d => {change(e)(d) == Some{g} : Maybe<&2, E>})) -> Fine(g):
+  (+d, by) = c
+  holds(e)(g)(S.Moved.change{d, by})(fine)
+
+def env.fine($P, ~Fine: E -> Data, ~holds: F.Table.keeps($A0, Fine), +e: E, +g: E, fine: Fine(e), mv: S.Ex(S.Moved<E, X, change, publish, ask, external, e, g>, m => {S.Moved.is_publish($A0, e, g, m) == False{} : Bool})) -> Fine(g):
+  (+m, _) = mv
+  holds(e)(g)(m)(fine)
+
+$MOVE(fine|~Fine: E -> Data, ~holds: F.Table.keeps($A0, Fine); fine: Fine(e)|Fine(RE(E, X, @!)))
+  none fine
+  env env.fine($A, ~Fine, ~holds, e, g, fine, mv)
+  open fine
+  lost fine
+  launch change.fine($A, ~Fine, ~holds, e1, e2, change.fine($A, ~Fine, ~holds, e, e1, fine, m1), m2)
+  collect holds(e)(g)(S.Moved.publish{j, qs, z, an, by})(fine)
+  stop fine
+$END
+
+# LEMMA: what the session knows of its table holds at each state of a run
+def host.fine($P, ~Fine: E -> Data, ~holds: F.Table.keeps($A0, Fine), +e0: E, qs: List<&2, H.Request>, fine: Fine(e0)) -> Fine(S.Host.env(E, X, S.Host.after($A, S.Host.opened(E, X, e0), qs))):
+  match qs:
+    case Nil{}:
+      fine
+    case Con{+q, +before}:
+      step.fine($A, ~Fine, ~holds, S.Host.after($A, S.Host.opened(E, X, e0), before), q, host.fine($A, ~Fine, ~holds, e0, before, fine))

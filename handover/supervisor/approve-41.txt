@@ -1,0 +1,83 @@
+Q41. Pair role reads. Both corrections are in the trusted role adapters only.
+No change to Table.back, the standalone engines, or their ABI. Proposed text, untested.
+
+1. src/Targets/Wasm/Model/host.bend
+
+An instance with 65536 pages can read the one byte at 4294967295. The empty
+suffix at offset 1 is named by Range.lookup but Wasm.read rejects its start of
+4294967296. A wide memory can have the same problem for a nonempty suffix.
+Use a natural end bound, with the actual memory length and its own address
+width. An empty read at the end fetches nothing. A rejected length must not
+force a read.
+
+OLD
+def Wasm.read(x: Wasm.Resident, +a: Nat, +n: Nat) -> Maybe<&2, T.Bytes()>:
+  match x:
+    case Wasm.Resident.live{inst}:
+      +addr = Sd.Word.from_nat(32n, a)
+      +size = Sd.Word.from_nat(32n, n)
+      Bool.pick(Maybe<&2, T.Bytes()>, Nat.is_eq(Word.to_nat(32n, addr), a) && Nat.is_eq(Word.to_nat(32n, size), n),
+        Maybe.bind(&2, Wm.Wasm.Mem, T.Bytes(), W.Wasm.run.mem(inst), m => W.Wasm.run.read(m, addr, size)), None{})
+    case _: None{}
+
+NEW
+def Wasm.slice(+a: Nat, +n: Nat, m: Wm.Wasm.Mem) -> Maybe<&2, T.Bytes()>:
+  match m:
+    case Wm.Wasm.Mem{+wide, pages, _, bytes}:
+      bound = Nat.mul(65536n, Word.to_nat(80n, Wm.Wasm.Mem.grow.limit(wide)))
+      limit = Nat.min(Word.to_nat(80n, Wm.Wasm.Mem.size_bytes(pages)), bound)
+      Bool.pick(Unit -> Maybe<&2, T.Bytes()>, Nat.is_le(Nat.add(a, n), limit),
+        _ => Some{W.Wasm.mem.read_bytes(n, wide, bytes, Sd.Word.from_nat(64n, a))}, _ => None{})(Unit{})
+
+def Wasm.read(x: Wasm.Resident, a: Nat, n: Nat) -> Maybe<&2, T.Bytes()>:
+  match x:
+    case Wasm.Resident.live{inst}:
+      Maybe.bind(&2, Wm.Wasm.Mem, T.Bytes(), W.Wasm.run.mem(inst), m => Wasm.slice(a, n, m))
+    case _: None{}
+
+2. src/Targets/Spirv/Model/host.bend
+
+For an arbitrary buffer of 1073741825 words the old read at byte 4294967295
+with length 2 checks base 4294967292 and length 5. Eight bytes remain so it
+succeeds. The suffix of length 1 at byte 4294967296 fails input.fits. At
+1073741824 words and length 1 even the empty suffix fails. Real driver caps
+are lower. The callbacks cover arbitrary states. Use an exact natural bound
+on end, including the 32-bit byte address space. Read the containing words
+only after success and return exactly the requested unaligned bytes.
+
+OLD
+def Spirv.read(x: Spirv.Resident, +a: Nat, +n: Nat) -> Maybe<&2, T.Bytes()>:
+  match x:
+    case Spirv.Resident.live{_, S.Spirv.State{Ds.Run.on{_, bs}, _, _, _, _, _, _}}:
+      +skip = Nat.mod(a, 4n)
+      +base = Nat.sub(a, skip)
+      +size = Nat.add(n, skip)
+      Bool.pick(Maybe<&2, T.Bytes()>, S.Spirv.input.fits(base) && S.Spirv.input.fits(size),
+        Maybe.map(&2, T.Bytes(), T.Bytes(), bytes => List.drop(&2, Word(8n), bytes, skip),
+          S.Spirv.said(bs, U32.from_nat(base), U32.from_nat(size))), None{})
+    case _: None{}
+
+NEW
+def Spirv.slice(+a: Nat, +n: Nat, +b: Mm.Buffer) -> Maybe<&2, T.Bytes()>:
+  limit = Nat.min(Nat.mul(4n, U32.to_nat(Mm.Buffer.size(b))), 1n+U32.to_nat(4294967295))
+  +skip = Nat.mod(a, 4n)
+  +size = Nat.add(n, skip)
+  Bool.pick(Unit -> Maybe<&2, T.Bytes()>, Nat.is_le(Nat.add(a, n), limit),
+    _ => Some{List.drop(&2, Word(8n), List.take(&2, Word(8n),
+      S.Spirv.bytes(Nat.div(3n+size, 4n), U32.from_nat(Nat.div(a, 4n)), b), size), skip)},
+    _ => None{})(Unit{})
+
+def Spirv.read(x: Spirv.Resident, a: Nat, n: Nat) -> Maybe<&2, T.Bytes()>:
+  match x:
+    case Spirv.Resident.live{_, S.Spirv.State{Ds.Run.on{_, bs}, _, _, _, _, _, _}}:
+      Maybe.bind(&2, Mm.Buffer, T.Bytes(), Mm.Buffers.at(bs, 1), b => Spirv.slice(a, n, b))
+    case _: None{}
+
+3. Private.stays already repaired in 83ca72d1, Model/proofs/facts.bend 139–154.
+
+Previously any table was allowed. A private slot at base 0 with one byte [0]
+and top 0, followed by ask returning [1], changed that byte with the original
+range still live. The revised text requires Fine at entry and Table.keeps
+through every request. Use closed private intervals below top, disjoint across
+slots, to cover zero-size suffixes and duplicate bases on drop. No further
+change requested here.

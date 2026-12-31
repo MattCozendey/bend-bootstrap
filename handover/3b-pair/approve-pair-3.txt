@@ -1,0 +1,182 @@
+PAIR 3: state and main loop of the coordinator, the Partner law with all premises, and the raw form.   For approval. No proof builds on it yet.
+Nothing in this file is checked. The names of raw operations are those of sup5-pairhost-map.txt, since raw.bend does not exist yet.
+Sources: the executed files of merge/3b-pair (impl, commands, jobs, cache, service, link, control, storage, packet), host.bend at 83ca72d1, bind.bend,
+the old draft 3b/.cache/merge/v4 (partner.bend, Model/impl.bend) and the answers of the supervisor up to 16:5x.
+What exists: tables, pools, packets, commands, jobs, service, link. What does NOT exist: sections 1 and 2 below, the role builds of both targets, section 5.
+
+0. FIVE POINTS THAT THE LAW DEPENDS ON. Each needs your yes or no.
+
+ 0.1 SIZE. T.NoOtherFailure and T.EnoughMemory say: for a size m there is ONE fuel f for ALL drivers d with size(d) == m. The old draft took the size of the
+     pair to be the size of main. With a loop that spends fuel on each request that is false: take any f and a wait list with f + 1 entries "helper still
+     runs, not lost" at one join. The run ends as not_done, although Eval gives a trace. The size of the trial engine and of the helper count too.
+     So: Size of the pair = PairSize{main, trial, helper, waits}, waits = the number of all entries in the wait lists of the policy. This is what T.Size is for ("the part of
+     a driver that may change how many steps a run takes"). enough looks at main ONLY, as README 3.3 says.
+     It is weaker than the old wording, since f may depend on the four. A real run has no fuel.
+ 0.2 A STEP THAT DROPS A RANGE STILL PROTECTS IT. Host.launch gives drive the registry before the drops. So when a range of slot k is dropped in the step of k
+     itself, k may not write there during that slice. The runtime has a collector that moves cells and writes arrays in place, so a role can hit it.
+     Rule in the coordinator: a range owned by k is dropped by a change of its own BEFORE the next step of k. This costs one request for each ask, none for
+     a hand-over, because with Never a published range is a private copy and k does not own it.
+ 0.3 BETWEEN AND ALWAYS NEED A NOTICE TO THE OWNER. There a published range stays in the memory of its owner until the last reader is done. No command tells
+     the owner that it is free (commands.bend: cancel, taken and evict speak to the receiver). So a role with this collector can never use
+     that memory again, or it makes a forbidden write. README 3.3 names all three reaches, so I may not leave them out.
+     Proposal: a role puts what it publishes for such a link into a part of its memory that the collector does not touch, and a new command
+     Cmd.freed{keys} gives it back after the drop. Never needs neither. Main text of this file holds with or without the command,
+     but without it such a role runs out of memory sooner. That stays correct (the ordinary main goes on), only slower.
+ 0.4 THE CHECK OF THE "FULL" CODE. Wasm.last, denied and result turn an answer "memory full" of the program into a trap when the engine refused nothing.
+     The real host reports out_of_memory there. No law of the pair needs this check: out_of_memory of the trial main leads to the ordinary main, and
+     of a helper to a local call. I propose to delete the three from the trusted text, so that the model says what the host does. If they guard something that I do
+     not see, tell me, then they become the end of approve-pair-4.
+ 0.5 A HELPER WHOSE SLICE NEVER ENDS. In the model such a slice is not_done for every fuel, and collect then ends the run as not_done. A real host never
+     collects it. So the law needs: each slice of a role ends (P5 below). I ask it from the built code, not from the host.
+
+1. STATE. All executed. One component for each target; a pair is a component made of two, so pairs nest without a new text.
+
+ type Op:      launch{cmd: D.Cmd} | collect{}                  what the enclosing part asks of a component
+ type Move<S>: send{state: S, q: H.Request} | back{state: S, hook: D.Hook} | begun{state: S}
+ A component is (S, start: Nat -> S, op: S -> Op -> Move<S>, answer: S -> H.Answer -> Move<S>). It holds no function in its state.
+
+ Leaf (WASM, SPIR-V and each later target have the same one):
+   Leaf{slot: Nat, at: LeafAt}     LeafAt: new{} | idle{} | launching{} | running{} | collecting{} | ended{}
+   launch{c}: send step{slot, change, Cmd.image(c)}, on ok begun.   collect: send collect{slot}, on the answer back{Hook.of(answer)}.
+ Pair of A and B:
+   PairState{main: SA, helper: SB, link: L.Link, number: Nat, choice: Maybe<Bool>, change: H.Change, phase: Phase}
+   link      as in link.bend: service (tickets, mail, pools), graph, open tickets, held results, reply to main
+   number    the link of this pair in C.Links
+   choice    a Decision.choice that no offer has used yet
+   change    keeps and drops that wait for the next step (rule 0.2 splits it)
+   Phase: idle | main_runs | joining{ticket} | helper_first{cmd} (Between: the helper must end before main goes on) | loss | stopping{slots}
+ Top:
+   Top{pair: S, input: H.Range, phase: begins | runs | asks | restores | stops{answer, slots}}
+
+ Slots: leaves from left to right. A pair takes the slots of A and then those of B. The links are the inner nodes of the same tree.
+ Env of storage.bend is made from that tree. Today it is only made for M.pair and M.nested (a chain), so prepare gets one generic form.
+
+2. MAIN LOOP
+
+ next: C -> H.Answer -> H.Action<C>, for C = Top. In words, for one pair:
+ a) launch{c} on the pair: if the helper is idle and has mail, launch it with its mail. Then launch main with reply + c, and the choice if there is one.
+    If the mail pins a range of main (Between), collect the helper first.
+ b) collect on the pair: collect main, then route its hook (Link.route, already there):
+      fork    Offer.take(choice, present) in link.bend decides. This is the ONE place. Yes: queue the call, tell main "left". No: hand the fork outside.
+      join    ready: give the value. Not here: hand outside. Else phase joining (c).
+      release, retire: pools and graph, and the change that follows.
+      ask, end, more, pass, fork{claimed}: hand outside.
+    One collect of a pair gives exactly one hook. A hook that the pair used up goes outside as more{}. So each slice of a nested pair is finite.
+ c) joining{t}: ask Decision.wait.  None: cancel t, main runs it.  Some{lost = True}: helper is lost, main runs it.
+      Some{False}: ask Decision.order. True (the step of the helper has ended): collect it, Service.after, launch it again, look at t. False: ask wait again.
+    Each round uses one entry of a finite list. In a real run wait gives None after the time that main has worked since the offer.
+    A helper that still runs is never collected here, so it can not hold up main.
+ d) an end of the helper: out_of_memory, out_of_stack, refused, lost: Service.loss. Main runs all open calls itself. Its results stay readable.
+    One Request.stop for its slot as soon as no range, no held result and no pin names it.
+ Top:
+ e) initial, start the slots, launch with begin{i}, then collect, and for the hook:
+      more, pass, retire, low, claimed fork: launch idle{}.     fork that nobody took: launch local{t}.
+      ask{r}: Request.ask{r}. yield ends the run. region{q}: Request.change that drops r (0.2), then launch response{q}.
+      end halt{r}: stops, then done{halt{r}}.
+      end out_of_memory, out_of_stack, refused, lost of main: Request.restore{0}, then stops, then done with its answer.
+      anything else: done{unsupported}.
+ f) stops: all slots that do not run, receivers before owners. A slot that still runs is left alone. An answer in hand never changes by a stop.
+
+3. THE FOUR KINDS OF END, as decided at 16:5x
+   forbidden write            the whole run ends at run/step as unsupported. Decision 1. The adapter gives an end of its own (approve-pair-4).
+   any other end of a slice   waits in the slot and is seen only at wait/collect. A helper that nobody collects changes nothing. Decision 2.
+   end of main                goes to e).      end of a helper: goes to d). A trap, no_result, not_done or unsupported of a COLLECTED helper ends the run with it.
+
+4. THE LAW
+
+ type Target<D, S, X, C>:
+   ordinary   build: n, p -> bytes.   run: f, w, i, rs, d -> Outcome.   restore: f, w, i, rs, d, saved -> Outcome
+              size: D -> S.   open: D -> Bool.   limit: Outcome -> Bool.   enough: p, i, rs, ns, S -> Bool
+   roles      offering: n, p -> bytes and plan.   worker: Maybe<Prog> -> bytes
+   machine    read, drive (the trusted adapter), start
+   coordinator   the component of section 1
+
+ Pair.target(a, b): D = PairDriver{main, trial, helper: Maybe, links, policy}, S = PairSize of 0.1, open, limit and enough = those of a on main,
+   build = pack(a.build, a.offering, b.worker of the same plan), run = Raw.run below.
+
+ law a_pair_is_a_partner:
+   for ~limits, for ~a: Target, for ~b: Target
+   for left:  Partner(~limits, ~a)
+   for right: Partner(~limits, ~b)
+   Partner(~limits, ~Pair.target(~a, ~b))
+
+ There is no premise on the book, the input, the responses, the fuel, the driver, the policy or the links.
+
+ Partner(t) is all of these. P1 is the promise, P2 to P9 are what a target owes so that it can go into a pair.
+  P1 Right      for all n, p: T.Right(D, S, size, open, limit, enough, run, build(n, p), p). All four laws, for every fuel, input, driver, policy.
+                For a pair, run is the raw form. For WASM and SPIR-V alone it is their law of today, word for word.
+  P2 Ordinary   restore with a saved prefix of right requests gives what run gives. More fuel gives the same end, once there is one.
+  P3 Main role  Continues of the old draft: for every legal stream of commands, each request that goes outside is one that Eval gives, each halt is Eval's,
+                each fork is a place of the program (Pa.Fork.at), each join is of an open ticket. Trap, no_result and unsupported do not come
+                when Eval gives a trace. It holds at every fuel, so also for a program without a trace.
+  P4 Helper     Resident of the old draft: each answer is a value that the offered call gives (Offer.gives), for every legal stream of submits, cancels,
+                values and releases, and every live call that has a value gets ready after finitely many slices.
+  P5 Slices     for each size of the driver there is one fuel in which each slice of a role ends. Until its next hook, whatever came before.
+  P6 Calm       section 5.
+  P7 Plan       From of the old draft: offering and worker are made of the same program, which is the program of the book.
+  P8 Memory     the adapter facts: Start.sized, Drive.sized, Drive.keeps, both readers bounded (Subrange). They do not appear in the text of Partner
+                with the word Sized: it is Sigma over a predicate, so its user never sees it (your condition 2 of way A).
+  P9 Codec      Cmd.image and Hook.of match what the role code reads and writes. This is inside of P3 and P4, since they speak of commands and hooks.
+
+ What can not be a silent hole:
+   P3 and P4 must hold for the WASM and the SPIR-V target, else the law is empty for them. Their role builds are not in this branch. Until then the law is
+   proven as an implication only. I will say so in each report.
+   A nested pair needs no law of its own: Pair.target(a, Pair.target(b, c)) and Pair.target(Pair.target(a, b), c) are two uses.
+
+5. CALM: NO BUILT PROGRAM MAKES A FORBIDDEN WRITE
+
+ Text of P6: for each role module of the target, each driver, each legal stream of commands, each slot k and each H.Live{k, t, ps} that the coordinator can
+ reach: no step of a slice is one that the adapter must not allow.
+ "That the coordinator can reach" is an executed invariant, Quiet(k, t, ps), so P6 is asked only for tables that occur:
+   with Never on all links of k: no range in t with a size is owned by k when k starts a step, and no pin names k.
+ How it is shown:
+   a) Links Never. The coordinator proves Quiet: published ranges are private copies, the ranges for ask and halt are dropped before the next step (0.2). Then
+      Live.safe is True for every address, and the window of the input is empty (lo = hi = 0), because nothing is mapped. So Wasm.access and Spirv.allowed
+      let each store pass that an instruction can make, and WASM and SPIR-V need NO fact about their code. This covers the present host.
+      Open detail: Wasm.access is also False when the operands of a store are missing or are no numbers. That needs "the code is well typed",
+      which the validator gives. For SPIR-V: Spirv.lane is False when the selected lane is missing. I still have to look at both.
+   b) Links Between or Always. Here code facts are needed: each store of a role goes to memory that it has not published, or got back (0.3).
+      WASM: the proof of the ordinary module follows the exact memory in each step, so I expect to add "the store is outside of the published part" to the relation of
+      each piece of the runtime (allocation, collector, array writes). SPIR-V: the same for buffer 1, with lanes.
+      I have not checked if the present relations are strong enough for it. This is the largest open part of the law.
+
+6. THE RAW FORM
+
+ Raw.run(f, w, i, rs, d): the compiled form of Top over raw.bend. host.bend's tables run as compiled Bend, a handle stands for the bytes.
+ The law of section 4 speaks of Raw.run. I see two ways to it:
+   W1  prove the law over Loop, and the equality: for every program, driver, policy and fuel f of the one there is a fuel g of the other with the same answer
+       and the same requests, in both directions.
+   W2  prove the law directly over raw.bend and drop Loop.
+ I propose W1's equality in a smaller form: keep the tables of host.bend (Regions, Ports, Pins, Range, Request, Answer) as executed text, and prove ONE step: Host.perform of a
+ request = the raw operations of this request, with the relation "each handle stands for these bytes". Loop then is only the word for "many steps",
+ and all proofs of 3b-parts and of storage stay as they are. With W2 they would have to be done again on handles.
+ The fuel: a request is at most c raw operations plus the number of its ranges. So g can be given for each f.
+ A difference that the relation must carry: an end waits in the slot (decision 2). After Host.record is changed as you said, both forms have it.
+
+7. COST. A hand-over stays at two requests (step, collect). A wait costs two (wait, order). An ask costs two more than today at most (ask, change).
+ The payload never goes through the coordinator. The state grows with open calls and held results, not with the bytes.
+
+8. CORRECTIONS OF THE SUPERVISOR (approved 2026-12-30). They win over sections 0 to 7 where the two differ.
+
+ 8.1 (0.1) Size = main, trial, helper, length of the waits. enough and open look at main only.
+ 8.2 (0.2) A range is dropped before the next step of its owner. In the raw form this change goes in the same request as the ask. If a private copy at collect is
+     simpler for ask and halt, take it: then no slot ever owns a range.
+ 8.3 (0.3) The law stays for all three reaches. Each Target has a field gives: R.Reach, the strongest reach that it gives to its published memory. The reach in use
+     is the smaller one of the link of the driver and gives of the OWNER of the memory. P6 is owed only up to gives. WASM and SPIR-V say Never, so 5b is
+     not owed now. Cmd.freed comes with the first target that gives more; a comment says so. A small second instance with shared memory shows that such a target fits.
+ 8.4 (0.4) Wasm.last, denied, result and Spirv.last, denied, report are deleted. The gates count the falls to the ordinary main and to local calls.
+ 8.5 (0.5) P5 is: when Eval gives a trace, there is a fuel for the program, input, responses, steps and size in which each slice ends. Without a trace nothing is owed.
+ 8.6 (P3, P4) unsupported never comes from a role, with or without a trace, at any fuel. Nothing is asked about trap, no_result, out_of_memory, out_of_stack, refused.
+ 8.7 (2e) Every bad end of the trial main but unsupported and not_done goes to Request.restore. Every such end of a helper is a loss. Never done{unsupported} for them.
+     So line 2e "anything else: done{unsupported}" is wrong and gone, and so is the last line of section 3. The answer of the restore itself is final.
+     Answer.next hands trap and no_result to the coordinator. Only unsupported, not_done and a forbidden step end the run at once.
+ 8.8 restore compares each ask that the session has seen with the ordinary run. P3 says that they are equal. A difference is unsupported.
+ 8.9 (6) W1 in the small form: the tables stay executed text, one step is proven.
+ 8.10 The role builds have an agent of their own: .cache/merge/roles-owed.txt.
+
+ ANSWERED, both yes. Q-a: dropped, the gate asks for values above 0. Q-b: no receiver from a role; the coordinator picks the reach when it takes the offer.
+ Q-a With finite wait lists main runs a call itself after the last wait. So the pair law does not need "each call with a value gets ready" (Progress and Fair of v4). May I
+     drop it from P4? The pair law then has a smaller premise, so it says more. A helper that never delivers is then right but useless: only the count of falls shows it.
+ Q-b A role learns the slot of the receiver of its blocks nowhere. With one link per role the pair can fix it. In a nested pair the main role publishes to more than one helper
+     and does not know which one takes the call. With Never the receiver does not matter, since the copy has no owner. I propose: the field is 0 now, and the
+     coordinator picks the reach when it takes the offer. That needs a change of Bind.publish.one, which asks the route of `dest` today.

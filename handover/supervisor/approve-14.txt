@@ -1,0 +1,554 @@
+14. Variable dispatch width in the trusted SPIR-V model. Proposed against b5653acd. No trusted source or proof changed.
+
+Spirv.Round adds the group count to the existing per-dispatch turns list. One stream prevents the two choices from getting out of step. k in Size and in Driver.groups stays the default after the list. It never bounds the width in the list. Each old schedule (turns ts, groups k) is the new list of Round{t,k} for each t of ts with the same k as default. The old empty list and the real model tests keep the same behavior. Every finite prefix of an adaptive run is one such list with arbitrary counts. Driver.order continues to choose the interleaving. Changing counts cannot change buffers, requests, lane steps, timeouts or failure handling. An excess lane is harmless only when the generated code ensures it. A missing helper may force recomputation. A kernel that reads from an idle helper's stale block must not pass.
+
+No bound including the sequential space bound or fuel quantifier changes. Each old law follows by the constant-width schedule above. Link/spec.bend laws in order
+1. Every finite observation agrees with the Native program or one of today's unfinished/refusal/space outcomes, now also for varying widths.
+2. When the Native program ends, a single fuel still covers every list, and the same end or existing space/refusal outcomes.
+3. With enough memory and grants the result must be the same end for all lists. No extra space for helpers may be assumed.
+a_run_is_in_the_subset, the public right and T.Right are unchanged in text and range over the larger Driver. The proof of a uniform fuel must allow all widths, including a last dispatch with a different width. In proof definitions only, references to the type of turns change in lockstep. The model's Spirv.step, Spirv.run and Spirv.go bodies do not change.
+
+Work and reuse
+Spirv.rest consumes one existing stream element per dispatch, O(1). Using a record for the two measures is enough. The stream has no enqueue, update, ownership, addresses, joining or transfer, so Shared/queue, path, bittree, leaf and Targets/shared/place are for the scheduler and allocator, not this interface. The host takes the count from its live trial and passes it to dispatch, retaining the current host turn limit. No driver capability inferred. See track-3a-choice.txt.
+
+OLD TRUSTED TEXT, changed blocks in src/Targets/Spirv/Model/impl.bend
+# Spirv
+# =====
+#
+# SPIR-V 1.6 (revision 9) as Vulkan uses it (README 3.2): the part of it that our compiler
+# writes, how the host runs it, and what a driver decides that the specs leave open.
+#
+# What the model does not cover is unsupported, and so is each run whose behavior the specs
+# leave undefined: a read or a write outside of a buffer, a shift by the width or more, a
+# division by 0, a data race. A real driver may then do
+# anything, also give a wrong result, so a program must never come there, whether or not it has
+# a result.
+#
+# The program
+# -----------
+#
+# The bytes of a program are words of 32 bits, the lowest byte first: how many modules it has,
+# how many words each has, the modules, then the code: words that only the program understands.
+# Each module is a SPIR-V module of its own, with one compute shader "main", which says how many
+# lanes a group has, and these storage buffers in the descriptor set 0:
+#
+#   0  control     the words below, then the program's own state between dispatches
+#   1  memory      its cells
+#   2  arrays      its memory of arrays
+#   3  code        the code, as the program has it
+#
+# The host starts with a page in 0 and with none in 1 and 2. A page has 2^16 bytes, and all of
+# them are 0 when the host gives it. The host dispatches the module that control names, waits for
+# the end of all its lanes, does what the status asks for, sets the status to 0 and dispatches
+# again:
+#
+#   word 0  status   0 go on; 1 put the input, or the next response, at the address a, which has
+#                    room for n bytes: the host puts it there only when it fits;
+#                    2 the end, with the n bytes at a; 3 a request, the n bytes at a;
+#                    4 the buffer a, which is no 3, needs n more pages; 5 no more memory; 6 no result
+#   word 1  module   the module to dispatch next
+#   word 2  turns    from the host: how many turns each lane may take, less 1
+#   word 3  a
+#   word 4  n        from the host too: after status 1, how many bytes the input or the response
+#                    has; after status 4, how many pages the buffer now has: as before when the
+#                    host refuses, else at least what the program needs
+#
+# An address is a multiple of 4, in the buffer 1. The host fills the last word that it writes
+# with 0.
+#
+# Memory
+# ------
+#
+# Only the program uses its memory; the host reads and writes no more than the input, the
+# requests, the responses and the output. So the two never need one memory that both can
+# reach. How much more than n pages the host gives is its own choice: all that there is at the
+# first request, or a little at each one. The program is the same for both.
+#
+# Lanes
+# -----
+#
+# Each dispatch runs all the lanes of as many groups as the host chose at the start. A lane
+# knows its number and how many there are. The lanes take their steps one at a time, and the
+# driver chooses at each step which lane is next. The specs promise no lane that another one
+# goes on, so a lane that waits for another may use up its turns.
+#
+# Two lanes may touch one word in one dispatch in these ways, else it is a data race:
+#   - both read it
+#   - both use an atomic that reads and writes it at once
+#   - the one touches it before such an atomic, and the other after an atomic that saw it, by
+#     itself or through others in between
+# Each such atomic acquires and releases, makes available and visible, for the memory of the
+# storage buffers and the scope QueueFamily, which is all the lanes of a dispatch, and each other
+# read or write is non-private. No two variables are bound to one buffer: the specs order two
+# atomics on one word only when both reach it by one binding. The memory model of Vulkan has
+# weaker atomics too, which steps one at a time do not describe; they are not covered, nor is a
+# compare and exchange, which only reads when it fails. With these alone, each run without a data
+# race that the specs allow is one of steps one at a time.
+#
+# A turn
+# ------
+#
+# A driver kills a dispatch that takes too long. So a module has one loop, which counts its
+# turns, and a turn runs no instruction twice. The host says before each dispatch how many
+# turns each lane may take, by what it measured, and a lane that takes more steps than these
+# turns times the words of its module is unsupported. So no program can hang a driver, also
+# not one without a result.
+
+# what a driver decides, and the host by what the driver allows: the most pages that it gives
+# each buffer, which are never more than 65535, as Vulkan counts the bytes of one in 32 bits;
+# its answers to the requests for pages, in order (None refuses, and Some gives so many pages
+# more than the program needs, as far as the most pages allow; past the list, it gives what the
+# program needs); whether it accepts the modules and the code, which it may refuse
+# for their size; the turns, less 1, that a lane may take in each dispatch (past the list, 1
+# turn); how many groups each dispatch has, less 1; and at each step, which of the lanes that have
+# not ended is next (modulo how many these are; past the list, the first of them). A run of f
+# steps reads at most f of each list, so a claim that holds for all lists at one f holds for
+# every driver
+type Spirv.Driver is Data:
+  Spirv.Driver{pages: Word(64n), grows: List<&2, Maybe<&2, Nat>>, accepts: Bool,
+    turns: List<&2, Nat>, groups: Word(16n), order: List<&2, Nat>}
+
+# the run between two steps: the lanes of a dispatch and the module that they run; what the driver has not decided yet; the
+# input and the responses that the program has not asked for, and its requests, the last first
+type Spirv.State is Data:
+  Spirv.State{r: Ds.Run, c: Ln.Code, order: List<&2, Nat>, turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>,
+    ins: List<&2, List<&2, Word(8n)>>, reqs: List<&2, List<&2, Word(8n)>>}
+
+# what does not change in a run: the modules, how many groups a dispatch has, and the most pages of a buffer
+type Spirv.Host is Data:
+  Spirv.Host{ps: List<&2, Spirv.Part>, groups: U32, most: U32}
+
+# how many turns a dispatch has, less 1
+def Spirv.turn(ts: List<&2, Nat>) -> Nat:
+  Maybe.default(&2, Nat, List.head(&2, Nat, ts), 0n)
+
+def Spirv.Part.start(p: Spirv.Part, groups: U32, +t: Nat, bs: Mm.Buffers, order: List<&2, Nat>, turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>,
+  ins: List<&2, List<&2, Word(8n)>>, reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
+  match p:
+    case Spirv.Part{+m, +c}:
+      Spirv.Next.go{Spirv.State{Ds.Run.new(m, c, Sx.Three{groups, 1, 1}, Nat.mul(1n+t, Sx.Module.words(m)), Spirv.with_control(bs, 2, U32.from_nat(t))),
+        c, order, turns, grows, ins, reqs}}
+
+# the next dispatch, of the module that control names, with the status 0
+def Spirv.dispatch(h: Spirv.Host, +bs: Mm.Buffers, order: List<&2, Nat>, +turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>,
+  ins: List<&2, List<&2, Word(8n)>>, reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
+  match h:
+    case Spirv.Host{ps, groups, _}:
+      +m = Spirv.control(bs, 1)
+      Bool.pick(Spirv.Next, U32.is_lt(m, 65536), Spirv.or_bad(Maybe.map(&2, Spirv.Part, Spirv.Next,
+        p => Spirv.Part.start(p, groups, Spirv.turn(turns), Spirv.with_control(bs, 0, 0), order, Spirv.rest(Nat, turns), grows, ins, reqs),
+        List.get(&2, Spirv.Part, ps, U32.to_nat(m)))), Spirv.bad())
+
+def Spirv.input.if(ok: Bool, +xs: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, h: Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order: List<&2, Nat>, turns: List<&2, Nat>,
+  grows: List<&2, Maybe<&2, Nat>>, reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
+  match ok:
+    case True{}:
+      Spirv.or_bad(Maybe.map(&2, Mm.Buffers, Spirv.Next, cs => Spirv.dispatch(h, cs, order, turns, grows,
+        Bool.pick(List<&2, List<&2, Word(8n)>>, Spirv.is_short(xs, n), Con{xs, rest}, rest), reqs), Spirv.put(bs, a, n, xs)))
+    case False{}:
+      Spirv.Next.end{Oc.Outcome.out_of_memory{}}
+
+def Spirv.input(+ins: List<&2, List<&2, Word(8n)>>, h: Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order: List<&2, Nat>, turns: List<&2, Nat>,
+  grows: List<&2, Maybe<&2, Nat>>, reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
+  match ins:
+    case Nil{}:
+      Spirv.Next.end{Oc.Outcome.yield{List.reverse(&2, List<&2, Word(8n)>, reqs)}}
+    case Con{+xs, +rest}:
+      Spirv.input.if(Spirv.input.fits(List.length(&2, Word(8n), xs)), xs, rest, h, bs, a, n, order, turns, grows, reqs)
+
+# what the host does for the status s, after a dispatch
+def Spirv.serve(s: U32, +h: Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order: List<&2, Nat>, turns: List<&2, Nat>, +grows: List<&2, Maybe<&2, Nat>>,
+  ins: List<&2, List<&2, Word(8n)>>, +reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
+  match s:
+    case 0:
+      Spirv.dispatch(h, bs, order, turns, grows, ins, reqs)
+    case 1:
+      Spirv.input(ins, h, bs, a, n, order, turns, grows, reqs)
+    case 2:
+      Spirv.or_bad(Maybe.map(&2, List<&2, Word(8n)>, Spirv.Next,
+        out => Spirv.Next.end{Oc.Outcome.halt{List.reverse(&2, List<&2, Word(8n)>, reqs), out}}, Spirv.said(bs, a, n)))
+    case 3:
+      Spirv.or_bad(Maybe.map(&2, List<&2, Word(8n)>, Spirv.Next, q => Spirv.dispatch(h, bs, order, turns, grows, ins, Con{q, reqs}), Spirv.said(bs, a, n)))
+    case 4:
+      Spirv.or_bad(Maybe.map(&2, Mm.Buffers, Spirv.Next, cs => Spirv.dispatch(h, cs, order, turns, Spirv.rest(Maybe<&2, Nat>, grows), ins, reqs),
+        Spirv.grow(bs, a, n, Spirv.answer(grows), Spirv.Host.most(h))))
+    case 5:
+      Spirv.Next.end{Oc.Outcome.out_of_memory{}}
+    case 6:
+      Spirv.Next.end{Oc.Outcome.no_result{}}
+    case _:
+      Spirv.bad()
+
+# a step of the lane that the order chooses, or of the first one
+def Spirv.lane(+ls: List<&2, Ln.Lane>, bs: Mm.Buffers, +c: Ln.Code, order: List<&2, Nat>, turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>,
+  ins: List<&2, List<&2, Word(8n)>>, reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
+  match order:
+    case Nil{}:
+      Spirv.Next.go{Spirv.State{Ds.Run.first(Ds.Run.on{ls, bs}, c), c, Nil{}, turns, grows, ins, reqs}}
+    case Con{o, rest}:
+      Spirv.Next.go{Spirv.State{Ds.Run.step(Ds.Run.on{ls, bs}, c, Nat.mod(o, List.length(&2, Ln.Lane, ls))), c, rest, turns, grows, ins, reqs}}
+
+def Spirv.start(p: Maybe<&2, Spirv.Program>, ok: Bool, f: Nat, +groups: U32, +most: U32, order: List<&2, Nat>, turns: List<&2, Nat>,
+  grows: List<&2, Maybe<&2, Nat>>, ins: List<&2, List<&2, Word(8n)>>) -> Oc.Outcome:
+  match p ok:
+    case None{} _:
+      Oc.Outcome.unsupported{}
+    case Some{_} False{}:
+      Oc.Outcome.refused{}
+    case Some{Spirv.Program{+xs, code}} True{}:
+      Spirv.go(f, Spirv.dispatch(Spirv.Host{xs, groups, most}, Spirv.first(code), order, turns, grows, ins, Nil{}), Spirv.Host{xs, groups, most})
+
+NEW TRUSTED TEXT
+# Spirv
+# =====
+#
+# SPIR-V 1.6 (revision 9) as Vulkan uses it (README 3.2): the part of it that our compiler
+# writes, how the host runs it, and what a driver decides that the specs leave open.
+#
+# What the model does not cover is unsupported, and so is each run whose behavior the specs
+# leave undefined: a read or a write outside of a buffer, a shift by the width or more, a
+# division by 0, a data race. A real driver may then do
+# anything, also give a wrong result, so a program must never come there, whether or not it has
+# a result.
+#
+# The program
+# -----------
+#
+# The bytes of a program are words of 32 bits, the lowest byte first: how many modules it has,
+# how many words each has, the modules, then the code: words that only the program understands.
+# Each module is a SPIR-V module of its own, with one compute shader "main", which says how many
+# lanes a group has, and these storage buffers in the descriptor set 0:
+#
+#   0  control     the words below, then the program's own state between dispatches
+#   1  memory      its cells
+#   2  arrays      its memory of arrays
+#   3  code        the code, as the program has it
+#
+# The host starts with a page in 0 and with none in 1 and 2. A page has 2^16 bytes, and all of
+# them are 0 when the host gives it. The host dispatches the module that control names, waits for
+# the end of all its lanes, does what the status asks for, sets the status to 0 and dispatches
+# again:
+#
+#   word 0  status   0 go on; 1 put the input, or the next response, at the address a, which has
+#                    room for n bytes: the host puts it there only when it fits;
+#                    2 the end, with the n bytes at a; 3 a request, the n bytes at a;
+#                    4 the buffer a, which is no 3, needs n more pages; 5 no more memory; 6 no result
+#   word 1  module   the module to dispatch next
+#   word 2  turns    from the host: how many turns each lane may take, less 1
+#   word 3  a
+#   word 4  n        from the host too: after status 1, how many bytes the input or the response
+#                    has; after status 4, how many pages the buffer now has: as before when the
+#                    host refuses, else at least what the program needs
+#
+# An address is a multiple of 4, in the buffer 1. The host fills the last word that it writes
+# with 0.
+#
+# Memory
+# ------
+#
+# Only the program uses its memory; the host reads and writes no more than the input, the
+# requests, the responses and the output. So the two never need one memory that both can
+# reach. How much more than n pages the host gives is its own choice: all that there is at the
+# first request, or a little at each one. The program is the same for both.
+#
+# Lanes
+# -----
+#
+# Each dispatch runs all the lanes of as many groups as the host chose for that dispatch. A lane
+# knows its number and how many there are. The lanes take their steps one at a time, and the
+# driver chooses at each step which lane is next. The specs promise no lane that another one
+# goes on, so a lane that waits for another may use up its turns.
+#
+# Two lanes may touch one word in one dispatch in these ways, else it is a data race:
+#   - both read it
+#   - both use an atomic that reads and writes it at once
+#   - the one touches it before such an atomic, and the other after an atomic that saw it, by
+#     itself or through others in between
+# Each such atomic acquires and releases, makes available and visible, for the memory of the
+# storage buffers and the scope QueueFamily, which is all the lanes of a dispatch, and each other
+# read or write is non-private. No two variables are bound to one buffer: the specs order two
+# atomics on one word only when both reach it by one binding. The memory model of Vulkan has
+# weaker atomics too, which steps one at a time do not describe; they are not covered, nor is a
+# compare and exchange, which only reads when it fails. With these alone, each run without a data
+# race that the specs allow is one of steps one at a time.
+#
+# A turn
+# ------
+#
+# A driver kills a dispatch that takes too long. So a module has one loop, which counts its
+# turns, and a turn runs no instruction twice. The host says before each dispatch how many
+# turns each lane may take, by what it measured, and a lane that takes more steps than these
+# turns times the words of its module is unsupported. So no program can hang a driver, also
+# not one without a result.
+
+# what a driver decides, and the host by what the driver allows: the most pages that it gives
+# each buffer, which are never more than 65535, as Vulkan counts the bytes of one in 32 bits;
+# its answers to the requests for pages, in order (None refuses, and Some gives so many pages
+# more than the program needs, as far as the most pages allow; past the list, it gives what the
+# program needs); whether it accepts the modules and the code, which it may refuse
+# for their size, the list of (turns per lane less 1, groups less 1) for successive dispatches,
+# a default group count less 1 (past the list, one turn), and at each step which of the lanes that have
+# not ended is next (modulo how many these are; past the list, the first of them). A run of f
+# steps reads at most f of each list, so a claim that holds for all lists at one f holds for
+# every driver
+type Spirv.Round is Data:
+  Spirv.Round{turns: Nat, groups: Word(16n)}
+
+type Spirv.Driver is Data:
+  Spirv.Driver{pages: Word(64n), grows: List<&2, Maybe<&2, Nat>>, accepts: Bool,
+    turns: List<&2, Spirv.Round>, groups: Word(16n), order: List<&2, Nat>}
+
+# the run between two steps: the lanes of a dispatch and the module that they run; what the driver has not decided yet; the
+# input and the responses that the program has not asked for, and its requests, the last first
+type Spirv.State is Data:
+  Spirv.State{r: Ds.Run, c: Ln.Code, order: List<&2, Nat>, turns: List<&2, Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>,
+    ins: List<&2, List<&2, Word(8n)>>, reqs: List<&2, List<&2, Word(8n)>>}
+
+# what does not change in a run: the modules, the default number of groups and the most pages of a buffer
+type Spirv.Host is Data:
+  Spirv.Host{ps: List<&2, Spirv.Part>, groups: U32, most: U32}
+
+# how many turns a dispatch has, less 1
+def Spirv.turn(ts: List<&2, Spirv.Round>) -> Nat:
+  match ts:
+    case Nil{}:
+      0n
+    case Con{Spirv.Round{t, _}, _}:
+      t
+
+def Spirv.groups(ts: List<&2, Spirv.Round>, fallback: U32) -> U32:
+  match ts:
+    case Nil{}:
+      fallback
+    case Con{Spirv.Round{_, k}, _}:
+      U32.inc(U32{Sd.Word.pad(16n, 16n, k)})
+
+def Spirv.Part.start(p: Spirv.Part, groups: U32, +t: Nat, bs: Mm.Buffers, order: List<&2, Nat>, turns: List<&2, Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>,
+  ins: List<&2, List<&2, Word(8n)>>, reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
+  match p:
+    case Spirv.Part{+m, +c}:
+      Spirv.Next.go{Spirv.State{Ds.Run.new(m, c, Sx.Three{groups, 1, 1}, Nat.mul(1n+t, Sx.Module.words(m)), Spirv.with_control(bs, 2, U32.from_nat(t))),
+        c, order, turns, grows, ins, reqs}}
+
+# the next dispatch, of the module that control names, with the status 0
+def Spirv.dispatch(h: Spirv.Host, +bs: Mm.Buffers, order: List<&2, Nat>, +turns: List<&2, Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>,
+  ins: List<&2, List<&2, Word(8n)>>, reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
+  match h:
+    case Spirv.Host{ps, groups, _}:
+      +m = Spirv.control(bs, 1)
+      Bool.pick(Spirv.Next, U32.is_lt(m, 65536), Spirv.or_bad(Maybe.map(&2, Spirv.Part, Spirv.Next,
+        p => Spirv.Part.start(p, Spirv.groups(turns, groups), Spirv.turn(turns), Spirv.with_control(bs, 0, 0), order, Spirv.rest(Spirv.Round, turns), grows, ins, reqs),
+        List.get(&2, Spirv.Part, ps, U32.to_nat(m)))), Spirv.bad())
+
+def Spirv.input.if(ok: Bool, +xs: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, h: Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order: List<&2, Nat>, turns: List<&2, Spirv.Round>,
+  grows: List<&2, Maybe<&2, Nat>>, reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
+  match ok:
+    case True{}:
+      Spirv.or_bad(Maybe.map(&2, Mm.Buffers, Spirv.Next, cs => Spirv.dispatch(h, cs, order, turns, grows,
+        Bool.pick(List<&2, List<&2, Word(8n)>>, Spirv.is_short(xs, n), Con{xs, rest}, rest), reqs), Spirv.put(bs, a, n, xs)))
+    case False{}:
+      Spirv.Next.end{Oc.Outcome.out_of_memory{}}
+
+def Spirv.input(+ins: List<&2, List<&2, Word(8n)>>, h: Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order: List<&2, Nat>, turns: List<&2, Spirv.Round>,
+  grows: List<&2, Maybe<&2, Nat>>, reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
+  match ins:
+    case Nil{}:
+      Spirv.Next.end{Oc.Outcome.yield{List.reverse(&2, List<&2, Word(8n)>, reqs)}}
+    case Con{+xs, +rest}:
+      Spirv.input.if(Spirv.input.fits(List.length(&2, Word(8n), xs)), xs, rest, h, bs, a, n, order, turns, grows, reqs)
+
+# what the host does for the status s, after a dispatch
+def Spirv.serve(s: U32, +h: Spirv.Host, +bs: Mm.Buffers, +a: U32, +n: U32, order: List<&2, Nat>, turns: List<&2, Spirv.Round>, +grows: List<&2, Maybe<&2, Nat>>,
+  ins: List<&2, List<&2, Word(8n)>>, +reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
+  match s:
+    case 0:
+      Spirv.dispatch(h, bs, order, turns, grows, ins, reqs)
+    case 1:
+      Spirv.input(ins, h, bs, a, n, order, turns, grows, reqs)
+    case 2:
+      Spirv.or_bad(Maybe.map(&2, List<&2, Word(8n)>, Spirv.Next,
+        out => Spirv.Next.end{Oc.Outcome.halt{List.reverse(&2, List<&2, Word(8n)>, reqs), out}}, Spirv.said(bs, a, n)))
+    case 3:
+      Spirv.or_bad(Maybe.map(&2, List<&2, Word(8n)>, Spirv.Next, q => Spirv.dispatch(h, bs, order, turns, grows, ins, Con{q, reqs}), Spirv.said(bs, a, n)))
+    case 4:
+      Spirv.or_bad(Maybe.map(&2, Mm.Buffers, Spirv.Next, cs => Spirv.dispatch(h, cs, order, turns, Spirv.rest(Maybe<&2, Nat>, grows), ins, reqs),
+        Spirv.grow(bs, a, n, Spirv.answer(grows), Spirv.Host.most(h))))
+    case 5:
+      Spirv.Next.end{Oc.Outcome.out_of_memory{}}
+    case 6:
+      Spirv.Next.end{Oc.Outcome.no_result{}}
+    case _:
+      Spirv.bad()
+
+# a step of the lane that the order chooses, or of the first one
+def Spirv.lane(+ls: List<&2, Ln.Lane>, bs: Mm.Buffers, +c: Ln.Code, order: List<&2, Nat>, turns: List<&2, Spirv.Round>, grows: List<&2, Maybe<&2, Nat>>,
+  ins: List<&2, List<&2, Word(8n)>>, reqs: List<&2, List<&2, Word(8n)>>) -> Spirv.Next:
+  match order:
+    case Nil{}:
+      Spirv.Next.go{Spirv.State{Ds.Run.first(Ds.Run.on{ls, bs}, c), c, Nil{}, turns, grows, ins, reqs}}
+    case Con{o, rest}:
+      Spirv.Next.go{Spirv.State{Ds.Run.step(Ds.Run.on{ls, bs}, c, Nat.mod(o, List.length(&2, Ln.Lane, ls))), c, rest, turns, grows, ins, reqs}}
+
+def Spirv.start(p: Maybe<&2, Spirv.Program>, ok: Bool, f: Nat, +groups: U32, +most: U32, order: List<&2, Nat>, turns: List<&2, Spirv.Round>,
+  grows: List<&2, Maybe<&2, Nat>>, ins: List<&2, List<&2, Word(8n)>>) -> Oc.Outcome:
+  match p ok:
+    case None{} _:
+      Oc.Outcome.unsupported{}
+    case Some{_} False{}:
+      Oc.Outcome.refused{}
+    case Some{Spirv.Program{+xs, code}} True{}:
+      Spirv.go(f, Spirv.dispatch(Spirv.Host{xs, groups, most}, Spirv.first(code), order, turns, grows, ins, Nil{}), Spirv.Host{xs, groups, most})
+
+OLD LINK LAWS, src/Targets/Spirv/Link/spec.bend
+# LAW, no other end: with fuel f, a SPIR-V run ends as its Native program does for some
+# fuel f0 and grow answers oks, or does not finish, runs out of memory, or is refused
+law a_run_ends_only_as_its_program_does:
+  for +c: Rup.Source
+  for +ds: List<&2, Nat>
+  for +most: U32
+  for +w: List<&2, Word(8n)>
+  for valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for +f: Nat
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Word(64n)
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +ok: Bool
+  for +turns: List<&2, Nat>
+  for +k: Word(16n)
+  for +order: List<&2, Nat>
+  exs f0: Nat
+  exs oks: List<&2, Bool>
+  {Nt.Program.run(f0, Rup.Source.program(c), i, rs, Pages(m), oks) == Nt.End.wrong{} : Nt.End} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == End.outcome(Nt.Program.run(f0, Rup.Source.program(c), i, rs, Pages(m), oks)) : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.not_done{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}
+
+# LAW, an end: when the Native program ends within n for every grow sequence oks, the SPIR-V
+# program ends within one fuel f for all drivers of m pages and k groups, in the same way,
+# out of memory, or refused
+law a_run_ends_when_its_program_does:
+  for +c: Rup.Source
+  for +ds: List<&2, Nat>
+  for +most: U32
+  for +w: List<&2, Word(8n)>
+  for valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for +n: Nat
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Word(64n)
+  for +k: Word(16n)
+  exs f: Nat
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +ok: Bool
+  for +turns: List<&2, Nat>
+  for +order: List<&2, Nat>
+  exs oks: List<&2, Bool>
+  for known: {End.is_known(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), oks)) == True{} : Bool}
+  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), oks)) : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}
+
+# LAW, enough memory: when frames fit in Pages(m) and the driver is open (accepts modules
+# and grants every grow within m pages), the SPIR-V program gives what Native gives with Nil{}
+law a_run_ends_with_enough_memory:
+  for +c: Rup.Source
+  for +ds: List<&2, Nat>
+  for +most: U32
+  for +w: List<&2, Word(8n)>
+  for valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for +n: Nat
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Word(64n)
+  for +k: Word(16n)
+  for frames_fit: {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Source.bodies(c), 8n)))), Pages(m)) == True{} : Bool}
+  for known: {End.is_known(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), Nil{})) == True{} : Bool}
+  exs f: Nat
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +turns: List<&2, Nat>
+  for +order: List<&2, Nat>
+  for grants: {Sv.Spirv.grants(grows) == True{} : Bool}
+  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), Nil{})) : Oc.Outcome}
+
+NEW LINK LAWS
+# LAW, no other end: with fuel f, a SPIR-V run ends as its Native program does for some
+# fuel f0 and grow answers oks, or does not finish, runs out of memory, or is refused
+law a_run_ends_only_as_its_program_does:
+  for +c: Rup.Source
+  for +ds: List<&2, Nat>
+  for +most: U32
+  for +w: List<&2, Word(8n)>
+  for valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for +f: Nat
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Word(64n)
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +ok: Bool
+  for +turns: List<&2, Sv.Spirv.Round>
+  for +k: Word(16n)
+  for +order: List<&2, Nat>
+  exs f0: Nat
+  exs oks: List<&2, Bool>
+  {Nt.Program.run(f0, Rup.Source.program(c), i, rs, Pages(m), oks) == Nt.End.wrong{} : Nt.End} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == End.outcome(Nt.Program.run(f0, Rup.Source.program(c), i, rs, Pages(m), oks)) : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.not_done{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}
+
+# LAW, an end: when the Native program ends within n for every grow sequence oks, the SPIR-V
+# program ends within one fuel f for all drivers of m pages and k groups, in the same way,
+# out of memory, or refused
+law a_run_ends_when_its_program_does:
+  for +c: Rup.Source
+  for +ds: List<&2, Nat>
+  for +most: U32
+  for +w: List<&2, Word(8n)>
+  for valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for +n: Nat
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Word(64n)
+  for +k: Word(16n)
+  exs f: Nat
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +ok: Bool
+  for +turns: List<&2, Sv.Spirv.Round>
+  for +order: List<&2, Nat>
+  exs oks: List<&2, Bool>
+  for known: {End.is_known(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), oks)) == True{} : Bool}
+  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), oks)) : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.out_of_memory{} : Oc.Outcome} |
+    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Oc.Outcome.refused{} : Oc.Outcome}
+
+# LAW, enough memory: when frames fit in Pages(m) and the driver is open (accepts modules
+# and grants every grow within m pages), the SPIR-V program gives what Native gives with Nil{}
+law a_run_ends_with_enough_memory:
+  for +c: Rup.Source
+  for +ds: List<&2, Nat>
+  for +most: U32
+  for +w: List<&2, Word(8n)>
+  for valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}
+  for made: {Source.bytes(c, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}
+  for +n: Nat
+  for +i: List<&2, Word(8n)>
+  for +rs: List<&2, List<&2, Word(8n)>>
+  for +m: Word(64n)
+  for +k: Word(16n)
+  for frames_fit: {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Source.bodies(c), 8n)))), Pages(m)) == True{} : Bool}
+  for known: {End.is_known(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), Nil{})) == True{} : Bool}
+  exs f: Nat
+  for +grows: List<&2, Maybe<&2, Nat>>
+  for +turns: List<&2, Sv.Spirv.Round>
+  for +order: List<&2, Nat>
+  for grants: {Sv.Spirv.grants(grows) == True{} : Bool}
+  {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, True{}, turns, k, order}) == End.outcome(Nt.Program.run(n, Rup.Source.program(c), i, rs, Pages(m), Nil{})) : Oc.Outcome}
+
+NEEDS SUPERVISOR: 14. Approve the per-dispatch width in the trusted model and the three stronger Link laws in approve-14.txt?

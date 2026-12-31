@@ -1,0 +1,25 @@
+Stop A. New measurement check for the throwaway collector prototype only.
+A CPU calculation of the complete result uses values in reverse allocation order, with no heap or collector.
+Each output must match, every job must finish, and every requested group must do work.
+No old law or check is replaced. The old prototype streams and their measurements stay unchanged.
+
+fn expected(jobs: u32, depth: u32) -> u32 {
+    (0..jobs).fold(0u32, |sum, index| {
+        let mut value = 77 ^ index;
+        let cells: Vec<_> = (0..depth)
+            .map(|_| {
+                value = value.wrapping_mul(1664525).wrapping_add(1013904223);
+                value.wrapping_add(1) ^ 1
+            })
+            .collect();
+        let result = cells
+            .iter()
+            .rev()
+            .fold(index, |acc, word| acc.wrapping_mul(33).wrapping_add(*word));
+        sum.wrapping_add(result)
+    })
+}
+
+if sum != expected(jobs, depth) || completed != jobs || active != groups || min_jobs == 0 {
+    return Err(format!("incorrect result or idle lane: {sum} {completed} {active} {min_jobs}").into());
+}

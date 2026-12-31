@@ -1,0 +1,55 @@
+2026-12-30 local time. Owner's lead window ends at 14:20. First independent decision will be 28. Keep source text and reason for any law or model decision here. No approvals made at 13:36.
+
+28. 13:42:36 May Count.of omit leading zero bits of a concrete U32? YES, in a separate commit. The pair itself can differ, e.g. zero has width 0. Only Count.value is used by the affected settings. A fresh reviewer final_attack independently checked the recurrence and zero, top bit and all bits. Read ccountbitssm.log preflight and chk.sh Count.bit, Count.bits and Count.of 3/3. Read cbits4.log. Full size and instructions, absence of run-time conversion and emitted bytes must still be checked. No new premise or law. Reviewed text follows.
+Track 1c. Field representation in src/Compiler/shared.bend.
+
+Old
+def Count.of(x: U32) -> Count():
+  match x:
+    case U32{w}:
+      (32n, w)
+
+New
+def Count.bit(b: Bool, c: Count()) -> Count():
+  match b c:
+    case False{} Tuple{0n, _}:
+      (0n, WNil{})
+    case x Tuple{n, w}:
+      (1n+n, WCon{x, w})
+
+# Keep every bit up to the highest one, including all lower zeros.
+def Count.bits(n: Nat, w: Word(n)) -> Count():
+  match n w:
+    case 0n WNil{}:
+      (0n, WNil{})
+    case 1n+p WCon{b, t}:
+      Count.bit(b, Count.bits(p, t))
+
+def Count.of(x: U32) -> Count():
+  match x:
+    case U32{w}:
+      Count.bits(32n, w)
+
+The type Count of Q20 and the projection Count.value are unchanged. This affects only
+the helper by which a target writes one fixed U32 value. For a backend giving a larger
+word the arbitrary-width Count type is unchanged. A zero word has value zero even when
+it has no bits. At each recursive step, keeping the low bit b and a tail of value t gives
+the value b + 2*t, the old value. The only omitted bit is a false bit above an all-zero
+tail, whose value is zero. Word.to_nat sees exactly the old natural. Runtime output,
+laws, premises, bounds, checks and measured code requirements stay unchanged.
+
+Why. 17 concrete projected words cost about 52 KB at 32 bits each. Compressing only the
+leading zeroes should bring SPIR-V within 2% of the size before the tuning change.
+No proof changes or new laws. This is a draft for scratch measurement only.
+
+
+29. 14:08:27 Should the three mutually dependent repairs of CI's 1,418 kernel failures be joined as one batch? YES. Local 038318b3 combines e7a3325e, dec8255d and 86a51b2f on 96d1735d. Checked the overlapping calls in one archive (cig8a.log 418/418, ciesh1.log 58/58). The three conflicting Theory files retain the changed callback of 01623304 and pass the same equality proof after the template arguments. This keeps the concrete result argument visible to the kernel. Two trailing spaces removed in bytes_load.bend. No new law, premise, model, test or bound. Only local integration. This still needs the stock whole-book emission and one-thread solver diagnosis, and does not qualify as a verdict.
+
+30. 14:10:23 May 3c split the WASM-specific compile fallback out of the 1,419-line Demand implementation? YES under AGENTS 2.1.4 for the WASM adapter of approved Q13 part 6 only. The common Demand module cannot depend on the target, and this fallback invokes it. Preserve the body in the adapter. Keep the approved D.Edit.advances(~Wd.Engine(), ~Wd.Server.step) text, no new law or expanded replacement. No other split authorized.
+
+31. 14:14:45 May the Piece type move from the large WASM Link implementation to the shared pieces module of Q13? YES for this split under AGENTS 2.1.4. Both targets require the identical wire type and the shared code cannot import a target. The old and new type text is identical.
+type Piece is Data:
+  Piece{k: U32, i: U32, bs: List<&2, Word(8n)>}
+Use H.Piece at the constructor sites. Keep the old type name as def Piece() -> Data: H.Piece if required. No change of law, representation, field order or bounds. Show old and new locations in the frozen comparison.
+
+29 correction, supervisor, 14:24 message. The join at 038318b3 also changed two product files. Incremental/Engine/impl.bend spells out function arguments so the engine and its proofs use the same specialization. Targets/Wasm/Link/impl.bend wraps the list continuation in Rest in Changes.merge and Funcs.apply. It prevents the emitted continuation from growing at each step. Identical output bytes on 16 open builds do not measure the edit cost. Measure WASM edits for each program against main with the 2% limit. Supervisor confirmed 28, 30 and 31, and approved Q32. Q32 joined at 065d59b8. Only five proof files, no product file.

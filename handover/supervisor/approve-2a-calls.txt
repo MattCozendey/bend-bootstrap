@@ -1,0 +1,169 @@
+Track 2a, part 1, corrected. This text supersedes part 1 in approve-2a.txt. Native independent calls and the target call interface.
+
+This is proposed text for approval. No proof or product change. All existing laws stay, including Link on every valid Native program and T.Right on every book. No premise about kernel acceptance. No new machine limit.
+
+src/Compiler/Native/calls.bend
+
+import Base
+import ../../Book/impl.bend as Bk
+import ../Flow/impl.bend as Fl
+import ../Flow/spec.bend as Fs
+import ./impl.bend as Nt
+
+type Call is Data:
+  Call{f: Nt.Fn, xs: Fl.Val}
+
+def Call.thunk(c: Call) -> Fl.Val:
+  match c:
+    case Call{f, xs}:
+      Fl.Val.exp{f, xs}
+
+type Fork is Data:
+  Fork{q: Bk.Quan, a: Call, b: Call}
+
+def Fork.of(v: Fl.Val) -> Maybe<&2, Fork>:
+  match v:
+    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.exp{f, xs}, Fl.Val.exp{g, ys}}:
+      Some{Fork{Bk.Quan.Q1{}, Call{f, xs}, Call{g, ys}}}
+    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.exp{f, xs}, Fl.Val.exp{g, ys}}:
+      Some{Fork{Bk.Quan.Q2{}, Call{f, xs}, Call{g, ys}}}
+    case _:
+      None{}
+
+def Returns(+p: Fs.Prog, +c: Call, +v: Fl.Val) -> Type:
+  {Fl.Val.is_term(v) == True{} : Bool} &
+    (@+fs: List<&2, Fl.Frame> ->
+      Sigma<Nat, n => {Fl.State.run(n, Fs.Prog.blocks(p), Fl.Step.eval(Fs.Prog.blocks(p), Call.thunk(c), fs)) ==
+        Fl.Step.ret(Fs.Prog.blocks(p), v, fs) : Fl.Step}>)
+
+def Fork.left(q: Bk.Quan, b: Call, fs: List<&2, Fl.Frame>) -> List<&2, Fl.Frame>:
+  Con{Fl.Frame{Fl.Rt.pair_a(q), Fl.Val.con{Call.thunk(b), Fl.Val.nil{}}}, fs}
+
+def Fork.right(q: Bk.Quan, x: Fl.Val, fs: List<&2, Fl.Frame>) -> List<&2, Fl.Frame>:
+  Con{Fl.Frame{Fl.Rt.pair_b(q), Fl.Val.con{x, Fl.Val.nil{}}}, fs}
+
+# New. Every offer enters the left call, must then enter the same right call for any left result and joins exactly as the original evaluation. Replaces none. Rules out work on a branch that could be skipped.
+law a_fork_needs_both_calls:
+  for +p: Fs.Prog
+  for +v: Fl.Val
+  for +q: Bk.Quan
+  for +a: Call
+  for +b: Call
+  for split: {Fork.of(v) == Some{Fork{q, a, b}} : Maybe<&2, Fork>}
+  for +fs: List<&2, Fl.Frame>
+  for +x: Fl.Val
+  for +y: Fl.Val
+  Sigma<Nat, n => {Fl.State.run(n, Fs.Prog.blocks(p), Fl.Step.eval(Fs.Prog.blocks(p), v, fs)) ==
+    Fl.Step.eval(Fs.Prog.blocks(p), Call.thunk(a), Fork.left(q, b, fs)) : Fl.Step}> &
+    Sigma<Nat, m => {Fl.State.run(m, Fs.Prog.blocks(p), Fl.Step.ret(Fs.Prog.blocks(p), x, Fork.left(q, b, fs))) ==
+      Fl.Step.eval(Fs.Prog.blocks(p), Call.thunk(b), Fork.right(q, x, fs)) : Fl.Step}> &
+    (Returns(p, a, x) -> Returns(p, b, y) ->
+      Sigma<Nat, k => {Fl.State.run(k, Fs.Prog.blocks(p), Fl.Step.eval(Fs.Prog.blocks(p), v, fs)) ==
+        Fl.Step.ret(Fs.Prog.blocks(p), Fl.Val.tup{q, x, y}, fs) : Fl.Step}>)
+
+src/Targets/shared/call.bend
+
+import Base
+import ./target.bend as T
+import ./outcome.bend as Oc
+import ../../Compiler/Native/calls.bend as Nc
+import ../../Compiler/Flow/impl.bend as Fl
+import ../../Compiler/Flow/spec.bend as Fs
+
+import ./wire.bend as W
+
+def Calls(+p: Fs.Prog, +h: W.Image, is_limit: Oc.Outcome -> Bool, +o: Oc.Outcome) -> Type:
+  {o == Oc.Outcome.not_done{} : Oc.Outcome} |
+    {is_limit(o) == True{} : Bool} |
+    Sigma<T.Bytes(), bs => Sigma<W.Image, out => Sigma<Nc.Call, c => Sigma<Fl.Val, v =>
+      {o == Oc.Outcome.halt{Nil{}, bs} : Oc.Outcome} &
+        {W.Image.call(p, h) == Some{c} : Maybe<&2, Nc.Call>} &
+        {W.Image.decode(bs) == Some{out} : Maybe<&2, W.Image>} &
+        {W.Image.value(p, out) == Some{v} : Maybe<&2, Fl.Val>} &
+        {List.length(&2, Word(8n), bs) == W.Image.bytes(out) : Nat} & Nc.Returns(p, c, v)>>>>
+
+The wire representation of a single isolated call, in src/Targets/shared/wire.bend. Imports T, Fs, Nc and Fl are the same as above.
+
+type Image is Data:
+  Image{root: Word(64n), live: List<&2, Word(64n)>}
+
+def Image.bytes(h: Image) -> Nat:
+  match h:
+    case Image{_, live}:
+      Nat.mul(8n, 1n+List.length(&2, Word(64n), live))
+
+def Image.encode(h: Image) -> T.Bytes()
+def Image.decode(bs: T.Bytes()) -> Maybe<&2, Image>
+def Image.call(p: Fs.Prog, h: Image) -> Maybe<&2, Nc.Call>
+def Image.value(p: Fs.Prog, h: Image) -> Maybe<&2, Fl.Val>
+
+# New. A transfer keeps the exact packed graph and costs eight bytes per live word plus the root. Replaces none. Bounds the transfer by physical storage even when a tree view repeats a subgraph exponentially.
+law an_image_keeps_sharing:
+  for +h: Image
+  {Image.decode(Image.encode(h)) == Some{h} : Maybe<&2, Image>} &
+    {List.length(&2, Word(8n), Image.encode(h)) == Image.bytes(h) : Nat}
+
+The graph is the compact live slice of the Native heap for the thunk or result. Assign each distinct reachable word one dense address. Preserve internal offsets and references, including array slices and versions. The fixed program p determines code and label numbers. Repeated edges use the same address. The root is one additional word. Image.encode and Image.decode operate directly on these words. The graph views Image.call and Image.value specify what this means as a tree for proofs only. Both reject malformed cells, invalid or cyclic references, unreachable trailing words, bad code and wrong arity or argument shape. There is no tree serialization. The compacting step must visit each source address once. The graph identity above is for the isolated transfer. The production pair has a separate block-level law below.
+
+src/Targets/shared/call.bend, continued
+
+def Call.entry(p: Fs.Prog) -> Fs.Prog
+
+# New. The compiled helper entry satisfies both Select premises on every input graph. Replaces none. A safe session alone need not reach the second child if the first one fails to return.
+law a_call_has_a_safe_entry:
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +h: W.Image
+  {Fs.Prog.is_ok(Call.entry(p)) == True{} : Bool} &
+    Fs.Safe(Call.entry(p), W.Image.encode(h), Nil{})
+
+src/Targets/Wasm/spec.bend, additions
+
+import ../shared/call.bend as Tc
+import ../../Compiler/Flow/spec.bend as Fs
+import ../shared/wire.bend as W
+
+# New. The compiled bytes on every engine either return the caller's exact value with no requests or run out of fuel, space or permission. Replaces none. Prevents accepting traps, unsupported operations or invalid output from a helper.
+law call_is_right:
+  for +n: Nat
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +h: W.Image
+  for +w: T.Bytes()
+  for made: {Bui.Bytes.build_call(Tc.Call.entry(p)) == w : T.Bytes()}
+  for +d: Wa.Wasm.Engine
+  Tc.Calls(p, h, o => Outcome.is_limit(o),
+    Wa.Wasm.run_session(n, w, W.Image.encode(h), Nil{}, d))
+
+src/Targets/Spirv/spec.bend, additions
+
+import ../shared/call.bend as Tc
+import ../../Compiler/Flow/spec.bend as Fs
+import ../shared/wire.bend as W
+
+# New. The compiled bytes on every driver either return the caller's exact value with no requests or run out of fuel, space or permission. Replaces none. Excludes trap, unsupported and invalid output under every lane count, schedule and step budget.
+law call_is_right:
+  for +n: Nat
+  for +p: Fs.Prog
+  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for +h: W.Image
+  for +w: T.Bytes()
+  for made: {C.Bytes.build_call(Tc.Call.entry(p)) == w : T.Bytes()}
+  for +d: Sv.Spirv.Driver
+  Tc.Calls(p, h, o => Outcome.is_limit(o),
+    Sv.Spirv.run(n, w, W.Image.encode(h), Nil{}, d))
+
+Each local Build/impl.bend supplies def Bytes.build_call(entry: Fs.Prog) -> T.Bytes().
+
+Scope and safety
+
+The smallest added premise is Fs.Prog.is_ok(p). Arbitrary ill-formed programs have no Select correctness guarantee and are outside these two helper laws. No kernel acceptance is assumed. Build/program.bend prog.is_ok gives the premise for every compiled Book.prog under the existing book size and Homes.are_ok conditions. The other build paths terminate or report their existing limit without entering a fork. prog.safe covers the original session. It does not establish safety of an arbitrary new entry. Hence a_call_has_a_safe_entry is an obligation, never a premise on the policy or on the caller.
+
+For malformed inputs or a missing function, no successful answer is legal by Tc.Calls. Call.entry must validate function, arity and argument representation before dispatch and guard any unsafe or stuck transition in its helper code. It must leave those calls unfinished within every finite fuel. Even on invalid input, no trap, unsupported end, no_result, undecodable output or request is allowed. The original sequential target is unchanged. The special entry is for a helper only. No one may assume that a left child returns to justify safety of running the right child.
+
+The current Outcome.is_limit of each target remains unchanged. Only not_done, refusal or lack of space permit no modeled answer. Loss or absence before a trusted answer triggers fallback in the pair. No result from a lost device is accepted. A helper that never gives an answer for the allowed reasons can satisfy these safety laws. The section 8 Pair gate must show real helper results used on main, with available reach and with never and short steps, with the same result as each side alone. Section 8 Lanes separately requires real work on multiple lanes.
+
+Use in the product
+
+call_is_right above covers an isolated invocation on a new target session. It is the standalone call interface, with its own compiled entry and trusted model. It does not justify copying on a shared link or starting a new session at every fork. The production pair uses the persistent paired machine of approve-3b.txt for all reaches, including never. It keeps helper code, heap, block versions and resumable work across calls in a session. At each step boundary it hands over roots and newly needed block versions in each direction. Never sends each changed version once. Between and Always perform ordering only. A lost or replaced helper invalidates its state. The pair's resident-call law must bind a result to the actual machine continuation and Nc.Returns, including same-address shared reads. The pair's T.Right must rule out forbidden direct access and preserve main's limits. Neither claim follows merely from this isolated-call law. Nested pairs supply the same two interfaces. No proof until the owner approves the exact paired model.
+

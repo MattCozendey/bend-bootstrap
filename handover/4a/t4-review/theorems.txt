@@ -1,0 +1,450 @@
+##term_inj
+OLD src/Shared/DataForm.lean:145
+theorem term_inj {a b : Term} : Form.term a = Form.term b → a = b
+NEW src/Shared/DataForm.lean:145
+theorem term_inj {a b : Term} : Form.term a = Form.term b → a = b
+##book_inj
+OLD src/Shared/DataForm.lean:173
+theorem book_inj {a b : Book} : Form.defs a.defs = Form.defs b.defs → a = b
+NEW src/Shared/DataForm.lean:173
+theorem book_inj {a b : Book} : Form.defs a.defs = Form.defs b.defs → a = b
+##version_steps
+OLD src/Eval/EvalSteps.lean:39
+theorem version_steps : Contains B evalVersion →
+    (Runs B (App Q1 (App Q1 (App Q1 (Ref "Eval.steps") (Form.nat n)) (Form.defs bk.defs)) (Form.term t))
+      (Form.some (Form.term u)) ↔ Steps bk n t u)
+NEW src/Eval/EvalSteps.lean:39
+theorem version_steps : Contains B evalVersion →
+    (Runs B (App Q1 (App Q1 (App Q1 (Ref "Eval.steps") (Form.nat n)) (Form.defs bk.defs)) (Form.term t))
+      (Form.some (Form.term u)) ↔ Steps bk n t u)
+##read_write
+OLD src/Book/Read.lean:17
+theorem read_write : Contains B reader →
+    Runs B (App Q1 (Ref "Book.read") (bytes (write bk))) (Form.some (Form.defs bk.defs))
+NEW src/Book/Read.lean:17
+theorem read_write : Contains B reader →
+    Runs B (App Q1 (Ref "Book.read") (bytes (write bk))) (Form.some (Form.defs bk.defs))
+##interp_iff
+OLD src/Interpreter/Program.lean:36
+theorem interp_iff : interp bk fuel i = some (r, n) ↔ Gives bk i r n ∧ n ≤ fuel
+NEW src/Interpreter/Program.lean:36
+theorem interp_iff : interp bk fuel i = some (r, n) ↔ Gives bk i r n ∧ n ≤ fuel
+##no_wrong_result
+OLD src/Joining/Compiler.lean:105
+sound theorem no_wrong_result (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k))
+    (hr : Runs B (wasmRun f w i e) (resultOf o)) :
+    ∃ n, Gives bk i o n
+NEW src/Joining/Compiler.lean:34
+sound theorem no_wrong_result (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k))
+    (hr : Runs B (wasmRun f w i e) (resultOf o)) :
+    ∃ n, Gives bk i o n
+##no_other_failure
+OLD src/Joining/Compiler.lean:138
+sound theorem no_other_failure (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k)) (hg : Gives bk i o n) :
+    ∃ f, ∀ gs a cs x, ∃ r ∈ [resultOf o, outOfMemory, outOfStack, refused],
+      Runs B (wasmRun f w i ⟨m, gs, a, cs, x⟩) r
+NEW src/Joining/Compiler.lean:47
+sound theorem no_other_failure (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k)) (hg : Gives bk i o n) :
+    ∃ f, ∀ gs a cs x, ∃ r ∈ [resultOf o, outOfMemory, outOfStack, refused],
+      Runs B (wasmRun f w i ⟨m, gs, a, cs, x⟩) r
+##enough_memory
+OLD src/Joining/Compiler.lean:230
+sound theorem enough_memory (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k)) (hg : Gives bk i o n)
+    (hm : need bk i n ≤ memory m) :
+    ∃ f, ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x, Runs B (wasmRun f w i ⟨m, [], true, cs, x⟩) (resultOf o)
+NEW src/Joining/Compiler.lean:65
+sound theorem enough_memory (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k)) (hg : Gives bk i o n)
+    (hm : need bk i n ≤ memory m) :
+    ∃ f, ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x, Runs B (wasmRun f w i ⟨m, [], true, cs, x⟩) (resultOf o)
+##in_subset
+OLD src/Joining/Compiler.lean:149
+sound theorem in_subset (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k)) :
+    ¬ Runs B (wasmRun f w i e) unsupported
+NEW src/Joining/Compiler.lean:55
+sound theorem in_subset (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel (write bk) = some (w, k)) :
+    ¬ Runs B (wasmRun f w i e) unsupported
+##steps_det
+OLD src/Shared/OneResult.lean:93
+theorem steps_det : Steps bk n t v → Value bk v →
+    Steps bk m t w → Value bk w → n = m ∧ v = w
+NEW src/Shared/OneResult.lean:93
+theorem steps_det : Steps bk n t v → Value bk v →
+    Steps bk m t w → Value bk w → n = m ∧ v = w
+##prune_gives
+OLD src/Book/Prune.lean:333
+theorem prune_gives : Gives (prune bk) i r n ↔ Gives bk i r n
+NEW src/Book/Prune.lean:333
+theorem prune_gives : Gives (prune bk) i r n ↔ Gives bk i r n
+##trusted_binary
+OLD src/Joining/SelfHost.lean:53
+sound theorem trusted_binary (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
+    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (hw : Runs B (wasmRun f wc (write (prune bk)) e) (resultOf w)) :
+    (∀ f' e' o, Runs B (wasmRun f' w i e') (resultOf o) → ∃ n, Gives bk i o n) ∧
+    (∀ o n m', Gives bk i o n → ∃ f', ∀ gs a cs x, ∃ r ∈ [resultOf o, outOfMemory, outOfStack, refused],
+      Runs B (wasmRun f' w i ⟨m', gs, a, cs, x⟩) r) ∧
+    (∀ o n m', Gives bk i o n → need (prune bk) i n ≤ memory m' →
+      ∃ f', ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x, Runs B (wasmRun f' w i ⟨m', [], true, cs, x⟩) (resultOf o)) ∧
+    (∀ f' e', ¬ Runs B (wasmRun f' w i e') unsupported)
+NEW src/Joining/SelfHost.lean:53
+sound theorem trusted_binary (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
+    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (hw : Runs B (wasmRun f wc (write (prune bk)) e) (resultOf w)) :
+    (∀ f' e' o, Runs B (wasmRun f' w i e') (resultOf o) → ∃ n, Gives bk i o n) ∧
+    (∀ o n m', Gives bk i o n → ∃ f', ∀ gs a cs x, ∃ r ∈ [resultOf o, outOfMemory, outOfStack, refused],
+      Runs B (wasmRun f' w i ⟨m', gs, a, cs, x⟩) r) ∧
+    (∀ o n m', Gives bk i o n → need (prune bk) i n ≤ memory m' →
+      ∃ f', ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x, Runs B (wasmRun f' w i ⟨m', [], true, cs, x⟩) (resultOf o)) ∧
+    (∀ f' e', ¬ Runs B (wasmRun f' w i e') unsupported)
+##no_wrong_trace
+OLD src/Joining/Promises.lean:449
+sound theorem no_wrong_trace (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : traceLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) (hr : Runs B (sessionRun f w i rs e) (outcomeOf tr)) :
+    ∃ ns, Runs B (tracesOf p i rs ns) (Form.some (traceOf tr))
+NEW src/Joining/Promises.lean:331
+sound theorem no_wrong_trace (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : rightLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) (hr : Runs B (sessionRun f w i rs e) (outcomeOf tr)) :
+    ∃ ns, Runs B (tracesOf p i rs ns) (Form.some (traceOf tr))
+##no_other_failure_in_sessions
+OLD src/Joining/Promises.lean:467
+sound theorem no_other_failure_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : failureLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) (hg : Runs B (tracesOf p i rs ns) (Form.some (traceOf tr))) :
+    ∃ f, ∀ gs a cs x, ∃ r ∈ [outcomeOf tr, sessionOutOfMemory, sessionOutOfStack, sessionRefused],
+      Runs B (sessionRun f w i rs ⟨m, gs, a, cs, x⟩) r
+NEW src/Joining/Promises.lean:339
+sound theorem no_other_failure_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : rightLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) (hg : Runs B (tracesOf p i rs ns) (Form.some (traceOf tr))) :
+    ∃ f, ∀ gs a cs x, ∃ r ∈ [outcomeOf tr, outOfMemory, outOfStack, refused],
+      Runs B (sessionRun f w i rs ⟨m, gs, a, cs, x⟩) r
+##enough_memory_in_sessions
+OLD src/Joining/Promises.lean:487
+sound theorem enough_memory_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : memoryLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) (hg : Runs B (tracesOf p i rs ns) (Form.some (traceOf tr)))
+    (hm : Runs B (sessionFits p i rs ns m) (Form.bool true)) :
+    ∃ f, ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x,
+      Runs B (sessionRun f w i rs ⟨m, [], true, cs, x⟩) (outcomeOf tr)
+NEW src/Joining/Promises.lean:349
+sound theorem enough_memory_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : rightLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) (hg : Runs B (tracesOf p i rs ns) (Form.some (traceOf tr)))
+    (hm : Runs B (sessionFits p i rs ns m) (Form.bool true)) :
+    ∃ f, ∀ cs, (∀ c ∈ cs, frames ≤ c) → ∀ x,
+      Runs B (sessionRun f w i rs ⟨m, [], true, cs, x⟩) (outcomeOf tr)
+##in_subset_in_sessions
+OLD src/Joining/Promises.lean:506
+sound theorem in_subset_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : subsetLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) : ¬ Runs B (sessionRun f w i rs e) sessionUnsupported
+NEW src/Joining/Promises.lean:358
+sound theorem in_subset_in_sessions (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : rightLaw.missing B = [])
+    (hw : Runs B (buildOf n p) (bytes w)) : ¬ Runs B (sessionRun f w i rs e) unsupported
+##the_log_is_the_truth
+OLD src/Joining/Promises.lean:231
+sound theorem the_log_is_the_truth (hc : Book.check B = .ok ())
+    (h : logLaw.missing B = [])
+    (hds : Has B ds bookOf) (hs : Has B s (Ref "Compiler_2f_Native_2f_impl_3a_Side"))
+    (hd : Has B d (Ref "Book_2f_impl_3a_Def")) :
+    ∃ lg, (Value B lg ∧ Has B lg logType) ∧
+      (∃ q, Has B q (logPermOf (outLogOf (knownOf n ds) s d) lg)) ∧
+      ∀ w, Plain w → (Runs B (replayLogOf ds s lg d) w ↔ Runs B (Form.some (objectOf n ds s d)) w)
+NEW src/Joining/Promises.lean:171
+sound theorem the_log_is_the_truth (hc : Book.check B = .ok ())
+    (h : logLaw.missing B = [])
+    (hds : Has B ds bookOf) (hs : Has B s (Ref "Compiler_2f_Native_2f_impl_3a_Side"))
+    (hd : Has B d (Ref "Book_2f_impl_3a_Def")) :
+    ∃ lg, (Value B lg ∧ Has B lg logType) ∧
+      (∃ q, Has B q (logPermOf (outLogOf (knownOf n ds) s d) lg)) ∧
+      ∀ w, Plain w → (Runs B (replayLogOf ds s lg d) w ↔ Runs B (Form.some (objectOf n ds s d)) w)
+##every_function_has_the_right_origin
+OLD src/Joining/Promises.lean:608
+sound theorem every_function_has_the_right_origin (hc : Book.check B = .ok ())
+    (h : originLaw.missing B = [])
+    (hds : Has B ds bookOf) :
+    ∃ c ps, (Value B c ∧ Has B c (Ref "Compiler_2f_Wasm_2f_Build_2f_spec_3a_Tried")) ∧
+      (Value B ps ∧ Has B ps (listOf (Ref "Compiler_2f_Wasm_2f_Link_2f_numbers_3a_Part"))) ∧
+      (∃ q, Has B q (areMade ps (madeOf c n ds) ds)) ∧
+      Runs B (areNew ps (madeOf c n ds)) (Form.bool true) ∧
+      (∃ q, Has B q (areOf ps (madeOf c n ds))) ∧
+      ∀ w, Plain w → (Runs B (functionsOf n ds) w ↔ Runs B (Form.some (originsOf ps (madeOf c n ds))) w)
+NEW src/Joining/Promises.lean:459
+sound theorem every_function_has_the_right_origin (hc : Book.check B = .ok ())
+    (h : originLaw.missing B = [])
+    (hds : Has B ds bookOf) :
+    ∃ c ps, (Value B c ∧ Has B c (Ref "Targets_2f_Wasm_2f_Build_2f_spec_3a_Tried")) ∧
+      (Value B ps ∧ Has B ps (listOf (Ref "Targets_2f_Wasm_2f_Link_2f_numbers_3a_Part"))) ∧
+      (∃ q, Has B q (areMade ps (madeOf c n ds) ds)) ∧
+      Runs B (areNew ps (madeOf c n ds)) (Form.bool true) ∧
+      (∃ q, Has B q (areOf ps (madeOf c n ds))) ∧
+      ∀ w, Plain w → (Runs B (functionsOf n ds) w ↔ Runs B (Form.some (originsOf ps (madeOf c n ds))) w)
+##incremental_equals_fresh
+OLD src/Joining/Promises.lean:171
+sound theorem incremental_equals_fresh (hc : Book.check B = .ok ())
+    (h : freshLaw.missing B = [])
+    (hx : Has B xs (listOf (Ref "Incremental_2f_Engine_2f_spec_3a_Step"))) (hd : Has B ds bookOf)
+    (hs : Has B s (sameOf xs ds)) :
+    ∃ w : List UInt8, Runs B (incrementalOf n xs) (bytes w) ∧ Runs B (freshOf (Form.nat n) ds) (bytes w)
+NEW src/Joining/Promises.lean:108
+sound theorem incremental_equals_fresh (hc : Book.check B = .ok ())
+    (h : freshLaw.missing B = [])
+    (hx : Has B xs (listOf (Ref "Incremental_2f_Engine_2f_spec_3a_Step"))) (hd : Has B ds bookOf)
+    (hs : Has B s (sameOf xs ds)) :
+    ∃ w : List UInt8, Runs B (incrementalOf n xs) (bytes w) ∧ Runs B (freshOf (Form.nat n) ds) (bytes w)
+##incremental_is_right
+OLD src/Joining/Promises.lean:881
+sound theorem incremental_is_right (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : incrementalRightLaw.missing B = [])
+    (hx : Has B xs (listOf (Ref "Incremental_2f_Engine_2f_spec_3a_Step"))) (hd : Has B ds bookOf)
+    (hread : Runs B (readBookOf p) (Form.some ds))
+    (hfew : Runs B (fewBytesOf p) (Form.bool true))
+    (hs : Has B s (sameOf xs ds))
+    (hw : Runs B (incrementalOf n xs) (bytes w)) : ModuleRight B w p
+NEW src/Joining/Promises.lean:732
+sound theorem incremental_is_right (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : incrementalRightLaw.missing B = [])
+    (hx : Has B xs (listOf (Ref "Incremental_2f_Engine_2f_spec_3a_Step"))) (hd : Has B ds bookOf)
+    (hread : Runs B (readBookOf p) (Form.some ds))
+    (hfew : Runs B (fewBytesOf p) (Form.bool true))
+    (hs : Has B s (sameOf xs ds))
+    (hw : Runs B (incrementalOf n xs) (bytes w)) : ModuleRight B w p
+##compiles_build
+OLD src/Joining/Promises.lean:523
+sound theorem compiles_build (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : compileLaw.missing B = [])
+    (hw : interp B fuel p = some (w, k)) : ∃ n, Runs B (buildOf n p) (bytes w)
+NEW src/Joining/Promises.lean:374
+sound theorem compiles_build (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (hw : interp B fuel p = some (w, k)) : ∃ n, Runs B (buildOf n p) (bytes w)
+##next_binary
+OLD src/Joining/SelfHost.lean:73
+sound theorem next_binary {C : Book} {c : List UInt8} {e' : Engine} (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
+    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (hw : Runs B (wasmRun f wc (write (prune C)) e) (resultOf w))
+    (hn : Runs B (wasmRun f' w (write (prune C)) e') (resultOf c)) :
+    ∃ n, interp C n (write (prune C)) = some (c, n)
+NEW src/Joining/SelfHost.lean:73
+sound theorem next_binary {C : Book} {c : List UInt8} {e' : Engine} (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
+    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (hw : Runs B (wasmRun f wc (write (prune C)) e) (resultOf w))
+    (hn : Runs B (wasmRun f' w (write (prune C)) e') (resultOf c)) :
+    ∃ n, interp C n (write (prune C)) = some (c, n)
+##a_client_has_the_fresh_module
+OLD src/Joining/Promises.lean:742
+sound theorem a_client_has_the_fresh_module {t n : Nat} (hc : Book.check B = .ok ()) (h : clientLaw.missing B = [])
+    (once : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__compile") (Form.texts after)) (Form.bool false))
+    (done : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__done") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (Form.bool true))
+    (small : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__small") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (Form.bool true)) :
+    ∃ w : List UInt8, Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Client.module") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (bytes w) ∧
+      Runs B (freshOf (Form.nat n) (bookAfter before)) (bytes w)
+NEW src/Joining/Promises.lean:593
+sound theorem a_client_has_the_fresh_module {t n : Nat} (hc : Book.check B = .ok ()) (h : clientLaw.missing B = [])
+    (once : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__compile") (Form.texts after)) (Form.bool false))
+    (done : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__done") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (Form.bool true))
+    (small : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__small") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (Form.bool true)) :
+    ∃ w : List UInt8, Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Client.module") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (bytes w) ∧
+      Runs B (freshOf (Form.nat n) (bookAfter before)) (bytes w)
+##a_client_has_a_right_module
+OLD src/Joining/Promises.lean:903
+sound theorem a_client_has_a_right_module {t n : Nat} (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : clientRightLaw.missing B = [])
+    (hd : Has B ds bookOf)
+    (once : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__compile") (Form.texts after)) (Form.bool false))
+    (done : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__done") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (Form.bool true))
+    (small : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__small") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (Form.bool true))
+    (hread : Runs B (readBookOf p) (Form.some ds))
+    (hfew : Runs B (fewBytesOf p) (Form.bool true))
+    (hs : Has B s (sameBookOf ds (bookAfter before)))
+    (hw : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Client.module") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (bytes w)) :
+    ModuleRight B w p
+NEW src/Joining/Promises.lean:754
+sound theorem a_client_has_a_right_module {t n : Nat} (hc : Book.check B = .ok ()) (hB : Trusted B)
+    (h : clientRightLaw.missing B = [])
+    (hd : Has B ds bookOf)
+    (once : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__compile") (Form.texts after)) (Form.bool false))
+    (done : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__done") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (Form.bool true))
+    (small : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__small") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (Form.bool true))
+    (hread : Runs B (readBookOf p) (Form.some ds))
+    (hfew : Runs B (fewBytesOf p) (Form.bool true))
+    (hs : Has B s (sameBookOf ds (bookAfter before)))
+    (hw : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Client.module") (repliesOf (Form.nat t) (Form.nat n) (compileThen before after))) (bytes w)) :
+    ModuleRight B w p
+##a_module_has_a_last_part
+OLD src/Joining/Promises.lean:770
+sound theorem a_module_has_a_last_part {t n : Nat} (hc : Book.check B = .ok ()) (h : partLaw.missing B = [])
+    (on : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__halt") (Form.texts before)) (Form.bool false)) :
+    ∃ m, Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__done") (servesOf (Form.nat t) (Form.nat n) (wholeOf before m))) (Form.bool true)
+NEW src/Joining/Promises.lean:621
+sound theorem a_module_has_a_last_part {t n : Nat} (hc : Book.check B = .ok ()) (h : partLaw.missing B = [])
+    (on : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__halt") (Form.texts before)) (Form.bool false)) :
+    ∃ m, Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Replies.are__done") (servesOf (Form.nat t) (Form.nat n) (wholeOf before m))) (Form.bool true)
+##the_server_tells_the_log
+OLD src/Joining/Promises.lean:850
+sound theorem the_server_tells_the_log {t n : Nat} {value : Bool} (hc : Book.check B = .ok ()) (h : tellsLaw.missing B = [])
+    (on : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__halt") (Form.texts before)) (Form.bool false))
+    (only : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.are__quiet") (Form.texts quiet)) (Form.bool true)) :
+    (∃ (d lg : Term) (w : List UInt8), Runs B (defOf k (bookAfter before)) (Form.some d) ∧
+      (Value B lg ∧ Has B lg logType) ∧
+      (∃ q, Has B q (logPermOf (outLogOf (usedOf (Form.nat n) (bookAfter before)) (sideOf value) d) lg)) ∧
+      (∀ v, Plain v → (Runs B (replayLogOf (bookAfter before) (sideOf value) lg d) v ↔
+        Runs B (Form.some (outObjOf (usedOf (Form.nat n) (bookAfter before)) (sideOf value) d)) v)) ∧
+      Runs B (lastOf (servesOf (Form.nat t) (Form.nat n) (logAfter before quiet value k))) (bytes w) ∧
+      Runs B (tellLogOf lg) (bytes w)) ∨
+    ∃ w : List UInt8, Runs B (lastOf (servesOf (Form.nat t) (Form.nat n) (logAfter before quiet value k))) (bytes w) ∧ Runs B unknownOf (bytes w) ∧
+      Runs B (hasOf (sideOf value) k (usedOf (Form.nat n) (bookAfter before)) (bookAfter before)) (Form.bool false)
+NEW src/Joining/Promises.lean:701
+sound theorem the_server_tells_the_log {t n : Nat} {value : Bool} (hc : Book.check B = .ok ()) (h : tellsLaw.missing B = [])
+    (on : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.have__halt") (Form.texts before)) (Form.bool false))
+    (only : Runs B (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Requests.are__quiet") (Form.texts quiet)) (Form.bool true)) :
+    (∃ (d lg : Term) (w : List UInt8), Runs B (defOf k (bookAfter before)) (Form.some d) ∧
+      (Value B lg ∧ Has B lg logType) ∧
+      (∃ q, Has B q (logPermOf (outLogOf (usedOf (Form.nat n) (bookAfter before)) (sideOf value) d) lg)) ∧
+      (∀ v, Plain v → (Runs B (replayLogOf (bookAfter before) (sideOf value) lg d) v ↔
+        Runs B (Form.some (outObjOf (usedOf (Form.nat n) (bookAfter before)) (sideOf value) d)) v)) ∧
+      Runs B (lastOf (servesOf (Form.nat t) (Form.nat n) (logAfter before quiet value k))) (bytes w) ∧
+      Runs B (tellLogOf lg) (bytes w)) ∨
+    ∃ w : List UInt8, Runs B (lastOf (servesOf (Form.nat t) (Form.nat n) (logAfter before quiet value k))) (bytes w) ∧ Runs B unknownOf (bytes w) ∧
+      Runs B (hasOf (sideOf value) k (usedOf (Form.nat n) (bookAfter before)) (bookAfter before)) (Form.bool false)
+##an_untouched_group_is_not_optimized_again
+OLD src/Joining/Work.lean:210
+sound theorem an_untouched_group_is_not_optimized_again {B : Book} {t n : Nat} (hc : Book.check B = .ok ()) (h : workLaw.missing B = [])
+    (on : ∀ q ∈ before ++ edits, q.head? ≠ some (letter 'H'))
+    (apart : Runs B (apartOf (bookAfter before) ks) (Form.bool true))
+    (found : ∃ b, ∀ xs ys, edits = xs ++ ys → Runs B (Work.foundOf (bookAfter (before ++ xs))) b)
+    (keep : ∀ k ∈ ks, ∃ m, ∀ xs ys, edits = xs ++ ys → Runs B (defOf k (bookAfter (before ++ xs))) m) :
+    ∃ (ms : Term) (w : List UInt8), Runs B (lastOf (servesOf (Form.nat t) (Form.nat n) (againOf before edits))) (bytes w) ∧
+      Runs B (madeReply ms) (bytes w) ∧ Runs B (newOf (Form.nat n) ms ks (bookAfter before)) (Form.bool true)
+NEW src/Joining/Work.lean:208
+sound theorem an_untouched_group_is_not_optimized_again {B : Book} {t n : Nat} (hc : Book.check B = .ok ()) (h : workLaw.missing B = [])
+    (on : ∀ q ∈ before ++ edits, q.head? ≠ some (letter 'H'))
+    (apart : Runs B (apartOf (bookAfter before) ks) (Form.bool true))
+    (found : ∃ b, ∀ xs ys, edits = xs ++ ys → Runs B (Work.foundOf (bookAfter (before ++ xs))) b)
+    (keep : ∀ k ∈ ks, ∃ m, ∀ xs ys, edits = xs ++ ys → Runs B (defOf k (bookAfter (before ++ xs))) m) :
+    ∃ (ms : Term) (w : List UInt8), Runs B (lastOf (servesOf (Form.nat t) (Form.nat n) (againOf before edits))) (bytes w) ∧
+      Runs B (madeReply ms) (bytes w) ∧ Runs B (newOf (Form.nat n) ms ks (bookAfter before)) (Form.bool true)
+##trusted_server
+OLD src/Joining/Server.lean:487
+sound theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
+    (hL : ∀ l ∈ serverLaws, l.missing B = []) (hS : Server.missing B (prune S) = [])
+    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (hw : Runs B (wasmRun f wc (write (prune S)) e) (resultOf w)) :
+    (∀ before after rs, Serves B w (before ++ [letter 'C'] :: after) rs →
+      (∀ q ∈ after, q.head? ≠ some (letter 'C')) → (∃ r ∈ rs.getLast?, r.head? = some (letter 'M')) → (∀ r ∈ rs, r.length < 2 ^ 32) →
+      ∃ m : List UInt8, Runs B (moduleOf rs) (bytes m) ∧ Runs B (serverFresh (bookAfter before)) (bytes m) ∧
+        ∀ bk f e x, Runs B (bookAfter before) (bookForm bk) → (write bk).length < 2 ^ 26 →
+          Runs B (wasmRun f wc (write bk) e) (resultOf x) → x = m) ∧
+    (∀ before, (∀ q ∈ before, q.head? ≠ some (letter 'H')) → ∃ n, ∀ rs, before.length + 1 + n < 2 ^ 32 →
+      Serves B w (before ++ [letter 'C'] :: List.replicate n [letter 'N']) rs → ∃ r ∈ rs.getLast?, r.head? = some (letter 'M')) ∧
+    (∀ before quiet value k rs, before.length + quiet.length + 2 < 2 ^ 32 →
+      (∀ q ∈ before, q.head? ≠ some (letter 'H')) → (∀ q ∈ quiet, q.head? = some (letter 'N') ∨ ∃ s j, q = letter 'G' :: s :: j) →
+      Serves B w (before ++ [letter 'C'] :: (quiet ++ [letter 'G' :: letter (if value then 'v' else 'c') :: k])) rs →
+      ∃ r ∈ rs.getLast?,
+        (∃ d lg, Runs B (defOf k (bookAfter before)) (Form.some d) ∧
+          (Value B lg ∧ Has B lg logType) ∧
+          (∃ q, Has B q (logPermOf (outLogOf (usedBy (bookAfter before)) (sideOf value) d) lg)) ∧
+          (∀ v, Plain v → (Runs B (replayLogOf (bookAfter before) (sideOf value) lg d) v ↔
+            Runs B (Form.some (outObjOf (usedBy (bookAfter before)) (sideOf value) d)) v)) ∧
+          Runs B (tellLogOf lg) (bytes r)) ∨
+        (Runs B unknownOf (bytes r) ∧ Runs B (hasOf (sideOf value) k (usedBy (bookAfter before)) (bookAfter before)) (Form.bool false))) ∧
+    (∀ before edits ks rs, before.length + edits.length + 3 < 2 ^ 32 → (∀ q ∈ before ++ edits, q.head? ≠ some (letter 'H')) →
+      Runs B (apartOf (bookAfter before) ks) (Form.bool true) →
+      (∃ b, ∀ xs ys, edits = xs ++ ys → Runs B (Work.foundOf (bookAfter (before ++ xs))) b) →
+      (∀ k ∈ ks, ∃ m, ∀ xs ys, edits = xs ++ ys → Runs B (defOf k (bookAfter (before ++ xs))) m) →
+      Serves B w (before ++ [letter 'C'] :: (edits ++ [[letter 'C'], [letter 'W']])) rs →
+      ∃ r ∈ rs.getLast?, ∃ ms, Runs B (madeReply ms) (bytes r) ∧ Runs B (newOf serverFuel ms ks (bookAfter before)) (Form.bool true))
+NEW src/Joining/Server.lean:509
+sound theorem trusted_server {B S : Book} (hc : Book.check B = .ok ()) (hB : Trusted.missing B = [])
+    (hL : ∀ l ∈ serverLaws, l.missing B = []) (hS : Server.missing B (prune S) = [])
+    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (hw : Runs B (wasmRun f wc (write (prune S)) e) (resultOf w)) :
+    (∀ before after rs, Serves B w (before ++ [letter 'C'] :: after) rs →
+      (∀ q ∈ after, q.head? ≠ some (letter 'C')) → (∃ r ∈ rs.getLast?, r.head? = some (letter 'M')) → (∀ r ∈ rs, r.length < 2 ^ 32) →
+      ∃ m : List UInt8, Runs B (moduleOf rs) (bytes m) ∧ Runs B (serverFresh (bookAfter before)) (bytes m) ∧
+        ∀ bk f e x, Runs B (bookAfter before) (bookForm bk) → (write bk).length < 2 ^ 26 →
+          Runs B (wasmRun f wc (write bk) e) (resultOf x) → x = m) ∧
+    (∀ before, (∀ q ∈ before, q.head? ≠ some (letter 'H')) → ∃ n, ∀ rs, before.length + 1 + n < 2 ^ 32 →
+      Serves B w (before ++ [letter 'C'] :: List.replicate n [letter 'N']) rs → ∃ r ∈ rs.getLast?, r.head? = some (letter 'M')) ∧
+    (∀ before quiet value k rs, before.length + quiet.length + 2 < 2 ^ 32 →
+      (∀ q ∈ before, q.head? ≠ some (letter 'H')) → (∀ q ∈ quiet, q.head? = some (letter 'N') ∨ ∃ s j, q = letter 'G' :: s :: j) →
+      Serves B w (before ++ [letter 'C'] :: (quiet ++ [letter 'G' :: letter (if value then 'v' else 'c') :: k])) rs →
+      ∃ r ∈ rs.getLast?,
+        (∃ d lg, Runs B (defOf k (bookAfter before)) (Form.some d) ∧
+          (Value B lg ∧ Has B lg logType) ∧
+          (∃ q, Has B q (logPermOf (outLogOf (usedBy (bookAfter before)) (sideOf value) d) lg)) ∧
+          (∀ v, Plain v → (Runs B (replayLogOf (bookAfter before) (sideOf value) lg d) v ↔
+            Runs B (Form.some (outObjOf (usedBy (bookAfter before)) (sideOf value) d)) v)) ∧
+          Runs B (tellLogOf lg) (bytes r)) ∨
+        (Runs B unknownOf (bytes r) ∧ Runs B (hasOf (sideOf value) k (usedBy (bookAfter before)) (bookAfter before)) (Form.bool false))) ∧
+    (∀ before edits ks rs, before.length + edits.length + 3 < 2 ^ 32 → (∀ q ∈ before ++ edits, q.head? ≠ some (letter 'H')) →
+      Runs B (apartOf (bookAfter before) ks) (Form.bool true) →
+      (∃ b, ∀ xs ys, edits = xs ++ ys → Runs B (Work.foundOf (bookAfter (before ++ xs))) b) →
+      (∀ k ∈ ks, ∃ m, ∀ xs ys, edits = xs ++ ys → Runs B (defOf k (bookAfter (before ++ xs))) m) →
+      Serves B w (before ++ [letter 'C'] :: (edits ++ [[letter 'C'], [letter 'W']])) rs →
+      ∃ r ∈ rs.getLast?, ∃ ms, Runs B (madeReply ms) (bytes r) ∧ Runs B (newOf serverFuel ms ks (bookAfter before)) (Form.bool true))
+##a_module_comes_from_a_good_part
+OLD src/Solver/Gate.lean:538
+sound theorem a_module_comes_from_a_good_part (hc : Book.check B = .ok ()) (h : Gate.missing B = [])
+    (hw : Has B (Lam Q1 body) Gate.frontEnd) (run : Runs B (Gate.answerOf (Lam Q1 body) files) (bytes m))
+    (no : ¬ Sound.utf "Error: " <+: m) :
+    ∃ p, Runs B (compileOf p) (bytes m) ∧ ∀ nm, Sound.Quans nm → ∃ ds, Runs B (App Q1 (Lam Q1 body) (bytes files)) (Gate.bookOfDefs nm ds) ∧
+      ∃ js, ((Gate.without ds js).map (·.k)).Nodup ∧ Book.WellTyped (Book.of (Gate.without ds js)) ∧ Book.Live (Book.of (Gate.without ds js)) ∧
+        Runs B (Gate.readOf p) (Rename.term impl (Form.some (Sound.defsF nm (Gate.without ds js)))) ∧
+          (∀ d ∈ Gate.without ds js, Gate.misses js d.T ∧ Gate.misses js d.v) ∧ ∀ k ∈ js, nm.to k ≠ Sound.utf "main"
+NEW src/Solver/Gate.lean:538
+sound theorem a_module_comes_from_a_good_part (hc : Book.check B = .ok ()) (h : Gate.missing B = [])
+    (hw : Has B (Lam Q1 body) Gate.frontEnd) (run : Runs B (Gate.answerOf (Lam Q1 body) files) (bytes m))
+    (no : ¬ Sound.utf "Error: " <+: m) :
+    ∃ p, Runs B (compileOf p) (bytes m) ∧ ∀ nm, Sound.Quans nm → ∃ ds, Runs B (App Q1 (Lam Q1 body) (bytes files)) (Gate.bookOfDefs nm ds) ∧
+      ∃ js, ((Gate.without ds js).map (·.k)).Nodup ∧ Book.WellTyped (Book.of (Gate.without ds js)) ∧ Book.Live (Book.of (Gate.without ds js)) ∧
+        Runs B (Gate.readOf p) (Rename.term impl (Form.some (Sound.defsF nm (Gate.without ds js)))) ∧
+          (∀ d ∈ Gate.without ds js, Gate.misses js d.T ∧ Gate.misses js d.v) ∧ ∀ k ∈ js, nm.to k ≠ Sound.utf "main"
+##Supersolver.found_whole
+OLD src/Solver/Whole/Program.lean:356
+theorem _root_.Supersolver.found_whole : found_whole_statement missingWhole
+NEW src/Solver/Whole/Program.lean:353
+theorem _root_.Supersolver.found_whole : found_whole_statement missingWhole
+##Supersolver.found_one
+OLD src/Solver/Whole/Program.lean:368
+theorem _root_.Supersolver.found_one : found_one_statement missingWhole
+NEW src/Solver/Whole/Program.lean:365
+theorem _root_.Supersolver.found_one : found_one_statement missingWhole
+##Supersolver.chain
+OLD MISSING:0
+
+NEW MISSING:0
+
+##trusted_front
+OLD src/Solver/Front.lean:76
+sound theorem trusted_front {B S : Book} (hc : Book.check B = .ok ()) (hB : Trusted.missing B = []) (hG : Gate.missing B = [])
+    (hS : Front.missing B (prune S) = [])
+    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (hw : Runs B (wasmRun f wc (write (prune S)) e) (resultOf w))
+    (run : Runs B (wasmRun f' w (77 :: files) e') (resultOf m))
+    (no : ¬ Sound.utf "Error: " <+: m) :
+    ∃ p, Runs B (compileOf p) (bytes m) ∧ ∀ nm, Sound.Quans nm → ∃ ds, Runs B (App Q1 Front.parser (bytes files)) (Gate.bookOfDefs nm ds) ∧
+      ∃ js, ((Gate.without ds js).map (·.k)).Nodup ∧ Book.WellTyped (Book.of (Gate.without ds js)) ∧ Book.Live (Book.of (Gate.without ds js)) ∧
+        Runs B (Gate.readOf p) (Rename.term impl (Form.some (Sound.defsF nm (Gate.without ds js)))) ∧
+          (∀ d ∈ Gate.without ds js, Gate.misses js d.T ∧ Gate.misses js d.v) ∧ ∀ k ∈ js, nm.to k ≠ Sound.utf "main"
+NEW src/Solver/Front.lean:76
+sound theorem trusted_front {B S : Book} (hc : Book.check B = .ok ()) (hB : Trusted.missing B = []) (hG : Gate.missing B = [])
+    (hS : Front.missing B (prune S) = [])
+    (hs : interp B fuel (write (prune B)) = some (wc, k))
+    (hw : Runs B (wasmRun f wc (write (prune S)) e) (resultOf w))
+    (run : Runs B (wasmRun f' w (77 :: files) e') (resultOf m))
+    (no : ¬ Sound.utf "Error: " <+: m) :
+    ∃ p, Runs B (compileOf p) (bytes m) ∧ ∀ nm, Sound.Quans nm → ∃ ds, Runs B (App Q1 Front.parser (bytes files)) (Gate.bookOfDefs nm ds) ∧
+      ∃ js, ((Gate.without ds js).map (·.k)).Nodup ∧ Book.WellTyped (Book.of (Gate.without ds js)) ∧ Book.Live (Book.of (Gate.without ds js)) ∧
+        Runs B (Gate.readOf p) (Rename.term impl (Form.some (Sound.defsF nm (Gate.without ds js)))) ∧
+          (∀ d ∈ Gate.without ds js, Gate.misses js d.T ∧ Gate.misses js d.v) ∧ ∀ k ∈ js, nm.to k ≠ Sound.utf "main"

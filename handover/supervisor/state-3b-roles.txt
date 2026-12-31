@@ -1,0 +1,33 @@
+STATE OF THE ROLE BUILDS (3b-roles). Updated 2026-12-30 21:05.
+Worktree bb-merge/3b-roles, branch merge/3b-roles. main-line d5e77614 is in (51fa74c3, no conflict). The tree is clean.
+Plan: roles-plan.txt; its parts NUMBERS and CHANGES are newer than the approval. The parts on resume, `left` and a waiting fork are out of date (decision 117).
+Bytes: block-bytes.txt, version 4. Draft of the types: bb-merge/3b-pair/.cache/merge/pair7/src/Targets/Pair/role.bend (main has not approved the exact text: no proof on messages).
+
+DONE, all in src/Targets/shared/roles, each checked with chk.sh (which trusts what is imported)
+ names.bend    numbers of labels and frames, from the program alone.                                  23 ok
+ codec.bend    fields and packets in Native. The packet head is the OLD form.                         27 ok
+ block.bend    writer and reader of one block: values, the offer word, holes, children (tag 17).     61 ok
+ cut.bend      a frame function F cut at its push of G: "value" gives a word to G, "frame" runs B.    17 ok
+ collect.bend  a collection that keeps Reg.next, for the state of a role.                               4 ok
+
+RUN ON A REAL WASM MODULE (21:00, bun, modules of 75 KB made by our linker; .cache/merge/scratch/module.bend, .cache/merge/module.sh, .cache/merge/out/run.ts; not committed)
+ Block read and written back, byte for byte: 15 fixed rows, 2,000 random values (largest 250 words), a chain of 4,001 words. Refused with "no result": one word more than the limit, a name
+ that nobody has. Cut: F with 100 and the outside value 16 gives 121, like the ordinary F; with 7 it gives 112; B alone gives 16. The site came from Frames.index and Frames.arms.
+ That run was before collect.bend. The collector ran only in the Native machine, on a heap of 16 words: the state stays; with the runtime's own collector it is lost.
+ NOT run on WASM: the offer word, holes, children, names of frames, the collector. No program from a real book. Nothing on SPIR-V. No time measured.
+
+NOT DONE
+ Commands, messages, the table of open tickets, the sites in a whole program, the join, the helper, arrays (tag 16), captured values (10, 11), SPIR-V, all proofs S1 to S5.
+ Draft of the main, OLD message form, does not check (64 ok, 5 fail): .cache/merge/draft-main.bend in the worktree. To use again: Site.ins, Cuts, Home.*, Runtime.role, Exp.mark.
+ That the words 24 to 1015 of the memory are free is what the comment of Runtime/impl.bend says; it is owed in S2.
+
+FACTS
+ All runtime numbers 0..126 are taken. The role functions start at b = 127 + number of start functions, a parameter.
+ The bytes of a word must be put in order; a put at byte 0 clears the word. So a length in front must be known first (Fields.size).
+ Runtime.funs(~layout) and Home.funs(~limits, bs) are templates now; the values of a target are in its tuning.bend.
+ A test that must fail has to be seen failing: the first test of the collector passed also with the wrong collector, since nothing wrote over the old cells.
+ Two offers in one message need two keys. The same small set of keys can be used again in the next message. The coordinator will limit the bytes of one row.
+
+NEXT
+ 1. codec: head of notes and the last word (version 4).   2. Commands and a table of open tickets with answers that came early.   3. The offering main on WASM with a hand-made stream.
+ 4. The helper.   5. Shared values as blocks of their own (decision 102).   6. Arrays.   7. SPIR-V.   8. Proofs S1, S2, S5, then S3, S4.

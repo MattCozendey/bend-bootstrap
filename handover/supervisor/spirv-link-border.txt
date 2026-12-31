@@ -1,0 +1,35 @@
+BORDER BETWEEN THE ENGINE (3c-log, agent a5599d117c1d4a224) AND THE SPIR-V LINKER (spirv-link)
+30 December. State: AGREED with 3c-log in words. Its text is still a draft: 3c-log runs the type check now and sends the commit.
+
+TEXT: .cache/merge/3c-border/border.bend (S1 to S8), turns.bend, registry.bend. They are the statements; this file does not repeat them.
+  S1 an object names defs only.            S2 names(o, h) == h is in homes(o).      S3 the start is no part of the empty program.
+  S4 homes of the start == the fresh ones. S5 edits of a walk give the fresh order. S6 fits of a step == the fresh program fits (few locals).
+  S7 after turns that all fit, the bytes of the host are Moved of the fresh functions, for every host before.
+  S8 plain and status program: equal bytes, for every host before.
+  S9 (the wire) comes from 3c-log later.
+
+THE RELATION of S7 is Moved / From / Same of relocation.bend, approved by the supervisor (owner-answers.txt line 301, question 13), not by the owner.
+Byte equality is false for SPIR-V already at the first compile (boot has spare room), so nobody states it.
+Moved is used only together with From: S6 and S7 together give From.
+
+REPAIR: S6 (and S7) are FALSE for any objects at any homes.
+  Counterexample: us = [A: None -> [f]], t = [B: None -> [f], A: [f] -> []]. The step sees f twice and gives up; the fresh program has f once and fits.
+  Second one: a Body whose size field is not the number of its words.
+  Added premise, for each new object o of a home h, proven by the engine half:
+    Made(h, o) = there is fs with o == C.Obj.of(fs) and Nt.Fun.are_of(fs, h, 0n) == True
+  and for the functions fs of the start: Nt.Fun.are_of(fs, rt, Fs.Prog.start()) == True.
+  It is a premise of the border only. No law gets a premise.
+  AGREED: 3c-log put it into Asked of turns.bend (Made, Makes, Own), same words for WASM and SPIR-V. The texts of S1 to S8 did not change.
+  By induction over Right(us), each object of Turns.homes(us) is Made too: a lemma of spirv-link.
+
+WHO PROVES WHAT
+  3c-log: Asked, Right, Fresh, Made for each compile of the engine.
+  spirv-link: S1 to S8 from these. The invariant of the linker state is internal to spirv-link.
+
+BORDER APPROVED by the supervisor (decision 128). Two points settled:
+1. After a turn that does not fit, the next compile starts from Nil: Compiled.end in src/Incremental/Engine/core.bend sets Last.none(empty(rt)), so the rank is 0
+   and Compiled.start takes Compiled.fresh. The first patch then sends the machine, the header, all slots and the count, so nothing of S8 is read again.
+2. A home that is removed and added again in one turn is ONE edit, old object -> new object: Compiled.reach makes the homes to compare with Hm.Homes.once, and
+   Be.Edits.of compares the table of the last program with the new one. The old object is read from that last table. The proof for WASM is
+   fair.of (line 227) and fair (line 242) in src/Incremental/Engine/proofs/prog_test.bend: their argument once says that each home is in the list once.
+   For SPIR-V 3c-log makes the same proof general (plan 6).
