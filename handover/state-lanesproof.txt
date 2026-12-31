@@ -9,7 +9,7 @@ TASKS, in this order:
 
 STATE OF THE TRACK lanesproof, 2026-12-31, after the merges of lanesheap f1dcdf5d and lanesmajor 6ffec66d (newer than the task list above)
 
-WHOLE BOOK: 112,287 of 112,287 at 5a18c2a1 (hash 9d892a85bd970c44). 36b56277: 117,283 of 117,283. d02f2665: 117,424 of 117,424. 924328c4: 118,015 of 118,015, with Turn, Row and M4. After it, with the machine turns (C7): running, its result is not in this file.
+WHOLE BOOK: 112,287 of 112,287 at 5a18c2a1 (hash 9d892a85bd970c44). 36b56277: 117,283 of 117,283. d02f2665: 117,424 of 117,424. 924328c4: 118,015 of 118,015, with Turn, Row and M4. b1ccb28a: 118,128 of 118,128, with the machine turns (C7).
  Where 6ffec66d is merged the book does not compile without the repair of gc_back.bend and lane_collected.bend in 7357c54a: collect_run.bend uses a lemma that 6ffec66d had overwritten. 924328c4 has these two files.
 
 1. Blocks.hoist, F1 (Build/proofs). CLOSED: no premise is left.
