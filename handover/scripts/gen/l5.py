@@ -108,7 +108,6 @@ flat('stop_no',xt('Con{e, cs}'),xt(),[([],no(a('G',e)),'hg'),([],no(an(a('O',e),
  [hb('hg','Bool.not(I.c.goes(l, e))'),hb('ha','Bool.not(I.c.open(l, e) && I.c.silent(l, e))')],xold={'Xs':con('cs','e')},xch={'Xs':plain('cs')})
 # lists that may grow or shrink
 flat('to_tidy',xt(),xt(zs='Con{e, zs}'),[],[],xold={'Xt':lambda A,j:A('zs0',j)},xch={'Xt':more('zs')})
-flat('to_out',xt(),xt(os='Con{e, os}'),[],[],xold={'Xa':lambda A,j:A('os0',j)},xch={'Xa':more('os')})
 flat('out_no',xt(os='Con{e, os}'),xt(),[([],orr(no(a('P',e)),a('Z',e)),'hz')],[hb('hz','Bool.not(I.c.has(l, e)) || I.c.idle(l, e)')],xold={'Xa':con('os','e')},xch={'Xa':plain('os')})
 HW=f"{{Tt.so(I.c.from(l, e, v) && I.s.named(l, v, e), I.s.runs(l, v) || I.x.over({xt()}, v)) == True{{}} : Bool}}"
 flat('to_part',xt(),xt(ps='Con{e, ps}'),[(['v'],so(an(a('F',e,'v'),a('Nm','v',e)),orr(a('Rn','v'),a('Xo','v'))),f"Ge.side(v => {HW}, hw, {{v}})")],
@@ -120,13 +119,21 @@ flat('tidy_no',xt('Nil{}',zs='Con{e, zs}'),xt('Nil{}'),[([],orr(no(a('P',e)),a('
  xold={'Xt':con('zs','e'),'Xs':lambda A,j:F},xch={'Xt':plain('zs')})
 # the calls outside of e are freed next
 N0=xt(rs='Nil{}',os='Nil{}'); N1=xt(rs='[e]',os='Tr.Tree.keys(~Unit, away)')
-add(mk('to_close',common(None,FLD.format(o='+is_open: Bool, +runs: L.Runs, +ans: L.Answer, ')+', '),call(),(N0,N1),[],{'Aw':lambda k:C('aw0',k)},[],['+hf: Ks.Fit(Unit, away)'],consts=['e'],xfree=['Xr'],
- xold={'Xr':lambda A,j:(F,f"Ed.freed.none(l, {uterm(j)})"),'Xf':lambda A,j:F,'Xa':lambda A,j:F},xch={'Xf':lambda A,j:(orr(E(e,j),F),'{==}'),'Xa':lambda A,j:(A('aw0',j),f"Ks.keys(~Unit, away, {uterm(j)}, hf)")}))
+add(mk('to_close',common(None,FLD.format(o='+is_open: Bool, +runs: L.Runs, +ans: L.Answer, ')+', '),call(),(N0,N1),[],{'Aw':lambda k:C('aw0',k)},[],['+hf: Ks.Fit(Unit, away)'],consts=['e'],
+ xold={'Xr':lambda A,j:(F,f"Ed.freed.none(l, {uterm(j)})"),'Xf':lambda A,j:F,'Xa':lambda A,j:F},xch={'Xr':lambda A,j:(A('R',j,e),f"Ed.freed.is(l, {uterm(j)}, e)"),'Xf':lambda A,j:(orr(E(e,j),F),'{==}'),'Xa':lambda A,j:(A('aw0',j),f"Ks.keys(~Unit, away, {uterm(j)}, hf)")}))
 # the root e is over, and nobody waits for it
 HZ="{Bool.not(I.c.open(l, j) && (I.c.silent(l, j) && (Bool.not(I.c.goes(l, j)) && I.c.root(l, j, e)))) == True{} : Bool}"
-flat('closed',xt(rs='[e]'),xt(rs='Nil{}'),[(['j'],so(a('Xr','j'),a('R','j',e)),"Ed.freed.one(l, {j}, e)"),
+flat('closed',xt(rs='[e]',os='Nil{}'),xt(rs='Nil{}',os='Nil{}'),[(['j'],so(a('Xr','j'),a('R','j',e)),"Ed.freed.one(l, {j}, e)"),
  (['j'],no(an(a('O','j'),a('An','j'),no(a('G','j')),a('R','j',e))),f"Ev.out(j => {HZ}, hz, {{j}})")],[f"+hz: Ev.Every(j => {HZ})"],
- xold={'Xf':lambda A,j:orr(E(e,j),F)},xch={'Xr':lambda A,j:(F,f"Ed.freed.none(l, {uterm(j)})"),'Xf':lambda A,j:(F,'{==}')})
+ xold={'Xf':lambda A,j:orr(E(e,j),F),'Xa':lambda A,j:F},xch={'Xr':lambda A,j:(F,f"Ed.freed.none(l, {uterm(j)})"),'Xf':lambda A,j:(F,'{==}')})
+# what hangs below a root that is over. GOALS: facts that are no clauses, each in the file of its op
+flat('roots',xt('Nil{}',rs='[e]',os='Nil{}',ps='Nil{}'),xt('Nil{}',rs='[e]',os='Nil{}',ps='Nil{}'),[([],no(a('O',e)),'ho')],[hb('ho','Bool.not(I.c.open(l, e))')],xold={'Xs':lambda A,j:F,'Xp':lambda A,j:F})
+flat('facts',xt(),xt(),[],[],xold={})
+flat('direct',xt(ps='Nil{}'),xt(ps='Nil{}'),[],[],xold={'Xp':lambda A,j:F})
+GOALS={'facts':{'no_away':so(an(a('F',e,'v'),no(a('W','v','out'))),no(a('Aw',e,'k'))),'no_self':so(a('F',e,'out'),no(a('Aw',e,e))),'no_part':so(a('F',e,'out'),no(a('Ui',e)))},
+ 'direct':{'lists':so(an(a('O',e),a('U',e,'k')),a('Pt','k',e))},
+ 'roots':{'part':so(an(a('O','c'),a('R','c',e)),a('Ui','c')),
+ 'up':so(an(a('O','c'),a('An','c'),a('R','c',e),a('U','c','k')),an(a('O','k'),a('An','k'),a('R','k',e),a('Lw','k','c')))}}
 # nobody runs it any longer
 def step_at(st,late): st.late=late; return st
 def back():
@@ -136,13 +143,14 @@ def back():
         return {'Aw':lambda A,k,j:(ite(an(W('w0','out'),C2('r0',k)),ite(E(e,j),F,A('Aw',k,j)),A('Aw',k,j)),f"Ed.back.away({op.T(i-1)}, w0, root, e, {uterm(k)}, {uterm(j)})")}
     return step_at(st,late)
 RB="L.Runs.is_new(runs, w0) || L.Runs.is_at(runs, w0) || L.Runs.is_stop(runs, w0)"
-def free(name,kind):
+def free(name,kind,outs):
+    o1='Con{e, os}' if outs else 'os'
     X=call(r='L.Runs.%s{w0}'%kind); Y=call(r='L.Runs.none{}')
-    add(mk(name,common(X,FLD.format(o='+is_open: Bool, +w0: L.Who, +ans: L.Answer, ')+', '),X,(xt(os='Con{e, os}'),xt(zs='Con{e, zs}')),
+    add(mk(name,common(X,FLD.format(o='+is_open: Bool, +w0: L.Who, +ans: L.Answer, ')+', '),X,(xt(os=o1),xt(zs='Con{e, zs}')),
      [put(X,Y,dict({n:(lambda v:F) for n in 'NAS'},G=lambda:F,Sp=lambda:F,Nr0=lambda:F,Z=lambda:T)),drop('w0'),back()],dict(base(C('o0'),C('an0')),**runs_(kind)),
-     [has_no('np','ps'),([],orr(W('w0','out'),an(C('bs0',e),C('np'))),'hp')],[hb('hp','L.Who.is_same(w0, L.Who.out{}) || (I.has(bs, e) && Bool.not(L.Us.are(ps)))')],
-     xold={'Xt':lambda A,j:A('zs0',j),'Xa':con('os','e'),'Xb':lambda A,j:A('bs0',j),'Xp':lambda A,j:A('ps0',j)},xch={'Xt':more('zs'),'Xa':plain('os')}))
-for q in ('new','at','stop'): free('free_'+q,q)
+     [] if outs else [has_no('np','ps'),([],an(C('bs0',e),C('np')),'hp')],[] if outs else [hb('hp','I.has(bs, e) && Bool.not(L.Us.are(ps))')],
+     xold={'Xt':lambda A,j:A('zs0',j),'Xa':con('os','e') if outs else (lambda A,j:A('os0',j)),'Xb':lambda A,j:A('bs0',j),'Xp':lambda A,j:A('ps0',j)},xch={'Xt':more('zs'),'Xa':plain('os')}))
+for q in ('new','at','stop'): free('free_'+q,q,True); free('leave_'+q,q,False)
 # closed: the field, the calls outside, near, the ticket, and the list of its parent
 def unopen(w):
     def late(op):
@@ -162,6 +170,10 @@ X=call('True{}'); Y=call('False{}',aw='Tr.Tree.none{}')
 add(mk('shut',common(X,FLD.format(o='+runs: L.Runs, +ans: L.Answer, ')+', '),X,(xt('Nil{}',rs='Con{e, rs}',os='Nil{}',ps='Con{e, ps}'),xt('[e]','Con{e, zs}',rs='Con{e, rs}',os='Nil{}')),
  [put(X,Y,{'O':lambda:F,'Aw':lambda j:F}),far('w1'),unopen('w1'),unpart()],base(T,C('an0')),[],[],consts=['e','w1','t0'],rs='Con{e, rs}',ctx={'z0':'L.Runs.is_none(runs)'},
  xold={'Xs':lambda A,j:F,'Xt':lambda A,j:A('zs0',j),'Xa':lambda A,j:F,'Xp':con('ps','e'),'Xf':con('rs','e')},xch={'Xs':lambda A,j:(orr(E(e,j),F),'{==}'),'Xt':more('zs'),'Xp':plain('ps')}))
+# the same for an offer of a role: the outside has nothing of it
+add(mk('shut_part',common(X,FLD.format(o='+runs: L.Runs, +ans: L.Answer, ')+', '),X,(xt('Nil{}',rs='Nil{}',os='Nil{}',ps='Con{e, ps}'),xt('[e]','Con{e, zs}',rs='Nil{}',os='Nil{}')),
+ [put(X,Y,{'O':lambda:F,'Aw':lambda j:F}),far('w1'),unopen('w1'),unpart()],base(T,C('an0')),[([],no(W('w1','out')),'hw')],[hb('hw','Bool.not(L.Who.is_same(w1, L.Who.out{}))')],consts=['e','w1','t0'],rs='Nil{}',ctx={'z0':'L.Runs.is_none(runs)'},
+ xold={'Xr':lambda A,j:(F,f"Ed.freed.none(l, {uterm(j)})"),'Xs':lambda A,j:F,'Xt':lambda A,j:A('zs0',j),'Xa':lambda A,j:F,'Xp':con('ps','e'),'Xf':lambda A,j:F},xch={'Xs':lambda A,j:(orr(E(e,j),F),'{==}'),'Xt':more('zs'),'Xp':plain('ps')}))
 # taken out
 def out():
     st=Step('out',None,None,{}); st.args='e, {0}'
@@ -240,13 +252,13 @@ import ./edits.bend as Ed
 import ./every.bend as Ev
 '''
     for nm in sys.argv[1:]:
-        op=OPS[nm]; out=[HEAD,op.defs()]; bad=0; stats=[]
-        for cl in CLS:
-            g,c=run(op,cl)
+        op=OPS[nm]; out=[HEAD,op.defs()]; bad=0; stats=[]; GL=GOALS.get(nm)
+        for cl in (GL or CLS):
+            g,c=run(op,cl,goalf=GL and GL[cl])
             if g is None: print(nm,cl,'FAILS',c[:int(os.environ.get('SHOW','12'))]); bad+=1; continue
-            t,nb,nf=proof(op,cl,g,c,used); out.append('\n'+t); stats.append((nb,nf,cl))
+            t,nb,nf=proof(op,cl,g,c,used,GL and btxt(op,g)); out.append('\n'+t); stats.append((nb,nf,cl))
         args='l, d, g, e'
-        out.append(whole(op))
+        if not GL: out.append(whole(op))
         open(BASE+nm+'.bend','w').write(''.join(out))
         json.dump(used,open('used.json','w'))
         print(nm,'fails',bad,'most bools',sorted(stats)[-4:],len(''.join(out)))

@@ -83,6 +83,8 @@ CL=[
  ('ends','what is to be stopped is open, or is to be taken out',so(a('Xs',c),orr(O(c),a('Xt',c),no(P(c))))),
  ('offs','who offered a call that is to be closed does not wait for it by its name',so(an(a('Xp',c),a('F',c,v),a('Nm',v,c)),orr(a('Rn',v),a('Xo',v)))),
  ('outs','the calls outside of a root that is freed are still to be freed',so(an(a('Xf',c),a('Aw',c,k)),a('Xa',k))),
+ ('outed','what is still to be freed is outside, and its root is freed',so(an(a('Xa',c),P(c)),an(a('Xr',c),orr(a('Z',c),run(c,'out'))))),
+ ('alone','the outside waits for nothing by its name',no(a('Nm','out',c))),
  ('bares','a call that is over lists nothing',so(a('Xb',c),no(a('Pt',c,k)))),
 ]
 def bend(f,st):  # st: names of the states: dict l,d,x

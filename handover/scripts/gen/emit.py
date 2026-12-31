@@ -124,9 +124,9 @@ def tagop(op,f,st):
     return (f[0],)+tuple(tagop(op,z,st) for z in f[1:])
 def uterm(x): return WHO.get(x,x)
 AXV={}
-def run(op,cl,timeout=60000):
-    goal=tagop(op,CLS[cl],last(op)); terms=[]
-    for t in vars_(CLS[cl])+op.consts+['one','two','out']:
+def run(op,cl,timeout=60000,goalf=None):
+    goalf=goalf or CLS[cl]; goal=tagop(op,goalf,last(op)); terms=[]
+    for t in vars_(goalf)+op.consts+['one','two','out']:
         if t not in terms: terms.append(t)
     facts=[]; seen=set(); todo=ats(goal,[])
     while todo:
@@ -242,7 +242,7 @@ def ftxt(f,ix):
     if k=='t': return "Tt.F.t{}"
     nm={'not':'not','and':'and','or':'or','so':'so','same':'same','if':'if'}[k]
     return f"Tt.F.{nm}{{{', '.join(ftxt(x,ix) for x in f[1:])}}}"
-def proof(op,cl,goal,core,used):
+def proof(op,cl,goal,core,used,ty=None):
     fs=[f for _,f in core]; o=order(fs,goal); ix={a_:i for i,a_ in enumerate(o)}
     ts=[]
     for w,f in core:
@@ -251,7 +251,8 @@ def proof(op,cl,goal,core,used):
     tup='Unit{}'
     for t in reversed(ts): tup=f"Tuple{{{t}, {tup}}}"
     bs=', '.join(atxt(op,a_) for a_ in o)
-    head=f"def {op.name}.{cl}({op.params}, +v: L.Who, +c: U32, +k: U32, +r: U32) -> {{I.is.{cl}({op.T(op.n)}, d, g, {op.xt[1]}, v, c, k, r) == True{{}} : Bool}}:\n"
+    ty=ty or f"I.is.{cl}({op.T(op.n)}, d, g, {op.xt[1]}, v, c, k, r)"
+    head=f"def {op.name}.{cl}({op.params}, +v: L.Who, +c: U32, +k: U32, +r: U32) -> {{{ty} == True{{}} : Bool}}:\n"
     return head+f"  Tt.by({len(o)}n, [{', '.join(ftxt(f,ix) for f in fs)}], {ftxt(goal,ix)}, [{bs}],\n    {tup}, Unit{{}}, {{==}})\n",len(o),len(fs)
 def axterm(op,n,m):
     vs=[q for q in ('k','r','v','w') if q in vars_(AX[n])]
