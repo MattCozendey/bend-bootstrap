@@ -84,6 +84,8 @@ import ./Targets/shared/roles/proofs/names_fine.bend as RolesNames
 import ./Targets/shared/roles/proofs/valid_codec.bend as RolesCodecValid
 import ./Targets/shared/roles/proofs/valid_more.bend as RolesMoreValid
 import ./Targets/shared/roles/proofs/valid_block.bend as RolesBlockValid
+import ./Targets/shared/roles/proofs/block_write.bend as RolesBlockWrite
+import ./Targets/shared/roles/proofs/offer_count.bend as RolesOfferCount
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof
