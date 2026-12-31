@@ -55,3 +55,11 @@ WHAT IS NEEDED FROM Lane.law (now it says only that the state is there again; th
    f  only turns of the machine: the task is at the same Ss.Call, and j of N.Walk (turns since that call) grew. The turns that the call has in all are a number of the call and of the memory            part 6 falls
  The invariant beside it: the weight of the first task and Work together are at most 25 * 3^N; a stop sets Work to the entries of the first task, which are at most 24, each with fewer steps than the task has left.
 OPEN  Went in Lane.law (lanescells and the owners of D1, D2, D5, D8, D9), the number of turns of one call (f: from D1 and D2), then Rank(t, bs, n) for Falls of link3
+
+WENT IS WRITTEN: Build/proofs/lanes_went.bend. It compiles on the state text of wip/lanescells 32cec4ed6 (767 of 767, definitions only), NOT on this branch, whose lanes_now.bend is older. Nothing imports it yet.
+ Better than the text above: the weight of a job is 3^r with r from Flow (ends_above.bend). The calls beside of all offers of one task are separate stretches of what the task has left, so their weights together are at most that of the task:
+ a task with 1 or more steps may bring any new offers. The bound of Work is 3^N, and a stop makes it 0.
+ j, the turns since the call of the first lane, must be visible in the state: Within(.., j, ..), as j of N.Walk. most: a bound for the turns of one call.
+CHECKED ON REAL RUNS: 130 runs, 57,000 dispatches of wip/stop 820b205e8, with a trace of the words of the first lane: the parts Off, Pages, Class, Less never rise within a turn; Short never falls back while the program is parked;
+ no dispatch is without a turn or a change of Place or Hand, but for the first ones of a program, before control has the slices of the lanes. One case to know: a parked lane may take a job and end it in one dispatch, so At.idle stays: Jobs.fell holds then.
+ For the turns before the slices are there (Wait.shader and the first words of control) the number of the first module counts, not this one.

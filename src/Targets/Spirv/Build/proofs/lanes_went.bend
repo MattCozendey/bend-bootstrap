@@ -1,0 +1,288 @@
+# What a lane did in its turn
+# ===========================
+#
+# UNFINISHED: definitions only, for Lane.law of lanes_main.bend. That the state is there again after a dispatch does not say that a run of dispatches ends: the same state could come for ever. Went says what moved, so that the number of
+# handover/progress.txt falls. j: the turns that the first lane did since its call, as in N.Walk. most: no call takes more turns.
+#
+# The parts of the number, the one that counts most first. All but Own and Jobs are functions of the state (Before, Place, After):
+#   Live    1, and 0 when the program is at its value
+#   Off     1, and 0 when the turn goes on with one lane until its end
+#   Pages, Class, Less    the pages that the memory may still get; how much smaller a piece can be, and how many fewer pieces
+#   Own     steps of Flow of the first task, which is the program
+#   Mode, Short, Waits    a stop, what the first lane asked the host for, and whether it has parked the program
+#   Jobs    the other tasks, and the offers that nobody has yet (Free). lanes_jobs.bend gives them a weight
+#   Hand, Turns    what a parked first lane does; the turns of its call
+# Each lane but the first one leaves all of them but Jobs, and there it adds nothing.
+
+import Base
+import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../Model/shared/memory.bend as Mm
+import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/group.bend as G
+import ./lanes_state.bend as S
+import ./lanes_now.bend as N
+
+def Nats() -> Data:
+  List<&2, Nat>
+
+def Tasks() -> Data:
+  List<&2, S.Task>
+
+def No() -> Data:
+  {False{} == True{} : Bool}
+
+# Words
+# -----
+
+# the word i of the first lane, as a number
+def At(+two: Nat, +bs: Mm.Buffers, +i: U32) -> Nat:
+  U32.to_nat(Maybe.default(&2, U32, S.Link(bs, two, i), 0))
+
+def At.is(+two: Nat, +bs: Mm.Buffers, +i: U32, +x: U32) -> Bool:
+  Nat.is_eq(At(two, bs, i), U32.to_nat(x))
+
+def Pages(+bs: Mm.Buffers) -> Nat:
+  U32.to_nat(Maybe.default(&2, U32, Me.Read(bs, 0, G.Pages.all()), 0))
+
+# The program
+# -----------
+
+def Point.live(p: S.Point) -> Nat:
+  match p:
+    case S.Point.call{Ss.Call.done{_}}:
+      0n
+    case _:
+      1n
+
+def Point.parked(p: S.Point) -> Nat:
+  match p:
+    case S.Point.waits{_, _, _, _}:
+      1n
+    case _:
+      0n
+
+# the first task
+def Root(a: S.All, f: S.Point -> Nat) -> Nat:
+  match a:
+    case S.All{Con{S.Task{_, _, p, _}, _}, _, _}:
+      f(p)
+    case _:
+      0n
+
+# the parts before Own
+def Before(+two: Nat, +a: S.All, +bs: Mm.Buffers) -> Nats():
+  [Root(a, p => Point.live(p)), Bool.pick(Nat, At.is(two, bs, G.At.mode(), G.Mode.off()), 0n, 1n), Nat.sub(N.Pages.most(), Pages(bs)), Nat.sub(3n, At(two, bs, G.At.class())), Nat.sub(6n, At(two, bs, G.At.less()))]
+
+def Has(xs: List<&2, U32>, +m: Nat) -> Bool:
+  match xs:
+    case Nil{}:
+      False{}
+    case Con{x, rest}:
+      Bool.or(Nat.is_eq(m, U32.to_nat(x)), Has(rest, m))
+
+# The last stop of a turn may come after another one (At.last 2, then 1). Any other mode than these is the one before the first lane has seen its forks
+def Mode(+last: Bool, +m: Nat) -> Nat:
+  Bool.pick(Nat, Has([G.Mode.stop()], m), Bool.pick(Nat, last, 5n, 4n), Bool.pick(Nat, Has([G.Mode.none(), G.Mode.asked()], m), 2n, Bool.pick(Nat, Has([G.Mode.many(), G.Mode.off()], m), 1n, 3n)))
+
+# those between Own and Jobs
+def Place(+two: Nat, +a: S.All, +bs: Mm.Buffers) -> Nats():
+  [Mode(At.is(two, bs, G.At.last(), 2), At(two, bs, G.At.mode())), Nat.sub(3n, At(two, bs, G.At.short())), Root(a, p => Point.parked(p))]
+
+# The first lane at work for others
+# ---------------------------------
+
+def Is.first(h: S.Hand) -> Bool:
+  match h:
+    case S.Hand.runs{l}:
+      Nat.is_eq(l, 0n)
+    case S.Hand.leaves{l}:
+      Nat.is_eq(l, 0n)
+    case _:
+      False{}
+
+# whether the frame of the offer still waits for the hole, so the work has not begun
+def Point.is_new(p: S.Point) -> Bool:
+  match p:
+    case S.Point.call{Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.con{Fl.Val.opq{}, _}, _}}:
+      True{}
+    case _:
+      False{}
+
+# It ran for a while, it leaves, it has no work, it has just begun: between two of the third kind there is a step of a job. idle: in how many dispatches it had no work
+def Hand.number(h: S.Hand, +is_new: Bool) -> Nat:
+  match h:
+    case S.Hand.leaves{_}:
+      Nat.mul(3n, 66n)
+    case _:
+      Bool.pick(Nat, is_new, 66n, Nat.mul(4n, 66n))
+
+def Hands(ts: Tasks(), +idle: Nat) -> Nat:
+  match ts:
+    case Nil{}:
+      Nat.add(Nat.mul(2n, 66n), Nat.sub(65n, idle))
+    case Con{S.Task{_, +h, +p, _}, +rest}:
+      Bool.pick(Nat, Is.first(h), Hand.number(h, Point.is_new(p)), Hands(rest, idle))
+
+def Hand.of(a: S.All, +idle: Nat) -> Nat:
+  match a:
+    case S.All{+ts, _, _}:
+      Hands(S.Tasks.rest(ts), idle)
+
+# those after Jobs
+def After(+two: Nat, +most: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers) -> Nats():
+  [Hand.of(a, At(two, bs, G.At.idle())), Nat.sub(most, j)]
+
+# Jobs
+# ----
+
+def Names() -> Data:
+  List<&2, S.Named>
+
+# the offers that somebody has, or that have a value
+def Had(a: S.All) -> Nats():
+  match a:
+    case S.All{ts, ss, _}:
+      List.append(&2, Nat, S.Tasks.owns(ts), S.Said.ids(ss))
+
+# the offers of es that nobody has yet
+def Entries.free(es: List<&2, S.Entry>, +had: Nats()) -> Names():
+  match es:
+    case Nil{}:
+      Nil{}
+    case Con{S.Entry{+id, +o, S.Phase.open{}, _}, +rest}:
+      Bool.pick(Names(), S.Nats.has(had, id), Entries.free(rest, had), Con{S.Named{id, o}, Entries.free(rest, had)})
+    case Con{_, rest}:
+      Entries.free(rest, had)
+
+def Task.free(t: S.Task, +had: Nats()) -> Names():
+  match t:
+    case S.Task{_, _, _, es}:
+      Entries.free(es, had)
+
+def Tasks.free(ts: Tasks(), +had: Nats()) -> Names():
+  match ts:
+    case Nil{}:
+      Nil{}
+    case Con{t, rest}:
+      List.append(&2, S.Named, Task.free(t, had), Tasks.free(rest, had))
+
+def Free(+a: S.All) -> Names():
+  Tasks.free(N.All.tasks(a), Had(a))
+
+def In(xs: Names(), +n: S.Named) -> Data:
+  match xs:
+    case Nil{}:
+      No()
+    case Con{x, rest}:
+      Gc.Alt({x == n : S.Named}, In(rest, n))
+
+def All.in(xs: Names(), +ys: Names()) -> Data:
+  match xs:
+    case Nil{}:
+      Unit
+    case Con{+x, rest}:
+      Gc.And(In(ys, x), All.in(rest, ys))
+
+def Task.in(ts: Tasks(), +t: S.Task) -> Data:
+  match ts:
+    case Nil{}:
+      No()
+    case Con{x, rest}:
+      Gc.Alt({x == t : S.Task}, Task.in(rest, t))
+
+def Task.own(t: S.Task) -> Maybe<&2, S.Own>:
+  match t:
+    case S.Task{own, _, _, _}:
+      own
+
+def Task.point(t: S.Task) -> S.Point:
+  match t:
+    case S.Task{_, _, p, _}:
+      p
+
+# The task t became u by n steps of Flow. With no step it has no new offer
+def Task.went(+bl: S.Blocks(), +had: Nats(), +had1: Nats(), +t: S.Task, +u: S.Task, +n: Nat) -> Data:
+  Gc.And({Task.own(t) == Task.own(u) : Maybe<&2, S.Own>}, Gc.And({Fl.State.run(n, bl, S.Point.step(bl, Task.point(t))) == S.Point.step(bl, Task.point(u)) : Fl.Step}, Gc.Alt(Gc.Le(1n, n), All.in(Task.free(u, had1), Task.free(t, had)))))
+
+# the work for an offer of xs, from its start on
+def Task.fresh(+xs: Names(), +t: S.Task) -> Data:
+  Hp.Ex(Nat, id => Hp.Ex(S.Offer, o => Hp.Ex(S.Frames(), fs => Hp.Ex(Nat, l => Gc.And(In(xs, S.Named{id, o}), {t == S.Task.new(id, o, fs, l) : S.Task})))))
+
+# Each task now was there, or is the work for an offer that was free. A task that is lost has nobody here
+def Jobs.went(us: Tasks(), +bl: S.Blocks(), +ts: Tasks(), +xs: Names(), +had: Nats(), +had1: Nats()) -> Data:
+  match us:
+    case Nil{}:
+      Unit
+    case Con{+u, rest}:
+      Gc.And(Hp.Ex(S.Task, t => Hp.Ex(Nat, n => Gc.And(Gc.Alt(Task.in(ts, t), Task.fresh(xs, t)), Task.went(bl, had, had1, t, u, n)))), Jobs.went(rest, bl, ts, xs, had, had1))
+
+def Named.ids(xs: Names()) -> Nats():
+  match xs:
+    case Nil{}:
+      Nil{}
+    case Con{S.Named{id, _}, rest}:
+      Con{id, Named.ids(rest)}
+
+# the offers with work, and those that are free
+def Jobs.ids(+a: S.All) -> Nats():
+  List.append(&2, Nat, S.Tasks.owns(N.All.tasks(a)), Named.ids(Free(a)))
+
+# one job is over or lost, or it did a step
+def Jobs.fell(+bl: S.Blocks(), +a: S.All, +b: S.All) -> Data:
+  Gc.Alt(Hp.Ex(Nat, id => Gc.And(S.Yes(S.Nats.has(Jobs.ids(a), id)), {S.Nats.has(Jobs.ids(b), id) == False{} : Bool})),
+    Hp.Ex(S.Task, t => Hp.Ex(S.Task, u => Hp.Ex(Nat, n => Gc.And(Gc.Le(1n, n), Gc.And(Gc.And(Gc.Alt(Task.in(S.Tasks.rest(N.All.tasks(a)), t), Task.fresh(Free(a), t)), Task.in(S.Tasks.rest(N.All.tasks(b)), u)), Task.went(bl, Had(a), Had(b), t, u, n)))))))
+
+# The number
+# ----------
+
+# a part of ys is less than that of xs, and those before it are the same, or all are the same and then more holds
+def Lex(xs: Nats(), ys: Nats(), more: Data) -> Data:
+  match xs ys:
+    case Nil{} Nil{}:
+      more
+    case Con{+x, r} Con{+y, q}:
+      Gc.Alt(Gc.Le(1n+y, x), Gc.And({x == y : Nat}, Lex(r, q, more)))
+    case _ _:
+      No()
+
+# the first lane
+def First.went(+bl: S.Blocks(), +two: Nat, +most: Nat, +n: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers, +b: S.All, +i: Nat, +u: Mm.Buffers) -> Data:
+  Lex(Before(two, a, bs), Before(two, b, u), Gc.Alt(Gc.Le(1n, n), Lex(Place(two, a, bs), Place(two, b, u), Gc.Alt(Jobs.fell(bl, a, b), Lex(After(two, most, a, j, bs), After(two, most, b, i, u), No())))))
+
+# any other lane
+def Other.went(+two: Nat, +most: Nat, +n: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers, +b: S.All, +i: Nat, +u: Mm.Buffers) -> Data:
+  Gc.And({n == 0n : Nat}, Gc.And({Before(two, a, bs) == Before(two, b, u) : Nats()}, Gc.And({Place(two, a, bs) == Place(two, b, u) : Nats()}, {After(two, most, a, j, bs) == After(two, most, b, i, u) : Nats()})))
+
+def Lane.went(l: Nat, +bl: S.Blocks(), +two: Nat, +most: Nat, +n: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers, +b: S.All, +i: Nat, +u: Mm.Buffers) -> Data:
+  match l:
+    case 0n:
+      First.went(bl, two, most, n, a, j, bs, b, i, u)
+    case 1n+_:
+      Other.went(two, most, n, a, j, bs, b, i, u)
+
+# the program itself went on by n steps
+def Root.went(ts: Tasks(), us: Tasks(), +bl: S.Blocks(), +had: Nats(), +had1: Nats(), +n: Nat) -> Data:
+  match ts us:
+    case Con{+t, _} Con{+u, _}:
+      Task.went(bl, had, had1, t, u, n)
+    case _ _:
+      No()
+
+# the way back: the program is at its checkpoint, and nothing else is there
+def Back.went(+two: Nat, a: S.All, +bs: Mm.Buffers, +b: S.All, +u: Mm.Buffers) -> Data:
+  match a:
+    case S.All{_, _, Some{+c}}:
+      Gc.And({b == S.All{[S.Task{None{}, S.Hand.runs{0n}, S.Point.call{c}, Nil{}}], Nil{}, None{}} : S.All}, Gc.And({At.is(two, bs, G.At.mode(), G.Mode.off()) == False{} : Bool}, S.Yes(At.is(two, u, G.At.mode(), G.Mode.off()))))
+    case _:
+      No()
+
+# WHAT THE LANE l DID: from the ghost a, with the first lane j turns after its call, and the buffers bs, to b, i and u
+def Went(t: N.Turn, +most: Nat, +l: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers, +b: S.All, +i: Nat, +u: Mm.Buffers) -> Data:
+  match t:
+    case N.Turn{+g, _, _, _, _, _}:
+      Gc.Alt(Gc.And({l == 0n : Nat}, Back.went(N.Prog.two(g), a, bs, b, u)),
+        Hp.Ex(Nat, n => Gc.And(Root.went(N.All.tasks(a), N.All.tasks(b), N.Prog.blocks(g), Had(a), Had(b), n), Gc.And(Jobs.went(S.Tasks.rest(N.All.tasks(b)), N.Prog.blocks(g), S.Tasks.rest(N.All.tasks(a)), Free(a), Had(a), Had(b)),
+          Lane.went(l, N.Prog.blocks(g), N.Prog.two(g), most, n, a, j, bs, b, i, u)))))
