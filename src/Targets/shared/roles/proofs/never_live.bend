@@ -1,7 +1,7 @@
 # Each place of a run goes on
 # ===========================
 #
-# Never.law of steps.bend, between K and never_held.bend. Live(d, s): the run from s is never wrong, and each frame that it pushes gets some value with
+# Never.law of steps.bend, between K and never_held.bend. Live(kd, d, s): the run from s is never wrong, and each frame that it pushes gets some value with
 # which it goes on in the same way, d times. The premise Starts: each turn of the run is Live at its start, for all d. FACT all: then each place of
 # the run is Held. The proof goes along the path of the place (../../../Pair/partner.bend).
 
@@ -79,64 +79,83 @@ type Ask is Data:
   Ask.wrong{n: Nat}
   # does it push the frame g with vs after n steps?
   Ask.push{n: Nat, g: Nt.Fn, as: List<&2, Fl.Atom>, c: Fl.Code, e: Fl.Val, vs: Fl.Val, fs: List<&2, Fl.Frame>}
+  # does it push this frame before a call beside, and m steps later v comes back to it?
+  Ask.back{n: Nat, g: Nt.Fn, as: List<&2, Fl.Atom>, c: Fl.Code, e: Fl.Val, vs: Fl.Val, fs: List<&2, Fl.Frame>, hs: Nc.Holes(), m: Nat, v: Fl.Val}
 
-def Ask.is_push(a: Ask) -> Bool:
+def When(kd: Bool, b: Bool) -> Data:
+  match kd:
+    case True{}:
+      T(b)
+    case False{}:
+      Unit
+
+# what the answer says besides the value: with kd, a frame has terms and lists of terms, and a term comes back from a call beside
+def Says(+kd: Bool, a: Ask) -> Data:
   match a:
-    case Ask.push{_, _, _, _, _, _, _}:
-      True{}
+    case Ask.push{_, _, _, _, _, vs, _}:
+      When(kd, Sa.Levels.are_kinds(vs))
+    case Ask.back{_, _, _, _, _, _, _, _, _, v}:
+      When(kd, Fl.Val.is_term(v))
     case Ask.wrong{_}:
-      False{}
+      T(False{})
 
 def Ask.frames(a: Ask) -> Ac.Fs():
   match a:
     case Ask.push{_, g, _, _, _, vs, fs}:
       Con{Fl.Frame{g, vs}, fs}
+    case Ask.back{_, g, _, _, _, vs, fs, _, _, _}:
+      Con{Fl.Frame{g, vs}, fs}
     case Ask.wrong{_}:
       Nil{}
 
-def Asks(+bs: M.Bs(), +s: Fl.Step, a: Ask) -> Data:
+def Asks.push(+bs: M.Bs(), +s: Fl.Step, +n: Nat, +g: Nt.Fn, +as: List<&2, Fl.Atom>, +c: Fl.Code, +e: Fl.Val, +vs: Fl.Val, +fs: Ac.Fs()) -> Data:
+  K.P2({Fl.State.run(n, bs, s) == Fl.Step.next{Fl.State{Fl.Code.push{g, as, c}, e, fs}} : Fl.Step}, {Fl.State.run(1n+n, bs, s) == Fl.Step.next{Fl.State{c, e, Con{Fl.Frame{g, vs}, fs}}} : Fl.Step})
+
+# without kd nobody asks what comes back
+def Asks(+kd: Bool, +bs: M.Bs(), +s: Fl.Step, a: Ask) -> Data:
   match a:
     case Ask.wrong{+n}:
       {Fl.State.run(n, bs, s) == Fl.Step.wrong{} : Fl.Step}
     case Ask.push{+n, +g, +as, +c, +e, +vs, +fs}:
-      K.P2({Fl.State.run(n, bs, s) == Fl.Step.next{Fl.State{Fl.Code.push{g, as, c}, e, fs}} : Fl.Step}, {Fl.State.run(1n+n, bs, s) == Fl.Step.next{Fl.State{c, e, Con{Fl.Frame{g, vs}, fs}}} : Fl.Step})
+      Asks.push(bs, s, n, g, as, c, e, vs, fs)
+    case Ask.back{+n, +g, +as, +c, +e, +vs, +fs, +hs, +m, +v}:
+      K.P2(T(kd), K.P2(Asks.push(bs, s, n, g, as, c, e, vs, fs), K.P2(T(Nc.Reads.is_beside(Nc.Code.scan(c, Fl.Val.length(e), hs, Nil{}))), {Fl.State.run(m, bs, Wa.St(c, e, Con{Fl.Frame{g, vs}, fs})) == Fl.Step.ret(bs, v, Con{Fl.Frame{g, vs}, fs}) : Fl.Step})))
 
 # the answer to a question that holds: it is a push, and the frame gets the value y
-def Live(d: Nat, +bs: M.Bs(), +s: Fl.Step) -> Type:
+def Live(+kd: Bool, d: Nat, +bs: M.Bs(), +s: Fl.Step) -> Type:
   match d:
     case 0n:
       Nh.Safe(bs, s)
     case 1n+p:
-      @+a: Ask -> Asks(bs, s, a) -> {Ask.is_push(a) == True{} : Bool} & Sigma<Fl.Val, y => Live(p, bs, Fl.Step.ret(bs, y, Ask.frames(a)))>
+      @+a: Ask -> Asks(kd, bs, s, a) -> Says(kd, a) & Sigma<Fl.Val, y => Live(kd, p, bs, Fl.Step.ret(bs, y, Ask.frames(a)))>
 
-def Gets(+d: Nat, +bs: M.Bs(), +g: Nt.Fn, +vs: Fl.Val, +fs: Ac.Fs()) -> Type:
-  Sigma<Fl.Val, y => Live(d, bs, Fl.Step.ret(bs, y, Con{Fl.Frame{g, vs}, fs}))>
+def Gets(+kd: Bool, +d: Nat, +bs: M.Bs(), +g: Nt.Fn, +vs: Fl.Val, +fs: Ac.Fs()) -> Type:
+  When(kd, Sa.Levels.are_kinds(vs)) & Sigma<Fl.Val, y => Live(kd, d, bs, Fl.Step.ret(bs, y, Con{Fl.Frame{g, vs}, fs}))>
 
-def gets.of(+d: Nat, +bs: M.Bs(), +n: Nat, +g: Nt.Fn, +as: List<&2, Fl.Atom>, +c: Fl.Code, +e: Fl.Val, +vs: Fl.Val, +fs: Ac.Fs(),
-  h: {Ask.is_push(Ask.push{n, g, as, c, e, vs, fs}) == True{} : Bool} & Sigma<Fl.Val, y => Live(d, bs, Fl.Step.ret(bs, y, Ask.frames(Ask.push{n, g, as, c, e, vs, fs})))>) -> Gets(d, bs, g, vs, fs):
-  (_, y) = h
-  y
+def gets.of(+kd: Bool, +d: Nat, +bs: M.Bs(), +n: Nat, +g: Nt.Fn, +as: List<&2, Fl.Atom>, +c: Fl.Code, +e: Fl.Val, +vs: Fl.Val, +fs: Ac.Fs(),
+  h: Says(kd, Ask.push{n, g, as, c, e, vs, fs}) & Sigma<Fl.Val, y => Live(kd, d, bs, Fl.Step.ret(bs, y, Ask.frames(Ask.push{n, g, as, c, e, vs, fs})))>) -> Gets(kd, d, bs, g, vs, fs):
+  h
 
 # the run pushes the frame g with vs
-def gets(+d: Nat, +bs: M.Bs(), +s: Fl.Step, l: Live(1n+d, bs, s), +n: Nat, +g: Nt.Fn, +as: List<&2, Fl.Atom>, +c: Fl.Code, +e: Fl.Val, +vs: Fl.Val, +fs: Ac.Fs(),
-  +q: {Fl.State.run(n, bs, s) == Fl.Step.next{Fl.State{Fl.Code.push{g, as, c}, e, fs}} : Fl.Step}, +v: {Fl.Atom.vals(e, as) == Some{vs} : A.MV()}) -> Gets(d, bs, g, vs, fs):
-  gets.of(d, bs, n, g, as, c, e, vs, fs, l(Ask.push{n, g, as, c, e, vs, fs})((q, Equal.trans(Fl.Step, Fl.State.run(1n+n, bs, s), Fl.State.step(bs, Fl.State{Fl.Code.push{g, as, c}, e, fs}), Fl.Step.next{Fl.State{c, e, Con{Fl.Frame{g, vs}, fs}}},
+def gets(+kd: Bool, +d: Nat, +bs: M.Bs(), +s: Fl.Step, l: Live(kd, 1n+d, bs, s), +n: Nat, +g: Nt.Fn, +as: List<&2, Fl.Atom>, +c: Fl.Code, +e: Fl.Val, +vs: Fl.Val, +fs: Ac.Fs(),
+  +q: {Fl.State.run(n, bs, s) == Fl.Step.next{Fl.State{Fl.Code.push{g, as, c}, e, fs}} : Fl.Step}, +v: {Fl.Atom.vals(e, as) == Some{vs} : A.MV()}) -> Gets(kd, d, bs, g, vs, fs):
+  gets.of(kd, d, bs, n, g, as, c, e, vs, fs, l(Ask.push{n, g, as, c, e, vs, fs})((q, Equal.trans(Fl.Step, Fl.State.run(1n+n, bs, s), Fl.State.step(bs, Fl.State{Fl.Code.push{g, as, c}, e, fs}), Fl.Step.next{Fl.State{c, e, Con{Fl.Frame{g, vs}, fs}}},
     P.next.run(n, bs, s, Fl.Code.push{g, as, c}, e, fs, q), Re.push.on(bs, g, as, c, e, vs, fs, v)))))
 
-def fails.of(-G: Type, +d: Nat, +bs: M.Bs(), +n: Nat, h: {Ask.is_push(Ask.wrong{n}) == True{} : Bool} & Sigma<Fl.Val, y => Live(d, bs, Fl.Step.ret(bs, y, Ask.frames(Ask.wrong{n})))>) -> G:
+def fails.of(-G: Type, +kd: Bool, +d: Nat, +bs: M.Bs(), +n: Nat, h: Says(kd, Ask.wrong{n}) & Sigma<Fl.Val, y => Live(kd, d, bs, Fl.Step.ret(bs, y, Ask.frames(Ask.wrong{n})))>) -> G:
   (e, _) = h
   K.ff(G, e)
 
 # it is never wrong
-def fails(-G: Type, +d: Nat, +bs: M.Bs(), +s: Fl.Step, l: Live(1n+d, bs, s), w: Sigma<Nat, n => {Fl.State.run(n, bs, s) == Fl.Step.wrong{} : Fl.Step}>) -> G:
+def fails(-G: Type, +kd: Bool, +d: Nat, +bs: M.Bs(), +s: Fl.Step, l: Live(kd, 1n+d, bs, s), w: Sigma<Nat, n => {Fl.State.run(n, bs, s) == Fl.Step.wrong{} : Fl.Step}>) -> G:
   (+n, e) = w
-  fails.of(G, d, bs, n, l(Ask.wrong{n})(e))
+  fails.of(G, kd, d, bs, n, l(Ask.wrong{n})(e))
 
 # the frame f of a place, with real values ws in the place of its holes, is Live
-def Held(+d: Nat, +bs: M.Bs(), p: Pa.Place) -> Type:
+def Held(+kd: Bool, +d: Nat, +bs: M.Bs(), p: Pa.Place) -> Type:
   match p:
     case Pa.Place{Fl.Frame{+f, +vs}, +gs}:
-      Sigma<Fl.Val, y => Sigma<Fl.Val, ws => Sigma<Ac.Fs(), fs => A.Same(gs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{y, ws}) & Live(d, bs, Nh.On(bs, f, ws, y, fs))>>>
+      Sigma<Fl.Val, y => Sigma<Fl.Val, ws => Sigma<Ac.Fs(), fs => K.P2(A.Same(gs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{y, ws}), When(kd, Sa.Levels.are_kinds(ws))) & Live(kd, d, bs, Nh.On(bs, f, ws, y, fs))>>>
 
 # The push of a call
 # ------------------
@@ -268,30 +287,31 @@ def comes.on(+bs: M.Bs(), +f: Nt.Fn, +ws: Fl.Val, +y: Fl.Val, +fs: Ac.Fs(), +r: 
 # -----------------------
 
 # the place p has the call b beside it. r is the same call with the real values, and the run from s pushes its frame
-def Met(+d: Nat, +bs: M.Bs(), +b: Nc.Beside) -> Type:
-  Sigma<Fl.Step, s => Sigma<Nc.Beside, r => Sigma<Ac.Fs(), fs => K.P2(Wa.Like(b, r), Comes(bs, s, r, fs)) & Live(d, bs, s)>>>
+def Met(+kd: Bool, +d: Nat, +bs: M.Bs(), +b: Nc.Beside) -> Type:
+  Sigma<Fl.Step, s => Sigma<Nc.Beside, r => Sigma<Ac.Fs(), fs => K.P2(Wa.Like(b, r), Comes(bs, s, r, fs)) & Live(kd, d, bs, s)>>>
 
-def met.comes(+d: Nat, +k: Nat, +bs: M.Bs(), +gs: Nc.Holes(), +b: Nc.Beside, +f: Nt.Fn, +ws: Fl.Val, +y: Fl.Val, +fs: Ac.Fs(), h: Nc.Beside.comes(k, bs, gs, b, Fl.Frame{f, ws}, y), l: Live(d, bs, Nh.On(bs, f, ws, y, fs))) -> Met(d, bs, b):
+def met.comes(+kd: Bool, +d: Nat, +k: Nat, +bs: M.Bs(), +gs: Nc.Holes(), +b: Nc.Beside, +f: Nt.Fn, +ws: Fl.Val, +y: Fl.Val, +fs: Ac.Fs(), h: Nc.Beside.comes(k, bs, gs, b, Fl.Frame{f, ws}, y), l: Live(kd, d, bs, Nh.On(bs, f, ws, y, fs))) -> Met(kd, d, bs, b):
   (+r, h1) = h
   (+e, h2) = h1
   (k2, _) = h2
   (Nh.On(bs, f, ws, y, fs), (r, (fs, ((Hs.like.data(b, r, k2), comes.on(bs, f, ws, y, fs, r, reached(k, bs, Fl.Step.ret(bs, y, [Fl.Frame{f, ws}]), gs, r, e))), l))))
 
-def met.ends(+d: Nat, +k: Nat, +bs: M.Bs(), +gs: Nc.Holes(), +b: Nc.Beside, +f: Nt.Fn, +ws: Fl.Val, +y: Fl.Val, +fs: Ac.Fs(), h: Cc.Ends(k, bs, gs, b, f, ws, y), l: Live(1n+d, bs, Nh.On(bs, f, ws, y, fs))) -> Met(1n+d, bs, b):
+def met.ends(+kd: Bool, +d: Nat, +k: Nat, +bs: M.Bs(), +gs: Nc.Holes(), +b: Nc.Beside, +f: Nt.Fn, +ws: Fl.Val, +y: Fl.Val, +fs: Ac.Fs(), h: Cc.Ends(k, bs, gs, b, f, ws, y), l: Live(kd, 1n+d, bs, Nh.On(bs, f, ws, y, fs))) -> Met(kd, 1n+d, bs, b):
   match h:
     case Inl{x}:
       (_, w) = x
-      fails(Met(1n+d, bs, b), d, bs, Nh.On(bs, f, ws, y, fs), l, w(fs))
+      fails(Met(kd, 1n+d, bs, b), kd, d, bs, Nh.On(bs, f, ws, y, fs), l, w(fs))
     case Inr{c}:
-      met.comes(1n+d, k, bs, gs, b, f, ws, y, fs, c, l)
+      met.comes(kd, 1n+d, k, bs, gs, b, f, ws, y, fs, c, l)
 
-def met(+d: Nat, +k: Nat, +bs: M.Bs(), +f: Nt.Fn, +vs: Fl.Val, +gs: Nc.Holes(), +b: Nc.Beside, +e: {Pa.Place.beside(k, bs, Pa.Place{Fl.Frame{f, vs}, gs}) == Some{b} : MB()}, h: Held(1n+d, bs, Pa.Place{Fl.Frame{f, vs}, gs})) -> Met(1n+d, bs, b):
+def met(+kd: Bool, +d: Nat, +k: Nat, +bs: M.Bs(), +f: Nt.Fn, +vs: Fl.Val, +gs: Nc.Holes(), +b: Nc.Beside, +e: {Pa.Place.beside(k, bs, Pa.Place{Fl.Frame{f, vs}, gs}) == Some{b} : MB()}, h: Held(kd, 1n+d, bs, Pa.Place{Fl.Frame{f, vs}, gs})) -> Met(kd, 1n+d, bs, b):
   (+y, h1) = h
   (+ws, h2) = h1
   (+fs, h3) = h2
-  (+s, l) = h3
+  (h4, l) = h3
+  (+s, _) = h4
   +x = {Pp.exact.find(k, bs, Pp.Start(bs, Fl.Frame{f, vs}, Fl.Val.opq{}), gs, b, Pp.beside.exact(k, bs, Fl.Frame{f, vs}, gs, b, e)) : {Nc.Frame.beside(1n+k, bs, gs, Fl.Frame{f, vs}, Fl.Val.opq{}) == Some{b} : MB()}}
-  met.ends(d, 1n+k, bs, gs, b, f, ws, y, fs, Cc.both(1n+k, bs, gs, f, vs, Fl.Val.opq{}, b, x, H.offer.free(1n+k, bs, f, vs, gs, Fl.Val.opq{}, b, x), ws, y, s), l)
+  met.ends(kd, d, 1n+k, bs, gs, b, f, ws, y, fs, Cc.both(1n+k, bs, gs, f, vs, Fl.Val.opq{}, b, x, H.offer.free(1n+k, bs, f, vs, gs, Fl.Val.opq{}, b, x), ws, y, s), l)
 
 # The next place
 # --------------
@@ -307,35 +327,36 @@ def first.at(+gs: Nc.Holes(), +y: Fl.Val, +vs: Fl.Val, +ws: Fl.Val, i: Nat, +z: 
 def first(+gs: Nc.Holes(), +y: Fl.Val, +vs: Fl.Val, +ws: Fl.Val, +z: T(Nc.Holes.has(gs, 0n)), +s: A.Same(gs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{Fl.Val.opq{}, ws})) -> A.Same(gs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{y, ws}):
   A.same.of(gs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{y, ws}, (A.same.length(gs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{Fl.Val.opq{}, ws}, s), +i => +h => first.at(gs, y, vs, ws, i, z, h, A.same.at(gs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{Fl.Val.opq{}, ws}, i, s, h))))
 
-def next.gets(+d: Nat, +bs: M.Bs(), +g: Nt.Fn, +vs: Fl.Val, +ws: Fl.Val, +gs: Nc.Holes(), +fs: Ac.Fs(), +z: T(Nc.Holes.has(gs, 0n)), +s: A.Same(gs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{Fl.Val.opq{}, ws}), h: Gets(d, bs, g, ws, fs)) -> Held(d, bs, Pa.Place{Fl.Frame{g, vs}, gs}):
-  (+y, l) = h
-  (y, (ws, (fs, (first(gs, y, vs, ws, z, s), l))))
+def next.gets(+kd: Bool, +d: Nat, +bs: M.Bs(), +g: Nt.Fn, +vs: Fl.Val, +ws: Fl.Val, +gs: Nc.Holes(), +fs: Ac.Fs(), +z: T(Nc.Holes.has(gs, 0n)), +s: A.Same(gs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{Fl.Val.opq{}, ws}), h: Gets(kd, d, bs, g, ws, fs)) -> Held(kd, d, bs, Pa.Place{Fl.Frame{g, vs}, gs}):
+  (w, h1) = h
+  (+y, l) = h1
+  (y, (ws, (fs, ((first(gs, y, vs, ws, z, s), w), l))))
 
 def Next.place(b: Nc.Beside) -> Pa.Place:
   match b:
     case Nc.Beside{_, _, _, g, gs, _}:
       Pa.Place{g, gs}
 
-def next.held(+d: Nat, +bs: M.Bs(), b: Nc.Beside, r: Nc.Beside, +s: Fl.Step, +fs: Ac.Fs(), f: St.Fit(b), k: Wa.Like(b, r), h: Comes(bs, s, r, fs), l: Live(1n+d, bs, s)) -> Held(d, bs, Next.place(b)):
+def next.held(+kd: Bool, +d: Nat, +bs: M.Bs(), b: Nc.Beside, r: Nc.Beside, +s: Fl.Step, +fs: Ac.Fs(), f: St.Fit(b), k: Wa.Like(b, r), h: Comes(bs, s, r, fs), l: Live(kd, 1n+d, bs, s)) -> Held(kd, d, bs, Next.place(b)):
   match b r:
     case Nc.Beside{+c, +e, +hs, Fl.Frame{+g, +vs}, +gs, +js} Nc.Beside{+c2, +u, +hs2, Fl.Frame{+g2, +ws}, +gs2, +js2}:
       (z, _) = f
       (_, (_, (+eg, (_, (_, a))))) = k
       (+j, (+as, (+q, +v))) = h
-      next.gets(d, bs, g, vs, ws, gs, List.append(&2, Fl.Frame, js2, fs), z, a, (%Equal.sym(Nt.Fn, g, g2, eg) : Gets(d, bs, _, ws, List.append(&2, Fl.Frame, js2, fs)); gets(d, bs, s, l, j, g2, as, c2, u, ws, List.append(&2, Fl.Frame, js2, fs), q, v)))
+      next.gets(kd, d, bs, g, vs, ws, gs, List.append(&2, Fl.Frame, js2, fs), z, a, (%Equal.sym(Nt.Fn, g, g2, eg) : Gets(kd, d, bs, _, ws, List.append(&2, Fl.Frame, js2, fs)); gets(kd, d, bs, s, l, j, g2, as, c2, u, ws, List.append(&2, Fl.Frame, js2, fs), q, v)))
 
-def next.met(+d: Nat, +bs: M.Bs(), +b: Nc.Beside, f: St.Fit(b), h: Met(1n+d, bs, b)) -> Held(d, bs, Next.place(b)):
+def next.met(+kd: Bool, +d: Nat, +bs: M.Bs(), +b: Nc.Beside, f: St.Fit(b), h: Met(kd, 1n+d, bs, b)) -> Held(kd, d, bs, Next.place(b)):
   (+s, h1) = h
   (+r, h2) = h1
   (+fs, h3) = h2
   (a, l) = h3
   (k, c) = a
-  next.held(d, bs, b, r, s, fs, f, k, c, l)
+  next.held(kd, d, bs, b, r, s, fs, f, k, c, l)
 
-def next.is(+d: Nat, +bs: M.Bs(), b: Nc.Beside, +p: Pa.Place, e: {Pa.Next.fork(Some{b}) == Some{p} : MP()}, h: Held(d, bs, Next.place(b))) -> Held(d, bs, p):
+def next.is(+kd: Bool, +d: Nat, +bs: M.Bs(), b: Nc.Beside, +p: Pa.Place, e: {Pa.Next.fork(Some{b}) == Some{p} : MP()}, h: Held(kd, d, bs, Next.place(b))) -> Held(kd, d, bs, p):
   match b:
     case Nc.Beside{+c, +u, +hs, +g, +gs, +js}:
-      %K.some.inj(Pa.Place, Pa.Place{g, gs}, p, e) : Held(d, bs, _)
+      %K.some.inj(Pa.Place, Pa.Place{g, gs}, p, e) : Held(kd, d, bs, _)
       h
 
 # A place of the call
@@ -540,31 +561,32 @@ def fork.is(s: Fl.Step, +p: Pa.Place, h: {Pa.Step.fork(s) == Some{p} : MP()}) ->
       K.none.some(Pa.Place, Fork.is(Fl.Step.wrong{}, p), p, h)
 
 # A frame that the run pushes is Held, with its own values
-def pushed.held(+d: Nat, +bs: M.Bs(), +f: Nt.Fn, +vs: Fl.Val, +fs: Ac.Fs(), h: Gets(d, bs, f, vs, fs)) -> Held(d, bs, Pa.Place{Fl.Frame{f, vs}, [0n]}):
-  (+y, l) = h
-  (y, (vs, (fs, (Hs.hole.same([0n], y, vs, {==}), l))))
+def pushed.held(+kd: Bool, +d: Nat, +bs: M.Bs(), +f: Nt.Fn, +vs: Fl.Val, +fs: Ac.Fs(), h: Gets(kd, d, bs, f, vs, fs)) -> Held(kd, d, bs, Pa.Place{Fl.Frame{f, vs}, [0n]}):
+  (w, h1) = h
+  (+y, l) = h1
+  (y, (vs, (fs, ((Hs.hole.same([0n], y, vs, {==}), w), l))))
 
-def late.gets(+d: Nat, +bs: M.Bs(), +s: Fl.Step, +n: Nat, +f: Nt.Fn, +vs: Fl.Val, +fs: Ac.Fs(), h: Late(bs, n, s, f, vs, fs), l: Live(1n+d, bs, s)) -> Held(d, bs, Pa.Place{Fl.Frame{f, vs}, [0n]}):
+def late.gets(+kd: Bool, +d: Nat, +bs: M.Bs(), +s: Fl.Step, +n: Nat, +f: Nt.Fn, +vs: Fl.Val, +fs: Ac.Fs(), h: Late(bs, n, s, f, vs, fs), l: Live(kd, 1n+d, bs, s)) -> Held(kd, d, bs, Pa.Place{Fl.Frame{f, vs}, [0n]}):
   (+as, (+c, (+u, (+js, (+q, +v))))) = h
-  pushed.held(d, bs, f, vs, List.append(&2, Fl.Frame, js, fs), gets(d, bs, s, l, n, f, as, c, u, vs, List.append(&2, Fl.Frame, js, fs), q, v))
+  pushed.held(kd, d, bs, f, vs, List.append(&2, Fl.Frame, js, fs), gets(kd, d, bs, s, l, n, f, as, c, u, vs, List.append(&2, Fl.Frame, js, fs), q, v))
 
 # the push of r, and then n more steps
 def late.on.call(+bs: M.Bs(), +s: Fl.Step, +j: Nat, +n: Nat, +t: Fl.Step, +f: Nt.Fn, +vs: Fl.Val, +fs: Ac.Fs(), +e: {Fl.State.run(1n+j, bs, s) == t : Fl.Step}, h: Late(bs, n, t, f, vs, fs)) -> Late(bs, Nat.add(1n+j, n), s, f, vs, fs):
   (+as, (+c, (+u, (+js, (+q, +v))))) = h
   (as, (c, (u, (js, (Sh.run.then(1n+j, n, bs, s, t, Fl.Step.next{Fl.State{Fl.Code.push{f, as, c}, u, List.append(&2, Fl.Frame, js, fs)}}, e, q), v)))))
 
-def child.held(+d: Nat, +bs: M.Bs(), +ha: V.Has.app(bs), +n: Nat, b: Nc.Beside, r: Nc.Beside, +s: Fl.Step, +fs: Ac.Fs(), +f2: Nt.Fn, +v2: Fl.Val, +y: Cc.Free(b), k: Wa.Like(b, r), h: Comes(bs, s, r, fs), l: Live(1n+d, bs, s), w: Forks(Fl.State.run(n, bs, Nc.Beside.start(b, Nc.Beside.values(b), Nil{})), f2, v2)) ->
-  Held(d, bs, Pa.Place{Fl.Frame{f2, v2}, [0n]}):
+def child.held(+kd: Bool, +d: Nat, +bs: M.Bs(), +ha: V.Has.app(bs), +n: Nat, b: Nc.Beside, r: Nc.Beside, +s: Fl.Step, +fs: Ac.Fs(), +f2: Nt.Fn, +v2: Fl.Val, +y: Cc.Free(b), k: Wa.Like(b, r), h: Comes(bs, s, r, fs), l: Live(kd, 1n+d, bs, s), w: Forks(Fl.State.run(n, bs, Nc.Beside.start(b, Nc.Beside.values(b), Nil{})), f2, v2)) ->
+  Held(kd, d, bs, Pa.Place{Fl.Frame{f2, v2}, [0n]}):
   match b r:
     case Nc.Beside{+c, +e, +hs, Fl.Frame{+g, +vs}, +gs, +js} Nc.Beside{+c2, +u, +hs2, Fl.Frame{+g2, +ws}, +gs2, +js2}:
       (+ec, (_, (_, (_, (+a, _))))) = k
       (+j, (+as, (+q, +v))) = h
       +over = {Con{Fl.Frame{g2, ws}, List.append(&2, Fl.Frame, js2, fs)} : Ac.Fs()}
-      late.gets(d, bs, s, Nat.add(1n+j, n), f2, v2, over, late.on.call(bs, s, j, n, Wa.St(c2, u, over), f2, v2, over,
+      late.gets(kd, d, bs, s, Nat.add(1n+j, n), f2, v2, over, late.on.call(bs, s, j, n, Wa.St(c2, u, over), f2, v2, over,
         Equal.trans(Fl.Step, Fl.State.run(1n+j, bs, s), Fl.State.step(bs, Fl.State{Fl.Code.push{g2, as, c2}, u, List.append(&2, Fl.Frame, js2, fs)}), Wa.St(c2, u, over), P.next.run(j, bs, s, Fl.Code.push{g2, as, c2}, u, List.append(&2, Fl.Frame, js2, fs), q), Re.push.on(bs, g2, as, c2, u, ws, List.append(&2, Fl.Frame, js2, fs), v)),
         (%ec : Late(bs, n, Wa.St(_, u, over), f2, v2, over); late(bs, ha, n, c, e, hs, y, u, a, Fl.Frame{g2, ws}, List.append(&2, Fl.Frame, js2, fs), f2, v2, w))), l)
 
-def child.place(+d: Nat, +bs: M.Bs(), +ha: V.Has.app(bs), +n: Nat, +b: Nc.Beside, +y: Cc.Free(b), p: Pa.Place, w: Fork.is(Fl.State.run(n, bs, Nc.Beside.start(b, Nc.Beside.values(b), Nil{})), p), h: Met(1n+d, bs, b)) -> Held(d, bs, p):
+def child.place(+kd: Bool, +d: Nat, +bs: M.Bs(), +ha: V.Has.app(bs), +n: Nat, +b: Nc.Beside, +y: Cc.Free(b), p: Pa.Place, w: Fork.is(Fl.State.run(n, bs, Nc.Beside.start(b, Nc.Beside.values(b), Nil{})), p), h: Met(kd, 1n+d, bs, b)) -> Held(kd, d, bs, p):
   match p:
     case Pa.Place{Fl.Frame{+f, +vs}, +gs}:
       (+z, w1) = w
@@ -573,8 +595,8 @@ def child.place(+d: Nat, +bs: M.Bs(), +ha: V.Has.app(bs), +n: Nat, +b: Nc.Beside
       (+fs, h3) = h2
       (a, l) = h3
       (k, c) = a
-      %Equal.sym(Nc.Holes(), gs, [0n], z) : Held(d, bs, Pa.Place{Fl.Frame{f, vs}, _})
-      child.held(d, bs, ha, n, b, r, s, fs, f, vs, y, k, c, l, w1)
+      %Equal.sym(Nc.Holes(), gs, [0n], z) : Held(kd, d, bs, Pa.Place{Fl.Frame{f, vs}, _})
+      child.held(kd, d, bs, ha, n, b, r, s, fs, f, vs, y, k, c, l, w1)
 
 # The turns
 # ---------
@@ -613,30 +635,30 @@ def start.of(t: Nat, +n: Nat, +bs: M.Bs(), +k0: Maybe<&2, Fl.Val>, +i0: Tg.Bytes
       K.none.some(Pa.Place, Start(n, 1n+m, bs, k0, i0, Nil{}, steps, p), p, h)
 
 # THE PREMISE: each turn that the run comes to is Live at its start
-def Starts(+bs: M.Bs(), +i: Tg.Bytes(), +rs: Bs()) -> Type:
-  @+t: Nat -> @+n: Nat -> @+us: Bs() -> @+asked: Bs() -> @+k: Maybe<&2, Fl.Val> -> @+j: Tg.Bytes() -> @+at: Sa.Turns.at(t, n, bs, None{}, i, rs, us, asked, k, j) -> @+d: Nat -> Live(d, bs, Fl.Step.next{Fs.Turn.start(k, j)})
+def Starts(+kd: Bool, +bs: M.Bs(), +i: Tg.Bytes(), +rs: Bs()) -> Type:
+  @+t: Nat -> @+n: Nat -> @+us: Bs() -> @+asked: Bs() -> @+k: Maybe<&2, Fl.Val> -> @+j: Tg.Bytes() -> @+at: Sa.Turns.at(t, n, bs, None{}, i, rs, us, asked, k, j) -> @+d: Nat -> Live(kd, d, bs, Fl.Step.next{Fs.Turn.start(k, j)})
 
-def turn.place(+d: Nat, +bs: M.Bs(), +s: Fl.Step, +n: Nat, p: Pa.Place, l: Live(1n+d, bs, s), w: Fork.is(Fl.State.run(n, bs, s), p)) -> Held(d, bs, p):
+def turn.place(+kd: Bool, +d: Nat, +bs: M.Bs(), +s: Fl.Step, +n: Nat, p: Pa.Place, l: Live(kd, 1n+d, bs, s), w: Fork.is(Fl.State.run(n, bs, s), p)) -> Held(kd, d, bs, p):
   match p:
     case Pa.Place{Fl.Frame{+f, +vs}, +gs}:
       (+z, w1) = w
       (+as, (+c, (+u, (+js, (+q, +v))))) = w1
-      %Equal.sym(Nc.Holes(), gs, [0n], z) : Held(d, bs, Pa.Place{Fl.Frame{f, vs}, _})
-      pushed.held(d, bs, f, vs, js, gets(d, bs, s, l, n, f, as, c, u, vs, js, q, v))
+      %Equal.sym(Nc.Holes(), gs, [0n], z) : Held(kd, d, bs, Pa.Place{Fl.Frame{f, vs}, _})
+      pushed.held(kd, d, bs, f, vs, js, gets(kd, d, bs, s, l, n, f, as, c, u, vs, js, q, v))
 
-def turn.held(+d: Nat, +bs: M.Bs(), +i: Tg.Bytes(), +rs: Bs(), +n: Nat, +t: Nat, +steps: Nat, +p: Pa.Place, h: Start(n, t, bs, None{}, i, rs, steps, p), all: Starts(bs, i, rs)) -> Held(d, bs, p):
+def turn.held(+kd: Bool, +d: Nat, +bs: M.Bs(), +i: Tg.Bytes(), +rs: Bs(), +n: Nat, +t: Nat, +steps: Nat, +p: Pa.Place, h: Start(n, t, bs, None{}, i, rs, steps, p), all: Starts(kd, bs, i, rs)) -> Held(kd, d, bs, p):
   (+k, (+j, (+us, (+asked, (+w, +e))))) = h
-  turn.place(d, bs, Fl.Step.next{Fs.Turn.start(k, j)}, steps, p, all(t)(n)(us)(asked)(k)(j)(w)(1n+d), fork.is(Fl.State.run(steps, bs, Fl.Step.next{Fs.Turn.start(k, j)}), p, e))
+  turn.place(kd, d, bs, Fl.Step.next{Fs.Turn.start(k, j)}, steps, p, all(t)(n)(us)(asked)(k)(j)(w)(1n+d), fork.is(Fl.State.run(steps, bs, Fl.Step.next{Fs.Turn.start(k, j)}), p, e))
 
 # The path
 # --------
 
-def beside.met(q: MP(), +d: Nat, +k: Nat, +bs: M.Bs(), +b: Nc.Beside, +e: {Maybe.bind(&2, Pa.Place, Nc.Beside, q, x => Pa.Place.beside(k, bs, x)) == Some{b} : MB()}, ih: @+x: Pa.Place -> {q == Some{x} : MP()} -> Held(1n+d, bs, x)) -> Met(1n+d, bs, b):
+def beside.met(q: MP(), +kd: Bool, +d: Nat, +k: Nat, +bs: M.Bs(), +b: Nc.Beside, +e: {Maybe.bind(&2, Pa.Place, Nc.Beside, q, x => Pa.Place.beside(k, bs, x)) == Some{b} : MB()}, ih: @+x: Pa.Place -> {q == Some{x} : MP()} -> Held(kd, 1n+d, bs, x)) -> Met(kd, 1n+d, bs, b):
   match q:
     case Some{Pa.Place{Fl.Frame{+f, +vs}, +gs}}:
-      met(d, k, bs, f, vs, gs, b, e, ih(Pa.Place{Fl.Frame{f, vs}, gs})({==}))
+      met(kd, d, k, bs, f, vs, gs, b, e, ih(Pa.Place{Fl.Frame{f, vs}, gs})({==}))
     case None{}:
-      K.none.some(Nc.Beside, Met(1n+d, bs, b), b, e)
+      K.none.some(Nc.Beside, Met(kd, 1n+d, bs, b), b, e)
 
 def beside.free(q: MP(), +k: Nat, +bs: M.Bs(), +b: Nc.Beside, +e: {Maybe.bind(&2, Pa.Place, Nc.Beside, q, x => Pa.Place.beside(k, bs, x)) == Some{b} : MB()}) -> Cc.Free(b):
   match q:
@@ -645,41 +667,42 @@ def beside.free(q: MP(), +k: Nat, +bs: M.Bs(), +b: Nc.Beside, +e: {Maybe.bind(&2
     case None{}:
       K.none.some(Nc.Beside, Cc.Free(b), b, e)
 
-def child.path(m: MB(), +d: Nat, +k: Nat, +bs: M.Bs(), +ha: V.Has.app(bs), +steps: Nat, +q: MP(), +p: Pa.Place, +em: {Maybe.bind(&2, Pa.Place, Nc.Beside, q, x => Pa.Place.beside(k, bs, x)) == m : MB()}, +e: {Pa.Child.fork(bs, steps, m) == Some{p} : MP()},
-  ih: @+x: Pa.Place -> {q == Some{x} : MP()} -> Held(1n+d, bs, x)) -> Held(d, bs, p):
+def child.path(m: MB(), +kd: Bool, +d: Nat, +k: Nat, +bs: M.Bs(), +ha: V.Has.app(bs), +steps: Nat, +q: MP(), +p: Pa.Place, +em: {Maybe.bind(&2, Pa.Place, Nc.Beside, q, x => Pa.Place.beside(k, bs, x)) == m : MB()}, +e: {Pa.Child.fork(bs, steps, m) == Some{p} : MP()},
+  ih: @+x: Pa.Place -> {q == Some{x} : MP()} -> Held(kd, 1n+d, bs, x)) -> Held(kd, d, bs, p):
   match m:
     case Some{+b}:
-      child.place(d, bs, ha, steps, b, beside.free(q, k, bs, b, em), p, fork.is(Fl.State.run(steps, bs, Nc.Beside.start(b, Nc.Beside.values(b), Nil{})), p, e), beside.met(q, d, k, bs, b, em, ih))
+      child.place(kd, d, bs, ha, steps, b, beside.free(q, k, bs, b, em), p, fork.is(Fl.State.run(steps, bs, Nc.Beside.start(b, Nc.Beside.values(b), Nil{})), p, e), beside.met(q, kd, d, k, bs, b, em, ih))
     case None{}:
-      K.none.some(Pa.Place, Held(d, bs, p), p, e)
+      K.none.some(Pa.Place, Held(kd, d, bs, p), p, e)
 
-def next.path(m: MB(), +d: Nat, +k: Nat, +bs: M.Bs(), +q: MP(), +p: Pa.Place, +em: {Maybe.bind(&2, Pa.Place, Nc.Beside, q, x => Pa.Place.beside(k, bs, x)) == m : MB()}, +e: {Pa.Next.fork(m) == Some{p} : MP()}, ih: @+x: Pa.Place -> {q == Some{x} : MP()} -> Held(1n+d, bs, x)) -> Held(d, bs, p):
+def next.path(m: MB(), +kd: Bool, +d: Nat, +k: Nat, +bs: M.Bs(), +q: MP(), +p: Pa.Place, +em: {Maybe.bind(&2, Pa.Place, Nc.Beside, q, x => Pa.Place.beside(k, bs, x)) == m : MB()}, +e: {Pa.Next.fork(m) == Some{p} : MP()}, ih: @+x: Pa.Place -> {q == Some{x} : MP()} -> Held(kd, 1n+d, bs, x)) -> Held(kd, d, bs, p):
   match m:
     case Some{+b}:
-      next.is(d, bs, b, p, e, next.met(d, bs, b, Pp.beside.fit(q, k, bs, b, em), beside.met(q, d, k, bs, b, em, ih)))
+      next.is(kd, d, bs, b, p, e, next.met(kd, d, bs, b, Pp.beside.fit(q, k, bs, b, em), beside.met(q, kd, d, k, bs, b, em, ih)))
     case None{}:
-      K.none.some(Pa.Place, Held(d, bs, p), p, e)
+      K.none.some(Pa.Place, Held(kd, d, bs, p), p, e)
 
 # FACT: each place of the run is Live, for all d
-def path(x: Pa.Path, +d: Nat, +bs: M.Bs(), +ha: V.Has.app(bs), +i: Tg.Bytes(), +rs: Bs(), +p: Pa.Place, +e: {Pa.Path.fork(bs, x, i, rs) == Some{p} : MP()}, all: Starts(bs, i, rs)) -> Held(d, bs, p):
+def path(x: Pa.Path, +kd: Bool, +d: Nat, +bs: M.Bs(), +ha: V.Has.app(bs), +i: Tg.Bytes(), +rs: Bs(), +p: Pa.Place, +e: {Pa.Path.fork(bs, x, i, rs) == Some{p} : MP()}, all: Starts(kd, bs, i, rs)) -> Held(kd, d, bs, p):
   match x:
     case Pa.Path.turn{+n, +t, +steps}:
-      turn.held(d, bs, i, rs, n, t, steps, p, start.of(t, n, bs, None{}, i, rs, steps, p, e), all)
+      turn.held(kd, d, bs, i, rs, n, t, steps, p, start.of(t, n, bs, None{}, i, rs, steps, p, e), all)
     case Pa.Path.child{+y, +k, +steps}:
-      child.path(Maybe.bind(&2, Pa.Place, Nc.Beside, Pa.Path.fork(bs, y, i, rs), z => Pa.Place.beside(k, bs, z)), d, k, bs, ha, steps, Pa.Path.fork(bs, y, i, rs), p, {==}, e, +z => q => path(y, 1n+d, bs, ha, i, rs, z, q, all))
+      child.path(Maybe.bind(&2, Pa.Place, Nc.Beside, Pa.Path.fork(bs, y, i, rs), z => Pa.Place.beside(k, bs, z)), kd, d, k, bs, ha, steps, Pa.Path.fork(bs, y, i, rs), p, {==}, e, +z => q => path(y, kd, 1n+d, bs, ha, i, rs, z, q, all))
     case Pa.Path.next{+y, +k}:
-      next.path(Maybe.bind(&2, Pa.Place, Nc.Beside, Pa.Path.fork(bs, y, i, rs), z => Pa.Place.beside(k, bs, z)), d, k, bs, Pa.Path.fork(bs, y, i, rs), p, {==}, e, +z => q => path(y, 1n+d, bs, ha, i, rs, z, q, all))
+      next.path(Maybe.bind(&2, Pa.Place, Nc.Beside, Pa.Path.fork(bs, y, i, rs), z => Pa.Place.beside(k, bs, z)), kd, d, k, bs, Pa.Path.fork(bs, y, i, rs), p, {==}, e, +z => q => path(y, kd, 1n+d, bs, ha, i, rs, z, q, all))
 
-def held.of(+bs: M.Bs(), +f: Nt.Fn, +vs: Fl.Val, +gs: Nc.Holes(), h: Held(0n, bs, Pa.Place{Fl.Frame{f, vs}, gs})) -> Nh.Held(bs, f, vs, gs):
+def held.of(+bs: M.Bs(), +f: Nt.Fn, +vs: Fl.Val, +gs: Nc.Holes(), h: Held(False{}, 0n, bs, Pa.Place{Fl.Frame{f, vs}, gs})) -> Nh.Held(bs, f, vs, gs):
   (+y, h1) = h
   (+ws, h2) = h1
   (+fs, h3) = h2
-  (+s, l) = h3
+  (h4, l) = h3
+  (+s, _) = h4
   (y, (ws, (fs, (A.alike.of(gs, Fl.Val.con{Fl.Val.opq{}, vs}, Fl.Val.con{y, ws}, s), l))))
 
 # FACT: so it is Held, as never_held.bend asks
-def all(+bs: M.Bs(), +ha: V.Has.app(bs), +i: Tg.Bytes(), +rs: Bs(), h: Starts(bs, i, rs)) -> Nh.All(bs, i, rs):
-  +x => +f => +vs => +gs => +e => held.of(bs, f, vs, gs, path(x, 0n, bs, ha, i, rs, Pa.Place{Fl.Frame{f, vs}, gs}, e, h))
+def all(+bs: M.Bs(), +ha: V.Has.app(bs), +i: Tg.Bytes(), +rs: Bs(), h: Starts(False{}, bs, i, rs)) -> Nh.All(bs, i, rs):
+  +x => +f => +vs => +gs => +e => held.of(bs, f, vs, gs, path(x, False{}, 0n, bs, ha, i, rs, Pa.Place{Fl.Frame{f, vs}, gs}, e, h))
 
 # Never
 # -----
@@ -690,31 +713,31 @@ def has.app(q: Fs.Prog) -> V.Has.app(Fs.Prog.blocks(q)):
       {==}
 
 # FACT: so the helper is never wrong for a real offer
-def never(~limits: Cfg.Limits, +q: Fs.Prog, +ok: T(Fs.Prog.is_ok(q)), +ap: T(Ck.Apart(q)), +i: Tg.Bytes(), +rs: Bs(), +u: Pa.Offer, r: Nv.Real(q, i, rs, u), h: Starts(Fs.Prog.blocks(q), i, rs), +g: Nt.Fn, +cut: Nv.Is.cut(q, g, u), +m: Nat,
+def never(~limits: Cfg.Limits, +q: Fs.Prog, +ok: T(Fs.Prog.is_ok(q)), +ap: T(Ck.Apart(q)), +i: Tg.Bytes(), +rs: Bs(), +u: Pa.Offer, r: Nv.Real(q, i, rs, u), h: Starts(False{}, Fs.Prog.blocks(q), i, rs), +g: Nt.Fn, +cut: Nv.Is.cut(q, g, u), +m: Nat,
   w: {Nv.Helper.at(~limits, q, g, u, m) == Fl.Step.wrong{} : Fl.Step}) -> Empty:
   Nh.never(~limits, q, ok, ap, i, rs, u, r, all(Fs.Prog.blocks(q), has.app(q), i, rs, h), g, cut, m, w)
 
-# What is left to prove: each turn of a program of a book is Live at its start
-def Turns.live(~limits: Cfg.Limits) -> Type:
+# What is left to prove: each turn of a program of a book is Live at its start. Never needs it without kd, and Kinds.law with it (kinds_live.bend)
+def Turns.live(~limits: Cfg.Limits, +kd: Bool) -> Type:
   @+n: Nat -> @+ds: List<&2, Bk.Def> -> @+hs: List<&2, Nt.Home> -> @+q: Fs.Prog -> @+p: Tg.Bytes() -> @+read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>} -> @+ok: Pr.Homes.are_ok(~limits, n, ds, hs) ->
-    @+eq: {q == Pr.Book.prog(~limits, n, ds, hs) : Fs.Prog} -> @+apart: T(Ck.Apart(q)) -> @+fine: T(Fs.Prog.is_ok(q)) -> @+i: Tg.Bytes() -> @+rs: Bs() -> Starts(Fs.Prog.blocks(q), i, rs)
+    @+eq: {q == Pr.Book.prog(~limits, n, ds, hs) : Fs.Prog} -> @+apart: T(Ck.Apart(q)) -> @+fine: T(Fs.Prog.is_ok(q)) -> @+i: Tg.Bytes() -> @+rs: Bs() -> Starts(kd, Fs.Prog.blocks(q), i, rs)
 
 # FACT: then Never holds, in its own text
-def never.law(~limits: Cfg.Limits, h: Turns.live(~limits)) -> Nv.Never(~limits):
+def never.law(~limits: Cfg.Limits, h: Turns.live(~limits, False{})) -> Nv.Never(~limits):
   +n => +ds => +hs => +q => +p => +read => +ok => +eq => +apart => +fine => +i => +rs => +u => +real => +g => +cut => +m => w =>
     never(~limits, q, fine, apart, i, rs, u, real, h(n)(ds)(hs)(q)(p)(read)(ok)(eq)(apart)(fine)(i)(rs), g, cut, m, w)
 
 # with the limits of the targets, so that the solver sees it
-def wasm.never(+q: Fs.Prog, +ok: T(Fs.Prog.is_ok(q)), +ap: T(Ck.Apart(q)), +i: Tg.Bytes(), +rs: Bs(), +u: Pa.Offer, r: Nv.Real(q, i, rs, u), h: Starts(Fs.Prog.blocks(q), i, rs), +g: Nt.Fn, +cut: Nv.Is.cut(q, g, u), +m: Nat,
+def wasm.never(+q: Fs.Prog, +ok: T(Fs.Prog.is_ok(q)), +ap: T(Ck.Apart(q)), +i: Tg.Bytes(), +rs: Bs(), +u: Pa.Offer, r: Nv.Real(q, i, rs, u), h: Starts(False{}, Fs.Prog.blocks(q), i, rs), +g: Nt.Fn, +cut: Nv.Is.cut(q, g, u), +m: Nat,
   w: {Nv.Helper.at(~Tune.limits(), q, g, u, m) == Fl.Step.wrong{} : Fl.Step}) -> Empty:
   never(~Tune.limits(), q, ok, ap, i, rs, u, r, h, g, cut, m, w)
 
-def spirv.never(+q: Fs.Prog, +ok: T(Fs.Prog.is_ok(q)), +ap: T(Ck.Apart(q)), +i: Tg.Bytes(), +rs: Bs(), +u: Pa.Offer, r: Nv.Real(q, i, rs, u), h: Starts(Fs.Prog.blocks(q), i, rs), +g: Nt.Fn, +cut: Nv.Is.cut(q, g, u), +m: Nat,
+def spirv.never(+q: Fs.Prog, +ok: T(Fs.Prog.is_ok(q)), +ap: T(Ck.Apart(q)), +i: Tg.Bytes(), +rs: Bs(), +u: Pa.Offer, r: Nv.Real(q, i, rs, u), h: Starts(False{}, Fs.Prog.blocks(q), i, rs), +g: Nt.Fn, +cut: Nv.Is.cut(q, g, u), +m: Nat,
   w: {Nv.Helper.at(~Tuns.limits(), q, g, u, m) == Fl.Step.wrong{} : Fl.Step}) -> Empty:
   never(~Tuns.limits(), q, ok, ap, i, rs, u, r, h, g, cut, m, w)
 
-def wasm.never.law(h: Turns.live(~Tune.limits())) -> Nv.Never(~Tune.limits()):
+def wasm.never.law(h: Turns.live(~Tune.limits(), False{})) -> Nv.Never(~Tune.limits()):
   never.law(~Tune.limits(), h)
 
-def spirv.never.law(h: Turns.live(~Tuns.limits())) -> Nv.Never(~Tuns.limits()):
+def spirv.never.law(h: Turns.live(~Tuns.limits(), False{})) -> Nv.Never(~Tuns.limits()):
   never.law(~Tuns.limits(), h)
