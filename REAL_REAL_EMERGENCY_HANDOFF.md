@@ -14,7 +14,7 @@ Words used here:
 
 ## 0. State and how to go on
 
-**State of 2026-12-31, 20:35 UTC.** The work runs in cloud sessions: one main session that decides and joins, 29 sessions with one track each, and two helpers. The usage limit stopped all of them once today (17:00 to 19:10 UTC). If they stand still: wait for the reset, then send each session a message. If they are gone, start new ones from the branches below: all their work is pushed.
+**State of 2026-12-31, 20:35 UTC.** The work runs in cloud sessions: one main session that decides and joins, 29 sessions with one track each, and two helpers. The usage limit stopped all of them once today (17:00 to 19:10 UTC). At 20:40 UTC the weekly limit gave a warning too: it resets on 2027-01-01 at 19:00 UTC. If they stand still: wait for the reset, then send each session a message. If they are gone, start new ones from the branches below: all their work is pushed.
 
 **Where everything is, all on GitHub:**
 
