@@ -1,0 +1,38 @@
+TRACK lanesboard, branch wip/lanesboard, 31 December 21:08 UTC, on the base for all 2415c22c4 of wip/lanesbase (merged in 9aea9b69a).
+All files: src/Targets/Spirv/Build/proofs unless said. Counts are small books, our own solver, 0 refused. The whole book is not judged.
+
+GOAL
+ Decide.law(Way.leaves) (lanes_lane.bend): a lane that said that it leaves (link 17 = 4) decides: it waits on, is free, or works again. lanes_left_law.bend proves it from two open laws:
+   Reads.law  what the lane reads, in one of three outcomes (waits, rests, works), follows from the state (Seen = the data half of Decides)
+   After.law  the state right after the pass is Saved, and the lane has the epoch of this dispatch
+ After these: Turn.law(says), Turn.law(adopts), Turn.law(leaves) of lanes_lane.bend, and the half of Start.law on the state.
+
+DONE for Reads.law (judged again on 2415c22c4)
+ The runs: lanes_left_pass 2451, lanes_left_waits 2476, lanes_left_again 2662; Machine/proofs left_rests 1291, left_goes 1248, left_turns 1462, top_again 1031
+ The premises of the runs for each outcome: lanes_left_reads 1616 (waits, rests, works); lanes_left_outcome 1892 (works, gone: which outcome, by the two records); lanes_left_watch 1208 (what Top reads); lanes_left_owned 1167; lanes_left_found 1139
+ Memory before and after Kept.code is the same, word by word: lanes_kept_same 562, lanes_left_moves 933, lanes_left_starts 1199
+ Boards: lanes_left_board 1287, lanes_left_boards 488. The host: lanes_left_given 556. Variables: lanes_left_facts 1275, lanes_lane_sets 1103. Records: lanes_noted 817, lanes_note_areas 848, lanes_told_entries 1054
+ Which task: lanes_left_which 2057 (us: all tasks, or all but the first one when the first lane has stopped the others)
+ lanes_top_phase 955: right after Top Phase.code changes nothing (new clause of Knows), for any lane with entries
+
+OPEN: files that the new base broke (each held on the old one)
+ lanes_left_law      Seen has to say N.Within.far(Some{La.Here.j(h)}, ..) and We.Near(most, j) in place of N.Within and We.Since. Knows has four new parts: Phase.code (from lanes_top_phase.still, in Good), Stops and Alone (Unit for a helper), Sound (put it into Now)
+ lanes_left_decided  H: j is N.Far now, no Nat. lanes_left_shared (1 refused) breaks by H only
+ lanes_left_offers   lent: N.Lane.waits takes (n, y, two, b, e, l, cs, bs) now
+ lanes_left_state    there, gone: N.Task.leaves has Own.other beside the record, N.Lane.gone has the link 65 + 2k = 5 beside the link 44
+NAMED PREMISE of works: Regs of lanes_left_watch.bend, the registers start and base of a lane that leaves. lanescells owns the clause (asked for N.Lane.leaves).
+
+NEXT
+ 1 Repair the four files above.
+ 2 Write lanes_left_join.bend. From N.Mid.on.far and N.Mid.off.far to Shared of lanes_left_shared.bend (us = all tasks, or their rest); N.Mid.stop.far is impossible by lanes_left_which.which with no tasks. Then `firsts` and `boards` of
+   lanes_left_shared, `which`, lanes_left_state (there, gone), and `works` or `gone` of lanes_left_outcome: this is Reads.law. The words 2 and 3 of the record are 0, 2 or 3 by N.Records.quiet and N.Saids.now. The own record is a note by N.Noted(Numbers).
+   Outcomes are said of the memory cs after Kept.code: M.Whole(cs, 1) comes by lanes_kept_same.size
+ 3 After.law: Rest.law and Fill.law (lanesproof, on the base), `saved`, `quiet` (lanes_save_keeps, lanes_save_quiet), `sizes` (lanes_sizes_on), `quiet`, `tail` of lanes_lane_quiet (lanesmajor 18d88da2c).
+
+TRAPS
+ match takes the parameters in the order of the binders, once, before each local binding. `case _` does not open a value: write the cases out. A local name that is also a def called in the same body gives "an application past its head's known type".
+ Pair, Word, Kind, in, law, as, is are no names. A value of a Type is used once. A template that nobody uses is not judged. Never use chkdefs, Lean or the bend binary.
+ The trees of the memory differ after a write of the same value; only the words are the same. So no equality of buffers across Kept.code.
+HOW
+ bun tools/bend-synth/preflight.ts FILE.bend ; bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/NAME (path without src/ and .bend) says found, refused, unknown.
+ ask2.sh is on origin/handover/2026-12-30 when it is not in the checkout. Older notes: handover/state-lanesboard.txt, handover/lemmas.txt.
