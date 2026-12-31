@@ -9,5 +9,5 @@ The state: Main.cuts. The role runs the cut g of the frame f on the value v; the
                                the source gives a value w, like y, to this frame after 1 + m steps. That d is this call: next_call.bend, and that a run has one next step [me]. Never wrong: Safe.law, a premise
                                both stuck: the block says stuck too, so Gives.up. The other ends of the block can not be then, or are too few steps or no memory [me]
  6 the hook                    main_answer.answer [is]: it gives y from the slot, frees the slot, and Main.runs holds with Now.give{w}: 1 step
- 7 the end                     Main.goes: Fuel from 2, 4 and 6; the place is 1 + m steps further, so Far.less(Cuts.far(p), ..); Mines.right without its head [me]
+ 7 the end                     cut_hook.hooked [is]: from the hook, with 6, to Main.next: Fuel, Far.less and Mines.right; the place is 1 + m steps further
 The premise "the value of the offer is a term": NOT owed. Offer.gives has it as its first part. So Kinds.law is no premise; Safe.law is one.
