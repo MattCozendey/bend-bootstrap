@@ -244,6 +244,7 @@ import ./Targets/Spirv/Build/proofs/lanes_halt_trees.bend as LanesHaltTrees
 import ./Targets/Spirv/Build/proofs/lanes_halt_real.bend as LanesHaltReal
 import ./Targets/Spirv/Build/proofs/lanes_quits.bend as LanesQuits
 import ./Compiler/Native/proofs/passes.bend as NativePasses
+import ./Compiler/Native/proofs/hop.bend as NativeHop
 import ./Targets/Spirv/Machine/proofs/group_quits.bend as LaneQuitsProof
 import ./Targets/Spirv/Machine/proofs/spots.bend as LaneSpots
 import ./Targets/Spirv/Machine/proofs/spots_far.bend as LaneSpotsFar
