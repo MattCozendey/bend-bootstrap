@@ -183,3 +183,14 @@ LANES, PIECE D (done, small book 3337 of 3337): src/Targets/Spirv/Build/proofs/l
   offer.takes        the frame of the call beside takes a value after the join
   Live speaks of frames at a call d (Tail.call(u) == Some{d}), not at each state: inside a block the join pushes at other places.
   OPEN, track lanesmajor: Live of the blocks of p from K, and that a frame that waits is at such a call.
+  Live is the text of lanes_live.bend (track lanesmajor) now, and its live.right gives Right. lanes_joined.bend: 3384 of 3384.
+
+LANES, RUNS.PAST (done, small book 843 of 843): src/Targets/Spirv/Build/proofs/lanes_past.bend
+  at       the watched words of N.Task.words, for a call that does not enter the frame of the own work
+  stays    the last watched word is not the word of the frames of the call  ->  Runs.past(bs, own, c, es, [])
+  forgets  the last watched frame is a noted one, and the lane forgets it   ->  Runs.past(bs, own, c, es, [])
+  pops     it is that of the entry e, and the lane forgets e                ->  Runs.past(bs, own, c, es, [e])
+  low.apart  the lane compares low halves; when they differ, the words do
+  PREMISE that the state does not give: Up(xs, deep of es), a noted frame is above the last entry and above the notes before it. N.Noted.fine says only that it is a frame of the call.
+  Without it the statement is false: Low.call and low.past at the end of the file. Forks.at of lanes_block.bend has the same order (its number k), so Noted.fine can have it too.
+  A call that takes no frame: the first case of Runs.past is what the caller shows. A stuck call: Fr.Far keeps it out. A helper at the first call of its work: that is Jump.enters.
