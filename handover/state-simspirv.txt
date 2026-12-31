@@ -10,8 +10,13 @@ STATE OF 8c: PROVEN in its small books. The whole book: see the last line of thi
                    Model/proofs/open; Machine/proofs/host/past, slice, stand, loads.
   PROVEN FILES THAT CHANGED (no law changed; lemmas say more now)  Link/proofs: contracts, session, host_step, control, ins_step, ins, turn, boot, grow. Machine/proofs/host: model, turns, run, proof. A turn that ends says that it made no
                    request before; a turn that asks says where, and that the cells stay from there on. No review sweep was run on them.
-  FIRST CHECK      handover/tools/ask2.sh Targets/Spirv/proofs/role_try (45 s): 11122 found of 11122. ask2.sh paged_cell (2 s): 1409 of 1409.
-  WHOLE BOOK       not judged yet when this was written: the run with these files in src/main.bend was still going.
+  WASM TOO         src/Targets/Wasm/proofs/role_paged.bend, right: Right on Paged => Right of Wasm/proofs/role_right.bend.
+  FROM THE MAIN LINE  src/Targets/Spirv/proofs/goes_spirv.bend, main and worker: Main.law and Work.law of roles/proofs/steps.bend (wip/sim c98579c9) => Role.is_right on SPIR-V. steps.bend is NOT on this branch, so the file is not in
+                   src/main.bend. When steps.bend is joined: import goes_spirv there. Checked in a trial merge of c98579c9: 17252 found of 17252.
+  LIMIT            gives = takes = Never, window local. Nothing is said of a helper with Into.
+  TO DELETE AT THE END  src/Targets/Spirv/proofs/role_try.bend and its import: it only uses the template right, which goes_spirv then does.
+  SMALL BOOKS      on 3ae35fb: role_try 11138 of 11138, role_paged 1504 of 1504 (handover/tools/ask2.sh).
+  WHOLE BOOK       not judged yet when this was written: the run on 3ae35fb was still going.
 
 Track simspirv: a role as a SPIR-V program is the role in the low language (Native). TASK:
   8c for SPIR-V: one step of the program (the drive of src/Targets/Pair/Model for SPIR-V, with windows) with the row bs is Cell.drive of state.bend, and the reads of memory are the same. The ordinary laws say this for a whole run: look at src/Targets/Spirv/proofs, Build and Machine.
