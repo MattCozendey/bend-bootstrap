@@ -212,6 +212,16 @@ def alone.after(l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(
     case 1n+_ _:
       Unit{}
 
+def busy.at(l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +e: En.Ended(l, two, b, vs, bs, ws, cs), w: L.Either.lane(l, Gc.Alt(S.Link.is(bs, two, G.At.park(), 0), S.Link.is(bs, two, 17, 1)), N.Lane.link(bs, two, l, 17, 1))) ->
+  L.Either.lane(l, Gc.Alt(S.Link.is(cs, two, G.At.park(), 0), S.Link.is(cs, two, 17, 1)), N.Lane.link(cs, two, l, 17, 1)):
+  match l w:
+    case 0n Inl{a}:
+      Inl{link.after(two, b, vs, bs, ws, cs, 119n, 0, e, {==}, a)}
+    case 0n Inr{a}:
+      Inr{link.after(two, b, vs, bs, ws, cs, 17n, 1, e, {==}, a)}
+    case 1n+(+k) a:
+      En.lane.link(1n+k, two, b, vs, bs, ws, cs, 17n, 1, e, {==}, a)
+
 # no wrong jump is behind the lane
 def ask.by(m: Maybe<&2, U32>, +n: U32, +vs: Vs(), +bs: Mm.Buffers, +e: Sh.Exp, +rm: Le.Room(vs), +h: {Lv.Eval(Tw.X(e), n, vs, bs) == m : Maybe<&2, U32>}) -> {L.Ask(e, n, Me.St{vs, bs}) == Maybe.default(&2, U32, m, 0) : U32}:
   match m:
@@ -333,23 +343,23 @@ def ended.of(+h: L.Here, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers,
 # -----------------
 
 def Ready(+h: L.Here, +y: Me.St) -> Data:
-  Gc.And(L.Var(y, G.Stage(), 0), Gc.And(L.Knows(h, y), Gc.And(L.Watches(L.Here.n(h), y), En.Turns(C.St.vs(y)))))
+  Gc.And(L.Var(y, G.Stage(), 0), Gc.And(L.Knows(h, y), Gc.And(Gc.And(L.Watches(L.Here.n(h), y), L.Busy(h, y)), En.Turns(C.St.vs(y)))))
 
 def sized.small(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, e: En.Ended(l, two, b, vs, bs, ws, cs)) -> Sw.Small(two):
   match e:
     case (_, ((_, (_, (_, +g))), _)):
       g
 
-def ready.of(+c: Sh.Code, +h: L.Here, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: Le.Room(vs), +r: Lv.Ran(Pe.End(), L.Here.n(h), vs, bs, ws, cs), +e: En.Ended(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs), v: Lc.Lane.vars(h, Me.St{vs, bs}), +k: Lc.Looks.by(c, L.Here.n(h), Me.St{vs, bs}), +f: Lc.Few(Me.St{vs, bs}),
+def ready.of(+c: Sh.Code, +h: L.Here, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: Le.Room(vs), +r: Lv.Ran(Pe.End(), L.Here.n(h), vs, bs, ws, cs), +e: En.Ended(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs), v: Gc.And(Lc.Lane.vars(h, Me.St{vs, bs}), L.Busy(h, Me.St{vs, bs})), +k: Lc.Looks.by(c, L.Here.n(h), Me.St{vs, bs}), +f: Lc.Few(Me.St{vs, bs}),
     +ry: {L.Does(c, L.Here.n(h), Me.St{vs, bs}) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>}) -> Ready(h, Me.St{ws, cs}):
   match v:
-    case ((kn, lo), (wa, (st, (ru, (fa, (_, (le, (+ek, (sp, (so, al)))))))))):
+    case (((kn, lo), (wa, (st, (ru, (fa, (_, (le, (+ek, (sp, (so, al)))))))))), bu):
       +p = Pe.parts(L.Here.n(h), vs, bs, ws, cs, r)
       +rw = Pe.room(Pe.End(), L.Here.n(h), vs, bs, ws, cs, rm, r)
       +ey = En.lane.link(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, 47n, L.Turn.e(L.Here.t(h)), e, {==}, ek)
       (En.var.after(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, G.Stage(), 0, e, {==}, st), ((known.after(h, b, vs, bs, ws, cs, e, r, kn), (En.lo.after(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, e, lo), (wants.after(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, e, wa),
         (En.var.after(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, G.Fail(), 0, e, {==}, fa), (En.goes.of(L.Here.n(h), vs, bs, ws, cs, rm, p), (En.again.of(L.Here.n(h), vs, bs, ws, cs, rm, looks.again(c, L.Here.n(h), vs, bs, k), p), (learns.after(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, e, rm, looks.again(c, L.Here.n(h), vs, bs, k), p, le), (ey, (phase.after(c, L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, e, r, rw, L.Turn.e(L.Here.t(h)), sized.small(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, e), ey, f, k), (sp, (sound.after(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, e, r, rm, rw, so), alone.after(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, e, al)))))))))))),
-          (watches.after(c, L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, e, r, Pe.room(Pe.End(), L.Here.n(h), vs, bs, ws, cs, rm, r), ry, f, k), En.run.of(L.Here.n(h), vs, bs, ws, cs, rm, ru, p))))
+          ((watches.after(c, L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, e, r, Pe.room(Pe.End(), L.Here.n(h), vs, bs, ws, cs, rm, r), ry, f, k), busy.at(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs, e, bu)), En.run.of(L.Here.n(h), vs, bs, ws, cs, rm, ru, p))))
 
 # what the lane saves here
 def Saves(+h: L.Here, +y: Me.St) -> Type:
@@ -371,19 +381,19 @@ def goal(+h: L.Here, +y: Me.St, r: Ready(h, y), s: Saves(h, y)) -> L.Goal(h, y):
 def Tail.on(+h: L.Here, +z: Me.St) -> Type:
   Sigma<&2, &1, Me.St, y => {L.Does(Lc.Quiet.code(), L.Here.n(h), z) == Some{y} : Maybe<&2, Me.St>} & L.Goal(h, y)>
 
-def tail.of(+c: Sh.Code, +h: L.Here, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: Le.Room(vs), +r: Lv.Ran(Pe.End(), L.Here.n(h), vs, bs, ws, cs), v: Lc.Lane.vars(h, Me.St{vs, bs}), +k: Lc.Looks.by(c, L.Here.n(h), Me.St{vs, bs}), f: Lc.Few(Me.St{vs, bs}), +ry: {L.Does(c, L.Here.n(h), Me.St{vs, bs}) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>},
+def tail.of(+c: Sh.Code, +h: L.Here, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm: Le.Room(vs), +r: Lv.Ran(Pe.End(), L.Here.n(h), vs, bs, ws, cs), v: Gc.And(Lc.Lane.vars(h, Me.St{vs, bs}), L.Busy(h, Me.St{vs, bs})), +k: Lc.Looks.by(c, L.Here.n(h), Me.St{vs, bs}), f: Lc.Few(Me.St{vs, bs}), +ry: {L.Does(c, L.Here.n(h), Me.St{vs, bs}) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>},
     e: Hp.Ex(Nat, b => En.Ended(L.Here.l(h), L.Here.two(h), b, vs, bs, ws, cs)), s: Saves(h, Me.St{ws, cs})) -> Tail.on(h, Me.St{vs, bs}):
   match e:
     case (+b, +e):
       (Me.St{ws, cs}, (r, goal(h, Me.St{ws, cs}, ready.of(c, h, b, vs, bs, ws, cs, rm, r, e, v, k, f, ry), s)))
 
 # the variables behind the jump: how many there are, and that the width is there
-def vars.of(+h: L.Here, +vs: Vs(), +bs: Mm.Buffers, v: Lc.Lane.vars(h, Me.St{vs, bs})) -> Gc.And(L.Known(h, Me.St{vs, bs}), Gc.And(Le.Room(vs), Lv.Value(Me.At(U32, vs, G.Vars(), 0)))):
+def vars.of(+h: L.Here, +vs: Vs(), +bs: Mm.Buffers, v: Gc.And(Lc.Lane.vars(h, Me.St{vs, bs}), L.Busy(h, Me.St{vs, bs}))) -> Gc.And(L.Known(h, Me.St{vs, bs}), Gc.And(Le.Room(vs), Lv.Value(Me.At(U32, vs, G.Vars(), 0)))):
   match v:
-    case (((+a, (+b, (+c, (+d, +n)))), _), _):
+    case ((((+a, (+b, (+c, (+d, +n)))), _), _), _):
       ((a, (b, (c, (d, n)))), (Ls.room(vs, enough(L.Here.d(h), vs, n)), (Gr.U(M.Turn.w(L.Here.t(h))), d)))
 
-def tail.join(+c: Sh.Code, +h: L.Here, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +xs: Vs(), +us: Mm.Buffers, +bd: Lc.Bound(h), +ec: {L.Does(c, L.Here.n(h), Me.St{vs, bs}) == L.Does(Lc.Quiet.code(), L.Here.n(h), Me.St{vs, bs}) : Maybe<&2, Me.St>}, +v: Lc.Lane.vars(h, Me.St{vs, bs}), +k: Lc.Looks.by(c, L.Here.n(h), Me.St{vs, bs}), sl: Lc.Slot(L.Here.two(h), Me.St{vs, bs}), f: Lc.Few(Me.St{vs, bs}),
+def tail.join(+c: Sh.Code, +h: L.Here, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +xs: Vs(), +us: Mm.Buffers, +bd: Lc.Bound(h), +ec: {L.Does(c, L.Here.n(h), Me.St{vs, bs}) == L.Does(Lc.Quiet.code(), L.Here.n(h), Me.St{vs, bs}) : Maybe<&2, Me.St>}, +v: Gc.And(Lc.Lane.vars(h, Me.St{vs, bs}), L.Busy(h, Me.St{vs, bs})), +k: Lc.Looks.by(c, L.Here.n(h), Me.St{vs, bs}), sl: Lc.Slot(L.Here.two(h), Me.St{vs, bs}), f: Lc.Few(Me.St{vs, bs}),
     +r: Lv.Ran(Pe.End(), L.Here.n(h), vs, bs, ws, cs), +rw: Lv.Ran(G.Group.slice(L.Save.code()), L.Here.n(h), ws, cs, xs, us), g: Gc.And(L.Known(h, Me.St{vs, bs}), Gc.And(Le.Room(vs), Lv.Value(Me.At(U32, vs, G.Vars(), 0)))),
     +o: Gc.And({U32.is_lt(L.Turn.r(L.Here.t(h)), 2) == True{} : Bool}, Gc.Le(M.Turn.w(L.Here.t(h)), 64n)), fi: M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), us), s: Saves(h, Me.St{ws, cs})) -> Tail.on(h, Me.St{vs, bs}):
   match g:
