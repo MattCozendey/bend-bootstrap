@@ -2,7 +2,7 @@
 # ================================================
 #
 # Group.start of ../../Machine/group.bend, and then Group.decide, for the first lane when it has no entries, no parked place and no checkpoint, and the mode is new or none (Boots of ./lanes_boots.bend). It loads the machine, hears
-# the host (./lanes_starts.bend), gives and takes nothing (../../Machine/proofs/boots_given.bend), and is ready for its turns. The lists of variables are made by a script from the laws of the parts.
+# the host (../../Machine/proofs/boots_hears.bend), gives and takes nothing (../../Machine/proofs/boots_given.bend), and is ready for its turns. The lists of variables are made by a script from the laws of the parts.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -37,6 +37,7 @@ import ../../Machine/proofs/decides.bend as Dc
 import ../../Machine/proofs/top_text.bend as To
 import ../../Machine/proofs/work_start.bend as Ws
 import ../../Machine/proofs/boots_given.bend as Bg
+import ../../Machine/proofs/boots_hears.bend as Bh
 import ../../Machine/proofs/owner_start_text.bend as Yo
 import ../../Machine/proofs/idle_loop.bend as Il
 import ../../Machine/proofs/idle_end.bend as Ie
@@ -44,7 +45,6 @@ import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
 import ./lanes_links.bend as Ln
-import ./lanes_starts.bend as Ls
 import ./lanes_idle_run.bend as Ru
 
 def Vs() -> Data:
@@ -55,7 +55,7 @@ def Mst() -> Data:
 
 # the mode of the first lane
 def Md(q: Bool) -> U32:
-  Bool.pick(U32, q, G.Mode.new(), G.Mode.none())
+  Bh.Md(q)
 
 # The variables
 # -------------
@@ -152,62 +152,14 @@ def heard(+vs: Vs(), +two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32,
 def owner.facts(+vs: Vs(), +two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32, +rd: U32, +cl: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +ha: L.Has.all(V.Un(Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), Y.Areas(two)), vs)) -> L.Has.all(V.Un(Con{V.Fact{G.Ent(), A.Num{0}}, Con{V.Fact{G.Me(), A.Num{0}}, Con{V.Fact{G.Piece(), A.Num{O.Right(G.Helper.pages(), U32.to_nat(U32.and(cl, 31)))}}, D.Facts(0, b, 0, rd, 0)}}}, Y.Areas(two)), vs):
   (V.known(Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.Ent(), A.Num{0}, Y.Areas(two), ha, {==}), (V.known(Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.Me(), A.Num{0}, Y.Areas(two), ha, {==}), (V.known(Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.Piece(), A.Num{O.Right(G.Helper.pages(), U32.to_nat(U32.and(cl, 31)))}, Y.Areas(two), ha, {==}), (V.known(Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.Rel(), A.Wrd{1n, 0}, Y.Areas(two), ha, {==}), (V.known(Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.Base(), A.Num{0}, Y.Areas(two), ha, {==}), (V.known(Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.Bank(), A.Num{Me.Bit(b)}, Y.Areas(two), ha, {==}), (V.known(Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.Fc(), A.Num{0}, Y.Areas(two), ha, {==}), (V.known(Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.Ready(), A.Num{rd}, Y.Areas(two), ha, {==}), (V.known(Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.Late.var(), A.Num{0}, Y.Areas(two), ha, {==}), Unit{})))))))))
 
-def host.facts(+vs: Vs(), +two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32, +rd: U32, +cl: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +ha: L.Has.all(V.Un(Met(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), Y.Areas(two)), vs)) -> L.Has.all(V.Un(Yo.Facts(Md(q), 0, 0, 0, 0, w), Y.Areas(two)), vs):
-  (V.known(Met(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.Rel(), A.Wrd{1n, 0}, Y.Areas(two), ha, {==}), (V.known(Met(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.Base(), A.Num{0}, Y.Areas(two), ha, {==}), (V.known(Met(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.Mode(), A.Num{Md(q)}, Y.Areas(two), ha, {==}), (V.known(Met(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.T2(), A.Num{0}, Y.Areas(two), ha, {==}), (V.known(Met(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.U0(), A.Num{0}, Y.Areas(two), ha, {==}), (V.known(Met(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.FL(), A.Num{0}, Y.Areas(two), ha, {==}), (V.known(Met(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.FH(), A.Num{0}, Y.Areas(two), ha, {==}), (V.known(Met(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.Vars(), A.Num{w}, Y.Areas(two), ha, {==}), Unit{}))))))))
+def host.facts(+vs: Vs(), +two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32, +rd: U32, +cl: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +ha: L.Has.all(V.Un(Met(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), Y.Areas(two)), vs)) -> L.Has.all(V.Un(Bh.Facts(q), Y.Areas(two)), vs):
+  (V.known(Met(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.Rel(), A.Wrd{1n, 0}, Y.Areas(two), ha, {==}), (V.known(Met(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.Base(), A.Num{0}, Y.Areas(two), ha, {==}), (V.known(Met(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), vs, G.Mode(), A.Num{Md(q)}, Y.Areas(two), ha, {==}), Unit{})))
 
-def asked.no(q: Bool) -> L.Yes(Bool.not(U32.is_eq(Md(q), G.Mode.asked()))):
-  match q:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def last.of(q: Bool, +ws: Vs(), +cs: Mm.Buffers) -> {Me.St.then(Bool.pick(Mst(), U32.is_ne(Me.Bit(U32.is_eq(Md(q), G.Mode.many())), 0), T.Code(G.Wishes(), 0, ws, cs), T.Code(Ma.Let(G.Allowed(), G.K(0), Ma.End()), 0, ws, cs)), us => ds => Some{Me.St{us, ds}}) == Some{Me.St{Me.With(U32, ws, G.Allowed(), 0, 0), cs}} : Mst()}:
-  match q:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-# the code after the host was heard: without pieces no call is offered
-def last(+q: Bool, +ws: Vs(), +cs: Mm.Buffers, +h: Bt.Vars.has(ws, G.Mode(), Md(q))) -> {T.Code(Yo.Last(), 0, ws, cs) == Some{Me.St{Me.With(U32, ws, G.Allowed(), 0, 0), cs}} : Mst()}:
-  %Equal.sym(Maybe<&2, U32>, Me.At(U32, ws, G.Mode(), 0), Some{Md(q)}, h) : {Maybe.bind(&2, U32, Me.St, Maybe.bind(&2, U32, U32, _, +x => Maybe.bind(&2, U32, U32, Some{G.Mode.many()}, y => Me.Bin.eval(Sh.Bin.eq{}, x, y))), x => Me.St.then(Bool.pick(Mst(), U32.is_ne(x, 0), T.Code(G.Wishes(), 0, ws, cs), T.Code(Ma.Let(G.Allowed(), G.K(0), Ma.End()), 0, ws, cs)), us => ds => Some{Me.St{us, ds}})) == Some{Me.St{Me.With(U32, ws, G.Allowed(), 0, 0), cs}} : Mst()}
-  last.of(q, ws, cs)
-
-# WHAT THE HOST SAID. v: the view of the lane
-def Told(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32, +rd: U32, +cl: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +f: U32, +r0: U32, +p0: U32, +r1: U32, +p1: U32, +r2: U32, +p2: U32, +r3: U32, +p3: U32, +r4: U32, +p4: U32, +r5: U32, +p5: U32, +r6: U32, +p6: U32, +r7: U32, +p7: U32, +vs: Vs(), +bs: Mm.Buffers) -> Data:
-  Sigma<&2, &2, Mm.Buffers, cs => K.P2({T.Code(G.Owner.start(), 0, L.Puts(V.Un(Met.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs), bs) == Some{Me.St{L.Puts(V.Un(Heard.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs), cs}} : Mst()}, Ls.Opened(two, bs, cs, Md(q), 0, 0, 0, 0))>
-
-def told.of(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32, +rd: U32, +cl: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +f: U32, +r0: U32, +p0: U32, +r1: U32, +p1: U32, +r2: U32, +p2: U32, +r3: U32, +p3: U32, +r4: U32, +p4: U32, +r5: U32, +p5: U32, +r6: U32, +p6: U32, +r7: U32, +p7: U32, +vs: Vs(), +bs: Mm.Buffers, +r: L.Room(vs), +ha: L.Has.all(V.Un(Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), Y.Areas(two)), vs), x: Sigma<Mm.Buffers, cs => {Me.Code.run(G.Group.slice(G.Owner.start()), 0, 0, 0, L.Puts(V.Un(Met.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs), bs) == T.Code(Yo.Last(), 0, L.Puts(V.Un(Met.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs), cs) : Mst()} & Ls.Opened(two, bs, cs, Md(q), 0, 0, 0, 0) & Ls.Others(two, bs, cs)>) -> Told(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, vs, bs):
-  match x:
-    case Tuple{+cs, Tuple{+e, Tuple{+o, _}}}:
-      +ws = {L.Puts(V.Un(Met.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs) : Vs()}
-      (cs, (Equal.trans(Mst(), T.Code(G.Owner.start(), 0, ws, bs), T.Code(Yo.Last(), 0, ws, cs), Some{Me.St{L.Puts(V.Un(Heard.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs), cs}}, e, last(q, ws, cs, V.known(Met(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), ws, G.Mode(), A.Num{Md(q)}, Y.Areas(two), met(vs, two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, r, ha), {==}))), o))
-
-def Host(+two: Nat, +q: Bool, +bs: Mm.Buffers) -> Data:
-  Sigma<&2, &2, Mm.Buffers, v => K.P2(Sw.Small(two), K.P2(S.View.of(bs, 0n, two, v), K.P2(S.Link.is(bs, two, G.At.mode(), Md(q)), K.P2(N.Asks.now(bs, two), M.Answered(two, bs)))))>
-
-def opens(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32, +rd: U32, +cl: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +f: U32, +r0: U32, +p0: U32, +r1: U32, +p1: U32, +r2: U32, +p2: U32, +r3: U32, +p3: U32, +r4: U32, +p4: U32, +r5: U32, +p5: U32, +r6: U32, +p6: U32, +r7: U32, +p7: U32, +vs: Vs(), +bs: Mm.Buffers, +r: L.Room(vs), +ha: L.Has.all(V.Un(Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), Y.Areas(two)), vs), h: Host(two, q, bs)) -> Sigma<Mm.Buffers, cs => {Me.Code.run(G.Group.slice(G.Owner.start()), 0, 0, 0, L.Puts(V.Un(Met.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs), bs) == T.Code(Yo.Last(), 0, L.Puts(V.Un(Met.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs), cs) : Mst()} & Ls.Opened(two, bs, cs, Md(q), 0, 0, 0, 0) & Ls.Others(two, bs, cs)>:
-  match h:
-    case Tuple{+v, Tuple{+sm, Tuple{+vw, Tuple{+m, Tuple{+ak, +an}}}}}:
-      +ws = {L.Puts(V.Un(Met.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs) : Vs()}
-      Ls.opens()(ws)(bs)(two)(0)(v)(Md(q))(0)(0)(0)(0)(w)(sm)(L.room.puts(V.Un(Met.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs, r))(host.facts(ws, two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, met(vs, two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, r, ha)))(vw)(m)(asked.no(q))(ak)(an)
-
-def told(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32, +rd: U32, +cl: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +f: U32, +r0: U32, +p0: U32, +r1: U32, +p1: U32, +r2: U32, +p2: U32, +r3: U32, +p3: U32, +r4: U32, +p4: U32, +r5: U32, +p5: U32, +r6: U32, +p6: U32, +r7: U32, +p7: U32, +vs: Vs(), +bs: Mm.Buffers, +r: L.Room(vs), +ha: L.Has.all(V.Un(Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), Y.Areas(two)), vs), +h: Host(two, q, bs)) -> Told(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, vs, bs):
-  told.of(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, vs, bs, r, ha, opens(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, vs, bs, r, ha, h))
-
-# and it leaves each other word. i, j: the word j of the buffer i
-def told.kept.of(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32, +rd: U32, +cl: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +f: U32, +r0: U32, +p0: U32, +r1: U32, +p1: U32, +r2: U32, +p2: U32, +r3: U32, +p3: U32, +r4: U32, +p4: U32, +r5: U32, +p5: U32, +r6: U32, +p6: U32, +r7: U32, +p7: U32, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +i: U32, +j: U32, +r: L.Room(vs), +ha: L.Has.all(V.Un(Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), Y.Areas(two)), vs), +mi: R.Miss(Yo.Words(Yo.Ask.none{}, 0, 0, 0, 0, 0, 0, 0, 0, 0), Ln.Areas(Ln.Halves(two)), 0, i, j), +run: {T.Code(G.Owner.start(), 0, L.Puts(V.Un(Met.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs), bs) == Some{Me.St{L.Puts(V.Un(Heard.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs), cs}} : Mst()},
-  x: Sigma<Mm.Buffers, cs => {Me.Code.run(G.Group.slice(G.Owner.start()), 0, 0, 0, L.Puts(V.Un(Met.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs), bs) == T.Code(Yo.Last(), 0, L.Puts(V.Un(Met.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs), cs) : Mst()} & Ls.Opened(two, bs, cs, Md(q), 0, 0, 0, 0) & Ls.Others(two, bs, cs)>) -> C.Kept(bs, cs, i, j):
-  match x:
-    case Tuple{+ds, Tuple{+e, Tuple{_, k}}}:
-      +ws = {L.Puts(V.Un(Met.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs) : Vs()}
-      +us = {L.Puts(V.Un(Heard.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs) : Vs()}
-      %Ie.same.buffers(us, us, cs, ds, T.Code(G.Owner.start(), 0, ws, bs), run, Equal.trans(Mst(), T.Code(G.Owner.start(), 0, ws, bs), T.Code(Yo.Last(), 0, ws, ds), Some{Me.St{us, ds}}, e, last(q, ws, ds, V.known(Met(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), ws, G.Mode(), A.Num{Md(q)}, Y.Areas(two), met(vs, two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, r, ha), {==})))) : C.Kept(bs, _, i, j)
-      k(i)(j)(mi)
-
-def told.kept(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32, +rd: U32, +cl: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +f: U32, +r0: U32, +p0: U32, +r1: U32, +p1: U32, +r2: U32, +p2: U32, +r3: U32, +p3: U32, +r4: U32, +p4: U32, +r5: U32, +p5: U32, +r6: U32, +p6: U32, +r7: U32, +p7: U32, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +i: U32, +j: U32, +r: L.Room(vs), +ha: L.Has.all(V.Un(Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), Y.Areas(two)), vs), +h: Host(two, q, bs), +mi: R.Miss(Yo.Words(Yo.Ask.none{}, 0, 0, 0, 0, 0, 0, 0, 0, 0), Ln.Areas(Ln.Halves(two)), 0, i, j), +run: {T.Code(G.Owner.start(), 0, L.Puts(V.Un(Met.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs), bs) == Some{Me.St{L.Puts(V.Un(Heard.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs), cs}} : Mst()}) -> C.Kept(bs, cs, i, j):
-  told.kept.of(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, vs, bs, cs, i, j, r, ha, mi, run, opens(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, vs, bs, r, ha, h))
+# the lane hears the host. k, r4, al, tw, sh, i, j: as in ../../Machine/proofs/boots_hears.bend
+def hears(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32, +rd: U32, +cl: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +f: U32, +r0: U32, +p0: U32, +r1: U32, +p1: U32, +r2: U32, +p2: U32, +r3: U32, +p3: U32, +r4: U32, +p4: U32, +r5: U32, +p5: U32, +r6: U32, +p6: U32, +r7: U32, +p7: U32, +vs: Vs(), +bs: Mm.Buffers, +k: Yo.Ask, +r4: U32, +al: U32, +tw: U32, +sh: U32, +i: U32, +j: U32, +fi: A.Areas.fine(Y.Areas(two)), +r: L.Room(vs), +ha: L.Has.all(V.Un(Began(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac), Y.Areas(two)), vs), +aw: V.All(Bh.Words(r4, al, tw, Yo.Ask.num(k), sh), Y.Areas(two), 0, bs), +mi: R.Miss(Bh.Words(r4, al, tw, Yo.Ask.num(k), sh), Y.Areas(two), 0, i, j)) ->
+  Bh.Told(two, L.Puts(V.Un(Met.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs), bs, k, r4, al, tw, sh, i, j):
+  +ws = {L.Puts(V.Un(Met.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs) : Vs()}
+  Bh.told(two, q, ws, bs, k, r4, al, tw, sh, i, j, fi, L.room.puts(V.Un(Met.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), Y.Areas(two)), vs, r), host.facts(ws, two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, met(vs, two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, r, ha)), aw, mi)
 
 # The work, and the last entry
 # ----------------------------
