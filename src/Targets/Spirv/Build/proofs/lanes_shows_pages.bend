@@ -78,8 +78,8 @@ def arrays(+w: Nt.Wd, +n: Lr.Nums, +u: Mm.Buffers, +v: Mm.Buffers, +e: Sa.Same2(
   (ws, (+q, (a, (b, (s, ((c1, c2), (c3, c4))))))) = h
   +x = Nt.Flat.pages(w)
   (Tu.words.same.buf(Nt.Flat.ws(w), n, v, u, 2, 0n, e, ws), (q, (a, (b, (Equal.trans(Maybe<&2, U32>, W.Size(u, 2), W.Size(v, 2), Some{U32.mul(U32.from_nat(q), 16384)}, size.same(u, v, 2, e), s),
-    ((Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 36), Me.Read(v, 0, 36), Some{U32.from_nat(x)}, e36, c1), Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 37), Me.Read(v, 0, 37), Some{0}, e37, c2)),
-      (Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 38), Me.Read(v, 0, 38), Some{U32.from_nat(q)}, e38, c3), Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 39), Me.Read(v, 0, 39), Some{0}, e39, c4))))))))
+    ((Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 36), Me.Read(v, 0, 36), Some{Ls.Shown(Lr.Nums.has_host(n), x)}, e36, c1), Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 37), Me.Read(v, 0, 37), Some{0}, e37, c2)),
+      (Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 38), Me.Read(v, 0, 38), Some{Ls.Shown(Lr.Nums.has_host(n), q)}, e38, c3), Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 39), Me.Read(v, 0, 39), Some{0}, e39, c4))))))))
 
 def zeros(n: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +e: Sa.Same2(v, u), h: S.Words.zero(n, v, 2)) -> S.Words.zero(n, u, 2):
   match n h:

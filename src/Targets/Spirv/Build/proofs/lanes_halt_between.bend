@@ -84,7 +84,7 @@ def low.all(ks: Spots(), +b: Nat, h: Ap.Within(ks, 32n, b)) -> {ks == N.Shown.lo
       {==}
 
 # the end of a memory that the machine has
-def end.near(+v: Mm.Buffers, +end: Nat, h: Hp.Ex(Nat, j => Gc.And({end == Nat.mul(j, Nt.Page.words()) : Nat}, Ls.Counts(v, 1, 16n, j)))) -> Mn.Near(end):
+def end.near(+v: Mm.Buffers, +end: Nat, h: Hp.Ex(Nat, j => Gc.And({end == Nat.mul(j, Nt.Page.words()) : Nat}, Ls.Counts(True{}, v, 1, 16n, j)))) -> Mn.Near(end):
   (+j, (+e, (+q, (+le, (+lt, _))))) = h
   %Equal.sym(Nat, end, Nat.mul(j, Nt.Page.words()), e) : Mn.Near(_)
   %Equal.sym(Nat, Nat.mul(j, Nt.Page.words()), Mn.T(13n, j), Fm.mul.times2(13n, j)) : Mn.Near(_)

@@ -71,7 +71,7 @@ def counted(+q: Hr.Vals, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32
 def moved(+bs: Mm.Buffers, +cs: Mm.Buffers, +j: U32, +x: U32, s: {Me.Read(cs, 0, j) == Me.Read(bs, 0, j) : Maybe<&2, U32>}, h: {Me.Read(bs, 0, j) == Some{x} : Maybe<&2, U32>}) -> {Me.Read(cs, 0, j) == Some{x} : Maybe<&2, U32>}:
   Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, j), Me.Read(bs, 0, j), Some{x}, s, h)
 
-def counts(+bs: Mm.Buffers, +cs: Mm.Buffers, +p: Nat, +co: Counted(bs, cs), e: {Wr.Size(cs, 1) == Wr.Size(bs, 1) : Maybe<&2, U32>}, h: Ls.Counts(bs, 1, 16n, p)) -> Ls.Counts(cs, 1, 16n, p):
+def counts(+bs: Mm.Buffers, +cs: Mm.Buffers, +p: Nat, +co: Counted(bs, cs), e: {Wr.Size(cs, 1) == Wr.Size(bs, 1) : Maybe<&2, U32>}, h: Ls.Counts(True{}, bs, 1, 16n, p)) -> Ls.Counts(True{}, cs, 1, 16n, p):
   match co h:
     case Tuple{s0, Tuple{s1, Tuple{s2, Tuple{s3, _}}}} Tuple{+k, Tuple{+a, Tuple{+b, Tuple{+c, Tuple{Tuple{+d1, +d2}, Tuple{+d3, +d4}}}}}}:
       (k, (a, (b, (Equal.trans(Maybe<&2, U32>, Wr.Size(cs, 1), Wr.Size(bs, 1), Some{U32.mul(U32.from_nat(k), 16384)}, e, c), ((moved(bs, cs, 32, U32.from_nat(p), s0, d1), moved(bs, cs, 33, 0, s1, d2)), (moved(bs, cs, 34, U32.from_nat(k), s2, d3), moved(bs, cs, 35, 0, s3, d4)))))))
@@ -80,11 +80,11 @@ def arrays(+bs: Mm.Buffers, +cs: Mm.Buffers, +nn: Lr.Nums, +fw: Nt.Wd, +co: Coun
   match co h:
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{s4, Tuple{s5, Tuple{s6, s7}}}}}}} Tuple{+ws, Tuple{+k, Tuple{+a, Tuple{+b, Tuple{+c, Tuple{Tuple{+d1, +d2}, Tuple{+d3, +d4}}}}}}}:
       (Tn.words.same.buf(Nt.Flat.ws(fw), nn, bs, cs, 2, 0n, e, ws), (k, (a, (b, (Equal.trans(Maybe<&2, U32>, Wr.Size(cs, 2), Wr.Size(bs, 2), Some{U32.mul(U32.from_nat(k), 16384)}, size.same(bs, cs, 2, e), c),
-        ((moved(bs, cs, 36, U32.from_nat(Nt.Flat.pages(fw)), s4, d1), moved(bs, cs, 37, 0, s5, d2)), (moved(bs, cs, 38, U32.from_nat(k), s6, d3), moved(bs, cs, 39, 0, s7, d4))))))))
+        ((moved(bs, cs, 36, Ls.Shown(Lr.Nums.has_host(nn), Nt.Flat.pages(fw)), s4, d1), moved(bs, cs, 37, 0, s5, d2)), (moved(bs, cs, 38, Ls.Shown(Lr.Nums.has_host(nn), k), s6, d3), moved(bs, cs, 39, 0, s7, d4))))))))
 
 def arrays.go(+bs: Mm.Buffers, +cs: Mm.Buffers, +nn: Lr.Nums, +m0: List<&2, Nt.Wd>, +end: Nat, +co: Counted(bs, cs), +e1: {Mm.Buffers.at(cs, 1) == Mm.Buffers.at(bs, 1) : Maybe<&2, Mm.Buffer>}, +e2: {Mm.Buffers.at(cs, 2) == Mm.Buffers.at(bs, 2) : Maybe<&2, Mm.Buffer>},
-  h: Gc.And(Ls.Arrays(Nt.Mem.get(m0, Nt.Flat.at()), nn, bs), Hp.Ex(Nat, p => Gc.And({end == Nat.mul(p, Nt.Page.words()) : Nat}, Ls.Counts(bs, 1, 16n, p))))) ->
-  Gc.And(Ls.Arrays(Nt.Mem.get(m0, Nt.Flat.at()), nn, cs), Hp.Ex(Nat, p => Gc.And({end == Nat.mul(p, Nt.Page.words()) : Nat}, Ls.Counts(cs, 1, 16n, p)))):
+  h: Gc.And(Ls.Arrays(Nt.Mem.get(m0, Nt.Flat.at()), nn, bs), Hp.Ex(Nat, p => Gc.And({end == Nat.mul(p, Nt.Page.words()) : Nat}, Ls.Counts(True{}, bs, 1, 16n, p))))) ->
+  Gc.And(Ls.Arrays(Nt.Mem.get(m0, Nt.Flat.at()), nn, cs), Hp.Ex(Nat, p => Gc.And({end == Nat.mul(p, Nt.Page.words()) : Nat}, Ls.Counts(True{}, cs, 1, 16n, p)))):
   (a, (+p, (x, c))) = h
   (arrays(bs, cs, nn, Nt.Mem.get(m0, Nt.Flat.at()), co, e2, a), (p, (x, counts(bs, cs, p, co, size.same(bs, cs, 1, e1), c))))
 

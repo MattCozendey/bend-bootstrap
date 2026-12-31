@@ -34,7 +34,7 @@ def Mu() -> Data:
 def link(+v: Mm.Buffers, +x: Mm.Buffers, +two: Nat, +i: U32, +k: U32, +e: Sc.Buffer.same(x, v, 0), h: S.Link.is(v, two, i, k)) -> S.Link.is(x, two, i, k):
   Equal.trans(Mu(), S.Link(x, two, i), S.Link(v, two, i), Some{k}, V.at.read(v, x, 0, U32.add(Gr.U(Sl.Slice.links(two)), i), e), h)
 
-def none(+v: Mm.Buffers, +x: Mm.Buffers, +two: Nat, +e: Sc.Buffer.same(x, v, 0), h: N.Offers.none(v, two)) -> N.Offers.none(x, two):
+def none(+v: Mm.Buffers, +x: Mm.Buffers, +two: Nat, +e: Sc.Buffer.same(x, v, 0), h: N.Offers.none(two, v)) -> N.Offers.none(two, x):
   match h:
     case Tuple{+a, Tuple{+b, Tuple{c, Tuple{d, r}}}}:
       (a, (b, (link(v, x, two, 44, a, e, c), (link(v, x, two, 45, b, e, d), r))))
