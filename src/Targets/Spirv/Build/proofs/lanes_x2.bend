@@ -243,14 +243,9 @@ def Place.module(p: Place) -> U32:
     case _:
       1
 
-# What the first lane left in control and in its slice for the host, once the dispatch is over: nothing (0), or it wants more pages (4), for itself or for the program (codec). Or it has no memory left (5), and then
-# the driver has limits
+# What the first lane left in control and in its slice for the host, once the dispatch is over and the turn is not: N.Question.now, and the status is 0, 4, or 5: then it has no memory left, and the driver has limits
 def Asked(+two: Nat, +free: Bool, +bs: Mm.Buffers) -> Data:
-  Hp.Ex(U32, q => Hp.Ex(U32, a => Hp.Ex(U32, n => Hp.Ex(U32, m => Hp.Ex(U32, x => Hp.Ex(U32, i => Gc.And(Gc.And(S.Control.is(bs, 0, q), Gc.And(S.Control.is(bs, 3, a), S.Control.is(bs, 4, n))),
-    Gc.And(Gc.And(S.Link.is(bs, two, G.At.mode(), m), Gc.And(S.Link.is(bs, two, G.At.short(), x), S.Link.is(bs, two, G.At.asks(), i))),
-      Gc.Alt(Gc.And({q == 0 : U32}, Gc.And(Gc.And({U32.is_eq(m, G.Mode.asked()) == False{} : Bool}, {U32.is_eq(x, 2) == False{} : Bool}), {i == 0 : U32})),
-        Gc.Alt(Gc.And({q == 4 : U32}, Gc.And(Gc.Alt({a == 1 : U32}, {a == 2 : U32}), Gc.And(Gc.Alt(Gc.And({U32.is_eq(m, G.Mode.asked()) == False{} : Bool}, {U32.is_eq(x, 2) == False{} : Bool}), {a == 1 : U32}), Gc.Alt({i == 0 : U32}, {i == a : U32})))),
-          Gc.And({q == 5 : U32}, {free == False{} : Bool})))))))))))
+  Gc.And(N.Question.now(bs, two), Gc.And(Hp.Ex(U32, n => S.Control.is(bs, 4, n)), Hp.Ex(U32, q => Gc.And(S.Control.is(bs, 0, q), Gc.Alt({q == 0 : U32}, Gc.Alt({q == 4 : U32}, Gc.And({q == 5 : U32}, {free == False{} : Bool})))))))
 
 # and what is true of these words when the next dispatch begins, or when one ended
 def Asks(said: Bool, +two: Nat, +free: Bool, +bs: Mm.Buffers) -> Data:

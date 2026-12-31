@@ -73,11 +73,12 @@ def with.runs(+d: Fl.Code, -f: Fl.Code -> Fl.Code, +p: Fs.Prog, +x: R.Cx, -n: Na
   with.use(d, f, z => N.Runs(p, x, n, q, Fl.State{z, env, fs}), e => stuck.runs(p, x, n, q, env, fs, halts.up(x, fs, fs2, up, stuck.back(p, x, n, q, env2, fs2, (%e : N.Runs(p, x, n, q, Fl.State{_, env2, fs2}); h)))), go)
 
 # the program does an instruction that counts no word, and goes on from the state s2
-def quiet(-p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat, -s: Fl.State, -s2: Fl.State, +e: {Fl.State.step(Fs.Prog.blocks(p), s) == Fl.Step.next{s2} : Fl.Step}, +w: {0n == Fs.State.words(s) : Nat}, h: N.Runs(p, x, n, q, s2)) -> N.Runs(p, x, n, q, s):
+def quiet(-p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat, -s: Fl.State, -s2: Fl.State, +e: {Fl.State.step(Fs.Prog.blocks(p), s) == Fl.Step.next{s2} : Fl.Step}, i: R.True(N.State.stays(s)), +w: {0n == Fs.State.words(s) : Nat}, h: N.Runs(p, x, n, q, s2)) -> N.Runs(p, x, n, q, s):
   match h:
-    case Tuple{+j, Tuple{+t, Tuple{r, Tuple{v, g}}}}:
+    case Tuple{+j, Tuple{+t, Tuple{r, Tuple{Tuple{v, k}, g}}}}:
       (1n+j, (t, ((%Equal.sym(Fl.Step, Fl.State.step(Fs.Prog.blocks(p), s), Fl.Step.next{s2}, e) : {Fl.State.run(j, Fs.Prog.blocks(p), _) == Fl.Step.next{t} : Fl.Step}; r),
-        ((%w : R.Ever(x, Nat.max(_, Fs.Run.words(j, Fs.Prog.blocks(p), Fl.State.step(Fs.Prog.blocks(p), s)))); (%Equal.sym(Fl.Step, Fl.State.step(Fs.Prog.blocks(p), s), Fl.Step.next{s2}, e) : R.Ever(x, Fs.Run.words(j, Fs.Prog.blocks(p), _)); v)), g))))
+        (((%w : R.Ever(x, Nat.max(_, Fs.Run.words(j, Fs.Prog.blocks(p), Fl.State.step(Fs.Prog.blocks(p), s)))); (%Equal.sym(Fl.Step, Fl.State.step(Fs.Prog.blocks(p), s), Fl.Step.next{s2}, e) : R.Ever(x, Fs.Run.words(j, Fs.Prog.blocks(p), _)); v)),
+          (%Equal.sym(Bool, N.State.stays(s), True{}, i) : R.True(Bool.and(_, N.Inner(j, Fs.Prog.blocks(p), Fl.State.step(Fs.Prog.blocks(p), s)))); (%Equal.sym(Fl.Step, Fl.State.step(Fs.Prog.blocks(p), s), Fl.Step.next{s2}, e) : R.True(N.Inner(j, Fs.Prog.blocks(p), _)); k))), g))))
 
 # the block is stuck too, at the instruction or before it
 def with.stuck(+d: Fl.Code, -f: Fl.Code -> Fl.Code, -p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, h: N.Halts(x, fs), go: N.Runs(p, x, n, q, Fl.State{f(d), env, fs})) -> N.Runs(p, x, n, q, Fl.State{Fa.Code.with(d, f), env, fs}):

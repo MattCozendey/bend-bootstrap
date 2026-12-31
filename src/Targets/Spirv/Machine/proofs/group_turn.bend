@@ -81,8 +81,12 @@ def Mine.test() -> Sh.Exp:
 def Arrays.test() -> Sh.Exp:
   Ma.And(Ma.Ne(G.Lent(), Ma.K(0)), Ma.Lt(Ma.X(), Ma.K(64)))
 
+# whether the first lane has a checkpoint
+def Ground.test() -> Sh.Exp:
+  Ma.Ne(G.M(Ma.K(G.At.ground())), Ma.K(0))
+
 def Asked.test() -> Sh.Exp:
-  Ma.And(Ma.Eq(Ma.V(Ma.PD()), Ma.K(5)), Ma.Join(Ma.Eq(Ma.V(G.Mode()), Ma.K(G.Mode.many())), Ma.Eq(Ma.V(G.Mode()), Ma.K(G.Mode.stop()))))
+  Ma.And(Ma.Eq(Ma.V(Ma.PD()), Ma.K(5)), Ground.test())
 
 # whether the program asks for pages: turn.asks is for that
 def Pages.test() -> Sh.Exp:
@@ -658,8 +662,8 @@ def Pages(+us: Vars(), +v: Mm.Buffers, +v2: Mm.Buffers) -> Data:
   K.P2(Zero(Ma.V(G.Me()), us, v), K.P2(R.Is(Ma.V(Ma.PD()), us, v, 4), Pages.word(us, v, v2)))
 
 # a value that is 4 is not 5
-def asked.no(+us: Vars(), +v: Mm.Buffers, +d: R.Is(Ma.V(Ma.PD()), us, v, 4), +y: U32, h: R.Is(Ma.Join(Ma.Eq(Ma.V(G.Mode()), Ma.K(G.Mode.many())), Ma.Eq(Ma.V(G.Mode()), Ma.K(G.Mode.stop()))), us, v, y)) -> Zero(Asked.test(), us, v):
-  R.bin(Sh.Bin.and{}, Ma.Eq(Ma.V(Ma.PD()), Ma.K(5)), Ma.Join(Ma.Eq(Ma.V(G.Mode()), Ma.K(G.Mode.many())), Ma.Eq(Ma.V(G.Mode()), Ma.K(G.Mode.stop()))), us, v, 0, y, 0,
+def asked.no(+us: Vars(), +v: Mm.Buffers, +d: R.Is(Ma.V(Ma.PD()), us, v, 4), +y: U32, h: R.Is(Ground.test(), us, v, y)) -> Zero(Asked.test(), us, v):
+  R.bin(Sh.Bin.and{}, Ma.Eq(Ma.V(Ma.PD()), Ma.K(5)), Ground.test(), us, v, 0, y, 0,
     R.bin(Sh.Bin.eq{}, Ma.V(Ma.PD()), Ma.K(5), us, v, 4, 5, 0, d, {==}, {==}), h, Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, U32.and(0, y), 0, Fc.zero.and(y)))
 
 # the operation host then does what the machine does on v2
@@ -1023,11 +1027,11 @@ def turn(+l: U32, +vs: Vars(), +more: Vars(), +v: Mm.Buffers, +bs: Mm.Buffers, +
     pass(vs, more, v, m, ws, u, full, goes, again, stage, mid, quiet, run))
 
 # LEMMA: a turn of the first lane whose operation asks the host for pages. It says in its slice which buffer is to grow, which gives v2 from v, and then does what the machine does on v2.
-# h and h2: the head of the turn is the same on v and on v2. y: whether this dispatch may stop the lane
+# h and h2: the head of the turn is the same on v and on v2. y: whether the lane has a checkpoint
 def turn.asks(+l: U32, +vs: Vars(), +more: Vars(), +v: Mm.Buffers, +v2: Mm.Buffers, +xs: Vars(), +ys: Vars(), +z: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +ws: Vars(), +u: Mm.Buffers, +q: U32, +y: U32,
   +fits: Sc.Yes(N.fits(Nu.n32(), size)), +full: Full(vs), +goes: Own(more, G.Goes(), 0), +again: Own(more, G.Again(), 0), +stage: Own(more, G.Stage(), 0), +base: Own(more, G.Base(), start), +view: Sc.View(v, bs, start, size),
   +h: Runs(Ks.Turn.head(), 0, 0, vs, v, xs, v), +h2: Runs(Ks.Turn.head(), 0, 0, vs, v2, xs, v2), +a: R.Is(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), xs, v, 70), +a2: R.Is(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), xs, v2, 70), +c: Runs(Ma.Op.code(Ma.Op.host{}), 70, 70, xs, v2, ys, z),
-  +mode: R.Is(Ma.Join(Ma.Eq(Ma.V(G.Mode()), Ma.K(G.Mode.many())), Ma.Eq(Ma.V(G.Mode()), Ma.K(G.Mode.stop()))), Lane.vars(xs, more), v, y), +pages: Pages(Lane.vars(xs, more), v, v2), run: {R.Run(Ma.Turn(), 0, 0, vs, v2) == Some{Me.St{ws, u}} : R.End()}) ->
+  +ground: R.Is(Ground.test(), Lane.vars(xs, more), v, y), +pages: Pages(Lane.vars(xs, more), v, v2), run: {R.Run(Ma.Turn(), 0, 0, vs, v2) == Some{Me.St{ws, u}} : R.End()}) ->
   Sc.Ends(Me.Code.run(G.Group.slice(G.Group.pass()), l, 0, 0, Lane.vars(vs, more), bs), start, size, bs, Lane.vars(ws, more), u, q):
   +td = Ma.Tested(Ks.Turn.tail())
   +us = Lane.vars(xs, more)
@@ -1038,7 +1042,7 @@ def turn.asks(+l: U32, +vs: Vars(), +more: Vars(), +v: Mm.Buffers, +v2: Mm.Buffe
     Equal.sym(R.End(), R.Run(Ma.Turn(), 0, 0, vs, v2), R.Run(td, 0, 0, ys, z), turn.last(70, vs, v2, xs, v2, ys, z, h2, a2, c)), run)
   Sc.slice(G.Group.pass(), l, 0, 0, 0, Lane.vars(vs, more), v, bs, start, size, Lane.vars(ws, more), u, q, fits, pass.local(), own(vs, more, G.Base(), start, full, {==}, base), view,
     skip(Ma.V(G.Stage()), Group.boards(), G.Group.turn(), 0, 0, Lane.vars(vs, more), v, Lane.vars(ws, more), u, own(vs, more, G.Stage(), 0, full, {==}, stage),
-      turn.by(70, vs, more, v, xs, v, ys, more, z, ws, u, full, f2, goes, again, h, a, op.asks(70, 70, xs, more, v, v2, ys, z, f1, asked.no(us, v, no, y, mode), pages, c), last)))
+      turn.by(70, vs, more, v, xs, v, ys, more, z, ws, u, full, f2, goes, again, h, a, op.asks(70, 70, xs, more, v, v2, ys, z, f1, asked.no(us, v, no, y, ground), pages, c), last)))
 
 # For the next turn
 # -----------------

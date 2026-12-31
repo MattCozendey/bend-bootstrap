@@ -81,7 +81,7 @@ def within.last(j: Nat, r: Fl.Step, +p: Fs.Prog, +bk: Nm.Trie<Bk.Def>, +closed: 
 # -------
 
 def runs.next(+p: Fs.Prog, +x: R.Cx, +closed: R.True(Bp.Prog.is_closed(p, S.Env.names(R.Cx.env(x)))), has: S.Has(p, R.Cx.env(x)), +real: N.Real(x), +n: Nat, +q: Nat, +s: Fl.State, h: S.Within(s, S.Env.names(R.Cx.env(x)), p), r: N.Runs(p, x, n, q, s)) -> S.Reaches(p, x, n, q, s):
-  (+j, (+e, (d0, (w, g0)))) = r
+  (+j, (+e, (d0, ((w, _), g0)))) = r
   +bs = Fs.Prog.blocks(p)
   +d = {d0 : Leads(j, Fs.Prog.blocks(p), Fl.Step.next{s}, e)}
   +g = {g0 : N.End.right(e, x, n, q)}

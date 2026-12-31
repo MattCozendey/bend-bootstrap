@@ -28,6 +28,7 @@ import ./together_start.bend as Sa
 import ./host/settle.bend as Se
 import ./dispatch.bend as Di
 import ./group_ok.bend as Go
+import ./group_ids.bend as Gi
 import ./group_tree.bend as Gt
 import ./group_lanes.bend as Gl
 
@@ -44,7 +45,7 @@ def Lane(+words: Nat, +w: U32, +left: Nat, +l: Nat) -> Ln.Lane:
 
 # as many steps as such a lane may take
 def Turns(left: Nat) -> Nat:
-  Nat.add(87n, Nat.add(85n, 5n+left))
+  Nat.add(Go.Slots(), Nat.add(Gi.Vars(), 5n+left))
 
 def long.settle(+bs: Mm.Buffers, +us: Mm.Buffers, +z: U32, +e: Long(bs, z), +q: {Mk.Sizes(bs) == Mk.Sizes(us) : Tr.Tree<U32>}) -> Long(Mm.Buffers.settle(us), z):
   Equal.trans(Maybe<&2, U32>, Ln.Pointer.length(Sa.Control(), Mm.Buffers.settle(us)), Ln.Pointer.length(Sa.Control(), bs), Some{z},
