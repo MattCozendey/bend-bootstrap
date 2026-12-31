@@ -145,6 +145,7 @@ import ./Targets/shared/roles/proofs/work_pull.bend as RolesWorkPull
 import ./Targets/shared/roles/proofs/work_mix.bend as RolesWorkMix
 import ./Targets/shared/roles/proofs/work_one.bend as RolesWorkOne
 import ./Targets/shared/roles/proofs/helper_step.bend as RolesHelperStep
+import ./Targets/shared/roles/proofs/step_law.bend as RolesStepLaw
 import ./Targets/shared/roles/proofs/next_law.bend as RolesNextLaw
 import ./Targets/shared/roles/proofs/work_blocks.bend as RolesWorkBlocks
 import ./Targets/shared/roles/proofs/commands_held.bend as RolesCommandsHeld

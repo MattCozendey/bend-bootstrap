@@ -1,0 +1,9 @@
+Work.step.law of steps.bend, WASM: src/Targets/shared/roles/proofs/step_law.bend (wasm). Its bound is `bound` of ends_law.bend.
+PREMISES THAT ARE LEFT (Open of step_supply.bend, each one as often as the step needs it):
+  Never.law      open    built: never_law from Turns.live alone; Turns.live is the work of simrole
+  Kinds.law      open    simrole
+  Stuck.law      open    simflow. It is needed at the number Real of step_supply.bend; a law with an own number S: add S to Real
+PROVEN, and closed defs now: Work.enter (simwasm), Rest (workroom), Next (rolecall), Reply and Refuse (simsteps, hook_law.bend), Work.block (simflow),
+  Finish (rolemsg), Row.is_right (simrow), Answer (simflow), Ends with its bound (turnsend), Go for a stop with a cell (simsteps, go_law.bend).
+FALSE AS WRITTEN: Go.law of steps.bend, for the stop none (go_spec.bend). The step does not use that case. Smallest case: see handover/helper-step-needs.txt, V.
+SPIR-V: step_supply.bend is for any target. Only the lines of step_law.bend are for WASM: target(), ends.wasm.

@@ -57,3 +57,10 @@ IV. A TRAP: DO NOT TAKE A LAW AS A TEMPLATE PARAMETER (~nx: Next.law(~memory, ~l
   recursion on s.
   The same holds for ~bound of Ends.law. So work_ends.bend takes what the law says of one run (Enough), and Wasm.law of helper_step.bend is written for the number None.bound of steps.bend. With the number of the proven
   Ends.law the same lines (Wasm.paid, Wasm.law) give Work.step.law. The copies of the laws (first, more) come from the proven laws by recursion on their number.
+
+V  Go.law of steps.bend is false for c = none. Nothing in it says that us are the calls of the talk t (Works.same(Sa.Talk.work(t), us), as Next.law has).
+   CASE  us = [], t has one call k that waits (work = [k], qs = [k]), js = [], c = none, and many steps. Work.goes(r, t, us, [], none, qs, h, k) can hold: Stop.fine([], none)
+         is Unit, and the slots speak of t only. Starts says that Fun.next runs. It takes the call k and starts it. But Work.goes, Work.refused of Work.next ask for a
+         job of us = [], and Works.wrong(r, []) is empty; the run is not at Fun.next, not at Fun.finish, and it need not give up. So no case of Work.next holds.
+   There is also no step gone: Starts gives n steps at Fun.next, and Work.idles asks for fewer than n.
+   REPAIR  the premise "c is a stop with a cell" (go_spec.bend), or Works.same as in Next.law. The step of a helper needs only the first. steps.bend is not changed.
