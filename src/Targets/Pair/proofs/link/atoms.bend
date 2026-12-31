@@ -579,3 +579,10 @@ def in.append(xs: L.Us(), -ys: L.Us(), +j: U32) -> {I.has(List.append(&2, U32, x
 def in.parts(+t: L.Marks(), -ys: L.Us(), +j: U32, f: Ks.Fit(Unit, t)) -> {I.has(List.append(&2, U32, Tr.Tree.keys(~Unit, t), ys), j) == L.Dict.has(~Unit, t, j) || I.has(ys, j) : Bool}:
   %Ks.keys(~Unit, t, j, f) : {I.has(List.append(&2, U32, Tr.Tree.keys(~Unit, t), ys), j) == _ || I.has(ys, j) : Bool}
   in.append(Tr.Tree.keys(~Unit, t), ys, j)
+
+def or.false(a: Bool) -> {a == a || False{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}

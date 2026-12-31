@@ -17,6 +17,8 @@ def btxt(op,f):
     if f[0]=='t': return 'True{}'
     s=[btxt(op,z) for z in f[1:]]
     return {'not':'Bool.not(%s)','and':'(%s && %s)','or':'(%s || %s)','so':'Tt.so(%s, %s)','same':'Tt.same(%s, %s)','if':'Tt.pick(%s, %s, %s)'}[f[0]]%tuple(s)
+LAM16=''.join(f'z{i} => ' for i in range(1,17))+'{==}'
+LAM10=''.join(f'z{i} => ' for i in range(1,11))+'{==}'
 LAM14=''.join(f'z{i} => ' for i in range(1,15))+'{==}'
 def lam(k): return ' => '.join(k)+' => {==}'
 class Stage:
@@ -67,27 +69,36 @@ class Push(Stage):
     def call(s,op,i,c,q): return f"At.of.to({op.T(i-1)}, {op.T(i)}, {c}, {q}, At.push.calls({s.ar(op.T(i-1))}))"
     def side(s,op,i,n,v,q):
         p=op.T(i-1); sd=f"L.Link.side({p}, {s.w})"
-        return f"At.push.keep({s.ar(p)}, {v}, {q}, At.any.side(Bool, {sd}, s => L.Side.push(s, {s.first(p)}, {s.what}, {s.c}), {q}, {LAM14}))"
+        return f"At.push.keep({s.ar(p)}, {v}, {q}, At.push.any({sd}, {s.first(p)}, {s.what}, {s.c}, {q}, {LAM16}))"
+class Step(Stage):
+    # a change by a def with its own lemmas: Ed.NAME.main, .shapes, .side, .keep. ar: what they all take after the link
+    def __init__(s,name,ar,text,changed): s.name=name;s.args=ar;s.tx=text;s.changed=changed
+    def text(s,p): return s.tx(p)
+    def main(s,op,i): return f"Ed.{s.name}.main({op.T(i-1)}, {s.args})"
+    def shapes(s,op,i): return f"Ed.{s.name}.shapes({op.T(i-1)}, {s.args})"
+    def call(s,op,i,c,q): return f"Ed.{s.name}.keep({op.T(i-1)}, {s.args}, {c}, {q}, {LAM10})"
+    def side(s,op,i,n,v,q): return f"At.side.eq(Bool, L.Link.side({op.T(i)}, {v}), L.Link.side({op.T(i-1)}, {v}), {q}, Ed.{s.name}.side({op.T(i-1)}, {s.args}, {v}))"
 class Oper:
-    consts=['e','w0']; ctx={}; xt=('x','x'); xch={}; rs='rs'
+    consts=['e','w0']; ctx={}; xt=('x','x'); xch={}; rs='rs'; xfree=()
     def __init__(s,name,params,hyps,stages,at,pre,**k):
         s.name=name;s.params=params;s.hyps=hyps;s.stages=stages;s.at=at;s.pre=pre;s.__dict__.update(k)
         s.n=len(stages)
         for st in stages: 
             if hasattr(st,'late'): st.changed=st.late(s)
     def T(s,i):
-        return 'l' if i==0 else f"{s.name}.s{i}({s.sargs})"
+        return 'l' if i==0 or s.n==0 else f"{s.name}.s{i}({s.sargs})"
     def defs(s):
         o=''
         for i in range(1,s.n+1): o+=f"\ndef {s.name}.s{i}({s.sparams}) -> L.Link:\n  {s.stages[i-1].text(s.T(i-1))}\n"
         return o
     def X(s,i): return s.xt[1] if i==s.n and s.n else s.xt[0] if s.n else (s.xt[i] if i<2 else s.xt[1])
-XX=['Xs','Xt','Xp','Xo','Xd']
+XX=['Xs','Xt','Xp','Xo','Xd','Xf','Xa','Xb']
 def last(op): return str(max(op.n,1))
 def lift(op,f):
     """facts of an atom that is not of state 0"""
     st,n,args=f[1],f[2],f[3:]
     if n in XX or n=='Xr':
+        if n in op.xfree: return []
         r=op.xch.get(n)
         A=lambda n,*x:('s','0' if n not in op.ctx and n not in STATIC else '',n)+x
         if r: g,t=r(A,*args); return [(('T',f"At.eqs({atxt(op,f)}, {btxt(op,g)}, {t})"),same(f,g))]
@@ -143,8 +154,9 @@ def run(op,cl,timeout=60000):
         more=[]
         for a_ in {q for _,f in facts for q in ats(f,[])}:
             if a_[1]=='0' and a_[2] in op.xold:
-                g=op.xold[a_[2]](lambda n,*x:('s','0' if n not in op.ctx and n not in STATIC else '',n)+x,*a_[3:])
-                more.append((('T',f"At.eqs({atxt(op,a_)}, {btxt(op,g)}, {{==}})"),same(a_,g)))
+                g=op.xold[a_[2]](lambda n,*x:('s','0' if n not in op.ctx and n not in STATIC else '',n)+x,*a_[3:]); pf='{==}'
+                if type(g[0]) is tuple: g,pf=g
+                more.append((('T',f"At.eqs({atxt(op,a_)}, {btxt(op,g)}, {pf})"),same(a_,g)))
         facts+=more
     # what is known of the call e
     al={q for _,f in facts for q in ats(f,[])}

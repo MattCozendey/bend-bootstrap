@@ -305,49 +305,59 @@ def g.less(+g: Ranks(), a: U32, b: U32) -> Bool:
 # -----------------------------
 #
 # In the middle of a step. stops: calls that nobody needs, still to be stopped. tidies: calls that are over, still to be taken out. freed: roots
-# whose calls outside are gone, still to be stopped. parts: calls whose parent does not list them any longer, still to be closed. over: a side whose wait
-# ends with the row that is made now. dies: a side that is ending
+# whose calls outside are gone, still to be stopped. outs: calls outside, still to be freed. parts: calls whose parent does not list them any longer, still to be closed. bares: calls
+# whose parts are gone. over: a side whose wait ends with the row that is made now. dies: a side that is ending
 
 type X is Data:
-  X{stops: L.Us(), tidies: L.Us(), freed: L.Us(), parts: L.Us(), over: Maybe<&2, L.Who>, dies: Maybe<&2, L.Who>}
+  X{stops: L.Us(), tidies: L.Us(), freed: L.Us(), outs: L.Us(), parts: L.Us(), bares: L.Us(), over: Maybe<&2, L.Who>, dies: Maybe<&2, L.Who>}
 
 def X.none() -> X:
-  X{Nil{}, Nil{}, Nil{}, Nil{}, None{}, None{}}
+  X{Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, None{}, None{}}
 
 def is_who(m: Maybe<&2, L.Who>, +w: L.Who) -> Bool:
   there(L.Who, m, v => L.Who.is_same(v, w))
 
 def x.stops(x: X, +c: U32) -> Bool:
   match x:
-    case X{cs, _, _, _, _, _}:
+    case X{cs, _, _, _, _, _, _, _}:
       has(cs, c)
 
 def x.tidies(x: X, +c: U32) -> Bool:
   match x:
-    case X{_, cs, _, _, _, _}:
+    case X{_, cs, _, _, _, _, _, _}:
       has(cs, c)
 
 def x.is_freed(x: X, +c: U32) -> Bool:
   match x:
-    case X{_, _, cs, _, _, _}:
+    case X{_, _, cs, _, _, _, _, _}:
       has(cs, c)
 
 def x.freed(l: L.Link, +x: X, c: U32) -> Bool:
   of(l, c, y => there(U32, L.Call.root(y), (+r) => x.is_freed(x, r)))
 
+def x.outs(x: X, +c: U32) -> Bool:
+  match x:
+    case X{_, _, _, cs, _, _, _, _}:
+      has(cs, c)
+
 def x.parts(x: X, +c: U32) -> Bool:
   match x:
-    case X{_, _, _, cs, _, _}:
+    case X{_, _, _, _, cs, _, _, _}:
+      has(cs, c)
+
+def x.bares(x: X, +c: U32) -> Bool:
+  match x:
+    case X{_, _, _, _, _, cs, _, _}:
       has(cs, c)
 
 def x.over(x: X, +w: L.Who) -> Bool:
   match x:
-    case X{_, _, _, _, m, _}:
+    case X{_, _, _, _, _, _, m, _}:
       is_who(m, w)
 
 def x.dies(x: X, +w: L.Who) -> Bool:
   match x:
-    case X{_, _, _, _, _, m}:
+    case X{_, _, _, _, _, _, _, m}:
       is_who(m, w)
 
 # What holds for a side v and the numbers c, k and r

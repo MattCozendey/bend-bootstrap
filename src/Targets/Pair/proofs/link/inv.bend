@@ -301,49 +301,59 @@ def g.less(+g: Ranks(), a: U32, b: U32) -> Bool:
 # -----------------------------
 #
 # In the middle of a step. stops: calls that nobody needs, still to be stopped. tidies: calls that are over, still to be taken out. freed: roots
-# whose calls outside are gone, still to be stopped. parts: calls whose parent does not list them any longer, still to be closed. over: a side whose wait
-# ends with the row that is made now. dies: a side that is ending
+# whose calls outside are gone, still to be stopped. outs: calls outside, still to be freed. parts: calls whose parent does not list them any longer, still to be closed. bares: calls
+# whose parts are gone. over: a side whose wait ends with the row that is made now. dies: a side that is ending
 
 type X is Data:
-  X{stops: L.Us(), tidies: L.Us(), freed: L.Us(), parts: L.Us(), over: Maybe<&2, L.Who>, dies: Maybe<&2, L.Who>}
+  X{stops: L.Us(), tidies: L.Us(), freed: L.Us(), outs: L.Us(), parts: L.Us(), bares: L.Us(), over: Maybe<&2, L.Who>, dies: Maybe<&2, L.Who>}
 
 def X.none() -> X:
-  X{Nil{}, Nil{}, Nil{}, Nil{}, None{}, None{}}
+  X{Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, None{}, None{}}
 
 def is_who(m: Maybe<&2, L.Who>, +w: L.Who) -> Bool:
   there(L.Who, m, v => L.Who.is_same(v, w))
 
 def x.stops(x: X, +c: U32) -> Bool:
   match x:
-    case X{cs, _, _, _, _, _}:
+    case X{cs, _, _, _, _, _, _, _}:
       has(cs, c)
 
 def x.tidies(x: X, +c: U32) -> Bool:
   match x:
-    case X{_, cs, _, _, _, _}:
+    case X{_, cs, _, _, _, _, _, _}:
       has(cs, c)
 
 def x.is_freed(x: X, +c: U32) -> Bool:
   match x:
-    case X{_, _, cs, _, _, _}:
+    case X{_, _, cs, _, _, _, _, _}:
       has(cs, c)
 
 def x.freed(l: L.Link, +x: X, c: U32) -> Bool:
   of(l, c, y => there(U32, L.Call.root(y), (+r) => x.is_freed(x, r)))
 
+def x.outs(x: X, +c: U32) -> Bool:
+  match x:
+    case X{_, _, _, cs, _, _, _, _}:
+      has(cs, c)
+
 def x.parts(x: X, +c: U32) -> Bool:
   match x:
-    case X{_, _, _, cs, _, _}:
+    case X{_, _, _, _, cs, _, _, _}:
+      has(cs, c)
+
+def x.bares(x: X, +c: U32) -> Bool:
+  match x:
+    case X{_, _, _, _, _, cs, _, _}:
       has(cs, c)
 
 def x.over(x: X, +w: L.Who) -> Bool:
   match x:
-    case X{_, _, _, _, m, _}:
+    case X{_, _, _, _, _, _, m, _}:
       is_who(m, w)
 
 def x.dies(x: X, +w: L.Who) -> Bool:
   match x:
-    case X{_, _, _, _, _, m}:
+    case X{_, _, _, _, _, _, _, m}:
       is_who(m, w)
 
 # What holds for a side v and the numbers c, k and r
@@ -500,6 +510,22 @@ def is.item(+l: L.Link, +d: Items(), -g: Ranks(), -x: X, -v: L.Who, +c: U32, -k:
 def is.kids(+l: L.Link, +d: Items(), -g: Ranks(), -x: X, -v: L.Who, +c: U32, +k: U32, -r: U32) -> Bool:
   Tt.so(l.kid(l, c, k), (l.node(l, k) && d.value(d, k)))
 
+# what is to be stopped is open, or is to be taken out
+def is.ends(+l: L.Link, -d: Items(), -g: Ranks(), +x: X, -v: L.Who, +c: U32, -k: U32, -r: U32) -> Bool:
+  Tt.so(x.stops(x, c), (c.open(l, c) || (x.tidies(x, c) || Bool.not(c.has(l, c)))))
+
+# who offered a call that is to be closed does not wait for it by its name
+def is.offs(+l: L.Link, -d: Items(), -g: Ranks(), +x: X, +v: L.Who, +c: U32, -k: U32, -r: U32) -> Bool:
+  Tt.so((x.parts(x, c) && (c.from(l, c, v) && s.named(l, v, c))), (s.runs(l, v) || x.over(x, v)))
+
+# the calls outside of a root that is freed are still to be freed
+def is.outs(+l: L.Link, -d: Items(), -g: Ranks(), +x: X, -v: L.Who, +c: U32, +k: U32, -r: U32) -> Bool:
+  Tt.so((x.is_freed(x, c) && c.away(l, c, k)), x.outs(x, k))
+
+# a call that is over lists nothing
+def is.bares(+l: L.Link, -d: Items(), -g: Ranks(), +x: X, -v: L.Who, +c: U32, +k: U32, -r: U32) -> Bool:
+  Tt.so(x.bares(x, c), Bool.not(c.part(l, c, k)))
+
 def no(b: Bool, n: U32, rest: L.Us()) -> L.Us():
   match b:
     case True{}:
@@ -511,12 +537,12 @@ def no(b: Bool, n: U32, rest: L.Us()) -> L.Us():
 def fails.at(+l: L.Link, +d: Items(), +g: Ranks(), +x: X, y: Spots) -> L.Us():
   match y:
     case Spots{+v, +c, +k, +r}:
-      no(is.lives(l, d, g, x, v, c, k, r), 0, no(is.own(l, d, g, x, v, c, k, r), 1, no(is.top(l, d, g, x, v, c, k, r), 2, no(is.rooted(l, d, g, x, v, c, k, r), 3, no(is.parent(l, d, g, x, v, c, k, r), 4, no(is.main(l, d, g, x, v, c, k, r), 5, no(is.ticket(l, d, g, x, v, c, k, r), 6, no(is.names(l, d, g, x, v, c, k, r), 7, no(is.work(l, d, g, x, v, c, k, r), 8, no(is.under(l, d, g, x, v, c, k, r), 9, no(is.listed(l, d, g, x, v, c, k, r), 10, no(is.from_root(l, d, g, x, v, c, k, r), 11, no(is.rank(l, d, g, x, v, c, k, r), 12, no(is.parts(l, d, g, x, v, c, k, r), 13, no(is.away(l, d, g, x, v, c, k, r), 14, no(is.root(l, d, g, x, v, c, k, r), 15, no(is.submit(l, d, g, x, v, c, k, r), 16, no(is.cancel(l, d, g, x, v, c, k, r), 17, no(is.heard(l, d, g, x, v, c, k, r), 18, no(is.first(l, d, g, x, v, c, k, r), 19, no(is.near(l, d, g, x, v, c, k, r), 20, no(is.goes(l, d, g, x, v, c, k, r), 21, no(is.stopped(l, d, g, x, v, c, k, r), 22, no(is.silent(l, d, g, x, v, c, k, r), 23, no(is.named(l, d, g, x, v, c, k, r), 24, no(is.awaits(l, d, g, x, v, c, k, r), 25, no(is.dead(l, d, g, x, v, c, k, r), 26, no(is.word(l, d, g, x, v, c, k, r), 27, no(is.key_node(l, d, g, x, v, c, k, r), 28, no(is.cell_node(l, d, g, x, v, c, k, r), 29, no(is.node_cell(l, d, g, x, v, c, k, r), 30, no(is.call_node(l, d, g, x, v, c, k, r), 31, no(is.answer_node(l, d, g, x, v, c, k, r), 32, no(is.offer(l, d, g, x, v, c, k, r), 33, no(is.value(l, d, g, x, v, c, k, r), 34, no(is.item(l, d, g, x, v, c, k, r), 35, no(is.kids(l, d, g, x, v, c, k, r), 36, Nil{})))))))))))))))))))))))))))))))))))))
+      no(is.lives(l, d, g, x, v, c, k, r), 0, no(is.own(l, d, g, x, v, c, k, r), 1, no(is.top(l, d, g, x, v, c, k, r), 2, no(is.rooted(l, d, g, x, v, c, k, r), 3, no(is.parent(l, d, g, x, v, c, k, r), 4, no(is.main(l, d, g, x, v, c, k, r), 5, no(is.ticket(l, d, g, x, v, c, k, r), 6, no(is.names(l, d, g, x, v, c, k, r), 7, no(is.work(l, d, g, x, v, c, k, r), 8, no(is.under(l, d, g, x, v, c, k, r), 9, no(is.listed(l, d, g, x, v, c, k, r), 10, no(is.from_root(l, d, g, x, v, c, k, r), 11, no(is.rank(l, d, g, x, v, c, k, r), 12, no(is.parts(l, d, g, x, v, c, k, r), 13, no(is.away(l, d, g, x, v, c, k, r), 14, no(is.root(l, d, g, x, v, c, k, r), 15, no(is.submit(l, d, g, x, v, c, k, r), 16, no(is.cancel(l, d, g, x, v, c, k, r), 17, no(is.heard(l, d, g, x, v, c, k, r), 18, no(is.first(l, d, g, x, v, c, k, r), 19, no(is.near(l, d, g, x, v, c, k, r), 20, no(is.goes(l, d, g, x, v, c, k, r), 21, no(is.stopped(l, d, g, x, v, c, k, r), 22, no(is.silent(l, d, g, x, v, c, k, r), 23, no(is.named(l, d, g, x, v, c, k, r), 24, no(is.awaits(l, d, g, x, v, c, k, r), 25, no(is.dead(l, d, g, x, v, c, k, r), 26, no(is.word(l, d, g, x, v, c, k, r), 27, no(is.key_node(l, d, g, x, v, c, k, r), 28, no(is.cell_node(l, d, g, x, v, c, k, r), 29, no(is.node_cell(l, d, g, x, v, c, k, r), 30, no(is.call_node(l, d, g, x, v, c, k, r), 31, no(is.answer_node(l, d, g, x, v, c, k, r), 32, no(is.offer(l, d, g, x, v, c, k, r), 33, no(is.value(l, d, g, x, v, c, k, r), 34, no(is.item(l, d, g, x, v, c, k, r), 35, no(is.kids(l, d, g, x, v, c, k, r), 36, no(is.ends(l, d, g, x, v, c, k, r), 37, no(is.offs(l, d, g, x, v, c, k, r), 38, no(is.outs(l, d, g, x, v, c, k, r), 39, no(is.bares(l, d, g, x, v, c, k, r), 40, Nil{})))))))))))))))))))))))))))))))))))))))))
 
 def Local(-l: L.Link, -d: Items(), -g: Ranks(), -x: X, y: Spots) -> Data:
   match y:
     case Spots{+v, +c, +k, +r}:
-      K.P2({is.lives(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.own(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.top(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.rooted(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.parent(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.main(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.ticket(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.names(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.work(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.under(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.listed(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.from_root(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.rank(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.parts(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.away(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.root(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.submit(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.cancel(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.heard(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.first(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.near(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.goes(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.stopped(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.silent(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.named(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.awaits(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.dead(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.word(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.key_node(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.cell_node(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.node_cell(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.call_node(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.answer_node(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.offer(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.value(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.item(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.kids(l, d, g, x, v, c, k, r) == True{} : Bool}, Unit)))))))))))))))))))))))))))))))))))))
+      K.P2({is.lives(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.own(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.top(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.rooted(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.parent(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.main(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.ticket(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.names(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.work(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.under(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.listed(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.from_root(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.rank(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.parts(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.away(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.root(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.submit(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.cancel(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.heard(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.first(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.near(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.goes(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.stopped(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.silent(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.named(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.awaits(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.dead(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.word(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.key_node(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.cell_node(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.node_cell(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.call_node(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.answer_node(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.offer(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.value(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.item(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.kids(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.ends(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.offs(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.outs(l, d, g, x, v, c, k, r) == True{} : Bool}, K.P2({is.bares(l, d, g, x, v, c, k, r) == True{} : Bool}, Unit)))))))))))))))))))))))))))))))))))))))))
 
 # The tables of the talk of a role w
 # ----------------------------------

@@ -33,7 +33,7 @@ ATOMS={
  'Of':('ld','I.d.offer({0}, {1}, {2})'),'Avok':('ld','I.d.answer({0}, {1}, {2})'),
  'It':('d','I.d.item({0}, {1})'),'Vl':('d','I.d.value({0}, {1})'),
  # what is allowed for a while
- 'Xs':('x','I.x.stops({0}, {1})'),'Xt':('x','I.x.tidies({0}, {1})'),'Xr':('lx','I.x.freed({0}, {1}, {2})'),'Xp':('x','I.x.parts({0}, {1})'),'Xo':('x','I.x.over({0}, {1})'),'Xd':('x','I.x.dies({0}, {1})'),
+ 'Xs':('x','I.x.stops({0}, {1})'),'Xt':('x','I.x.tidies({0}, {1})'),'Xr':('lx','I.x.freed({0}, {1}, {2})'),'Xp':('x','I.x.parts({0}, {1})'),'Xo':('x','I.x.over({0}, {1})'),'Xd':('x','I.x.dies({0}, {1})'),'Xf':('x','I.x.is_freed({0}, {1})'),'Xa':('x','I.x.outs({0}, {1})'),'Xb':('x','I.x.bares({0}, {1})'),
   'Lw':('g','I.g.less({0}, {1}, {2})'),
  'E':('','U32.is_eq({0}, {1})'),'W':('','L.Who.is_same({0}, {1})'),
 }
@@ -80,6 +80,10 @@ CL=[
  ('value','that of an answer says a value',so(P(c),a('Avok',c))),
  ('item','each block says something',so(a('Nd',c),a('It',c))),
  ('kids','the children of a block are there, and are values',so(a('Kd',c,k),an(a('Nd',k),a('Vl',k)))),
+ ('ends','what is to be stopped is open, or is to be taken out',so(a('Xs',c),orr(O(c),a('Xt',c),no(P(c))))),
+ ('offs','who offered a call that is to be closed does not wait for it by its name',so(an(a('Xp',c),a('F',c,v),a('Nm',v,c)),orr(a('Rn',v),a('Xo',v)))),
+ ('outs','the calls outside of a root that is freed are still to be freed',so(an(a('Xf',c),a('Aw',c,k)),a('Xa',k))),
+ ('bares','a call that is over lists nothing',so(a('Xb',c),no(a('Pt',c,k)))),
 ]
 def bend(f,st):  # st: names of the states: dict l,d,x
     if f[0]=='a':
