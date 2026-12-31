@@ -116,7 +116,9 @@ import ./Compiler/Runtime/proofs/lane_scan.bend as LaneScan
 import ./Compiler/Runtime/proofs/lane_gathered.bend as LaneGathered
 import ./Compiler/Runtime/proofs/lane_tidied.bend as LaneTidied
 import ./Compiler/Runtime/proofs/lane_real.bend as LaneReal
+import ./Compiler/Runtime/proofs/lane_outside.bend as LaneOutside
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
+import ./Targets/Spirv/Build/proofs/lanes_outside.bend as LanesOutside
 import ./Targets/Spirv/Build/proofs/lanes_real_code.bend as LanesRealCode
 import ./Targets/Spirv/Build/proofs/lanes_last.bend as LanesLast
 import ./Targets/Spirv/Build/proofs/lanes_main_proof.bend as LanesMain
