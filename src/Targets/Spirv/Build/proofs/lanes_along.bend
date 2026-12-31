@@ -12,7 +12,7 @@ import ../../Model/shared/memory.bend as Mm
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_track.bend as Tr
-import ./lanes_turns.bend as Tu
+import ./lanes_turns_way.bend as Tu
 
 def Goal() -> Type:
   S.Cpu -> Mm.Buffers -> Data

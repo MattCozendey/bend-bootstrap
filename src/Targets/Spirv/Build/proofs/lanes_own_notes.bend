@@ -1,13 +1,20 @@
 # What a lane noted since its call, as a list of writes
 # =====================================================
 #
-# LEMMA notes: Notes.put of lanes_now.bend is Puts of lanes_own_view.bend. With it `turn` of lanes_see.bend speaks of the notes of a lane.
+# LEMMA notes: Notes.put of lanes_now.bend is Puts of lanes_own_view.bend. LEMMA turn: so one turn of the plain machine on the buffers w of the walk is one on what the lane sees, when it touches only words
+# that are the same on both sides; and the notes on its end are what the lane then sees. It is for each code: the turn of the machine, and that of the lane.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../Model/shared/memory.bend as Mm
+import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/proofs/together.bend as T
+import ../../Machine/proofs/together_exp.bend as Xt
+import ../../Machine/proofs/together_law.bend as Tl
+import ../../Machine/proofs/like_code.bend as Lc
 import ../../Machine/proofs/note_code.bend as Nc
+import ../../Machine/proofs/group.bend as Sl
 import ../../Link/proofs/state.bend as Ls
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ./lanes_state.bend as S

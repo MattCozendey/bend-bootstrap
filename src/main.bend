@@ -678,6 +678,10 @@ import ./Targets/Spirv/Build/proofs/lanes_host.bend as LanesHost
 import ./Targets/Spirv/Build/proofs/lanes_link.bend as SpirvLanesLink
 import ./Targets/Spirv/Build/proofs/lanes_turns_real.bend as SpirvLanesTurnsReal
 import ./Targets/Spirv/Build/proofs/lanes_real_book.bend as SpirvLanesRealBook
+import ./Targets/Spirv/Build/proofs/lane_called.bend as SpirvLaneCalled
+import ./Targets/Spirv/Build/proofs/lanes_along.bend as SpirvLanesAlong
+import ./Targets/Spirv/Build/proofs/lanes_boot_open.bend as SpirvLanesBootOpen
+import ./Targets/Spirv/Build/proofs/lanes_solo_serve.bend as SpirvLanesSoloServe
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
