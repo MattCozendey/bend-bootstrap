@@ -19,7 +19,9 @@ STATE OF 1, 4, 2 (all in src/Targets/shared/roles/proofs; the small books of han
   STILL OWED for these laws, not proven:
     Has(New(q), Fix.bs(x)) of role_call.bend: role_has.bend proves it (a_role_has_the_blocks) for a role with the start st and stubs, and the homes ps and more.
       That Fix.bs(x) of a real role has this form is part of lemma 5.
-    Tail.call(u) == Some{d} for the calls eval, apply and call: law block gives it, Round.next and Round.pass of sim_round.bend do not.
+    The calls eval, apply and call: next_call.bend says which call follows, in any blocks (the_next_call), so for the source too. OPEN: that the call which
+      the low language makes in law round is this one. Round.next and Round.pass would have to say it; the text of a law gets stronger, so the supervisor decides.
+  JUDGED: the whole book at 2e91ee2f, 111,966 of 111,966 defs. next_call.bend came after it: small book 281 of 281.
     A value that goes to a frame with an offer (Now.start is None): the hook, lemma 13.
 
 THE OPEN LEMMAS OF THE SIMULATION (P3, P4, P5 of the law Role.is_right in src/Targets/Pair/role.bend). Sizes are guesses, in lines.

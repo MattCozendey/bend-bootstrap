@@ -110,6 +110,7 @@ import ./Targets/shared/roles/proofs/row_bytes.bend as RolesRowBytes
 import ./Targets/shared/roles/proofs/role_call.bend as RolesRoleCall
 import ./Targets/shared/roles/proofs/cut_place.bend as RolesCutPlace
 import ./Targets/shared/roles/proofs/role_has.bend as RolesRoleHas
+import ./Targets/shared/roles/proofs/next_call.bend as RolesNextCall
 import ./Targets/shared/roles/proofs/commands_evict.bend as RolesCommandsEvict
 import ./Targets/shared/roles/proofs/commands_kids.bend as RolesCommandsKids
 import ./Targets/shared/roles/proofs/talk_held.bend as RolesTalkHeld
