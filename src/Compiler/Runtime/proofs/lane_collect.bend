@@ -83,14 +83,18 @@ def Fits(+y: Rt.Layout, +q: R.Places, r: Sp.Regs, +new: Spots(), +old: Spots()) 
 
 # what does not change: the places and the registers of the lane, the shown cells, which are apart from its words, and the place w of the number of frames, 960 words before its base
 def Place(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +w: Nat, +most: Nat) -> Data:
-  Sp.And(Sp.And(R.Placed(us, q), Sp.And({Nt.Wds.get(us, 6n) == Some{Nt.Wd.num{0n}} : Maybe<&2, Nt.Wd>}, {Nt.Wds.get(us, 11n) == Some{Nt.Wd.adr{Nat.add(Rl.Watch.back(), w)}} : Maybe<&2, Nt.Wd>})),
+  Sp.And(Sp.And(R.Placed(us, q), Sp.And({Nt.Wds.get(us, 6n) == Some{Nt.Wd.num{0n}} : Maybe<&2, Nt.Wd>}, Sp.And({Nt.Wds.get(us, 11n) == Some{Nt.Wd.adr{Nat.add(Rl.Watch.back(), w)}} : Maybe<&2, Nt.Wd>}, {Nt.Wds.get(us, 12n) == Some{Nt.Wd.adr{Lm.Old(q)}} : Maybe<&2, Nt.Wd>}))),
     Sp.And(Lm.Alone(lq, y, q), Sp.And(Sp.And(Sp.Le(4n, w), Sp.And(Sp.Le(Nat.add(Rl.Watch.back(), w), Lm.Start(q)), Sp.And(Rv.Before(y, q), Sp.Le(1n+Rt.Layout.start(y), Lm.Old(q))))),
       Sp.And(Sp.And(Sh.Cells(ks), Sh.High(ks)), Sp.And(Hp.Spots.apart(ks, w, Rl.Watch.back()), Sm.Spots.far(ks, Lm.Start(q), Nat.add(Rt.Layout.spare(y), Lm.Lim(q)), Lm.Old(q), most))))))
 
 # what does: the frames at 1 + w hold the trees zs, the word at w is their number, that at 959 + w is x, and the words ws hold the trees xs
+# all but where the cells and the registers are
+def State(+y: Rt.Layout, +lq: Sp.Lim, +ks: Spots(), +w: Nat, +x: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words(), +xs: Sp.Tree, +zs: Sp.Tree) -> Data:
+  Sp.And({Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(Sp.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)), Sp.And(Sp.Lim.fits(y, lq, Lm.St(m, r, g, Nil{}), r),
+    Sp.And(Lc.Marks(m, w, Sp.Tree.count(zs), x), Sp.And(Sh.Sees.list(zs, m, new, old, ks, 1n+w), Sees.all(xs, m, new, old, ks, ws)))))))
+
 def Space(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +w: Nat, +x: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words(), +xs: Sp.Tree, +zs: Sp.Tree) -> Data:
-  Sp.And(Fits(y, q, r, new, old), Sp.And({Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(Sp.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)), Sp.And(Sp.Lim.fits(y, lq, Lm.St(m, r, g, Nil{}), r),
-    Sp.And(Lc.Marks(m, w, Sp.Tree.count(zs), x), Sp.And(Sh.Sees.list(zs, m, new, old, ks, 1n+w), Sees.all(xs, m, new, old, ks, ws))))))))
+  Sp.And(Fits(y, q, r, new, old), State(y, lq, ks, w, x, m, r, g, new, old, ws, xs, zs))
 
 # The end
 # -------
@@ -113,8 +117,8 @@ def End.is(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +w: Nat, +x: 
       Sp.And(Space(y, q, lq, ks, w, x, m, r, g, Nil{}, cs, vs, ys, fs), Sp.And(Sp.Regs.room(r, a), Sp.And(En.Grown(g0, g), Sp.And(Sh.Stays(ks, m0, m),
         Sp.And(Ke.Flat.kept(Nt.Mem.get(m, Nt.Flat.at()), Hp.Eng.max(g0), ds, Li.Tree.app(xs, Keep(x, xs, zs)), Li.Tree.app(ys, fs)),
           Hp.Ex(Gw.Steps(), ss => Sp.And(Went.all(xs, ss, m0, ws, m, vs), Gw.Went.at(Keep(x, xs, zs), ss, m0, Sp.At.list{1n+w}, m, Sp.At.list{1n+w}))))))))
-    case End.full{_, _, +g}:
-      Sp.And(En.Grown(g0, g), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, En.Stopped(y, g0, g)))
+    case End.full{+m, _, +g}:
+      Sp.And(En.Grown(g0, g), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, Sp.And(En.Stopped(y, g0, g), Sh.Stays(ks, m0, m))))
 
 def Collect(+k: Nat, +n: Nat, +ws: Words(), +a: Nat, +f: Nt.Fn, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +us: Words(), +fs: List<&2, Nt.Fun>) -> Nt.Res:
   Sp.Fn.run(k, Nt.Fn.rt{Sel.Rt.collect(n)}, Lc.Ls(ws, a, f, Nil{}), Lm.St(m, r, g, us), fs)

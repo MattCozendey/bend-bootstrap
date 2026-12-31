@@ -53,18 +53,18 @@ def Slack8() -> U32:
 
 # what is written, with the old space at o
 def Frozen(+o: U32, cs: St.Stores()) -> St.Stores():
-  Con{St.Store{0, 26, U32.add(o, Slack8())}, Con{St.Store{0, 22, U32.add(o, Slack8())}, Con{St.Store{0, 24, o}, Con{St.Store{0, 20, o}, Con{St.Store{0, 42, o}, cs}}}}}
+  Con{St.Store{0, 26, U32.add(o, Slack8())}, Con{St.Store{0, 22, U32.add(o, Slack8())}, Con{St.Store{0, 24, o}, Con{St.Store{0, 20, o}, Con{St.Store{0, 56, o}, Con{St.Store{0, 42, o}, cs}}}}}}
 
 def Frozen.vars(+o: U32, us: Le.Sets()) -> Le.Sets():
   Con{Le.Known{G.T(), U32.add(o, Slack8())}, Con{Le.Known{G.T(), o}, us}}
 
 def Freeze.rest() -> Sh.Code:
-  Ma.Put(0, Ma.K(G.Reg.old()), Ma.V(G.T()), Ma.Put(0, Ma.K(20), Ma.V(G.T()), Ma.Put(0, Ma.K(24), Ma.V(G.T()), Ma.Let(G.T(), Ma.Add(Ma.V(G.T()), Ma.K(Slack8())), Ma.Put(0, Ma.K(22), Ma.V(G.T()), Ma.Put(0, Ma.K(26), Ma.V(G.T()), Ma.End()))))))
+  Ma.Put(0, Ma.K(G.Reg.old()), Ma.V(G.T()), Ma.Put(0, Ma.K(G.Reg.slide()), Ma.V(G.T()), Ma.Put(0, Ma.K(20), Ma.V(G.T()), Ma.Put(0, Ma.K(24), Ma.V(G.T()), Ma.Let(G.T(), Ma.Add(Ma.V(G.T()), Ma.K(Slack8())), Ma.Put(0, Ma.K(22), Ma.V(G.T()), Ma.Put(0, Ma.K(26), Ma.V(G.T()), Ma.End())))))))
 
 # LAW: the old space starts and ends at o, where the word e says
 def freeze(+e: Sh.Exp, +n: U32, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +bs: Mm.Buffers, +o: U32, +r: Le.Room(vs), +g: Le.Yes(Le.Sets.ok(us)), +t: St.There(Frozen(o, cs), bs), h: {Ro.Ev(e, n, us, vs, cs, bs) == Some{o} : Maybe<&2, U32>}) ->
   {Me.Code.run(G.Freeze(e), n, 0, 0, Le.Puts(us, vs), St.After(cs, bs)) == Some{Me.St{Le.Puts(Frozen.vars(o, us), vs), St.After(Frozen(o, cs), bs)}} : Maybe<&2, Me.St>}:
-  (_, (_, (_, (_, (_, +t0))))) = t
+  (_, (_, (_, (_, (_, (_, +t0)))))) = t
   Equal.trans(Maybe<&2, Me.St>, Me.Code.run(G.Freeze(e), n, 0, 0, Le.Puts(us, vs), St.After(cs, bs)), Me.Code.run(Freeze.rest(), n, 0, 0, Le.Puts(Con{Le.Known{G.T(), o}, us}, vs), St.After(cs, bs)),
     Some{Me.St{Le.Puts(Frozen.vars(o, us), vs), St.After(Frozen(o, cs), bs)}},
     Ro.set(G.T(), e, Freeze.rest(), n, us, vs, cs, bs, o, r, g, t0, h),
@@ -92,7 +92,7 @@ def Known(+rel: U32) -> Le.Sets():
 def clean(+n: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, +rel: U32, +p: U32, +l: U32, +o: U32, +r: Le.Room(vs), +t: St.There(Cleaned(p, l, o, rel), bs),
   hp: Read(bs, G.Reg.start(), p), hl: Read(bs, G.Reg.lim(), l), ho: Read(bs, G.Reg.old(), o), +c: {U32.is_le(64, U32.add(rel, G.At.copy())) == True{} : Bool}, +f: {U32.is_le(64, U32.add(rel, G.At.follow())) == True{} : Bool}) ->
   {Me.Code.run(G.Clean(), n, 0, 0, Le.Puts(Known(rel), vs), bs) == Some{Me.St{Le.Puts(Frozen.vars(o, Known(rel)), vs), St.After(Cleaned(p, l, o, rel), bs)}} : Maybe<&2, Me.St>}:
-  (_, (_, (_, (_, (_, (+i4, (+i3, (+i2, (+i1, _))))))))) = t
+  (_, (_, (_, (_, (_, (_, (+i4, (+i3, (+i2, (+i1, _)))))))))) = t
   +us = Known(rel)
   +vz = Le.Puts(us, vs)
   +e = G.Reg(G.Reg.old())
@@ -130,8 +130,8 @@ def Adr(+bs: Mm.Buffers, +i: Nat, +a: Nat) -> Data:
 
 def adr.has(n: Lr.Nums, +a: Nat, +bs: Mm.Buffers, +i: Nat, l: Low(a), h: Adr(bs, i, a)) -> Ls.Has(n, Nt.Wd.adr{a}, bs, 0, i):
   match n l:
-    case Lr.Nums{+ps, +ls} Tuple{f, z}:
-      (Cd.Low8(a), (0, ((Bo.adr.ok(Lr.Nums{ps, ls}, a, f), ({==}, Equal.sym(U32, U32.shrn(U32.from_nat(a), Nms.n29()), 0, z))), h)))
+    case Lr.Nums{+ps, +ls, +ms} Tuple{f, z}:
+      (Cd.Low8(a), (0, ((Bo.adr.ok(Lr.Nums{ps, ls, ms}, a, f), ({==}, Equal.sym(U32, U32.shrn(U32.from_nat(a), Nms.n29()), 0, z))), h)))
 
 def skip(+p: U32, +l: U32, +rel: U32, +bs: Mm.Buffers, +i: U32, +x: U32, +c: {U32.is_le(64, U32.add(rel, G.At.copy())) == True{} : Bool}, +f: {U32.is_le(64, U32.add(rel, G.At.follow())) == True{} : Bool}, +low: {U32.is_le(64, i) == False{} : Bool},
   h: {St.Get([St.Store{0, 18, l}, St.Store{0, 16, p}], bs, 0, i) == Some{x} : Maybe<&2, U32>}) -> {St.Get(Begun(p, l, rel), bs, 0, i) == Some{x} : Maybe<&2, U32>}:
@@ -141,7 +141,7 @@ def skip(+p: U32, +l: U32, +rel: U32, +bs: Mm.Buffers, +i: U32, +x: U32, +c: {U3
   h
 
 def frozen.not(+o: U32, +cs: St.Stores(), +i: U32, a: {St.Not(Frozen(o, Nil{}), 0, i) == True{} : Bool}, b: {St.Not(cs, 0, i) == True{} : Bool}) -> {St.Not(Frozen(o, cs), 0, i) == True{} : Bool}:
-  %Equal.sym(Bool, St.Not(cs, 0, i), True{}, b) : {Bool.and(Bool.not(U32.is_eq(26, i)), Bool.and(Bool.not(U32.is_eq(22, i)), Bool.and(Bool.not(U32.is_eq(24, i)), Bool.and(Bool.not(U32.is_eq(20, i)), Bool.and(Bool.not(U32.is_eq(42, i)), _))))) == True{} : Bool}
+  %Equal.sym(Bool, St.Not(cs, 0, i), True{}, b) : {Bool.and(Bool.not(U32.is_eq(26, i)), Bool.and(Bool.not(U32.is_eq(22, i)), Bool.and(Bool.not(U32.is_eq(24, i)), Bool.and(Bool.not(U32.is_eq(20, i)), Bool.and(Bool.not(U32.is_eq(56, i)), Bool.and(Bool.not(U32.is_eq(42, i)), _)))))) == True{} : Bool}
   a
 
 # what the lane has before it begins: where its places are, and that the high halves of its registers are those of addresses. Nothing else is known of hp, lim, from, to, top and full

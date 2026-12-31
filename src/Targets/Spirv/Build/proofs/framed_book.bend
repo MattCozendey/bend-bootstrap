@@ -2,7 +2,7 @@
 # ======================================================
 #
 # The laws of the builder say that each frame has a block in its object (../../../../Compiler/Drive/proofs/prog_land.bend). So the
-# premise of hoisting holds for each book (Sp.Books.are_framed), and a turn of a hoisted book goes as the turn that it had.
+# premise of hoisting holds for each book (Sp.Books.are_framed), and a turn that goes early does what the turn of the program does.
 
 import Base
 import ../../../../Compiler/shared.bend as Cfg
@@ -23,6 +23,7 @@ import ../../../../Compiler/Select/proofs/join_spec.bend as J
 import ./hoist_spec.bend as H
 import ./framed_better.bend as Be
 import ./framed_spec.bend as Sp
+import ./hoist_both.bend as Hb
 import ./hoist_run.bend as Hr
 import ../../../../Compiler/Drive/proofs/prog_whole.bend as Ph
 import ../../../../Compiler/Select/proofs/better.bend as Bt
@@ -190,8 +191,9 @@ def framed(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt
 def books(~limits: Cfg.Limits) -> Sp.Books.are_framed(~limits):
   +n => +ds => +hs => framed(~limits, n, ds, hs)
 
-# LAW: a turn of the hoisted program of a book goes as the turn of the program, for each number of steps
-def follow(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +small: {Nat.is_lt(Bp.Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(~limits, n, ds, hs), +k: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +m: Nat) ->
-  H.Follows(J.Prog.join(~limits, Bp.Book.prog(~limits, n, ds, hs)), H.Goes(m, H.Old(J.Prog.join(~limits, Bp.Book.prog(~limits, n, ds, hs))), k, i), m, k, i):
+# LAW: a turn of the program of a book with both versions of its blocks, with any choice in each step, does what the program does
+def follow(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +small: {Nat.is_lt(Bp.Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(~limits, n, ds, hs),
+  +k: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +gos: List<&2, Bool>) ->
+  Hb.Follows(J.Prog.join(~limits, Bp.Book.prog(~limits, n, ds, hs)), 0n, List.length(&2, Bool, gos), Fs.Turn.start(k, i), Hb.Run(gos, J.Prog.join(~limits, Bp.Book.prog(~limits, n, ds, hs)), Fl.Step.next{Fs.Turn.start(k, i)})):
   +p = J.Prog.join(~limits, Bp.Book.prog(~limits, n, ds, hs))
-  Hr.turns()(p, Bt.ok(~limits, Bp.Book.prog(~limits, n, ds, hs), Ph.law.of(~limits, n, ds, small, hs, ok)), framed(~limits, n, ds, hs), k, i, m)
+  Hr.turns()(p, Bt.ok(~limits, Bp.Book.prog(~limits, n, ds, hs), Ph.law.of(~limits, n, ds, small, hs, ok)), framed(~limits, n, ds, hs), k, i, gos)

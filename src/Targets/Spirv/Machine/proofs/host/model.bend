@@ -1,4 +1,6 @@
 import Base
+import ../../../../../Shared/proofs/kit.bend as K
+import ../../../../../Shared/proofs/u32.bend as U
 import ../../../../shared/outcome.bend as Oc
 import ../../../Model/impl.bend as Sv
 import ../../../Model/shared/memory.bend as Mm
@@ -105,10 +107,123 @@ def Ask(q: Maybe<&2, List<&2, Word(8n)>>, +m: Mm.Buffers, r: Rest) -> Cfg:
     case None{} _:
       Cfg.bad{}
 
+# WHICH HOST THERE IS. `most` is the most pages that it gives, and a buffer has fewer than 65536: a plain host. Two other numbers have a meaning only here, for a lane among others:
+# - Unasked(): the host of the first lane. It may give pages that the program did not ask for (./sure.bend), and no more than 65535 in all.
+# - 65536 and what is left: there is no host. The lanes besides the first one have none: the answer to each request for pages is 0, as Asked of ../../group.bend gives it, and no buffer grows.
+def Unasked() -> U32:
+  131072
+
+def Plain(most: U32) -> Bool:
+  U32.is_lt(most, 65536)
+
+def Gives(most: U32) -> Bool:
+  U32.is_eq(most, Unasked())
+
+# whether there is a host that may give pages
+def Has.host(+most: U32) -> Bool:
+  Plain(most) || Gives(most)
+
+# the most pages that it gives
+def Cap(+most: U32) -> U32:
+  Bool.pick(U32, Gives(most), 65535, most)
+
+# the most pages of a state of Native: those of the host, or what `most` has past 65536. A lane has a piece of the memory, and Native gives it no more pages than that piece has
+def Max(+most: U32) -> Nat:
+  Bool.pick(Nat, Has.host(most), U32.to_nat(Cap(most)), U32.to_nat(U32.sub(most, 65536)))
+
+# what the link says of the answers of the host (OpenAllTrue of ../../../Link/proofs/contracts.bend): whether there is a host; or nothing, when it may give pages unasked. The program computes how many pages it needs, some come
+# unasked, and then it asks for more than there is room for, although the pages that it needs in all would have room
+def Says.if(g: Bool, h: Bool) -> Maybe<&2, Bool>:
+  match g:
+    case True{}:
+      None{}
+    case False{}:
+      Some{h}
+
+def Says(+most: U32) -> Maybe<&2, Bool>:
+  Says.if(Gives(most), Has.host(most))
+
+def max.host(+most: U32, h: {Has.host(most) == True{} : Bool}) -> {U32.to_nat(Cap(most)) == Max(most) : Nat}:
+  %Equal.sym(Bool, Has.host(most), True{}, h) : {U32.to_nat(Cap(most)) == Bool.pick(Nat, _, U32.to_nat(Cap(most)), U32.to_nat(U32.sub(most, 65536))) : Nat}
+  {==}
+
+def plain.host(+most: U32, h: {Plain(most) == True{} : Bool}) -> {Has.host(most) == True{} : Bool}:
+  %Equal.sym(Bool, Plain(most), True{}, h) : {(_ || Gives(most)) == True{} : Bool}
+  {==}
+
+# a plain host gives only what the program asks for
+def plain.asked(b: Bool, +most: U32, +e: {Gives(most) == b : Bool}, +h: {Plain(most) == True{} : Bool}) -> {Gives(most) == False{} : Bool}:
+  match b:
+    case False{}:
+      e
+    case True{}:
+      K.ft({Gives(most) == False{} : Bool}, Equal.sym(Bool, False{}, True{}, (%U.u32.eq(most, Unasked(), e) : {Plain(_) == True{} : Bool}; h)))
+
+def plain.not(+most: U32, h: {Plain(most) == True{} : Bool}) -> {Gives(most) == False{} : Bool}:
+  plain.asked(Gives(most), most, {==}, h)
+
+# whatever a program does with a plain host, nothing is given unasked
+def plain.quiet(a: Bool, +most: U32, h: {Plain(most) == True{} : Bool}) -> {(a && Gives(most)) == False{} : Bool}:
+  match a:
+    case True{}:
+      plain.not(most, h)
+    case False{}:
+      {==}
+
+def plain.cap(+most: U32, h: {Plain(most) == True{} : Bool}) -> {Cap(most) == most : U32}:
+  %Equal.sym(Bool, Gives(most), False{}, plain.asked(Gives(most), most, {==}, h)) : {Bool.pick(U32, _, 65535, most) == most : U32}
+  {==}
+
+def max.plain(+most: U32, +h: {Plain(most) == True{} : Bool}) -> {U32.to_nat(most) == Max(most) : Nat}:
+  %plain.cap(most, h) : {U32.to_nat(_) == Max(most) : Nat}
+  max.host(most, plain.host(most, h))
+
+# a lane without a host gets nothing unasked
+def none.gives(a: Bool, b: Bool, h: {(a || b) == False{} : Bool}) -> {b == False{} : Bool}:
+  match a:
+    case True{}:
+      K.ft({b == False{} : Bool}, h)
+    case False{}:
+      h
+
+def none.quiet(a: Bool, +most: U32, h: {Has.host(most) == False{} : Bool}) -> {(a && Gives(most)) == False{} : Bool}:
+  match a:
+    case True{}:
+      none.gives(Plain(most), Gives(most), h)
+    case False{}:
+      {==}
+
+def plain.says(+most: U32, +h: {Plain(most) == True{} : Bool}) -> {Says(most) == Some{True{}} : Maybe<&2, Bool>}:
+  %Equal.sym(Bool, Gives(most), False{}, plain.not(most, h)) : {Says.if(_, Has.host(most)) == Some{True{}} : Maybe<&2, Bool>}
+  %Equal.sym(Bool, Has.host(most), True{}, plain.host(most, h)) : {Some{_} == Some{True{}} : Maybe<&2, Bool>}
+  {==}
+
+def Granted.if(b: Bool, +m: Mm.Buffers, a: U32, n: U32, x: Maybe<&2, Nat>, cap: U32) -> Maybe<&2, Mm.Buffers>:
+  match b:
+    case True{}:
+      Sv.Spirv.grow(m, a, n, x, cap)
+    case False{}:
+      Some{Sv.Spirv.with_control(m, 4, 0)}
+
+def Granted(+m: Mm.Buffers, +a: U32, +n: U32, +x: Maybe<&2, Nat>, +most: U32) -> Maybe<&2, Mm.Buffers>:
+  Granted.if(Has.host(most), m, a, n, x, Cap(most))
+
+def granted.cap(+m: Mm.Buffers, +a: U32, +n: U32, +x: Maybe<&2, Nat>, +most: U32, +h: {Has.host(most) == True{} : Bool}) -> {Granted(m, a, n, x, most) == Sv.Spirv.grow(m, a, n, x, Cap(most)) : Maybe<&2, Mm.Buffers>}:
+  %Equal.sym(Bool, Has.host(most), True{}, h) : {Granted.if(_, m, a, n, x, Cap(most)) == Sv.Spirv.grow(m, a, n, x, Cap(most)) : Maybe<&2, Mm.Buffers>}
+  {==}
+
+def granted.host(+m: Mm.Buffers, +a: U32, +n: U32, +x: Maybe<&2, Nat>, +most: U32, +h: {Plain(most) == True{} : Bool}) -> {Granted(m, a, n, x, most) == Sv.Spirv.grow(m, a, n, x, most) : Maybe<&2, Mm.Buffers>}:
+  %plain.cap(most, h) : {Granted(m, a, n, x, most) == Sv.Spirv.grow(m, a, n, x, _) : Maybe<&2, Mm.Buffers>}
+  granted.cap(m, a, n, x, most, plain.host(most, h))
+
+def granted.none(+m: Mm.Buffers, +a: U32, +n: U32, +x: Maybe<&2, Nat>, +most: U32, +h: {Has.host(most) == False{} : Bool}) -> {Granted(m, a, n, x, most) == Some{Sv.Spirv.with_control(m, 4, 0)} : Maybe<&2, Mm.Buffers>}:
+  %Equal.sym(Bool, Has.host(most), False{}, h) : {Granted.if(_, m, a, n, x, Cap(most)) == Some{Sv.Spirv.with_control(m, 4, 0)} : Maybe<&2, Mm.Buffers>}
+  {==}
+
 def Pages(m: Mm.Buffers, a: U32, n: U32, r: Rest, most: U32) -> Cfg:
   match r:
     case Rest{ts, +gs, xs, qs}:
-      Next.if(Sv.Spirv.grow(m, a, n, Sv.Spirv.answer(gs), most), Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs})
+      Next.if(Granted(m, a, n, Sv.Spirv.answer(gs), most), Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs})
 
 def Serve(s: U32, +m: Mm.Buffers, +a: U32, +n: U32, r: Rest, most: U32) -> Cfg:
   match s:

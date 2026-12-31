@@ -1,4 +1,5 @@
 import Base
+import ./valid.bend as Va
 import ../../../../Shared/proofs/kit.bend as K
 import ../../Model/shared/memory.bend as Mm
 import ../../../../Compiler/Names/impl.bend as Nm
@@ -39,17 +40,17 @@ import ../../../../Shared/proofs/nums.bend as Nu
 
 def bool.labels(n: Re.Nums, hb: Ln.Bools(Ex.Nums.ls(n))) -> Ob.BoolLabels(n):
   match n hb:
-    case Re.Nums{_, _} hb0:
+    case Re.Nums{_, _, _} hb0:
       hb0
 
 def bools.ok(n: Re.Nums, hb: Ln.Bools(Ex.Nums.ls(n))) -> Ts.BoolsOk(n):
   match n hb:
-    case Re.Nums{_, _} hb0:
+    case Re.Nums{_, _, _} hb0:
       hb0
 
 def labels.inj(n: Re.Nums, +hu: Ln.Inj(Ex.Nums.ls(n))) -> Ts.LabelsInj(n):
   match n hu:
-    case Re.Nums{_, +ls} +hu0:
+    case Re.Nums{_, +ls, +ms} +hu0:
       +j => +k => +x => hj => hk => h63 => Ln.inj.get(ls, j, k, x, hu0, hj, hk, h63)
 
 def compat.sym(x: Cd.Ref, y: Cd.Ref, h: Ex.Compat(x, y)) -> Ex.Compat(y, x):
@@ -304,7 +305,7 @@ def two.det(+m: Mm.Buffers, +b: U32, +i: U32, +l1: U32, +h1: U32, +l2: U32, +h2:
   (a2, b2) = t2
   (at.det(m, b, i, l1, l2, a1, a2), at.det(m, b, U32.add(i, 1), h1, h2, b1, b2))
 
-def reg.to_nat(k: Nat, h: Li.Le(1n+k, 8n)) -> {U32.to_nat(U32.add(8, U32.from_nat(k))) == Nat.add(8n, k) : Nat}:
+def reg.to_nat(k: Nat, h: Li.Le(1n+k, 24n)) -> {U32.to_nat(U32.add(8, U32.from_nat(k))) == Nat.add(8n, k) : Nat}:
   match k h:
     case 0n _: {==}
     case 1n _: {==}
@@ -314,7 +315,24 @@ def reg.to_nat(k: Nat, h: Li.Le(1n+k, 8n)) -> {U32.to_nat(U32.add(8, U32.from_na
     case 5n _: {==}
     case 6n _: {==}
     case 7n _: {==}
-    case 8n++p hf: K.ff({U32.to_nat(U32.add(8, U32.from_nat(8n+p))) == Nat.add(8n, 8n+p) : Nat}, hf)
+    case 8n _: {==}
+    case 9n _: {==}
+    case 10n _: {==}
+    case 11n _: {==}
+    case 12n _: {==}
+    case 13n _: {==}
+    case 14n _: {==}
+    case 15n _: {==}
+    case 16n _: {==}
+    case 17n _: {==}
+    case 18n _: {==}
+    case 19n _: {==}
+    case 20n _: {==}
+    case 21n _: {==}
+    case 22n _: {==}
+    case 23n _: {==}
+    case 24n++p h0:
+      K.ff({U32.to_nat(U32.add(8, U32.from_nat(24n+p))) == Nat.add(8n, 24n+p) : Nat}, h0)
 
 def Nat.drop8(n: Nat) -> Nat:
   match n:
@@ -322,7 +340,7 @@ def Nat.drop8(n: Nat) -> Nat:
     case _: 0n
 
 def reg.idx.inj(+k1: Nat, +k2: Nat, +ridx: U32,
-  h1: Li.Le(1n+k1, 8n), h2: Li.Le(1n+k2, 8n),
+  h1: {Va.Reg.is_valid(k1) == True{} : Bool}, h2: {Va.Reg.is_valid(k2) == True{} : Bool},
   e1: {ridx == U32.add(8, U32.from_nat(k1)) : U32},
   e2: {ridx == U32.add(8, U32.from_nat(k2)) : U32}) -> {k1 == k2 : Nat}:
   +eu : {U32.add(8, U32.from_nat(k1)) == U32.add(8, U32.from_nat(k2)) : U32} =
@@ -330,10 +348,10 @@ def reg.idx.inj(+k1: Nat, +k2: Nat, +ridx: U32,
       Equal.sym(U32, ridx, U32.add(8, U32.from_nat(k1)), e1), e2)
   +en : {Nat.add(8n, k1) == Nat.add(8n, k2) : Nat} =
     Equal.trans(Nat, Nat.add(8n, k1), U32.to_nat(U32.add(8, U32.from_nat(k1))), Nat.add(8n, k2),
-      Equal.sym(Nat, U32.to_nat(U32.add(8, U32.from_nat(k1))), Nat.add(8n, k1), reg.to_nat(k1, h1)),
+      Equal.sym(Nat, U32.to_nat(U32.add(8, U32.from_nat(k1))), Nat.add(8n, k1), reg.to_nat(k1, Va.small(k1, h1))),
       Equal.trans(Nat, U32.to_nat(U32.add(8, U32.from_nat(k1))), U32.to_nat(U32.add(8, U32.from_nat(k2))), Nat.add(8n, k2),
         Equal.cong(U32, Nat, u => U32.to_nat(u), U32.add(8, U32.from_nat(k1)), U32.add(8, U32.from_nat(k2)), eu),
-        reg.to_nat(k2, h2)))
+        reg.to_nat(k2, Va.small(k2, h2))))
   Equal.cong(Nat, Nat, x => Nat.drop8(x), Nat.add(8n, k1), Nat.add(8n, k2), en)
 
 def ref.match.det(r: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +lo1: U32, +hi1: U32, +lo2: U32, +hi2: U32,
@@ -348,7 +366,7 @@ def ref.match.det(r: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +lo1: U32, +
       two.det(m, 0, St.At(Nat.add(i, fp)), lo1, hi1, lo2, hi2, h1, h2)
     case Cd.Ref.const{+wl, +wh} _ Tuple{el1, eh1} Tuple{el2, eh2}:
       (Equal.trans(U32, lo1, Re.Number(n, wl), lo2, el1, Equal.sym(U32, lo2, Re.Number(n, wl), el2)),
-       Equal.trans(U32, hi1, Re.Number(n, wh), hi2, eh1, Equal.sym(U32, hi2, Re.Number(n, wh), eh2)))
+       Equal.trans(U32, hi1, Re.Hi.of(n, wl, wh), hi2, eh1, Equal.sym(U32, hi2, Re.Hi.of(n, wl, wh), eh2)))
     case Cd.Ref.cell{+j, +i} _ Tuple{+p1, Tuple{_, Tuple{ap1, ot1}}} Tuple{+p2, Tuple{_, Tuple{ap2, ot2}}}:
       +ep = at.det(m, 0, St.At(Nat.add(j, fp)), p1, p2, ap1, ap2)
       +ot2b : O.Two(m, 1, U32.add(O.Right(p1, 2n), O.Left(U32.from_nat(i), 1n)), lo2, hi2) =
@@ -367,7 +385,7 @@ def ref.ok.x(xr: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +xl: U32, +xh: U
     case Cd.Ref.any{} e _:
       Empty.absurd(K.P2({Ts.Ref.lo(n, Cd.Ref.any{}, xl, yl, Cd.Ref.any{}) == xl : U32}, {Ts.Ref.hi(n, Cd.Ref.any{}, xh, yh, Cd.Ref.any{}) == xh : U32}), e)
     case Cd.Ref.const{+wl, +wh} _ Tuple{el, eh}:
-      (Equal.sym(U32, xl, Re.Number(n, wl), el), Equal.sym(U32, xh, Re.Number(n, wh), eh))
+      (Equal.sym(U32, xl, Re.Number(n, wl), el), Equal.sym(U32, xh, Re.Hi.of(n, wl, wh), eh))
     case Cd.Ref.local{+i} _ _:
       +eq = Ts.ref.eq.refl(Cd.Ref.local{i}, {==})
       ((%Equal.sym(Bool, Ts.Ref.is_eq(Cd.Ref.local{i}, Cd.Ref.local{i}), True{}, eq) : {Bool.pick(U32, _, xl, yl) == xl : U32}; {==}),
@@ -405,7 +423,7 @@ def ref.ok.y(+xr: Cd.Ref, yr: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +xl
     case Cd.Ref.any{} e _:
       Empty.absurd(K.P2({Ts.Ref.lo(n, xr, xl, yl, Cd.Ref.any{}) == yl : U32}, {Ts.Ref.hi(n, xr, xh, yh, Cd.Ref.any{}) == yh : U32}), e)
     case Cd.Ref.const{+wl, +wh} _ Tuple{el, eh}:
-      (Equal.sym(U32, yl, Re.Number(n, wl), el), Equal.sym(U32, yh, Re.Number(n, wh), eh))
+      (Equal.sym(U32, yl, Re.Number(n, wl), el), Equal.sym(U32, yh, Re.Hi.of(n, wl, wh), eh))
     case Cd.Ref.local{+i} _ rmy0:
       ref.ok.y.nonconst(Ts.Ref.is_eq(Cd.Ref.local{i}, xr), xr, Cd.Ref.local{i}, n, m, fp, xl, xh, yl, yh, {==}, nax, rmx, rmy0)
     case Cd.Ref.cell{+j, +i} _ rmy0:
@@ -849,7 +867,7 @@ def ExpTestsValid(e: Nt.Exp) -> Bool:
     case Nt.Exp.if{o, x, y, a, b}:
       Nt.Test.is_valid(o) && (ExpTestsValid(x) && (ExpTestsValid(y) && (ExpTestsValid(a) && ExpTestsValid(b))))
 
-def exp.tests_valid.of_valid(e: Nt.Exp, +nv: Nat, hv: {Nt.Exp.is_valid(e, nv) == True{} : Bool}) ->
+def exp.tests_valid.of_valid(e: Nt.Exp, +nv: Nat, hv: {Va.Exp.is_valid(e, nv) == True{} : Bool}) ->
   {ExpTestsValid(e) == True{} : Bool}:
   match e hv:
     case Nt.Exp.loc{_} _: {==}
@@ -861,24 +879,24 @@ def exp.tests_valid.of_valid(e: Nt.Exp, +nv: Nat, hv: {Nt.Exp.is_valid(e, nv) ==
       exp.tests_valid.of_valid(x, nv, hv0)
     case Nt.Exp.byte{+x, +y} +hv0:
       K.and.i(ExpTestsValid(x), ExpTestsValid(y),
-        exp.tests_valid.of_valid(x, nv, K.and.l(Nt.Exp.is_valid(x, nv), Nt.Exp.is_valid(y, nv), hv0)),
-        exp.tests_valid.of_valid(y, nv, K.and.r(Nt.Exp.is_valid(x, nv), Nt.Exp.is_valid(y, nv), hv0)))
+        exp.tests_valid.of_valid(x, nv, K.and.l(Va.Exp.is_valid(x, nv), Va.Exp.is_valid(y, nv), hv0)),
+        exp.tests_valid.of_valid(y, nv, K.and.r(Va.Exp.is_valid(x, nv), Va.Exp.is_valid(y, nv), hv0)))
     case Nt.Exp.op{+o, +x, +y} +hv0:
-      +hv1 = K.and.l(Nt.Op.is_valid(o) && Nt.Exp.is_valid(x, nv), Nt.Exp.is_valid(y, nv), hv0)
-      +hvx = K.and.r(Nt.Op.is_valid(o), Nt.Exp.is_valid(x, nv), hv1)
-      +hvy = K.and.r(Nt.Op.is_valid(o) && Nt.Exp.is_valid(x, nv), Nt.Exp.is_valid(y, nv), hv0)
+      +hv1 = K.and.l(Nt.Op.is_valid(o) && Va.Exp.is_valid(x, nv), Va.Exp.is_valid(y, nv), hv0)
+      +hvx = K.and.r(Nt.Op.is_valid(o), Va.Exp.is_valid(x, nv), hv1)
+      +hvy = K.and.r(Nt.Op.is_valid(o) && Va.Exp.is_valid(x, nv), Va.Exp.is_valid(y, nv), hv0)
       K.and.i(ExpTestsValid(x), ExpTestsValid(y),
         exp.tests_valid.of_valid(x, nv, hvx),
         exp.tests_valid.of_valid(y, nv, hvy))
     case Nt.Exp.if{+o, +x, +y, +a, +b} +hv0:
-      +hv1 = K.and.l(((Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, nv)) && Nt.Exp.is_valid(y, nv)) && Nt.Exp.is_valid(a, nv), Nt.Exp.is_valid(b, nv), hv0)
-      +hvb = K.and.r(((Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, nv)) && Nt.Exp.is_valid(y, nv)) && Nt.Exp.is_valid(a, nv), Nt.Exp.is_valid(b, nv), hv0)
-      +hv2 = K.and.l((Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, nv)) && Nt.Exp.is_valid(y, nv), Nt.Exp.is_valid(a, nv), hv1)
-      +hva = K.and.r((Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, nv)) && Nt.Exp.is_valid(y, nv), Nt.Exp.is_valid(a, nv), hv1)
-      +hv3 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, nv), Nt.Exp.is_valid(y, nv), hv2)
-      +hvy = K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, nv), Nt.Exp.is_valid(y, nv), hv2)
-      +hvo = K.and.l(Nt.Test.is_valid(o), Nt.Exp.is_valid(x, nv), hv3)
-      +hvx = K.and.r(Nt.Test.is_valid(o), Nt.Exp.is_valid(x, nv), hv3)
+      +hv1 = K.and.l(((Nt.Test.is_valid(o) && Va.Exp.is_valid(x, nv)) && Va.Exp.is_valid(y, nv)) && Va.Exp.is_valid(a, nv), Va.Exp.is_valid(b, nv), hv0)
+      +hvb = K.and.r(((Nt.Test.is_valid(o) && Va.Exp.is_valid(x, nv)) && Va.Exp.is_valid(y, nv)) && Va.Exp.is_valid(a, nv), Va.Exp.is_valid(b, nv), hv0)
+      +hv2 = K.and.l((Nt.Test.is_valid(o) && Va.Exp.is_valid(x, nv)) && Va.Exp.is_valid(y, nv), Va.Exp.is_valid(a, nv), hv1)
+      +hva = K.and.r((Nt.Test.is_valid(o) && Va.Exp.is_valid(x, nv)) && Va.Exp.is_valid(y, nv), Va.Exp.is_valid(a, nv), hv1)
+      +hv3 = K.and.l(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, nv), Va.Exp.is_valid(y, nv), hv2)
+      +hvy = K.and.r(Nt.Test.is_valid(o) && Va.Exp.is_valid(x, nv), Va.Exp.is_valid(y, nv), hv2)
+      +hvo = K.and.l(Nt.Test.is_valid(o), Va.Exp.is_valid(x, nv), hv3)
+      +hvx = K.and.r(Nt.Test.is_valid(o), Va.Exp.is_valid(x, nv), hv3)
       K.and.i(Nt.Test.is_valid(o), ExpTestsValid(x) && (ExpTestsValid(y) && (ExpTestsValid(a) && ExpTestsValid(b))), hvo,
         K.and.i(ExpTestsValid(x), ExpTestsValid(y) && (ExpTestsValid(a) && ExpTestsValid(b)), exp.tests_valid.of_valid(x, nv, hvx),
           K.and.i(ExpTestsValid(y), ExpTestsValid(a) && ExpTestsValid(b), exp.tests_valid.of_valid(y, nv, hvy),
@@ -923,7 +941,7 @@ def exp.wits(e: Nt.Exp, +n: Re.Nums, +hu: Ln.Inj(Ex.Nums.ls(n)), +hv: {ExpTestsV
           Ex.pair_t(Ex.ExpWits(a, n), Ex.ExpWits(b, n), exp.wits(a, n, hu, hva), exp.wits(b, n, hu, hvb))))
 
 def exp.wits.valid(+e: Nt.Exp, +n: Re.Nums, +nv: Nat, +hu: Ln.Inj(Ex.Nums.ls(n)),
-  +hv: {Nt.Exp.is_valid(e, nv) == True{} : Bool}) -> Ex.ExpWits(e, n):
+  +hv: {Va.Exp.is_valid(e, nv) == True{} : Bool}) -> Ex.ExpWits(e, n):
   exp.wits(e, n, hu, exp.tests_valid.of_valid(e, nv, hv))
 
 # Deliverable 4: Concrete exp.put and exp.need wrappers (no ExpWits needed by callers)
@@ -933,7 +951,7 @@ def exp.put.real(+e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
   +nv: Nat,
-  +hgs: Li.Le(Vw.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hvs_d: Li.Le(Vw.Wds.length(vs), d),
   +hvs_t: Li.Le(Vw.Wds.length(vs), t),
   +ht_top: Li.Le(t, top),
@@ -941,7 +959,7 @@ def exp.put.real(+e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out,
   +hsp: Li.Le(1n+Fr.Depth(cs), Nu.n16()),
   +hbool: Ln.Bools(Ex.Nums.ls(n)),
   +hu: Ln.Inj(Ex.Nums.ls(n)),
-  +hv: {Nt.Exp.is_valid(e, nv) == True{} : Bool},
+  +hv: {Va.Exp.is_valid(e, nv) == True{} : Bool},
   +hok: Ex.ExpOk(e, n),
   +ev: {Nt.Exp.run(e, vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>},
   +hi: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, m),
@@ -957,14 +975,14 @@ def exp.need.real(+e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
   +nv: Nat,
-  +hgs: Li.Le(Vw.Wds.length(gs), 8n),
+  +hgs: St.Regs(gs),
   +hvs_t: Li.Le(Vw.Wds.length(vs), t),
   +ht_top: Li.Le(t, top),
   +htop_o: Li.Le(Ex.Out.top(Cd.Exp.need(e, ok, t, r)), top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nu.n16()),
   +hbool: Ln.Bools(Ex.Nums.ls(n)),
   +hu: Ln.Inj(Ex.Nums.ls(n)),
-  +hv: {Nt.Exp.is_valid(e, nv) == True{} : Bool},
+  +hv: {Va.Exp.is_valid(e, nv) == True{} : Bool},
   +hok: Ex.ExpOk(e, n),
   +ev: {Nt.Exp.run(e, vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>},
   +hi: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, oks}, vs, cs, bank, m),

@@ -6,9 +6,9 @@ TASKS, in this order. The statements are in steps.bend; you prove them and do no
 3. Then ask the supervisor for more.
 
 STATE
-1. Told.law and Turns.law: PROVEN, src/Targets/shared/roles/proofs/turns_law.bend (told.wasm, turns.wasm; the bound of the turns is `bound`), imported in src/main.bend.
+1. Turns.law: PROVEN, src/Targets/shared/roles/proofs/turns_law.bend (turns.wasm). Told.law: the proof is in done_law.bend of wip/simoutput, for both targets; the copy that was here is gone.
    Whole book of the merge 7e88db4: 115,739 of 115,739 defs. Whole book of the merge 95ac7d1 (with 646ede7, Run.good with Apart): 116,056 of 116,056. All defs of the file are in both.
-2. Kinds.law: OPEN, no proof written; simrole may take it (it asked for part 2). Text in steps.bend: part 1 the levels of the frame at each Pa.Path.fork, part 2 what a helper gives to its hook.
+2. Kinds.law: the track simrole has it, both parts; here no proof is written. Text in steps.bend: part 1 the levels of the frame at each Pa.Path.fork, part 2 what a helper gives to its hook.
    FOUND  a frame of the plain code (Nt.Side.tree) can get a LIST: bench/progs/inc.bend with n = 0. So "each value that comes to a frame is a term" is false; the law does not say it.
    TRIED  a scan of Flow over 25 programs of bench/progs and tests/progs, n = 0 and n = 64, 300,000 steps: no frame with a mixed or odd level, no Op.con whose tail is no list. It looked at the ordinary run only, not at child paths or holes.
    FACT   Drive/impl.bend emits no Fl.Op.con: lists come from Flat (Code.flat), Rt.lists and the frame of Rt.apply only. State.is_fine checks the head of a con, not its tail.
@@ -16,7 +16,7 @@ STATE
           (from def.kinds of Flat/proofs/run_kind.bend), and no odd level in a push. Difficulty: a block of Flat gets lists as parameters, so each function needs a table entry that says which ones.
           In the other way, by simulation, Lvs.are of Flat/proofs/run_env.bend says already that each level of a plain block is a term or a list; but it speaks of real runs, with no holes. simrole is asked.
    PART 2 Code.cut takes no code with a push whose rest makes a call, so the call beside is a jump, app, apply or eval, which gives a term in the plain code (Kd of Code/proofs/kinds.bend).
-3. Ends.law: proven in the small book (eval.flow stubbed there); THE WHOLE BOOK HAS NOT JUDGED IT YET. src/Targets/shared/roles/proofs/ends_law.bend (ends, ends.wasm), imported in src/main.bend. No text of a law changed; is_ok(q) and Apart(q) come from Run.good (merge of a11b069).
+3. Ends.law: PROVEN. Whole book of 867e8075f: 117,205 of 117,205 defs, nothing stubbed, with ends, turns and run for .wasm and .spirv; turns_known.bend, live_walk.bend and live_next.bend are in it too. src/Targets/shared/roles/proofs/ends_law.bend (ends, ends.wasm), imported in src/main.bend. No text of a law changed; is_ok(q) and Apart(q) come from Run.good (merge of a11b069).
    ONE BOUND for Ends.law and Turns.law: `bound` of ends_law.bend, with `turns` / `turns.wasm` for Turns.law at this bound. Use bound(~Tune.limits()) with ends.wasm and turns.wasm of ends_law.bend.
    The bound of turns_law.bend is the smaller one, for Turns.law only: do not mix the two.
    Also `run` / `run.wasm`: at this bound Flow.run.of of the whole run is not `more` (the form of main_paid.bend of simrow).
@@ -30,5 +30,97 @@ STATE
    ends_role.bend    these together: the helper of a call that the program comes to ends in Time steps
    ends_law.bend     the offer has such a call; a frame that is stuck before its call (Nv.Stuck) cannot be there, since the program would be stuck too
 
+4. Turns.live (never_live.bend of wip/built), a part of the work of simrole (handover/live.txt of wip/simrole d09a4c8):
+   W1, W2, W3 PROVEN: src/Compiler/Drive/proofs/live_walk.bend (here.step, right.run, never, walk; wasm.* and spirv.*). 16,170 of 16,170 defs, nothing stubbed, ON THE TREE OF wip/simrole d09a4c8 with over_run.bend.
+      Merged here with d09a4c85e, so it compiles on this branch too.
+   turns_known.bend: each turn that comes in a session is one of K, with Nu.Waits and B.Waiting. 24,580 of 24,580, nothing stubbed, on this branch.
+   G4 PROVEN from the gift (G3 of simrole) as a premise:
+      src/Compiler/Drive/proofs/live_next.bend: Gift (the premise), push, first. 16,519 of 16,519, nothing stubbed, on this branch.
+      src/Targets/shared/roles/proofs/turns_live.bend: turns(~limits, given: Given(~limits)) -> Turns.live(~limits, False{}). 25,303 of 25,303, nothing stubbed, ON A SCRATCH MERGE with wip/built 852b62217.
+      It needs never_live.bend of wip/built, which is not here: it does not compile on this branch, and nothing imports it.
+      Given is a function to d gifts (Gifts), since a function can be used only once. When the gift is a def, Given follows by induction on d.
+   L1 PROVEN: Naive/proofs/kept_frames.bend and way.bend: Got says that the first frame waits for a list just when the gift is one. way.bend 2,933 of 2,933, live_next.bend with it 16,561 of 16,561, nothing stubbed.
+   live_walk.bend says since 4f5e198ac the state BEFORE the value goes to the frame (Comes, Last): a ret, an eval, an apply or a min on just these frames (over_run.bend: last).
+      With wip/simrole eabfbae95 live_walk.bend and over_run.bend conflict (add/add): that branch has their first version, unchanged; take the ones of this branch. Then live_next.bend: 16,639 of 16,639.
+      With wip/built 50f3de52d turns_live.bend: 25,345 of 25,345. Ask.back of never_live.bend gets 11 fields soon: two patterns of turns_live.bend (ask.live, step.ask).
+   CLOSED: simrole proved the gift (live_gift.bend) and turns_live.bend has no premise there: wip/simrole eee8eef1d. Judged here on a scratch merge with wip/built 50f3de52d: 25,661 of 25,661, nothing stubbed.
+      Take turns_live.bend, live_walk.bend, live_next.bend and over_run.bend from wip/simrole. The turns_live.bend of this branch is the old one, with the gift as a premise.
+
+5. Turns.live WITH the kinds (kd True), for Kinds.law. simrole has push_kinds.bend (the levels of a pushed frame); here is what comes back:
+   src/Targets/shared/roles/proofs/back_kind.bend, term: the value that comes back to the frame that a block with a cut pushes first is a term. With the new Ask.back of wip/built f6887468b.
+   It calls firsts of offer_waits.bend (built, 796a4550e). CLOSED: turns_live.bend for each kd 26,251 of 26,251, back_kind.bend 16,572 of 16,572, nothing stubbed, on a scratch merge of
+   wip/built 796a4550e and wip/simrole c555df6e0, with handover/turns_kd.txt as turns_live.bend and one line in Drive/proofs/run_first.bend:190: `(g, (_, (_, ((_, dn), _)))) = kn`.
+   built joins it. back_kind.bend does not compile on this branch, which has not his files; nothing imports it here.
+
+6. THE LANES (Build/proofs/lanes_block.bend of wip/lanescells): the ends STUCK and MEMORY. Task since 15:02.
+   Agreed with lanescells (15:17), base f50e61ddc of wip/lanescells, merged here. What this branch had before (17 commits) was judged before the merge, not after it.
+   STATED  src/Targets/Spirv/Build/proofs/lanes_quits.bend, Quits.law: the run of Native from the call c gives ret{none}, ret{memory}, or (first lane only) a trap. Then some turns lead to a machine before a return
+           of this status, in no call of the runtime, or the word 0 is 6. OPEN: the proof is the same walk over a run of Native as that of Turns.law; simspirv is asked for a lemma with an open end.
+           Two faults of my first text, repaired: "at least one turn" is false when the code of the block is only the return; the memory of the conclusion was not tied to the buffers.
+           NOT DONE: a check that a real state meets the premises.
+   PROVEN  src/Targets/Spirv/Machine/proofs/group_quits.bend, lent: a lane that works for an offer gives up at such a return, in this turn, and writes only its word 87 (866 of 866).
+   TOOL    src/Targets/Spirv/Machine/proofs/spots.bend, run (489 of 489): a code of sets, writes and questions is run by computing it (Row), also when it reads words behind the machine (M(K(i))), whose place nobody
+           knows. Premises: the words that the buffers had, as a list (Table); that 128 words from rel on are past the first 128 (Far); that the places are there. Use: group_back.bend, {==} in a second for 45 writes.
+   PROVEN  group_back.bend, back (657 of 657): what Back.go writes when the first lane has no more memory and others are at work (Asked with 5): the registers of the checkpoint with an empty nursery, one lane, no work,
+           the next epoch (After; after.no, after.yes: without and with arrays), and the words of the call (Call.words).
+   Root.back and the join of Back.go with the state: built has them (supervisor, 15:31). The trap of a helper: repaired in stop 820b205e8, proven by packet (Wrong.law, lanes_wrong.bend of wip/packet, his count).
+   THE WALK (mine since 15:31): one lemma that a run of Native from a call is turns of the machine on the slice, for Turns.law and Quits.law.
+   FALSE   Turns.law of lanes_block.bend: Calls.at says only that the runs from c and from d have the same result. Two functions that both return none meet it, and the one never calls the other (computed).
+   PROVEN  src/Compiler/Native/proofs/passes.bend (578 of 578): Passes, a run comes to the function f with the words ws and the memory s, with j steps left; run: then both have the same result.
+           Calls.at must say Passes; so must the end of Block.law. Told to lanescells.
+   PROVEN  src/Targets/Spirv/Machine/proofs/host/walk.bend (592 of 592): between two states of a program with a host, with no input and no request on the way, each step is a turn (Turned) or the end of a dispatch
+           (Gap: the machine keeps its variables, the host does nothing or grows a buffer, the machine loads them again). This is a) below.
+   PROVEN  src/Compiler/Native/proofs/hop.bend (610 of 610): run, the run of Native up to the first function that a jump goes on with, or to its end; the result is written as a word of Nt.Res (tail, done).
+           comes: a run that Passes g goes there from the function that comes first. last: Ins.run is this run, then the function that comes.
+   THE PLAN for the lemma of the walk: Link/proofs/ins.bend again with run of hop.bend in place of Ins.run for the function of the lane, and exec.fn as it is for each call inside. Its result `returns` becomes
+           "before the first instruction of the function that comes, or before the return". Then over the functions of a turn with comes.
+   MISSING IN THE TEXT OF Turns.law AND Quits.law (no counterexample was run; read in the texts, 2026-12-31):
+           1. The answers of the host. The oks of Native are given, and the walk has some answers (Host.puts is free in each step). So the walk that the law gives may be another one than that of the lane. Way: as ExecOut of
+              ins.bend: for the answers of the host there are oks so that the run of Native with them is this walk.
+           2. The code. No premise says that the buffer 3 of v has the code of the program (Env.pe of ins.bend says it for the link).
+           3. A lane other than the first one: its Native has max = the pages of its piece. Link/proofs has max = the most of the host. With most = the pages of the buffer both refuse; the flat arrays are the open point.
+           4. The control of v is one slice. Fr.Room and Lo.Big ask for whole pages: workroom has this and the caller below a lane (Floor).
+   WAY     Link/proofs has the run of one lane as steps of the host (Md.Steps), with ExecOut in ins.bend. Between the two:
+           a) is host/walk.bend. b) is Floor of frames.bend and lane_floor.bend (workroom). c) and d) are done:
+   PROVEN  src/Targets/Spirv/Link/proofs/ins_hop.bend (7042 of 7042): from the first instruction of a function to the first one of the next function (Comes), or before the return (Before). Made from the text of ins.bend by
+           handover/tools/ins_hop/gen.py: run it again when ins.bend changes (simspirv 60d57925 has marks on jumps; it clashes with lanesbase in ins_step.bend and Build/group.bend, so it is not merged here).
+   PROVEN  src/Targets/Spirv/Link/proofs/ins_walk.bend (7168 of 7168), walk: for the answers of the host there are oks, the same for all ends, so that where Native with oks passes a function with its words and memory, there is the
+           machine, in one step or more (Reached); at its last word the machine is before the return (Finished); at a trap it says 6 (Failed).
+   PROVEN  src/Targets/Spirv/Link/proofs/ins_turns.bend (7253 of 7253), follows: the same as steps of host/walk.bend, from anywhere between two turns. lane_start.bend (903 of 903): what the slice of a lane must have (Stands), and that
+           the walk starts from it and ends in it.
+   HOLES   Both are of the link, not of the shader; until they are closed the walk holds for the program with ONE lane only.
+           1. Registers: Compiler/Runtime/lanes.bend reads the registers 12 to 20; Native's is_valid allows those below 8, so Ic.ProgEnv is false for a program with lanes (computed: 52 functions of the runtime of a lane are not valid, 1
+              of that of one lane, with one and the same check). Asked of workroom: an own validity in the link, and room for 24 registers.
+           2. A helper: its page words (32, 34) are 0 and a question for pages is answered with 0 (Asked of Machine/group.bend). St.Counts and Pages of host/model.bend say something else. Proposed to the supervisor: `most` from 65536 on
+              is the host of a helper.
+   WHO     Block.law lanesflow; follow (the steps of a lane are steps of the model) linkgo; the clauses that are missing in the state: sent to lanescells. MINE: the texts and proofs of Turns.law and Quits.law.
+   WAITING Turns.law and Quits.law stand on follows. Between them: (a) workroom closes the two holes, then run handover/tools/ins_hop/gen.py and judge ins_turns.bend again; (b) lanescells takes the missing clauses into N.Prog.calls (acc, the
+           words 0, 1, 5, the slice, FlatZero, SizeBound, one field for the marks), and Module of B/lanes_module.bend (simspirv, wip/simspirv) as the clause for buffer 3: its env is the Env of the walk; (c) linkgo: follow.
+           NOBODY HAS: Forks.at in Turns.law, that the frames of forks that the lane pushed on its way are frames of the next call. The walk does not say which turns push such a frame. Way: a test beside Turn.may of host/sure.bend (Turn.forks of
+           lanes_now.bend is 0) in each step of ins_step.bend but that of a cell, and there the pointer. That is about the work of the change from Md.Steps to Sure.Steps.
+           Each step says with Steps.may which words of control it may touch (Touch.may of Machine/proofs/may.bend): simwasm uses this for Touch.law.
+   HOW     .cache is not here: a small book is made with tools/bend-synth/preflight.ts, handover/tools/shake.ts, tools/compile.ts and src/Solver/scripts/host.ts, as below.
+   FAULT  Ma.Stop(6) of Op.goto sets no Fail: a helper goes on behind the goto in the next dispatch. Seen in a real run on 7a889e795: a copy of tests/progs/work.bend whose last leaf calls a live function with a dead
+          argument (one flag of the App changed in the bytes of the book), 500:8, dispatches 28 and 29, lane 3. The next instruction was `return none` there (Select/impl.bend:283), so the output was right.
+          Select/impl.bend:281 puts nothing behind the goto. Reported to stop, who owns the code.
+   Trials need VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json; then handover/trials/lanes/how.txt of wip/trials.
+
 HOW TO CHECK: tools/check.ts cannot judge a file that needs Compiler/proofs/core.bend alone (a_program_is_valid~memory has no use there). Copy src, let flow.eval and eval.flow of core.bend call themselves, shake it
 (handover/tools/shake.ts): the only refusals must be these two. Then the whole book, which counts. compile.ts and then `;` hides its failure: look for the .bendtt.
+The whole book: compile.ts (6 minutes), then FRESH=1 THREADS=2 bun src/Solver/scripts/host.ts bin/solver.wasm BOOK.bendtt BYTES VLOG (2 to 3 minutes). Not solve.ts: it has one thread and did not end in 24 minutes.
+handover/tools/shake.ts is the one of wip/simrole now: it puts the files of proofs in the order of the whole book, so files that reach the Drive proofs can be judged alone with nothing stubbed (not ends_law.bend).
+   NEW TEXT src/Targets/Spirv/Build/proofs/lanes_turns.bend, Turns.law (2617 of 2617): in place of Turns.law of lanes_block.bend and of Quits.law of lanes_quits.bend. A walk has a schedule (Acts: turn, bulk, what the host
+           puts); oks come from the schedule since the call, and are the same for the next calls (Comes.all) and for the end (Ends.all). Premises by name in Stands: Prog.has (Loaded), Engine.is (pages, St.Counts).
+           walks.go, acts.go: Way and N.Walk are the same thing.
+   FALSE   the old Turns.law, two more reasons: with more pages in e than the machine counts (word 32), Native makes a cell where the machine asks; and Quits.law with its own oks says nothing beside Block.law.
+   PROVEN  THE FORK TEST. Machine/proofs/host/quiet.bend: steps that make no cell (Steps), and steps of which the last one may (Once). host/cell.bend: after a turn that makes a cell RL, RH, Code have the pointer and the number
+           (points). host/other.bend: after another turn Code has not this number (other). So Turn.forks of lanes_now.bend can be true only after the last turn of Ins.cell.
+           Link/proofs/quiet_*.bend: the step lemmas of ins_step.bend once more with these steps, 6475 of 6475: Step5 for each instruction but the cell, StepNew5 with Made for the cell. GENERATED by
+           handover/tools/quiet/gen.py (fix.py, cell.py) from host_step, step, exp, exp_wits, control, grow, cells, ins_step: nothing changes in those files. Run it again when one of them changes.
+   GENERATORS of ins_walk.bend and ins_turns.bend: handover/tools/ins_hop/walk.py and turns.py, after gen.py.
+   OPEN    1. Turn.half of lanes_now.bend after quiet steps is Nil, after Once it is the half of Made (needs the flags of the header in the memory). 2. ins_hop with the list of the forks: it takes the steps of a cell from
+           quiet_ins_step.bend. The runtime functions that it calls (exec.sub of ins.bend) must make no frame. 3. That a frame made on the way is in the chain of the next call: from the code of a block. 4. Bulk: a turn with a mark
+           is many turns of the model. 5. Stands of lane_start.bend from Stands of lanes_turns.bend.
+   PROVEN  Build/proofs/lanes_pushes.bend (906 of 906): Pushes, the forks that the first k steps of the model push; pushes.add; none: quiet steps are those of host/sure.bend and push none. So OPEN 1 is done but for the case of Once.
+   WAITS   ins_hop is generated ONCE more, for two things together: the list of the forks, and the zones of memory. The zones need simwasm's checked run of Native (its definition is enough). The one type for touches is
+           Touches of Machine/proofs/turn_touches.bend (lanesproof 68d573686); my part of it is Zo.Inside of the touches of Ma.Turn on the view of the lane, one list of zones for a whole way (the guard is a Bool in Turn.may).

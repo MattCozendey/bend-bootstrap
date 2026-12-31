@@ -138,51 +138,6 @@ def else.more(+m: Mm.Buffers, +m1: Mm.Buffers, +m2: Mm.Buffers, +j: Nat, +d: Nat
 # The words of Native
 # -------------------
 
-def whole.is(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32, h: Re.Whole(n, w, lo, hi)) -> Re.Is(n, w, lo, hi):
-  match w h:
-    case Nt.Wd.ptr{_, _, _, _} h0:
-      h0
-    case Nt.Wd.ctor{_} h0:
-      h0
-    case Nt.Wd.odd{_} h0:
-      h0
-    case Nt.Wd.lab{_} h0:
-      h0
-    case Nt.Wd.rfl{} h0:
-      h0
-    case Nt.Wd.opq{} h0:
-      h0
-    case Nt.Wd.nil{} h0:
-      h0
-    case Nt.Wd.nat{_} h0:
-      h0
-    case Nt.Wd.word{_, _} h0:
-      h0
-    case Nt.Wd.u32{_} h0:
-      h0
-    case Nt.Wd.fun{_} h0:
-      h0
-    case Nt.Wd.exp{_} h0:
-      h0
-    case Nt.Wd.none{} h0:
-      h0
-    case Nt.Wd.hdr{_, _} h0:
-      h0
-    case Nt.Wd.fwd{_} h0:
-      h0
-    case Nt.Wd.adr{_} h0:
-      h0
-    case Nt.Wd.num{_} h0:
-      h0
-    case Nt.Wd.arr{_, _, _, _} h0:
-      h0
-    case Nt.Wd.slot{_, _} h0:
-      h0
-    case Nt.Wd.raw{+bs} Tuple{Tuple{_, no}, _}:
-      Empty.absurd(Re.Is(n, Nt.Wd.raw{bs}, lo, hi), no)
-    case Nt.Wd.flat{_, _} _:
-      Unit{}
-
 def asks.move(c: Nat, +ws: Ws(), +j: Nat, +v: Nt.Wd, +i: Nat, +lt: Li.Le(1n+j, i), h: Ss.Asks(c, ws, i)) -> Ss.Asks(c, Nt.Wds.set(ws, j, v), i):
   match c h:
     case 0n _:

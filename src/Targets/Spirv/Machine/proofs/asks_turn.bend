@@ -3,7 +3,7 @@
 #
 # A lane that works for an offer gets no more pages: when the operation is `host` with the status 4 (Asked of ../group.bend), it writes 0 into the words 4 and 5, where the answer of the host would be, and goes on. Nobody is asked.
 # LEMMA lane: so this turn of the lane is a pass of its loop. LEMMA machine: the machine of one lane would write its request, and stop. Both end at the same place of the program (Last): only Run differs, and the words 0, 3, 4 and 5.
-# ../../Build/proofs/lanes_asks.bend makes the two steps of a walk of it: the turn, and the answer.
+# ../../Build/proofs/lanes_asks_walk.bend makes the two steps of a walk of it: the turn, and the answer.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K

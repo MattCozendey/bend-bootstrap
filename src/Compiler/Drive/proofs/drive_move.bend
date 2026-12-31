@@ -178,5 +178,5 @@ def end.move(e: Fl.State, -E: D.Env, -s0: Cd.Step, -w0: Nat, -nb: Nat, -nb2: Nat
 # what the program does from a state on, beside the same run of K
 def runs.move(-E: D.Env, -s0: Cd.Step, -w0: Nat, -nb: Nat, -nb2: Nat, -kf: List<&2, Cd.Frame>, -kf2: List<&2, Cd.Frame>, -pl: Bool, -pl2: Bool, +p: Fs.Prog, -n: Nat, -q: Nat, +s: Fl.State, h: N.Runs(p, R.Cx{E, s0, w0, nb, kf, pl}, n, q, s)) -> N.Runs(p, R.Cx{E, s0, w0, nb2, kf2, pl2}, n, q, s):
   match h:
-    case Tuple{+j, Tuple{+e, Tuple{a, Tuple{b, d}}}}:
-      (j, (e, (a, (ever.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, Fs.Run.words(j, Fs.Prog.blocks(p), Fl.Step.next{s}), b), end.move(e, E, s0, w0, nb, nb2, kf, kf2, pl, pl2, n, q, d)))))
+    case Tuple{+j, Tuple{+e, Tuple{a, Tuple{Tuple{b, i}, d}}}}:
+      (j, (e, (a, ((ever.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, Fs.Run.words(j, Fs.Prog.blocks(p), Fl.Step.next{s}), b), i), end.move(e, E, s0, w0, nb, nb2, kf, kf2, pl, pl2, n, q, d)))))
