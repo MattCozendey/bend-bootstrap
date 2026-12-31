@@ -20,6 +20,7 @@ import ./lanes_state.bend as S
 import ./lanes_apart.bend as Ap
 import ./lane_called.bend as Lc
 import ./lanes_now.bend as N
+import ./lanes_ground_turn.bend as Gt
 
 def Spots() -> Data:
   List<&2, Gc.Spot>
@@ -124,10 +125,10 @@ def Fit(+y: Rt.Layout, c: S.Cells) -> Data:
 
 def past.some(+y: Rt.Layout, +b: Nat, +m: U32, cs: S.Cells, +c: Ss.Call, +wd: Wide(y), +le: Gc.Le(Rt.Layout.old(y), b), f: Fit(y, cs), h: N.Check.kept(y, Some{c}, b, m, cs)) -> Lc.Past(All(y, cs), 32n):
   match cs f h:
-    case S.Cells{_, +shown, +notes, +ss} g Tuple{Tuple{pa, _}, Tuple{_, Tuple{_, Tuple{re, no}}}}:
+    case S.Cells{+m0, +shown, +notes, +ss} g Tuple{Tuple{pa, _}, Tuple{_, Tuple{_, Tuple{re, no}}}}:
       +lo = low.old(y, wd)
       +lb = K.le.trans(32n, Rt.Layout.old(y), b, lo, le)
-      Lc.past.join(shown, Ap.app(notes, S.Spaces.spans(ss, y)), 32n, past.shown(shown, y, 32n, lo, re), Lc.past.join(notes, S.Spaces.spans(ss, y), 32n, past.more(notes, 32n, b, lb, no), past.lanes(ss, y, b, wd, lb, g, pa)))
+      Lc.past.join(shown, Ap.app(notes, S.Spaces.spans(ss, y)), 32n, past.shown(shown, y, 32n, lo, re), Lc.past.join(notes, S.Spaces.spans(ss, y), 32n, past.more(notes, 32n, b, lb, Gt.others.notes(y, b, m0, shown, notes, ss, no)), past.lanes(ss, y, b, wd, lb, g, pa)))
 
 def past.one(+y: Rt.Layout, +s: S.Space, +wd: Wide(y), f: S.Spaces.fit([S.Lane{0n, s}], y), h: Gc.And({N.Space.old(s) == Rt.Layout.old(y) : Nat}, {Start(s) == Rt.Layout.start(y) : Nat})) -> Lc.Past(S.Spaces.spans([S.Lane{0n, s}], y), 32n):
   match f h:
