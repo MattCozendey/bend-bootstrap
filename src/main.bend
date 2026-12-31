@@ -202,6 +202,7 @@ import ./Targets/shared/roles/proofs/role_form.bend as RolesForm
 import ./Compiler/Naive/proofs/good.bend as NaiveGood
 import ./Targets/Pair/proofs/prog_ok.bend as PairProgOk
 import ./Targets/shared/roles/proofs/paged_cell.bend as RolesPagedCell
+import ./Targets/shared/roles/proofs/work_row_law.bend as RolesWorkRowLaw
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof
