@@ -106,15 +106,19 @@ def puts.writes(ps: Ps(), +ts: T.Touches(), +c: U32, +j: U32, +y: U32, +m: Mm.Bu
 # What the lane sees
 # ------------------
 
-# as View.same for a lane l > 0
-def Like(+n: Nat, +u: Mm.Buffers, +v: Mm.Buffers) -> Data:
-  Gc.And(Sc.Buffer.same(u, v, 1), Gc.And(Sc.Buffer.same(u, v, 3), S.Words.both(n, u, 0, 16n, v, 0, 16n)))
+# the answer of the host, which the turn after the question reads
+def Answer(+u: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Gc.And({Me.Read(u, 0, 4) == Me.Read(v, 0, 4) : Mu()}, {Me.Read(u, 0, 5) == Me.Read(v, 0, 5) : Mu()})
 
-# the word is one of those that are the same: a word of the cells or of the program, or one of the n words of control
+# as View.same for a lane l > 0, with the answer
+def Like(+n: Nat, +u: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Gc.And(Answer(u, v), Gc.And(Sc.Buffer.same(u, v, 1), Gc.And(Sc.Buffer.same(u, v, 3), S.Words.both(n, u, 0, 16n, v, 0, 16n))))
+
+# the word is one of those that are the same: a word of the cells or of the program, one of the n words of control, or one of the answer
 def Touch.own(+n: Nat, t: T.Touch) -> Data:
   match t:
     case T.Touch{_, +b, +i}:
-      Gc.Alt({b == 1 : U32}, Gc.Alt({b == 3 : U32}, Gc.And({b == 0 : U32}, Sigma<&2, &2, Nat, p => Gc.And(Gc.Le(1n+p, n), {i == Gr.U(Nat.add(16n, p)) : U32})>)))
+      Gc.Alt({b == 1 : U32}, Gc.Alt({b == 3 : U32}, Gc.Alt(Gc.And({b == 0 : U32}, Sigma<&2, &2, Nat, p => Gc.And(Gc.Le(1n+p, n), {i == Gr.U(Nat.add(16n, p)) : U32})>), Gc.And({b == 0 : U32}, Gc.Alt({i == 4 : U32}, {i == 5 : U32})))))
 
 def Touches.own(ts: T.Touches(), +n: Nat) -> Data:
   match ts:
@@ -167,16 +171,24 @@ def buffer.read(+u: Mm.Buffers, +v: Mm.Buffers, +b: U32, +j: U32, h: Sc.Buffer.s
 
 def like.reads(+n: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +w: Bool, +c: U32, +j: U32, +a: Like(n, u, v), o: Touch.own(n, T.Touch{w, c, j})) -> {Me.Read(u, c, j) == Me.Read(v, c, j) : Mu()}:
   match a o:
-    case Tuple{h, _} Inl{+e}:
+    case Tuple{_, Tuple{h, _}} Inl{+e}:
       %Equal.sym(U32, c, 1, e) : {Me.Read(u, _, j) == Me.Read(v, _, j) : Mu()}
       buffer.read(u, v, 1, j, h)
-    case Tuple{_, Tuple{h, _}} Inr{Inl{+e}}:
+    case Tuple{_, Tuple{_, Tuple{h, _}}} Inr{Inl{+e}}:
       %Equal.sym(U32, c, 3, e) : {Me.Read(u, _, j) == Me.Read(v, _, j) : Mu()}
       buffer.read(u, v, 3, j, h)
-    case Tuple{_, Tuple{_, h}} Inr{Inr{Tuple{+e, Tuple{+p, Tuple{+l, +f}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, h}}} Inr{Inr{Inl{Tuple{+e, Tuple{+p, Tuple{+l, +f}}}}}}:
       %Equal.sym(U32, c, 0, e) : {Me.Read(u, _, j) == Me.Read(v, _, j) : Mu()}
       %Equal.sym(U32, j, Gr.U(Nat.add(16n, p)), f) : {Me.Read(u, 0, _) == Me.Read(v, 0, _) : Mu()}
       both.at(n, p, u, v, l, h)
+    case Tuple{Tuple{h, _}, _} Inr{Inr{Inr{Tuple{+e, Inl{+f}}}}}:
+      %Equal.sym(U32, c, 0, e) : {Me.Read(u, _, j) == Me.Read(v, _, j) : Mu()}
+      %Equal.sym(U32, j, 4, f) : {Me.Read(u, 0, _) == Me.Read(v, 0, _) : Mu()}
+      h
+    case Tuple{Tuple{_, h}, _} Inr{Inr{Inr{Tuple{+e, Inr{+f}}}}}:
+      %Equal.sym(U32, c, 0, e) : {Me.Read(u, _, j) == Me.Read(v, _, j) : Mu()}
+      %Equal.sym(U32, j, 5, f) : {Me.Read(u, 0, _) == Me.Read(v, 0, _) : Mu()}
+      h
 
 # After the same write on both sides
 # ----------------------------------
@@ -226,9 +238,11 @@ def buffer.after(+u: Mm.Buffers, +v: Mm.Buffers, +c: U32, +j: U32, +y: U32, +u2:
     Equal.cong(Mb(), Mb(), z => Put.at(s, j, y, z), Mm.Buffers.at(u, b), Mm.Buffers.at(v, b), h), Equal.sym(Mb(), Mm.Buffers.at(v2, b), Put.at(s, j, y, Mm.Buffers.at(v, b)), put.at(s, v, c, j, y, v2, b, {==}, q)))
 
 def like.after(+n: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +c: U32, +j: U32, +y: U32, +u2: Mm.Buffers, +v2: Mm.Buffers, +p: Sm.Wrote(u, c, j, y, u2), +q: Sm.Wrote(v, c, j, y, v2), a: Like(n, u, v)) -> Like(n, u2, v2):
-  (h1, a1) = a
+  (g, a0) = a
+  (g4, g5) = g
+  (h1, a1) = a0
   (h3, h0) = a1
-  (buffer.after(u, v, c, j, y, u2, v2, p, q, 1, h1), (buffer.after(u, v, c, j, y, u2, v2, p, q, 3, h3), words.after(n, u, v, c, j, y, u2, v2, p, q, h0)))
+  ((word.after(u, v, c, j, y, u2, v2, p, q, 0, 4, g4), word.after(u, v, c, j, y, u2, v2, p, q, 0, 5, g5)), (buffer.after(u, v, c, j, y, u2, v2, p, q, 1, h1), (buffer.after(u, v, c, j, y, u2, v2, p, q, 3, h3), words.after(n, u, v, c, j, y, u2, v2, p, q, h0))))
 
 def Wrote3(+n: Nat, +v: Mm.Buffers, +c: U32, +j: U32, +y: U32, +u2: Mm.Buffers) -> Data:
   Sigma<&2, &2, Mm.Buffers, v2 => K.P2({Me.Write(v, c, j, y) == Some{v2} : Ms()}, Like(n, u2, v2))>

@@ -154,3 +154,9 @@ STATE-SIM  proofs S3, S4, S5 of the roles (P3, P4, P5). Branch wip/sim, worktree
 
 6. WBOOK (trial program) .cache/merge/out/wbook.bend of wt/sim; it runs here at 8ddea589. The input is ONE byte (0 ordinary, 1 main, 3 helper, 2 names), then the book in data form. An empty output means None (Prog.main) or a link error.
  Build: UNCHECKED=1 REACH=1 bun tools/compile.ts scratch/wbook.bend made/wbook.book, then runModule("bin/seed.wasm", book, wasm). The books of work and keep are made by the same tools/compile.ts. No page limit is set. The cause of "no_result" elsewhere is not known to me.
+
+THE CALL AND THE WORDS OF A TURN (31 Dec, on wip/lanesbase 141bdb0d1)
+ lanes_since.bend 1132: Since(j, g, x, u, z, w, hs) is for the place of N.Walk in N.Lane.goes. Once a walk has a fork, no turn comes to the start of a function of the program at depth 1. Lemmas walk, start, none, more. simrow looks at
+  it, then lanescells takes it. Read against Rt.eval, which pushes pair_a (a fork) and jumps to itself: the lane takes Call.eval as its new call there, and Task.comes allows it. Not tried on a written-out state.
+ lanes_own_view.bend 675, lanes_own_notes.bend 775: the words 4 and 5 of control, the answer of the host, are now among those that are the same on both sides.
+ lanes_touch.bend 1355, statement only: Touch.law with Since, and with no question open before and after the turn, so the turn that asks is not in it. Nobody has shown it; the control part goes with turnsend.

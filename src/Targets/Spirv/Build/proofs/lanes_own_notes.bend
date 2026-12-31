@@ -120,11 +120,11 @@ def notes(ys: N.Halfs(), +n: Nat, +s: S.Space, +w: Mm.Buffers) -> {N.Notes.put(y
 def Words(+two: Nat) -> Nat:
   Nat.sub(Sl.Slice.links(two), 16n)
 
-# the lane 1 + l sees v where the walk is at w, with ys noted behind n others
+# the lane 1 + l sees v where the walk is at w, with ys noted behind n others. The answer of the host is the same on both sides: a walk may end with an answer (N.Break.puts), and then has the one that the lane has
 def Sees(+l: Nat, +two: Nat, +ys: N.Halfs(), +n: Nat, +s: S.Space, +w: Mm.Buffers, +v: Mm.Buffers) -> Data:
-  Sigma<&2, &2, Mm.Buffers, t => K.P2({N.Notes.put(ys, n, s, w) == Some{t} : O.Ms()}, S.View.same(1n+l, t, v, two))>
+  Sigma<&2, &2, Mm.Buffers, t => K.P2({N.Notes.put(ys, n, s, w) == Some{t} : O.Ms()}, K.P2(O.Answer(t, v), S.View.same(1n+l, t, v, two)))>
 
-# WHAT THE OWNER OF A TURN SHOWS: the words that it touches are none that the lane noted, none of the arrays, and of control only registers and frames
+# WHAT THE OWNER OF A TURN SHOWS: the words that it touches are none that the lane noted, none of the arrays, and of control only registers, frames and the answer of the host
 def Fine(+two: Nat, +ys: N.Halfs(), +n: Nat, +s: S.Space, +ts: T.Touches()) -> Data:
   K.P2(O.Frees(Notes(ys, n, s), ts), O.Touches.own(ts, Words(two)))
 
