@@ -474,6 +474,7 @@ import ./Targets/shared/roles/proofs/main_here.bend as RolesMainHere
 import ./Targets/Spirv/Build/proofs/lanes_beside.bend as LanesBeside
 import ./Targets/Spirv/Build/proofs/lane_named_real.bend as LaneNamedReal
 import ./Targets/Spirv/Build/proofs/lanes_takes_on.bend as LanesTakesOn
+import ./Targets/Spirv/Build/proofs/lanes_enter_again_real.bend as LanesEnterAgainReal
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
