@@ -173,4 +173,13 @@ MAIN.OFFERS (done, bcc98a06b): main_offers.bend `offers` (wasm: `wasm.offers`), 
 MAIN.GOES (done): main_next_call.bend `goes`, main_passes.bend `passes`, source_call.bend `Passes`. The track workroom uses them in main_block.bend.
 MAIN.BLOCK.LAW (done by the track workroom, ecd177ac7, merged here): main_block_done.bend wasm and spirv, no premise. Judged again on this tree: small book 39741 of 39741.
   main_block.bend uses main_offers.bend of this track. src/main.bend is the version of workroom: it loads main_block_done.bend, and that one reaches the files above.
-  The joint book (roles.sh) does not pass the front end here: nesting of templates over 64 at call_arith.bend, from main_here.bend or work_stuck.bend on. The track workroom uses the front end of wip/w35.
+  The joint book (roles.sh) does not pass the front end: turns_law.bend asks there first for prog.complete with the numbers of a target, and the chain of templates is 65 long
+  (the limit is 64). src/main.bend is not hit: Targets/Wasm/proof.bend and Targets/Spirv/proof.bend come first and ask from a lower depth. workroom: ecd177ac7 whole passed the front end.
+
+LANES, PIECE D (done, small book 3337 of 3337): src/Targets/Spirv/Build/proofs/lanes_joined.bend, each fact with an instance for SPIR-V
+  ret, call, at      no run of the blocks of p is wrong from a value that comes to frames, a call, one step  ->  no run after Select's join is
+  live.ret/call/at   the same for Live(k, ..): also each frame that waits at a call has a value with which it goes on so, k times
+  offer              for one value x of its frame no run is wrong before the join  ->  the call beside of the offer is not wrong on all frames after it
+  offer.takes        the frame of the call beside takes a value after the join
+  Live speaks of frames at a call d (Tail.call(u) == Some{d}), not at each state: inside a block the join pushes at other places.
+  OPEN, track lanesmajor: Live of the blocks of p from K, and that a frame that waits is at such a call.

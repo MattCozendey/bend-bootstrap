@@ -361,6 +361,7 @@ import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
 import ./Targets/shared/roles/proofs/main_step.bend as RolesMainStep
 import ./Targets/shared/roles/proofs/main_step_law.bend as RolesMainStepLaw
 import ./Targets/shared/roles/proofs/main_block_done.bend as RolesMainBlockDone
+import ./Targets/Spirv/Build/proofs/lanes_joined.bend as SpirvLanesJoined
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)

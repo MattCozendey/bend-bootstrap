@@ -17,10 +17,13 @@ import ../../../../Compiler/Recode/proofs/end.bend as Re
 import ../../../../Compiler/Recode/proofs/turn.bend as Rt
 import ../../../../Compiler/Select/proofs/join_end.bend as Je
 import ../../../../Compiler/Select/proofs/join_spec.bend as Js
+import ../../../../Compiler/Select/proofs/join_tail.bend as Ta
 import ../../../../Compiler/Select/proofs/join_turn.bend as Jt
 import ../../../../Compiler/Select/proofs/join_turns.bend as Ju
 import ../../../../Compiler/Select/proofs/lanes_calls.bend as Ca
 import ../../../../Compiler/Select/proofs/lanes_fork.bend as Fo
+import ../../../../Compiler/Select/proofs/lanes_path.bend as Lp
+import ../../../../Compiler/Select/proofs/lanes_spec.bend as L
 import ../../../../Compiler/Select/proofs/run_flow.bend as Rf
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../shared/roles/proofs/value_joined.bend as Vj
@@ -173,6 +176,118 @@ def offer.takes(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Je.Ok(p), +b: Nc.Beside, 
   {Rf.is_next(Fl.Step.ret(Js.New(~limits, p), Fl.Val.opq{}, [Beside.frame(b)])) == True{} : Bool}:
   like.takes(Js.New(~limits, p), b, r, l, Fl.Val.opq{}, y, Nil{}, gs, frame.takes(~limits, p, ok, y, Beside.frame(r), gs, never))
 
+# Frames that wait
+# ----------------
+
+def Frs() -> Data:
+  List<&2, Fl.Frame>
+
+# What one can ask of a run. It is one question, since a proof can be used only once
+type Ask is Data:
+  # is it wrong after n steps
+  Ask.wrong{n: Nat}
+  # after n steps it is at the end u of a block that calls d, and there the frame f waits on gs
+  Ask.waits{n: Nat, u: Fl.State, d: Ss.Call, js: List<&2, Fl.Frame>, f: Fl.Frame, gs: List<&2, Fl.Frame>}
+
+# after n steps the run from t is at the end u of a block that calls d, where f waits on gs and js on f
+def At.call(+bs: Bs(), +t: Fl.Step, +n: Nat, +u: Fl.State, +d: Ss.Call, +js: Frs(), +f: Fl.Frame, +gs: Frs()) -> Data:
+  K.P2({Fl.State.run(n, bs, t) == Fl.Step.next{u} : Fl.Step}, K.P2({Ss.Tail.call(u) == Some{d} : Ta.MC()}, {L.Call.frames(d) == List.append(&2, Fl.Frame, js, Con{f, gs}) : Frs()}))
+
+# the answer to a. G: what is said of a frame that waits
+def Tells(+bs: Bs(), +t: Fl.Step, a: Ask, G: @f: Fl.Frame -> @gs: Frs() -> Type) -> Type:
+  match a:
+    case Ask.wrong{+n}:
+      {Fl.State.run(n, bs, t) == Fl.Step.wrong{} : Fl.Step} -> Empty
+    case Ask.waits{+n, +u, +d, +js, +f, +gs}:
+      @+e: At.call(bs, t, n, u, d, js, f, gs) -> G(f)(gs)
+
+# no run from t is wrong. And k times: where a frame waits, there is a value with which it goes on in the same way
+def Live(k: Nat, +bs: Bs(), +t: Fl.Step) -> Type:
+  match k:
+    case 0n:
+      Never(bs, t)
+    case 1n+m:
+      @+a: Ask -> Tells(bs, t, a, +f => +gs => Sigma<Fl.Val, y => Live(m, bs, Fl.Step.ret(bs, y, Con{f, gs}))>)
+
+def Goes.on(+k: Nat, +bs: Bs(), +f: Fl.Frame, +gs: Frs()) -> Type:
+  Sigma<Fl.Val, y => Live(k, bs, Fl.Step.ret(bs, y, Con{f, gs}))>
+
+def live.never(k: Nat, +bs: Bs(), +t: Fl.Step, h: Live(k, bs, t)) -> Never(bs, t):
+  match k:
+    case 0n:
+      h
+    case 1n+m:
+      +n => h(Ask.wrong{n})
+
+# the run from s is wrong, or it comes to each call that the run from t comes to
+def Follows(+as: Bs(), +bs: Bs(), +s: Fl.Step, +t: Fl.Step) -> Type:
+  @+d: Ss.Call -> @+i: Nat -> @+e: Jc.At(i, bs, t, d) -> Jc.Comes(as, s, d)
+
+def tail.at(+i: Nat, +bs: Bs(), +t: Fl.Step, +u: Fl.State, +d: Ss.Call, +e: {Fl.State.run(i, bs, t) == Fl.Step.next{u} : Fl.Step}, +g: {Ss.Tail.call(u) == Some{d} : Ta.MC()}) -> Jc.At(i, bs, t, d):
+  %Equal.sym(Fl.Step, Fl.State.run(i, bs, t), Fl.Step.next{u}, e) : {Ta.Step.tail(_) == Some{d} : Ta.MC()}
+  g
+
+def ret.follows(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Je.Ok(p), +y: Fl.Val, +fs: Frs()) -> Follows(Js.Raw(p), Js.New(~limits, p), Fl.Step.ret(Js.Raw(p), y, fs), Fl.Step.ret(Js.New(~limits, p), y, fs)):
+  +d => +i => +e => (%Equal.sym(Fl.Step, Fl.Step.ret(Js.Raw(p), y, fs), Ss.Call.step(Js.Raw(p), Ss.Give.call(y, fs)), Lp.ret.makes(Js.Raw(p), y, fs)) : Jc.Comes(Js.Raw(p), _, d);
+    Jc.both(~limits, p, ok, Ss.Give.call(y, fs), d, i, (%Lp.ret.makes(Js.New(~limits, p), y, fs) : Jc.At(i, Js.New(~limits, p), _, d); e)))
+
+def comes.goes(+k: Nat, +bs: Bs(), +s: Fl.Step, +d: Ss.Call, +js: Frs(), +f: Fl.Frame, +gs: Frs(), +w: {L.Call.frames(d) == List.append(&2, Fl.Frame, js, Con{f, gs}) : Frs()}, h: Live(1n+k, bs, s), c: Jc.Comes(bs, s, d)) -> Goes.on(k, bs, f, gs):
+  match c:
+    case Inl{Tuple{+n, +e}}:
+      Empty.absurd(Goes.on(k, bs, f, gs), h(Ask.wrong{n})(e))
+    case Inr{Tuple{+n, Tuple{+u, Tuple{+e, +g}}}}:
+      h(Ask.waits{n, u, d, js, f, gs})((e, (g, w)))
+
+def waits.back(+k: Nat, +as: Bs(), +bs: Bs(), +s: Fl.Step, +t: Fl.Step, +n: Nat, +u: Fl.State, +d: Ss.Call, +js: Frs(), +f: Fl.Frame, +gs: Frs(), fo: Follows(as, bs, s, t), h: Live(1n+k, as, s), z: At.call(bs, t, n, u, d, js, f, gs)) -> Goes.on(k, as, f, gs):
+  (+e, (+g, +w)) = z
+  comes.goes(k, as, s, d, js, f, gs, w, h, fo(d)(n)(tail.at(n, bs, t, u, d, e, g)))
+
+# From p to what Select compiles, for two steps that go together. rets: the same for a value that comes to frames
+def goes.through(~limits: Cfg.Limits, +k: Nat, +p: Fs.Prog, +f: Fl.Frame, +gs: Frs(), rets: @+y: Fl.Val -> Live(k, Js.Raw(p), Fl.Step.ret(Js.Raw(p), y, Con{f, gs})) -> Live(k, Js.New(~limits, p), Fl.Step.ret(Js.New(~limits, p), y, Con{f, gs})), h: Goes.on(k, Js.Raw(p), f, gs)) -> Goes.on(k, Js.New(~limits, p), f, gs):
+  (+y, l) = h
+  (y, rets(y)(l))
+
+def tells.through(~limits: Cfg.Limits, a: Ask, +k: Nat, +p: Fs.Prog, +s: Fl.Step, +t: Fl.Step, never: Never(Js.Raw(p), s) -> Never(Js.New(~limits, p), t), fo: Follows(Js.Raw(p), Js.New(~limits, p), s, t),
+  rets: @+f: Fl.Frame -> @+gs: Frs() -> @+y: Fl.Val -> Live(k, Js.Raw(p), Fl.Step.ret(Js.Raw(p), y, Con{f, gs})) -> Live(k, Js.New(~limits, p), Fl.Step.ret(Js.New(~limits, p), y, Con{f, gs})), h: Live(1n+k, Js.Raw(p), s)) -> Tells(Js.New(~limits, p), t, a, +f => +gs => Goes.on(k, Js.New(~limits, p), f, gs)):
+  match a:
+    case Ask.wrong{+n}:
+      never(live.never(1n+k, Js.Raw(p), s, h))(n)
+    case Ask.waits{+n, +u, +d, +js, +f, +gs}:
+      z => goes.through(~limits, k, p, f, gs, rets(f)(gs), waits.back(k, Js.Raw(p), Js.New(~limits, p), s, t, n, u, d, js, f, gs, fo, h, z))
+
+# FACT: a value y that comes to frames
+def live.ret(~limits: Cfg.Limits, k: Nat, +p: Fs.Prog, +ok: Je.Ok(p), +fs: Frs(), +y: Fl.Val, h: Live(k, Js.Raw(p), Fl.Step.ret(Js.Raw(p), y, fs))) -> Live(k, Js.New(~limits, p), Fl.Step.ret(Js.New(~limits, p), y, fs)):
+  match k:
+    case 0n:
+      ret(~limits, p, ok, y, fs, h)
+    case 1n+(+m):
+      +a => tells.through(~limits, a, m, p, Fl.Step.ret(Js.Raw(p), y, fs), Fl.Step.ret(Js.New(~limits, p), y, fs), j => ret(~limits, p, ok, y, fs, j), ret.follows(~limits, p, ok, y, fs), +f => +gs => +x => l => live.ret(~limits, m, p, ok, Con{f, gs}, x, l), h)
+
+def live.two(~limits: Cfg.Limits, k: Nat, +p: Fs.Prog, +ok: Je.Ok(p), +s: Fl.Step, +t: Fl.Step, never: Never(Js.Raw(p), s) -> Never(Js.New(~limits, p), t), fo: Follows(Js.Raw(p), Js.New(~limits, p), s, t), h: Live(k, Js.Raw(p), s)) -> Live(k, Js.New(~limits, p), t):
+  match k:
+    case 0n:
+      never(h)
+    case 1n+(+m):
+      +a => tells.through(~limits, a, m, p, s, t, never, fo, +f => +gs => +x => l => live.ret(~limits, m, p, ok, Con{f, gs}, x, l), h)
+
+# FACT: a call c
+def live.call(~limits: Cfg.Limits, +k: Nat, +p: Fs.Prog, +ok: Je.Ok(p), +c: Ss.Call, h: Live(k, Js.Raw(p), Ss.Call.step(Js.Raw(p), c))) -> Live(k, Js.New(~limits, p), Ss.Call.step(Js.New(~limits, p), c)):
+  live.two(~limits, k, p, ok, Ss.Call.step(Js.Raw(p), c), Ss.Call.step(Js.New(~limits, p), c), j => call(~limits, p, ok, c, j), +d => +i => +e => Jc.both(~limits, p, ok, c, d, i, e), h)
+
+def at.follows.if(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Je.Ok(p), +s: Fl.Step, +d: Ss.Call, h: Jc.Comes(Js.Mid(~limits, p), s, d)) -> Jc.Comes(Js.Raw(p), s, d):
+  match h:
+    case Inl{w}:
+      Jc.wrong.back(Js.Raw(p), Js.Mid(~limits, p), s, s, d, Vj.back(Js.Raw(p), Js.Mid(~limits, p), s, s, Fl.Step.wrong{}, {==}, +n => Vj.join.like(~limits, p, n, s, s, Jt.goes(~limits, n, p, ok, s, s, Inl{{==}})), w))
+    case Inr{Tuple{+m, Tuple{+u, Tuple{+e, +g}}}}:
+      Jc.join.goes(~limits, 1n+m, p, ok, m, s, s, d, Inl{{==}}, K.lt.next(m), tail.at(m, Js.Mid(~limits, p), s, u, d, e, g))
+
+def at.follows(~limits: Cfg.Limits, +p: Fs.Prog, +ok: Je.Ok(p), +s: Fl.Step, +d: Ss.Call, +i: Nat, +e: Jc.At(i, Js.New(~limits, p), s, d)) -> Jc.Comes(Js.Raw(p), s, d):
+  at.follows.if(~limits, p, ok, s, d, Jc.code.goes(1n+i, Ju.Twin(~limits, p), Vj.twin.ok(~limits, p), i, s, s, d, Inl{{==}}, K.lt.next(i), e))
+
+# FACT: one step s in both, as the start of a turn
+def live.at(~limits: Cfg.Limits, +k: Nat, +p: Fs.Prog, +ok: Je.Ok(p), +s: Fl.Step, h: Live(k, Js.Raw(p), s)) -> Live(k, Js.New(~limits, p), s):
+  live.two(~limits, k, p, ok, s, s, j => at(~limits, p, ok, s, j), +d => +i => +e => at.follows(~limits, p, ok, s, d, i, e), h)
+
 # With the numbers of the SPIR-V target, so that the solver sees them
 # -------------------------------------------------------------------
 
@@ -198,3 +313,12 @@ def spirv.offer(+p: Fs.Prog, +ok: Je.Ok(p), +k: Nat, +f: Nt.Fn, +vs: Fl.Val, +b:
 def spirv.offer.takes(+p: Fs.Prog, +ok: Je.Ok(p), +b: Nc.Beside, +r: Nc.Beside, l: Nc.Beside.is_like(b, r), +y: Fl.Val, +gs: List<&2, Fl.Frame>, never: Never(Js.Raw(p), Fl.Step.ret(Js.Raw(p), y, Con{Beside.frame(r), gs}))) ->
   {Rf.is_next(Fl.Step.ret(Js.New(~Tune.limits(), p), Fl.Val.opq{}, [Beside.frame(b)])) == True{} : Bool}:
   offer.takes(~Tune.limits(), p, ok, b, r, l, y, gs, never)
+
+def spirv.live.at(+k: Nat, +p: Fs.Prog, +ok: Je.Ok(p), +s: Fl.Step, h: Live(k, Js.Raw(p), s)) -> Live(k, Js.New(~Tune.limits(), p), s):
+  live.at(~Tune.limits(), k, p, ok, s, h)
+
+def spirv.live.ret(+k: Nat, +p: Fs.Prog, +ok: Je.Ok(p), +fs: Frs(), +y: Fl.Val, h: Live(k, Js.Raw(p), Fl.Step.ret(Js.Raw(p), y, fs))) -> Live(k, Js.New(~Tune.limits(), p), Fl.Step.ret(Js.New(~Tune.limits(), p), y, fs)):
+  live.ret(~Tune.limits(), k, p, ok, fs, y, h)
+
+def spirv.live.call(+k: Nat, +p: Fs.Prog, +ok: Je.Ok(p), +c: Ss.Call, h: Live(k, Js.Raw(p), Ss.Call.step(Js.Raw(p), c))) -> Live(k, Js.New(~Tune.limits(), p), Ss.Call.step(Js.New(~Tune.limits(), p), c)):
+  live.call(~Tune.limits(), k, p, ok, c, h)
