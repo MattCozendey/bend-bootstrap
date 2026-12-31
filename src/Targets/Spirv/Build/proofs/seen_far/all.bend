@@ -17,7 +17,6 @@ import ./plain_lane_pages.bend as PlainLanePages
 import ./plain_lane_reserve.bend as PlainLaneReserve
 import ./plain_lane_room_test.bend as PlainLaneRoomTest
 import ./plain_lane_start.bend as PlainLaneStart
-import ./plain_leg.bend as PlainLeg
 import ./plain_leg_run.bend as PlainLegRun
 import ./plain_rt_kit.bend as PlainRtKit
 import ./plain_sim_begin.bend as PlainSimBegin

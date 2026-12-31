@@ -12,7 +12,6 @@ import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Select/impl.bend as Sl
 import ../../../../../Compiler/Select/proofs/sim_end.bend as Sn
-import ../lane/sim_end.bend as Sn9Q
 import ../../../../../Compiler/Select/proofs/sim_pt.bend as Sp
 import ../../../../../Compiler/Select/proofs/own/sim_pt.bend as SpQ
 import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
@@ -34,7 +33,7 @@ import ./own_sim_call.bend as ScQ0
 def node.more(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +d: Fl.Code, +pt: Sp.Pt, +p: Nat, +v: Fl.Val, +es: List<&2, Nt.Exp>, +ws: List<&2, Nt.Wd>, +c: Nt.Ins, a: {Gv9.State.exps(own9, SpQ.Pt.state(own9, pt), es, Sp.Pt.ls(pt)) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, g: Ss.Ends.more(Nd.Enough(x), p, Ss9Q0.Helper.run(own9, gs, x, p, Sl.Rt.node(), ws, Sp.Pt.h(pt)))) ->
   Sn9Q0.Pt.goal(own9, gs, x, 1n+p, d, pt, v, Nt.Ins.call{Sl.Rt.node(), es, c}):
   (r, l) = g
-  Sn9Q.ends.more(own9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, 1n+p, Sn.Pt.next(pt, d, v), Sn9Q0.Pt.run(own9, gs, x, pt, 1n+p, Nt.Ins.call{Sl.Rt.node(), es, c}), Lr0.run.call(own9, p, Sl.Rt.node(), es, c, Sp.Pt.ls(pt), SpQ.Pt.state(own9, pt), gs, ws, Nt.Res.more{}, a, r), l)
+  Sn9Q0.ends.more(own9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, 1n+p, Sn.Pt.next(pt, d, v), Sn9Q0.Pt.run(own9, gs, x, pt, 1n+p, Nt.Ins.call{Sl.Rt.node(), es, c}), Lr0.run.call(own9, p, Sl.Rt.node(), es, c, Sp.Pt.ls(pt), SpQ.Pt.state(own9, pt), gs, ws, Nt.Res.more{}, a, r), l)
 
 def node.use(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +d: Fl.Code, +pt: Sp.Pt, +p: Nat, +room: Nat, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)), +z: Gc.Tree, +v: Fl.Val, +es: List<&2, Nt.Exp>, +ws: List<&2, Nt.Wd>, a: {Gv9.State.exps(own9, SpQ.Pt.state(own9, pt), es, Sp.Pt.ls(pt)) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>},
   +tree: {z == Re.Tree.of(v) : Gc.Tree}, good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), ih: Sn9Q0.Continue(own9, gs, x, 1n+p, d, room), +ag: Hv.Fine(gs), +fine: SsQ.Fix.fine(own9, x), +here: SsQ.Here.live(own9, x, Sp.Pt.h(pt)), g: NdQ.Ends(own9, x, 2n, Sp.Pt.h(pt), z, p, Ss9Q0.Helper.run(own9, gs, x, p, Sl.Rt.node(), ws, Sp.Pt.h(pt)))) -> Sn9Q0.Pt.goal(own9, gs, x, 1n+p, d, pt, v, Nt.Ins.call{Sl.Rt.node(), es, Sn.Pt.bind(pt, d)}):
@@ -50,7 +49,7 @@ def node.words(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), n: Nat, +x: Ss.F
   Sn9Q0.Pt.goal(own9, gs, x, n, d, pt, Own9.Node.val(u, v), Nt.Ins.call{Sl.Rt.node(), es, Sn.Pt.bind(pt, d)}):
   match n:
     case 0n:
-      Sn9Q.ends.more(own9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, 0n, Sn.Pt.next(pt, d, Own9.Node.val(u, v)), Sn9Q0.Pt.run(own9, gs, x, pt, 0n, Nt.Ins.call{Sl.Rt.node(), es, Sn.Pt.bind(pt, d)}), {==}, {==})
+      Sn9Q0.ends.more(own9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, 0n, Sn.Pt.next(pt, d, Own9.Node.val(u, v)), Sn9Q0.Pt.run(own9, gs, x, pt, 0n, Nt.Ins.call{Sl.Rt.node(), es, Sn.Pt.bind(pt, d)}), {==}, {==})
     case 1n+(+p):
       node.use(own9, gs, x, d, pt, p, room, at, Nd.Node.tree(w, y, Re.Tree.of(u), Re.Tree.of(v)), Own9.Node.val(u, v), es, [w, y], a,
         Own9.node.tree(u, v, w, y, SaQ.all.data(own9, Sp.Pt.h(pt), Fl.Val.con{u, Fl.Val.con{v, Fl.Val.nil{}}}, [w, y], good, NdQ.both(own9, Sp.Pt.h(pt), w, y, Re.Tree.of(u), Re.Tree.of(v), one, two))), good, ih,

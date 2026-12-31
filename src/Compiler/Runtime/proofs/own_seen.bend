@@ -4,8 +4,8 @@
 # These are the runs of ../../Native/impl.bend with one difference: a load has no word, and a store or a new cell is wrong, outside of the places of the lane. For a program (Own.all) every place is one of its own.
 # So a run here that has a result is the same run there, and each word that it loads, stores or makes is in one of these places. They are said by the address alone:
 #
-#   LOADS (Ok)       the lane's own words, the shown cells ks, the bottom frame
-#   STORES (Put.ok)  the lane's own words, and no shown cell
+#   LOADS (Ok)       the lane's own words, the shown cells ks, the bottom frame, the word 0
+#   STORES (Put.ok)  the lane's own words, and no shown cell; the word 0, where an end with no memory leaves the result of the turn
 #
 # The lane's own words (Mine) begin where its nursery does, and none is in the places ts: those are apart from the nursery with its spare words and from the old space (Kept of own_heap.bend). So ts can have
 # the list of watched frames, the words of a checkpoint, and what lies between the nursery and the old space.
@@ -18,6 +18,7 @@ import ../../Native/impl.bend as Nt
 import ../../Native/proofs/view.bend as Nv
 import ../../Native/proofs/checked.bend as Ck
 import ../../Native/proofs/checked_same.bend as Cs
+import ../../Native/proofs/checked_more.bend as Mo
 import ../../Native/proofs/leg.bend as Lg
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
@@ -63,13 +64,17 @@ def Shown(+ks: Ow.Spots()) -> Ow.Spots():
 def Mine(+q: R.Places, +ts: Ow.Spots(), +x: Nat) -> Bool:
   Nat.is_le(Lm.Start(q), x) && Bool.not(In(ts, x))
 
+# the words that the lane touches in no way, if it does not see them all the same: from the word 1 to its nursery, and ts. The word 0 is the result of a turn, and a turn with no memory left stores it
+def Off(+q: R.Places, +ts: Ow.Spots()) -> Ck.Spans():
+  Con{Ck.Span{1n, Nat.sub(Lm.Start(q), 1n)}, Spans.of(ts)}
+
 # THE RULE OF A LANE. For a program everything is allowed
 def rule(o: Ow.Own) -> Ck.Rule:
   match o:
     case Ow.Own.all{}:
       Ck.Rule.all()
     case Ow.Own.lane{+q, +ks, _, _, _, _, +ts, _, _, _}:
-      Ck.Rule{Lm.Start(q), Spans.of(Shown(ks)), Spans.of(ts), Spans.of(ks), None{}}
+      Ck.Rule{0n, Spans.of(Shown(ks)), Off(q, ts), Spans.of(ks), None{}}
 
 # the lane may load the word x
 def Ok(+o: Ow.Own, +x: Nat) -> Bool:
@@ -400,6 +405,22 @@ def all.may(+x: Nat) -> {Ck.Ok(Ck.Rule.all(), x) == True{} : Bool}:
 def all.put(+x: Nat) -> {Ck.Put.ok(Ck.Rule.all(), x) == True{} : Bool}:
   and.two(Nat.is_le(0n, x), True{}, K.le.of_zero(x), {==})
 
+# without the word 0
+def Strict(+q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots()) -> Ck.Rule:
+  Ck.Rule{Lm.Start(q), Spans.of(Shown(ks)), Spans.of(ts), Spans.of(ks), None{}}
+
+def less.back(+s: Nat, +h: Sp.Le(1n, s)) -> Sp.Le(Nat.add(Nat.sub(s, 1n), 1n), s):
+  %K.add.comm(1n, Nat.sub(s, 1n)) : Sp.Le(_, s)
+  %Equal.sym(Nat, 1n+Nat.sub(s, 1n), s, K.le.sub(1n, s, h)) : Sp.Le(_, s)
+  K.le.refl(s)
+
+def loose(+q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +s: Sp.Le(1n, Lm.Start(q))) -> Mo.More(Strict(q, ks, ts), Ck.Rule{0n, Spans.of(Shown(ks)), Off(q, ts), Spans.of(ks), None{}}):
+  (K.le.of_zero(Lm.Start(q)), (Mo.within.refl(Spans.of(Shown(ks))), ((Inl{less.back(Lm.Start(q), s)}, Mo.cover.of(Spans.of(ts), Spans.of(ts), Lm.Start(q), Mo.within.refl(Spans.of(ts)))), (Mo.within.refl(Spans.of(ks)), {==}))))
+
+def start.one(+y: Rt.Layout, +q: R.Places, +ks: Ow.Spots(), +ens: Nat, h: Lh.Apart(y, q, ks, ens)) -> Sp.Le(1n, Lm.Start(q)):
+  (s, _) = h
+  K.le.trans(1n, 4n, Lm.Start(q), {==}, s)
+
 # LEMMA. The lane may load each word of a cell that it sees
 def marked.off(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: Words(), +new: Ow.Spots(), +old: Ow.Spots(), +ks: Ow.Spots(), +dp: Nat, +wb: Nt.Wd, +w: Nt.Wd, h: Mw.Cell(t, d, xs, m, new, old, ks, dp, wb, w)) -> Lo.Cell(t, d, xs, m, new, old, ks, w):
   match h:
@@ -413,8 +434,8 @@ def ok(o: Ow.Own, +y: Rt.Layout, +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs
   match o live h:
     case Ow.Own.all{} _ _:
       all.may(Adr(w, i))
-    case Ow.Own.lane{+p, +ks, +ens, _, _, _, +ts, _, +dp, +wb} Tuple{f, Tuple{Tuple{Tuple{ak, Tuple{le, _}}, _}, Tuple{Tuple{at, _}, _}}} h0:
-      cell.ok(y, p, ks, ts, ens, r, m, new, old, (f, (ak, (at, le))), t, d, xs, w, marked.off(t, d, xs, m, new, old, ks, dp, wb, w, h0), i, lt)
+    case Ow.Own.lane{+p, +ks, +ens, _, _, _, +ts, _, +dp, +wb} Tuple{f, Tuple{Tuple{Tuple{+ak, Tuple{le, _}}, _}, Tuple{Tuple{at, _}, _}}} h0:
+      Mo.ok(Strict(p, ks, ts), Ck.Rule{0n, Spans.of(Shown(ks)), Off(p, ts), Spans.of(ks), None{}}, Adr(w, i), loose(p, ks, ts, start.one(y, p, ks, ens, ak)), cell.ok(y, p, ks, ts, ens, r, m, new, old, (f, (ak, (at, le))), t, d, xs, w, marked.off(t, d, xs, m, new, old, ks, dp, wb, w, h0), i, lt))
 
 # FACT: a load that the lane may do is a load
 def plain.if(b: Bool, +x: Maybe<&2, Nt.Wd>, +v: Nt.Wd, e: {Bool.pick(Maybe<&2, Nt.Wd>, b, x, None{}) == Some{v} : Maybe<&2, Nt.Wd>}) -> {x == Some{v} : Maybe<&2, Nt.Wd>}:
@@ -455,13 +476,14 @@ def lane.free(+y: Rt.Layout, +q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +en
     case Tuple{+f, Tuple{+ak, Tuple{+at, +le}}}:
       (start.hp(y, q, Ow.before.of(y, q, ts, ens, at), r, new, old, f), (last(y, q, ts, ens, r, new, old, at, le, f, n, room), last(y, q, ks, ens, r, new, old, ak, le, f, n, room)))
 
-def all.free(+q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +pg: Nat, +dp: Nat, +wb: Nt.Wd, +a: Nat, n: Nat, +k: Nat, +le: Sp.Le(n, k), +h: Free(q, ks, ts, a, k)) -> {Puts.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, a, n) == True{} : Bool}:
+def all.free(+q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +ens: Nat, +r0: Sp.Regs, +m0: Words(), +us: Words(), +pg: Nat, +dp: Nat, +wb: Nt.Wd, +st: Sp.Le(1n, Lm.Start(q)), +a: Nat, n: Nat, +k: Nat, +le: Sp.Le(n, k), +h: Free(q, ks, ts, a, k)) -> {Puts.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, a, n) == True{} : Bool}:
   match n:
     case 0n:
       {==}
     case 1n++p:
-      and.two(Nat.is_le(Lm.Start(q), Nat.add(p, a)) && (Bool.not(In(ts, Nat.add(p, a))) && Bool.not(In(ks, Nat.add(p, a)))), Puts.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, a, p), free.put(q, ks, ts, a, k, p, le, h),
-        all.free(q, ks, ts, ens, r0, m0, us, pg, dp, wb, a, p, k, K.le.trans(p, 1n+p, k, K.le.succ(p, p, K.le.refl(p)), le), h))
+      and.two(Put.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, Nat.add(p, a)), Puts.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, a, p),
+        Mo.put(Strict(q, ks, ts), Ck.Rule{0n, Spans.of(Shown(ks)), Off(q, ts), Spans.of(ks), None{}}, Nat.add(p, a), loose(q, ks, ts, st), free.put(q, ks, ts, a, k, p, le, h)),
+        all.free(q, ks, ts, ens, r0, m0, us, pg, dp, wb, st, a, p, k, K.le.trans(p, 1n+p, k, K.le.succ(p, p, K.le.refl(p)), le), h))
 
 def all.puts(+a: Nat, n: Nat) -> {Puts.ok(Ow.Own.all{}, a, n) == True{} : Bool}:
   match n:
@@ -475,8 +497,8 @@ def room(o: Ow.Own, +y: Rt.Layout, +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.En
   match o live:
     case Ow.Own.all{} _:
       all.puts(Sp.Regs.hp(r), n)
-    case Ow.Own.lane{+p, +ks, +ens, +r0, +m0, +us, +ts, +pg, +dp, +wb} Tuple{f, Tuple{Tuple{Tuple{ak, Tuple{le, _}}, _}, Tuple{Tuple{at, _}, _}}}:
-      all.free(p, ks, ts, ens, r0, m0, us, pg, dp, wb, Sp.Regs.hp(r), n, n, K.le.refl(n), lane.free(y, p, ks, ts, ens, r, new, old, (f, (ak, (at, le))), n, room))
+    case Ow.Own.lane{+p, +ks, +ens, +r0, +m0, +us, +ts, +pg, +dp, +wb} Tuple{f, Tuple{Tuple{Tuple{+ak, Tuple{le, _}}, _}, Tuple{Tuple{at, _}, _}}}:
+      all.free(p, ks, ts, ens, r0, m0, us, pg, dp, wb, start.one(y, p, ks, ens, ak), Sp.Regs.hp(r), n, n, K.le.refl(n), lane.free(y, p, ks, ts, ens, r, new, old, (f, (ak, (at, le))), n, room))
 
 def and.head(a: Bool, +b: Bool, +c: Bool, h: {(a && (b && c)) == True{} : Bool}) -> {(a && b) == True{} : Bool}:
   match a:
@@ -490,7 +512,7 @@ def put.load(o: Ow.Own, +x: Nat, h: {Put.ok(o, x) == True{} : Bool}) -> {Ok(o, x
     case Ow.Own.all{} _:
       all.may(x)
     case Ow.Own.lane{+q, +ks, _, _, _, _, +ts, _, _, _} g:
-      or.l(Mine(q, ts, x), In(Shown(ks), x), and.head(Nat.is_le(Lm.Start(q), x), Bool.not(In(ts, x)), Bool.not(In(ks, x)), g))
+      or.l(Nat.is_le(0n, x) && Bool.not(Ck.In(Off(q, ts), x)), In(Shown(ks), x), and.head(Nat.is_le(0n, x), Bool.not(Ck.In(Off(q, ts), x)), Bool.not(In(ks, x)), g))
 
 # LEMMA. One free word: from hp on, and before the end of the spare words
 def word(+o: Ow.Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Ow.Spots(), +old: Ow.Spots(), +live: Ow.Live(o, y, q, max, r, g, new, old), +a: Nat, +past: Sp.Le(Sp.Regs.hp(r), a), +up: Sp.Le(1n+a, Hp.Regs.most(y, r))) -> {Put.ok(o, a) == True{} : Bool}:
@@ -498,6 +520,21 @@ def word(+o: Ow.Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: 
   +e = at.hp(r, a)
   +h = room(o, y, q, max, Hp.Regs.at(r, a), g, new, old, Ow.up(o, y, fine, q, max, r, g, new, old, live, a, past, le), 1n, (%Equal.sym(Nat, Sp.Regs.hp(Hp.Regs.at(r, a)), a, e) : Sp.Le(1n+_, Hp.Regs.most(y, Hp.Regs.at(r, a))); %Equal.sym(Nat, Hp.Regs.most(y, Hp.Regs.at(r, a)), Hp.Regs.most(y, r), at.most(y, r, a)) : Sp.Le(1n+a, _); up))
   and.fst(Put.ok(o, a), True{}, (%e : {Puts.ok(o, _, 1n) == True{} : Bool}; h))
+
+def high.no(ps: Ow.Spots(), h: Sh.High(ps)) -> {In(ps, 0n) == False{} : Bool}:
+  match ps h:
+    case Nil{} _:
+      {==}
+    case Con{Sp.Spot{+a, +n}, +rest} Tuple{+f, r}:
+      or.no(Nat.is_le(a, 0n) && Nat.is_lt(0n, Nat.add(n, a)), In(rest, 0n), out(a, n, 0n, Inl{K.le.trans(1n, 4n, a, {==}, f)}), high.no(rest, r))
+
+# LEMMA. An end with no memory may store the word 0
+def zero(o: Ow.Own, +y: Rt.Layout, +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Ow.Spots(), +old: Ow.Spots(), live: Ow.Live(o, y, q, max, r, g, new, old)) -> {Put.ok(o, 0n) == True{} : Bool}:
+  match o live:
+    case Ow.Own.all{} _:
+      all.put(0n)
+    case Ow.Own.lane{+p, +ks, +ens, _, _, _, +ts, _, _, _} Tuple{_, Tuple{Tuple{_, Tuple{Tuple{_, hk}, _}}, Tuple{Tuple{_, ht}, _}}}:
+      and.two(Bool.not(In(ts, 0n)), Bool.not(In(ks, 0n)), not.true(In(ts, 0n), high.no(ts, ht)), not.true(In(ks, 0n), high.no(ks, hk)))
 
 # LEMMA: own_heap.bend, store. For a word that the lane may store
 def store(+o: Ow.Own, +y: Rt.Layout, +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, -new: Ow.Spots(), -old: Ow.Spots(), -live: Ow.Live(o, y, q, max, r, g, new, old), +a: Nat, +w: Nt.Wd, +le: Sp.Lt(a, Ow.Top(g)), +no: {Nat.is_eq(a, Nt.Flat.at()) == False{} : Bool}, +k: {Put.ok(o, a) == True{} : Bool}) ->

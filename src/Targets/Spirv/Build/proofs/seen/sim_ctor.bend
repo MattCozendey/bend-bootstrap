@@ -21,6 +21,7 @@ import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ../../../../../Compiler/Runtime/proofs/own_seen.bend as Gv9
 import ./sim_spec.bend as Ss9Q0
+import ./sim_test.bend as St9Q0
 import ./plain_leg_run.bend as Lr0
 import ./sim_atoms.bend as Sa9Q0
 import ../../../../../Compiler/Native/proofs/leg.bend as Leg
@@ -28,8 +29,6 @@ import ../../../../../Compiler/Select/proofs/leg_run.bend as Lr
 import ../lane/since.bend as NwQ
 import ../../../../../Compiler/Select/proofs/own/sim_ctor.bend as Own9Q
 import ../../../../../Compiler/Select/impl.bend as Sl
-import ../lane/sim_end.bend as Sn9Q
-import ../lane/sim_test.bend as St9Q
 import ./since.bend as NwQ0
 import ../../../../shared/roles/proofs/any/fine.bend as Hv
 import ../../../../shared/roles/proofs/any/sim_spec.bend as Ss9
@@ -70,11 +69,11 @@ def plain.go(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +fine: SsQ.Fix.fine(own9
 def box.end(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +p: Nat, +k0: List<&2, Word(8n)>, +vs: Fl.Val, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(Fl.Val.length(vs), room)), +o: Nt.Test, +ex: Nt.Exp, +ey: Nt.Exp, +er: Nt.Exp, +es: List<&2, Nt.Exp>, +ws: List<&2, Nt.Wd>, t: {Gv9.State.test(own9, SpQ.Pt.state(own9, pt), o, ex, ey, Sp.Pt.ls(pt)) == Some{False{}} : Maybe<&2, Bool>}, exps: {Gv9.State.exps(own9, SpQ.Pt.state(own9, pt), es, Sp.Pt.ls(pt)) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>},
   good: Ss.T(Re.Val.is_good(Fl.Val.ctor{k0, vs}, Re.Place.value{})), ih: Sn9Q0.Continue(own9, gs, x, 1n+p, d, room), +w: Nt.Wd, +i: Ss.Here, g: {Ss9Q0.Helper.run(own9, gs, x, p, Sl.Rt.box(Nt.Special.of(k0)), ws, Sp.Pt.h(pt)) == Nt.Res.ret{w, SsQ.Here.state(own9, i)} : Nt.Res},
   live: SsQ.Here.live(own9, x, i), after: SsQ.Here.after(own9, Fl.Val.length(vs), Sp.Pt.h(pt), i), +holds: SsQ.Here.holds(own9, i, Re.Tree.of(Fl.Val.ctor{k0, vs}), w), since: NwQ.Since(own9, x, Sp.Pt.h(pt), i)) -> Sn9Q0.Pt.goal(own9, gs, x, 1n+p, d, pt, Fl.Val.ctor{k0, vs}, Nt.Ins.fix{o, ex, ey, er, Sl.Rt.box(Nt.Special.of(k0)), es, Sn.Pt.bind(pt, d)}):
-  St9Q.ends.same(own9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, 1n+p, Sn.Pt.next(pt, d, Fl.Val.ctor{k0, vs}), Sn9Q0.Pt.run(own9, gs, x, pt, 1n+p, Nt.Ins.fix{o, ex, ey, er, Sl.Rt.box(Nt.Special.of(k0)), es, Sn.Pt.bind(pt, d)}), Gv9.Leg.run(own9, 1n+p, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), w), SsQ.Here.state(own9, i), gs),
+  St9Q0.ends.same(own9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, 1n+p, Sn.Pt.next(pt, d, Fl.Val.ctor{k0, vs}), Sn9Q0.Pt.run(own9, gs, x, pt, 1n+p, Nt.Ins.fix{o, ex, ey, er, Sl.Rt.box(Nt.Special.of(k0)), es, Sn.Pt.bind(pt, d)}), Gv9.Leg.run(own9, 1n+p, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), w), SsQ.Here.state(own9, i), gs),
     Equal.trans(Nt.Res, Sn9Q0.Pt.run(own9, gs, x, pt, 1n+p, Nt.Ins.fix{o, ex, ey, er, Sl.Rt.box(Nt.Special.of(k0)), es, Sn.Pt.bind(pt, d)}), Leg.need(Nt.Res.ret{w, SsQ.Here.state(own9, i)}, w => s2 => Gv9.Leg.run(own9, 1n+p, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), w), s2, gs)), Gv9.Leg.run(own9, 1n+p, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), w), SsQ.Here.state(own9, i), gs),
       Lr0.run.fix.call(own9, p, o, ex, ey, er, Sl.Rt.box(Nt.Special.of(k0)), es, Sn.Pt.bind(pt, d), Sp.Pt.ls(pt), SpQ.Pt.state(own9, pt), gs, ws, Nt.Res.ret{w, SsQ.Here.state(own9, i)}, t, exps, g),
       Lr.need.some(w, SsQ.Here.state(own9, i), w => s2 => Gv9.Leg.run(own9, 1n+p, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), w), s2, gs), Own9Q.some.word(own9, Fl.Val.ctor{k0, vs}, w, i, {==}, holds))),
-    Sn9Q.ends.since(own9, gs, Sp.Pt.h(pt), i, x, Sn.Code.steps(x), 1n, 1n+p, Sn.Pt.next(pt, d, Fl.Val.ctor{k0, vs}), Gv9.Leg.run(own9, 1n+p, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), w), SsQ.Here.state(own9, i), gs), since, Sa9Q0.bind.point(own9, gs, x, 1n+p, d, Fl.Val.length(vs), room, pt, at, Fl.Val.ctor{k0, vs}, i, live, after, w, holds, good, ih)))
+    Sn9Q0.ends.since(own9, gs, Sp.Pt.h(pt), i, x, Sn.Code.steps(x), 1n, 1n+p, Sn.Pt.next(pt, d, Fl.Val.ctor{k0, vs}), Gv9.Leg.run(own9, 1n+p, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), w), SsQ.Here.state(own9, i), gs), since, Sa9Q0.bind.point(own9, gs, x, 1n+p, d, Fl.Val.length(vs), room, pt, at, Fl.Val.ctor{k0, vs}, i, live, after, w, holds, good, ih)))
 
 def box.use(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +p: Nat, +k0: List<&2, Word(8n)>, +vs: Fl.Val, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(Fl.Val.length(vs), room)), +o: Nt.Test, +ex: Nt.Exp, +ey: Nt.Exp, +er: Nt.Exp, +es: List<&2, Nt.Exp>, +ws: List<&2, Nt.Wd>, t: {Gv9.State.test(own9, SpQ.Pt.state(own9, pt), o, ex, ey, Sp.Pt.ls(pt)) == Some{False{}} : Maybe<&2, Bool>}, exps: {Gv9.State.exps(own9, SpQ.Pt.state(own9, pt), es, Sp.Pt.ls(pt)) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>},
   good: Ss.T(Re.Val.is_good(Fl.Val.ctor{k0, vs}, Re.Place.value{})), ih: Sn9Q0.Continue(own9, gs, x, 1n+p, d, room), +ag: Hv.Fine(gs), +fine: SsQ.Fix.fine(own9, x), +here: SsQ.Here.live(own9, x, Sp.Pt.h(pt)), +boxed: Ss.T(Ss.Box.is(Nt.Special.of(k0))), r: SsQ.Gives(own9, x, Fl.Val.length(vs), Sp.Pt.h(pt), Re.Tree.of(Fl.Val.ctor{k0, vs}), Ss9Q0.Helper.run(own9, gs, x, p, Sl.Rt.box(Nt.Special.of(k0)), ws, Sp.Pt.h(pt)))) ->
@@ -88,14 +87,14 @@ def box.go(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), n: Nat, +x: Ss.Fix, 
   Sn9Q0.Pt.goal(own9, gs, x, n, d, pt, Fl.Val.ctor{k0, vs}, Nt.Ins.fix{o, ex, ey, er, Sl.Rt.box(Nt.Special.of(k0)), es, Sn.Pt.bind(pt, d)}):
   match n:
     case 0n:
-      Sn9Q.ends.more(own9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, 0n, Sn.Pt.next(pt, d, Fl.Val.ctor{k0, vs}), Sn9Q0.Pt.run(own9, gs, x, pt, 0n, Nt.Ins.fix{o, ex, ey, er, Sl.Rt.box(Nt.Special.of(k0)), es, Sn.Pt.bind(pt, d)}),
+      Sn9Q0.ends.more(own9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, 0n, Sn.Pt.next(pt, d, Fl.Val.ctor{k0, vs}), Sn9Q0.Pt.run(own9, gs, x, pt, 0n, Nt.Ins.fix{o, ex, ey, er, Sl.Rt.box(Nt.Special.of(k0)), es, Sn.Pt.bind(pt, d)}),
         Sr.res.fix(Gv9.State.test(own9, SpQ.Pt.state(own9, pt), o, ex, ey, Sp.Pt.ls(pt)), False{}, Gv9.State.exp(own9, SpQ.Pt.state(own9, pt), er, Sp.Pt.ls(pt)), w => Gv9.Leg.run(own9, 0n, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), w), SpQ.Pt.state(own9, pt), gs), u => Nt.Res.more{}, t), {==})
     case 1n+(+p):
       box.use(own9, gs, x, p, k0, vs, d, room, pt, at, o, ex, ey, er, es, ws, t, exps, good, ih, ag, fine, SaQ.at.live(own9, x, Nat.add(Fl.Val.length(vs), room), pt, at), boxed, Ss9Q0.box(own9, gs, ag, x, fine, Sp.Pt.h(pt), SaQ.at.live(own9, x, Nat.add(Fl.Val.length(vs), room), pt, at), k0, vs, boxed, count, SaQ.at.room(own9, x, Fl.Val.length(vs), room, pt, at, Own9.takes.some(Nt.Special.of(k0), Fl.Val.length(vs), count)), terms, ws, all, p))
 
 def fix.num(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +d: Fl.Code, +a: Nat, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(a, room)), +v: Fl.Val, +flat: Ss.T(Fl.Val.is_flat(v)), +o: Nt.Test, +ex: Nt.Exp, +ey: Nt.Exp, +er: Nt.Exp, +u0: Nat, +es: List<&2, Nt.Exp>,
   t: {Gv9.State.test(own9, SpQ.Pt.state(own9, pt), o, ex, ey, Sp.Pt.ls(pt)) == Some{True{}} : Maybe<&2, Bool>}, g: {Gv9.State.exp(own9, SpQ.Pt.state(own9, pt), er, Sp.Pt.ls(pt)) == Some{Sl.Wd.of(v)} : Maybe<&2, Nt.Wd>}, ih: Sn9Q0.Continue(own9, gs, x, n, d, room)) -> Sn9Q0.Pt.goal(own9, gs, x, n, d, pt, v, Nt.Ins.fix{o, ex, ey, er, u0, es, Sn.Pt.bind(pt, d)}):
-  St9Q.ends.same(own9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, n, Sn.Pt.next(pt, d, v), Sn9Q0.Pt.run(own9, gs, x, pt, n, Nt.Ins.fix{o, ex, ey, er, u0, es, Sn.Pt.bind(pt, d)}), Gv9.Leg.run(own9, n, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), Sl.Wd.of(v)), SpQ.Pt.state(own9, pt), gs),
+  St9Q0.ends.same(own9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, n, Sn.Pt.next(pt, d, v), Sn9Q0.Pt.run(own9, gs, x, pt, n, Nt.Ins.fix{o, ex, ey, er, u0, es, Sn.Pt.bind(pt, d)}), Gv9.Leg.run(own9, n, Sn.Pt.bind(pt, d), Nt.Wds.snoc(Sp.Pt.ls(pt), Sl.Wd.of(v)), SpQ.Pt.state(own9, pt), gs),
     Lr0.run.fix.has(own9, n, o, ex, ey, er, u0, es, Sn.Pt.bind(pt, d), Sp.Pt.ls(pt), SpQ.Pt.state(own9, pt), gs, Sl.Wd.of(v), t, g),
     Sa9Q0.bind.point(own9, gs, x, n, d, a, room, pt, at, v, Sp.Pt.h(pt), SaQ.at.live(own9, x, Nat.add(a, room), pt, at), SoQ.after.same(own9, a, Sp.Pt.h(pt)), Sl.Wd.of(v), SpQ.flat.holds(own9, v, Sp.Pt.h(pt), flat), Sp.flat.good(v, flat), ih))
 
@@ -372,7 +371,7 @@ def con.use(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +p: Nat, +a: Fl.Atom, +b:
 def con.go(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), n: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +a: Fl.Atom, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)), +u: Fl.Val, +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(u)), i1: Hp.Ex(Sv.Ad, j => StQ0.Given(own9, pt, a, u, j)), i2: Hp.Ex(Sv.Ad, j => StQ0.Given(own9, pt, b, v, j)), ih: Sn9Q0.Continue(own9, gs, x, n, d, room)) -> Sn9Q0.Pt.goal(own9, gs, x, n, d, pt, Fl.Val.con{u, v}, Nt.Ins.call{Sl.Rt.cons(), [Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b)], Sn.Pt.bind(pt, d)}):
   match n i1 i2:
     case 0n _ _:
-      Sn9Q.ends.more(own9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, 0n, Sn.Pt.next(pt, d, Fl.Val.con{u, v}), Sn9Q0.Pt.run(own9, gs, x, pt, 0n, Nt.Ins.call{Sl.Rt.cons(), [Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b)], Sn.Pt.bind(pt, d)}), {==}, {==})
+      Sn9Q0.ends.more(own9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, 0n, Sn.Pt.next(pt, d, Fl.Val.con{u, v}), Sn9Q0.Pt.run(own9, gs, x, pt, 0n, Nt.Ins.call{Sl.Rt.cons(), [Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b)], Sn.Pt.bind(pt, d)}), {==}, {==})
     case 1n+(+p) Tuple{+i, Tuple{+o1, Tuple{+g1, h1}}} Tuple{+j, Tuple{+o2, Tuple{+g2, h2}}}:
       +good = K.and.i(Fl.Val.is_term(u) && Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(v, Re.Place.value{}), K.and.i(Fl.Val.is_term(u), Re.Val.is_good(u, Re.Place.value{}), term, o1), o2)
       con.use(own9, gs, x, p, a, b, d, room, pt, at, u, v, i, j, g1, g2, good, ih,

@@ -1,16 +1,17 @@
 # sim_spec.bend, for runs that load only what the lane sees (Compiler/Runtime/proofs/own_seen.bend). Made by handover/inside/seen.py
 
 import Base
+import ../../../../../Compiler/Native/proofs/checked_leg.bend as Clg
 import ../../../../../Compiler/Runtime/proofs/own_seen.bend as Gv9
-import ../lane/sim_spec.bend as Me0
 import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
-import ../../../../../Compiler/Native/proofs/leg.bend as Leg
 import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Select/proofs/sim_spec.bend as Own9
+import ../../../../../Compiler/Native/proofs/leg.bend as Leg
+import ../lane/sim_spec.bend as Me0
 import ./plain_gc_spec.bend as Gc0
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as Own9Q
 import ./fine.bend as HvQ0
@@ -20,9 +21,20 @@ import ../../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../../Compiler/Select/impl.bend as Sl
 import ../../../../shared/roles/proofs/any/sim_spec.bend as Me9
 
-def memory.of(+own9: Ow.Own, +gs: Cl.Funs(), +x: Own9.Fix, +t: Fl.Step, +r: Nt.Res, +n: Nat, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +e: {r == Gv9.Leg.run(own9, n, c, ls, s, gs) : Nt.Res}, ex: Hp.Ex(Nt.State, u => {Nt.Ins.run(n, c, ls, s, gs) == Nt.Res.ret{Nt.Status.memory(), u} : Nt.Res}),
-  why: Gc.Alt({Hp.Lim.is_none(Own9.Fix.q(x)) == True{} : Bool}, Hp.Ex(Nat, i => Hp.Ex(Fl.State, u => Gc.And({Fl.State.run(i, Own9.Fix.bs(x), t) == Fl.Step.next{u} : Fl.Step}, Own9.Is.large(u))))), +ek: {Gv9.Leg.run(own9, n, c, ls, s, gs) == Leg.run(n, c, ls, s, gs) : Nt.Res}) -> Me0.Ends.memory(gs, x, t, r):
-  Me0.memory.of(gs, x, t, r, n, c, ls, s, Equal.trans(Nt.Res, r, Gv9.Leg.run(own9, n, c, ls, s, gs), Leg.run(n, c, ls, s, gs), e, ek), ex, why)
+def Ends.memory(+own9: Ow.Own, +gs: Cl.Funs(), x: Own9.Fix, t: Fl.Step, r: Nt.Res) -> Data:
+  Gc.And(Hp.Ex(Nt.State, s => {Clg.Last(Gv9.rule(own9), r, gs) == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res}),
+    Gc.Alt({Hp.Lim.is_none(Own9.Fix.q(x)) == True{} : Bool},
+      Hp.Ex(Nat, i => Hp.Ex(Fl.State, u => Gc.And({Fl.State.run(i, Own9.Fix.bs(x), t) == Fl.Step.next{u} : Fl.Step}, Own9.Is.large(u))))))
+
+def memory.of(+own9: Ow.Own, +gs: Cl.Funs(), +x: Own9.Fix, +t: Fl.Step, +r: Nt.Res, +n: Nat, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +e: {r == Gv9.Leg.run(own9, n, c, ls, s, gs) : Nt.Res}, ex: Hp.Ex(Nt.State, u => {Gv9.Ins.run(own9, n, c, ls, s, gs) == Nt.Res.ret{Nt.Status.memory(), u} : Nt.Res}),
+  why: Gc.Alt({Hp.Lim.is_none(Own9.Fix.q(x)) == True{} : Bool}, Hp.Ex(Nat, i => Hp.Ex(Fl.State, u => Gc.And({Fl.State.run(i, Own9.Fix.bs(x), t) == Fl.Step.next{u} : Fl.Step}, Own9.Is.large(u)))))) -> Ends.memory(own9, gs, x, t, r):
+  match ex:
+    case Tuple{+s2, em}:
+      ((s2, (%Equal.sym(Nt.Res, r, Gv9.Leg.run(own9, n, c, ls, s, gs), e) : {Clg.Last(Gv9.rule(own9), _, gs) == Nt.Res.ret{Nt.Status.memory(), s2} : Nt.Res};
+        Equal.trans(Nt.Res, Clg.Last(Gv9.rule(own9), Gv9.Leg.run(own9, n, c, ls, s, gs), gs), Gv9.Ins.run(own9, n, c, ls, s, gs), Nt.Res.ret{Nt.Status.memory(), s2}, Equal.sym(Nt.Res, Gv9.Ins.run(own9, n, c, ls, s, gs), Clg.Last(Gv9.rule(own9), Gv9.Leg.run(own9, n, c, ls, s, gs), gs), Clg.last(Gv9.rule(own9), n, c, ls, s, gs)), em))), why)
+
+def Ends(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Own9.Here, +x: Own9.Fix, +b: Nat, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
+  Gc.Alt(Own9.Ends.wrong(x, t), Gc.Alt(Me0.Ends.stuck(gs, x, t, r), Gc.Alt(Own9.Ends.more(b, n, r), Gc.Alt(Ends.memory(own9, gs, x, t, r), Me0.Ends.call(own9, gs, h0, x, k, n, t, r)))))
 
 def Helper.run(+own9: Ow.Own, +gs: Cl.Funs(), x: Own9.Fix, +n: Nat, u: Nat, +ws: List<&2, Nt.Wd>, h: Own9.Here) -> Nt.Res:
   Gc0.Fn.run(own9, n, Nt.Fn.rt{u}, ws, Own9Q.Here.state(own9, h), gs)
