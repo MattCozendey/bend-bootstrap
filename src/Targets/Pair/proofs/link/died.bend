@@ -479,12 +479,12 @@ def all.left(+l: L.Link, +m: L.Link, +n: L.Link, +w: L.Who, +d: I.Items(), +g: I
 # The steps
 # ---------
 
-def mid(d: I.Items(), g: I.Ranks(), h: Re.Held, di: Maybe<&2, L.Who>) -> St.Mid:
+def mid(d: I.Items(), g: I.Ranks(), h: Re.Held, di: I.Due) -> St.Mid:
   St.Mid{d, g, h, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, None{}, di}
 
 # nothing is under way
 def whole(d: I.Items(), g: I.Ranks(), h: I.Ranks()) -> St.Mid:
-  mid(d, g, Re.Held{h, Nil{}}, None{})
+  mid(d, g, Re.Held{h, Nil{}}, I.Due{None{}, None{}})
 
 def ended(+l: L.Link, +w: L.Who) -> L.Link:
   L.Link.set(l, w, L.Side.end(L.Link.side(l, w)))
@@ -564,8 +564,8 @@ def died(+l: L.Link, +w: L.Who, +d: I.Items(), +g: I.Ranks(), +h: I.Ranks(), +hw
   +a = {ended(l, w) : L.Link}
   +b = {undone(l, w) : L.Link}
   +c = {closed(l, w) : L.Link}
-  +q = {mid(d, g, Re.Held{h, v}, Some{w}) : St.Mid}
-  +x = {I.X{Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, None{}, Some{w}} : I.X}
+  +q = {mid(d, g, Re.Held{h, v}, I.Due{Some{w}, None{}}) : St.Mid}
+  +x = {I.X{Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, None{}, I.Due{Some{w}, None{}}} : I.X}
   +es = {end.side(l, w, L.Side.end(s)) : {L.Link.side(a, w) == L.Side.end(s) : L.Side}}
   +ew = {Equal.trans(L.Marks(), L.Side.work(L.Link.side(a, w)), L.Side.work(L.Side.end(s)), L.Side.work(s), Equal.cong(L.Side, L.Marks(), z => L.Side.work(z), L.Link.side(a, w), L.Side.end(s), es), end.work(s)) : {L.Side.work(L.Link.side(a, w)) == L.Side.work(s) : L.Marks()}}
   +ec = {Equal.cong(L.Marks(), L.Us(), z => Tr.Tree.keys(~Unit, z), L.Side.work(L.Link.side(a, w)), L.Side.work(s), ew) : {works(a, w) == works(l, w) : L.Us()}}

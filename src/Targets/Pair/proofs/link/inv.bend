@@ -302,13 +302,20 @@ def g.less(+g: Ranks(), a: U32, b: U32) -> Bool:
 #
 # In the middle of a step. stops: calls that nobody needs, still to be stopped. tidies: calls that are over, still to be taken out. freed: roots
 # whose calls outside are gone, still to be stopped. outs: calls outside, still to be freed. parts: calls whose parent does not list them any longer, still to be closed. bares: calls
-# whose parts are gone. over: a side whose wait ends with the row that is made now. dies: a side that is ending
+# whose parts are gone. over: a side whose wait ends with the row that is made now. dies: a side that is ending. row: the side that gets a row now, and
+# what was in its queues before (answers, new calls, calls that nobody needs, and answers that it waits for by their names)
+
+type Row is Data:
+  Row{w: L.Who, as: L.Us(), ss: L.Us(), cs: L.Us(), fs: L.Us()}
+
+type Due is Data:
+  Due{dies: Maybe<&2, L.Who>, row: Maybe<&2, Row>}
 
 type X is Data:
-  X{stops: L.Us(), tidies: L.Us(), freed: L.Us(), outs: L.Us(), parts: L.Us(), bares: L.Us(), over: Maybe<&2, L.Who>, dies: Maybe<&2, L.Who>}
+  X{stops: L.Us(), tidies: L.Us(), freed: L.Us(), outs: L.Us(), parts: L.Us(), bares: L.Us(), over: Maybe<&2, L.Who>, due: Due}
 
 def X.none() -> X:
-  X{Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, None{}, None{}}
+  X{Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, Nil{}, None{}, Due{None{}, None{}}}
 
 def is_who(m: Maybe<&2, L.Who>, +w: L.Who) -> Bool:
   there(L.Who, m, v => L.Who.is_same(v, w))
@@ -351,10 +358,63 @@ def x.over(x: X, +w: L.Who) -> Bool:
     case X{_, _, _, _, _, _, m, _}:
       is_who(m, w)
 
-def x.dies(x: X, +w: L.Who) -> Bool:
+def x.due(x: X) -> Due:
   match x:
-    case X{_, _, _, _, _, _, _, m}:
-      is_who(m, w)
+    case X{_, _, _, _, _, _, _, u}:
+      u
+
+def Due.dies(u: Due) -> Maybe<&2, L.Who>:
+  match u:
+    case Due{m, _}:
+      m
+
+def Due.row(u: Due) -> Maybe<&2, Row>:
+  match u:
+    case Due{_, m}:
+      m
+
+def x.dies(x: X, +w: L.Who) -> Bool:
+  is_who(Due.dies(x.due(x)), w)
+
+def row_a(m: Maybe<&2, Row>, +w: L.Who, +c: U32) -> Bool:
+  match m:
+    case Some{Row{v, q, _, _, _}}:
+      L.Who.is_same(v, w) && has(q, c)
+    case None{}:
+      False{}
+
+def x.row_a(x: X, +w: L.Who, +c: U32) -> Bool:
+  row_a(Due.row(x.due(x)), w, c)
+
+def row_s(m: Maybe<&2, Row>, +w: L.Who, +c: U32) -> Bool:
+  match m:
+    case Some{Row{v, _, q, _, _}}:
+      L.Who.is_same(v, w) && has(q, c)
+    case None{}:
+      False{}
+
+def x.row_s(x: X, +w: L.Who, +c: U32) -> Bool:
+  row_s(Due.row(x.due(x)), w, c)
+
+def row_c(m: Maybe<&2, Row>, +w: L.Who, +c: U32) -> Bool:
+  match m:
+    case Some{Row{v, _, _, q, _}}:
+      L.Who.is_same(v, w) && has(q, c)
+    case None{}:
+      False{}
+
+def x.row_c(x: X, +w: L.Who, +c: U32) -> Bool:
+  row_c(Due.row(x.due(x)), w, c)
+
+def row_f(m: Maybe<&2, Row>, +w: L.Who, +c: U32) -> Bool:
+  match m:
+    case Some{Row{v, _, _, _, q}}:
+      L.Who.is_same(v, w) && has(q, c)
+    case None{}:
+      False{}
+
+def x.row_f(x: X, +w: L.Who, +c: U32) -> Bool:
+  row_f(Due.row(x.due(x)), w, c)
 
 # What holds for a side v and the numbers c, k and r
 # --------------------------------------------------
@@ -428,19 +488,19 @@ def is.root(+l: L.Link, -d: Items(), -g: Ranks(), -x: X, -v: L.Who, +c: U32, +k:
 
 # v will hear of a new call
 def is.submit(+l: L.Link, -d: Items(), -g: Ranks(), +x: X, +v: L.Who, +c: U32, -k: U32, -r: U32) -> Bool:
-  Tt.so((c.new(l, c, v) && Bool.not(x.dies(x, v))), s.submits(l, v, c))
+  Tt.so((c.new(l, c, v) && Bool.not(x.dies(x, v))), (s.submits(l, v, c) || x.row_s(x, v, c)))
 
 # v will hear that nobody needs the call
 def is.cancel(+l: L.Link, -d: Items(), -g: Ranks(), +x: X, +v: L.Who, +c: U32, -k: U32, -r: U32) -> Bool:
-  Tt.so((c.stop(l, c, v) && Bool.not(x.dies(x, v))), s.cancels(l, v, c))
+  Tt.so((c.stop(l, c, v) && Bool.not(x.dies(x, v))), (s.cancels(l, v, c) || x.row_c(x, v, c)))
 
 # v will hear the answer
 def is.heard(+l: L.Link, -d: Items(), -g: Ranks(), +x: X, +v: L.Who, +c: U32, -k: U32, -r: U32) -> Bool:
-  Tt.so((c.open(l, c) && (c.from(l, c, v) && (Bool.not(c.silent(l, c)) && Bool.not(x.dies(x, v))))), s.answers(l, v, c))
+  Tt.so((c.open(l, c) && (c.from(l, c, v) && (Bool.not(c.silent(l, c)) && Bool.not(x.dies(x, v))))), (s.answers(l, v, c) || x.row_a(x, v, c)))
 
 # an answer that v waits for by its name comes first
 def is.first(+l: L.Link, -d: Items(), -g: Ranks(), +x: X, +v: L.Who, +c: U32, -k: U32, -r: U32) -> Bool:
-  Tt.so((Bool.not(s.runs(l, v)) && (Bool.not(x.over(x, v)) && (Bool.not(x.dies(x, v)) && (c.open(l, c) && (c.from(l, c, v) && (Bool.not(c.silent(l, c)) && s.awaits(l, v, c))))))), s.first(l, v, c))
+  Tt.so((Bool.not(s.runs(l, v)) && (Bool.not(x.over(x, v)) && (Bool.not(x.dies(x, v)) && (c.open(l, c) && (c.from(l, c, v) && (Bool.not(c.silent(l, c)) && s.awaits(l, v, c))))))), (s.first(l, v, c) || x.row_f(x, v, c)))
 
 # an offer that the other role has is near
 def is.near(+l: L.Link, -d: Items(), -g: Ranks(), +x: X, +v: L.Who, +c: U32, -k: U32, -r: U32) -> Bool:
