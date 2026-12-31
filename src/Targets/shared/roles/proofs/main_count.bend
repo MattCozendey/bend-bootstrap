@@ -51,12 +51,12 @@ def rank.rest(+d: Nat, +c: Nat, +x: Nat, +y: Nat, +g: Le(1n+x, y)) -> Le(1n+Rank
   K.le.mono(Nat.mul(d, c), 1n+x, y, g)
 
 def sub.less(a: Nat, t: Nat, u: Nat, h: {Nat.is_lt(t, u) == True{} : Bool}, g: Le(u, a)) -> Le(1n+Nat.sub(a, u), Nat.sub(a, t)):
-  match t u a:
-    case +t1 0n +a1: K.lt.zero(Le(1n+Nat.sub(a1, 0n), Nat.sub(a1, t1)), t1, h)
-    case 0n 1n++v 0n: K.ff(Le(1n+0n, 0n), g)
-    case 0n 1n++v 1n++b: K.sub.le(b, v)
-    case 1n++s 1n++v 0n: K.ff(Le(1n+0n, 0n), g)
-    case 1n++s 1n++v 1n++b: sub.less(b, s, v, h, g)
+  match a t u:
+    case +a1 +t1 0n: K.lt.zero(Le(1n+Nat.sub(a1, 0n), Nat.sub(a1, t1)), t1, h)
+    case 0n 0n 1n++v: K.ff(Le(1n+0n, 0n), g)
+    case 0n 1n++s 1n++v: K.ff(Le(1n+0n, 0n), g)
+    case 1n++b 0n 1n++v: K.sub.le(b, v)
+    case 1n++b 1n++s 1n++v: sub.less(b, s, v, h, g)
 
 def sub.none(a: Nat, t: Nat, h: Le(Nat.sub(a, t), 0n)) -> Le(a, t):
   match a t:
@@ -103,7 +103,7 @@ def none(+turns: Nat, +deep: Nat, a: Sp.Far, h: Le(Left(turns, deep, a), 0n)) ->
 # -------------------
 
 def Next(+s: Fl.Step) -> Bool:
-  Sp.Step.is_next(s)
+  Fw.is_next(s)
 
 def next.turn(s: Fl.Step, h: {Next(s) == True{} : Bool}) -> {Fs.Step.turn(s) == Fs.Turn.more{} : Fs.Turn}:
   match s:
@@ -112,19 +112,12 @@ def next.turn(s: Fl.Step, h: {Next(s) == True{} : Bool}) -> {Fs.Step.turn(s) == 
     case Fl.Step.stuck{}: K.ff({Fs.Turn.none{} == Fs.Turn.more{} : Fs.Turn}, h)
     case Fl.Step.wrong{}: K.ff({Fs.Turn.wrong{} == Fs.Turn.more{} : Fs.Turn}, h)
 
-def next.same(s: Fl.Step) -> {Fw.is_next(s) == Next(s) : Bool}:
-  match s:
-    case Fl.Step.next{_}: {==}
-    case Fl.Step.done{_}: {==}
-    case Fl.Step.stuck{}: {==}
-    case Fl.Step.wrong{}: {==}
-
 # a run that goes on after b + d steps goes on after b
 def before(b: Bool, +n: Nat, +d: Nat, +bs: List<&2, Fl.Block>, +s: Fl.Step, +e: {Next(Fl.State.run(n, bs, s)) == b : Bool}, +h: {Next(Fl.State.run(Nat.add(n, d), bs, s)) == True{} : Bool}) -> {Next(Fl.State.run(n, bs, s)) == True{} : Bool}:
   match b:
     case True{}: e
     case False{}:
-      %Fw.run.stays(n, d, bs, s, Equal.trans(Bool, Fw.is_next(Fl.State.run(n, bs, s)), Next(Fl.State.run(n, bs, s)), False{}, next.same(Fl.State.run(n, bs, s)), e)) : {Next(_) == True{} : Bool}
+      %Fw.run.stays(n, d, bs, s, e) : {Next(_) == True{} : Bool}
       h
 
 def over(j: Nat, b: Nat, e: {Nat.is_le(1n+j, b) == False{} : Bool}) -> Le(b, j):

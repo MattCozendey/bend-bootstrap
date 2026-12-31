@@ -31,9 +31,13 @@ def state.with(h: Ss.Here, +oks: Oks()) -> {Pd.State.with(Ss.Here.state(h), oks)
   match h:
     case Ss.Here{_, _, Hp.Eng{_, _, _}, _, _}: {==}
 
+def Fix.lim(x: Ss.Fix) -> Gc.Lim:
+  match x:
+    case Ss.Fix{_, q, _, _, _}: q
+
 def Role.lim(r: Sa.Role) -> Gc.Lim:
   match r:
-    case Sa.Role{Ss.Fix{_, q, _, _, _}, _, _, _, _, _}: q
+    case Sa.Role{x, _, _, _, _, _}: Fix.lim(x)
 
 def is_most(q: Gc.Lim) -> Bool:
   match q:
