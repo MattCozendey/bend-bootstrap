@@ -55,8 +55,8 @@ def gone.goal(q: Gone, +k: U32) -> Data:
 def gone.each(+q: Gone, +h: gone.know(q), +k: U32) -> gone.goal(q, k):
   match q:
     case Gone{{+l, +c}}:
-      %At.or.false(U32.is_eq(c, k)) : K.P2({{Tc.opn(l, k) == Tb.pick(Tc.Opn, _, None{{}}, Tc.opn(l, k)) : Maybe<&2, Tc.Opn>}}, {{Tc.has(l, k) == Tc.has(l, k) : Maybe<&2, Tc.Has>}})
-      Tuple{{Equal.sym(Maybe<&2, Tc.Opn>, Tb.pick(Tc.Opn, U32.is_eq(c, k), None{{}}, Tc.opn(l, k)), Tc.opn(l, k), Tc.same.if(Tc.Opn, U32.is_eq(c, k), l, c, k, None{{}}, Tc.Call.opn, {{==}}, h)), {{==}}}}
+      %At.or.false(U32.is_eq(c, k)) : K.P2({{Tc.opn(l, k) == Tb.pick(Tc.Opn, _, None{{}}, Tc.opn(l, k)) : Maybe<&2, Tc.Opn>}}, K.P2({{Tc.has(l, k) == Tc.has(l, k) : Maybe<&2, Tc.Has>}}, K.P2(Tc.Few(Tc.Has, Tc.new(l, k), Tc.new(l, k)), Tc.Few(Tc.Val, Tc.val(l, k), Tc.val(l, k)))))
+      Tuple{{Equal.sym(Maybe<&2, Tc.Opn>, Tb.pick(Tc.Opn, U32.is_eq(c, k), None{{}}, Tc.opn(l, k)), Tc.opn(l, k), Tc.same.if(Tc.Opn, U32.is_eq(c, k), l, c, k, None{{}}, Tc.Call.opn, {{==}}, h)), Tuple{{{{==}}, Tuple{{Tc.few.same(Tc.Has, Tc.new(l, k)), Tc.few.same(Tc.Val, Tc.val(l, k))}}}}}}
 
 def turn.gone(+l: L.Link, +c: U32, h: {{Tc.opn(l, c) == None{{}} : Maybe<&2, Tc.Opn>}}) -> Tc.Turn(l, l, [c], Nil{{}}):
   Tuple{{{{==}}, Ev.in(~Gone, ~gone.know, ~gone.goal, ~gone.each, Gone{{l, c}}, h)}}
@@ -179,7 +179,7 @@ o=o.replace("type Role is Data:\n","""def turn.opn(-l: L.Link, -m: L.Link, -cut:
 
 def turn.has(-l: L.Link, -m: L.Link, -cut: L.Us(), -done: L.Us(), -k: U32, h: Tc.Turn.at(l, m, cut, done, k)) -> {Tc.has(m, k) == Tb.pick(Tc.Has, I.has(done, k), None{}, Tc.has(l, k)) : Maybe<&2, Tc.Has>}:
   match h:
-    case Tuple{_, b}:
+    case Tuple{_, Tuple{b, _}}:
       b
 
 type Role is Data:
@@ -217,7 +217,7 @@ def leave.{k}(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), {RECT}, +is_open: Bo
           Rs.rest.back(j, w0, root, c, St.Mid.h(q), p, 0n, Rs.rest.work(m, w0, c, St.Mid.h(q), p, 0n, Rs.rest.put(l, St.Mid.h(q), c, {x}, {YN}, p, 0n, p, 0n, h, {{==}}, Rs.fits.of(l, St.Mid.h(q), p, 0n, c, {x}, h, r),
             Rs.step.same(W.count(~Unit, parts), I.one_if(is_open && Maybe.is_some(&2, U32, under)), p, 0n), r)))}},
         Tc.turn.then(l, j, L.Link.back(j, w0, root, c), Nil{{}}, [c], Nil{{}}, Nil{{}}, Tc.turn.then(l, m, j, Nil{{}}, [c], Nil{{}}, Nil{{}}, Tc.turn.put(False{{}}, True{{}}, l, c, {x}, {YN}, h,
-          St.turn.opn(is_open, {REC}, L.Runs.{k}{{w0}}, L.Runs.none{{}}, ans, ans, parts, away), {{==}}), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c))}}
+          St.turn.opn(is_open, {REC}, L.Runs.{k}{{w0}}, L.Runs.none{{}}, ans, ans, parts, away), {{==}}, {{==}}, Unit{{}}), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c))}}
 """
 o+=f"""
 # somebody has the call c

@@ -266,6 +266,11 @@ add(Oper('bury',par+f", +old: W.Spots(y => I.Local(l, d, g, {xt()}, y)), +hu: Un
  [(['v','c'],an(no(a('Ky','v','c','n1')),no(a('K','c','n1')),no(a('Av','c','n1')),no(a('Kd','c','n1'))),"Ge.spot(y => Un.Free.at(l, n1, y), hu, {v}, {c}, 0, 0)"),
   (['v','c'],no(a('Ha','v','n1','c')),"Un.cell.no(l, {v}, n1, {c}, Ge.side(w => Un.So(Bool.not(Un.held(l, w, n1))), ha, {v}))")],
  xx='',xt=(xt(),xt()),sparams="+l: L.Link, +n1: U32, +sh: L.Shape",sargs="l, n1, sh",ctx=CT,consts=['n1'],xold={}))
+# a side that has nothing more is dead
+par="+l: L.Link, +d: I.Items(), +g: I.Ranks(), +w0: L.Who, "+LISTS
+add(Oper('gone',par.replace(', +di: Maybe<&2, L.Who>','')+f", +old: W.Spots(y => I.Local(l, d, g, {dx('Some{w0}')}, y)), +he: Em.Bare(l, w0)",[],[],{},
+ [(['c','k'],an(no(a('Ce','w0','c','k')),no(a('Ky','w0','c','k')),no(an(a('O','c'),a('F','c','w0'))),no(a('Wk','w0','c')),no(a('Rn','w0'))),"Ge.spot(y => Em.Bare.at(l, w0, y), he, L.Who.one{}, {c}, {k}, 0)")],
+ xx='',xt=(dx('Some{w0}'),dx('None{}')),sparams="+l: L.Link, +w0: L.Who",sargs="l, w0",ctx=CT,consts=['w0'],xold={'Xs':lambda A,j:F,'Xd':lambda A,v:W('w0',v)},xch={'Xd':lambda A,v:(F,'{==}')}))
 def alike():
     st=Step('alike','',lambda p:"m",{})
     def late(op):
@@ -282,7 +287,7 @@ def KB(n,q):
     m=re.fullmatch(pt,q); return ''.join(', '+m.group(g) for g in sorted(m.groupdict()))
 add(Oper('alike',"+l: L.Link, +d: I.Items(), +g: I.Ranks(), +m: L.Link, "+LISTS+f", +old: W.Spots(y => I.Local(l, d, g, {xt()}, y)), +hl: Lo.Alike(l, m)",[],[alike()],{},[],
  xx='',xt=(xt(),xt()),sparams="+l: L.Link, +m: L.Link",sargs="l, m",ctx=CT,consts=[],xold={}))
-USES={'alike':'import ./look.bend as Lo\n','answer_value':'import ./rest_use.bend as Us\n','dies':'import ./end_side.bend as Dy\n','bury':'import ./unused.bend as Un\n'}
+USES={'gone':'import ./empty.bend as Em\n','alike':'import ./look.bend as Lo\n','answer_value':'import ./rest_use.bend as Us\n','dies':'import ./end_side.bend as Dy\n','bury':'import ./unused.bend as Un\n'}
 def tops(s):
     # splits 'a, b' where no bracket is open
     o=[];d=0;c=''

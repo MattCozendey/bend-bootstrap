@@ -176,7 +176,7 @@ PQ='W.count(~Unit, parts), I.one_if(is_open && Maybe.is_some(&2, U32, under)), p
 step('one.new','new',None,None,None,None,None,None,None,f'''  +m = {{L.Link.put(l, c, {y}) : L.Link}}
   Tuple{{Tuple{{Sn.stop_new({PRE}, {REC}, is_open, w0, ans, parts, away, {LISTS('cs')}, hx, old, ha),
       Rs.rest.work(m, w0, c, Mid.h(q), p, o, Rs.rest.put(l, Mid.h(q), c, {x}, {y}, p, o, p, o, hx, {{==}}, hf, step.same({PQ}), r))}},
-    Tuple{{Tc.turn.then(l, m, L.Link.del_work(m, w0, c), Nil{{}}, Nil{{}}, Nil{{}}, Nil{{}}, Tc.turn.put(False{{}}, False{{}}, l, c, {x}, {y}, hx, turn.opn(is_open, {REC}, L.Runs.new{{w0}}, L.Runs.none{{}}, ans, ans, parts, away), {{==}}), Tc.turn.work(m, w0, c)),
+    Tuple{{Tc.turn.then(l, m, L.Link.del_work(m, w0, c), Nil{{}}, Nil{{}}, Nil{{}}, Nil{{}}, Tc.turn.put(False{{}}, False{{}}, l, c, {x}, {y}, hx, turn.opn(is_open, {REC}, L.Runs.new{{w0}}, L.Runs.none{{}}, ans, ans, parts, away), {{==}}, Unit{{}}, Tc.val.runs(is_open, {REC}, L.Runs.new{{w0}}, L.Runs.none{{}}, ans, parts, away)), Tc.turn.work(m, w0, c)),
       less.one(n, length(cs), left(L.Link.calls(l)), left(L.Link.calls(L.Link.del_work(m, w0, c))),
         Equal.trans(Nat, left(L.Link.calls(L.Link.del_work(m, w0, c))), left(L.Link.calls(m)), left(L.Link.calls(l)), left.as(m, L.Link.del_work(m, w0, c), At.set.calls(m, w0, L.Side.del_work(L.Link.side(m, w0), c))),
           Equal.sym(Nat, left(L.Link.calls(l)), left(L.Link.calls(m)), left.put(l, c, {x}, {y}, hx))), hn)}}}}''',None)
@@ -187,7 +187,7 @@ step('one.at','at',None,None,None,None,None,None,None,f'''  match hf:
       +m = {{L.Link.put(l, c, {y}) : L.Link}}
       Tuple{{Tuple{{Sa.stop_at({PRE}, {REC}, is_open, w0, ans, parts, away, {LISTS('cs')}, hx, old, ha, hp),
           Rs.rest.push({PU}, Mid.h(q), p, o, Rs.rest.put(l, Mid.h(q), c, {x}, {y}, p, o, p, o, hx, {{==}}, Tuple{{hp, hq}}, step.same({PQ}), r))}},
-        Tuple{{Tc.turn.then(l, m, L.Link.push({PU}), Nil{{}}, Nil{{}}, Nil{{}}, Nil{{}}, Tc.turn.put(False{{}}, False{{}}, l, c, {x}, {y}, hx, turn.opn(is_open, {REC}, L.Runs.at{{w0}}, L.Runs.stop{{w0}}, ans, ans, parts, away), {{==}}), Tc.turn.push({PU})),
+        Tuple{{Tc.turn.then(l, m, L.Link.push({PU}), Nil{{}}, Nil{{}}, Nil{{}}, Nil{{}}, Tc.turn.put(False{{}}, False{{}}, l, c, {x}, {y}, hx, turn.opn(is_open, {REC}, L.Runs.at{{w0}}, L.Runs.stop{{w0}}, ans, ans, parts, away), {{==}}, Unit{{}}, Tc.val.runs(is_open, {REC}, L.Runs.at{{w0}}, L.Runs.stop{{w0}}, ans, parts, away)), Tc.turn.push({PU})),
           less.at(n, W.count(~Unit, parts), length(cs), length(List.append(&2, U32, Tr.Tree.keys(~Unit, parts), cs)), left(L.Link.calls(l)), left(L.Link.calls(L.Link.push({PU}))),
             (%Equal.sym(Nat, left(L.Link.calls(L.Link.push({PU}))), left(L.Link.calls(m)), left.as(m, L.Link.push({PU}), At.push.calls({PU}))) : {{Nat.add(0n, left(L.Link.calls(l))) == Nat.add(W.count(~Unit, parts), _) : Nat}}; left.put(l, c, {x}, {y}, hx)),
             length.more(parts, cs), hn)}}}}''',None)
@@ -301,7 +301,7 @@ def one.answer(+l: L.Link, +q: Mid, +c: U32, +cs: L.Us(), {RECT}, +runs: L.Runs,
   +ek = {{At.set.calls(m, w1, L.Side.with_near(L.Link.side(m, w1), Tr.Tree.del(~Unit, L.Side.near(L.Link.side(m, w1)), c))) : {{L.Link.calls(k) == L.Link.calls(m) : L.Dict(L.Call)}}}}
   +ej = {{Equal.trans(L.Dict(L.Call), L.Link.calls(j), L.Link.calls(k), L.Link.calls(m), At.push.calls({PU}), ek) : {{L.Link.calls(j) == L.Link.calls(m) : L.Dict(L.Call)}}}}
   +hy = {{call.to(m, j, c, Some{{{y}}}, ej, call.put(l, c, {y})) : {HX(y,'j')}}}
-  +t = {{Tc.turn.then(l, k, j, {NN}, Tc.turn.then(l, m, k, {NN}, Tc.turn.put(False{{}}, False{{}}, l, c, {x}, {y}, hx, {{==}}, has.ans(runs, {REC}, True{{}}, L.Answer.none{{}}, L.Answer.local{{}}, parts, away)), Tc.turn.far({FA})), Tc.turn.push({PU})) : Tc.Turn(l, j, Nil{{}}, Nil{{}})}}
+  +t = {{Tc.turn.then(l, k, j, {NN}, Tc.turn.then(l, m, k, {NN}, Tc.turn.put(False{{}}, False{{}}, l, c, {x}, {y}, hx, {{==}}, has.ans(runs, {REC}, True{{}}, L.Answer.none{{}}, L.Answer.local{{}}, parts, away), Tc.new.ans(runs, {REC}, True{{}}, True{{}}, L.Answer.none{{}}, L.Answer.local{{}}, parts, away, away), Unit{{}}), Tc.turn.far({FA})), Tc.turn.push({PU})) : Tc.Turn(l, j, Nil{{}}, Nil{{}})}}
   +rj = {{Rs.rest.push({PU}, Mid.h(q), p, o, Rs.rest.far({FA}, Mid.h(q), p, o, Rs.rest.put(l, Mid.h(q), c, {x}, {y}, p, o, p, o, hx, {{==}}, Rs.fits.of(l, Mid.h(q), p, o, c, {x}, hx, r), step.same(W.count(~Unit, parts), I.one_if(Maybe.is_some(&2, U32, under)), p, o), r))) : Rs.Rest(j, Mid.h(q), p, o)}}
   +el = {{Equal.trans(Nat, left(L.Link.calls(j)), left(L.Link.calls(m)), left(L.Link.calls(l)), left.as(m, j, ej), same.left(runs, l, c, {REC}, parts, away, hx)) : {{left(L.Link.calls(j)) == left(L.Link.calls(l)) : Nat}}}}
   %Equal.sym(Maybe<&2, L.Call>, I.call(j, c), Some{{{y}}}, hy) : Stopped(l, stop.of(read(_), j, c), q, cs, p, o, n)

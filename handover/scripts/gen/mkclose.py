@@ -233,7 +233,7 @@ def shut.turn(+l: L.Link, +c: U32, {RECT}, +runs: L.Runs, +ans: L.Answer, +parts
   +b = {{L.Link.far(a, w1, c) : L.Link}}
   +k = {{L.Link.unopen(b, w1, t0) : L.Link}}
   Tc.turn.then(l, k, L.Link.unpart(k, under, c), [c], Nil{{}}, Nil{{}}, Nil{{}}, Tc.turn.then(l, b, k, [c], Nil{{}}, Nil{{}}, Nil{{}}, Tc.turn.then(l, a, b, [c], Nil{{}}, Nil{{}}, Nil{{}},
-    Tc.turn.put(True{{}}, False{{}}, l, c, {XO}, {YO}, hx, {{==}}, shut.has(runs, {REC}, ans, parts, away)), Tc.turn.far(a, w1, c)), Tc.turn.unopen(b, w1, t0)), Tc.turn.unpart(k, under, c))
+    Tc.turn.put(True{{}}, False{{}}, l, c, {XO}, {YO}, hx, {{==}}, shut.has(runs, {REC}, ans, parts, away), Tc.new.ans(runs, {REC}, True{{}}, False{{}}, ans, ans, parts, away, Tr.Tree.none{{}}), Unit{{}}), Tc.turn.far(a, w1, c)), Tc.turn.unopen(b, w1, t0)), Tc.turn.unpart(k, under, c))
 
 # After it
 # --------

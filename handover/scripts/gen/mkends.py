@@ -147,7 +147,7 @@ o+=head('none',xz,'','')+f'''  +ha = {{edited(l, c, {xz}, hx) : {HX(yz,'a')}}}
   +g = {{Tuple{{Tt2.to_tidy(a, St.Mid.d(q), St.Mid.g(q), c, Nil{{}}, zs, Nil{{}}, Nil{{}}, Nil{{}}, Con{{c, St.Mid.bs(q)}}, St.Mid.ov(q), St.Mid.di(q), Bz.bare_none({PRE()}, {REC}, is_open, ans, parts, away, {LS('Nil{}','zs','Nil{}','Nil{}','Nil{}')}, hx, old)),
     (%no.count(parts, nl, p) : Rs.Rest(a, St.Mid.h(q), _, 0n); Rs.rest.bare(l, c, St.Mid.h(q), {REC}, is_open, L.Runs.none{{}}, ans, parts, away, p, 0n, hx, r))}} : St.Fine(a, {QB}, Nil{{}}, p, 0n)}}
   %Equal.sym(Maybe<&2, L.Call>, I.call(a, c), Some{{{yz}}}, ha) : {OVR('Fr.freed(_, a, c)')}
-  Tuple{{Tuple{{g, Tc.turn.then(l, a, a, Nil{{}}, Nil{{}}, Nil{{}}, [c], t, Fr.turn.none(a, c, Tc.ask.at(Tc.Has, a, c, {yz}, Tc.Call.has, ha)))}}, At.of.at(a, c, {yz}, y => L.Runs.is_none(L.Call.runs(y)), ha)}}
+  Tuple{{Tuple{{g, Tc.turn.then(l, a, a, Nil{{}}, Nil{{}}, Nil{{}}, [c], t, Fr.turn.none(a, c, Tuple{{Tc.ask.at(Tc.Has, a, c, {yz}, Tc.Call.has, ha), Tc.ask.at(Tc.Has, a, c, {yz}, Tc.Call.new, ha)}}))}}, At.of.at(a, c, {yz}, y => L.Runs.is_none(L.Call.runs(y)), ha)}}
 '''
 o+=head('new',xn,'+w0: L.Who, ','')+f'''  +ha = {{edited(l, c, {xn}, hx) : {HX(yn,'a')}}}
   +b0 = {{Bn.bare_new({PRE()}, {REC}, is_open, w0, ans, parts, away, {LS('Nil{}','zs','Nil{}','Nil{}','Nil{}')}, hx, old, hf) : W.Spots(y => I.Local(a, St.Mid.d(q), St.Mid.g(q), I.X{{Nil{{}}, zs, Nil{{}}, Nil{{}}, {KP}, Con{{c, St.Mid.bs(q)}}, St.Mid.ov(q), St.Mid.di(q)}}, y))}}
@@ -246,7 +246,7 @@ def ended.any(m: Maybe<&2, L.Call>, +l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us()
   match m:
     case None{{}}:
       %Equal.sym(L.Link, L.Link.ended(l, c, L.Answer.local{{}}), l, ended.gone(l, c, hx)) : {TH('l','_',MQ,'Nil{}','[c]')}
-      Tuple{{f, Fr.turn.none(l, c, (%Equal.sym(Maybe<&2, L.Call>, I.call(l, c), None{{}}, hx) : {{I.by(L.Call, Tc.Has, _, Tc.Call.has) == None{{}} : Maybe<&2, Tc.Has>}}; {{==}}))}}
+      Tuple{{f, Fr.turn.none(l, c, Tuple{{(%Equal.sym(Maybe<&2, L.Call>, I.call(l, c), None{{}}, hx) : {{I.by(L.Call, Tc.Has, _, Tc.Call.has) == None{{}} : Maybe<&2, Tc.Has>}}; {{==}}), (%Equal.sym(Maybe<&2, L.Call>, I.call(l, c), None{{}}, hx) : {{I.by(L.Call, Tc.Has, _, Tc.Call.new) == None{{}} : Maybe<&2, Tc.Has>}}; {{==}})}})}}
 """
 for k in ('at','stop'):
     o+=f"""    case Some{{L.Call{{+node, +w1, +t0, +under, +root, +is_open, L.Runs.{k}{{+w0}}, +ans, +parts, +away}}}}:

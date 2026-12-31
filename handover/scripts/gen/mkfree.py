@@ -19,6 +19,7 @@ import Base
 import ../../../../Shared/tree.bend as Tr
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/lin.bend as Li
+import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/taut.bend as Tt
 import ../../link.bend as L
 import ./inv.bend as I
@@ -226,8 +227,8 @@ for k in ('new','at','stop'):
 '''
 o+=f'''
 # nobody had it
-def turn.none(+l: L.Link, +c: U32, h: {{Tc.has(l, c) == None{{}} : Maybe<&2, Tc.Has>}}) -> Tc.Turn(l, l, Nil{{}}, [c]):
-  Tuple{{{{==}}, Ev.in(~Tc.Four, ~none.know, ~none.goal, ~none.each, Tc.Four{{l, l, [c], Nil{{}}}}, none.first(l, c, h))}}
+def turn.none(+l: L.Link, +c: U32, +h: K.P2({{Tc.has(l, c) == None{{}} : Maybe<&2, Tc.Has>}}, {{Tc.new(l, c) == None{{}} : Maybe<&2, Tc.Has>}})) -> Tc.Turn(l, l, Nil{{}}, [c]):
+  Tuple{{{{==}}, Ev.in(~Tc.Four, ~none.know, ~none.goal, ~none.each, Tc.Four{{l, l, [c], Nil{{}}}}, Tuple{{none.first(l, c, K.p2.fst({{Tc.has(l, c) == None{{}} : Maybe<&2, Tc.Has>}}, {{Tc.new(l, c) == None{{}} : Maybe<&2, Tc.Has>}}, h)), new.first(l, c, K.p2.snd({{Tc.has(l, c) == None{{}} : Maybe<&2, Tc.Has>}}, {{Tc.new(l, c) == None{{}} : Maybe<&2, Tc.Has>}}, h))}})}}
 
 # the root of a call stays
 def root.free(+l: L.Link, +c: U32, +x: L.Call, +y: L.Call, +w: L.Who, +root: Maybe<&2, U32>, +rs: L.Us(), +h: {HX('x')},
@@ -243,7 +244,7 @@ def root.free(+l: L.Link, +c: U32, +x: L.Call, +y: L.Call, +w: L.Who, +root: May
 o=o.replace("# nobody had it\n",'''def none.know(q: Tc.Four) -> Data:
   match q:
     case Tc.Four{l, _, cs, _}:
-      Ev.Every(k => {Tb.pick(Tc.Has, I.has(cs, k), None{}, Tc.has(l, k)) == Tc.has(l, k) : Maybe<&2, Tc.Has>})
+      K.P2(Ev.Every(k => {Tb.pick(Tc.Has, I.has(cs, k), None{}, Tc.has(l, k)) == Tc.has(l, k) : Maybe<&2, Tc.Has>}), Ev.Every(k => Tc.Gone(Tc.Has, I.has(cs, k), Tc.new(l, k), Tc.new(l, k))))
 
 def none.goal(q: Tc.Four, +k: U32) -> Data:
   match q:
@@ -251,9 +252,9 @@ def none.goal(q: Tc.Four, +k: U32) -> Data:
       Tc.Turn.at(l, l, Nil{}, cs, k)
 
 def none.each(+q: Tc.Four, +hs: none.know(q), +k: U32) -> none.goal(q, k):
-  match q:
-    case Tc.Four{+l, _, +cs, _}:
-      Tuple{{==}, Equal.sym(Maybe<&2, Tc.Has>, Tb.pick(Tc.Has, I.has(cs, k), None{}, Tc.has(l, k)), Tc.has(l, k), Ev.out(j => {Tb.pick(Tc.Has, I.has(cs, j), None{}, Tc.has(l, j)) == Tc.has(l, j) : Maybe<&2, Tc.Has>}, hs, k))}
+  match q hs:
+    case Tc.Four{+l, _, +cs, _} Tuple{+hs, +hn}:
+      Tuple{{==}, Tuple{Equal.sym(Maybe<&2, Tc.Has>, Tb.pick(Tc.Has, I.has(cs, k), None{}, Tc.has(l, k)), Tc.has(l, k), Ev.out(j => {Tb.pick(Tc.Has, I.has(cs, j), None{}, Tc.has(l, j)) == Tc.has(l, j) : Maybe<&2, Tc.Has>}, hs, k)), Tuple{Ev.out(j => Tc.Gone(Tc.Has, I.has(cs, j), Tc.new(l, j), Tc.new(l, j)), hn, k), Tc.less.of(Tc.Val, I.has(cs, k), Tc.val(l, k), Tc.val(l, k), Tc.few.same(Tc.Val, Tc.val(l, k)))}}}
 
 type First is Data:
   First{l: L.Link, c: U32}
@@ -276,6 +277,33 @@ def first.each(+q: First, +h: first.know(q), +k: U32) -> first.goal(q, k):
 
 def none.first(+l: L.Link, +c: U32, +h: {Tc.has(l, c) == None{} : Maybe<&2, Tc.Has>}) -> Ev.Every(k => {Tb.pick(Tc.Has, I.has([c], k), None{}, Tc.has(l, k)) == Tc.has(l, k) : Maybe<&2, Tc.Has>}):
   Ev.in(~First, ~first.know, ~first.goal, ~first.each, First{l, c}, h)
+
+def new.know(q: First) -> Data:
+  match q:
+    case First{l, c}:
+      {Tc.new(l, c) == None{} : Maybe<&2, Tc.Has>}
+
+def new.goal(q: First, +k: U32) -> Data:
+  match q:
+    case First{l, c}:
+      Tc.Gone(Tc.Has, I.has([c], k), Tc.new(l, k), Tc.new(l, k))
+
+def new.if(b: Bool, l: L.Link, +c: U32, +k: U32, e: {U32.is_eq(c, k) == b : Bool}, h: {Tc.new(l, c) == None{} : Maybe<&2, Tc.Has>}) -> Tc.Gone(Tc.Has, b, Tc.new(l, k), Tc.new(l, k)):
+  match b:
+    case True{}:
+      %Q.eq.of(c, k, e) : {Tc.new(l, _) == None{} : Maybe<&2, Tc.Has>}
+      h
+    case False{}:
+      Tc.few.same(Tc.Has, Tc.new(l, k))
+
+def new.each(+q: First, +h: new.know(q), +k: U32) -> new.goal(q, k):
+  match q:
+    case First{+l, +c}:
+      %At.or.false(U32.is_eq(c, k)) : Tc.Gone(Tc.Has, _, Tc.new(l, k), Tc.new(l, k))
+      new.if(U32.is_eq(c, k), l, c, k, {==}, h)
+
+def new.first(+l: L.Link, +c: U32, +h: {Tc.new(l, c) == None{} : Maybe<&2, Tc.Has>}) -> Ev.Every(k => Tc.Gone(Tc.Has, I.has([c], k), Tc.new(l, k), Tc.new(l, k))):
+  Ev.in(~First, ~new.know, ~new.goal, ~new.each, First{l, c}, h)
 
 # nobody had it
 ''',1)
@@ -325,7 +353,7 @@ def free.{k}(+l: L.Link, +q: St.Mid, +c: U32, {Z4}, {RECT}, +is_open: Bool, +w0:
   +g = {{Tuple{{{al}.free_{k}({PRE()}, {REC}, is_open, w0, ans, parts, away, {LS()}, h, old),
     Rs.rest.back(j, w0, root, c, St.Mid.h(q), p, o, Rs.rest.work(m, w0, c, St.Mid.h(q), p, o, Rs.rest.put(l, St.Mid.h(q), c, {x}, {YN}, p, o, p, o, h, {{==}}, Rs.fits.of(l, St.Mid.h(q), p, o, c, {x}, h, r),
       Rs.step.same(W.count(~Unit, parts), I.one_if(is_open && Maybe.is_some(&2, U32, under)), p, o), r)))}} : {FI('b','Con{c, zs}')}}}
-  +t = {{Tc.turn.then(l, j, b, Nil{{}}, [c], Nil{{}}, Nil{{}}, Tc.turn.then(l, m, j, Nil{{}}, [c], Nil{{}}, Nil{{}}, Tc.turn.put(False{{}}, True{{}}, l, c, {x}, {YN}, h, St.turn.opn(is_open, {REC}, L.Runs.{k}{{w0}}, L.Runs.none{{}}, ans, ans, parts, away), {hs}), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c)) : Tc.Turn(l, b, Nil{{}}, [c])}}
+  +t = {{Tc.turn.then(l, j, b, Nil{{}}, [c], Nil{{}}, Nil{{}}, Tc.turn.then(l, m, j, Nil{{}}, [c], Nil{{}}, Nil{{}}, Tc.turn.put(False{{}}, True{{}}, l, c, {x}, {YN}, h, St.turn.opn(is_open, {REC}, L.Runs.{k}{{w0}}, L.Runs.none{{}}, ans, ans, parts, away), {hs}, {{==}}, Unit{{}}), Tc.turn.work(m, w0, c)), Tc.turn.back(j, w0, root, c)) : Tc.Turn(l, b, Nil{{}}, [c])}}
   +hr = {{or.true(Bool.not({DUE('b')}), {XF('b','Con{c, zs}')}, Equal.trans(Bool, I.of(b, c, {QX}), I.of(l, c, {QX}), True{{}}, root.free(l, c, {x}, {YN}, w0, root, rs, h, {{==}}), rooted(l, q, c, zs, rs, os, ps, {x}, h, old))) : {HR('b')}}}
   then.more(l, b, L.Link.tidy(b, c), {MW()}, p, o, Nil{{}}, [c], t, tidy.one(I.call(b, c), b, q, c, zs, rs, os, ps, p, o, {{==}}, g, hr))
 '''
@@ -338,17 +366,17 @@ def then.more(+l: L.Link, +a: L.Link, +m: L.Link, +q: St.Mid, -p: Nat, -o: Nat, 
 for k,al in (('new','Fn'),('at','Fa'),('stop','Fs')): o+=fr(k,al)
 X0=CX('is_open','L.Runs.none{}')
 o+=f'''
-def free.tidy(+l: L.Link, +q: St.Mid, +c: U32, {Z4}, +p: Nat, +o: Nat, +x: Maybe<&2, L.Call>, +h: {{I.call(l, c) == x : Maybe<&2, L.Call>}}, u: {{Tc.has(l, c) == None{{}} : Maybe<&2, Tc.Has>}}, +g: {FI('l','Con{c, zs}')}, +hr: {HR('l')}) ->
+def free.tidy(+l: L.Link, +q: St.Mid, +c: U32, {Z4}, +p: Nat, +o: Nat, +x: Maybe<&2, L.Call>, +h: {{I.call(l, c) == x : Maybe<&2, L.Call>}}, u: K.P2({{Tc.has(l, c) == None{{}} : Maybe<&2, Tc.Has>}}, {{Tc.new(l, c) == None{{}} : Maybe<&2, Tc.Has>}}), +g: {FI('l','Con{c, zs}')}, +hr: {HR('l')}) ->
   Then(l, L.Link.tidy(l, c), {MW()}, Nil{{}}, p, o, Nil{{}}, [c]):
   then.more(l, l, L.Link.tidy(l, c), {MW()}, p, o, Nil{{}}, [c], turn.none(l, c, u), tidy.one(I.call(l, c), l, q, c, zs, rs, os, ps, p, o, {{==}}, g, hr))
 
 def free.one(m: Maybe<&2, L.Call>, +l: L.Link, +q: St.Mid, +c: U32, {Z4}, +p: Nat, +o: Nat, +h: {{I.call(l, c) == m : Maybe<&2, L.Call>}}, +f: {FI('l',os='Con{c, os}')}) -> Then(l, freed.tidied(m, l, c), {MW()}, Nil{{}}, p, o, Nil{{}}, [c]):
   match m:
     case None{{}}:
-      free.tidy(l, q, c, zs, rs, os, ps, p, o, None{{}}, h, (%Equal.sym(Maybe<&2, L.Call>, I.call(l, c), None{{}}, h) : {{I.by(L.Call, Tc.Has, _, Tc.Call.has) == None{{}} : Maybe<&2, Tc.Has>}}; {{==}}),
+      free.tidy(l, q, c, zs, rs, os, ps, p, o, None{{}}, h, Tuple{{(%Equal.sym(Maybe<&2, L.Call>, I.call(l, c), None{{}}, h) : {{I.by(L.Call, Tc.Has, _, Tc.Call.has) == None{{}} : Maybe<&2, Tc.Has>}}; {{==}}), (%Equal.sym(Maybe<&2, L.Call>, I.call(l, c), None{{}}, h) : {{I.by(L.Call, Tc.Has, _, Tc.Call.new) == None{{}} : Maybe<&2, Tc.Has>}}; {{==}})}},
         none.free(l, q, c, zs, rs, os, ps, p, o, f, no.of(l, c, h, I.c.idle(l, c))), or.left(Bool.not({DUE('l')}), {XF('l','Con{c, zs}')}, St.there.no(l, c, h, y => L.Call.is_open(y), I.c.silent(l, c) && Bool.not(I.c.goes(l, c)))))
     case Some{{L.Call{{+node, +w1, +t0, +under, +root, +is_open, L.Runs.none{{}}, +ans, +parts, +away}}}}:
-      free.tidy(l, q, c, zs, rs, os, ps, p, o, Some{{{X0}}}, h, Tc.ask.at(Tc.Has, l, c, {X0}, Tc.Call.has, h),
+      free.tidy(l, q, c, zs, rs, os, ps, p, o, Some{{{X0}}}, h, Tuple{{Tc.ask.at(Tc.Has, l, c, {X0}, Tc.Call.has, h), Tc.ask.at(Tc.Has, l, c, {X0}, Tc.Call.new, h)}},
         none.free(l, q, c, zs, rs, os, ps, p, o, f, or.true(Bool.not(I.c.has(l, c)), I.c.idle(l, c), At.of.at(l, c, {X0}, y => L.Runs.is_none(L.Call.runs(y)), h))),
         or.true(Bool.not({DUE('l')}), {XF('l','Con{c, zs}')}, rooted(l, q, c, zs, rs, os, ps, {X0}, h, fine.spots(l, {Q1}, Nil{{}}, p, o, f))))
 '''

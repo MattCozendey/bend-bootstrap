@@ -19,6 +19,7 @@ import ./inv.bend as I
 import ./whole.bend as W
 import ./keys.bend as Ks
 import ./atoms.bend as At
+import ./every.bend as Ev
 import ./tables.bend as Tb
 import ./edits.bend as Ed
 import ./rest.bend as Re
@@ -72,12 +73,12 @@ def stage(yans,val):
     if val: ej=f"Equal.trans({D}, L.Link.calls(j), L.Link.calls(u), L.Link.calls(m), {ej}, Us.use.calls(m, n1, sh))"
     pre+=f"  +ej = {{{ej} : {{L.Link.calls(j) == L.Link.calls(m) : {D}}}}}\n"
     pre+=f"  +hy = {{St.call.to(m, j, c, Some{{{y}}}, ej, St.call.put(l, c, {y})) : {HX(y,'j')}}}\n"
-    NN='Nil{}, Nil{}, Nil{}, Nil{}'
-    t0=f"Tc.turn.put(False{{}}, False{{}}, l, c, {Y1}, {y}, hx, {{==}}, {{==}})"
+    NN='Nil{}, [c], Nil{}, Nil{}'
+    t0=f"Tc.turn.put(False{{}}, True{{}}, l, c, {Y1}, {y}, hx, {{==}}, {{==}}, {{==}}, Unit{{}})"
     return y,pre,t0,PU,NN
 y,pre,t0,PU,NN=stage('L.Answer.local{}',False)
 RD='W.count(~Unit, parts), I.one_if(Maybe.is_some(&2, U32, under)), p, 0n'
-RES=lambda l,m:f"K.P2({TH(l,m,MW('Con{c, zs}',ps='Nil{}'))}, {HR0(m)})"
+RES=lambda l,m:f"K.P2({TH(l,m,MW('Con{c, zs}',ps='Nil{}'),'Nil{}','[c]')}, {HR0(m)})"
 DUE=lambda y:f"done.due(j, c, {y}, hy, {{==}}, I.x.freed(j, I.X{{{LS('Nil{}','Con{c, zs}','Nil{}','Nil{}','Nil{}')}}}, c))"
 o+=f'''
 # The answer
@@ -158,7 +159,7 @@ def answer.local(""",1)
 i1=o.index("def due.no("); j1=o.index("def shape.put("); blk=o[i1:j1]; o=o[:i1]+o[j1:]; k1=o.index("def done.due("); o=o[:k1]+blk+o[k1:]
 
 ANY=lambda m:RES('l',f'answered(St.read({m}), l, c, a)')
-def stay(why): return f"Tuple{{Tuple{{f, Tc.turn.same(l)}}, {why}}}"
+def stay(why): return f"Tuple{{Tuple{{f, Fr.turn.none(l, c, idle.has(l, c, hi))}}, {why}}}"
 XF=f"I.x.freed(l, I.X{{{LS('Nil{}','Con{c, zs}','Nil{}','Nil{}','Nil{}')}}}, c)"
 SG="I.c.silent(l, c) && Bool.not(I.c.goes(l, c))"
 o+=f"""
@@ -193,7 +194,7 @@ def unbarred(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +p: Nat, f: St.Fine(l
     case Tuple{{old, r}}:
       Tuple{{Bn.bare_no({PRE()}, {LS('Nil{}','Con{c, zs}','Nil{}','Nil{}','Nil{}')}, old), r}}
 
-def answer.fine(+l: L.Link, +m: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), -p: Nat, r: {RES('l','m')}) -> {TH('l','m',MW('Con{c, zs}',ps='Nil{}'))}:
+def answer.fine(+l: L.Link, +m: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), -p: Nat, r: {RES('l','m')}) -> {TH('l','m',MW('Con{c, zs}',ps='Nil{}'),'Nil{}','[c]')}:
   match r:
     case Tuple{{a, _}}:
       a
@@ -208,8 +209,8 @@ def ended.then(+l: L.Link, +m: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), +a: L.A
   {TH('l','L.Link.tidy(L.Link.answer(m, c, a), c)',MQ,'cut','[c]')}:
   +n = {{L.Link.answer(m, c, a) : L.Link}}
   +r = {{answer.any(I.call(m, c), a, m, q, c, zs, p, {{==}}, g, hi, f) : {RES('m','n')}}}
-  Fr.then.more(l, n, L.Link.tidy(n, c), {MQ}, p, 0n, cut, [c], Tc.turn.then(l, m, n, cut, [c], Nil{{}}, Nil{{}}, t, Fr.then.turn(m, n, {MW('Con{c, zs}',ps='Nil{}')}, Nil{{}}, p, 0n, Nil{{}}, Nil{{}}, answer.fine(m, n, q, c, zs, p, r))),
-    Fr.tidy.one(I.call(n, c), n, q, c, zs, Nil{{}}, Nil{{}}, Nil{{}}, p, 0n, {{==}}, Fr.then.fine(m, n, {MW('Con{c, zs}',ps='Nil{}')}, Nil{{}}, p, 0n, Nil{{}}, Nil{{}}, answer.fine(m, n, q, c, zs, p, r)), answer.due(m, n, q, c, zs, p, r)))
+  Fr.then.more(l, n, L.Link.tidy(n, c), {MQ}, p, 0n, cut, [c], turn.twice(l, n, cut, c, Tc.turn.then(l, m, n, cut, [c], Nil{{}}, [c], t, Fr.then.turn(m, n, {MW('Con{c, zs}',ps='Nil{}')}, Nil{{}}, p, 0n, Nil{{}}, [c], answer.fine(m, n, q, c, zs, p, r)))),
+    Fr.tidy.one(I.call(n, c), n, q, c, zs, Nil{{}}, Nil{{}}, Nil{{}}, p, 0n, {{==}}, Fr.then.fine(m, n, {MW('Con{c, zs}',ps='Nil{}')}, Nil{{}}, p, 0n, Nil{{}}, [c], answer.fine(m, n, q, c, zs, p, r)), answer.due(m, n, q, c, zs, p, r)))
 """
 HN=f"I.s.runs(l, w0) || (I.x.over(I.X{{{LS('Nil{}','zs','Nil{}','Nil{}','Nil{}')}}}, w0) || Bool.not(L.Us.are(I.Wait.names(L.Side.wait(L.Link.side(l, w0))))))"
 QB='Fr.with(Ov.barred(q, c), Con{c, zs}, Nil{}, Nil{}, Nil{})'
@@ -226,4 +227,60 @@ def ended.{k}(+l: L.Link, +q: St.Mid, +c: U32, +zs: L.Us(), {RECT}, +is_open: Bo
   ended.then(l, m, q, c, zs, a, p, {CUT}, t, Ov.over.idle(l, m, {QB}, p, {CUT}, c, r), good.on(a, St.Mid.d(q), l, m, {CUT}, [c], t, g),
     unbarred(m, q, c, zs, p, Fr.then.fine(l, m, {QB}, Nil{{}}, p, 0n, {CUT}, [c], Ov.over.is(l, m, {QB}, p, {CUT}, c, r))))
 """
+o=o.replace('\n# The answer\n# ----------\n','''
+# a call that nobody runs
+def idle.at(m: Maybe<&2, L.Call>, h: {I.there(L.Call, m, x => L.Runs.is_none(L.Call.runs(x))) == True{} : Bool}) -> K.P2({I.by(L.Call, Tc.Has, m, Tc.Call.has) == None{} : Maybe<&2, Tc.Has>}, {I.by(L.Call, Tc.Has, m, Tc.Call.new) == None{} : Maybe<&2, Tc.Has>}):
+  match m:
+    case None{}:
+      Tuple{{==}, {==}}
+    case Some{L.Call{_, _, _, _, _, _, L.Runs.none{}, _, _, _}}:
+      Tuple{{==}, {==}}
+    case Some{L.Call{+n, w, t, u, +s, b, L.Runs.new{+v}, a, p, y}}:
+      K.ff(K.P2({I.by(L.Call, Tc.Has, Some{L.Call{n, w, t, u, s, b, L.Runs.new{v}, a, p, y}}, Tc.Call.has) == None{} : Maybe<&2, Tc.Has>}, {I.by(L.Call, Tc.Has, Some{L.Call{n, w, t, u, s, b, L.Runs.new{v}, a, p, y}}, Tc.Call.new) == None{} : Maybe<&2, Tc.Has>}), h)
+    case Some{L.Call{+n, w, t, u, +s, b, L.Runs.at{+v}, a, p, y}}:
+      K.ff(K.P2({I.by(L.Call, Tc.Has, Some{L.Call{n, w, t, u, s, b, L.Runs.at{v}, a, p, y}}, Tc.Call.has) == None{} : Maybe<&2, Tc.Has>}, {I.by(L.Call, Tc.Has, Some{L.Call{n, w, t, u, s, b, L.Runs.at{v}, a, p, y}}, Tc.Call.new) == None{} : Maybe<&2, Tc.Has>}), h)
+    case Some{L.Call{+n, w, t, u, +s, b, L.Runs.stop{+v}, a, p, y}}:
+      K.ff(K.P2({I.by(L.Call, Tc.Has, Some{L.Call{n, w, t, u, s, b, L.Runs.stop{v}, a, p, y}}, Tc.Call.has) == None{} : Maybe<&2, Tc.Has>}, {I.by(L.Call, Tc.Has, Some{L.Call{n, w, t, u, s, b, L.Runs.stop{v}, a, p, y}}, Tc.Call.new) == None{} : Maybe<&2, Tc.Has>}), h)
+
+def idle.has(l: L.Link, c: U32, h: Cs.So(Ov.idle(l, c))) -> K.P2({Tc.has(l, c) == None{} : Maybe<&2, Tc.Has>}, {Tc.new(l, c) == None{} : Maybe<&2, Tc.Has>}):
+  idle.at(I.call(l, c), h)
+
+def twice(b: Bool) -> {(b || (b || False{})) == (b || False{}) : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def twice.at(-l: L.Link, -m: L.Link, -cut: L.Us(), +c: U32, +k: U32, h: Tc.Turn.at(l, m, cut, [c, c], k)) -> Tc.Turn.at(l, m, cut, [c], k):
+  %twice(U32.is_eq(c, k)) : K.P2({Tc.opn(m, k) == Tb.pick(Tc.Opn, I.has(cut, k), None{}, Tc.opn(l, k)) : Maybe<&2, Tc.Opn>}, K.P2({Tc.has(m, k) == Tb.pick(Tc.Has, _, None{}, Tc.has(l, k)) : Maybe<&2, Tc.Has>},
+    K.P2(Tc.Gone(Tc.Has, _, Tc.new(m, k), Tc.new(l, k)), Tc.Less(Tc.Val, _, Tc.val(m, k), Tc.val(l, k)))))
+  h
+
+type Twice is Data:
+  Twice{l: L.Link, m: L.Link, cut: L.Us(), c: U32}
+
+def two.know(q: Twice) -> Data:
+  match q:
+    case Twice{l, m, cut, +c}:
+      Ev.Every(k => Tc.Turn.at(l, m, cut, [c, c], k))
+
+def two.goal(q: Twice, +k: U32) -> Data:
+  match q:
+    case Twice{l, m, cut, c}:
+      Tc.Turn.at(l, m, cut, [c], k)
+
+def two.each(+q: Twice, +h: two.know(q), +k: U32) -> two.goal(q, k):
+  match q:
+    case Twice{+l, +m, +cut, +c}:
+      twice.at(l, m, cut, c, k, Ev.out(j => Tc.Turn.at(l, m, cut, [c, c], j), h, k))
+
+def turn.twice(+l: L.Link, +m: L.Link, +cut: L.Us(), +c: U32, t: Tc.Turn(l, m, cut, [c, c])) -> Tc.Turn(l, m, cut, [c]):
+  match t:
+    case Tuple{e, +h}:
+      Tuple{e, Ev.in(~Twice, ~two.know, ~two.goal, ~two.each, Twice{l, m, cut, c}, h)}
+
+# The answer
+# ----------
+''',1)
 open(B0+'ended.bend','w').write(o)
