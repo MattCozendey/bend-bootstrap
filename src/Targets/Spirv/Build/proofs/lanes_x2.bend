@@ -48,12 +48,13 @@ import ./lanes_boots.bend as Br
 import ./lanes_boots_act.bend as Ba
 import ./lanes_solo.bend as So
 import ./lanes_first.bend as Fi
-import ./lanes_sees.bend as Ts
+import ./lanes_solo_on.bend as Son
 import ./lanes_offer_real.bend as Of
 import ../../Machine/proofs/wait.bend as Wa
 import ../../Machine/proofs/host/model.bend as Md
 import ./lanes_four.bend as R
 import ./lanes_loop.bend as Lo
+import ./lanes_x2_reserve.bend as Rv
 import ./lanes_rank.bend as Rk
 import ./lanes_turns.bend as Tn
 import ./lanes_went.bend as We
@@ -301,11 +302,11 @@ def Lives(+q: Fs.Prog, +i: T.Bytes(), +rs: Bs(), +l: Nat, +m: Nat) -> Data:
   Gc.And(Gc.Le(Fs.Blocks.room(Fs.Prog.blocks(q)), m), Hp.Ex(Nat, p => Hp.Ex(Sn.Session.Trace, tr => Gc.And({Fs.Flow.run(p, q, i, rs) == Nw.Trace.end(tr) : Nt.End},
     Gc.And(Live.turn(p, Fs.Prog.blocks(q), None{}, i, l, m), Live.next(rs, F.Turn(p, Fs.Prog.blocks(q), None{}, i), p, Fs.Prog.blocks(q), l, m))))))
 
-# the limit that the state says: none with a driver that has limits. Else the memory is enough for it, and the program stays in it. Bounds has some words more, for the roots of a collection
+# the limit that the state says: none with a driver that has limits. Else the memory is enough for it, and the program stays in it. Bounds has some words more, for the roots of a collection. 16 pages of the most stay free: pages that the program did not ask for may come, and then an open driver refuses a request that was counted before (`grows` of lanes_x2_reserve.bend)
 def Limited(free: Bool, +lim: Gc.Lim, +q: Fs.Prog, +i: T.Bytes(), +rs: Bs(), +pages: Word(64n)) -> Data:
   match free:
     case True{}:
-      Hp.Ex(Nat, l => Hp.Ex(Nat, m => Gc.And({lim == Rm.Bounds(l, m) : Gc.Lim}, Gc.And(Gc.Lim.grants(Tune.layout(), lim, U32.to_nat(Sv.Spirv.most(pages)), Nil{}), Lives(q, i, rs, l, m)))))
+      Hp.Ex(Nat, l => Hp.Ex(Nat, m => Gc.And({lim == Rm.Bounds(l, m) : Gc.Lim}, Gc.And(Gc.And(Gc.Lim.grants(Tune.layout(), lim, U32.to_nat(Sv.Spirv.most(pages)), Nil{}), Rv.Leaves(lim, U32.to_nat(Sv.Spirv.most(pages)))), Lives(q, i, rs, l, m)))))
     case False{}:
       {lim == Gc.Lim.none{} : Gc.Lim}
 
@@ -406,31 +407,26 @@ def Kept.by(said: Bool, +keep: Bool, +v: Mm.Buffers) -> Data:
     case False{}:
       {keep == Nonzero(Sv.Spirv.control(v, 0)) : Bool}
 
+# control has the slices of all lanes, and the words behind the machine of each are 0; or the driver refused the slices, and the program stays in the first module
+def Unused(+g: N.Prog, +m: Mm.Buffers) -> Data:
+  Gc.Alt(Gc.And(Hp.Ex(U32, z => Fi.Fine(m, N.Prog.two(g), z)), Fi.Behind(m, N.Prog.two(g))), S.Control.is(m, G.Wait.wide(), 0))
+
 # before the first call of the turn at s: the premises of Solo of lanes_solo.bend, with Early there in place of Way. Early is a Way, or control has no slices for all lanes. Then the module does not change, and the
 # host may never give them; when it does, a Way begins
 def Ahead(+said: Bool, +k: Nat, +z: Fixed, +o: Br.Says, +s: Fl.Step, +xs: Bs(), +m: Mm.Buffers) -> Type:
   Sigma<Mm.Buffers, v => Sigma<S.Cpu, x => Sigma<Bool, keep => Gc.And(Gc.And(S.View.of(m, 0n, Fixed.two(z), v), Gc.And(S.Cpu.saved(x, v), Kept.by(said, keep, v))), Gc.And(Gc.And(So.Blank(v, Fixed.two(z)), Ba.Rest(Fixed.g(z), 0, 0, 1n, m)), Gc.And(Br.Kept(keep, v), Gc.And(Br.Memory(v), Br.Count.zero(v))))) &
     So.Early(k, Fixed.driver(z), Fixed.g(z), Fixed.x(z), s, keep, o, xs, x, v)>>>
 
-# behind a call of the turn at s: the premises of `first` in lanes_first.bend
-def Called(g: N.Prog, +c: Ss.Call, +k: List<&2, Nt.Wd>, +x: S.Space, +m: Mm.Buffers) -> Data:
-  match g:
-    case N.Prog{+ps, +n, +y, +top, +two, +ms}:
-      Fi.Solo(ps, n, y, top, two, ms, c, k, x, Fi.Slice(m, 0n, two))
-
-# the marks and the words that a call finds in the memory
-def Told(g: N.Prog, +m: Mm.Buffers, +cs: S.Cells) -> Data:
-  match g:
-    case N.Prog{_, +n, _, _, _, +ms}:
-      Ts.Cells.told(n, ms, m, cs)
-
-def Behind(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +m: Mm.Buffers) -> Type:
-  Sigma<Ss.Call, c => Sigma<List<&2, Nt.Wd>, k => Sigma<S.Space, x => S.Comes(N.Prog.blocks(g), s, Ss.Call.step(N.Prog.blocks(g), c)) & Of.Held(S.Call.frames(c), None{}, N.Prog.blocks(g), s) & Gc.And({Ss.Call.is_good(c) == True{} : Bool},
-    Gc.And(Gc.And(Gc.And(S.Cells.fine(N.Prog.layout(g), Fi.One(k, x)), Gc.And(N.Cells.real(N.Prog.layout(g), m, Fi.One(k, x)), Told(g, m, Fi.One(k, x)))), Gc.And(N.Spaces.order([S.Lane{0n, x}], N.Prog.layout(g)), N.Spaces.pages([S.Lane{0n, x}], N.Prog.layout(g)))),
-      Gc.And(Gc.And(N.Root.limits([S.Lane{0n, x}], N.Prog.layout(g), q, None{}), N.Rested(N.Prog.layout(g), None{}, 0n, 0, x)), Gc.And(Hp.Ex(U32, z => Fi.Fine(m, N.Prog.two(g), z)), Gc.And(Fi.Behind(m, N.Prog.two(g)), Gc.And(N.Asks.fit(N.Alone(c, None{}), m), Called(g, c, k, x, m)))))))>>>
+# behind a call of the turn at s, as lanes_solo_on.bend has it: Waits when the host has answered, and Halts when a dispatch ended. No lane but the first one did anything: `first` of lanes_first.bend begins the module of many lanes here
+def Behind(said: Bool, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +m: Mm.Buffers) -> Data:
+  match said:
+    case True{}:
+      Gc.And(Son.Waits(g, q, s, m), Unused(g, m))
+    case False{}:
+      Gc.And(Son.Halts(g, q, s, m, m), Unused(g, m))
 
 def Middle(+said: Bool, +c: Maybe<&2, Nat>, +z: Fixed, +o: Br.Says, +s: Fl.Step, +xs: Bs(), +m: Mm.Buffers) -> Type:
-  Either<(Sigma<Nat, k => Under(c, k) & Ahead(said, k, z, o, s, xs, m)>), ({o == Br.Says.has{} : Br.Says} & Behind(Fixed.g(z), Fixed.x(z), s, m))>
+  Either<(Sigma<Nat, k => Under(c, k) & Ahead(said, k, z, o, s, xs, m)>), ({o == Br.Says.has{} : Br.Says} & Behind(said, Fixed.g(z), Fixed.x(z), s, m))>
 
 # the code is that of the start: nobody writes buffer 3
 def Coded(+z: Fixed, +bs: Mm.Buffers) -> Data:
