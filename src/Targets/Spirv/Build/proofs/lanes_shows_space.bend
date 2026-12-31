@@ -107,8 +107,8 @@ def space(+es: Rs.Ones(), +b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b3
   +e = Rs.All.end(es, hp)
   +o = Ss.At(b, tp, e)
   Ss.show.at(b, q, g, t, mb, b3, b0, n, Tn(b, q, e, tp, np), rel, Rs.All(es, rel, 0, hp, cs), bs, e, S.Bytes(l), tp, en, pu, al, st, lm, base, np, nb, next, enb, eb, by, pl, t1, far, far.big(np, o, n1),
-    Sr.regs(es, rel, 0, hp, cs, bs, sz, S.Bytes(l), S.Bytes(tp), S.Bytes(en), Gr.U(pu), al, S.Bytes(st), S.Bytes(lm), sl, hr), re, Ss.slacked(Ss.Top(b, q, e, tp, np)),
-    (near.start(b, q, e, st, tp, ne, ns, nt), (near.lim(q, b, e, tp, lm, np, far, nl), (nb0, (near.top(b, q, e, tp, np, far, ne, nt), (near.end(q, g, b, e, tp, en, np, far, nn), Ss.slacked.fits(Ss.Top(b, q, e, tp, np))))))))
+    Sr.regs(es, rel, 0, hp, cs, bs, sz, S.Bytes(l), S.Bytes(tp), S.Bytes(en), Gr.U(pu), al, S.Bytes(st), S.Bytes(lm), sl, hr), re, {==},
+    (near.start(b, q, e, st, tp, ne, ns, nt), (near.lim(q, b, e, tp, lm, np, far, nl), (nb0, (near.top(b, q, e, tp, np, far, ne, nt), near.end(q, g, b, e, tp, en, np, far, nn))))))
 
 def used.of(+cs: St.Stores(), +bs: Mm.Buffers, +hp: U32, +x: U32, +tp: U32, +en: U32, +us: U32, +al: U32, +st: U32, +lm: U32, h: Sc.Regs(cs, bs, hp, x, tp, en, us, al, st, lm)) -> Sc.Now(cs, bs, 32, us):
   (_, ((a, _), _)) = h

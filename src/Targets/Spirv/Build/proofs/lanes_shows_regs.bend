@@ -68,13 +68,12 @@ def regs(+n: Lr.Nums, +cs: St.Stores(), +bs: Mm.Buffers, +hp: Nat, +l: Nat, +old
 def Nears(+hp: Nat, +l: Nat, +old: Nat, +fr: Nat, +top: Nat, +end: Nat, +start: Nat, +lim: Nat, +base: Nat) -> Data:
   K.P2(K.P2(Mn.Near(hp), K.P2(Mn.Near(l), K.P2(Mn.Near(old), K.P2(Mn.Near(fr), Mn.Near(top))))), K.P2(Mn.Near(end), K.P2(Mn.Near(start), K.P2(Mn.Near(lim), Mn.Near(base)))))
 
-def highs(+n: Lr.Nums, +cs: St.Stores(), +bs: Mm.Buffers, +hp: Nat, +l: Nat, +old: Nat, +fr: Nat, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +start: Nat, +lim: Nat, +base: Nat, +y: S.Lay, +t: St.There(cs, bs), ne: Nears(hp, l, old, fr, top, end, start, lim, base), z: N.Highs.zero(St.After(cs, bs)),
+def highs(+n: Lr.Nums, +cs: St.Stores(), +bs: Mm.Buffers, +hp: Nat, +l: Nat, +old: Nat, +fr: Nat, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +start: Nat, +lim: Nat, +base: Nat, +y: S.Lay, +t: St.There(cs, bs), ne: Nears(hp, l, old, fr, top, end, start, lim, base),
   h: Fields(n, St.After(cs, bs), hp, l, old, fr, to, top, full, end, next, start, lim, base, y)) -> K.P2(Ss.Highs(cs, bs), Sc.Now(cs, bs, 54, S.Bytes(base))):
   ((+n1, (+n2, (+n3, (+n9, +n4)))), (+n5, (+n6, (+n7, +n8)))) = ne
-  (z23, (z27, _)) = z
   ((w8, (w9, (w10, (_, (w12, (_, (w14, _))))))), (w20, (w21, (_, (w25, +w27))))) = h
   +v = St.After(cs, bs)
-  (((get(cs, bs, 17, 0, t, Mp.high(n, hp, v, 8n, n1, w8)), (get(cs, bs, 19, 0, t, Mp.high(n, l, v, 9n, n2, w9)), (get(cs, bs, 21, 0, t, Mp.high(n, fr, v, 10n, n9, w10)), (get(cs, bs, 23, 0, t, z23), (get(cs, bs, 25, 0, t, Mp.high(n, top, v, 12n, n4, w12)), get(cs, bs, 27, 0, t, z27)))))),
+  (((get(cs, bs, 17, 0, t, Mp.high(n, hp, v, 8n, n1, w8)), (get(cs, bs, 19, 0, t, Mp.high(n, l, v, 9n, n2, w9)), (get(cs, bs, 21, 0, t, Mp.high(n, fr, v, 10n, n9, w10)), get(cs, bs, 25, 0, t, Mp.high(n, top, v, 12n, n4, w12))))),
     (get(cs, bs, 29, 0, t, Mp.high(n, end, v, 14n, n5, w14)), (get(cs, bs, 41, 0, t, Mp.high(n, start, v, 20n, n6, w20)), (get(cs, bs, 43, 0, t, Mp.high(n, old, v, 21n, n3, w21)), (get(cs, bs, 51, 0, t, Mp.high(n, lim, v, 25n, n7, w25)), get(cs, bs, 55, 0, t, Mp.high(n, base, v, 27n, n8, w27))))))),
     get(cs, bs, 54, S.Bytes(base), t, Mp.low(n, base, v, 27n, w27)))
 
@@ -94,9 +93,9 @@ def word(+es: Rs.Ones(), +n: Lr.Nums, +w: Nt.Wd, +rel: U32, +a: Nat, +cs: St.Sto
 # LEMMA: what Show leaves is there after the records
 def rest(+es: Rs.Ones(), +n: Lr.Nums, +rel: U32, +cs: St.Stores(), +bs: Mm.Buffers, +sz: Nat, +hp: Nat, +l: Nat, +old: Nat, +fr: Nat, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +start: Nat, +lim: Nat, +base: Nat, +y: S.Lay, +t: St.There(cs, bs), +t1: St.There(Rs.All(es, rel, 0, hp, cs), bs), +s: Rs.Slots(es, 0, rel, bs, hp, sz),
   hi: K.P2(Ss.Highs(cs, bs), Sc.Now(cs, bs, 54, S.Bytes(base))), h: Fields(n, St.After(cs, bs), hp, l, old, fr, to, top, full, end, next, start, lim, base, y)) -> Ss.Rest(n, Rs.All(es, rel, 0, hp, cs), bs, base, next):
-  (((h17, (h19, (h21, (h23, (h25, h27))))), (h29, (h41, (h43, (h51, h55))))), h54) = hi
+  (((h17, (h19, (h21, h25))), (h29, (h41, (h43, (h51, h55))))), h54) = hi
   ((_, (_, (_, (_, (_, (_, (_, (w15, _)))))))), (_, (_, (w22, _)))) = h
-  ((((kept(es, rel, hp, cs, bs, sz, 17, 0, {==}, {==}, s, h17), (kept(es, rel, hp, cs, bs, sz, 19, 0, {==}, {==}, s, h19), (kept(es, rel, hp, cs, bs, sz, 21, 0, {==}, {==}, s, h21), (kept(es, rel, hp, cs, bs, sz, 23, 0, {==}, {==}, s, h23), (kept(es, rel, hp, cs, bs, sz, 25, 0, {==}, {==}, s, h25), kept(es, rel, hp, cs, bs, sz, 27, 0, {==}, {==}, s, h27)))))),
+  ((((kept(es, rel, hp, cs, bs, sz, 17, 0, {==}, {==}, s, h17), (kept(es, rel, hp, cs, bs, sz, 19, 0, {==}, {==}, s, h19), (kept(es, rel, hp, cs, bs, sz, 21, 0, {==}, {==}, s, h21), kept(es, rel, hp, cs, bs, sz, 25, 0, {==}, {==}, s, h25)))),
     (kept(es, rel, hp, cs, bs, sz, 29, 0, {==}, {==}, s, h29), (kept(es, rel, hp, cs, bs, sz, 41, 0, {==}, {==}, s, h41), (kept(es, rel, hp, cs, bs, sz, 43, 0, {==}, {==}, s, h43), (kept(es, rel, hp, cs, bs, sz, 51, 0, {==}, {==}, s, h51), kept(es, rel, hp, cs, bs, sz, 55, 0, {==}, {==}, s, h55)))))),
     kept(es, rel, hp, cs, bs, sz, 54, S.Bytes(base), {==}, {==}, s, h54)),
     (word(es, n, next, rel, hp, cs, bs, sz, 15n, {==}, {==}, {==}, {==}, s, t, t1, w15), word(es, n, Nt.Wd.num{0n}, rel, hp, cs, bs, sz, 22n, {==}, {==}, {==}, {==}, s, t, t1, w22)))
