@@ -140,6 +140,9 @@ import ./Targets/shared/roles/proofs/value_joined.bend as RolesValueJoined
 import ./Targets/shared/roles/proofs/value_main.bend as RolesValueMain
 import ./Targets/shared/roles/proofs/value_show.bend as RolesValueShow
 import ./Targets/shared/roles/proofs/closed.bend as RolesClosed
+import ./Targets/shared/roles/proofs/end_main.bend as RolesEndMain
+import ./Targets/shared/roles/proofs/turn_open.bend as RolesTurnOpen
+import ./Targets/shared/roles/proofs/end_role.bend as RolesEndRole
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof

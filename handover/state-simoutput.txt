@@ -1,4 +1,17 @@
 Track simoutput: how a main ends or asks. Split off from the track simwasm.
+STATE: LEMMA 15 IS DONE. The whole book, with end_main, turn_open and end_role in src/main.bend: the solver finds 113202 of 113202 defs.
+ Statements  proofs/main_end_spec.bend: Turn.is_right, End.is_right. Proofs: turn_open.bend turn.right, end_main.bend end.right.
+ TURN  Rt.turn of a main takes 1 step to the first call of the turn, where Main.goes holds; or the function that waits is none, and the status is none.
+ END   from Call.done{v}: more, only below End.steps(max, v) = 16 + Done.steps(max, v) + Gc.Steps(max); or memory; or none; or Ro.End.is_right(halt); or Last.is_right with Last.ask{Spot} and Main.rests with Rest.asked.
+       The statement does not say when the status is none or memory. end_over.bend says it: none only when Flow's turn ends with none.
+ Premises  Main.fits: Fix.fine(x) and no limit (role_fine.bend of wip/simrole has fine); Funs.end, proven for Prog.main in end_role.bend (main, main.wasm); Slots.below and Small: end_role.bend slots.wasm, pays.small.
+           Told(run): lemma 7 (turns_gives.bend of wip/simrole).
+           Main.goes = Main.runs and the low word Rest.at is 0. MAIN.RUNS OF state.bend DOES NOT SAY THIS, and Main.rests asks for it. The lemmas that carry Main.runs over the steps must carry it.
+ Files  low_*: Rt.output and what it calls leave the words from 24 to the first cell. end_open, end_byte, end_put, end_grow, end_loop, end_done: copies of done_* of Compiler/Select/proofs for any list of functions.
+        end_text, end_tell, end_ask: the message. end_over: both ends. end_keeps: numbers and slots stay. turn_mark: Mark.set (its first part repeats lemmas of main_mark.bend of wip/simsteps).
+ Not done  the premises are not put together for one Role of a real program: that needs role_fine.bend and turns_gives.bend, which are on wip/simrole.
+ Small book of end_done and end_main  handover/tools/ask2.sh can say "an application past its head's known type": there done_ask.bend must be loaded first. The whole book is not touched by this.
+
 TASK: lemma 15: Rt.turn, Fun.output, Rt.done in the list of functions of a main (roles/main.bend): from the end of the program's run (a value comes to the empty stack, or a request) to the row "ask" or the halt.
  Statement first. It ends in what role.bend asks: End.is_right (halt with the output, the request list empty) or Last.is_right with Last.ask{Spot}, whose bytes are the request that the program gives; and Main.rests of the new state with Wait.response.
  Before it: Main.runs of src/Targets/shared/roles/proofs/state.bend at the last call. The laws of Rt.turn for the ordinary program (Compiler/Runtime/proofs, the session codec) stay true: use them through the list of functions, as sim_block does (proofs/any/).
