@@ -12,6 +12,7 @@ import ./may_memory.bend as My
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ./answers.bend as An
 import ./pages.bend as Pa
+import ./arrays.bend as Aa
 
 # GENERATED from operand_may.bend by handover/tools/ruled/memory.py: the same for the words of the memory (./may_memory.bend)
 
@@ -66,6 +67,17 @@ def got.answer(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, 
       (Unit{}, t)
 
 def got.pages(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: Pa.operand_Arg(o, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
+  match o g:
+    case O.Mode.local{} Tuple{_, t}:
+      (Unit{}, t)
+    case O.Mode.const{} t:
+      t
+    case O.Mode.cell{+p} Tuple{_, t}:
+      (Unit{}, t)
+    case O.Mode.reg{} Tuple{_, t}:
+      (Unit{}, t)
+
+def got.arrays(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: Aa.operand_Arg(o, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
   match o g:
     case O.Mode.local{} Tuple{_, t}:
       (Unit{}, t)

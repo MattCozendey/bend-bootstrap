@@ -1625,7 +1625,7 @@ def with.host.serve(-R: Type, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +a
   +st: U32, +x1: U32, +y1: U32, +io: Sp.Streams, +most: U32,
   h: Hs.HostServed(c, m, pc, fp, alt, sp, two, acc, st, x1, y1, io, most),
   go: @+k: Nat -> @+m5: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> @+ts: List<&2, Sv.Spirv.Round> -> L.Le(k, 3n) ->
-    {Sure.Steps(k, c, most) == Md.Serve(st, m5, x1, y1, Sp.Rest(ts, io), most) : Md.Cfg} ->
+    {Sure.Steps(k, c, most) == Sure.After(st, Md.Serve(st, m5, x1, y1, Sp.Rest(ts, io), most), most) : Md.Cfg} ->
     @+l1: Lo.Lows(ws1, m, m5) -> @+g5: Lo.Big(m5) -> Ov.Reads(m5, 0, 1, 0) -> Ov.Reads(m5, 0, 5, 0) ->
     Ov.Reads(m5, 3, 4, two) -> Ov.Kept(m5, U32.add(pc, 4), fp, alt, sp, acc) -> R) -> R:
   (+k, (+m5, (+ws1, (+ts, ((hk, _), (ec, (+l1, (+g5, (one5, (r5_5, (r4_5, hkept))))))))))) = h

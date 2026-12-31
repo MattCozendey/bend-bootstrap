@@ -14,7 +14,7 @@ import ./touched.bend as To
 # One fact for the two modules of a program with forks. The first module (./wait.bend) counts and asks in the words 1, 3 and 46 to 49 of control: a turn reads none of them, and
 # writes none of them but the word 3, its request. And the lanes have their words behind the machine of the first one (../../Build/proofs/lanes_first.bend): a turn writes none
 # of the words from the end of the frames on. A turn may touch each word of the other buffers. This is
-# the rule for a turn that reads the answer of the host, the words 4 and 5: it does not read how many pages the memory has, the word 34.
+# the rule for a turn that reads the answer of the host, the words 4 and 5: it does not read how many pages the memory and the arrays have, the words 34 and 38.
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -31,7 +31,7 @@ def End(two: U32) -> U32:
   U32.add(128, U32.mul(two, 32))
 
 def Reads(+i: U32) -> Bool:
-  Bool.not(Among([1, 3, 46, 47, 48, 49], i)) && Bool.not(U32.is_eq(34, i))
+  Bool.not(Among([1, 3, 46, 47, 48, 49], i)) && (Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i)))
 
 def Writes(+two: U32, +i: U32) -> Bool:
   Bool.not(Among([1, 46, 47, 48, 49], i)) && (U32.is_lt(i, 128) || U32.is_lt(i, End(two)))
@@ -65,17 +65,10 @@ def Fine.exp(+two: U32, +e: Sh.Exp, +vs: List<&2, U32>, +m: Mm.Buffers) -> Data:
   Yes(Touches.may(two, T.Exp.touches(e, 0, vs, m)))
 
 # What such a turn may touch, each turn may touch (./may_loose.bend)
-def loose.or(a: Bool, +b: Bool, +c: Bool, +d: Bool, +h: Yes(a || (b && c))) -> Yes(a || b):
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      K.and.l(b, c, h)
-
 def loose.touch(+two: U32, t: T.Touch, h: Yes(Touch.may(two, t))) -> Yes(Ls.Touch.may(two, t)):
   match t h:
     case T.Touch{False{}, +b, +i} h0:
-      loose.or(Bool.not(U32.is_eq(b, 0)), Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(U32.is_eq(34, i)), True{}, h0)
+      Ls.by(Bool.not(U32.is_eq(b, 0)), Reads(i), Ls.Reads(i), +g => K.and.l(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i)), g), h0)
     case T.Touch{True{}, +b, +i} h0:
       h0
 
@@ -90,35 +83,34 @@ def loose(ts: T.Touches(), +two: U32, +h: Yes(Touches.may(two, ts))) -> Yes(Ls.T
       loose.con(two, t, rest, h, loose(rest, two, K.and.r(Touch.may(two, t), Touches.may(two, rest), h)))
 
 # no turn of this rule reads the word 34
-def none.of(a: Bool, +b: Bool, c: Bool, h: Yes(Bool.not(a) || (b && Bool.not(c)))) -> {(a && c) == False{} : Bool}:
-  match a c:
-    case False{} _:
-      {==}
-    case True{} False{}:
-      {==}
-    case True{} True{}:
-      K.ft({True{} == False{} : Bool}, Equal.sym(Bool, False{}, True{}, K.and.r(b, False{}, h)))
-
 def none.touch(+two: U32, t: T.Touch, h: Yes(Touch.may(two, t))) -> {Ls.Touch.pages(t) == False{} : Bool}:
   match t h:
     case T.Touch{False{}, +b, +i} h0:
-      none.of(U32.is_eq(b, 0), Bool.not(Among([1, 3, 46, 47, 48, 49], i)), U32.is_eq(34, i), h0)
+      Ls.no.of(U32.is_eq(b, 0), Reads(i), U32.is_eq(34, i), +g => K.and.l(Bool.not(U32.is_eq(34, i)), Bool.not(U32.is_eq(38, i)), K.and.r(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i)), g)), h0)
     case T.Touch{True{}, _, _} _:
       {==}
-
-def or.none(a: Bool, b: Bool, p: {a == False{} : Bool}, q: {b == False{} : Bool}) -> {(a || b) == False{} : Bool}:
-  match a p:
-    case True{} p0:
-      p0
-    case False{} _:
-      q
 
 def none(ts: T.Touches(), +two: U32, +h: Yes(Touches.may(two, ts))) -> {Ls.Touches.pages(ts) == False{} : Bool}:
   match ts:
     case Nil{}:
       {==}
     case Con{+t, +rest}:
-      or.none(Ls.Touch.pages(t), Ls.Touches.pages(rest), none.touch(two, t, K.and.l(Touch.may(two, t), Touches.may(two, rest), h)), none(rest, two, K.and.r(Touch.may(two, t), Touches.may(two, rest), h)))
+      Ls.no.or(Ls.Touch.pages(t), Ls.Touches.pages(rest), none.touch(two, t, K.and.l(Touch.may(two, t), Touches.may(two, rest), h)), none(rest, two, K.and.r(Touch.may(two, t), Touches.may(two, rest), h)))
+
+# no turn of this rule reads the word 38
+def none.arrays.touch(+two: U32, t: T.Touch, h: Yes(Touch.may(two, t))) -> {Ls.Touch.arrays(t) == False{} : Bool}:
+  match t h:
+    case T.Touch{False{}, +b, +i} h0:
+      Ls.no.of(U32.is_eq(b, 0), Reads(i), U32.is_eq(38, i), +g => K.and.r(Bool.not(U32.is_eq(34, i)), Bool.not(U32.is_eq(38, i)), K.and.r(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i)), g)), h0)
+    case T.Touch{True{}, _, _} _:
+      {==}
+
+def none.arrays(ts: T.Touches(), +two: U32, +h: Yes(Touches.may(two, ts))) -> {Ls.Touches.arrays(ts) == False{} : Bool}:
+  match ts:
+    case Nil{}:
+      {==}
+    case Con{+t, +rest}:
+      Ls.no.or(Ls.Touch.arrays(t), Ls.Touches.arrays(rest), none.arrays.touch(two, t, K.and.l(Touch.may(two, t), Touches.may(two, rest), h)), none.arrays(rest, two, K.and.r(Touch.may(two, t), Touches.may(two, rest), h)))
 
 # Parts
 # -----

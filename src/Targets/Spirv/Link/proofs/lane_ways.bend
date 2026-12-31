@@ -44,13 +44,13 @@ def Ways(+n: Nat, +ev: I.Env, +us: List<&2, Nt.Wd>, +c: Nt.Ins, +st: I.St, +vs: 
   @+a: Wk.Aim -> Natural(a, n, c, us, I.St.nt(st, ev, oks), I.Env.fs(ev)) -> Tu.Ends(a, vs, v, b, ts, gs, ev)
 
 def way.of(+n: Nat, +ev: I.Env, +us: List<&2, Nt.Wd>, +c: Nt.Ins, +st: I.St, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Tu.Rounds(), +gs: Tu.Grants(),
-  h: Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ic.OpenAllTrue(Md.Has.host(I.Env.most(ev)), gs, oks), @+a: Wk.Aim -> Wk.To(a, H.HopRun(n, c, us, st, ev, oks), I.Env.fs(ev)) -> Tu.Ends(a, vs, v, b, ts, gs, ev))>) ->
-  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ic.OpenAllTrue(Md.Has.host(I.Env.most(ev)), gs, oks), Ways(n, ev, us, c, st, vs, v, b, ts, gs, oks))>:
+  h: Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ic.OpenAllTrue(Md.Says(I.Env.most(ev)), gs, oks), @+a: Wk.Aim -> Wk.To(a, H.HopRun(n, c, us, st, ev, oks), I.Env.fs(ev)) -> Tu.Ends(a, vs, v, b, ts, gs, ev))>) ->
+  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ic.OpenAllTrue(Md.Says(I.Env.most(ev)), gs, oks), Ways(n, ev, us, c, st, vs, v, b, ts, gs, oks))>:
   (+oks, (ho, go)) = h
   (oks, (ho, +a => t => go(a)(natural(a, n, c, us, I.St.nt(st, ev, oks), I.Env.fs(ev), t))))
 
 # FACT way
 def way(+n: Nat, +ev: I.Env, +hm: {Md.Has.host(I.Env.most(ev)) == Re.Nums.has_host(I.Env.n(ev)) : Bool}, +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +c: Nt.Ins, +st: I.St, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Tu.Rounds(), +gs: Tu.Grants(),
   +pe: I.Env.pe(ev, v), +e: {Wk.Code(f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>}, h: H.Comes(f, us, ev, H.Low(), st, v, gs, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)))) ->
-  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ic.OpenAllTrue(Md.Has.host(I.Env.most(ev)), gs, oks), Ways(n, ev, us, c, st, vs, v, b, ts, gs, oks))>:
+  Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ic.OpenAllTrue(Md.Says(I.Env.most(ev)), gs, oks), Ways(n, ev, us, c, st, vs, v, b, ts, gs, oks))>:
   way.of(n, ev, us, c, st, vs, v, b, ts, gs, Tu.follows(n, ev, hm, hx, f, us, c, st, vs, v, b, ts, gs, pe, e, h))
