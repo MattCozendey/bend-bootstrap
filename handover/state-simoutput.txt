@@ -43,7 +43,7 @@ THE KIND notes, to be Behind.law of lanes_lane_call.bend (wip/lanesmajor 734bae8
   DONE  lanes_notes_jump.bend, noted (2401 of 2401): both steps in one, on what the lane sees, from where Jumps begins to where the operation begins.
   NEXT  2 the premises Says from is.notes of lanes_kinds.bend and from Works  3 Called: Lane.vars, Looks, Slot, Few, and the state with the note, from Saves of lanes_goes_runs.bend. For 3: lanesmajor's text on the closed state.
 ON lanescells 4efd45af6 the files on Pieces.make are refused: Freeze writes the high halves of the registers to and full (the words 23 and 27), which pieces_text.bend does not say, and Idle no longer says that they are 0.
-  built has them. DECIDED (supervisor, read from the code, not proven): Cc.Low of to and full in N.Check.ends stays. Pieces.fit and what the collector gives keep both below 2^32 bytes; to check: a full that was kept from an earlier collection.
+  built has them. The low halves of to and full in N.Check.ends: false with much live data (base.txt); lanescells 6f08d5fc7 takes them out.
 JUDGE each file alone too: the small book of a top file has only the defs that it reaches, so a def that nobody uses yet is in none of them.
 GAP FOR THE ORDINARY TURN (plain, inner, calls): within and called ask for S.Wrote(memory now, memory then, places of the lane). Nobody gives it. 1. The walk of turnsend says which words of CONTROL a turn may touch, not which of the memory.
   2. The clause N.Stay(N.Lane.others(l, y, cs), ..) of N.Lane.goes, and with it Turns.law and Where.is of lanes_block.bend, name the bottom frame, the shown cells, the notes and the places of other lanes, but not the words of the checkpoint

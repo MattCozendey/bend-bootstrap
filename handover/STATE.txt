@@ -1,0 +1,27 @@
+TRACK simoutput, branch wip/simoutput. Files are in src/Targets/Spirv/Build/proofs/ if no path is given. More: handover/state-simoutput.txt. The plan of all tracks: handover/orchestrator/base.txt on wip/orchestrator.
+GOAL 1. The kind `notes`: Behind.law of lanes_lane_call.bend (text of wip/lanesmajor 18d88da2c) for L.Deed.notes: after a call that goes on under a frame, where no call beside is to come, the pass is After.code from the
+        state Behind, and that state is Called: the lane stands at its next call, with one note more or with none.
+     2. A turn keeps the checkpoint and all of N.Memory.now (lanes_now.bend), and Pieces.make begins it.
+DONE, on the base 2415c22c4 (merged as a0283666c), each file judged alone, 0 refused:
+  notes: lanes_notes_before `under` 1055 (Before is the run of Note, for the three jumps); lanes_notes_held `held` 2116 (Note does nothing, or ends with Again set, and Top then finds the state with the note);
+    lanes_notes_jump `noted` 2403 (both in one, on what the lane sees: from where Jumps begins to where the operation begins). lanes_kinds `is.notes` 1109 (what the kind says).
+  checkpoint: lanes_ground 1419 (e2, e3), _ground_start 1327, _ground_turn 1367 (Turn.law: keeps), _ground_memory 1408 (memory), lanes_goes 1445 (within, called), _goes_forks 1460, _goes_runs 1652 (notes, pops, joins with Saves),
+    _goes_skips 1609, _goes_touches 1118, lanes_whole 1414, lanes_reached 867, lanes_told_words 797, lanes_make_end 891, lanes_make_ground 1125.
+  real states: lanes_atop 1990, lanes_note_real 1369, lanes_real_offer 2859 (106 s). two_modules 1376: the host reads back both modules.
+OPEN:
+  `notes`: 1. Nb.Says (premise of noted) from is.notes and L.Works. For a goto: the kind says only that the word of the frame is not X, and Says asks also that the frame is not the bottom one. A goto to the bottom frame with another
+       function: to show impossible, or to take as a named premise. That the word of the frame can be read: from J.Frame.word and J.Stands.
+     2. The steps of the pass for each jump: lanes_pass_behind `behind` (wip/simsteps 9014603a7, 1118 of 1118) wants Steps(o, ..). lanes_last_behind `steps` does it for the goto only, and with no write in Before.
+     3. The runs of the operations jump_one and jump_two on what the lane sees (Machine/impl.bend, Jump).
+     4. Called: Lane.vars, Looks (Again = 1, or `looks`), Slot, Few (lanes_atop), the saves, Opens. Opens is of simsteps (lanes_next_opens.bend, 11 defs refused on the base, he repairs it).
+  Refused, of `built`, by the new Freeze: pieces_make make; lanes_make_space space; lanes_make_proof ends.to, ends.full; lanes_make_real first.idle, again.idle (so lanes_make_real: 2738 found, 6 refused).
+  N.Check.ends: Low(to) is false with much live data. lanescells 6f08d5fc7 takes it out: then repair ends.of and ends.go of lanes_ground.bend, ends of lanes_make_grows.bend, check.ends of lanes_real_offer.bend.
+  S.Wrote for an ordinary turn (premise of within and called): owners simwasm, lanesflow, turnsend.
+NEXT: 1. Merge wip/simsteps 9014603a7 or later. New file lanes_jump_steps.bend: Steps for any jump o, from four runs on the view, where Before may write (pattern: steps.one to steps.four of lanes_last_behind.bend).
+      2. New file lanes_notes_kind.bend: Says from is.notes (pattern: facts, of, same.var of lanes_value_deed.bend).
+      3. The operations jump_one and jump_two (pattern: Go.Gs of the goto, and its use in lanes_last_behind.bend), then `noted` + 1 + 2 = the first half of Behind.law; then Called.
+TRAPS: a template (~ args) that nobody uses is not checked. A top file's book has only the defs that it reaches: judge each file alone. A function premise is used once and takes no +. Destructure once, first, in the order of the
+  binders. A name that is bound twice, or a missing import, gives "application past its head's known type". A missing verdict is no pass. Never change a law, a trusted model, src/Book, the submodule, a gate, or a .md file.
+  Do not take commits before 2415c22c4 of lanes_now, lanes_state, lanes_lane, group.bend: the text of the base wins.
+HOW (from the root of the repo): copy handover/tools/{ask2.sh,shake.ts} to a folder, set H in ask2.sh to that folder. bun tools/bend-synth/preflight.ts FILE.bend, then
+  FIRST= WIDTH=700 bash ask2.sh Targets/Spirv/Build/proofs/NAME   -> "N found, 0 refused, 0 unknown" is the only pass. The book and the answer are in .cache/ask/. 4 at a time; nothing beside a whole-book run (12 GB).
