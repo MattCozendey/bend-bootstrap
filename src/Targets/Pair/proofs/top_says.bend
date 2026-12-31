@@ -96,15 +96,15 @@ def Next(+f: Ho.Fix, +o: Oc.Outcome, +y: Ne.Y, +w: Ro.Tell, +rs: Si.Bytes(), +qs
 def rev.more(+q: T.Bytes(), +seen: Si.Bytes()) -> {List.append(&2, T.Bytes(), List.reverse(&2, T.Bytes(), seen), [q]) == List.reverse(&2, T.Bytes(), Con{q, seen}) : Si.Bytes()}:
   K.rev.app(T.Bytes(), seen, Nil{}, [q])
 
-def read.is(y: Ne.Y, -cs: Si.Cs(), -a: Nat, -n: Nat) -> {N.Both.read(~I.X, ~I.X, Ne.both(y, cs), a, n) == N.Body.read(N.Heap.get(~T.Bytes(), Ne.heap(y), U32.from_nat(a)), n) : Maybe<&2, T.Bytes()>}:
+def read.is(y: Ne.Y, -cs: Si.Cs(), -a: Nat, -n: Nat) -> {N.Both.read(~I.X, ~I.X, Ne.both(y, cs), a, n) == Ro.Bytes.exact(N.Heap.get(~T.Bytes(), Ne.heap(y), U32.from_nat(a)), n) : Maybe<&2, T.Bytes()>}:
   match y:
     case Ne.Y{_, _, _, _, _, _, _, _}: {==}
 
 def Get(-y: Ne.Y, -a: Nat, -n: Nat, -bs: T.Bytes()) -> Data:
-  {N.Body.read(N.Heap.get(~T.Bytes(), Ne.heap(y), U32.from_nat(a)), n) == Some{bs} : Maybe<&2, T.Bytes()>}
+  {Ro.Bytes.exact(N.Heap.get(~T.Bytes(), Ne.heap(y), U32.from_nat(a)), n) == Some{bs} : Maybe<&2, T.Bytes()>}
 
 def read.at(+y: Ne.Y, -cs: Si.Cs(), +a: Nat, +n: Nat, +bs: T.Bytes(), e: Get(y, a, n, bs)) -> {N.Both.read(~I.X, ~I.X, Ne.both(y, cs), a, n) == Some{bs} : Maybe<&2, T.Bytes()>}:
-  Equal.trans(Maybe<&2, T.Bytes()>, N.Both.read(~I.X, ~I.X, Ne.both(y, cs), a, n), N.Body.read(N.Heap.get(~T.Bytes(), Ne.heap(y), U32.from_nat(a)), n), Some{bs}, read.is(y, cs, a, n), e)
+  Equal.trans(Maybe<&2, T.Bytes()>, N.Both.read(~I.X, ~I.X, Ne.both(y, cs), a, n), Ro.Bytes.exact(N.Heap.get(~T.Bytes(), Ne.heap(y), U32.from_nat(a)), n), Some{bs}, read.is(y, cs, a, n), e)
 
 def yield.is(f: Ho.Fix, -qs: Si.Bytes()) -> {Oc.Outcome.yield{qs} == Si.outcome(f, X.End{qs, Oc.Outcome.yield{Nil{}}}) : Oc.Outcome}:
   match f:

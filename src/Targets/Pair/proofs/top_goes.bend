@@ -1,8 +1,7 @@
 # The pair goes on when only the user is outside
 # ==============================================
 #
-# Told.goes_on and Act.goes_on, word for word as top_facts.bend asks for them (8f6cce31), from the facts of the link: link/solo_goes.bend. When that top_facts.bend
-# is here, the two defs below go.
+# Told.goes_on of top_facts.bend for the message of the pair, from the facts of the link: link/solo_goes.bend.
 
 import Base
 import ../../shared/target.bend as T
@@ -26,20 +25,6 @@ def So(b: Bool) -> Data:
 # Statement
 # ---------
 
-# main goes on: it runs, or a call wakes it that it waits for, and it runs when the pair y started its roles after that
-def Act.goes_on(+y: X.P(), a: L.Acting) -> Type:
-  match a:
-    case L.Acting{_, L.Act.take{L.Who.one{}}}: Unit
-    case L.Acting{+l, L.Act.wake{+c}}: {L.Side.runs(L.Link.side(Fa.link(Fa.started(N.Both.with_link(~I.X, ~I.X, y, L.Link.wake(l, c)))), L.Who.one{})) == True{} : Bool}
-    case _: Empty
-
-# what the pair says when nobody but the user is outside: a request, or that it goes on. It has no note, since only the user is outside, and never waits
-def Told.goes_on(+y: X.P(), t: Maybe<&2, Ro.Tell>) -> Type:
-  match t:
-    case Some{Ro.Tell{_, Nil{}, Ro.Last.ask{Ro.Spot{+a, +n}}}}: Sigma<T.Bytes(), bs => {N.Both.read(~I.X, ~I.X, y, a, n) == Some{bs} : Maybe<&2, T.Bytes()>}>
-    case Some{Ro.Tell{_, Nil{}, Ro.Last.go{}}}: Act.goes_on(y, L.Link.act(Fa.link(y), L.Who.one{}))
-    case _: Empty
-
 # the asked body is in the heap when the bodies that nobody needs are gone
 def Asks(o: L.Out, +h: N.Heap<T.Bytes()>) -> Type:
   match o:
@@ -50,7 +35,7 @@ def Asks(o: L.Out, +h: N.Heap<T.Bytes()>) -> Type:
 
 def Said(m: Maybe<&2, H.Pulse<X.P()>>) -> Type:
   match m:
-    case Some{H.Pulse.reply{+y, +bs}}: Told.goes_on(y, Rd.Tell.read(bs))
+    case Some{H.Pulse.reply{+y, +bs}}: Fa.Told.goes_on(y, Rd.Tell.read(bs))
     case Some{H.Pulse.end{_, _}}: Unit
     case None{}: Empty
 
@@ -100,7 +85,7 @@ def link.woken(+y: X.P(), +l: L.Link) -> {Fa.link(Fa.started(N.Both.with_link(~I
 # ---------
 
 # LAW: Act.goes_on from what the link says
-def acts(+y: X.P(), a: L.Acting, h: Sg.Goes.act(a)) -> Act.goes_on(y, a):
+def acts(+y: X.P(), a: L.Acting, h: Sg.Goes.act(a)) -> Fa.Act.goes_on(y, a):
   match a:
     case L.Acting{_, L.Act.take{L.Who.one{}}}:
       Unit{}
@@ -120,7 +105,7 @@ def after.said(+l: L.Link, +a: I.X, +b: I.X, +h: N.Heap<T.Bytes()>, +xa: N.Held,
 def Kept(o: L.Out, +a: I.X, +b: I.X, +h: N.Heap<T.Bytes()>, +xa: N.Held, +xb: N.Held, +cs: List<&2, N.Choice>) -> Type:
   match o:
     case L.Out{+l, +w}:
-      Told.goes_on(after.said(l, a, b, h, xa, xb, cs), Some{w})
+      Fa.Told.goes_on(after.said(l, a, b, h, xa, xb, cs), Some{w})
 
 def told(o: L.Out, +a: I.X, +b: I.X, +h: N.Heap<T.Bytes()>, +xa: N.Held, +xb: N.Held, +cs: List<&2, N.Choice>, g: Sg.Goes(o), r: Asks(o, h)) -> Kept(o, a, b, h, xa, xb, cs):
   match o:
@@ -133,12 +118,12 @@ def told(o: L.Out, +a: I.X, +b: I.X, +h: N.Heap<T.Bytes()>, +xa: N.Held, +xb: N.
     case L.Out{_, Ro.Tell{_, Con{_, _}, _}}:
       g
 
-def picked(c: Bool, +y: X.P(), +w: Ro.Tell, h: Told.goes_on(y, Some{w})) -> Said(Some{Bool.pick(H.Pulse<X.P()>, c, H.Pulse.end{y, Oc.Outcome.out_of_memory{}}, H.Pulse.reply{y, Ro.Tell.bytes(w)})}):
+def picked(c: Bool, +y: X.P(), +w: Ro.Tell, h: Fa.Told.goes_on(y, Some{w})) -> Said(Some{Bool.pick(H.Pulse<X.P()>, c, H.Pulse.end{y, Oc.Outcome.out_of_memory{}}, H.Pulse.reply{y, Ro.Tell.bytes(w)})}):
   match c:
     case True{}:
       Unit{}
     case False{}:
-      %Equal.sym(Maybe<&2, Ro.Tell>, Rd.Tell.read(Ro.Tell.bytes(w)), Some{w}, Me.tell.back(w)) : Told.goes_on(y, _)
+      %Equal.sym(Maybe<&2, Ro.Tell>, Rd.Tell.read(Ro.Tell.bytes(w)), Some{w}, Me.tell.back(w)) : Fa.Told.goes_on(y, _)
       h
 
 def kept(o: L.Out, +a: I.X, +b: I.X, +h: N.Heap<T.Bytes()>, +xa: N.Held, +xb: N.Held, +cs: List<&2, N.Choice>, g: Kept(o, a, b, h, xa, xb, cs), -l0: L.Link) -> Said(N.Out.pulse(~I.X, ~I.X, o, N.Both{a, b, l0, h, xa, xb, cs})):
