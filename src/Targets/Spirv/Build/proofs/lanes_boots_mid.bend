@@ -82,6 +82,7 @@ import ../../../../Compiler/Runtime/proofs/gc_steps.bend as Up
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/banks_steps_text.bend as Bs
 import ./lanes_boards.bend as Bo
+import ../../Link/proofs/rel.bend as Lr
 import ./lanes_boots_act.bend as Ac
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Shared/proofs/order_inc.bend as Oi
@@ -149,13 +150,13 @@ def view.of(+q: Nat, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +ds: Mm.Buffers
 # The lanes from 1 on
 # -------------------
 
-def lanes(k: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +d1: Mm.Buffer, +d2: Mm.Buffer, +d3: Mm.Buffer, +two: Nat, +e: U32, +hk: Li.Le(1n+k, 64n), +s: Af.Slices.kept(64n, 0n, two, bs, ds), +t: Three(ds, d1, d2, d3), h: Ac.Quiet(k, two, e, bs)) -> Ac.Quiet(k, two, e, ds):
+def lanes(k: Nat, +nn: Lr.Nums, +bs: Mm.Buffers, +ds: Mm.Buffers, +d1: Mm.Buffer, +d2: Mm.Buffer, +d3: Mm.Buffer, +two: Nat, +e: U32, +hk: Li.Le(1n+k, 64n), +s: Af.Slices.kept(64n, 0n, two, bs, ds), +t: Three(ds, d1, d2, d3), h: Ac.Quiet(k, nn, two, e, bs)) -> Ac.Quiet(k, nn, two, e, ds):
   match k h:
     case 0n _:
       Unit{}
     case 1n++p Tuple{Tuple{+v, Tuple{Tuple{+vw, +r}, +a}}, more}:
-      ((Swap(v, d1, d2, d3), ((view.of(1n+p, two, v, bs, ds, d1, d2, d3, hk, {==}, s, t, vw), Ac.right.at(v, Swap(v, d1, d2, d3), swap.zero(v, d1, d2, d3), r)), Ac.ages.at(v, Swap(v, d1, d2, d3), two, e, swap.zero(v, d1, d2, d3), a))),
-        lanes(p, bs, ds, d1, d2, d3, two, e, K.le.trans(1n+p, 2n+p, 64n, K.le.succ(1n+p, 1n+p, K.le.refl(1n+p)), hk), s, t, more))
+      ((Swap(v, d1, d2, d3), ((view.of(1n+p, two, v, bs, ds, d1, d2, d3, hk, {==}, s, t, vw), Ac.sound.at(nn, v, Swap(v, d1, d2, d3), swap.zero(v, d1, d2, d3), r)), Ac.ages.at(v, Swap(v, d1, d2, d3), two, e, swap.zero(v, d1, d2, d3), a))),
+        lanes(p, nn, bs, ds, d1, d2, d3, two, e, K.le.trans(1n+p, 2n+p, 64n, K.le.succ(1n+p, 1n+p, K.le.refl(1n+p)), hk), s, t, more))
 
 def board.other(+bs: Mm.Buffers, +ds: Mm.Buffers, +d1: Mm.Buffer, +d2: Mm.Buffer, +d3: Mm.Buffer, +two: Nat, +r: U32, +e: U32, +q: Nat, +hq: Li.Le(1n+q, 64n), +ne: {Nat.is_eq(q, 0n) == False{} : Bool}, +s: Af.Slices.kept(64n, 0n, two, bs, ds), +t: Three(ds, d1, d2, d3), h: N.Board.quiet(bs, two, r, e, q)) -> N.Board.quiet(ds, two, r, e, q):
   match h:

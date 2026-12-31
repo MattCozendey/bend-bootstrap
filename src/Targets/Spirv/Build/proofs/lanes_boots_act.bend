@@ -249,6 +249,23 @@ def blank(+n: Lr.Nums, +v: Mm.Buffers, +u: Mm.Buffers, a: Alikes(Halves(), v, u)
     ((carry(v, u, 17, 0, e17, h17), (carry(v, u, 19, 0, e19, h19), (carry(v, u, 21, 0, e21, h21), (carry(v, u, 23, 0, e23, h23), (carry(v, u, 25, 0, e25, h25), carry(v, u, 27, 0, e27, h27)))))),
       (carry(v, u, 29, 0, e29, h29), (carry(v, u, 41, 0, e41, h41), (carry(v, u, 43, 0, e43, h43), (carry(v, u, 51, 0, e51, h51), carry(v, u, 55, 0, e55, h55))))))))
 
+def Zeros(ps: List<&2, Nat>, +v: Mm.Buffers) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{+p, rest}:
+      Gc.And({Me.Read(v, 0, U32.from_nat(p)) == Some{0} : Maybe<&2, U32>}, Zeros(rest, v))
+
+# a slice as the host makes it
+def zero.word(n: Lr.Nums) -> Lr.Is(n, Nt.Wd.num{0n}, 0, 0):
+  match n:
+    case Lr.Nums{_, _, _}:
+      (({==}, Unit{}), ({==}, {==}))
+
+def blank.zero(+n: Lr.Nums, +v: Mm.Buffers, h: Zeros(Halves(), v)) -> Blank(n, v):
+  (n0, (n1, (g0, (g1, (h0, (h1, (h2, (h3, (h4, (h5, (h6, (h7, (h8, (h9, (ha, _))))))))))))))) = h
+  ((0, (0, (Unit{}, (n0, n1)))), ((0, (0, (zero.word(n), (g0, g1)))), ((h0, (h1, (h2, (h3, (h4, h5))))), (h6, (h7, (h8, (h9, ha)))))))
+
 # what N.Lanes.now says of each lane, with work or without
 def Sound(+n: Lr.Nums, +v: Mm.Buffers) -> Data:
   Gc.And(N.Status.right(v), Blank(n, v))

@@ -69,6 +69,7 @@ import ./lanes_idle_after.bend as Af
 import ./lanes_idle_says.bend as Sa
 import ../../Machine/proofs/banks_steps_text.bend as Bs
 import ./lanes_boards.bend as Bo
+import ../../Link/proofs/rel.bend as Lr
 import ./lanes_boots_act.bend as Ac
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Shared/proofs/order_inc.bend as Oi
@@ -143,33 +144,60 @@ def rests(+bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +b: Bool, +e: U3
 # All lanes
 # ---------
 
-def Lane(+bs: Mm.Buffers, +two: Nat, +e: U32, +q: Nat) -> Data:
-  Sigma<&2, &2, Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, q, two, v), N.Status.right(v)), Ac.Ages(v, two, e))>
+def Lane(+nn: Lr.Nums, +bs: Mm.Buffers, +two: Nat, +e: U32, +q: Nat) -> Data:
+  Sigma<&2, &2, Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, q, two, v), Ac.Sound(nn, v)), Ac.Ages(v, two, e))>
 
-def lane.new(+bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +b: Bool, +e: U32, +br: U32, +fg: U32, +sm: Sw.Small(two), +al: V.All(Wd.Left(b, e, Ls.Get(bs, two, l, 1n, 86), Ls.Get(bs, two, l, 0n, 0), U32.xor(Ls.Get(bs, two, l, 1n, 48), 1), br, Ls.Get(bs, two, l, 1n, Rt.Board(Bool.not(b))), fg), Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), ds), +hy: {U32.is_eq(Ls.Get(bs, two, l, 0n, 0), 6) == False{} : Bool}, +hm: S.Yes(U32.is_lt(Ls.Get(bs, two, l, 1n, 86), U32.inc(e))), +hg: Gc.Alt({fg == 0 : U32}, {fg == 1 : U32}), h: Sigma<&2, &2, Mm.Buffers, u => S.View.of(ds, l, two, u)>) -> Lane(ds, two, e, l):
-  match h:
-    case Tuple{+u, +vw}:
-      (u, ((vw, status(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, hy)), rests(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, hm, hg)))
+def half(+bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +f: Sc.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +p: Nat, +hp: Li.Le(1n+p, Sl.Slice.size(two)), vo: S.View.of(bs, l, two, v), vw: S.View.of(ds, l, two, u), +k: Af.Same.word(bs, ds, Nat.add(Nat.mul(l, Sl.Slice.size(two)), p))) -> {Me.Read(u, 0, U32.from_nat(p)) == Me.Read(v, 0, U32.from_nat(p)) : Maybe<&2, U32>}:
+  (wo, _) = vo
+  (wn, _) = vw
+  +m = Nat.mul(l, Sl.Slice.size(two))
+  +z = Sl.Slice.size(two)
+  +lt = {Equal.trans(Bool, U32.is_lt(Gr.U(p), Gr.U(z)), Nat.is_lt(p, z), True{}, Wi.lt.word(p, z, Nu.fits.le(Nm.n32(), p, z, K.le.trans(p, 1n+p, z, K.le.succ(p, p, K.le.refl(p)), hp), f), f), K.le.lt(p, z, hp)) : {U32.is_lt(Gr.U(p), Gr.U(z)) == True{} : Bool}}
+  %Equal.sym(U32, U32.from_nat(p), Gr.U(p), Nu.u32.from(p)) : {Me.Read(u, 0, _) == Me.Read(v, 0, _) : Maybe<&2, U32>}
+  Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, Gr.U(p)), Me.Read(ds, 0, U32.add(Gr.U(m), Gr.U(p))), Me.Read(v, 0, Gr.U(p)), Sc.word.at(u, ds, Gr.U(m), z, Gr.U(p), f, lt, wn),
+    Equal.trans(Maybe<&2, U32>, Me.Read(ds, 0, U32.add(Gr.U(m), Gr.U(p))), Me.Read(bs, 0, U32.add(Gr.U(m), Gr.U(p))), Me.Read(v, 0, Gr.U(p)), (%Equal.sym(U32, U32.add(Gr.U(m), Gr.U(p)), Gr.U(Nat.add(m, p)), Gr.add.nat(m, p)) : {Me.Read(ds, 0, _) == Me.Read(bs, 0, _) : Maybe<&2, U32>}; k),
+      Equal.sym(Maybe<&2, U32>, Me.Read(v, 0, Gr.U(p)), Me.Read(bs, 0, U32.add(Gr.U(m), Gr.U(p))), Sc.word.at(v, bs, Gr.U(m), z, Gr.U(p), f, lt, wo))))
 
-def lane.old(+bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +e: U32, +q: Nat, +hq: Li.Le(1n+q, 64n), +ne: {Nat.is_eq(q, l) == False{} : Bool}, +s: Af.Slices.kept(64n, l, two, bs, ds), +st: Oc.Stay(bs, ds), h: Lane(bs, two, e, q)) -> Lane(ds, two, e, q):
+# whether they are among the first 128 words
+def Low(ps: List<&2, Nat>) -> Bool:
+  match ps:
+    case Nil{}:
+      True{}
+    case Con{+p, rest}:
+      Nat.is_lt(p, 128n) && Low(rest)
+
+# the words that stay in the slice stay in the view
+def halves(ps: List<&2, Nat>, +bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +f: Sc.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +y: {Low(ps) == True{} : Bool}, +vo: S.View.of(bs, l, two, v), +vw: S.View.of(ds, l, two, u), h: Af.Some.kept(ps, Nat.mul(l, Sl.Slice.size(two)), bs, ds)) -> Ac.Alikes(ps, v, u):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{+p, +rest} Tuple{k, more}:
+      (half(bs, ds, two, l, v, u, f, p, K.le.trans(1n+p, 128n, Sl.Slice.size(two), K.lt.le(p, 128n, K.and.l(Nat.is_lt(p, 128n), Low(rest), y)), {==}), vo, vw, k), halves(rest, bs, ds, two, l, v, u, f, K.and.r(Nat.is_lt(p, 128n), Low(rest), y), vo, vw, more))
+
+def lane.new(+nn: Lr.Nums, +bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +b: Bool, +e: U32, +br: U32, +fg: U32, +sm: Sw.Small(two), +al: V.All(Wd.Left(b, e, Ls.Get(bs, two, l, 1n, 86), Ls.Get(bs, two, l, 0n, 0), U32.xor(Ls.Get(bs, two, l, 1n, 48), 1), br, Ls.Get(bs, two, l, 1n, Rt.Board(Bool.not(b))), fg), Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), ds), +hy: {U32.is_eq(Ls.Get(bs, two, l, 0n, 0), 6) == False{} : Bool}, +hm: S.Yes(U32.is_lt(Ls.Get(bs, two, l, 1n, 86), U32.inc(e))), +hg: Gc.Alt({fg == 0 : U32}, {fg == 1 : U32}), +kp: Af.Some.kept(Ac.Halves(), Nat.mul(l, Sl.Slice.size(two)), bs, ds), ol: Lane(nn, bs, two, e, l), h: Sigma<&2, &2, Mm.Buffers, u => S.View.of(ds, l, two, u)>) -> Lane(nn, ds, two, e, l):
+  match ol h:
+    case Tuple{+v, Tuple{Tuple{+vo, Tuple{_, +bo}}, _}} Tuple{+u, +vw}:
+      (u, ((vw, (status(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, hy), Ac.blank(nn, v, u, halves(Ac.Halves(), bs, ds, two, l, v, u, Ln.fits(two, sm), {==}, vo, vw, kp), bo))), rests(bs, ds, two, l, b, e, br, fg, u, sm, vw, al, hm, hg)))
+
+def lane.old(+nn: Lr.Nums, +bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +e: U32, +q: Nat, +hq: Li.Le(1n+q, 64n), +ne: {Nat.is_eq(q, l) == False{} : Bool}, +s: Af.Slices.kept(64n, l, two, bs, ds), +st: Oc.Stay(bs, ds), h: Lane(nn, bs, two, e, q)) -> Lane(nn, ds, two, e, q):
   match h:
     case Tuple{+v, Tuple{Tuple{+vw, +r}, +a}}:
       (v, ((Af.view(q, l, two, v, bs, ds, hq, ne, s, st, vw), r), a))
 
-def lane.if(z: Bool, +bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +e: U32, +q: Nat, +ez: {Nat.is_eq(q, l) == z : Bool}, +hq: Li.Le(1n+q, 64n), +s: Af.Slices.kept(64n, l, two, bs, ds), +st: Oc.Stay(bs, ds), +nw: Lane(ds, two, e, l), h: Lane(bs, two, e, q)) -> Lane(ds, two, e, q):
+def lane.if(z: Bool, +nn: Lr.Nums, +bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +e: U32, +q: Nat, +ez: {Nat.is_eq(q, l) == z : Bool}, +hq: Li.Le(1n+q, 64n), +s: Af.Slices.kept(64n, l, two, bs, ds), +st: Oc.Stay(bs, ds), +nw: Lane(nn, ds, two, e, l), h: Lane(nn, bs, two, e, q)) -> Lane(nn, ds, two, e, q):
   match z:
     case True{}:
-      %Equal.sym(Nat, q, l, K.eq.nat(q, l, ez)) : Lane(ds, two, e, _)
+      %Equal.sym(Nat, q, l, K.eq.nat(q, l, ez)) : Lane(nn, ds, two, e, _)
       nw
     case False{}:
-      lane.old(bs, ds, two, l, e, q, hq, ez, s, st, h)
+      lane.old(nn, bs, ds, two, l, e, q, hq, ez, s, st, h)
 
-def lanes(k: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +e: U32, +hk: Li.Le(1n+k, 64n), +s: Af.Slices.kept(64n, l, two, bs, ds), +st: Oc.Stay(bs, ds), +nw: Lane(ds, two, e, l), h: Ac.Quiet(k, two, e, bs)) -> Ac.Quiet(k, two, e, ds):
+def lanes(k: Nat, +nn: Lr.Nums, +bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +l: Nat, +e: U32, +hk: Li.Le(1n+k, 64n), +s: Af.Slices.kept(64n, l, two, bs, ds), +st: Oc.Stay(bs, ds), +nw: Lane(nn, ds, two, e, l), h: Ac.Quiet(k, nn, two, e, bs)) -> Ac.Quiet(k, nn, two, e, ds):
   match k h:
     case 0n _:
       Unit{}
     case 1n++p Tuple{+x, more}:
-      (lane.if(Nat.is_eq(1n+p, l), bs, ds, two, l, e, 1n+p, {==}, hk, s, st, nw, x), lanes(p, bs, ds, two, l, e, K.le.trans(1n+p, 2n+p, 64n, K.le.succ(1n+p, 1n+p, K.le.refl(1n+p)), hk), s, st, nw, more))
+      (lane.if(Nat.is_eq(1n+p, l), nn, bs, ds, two, l, e, 1n+p, {==}, hk, s, st, nw, x), lanes(p, nn, bs, ds, two, l, e, K.le.trans(1n+p, 2n+p, 64n, K.le.succ(1n+p, 1n+p, K.le.refl(1n+p)), hk), s, st, nw, more))
 
 def word.old(b: Bool, +bs: Mm.Buffers, +two: Nat, +l: Nat, +w: U32, h: Bt.Slot.is(bs, two, l, Bt.Place(b, 0n), w)) -> {Ls.Get(bs, two, l, 1n, Rt.Board(Bool.not(b))) == w : U32}:
   match b h:
