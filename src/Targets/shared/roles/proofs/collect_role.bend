@@ -21,6 +21,8 @@ import ../../../../Compiler/Runtime/proofs/gc_write.bend as Wr
 import ../../../../Compiler/Runtime/proofs/gc_cells.bend as Ce
 import ../../../../Compiler/Runtime/proofs/gc_bytes.bend as By
 import ../../../../Compiler/Runtime/proofs/gc_alloc.bend as Al
+import ../../../../Compiler/Runtime/proofs/gc_room.bend as Rm
+import ../../../../Compiler/Runtime/proofs/gc_major.bend as Mj
 import ../../../../Compiler/Runtime/proofs/gc_core.bend as Gc
 import ../../../../Compiler/Runtime/proofs/arr_spec.bend as A
 import ../../../../Compiler/Select/impl.bend as Sl
@@ -139,11 +141,19 @@ def room.exp(+b: Nat, +small: Sp.Le(Sp.Alloc.words(b), U32.to_nat(Sp.Ask.most())
         {Nt.Exp.op.run(Nt.Op.add{}, _, Some{Nt.Wd.num{Nt.Byte.words(b)}}) == Some{Nt.Wd.num{Sp.Alloc.words(b)}} : Maybe<&2, Nt.Wd>}
       O.add(Nat.add(b, b), Nt.Byte.words(b), Ft.fits.le(Sp.Alloc.words(b), ask, small))
 
+# a row of at least one byte, and not too long; and the room of the nursery is not less than for the shortest one and 3 words
+def Ask(+y: Rt.Layout, +b: Nat) -> Data:
+  Sp.And(Sp.Le(b, Rt.Layout.input(y)), Sp.And(Sp.Le(1n, b), Sp.Le(4n, Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y)))))
+
+def ask.input(+y: Rt.Layout, +b: Nat, h: Ask(y, b)) -> Sp.Le(b, Rt.Layout.input(y)):
+  (a, _) = h
+  a
+
 # the row of b bytes is at hp, in no cell, and all that the role has is there
 def Row(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +ds: Ck.Arrs(), +b: Nat, +hp: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng) -> Data:
   Hp.Ex(Ch.Spots(), cs => Hp.Ex(Ck.Arrs(), es => Hp.Ex(Nat, at => Hp.Ex(Nt.Wd, w => Sp.And(Sp.Regs.fit(y, r, Nil{}, cs), Sp.And({Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g), Sp.And(Ck.Spans(r),
     Sp.And(A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), es, Hp.Eng.max(g0)), Sp.And({Sp.Regs.next(r) == w : Nt.Wd}, Sp.And(Ch.After(Sp.Tree.nil{}, z, vs, ds, es, m, cs, at, w, Ss.Slots.values(s)), Sp.And(Ck.Lows(s, m0, m),
-      Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), hp), Sp.Regs.end(r)), Hp.Spots.apart(cs, hp, Nt.Byte.words(b))))))))))))))))
+      Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), hp), Sp.Regs.end(r)), Sp.And(Hp.Spots.apart(cs, hp, Nt.Byte.words(b)), Sp.Regs.room(r, 3n))))))))))))))))
 
 def RowEnds(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +ds: Ck.Arrs(), +b: Nat, +res: Nt.Res) -> Data:
   Sp.Alt(Hp.Ex(Nt.State, t => Sp.And({res == Nt.Res.ret{Nt.Wd.none{}, t} : Nt.Res}, Cd2.Stopped(y, g0, t))),
@@ -173,6 +183,29 @@ def apart.old(-y: Rt.Layout, -r: Sp.Regs, -cs: Ch.Spots(), -a: Nat, -n: Nat, h: 
   (_, (_, o)) = h
   o
 
+# 3 words more than the row
+def three.more(+w: Nat, +p: Nat, +hp: Nat, +lim: Nat, +h: Sp.Le(Nat.add(Nat.add(w, Nat.add(2n+p, 2n+p)), hp), lim)) -> Sp.Le(3n+Nat.add(w, hp), lim):
+  L.lin([w, p, hp, lim], L.P{L.C{3n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}, [L.F{L.P{L.P{L.V{0n}, L.P{L.P{L.C{2n}, L.V{1n}}, L.P{L.C{2n}, L.V{1n}}}}, L.V{2n}}, L.V{3n}}], (h, Unit{}), {==})
+
+def three.one(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +hp: Nat, +lim: Nat, +ns: Sp.Le(4n, Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y))), h: Sp.Alt(Sp.And({hp == Rt.Layout.start(y) : Nat}, {lim == Rt.Layout.lim(y) : Nat}), Sp.Le(1n+Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y)), 3n))) -> Sp.Le(4n+hp, lim):
+  match h:
+    case Inl{Tuple{e, f}}:
+      +sp = Mj.fine.spare(y, fine)
+      %Equal.sym(Nat, hp, Rt.Layout.start(y), e) : Sp.Le(4n+_, lim)
+      %Equal.sym(Nat, lim, Rt.Layout.lim(y), f) : Sp.Le(4n+Rt.Layout.start(y), _)
+      Rm.small.fits(4n, Rt.Layout.spare(y), Rt.Layout.nursery(y), Rt.Layout.start(y), Rt.Layout.lim(y), Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y)), ns, K.le.sub(Rt.Layout.spare(y), Rt.Layout.nursery(y), sp), Wr.lim.eq(y, fine))
+    case Inr{+big}:
+      K.ff(Sp.Le(4n+hp, lim), K.le.trans(5n, 1n+Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y)), 3n, ns, big))
+
+def three.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, b: Nat, some: Sp.Le(1n, b), +ns: Sp.Le(4n, Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y))), room: Sp.Regs.room(r, Sp.Alloc.words(b)), wide: Rm.Wide(y, r, Sp.Alloc.words(b))) -> Sp.Regs.room(Hp.Regs.at(r, Nat.add(Nt.Byte.words(b), Sp.Regs.hp(r))), 3n):
+  match r b some room wide:
+    case Sp.Regs{+hp, +lim, _, _, _, _, _, _} 0n e _ _:
+      K.ff(Sp.Le(3n+Nat.add(Nt.Byte.words(0n), hp), lim), e)
+    case Sp.Regs{+hp, +lim, _, _, _, _, _, _} 1n+0n _ _ wide:
+      three.one(y, fine, hp, lim, ns, wide)
+    case Sp.Regs{+hp, +lim, _, _, _, _, _, _} 1n+(1n+(+p)) _ room _:
+      three.more(Nt.Byte.words(2n+p), p, hp, lim, room)
+
 def row.does(+q: Nat, +ls: Ws(), +b: Nat, +e1: Cm.Is(ls, 1n, Nt.Wd.num{Nt.Byte.words(b)}), +e6: {Nv.Wds.length(ls) == 6n : Nat}, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +fs: Cr.Fs(), +f: {Nt.Nat.fits(Nat.add(Nt.Byte.words(b), Sp.Regs.hp(r))) == True{} : Bool}) ->
   D.Does(Code.row(), q, ls, Cr.St(m, r, g), fs, Nt.Res.ret{Nt.Wd.adr{Sp.Regs.hp(r)}, Cr.St(m, Hp.Regs.at(r, Nat.add(Nt.Byte.words(b), Sp.Regs.hp(r))), g)}):
   +hp = Sp.Regs.hp(r)
@@ -186,10 +219,14 @@ def row.does(+q: Nat, +ls: Ws(), +b: Nat, +e1: Cm.Is(ls, 1n, Nt.Wd.num{Nt.Byte.w
       (%Equal.sym(Nt.State, Nt.State.set(Cr.St(m, r, g), Nt.Reg.hp(), Nt.Wd.adr{a}), Cr.St(m, Hp.Regs.at(r, a), g), Hp.set.hp(m, r, g, a)) : D.Does(Nt.Ins.ret{Rt.L(6n)}, q, l1, _, fs, Nt.Res.ret{Nt.Wd.adr{hp}, Cr.St(m, Hp.Regs.at(r, a), g)});
         (Nt.Wd.adr{hp}, (i6, {==})))))))
 
-def row.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +ds: Ck.Arrs(), +b: Nat, +q: Nat, +fs: Cr.Fs(), +top: Nat, +at: Nat, +m: Ws(), +rg: Sp.Regs, +g: Hp.Eng, +w: Nt.Wd,
+def three.ask(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +b: Nat, ask: Ask(y, b), room: Sp.Regs.room(r, Sp.Alloc.words(b)), wide: Rm.Wide(y, r, Sp.Alloc.words(b))) -> Sp.Regs.room(Hp.Regs.at(r, Nat.add(Nt.Byte.words(b), Sp.Regs.hp(r))), 3n):
+  (_, (some, ns)) = ask
+  three.of(y, fine, r, b, some, ns, room, wide)
+
+def row.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +ds: Ck.Arrs(), +b: Nat, +ask: Ask(y, b), +q: Nat, +fs: Cr.Fs(), +top: Nat, +at: Nat, +m: Ws(), +rg: Sp.Regs, +g: Hp.Eng, +w: Nt.Wd,
   new: Ck.New(y, s, m0, g0, Sp.Tree.nil{}, z, vs, ds, Sp.Alloc.words(b), m, rg, g, w, at)) ->
   Cd2.Ends(res => RowEnds(y, s, m0, g0, z, vs, ds, b, res), Code.row(), q, Nt.Wds.snoc(Cm.Ls2(Nt.Wds.snoc(Ls.row(b), Nt.Wd.adr{top}), Nt.Wd.adr{at}), Nt.Wd.num{0n}), Cr.St(m, Hp.Regs.keep(rg, w), g), fs):
-  (+cs, (+es, (+fit, (+pg, (+ok, (+gr, (+room, (sp, (fl, (after, lows)))))))))) = new
+  (+cs, (+es, (+fit, (+pg, (+ok, (+gr, ((+room, wide), ((sp, _), (fl, (after, lows)))))))))) = new
   +r = Hp.Regs.keep(rg, w)
   +hp = Sp.Regs.hp(r)
   +wb = Nt.Byte.words(b)
@@ -201,14 +238,14 @@ def row.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +s: Ss.Slots, +m0: Ws(), +g0
   +en = L.snd({Sp.Regs.end(Hp.Regs.at(r, a)) == end : Nat}, {Sp.Regs.next(Hp.Regs.at(r, a)) == w : Nt.Wd}, at.regs(rg, w, a))
   (Nt.Res.ret{Nt.Wd.adr{hp}, Cr.St(m, Hp.Regs.at(r, a), g)}, (row.does(q, Nt.Wds.snoc(Cm.Ls2(Nt.Wds.snoc(Ls.row(b), Nt.Wd.adr{top}), Nt.Wd.adr{at}), Nt.Wd.num{0n}), b, {==}, {==}, m, r, g, fs, Ft.below(a, end, En.cap.of(g, end, ok, pg), ae)),
     Inr{(hp, (m, (Hp.Regs.at(r, a), (g, ({==}, (cs, (es, (at, (w, (Wr.fit.move(y, fine, r, Nil{}, cs, fit, a, L.le.up(wb, hp), le), (Equal.trans(Nat, Sp.Regs.end(Hp.Regs.at(r, a)), end, Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), ea, pg), (ok, (gr, (spans.at(r, a, sp), (fl, (en, (after, (lows,
-      ((%Equal.sym(Nat, Sp.Regs.end(Hp.Regs.at(r, a)), end, ea) : Sp.Le(a, _); ae), apart.old(y, r, cs, hp, wb, Hp.apart.hp(y, fine, r, Nil{}, cs, fit, hp, wb, K.le.refl(hp), Inl{le})))))))))))))))))))))}))
+      ((%Equal.sym(Nat, Sp.Regs.end(Hp.Regs.at(r, a)), end, ea) : Sp.Le(a, _); ae), (apart.old(y, r, cs, hp, wb, Hp.apart.hp(y, fine, r, Nil{}, cs, fit, hp, wb, K.le.refl(hp), Inl{le})), three.ask(y, fine, r, b, ask, room, wide)))))))))))))))))))))}))
 
 # the stop of a row
 def row.stop(+y: Rt.Layout, +s: Ss.Slots, +m0: Ws(), +g0: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +ds: Ck.Arrs(), +b: Nat) -> Cd2.Full(res => RowEnds(y, s, m0, g0, z, vs, ds, b, res), y, g0, Nt.Wd.none{}):
   +t => h => Inl{(t, ({==}, h))}
 
 def alloc.does(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +z: Sp.Tree, +vs: Sp.Tree, +ds: Ck.Arrs(), +b: Nat, +heap: Ck.Heap(y, r, g, new, old, k),
-  +hold: Ck.Holds(s, m, r, new, old, Nil{}, Sp.Tree.nil{}, z, vs), +arr: Ck.Arrays(m, g, Sp.Tree.nil{}, z, vs, ds), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +asks: Ck.Asks(Sp.Tree.count(Ch.Roots(Sp.Tree.nil{}, z, vs)), Sp.Alloc.words(b)), +fine: Sp.Layout.fine(y)) ->
+  +hold: Ck.Holds(s, m, r, new, old, Nil{}, Sp.Tree.nil{}, z, vs), +arr: Ck.Arrays(m, g, Sp.Tree.nil{}, z, vs, ds), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +asks: Ck.Asks(Sp.Tree.count(Ch.Roots(Sp.Tree.nil{}, z, vs)), Sp.Alloc.words(b)), +fine: Sp.Layout.fine(y), +ask: Ask(y, b)) ->
   Cd2.Ends(res => RowEnds(y, s, m, g, z, vs, ds, b, res), Cd2.Code.first(2n, 0n, Nt.Wd.none{}, Cm.Code(True{}, 2n, 0n, s, Exp.room(), Nt.Wd.none{}, Code.row())), 4n+k, Ls.row(b), Cr.St(m, r, g), fs):
   +u = Sp.Tree.count(vs)
   +ls = Ls.row(b)
@@ -216,7 +253,7 @@ def alloc.does(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Cor
   Cd2.both.of(res => RowEnds(y, s, m, g, z, vs, ds, b, res), True{}, k, 2n, Sp.Tree.nil{}, z, vs, {==}, y, s, Exp.room(), Nt.Wd.none{}, Code.row(), Cm.Code(True{}, 2n, 0n, s, Exp.room(), Nt.Wd.none{}, Code.row()), ls, {==}, m, r, g, Nil{}, fs, ds, fine.both(y, s, k, fs, core, m, r, g, new, old, u, heap, sl), Sp.Alloc.words(b),
     slots.used(y, s, m, u, sl), slots.low(y, s, m, u, sl), Cd2.size.first(y, s, m, r, g, new, old, k, ls, 0n, u, heap, sl, fz), +top => +r1 => +h => +end => +res => _ => _ => _ => rest => rest,
     +t => +top => room.exp(b, ask.le(Sp.Tree.count(Ch.Roots(Sp.Tree.nil{}, z, vs)), Sp.Alloc.words(b), asks), t, Nt.Wd.adr{top}), row.stop(y, s, m, g, z, vs, ds, b),
-    +top => +at => +m3 => +rg => +h => +w => +end => _ => _ => new2 => row.of(y, fine, s, m, g, z, vs, ds, b, 4n+k, fs, top, at, m3, rg, h, w, new2),
+    +top => +at => +m3 => +rg => +h => +w => +end => _ => _ => new2 => row.of(y, fine, s, m, g, z, vs, ds, b, ask, 4n+k, fs, top, at, m3, rg, h, w, new2),
     Ck.out.run(y, s, k, fs, core, m, r, g, new, old, Nil{}, Sp.Tree.nil{}, z, vs, ds, Sp.Alloc.words(b), heap, hold, arr, sl, asks))
 
 def alloc.fn(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +b0: Nat, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Co.Code.alloc(b0)}) == Some{Co.Fun.alloc(b0, s, y)} : Maybe<&2, Nt.Fun>}, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +z: Sp.Tree, +vs: Sp.Tree, +ds: Ck.Arrs(), +b: Nat,
@@ -230,8 +267,8 @@ def alloc.fn(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +b0: Nat, +foun
 
 # LEMMA: the function gives a row, or there is no more memory
 def alloc.run(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +b0: Nat, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Co.Code.alloc(b0)}) == Some{Co.Fun.alloc(b0, s, y)} : Maybe<&2, Nt.Fun>}, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +z: Sp.Tree, +vs: Sp.Tree, +ds: Ck.Arrs(), +b: Nat,
-  +le: Sp.Le(b, Rt.Layout.input(y)), +heap: Ck.Heap(y, r, g, new, old, k), +hold: Ck.Holds(s, m, r, new, old, Nil{}, Sp.Tree.nil{}, z, vs), +arr: Ck.Arrays(m, g, Sp.Tree.nil{}, z, vs, ds), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), 1n+Sp.Tree.count(vs))) ->
+  +le: Ask(y, b), +heap: Ck.Heap(y, r, g, new, old, k), +hold: Ck.Holds(s, m, r, new, old, Nil{}, Sp.Tree.nil{}, z, vs), +arr: Ck.Arrays(m, g, Sp.Tree.nil{}, z, vs, ds), +sl: Ck.Slots(y, s, m, Sp.Tree.count(vs)), +few: Gc.Few(Ck.Lq(), 1n+Sp.Tree.count(vs))) ->
   RowEnds(y, s, m, g, z, vs, ds, b, Sp.Fn.run(5n+k, Nt.Fn.rt{Co.Code.alloc(b0)}, [Nt.Wd.num{b}], Cr.St(m, r, g), fs)):
   +fine = L.fst(Sp.Layout.fine(y), Sp.And(Sp.Regs.fit(y, r, new, old), Sp.And({Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Ti.Much(g, k)))), heap)
-  +small = By.alloc.ask(y, fine, b, le)
-  alloc.fn(y, s, k, fs, b0, found, m, r, g, z, vs, ds, b, le, small, alloc.does(y, s, k, fs, core, m, r, g, new, old, z, vs, ds, b, heap, hold, arr, sl, (few, small), fine))
+  +small = By.alloc.ask(y, fine, b, ask.input(y, b, le))
+  alloc.fn(y, s, k, fs, b0, found, m, r, g, z, vs, ds, b, ask.input(y, b, le), small, alloc.does(y, s, k, fs, core, m, r, g, new, old, z, vs, ds, b, heap, hold, arr, sl, (few, small), fine, le))
