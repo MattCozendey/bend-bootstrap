@@ -111,13 +111,13 @@ def Rel(on: Bool, +due: Bool, +fx: Nat, +fy: Nat, long: Nat, x: Res(), +y: St.Ce
 # ---------
 
 def read.live(s: Nt.State, +a: Nat, +k: Nat, +bs: T.Bytes(), +p: Nt.Program, +fix: Ex.Wasm.Fixed, +x: U32, +r: U32, +h: Ho.Host(fix, x, r), +o: Ms.Out, +n: Nu.Nums, +gl: Pc.Values(), +mem: Ms.Two, +cs: Do.Asks(), +hg: Do.Glob(fix, n, gl, mem, s),
-  +e: {Rr.Cell.look(St.Cell{p, s}, a, k) == Some{bs} : Rr.MB()}) -> {Wh.Wasm.read(Wh.Wasm.Resident.live{W.Wasm.Instance{fix, Do.Store(o, gl, mem, s), cs}}, a, k) == Some{bs} : Rr.MB()}:
+  +e: {St.Cell.read(St.Cell{p, s}, a, k) == Some{bs} : Rr.MB()}) -> {Wh.Wasm.read(Wh.Wasm.Resident.live{W.Wasm.Instance{fix, Do.Store(o, gl, mem, s), cs}}, a, k) == Some{bs} : Rr.MB()}:
   match s:
     case Nt.State{+m, +gs, +pg, +max, +gr}:
       %Equal.sym(Maybe<&2, Mm.Wasm.Mem>, W.Wasm.run.mem(W.Wasm.Instance{fix, Ms.St(o, gl, pg, mem, gr), cs}), Some{A.Pages(pg, Ms.Two.b(mem))}, Tu.run.mem(fix, x, r, h, o, gl, pg, mem, gr, cs)) : {Maybe.bind(&2, Mm.Wasm.Mem, T.Bytes(), _, y => Wh.Wasm.slice(a, k, y)) == Some{bs} : Rr.MB()}
       Rr.slice.is(m, pg, Ms.Two.b(mem), n, a, k, bs, Tu.glob.few(fix, n, gl, mem, m, gs, pg, max, gr, hg), K.p2.fst(Sa.Mems(m, 0n, Ms.Two.b(mem), n), Sa.InMem(m, 0n, pg), Tu.glob.words(fix, n, gl, mem, m, gs, pg, max, gr, hg)), e)
 
-def read.at(-due: Bool, -fx: Nat, -fy: Nat, +inst: W.Wasm.Instance, +y: St.Cell, w: Live.at(due, fx, fy, inst, y), +a: Nat, +k: Nat, +bs: T.Bytes(), +e: {Rr.Cell.look(y, a, k) == Some{bs} : Rr.MB()}) -> {Wh.Wasm.read(Wh.Wasm.Resident.live{inst}, a, k) == Some{bs} : Rr.MB()}:
+def read.at(-due: Bool, -fx: Nat, -fy: Nat, +inst: W.Wasm.Instance, +y: St.Cell, w: Live.at(due, fx, fy, inst, y), +a: Nat, +k: Nat, +bs: T.Bytes(), +e: {St.Cell.read(y, a, k) == Some{bs} : Rr.MB()}) -> {Wh.Wasm.read(Wh.Wasm.Resident.live{inst}, a, k) == Some{bs} : Rr.MB()}:
   (+ps, w1) = w
   (+r0, w2) = w1
   (+pages, w3) = w2
@@ -137,10 +137,10 @@ def read.at(-due: Bool, -fx: Nat, -fy: Nat, +inst: W.Wasm.Instance, +y: St.Cell,
   (+h, _) = w16
   (+hg, _) = w17
   %Equal.sym(W.Wasm.Instance, inst, W.Wasm.Instance{fix, Do.Store(o, gl, mem, s), cs}, ei) : {Wh.Wasm.read(Wh.Wasm.Resident.live{_}, a, k) == Some{bs} : Rr.MB()}
-  read.live(s, a, k, bs, Prog(ps, r0, pages), fix, x, r, h, o, n, gl, mem, cs, hg, (%ey : {Rr.Cell.look(_, a, k) == Some{bs} : Rr.MB()}; e))
+  read.live(s, a, k, bs, Prog(ps, r0, pages), fix, x, r, h, o, n, gl, mem, cs, hg, (%ey : {St.Cell.read(_, a, k) == Some{bs} : Rr.MB()}; e))
 
 # LEMMA
-def reads(+due: Bool, +fx: Nat, +fy: Nat, +long: Nat, x: Res(), +y: St.Cell, w: Rel(True{}, due, fx, fy, long, x, y), +a: Nat, +k: Nat, +bs: T.Bytes(), +e: {Rr.Cell.look(y, a, k) == Some{bs} : Rr.MB()}) -> {Wh.Wasm.read(x, a, k) == Some{bs} : Rr.MB()}:
+def reads(+due: Bool, +fx: Nat, +fy: Nat, +long: Nat, x: Res(), +y: St.Cell, w: Rel(True{}, due, fx, fy, long, x, y), +a: Nat, +k: Nat, +bs: T.Bytes(), +e: {St.Cell.read(y, a, k) == Some{bs} : Rr.MB()}) -> {Wh.Wasm.read(x, a, k) == Some{bs} : Rr.MB()}:
   match x:
     case Wh.Wasm.Resident.live{+inst}:
       read.at(due, fx, fy, inst, y, w, a, k, bs, e)

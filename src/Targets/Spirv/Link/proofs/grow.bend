@@ -1363,7 +1363,7 @@ def serve.grow.con(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +s
   nz: Ov.Yes(U32.is_ne(fp, 0)),
   hs: Hs.HostServed(c, m, pc, fp, alt, sp, two, acc, 4, b, n, io, most)) ->
   GrowConcrete(c, m, pc, fp, alt, sp, two, acc, b, sz1, q2, io, most):
-  (+k, (+m5, (+ws, (+ts, (hk, (ec, (+l, (g5, (one5, (r5_5, (r4_5, hkept))))))))))) = hs
+  (+k, (+m5, (+ws, (+ts, ((hk, _), (ec, (+l, (g5, (one5, (r5_5, (r4_5, hkept))))))))))) = hs
   +hsz5 = Equal.trans(Maybe<&2, U32>, W.Size(m5, b), W.Size(m, b), Some{sz1}, Lo.size(ws, m, m5, b, l), hsz)
   serve.grow.con.split(c, m, m5, ws, ts, k, pc, fp, alt, sp, two, acc, b, n, sz1, q2, io, most,
     hb, hb0, hb3, eq2, nz, hk, ec, l, g5, one5, r5_5, r4_5, hkept, Hs.buf.split(Mm.Buffers.at(m5, b), sz1, hsz5))

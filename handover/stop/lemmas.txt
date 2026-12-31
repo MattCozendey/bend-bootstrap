@@ -12,7 +12,7 @@ THE FIVE QUESTIONS
      k < d       the task sees the value at its jump in d and does not leave.
      k = d       neither sees the other. In d + 1 the task sees the value and goes on; the worker is free already.
      k > d       the worker sees in k that the task has left, writes no value and goes on in place of it. The task saw no value in d + 1 and is free.
-   So for each k and d exactly one goes on. The worker checks the bank of k - 1 at its end, the task that of d at the start of d + 1. The schedule k = d is in the gate's cases many times (all cases with several stops of a lane).
+   So for each k and d exactly one goes on. The worker checks the bank of k - 1 at its end, the task that of d at the start of d + 1. The schedule k = d happens: up to 32 times in a run of bitonic (7), 1 to 7 times in keep (8); all 90 runs of handover/stop/kd.ts gave the right result.
    The first lane never leaves: it parks, and stays the only one that may go on with the program.
  3 The sentence of the model: at the start of each dispatch Buffers.settle forgets all marks, so a dispatch sees every write of the ones before; and within a dispatch a word that one lane writes and another one touches gives None
    (Model/shared/memory.bend). We use only that: no release, acquire or atomic. Lemma M1 needs the second part, all banks the first one.
@@ -63,7 +63,3 @@ MAIN LINE
 BEGIN WITH: C2 (largest and alone), M1, W3, F2, W2, C1, M2. Each works from T or S alone. When a definition of S is false or not what a proof can give, tell stop: the text changes, not the truth.
 WHAT IS NOT IN THE TEXT YET, and is easy to miss: modes and requests of the first lane (W6 will add them), the counts that the host reads, the state in the middle of a stop.
 FOUND WHILE WRITING IT: a lane whose work was cancelled in the middle of a collection kept the rest of a half copied cell and, for the first lane, half set registers. Fixed (Clean).
-
-WHO (each has a branch wip/NAME; the session ids are in the message that each of you gets)
- lanesproof F1 C4 | lanesflow F2 F3 F4 | lanesheap C2 a b c g | lanesmajor C2 d e f, C3 | lanesorder M1 (then W7) | lanesslice M2 W1 B1 | lanesboard W3 W2 | lanescells C1 C6 C7 C5
- not given out yet: M3 M4 W4 W5 W6 W8 B2 B3 X1 X2
