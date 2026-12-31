@@ -169,3 +169,13 @@ TOUCH.LAW, WHERE IT STANDS (31 Dec 19:30, on wip/lanescells 0ab4756e7)
  off.bend (Native): definitions only. To show for the codes of a lane: no load, store or cell is in the watch area. The lemmas of a block for a lane (Build/proofs/lane) say what a run gives and that the area stays, not which words it loads.
   A run whose loads fail there, in the place of Leg.run (leg.bend) in the generated files, would give it together with Block.law.
  The verdict on 4ca2c439: part 1 was stopped by a time limit after 6894 s with no answer; part 2 never ran.
+
+THE CHECKED RUN OF A LANE, WHERE IT STANDS
+The one run: src/Compiler/Native/proofs/checked.bend (of wip/turnsend 03455c416, unchanged) with a Rule. checked_same.bend: a checked run that is not wrong is the run (FACT ins for Ins.run, FACT leg for the run up to the
+first jump), for each rule. Runtime/proofs/own_seen.bend: rule(o) of an Ow.Own, and the lemmas load, store, cell, room of own_heap.bend for the checked run.
+Targets/Spirv/Build/proofs/seen/ (made by handover/inside/seen.py + seen_hand.py on the tree of wip/lanesflow db756295a; it needs the folders lane/ and own/ and the lane_*.bend of that tree): the lemmas of a block and of the
+functions of the runtime (node, cons, head, tail, min, split, norm, fields, arrays), for Gv9.Leg.run. All defs of the folder are in a judged book with 0 refused; seen/sim_block: 7764.
+What the rule says for a lane: load: own words from Start(q) on that are not in ts, or ks, or the bottom frame. Store: own words, not in ts, not in ks. For Own.all everything.
+The store of the word 0 at an end with no memory comes after the jump, so it is not in this run (lane/memory.bend stays plain).
+OPEN: 1. the collector: Block.law of lane_law.bend runs it before the body, and about 500 more defs (arr_*, gc_*, lane_* of Runtime/proofs) speak of its run. 2. no frame of a fork is asked for (forks = None{}).
+3. from the checked run to Touch.law: the words of the control part and the notes.
