@@ -54,7 +54,7 @@ def blocks.has(~limits: Cfg.Limits, r: Dr.Blocks, -flat: Unit -> List<&2, Fl.Blo
   k: Sx.Kept(~limits, r, o, d, Dr.Infos.defs(ns), lo), e: Lo.Found(B.Blocks.specs(r, Dr.Ctx{o, d, ns}, plain), Nt.Home.fn(o, u), t), q: Lo.Found(plain(Unit{}), Nt.Home.fn(o, u), t) -> O.Tpl.there(flat(Unit{}), o, u, t)) -> O.Tpl.there(Bp.Opt.blocks(Dr.Blocks.opt(r, flat)), o, u, t):
   match r:
     case Dr.Blocks{Some{+bs}, +w, Dr.Chooser{_, lg}}:
-      (_, (+l, (+bs0, kn))) = k
+      (_, (+l, (+bs0, (kn, _)))) = k
       kept.if(~limits, Dr.Blocks.fit(bs), bs, lg, flat, w, o, d, ns, Dr.Infos{Dr.Infos.defs(ns), l}, lo, bs0, plain, u, t, kn, e, q)
     case Dr.Blocks{None{}, _, _}:
       q(e)

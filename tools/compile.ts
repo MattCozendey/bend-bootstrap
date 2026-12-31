@@ -2,8 +2,9 @@
 // own parser. OUT is the WASM module of the program, or its SPIR-V program when the name ends in .spirv, or its book:
 // as the text that the kernel reads, like the one of `bend -o`, when the name ends in .bendtt, and as the bytes of that
 // text (src/Solver/scripts/book.ts) when it ends in .book, and as its compact bytes (src/Front/Short/compact.bend), which
-// the solver's sessions read, when it ends in .compact. When the name ends in .pair, it is the WASM module and then the programs
-// of a pair (src/pair.bend), each after its size, or the module alone when the program has no pair, or its pair needs too much memory. When the program is refused, it says why, writes nothing, and exits with 1.
+// the solver's sessions read, when it ends in .compact. When the name ends in .pair, it is the ordinary WASM module and then the
+// programs of a pair (src/pair.bend), each after its size, or the module alone when the program has no pair, or its pair needs too much memory. Then
+// bin/seed.wasm makes the module, from the bytes that src/pair.bend takes, as trusted_pair asks (src/Solver/Pair.lean). When the program is refused, it says why, writes nothing, and exits with 1.
 //
 // UNCHECKED=1: the book goes out with no answer of our solver, for a judge that checks each def (tools/verdict.ts), and without
 // the types that the source wrote and the kernel does not need, as in a book of `bend -o`. A module always waits for the solver.
@@ -64,7 +65,8 @@ const bytes = getBytes(tryOutcome(front, command, file));
 Bun.gc(true);
 if (isText) writeFileSync(out, Buffer.concat(Array.from(readShortBook(bytes), (def) => Buffer.from(`${getDefText(def)}\n\n`)).reverse()));
 else if (isPair) {
-  // the solver has found each def of this book, for the module
+  // the solver has found each def of this book, for the module that bin/front.wasm made. That one goes nowhere
+  const seed = new WebAssembly.Module(readFileSync(SEED));
   const book = getLongBook(getBytes(tryOutcome(front, "R", file, true)));
   const hash = [getSources("R", PAIR), readFileSync(FRONT), readFileSync(SEED)].reduce((all, part) => all.update(part), createHash("sha256")).digest("hex");
   const module = join(PAIRS, `${hash}.wasm`);
@@ -73,12 +75,13 @@ else if (isPair) {
     const old = readdirSync(PAIRS);
     // it comes to its place when it is whole, since another run may read it
     const made = join(PAIRS, `${process.pid}`);
-    writeFileSync(made, getBytes(getResult(new WebAssembly.Module(readFileSync(SEED)), getLongBook(getBytes(tryOutcome(front, "R", PAIR))))));
+    writeFileSync(made, getBytes(getResult(seed, getLongBook(getBytes(tryOutcome(front, "R", PAIR))))));
     renameSync(made, module);
     old.filter((name) => name.endsWith(".wasm")).forEach((name) => rmSync(join(PAIRS, name), { force: true }));
   }
+  const ordinary = getBytes(getResult(seed, book));
   const pair = getResult(new WebAssembly.Module(readFileSync(module)), book);
   const size = Buffer.alloc(4);
-  size.writeUInt32LE(bytes.length);
-  writeFileSync(out, Buffer.concat([size, bytes, ...("bytes" in pair ? [pair.bytes] : [])]));
+  size.writeUInt32LE(ordinary.length);
+  writeFileSync(out, Buffer.concat([size, ordinary, ...("bytes" in pair ? [pair.bytes] : [])]));
 } else writeFileSync(out, isBytes ? getLongBook(bytes) : bytes);
