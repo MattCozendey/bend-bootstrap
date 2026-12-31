@@ -95,12 +95,13 @@ import ./Targets/Pair/make.bend as PairMake
 import ./Targets/Pair/proofs/link/grows.bend as PairGrowsProof
 import ./Targets/Pair/proofs/link/grows_bodies.bend as PairBodiesProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
+import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
+import ./Targets/Spirv/Machine/proofs/together.bend as LanesTogether
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath
 import ./Compiler/Select/proofs/lanes_flag.bend as LanesFlag
 import ./Targets/shared/proofs/reach.bend as ReachProof
-import ./Targets/shared/roles/proofs/field_write.bend as RolesFieldWrite
 import ./Targets/shared/roles/proofs/field_read.bend as RolesFieldRead
 import ./Targets/shared/roles/proofs/field_size.bend as RolesFieldSize
 import ./Targets/shared/roles/proofs/names_fine.bend as RolesNames
@@ -111,6 +112,7 @@ import ./Targets/shared/roles/proofs/row_bytes.bend as RolesRowBytes
 import ./Targets/shared/roles/proofs/role_call.bend as RolesRoleCall
 import ./Targets/shared/roles/proofs/cut_place.bend as RolesCutPlace
 import ./Targets/shared/roles/proofs/role_has.bend as RolesRoleHas
+import ./Targets/shared/roles/proofs/next_call.bend as RolesNextCall
 import ./Targets/shared/roles/proofs/commands_evict.bend as RolesCommandsEvict
 import ./Targets/shared/roles/proofs/commands_kids.bend as RolesCommandsKids
 import ./Targets/shared/roles/proofs/talk_held.bend as RolesTalkHeld
@@ -118,6 +120,9 @@ import ./Targets/shared/roles/proofs/talk_slots.bend as RolesTalkSlots
 import ./Targets/shared/roles/proofs/queue_proof.bend as RolesQueueProof
 import ./Targets/shared/roles/proofs/commands_held.bend as RolesCommandsHeld
 import ./Targets/shared/roles/proofs/commands_state.bend as RolesCommandsState
+import ./Targets/shared/roles/proofs/commands_read.bend as RolesCommandsRead
+import ./Targets/shared/roles/proofs/commands_handle_spec.bend as RolesCommandsHandleSpec
+import ./Targets/shared/roles/proofs/commands_handle.bend as RolesCommandsHandle
 import ./Targets/shared/roles/proofs/main_row_spec.bend as RolesMainRowSpec
 import ./Targets/shared/roles/proofs/message_fields.bend as RolesMessageFields
 import ./Targets/shared/roles/proofs/message_put.bend as RolesMessagePut
@@ -153,6 +158,7 @@ import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
 import ./Targets/shared/roles/proofs/turns_gives.bend as RolesTurnsGives
 import ./Targets/shared/roles/proofs/tree_one.bend as RolesTreeOne
 import ./Targets/shared/roles/proofs/word_one.bend as RolesWordOne
+import ./Targets/Wasm/proofs/role_try.bend as RoleWasmProof
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof
