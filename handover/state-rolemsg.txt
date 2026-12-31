@@ -70,13 +70,13 @@ THE HOIST PROOFS (lanes; 2026-12-31), files in src/Targets/Spirv/Build/proofs. D
   JUDGED in small books (ask2.sh): framed_book 6,852 of 6,852 with all files above but hoist_words; hoist_words 741 of 741; hoist_run 1,405 of 1,405.
   tools/check.ts makes no book of these files (main.fine~memory). No whole book was judged. No review sweep was run.
 
-THE WORDS OF THE LANE COMPILER (point 4 of simspirv; 2026-12-31), files in src/Targets/Spirv/Build/proofs, on wip/simspirv 21a1493b. NOT FINISHED.
+THE WORDS OF THE LANE COMPILER (point 4 of simspirv; 2026-12-31), files in src/Targets/Spirv/Build/proofs, DONE.
   DONE, small books, 0 refused: lanes_bodies (366; one body, the marks of a program), lanes_body_names + lanes_made (6,878; the walk gives a program of the book), lanes_walked (6,939; Book.bodies are the objects of
     the homes, then the runtime and the start), lanes_homes (1,414; program: the objects without Bodies.left are Ly.Bodies.at of the plain bodies, with the marks Homes.marks), lanes_source (1,078; the plain bodies
     of the homes are Ly.Parts.here), lanes_start_jump (737; the case: the start jumps to the main, and that jump has no mark).
     lanes_front (7,522; `linked`: the list that Program.code gets, Bodies.bulk(Book.bodies(rt, ..)), is related by Fronts to Ly.Bodies.at(Nums, plain bodies): a body of a def as it is or with Words.left,
     one of the runtime as Bulk.of gives it. The places, the labels and the first mark are free. Its one premise about rt is runtime.of for the runtime of the lanes).
-  Base: wip/lanesbase 284f0c0a7 and wip/simspirv e293d2107 are merged. lanes_front and lanes_source are in src/main.bend.
-  OPEN: 1. Re.Marks.on must be False in a body of the runtime (asked simspirv); then Bui.Funs.bodies of the runtime and the start are Ly.Funs.here, and so all of Source.here. 2. bodies.left.code of layout.bend has one
-    table for the whole list, but each home has its own: simspirv must take Fronts in place of it, and Codes has no case for Bodies.bulk.
+    With `source` of the same file (7,550 now): the plain bodies are Ly.Source.here of the source of the program (the runtime, the start, each home with its new functions).
+  Base: wip/lanesbase 284f0c0a7 and wip/simspirv 72e000c6 are merged. lanes_front and lanes_source are in src/main.bend. MY POINT 4 IS DONE.
+  FOR OTHERS: bodies.left.code of layout.bend has one table for the whole list, but each home has its own: Fronts fits (told simspirv and lanesslice). lanesslice takes Bodies.bulk.
   shake.ts had lost the line that skips a comment in the first column: a match with such a comment in it lost its last cases in the small book. It is back; other branches need it too.

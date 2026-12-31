@@ -1,7 +1,7 @@
 # The bodies of a program for many lanes, as the link says them for its source
 # ============================================================================
 #
-# Fun.here of ../../Link/proofs/layout.bend puts a mark on each jump to a function of a def, when the program has marks. ../group.bend does it for the
+# Fun.here of ../../Link/proofs/layout.bend puts a mark on each jump to a function of a def, in the body of a def of a program with marks. ../group.bend does it for the
 # functions of the homes. So these are the same bodies.
 
 import Base

@@ -1,8 +1,8 @@
 # The start of a program jumps to its main, and that jump has no mark
 # ===================================================================
 #
-# The bodies of the runtime and of the start go into the program by ../impl.bend, which marks nothing. So the words of the start are not
-# those that Fun.here of ../../Link/proofs/layout.bend gives when the program has marks.
+# The bodies of the runtime and of the start go into the program by ../impl.bend, which marks nothing. This case is why Marks.on of
+# ../../Link/proofs/rel.bend asks for the body of a def.
 
 import Base
 import ../../../../Compiler/Names/impl.bend as Nm
