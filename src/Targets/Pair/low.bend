@@ -259,10 +259,6 @@ def Numbers.bytes(ns: List<&2, Nat>) -> T.Bytes():
     case Nil{}: Nil{}
     case Con{n, rest}: Con{Sd.Word.from_nat(8n, n), Numbers.bytes(rest)}
 
-def Low.links(t: Tabs, +k: Nat, +dest: Nat) -> Bool:
-  match t:
-    case Tabs{_, _, _, _, _, _, _, routes, _}: Nat.is_eq(k, dest) || Maybe.is_some(&2, R.Reach, Ct.Routes.get(routes, k, dest))
-
 def Low.part(x: Named, +head: T.Bytes(), more: Tabs -> H.Part -> Did) -> Did:
   match x:
     case Named{t, r}: more(t)(H.Part{r, head})
@@ -271,10 +267,9 @@ def Low.part(x: Named, +head: T.Bytes(), more: Tabs -> H.Part -> Did) -> Did:
 def Low.parts(entries: List<&2, Q.Entry>, +k: Nat, head: T.Bytes(), +t: Tabs, rev: List<&2, H.Part>) -> Did:
   match entries:
     case Nil{}: Did.say{t, H.Answer.output{head, List.reverse(&2, H.Part, rev)}}
-    case Con{Q.Entry{_, 0n, 0n, Con{b, bs}}, tail}: Low.parts(tail, k, head, t, Con{H.Part{H.Range{0n, 0n, 0n, 0n}, Con{b, bs}}, rev})
-    case Con{Q.Entry{+dest, a, +n, h}, +tail}:
-      Bool.pick(Unit -> Did, Low.links(t, k, dest),
-        _ => Low.part(Tabs.fresh(Tabs.push(t, [n, a, k, 5n]), n), h, u => p => Low.parts(tail, k, head, u, Con{p, rev})), _ => Did.bad{})(Unit{})
+    case Con{Q.Entry{0n, 0n, Con{b, bs}}, tail}: Low.parts(tail, k, head, t, Con{H.Part{H.Range{0n, 0n, 0n, 0n}, Con{b, bs}}, rev})
+    case Con{Q.Entry{a, +n, h}, +tail}:
+      Low.part(Tabs.fresh(Tabs.push(t, [n, a, k, 5n]), n), h, u => p => Low.parts(tail, k, head, u, Con{p, rev}))
 
 def Low.packet(+k: Nat, p: Maybe<&2, Q.Packet>, t: Tabs) -> Did:
   match p:

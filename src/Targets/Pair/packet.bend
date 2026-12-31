@@ -6,7 +6,7 @@ import ./Model/host.bend as H
 # A packet holds control fields only. Each address and size describes the
 # sender's range, whose bytes stay in the sender's memory.
 type Entry is Data:
-  Entry{receiver: Nat, address: Nat, size: Nat, head: T.Bytes()}
+  Entry{address: Nat, size: Nat, head: T.Bytes()}
 
 type Packet is Data:
   Packet{head: T.Bytes(), parts: List<&2, Entry>}
@@ -33,31 +33,24 @@ def Cut.read(f: Maybe<&2, F.Field>) -> Maybe<&2, Cut>:
 type Read is Data:
   Read{rev: List<&2, Entry>, tail: T.Bytes()}
 
-def Read.add(rev: List<&2, Entry>, r: Nat, a: Nat, n: Nat, cut: Maybe<&2, Cut>) -> Maybe<&2, Read>:
+def Read.add(rev: List<&2, Entry>, a: Nat, n: Nat, cut: Maybe<&2, Cut>) -> Maybe<&2, Read>:
   match cut:
     case Some{Cut{head, tail}}:
-      Some{Read{Con{Entry{r, a, n, head}, rev}, tail}}
+      Some{Read{Con{Entry{a, n, head}, rev}, tail}}
     case None{}:
       None{}
 
-def Read.size(rev: List<&2, Entry>, r: Nat, a: Nat, f: Maybe<&2, F.Field>) -> Maybe<&2, Read>:
+def Read.size(rev: List<&2, Entry>, a: Nat, f: Maybe<&2, F.Field>) -> Maybe<&2, Read>:
   match f:
     case Some{F.Field{n, bs}}:
-      Read.add(rev, r, a, n, Cut.read(F.Field.read(bs)))
+      Read.add(rev, a, n, Cut.read(F.Field.read(bs)))
     case None{}:
       None{}
 
-def Read.address(rev: List<&2, Entry>, r: Nat, f: Maybe<&2, F.Field>) -> Maybe<&2, Read>:
+def Read.address(rev: List<&2, Entry>, f: Maybe<&2, F.Field>) -> Maybe<&2, Read>:
   match f:
     case Some{F.Field{a, bs}}:
-      Read.size(rev, r, a, F.Field.read(bs))
-    case None{}:
-      None{}
-
-def Read.receiver(rev: List<&2, Entry>, f: Maybe<&2, F.Field>) -> Maybe<&2, Read>:
-  match f:
-    case Some{F.Field{r, bs}}:
-      Read.address(rev, r, F.Field.read(bs))
+      Read.size(rev, a, F.Field.read(bs))
     case None{}:
       None{}
 
@@ -68,7 +61,7 @@ def Packet.entries(left: T.Bytes(), head: T.Bytes(), next: Maybe<&2, Read>) -> M
     case _ Some{Read{rev, Nil{}}}:
       Some{Packet{head, List.reverse(&2, Entry, rev)}}
     case Con{_, rest} Some{Read{rev, Con{x, xs}}}:
-      Packet.entries(rest, head, Read.receiver(rev, F.Field.read(Con{x, xs})))
+      Packet.entries(rest, head, Read.address(rev, F.Field.read(Con{x, xs})))
     case _ _:
       None{}
 

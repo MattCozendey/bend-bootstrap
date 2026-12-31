@@ -977,45 +977,51 @@ type Put is Data:
   Put.local{t: U32}
   Put.evict{cells: Us()}
 
+# is_over: the side does not wait, or a command of the row ends its wait. Only then it can get the row
 type Line is Data:
-  Line{l: Link, rev: List<&2, Put>, room: Nat}
+  Line{l: Link, rev: List<&2, Put>, room: Nat, is_over: Bool}
 
 def Line.link(x: Line) -> Link:
   match x:
-    case Line{l, _, _}: l
+    case Line{l, _, _, _}: l
 
 def Line.room(x: Line) -> Nat:
   match x:
-    case Line{_, _, room}: room
+    case Line{_, _, room, _}: room
 
 def Line.is_empty(x: Line) -> Bool:
   match x:
-    case Line{_, Nil{}, _}: True{}
+    case Line{_, Nil{}, _, _}: True{}
     case _: False{}
+
+def Line.is_over(x: Line) -> Bool:
+  match x:
+    case Line{_, _, _, is_over}: is_over
 
 def Line.with_link(x: Line, l: Link) -> Line:
   match x:
-    case Line{_, rev, room}: Line{l, rev, room}
+    case Line{_, rev, room, is_over}: Line{l, rev, room, is_over}
 
 # a short command. It always has room in an empty row, so a row that must bring something does
-def Line.short.if(fits: Bool, x: Line, f: Link -> Link, p: Put) -> Maybe<&2, Line>:
+def Line.short.if(fits: Bool, x: Line, ends: Bool, f: Link -> Link, p: Put) -> Maybe<&2, Line>:
   match fits x:
-    case True{} Line{l, rev, room}: Some{Line{f(l), Con{p, rev}, Nat.sub(room, 16n)}}
+    case True{} Line{l, rev, room, is_over}: Some{Line{f(l), Con{p, rev}, Nat.sub(room, 16n), is_over || ends}}
     case False{} _: None{}
 
-def Line.short(+x: Line, f: Link -> Link, p: Put) -> Maybe<&2, Line>:
-  Line.short.if(Line.is_empty(x) || Nat.is_le(16n, Line.room(x)), x, f, p)
+# ends: whether the command ends the wait of the side
+def Line.short(+x: Line, ends: Bool, f: Link -> Link, p: Put) -> Maybe<&2, Line>:
+  Line.short.if(Line.is_empty(x) || Nat.is_le(16n, Line.room(x)), x, ends, f, p)
 
 # with the blocks for a node. none: when the row has no room for them, and is empty
-def Line.long(c: Maybe<&2, Cut>, is_empty: Bool, x: Line, +w: Who, +n: U32, f: Link -> Link, p: U32 -> List<&2, Ro.Slice<Body>> -> Put, none: Line -> Maybe<&2, Line>) -> Maybe<&2, Line>:
+def Line.long(c: Maybe<&2, Cut>, is_empty: Bool, x: Line, ends: Bool, +w: Who, +n: U32, f: Link -> Link, p: U32 -> List<&2, Ro.Slice<Body>> -> Put, none: Line -> Maybe<&2, Line>) -> Maybe<&2, Line>:
   match c is_empty x:
-    case Some{Cut{+view, ss, room}} _ Line{+l, rev, _}:
-      Some{Line{f(Link.set(l, w, Side.with_view(Link.side(l, w), view))), Con{p(View.cell(view, n))(List.reverse(&2, Ro.Slice<Body>, ss)), rev}, Nat.sub(room, 16n)}}
+    case Some{Cut{+view, ss, room}} _ Line{+l, rev, _, is_over}:
+      Some{Line{f(Link.set(l, w, Side.with_view(Link.side(l, w), view))), Con{p(View.cell(view, n))(List.reverse(&2, Ro.Slice<Body>, ss)), rev}, Nat.sub(room, 16n), is_over || ends}}
     case None{} True{} other: none(other)
     case None{} False{} _: None{}
 
-def Line.block(+x: Line, +w: Who, +n: U32, f: Link -> Link, p: U32 -> List<&2, Ro.Slice<Body>> -> Put, none: Line -> Maybe<&2, Line>) -> Maybe<&2, Line>:
-  Line.long(Link.cut(Line.link(x), w, n, Line.room(x)), Line.is_empty(x), x, w, n, f, p, none)
+def Line.block(+x: Line, ends: Bool, +w: Who, +n: U32, f: Link -> Link, p: U32 -> List<&2, Ro.Slice<Body>> -> Put, none: Line -> Maybe<&2, Line>) -> Maybe<&2, Line>:
+  Line.long(Link.cut(Line.link(x), w, n, Line.room(x)), Line.is_empty(x), x, ends, w, n, f, p, none)
 
 def Root.ticket(r: Maybe<&2, U32>, l: Link) -> Maybe<&2, U32>:
   match r:
@@ -1031,27 +1037,33 @@ def Line.submit(is_due: Bool, +x: Line, +w: Who, +c: U32, +y: Call) -> Maybe<&2,
   match is_due:
     case False{}: Some{x}
     case True{}:
-      Line.block(x, w, Call.node(y), l => Link.away(Link.edit(l, c, z => Call.with_runs(z, Runs.at{w})), w, Call.root(y), c),
+      Line.block(x, True{}, w, Call.node(y), l => Link.away(Link.edit(l, c, z => Call.with_runs(z, Runs.at{w})), w, Call.root(y), c),
         cell => ss => Put.call{Root.ticket(Call.root(y), Line.link(x)), c, cell, ss}, z => Some{Line.with_link(z, Link.no(Link.free(Line.link(x), c), c))})
 
 def Line.cancel(is_due: Bool, x: Line, +c: U32) -> Maybe<&2, Line>:
   match is_due:
     case False{}: Some{x}
-    case True{}: Line.short(x, l => Link.tidy(Link.over(l, c), c), Put.stop{c})
+    case True{}: Line.short(x, False{}, l => Link.tidy(Link.over(l, c), c), Put.stop{c})
 
-def Line.answer(is_due: Bool, a: Answer, x: Line, +w: Who, +c: U32, +t: U32) -> Maybe<&2, Line>:
+# the answer to the call c ends the wait
+def Side.ends(s: Side, c: U32) -> Bool:
+  match s:
+    case Side{_, _, _, _, _, Wait.any{}, _, _, _, _, _, _, _, _}: True{}
+    case Side{_, _, _, _, _, _, awaits, _, _, _, _, _, _, _}: Dict.has(~Unit, awaits, c)
+
+def Line.answer(is_due: Bool, a: Answer, x: Line, +ends: Bool, +w: Who, +c: U32, +t: U32) -> Maybe<&2, Line>:
   match is_due a:
     case False{} _: Some{x}
     case True{} Answer.none{}: Some{x}
-    case True{} Answer.local{}: Line.short(x, l => Link.close(l, c), Put.local{t})
-    case True{} Answer.value{n}: Line.block(x, w, n, l => Link.close(l, c), cell => ss => Put.value{t, cell, ss}, z => Line.short(z, l => Link.close(l, c), Put.local{t}))
+    case True{} Answer.local{}: Line.short(x, ends, l => Link.close(l, c), Put.local{t})
+    case True{} Answer.value{n}: Line.block(x, ends, w, n, l => Link.close(l, c), cell => ss => Put.value{t, cell, ss}, z => Line.short(z, ends, l => Link.close(l, c), Put.local{t}))
 
 # None: the row has no room
 def Line.one.of(d: What, +w: Who, +x: Line, +c: U32, +y: Call) -> Maybe<&2, Line>:
   match d:
     case What.submit{}: Line.submit(Runs.is_new(Call.runs(y), w), x, w, c, y)
     case What.cancel{}: Line.cancel(Runs.is_stop(Call.runs(y), w), x, c)
-    case What.answer{}: Line.answer(Call.is_open(y) && Who.is_same(Call.from(y), w), Call.answer(y), x, w, c, Call.t(y))
+    case What.answer{}: Line.answer(Call.is_open(y) && Who.is_same(Call.from(y), w), Call.answer(y), x, Side.ends(Link.side(Line.link(x), w), c), w, c, Call.t(y))
 
 def Line.one(d: What, +w: Who, +x: Line, +c: U32) -> Maybe<&2, Line>:
   Line.one.of(d, w, x, c, Link.call(Line.link(x), c))
@@ -1097,31 +1109,36 @@ def News.join(n: News, new: News) -> News:
 
 def Line.keep(x: Line, +w: Who, n: News) -> Line:
   match x:
-    case Line{+l, rev, room}:
+    case Line{+l, rev, room, is_over}:
       +s = Link.side(l, w)
-      Line{Link.set(l, w, Side.with_news(s, News.join(n, Side.news(s)))), rev, room}
+      Line{Link.set(l, w, Side.with_news(s, News.join(n, Side.news(s)))), rev, room, is_over}
+
+# A command that does not end a wait goes only into a row that has one that does. Else it stays in its queue
+def Line.queue.if(can: Bool, q: Queue, x: Line, +d: What, +w: Who) -> Taken:
+  match can:
+    case True{}: Line.queue(q, x, d, w)
+    case False{}: Taken{x, q}
+
+def Wait.is_any(w: Wait) -> Bool:
+  match w:
+    case Wait.any{}: True{}
+    case _: False{}
 
 def Taken.cancels(t: Taken, w: Who, a: Queue, s: Queue) -> Line:
   match t:
     case Taken{x, c}: Line.keep(x, w, News{a, s, c})
 
-# a helper that waits hears no cancel alone. can: it does not wait, or something ends its wait
-def Line.cancels(can: Bool, x: Line, +w: Who, a: Queue, s: Queue, c: Queue) -> Line:
-  match can:
-    case True{}: Taken.cancels(Line.queue(c, x, What.cancel{}, w), w, a, s)
-    case False{}: Line.keep(x, w, News{a, s, c})
-
-def Taken.submits(t: Taken, +w: Who, a: Queue, c: Queue, waits: Bool) -> Line:
+def Taken.answers(t: Taken, +w: Who, s: Queue, c: Queue) -> Line:
   match t:
-    case Taken{+x, s}: Line.cancels(Bool.not(waits && Line.is_empty(x)), x, w, a, s, c)
+    case Taken{+x, a}: Taken.cancels(Line.queue.if(Line.is_over(x), c, x, What.cancel{}, w), w, a, s)
 
-def Taken.answers(t: Taken, +w: Who, s: Queue, c: Queue, waits: Bool) -> Line:
+def Taken.submits(t: Taken, +w: Who, a: Queue, c: Queue) -> Line:
   match t:
-    case Taken{x, a}: Taken.submits(Line.queue(s, x, What.submit{}, w), w, a, c, waits)
+    case Taken{+x, s}: Taken.answers(Line.queue.if(Line.is_over(x) || Wait.is_any(Side.wait(Link.side(Line.link(x), w))), a, x, What.answer{}, w), w, s, c)
 
-def Went.first(g: Went, +w: Who, n: News, waits: Bool) -> Line:
+def Went.first(g: Went, +w: Who, n: News) -> Line:
   match g n:
-    case Went{x, Nil{}} News{a, s, c}: Taken.answers(Line.queue(a, x, What.answer{}, w), w, s, c, waits)
+    case Went{x, Nil{}} News{a, s, c}: Taken.submits(Line.queue(s, x, What.submit{}, w), w, a, c)
     case Went{x, Con{_, _}} all: Line.keep(x, w, all)
 
 # Blocks that nobody needs
@@ -1241,16 +1258,16 @@ def Puts.evict(cells: Us(), rev: List<&2, Put>) -> List<&2, Put>:
     case Nil{}: rev
     case Con{k, rest}: Con{Put.evict{Con{k, rest}}, rev}
 
-def Evicted.line(x: Evicted, +w: Who, rev: List<&2, Put>, room: Nat) -> Line:
+def Evicted.line(x: Evicted, +w: Who, rev: List<&2, Put>, room: Nat, is_over: Bool) -> Line:
   match x:
-    case Evicted{+l, _, cells, _, left}: Line{Link.set(l, w, Side.with_drops(Link.side(l, w), left)), Puts.evict(cells, rev), room}
+    case Evicted{+l, _, cells, _, left}: Line{Link.set(l, w, Side.with_drops(Link.side(l, w), left)), Puts.evict(cells, rev), room, is_over}
 
 # The cells that a side gives up have room of their own, as much as a row. A cell needs less room than the block that came into it, so the drops never pile up
 def Line.evict(x: Line, +w: Who) -> Line:
   match x:
-    case Line{+l, rev, room}:
+    case Line{+l, rev, room, is_over}:
       +s = Link.side(l, w)
-      Evicted.line(Evicted.all(Side.drops(s), w, Evicted{Link.set(l, w, Side.with_drops(s, Nil{})), Side.view(s), Nil{}, Link.cap(l), Nil{}}), w, rev, room)
+      Evicted.line(Evicted.all(Side.drops(s), w, Evicted{Link.set(l, w, Side.with_drops(s, Nil{})), Side.view(s), Nil{}, Link.cap(l), Nil{}}), w, rev, room, is_over)
 
 def Link.want(cell: Maybe<&2, U32>, l: Link, +w: Who) -> Link:
   match cell:
@@ -1277,7 +1294,7 @@ def Link.gone_too(l: Link, ns: Us()) -> Link:
 # Only main hears the user. The row has the word, so its body can go
 def Line.user(x: Line, s: Maybe<&2, Ro.Say<Body>>) -> Line:
   match x s:
-    case Line{l, rev, room} Some{+u}: Line{Link.gone_too(l, Say.body(u)), Con{Put.say{u}, rev}, room}
+    case Line{l, rev, room, _} Some{+u}: Line{Link.gone_too(l, Say.body(u)), Con{Put.say{u}, rev}, room, True{}}
     case same None{}: same
 
 def Wait.is_none(w: Wait) -> Bool:
@@ -1285,10 +1302,11 @@ def Wait.is_none(w: Wait) -> Bool:
     case Wait.none{}: True{}
     case _: False{}
 
-# All that the side must hear, as far as there is room: the user, the answers that it waits for, the other answers, new calls, cancels
-def Link.line(+l: Link, +w: Who, x: Line) -> Line:
+# All that the side must hear, as far as there is room: the user, the answers that it waits for, new calls, the other answers, cancels
+def Link.line(+w: Who, +x: Line) -> Line:
+  +l = Line.link(x)
   +s = Link.side(l, w)
-  Went.first(Line.go(Side.first(s), What.answer{}, w, Line.user(Line.with_link(x, Link.set(l, w, Side.unheard(s))), Side.user(s))), w, Side.news(s), Bool.not(Wait.is_none(Side.wait(s))))
+  Went.first(Line.go(Side.first(s), What.answer{}, w, Line.user(Line.with_link(x, Link.set(l, w, Side.unheard(s))), Side.user(s))), w, Side.news(s))
 
 def Put.say(p: Put) -> Ro.Say<Body>:
   match p:
@@ -1348,17 +1366,17 @@ type Launch is Data:
 
 def Line.start.if(is_ok: Bool, x: Line, +w: Who) -> Launch:
   match is_ok x:
-    case True{} Line{+l, rev, _}: Launch{Link.set(l, w, Side.with_runs(Link.side(l, w), True{})), Some{Puts.says(rev, Nil{})}}
-    case False{} Line{l, _, _}: Launch{l, None{}}
+    case True{} Line{+l, rev, _, _}: Launch{Link.set(l, w, Side.with_runs(Link.side(l, w), True{})), Some{Puts.says(rev, Nil{})}}
+    case False{} Line{l, _, _, _}: Launch{l, None{}}
 
-# A role that waits gets no empty row: then all that it could hear was gone or too long
+# A role that waits gets no row that leaves it there: then all that could end its wait was gone or too long
 def Line.start(+x: Line, +w: Who) -> Launch:
-  +can = Wait.is_none(Side.wait(Link.side(Line.link(x), w))) || Bool.not(Line.is_empty(x))
+  +can = Line.is_over(x)
   Line.start.if(can, Line.last(can, x, w), w)
 
 def Link.launch.if(is_ready: Bool, +l: Link, +w: Who) -> Launch:
   match is_ready:
-    case True{}: Line.start(Link.line(l, w, Line{l, Nil{}, Link.cap(l)}), w)
+    case True{}: Line.start(Link.line(w, Line{l, Nil{}, Link.cap(l), Wait.is_none(Side.wait(Link.side(l, w)))}), w)
     case False{}: Launch{l, None{}}
 
 def Link.launch(+l: Link, +w: Who) -> Launch:
@@ -1513,12 +1531,12 @@ def Said.end(x: Said, y: Rest) -> Out:
 # the pair waits only when the outside heard all
 def Line.out(x: Line, is_last: Bool) -> Out:
   match x:
-    case Line{+l, rev, _}:
+    case Line{+l, rev, _, _}:
       Said.end(Puts.tell(rev, Said{Nil{}, Nil{}}), Rest.all(Link.rest(Link.main(l), l, is_last), Bool.not(News.is_some(Side.news(Link.side(l, Who.out{}))))))
 
 # all that the outside must hear, in one message
 def Link.out_of(+l: Link, is_last: Bool) -> Out:
-  Line.out(Link.line(l, Who.out{}, Line.evict(Line{l, Nil{}, Link.cap(l)}, Who.out{})), is_last)
+  Line.out(Link.line(Who.out{}, Line.evict(Line{l, Nil{}, Link.cap(l), True{}}, Who.out{})), is_last)
 
 # What the link does next
 # -----------------------

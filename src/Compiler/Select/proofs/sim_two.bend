@@ -2,6 +2,7 @@
 # ===============================
 
 import Base
+import ./sim_path.bend as Ph
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
@@ -50,14 +51,14 @@ def two.step(a: Maybe<&2, Fl.Val>, b: Maybe<&2, Fl.Val>, +bs: List<&2, Fl.Block>
       Inl{step.bad(q(Fl.Val.nil{}, Val.or(b0)), bs, s, e, g)}
 
 # as St.with.one, for two atoms
-def with.two(+x: Ss.Fix, +fine: Ss.Fix.fine(x), -y: Nat, -k: Nat, -n: Nat, +p: Sp.Pt, -room: Nat, +at: Sp.At(x, p, room), +a: Fl.Atom, +b: Fl.Atom, fa: Ss.T(Fl.Atom.fits(a)), fb: Ss.T(Fl.Atom.fits(b)), +s: Fl.State,
+def with.two(+x: Ss.Fix, +fine: Ss.Fix.fine(x), -y: Nat, -k: Nat, -n: Nat, +p: Sp.Pt, -room: Nat, +at: Sp.At(x, p, room), +a: Fl.Atom, +b: Fl.Atom, fa: Ss.T(Fl.Atom.fits(a)), fb: Ss.T(Fl.Atom.fits(b)), +s: Fl.State, +l: Ph.Inner(s),
   -q: Fl.Val -> Fl.Val -> Bool, -f: Fl.Val -> Fl.Val -> Fl.Step, -r: Nt.Res, o: Two(Ss.Fix.bs(x), s, Sp.Pt.val(p, a), Sp.Pt.val(p, b), q, f),
   go: @+v: Fl.Val -> @+w: Fl.Val -> @+i: Sv.Ad -> @+j: Sv.Ad -> Ss.T(q(v, w)) -> St.Given(p, a, v, i) -> St.Given(p, b, w, j) -> Ss.Ends(x, y, k, n, f(v, w), r)) -> Ss.Ends(x, y, k, n, Fl.Step.next{s}, r):
   match o:
     case Inl{e}:
       Sn.ends.wrong(x, y, k, n, s, r, e)
     case Inr{(+v, (+w, (ev, (ew, (t, es)))))}:
-      Sn.ends.go(x, y, k, n, s, f(v, w), r, r, es, {==},
+      Sn.ends.go(x, y, k, n, s, l, f(v, w), r, r, es, {==},
         St.given.use(p, a, v, Ss.Ends(x, y, k, n, f(v, w), r), St.given.word(p, a, v, Sn.atom.word(a, p, x, fine, room, at, fa, v, ev)), +i => g1 =>
           St.given.use(p, b, w, Ss.Ends(x, y, k, n, f(v, w), r), St.given.word(p, b, w, Sn.atom.word(b, p, x, fine, room, at, fb, w, ew)), +j => g2 => go(v, w, i, j, t, g1, g2))))
 
@@ -113,6 +114,6 @@ def sim.test(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +r: Nt.Rel, +a: Fl.Atom
   +ea = Sp.Pt.exp(p, a)
   +eb = Sp.Pt.exp(p, b)
   St.ends.or(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(c, Sp.Pt.env(p), Sp.Pt.k(p), Sp.Pt.n(p)), Sl.Code.gen(d, Sp.Pt.env(p), Sp.Pt.k(p), Sp.Pt.n(p)), ch => cm => Nt.Ins.if{Nt.Test.rel{r}, ea, eb, ch, cm}, Sp.Pt.ls(p), Sp.Pt.state(p), Ss.Fix.fs(x),
-    with.two(x, fine, Sn.Code.steps(x), 1n, n, p, room, at, a, b, fa, fb, s, v => w => Su.Second.ok(Nt.Rel.is_two(r), w), v => w => Fl.Step.test(Fl.Rel.run(r, v, w), c, d, Sp.Pt.e(p), Sp.Pt.fs(p)), Sn.Pt.run(x, p, n, Nt.Ins.if{Nt.Test.rel{r}, ea, eb, Sn.Pt.code(p, c), Sn.Pt.code(p, d)}),
+    with.two(x, fine, Sn.Code.steps(x), 1n, n, p, room, at, a, b, fa, fb, s, {==}, v => w => Su.Second.ok(Nt.Rel.is_two(r), w), v => w => Fl.Step.test(Fl.Rel.run(r, v, w), c, d, Sp.Pt.e(p), Sp.Pt.fs(p)), Sn.Pt.run(x, p, n, Nt.Ins.if{Nt.Test.rel{r}, ea, eb, Sn.Pt.code(p, c), Sn.Pt.code(p, d)}),
       two.step(Sp.Pt.val(p, a), Sp.Pt.val(p, b), Ss.Fix.bs(x), s, v => w => Su.Second.ok(Nt.Rel.is_two(r), w), v => w => Fl.Step.test(Fl.Rel.run(r, v, w), c, d, Sp.Pt.e(p), Sp.Pt.fs(p)), second.eq(Nt.Rel.is_two(r), Sp.Pt.e(p), b), {==}),
       +v => +w => +i => +j => t => g1 => g2 => test.use(x, n, r, c, d, p, ea, eb, v, w, i, j, t, g1, g2, i1, i2)))
