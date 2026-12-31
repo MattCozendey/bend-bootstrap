@@ -12,8 +12,11 @@ DONE besides: cut_entry.bend (on cut_holes.bend): an entry of the table of the c
 DONE too: cut_own.bend: Cuts.own, no cut has the function of the hook, for each program and with no premise. 912 of 912 defs of the book of what it reaches.
 VERDICT: the whole book of src/main.bend at 1d2e7d4b, 116234 of 116234 defs. It has built, run_safe, cut_entry and hook_free. Not in it: cut_own, and the new text of Never.
 frames_over.bend of wip/simflow (df2f9cb9) with its four tests taken from hook_free.bend: 784 of 784 defs of the book of what it reaches.
-NOW: Never.law (never.bend is owned by this track). Its text has the premise apart since 27a14871; handover/never-apart shows why. NO PROOF YET. Kinds.law is simrole's.
-  Base: kept.bend (kept.run, kept.never) and kept_frames.bend (frame.at) of wip/simrole, for right states of the plain code. Open: Goes (k_frames.bend, track kframes), and the side of Flow. simrole was asked for its work and its plan.
+DONE too: hook_found.bend: the functions of a role have its own hook under the name of the hook (Fun.answer, Fun.reply). 6665 of 6665 defs of its small book.
+NOW: Never.law (never.bend is owned by this track). Its text has the premises apart (27a14871; handover/never-apart shows why) and fine (e675c707: the proof needs a well formed q). Kinds.law is simrole's.
+  Never follows from Turns.live alone: never.law of never_live.bend, 7681 of 7681. Turns.live is about K and the Drive relation: simrole proves it. THIS IS THE ONLY OPEN PART.
+  Files, from the end to the start: stick_term, cut_sticks (a frame that gets stuck), never_end (the helper over the hook), never_held (from a run that goes on from a place to the call of its offer;
+  gives: what the helper gives comes back in the source program), below.bend of Native/proofs, never_live (the path of a place). same_run.bend is a copy from wip/simrole edeab982.
 Small books are enough from now on: src/main.bend is near the end of the memory of the front end.
 Names.small: no hole. The builder tests it (Names.are_few has Fns.are_small, names.bend).
 OPEN
