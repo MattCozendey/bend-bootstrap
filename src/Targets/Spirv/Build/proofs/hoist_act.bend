@@ -15,6 +15,7 @@ import ../../../../Compiler/Select/proofs/join_blocks.bend as Jb
 import ../../../../Compiler/Select/proofs/join_spec.bend as J
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Flow/spec.bend as Fs
+import ../../../../Compiler/Drive/impl.bend as Dr
 import ../group.bend as Gb
 import ./hoist_spec.bend as H
 import ./hoist_table.bend as Ta
@@ -126,16 +127,25 @@ def low.few(cs: Bls(), +h: Nt.Home, +i: Nat, +o: Tr(Fs.Blocks.are_of(cs, h, i)),
       %Equal.sym(Nat, Nat.add(i, 1n+m), 1n+Nat.add(i, m), K.add.succ(i, m)) : Tr(Nat.is_le(_, Few()))
       low.few(rest, h, 1n+i, K.and.r(Fl.Block.is_at(c, Nt.Home.fn(h, i)), Fs.Blocks.are_of(rest, h, 1n+i), o), K.p2.snd(Tr(x), Tr(Gb.Blocks.are_low(rest)), low.name(c, rest, l)), K.lt.le(i, Few(), (%e : Tr(Nat.is_lt(_, Few())); n)))
 
-def few.if(low: Bool, +all: Bls(), +h: Nt.Home, +f: Nt.Fn, +y: Gb.Hoist, +o: Tr(Fs.Blocks.are_of(all, h, 0n)), +l: {Gb.Blocks.are_low(all) == low : Bool}, q: {Gb.Hoists.get(Gb.Blocks.hoists.if(low, all), f) == Some{y} : Hm()}) -> Tr(Nat.is_le(List.length(&2, Fl.Block, all), Few())):
+def few.if(low: Bool, +all: Bls(), +h: Nt.Home, +f: Nt.Fn, +y: Gb.Hoist, +o: Tr(Fs.Blocks.are_of(all, h, 0n)), +l: {Bool.and(Nat.is_lt(List.length(&2, Fl.Block, all), U32.to_nat(1048576)), Gb.Blocks.are_low(all)) == low : Bool}, q: {Gb.Hoists.get(Gb.Blocks.hoists.if(low, all), f) == Some{y} : Hm()}) -> Tr(Nat.is_le(List.length(&2, Fl.Block, all), Few())):
   match low:
     case False{}:
       K.none.some(Gb.Hoist, Tr(Nat.is_le(List.length(&2, Fl.Block, all), Few())), y, (%Sy.get.none(f) : {_ == Some{y} : Hm()}; q))
     case True{}:
-      low.few(all, h, 0n, o, l, K.le.of_zero(Few()))
+      low.few(all, h, 0n, o, K.and.r(Nat.is_lt(List.length(&2, Fl.Block, all), U32.to_nat(1048576)), Gb.Blocks.are_low(all), l), K.le.of_zero(Few()))
+
+def few.fit(fit: Bool, +t: Gb.Hoists(), +all: Bls(), +f: Nt.Fn, +y: Gb.Hoist, k: {Gb.Hoists.get(t, f) == Some{y} : Hm()} -> Tr(Nat.is_le(List.length(&2, Fl.Block, all), Few())), q: {Gb.Hoists.get(Gb.Hoists.if(fit, t), f) == Some{y} : Hm()}) -> Tr(Nat.is_le(List.length(&2, Fl.Block, all), Few())):
+  match fit:
+    case True{}:
+      k(q)
+    case False{}:
+      K.none.some(Gb.Hoist, Tr(Nat.is_le(List.length(&2, Fl.Block, all), Few())), y, (%Sy.get.none(f) : {_ == Some{y} : Hm()}; q))
 
 # LAW: the numbers of the new blocks start behind the others
 def few(+all: Bls(), +h: Nt.Home, +f: Nt.Fn, +y: Gb.Hoist, +o: Tr(Fs.Blocks.are_of(all, h, 0n)), +q: {Gb.Hoists.get(H.Home.hoists(all), f) == Some{y} : Hm()}) -> Tr(Nat.is_le(List.length(&2, Fl.Block, all), Few())):
-  few.if(Gb.Blocks.are_low(all), all, h, f, y, o, {==}, q)
+  +low = Bool.and(Nat.is_lt(List.length(&2, Fl.Block, all), U32.to_nat(1048576)), Gb.Blocks.are_low(all))
+  +t = Gb.Blocks.hoists.if(low, all)
+  few.fit(Dr.Blocks.fit(Gb.Blocks.early(all, t)), t, all, f, y, e => few.if(low, all, h, f, y, o, {==}, e), q)
 
 # LAW: the blocks of a frame that has an entry
 def waits(+st: Bls(), +ps: Pts(), +good: S.Good(st, ps), +ch: Bool, +h: Nt.Home, +all: Bls(), +f: Nt.Fn, +f0: Nt.Fn, +g: Nt.Fn, +as: E.Atoms(), +i: J.Among(ps, h, all), +q: {Gb.Hoists.get(H.Home.hoists(all), f) == Some{Gb.Hoist{f0, g, as}} : Hm()}) -> Ea.Waits(ch, st, ps, h, all, f, g, as):

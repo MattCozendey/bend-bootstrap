@@ -87,7 +87,7 @@ def half.here(+own9: Ow.Own, x: Ss.Fix, h: Ss.Here, live: SsQ.Here.live(own9, x,
     case Ss.Fix{+y, +q, +max, +st, +ps} Ss.Here{+m, +r, +g, +new, +old}:
       half.live(own9, y, q, max, st, ps, m, r, g, new, old, live, first, w, d, zs, z, f, at)
 
-def half.of(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +first: Bool, +l: Nat, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +d: Bool, +zs: Gc.Tree, +z: Gc.Tree, +value: Ss.T(Sh.Is.value(z)),
+def half.of(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +first: Bool, +l: Nat, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +d: Bool, +zs: Gc.Tree, +z: Gc.Tree, +value: Ss.T(Sh.Is.value(z)),
   +g: {Nt.Wds.get(ls, l) == Some{w} : Maybe<&2, Nt.Wd>}, open: Opened(own9, h, d, zs, w), +at: {Hp.Tree.at(zs, Af.Half.i(first)) == Some{z} : Maybe<&2, Gc.Tree>}) -> Gives(own9, h, Sl.Exp.half(l, first), ls, z):
   match open:
     case Inl{f}:
@@ -101,6 +101,6 @@ def half.of(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live
           Equal.trans(Maybe<&2, Nt.Wd>, Me9.Half.run(first, Some{w}, Me9.Here.mem(h), Me9.Here.pages(h)), Me9.Loads(h, i, w), b, Me9.half.point(h, first, d, w, ShQ.pointer.cell(own9, h, Me9.Node(), d, zs, w, c)), Equal.sym(Maybe<&2, Nt.Wd>, b, Me9.Loads(h, i, w), load.exp(own9, h, l, i, ls, w, g)))),
         ShQ.load.cell(own9, x, fine, h, live, Me9.Node(), d, zs, w, c, i, z, at, value, Nt.Exp.loc{l}, ls, loc.exp(own9, h, l, ls, w, g)))
 
-def half(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +first: Bool, +l: Nat, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +d: Bool, +zs: Gc.Tree, +z: Gc.Tree, +value: Ss.T(Sh.Is.value(z)),
+def half(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +first: Bool, +l: Nat, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +d: Bool, +zs: Gc.Tree, +z: Gc.Tree, +value: Ss.T(Sh.Is.value(z)),
   +g: {Nt.Wds.get(ls, l) == Some{w} : Maybe<&2, Nt.Wd>}, holds: SsQ.Here.holds(own9, h, Gc.Tree.cell{Me9.Node(), d, zs}, w), +at: {Hp.Tree.at(zs, Af.Half.i(first)) == Some{z} : Maybe<&2, Gc.Tree>}) -> Gives(own9, h, Sl.Exp.half(l, first), ls, z):
   half.of(own9, x, fine, h, live, first, l, ls, w, d, zs, z, value, g, half.open(own9, h, d, zs, w, holds), at)

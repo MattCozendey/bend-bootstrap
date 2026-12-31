@@ -25,7 +25,7 @@ def bind.point(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +d: Fl.Code, 
   +p1 = Sp.Pt.local(pt, w, i)
   ih(Sp.Pt.value(p1, Sp.Pt.loc(pt), v), SpQ.at.value(own9, x, room, p1, SpQ.at.local(own9, x, a, room, pt, at, w, i, live, after), Sp.Pt.loc(pt), v, SpQ.at.last(own9, x, Nat.add(a, room), pt, at, w, i, Re.Tree.of(v), holds), good))
 
-def cell.use(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +fine: Ss.Fix.fine(x), -y: Nat, -k: Nat, +n: Nat, -s: Fl.Step, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +here: SsQ.Here.live(own9, x, h), +fs: List<&2, Nt.Fun>, +ws: List<&2, Nt.Wd>, -zs: Gc.Tree,
+def cell.use(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), -y: Nat, -k: Nat, +n: Nat, -s: Fl.Step, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +here: SsQ.Here.live(own9, x, h), +fs: List<&2, Nt.Fun>, +ws: List<&2, Nt.Wd>, -zs: Gc.Tree,
   exps: {Nt.State.exps(SsQ.Here.state(own9, h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, made: ShQ.Made.here(own9, x, h, t, ws, zs),
   go: @+w: Nt.Wd -> @+i: Ss.Here -> SsQ.Here.live(own9, x, i) -> SsQ.Here.after(own9, Nv.Wds.length(ws), h, i) -> SsQ.Here.holds(own9, i, Gc.Tree.cell{t, Nt.Cell.is_data(t, ws), zs}, w) ->
     Ss9Q.Ends(own9, gs, i, x, y, k, n, s, Leg.run(n, c, Nt.Wds.snoc(ls, w), SsQ.Here.state(own9, i), fs))) -> Ss9Q.Ends(own9, gs, h, x, y, k, n, s, Leg.run(n, Nt.Ins.cell{t, es, c}, ls, SsQ.Here.state(own9, h), fs)):

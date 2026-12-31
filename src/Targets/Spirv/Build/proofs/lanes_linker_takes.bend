@@ -93,10 +93,10 @@ def unique(+all: Bodies(), +h: {Apart(Keys(all)) == True{} : Bool}) -> {Lin.Bodi
   Pk.bodies.unique(all, Pl.Places.none(), Nm.Trie.empty{}, Pn.Domain.none{{==}, {==}})
 
 # LEMMA: the linker takes the program
-def taken(+bs: Bodies(), +forks: Bool, +top: {Nat.is_le(Lk.Top(bs), U32.to_nat(16777215)) == True{} : Bool}, +names: {Apart(Keys(Lk.All(bs, forks))) == True{} : Bool},
+def taken(+bs: Bodies(), +forks: Bool, +lim: U32, +top: {Nat.is_le(Lk.Top(bs), U32.to_nat(Lk.Cap(lim))) == True{} : Bool}, +names: {Apart(Keys(Lk.All(bs, forks))) == True{} : Bool},
   +labels: {Lin.Labels.fit(Lk.Labels(bs, forks)) == True{} : Bool}, +few: Few(bs, forks, Lin.Code.limit())) ->
-  {Bg.Program.code(bs, forks, Lk.Top(bs)) == Some{Code(Lk.All(bs, forks), U32.from_nat(Lk.Top(bs)), Lk.Places(bs, forks))} : Maybe<&2, List<&2, U32>>}:
+  {Bg.Program.code(bs, forks, Lk.Top(bs), lim) == Some{Code(Lk.All(bs, forks), U32.from_nat(Lk.Top(bs)), Lk.Places(bs, forks))} : Maybe<&2, List<&2, U32>>}:
   +n = U32.from_nat(Lk.Top(bs))
   +cc = Code(Lk.All(bs, forks), n, Lk.Places(bs, forks))
-  %Equal.sym(Bool, Nat.is_le(Lk.Top(bs), U32.to_nat(16777215)), True{}, top) : {Bg.Program.code.go(_, forks, bs, n) == Some{cc} : Maybe<&2, List<&2, U32>>}
+  %Equal.sym(Bool, Nat.is_le(Lk.Top(bs), U32.to_nat(Lk.Cap(lim))), True{}, top) : {Bg.Program.code.go(_, forks, bs, n) == Some{cc} : Maybe<&2, List<&2, U32>>}
   bind(Lin.Bodies.unique(Lk.All(bs, forks), Pl.Places.none()), Lk.All(bs, forks), n, Lk.Places(bs, forks), Lin.Code.limit(), unique(Lk.All(bs, forks), names), labels, few)

@@ -31,6 +31,7 @@ import ../../../../Compiler/Build/impl.bend as Bd
 import ../../../../Compiler/Facts/impl.bend as Fx
 import ../../../../Compiler/Runtime/lanes.bend as Rl
 import ../../Code/impl.bend as Cd
+import ../impl.bend as Bui
 import ../group.bend as Bg
 import ../../Link/impl.bend as Lin
 import ../../Link/proofs/fit_sizes.bend as Z
@@ -179,7 +180,7 @@ def Defs() -> List<&2, Bk.Def>:
 
 # the linker takes the bodies bs of a program for many lanes
 def Coded(+bs: List<&2, Cd.Body>) -> Data:
-  Sigma<&2, &2, List<&2, U32>, code => {Bg.Program.code(bs, True{}, Lk.Top(bs)) == Some{code} : Maybe<&2, List<&2, U32>>}>
+  Sigma<&2, &2, List<&2, U32>, code => Lk.Coded(bs, True{}, code)>
 
 # what the compiler knows of the book, when its optimizer may put n calls in place, and fd says that our solver finds the book
 def Known(+n: Nat, +fd: Bool) -> Bd.Known:
@@ -202,7 +203,7 @@ def many(+fd: Bool) -> {Bool.and(Bg.Bodies.fork(Bodies(1000n, fd)), Nat.is_le(Lk
       {==}
 
 # FACT: the frames fit
-def top(+fd: Bool) -> {Nat.is_le(Lk.Top(Got(fd)), U32.to_nat(16777215)) == True{} : Bool}:
+def top(+fd: Bool) -> {Nat.is_le(Lk.Top(Got(fd)), U32.to_nat(Lk.Cap(Bui.Locals.few()))) == True{} : Bool}:
   match fd:
     case True{}:
       {==}
@@ -233,9 +234,9 @@ def few(+fd: Bool) -> {Nat.is_le(Nat.add(5n, Z.Lens(Lk.All(Got(fd), True{}))), U
     case False{}:
       {==}
 
-def coded.of(+bs: List<&2, Cd.Body>, +top: {Nat.is_le(Lk.Top(bs), U32.to_nat(16777215)) == True{} : Bool}, +names: {Tk.Apart(Tk.Keys(Lk.All(bs, True{}))) == True{} : Bool}, +ls: {Lin.Labels.fit(Lk.Labels(bs, True{})) == True{} : Bool},
+def coded.of(+bs: List<&2, Cd.Body>, +top: {Nat.is_le(Lk.Top(bs), U32.to_nat(Lk.Cap(Bui.Locals.few()))) == True{} : Bool}, +names: {Tk.Apart(Tk.Keys(Lk.All(bs, True{}))) == True{} : Bool}, +ls: {Lin.Labels.fit(Lk.Labels(bs, True{})) == True{} : Bool},
   +w: Tk.Few(bs, True{}, Lin.Code.limit())) -> Coded(bs):
-  (Tk.Code(Lk.All(bs, True{}), U32.from_nat(Lk.Top(bs)), Lk.Places(bs, True{})), Tk.taken(bs, True{}, top, names, ls, w))
+  (Tk.Code(Lk.All(bs, True{}), U32.from_nat(Lk.Top(bs)), Lk.Places(bs, True{})), (Bui.Locals.few(), Tk.taken(bs, True{}, Bui.Locals.few(), top, names, ls, w)))
 
 # FACT: the linker gives a code for many lanes, whether our solver finds the book or not. This is the premise of `runs` of ./lanes_session.bend on the code
 def coded(+fd: Bool) -> Coded(Got(fd)):
