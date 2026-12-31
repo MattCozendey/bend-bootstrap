@@ -1,29 +1,29 @@
 # rt_links.bend, for the heap of a program and for that of a lane (Compiler/Runtime/proofs/own_heap.bend). Made by handover/inside/own.py
 
 import Base
+import ../../../Flow/impl.bend as Fl
+import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Native/impl.bend as Nt
-import ../../impl.bend as Sl
 import ../../../../Book/impl.bend as Bk
+import ../../impl.bend as Sl
 import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../rel.bend as Re
-import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../../../Flow/impl.bend as Fl
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../rt_links.bend as Me9
-import ../../../Runtime/proofs/gc_lin.bend as L
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../Runtime/proofs/gc_lin.bend as L
 import ../sim_spec.bend as Ss
 import ./sim_spec.bend as SsQ
 import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ./sim_val.bend as SvQ
 import ../sim_pt.bend as Sp
 import ./sim_heap.bend as ShQ
+import ../rt_kit.bend as Rk
 import ../../../Runtime/impl.bend as Rt
 import ../../../Flow/spec.bend as Fs
-import ../rt_kit.bend as Rk
 import ../sim_heap.bend as Sh
-import ../../../../Program/impl.bend as Pg
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../../Program/impl.bend as Pg
 import ./sim_pt.bend as SpQ
 import ./sim_atoms.bend as SaQ
 import ./rt_kit.bend as RkQ

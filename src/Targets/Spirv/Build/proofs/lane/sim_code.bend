@@ -16,16 +16,16 @@ import ./sim_arm.bend as Sm9Q
 import ./sim_tree.bend as Tr9Q
 import ./sim_tail.bend as Tl9Q
 import ./sim_min.bend as Mn9Q
-import ../../../../../Compiler/Select/proofs/valid_fun.bend as Vf
-import ../../../../shared/roles/proofs/any/fine.bend as Hv
-import ../../../../../Compiler/Flow/impl.bend as Fl
-import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
-import ../../../../../Compiler/Select/impl.bend as Sl
 import ../../../../../Compiler/Select/proofs/sim_pt.bend as Sp
 import ../../../../../Shared/proofs/kit.bend as K
-import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Native/impl.bend as Nt
+import ../../../../shared/roles/proofs/any/fine.bend as Hv
 import ../../../../../Compiler/Select/proofs/sim_code.bend as Own9
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../../Compiler/Select/impl.bend as Sl
+import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Select/proofs/valid_fun.bend as Vf
+import ../../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 

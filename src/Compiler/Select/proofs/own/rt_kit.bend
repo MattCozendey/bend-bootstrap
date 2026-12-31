@@ -3,13 +3,13 @@
 import Base
 import ./sim_spec.bend as SsQ
 import ../rt_kit.bend as Me9
-import ../sim_spec.bend as Ss
-import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/arr_hold.bend as Ah
+import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
-import ../sim_heap.bend as Sh
 import ../../../../Shared/proofs/kit.bend as K
+import ../sim_heap.bend as Sh
 import ../../../Native/impl.bend as Nt
 import ./sim_heap.bend as ShQ
 import ../../../Native/proofs/view.bend as Nv

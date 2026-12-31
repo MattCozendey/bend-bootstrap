@@ -2,14 +2,14 @@
 
 import Base
 import ./sim_spec.bend as SsQ
-import ../../../Native/impl.bend as Nt
-import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./sim_env.bend as SeQ
-import ../rel.bend as Re
 import ../../../Flow/impl.bend as Fl
+import ../rel.bend as Re
 import ../../impl.bend as Sl
 import ../sim_open.bend as Op
 import ../sim_pt.bend as Sp

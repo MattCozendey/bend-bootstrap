@@ -5,17 +5,17 @@ import ./sim_spec.bend as SsQ
 import ./rt_kit.bend as RkQ
 import ../rt_box.bend as Me9
 import ../../../Native/proofs/view.bend as Nv
-import ../../../Native/impl.bend as Nt
-import ../sim_spec.bend as Ss
-import ../../impl.bend as Sl
-import ../rel.bend as Re
-import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../sim_env.bend as Se
 import ../../../Flow/impl.bend as Fl
+import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Native/impl.bend as Nt
+import ../../impl.bend as Sl
+import ../rel.bend as Re
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./sim_atoms.bend as SaQ
-import ../../../../Shared/proofs/kit.bend as K
 import ../rt_kit.bend as Rk
+import ../../../../Shared/proofs/kit.bend as K
 import ./sim_env.bend as SeQ
 
 def box.code(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +k: List<&2, Word(8n)>, +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +n: Nat, +lw: {Nv.Wds.length(ws) == n : Nat}, +len: {Fl.Val.length(vs) == n : Nat},

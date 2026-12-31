@@ -4,13 +4,13 @@ import Base
 import ../../../../../Compiler/Select/proofs/own/sim_pt.bend as SpQ
 import ./sim_spec.bend as Ss9Q
 import ./sim_code.bend as C9Q
-import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../../Compiler/Native/impl.bend as Nt
-import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../../Compiler/Select/proofs/sim_end.bend as Sn
 import ../../../../shared/roles/proofs/any/fine.bend as Hv
 import ../../../../../Compiler/Select/proofs/walk_start.bend as Own9
-import ../../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Select/proofs/own/walk_runs.bend as RnQ
 import ../../../../../Compiler/Select/proofs/own/walk_start.bend as Own9Q
@@ -18,11 +18,11 @@ import ../../../../../Compiler/Select/proofs/sim_pt.bend as Sp
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ../../../../../Compiler/Select/proofs/own/walk_fast.bend as FaQ
 import ./walk_new.bend as Wn9Q
-import ../../../../../Compiler/Select/impl.bend as Sl
 import ../../../../../Compiler/Select/proofs/walk_flow.bend as Wf
+import ../../../../../Compiler/Select/impl.bend as Sl
 import ../../../../../Compiler/Select/proofs/rel.bend as Re
-import ../../../../../Compiler/Select/proofs/walks.bend as Ws
 import ../../../../../Compiler/Select/proofs/found.bend as Fo
+import ../../../../../Compiler/Select/proofs/walks.bend as Ws
 import ../../../../../Compiler/Select/proofs/own/sim_end.bend as SnQ
 
 def slow(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), +c: Fl.Code, +left: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +q: Nat, +fits: Ss.T(Fl.Code.fits(c, left)), +n: Nat, +ws: List<&2, Nt.Wd>, +h: Ss.Here, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, +at: SpQ.At(own9, x, Own9.Pt.of(n, ws, h, vs, fs), Fl.Code.room(c))) ->

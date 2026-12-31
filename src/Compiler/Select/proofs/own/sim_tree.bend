@@ -3,11 +3,11 @@
 import Base
 import ./sim_test.bend as StQ
 import ../sim_pt.bend as Sp
+import ../../../Flow/impl.bend as Fl
+import ../tree_spec.bend as Ts
 import ../../../Native/impl.bend as Nt
 import ../walk_test.bend as Wx
-import ../tree_spec.bend as Ts
 import ../sim_val.bend as Sv
-import ../../../Flow/impl.bend as Fl
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./sim_spec.bend as SsQ
 import ./sim_heap.bend as ShQ

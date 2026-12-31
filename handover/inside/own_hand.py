@@ -60,6 +60,7 @@ over={
  **{('sim_entry',a+b):ctx(a) for a in('rel.with','loads.each','locs.each') for b in('','.Goal','.nil','.con','.cons')},
  **{('sim_env',a+b):rel(a) for a in('rel.next','rel.more') for b in('.Goal','.cons','.base')}, ('sim_env','rel.next'):relrec, ('sim_env','rel.more'):relrec, ('sim_env','rel.size'):relrec,
  ('rt_list','nil.holds'): sub(('case Ss.Here{_, _, _, _, _}:\n      Inl{({==}, {==})}','case Ss.Here{+m, _, _, +new, +old}:\n      Inl{Ow.leaf.sees(own9, Nt.Wd.nil{}, m, new, old, Nt.Wd.nil{}, ({==}, {==}))}')),
+ ('memory','end'): sub(('      +fit = Wr.live.fit(y, q, max, r, g, new, old, lv)\n',''),('Ce.end.of(y, yf, r, new, old, fit)','Ow.top.of(own9, y, yf, q, max, r, g, new, old, lv)')),
  ('sim_heap','leaf.holds'): sub(('  Inl{({==}, plain)}','  Inl{Ow.leaf.sees(own9, v, m, new, old, v, ({==}, plain))}')),
  ('sim_heap','cell'): sub(('Ah.flats.put(ws, m, Gc.Regs.hp(r), max, ',''),(', live)), live.flats(own9, y, q, max, st, ps, m, r, g, new, old, live)), Ow.cell(',', live)), live.flats(own9, y, q, max, st, ps, m, r, g, new, old, live), Ow.cell(')),
  ('sim_heap','cell.of'): sub(('flats: Ah.Flats(Nt.Mem.put(ws, m, Gc.Regs.hp(r)), max)','+low: Gc.Le(4n, Gc.Regs.hp(r)), +flats: Ah.Flats(m, max)'),('(e, (live, (keeps, holds))) = made','(e, (live, (+keeps, holds))) = made'),

@@ -3,20 +3,20 @@
 import Base
 import ./sim_spec.bend as SsQ
 import ../sim_flat.bend as Me9
-import ../../../Native/impl.bend as Nt
-import ../sim_spec.bend as Ss
-import ../../../Runtime/proofs/arr_spec.bend as A
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/arr_hold.bend as Ah
+import ../../../Runtime/proofs/arr_spec.bend as A
 import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
-import ../../../Runtime/impl.bend as Rt
 import ../../../Runtime/proofs/arr_state.bend as As
+import ../../../Runtime/impl.bend as Rt
 import ./sim_heap.bend as ShQ
-import ../../../Flow/spec.bend as Fs
-import ../sim_heap.bend as Sh
-import ../../../../Shared/proofs/kit.bend as K
 import ../../../Flow/impl.bend as Fl
+import ../../../../Shared/proofs/kit.bend as K
+import ../sim_heap.bend as Sh
+import ../../../Flow/spec.bend as Fs
 
 def After(+own9: Ow.Own, +x: Ss.Fix, +h: Ss.Here, +t: Nt.State, +xs: List<&2, A.Blk>) -> Data:
   Hp.Ex(Ss.Here, k => Gc.And({t == Ss.Here.state(k) : Nt.State}, Gc.And(SsQ.Here.live(own9, x, k), Gc.And(SsQ.Here.after(own9, 0n, h, k), Ah.Dir.of(Me9.Here.mem(k), xs)))))

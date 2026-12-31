@@ -5,12 +5,12 @@ import ./sim_pt.bend as SpQ
 import ./sim_env.bend as SeQ
 import ./sim_spec.bend as SsQ
 import ../sim_pt.bend as Sp
-import ../sim_spec.bend as Ss
-import ../../impl.bend as Sl
-import ../../../../Shared/proofs/kit.bend as K
-import ../rel.bend as Re
-import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Flow/impl.bend as Fl
+import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Shared/proofs/kit.bend as K
+import ../../impl.bend as Sl
+import ../rel.bend as Re
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 
 def atom.holds(+own9: Ow.Own, b: Fl.Atom, p: Sp.Pt, -x: Ss.Fix, -a: Nat, at: SpQ.At(own9, x, p, a), fits: Ss.T(Fl.Atom.fits(b)), +v: Fl.Val, +e: {Sp.Pt.val(p, b) == Some{v} : Maybe<&2, Fl.Val>}) ->

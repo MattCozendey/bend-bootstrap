@@ -2,21 +2,21 @@
 
 import Base
 import ./sim_env.bend as SeQ
-import ../../../Native/impl.bend as Nt
-import ../sim_spec.bend as Ss
-import ../rel.bend as Re
 import ../../../Flow/impl.bend as Fl
+import ../../../Native/impl.bend as Nt
+import ../rel.bend as Re
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../sim_arm.bend as Me9
 import ./sim_spec.bend as SsQ
 import ./sim_pt.bend as SpQ
+import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../impl.bend as Sl
 import ../../../Runtime/proofs/gc_heap.bend as Hp
-import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ./sim_heap.bend as ShQ
-import ../sim_val.bend as Sv
 import ../sim_pt.bend as Sp
 import ../../../../Shared/proofs/kit.bend as K
+import ../sim_val.bend as Sv
 import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../Flow/proofs/view.bend as Fv
 import ../sim_good.bend as Sg

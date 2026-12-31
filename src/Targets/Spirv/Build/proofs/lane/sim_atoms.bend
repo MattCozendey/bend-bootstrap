@@ -5,11 +5,11 @@ import ../../../../../Compiler/Select/proofs/own/sim_pt.bend as SpQ
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ./sim_end.bend as Sn9Q
 import ../../../../../Compiler/Select/proofs/sim_pt.bend as Sp
-import ../../../../shared/roles/proofs/closed.bend as Cl
-import ../../../../../Compiler/Native/impl.bend as Nt
-import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
-import ../../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../../Compiler/Native/impl.bend as Nt
+import ../../../../../Compiler/Select/proofs/rel.bend as Re
+import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Select/proofs/own/sim_heap.bend as ShQ
 import ./sim_spec.bend as Ss9Q

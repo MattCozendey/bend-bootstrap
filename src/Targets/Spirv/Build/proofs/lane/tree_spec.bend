@@ -4,15 +4,15 @@ import Base
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ../../../../../Compiler/Select/proofs/own/tree_spec.bend as Own9Q
 import ../../../../../Compiler/Flow/impl.bend as Fl
-import ../../../../shared/roles/proofs/closed.bend as Cl
-import ../../../../../Compiler/Native/impl.bend as Nt
-import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
-import ../../../../../Compiler/Select/impl.bend as Sl
-import ../../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../shared/roles/proofs/any/sim_spec.bend as Ss9
+import ../../../../../Compiler/Select/impl.bend as Sl
 import ../../../../shared/roles/proofs/any/fine.bend as Hv
 import ../../../../../Compiler/Select/proofs/tree_spec.bend as Own9
+import ../../../../../Compiler/Select/proofs/rel.bend as Re
+import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ./sim_spec.bend as Ss9Q
 

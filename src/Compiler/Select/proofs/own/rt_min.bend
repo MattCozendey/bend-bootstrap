@@ -5,18 +5,18 @@ import ./sim_spec.bend as SsQ
 import ../rt_min.bend as Me9
 import ./rt_kit.bend as RkQ
 import ./sim_pt.bend as SpQ
+import ../../../../Eval/impl.bend as El
 import ../../../Flow/impl.bend as Fl
 import ../../../Native/impl.bend as Nt
-import ../sim_spec.bend as Ss
 import ../../../../Book/impl.bend as Bk
 import ../rel.bend as Re
-import ../../../../Eval/impl.bend as El
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./sim_val.bend as SvQ
 import ../sim_pt.bend as Sp
+import ../rt_kit.bend as Rk
 import ../../impl.bend as Sl
 import ../../../Runtime/impl.bend as Rt
-import ../rt_kit.bend as Rk
 
 def min.gives(+own9: Ow.Own, p: Maybe<Bk.Quan>, q: Maybe<Bk.Quan>, +x: Ss.Fix, +h: Ss.Here, +live: SsQ.Here.live(own9, x, h)) -> SsQ.Gives.maybe(own9, x, 0n, h, Me9.Meet.val(p, q), Nt.Res.ret{Me9.Meet.word(p, q), Ss.Here.state(h)}):
   match p q:

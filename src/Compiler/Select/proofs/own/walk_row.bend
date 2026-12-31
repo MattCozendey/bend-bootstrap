@@ -2,9 +2,9 @@
 
 import Base
 import ../walk_row.bend as Me9
+import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/arr_spec.bend as A
-import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../Runtime/proofs/gc_lin.bend as L
 import ../../../Runtime/proofs/gc_heap.bend as Hp
@@ -15,13 +15,13 @@ import ../../../Runtime/proofs/gc_list.bend as Gl
 import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ../../../Runtime/proofs/gc_fits.bend as Ft
 import ../../../Runtime/proofs/arr_shape.bend as Ash
-import ../sim_spec.bend as Ss
-import ../../../../Shared/proofs/kit.bend as K
 import ../sim_node.bend as Nd
+import ../../../../Shared/proofs/kit.bend as K
+import ../sim_spec.bend as Ss
 import ./sim_spec.bend as SsQ
-import ../rel.bend as Re
-import ../sim_make.bend as Sm
 import ../../../Flow/impl.bend as Fl
+import ../sim_make.bend as Sm
+import ../rel.bend as Re
 import ../../../Runtime/proofs/arr_row.bend as Aw
 import ./sim_node.bend as NdQ
 

@@ -5,12 +5,12 @@ import ./sim_spec.bend as SsQ
 import ../tree_view.bend as Me9
 import ./sim_node.bend as NdQ
 import ../../../Flow/impl.bend as Fl
-import ../../../Native/impl.bend as Nt
-import ../sim_spec.bend as Ss
 import ../sim_node.bend as Nd
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/arr_spec.bend as A
 import ../sim_make.bend as Mk
 import ../rel.bend as Re
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ./walk_fast.bend as FaQ

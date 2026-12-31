@@ -4,8 +4,8 @@ import Base
 import ./sim_pt.bend as SpQ
 import ../sim_code.bend as Me9
 import ../sim_pt.bend as Sp
-import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./sim_spec.bend as SsQ
 import ./sim_heap.bend as ShQ

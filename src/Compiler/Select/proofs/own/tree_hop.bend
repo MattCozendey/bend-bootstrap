@@ -4,19 +4,19 @@ import Base
 import ./sim_spec.bend as SsQ
 import ../tree_hop.bend as Me9
 import ./sim_heap.bend as ShQ
+import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/gc_lin.bend as L
-import ../sim_spec.bend as Ss
 import ../sim_heap.bend as Sh
 import ../../../Runtime/proofs/gc_heap.bend as Hp
-import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/gc_fits.bend as Ft
 import ../../../Runtime/proofs/gc_ensure.bend as En
-import ../../../Runtime/proofs/arr_write.bend as Aw
 import ../rt_kit.bend as Rk
+import ../../../Runtime/proofs/arr_write.bend as Aw
 import ./rt_kit.bend as RkQ
 import ./rt_norm.bend as RnQ
 

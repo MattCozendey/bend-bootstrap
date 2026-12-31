@@ -2,17 +2,17 @@
 
 import Base
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as Own9Q
-import ../../../../shared/roles/proofs/closed.bend as Cl
-import ../../../../../Compiler/Native/impl.bend as Nt
-import ../../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Select/proofs/sim_spec.bend as Own9
+import ../../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../shared/roles/proofs/any/sim_spec.bend as Me9
 import ../../../../../Compiler/Select/impl.bend as Sl
-import ../../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../shared/roles/proofs/any/fine.bend as Hv
+import ../../../../../Compiler/Select/proofs/rel.bend as Re
 
 def Is.call(+own9: Ow.Own, +gs: Cl.Funs(), +x: Own9.Fix, +c: Own9.Call, +p: Nat, r: Nt.Res) -> Data:
   Hp.Ex(Own9.Go, o => Hp.Ex(List<&2, Nt.Wd>, ws => Hp.Ex(Own9.Here, h => Gc.And({r == Own9.Go.run(p, o, ws, Own9.Here.state(h), gs) : Nt.Res},

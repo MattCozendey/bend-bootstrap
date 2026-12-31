@@ -1,16 +1,16 @@
 # sim_row.bend, for the heap of a program and for that of a lane (Compiler/Runtime/proofs/own_heap.bend). Made by handover/inside/own.py
 
 import Base
-import ../../../Runtime/impl.bend as Rt
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Runtime/impl.bend as Rt
 import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../sim_row.bend as Me9
+import ../../../Runtime/proofs/arr_cell.bend as Ace
+import ../../../../Shared/proofs/kit.bend as K
 import ../../../Runtime/proofs/gc_lin.bend as L
 import ../../../Native/impl.bend as Nt
 import ../../impl.bend as Sl
-import ../../../Runtime/proofs/arr_cell.bend as Ace
-import ../../../../Shared/proofs/kit.bend as K
 import ./sim_spec.bend as SsQ
 import ./sim_heap.bend as ShQ
 import ../sim_spec.bend as Ss

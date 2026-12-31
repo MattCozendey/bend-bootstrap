@@ -3,12 +3,12 @@
 import Base
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ./memory.bend as MmQ
-import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Native/impl.bend as Nt
-import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../../Compiler/Select/impl.bend as Sl
-import ../../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../shared/roles/proofs/any/fine.bend as Hv
+import ../../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 
 def jump.memory(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), x: Ss.Fix, h: Ss.Here, fine: Ss.Fix.fine(x), live: SsQ.Here.live(own9, x, h), +p: Nat, +ls: List<&2, Nt.Wd>) ->

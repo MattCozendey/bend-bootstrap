@@ -2,11 +2,11 @@
 
 import Base
 import ./sim_spec.bend as SsQ
-import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
-import ../../../Native/impl.bend as Nt
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ./sim_flat.bend as SfQ
 import ../../../Runtime/proofs/arr_spec.bend as A
@@ -18,9 +18,9 @@ import ../../../Runtime/proofs/gc_steps.bend as Gt
 import ./sim_heap.bend as ShQ
 import ./walk_row.bend as RwQ
 import ../../../Flow/impl.bend as Fl
-import ../rel.bend as Re
 import ../sim_make.bend as Sm
 import ../../../Runtime/proofs/arr_new.bend as Aw
+import ../rel.bend as Re
 
 def Next(+own9: Ow.Own, +x: Ss.Fix, +h: Ss.Here, +k: Ss.Here) -> Data:
   Gc.And(SsQ.Here.live(own9, x, k), SsQ.Here.after(own9, 0n, h, k))

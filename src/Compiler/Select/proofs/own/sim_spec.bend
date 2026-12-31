@@ -5,10 +5,10 @@ import ../sim_spec.bend as Me9
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../../../Native/impl.bend as Nt
-import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Runtime/proofs/arr_hold.bend as Ah
-import ../rel.bend as Re
+import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Flow/impl.bend as Fl
+import ../rel.bend as Re
 import ../../impl.bend as Sl
 
 def Here.live(+own9: Ow.Own, x: Me9.Fix, h: Me9.Here) -> Data:

@@ -10,8 +10,8 @@ import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ../tree_run.bend as Me9
 import ../../../Flow/impl.bend as Fl
-import ../../../Runtime/impl.bend as Rt
 import ../tree_kit.bend as Tk
+import ../../../Runtime/impl.bend as Rt
 import ../sim_node.bend as Nd
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/gc_steps.bend as Gt

@@ -2,18 +2,18 @@
 
 import Base
 import ../rt_split.bend as Me9
-import ../../../Native/impl.bend as Nt
-import ../../../../Shared/proofs/kit.bend as K
-import ../../../Runtime/proofs/gc_heap.bend as Hp
-import ../../../Runtime/impl.bend as Rt
 import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../../../Runtime/proofs/gc_ensure.bend as En
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/gc_fits.bend as Ft
+import ../../../Runtime/proofs/gc_ensure.bend as En
+import ../../../Runtime/impl.bend as Rt
+import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./rt_links.bend as RlQ
-import ../sim_spec.bend as Ss
-import ../../../../Book/impl.bend as Bk
 import ../../../Flow/impl.bend as Fl
+import ../../../../Book/impl.bend as Bk
+import ../sim_spec.bend as Ss
 import ./sim_spec.bend as SsQ
 import ../rel.bend as Re
 import ./sim_heap.bend as ShQ
@@ -21,8 +21,8 @@ import ../sim_pt.bend as Sp
 import ./rt_kit.bend as RkQ
 import ../rt_links.bend as Rl
 import ../sim_run.bend as Sr
-import ../sim_good.bend as Sg
 import ../rt_kit.bend as Rk
+import ../sim_good.bend as Sg
 import ../sim_arm.bend as Sm
 import ../../../Runtime/proofs/gc_layout.bend as Y
 import ../../../../Shared/proofs/nums.bend as Nu
@@ -35,9 +35,9 @@ import ../sim_heap.bend as Sh
 import ./sim_node.bend as NdQ
 import ../sim_node.bend as Nd
 import ../sim_array.bend as Sy
-import ../sim_flat.bend as Sf
-import ../../../Runtime/proofs/arr_spec.bend as A
 import ../../../Runtime/proofs/arr_hold.bend as Ah
+import ../../../Runtime/proofs/arr_spec.bend as A
+import ../sim_flat.bend as Sf
 import ./sim_array.bend as SyQ
 import ../sim_open.bend as Op
 import ../../../Flow/proofs/view.bend as Fv

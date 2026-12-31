@@ -6,11 +6,11 @@ import ./sim_spec.bend as SsQ
 import ./sim_test.bend as StQ
 import ./sim_end.bend as SnQ
 import ../sim_pt.bend as Sp
+import ../../../Flow/impl.bend as Fl
 import ../../../Native/impl.bend as Nt
-import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../sim_val.bend as Sv
-import ../../../Flow/impl.bend as Fl
+import ../sim_spec.bend as Ss
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./sim_heap.bend as ShQ
 import ./sim_val.bend as SvQ
