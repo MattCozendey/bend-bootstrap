@@ -1,5 +1,19 @@
 STATE OF THE TRACK CODEC (branch wip/codec), newest first
 ================================================================
+A COLLECTION OF A ROLE (collect.bend; P = src/Targets/shared/roles/proofs)
+- The collector's own lemmas ask only for the collector's functions (gc_core.bend) and not for Rt.alloc and Rt.collect, so they hold for a role. A collection keeps every word before the nursery (gc_lows.bend: Low; at the end Ti.Stays,
+  the words from 2 on, since a sweep changes word 1), and its roots are in the old space after it (Low.rooted). Rt.copy to a lower address: gc_back.bend.
+- Order of the files: collect_run (save and load of the roots), collect_heap (the memory: Rooted before, After, Moved), collect_mid (from the save to the load, with the call of Rt.tidy), collect_keeps (the two calls of the runtime: Out),
+  collect_does (the first call; both.of joins it all), collect_role (Fun.collect: collect.run; Fun.alloc: alloc.run), collect_start (Fun.start: role.run, first.run), collect_pure (all that with the relation of arr_hold.bend),
+  collect_table (T.Table after it), collect_talk (with Table of talk_held.bend: the same ss before and after). collect_main and collect_work: the functions of the runtime of each role, by their places.
+- What to use: collect_talk.collect.run and collect_talk.alloc.run; core, start and collect of collect_main or collect_work.
+- collect.run is about the code after `first`, up to `on`: P holds for the result when it holds for the end without memory (Full) and for the run of `on` (Goes), which gets the new heap (New) and its locals: Ls2 of the function's locals, and the words at b.
+- Premises: Room (the slots end where the nursery starts, 32 <= the values, n + 1 + the slots <= 1,048,576); Ck.Spans (Reg.from is an address <= Reg.top <= the end; each collection gives it again); Heap with the steps k (Ti.Much).
+  The value of slots() is nowhere in them. Only for Lim.none: the runtime's bound for Lim.most counts at most 40 roots.
+- NOT in it: what Mark.off, Collect.first and Alloc.first do before, and Mark.set and Collect.then after; the lemmas take them as they are.
+- The whole book with all of it: 111,324 of 111,324 defs found by our own solver (THREADS=2, FRESH=1).
+- collect_talk.bend makes no book alone (template main.fine~memory, as own_*): judge it in the whole book. A file that imports main.bend or worker.bend takes about 3 min with check.ts, nearly all of it for the two roles.
+
 SINCE THE MOVE TO A MACHINE OF ITS OWN (this part rules over the older text below)
 - Merged e603c66d. Seed 64 of the writer runs passed, all 150 cases: 140 in tests of ten, ten as tests of one case (the ten together are too large for the solver).
 - block.write and block.writes are PROVEN: P/block_write.bend, laws in P/block_laws.bend with the text they had.

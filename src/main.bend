@@ -118,6 +118,9 @@ import ./Targets/shared/roles/proofs/block_write.bend as RolesBlockWrite
 import ./Targets/shared/roles/proofs/offer_count.bend as RolesOfferCount
 import ./Targets/shared/roles/proofs/block_read.bend as RolesBlockRead
 import ./Targets/shared/roles/proofs/row_free.bend as RolesRowFree
+import ./Targets/shared/roles/proofs/collect_talk.bend as RolesCollectTalk
+import ./Targets/shared/roles/proofs/collect_main.bend as RolesCollectMain
+import ./Targets/shared/roles/proofs/collect_work.bend as RolesCollectWork
 import ./Targets/shared/roles/proofs/cut_names.bend as RolesCutNames
 import ./Targets/shared/roles/proofs/cut_quiet.bend as RolesCutQuiet
 import ./Targets/shared/roles/proofs/more_run.bend as RolesMoreRun

@@ -62,3 +62,11 @@ def table.of(+xs: T.Slots(), +j: Nat, +c: Nat, +m: Ws(), +n: Ws(), t: T.Table(xs
   +kv = {L.lin([k, j, c], L.P{L.V{0n}, L.P{L.C{2n}, L.V{1n}}}, L.P{L.P{L.C{2n}, L.V{1n}}, L.V{2n}}, [L.F{L.V{0n}, L.V{2n}}], (lc, Unit{}), {==}) : Sp.Le(Nat.add(k, 2n+j), v)}
   ((%Equal.sym(Nat, T.Len(Ch.Moved(xs, n, v)), k, e) : T.Used(n, _); Equal.trans(Nt.Wd, Nt.Mem.get(n, 31n), Nt.Mem.get(m, 31n), Nt.Wd.num{k}, low.word(s, m, n, 29n, low, h), us)),
     ((%Equal.sym(Nat, T.Len(Ch.Moved(xs, n, v)), k, e) : Sp.Le(_, c); lc), Ch.moved.has(xs, m, n, 2n+j, v, low.part(s, m, n, j, k, kv, h), hs)))
+
+# the same for any address a past the first two words
+def table.back(+xs: T.Slots(), +c: Nat, +m: Ws(), +n: Ws(), +a: Nat, +two: Sp.Le(2n, a), t: T.Table(xs, m, a, c), low: Sp.Le(32n, Nat.add(a, c)), h: Ck.Lows(Ss.Slots{a, c}, m, n)) -> T.Table(Ch.Moved(xs, n, Nat.add(a, c)), n, a, c):
+  +j = Nat.sub(a, 2n)
+  +e = {K.le.sub(2n, a, two) : {2n+j == a : Nat}}
+  +o = {Equal.sym(Nat, 2n+j, a, e) : {a == 2n+j : Nat}}
+  %e : T.Table(Ch.Moved(xs, n, Nat.add(_, c)), n, _, c)
+  table.of(xs, j, c, m, n, (%o : T.Table(xs, m, _, c); t), (%o : Sp.Le(32n, Nat.add(_, c)); low), (%o : Ck.Lows(Ss.Slots{_, c}, m, n); h))
