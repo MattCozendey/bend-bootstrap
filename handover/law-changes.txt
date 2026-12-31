@@ -105,6 +105,21 @@ F. WHAT A LANE THAT WORKS HAS (src/Targets/Spirv/Build/proofs/lanes_lane.bend)
          Backs is as before: there the place is parked and the word 17 is 0.
     Judged with it, 0 refused: lanes_lane 3491 found, lanes_lane_quiet 4347, lanes_left_law 5173, lanes_away_law 5191, lanes_ends_on 1609, lanes_joins_law 5755, lanes_own_law 4469, lanes_joins_after 6082,
     lanes_lane_proof 4118, lanes_enter_decides 7629, lanes_ended_law 4950, lanes_left_read_law 5818, lanes_stay_lane 4161, lanes_turn_fails 3538, lanes_fails_law 3932. No whole book is judged.
+ F2 L.Turn.law and L.Lane.law (lanes_lane.bend): MORE IS ASKED, the bound of the turns of a call
+    old  no premise on Here.most
+    new  Bounds(h) = Hp.Ex(Nat, t => Gc.And(Tn.Big(t), {Here.most(h) == Tn.Most(t) : Nat})), behind Gc.Le(1n+Here.l(h), M.Turn.w(Here.t(h))) in both. Tn is lanes_most_turns.bend
+    Why: Here.most was any number, though its comment said that no call takes more turns. With most = 0 the first lane has 1 turn left before and after a turn in its call (We.Left), and with the program alone nothing else of
+    Went falls. FACT stuck of lanes_inside_most.bend: First.went is empty there, for each call and each number of turns so far. So Turn.law of the kind plain had no proof for such a lane.
+    L.Lane.law speaks of each Here too, so it asks for the same: who uses it picks the number. No text has used it so far; Lane.law of lanes_main.bend has no such number and is as it was.
+    Who gives it: lanes_x2.bend picks Calls() = Tn.Most(Words.most()) for each call. FACT calls of lanes_inside_most.bend gives Bounds from it. The number must stay a name there (most, with an equation): the solver can not write it out.
+    Judged with it, 0 refused: lanes_inside_most 1184, lanes_lane_proof 4128, lanes_fails_law 3942, lanes_joins_after 6089, lanes_lane_call 3467, lanes_lane_quiet 4345. No whole book is judged.
+ F3 Sound, a clause of Knows (lanes_lane.bend): MORE IS SAID of the word 0 of the slice, the status, while the lane works. No other law gets less from it.
+    old  {Is(Ma.Eq(Sh.Exp.at{0, G.K(0)}, G.K(6)), n, x) == False{} : Bool}      (it is not 6)
+    new  {Is(Sh.Exp.at{0, G.K(0)}, n, x) == False{} : Bool}                     (it is 0)
+    Why  Went asks for steps of N.Turned, and N.Turned asks for a status of 0 before the turn. The old text allows a lane that works with a status of 4: then a turn that makes a value is no step, and Goes has no proof.
+         Such a state is not real: each write of another number than 0 is a stop (Run is 0 behind it) or the end of Group.end, and a dispatch starts with 0 (M.Ready). Found by reading the code, not by a run.
+    Judged with it, 0 refused: lanes_first_knows 1688, lanes_own_vars 1663, lanes_ends_on 1608, lanes_lane_ends 1491, lanes_owner_has 1301, lanes_lane_quiet 4351, lanes_joins_after 6093,
+    lanes_fails_law 3943, lanes_enter_decides 7629, lanes_ended_law 4950, lanes_away_law 5191. No whole book is judged.
 
 G. THE STATE BEHIND A JUMP (src/Targets/Spirv/Build/proofs/lanes_lane_call.bend)
  G1 Start.now, the task of the lane at the start of the call that it goes on with: the memory that the lane sees has a name of its own.
@@ -133,3 +148,20 @@ H. A LANE THAT DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.bend)
          wants it. So each offer that somebody had is had still, and no offer gets free. No write changes a size.
     Judged with it, 0 refused: lanes_lane 3493 found, lanes_left_law 5174, lanes_left_read_law 5819, lanes_ended_law 4951, lanes_enter_runs 7058, lanes_enter_decides 7630, lanes_away_law 5192, lanes_lane_proof 4120,
     lanes_stay_lane 4163, lanes_decide_enter 1908, lanes_decide_rests 4637. No whole book is judged.
+
+I. A LANE AND THE MARKS OF Rt.scan AND Rt.slide
+ I1 Begins of src/Targets/Spirv/Build/proofs/lanes_ways.bend, a premise of Ways.law and what it gives at a stop; Given of lanes_turns.bend, the premises of Turns.law: MORE IS ASKED
+    old  Begins = Gc.And(Ls.Stands(ev, st, v), Gc.And(I.Env.pe(ev, v), ..))                                     Given = Gc.And(Stands(..), Gc.And(Tr.Track(..), Sy.Hosted(..)))
+    new  Begins = Gc.And(Ls.Stands(ev, st, v), Gc.And(Fresh(f, two, v), Gc.And(I.Env.pe(ev, v), ..)))            Given = Gc.And(Gc.And(Stands(..), Fresh(g, c, v)), Gc.And(Tr.Track(..), Sy.Hosted(..)))
+         Fresh: f, or the function of the call c, is not Rt.scan or Rt.slide (is_bulk is False), and N.Scan.none: the words 96 and 97 of the links are 0.
+    Why the first part: with f = Rt.scan the law was false. A heap with one cell to move: the code of Rt.scan starts at 6, 7 and 9 in Native, and the turns with the mark leave its place at 7, 7, 11 and 12. So no way of the lane
+         stops where Native is after two rounds. FACTS native1, native2, turn1 to turn4 of Link/proofs/scan_rounds.bend. A lane starts at the function of a call, which is never one of the two.
+    Why the second part: when the word 97 is not 0 at the start of a scan, the first marked turn goes on with an old scan and copies a word over another one, which Native does not do. FACT stale there: the word 8 gets the word 5.
+         The state has N.Scan.none beside each call.
+ I2 Arrives and Ends of lanes_turns.bend, Far of lanes_ways.bend: MORE IS SAID
+    new  Arrives says Fresh for the next call, and that the last act of the way is a turn with no mark (Tr.Ends.turn). Ends says N.Scan.none at the end. Far says Tr.Ends.turn for a stop.
+    Not taken: "no sure jump on the way to the next call" (Tr.Jumps(False) in Calm.at). By reading: it is false as Nexts.all stands. Next.call allows functions that make no frame before the last one, so a block that goes to a def,
+         which goes to another one, has a sure jump on the way.
+    Not taken: a clause for a lane from 1 on whose block makes an array. There is no text for it yet.
+    Judged with I1 and I2, 0 refused: lanes_ways, lanes_turns, lanes_runs, lanes_meets, lanes_says, lanes_kept_rule, lanes_stands_first, lanes_stands_piece, lanes_stands_now, lanes_turns_real, lanes_link,
+    lane_run_way, lane_done_way and lane_alloc_way in one book, 22347 found. Both laws are open. No whole book is judged.

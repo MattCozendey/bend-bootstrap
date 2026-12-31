@@ -126,29 +126,33 @@ def Asks(+vs: List<&2, U32>, +m: Mm.Buffers) -> Bool:
 def Looks(+vs: List<&2, U32>, +m: Mm.Buffers) -> Bool:
   Ls.Touches.pages(Turn.touches(vs, m)) || Asks(vs, m)
 
-# the words 34 and 35 say how many pages the memory has
-def Told.at(b: Maybe<&2, Mm.Buffer>, x: U32, y: U32) -> Bool:
+# the words 34 and 35 say how many pages the memory has, a number below 65536: else two numbers give one size
+def Told.at(b: Maybe<&2, Mm.Buffer>, +x: U32, y: U32) -> Bool:
   match b:
     case None{}:
       False{}
     case Some{d}:
-      U32.is_eq(Mm.Buffer.size(d), U32.mul(x, 16384)) && U32.is_eq(y, 0)
+      U32.is_lt(x, 65536) && (U32.is_eq(Mm.Buffer.size(d), U32.mul(x, 16384)) && U32.is_eq(y, 0))
 
 def Told(+m: Mm.Buffers) -> Bool:
   Told.at(Mm.Buffers.at(m, 1), Sv.Spirv.control(m, 34), Sv.Spirv.control(m, 35))
 
+# a turn that asks for pages does not read how many there are: when others got pages for the memory since the program wrote its number, the lane has more than this number says
+def Turn.dry(+vs: List<&2, U32>, +u: Mm.Buffers, +most: U32) -> Bool:
+  Bool.not((Asks(vs, u) && M.Gives(most)) && Ls.Touches.pages(Turn.touches(vs, u)))
+
 # a turn that looks finds the right number there, and it does not read the answer of the host too. u: the buffers of the turn
 def Turn.told(+vs: List<&2, U32>, +m: Mm.Buffers, +u: Mm.Buffers, +most: U32) -> Bool:
-  Bool.not(Looks(vs, m) && M.Gives(most)) || (Told(m) && Pg.Touches.may(Turn.two(vs), Turn.touches(vs, u)))
+  Bool.not(Looks(vs, m) && M.Gives(most)) || (Told(m) && (Pg.Touches.may(Turn.two(vs), Turn.touches(vs, u)) && Turn.dry(vs, u, most)))
 
 # A turn that reads how many pages the arrays have finds the right number too, with the host of many lanes: after a question for arrays the lane has the answer in the word 38 before the program put it there (Owner.start of
 # ../../group.bend)
-def Counted(b: Maybe<&2, Mm.Buffer>, x: U32) -> Bool:
+def Counted(b: Maybe<&2, Mm.Buffer>, +x: U32) -> Bool:
   match b:
     case None{}:
       False{}
     case Some{d}:
-      U32.is_eq(Mm.Buffer.size(d), U32.mul(x, 16384))
+      U32.is_lt(x, 65536) && U32.is_eq(Mm.Buffer.size(d), U32.mul(x, 16384))
 
 def Turn.counts(+vs: List<&2, U32>, +u: Mm.Buffers, +most: U32) -> Bool:
   Bool.not(Ls.Touches.arrays(Turn.touches(vs, u)) && M.Gives(most)) || Counted(Mm.Buffers.at(u, 2), Sv.Spirv.control(u, 38))
@@ -206,7 +210,7 @@ def Idle(gives: Bool, c: M.Cfg) -> M.Cfg:
 def After(st: U32, c: M.Cfg, +most: U32) -> M.Cfg:
   match st:
     case 0:
-      Idle(M.Gives(most), c)
+      Idle(M.Shared(most), c)
     case _:
       c
 

@@ -1,8 +1,9 @@
 # The bound of the turns of a call has to be one
 # ==============================================
 #
-# Here of ./lanes_lane.bend has a number most, of which its laws say nothing. When it is less than the turns that the first lane has made in its call, one more turn is no progress for Went (./lanes_went.bend): with the program alone,
-# and no step of Flow, First.went has nothing that falls. So Turn.law of lanes_lane.bend is false for a small most: FACT stuck, with most 0.
+# Here of ./lanes_lane.bend has a number most, and the laws of a turn ask that no call takes more turns (Bounds). When it is less than the turns that the first lane has made in its call, one more turn is no progress for Went (./lanes_went.bend): with the program alone,
+# and no step of Flow, First.went has nothing that falls. So Turn.law of lanes_lane.bend was false for a small most: FACT stuck, with most 0. FACT calls: the number that
+# ./lanes_x2.bend picks meets Bounds.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -12,6 +13,11 @@ import ../../Model/shared/memory.bend as Mm
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_went.bend as We
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ./lanes_most_turns.bend as Tn
+import ./lanes_main.bend as M
+import ./lanes_lane.bend as L
+import ./lanes_x2.bend as X
 
 def irr(n: Nat, h: Gc.Le(1n+n, n)) -> Empty:
   match n h:
@@ -63,3 +69,16 @@ def rest(+bl: S.Blocks(), +two: Nat, +c: Ss.Call, +bs: Mm.Buffers, h: Rest(bl, t
 def stuck(+bl: S.Blocks(), +two: Nat, +c: Ss.Call, +n: Nat, +x: Bool, +y: Bool, +bs: Mm.Buffers,
   h: We.First.went(bl, two, 0n, N.Alone(c, None{}), We.Left(0n, N.Far.on{n, x}), bs, N.Alone(c, None{}), We.Left(0n, N.Far.on{1n+n, y}), bs)) -> Empty:
   rest(bl, two, c, bs, lex(We.Before(two, N.Alone(c, None{}), bs), Rest(bl, two, N.Alone(c, None{}), bs), h))
+
+# THE BOUND THAT IS THERE: the number that lanes_x2.bend picks for each call (Calls) meets Bounds of ./lanes_lane.bend, whatever the lane is
+# -------------------------------------------------------------------------------------------------------------------------------------
+
+def calls.of(h: Hp.Ex(Nat, t => Tn.Big(t)), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +a: S.All, +j: N.Far, +bs: Mm.Buffers) -> L.Bounds(L.Here{t, d, l, w0, Tn.Most(X.Words.of(h)), a, j, bs}):
+  match h:
+    case (+m, b):
+      (m, (b, {==}))
+
+# most is a name here: the number itself is too large to write out
+def calls(+most: Nat, e: {Tn.Most(X.Words.of(Tn.big())) == most : Nat}, +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +a: S.All, +j: N.Far, +bs: Mm.Buffers) -> L.Bounds(L.Here{t, d, l, w0, most, a, j, bs}):
+  %e : L.Bounds(L.Here{t, d, l, w0, _, a, j, bs})
+  calls.of(Tn.big(), t, d, l, w0, a, j, bs)

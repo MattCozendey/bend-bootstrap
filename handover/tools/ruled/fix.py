@@ -53,7 +53,7 @@ def change(m,k,p):
         p=re.sub(r'(?m)^  ins: An\.step_Ins',r'  +ins: An.step_Ins',p)
     if m=='grow':
         # a turn that reads how many pages there are
-        if k in('TurnQ','ask.turn'): p=p.replace('Pa.step_Turns(','Qr.Turns.pages(ru, ').replace('Aa.step_Turns(','Qr.Turns.arrays(ru, ').replace('S.Turns(','Qr.Turns(ru, ')
+        if k in('TurnQ','ask.turn','ask.turn.dry'): p=p.replace('Pa.step_Turns(','Qr.Turns.pages(ru, ').replace('Aa.step_Turns(','Qr.Turns.arrays(ru, ').replace('S.Turns(','Qr.Turns(ru, ')
         p=p.replace('Pa.tests_turn(1, ','Qo.less.pages(ru, ').replace('Aa.tests_turn(1, ','Qo.less.arrays(ru, ')
         i=0
         while True:
