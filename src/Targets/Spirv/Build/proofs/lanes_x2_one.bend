@@ -480,3 +480,27 @@ def out.stops(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, 
 
 def sure.fair(+q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +f: Nat, sure: Sure0(q, i, rs, free, pages, f)) -> Judge(q, i, rs, free, Sv.Spirv.most(pages), f):
   +oks => al => K.p2.snd({Rf.End.is_more(Low(f, q, i, rs, U32.to_nat(Sv.Spirv.most(pages)), oks)) == False{} : Bool}, Fair(q, i, rs, free, Low(f, q, i, rs, U32.to_nat(Sv.Spirv.most(pages)), oks)), sure(oks)(al))
+
+# The pages of the start
+# ----------------------
+
+# a run with fewer pages than the start needs ends for want of memory, and does not say a trace
+def pages.if(b: Bool, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +tr: Se3.Session.Trace, +f0: Nat, +e: {Nat.is_le(Rt.Start.pages(~Tune.layout()), U32.to_nat(Sv.Spirv.most(pages))) == b : Bool}, +g: {Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), Nil{}) == Nu.Trace.end(tr) : Nt.End}) -> {b == True{} : Bool}:
+  match b e:
+    case True{} _:
+      {==}
+    case False{} +e0:
+      Equal.trans(Bool, False{}, is_memory(Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), Nil{})), True{}, Equal.sym(Bool, is_memory(Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), Nil{})), False{}, (%Equal.sym(Nt.End, Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), Nil{}), Nu.Trace.end(tr), g) : {is_memory(_) == False{} : Bool}; trace.memory(tr))),
+        Equal.cong(Nt.End, Bool, x => is_memory(x), Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), Nil{}), Nt.End.memory{}, Ss.prog.run.short(Src(X.Joined(n, ds, hs)), f0, i, rs, U32.to_nat(Sv.Spirv.most(pages)), Nil{}, e0)))
+
+def pages.of(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +tr: Se3.Session.Trace, h: Mo.Enough(Sl.Prog.source(~Tune.layout(), ~Tune.limits(), R.Prog(n, ds, hs)), i, rs, pages, tr)) -> Li.Le(Rt.Start.pages(~Tune.layout()), U32.to_nat(Sv.Spirv.most(pages))):
+  match h:
+    case Tuple{+f0, +g}:
+      pages.if(Nat.is_le(Rt.Start.pages(~Tune.layout()), U32.to_nat(Sv.Spirv.most(pages))), n, ds, hs, i, rs, pages, tr, f0, {==}, Equal.trans(Nt.End, Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), Nil{}), Mo.Low(f0, R.Prog(n, ds, hs), i, rs, pages, Nil{}), Nu.Trace.end(tr), low.is(R.Prog(n, ds, hs), f0, i, rs, pages, Nil{}), g))
+
+# LEMMA: a driver with the memory that the law asks for has the pages of the start
+def pages.free(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), h: X.Ample(ds, i, rs, pages)) -> Li.Le(Rt.Start.pages(~Tune.layout()), U32.to_nat(Sv.Spirv.most(pages))):
+  match h:
+    case Tuple{+p, Tuple{+ns, Tuple{+tr, Tuple{+rd, Tuple{+g, +big}}}}}:
+      +h2 = {(%rd : {Se3.Session.gives.of(_, ns, i, rs) == Some{tr} : Maybe<&2, Se3.Session.Trace>}; g) : {Se3.Session.gives.of(Some{ds}, ns, i, rs) == Some{tr} : Maybe<&2, Se3.Session.Trace>}}
+      pages.of(n, ds, hs, i, rs, pages, tr, Mo.enough(n, ds, hs, hk, ok, i, rs, ns, tr, pages, h2, Mo.big.drop(Pg.Form.size.defs(ds), Se3.Session.largest.of(Some{ds}, ns, i, rs), Nms.n16777216(), Ls.Pages(pages), big.of(ds, p, i, rs, ns, pages, rd, big))))
