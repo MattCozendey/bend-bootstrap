@@ -6,6 +6,8 @@ import ../../../../Shared/tree.bend as Tr
 import ../../role.bend as Ro
 import ../../link.bend as L
 import ./inv.bend as I
+import ./atoms.bend as At
+import ../../../../Shared/proofs/taut.bend as Tt
 
 def none.Qa(s: L.Side, -k: U32) -> {I.in_queue(I.answers(L.Side.news(L.Side.unheard(s))), k) == False{} : Bool}:
   match s:
@@ -69,3 +71,27 @@ def near.at(w: L.Who, h: {Bool.not(L.Who.is_same(w, L.Who.out{})) == True{} : Bo
       {==}
     case L.Who.out{}:
       h
+
+# with other calls to look at
+def look.names(s: L.Side, -cs: L.Us(), -more: L.Us(), -j: U32) -> {I.has(I.Wait.names(L.Side.wait(L.Side.with_wait(s, L.Wait.named{cs, more}))), j) == I.has(cs, j) : Bool}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def look.wakes(s: L.Side, -cs: L.Us(), -more: L.Us(), -j: U32) -> {I.has(I.Wait.wakes(L.Side.wait(L.Side.with_wait(s, L.Wait.named{cs, more}))), j) == I.has(more, j) : Bool}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def look.user(s: L.Side, -cs: L.Us(), -more: L.Us()) -> {I.is_user(L.Side.wait(L.Side.with_wait(s, L.Wait.named{cs, more}))) == False{} : Bool}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def look.same(+l: L.Link, +w: L.Who, +cs: L.Us(), +wake: L.Us(), +j: U32, h: {L.Side.wait(L.Link.side(l, w)) == L.Wait.named{cs, wake} : L.Wait}) -> {Tt.same(I.s.named(l, w, j), I.has(cs, j)) == True{} : Bool}:
+  %Equal.sym(L.Wait, L.Side.wait(L.Link.side(l, w)), L.Wait.named{cs, wake}, h) : {Tt.same(I.has(I.Wait.names(_), j), I.has(cs, j)) == True{} : Bool}
+  At.same.refl(I.has(cs, j))
+
+def look.none(+l: L.Link, +w: L.Who, -cs: L.Us(), -wake: L.Us(), h: {L.Side.wait(L.Link.side(l, w)) == L.Wait.named{cs, wake} : L.Wait}) -> {Bool.not(I.s.waits_user(l, w)) == True{} : Bool}:
+  %Equal.sym(L.Wait, L.Side.wait(L.Link.side(l, w)), L.Wait.named{cs, wake}, h) : {Bool.not(I.is_user(_)) == True{} : Bool}
+  {==}
