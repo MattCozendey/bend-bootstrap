@@ -233,21 +233,6 @@ def Sized(lq: Sp.Lim, +ys: Spots(), +n: Nat, +b: Nat, +t: Nat) -> Data:
     case Sp.Lim.most{_, _}:
       Sp.Le(Nat.add(Mk.Size(ys), Nat.add(n, b)), t)
 
-def ne.sym(a: Nat, b: Nat) -> {Nat.is_eq(a, b) == Nat.is_eq(b, a) : Bool}:
-  match a b:
-    case 0n 0n:
-      {==}
-    case 0n 1n+_:
-      {==}
-    case 1n+_ 0n:
-      {==}
-    case 1n+p 1n+q:
-      ne.sym(p, q)
-
-def ne.up(+b: Nat, +s: Nat, h: Sp.Le(1n+s, b)) -> {Nat.is_eq(b, s) == False{} : Bool}:
-  %ne.sym(s, b) : {_ == False{} : Bool}
-  K.lt.ne(s, b, K.le.lt(s, b, h))
-
 # the same premises when the old space is where it was: it starts past the start of the memory of one lane, and there are no gaps. Nothing here names M.Dest
 def Young.there(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +m0: Words(), +m: Words(), +cs: Spots(), +us: Words(), +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +r: Nat, +b: Nat, +t: Nat, +full: Nat, +end: Nat) -> Data:
   +q = {R.Places{start, lim, o} : R.Places}
@@ -257,7 +242,7 @@ def Young.there(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp
         Sp.And(Sp.And(W.Outside(ks, o, Most(g)), Sp.And(Sh.Cells(ks), Sh.High(ks))), Sp.And(Sh.Stays(ks, m0, m), Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Sh.Sees.list(xs, m, Nil{}, cs, ks, r)))))))))))))))))
 
 def dest.young(+y: Rt.Layout, +b: Nat, +h: Sp.Le(1n+Rt.Layout.start(y), b)) -> {M.Dest(y, b) == b : Nat}:
-  %Equal.sym(Bool, Nat.is_eq(b, Rt.Layout.start(y)), False{}, ne.up(b, Rt.Layout.start(y), h)) : {Bool.pick(Nat, _, Rt.Layout.old(y), b) == b : Nat}
+  %Equal.sym(Bool, Nat.is_eq(b, Rt.Layout.start(y)), False{}, Lm.ne.up(b, Rt.Layout.start(y), h)) : {Bool.pick(Nat, _, Rt.Layout.old(y), b) == b : Nat}
   {==}
 
 def olds.if(c: Bool, +b: Nat, +o: Nat, e: {Nat.is_eq(b, o) == c : Bool}) -> {Bool.pick(Nat, c, b, o) == o : Nat}:
