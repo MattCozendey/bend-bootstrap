@@ -563,6 +563,9 @@ import ./Targets/Spirv/Machine/proofs/pass_slice.bend as MachinePassSlice
 import ./Targets/Spirv/Machine/proofs/took_need.bend as MachineTookNeed
 import ./Targets/Spirv/Machine/proofs/took_shader.bend as MachineTookShader
 import ./Targets/Spirv/Machine/proofs/wait_valid.bend as MachineWaitValid
+import ./Compiler/Select/proofs/own/all.bend as SelectOwnAll
+import ./Targets/Spirv/Build/proofs/lane/all.bend as SpirvLaneAll
+import ./Targets/Spirv/Build/proofs/lane_law.bend as SpirvLaneLaw
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)

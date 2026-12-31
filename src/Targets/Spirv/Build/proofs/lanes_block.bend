@@ -1,7 +1,7 @@
 # A call of a lane goes on by Flow: the statements
 # ================================================
 #
-# UNFINISHED: definitions and statements only. N.Lane.goes says of a lane that it was at the call c, j turns ago. What a lane comes to next stands on two laws, and neither has a proof or an owner yet.
+# N.Lane.goes says of a lane that it was at the call c, j turns ago. What a lane comes to next stands on two laws. Block.law is proven in lane_law.bend; Turns.law is UNFINISHED: the statement only.
 #   Block.law   the function of the call runs in Native, in the memory of a lane, up to the next call d, as Flow does. The law `block` of ../../../../Compiler/Select/proofs/sim_spec.bend says this
 #               for a memory with the places of Rt.Layout and no shown cell. A lane has places of its own, cells that are shown, frames that it watches, and the collector of
 #               ../../../../Compiler/Runtime/lanes.bend
@@ -16,6 +16,7 @@ import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/lanes.bend as Rl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Runtime/proofs/gc_went.bend as Gw
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Compiler/Runtime/proofs/arr_kept.bend as Ak
 import ../../../../Compiler/Runtime/proofs/arr_spec.bend as A
@@ -32,6 +33,7 @@ import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ../../../../Compiler/Select/proofs/sim_round.bend as Rd
 import ../../Model/shared/memory.bend as Mm
 import ../../Link/proofs/rel.bend as Lr
+import ./lane_named.bend as Nm
 import ./lanes_apart.bend as Ap
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
@@ -131,8 +133,62 @@ def Kept(p: Where, +c: Ss.Call, +zs: Gc.Tree, +i: Nat) -> Data:
     case Where{_, _, _, _, +k, _}:
       Gc.Alt({i == Gc.Tree.count(zs) : Nat}, {i == Lq.Keep(k, Gc.Tree.count(Ss.Call.trees(c)), Gc.Tree.count(zs)) : Nat})
 
+# The same cells
+# --------------
+#
+# The machine compares pointers to frames, so the trees are not enough: the next call has the cells of the frames that waited. ss: how a collection moved the pointers, and nothing when there was none
+
+# the word w of a frame, and those of the n frames below it
+def Downs(n: Nat, +m: Words(), +w: Nt.Wd) -> Words():
+  match n:
+    case 0n:
+      [w]
+    case 1n+p:
+      Con{w, Downs(p, m, N.Frame.next(m, w))}
+
+def Moved(+ss: Gw.Steps(), ws: Words()) -> Words():
+  match ws:
+    case Nil{}:
+      Nil{}
+    case Con{+w, rest}:
+      Con{Gw.Steps.word(ss, w), Moved(ss, rest)}
+
+# the frames that wait while the function of the call c runs, and the word of the first one: a frame that gets its value is taken
+def Call.below(c: Ss.Call) -> S.Frames():
+  match c:
+    case Ss.Call.done{_}:
+      Nil{}
+    case Ss.Call.block{_, _, _, fs}:
+      fs
+    case Ss.Call.eval{_, fs}:
+      fs
+    case Ss.Call.apply{_, _, _, fs}:
+      fs
+    case Ss.Call.call{_, _, _, _, fs}:
+      fs
+
+def Call.under(c: Ss.Call, +m: Words(), +w: Nt.Wd) -> Nt.Wd:
+  match c:
+    case Ss.Call.block{_, Fl.Way.frame{}, _, _}:
+      N.Frame.next(m, w)
+    case _:
+      w
+
+def Len(fs: S.Frames()) -> Nat:
+  List.length(&2, Fl.Frame, fs)
+
+# from the call c in the memory m to the call d in the memory n: the i watched words point to the same cells as before, and so do the frames of d where those that waited are
+def Same.cells(+ws0: Nat, +i: Nat, +c: Ss.Call, +ws: Words(), +m: Words(), +d: Ss.Call, +us: Words(), +n: Words()) -> Data:
+  Hp.Ex(Gw.Steps(), ss => Gc.And(Gc.Le(Len(Call.below(c)), Len(S.Call.frames(d))), Gc.And({Hp.Mem.words(i, n, 1n+ws0) == Moved(ss, Hp.Mem.words(i, m, 1n+ws0)) : Words()},
+    {Downs(Len(Call.below(c)), n, N.Frame.down(Nat.sub(Len(S.Call.frames(d)), Len(Call.below(c))), n, N.Call.word(d, us))) == Moved(ss, Downs(Len(Call.below(c)), m, Call.under(c, m, N.Call.word(c, ws)))) : Words()})))
+
+def Cells.same(p: Where, h: Ss.Here, +i: Nat, +c: Ss.Call, +ws: Words(), +d: Ss.Call, +us: Words(), k: Ss.Here) -> Data:
+  match p h k:
+    case Where{_, _, _, +w, _, _} Ss.Here{+m, _, _, _, _} Ss.Here{+n, _, _, _, _}:
+      Same.cells(w, i, c, ws, m, d, us, n)
+
 def Is.next(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +d: Ss.Call, +j: Nat, +n: Nat, +o: Ss.Go, +ws: Words()) -> Data:
-  Hp.Ex(Ss.Go, o2 => Hp.Ex(Words(), us => Hp.Ex(Ss.Here, k => Hp.Ex(Nat, i => Gc.And(Kept(p, c, zs, i), Calls.at(x, p, h, zs, d, j, o2, us, k, i, n, o, ws))))))
+  Hp.Ex(Ss.Go, o2 => Hp.Ex(Words(), us => Hp.Ex(Ss.Here, k => Hp.Ex(Nat, i => Gc.And(Gc.And(Kept(p, c, zs, i), Cells.same(p, h, i, c, ws, d, us, k)), Calls.at(x, p, h, zs, d, j, o2, us, k, i, n, o, ws))))))
 
 # as Rd.Round.next: Flow gets to a state s, whose next step is the call d
 def Ends.call(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Words()) -> Data:
@@ -157,16 +213,26 @@ def Far.small(far: Maybe<&2, Nat>) -> Data:
     case Some{+n}:
       Gc.Le(n, U32.to_nat(Gc.Pages.most()))
 
-# and in a lane: the most words of roots that a collection may not have (Where.is), as many frames as the watch area has words for, and no flat array in the trees of these frames
+# each tree is that of a frame
+def Watches(zs: Gc.Tree) -> Data:
+  match zs:
+    case Gc.Tree.nil{}:
+      Unit
+    case Gc.Tree.con{Gc.Tree.cell{t, _, _}, rest}:
+      Gc.And({t == Nt.Cell.frame{} : Nt.Cell}, Watches(rest))
+    case _:
+      Empty
+
+# and in a lane: the most words of roots that a collection may not have (Where.is), as many frames as the watch area has words for, which are frames, and no flat array in their trees
 def Where.fine(p: Where, +zs: Gc.Tree) -> Data:
   match p:
     case Where{_, _, _, _, +k, +far}:
-      Gc.And(Gc.Le(k, 24n), Gc.And(Far.small(far), Gc.And(Gc.Le(Gc.Tree.count(zs), 958n), Ak.Pure(zs))))
+      Gc.And(Gc.Le(k, 24n), Gc.And(Far.small(far), Gc.And(Gc.Le(Gc.Tree.count(zs), 958n), Gc.And(Watches(zs), Ak.Pure(zs)))))
 
-# LAW, open: as the law `round` of ../../../../Compiler/Select/proofs/sim_round.bend, for a lane: each call but the last one of a turn runs until the next one, or stops, as Flow does. b: the steps that are enough.
+# LAW, proven in lane_law.bend: as the law `round` of ../../../../Compiler/Select/proofs/sim_round.bend, for a lane: each call but the last one of a turn runs until the next one, or stops, as Flow does. b: the steps that are enough.
 # Nothing is asked of the answers of the engine in h: the next call is for these answers
 def Block.law() -> Type:
-  @+x: Ss.Fix -> @+p: Where -> @+h: Ss.Here -> @+zs: Gc.Tree -> @+c: Ss.Call -> @+ws: Words() -> @+o: Ss.Go -> @+n: Nat -> @+b: Nat -> Ss.Fix.fine(x) -> Fix.lanes(x) -> Where.fine(p, zs) -> Ss.T(Rd.Call.goes(c)) -> {Ss.Call.is_good(c) == True{} : Bool} ->
+  @+x: Ss.Fix -> @+p: Where -> @+h: Ss.Here -> @+zs: Gc.Tree -> @+c: Ss.Call -> @+ws: Words() -> @+o: Ss.Go -> @+n: Nat -> @+b: Nat -> Nm.Fix.fine(x) -> Fix.lanes(x) -> Where.fine(p, zs) -> Ss.T(Rd.Call.goes(c)) -> {Ss.Call.is_good(c) == True{} : Bool} ->
     Lane.tight(x, p, h, zs) -> Lane.all(p, h, Ss.Call.trees(c), ws) -> {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>} -> {Ss.Go.suits(o, c) == True{} : Bool} -> {b == Nat.add(3n, Gc.Steps(Ss.Fix.max(x))) : Nat} ->
       Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Gc.Alt(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))),
         Gc.Alt(Ss.Ends.more(b, n, Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))), Gc.Alt(Ss.Ends.memory(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))),

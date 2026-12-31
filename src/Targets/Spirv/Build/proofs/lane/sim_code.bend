@@ -1,6 +1,7 @@
 # sim_code.bend, for the heap of a program and for that of a lane (Compiler/Runtime/proofs/own_heap.bend). Made by handover/inside/own.py
 
 import Base
+import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ../../../../../Compiler/Select/proofs/own/sim_pt.bend as SpQ
 import ./sim_end.bend as Sn9Q
 import ./sim_op.bend as So9Q
@@ -28,7 +29,7 @@ import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../../Compiler/Select/proofs/valid_fun.bend as Vf
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 
-def code.sim(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), c: Fl.Code, +left: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +fits: Ss.T(Fl.Code.fits(c, left)), +p: Sp.Pt, +at: SpQ.At(own9, x, p, Fl.Code.room(c))) -> Sn9Q.Sim(own9, gs, x, n, c, p):
+def code.sim(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), c: Fl.Code, +left: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +fits: Ss.T(Fl.Code.fits(c, left)), +p: Sp.Pt, +at: SpQ.At(own9, x, p, Fl.Code.room(c))) -> Sn9Q.Sim(own9, gs, x, n, c, p):
   match c:
     case Fl.Code.op{Fl.Op.tup{+q1, +a, +b}, +d}:
       So9Q.sim.tup(own9, gs, x, fine, n, q1, a, b, d, Fl.Code.room(d), p, at, Own9.and.l(Fl.Op.fits(Fl.Op.tup{q1, a, b}), Nat.is_le(Fl.Op.room(Fl.Op.tup{q1, a, b}), left), Own9.and.l(Fl.Op.fits(Fl.Op.tup{q1, a, b}) && Nat.is_le(Fl.Op.room(Fl.Op.tup{q1, a, b}), left), Fl.Code.fits(d, Nat.sub(left, Fl.Op.room(Fl.Op.tup{q1, a, b}))), fits)), +q => +at2 => code.sim(own9, gs, ag, d, Nat.sub(left, Fl.Op.room(Fl.Op.tup{q1, a, b})), x, fine, n, Own9.and.r(Fl.Op.fits(Fl.Op.tup{q1, a, b}) && Nat.is_le(Fl.Op.room(Fl.Op.tup{q1, a, b}), left), Fl.Code.fits(d, Nat.sub(left, Fl.Op.room(Fl.Op.tup{q1, a, b}))), fits), q, at2))

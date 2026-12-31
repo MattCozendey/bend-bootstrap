@@ -12,6 +12,7 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_mem.bend as Me
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ../../../../Compiler/Select/proofs/sim_path.bend as P
 import ../../../../Compiler/Select/proofs/lanes_path.bend as Lp
 import ./lanes_state.bend as T
@@ -40,7 +41,7 @@ def Mid(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +m: Fl.Step, +ws: P.Fs
 
 # from the step m, above the frames ws, a block ends and makes the call d
 def Ends(+bs: P.Bls(), +m: Fl.Step, +ws: P.Fs(), +d: Ss.Call) -> Data:
-  Hp.Ex(Fl.State, u => Gc.And(E.Up(bs, m, Fl.Step.next{u}, ws), Gc.And({Ss.Tail.call(u) == Some{d} : Maybe<&2, Ss.Call>}, P.Over(T.Call.frames(d), ws))))
+  Hp.Ex(Fl.State, u => Gc.And(E.Up(bs, m, Fl.Step.next{u}, ws), Gc.And(Th.Ends.in(u, d), P.Over(T.Call.frames(d), ws))))
 
 # The frames of a call
 # --------------------
@@ -110,8 +111,7 @@ def held.some.up(+id: Nat, +o: T.Offer, +gs: P.Fs(), +bs: P.Bls(), +s: Fl.Step, 
   held.some(T.Call.frames(d), Nil{}, id, o, gs, bs, s, n, u, d, q, t, B.above.full(n, bs, T.Beside.go(T.Offer.beside(o), gs), Fl.Step.next{u}, Nc.Beside.frames(T.Offer.beside(o), gs), b, q,
     zero.state(u, bs, Nc.Beside.frames(T.Offer.beside(o), gs), (%B.tail.frames(u, d, t) : P.Over(_, Nc.Beside.frames(T.Offer.beside(o), gs)); v))), v, {==})
 
-# THE LEMMA OF THIS FILE
-def held(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +m: Fl.Step, +ws: P.Fs(), +d: Ss.Call, k: Mid(own, bs, s, m, ws), +z: Ss.Above(0n, bs, m, ws), e: Ends(bs, m, ws, d)) -> Of.Held(T.Call.frames(d), own, bs, s):
+def held.tail(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +m: Fl.Step, +ws: P.Fs(), +d: Ss.Call, k: Mid(own, bs, s, m, ws), +z: Ss.Above(0n, bs, m, ws), e: Hp.Ex(Fl.State, u => Gc.And(E.Up(bs, m, Fl.Step.next{u}, ws), Gc.And({Ss.Tail.call(u) == Some{d} : Maybe<&2, Ss.Call>}, P.Over(T.Call.frames(d), ws))))) -> Of.Held(T.Call.frames(d), own, bs, s):
   match own:
     case None{}:
       (+n, +q) = k
@@ -123,6 +123,17 @@ def held(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +m: Fl.Step, +ws: P.F
       +us = Nc.Beside.frames(T.Offer.beside(o), gs)
       held.some.up(id, o, gs, bs, s, u, d, E.up.of(bs, T.Beside.go(T.Offer.beside(o), gs), Fl.Step.next{u}, us, E.self.on(bs, T.Beside.go(T.Offer.beside(o), gs), m, Fl.Step.next{u}, us, E.up.to(bs, T.Beside.go(T.Offer.beside(o), gs), m, us, a), E.zero.down(bs, m, ws, us, z, v),
         E.up.down(bs, m, Fl.Step.next{u}, ws, us, w, v))), t, E.over.trans(T.Call.frames(d), ws, us, x, v))
+
+def held.in(+own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +m: Fl.Step, +ws: P.Fs(), +d: Ss.Call, k: Mid(own, bs, s, m, ws), +z: Ss.Above(0n, bs, m, ws), +u: Fl.State, +w: E.Up(bs, m, Fl.Step.next{u}, ws), +x: P.Over(T.Call.frames(d), ws),
+  h: Hp.Ex(Ss.Call, e => Gc.And({Ss.Tail.call(u) == Some{e} : Maybe<&2, Ss.Call>}, {T.Call.frames(e) == T.Call.frames(d) : P.Fs()}))) -> Of.Held(T.Call.frames(d), own, bs, s):
+  (+e, (+t, +q)) = h
+  %q : Of.Held(_, own, bs, s)
+  held.tail(own, bs, s, m, ws, e, k, z, (u, (w, (t, (%Equal.sym(P.Fs(), T.Call.frames(e), T.Call.frames(d), q) : P.Over(_, ws); x)))))
+
+# THE LEMMA OF THIS FILE
+def held(+own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +m: Fl.Step, +ws: P.Fs(), +d: Ss.Call, k: Mid(own, bs, s, m, ws), +z: Ss.Above(0n, bs, m, ws), h: Ends(bs, m, ws, d)) -> Of.Held(T.Call.frames(d), own, bs, s):
+  (+u, (+w, (+n, +x))) = h
+  held.in(own, bs, s, m, ws, d, k, z, u, w, x, B.in.tail(u, d, n))
 
 # A call goes on
 # --------------
