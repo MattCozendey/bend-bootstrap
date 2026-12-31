@@ -15,7 +15,7 @@ import ./lanes_left_which.bend as Lh
 #
 # In the state after some lanes, a lane with the link 17 = 4 runs no task: so the tasks give it no offer that it could show (S.Tasks.offers of ./lanes_state.bend).
 
-def goes(+m: Nat, own: Maybe<&2, S.Own>, p: S.Point, +es: List<&2, S.Entry>, +g: N.Prog, +e: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +sa: Lh.Says(bs, N.Prog.two(g), m), a: N.Task.goes(g, e, said, cs, bs, S.Task{own, S.Hand.runs{m}, p, es})) -> Empty:
+def goes(+i: Maybe<&2, N.Far>, +m: Nat, own: Maybe<&2, S.Own>, p: S.Point, +es: List<&2, S.Entry>, +g: N.Prog, +e: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +sa: Lh.Says(bs, N.Prog.two(g), m), a: N.Task.goes.far(i, g, e, said, cs, bs, S.Task{own, S.Hand.runs{m}, p, es})) -> Empty:
   match own p a:
     case None{} S.Point.call{_} Tuple{_, Tuple{+v, Tuple{+vw, Tuple{_, Tuple{Tuple{+d, _}, _}}}}}:
       Lh.never(Empty, bs, N.Prog.two(g), m, v, 0, sm, vw, d, {==}, sa)
@@ -48,10 +48,10 @@ def parks(own: Maybe<&2, S.Own>, +m: Nat, +p: S.Point, +es: List<&2, S.Entry>, +
       a
 
 # no task that it runs
-def runs(+m: Nat, +own: Maybe<&2, S.Own>, +p: S.Point, +es: List<&2, S.Entry>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +sa: Lh.Says(bs, N.Prog.two(g), m), a: N.Task.now(N.Turn{g, q, s, r, e, w}, n, said, cs, bs, S.Task{own, S.Hand.runs{m}, p, es})) -> Empty:
+def runs(+i: Maybe<&2, N.Far>, +m: Nat, +own: Maybe<&2, S.Own>, +p: S.Point, +es: List<&2, S.Entry>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +sa: Lh.Says(bs, N.Prog.two(g), m), a: N.Task.now.far(i, N.Turn{g, q, s, r, e, w}, n, said, cs, bs, S.Task{own, S.Hand.runs{m}, p, es})) -> Empty:
   match a:
     case Inl{+a}:
-      goes(m, own, p, es, g, e, said, cs, bs, sm, sa, a)
+      goes(i, m, own, p, es, g, e, said, cs, bs, sm, sa, a)
     case Inr{Inl{+a}}:
       due(m, own, p, es, g, q, s, r, e, w, n, cs, bs, sm, sa, a)
     case Inr{Inr{Inl{+a}}}:
@@ -66,17 +66,17 @@ def runs(+m: Nat, +own: Maybe<&2, S.Own>, +p: S.Point, +es: List<&2, S.Entry>, +
 # One task
 # --------
 
-def pick(z: Bool, +m: Nat, +l: Nat, +own: Maybe<&2, S.Own>, +p: S.Point, +es: List<&2, S.Entry>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +sa: Lh.Says(bs, N.Prog.two(g), l), +ez: {Nat.is_eq(m, l) == z : Bool}, a: N.Task.now(N.Turn{g, q, s, r, e, w}, n, said, cs, bs, S.Task{own, S.Hand.runs{m}, p, es})) -> {Bool.pick(List<&2, Nat>, z, S.Entries.open(es), Nil{}) == Nil{} : List<&2, Nat>}:
+def pick(+i: Maybe<&2, N.Far>, z: Bool, +m: Nat, +l: Nat, +own: Maybe<&2, S.Own>, +p: S.Point, +es: List<&2, S.Entry>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +sa: Lh.Says(bs, N.Prog.two(g), l), +ez: {Nat.is_eq(m, l) == z : Bool}, a: N.Task.now.far(i, N.Turn{g, q, s, r, e, w}, n, said, cs, bs, S.Task{own, S.Hand.runs{m}, p, es})) -> {Bool.pick(List<&2, Nat>, z, S.Entries.open(es), Nil{}) == Nil{} : List<&2, Nat>}:
   match z:
     case True{}:
-      Empty.absurd({S.Entries.open(es) == Nil{} : List<&2, Nat>}, runs(m, own, p, es, g, q, s, r, e, w, n, said, cs, bs, sm, (%Equal.sym(Nat, m, l, K.eq.nat(m, l, ez)) : Lh.Says(bs, N.Prog.two(g), _); sa), a))
+      Empty.absurd({S.Entries.open(es) == Nil{} : List<&2, Nat>}, runs(i, m, own, p, es, g, q, s, r, e, w, n, said, cs, bs, sm, (%Equal.sym(Nat, m, l, K.eq.nat(m, l, ez)) : Lh.Says(bs, N.Prog.two(g), _); sa), a))
     case False{}:
       {==}
 
-def task(u: S.Task, +l: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +sa: Lh.Says(bs, N.Prog.two(g), l), a: N.Task.now(N.Turn{g, q, s, r, e, w}, n, said, cs, bs, u)) -> {S.Task.offers(u, l) == Nil{} : List<&2, Nat>}:
+def task(+i: Maybe<&2, N.Far>, u: S.Task, +l: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +sa: Lh.Says(bs, N.Prog.two(g), l), a: N.Task.now.far(i, N.Turn{g, q, s, r, e, w}, n, said, cs, bs, u)) -> {S.Task.offers(u, l) == Nil{} : List<&2, Nat>}:
   match u a:
     case S.Task{+own, S.Hand.runs{+m}, +p, +es} a:
-      pick(Nat.is_eq(m, l), m, l, own, p, es, g, q, s, r, e, w, n, said, cs, bs, sm, sa, {==}, a)
+      pick(i, Nat.is_eq(m, l), m, l, own, p, es, g, q, s, r, e, w, n, said, cs, bs, sm, sa, {==}, a)
     case S.Task{_, S.Hand.leaves{_}, _, _} _:
       {==}
     case S.Task{_, S.Hand.parks{}, _, _} _:
@@ -85,13 +85,13 @@ def task(u: S.Task, +l: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U
       {==}
 
 # LEMMA. After n lanes
-def none(ts: List<&2, S.Task>, +l: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +sa: Lh.Says(bs, N.Prog.two(g), l), a: N.Tasks.now(ts, N.Turn{g, q, s, r, e, w}, n, said, cs, bs)) -> {S.Tasks.offers(ts, l) == Nil{} : List<&2, Nat>}:
+def none(+i: Maybe<&2, N.Far>, ts: List<&2, S.Task>, +l: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +sa: Lh.Says(bs, N.Prog.two(g), l), a: N.Tasks.now.far(i, ts, N.Turn{g, q, s, r, e, w}, n, said, cs, bs)) -> {S.Tasks.offers(ts, l) == Nil{} : List<&2, Nat>}:
   match ts a:
     case Nil{} _:
       {==}
     case Con{+u, +rest} Tuple{b, +more}:
-      %Equal.sym(List<&2, Nat>, S.Task.offers(u, l), Nil{}, task(u, l, g, q, s, r, e, w, n, said, cs, bs, sm, sa, b)) : {List.append(&2, Nat, _, S.Tasks.offers(rest, l)) == Nil{} : List<&2, Nat>}
-      none(rest, l, g, q, s, r, e, w, n, said, cs, bs, sm, sa, more)
+      %Equal.sym(List<&2, Nat>, S.Task.offers(u, l), Nil{}, task(i, u, l, g, q, s, r, e, w, n, said, cs, bs, sm, sa, b)) : {List.append(&2, Nat, _, S.Tasks.offers(rest, l)) == Nil{} : List<&2, Nat>}
+      none(i, rest, l, g, q, s, r, e, w, n, said, cs, bs, sm, sa, more)
 
 # LEMMA. The first task is of the first lane, so it is enough to know the state of the others
 def rest(ts: List<&2, S.Task>, +k: Nat, h: S.Tasks.lead(ts), +no: {S.Tasks.offers(S.Tasks.rest(ts), 1n+k) == Nil{} : List<&2, Nat>}) -> {S.Tasks.offers(ts, 1n+k) == Nil{} : List<&2, Nat>}:

@@ -43,8 +43,8 @@ def T(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat) -> N.Turn
   N.Turn{g, q, s, Me.Bit(c), e, w}
 
 # c: as in ./lanes_left_decided.bend. cl: the cells of the state. p, m, d: its pieces
-def Shared(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +w0: Nat, +k: Nat, +a: S.All, +us: List<&2, S.Task>, +cl: S.Cells, +cs: Mm.Buffers, +p: U32, +m: U32, +d: U32) -> Data:
-  Gc.And(Lh.Part(us, N.All.tasks(a)), Gc.And(N.Others.now(T(g, q, s, c, e, w), 1n+k, a, us, cl, cs, p, m, d), N.Read.now(T(g, q, s, c, e, w), 1n+k, w0, N.All.tasks(a), cs)))
+def Shared(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +w0: Nat, +k: Nat, +a: S.All, +us: List<&2, S.Task>, +cl: S.Cells, +cs: Mm.Buffers, +p: U32, +m: U32, +d: U32) -> Data:
+  Gc.And(Lh.Part(us, N.All.tasks(a)), Gc.And(N.Others.now.far(i, T(g, q, s, c, e, w), 1n+k, a, us, cl, cs, p, m, d), N.Read.now(T(g, q, s, c, e, w), 1n+k, w0, N.All.tasks(a), cs)))
 
 # The first lane
 # --------------
