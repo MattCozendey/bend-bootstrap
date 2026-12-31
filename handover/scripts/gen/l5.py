@@ -131,10 +131,13 @@ flat('closed',xt(rs='[e]',os='Nil{}'),xt(rs='Nil{}',os='Nil{}'),[(['j'],so(a('Xr
  xold={'Xf':lambda A,j:orr(E(e,j),F),'Xa':lambda A,j:F},xch={'Xr':lambda A,j:(F,f"Ed.freed.none(l, {uterm(j)})"),'Xf':lambda A,j:(F,'{==}')})
 # what hangs below a root that is over. GOALS: facts that are no clauses, each in the file of its op
 flat('roots',xt('Nil{}',rs='[e]',os='Nil{}',ps='Nil{}'),xt('Nil{}',rs='[e]',os='Nil{}',ps='Nil{}'),[([],no(a('O',e)),'ho')],[hb('ho','Bool.not(I.c.open(l, e))')],xold={'Xs':lambda A,j:F,'Xp':lambda A,j:F})
+flat('roots2',xt('Nil{}',rs='Nil{}',os='Nil{}',ps='Nil{}'),xt('Nil{}',rs='Nil{}',os='Nil{}',ps='Nil{}'),[],[],xold={'Xs':lambda A,j:F,'Xp':lambda A,j:F})
 flat('facts',xt(),xt(),[],[],xold={})
 flat('direct',xt(ps='Nil{}'),xt(ps='Nil{}'),[],[],xold={'Xp':lambda A,j:F})
 GOALS={'facts':{'no_parts':so(an(a('P',e),no(a('A',e,'one')),no(a('A',e,'two')),no(a('A',e,'out')),no(a('S',e,'one')),no(a('S',e,'two')),no(a('S',e,'out'))),no(a('Pt',e,'k'))),'gone':so(a('Wk','v',e),orr(a('N',e,'v'),a('A',e,'v'),a('S',e,'v'))),'role_part':so(a('Pt',e,'k'),no(a('F','k','out'))),'no_away':so(an(a('F',e,'v'),no(a('W','v','out'))),no(a('Aw',e,'k'))),'no_self':so(a('F',e,'out'),no(a('Aw',e,e))),'no_part':so(a('F',e,'out'),no(a('Ui',e)))},
  'direct':{'lists':so(an(a('O',e),a('U',e,'k')),a('Pt','k',e))},
+ 'roots2':{'part':so(an(a('O','c'),a('An','c'),a('R','c',e)),orr(a('F','c','out'),a('Ui','c'))),'none':so(an(a('F','c','out')),no(a('R','c',e))),
+ 'up':so(an(a('O','c'),a('An','c'),a('R','c',e),a('U','c','k')),orr(an(a('E','k',e),a('O',e),a('F',e,'out')),an(a('O','k'),a('An','k'),a('R','k',e),a('Lw','k','c'))))},
  'roots':{'part':so(an(a('O','c'),a('R','c',e)),a('Ui','c')),
  'up':so(an(a('O','c'),a('An','c'),a('R','c',e),a('U','c','k')),an(a('O','k'),a('An','k'),a('R','k',e),a('Lw','k','c')))}}
 # nobody runs it any longer
@@ -146,6 +149,19 @@ def back():
         return {'Aw':lambda A,k,j:(ite(an(W('w0','out'),C2('r0',k)),ite(E(e,j),F,A('Aw',k,j)),A('Aw',k,j)),f"Ed.back.away({op.T(i-1)}, w0, root, e, {uterm(k)}, {uterm(j)})")}
     return step_at(st,late)
 RB="L.Runs.is_new(runs, w0) || L.Runs.is_at(runs, w0) || L.Runs.is_stop(runs, w0)"
+# the call goes to the outside, and its root knows that
+def sent():
+    st=Step('sent','L.Who.out{}, root, e',lambda p:f"L.Link.away({p}, L.Who.out{{}}, root, e)",{})
+    def late(op):
+        i=op.stages.index(st)+1
+        return {'Aw':lambda A,k,j:(ite(C2('r0',k),ite(E(e,j),A('P',k),A('Aw',k,j)),A('Aw',k,j)),f"Ed.sent.away({op.T(i-1)}, L.Who.out{{}}, root, e, {uterm(k)}, {uterm(j)})")}
+    return step_at(st,late)
+WO=lambda v:T if v=='out' else F if v in('one','two') else W('out',v)
+X=call(r='L.Runs.new{L.Who.out{}}'); Y=call(r='L.Runs.at{L.Who.out{}}')
+HR="{Tt.so(I.is_at(root, j), I.c.open(l, j) && I.c.from(l, j, L.Who.out{})) == True{} : Bool}"
+add(mk('begins_out',common(X,FLD.format(o='+is_open: Bool, +ans: L.Answer, ')+', '),X,(xt(rs='Nil{}',os='Nil{}'),xt(rs='Nil{}',os='Nil{}')),
+ [put(X,Y,{'N':lambda v:F,'A':lambda v:WO(v),'Nr0':lambda:F}),sent()],dict(base(C('o0'),C('an0')),N=lambda v:WO(v),A=lambda v:F,S=lambda v:F,G=lambda:T,Sp=lambda:F,Z=lambda:F,Nr0=lambda:F),
+ [(['j'],so(C('r0','j'),an(a('O','j'),a('F','j','out'))),f"Ev.out(j => {HR}, hr, {{j}})")],[f"+hr: Ev.Every(j => {HR})"],rs='Nil{}',xold={'Xr':lambda A,j:(F,f"Ed.freed.none(l, {uterm(j)})"),'Xa':lambda A,j:F,'Xf':lambda A,j:F},consts=['e']))
 def free(name,kind,outs):
     o1='Con{e, os}' if outs else 'os'
     X=call(r='L.Runs.%s{w0}'%kind); Y=call(r='L.Runs.none{}')
