@@ -173,3 +173,127 @@ def carry.of(xs: List<&2, Nat>, +i: Nat, +two: Nat, +bs: Mm.Buffers, +ds: Mm.Buf
 # LEMMA. A link of the list has its value at the end of the turns
 def carry(+two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +i: Nat, +x: U32, +o: {Q2.Has(Asked.links(), i) == True{} : Bool}, +h: Carried(Asked.links(), two, bs, ds), a: S.Link.is(bs, two, Gr.U(i), x)) -> S.Link.is(ds, two, Gr.U(i), x):
   Ne.control.link(two, ds, i, x, (%carry.of(Asked.links(), i, two, bs, ds, h, o) : {_ == Some{x} : Maybe<&2, U32>}; Ne.link.control(two, bs, i, x, a)))
+
+# What the end leaves
+# -------------------
+
+def Ended(+two: Nat, +b: Bool, +e: U32, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +vs: Vs(), +ds: Mm.Buffers, +zs: Mm.Buffers) -> Data:
+  Sigma<&2, &2, En.Old, r => Sigma<&2, &2, U32, sp => Sigma<&2, &2, U32, lo => Sigma<&2, &2, U32, rd => Sigma<&2, &2, Of.Words, w => Sigma<&2, &2, Mm.Buffers, c => K.P2(Cl.Known(b, e, q, sp, lo, rd, pc, fp, alt, spp, acc, r), En.Whole(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs))>>>>>>
+
+def Ended.some(+two: Nat, +b: Bool, +e: U32, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +vs: Vs(), +ds: Mm.Buffers) -> Data:
+  Sigma<&2, &2, Mm.Buffers, zs => Ended(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, zs)>
+
+def ended.whole(+two: Nat, +b: Bool, +e: U32, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +vs: Vs(), +ds: Mm.Buffers, +r: En.Old, +sp: U32, +lo: U32, +rd: U32, +kn: Cl.Known(b, e, q, sp, lo, rd, pc, fp, alt, spp, acc, r), h: En.Whole.some(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k)) -> Ended.some(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds):
+  match h:
+    case Tuple{+w, Tuple{+c, Tuple{+zs, +wh}}}:
+      (zs, (r, (sp, (lo, (rd, (w, (c, (kn, wh))))))))
+
+def ended.of(+two: Nat, +b: Bool, +e: U32, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +vs: Vs(), +ds: Mm.Buffers, +g: Et.Longs(two, ds), +hk: Gc.Le(k, 6n), h: Cl.Ready.end(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds)) -> Ended.some(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds):
+  match h:
+    case Tuple{+r, Tuple{+sp, Tuple{+lo, Tuple{+rd, Tuple{+kn, Tuple{+st, +ha}}}}}}:
+      ended.whole(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, sp, lo, rd, kn, En.whole(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, g, ha, hk, st))
+
+# a word that the first lists do not have, before the last words
+def link.first(+two: Nat, +b: Bool, +e: U32, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +vs: Vs(), +ds: Mm.Buffers, +r: En.Old, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +i: Nat, +hi: Gc.Le(1n+i, 128n), +f: {En.Free.link(En.Old.cells(b, r), i) == True{} : Bool}, +h: En.Whole(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs)) -> Link.same(two, ds, c, i):
+  +j = Nat.add(Sl.Slice.links(two), i)
+  +le = Sl.link.word(two, i, hi)
+  +fs = K.p2.fst(Bw.Fits(Sl.Slice.size(two)), {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(two))) == True{} : Bool}, En.whole.fits(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, h))
+  Equal.sym(Maybe<&2, U32>, Me.Read(c, 0, Gr.U(j)), Me.Read(ds, 0, Gr.U(j)), En.first.kept(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, j, Bw.misses(En.Old.cells(b, r), two, j, fs, Ne.fits.at(two, j, fs, K.le.trans(j, 1n+j, Sl.Slice.size(two), K.le.succ(j, j, K.le.refl(j)), le)), En.ins(b, r, two), En.nots.link(En.Old.cells(b, r), two, i, f)), h))
+
+def link.to(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +i: Nat, +x: U32, e: Link.same(two, v, u, i), h: S.Link.is(v, two, Gr.U(i), x)) -> S.Link.is(u, two, Gr.U(i), x):
+  Ne.control.link(two, u, i, x, (%e : {_ == Some{x} : Maybe<&2, U32>}; Ne.link.control(two, v, i, x, h)))
+
+# the words 3 and 4
+def three.nots(b: Bool, r: En.Old, +two: Nat) -> Bw.Nots(En.Old.cells(b, r), two, 3n):
+  match b r:
+    case True{} En.Old{+sp, +lo, +rd, +v0, +v1, +v2, +v3, +v4, +a0, +a1, +a2, +a3, +a4, +q45, +q20, +q21, +q22, +q44, +q103, +q48, +ct, +y0, +w, +wk, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4, +p}:
+      ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))))))))))))
+    case False{} En.Old{+sp, +lo, +rd, +v0, +v1, +v2, +v3, +v4, +a0, +a1, +a2, +a3, +a4, +q45, +q20, +q21, +q22, +q44, +q103, +q48, +ct, +y0, +w, +wk, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4, +p}:
+      ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))))))))))))
+
+def four.nots(b: Bool, r: En.Old, +two: Nat) -> Bw.Nots(En.Old.cells(b, r), two, 4n):
+  match b r:
+    case True{} En.Old{+sp, +lo, +rd, +v0, +v1, +v2, +v3, +v4, +a0, +a1, +a2, +a3, +a4, +q45, +q20, +q21, +q22, +q44, +q103, +q48, +ct, +y0, +w, +wk, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4, +p}:
+      ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))))))))))))
+    case False{} En.Old{+sp, +lo, +rd, +v0, +v1, +v2, +v3, +v4, +a0, +a1, +a2, +a3, +a4, +q45, +q20, +q21, +q22, +q44, +q103, +q48, +ct, +y0, +w, +wk, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4, +p}:
+      ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))))))))))))
+
+def low.first(+two: Nat, +b: Bool, +e: U32, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +vs: Vs(), +ds: Mm.Buffers, +r: En.Old, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +p: Nat, +hp: Gc.Le(1n+p, 128n), +fp0: Bw.Fits(p), +no: Bw.Nots(En.Old.cells(b, r), two, p), +h: En.Whole(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs)) -> Ne.Reads(ds, c, p):
+  +fs = K.p2.fst(Bw.Fits(Sl.Slice.size(two)), {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(two))) == True{} : Bool}, En.whole.fits(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, h))
+  Equal.sym(Maybe<&2, U32>, Me.Read(c, 0, Gr.U(p)), Me.Read(ds, 0, Gr.U(p)), En.first.kept(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, p, Bw.misses(En.Old.cells(b, r), two, p, fs, fp0, En.ins(b, r, two), no), h))
+
+# the status, what it was short of, and the words of a question
+def Status(+two: Nat, +q: U32, +sh: U32, +ds: Mm.Buffers, +zs: Mm.Buffers) -> Data:
+  Either<&2, &2, K.P2({Cl.Ask(sh, q) == False{} : Bool}, K.P2(S.Control.is(zs, 0, q), K.P2(S.Link.is(zs, two, G.At.short(), sh), K.P2(K.P2(Ne.Reads(ds, zs, 3n), Ne.Reads(ds, zs, 4n)), Either<&2, &2, {q == 0 : U32}, S.Control.is(zs, 5, 0)>)))),
+    K.P2({q == 0 : U32}, K.P2(S.Control.is(zs, 0, 4), K.P2(S.Link.is(zs, two, G.At.short(), 2), K.P2(S.Control.is(zs, 3, 1), K.P2(Sigma<&2, &2, U32, x => S.Control.is(zs, 4, x)>, S.Control.is(zs, 5, 0))))))>
+
+def Fin(+two: Nat, +b: Bool, +e: U32, +q: U32, +sh: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +ds: Mm.Buffers, +zs: Mm.Buffers) -> Data:
+  K.P2(S.Cpu.saved(S.Cpu{pc, fp, alt, spp, acc}, zs), K.P2(K.P2(S.Link.is(zs, two, 17, 0), K.P2(S.Link.is(zs, two, 20, 0), K.P2(S.Link.is(zs, two, 21, 0), K.P2(S.Link.is(zs, two, 44, 0), K.P2(S.Link.is(zs, two, 45, 0), S.Link.is(zs, two, 47, e)))))),
+    K.P2(S.Link.is(zs, two, Gr.U(Bt.Place(Bool.not(b), 0n)), Cl.Said0(e)), K.P2(N.Firsts(zs, two, Me.Bit(Bool.not(b)), e, Bn.Pow(k), 0, 0, 0, 0), K.P2(X2.Classes.turned(6n, ds, zs, two, 0n, Bn.Pow(k)), K.P2(Bn.Turned(True{}, ds, zs, two, 0n, 48n), Status(two, q, sh, ds, zs)))))))
+
+def turned.from(q: Bool, +ds: Mm.Buffers, +c: Mm.Buffers, +zs: Mm.Buffers, +two: Nat, +i: Nat, +e: Link.same(two, ds, c, i), h: Bn.Turned(q, c, zs, two, 0n, i)) -> Bn.Turned(q, ds, zs, two, 0n, i):
+  match q:
+    case True{}:
+      %Equal.sym(Maybe<&2, U32>, Me.Read(ds, 0, Gr.U(Nat.add(Sl.Slice.links(two), i))), Me.Read(c, 0, Gr.U(Nat.add(Sl.Slice.links(two), i))), e) : {Bt.Slot(zs, two, 0n, i) == Maybe.map(&2, U32, U32, x => U32.xor(x, 1), _) : Maybe<&2, U32>}
+      h
+    case False{}:
+      %Equal.sym(Maybe<&2, U32>, Me.Read(ds, 0, Gr.U(Nat.add(Sl.Slice.links(two), i))), Me.Read(c, 0, Gr.U(Nat.add(Sl.Slice.links(two), i))), e) : {Bt.Slot(zs, two, 0n, i) == _ : Maybe<&2, U32>}
+      h
+
+def classes.of(+two: Nat, +b: Bool, +e: U32, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +vs: Vs(), +ds: Mm.Buffers, +r: En.Old, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +h: En.Whole(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs), t: X2.Classes.turned(6n, c, zs, two, 0n, Bn.Pow(k))) -> X2.Classes.turned(6n, ds, zs, two, 0n, Bn.Pow(k)):
+  match t:
+    case Tuple{+t5, Tuple{+t4, Tuple{+t3, Tuple{+t2, Tuple{+t1, Tuple{+t0, _}}}}}}:
+      (turned.from(Nat.is_le(Bn.Pow(k), Bn.Pow(5n)), ds, c, zs, two, 95n, link.first(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, 95n, {==}, Cl.free(b, r, 95n, {==}, {==}), h), t5), (turned.from(Nat.is_le(Bn.Pow(k), Bn.Pow(4n)), ds, c, zs, two, 94n, link.first(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, 94n, {==}, Cl.free(b, r, 94n, {==}, {==}), h), t4), (turned.from(Nat.is_le(Bn.Pow(k), Bn.Pow(3n)), ds, c, zs, two, 93n, link.first(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, 93n, {==}, Cl.free(b, r, 93n, {==}, {==}), h), t3), (turned.from(Nat.is_le(Bn.Pow(k), Bn.Pow(2n)), ds, c, zs, two, 92n, link.first(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, 92n, {==}, Cl.free(b, r, 92n, {==}, {==}), h), t2), (turned.from(Nat.is_le(Bn.Pow(k), Bn.Pow(1n)), ds, c, zs, two, 91n, link.first(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, 91n, {==}, Cl.free(b, r, 91n, {==}, {==}), h), t1), (turned.from(Nat.is_le(Bn.Pow(k), Bn.Pow(0n)), ds, c, zs, two, 90n, link.first(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, 90n, {==}, Cl.free(b, r, 90n, {==}, {==}), h), t0), Unit{}))))))
+
+def offer.zero(+st: U32, +md: U32, +ag: U32, +en: U32, +ls: U32, +of: U32, +h: {U32.is_eq(st, 0) == False{} : Bool}) -> {Tx.Offer(st, md, ag, en, ls, of) == 0 : U32}:
+  %Equal.sym(Bool, U32.is_eq(st, 0), False{}, h) : {Me.Pick(Me.Bit(_), Me.Pick(Me.Bit(U32.is_eq(md, G.Mode.off())), 1, Me.Pick(U32.and(Me.Bit(U32.is_ne(ag, 0)), Me.Bit(U32.is_ne(en, 0))), O.Right(64, U32.to_nat(U32.and(ls, 31))), Me.Pick(en, of, Me.Bit(U32.is_ne(of, 0))))), 0) == 0 : U32}
+  {==}
+
+def zero.or(z: Bool, +q: U32, +e: {U32.is_eq(q, 0) == z : Bool}) -> Either<&2, &2, {q == 0 : U32}, {U32.is_eq(q, 0) == False{} : Bool}>:
+  match z:
+    case True{}:
+      Inl{U3.u32.eq(q, 0, e)}
+    case False{}:
+      Inr{e}
+
+def five.of(+q: U32, +zs: Mm.Buffers, +md: U32, +ls: U32, +of: U32, h: S.Control.is(zs, 5, Tx.Offer(q, md, 0, 0, ls, of)), z: Either<&2, &2, {q == 0 : U32}, {U32.is_eq(q, 0) == False{} : Bool}>) -> Either<&2, &2, {q == 0 : U32}, S.Control.is(zs, 5, 0)>:
+  match z:
+    case Inl{+e}:
+      Inl{e}
+    case Inr{+n}:
+      Inr{(%offer.zero(q, md, 0, 0, ls, of, n) : S.Control.is(zs, 5, _); h)}
+
+def same.val(+ds: Mm.Buffers, +c: Mm.Buffers, +zs: Mm.Buffers, +p: Nat, +x: U32, +e: Ne.Reads(ds, c, p), +a: S.Control.is(c, Gr.U(p), x), +d: S.Control.is(zs, Gr.U(p), x)) -> Ne.Reads(ds, zs, p):
+  Equal.trans(Maybe<&2, U32>, Me.Read(ds, 0, Gr.U(p)), Me.Read(c, 0, Gr.U(p)), Me.Read(zs, 0, Gr.U(p)), e, Equal.trans(Maybe<&2, U32>, Me.Read(c, 0, Gr.U(p)), Some{x}, Me.Read(zs, 0, Gr.U(p)), a, Equal.sym(Maybe<&2, U32>, Me.Read(zs, 0, Gr.U(p)), Some{x}, d)))
+
+def status.of(z: Bool, +two: Nat, +q: U32, +sh: U32, +ds: Mm.Buffers, +c: Mm.Buffers, +zs: Mm.Buffers, +ez: {Cl.Ask(sh, q) == z : Bool}, +k3: Ne.Reads(ds, c, 3n), +k4: Ne.Reads(ds, c, 4n), +s0: S.Control.is(zs, 0, Bool.pick(U32, z, 4, q)), +ss: S.Link.is(zs, two, G.At.short(), Bool.pick(U32, z, 2, sh)), h3: Sigma<&2, &2, U32, x => K.P2(S.Control.is(c, 3, x), S.Control.is(zs, 3, Bool.pick(U32, z, 1, x)))>,
+  h4: Sigma<&2, &2, U32, x => Sigma<&2, &2, U32, y => K.P2(S.Control.is(c, 4, x), S.Control.is(zs, 4, Bool.pick(U32, z, y, x)))>>, h5: Sigma<&2, &2, U32, of => Sigma<&2, &2, U32, ls => Sigma<&2, &2, U32, md => S.Control.is(zs, 5, Tx.Offer(Bool.pick(U32, z, 4, q), md, 0, 0, ls, of))>>>) -> Status(two, q, sh, ds, zs):
+  match z h3 h4 h5:
+    case False{} Tuple{+x, Tuple{+a, +d}} Tuple{+x2, Tuple{+y2, Tuple{+a2, +d2}}} Tuple{+of, Tuple{+ls, Tuple{+md, +h}}}:
+      Inl{(ez, (s0, (ss, ((same.val(ds, c, zs, 3n, x, k3, a, d), same.val(ds, c, zs, 4n, x2, k4, a2, d2)), five.of(q, zs, md, ls, of, h, zero.or(U32.is_eq(q, 0), q, {==}))))))}
+    case True{} Tuple{+x, Tuple{+a, +d}} Tuple{+x2, Tuple{+y2, Tuple{+a2, +d2}}} Tuple{+of, Tuple{+ls, Tuple{+md, +h}}}:
+      Inr{(U3.u32.eq(q, 0, K.and.r(U32.is_eq(sh, 1), U32.is_eq(q, 0), ez)), (s0, (ss, (d, ((y2, d2), (%offer.zero(4, md, 0, 0, ls, of, {==}) : S.Control.is(zs, 5, _); h))))))}
+
+def own.no(b: Bool, +i: Nat, +t: {Q2.Has(Of.Own.xs(True{}), i) == False{} : Bool}, +f: {Q2.Has(Of.Own.xs(False{}), i) == False{} : Bool}) -> {Q2.Has(Of.Own.xs(b), i) == False{} : Bool}:
+  match b:
+    case True{}:
+      t
+    case False{}:
+      f
+
+def board.fin(b: Bool, +two: Nat, +e: U32, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +vs: Vs(), +ds: Mm.Buffers, +r: En.Old, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +h: En.Whole(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs), +a: V.Holds(1n, Gr.U(Bt.Place(Bool.not(b), 0n)), Cl.Said0(e), RS(two), 0, c)) -> S.Link.is(zs, two, Gr.U(Bt.Place(Bool.not(b), 0n)), Cl.Said0(e)):
+  match b:
+    case True{}:
+      Cl.link.fin(two, True{}, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 109n, Cl.Said0(e), {==}, {==}, h, a)
+    case False{}:
+      Cl.link.fin(two, False{}, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 114n, Cl.Said0(e), {==}, {==}, h, a)
+
+def parity.of(+two: Nat, +b: Bool, +ds: Mm.Buffers, +zs: Mm.Buffers, +a: S.Link.is(ds, two, G.At.parity(), Me.Bit(b)), +d: S.Link.is(zs, two, G.At.parity(), U32.xor(Me.Bit(b), 1))) -> Bn.Turned(True{}, ds, zs, two, 0n, 48n):
+  %Equal.sym(Maybe<&2, U32>, Me.Read(ds, 0, Gr.U(Nat.add(Sl.Slice.links(two), 48n))), Some{Me.Bit(b)}, Ne.link.control(two, ds, 48n, Me.Bit(b), a)) : {Bt.Slot(zs, two, 0n, 48n) == Maybe.map(&2, U32, U32, x => U32.xor(x, 1), _) : Maybe<&2, U32>}
+  Ne.link.control(two, zs, 48n, U32.xor(Me.Bit(b), 1), d)
+
+def fin.of(+two: Nat, +b: Bool, +e: U32, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +vs: Vs(), +ds: Mm.Buffers, +r: En.Old, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +sh: U32, +h: En.Whole(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs), n: Cl.News(two, b, e, q, pc, fp, alt, spp, acc, c), s: Cl.Says(two, b, e, k, q, sh, c, zs), +par: S.Link.is(ds, two, G.At.parity(), Me.Bit(b))) -> Fin(two, b, e, q, sh, k, pc, fp, alt, spp, acc, ds, zs):
+  match n s:
+    case Tuple{Tuple{+n6, Tuple{+n7, Tuple{+n8, Tuple{+n9, +n10}}}}, Tuple{Tuple{+n17, Tuple{+n20, Tuple{+n21, Tuple{+n44, +n45}}}}, Tuple{Tuple{+n47, +n48}, Tuple{_, +nb}}}} Tuple{+sf, Tuple{+sc, Tuple{+s0, Tuple{+ss, Tuple{+s3, Tuple{+s4, +s5}}}}}}:
+      ((Cl.low.fin(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 6n, pc, {==}, {==}, h, n6), (Cl.low.fin(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 7n, fp, {==}, {==}, h, n7), (Cl.low.fin(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 8n, alt, {==}, {==}, h, n8), (Cl.low.fin(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 9n, spp, {==}, {==}, h, n9), Cl.low.fin(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 10n, acc, {==}, {==}, h, n10))))), ((Cl.link.fin(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 17n, 0, {==}, own.no(b, 17n, {==}, {==}), h, n17), (Cl.link.fin(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 20n, 0, {==}, own.no(b, 20n, {==}, {==}), h, n20), (Cl.link.fin(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 21n, 0, {==}, own.no(b, 21n, {==}, {==}), h, n21), (Cl.link.fin(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 44n, 0, {==}, own.no(b, 44n, {==}, {==}), h, n44), (Cl.link.fin(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 45n, 0, {==}, own.no(b, 45n, {==}, {==}), h, n45), Cl.link.fin(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 47n, e, {==}, own.no(b, 47n, {==}, {==}), h, n47)))))), (board.fin(b, two, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, h, nb), (sf, (classes.of(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, h, sc), (parity.of(two, b, ds, zs, par, Cl.link.fin(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 48n, U32.xor(Me.Bit(b), 1), {==}, own.no(b, 48n, {==}, {==}), h, n48)),
+        status.of(Cl.Ask(sh, q), two, q, sh, ds, c, zs, {==}, low.first(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, 3n, {==}, {==}, three.nots(b, r, two), h), low.first(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, 4n, {==}, {==}, four.nots(b, r, two), h), s0, ss, s3, s4, s5)))))))
