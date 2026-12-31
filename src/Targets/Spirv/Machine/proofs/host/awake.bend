@@ -75,7 +75,7 @@ def idle.of(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32,
   +g5 = Lo.big.move(m, m5, g, Lo.size(Ov.Keeps(pc, fp, alt, sp, acc), m, m5, 0, l))
   (1n, (Md.Ready(m5, t), (List.append(&2, Lo.Low, Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t)), (U32.from_nat(t), (1n+t, (Sv.Spirv.rest(Sv.Spirv.Round, ts),
     ({==}, (Lo.join(Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t), m, m5, Md.Ready(m5, t), l, Ov.ready(m5, t, g5)),
-      (kept.move(Su.Step(c, most), Su.Idle(Md.Gives(most), Md.Next(m5, Md.Rest{ts, gs, xs, qs})), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, gs, xs, qs), e, Ac.idle(Md.Gives(most), Md.Next(m5, Md.Rest{ts, gs, xs, qs}), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, gs, xs, qs), Ov.next(m5, ts, gs, xs, qs, pc, fp, alt, sp, two, acc, g5, nz, Ov.low(m, m5, pc, fp, alt, sp, acc, 1, 0, l, {==}, one),
+      (kept.move(Su.Step(c, most), Su.Idle(Md.Shared(most), Md.Next(m5, Md.Rest{ts, gs, xs, qs})), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, gs, xs, qs), e, Ac.idle(Md.Shared(most), Md.Next(m5, Md.Rest{ts, gs, xs, qs}), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, gs, xs, qs), Ov.next(m5, ts, gs, xs, qs, pc, fp, alt, sp, two, acc, g5, nz, Ov.low(m, m5, pc, fp, alt, sp, acc, 1, 0, l, {==}, one),
           Equal.trans(Maybe<&2, U32>, Me.Read(m5, 3, 4), Me.Read(m, 3, 4), Some{two}, Lo.other(Ov.Keeps(pc, fp, alt, sp, acc), m, m5, 3, 4, l, {==}), r4), k))),
         N.bits.le(t))))))))))
 

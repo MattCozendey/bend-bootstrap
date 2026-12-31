@@ -206,7 +206,7 @@ def Idle(gives: Bool, c: M.Cfg) -> M.Cfg:
 def After(st: U32, c: M.Cfg, +most: U32) -> M.Cfg:
   match st:
     case 0:
-      Idle(M.Gives(most), c)
+      Idle(M.Shared(most), c)
     case _:
       c
 

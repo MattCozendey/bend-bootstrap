@@ -90,7 +90,7 @@ def Cases.after(n: Nat, +c: Md.Cfg) -> Sr.Cases(n, _ => {c == c : Md.Cfg}):
     case 0n: {==}
     case 1n+p: (r => {==}, Cases.after(p, c))
 
-def after.if(z: Bool, +w: Word(Nu.n32()), +c: Md.Cfg, +most: U32, e: {Sr.Zero(Nu.n32(), w) == z : Bool}, i: {Su.Idle(Md.Gives(most), c) == c : Md.Cfg}) -> {Su.After(U32{w}, c, most) == c : Md.Cfg}:
+def after.if(z: Bool, +w: Word(Nu.n32()), +c: Md.Cfg, +most: U32, e: {Sr.Zero(Nu.n32(), w) == z : Bool}, i: {Su.Idle(Md.Shared(most), c) == c : Md.Cfg}) -> {Su.After(U32{w}, c, most) == c : Md.Cfg}:
   match z:
     case True{}:
       %Equal.sym(Word(Nu.n32()), w, Word.zero(Nu.n32()), Sr.zero.is(Nu.n32(), w, e)) : {Su.After(U32{_}, c, most) == c : Md.Cfg}
@@ -98,15 +98,15 @@ def after.if(z: Bool, +w: Word(Nu.n32()), +c: Md.Cfg, +most: U32, e: {Sr.Zero(Nu
     case False{}:
       Sr.lowest(Nu.n32(), x => {Su.After(U32{x}, c, most) == c : Md.Cfg}, w, e, Cases.after(Nu.n32(), c))
 
-def after.word(s: U32, +c: Md.Cfg, +most: U32, i: {Su.Idle(Md.Gives(most), c) == c : Md.Cfg}) -> {Su.After(s, c, most) == c : Md.Cfg}:
+def after.word(s: U32, +c: Md.Cfg, +most: U32, i: {Su.Idle(Md.Shared(most), c) == c : Md.Cfg}) -> {Su.After(s, c, most) == c : Md.Cfg}:
   match s:
     case U32{+w}:
       after.if(Sr.Zero(Nu.n32(), w), w, c, most, {==}, i)
 
-def after.on(s: U32, +c: Md.Cfg, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}) -> {Su.After(s, c, most) == c : Md.Cfg}:
-  after.word(s, c, most, (%Equal.sym(Bool, Md.Gives(most), False{}, pl) : {Su.Idle(_, c) == c : Md.Cfg}; {==}))
+def after.on(s: U32, +c: Md.Cfg, +most: U32, +pl: {Md.Shared(most) == False{} : Bool}) -> {Su.After(s, c, most) == c : Md.Cfg}:
+  after.word(s, c, most, (%Equal.sym(Bool, Md.Shared(most), False{}, pl) : {Su.Idle(_, c) == c : Md.Cfg}; {==}))
 
-def over.on(s: Maybe<&2, Me.St>, +r: Md.Rest, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}) -> {Su.Over(s, r, most) == Md.Over(s, r, most) : Md.Cfg}:
+def over.on(s: Maybe<&2, Me.St>, +r: Md.Rest, +most: U32, +pl: {Md.Shared(most) == False{} : Bool}) -> {Su.Over(s, r, most) == Md.Over(s, r, most) : Md.Cfg}:
   match s:
     case Some{Me.St{_, +m}}:
       after.on(Sv.Spirv.control(m, 0), Md.Serve(Sv.Spirv.control(m, 0), m, Sv.Spirv.control(m, 3), Sv.Spirv.control(m, 4), r, most), most, pl)
@@ -131,15 +131,15 @@ def Cases.may(n: Nat, +o: Bool) -> Sr.Cases(n, _ => {o == o : Bool}):
     case 0n: {==}
     case 1n+p: (r => {==}, Cases.may(p, o))
 
-def another(w: Word(Nu.n32()), +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}, z: {Sr.Zero(Nu.n32(), w) == False{} : Bool}) ->
+def another(w: Word(Nu.n32()), +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +pl: {Md.Shared(most) == False{} : Bool}, z: {Sr.Zero(Nu.n32(), w) == False{} : Bool}) ->
   K.P2({Su.Step.on(Some{U32{w}}, vs, m, b, r, most) == Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) : Md.Cfg}, {Run.may(Some{U32{w}}, vs, m, r) == Su.Turn.may(vs, m, r) : Bool}):
   Sr.lowest(Nu.n32(), x => K.P2({Su.Step.on(Some{U32{x}}, vs, m, b, r, most) == Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) : Md.Cfg}, {Run.may(Some{U32{x}}, vs, m, r) == Su.Turn.may(vs, m, r) : Bool}), w, z,
-    Cases.word(Nu.n32(), Su.Turns.on(Su.Short(vs, most), Su.Full(Su.Short(vs, most), vs), m, b, r, most), Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)), Su.Turn.may(vs, m, r), plain.on(vs, m, b, r, most, pl)))
+    Cases.word(Nu.n32(), Su.Turns.on(Su.Short(vs, most), Su.Full(Su.Short(vs, most), vs), m, b, r, most), Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)), Su.Turn.may(vs, m, r), plain.on(vs, m, b, r, most, Md.gives.not(most, pl))))
 
 def run.word(w: Word(Nu.n32()), +vs: List<&2, U32>, +m: Mm.Buffers, +r: Md.Rest, z: {Sr.Zero(Nu.n32(), w) == False{} : Bool}) -> {Run.may(Some{U32{w}}, vs, m, r) == Su.Turn.may(vs, m, r) : Bool}:
   Sr.lowest(Nu.n32(), x => {Run.may(Some{U32{x}}, vs, m, r) == Su.Turn.may(vs, m, r) : Bool}, w, z, Cases.may(Nu.n32(), Su.Turn.may(vs, m, r)))
 
-def word.case(z: Bool, +w: Word(Nu.n32()), +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}, +e: {Sr.Zero(Nu.n32(), w) == z : Bool}) ->
+def word.case(z: Bool, +w: Word(Nu.n32()), +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +pl: {Md.Shared(most) == False{} : Bool}, +e: {Sr.Zero(Nu.n32(), w) == z : Bool}) ->
   Case(Su.Step.on(Some{U32{w}}, vs, m, b, r, most), Md.Step.on(Some{U32{w}}, vs, m, b, r, most), Run.may(Some{U32{w}}, vs, m, r)):
   match z:
     case True{}:
@@ -151,14 +151,14 @@ def word.case(z: Bool, +w: Word(Nu.n32()), +vs: List<&2, U32>, +m: Mm.Buffers, +
       %Equal.sym(Md.Cfg, Md.Step.on(Some{U32{w}}, vs, m, b, r, most), Md.Turn(b, vs, m, r), Tu.another(w, vs, m, b, r, most, e)) : Case(Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)), _, Su.Turn.may(vs, m, r))
       turn.case(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r))
 
-def on.case(y: Maybe<&2, U32>, +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}) -> Case(Su.Step.on(y, vs, m, b, r, most), Md.Step.on(y, vs, m, b, r, most), Run.may(y, vs, m, r)):
+def on.case(y: Maybe<&2, U32>, +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +pl: {Md.Shared(most) == False{} : Bool}) -> Case(Su.Step.on(y, vs, m, b, r, most), Md.Step.on(y, vs, m, b, r, most), Run.may(y, vs, m, r)):
   match y:
     case Some{U32{+w}}:
       word.case(Sr.Zero(Nu.n32(), w), w, vs, m, b, r, most, pl, {==})
     case None{}:
       Inl{{==}}
 
-def step.case(c: Md.Cfg, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}) -> Case(Su.Step(c, most), Md.Step(c, most), Cfg.may(c)):
+def step.case(c: Md.Cfg, +most: U32, +pl: {Md.Shared(most) == False{} : Bool}) -> Case(Su.Step(c, most), Md.Step(c, most), Cfg.may(c)):
   match c:
     case Md.Cfg.on{+vs, +m, +b, +r}:
       on.case(Me.At(U32, vs, 0, 0), vs, m, b, r, most, pl)
@@ -180,7 +180,7 @@ def stuck(k: Nat, +most: U32) -> {Su.Steps(k, Md.Cfg.bad{}, most) == Md.Cfg.bad{
 def Both(+k: Nat, +c: Md.Cfg, +most: U32) -> Data:
   K.P2({Su.Steps(k, c, most) == Md.Steps(k, c, most) : Md.Cfg}, {Steps.may(k, c, most) == True{} : Bool})
 
-def both.step(+p: Nat, +c: Md.Cfg, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}, k: Case(Su.Step(c, most), Md.Step(c, most), Cfg.may(c)), h: Sound(Su.Steps(p, Su.Step(c, most), most)),
+def both.step(+p: Nat, +c: Md.Cfg, +most: U32, +pl: {Md.Shared(most) == False{} : Bool}, k: Case(Su.Step(c, most), Md.Step(c, most), Cfg.may(c)), h: Sound(Su.Steps(p, Su.Step(c, most), most)),
   ih: @+d: Md.Cfg -> Sound(Su.Steps(p, d, most)) -> Both(p, d, most)) -> Both(1n+p, c, most):
   match k:
     case Inl{e}:
@@ -192,21 +192,21 @@ def both.step(+p: Nat, +c: Md.Cfg, +most: U32, +pl: {Md.Gives(most) == False{} :
       %Equal.sym(Md.Cfg, Su.Step(c, most), Md.Step(c, most), e) : K.P2({Su.Steps(p, _, most) == Md.Steps(p, Md.Step(c, most), most) : Md.Cfg}, {Steps.may(p, Md.Step(c, most), most) == True{} : Bool})
       ih(Md.Step(c, most))(%e : Sound(Su.Steps(p, _, most)); h)
 
-def both(k: Nat, +c: Md.Cfg, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}, h: Sound(Su.Steps(k, c, most))) -> Both(k, c, most):
+def both(k: Nat, +c: Md.Cfg, +most: U32, +pl: {Md.Shared(most) == False{} : Bool}, h: Sound(Su.Steps(k, c, most))) -> Both(k, c, most):
   match k h:
     case 0n _:
       ({==}, {==})
     case 1n++p h0:
       both.step(p, c, most, pl, step.case(c, most, pl), h0, +d => g => both(p, d, most, pl, g))
 
-def free(+k: Nat, +c: Md.Cfg, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}, +d: Md.Cfg, ok: Sound(d), +e: {Su.Steps(k, c, most) == d : Md.Cfg}) -> {Md.Steps(k, c, most) == d : Md.Cfg}:
+def free(+k: Nat, +c: Md.Cfg, +most: U32, +pl: {Md.Shared(most) == False{} : Bool}, +d: Md.Cfg, ok: Sound(d), +e: {Su.Steps(k, c, most) == d : Md.Cfg}) -> {Md.Steps(k, c, most) == d : Md.Cfg}:
   Equal.trans(Md.Cfg, Md.Steps(k, c, most), Su.Steps(k, c, most), d, Equal.sym(Md.Cfg, Su.Steps(k, c, most), Md.Steps(k, c, most),
     K.p2.fst({Su.Steps(k, c, most) == Md.Steps(k, c, most) : Md.Cfg}, {Steps.may(k, c, most) == True{} : Bool}, both(k, c, most, pl, (%Equal.sym(Md.Cfg, Su.Steps(k, c, most), d, e) : Sound(_); ok)))), e)
 
-def sure.may(+k: Nat, +c: Md.Cfg, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}, h: Sound(Su.Steps(k, c, most))) -> {Steps.may(k, c, most) == True{} : Bool}:
+def sure.may(+k: Nat, +c: Md.Cfg, +most: U32, +pl: {Md.Shared(most) == False{} : Bool}, h: Sound(Su.Steps(k, c, most))) -> {Steps.may(k, c, most) == True{} : Bool}:
   K.p2.snd({Su.Steps(k, c, most) == Md.Steps(k, c, most) : Md.Cfg}, {Steps.may(k, c, most) == True{} : Bool}, both(k, c, most, pl, h))
 
-def same(+k: Nat, +c: Md.Cfg, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}, h: Sound(Su.Steps(k, c, most))) -> {Su.Steps(k, c, most) == Md.Steps(k, c, most) : Md.Cfg}:
+def same(+k: Nat, +c: Md.Cfg, +most: U32, +pl: {Md.Shared(most) == False{} : Bool}, h: Sound(Su.Steps(k, c, most))) -> {Su.Steps(k, c, most) == Md.Steps(k, c, most) : Md.Cfg}:
   K.p2.fst({Su.Steps(k, c, most) == Md.Steps(k, c, most) : Md.Cfg}, {Steps.may(k, c, most) == True{} : Bool}, both(k, c, most, pl, h))
 
 # steps that do not go bad do not start bad, and not go bad on the way
