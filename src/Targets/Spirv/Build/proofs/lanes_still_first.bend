@@ -212,8 +212,8 @@ def root.idle(+g: N.Prog, +ts: A.Tasks(), +ks: S.Cells, +b: Bool, +r: Bool, +v: 
   match h:
     case Inl{a}:
       Inl{a}
-    case Inr{Tuple{a, Tuple{+x, Tuple{a1, a2}}}}:
-      Inr{(Q.link(b, r, N.Prog.two(g), v, u, 17n, 0, m, {==}, {==}, a), (x, (a1, L.idle(N.Prog.nums(g), b, r, N.Prog.two(g), v, u, x, m, a2))))}
+    case Inr{Tuple{a, Tuple{+no, Tuple{+x, Tuple{a1, a2}}}}}:
+      Inr{(Q.link(b, r, N.Prog.two(g), v, u, 17n, 0, m, {==}, {==}, a), (A.none(b, r, N.Prog.two(g), v, u, m, no), (x, (a1, L.idle(N.Prog.nums(g), b, r, N.Prog.two(g), v, u, x, m, a2)))))}
 
 def check.regs(+y: Rt.Layout, +b: Bool, +r: Bool, +two: Nat, h: Ss.Here, +v: Mm.Buffers, +u: Mm.Buffers, +k: List<&2, Nt.Wd>, +e: Nat, +m: Q.Sim(b, r, two, v, u), x: N.Check.regs(y, two, h, v, k, e)) -> N.Check.regs(y, two, h, u, k, e):
   match h x:
@@ -275,9 +275,9 @@ def memory(+g: N.Prog, +q: Ss.Fix, +ks: S.Cells, +b: Bool, +r: Bool, +v: Mm.Buff
 
 def halts(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(b, r, N.Prog.two(g), v, u), h: N.Halts.at(g, q, c, ck, v)) -> N.Halts.at(g, q, c, ck, u):
   match h:
-    case Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+j, Tuple{a1, Tuple{a2, Tuple{Tuple{a3, a4}, Tuple{a5, a6}}}}}}}}}:
+    case Tuple{Tuple{p0, +no}, Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+j, Tuple{a1, Tuple{a2, Tuple{Tuple{a3, a4}, Tuple{a5, a6}}}}}}}}}}:
       +two = {N.Prog.two(g) : Nat}
-      (x, (z, (o, (w, (j, (a1, (a2, ((L.saved(z, b, r, two, v, u, m, a3), T.status(w, v, u, Q.status(b, r, two, v, u, m), a4)), (L.view.same(0n, b, r, two, w, v, u, m, a5), L.scan.same(b, r, two, w, v, u, m, a6))))))))))
+      ((Q.link(b, r, two, v, u, 119n, 0, m, {==}, {==}, p0), A.none(b, r, two, v, u, m, no)), (x, (z, (o, (w, (j, (a1, (a2, ((L.saved(z, b, r, two, v, u, m, a3), T.status(w, v, u, Q.status(b, r, two, v, u, m), a4)), (L.view.same(0n, b, r, two, w, v, u, m, a5), L.scan.same(b, r, two, w, v, u, m, a6)))))))))))
 
 def halts.seen(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +b: Bool, +r: Bool, +v: Mm.Buffers, +cs: Mm.Buffers, h: N.Halts.at(g, q, c, ck, v), z: Q.Seen(b, r, 0n, N.Prog.two(g), v, cs)) -> Hp.Ex(Mm.Buffers, u => Gc.And(S.View.of(cs, 0n, N.Prog.two(g), u), N.Halts.at(g, q, c, ck, u))):
   match z:

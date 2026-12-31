@@ -234,12 +234,16 @@ def Body(t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, 
         Gc.And(Gc.And(N.Mode.now(bs, N.Prog.two(g), r, e, N.All.tasks(a), l, m), Gc.And(N.Done.mode(N.All.tasks(a), m), Gc.And(N.New.now(bs, N.Prog.two(g), m), N.Asked.now(bs, N.Prog.two(g), m)))), Gc.And(N.Memory.now(g, q, cs, bs, m, N.All.check(a)),
           Gc.And(Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), e), N.Root.now(bs, N.Prog.two(g))), N.Root.idle(g, N.All.tasks(a), cs, bs)), Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), m), Gc.And(N.Pieces.are(bs, N.Prog.two(g), m, p, k, c), S.Yes(U32.is_lt(e, 4294967294)))))))))
 
+# The word that the lanes read of the pieces is the one of now, or there was none, and then no other lane has memory yet. From it a lane knows where its piece starts, and whether it is one of the lanes that have one
+def Read.pieces(+bs: Mm.Buffers, +two: Nat, +b: U32, +m: U32, +p: U32, +k: U32, +c: U32, +cs: S.Cells) -> Data:
+  Gc.Alt(S.Link.is(bs, two, U32.add(G.At.pieces(), b), N.Pieces.word(m, p, k, c)), Gc.And(S.Link.is(bs, two, U32.add(G.At.pieces(), b), 0), Hp.Ex(S.Space, s => {N.Cells.lanes(cs) == [S.Lane{0n, s}] : List<&2, S.Lane>})))
+
 # as N.Mid.on
 def Open.on(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
   match t:
     case N.Turn{+g, +q, +s, +r, +e, +w}:
       Hp.Ex(S.Cells, cs => Hp.Ex(U32, m => Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c =>
-        Gc.And(Body(N.Turn{g, q, s, r, e, w}, l, a, cs, bs, m, p, k, c), Gc.And(Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), bs), N.Deal.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), cs, bs)),
+        Gc.And(Body(N.Turn{g, q, s, r, e, w}, l, a, cs, bs, m, p, k, c), Gc.And(Gc.And(Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), bs), Read.pieces(bs, N.Prog.two(g), N.Other(r), m, p, k, c, cs)), N.Deal.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), cs, bs)),
           Gc.And(N.Said.first(l, N.Firsts(bs, N.Prog.two(g), r, e, w, m, p, k, c)), N.Banks.now(bs, N.Prog.two(g), r, l, w)))))))))
 
 # as N.Root.new, for the first lane that did not write its board yet
@@ -265,9 +269,9 @@ def Open.stop(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
           Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), e), N.Root.now(bs, N.Prog.two(g))), Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.stop()), S.Yes(U32.is_lt(e, 4294967294))),
             Gc.And(Gc.And(N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, G.Mode.stop(), 0, 0, 0), N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e)), Gc.And(N.Said.first(l, N.Firsts(bs, N.Prog.two(g), r, e, w, G.Mode.stop(), 0, 0, 0)), N.Banks.now(bs, N.Prog.two(g), r, l, w))))))))
 
-# THE STATE WHEN THE LANE l HAS SAVED ITS WORDS, and has told nobody yet
+# THE STATE WHEN THE LANE l HAS SAVED ITS WORDS, and has told nobody yet. A lane from 1 on has the epoch that it read, also when the first lane began a new one: so its board says this epoch
 def Open(+t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Gc.Alt(Open.on(t, l, w0, a, bs), Gc.Alt(Open.off(t, l, w0, a, bs), Open.stop(t, l, w0, a, bs))), Either.lane(l, Question.open(bs, N.Turn.two(t)), N.Question.now(bs, N.Turn.two(t)))), Gc.And(Gc.Le(w0, N.Lanes.most()), N.Loaded(t, bs)))
+  Gc.And(Gc.And(Gc.Alt(Open.on(t, l, w0, a, bs), Gc.Alt(Open.off(t, l, w0, a, bs), Open.stop(t, l, w0, a, bs))), Either.lane(l, Question.open(bs, N.Turn.two(t)), N.Question.now(bs, N.Turn.two(t)))), Gc.And(Either.lane(l, Unit, N.Lane.link(bs, N.Turn.two(t), l, G.At.epoch(), Turn.e(t))), Gc.And(Gc.Le(w0, N.Lanes.most()), N.Loaded(t, bs))))
 
 # before its first turn the first lane made no progress yet: then it is as another lane, which left all as it was
 def Went.now(moved: Bool, +t: N.Turn, +l: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers, +b: S.All, +i: Nat, +u: Mm.Buffers) -> Data:

@@ -86,9 +86,20 @@ def firsts(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +e: U
     case Inl{+a} Inr{b}:
       Inr{F.firsts(l, r, two, bs, cs, r, e, w, m, p, k, c, A.first(l, r, two, bs, cs, n), Inr{first.not(l, a)}, b)}
 
+def pieces.word(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +x: U32, +n: A.Ended(l, r, two, bs, cs), h: S.Link.is(bs, two, U32.add(G.At.pieces(), N.Other(Me.Bit(r))), x)) -> S.Link.is(cs, two, U32.add(G.At.pieces(), N.Other(Me.Bit(r))), x):
+  %Equal.sym(U32, N.Other(Me.Bit(r)), Me.Bit(Bool.not(r)), Bk.other(r)) : S.Link.is(cs, two, U32.add(G.At.pieces(), _), x)
+  F.told(l, r, two, bs, cs, 52n, G.At.pieces(), Bool.not(r), x, A.first(l, r, two, bs, cs, n), Inl{{==}}, F.at.pieces(Bool.not(r)), {==}, {==}, {==}, (%Bk.other(r) : S.Link.is(bs, two, U32.add(G.At.pieces(), _), x); h))
+
+def pieces.read(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, +ks: S.Cells, +n: A.Ended(l, r, two, bs, cs), h: Ln.Read.pieces(bs, two, N.Other(Me.Bit(r)), m, p, k, c, ks)) -> N.Read.pieces(cs, two, N.Other(Me.Bit(r)), m, p, k, c, ks):
+  match h:
+    case Inl{a}:
+      Inl{pieces.word(l, r, two, bs, cs, N.Pieces.word(m, p, k, c), n, a)}
+    case Inr{Tuple{a, c}}:
+      Inr{(pieces.word(l, r, two, bs, cs, 0, n, a), c)}
+
 def on.body(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +l: Nat, +w0: Nat, +a: S.All, +ks: S.Cells, +bs: Mm.Buffers, +cs: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, +n: A.Ended(l, r, N.Prog.two(g), bs, cs), +hl: Gc.Le(1n+l, w), +hw: Gc.Le(w, 64n), bank: N.Banks.now(cs, N.Prog.two(g), Me.Bit(r), 1n+l, w),
-  t: Tells.on(g, r, e, w, l, N.All.tasks(a), ks, cs, m, p, k, c), h: Ln.Body(Turn(g, q, s, r, e, w), l, a, ks, bs, m, p, k, c), x1: N.Read.now(Turn(g, q, s, r, e, w), 1n+l, w0, N.All.tasks(a), cs), x2: N.Deal.now(Turn(g, q, s, r, e, w), 1n+l, w0, N.All.tasks(a), ks, cs), x3: N.Said.first(l, N.Firsts(bs, N.Prog.two(g), Me.Bit(r), e, w, m, p, k, c))) ->
-  Gc.And(N.Body(Turn(g, q, s, r, e, w), 1n+l, a, ks, cs, m, p, k, c), Gc.And(Gc.And(N.Read.now(Turn(g, q, s, r, e, w), 1n+l, w0, N.All.tasks(a), cs), N.Deal.now(Turn(g, q, s, r, e, w), 1n+l, w0, N.All.tasks(a), ks, cs)), Gc.And(N.Said.first(1n+l, N.Firsts(cs, N.Prog.two(g), Me.Bit(r), e, w, m, p, k, c)), N.Banks.now(cs, N.Prog.two(g), Me.Bit(r), 1n+l, w)))):
+  t: Tells.on(g, r, e, w, l, N.All.tasks(a), ks, cs, m, p, k, c), h: Ln.Body(Turn(g, q, s, r, e, w), l, a, ks, bs, m, p, k, c), x1: N.Read.now(Turn(g, q, s, r, e, w), 1n+l, w0, N.All.tasks(a), cs), xp: N.Read.pieces(cs, N.Prog.two(g), N.Other(Me.Bit(r)), m, p, k, c, ks), x2: N.Deal.now(Turn(g, q, s, r, e, w), 1n+l, w0, N.All.tasks(a), ks, cs), x3: N.Said.first(l, N.Firsts(bs, N.Prog.two(g), Me.Bit(r), e, w, m, p, k, c))) ->
+  Gc.And(N.Body(Turn(g, q, s, r, e, w), 1n+l, a, ks, cs, m, p, k, c), Gc.And(Gc.And(Gc.And(N.Read.now(Turn(g, q, s, r, e, w), 1n+l, w0, N.All.tasks(a), cs), N.Read.pieces(cs, N.Prog.two(g), N.Other(Me.Bit(r)), m, p, k, c, ks)), N.Deal.now(Turn(g, q, s, r, e, w), 1n+l, w0, N.All.tasks(a), ks, cs)), Gc.And(N.Said.first(1n+l, N.Firsts(cs, N.Prog.two(g), Me.Bit(r), e, w, m, p, k, c)), N.Banks.now(cs, N.Prog.two(g), Me.Bit(r), 1n+l, w)))):
   match t h:
     case Tuple{t1, Tuple{t2, Tuple{t3, t4}}} Tuple{y1, Tuple{Tuple{y2, y3}, Tuple{Tuple{y4, Tuple{y5, Tuple{u1, u2}}}, Tuple{y6, Tuple{Tuple{Tuple{y7, y8}, y9}, Tuple{z1, Tuple{z2, z3}}}}}}}:
       +two = {N.Prog.two(g) : Nat}
@@ -99,14 +110,14 @@ def on.body(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +l:
       +ts = {N.All.tasks(a) : A.Tasks()}
       ((A.others(g, q, s, e, w, 1n+l, l, r, a, ts, ks, bs, cs, p, k, c, n, hw, K.le.refl(1n+l), y1), (((t1, F.boards(l, l, r, two, bs, cs, r, e, ts, n, l64, Inr{K.le.refl(l)}, y2)), pages(l, r, two, bs, cs, e, ks, p, k, c, n, h64, t2, y3)),
         ((mode(l, r, two, bs, cs, e, ts, m, n, l64, t3, y4), (y5, (F.new(b, r, two, bs, cs, m, i, u1), F.asked(b, r, two, bs, cs, m, i, u2)))), (F.memory(g, q, ks, b, r, bs, cs, m, N.All.check(a), i, y6), (((Q.link(b, r, two, bs, cs, 47n, e, i, {==}, {==}, y7), F.asks(b, r, two, bs, cs, i, y8)), F.root.idle(g, ts, ks, b, r, bs, cs, i, y9)),
-          (Q.link(b, r, two, bs, cs, 49n, m, i, {==}, {==}, z1), (F.pieces(b, r, two, bs, cs, m, p, k, c, i, z2), z3))))))), ((x1, x2), (firsts(l, r, two, bs, cs, e, w, m, p, k, c, n, t4, x3), bank)))
+          (Q.link(b, r, two, bs, cs, 49n, m, i, {==}, {==}, z1), (F.pieces(b, r, two, bs, cs, m, p, k, c, i, z2), z3))))))), (((x1, xp), x2), (firsts(l, r, two, bs, cs, e, w, m, p, k, c, n, t4, x3), bank)))
 
 # ALL LANES GO ON
 def on(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: A.Ended(l, r, N.Prog.two(g), bs, cs), +hl: Gc.Le(1n+l, w), +hw: Gc.Le(w, 64n), +h0: Gc.Le(w0, 64n), +bank: N.Banks.now(cs, N.Prog.two(g), Me.Bit(r), 1n+l, w),
   tells: @+ks: S.Cells -> @+m: U32 -> @+p: U32 -> @+k: U32 -> @+c: U32 -> Ln.Body(Turn(g, q, s, r, e, w), l, a, ks, bs, m, p, k, c) -> Tells.on(g, r, e, w, l, N.All.tasks(a), ks, cs, m, p, k, c), h: Ln.Open.on(Turn(g, q, s, r, e, w), l, w0, a, bs)) -> N.Mid.on(Turn(g, q, s, r, e, w), 1n+l, w0, a, cs):
   match h:
-    case (+ks, (+m, (+p, (+k, (+c, (+body, ((x1, x2), (x3, _)))))))):
-      (ks, (m, (p, (k, (c, on.body(g, q, s, r, e, w, l, w0, a, ks, bs, cs, m, p, k, c, n, hl, hw, bank, tells(ks)(m)(p)(k)(c)(body), body, read(g, q, s, e, w, 1n+l, l, r, w0, N.All.tasks(a), bs, cs, n, h0, x1), A.deal(g, q, s, e, w, 1n+l, l, r, w0, N.All.tasks(a), ks, bs, cs, n, hw, x2), x3))))))
+    case (+ks, (+m, (+p, (+k, (+c, (+body, (((x1, xp), x2), (x3, _)))))))):
+      (ks, (m, (p, (k, (c, on.body(g, q, s, r, e, w, l, w0, a, ks, bs, cs, m, p, k, c, n, hl, hw, bank, tells(ks)(m)(p)(k)(c)(body), body, read(g, q, s, e, w, 1n+l, l, r, w0, N.All.tasks(a), bs, cs, n, h0, x1), pieces.read(l, r, N.Prog.two(g), bs, cs, m, p, k, c, ks, n, xp), A.deal(g, q, s, e, w, 1n+l, l, r, w0, N.All.tasks(a), ks, bs, cs, n, hw, x2), x3))))))
 
 # THE FIRST LANE STOPPED THE OTHERS
 # ---------------------------------
@@ -269,9 +280,9 @@ def Tells(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +l: N
 def within(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: A.Ended(l, r, N.Prog.two(g), bs, cs), +hl: Gc.Le(1n+l, w), +hw: Gc.Le(w, 64n), t: Tells(g, q, s, r, e, w, l, w0, a, bs, cs), h: Ln.Open(Turn(g, q, s, r, e, w), l, w0, a, bs)) ->
   N.Within(Turn(g, q, s, r, e, w), 1n+l, w0, a, cs):
   match t h:
-    case Tuple{t1, Tuple{t2, Tuple{t3, Tuple{t4, Tuple{+bank, t5}}}}} Tuple{Tuple{Inl{x}, y}, Tuple{+h0, z}}:
+    case Tuple{t1, Tuple{t2, Tuple{t3, Tuple{t4, Tuple{+bank, t5}}}}} Tuple{Tuple{Inl{x}, y}, Tuple{_, Tuple{+h0, z}}}:
       ((Inl{on(g, q, s, r, e, w, l, w0, a, bs, cs, n, hl, hw, h0, bank, t1, x)}, Inr{asked(l, r, N.Prog.two(g), bs, cs, n, t5, y)}), (h0, Lo.loaded(g, q, s, Me.Bit(r), e, w, l, r, bs, cs, n, z)))
-    case Tuple{t1, Tuple{t2, Tuple{t3, Tuple{t4, Tuple{+bank, t5}}}}} Tuple{Tuple{Inr{Inl{+x}}, y}, Tuple{+h0, z}}:
+    case Tuple{t1, Tuple{t2, Tuple{t3, Tuple{t4, Tuple{+bank, t5}}}}} Tuple{Tuple{Inr{Inl{+x}}, y}, Tuple{_, Tuple{+h0, z}}}:
       ((Inr{Inl{off(g, q, s, r, e, w, l, w0, a, bs, cs, n, hl, hw, h0, bank, t2(x), t3, x)}}, Inr{asked(l, r, N.Prog.two(g), bs, cs, n, t5, y)}), (h0, Lo.loaded(g, q, s, Me.Bit(r), e, w, l, r, bs, cs, n, z)))
-    case Tuple{t1, Tuple{t2, Tuple{t3, Tuple{t4, Tuple{+bank, t5}}}}} Tuple{Tuple{Inr{Inr{+x}}, y}, Tuple{+h0, z}}:
+    case Tuple{t1, Tuple{t2, Tuple{t3, Tuple{t4, Tuple{+bank, t5}}}}} Tuple{Tuple{Inr{Inr{+x}}, y}, Tuple{_, Tuple{+h0, z}}}:
       ((Inr{Inr{stop(g, q, s, r, e, w, l, w0, a, bs, cs, n, hl, hw, h0, bank, t4(x), x)}}, Inr{asked(l, r, N.Prog.two(g), bs, cs, n, t5, y)}), (h0, Lo.loaded(g, q, s, Me.Bit(r), e, w, l, r, bs, cs, n, z)))
