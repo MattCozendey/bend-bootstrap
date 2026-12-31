@@ -13,6 +13,7 @@ const parse = (p: string): File => {
     const im = /^import (\.\S+) as (\w+)/.exec(l);
     if (im) { done(); imports.set(im[2]!, posix.join(posix.dirname(p), im[1]!)); lines.set(im[2]!, l); continue; }
     if (/^(def|law|type) /.test(l)) { done(); cur = [l]; continue; }
+    if (l.startsWith("#")) continue; // a headline can stand between two cases of a def
     if (/^[^\s)\]}]/.test(l)) { done(); continue; }
     if (cur) cur.push(l);
   }
