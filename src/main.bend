@@ -142,6 +142,7 @@ import ./Targets/shared/roles/proofs/value_show.bend as RolesValueShow
 import ./Targets/shared/roles/proofs/closed.bend as RolesClosed
 import ./Targets/shared/roles/proofs/paged_cell.bend as RolesPagedCell
 import ./Targets/Spirv/proofs/role_try.bend as RoleSpirvProof
+import ./Targets/Wasm/proofs/role_paged.bend as WasmRolePaged
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof

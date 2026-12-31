@@ -66,15 +66,28 @@ def reads(+x: St.Cell, +y: St.Cell, h: Same(x, y), +a: Nat, +n: Nat, +bs: T.Byte
   %Equal.sym(St.Cell, x, St.Cell{p, Nt.State{m, gs, pages, max, oks}}, ex) : {Pg.look(_, a, n) == Some{bs} : Maybe<&2, T.Bytes()>}
   (%ey : {Pg.look(_, a, n) == Some{bs} : Maybe<&2, T.Bytes()>}; e)
 
-def reads.of(+due: Bool, +fx: Nat, +fy: Nat, +long: Nat, +x: St.Cell, +y: St.Cell, w: Rel(True{}, due, fx, fy, long, x, y), +a: Nat, +n: Nat, +bs: T.Bytes(), e: {Pg.look(y, a, n) == Some{bs} : Maybe<&2, T.Bytes()>}) -> {Pg.look(x, a, n) == Some{bs} : Maybe<&2, T.Bytes()>}:
+def reads.of(~look: St.Cell -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~same: @+x: St.Cell -> @+a: Nat -> @+n: Nat -> {look(x)(a)(n) == Pg.look(x, a, n) : Maybe<&2, T.Bytes()>}, +due: Bool, +fx: Nat, +fy: Nat, +long: Nat, +x: St.Cell, +y: St.Cell, w: Rel(True{}, due, fx, fy, long, x, y), +a: Nat, +n: Nat, +bs: T.Bytes(), e: {Pg.look(y, a, n) == Some{bs} : Maybe<&2, T.Bytes()>}) -> {look(x)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>}:
   (_, h) = w
-  reads(x, y, h, a, n, bs, e)
+  Equal.trans(Maybe<&2, T.Bytes()>, look(x)(a)(n), Pg.look(x, a, n), Some{bs}, same(x)(a)(n), reads(x, y, h, a, n, bs, e))
 
-# LEMMA
-def goes.cell(+n: Nat, +r: Ro.Run, +main: Bool, +due: Bool, +fuel: Nat, +long: Nat, +most: Nat, +ns: B.Names, +p: Nt.Program, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +t: Ro.Talk,
+# LEMMA: what Cell of state.bend reads is what Paged reads
+def read.look(x: St.Cell, +a: Nat, +n: Nat) -> {St.Cell.read(x, a, n) == Pg.look(x, a, n) : Maybe<&2, T.Bytes()>}:
+  match x:
+    case St.Cell{_, Nt.State{_, _, _, _, _}}:
+      {==}
+
+# LEMMA. look: any def that reads as Paged does
+def goes.cell(~look: St.Cell -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~same: @+x: St.Cell -> @+a: Nat -> @+n: Nat -> {look(x)(a)(n) == Pg.look(x, a, n) : Maybe<&2, T.Bytes()>},
+  +n: Nat, +r: Ro.Run, +main: Bool, +due: Bool, +fuel: Nat, +long: Nat, +most: Nat, +ns: B.Names, +p: Nt.Program, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +t: Ro.Talk,
   h: Ro.Role.goes(~St.Cell, ~Pg.look, ~Pg.drive, ~R.Reach.never{}, ~R.Reach.never{}, n, r, main, Ro.Due{due, fuel, long, most}, ns, St.Cell{p, Nt.State{m, gs, pages, max, Nil{}}}, t)) ->
-  Ro.Role.goes(~St.Cell, ~Pg.look, ~St.Cell.drive, ~R.Reach.never{}, ~R.Reach.never{}, n, r, main, Ro.Due{due, fuel, long, most}, ns, St.Cell{p, Nt.State{m, gs, pages, max, oks}}, t):
-  Gs.goes.slot(~St.Cell, ~St.Cell, ~Rel, ~Pg.look, ~Pg.look, ~St.Cell.drive, ~Pg.drive,
-    ~(+d => +a => +b => +l => +x => +y => +z => +i => +k => +bs => e => reads.of(d, a, b, l, x, y, z, i, k, bs, e)),
+  Ro.Role.goes(~St.Cell, ~look, ~St.Cell.drive, ~R.Reach.never{}, ~R.Reach.never{}, n, r, main, Ro.Due{due, fuel, long, most}, ns, St.Cell{p, Nt.State{m, gs, pages, max, oks}}, t):
+  Gs.goes.slot(~St.Cell, ~St.Cell, ~Rel, ~look, ~Pg.look, ~St.Cell.drive, ~Pg.drive,
+    ~(+d => +a => +b => +l => +x => +y => +z => +i => +k => +bs => e => reads.of(~look, ~same, d, a, b, l, x, y, z, i, k, bs, e)),
     ~(+on => +d => +a => +b => +l => +x => +y => +z => +live => +mapped => fair => far => +f => +bs => +mo => met => step(d, a, b, l, x, y, z, live, mapped, f, bs, mo, met)),
     n, r, main, False{}, due, fuel, fuel, long, most, ns, St.Cell{p, Nt.State{m, gs, pages, max, oks}}, St.Cell{p, Nt.State{m, gs, pages, max, Nil{}}}, ({==}, (p, (m, (gs, (pages, (max, (oks, (Nil{}, ({==}, {==}))))))))), t, h)
+
+# with the read of state.bend
+def goes.state(+n: Nat, +r: Ro.Run, +main: Bool, +due: Bool, +fuel: Nat, +long: Nat, +most: Nat, +ns: B.Names, +p: Nt.Program, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +t: Ro.Talk,
+  h: Ro.Role.goes(~St.Cell, ~Pg.look, ~Pg.drive, ~R.Reach.never{}, ~R.Reach.never{}, n, r, main, Ro.Due{due, fuel, long, most}, ns, St.Cell{p, Nt.State{m, gs, pages, max, Nil{}}}, t)) ->
+  Ro.Role.goes(~St.Cell, ~St.Cell.read, ~St.Cell.drive, ~R.Reach.never{}, ~R.Reach.never{}, n, r, main, Ro.Due{due, fuel, long, most}, ns, St.Cell{p, Nt.State{m, gs, pages, max, oks}}, t):
+  goes.cell(~St.Cell.read, ~(+x => +a => +k => read.look(x, a, k)), n, r, main, due, fuel, long, most, ns, p, m, gs, pages, max, oks, t, h)
