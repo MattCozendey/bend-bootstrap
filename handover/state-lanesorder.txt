@@ -97,3 +97,9 @@ STATE OF 2026-12-31, 19:30 (newer than the parts before)
        other, each read and write of the four buffers logged. Programs work_even, work_four, work_chain, work8, keep, keep11, turns; 1 to 64 lanes, 2 to 4000 turns, changing numbers of lanes, the memory down to 180 pages (collections),
        two runs with the lanes in reverse order. 0 races, nobody writes the word 1, all outputs that have a wanted one are right. As a control, one lane run twice under two names gives races at once. keep11 ended; one turns run was cut at 9000 dispatches.
  AGREED  Stay.law stays here as statement and join; the leaves come from the owners of the turns (one type for the touched words, with lanesproof). The clause on what a waiting lane reaches comes with lanescells.
+
+STATE OF 2026-12-31, 20:00 (newer than the parts before)
+ FIRST.LAW, ITS LOOP  lanes_solo_turns.bend `turns` 1869, all found: from a Way k steps before the call the loop of Ma.Turn stops with a shorter Way (Halted), or the lane is at the first call with enough passes left (Came).
+ TEXT  Way says two things more (lanes_solo.bend 2085): the frame register is not 0, as Machine.resume takes 0 for the very first dispatch; and with a question the word 5 is 0. solo_host 2452 and solo_real 2236 follow it.
+       Boots and Road (lanes_boots.bend) do not say the first of these yet: who proves the start of a dispatch there needs it too. simfacts knows.
+ NEXT  The start and the end of the dispatch around the loop (Machine.resume, Machine.save), and from the view of the first lane to all buffers. Then Came joined with the calls (Behind of link3).
