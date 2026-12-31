@@ -29,7 +29,6 @@ import ./lane_whole.bend as W
 import ./lane_gather.bend as G
 import ./lane_reserve.bend as Rv
 import ./lane_code.bend as Lc
-import ./lane_tidied.bend as Td
 
 def Spots() -> Data:
   List<&2, Sp.Spot>
@@ -133,9 +132,9 @@ def Asks(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +n: Nat, +x: Nat, +a
   Sp.And(Sp.Layout.fine(y), Sp.And(Rv.Wide(y), Sp.And(Sp.And(Sp.Funs.in(W.Funs(y), fs), {Nt.Fun.find(fs, Nt.Fn.rt{Sel.Rt.collect(n)}) == Some{Lc.Collect.fun(n)} : Maybe<&2, Nt.Fun>}),
     Sp.And(Sp.And(Sp.Le(n, Nu.n40()), Sp.And(Sp.Le(x, 24n), Lm.Few(lq, Nat.sub(64n, x)))), Sp.And(Lm.Asked(lq, a), Sp.Le(a, U32.to_nat(Sp.Ask.most())))))))
 
-# the arrays that the trees have. No sweep of arrays is due, or the shown cells ks are before the old space at o: a lane shows cells only as long as there is no array
-def Arrays(+m: Words(), +g: Hp.Eng, +ks: Spots(), +o: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +ds: List<&2, A.Blk>) -> Data:
-  Sp.And(A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, Hp.Eng.max(g)), Sp.And(Sp.And(Ke.Valid(xs, ds), Ke.Valid(zs, ds)), Td.Quiet(Nt.Mem.get(m, Nt.Flat.at()), ks, o)))
+# the arrays that the trees have
+def Arrays(+m: Words(), +g: Hp.Eng, +xs: Sp.Tree, +zs: Sp.Tree, +ds: List<&2, A.Blk>) -> Data:
+  Sp.And(A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, Hp.Eng.max(g)), Sp.And(Ke.Valid(xs, ds), Ke.Valid(zs, ds)))
 
 # the two words of numbers count as shown cells: so the collector does not change them
 def Marked(+ks: Spots(), +w: Nat) -> Spots():
@@ -144,6 +143,6 @@ def Marked(+ks: Spots(), +w: Nat) -> Spots():
 # what the lemma collect.lane says, with the words of the cells counted
 def Collects(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +f: Nt.Fn, +ds: List<&2, A.Blk>) -> Type:
   @+m: Words() -> @+r: Sp.Regs -> @+g: Hp.Eng -> @+new: Spots() -> @+old: Spots() -> @+ws: Words() -> @+asks: Asks(y, lq, fs, Sp.Tree.count(xs), x, a) -> @+place: Place(y, q, lq, ks, us, w, G.Most(g)) ->
-    @+space: Space(y, q, lq, ks, w, x, m, r, g, new, old, ws, xs, zs) -> @+within: Lm.Within(lq, Nat.add(Mk.Size(new), Mk.Size(old))) -> @+arrays: Arrays(m, g, ks, Lm.Old(q), xs, zs, ds) ->
+    @+space: Space(y, q, lq, ks, w, x, m, r, g, new, old, ws, xs, zs) -> @+within: Lm.Within(lq, Nat.add(Mk.Size(new), Mk.Size(old))) -> @+arrays: Arrays(m, g, xs, zs, ds) ->
       @+much: Sp.Le(8n+Nat.double(Nat.double(G.Most(g))), k) -> @+steps: Sp.Le(4n+k, Sp.Steps(Hp.Eng.max(g))) ->
         Collected(y, q, lq, ks, us, fs, w, x, m, r, g, ws, xs, zs, a, f, ds)

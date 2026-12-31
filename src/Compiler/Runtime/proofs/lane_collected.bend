@@ -132,10 +132,3 @@ def base.marks(+w: Nat, +s: Nat, +base: Sp.Le(Nat.add(Rl.Watch.back(), w), s)) -
 def marked.far(+ks: Spots(), +w: Nat, +s: Nat, +hp: Nat, +o: Nat, +ens: Nat, +so: Sp.Le(s, o), two: Sp.And(Sp.Le(1n+w, s), Sp.Le(1n+Nat.add(959n, w), s)), h: Sm.Spots.far(ks, s, hp, o, ens)) -> Sm.Spots.far(C.Marked(ks, w), s, hp, o, ens):
   (+e1, +e2) = two
   (Inl{e1}, (Inl{K.le.trans(1n+w, s, o, e1, so)}, (Inl{e2}, (Inl{K.le.trans(1n+Nat.add(959n, w), s, o, e2, so)}, h))))
-
-def marked.quiet(+f: Nt.Wd, +ks: Spots(), +w: Nat, +o: Nat, two: Sp.And(Sp.Le(1n+w, o), Sp.Le(1n+Nat.add(959n, w), o)), h: Td.Quiet(f, ks, o)) -> Td.Quiet(f, C.Marked(ks, w), o):
-  match two h:
-    case _ Inl{e}:
-      Inl{e}
-    case Tuple{e1, e2} Inr{b}:
-      Inr{(e1, (e2, b))}
