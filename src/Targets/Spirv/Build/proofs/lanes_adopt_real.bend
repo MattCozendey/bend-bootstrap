@@ -2,7 +2,7 @@
 # ========================================================================
 #
 # The premises of Trees.law of ./lanes_adopt_trees.bend and of Law of ./lanes_adopt_watched.bend hold together, in one memory. It is that of ./lanes_real_offer.bend, with one place more: from the word 2010 on a lane left
-# its own work, with the record at 2002, and one offer, with the record at 2040. Both watch F, and F gets the value. The lane 1 goes on there.
+# its own work, with the record at 12100, and one offer, with the record at 2040. Both watch F, and F gets the value. The lane 1 goes on there.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -78,7 +78,7 @@ def Mem() -> List<&2, Nt.Wd>:
 def Cells() -> Mm.Buffer:
   Mm.Buffer{294912, Jr.Words([Jr.Spot{4, Re.Lo(Re.Done())}, Jr.Spot{5, Re.Hi(Re.Done())}, Jr.Spot{6, Re.Lo(Nt.Wd.none{})}, Jr.Spot{7, Re.Hi(Nt.Wd.none{})}, Jr.Spot{128, Re.Lo(Re.Count())}, Jr.Spot{129, Re.Hi(Re.Count())}, Jr.Spot{2046, Re.Lo(Re.Kept())}, Jr.Spot{2047, Re.Hi(Re.Kept())}, Jr.Spot{130, Re.Lo(Re.Frame())}, Jr.Spot{131, Re.Hi(Re.Frame())}, Jr.Spot{4000, Re.Lo(Re.Head())}, Jr.Spot{4001, Re.Head.high()},
     Jr.Spot{3998, Re.Lo(Re.Frame())}, Jr.Spot{3999, Re.Hi(Re.Frame())}, Jr.Spot{4002, Re.Lo(Re.Bottom())}, Jr.Spot{4003, Re.Hi(Re.Bottom())}, Jr.Spot{4004, Re.Lo(Re.Frame())}, Jr.Spot{4005, Re.Hi(Re.Frame())}, Jr.Spot{16514, Re.Lo(Re.Frame())}, Jr.Spot{16515, Re.Hi(Re.Frame())}, Jr.Spot{16512, Re.Lo(Re.Count())}, Jr.Spot{16513, Re.Hi(Re.Count())}, Jr.Spot{18430, Re.Lo(Re.Kept())}, Jr.Spot{18431, Re.Hi(Re.Kept())},
-    Jr.Spot{4012, S.Bytes(Place())}, Jr.Spot{4020, 2}, Jr.Spot{4022, Re.Lo(Re.Frame())}, Jr.Spot{4023, Re.Hi(Re.Frame())}, Jr.Spot{4024, Re.Lo(Re.Frame())}, Jr.Spot{4025, Re.Hi(Re.Frame())}, Jr.Spot{4026, S.Bytes(Re.Id())}, Jr.Spot{4027, 3},
+    Jr.Spot{24200, Re.Lo(Re.Frame())}, Jr.Spot{24201, Re.Hi(Re.Frame())}, Jr.Spot{24208, S.Bytes(Place())}, Jr.Spot{4020, 2}, Jr.Spot{4022, Re.Lo(Re.Frame())}, Jr.Spot{4023, Re.Hi(Re.Frame())}, Jr.Spot{4024, Re.Lo(Re.Frame())}, Jr.Spot{4025, Re.Hi(Re.Frame())}, Jr.Spot{4026, S.Bytes(Re.Id())}, Jr.Spot{4027, 3},
     Jr.Spot{4028, Re.Lo(Re.Frame())}, Jr.Spot{4029, Re.Hi(Re.Frame())}, Jr.Spot{4030, S.Bytes(Other())}, Jr.Spot{4031, 1}]), Tr.Tree.none{}}
 
 def Bs() -> Mm.Buffers:
@@ -197,8 +197,29 @@ def mem.count(+i: Nat, h: W.Holds(Bs(), 1, Ls.At(i), Re.Lo(Re.Count()), Re.Hi(Re
 def mem.kept(+i: Nat, h: W.Holds(Bs(), 1, Ls.At(i), Re.Lo(Re.Kept()), Re.Hi(Re.Kept()))) -> Lw.Has(Re.Nums(), Re.Marks(), Re.Kept(), Bs(), 1, i):
   (Re.Lo(Re.Kept()), (Re.Hi(Re.Kept()), ((({==}, Unit{}), ({==}, {==})), h)))
 
+def words.f0() -> Words(Re.Far.s0(), 12100n):
+  (mem.ptr(12100n, ({==}, {==})), Unit{})
+
+def words.f1() -> Words(Re.Far.s1(), 11776n):
+  raws(324n, 11776n, Re.Far.s0(), {==}, words.f0())
+
+def words.f2() -> Words(Re.Far.s2(), 11264n):
+  raws(512n, 11264n, Re.Far.s1(), {==}, words.f1())
+
+def words.f3() -> Words(Re.Far.s3(), 10752n):
+  raws(512n, 10752n, Re.Far.s2(), {==}, words.f2())
+
+def words.f4() -> Words(Re.Far.s4(), 10240n):
+  raws(512n, 10240n, Re.Far.s3(), {==}, words.f3())
+
+def words.f5() -> Words(Re.Far.s5(), 9728n):
+  raws(512n, 9728n, Re.Far.s4(), {==}, words.f4())
+
+def words.f6() -> Words(Re.Far.s6(), 9216n):
+  raws(512n, 9216n, Re.Far.s5(), {==}, words.f5())
+
 def words.e0() -> Words(Re.End.s0(), 9215n):
-  (mem.kept(9215n, ({==}, {==})), Unit{})
+  (mem.kept(9215n, ({==}, {==})), words.f6())
 
 def words.e1() -> Words(Re.End.s1(), 8703n):
   raws(512n, 8703n, Re.End.s0(), {==}, words.e0())
