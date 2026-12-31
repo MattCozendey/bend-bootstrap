@@ -19,7 +19,8 @@
 # (Targets/Wasm/Fast/proofs/transport.bend), and that a value of a type that holds no array holds none
 # (Compiler/Facts/proofs/types_law.bend). So are the laws of the calls that run side by side: a fork needs both
 # (Compiler/Native/calls.bend), so does a pair (Compiler/Native/proofs/pair.bend), and what goes over to another machine is
-# enough (Targets/Pair/partner.bend).
+# enough (Targets/Pair/partner.bend). And so are the laws of many lanes (Compiler/Select/proofs/lanes_spec.bend): nothing
+# uses them yet, and the module that runs the lanes owes their premises.
 
 import Base
 import ./Targets/Wasm/impl.bend as C
@@ -29,6 +30,8 @@ import ./Compiler/Native/proofs/calls.bend as CallProof
 import ./Compiler/Native/proofs/pair.bend as PairCallProof
 import ./Targets/Pair/proofs/partner.bend as OfferProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
+import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
+import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Targets/shared/proofs/reach.bend as ReachProof
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
