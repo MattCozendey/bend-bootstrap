@@ -31,3 +31,5 @@ WAYS
 WHAT EACH WAY NEEDS: a turn of the model is the same turn in the lane when the words that differ are none that it reads. The variables: Ts.turn of
   Machine/proofs/turn_same.bend. The words: lemma code of Machine/proofs/wait.bend. The reads of 2 and 4 to 10: Turn.may (handover/answer-first).
   A lane that is not the first one has longer buffers when others grew, so there "the same buffers" must become "all that the model has, the lane has too".
+
+DECIDED: way A (the supervisor, 19:36 UTC). The definitions are in gifts/ and the statement is src/Targets/Spirv/Build/proofs/lanes_follow.bend.
