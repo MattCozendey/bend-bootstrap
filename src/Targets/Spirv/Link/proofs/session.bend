@@ -1073,7 +1073,7 @@ def body.in.same3(b: Cd.Body, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, +s3:
   Ly.BodyIn(n, m2, b):
   match b h:
     case Cd.Body{+f, _, _, +ws} Tuple{+at, Tuple{hpl, hcd}}:
-      (at, (hpl, Bl.code.same3(De.Link.words(Re.Body.here(Re.Nums.at(n, f), ws), Re.Nums.at(n, f), Nil{}), m, m2, at, s3, hcd)))
+      (at, (hpl, Ly.codes.same3(f, Re.Nums.at(n, f), m, m2, at, Re.Body.here(Re.Nums.at(n, f), ws), s3, hcd)))
 
 def bodies.in.same3(bs: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, +s3: Bl.Same3(m, m2), h: Ly.BodiesIn(bs, n, m)) ->
   Ly.BodiesIn(bs, n, m2):
@@ -2981,13 +2981,14 @@ def with.bodies.in.all(A: Type, +b1: Cd.Body, b2: Cd.Body, +bs: List<&2, Cd.Body
   (_, (hb2, hbs)) = h
   k(hb2)(hbs)
 
-def with.out.body.in(A: Type, o: Cd.Out, +f: Nt.Fn, +ar: Nat, +n: Re.Nums, +m: Mm.Buffers,
+def with.out.body.in(A: Type, o: Cd.Out, +f: Nt.Fn, +ar: Nat, +n: Re.Nums, +m: Mm.Buffers, +no: {Ly.Fn.is_def(f) == False{} : Bool},
   h: Ly.BodyIn(n, m, Cd.Out.body(o, f, ar)),
   k: @+at_f: U32 -> Re.Place.at(n, f, at_f) -> De.Code(De.Link.words(Re.Body.here(Re.Nums.at(n, f), Ly.Body.ws(Cd.Out.body(o, f, ar))), Re.Nums.at(n, f), Nil{}), m, at_f) -> A) -> A:
   match o h k:
-    case Cd.Out{_, _, _} h0 k0:
+    case Cd.Out{+c0, +t0, +x0} h0 k0:
+      +o1 = {Cd.Out{c0, t0, x0} : Cd.Out}
       (+at_f, (hpl, hcd)) = h0
-      k0(at_f)(hpl)(hcd)
+      k0(at_f)(hpl)(Ly.codes.plain(f, Re.Nums.at(n, f), m, at_f, Re.Body.here(Re.Nums.at(n, f), Ly.Body.ws(Cd.Out.body(o1, f, ar))), no, hcd))
 
 def code.fst(b1: Cd.Body, +rest: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32,
   h: Ly.BodiesCode(Con{b1, rest}, n, m, pc)) ->
@@ -3110,7 +3111,7 @@ def compiled.prog.at(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n
         (%Equal.sym(List<&2, Cd.Body>, Ly.Source.here(Re.Nums{ps, ls, Nil{}}, c_src), Ls.Source.bodies(c_src), Ly.source.plain(c_src, ps, ls)) :
           Ly.BodiesIn(_, Re.Nums{ps, ls, Nil{}}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked))); hbin_raw)
       with.out.body.in(CompiledProgOf(c_src, ds, w, top, ps, ls, linked), Lk.Turn.out(), Lk.Fn.turn(), 0n,
-        Re.Nums{ps, ls, Nil{}}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)),
+        Re.Nums{ps, ls, Nil{}}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), {==},
         (%eb_turn : Ly.BodyIn(Re.Nums{ps, ls, Nil{}}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), _); hb_turn),
         +at_turn => hpl_turn => hcd_turn =>
           with.valid.funs(CompiledProgOf(c_src, ds, w, top, ps, ls, linked), c_src, valid.funs(c_src, ds, valid),

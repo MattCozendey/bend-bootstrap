@@ -35,6 +35,7 @@ import ./lanes_watch.bend as Wa
 import ./lanes_jumps_real.bend as Jr
 import ./lanes_note_real.bend as Nre
 import ./lanes_enter.bend as E
+import ./lanes_now.bend as Nw
 
 # The memory
 # ----------
@@ -58,7 +59,7 @@ def Hi(+w: Nt.Wd) -> U32:
 def Buffers() -> Mm.Buffers:
   Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}}, 1, Mm.Buffer{1572864, Jr.Words([Jr.Spot{4, Lo(Nre.Bottom())}, Jr.Spot{5, Hi(Nre.Bottom())}, Jr.Spot{6, Lo(Nt.Wd.none{})}, Jr.Spot{7, Hi(Nt.Wd.none{})}, Jr.Spot{64, At()}, Jr.Spot{65, 18305}, Jr.Spot{66, 16}, Jr.Spot{67, Hi(Nre.Ptr(2n))},
       Jr.Spot{80, 256}, Jr.Spot{81, Hi(Nre.Ptr(32n))}]), Tr.Tree.none{}}), 0,
-    Mm.Buffer{512, Jr.Words([Jr.Spot{16, 8192}, Jr.Spot{18, 2104832}, Jr.Spot{20, 3801088}, Jr.Spot{22, 4325376}, Jr.Spot{24, 3801088}, Jr.Spot{26, 4325376}, Jr.Spot{28, 6291456}, Jr.Spot{40, 8192}, Jr.Spot{42, 3801088}, Jr.Spot{50, 2104832}, Jr.Spot{54, 8192}, Jr.Spot{480, 0}, Jr.Spot{481, 0}, Jr.Spot{486, 320}]), Tr.Tree.none{}})
+    Mm.Buffer{512, Jr.Words([Jr.Spot{16, 8192}, Jr.Spot{18, 2104832}, Jr.Spot{20, 3801088}, Jr.Spot{22, 4325376}, Jr.Spot{24, 3801088}, Jr.Spot{26, 4325376}, Jr.Spot{28, 6291456}, Jr.Spot{40, 8192}, Jr.Spot{42, 3801088}, Jr.Spot{50, 2104832}, Jr.Spot{54, 8192}, Jr.Spot{56, 3801088}, Jr.Spot{480, 0}, Jr.Spot{481, 0}, Jr.Spot{486, 320}]), Tr.Tree.none{}})
 
 def Pages() -> Nat:
   96n
@@ -114,7 +115,7 @@ def shown() -> E.Shown(Cells(), Nre.Frame(), Nil{}, Nre.Ptr(32n)):
 # -----
 
 def Vars() -> List<&2, U32>:
-  Jr.Vars([Le.Known{G.Rel(), 384}, Le.Known{Ma.Two(), 8}, Le.Known{G.T(), 320}, Le.Known{G.On(), 1}])
+  Nre.Vars([Le.Known{G.Rel(), 384}, Le.Known{Ma.Two(), 8}, Le.Known{G.T(), 320}, Le.Known{G.On(), 1}])
 
 def Offer() -> S.Offer:
   S.Offer{Nre.Frame(), Nre.Beside()}
@@ -148,9 +149,9 @@ def enter.run() -> {Pc(Me.Code.run(G.Enter(), 0, 0, 0, Vars(), Buffers())) == So
 # ---------
 # The lane of lanes_note_real.bend, in the frame of the offer whose work it does.
 
-def top() -> Gc.And({List.length(&2, U32, Nre.Own.vars(1)) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}, Gc.And(J.Stands(0n, Nre.Cells(), Nre.Space(), Nre.Buffers()), Gc.And(S.Vars.has(Nre.Own.vars(1), G.On(), 1),
-  E.Works(U32.to_nat(1000), S.Offer{Nre.Frame(), Nre.Beside()}, Nil{}, Nre.Own.vars(1), Nre.Buffers(), Jr.Names(), Nre.Marks(), 8n, Nre.Cells(), Nre.Space())))):
-  ({==}, (Nre.stands(), ({==}, (({==}, ({==}, ({==}, {==}))), (({==}, ({==}, {==})), ((Nre.holds(), Unit{}), (Nre.space(), Nre.memory())))))))
+def top() -> Gc.And({List.length(&2, U32, Nre.Own.vars(1)) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}, Gc.And(J.Stands(0n, Nre.Cells(), Nre.Space(), Nre.Buffers()), Gc.And(S.Vars.has(Nre.Own.vars(1), G.On(), 1), Gc.And(Nw.Room.now(S.Cells.mem(Nre.Cells()), Nre.Space(), 0n),
+  E.Works(U32.to_nat(1000), S.Offer{Nre.Frame(), Nre.Beside()}, Nil{}, Nre.Own.vars(1), Nre.Buffers(), Jr.Names(), Nre.Marks(), 8n, Nre.Cells(), Nre.Space()))))):
+  ({==}, (Nre.stands(), ({==}, (({==}, (24n, ({==}, {==}))), ((({==}, ({==}, ({==}, {==}))), (({==}, ({==}, {==})), ((Nre.holds(), Unit{}), (Nre.space(), Nre.memory())))))))))
 
 def top.run() -> {Nre.Entries(Me.Code.run(G.Top(), 0, 0, 0, Nre.Own.vars(1), Nre.Buffers())) == Some{1} : Maybe<&2, U32>}:
   {==}
