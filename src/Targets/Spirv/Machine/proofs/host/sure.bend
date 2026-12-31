@@ -126,13 +126,13 @@ def Asks(+vs: List<&2, U32>, +m: Mm.Buffers) -> Bool:
 def Looks(+vs: List<&2, U32>, +m: Mm.Buffers) -> Bool:
   Ls.Touches.pages(Turn.touches(vs, m)) || Asks(vs, m)
 
-# the words 34 and 35 say how many pages the memory has
-def Told.at(b: Maybe<&2, Mm.Buffer>, x: U32, y: U32) -> Bool:
+# the words 34 and 35 say how many pages the memory has, a number below 65536: else two numbers give one size
+def Told.at(b: Maybe<&2, Mm.Buffer>, +x: U32, y: U32) -> Bool:
   match b:
     case None{}:
       False{}
     case Some{d}:
-      U32.is_eq(Mm.Buffer.size(d), U32.mul(x, 16384)) && U32.is_eq(y, 0)
+      U32.is_lt(x, 65536) && (U32.is_eq(Mm.Buffer.size(d), U32.mul(x, 16384)) && U32.is_eq(y, 0))
 
 def Told(+m: Mm.Buffers) -> Bool:
   Told.at(Mm.Buffers.at(m, 1), Sv.Spirv.control(m, 34), Sv.Spirv.control(m, 35))
@@ -143,12 +143,12 @@ def Turn.told(+vs: List<&2, U32>, +m: Mm.Buffers, +u: Mm.Buffers, +most: U32) ->
 
 # A turn that reads how many pages the arrays have finds the right number too, with the host of many lanes: after a question for arrays the lane has the answer in the word 38 before the program put it there (Owner.start of
 # ../../group.bend)
-def Counted(b: Maybe<&2, Mm.Buffer>, x: U32) -> Bool:
+def Counted(b: Maybe<&2, Mm.Buffer>, +x: U32) -> Bool:
   match b:
     case None{}:
       False{}
     case Some{d}:
-      U32.is_eq(Mm.Buffer.size(d), U32.mul(x, 16384))
+      U32.is_lt(x, 65536) && U32.is_eq(Mm.Buffer.size(d), U32.mul(x, 16384))
 
 def Turn.counts(+vs: List<&2, U32>, +u: Mm.Buffers, +most: U32) -> Bool:
   Bool.not(Ls.Touches.arrays(Turn.touches(vs, u)) && M.Gives(most)) || Counted(Mm.Buffers.at(u, 2), Sv.Spirv.control(u, 38))

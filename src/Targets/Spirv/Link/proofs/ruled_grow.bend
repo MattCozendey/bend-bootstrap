@@ -2557,7 +2557,7 @@ def look.woke(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.
   +hQ1 = Own.holdsQ.low(U32.mul(U32.from_nat(q), 16384), ws1, m, m1, 1, Nms.n17(), q, lw, {==}, {==}, hQ)
   look.go(ru, n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, t, lv, q, c, m, pc, acc, gs_h, xs, qs, most, hw, hgs, hdt, ht_hi, hsp, hmost, hqm, hlt_q, le_p, k, hk, m1, ws1, lw,
     (Sp.inv.low(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, ws1, m, m1, lw, hgs, hvs, hsp, calm1, hi), r5_1), Own.holds.low.ctl(ws1, m, m1, Nat.add(t, fp), lv, 0, lw, ge6, hfit, hlt), hQ1, left, b, ts,
-    Qr.looks(ru, Sure.Steps(ru, k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), acc, m1, b, ts, gs_h, xs, qs, most, hup, Own.told(m1, q, hQ1)))
+    Qr.looks(ru, Sure.Steps(ru, k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), acc, m1, b, ts, gs_h, xs, qs, most, hup, Own.told(m1, q, hlt_q, hQ1)))
 
 def look(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +t: Nat, +lv: U32, +q: Nat, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32, +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +hw: {Re.Nums.has_host(n) == True{} : Bool}, +hgs: St.Regs(gs), +hdt: Li.Le(1n+Nv.Wds.length(vs), t), +ht_hi: Li.Le(2n+t, top), +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   +hmost: {Nat.is_lt(U32.to_nat(Md.Cap(most)), Nms.n65536()) == True{} : Bool}, +hqm: Li.Le(q, U32.to_nat(Md.Cap(most))), +hlt_q: {Nat.is_lt(q, Nms.n65536()) == True{} : Bool},

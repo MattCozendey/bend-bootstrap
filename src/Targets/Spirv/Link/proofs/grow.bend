@@ -235,6 +235,32 @@ def dry.own(fl: Bool, +n: Re.Nums, +most: U32, hw: {Re.Nums.has_host(n) == True{
     case True{} _:
       Inr{hw}
 
+def u32.lt.nat(+a: Nat, +b: Nat, +fa: {N.fits(Nms.n32(), a) == True{} : Bool}, +fb: {N.fits(Nms.n32(), b) == True{} : Bool}) ->
+  {U32.is_lt(U32.from_nat(a), U32.from_nat(b)) == Nat.is_lt(a, b) : Bool}:
+  %Equal.sym(U32, U32.from_nat(a), Gr.U(a), N.u32.from(a)) : {U32.is_lt(_, U32.from_nat(b)) == Nat.is_lt(a, b) : Bool}
+  %Equal.sym(U32, U32.from_nat(b), Gr.U(b), N.u32.from(b)) : {U32.is_lt(Gr.U(a), _) == Nat.is_lt(a, b) : Bool}
+  Nu.lt(a, b, fa, fb)
+
+def p65536.eq() -> {Q.times2(Nms.n16(), 1n) == Nms.n65536() : Nat}:
+  {==}
+
+def fits32.p65536() -> {N.fits(Nms.n32(), Nms.n65536()) == True{} : Bool}:
+  %p65536.eq() : {N.fits(Nms.n32(), _) == True{} : Bool}
+  N.fits.more(Nms.n17(), 15n, Q.times2(Nms.n16(), 1n), Dou.fits.times2(Nms.n16(), 1n, 1n, {==}))
+
+def u32.from_nat.p65536() -> {U32.from_nat(Nms.n65536()) == 65536 : U32}:
+  %p65536.eq() : {U32.from_nat(_) == 65536 : U32}
+  Equal.sym(U32, 65536, U32.from_nat(Q.times2(Nms.n16(), 1n)), Q.u32.shl(Nms.n16(), 1n))
+
+def u32.lt.p65536(+a: Nat, +fa: {N.fits(Nms.n32(), a) == True{} : Bool}) ->
+  {U32.is_lt(U32.from_nat(a), 65536) == Nat.is_lt(a, Nms.n65536()) : Bool}:
+  %Equal.sym(U32, U32.from_nat(Nms.n65536()), 65536, u32.from_nat.p65536()) : {U32.is_lt(U32.from_nat(a), _) == Nat.is_lt(a, Nms.n65536()) : Bool}
+  u32.lt.nat(a, Nms.n65536(), fa, fits32.p65536())
+
+# a number below 65536 is one as a U32 too
+def page.small(+q: Nat, +l: {Nat.is_lt(q, Nms.n65536()) == True{} : Bool}) -> {U32.is_lt(U32.from_nat(q), 65536) == True{} : Bool}:
+  Equal.trans(Bool, U32.is_lt(U32.from_nat(q), 65536), Nat.is_lt(q, Nms.n65536()), True{}, u32.lt.p65536(q, N.fits.more(Nms.n16(), 16n, q, Wr.lt.fits.of(Nms.n16(), q, K.lt.le(q, Q.times2(Nms.n16(), 1n), l)))), l)
+
 # what such a turn needs
 def Tells(fl: Bool, +m: Mm.Buffers, +most: U32) -> Data:
   match fl:
@@ -243,16 +269,17 @@ def Tells(fl: Bool, +m: Mm.Buffers, +most: U32) -> Data:
     case True{}:
       Ac.Tells(m, most)
 
-def counted.of(+m: Mm.Buffers, +q: Nat, +r38: Ov.Reads(m, 0, 38, U32.from_nat(q)),
+def counted.of(+m: Mm.Buffers, +q: Nat, +lq: {Nat.is_lt(q, Nms.n65536()) == True{} : Bool}, +r38: Ov.Reads(m, 0, 38, U32.from_nat(q)),
   h: Sigma<&2, &2, Tr.Tree<Word(Nms.n32())>, tws => Sigma<&2, &2, Tr.Tree<Mm.Cell>, tcs => {Mm.Buffers.at(m, 2) == Some{Mm.Buffer{U32.mul(U32.from_nat(q), 16384), tws, tcs}} : Maybe<&2, Mm.Buffer>}>>) -> {Sure.Counted(Mm.Buffers.at(m, 2), Sv.Spirv.control(m, 38)) == True{} : Bool}:
   (+tws, (+tcs, +e)) = h
   %Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m, 2), Some{Mm.Buffer{U32.mul(U32.from_nat(q), 16384), tws, tcs}}, e) : {Sure.Counted(_, Sv.Spirv.control(m, 38)) == True{} : Bool}
   %Equal.sym(U32, Sv.Spirv.control(m, 38), U32.from_nat(q), Lo.control(m, 38, U32.from_nat(q), r38)) : {Sure.Counted(Some{Mm.Buffer{U32.mul(U32.from_nat(q), 16384), tws, tcs}}, _) == True{} : Bool}
+  %Equal.sym(Bool, U32.is_lt(U32.from_nat(q), 65536), True{}, page.small(q, lq)) : {(_ && U32.is_eq(U32.mul(U32.from_nat(q), 16384), U32.mul(U32.from_nat(q), 16384))) == True{} : Bool}
   Q.eq.same(U32.mul(U32.from_nat(q), 16384))
 
 def counted.arrays(+n: Re.Nums, +m: Mm.Buffers, +p: Nat, h: St.Counts(True{}, m, 2, Nms.n18(), p)) -> {Sure.Counted(Mm.Buffers.at(m, 2), Sv.Spirv.control(m, 38)) == True{} : Bool}:
-  (+q, (_, (_, (+hsz, (_, (r38, _)))))) = h
-  counted.of(m, q, r38, Hs.buf.split(Mm.Buffers.at(m, 2), U32.mul(U32.from_nat(q), 16384), hsz))
+  (+q, (_, (+lq, (+hsz, (_, (r38, _)))))) = h
+  counted.of(m, q, lq, r38, Hs.buf.split(Mm.Buffers.at(m, 2), U32.mul(U32.from_nat(q), 16384), hsz))
 
 def tells(fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers, +most: U32, d: Dry(fl, n, most), hi: Sp.Inv(n, top, two, s, vs, cs, bank, m)) -> Tells(fl, m, most):
   match fl s d hi:
@@ -1067,28 +1094,6 @@ def least.le.r(a: Nat, b: Nat) -> Li.Le(Sv.Spirv.least(a, b), b):
       {==}
     case 1n+p 1n+q:
       least.le.r(p, q)
-
-def u32.lt.nat(+a: Nat, +b: Nat, +fa: {N.fits(Nms.n32(), a) == True{} : Bool}, +fb: {N.fits(Nms.n32(), b) == True{} : Bool}) ->
-  {U32.is_lt(U32.from_nat(a), U32.from_nat(b)) == Nat.is_lt(a, b) : Bool}:
-  %Equal.sym(U32, U32.from_nat(a), Gr.U(a), N.u32.from(a)) : {U32.is_lt(_, U32.from_nat(b)) == Nat.is_lt(a, b) : Bool}
-  %Equal.sym(U32, U32.from_nat(b), Gr.U(b), N.u32.from(b)) : {U32.is_lt(Gr.U(a), _) == Nat.is_lt(a, b) : Bool}
-  Nu.lt(a, b, fa, fb)
-
-def p65536.eq() -> {Q.times2(Nms.n16(), 1n) == Nms.n65536() : Nat}:
-  {==}
-
-def fits32.p65536() -> {N.fits(Nms.n32(), Nms.n65536()) == True{} : Bool}:
-  %p65536.eq() : {N.fits(Nms.n32(), _) == True{} : Bool}
-  N.fits.more(Nms.n17(), 15n, Q.times2(Nms.n16(), 1n), Dou.fits.times2(Nms.n16(), 1n, 1n, {==}))
-
-def u32.from_nat.p65536() -> {U32.from_nat(Nms.n65536()) == 65536 : U32}:
-  %p65536.eq() : {U32.from_nat(_) == 65536 : U32}
-  Equal.sym(U32, 65536, U32.from_nat(Q.times2(Nms.n16(), 1n)), Q.u32.shl(Nms.n16(), 1n))
-
-def u32.lt.p65536(+a: Nat, +fa: {N.fits(Nms.n32(), a) == True{} : Bool}) ->
-  {U32.is_lt(U32.from_nat(a), 65536) == Nat.is_lt(a, Nms.n65536()) : Bool}:
-  %Equal.sym(U32, U32.from_nat(Nms.n65536()), 65536, u32.from_nat.p65536()) : {U32.is_lt(U32.from_nat(a), _) == Nat.is_lt(a, Nms.n65536()) : Bool}
-  u32.lt.nat(a, Nms.n65536(), fa, fits32.p65536())
 
 def nat.to_nat.from(+a: Nat, +fa: {N.fits(Nms.n32(), a) == True{} : Bool}) -> {U32.to_nat(U32.from_nat(a)) == a : Nat}:
   %Equal.sym(U32, U32.from_nat(a), Gr.U(a), N.u32.from(a)) : {U32.to_nat(_) == a : Nat}
@@ -4556,18 +4561,19 @@ def Gift(+m: Mm.Buffers, +u: Mm.Buffers, +q: Nat, +q2: Nat) -> Data:
   Either<&2, &2, K.P2({u == m : Mm.Buffers}, {q2 == q : Nat}), Sigma<&2, &2, Tr.Tree<Word(Nms.n32())>, tws => Sigma<&2, &2, Tr.Tree<Mm.Cell>, tcs =>
     K.P2({Mm.Buffers.at(m, 1) == Some{Mm.Buffer{U32.mul(U32.from_nat(q), 16384), tws, tcs}} : Maybe<&2, Mm.Buffer>}, W.Put(Hs.Resize(m, 1, U32.mul(U32.from_nat(q2), 16384), tws, tcs), 0, St.At(Nms.n17()), U32.from_nat(q2), 0, u))>>>
 
-def told.of(+m: Mm.Buffers, +q: Nat, +r34: Ov.Reads(m, 0, 34, U32.from_nat(q)), +r35: Ov.Reads(m, 0, 35, 0),
+def told.of(+m: Mm.Buffers, +q: Nat, +lq: {Nat.is_lt(q, Nms.n65536()) == True{} : Bool}, +r34: Ov.Reads(m, 0, 34, U32.from_nat(q)), +r35: Ov.Reads(m, 0, 35, 0),
   h: Sigma<&2, &2, Tr.Tree<Word(Nms.n32())>, tws => Sigma<&2, &2, Tr.Tree<Mm.Cell>, tcs => {Mm.Buffers.at(m, 1) == Some{Mm.Buffer{U32.mul(U32.from_nat(q), 16384), tws, tcs}} : Maybe<&2, Mm.Buffer>}>>) -> {Sure.Told(m) == True{} : Bool}:
   (+tws, (+tcs, +e)) = h
   %Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m, 1), Some{Mm.Buffer{U32.mul(U32.from_nat(q), 16384), tws, tcs}}, e) : {Sure.Told.at(_, Sv.Spirv.control(m, 34), Sv.Spirv.control(m, 35)) == True{} : Bool}
   %Equal.sym(U32, Sv.Spirv.control(m, 34), U32.from_nat(q), Lo.control(m, 34, U32.from_nat(q), r34)) : {Sure.Told.at(Some{Mm.Buffer{U32.mul(U32.from_nat(q), 16384), tws, tcs}}, _, Sv.Spirv.control(m, 35)) == True{} : Bool}
   %Equal.sym(U32, Sv.Spirv.control(m, 35), 0, Lo.control(m, 35, 0, r35)) : {Sure.Told.at(Some{Mm.Buffer{U32.mul(U32.from_nat(q), 16384), tws, tcs}}, U32.from_nat(q), _) == True{} : Bool}
-  %Equal.sym(Bool, U32.is_eq(U32.mul(U32.from_nat(q), 16384), U32.mul(U32.from_nat(q), 16384)), True{}, Q.eq.same(U32.mul(U32.from_nat(q), 16384))) : {(_ && True{}) == True{} : Bool}
+  %Equal.sym(Bool, U32.is_eq(U32.mul(U32.from_nat(q), 16384), U32.mul(U32.from_nat(q), 16384)), True{}, Q.eq.same(U32.mul(U32.from_nat(q), 16384))) : {(U32.is_lt(U32.from_nat(q), 65536) && (_ && True{})) == True{} : Bool}
+  %Equal.sym(Bool, U32.is_lt(U32.from_nat(q), 65536), True{}, page.small(q, lq)) : {(_ && True{}) == True{} : Bool}
   {==}
 
-def told(+m: Mm.Buffers, +q: Nat, h: HoldsQ(U32.mul(U32.from_nat(q), 16384), 1, Nms.n17(), q, m)) -> {Sure.Told(m) == True{} : Bool}:
+def told(+m: Mm.Buffers, +q: Nat, +lq: {Nat.is_lt(q, Nms.n65536()) == True{} : Bool}, h: HoldsQ(U32.mul(U32.from_nat(q), 16384), 1, Nms.n17(), q, m)) -> {Sure.Told(m) == True{} : Bool}:
   (+hsz, (r34, r35)) = h
-  told.of(m, q, r34, r35, Hs.buf.split(Mm.Buffers.at(m, 1), U32.mul(U32.from_nat(q), 16384), hsz))
+  told.of(m, q, lq, r34, r35, Hs.buf.split(Mm.Buffers.at(m, 1), U32.mul(U32.from_nat(q), 16384), hsz))
 
 def gift.paged(+m: Mm.Buffers, +big: Lo.Big(m), +q2: Nat, +tws: Tr.Tree<Word(Nms.n32())>, +tcs: Tr.Tree<Mm.Cell>, +p: U32, ep: {p == U32.from_nat(q2) : U32}) ->
   W.Put(Hs.Resize(m, 1, U32.mul(U32.from_nat(q2), 16384), tws, tcs), 0, St.At(Nms.n17()), U32.from_nat(q2), 0, Sv.Spirv.with_control(Sv.Spirv.with_control(Mm.Buffers.with(m, 1, Mm.Buffer{U32.mul(p, 16384), tws, tcs}), 34, p), 35, 0)):
@@ -4710,7 +4716,7 @@ def look.woke(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List
   +hQ1 = holdsQ.low(U32.mul(U32.from_nat(q), 16384), ws1, m, m1, 1, Nms.n17(), q, lw, {==}, {==}, hQ)
   look.go(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, t, lv, q, c, m, pc, acc, gs_h, xs, qs, most, hw, hgs, hdt, ht_hi, hsp, hmost, hqm, hlt_q, le_p, k, hk, m1, ws1, lw,
     (Sp.inv.low(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, ws1, m, m1, lw, hgs, hvs, hsp, calm1, hi), r5_1), holds.low.ctl(ws1, m, m1, Nat.add(t, fp), lv, 0, lw, ge6, hfit, hlt), hQ1, left, b, ts,
-    Aw.looks(Sure.Steps(k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), acc, m1, b, ts, gs_h, xs, qs, most, hup, told(m1, q, hQ1)))
+    Aw.looks(Sure.Steps(k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), acc, m1, b, ts, gs_h, xs, qs, most, hup, told(m1, q, hlt_q, hQ1)))
 
 # LEMMA: a turn that looks finds the state as it was, with the pages that there were or more
 def look(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +t: Nat, +lv: U32, +q: Nat, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32, +gs_h: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +hw: {Re.Nums.has_host(n) == True{} : Bool}, +hgs: St.Regs(gs), +hdt: Li.Le(1n+Nv.Wds.length(vs), t), +ht_hi: Li.Le(2n+t, top), +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
