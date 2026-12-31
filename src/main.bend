@@ -165,6 +165,7 @@ import ./Front/Gate/proof.bend as GateProof
 import ./Front/Load/proofs.bend as LoadProof
 import ./Demand/proof.bend as DemandProof
 import ./front.bend as Front
+import ./Targets/shared/roles/proofs/role_blocks.bend as RolesRoleBlocks
 import ./Targets/Pair/proofs/make_homes.bend as PairMakeHomes
 import ./Targets/shared/roles/proofs/offer_gives.bend as RolesOfferGives
 
