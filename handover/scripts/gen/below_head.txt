@@ -1,0 +1,523 @@
+# No number for a role goes past its slots
+# ========================================
+#
+# Written by mkbelow.py out of grows.bend. A role has a slot for each block and for each call below `slots`. A block gets its cell only below it (Cut.step), and a role gets a call only below it (Link.can).
+# So it is with every step: a cell of a role, or a call that it has, was there before, or is below `slots`.
+
+import Base
+import ../../../../Shared/tree.bend as Tr
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/taut.bend as Tt
+import ../../../../Shared/proofs/numop.bend as Q
+import ../../role.bend as Ro
+import ../../link.bend as L
+import ./inv.bend as I
+import ./every.bend as Ev
+import ./tables.bend as Tb
+import ./atoms.bend as At
+
+def So(b: Bool) -> Data:
+  {b == True{} : Bool}
+
+# The relation
+# ------------
+
+def is.role(w: L.Who) -> Bool:
+  Bool.not(L.Who.is_same(w, L.Who.out{}))
+
+# a call that a role has, or will hear of
+def Runs.role(r: L.Runs) -> Bool:
+  match r:
+    case L.Runs.new{w}:
+      is.role(w)
+    case L.Runs.at{w}:
+      is.role(w)
+    case L.Runs.stop{w}:
+      is.role(w)
+    case L.Runs.none{}:
+      False{}
+
+def news(x: L.Call) -> Bool:
+  Runs.role(L.Call.runs(x))
+
+def has(s: L.Side) -> L.Dict(U32):
+  L.View.has(L.Side.view(s))
+
+type Bw is Data:
+  Bw{one: L.Dict(U32), two: L.Dict(U32), calls: L.Dict(L.Call), slots: U32}
+
+def bw(+l: L.Link) -> Bw:
+  Bw{has(L.Link.side(l, L.Who.one{})), has(L.Link.side(l, L.Who.two{})), L.Link.calls(l), L.Link.slots(l)}
+
+def Bw.slots(a: Bw) -> U32:
+  match a:
+    case Bw{_, _, _, s}:
+      s
+
+def Bw.one(a: Bw) -> L.Dict(U32):
+  match a:
+    case Bw{x, _, _, _}:
+      x
+
+def Bw.two(a: Bw) -> L.Dict(U32):
+  match a:
+    case Bw{_, x, _, _}:
+      x
+
+def Bw.calls(a: Bw) -> L.Dict(L.Call):
+  match a:
+    case Bw{_, _, x, _}:
+      x
+
+# the cell a was the cell b, or is below s
+def few(a: Maybe<&2, U32>, b: Maybe<&2, U32>, +s: U32) -> Bool:
+  match a:
+    case Some{+k}:
+      U32.is_lt(k, s) || I.is_at(b, k)
+    case None{}:
+      True{}
+
+def new.in(cs: L.Dict(L.Call), n: U32) -> Bool:
+  I.there(L.Call, Tr.Tree.get(~L.Call, cs, n), x => news(x))
+
+def new.at(l: L.Link, n: U32) -> Bool:
+  new.in(L.Link.calls(l), n)
+
+def On.at(a: Bw, b: Bw, +n: U32) -> Bool:
+  match a b:
+    case Bw{a1, a2, ac, +s} Bw{b1, b2, bc, _}:
+      few(Tr.Tree.get(~U32, b1, n), Tr.Tree.get(~U32, a1, n), s) && (few(Tr.Tree.get(~U32, b2, n), Tr.Tree.get(~U32, a2, n), s) && Tt.so(new.in(bc, n), new.in(ac, n) || U32.is_lt(n, s)))
+
+def Of(+a: Bw, +b: Bw) -> Data:
+  K.P2({Bw.slots(b) == Bw.slots(a) : U32}, Ev.Every(n => So(On.at(a, b, n))))
+
+def On(+l: L.Link, +m: L.Link) -> Data:
+  Of(bw(l), bw(m))
+
+def or.right(a: Bool, -b: Bool, h: So(b)) -> So(a || b):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def few.self(a: Maybe<&2, U32>, +s: U32) -> So(few(a, a, s)):
+  match a:
+    case Some{+k}:
+      or.right(U32.is_lt(k, s), U32.is_eq(k, k), At.eq.refl(k))
+    case None{}:
+      {==}
+
+def and.of(a: Bool, -b: Bool, x: So(a), y: So(b)) -> So(a && b):
+  match a:
+    case True{}:
+      y
+    case False{}:
+      K.ff(So(False{}), x)
+
+def so.left(a: Bool, -b: Bool) -> So(Tt.so(a, a || b)):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def self.goal(q: Bw, +n: U32) -> Data:
+  match q:
+    case Bw{+a, +b, +c, +s}:
+      So(On.at(Bw{a, b, c, s}, Bw{a, b, c, s}, n))
+
+def self.each(+q: Bw, +h: Unit, +n: U32) -> self.goal(q, n):
+  match q:
+    case Bw{+a, +b, +c, +s}:
+      and.of(few(Tr.Tree.get(~U32, a, n), Tr.Tree.get(~U32, a, n), s), few(Tr.Tree.get(~U32, b, n), Tr.Tree.get(~U32, b, n), s) && Tt.so(new.in(c, n), new.in(c, n) || U32.is_lt(n, s)), few.self(Tr.Tree.get(~U32, a, n), s),
+        and.of(few(Tr.Tree.get(~U32, b, n), Tr.Tree.get(~U32, b, n), s), Tt.so(new.in(c, n), new.in(c, n) || U32.is_lt(n, s)), few.self(Tr.Tree.get(~U32, b, n), s), so.left(new.in(c, n), U32.is_lt(n, s))))
+
+def of.self(+q: Bw) -> Of(q, q):
+  match q:
+    case Bw{+a, +b, +c, +s}:
+      Tuple{{==}, Ev.in(~Bw, ~(z => Unit), ~self.goal, ~self.each, Bw{a, b, c, s}, Unit{})}
+
+def self(+l: L.Link) -> On(l, l):
+  of.self(bw(l))
+
+# the same cells, calls and slots
+def same(+l: L.Link, +m: L.Link, e: {bw(m) == bw(l) : Bw}) -> On(l, m):
+  %Equal.sym(Bw, bw(m), bw(l), e) : Of(bw(l), _)
+  of.self(bw(l))
+
+# two steps
+def few.eq(-c: Maybe<&2, U32>, +k: U32, +j: U32, +s: U32, e: {U32.is_lt(k, s) == False{} : Bool}, x: So(U32.is_lt(j, s) || I.is_at(c, j)), y: So(U32.is_eq(j, k))) -> So(I.is_at(c, k)):
+  %e : So(_ || I.is_at(c, k))
+  %Q.eq.of(j, k, y) : So(U32.is_lt(_, s) || I.is_at(c, _))
+  x
+
+def few.at(g: Bool, b: Maybe<&2, U32>, -c: Maybe<&2, U32>, +k: U32, +s: U32, e: {U32.is_lt(k, s) == g : Bool}, x: So(few(b, c, s)), y: So(g || I.is_at(b, k))) -> So(g || I.is_at(c, k)):
+  match g b:
+    case True{} _:
+      {==}
+    case False{} Some{+j}:
+      few.eq(c, k, j, s, e, x, y)
+    case False{} None{}:
+      K.ff(So(I.is_at(c, k)), y)
+
+def few.then(a: Maybe<&2, U32>, +b: Maybe<&2, U32>, -c: Maybe<&2, U32>, +s: U32, x: So(few(b, c, s)), y: So(few(a, b, s))) -> So(few(a, c, s)):
+  match a:
+    case Some{+k}:
+      few.at(U32.is_lt(k, s), b, c, k, s, {==}, x, y)
+    case None{}:
+      {==}
+
+type Tri is Data:
+  Tri{a: Bw, b: Bw, c: Bw}
+
+def then.know(q: Tri) -> Data:
+  match q:
+    case Tri{+a, +b, +c}:
+      K.P2(Of(a, b), Of(b, c))
+
+def then.goal(q: Tri, +n: U32) -> Data:
+  match q:
+    case Tri{a, _, c}:
+      So(On.at(a, c, n))
+
+def fst(a: Bool, -b: Bool, h: So(a && b)) -> So(a):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def snd(a: Bool, -b: Bool, h: So(a && b)) -> So(b):
+  match a:
+    case True{}:
+      h
+    case False{}:
+      K.ff(So(b), h)
+
+def new.then(a: Bool, b: Bool, c: Bool, g: Bool, x: So(Tt.so(b, c || g)), y: So(Tt.so(a, b || g))) -> So(Tt.so(a, c || g)):
+  Tt.by(4n, [Tt.F.so{Tt.F.v{1n}, Tt.F.or{Tt.F.v{2n}, Tt.F.v{3n}}}, Tt.F.so{Tt.F.v{0n}, Tt.F.or{Tt.F.v{1n}, Tt.F.v{3n}}}], Tt.F.so{Tt.F.v{0n}, Tt.F.or{Tt.F.v{2n}, Tt.F.v{3n}}}, [a, b, c, g], Tuple{x, Tuple{y, Unit{}}}, Unit{}, {==})
+
+def then.eq(+a1: L.Dict(U32), +a2: L.Dict(U32), +ac: L.Dict(L.Call), +b1: L.Dict(U32), +b2: L.Dict(U32), +bc: L.Dict(L.Call), +c1: L.Dict(U32), +c2: L.Dict(U32), +cc: L.Dict(L.Call), +u: U32, +s: U32, +n: U32, +x: So(On.at(Bw{a1, a2, ac, s}, Bw{b1, b2, bc, s}, n)), +y: So(On.at(Bw{b1, b2, bc, s}, Bw{c1, c2, cc, u}, n))) -> So(On.at(Bw{a1, a2, ac, s}, Bw{c1, c2, cc, u}, n)):
+  +x2 = {snd(few(Tr.Tree.get(~U32, b1, n), Tr.Tree.get(~U32, a1, n), s), few(Tr.Tree.get(~U32, b2, n), Tr.Tree.get(~U32, a2, n), s) && Tt.so(new.in(bc, n), new.in(ac, n) || U32.is_lt(n, s)), x) : So(few(Tr.Tree.get(~U32, b2, n), Tr.Tree.get(~U32, a2, n), s) && Tt.so(new.in(bc, n), new.in(ac, n) || U32.is_lt(n, s)))}
+  +y2 = {snd(few(Tr.Tree.get(~U32, c1, n), Tr.Tree.get(~U32, b1, n), s), few(Tr.Tree.get(~U32, c2, n), Tr.Tree.get(~U32, b2, n), s) && Tt.so(new.in(cc, n), new.in(bc, n) || U32.is_lt(n, s)), y) : So(few(Tr.Tree.get(~U32, c2, n), Tr.Tree.get(~U32, b2, n), s) && Tt.so(new.in(cc, n), new.in(bc, n) || U32.is_lt(n, s)))}
+  and.of(few(Tr.Tree.get(~U32, c1, n), Tr.Tree.get(~U32, a1, n), s), few(Tr.Tree.get(~U32, c2, n), Tr.Tree.get(~U32, a2, n), s) && Tt.so(new.in(cc, n), new.in(ac, n) || U32.is_lt(n, s)), few.then(Tr.Tree.get(~U32, c1, n), Tr.Tree.get(~U32, b1, n), Tr.Tree.get(~U32, a1, n), s, fst(few(Tr.Tree.get(~U32, b1, n), Tr.Tree.get(~U32, a1, n), s), few(Tr.Tree.get(~U32, b2, n), Tr.Tree.get(~U32, a2, n), s) && Tt.so(new.in(bc, n), new.in(ac, n) || U32.is_lt(n, s)), x), fst(few(Tr.Tree.get(~U32, c1, n), Tr.Tree.get(~U32, b1, n), s), few(Tr.Tree.get(~U32, c2, n), Tr.Tree.get(~U32, b2, n), s) && Tt.so(new.in(cc, n), new.in(bc, n) || U32.is_lt(n, s)), y)),
+    and.of(few(Tr.Tree.get(~U32, c2, n), Tr.Tree.get(~U32, a2, n), s), Tt.so(new.in(cc, n), new.in(ac, n) || U32.is_lt(n, s)), few.then(Tr.Tree.get(~U32, c2, n), Tr.Tree.get(~U32, b2, n), Tr.Tree.get(~U32, a2, n), s, fst(few(Tr.Tree.get(~U32, b2, n), Tr.Tree.get(~U32, a2, n), s), Tt.so(new.in(bc, n), new.in(ac, n) || U32.is_lt(n, s)), x2), fst(few(Tr.Tree.get(~U32, c2, n), Tr.Tree.get(~U32, b2, n), s), Tt.so(new.in(cc, n), new.in(bc, n) || U32.is_lt(n, s)), y2)),
+      new.then(new.in(cc, n), new.in(bc, n), new.in(ac, n), U32.is_lt(n, s), snd(few(Tr.Tree.get(~U32, b2, n), Tr.Tree.get(~U32, a2, n), s), Tt.so(new.in(bc, n), new.in(ac, n) || U32.is_lt(n, s)), x2), snd(few(Tr.Tree.get(~U32, c2, n), Tr.Tree.get(~U32, b2, n), s), Tt.so(new.in(cc, n), new.in(bc, n) || U32.is_lt(n, s)), y2))))
+
+def then.at(+a: Bw, +b: Bw, +c: Bw, +n: U32, e: {Bw.slots(b) == Bw.slots(a) : U32}, +x: So(On.at(a, b, n)), +y: So(On.at(b, c, n))) -> So(On.at(a, c, n)):
+  match a b c:
+    case Bw{+a1, +a2, +ac, +s} Bw{+b1, +b2, +bc, +t} Bw{+c1, +c2, +cc, +u}:
+      then.eq(a1, a2, ac, b1, b2, bc, c1, c2, cc, u, s, n, x, (%e : So(On.at(Bw{b1, b2, bc, _}, Bw{c1, c2, cc, u}, n)); y))
+
+def then.each(+q: Tri, +h: then.know(q), +n: U32) -> then.goal(q, n):
+  match q h:
+    case Tri{+a, +b, +c} Tuple{Tuple{+e, +x}, Tuple{_, +y}}:
+      then.at(a, b, c, n, e, Ev.out(j => So(On.at(a, b, j)), x, n), Ev.out(j => So(On.at(b, c, j)), y, n))
+
+def eq.on(+l: L.Link, +m: L.Link, a: On(l, m)) -> {L.Link.slots(m) == L.Link.slots(l) : U32}:
+  match a:
+    case Tuple{e, _}:
+      e
+
+def then(+l: L.Link, +m: L.Link, +n: L.Link, +a: On(l, m), +b: On(m, n)) -> On(l, n):
+  Tuple{Equal.trans(U32, L.Link.slots(n), L.Link.slots(m), L.Link.slots(l), eq.on(m, n, b), eq.on(l, m, a)), Ev.in(~Tri, ~then.know, ~then.goal, ~then.each, Tri{bw(l), bw(m), bw(n)}, Tuple{a, b})}
+
+# The parts of a link
+# -------------------
+
+def bw.link(l: L.Link) -> Bw:
+  match l:
+    case L.Link{_, _, +slots, _, _, calls, one, two, _, _, _, _, _, _}:
+      Bw{has(one), has(two), calls, slots}
+
+def bw.is(l: L.Link) -> {bw.link(l) == bw(l) : Bw}:
+  match l:
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+# all of the link but the cells, the calls and the slots
+def like(+l: L.Link, +m: L.Link, e: {bw.link(m) == bw.link(l) : Bw}) -> On(l, m):
+  same(l, m, (%bw.is(m) : {_ == bw(l) : Bw}; %bw.is(l) : {bw.link(m) == _ : Bw}; e))
+
+def set.is(l: L.Link, w: L.Who, -s: L.Side, e: {has(s) == has(L.Link.side(l, w)) : L.Dict(U32)}) -> {bw.link(L.Link.set(l, w, s)) == bw.link(l) : Bw}:
+  match l w:
+    case L.Link{_, _, slots, _, _, calls, one, two, _, _, _, _, _, _} L.Who.one{}:
+      Equal.cong(L.Dict(U32), Bw, z => Bw{z, has(two), calls, slots}, has(s), has(one), e)
+    case L.Link{_, _, slots, _, _, calls, one, two, _, _, _, _, _, _} L.Who.two{}:
+      Equal.cong(L.Dict(U32), Bw, z => Bw{has(one), z, calls, slots}, has(s), has(two), e)
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.out{}:
+      {==}
+
+def set(+l: L.Link, +w: L.Who, +s: L.Side, e: {has(s) == has(L.Link.side(l, w)) : L.Dict(U32)}) -> On(l, L.Link.set(l, w, s)):
+  like(l, L.Link.set(l, w, s), set.is(l, w, s, e))
+
+# What a step writes into a call
+# ------------------------------
+
+type Pt is Data:
+  Pt{a: Bw, b: Bw, c: U32, y: L.Call}
+
+# no role has the call y at c, or one had it before, or it is below the slots
+def New.of(+a: Bw, +c: U32, y: L.Call) -> Data:
+  So(Tt.so(news(y), new.in(Bw.calls(a), c) || U32.is_lt(c, Bw.slots(a))))
+
+def New(+l: L.Link, +c: U32, y: L.Call) -> Data:
+  So(Tt.so(news(y), new.at(l, c) || U32.is_lt(c, L.Link.slots(l))))
+
+def with_calls(b: Bw, cs: L.Dict(L.Call)) -> Bw:
+  match b:
+    case Bw{x, y, _, s}:
+      Bw{x, y, cs, s}
+
+def put.know(q: Pt) -> Data:
+  match q:
+    case Pt{+a, +b, +c, +y}:
+      K.P2(Of(a, b), New.of(a, c, y))
+
+def put.goal(q: Pt, +n: U32) -> Data:
+  match q:
+    case Pt{a, +b, +c, +y}:
+      So(On.at(a, with_calls(b, Tr.Tree.add(~L.Call, Bw.calls(b), c, y)), n))
+
+def put.new(b: Bool, +c: U32, +n: U32, +y: L.Call, -m: Maybe<&2, L.Call>, +ac: L.Dict(L.Call), +s: U32, e: {U32.is_eq(c, n) == b : Bool}, h: So(Tt.so(news(y), new.in(ac, c) || U32.is_lt(c, s))), g: So(Tt.so(I.there(L.Call, m, x => news(x)), new.in(ac, n) || U32.is_lt(n, s)))) ->
+  So(Tt.so(I.there(L.Call, Tb.pick(L.Call, b, Some{y}, m), x => news(x)), new.in(ac, n) || U32.is_lt(n, s))):
+  match b:
+    case True{}:
+      %Q.eq.of(c, n, e) : So(Tt.so(news(y), new.in(ac, _) || U32.is_lt(_, s)))
+      h
+    case False{}:
+      g
+
+def put.at(+a1: L.Dict(U32), +a2: L.Dict(U32), +ac: L.Dict(L.Call), +s: U32, +b1: L.Dict(U32), +b2: L.Dict(U32), +bc: L.Dict(L.Call), +u: U32, +c: U32, +y: L.Call, +n: U32, +x: So(On.at(Bw{a1, a2, ac, s}, Bw{b1, b2, bc, u}, n)), h: So(Tt.so(news(y), new.in(ac, c) || U32.is_lt(c, s)))) -> So(On.at(Bw{a1, a2, ac, s}, Bw{b1, b2, Tr.Tree.add(~L.Call, bc, c, y), u}, n)):
+  +x2 = {snd(few(Tr.Tree.get(~U32, b1, n), Tr.Tree.get(~U32, a1, n), s), few(Tr.Tree.get(~U32, b2, n), Tr.Tree.get(~U32, a2, n), s) && Tt.so(new.in(bc, n), new.in(ac, n) || U32.is_lt(n, s)), x) : So(few(Tr.Tree.get(~U32, b2, n), Tr.Tree.get(~U32, a2, n), s) && Tt.so(new.in(bc, n), new.in(ac, n) || U32.is_lt(n, s)))}
+  and.of(few(Tr.Tree.get(~U32, b1, n), Tr.Tree.get(~U32, a1, n), s), few(Tr.Tree.get(~U32, b2, n), Tr.Tree.get(~U32, a2, n), s) && Tt.so(new.in(Tr.Tree.add(~L.Call, bc, c, y), n), new.in(ac, n) || U32.is_lt(n, s)), fst(few(Tr.Tree.get(~U32, b1, n), Tr.Tree.get(~U32, a1, n), s), few(Tr.Tree.get(~U32, b2, n), Tr.Tree.get(~U32, a2, n), s) && Tt.so(new.in(bc, n), new.in(ac, n) || U32.is_lt(n, s)), x),
+    and.of(few(Tr.Tree.get(~U32, b2, n), Tr.Tree.get(~U32, a2, n), s), Tt.so(new.in(Tr.Tree.add(~L.Call, bc, c, y), n), new.in(ac, n) || U32.is_lt(n, s)), fst(few(Tr.Tree.get(~U32, b2, n), Tr.Tree.get(~U32, a2, n), s), Tt.so(new.in(bc, n), new.in(ac, n) || U32.is_lt(n, s)), x2),
+      (%Equal.sym(Maybe<&2, L.Call>, Tr.Tree.get(~L.Call, Tr.Tree.add(~L.Call, bc, c, y), n), Tb.pick(L.Call, U32.is_eq(c, n), Some{y}, Tr.Tree.get(~L.Call, bc, n)), Tb.dict.add(~L.Call, bc, c, y, n)) : So(Tt.so(I.there(L.Call, _, z => news(z)), new.in(ac, n) || U32.is_lt(n, s)));
+        put.new(U32.is_eq(c, n), c, n, y, Tr.Tree.get(~L.Call, bc, n), ac, s, {==}, h, snd(few(Tr.Tree.get(~U32, b2, n), Tr.Tree.get(~U32, a2, n), s), Tt.so(new.in(bc, n), new.in(ac, n) || U32.is_lt(n, s)), x2)))))
+
+def put.each(+q: Pt, +h: put.know(q), +n: U32) -> put.goal(q, n):
+  match q h:
+    case Pt{Bw{+a1, +a2, +ac, +s}, Bw{+b1, +b2, +bc, +u}, +c, +y} Tuple{Tuple{_, +x}, +g}:
+      put.at(a1, a2, ac, s, b1, b2, bc, u, c, y, n, Ev.out(j => So(On.at(Bw{a1, a2, ac, s}, Bw{b1, b2, bc, u}, j)), x, n), g)
+
+def put.slots(-a: Bw, b: Bw, -cs: L.Dict(L.Call), e: {Bw.slots(b) == Bw.slots(a) : U32}) -> {Bw.slots(with_calls(b, cs)) == Bw.slots(a) : U32}:
+  match b:
+    case Bw{_, _, _, _}:
+      e
+
+def put.of(+a: Bw, +b: Bw, +c: U32, +y: L.Call, +h: Of(a, b), +g: New.of(a, c, y)) -> Of(a, with_calls(b, Tr.Tree.add(~L.Call, Bw.calls(b), c, y))):
+  Tuple{put.slots(a, b, Tr.Tree.add(~L.Call, Bw.calls(b), c, y), K.p2.fst({Bw.slots(b) == Bw.slots(a) : U32}, Ev.Every(n => So(On.at(a, b, n))), h)), Ev.in(~Pt, ~put.know, ~put.goal, ~put.each, Pt{a, b, c, y}, Tuple{h, g})}
+
+def put.is(l: L.Link, -c: U32, -y: L.Call) -> {bw.link(L.Link.put(l, c, y)) == with_calls(bw.link(l), Tr.Tree.add(~L.Call, Bw.calls(bw.link(l)), c, y)) : Bw}:
+  match l:
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+# LAW: a call that is written
+def put(+l: L.Link, +m: L.Link, +c: U32, +y: L.Call, +h: On(l, m), +g: New(l, c, y)) -> On(l, L.Link.put(m, c, y)):
+  %bw.is(L.Link.put(m, c, y)) : Of(bw(l), _)
+  %Equal.sym(Bw, bw.link(L.Link.put(m, c, y)), with_calls(bw.link(m), Tr.Tree.add(~L.Call, Bw.calls(bw.link(m)), c, y)), put.is(m, c, y)) : Of(bw(l), _)
+  %Equal.sym(Bw, bw.link(m), bw(m), bw.is(m)) : Of(bw(l), with_calls(_, Tr.Tree.add(~L.Call, Bw.calls(_), c, y)))
+  put.of(bw(l), bw(m), c, y, h, g)
+
+# A call that goes
+# ----------------
+
+def del.goal(q: Pt, +n: U32) -> Data:
+  match q:
+    case Pt{+a, _, +c, _}:
+      So(On.at(a, with_calls(a, Tr.Tree.del(~L.Call, Bw.calls(a), c)), n))
+
+def del.new(b: Bool, m: Maybe<&2, L.Call>, -g: Bool) -> So(Tt.so(I.there(L.Call, Tb.pick(L.Call, b, None{}, m), x => news(x)), I.there(L.Call, m, x => news(x)) || g)):
+  match b m:
+    case True{} _:
+      {==}
+    case False{} Some{+x}:
+      so.left(news(x), g)
+    case False{} None{}:
+      {==}
+
+def del.each(+q: Pt, +h: Unit, +n: U32) -> del.goal(q, n):
+  match q:
+    case Pt{Bw{+a, +b, +c, +s}, _, +k, _}:
+      and.of(few(Tr.Tree.get(~U32, a, n), Tr.Tree.get(~U32, a, n), s), few(Tr.Tree.get(~U32, b, n), Tr.Tree.get(~U32, b, n), s) && Tt.so(new.in(Tr.Tree.del(~L.Call, c, k), n), new.in(c, n) || U32.is_lt(n, s)), few.self(Tr.Tree.get(~U32, a, n), s),
+        and.of(few(Tr.Tree.get(~U32, b, n), Tr.Tree.get(~U32, b, n), s), Tt.so(new.in(Tr.Tree.del(~L.Call, c, k), n), new.in(c, n) || U32.is_lt(n, s)), few.self(Tr.Tree.get(~U32, b, n), s),
+          (%Equal.sym(Maybe<&2, L.Call>, Tr.Tree.get(~L.Call, Tr.Tree.del(~L.Call, c, k), n), Tb.pick(L.Call, U32.is_eq(k, n), None{}, Tr.Tree.get(~L.Call, c, n)), Tb.dict.del(~L.Call, c, k, n)) : So(Tt.so(I.there(L.Call, _, z => news(z)), new.in(c, n) || U32.is_lt(n, s)));
+            del.new(U32.is_eq(k, n), Tr.Tree.get(~L.Call, c, n), U32.is_lt(n, s)))))
+
+def del.of(+a: Bw, +c: U32) -> Of(a, with_calls(a, Tr.Tree.del(~L.Call, Bw.calls(a), c))):
+  Tuple{put.slots(a, a, Tr.Tree.del(~L.Call, Bw.calls(a), c), {==}), Ev.in(~Pt, ~(z => Unit), ~del.goal, ~del.each, Pt{a, a, c, L.Call.none()}, Unit{})}
+
+# No news
+# -------
+
+def none.new(x: L.Call) -> {news(L.Call.with_runs(x, L.Runs.none{})) == False{} : Bool}:
+  match x:
+    case L.Call{_, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def stop.new(x: L.Call, +w: L.Who, e: {L.Runs.at{w} == L.Call.runs(x) : L.Runs}) -> {news(L.Call.with_runs(x, L.Runs.stop{w})) == news(x) : Bool}:
+  match x:
+    case L.Call{_, _, _, _, _, _, _, _, _, _}:
+      %e : {is.role(w) == Runs.role(_) : Bool}
+      {==}
+
+def at.new(x: L.Call, +w: L.Who, e: {L.Runs.new{w} == L.Call.runs(x) : L.Runs}) -> {news(L.Call.with_runs(x, L.Runs.at{w})) == news(x) : Bool}:
+  match x:
+    case L.Call{_, _, _, _, _, _, _, _, _, _}:
+      %e : {is.role(w) == Runs.role(_) : Bool}
+      {==}
+
+def answer.new(x: L.Call, -a: L.Answer) -> {news(L.Call.with_answer(x, a)) == news(x) : Bool}:
+  match x:
+    case L.Call{_, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def parts.new(x: L.Call, -a: L.Marks()) -> {news(L.Call.with_parts(x, a)) == news(x) : Bool}:
+  match x:
+    case L.Call{_, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def away.new(x: L.Call, -a: L.Marks()) -> {news(L.Call.with_away(x, a)) == news(x) : Bool}:
+  match x:
+    case L.Call{_, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def closed.new(x: L.Call) -> {news(L.Call.closed(x)) == news(x) : Bool}:
+  match x:
+    case L.Call{_, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+# y is news when x is
+def like.new(+l: L.Link, +c: U32, +x: L.Call, +y: L.Call, e: {news(y) == news(x) : Bool}, h: New(l, c, x)) -> New(l, c, y):
+  %Equal.sym(Bool, news(y), news(x), e) : So(Tt.so(_, new.at(l, c) || U32.is_lt(c, L.Link.slots(l))))
+  h
+
+# y is no news
+def no.new(+l: L.Link, +c: U32, +y: L.Call, e: {news(y) == False{} : Bool}) -> New(l, c, y):
+  %Equal.sym(Bool, news(y), False{}, e) : So(Tt.so(_, new.at(l, c) || U32.is_lt(c, L.Link.slots(l))))
+  {==}
+
+def old.at(m: Maybe<&2, L.Call>, -g: Bool) -> So(Tt.so(news(Maybe.default(&2, L.Call, m, L.Call.none())), I.there(L.Call, m, x => news(x)) || g)):
+  match m:
+    case Some{+x}:
+      so.left(news(x), g)
+    case None{}:
+      {==}
+
+# the call as it stands
+def old(+l: L.Link, +c: U32) -> New(l, c, L.Link.call(l, c)):
+  old.at(Tr.Tree.get(~L.Call, L.Link.calls(l), c), U32.is_lt(c, L.Link.slots(l)))
+
+# A side with other cells
+# -----------------------
+
+type Cl is Data:
+  Cl{a: Bw, b: Bw, x: L.Dict(U32)}
+
+# the cells x are cells that w had in a, or below the slots. The outside may have any
+def Cells(+a: Bw, w: L.Who, +x: L.Dict(U32)) -> Data:
+  match w:
+    case L.Who.one{}:
+      Ev.Every(n => So(few(Tr.Tree.get(~U32, x, n), Tr.Tree.get(~U32, Bw.one(a), n), Bw.slots(a))))
+    case L.Who.two{}:
+      Ev.Every(n => So(few(Tr.Tree.get(~U32, x, n), Tr.Tree.get(~U32, Bw.two(a), n), Bw.slots(a))))
+    case L.Who.out{}:
+      Unit
+
+def with_one(b: Bw, x: L.Dict(U32)) -> Bw:
+  match b:
+    case Bw{_, y, c, s}:
+      Bw{x, y, c, s}
+
+def with_two(b: Bw, x: L.Dict(U32)) -> Bw:
+  match b:
+    case Bw{y, _, c, s}:
+      Bw{y, x, c, s}
+
+def one.know(q: Cl) -> Data:
+  match q:
+    case Cl{+a, +b, +x}:
+      K.P2(Of(a, b), Cells(a, L.Who.one{}, x))
+
+def one.goal(q: Cl, +n: U32) -> Data:
+  match q:
+    case Cl{a, b, x}:
+      So(On.at(a, with_one(b, x), n))
+
+def one.each(+q: Cl, +h: one.know(q), +n: U32) -> one.goal(q, n):
+  match q h:
+    case Cl{Bw{+a1, +a2, +ac, +s}, Bw{+b1, +b2, +bc, +u}, +x} Tuple{Tuple{_, +o}, +g}:
+      and.of(few(Tr.Tree.get(~U32, x, n), Tr.Tree.get(~U32, a1, n), s), few(Tr.Tree.get(~U32, b2, n), Tr.Tree.get(~U32, a2, n), s) && Tt.so(new.in(bc, n), new.in(ac, n) || U32.is_lt(n, s)), Ev.out(j => So(few(Tr.Tree.get(~U32, x, j), Tr.Tree.get(~U32, a1, j), s)), g, n),
+        snd(few(Tr.Tree.get(~U32, b1, n), Tr.Tree.get(~U32, a1, n), s), few(Tr.Tree.get(~U32, b2, n), Tr.Tree.get(~U32, a2, n), s) && Tt.so(new.in(bc, n), new.in(ac, n) || U32.is_lt(n, s)), Ev.out(j => So(On.at(Bw{a1, a2, ac, s}, Bw{b1, b2, bc, u}, j)), o, n)))
+
+def two.know(q: Cl) -> Data:
+  match q:
+    case Cl{+a, +b, +x}:
+      K.P2(Of(a, b), Cells(a, L.Who.two{}, x))
+
+def two.goal(q: Cl, +n: U32) -> Data:
+  match q:
+    case Cl{a, b, x}:
+      So(On.at(a, with_two(b, x), n))
+
+def two.at(+a: Bool, b: Bool, +b2: Bool, -c: Bool, h: So(a && (b && c)), g: So(b2)) -> So(a && (b2 && c)):
+  match a b b2:
+    case True{} True{} True{}:
+      h
+    case True{} True{} False{}:
+      K.ff(So(False{}), g)
+    case True{} False{} _:
+      K.ff(So(b2 && c), h)
+    case False{} _ _:
+      h
+
+def two.each(+q: Cl, +h: two.know(q), +n: U32) -> two.goal(q, n):
+  match q h:
+    case Cl{Bw{+a1, +a2, +ac, +s}, Bw{+b1, +b2, +bc, +u}, +x} Tuple{Tuple{_, +o}, +g}:
+      two.at(few(Tr.Tree.get(~U32, b1, n), Tr.Tree.get(~U32, a1, n), s), few(Tr.Tree.get(~U32, b2, n), Tr.Tree.get(~U32, a2, n), s), few(Tr.Tree.get(~U32, x, n), Tr.Tree.get(~U32, a2, n), s), Tt.so(new.in(bc, n), new.in(ac, n) || U32.is_lt(n, s)), Ev.out(j => So(On.at(Bw{a1, a2, ac, s}, Bw{b1, b2, bc, u}, j)), o, n), Ev.out(j => So(few(Tr.Tree.get(~U32, x, j), Tr.Tree.get(~U32, a2, j), s)), g, n))
+
+def one.slots(-a: Bw, b: Bw, -x: L.Dict(U32), e: {Bw.slots(b) == Bw.slots(a) : U32}) -> {Bw.slots(with_one(b, x)) == Bw.slots(a) : U32}:
+  match b:
+    case Bw{_, _, _, _}:
+      e
+
+def two.slots(-a: Bw, b: Bw, -x: L.Dict(U32), e: {Bw.slots(b) == Bw.slots(a) : U32}) -> {Bw.slots(with_two(b, x)) == Bw.slots(a) : U32}:
+  match b:
+    case Bw{_, _, _, _}:
+      e
+
+def with_side(w: L.Who, b: Bw, x: L.Dict(U32)) -> Bw:
+  match w:
+    case L.Who.one{}:
+      with_one(b, x)
+    case L.Who.two{}:
+      with_two(b, x)
+    case L.Who.out{}:
+      b
+
+def side.of(w: L.Who, +a: Bw, +b: Bw, +x: L.Dict(U32), +h: Of(a, b), +g: Cells(a, w, x)) -> Of(a, with_side(w, b, x)):
+  match w:
+    case L.Who.one{}:
+      Tuple{one.slots(a, b, x, K.p2.fst({Bw.slots(b) == Bw.slots(a) : U32}, Ev.Every(n => So(On.at(a, b, n))), h)), Ev.in(~Cl, ~one.know, ~one.goal, ~one.each, Cl{a, b, x}, Tuple{h, g})}
+    case L.Who.two{}:
+      Tuple{two.slots(a, b, x, K.p2.fst({Bw.slots(b) == Bw.slots(a) : U32}, Ev.Every(n => So(On.at(a, b, n))), h)), Ev.in(~Cl, ~two.know, ~two.goal, ~two.each, Cl{a, b, x}, Tuple{h, g})}
+    case L.Who.out{}:
+      h
+
+def side.is(l: L.Link, w: L.Who, -s: L.Side) -> {bw.link(L.Link.set(l, w, s)) == with_side(w, bw.link(l), has(s)) : Bw}:
+  match l w:
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.one{}:
+      {==}
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.two{}:
+      {==}
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.out{}:
+      {==}
+
+# LAW: a side that is written
+def side(+l: L.Link, +m: L.Link, +w: L.Who, +s: L.Side, +h: On(l, m), +g: Cells(bw(l), w, has(s))) -> On(l, L.Link.set(m, w, s)):
+  %bw.is(L.Link.set(m, w, s)) : Of(bw(l), _)
+  %Equal.sym(Bw, bw.link(L.Link.set(m, w, s)), with_side(w, bw.link(m), has(s)), side.is(m, w, s)) : Of(bw(l), _)
+  %Equal.sym(Bw, bw.link(m), bw(m), bw.is(m)) : Of(bw(l), with_side(w, _, has(s)))
+  side.of(w, bw(l), bw(m), has(s), h, g)
