@@ -105,6 +105,11 @@ import ./Targets/shared/roles/proofs/block_read.bend as RolesBlockRead
 import ./Targets/shared/roles/proofs/cut_names.bend as RolesCutNames
 import ./Targets/shared/roles/proofs/cut_quiet.bend as RolesCutQuiet
 import ./Targets/shared/roles/proofs/more_run.bend as RolesMoreRun
+import ./Targets/shared/roles/proofs/unjoined.bend as RolesUnjoined
+import ./Targets/shared/roles/proofs/value_joined.bend as RolesValueJoined
+import ./Targets/shared/roles/proofs/value_main.bend as RolesValueMain
+import ./Targets/shared/roles/proofs/value_show.bend as RolesValueShow
+import ./Targets/shared/roles/proofs/closed.bend as RolesClosed
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof
