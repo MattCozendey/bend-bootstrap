@@ -2,7 +2,7 @@
 # ===============================
 #
 # ./model.bend runs a program with a host: steps that are turns of the machine, and the ends of dispatches, where the machine keeps its variables, the host answers, and the machine loads them
-# again. LEMMA walk: when the machine is between two turns before and after some steps, and it asked for no input and gave no output on the way, each step was a turn, or such an end where the host
+# again. LEMMA walk: when the machine is between two turns before and after k steps, and it asked for no input and gave no output on the way, each of them was a turn, or such an end where the host
 # had nothing to do or gave pages (Gap). So what is proven of a program with a host holds of the turns alone.
 
 import Base
@@ -769,9 +769,6 @@ def more(k: Nat, +most: U32, +c: Md.Cfg, +y: {is_on(c) == True{} : Bool}, +vs: V
     case 1n+(+p):
       more.next(Md.Step(Start(vs, v, b, ts, gs, q), most), p, vs, v, most, q, c, y, step(b, ts, gs, vs, v, most, q), h, +us => +u => +b1 => +ts1 => +gs1 => +q1 => i => more(p, most, c, y, us, u, b1, ts1, gs1, q1, i))
 
-def Walked(+vs: Vs(), +v: Mm.Buffers, +most: U32, +ws: Vs(), +w: Mm.Buffers) -> Data:
-  Sigma<&2, &2, Nat, j => Walk(j, vs, v, most, ws, w)>
-
 def succ.no(-G: Type, n: Nat, h: Le(1n+n, n)) -> G:
   match n:
     case 0n:
@@ -779,41 +776,40 @@ def succ.no(-G: Type, n: Nat, h: Le(1n+n, n)) -> G:
     case 1n+p:
       succ.no(G, p, h)
 
-def walk.link(+vs: Vs(), +v: Mm.Buffers, +most: U32, +us: Vs(), +u: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, l: Link(vs, v, most, us, u), n: Walked(us, u, most, ws, w)) -> Walked(vs, v, most, ws, w):
-  (+j, i) = n
-  (1n+j, (us, (u, (l, i))))
+def walk.link(+p: Nat, +vs: Vs(), +v: Mm.Buffers, +most: U32, +us: Vs(), +u: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, l: Link(vs, v, most, us, u), n: Walk(p, us, u, most, ws, w)) -> Walk(1n+p, vs, v, most, ws, w):
+  (us, (u, (l, n)))
 
 def walk.at(b1: Bool, +p: Nat, +c: Md.Cfg, +y: {is_on(c) == True{} : Bool}, +vs: Vs(), +v: Mm.Buffers, +most: U32, +us: Vs(), +u: Mm.Buffers, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +q1: Md.Bytes(), +q: Md.Bytes(), +ws: Vs(), +w: Mm.Buffers, +eq: {reqs(c) == q : Md.Bytes()},
-  z: Bool.pick(Data, b1, K.P2({q1 == q : Md.Bytes()}, Link(vs, v, most, us, u)), Sigma<&2, &2, List<&2, Word(8n)>, x => {q1 == Con{x, q} : Md.Bytes()}>), +h: {Md.Steps(p, Start(us, u, b, ts, gs, q1), most) == c : Md.Cfg}, next: {reqs(c) == q1 : Md.Bytes()} -> Walked(us, u, most, ws, w)) -> Walked(vs, v, most, ws, w):
+  z: Bool.pick(Data, b1, K.P2({q1 == q : Md.Bytes()}, Link(vs, v, most, us, u)), Sigma<&2, &2, List<&2, Word(8n)>, x => {q1 == Con{x, q} : Md.Bytes()}>), +h: {Md.Steps(p, Start(us, u, b, ts, gs, q1), most) == c : Md.Cfg}, next: {reqs(c) == q1 : Md.Bytes()} -> Walk(p, us, u, most, ws, w)) -> Walk(1n+p, vs, v, most, ws, w):
   match b1:
     case True{}:
       (e, l) = z
-      walk.link(vs, v, most, us, u, ws, w, l, next(Equal.trans(Md.Bytes(), reqs(c), q, q1, eq, Equal.sym(Md.Bytes(), q1, q, e))))
+      walk.link(p, vs, v, most, us, u, ws, w, l, next(Equal.trans(Md.Bytes(), reqs(c), q, q1, eq, Equal.sym(Md.Bytes(), q1, q, e))))
     case False{}:
       (+x, e) = z
-      succ.no(Walked(vs, v, most, ws, w), size(q), (%e : Le(size(_), size(q)); (%eq : Le(size(q1), size(_)); more(p, most, c, y, us, u, b, ts, gs, q1, h))))
+      succ.no(Walk(1n+p, vs, v, most, ws, w), size(q), (%e : Le(size(_), size(q)); (%eq : Le(size(q1), size(_)); more(p, most, c, y, us, u, b, ts, gs, q1, h))))
 
 def walk.next(d: Md.Cfg, +p: Nat, +vs: Vs(), +v: Mm.Buffers, +most: U32, +q: Md.Bytes(), +c: Md.Cfg, +y: {is_on(c) == True{} : Bool}, +ws: Vs(), +w: Mm.Buffers, +eq: {reqs(c) == q : Md.Bytes()}, g: Good(d, vs, v, most, q), +h: {Md.Steps(p, d, most) == c : Md.Cfg},
-  ih: @+us: Vs() -> @+u: Mm.Buffers -> @+b: Nat -> @+ts: List<&2, Sv.Spirv.Round> -> @+gs: List<&2, Maybe<&2, Nat>> -> @+q1: Md.Bytes() -> {Md.Steps(p, Start(us, u, b, ts, gs, q1), most) == c : Md.Cfg} -> {reqs(c) == q1 : Md.Bytes()} -> Walked(us, u, most, ws, w)) -> Walked(vs, v, most, ws, w):
+  ih: @+us: Vs() -> @+u: Mm.Buffers -> @+b: Nat -> @+ts: List<&2, Sv.Spirv.Round> -> @+gs: List<&2, Maybe<&2, Nat>> -> @+q1: Md.Bytes() -> {Md.Steps(p, Start(us, u, b, ts, gs, q1), most) == c : Md.Cfg} -> {reqs(c) == q1 : Md.Bytes()} -> Walk(p, us, u, most, ws, w)) -> Walk(1n+p, vs, v, most, ws, w):
   match d:
     case Md.Cfg.on{+us, +u, +b, Md.Rest{+ts, +gs, +xs, +q1}}:
       (+e, (+b1, z)) = g
       +i = {(%e : {Md.Steps(p, Md.Cfg.on{us, u, b, Md.Rest{ts, gs, _, q1}}, most) == c : Md.Cfg}; h) : {Md.Steps(p, Start(us, u, b, ts, gs, q1), most) == c : Md.Cfg}}
       walk.at(b1, p, c, y, vs, v, most, us, u, b, ts, gs, q1, q, ws, w, eq, z, i, ih(us)(u)(b)(ts)(gs)(q1)(i))
     case Md.Cfg.end{+o}:
-      off(Walked(vs, v, most, ws, w), p, Md.Cfg.end{o}, most, c, {==}, {==}, y, h)
+      off(Walk(1n+p, vs, v, most, ws, w), p, Md.Cfg.end{o}, most, c, {==}, {==}, y, h)
     case Md.Cfg.bad{}:
-      off(Walked(vs, v, most, ws, w), p, Md.Cfg.bad{}, most, c, {==}, {==}, y, h)
+      off(Walk(1n+p, vs, v, most, ws, w), p, Md.Cfg.bad{}, most, c, {==}, {==}, y, h)
 
 def walk.to(k: Nat, +most: U32, +c: Md.Cfg, +y: {is_on(c) == True{} : Bool}, +ws: Vs(), +w: Mm.Buffers, +ew: {vars(c) == ws : Vs()}, +em: {mems(c, w) == w : Mm.Buffers}, +vs: Vs(), +v: Mm.Buffers, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +q: Md.Bytes(),
-  +h: {Md.Steps(k, Start(vs, v, b, ts, gs, q), most) == c : Md.Cfg}, +eq: {reqs(c) == q : Md.Bytes()}) -> Walked(vs, v, most, ws, w):
+  +h: {Md.Steps(k, Start(vs, v, b, ts, gs, q), most) == c : Md.Cfg}, +eq: {reqs(c) == q : Md.Bytes()}) -> Walk(k, vs, v, most, ws, w):
   match k:
     case 0n:
-      (0n, ((%ew : {vs == _ : Vs()}; (%h : {vs == vars(_) : Vs()}; {==})), (%em : {v == _ : Mm.Buffers}; (%h : {v == mems(_, w) : Mm.Buffers}; {==}))))
+      ((%ew : {vs == _ : Vs()}; (%h : {vs == vars(_) : Vs()}; {==})), (%em : {v == _ : Mm.Buffers}; (%h : {v == mems(_, w) : Mm.Buffers}; {==})))
     case 1n+(+p):
       walk.next(Md.Step(Start(vs, v, b, ts, gs, q), most), p, vs, v, most, q, c, y, ws, w, eq, step(b, ts, gs, vs, v, most, q), h, +us => +u => +b1 => +ts1 => +gs1 => +q1 => +i => +e => walk.to(p, most, c, y, ws, w, ew, em, us, u, b1, ts1, gs1, q1, i, e))
 
 # LEMMA walk: the steps of the host between two states are turns and ends of dispatches, when there was no input and no request
 def walk(+k: Nat, +most: U32, +vs: Vs(), +v: Mm.Buffers, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +q: Md.Bytes(), +ws: Vs(), +w: Mm.Buffers, +b2: Nat, +ts2: List<&2, Sv.Spirv.Round>, +gs2: List<&2, Maybe<&2, Nat>>,
-  +h: {Md.Steps(k, Start(vs, v, b, ts, gs, q), most) == Start(ws, w, b2, ts2, gs2, q) : Md.Cfg}) -> Walked(vs, v, most, ws, w):
+  +h: {Md.Steps(k, Start(vs, v, b, ts, gs, q), most) == Start(ws, w, b2, ts2, gs2, q) : Md.Cfg}) -> Walk(k, vs, v, most, ws, w):
   walk.to(k, most, Start(ws, w, b2, ts2, gs2, q), {==}, ws, w, {==}, {==}, vs, v, b, ts, gs, q, h, {==})
