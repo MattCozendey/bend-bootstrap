@@ -248,7 +248,7 @@ def cells(+l: L.Link, w: L.Who) -> L.Dict(U32):
 
 # w gave up the cells ks, and nothing else changed
 def Gave(-l: L.Link, -m: L.Link, -w: L.Who, -ks: L.Us()) -> Data:
-  K.P2({veil(Rn.hush(m), w) == veil(Rn.hush(l), w) : Rn.Hush}, Ev.Every(c => {Tr.Tree.get(~U32, cells(m, w), c) == Tb.pick(U32, I.has(ks, c), None{}, Tr.Tree.get(~U32, cells(l, w), c)) : Maybe<&2, U32>}))
+  K.P2({veil(Rn.hush(m), w) == veil(Rn.hush(l), w) : Rn.Hush}, K.P2(Ev.Every(c => {Tr.Tree.get(~U32, cells(m, w), c) == Tb.pick(U32, I.has(ks, c), None{}, Tr.Tree.get(~U32, cells(l, w), c)) : Maybe<&2, U32>}), Rn.Fewer(l, m)))
 
 type Give is Data:
   Give{l: L.Link, m: L.Link, n: L.Link, w: L.Who, k: U32, ks: L.Us(), v: L.View, b: Bool, j: U32}
@@ -279,8 +279,8 @@ def cells.hush(+l: L.Link, +m: L.Link, +w: L.Who, e: {Rn.hush(m) == Rn.hush(l) :
   %view.bare(L.Link.side(l, w)) : {L.View.cells(L.Side.view(Lo.bare(L.Link.side(m, w)))) == L.View.cells(_) : L.Dict(U32)}
   Equal.cong(L.Side, L.Dict(U32), z => L.View.cells(L.Side.view(z)), Lo.bare(L.Link.side(m, w)), Lo.bare(L.Link.side(l, w)), Rn.side.eq(l, m, w, e))
 
-def gave.none(+l: L.Link, +m: L.Link, +w: L.Who, +e: {Rn.hush(m) == Rn.hush(l) : Rn.Hush}) -> Gave(l, m, w, Nil{}):
-  Tuple{Equal.cong(Rn.Hush, Rn.Hush, z => veil(z, w), Rn.hush(m), Rn.hush(l), e), Ev.in(~Give, ~same.know, ~same.goal, ~same.each, Give{l, m, m, w, 0, Nil{}, blank(), False{}, 0}, cells.hush(l, m, w, e))}
+def gave.none(+l: L.Link, +m: L.Link, +w: L.Who, +e: {Rn.hush(m) == Rn.hush(l) : Rn.Hush}, +t: Rn.Fewer(l, m)) -> Gave(l, m, w, Nil{}):
+  Tuple{Equal.cong(Rn.Hush, Rn.Hush, z => veil(z, w), Rn.hush(m), Rn.hush(l), e), Tuple{Ev.in(~Give, ~same.know, ~same.goal, ~same.each, Give{l, m, m, w, 0, Nil{}, blank(), False{}, 0}, cells.hush(l, m, w, e)), t}}
 
 # with one cell more
 def more.know(q: Give) -> Data:
@@ -302,10 +302,10 @@ def more.each(+q: Give, +hs: more.know(q), +c: U32) -> more.goal(q, c):
       Ev.out(j => {Tr.Tree.get(~U32, cells(n, w), j) == Tb.pick(U32, U32.is_eq(k, j), None{}, Tr.Tree.get(~U32, cells(m, w), j)) : Maybe<&2, U32>}, b, c)
 
 def gave.more(+l: L.Link, +m: L.Link, +n: L.Link, +w: L.Who, +k: U32, +ks: L.Us(), g: Gave(l, m, w, ks), +e: {veil(Rn.hush(n), w) == veil(Rn.hush(m), w) : Rn.Hush},
-  +f: Ev.Every(c => {Tr.Tree.get(~U32, cells(n, w), c) == Tb.pick(U32, U32.is_eq(k, c), None{}, Tr.Tree.get(~U32, cells(m, w), c)) : Maybe<&2, U32>})) -> Gave(l, n, w, Con{k, ks}):
+  +f: Ev.Every(c => {Tr.Tree.get(~U32, cells(n, w), c) == Tb.pick(U32, U32.is_eq(k, c), None{}, Tr.Tree.get(~U32, cells(m, w), c)) : Maybe<&2, U32>}), +t: Rn.Fewer(m, n)) -> Gave(l, n, w, Con{k, ks}):
   match g:
-    case Tuple{a, +b}:
-      Tuple{Equal.trans(Rn.Hush, veil(Rn.hush(n), w), veil(Rn.hush(m), w), veil(Rn.hush(l), w), e, a), Ev.in(~Give, ~more.know, ~more.goal, ~more.each, Give{l, m, n, w, k, ks, blank(), False{}, 0}, Tuple{b, f})}
+    case Tuple{a, Tuple{+b, +s}}:
+      Tuple{Equal.trans(Rn.Hush, veil(Rn.hush(n), w), veil(Rn.hush(m), w), veil(Rn.hush(l), w), e, a), Tuple{Ev.in(~Give, ~more.know, ~more.goal, ~more.each, Give{l, m, n, w, k, ks, blank(), False{}, 0}, Tuple{b, f}), Rn.fewer.then(l, m, n, s, t)}}
 
 # One cell
 # --------
@@ -383,12 +383,13 @@ def State(-l0: L.Link, x: L.Evicted, +w: L.Who, +q: St.Mid, +cs: L.Us(), -p: Nat
     case L.Evicted{+l, view, ks, _, _}:
       K.P2(St.Fine(l, q, cs, p, o), K.P2({view == L.Side.view(L.Link.side(l, w)) : L.View}, Gave(l0, l, w, ks)))
 
-def off.gave(+l0: L.Link, +l: L.Link, +m: L.Link, +w: L.Who, +n: U32, +k: U32, +ks: L.Us(), g: Gave(l0, l, w, ks), +e: {Rn.hush(m) == Rn.hush(off(l, w, n, k)) : Rn.Hush}) -> Gave(l0, m, w, Con{k, ks}):
+def off.gave(+l0: L.Link, +l: L.Link, +m: L.Link, +w: L.Who, +n: U32, +k: U32, +ks: L.Us(), g: Gave(l0, l, w, ks), +e: {Rn.hush(m) == Rn.hush(off(l, w, n, k)) : Rn.Hush}, +t: Rn.Fewer(off(l, w, n, k), m)) -> Gave(l0, m, w, Con{k, ks}):
   +v = {L.Side.view(L.Link.side(l, w)) : L.View}
   +b = {L.Who.is_same(w, L.Who.out{}) : Bool}
   gave.more(l0, l, m, w, k, ks, g, Equal.trans(Rn.Hush, veil(Rn.hush(m), w), veil(Rn.hush(off(l, w, n, k)), w), veil(Rn.hush(l), w), Equal.cong(Rn.Hush, Rn.Hush, z => veil(z, w), Rn.hush(m), Rn.hush(off(l, w, n, k)), e), with.veil(l, w, L.View.drop(v, b, n, k))),
     Ev.in(~Give, ~off.know, ~off.goal, ~off.each, Give{l, l, m, w, k, Nil{}, v, b, n}, Tuple{Equal.trans(L.Dict(U32), cells(m, w), cells(off(l, w, n, k), w), L.View.cells(L.View.drop(v, b, n, k)), cells.hush(off(l, w, n, k), m, w, e),
-      Equal.cong(L.View, L.Dict(U32), z => L.View.cells(z), L.Side.view(L.Link.side(off(l, w, n, k), w)), L.View.drop(v, b, n, k), side.with(l, w, L.View.drop(v, b, n, k)))), {==}}))
+      Equal.cong(L.View, L.Dict(U32), z => L.View.cells(z), L.Side.view(L.Link.side(off(l, w, n, k), w)), L.View.drop(v, b, n, k), side.with(l, w, L.View.drop(v, b, n, k)))), {==}}),
+    Rn.fewer.then(l, off(l, w, n, k), m, Rn.fewer.eq(l, off(l, w, n, k), At.set.shapes(l, w, L.Side.with_view(L.Link.side(l, w), L.View.drop(v, b, n, k)))), t))
 
 def view.hush(+l: L.Link, +m: L.Link, +w: L.Who, e: {Rn.hush(m) == Rn.hush(l) : Rn.Hush}) -> {L.Side.view(L.Link.side(m, w)) == L.Side.view(L.Link.side(l, w)) : L.View}:
   %view.bare(L.Link.side(m, w)) : {_ == L.Side.view(L.Link.side(l, w)) : L.View}
@@ -408,7 +409,7 @@ def add(c: Maybe<&2, U32>, r: Bool, +l0: L.Link, +l: L.Link, +ks: L.Us(), +room:
       +h = {Rn.kept.hush(a, L.Link.unheld(a, n), q, cs, p, o, t) : {Rn.hush(L.Link.unheld(a, n)) == Rn.hush(a) : Rn.Hush}}
       Tuple{Rn.kept.fine(a, L.Link.unheld(a, n), q, cs, p, o, t), Tuple{Equal.sym(L.View, L.Side.view(L.Link.side(L.Link.unheld(a, n), w)), L.View.drop(L.Side.view(L.Link.side(l, w)), L.Who.is_same(w, L.Who.out{}), n, k),
         Equal.trans(L.View, L.Side.view(L.Link.side(L.Link.unheld(a, n), w)), L.Side.view(L.Link.side(a, w)), L.View.drop(L.Side.view(L.Link.side(l, w)), L.Who.is_same(w, L.Who.out{}), n, k), view.hush(a, L.Link.unheld(a, n), w, h), side.with(l, w, L.View.drop(L.Side.view(L.Link.side(l, w)), L.Who.is_same(w, L.Who.out{}), n, k)))),
-        off.gave(l0, l, L.Link.unheld(a, n), w, n, k, ks, g, h)}}
+        off.gave(l0, l, L.Link.unheld(a, n), w, n, k, ks, g, h, Rn.kept.few(a, L.Link.unheld(a, n), q, cs, p, o, t))}}
 
 def add.any(+l0: L.Link, x: L.Evicted, +w: L.Who, +n: U32, +q: St.Mid, +cs: L.Us(), -p: Nat, -o: Nat, s: State(l0, x, w, q, cs, p, o)) -> State(l0, L.Evicted.add(L.View.of(L.Evicted.view(x), n), Nat.is_le(5n, L.Evicted.room(x)), x, w, n), w, q, cs, p, o):
   match x s:
@@ -437,18 +438,18 @@ def given(x: L.Evicted) -> L.Us():
     case L.Evicted{_, _, ks, _, _}:
       ks
 
-def gave.hush(+l: L.Link, +m: L.Link, +n: L.Link, +w: L.Who, -ks: L.Us(), g: Gave(l, m, w, ks), +e: {Rn.hush(n) == Rn.hush(m) : Rn.Hush}) -> Gave(l, n, w, ks):
+def gave.hush(+l: L.Link, +m: L.Link, +n: L.Link, +w: L.Who, -ks: L.Us(), g: Gave(l, m, w, ks), +e: {Rn.hush(n) == Rn.hush(m) : Rn.Hush}, +t: Rn.Fewer(m, n)) -> Gave(l, n, w, ks):
   match g:
-    case Tuple{a, b}:
+    case Tuple{a, Tuple{b, +s}}:
       Tuple{Equal.trans(Rn.Hush, veil(Rn.hush(n), w), veil(Rn.hush(m), w), veil(Rn.hush(l), w), Equal.cong(Rn.Hush, Rn.Hush, z => veil(z, w), Rn.hush(n), Rn.hush(m), e), a),
-        (%Equal.sym(L.Dict(U32), cells(n, w), cells(m, w), cells.hush(m, n, w, e)) : Ev.Every(c => {Tr.Tree.get(~U32, _, c) == Tb.pick(U32, I.has(ks, c), None{}, Tr.Tree.get(~U32, cells(l, w), c)) : Maybe<&2, U32>}); b)}
+        Tuple{(%Equal.sym(L.Dict(U32), cells(n, w), cells(m, w), cells.hush(m, n, w, e)) : Ev.Every(c => {Tr.Tree.get(~U32, _, c) == Tb.pick(U32, I.has(ks, c), None{}, Tr.Tree.get(~U32, cells(l, w), c)) : Maybe<&2, U32>}); b), Rn.fewer.then(l, m, n, s, t)}}
 
 def after.fine(+l0: L.Link, x: L.Evicted, +w: L.Who, +q: St.Mid, +cs: L.Us(), -p: Nat, -o: Nat, s: State(l0, x, w, q, cs, p, o)) -> K.P2(St.Fine(after(x, w), q, cs, p, o), Gave(l0, after(x, w), w, given(x))):
   match x s:
     case L.Evicted{+l, _, +ks, _, +left} Tuple{+f, Tuple{_, g}}:
       +k = {Rn.drops(l, w, left, q, cs, p, o, f) : Rn.Kept(l, L.Link.set(l, w, L.Side.with_drops(L.Link.side(l, w), left)), q, cs, p, o)}
       Tuple{Rn.kept.fine(l, L.Link.set(l, w, L.Side.with_drops(L.Link.side(l, w), left)), q, cs, p, o, k),
-        gave.hush(l0, l, L.Link.set(l, w, L.Side.with_drops(L.Link.side(l, w), left)), w, ks, g, Rn.kept.hush(l, L.Link.set(l, w, L.Side.with_drops(L.Link.side(l, w), left)), q, cs, p, o, k))}
+        gave.hush(l0, l, L.Link.set(l, w, L.Side.with_drops(L.Link.side(l, w), left)), w, ks, g, Rn.kept.hush(l, L.Link.set(l, w, L.Side.with_drops(L.Link.side(l, w), left)), q, cs, p, o, k), Rn.kept.few(l, L.Link.set(l, w, L.Side.with_drops(L.Link.side(l, w), left)), q, cs, p, o, k))}
 
 # the cells that w gives up now
 def turned(+l: L.Link, +w: L.Who) -> L.Evicted:
@@ -464,7 +465,7 @@ def evict(+l: L.Link, +w: L.Who, +q: St.Mid, +cs: L.Us(), -p: Nat, -o: Nat, +f: 
   +k = {Rn.drops(l, w, Nil{}, q, cs, p, o, f) : Rn.Kept(l, m, q, cs, p, o)}
   +e = {Rn.kept.hush(l, m, q, cs, p, o, k) : {Rn.hush(m) == Rn.hush(l) : Rn.Hush}}
   after.fine(l, turned(l, w), w, q, cs, p, o, all(L.Side.drops(L.Link.side(l, w)), l, L.Evicted{m, L.Side.view(L.Link.side(l, w)), Nil{}, L.Link.cap(l), Nil{}}, w, q, cs, p, o,
-    Tuple{Rn.kept.fine(l, m, q, cs, p, o, k), Tuple{Equal.sym(L.View, L.Side.view(L.Link.side(m, w)), L.Side.view(L.Link.side(l, w)), view.hush(l, m, w, e)), gave.none(l, m, w, e)}}))
+    Tuple{Rn.kept.fine(l, m, q, cs, p, o, k), Tuple{Equal.sym(L.View, L.Side.view(L.Link.side(m, w)), L.Side.view(L.Link.side(l, w)), view.hush(l, m, w, e)), gave.none(l, m, w, e, Rn.kept.few(l, m, q, cs, p, o, k))}}))
 
 # The choice to give up a cell that is of use
 # -------------------------------------------
@@ -486,4 +487,4 @@ def gives.up(es: List<&2, Ne.Evict>, +l: L.Link, +q: St.Mid, +cs: L.Us(), -p: Na
     case Con{Ne.Evict{+w, +k}, +rest}:
       +a = {L.Link.give_up(l, w, k) : L.Link}
       +g = {give.up(l, w, k, q, cs, p, o, f) : Rn.Kept(l, a, q, cs, p, o)}
-      Rn.kept.then(l, a, Ne.Evicts.give_up(rest, a), q, cs, p, o, Rn.kept.hush(l, a, q, cs, p, o, g), gives.up(rest, a, q, cs, p, o, Rn.kept.fine(l, a, q, cs, p, o, g)))
+      Rn.kept.then(l, a, Ne.Evicts.give_up(rest, a), q, cs, p, o, Rn.kept.hush(l, a, q, cs, p, o, g), Rn.kept.few(l, a, q, cs, p, o, g), gives.up(rest, a, q, cs, p, o, Rn.kept.fine(l, a, q, cs, p, o, g)))

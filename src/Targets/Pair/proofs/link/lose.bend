@@ -106,12 +106,12 @@ def table.more(+s: Re.Seen, +t: L.Dict(L.Call), +h: I.Ranks(), +n: U32, +r: L.Us
 
 # no: nothing is owed any longer
 def Lost(+l: L.Link, +m: L.Link, +q: St.Mid, +h: I.Ranks(), +cs: L.Us(), -p: Nat, -o: Nat) -> Data:
-  K.P2(St.Fine(m, held(q, Re.Held{h, Nil{}}), cs, p, o), {Rn.hush(m) == Rn.hush(l) : Rn.Hush})
+  K.P2(St.Fine(m, held(q, Re.Held{h, Nil{}}), cs, p, o), K.P2({Rn.hush(m) == Rn.hush(l) : Rn.Hush}, Rn.Fewer(l, m)))
 
-def lost.then(+l: L.Link, +a: L.Link, +m: L.Link, +q: St.Mid, +h: I.Ranks(), +cs: L.Us(), -p: Nat, -o: Nat, e: {Rn.hush(a) == Rn.hush(l) : Rn.Hush}, g: Lost(a, m, q, h, cs, p, o)) -> Lost(l, m, q, h, cs, p, o):
+def lost.then(+l: L.Link, +a: L.Link, +m: L.Link, +q: St.Mid, +h: I.Ranks(), +cs: L.Us(), -p: Nat, -o: Nat, e: {Rn.hush(a) == Rn.hush(l) : Rn.Hush}, +t: Rn.Fewer(l, a), g: Lost(a, m, q, h, cs, p, o)) -> Lost(l, m, q, h, cs, p, o):
   match g:
-    case Tuple{f, d}:
-      Tuple{f, Equal.trans(Rn.Hush, Rn.hush(m), Rn.hush(a), Rn.hush(l), d, e)}
+    case Tuple{f, Tuple{d, +u}}:
+      Tuple{f, Tuple{Equal.trans(Rn.Hush, Rn.hush(m), Rn.hush(a), Rn.hush(l), d, e), Rn.fewer.then(l, a, m, t, u)}}
 
 def lose.one(+l: L.Link, +n: U32, +r: L.Us(), +q: St.Mid, +h: I.Ranks(), +cs: L.Us(), -p: Nat, -o: Nat, f: St.Fine(l, held(q, Re.Held{h, Con{n, r}}), cs, p, o)) -> St.Fine(L.Link.lose(l, n), held(q, Re.Held{h, r}), cs, p, o):
   match f:
@@ -125,6 +125,6 @@ def lose.one(+l: L.Link, +n: U32, +r: L.Us(), +q: St.Mid, +h: I.Ranks(), +cs: L.
 def lose.all(ns: L.Us(), +l: L.Link, +q: St.Mid, +h: I.Ranks(), +cs: L.Us(), -p: Nat, -o: Nat, f: St.Fine(l, held(q, Re.Held{h, ns}), cs, p, o)) -> Lost(l, L.Link.lose_all(ns, l), q, h, cs, p, o):
   match ns:
     case Nil{}:
-      Tuple{f, {==}}
+      Tuple{f, Tuple{{==}, Rn.fewer.eq(l, l, {==})}}
     case Con{+n, +r}:
-      lost.then(l, L.Link.lose(l, n), L.Link.lose_all(r, L.Link.lose(l, n)), q, h, cs, p, o, lose.hush(l, n), lose.all(r, L.Link.lose(l, n), q, h, cs, p, o, lose.one(l, n, r, q, h, cs, p, o, f)))
+      lost.then(l, L.Link.lose(l, n), L.Link.lose_all(r, L.Link.lose(l, n)), q, h, cs, p, o, lose.hush(l, n), Rn.fewer.eq(l, L.Link.lose(l, n), lose.shapes(l, n)), lose.all(r, L.Link.lose(l, n), q, h, cs, p, o, lose.one(l, n, r, q, h, cs, p, o, f)))

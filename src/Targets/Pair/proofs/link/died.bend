@@ -546,15 +546,16 @@ def rests(-l: L.Link, -q: St.Mid, -cs: L.Us(), -p: Nat, -o: Nat, h: St.Fine(l, q
 
 # after w ended: how the calls changed, and that the rest changes nothing that is seen
 def Died(+l: L.Link, +w: L.Who, +m: L.Link, +d: I.Items(), +g: I.Ranks(), +h: I.Ranks()) -> Data:
-  K.P2(St.Fine(m, whole(d, g, h), Nil{}, 0n, 0n), K.P2(K.P2(Tc.Turn(ended(l, w), undone(l, w), En.cuts(works(l, w), ended(l, w)), Fr.undone(works(l, w))), Tc.Turn(undone(l, w), closed(l, w), Fr.undone(offered(undone(l, w), w)), Nil{})), {Rn.hush(m) == Rn.hush(closed(l, w)) : Rn.Hush}))
+  K.P2(St.Fine(m, whole(d, g, h), Nil{}, 0n, 0n), K.P2(K.P2(Tc.Turn(ended(l, w), undone(l, w), En.cuts(works(l, w), ended(l, w)), Fr.undone(works(l, w))), Tc.Turn(undone(l, w), closed(l, w), Fr.undone(offered(undone(l, w), w)), Nil{})), K.P2({Rn.hush(m) == Rn.hush(closed(l, w)) : Rn.Hush}, Rn.Fewer(closed(l, w), m))))
 
 def last(+l: L.Link, +w: L.Who, +d: I.Items(), +g: I.Ranks(), +h: I.Ranks(), +a: L.Link, +ns: L.Us(), t: Tc.Turn(ended(l, w), undone(l, w), En.cuts(works(l, w), ended(l, w)), Fr.undone(works(l, w))),
   u: Tc.Turn(undone(l, w), closed(l, w), Fr.undone(offered(undone(l, w), w)), Nil{}), g1: Lo.Lost(closed(l, w), a, whole(d, g, h), h, Nil{}, 0n, 0n)) -> Died(l, w, L.Link.unheld_all(ns, a), d, g, h):
   match g1:
-    case Tuple{+f, e}:
+    case Tuple{+f, Tuple{e, +s}}:
       +k = {Rn.unheld.all(ns, a, whole(d, g, h), Nil{}, 0n, 0n, f) : Rn.Kept(a, L.Link.unheld_all(ns, a), whole(d, g, h), Nil{}, 0n, 0n)}
       Tuple{Rn.kept.fine(a, L.Link.unheld_all(ns, a), whole(d, g, h), Nil{}, 0n, 0n, k), Tuple{Tuple{t, u},
-        Equal.trans(Rn.Hush, Rn.hush(L.Link.unheld_all(ns, a)), Rn.hush(a), Rn.hush(closed(l, w)), Rn.kept.hush(a, L.Link.unheld_all(ns, a), whole(d, g, h), Nil{}, 0n, 0n, k), e)}}
+        Tuple{Equal.trans(Rn.Hush, Rn.hush(L.Link.unheld_all(ns, a)), Rn.hush(a), Rn.hush(closed(l, w)), Rn.kept.hush(a, L.Link.unheld_all(ns, a), whole(d, g, h), Nil{}, 0n, 0n, k), e),
+          Rn.fewer.then(closed(l, w), a, L.Link.unheld_all(ns, a), s, Rn.kept.few(a, L.Link.unheld_all(ns, a), whole(d, g, h), Nil{}, 0n, 0n, k))}}}
 
 # hu: w has no word of the user. Only main hears the user, and there is nothing to keep when main ends
 def died(+l: L.Link, +w: L.Who, +d: I.Items(), +g: I.Ranks(), +h: I.Ranks(), +hw: Cs.So(Bool.not(L.Who.is_same(w, L.Who.out{}))), hu: {Rd.user(Re.seen(l), w) == Nil{} : L.Us()}, +f: St.Fine(l, whole(d, g, h), Nil{}, 0n, 0n)) -> Died(l, w, L.Link.died(l, w), d, g, h):

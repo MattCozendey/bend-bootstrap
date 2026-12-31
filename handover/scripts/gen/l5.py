@@ -266,6 +266,23 @@ add(Oper('bury',par+f", +old: W.Spots(y => I.Local(l, d, g, {xt()}, y)), +hu: Un
  [(['v','c'],an(no(a('Ky','v','c','n1')),no(a('K','c','n1')),no(a('Av','c','n1')),no(a('Kd','c','n1'))),"Ge.spot(y => Un.Free.at(l, n1, y), hu, {v}, {c}, 0, 0)"),
   (['v','c'],no(a('Ha','v','n1','c')),"Un.cell.no(l, {v}, n1, {c}, Ge.side(w => Un.So(Bool.not(Un.held(l, w, n1))), ha, {v}))")],
  xx='',xt=(xt(),xt()),sparams="+l: L.Link, +n1: U32, +sh: L.Shape",sargs="l, n1, sh",ctx=CT,consts=['n1'],xold={}))
+# a side gives up the cell k1 of the node n1
+def view():
+    st=Set('w0',lambda s:f"L.Side.with_view({s}, v1)",{})
+    def late(op):
+        i=op.stages.index(st)+1; p=op.T(i-1)
+        def ch(n,key,lem):
+            def f(A,v,a_,b_):
+                w=[uterm(a_),uterm(b_)]; u=ite(E(key,a_),F,A(n,'w0',a_,b_))
+                return ite(W('w0',v),u,A(n,v,a_,b_)),f"At.set.new2({p}, w0, {st.new(p)}, {uterm(v)}, {QS[n].format(*w)}, {btxt(op,u)}, Vw.{lem}(l, w0, v1, n1, k1, {'hc' if n=='Ce' else 'hh'}, {w[0]}, {w[1]}))"
+            return f
+        return {'Ce':ch('Ce','k1','cells.at'),'Ha':ch('Ha','n1','haves.at')}
+    return step_at(st,late)
+par="+l: L.Link, +d: I.Items(), +g: I.Ranks(), +w0: L.Who, +v1: L.View, +n1: U32, +k1: U32, "+LISTS
+add(Oper('unview',par+f", +old: W.Spots(y => I.Local(l, d, g, {xt()}, y)), +hc: Vw.Cells(l, w0, v1, n1, k1), +hh: Vw.Haves(l, w0, v1, n1, k1), "+hb('ha','I.s.has(l, w0, n1, k1)')+", "+hb('hk','I.s.cell(l, w0, k1, n1)'),[],[view()],{},
+ [([],a('Ha','w0','n1','k1'),'ha'),(['j'],so(a('Ha','w0','n1','j'),a('E','k1','j')),"Vw.one.at(Tr.Tree.get(~U32, L.View.has(L.Side.view(L.Link.side(l, w0))), n1), k1, {j}, ha)"),
+  (['j'],so(a('Ce','w0','k1','j'),a('E','n1','j')),"Vw.one.at(Tr.Tree.get(~U32, L.View.cells(L.Side.view(L.Link.side(l, w0))), k1), n1, {j}, hk)")],
+ xx='',xt=(xt(),xt()),sparams="+l: L.Link, +w0: L.Who, +v1: L.View",sargs="l, w0, v1",ctx=CT,consts=['w0','n1','k1'],xold={}))
 # a side that has nothing more is dead
 par="+l: L.Link, +d: I.Items(), +g: I.Ranks(), +w0: L.Who, "+LISTS
 add(Oper('gone',par.replace(', +di: Maybe<&2, L.Who>','')+f", +old: W.Spots(y => I.Local(l, d, g, {dx('Some{w0}')}, y)), +he: Em.Bare(l, w0)",[],[],{},
@@ -287,7 +304,7 @@ def KB(n,q):
     m=re.fullmatch(pt,q); return ''.join(', '+m.group(g) for g in sorted(m.groupdict()))
 add(Oper('alike',"+l: L.Link, +d: I.Items(), +g: I.Ranks(), +m: L.Link, "+LISTS+f", +old: W.Spots(y => I.Local(l, d, g, {xt()}, y)), +hl: Lo.Alike(l, m)",[],[alike()],{},[],
  xx='',xt=(xt(),xt()),sparams="+l: L.Link, +m: L.Link",sargs="l, m",ctx=CT,consts=[],xold={}))
-USES={'gone':'import ./empty.bend as Em\n','alike':'import ./look.bend as Lo\n','answer_value':'import ./rest_use.bend as Us\n','dies':'import ./end_side.bend as Dy\n','bury':'import ./unused.bend as Un\n'}
+USES={'unview':'import ./view.bend as Vw\n','gone':'import ./empty.bend as Em\n','alike':'import ./look.bend as Lo\n','answer_value':'import ./rest_use.bend as Us\n','dies':'import ./end_side.bend as Dy\n','bury':'import ./unused.bend as Un\n'}
 def tops(s):
     # splits 'a, b' where no bracket is open
     o=[];d=0;c=''
