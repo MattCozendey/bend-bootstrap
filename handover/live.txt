@@ -1,7 +1,6 @@
 ALL PARTS ARE PROVEN. The top is roles/proofs/turns_live.bend: turns(~limits) : Turns.live(~limits, False{}), with wasm.turns and spirv.turns. It has no premise.
 W, L1, G4: turnsend. L2 is in Flat's Kd (run_kind.bend: Waits). G1: Drive/proofs/run_takes.bend and Flat. G2, G3: Drive/proofs/live_gift.bend.
-turns_live.bend imports never_live.bend, which is only on wip/built: it compiles where that branch is merged. There its small book is 25,657 of 25,657.
-main.bend has live_gift.bend, not turns_live.bend: add that import at the merge.
+wip/built and wip/w34 are merged into wip/simrole, and main.bend has turns_live.bend. Its small book is 25,928 of 25,928.
 
 Turns.live(~limits, False{}) (roles/proofs/never_live.bend, wip/built): the open lemmas, and who does each.
 Definitions (wip/simrole): Compiler/Drive/proofs/live.bend  Here, Right.  den.bend  Top.waits, Tops.waits.

@@ -35,9 +35,9 @@ MERGED for it: 4f56b223 of wip/simsteps and 84709bec of wip/roles, with the new 
 
 FOURTH TASK, Main.step.law, and the join of the role tracks:
  main_step      step: from the bytes of the row to the pulse, for any layout and limits, with the laws as premises. A row has more bytes than commands (says.lt).
- main_step_law  step.law, spirv.law: Main.step.law at the bound of ends_law.bend. PREMISE (Open): Turns.live with the kinds, twice for each stretch. SPIR-V is the same proof, since the two
-                tuning.bend are the same text.
- main_here      (simfacts) main, spirv: Main.law from the same premise. Small book 47,520 of 47,520 defs. work_here: 46,033 of 46,033.
-JOINED: wip/w34 63fe19c6, simfacts 119b4ada, simrole eee8eef1, turnsend 4f5e198a, built c59bdef1, workroom ecd177ac, codec 81b86b00, simflow 3ec392fe, simoutput 945f0f79.
-WHOLE BOOK: no verdict. a1d5069a compiled (135,689 defs) and the judge ran out of memory in two threads. simoutput judges the join in parts (handover/tools/join/split.ts of wip/jointools).
-ORDER: main_step_law.bend comes before main_whole.bend in main_here.bend, else the small book stops with "a template that stops instantiating itself" (64 nested).
+ main_step_law  step.law, spirv.law: Main.step.law at the bound of ends_law.bend, no premise. SPIR-V is the same proof, since the two tuning.bend are the same text.
+ main_here      (simfacts) main, spirv: Main.law, no premise. Small book 47,909 of 47,909 defs. work_here: Work.law, no premise, 46,418 of 46,418.
+JOINED: wip/w34 63fe19c6, simfacts daa3b2c6, simrole eee8eef1, turnsend 4f5e198a, built def2d1fc, workroom ecd177ac, codec 81b86b00, simflow 3ec392fe, simoutput 945f0f79.
+WHOLE BOOK: no verdict. a4a421d6 compiled. The solver gives up on a book of more than about 131,000 defs, so simoutput judges it in parts (handover/tools/join/split.ts of wip/jointools).
+ORDER: main_step_law.bend comes before main_whole.bend in main_here.bend, else the small book stops with "a template that stops instantiating itself" (64 nested). In src/main.bend the two
+ files Targets/Wasm/proof.bend and Targets/Spirv/proof.bend come before each file that reaches turns_law.bend, for the same reason.
