@@ -513,11 +513,6 @@ import ./Targets/Spirv/Build/proofs/lanes_x2_right.bend as SpirvLanesRight
 import ./Targets/Spirv/Build/proofs/lanes_x2_legal.bend as SpirvLanesLegal
 import ./Targets/Spirv/Build/proofs/lanes_x2_bytes.bend as SpirvLanesBytes
 import ./Compiler/Native/proofs/off.bend as CompOff
-import ./Compiler/Select/proofs/own/own_done_loop.bend as CompOwnDoneLoop
-import ./Compiler/Select/proofs/own/own_done_ends.bend as CompOwnDoneEnds
-import ./Compiler/Select/proofs/own/own_turn_begin.bend as CompOwnTurnBegin
-import ./Compiler/Select/proofs/own/rt_list.bend as OwnRtList
-import ./Targets/Spirv/Build/proofs/lane_law.bend as SpirvLaneLaw
 import ./Targets/Spirv/Build/proofs/lane_named_real.bend as SpirvLaneNamedReal
 import ./Targets/Spirv/Build/proofs/lanes_adopt_real.bend as SpirvLanesAdoptReal
 import ./Targets/Spirv/Build/proofs/lanes_asks_walk.bend as SpirvLanesAsksWalk
