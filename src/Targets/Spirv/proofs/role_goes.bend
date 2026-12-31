@@ -238,7 +238,7 @@ def boot.of(+c: Rp.Source, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +turn: U32
     (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : {Nv.Wds.length(_) == 8n : Nat}; {==}),
     (%Equal.sym(List<&2, Nt.Wd>, regs, Rp.Start.regs(~Tune.layout()), eregs) : Bt.AllOk(_, Re.Nums{ps, ls, Nil{}}); Bt.start.regs.ok(Re.Nums{ps, ls, Nil{}})),
     t24, De.most.lt65536(m), lim, (%Equal.sym(U32, lim, 1073725440, elim) : {Bt.u32.hi30(_) == Word.zero(2n) : Word(2n)}; {==}), hlen,
-    +mb => hcd => Ss.boot.code.extract.go(Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n), ps, ls, linked, mb, hl, hcd))
+    +mb => hcd => Ss.boot.code.extract.go(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n, ps, ls, linked, mb, hl, hcd))
 
 def new.at(+due: Bool, +fx: Nat, +fy: Nat, +c: Rp.Source, +ds: List<&2, Nat>, +w: T.Bytes(), +m: Word(64n), +grows: Sr.Grows(), +ts: List<&2, Sv.Spirv.Round>, +groups: Word(16n), +os: List<&2, Nat>, +oks: List<&2, Bool>, +ft: Rs.Fits(due, fx, fy, c), +i: Nat, +f: Nat, +bs: T.Bytes(), +long: Nat, +mo: Nat, +met: Rs.Met(due, fx, f, long, Ro.size(bs)), h: Ss.CompiledProg(c, ds, w)) ->
   Rs.Owes(due, fx, fy, long, mo, bs, Rs.Low(c, Nil{}, Rp.Start.regs(~Tune.layout()), Rt.Start.pages(~Tune.layout()), Sv.Spirv.most(m), oks), Sh.Spirv.drive(Gs.Slot(i), Sh.Spirv.Window.local{}, f, Sh.Spirv.Resident.new{w, Sv.Spirv.Driver{m, grows, True{}, ts, groups, os}}, bs)):
