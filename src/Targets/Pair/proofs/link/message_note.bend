@@ -25,6 +25,20 @@ def So(b: Bool) -> Data:
 # One note
 # --------
 
+def kin(x: Me.Do, u: Ro.Talk) -> Nn.Kin(u, Me.act(x, u)):
+  match x u:
+    case Me.Do.fork{_, _, _} Ro.Talk{_, _, _, _, _, _, _, _}:
+      {==}
+    case Me.Do.stop{_} Ro.Talk{_, _, _, _, _, _, _, _}:
+      {==}
+    case Me.Do.drop{_} Ro.Talk{_, _, _, _, _, _, _, _}:
+      {==}
+    case Me.Do.have{+s} +v:
+      Nn.under.kin(v, s)
+
+def kin.have(+x: Me.Do, +u: Ro.Talk, +s0: Ro.Sent) -> Nn.Kin(u, Me.act(x, Me.act(Me.Do.have{s0}, u))):
+  Equal.trans(Nn.Frame, Nn.frame(Me.act(x, Me.act(Me.Do.have{s0}, u))), Nn.frame(Me.act(Me.Do.have{s0}, u)), Nn.frame(u), kin(x, Me.act(Me.Do.have{s0}, u)), Nn.under.kin(u, s0))
+
 def fork.at(u: Ro.Talk, s0: Ro.Sent, s: Ro.Sent, +r: Ro.Run, +main: Bool, +c: U32, +p: Maybe<&2, U32>, +cell: U32, +o: Pa.Offer, hp: So(Ro.Parent.is_ok(main, p, W.work(u))), hf: {Ro.Table.get(~Ro.Open, W.open(u), c) == None{} : Maybe<&2, Ro.Open>}, ho: {Ro.Item.offer(Ro.Table.get(~Bo.Item, Nn.Sent.of(s), cell)) == Some{o} : Maybe<&2, Pa.Offer>}, real: Ro.Offer.is_real(r, o), -N: Nn.Talks(), nx: N(Nn.under(Me.act(Me.Do.fork{c, p, o}, Me.act(Me.Do.have{s0}, u)), s))) ->
   Ro.Note.is_right(Ro.Note.fork{p, c, cell}, r, main, Nn.under(u, s), N):
   match u s0 s:
@@ -48,8 +62,8 @@ def later(-m: Ro.Blocks(), +a: Ro.Blocks(), +s: Ro.Sent, +cell: U32, +i: Maybe<&
 # LAW: a call goes outside
 def fork(+r: Ro.Run, +main: Bool, +u: Ro.Talk, +s0: Ro.Sent, +c: U32, +p: Maybe<&2, U32>, +cell: U32, +t: Pa.Offer, +o: Pa.Offer, +hp: So(Ro.Parent.is_ok(main, p, W.work(u))), +hf: {Ro.Table.get(~Ro.Open, W.open(u), c) == None{} : Maybe<&2, Ro.Open>}, +hi: {Ro.Table.get(~Bo.Item, Nn.Sent.of(s0), cell) == Some{Bo.Item.call{o}} : Maybe<&2, Bo.Item>}, real: Ro.Offer.is_real(r, o)) ->
   Nn.Step(Ro.Note.fork{p, c, cell}, r, main, u, Me.act(Me.Do.fork{c, p, o}, Me.act(Me.Do.have{s0}, u))):
-  +s => +g => N => nx => fork.at(u, s0, s, r, main, c, p, cell, o, hp, hf,
-    (%Equal.sym(Maybe<&2, Bo.Item>, Ro.Table.get(~Bo.Item, Nn.Sent.of(s), cell), Some{Bo.Item.call{o}}, later(W.sent(Me.act(Me.Do.fork{c, p, o}, Me.act(Me.Do.have{s0}, u))), Nn.Sent.of(s0), s, cell, Some{Bo.Item.call{o}}, Bo.Item.call{o}, fork.sent(u, s0, c, p, o), g, hi)) : {Ro.Item.offer(_) == Some{o} : Maybe<&2, Pa.Offer>}; {==}), real, N, nx)
+  Tuple{kin.have(Me.Do.fork{c, p, o}, u, s0), +s => +g => N => nx => fork.at(u, s0, s, r, main, c, p, cell, o, hp, hf,
+    (%Equal.sym(Maybe<&2, Bo.Item>, Ro.Table.get(~Bo.Item, Nn.Sent.of(s), cell), Some{Bo.Item.call{o}}, later(W.sent(Me.act(Me.Do.fork{c, p, o}, Me.act(Me.Do.have{s0}, u))), Nn.Sent.of(s0), s, cell, Some{Bo.Item.call{o}}, Bo.Item.call{o}, fork.sent(u, s0, c, p, o), g, hi)) : {Ro.Item.offer(_) == Some{o} : Maybe<&2, Pa.Offer>}; {==}), real, N, nx)}
 
 def ready.at(u: Ro.Talk, s0: Ro.Sent, s: Ro.Sent, +r: Ro.Run, +main: Bool, +j: U32, +cell: U32, +o: Pa.Offer, +v: Fl.Val, hw: {Ro.Table.get(~Pa.Offer, W.work(u), j) == Some{o} : Maybe<&2, Pa.Offer>}, hv: {Ro.Item.value(Ro.Table.get(~Bo.Item, Nn.Sent.of(s), cell)) == Some{v} : Maybe<&2, Fl.Val>}, gives: Ro.Offer.gives(r, o, v), -N: Nn.Talks(), nx: N(Nn.under(Me.act(Me.Do.stop{j}, Me.act(Me.Do.have{s0}, u)), s))) ->
   Ro.Note.is_right(Ro.Note.ready{j, cell}, r, main, Nn.under(u, s), N):
@@ -60,8 +74,8 @@ def ready.at(u: Ro.Talk, s0: Ro.Sent, s: Ro.Sent, +r: Ro.Run, +main: Bool, +j: U
 # LAW: a value goes outside
 def ready(+r: Ro.Run, +main: Bool, +u: Ro.Talk, +s0: Ro.Sent, +j: U32, +cell: U32, +o: Pa.Offer, +v: Fl.Val, +hw: {Ro.Table.get(~Pa.Offer, W.work(u), j) == Some{o} : Maybe<&2, Pa.Offer>}, +hi: {Ro.Table.get(~Bo.Item, Nn.Sent.of(s0), cell) == Some{Bo.Item.val{v}} : Maybe<&2, Bo.Item>}, gives: Ro.Offer.gives(r, o, v)) ->
   Nn.Step(Ro.Note.ready{j, cell}, r, main, u, Me.act(Me.Do.stop{j}, Me.act(Me.Do.have{s0}, u))):
-  +s => +g => N => nx => ready.at(u, s0, s, r, main, j, cell, o, v, hw,
-    (%Equal.sym(Maybe<&2, Bo.Item>, Ro.Table.get(~Bo.Item, Nn.Sent.of(s), cell), Some{Bo.Item.val{v}}, later(W.sent(Me.act(Me.Do.stop{j}, Me.act(Me.Do.have{s0}, u))), Nn.Sent.of(s0), s, cell, Some{Bo.Item.val{v}}, Bo.Item.val{v}, stop.sent(u, s0, j), g, hi)) : {Ro.Item.value(_) == Some{v} : Maybe<&2, Fl.Val>}; {==}), gives, N, nx)
+  Tuple{kin.have(Me.Do.stop{j}, u, s0), +s => +g => N => nx => ready.at(u, s0, s, r, main, j, cell, o, v, hw,
+    (%Equal.sym(Maybe<&2, Bo.Item>, Ro.Table.get(~Bo.Item, Nn.Sent.of(s), cell), Some{Bo.Item.val{v}}, later(W.sent(Me.act(Me.Do.stop{j}, Me.act(Me.Do.have{s0}, u))), Nn.Sent.of(s0), s, cell, Some{Bo.Item.val{v}}, Bo.Item.val{v}, stop.sent(u, s0, j), g, hi)) : {Ro.Item.value(_) == Some{v} : Maybe<&2, Fl.Val>}; {==}), gives, N, nx)}
 
 def none.at(u: Ro.Talk, s: Ro.Sent, +r: Ro.Run, +main: Bool, +j: U32, hw: So(Maybe.is_some(&2, Pa.Offer, Ro.Table.get(~Pa.Offer, W.work(u), j))), -N: Nn.Talks(), nx: N(Nn.under(Me.act(Me.Do.stop{j}, u), s))) -> Ro.Note.is_right(Ro.Note.none{j}, r, main, Nn.under(u, s), N):
   match u s:
@@ -70,7 +84,7 @@ def none.at(u: Ro.Talk, s: Ro.Sent, +r: Ro.Run, +main: Bool, +j: U32, hw: So(May
 
 # LAW: a call has no value
 def none(+r: Ro.Run, +main: Bool, +u: Ro.Talk, +j: U32, +hw: So(Maybe.is_some(&2, Pa.Offer, Ro.Table.get(~Pa.Offer, W.work(u), j)))) -> Nn.Step(Ro.Note.none{j}, r, main, u, Me.act(Me.Do.stop{j}, u)):
-  +s => +g => N => nx => none.at(u, s, r, main, j, hw, N, nx)
+  Tuple{kin(Me.Do.stop{j}, u), +s => +g => N => nx => none.at(u, s, r, main, j, hw, N, nx)}
 
 def drop.at(u: Ro.Talk, s: Ro.Sent, +r: Ro.Run, +main: Bool, +c: U32, hw: So(Maybe.is_some(&2, Ro.Open, Ro.Table.get(~Ro.Open, W.open(u), c))), -N: Nn.Talks(), nx: N(Nn.under(Me.act(Me.Do.drop{c}, u), s))) -> Ro.Note.is_right(Ro.Note.drop{c}, r, main, Nn.under(u, s), N):
   match u s:
@@ -79,7 +93,7 @@ def drop.at(u: Ro.Talk, s: Ro.Sent, +r: Ro.Run, +main: Bool, +c: U32, hw: So(May
 
 # LAW: nobody needs the call
 def drop(+r: Ro.Run, +main: Bool, +u: Ro.Talk, +c: U32, +hw: So(Maybe.is_some(&2, Ro.Open, Ro.Table.get(~Ro.Open, W.open(u), c)))) -> Nn.Step(Ro.Note.drop{c}, r, main, u, Me.act(Me.Do.drop{c}, u)):
-  +s => +g => N => nx => drop.at(u, s, r, main, c, hw, N, nx)
+  Tuple{kin(Me.Do.drop{c}, u), +s => +g => N => nx => drop.at(u, s, r, main, c, hw, N, nx)}
 
 # All of the message
 # ------------------
