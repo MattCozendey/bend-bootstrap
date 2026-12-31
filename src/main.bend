@@ -121,6 +121,11 @@ import ./Targets/Spirv/Machine/proofs/zones.bend as LaneZones
 import ./Targets/Spirv/Machine/proofs/slice_touched.bend as LaneSliceTouched
 import ./Targets/Spirv/Build/proofs/lanes_shown.bend as LanesShown
 import ./Targets/Spirv/Machine/proofs/board_case_run.bend as LanesBoard
+import ./Targets/Spirv/Machine/proofs/lane_text.bend as LaneTextProof
+import ./Targets/Spirv/Machine/proofs/lane_try.bend as LaneZonesTry
+import ./Targets/Spirv/Machine/proofs/lane_turns.bend as LaneTurnsProof
+import ./Targets/Spirv/Machine/proofs/lane_deals.bend as LaneDealsProof
+import ./Targets/Spirv/Machine/proofs/deals.bend as LaneRunsProof
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath
