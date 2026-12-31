@@ -1,6 +1,6 @@
 STATE of wip/simwasm: 8a, 8b (WASM) and 15 are done. Files in src/Targets/shared/roles/proofs unless the text says other.
   8a goes_map.bend: goes.map, goes.quits. 8b src/Targets/Wasm/proofs/role_{turn,read,step,goes,right,try}.bend: right has the form of Role.is_right.
-  15 Rt.turn     main_mark.bend (mark.run, mark.marked, mark.keeps, mark.tight, mark.other), main_turn.bend (turn: the first step of Flow, in the heap Mark.here(h, d); here.fits
+  15 Rt.turn     mark_set.bend (mark.run, mark.marked, mark.keeps, mark.tight, mark.other), main_turn.bend (turn: the first step of Flow, in the heap Mark.here(h, d); here.fits
                  gives its premise on the address). It takes one step.
      Rt.done     main_end.bend, LEMMA done: with Funs(gs, x, b), a good value v, a heap that is tight, and at least Done.steps(max, v) steps, the step ends as Flow.turn says:
                  halt (status ok, the bytes), none, or Asked: the message Tell.bytes(Tell{[], [], Last.ask{Spot{8 a, n}}}), State.look (main_look.bend) finds the request there, Reg.next holds
