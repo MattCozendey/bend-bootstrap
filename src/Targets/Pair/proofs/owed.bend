@@ -391,8 +391,7 @@ def grown.stays(-X: Data, -ok: G.Put -> Data, +c: G.Core<X>, -g: G.Core<X>, +a: 
 def hit.under(+live: H.Regions(), +top: Nat, +a: Nat, +n: Nat, ht: Ta.All(H.Backing, live, F.Good(F.World{live, top})), h: D.Hit<live, None{}, a, n>) -> {Nat.is_lt(a, top) == True{} : Bool}:
   match h:
     case D.Hit{+j, +g, +y, +m, +x, at, adds, fits}:
-      +mine = {(%at : Ta.Holds(H.Backing, _, F.Good(F.World{live, top}, j)); Ta.get.all(~H.Backing, live, F.Good(F.World{live, top}), j, ht)) : Ta.Holds(H.Backing, Some{H.Backing{None{}, g, y, m}}, F.Good(F.World{live, top}, j))}
-      +low = K.p2.fst({Nat.is_lt(Nat.add(y, m), top) == True{} : Bool}, Ta.All(H.Backing, live, F.Clear(F.Slot{j, y, m})), K.p2.fst(F.Good(F.World{live, top}, j, H.Backing{None{}, g, y, m}), Unit, mine))
+      +low = K.p2.fst({Nat.is_lt(Nat.add(y, m), top) == True{} : Bool}, Ta.All(H.Backing, live, F.Clear(F.Slot{j, y, m})), D.one.at(live, j, F.Good(F.World{live, top}), H.Backing{None{}, g, y, m}, at, ht))
       %adds : {Nat.is_lt(_, top) == True{} : Bool}
       K.le.lt.lt(Nat.add(y, x), Nat.add(y, m), top, K.le.mono(y, x, m, K.le.trans(x, Nat.add(x, n), m, K.le.add(x, n), fits)), low)
 
