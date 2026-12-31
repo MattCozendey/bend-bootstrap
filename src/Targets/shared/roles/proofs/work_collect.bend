@@ -373,8 +373,8 @@ def ca.ends(+y: Rt.Layout, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.
 def low.first() -> Ke.Is.low(38n):
   ({==}, ({==}, {==}))
 
-def ask.small(+n: Nat, +a: Nat, +few: Gc.Le(n, 40n), +h: Gc.Le(Nat.add(42n, a), U32.to_nat(Gc.Ask.most()))) -> Gc.Le(Nat.add(2n+n, a), U32.to_nat(Gc.Ask.most())):
-  K.le.trans(Nat.add(2n+n, a), Nat.add(42n, a), U32.to_nat(Gc.Ask.most()), L.lin([n, a], L.P{L.P{L.C{2n}, L.V{0n}}, L.V{1n}}, L.P{L.C{42n}, L.V{1n}}, [L.F{L.V{0n}, L.C{40n}}], (few, Unit{}), {==}), h)
+def ask.small(+n: Nat, +a: Nat, +few: Gc.Le(n, 40n), +h: Gc.Le(a, U32.to_nat(Gc.Ask.most()))) -> Gc.Le(Nat.add(2n+n, a), U32.to_nat(Ft.Ask.wide())):
+  Ft.wide.more(2n+n, a, K.le.trans(2n+n, 42n, U32.to_nat(64), few, {==}), h)
 
 def room.few(+y: Rt.Layout, +s: Sl.Slots, +n: Nat, +few: Gc.Le(n, 40n), h: Ct.Room(y, s, 40n)) -> Ct.Room(y, s, n):
   (g, (le, +f)) = h
@@ -387,7 +387,7 @@ def bot.is(+m: Ws(), +r: Gc.Regs, +g: Hp.Eng, +new: Wa.Spots(), +old: Wa.Spots()
 
 # with the number of steps, once the word 38 is there
 def ran.of(+y: Rt.Layout, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +gs: Cr.Fs(), +b: Nat, +sa: Nat, +c: Nat, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +run: List<&2, Th.Call>, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +f: Nt.Fn, +zs: Gc.Tree, +m0: Ws(), +z: Gc.Tree, +hd: Sa.Dones.tree(ds, vs, z), +few: Gc.Lt(List.length(&2, Th.Call, ds), Wo.Done.most()), +e34: {Nt.Mem.get(m0, 34n) == Nt.Wd.num{List.length(&2, Th.Call, ds)} : Nt.Wd}, +ss: Th.Seens(), +has: Th.Worker.has(t, cs, run, ds, qs, ss, m0),
-  +fine: Gc.Layout.fine(y), +core: Co2.Core(y, gs), +in: Ke.Slots.in(y, sa, c), +rm: Ct.Room(y, Sl.Slots{sa, c}, 40n), +small: Gc.Le(Gc.Tree.count(zs), 40n), +pz: Ak.Pure(zs), +i: Nat, +e35: {Nt.Mem.get(m0, 35n) == Nt.Wd.num{i} : Nt.Wd}, +li: Gc.Lt(i, Wo.Turns.most()), +a: Nat, +la: Gc.Le(Nat.add(42n, a), U32.to_nat(Gc.Ask.most())), +ws: Ws(),
+  +fine: Gc.Layout.fine(y), +core: Co2.Core(y, gs), +in: Ke.Slots.in(y, sa, c), +rm: Ct.Room(y, Sl.Slots{sa, c}, 40n), +small: Gc.Le(Gc.Tree.count(zs), 40n), +pz: Ak.Pure(zs), +i: Nat, +e35: {Nt.Mem.get(m0, 35n) == Nt.Wd.num{i} : Nt.Wd}, +li: Gc.Lt(i, Wo.Turns.most()), +a: Nat, +la: Gc.Le(a, U32.to_nat(Gc.Ask.most())), +ws: Ws(),
   +r: Gc.Regs, +g: Hp.Eng, +new: Wa.Spots(), +old: Wa.Spots(), +sl: T.Slots(), +sd: Ke.Stand(y, Wa.Lq(), max, sa, c, ss, sl, m0, r, g, new, old), +hx: Ah.Holds.all(zs, m0, new, old, ws), +hz: Ah.Holds(z, m0, new, old, Gc.Regs.next(r)), n: Nat,
   h: Began(b, Sl.Slots{sa, c}, gs, Gc.Tree.count(zs), Cl.Ls(ws, a, f), m0, r, g, n)) -> Wr.Ends(The(y, max, st, ps, gs, b, sa, c, cs, pg), t, run, ds, vs, qs, f, zs, a, n, Gc.Fn.run(n, Nt.Fn.rt{Sel.Rt.collect(Gc.Tree.count(zs))}, Cl.Ls(ws, a, f), Cr.St(m0, r, g), gs)):
   match n h:
@@ -416,7 +416,7 @@ def ran.of(+y: Rt.Layout, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.P
 # Law of work_room.bend, for one helper
 def Does(+r: Sa.Role) -> Type:
   @+t: Ro.Talk -> @+run: List<&2, Th.Call> -> @+ds: List<&2, Th.Call> -> @+vs: List<&2, Maybe<&2, Fl.Val>> -> @+qs: Th.Nexts() -> @+f: Nt.Fn -> @+zs: Gc.Tree -> Ak.Pure(zs) -> Gc.Le(Gc.Tree.count(zs), 40n) ->
-  @+ws: Ws() -> @+h: Ss.Here -> Wr.Holding(r, t, run, ds, vs, qs, zs, ws, h) -> Wr.Based(run, h) -> @+a: Nat -> Gc.Le(Nat.add(42n, a), U32.to_nat(Gc.Ask.most())) -> @+n: Nat ->
+  @+ws: Ws() -> @+h: Ss.Here -> Wr.Holding(r, t, run, ds, vs, qs, zs, ws, h) -> Wr.Based(run, h) -> @+a: Nat -> Gc.Le(a, U32.to_nat(Gc.Ask.most())) -> @+n: Nat ->
   Wr.Ends(r, t, run, ds, vs, qs, f, zs, a, n, Gc.Fn.run(n, Nt.Fn.rt{Sel.Rt.collect(Gc.Tree.count(zs))}, Cl.Ls(ws, a, f), Ss.Here.state(h), Wr.Role.funs(r)))
 
 def forty.end(+y: Rt.Layout, +max: Nat, +sa: Nat, +c: Nat, +in: Ke.Slots.in(y, sa, c), +r: Gc.Regs, +g: Hp.Eng, +new: Wa.Spots(), +old: Wa.Spots(), +live: Hp.Live(y, Wa.Lq(), max, r, g, new, old)) -> Gc.Le(40n, Gc.Regs.end(r)):
@@ -434,14 +434,14 @@ def began.at(+b: Nat, +s: Sl.Slots, +fs: Cr.Fs(), +n: Nat, +ls: Ws(), +y: Rt.Lay
 
 def does.ran(+y: Rt.Layout, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +gs: Cr.Fs(), +b: Nat, +sa: Nat, +c: Nat, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +run: List<&2, Th.Call>, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +f: Nt.Fn, +zs: Gc.Tree, +pz: Ak.Pure(zs), +small: Gc.Le(Gc.Tree.count(zs), 40n), +ws: Ws(), +m: Ws(), +r: Gc.Regs, +g: Hp.Eng, +new: Wa.Spots(), +old: Wa.Spots(), +fine: Gc.Layout.fine(y), +core: Co2.Core(y, gs), +in: Ke.Slots.in(y, sa, c), +rm: Ct.Room(y, Sl.Slots{sa, c}, 40n), +found: Found(b, Sl.Slots{sa, c}, gs, Gc.Tree.count(zs)),
   +made: Sa.Made.at(run, Ss.Here{m, r, g, new, old}), +base: Wr.Based(run, Ss.Here{m, r, g, new, old}), +ss: Th.Seens(), +sl: T.Slots(), +has: Th.Worker.has(t, cs, run, ds, qs, ss, m), +sd: Ke.Stand(y, Wa.Lq(), max, sa, c, ss, sl, m, r, g, new, old), +z: Gc.Tree, +hd: Sa.Dones.tree(ds, vs, z), +nx: Sa.Next.holds(Ss.Here{m, r, g, new, old}, z),
-  +hx: Ah.Holds.all(zs, m, new, old, ws), +e34: {Nt.Mem.get(m, 34n) == Nt.Wd.num{List.length(&2, Th.Call, ds)} : Nt.Wd}, +few: Gc.Lt(List.length(&2, Th.Call, ds), Wo.Done.most()), +i: Nat, +e35: {Nt.Mem.get(m, 35n) == Nt.Wd.num{i} : Nt.Wd}, +li: Gc.Lt(i, Wo.Turns.most()), +a: Nat, +la: Gc.Le(Nat.add(42n, a), U32.to_nat(Gc.Ask.most())), +n: Nat) ->
+  +hx: Ah.Holds.all(zs, m, new, old, ws), +e34: {Nt.Mem.get(m, 34n) == Nt.Wd.num{List.length(&2, Th.Call, ds)} : Nt.Wd}, +few: Gc.Lt(List.length(&2, Th.Call, ds), Wo.Done.most()), +i: Nat, +e35: {Nt.Mem.get(m, 35n) == Nt.Wd.num{i} : Nt.Wd}, +li: Gc.Lt(i, Wo.Turns.most()), +a: Nat, +la: Gc.Le(a, U32.to_nat(Gc.Ask.most())), +n: Nat) ->
   Wr.Ends(The(y, max, st, ps, gs, b, sa, c, cs, pg), t, run, ds, vs, qs, f, zs, a, n, Gc.Fn.run(n, Nt.Fn.rt{Sel.Rt.collect(Gc.Tree.count(zs))}, Cl.Ls(ws, a, f), Cr.St(m, r, g), gs)):
   ran.of(y, max, st, ps, gs, b, sa, c, cs, pg, t, run, ds, vs, qs, f, zs, m, z, hd, few, e34, ss, has, fine, core, in, rm, small, pz, i, e35, li, a, la, ws, r, g, new, old, sl, sd, hx, next.of(r, m, g, new, old, z, nx), n,
     began.at(b, Sl.Slots{sa, c}, gs, Gc.Tree.count(zs), Cl.Ls(ws, a, f), y, max, sa, c, in, m, r, g, new, old, n, found, Cl.len.ls(ws, a, f, Gc.Tree.count(zs), Cp.all.count(zs, m, new, old, ws, hx)), Ke.st.live(y, Wa.Lq(), max, sa, c, ss, sl, m, r, g, new, old, sd),
       counted.of(run, m, r, g, new, old, has.busy(t, cs, run, ds, qs, ss, m, has), made, base)))
 
 def does.at(+y: Rt.Layout, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +gs: Cr.Fs(), +b: Nat, +sa: Nat, +c: Nat, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +run: List<&2, Th.Call>, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +f: Nt.Fn, +zs: Gc.Tree, +pz: Ak.Pure(zs), +small: Gc.Le(Gc.Tree.count(zs), 40n), +ws: Ws(), +h: Ss.Here, +fine: Gc.Layout.fine(y), +core: Co2.Core(y, gs), +in: Ke.Slots.in(y, sa, c), +rm: Ct.Room(y, Sl.Slots{sa, c}, 40n), +found: Found(b, Sl.Slots{sa, c}, gs, Gc.Tree.count(zs)),
-  hold: Wr.Holding(The(y, max, st, ps, gs, b, sa, c, cs, pg), t, run, ds, vs, qs, zs, ws, h), base: Wr.Based(run, h), +a: Nat, +la: Gc.Le(Nat.add(42n, a), U32.to_nat(Gc.Ask.most())), +n: Nat) -> Wr.Ends(The(y, max, st, ps, gs, b, sa, c, cs, pg), t, run, ds, vs, qs, f, zs, a, n, Gc.Fn.run(n, Nt.Fn.rt{Sel.Rt.collect(Gc.Tree.count(zs))}, Cl.Ls(ws, a, f), Ss.Here.state(h), gs)):
+  hold: Wr.Holding(The(y, max, st, ps, gs, b, sa, c, cs, pg), t, run, ds, vs, qs, zs, ws, h), base: Wr.Based(run, h), +a: Nat, +la: Gc.Le(a, U32.to_nat(Gc.Ask.most())), +n: Nat) -> Wr.Ends(The(y, max, st, ps, gs, b, sa, c, cs, pg), t, run, ds, vs, qs, f, zs, a, n, Gc.Fn.run(n, Nt.Fn.rt{Sel.Rt.collect(Gc.Tree.count(zs))}, Cl.Ls(ws, a, f), Ss.Here.state(h), gs)):
   match h hold base:
     case Ss.Here{+m, +r, +g, +new, +old} Tuple{Tuple{+made, Tuple{+ss, Tuple{Tuple{+sl, +tb}, Tuple{+has, +floor}}}}, Tuple{Tuple{+z, Tuple{+hd, +nx}}, Tuple{Tuple{Tuple{Tuple{+live, +fl}, _}, +hx}, Tuple{Tuple{+e34, +few}, Tuple{+i, Tuple{+e35, +li}}}}}} +base:
       does.ran(y, max, st, ps, gs, b, sa, c, cs, pg, t, run, ds, vs, qs, f, zs, pz, small, ws, m, r, g, new, old, fine, core, in, rm, found, made, base, ss, sl, has, (live, (fl, (tb, floor))), z, hd, nx, hx, e34, few, i, e35, li, a, la, n)

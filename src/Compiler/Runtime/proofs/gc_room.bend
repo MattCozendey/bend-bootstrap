@@ -175,18 +175,18 @@ def Room.arg(+y: Rt.Layout, +a: Nat, +top: Nat) -> Nat:
   Nat.add(Rt.Layout.spare(y), Nat.add(a, top))
 
 # the sums of the code
-def room.fit(+a: Nat, +top: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +ask: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +te: Sp.Le(top, end)) -> {Nt.Nat.fits(Nat.add(a, top)) == True{} : Bool}:
-  Ft.near(Nat.add(a, top), end, c, room.two(a, top, end, U32.to_nat(Sp.Ask.most()), ask, te))
+def room.fit(+a: Nat, +top: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +ask: Sp.Le(a, U32.to_nat(Ft.Ask.wide())), +te: Sp.Le(top, end)) -> {Nt.Nat.fits(Nat.add(a, top)) == True{} : Bool}:
+  Ft.near.wide(Nat.add(a, top), end, c, room.two(a, top, end, U32.to_nat(Ft.Ask.wide()), ask, te))
 
-def room.exp(+y: Rt.Layout, +a: Nat, +top: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +ask: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +te: Sp.Le(top, end), +sp: Sp.Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)), +ot: Sp.Le(Rt.Layout.old(y), top)) ->
+def room.exp(+y: Rt.Layout, +a: Nat, +top: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +ask: Sp.Le(a, U32.to_nat(Ft.Ask.wide())), +te: Sp.Le(top, end), +sp: Sp.Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)), +ot: Sp.Le(Rt.Layout.old(y), top)) ->
   {Nt.Wds.cons(Nt.Exp.op.run(Nt.Op.plus{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{top}, Nt.Wd.num{a}), Some{Nt.Wd.num{Rt.Layout.spare(y)}}), Some{Nil{}}) == Some{[Nt.Wd.adr{Room.arg(y, a, top)}]} : Maybe<&2, List<&2, Nt.Wd>>}:
   +s = Rt.Layout.spare(y)
   +se = K.le.trans(s, Rt.Layout.old(y), end, K.le.trans(s, Rt.Layout.nursery(y), Rt.Layout.old(y), sp, L.le.up(Rt.Layout.start(y), Rt.Layout.nursery(y))), K.le.trans(Rt.Layout.old(y), top, end, ot, te))
   Ps.one(Nt.Exp.op.run(Nt.Op.plus{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{top}, Nt.Wd.num{a}), Some{Nt.Wd.num{s}}), Nt.Wd.adr{Room.arg(y, a, top)},
     Mv.with(Nt.Op.plus{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{top}, Nt.Wd.num{a}), Nt.Wd.adr{Nat.add(a, top)}, Nt.Wd.num{s}, Some{Nt.Wd.adr{Room.arg(y, a, top)}}, O.plus(top, a, room.fit(a, top, end, c, ask, te)),
-      O.plus(Nat.add(a, top), s, Ft.near(Nat.add(s, Nat.add(a, top)), end, c, room.sum(s, a, top, end, U32.to_nat(Sp.Ask.most()), se, ask, te)))))
+      O.plus(Nat.add(a, top), s, Ft.near.wide(Nat.add(s, Nat.add(a, top)), end, c, room.sum(s, a, top, end, U32.to_nat(Ft.Ask.wide()), se, ask, te)))))
 
-def room.big(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Lws.Low, +dn: Bool, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.room()}) == Some{Rt.Fun.room(y)} : Maybe<&2, Nt.Fun>}, +r: Nat, +a: Nat, +ask: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +m: List<&2, Nt.Wd>, s: Rest, +g: Hp.Eng,
+def room.big(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Lws.Low, +dn: Bool, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.room()}) == Some{Rt.Fun.room(y)} : Maybe<&2, Nt.Fun>}, +r: Nat, +a: Nat, +ask: Sp.Le(a, U32.to_nat(Ft.Ask.wide())), +m: List<&2, Nt.Wd>, s: Rest, +g: Hp.Eng,
   +cs: List<&2, Sp.Spot>, +xs: Sp.Tree, +holds: Sp.Holds.list(xs, m, Nil{}, cs, r), +wf: Lws.Low.rooted(y, m, fl, r), +dense: Dense(dn, y, m, cs, Rest.top(s), Sp.Tree.count(xs), r, xs), +facts: Rest.is(y, s, lq, g, cs, r, xs, a), +sp: Sp.Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)), +lt: Sp.Le(1n+Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y)), a),
   +re: Re.Reach(y, lq, q, Room.arg(y, a, Rest.top(s)), m, Rest.regs(y, s), g, fs)) -> Roomed(y, lq, fl, dn, 1n+q, r, a, m, s, g, xs, fs):
   match s dense facts re:
@@ -241,7 +241,7 @@ def enough.end(+q: Nat, +end: Nat, +p: Nat, +h: Sp.Le(4n+p, q), +g: Sp.Le(end, p
 
 # the whole function
 def room.run(+q: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fl: Lws.Low, +dn: Bool, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.room()}) == Some{Rt.Fun.room(y)} : Maybe<&2, Nt.Fun>},
-  +ensure: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.ensure()}) == Some{Rt.Fun.ensure(y)} : Maybe<&2, Nt.Fun>}, +some: Sp.Le(1n, Rt.Layout.grow(y)), +r: Nat, +a: Nat, +ask: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +m: List<&2, Nt.Wd>, s: Rest, +g: Hp.Eng,
+  +ensure: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.ensure()}) == Some{Rt.Fun.ensure(y)} : Maybe<&2, Nt.Fun>}, +some: Sp.Le(1n, Rt.Layout.grow(y)), +r: Nat, +a: Nat, +ask: Sp.Le(a, U32.to_nat(Ft.Ask.wide())), +m: List<&2, Nt.Wd>, s: Rest, +g: Hp.Eng,
   +cs: List<&2, Sp.Spot>, +xs: Sp.Tree, +holds: Sp.Holds.list(xs, m, Nil{}, cs, r), +wf: Lws.Low.rooted(y, m, fl, r), +dense: Dense(dn, y, m, cs, Rest.top(s), Sp.Tree.count(xs), r, xs), +facts: Rest.is(y, s, lq, g, cs, r, xs, a), +sp: Sp.Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)), +enough: Sp.Le(2n+Hp.Eng.max(g), q),
   o: Sp.Alt(Sp.Le(a, Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y))), Sp.Le(1n+Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y)), a))) -> Roomed(y, lq, fl, dn, 1n+q, r, a, m, s, g, xs, fs):
   match s dense facts o:
