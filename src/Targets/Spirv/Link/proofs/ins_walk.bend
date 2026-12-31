@@ -336,7 +336,7 @@ def pe.in(+ev: I.Env, +f: Nt.Fn, +m: Mm.Buffers, h: I.Env.pe(ev, m)) -> I.Env.pe
   (hv, (h8, (h24, (hl, (hk, (hb, (hd, hin))))))) = h
   +bs = Ls.Source.bodies(I.Env.c(ev))
   (hv, (h8, (h24, (hl, (hk, (Al.bodies.labels.like(bs, I.Env.ps(ev), I.Env.ls(ev), I.Env.ms(ev), Re.Marks.at(I.Env.ms(ev), f), hb),
-    (hd, Al.bodies.like(bs, f, I.Env.ps(ev), I.Env.ls(ev), I.Env.ms(ev), m, hin))))))))
+    (hd, Al.source.like(I.Env.c(ev), f, I.Env.ps(ev), I.Env.ls(ev), I.Env.ms(ev), m, hin))))))))
 
 def place.back(g: Nt.Fn, +ev: I.Env, +f: Nt.Fn, +a: U32, h: Re.Place.at(I.Env.n(I.Env.at(ev, f)), g, a)) -> Re.Place.at(I.Env.n(ev), g, a):
   h
