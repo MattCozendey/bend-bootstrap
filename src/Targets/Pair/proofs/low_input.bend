@@ -69,16 +69,14 @@ def copy.dead(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: 
   match s:
     case None{}: Rest.lost{{==}}
     case Some{Lo.Spot{+h, +n}}:
-      +o = Raw.Raw.part{h, 0n, n}
-      ih(K.rev(Nat, Op.code(o), ops))(Wa.waits.one(~X, ~read, ~drive, ~restore, Co.Fix{roles, x, i, rs, ls}, g, ops, None{}, o, w))
+      ih(K.rev(Nat, Op.code(Raw.Raw.part{h, 0n, n}), ops))(Wa.waits.one(~X, ~read, ~drive, ~restore, Co.Fix{roles, x, i, rs, ls}, g, ops, None{}, Raw.Raw.part{h, 0n, n}, w))
 
 # LAW: low only adds to the operations
 def input.dead(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Live -> Bool -> X -> T.Bytes() -> Maybe<&2, H.Pulse<X>>, ~restore: X -> T.Bytes() -> List<&2, T.Bytes()> -> List<&2, T.Bytes()> -> Oc.Outcome, inp: H.Input, +roles: Tr.Tree<Maybe<&2, X>>, +x: X, +i: T.Bytes(), +rs: List<&2, T.Bytes()>, +ls: Ct.Links(), +table: Ct.Table, +ps: Tr.Tree<Maybe<&2, Co.Priv>>, +hs: Tr.Tree<Maybe<&2, Co.Hold>>, +cs: Tr.Tree<Maybe<&2, Co.Cell<X>>>, +as: Tr.Tree<Maybe<&2, H.Actor<X>>>, +ss: Tr.Tree<Maybe<&2, Raw.Raw.Slot<X>>>, +marks: Tr.Tree<Maybe<&2, Nat>>, +top: Nat, +asked: List<&2, T.Bytes()>, +row: List<&2, Raw.Raw.Seen>, +g: Raw.Raw.Host<X>, +ops: List<&2, Nat>, +w: Co.Waits(~X, ~read, ~drive, ~restore, Co.Fix{roles, x, i, rs, ls}, g, ops, None{})) -> Dead(~X, ~read, ~drive, ~restore, roles, x, i, rs, ls, table, ps, hs, cs, as, ss, marks, top, asked, row, g, ops, Lo.Tabs.input(inp, Co.tabs.of(~X, Co.Fix{roles, x, i, rs, ls}, Co.Core{table, ps, hs, cs, as, ss, marks, top, asked, row}, ops))):
   match inp:
     case H.Input.end{}: Rest.here{ops, ({==}, w)}
     case H.Input.byte{+b, tail}:
-      +o = Raw.Raw.byte{Word.to_nat(8n, b)}
-      input.dead(~X, ~read, ~drive, ~restore, tail, roles, x, i, rs, ls, table, ps, hs, cs, as, ss, marks, top, asked, row, g, K.rev(Nat, Op.code(o), ops), Wa.waits.one(~X, ~read, ~drive, ~restore, Co.Fix{roles, x, i, rs, ls}, g, ops, None{}, o, w))
+      input.dead(~X, ~read, ~drive, ~restore, tail, roles, x, i, rs, ls, table, ps, hs, cs, as, ss, marks, top, asked, row, g, K.rev(Nat, Op.code(Raw.Raw.byte{Word.to_nat(8n, b)}), ops), Wa.waits.one(~X, ~read, ~drive, ~restore, Co.Fix{roles, x, i, rs, ls}, g, ops, None{}, Raw.Raw.byte{Word.to_nat(8n, b)}, w))
     case H.Input.copy{+r, +tail}: copy.dead(~X, ~read, ~drive, ~restore, tail, roles, x, i, rs, ls, table, ps, hs, cs, as, ss, marks, top, asked, row, g, ops, Lo.Tabs.spot(Co.tabs.of(~X, Co.Fix{roles, x, i, rs, ls}, Co.Core{table, ps, hs, cs, as, ss, marks, top, asked, row}, ops), r), w, +o => v => input.dead(~X, ~read, ~drive, ~restore, tail, roles, x, i, rs, ls, table, ps, hs, cs, as, ss, marks, top, asked, row, g, o, v))
     case H.Input.bind{_, _}: Rest.lost{{==}}
 
@@ -177,10 +175,9 @@ def input.is(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H
   match inp:
     case H.Input.end{}: Got.here{ops, Nil{}, Co.Three{{==}, {==}, more.waits(~X, ~read, ~drive, ~restore, roles, x, i, rs, ls, table, ps, hs, cs, as, ss, marks, top, asked, row, g, ops, j, List.append(&2, Word(8n), j, Nil{}), Equal.sym(T.Bytes(), List.append(&2, Word(8n), j, Nil{}), j, K.app.nil(Word(8n), j)), w)}}
     case H.Input.byte{+b, +tail}:
-      +o = Raw.Raw.byte{Word.to_nat(8n, b)}
-      add.gets(~X, ~read, ~drive, ~restore, roles, x, i, rs, ls, table, ps, hs, cs, as, ss, marks, top, asked, row, g, j, [b], Lo.Tabs.input(tail, Co.tabs.of(~X, Co.Fix{roles, x, i, rs, ls}, Co.Core{table, ps, hs, cs, as, ss, marks, top, asked, row}, K.rev(Nat, Op.code(o), ops))), image(~X, ~read, roles, x, i, rs, ls, table, ps, hs, cs, as, ss, marks, top, asked, row, k, tail),
-        input.is(~X, ~read, ~drive, ~restore, tail, roles, x, i, rs, ls, table, ps, hs, cs, as, ss, marks, top, asked, row, g, k, K.rev(Nat, Op.code(o), ops), List.append(&2, Word(8n), j, [b]), ok,
-          Wa.waits.to(~X, ~read, ~drive, ~restore, Co.Fix{roles, x, i, rs, ls}, g, ops, Co.raw.with(X, Co.Core{table, ps, hs, cs, as, ss, marks, top, asked, row}, j, Nil{}), o, Some{Co.raw.with(X, Co.Core{table, ps, hs, cs, as, ss, marks, top, asked, row}, List.append(&2, Word(8n), j, [b]), Nil{})}, byte.is(~X, ~read, ~drive, ~restore, roles, x, i, rs, ls, table, ps, hs, cs, as, ss, marks, top, asked, row, j, b), w)))
+      add.gets(~X, ~read, ~drive, ~restore, roles, x, i, rs, ls, table, ps, hs, cs, as, ss, marks, top, asked, row, g, j, [b], Lo.Tabs.input(tail, Co.tabs.of(~X, Co.Fix{roles, x, i, rs, ls}, Co.Core{table, ps, hs, cs, as, ss, marks, top, asked, row}, K.rev(Nat, Op.code(Raw.Raw.byte{Word.to_nat(8n, b)}), ops))), image(~X, ~read, roles, x, i, rs, ls, table, ps, hs, cs, as, ss, marks, top, asked, row, k, tail),
+        input.is(~X, ~read, ~drive, ~restore, tail, roles, x, i, rs, ls, table, ps, hs, cs, as, ss, marks, top, asked, row, g, k, K.rev(Nat, Op.code(Raw.Raw.byte{Word.to_nat(8n, b)}), ops), List.append(&2, Word(8n), j, [b]), ok,
+          Wa.waits.to(~X, ~read, ~drive, ~restore, Co.Fix{roles, x, i, rs, ls}, g, ops, Co.raw.with(X, Co.Core{table, ps, hs, cs, as, ss, marks, top, asked, row}, j, Nil{}), Raw.Raw.byte{Word.to_nat(8n, b)}, Some{Co.raw.with(X, Co.Core{table, ps, hs, cs, as, ss, marks, top, asked, row}, List.append(&2, Word(8n), j, [b]), Nil{})}, byte.is(~X, ~read, ~drive, ~restore, roles, x, i, rs, ls, table, ps, hs, cs, as, ss, marks, top, asked, row, j, b), w)))
     case H.Input.copy{+r, +tail}:
       +live = Ct.Table.live(table)
       +b = H.Range.lookup(r, live)
