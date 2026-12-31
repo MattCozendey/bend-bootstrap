@@ -274,3 +274,55 @@ def twins.of(+ps: Pts(), +f: Nt.Fn, a: May(), b: May(), +n: Tr(Fs.Parts.are_name
 # LAW: the block of each name, in p and in the hoisted program
 def entered(+st: Bls(), +ps: Pts(), +ok: Tr(Fs.Prog.is_ok(Fs.Prog{st, ps})), +o: Tr(H.Prog.is_framed(Fs.Prog{st, ps})), +f: Nt.Fn) -> Entered(ps, f, Fl.Block.find(H.Old(Fs.Prog{st, ps}), f), Fl.Block.find(H.New(Fs.Prog{st, ps}), f)):
   twins.of(ps, f, Fl.Block.find(H.Old(Fs.Prog{st, ps}), f), Fl.Block.find(H.New(Fs.Prog{st, ps}), f), Jb.ok.parts(st, ps, H.Old(Fs.Prog{st, ps}), ok), F.pairs(st, ps, f, ok, o))
+
+# What a push says of the frame that it pushes
+# --------------------------------------------
+
+def among.framed(ps: Pts(), +h: Nt.Home, +all: Bls(), i: J.Among(ps, h, all), +o: Tr(H.Parts.are_framed(ps))) -> Tr(H.Blocks.are_framed(all, h, all)):
+  match ps:
+    case Nil{}:
+      Empty.absurd(Tr(H.Blocks.are_framed(all, h, all)), i)
+    case Con{Fs.Part{+g, +bs}, +rest}:
+      match i:
+        case Inl{x}:
+          (e, q) = x
+          %e : Tr(H.Blocks.are_framed(all, _, all))
+          %q : Tr(H.Blocks.are_framed(_, g, _))
+          K.and.l(H.Blocks.are_framed(bs, g, bs), H.Parts.are_framed(rest), o)
+        case Inr{j}:
+          among.framed(rest, h, all, j, K.and.r(H.Blocks.are_framed(bs, g, bs), H.Parts.are_framed(rest), o))
+
+# the values as of g, when f holds n more than the one that it waits for
+def Bound(+as: Atoms(), +n: Nat) -> Data:
+  K.P2(Tr(Gb.Atoms.are_early(as)), Tr(H.Atoms.are_below(as, 1n+n)))
+
+def holds.at(+x: Fl.Block, +f: Nt.Fn, +g: Nt.Fn, +as: Atoms(), +n: Nat, +h: Nt.Home, +all: Bls(), e: {Ta.Start(x) == Some{Gb.Hoist{f, g, as}} : Hm()}, o: Tr(H.Frame.holds(Some{x}, n)), u: Tr(H.Block.is_framed(x, h, all))) -> Tr(H.Atoms.are_below(as, 1n+n)):
+  Ta.start.is(x, z => @o: Tr(H.Frame.holds(Some{z}, n)) -> @u: Tr(H.Block.is_framed(z, h, all)) -> Tr(H.Atoms.are_below(as, 1n+n)), f, g, as, e,
+    +m => +c => o1 => u1 => (%K.eq.nat(m, 1n+n, o1) : Tr(H.Atoms.are_below(as, _)); K.and.l(H.Atoms.are_below(as, m), H.Code.is_framed(Fl.Code.push{g, as, c}, h, all), u1)))(o, u)
+
+def own.held(z: Bool, +f: Nt.Fn, +n: Nat, +h: Nt.Home, +all: Bls(), +q: {H.Fn.is_rt(f) == z : Bool}, +i: K.P2(Tr(Fs.Blocks.are_of(all, h, 0n)), Tr(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{})))), +x: Gb.Hoist, +s: {Get(H.Home.hoists(all), f) == Some{x} : Hm()}, e: Tr(Bool.or(z, Bool.and(H.Fn.is_of(f, h), H.Frame.holds(Fl.Block.find(all, f), n))))) -> Tr(H.Frame.holds(Fl.Block.find(all, f), n)):
+  match z:
+    case True{}:
+      K.none.some(Gb.Hoist, Tr(H.Frame.holds(Fl.Block.find(all, f), n)), x, (%get.rt(f, all, h, q, i) : {_ == Some{x} : Hm()}; s))
+    case False{}:
+      K.and.r(H.Fn.is_of(f, h), H.Frame.holds(Fl.Block.find(all, f), n), e)
+
+def bound.of(+f: Nt.Fn, +n: Nat, +h: Nt.Home, +all: Bls(), +f0: Nt.Fn, +g: Nt.Fn, +as: Atoms(), +u: Tr(H.Blocks.are_framed(all, h, all)), +o: Tr(H.Frame.holds(Fl.Block.find(all, f), n)), w: K.P2({f0 == f : Nt.Fn}, Ta.Entry(all, Ta.All(all), Gb.Hoist{f0, g, as}))) -> Bound(as, n):
+  (+e, r) = w
+  (+b, r1) = r
+  (+q, r2) = r1
+  (+s, +l) = r2
+  (K.and.l(Gb.Atoms.are_early(as), Maybe.is_none(&2, Gb.Hoist, Get(Ta.All(all), g)), K.and.r(Nt.Nat.fits(Sl.Fn.num(f0)), Bool.and(Gb.Atoms.are_early(as), Maybe.is_none(&2, Gb.Hoist, Get(Ta.All(all), g))), l)),
+    holds.at(b, f0, g, as, n, h, all, s, (%q : Tr(H.Frame.holds(_, n)); (%Equal.sym(Nt.Fn, f0, f, e) : Tr(H.Frame.holds(Fl.Block.find(all, _), n)); o)), F.find.framed(all, h, all, f0, b, u, q)))
+
+# LAW: g takes no value that f waits for, and none that f has not
+def push.bound(+ps: Pts(), +f: Nt.Fn, +n: Nat, +h: Nt.Home, +all: Bls(), +t: Gb.Hoists(), w: Where(ps, h, all, t), +o: Tr(Fs.Parts.are_named(ps)), +r: Tr(H.Parts.are_framed(ps)), +e: Tr(H.Push.is_framed(f, n, h, all)), +f0: Nt.Fn, +g: Nt.Fn, +as: Atoms(), +s: {Get(t, f) == Some{Gb.Hoist{f0, g, as}} : Hm()}) -> Bound(as, n):
+  match w:
+    case Inl{x}:
+      (_, b) = x
+      K.none.some(Gb.Hoist, Bound(as, n), Gb.Hoist{f0, g, as}, (%St.get.none(f) : {_ == Some{Gb.Hoist{f0, g, as}} : Hm()}; (%b : {Get(_, f) == Some{Gb.Hoist{f0, g, as}} : Hm()}; s)))
+    case Inr{x}:
+      (+i, +b) = x
+      +s1 = {(%b : {Get(_, f) == Some{Gb.Hoist{f0, g, as}} : Hm()}; s) : {Get(H.Home.hoists(all), f) == Some{Gb.Hoist{f0, g, as}} : Hm()}}
+      +k = Jb.among.of(ps, h, all, i, o)
+      bound.of(f, n, h, all, f0, g, as, among.framed(ps, h, all, i, r), own.held(H.Fn.is_rt(f), f, n, h, all, {==}, k, Gb.Hoist{f0, g, as}, s1, e), Ta.entry(all, h, K.p2.fst(Tr(Fs.Blocks.are_of(all, h, 0n)), Tr(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{}))), k), f, Gb.Hoist{f0, g, as}, s1))
