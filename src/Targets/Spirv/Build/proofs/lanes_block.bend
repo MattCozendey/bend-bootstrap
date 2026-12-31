@@ -142,7 +142,7 @@ def Space.here(s: S.Space, +m: Words(), +g: Hp.Eng) -> Ss.Here:
 def Where.is(+l: Nat, +y: Rt.Layout, +cs: S.Cells, s: S.Space, p: Where) -> Data:
   match s p:
     case S.Space{+start, +lim, +base, +old, _, _} Where{+q, _, +ks, +w, +x, +far}:
-      Gc.And({q == R.Places{start, lim, old} : R.Places}, Gc.And({ks == N.Lane.others(l, y, cs) : Spots()}, Gc.And({Nat.add(w, S.Watch.words()) == base : Nat}, Gc.And({x == 24n : Nat},
+      Gc.And({q == R.Places{start, lim, old} : R.Places}, Gc.And({ks == N.Lane.others(l, y, cs) : Spots()}, Gc.And({Nat.add(w, S.Watch.words()) == base : Nat}, Gc.And(Gc.Le(x, 24n),
         Gc.Alt(Gc.And({l == 0n : Nat}, {far == None{} : Maybe<&2, Nat>}), Gc.And(Gc.Le(1n, l), Hp.Ex(Nat, n => {far == Some{n} : Maybe<&2, Nat>})))))))
 
 # the function has made no array. In the module a lane other than the first one gives up in place of that: this is no part of the law
@@ -154,8 +154,8 @@ def Same.arrays(+l: Nat, h: Ss.Here, k: Ss.Here) -> Data:
 # LAW, open: when the function of the call c in Native comes to the call d, so do some turns of the machine on the slice v. One of them may be a question to the host, for more memory
 def Turns.law() -> Type:
   @+g: N.Prog -> @+x: Ss.Fix -> @+l: Nat -> @+c: Ss.Call -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+cs: S.Cells -> @+s: S.Space -> @+p: Where -> @+e: Hp.Eng -> @+zs: Gc.Tree -> @+ws: Words() -> @+o: Ss.Go -> @+n: Nat -> @+d: Ss.Call -> @+j: Nat ->
-    @+o2: Ss.Go -> @+vs: Words() -> @+k: Ss.Here -> @+i: Nat -> {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()} -> N.Prog.calls(g, l, c, z, v, cs, s) -> Where.is(l, N.Prog.layout(g), cs, s, p) ->
+    @+w: Nt.Wd -> @+o2: Ss.Go -> @+vs: Words() -> @+k: Ss.Here -> @+i: Nat -> {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()} -> N.Prog.calls(g, l, c, w, z, v, cs, s) -> Where.is(l, N.Prog.layout(g), cs, s, p) ->
       Lane.all(p, Space.here(s, S.Cells.mem(cs), e), Ss.Call.trees(c), ws) -> {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>} -> Gc.Lt(j, n) ->
         Calls.at(x, p, Space.here(s, S.Cells.mem(cs), e), zs, d, j, o2, vs, k, i, Ss.Go.run(n, o, ws, Lane.state(p, Space.here(s, S.Cells.mem(cs), e)), Lane.fs(x))) -> Same.arrays(l, Space.here(s, S.Cells.mem(cs), e), k) ->
-          Hp.Ex(Nat, i2 => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(Words(), m => Hp.Ex(S.Space, s2 => Gc.And(Gc.Le(1n, i2), Gc.And(N.Steps(i2, N.Prog.two(g), z, v, z2, u), Gc.And(N.Prog.calls(g, l, d, z2, u, S.Cells.with(cs, m), s2),
-            N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs))))))))))
+          Hp.Ex(Nat, i2 => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(Words(), m => Hp.Ex(S.Space, s2 => Hp.Ex(Nt.Wd, w2 => Gc.And(Gc.Le(1n, i2), Gc.And(N.Steps(i2, N.Prog.two(g), z, v, z2, u), Gc.And(N.Prog.calls(g, l, d, w2, z2, u, S.Cells.with(cs, m), s2),
+            N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs)))))))))))
