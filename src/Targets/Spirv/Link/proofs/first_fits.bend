@@ -297,6 +297,9 @@ def Start(+r: Ed.Runtime, +es: List<&2, Be.Edit<Fi.Bodies()>>) -> Fi.Bodies():
   Rl.Objects.first(es, List.append(&2, Cd.Body, Ed.Runtime.rt(r), Ed.Runtime.start(r)))
 
 # LAW: for real functions, the first link and the fresh build fit or do not fit together
+def width.is(+bs: Fi.Bodies()) -> {Bool.pick(Nat, Nat.is_le(Rl.Bodies.width(Fl.Tail(bs), Nat.add(5n, B.Boot.most())), U32.to_nat(Lk.Box.limit(Lk.Box{}))), B.Boot.most(), R.Size(Fl.Boot(bs))) == Boot.width(Room.of(bs), bs) : Nat}:
+  {==}
+
 def first.fits(+r: Ed.Runtime, +es: List<&2, Be.Edit<Fi.Bodies()>>, +most: U32, +sized: M.Sized(Start(r, es)), +full: Z.Full(Start(r, es))) ->
   {Fit(Ed.Linked.step(Ed.Linked.empty(Lk.Box{}), r, es, most)) == Fresh(Start(r, es), most) : Bool}:
   +bs = Start(r, es)
@@ -304,5 +307,7 @@ def first.fits(+r: Ed.Runtime, +es: List<&2, Be.Edit<Fi.Bodies()>>, +most: U32, 
   +p = Rl.Body.pieces(boot)
   +room = Room.of(bs)
   %Equal.sym(Bool, Fresh(bs, most), Asks(bs, most), fresh.is(bs, most)) : {Fit(Ed.Linked.step(Ed.Linked.empty(Lk.Box{}), r, es, most)) == _ : Bool}
+  %Equal.sym(M.Out(), Ed.Linked.step(Ed.Linked.empty(Lk.Box{}), r, es, most), Fl.First(Rl.Update.of(Rl.Relocation.news(Fl.Tail(bs), Fi.Boot.write(Fl.Boot(bs), Bool.pick(Nat, Nat.is_le(Rl.Bodies.width(Fl.Tail(bs), Nat.add(5n, B.Boot.most())), U32.to_nat(Lk.Box.limit(Lk.Box{}))), B.Boot.most(), R.Size(Fl.Boot(bs))))), Ed.Runtime.start(r), Rl.Objects.edit(es, Hm.Homes.none(Fi.Bodies())), True{}, 0n), most), Fl.first.step(r, es, most, bs, Rl.Objects.edit(es, Hm.Homes.none(Fi.Bodies())), {==}, {==})) : {Fit(_) == Asks(bs, most) : Bool}
+  %Equal.sym(Nat, Bool.pick(Nat, Nat.is_le(Rl.Bodies.width(Fl.Tail(bs), Nat.add(5n, B.Boot.most())), U32.to_nat(Lk.Box.limit(Lk.Box{}))), B.Boot.most(), R.Size(Fl.Boot(bs))), Boot.width(Room.of(bs), bs), width.is(bs)) : {Fit(Fl.First(Rl.Update.of(Rl.Relocation.news(Fl.Tail(bs), Fi.Boot.write(Fl.Boot(bs), _)), Ed.Runtime.start(r), Rl.Objects.edit(es, Hm.Homes.none(Fi.Bodies())), True{}, 0n), most)) == Asks(bs, most) : Bool}
   pack.fits(Free(bs), Nt.Nat.fits(Fi.End(Fl.Tail(bs), p)), bs, room, sized, full, Ed.Runtime.start(r), Rl.Objects.edit(es, Hm.Homes.none(Fi.Bodies())), most, {==}, {==}, {==},
     Fl.boot.ends(boot, Boot.width(room, bs), Fl.Tail(bs)))

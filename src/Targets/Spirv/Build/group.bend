@@ -153,7 +153,7 @@ def Boot.out(+n: U32, +all: U32, forks: Bool) -> Cd.Out:
   +turn = Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End()))
   +more = Bool.pick(Cd.Out, forks, Cd.Host.put(Cd.Status.pages(), Cd.Const(0, 0), Cd.Const(U32.sub(all, n), 0),
     Cd.Test(Ma.Op.no{Ma.Op.lt{}}, Lk.Reg.answer(), Cd.Const(all, 0), 1, Cd.Reg.put(U32.shrn(Gr.Wait.wide(), 1n), Cd.Const(1, 0), turn))), turn)
-  +o1 = Lk.Regs.fill(Rp.Start.regs(~Tune.layout()), 8, Lk.Regs.fill([Nt.Wd.adr{Rt.Layout.start(y)}, Nt.Wd.adr{Rt.Layout.old(y)}], 20, more))
+  +o1 = Lk.Regs.fill(Rp.Start.regs(~Tune.layout()), 8, Lk.Regs.fill([Nt.Wd.adr{Rt.Layout.start(y)}, Nt.Wd.adr{Rt.Layout.old(y)}], 20, Lk.Regs.fill([Nt.Wd.adr{Rt.Layout.lim(y)}], 25, Lk.Regs.fill([Nt.Wd.adr{Rt.Layout.start(y)}], 27, more))))
   +o2 = Lk.Pages.ask(1, pages, pages, Cd.Reg.put(16, Cd.Const(pages, 0), Cd.Reg.put(17, Lk.Reg.answer(),
     Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(), o1))))))
   Bool.pick(Cd.Out, U32.is_lt(1, n), Lk.Pages.ask(0, U32.sub(n, 1), n, o2), o2)
@@ -214,6 +214,43 @@ def Bodies.fork(bs: List<&2, Cd.Body>) -> Bool:
     case Con{Cd.Body{_, _, _, ws}, rest}:
       Ct.Or.then(Words.fork(ws), u => Bodies.fork(rest))
 
+# the functions of the collector that the machine does in bulk, by the number that their first instruction has then
+def Bulk.number(f: Nt.Fn) -> U32:
+  match f:
+    case Nt.Fn.rt{12n}:
+      1
+    case Nt.Fn.rt{11n}:
+      2
+    case _:
+      0
+
+def Bulk.words(+k: U32, ws: List<&2, Cd.Word32>) -> List<&2, Cd.Word32>:
+  match ws:
+    case Con{h, rest}:
+      Con{h, Con{Cd.Word32.k{U32.or(Ma.Op.number(Ma.Op.go{}), 128)}, Con{Cd.Word32.k{k}, Con{Cd.Word32.k{0}, Con{Cd.Word32.k{4}, rest}}}}}
+    case Nil{}:
+      Nil{}
+
+def Bulk.body(+k: U32, b: Cd.Body) -> Cd.Body:
+  match b:
+    case Cd.Body{f, top, n, ws}:
+      Cd.Body{f, top, U32.add(n, 4), Bulk.words(k, ws)}
+
+def Bulk.if(+k: U32, +b: Cd.Body) -> Cd.Body:
+  Bool.pick(Cd.Body, U32.is_eq(k, 0), b, Bulk.body(k, b))
+
+def Bulk.of(+b: Cd.Body) -> Cd.Body:
+  match b:
+    case Cd.Body{f, top, n, ws}:
+      Bulk.if(Bulk.number(f), Cd.Body{f, top, n, ws})
+
+def Bodies.bulk(bs: List<&2, Cd.Body>) -> List<&2, Cd.Body>:
+  match bs:
+    case Nil{}:
+      Nil{}
+    case Con{b, rest}:
+      Con{Bulk.of(b), Bodies.bulk(rest)}
+
 def Program.code(+bs: List<&2, Cd.Body>, forks: Bool) -> Maybe<&2, List<&2, U32>>:
   +n = U32.from_nat(Lk.Bodies.top(bs, 8n))
   Maybe.map(&2, List<&2, U32>, List<&2, U32>, ws => Code.skip(Code.head(ws)),
@@ -249,7 +286,7 @@ def Bodies.bytes.of(+forks: Bool, bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, W
   Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Modules.bytes(Modules.of(forks), ws), Program.code(bs, forks))
 
 def Bodies.bytes(+bs: List<&2, Cd.Body>) -> Maybe<&2, List<&2, Word(8n)>>:
-  Bodies.bytes.of(Bodies.fork(bs), bs)
+  Bodies.bytes.of(Bodies.fork(bs), Bodies.bulk(bs))
 
 def Fast(rs: List<&2, Nt.Fun>, ds: Nm.Trie<Bk.Def>, kn: Bd.Known) -> Maybe<&2, List<&2, Word(8n)>>:
   Bodies.bytes(Book.bodies(rs, ds, kn))
