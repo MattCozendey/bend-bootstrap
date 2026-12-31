@@ -17,6 +17,7 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/slot_view.bend as Sw
 import ../../Machine/proofs/lets.bend as Le
+import ../../Machine/proofs/writes.bend as Wr
 import ../../Machine/proofs/areas_eval.bend as V
 import ../../Machine/proofs/pieces_text.bend as Pt
 import ../../Link/proofs/rel.bend as Lr
@@ -46,12 +47,26 @@ def Rested(+y: Rt.Layout, ck: Maybe<&2, Ss.Call>, +b: Nat, +c: U32, s: S.Space) 
     case Some{_} S.Space{+start, +lim, _, _, _, _}:
       Gc.And({start == b : Nat}, Gc.Le(Nat.add(Nursery.words(c), b), Nat.add(Rt.Layout.spare(y), lim)))
 
+# As N.Cells.real, but a place of a lane may be empty: the old space of the first lane is, when the program gets more pages for the pieces (../../Machine/proofs/pieces_case.bend, first)
+def Places.low(ps: H.Spots()) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{Gc.Spot{+a, _}, rest}:
+      Gc.And(Gc.Le(4n, a), Places.low(rest))
+
+def Cells.there(+y: Rt.Layout, +bs: Mm.Buffers, c: S.Cells) -> Data:
+  match c:
+    case S.Cells{_, +shown, +notes, +ss}:
+      Gc.And(Gc.And(N.Places.real(shown), Gc.And(N.Places.real(notes), Places.low(S.Spaces.spans(ss, y)))),
+        Hp.Ex(U32, n => Gc.And({Wr.Size(bs, 1) == Some{n} : Maybe<&2, U32>}, Ap.Within(Ap.app(shown, Ap.app(notes, S.Spaces.spans(ss, y))), 0n, U32.to_nat(U32.shrn(n, 1n))))))
+
 # The state before
 # ----------------
 
 # the first lane alone, in the mode m, with its memory s in cs. b: where the checkpoint ends. c: the class of the pieces
 def Alone.now(+g: N.Prog, +q: Ss.Fix, +ck: Maybe<&2, Ss.Call>, +b: Nat, +c: U32, +le: U32, +cs: S.Cells, +s: S.Space, +bs: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(S.Cells.fine(N.Prog.layout(g), cs), Gc.And(N.Spaces.order([S.Lane{0n, s}], N.Prog.layout(g)), N.Cells.real(N.Prog.layout(g), bs, cs))), Gc.And(Gc.And(S.Space.at(N.Prog.nums(g), bs, s), Gc.And(N.Space.idle(N.Prog.nums(g), bs, s), S.Arrays.at(0n, N.Prog.nums(g), bs, S.Cells.mem(cs), s))),
+  Gc.And(Gc.And(S.Cells.fine(N.Prog.layout(g), cs), Gc.And(N.Spaces.order([S.Lane{0n, s}], N.Prog.layout(g)), Cells.there(N.Prog.layout(g), bs, cs))), Gc.And(Gc.And(S.Space.at(N.Prog.nums(g), bs, s), Gc.And(N.Space.idle(N.Prog.nums(g), bs, s), S.Arrays.at(0n, N.Prog.nums(g), bs, S.Cells.mem(cs), s))),
     Gc.And(Gc.And(N.Check.at(g, q, cs, bs, ck, b), Rested(N.Prog.layout(g), ck, b, c, s)), Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.class(), c), S.Yes(U32.is_lt(c, 4))), Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.less(), le), S.Link.is(bs, N.Prog.two(g), G.At.last(), 0))))))
 
 # the call c goes on now: its function has the place fx, and its words are at the word a of the memory, which the local fr of the machine says
@@ -84,7 +99,7 @@ def Pieces.noted(k: Nat, +l: Nat, +p: U32, +c: U32, +notes: H.Spots()) -> Data:
 
 # the pieces are there, and the lanes may come. s: the memory of the first lane
 def Pieces.now(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +p: U32, +k: U32, +cl: U32, +cs: S.Cells, +s: S.Space, +bs: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(S.Cells.fine(N.Prog.layout(g), cs), Gc.And(N.Spaces.order([S.Lane{0n, s}], N.Prog.layout(g)), N.Cells.real(N.Prog.layout(g), bs, cs))), Gc.And(Gc.And(S.Space.at(N.Prog.nums(g), bs, s), S.Arrays.at(0n, N.Prog.nums(g), bs, S.Cells.mem(cs), s)),
+  Gc.And(Gc.And(S.Cells.fine(N.Prog.layout(g), cs), Gc.And(N.Spaces.order([S.Lane{0n, s}], N.Prog.layout(g)), Cells.there(N.Prog.layout(g), bs, cs))), Gc.And(Gc.And(S.Space.at(N.Prog.nums(g), bs, s), S.Arrays.at(0n, N.Prog.nums(g), bs, S.Cells.mem(cs), s)),
     Gc.And(N.Check.now(g, q, cs, bs, G.Mode.many(), Some{c}), Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.many()), N.Pieces.are(bs, N.Prog.two(g), G.Mode.many(), p, k, cl)), Pieces.noted(U32.to_nat(k), 0n, p, cl, N.Cells.notes(cs))))))
 
 def Piece.words(+c: U32) -> Nat:
@@ -111,11 +126,8 @@ def Fix.layout(q: Ss.Fix) -> Rt.Layout:
 
 # STATEMENT. The first lane is alone, has just collected, and there is memory for the pieces: they are there after Pieces.make, and the call c, which goes on now, is the checkpoint when there was none. fp, pd: the variables of the
 # machine that say where the frame of the call is. The layout is that of the module
+def Makes.of(+g: N.Prog, +q: Ss.Fix, +ck: Maybe<&2, Ss.Call>, +c: Ss.Call, +b: Nat, +cl: U32, +le: U32, +w: U32, +pg: U32, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +lim: Nat, +base: Nat, +old: Nat, +hp: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +olds: H.Spots(), +e: Hp.Eng, +fr: Nat, +fp: U32, +pd: U32, +fx: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, +n: U32, +v: Mm.Buffers) -> Type:
+  {Fix.layout(q) == N.Prog.layout(g) : Rt.Layout} -> Sw.Small(N.Prog.two(g)) -> S.View.of(bs, 0n, N.Prog.two(g), v) -> Ae.Framed(N.Prog.two(g), fr, 1n) -> {U32.add(fp, U32.add(pd, 6)) == Gr.U(fr) : U32} -> Le.Room(vs) -> Le.Has.all(V.Un(Pt.Facts(0, fp, pd, fx, w, Pt.Piece.of(cl)), Ln.Areas(Ln.Halves(N.Prog.two(g)))), vs) -> {Me.Read(bs, 0, G.Pages.all()) == Some{pg} : Maybe<&2, U32>} -> Alone.now(g, q, ck, b, cl, le, S.Cells{m, shown, notes, [S.Lane{0n, Ck.Before(hp, lim, base, old, hp, from, to, top, full, end, next, olds)}]}, Ck.Before(hp, lim, base, old, hp, from, to, top, full, end, next, olds), bs) -> Comes.now(g, q, c, e, m, Gc.Regs{hp, lim, from, to, top, full, end, next}, olds, fr, fx, bs) -> Fits(top, w, le, cl, pg) -> Sigma<&2, &2, List<&2, U32>, ws => Sigma<&2, &2, Mm.Buffers, cs => Sigma<&2, &2, Nat, e2 => Gc.And({Me.Code.run(G.Group.slice(G.Pieces.make()), n, 0, 0, vs, bs) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>}, Pieces.now(g, q, Check.next(ck, c), Page.of(top), Pt.Most(w, le), cl, Cells.next(N.Prog.layout(g), m, shown, notes, olds, base, Page.of(top), Pt.Most(w, le), cl, e2, next), Behind(N.Prog.layout(g), base, Page.of(top), Pt.Most(w, le), cl, e2, next), cs))>>>
+
 def Makes() -> Type:
-  @+g: N.Prog -> @+q: Ss.Fix -> @+ck: Maybe<&2, Ss.Call> -> @+c: Ss.Call -> @+b: Nat -> @+cl: U32 -> @+le: U32 -> @+w: U32 -> @+pg: U32 -> @+m: H.Mem() -> @+shown: H.Spots() -> @+notes: H.Spots() -> @+lim: Nat -> @+base: Nat -> @+old: Nat -> @+hp: Nat -> @+from: Nt.Wd -> @+to: Nt.Wd -> @+top: Nat -> @+full: Nat -> @+end: Nat -> @+next: Nt.Wd -> @+olds: H.Spots() -> @+e: Hp.Eng ->
-    @+fr: Nat -> @+fp: U32 -> @+pd: U32 -> @+fx: U32 -> @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+n: U32 -> {N.Prog.layout(g) == Tu.layout() : Rt.Layout} -> {Fix.layout(q) == N.Prog.layout(g) : Rt.Layout} -> Sw.Small(N.Prog.two(g)) -> @+v: Mm.Buffers -> S.View.of(bs, 0n, N.Prog.two(g), v) -> Ae.Framed(N.Prog.two(g), fr, 1n) -> {U32.add(fp, U32.add(pd, 6)) == Gr.U(fr) : U32} -> Le.Room(vs) ->
-      Le.Has.all(V.Un(Pt.Facts(0, fp, pd, fx, w, Pt.Piece.of(cl)), Ln.Areas(Ln.Halves(N.Prog.two(g)))), vs) -> {Me.Read(bs, 0, G.Pages.all()) == Some{pg} : Maybe<&2, U32>} ->
-        Alone.now(g, q, ck, b, cl, le, S.Cells{m, shown, notes, [S.Lane{0n, Ck.Before(hp, lim, base, old, hp, from, to, top, full, end, next, olds)}]}, Ck.Before(hp, lim, base, old, hp, from, to, top, full, end, next, olds), bs) ->
-          Comes.now(g, q, c, e, m, Gc.Regs{hp, lim, from, to, top, full, end, next}, olds, fr, fx, bs) -> Fits(top, w, le, cl, pg) ->
-            Sigma<&2, &2, List<&2, U32>, ws => Sigma<&2, &2, Mm.Buffers, cs => Sigma<&2, &2, Nat, e2 => Gc.And({Me.Code.run(G.Group.slice(G.Pieces.make()), n, 0, 0, vs, bs) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>},
-              Pieces.now(g, q, Check.next(ck, c), Page.of(top), Pt.Most(w, le), cl, Cells.next(N.Prog.layout(g), m, shown, notes, olds, base, Page.of(top), Pt.Most(w, le), cl, e2, next), Behind(N.Prog.layout(g), base, Page.of(top), Pt.Most(w, le), cl, e2, next), cs))>>>
+  @+g: N.Prog -> @+q: Ss.Fix -> @+ck: Maybe<&2, Ss.Call> -> @+c: Ss.Call -> @+b: Nat -> @+cl: U32 -> @+le: U32 -> @+w: U32 -> @+pg: U32 -> @+m: H.Mem() -> @+shown: H.Spots() -> @+notes: H.Spots() -> @+lim: Nat -> @+base: Nat -> @+old: Nat -> @+hp: Nat -> @+from: Nt.Wd -> @+to: Nt.Wd -> @+top: Nat -> @+full: Nat -> @+end: Nat -> @+next: Nt.Wd -> @+olds: H.Spots() -> @+e: Hp.Eng -> @+fr: Nat -> @+fp: U32 -> @+pd: U32 -> @+fx: U32 -> @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+n: U32 -> @+v: Mm.Buffers -> {N.Prog.layout(g) == Tu.layout() : Rt.Layout} -> Makes.of(g, q, ck, c, b, cl, le, w, pg, m, shown, notes, lim, base, old, hp, from, to, top, full, end, next, olds, e, fr, fp, pd, fx, vs, bs, n, v)
