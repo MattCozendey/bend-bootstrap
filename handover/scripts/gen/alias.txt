@@ -137,3 +137,5 @@ Tn1 ./tidy_no.bend
 Fc9 ./fork_choice.bend
 Ft9 ./fork_talks.bend
 Fs9 ./fork_said.bend
+Fr9 ./fork_role.bend
+Fp9 ./fork_step.bend
