@@ -13,7 +13,8 @@ import ./peers.bend as Pr
 # lane that jumps under a frame F that is a fork may offer F. A lane without work enters F with a hole in place of the value that F
 # waits for, up to the call beside: that call runs under a frame G, and its value is the result of the offer.
 #
-# When the first lane comes to that call, it takes the result if there is one, else it runs the call itself, until the result is there. Each
+# When the first lane comes to that call, it takes the result if there is one, else it parks its place in its shown cells, does the work of a free lane, and comes
+# back when the result is there, or when it waited too long: then it runs the call itself. Each
 # other lane leaves: frames never change, so any lane can go on with G. It says in the record of the offer where G is, and which
 # offers it still had, and is free. The lane that has the result later goes on in its place. So no lane waits, and the first lane alone
 # always comes to the end.
@@ -241,7 +242,8 @@ def Allowed() -> U32:
 def Piece() -> U32:
   70
 
-# what a lane does in a pass of the loop before its first turn: from 1 to 8, it reads the board of 8 lanes; 9, it decides. 0: turns
+# what a lane does in a pass of the loop before its first turn: from 1 to 8, it reads the board of 8 lanes; 9, it decides; 10 and 11, the
+# first lane parks its frames, or takes them back. 0: turns
 def Stage() -> U32:
   78
 
@@ -249,8 +251,12 @@ def Stage() -> U32:
 def Eight(i: U32) -> U32:
   U32.add(79, i)
 
-def Vars() -> U32:
+# where the first lane has parked its place, while it does work of others; 0: it is there
+def Aside() -> U32:
   83
+
+def Vars() -> U32:
+  84
 
 # no pieces; the host was asked for them; they are there; no lanes in this turn; a stop, whose collection has not ended
 def Mode.none() -> U32:
@@ -348,6 +354,20 @@ def At.free() -> U32:
 def At.free.said() -> U32:
   107
 
+# the place that the first lane has parked; the record that it waits for there; in how many dispatches it had nothing to do since; whether it
+# is to run the call itself when it comes back
+def At.park() -> U32:
+  119
+
+def At.wait() -> U32:
+  120
+
+def At.idle() -> U32:
+  121
+
+def At.solo() -> U32:
+  122
+
 # of Bulk: whether the last word of the old space comes next; how many words of a cell are still to copy, from where, and to where
 def At.follow() -> U32:
   96
@@ -389,6 +409,10 @@ def Slack() -> U32:
 def Soon.turns() -> U32:
   400
 
+# in how many dispatches without work the first lane waits for a result, before it runs the call itself
+def Patience() -> U32:
+  64
+
 # how much memory, in bytes, the lanes fill before a stop, beside twice what lived after the last one, and 2^19 for each piece, as the
 # first nursery of each lane counts
 def Stop.bytes() -> U32:
@@ -413,6 +437,10 @@ def V(i: U32) -> Sh.Exp:
 # how many lanes take part
 def Width() -> Sh.Exp:
   V(Vars())
+
+# whether this lane does the work of an offer, or none: each lane but the first, and that one too when it has parked its place
+def Lent() -> Sh.Exp:
+  Ma.Join(V(Me()), V(Aside()))
 
 def None32() -> Sh.Exp:
   K(4294967295)
@@ -687,6 +715,53 @@ def Leave() -> Sh.Code:
         Rec.put(M(Last(0)), K(8), V(U0()), Rec.put(M(Last(0)), Ma.Add(K(6), Later()), K(1), Ma.Put(0, K(16), Ma.Add(V(U0()), K(192)),
           Seq(Show(), Hold(K(17), K(4), Ma.Let(Join(), K(1), Ma.Let(Ma.Next(), V(Ma.Pc()), Ma.Let(Ma.Many.var(), K(0), Ma.Let(Taken(), K(1), Ma.Let(Ma.Run(), K(0), Ma.End())))))))))))))))))
 
+# The first lane parks its place
+# ------------------------------
+#
+# All that it has there is in cells that are shown, so nothing moves until the next stop, and it comes back before one. At
+# At.park are the words of its two frames, then 16 words of its entries, the 16 of their frames, and 8 registers.
+
+def Park.frames() -> Sh.Exp:
+  Ma.Shl(V(Ma.Two()), 1)
+
+def Park.bytes() -> Sh.Exp:
+  Ma.Add(Ma.Shl(V(Ma.Two()), 3), K(192))
+
+# the word i after the frames
+def Park.at(i: U32) -> Sh.Exp:
+  Ma.Add(Ma.Add(Ma.Shr(M(K(At.park())), 2), Park.frames()), K(i))
+
+def Park.regs(~f: U32 -> U32 -> Sh.Code) -> Sh.Code:
+  Seq(f(32, Ent()), Seq(f(33, Fc()), Seq(f(34, Ripe()), Seq(f(35, Ready()), Seq(f(36, Ma.Fp()), Seq(f(37, Ma.Alt()), Seq(f(38, Ma.Acc()), f(39, Ma.Pc()))))))))
+
+def Park() -> Sh.Code:
+  Hold(Last(1), K(5), Hold(K(At.wait()), M(Last(0)), Hold(K(At.idle()), K(0), Hold(K(At.park()), Reg(16),
+    Seq(Each(~(i => Ma.Put(1, Park.at(i), M(K(U32.add(64, i))), Ma.Put(1, Park.at(U32.add(16, i)), Sh.Exp.at{1, Ma.Add(Root(K(0)), K(i))}, Ma.End()))), 16n, 0),
+      Seq(Park.regs(~(i => v => Ma.Put(1, Park.at(i), V(v), Ma.End()))),
+        Ma.Put(0, K(16), Ma.Add(Reg(16), Park.bytes()), Seq(Show(), Ma.Let(Aside(), M(K(At.park())), Ma.Let(Ent(), K(0), Ma.Let(Join(), K(0), Ma.Let(Stage(), K(10), Ma.Let(CH(), K(0),
+          Ma.Let(Ma.Next(), V(Ma.Pc()), Ma.Let(Ma.Many.var(), K(0), Ma.Let(Taken(), K(1), Top()))))))))))))))))
+
+# the words i from CH on, in the parked place and in the frames
+def Park.word(i: U32) -> Sh.Exp:
+  Ma.Add(Ma.Add(Ma.Shr(M(K(At.park())), 2), V(CH())), K(i))
+
+def Park.local(i: U32) -> Sh.Exp:
+  Ma.Add(Ma.Add(Ma.Shl(Ma.Deep(K(1)), 1), V(CH())), K(i))
+
+# 16 words of the frames in a pass, from CH on: to the parked place, or back from it
+def Park.pass() -> Sh.Code:
+  Seq(Each(~(i => When(Ma.Lt(Ma.Add(V(CH()), K(i)), Park.frames()), Sh.Code.if{Ma.Eq(V(Stage()), K(10)), Ma.Put(1, Park.word(i), Sh.Exp.at{0, Park.local(i)}, Ma.End()),
+      Ma.Put(0, Park.local(i), Sh.Exp.at{1, Park.word(i)}, Ma.End()), Ma.End()})), 16n, 0),
+    Ma.Let(CH(), Ma.Add(V(CH()), K(16)), When(Ma.Ge(V(CH()), Park.frames()), Sh.Code.if{Ma.Eq(V(Stage()), K(10)), Ma.Let(Stage(), K(0), Hold(K(17), K(0), Ma.Let(Ma.Run(), K(0), Ma.End()))),
+      Ma.Let(Stage(), K(0), Seq(Each(~(i => Hold(K(U32.add(64, i)), Sh.Exp.at{1, Park.at(i)}, Ma.Put(1, Ma.Add(Root(K(0)), K(i)), Sh.Exp.at{1, Park.at(U32.add(16, i))}, Ma.End()))), 16n, 0),
+        Seq(Park.regs(~(i => v => Ma.Let(v, Sh.Exp.at{1, Park.at(i)}, Ma.End()))), Hold(K(At.park()), K(0), Hold(K(17), K(0), Ma.Let(Aside(), K(0), Ma.Let(Ma.Sp(), K(1), Ma.Let(Join(), K(1), Top())))))))), Ma.End()})))
+
+# the first lane, with no work, away from its place: whether it goes back
+def Park.look() -> Sh.Code:
+  +there = Rec(M(K(At.wait())), Ma.Add(K(2), V(Bank())))
+  Hold(K(At.idle()), Ma.Add(M(K(At.idle())), K(1)), Ma.Let(T(), Ma.Join(V(Wish()), Ma.Lt(K(Patience()), M(K(At.idle())))), When(Ma.Join(there, V(T())),
+    Hold(K(At.solo()), Ma.And(Ma.Eq(there, K(0)), Ma.Ne(V(T()), K(0))), Ma.Let(Stage(), K(11), Ma.Let(CH(), K(0), Ma.Let(Ma.Run(), K(1), Ma.End())))))))
+
 # the call beside starts under KL. It is the own work of the lane, or another lane has it
 def Beside() -> Sh.Code:
   Ma.Let(Join(), K(0), Ma.Let(GL(), K(0), Ma.Let(Came(), K(0), Ma.Let(CL(), V(KL()), Ma.Let(CH(), V(KH()), Ma.Let(T(), K(1),
@@ -694,7 +769,9 @@ def Beside() -> Sh.Code:
     Sh.Code.if{Ma.And(V(Came()), Ma.Ne(V(GL()), K(0))),
       Sh.Code.if{Ma.Eq(V(Phase()), K(3)), Root.put(Ma.Sub(V(Ent()), K(1)), V(GL()), V(GH()), Ma.Let(Watch(), V(GL()), Ma.End())),
         Ma.Let(J(), Rec(M(Last(0)), Ma.Add(K(2), V(Bank()))), Sh.Code.if{Ma.Join(Entry.done(Ma.Sub(V(Ent()), K(1))), Ma.Eq(V(J()), K(2))), Deliver.last(),
-          Sh.Code.if{Ma.Eq(V(J()), K(3)), Pop(), Sh.Code.if{V(Me()), Leave(), Hold(Last(1), K(2), Root.put(Ma.Sub(V(Ent()), K(1)), V(GL()), V(GH()), Ma.Let(Spec(), V(Ent()), Top()))), Ma.End()}, Ma.End()}, Ma.End()}), Ma.End()},
+          Sh.Code.if{Ma.Eq(V(J()), K(3)), Pop(), Sh.Code.if{Lent(), Leave(), Root.put(Ma.Sub(V(Ent()), K(1)), V(GL()), V(GH()),
+            Sh.Code.if{Ma.And(Ma.And(Ma.And(Ma.Eq(M(K(At.solo())), K(0)), Ma.Ne(V(Ma.Left()), K(0))), Ma.Eq(V(Wish()), K(0))), Ma.And(Ma.Eq(Reg(18), Reg(Reg.lim())), Ma.Lt(Ma.Add(Reg(16), Park.bytes()), Reg(18)))), Park(),
+              Hold(K(At.solo()), K(0), Hold(Last(1), K(2), Ma.Let(Spec(), V(Ent()), Top()))), Ma.End()}), Ma.End()}, Ma.End()}, Ma.End()}), Ma.End()},
       Sh.Code.if{Ma.Eq(V(Phase()), K(3)), GiveUp(), Pop(), Ma.End()}, Ma.End()}))))))))))))
 
 # a jump that goes on with the frame KL
@@ -832,14 +909,14 @@ def Arrays.clear() -> Sh.Code:
 
 # go back to the checkpoint, with one lane until the end of the turn
 def Back.go() -> Sh.Code:
-  Epoch.next(Mode.put(Mode.off(), Ma.Let(Allowed(), K(0), Ma.Let(Wish(), K(0), Ma.Let(Ent(), K(0),
+  Hold(K(At.park()), K(0), Hold(K(At.solo()), K(0), Hold(K(17), K(0), Ma.Let(Aside(), K(0), Epoch.next(Mode.put(Mode.off(), Ma.Let(Allowed(), K(0), Ma.Let(Wish(), K(0), Ma.Let(Ent(), K(0),
     Ma.Put(0, K(Reg.start()), K(Start.bytes()), Ma.Put(0, K(Reg.lim()), K(Lim.bytes()), Ma.Put(0, K(16), K(Start.bytes()), Ma.Put(0, K(18), K(Lim.bytes()), Ma.Put(0, K(Reg.old()), K(Old.bytes()), Ma.Put(0, K(Reg.gaps()), K(0),
       Ma.Put(0, K(20), M(K(U32.add(At.back(), 2))), Ma.Put(0, K(22), M(K(U32.add(At.back(), 3))), Ma.Put(0, K(24), M(K(U32.add(At.back(), 4))), Ma.Put(0, K(26), M(K(U32.add(At.back(), 5))),
         Seq(Forget(), Seq(Top(), Seq(Arrays.clear(),
           Ma.Let(Ma.Sp(), K(1), Ma.Let(Ma.Fp(), Ma.Deep(K(1)), Ma.Let(Ma.Alt(), Ma.Add(V(Ma.Fp()), Ma.Shr(V(Ma.Two()), 1)), Ma.Let(Ma.Acc(), None32(),
             Ma.Let(U0(), Ma.Shl(V(Ma.Fp()), 1), Ma.Let(T(), M(K(U32.add(At.back(), 1))),
               Ma.Put(0, V(U0()), M(K(At.back())), Ma.Put(0, Ma.Add(V(U0()), K(1)), K(0), Ma.Put(0, Ma.Add(V(U0()), K(2)), V(T()), Ma.Put(0, Ma.Add(V(U0()), K(3)), K(1920),
-                Ma.Let(Ma.Next(), Ma.Add(Sh.Exp.at{3, Ma.Add(Sh.Exp.at{3, K(1)}, Ma.Add(Sh.Exp.at{3, V(T())}, K(42)))}, K(1)), Ma.End())))))))))))))))))))))))))))))
+                Ma.Let(Ma.Next(), Ma.Add(Sh.Exp.at{3, Ma.Add(Sh.Exp.at{3, K(1)}, Ma.Add(Sh.Exp.at{3, V(T())}, K(42)))}, K(1)), Ma.End())))))))))))))))))))))))))))))))))
 
 # the nursery after a collection, when shown cells left little of it: another one. A lane that gets none would collect again and again. So a
 # helper gives up, and its piece is full, and the first lane asks for more memory
@@ -873,7 +950,7 @@ def Before() -> Sh.Code:
 
 # whether to stop the other lanes now. A lane that is in F, before the call beside, soon is not
 def Due() -> Sh.Exp:
-  Ma.Join(Ma.Eq(V(Wish()), K(2)), Ma.And(V(Wish()), Ma.And(Ma.Eq(V(Join()), K(0)), Ma.Lt(V(Ma.Left()), K(Soon.turns())))))
+  Ma.And(Ma.Eq(V(Aside()), K(0)), Ma.Join(Ma.Eq(V(Wish()), K(2)), Ma.And(V(Wish()), Ma.And(Ma.Eq(V(Join()), K(0)), Ma.Lt(V(Ma.Left()), K(Soon.turns()))))))
 
 # the three operations that go on in another function with one value or two, when forks may have to do with them. This
 # code is after the switch, so that it is there once
@@ -889,7 +966,7 @@ def Mine(c: Sh.Code) -> Sh.Code:
   Sh.Code.if{Ma.And(Ma.Ne(V(Me()), K(0)), Ma.Ge(Ma.Sub(Ma.X(), V(Lo())), Ma.Shl(V(Piece()), 16))), GiveUp(), c, Ma.End()}
 
 def Alone(c: Sh.Code) -> Sh.Code:
-  Sh.Code.if{V(Me()), GiveUp(), c, Ma.End()}
+  Sh.Code.if{Lent(), GiveUp(), c, Ma.End()}
 
 # the words of the arrays that a collection reads are 0 for a helper, which has no arrays
 def Arrays(+c: Sh.Code) -> Sh.Code:
@@ -902,7 +979,7 @@ def Asked(+c: Sh.Code) -> Sh.Code:
 
 # the work of a helper that ends in another way than with its value has no result
 def Return(+c: Sh.Code) -> Sh.Code:
-  Sh.Code.if{Ma.And(Safe(), Ma.Ne(V(Me()), K(0))), Hold(K(At.full()), K(1), GiveUp()), c, Ma.End()}
+  Sh.Code.if{Ma.And(Safe(), Ma.Ne(Lent(), K(0))), Hold(K(At.full()), Ma.Ne(V(Me()), K(0)), GiveUp()), c, Ma.End()}
 
 # one of these three operations, which goes on with the frame l, h: at once when it has nothing to do with forks, as is
 # most often so, else Jumps does it. also: when else this operation has to do with them
@@ -1136,7 +1213,7 @@ def Fresh() -> Sh.Code:
 # enter the frame of the record T, with a hole
 def Enter() -> Sh.Code:
   Ma.Let(GL(), Rec(V(T()), K(0)), Ma.Let(GH(), Rec(V(T()), K(1)), Hold(K(At.own()), V(T()),
-      Seq(Fresh(), Hold(K(17), K(1), Ma.Let(Ent(), K(1), Ma.Let(Fc(), K(1), Ma.Let(Ripe(), K(1), Ma.Let(Ready(), K(0), Hold(K(64), M(K(At.own())), Hold(K(65), K(3), Root.put(K(0), V(GL()), V(GH()), Ma.Let(Ma.Sp(), K(1), Ma.Let(Join(), K(1),
+      Seq(When(V(Me()), Fresh()), Hold(K(17), K(1), Ma.Let(Ent(), K(1), Ma.Let(Fc(), K(1), Ma.Let(Ripe(), K(1), Ma.Let(Ready(), K(0), Hold(K(64), M(K(At.own())), Hold(K(65), K(3), Root.put(K(0), V(GL()), V(GH()), Ma.Let(Ma.Sp(), K(1), Ma.Let(Join(), K(1),
         Ma.Let(Ma.Fp(), Ma.Deep(K(1)), Ma.Let(Ma.Alt(), Ma.Add(V(Ma.Fp()), Ma.Shr(V(Ma.Two()), 1)),
           Ma.Let(T2(), Ma.Shl(V(Ma.Fp()), 1), Ma.Put(0, V(T2()), K(0), Ma.Put(0, Ma.Add(V(T2()), K(1)), K(Wo.High(Wo.Kind.opq(), 0)), Ma.Put(0, Ma.Add(V(T2()), K(2)), V(GL()), Ma.Put(0, Ma.Add(V(T2()), K(3)), V(GH()),
             Ma.Let(Ma.Pc(), Ma.Add(Sh.Exp.at{1, Ma.Shr(V(GL()), 2)}, K(1)), Ma.Let(Ma.Acc(), None32(), Ma.End())))))))))))))))))))))))
@@ -1146,12 +1223,13 @@ def Leave.end() -> Sh.Code:
   Ma.Let(T(), M(Last(0)), Sh.Code.if{Rec(V(T()), Ma.Add(K(2), V(Bank()))), Hold(K(17), K(1), Ma.End()),
     Rec.put(V(T()), Ma.Add(K(6), Later()), K(1), Hold(K(17), K(0), Ma.Let(Ent(), K(0), Ma.Let(Fc(), K(0), Ma.Let(Ripe(), K(0), Ma.Let(Join(), K(0), Ma.End())))))), Ma.End()})
 
-def Helper.start() -> Sh.Code:
-  Ma.Let(Lo(), Ma.Shl(Ma.Add(Ma.And(First(Ma.Add(K(At.pieces()), V(Bank()))), K(65535)), Ma.Mul(Ma.Sub(V(Me()), K(1)), V(Piece()))), 16), 
-    Seq(When(Ma.And(Board(V(Me()), K(0)), K(29)), Seq(Given(), When(Bits.mine(V(FL()), V(FH())), Ma.Let(T2(), Bits.before(V(FL()), V(FH())), When(Ma.Lt(V(T2()), Offers.all()), Seq(Bits.find(), Ma.Let(T(), Board(V(J()), Ma.Add(V(T2()), K(1))), Enter()))))))),
-      Seq(When(Ma.Eq(M(K(17)), K(4)), Leave.end()),
+# the offers that others take; then, for a lane that does the work of offers, one that it takes, whether it leaves, and whether its work counts
+def Work.start() -> Sh.Code:
+  Seq(When(Ma.And(Board(V(Me()), K(0)), K(29)), Seq(Given(), When(Ma.And(Ma.Ne(Lent(), K(0)), Bits.mine(V(FL()), V(FH()))), Ma.Let(T2(), Bits.before(V(FL()), V(FH())), When(Ma.Lt(V(T2()), Offers.all()),
+      Seq(Bits.find(), Ma.Let(T(), Board(V(J()), Ma.Add(V(T2()), K(1))), Enter()))))))),
+    When(Lent(), Seq(When(Ma.Eq(M(K(17)), K(4)), Leave.end()),
       Seq(When(Ma.Eq(M(K(17)), K(1)), When(Rec(M(K(At.own())), Ma.Add(K(9), V(Bank()))), Seq(Drops(K(0)), Hold(K(17), K(0), Ma.Let(Ent(), K(0), Ma.Let(Fc(), K(0), Ma.Let(Ripe(), K(0), Ma.Let(Join(), K(0), Ma.End())))))))),
-      Ma.Let(Ma.Run(), Ma.Eq(M(K(17)), K(1)), Ma.End())))))
+        Ma.Let(Ma.Run(), Ma.Eq(M(K(17)), K(1)), When(Ma.And(Ma.Ne(V(Aside()), K(0)), Ma.Join(Ma.Eq(V(Ma.Run()), K(0)), V(Wish()))), Park.look()))))))
 
 # a new epoch: all that this lane did is no more
 def Epoch.see() -> Sh.Code:
@@ -1175,7 +1253,7 @@ def Wishes() -> Sh.Code:
 
 # the first lane at the start of a dispatch
 def Owner.start() -> Sh.Code:
-  Seq(When(Ma.Eq(V(Mode()), K(Mode.many())), Hold(K(At.used()), V(T2()), Hold(K(U32.add(At.used(), 1)), V(U0()), Hold(K(At.free()), Bits.count(V(FL()), V(FH())), Seq(Given(), When(Ma.Ge(M(K(At.many())), Width()), Hold(K(At.away.now()), K(1), Ma.End()))))))),
+  Seq(When(Ma.Eq(V(Mode()), K(Mode.many())), Hold(K(At.used()), V(T2()), Hold(K(U32.add(At.used(), 1)), V(U0()), Hold(K(At.free()), Bits.count(V(FL()), V(FH())), When(Ma.Ge(M(K(At.many())), Width()), Hold(K(At.away.now()), K(1), Ma.End())))))),
     Seq(When(Ma.Eq(V(Mode()), K(Mode.asked())), Pieces.answer()),
     Seq(When(Ma.Eq(M(K(At.short())), K(2)), Sh.Code.if{Ma.Lt(Reg(Pages.all()), Sh.Exp.at{0, K(4)}), Ma.Put(0, K(Pages.all()), Sh.Exp.at{0, K(4)}, Hold(K(At.short()), K(0), Ma.End())), Hold(K(At.short()), K(3), Ma.End()), Ma.End()}),
     When(Ma.Eq(V(Mode()), K(Mode.many())), Wishes()))))
@@ -1187,20 +1265,20 @@ def Group.start() -> Sh.Code:
       Sh.Code.if{V(Me()), Ma.Let(Bank(), Ma.Xor(V(Bank()), First(Ma.Add(K(At.away()), Sh.Exp.ones{Ma.Sub(V(Pr.Peer.parent_bit()), K(1))}))),
           Seq(Epoch.see(), Seq(When(M(K(At.echo())), Ma.Put(1, Ma.Shr(M(K(At.echo())), 2), M(K(U32.add(At.echo(), 1))), Hold(K(At.echo()), K(0), Ma.End()))),
             Ma.Let(Piece(), Ma.Shift(Sh.Bin.shr{}, K(Helper.pages()), Ma.Shr(First(Ma.Add(K(At.pieces()), V(Bank()))), 24)), Ma.Let(T(), Ma.And(Board(V(Me()), K(0)), K(29)), Ma.End()))))),
-        Ma.Let(Mode(), M(K(At.mode())), Ma.Let(Piece(), Ma.Shift(Sh.Bin.shr{}, K(Helper.pages()), M(K(At.class()))), Ma.Let(T(), Ma.Eq(V(Mode()), K(Mode.many())), Ma.End()))),
+        Ma.Let(Mode(), M(K(At.mode())), Ma.Let(Aside(), M(K(At.park())), Ma.Let(Piece(), Ma.Shift(Sh.Bin.shr{}, K(Helper.pages()), M(K(At.class()))), Ma.Let(T(), Ma.Eq(V(Mode()), K(Mode.many())), Ma.End())))),
         When(V(T()), Board.begin())}))))))))))))
 
 # then what it does in this dispatch, by what it read
 def Group.decide() -> Sh.Code:
-  Ma.Let(Stage(), K(0), Ma.Let(Allowed(), First(Ma.Add(K(At.free.said()), V(Bank()))), Ma.Let(Aged(), V(Ent()), Seq(Each(~(i => Heard(i)), Entries(), 0), Seq(Sh.Code.if{V(Me()), Helper.start(), Owner.start(), Ma.End()},
-    When(Ma.And(V(Ma.Run()), Ma.Ne(Reg(Reg.start()), K(0))), Seq(When(Ma.Eq(V(Me()), K(0)), Ma.Let(Flat(), Ma.Ne(Sh.Exp.at{2, K(0)}, K(0)), Ma.End())), Seq(Lates(), Top()))))))))
+  Ma.Let(Stage(), K(0), Ma.Let(Allowed(), First(Ma.Add(K(At.free.said()), V(Bank()))), Ma.Let(Aged(), V(Ent()), Seq(Each(~(i => Heard(i)), Entries(), 0), Seq(Sh.Code.if{V(Me()), Ma.Let(Lo(), Ma.Shl(Ma.Add(Ma.And(First(Ma.Add(K(At.pieces()), V(Bank()))), K(65535)), Ma.Mul(Ma.Sub(V(Me()), K(1)), V(Piece()))), 16), Ma.End()), Owner.start(), Ma.End()},
+    Seq(Work.start(), When(Ma.And(Ma.Eq(V(Stage()), K(0)), Ma.And(V(Ma.Run()), Ma.Ne(Reg(Reg.start()), K(0)))), Seq(When(Ma.Eq(V(Me()), K(0)), Ma.Let(Flat(), Ma.Ne(Sh.Exp.at{2, K(0)}, K(0)), Ma.End())), Seq(Lates(), Top())))))))))
 
 def Group.pass() -> Sh.Code:
-  Sh.Code.if{V(Stage()), Sh.Code.if{Ma.Lt(V(Stage()), K(9)), Board.pass(), Group.decide(), Ma.End()}, Group.turn(), Ma.End()}
+  Sh.Code.if{V(Stage()), Sh.Code.if{Ma.Lt(V(Stage()), K(9)), Board.pass(), Sh.Code.if{Ma.Eq(V(Stage()), K(9)), Group.decide(), Park.pass(), Ma.End()}, Ma.End()}, Group.turn(), Ma.End()}
 
 # the board of this lane, for the next dispatch
 def Report() -> Sh.Code:
-  Seq(Skip(), Ma.Let(T(), Ma.Or0(V(Me()), Ma.And(Ma.And(Ma.Eq(M(K(17)), K(0)), Ma.Eq(M(K(At.full())), K(0))), Ma.Lt(V(Me()), Ma.Add(Ma.And(Ma.Shr(First(Ma.Add(K(At.pieces()), V(Bank()))), 16), K(255)), K(1))))),
+  Seq(Skip(), Ma.Let(T(), Ma.Or0(Lent(), Ma.And(Ma.And(Ma.Eq(M(K(17)), K(0)), Ma.Join(Ma.Eq(V(Me()), K(0)), Ma.Eq(M(K(At.full())), K(0)))), Ma.Lt(V(Me()), Ma.Add(Ma.And(Ma.Shr(First(Ma.Add(K(At.pieces()), V(Bank()))), 16), K(255)), K(1))))),
     Ma.Let(T2(), Pick(Ma.Lt(V(Ripe()), K(8)), V(Ripe()), K(8)), Ma.Let(T2(), Ma.Or0(Ma.And(Ma.Lt(V(Fc()), V(T2())), Ma.Eq(V(Spec()), K(0))), Ma.Sub(V(T2()), V(Fc()))), Ma.Let(T2(), Pick(Ma.Lt(V(T2()), K(4)), V(T2()), K(4)), Seq(Each(~(i => When(Ma.And(Ma.Lt(K(i), V(T2())), Ma.Eq(Entry.rec(Ma.Add(V(Fc()), K(i))), K(0))), Ma.Let(T2(), K(i), Ma.End()))), 4n, 0),
       Ma.Let(U0(), Ma.Or0(V(Me()), Ma.Or0(Made(), Ma.Shr(Ma.Add(Ma.Sub(Reg(Reg.old()), V(Lo())), K(65535)), 16))), Ma.Let(J(), Ma.Add(Ma.Mul(Later(), K(5)), K(109)),
         Hold(V(J()), Ma.Join(V(T()), Ma.Join(Ma.Shl(V(T2()), 2), Ma.Join(Ma.Shl(Ma.Or0(V(Me()), M(K(At.full()))), 1), Ma.Join(Ma.Shl(V(U0()), 5), Ma.Shl(M(K(At.epoch())), 16))))),
@@ -1219,7 +1297,7 @@ def Owner.end() -> Sh.Code:
               Bump(Host.turns(), Ma.Sub(V(Turns()), V(Ma.Left())), Ma.End())))))))))))
 
 def Group.end() -> Sh.Code:
-  Seq(When(Ma.And(V(Fail()), Ma.Ne(V(Me()), K(0))), Seq(Drops(K(0)), Ma.Let(Ent(), K(0), Ma.Let(Fc(), K(0), Ma.Let(Ripe(), K(0), Ma.Let(Join(), K(0), Say(K(3), Ma.End()))))))),
+  Seq(When(Ma.And(V(Fail()), Ma.Ne(Lent(), K(0))), Seq(Drops(K(0)), Ma.Let(Ent(), K(0), Ma.Let(Fc(), K(0), Ma.Let(Ripe(), K(0), Ma.Let(Join(), K(0), Say(K(3), Ma.End()))))))),
     Seq(Ma.Machine.save(), When(V(On()), Seq(Report(),
       Hold(K(45), V(Ripe()), Hold(K(20), V(Ent()), Hold(K(21), V(Join()), Hold(K(22), V(Spec()), Hold(K(44), V(Fc()), Hold(K(At.ready()), V(Ready()), Hold(K(At.parity()), Ma.Xor(M(K(At.parity())), K(1)),
         Sh.Code.if{V(Me()), Ma.Put(0, Ma.Sub(Ma.Add(Counts(), V(Me())), V(Base())), M(K(At.count())), Ma.End()), Owner.end(), Ma.End()})))))))))))
