@@ -145,9 +145,9 @@ def put(p: L.Put, +h: Sz.Heap(), +tail: Bs(), f: Ta.Fits(h, Ta.Put.slices(p)), g
     case L.Put.evict{+ks}:
       M.list(ks, tail)
     case L.Put.say{Ro.Say.begin{+b}}:
-      word.bytes(h, b, tail, g)
+      word.bytes(h, b, tail, Sz.exact.fits(h, b, g))
     case L.Put.say{Ro.Say.response{+b}}:
-      word.bytes(h, b, tail, g)
+      word.bytes(h, b, tail, Sz.exact.fits(h, b, g))
     case L.Put.say{Ro.Say.submit{+t, +x}}:
       no.word(Le(Ro.size(Ro.Say.put(say(L.Put.say{Ro.Say.submit{t, x}}, h), tail)), Put.most(L.Put.say{Ro.Say.submit{t, x}}, Ro.size(tail))), Ro.Say.submit{t, x}, g)
     case L.Put.say{Ro.Say.cancel{+t}}:

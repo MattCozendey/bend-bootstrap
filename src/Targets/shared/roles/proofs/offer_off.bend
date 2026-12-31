@@ -21,6 +21,7 @@ import ../main.bend as Ma
 import ../pays.bend as Py
 import ./slots_table.bend as T
 import ./slots_run.bend as R
+import ./tail_run.bend as Tr
 import ./said_put.bend as Sp
 
 def Pick(b: Bool, x: Nat, y: Nat) -> Nat:
@@ -89,6 +90,13 @@ def mark.does(+d: Nat, +e: Nt.Exp, +c: Nt.Ins, +m: T.Mem(), r: Gc.Regs, +g: Hp.E
               {Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.lt{}, _, Some{Nt.Wd.adr{lim}}), Some{Nt.Wd.num{0n}}, Nt.Exp.op.run(Nt.Op.span{}, _, Some{Nt.Wd.adr{lim}})) == Some{Nt.Wd.num{Carry(d, rs)}} : Maybe<&2, Nt.Wd>};
             carry.pick(Nat.is_lt(p, lim), p, lim, {==}, Sg.fits.less(Nat.sub(p, lim), p, K.sub.le(p, lim), fd))),
           (O.store(m, r2, g, end, 28n, Nt.Wd.num{Carry(d, rs)}, pg, K.le.trans(29n, 32n, end, {==}, le), {==}), next))))))))
+
+# the way ends as that of the rest does
+def mark.ends(+d: Nat, +e: Nt.Exp, +c: Nt.Ins, +m: T.Mem(), r: Gc.Regs, +g: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +le: Gc.Le(32n, end), +ls: T.Mem(), +q: Nat, +fs: R.Funs(), +z: Nt.Res, +he: R.Num(m, r, g, ls, e, d), +hk: R.Num(m, Hp.Regs.keep(r, Nt.Wd.adr{Mark(d, r)}), g, ls, e, d), +fd: {Nt.Nat.fits(Past(d, r)) == True{} : Bool}, +next: Do.Does(c, q, ls, R.St(Nt.Wds.set(m, 28n, Nt.Wd.num{Carry(d, r)}), Hp.Regs.keep(r, Nt.Wd.adr{Mark(d, r)}), g), fs, z), +x9: Nt.Wd, +us9: T.Mem(), +t9: Nt.State, h9: Tr.Ends(c, q, ls, R.St(Nt.Wds.set(m, 28n, Nt.Wd.num{Carry(d, r)}), Hp.Regs.keep(r, Nt.Wd.adr{Mark(d, r)}), g), fs, z, next, x9, us9, t9)) ->
+  Tr.Ends(Ma.Mark.set(e, c), q, ls, R.St(m, r, g), fs, z, mark.does(d, e, c, m, r, g, end, pg, le, ls, q, fs, z, he, hk, fd, next), x9, us9, t9):
+  match r he hk fd next h9:
+    case Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end2, +nx} +he +hk +fd next h9:
+      h9
 
 # The distance and the words of an offer
 # --------------------------------------
@@ -233,3 +241,18 @@ def bad.does(+p: Py.Pays, +c: Nt.Ins, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +end
           (O.store(m1, r, g, end, 38n, Nt.Wd.num{Few(p, e)}, pg, le, {==}),
             mark.does(e, Ma.Low.get(25n), c, m2, r, g, end, pg, K.le.trans(32n, 39n, end, {==}, le), ls, q, fs, z, Sp.low.exp(m2, r, g, end, pg, ls, 25n, e, e26, g2), Sp.low.exp(m2, Regs(p, r, d), g, end, pg, ls, 25n, e, e26, g2),
               Sg.fits.less(Past(e, r), Nat.add(Far(), Gc.Regs.hp(r)), L.le.right(e, Far(), Gc.Regs.hp(r), em), far), next)))))))))))))
+
+# the way ends as that of the rest does
+def bad.ends(+p: Py.Pays, +c: Nt.Ins, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +le: Gc.Le(39n, end), +ls: T.Mem(), +q: Nat, +fs: R.Funs(), +z: Nt.Res, +d: Nat, dist: Dist(p, m, d), sums: Sums(p, Gc.Regs.hp(r)), +next: Do.Does(c, q, ls, R.St(Mem(p, m, r, d), Regs(p, r, d), g), fs, z), +x9: Nt.Wd, +us9: T.Mem(), +t9: Nt.State, h9: Tr.Ends(c, q, ls, R.St(Mem(p, m, r, d), Regs(p, r, d), g), fs, z, next, x9, us9, t9)) ->
+  Tr.Ends(Ma.Dist.bad(p, c), q, ls, R.St(m, r, g), fs, z, bad.does(p, c, m, r, g, end, pg, le, ls, q, fs, z, d, dist, sums, next), x9, us9, t9):
+  match dist sums:
+    case Tuple{+hd, +dm} Tuple{+far, Tuple{+ma, _}}:
+      +e = Next(p, d)
+      +m1 = {Nt.Wds.set(m, 25n, Nt.Wd.num{e}) : T.Mem()}
+      +m2 = {Nt.Wds.set(m1, 38n, Nt.Wd.num{Few(p, e)}) : T.Mem()}
+      +e26 = {K.le.trans(26n, 39n, end, {==}, le) : Gc.Le(26n, end)}
+      +g1 = {Me.get.same(m, 25n, Nt.Wd.num{e}) : {Nt.Mem.get(m1, 25n) == Nt.Wd.num{e} : Nt.Wd}}
+      +g2 = {Equal.trans(Nt.Wd, Nt.Mem.get(m2, 25n), Nt.Mem.get(m1, 25n), Nt.Wd.num{e}, Me.get.other(m1, 38n, 25n, Nt.Wd.num{Few(p, e)}, {==}), g1) : {Nt.Mem.get(m2, 25n) == Nt.Wd.num{e} : Nt.Wd}}
+      +em = {next.le(p, d, dm, ma) : Gc.Le(e, Far())}
+      mark.ends(e, Ma.Low.get(25n), c, m2, r, g, end, pg, K.le.trans(32n, 39n, end, {==}, le), ls, q, fs, z, Sp.low.exp(m2, r, g, end, pg, ls, 25n, e, e26, g2), Sp.low.exp(m2, Regs(p, r, d), g, end, pg, ls, 25n, e, e26, g2),
+        Sg.fits.less(Past(e, r), Nat.add(Far(), Gc.Regs.hp(r)), L.le.right(e, Far(), Gc.Regs.hp(r), em), far), next, x9, us9, t9, h9)

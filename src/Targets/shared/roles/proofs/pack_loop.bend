@@ -37,6 +37,7 @@ import ./row_bytes.bend as Rb
 import ./message_fields.bend as Mf
 import ./message_bytes.bend as Mb
 import ./block_spec.bend as S
+import ./fits_spec.bend as Fi
 import ./said_base.bend as Sb
 import ./said_put.bend as Sp
 import ./said_ask.bend as Sa
@@ -89,7 +90,7 @@ def J1(o: Maybe<&2, Ps.Block>, j: Nat) -> Nat:
 def Made(o: Maybe<&2, Ps.Block>, +x: Fl.Val, +bn: B.Names, +j: Nat, +b0: Nat, +n: T.Mem()) -> Data:
   match o:
     case Some{Ps.Block{+p, +bs}}:
-      Gc.And(Gc.And(By.words(bs, n, p), {B.Body.is(bn, Nil{}, bs) == Some{B.Item.val{S.Val.sent(x)}} : Maybe<&2, B.Item>}), {Nat.add(j, b0) == p : Nat})
+      Gc.And(Gc.And(By.words(bs, n, p), Gc.And({B.Body.is(bn, Nil{}, bs) == Some{B.Item.val{S.Val.sent(x)}} : Maybe<&2, B.Item>}, {Fi.Val.is_own(x) == True{} : Bool})), {Nat.add(j, b0) == p : Nat})
     case None{}:
       Unit
 
@@ -97,7 +98,7 @@ def Stepped(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +bn: B.Names, +b: Nat, +fs: R.
   Gc.Alt(Gc.And({Hp.Lim.is_none(l) == True{} : Bool}, Hp.Ex(Nt.State, s => {run == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res})),
     Hp.Ex(Maybe<&2, Ps.Block>, o => Hp.Ex(Hp.Eng, i => Hp.Ex(Nat, end => Hp.Ex(T.Mem(), n => Hp.Ex(Nt.Wd, w => Hp.Ex(Nat, h => Hp.Ex(Nat, e => Hp.Ex(Nat, p =>
       Gc.And({run == Pp.Pack(b, Nat.add(Pi.Cost(rest, 1n), 1n+kk), w, h, e, p, mid, K1(o, k), n, Hp.Regs.ended(r0, end), i, fs) : Nt.Res}, Gc.And(Pi.Inv(y, l, max, b0, new, old, r0, rest, Con{Note1(o, t, k), ns}, Es1(o, k, es), K1(o, k), J1(o, j), h, e, p, mid, w, n, end, i),
-        Gc.And(Made(o, x, bn, j, b0, n), Gc.And(Ps.Kept(j, b0, m, n), Ah.Keeps(m, new, old, n, new, old))))))))))))))
+        Gc.And(Made(o, x, bn, j, b0, n), Gc.And(Ps.Kept(j, b0, m, n), Ps.Stays(Hp.Regs.free(y, r0), m, new, old, n))))))))))))))
 
 # The writer
 # ----------
@@ -112,9 +113,9 @@ def steps.le(+a: Nat, +b: Nat, +c: Nat, +h: Gc.Le(a, b)) -> Gc.Le(Nat.add(Nat.mu
 
 def step.ready(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +bn: B.Names, +b: Nat, +fs: R.Funs(), +b0: Nat, +new: Lv.Spots(), +old: Lv.Spots(), +r0: Gc.Regs, +kk: Nat, +t: U32, +x: Fl.Val, +rest: Ps.Calls(), +ns: List<&2, Ro.Note>, +es: List<&2, Ro.Entry>, +k: Nat, +j: Nat, +mid: Nat, +m: T.Mem(), +run: Nt.Res,
   +i: Hp.Eng, +end: Nat, +n: T.Mem(), +w: Nt.Wd, +h: Nat, +e: Nat, +p: Nat, +bs: Fs.Bytes(), +er: {run == Pp.Pack(b, Nat.add(Pi.Cost(rest, 1n), 1n+kk), w, h, 5n+e, Nat.add(Nt.Byte.words(By.len(bs)), p), mid, 1n+k, n, Hp.Regs.ended(r0, end), i, fs) : Nt.Res},
-  +ibs: {B.Body.is(bn, Nil{}, bs) == Some{B.Item.val{S.Val.sent(x)}} : Maybe<&2, B.Item>}, +eb: {Nat.add(j, b0) == p : Nat},
+  +ibs: Gc.And({B.Body.is(bn, Nil{}, bs) == Some{B.Item.val{S.Val.sent(x)}} : Maybe<&2, B.Item>}, {Fi.Val.is_own(x) == True{} : Bool}), +eb: {Nat.add(j, b0) == p : Nat},
   nx: Gc.And(Pi.Inv(y, l, max, b0, new, old, r0, rest, Con{Ro.Note.ready{t, U32.from_nat(k)}, ns}, List.append(&2, Ro.Entry, es, [Ps.Entry(p, bs, k)]), 1n+k, Nat.add(Nt.Byte.words(By.len(bs)), j), h, 5n+e, Nat.add(Nt.Byte.words(By.len(bs)), p), mid, w, n, end, i),
-    Gc.And(Gc.And(Ps.Kept(j, b0, m, n), Ah.Keeps(m, new, old, n, new, old)), By.words(bs, n, p)))) -> Stepped(y, l, max, bn, b, fs, b0, new, old, r0, kk, t, x, rest, ns, es, k, j, mid, m, run):
+    Gc.And(Gc.And(Ps.Kept(j, b0, m, n), Ps.Stays(Hp.Regs.free(y, r0), m, new, old, n)), By.words(bs, n, p)))) -> Stepped(y, l, max, bn, b, fs, b0, new, old, r0, kk, t, x, rest, ns, es, k, j, mid, m, run):
   match nx:
     case Tuple{inv, Tuple{two, wd}}:
       Inr{(Some{Ps.Block{p, bs}}, (i, (end, (n, (w, (h, (5n+e, (Nat.add(Nt.Byte.words(By.len(bs)), p), (er, (inv, (((wd, ibs), eb), two)))))))))))}
@@ -127,12 +128,12 @@ def step.wrote(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +
   +ws: Mf.Words(Pi.Row(ns, es), m, 3n+h), +eh: {Nat.add(Mf.len(Mb.Notes.nums(ns)), 3n+h) == mid : Nat}, +eg: {Nat.add(Mf.len(Mb.Entries.nums(es)), mid) == e : Nat}, +hh: Gc.Le(Nat.add(4n+Pi.Cost(rest, 3n), Hp.Regs.free(y, r0)), 3n+h), +he: Gc.Le(Nat.add(5n+Pi.Cost(rest, 5n), e), b0), +eb: {Nat.add(j, b0) == p : Nat}, +fes: Mb.Entries.fits(es),
   +hc: Gc.Le(Nat.add(8n+Pi.Cost(rest, 8n), 1n+Nat.add(Mf.len(Mb.Notes.nums(ns)), Mf.len(Mb.Entries.nums(es)))), Pe.Fields()), +hk: Gc.Le(Nat.add(1n+Pi.Cost(rest, 1n), k), 64n), +pr: Gc.Le(p, end), +sp: Sb.Space(y, l, max, Nat.add(Nat.add(Pw.V(), Pi.Cost(rest, Pw.V())), Nat.add(Pw.Want(), p))),
   +la: Gc.Le(5n+a, Hp.Regs.free(y, r0)), +et: {Nt.Mem.get(m, 2n+a) == Fs.Wd.u32(t) : Nt.Wd}, +good: {Re.Val.is_good(x, Re.Place.value{}) == True{} : Bool}, +hold: Ah.Holds(Re.Tree.of(x), m, new, old, Nt.Mem.get(m, 3n+a)), +worth: Ps.Worth(Nt.Mem.get(m, 4n+a), pw), +dn: Ps.Done(rest, m, new, old, Hp.Regs.free(y, r0), Nt.Mem.get(m, 1n+a)),
-  +qh: Gc.Le(Hp.Regs.free(y, r0), h), +h3: Gc.Le(3n+h, e), +e5: Gc.Le(5n+e, b0), +bp: Gc.Le(b0, p), +ep: Gc.Le(e, p), +qp: Gc.Le(Hp.Regs.free(y, r0), p), +two: Gc.Le(2n, p), +i: Hp.Eng, +end2: Nat, +live: Hp.Live(y, l, max, Hp.Regs.ended(r0, end2), i, new, old), +want: Gc.Le(Nat.add(Pw.Want(), p), end2), +run: Nt.Res,
+  +qh: Gc.Le(Hp.Regs.free(y, r0), h), +h3: Gc.Le(3n+h, e), +e5: Gc.Le(5n+e, b0), +bp: Gc.Le(b0, p), +ep: Gc.Le(e, p), +qp: Gc.Le(Hp.Regs.free(y, r0), p), +two: Gc.Le(2n, p), +i: Hp.Eng, +end2: Nat, +up2: Gc.Le(Gc.Regs.end(r0), end2), +live: Hp.Live(y, l, max, Hp.Regs.ended(r0, end2), i, new, old), +want: Gc.Le(Nat.add(Pw.Want(), p), end2), +run: Nt.Res,
   go: @+v: Nt.Wd -> @+mb: T.Mem() -> @+z: Nt.Res -> {Pw.Writer(Wk.Code.block(b), Nat.add(Pi.Cost(rest, 1n), 1n+kk), p, Pw.Most(pw), Pw.Mem(m, p, Nt.Mem.get(m, 3n+a)), Hp.Regs.ended(r0, end2), i, fs) == Nt.Res.ret{v, R.St(mb, Hp.Regs.ended(r0, end2), i)} : Nt.Res} -> Do.Does(Pp.After(b), Nat.add(Pi.Cost(rest, 1n), 1n+kk), Pp.Locs(a, u, 3n+h, e, p, mid, k, v), R.St(mb, Hp.Regs.ended(r0, end2), i), fs, z) -> {run == z : Nt.Res},
-  +k0: Ah.Keeps(m, new, old, Pw.Mem(m, p, Nt.Mem.get(m, 3n+a)), new, old), o: S.Wrote(Some{B.Item.val{S.Val.sent(x)}}, Pr.Bn(nm, us), Nil{}, Pw.Mem(m, p, Nt.Mem.get(m, 3n+a)), new, old, Hp.Regs.ended(r0, end2), i, p, 1n+Pw.Most(pw), Pw.Writer(Wk.Code.block(b), Nat.add(Pi.Cost(rest, 1n), 1n+kk), p, Pw.Most(pw), Pw.Mem(m, p, Nt.Mem.get(m, 3n+a)), Hp.Regs.ended(r0, end2), i, fs))) ->
+  +k0: Ah.Keeps(m, new, old, Pw.Mem(m, p, Nt.Mem.get(m, 3n+a)), new, old), own: Pw.Owned(x, Pw.Writer(Wk.Code.block(b), Nat.add(Pi.Cost(rest, 1n), 1n+kk), p, Pw.Most(pw), Pw.Mem(m, p, Nt.Mem.get(m, 3n+a)), Hp.Regs.ended(r0, end2), i, fs)), o: S.Wrote(Some{B.Item.val{S.Val.sent(x)}}, Pr.Bn(nm, us), Nil{}, Pw.Mem(m, p, Nt.Mem.get(m, 3n+a)), new, old, Hp.Regs.ended(r0, end2), i, p, 1n+Pw.Most(pw), Pw.Writer(Wk.Code.block(b), Nat.add(Pi.Cost(rest, 1n), 1n+kk), p, Pw.Most(pw), Pw.Mem(m, p, Nt.Mem.get(m, 3n+a)), Hp.Regs.ended(r0, end2), i, fs))) ->
   Stepped(y, l, max, Pr.Bn(nm, us), b, fs, b0, new, old, r0, kk, t, x, rest, ns, es, k, j, mid, m, run):
-  match o:
-    case Tuple{+mb, Tuple{Tuple{+sb0, +kb0}, Inl{+er}}}:
+  match own o:
+    case _ Tuple{+mb, Tuple{Tuple{+sb0, +kb0}, Inl{+er}}}:
       +q = {Nat.add(Pi.Cost(rest, 1n), 1n+kk) : Nat}
       +q0 = Hp.Regs.free(y, r0)
       +r2 = Hp.Regs.ended(r0, end2)
@@ -148,12 +149,12 @@ def step.wrote(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +
       +pr2 = {K.le.trans(p, Nat.add(Pw.Want(), p), end2, L.le.up(Pw.Want(), p), want) : Gc.Le(p, end2)}
       +ht = {Equal.trans(Nt.Wd, Nt.Mem.get(mb, 2n+a), Nt.Mem.get(m, 2n+a), Fs.Wd.u32(t), Ot.below.get(p, m, mb, 2n+a, K.le.trans(3n+a, 5n+a, p, L.le.up(2n, 3n+a), ap), sb), et) : {Nt.Mem.get(mb, 2n+a) == Fs.Wd.u32(t) : Nt.Wd}}
       +dn2 = {(%Equal.sym(Nt.Wd, w, Nt.Mem.get(m, 1n+a), Ot.below.get(p, m, mb, 1n+a, K.le.trans(2n+a, 5n+a, p, L.le.up(3n, 2n+a), ap), sb)) : Ps.Done(rest, m, new, old, q0, _); dn) : Ps.Done(rest, m, new, old, q0, w)}
-      +nx = {Pi.none.next(y, fine, l, max, b0, new, old, r0, fit, t, rest, ns, es, k, j, h, e, p, mid, w, m, mb, end2, i, live, sb, kb, ws, eh, eg, hh, he, eb, fes, hc, hk, pr2, sp, dn2) :
-        Gc.And(Pi.Inv(y, l, max, b0, new, old, r0, rest, Con{Ro.Note.none{t}, ns}, es, k, j, 1n+h, e, p, mid, w, Pp.None.mem(mb, 1n+h, t), end2, i), Gc.And(Ps.Kept(j, b0, m, Pp.None.mem(mb, 1n+h, t)), Ah.Keeps(m, new, old, Pp.None.mem(mb, 1n+h, t), new, old)))}
+      +nx = {Pi.none.next(y, fine, l, max, b0, new, old, r0, fit, t, rest, ns, es, k, j, h, e, p, mid, w, m, mb, end2, i, live, sb, kb, ws, eh, eg, hh, he, eb, fes, hc, hk, up2, pr2, sp, dn2) :
+        Gc.And(Pi.Inv(y, l, max, b0, new, old, r0, rest, Con{Ro.Note.none{t}, ns}, es, k, j, 1n+h, e, p, mid, w, Pp.None.mem(mb, 1n+h, t), end2, i), Gc.And(Ps.Kept(j, b0, m, Pp.None.mem(mb, 1n+h, t)), Ps.Stays(Hp.Regs.free(y, r0), m, new, old, Pp.None.mem(mb, 1n+h, t))))}
       Inr{(None{}, (i, (end2, (Pp.None.mem(mb, 1n+h, t), (w, (1n+h, (e, (p, (go(Nt.Wd.none{}, mb, Pp.Pack(b, q, w, 1n+h, e, p, mid, k, Pp.None.mem(mb, 1n+h, t), r2, i, fs), er, Pp.none.does(b, t, a, u, h, e, p, mid, k, mb, r2, i, end2, pg2, cap2, ah, K.le.trans(3n+h, e, end2, h3, K.le.trans(e, p, end2, ep, pr2)), ht, q, fs)),
-        (L.fst(Pi.Inv(y, l, max, b0, new, old, r0, rest, Con{Ro.Note.none{t}, ns}, es, k, j, 1n+h, e, p, mid, w, Pp.None.mem(mb, 1n+h, t), end2, i), Gc.And(Ps.Kept(j, b0, m, Pp.None.mem(mb, 1n+h, t)), Ah.Keeps(m, new, old, Pp.None.mem(mb, 1n+h, t), new, old)), nx),
-          (Unit{}, L.snd(Pi.Inv(y, l, max, b0, new, old, r0, rest, Con{Ro.Note.none{t}, ns}, es, k, j, 1n+h, e, p, mid, w, Pp.None.mem(mb, 1n+h, t), end2, i), Gc.And(Ps.Kept(j, b0, m, Pp.None.mem(mb, 1n+h, t)), Ah.Keeps(m, new, old, Pp.None.mem(mb, 1n+h, t), new, old)), nx))))))))))))}
-    case Tuple{+mb, Tuple{Tuple{+sb0, +kb0}, Inr{Tuple{+bs, Tuple{+er, Tuple{+wd, Tuple{+wl, +ibs}}}}}}}:
+        (L.fst(Pi.Inv(y, l, max, b0, new, old, r0, rest, Con{Ro.Note.none{t}, ns}, es, k, j, 1n+h, e, p, mid, w, Pp.None.mem(mb, 1n+h, t), end2, i), Gc.And(Ps.Kept(j, b0, m, Pp.None.mem(mb, 1n+h, t)), Ps.Stays(Hp.Regs.free(y, r0), m, new, old, Pp.None.mem(mb, 1n+h, t))), nx),
+          (Unit{}, L.snd(Pi.Inv(y, l, max, b0, new, old, r0, rest, Con{Ro.Note.none{t}, ns}, es, k, j, 1n+h, e, p, mid, w, Pp.None.mem(mb, 1n+h, t), end2, i), Gc.And(Ps.Kept(j, b0, m, Pp.None.mem(mb, 1n+h, t)), Ps.Stays(Hp.Regs.free(y, r0), m, new, old, Pp.None.mem(mb, 1n+h, t))), nx))))))))))))}
+    case +own Tuple{+mb, Tuple{Tuple{+sb0, +kb0}, Inr{Tuple{+bs, Tuple{+er, Tuple{+wd, Tuple{+wl, +ibs}}}}}}}:
       +q = {Nat.add(Pi.Cost(rest, 1n), 1n+kk) : Nat}
       +q0 = Hp.Regs.free(y, r0)
       +r2 = Hp.Regs.ended(r0, end2)
@@ -179,8 +180,8 @@ def step.wrote(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +
       +n = Pp.Ready.mem(mb, h, e, t, p, By.len(bs), k)
       step.ready(y, l, max, Pr.Bn(nm, us), b, fs, b0, new, old, r0, kk, t, x, rest, ns, es, k, j, mid, m, run, i, end2, n, w, h, e, p, bs,
         go(Nt.Wd.num{By.len(bs)}, mb, Pp.Pack(b, q, w, h, 5n+e, Nat.add(c, p), mid, 1n+k, n, r2, i, fs), er, Pp.ready.does(b, t, a, u, h, e, p, mid, k, By.len(bs), mb, r2, i, end2, pg2, cap2, ah, h3, K.le.trans(5n+e, b0, end2, e5, K.le.trans(b0, p, end2, bp, pr2)), pc, ht, fl,
-          Sp.fits.few(1n+k, 65n, k64, ({==}, {==})), Sp.fits.few(k, 64n, k64, ({==}, {==})), q, fs)), ibs, eb,
-        Pi.ready.next(y, fine, l, max, b0, new, old, r0, fit, t, rest, ns, es, k, j, h, e, p, mid, w, m, mb, end2, i, live, sb, kb, ws, eh, eg, hh, he, eb, fes, hc, hk, sp, dn2, bs, c, {==}, cv, K.le.trans(Nat.add(c, p), 1n+Nat.add(c, p), end2, L.le.up(1n, Nat.add(c, p)), pc), f8, fl, wd))
+          Sp.fits.few(1n+k, 65n, k64, ({==}, {==})), Sp.fits.few(k, 64n, k64, ({==}, {==})), q, fs)), (ibs, Pw.owned.yes(x, Pw.Writer(Wk.Code.block(b), Nat.add(Pi.Cost(rest, 1n), 1n+kk), p, Pw.Most(pw), Pw.Mem(m, p, Nt.Mem.get(m, 3n+a)), Hp.Regs.ended(r0, end2), i, fs), By.len(bs), R.St(mb, Hp.Regs.ended(r0, end2), i), er, own)), eb,
+        Pi.ready.next(y, fine, l, max, b0, new, old, r0, fit, t, rest, ns, es, k, j, h, e, p, mid, w, m, mb, end2, i, live, sb, kb, ws, eh, eg, hh, he, eb, fes, hc, hk, sp, dn2, bs, c, {==}, cv, up2, K.le.trans(Nat.add(c, p), 1n+Nat.add(c, p), end2, L.le.up(1n, Nat.add(c, p)), pc), f8, fl, wd))
 
 # There is memory, or not
 # -----------------------
@@ -192,7 +193,7 @@ def step.alt(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b:
   +ws: Mf.Words(Pi.Row(ns, es), m, 3n+h), +eh: {Nat.add(Mf.len(Mb.Notes.nums(ns)), 3n+h) == mid : Nat}, +eg: {Nat.add(Mf.len(Mb.Entries.nums(es)), mid) == e : Nat}, +hh: Gc.Le(Nat.add(4n+Pi.Cost(rest, 3n), Hp.Regs.free(y, r0)), 3n+h), +he: Gc.Le(Nat.add(5n+Pi.Cost(rest, 5n), e), b0), +eb: {Nat.add(j, b0) == p : Nat}, +fes: Mb.Entries.fits(es),
   +hc: Gc.Le(Nat.add(8n+Pi.Cost(rest, 8n), 1n+Nat.add(Mf.len(Mb.Notes.nums(ns)), Mf.len(Mb.Entries.nums(es)))), Pe.Fields()), +hk: Gc.Le(Nat.add(1n+Pi.Cost(rest, 1n), k), 64n), +pr: Gc.Le(p, end), +sp: Sb.Space(y, l, max, Nat.add(Nat.add(Pw.V(), Pi.Cost(rest, Pw.V())), Nat.add(Pw.Want(), p))),
   +la: Gc.Le(5n+a, Hp.Regs.free(y, r0)), +et: {Nt.Mem.get(m, 2n+a) == Fs.Wd.u32(t) : Nt.Wd}, +good: {Re.Val.is_good(x, Re.Place.value{}) == True{} : Bool}, +hold: Ah.Holds(Re.Tree.of(x), m, new, old, Nt.Mem.get(m, 3n+a)), +worth: Ps.Worth(Nt.Mem.get(m, 4n+a), pw), +dn: Ps.Done(rest, m, new, old, Hp.Regs.free(y, r0), Nt.Mem.get(m, 1n+a)),
-  +qh: Gc.Le(Hp.Regs.free(y, r0), h), +h3: Gc.Le(3n+h, e), +e5: Gc.Le(5n+e, b0), +bp: Gc.Le(b0, p), +ep: Gc.Le(e, p), +qp: Gc.Le(Hp.Regs.free(y, r0), p), +two: Gc.Le(2n, p), +i: Hp.Eng, +end2: Nat, +live: Hp.Live(y, l, max, Hp.Regs.ended(r0, end2), i, new, old),
+  +qh: Gc.Le(Hp.Regs.free(y, r0), h), +h3: Gc.Le(3n+h, e), +e5: Gc.Le(5n+e, b0), +bp: Gc.Le(b0, p), +ep: Gc.Le(e, p), +qp: Gc.Le(Hp.Regs.free(y, r0), p), +two: Gc.Le(2n, p), +i: Hp.Eng, +end2: Nat, +up2: Gc.Le(Gc.Regs.end(r0), end2), +live: Hp.Live(y, l, max, Hp.Regs.ended(r0, end2), i, new, old),
   alt: Gc.Alt(Gc.And(Gc.Le(Nat.add(Pw.Want(), p), end2), {En.Ensure(Nat.add(Pi.Cost(rest, 1n), 1n+kk), Nat.add(Pw.Want(), p), m, Hp.Regs.ended(r0, end), g, fs) == Nt.Res.ret{Nt.Wd.num{0n}, R.St(m, Hp.Regs.ended(r0, end2), i)} : Nt.Res}),
       Gc.And({Hp.Lim.is_none(l) == True{} : Bool}, {En.Ensure(Nat.add(Pi.Cost(rest, 1n), 1n+kk), Nat.add(Pw.Want(), p), m, Hp.Regs.ended(r0, end), g, fs) == Nt.Res.ret{Nt.Wd.none{}, R.St(m, Hp.Regs.ended(r0, end2), i)} : Nt.Res}))) ->
   Stepped(y, l, max, Pr.Bn(nm, us), b, fs, b0, new, old, r0, kk, t, x, rest, ns, es, k, j, mid, m, Pp.Pack(b, 1n+Nat.add(Pi.Cost(rest, 1n), 1n+kk), Nt.Wd.ptr{Nt.Cell.frame{}, False{}, a, u}, 3n+h, e, p, mid, k, m, Hp.Regs.ended(r0, end), g, fs)):
@@ -218,9 +219,10 @@ def step.alt(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b:
       +wr = {Pw.value.wrote(y, fine, l, max, Wk.Code.block(b), fs, nm, o, linked, nf, us, x, v3, good, m, r0, r2, i, end2, En.ended.end(r0, end2), new, old, live, fit, p, qp, hold, Pw.Most(pw), hkw, want, q,
           K.le.trans(S.Steps(1n+Pw.Most(pw), nm), S.Steps(Pw.V(), nm), q, steps.le(1n+Pw.Most(pw), Pw.V(), Ns.Names.count(nm), hkw), K.le.trans(S.Steps(Pw.V(), nm), kk, q, k2, kq))) :
         Gc.And(S.Wrote(Some{B.Item.val{S.Val.sent(x)}}, Pr.Bn(nm, us), Nil{}, Pw.Mem(m, p, v3), new, old, r2, i, p, 1n+Pw.Most(pw), Pw.Writer(Wk.Code.block(b), Nat.add(Pi.Cost(rest, 1n), 1n+kk), p, Pw.Most(pw), Pw.Mem(m, p, Nt.Mem.get(m, 3n+a)), Hp.Regs.ended(r0, end2), i, fs)), Ah.Keeps(m, new, old, Pw.Mem(m, p, v3), new, old))}
-      step.wrote(y, fine, l, max, b, fs, nm, o, linked, nf, us, b0, new, old, r0, fit, fp, fe, ft, fz, ff, fw, kk, k1, k2, k3, t, x, pw, rest, ns, es, k, j, h, e, p, mid, m, end, g, a, u, live0, ws, eh, eg, hh, he, eb, fes, hc, hk, pr, sp, la, et, good, hold, worth, dn, qh, h3, e5, bp, ep, qp, two, i, end2, live, want, Pp.Pack(b, 1n+Nat.add(Pi.Cost(rest, 1n), 1n+kk), Nt.Wd.ptr{Nt.Cell.frame{}, False{}, a, u}, 3n+h, e, p, mid, k, m, Hp.Regs.ended(r0, end), g, fs),
+      step.wrote(y, fine, l, max, b, fs, nm, o, linked, nf, us, b0, new, old, r0, fit, fp, fe, ft, fz, ff, fw, kk, k1, k2, k3, t, x, pw, rest, ns, es, k, j, h, e, p, mid, m, end, g, a, u, live0, ws, eh, eg, hh, he, eb, fes, hc, hk, pr, sp, la, et, good, hold, worth, dn, qh, h3, e5, bp, ep, qp, two, i, end2, up2, live, want, Pp.Pack(b, 1n+Nat.add(Pi.Cost(rest, 1n), 1n+kk), Nt.Wd.ptr{Nt.Cell.frame{}, False{}, a, u}, 3n+h, e, p, mid, k, m, Hp.Regs.ended(r0, end), g, fs),
         +v => +mb => +z => ew => next => Do.fun.run(Wk.Fun.pack(b), q, Pp.Args(Nt.Wd.ptr{Nt.Cell.frame{}, False{}, a, u}, 3n+h, e, p, mid, k), R.St(m, r, g), fs, z, fp, {==},
           Inr{({==}, ([Nt.Wd.adr{Nat.add(Pw.Want(), p)}], (Nt.Wd.num{0n}, (R.St(m, r2, i), (Sw.plus.exp(p, Pw.Want(), fa), (er,
             Inr{({==}, Pw.most.does(Wk.Code.block(b), Pp.After(b), a, u, 3n+h, e, p, mid, k, pw, m, r2, i, end2, pg2, cap2, K.le.trans(5n+a, q0, p, la, qp), two, want, worth, q, fs, z, v, mb, ew, next))}))))))}),
         L.snd(S.Wrote(Some{B.Item.val{S.Val.sent(x)}}, Pr.Bn(nm, us), Nil{}, Pw.Mem(m, p, v3), new, old, r2, i, p, 1n+Pw.Most(pw), Pw.Writer(Wk.Code.block(b), Nat.add(Pi.Cost(rest, 1n), 1n+kk), p, Pw.Most(pw), Pw.Mem(m, p, Nt.Mem.get(m, 3n+a)), Hp.Regs.ended(r0, end2), i, fs)), Ah.Keeps(m, new, old, Pw.Mem(m, p, v3), new, old), wr),
+        Pw.value.own(y, fine, l, max, Wk.Code.block(b), fs, nm, o, linked, nf, us, x, v3, good, m, r0, r2, i, end2, En.ended.end(r0, end2), new, old, live, fit, p, qp, hold, Pw.Most(pw), hkw, want, q, K.le.trans(S.Steps(1n+Pw.Most(pw), nm), S.Steps(Pw.V(), nm), q, steps.le(1n+Pw.Most(pw), Pw.V(), Ns.Names.count(nm), hkw), K.le.trans(S.Steps(Pw.V(), nm), kk, q, k2, kq))),
         L.fst(S.Wrote(Some{B.Item.val{S.Val.sent(x)}}, Pr.Bn(nm, us), Nil{}, Pw.Mem(m, p, v3), new, old, r2, i, p, 1n+Pw.Most(pw), Pw.Writer(Wk.Code.block(b), Nat.add(Pi.Cost(rest, 1n), 1n+kk), p, Pw.Most(pw), Pw.Mem(m, p, Nt.Mem.get(m, 3n+a)), Hp.Regs.ended(r0, end2), i, fs)), Ah.Keeps(m, new, old, Pw.Mem(m, p, v3), new, old), wr))

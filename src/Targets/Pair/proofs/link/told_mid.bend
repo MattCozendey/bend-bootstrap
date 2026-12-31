@@ -32,7 +32,9 @@ import ./told_law.bend as Tl
 import ./told_names.bend as Na
 import ./told_seat.bend as Se
 import ./told_stand.bend as Sd
+import ./told_small.bend as Sm
 import ./told.bend as To
+import ./told_any.bend as An
 import ./pair_state.bend as Ps
 import ./pair_parts.bend as Pp
 
@@ -276,10 +278,10 @@ def ask.stays(last: Ro.Last, +f: R.Fix, -u: Ro.Talk, +y: R.Fix, k: Tl.Closed(las
 # ------------------
 
 # the message ps of w gave this link and this heap. N: what comes after it
-def Got(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +w: L.Who, +ps: List<&2, Tl.Piece>, x: Tl.Now, N: Nn.Talks()) -> Type:
+def Got(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +w: L.Who, +ps: List<&2, Tl.Piece>, +last: Ro.Last, x: Tl.Now, N: Nn.Talks()) -> Type:
   match x:
     case Tl.Now{+m, Ne.Heap{+names, +bs}}:
-      Sigma<Ro.Talk, v => N(v) & {Ro.Talk.lent(v) == Tl.lends(ps, Ro.Talk.lent(Pp.pick(w, a, b))) : List<&2, Ro.Spot>} & Sigma<I.Items(), d => Sigma<I.Ranks(), g => Sigma<I.Ranks(), h => Sigma<I.Ranks(), o => Ps.Mid(then(f, m, d, g, h, o, names, bs), Pp.put.one(w, a, v), Pp.put.two(w, b, v))>>>>>
+      Sigma<Ro.Talk, v => N(v) & Sm.Stays(w, last, R.Fix.l0(f), m) & {Ro.Talk.lent(v) == Tl.lends(ps, Ro.Talk.lent(Pp.pick(w, a, b))) : List<&2, Ro.Spot>} & Sigma<I.Items(), d => Sigma<I.Ranks(), g => Sigma<I.Ranks(), h => Sigma<I.Ranks(), o => Ps.Mid(then(f, m, d, g, h, o, names, bs), Pp.put.one(w, a, v), Pp.put.two(w, b, v))>>>>>
 
 # what holds before it, but for the tokens and for what is asked
 def Before(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk) -> Data:
@@ -287,7 +289,7 @@ def Before(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk) -> Data:
     K.P2({W.wait(R.Fix.t(f)) == Ro.Wait.none{} : Ro.Wait}, K.P2({I.asked(R.Fix.l0(f)) == Nil{} : L.Us()}, Ln.Speaks(Sl.first(f, a), L.Side.user(L.Link.side(R.Fix.l0(f), L.Who.one{})))))))))
 
 def after.one(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +ps: List<&2, Tl.Piece>, +last: Ro.Last, x: Tl.Now, -next: Nn.Talks(), hb: Before(f, a, b), e: K.P2({L.Link.ask(R.Fix.l0(f)) == None{} : Maybe<&2, L.Body>}, K.P2({W.asked(a) == W.asked(R.Fix.t(f)) : List<&2, I.Bs()>}, {W.rest(a) == W.rest(R.Fix.t(f)) : List<&2, I.Bs()>})),
-  h: Tl.Told(Sd.seen(f, L.Who.one{}, R.Fix.main(f), a), ps, last, x, next)) -> Got(f, a, b, L.Who.one{}, ps, x, next):
+  h: Tl.Told(Sd.seen(f, L.Who.one{}, R.Fix.main(f), a), ps, last, x, next)) -> Got(f, a, b, L.Who.one{}, ps, last, x, next):
   match x hb e h:
     case Tl.Now{+m, Ne.Heap{+names, +bs}} Tuple{+st, Tuple{+em, Tuple{_, Tuple{Tuple{_, sb}, Tuple{+et, Tuple{+ek, _}}}}}} Tuple{+e0, Tuple{+ea, +er}} Tuple{+v, Tuple{+d, Tuple{+h1, Tuple{+o, Tuple{+g, Tuple{n, Tuple{le, Tuple{tk, Tuple{cl, Tuple{+s, Tuple{+aw, Tuple{+wt, Tuple{+mv0, Tuple{+wl, +re}}}}}}}}}}}}}}:
       +w = {L.Who.one{} : L.Who}
@@ -296,15 +298,16 @@ def after.one(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +ps: List<&2, Tl.Piece>, +las
       +y = {R.Fix{R.Fix.r(f), R.Fix.main(f), v, m, w, d, g, h1, o, R.Fix.ns(f), names, bs} : R.Fix}
       +z = {stands(f, w, R.Fix.main(f), v, m, d, g, h1, o, names, bs, {==}, mv, s, st) : Sl.Stands(then(f, m, d, g, h1, o, names, bs))}
       +as = {moved.aside(f, w, m, d, bs, mv) : Se.Aside(l, m, w)}
-      Tuple{v, Tuple{n, Tuple{le, Tuple{d, Tuple{g, Tuple{h1, Tuple{o,
+      +f1 = {Sd.seen(f, w, R.Fix.main(f), a) : R.Fix}
+      Sm.closed(last, f1, y, Got(f, a, b, w, ps, last, Tl.Now{m, Ne.Heap{names, bs}}, next), cl, ua => cl1 => Tuple{v, Tuple{n, Tuple{Tuple{Se.cap.eq(l, m, w, as), Tuple{wl, Sm.quiet(last, l, m, e0, ua)}}, Tuple{le, Tuple{d, Tuple{g, Tuple{h1, Tuple{o,
         Tuple{Tuple{tk, Tuple{z, Tuple{Equal.trans(Bool, R.Fix.main(f), L.Link.main(l), L.Link.main(m), em, Equal.sym(Bool, L.Link.main(m), L.Link.main(l), Se.main.eq(l, m, w, as))),
           Tuple{(%Equal.sym(Bool, I.s.dead(m, w), False{}, Sd.awake.dead(m, w, aw)) : Su.Fa(R.Fix.main(f) && _); K.and.f(R.Fix.main(f))),
             Tuple{self(m, d, w, v, aw, stands.talks(y, s), wt), other(f, w, L.Who.two{}, m, d, g, h1, o, names, bs, b, Unit{}, {==}, mv, z, sb)}}}}},
         Tuple{Tuple{et, Tuple{Equal.trans(L.Us(), I.asked(m), I.asked(l), Nil{}, Se.asked.eq(l, m, w, as), ek), (%Equal.sym(Say(), L.Side.user(L.Link.side(m, w)), None{}, wl) : Ln.Speaks(Sl.first(then(f, m, d, g, h1, o, names, bs), v), _); Unit{})}},
-          owes.one(last, f, a, v, m, d, g, h1, o, names, bs, aw, wl, wt, et, e0, ea, Equal.trans(List<&2, I.Bs()>, W.rest(v), W.rest(a), W.rest(R.Fix.t(f)), re, er), cl)}}}}}}}}}
+          owes.one(last, f, a, v, m, d, g, h1, o, names, bs, aw, wl, wt, et, e0, ea, Equal.trans(List<&2, I.Bs()>, W.rest(v), W.rest(a), W.rest(R.Fix.t(f)), re, er), cl1)}}}}}}}}}})
 
 def after.two(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +ps: List<&2, Tl.Piece>, +last: Ro.Last, x: Tl.Now, -next: Nn.Talks(), hb: Before(f, a, b), ow: Ps.Owes(f, a, L.Link.ask(R.Fix.l0(f))),
-  h: Tl.Told(Sd.seen(f, L.Who.two{}, False{}, b), ps, last, x, next)) -> Got(f, a, b, L.Who.two{}, ps, x, next):
+  h: Tl.Told(Sd.seen(f, L.Who.two{}, False{}, b), ps, last, x, next)) -> Got(f, a, b, L.Who.two{}, ps, last, x, next):
   match x hb h:
     case Tl.Now{+m, Ne.Heap{+names, +bs}} Tuple{+st, Tuple{+em, Tuple{+nd, Tuple{Tuple{sa, _}, Tuple{+et, Tuple{+ek, +sp}}}}}} Tuple{+v, Tuple{+d, Tuple{+h1, Tuple{+o, Tuple{+g, Tuple{n, Tuple{le, Tuple{tk, Tuple{cl, Tuple{+s, Tuple{+aw, Tuple{+wt, Tuple{+mv0, _}}}}}}}}}}}}}:
       +w = {L.Who.two{} : L.Who}
@@ -317,13 +320,13 @@ def after.two(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +ps: List<&2, Tl.Piece>, +las
       +fb = {moved.bytes(f, w, m, d, bs, mv) : Ev.Every(j => Tc.Few(T.Bytes(), Tr.Tree.get(~T.Bytes(), R.Fix.b(f), j), Tr.Tree.get(~T.Bytes(), bs, j)))}
       +eq = {ask.stays(last, f, b, y, cl) : {L.Link.ask(m) == L.Link.ask(l) : Maybe<&2, L.Body>}}
       +k = {L.Side.user(L.Link.side(l, L.Who.one{})) : Say()}
-      Tuple{v, Tuple{n, Tuple{le, Tuple{d, Tuple{g, Tuple{h1, Tuple{o,
+      Tuple{v, Tuple{n, Tuple{Tuple{Se.cap.eq(l, m, w, as), Tuple{Se.user.eq(l, m, L.Who.one{}, vs), Tuple{eq, Se.wait.eq(l, m, L.Who.one{}, vs)}}}, Tuple{le, Tuple{d, Tuple{g, Tuple{h1, Tuple{o,
         Tuple{Tuple{tk, Tuple{z, Tuple{Equal.trans(Bool, R.Fix.main(f), L.Link.main(l), L.Link.main(m), em, Equal.sym(Bool, L.Link.main(m), L.Link.main(l), Se.main.eq(l, m, w, as))),
           Tuple{(%Equal.sym(Bool, I.s.dead(m, L.Who.one{}), I.s.dead(l, L.Who.one{}), Se.dead.eq(l, m, L.Who.one{}, vs)) : Su.Fa(R.Fix.main(f) && _); nd),
             Tuple{other(f, w, L.Who.one{}, m, d, g, h1, o, names, bs, a, Unit{}, {==}, mv, z, sa), self(m, d, w, v, aw, stands.talks(y, s), wt)}}}}},
         Tuple{Tuple{et, Tuple{Equal.trans(L.Us(), I.asked(m), I.asked(l), Nil{}, Se.asked.eq(l, m, w, as), ek), (%Equal.sym(Say(), L.Side.user(L.Link.side(m, L.Who.one{})), k, Se.user.eq(l, m, L.Who.one{}, vs)) : Ln.Speaks(Sl.first(then(f, m, d, g, h1, o, names, bs), a), _);
             speaks(k, f, a, m, d, g, h1, o, names, bs, Sd.word.bytes(k, R.Fix.b(f), bs, +j => +e => Sd.word.zero(f, st, j, e), fb), sp))}},
-          (%Equal.sym(Maybe<&2, L.Body>, L.Link.ask(m), L.Link.ask(l), eq) : Ps.Owes(then(f, m, d, g, h1, o, names, bs), a, _); owes.stay(L.Link.ask(l), f, a, m, d, g, h1, o, names, bs, vs, eq, fb, ow))}}}}}}}}}
+          (%Equal.sym(Maybe<&2, L.Body>, L.Link.ask(m), L.Link.ask(l), eq) : Ps.Owes(then(f, m, d, g, h1, o, names, bs), a, _); owes.stay(L.Link.ask(l), f, a, m, d, g, h1, o, names, bs, vs, eq, fb, ow))}}}}}}}}}}
 
 # The message
 # -----------
@@ -357,35 +360,35 @@ def mains.one(+f: R.Fix, +a: Ro.Talk, e: {R.Fix.main(f) == L.Link.main(R.Fix.l0(
 def mains.two(+f: R.Fix, +b: Ro.Talk) -> Rc.Mains(Sd.seen(f, L.Who.two{}, False{}, b)):
   Equal.sym(Bool, L.Link.main(R.Fix.l0(f)) && False{}, False{}, K.and.f(L.Link.main(R.Fix.l0(f))))
 
-def one.at(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +m: Tl.Message, -next: Nn.Talks(), +hr: Pp.Ran(R.Fix.l0(f), L.Who.one{}), +room: Tl.Room(Tl.now(m, R.Fix.l0(f), L.Who.one{}, Sl.heap(f))), h: Tl.Right(m, R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), a, next),
+def one.at(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +m: Tl.Message, -next: Nn.Talks(), +hr: Sd.Ran(R.Fix.l0(f), L.Who.one{}), +room: Tl.Room(Tl.now(m, R.Fix.l0(f), L.Who.one{}, Sl.heap(f))), h: Tl.Right(m, R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), a, next),
   tk: Tk.Tokens(R.Fix.r(f), R.Fix.l0(f), R.Fix.d(f)), +hb: Before(f, a, b), +st: Sl.Stands(f), +em: {R.Fix.main(f) == L.Link.main(R.Fix.l0(f)) : Bool}, +sa: Sd.Sat(R.Fix.l0(f), R.Fix.d(f), L.Who.one{}, a), +hq: {W.wait(a) == Ro.Wait.none{} : Ro.Wait}, +hu: Tl.Wordless(R.Fix.l0(f), L.Who.one{}),
-  o: K.P2({L.Link.ask(R.Fix.l0(f)) == None{} : Maybe<&2, L.Body>}, W.Asked(R.Fix.l0(f), a, R.Fix.t(f)))) -> Got(f, a, b, L.Who.one{}, Tl.Message.ps(m), Tl.now(m, R.Fix.l0(f), L.Who.one{}, Sl.heap(f)), next):
+  o: K.P2({L.Link.ask(R.Fix.l0(f)) == None{} : Maybe<&2, L.Body>}, W.Asked(R.Fix.l0(f), a, R.Fix.t(f)))) -> Got(f, a, b, L.Who.one{}, Tl.Message.ps(m), Tl.Message.last(m), Tl.now(m, R.Fix.l0(f), L.Who.one{}, Sl.heap(f)), next):
   match o:
     case Tuple{+e0, +as}:
       after.one(f, a, b, Tl.Message.ps(m), Tl.Message.last(m), Tl.now(m, R.Fix.l0(f), L.Who.one{}, Sl.heap(f)), next, hb, Tuple{e0, heard(R.Fix.l0(f), a, R.Fix.t(f), hu, as)},
-        To.told(Sd.seen(f, L.Who.one{}, R.Fix.main(f), a), m, next, mains.one(f, a, em), Sd.stands(f, L.Who.one{}, R.Fix.main(f), a, st, K.p2.fst(Ta.Talks(R.Fix.l0(f), R.Fix.d(f), L.Who.one{}, a), So(I.is.waiting(I.s.runs(R.Fix.l0(f), L.Who.one{}), L.Side.wait(L.Link.side(R.Fix.l0(f), L.Who.one{})), W.wait(a), W.open(a), R.Fix.l0(f))), sa)),
+        An.told(Sd.seen(f, L.Who.one{}, R.Fix.main(f), a), m, next, mains.one(f, a, em), Sd.stands(f, L.Who.one{}, R.Fix.main(f), a, st, K.p2.fst(Ta.Talks(R.Fix.l0(f), R.Fix.d(f), L.Who.one{}, a), So(I.is.waiting(I.s.runs(R.Fix.l0(f), L.Who.one{}), L.Side.wait(L.Link.side(R.Fix.l0(f), L.Who.one{})), W.wait(a), W.open(a), R.Fix.l0(f))), sa)),
           Sd.ran(f, L.Who.one{}, R.Fix.main(f), a, Unit{}, hr, hu, hq, Sd.awake.out(f, st)), ask.none(m, R.Fix.l0(f), e0), tk, room, h))
 
 # LAW: role one spoke
-def one(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +m: Tl.Message, -next: Nn.Talks(), h0: Tk.Tokens(R.Fix.r(f), R.Fix.l0(f), R.Fix.d(f)) & Before(f, a, b) & Ps.Owes(f, a, L.Link.ask(R.Fix.l0(f))), +hr: Pp.Ran(R.Fix.l0(f), L.Who.one{}), +room: Tl.Room(Tl.now(m, R.Fix.l0(f), L.Who.one{}, Sl.heap(f))),
-  h: Tl.Right(m, R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), a, next)) -> Got(f, a, b, L.Who.one{}, Tl.Message.ps(m), Tl.now(m, R.Fix.l0(f), L.Who.one{}, Sl.heap(f)), next):
+def one(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +m: Tl.Message, -next: Nn.Talks(), h0: Tk.Tokens(R.Fix.r(f), R.Fix.l0(f), R.Fix.d(f)) & Before(f, a, b) & Ps.Owes(f, a, L.Link.ask(R.Fix.l0(f))), +hr: Sd.Ran(R.Fix.l0(f), L.Who.one{}), +room: Tl.Room(Tl.now(m, R.Fix.l0(f), L.Who.one{}, Sl.heap(f))),
+  h: Tl.Right(m, R.Fix.r(f), R.Fix.main(f), R.Fix.ns(f), a, next)) -> Got(f, a, b, L.Who.one{}, Tl.Message.ps(m), Tl.Message.last(m), Tl.now(m, R.Fix.l0(f), L.Who.one{}, Sl.heap(f)), next):
   match h0:
     case Tuple{tk, Tuple{Tuple{+st, Tuple{+em, Tuple{+nd, Tuple{Tuple{+sa, +sb}, Tuple{+et, Tuple{+ek, +sp}}}}}}, ow}}:
       +s = {Sd.sat(R.Fix.l0(f), R.Fix.d(f), L.Who.one{}, a, hr, sa) : Sd.Sat(R.Fix.l0(f), R.Fix.d(f), L.Who.one{}, a)}
       +hq = {Sd.rests(R.Fix.l0(f), R.Fix.d(f), L.Who.one{}, a, hr, s) : {W.wait(a) == Ro.Wait.none{} : Ro.Wait}}
       one.at(f, a, b, m, next, hr, room, h, tk, Tuple{st, Tuple{em, Tuple{nd, Tuple{Tuple{sa, sb}, Tuple{et, Tuple{ek, sp}}}}}}, st, em, s, hq, Sd.word.one(L.Side.user(L.Link.side(R.Fix.l0(f), L.Who.one{})), Sl.first(f, a), sp, hq), Sd.owes.none(L.Link.ask(R.Fix.l0(f)), f, a, hq, ow))
 
-def two.at(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +m: Tl.Message, -next: Nn.Talks(), +hr: Pp.Ran(R.Fix.l0(f), L.Who.two{}), +room: Tl.Room(Tl.now(m, R.Fix.l0(f), L.Who.two{}, Sl.heap(f))), h: Tl.Quiet(m, R.Fix.l0(f)) & Tl.Right(m, R.Fix.r(f), False{}, R.Fix.ns(f), b, next),
-  tk: Tk.Tokens(R.Fix.r(f), R.Fix.l0(f), R.Fix.d(f)), +hb: Before(f, a, b), +st: Sl.Stands(f), +sb: Sd.Sat(R.Fix.l0(f), R.Fix.d(f), L.Who.two{}, b), ow: Ps.Owes(f, a, L.Link.ask(R.Fix.l0(f)))) -> Got(f, a, b, L.Who.two{}, Tl.Message.ps(m), Tl.now(m, R.Fix.l0(f), L.Who.two{}, Sl.heap(f)), next):
+def two.at(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +m: Tl.Message, -next: Nn.Talks(), +hr: Sd.Ran(R.Fix.l0(f), L.Who.two{}), +room: Tl.Room(Tl.now(m, R.Fix.l0(f), L.Who.two{}, Sl.heap(f))), h: Tl.Quiet(m, R.Fix.l0(f)) & Tl.Right(m, R.Fix.r(f), False{}, R.Fix.ns(f), b, next),
+  tk: Tk.Tokens(R.Fix.r(f), R.Fix.l0(f), R.Fix.d(f)), +hb: Before(f, a, b), +st: Sl.Stands(f), +sb: Sd.Sat(R.Fix.l0(f), R.Fix.d(f), L.Who.two{}, b), ow: Ps.Owes(f, a, L.Link.ask(R.Fix.l0(f)))) -> Got(f, a, b, L.Who.two{}, Tl.Message.ps(m), Tl.Message.last(m), Tl.now(m, R.Fix.l0(f), L.Who.two{}, Sl.heap(f)), next):
   match h:
     case Tuple{qu, h1}:
       after.two(f, a, b, Tl.Message.ps(m), Tl.Message.last(m), Tl.now(m, R.Fix.l0(f), L.Who.two{}, Sl.heap(f)), next, hb, ow,
-        To.told(Sd.seen(f, L.Who.two{}, False{}, b), m, next, mains.two(f, b), Sd.stands(f, L.Who.two{}, False{}, b, st, K.p2.fst(Ta.Talks(R.Fix.l0(f), R.Fix.d(f), L.Who.two{}, b), So(I.is.waiting(I.s.runs(R.Fix.l0(f), L.Who.two{}), L.Side.wait(L.Link.side(R.Fix.l0(f), L.Who.two{})), W.wait(b), W.open(b), R.Fix.l0(f))), sb)),
+        An.told(Sd.seen(f, L.Who.two{}, False{}, b), m, next, mains.two(f, b), Sd.stands(f, L.Who.two{}, False{}, b, st, K.p2.fst(Ta.Talks(R.Fix.l0(f), R.Fix.d(f), L.Who.two{}, b), So(I.is.waiting(I.s.runs(R.Fix.l0(f), L.Who.two{}), L.Side.wait(L.Link.side(R.Fix.l0(f), L.Who.two{})), W.wait(b), W.open(b), R.Fix.l0(f))), sb)),
           Sd.ran(f, L.Who.two{}, False{}, b, Unit{}, hr, Sd.word.two(f, st), Sd.rests(R.Fix.l0(f), R.Fix.d(f), L.Who.two{}, b, hr, sb), Sd.awake.out(f, st)), qu, tk, room, h1))
 
 # LAW: role two spoke
-def two(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +m: Tl.Message, -next: Nn.Talks(), h0: Tk.Tokens(R.Fix.r(f), R.Fix.l0(f), R.Fix.d(f)) & Before(f, a, b) & Ps.Owes(f, a, L.Link.ask(R.Fix.l0(f))), +hr: Pp.Ran(R.Fix.l0(f), L.Who.two{}), +room: Tl.Room(Tl.now(m, R.Fix.l0(f), L.Who.two{}, Sl.heap(f))),
-  h: Tl.Right(m, R.Fix.r(f), False{}, R.Fix.ns(f), b, next)) -> Got(f, a, b, L.Who.two{}, Tl.Message.ps(m), Tl.now(m, R.Fix.l0(f), L.Who.two{}, Sl.heap(f)), next):
+def two(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +m: Tl.Message, -next: Nn.Talks(), h0: Tk.Tokens(R.Fix.r(f), R.Fix.l0(f), R.Fix.d(f)) & Before(f, a, b) & Ps.Owes(f, a, L.Link.ask(R.Fix.l0(f))), +hr: Sd.Ran(R.Fix.l0(f), L.Who.two{}), +room: Tl.Room(Tl.now(m, R.Fix.l0(f), L.Who.two{}, Sl.heap(f))),
+  h: Tl.Right(m, R.Fix.r(f), False{}, R.Fix.ns(f), b, next)) -> Got(f, a, b, L.Who.two{}, Tl.Message.ps(m), Tl.Message.last(m), Tl.now(m, R.Fix.l0(f), L.Who.two{}, Sl.heap(f)), next):
   match h0:
     case Tuple{tk, Tuple{Tuple{+st, Tuple{+em, Tuple{+nd, Tuple{Tuple{+sa, +sb}, Tuple{+et, Tuple{+ek, +sp}}}}}}, ow}}:
       two.at(f, a, b, m, next, hr, room, ask.never(m, f, b, next, h), tk, Tuple{st, Tuple{em, Tuple{nd, Tuple{Tuple{sa, sb}, Tuple{et, Tuple{ek, sp}}}}}}, st, Sd.sat(R.Fix.l0(f), R.Fix.d(f), L.Who.two{}, b, hr, sb), ow)

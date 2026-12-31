@@ -66,11 +66,11 @@ def fix(e: Env, +t: Ro.Talk, +l: L.Link, h: Heap(), +d: I.Items(), +g: I.Ranks()
 
 # in a step. t: the talk of the outside, a, b: those of the roles
 def Good(+e: Env, +t: Ro.Talk, +l: L.Link, +h: Heap(), +a: Ro.Talk, +b: Ro.Talk) -> Type:
-  Sigma<I.Items(), d => Sigma<I.Ranks(), g => Sigma<I.Ranks(), z => Sigma<I.Ranks(), o => Ps.Mid(fix(e, t, l, h, d, g, z, o), a, b) & Ps.Small(Env.d(e), l)>>>>
+  Sigma<I.Items(), d => Sigma<I.Ranks(), g => Sigma<I.Ranks(), z => Sigma<I.Ranks(), o => Ps.Mid(fix(e, t, l, h, d, g, z, o), a, b) & Ps.Sized(Env.d(e), h, l)>>>>
 
 # between two steps
 def Begin(+e: Env, +t: Ro.Talk, +l: L.Link, +h: Heap(), +a: Ro.Talk, +b: Ro.Talk) -> Type:
-  Sigma<I.Items(), d => Sigma<I.Ranks(), g => Sigma<I.Ranks(), z => Sigma<I.Ranks(), o => Ps.Start(fix(e, t, l, h, d, g, z, o), a, b) & Ps.Small(Env.d(e), l)>>>>
+  Sigma<I.Items(), d => Sigma<I.Ranks(), g => Sigma<I.Ranks(), z => Sigma<I.Ranks(), o => Ps.Start(fix(e, t, l, h, d, g, z, o), a, b) & Ps.Sized(Env.d(e), h, l)>>>>
 
 # there is a number left for the next call, and for the next body
 def Free(+l: L.Link, +h: Heap()) -> Data:

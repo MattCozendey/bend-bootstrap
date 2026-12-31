@@ -24,8 +24,16 @@ import ../../../../../Compiler/Select/proofs/done_loop.bend as Do
 import ../closed.bend as Cl
 
 # the numbers of the helpers: labels, pairs, lists and flat arrays. None starts a collection
+def Runs() -> Cl.Us():
+  [1n, 2n, 3n, 18n, 20n, 40n, 41n, 69n, 70n, 71n, 72n, 73n, 74n, 75n, 76n, 77n, 78n, 79n, 80n, 81n, 82n, 83n, 84n, 85n, 86n, 87n, 88n, 89n, 90n, 91n, 96n, 99n, 100n, 102n, 104n, 105n, 106n, 107n, 108n, 109n, 110n]
+
+# and of the function that Rt.norm goes on with
 def Us() -> Cl.Us():
-  [1n, 2n, 3n, 18n, 19n, 20n, 40n, 41n, 69n, 70n, 71n, 72n, 73n, 74n, 75n, 76n, 77n, 78n, 79n, 80n, 81n, 82n, 83n, 84n, 85n, 86n, 87n, 88n, 89n, 90n, 91n, 96n, 99n, 100n, 102n, 104n, 105n, 106n, 107n, 108n, 109n, 110n]
+  Con{19n, Runs()}
+
+def runs.in(+u: Nat, h: Cl.T(Cl.has(Runs(), u))) -> Cl.T(Cl.has(Us(), u)):
+  %Equal.sym(Bool, Cl.has(Runs(), u), True{}, h) : {Bool.or(Nat.is_eq(19n, u), _) == True{} : Bool}
+  K.or.t(Nat.is_eq(19n, u))
 
 # a list that has them
 def Some.funs() -> Cl.Funs():

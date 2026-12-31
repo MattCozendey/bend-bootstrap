@@ -8,14 +8,26 @@ def So(b: Bool) -> Data:
   {b == True{} : Bool}
 
 type Px is Data:
-  Px{runs: Bool, is_dead: Bool, user: Maybe<&2, Ro.Say<L.Body>>, asks: Bool}
+  Px{runs: Bool, is_dead: Bool, user: Maybe<&2, Ro.Say<L.Body>>, asks: L.Wait}
+
+# a wait without the calls that can end it now
+def bare(x: L.Wait) -> L.Wait:
+  match x:
+    case L.Wait.named{cs, _}:
+      L.Wait.named{cs, Nil{}}
+    case L.Wait.any{}:
+      L.Wait.any{}
+    case L.Wait.none{}:
+      L.Wait.none{}
+    case L.Wait.user{}:
+      L.Wait.user{}
 
 def px(s: L.Side) -> Px:
   match s:
     case L.Side{_, _, _, _, _, wait, _, _, _, user, _, _, runs, is_dead}:
-      Px{runs, is_dead, user, I.is_user(wait)}
+      Px{runs, is_dead, user, bare(wait)}
 
-def with.asks(x: Px, b: Bool) -> Px:
+def with.asks(x: Px, b: L.Wait) -> Px:
   match x:
     case Px{r, d, u, _}:
       Px{r, d, u, b}
@@ -47,12 +59,12 @@ def set(l: L.Link, w: L.Who, -s: L.Side, e: {px(s) == px(L.Link.side(l, w)) : Px
       Equal.trans(Pk, Pk{px(one), px(two), px(s), L.Side.is_idle(s)}, Pk{px(one), px(two), px(out), L.Side.is_idle(s)}, Pk{px(one), px(two), px(out), L.Side.is_idle(out)}, Equal.cong(Px, Pk, z => Pk{px(one), px(two), z, L.Side.is_idle(s)}, px(s), px(out), e),
         Equal.cong(Bool, Pk, z => Pk{px(one), px(two), px(out), z}, L.Side.is_idle(s), L.Side.is_idle(out), i))
 
-def px.wait(s: L.Side, -y: L.Wait) -> {px(L.Side.with_wait(s, y)) == with.asks(px(s), I.is_user(y)) : Px}:
+def px.wait(s: L.Side, -y: L.Wait) -> {px(L.Side.with_wait(s, y)) == with.asks(px(s), bare(y)) : Px}:
   match s:
     case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       {==}
 
-def px.asks(s: L.Side) -> {with.asks(px(s), I.is_user(L.Side.wait(s))) == px(s) : Px}:
+def px.asks(s: L.Side) -> {with.asks(px(s), bare(L.Side.wait(s))) == px(s) : Px}:
   match s:
     case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       {==}
@@ -78,7 +90,7 @@ def wait.near(x: L.Wait, +l: L.Link, +w: L.Who, +e: {L.Side.wait(L.Link.side(l, 
     case L.Wait.named{+cs, +wake} +e:
       +s = {L.Link.side(l, w) : L.Side}
       +y = {L.Wait.named{cs, L.Calls.near(wake, l, w)} : L.Wait}
-      set(l, w, L.Side.with_wait(s, y), Equal.trans(Px, px(L.Side.with_wait(s, y)), with.asks(px(s), False{}), px(s), px.wait(s, y), (%e : {with.asks(px(s), I.is_user(_)) == px(s) : Px}; px.asks(s))), idle.wait(s, y))
+      set(l, w, L.Side.with_wait(s, y), Equal.trans(Px, px(L.Side.with_wait(s, y)), with.asks(px(s), L.Wait.named{cs, Nil{}}), px(s), px.wait(s, y), (%e : {with.asks(px(s), bare(_)) == px(s) : Px}; px.asks(s))), idle.wait(s, y))
     case L.Wait.any{} _:
       self(l)
     case L.Wait.none{} _:
@@ -163,7 +175,7 @@ def out(x: L.Line, +b: Bool) -> On(L.Line.link(x), Out.link(L.Line.out(x, b))):
 def pc(c: Tc.CalmSide) -> Px:
   match c:
     case Tc.CalmSide{_, _, wait, _, _, user, runs, is_dead}:
-      Px{runs, is_dead, user, I.is_user(wait)}
+      Px{runs, is_dead, user, bare(wait)}
 
 def of.calm(c: Tc.Calm, w: L.Who) -> Px:
   match c w:
@@ -257,7 +269,12 @@ def Px.user(x: Px) -> Maybe<&2, Ro.Say<L.Body>>:
 def Px.asks(x: Px) -> Bool:
   match x:
     case Px{_, _, _, a}:
-      a
+      I.is_user(a)
+
+def Px.names(x: Px) -> L.Us():
+  match x:
+    case Px{_, _, _, a}:
+      I.Wait.names(a)
 
 def runs.is(s: L.Side) -> {Px.runs(px(s)) == L.Side.runs(s) : Bool}:
   match s:
@@ -276,7 +293,24 @@ def user.is(s: L.Side) -> {Px.user(px(s)) == L.Side.user(s) : Maybe<&2, Ro.Say<L
 
 def asks.is(s: L.Side) -> {Px.asks(px(s)) == I.is_user(L.Side.wait(s)) : Bool}:
   match s:
-    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+    case L.Side{_, _, _, _, _, L.Wait.named{_, _}, _, _, _, _, _, _, _, _}:
+      {==}
+    case L.Side{_, _, _, _, _, L.Wait.any{}, _, _, _, _, _, _, _, _}:
+      {==}
+    case L.Side{_, _, _, _, _, L.Wait.none{}, _, _, _, _, _, _, _, _}:
+      {==}
+    case L.Side{_, _, _, _, _, L.Wait.user{}, _, _, _, _, _, _, _, _}:
+      {==}
+
+def names.is(s: L.Side) -> {Px.names(px(s)) == I.Wait.names(L.Side.wait(s)) : L.Us()}:
+  match s:
+    case L.Side{_, _, _, _, _, L.Wait.named{_, _}, _, _, _, _, _, _, _, _}:
+      {==}
+    case L.Side{_, _, _, _, _, L.Wait.any{}, _, _, _, _, _, _, _, _}:
+      {==}
+    case L.Side{_, _, _, _, _, L.Wait.none{}, _, _, _, _, _, _, _, _}:
+      {==}
+    case L.Side{_, _, _, _, _, L.Wait.user{}, _, _, _, _, _, _, _, _}:
       {==}
 
 def runs.eq(+l: L.Link, +m: L.Link, +w: L.Who, e: Same(l, m, w)) -> {I.s.runs(m, w) == I.s.runs(l, w) : Bool}:
@@ -298,3 +332,8 @@ def asks.eq(+l: L.Link, +m: L.Link, +w: L.Who, e: Same(l, m, w)) -> {I.is_user(L
   %asks.is(L.Link.side(m, w)) : {_ == I.is_user(L.Side.wait(L.Link.side(l, w))) : Bool}
   %asks.is(L.Link.side(l, w)) : {Px.asks(px(L.Link.side(m, w))) == _ : Bool}
   Equal.cong(Px, Bool, z => Px.asks(z), px(L.Link.side(m, w)), px(L.Link.side(l, w)), e)
+
+def names.eq(+l: L.Link, +m: L.Link, +w: L.Who, e: Same(l, m, w)) -> {I.Wait.names(L.Side.wait(L.Link.side(m, w))) == I.Wait.names(L.Side.wait(L.Link.side(l, w))) : L.Us()}:
+  %names.is(L.Link.side(m, w)) : {_ == I.Wait.names(L.Side.wait(L.Link.side(l, w))) : L.Us()}
+  %names.is(L.Link.side(l, w)) : {Px.names(px(L.Link.side(m, w))) == _ : L.Us()}
+  Equal.cong(Px, L.Us(), z => Px.names(z), px(L.Link.side(m, w)), px(L.Link.side(l, w)), e)
