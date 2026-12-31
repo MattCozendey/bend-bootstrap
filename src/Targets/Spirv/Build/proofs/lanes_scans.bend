@@ -139,10 +139,28 @@ def Turn.law() -> Type:
     Fit(two, fp) -> Order(lo, hi, base, end) -> At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, v, s, k) -> From(vs, S.Cpu{pc, fp, alt, sp, acc}) -> N.Bulk(two, vs, v, ws, u) -> S.Vars.cpu(ws, d1) ->
       After(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, s, k, d1, u) & Ts.Else(v, u, fp, Rel(two), lo, hi, base, end)
 
+def Zeros(n: Nat) -> Vs():
+  match n:
+    case 0n:
+      Nil{}
+    case 1n+p:
+      Con{0, Zeros(p)}
+
+# the own variables of the lane
+def Owns(+two: Nat) -> Vs():
+  Me.With(U32, Me.With(U32, Zeros(60n), G.Rel(), Ma.Vars.count(), Rel(two)), G.On(), Ma.Vars.count(), 1)
+
+def Runs(+vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers) -> Data:
+  {R.Run(G.Group.turn(), 0, 0, vs, v) == Some{Me.St{ws, u}} : R.End()}
+
+# there is a turn with a mark, also with these own variables of the lane
+def Went(+two: Nat, +vs: Vs(), +v: Mm.Buffers) -> Data:
+  Hp.Ex(Vs(), ws => Hp.Ex(Mm.Buffers, u => Gc.And(N.Bulk(two, vs, v, ws, u), Gc.And(Hp.Ex(S.Cpu, d1 => S.Vars.cpu(ws, d1)), Hp.Ex(Vs(), ys => Runs(Gt.Lane.vars(vs, Owns(two)), v, Gt.Lane.vars(ws, ys), u))))))
+
 # FACT goes: there is such a turn
 def Goes.law() -> Type:
   @+n: Lr.Nums -> @+two: Nat -> @+lo: Nat -> @+hi: Nat -> @+base: Nat -> @+end: Nat -> @+e: Ps.Pass -> @+pc: U32 -> @+fp: U32 -> @+alt: U32 -> @+sp: U32 -> @+acc: U32 -> @+v: Mm.Buffers -> @+s: Ts.Kept -> @+k: Nat -> @+vs: Vs() ->
-    Fit(two, fp) -> Order(lo, hi, base, end) -> At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, v, s, k) -> From(vs, S.Cpu{pc, fp, alt, sp, acc}) -> Hp.Ex(Vs(), ws => Hp.Ex(Mm.Buffers, u => Gc.And(N.Bulk(two, vs, v, ws, u), Hp.Ex(S.Cpu, d1 => S.Vars.cpu(ws, d1)))))
+    Fit(two, fp) -> Order(lo, hi, base, end) -> At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, v, s, k) -> From(vs, S.Cpu{pc, fp, alt, sp, acc}) -> Went(two, vs, v)
 
 # A lane with more variables
 # --------------------------
@@ -235,13 +253,6 @@ def any(c: Sh.Code, +k: U32, +i: U32, +vs: Vs(), +more: Vs(), +v: Mm.Buffers, +w
       any.pick(U32.is_eq(i, k), Me.Code.run(a, 0, k, i, vs, v), Me.Code.run(d, 0, k, U32.inc(i), vs, v), Me.St{ws, u}, a, d, U32.inc(i), k, i, Gt.Lane.vars(vs, more), v, ws, u, run,
         g => any(a, k, i, vs, more, v, ws, u, g), g => any(d, k, U32.inc(i), vs, more, v, ws, u, g))
 
-def Zeros(n: Nat) -> Vs():
-  match n:
-    case 0n:
-      Nil{}
-    case 1n+p:
-      Con{0, Zeros(p)}
-
 def All() -> Vs():
   Zeros(87n)
 
@@ -255,9 +266,6 @@ def size(xs: Vs()) -> Size(Gt.Lane.vars(xs, All())):
     case Con{_, +rest}:
       +n = List.length(&2, U32, Gt.Lane.vars(rest, All()))
       K.le.lt(U32.to_nat(G.Vars()), 1n+n, K.le.succ(1n+U32.to_nat(G.Vars()), n, K.lt.le(U32.to_nat(G.Vars()), n, size(rest))))
-
-def Runs(+vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers) -> Data:
-  {R.Run(G.Group.turn(), 0, 0, vs, v) == Some{Me.St{ws, u}} : R.End()}
 
 # One machine
 # -----------
@@ -421,10 +429,6 @@ def turn() -> Turn.law():
 # FACT goes
 # ---------
 
-# the own variables of the lane
-def Owns(+two: Nat) -> Vs():
-  Me.With(U32, Me.With(U32, Zeros(60n), G.Rel(), Ma.Vars.count(), Rel(two)), G.On(), Ma.Vars.count(), 1)
-
 def owns(+two: Nat) -> Gc.And(N.More.has(Owns(two), G.On(), 1), Gc.And(N.More.has(Owns(two), G.Rel(), Rel(two)), Gc.And(N.More.has(Owns(two), G.Goes(), 0), N.More.has(Owns(two), G.Again(), 0)))):
   ({==}, ({==}, ({==}, {==})))
 
@@ -479,13 +483,10 @@ def cpu.some(+ws: Vs(), a: Bs.Some.at(ws, Ma.Pc(), 0), b: Bs.Some.at(ws, Ma.Fp()
 def cpu.there(+ws: Vs(), +l: {List.length(&2, U32, ws) == 28n : Nat}) -> Hp.Ex(S.Cpu, d1 => S.Vars.cpu(ws, d1)):
   cpu.some(ws, there(ws, U32.to_nat(Ma.Pc()), Ma.Pc(), {==}, l, {==}), there(ws, U32.to_nat(Ma.Fp()), Ma.Fp(), {==}, l, {==}), there(ws, U32.to_nat(Ma.Alt()), Ma.Alt(), {==}, l, {==}), there(ws, U32.to_nat(Ma.Sp()), Ma.Sp(), {==}, l, {==}), there(ws, U32.to_nat(Ma.Acc()), Ma.Acc(), {==}, l, {==}))
 
-def Went(+two: Nat, +vs: Vs(), +v: Mm.Buffers) -> Data:
-  Hp.Ex(Vs(), ws => Hp.Ex(Mm.Buffers, u => Gc.And(N.Bulk(two, vs, v, ws, u), Hp.Ex(S.Cpu, d1 => S.Vars.cpu(ws, d1)))))
-
 def goes.cut(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +full: Gt.Full(vs), +pc: U32, +z: S.Control.is(v, 0, 0), +hp: S.Vars.has(vs, Ma.Pc(), pc), +mk: {Me.Read(v, 3, pc) == Some{189} : Mu()}, +zs: Vs(), +u: Mm.Buffers, +r: Runs(Gt.Lane.vars(vs, Owns(two)), v, zs, u), h: Cut(28n, zs)) -> Went(two, vs, v):
   (+ws, (+ys, (+e, +l))) = h
   (ws, (u, ((Owns(two), (ys, ((z, (pc, (189, (hp, (mk, ({==}, {==})))))), (owns(two), (Equal.trans(Nat, List.length(&2, U32, ws), 28n, List.length(&2, U32, vs), l, Equal.sym(Nat, List.length(&2, U32, vs), 28n, full.len(vs, full))),
-    (%e : Runs(Gt.Lane.vars(vs, Owns(two)), v, _, u); r)))))), cpu.there(ws, l))))
+    (%e : Runs(Gt.Lane.vars(vs, Owns(two)), v, _, u); r)))))), (cpu.there(ws, l), (ys, (%e : Runs(Gt.Lane.vars(vs, Owns(two)), v, _, u); r))))))
 
 def goes.next(+n: Lr.Nums, +two: Nat, +q: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +v: Mm.Buffers, +s: Ts.Kept, +k: Nat, +vs: Vs(), +full: Gt.Full(vs), +z: S.Control.is(v, 0, 0), +hp: S.Vars.has(vs, Ma.Pc(), pc), +mk: {Me.Read(v, 3, pc) == Some{189} : Mu()}, +left: U32, +run: U32,
   h: Tn.Nexts(n, q, fp, Rel(two), pc, lo, hi, base, end, e, Gt.Lane.vars(vs, Owns(two)), v, left, run, s, k)) -> Went(two, vs, v):
@@ -966,7 +967,7 @@ def finish.after(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: N
       (Con{Act.bulk{S.Cpu{U32.add(pc, 4), fp, alt, sp, acc}, u}, Nil{}}, (u, (Unit{}, (((vs, (ws, (fr, (b, (%ez : S.Vars.cpu(ws, _); c))))), ({==}, {==})), o))))
 
 def finish.next(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +s: Ts.Kept, +j: Nat, +k: Nat, +l: Nat, +vs: Vs(), +fit: Fit(two, fp), +ord: Order(lo, hi, base, end), +fr: From.two(two, vs, S.Cpu{pc, fp, alt, sp, acc}), +jk: Li.Le(j, k), +le: Li.Le(Ts.Kept.left(s), l), +a: At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, v, s, j), ih: Fewer(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, k), again: Again(l, n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, k), h: Went(two, vs, v)) -> Finish(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v):
-  (+ws, (+u, (+b, (+d1, +c)))) = h
+  (+ws, (+u, (+b, ((+d1, +c), _)))) = h
   finish.after(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, s, j, k, l, vs, ws, d1, u, b, c, fr, jk, le, ih, again, after.of(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, s, j, d1, u, turn.open(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, s, j, vs, ws, u, d1, fit, ord, a, from.one(two, vs, S.Cpu{pc, fp, alt, sp, acc}, fr), b, c)))
 
 def two.vars(+two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32) -> From.two(two, S.Cpu.vars(S.Cpu{pc, fp, alt, sp, acc}, Gu.U(two)), S.Cpu{pc, fp, alt, sp, acc}):

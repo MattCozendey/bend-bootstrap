@@ -141,7 +141,7 @@ def Firm(+top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +lo: Nat, +hi: Nat, +x
 # One turn
 # --------
 
-def goes(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +gs: Ss.Ws(), +pg: Nat, +max: Nat, +lo: Nat, +hi: Nat, +x: Nat, +end: Nat, +e: Ps.Pass, +k: Nat, +i: Nat, +v: Mm.Buffers, +vs: Sc.Vs(), +fr: Sc.From(vs, Bf.Cpu(pc, top, cs, bank, acc)), f: Firm(top, cs, bank, lo, hi, x, end), h: Mid(n, top, cs, bank, most, pc, acc, gs, pg, max, lo, hi, x, end, e, k, i, v)) -> Hp.Ex(Sc.Vs(), ws => Hp.Ex(Mm.Buffers, u => Gc.And(N.Bulk(Nat.double(top), vs, v, ws, u), Hp.Ex(S.Cpu, d1 => S.Vars.cpu(ws, d1))))):
+def goes(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +gs: Ss.Ws(), +pg: Nat, +max: Nat, +lo: Nat, +hi: Nat, +x: Nat, +end: Nat, +e: Ps.Pass, +k: Nat, +i: Nat, +v: Mm.Buffers, +vs: Sc.Vs(), +fr: Sc.From(vs, Bf.Cpu(pc, top, cs, bank, acc)), f: Firm(top, cs, bank, lo, hi, x, end), h: Mid(n, top, cs, bank, most, pc, acc, gs, pg, max, lo, hi, x, end, e, k, i, v)) -> Sc.Went(Nat.double(top), vs, v):
   (_, (_, (+ord, (+fit, _)))) = f
   (+s, (_, (+a, _))) = h
   Sc.goes()(n)(Nat.double(top))(lo)(hi)(x)(end)(e)(pc)(U32.from_nat(Ss.Slot(cs, top, bank)))(U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)))(U32.from_nat(Fr.Depth(cs)))(acc)(v)(s)(k)(vs)(fit)(ord)(a)(fr)
