@@ -1,13 +1,12 @@
 CUT.LAW OF steps.bend: the cases, and the lemma for each (track codec). [is]: proven; [me]: to prove here; [open]: nobody has it
 The state: Main.cuts. The role runs the cut g of the frame f on the value v; the source program gives v to f; the offer of f has the value y, which waits in a slot.
- 1 no steps, or too few        Ends.more. [me] from 2, 4 and 6
- 2 g asks for room, no room    collect_here.cuts [is]: too few steps, no more memory (Gives.up), or the same Main.cuts with room, and then 3
- 3 g has room                  the first code of g goes on with its body. g is an ordinary function (Cu.Homes.role), so Fun.of and not Fun.site; that it is found by its name: role_fine, built [is, to be joined: me]
- 4 the body of g               any/sim_block.plain.body, any/sim_round [is] for the functions of a role: wrong, stuck, too few steps, no memory, or the next call d.   [open] SINCE: that the heap at d has the low words, the slots,
-                               the bottom frame, Reg.from and the mark of the heap before. Is.call says only that some heap has the words of d
- 5 which call d is             cut_way.comes [is], from cut_way.answer.follows: d is the hook with the frame that the cut pushed on top, and the source gives a value w, like y, to this frame after 1 + m steps. cut_way.not.wrong [is]: the
-                               cut is never wrong. TRAP: Stays of hook_source.bend (both get stuck) does not say that the cut does not come to the hook, whose block is stuck in Flow too. Its lemma `stays` holds for any blocks;
-                               with no blocks at all the hook would be wrong and not stuck. So Follow of cut_way.bend has it for all blocks
- 6 the hook                    main_answer.answer [is]: it gives y from the slot, frees the slot, and Main.runs holds with Now.give{w}: 1 step
- 7 the end                     cut_hook.hooked [is]: from the hook, with 6, to Main.next: Fuel, Far.less and Mines.right; the place is 1 + m steps further
-The premise "the value of the offer is a term": NOT owed. Offer.gives has it as its first part. So Kinds.law is no premise; Safe.law is one.
+ 1 no steps, or too few        Ends.more: cut_step.bend few.big [is]
+ 2 g asks for room, no room    collect_here.cuts, joined in cut_step.bend enter, asked, after [is]
+ 3 g has room                  cut_role.bend main [is]: a main has the cut g under its name, as a block in Flow and as the function that Select makes of it; hook [is]: it has Fun.answer under the name of the hook
+ 4 the body of g               any/sim_block.plain.body, joined in cut_step.bend roomed, ended [is]. What the main keeps up to the next call: since_here.bend [is], from Since of any/since.bend
+ 5 which call d is             cut_way.comes, cut_way.not.wrong [is]
+ 6 the hook                    main_answer.answer [is]
+ 7 the end                     cut_hook.hooked [is]
+The join, in the text of Cut.law: cut_law.bend wasm, spirv [is, small book]. Its only premise is Safe.law, four times (a function is used once). cut_done.bend: with no premise, from run_safe.bend.
+The steps: Cs.Big(r) of cut_step.bend: Gc.Steps(max) + 9 + the number of the slots.
+For Main.block.law: since_here.bend (keeps, same, marked), cut_step.bend (run.at and asks.at: the test for room of a function in a main), collect_here.runs.
