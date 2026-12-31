@@ -1,24 +1,5 @@
 Main on WASM against the ordinary program, exact instructions, and the offers. today = df61b716. Columns after "rule": one number changed.
-final = the tuning of this branch: first 0, work 16384, most 2^24, least 32, small 12, gain 4. The other columns have small 10; xstress: distance 64, every value taken.
-
-today work   even 8 3560 7        right offers 33 none 0 ord 156427751 main 56116579 -64.13% helper 97713637
-today work   chain 40 1000 12     right offers 1 none 0 ord 6700642 main 553557 -91.74% helper 6538098
-today work   four 3 1500 16       right offers 5 none 0 ord 15913386 main 8614674 -45.87% helper 7123150
-today keep   6 20 7               right offers 2 none 0 ord 387274 main 570431 +47.29% helper 114605
-today keep   8 10 6               right offers 3 none 0 ord 867450 main 1936303 +123.22% helper 495373
-today keep   10 6 7               right offers 6 none 0 ord 2376410 main 10360287 +335.96% helper 2308706
-today keep   12 4 7               right offers 15 none 1 ord 9345581 main 61843946 +561.75% helper 5477062
-today share  rounds 8 200 300 7   right offers 1 none 0 ord 4392827 main 4493816 +2.30% helper 187156
-today share  rounds 11 100 300 7  right offers 2 none 0 ord 2959829 main 4164116 +40.69% helper 1481204
-today share  given 14 0 20000 7   right offers 0 none 0 ord 1247843 main 1248128 +0.02% helper 0
-today share  taken 14 0 20000 7   right offers 1 none 1 ord 626308 main 631014 +0.75% helper 2795374
-today gives  d3 k8 w100           right offers 1 none 1 ord 35674513 main 35843806 +0.47% helper 17521366
-today gives  d4 k10 w40           right offers 1 none 1 ord 127161246 main 127960540 +0.63% helper 60836780
-today gives  d3 k12 w20           right offers 1 none 1 ord 143022094 main 144690293 +1.17% helper 66030878
-today takes  d3 k8 w100           right offers 0 none 0 ord 35963690 main 36010694 +0.13% helper 0
-today takes  d4 k10 w40           right offers 0 none 0 ord 127226461 main 127979556 +0.59% helper 0
-today takes  d3 k12 w20           right offers 0 none 0 ord 147520900 main 148972964 +0.98% helper 0
-final work   even 8 3560 7        right offers 33 none 0 ord 156427751 main 55910169 -64.26% helper 98308508
+final work   even 8 3560 7        right offers 33 none 0 ord 156427751 main 55910169 -64.26% helper 98308648
 final work   chain 40 1000 12     right offers 1 none 0 ord 6700642 main 171179 -97.45% helper 6538078
 final work   four 3 1500 16       right offers 5 none 0 ord 15913386 main 8596439 -45.98% helper 7121786
 final keep   6 20 7               right offers 1 none 1 ord 387274 main 389708 +0.63% helper 20112
@@ -29,13 +10,9 @@ final share  rounds 8 200 300 7   right offers 1 none 1 ord 4392827 main 4395261
 final share  rounds 11 100 300 7  right offers 1 none 1 ord 2959829 main 2962263 +0.08% helper 457417
 final share  given 14 0 20000 7   right offers 0 none 0 ord 1247843 main 1248104 +0.02% helper 0
 final share  taken 14 0 20000 7   right offers 1 none 1 ord 626308 main 628746 +0.39% helper 4208
-final late   12 4 7 3560 7        right offers 31 none 2 ord 88148749 main 67742208 -23.15% helper 20015072
-final late   12 12 6 3560 7       right offers 16 none 3 ord 64263756 main 54891991 -14.58% helper 10665827
-final late   14 4 6 3560 7        right offers 6 none 5 ord 132045461 main 114182199 -13.53% helper 15017074
-final late   13 40 5 3560 7       right offers 7 none 7 ord 239930817 main 245533724 +2.34% helper 2655871
-final gives  d3 k8 w100           right offers 1 none 1 ord 35674513 main 35706825 +0.09% helper 17521394
-final gives  d4 k10 w40           right offers 1 none 1 ord 127161246 main 127147963 -0.01% helper 60823741
-final gives  d3 k12 w20           right offers 1 none 1 ord 143022094 main 143033394 +0.01% helper 66026094
+final gives  d3 k8 w100           right offers 1 none 1 ord 35674513 main 35706825 +0.09% helper 17521422
+final gives  d4 k10 w40           right offers 1 none 1 ord 127161246 main 127147963 -0.01% helper 60823839
+final gives  d3 k12 w20           right offers 1 none 1 ord 143022094 main 143033394 +0.01% helper 66026206
 final takes  d3 k8 w100           right offers 0 none 0 ord 35963690 main 35993240 +0.08% helper 0
 final takes  d4 k10 w40           right offers 0 none 0 ord 127226461 main 127254728 +0.02% helper 0
 final takes  d3 k12 w20           right offers 0 none 0 ord 147520900 main 147521724 +0.00% helper 0

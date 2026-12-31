@@ -35,6 +35,7 @@ THE RULE: MAIN OFFERS A CALL ONLY WHEN IT PAYS (base df61b716; code in roles/mai
 - A row (collect.bend): it goes to the free nursery. It starts a collection past half of the nursery when few young cells live, else at the end; and this is an ordinary collection, not one of the whole old space. PROVEN in proofs/row_free.bend: the
   way without a collection. NOT proven: the way with one; tried with more than 100,000 rows (distance 64), all outputs right.
 - Seen, not changed: the slots of a role take 1/16 of its nursery (8,192 slots, and main can have 64 offers open). This moves the collections: main WITHOUT offers is between -6.1% and +2.3% on the program late.
+- The whole book of this branch with the rule: 103,580 of 103,580 defs (FRESH=1, 2 threads, both shares full). The modules of ordinary programs have the same bytes as at df61b716; main is 12% to 13% larger.
 - TRAP: ONLY in the environment makes src/Solver/scripts/host.ts check only the share of that def. With a name that is not in the book it checks NOTHING and still says that it finds all ("with 0 threads").
 
 WHEN A HELPER PAYS (base 4971a868; numbers and patches in handover/pays; exact instructions of main on WASM). Nothing is built yet, the supervisor decides
