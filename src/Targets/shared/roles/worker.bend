@@ -426,7 +426,7 @@ def Worker.with(~memory: Rt.Layout, ~limits: Cfg.Limits, st: List<&2, Nt.Fun>, +
   match few:
     case True{}:
       +cs = Cu.Parts.cuts(ps, 0n, Cu.End.call{})
-      Some{Worker.of(~memory, st, Cu.Homes.role(~limits, Cu.Parts.funs(~limits, ps), Cu.Cuts.blocks(cs), Fun.reply(b)), cs, b, ns)}
+      Some{Worker.of(~memory, st, Cu.Homes.role(Cu.Parts.funs(~limits, ps), Cu.Cuts.blocks(cs), Fun.reply(b)), cs, b, ns)}
     case False{}:
       None{}
 
