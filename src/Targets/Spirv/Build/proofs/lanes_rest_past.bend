@@ -23,6 +23,7 @@ import ./lanes_now.bend as N
 import ./lanes_ground.bend as E
 import ./lanes_ground_turn.bend as Tu
 import ./lanes_rest.bend as Re
+import ./lanes_rest_root.bend as Ro
 import ./lanes_rest_places.bend as Pl
 import ./lanes_rest_clear.bend as Cl
 
@@ -66,14 +67,6 @@ def had.past(gs: H.Spots(), +ps: H.Spots(), +c: Nat, h: Re.All.had(gs, ps), +p: 
     case Con{Gc.Spot{+a, +n}, rest} Tuple{e, t}:
       (Tu.note.past(ps, c, a, n, p, e), had.past(rest, ps, c, t, p))
 
-# each place has a word
-def Full(ps: H.Spots()) -> Data:
-  match ps:
-    case Nil{}:
-      Unit
-    case Con{Gc.Spot{_, +n}, rest}:
-      Gc.And(Gc.Le(1n, n), Full(rest))
-
 # a place with a word that is behind b and apart from the n words at b is behind them too
 def over(+a: Nat, +k: Nat, +b: Nat, +n: Nat, +o: Gc.Le(1n, k), +p: Gc.Le(b, a), h: Gc.Alt(Gc.Le(Nat.add(n, b), a), Gc.Le(Nat.add(k, a), b))) -> Gc.Le(Nat.add(n, b), a):
   match h:
@@ -82,7 +75,7 @@ def over(+a: Nat, +k: Nat, +b: Nat, +n: Nat, +o: Gc.Le(1n, k), +p: Gc.Le(b, a), 
     case Inr{+e}:
       irr(b, Gc.Le(Nat.add(n, b), a), Li.le([a, k, b], [Li.Two{Li.E.k{1n}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.v{1n}, Li.E.v{0n}}, Li.E.v{2n}}, Li.Two{Li.E.v{2n}, Li.E.v{0n}}], Li.E.a{Li.E.k{1n}, Li.E.v{2n}}, Li.E.v{2n}, (o, (e, (p, Unit{}))), {==}))
 
-def had.over(gs: H.Spots(), +ps: H.Spots(), +b: Nat, +n: Nat, h: Re.All.had(gs, ps), f: Full(gs), +p: N.Notes.past(ps, b), +c: Hp.Spots.apart(ps, b, n)) -> N.Notes.past(gs, Nat.add(n, b)):
+def had.over(gs: H.Spots(), +ps: H.Spots(), +b: Nat, +n: Nat, h: Re.All.had(gs, ps), f: Ro.Some.words(gs), +p: N.Notes.past(ps, b), +c: Hp.Spots.apart(ps, b, n)) -> N.Notes.past(gs, Nat.add(n, b)):
   match gs h f:
     case Nil{} _ _:
       Unit{}
@@ -92,30 +85,19 @@ def had.over(gs: H.Spots(), +ps: H.Spots(), +b: Nat, +n: Nat, h: Re.All.had(gs, 
 # The spaces
 # ----------
 
-# without the watched frames
-def Tail(ps: H.Spots()) -> H.Spots():
-  match ps:
-    case Nil{}:
-      Nil{}
-    case Con{_, rest}:
-      rest
-
-def Room(+ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout) -> H.Spots():
-  Tail(Re.Own.spans(ss, l, y))
-
-def room.pick(b: Bool, +k: Nat, +s: S.Space, +only: List<&2, S.Lane>, +y: Rt.Layout, +c: Nat, h: N.Spaces.past([S.Lane{k, s}], c), g: N.Notes.past(Tail(S.Spaces.spans(only, y)), c)) ->
-  N.Notes.past(Tail(S.Spaces.spans(Bool.pick(List<&2, S.Lane>, b, [S.Lane{k, s}], only), y)), c):
+def room.pick(b: Bool, +k: Nat, +s: S.Space, +only: List<&2, S.Lane>, +y: Rt.Layout, +c: Nat, h: N.Spaces.past([S.Lane{k, s}], c), g: N.Notes.past(Re.Places.rest(S.Spaces.spans(only, y)), c)) ->
+  N.Notes.past(Re.Places.rest(S.Spaces.spans(Bool.pick(List<&2, S.Lane>, b, [S.Lane{k, s}], only), y)), c):
   match b s h:
     case True{} S.Space{_, _, _, _, _, _} Tuple{Tuple{a, o}, _}:
       (a, (o, Unit{}))
     case False{} _ _:
       g
 
-def room.past(ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, +c: Nat, h: N.Spaces.past(ss, c)) -> N.Notes.past(Room(ss, l, y), c):
+def room.past(ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, +c: Nat, h: N.Spaces.past(ss, c)) -> N.Notes.past(Re.Own.room(ss, l, y), c):
   match ss h:
     case Nil{} _:
       Unit{}
-    case Con{S.Lane{+k, S.Space{+s0, +l0, +b0, +o0, +r0, +y0}}, rest} Tuple{a, t}:
+    case Con{S.Lane{+k, S.Space{+s0, +l0, +b0, +o0, +r0, +y0}}, +rest} Tuple{a, t}:
       room.pick(Nat.is_eq(k, l), k, S.Space{s0, l0, b0, o0, r0, y0}, Re.Lanes.only(rest, l), y, c, (a, Unit{}), room.past(rest, l, y, c, t))
 
 def less.past.pick(b: Bool, +x: S.Lane, +rest: List<&2, S.Lane>, +less: List<&2, S.Lane>, +c: Nat, h: N.Spaces.past([x], c), +g: N.Spaces.past(rest, c), i: N.Spaces.past(less, c)) -> N.Spaces.past(Bool.pick(List<&2, S.Lane>, b, rest, Con{x, less}), c):
@@ -133,14 +115,14 @@ def less.past(ss: List<&2, S.Lane>, +l: Nat, +c: Nat, h: N.Spaces.past(ss, c)) -
       less.past.pick(Nat.is_eq(k, l), S.Lane{k, S.Space{s0, l0, b0, o0, r0, y0}}, rest, P.Lanes.less(rest, l), c, (a, Unit{}), t, less.past(rest, l, c, t))
 
 def join.pick(b: Bool, +k: Nat, +s: S.Space, +rest: List<&2, S.Lane>, +less: List<&2, S.Lane>, +only: List<&2, S.Lane>, +y: Rt.Layout, +c: Nat, h: N.Spaces.past(Bool.pick(List<&2, S.Lane>, b, rest, Con{S.Lane{k, s}, less}), c),
-  g: N.Notes.past(Tail(S.Spaces.spans(Bool.pick(List<&2, S.Lane>, b, [S.Lane{k, s}], only), y)), c), i: N.Spaces.past(less, c) -> N.Notes.past(Tail(S.Spaces.spans(only, y)), c) -> N.Spaces.past(rest, c)) -> N.Spaces.past(Con{S.Lane{k, s}, rest}, c):
+  g: N.Notes.past(Re.Places.rest(S.Spaces.spans(Bool.pick(List<&2, S.Lane>, b, [S.Lane{k, s}], only), y)), c), i: N.Spaces.past(less, c) -> N.Notes.past(Re.Places.rest(S.Spaces.spans(only, y)), c) -> N.Spaces.past(rest, c)) -> N.Spaces.past(Con{S.Lane{k, s}, rest}, c):
   match b s h g:
     case True{} S.Space{_, _, _, _, _, _} t Tuple{a, Tuple{o, _}}:
       ((a, o), t)
     case False{} S.Space{_, _, _, _, _, _} Tuple{a, t} r:
       (a, i(t, r))
 
-def join.past(ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, +c: Nat, h: N.Spaces.past(P.Lanes.less(ss, l), c), g: N.Notes.past(Room(ss, l, y), c)) -> N.Spaces.past(ss, c):
+def join.past(ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, +c: Nat, h: N.Spaces.past(P.Lanes.less(ss, l), c), g: N.Notes.past(Re.Own.room(ss, l, y), c)) -> N.Spaces.past(ss, c):
   match ss:
     case Nil{}:
       Unit{}
@@ -148,9 +130,9 @@ def join.past(ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, +c: Nat, h: N.Spaces
       join.pick(Nat.is_eq(k, l), k, s, rest, P.Lanes.less(rest, l), Re.Lanes.only(rest, l), y, c, h, g, t => r => join.past(rest, l, y, c, t, r))
 
 # LEMMA: the spaces after the turn are behind c
-def spaces.past(+ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, +gone: H.Spots(), +c: Nat, +e: {P.Lanes.less(ss, l) == P.Lanes.less(ss2, l) : List<&2, S.Lane>}, h: P.Cover(Room(ss2, l, y), Ap.app(Room(ss, l, y), gone)),
+def spaces.past(+ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, +gone: H.Spots(), +c: Nat, +e: {P.Lanes.less(ss, l) == P.Lanes.less(ss2, l) : List<&2, S.Lane>}, h: P.Cover(Re.Own.room(ss2, l, y), Ap.app(Re.Own.room(ss, l, y), gone)),
   +p: N.Spaces.past(ss, c), g: N.Notes.past(gone, c)) -> N.Spaces.past(ss2, c):
-  join.past(ss2, l, y, c, (%e : N.Spaces.past(_, c); less.past(ss, l, c, p)), cover.past(Room(ss2, l, y), Ap.app(Room(ss, l, y), gone), c, h, app.past(Room(ss, l, y), gone, c, room.past(ss, l, y, c, p), g)))
+  join.past(ss2, l, y, c, (%e : N.Spaces.past(_, c); less.past(ss, l, c, p)), cover.past(Re.Own.room(ss2, l, y), Ap.app(Re.Own.room(ss, l, y), gone), c, h, app.past(Re.Own.room(ss, l, y), gone, c, room.past(ss, l, y, c, p), g)))
 
 # Apart from a place
 # ------------------
@@ -197,12 +179,25 @@ def news(js: H.Spots(), +ps: H.Spots(), +ss: List<&2, S.Lane>, +c: Nat, h: Re.Sh
     case Con{Gc.Spot{+a, +n}, rest} Tuple{Tuple{o, i}, t}:
       ((o, Inl{in.past(ps, c, a, n, p, i)}), news(rest, ps, ss, c, t, p))
 
-def notes(ps: H.Spots(), +qs: H.Spots(), +ss: List<&2, S.Lane>, +c: Nat, h: Re.All.had(ps, qs)) -> Tu.Notes.go(ps, qs, ss, c):
+def notes.had(ps: H.Spots(), +qs: H.Spots(), +ss: List<&2, S.Lane>, +c: Nat, h: Re.All.had(ps, qs)) -> Tu.Notes.go(ps, qs, ss, c):
   match ps h:
     case Nil{} _:
       Unit{}
     case Con{Gc.Spot{+a, +n}, rest} Tuple{e, t}:
-      (Inl{e}, notes(rest, qs, ss, c, t))
+      (Inl{e}, notes.had(rest, qs, ss, c, t))
+
+def notes.app(xs: H.Spots(), +ys: H.Spots(), +qs: H.Spots(), +ss: List<&2, S.Lane>, +c: Nat, h: Tu.News(xs, ss, c), g: Tu.Notes.go(ys, qs, ss, c)) -> Tu.Notes.go(Ap.app(xs, ys), qs, ss, c):
+  match xs h:
+    case Nil{} _:
+      g
+    case Con{Gc.Spot{+a, +n}, rest} Tuple{Tuple{_, e}, t}:
+      (Inr{e}, notes.app(rest, ys, qs, ss, c, t, g))
+
+def notes(+ns: H.Spots(), +ns2: H.Spots(), +ps: H.Spots(), +ss: List<&2, S.Lane>, +c: Nat, h: Re.Notes.step(ns, ns2, ps), +p: N.Notes.past(ps, c)) -> Tu.Notes.go(ns2, ns, ss, c):
+  match h:
+    case Tuple{+xs, Tuple{+ks, Tuple{e, Tuple{x, k}}}}:
+      %Equal.sym(H.Spots(), ns2, Ap.app(xs, ks), e) : Tu.Notes.go(_, ns, ss, c)
+      notes.app(xs, ks, ns, ss, c, news(xs, ps, ss, c, x, p), notes.had(ks, ns, ss, c, k))
 
 # The turn
 # --------
@@ -229,8 +224,8 @@ def low.same(ps: H.Spots(), +y: Rt.Layout, +l: Nat, +m: H.Mem(), +m2: H.Mem(), +
 
 # LEMMA: what the checkpoint of the call c below the word b says of the cells and of the memory
 def kept(+g: N.Prog, +q: Ss.Fix, +l: Nat, +m: H.Mem(), +m2: H.Mem(), +shown: H.Spots(), +js: H.Spots(), +ns: H.Spots(), +ns2: H.Spots(), +ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +rs: Re.Recs(), +gone: H.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +c: Ss.Call, +b: Nat, +mo: U32,
-  +f: Tu.Fine(N.Prog.layout(g), shown, ns, ss), +r: Re.Recs.now(rs, S.Cells{m, shown, ns, ss}, u, w), +hg: Re.All.had(gone, ns), +h2: Re.All.had(ns2, ns), +e: {P.Lanes.less(ss, l) == P.Lanes.less(ss2, l) : List<&2, S.Lane>}, +nw: Re.Shown.new(js, Ap.app(Room(ss, l, N.Prog.layout(g)), gone)),
-  +c1: P.Cover(Re.Own.spans(ss2, l, N.Prog.layout(g)), Ap.app(Re.Own.spans(ss, l, N.Prog.layout(g)), gone)), +c2: P.Cover(Room(ss2, l, N.Prog.layout(g)), Ap.app(Room(ss, l, N.Prog.layout(g)), gone)), +wr: S.Wrote(m, m2, Writes(N.Prog.layout(g), l, ss, rs, gone)),
+  +f: Tu.Fine(N.Prog.layout(g), shown, ns, ss), +r: Re.Recs.now(rs, S.Cells{m, shown, ns, ss}, u, w), +hg: Re.All.had(gone, ns), +h2: Re.Notes.step(ns, ns2, Re.New.places(ss, l, N.Prog.layout(g), gone)), +e: {P.Lanes.less(ss, l) == P.Lanes.less(ss2, l) : List<&2, S.Lane>}, +nw: Re.Shown.new(js, Ap.app(Re.Own.room(ss, l, N.Prog.layout(g)), gone)),
+  +c1: P.Cover(Re.Own.spans(ss2, l, N.Prog.layout(g)), Ap.app(Re.Own.spans(ss, l, N.Prog.layout(g)), gone)), +c2: P.Cover(Re.Own.room(ss2, l, N.Prog.layout(g)), Ap.app(Re.Own.room(ss, l, N.Prog.layout(g)), gone)), +wr: S.Wrote(m, m2, Writes(N.Prog.layout(g), l, ss, rs, gone)),
   +li: E.Links.same(E.Marks(), w, w, N.Prog.two(g)), +old: Gc.Le(Rt.Layout.old(N.Prog.layout(g)), b), kp: N.Check.kept(N.Prog.layout(g), Some{c}, b, mo, S.Cells{m, shown, ns, ss}), hd: E.Held(g, q, m, w, c, b)) ->
   Gc.And(N.Check.kept(N.Prog.layout(g), Some{c}, b, mo, S.Cells{m2, Ap.app(js, shown), ns2, ss2}), E.Held(g, q, m2, w, c, b)):
   ((+f1, +f2), (_, (+f4, +f5))) = f
@@ -244,18 +239,21 @@ def kept(+g: N.Prog, +q: Ss.Fix, +l: Nat, +m: H.Mem(), +m2: H.Mem(), +shown: H.S
   +cs = L.snd(Hp.Spots.apart(ns, x, j), Hp.Spots.apart(sp, x, j), cc)
   +gp = had.past(gone, ns, b, hg, np)
   +rf = K.le.refl(b)
-  +nn = news(js, Ap.app(Room(ss, l, y), gone), ss, b, nw, app.past(Room(ss, l, y), gone, b, room.past(ss, l, y, b, p), gp))
+  +pp = app.past(Re.Own.room(ss, l, y), gone, b, room.past(ss, l, y, b, p), gp)
+  +nn = news(js, Ap.app(Re.Own.room(ss, l, y), gone), ss, b, nw, pp)
+  +ng = notes(ns, ns2, Ap.app(Re.Own.room(ss, l, y), gone), ss, b, h2, pp)
+  +up = {E.span.le(x, b, old) : Gc.Le(Nat.add(j, x), b)}
   +hs = low.same(shown, y, l, m, m2, shown, ns, ss, rs, gone, u, w, b, r, hg, wr, f1, f2)
   +low = writes(y, l, m, shown, ns, ss, rs, gone, u, w, Rt.Bottom.frame(), 2n, r, hg, E.low.of(ns, f4), E.low.of(sp, f5))
   +lo = N.Shown.low(shown, b)
-  (((spaces.past(ss, ss2, l, y, gone, b, e, c2, p, gp), P.apart.join(ns2, S.Spaces.spans(ss2, y), x, j, Cl.had.apart(ns2, ns, x, j, h2, cn), spans.apart(ss, ss2, l, y, gone, x, j, e, c1, cs, Cl.had.apart(gone, ns, x, j, hg, cn)))),
+  (((spaces.past(ss, ss2, l, y, gone, b, e, c2, p, gp), P.apart.join(ns2, S.Spaces.spans(ss2, y), x, j, Tu.notes.clear(ns2, ns, ss, b, x, j, cn, Tu.past.less(ss, Nat.add(j, x), b, up, p), up, ng), spans.apart(ss, ss2, l, y, gone, x, j, e, c1, cs, Cl.had.apart(gone, ns, x, j, hg, cn)))),
     (Tu.sides.app(js, shown, ss, b, b, p, rf, nn, sd), ((%Equal.sym(H.Spots(), N.Shown.low(Ap.app(js, shown), b), lo, Tu.low.app(js, shown, ss, b, b, p, rf, nn)) : Lh.Closed(_, _, m2);
-      Lh.closed.stay(lo, lo, m, m2, (hs, Pl.wrote.words(m, m2, Writes(y, l, ss, rs, gone), Rt.Bottom.frame(), 2n, low, wr)), hs, cl)), (Tu.real.app(js, shown, ss, y, b, b, old, p, rf, nn, rl), had.past(ns2, ns, b, h2, np))))),
+      Lh.closed.stay(lo, lo, m, m2, (hs, Pl.wrote.words(m, m2, Writes(y, l, ss, rs, gone), Rt.Bottom.frame(), 2n, low, wr)), hs, cl)), (Tu.real.app(js, shown, ss, y, b, b, old, p, rf, nn, rl), Tu.notes.past(ns2, ns, ss, b, b, p, rf, np, ng))))),
     E.stays(g, q, m, m2, w, w, c, b, Writes(y, l, ss, rs, gone), li, writes(y, l, m, shown, ns, ss, rs, gone, u, w, x, j, r, hg, cn, cs), low, wr, hd))
 
 # LEMMA: the hole stays empty
-def hole(+v: Mm.Buffers, +two: Nat, +y: Rt.Layout, +l: Nat, +b: Nat, +n: Nat, +mo: U32, +shown: H.Spots(), +js: H.Spots(), +ns: H.Spots(), +ns2: H.Spots(), +ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +gone: H.Spots(), +np: N.Notes.past(ns, b), +fu: Full(gone), +hg: Re.All.had(gone, ns), +h2: Re.All.had(ns2, ns),
-  +e: {P.Lanes.less(ss, l) == P.Lanes.less(ss2, l) : List<&2, S.Lane>}, +nw: Re.Shown.new(js, Ap.app(Room(ss, l, y), gone)), +c2: P.Cover(Room(ss2, l, y), Ap.app(Room(ss, l, y), gone)), h: Tu.Hole(v, two, b, n, mo, shown, ns, ss)) -> Tu.Hole(v, two, b, n, mo, Ap.app(js, shown), ns2, ss2):
+def hole(+v: Mm.Buffers, +two: Nat, +y: Rt.Layout, +l: Nat, +b: Nat, +n: Nat, +mo: U32, +shown: H.Spots(), +js: H.Spots(), +ns: H.Spots(), +ns2: H.Spots(), +ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +gone: H.Spots(), +np: N.Notes.past(ns, b), +fu: Ro.Some.words(gone), +hg: Re.All.had(gone, ns), +h2: Re.Notes.step(ns, ns2, Re.New.places(ss, l, y, gone)),
+  +e: {P.Lanes.less(ss, l) == P.Lanes.less(ss2, l) : List<&2, S.Lane>}, +nw: Re.Shown.new(js, Ap.app(Re.Own.room(ss, l, y), gone)), +c2: P.Cover(Re.Own.room(ss2, l, y), Ap.app(Re.Own.room(ss, l, y), gone)), h: Tu.Hole(v, two, b, n, mo, shown, ns, ss)) -> Tu.Hole(v, two, b, n, mo, Ap.app(js, shown), ns2, ss2):
   match h:
     case Tuple{k, Inl{z}}:
       (k, Inl{z})
@@ -265,8 +263,9 @@ def hole(+v: Mm.Buffers, +two: Nat, +y: Rt.Layout, +l: Nat, +b: Nat, +n: Nat, +m
       +cn = L.snd(Hp.Spots.apart(shown, b, n), Hp.Spots.apart(ns, b, n), r)
       +c = Nat.add(n, b)
       +gp = had.over(gone, ns, b, n, hg, fu, np, cn)
-      +nn = news(js, Ap.app(Room(ss, l, y), gone), ss, c, nw, app.past(Room(ss, l, y), gone, c, room.past(ss, l, y, c, p), gp))
-      (k, Inr{(mm, (spaces.past(ss, ss2, l, y, gone, c, e, c2, p, gp), P.apart.join(Ap.app(js, shown), ns2, b, n, P.apart.join(js, shown, b, n, Tu.news.clear(js, ss, c, b, n, p, K.le.refl(c), nn), cs), Cl.had.apart(ns2, ns, b, n, h2, cn))))})
+      +pp = app.past(Re.Own.room(ss, l, y), gone, c, room.past(ss, l, y, c, p), gp)
+      +nn = news(js, Ap.app(Re.Own.room(ss, l, y), gone), ss, c, nw, pp)
+      (k, Inr{(mm, (spaces.past(ss, ss2, l, y, gone, c, e, c2, p, gp), P.apart.join(Ap.app(js, shown), ns2, b, n, P.apart.join(js, shown, b, n, Tu.news.clear(js, ss, c, b, n, p, K.le.refl(c), nn), cs), Tu.notes.clear(ns2, ns, ss, c, b, n, cn, p, K.le.refl(c), notes(ns, ns2, Ap.app(Re.Own.room(ss, l, y), gone), ss, c, h2, pp)))))})
 
 # The first lane
 # --------------
@@ -301,10 +300,10 @@ def rests(ss: List<&2, S.Lane>, ss2: List<&2, S.Lane>, +y: Rt.Layout, +two: Nat,
   match ss ss2 e h:
     case _ Nil{} _ _:
       Unit{}
-    case Nil{} Con{S.Lane{_, +s}, _} e _:
-      K.none.some(S.Space, Gc.Alt({mo == 2 : U32}, Unit), s, e)
-    case Con{S.Lane{_, +s}, _} Con{S.Lane{_, +t}, _} e h:
-      %K.some.inj(S.Space, s, t, e) : N.Root.rests([S.Lane{0n, _}], y, two, v, mo, ck, b)
+    case Nil{} Con{S.Lane{+k, +s}, +more} e _:
+      K.none.some(S.Space, N.Root.rests(Con{S.Lane{k, s}, more}, y, two, v, mo, ck, b), s, e)
+    case Con{S.Lane{_, +s}, _} Con{S.Lane{+k, +t}, +more} e h:
+      %K.some.inj(S.Space, s, t, e) : N.Root.rests(Con{S.Lane{k, _}, more}, y, two, v, mo, ck, b)
       h
 
 def room.one(+k: Nat, +k2: Nat, s: S.Space, +rest: List<&2, S.Lane>, +more: List<&2, S.Lane>, +c: Ss.Call, +y: Rt.Layout, +two: Nat, +v: Mm.Buffers, +b: Nat, h: N.Root.room(Some{c}, Con{S.Lane{k, s}, rest}, y, two, v, b)) -> N.Root.room(Some{c}, Con{S.Lane{k2, s}, more}, y, two, v, b):
