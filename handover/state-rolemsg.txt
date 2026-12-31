@@ -100,7 +100,7 @@ THE STATE HAS THE PROGRAM, DONE (merge of wip/lanesbase 3fad10b31):
   Later: a41d38b76 of wip/lanesbase has the repaired text, so the copy is gone. 6d4475330 of wip/workroom is merged: Va.Program.is_valid (Link/proofs/valid.bend) in place of Native's, in lanes_session, lanes_made_runs, lanes_loaded.
 SECOND FALSE PREMISE, lanes_valid_case.bend (1,086), `refused`: Nt.Parts.are_named wants the number of the place, and Fn.early gives 2^20 + v. workroom took this part out of Va.Program.is_valid (f6a399dc2, caf90af89: merged).
 VALID, DONE: Link/proofs/valid_up.bend (182; what is valid in a program is valid in one that has its functions), valid_names.bend (463; DistinctKeys gives that each function is found), Build/proofs/lanes_valid.bend (2,024; the
-  runtime of the lanes with the depths of Select, the start, the old and the new blocks). lanes_whole.bend (16,089): `whole` and `made` with no premise Valid. Left: Small (fewer than 2^25 nodes, as the builder's law
+  runtime of the lanes with the depths of Select, the start, the old and the new blocks). lanes_compiled.bend (16,089): `whole` and `made` with no premise Valid. Left: Small (fewer than 2^25 nodes, as the builder's law
   a_program_of_a_small_book asks) and most below 2^16. Validity is said with a host (w = True{}). For a lane without one the runtime is valid too, but that Select's code asks for no pages is not said.
 THE CODE WITH A LIMIT: Program.code has a limit for each try. Coded (lanes_linked.bend): with some limit. lanes_read has both tries (read, read.plain).
 Merged: wip/simspirv 6f14457aa (its lane_named_both.bend needs both_find.bend, which its branch has not: it is back here).
