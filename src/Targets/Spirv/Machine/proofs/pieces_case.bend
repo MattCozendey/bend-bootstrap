@@ -34,40 +34,46 @@ def first.after() -> R.State:
 def first() -> R.Ends(Me.Code.run(G.Group.slice(G.Pieces.make()), 0, 0, 0, first.vars(), first.memory()), first.after(), first.vars(), Y.Facts(0, 72, 1, 50, 64, 64), first.memory(), Y.Areas(192n), 0, 0, 5):
   Pm.makes()(True{})(False{})(True{})(2999000)(first.vars())(first.memory())(192n)(0)(0)(72)(1)(50)(64)(64)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(8192)(2104832)(2105344)(2629632)(3000000)(3524288)(6553600)(100)(8192)(8192)(2105344)(2104832)(2105344)(0)(5)({==})({==})({==})({==})(({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))))))))((({==}, {==}), (({==}, Unit{}), (({==}, {==}), (Unit{}, Unit{})))))({==})(({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))((({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), Unit{}))))))))))))))))))))))))))))))))))(({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))))))))
 
-def first.says0() -> {V.Find(R.State.ps(first.after()), 1n, G.At.many()) == Some{A.Num{63}} : Maybe<&2, A.Val>}:
+def first.says0() -> {V.Find(R.State.ps(first.after()), 0n, 28) == Some{A.Num{269352960}} : Maybe<&2, A.Val>}:
   {==}
 
-def first.says1() -> {V.Find(R.State.ps(first.after()), 1n, G.At.base()) == Some{A.Num{46}} : Maybe<&2, A.Val>}:
+def first.says1() -> {V.Find(R.State.ps(first.after()), 0n, G.Pages.used()) == Some{A.Num{4110}} : Maybe<&2, A.Val>}:
   {==}
 
-def first.says2() -> {V.Find(R.State.ps(first.after()), 0n, G.Reg.start()) == Some{A.Num{267255808}} : Maybe<&2, A.Val>}:
+def first.says2() -> {V.Find(R.State.ps(first.after()), 1n, G.At.many()) == Some{A.Num{63}} : Maybe<&2, A.Val>}:
   {==}
 
-def first.says3() -> {V.Find(R.State.ps(first.after()), 0n, 24) == Some{A.Num{269352960}} : Maybe<&2, A.Val>}:
+def first.says3() -> {V.Find(R.State.ps(first.after()), 1n, G.At.base()) == Some{A.Num{46}} : Maybe<&2, A.Val>}:
   {==}
 
-def first.says4() -> {V.Find(R.State.ps(first.after()), 0n, G.Reg.lim()) == Some{A.Num{269352448}} : Maybe<&2, A.Val>}:
+def first.says4() -> {V.Find(R.State.ps(first.after()), 0n, G.Reg.start()) == Some{A.Num{267255808}} : Maybe<&2, A.Val>}:
   {==}
 
-def first.says5() -> {V.Find(R.State.ps(first.after()), 1n, G.At.need()) == Some{A.Num{4252}} : Maybe<&2, A.Val>}:
+def first.says5() -> {V.Find(R.State.ps(first.after()), 0n, 24) == Some{A.Num{269352960}} : Maybe<&2, A.Val>}:
   {==}
 
-def first.says6() -> {V.Find(R.State.ps(first.after()), 1n, G.At.mode()) == Some{A.Num{2}} : Maybe<&2, A.Val>}:
+def first.says6() -> {V.Find(R.State.ps(first.after()), 0n, G.Reg.lim()) == Some{A.Num{269352448}} : Maybe<&2, A.Val>}:
   {==}
 
-def first.says7() -> {V.Find(R.State.ps(first.after()), 1n, G.At.hole()) == Some{A.Num{0}} : Maybe<&2, A.Val>}:
+def first.says7() -> {V.Find(R.State.ps(first.after()), 1n, G.At.need()) == Some{A.Num{4252}} : Maybe<&2, A.Val>}:
   {==}
 
-def first.says8() -> {V.Find(R.State.ps(first.after()), 1n, G.At.ground()) == Some{A.Num{3014656}} : Maybe<&2, A.Val>}:
+def first.says8() -> {V.Find(R.State.ps(first.after()), 1n, G.At.mode()) == Some{A.Num{2}} : Maybe<&2, A.Val>}:
   {==}
 
-def first.says9() -> {V.Find(R.State.ps(first.after()), 1n, G.At.back()) == Some{A.Num{2999000}} : Maybe<&2, A.Val>}:
+def first.says9() -> {V.Find(R.State.ps(first.after()), 1n, G.At.hole()) == Some{A.Num{0}} : Maybe<&2, A.Val>}:
   {==}
 
-def first.says10() -> {V.Find(R.State.ps(first.after()), 1n, U32.add(G.At.back(), 1)) == Some{A.Num{50}} : Maybe<&2, A.Val>}:
+def first.says10() -> {V.Find(R.State.ps(first.after()), 1n, G.At.ground()) == Some{A.Num{3014656}} : Maybe<&2, A.Val>}:
   {==}
 
-def first.says11() -> {V.Find(R.State.ps(first.after()), 1n, U32.add(G.At.back(), 4)) == Some{A.Num{3000000}} : Maybe<&2, A.Val>}:
+def first.says11() -> {V.Find(R.State.ps(first.after()), 1n, G.At.back()) == Some{A.Num{2999000}} : Maybe<&2, A.Val>}:
+  {==}
+
+def first.says12() -> {V.Find(R.State.ps(first.after()), 1n, U32.add(G.At.back(), 1)) == Some{A.Num{50}} : Maybe<&2, A.Val>}:
+  {==}
+
+def first.says13() -> {V.Find(R.State.ps(first.after()), 1n, U32.add(G.At.back(), 4)) == Some{A.Num{3000000}} : Maybe<&2, A.Val>}:
   {==}
 
 # the next pieces after a stop: the checkpoint stays, and the first nursery behind it is a hole
