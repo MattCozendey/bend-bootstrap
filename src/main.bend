@@ -126,6 +126,9 @@ import ./Targets/shared/roles/proofs/block_write.bend as RolesBlockWrite
 import ./Targets/shared/roles/proofs/offer_count.bend as RolesOfferCount
 import ./Targets/shared/roles/proofs/block_read.bend as RolesBlockRead
 import ./Targets/shared/roles/proofs/call_read.bend as RolesCallRead
+import ./Targets/shared/roles/proofs/slot_reads.bend as RolesSlotReads
+import ./Targets/shared/roles/proofs/any/sim_whole.bend as RolesSimWhole
+import ./Targets/Wasm/proofs/role_goes.bend as WasmRoleGoes
 import ./Targets/shared/roles/proofs/call_names.bend as RolesCallNames
 import ./Targets/shared/roles/proofs/says_row.bend as RolesSaysRow
 import ./Targets/shared/roles/proofs/row_free.bend as RolesRowFree
