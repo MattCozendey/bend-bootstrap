@@ -255,7 +255,7 @@ def After.started(+n: Nat, +gg: Nat, +uu: Nat, -f: Ho.Fix, -r: Ho.Run, -t: C.Tab
 def starts(y: Ne.Y, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act, -G: Lo.Fin -> Data, +zero: Zero(gg, G, r), +rel: Re.Rel(y, t, m, x, a, b),
   there2: Fa.Launch.is_there(L.Link.launch(L.Link.clean(Ne.link(y)), L.Who.two{}), Ne.heap(y)), there1: Fa.Launch.is_there(L.Link.launch(Ne.link(Ne.two(y)), L.Who.one{}), Ne.heap(y)),
   fine1: Fa.Runs.fine(Ne.both(Ne.started(y), Nil{}), L.Who.one{}), fine2: Fa.Runs.fine(Ne.both(Ne.started(y), Nil{}), L.Who.two{}), go: After.started(n, gg, uu, f, r, t, m, x, Ne.started(y), G)) ->
-  Goal(gg, 2n+uu, n, f, r, t, m, G, a, b, To.Top.say(Ne.link(y), x)):
+  Goal(gg, 2n+uu, n, f, r, t, m, G, a, b, To.Top.starts(False{}, Ne.link(y), x)):
   match y:
     case Ne.Y{+ya, +yb, +l, +z, +la, +ra, +lb, +rb}:
       +c: L.Link = L.Link.clean(l)
