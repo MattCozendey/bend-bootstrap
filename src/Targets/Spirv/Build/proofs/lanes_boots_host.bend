@@ -302,8 +302,8 @@ def zero.count(+v: Mm.Buffers, +fine: A.Act.fine(Zero(), v), h: B.Count.zero(v))
   match h:
     case Inl{z}:
       Inl{word(Zero(), v, G.Reg.start(), 0, fine, {==}, z)}
-    case Inr{Tuple{+b, Tuple{z, m}}}:
-      Inr{(b, (word(Zero(), v, G.Reg.base(), b, fine, {==}, z), Equal.trans(Maybe<&2, U32>, Me.Read(B.Served(v), 1, U32.sub(U32.shrn(b, 2n), 1920)), Me.Read(v, 1, U32.sub(U32.shrn(b, 2n), 1920)), Some{0}, far(v, 1, U32.sub(U32.shrn(b, 2n), 1920), {==}), m)))}
+    case Inr{Tuple{z, m}}:
+      Inr{(word(Zero(), v, G.Reg.base(), G.Start.bytes(), fine, {==}, z), Equal.trans(Maybe<&2, U32>, Me.Read(B.Served(v), 1, 128), Me.Read(v, 1, 128), Some{0}, far(v, 1, 128, {==}), m))}
 
 # the first lane is the view v of the buffers cs
 def view.in(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, +h: Side(g, r, e, w, z, v, cs), +i: U32, l: S.Yes(U32.is_lt(i, 5))) -> W.In(v, 0, i):
@@ -879,8 +879,8 @@ def count.more(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +z: S.Cpu, +v: Mm.Buffers,
   match c:
     case Inl{y}:
       Inl{words(More(1, b, p), g, r, e, w, z, v, cs, G.Reg.start(), 0, i, h, {==}, y)}
-    case Inr{Tuple{+a, Tuple{y, m}}}:
-      Inr{(a, (words(More(1, b, p), g, r, e, w, z, v, cs, G.Reg.base(), a, i, h, {==}, y), long.read(v, Acts.do(More(1, b, p), v), b, p, l, U32.sub(U32.shrn(a, 2n), 1920), 0, m)))}
+    case Inr{Tuple{y, m}}:
+      Inr{(words(More(1, b, p), g, r, e, w, z, v, cs, G.Reg.base(), G.Start.bytes(), i, h, {==}, y), long.read(v, Acts.do(More(1, b, p), v), b, p, l, 128, 0, m))}
 
 def grow.root(+cs: Mm.Buffers, +b: Mm.Buffer, +n: U32, +x: Maybe<&2, Nat>, +most: U32, e: {Mm.Buffers.at(cs, 1) == Some{b} : MB()}) -> {Sv.Spirv.grow(cs, 1, n, x, most) == Some{Acts.do(More(1, b, Grown(x, n, most, b)), cs)} : MS()}:
   Equal.trans(MS(), Sv.Spirv.grow(cs, 1, n, x, most), Some{Sv.Spirv.with_pages(cs, 1, b, Grown(x, n, most, b))}, Some{Acts.do(More(1, b, Grown(x, n, most, b)), cs)}, Equal.cong(MB(), MS(), m => Grow(cs, 1, n, x, most, m), Mm.Buffers.at(cs, 1), Some{b}, e),
@@ -1312,10 +1312,9 @@ def turns.count(+t: U32, +v: Mm.Buffers, +fine: A.Act.fine(Turns(t), v), h: B.Co
   match h:
     case Inl{z}:
       Inl{word(Turns(t), v, G.Reg.start(), 0, fine, {==}, z)}
-    case Inr{Tuple{+b, Tuple{z, m}}}:
-      +i = U32.sub(U32.shrn(b, 2n), 1920)
-      Inr{(b, (word(Turns(t), v, G.Reg.base(), b, fine, {==}, z), Equal.trans(Maybe<&2, U32>, Me.Read(A.Act.do(Turns(t), v), 1, i), Me.Read(v, 1, i), Some{0},
-        Equal.cong(MB(), Maybe<&2, U32>, m => Maybe.bind(&2, Mm.Buffer, U32, m, c => Me.Read.of(c, i)), Mm.Buffers.at(A.Act.do(Turns(t), v), 1), Mm.Buffers.at(v, 1), other(v, 2, t, 1, {==})), m)))}
+    case Inr{Tuple{z, m}}:
+      Inr{(word(Turns(t), v, G.Reg.base(), G.Start.bytes(), fine, {==}, z), Equal.trans(Maybe<&2, U32>, Me.Read(A.Act.do(Turns(t), v), 1, 128), Me.Read(v, 1, 128), Some{0},
+        Equal.cong(MB(), Maybe<&2, U32>, m => Maybe.bind(&2, Mm.Buffer, U32, m, c => Me.Read.of(c, 128)), Mm.Buffers.at(A.Act.do(Turns(t), v), 1), Mm.Buffers.at(v, 1), other(v, 2, t, 1, {==})), m))}
 
 def turns.low(+keep: Bool, +t: U32, +v: Mm.Buffers, +i: W.In(v, 0, 2)) -> Low.same(keep, v, A.Act.do(Turns(t), v)):
   +u = A.Act.do(Turns(t), v)
