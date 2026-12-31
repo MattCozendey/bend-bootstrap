@@ -177,6 +177,17 @@ def since.from(+o: Nat, +o2: Nat, +ks: List<&2, Sp.Spot>, was: Was, +xs: Sp.Tree
     case Was{_, _, _} Tuple{_, t}:
       (le, t)
 
+# the shown cells and the bottom frame have the words that they had
+def Kept(+ks: List<&2, Sp.Spot>, was: Was, +m: List<&2, Nt.Wd>) -> Data:
+  match was:
+    case Was{+m0, _, _}:
+      Sh.Stays(ks, m0, m)
+
+def since.kept(+o: Nat, +ks: List<&2, Sp.Spot>, was: Was, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +r: Nat, h: Since(o, ks, was, xs, m, r)) -> Kept(ks, was, m):
+  match was h:
+    case Was{_, _, _} Tuple{_, Tuple{a, _}}:
+      a
+
 # The end of a collection
 # -----------------------
 
@@ -193,15 +204,17 @@ def Dense(dn: Bool, +q: R.Places, +m: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>, +
     case False{}:
       Unit
 
-# What a lane keeps: the places are q, the memory of arrays is fl, the shown cells ks have the words that they had before, and each pointer that the roots reach went as Since says, the engine was g0; and there is room for a words
+# What a lane keeps: the places are q, the memory of arrays is fl, the shown cells ks have the words that they had before, and each pointer that the roots reach went as Since says, the engine was g0; and there is room for a words.
+# When there is no more memory, the shown cells ks have their words too: ks may be any words outside of the nursery and before the old space, as those that a checkpoint needs. The old space itself
+# may have moved then, when only the room for a words was refused
 def Got.is(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: List<&2, Sp.Spot>, +was: Was, +g0: Hp.Eng, +xs: Sp.Tree, +a: Nat, e: Rm.Got) -> Data:
   match e:
     case Rm.Got.goes{+r, +m, +rg, +g, +cs}:
       Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Sp.And(Since(Old(q), ks, was, xs, m, r), Sp.And(Fit(y, q, rg, Nil{}, cs), Sp.And({Sp.Regs.end(rg) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g),
         Sp.And(Sh.Sees.list(xs, m, Nil{}, cs, ks, r), Sp.And(Sp.Regs.room(rg, a), Sp.And(Sp.Lim.bounds(y, lq, rg), Sp.And(Sp.Le(Nat.add(Sp.Tree.count(xs), r), Sp.Regs.end(rg)), Sp.And(Topped(q, rg, cs), Sp.And(Sp.Le(Rm.Top(rg), Sp.Regs.end(rg)),
           Dense(dn, q, m, cs, ks, Rm.Top(rg), Sp.Tree.count(xs), r, xs)))))))))))))
-    case Rm.Got.full{_, _, +g}:
-      Sp.And(En.Grown(g0, g), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, En.Stopped(y, g0, g)))
+    case Rm.Got.full{+m, _, +g}:
+      Sp.And(En.Grown(g0, g), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, Sp.And(En.Stopped(y, g0, g), Kept(ks, was, m))))
 
 # Rt.ensure in the state of a lane
 def Reach(+y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +xs: List<&2, Nt.Wd>, +fs: List<&2, Nt.Fun>) -> Data:
@@ -350,7 +363,7 @@ def room.big(+k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +lq
       (e, (D.fun.run(Room.fun(y), k, [Nt.Wd.adr{r}, Nt.Wd.num{a}], St(m, rg, g, us), fs, R.Res.wide(Rm.Got.res(e), us), found, {==},
           Inl{(test.room(m, rg, g, us, q, r, a, True{}, placed, f, O.lt.yes(Lim(q), Nat.add(a, Start(q)), lt)), ([Nt.Wd.adr{Rm.Room.arg(y, a, top)}], (Nt.Wd.none{}, (St(m, rg1, h, us), (room.exp(y, a, top, end, c, ask, te, sp0), (run,
             Inl{({==}, (Nt.Wd.none{}, ({==}, {==})))}))))))}),
-        (gr, (no, why))))
+        (gr, (no, (why, since.kept(Old(q), ks, was, xs, m, r, same))))))
 
 # Rt.ensure for each address, in the state of the lane
 def Ensures(+y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +us: List<&2, Nt.Wd>, +fs: List<&2, Nt.Fun>) -> Type:

@@ -16,7 +16,6 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_ensure.bend as En
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
-import ../../../../Compiler/Runtime/proofs/gc_fits.bend as Ft
 import ../../../../Compiler/Runtime/proofs/arr_spec.bend as A
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Compiler/Runtime/proofs/arr_kept.bend as Ak
@@ -358,23 +357,32 @@ def collect(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +shown: Spots(), +news: Spots(
 def Eng(+p: Nat, +oks: List<&2, Bool>) -> Hp.Eng:
   Hp.Eng{p, U32.to_nat(Gc.Pages.most()), oks}
 
-def flat.most(+f: Nt.Wd, +ds: Blks(), +max: Nat, +le: Gc.Le(max, U32.to_nat(Gc.Pages.most())), h: A.Flat.is(f, ds, max)) -> A.Flat.is(f, ds, U32.to_nat(Gc.Pages.most())):
-  (a, (b, (c, (d, (e, g))))) = h
-  (a, (b, (c, (d, (e, K.le.trans(Nt.Flat.pages(f), max, U32.to_nat(Gc.Pages.most()), g, le))))))
-
-def dir.most(+m: Words(), +ds: Blks(), h: Ah.Dir.of(m, ds)) -> A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, U32.to_nat(Gc.Pages.most())):
-  (+max, (up, flat)) = h
-  flat.most(Nt.Mem.get(m, Nt.Flat.at()), ds, max, Ft.upto.le(max, Gc.Pages.most(), up), flat)
-
 # what Counts says of the pages
 def counts.le(+v: Mm.Buffers, +p: Nat, h: Ls.Counts(v, 1, 16n, p)) -> Gc.Le(p, U32.to_nat(Gc.Pages.most())):
   (+q, (+le, (+lt, _))) = h
   K.le.trans(p, q, U32.to_nat(Gc.Pages.most()), le, K.lt.weak(q, Nu.n65536(), lt))
 
+def pages.no(-G: Type, +w: Nat, +a: Nat, +one: Gc.Le(1n, w), e: {0n == Nat.add(w, a) : Nat}) -> G:
+  K.ff(G, (%Equal.sym(Nat, 0n, Nat.add(w, a), e) : Gc.Le(1n, _); K.le.trans(1n, w, Nat.add(w, a), one, K.le.add(w, a))))
+
+# so many words are the pages that they are
+def pages.eq(p: Nat, q: Nat, +w: Nat, +one: Gc.Le(1n, w), +e: {Nat.mul(p, w) == Nat.mul(q, w) : Nat}) -> {p == q : Nat}:
+  match p q:
+    case 0n 0n:
+      {==}
+    case 0n 1n+(+k):
+      pages.no({0n == 1n+k : Nat}, w, Nat.mul(k, w), one, e)
+    case 1n+(+k) 0n:
+      pages.no({1n+k == 0n : Nat}, w, Nat.mul(k, w), one, Equal.sym(Nat, Nat.add(w, Nat.mul(k, w)), 0n, e))
+    case 1n+(+k) 1n+(+j):
+      +a = Nat.mul(k, w)
+      +b = Nat.mul(j, w)
+      Equal.cong(Nat, Nat, n => 1n+n, k, j, pages.eq(k, j, w, one, L.le.anti(a, b, L.le.less(w, a, b, L.le.eq(Nat.add(w, a), Nat.add(w, b), e)), L.le.less(w, b, a, L.le.eq(Nat.add(w, b), Nat.add(w, a), Equal.sym(Nat, Nat.add(w, a), Nat.add(w, b), e))))))
+
 # LEMMA: the engine and the arrays of the state are what the collection needs
-def engine.of(+y: Rt.Layout, +m: Words(), +r: Gc.Regs, +v: Mm.Buffers, +p: Nat, +oks: List<&2, Bool>, +ds: Blks(), +dir: Ah.Dir.of(m, ds), +end: {Gc.Regs.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, +le: Gc.Le(Rt.Layout.pages(y), p), +counts: Ls.Counts(v, 1, 16n, p)) ->
+def engine.of(+y: Rt.Layout, +m: Words(), +r: Gc.Regs, +v: Mm.Buffers, +p: Nat, +oks: List<&2, Bool>, +ds: Blks(), +flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, U32.to_nat(Gc.Pages.most())), +end: {Gc.Regs.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, +le: Gc.Le(Rt.Layout.pages(y), p), +counts: Ls.Counts(v, 1, 16n, p)) ->
   Engine(y, m, r, Eng(p, oks), ds):
-  (end, ((counts.le(v, p, counts), K.le.refl(U32.to_nat(Gc.Pages.most()))), (le, dir.most(m, ds, dir))))
+  (end, ((counts.le(v, p, counts), K.le.refl(U32.to_nat(Gc.Pages.most()))), (le, flat)))
 
 # what the state of a stop leaves open: where the memory is, the registers of the collector, the pages, the blocks of the arrays and the watched frames
 type Stop is Data:
@@ -398,6 +406,8 @@ def Stopped(+y: Rt.Layout, +n: Lr.Nums, +two: Nat, +fs: List<&2, Nt.Fun>, +oks: 
 # LEMMA: in the state of a stop at the call c, the collection ends as Finished says, whatever the host answers
 def stopped(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +ws: Words(), +m: Words(), +v: Mm.Buffers, +links: Nat, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +a: Nat, +f: Nt.Fn,
   +size: Cc.Size(v, links), +prog: Program(y, fs, Gc.Tree.count(Ss.Call.trees(c)), a), h: N.Halted.memory(N.Prog{bs, n, y, top, two, ms}, q, c, ck, ws, m, v)) -> Stopped(y, n, two, fs, oks, ck, m, v, c, ws, a, f):
-  (+shown, (+news, (+olds, (+r, (+start, (+lim, (+base, (+o, (+z, (+gaps, (+xs, (+b, (+x, ((+places, (+named, ((+flat, (+ds, +dir)), (+p, (+end, (+le, +counts)))))), ((+holds, +watched), (_, (+last, +from))))))))))))))))) = h
+  (+shown, (+news, (+olds, (+r, (+start, (+lim, (+base, (+o, (+z, (+gaps, (+xs, (+b, (+x, ((+places, (+named, ((+flat, (+p, (+end, +counts))), ((+ds, +arrays), ((+p2, (+end2, (+le2, _))), _))))), ((+holds, +watched), (_, (+last, +from))))))))))))))))) = h
+  +same = pages.eq(p2, p, Nt.Page.words(), {==}, Equal.trans(Nat, Nat.mul(p2, Nt.Page.words()), Gc.Regs.end(r), Nat.mul(p, Nt.Page.words()), Equal.sym(Nat, Gc.Regs.end(r), Nat.mul(p2, Nt.Page.words()), end2), end))
+  +least = {(%same : Gc.Le(Rt.Layout.pages(y), _); le2) : Gc.Le(Rt.Layout.pages(y), p)}
   (Stop{shown, start, lim, base, o, z, gaps, r, p, ds, xs, b, x}, ((P.regs(n, v, links, size, start, lim, base, o, z, gaps, r, named), ((counts, flat), (last, from))),
-    collect(y, fs, shown, news, olds, start, lim, base, o, z, gaps, r, P.Us(start, lim, base, o, z, gaps), m, Eng(p, oks), ds, c, ws, xs, a, f, prog, engine.of(y, m, r, v, p, oks, ds, dir, end, le, counts), places, P.named(start, lim, base, o, z, gaps), holds, watched)))
+    collect(y, fs, shown, news, olds, start, lim, base, o, z, gaps, r, P.Us(start, lim, base, o, z, gaps), m, Eng(p, oks), ds, c, ws, xs, a, f, prog, engine.of(y, m, r, v, p, oks, ds, arrays, end, least, counts), places, P.named(start, lim, base, o, z, gaps), holds, watched)))
