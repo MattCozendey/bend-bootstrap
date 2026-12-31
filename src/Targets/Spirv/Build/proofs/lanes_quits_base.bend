@@ -30,6 +30,8 @@ import ./lanes_fewer_state.bend as Fs
 import ./lanes_fewer_task.bend as Ft
 import ./lanes_given_up.bend as Gu
 import ./lanes_joins_far.bend as Jf
+import ./lanes_boots_act.bend as Ac
+import ./lanes_quits_notes.bend as Qn
 import ./lanes_quits_on.bend as Qon
 import ./lanes_quits_recs.bend as Qr
 import ./lanes_quits_state.bend as Q
@@ -59,6 +61,31 @@ def facts(+i: Fs.Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +
   match h:
     case Tuple{Tuple{Tuple{Tuple{f, Tuple{re, _}}, Tuple{Tuple{o, fw}, on}}, Tuple{ta, Tuple{_, Tuple{Tuple{Tuple{rq, n}, _}, Tuple{_, la}}}}}, Tuple{_, Tuple{Tuple{_, Tuple{dm, _}}, Tuple{me, Tuple{_, Tuple{md, _}}}}}}:
       ((f, (re, (o, (fw, (on, (n, me)))))), ((rq, la), (ta, (dm, md))))
+
+def state(+i: Fs.Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +ts: Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +u: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, h: Facts(i, g, q, s, r, e, wd, l, ts, ss, ck, cs, u, m, p, k, c)) -> Rr2.Has(g, q, S.All{ts, ss, ck}, cs, u, m):
+  match h:
+    case Tuple{a, _}:
+      a
+
+def cells(+g: N.Prog, +q: Ss.Fix, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +m: U32, h: Rr2.Has(g, q, a, cs, u, m)) -> Gc.And(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs)):
+  match h:
+    case Tuple{f, Tuple{r, _}}:
+      (f, r)
+
+def once(+g: N.Prog, +q: Ss.Fix, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +m: U32, h: Rr2.Has(g, q, a, cs, u, m)) -> S.All.once(a):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{o, _}}}}}:
+      o
+
+def numbers(+g: N.Prog, +q: Ss.Fix, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +m: U32, h: Rr2.Has(g, q, a, cs, u, m)) -> N.Noted(N.Numbers(a), N.Cells.notes(cs)):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{n, _}}}}}}:
+      n
+
+def last(+g: N.Prog, +q: Ss.Fix, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +m: U32, h: Rr2.Has(g, q, a, cs, u, m)) -> N.Memory.now(g, q, cs, u, m, N.All.check(a)):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, x}}}}}}:
+      x
 
 # The mode
 # --------
@@ -146,6 +173,9 @@ def has(+i: Fs.Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd
 # the numbers that are wanted behind the turn
 def left.noted(+t: S.Task, +xs: Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +l: Nat, +pt: S.Point, +es: Es(), +ys: Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +notes: H.Spots(), +n: N.Noted(N.Numbers(S.All{Qr.Bef(Con{t, xs}, id, o, fs, l, pt, es, ys), ss, ck}), notes)) -> N.Noted(S.Tasks.wants(Gu.Now(t, xs, ys)), notes):
   noted.wants(Qr.Bef(Con{t, xs}, id, o, fs, l, pt, es, ys), ss, ck, S.Tasks.wants(Gu.Now(t, xs, ys)), notes, Ft.wants(Con{t, xs}, Ft.Work(id, o, fs, l, pt, es), ys), n)
+
+def bank(+r: U32, hr: S.Yes(U32.is_lt(r, 2))) -> Qn.Bank(N.Other(r)):
+  Ac.bit(r, q => Qn.Bank(N.Other(q)), hr, Inr{{==}}, Inl{{==}})
 
 # Where the lane goes on
 # ----------------------
