@@ -149,3 +149,29 @@ def after(z1: R.State, +c1: Sh.Code, +t: Sh.Exp, +a: Sh.Code, +e: Sh.Code, +n: U
   match z1 x:
     case R.State{+u1, +ps} x:
       after.of(u1, ps, c1, t, a, e, n, us, vs, fs, bs, rs, s, b, j, v, r, fi, h, until(c1, Sh.Code.if{t, a, e, Sh.Code.end{}}, R.State{u1, ps}, n, us, vs, fs, bs, rs, s, b, j, w, x))
+
+# the next piece is one that a computation runs
+def on.of(+m: Maybe<&2, Me.St>, +c: Sh.Code, +d: Sh.Code, +u1: V.Facts(), +p1: V.Cells(), +z: R.State, +n: U32, +vs: Xs(), +fs: V.Facts(), +bs: Mm.Buffers, +rs: A.Areas(), +s: U32, +b: U32, +j: U32, +r: L.Room(vs), +fi: A.Areas.fine(rs), +w: {Is.whole(c) == True{} : Bool}, +h: {R.Go(c, u1, fs, p1, rs) == Some{z} : Maybe<&2, R.State>},
+    x: Until(m, Then(c, d), R.State{u1, p1}, n, vs, fs, bs, rs, s, b, j)) -> Until(m, d, z, n, vs, fs, bs, rs, s, b, j):
+  match x:
+    case (+cs, (+run, (+su, (+mi, +kp)))):
+      until.from(m, R.Run(Then(c, d), n, u1, vs, cs, rs), d, z, n, vs, fs, bs, cs, rs, s, b, j, run, kp, until(c, d, z, n, u1, vs, fs, cs, rs, s, b, j, w, R.go(c, n, u1, vs, fs, p1, cs, z, rs, s, b, j, r, fi, su, mi, h)))
+
+def on(+m: Maybe<&2, Me.St>, +c: Sh.Code, +d: Sh.Code, z1: R.State, +z: R.State, +n: U32, +vs: Xs(), +fs: V.Facts(), +bs: Mm.Buffers, +rs: A.Areas(), +s: U32, +b: U32, +j: U32, +r: L.Room(vs), +fi: A.Areas.fine(rs), +w: {Is.whole(c) == True{} : Bool}, h: {R.Go(c, R.State.us(z1), fs, R.State.ps(z1), rs) == Some{z} : Maybe<&2, R.State>},
+    x: Until(m, Then(c, d), z1, n, vs, fs, bs, rs, s, b, j)) -> Until(m, d, z, n, vs, fs, bs, rs, s, b, j):
+  match z1:
+    case R.State{+u1, +p1}:
+      on.of(m, c, d, u1, p1, z, n, vs, fs, bs, rs, s, b, j, r, fi, w, h, x)
+
+# or a question at the end of the code
+def on.ask.of(+m: Maybe<&2, Me.St>, +t: Sh.Exp, +a: Sh.Code, +e: Sh.Code, +u1: V.Facts(), +p1: V.Cells(), +n: U32, +vs: Xs(), +fs: V.Facts(), +bs: Mm.Buffers, +rs: A.Areas(), +s: U32, +b: U32, +j: U32, +v: A.Val, +r: L.Room(vs), +fi: A.Areas.fine(rs), +h: {V.Sx(t, u1, fs, p1, rs) == Some{v} : Maybe<&2, A.Val>},
+    x: Until(m, Sh.Code.if{t, a, e, Sh.Code.end{}}, R.State{u1, p1}, n, vs, fs, bs, rs, s, b, j)) -> Until(m, Bool.pick(Sh.Code, U32.is_ne(A.Real(v, rs), 0), a, e), R.State{u1, p1}, n, vs, fs, bs, rs, s, b, j):
+  match x:
+    case (+cs, (+run, (+su, more))):
+      (cs, (Equal.trans(Maybe<&2, Me.St>, m, R.Run(Sh.Code.if{t, a, e, Sh.Code.end{}}, n, u1, vs, cs, rs), R.Run(Bool.pick(Sh.Code, U32.is_ne(A.Real(v, rs), 0), a, e), n, u1, vs, cs, rs), run, ask(t, a, e, n, u1, vs, fs, p1, cs, rs, s, v, r, fi, su, h)), (su, more)))
+
+def on.ask(+m: Maybe<&2, Me.St>, +t: Sh.Exp, +a: Sh.Code, +e: Sh.Code, z1: R.State, +n: U32, +vs: Xs(), +fs: V.Facts(), +bs: Mm.Buffers, +rs: A.Areas(), +s: U32, +b: U32, +j: U32, +v: A.Val, +r: L.Room(vs), +fi: A.Areas.fine(rs), h: {V.Sx(t, R.State.us(z1), fs, R.State.ps(z1), rs) == Some{v} : Maybe<&2, A.Val>},
+    x: Until(m, Sh.Code.if{t, a, e, Sh.Code.end{}}, z1, n, vs, fs, bs, rs, s, b, j)) -> Until(m, Bool.pick(Sh.Code, U32.is_ne(A.Real(v, rs), 0), a, e), z1, n, vs, fs, bs, rs, s, b, j):
+  match z1:
+    case R.State{+u1, +p1}:
+      on.ask.of(m, t, a, e, u1, p1, n, vs, fs, bs, rs, s, b, j, v, r, fi, h, x)
