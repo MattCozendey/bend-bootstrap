@@ -95,7 +95,8 @@ def Waits.fine() -> Type:
     Hop(bs, i, u, Ss.Give.call(x, Con{T.Offer.frame(o), fs}), d) -> {Ss.Call.is_good(d) == True{} : Bool} ->
       Either<Task.wrong(bs, s, own), Sigma<Nc.Beside, r =>
         T.Task.fine(bs, s, T.Task.waits(T.Task{own, T.Hand.runs{l}, T.Point.call{Ss.Give.call(x, Con{T.Offer.frame(o), fs})}, List.append(&2, T.Entry, es, [T.Entry{id, o, p, fs}])}, id, o, r, fs, h)) &
-          T.Comes.above(bs, T.Beside.go(r, fs), Ss.Call.step(bs, d), Nc.Beside.frames(r, fs)) & T.On(T.Call.frames(d), Nc.Beside.frames(r, fs))>>
+          T.Comes.above(bs, T.Beside.go(r, fs), Ss.Call.step(bs, d), Nc.Beside.frames(r, fs)) & T.On(T.Call.frames(d), Nc.Beside.frames(r, fs)) &
+            Sigma<Nat, k => {Nc.Frame.beside(k, bs, [0n], T.Offer.frame(o), x) == Some{r} : Maybe<&2, Nc.Beside>}>>>
 
 # THE VALUE IS THERE, for a lane that waited, or for the one that worked for the offer
 def Gets.fine() -> Type:
