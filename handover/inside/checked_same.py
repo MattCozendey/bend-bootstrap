@@ -420,7 +420,7 @@ t=LG[LG.index('def run('):LG.index('# The result of the whole run')]
 t=t.replace('def run(','def Run(+own9: Ck.Rule, ').replace(' run(',' Run(own9, ')
 t=re.sub(r'Nt\.(State\.(?:exp|exps|test|store|put|cell)|Ins\.run)\(',r'Ck.\1(own9, ',t)
 t=re.sub(r'(?<![\w.])(need|jump|goto|done)\(',r'Leg.\1(',t)
-from ck import call_of; t=call_of(t)
+from ck import arms; t=arms(t)
 o.append('# The runs\n# --------\n\n# leg.bend, run\n'+t)
 SE=lambda e:f'Ck.State.exp(o, s, {e}, ls), Nt.State.exp(s, {e}, ls), s.exp(o, s, {e}, ls)'
 SS='Ck.State.exps(o, s, es, ls), Nt.State.exps(s, es, ls), s.exps(o, s, es, ls)'
