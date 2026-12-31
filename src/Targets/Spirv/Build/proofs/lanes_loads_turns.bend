@@ -34,6 +34,9 @@ import ../../Link/proofs/control.bend as Ct
 import ../../Link/proofs/may_slots.bend as Ms
 import ../../Link/proofs/refs.bend as Rf
 import ../../Link/proofs/turn_border.bend as Tb
+import ../../Link/proofs/decode.bend as De
+import ../../../../Shared/proofs/half.bend as H2
+import ../../../../Shared/proofs/numop.bend as Q
 import ./lanes_state.bend as S
 import ./lanes_words.bend as Lw
 import ./lanes_now.bend as N
@@ -76,3 +79,69 @@ def keep(+nn: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +s: S.Space, +tp: Nat, +a: 
           (code(v, q, l, h, v2, fw, ar, p, cd), (Ls.words.put.buf(Lo.Words(m, a, ar), v, 0, Ls.At(q), l, h, v2, nn, 1, a, p, {==}, ws),
             (space(nn, s, v, q, l, h, v2, p, fq, q6, sp), (high(v, q, l, h, v2, 11n, 0, p, fq, Nu.fits.le(Nms.n31(), 11n, q, K.le.trans(11n, 64n, q, {==}, q6), fq), K.lt.ne(11n, q, K.le.lt(11n, q, K.le.trans(12n, 64n, q, {==}, q6))), hi23), (high(v, q, l, h, v2, 13n, 0, p, fq, Nu.fits.le(Nms.n31(), 13n, q, K.le.trans(13n, 64n, q, {==}, q6), fq), K.lt.ne(13n, q, K.le.lt(13n, q, K.le.trans(14n, 64n, q, {==}, q6))), hi27),
               (arrays(nn, m, s, v, q, l, h, v2, p, fq, q6, ar0), Ls.words.put.buf(m, v, 0, Ls.At(q), l, h, v2, Lw.Marked(nn, ms), 1, 0n, p, {==}, me)))))))))))
+
+# Where the words are
+# -------------------
+
+def Fit(+a: Nat) -> Data:
+  {Nu.fits(Nms.n32(), Q.times2(3n, a)) == True{} : Bool}
+
+# the word i behind the address a, as an instruction finds it
+def addr(+a: Nat, +i: Nat, +fa: Fit(a)) -> {U32.add(O.Right(Cd.Low8(a), 2n), O.Left(U32.from_nat(i), 1n)) == Ls.At(Nat.add(i, a)) : U32}:
+  %Equal.sym(U32, O.Right(Cd.Low8(a), 2n), Ls.At(a), Rf.low8.right2(a, fa)) : {U32.add(_, O.Left(U32.from_nat(i), 1n)) == Ls.At(Nat.add(i, a)) : U32}
+  %Tb.shl.add(U32.from_nat(a), U32.from_nat(i)) : {_ == Ls.At(Nat.add(i, a)) : U32}
+  %K.add.comm(a, i) : {O.Left(U32.add(U32.from_nat(a), U32.from_nat(i)), 1n) == Ls.At(_) : U32}
+  Equal.sym(U32, Ls.At(Nat.add(a, i)), O.Left(U32.add(U32.from_nat(a), U32.from_nat(i)), 1n), Ls.at.place(a, i))
+
+# what both frames have: 3 slots or more, and all in control
+def Frames(+tp: Nat) -> Data:
+  Gc.Le(3n, tp)
+
+def f.end(+tp: Nat, +bank: Bool, +j: Nat, +h: Gc.Le(1n+j, tp)) -> Gc.Le(1n+Nat.add(Fr.Fp(1n, tp, bank), j), Fr.Frame.end(tp)):
+  Fr.local.lt.end(1n, tp, bank, j, {==}, h)
+
+def ge6(+tp: Nat, +j: Nat) -> Gc.Le(6n, Nat.add(j, Lo.F(tp))):
+  K.le.trans(6n, 64n, Nat.add(j, Lo.F(tp)), {==}, K.le.trans(64n, Lo.F(tp), Nat.add(j, Lo.F(tp)), Fr.fp.ge64(1n, tp, False{}), K.le.right(j, Lo.F(tp))))
+
+def fits(+v: Mm.Buffers, +tp: Nat, +j: Nat, +ro: Fr.Room(v, tp), +h: Gc.Le(1n+j, tp)) -> {Nu.fits(Nms.n31(), Nat.add(j, Lo.F(tp))) == True{} : Bool}:
+  %K.add.comm(Lo.F(tp), j) : {Nu.fits(Nms.n31(), _) == True{} : Bool}
+  Fr.room.fits(v, tp, Nat.add(Lo.F(tp), j), ro, f.end(tp, False{}, j, h))
+
+def cell(+nn: Lr.Nums, +v: Mm.Buffers, +tp: Nat, +a: Nat, +i: Nat, +lo: U32, +hi: U32, +ro: Fr.Room(v, tp), +t3: Frames(tp), +fa: Fit(a), +fi: {Nu.fits(Nms.n20(), i) == True{} : Bool}, x0: {Me.Read(v, 0, Ls.At(Lo.F(tp))) == Some{Cd.Low8(a)} : Maybe<&2, U32>}, h: W.Holds(v, 1, Ls.At(Nat.add(i, a)), lo, hi)) -> Ct.RefVal(Cd.Ref.cell{0n, i}, nn, lo, hi, v, Lo.F(tp)):
+  +l1 = {K.le.trans(1n, 3n, tp, {==}, t3) : Gc.Le(1n, tp)}
+  (Cd.Low8(a), (fits(v, tp, 0n, ro, l1), ((ge6(tp, 0n), Ms.local.loads(v, tp, 1n, False{}, 0n, ro, {==}, l1)), (fi, (x0, (%Equal.sym(U32, U32.add(O.Right(Cd.Low8(a), 2n), O.Left(U32.from_nat(i), 1n)), Ls.At(Nat.add(i, a)), addr(a, i, fa)) : W.Holds(v, 1, _, lo, hi); h))))))
+
+def local(+nn: Lr.Nums, +v: Mm.Buffers, +tp: Nat, +j: Nat, +lo: U32, +hi: U32, +ro: Fr.Room(v, tp), +hj: Gc.Le(1n+j, tp), h: W.Holds(v, 0, Ls.At(Nat.add(j, Lo.F(tp))), lo, hi)) -> Ct.RefVal(Cd.Ref.local{j}, nn, lo, hi, v, Lo.F(tp)):
+  (fits(v, tp, j, ro, hj), ((ge6(tp, j), Ms.local.loads(v, tp, 1n, False{}, j, ro, {==}, hj)), h))
+
+# The turns
+# ---------
+
+def move.ins(+nn: Lr.Nums, +tp: Nat, +a: Nat, +i: Nat, +pc: U32, +kc: U32, +acc: U32, +rest: List<&2, Cd.Instr>, +v: Mm.Buffers, +lo: U32, +hi: U32, +ro: Fr.Room(v, tp), +t3: Frames(tp), +fa: Fit(a), +fi: {Nu.fits(Nms.n20(), i) == True{} : Bool}, x0: {Me.Read(v, 0, Ls.At(Lo.F(tp))) == Some{Cd.Low8(a)} : Maybe<&2, U32>}, h: W.Holds(v, 1, Ls.At(Nat.add(i, a)), lo, hi), +hb: Bl.Block(Con{Lo.Moves(i), rest}, nn, v, pc, kc)) -> Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh => St.Ins(v, pc, U32.from_nat(Lo.F(tp)), Ma.Op.number(Ma.Op.move{}), U32.or(0, U32.from_nat(i)), 2, lo, hi, yl, yh)>>:
+  %Ct.number.k(nn, 2) : Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh => St.Ins(v, pc, U32.from_nat(Lo.F(tp)), Ma.Op.number(Ma.Op.move{}), U32.or(0, U32.from_nat(i)), _, lo, hi, yl, yh)>>
+  Ct.block.ins.x(Ma.Op.move{}, Cd.Ref.cell{0n, i}, 0, Cd.Word32.k{2}, rest, nn, v, pc, kc, Lo.F(tp), lo, hi, (%Equal.sym(U32, U32.or(0, U32.from_nat(i)), U32.from_nat(i), H2.u32.zero.or(U32.from_nat(i))) : {Nu.fits(Nms.n20(), U32.to_nat(_)) == True{} : Bool}; Ct.fits20.from_nat(i, fi)),
+    +j2 => +k2 => eq => Equal.trans(U32, U32.or(0, U32.from_nat(i)), U32.from_nat(i), U32.from_nat(k2), H2.u32.zero.or(U32.from_nat(i)), Equal.cong(Cd.Ref, U32, r => De.Mode.e(Cd.Ref.mode(r, 0)), Cd.Ref.cell{0n, i}, Cd.Ref.cell{j2, k2}, eq)), cell(nn, v, tp, a, i, lo, hi, ro, t3, fa, fi, x0, h), hb)
+
+def arg.ins(+nn: Lr.Nums, +tp: Nat, +a: Nat, +i: Nat, +pc: U32, +kc: U32, +acc: U32, +rest: List<&2, Cd.Instr>, +v: Mm.Buffers, +lo: U32, +hi: U32, +ro: Fr.Room(v, tp), +t3: Frames(tp), +fa: Fit(a), +fi: {Nu.fits(Nms.n20(), i) == True{} : Bool}, x0: {Me.Read(v, 0, Ls.At(Lo.F(tp))) == Some{Cd.Low8(a)} : Maybe<&2, U32>}, h: W.Holds(v, 1, Ls.At(Nat.add(i, a)), lo, hi), +hb: Bl.Block(Con{Cd.Instr{Ma.Op.arg{}, Cd.Ref.cell{0n, i}, Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, rest}, nn, v, pc, kc)) -> Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh => St.Ins(v, pc, U32.from_nat(Lo.F(tp)), Ma.Op.number(Ma.Op.arg{}), U32.or(0, U32.from_nat(i)), U32.from_nat(i), lo, hi, yl, yh)>>:
+  %Ct.number.k(nn, U32.from_nat(i)) : Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh => St.Ins(v, pc, U32.from_nat(Lo.F(tp)), Ma.Op.number(Ma.Op.arg{}), U32.or(0, U32.from_nat(i)), _, lo, hi, yl, yh)>>
+  Ct.block.ins.x(Ma.Op.arg{}, Cd.Ref.cell{0n, i}, 0, Cd.Word32.k{U32.from_nat(i)}, rest, nn, v, pc, kc, Lo.F(tp), lo, hi, (%Equal.sym(U32, U32.or(0, U32.from_nat(i)), U32.from_nat(i), H2.u32.zero.or(U32.from_nat(i))) : {Nu.fits(Nms.n20(), U32.to_nat(_)) == True{} : Bool}; Ct.fits20.from_nat(i, fi)),
+    +j2 => +k2 => eq => Equal.trans(U32, U32.or(0, U32.from_nat(i)), U32.from_nat(i), U32.from_nat(k2), H2.u32.zero.or(U32.from_nat(i)), Equal.cong(Cd.Ref, U32, r => De.Mode.e(Cd.Ref.mode(r, 0)), Cd.Ref.cell{0n, i}, Cd.Ref.cell{j2, k2}, eq)), cell(nn, v, tp, a, i, lo, hi, ro, t3, fa, fi, x0, h), hb)
+
+def placed(+v: Mm.Buffers, +v2: Mm.Buffers, +f: Nat, +j: Nat, +lo: U32, +hi: U32, p: W.Put(v, 0, Ls.At(Nat.add(f, j)), lo, hi, v2)) -> {T.Puts(v, 0, St.Place(U32.from_nat(f), U32.from_nat(j)), lo, hi) == Some{v2} : Maybe<&2, Mm.Buffers>}:
+  %Ls.at.place(f, j) : {T.Puts(v, 0, _, lo, hi) == Some{v2} : Maybe<&2, Mm.Buffers>}
+  p
+
+# the word i goes to the local 2
+def move.turn(+tp: Nat, +i: Nat, +pc: U32, +acc: U32, +v: Mm.Buffers, +lo: U32, +hi: U32, +v2: Mm.Buffers, +ro: Fr.Room(v, tp), +t3: Frames(tp), +p: W.Put(v, 0, Ls.At(Nat.add(Lo.F(tp), 2n)), lo, hi, v2), ins: Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh => St.Ins(v, pc, U32.from_nat(Lo.F(tp)), 6, U32.or(0, U32.from_nat(i)), 2, lo, hi, yl, yh)>>) -> St.Turns(U32.from_nat(Nat.double(tp)), pc, U32.from_nat(Lo.F(tp)), U32.from_nat(Lo.A(tp)), 1, acc, v, False{}, U32.add(pc, 4), U32.from_nat(Lo.F(tp)), U32.from_nat(Lo.A(tp)), 1, acc, v2):
+  match ins:
+    case Tuple{+yl, Tuple{+yh, x}}:
+      D.one(6, U32.from_nat(Nat.double(tp)), pc, U32.from_nat(Lo.F(tp)), U32.from_nat(Lo.A(tp)), 1, acc, U32.or(0, U32.from_nat(i)), 2, lo, hi, yl, yh, v, False{}, U32.add(pc, 4), U32.from_nat(Lo.F(tp)), U32.from_nat(Lo.A(tp)), 1, acc, 2, lo, hi, U32.from_nat(Lo.F(tp)), v, v2, x, V.move(lo, hi, yl, yh, v)(U32.from_nat(Nat.double(tp)))(pc)(U32.from_nat(Lo.F(tp)))(U32.from_nat(Lo.A(tp)))(1)(acc)(U32.or(0, U32.from_nat(i)))(2), ({==}, {==}),
+        placed(v, v2, Lo.F(tp), 2n, lo, hi, p), Ms.local.puts(v, tp, U32.from_nat(Nat.double(tp)), 1n, False{}, 2n, K.p2.snd(Fr.Space(v, 0, Fr.Frame.end(tp)), Fe.At(v, 3, 4, U32.from_nat(Nat.double(tp))), ro), ro, {==}, t3))
+
+# the word i is the argument i
+def arg.turn(+tp: Nat, +i: Nat, +pc: U32, +acc: U32, +v: Mm.Buffers, +lo: U32, +hi: U32, +v2: Mm.Buffers, +ro: Fr.Room(v, tp), +hi1: Gc.Le(1n+i, tp), +p: W.Put(v, 0, Ls.At(Nat.add(Lo.A(tp), i)), lo, hi, v2), ins: Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh => St.Ins(v, pc, U32.from_nat(Lo.F(tp)), 51, U32.or(0, U32.from_nat(i)), U32.from_nat(i), lo, hi, yl, yh)>>) -> St.Turns(U32.from_nat(Nat.double(tp)), pc, U32.from_nat(Lo.F(tp)), U32.from_nat(Lo.A(tp)), 1, acc, v, False{}, U32.add(pc, 4), U32.from_nat(Lo.F(tp)), U32.from_nat(Lo.A(tp)), 1, acc, v2):
+  match ins:
+    case Tuple{+yl, Tuple{+yh, x}}:
+      D.one(51, U32.from_nat(Nat.double(tp)), pc, U32.from_nat(Lo.F(tp)), U32.from_nat(Lo.A(tp)), 1, acc, U32.or(0, U32.from_nat(i)), U32.from_nat(i), lo, hi, yl, yh, v, False{}, U32.add(pc, 4), U32.from_nat(Lo.F(tp)), U32.from_nat(Lo.A(tp)), 1, acc, U32.from_nat(i), lo, hi, U32.from_nat(Lo.A(tp)), v, v2, x, Ch.arg(U32.from_nat(Nat.double(tp)), pc, U32.from_nat(Lo.F(tp)), U32.from_nat(Lo.A(tp)), 1, acc, U32.or(0, U32.from_nat(i)), U32.from_nat(i), lo, hi, yl, yh, v), ({==}, {==}),
+        placed(v, v2, Lo.A(tp), i, lo, hi, p), Ms.local.puts(v, tp, U32.from_nat(Nat.double(tp)), 1n, True{}, i, K.p2.snd(Fr.Space(v, 0, Fr.Frame.end(tp)), Fe.At(v, 3, 4, U32.from_nat(Nat.double(tp))), ro), ro, {==}, hi1))
+
