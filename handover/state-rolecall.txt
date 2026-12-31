@@ -1,4 +1,4 @@
-Track rolemsg: what the role programs of a pair SAY is what role.bend reads. Part of P5, that is Role.is_right for main and helper.
+Track rolecall: what a helper gets when it reads a row of a block that is a CALL (a frame with holes, the word of an offer). Part of P5, that is Role.is_right for main and helper.
 
 WHERE THINGS ARE
   src/Targets/Pair/role.bend         the rules of a role: Tell, Entry, Note, Last, Role.goes, Role.is_right (read this first, whole)
@@ -11,12 +11,12 @@ WHERE THINGS ARE
 
 LIST OF THE ROWS AND MESSAGES (sizes are guesses)
   1 Fun.handle for values ............ the S1/S2 helper (wip/roles)
-  2 block.read for a row that is a call .. the codec session, after collect.bend
+  2 block.read for a row that is a call .. the YOURS: block.read for a row that is a call (holes on the stack, the word of an offer, Read.call of worker.bend) gives the function cell, or none. ~700 lines. It stands on read_*.bend
   3 Names: Says.bytes is the row of fields that commands_*.bend read .. wip/roles
   4 The row of main, 5 the row of a helper .. wip/roles
-  6 Messages: what main says (fork, wait, ask) and what a helper says (ready, none, go) is Tell.bytes of a Tell, on message_put and message_bytes. ~300 lines. YOURS, first
-  7 Fun.offer and Fun.levels of main, against Entries of block_spec. ~500 lines. YOURS
-  8 Fun.finish and Fun.pack of a helper, against Entries.read. ~500 lines, after 6. YOURS
+  6 Messages: what main says (fork, wait, ask) and what a helper says (ready, none, go) is Tell.bytes of a Tell, on message_put and message_bytes. ~300 lines. session rolemsg
+  7 Fun.offer and Fun.levels of main, against Entries of block_spec. ~500 lines, session rolemsg
+  8 Fun.finish and Fun.pack of a helper, against Entries.read. ~500 lines, after 6, session rolemsg
   The relation between the slots and Talk.got/open/work comes as Bend text from wip/roles. Until then take it as a parameter with a clear name.
 
 TOOLS
