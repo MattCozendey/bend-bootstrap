@@ -96,6 +96,8 @@ import ./Targets/Spirv/Build/proofs/lanes_bulk.bend as LanesBulkProof
 import ./Targets/Spirv/Build/proofs/lanes_saved_places.bend as LanesSavedPlacesProof
 import ./Targets/Spirv/Build/proofs/lanes_saved_memory.bend as LanesSavedMemoryProof
 import ./Targets/Spirv/Build/proofs/lanes_bulk_touches.bend as LanesBulkTouchesProof
+import ./Targets/Spirv/Build/proofs/lanes_rest_join.bend as LanesRestJoinProof
+import ./Targets/Spirv/Build/proofs/lanes_rest_tasks_law.bend as LanesRestTasksLawProof
 import ./Targets/Spirv/Build/proofs/lanes_scan_ends.bend as LanesScanEndsProof
 import ./Targets/Spirv/Build/proofs/back.bend as BackProof
 import ./Targets/Spirv/Machine/proofs/dispatch_tree.bend as LaneTreeProof
@@ -287,6 +289,8 @@ import ./Targets/Spirv/Build/proofs/lanes_goes.bend as LanesGoes
 import ./Targets/Spirv/Build/proofs/lanes_goes_forks.bend as LanesGoesForks
 import ./Targets/Spirv/Build/proofs/lanes_goes_touches.bend as LanesGoesTouches
 import ./Targets/Spirv/Build/proofs/lanes_goes_runs.bend as LanesGoesRuns
+import ./Targets/Spirv/Build/proofs/lanes_goes_skips.bend as LanesGoesSkips
+import ./Targets/Spirv/Build/proofs/lanes_notes_before.bend as LanesNotesBefore
 import ./Targets/Spirv/Build/proofs/lanes_make_ground.bend as LanesMakeGround
 import ./Targets/Spirv/Build/proofs/lanes_make_real.bend as LanesMakeReal
 import ./Targets/Spirv/Build/proofs/lanes_whole.bend as LanesWhole

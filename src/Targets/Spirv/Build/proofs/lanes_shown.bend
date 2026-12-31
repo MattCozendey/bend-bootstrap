@@ -235,7 +235,7 @@ def shown.over() -> T.Comes(Stuck.bs(), Stuck.start(), Fl.Step.stuck{}) &
 
 # The frame of the program waits where the block of A ends
 def held.a() -> R.Held([Fr()], None{}, Bs(), Start()):
-  (Inr{(0n, (Fl.State{Fl.Code.ret{Fl.Atom.imm{Five()}}, Fl.Val.nil{}, [Fr()]}, (Call.f(), (Nil{}, (Nil{}, ({==}, ({==}, {==})))))))}, Unit{})
+  (Inr{Inr{(0n, (Fl.State{Fl.Code.ret{Fl.Atom.imm{Five()}}, Fl.Val.nil{}, [Fr()]}, (Call.f(), (Nil{}, (Nil{}, ({==}, ({==}, {==})))))))}}, Unit{})
 
 # The offer that the lane 1 takes is one of the program, and so is its task
 def shown.real(+id: Nat) -> R.Task.real(Bs(), Start(), T.Task.new(id, Off(), Nil{}, 1n)):

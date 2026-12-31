@@ -70,13 +70,13 @@ def held.none(xs: P.Fs(), +js: P.Fs(), +bs: P.Bls(), +s: Fl.Step, +n: Nat, +u: F
     case Nil{}:
       Unit{}
     case Con{+f, +rest}:
-      (Inr{(n, (u, (d, (js, (rest, (q, (t, e)))))))}, held.none(rest, P.On(js, [f]), bs, s, n, u, d, q, t, shift(js, f, rest, T.Call.frames(d), e)))
+      (Inr{Inr{(n, (u, (d, (js, (rest, (q, (t, e)))))))}}, held.none(rest, P.On(js, [f]), bs, s, n, u, d, q, t, shift(js, f, rest, T.Call.frames(d), e)))
 
 def one.is(+id: Nat, +o: T.Offer, +gs: P.Fs(), +f: Fl.Frame, +rest: P.Fs(), +js: P.Fs(), +bs: P.Bls(), +s: Fl.Step, +n: Nat, +u: Fl.State, +d: Ss.Call, +q: {Fl.State.run(n, bs, T.Beside.go(T.Offer.beside(o), gs)) == Fl.Step.next{u} : Fl.Step},
   +t: {Ss.Tail.call(u) == Some{d} : Maybe<&2, Ss.Call>}, +a: Ss.Above(n, bs, T.Beside.go(T.Offer.beside(o), gs), Nc.Beside.frames(T.Offer.beside(o), gs)),
   +e: {T.Call.frames(d) == P.On(js, Con{f, rest}) : P.Fs()}, w: P.Over(rest, Nc.Beside.frames(T.Offer.beside(o), gs))) -> Of.At(Some{T.Own{id, o, gs}}, bs, s, f, rest):
   (+hs, +z) = w
-  Inr{(n, (u, (d, (js, (hs, ((q, (t, (%z : {T.Call.frames(d) == P.On(js, Con{f, _}) : P.Fs()}; e))), a))))))}
+  Inr{Inr{(n, (u, (d, (js, (hs, ((q, (t, (%z : {T.Call.frames(d) == P.On(js, Con{f, _}) : P.Fs()}; e))), a))))))}}
 
 def one.some(+id: Nat, +o: T.Offer, +gs: P.Fs(), +f: Fl.Frame, +rest: P.Fs(), +js: P.Fs(), +bs: P.Bls(), +s: Fl.Step, +n: Nat, +u: Fl.State, +d: Ss.Call, +q: {Fl.State.run(n, bs, T.Beside.go(T.Offer.beside(o), gs)) == Fl.Step.next{u} : Fl.Step},
   +t: {Ss.Tail.call(u) == Some{d} : Maybe<&2, Ss.Call>}, +a: Ss.Above(n, bs, T.Beside.go(T.Offer.beside(o), gs), Nc.Beside.frames(T.Offer.beside(o), gs)), +v: P.Over(T.Call.frames(d), Nc.Beside.frames(T.Offer.beside(o), gs)),

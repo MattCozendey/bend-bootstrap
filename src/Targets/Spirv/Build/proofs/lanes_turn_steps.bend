@@ -1,7 +1,8 @@
 # A step of the machine of the first lane
 # =======================================
 #
-# For the most turns of a call (Turns.go of lanes_went.bend). A step is a turn, a turn with a mark, or an answer of a host that gives no more. LEMMA shape: it changes no size. LEMMA move: from buffers with the same words it does the same.
+# For the most turns of a call (./lanes_turns.bend). A step is a turn, a turn at a mark, or an answer of the host, which may give more memory. LEMMA shape: it changes no number of variables. LEMMA move: from buffers with the same words
+# there is a step that leaves the same words.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -19,7 +20,6 @@ import ../../Machine/proofs/writes.bend as Wr
 import ../../Machine/proofs/group.bend as Sl
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
-import ./lanes_went.bend as W
 
 def Vs() -> Data:
   List<&2, U32>
@@ -27,8 +27,12 @@ def Vs() -> Data:
 def Runs(c: Sh.Code, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers) -> Data:
   {Me.Code.run(c, 0, 0, 0, vs, v) == Some{Me.St{ws, u}} : Maybe<&2, Me.St>}
 
+# an answer to a question
+def Answered(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  Gc.And(N.Break.puts(v, u, two), S.Control.is(v, 0, 4))
+
 def Step(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers) -> Data:
-  Gc.Alt(Gc.Alt(Runs(Ma.Turn(), vs, v, ws, u), N.Bulk(two, vs, v, ws, u)), Gc.And({ws == vs : Vs()}, W.Refused(v, u, two)))
+  Gc.Alt(N.Turned(vs, v, ws, u), Gc.Alt(N.Bulk(two, vs, v, ws, u), Gc.And({ws == vs : Vs()}, Answered(two, v, u))))
 
 def Same(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   {P.Pics.of(v) == P.Pics.of(w) : P.Pics}
@@ -113,10 +117,6 @@ def knows.group() -> {P.Code.knows(G.Group.turn()) == True{} : Bool}:
 def Moves(+two: Nat, +vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers) -> Data:
   Hp.Ex(Mm.Buffers, t => Gc.And(Step(two, vs, w, ws, t), Same(u, t)))
 
-def turn.of(+two: Nat, +vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, h: Found(ws, P.Pics.of(u), Me.Code.run(Ma.Turn(), 0, 0, 0, vs, w))) -> Moves(two, vs, w, ws, u):
-  (+t, (r, e)) = h
-  (t, (Inl{Inl{r}}, e))
-
 # A turn with a mark
 # ------------------
 
@@ -128,13 +128,25 @@ def control(+v: Mm.Buffers, +w: Mm.Buffers, +i: U32, +x: U32, e: Same(v, w), h: 
   %Equal.sym(Maybe<&2, U32>, Me.Read(w, 0, i), Me.Read(v, 0, i), reads(v, w, 0, i, e, {==})) : {_ == Some{x} : Maybe<&2, U32>}
   h
 
+def unmarked(+vs: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, e: Same(v, w), h: N.Unmarked(vs, v)) -> N.Unmarked(vs, w):
+  (+pc, (+k, (a, (b, c)))) = h
+  (pc, (k, (a, ((%Equal.sym(Maybe<&2, U32>, Me.Read(w, 3, pc), Me.Read(v, 3, pc), reads(v, w, 3, pc, e, {==})) : {_ == Some{k} : Maybe<&2, U32>}; b), c))))
+
+def turn.of(+two: Nat, +vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, q: Gc.And(S.Control.is(w, 0, 0), N.Unmarked(vs, w)), h: Found(ws, P.Pics.of(u), Me.Code.run(Ma.Turn(), 0, 0, 0, vs, w))) -> Moves(two, vs, w, ws, u):
+  (+t, (r, e)) = h
+  (t, (Inl{(q, r)}, e))
+
+def turned(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +e: Same(v, w), h: N.Turned(vs, v, ws, u)) -> Moves(two, vs, w, ws, u):
+  ((q, m), r) = h
+  turn.of(two, vs, w, ws, u, (control(v, w, 0, 0, e, q), unmarked(vs, v, w, e, m)), runs.move(Ma.Turn(), knows.turn(), vs, v, w, ws, u, e, r))
+
 def More(+two: Nat, +xs: Vs()) -> Data:
   Gc.And(N.More.has(xs, G.On(), 1), Gc.And(N.More.has(xs, G.Rel(), Gr.U(Sl.Slice.links(two))), Gc.And(N.More.has(xs, G.Goes(), 0), N.More.has(xs, G.Again(), 0))))
 
 def bulk.of(+two: Nat, +vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +xs: Vs(), +ys: Vs(), a: Gc.And(S.Control.is(w, 0, 0), N.Marked(vs, w)), b: More(two, xs), c: {List.length(&2, U32, ws) == List.length(&2, U32, vs) : Nat},
   h: Found(List.append(&2, U32, ws, ys), P.Pics.of(u), Me.Code.run(G.Group.turn(), 0, 0, 0, List.append(&2, U32, vs, xs), w))) -> Moves(two, vs, w, ws, u):
   (+t, (r, e)) = h
-  (t, (Inl{Inr{(xs, (ys, (a, (b, (c, r)))))}}, e))
+  (t, (Inr{Inl{(xs, (ys, (a, (b, (c, r)))))}}, e))
 
 def bulk(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +e: Same(v, w), h: N.Bulk(two, vs, v, ws, u)) -> Moves(two, vs, w, ws, u):
   (+xs, (+ys, ((q, m), (b, (c, r))))) = h
@@ -150,13 +162,12 @@ def len.eq(xs: Vs()) -> {Sk.Len(U32, xs) == List.length(&2, U32, xs) : Nat}:
 def len.of(+ws: Vs(), +vs: Vs(), h: {List.length(&2, U32, ws) == List.length(&2, U32, vs) : Nat}) -> {Sk.Len(U32, ws) == Sk.Len(U32, vs) : Nat}:
   Equal.trans(Nat, Sk.Len(U32, ws), List.length(&2, U32, ws), Sk.Len(U32, vs), len.eq(ws), Equal.trans(Nat, List.length(&2, U32, ws), List.length(&2, U32, vs), Sk.Len(U32, vs), h, Equal.sym(Nat, Sk.Len(U32, vs), List.length(&2, U32, vs), len.eq(vs))))
 
-def sizes.of(+vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, h: Sk.Shape(vs, v, ws, u)) -> Sk.Sizes(v, u):
-  (_, s) = h
-  s
+def Long(+vs: Vs(), +ws: Vs()) -> Data:
+  {Sk.Len(U32, ws) == Sk.Len(U32, vs) : Nat}
 
-def bulk.shape(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, h: N.Bulk(two, vs, v, ws, u)) -> Sk.Shape(vs, v, ws, u):
-  (+xs, (+ys, (_, (_, (c, r))))) = h
-  (len.of(ws, vs, c), sizes.of(List.append(&2, U32, vs, xs), v, List.append(&2, U32, ws, ys), u, runs.shape(G.Group.turn(), List.append(&2, U32, vs, xs), v, List.append(&2, U32, ws, ys), u, r)))
+def bulk.long(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, h: N.Bulk(two, vs, v, ws, u)) -> Long(vs, ws):
+  (+xs, (+ys, (_, (_, (c, _))))) = h
+  len.of(ws, vs, c)
 
 # The answer of the host
 # ----------------------
@@ -170,10 +181,6 @@ def at.read(+t: Mm.Buffers, +u: Mm.Buffers, +b: U32, +i: U32, e: At.same(t, u, b
 
 def at.size(+t: Mm.Buffers, +u: Mm.Buffers, +b: U32, e: At.same(t, u, b)) -> {Wr.Size(t, b) == Wr.Size(u, b) : Maybe<&2, U32>}:
   Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, z => Maybe.map(&2, Mm.Buffer, U32, d => Mm.Buffer.size(d), z), Mm.Buffers.at(t, b), Mm.Buffers.at(u, b), e)
-
-# u is v after the answer, w has the words of v, and t is w with the buffer 0 of u
-def Copy(+u: Mm.Buffers, +w: Mm.Buffers, +t: Mm.Buffers) -> Data:
-  Gc.And(At.same(t, u, 0), Gc.And(At.same(t, w, 1), Gc.And(At.same(t, w, 2), At.same(t, w, 3))))
 
 def both.move(n: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +i: Nat, +j: Nat, +e: Same(v, w), +c: At.same(t, u, 0), h: S.Words.both(n, v, 0, i, u, 0, j)) -> S.Words.both(n, w, 0, i, t, 0, j):
   match n:
@@ -231,38 +238,9 @@ def open.move(+v: Mm.Buffers, +w: Mm.Buffers, +e: Same(v, w), h: N.Status.open(v
     case Inr{a}:
       Inr{control(v, w, 0, 4, e, a)}
 
-def answer.said(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +e: Same(v, w), +c0: At.same(t, u, 0), +c1: At.same(t, w, 1), +c2: At.same(t, w, 2), s1: Sized(u, t, 1), s2: Sized(u, t, 2),
-  h: Gc.Alt(Hp.Ex(U32, b => Gc.And(S.Control.is(v, 3, b), Gc.And(Gc.Alt({b == 1 : U32}, {b == 2 : U32}), N.Pages.said(u, b)))), Gc.And(S.Control.is(u, 4, 0), Gc.And(At.same(u, v, 1), At.same(u, v, 2))))) ->
-  Gc.Alt(Hp.Ex(U32, b => Gc.And(S.Control.is(w, 3, b), Gc.And(Gc.Alt({b == 1 : U32}, {b == 2 : U32}), N.Pages.said(t, b)))), Gc.And(S.Control.is(t, 4, 0), Gc.And(At.same(t, w, 1), At.same(t, w, 2)))):
-  match h:
-    case Inl{x}:
-      (+b, (a, (+o, q))) = x
-      Inl{(b, (control(v, w, 3, b, e, a), (o, pages.one(u, t, b, c0, s1, s2, o, q))))}
-    case Inr{x}:
-      (a, _) = x
-      Inr{(told(u, t, 4, 0, c0, a), (c1, c2))}
-
-def answer(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +e: Same(v, w), +c0: At.same(t, u, 0), +c1: At.same(t, w, 1), +c2: At.same(t, w, 2), s1: Sized(u, t, 1), s2: Sized(u, t, 2), h: N.Answer.puts(v, u)) -> N.Answer.puts(w, t):
-  match h:
-    case Inl{a}:
-      Inl{control(v, w, 0, 0, e, a)}
-    case Inr{x}:
-      (a, q) = x
-      Inr{(told(u, t, 5, 0, c0, a), answer.said(v, w, u, t, e, c0, c1, c2, s1, s2, q))}
-
 # b has the size in u that it has in v
 def sized(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +b: U32, +e: Same(v, w), +k: {P.Known(b) == True{} : Bool}, c: At.same(t, w, b), s: {Wr.Size(u, b) == Wr.Size(v, b) : Maybe<&2, U32>}) -> Sized(u, t, b):
   Equal.trans(Maybe<&2, U32>, Wr.Size(t, b), Wr.Size(w, b), Wr.Size(u, b), at.size(t, w, b, c), Equal.trans(Maybe<&2, U32>, Wr.Size(w, b), Wr.Size(v, b), Wr.Size(u, b), sizes(v, w, b, e, k), Equal.sym(Maybe<&2, U32>, Wr.Size(u, b), Wr.Size(v, b), s)))
-
-# LEMMA
-def refused(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +e: Same(v, w), +c: Copy(u, w, t), h: W.Refused(v, u, two)) -> W.Refused(w, t, two):
-  (+c0, (+c1, (+c2, +c3))) = c
-  ((a, (b, (q, (o, (m, (n, (p1, (p2, (l1, (l2, _)))))))))), (z0, (+z1, +z2))) = h
-  +s1 = {sized(v, w, u, t, 1, e, {==}, c1, z1) : Sized(u, t, 1)}
-  +s2 = {sized(v, w, u, t, 2, e, {==}, c2, z2) : Sized(u, t, 2)}
-  ((told(u, t, 0, 0, c0, a), (both.move(23n, v, w, u, t, 11n, 11n, e, c0, b), (answer(v, w, u, t, e, c0, c1, c2, s1, s2, q), (open.move(v, w, e, o), (both.move(3n, v, w, u, t, 35n, 35n, e, c0, m), (both.move(Nat.sub(Sl.Slice.size(two), 39n), v, w, u, t, 39n, 39n, e, c0, n),
-    (page.puts(v, w, u, t, 34, 1, e, c0, s1, p1), (page.puts(v, w, u, t, 38, 2, e, c0, s2, p2), (longer(v, w, u, t, 1, e, {==}, c1, l1), (longer(v, w, u, t, 2, e, {==}, c2, l2), c3)))))))))),
-    (Equal.trans(Maybe<&2, U32>, Wr.Size(t, 0), Wr.Size(u, 0), Wr.Size(w, 0), at.size(t, u, 0, c0), Equal.trans(Maybe<&2, U32>, Wr.Size(u, 0), Wr.Size(v, 0), Wr.Size(w, 0), z0, Equal.sym(Maybe<&2, U32>, Wr.Size(w, 0), Wr.Size(v, 0), sizes(v, w, 0, e, {==})))), (at.size(t, w, 1, c1), at.size(t, w, 2, c2))))
 
 # The picture after the answer
 # ----------------------------
@@ -316,55 +294,172 @@ def pic.copy(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +b:
 def of.at(+t: Mm.Buffers, +u: Mm.Buffers, +b: U32, c: At.same(t, u, b)) -> {P.Pic.of(Mm.Buffers.at(t, b)) == P.Pic.of(Mm.Buffers.at(u, b)) : P.Pic}:
   Equal.cong(Maybe<&2, Mm.Buffer>, P.Pic, z => P.Pic.of(z), Mm.Buffers.at(t, b), Mm.Buffers.at(u, b), c)
 
-# LEMMA
-def refused.same(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +e: Same(v, w), +c: Copy(u, w, t), h: W.Refused(v, u, two)) -> Same(u, t):
-  (+c0, (+c1, (+c2, +c3))) = c
-  ((_, (_, (_, (_, (_, (_, (_, (_, (l1, (l2, l3)))))))))), (_, (z1, z2))) = h
-  Sk.four(t, u, Equal.sym(P.Pic, P.Pic.of(Mm.Buffers.at(t, 0)), P.Pic.of(Mm.Buffers.at(u, 0)), of.at(t, u, 0, c0)), pic.copy(v, w, u, t, 1, e, {==}, c1, grown(v, u, 1, l1, z1)), pic.copy(v, w, u, t, 2, e, {==}, c2, grown(v, u, 2, l2, z2)), pic.copy(v, w, u, t, 3, e, {==}, c3, of.at(u, v, 3, l3)))
+def is.some(q: P.Pic) -> Bool:
+  match q:
+    case P.Pic.none{}:
+      False{}
+    case P.Pic.some{_, _}:
+      True{}
 
-def copy.of(+u: Mm.Buffers, +w: Mm.Buffers, +d: Mm.Buffer, e: {Mm.Buffers.at(u, 0) == Some{d} : Maybe<&2, Mm.Buffer>}) -> Copy(u, w, Mm.Buffers.with(w, 0, d)):
-  (Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(Mm.Buffers.with(w, 0, d), 0), Some{d}, Mm.Buffers.at(u, 0), Wr.with.same(w, 0, d), Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(u, 0), Some{d}, e)), (Wr.with.other(w, 0, d, 1, {==}), (Wr.with.other(w, 0, d, 2, {==}), Wr.with.other(w, 0, d, 3, {==}))))
+# w has the words of v, and u is v after the answer. t is built from both, buffer by buffer: b is that of u, or it is that of w, and then the answer left it as it was
+def From(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +b: U32) -> Data:
+  Gc.Alt(At.same(t, u, b), Gc.And(At.same(t, w, b), At.same(u, v, b)))
 
-def refused.to(+two: Nat, +vs: Vs(), +ws: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +e: Same(v, w), +c: Copy(u, w, t), ev: {ws == vs : Vs()}, +h: W.Refused(v, u, two)) -> Moves(two, vs, w, ws, u):
-  (t, (Inr{(ev, refused(two, v, w, u, t, e, c, h))}, refused.same(two, v, w, u, t, e, c, h)))
+def from.size(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +b: U32, +e: Same(v, w), +k: {P.Known(b) == True{} : Bool}, h: From(v, w, u, t, b)) -> Sized(u, t, b):
+  match h:
+    case Inl{c}:
+      at.size(t, u, b, c)
+    case Inr{Tuple{c, z}}:
+      sized(v, w, u, t, b, e, k, c, at.size(u, v, b, z))
 
-def refused.at(a: Maybe<&2, Mm.Buffer>, +two: Nat, +vs: Vs(), +ws: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +ea: {Mm.Buffers.at(u, 0) == a : Maybe<&2, Mm.Buffer>}, +e: Same(v, w), ev: {ws == vs : Vs()}, +h: W.Refused(v, u, two), r: {Maybe.bind(&2, Mm.Buffer, U32, a, c => Me.Read.of(c, 0)) == Some{0} : Maybe<&2, U32>}) ->
-  Moves(two, vs, w, ws, u):
+def longer.up(n: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +b: U32, +e: Same(v, w), +k: {P.Known(b) == True{} : Bool}, +c: At.same(t, u, b), h: S.Words.both(n, v, b, 0n, u, b, 0n)) -> S.Words.both(n, w, b, 0n, t, b, 0n):
+  match n:
+    case 0n:
+      Unit{}
+    case 1n+(+p):
+      (a, r) = h
+      (Equal.trans(Maybe<&2, U32>, Me.Read(w, b, Gr.U(p)), Me.Read(v, b, Gr.U(p)), Me.Read(t, b, Gr.U(p)), reads(v, w, b, Gr.U(p), e, k), Equal.trans(Maybe<&2, U32>, Me.Read(v, b, Gr.U(p)), Me.Read(u, b, Gr.U(p)), Me.Read(t, b, Gr.U(p)), a, Equal.sym(Maybe<&2, U32>, Me.Read(t, b, Gr.U(p)), Me.Read(u, b, Gr.U(p)), at.read(t, u, b, Gr.U(p), c)))),
+        longer.up(p, v, w, u, t, b, e, k, c, r))
+
+def longer.of(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +b: U32, +e: Same(v, w), +k: {P.Known(b) == True{} : Bool}, +c: At.same(t, u, b), h: N.Longer(v, u, b)) -> N.Longer(w, t, b):
+  (+n, (a, x)) = h
+  (n, ((%Equal.sym(Maybe<&2, U32>, Wr.Size(w, b), Wr.Size(v, b), sizes(v, w, b, e, k)) : {_ == Some{n} : Maybe<&2, U32>}; a), longer.up(U32.to_nat(n), v, w, u, t, b, e, k, c, x)))
+
+def from.longer(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +b: U32, +e: Same(v, w), +k: {P.Known(b) == True{} : Bool}, h: From(v, w, u, t, b), l: N.Longer(v, u, b)) -> N.Longer(w, t, b):
+  match h:
+    case Inl{c}:
+      longer.of(v, w, u, t, b, e, k, c, l)
+    case Inr{Tuple{c, _}}:
+      longer(v, w, u, t, b, e, k, c, l)
+
+def from.pic(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +b: U32, +e: Same(v, w), +k: {P.Known(b) == True{} : Bool}, h: From(v, w, u, t, b)) -> {P.Pic.of(Mm.Buffers.at(u, b)) == P.Pic.of(Mm.Buffers.at(t, b)) : P.Pic}:
+  match h:
+    case Inl{c}:
+      Equal.sym(P.Pic, P.Pic.of(Mm.Buffers.at(t, b)), P.Pic.of(Mm.Buffers.at(u, b)), of.at(t, u, b, c))
+    case Inr{Tuple{c, z}}:
+      pic.copy(v, w, u, t, b, e, k, c, of.at(u, v, b, z))
+
+def are.sized(+v: Mm.Buffers, +w: Mm.Buffers, +b: U32, +p: U32, s: Sized(v, w, b), h: N.Pages.are(v, b, p)) -> N.Pages.are(w, b, p):
+  (l, z) = h
+  (l, (%Equal.sym(Maybe<&2, U32>, Wr.Size(w, b), Wr.Size(v, b), s) : {_ == Some{U32.mul(p, 16384)} : Maybe<&2, U32>}; z))
+
+def one.of(+v: Mm.Buffers, +w: Mm.Buffers, +b: U32, +e: Same(v, w), o: Gc.Alt({b == 1 : U32}, {b == 2 : U32})) -> Sized(v, w, b):
+  match o:
+    case Inl{+x}:
+      %Equal.sym(U32, b, 1, x) : Sized(v, w, _)
+      sizes(v, w, 1, e, {==})
+    case Inr{+x}:
+      %Equal.sym(U32, b, 2, x) : Sized(v, w, _)
+      sizes(v, w, 2, e, {==})
+
+def more.move(+v: Mm.Buffers, +w: Mm.Buffers, +b: U32, +q: U32, +e: Same(v, w), o: Gc.Alt({b == 1 : U32}, {b == 2 : U32}), h: N.Pages.more(v, b, q)) -> N.Pages.more(w, b, q):
+  (+y, (+p, (a, (z, g)))) = h
+  (y, (p, (control(v, w, 4, y, e, a), (are.sized(v, w, b, p, one.of(v, w, b, e, o), z), g))))
+
+def known.said(+u: Mm.Buffers, +t: Mm.Buffers, +q: U32, +c0: At.same(t, u, 0), h: Gc.Alt(S.Control.is(u, 34, q), S.Control.is(u, 34, 0))) -> Gc.Alt(S.Control.is(t, 34, q), S.Control.is(t, 34, 0)):
+  match h:
+    case Inl{a}:
+      Inl{told(u, t, 34, q, c0, a)}
+    case Inr{a}:
+      Inr{told(u, t, 34, 0, c0, a)}
+
+def known.if(+u: Mm.Buffers, +t: Mm.Buffers, +p: U32, +q: U32, +c0: At.same(t, u, 0), h: Gc.Alt({p == q : U32}, Gc.Alt(S.Control.is(u, 34, q), S.Control.is(u, 34, 0)))) -> Gc.Alt({p == q : U32}, Gc.Alt(S.Control.is(t, 34, q), S.Control.is(t, 34, 0))):
+  match h:
+    case Inl{a}:
+      Inl{a}
+    case Inr{a}:
+      Inr{known.said(u, t, q, c0, a)}
+
+def known(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +e: Same(v, w), +c0: At.same(t, u, 0), f1: From(v, w, u, t, 1), h: N.Pages.known(v, u)) -> N.Pages.known(w, t):
+  (+p, (+q, ((a, b), (l, g)))) = h
+  (p, (q, ((are.sized(v, w, 1, p, sizes(v, w, 1, e, {==}), a), are.sized(u, t, 1, q, from.size(v, w, u, t, 1, e, {==}, f1), b)), (l, known.if(u, t, p, q, c0, g)))))
+
+# the answer from w to t
+def puts(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +e: Same(v, w), +c0: At.same(t, u, 0), +f1: From(v, w, u, t, 1), +f2: From(v, w, u, t, 2), +c3: At.same(t, w, 3), q: N.Answer.puts(w, t), h: N.Break.puts(v, u, two)) -> N.Break.puts(w, t, two):
+  (a, (b, ((_, k), (o, (m, (n, (p1, (p2, (l1, (l2, _)))))))))) = h
+  (told(u, t, 0, 0, c0, a), (both.move(23n, v, w, u, t, 11n, 11n, e, c0, b), ((q, known(v, w, u, t, e, c0, f1, k)), (open.move(v, w, e, o), (both.move(3n, v, w, u, t, 35n, 35n, e, c0, m), (both.move(Nat.sub(Sl.Slice.size(two), 39n), v, w, u, t, 39n, 39n, e, c0, n),
+    (page.puts(v, w, u, t, 34, 1, e, c0, from.size(v, w, u, t, 1, e, {==}, f1), p1), (page.puts(v, w, u, t, 38, 2, e, c0, from.size(v, w, u, t, 2, e, {==}, f2), p2), (from.longer(v, w, u, t, 1, e, {==}, f1, l1), (from.longer(v, w, u, t, 2, e, {==}, f2, l2), c3))))))))))
+
+def three(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, h: N.Break.puts(v, u, two)) -> At.same(u, v, 3):
+  (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, c)))))))))) = h
+  c
+
+def moved(+two: Nat, +vs: Vs(), +ws: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +e: Same(v, w), ev: {ws == vs : Vs()}, +c0: At.same(t, u, 0), +f1: From(v, w, u, t, 1), +f2: From(v, w, u, t, 2), +c3: At.same(t, w, 3), q: N.Answer.puts(w, t), +h: N.Break.puts(v, u, two), o: S.Control.is(v, 0, 4)) -> Moves(two, vs, w, ws, u):
+  (t, (Inr{Inr{(ev, (puts(two, v, w, u, t, e, c0, f1, f2, c3, q, h), control(v, w, 0, 4, e, o)))}}, Sk.four(t, u, from.pic(v, w, u, t, 0, e, {==}, Inl{c0}), from.pic(v, w, u, t, 1, e, {==}, f1), from.pic(v, w, u, t, 2, e, {==}, f2), from.pic(v, w, u, t, 3, e, {==}, Inr{(c3, three(two, v, u, h))}))))
+
+# the host gave pages of b
+def Gives(+v: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  Hp.Ex(U32, b => Gc.And(S.Control.is(v, 3, b), Gc.And(Gc.Alt({b == 1 : U32}, {b == 2 : U32}), Gc.And(N.Pages.said(u, b), Hp.Ex(U32, p => Gc.And(S.Control.is(u, 4, p), Gc.And(S.Yes(U32.is_lt(p, 65536)), N.Pages.more(v, b, p))))))))
+
+def gives(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +e: Same(v, w), +c0: At.same(t, u, 0), +c1: At.same(t, u, 1), +c2: At.same(t, u, 2), a: S.Control.is(u, 5, 0), h: Gives(v, u)) -> N.Answer.puts(w, t):
+  (+b, (x, (+o, (q, (+p, (y, (z, g))))))) = h
+  Inr{(told(u, t, 5, 0, c0, a), Inl{(b, (control(v, w, 3, b, e, x), (o, (pages.one(u, t, b, c0, at.size(t, u, 1, c1), at.size(t, u, 2, c2), o, q), (p, (told(u, t, 4, p, c0, y), (z, more.move(v, w, b, p, e, o, g))))))))})}
+
+# w has a buffer 3, or none, as v
+def none.of(a: Maybe<&2, Mm.Buffer>, h: {P.Pic.of(a) == P.Pic.none{} : P.Pic}) -> {a == None{} : Maybe<&2, Mm.Buffer>}:
   match a:
+    case None{}:
+      {==}
     case Some{+d}:
-      refused.to(two, vs, ws, v, w, u, Mm.Buffers.with(w, 0, d), e, copy.of(u, w, d, ea), ev, h)
+      K.ft({Some{d} == None{} : Maybe<&2, Mm.Buffer>}, Equal.cong(P.Pic, Bool, z => is.some(z), P.Pic.of(Some{d}), P.Pic.none{}, h))
+
+def grants(m: Maybe<&2, Mm.Buffer>, +two: Nat, +vs: Vs(), +ws: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +em: {Mm.Buffers.at(w, 3) == m : Maybe<&2, Mm.Buffer>}, +e: Same(v, w), ev: {ws == vs : Vs()}, a: S.Control.is(u, 5, 0), g: Gives(v, u), +h: N.Break.puts(v, u, two), o: S.Control.is(v, 0, 4)) -> Moves(two, vs, w, ws, u):
+  match m:
+    case Some{+d}:
+      +t = Mm.Buffers.with(u, 3, d)
+      +c0 = {Wr.with.other(u, 3, d, 0, {==}) : At.same(t, u, 0)}
+      +c1 = {Wr.with.other(u, 3, d, 1, {==}) : At.same(t, u, 1)}
+      +c2 = {Wr.with.other(u, 3, d, 2, {==}) : At.same(t, u, 2)}
+      moved(two, vs, ws, v, w, u, t, e, ev, c0, Inl{c1}, Inl{c2}, Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(t, 3), Some{d}, Mm.Buffers.at(w, 3), Wr.with.same(u, 3, d), Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(w, 3), Some{d}, em)), gives(v, w, u, t, e, c0, c1, c2, a, g), h, o)
+    case None{}:
+      +nv = {none.of(Mm.Buffers.at(v, 3), Equal.trans(P.Pic, P.Pic.of(Mm.Buffers.at(v, 3)), P.Pic.of(Mm.Buffers.at(w, 3)), P.Pic.none{}, pic.at(v, w, 3, e, {==}), Equal.cong(Maybe<&2, Mm.Buffer>, P.Pic, z => P.Pic.of(z), Mm.Buffers.at(w, 3), None{}, em))) : {Mm.Buffers.at(v, 3) == None{} : Maybe<&2, Mm.Buffer>}}
+      moved(two, vs, ws, v, w, u, u, e, ev, {==}, Inl{{==}}, Inl{{==}}, K.trans3(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(u, 3), Mm.Buffers.at(v, 3), None{}, Mm.Buffers.at(w, 3), three(two, v, u, h), nv, Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(w, 3), None{}, em)), gives(v, w, u, u, e, {==}, {==}, {==}, a, g), h, o)
+
+# the host gave nothing
+def nothing(m: Maybe<&2, Mm.Buffer>, +two: Nat, +vs: Vs(), +ws: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +em: {Mm.Buffers.at(u, 0) == m : Maybe<&2, Mm.Buffer>}, +e: Same(v, w), ev: {ws == vs : Vs()}, a: S.Control.is(u, 5, 0), b: S.Control.is(u, 4, 0), +z1: At.same(u, v, 1), +z2: At.same(u, v, 2), +h: N.Break.puts(v, u, two), o: S.Control.is(v, 0, 4),
+  r: {Maybe.bind(&2, Mm.Buffer, U32, m, c => Me.Read.of(c, 5)) == Some{0} : Maybe<&2, U32>}) -> Moves(two, vs, w, ws, u):
+  match m:
+    case Some{+d}:
+      +t = Mm.Buffers.with(w, 0, d)
+      +c0 = {Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(t, 0), Some{d}, Mm.Buffers.at(u, 0), Wr.with.same(w, 0, d), Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(u, 0), Some{d}, em)) : At.same(t, u, 0)}
+      +c1 = {Wr.with.other(w, 0, d, 1, {==}) : At.same(t, w, 1)}
+      +c2 = {Wr.with.other(w, 0, d, 2, {==}) : At.same(t, w, 2)}
+      moved(two, vs, ws, v, w, u, t, e, ev, c0, Inr{(c1, z1)}, Inr{(c2, z2)}, Wr.with.other(w, 0, d, 3, {==}), Inr{(told(u, t, 5, 0, c0, a), Inr{(told(u, t, 4, 0, c0, b), (c1, c2))})}, h, o)
     case None{}:
       K.none.some(U32, Moves(two, vs, w, ws, u), 0, r)
 
-def refused.zero(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, h: W.Refused(v, u, two)) -> S.Control.is(u, 0, 0):
-  ((a, _), _) = h
-  a
+def answers(+two: Nat, +vs: Vs(), +ws: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +e: Same(v, w), ev: {ws == vs : Vs()}, q: N.Answer.puts(v, u), +h: N.Break.puts(v, u, two), +o: S.Control.is(v, 0, 4)) -> Moves(two, vs, w, ws, u):
+  match q:
+    case Inl{z}:
+      K.ft(Moves(two, vs, w, ws, u), Equal.cong(U32, Bool, x => U32.is_eq(x, 0), 0, 4, K.some.inj(U32, 0, 4, Equal.trans(Maybe<&2, U32>, Some{0}, Me.Read(v, 0, 0), Some{4}, Equal.sym(Maybe<&2, U32>, Me.Read(v, 0, 0), Some{0}, z), o))))
+    case Inr{Tuple{a, Inl{g}}}:
+      grants(Mm.Buffers.at(w, 3), two, vs, ws, v, w, u, {==}, e, ev, a, g, h, o)
+    case Inr{Tuple{+a, Inr{Tuple{b, Tuple{z1, z2}}}}}:
+      nothing(Mm.Buffers.at(u, 0), two, vs, ws, v, w, u, {==}, e, ev, a, b, z1, z2, h, o, a)
 
-def refused.shape(+two: Nat, +vs: Vs(), +ws: Vs(), +v: Mm.Buffers, +u: Mm.Buffers, e: {ws == vs : Vs()}, h: W.Refused(v, u, two)) -> Sk.Shape(vs, v, ws, u):
-  ((_, (_, (_, (_, (_, (_, (_, (_, (_, (_, l3)))))))))), (z0, (z1, z2))) = h
-  (Equal.cong(Vs(), Nat, z => Sk.Len(U32, z), ws, vs, e), (z0, (z1, (z2, at.size(u, v, 3, l3)))))
+def answer.of(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, h: N.Break.puts(v, u, two)) -> N.Answer.puts(v, u):
+  (_, (_, ((q, _), _))) = h
+  q
 
 # A step
 # ------
 
 # LEMMA
-def shape(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, h: Step(two, vs, v, ws, u)) -> Sk.Shape(vs, v, ws, u):
+def shape(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, h: Step(two, vs, v, ws, u)) -> Long(vs, ws):
   match h:
-    case Inl{Inl{r}}:
-      runs.shape(Ma.Turn(), vs, v, ws, u, r)
-    case Inl{Inr{b}}:
-      bulk.shape(two, vs, v, ws, u, b)
-    case Inr{x}:
-      (e, r) = x
-      refused.shape(two, vs, ws, v, u, e, r)
+    case Inl{Tuple{_, r}}:
+      K.p2.fst(Long(vs, ws), Sk.Sizes(v, u), runs.shape(Ma.Turn(), vs, v, ws, u, r))
+    case Inr{Inl{b}}:
+      bulk.long(two, vs, v, ws, u, b)
+    case Inr{Inr{Tuple{e, _}}}:
+      Equal.cong(Vs(), Nat, z => Sk.Len(U32, z), ws, vs, e)
 
 # LEMMA
 def move(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +e: Same(v, w), h: Step(two, vs, v, ws, u)) -> Moves(two, vs, w, ws, u):
   match h:
-    case Inl{Inl{r}}:
-      turn.of(two, vs, w, ws, u, runs.move(Ma.Turn(), knows.turn(), vs, v, w, ws, u, e, r))
-    case Inl{Inr{b}}:
+    case Inl{r}:
+      turned(two, vs, v, w, ws, u, e, r)
+    case Inr{Inl{b}}:
       bulk(two, vs, v, w, ws, u, e, b)
-    case Inr{x}:
-      (ev, +r) = x
-      refused.at(Mm.Buffers.at(u, 0), two, vs, ws, v, w, u, {==}, e, ev, r, refused.zero(two, v, u, r))
+    case Inr{Inr{Tuple{ev, Tuple{+r, o}}}}:
+      answers(two, vs, ws, v, w, u, e, ev, answer.of(two, v, u, r), r, o)

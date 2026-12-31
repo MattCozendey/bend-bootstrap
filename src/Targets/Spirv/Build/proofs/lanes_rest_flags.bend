@@ -114,30 +114,30 @@ def subs.all(ids: Re.Nats()) -> Subs(ids, ids):
     case Con{+j, +rest}:
       ((%Equal.sym(Bool, Nat.is_eq(j, j), True{}, K.eq.refl(j)) : S.Yes(Bool.or(_, S.Nats.has(rest, j))); {==}), subs.more(rest, j, rest, subs.all(rest)))
 
-def quiets(js: Re.Nats(), +ids: Re.Nats(), +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +vs: Re.Nats(), +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +rl: N.Cells.real(N.Prog.layout(g), u, cs), +r: Rr.Quiets(rs, ids), s: Subs(js, ids), n: Rr.Noted(js, cs2), h: N.Records.quiet(js, vs, u)) -> N.Records.quiet(js, vs, w):
-  match js s n h:
-    case Nil{} _ _ _:
+def quiets(js: Re.Nats(), +ids: Re.Nats(), +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +vs: Re.Nats(), +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +rl: N.Cells.real(N.Prog.layout(g), u, cs), +r: Rr.Quiets(rs, ids), s: Subs(js, ids), m: Rr.Noted(js, cs), n: Rr.Noted(js, cs2), h: N.Records.quiet(js, vs, u)) -> N.Records.quiet(js, vs, w):
+  match js s m n h:
+    case Nil{} _ _ _ _:
       Unit{}
-    case Con{+j, +rest} Tuple{_, s} Tuple{_, n} Tuple{Inl{a}, h}:
-      (Inl{a}, quiets(rest, ids, g, l, rs, ls, gone, cs, cs2, u, w, vs, st, rl, r, s, n, h))
-    case Con{+j, +rest} Tuple{+i, s} Tuple{+hn, n} Tuple{Inr{Tuple{a, b}}, h}:
-      (Inr{(word.quiet(u, w, j, 2, H.half(g, l, rs, ls, gone, cs, cs2, u, w, j, 2, x => Calm(x), {==}, rl, hn, calm(rs, ids, j, 2, i, Inl{{==}}, r), st), a),
-        word.quiet(u, w, j, 3, H.half(g, l, rs, ls, gone, cs, cs2, u, w, j, 3, x => Calm(x), {==}, rl, hn, calm(rs, ids, j, 3, i, Inr{{==}}, r), st), b))}, quiets(rest, ids, g, l, rs, ls, gone, cs, cs2, u, w, vs, st, rl, r, s, n, h))
+    case Con{+j, +rest} Tuple{_, s} Tuple{_, m} Tuple{_, n} Tuple{Inl{a}, h}:
+      (Inl{a}, quiets(rest, ids, g, l, rs, ls, gone, cs, cs2, u, w, vs, st, rl, r, s, m, n, h))
+    case Con{+j, +rest} Tuple{+i, s} Tuple{+hm, m} Tuple{+hn, n} Tuple{Inr{Tuple{a, b}}, h}:
+      (Inr{(word.quiet(u, w, j, 2, H.half(g, l, rs, ls, gone, cs, cs2, u, w, j, 2, x => Calm(x), {==}, rl, hm, hn, calm(rs, ids, j, 2, i, Inl{{==}}, r), st), a),
+        word.quiet(u, w, j, 3, H.half(g, l, rs, ls, gone, cs, cs2, u, w, j, 3, x => Calm(x), {==}, rl, hm, hn, calm(rs, ids, j, 3, i, Inr{{==}}, r), st), b))}, quiets(rest, ids, g, l, rs, ls, gone, cs, cs2, u, w, vs, st, rl, r, s, m, n, h))
 
-def flags(js: Re.Nats(), +ids: Re.Nats(), +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +lefts: Re.Nats(), +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +rl: N.Cells.real(N.Prog.layout(g), u, cs), +r: Rr.Zeros(rs, ids), s: Subs(js, ids), n: Rr.Noted(js, cs2), h: N.Flags.now(js, lefts, u)) -> N.Flags.now(js, lefts, w):
-  match js s n h:
-    case Nil{} _ _ _:
+def flags(js: Re.Nats(), +ids: Re.Nats(), +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +lefts: Re.Nats(), +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +rl: N.Cells.real(N.Prog.layout(g), u, cs), +r: Rr.Zeros(rs, ids), s: Subs(js, ids), m: Rr.Noted(js, cs), n: Rr.Noted(js, cs2), h: N.Flags.now(js, lefts, u)) -> N.Flags.now(js, lefts, w):
+  match js s m n h:
+    case Nil{} _ _ _ _:
       Unit{}
-    case Con{+j, +rest} Tuple{_, s} Tuple{_, n} Tuple{Inl{a}, h}:
-      (Inl{a}, flags(rest, ids, g, l, rs, ls, gone, cs, cs2, u, w, lefts, st, rl, r, s, n, h))
-    case Con{+j, +rest} Tuple{+i, s} Tuple{+hn, n} Tuple{Inr{Tuple{a, b}}, h}:
-      (Inr{(word.zero(u, w, j, 6, H.half(g, l, rs, ls, gone, cs, cs2, u, w, j, 6, x => Zero(x), {==}, rl, hn, zero(rs, ids, j, 6, i, Inl{{==}}, r), st), a),
-        word.zero(u, w, j, 7, H.half(g, l, rs, ls, gone, cs, cs2, u, w, j, 7, x => Zero(x), {==}, rl, hn, zero(rs, ids, j, 7, i, Inr{{==}}, r), st), b))}, flags(rest, ids, g, l, rs, ls, gone, cs, cs2, u, w, lefts, st, rl, r, s, n, h))
+    case Con{+j, +rest} Tuple{_, s} Tuple{_, m} Tuple{_, n} Tuple{Inl{a}, h}:
+      (Inl{a}, flags(rest, ids, g, l, rs, ls, gone, cs, cs2, u, w, lefts, st, rl, r, s, m, n, h))
+    case Con{+j, +rest} Tuple{+i, s} Tuple{+hm, m} Tuple{+hn, n} Tuple{Inr{Tuple{a, b}}, h}:
+      (Inr{(word.zero(u, w, j, 6, H.half(g, l, rs, ls, gone, cs, cs2, u, w, j, 6, x => Zero(x), {==}, rl, hm, hn, zero(rs, ids, j, 6, i, Inl{{==}}, r), st), a),
+        word.zero(u, w, j, 7, H.half(g, l, rs, ls, gone, cs, cs2, u, w, j, 7, x => Zero(x), {==}, rl, hm, hn, zero(rs, ids, j, 7, i, Inr{{==}}, r), st), b))}, flags(rest, ids, g, l, rs, ls, gone, cs, cs2, u, w, lefts, st, rl, r, s, m, n, h))
 
 # LAW: the records without a value
 def quiet.law() -> Rr.Quiet.law():
-  +g => +l => +rs => +ls => +gone => +cs => +cs2 => +u => +w => +st => +ids => +vs => +rl => +n => +r => h => quiets(ids, ids, g, l, rs, ls, gone, cs, cs2, u, w, vs, st, rl, r, subs.all(ids), n, h)
+  +g => +l => +rs => +ls => +gone => +cs => +cs2 => +u => +w => +st => +ids => +vs => +rl => +m => +n => +r => h => quiets(ids, ids, g, l, rs, ls, gone, cs, cs2, u, w, vs, st, rl, r, subs.all(ids), m, n, h)
 
 # LAW: who gave a task up
 def flags.law() -> Rr.Flags.law():
-  +g => +l => +rs => +ls => +gone => +cs => +cs2 => +u => +w => +st => +ids => +lefts => +rl => +n => +r => h => flags(ids, ids, g, l, rs, ls, gone, cs, cs2, u, w, lefts, st, rl, r, subs.all(ids), n, h)
+  +g => +l => +rs => +ls => +gone => +cs => +cs2 => +u => +w => +st => +ids => +lefts => +rl => +m => +n => +r => h => flags(ids, ids, g, l, rs, ls, gone, cs, cs2, u, w, lefts, st, rl, r, subs.all(ids), m, n, h)

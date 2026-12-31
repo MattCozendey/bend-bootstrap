@@ -30,7 +30,7 @@ import ./lanes_end_words.bend as Ew
 import ./lanes_saved.bend as Sa
 import ./lanes_saved_places.bend as Pl
 import ./lanes_saved_memory.bend as Me2
-import ./lanes_marked_half.bend as Ml
+import ./lanes_marked.bend as Ml
 import ./lanes_rest.bend as Re
 import ./lanes_rest_view.bend as V
 import ./lanes_rest_slots.bend as Ss
@@ -179,31 +179,19 @@ def only(ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, +id: Nat, h: Hp.Spots.apa
     case Con{S.Lane{+k, +s}, +rest}:
       only.if(Nat.is_eq(k, l), s, k, rest, l, y, id, Ap.apart.app(S.Space.spans(y, s), S.Spaces.spans(rest, y), id, 6n, h), g => only(rest, l, y, id, g))
 
-def had(ps: Re.Spots(), +qs: Re.Spots(), +id: Nat, h: Re.All.had(ps, qs), g: Gc.Spots.has(ps, id, 6n)) -> Gc.Spots.has(qs, id, 6n):
-  match ps h g:
-    case Nil{} _ e:
-      Empty.absurd(Gc.Spots.has(qs, id, 6n), e)
-    case Con{Gc.Spot{+x, +k}, _} Tuple{a, _} Inl{Tuple{+e, +f}}:
-      %e : Gc.Spots.has(qs, _, 6n)
-      %f : Gc.Spots.has(qs, x, _)
-      a
-    case Con{Gc.Spot{_, _}, +rest} Tuple{_, h} Inr{g}:
-      had(rest, qs, id, h, g)
-
-# what the step of the cells says of a record that is a note after it
+# what the step of the cells says of a record that is a note before it and after it
 def Clear(+y: Rt.Layout, +l: Nat, +gone: Re.Spots(), +cs: S.Cells, +id: Nat) -> Data:
   Gc.And(Gc.And(Gc.Spots.has(N.Cells.notes(cs), id, 6n), S.Yes(S.Spots.are_apart(N.Cells.notes(cs)))), Gc.And(Hp.Spots.apart(gone, id, 6n), Hp.Spots.apart(Re.Own.spans(N.Cells.lanes(cs), l, y), id, 6n)))
 
-def clear.of(+y: Rt.Layout, +l: Nat, +gone: Re.Spots(), +m: List<&2, Nt.Wd>, +shown: Re.Spots(), +notes: Re.Spots(), +ss: List<&2, S.Lane>, +notes2: Re.Spots(), +id: Nat, +g: Gc.Spots.has(notes2, id, 6n), a: Re.All.had(notes2, notes), b: Ap.Apart(gone, notes2), fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss})) -> Clear(y, l, gone, S.Cells{m, shown, notes, ss}, id):
+def clear.of(+y: Rt.Layout, +l: Nat, +gone: Re.Spots(), +m: List<&2, Nt.Wd>, +shown: Re.Spots(), +notes: Re.Spots(), +ss: List<&2, S.Lane>, +notes2: Re.Spots(), +id: Nat, +g: Gc.Spots.has(notes2, id, 6n), +n: Gc.Spots.has(notes, id, 6n), b: Ap.Apart(gone, notes2), fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss})) -> Clear(y, l, gone, S.Cells{m, shown, notes, ss}, id):
   +sp = S.Spaces.spans(ss, y)
-  +n = had(notes2, notes, id, a, g)
   +r = {fst(S.Yes(S.Spots.are_apart(List.append(&2, Gc.Spot, notes, sp))), Ap.Apart(shown, List.append(&2, Gc.Spot, notes, sp)), Ap.are.app(shown, List.append(&2, Gc.Spot, notes, sp), Ap.places.are(y, m, shown, notes, ss, fine))) : S.Yes(S.Spots.are_apart(List.append(&2, Gc.Spot, notes, sp)))}
   ((n, Aa.are.left(notes, sp, r)), (taken(gone, notes2, id, g, b), only(ss, l, y, id, pick(notes, sp, id, snd(S.Yes(S.Spots.are_apart(sp)), Ap.Apart(notes, sp), Ap.are.app(notes, sp, r)), n))))
 
-def clear(+y: Rt.Layout, +l: Nat, +rs: Re.Recs(), +gone: Re.Spots(), cs: S.Cells, cs2: S.Cells, +id: Nat, g: Gc.Spots.has(N.Cells.notes(cs2), id, 6n), h: Re.Cells.step(y, l, rs, gone, cs, cs2)) -> Clear(y, l, gone, cs, id):
-  match cs cs2 h:
-    case S.Cells{+m, +shown, +notes, +ss} S.Cells{_, _, +notes2, _} Tuple{Tuple{f, _}, Tuple{_, Tuple{Tuple{Tuple{a, _}, Tuple{_, b}}, _}}}:
-      clear.of(y, l, gone, m, shown, notes, ss, notes2, id, g, a, b, f)
+def clear(+y: Rt.Layout, +l: Nat, +rs: Re.Recs(), +gone: Re.Spots(), cs: S.Cells, cs2: S.Cells, +id: Nat, f0: Gc.Spots.has(N.Cells.notes(cs), id, 6n), g: Gc.Spots.has(N.Cells.notes(cs2), id, 6n), h: Re.Cells.step(y, l, rs, gone, cs, cs2)) -> Clear(y, l, gone, cs, id):
+  match cs cs2 f0 g h:
+    case S.Cells{+m, +shown, +notes, +ss} S.Cells{_, _, +notes2, _} f0 g Tuple{Tuple{f, _}, Tuple{_, Tuple{Tuple{_, Tuple{_, b}}, _}}}:
+      clear.of(y, l, gone, m, shown, notes, ss, notes2, id, g, f0, b, f)
 
 # The halves that the turn writes
 # -------------------------------
@@ -334,7 +322,7 @@ def half.clear(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: R
       half.of(g, l, rs, ls, gone, cs, u, w, id, i, G, hi, fits(N.Prog.layout(g), u, cs, id, rl, hn), a1, a2, k, find(rs, N.Prog.layout(g), cs, u, w, id, i, G, hi, rl, hn, ap, n, gs))
 
 # LEMMA
-def half(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +id: Nat, +i: U32, -G: U32 -> Data, +hi: Gc.Le(1n+U32.to_nat(i), 12n), +rl: N.Cells.real(N.Prog.layout(g), u, cs), +hn: Gc.Spots.has(N.Cells.notes(cs2), id, 6n), gs: Goods(rs, id, i, G), st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w)) -> Half(u, w, id, i, G):
+def half(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +id: Nat, +i: U32, -G: U32 -> Data, +hi: Gc.Le(1n+U32.to_nat(i), 12n), +rl: N.Cells.real(N.Prog.layout(g), u, cs), +hm: Gc.Spots.has(N.Cells.notes(cs), id, 6n), +hn: Gc.Spots.has(N.Cells.notes(cs2), id, 6n), gs: Goods(rs, id, i, G), st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w)) -> Half(u, w, id, i, G):
   match st:
     case Tuple{_, Tuple{k, Tuple{c, Tuple{Tuple{_, n}, _}}}}:
-      half.clear(g, l, rs, ls, gone, cs, u, w, id, i, G, hi, k, rl, n, gs, clear(N.Prog.layout(g), l, rs, gone, cs, cs2, id, hn, c))
+      half.clear(g, l, rs, ls, gone, cs, u, w, id, i, G, hi, k, rl, n, gs, clear(N.Prog.layout(g), l, rs, gone, cs, cs2, id, hm, hn, c))
