@@ -112,8 +112,8 @@ def way.act(k: Nat, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U32, +e: U32, +w
   match k way:
     case 0n x:
       x
-    case 1n+p f:
-      +u => n => f(u)(near.act(g, r, e, w, z, v, cs, u, keep, a, q, h, low, n))
+    case 1n+p Tuple{t, f}:
+      (t, +u => n => f(u)(near.act(g, r, e, w, z, v, cs, u, keep, a, q, h, low, n)))
 
 # The answers
 # -----------
@@ -309,7 +309,7 @@ def by.steps(k: Nat, +n: Nat, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U32, +
   match k road:
     case 0n no:
       Bh.never(Done(0n, dr, g, s, r, e, w, 1n+n, o, xs, cs, x, most), no)
-    case 1n++p f:
+    case 1n++p Tuple{_, f}:
       go(n, p, dr, g, s, r, e, w, o, xs, z, v, cs, x, most, hm, em, gv, h, mem, c, calm, five,
         (%Equal.trans(Nat, B.Status(v), U32.to_nat(q), 1n+n, Equal.cong(U32, Nat, y => U32.to_nat(y), Sv.Spirv.control(v, 0), q, ev), eq) : So.Way.at(So.Goes(p, dr, g, s), Bh.Later(p, dr, g, s), dr, g, s, xs, z, v, _, o); f(v)(near.refl(True{}, N.Prog.two(g), v, Inr{five}))))
 

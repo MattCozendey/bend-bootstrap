@@ -258,13 +258,19 @@ def Road.at(-P: Later(), +d: Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +
     case _ _:
       Empty
 
+# The start of a dispatch takes a 0 in the word 7, the frame, for the very first dispatch (Machine.resume of ../../Machine/impl.bend). After a turn it is never 0, as the frames start at the word 64
+def Placed(z: S.Cpu) -> Data:
+  match z:
+    case S.Cpu{_, fp, _, _, _}:
+      {U32.is_eq(fp, 0) == False{} : Bool}
+
 # WITHIN k STEPS, from the registers z and the buffers v, whatever changes between two of them. s: where the next turn starts
 def Road(k: Nat, +d: Driver, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
   match k:
     case 0n:
       Empty
     case 1n+p:
-      @+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) -> Road.at(keep2 => o2 => ys => y => w => Road(p, d, g, s, keep2, o2, ys, y, w), d, g, s, xs, z, u, Status(u), o)
+      Placed(z) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) -> Road.at(keep2 => o2 => ys => y => w => Road(p, d, g, s, keep2, o2, ys, y, w), d, g, s, xs, z, u, Status(u), o))
 
 # The state
 # ---------
@@ -342,7 +348,7 @@ def Pages.most(+v: Mm.Buffers, +most: U32) -> Data:
 # A DISPATCH KEEPS THE STATE, with fewer steps to go, or the call came in it, and then the turn may even be over (La.Ends). As M.X1.law. No buffer gets longer in it, and no lane writes the word 1, which names the module (LAW module of ../../Machine/proofs/flow_rest.bend)
 def Turn.law() -> Type:
   @+t: N.Turn -> @+d: M.Disp -> @+w0: Nat -> @+k: Nat -> @+h: Driver -> @+o: Says -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> @+ls: Od.Lanes() -> @+c: Ln.Code -> @+r: Nat -> @+order: List<&2, Nat> ->
-    M.Right(t) -> Boots(True{}, k, h, o, M.Turn.last(t, w0), xs, bs) -> M.Few(M.Turn.two(t), Mm.Buffers.settle(bs)) -> M.Fits(d, M.Turn.two(t), M.Turn.w(t), Mm.Buffers.settle(bs)) -> M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)) ->
+    M.Right(t) -> Gc.Le(1n, w0) -> Boots(True{}, k, h, o, M.Turn.last(t, w0), xs, bs) -> M.Few(M.Turn.two(t), Mm.Buffers.settle(bs)) -> M.Fits(d, M.Turn.two(t), M.Turn.w(t), Mm.Buffers.settle(bs)) -> M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)) ->
       Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sizes(bs, u) & {Me.Read(u, 0, 1) == Me.Read(bs, 0, 1) : Maybe<&2, U32>} & N.Question.now(Mm.Buffers.settle(u), M.Turn.two(t)) &
         Either<(Sigma<Nat, j => S.Yes(Nat.is_lt(j, k)) & Boots(False{}, j, h, o, t, xs, u)>), (Sigma<U32, e => {o == Says.has{} : Says} & La.Ends(M.Turn.next(t, e), u)>)>>
 

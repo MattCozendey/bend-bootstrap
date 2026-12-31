@@ -78,3 +78,28 @@ STATE OF 2026-12-31, 17:15 (newer than the parts before)
  OPEN  The general Apart.law from Seq: a cell that an earlier lane shows in this dispatch is in the part of that lane in the deal of the start. So Lane.law must say that a later lane reaches only cells shown at the start, or
        it must hold for the lane l after only o <= l lanes (o = 0 gives Apart and Alone at once). This is for simrow and lanescells to choose.
        First.law and First.host.law for Solo and Early. lanes_starts.bend (lanescells) has 4 refused defs since the constants of the mode changed.
+
+STATE OF 2026-12-31, 17:45 (newer than the parts before)
+ BASE  3fad10b31 of wip/lanescells is merged. All files below were judged on it, each in its own book, 0 refused: boots 3398, over 2833, act 1092, last 2188, host 2560, kept 2440, real 2504, solo_host 2451, solo_real 2235, deal 1404,
+       lanes_echo_touched 389, lanes_first 2990.
+ HOST OF THE FIRST MODULE  lanes_solo_host.bend `host` (Host.law there): an answer keeps the state before the first call when the first module runs (Asks before it, Solo after it). lanes_solo_real.bend: its premises hold together on a
+       real state, turns.bend that ends in its 22nd dispatch. It speaks of the machine without the questions of Wait.shader (status 7): wait.bend and wait_host.bend relate the two.
+ OPEN PREMISE  lanes_boots_kept.bend `Not.control`: N.Question.now lets a question for pages be for control (0), and then the host would make control longer. lanescells is asked for the clause that was there before (1 or 2).
+ OPEN  An answer keeps Early (it may give pages of control, so the view of the first lane gets a longer buffer behind it). A dispatch of the first module keeps Way (First.law). The general Apart.law.
+
+STATE OF 2026-12-31, 19:30 (newer than the parts before)
+ X1 WITH ONE LAW LESS  Build/proofs/lanes_main_stay.bend 4016, all found: `dispatch` and `x1` give M.X1.law from Open, Lane, Rest, Close and Stay.law; M.Apart.law and M.Alone.law are not needed. The word 1 of control stays too (`dispatch`).
+ Stay.law, OPEN  the state before the first lane has a deal in which no two parts meet, nobody writes the word 1, and one after the other each lane stays in what the deal gives it, with the buffers that the lanes before it left.
+       So Lane.law needs no form for a lane alone. What it takes from the pass laws: the words that a lane touches are in its zones, and a later lane does not reach a cell that an earlier one shows in the same dispatch.
+ REPAIRED  lanes_areas.bend 617 (front.own) and lanes_areas_real.bend 1017 (left): a place of the state has one fact now, not two.
+ STAY, REAL STATE  lanes_stay_real.bend 3181, all found: Fits, Answered and the state before the first lane hold together (from lanes_real_offer.bend by `opens.all`); N.Loaded is not in it, as that small control has no program.
+ STAY, REAL RUNS  A deal exists for a dispatch when no lane, one after the other, touches a word that another one writes. So the law was tested without a deal: the SPIR-V of the group shader (base cbc19a8a0) as C code, one lane after the
+       other, each read and write of the four buffers logged. Programs work_even, work_four, work_chain, work8, keep, keep11, turns; 1 to 64 lanes, 2 to 4000 turns, changing numbers of lanes, the memory down to 180 pages (collections),
+       two runs with the lanes in reverse order. 0 races, nobody writes the word 1, all outputs that have a wanted one are right. As a control, one lane run twice under two names gives races at once. keep11 ended; one turns run was cut at 9000 dispatches.
+ AGREED  Stay.law stays here as statement and join; the leaves come from the owners of the turns (one type for the touched words, with lanesproof). The clause on what a waiting lane reaches comes with lanescells.
+
+STATE OF 2026-12-31, 20:00 (newer than the parts before)
+ FIRST.LAW, ITS LOOP  lanes_solo_turns.bend `turns` 1869, all found: from a Way k steps before the call the loop of Ma.Turn stops with a shorter Way (Halted), or the lane is at the first call with enough passes left (Came).
+ TEXT  Way says two things more (lanes_solo.bend 2085): the frame register is not 0, as Machine.resume takes 0 for the very first dispatch; and with a question the word 5 is 0. solo_host 2452 and solo_real 2236 follow it.
+       Boots and Road (lanes_boots.bend) do not say the first of these yet: who proves the start of a dispatch there needs it too. simfacts knows.
+ NEXT  The start and the end of the dispatch around the loop (Machine.resume, Machine.save), and from the view of the first lane to all buffers. Then Came joined with the calls (Behind of link3).

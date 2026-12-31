@@ -73,16 +73,12 @@ def First.after(+t: N.Turn, +d: M.Disp, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.S
   Sigma<&2, &1, Me.St, x => {M.Run(d, 0n, bs) == Some{x} : Maybe<&2, Me.St>} & First.gives(t, w0, k, h, o, xs, T.St.buffers(x)) & Mp.Fits(t, d, T.St.buffers(x))>
 
 def First.law() -> Type:
-  @+t: N.Turn -> @+d: M.Disp -> @+w0: Nat -> @+k: Nat -> @+h: B.Driver -> @+o: B.Says -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> M.Right(t) -> Mp.Fits(t, d, Mm.Buffers.settle(bs)) -> M.Few(M.Turn.two(t), Mm.Buffers.settle(bs)) ->
+  @+t: N.Turn -> @+d: M.Disp -> @+w0: Nat -> @+k: Nat -> @+h: B.Driver -> @+o: B.Says -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> M.Right(t) -> Gc.Le(1n, w0) -> Mp.Fits(t, d, Mm.Buffers.settle(bs)) -> M.Few(M.Turn.two(t), Mm.Buffers.settle(bs)) ->
     B.Boots(True{}, k, h, o, M.Turn.last(t, w0), xs, bs) -> First.after(t, d, w0, k, h, o, xs, Mm.Buffers.settle(bs))
 
 # the lane 1 + l keeps the state of a dispatch in which the call did not come: idle of ./lanes_idle_law.bend
 def Idle.after(+t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers) -> Type:
   Sigma<&2, &1, Me.St, x => {M.Run(d, 1n+l, bs) == Some{x} : Maybe<&2, Me.St>} & B.Mid(k, h, o, t, xs, 2n+l, w0, T.St.buffers(x)) & Mp.Fits(t, d, T.St.buffers(x))>
-
-# The last dispatch had a lane. UNFINISHED: Boots of ./lanes_boots.bend does not say it yet, and without it Turn.law does not hold: with w0 = 0 the parities name the bank of which nothing is known. Asked of lanesorder
-def One.law() -> Type:
-  @+t: N.Turn -> @+w0: Nat -> @+bs: Mm.Buffers -> Around(M.Turn.last(t, w0), bs) -> Gc.Le(1n, w0)
 
 def Apart.law() -> Type:
   @+t: N.Turn -> @+d: M.Disp -> @+w0: Nat -> @+bs: Mm.Buffers -> Mp.Fits(t, d, bs) -> Around(M.Turn.last(t, w0), bs) -> S.Yes(Maybe.is_some(&2, Me.St, M.Run(d, 0n, bs))) ->
@@ -251,7 +247,7 @@ def Ends.laws() -> Type:
 
 # the laws of the parts, as often as they are used
 def Laws(+t: N.Turn, +d: M.Disp) -> Type:
-  First.law() & One.law() & Apart.law() & M.Lane.laws(Nat.sub(M.Turn.w(t), 1n), t, d) & M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))) & Ends.laws()
+  First.law() & Apart.law() & M.Lane.laws(Nat.sub(M.Turn.w(t), 1n), t, d) & M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))) & Ends.laws()
 
 # after all lanes: the call has not come, or it has
 def After(+t: N.Turn, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +u: Mm.Buffers) -> Type:
@@ -347,12 +343,12 @@ def is_some.of(+m: Maybe<&2, Me.St>, +x: Me.St, e: {m == Some{x} : Maybe<&2, Me.
 
 # n is one more than m
 def begun(+m: Nat, +t: N.Turn, +d: M.Disp, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, +n: {1n+m == M.Disp.n(d) : Nat}, +w1: Gc.Le(1n, M.Turn.w(t)), +f: Mp.Fits(t, d, Mm.Buffers.settle(bs)),
-  +a: Around(M.Turn.last(t, w0), Mm.Buffers.settle(bs)), +w1: Gc.Le(1n, w0), apart: Apart.law(), close: Ends.laws(), go: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)), +x: Me.St, +e: {M.Run(d, 0n, Mm.Buffers.settle(bs)) == Some{x} : Maybe<&2, Me.St>},
+  +a: Around(M.Turn.last(t, w0), Mm.Buffers.settle(bs)), +wa: Gc.Le(1n, w0), apart: Apart.law(), close: Ends.laws(), go: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)), +x: Me.St, +e: {M.Run(d, 0n, Mm.Buffers.settle(bs)) == Some{x} : Maybe<&2, Me.St>},
   y: All.after(m, 1n, t, d, w0, k, h, o, xs, T.St.buffers(x))) -> Kept(t, d, k, h, o, xs, bs, ls, c, r, order):
   +some = {is_some.of(M.Run(d, 0n, Mm.Buffers.settle(bs)), x, e) : S.Yes(Maybe.is_some(&2, Me.St, M.Run(d, 0n, Mm.Buffers.settle(bs))))}
   closed(t, d, w0, k, h, o, xs, bs, ls, c, r, order, w1, f, close,
     ordered(d, bs, ls, c, r, order, stands(M.Disp.n(d), 0n, ls, d, c, r, Mm.Buffers.settle(bs),
-      (%n : Alls(_, 0n, d, Mm.Buffers.settle(bs)); (some, alls(m, 0n, t, d, w0, w1, Mm.Buffers.settle(bs), Equal.trans(Nat, Nat.add(m, 1n), 1n+m, M.Disp.n(d), K.add.comm(m, 1n), n), f, a))), go), apart(t)(d)(w0)(Mm.Buffers.settle(bs))(f)(a)(some)),
+      (%n : Alls(_, 0n, d, Mm.Buffers.settle(bs)); (some, alls(m, 0n, t, d, w0, wa, Mm.Buffers.settle(bs), Equal.trans(Nat, Nat.add(m, 1n), 1n+m, M.Disp.n(d), K.add.comm(m, 1n), n), f, a))), go), apart(t)(d)(w0)(Mm.Buffers.settle(bs))(f)(a)(some)),
     (%n : All.after(_, 0n, t, d, w0, k, h, o, xs, Mm.Buffers.settle(bs)); first.go(m, t, d, w0, k, h, o, xs, Mm.Buffers.settle(bs), x, e, y)))
 
 # the numbers of the lanes: the first one, the others that take part, and those that do not
@@ -360,25 +356,25 @@ def count(+w: Nat, +n: Nat, +w1: Gc.Le(1n, w), +le: Gc.Le(w, n)) -> {1n+Nat.add(
   Equal.trans(Nat, 1n+Nat.add(Nat.sub(w, 1n), Nat.sub(n, w)), Nat.add(w, Nat.sub(n, w)), n, Equal.cong(Nat, Nat, x => Nat.add(x, Nat.sub(n, w)), 1n+Nat.sub(w, 1n), w, K.le.sub(1n, w, w1)), K.le.sub(w, n, le))
 
 def firsts(+t: N.Turn, +d: M.Disp, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>,
-  one: One.law(), apart: Apart.law(), lanes: M.Lane.laws(Nat.sub(M.Turn.w(t), 1n), t, d), rests: M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))), close: Ends.laws(), +w1: Gc.Le(1n, M.Turn.w(t)), +le: Gc.Le(M.Turn.w(t), M.Disp.n(d)), +f: Mp.Fits(t, d, Mm.Buffers.settle(bs)),
+  +wa: Gc.Le(1n, w0), apart: Apart.law(), lanes: M.Lane.laws(Nat.sub(M.Turn.w(t), 1n), t, d), rests: M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))), close: Ends.laws(), +w1: Gc.Le(1n, M.Turn.w(t)), +le: Gc.Le(M.Turn.w(t), M.Disp.n(d)), +f: Mp.Fits(t, d, Mm.Buffers.settle(bs)),
   +a: Around(M.Turn.last(t, w0), Mm.Buffers.settle(bs)), go: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)), y: First.after(t, d, w0, k, h, o, xs, Mm.Buffers.settle(bs))) -> Kept(t, d, k, h, o, xs, bs, ls, c, r, order):
   match y:
     case (+x, (+e, (gives, +f1))):
       +w = M.Turn.w(t)
       +p = Nat.sub(w, 1n)
       +q = Nat.sub(M.Disp.n(d), w)
-      begun(Nat.add(p, q), t, d, w0, k, h, o, xs, bs, ls, c, r, order, count(w, M.Disp.n(d), w1, le), w1, f, a, one(t)(w0)(Mm.Buffers.settle(bs))(a), apart, close, go, x, e,
+      begun(Nat.add(p, q), t, d, w0, k, h, o, xs, bs, ls, c, r, order, count(w, M.Disp.n(d), w1, le), w1, f, a, wa, apart, close, go, x, e,
         others(p, q, t, d, w0, k, h, o, xs, T.St.buffers(x), last.few(t, w0, Mm.Buffers.settle(bs), a), lanes, rests, Equal.trans(Nat, Nat.add(p, 1n), 1n+p, w, K.add.comm(p, 1n), K.le.sub(1n, w, w1)),
           Equal.trans(Nat, Nat.add(q, w), Nat.add(w, q), M.Disp.n(d), K.add.comm(q, w), K.le.sub(w, M.Disp.n(d), le)), f1, gives))
 
-def opened(+t: N.Turn, +d: M.Disp, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, laws: Laws(t, d), right: M.Right(t), +few: M.Few(M.Turn.two(t), Mm.Buffers.settle(bs)), +f: Mp.Fits(t, d, Mm.Buffers.settle(bs)),
+def opened(+t: N.Turn, +d: M.Disp, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, laws: Laws(t, d), right: M.Right(t), +wa: Gc.Le(1n, w0), +few: M.Few(M.Turn.two(t), Mm.Buffers.settle(bs)), +f: Mp.Fits(t, d, Mm.Buffers.settle(bs)),
   go: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)), st: Root.of(True{}, k, h, o, M.Turn.last(t, w0), xs, Mm.Buffers.settle(bs)) & Around(M.Turn.last(t, w0), Mm.Buffers.settle(bs))) -> Kept(t, d, k, h, o, xs, bs, ls, c, r, order):
   match laws st:
-    case Tuple{first, Tuple{one, Tuple{apart, Tuple{lanes, Tuple{rests, close}}}}} Tuple{root, +a}:
-      firsts(t, d, w0, k, h, o, xs, bs, ls, c, r, order, one, apart, lanes, rests, close, Mp.fits.one(d, M.Turn.two(t), M.Turn.w(t), Mm.Buffers.settle(bs), f), Mp.fits.le(d, M.Turn.two(t), M.Turn.w(t), Mm.Buffers.settle(bs), f), f, a, go,
-        first(t)(d)(w0)(k)(h)(o)(xs)(bs)(right)(f)(few)(boots.of(M.Turn.last(t, w0), True{}, k, h, o, xs, bs, root, a)))
+    case Tuple{first, Tuple{apart, Tuple{lanes, Tuple{rests, close}}}} Tuple{root, +a}:
+      firsts(t, d, w0, k, h, o, xs, bs, ls, c, r, order, wa, apart, lanes, rests, close, Mp.fits.one(d, M.Turn.two(t), M.Turn.w(t), Mm.Buffers.settle(bs), f), Mp.fits.le(d, M.Turn.two(t), M.Turn.w(t), Mm.Buffers.settle(bs), f), f, a, go,
+        first(t)(d)(w0)(k)(h)(o)(xs)(bs)(right)(wa)(f)(few)(boots.of(M.Turn.last(t, w0), True{}, k, h, o, xs, bs, root, a)))
 
 # LEMMA: the law, from the laws of its parts
 def turn(laws: @+t: N.Turn -> @+d: M.Disp -> Laws(t, d)) -> B.Turn.law():
-  t => d => w0 => k => h => o => xs => bs => ls => c => r => order => right => st => few => f => go =>
-    opened(t, d, w0, k, h, o, xs, bs, ls, c, r, order, laws(t)(d), right, few, f, go, boots.around(M.Turn.last(t, w0), True{}, k, h, o, xs, bs, st))
+  t => d => w0 => k => h => o => xs => bs => ls => c => r => order => right => wa => st => few => f => go =>
+    opened(t, d, w0, k, h, o, xs, bs, ls, c, r, order, laws(t)(d), right, wa, few, f, go, boots.around(M.Turn.last(t, w0), True{}, k, h, o, xs, bs, st))

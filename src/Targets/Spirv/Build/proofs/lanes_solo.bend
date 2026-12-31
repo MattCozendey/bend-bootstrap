@@ -43,12 +43,12 @@ def Near(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
 # The way
 # -------
 
-# a turn of the first module. It writes none of the words behind the machine
+# a turn of the first module. It writes none of the words behind the machine. With a question the high half of the answer is 0: no program of the link writes that register, so it is 0 from the start on or since the last answer
 def Way.turn(-P: B.Later(), +two: Nat, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) -> Type:
   @+i: U32 -> @+vs: B.Vars() -> B.Runs(vs, two, z, i) ->
     Sigma<B.Vars(), ws => Sigma<S.Cpu, y => Sigma<Mm.Buffers, w => Sigma<U32, q =>
       Gc.And({Me.Code.run(Ma.Turn(), 0, 0, 0, vs, u) == Some{Me.St{ws, w}} : Maybe<&2, Me.St>}, Gc.And(B.Ran(ws, two, y, i, q),
-        Gc.And(S.Control.is(w, 0, q), Gc.And(S.Words.both(128n, u, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two)), B.Count.zero(w))))) & P(Bool.not(U32.is_eq(q, 0)), o, xs, y, w)>>>>
+        Gc.And(S.Control.is(w, 0, q), Gc.And(S.Words.both(128n, u, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two)), Gc.And(B.Count.zero(w), B.Kept(Bool.not(U32.is_eq(q, 0)), w)))))) & P(Bool.not(U32.is_eq(q, 0)), o, xs, y, w)>>>>
 
 # as B.Road.at. P: after an answer or a turn of the first module, R: after a turn of the lanes
 def Way.at(-P: B.Later(), -R: B.Later(), +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: B.Says) -> Type:
@@ -78,7 +78,7 @@ def Way(k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: B.Says, 
     case 0n:
       Empty
     case 1n+p:
-      @+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) -> Way.at(keep2 => o2 => ys => y => w => Way(p, d, g, s, keep2, o2, ys, y, w), keep2 => o2 => ys => y => w => B.Road(p, d, g, s, keep2, o2, ys, y, w), d, g, s, xs, z, u, B.Status(u), o)
+      B.Placed(z) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) -> Way.at(keep2 => o2 => ys => y => w => Way(p, d, g, s, keep2, o2, ys, y, w), keep2 => o2 => ys => y => w => B.Road(p, d, g, s, keep2, o2, ys, y, w), d, g, s, xs, z, u, B.Status(u), o))
 
 # Before control has the slices
 # -----------------------------
@@ -288,8 +288,8 @@ def road(k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: B.Says,
   match k w:
     case 0n no:
       no
-    case 1n++p f:
-      +u => n => at(B.Status(u), o, p, d, g, s, xs, z, u, +keep2 => +o2 => +ys => +y => +w2 => h => road(p, d, g, s, keep2, o2, ys, y, w2, h), f(u)(near(keep, N.Prog.two(g), v, u, n)))
+    case 1n++p Tuple{t, f}:
+      (t, +u => n => at(B.Status(u), o, p, d, g, s, xs, z, u, +keep2 => +o2 => +ys => +y => +w2 => h => road(p, d, g, s, keep2, o2, ys, y, w2, h), f(u)(near(keep, N.Prog.two(g), v, u, n))))
 
 # LEMMA: before the first call the first module leaves Boots, with the epoch 0
 def switch(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +w: Nat, +xs: Md.Bytes(), +bs: Mm.Buffers, h: Solo(k, d, o, g, s, r, w, xs, bs)) -> B.Boots(True{}, k, d, o, N.Turn{g, q, s, r, 0, w}, xs, bs):

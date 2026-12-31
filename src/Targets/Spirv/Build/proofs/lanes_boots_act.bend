@@ -175,7 +175,7 @@ def None.cells() -> S.Cells:
 def Free(+v: Mm.Buffers, +two: Nat) -> Data:
   Gc.And(S.Link.is(v, two, 17, 0), Gc.And(S.Link.is(v, two, 44, 0), S.Link.is(v, two, 45, 0)))
 
-# what N.Lane.has says of a lane without work: it has nothing to say, it waits for nothing, and it did not use its piece in this epoch
+# what N.Lane.has says of a lane without work: it has nothing to say, it waits for nothing, it did not use its piece in this epoch, and its word full is 0 or 1
 def Rests(+v: Mm.Buffers, +two: Nat, +e: U32) -> Data:
   Gc.And(N.Full.right(two, v), Gc.And(S.Link.is(v, two, G.At.echo(), 0), Gc.And(Free(v, two), Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, two, G.At.made(), x), S.Yes(U32.is_lt(x, U32.inc(e))))>)))
 
@@ -225,8 +225,8 @@ def quiet.of(k: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +bs: Mm.Buffers, 
   match k h:
     case 0n _:
       Unit{}
-    case 1n++l Tuple{Tuple{+v, Tuple{+w, Inl{Tuple{+old, Tuple{+m, _}}}}}, rest}:
-      ((v, (w, Inl{(old, m)})), quiet.of(l, t, g, e, o, bs, rest))
+    case 1n++l Tuple{Tuple{+v, Tuple{+w, Inl{Tuple{x, Tuple{m, _}}}}}, rest}:
+      ((v, (w, Inl{(x, m)})), quiet.of(l, t, g, e, o, bs, rest))
     case 1n++l Tuple{Tuple{+v, Tuple{+w, Inr{Tuple{+z, has}}}}, rest}:
       ((v, (w, Inr{(z, rests.of(t, g, e, o, l, bs, v, has))})), quiet.of(l, t, g, e, o, bs, rest))
 
@@ -234,8 +234,8 @@ def quiet.to(k: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +bs: Mm.Buffers, 
   match k h:
     case 0n _:
       Unit{}
-    case 1n++l Tuple{Tuple{+v, Tuple{+w, Inl{Tuple{+old, +m}}}}, rest}:
-      ((v, (w, Inl{(old, (m, ({==}, Inl{K.le.of_zero(l)})))})), quiet.to(l, t, g, e, o, bs, rest))
+    case 1n++l Tuple{Tuple{+v, Tuple{+w, Inl{Tuple{x, m}}}}, rest}:
+      ((v, (w, Inl{(x, (m, ({==}, Inl{K.le.of_zero(l)})))})), quiet.to(l, t, g, e, o, bs, rest))
     case 1n++l Tuple{Tuple{+v, Tuple{+w, Inr{Tuple{+z, has}}}}, rest}:
       ((v, (w, Inr{(z, rests.to(t, g, e, o, l, bs, v, has))})), quiet.to(l, t, g, e, o, bs, rest))
 
@@ -249,10 +249,10 @@ def free.at(+v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +a: Alike(v, u), h: Free(
 
 def full.at(+v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +a: Alike(v, u), h: N.Full.right(two, v)) -> N.Full.right(two, u):
   match h:
-    case Inl{k}:
-      Inl{link.at(v, u, two, G.At.full(), 0, a, k)}
-    case Inr{k}:
-      Inr{link.at(v, u, two, G.At.full(), 1, a, k)}
+    case Inl{x}:
+      Inl{link.at(v, u, two, G.At.full(), 0, a, x)}
+    case Inr{x}:
+      Inr{link.at(v, u, two, G.At.full(), 1, a, x)}
 
 def rests.at(+v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +e: U32, +a: Alike(v, u), h: Rests(v, two, e)) -> Rests(u, two, e):
   (f, (p, (q, r))) = h

@@ -296,7 +296,7 @@ def front.some(+y: Rt.Layout, s: S.Space, +t: Nat, h: S.Spots.below(S.Space.span
 
 def front.own(+y: Rt.Layout, s: S.Space, +l: Nat, +f: Gc.Le(Ap.Space.start(s), Ap.Space.near(y, s)), o: N.Spaces.order([S.Lane{l, s}], y), r: N.Places.real(S.Space.spans(y, s))) -> S.Spots.below(Front(y, s), Ap.Space.old(s)):
   match s f o r:
-    case S.Space{+start, +lim, +base, +old, +rr, +yy} +f Tuple{Tuple{+bs, +le}, _} Tuple{Tuple{+c, _}, _}:
+    case S.Space{+start, +lim, +base, +old, +rr, +yy} +f Tuple{Tuple{+bs, +le}, _} Tuple{+c, _}:
       +n = Nat.add(Rt.Layout.spare(y), lim)
       +up = {K.le.trans(start, n, old, f, le) : Gc.Le(start, old)}
       (K.le.trans(Nat.add(Nat.sub(base, 960n), 960n), base, old, sub.le(base, 960n, K.le.trans(1n, 4n, Nat.sub(base, 960n), {==}, c)), K.le.trans(base, start, old, bs, up)), (K.le.trans(Nat.add(start, Nat.sub(n, start)), n, old, sub.back(n, start, f), le), Unit{}))

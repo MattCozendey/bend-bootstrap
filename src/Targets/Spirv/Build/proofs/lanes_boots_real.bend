@@ -164,8 +164,8 @@ def calm(+l: Nat, +hl: Low(l), h: Yes(Zero(l))) -> N.Status.right(V(l)):
   (0, (at(l, 0n, 0, hl, {==}, h), {==}))
 
 # a lane of the last dispatch. m: the word 86
-def young(+l: Nat, +m: U32, +hl: Low(l), hs: Yes(Zero(l)), a: Yes(T(l, 47n, 1)), b: Yes(T(l, 104n, 0)), c: Yes(T(l, 17n, 0)), c4: Yes(T(l, 44n, 0)), c5: Yes(T(l, 45n, 0)), d: Yes(T(l, 86n, m)), e: S.Yes(U32.is_lt(m, 2))) -> Rested(l):
-  (V(l), ((view(l, hl), calm(l, hl, hs)), Inr{(link(l, 47n, 1, hl, {==}, a), (link(l, 104n, 0, hl, {==}, b), ((link(l, 17n, 0, hl, {==}, c), (link(l, 44n, 0, hl, {==}, c4), link(l, 45n, 0, hl, {==}, c5))), (m, (link(l, 86n, m, hl, {==}, d), e)))))}))
+def young(+l: Nat, +m: U32, +hl: Low(l), hs: Yes(Zero(l)), a: Yes(T(l, 47n, 1)), b: Yes(T(l, 104n, 0)), c: Yes(T(l, 17n, 0)), c4: Yes(T(l, 44n, 0)), c5: Yes(T(l, 45n, 0)), d: Yes(T(l, 86n, m)), e: S.Yes(U32.is_lt(m, 2)), f: Yes(T(l, 87n, 0))) -> Rested(l):
+  (V(l), ((view(l, hl), calm(l, hl, hs)), Inr{(link(l, 47n, 1, hl, {==}, a), (Inl{link(l, 87n, 0, hl, {==}, f)}, (link(l, 104n, 0, hl, {==}, b), ((link(l, 17n, 0, hl, {==}, c), (link(l, 44n, 0, hl, {==}, c4), link(l, 45n, 0, hl, {==}, c5))), (m, (link(l, 86n, m, hl, {==}, d), e))))))}))
 
 # a lane that has never been there
 def Old(+l: Nat) -> Bool:
@@ -189,8 +189,8 @@ def old(+l: Nat, +h0: Yes(Old(l) && Zero(l))) -> Rested(l):
 def quiet(n: Nat, +h: Yes(Olds(n))) -> A.Quiet(Nat.add(n, 7n), Two(), 1, Bs()):
   match n:
     case 0n:
-      (young(7n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(6n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(5n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(4n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}),
-        (young(3n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(2n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(1n, 1, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), Unit{})))))))
+      (young(7n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(6n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(5n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(4n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}),
+        (young(3n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(2n, 0, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), (young(1n, 1, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}), Unit{})))))))
     case 1n++p:
       ((%K.add.comm(7n, p) : Rested(1n+_); old(8n+p, K.and.l(Old(8n+p) && Zero(8n+p), Olds(p), h))), quiet(p, K.and.r(Old(8n+p) && Zero(8n+p), Olds(p), h)))
 
@@ -283,18 +283,18 @@ def ends(+d: B.Driver, +g: N.Prog, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z
   %status(v, u, six, e) : B.Road.at(H.Later(0n, d, g, s), d, g, s, xs, z, u, _, Ended())
   Unit{}
 
-def road(+d: B.Driver, +g: N.Prog, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +six: S.Control.is(v, 0, 6)) -> B.Road(1n, d, g, s, keep, Ended(), xs, z, v):
-  +u => n => ends(d, g, keep, s, xs, z, v, u, six, n)
+def road(+d: B.Driver, +g: N.Prog, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +six: S.Control.is(v, 0, 6), t: B.Placed(z)) -> B.Road(1n, d, g, s, keep, Ended(), xs, z, v):
+  (t, +u => n => ends(d, g, keep, s, xs, z, v, u, six, n))
 
 def root.of(+d: B.Driver, +g: N.Prog, +s: Fl.Step, +e: U32, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, w: S.View.of(cs, 0n, N.Prog.two(g), v), c: S.Cpu.saved(z, v), q: B.Root.quiet(N.Prog.two(g), e, v), m: B.Memory(v), k: B.Count.zero(v),
-  short: S.Link.is(v, N.Prog.two(g), G.At.short(), 0), asks: S.Link.is(v, N.Prog.two(g), G.At.asks(), 0), +six: S.Control.is(v, 0, 6), five: S.Control.is(v, 5, 0)) -> B.Root(False{}, 1n, d, g, s, e, Ended(), xs, cs):
-  (v, (z, ((w, (c, (q, (m, k)))), Inl{(((0, (short, {==})), (6, (six, (Inr{five}, (0, (asks, Inl{({==}, {==})})))))), road(d, g, Bool.not(U32.is_eq(Sv.Spirv.control(v, 0), 0)), s, xs, z, v, six))})))
+  short: S.Link.is(v, N.Prog.two(g), G.At.short(), 0), asks: S.Link.is(v, N.Prog.two(g), G.At.asks(), 0), +six: S.Control.is(v, 0, 6), five: S.Control.is(v, 5, 0), t: B.Placed(z)) -> B.Root(False{}, 1n, d, g, s, e, Ended(), xs, cs):
+  (v, (z, ((w, (c, (q, (m, k)))), Inl{(((0, (short, {==})), (6, (six, (Inr{five}, (0, (asks, Inl{({==}, {==})})))))), road(d, g, Bool.not(U32.is_eq(Sv.Spirv.control(v, 0), 0)), s, xs, z, v, six, t))})))
 
 def saved() -> S.Cpu.saved(Cpu(), V(0n)):
   (reg(6n, 316, {==}, {==}), (reg(7n, 64, {==}, {==}), (reg(8n, 113, {==}, {==}), (reg(9n, 0, {==}, {==}), reg(10n, 4294967295, {==}, {==})))))
 
 def root(+s: Fl.Step, +xs: Md.Bytes()) -> B.Root(False{}, 1n, Driver(), Prog(), s, 1, Ended(), xs, Bs()):
-  root.of(Driver(), Prog(), s, 1, xs, Cpu(), V(0n), Bs(), view(0n, {==}), saved(), root.quiet(), memory(), count(), zero(89n, {==}, {==}), zero(123n, {==}, {==}), reg(0n, 6, {==}, {==}), reg(5n, 0, {==}, {==}))
+  root.of(Driver(), Prog(), s, 1, xs, Cpu(), V(0n), Bs(), view(0n, {==}), saved(), root.quiet(), memory(), count(), zero(89n, {==}, {==}), zero(123n, {==}, {==}), reg(0n, 6, {==}, {==}), reg(5n, 0, {==}, {==}), {==})
 
 # THE STATE, of buffers without marks: the premise of Host.law
 def state(+s: Fl.Step, +xs: Md.Bytes()) -> B.Boots(False{}, 1n, Driver(), Ended(), Turn(s), xs, Bs()):

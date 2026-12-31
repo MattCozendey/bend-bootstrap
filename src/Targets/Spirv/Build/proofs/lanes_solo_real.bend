@@ -143,7 +143,7 @@ def Rested(+l: Nat) -> Data:
 
 # the words of the lane that count are 0
 def Old(+l: Nat) -> Bool:
-  Nat.is_le(1n+l, 64n) && (Is(U32.add(Start(l), Gr.U(0n)), 0) && (T(l, 47n, 0) && (T(l, 104n, 0) && (T(l, 17n, 0) && (T(l, 44n, 0) && (T(l, 45n, 0) && (T(l, 86n, 0) && (T(l, 48n, 0) && Is(U32.add(3264, U32.add(90, S.Class(l))), 0)))))))))
+  Nat.is_le(1n+l, 64n) && (Is(U32.add(Start(l), Gr.U(0n)), 0) && (T(l, 47n, 0) && (T(l, 104n, 0) && (T(l, 17n, 0) && (T(l, 44n, 0) && (T(l, 45n, 0) && ((T(l, 86n, 0) && T(l, 87n, 0)) && (T(l, 48n, 0) && Is(U32.add(3264, U32.add(90, S.Class(l))), 0)))))))))
 
 def Olds(n: Nat) -> Bool:
   match n:
@@ -168,13 +168,13 @@ def first(+c: U32, +x: U32, e: Yes(Is(U32.add(3264, c), x))) -> S.Link.is(Bs(), 
   Lo.one(Me.Read(Bs(), 0, U32.add(3264, c)), x, e)
 
 # another lane has no work, and the other bank is not used
-def old.of(+l: Nat, x: Gc.And(Gc.And(Yes(Nat.is_le(1n+l, 64n)), Gc.And(Yes(Is(U32.add(Start(l), Gr.U(0n)), 0)), Yes(T(l, 47n, 0)))), Gc.And(Gc.And(Yes(T(l, 104n, 0)), Gc.And(Yes(T(l, 17n, 0)), Yes(T(l, 44n, 0)))), Gc.And(Gc.And(Yes(T(l, 45n, 0)), Yes(T(l, 86n, 0))), Gc.And(Yes(T(l, 48n, 0)), Yes(Is(U32.add(3264, U32.add(90, S.Class(l))), 0))))))) -> Gc.And(Rested(l), S.Bank.of(Bs(), Two(), 0, l)):
-  ((+hl, (b, c)), ((d, (e, f)), ((g, m), (i, j)))) = x
-  ((V(l), ((view(l, hl), (0, (at(l, 0n, 0, hl, {==}, b), {==}))), Inr{(link(l, 47n, 0, hl, {==}, c), (link(l, 104n, 0, hl, {==}, d), ((link(l, 17n, 0, hl, {==}, e), (link(l, 44n, 0, hl, {==}, f), link(l, 45n, 0, hl, {==}, g))), (0, (link(l, 86n, 0, hl, {==}, m), {==})))))})),
+def old.of(+l: Nat, x: Gc.And(Gc.And(Yes(Nat.is_le(1n+l, 64n)), Gc.And(Yes(Is(U32.add(Start(l), Gr.U(0n)), 0)), Yes(T(l, 47n, 0)))), Gc.And(Gc.And(Yes(T(l, 104n, 0)), Gc.And(Yes(T(l, 17n, 0)), Yes(T(l, 44n, 0)))), Gc.And(Gc.And(Yes(T(l, 45n, 0)), Yes(T(l, 86n, 0) && T(l, 87n, 0))), Gc.And(Yes(T(l, 48n, 0)), Yes(Is(U32.add(3264, U32.add(90, S.Class(l))), 0))))))) -> Gc.And(Rested(l), S.Bank.of(Bs(), Two(), 0, l)):
+  ((+hl, (b, c)), ((d, (e, f)), ((g, +m), (i, j)))) = x
+  ((V(l), ((view(l, hl), (0, (at(l, 0n, 0, hl, {==}, b), {==}))), Inr{(link(l, 47n, 0, hl, {==}, c), (Inl{link(l, 87n, 0, hl, {==}, K.and.r(T(l, 86n, 0), T(l, 87n, 0), m))}, (link(l, 104n, 0, hl, {==}, d), ((link(l, 17n, 0, hl, {==}, e), (link(l, 44n, 0, hl, {==}, f), link(l, 45n, 0, hl, {==}, g))), (0, (link(l, 86n, 0, hl, {==}, K.and.l(T(l, 86n, 0), T(l, 87n, 0), m)), {==}))))))})),
     (V(l), (view(l, hl), (0, (0, (link(l, 48n, 0, hl, {==}, i), (first(U32.add(90, S.Class(l)), 0, j), {==})))))))
 
 def old(+l: Nat, +h: Yes(Old(l))) -> Gc.And(Rested(l), S.Bank.of(Bs(), Two(), 0, l)):
-  old.of(l, nine(Nat.is_le(1n+l, 64n), Is(U32.add(Start(l), Gr.U(0n)), 0), T(l, 47n, 0), T(l, 104n, 0), T(l, 17n, 0), T(l, 44n, 0), T(l, 45n, 0), T(l, 86n, 0), T(l, 48n, 0), Is(U32.add(3264, U32.add(90, S.Class(l))), 0), h))
+  old.of(l, nine(Nat.is_le(1n+l, 64n), Is(U32.add(Start(l), Gr.U(0n)), 0), T(l, 47n, 0), T(l, 104n, 0), T(l, 17n, 0), T(l, 44n, 0), T(l, 45n, 0), T(l, 86n, 0) && T(l, 87n, 0), T(l, 48n, 0), Is(U32.add(3264, U32.add(90, S.Class(l))), 0), h))
 
 def quiet(n: Nat, +h: Yes(Olds(n))) -> A.Quiet(n, Two(), 0, Bs()):
   match n:
@@ -235,19 +235,19 @@ def ends(+d: B.Driver, +g: N.Prog, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z
   Unit{}
 
 # the Way has one step: the status is 6 in all buffers that are near
-def way(+d: B.Driver, +g: N.Prog, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +six: S.Control.is(v, 0, 6)) -> So.Way(1n, d, g, s, keep, Lr.Ended(), xs, z, v):
-  +u => n => ends(d, g, keep, s, xs, z, v, u, six, n)
+def way(+d: B.Driver, +g: N.Prog, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +six: S.Control.is(v, 0, 6), t: B.Placed(z)) -> So.Way(1n, d, g, s, keep, Lr.Ended(), xs, z, v):
+  (t, +u => n => ends(d, g, keep, s, xs, z, v, u, six, n))
 
 def asks.of(+d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, w: S.View.of(Mm.Buffers.settle(cs), 0n, N.Prog.two(g), v), c: S.Cpu.saved(z, v), q: So.Blank(v, N.Prog.two(g)), r: A.Rest(g, 0, 0, 1n, Mm.Buffers.settle(cs)), m: B.Memory(v), k: B.Count.zero(v),
-  +six: S.Control.is(v, 0, 6), five: S.Control.is(v, 5, 0)) -> Sh.Asks(1n, d, Lr.Ended(), g, s, 0, 1n, xs, cs):
-  (v, (z, (((w, c), ((q, r), ((6, (six, Inr{five})), (m, k)))), way(d, g, H.Keep(Sv.Spirv.control(v, 0)), s, xs, z, v, six))))
+  +six: S.Control.is(v, 0, 6), five: S.Control.is(v, 5, 0), t: B.Placed(z)) -> Sh.Asks(1n, d, Lr.Ended(), g, s, 0, 1n, xs, cs):
+  (v, (z, (((w, c), ((q, r), ((6, (six, Inr{five})), (m, k)))), way(d, g, H.Keep(Sv.Spirv.control(v, 0)), s, xs, z, v, six, t))))
 
 def saved() -> S.Cpu.saved(Lr.Cpu(), V(0n)):
   (reg(6n, 316, {==}, {==}), (reg(7n, 64, {==}, {==}), (reg(8n, 113, {==}, {==}), (reg(9n, 0, {==}, {==}), reg(10n, 4294967295, {==}, {==})))))
 
 # THE STATE: the premise of the law
 def state(+s: Fl.Step, +xs: Md.Bytes()) -> Sh.Asks(1n, Lr.Driver(), Lr.Ended(), Lr.Prog(), s, 0, 1n, xs, Bs()):
-  asks.of(Lr.Driver(), Lr.Prog(), s, xs, Lr.Cpu(), V(0n), Bs(), view(0n, {==}), saved(), (root.quiet(), (zero(89n, {==}, {==}), zero(123n, {==}, {==}))), rest(), memory(), count(), reg(0n, 6, {==}, {==}), reg(5n, 0, {==}, {==}))
+  asks.of(Lr.Driver(), Lr.Prog(), s, xs, Lr.Cpu(), V(0n), Bs(), view(0n, {==}), saved(), (root.quiet(), (zero(89n, {==}, {==}), zero(123n, {==}, {==}))), rest(), memory(), count(), reg(0n, 6, {==}, {==}), reg(5n, 0, {==}, {==}), {==})
 
 # ALL PREMISES OF Host.law of lanes_solo_host.bend HOLD TOGETHER
 def premises(+s: Fl.Step, +xs: Md.Bytes(), +x: Nat) -> Gc.And(S.Yes(U32.is_lt(B.Driver.most(Lr.Driver()), 65536)), B.Driver.gives(Lr.Driver(), Some{x})) & Sh.Asks(1n, Lr.Driver(), Lr.Ended(), Lr.Prog(), s, 0, 1n, xs, Bs()):
