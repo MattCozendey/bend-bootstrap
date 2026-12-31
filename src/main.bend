@@ -1,6 +1,5 @@
 # compiler: the program that the interpreter runs (README 2.5)
-# =============================================================
-#
+# ======================================================#
 # main is our own compiler: it takes the bytes of a book, as the Lean writer
 # writes them, and gives the bytes of its WASM module. The laws of Targets/Wasm/spec.bend
 # and their proofs (Targets/Wasm/proof.bend) are in this file's book, so that a book that
@@ -111,12 +110,31 @@ import ./Targets/Pair/proofs/link/goes_end.bend as PairGoesOnProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Runtime/proofs/lane_regs.bend as LaneRegs
 import ./Compiler/Runtime/proofs/lane_base.bend as LaneBase
+import ./Compiler/Runtime/proofs/lane_down.bend as LaneDown
+import ./Compiler/Runtime/proofs/lane_majored.bend as LaneMajored
+import ./Compiler/Runtime/proofs/lane_sweep.bend as LaneSweep
+import ./Compiler/Runtime/proofs/lane_scan.bend as LaneScan
+import ./Compiler/Runtime/proofs/lane_gathered.bend as LaneGathered
+import ./Compiler/Runtime/proofs/lane_tidied.bend as LaneTidied
+import ./Compiler/Runtime/proofs/lane_real.bend as LaneReal
+import ./Compiler/Runtime/proofs/lane_real_collect.bend as LaneRealCollect
+import ./Compiler/Runtime/proofs/lane_outside.bend as LaneOutside
+import ./Compiler/Runtime/proofs/lane_due.bend as LaneDue
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
+import ./Targets/Spirv/Build/proofs/lanes_outside.bend as LanesOutside
 import ./Targets/Spirv/Build/proofs/lanes_real_code.bend as LanesRealCode
 import ./Targets/Spirv/Build/proofs/lanes_last.bend as LanesLast
 import ./Targets/Spirv/Build/proofs/lanes_main_proof.bend as LanesMain
 import ./Targets/Spirv/Build/proofs/lanes_close.bend as LanesClose
 import ./Targets/Spirv/Build/proofs/lanes_real_more.bend as LanesRealMore
+import ./Targets/Spirv/Build/proofs/lanes_real_now.bend as LanesRealNow
+import ./Targets/Spirv/Build/proofs/lanes_block.bend as LanesBlock
+import ./Targets/Spirv/Build/proofs/lanes_open.bend as LanesOpen
+import ./Targets/Spirv/Build/proofs/lanes_say.bend as LanesSay
+import ./Targets/Spirv/Build/proofs/lanes_before.bend as LanesBefore
+import ./Targets/Spirv/Build/proofs/lanes_pushed.bend as LanesPushed
+import ./Targets/Spirv/Build/proofs/lanes_note_real.bend as LanesNoteReal
+import ./Targets/Spirv/Build/proofs/lanes_stands.bend as LanesStands
 import ./Targets/Spirv/Machine/proofs/together.bend as LanesTogether
 import ./Targets/Spirv/Machine/proofs/together_try.bend as LanesInEachOrder
 import ./Targets/Spirv/Machine/proofs/touched.bend as LanesTouched
@@ -129,6 +147,8 @@ import ./Targets/Spirv/Machine/proofs/lane_try.bend as LaneZonesTry
 import ./Targets/Spirv/Machine/proofs/lane_turns.bend as LaneTurnsProof
 import ./Targets/Spirv/Machine/proofs/lane_deals.bend as LaneDealsProof
 import ./Targets/Spirv/Machine/proofs/deals.bend as LaneRunsProof
+import ./Targets/Spirv/Machine/proofs/cuts.bend as LaneCutsProof
+import ./Targets/Spirv/Machine/proofs/flow.bend as LaneControlProof
 import ./Targets/Spirv/Build/proofs/lanes_walk.bend as LanesWalk
 import ./Targets/Spirv/Build/proofs/lanes_marks.bend as LanesMarks
 import ./Targets/Spirv/Build/proofs/lanes_quiet_choice.bend as LanesQuiet
