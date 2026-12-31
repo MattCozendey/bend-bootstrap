@@ -1,0 +1,142 @@
+# roles: a call of a helper that a step ended at goes on
+# ======================================================
+#
+# The step before left the call d in a cell (Stop.tree of state.bend): its function, and its words. Fun.resume of ../worker.bend
+# loads the words and goes to the function, in one step.
+
+import Base
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Runtime/proofs/gc_does.bend as Do
+import ../../../../Compiler/Select/proofs/rel.bend as Re
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Compiler/Select/proofs/sim_heap.bend as Sh
+import ../../../../Compiler/Select/proofs/sim_env.bend as Sv
+import ../../../../Compiler/Select/proofs/sim_pt.bend as Sp
+import ../../../../Compiler/Select/proofs/sim_call.bend as Sc
+import ../../../../Compiler/Select/proofs/sim_tail.bend as Tl
+import ../worker.bend as Wo
+import ./slots_table.bend as T
+import ./slots_run.bend as R
+import ./state.bend as St
+import ./main_cell.bend as Mc
+import ./main_goes.bend as Mg
+
+# The words of a call
+# -------------------
+
+# a list of trees, each of which is in one word
+def Listed(js: Gc.Tree) -> Data:
+  match js:
+    case Gc.Tree.con{+x, rest}: Gc.And(Ss.T(Sh.Is.value(x)), Listed(rest))
+    case Gc.Tree.nil{}: Unit
+    case Gc.Tree.leaf{_}: Empty
+    case Gc.Tree.cell{_, _, _}: Empty
+
+def listed.append(xs: Gc.Tree, +ys: Gc.Tree, +hy: Listed(ys), h: Mc.Values(xs)) -> Listed(Re.Trees.append(xs, ys)):
+  match xs h:
+    case Gc.Tree.con{_, +rest} Tuple{a, b}: (a, listed.append(rest, ys, hy, b))
+    case Gc.Tree.nil{} _: hy
+    case Gc.Tree.leaf{_} _: hy
+    case Gc.Tree.cell{_, _, _} _: hy
+
+def listed.flag(d: Bool, +fs: List<&2, Fl.Frame>) -> Listed(Re.Flag.trees(d, Re.Frames.tree(fs))):
+  match d:
+    case False{}: (Sp.frames.value(fs), Unit{})
+    case True{}: (Sp.frames.value(fs), ({==}, Unit{}))
+
+def listed.two(+v: Fl.Val, +fs: List<&2, Fl.Frame>) -> Listed(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(fs))):
+  (Sp.tree.value(v), (Sp.frames.value(fs), Unit{}))
+
+def listed.fun(+f: Nt.Fn, vs: Fl.Val, +d: Bool, +fs: List<&2, Fl.Frame>) -> Listed(Re.Block.trees(Fl.Way.fun{d}, f, vs, fs)):
+  match vs:
+    case Fl.Val.con{+x, +cs}: (Sp.tree.value(Fl.Val.fun{f, cs}), (Sp.tree.value(x), listed.flag(d, fs)))
+    case Fl.Val.nil{}: Unit{}
+    case Fl.Val.ctor{_, _}: Unit{}
+    case Fl.Val.fun{_, _}: Unit{}
+    case Fl.Val.exp{_, _}: Unit{}
+    case Fl.Val.u32{_}: Unit{}
+    case Fl.Val.nat{_}: Unit{}
+    case Fl.Val.word{_, _}: Unit{}
+    case Fl.Val.lab{_}: Unit{}
+    case Fl.Val.odd{_}: Unit{}
+    case Fl.Val.opq{}: Unit{}
+    case Fl.Val.rfl{}: Unit{}
+    case Fl.Val.tup{_, _, _}: Unit{}
+
+def listed.frame(+f: Nt.Fn, vs: Fl.Val, +fs: List<&2, Fl.Frame>) -> Listed(Re.Block.trees(Fl.Way.frame{}, f, vs, fs)):
+  match vs:
+    case Fl.Val.con{+x, +cs}: (Sp.tree.value(x), (Sp.frames.value(Con{Fl.Frame{f, cs}, fs}), Unit{}))
+    case Fl.Val.nil{}: Unit{}
+    case Fl.Val.ctor{_, _}: Unit{}
+    case Fl.Val.fun{_, _}: Unit{}
+    case Fl.Val.exp{_, _}: Unit{}
+    case Fl.Val.u32{_}: Unit{}
+    case Fl.Val.nat{_}: Unit{}
+    case Fl.Val.word{_, _}: Unit{}
+    case Fl.Val.lab{_}: Unit{}
+    case Fl.Val.odd{_}: Unit{}
+    case Fl.Val.opq{}: Unit{}
+    case Fl.Val.rfl{}: Unit{}
+    case Fl.Val.tup{_, _, _}: Unit{}
+
+# FACT: so are the words of a call
+def listed.call(d: Ss.Call) -> Listed(Ss.Call.trees(d)):
+  match d:
+    case Ss.Call.done{+v}: listed.two(v, Nil{})
+    case Ss.Call.block{+f, Fl.Way.run{}, +vs, +fs}: listed.append(Re.Val.tree(vs, True{}), Gc.Tree.con{Re.Frames.tree(fs), Gc.Tree.nil{}}, (Sp.frames.value(fs), Unit{}), Mc.values.val(vs))
+    case Ss.Call.block{+f, Fl.Way.fun{+q}, +vs, +fs}: listed.fun(f, vs, q, fs)
+    case Ss.Call.block{+f, Fl.Way.exp{}, +vs, +fs}: listed.two(Fl.Val.exp{f, vs}, fs)
+    case Ss.Call.block{+f, Fl.Way.frame{}, +vs, +fs}: listed.frame(f, vs, fs)
+    case Ss.Call.eval{+v, +fs}: listed.two(v, fs)
+    case Ss.Call.apply{_, +f, +p, +fs}: (Sp.tree.value(f), listed.two(p, fs))
+    case Ss.Call.call{_, _, +f, +x, +fs}: ({==}, (Sp.tree.value(f), listed.two(x, fs)))
+
+# FACT: the words of the cell w from the place i on
+def all.load(js: Gc.Tree, +i: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +zs: Gc.Tree, +w: Nt.Wd, +ls: T.Mem(), +holds: Ss.Here.holds(h, Gc.Tree.cell{Nt.Cell.frame{}, False{}, zs}, w), +e0: Nt.Exp, +has: {Nt.State.exp(Ss.Here.state(h), e0, ls) == Some{w} : Maybe<&2, Nt.Wd>},
+  +here: {Mc.Drop(i, zs) == js : Gc.Tree}, vals: Listed(js)) -> Mc.Loads(h, Rt.Exp.loads(Gc.Tree.count(js), e0, i), ls, js):
+  match js here vals:
+    case Gc.Tree.con{+z, +rest} +here Tuple{+v, vals}:
+      Mc.loads.con(h, Nt.Exp.load{e0, i}, Rt.Exp.loads(Gc.Tree.count(rest), e0, 1n+i), ls, z, rest,
+        Sh.load(x, fine, h, live, Nt.Cell.frame{}, {==}, False{}, zs, w, holds, i, z, (%Equal.sym(Maybe<&2, Gc.Tree>, Hp.Tree.at(zs, i), Mc.Head(Mc.Drop(i, zs)), Mc.drop.at(i, zs)) : {_ == Some{z} : Maybe<&2, Gc.Tree>};
+          %Equal.sym(Gc.Tree, Mc.Drop(i, zs), Gc.Tree.con{z, rest}, here) : {Mc.Head(_) == Some{z} : Maybe<&2, Gc.Tree>}; {==}), v, e0, ls, has),
+        all.load(rest, 1n+i, x, fine, h, live, zs, w, ls, holds, e0, has, (%Equal.sym(Gc.Tree, Mc.Drop(1n+i, zs), Mc.Tail(Mc.Drop(i, zs)), Mc.drop.next(i, zs)) : {_ == rest : Gc.Tree}; %Equal.sym(Gc.Tree, Mc.Drop(i, zs), Gc.Tree.con{z, rest}, here) : {Mc.Tail(_) == rest : Gc.Tree}; {==}), vals))
+    case Gc.Tree.nil{} _ _: (Nil{}, (Sc.exps.nil(h, ls), Mc.all.nil(h)))
+    case Gc.Tree.leaf{+v} _ k: Empty.absurd(Mc.Loads(h, Nil{}, ls, Gc.Tree.leaf{v}), k)
+    case Gc.Tree.cell{+a, +b, +c} _ k: Empty.absurd(Mc.Loads(h, Nil{}, ls, Gc.Tree.cell{a, b, c}), k)
+
+# The run
+# -------
+
+# the word of the function g
+def Fun.goto(+g: Nt.Fn) -> Ss.Go:
+  Ss.Go.goto{Nt.Wd.fun{g}}
+
+# the run z, with u steps left, is at the call d
+def At(+x: Ss.Fix, +gs: R.Funs(), +d: Ss.Call, +h: Ss.Here, +u: Nat, +z: Nt.Res) -> Data:
+  Hp.Ex(Ss.Go, o => Hp.Ex(T.Mem(), ws => Gc.And({z == Ss.Go.run(u, o, ws, Ss.Here.state(h), gs) : Nt.Res}, St.Call.at(x, d, o, ws, h))))
+
+def resume.with(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +d: Ss.Call, +w: Nt.Wd, +h: Ss.Here, +u: Nat, +found: Mg.Name(gs, Wo.Fun.resume(b, Gc.Tree.count(Ss.Call.trees(d)))), +tight: Ss.Here.tight(x, h), +good: Ss.T(Ss.Call.is_good(d)),
+  +e1: {Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{Rt.L(0n), 1n}, [w]) == Some{Nt.Wd.fun{Ss.Call.fn(d)}} : Maybe<&2, Nt.Wd>}, ld: Mc.Loads(h, Rt.Exp.loads(Gc.Tree.count(Ss.Call.trees(d)), Rt.L(0n), 2n), [w], Ss.Call.trees(d))) ->
+  At(x, gs, d, h, u, Gc.Fn.run(1n+u, Nt.Fn.rt{Wo.Code.resume(b, Gc.Tree.count(Ss.Call.trees(d)))}, [w], Ss.Here.state(h), gs)):
+  match ld:
+    case Tuple{+ws, Tuple{+ew, +all}}:
+      +g = {Ss.Call.fn(d) : Nt.Fn}
+      (Fun.goto(g), (ws, (Do.fun.run(Wo.Fun.resume(b, Gc.Tree.count(Ss.Call.trees(d))), u, [w], Ss.Here.state(h), gs, Gc.Wd.run(u, Nt.Wd.fun{g}, ws, Ss.Here.state(h), gs), found, {==}, (ws, (Nt.Wd.fun{g}, (ew, (e1, {==}))))),
+        (({==}, {==}), (tight, (all, good))))))
+
+# FACT c: the call d of the cell w goes on, in one step. u: the steps left
+def resume(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +gs: R.Funs(), +b: Nat, +d: Ss.Call, +w: Nt.Wd, +h: Ss.Here, +u: Nat, +found: Mg.Name(gs, Wo.Fun.resume(b, Gc.Tree.count(Ss.Call.trees(d)))), +tight: Ss.Here.tight(x, h), +good: Ss.T(Ss.Call.is_good(d)), +holds: Ss.Here.holds(h, St.Stop.tree(b, Some{d}), w)) ->
+  At(x, gs, d, h, u, Gc.Fn.run(1n+u, Nt.Fn.rt{Wo.Code.resume(b, Gc.Tree.count(Ss.Call.trees(d)))}, [w], Ss.Here.state(h), gs)):
+  +js = {Ss.Call.trees(d) : Gc.Tree}
+  +n = Gc.Tree.count(js)
+  +g = {Ss.Call.fn(d) : Nt.Fn}
+  +zs = {Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+n, Nt.Fn.rt{Wo.Code.resume(b, n)}}}, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.fun{g}}, js}} : Gc.Tree}
+  +live = {Sh.tight.live(x, h, tight) : Ss.Here.live(x, h)}
+  +has = {Mg.loc.zero(h, w, Nil{}) : {Nt.State.exp(Ss.Here.state(h), Rt.L(0n), [w]) == Some{w} : Maybe<&2, Nt.Wd>}}
+  resume.with(x, gs, b, d, w, h, u, found, tight, good, Tl.head.of(h, Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{Rt.L(0n), 1n}, [w]), Nt.Wd.fun{g}, Sh.load(x, fine, h, live, Nt.Cell.frame{}, {==}, False{}, zs, w, holds, 1n, Gc.Tree.leaf{Nt.Wd.fun{g}}, {==}, {==}, Rt.L(0n), [w], has)),
+    all.load(js, 2n, x, fine, h, live, zs, w, [w], holds, Rt.L(0n), has, {==}, listed.call(d)))
