@@ -91,6 +91,8 @@ type Mode is Data:
   Mem{i: U32}
   Frame{y: Nat}
   Link{j: Nat}
+  # or the register y
+  Low{y: Nat}
   # or how many words the buffer b has
   Sized{b: U32}
 
@@ -270,6 +272,13 @@ def Miss(e: Sh.Exp, +xs: Nums(), +j: Nat) -> Bool:
     case _:
       False{}
 
+def Miss.low(e: Sh.Exp, +y: Nat) -> Bool:
+  match e:
+    case Sh.Exp.k{c}:
+      Bool.not(Nat.is_eq(U32.to_nat(c), y))
+    case _:
+      True{}
+
 def May(w: Mode, +a: Sh.Exp, +kr: Env) -> Bool:
   match w:
     case Same{}:
@@ -282,6 +291,8 @@ def May(w: Mode, +a: Sh.Exp, +kr: Env) -> Bool:
       True{}
     case Frame{_}:
       Env.raw(kr)
+    case Low{+y}:
+      Env.raw(kr) && Miss.low(a, y)
     case Link{+j}:
       Env.raw(kr) && Miss(a, Env.xs(kr), j)
 
@@ -1038,6 +1049,8 @@ def Wrote(w: Mode, +two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers) -> Data:
       {W.Size(ds, b) == W.Size(bs, b) : Maybe<&2, U32>}
     case Frame{+y}:
       {Me.Read(ds, 0, Gr.U(y)) == Me.Read(bs, 0, Gr.U(y)) : Maybe<&2, U32>}
+    case Low{+y}:
+      {Me.Read(ds, 0, Gr.U(y)) == Me.Read(bs, 0, Gr.U(y)) : Maybe<&2, U32>}
     case Link{+j}:
       {Me.Read(ds, 0, Gr.U(Nat.add(Sl.Slice.links(two), j))) == Me.Read(bs, 0, Gr.U(Nat.add(Sl.Slice.links(two), j))) : Maybe<&2, U32>}
 
@@ -1054,6 +1067,8 @@ def Side(w: Mode, +two: Nat) -> Data:
       Unit
     case Frame{+y}:
       K.P2(Li.Le(128n, y), Li.Le(1n+y, Sl.Slice.links(two)))
+    case Low{+y}:
+      Li.Le(1n+y, 128n)
     case Link{+j}:
       Li.Le(1n+j, 128n)
 
@@ -1102,6 +1117,8 @@ def wrote.refl(w: Mode, +two: Nat, +bs: Mm.Buffers) -> Wrote(w, two, bs, bs):
       {==}
     case Frame{_}:
       {==}
+    case Low{_}:
+      {==}
     case Link{_}:
       {==}
 
@@ -1115,6 +1132,8 @@ def wrote.trans(w: Mode, +two: Nat, +as: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Bu
       Equal.trans(Maybe<&2, U32>, W.Size(cs, b), W.Size(bs, b), W.Size(as, b), f, e)
     case Mem{+i} e f:
       Equal.trans(Maybe<&2, U32>, Me.Read(cs, 1, i), Me.Read(bs, 1, i), Me.Read(as, 1, i), f, e)
+    case Low{+y} e f:
+      Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, Gr.U(y)), Me.Read(bs, 0, Gr.U(y)), Me.Read(as, 0, Gr.U(y)), f, e)
     case Frame{+y} e f:
       Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, Gr.U(y)), Me.Read(bs, 0, Gr.U(y)), Me.Read(as, 0, Gr.U(y)), f, e)
     case Link{+j} e f:
@@ -1243,10 +1262,12 @@ def Misses(w: Mode, +two: Nat, +p: Nat) -> Data:
       Unit
     case Frame{+y}:
       {Nat.is_eq(p, y) == False{} : Bool}
+    case Low{+y}:
+      {Nat.is_eq(p, y) == False{} : Bool}
     case Link{+j}:
       {Nat.is_eq(p, Nat.add(Sl.Slice.links(two), j)) == False{} : Bool}
 
-def miss.low(w: Mode, +two: Nat, +p: Nat, +h: Li.Le(1n+p, 128n), sd: Side(w, two)) -> Misses(w, two, p):
+def miss.low(w: Mode, +two: Nat, +c: U32, +kr: Env, +h: Li.Le(1n+U32.to_nat(c), 128n), sd: Side(w, two), hm: Yes(May(w, Sh.Exp.k{c}, kr))) -> Misses(w, two, U32.to_nat(c)):
   match w sd:
     case Same{} _:
       Unit{}
@@ -1256,10 +1277,12 @@ def miss.low(w: Mode, +two: Nat, +p: Nat, +h: Li.Le(1n+p, 128n), sd: Side(w, two
       Unit{}
     case Sized{_} _:
       Unit{}
+    case Low{+y} _:
+      not.no(Nat.is_eq(U32.to_nat(c), y), K.and.r(Env.raw(kr), Bool.not(Nat.is_eq(U32.to_nat(c), y)), hm))
     case Frame{+y} Tuple{+a, _}:
-      lt.ne(p, y, K.le.trans(1n+p, 128n, y, h, a))
+      lt.ne(U32.to_nat(c), y, K.le.trans(1n+U32.to_nat(c), 128n, y, h, a))
     case Link{+j} _:
-      lt.ne(p, Nat.add(Sl.Slice.links(two), j), K.le.trans(1n+p, Sl.Slice.links(two), Nat.add(Sl.Slice.links(two), j), low.links(two, p, h), K.le.add(Sl.Slice.links(two), j)))
+      lt.ne(U32.to_nat(c), Nat.add(Sl.Slice.links(two), j), K.le.trans(1n+U32.to_nat(c), Sl.Slice.links(two), Nat.add(Sl.Slice.links(two), j), low.links(two, U32.to_nat(c), h), K.le.add(Sl.Slice.links(two), j)))
 
 def miss.link(w: Mode, +e: Sh.Exp, +kr: Env, +two: Nat, +v: Nat, +sd: Side(w, two), h: Yes(May(w, e, kr)), k: @+j: Nat -> Yes(Miss(e, Env.xs(kr), j)) -> {Nat.is_eq(v, j) == False{} : Bool}) -> Misses(w, two, Nat.add(Sl.Slice.links(two), v)):
   match w:
@@ -1271,6 +1294,8 @@ def miss.link(w: Mode, +e: Sh.Exp, +kr: Env, +two: Nat, +v: Nat, +sd: Side(w, tw
       Unit{}
     case Sized{_}:
       Unit{}
+    case Low{+y}:
+      eq.flip(y, Nat.add(Sl.Slice.links(two), v), lt.ne(y, Nat.add(Sl.Slice.links(two), v), K.le.trans(1n+y, Sl.Slice.links(two), Nat.add(Sl.Slice.links(two), v), low.links(two, y, sd), K.le.add(Sl.Slice.links(two), v))))
     case Frame{+y}:
       (_, b) = sd
       eq.flip(y, Nat.add(Sl.Slice.links(two), v), lt.ne(y, Nat.add(Sl.Slice.links(two), v), K.le.trans(1n+y, Sl.Slice.links(two), Nat.add(Sl.Slice.links(two), v), b, K.le.add(Sl.Slice.links(two), v))))
@@ -1289,9 +1314,8 @@ def not.is(m: Maybe<&2, Nat>, +v: Nat, +j: Nat, e: {m == Some{v} : Maybe<&2, Nat
 def Spot.of(+w: Mode, +e: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +two: Nat) -> Data:
   Sigma<&2, &2, Nat, p => K.P2({Me.Exp.eval(e, n, vs, bs) == Some{Gr.U(p)} : Maybe<&2, U32>}, K.P2(Li.Le(1n+p, Sl.Slice.size(two)), Misses(w, two, p)))>
 
-def spot.low(+w: Mode, +e: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +two: Nat, +sd: Side(w, two), s: Small.of(e, n, vs, bs, 128n)) -> Spot.of(w, e, n, vs, bs, two):
-  (+p, (q, +lt)) = s
-  (p, (q, (rest.k(two, p, lt), miss.low(w, two, p, lt, sd))))
+def spot.low(+w: Mode, +c: U32, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +kr: Env, +two: Nat, +sd: Side(w, two), +h: Li.Le(1n+U32.to_nat(c), 128n), hm: Yes(May(w, Sh.Exp.k{c}, kr))) -> Spot.of(w, Sh.Exp.k{c}, n, vs, bs, two):
+  (U32.to_nat(c), (Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, c, Gr.U(U32.to_nat(c)), Equal.sym(U32, Gr.U(U32.to_nat(c)), c, Pc.u.to(c))), (rest.k(two, U32.to_nat(c), h), miss.low(w, two, c, kr, h, sd, hm))))
 
 def spot.val(+w: Mode, +o: Sh.Bin, +x: Sh.Exp, +y: Sh.Exp, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +kr: Env, +two: Nat, +sd: Side(w, two), eo: {o == Sh.Bin.add{} : Sh.Bin}, ex: {x == Sh.Exp.var{G.Rel()} : Sh.Exp}, +hr: Ps.Held(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), m: Maybe<&2, Nat>, +em: {Val(y, Env.xs(kr)) == m : Maybe<&2, Nat>}, q: Is.val(y, n, vs, bs, m), h: Yes(Less(m, 128n)), hm: Yes(May(w, Sh.Exp.op{o, x, y}, kr))) -> Spot.of(w, Sh.Exp.op{o, x, y}, n, vs, bs, two):
   match m q:
@@ -1306,7 +1330,7 @@ def spot.val(+w: Mode, +o: Sh.Bin, +x: Sh.Exp, +y: Sh.Exp, +n: U32, +vs: Vals(),
 def spot(e: Sh.Exp, +w: Mode, +n: U32, +vs: Vals(), +bs: Mm.Buffers, +kr: Env, +two: Nat, +sd: Side(w, two), +hr: Rel.held(Env.of(kr), two, vs), +hx: Nums.held(Env.xs(kr), vs), h: Yes(Is.rest(e, kr)), hm: Yes(May(w, e, kr))) -> Spot.of(w, e, n, vs, bs, two):
   match e:
     case Sh.Exp.k{+c}:
-      spot.low(w, Sh.Exp.k{c}, n, vs, bs, two, sd, small.k(c, n, vs, bs, 128n, h))
+      spot.low(w, c, n, vs, bs, kr, two, sd, K.lt.le(U32.to_nat(c), 128n, h), hm)
     case Sh.Exp.op{+o, +x, +y}:
       +g = h
       +sm = Is.small(y, 128n, Env.xs(kr))
@@ -1361,6 +1385,8 @@ def wrote.word(w: Mode, +two: Nat, +bs: Mm.Buffers, +p: Nat, +x: U32, +hi: W.In(
       St.do.size(bs, 0, Gr.U(p), x, b, hi)
     case Mem{+i} _ _:
       St.get.do(bs, 0, Gr.U(p), x, 1, i, hi)
+    case Low{+y} +b e:
+      stays(bs, p, x, y, hi, other.word(p, y, fits.lt(two, p, f, lt), fits.lt(two, y, f, rest.k(two, y, b)), e))
     case Frame{+y} Tuple{_, +b} e:
       stays(bs, p, x, y, hi, other.word(p, y, fits.lt(two, p, f, lt), fits.lt(two, y, f, links.size(two, y, b)), e))
     case Link{+j} +b e:
@@ -1383,6 +1409,8 @@ def wrote.easy(w: Mode, +two: Nat, +bs: Mm.Buffers, +j: U32, +x: U32, +hi: W.In(
       St.do.size(bs, 0, j, x, b, hi)
     case Mem{+i}:
       St.get.do(bs, 0, j, x, 1, i, hi)
+    case Low{+y}:
+      K.ff({Me.Read(St.Do(bs, 0, j, x), 0, Gr.U(y)) == Me.Read(bs, 0, Gr.U(y)) : Maybe<&2, U32>}, nn)
     case Frame{+y}:
       K.ff({Me.Read(St.Do(bs, 0, j, x), 0, Gr.U(y)) == Me.Read(bs, 0, Gr.U(y)) : Maybe<&2, U32>}, nn)
     case Link{+i}:
@@ -1400,6 +1428,8 @@ def may.writes(w: Mode, +a: Sh.Exp, +kr: Env, h: Yes(May(w, a, kr))) -> Yes(Writ
       {==}
     case Frame{_}:
       {==}
+    case Low{_}:
+      {==}
     case Link{_}:
       {==}
 
@@ -1413,6 +1443,9 @@ def may.easy(w: Mode, +a: Sh.Exp, +kr: Env, h: Yes(May(w, a, kr)), +e: {Env.raw(
       {==}
     case Sized{_}:
       {==}
+    case Low{+y}:
+      %e : Yes(_)
+      K.and.l(Env.raw(kr), Miss.low(a, y), h)
     case Frame{_}:
       %e : Yes(_)
       h
