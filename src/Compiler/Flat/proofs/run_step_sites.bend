@@ -132,7 +132,7 @@ def push.go(+f: Cd.Code, +as: List<&2, Cd.Atom>, +c2: Cd.Code, +d: Fl.Code, +sit
     frame.below(R.Cx.env(x), site, f, ms, Ps.Code.gives(c2), Ps.Code.gives(f), env, X, V, fs, kf, o, h, dV, (%Equal.sym(Nat, D.Val.count(X), List.length(&2, Cd.Atom, as), atoms.count(as, R.Cx.defs(x), xs, X, eX)) : {Dr.List.waits(f, _) == Ps.Code.gives(c2) : Bool}; lw), (%Equal.sym(Bool, Ps.Code.gives(f), g, eg) : N.Below(R.Cx.env(x), _, fs, kf); b0)))) : N.Runs(p, x, n0, q, Fl.State{d, env, fs2})}
   Sk.with.runs(d, c => Fl.Code.push{site, cs, c}, p, x, n0, q, env, fs, env, fs2, h2,
     Sk.quiet(p, x, n0, q, Fl.State{Fl.Code.push{site, cs, d}, env, fs}, Fl.State{d, env, fs2},
-      Equal.cong(Maybe<&2, Fl.Val>, Fl.Step, z => Fl.Step.with(z, vs => Fl.Step.next{Fl.State{d, env, Con{Fl.Frame{site, vs}, fs}}}), Fl.Atom.vals(env, cs), Some{V}, eV), {==}, h2), z => Kt.stands.of(x, g, fs, kf, b0, Kt.made.now(x, m, Cd.Code.push{f, as, c2}, xs, kf, e)))
+      Equal.cong(Maybe<&2, Fl.Val>, Fl.Step, z => Fl.Step.with(z, vs => Fl.Step.next{Fl.State{d, env, Con{Fl.Frame{site, vs}, fs}}}), Fl.Atom.vals(env, cs), Some{V}, eV), {==}, {==}, h2), z => Kt.stands.of(x, g, fs, kf, b0, Kt.made.now(x, m, Cd.Code.push{f, as, c2}, xs, kf, e)))
 
 def vals.use.at(-as: List<&2, Fl.Atom>, -E: D.Env, -env: Fl.Val, -Y: Cd.Val, a: He.Vals(as, E, env, Y), -G: Type, f: @+V: Fl.Val -> @+b: {Fl.Atom.vals(env, as) == Some{V} : Maybe<&2, Fl.Val>} -> @+d: R.Is(D.Val.den(E, V), Y) -> G) -> G:
   (+V, (b, d)) = a
