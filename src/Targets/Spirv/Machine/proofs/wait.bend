@@ -146,7 +146,7 @@ def Ends.if(b: Bool, +w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +hs: Words()) -
 def Ends(+w0: Mm.Buffers, +w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +ts: T.Touches()) -> Data:
   Sigma<&2, &2, U32, c => Sigma<&2, &2, U32, s => Sigma<&2, &2, U32, r => Sigma<&2, &2, U32, wide =>
     K.P2(Has(w0, G.Wait.count(), c), K.P2(Has(w, G.Wait.count(), U32.add(c, 1)), K.P2(Has(m, 0, s), K.P2(Has(w, 1, r), K.P2(Has(m, G.Wait.wide(), wide),
-      Ends.if(Is.asking(s, r, wide, U32.add(c, 1)), w, m, size, Con{G.Wait.count(), Touches.left(ts, Asks())})))))))>>>>
+      Ends.if(Is.asking(s, r, wide, U32.add(c, 1)), w, m, size, Con{G.Wait.count(), Touches.left(ts, Asks())}))))))>>>>
 
 # the touches of the machine on the lane 0 in a dispatch whose loop ends in k turns at most
 def Touched(+k: Nat, +m: Mm.Buffers) -> T.Touches():
