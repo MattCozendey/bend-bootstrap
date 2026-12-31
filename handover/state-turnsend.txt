@@ -16,7 +16,7 @@ STATE
           (from def.kinds of Flat/proofs/run_kind.bend), and no odd level in a push. Difficulty: a block of Flat gets lists as parameters, so each function needs a table entry that says which ones.
           In the other way, by simulation, Lvs.are of Flat/proofs/run_env.bend says already that each level of a plain block is a term or a list; but it speaks of real runs, with no holes. simrole is asked.
    PART 2 Code.cut takes no code with a push whose rest makes a call, so the call beside is a jump, app, apply or eval, which gives a term in the plain code (Kd of Code/proofs/kinds.bend).
-3. Ends.law: PROVEN. Whole book of 17989d4e3: 116,472 of 116,472 defs, with ends.wasm, turns.wasm and run.wasm. src/Targets/shared/roles/proofs/ends_law.bend (ends, ends.wasm), imported in src/main.bend. No text of a law changed; is_ok(q) and Apart(q) come from Run.good (merge of a11b069).
+3. Ends.law: PROVEN. Whole book of 17989d4e3: 116,472 of 116,472 defs, with ends.wasm, turns.wasm and run.wasm. The .spirv defs: only a small book of 2aeaa569d. src/Targets/shared/roles/proofs/ends_law.bend (ends, ends.wasm), imported in src/main.bend. No text of a law changed; is_ok(q) and Apart(q) come from Run.good (merge of a11b069).
    ONE BOUND for Ends.law and Turns.law: `bound` of ends_law.bend, with `turns` / `turns.wasm` for Turns.law at this bound. Use bound(~Tune.limits()) with ends.wasm and turns.wasm of ends_law.bend.
    The bound of turns_law.bend is the smaller one, for Turns.law only: do not mix the two.
    Also `run` / `run.wasm`: at this bound Flow.run.of of the whole run is not `more` (the form of main_paid.bend of simrow).
