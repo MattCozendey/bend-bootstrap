@@ -1,11 +1,10 @@
 import Base
-import ../../../Shared/bittree.bend as Bt
 import ../../../Compiler/shared.bend as Cfg
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Flow/impl.bend as Fl
 import ../../../Compiler/Flow/spec.bend as Fs
 import ../../../Compiler/Select/impl.bend as Sl
-import ../../../Compiler/Select/forks.bend as Fk
+import ../../../Program/impl.bend as Pg
 import ../../../Compiler/Runtime/impl.bend as Rt
 import ../../../Compiler/Runtime/program.bend as Rup
 import ./names.bend as Nm
@@ -22,8 +21,8 @@ import ./main.bend as Ma
 # ==========
 #
 # A program that runs calls which the main of a pair offers. A call comes as the frame F that
-# waits in main, and it starts in the part of F from its entry to its push of G, with a frame of
-# this file in the place of G. When a value comes back to this frame, the call is done.
+# waits in main, and runs as a turn of the function that is the cut of F (cut.bend). The end of this
+# turn is the value of the call.
 #
 # While calls run, Reg.next is the list of the calls that are done. Between two steps it is the
 # call that did not come to its end, as a cell with a function and its words, or nil. All that is
@@ -74,8 +73,8 @@ def Last.at() -> Nat:
 # Frames
 # ------
 
-# a frame function whose first part this program has: its number for both sides, and the header
-# of a cell of its values whose function is this part
+# a frame function with a cut: its number for both sides, and the first word of a cell of the cut with its values, or
+# the cut itself when there is none
 type Part is Data:
   Part{n: U32, w: Nt.Wd}
 
@@ -110,27 +109,24 @@ def Code.part(b: Nat) -> Nat:
 def Code.next(b: Nat) -> Nat:
   Nat.add(1n, b)
 
-def Code.reply(b: Nat) -> Nat:
+def Code.finish(b: Nat) -> Nat:
   Nat.add(2n, b)
 
-def Code.finish(b: Nat) -> Nat:
+def Code.commands(b: Nat) -> Nat:
   Nat.add(3n, b)
 
-def Code.commands(b: Nat) -> Nat:
+def Code.submit(b: Nat) -> Nat:
   Nat.add(4n, b)
 
-def Code.submit(b: Nat) -> Nat:
+def Code.cancel(b: Nat) -> Nat:
   Nat.add(5n, b)
 
-def Code.cancel(b: Nat) -> Nat:
-  Nat.add(6n, b)
-
 def Code.pack(b: Nat) -> Nat:
-  Nat.add(7n, b)
+  Nat.add(6n, b)
 
 # go on with a call of n words that a step ended at
 def Code.resume(b: Nat, n: Nat) -> Nat:
-  Nat.add(n, Nat.add(8n, b))
+  Nat.add(n, Nat.add(7n, b))
 
 # as many as there are collections (Runtime/impl.bend)
 def Words.most() -> Nat:
@@ -138,7 +134,7 @@ def Words.most() -> Nat:
 
 # those of the parts that both roles have
 def Code.codec(b: Nat) -> Nat:
-  Nat.add(Words.most(), Nat.add(8n, b))
+  Nat.add(Words.most(), Nat.add(7n, b))
 
 def Code.values(b: Nat) -> Nat:
   Nat.add(Cd.Code.count(), Code.codec(b))
@@ -162,36 +158,35 @@ def Code.base(a: Nat) -> Nat:
 # Code
 # ----
 
-# the pointer to the frame cell at the address a
-def Exp.frame(a: Nt.Exp) -> Nt.Exp:
-  Nt.Exp.op{Nt.Op.move{}, Rt.W(Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Rt.Bottom.frame(), False{}}), a}
+# the pointer to the cell of the kind t at the address a
+def Exp.cell(t: Nt.Cell, a: Nt.Exp) -> Nt.Exp:
+  Nt.Exp.op{Nt.Op.move{}, Rt.W(Nt.Wd.ptr{t, False{}, Rt.Bottom.frame(), False{}}), a}
 
 def Exp.inc(e: Nt.Exp) -> Nt.Exp:
   Nt.Exp.op{Nt.Op.add{}, e, Rt.N(1n)}
 
 # the code of the reader (block.bend) for the last word of a call: its name is at the local 4 and
 # the number of its values at 6. They are the words below the local 3, with nothing of use before
-# them, and become the cell of F, but with the header of its first part
+# them, and become the cell of a function
 def Read.call(+b: Nat) -> Nt.Ins:
   +n = Rt.Op1(Nt.Op.num{}, Rt.L(6n))
-  +a = {Nt.Exp.op{Nt.Op.minus{}, Rt.L(3n), Nt.Exp.op{Nt.Op.add{}, n, Rt.N(2n)}} : Nt.Exp}
-  Nt.Ins.call{Code.part(b), [Rt.L(4n)], Rt.If1(Nt.Test.none{}, Rt.L(7n), Bl.No(), Rt.Eq(n, Rt.N(0n),
-    Nt.Ins.cell{Nt.Cell.frame{}, [Rt.L(7n), Rt.W(Nt.Wd.nil{})], Nt.Ins.ret{Rt.L(8n)}},
-    Nt.Ins.let{a, Nt.Ins.store{Rt.L(8n), 0n, Rt.L(7n), Nt.Ins.store{Rt.L(8n), 1n, Rt.W(Nt.Wd.nil{}), Nt.Ins.set{Nt.Reg.hp(), Rt.L(3n), Nt.Ins.ret{Exp.frame(Rt.L(8n))}}}}}))}
+  +a = {Nt.Exp.op{Nt.Op.minus{}, Rt.L(3n), Exp.inc(n)} : Nt.Exp}
+  Nt.Ins.call{Code.part(b), [Rt.L(4n)], Rt.If1(Nt.Test.none{}, Rt.L(7n), Bl.No(), Rt.Eq(n, Rt.N(0n), Nt.Ins.ret{Rt.L(7n)},
+    Nt.Ins.let{a, Nt.Ins.store{Rt.L(8n), 0n, Rt.L(7n), Nt.Ins.set{Nt.Reg.hp(), Rt.L(3n), Nt.Ins.ret{Exp.cell(Nt.Cell.fun{}, Rt.L(8n))}}}}))}
 
 # a word that the writer of a block refuses
-def Exp.refused(b: Nat) -> Nt.Exp:
-  Rt.W(Nt.Wd.fun{Nt.Fn.rt{Code.reply(b)}})
+def Exp.refused() -> Nt.Exp:
+  Rt.W(Nt.Wd.fun{Nt.Fn.rt{Sl.Rt.done()}})
 
-# start the call w, a cell of Read.call; or say that a call which can not be read has no value. l:
-# the next local
-def Ins.start(+b: Nat, +w: Nt.Exp, +l: Nat) -> Nt.Ins:
-  Ma.Low.put(Busy.at(), Rt.N(1n), Nt.Ins.cell{Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{2n, Nt.Fn.rt{Code.reply(b)}}), Rt.W(Nt.Wd.nil{})],
-    Rt.If1(Nt.Test.ptr{}, w, Nt.Ins.goto{Nt.Exp.load{w, 0n}, [Rt.W(Nt.Wd.opq{}), w, Rt.L(l)]}, Rt.Go(Code.reply(b), [w, Rt.L(l)]))})
+# start the call w, a function of Read.call; or say that a call which can not be read has no value.
+# The argument is the value that is not there
+def Ins.start(+w: Nt.Exp) -> Nt.Ins:
+  +k = Rt.W(Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Rt.Bottom.frame(), False{}})
+  Ma.Low.put(Busy.at(), Rt.N(1n), Rt.If1(Nt.Test.fun{}, w, Nt.Ins.goto{Sl.Exp.code(w), [w, Rt.W(Nt.Wd.ctor{Pg.Program.name.nil()}), k]}, Rt.Go(Sl.Rt.done(), [Exp.refused(), k])))
 
-# v, k: the call that runs is done, with the value v
-def Fun.reply(+b: Nat) -> Nt.Fun:
-  Sl.Fun.of(4n, Nt.Fn.rt{Code.reply(b)}, 2n, Nt.Ins.cell{Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{4n, Nt.Fn.rt{Code.reply(b)}}), Rt.Reg(Nt.Reg.next()), Ma.Low.get(Ticket.at()), Rt.L(0n)],
+# v, k: the call that runs is done, with the value v. It stands for Rt.done of the runtime
+def Fun.done(+b: Nat) -> Nt.Fun:
+  Sl.Fun.of(4n, Nt.Fn.rt{Sl.Rt.done()}, 2n, Nt.Ins.cell{Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{4n, Nt.Fn.rt{Sl.Rt.done()}}), Rt.Reg(Nt.Reg.next()), Ma.Low.get(Ticket.at()), Rt.L(0n)],
     Nt.Ins.set{Nt.Reg.next(), Rt.L(2n), Ma.Low.put(Busy.at(), Rt.N(0n), Ma.Low.put(Done.at(), Exp.inc(Ma.Low.get(Done.at())),
       Rt.Eq(Ma.Low.get(Done.at()), Rt.N(Done.most()), Rt.Go(Code.finish(b), [Rt.W(Nt.Wd.nil{})]), Rt.Go(Code.next(b), []))))}})
 
@@ -217,7 +212,7 @@ def Collect.then(alloc: Nat, +n: Nat, +a: Nt.Exp) -> Nt.Ins:
   +f = Rt.L(1n+n)
   +c = Rt.L(6n+n)
   +stop = {Nt.Ins.let{Rt.Reg(Nt.Reg.hp()), Nt.Ins.store{c, 0n, Rt.W(Nt.Wd.hdr{2n+n, Nt.Fn.rt{Code.resume(b, n)}}), Nt.Ins.store{c, 1n, f,
-    Words.keep(n, c, a, 0n, Nt.Ins.set{Nt.Reg.hp(), Rt.Plus(c, Rt.N(2n+n)), Rt.Go(Code.finish(b), [Exp.frame(c)])})}}} : Nt.Ins}
+    Words.keep(n, c, a, 0n, Nt.Ins.set{Nt.Reg.hp(), Rt.Plus(c, Rt.N(2n+n)), Rt.Go(Code.finish(b), [Exp.cell(Nt.Cell.frame{}, c)])})}}} : Nt.Ins}
   Ma.Low.put(Turns.at(), Exp.inc(Ma.Low.get(Turns.at())),
     Rt.Lt(Nt.Exp.if{Nt.Test.nil{}, Rt.Reg(Nt.Reg.next()), Sl.Exp.any(), Ma.Low.get(Turns.at()), Rt.N(Turns.most())}, Rt.N(Turns.most()),
       Nt.Ins.goto{f, Rt.Exp.loads(n, a, 0n)}, stop))
@@ -281,7 +276,7 @@ def Fun.next(+b: Nat, +s: Ss.Slots) -> Nt.Fun:
   Sl.Fun.of(2n, Nt.Fn.rt{Code.next(b)}, 0n, Rt.Eq(Ma.Low.get(First.at()), Rt.N(0n), Rt.Go(Code.finish(b), [Rt.W(Nt.Wd.nil{})]),
     Nt.Ins.let{Rt.Op1(Nt.Op.u32_of_num{}, Rt.Sub(Ma.Low.get(First.at()), Rt.N(1n))), Nt.Ins.let{Ss.Slot.ticket(Rt.L(0n)), Nt.Ins.let{Ss.Slot.state(s, i), Nt.Ins.let{Ss.Slot.value(s, i),
       Ma.Low.put(First.at(), after, Ss.Slot.free(Code.slots(b), i, Rt.If1(Nt.Test.nil{}, w, Rt.Go(Code.next(b), []),
-        Ma.Low.put(Ticket.at(), Rt.L(0n), Ins.start(b, w, 5n)))))}}}}))
+        Ma.Low.put(Ticket.at(), Rt.L(0n), Ins.start(w)))))}}}}))
 
 # The commands of a row
 # ---------------------
@@ -305,7 +300,7 @@ def Fun.commands(+b: Nat) -> Nt.Fun:
   +p = Rt.L(0n)
   +x = Rt.L(3n)
   +next = Cm.Exp.next()
-  +call = {Nt.Exp.if{Nt.Test.none{}, Rt.L(7n), Sl.Exp.any(), Exp.refused(b), Rt.L(7n)} : Nt.Exp}
+  +call = {Nt.Exp.if{Nt.Test.none{}, Rt.L(7n), Sl.Exp.any(), Rt.W(Nt.Wd.opq{}), Rt.L(7n)} : Nt.Exp}
   +submit = {Cd.Field.get(c, p, x, Cd.Field.get(c, p, next, Cd.Field.get(c, p, next, Nt.Ins.call{Cm.Code.handle(v), [p, next, Rt.L(5n), Rt.Op1(Nt.Op.num{}, Rt.L(6n))],
     Nt.Ins.call{Code.submit(b), [Rt.L(4n), call], Go.sure(8n, b, next)}}))) : Nt.Ins}
   +cancel = {Cd.Field.get(c, p, x, Nt.Ins.call{Code.cancel(b), [Rt.L(4n)], Go.commands(b, next)}) : Nt.Ins}
@@ -371,71 +366,26 @@ def Fun.pack(+b: Nat) -> Nt.Fun:
 
 # p, n: a step with the row in the n bytes at p
 def Fun.run(b: Nat) -> Nt.Fun:
-  Rt.Def(Rt.Rt.run(), 2n, Go.commands(b, Rt.N(0n)))
+  +k = Rt.A(Rt.Bottom.frame())
+  Rt.Def(Rt.Rt.run(), 2n, Nt.Ins.store{k, 0n, Rt.W(Nt.Wd.hdr{2n, Nt.Fn.rt{Sl.Rt.done()}}), Nt.Ins.store{k, 1n, Rt.W(Nt.Wd.none{}), Go.commands(b, Rt.N(0n))}})
 
-# Homes
-# -----
+# Cuts
+# ----
 
-type Cuts is Data:
-  Cuts{ps: List<&2, Part>, fs: List<&2, Nt.Fun>}
+# the word for the function g of the cut of a frame with n values, one of which is not there
+def Part.word(n: Nat, g: Nt.Fn) -> Nt.Wd:
+  match n:
+    case 2n+m:
+      Nt.Wd.hdr{2n+m, g}
+    case _:
+      Nt.Wd.fun{g}
 
-def Cuts.none() -> Cuts:
-  Cuts{Nil{}, Nil{}}
-
-def Cuts.con(+f: Nt.Fun, p: Part, more: Cuts) -> Cuts:
-  match more:
-    case Cuts{ps, fs}:
-      Cuts{Con{p, ps}, Con{f, fs}}
-
-def Cuts.add(c: Maybe<&2, Nt.Fun>, p: Part, +u: Nat, more: Nat -> Cuts) -> Cuts:
-  match c:
-    case Some{f}:
-      Cuts.con(f, p, more(1n+u))
-    case None{}:
-      more(u)
-
-# n: how many values the frame has, with the one that is not there
-def Cuts.next(x: Nt.Fun, n: Nat, s: Maybe<&2, Cu.Site>, +h: Nt.Home, +u: Nat, ns: Nm.Names, more: Nat -> Cuts) -> Cuts:
-  match s:
-    case Some{Cu.Site{f, g, _}}:
-      Cuts.add(Cu.Fun.cut(x, Nt.Home.fn(h, u), g, Cu.End.frame{}), Part{Nm.Names.frame(ns, f), Nt.Wd.hdr{1n+n, Nt.Home.fn(h, u)}}, u, more)
-    case None{}:
-      more(u)
-
-def Fun.size(x: Nt.Fun, t: Bt.BitTree<Fk.Entry>) -> Nat:
-  match x:
-    case Nt.Fun{f, _, _}:
-      Ma.Entry.size(Fk.Frames.at(t, f))
-
-# the first parts of the frames of fs, from the number u of the home h on
-def Home.cuts(fs: List<&2, Nt.Fun>, +t: Bt.BitTree<Fk.Entry>, +h: Nt.Home, u: Nat, +ns: Nm.Names) -> Cuts:
-  match fs:
+def Cuts.parts(cs: List<&2, Cu.Cut>, +ns: Nm.Names) -> List<&2, Part>:
+  match cs:
     case Nil{}:
-      Cuts.none()
-    case Con{+x, rest}:
-      Cuts.next(x, Fun.size(x, t), Ma.Fun.wait(x, t), h, u, ns, v => Home.cuts(rest, t, h, v, ns))
-
-# the cuts of the homes ps, before c
-type Homes is Data:
-  Homes{ps: List<&2, Part>, hs: List<&2, Nt.Part>}
-
-def Homes.con(+h: Nt.Home, fs: List<&2, Nt.Fun>, c: Cuts, more: Homes) -> Homes:
-  match c more:
-    case Cuts{ps, gs} Homes{qs, hs}:
-      Homes{List.append(&2, Part, ps, qs), Con{Nt.Part{h, List.append(&2, Nt.Fun, fs, gs)}, hs}}
-
-def Part.role(~limits: Cfg.Limits, p: Fs.Part, ns: Nm.Names, more: Homes) -> Homes:
-  match p:
-    case Fs.Part{+h, +cs}:
-      +fs = Sl.Home.funs(~limits, cs)
-      Homes.con(h, fs, Home.cuts(fs, Fk.Frames.index(cs, Bt.BitTree.none{}), h, List.length(&2, Nt.Fun, fs), ns), more)
-
-def Parts.role(~limits: Cfg.Limits, ps: List<&2, Fs.Part>, +ns: Nm.Names) -> Homes:
-  match ps:
-    case Nil{}:
-      Homes{Nil{}, Nil{}}
-    case Con{p, rest}:
-      Part.role(~limits, p, ns, Parts.role(~limits, rest, ns))
+      Nil{}
+    case Con{Cu.Cut{f, n, _, Fl.Block{g, _, _, _}}, rest}:
+      Con{Part{Nm.Names.frame(ns, f), Part.word(n, g)}, Cuts.parts(rest, ns)}
 
 # The program
 # -----------
@@ -445,10 +395,10 @@ def Alloc.first(+c: Nt.Ins, y: Rt.Layout) -> Nt.Ins:
   Rt.Lt(Rt.Reg(Nt.Reg.hp()), Rt.A(Rt.Layout.start(y)), Ma.Low.put(First.at(), Rt.N(0n), Ma.Low.put(Busy.at(), Rt.N(0n), c)), c)
 
 # the runtime with the first and the last function of a step of a helper
-def Fun.role(f: Nt.Fun, b: Nat, y: Rt.Layout) -> Nt.Fun:
+def Fun.role(f: Nt.Fun, +b: Nat, y: Rt.Layout) -> Nt.Fun:
   match f:
     case Nt.Fun{+g, n, +c}:
-      Bool.pick(Nt.Fun, Nt.Fn.is_eq(g, Nt.Fn.rt{Rt.Rt.run()}), Fun.run(b), Nt.Fun{g, n, Bool.pick(Nt.Ins, Nt.Fn.is_eq(g, Nt.Fn.rt{Rt.Rt.alloc()}), Alloc.first(c, y), c)})
+      Bool.pick(Nt.Fun, Nt.Fn.is_eq(g, Nt.Fn.rt{Rt.Rt.run()}), Fun.run(b), Bool.pick(Nt.Fun, Nt.Fn.is_eq(g, Nt.Fn.rt{Sl.Rt.done()}), Fun.done(b), Nt.Fun{g, n, Bool.pick(Nt.Ins, Nt.Fn.is_eq(g, Nt.Fn.rt{Rt.Rt.alloc()}), Alloc.first(c, y), c)}))
 
 def Runtime.role(fs: List<&2, Nt.Fun>, +b: Nat, +y: Rt.Layout) -> List<&2, Nt.Fun>:
   match fs:
@@ -460,27 +410,27 @@ def Runtime.role(fs: List<&2, Nt.Fun>, +b: Nat, +y: Rt.Layout) -> List<&2, Nt.Fu
 # y: the layout of the target; ps: the frames that a call can start from
 def Role.funs(+b: Nat, +y: Rt.Layout, +ns: Nm.Names, ps: List<&2, Part>) -> List<&2, Nt.Fun>:
   +s = Ss.Slots.of(y)
-  List.append(&2, Nt.Fun, [Rt.Def(Code.part(b), 1n, Parts.tests(24n, 1, ps)), Fun.next(b, s), Fun.reply(b), Fun.finish(b, Ss.Layout.role(y)), Fun.commands(b), Fun.submit(b, s), Fun.cancel(b, s), Fun.pack(b)],
+  List.append(&2, Nt.Fun, [Rt.Def(Code.part(b), 1n, Parts.tests(24n, 1, ps)), Fun.next(b, s), Fun.finish(b, Ss.Layout.role(y)), Fun.commands(b), Fun.submit(b, s), Fun.cancel(b, s), Fun.pack(b)],
     List.append(&2, Nt.Fun, Funs.resume(Words.most(), b, 0n), List.append(&2, Nt.Fun, Cd.Codec.funs(Code.codec(b)),
       List.append(&2, Nt.Fun, Cm.Commands.funs(Cm.Ways{Code.values(b), Code.codec(b), Code.block(b), Code.slots(b), s}), List.append(&2, Nt.Fun, Ss.Slots.funs(Code.slots(b), s),
         List.append(&2, Nt.Fun, Ms.Message.funs(Code.tell(b), Code.codec(b)), List.append(&2, Nt.Fun, Co.Collect.funs(Code.alloc(b), y), Bl.Block.funs(Code.block(b), ns, Read.call(b)))))))))
 
-def Worker.of(~memory: Rt.Layout, h: Homes, st: List<&2, Nt.Fun>, +b: Nat, ns: Nm.Names) -> Rup.Source:
-  match h:
-    case Homes{ps, hs}:
-      Rup.Source{Runtime.role(Co.Runtime.funs(~Collect.room, ~(a => n => x => Collect.then(a, n, x)), Code.alloc(b), memory), b, Ss.Layout.role(memory)), List.append(&2, Nt.Fun, st, Role.funs(b, memory, ns, ps)), hs}
+# hs: the homes of the program, with the one of the cuts cs
+def Worker.of(~memory: Rt.Layout, st: List<&2, Nt.Fun>, hs: List<&2, Nt.Part>, cs: List<&2, Cu.Cut>, +b: Nat, +ns: Nm.Names) -> Rup.Source:
+  Rup.Source{Runtime.role(Co.Runtime.funs(~Collect.room, ~(a => n => x => Collect.then(a, n, x)), Code.alloc(b), memory), b, Ss.Layout.role(memory)), List.append(&2, Nt.Fun, st, Role.funs(b, memory, ns, Cuts.parts(cs, ns))), hs}
 
-def Worker.with(~memory: Rt.Layout, ~limits: Cfg.Limits, st: List<&2, Nt.Fun>, ps: List<&2, Fs.Part>, b: Nat, +ns: Nm.Names, few: Bool) -> Maybe<&2, Rup.Source>:
+def Worker.with(~memory: Rt.Layout, ~limits: Cfg.Limits, st: List<&2, Nt.Fun>, +ps: List<&2, Fs.Part>, b: Nat, ns: Nm.Names, few: Bool) -> Maybe<&2, Rup.Source>:
   match few:
     case True{}:
-      Some{Worker.of(~memory, Parts.role(~limits, ps, ns), st, b, ns)}
+      +cs = Cu.Parts.cuts(ps, 0n, Cu.End.call{})
+      Some{Worker.of(~memory, st, Cu.Parts.funs(~limits, List.append(&2, Fs.Part, ps, [Fs.Part{Cu.Home.cuts(), Cu.Cuts.blocks(cs)}])), cs, b, ns)}
     case False{}:
       None{}
 
-# the helper of the program p; none when p has too many names
+# the helper of the program p; none when p has too many names, or one that a role needs
 def Prog.worker(~memory: Rt.Layout, ~limits: Cfg.Limits, +p: Fs.Prog) -> Maybe<&2, Rup.Source>:
   match p:
     case Fs.Prog{+st, +ps}:
       +ss = Sl.Home.funs(~limits, st)
       +ns = Nm.Prog.names(Fs.Prog{st, ps})
-      Worker.with(~memory, ~limits, ss, ps, Nat.add(Rt.Rt.start(), List.length(&2, Nt.Fun, ss)), ns, Nm.Names.are_few(ns))
+      Worker.with(~memory, ~limits, ss, ps, Nat.add(Rt.Rt.start(), List.length(&2, Nt.Fun, ss)), ns, Cu.Parts.are_apart(ps) && Nm.Names.are_few(ns))
