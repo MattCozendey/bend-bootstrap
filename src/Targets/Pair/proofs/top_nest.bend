@@ -181,7 +181,7 @@ def lost.one(y: Y, +cs: List<&2, N.Choice>, -next: Next(), h: Is.main(link(y))) 
   match y:
     case Y{+a, +b, +l, +z, +la, +ra, +lb, +rb}:
       %Equal.sym(Bool, L.Link.main(l), True{}, Equal.trans(Bool, L.Link.main(l), Flags.main(F.flags(l)), True{}, main.is(l), h)) :
-        {N.Both.end.if(~I.X, ~I.X, _ && True{}, both(Y{a, b, l, z, la, ra, lb, rb}, cs), L.Who.one{}, Oc.Outcome.no_result{}, next) == Some{H.Pulse.end{both(Y{a, b, l, z, la, ra, lb, rb}, cs), Oc.Outcome.no_result{}}} : MP()}
+        {N.Both.end.if(~I.X, ~I.X, (_ && True{}) || False{}, both(Y{a, b, l, z, la, ra, lb, rb}, cs), L.Who.one{}, Oc.Outcome.no_result{}, next) == Some{H.Pulse.end{both(Y{a, b, l, z, la, ra, lb, rb}, cs), Oc.Outcome.no_result{}}} : MP()}
       {==}
 
 def and.no(a: Bool) -> {(a && False{}) == False{} : Bool}:
@@ -198,7 +198,7 @@ def lost.two(y: Y, +cs: List<&2, N.Choice>, -next: Next()) -> {take(L.Who.two{},
   match y:
     case Y{+a, +b, +l, +z, +la, +ra, +lb, +rb}:
       %Equal.sym(Bool, L.Link.main(l) && False{}, False{}, and.no(L.Link.main(l))) :
-        {N.Both.end.if(~I.X, ~I.X, _, both(Y{a, b, l, z, la, ra, lb, rb}, cs), L.Who.two{}, Oc.Outcome.no_result{}, next) == next(both(dead(Y{a, b, l, z, la, ra, lb, rb}), cs)) : MP()}
+        {N.Both.end.if(~I.X, ~I.X, _ || False{}, both(Y{a, b, l, z, la, ra, lb, rb}, cs), L.Who.two{}, Oc.Outcome.no_result{}, next) == next(both(dead(Y{a, b, l, z, la, ra, lb, rb}), cs)) : MP()}
       {==}
 
 # LEMMA: a take before the end of the helper changes nothing
@@ -324,11 +324,11 @@ def end.one(y: Y, +cs: List<&2, N.Choice>, -next: Next(), +yy: I.X, +o: Oc.Outco
       %Equal.sym(MX(), I.step(Fa.live(L.Who.one{}), False{}, a, ra), Some{H.Pulse.end{yy, o}}, p) :
         {N.Both.taken(~I.X, ~I.X, ~I.X, ~I.read, _, y => N.Both{y, b, m, z, N.Held{la, Nil{}}, N.Held{lb, rb}, cs}, L.Who.one{}, next) == Some{H.Pulse.end{both(over.one(old, yy), cs), o}} : MP()}
       %Equal.sym(Bool, L.Link.main(m), True{}, taken.main(l, L.Who.one{}, main)) :
-        {N.Both.end.if(~I.X, ~I.X, _ && True{}, both(over.one(old, yy), cs), L.Who.one{}, o, next) == Some{H.Pulse.end{both(over.one(old, yy), cs), o}} : MP()}
+        {N.Both.end.if(~I.X, ~I.X, (_ && True{}) || N.Outcome.is_short(o), both(over.one(old, yy), cs), L.Who.one{}, o, next) == Some{H.Pulse.end{both(over.one(old, yy), cs), o}} : MP()}
       {==}
 
-# LEMMA: the helper ended
-def end.two(y: Y, +cs: List<&2, N.Choice>, -next: Next(), +yy: I.X, +o: Oc.Outcome, +runs: {L.Side.runs(L.Link.side(link(y), L.Who.two{})) == True{} : Bool}, p: {Fa.step(both(y, cs), L.Who.two{}) == Some{H.Pulse.end{yy, o}} : MX()}) ->
+# LEMMA: the helper ended, and not for too little fuel
+def end.two(y: Y, +cs: List<&2, N.Choice>, -next: Next(), +yy: I.X, +o: Oc.Outcome, +long: {N.Outcome.is_short(o) == False{} : Bool}, +runs: {L.Side.runs(L.Link.side(link(y), L.Who.two{})) == True{} : Bool}, p: {Fa.step(both(y, cs), L.Who.two{}) == Some{H.Pulse.end{yy, o}} : MX()}) ->
   {take(L.Who.two{}, False{}, y, cs, next) == next(both(dead(over.two(y, yy)), cs)) : MP()}:
   match y:
     case Y{+a, +b, +l, +z, +la, +ra, +lb, +rb}:
@@ -340,6 +340,8 @@ def end.two(y: Y, +cs: List<&2, N.Choice>, -next: Next(), +yy: I.X, +o: Oc.Outco
       %Equal.sym(MX(), I.step(Fa.live(L.Who.two{}), False{}, b, rb), Some{H.Pulse.end{yy, o}}, p) :
         {N.Both.taken(~I.X, ~I.X, ~I.X, ~I.read, _, y => N.Both{a, y, m, z, N.Held{la, ra}, N.Held{lb, Nil{}}, cs}, L.Who.two{}, next) == next(both(dead(over.two(old, yy)), cs)) : MP()}
       %Equal.sym(Bool, L.Link.main(m) && False{}, False{}, and.no(L.Link.main(m))) :
+        {N.Both.end.if(~I.X, ~I.X, _ || N.Outcome.is_short(o), both(over.two(old, yy), cs), L.Who.two{}, o, next) == next(both(dead(over.two(old, yy)), cs)) : MP()}
+      %Equal.sym(Bool, N.Outcome.is_short(o), False{}, long) :
         {N.Both.end.if(~I.X, ~I.X, _, both(over.two(old, yy), cs), L.Who.two{}, o, next) == next(both(dead(over.two(old, yy)), cs)) : MP()}
       {==}
 

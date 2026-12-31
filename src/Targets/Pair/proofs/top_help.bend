@@ -183,6 +183,53 @@ def two.reply(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, +n: Nat, +f: H
       Tu.kept(F(c)(rs), L.Who.two{}, False{}, y, y2, Ne.run.two(y, Nil{}, Tu.stop(), yy, w, runs, ep2), keeps),
       Hd.told(Ho.rest(f, Ho.Run.next(r)), t, m, w, yy, 1n, x, z, Ho.copies(f, Ho.Run.next(r), L.Who.two{}), there, Go.rel.same(ya, yb, l, z, la, ra, lb, rb, t, m, x, a, Ho.Act.runs{y0, p}, rel2)), d)))
 
+def both.fair(e: Oc.Outcome, h: Fa.Outcome.is_fair(e)) -> Fa.Outcome.is_fair(e) & Fa.Outcome.is_fair(e):
+  match e:
+    case Oc.Outcome.halt{_, _}: (Unit{}, Unit{})
+    case Oc.Outcome.yield{_}: Empty.absurd(Empty & Empty, h)
+    case Oc.Outcome.unsupported{}: Empty.absurd(Empty & Empty, h)
+    case Oc.Outcome.out_of_memory{}: (Unit{}, Unit{})
+    case Oc.Outcome.out_of_stack{}: (Unit{}, Unit{})
+    case Oc.Outcome.refused{}: (Unit{}, Unit{})
+    case Oc.Outcome.trap{}: (Unit{}, Unit{})
+    case Oc.Outcome.not_done{}: (Unit{}, Unit{})
+    case Oc.Outcome.no_result{}: (Unit{}, Unit{})
+
+def goes.long(-t: C.Table, e: Oc.Outcome, h: Lo.Goes(Ho.Ended.a(t, e))) -> {N.Outcome.is_short(e) == False{} : Bool}:
+  match e:
+    case Oc.Outcome.not_done{}: Empty.absurd({True{} == False{} : Bool}, h)
+    case Oc.Outcome.halt{_, _}: {==}
+    case Oc.Outcome.yield{_}: {==}
+    case Oc.Outcome.out_of_memory{}: {==}
+    case Oc.Outcome.out_of_stack{}: {==}
+    case Oc.Outcome.refused{}: {==}
+    case Oc.Outcome.trap{}: {==}
+    case Oc.Outcome.no_result{}: {==}
+    case Oc.Outcome.unsupported{}: {==}
+
+# the loop is not done after a helper with too little fuel
+def two.long(+n: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +y0: I.X, +yy: I.X, +e: Oc.Outcome, +l: L.Link, +no: {Ho.Run.yes(r) == False{} : Bool}, fair: Fa.Outcome.is_fair(e),
+  +d: Lo.Done(Go.run(n, f, r, t, m, a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}, To.Top.take(L.Who.two{}, l, x)))) -> {N.Outcome.is_short(e) == False{} : Bool}:
+  Tu.one(n, f, r, t, m, a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}, To.Top{To.At.takes{L.Who.two{}}, l, x}, H.Request.collect{1n}, Ho.Run.next(r), Ho.Ended.t(t, e), Ho.Ended.m(t, m, e), a, Ho.Act.ended{y0}, Ho.Ended.a(t, e), o => {N.Outcome.is_short(e) == False{} : Bool},
+    Ho.ended.two(f, r, t, m, a, y0, yy, e, no), end.fair(t, e, fair), d, goes => goes.long(t, e, goes))
+
+def two.over(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, +n: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +y0: I.X, +yy: I.X, +e: Oc.Outcome,
+  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Ctx,
+  below: Si.Below(~Ctx, ~F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}), +ey: {Ho.Run.yes(r) == False{} : Bool}, +ep: {Re.ran(L.Who.two{}, yb, rb) == Some{H.Pulse.end{yy, e}} : Re.MX()},
+  +runs: {L.Side.runs(L.Link.side(l, L.Who.two{})) == True{} : Bool}, fair: Fa.Outcome.is_fair(e) & Fa.Outcome.is_fair(e),
+  keeps: Fa.Took.keeps(F(c)(Si.Run.rs(Ho.Run.next(r))), Fa.take(Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{}), L.Who.two{}, False{}))) ->
+  Go.Goal(n, f, r, t, m, +o => Si.Takes(f, o, Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Si.Run.rs(Ho.Run.next(r)), Si.qs(Ho.Run.next(r))), a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}, To.Top.take(L.Who.two{}, l, x)):
+  (g, h) = fair
+  +y: Ne.Y = Ne.Y{ya, yb, l, z, la, ra, lb, rb}
+  +y2: Ne.Y = Ne.dead(Ne.over.two(y, yy))
+  +o: Oc.Outcome = Go.run(n, f, r, t, m, a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}, To.Top.take(L.Who.two{}, l, x))
+  +qs: Si.Bytes() = Si.qs(Ho.Run.next(r))
+  +rs: Si.Bytes() = Si.Run.rs(Ho.Run.next(r))
+  +d =>
+    +long: {N.Outcome.is_short(e) == False{} : Bool} = two.long(n, f, r, t, m, x, a, y0, yy, e, l, ey, g, d)
+    Tu.takes.step(f, o, L.Who.two{}, False{}, y, y2, rs, qs, +ts => +cs => Ne.end.two(y, cs, q => Ne.takes(ts, q, Ne.says()), yy, e, long, runs, ep),
+      Si.takes.none(f, o, y2, rs, qs, two.end(~Ctx, ~F, n, f, r, t, m, x, a, y0, yy, e, ya, yb, l, z, la, ra, lb, rb, c, below, rel, ey, h, Tu.kept(F(c)(rs), L.Who.two{}, False{}, y, y2, Ne.end.two(y, Nil{}, Tu.stop(), yy, e, long, runs, ep), keeps), d)))
+
 # LEMMA: whatever the helper gives, and whether it is lost
 def two.at(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, yes: Bool, p: H.Pulse<I.X>, +n: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +y0: I.X,
   +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Ctx,
@@ -199,14 +246,7 @@ def two.at(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, yes: Bool, p: H.P
       +rs: Si.Bytes() = Si.Run.rs(Ho.Run.next(r))
       d => Tu.takes.step(f, o, L.Who.two{}, True{}, y, y2, rs, qs, +ts => +cs => Ne.lost.two(y, cs, q => Ne.takes(ts, q, Ne.says())),
         Si.takes.none(f, o, y2, rs, qs, two.lost(~Ctx, ~F, n, f, r, t, m, x, a, y0, p, ya, yb, l, z, la, ra, lb, rb, c, below, rel, ey, Tu.kept(F(c)(rs), L.Who.two{}, True{}, y, y2, Ne.lost.two(y, Nil{}, Tu.stop()), keeps), d)))
-    case False{} H.Pulse.end{+yy, +e}:
-      +y: Ne.Y = Ne.Y{ya, yb, l, z, la, ra, lb, rb}
-      +y2: Ne.Y = Ne.dead(Ne.over.two(y, yy))
-      +o: Oc.Outcome = Go.run(n, f, r, t, m, a, Ho.Act.runs{y0, H.Pulse.end{yy, e}}, To.Top.take(L.Who.two{}, l, x))
-      +qs: Si.Bytes() = Si.qs(Ho.Run.next(r))
-      +rs: Si.Bytes() = Si.Run.rs(Ho.Run.next(r))
-      d => Tu.takes.step(f, o, L.Who.two{}, False{}, y, y2, rs, qs, +ts => +cs => Ne.end.two(y, cs, q => Ne.takes(ts, q, Ne.says()), yy, e, runs, ep),
-        Si.takes.none(f, o, y2, rs, qs, two.end(~Ctx, ~F, n, f, r, t, m, x, a, y0, yy, e, ya, yb, l, z, la, ra, lb, rb, c, below, rel, ey, fair, Tu.kept(F(c)(rs), L.Who.two{}, False{}, y, y2, Ne.end.two(y, Nil{}, Tu.stop(), yy, e, runs, ep), keeps), d)))
+    case False{} H.Pulse.end{+yy, +e}: two.over(~Ctx, ~F, n, f, r, t, m, x, a, y0, yy, e, ya, yb, l, z, la, ra, lb, rb, c, below, rel, ey, ep, runs, both.fair(e, fair), keeps)
     case False{} H.Pulse.reply{+yy, +bs}:
       (+w, more) = fair
       two.reply(~Ctx, ~F, n, f, r, t, m, x, a, y0, ya, yb, l, z, la, ra, lb, rb, c, yy, bs, w, below, rel, ey, ep, runs, places, flag, more, keeps)

@@ -318,18 +318,6 @@ def old.is(f: Ho.Fix, -r: Ho.Run) -> {Lo.old(f, Lo.Run.seen(r)) == Ending(f, r, 
   match f:
     case Ho.Fix{_, _, _, _}: {==}
 
-def both.fair(e: Oc.Outcome, h: Fa.Outcome.is_fair(e)) -> Fa.Outcome.is_fair(e) & Fa.Outcome.is_fair(e):
-  match e:
-    case Oc.Outcome.halt{_, _}: (Unit{}, Unit{})
-    case Oc.Outcome.yield{_}: Empty.absurd(Empty & Empty, h)
-    case Oc.Outcome.unsupported{}: Empty.absurd(Empty & Empty, h)
-    case Oc.Outcome.out_of_memory{}: (Unit{}, Unit{})
-    case Oc.Outcome.out_of_stack{}: (Unit{}, Unit{})
-    case Oc.Outcome.refused{}: (Unit{}, Unit{})
-    case Oc.Outcome.trap{}: (Unit{}, Unit{})
-    case Oc.Outcome.not_done{}: (Unit{}, Unit{})
-    case Oc.Outcome.no_result{}: (Unit{}, Unit{})
-
 def rel.main(+ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act,
   h: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, b)) -> Ne.Is.main(l):
   match h:
@@ -411,7 +399,7 @@ def one.at(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, ~facts: Ma.FF(~Ct
       +r1: Ho.Run = Ho.Run.next(r)
       +o: Oc.Outcome = Go.run(n, f, r, t, m, a, b, To.Top.take(L.Who.one{}, l, x))
       d => Tu.takes.end(f, o, False{}, yq, Si.Run.rs(r1), Si.qs(r1), Ne.over.one(yq, yy), e, +cs => Ne.end.one(yq, cs, q => Ne.takes(Nil{}, q, Ne.says()), yy, e, main.next(l, Nil{}, rel.main(ya, yb, l, z, la, ra, lb, rb, t, m, x, a, b, rel)), next.runs(l, Nil{}, runs), ep),
-        ended.pair(n, f, r, t, m, x, z, y0, yy, e, b, l, yb, Re.ran(L.Who.two{}, yb, rb), Go.rel.two(ya, yb, l, z, la, ra, lb, rb, t, m, x, a, b, rel), Go.rel.same(ya, yb, l, z, la, ra, lb, rb, t, m, x, a, b, rel), ey, both.fair(e, fair), d))
+        ended.pair(n, f, r, t, m, x, z, y0, yy, e, b, l, yb, Re.ran(L.Who.two{}, yb, rb), Go.rel.two(ya, yb, l, z, la, ra, lb, rb, t, m, x, a, b, rel), Go.rel.same(ya, yb, l, z, la, ra, lb, rb, t, m, x, a, b, rel), ey, Hp.both.fair(e, fair), d))
     case False{} H.Pulse.reply{+yy, +bs}:
       (+w, more) = fair
       one.reply(~Ctx, ~F, ~facts, n, f, r, t, m, x, b, y0, ya, yb, l, z, la, ra, lb, rb, c, yy, bs, w, below, rel, ey, ep, runs, places, flag, calm, owned({bs == Ro.Tell.bytes(w) : T.Bytes()}, Fa.Tell.is_there(yy, w), w, more), keeps)
