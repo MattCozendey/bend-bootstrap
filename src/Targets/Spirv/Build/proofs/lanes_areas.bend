@@ -176,7 +176,12 @@ def Top(ss: List<&2, S.Lane>) -> Nat:
 
 # the parts of N.Others.now that this needs, and that the addresses have 32 bits
 def Stands(+y: Rt.Layout, +m0: List<&2, Nt.Wd>, +shown: List<&2, Gc.Spot>, +notes: List<&2, Gc.Spot>, +ss: List<&2, S.Lane>) -> Data:
-  Gc.And(S.Cells.fine(y, S.Cells{m0, shown, notes, ss}), Gc.And(N.Cells.real(y, S.Cells{m0, shown, notes, ss}), Gc.And(N.Spaces.order(ss, y), Fits(Top(ss)))))
+  Gc.And(S.Cells.fine(y, S.Cells{m0, shown, notes, ss}), Gc.And(N.Places.real(Ap.app(shown, Ap.app(notes, S.Spaces.spans(ss, y)))), Gc.And(N.Spaces.order(ss, y), Fits(Top(ss)))))
+
+def stands(+y: Rt.Layout, +m0: List<&2, Nt.Wd>, +shown: List<&2, Gc.Spot>, +notes: List<&2, Gc.Spot>, +ss: List<&2, S.Lane>, +bs: Mm.Buffers, f: S.Cells.fine(y, S.Cells{m0, shown, notes, ss}), r: N.Cells.real(y, bs, S.Cells{m0, shown, notes, ss}), od: N.Spaces.order(ss, y), ft: Fits(Top(ss))) -> Stands(y, m0, shown, notes, ss):
+  match r:
+    case (re, _):
+      (f, (re, (od, ft)))
 
 # the watched frames of a lane, and its nursery with the spare words
 def Front(+y: Rt.Layout, s: S.Space) -> List<&2, Gc.Spot>:
