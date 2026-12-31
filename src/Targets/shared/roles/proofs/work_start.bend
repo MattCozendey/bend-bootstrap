@@ -103,3 +103,94 @@ def chosen.of(o: Pa.Offer, u: Pa.Offer, +cs: List<&2, Cu.Cut>, +bs: List<&2, Fl.
 def chosen(+cs: List<&2, Cu.Cut>, +bs: List<&2, Fl.Block>, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +v: Fl.Val, made: Th.Offer.made(o, cs, v), h: Wc.Has(us, k, o)) -> Chosen(cs, bs, us, k, v):
   match h:
     case Tuple{+u, Tuple{e, Tuple{same, +good}}}: chosen.of(o, u, cs, bs, us, k, v, e, same, good, made)
+
+# What stays, from its parts
+# --------------------------
+
+def made.at(+m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), h: Wk.Makes(m, r)) -> St.Made.at(Ss.Here{m, r, g, new, old}):
+  match h:
+    case Tuple{+k, Tuple{+e, Tuple{Tuple{a, +s}, _}}}: (k, (a, Mm.small.fits(k, s)))
+
+def Dones(+ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +m: T.Mem(), +new: Ke.Spots(), +old: Ke.Spots(), +w: Nt.Wd) -> Data:
+  Hp.Ex(Gc.Tree, z => Gc.And(St.Dones.tree(ds, vs, z), Ah.Holds(z, m, new, old, w)))
+
+def dones.keep(+ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +m: T.Mem(), +new: Ke.Spots(), +old: Ke.Spots(), +n: T.Mem(), +new2: Ke.Spots(), +old2: Ke.Spots(), +k: Ah.Keeps(m, new, old, n, new2, old2), +w: Nt.Wd, h: Dones(ds, vs, m, new, old, w)) -> Dones(ds, vs, n, new2, old2, w):
+  match h:
+    case Tuple{+z, Tuple{a, b}}: (z, (a, Ah.keep(z, m, new, old, n, new2, old2, k, w, b)))
+
+def holds.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +bl: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +gs: R.Funs(), +b: Nat, +a: Nat, +c: Nat, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(),
+  +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +has: Th.Worker.has(t, cs, [Th.Call{k, o}], ds, qs, ss, m), +fd: St.Dones.fine(ds, vs, cs, Ss.Fix.bs(Ss.Fix{y, q, max, bl, ps}), us),
+  +dn: Dones(ds, vs, m, new, old, Mk.Regs.next(r)), +room: Gc.Le(Gc.Regs.hp(r), Hp.Regs.lim(r)), +sp: Wk.Steps(ds, m), +mk: Wk.Makes(m, r)) -> Work.holds(St.Role{Ss.Fix{y, q, max, bl, ps}, gs, b, Sl2.Slots{a, c}, cs, pg}, t, us, k, o, ds, vs, qs, Ss.Here{m, r, g, new, old}):
+  ((made.at(m, r, g, new, old, mk), (ss, ((xs, Ke.st.table(y, q, max, a, c, ss, xs, m, r, g, new, old, h)), has))), (fd, (dn, ((Mg.here.live(y, q, max, bl, ps, a, c, ss, xs, m, r, g, new, old, h), En.room.of(r, 0n, room)), (sp, mk)))))
+
+# FACT: with the place of the call, it is what Work.runs says
+def runs.of(+x: Ss.Fix, +gs: R.Funs(), +b: Nat, +s: Sl2.Slots, +cs: List<&2, Cu.Cut>, +pg: Fs.Prog, +t: Ro.Talk, +us: Ro.Table(Pa.Offer), +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +vs: List<&2, Maybe<&2, Fl.Val>>, +qs: Th.Nexts(), +h: Ss.Here, w: Work.holds(St.Role{x, gs, b, s, cs, pg}, t, us, k, o, ds, vs, qs, h),
+  +c: Ss.Call, +go: Ss.Go, +ws: T.Mem(), +job: St.Jobs.at(cs, Ss.Fix.bs(x), us, k, c), +at: St.Call.at(x, c, go, ws, h)) -> St.Work.runs(St.Role{x, gs, b, s, cs, pg}, t, us, k, o, c, ds, vs, qs, go, ws, h):
+  match w:
+    case Tuple{a, Tuple{b1, Tuple{c1, _}}}: (a, ((job, b1), (c1, at)))
+
+# The code
+# --------
+
+def hp.exp(+m: T.Mem(), r: Gc.Regs, +g: Hp.Eng, +ls: T.Mem()) -> {Nt.State.exp(R.St(m, r, g), Rt.Reg(Nt.Reg.hp()), ls) == Some{Nt.Wd.adr{Gc.Regs.hp(r)}} : Maybe<&2, Nt.Wd>}:
+  match r:
+    case Gc.Regs{_, _, _, _, _, _, _, _}: {==}
+
+def Mem.one(+m: T.Mem()) -> T.Mem():
+  Nt.Wds.set(m, 33n, Nt.Wd.num{1n})
+
+def Mem.two(+m: T.Mem()) -> T.Mem():
+  Nt.Wds.set(Mem.one(m), 38n, Nt.Wd.num{0n})
+
+# a call runs, it made nothing yet, and it counts from Reg.hp on
+def Mem.start(+m: T.Mem(), +r: Gc.Regs) -> T.Mem():
+  Nt.Wds.set(Mem.two(m), 39n, Nt.Wd.adr{Gc.Regs.hp(r)})
+
+def low.busy() -> Ke.Is.low(33n):
+  ({==}, ({==}, {==}))
+
+def low.made() -> Ke.Is.low(38n):
+  ({==}, ({==}, {==}))
+
+def low.base() -> Ke.Is.low(39n):
+  ({==}, ({==}, {==}))
+
+# the code after the three words
+def Start.code(+w: Nt.Exp, +l: Nat) -> Nt.Ins:
+  Rt.If1(Nt.Test.fun{}, w, Nt.Ins.cell{Nt.Cell.frame{}, [Rt.W(Nt.Wd.hdr{2n, Cu.Hook.fn()}), Rt.W(Nt.Wd.ptr{Nt.Cell.frame{}, False{}, Rt.Bottom.frame(), False{}})], Nt.Ins.goto{Sl.Exp.code(w), [w, Rt.W(Nt.Wd.ctor{Pg.Program.name.nil()}), Rt.L(l)]}},
+    Nt.Ins.jump{Cu.Hook.fn(), [Wo.Exp.refused(), Rt.W(Nt.Wd.nil{})]})
+
+def start.enter(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +in: Ke.Slots.in(y, a, c), +live: Hp.Live(y, q, max, r, g, new, old), +w: Nt.Exp, +l: Nat, +ls: T.Mem(), +gs: R.Funs(), +u: Nat, +z: Nt.Res, go: Do.Does(Start.code(w, l), u, ls, R.St(Mem.start(m, r), r, g), gs, z)) ->
+  Do.Does(Wo.Ins.start(w, l), u, ls, R.St(m, r, g), gs, z):
+  (33n, (Nt.Wd.num{1n}, (R.St(Mem.one(m), r, g), ({==}, ({==}, (Ke.low.store(y, q, max, a, c, m, r, g, new, old, in, live, 33n, Nt.Wd.num{1n}, low.busy()),
+    (38n, (Nt.Wd.num{0n}, (R.St(Mem.two(m), r, g), ({==}, ({==}, (Ke.low.store(y, q, max, a, c, Mem.one(m), r, g, new, old, in, live, 38n, Nt.Wd.num{0n}, low.made()),
+      (39n, (Nt.Wd.adr{Gc.Regs.hp(r)}, (R.St(Mem.start(m, r), r, g), ({==}, (hp.exp(Mem.two(m), r, g, ls), (Ke.low.store(y, q, max, a, c, Mem.two(m), r, g, new, old, in, live, 39n, Nt.Wd.adr{Gc.Regs.hp(r)}, low.base()), go))))))))))))))))))
+
+def start.stand(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +in: Ke.Slots.in(y, a, c), +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old)) ->
+  Gc.And(Ah.Keeps(m, new, old, Mem.start(m, r), new, old), Ke.Stand(y, q, max, a, c, ss, xs, Mem.start(m, r), r, g, new, old)):
+  +live = {Ke.st.live(y, q, max, a, c, ss, xs, m, r, g, new, old, h) : Hp.Live(y, q, max, r, g, new, old)}
+  +hp = {Nt.Wd.adr{Gc.Regs.hp(r)} : Nt.Wd}
+  +s1 = {Ke.low.stand(y, q, max, a, c, ss, xs, m, r, g, new, old, in, h, 33n, Nt.Wd.num{1n}, low.busy()) : Ke.Stand(y, q, max, a, c, ss, xs, Mem.one(m), r, g, new, old)}
+  +s2 = {Ke.low.stand(y, q, max, a, c, ss, xs, Mem.one(m), r, g, new, old, in, s1, 38n, Nt.Wd.num{0n}, low.made()) : Ke.Stand(y, q, max, a, c, ss, xs, Mem.two(m), r, g, new, old)}
+  +k1 = {Ke.low.keeps(y, q, max, a, c, m, r, g, new, old, in, live, 33n, Nt.Wd.num{1n}, low.busy()) : Ah.Keeps(m, new, old, Mem.one(m), new, old)}
+  +k2 = {Ke.low.keeps(y, q, max, a, c, Mem.one(m), r, g, new, old, in, live, 38n, Nt.Wd.num{0n}, low.made()) : Ah.Keeps(Mem.one(m), new, old, Mem.two(m), new, old)}
+  +k3 = {Ke.low.keeps(y, q, max, a, c, Mem.two(m), r, g, new, old, in, live, 39n, hp, low.base()) : Ah.Keeps(Mem.two(m), new, old, Mem.start(m, r), new, old)}
+  (Ah.keeps.trans(m, new, old, Mem.two(m), new, old, Mem.start(m, r), new, old, Ah.keeps.trans(m, new, old, Mem.one(m), new, old, Mem.two(m), new, old, k1, k2), k3),
+    Ke.low.stand(y, q, max, a, c, ss, xs, Mem.two(m), r, g, new, old, in, s2, 39n, hp, low.base()))
+
+# the other low words
+def start.low(+m: T.Mem(), +r: Gc.Regs, +i: Nat, +n8: {Nat.is_eq(38n, i) == False{} : Bool}, +n9: {Nat.is_eq(39n, i) == False{} : Bool}) -> Wk.Same(Mem.one(m), Mem.start(m, r), i):
+  Equal.trans(Nt.Wd, Nt.Mem.get(Mem.start(m, r), i), Nt.Mem.get(Mem.two(m), i), Nt.Mem.get(Mem.one(m), i), Me.get.other(Mem.two(m), 39n, i, Nt.Wd.adr{Gc.Regs.hp(r)}, n9), Me.get.other(Mem.one(m), 38n, i, Nt.Wd.num{0n}, n8))
+
+def start.other(+m: T.Mem(), +r: Gc.Regs, +i: Nat, +n3: {Nat.is_eq(33n, i) == False{} : Bool}, +n8: {Nat.is_eq(38n, i) == False{} : Bool}, +n9: {Nat.is_eq(39n, i) == False{} : Bool}) -> Wk.Same(m, Mem.start(m, r), i):
+  Equal.trans(Nt.Wd, Nt.Mem.get(Mem.start(m, r), i), Nt.Mem.get(Mem.one(m), i), Nt.Mem.get(m, i), start.low(m, r, i, n8, n9), Me.get.other(m, 33n, i, Nt.Wd.num{1n}, n3))
+
+def start.has(+t: Ro.Talk, +cs: List<&2, Cu.Cut>, +run: List<&2, Th.Call>, +ds: List<&2, Th.Call>, +qs: Th.Nexts(), +ss: Th.Seens(), +m: T.Mem(), +r: Gc.Regs, h: Th.Worker.has(t, cs, run, ds, qs, ss, Mem.one(m))) -> Th.Worker.has(t, cs, run, ds, qs, ss, Mem.start(m, r)):
+  Wk.has.keep(t, cs, run, ds, qs, ss, Mem.one(m), Mem.start(m, r), start.low(m, r, 32n, {==}, {==}), start.low(m, r, 33n, {==}, {==}), start.low(m, r, 36n, {==}, {==}), start.low(m, r, 37n, {==}, {==}), h)
+
+def start.steps(+ds: List<&2, Th.Call>, +m: T.Mem(), +r: Gc.Regs, +new: Ke.Spots(), +old: Ke.Spots(), +k: Ah.Keeps(m, new, old, Mem.start(m, r), new, old), +h: Wk.Steps(ds, m)) -> Wk.Steps(ds, Mem.start(m, r)):
+  Wk.steps.keep(ds, m, Mem.start(m, r), start.other(m, r, 34n, {==}, {==}, {==}), start.other(m, r, 35n, {==}, {==}, {==}), Wk.bottom.keep(m, new, old, Mem.start(m, r), new, old, k, Wk.steps.bottom(ds, m, h)), h)
+
+def start.makes(+m: T.Mem(), +r: Gc.Regs) -> Wk.Makes(Mem.start(m, r), r):
+  (0n, (Gc.Regs.hp(r), ((Equal.trans(Nt.Wd, Nt.Mem.get(Mem.start(m, r), 38n), Nt.Mem.get(Mem.two(m), 38n), Nt.Wd.num{0n}, Me.get.other(Mem.two(m), 39n, 38n, Nt.Wd.adr{Gc.Regs.hp(r)}, {==}), Me.get.same(Mem.one(m), 38n, Nt.Wd.num{0n})), K.le.of_zero(U32.to_nat(Gc.Ask.most()))),
+    (Me.get.same(Mem.two(m), 39n, Nt.Wd.adr{Gc.Regs.hp(r)}), K.le.refl(Gc.Regs.hp(r))))))

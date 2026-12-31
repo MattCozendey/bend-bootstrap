@@ -103,3 +103,7 @@ def has.keep(t: Ro.Talk, +cs: List<&2, Cu.Cut>, +run: List<&2, Th.Call>, +ds: Li
 def has.call(t: Ro.Talk, +cs: List<&2, Cu.Cut>, +k: U32, +o: Pa.Offer, +ds: List<&2, Th.Call>, +qs: Th.Nexts(), +ss: Th.Seens(), +m: T.Mem(), h: Th.Worker.has(t, cs, [Th.Call{k, o}], ds, qs, ss, m)) -> {Ro.Table.get(~Pa.Offer, St.Talk.work(t), k) == Some{o} : Maybe<&2, Pa.Offer>}:
   match t h:
     case Ro.Talk{_, _, _, _, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{Tuple{e, _}, _}, _}}}}: e
+
+def steps.bottom(-ds: List<&2, Th.Call>, -m: T.Mem(), h: Steps(ds, m)) -> Bottom(m):
+  (_, (_, (_, (_, (_, b))))) = h
+  b
