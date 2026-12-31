@@ -30,4 +30,10 @@ STATE (newest last)
    solo.bend: Solo: no call is with the outside or from there, no word and no drop there. Then the message has no entry and no note (message).
    solo_goes.bend (Told.law, for is_last True and False): the message is a request, or go; after go the next act takes main, or wakes a call c, and main runs after wake c, clean, start of two, start of one. Never a wait.
    solo_waits.bend (Waits.law): its premise Waits out of the clauses of inv.bend.
-   OPEN: that a step keeps Solo when all places are two; the premise Owns out of the clauses (parts lists of main's offers, clause names); the bridge from N.Both to L.Link, and that the read of a request finds its bytes.
+   homes.bend, homes_row.bend, homes_step.bend (Home): each step keeps Solo when all places are role two.
+   solo_owns.bend (Owns.law): no call lists an offer of main and no ticket of role two names one, from the clauses parts, parent and names.
+   solo_ready.bend (Ready.law, Started.law): after its start main runs, or Ready holds. From the clauses, Role and Waiting of main (whole.bend), Homes, Marks, Looks and G.Asks.
+   proofs/top_goes.bend (Said.law): the pair itself (N.Both.say). Told.goes_on and Act.goes_on are there word for word as in 8f6cce31; when that top_facts.bend is merged, delete the two copies and use those.
+     Its premise Asks: the asked body is in the heap after the free, with the size that the link says. That is left for the heap part of the invariant (L9).
+ MERGED: 17beee9f (packet, the taken-back Link.taken), 56bbaf2e (spirv, nest.bend). Judged as small books only. top_sim.bend and top_says.bend, which main.bend does not reach, still say N.Body.read: now Ro.Bytes.exact.
+ LEFT FOR L9: the premises above hold in each state of the pair; the word of the user is not longer than its row; the bytes in the heap are those that the link counts; the number of steps from falls_whole.
