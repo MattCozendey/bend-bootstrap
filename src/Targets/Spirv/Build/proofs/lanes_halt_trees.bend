@@ -313,6 +313,12 @@ def base.far(+y: Rt.Layout, +shown: Spots(), +news: Spots(), +olds: Spots(), +st
       (_, (_, ((b4, _), _))) = h
       b4
 
+def base.low(+y: Rt.Layout, +shown: Spots(), +news: Spots(), +olds: Spots(), +start: Nat, +lim: Nat, +base: Nat, +o: Nat, +z: Nat, +gaps: Nat, r: Gc.Regs, h: N.Halted.places(y, shown, news, olds, start, lim, base, o, z, gaps, r)) -> Gc.Le(base, Rt.Layout.start(y)):
+  match r:
+    case Gc.Regs{_, _, _, _, _, _, _, _}:
+      (_, (_, ((_, (lo, _)), _))) = h
+      lo
+
 def engine.dir.go(+m: Words(), +ds: Blks(), +max: Nat, +flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max), +p: Nat, h: Gc.And(Gc.Le(p, max), Gc.Le(max, U32.to_nat(Gc.Pages.most())))) -> Ah.Dir.of(m, ds):
   (_, +most) = h
   Ah.dir.in(m, ds, max, most, flat)
@@ -461,12 +467,12 @@ def engine.of(+y: Rt.Layout, +m: Words(), +r: Gc.Regs, +v: Mm.Buffers, +p: Nat, 
 type Stop is Data:
   Stop{shown: Spots(), start: Nat, lim: Nat, base: Nat, o: Nat, z: Nat, gaps: Nat, r: Gc.Regs, p: Nat, ds: Blks(), xs: List<&2, S.Noted>, b: Nat, x: U32}
 
-# the machine has them, and the old space goes from o to z, as the checkpoint asks
+# the machine has them, and the old space goes from o to z, as the checkpoint asks. The first nursery is before that of one lane
 def Stop.is(e: Stop, +y: Rt.Layout, +n: Lr.Nums, +two: Nat, +ck: Maybe<&2, Ss.Call>, +m: Words(), +v: Mm.Buffers) -> Data:
   match e:
     case Stop{_, +start, +lim, +base, +o, +z, +gaps, +r, +p, _, _, +b, +x}:
       Gc.And(Gc.And(Ls.Words(Gc.Regs.words(r), n, v, 0, 8n), Ls.Words(P.Us(start, lim, base, o, z, gaps), n, v, 0, 16n)), Gc.And(Gc.And(Ls.Counts(v, 1, 16n, p), Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v)),
-        Gc.And(S.Link.is(v, two, G.At.last(), x), N.Halted.from(ck, y, b, x, o, z))))
+        Gc.And(Gc.Le(base, Rt.Layout.start(y)), Gc.And(S.Link.is(v, two, G.At.last(), x), N.Halted.from(ck, y, b, x, o, z)))))
 
 def Stop.goes(e: Stop, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +m: Words(), +c: Ss.Call, +ws: Words(), +a: Nat, +f: Nt.Fn) -> Type:
   match e:
@@ -482,5 +488,5 @@ def stopped(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +
   (+shown, (+news, (+olds, (+r, (+start, (+lim, (+base, (+o, (+z, (+gaps, (+xs, (+b, (+x, ((+places, (+named, ((+flat, (+p, (+end, +counts))), ((+ds, +arrays), ((+p2, (+end2, (+le2, _))), _))))), ((+holds, +watched), (_, (+last, +from))))))))))))))))) = h
   +same = pages.eq(p2, p, Nt.Page.words(), {==}, Equal.trans(Nat, Nat.mul(p2, Nt.Page.words()), Gc.Regs.end(r), Nat.mul(p, Nt.Page.words()), Equal.sym(Nat, Gc.Regs.end(r), Nat.mul(p2, Nt.Page.words()), end2), end))
   +least = {(%same : Gc.Le(Rt.Layout.pages(y), _); le2) : Gc.Le(Rt.Layout.pages(y), p)}
-  (Stop{shown, start, lim, base, o, z, gaps, r, p, ds, xs, b, x}, ((P.regs(n, v, links, size, start, lim, base, o, z, gaps, r, named), ((counts, flat), (last, from))),
+  (Stop{shown, start, lim, base, o, z, gaps, r, p, ds, xs, b, x}, ((P.regs(n, v, links, size, start, lim, base, o, z, gaps, r, named), ((counts, flat), (base.low(y, shown, news, olds, start, lim, base, o, z, gaps, r, places), (last, from)))),
     +ps => +qs => +cp => +wi => +cq => +wq => collect(ps, qs, y, fs, shown, news, olds, start, lim, base, o, z, gaps, r, P.Us(start, lim, base, o, z, gaps), m, Eng(p, oks), ds, c, ws, xs, a, f, prog, engine.of(y, m, r, v, p, oks, ds, arrays, end, least, counts), places, P.named(start, lim, base, o, z, gaps), holds, watched, cp, wi, cq, wq)))
