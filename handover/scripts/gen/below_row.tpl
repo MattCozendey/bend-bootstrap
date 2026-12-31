@@ -99,11 +99,30 @@ def Slices.low(ss: Bl.Slices(), +s: U32) -> Bool:
     case Con{Ro.Slice{+k, ks, _}, r}:
       (U32.is_lt(k, s) && Keys.low(ks, s)) && Slices.low(r, s)
 
+def Said.low(s: Ro.Say<L.Body>, +s0: U32) -> Bool:
+  match s:
+    case Ro.Say.begin{_}:
+      True{}
+    case Ro.Say.response{_}:
+      True{}
+    case Ro.Say.submit{+c, Ro.Handle{+cell, ss}}:
+      U32.is_lt(c, s0) && (U32.is_lt(cell, s0) && Slices.low(ss, s0))
+    case Ro.Say.cancel{+c}:
+      U32.is_lt(c, s0)
+    case Ro.Say.value{_, Ro.Handle{+cell, ss}}:
+      U32.is_lt(cell, s0) && Slices.low(ss, s0)
+    case Ro.Say.local{_}:
+      True{}
+    case Ro.Say.evict{ks}:
+      Keys.low(ks, s0)
+    case Ro.Say.welcome{_}:
+      True{}
+
 # each ticket and each cell that a command names. A ticket of a value is one that the role made itself
 def Put.low(p: L.Put, +s: U32) -> Bool:
   match p:
-    case L.Put.say{_}:
-      True{}
+    case L.Put.say{a}:
+      Said.low(a, s)
     case L.Put.call{_, +c, +cell, ss}:
       U32.is_lt(c, s) && (U32.is_lt(cell, s) && Slices.low(ss, s))
     case L.Put.stop{+c}:
@@ -680,10 +699,18 @@ def gone_too.is(l: L.Link, -ns: L.Us()) -> {Be9.bw.link(L.Link.gone_too(l, ns)) 
     case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       {==}
 
-def user(x: L.Line, m: Maybe<&2, Ro.Say<L.Body>>, +l0: L.Link, +w: L.Who, h: Ok(l0, w, x)) -> Ok(l0, w, L.Line.user(x, m)):
+# the word that a role hears of the user
+def Word.low(m: Maybe<&2, Ro.Say<L.Body>>, +s: U32) -> Bool:
+  match m:
+    case Some{a}:
+      Said.low(a, s)
+    case None{}:
+      True{}
+
+def user(x: L.Line, m: Maybe<&2, Ro.Say<L.Body>>, +l0: L.Link, +w: L.Who, hu: So(«OUT» || Word.low(m, «S0»)), h: Ok(l0, w, x)) -> Ok(l0, w, L.Line.user(x, m)):
   match x m h:
     case L.Line{+l, +rev, _, _} Some{+u} Tuple{+a, r}:
-      Tuple{Be9.then(l0, l, L.Link.gone_too(l, L.Say.body(u)), a, Be9.like(l, L.Link.gone_too(l, L.Say.body(u)), gone_too.is(l, L.Say.body(u)))), rev.con(«OUT», True{}, Puts.low(rev, «S0»), or.true(«OUT»), r)}
+      Tuple{Be9.then(l0, l, L.Link.gone_too(l, L.Say.body(u)), a, Be9.like(l, L.Link.gone_too(l, L.Say.body(u)), gone_too.is(l, L.Say.body(u)))), rev.con(«OUT», Said.low(u, «S0»), Puts.low(rev, «S0»), hu, r)}
     case _ None{} g:
       g
 
@@ -693,9 +720,462 @@ def unheard.has(s: L.Side) -> {Be9.has(L.Side.unheard(s)) == Be9.has(s) : L.Dict
       {==}
 
 # LAW: all that the side hears
-def line(«CTX», +x: L.Line, +h: Ok(l0, w, x)) -> Ok(l0, w, L.Link.line(w, x)):
+def line(«CTX», +x: L.Line, +hu: So(«OUT» || Word.low(L.Side.user(L.Link.side(«LX», w)), «S0»)), +h: Ok(l0, w, x)) -> Ok(l0, w, L.Link.line(w, x)):
   +l = {«LX» : L.Link}
   +s = {L.Link.side(l, w) : L.Side}
   +m = {L.Link.set(l, w, L.Side.unheard(s)) : L.Link}
   +y = {L.Line.user(L.Line.with_link(x, m), L.Side.user(s)) : L.Line}
-  first(L.Line.go(L.Side.first(s), L.What.answer{}, w, y), «CV», L.Side.news(s), go(L.Side.first(s), L.What.answer{}, «CV», y, user(L.Line.with_link(x, m), L.Side.user(s), l0, w, ok.link(l0, w, x, m, h, Be9.set(l, w, L.Side.unheard(s), unheard.has(s))))))
+  first(L.Line.go(L.Side.first(s), L.What.answer{}, w, y), «CV», L.Side.news(s), go(L.Side.first(s), L.What.answer{}, «CV», y, user(L.Line.with_link(x, m), L.Side.user(s), l0, w, hu, ok.link(l0, w, x, m, h, Be9.set(l, w, L.Side.unheard(s), unheard.has(s))))))
+
+# Blocks that go
+# --------------
+
+def drops(b: Bool, +l: L.Link, +w: L.Who, +n: U32) -> Be9.On(l, L.Link.offer_drop(b, l, w, n)):
+  match b:
+    case True{}:
+      Be9.set(l, w, L.Side.with_drops(L.Link.side(l, w), Con{n, L.Side.drops(L.Link.side(l, w))}), Be9.keep.drops(L.Link.side(l, w), Con{n, L.Side.drops(L.Link.side(l, w))}))
+    case False{}:
+      Be9.self(l)
+
+def drop_from(+l: L.Link, +w: L.Who, +n: U32) -> Be9.On(l, L.Link.drop_from(l, w, n)):
+  drops(L.Link.holds(l, w, n), l, w, n)
+
+def bury.is(m: Maybe<&2, L.Shape>, l: L.Link, -n: U32) -> {Be9.bw.link(L.Link.bury(m, l, n)) == Be9.bw.link(l) : Be9.Bw}:
+  match m l:
+    case Some{L.Shape{_, _, _}} L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+    case None{} _:
+      {==}
+
+def settle.if(b: Bool, +l: L.Link, +n: U32) -> Be9.On(l, L.Link.settle.if(b, l, n)):
+  match b:
+    case True{}:
+      Be9.self(l)
+    case False{}:
+      Be9.like(l, L.Link.bury(Tr.Tree.get(~L.Shape, L.Link.shapes(l), n), l, n), bury.is(Tr.Tree.get(~L.Shape, L.Link.shapes(l), n), l, n))
+
+def settle(+l: L.Link, +n: U32) -> Be9.On(l, L.Link.settle(l, n)):
+  settle.if(L.Link.holds(l, L.Who.one{}, n) || L.Link.holds(l, L.Who.two{}, n) || L.Link.holds(l, L.Who.out{}, n), l, n)
+
+def unused(b: Bool, +l: L.Link, +n: U32) -> Be9.On(l, L.Link.unused(b, l, n)):
+  match b:
+    case True{}:
+      Be9.self(l)
+    case False{}:
+      +a = {L.Link.drop_from(l, L.Who.one{}, n) : L.Link}
+      +b2 = {L.Link.drop_from(a, L.Who.two{}, n) : L.Link}
+      +c = {L.Link.drop_from(b2, L.Who.out{}, n) : L.Link}
+      Be9.then(l, c, L.Link.settle(c, n), Be9.then(l, b2, c, Be9.then(l, a, b2, drop_from(l, L.Who.one{}, n), drop_from(a, L.Who.two{}, n)), drop_from(b2, L.Who.out{}, n)), settle(c, n))
+
+def uncount(m: Maybe<&2, L.Shape>, +l: L.Link, +n: U32) -> Be9.On(l, L.Link.uncount(m, l, n)):
+  match m:
+    case None{}:
+      Be9.self(l)
+    case Some{+y}:
+      +t = {Tr.Tree.add(~L.Shape, L.Link.shapes(l), n, L.Shape.with_users(y, Nat.sub(L.Shape.users(y), 1n))) : L.Dict(L.Shape)}
+      Be9.then(l, L.Link.with_shapes(l, t), L.Link.unused(Nat.is_lt(1n, L.Shape.users(y)), L.Link.with_shapes(l, t), n), Be9.with_shapes(l, t), unused(Nat.is_lt(1n, L.Shape.users(y)), L.Link.with_shapes(l, t), n))
+
+def Loose.link(x: L.Loose) -> L.Link:
+  match x:
+    case L.Loose{l, _}:
+      l
+
+def loose.is(l: L.Link) -> {Be9.bw.link(Loose.link(L.Link.next_loose(l))) == Be9.bw.link(l) : Be9.Bw}:
+  match l:
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, Con{_, _}, _}:
+      {==}
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, Nil{}, _}:
+      {==}
+
+def loose.then(x: L.Loose, +l: L.Link, more: L.Link -> L.Link, h: Be9.On(l, Loose.link(x)), ih: @+k: L.Link -> Be9.On(k, more(k))) -> Be9.On(l, L.Loose.then(x, more)):
+  match x:
+    case L.Loose{+k, Some{+n}}:
+      +z = {L.Link.uncount(Tr.Tree.get(~L.Shape, L.Link.shapes(k), n), k, n) : L.Link}
+      Be9.then(l, z, more(z), Be9.then(l, k, z, h, uncount(Tr.Tree.get(~L.Shape, L.Link.shapes(k), n), k, n)), ih(z))
+    case L.Loose{_, None{}}:
+      h
+
+def count(n: Nat, +l: L.Link) -> Be9.On(l, L.Link.count(n, l)):
+  match n:
+    case 0n:
+      Be9.self(l)
+    case 1n+(+m):
+      loose.then(L.Link.next_loose(l), l, k => L.Link.count(m, k), Be9.like(l, Loose.link(L.Link.next_loose(l)), loose.is(l)), +k => count(m, k))
+
+# LAW: the count of the users
+def clean(+l: L.Link) -> Be9.On(l, L.Link.clean(l)):
+  count(L.Link.cap(l), l)
+
+def want(m: «MU», +l: L.Link, +w: L.Who) -> Be9.On(l, L.Link.want(m, l, w)):
+  match m:
+    case Some{+n}:
+      drop_from(l, w, n)
+    case None{}:
+      Be9.self(l)
+
+# LAW: a cell that is given up
+def give_up(+l: L.Link, +w: L.Who, +k: U32) -> Be9.On(l, L.Link.give_up(l, w, k)):
+  want(Tr.Tree.get(~U32, L.View.cells(L.Side.view(L.Link.side(l, w))), k), l, w)
+
+def unheld.if(b: Bool, +l: L.Link, +n: U32) -> Be9.On(l, L.Link.unheld.if(b, l, n)):
+  match b:
+    case True{}:
+      Be9.self(l)
+    case False{}:
+      settle(l, n)
+
+def unheld(+l: L.Link, +n: U32) -> Be9.On(l, L.Link.unheld(l, n)):
+  unheld.if(L.Shape.is_used(Tr.Tree.get(~L.Shape, L.Link.shapes(l), n)), l, n)
+
+def unheld_all(ns: L.Us(), +l: L.Link) -> Be9.On(l, L.Link.unheld_all(ns, l)):
+  match ns:
+    case Nil{}:
+      Be9.self(l)
+    case Con{+n, +rest}:
+      Be9.then(l, L.Link.unheld(l, n), L.Link.unheld_all(rest, L.Link.unheld(l, n)), unheld(l, n), unheld_all(rest, L.Link.unheld(l, n)))
+
+# The cells of a row that go
+# --------------------------
+
+def del.know(q: Ad) -> Data:
+  match q:
+    case Ad{+t, +s, _, _}:
+      get.low(t, s)
+
+def del.goal(q: Ad, +j: U32) -> Data:
+  match q:
+    case Ad{+t, +s, +n, _}:
+      So(low(Tr.Tree.get(~U32, Tr.Tree.del(~U32, t, n), j), s))
+
+def del.if(b: Bool, -m: «MU», +s: U32, h: So(low(m, s))) -> So(low(Tb.pick(U32, b, None{}, m), s)):
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def del.each(+q: Ad, +h: del.know(q), +j: U32) -> del.goal(q, j):
+  match q:
+    case Ad{+t, +s, +n, _}:
+      %Equal.sym(«MU», Tr.Tree.get(~U32, Tr.Tree.del(~U32, t, n), j), Tb.pick(U32, U32.is_eq(n, j), None{}, Tr.Tree.get(~U32, t, j)), Tb.dict.del(~U32, t, n, j)) : So(low(_, s))
+      del.if(U32.is_eq(n, j), Tr.Tree.get(~U32, t, j), s, Ev.out(i => So(low(Tr.Tree.get(~U32, t, i), s)), h, j))
+
+def drop.low(v: L.View, +o: Bool, +n: U32, +k: U32, +s: U32, h: get.low(L.View.has(v), s)) -> get.low(L.View.has(L.View.drop(v, o, n, k)), s):
+  match v o:
+    case L.View{+has, _, _} False{}:
+      Ev.in(~Ad, ~del.know, ~del.goal, ~del.each, Ad{has, s, n, 0}, h)
+    case L.View{+has, _, _} True{}:
+      Ev.in(~Ad, ~del.know, ~del.goal, ~del.each, Ad{has, s, n, 0}, h)
+
+def drop.if(b: Bool, +v: L.View, +o: Bool, +n: U32, +k: U32, +s: U32, h: W.Unless(b, get.low(L.View.has(v), s))) -> W.Unless(b, get.low(L.View.has(L.View.drop(v, o, n, k)), s)):
+  match b:
+    case True{}:
+      Unit{}
+    case False{}:
+      drop.low(v, o, n, k, s, h)
+
+def OkE(+l0: L.Link, +w: L.Who, x: L.Evicted) -> Data:
+  match x:
+    case L.Evicted{+l, +v, cells, _, _}:
+      K.P2(Be9.On(l0, l), K.P2(W.Unless(«OUT», get.low(L.View.has(v), «S0»)), So(«OUT» || Keys.low(cells, «S0»))))
+
+def cell.of(b: Bool, +v: L.View, +n: U32, -k: U32, +s: U32, h: W.Unless(b, get.low(L.View.has(v), s)), e: {L.View.of(v, n) == Some{k} : «MU»}) -> So(b || U32.is_lt(k, s)):
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      %e : So(low(_, s))
+      Ev.out(j => So(low(Tr.Tree.get(~U32, L.View.has(v), j), s)), h, n)
+
+def evict.one(+l0: L.Link, +w: L.Who, +l: L.Link, +v: L.View, +cs: L.Us(), +n: U32, +k: U32, +a: Be9.On(l0, l), +hv: W.Unless(«OUT», get.low(L.View.has(v), «S0»)), hc: So(«OUT» || Keys.low(cs, «S0»)), +e: {L.View.of(v, n) == Some{k} : «MU»}) ->
+  K.P2(Be9.On(l0, L.Link.unheld(L.Link.set(l, w, L.Side.with_view(L.Link.side(l, w), L.View.drop(v, «OUT», n, k))), n)), K.P2(W.Unless(«OUT», get.low(L.View.has(L.View.drop(v, «OUT», n, k)), «S0»)), So(«OUT» || Keys.low(Con{k, cs}, «S0»)))):
+  +v2 = {L.View.drop(v, «OUT», n, k) : L.View}
+  +h2 = {drop.if(«OUT», v, «OUT», n, k, «S0», hv) : W.Unless(«OUT», get.low(L.View.has(v2), «S0»))}
+  +m = {L.Link.set(l, w, L.Side.with_view(L.Link.side(l, w), v2)) : L.Link}
+  Tuple{Be9.then(l0, m, L.Link.unheld(m, n), Be9.side(l0, l, w, L.Side.with_view(L.Link.side(l, w), v2), a, (%Equal.sym(L.Dict(U32), Be9.has(L.Side.with_view(L.Link.side(l, w), v2)), L.View.has(v2), with_view.has(L.Link.side(l, w), v2)) : Be9.Cells(Be9.bw(l0), w, _); cells(w, l0, L.View.has(v2), h2))), unheld(m, n)),
+    Tuple{h2, rev.con(«OUT», U32.is_lt(k, «S0»), Keys.low(cs, «S0»), cell.of(«OUT», v, n, k, «S0», hv, e), hc)}}
+
+def evict.add(m: «MU», b: Bool, x: L.Evicted, +l0: L.Link, +w: L.Who, +n: U32, +e: {L.View.of(L.Evicted.view(x), n) == m : «MU»}, +h: OkE(l0, w, x)) -> OkE(l0, w, L.Evicted.add(m, b, x, w, n)):
+  match m b x h:
+    case None{} _ _ g:
+      g
+    case Some{_} False{} L.Evicted{_, _, _, _, _} g:
+      g
+    case Some{+k} True{} L.Evicted{+l, +v, +cells2, _, _} Tuple{+a, Tuple{+hv, hc}}:
+      evict.one(l0, w, l, v, cells2, n, k, a, hv, hc, e)
+
+def evict.all(ns: L.Us(), +x: L.Evicted, +l0: L.Link, +w: L.Who, +h: OkE(l0, w, x)) -> OkE(l0, w, L.Evicted.all(ns, w, x)):
+  match ns:
+    case Nil{}:
+      h
+    case Con{+n, +rest}:
+      evict.all(rest, L.Evicted.add(L.View.of(L.Evicted.view(x), n), Nat.is_le(5n, L.Evicted.room(x)), x, w, n), l0, w, evict.add(L.View.of(L.Evicted.view(x), n), Nat.is_le(5n, L.Evicted.room(x)), x, l0, w, n, {==}, h))
+
+def puts.evict(cs: L.Us(), +l0: L.Link, +w: L.Who, +rev: List<&2, L.Put>, h: So(«OUT» || Keys.low(cs, «S0»)), g: So(Rev(w, rev, «S0»))) -> So(Rev(w, L.Puts.evict(cs, rev), «S0»)):
+  match cs:
+    case Nil{}:
+      g
+    case Con{+k, +r}:
+      rev.con(«OUT», Keys.low(Con{k, r}, «S0»), Puts.low(rev, «S0»), h, g)
+
+def evict.line(x: L.Evicted, +l0: L.Link, +w: L.Who, +rev: List<&2, L.Put>, +room: Nat, +o: Bool, h: OkE(l0, w, x), g: So(Rev(w, rev, «S0»))) -> Ok(l0, w, L.Evicted.line(x, w, rev, room, o)):
+  match x h:
+    case L.Evicted{+l, _, +cs, _, +left} Tuple{+a, Tuple{_, hc}}:
+      Tuple{Be9.then(l0, l, L.Link.set(l, w, L.Side.with_drops(L.Link.side(l, w), left)), a, Be9.set(l, w, L.Side.with_drops(L.Link.side(l, w), left), Be9.keep.drops(L.Link.side(l, w), left))), puts.evict(cs, l0, w, rev, hc, g)}
+
+def view.low(b: Bool, «CTX», +l: L.Link, +a: Be9.On(l0, l), e: {«OUT» == b : Bool}) -> W.Unless(b, get.low(Be9.has(L.Link.side(l, w)), «S0»)):
+  match b:
+    case True{}:
+      Unit{}
+    case False{}:
+      %Be9.eq.on(l0, l, a) : get.low(Be9.has(L.Link.side(l, w)), _)
+      low.side(w, l, low.on(l0, l, a, lw), e)
+
+# LAW: the cells that the side gives up
+def evict(x: L.Line, «CTX», h: Ok(l0, w, x)) -> Ok(l0, w, L.Line.evict(x, w)):
+  match x h:
+    case L.Line{+l, +rev, +room, +o} Tuple{+a, r}:
+      +s = {L.Link.side(l, w) : L.Side}
+      +y = {L.Evicted{L.Link.set(l, w, L.Side.with_drops(s, Nil{})), L.Side.view(s), Nil{}, L.Link.cap(l), Nil{}} : L.Evicted}
+      evict.line(L.Evicted.all(L.Side.drops(s), w, y), l0, w, rev, room, o, evict.all(L.Side.drops(s), y, l0, w, Tuple{Be9.then(l0, l, L.Link.set(l, w, L.Side.with_drops(s, Nil{})), a, Be9.set(l, w, L.Side.with_drops(s, Nil{}), Be9.keep.drops(s, Nil{}))), Tuple{view.low(«OUT», «CV», l, a, {==}), or.true(«OUT»)}}), r)
+
+# The start
+# ---------
+
+# each ticket and each cell of the row is below s
+def Row.low(ss: List<&2, Ro.Say<L.Body>>, +s: U32) -> Bool:
+  match ss:
+    case Nil{}:
+      True{}
+    case Con{a, r}:
+      Said.low(a, s) && Row.low(r, s)
+
+def said.put(p: L.Put, +s: U32, h: So(Put.low(p, s))) -> So(Said.low(L.Put.say(p), s)):
+  match p:
+    case L.Put.say{x}:
+      h
+    case L.Put.call{_, +c, +cell, +ss}:
+      h
+    case L.Put.stop{+c}:
+      h
+    case L.Put.value{_, +cell, +ss}:
+      h
+    case L.Put.local{_}:
+      {==}
+    case L.Put.evict{+ks}:
+      h
+
+def says.low(ps: List<&2, L.Put>, +rows: List<&2, Ro.Say<L.Body>>, +s: U32, +h: So(Puts.low(ps, s)), +g: So(Row.low(rows, s))) -> So(Row.low(L.Puts.says(ps, rows), s)):
+  match ps:
+    case Nil{}:
+      g
+    case Con{+p, +r}:
+      says.low(r, Con{L.Put.say(p), rows}, s, Be9.snd(Put.low(p, s), Puts.low(r, s), h), Be9.and.of(Said.low(L.Put.say(p), s), Row.low(rows, s), said.put(p, s, Be9.fst(Put.low(p, s), Puts.low(r, s), h)), g))
+
+# the link after the start, and the row
+def Launched(+l0: L.Link, y: L.Launch) -> Data:
+  match y:
+    case L.Launch{+l, None{}}:
+      Be9.On(l0, l)
+    case L.Launch{+l, Some{ss}}:
+      K.P2(Be9.On(l0, l), So(Row.low(ss, «S0»)))
+
+def rev.role(o: Bool, -r: Bool, e: {o == False{} : Bool}, h: So(o || r)) -> So(r):
+  match o:
+    case True{}:
+      K.ff(So(r), Equal.sym(Bool, True{}, False{}, e))
+    case False{}:
+      h
+
+def last(b: Bool, +x: L.Line, «CTX», +h: Ok(l0, w, x)) -> Ok(l0, w, L.Line.last(b, x, w)):
+  match b:
+    case True{}:
+      evict(x, «CV», h)
+    case False{}:
+      h
+
+def start.if(b: Bool, x: L.Line, +l0: L.Link, +w: L.Who, +e: {«OUT» == False{} : Bool}, h: Ok(l0, w, x)) -> Launched(l0, L.Line.start.if(b, x, w)):
+  match b x h:
+    case True{} L.Line{+l, +rev, _, _} Tuple{+a, r}:
+      Tuple{Be9.then(l0, l, L.Link.set(l, w, L.Side.with_runs(L.Link.side(l, w), True{})), a, Be9.set(l, w, L.Side.with_runs(L.Link.side(l, w), True{}), Be9.keep.runs(L.Link.side(l, w), True{}))), says.low(rev, Nil{}, «S0», rev.role(«OUT», Puts.low(rev, «S0»), e, r), {==})}
+    case False{} L.Line{_, _, _, _} Tuple{a, _}:
+      a
+
+def launch.if(b: Bool, «CTX», +hu: So(«OUT» || Word.low(L.Side.user(L.Link.side(l0, w)), «S0»)), +e: {«OUT» == False{} : Bool}) -> Launched(l0, L.Link.launch.if(b, l0, w)):
+  match b:
+    case True{}:
+      +x = {L.Line{l0, Nil{}, L.Link.cap(l0), L.Wait.is_none(L.Side.wait(L.Link.side(l0, w)))} : L.Line}
+      +y = {L.Link.line(w, x) : L.Line}
+      start.if(L.Line.is_over(y), L.Line.last(L.Line.is_over(y), y, w), l0, w, e, last(L.Line.is_over(y), y, «CV», line(«CV», x, hu, Tuple{Be9.self(l0), or.true(«OUT»)})))
+    case False{}:
+      Be9.self(l0)
+
+# LAW: a role that starts gets no number past its slots, and the numbers stay small
+def launch(«CTX», +hu: So(«OUT» || Word.low(L.Side.user(L.Link.side(l0, w)), «S0»)), +e: {«OUT» == False{} : Bool}) -> Launched(l0, L.Link.launch(l0, w)):
+  launch.if(L.Link.is_ready(l0, w), «CV», hu, e)
+
+# The message
+# -----------
+
+def Woken.link(x: L.Woken) -> L.Link:
+  match x:
+    case L.Woken{l, _}:
+      l
+
+def wait.near(x: L.Wait, +l: L.Link, +w: L.Who) -> Be9.On(l, Woken.link(L.Wait.near(x, l, w))):
+  match x:
+    case L.Wait.named{+cs, +wake}:
+      Be9.set(l, w, L.Side.with_wait(L.Link.side(l, w), L.Wait.named{cs, L.Calls.near(wake, l, w)}), Be9.keep.wait(L.Link.side(l, w), L.Wait.named{cs, L.Calls.near(wake, l, w)}))
+    case L.Wait.any{}:
+      Be9.self(l)
+    case L.Wait.none{}:
+      Be9.self(l)
+    case L.Wait.user{}:
+      Be9.self(l)
+
+def near.if(b: Bool, +l: L.Link, +w: L.Who) -> Be9.On(l, Woken.link(L.Woken.if(b, l, w))):
+  match b:
+    case True{}:
+      wait.near(L.Side.wait(L.Link.side(l, w)), l, w)
+    case False{}:
+      Be9.self(l)
+
+# LAW: a look at what the other role has
+def near(+l: L.Link, +w: L.Who) -> Be9.On(l, Woken.link(L.Link.near(l, w))):
+  near.if(L.Side.is_idle(L.Link.side(l, w)) && Bool.not(L.Side.hears(L.Link.side(l, w))), l, w)
+
+def Rest.link(x: L.Rest) -> L.Link:
+  match x:
+    case L.Rest{l, _}:
+      l
+
+def woken.rest(x: L.Woken, -w: L.Who, -l: L.Link, h: Be9.On(l, Woken.link(x))) -> Be9.On(l, Rest.link(L.Woken.rest(x, w))):
+  match x:
+    case L.Woken{_, _}:
+      h
+
+def rest.all(x: L.Rest, b: Bool, -l: L.Link, h: Be9.On(l, Rest.link(x))) -> Be9.On(l, Rest.link(L.Rest.all(x, b))):
+  match x b:
+    case L.Rest{_, _} True{}:
+      h
+    case L.Rest{_, _} False{}:
+      h
+
+def rest.or(x: L.Rest, more: L.Link -> L.Rest, +l: L.Link, h: Be9.On(l, Rest.link(x)), ih: @+k: L.Link -> Be9.On(k, Rest.link(more(k)))) -> Be9.On(l, Rest.link(L.Rest.or(x, more))):
+  match x:
+    case L.Rest{_, Some{_}}:
+      h
+    case L.Rest{+k, None{}}:
+      Be9.then(l, k, Rest.link(more(k)), h, ih(k))
+
+def rest(b: Bool, +l: L.Link, +o: Bool) -> Be9.On(l, Rest.link(L.Link.rest(b, l, o))):
+  match b:
+    case True{}:
+      rest.all(L.Woken.rest(L.Link.near(l, L.Who.one{}), L.Who.one{}), o || Bool.not(L.Link.runs(l)), l, woken.rest(L.Link.near(l, L.Who.one{}), L.Who.one{}, l, near(l, L.Who.one{})))
+    case False{}:
+      rest.all(L.Rest.or(L.Woken.rest(L.Link.near(l, L.Who.one{}), L.Who.one{}), (+m) => L.Rest.or(L.Woken.rest(L.Link.near(m, L.Who.two{}), L.Who.two{}), k => L.Rest{k, None{}})), Bool.not(L.Link.runs(l)) && Nat.is_lt(0n, L.Side.count(L.Link.side(l, L.Who.out{}))), l,
+        rest.or(L.Woken.rest(L.Link.near(l, L.Who.one{}), L.Who.one{}), (+m) => L.Rest.or(L.Woken.rest(L.Link.near(m, L.Who.two{}), L.Who.two{}), k => L.Rest{k, None{}}), l, woken.rest(L.Link.near(l, L.Who.one{}), L.Who.one{}, l, near(l, L.Who.one{})),
+          +m => rest.or(L.Woken.rest(L.Link.near(m, L.Who.two{}), L.Who.two{}), k => L.Rest{k, None{}}, m, woken.rest(L.Link.near(m, L.Who.two{}), L.Who.two{}, m, near(m, L.Who.two{})), +k => Be9.self(k))))
+
+def ask_said.is(l: L.Link) -> {Be9.bw.link(L.Link.ask_said(l)) == Be9.bw.link(l) : Be9.Bw}:
+  match l:
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def Out.link(o: L.Out) -> L.Link:
+  match o:
+    case L.Out{l, _}:
+      l
+
+def said.end(x: L.Said, y: L.Rest, +l: L.Link, h: Be9.On(l, Rest.link(y))) -> Be9.On(l, Out.link(L.Said.end(x, y))):
+  match x y:
+    case L.Said{_, _} L.Rest{+k, _}:
+      Be9.then(l, k, L.Link.ask_said(k), h, Be9.like(k, L.Link.ask_said(k), ask_said.is(k)))
+
+def out(x: L.Line, +l0: L.Link, +b: Bool, h: Ok(l0, L.Who.out{}, x)) -> Be9.On(l0, Out.link(L.Line.out(x, b))):
+  match x h:
+    case L.Line{+l, +rev, _, _} Tuple{+a, _}:
+      +o = {Bool.not(L.News.is_some(L.Side.news(L.Link.side(l, L.Who.out{})))) : Bool}
+      said.end(L.Puts.tell(rev, L.Said{Nil{}, Nil{}}), L.Rest.all(L.Link.rest(L.Link.main(l), l, b), o), l0, rest.all(L.Link.rest(L.Link.main(l), l, b), o, l0, Be9.then(l0, l, Rest.link(L.Link.rest(L.Link.main(l), l, b)), a, rest(L.Link.main(l), l, b))))
+
+# LAW: a message to the outside
+def out_of(+l0: L.Link, +b: Bool, +p: So(U32.is_lt(0, «S0»)), +lw: Low(l0)) -> Be9.On(l0, Out.link(L.Link.out_of(l0, b))):
+  +x = {L.Line{l0, Nil{}, L.Link.cap(l0), True{}} : L.Line}
+  +y = {L.Line.evict(x, L.Who.out{}) : L.Line}
+  out(L.Link.line(L.Who.out{}, y), l0, b, line(l0, L.Who.out{}, p, lw, y, {==}, evict(x, l0, L.Who.out{}, p, lw, Tuple{Be9.self(l0), {==}})))
+
+# The end of a role
+# -----------------
+
+def end.has(s: L.Side) -> {Be9.has(L.Side.end(s)) == Tr.Tree.none{} : L.Dict(U32)}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def none.goal(q: Ad, +j: U32) -> Data:
+  match q:
+    case Ad{_, +s, _, _}:
+      So(low(Tr.Tree.get(~U32, Tr.Tree.none{}, j), s))
+
+def none.each(+q: Ad, +h: Unit, +j: U32) -> none.goal(q, j):
+  match q:
+    case Ad{_, _, _, _}:
+      {==}
+
+def none.if(b: Bool, +s: U32) -> W.Unless(b, get.low(Tr.Tree.none{}, s)):
+  match b:
+    case True{}:
+      Unit{}
+    case False{}:
+      Ev.in(~Ad, ~(z => Unit), ~none.goal, ~none.each, Ad{Tr.Tree.none{}, s, 0, 0}, Unit{})
+
+# LAW: a role that ended
+def died(+l: L.Link, +w: L.Who) -> Be9.On(l, L.Link.died(l, w)):
+  +s = {L.Link.side(l, w) : L.Side}
+  +a = {L.Link.set(l, w, L.Side.end(s)) : L.Link}
+  +m = {L.Link.end_all(Tr.Tree.keys(~Unit, L.Side.work(s)), a) : L.Link}
+  +open = {L.Side.open(L.Link.side(m, w)) : L.Dict(U32)}
+  +b = {L.Link.close_all(L.Tickets.calls(Tr.Tree.keys(~U32, open), open), m) : L.Link}
+  +c = {L.Link.lose_all(L.Tickets.calls(Tr.Tree.keys(~U32, L.Side.keys(s)), L.Side.keys(s)), b) : L.Link}
+  Be9.then(l, c, L.Link.unheld_all(Tr.Tree.keys(~U32, L.View.has(L.Side.view(s))), c), Be9.then(l, b, c, Be9.then(l, m, b, Be9.then(l, a, m,
+      Be9.side(l, l, w, L.Side.end(s), Be9.self(l), (%Equal.sym(L.Dict(U32), Be9.has(L.Side.end(s)), Tr.Tree.none{}, end.has(s)) : Be9.Cells(Be9.bw(l), w, _); cells(w, l, Tr.Tree.none{}, none.if(«OUT», «SL»)))),
+      Be9.end_all(Tr.Tree.keys(~Unit, L.Side.work(s)), a)), Be9.close_all(L.Tickets.calls(Tr.Tree.keys(~U32, open), open), m)), Be9.lose_all(L.Tickets.calls(Tr.Tree.keys(~U32, L.Side.keys(s)), L.Side.keys(s)), b)), unheld_all(Tr.Tree.keys(~U32, L.View.has(L.Side.view(s))), c))
+
+# The begin
+# ---------
+
+def new.goal(q: Ad, +n: U32) -> Data:
+  match q:
+    case Ad{_, +s, _, _}:
+      So(Low.at(Be9.Bw{Tr.Tree.none{}, Tr.Tree.none{}, Tr.Tree.none{}, s}, n))
+
+def new.each(+q: Ad, +h: Unit, +n: U32) -> new.goal(q, n):
+  match q:
+    case Ad{_, _, _, _}:
+      {==}
+
+# LAW: a new link
+def new(+main: Bool, +cap: Nat, +slots: U32) -> Low(L.Link.new(main, cap, slots)):
+  Ev.in(~Ad, ~(z => Unit), ~new.goal, ~new.each, Ad{Tr.Tree.none{}, slots, 0, 0}, Unit{})
+
+# LAW: the word that waits for main names no cell
+def word.low(m: Maybe<&2, Ro.Say<L.Body>>, -f: R.Fix, +w: L.Who, +s: U32, h: Ln.Speaks(f, m)) -> So(«OUT» || Word.low(m, s)):
+  match m:
+    case None{}:
+      or.true(«OUT»)
+    case Some{Ro.Say.begin{_}}:
+      or.true(«OUT»)
+    case Some{Ro.Say.response{_}}:
+      or.true(«OUT»)
+    case Some{Ro.Say.submit{+c, +a}}:
+      Empty.absurd(So(«OUT» || Said.low(Ro.Say.submit{c, a}, s)), h)
+    case Some{Ro.Say.cancel{+c}}:
+      Empty.absurd(So(«OUT» || Said.low(Ro.Say.cancel{c}, s)), h)
+    case Some{Ro.Say.value{+c, +a}}:
+      Empty.absurd(So(«OUT» || Said.low(Ro.Say.value{c, a}, s)), h)
+    case Some{Ro.Say.local{+c}}:
+      Empty.absurd(So(«OUT» || Said.low(Ro.Say.local{c}, s)), h)
+    case Some{Ro.Say.evict{+ks}}:
+      Empty.absurd(So(«OUT» || Said.low(Ro.Say.evict{ks}, s)), h)
+    case Some{Ro.Say.welcome{+n}}:
+      Empty.absurd(So(«OUT» || Said.low(Ro.Say.welcome{n}, s)), h)
