@@ -18,6 +18,7 @@ import ./lanes_sees.bend as Se
 import ./lanes_now.bend as N
 import ./lanes_rest.bend as Re
 import ./lanes_rest_told.bend as Wo
+import ./lanes_rest_pieces.bend as Pi
 import ./lanes_boots_act.bend as Ac
 
 # These clauses read only control, and of the cells only what the lanes have there. The turn writes no word of a board, a bank, an epoch or a width (Re.Links.miss).
@@ -229,3 +230,118 @@ def read.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.S
 
 def read() -> Read.law():
   +g => +q => +s => +r => +e => +wd => +l => +rs => +ls => +gone => +cs => +cs2 => +u => +w => +st => miss => +o => +w0 => +ts => _ => +hw => +hr => h => read.of(g, l, rs, ls, gone, cs, u, w, q, s, r, e, wd, o, w0, ts, hw, other(r, hr), Wo.pre(g, l, rs, ls, gone, cs, cs2, u, w, st, miss), h)
+
+# The pages
+# ---------
+
+def Free(+i: Nat, +cs: S.Cells, +p: U32, +n: U32, +c: U32) -> Data:
+  Gc.And({S.Spaces.of(N.Cells.lanes(cs), 1n+i) == None{} : Maybe<&2, S.Space>}, Gc.Alt(Gc.Le(1n+U32.to_nat(n), 1n+i), N.Notes.have(N.Cells.notes(cs), N.Piece.spot(i, p, c))))
+
+def free.in(cs: S.Cells, +i: Nat, +p: U32, +n: U32, +c: U32, h: N.Piece.free(i, cs, p, n, c)) -> Free(i, cs, p, n, c):
+  match cs:
+    case S.Cells{_, _, _, _}:
+      h
+
+def free.out(cs: S.Cells, +i: Nat, +p: U32, +n: U32, +c: U32, h: Free(i, cs, p, n, c)) -> N.Piece.free(i, cs, p, n, c):
+  match cs:
+    case S.Cells{_, _, _, _}:
+      h
+
+def after.of(l: Nat, j: Nat, h: Gc.Le(1n+j, l)) -> {Nat.is_eq(l, j) == False{} : Bool}:
+  match l j h:
+    case 0n j no:
+      K.ff({Nat.is_eq(0n, j) == False{} : Bool}, no)
+    case 1n+_ 0n _:
+      {==}
+    case 1n+a 1n+b h:
+      after.of(a, b, h)
+
+# what holds of the lanes from 1 to k, which are before l
+def Before(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +cs2: S.Cells, +m: U32, +p: U32, +n: U32, +c: U32) -> Data:
+  Gc.And(Gc.And(N.Class.now(u, N.Prog.two(g)), N.Pieces.are(u, N.Prog.two(g), m, p, n, c)), Gc.And(Re.Cells.step(N.Prog.layout(g), l, rs, gone, cs, cs2), Re.Gone.right(l, g, gone, cs, u)))
+
+def note.if(+cs2: S.Cells, +gone: Re.Spots(), +i: Nat, +p: U32, +c: U32, h: Gc.Alt(Gc.Spots.has(N.Cells.notes(cs2), Pi.At(i, p, c), Pi.Size(c)), Gc.Spots.has(gone, Pi.At(i, p, c), Pi.Size(c))), no: Gc.Spots.has(gone, Pi.At(i, p, c), Pi.Size(c)) -> Empty) -> N.Notes.have(N.Cells.notes(cs2), N.Piece.spot(i, p, c)):
+  match h:
+    case Inl{a}:
+      Pi.has.have(N.Cells.notes(cs2), Pi.At(i, p, c), Pi.Size(c), a)
+    case Inr{a}:
+      Empty.absurd(N.Notes.have(N.Cells.notes(cs2), N.Piece.spot(i, p, c)), no(a))
+
+def Note(+cs: S.Cells, +i: Nat, +p: U32, +n: U32, +c: U32) -> Data:
+  Gc.Alt(Gc.Le(1n+U32.to_nat(n), 1n+i), N.Notes.have(N.Cells.notes(cs), N.Piece.spot(i, p, c)))
+
+def few.pages(+u: Mm.Buffers, +two: Nat, +c: U32, h: N.Class.now(u, two), k: S.Link.is(u, two, G.At.class(), c)) -> S.Yes(U32.is_lt(c, 4)):
+  match h:
+    case Tuple{+x, Tuple{a, b}}:
+      %Pi.same.word(u, two, G.At.class(), x, c, a, k) : S.Yes(U32.is_lt(_, 4))
+      b
+
+def note.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +cs2: S.Cells, +i: Nat, +m: U32, +p: U32, +n: U32, +c: U32, +hi: Gc.Le(2n+i, l), +cl: N.Class.now(u, N.Prog.two(g)), +cst: Re.Cells.step(N.Prog.layout(g), l, rs, gone, cs, cs2), +gr: Re.Gone.right(l, g, gone, cs, u), a: N.Pieces.are(u, N.Prog.two(g), m, p, n, c), h: Note(cs, i, p, n, c)) -> Note(cs2, i, p, n, c):
+  match a h:
+    case _ Inl{e}:
+      Inl{e}
+    case Inr{Tuple{_, e}} _:
+      Inl{(%Equal.sym(U32, n, 0, e) : Gc.Le(1n+U32.to_nat(_), 1n+i); K.le.of_zero(i))}
+    case Inl{Tuple{_, Tuple{+hp, Tuple{_, Tuple{+hk, _}}}}} Inr{x}:
+      Inr{note.if(cs2, gone, i, p, c, Pi.note(N.Prog.layout(g), l, rs, gone, cs, cs2, Pi.At(i, p, c), Pi.Size(c), cst, Pi.have.has(N.Cells.notes(cs), Pi.At(i, p, c), Pi.Size(c), x)), q => Pi.gone.not(l, g, gone, cs, u, i, p, c, Pi.Size(c), hi, few.pages(u, N.Prog.two(g), c, cl, hk), hp, hk, gr, q))}
+
+def Page(+x: U32, +e: U32, +i: Nat, +p: U32, +n: U32, +c: U32, -free: Data, +ms: Maybe<&2, S.Space>) -> Data:
+  Gc.Alt(Gc.And(Older(x, e), free), Gc.And(Gc.Alt(Gc.Le(1n+i, U32.to_nat(n)), {U32.and(x, 1) == 0 : U32}), Gc.And(Gc.Le(U32.to_nat(U32.and(U32.shrn(x, 5n), 2047)), N.Piece.pages(c)), Gc.Alt({ms == None{} : Maybe<&2, S.Space>}, Hp.Ex(S.Space, s => Gc.And({ms == Some{s} : Maybe<&2, S.Space>},
+    Gc.Le(N.Space.old(s), Nat.add(Nat.mul(U32.to_nat(U32.and(U32.shrn(x, 5n), 2047)), N.Page.words()), N.Spot.start(N.Piece.spot(i, p, c))))))))))
+
+def page.free(+x: U32, +e: U32, +i: Nat, +p: U32, +n: U32, +c: U32, -A: Data, -B: Data, +ms: Maybe<&2, S.Space>, f: A -> B, h: Page(x, e, i, p, n, c, A, ms)) -> Page(x, e, i, p, n, c, B, ms):
+  match h:
+    case Inl{Tuple{a, b}}:
+      Inl{(a, f(b))}
+    case Inr{a}:
+      Inr{a}
+
+def free(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +cs2: S.Cells, +i: Nat, +m: U32, +p: U32, +n: U32, +c: U32, +hi: Gc.Le(2n+i, l), +bf: Before(g, l, rs, ls, gone, cs, u, w, cs2, m, p, n, c), +same: {S.Spaces.of(N.Cells.lanes(cs), 1n+i) == S.Spaces.of(N.Cells.lanes(cs2), 1n+i) : Maybe<&2, S.Space>}, h: Free(i, cs, p, n, c)) -> Free(i, cs2, p, n, c):
+  match bf h:
+    case Tuple{Tuple{+cl, +a}, Tuple{+cst, +gr}} Tuple{x, y}:
+      ((%same : {_ == None{} : Maybe<&2, S.Space>}; x), note.of(g, l, rs, ls, gone, cs, u, w, cs2, i, m, p, n, c, hi, cl, cst, gr, a, y))
+
+def step.same(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +cs2: S.Cells, +i: Nat, +m: U32, +p: U32, +n: U32, +c: U32, +hi: Gc.Le(2n+i, l), bf: Before(g, l, rs, ls, gone, cs, u, w, cs2, m, p, n, c)) -> {S.Spaces.of(N.Cells.lanes(cs), 1n+i) == S.Spaces.of(N.Cells.lanes(cs2), 1n+i) : Maybe<&2, S.Space>}:
+  match bf:
+    case Tuple{_, Tuple{cst, _}}:
+      Pi.space(N.Prog.layout(g), l, rs, gone, cs, cs2, 1n+i, after.of(l, 1n+i, hi), cst)
+
+def lane.link.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +k: Nat, +q: U32, +x: U32, +v: Mm.Buffers, +hk: Gc.Le(1n+k, 64n), +hq: Wo.Named(q), +st: Wo.Pre(g, l, rs, ls, gone, cs, u, w), +a: S.View.of(u, k, N.Prog.two(g), v), b: S.Link.is(v, N.Prog.two(g), q, x), n: Hp.Ex(Mm.Buffers, y => S.View.of(w, k, N.Prog.two(g), y))) -> N.Lane.link(w, N.Prog.two(g), k, q, x):
+  match n:
+    case Tuple{+v2, +a2}:
+      (v2, (a2, Wo.link(g, l, rs, ls, gone, cs, u, w, k, v, v2, q, x, hk, hq, st, a, a2, b)))
+
+def lane.link(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +k: Nat, +q: U32, +x: U32, +hk: Gc.Le(1n+k, 64n), +hq: Wo.Named(q), +st: Wo.Pre(g, l, rs, ls, gone, cs, u, w), h: N.Lane.link(u, N.Prog.two(g), k, q, x)) -> N.Lane.link(w, N.Prog.two(g), k, q, x):
+  match h:
+    case Tuple{+v, Tuple{+a, b}}:
+      lane.link.of(g, l, rs, ls, gone, cs, u, w, k, q, x, v, hk, hq, st, a, b, Wo.view(g, l, rs, ls, gone, cs, u, w, k, v, hk, st, a))
+
+def page.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +cs2: S.Cells, +i: Nat, +b: U32, +e: U32, +m: U32, +p: U32, +n: U32, +c: U32, +x: U32, +hi: Gc.Le(2n+i, l), +bf: Before(g, l, rs, ls, gone, cs, u, w, cs2, m, p, n, c), h: Page(x, e, i, p, n, c, N.Piece.free(i, cs, p, n, c), S.Spaces.of(N.Cells.lanes(cs), 1n+i))) -> Page(x, e, i, p, n, c, N.Piece.free(i, cs2, p, n, c), S.Spaces.of(N.Cells.lanes(cs2), 1n+i)):
+  +same = step.same(g, l, rs, ls, gone, cs, u, w, cs2, i, m, p, n, c, hi, bf)
+  %same : Page(x, e, i, p, n, c, N.Piece.free(i, cs2, p, n, c), _)
+  page.free(x, e, i, p, n, c, N.Piece.free(i, cs, p, n, c), N.Piece.free(i, cs2, p, n, c), S.Spaces.of(N.Cells.lanes(cs), 1n+i), y => free.out(cs2, i, p, n, c, free(g, l, rs, ls, gone, cs, u, w, cs2, i, m, p, n, c, hi, bf, same, free.in(cs, i, p, n, c, y))), h)
+
+def page(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +cs2: S.Cells, +i: Nat, +b: U32, +e: U32, +m: U32, +p: U32, +n: U32, +c: U32, +hl: Gc.Le(1n+l, 64n), +hb: S.Yes(U32.is_lt(b, 2)), +hi: Gc.Le(2n+i, l), +bf: Before(g, l, rs, ls, gone, cs, u, w, cs2, m, p, n, c), +st: Wo.Pre(g, l, rs, ls, gone, cs, u, w), h: N.Board.pages(u, N.Prog.two(g), b, e, cs, p, n, c, i)) -> N.Board.pages(w, N.Prog.two(g), b, e, cs2, p, n, c, i):
+  match h:
+    case Tuple{+x, Tuple{a, r}}:
+      (x, (lane.link(g, l, rs, ls, gone, cs, u, w, 1n+i, Head(b), x, K.le.trans(2n+i, l, 64n, hi, less(l, hl)), head.told(b, hb), st, a), page.of(g, l, rs, ls, gone, cs, u, w, cs2, i, b, e, m, p, n, c, x, hi, bf, r)))
+
+def under(+i: Nat, +l: Nat, h: Gc.Alt({1n+i == 0n : Nat}, Gc.Le(2n+i, l))) -> Gc.Le(2n+i, l):
+  match h:
+    case Inl{e}:
+      K.ff(Gc.Le(2n+i, l), Equal.cong(Nat, Bool, x => Nat.is_eq(x, 0n), 1n+i, 0n, e))
+    case Inr{e}:
+      e
+
+def pages.of(k: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +cs2: S.Cells, +b: U32, +e: U32, +m: U32, +p: U32, +n: U32, +c: U32, +hl: Gc.Le(1n+l, 64n), +hb: S.Yes(U32.is_lt(b, 2)), +hk: Gc.Alt({k == 0n : Nat}, Gc.Le(1n+k, l)), +bf: Before(g, l, rs, ls, gone, cs, u, w, cs2, m, p, n, c), +st: Wo.Pre(g, l, rs, ls, gone, cs, u, w), h: N.Boards.pages(k, u, N.Prog.two(g), b, e, cs, p, n, c)) -> N.Boards.pages(k, w, N.Prog.two(g), b, e, cs2, p, n, c):
+  match k h:
+    case 0n _:
+      Unit{}
+    case 1n++i Tuple{a, r}:
+      +hi = under(i, l, hk)
+      (page(g, l, rs, ls, gone, cs, u, w, cs2, i, b, e, m, p, n, c, hl, hb, hi, bf, st, a), pages.of(i, g, l, rs, ls, gone, cs, u, w, cs2, b, e, m, p, n, c, hl, hb, Inr{K.le.trans(1n+i, 2n+i, l, K.le.succ(1n+i, 1n+i, K.le.refl(1n+i)), hi)}, bf, st, r))
+
+def pages(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +cs2: S.Cells, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +miss: Re.Links.miss(ls), +m: U32, +p: U32, +n: U32, +c: U32, +pa: N.Pieces.are(u, N.Prog.two(g), m, p, n, c), +cl: N.Class.now(u, N.Prog.two(g)), +k: Nat, +b: U32, +e: U32, +hk: Gc.Alt({k == 0n : Nat}, Gc.Le(1n+k, l)), +hb: S.Yes(U32.is_lt(b, 2)), h: N.Boards.pages(k, u, N.Prog.two(g), b, e, cs, p, n, c)) -> N.Boards.pages(k, w, N.Prog.two(g), b, e, cs2, p, n, c):
+  match st:
+    case Tuple{Tuple{+hl, _}, Tuple{_, Tuple{+cst, Tuple{Tuple{+gr, _}, _}}}}:
+      pages.of(k, g, l, rs, ls, gone, cs, u, w, cs2, b, e, m, p, n, c, hl, hb, hk, ((cl, pa), (cst, gr)), Wo.pre(g, l, rs, ls, gone, cs, cs2, u, w, st, miss), h)
