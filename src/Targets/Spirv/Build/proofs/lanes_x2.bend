@@ -49,34 +49,39 @@ def Grows() -> Data:
 # What does not change in a run
 # -----------------------------
 
-# run: the program in Flow, the input, the responses, and whether the driver is free of limits. Its blocks are those that the lanes run. b: at most so many steps of the host in a dispatch. pages: the most pages of a buffer
+# run: the program in Flow, the input, the responses, and whether the driver is free of limits. Its blocks are those that the lanes run. b: at most so many steps of the host in a dispatch
 type Fixed is Data:
-  Fixed{run: R.Run, g: N.Prog, x: Ss.Fix, b: Nat, most: U32, host: Sv.Spirv.Host}
+  Fixed{run: R.Run, g: N.Prog, x: Ss.Fix, b: Nat, host: Sv.Spirv.Host}
 
 def Fixed.run(z: Fixed) -> R.Run:
   match z:
-    case Fixed{r, _, _, _, _, _}:
+    case Fixed{r, _, _, _, _}:
       r
 
 def Fixed.g(z: Fixed) -> N.Prog:
   match z:
-    case Fixed{_, g, _, _, _, _}:
+    case Fixed{_, g, _, _, _}:
       g
 
 def Fixed.x(z: Fixed) -> Ss.Fix:
   match z:
-    case Fixed{_, _, x, _, _, _}:
+    case Fixed{_, _, x, _, _}:
       x
 
 def Fixed.b(z: Fixed) -> Nat:
   match z:
-    case Fixed{_, _, _, b, _, _}:
+    case Fixed{_, _, _, b, _}:
       b
 
 def Fixed.host(z: Fixed) -> Sv.Spirv.Host:
   match z:
-    case Fixed{_, _, _, _, _, h}:
+    case Fixed{_, _, _, _, h}:
       h
+
+def Run.q(r: R.Run) -> Fs.Prog:
+  match r:
+    case R.Run{q, _, _, _}:
+      q
 
 def Run.i(r: R.Run) -> T.Bytes():
   match r:
@@ -183,18 +188,20 @@ def Where(+z: Fixed, w: Pos) -> Data:
 def Fixed.two(z: Fixed) -> Nat:
   N.Prog.two(Fixed.g(z))
 
+# the most pages of a buffer
 def Fixed.most(z: Fixed) -> U32:
-  match z:
-    case Fixed{_, _, _, _, m, _}:
-      m
+  Sv.Spirv.Host.most(Fixed.host(z))
 
 def Fixed.driver(+z: Fixed) -> Br.Driver:
   Br.Driver{Run.free(Fixed.run(z)), Fixed.most(z)}
 
-# STAND-IN, link3 with lanesslice and lanesmajor: what is true of the program and of the host in the whole run. The host has the two modules of Build/group.bend, the marks are those of the blocks, the book is one that
-# the compiler takes, and Br.Driver.most is fewer than 65536
-def Fixed.fine(z: Fixed) -> Data:
+# STAND-IN, link3 with lanesslice and lanesmajor: the host has the two modules of Build/group.bend, the marks are those of the blocks, and the book is one that the compiler takes
+def Program(z: Fixed) -> Data:
   Unit
+
+# what is true of the program and of the host in the whole run. An address has 32 bits, so a buffer has fewer than 2^16 pages
+def Fixed.fine(+z: Fixed) -> Data:
+  Gc.And({Fs.Prog.blocks(Run.q(Fixed.run(z))) == Fixed.blocks(z) : S.Blocks()}, Gc.And(S.Yes(U32.is_lt(Fixed.most(z), 65536)), Program(z)))
 
 # STAND-IN for the state of the first module between two dispatches (lanesorder). said: the host has answered
 def First(said: Bool, k: Nat, +d: Br.Driver, o: Br.Says, +z: Fixed, +s: Fl.Step, +xs: Bs(), +bs: Mm.Buffers) -> Type:
