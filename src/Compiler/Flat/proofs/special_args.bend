@@ -132,7 +132,7 @@ def make.runs(pre: List<&2, Fl.Atom>, +k: List<&2, Word(8n)>, +p: Fs.Prog, +x: R
     case Con{+b, +rest}:
       vals.use(Fl.Atom.val(env, b), Fl.Atom.vals(env, rest), z => @+t: R.True(J.is_list(z)) -> @fin: (@+env2: Fl.Val -> @+b: Fl.Atom -> @+at: {Fl.Atom.val(env2, b) == Some{J.rev(z, us)} : Maybe<&2, Fl.Val>} -> N.Runs(p, x, n, q, Fl.State{Fl.Code.jump{Nt.Fn.tree(k), [b]}, env2, fs})) -> N.Runs(p, x, n, q, Fl.State{Make(k, Con{b, rest}, a, m), env, fs}), ws, e, v => r => i => j => t => fin =>
         Rk.step(p, x, n, q, Fl.State{Make(k, Con{b, rest}, a, m), env, fs}, Fl.State{Make(k, rest, Fl.Atom.loc{m}, 1n+m), Fl.Val.snoc(env, Fl.Val.con{v, us}), fs},
-          make.next(p, Make(k, rest, Fl.Atom.loc{m}, 1n+m), env, fs, a, b, us, v, i, at, K.and.l(Fl.Val.is_term(v), J.is_list(r), t)), Rk.ever.zero(x),
+          make.next(p, Make(k, rest, Fl.Atom.loc{m}, 1n+m), env, fs, a, b, us, v, i, at, K.and.l(Fl.Val.is_term(v), J.is_list(r), t)), {==}, Rk.ever.zero(x),
           make.runs(rest, k, p, x, n, q, fs, Fl.Val.snoc(env, Fl.Val.con{v, us}), r, Fl.Val.con{v, us}, Fl.Atom.loc{m}, 1n+m, vals.snoc(rest, env, Fl.Val.con{v, us}, r, j), K.and.r(Fl.Val.is_term(v), J.is_list(r), t),
             Tn.last.val(env, Fl.Val.con{v, us}, m, Equal.sym(Nat, Fl.Val.length(env), m, l)), Equal.trans(Nat, Fl.Val.length(Fl.Val.snoc(env, Fl.Val.con{v, us})), 1n+Fl.Val.length(env), 1n+m, Tk.snoc.length(env, Fl.Val.con{v, us}), Equal.cong(Nat, Nat, z => 1n+z, Fl.Val.length(env), m, l)),
             fin)))(t)(fin)

@@ -25,7 +25,7 @@ def Words() -> List<&2, Nt.Wd>:
   [Nt.Wd.num{0n}, Nt.Wd.num{0n}, Nt.Wd.nil{}, Nt.Wd.nil{}, Pointer(5n), Pointer(1n), Nt.Wd.nil{}]
 
 def Numbers() -> Re.Nums:
-  Re.Nums{Pl.Places.none(), Lb.Labels.none()}
+  Re.Nums{Pl.Places.none(), Lb.Labels.none(), Nil{}}
 
 # the halves of the words ws from the word i of the buffer on
 def Written(ws: List<&2, Nt.Wd>, +i: U32, d: Mm.Buffer) -> Mm.Buffer:

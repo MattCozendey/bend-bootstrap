@@ -12,7 +12,7 @@ import ./steps.bend as Sb
 import ./turns_live.bend as Tl
 
 def wasm() -> Sb.Main.block.law(~Tune.layout(), ~Tune.limits(), ~(r => Mb.Most(r))):
-  Mb.wasm((Rs.wasm(), (Rs.wasm(), (Rs.wasm(), Unit{}))), Tl.wasm.turns())
+  Mb.wasm((Rs.wasm(), (Rs.wasm(), (Rs.wasm(), Unit{}))), Tl.wasm.turns(False{}))
 
 def spirv() -> Sb.Main.block.law(~Stu.layout(), ~Stu.limits(), ~(r => Mb.Most(r))):
-  Mb.spirv((Rs.spirv(), (Rs.spirv(), (Rs.spirv(), Unit{}))), Tl.spirv.turns())
+  Mb.spirv((Rs.spirv(), (Rs.spirv(), (Rs.spirv(), Unit{}))), Tl.spirv.turns(False{}))

@@ -132,7 +132,7 @@ def Laws(+t: N.Turn, +d: M.Disp) -> Type:
   M.Open.law() & M.Lane.laws(M.Turn.w(t), t) & M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))) & M.Alone.laws(M.Disp.n(d)) & M.Apart.law() & M.Close.law()
 
 def Kept(+t: N.Turn, +d: M.Disp, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>) -> Type:
-  Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sigma<U32, e => N.State(M.Turn.next(t, e), u)>>
+  Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & (Sigma<U32, e => N.State(M.Turn.next(t, e), u)> & N.Question.now(u, M.Turn.two(t)))>
 
 def one.end(+a: Mm.Buffers, +b: Mm.Buffers, x: Maybe<&2, Mm.Buffers>, e: {x == Some{a} : Maybe<&2, Mm.Buffers>}, g: {x == Some{b} : Maybe<&2, Mm.Buffers>}) -> {a == b : Mm.Buffers}:
   Equal.cong(Maybe<&2, Mm.Buffers>, Mm.Buffers, z => Maybe.default(&2, Mm.Buffers, z, a), Some{a}, Some{b}, (%e : {_ == Some{b} : Maybe<&2, Mm.Buffers>}; g))
@@ -147,10 +147,15 @@ def marked(+t: N.Turn, +u: Mm.Buffers, +cl: Tl.Clean(u), h: Sigma<U32, e => Sigm
     case (+e, (+a, (means, +x))):
       (e, (a, (means.next(t, e, a, means), (%Equal.sym(Mm.Buffers, Mm.Buffers.settle(u), u, cl) : N.Between(M.Turn.next(t, e), a, _); x))))
 
-def ended(+t: N.Turn, +w0: Nat, +u: Mm.Buffers, +cl: Tl.Clean(u), close: M.Close.law(), +w1: Gc.Le(1n, M.Turn.w(t)), h: N.Mid(t, M.Turn.w(t), w0, u)) -> Sigma<U32, e => N.State(M.Turn.next(t, e), u)>:
+def asked(+t: N.Turn, +u: Mm.Buffers, +cl: Tl.Clean(u), h: Sigma<U32, e => Sigma<S.All, a => N.Means(t, a) & N.Between(M.Turn.next(t, e), a, u)>> & N.Question.now(u, M.Turn.two(t))) -> Sigma<U32, e => N.State(M.Turn.next(t, e), u)> & N.Question.now(u, M.Turn.two(t)):
+  match h:
+    case (x, k):
+      (marked(t, u, cl, x), k)
+
+def ended(+t: N.Turn, +w0: Nat, +u: Mm.Buffers, +cl: Tl.Clean(u), close: M.Close.law(), +w1: Gc.Le(1n, M.Turn.w(t)), h: N.Mid(t, M.Turn.w(t), w0, u)) -> Sigma<U32, e => N.State(M.Turn.next(t, e), u)> & N.Question.now(u, M.Turn.two(t)):
   match h:
     case (+a, (means, +x)):
-      marked(t, u, cl, close(t)(w0)(a)(u)(w1)(means)(x))
+      asked(t, u, cl, close(t)(w0)(a)(u)(w1)(means)(x))
 
 def closed(+t: N.Turn, +d: M.Disp, +w0: Nat, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, close: M.Close.law(), +w1: Gc.Le(1n, M.Turn.w(t)), g: Goal(G.Group.shader(), M.Vars(d), M.Disp.k(d), c, r, M.Disp.n(d), ls, Mm.Buffers.settle(bs), order),
   h: Ends(M.Disp.n(d), 0n, t, d, w0, Mm.Buffers.settle(bs))) -> Kept(t, d, bs, ls, c, r, order):
