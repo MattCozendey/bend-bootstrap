@@ -21,4 +21,4 @@ STATE (newest last)
    goes_on.bend (On.law): after a wake main starts in the same step, through other takes, give_up, clean and the start of role two. due*.bend: what stays until then (Due).
    Open in task 2: the number of steps for P5. It needs the pair step of L9; what gets less is the turns (sizes.bend), then the cells of the outside.
  3. Partner, the link's part: alone.bend has the statements. Proven: Rest.law, Idle.law, Offer.law (alone_link), Died.law (alone_died; silent, pend, pend_end: main waits for a call without an answer while calls of role two end). The text went to packet (L9).
- To repair when wip/packet is merged: its Link.taken ends the wait of the side too. So taken in marks_new, looks_new and due_told must go through rests, not only with_runs.
+ EXACT LENGTH: 98618ed3 (one commit on d5fb29a4, merged here). Who used Ne.Body.read uses Ro.Bytes.exact now. For a proof of Entries.read or Told.ask of a machine: the read gives Some{bs} with size(bs) == n, so Bytes.exact(Some{bs}, n) == Some{bs} by Nat.is_eq(n, n).

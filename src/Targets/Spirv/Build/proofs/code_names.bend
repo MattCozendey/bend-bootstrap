@@ -12,6 +12,7 @@ import ../../Code/impl.bend as Cd
 import ../../Code/proofs/extend.bend as Pf
 import ../impl.bend as Sb
 import ./rt_top_ok.bend as Rto
+import ../../Code/proofs/words_open.bend as Wop
 
 # Code names: every def home named by a Native function is found by Bodies.homes
 # ==============================================================================
@@ -163,6 +164,7 @@ def instrs.words.has(xs: List<&2, Cd.Instr>, +at: U32, +ks: List<&2, Cd.Word32>,
       +mw = Cd.Mode.words(m, Cd.Mode.words(l, Nil{}))
       +ks2 = List.reverse.go(&2, Cd.Word32, mw, ks)
       +next = Cd.Instrs.words(rest, U32.sub(U32.add(a2, Cd.Mode.size(l)), 4), ks2)
+      %Equal.sym(List<&2, Cd.Word32>, Cd.Instrs.words(Con{Cd.Instr{o, x, y, e, d}, rest}, at, ks), Cd.Modes.instr(m, l, Ma.Op.number(o), e, d, next), Wop.words.open(o, x, y, e, d, rest, at, ks)) : Boo.True(Ws.has(_, s, k))
       modes.instr.has(m, l, Ma.Op.number(o), e, d, next, s, k,
         Boo.or.case(Bool.or(Bool.or(Ref.has(x, s, k), Bool.or(Ref.has(y, s, k), W32.has(d, s, k))), Instrs.has(rest, s, k)), Ws.has(ks, s, k),
           Boo.True(Bool.or(W32.has(d, s, k), Ws.has(next, s, k))), h,

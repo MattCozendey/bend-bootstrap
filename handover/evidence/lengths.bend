@@ -1,3 +1,6 @@
+# CLOSED by the exact length (98618ed3): Entries.read and Last.is_right count a read only when it has the length of the message. This file is for the text before it
+# (base f60b5b8e), so it does not compile any longer: Body.read of nest.bend is Bytes.exact of role.bend now.
+#
 import Base
 import ../../src/Targets/shared/target.bend as T
 import ../../src/Shared/tree.bend as Tr
