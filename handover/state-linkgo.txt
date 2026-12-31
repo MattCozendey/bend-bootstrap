@@ -1,0 +1,8 @@
+Track linkgo: the coordinator always goes on. Split off from the track packet, which goes on with L7 and L9.
+Goal of the link proof: Pair.is_role (last def of src/Targets/Pair/nest.bend). Plan: handover/3b-pair/plan-proof.txt of the branch handover/2026-12-30, section 3. The older notes in handover/state-old.txt are those of packet.
+TASKS, in this order:
+ 1. P5 for the link: the size of a row and of a message that the link makes, as a bound from what came in and the slots (Due in role.bend: is_met, is_kept, with long and most); then: with the fuel that Due names, no step of the link comes short.
+ 2. P5: something is always done when it can be: as long as main is not at its end and no response is missing, some step of the pair gives a pulse to a role that can go on, or a row to the outside; so no state in which both wait for each other. If that is false for a reachable state, the counterexample is the most important report.
+ 3. Partner: what the link knows of the role beside it (that a role that died or gave up is replaced by "local" answers, and main goes on alone). Agree on the text with packet (session_01S71dGoQUGWmGKx47mZyDXP), who has L9.
+ Statement first for each, pushed, a few lines to me. link.bend of your base is the repaired one (a full supply stays full). Do not change link.bend, inv.bend or whole.bend yourself: tell me the reason.
+ A row clause may still be false on odd links: packet2 has a trial on random links in its handover folder (wip/packet2), about 500 seeds with 0 failures.
