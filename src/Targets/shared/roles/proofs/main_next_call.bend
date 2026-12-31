@@ -17,12 +17,14 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Select/proofs/join_end.bend as Je
 import ../../../../Compiler/Select/proofs/join_spec.bend as Js
 import ../../../../Compiler/Select/proofs/lanes_frames.bend as Fr
+import ../../../../Compiler/Select/proofs/lanes_path.bend as Lp
 import ../../../../Compiler/Select/proofs/lanes_spec.bend as L
 import ../../../../Compiler/Select/proofs/sim_round.bend as Rd
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/sim_then.bend as Tn
 import ../../../Pair/role.bend as Ro
 import ../../target.bend as Tg
+import ../../../Wasm/tuning.bend as Tune
 import ../cut.bend as Cu
 import ../main.bend as Ma
 import ../slots.bend as Sl
@@ -250,3 +252,118 @@ def after(+x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +cs: List<&2, Cu.Cu
   runs.to(x, gs, b, s, cs, q, run, p, n0, rs, t, o0, ws0, h0, fits, w, Pu.Place.more(p, 1n+k), Rc.Now.next(d0), Rc.Rows.push(js, rs0), o, ws, h, (%next.real(d0, rs0) : Sa.Run.at(run, Pu.Place.more(p, 1n+k), Ss.Call.step(bs, _)); at2),
     push.fine(js, cs, run, rs0, fine0), Equal.trans(List<&2, Th.Mine>, Sa.Rows.mines(Rc.Rows.push(js, rs0)), Sa.Rows.mines(rs0), Sa.Rows.mines(rs), push.mines(js, rs0), em),
     (%next.role(b, d0, rs0) : Sa.Call.at(x, _, o, ws, h); call), si, Ck.talks.more(t, p, 1n+k, runs.talks(x, gs, b, s, cs, q, run, p, n0, rs, t, o0, ws0, h0, w)))
+
+# the role makes the call d with m of its n steps left
+def Lands(+x: Ss.Fix, +gs: Cl.Funs(), +h0: Ss.Here, +d: Ss.Call, +n: Nat, +m: Nat, +e: Nt.Res) -> Data:
+  Gc.And(Rd.Fuel(n, 1n, m), Ss9.Is.call(gs, h0, x, d, m, e))
+
+def lands.on(+x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +w0: Tg.Bytes(), +i: Tg.Bytes(), +us: List<&2, Tg.Bytes()>, +p: Sa.Place, +n0: Sa.Now, +rs: Rows(), +t: Ro.Talk, +h0: Ss.Here, +fits: Sc.Fits(Si.Count(x), s), +c0: Ss.Call, +rs0: Rows(), +from: From(b, q, n0, rs, c0, rs0),
+  +fine0: Sa.Rows.fine(cs, Ro.Run{q, w0, i, us}, rs0), +r0: Runs(x, gs, b, s, cs, q, Ro.Run{q, w0, i, us}, p, n0, rs, t, h0), mr: Th.Mines.right(Ro.Run{q, w0, i, us}, Sa.Rows.mines(rs)), +d: Ss.Call, +n: Nat, +m: Nat, +e: Nt.Res, l: Lands(x, gs, h0, d, n, m, e), +d0: Ss.Call, +ed: {d == L.Call.over(d0, Sa.Rows.role(b, rs0)) : Ss.Call},
+  c: So.Comes(Js.Raw(q), Ss.Call.step(Js.Raw(q), L.Call.over(c0, Sa.Rows.real(rs0))), L.Call.over(d0, Sa.Rows.real(rs0)))) -> Sp.Main.goes(Sa.Role{x, gs, b, s, cs, q}, Ro.Run{q, w0, i, us}, t, Sp.Runs.far(p, n0, rs), 1n, n, e):
+  (_, +em) = from
+  (+fu, (+o, (+ws, (+h, (er, (nm, (ti, (al, (gd, +si))))))))) = l
+  (+k, (+u, (+g, +e2))) = c
+  +js = L.Call.frames(d0)
+  +call = {(%ed : Sa.Call.at(x, _, o, ws, h); (nm, (ti, (al, gd)))) : Sa.Call.at(x, L.Call.over(d0, Sa.Rows.role(b, rs0)), o, ws, h)}
+  +mines = {Equal.trans(List<&2, Th.Mine>, Sa.Rows.mines(Rc.Rows.push(js, rs0)), Sa.Rows.mines(rs0), Sa.Rows.mines(rs), push.mines(js, rs0), em) : {Sa.Rows.mines(Rc.Rows.push(js, rs0)) == Sa.Rows.mines(rs) : List<&2, Th.Mine>}}
+  (Pu.Place.more(p, 1n+k), (Rc.Now.next(d0), (Rc.Rows.push(js, rs0), (o, (ws, (h, (m, (er, (fu, (far(p, k, n0, rs, Rc.Now.next(d0), Rc.Rows.push(js, rs0)),
+    (after(x, gs, b, s, cs, q, w0, i, us, p, n0, rs, t, h0, fits, c0, rs0, from, fine0, d0, k, u, g, e2, o, ws, h, call, si, r0), (placed(d0, Rc.Rows.push(js, rs0)),
+      (%Equal.sym(List<&2, Th.Mine>, Sa.Rows.mines(Rc.Rows.push(js, rs0)), Sa.Rows.mines(rs), mines) : Th.Mines.right(Ro.Run{q, w0, i, us}, _); mr)))))))))))))
+
+def follows(+x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +w0: Tg.Bytes(), +i: Tg.Bytes(), +us: List<&2, Tg.Bytes()>, +p: Sa.Place, +n0: Sa.Now, +rs: Rows(), +t: Ro.Talk, +h0: Ss.Here, +fits: Sc.Fits(Si.Count(x), s), +c0: Ss.Call, +rs0: Rows(), +from: From(b, q, n0, rs, c0, rs0),
+  +fine0: Sa.Rows.fine(cs, Ro.Run{q, w0, i, us}, rs0), +r0: Runs(x, gs, b, s, cs, q, Ro.Run{q, w0, i, us}, p, n0, rs, t, h0), mr: Th.Mines.right(Ro.Run{q, w0, i, us}, Sa.Rows.mines(rs)), right: Vm.Right(Fs.Prog.blocks(q), Ss.Call.step(Fs.Prog.blocks(q), Sa.Now.on(n0, Sa.Rows.real(rs)))),
+  +d: Ss.Call, +n: Nat, +m: Nat, +e: Nt.Res, l: Lands(x, gs, h0, d, n, m, e), h: So.Follows(q, c0, d, Sa.Rows.role(b, rs0), Sa.Rows.real(rs0))) -> Sp.Main.goes(Sa.Role{x, gs, b, s, cs, q}, Ro.Run{q, w0, i, us}, t, Sp.Runs.far(p, n0, rs), 1n, n, e):
+  match h:
+    case Inl{Tuple{+k, +a}}:
+      +ef = K.p2.fst({Ss.Call.step(Fs.Prog.blocks(q), Sa.Now.on(n0, Sa.Rows.real(rs))) == Ss.Call.step(Fs.Prog.blocks(q), L.Call.over(c0, Sa.Rows.real(rs0))) : Fl.Step}, {Sa.Rows.mines(rs0) == Sa.Rows.mines(rs) : List<&2, Th.Mine>}, from)
+      Empty.absurd(Sp.Main.goes(Sa.Role{x, gs, b, s, cs, q}, Ro.Run{q, w0, i, us}, t, Sp.Runs.far(p, n0, rs), 1n, n, e), right(k)(
+        (%Equal.sym(Fl.Step, Ss.Call.step(Fs.Prog.blocks(q), Sa.Now.on(n0, Sa.Rows.real(rs))), Ss.Call.step(Fs.Prog.blocks(q), L.Call.over(c0, Sa.Rows.real(rs0))), ef) : {Fl.State.run(k, Fs.Prog.blocks(q), _) == Fl.Step.wrong{} : Fl.Step}; a)))
+    case Inr{Tuple{+d0, Tuple{+ed, +c}}}:
+      lands.on(x, gs, b, s, cs, q, w0, i, us, p, n0, rs, t, h0, fits, c0, rs0, from, fine0, r0, mr, d, n, m, e, l, d0, ed, c)
+
+# A value that goes through a frame at once
+# -----------------------------------------
+
+def no.path(-G: Type, i: Nat, -v: Fl.Val, +bs: M.Bs(), +fs: M.Fs(), a: Ss.Above(i, bs, Fl.Step.done{v}, fs)) -> G:
+  match i:
+    case 0n:
+      Empty.absurd(G, a)
+    case 1n+_:
+      Empty.absurd(G, a)
+
+def Is.eval(c: Fl.Code) -> Data:
+  match c:
+    case Fl.Code.eval{_}:
+      Unit
+    case _:
+      Empty
+
+def State.code(s: Fl.State) -> Fl.Code:
+  match s:
+    case Fl.State{c, _, _}:
+      c
+
+def Step.is(t: Fl.Step, d: Fl.Code) -> Fl.Code:
+  match t:
+    case Fl.Step.next{s}:
+      State.code(s)
+    case _:
+      d
+
+# no call comes from the code that is stuck
+def stuck.calls(-G: Type, s: Fl.State, +d: Ss.Call, +c: {State.code(s) == Fl.Code.stuck{} : Fl.Code}, h: Tn.Ends.in(s, d)) -> G:
+  match s h:
+    case Fl.State{+k, +e, +fs} Inl{t}:
+      K.none.some(Ss.Call, G, d, (%c : {Ss.Tail.call(Fl.State{_, e, fs}) == Some{d} : Maybe<&2, Ss.Call>}; t))
+    case Fl.State{+k, +e, +fs} Inr{Tuple{+v, Tuple{+js, Tuple{e1, _}}}}:
+      Empty.absurd(G, (%Equal.trans(Fl.Code, Fl.Code.eval{Fl.Atom.loc{0n}}, k, Fl.Code.stuck{}, Equal.sym(Fl.Code, k, Fl.Code.eval{Fl.Atom.loc{0n}}, Equal.cong(Fl.State, Fl.Code, z => State.code(z), Fl.State{k, e, fs}, Tn.Eval.state(v, js), e1)), c) : Is.eval(_); Unit{}))
+
+def join.path(-G: Type, i: Nat, +bs: M.Bs(), +e: Fl.Val, +fs: M.Fs(), +js: M.Fs(), +s: Fl.State, +d: Ss.Call, q: {Fl.State.run(i, bs, Fl.Step.next{Fl.State{Fl.Code.stuck{}, e, fs}}) == Fl.Step.next{s} : Fl.Step}, a: Ss.Above(i, bs, Fl.Step.next{Fl.State{Fl.Code.stuck{}, e, fs}}, js), h: Tn.Ends.in(s, d)) -> G:
+  match i:
+    case 0n:
+      stuck.calls(G, s, d, Equal.cong(Fl.Step, Fl.Code, z => Step.is(z, Fl.Code.stuck{}), Fl.Step.next{s}, Fl.Step.next{Fl.State{Fl.Code.stuck{}, e, fs}}, Equal.sym(Fl.Step, Fl.Step.next{Fl.State{Fl.Code.stuck{}, e, fs}}, Fl.Step.next{s}, q)), h)
+    case 1n+(+k):
+      (_, a2) = a
+      Lp.no.stuck(G, k, bs, js, a2)
+
+# the call c0 gave v to the frames of rs0
+def hands(~limits: Cfg.Limits, rs0: Rows(), +x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +w0: Tg.Bytes(), +i: Tg.Bytes(), +us: List<&2, Tg.Bytes()>, +p: Sa.Place, +n0: Sa.Now, +rs: Rows(), +t: Ro.Talk, +h0: Ss.Here, +fits: Sc.Fits(Si.Count(x), s), +ok: Je.Ok(q), +has: Rc.Has(Js.New(~limits, q), Ss.Fix.bs(x)), +j: Rw.Has.join(Ss.Fix.bs(x), b),
+  +v: Fl.Val, +from: From(b, q, n0, rs, Ss.Call.done{v}, rs0), +fine0: Sa.Rows.fine(cs, Ro.Run{q, w0, i, us}, rs0), +r0: Runs(x, gs, b, s, cs, q, Ro.Run{q, w0, i, us}, p, n0, rs, t, h0), mr: Th.Mines.right(Ro.Run{q, w0, i, us}, Sa.Rows.mines(rs)), right: Vm.Right(Fs.Prog.blocks(q), Ss.Call.step(Fs.Prog.blocks(q), Sa.Now.on(n0, Sa.Rows.real(rs)))),
+  +d: Ss.Call, +n: Nat, +m: Nat, +e: Nt.Res, l: Lands(x, gs, h0, d, n, m, e), h: So.Steps(Ss.Fix.bs(x), Ss.Call.done{v}, d, Sa.Rows.role(b, rs0))) -> Sp.Main.goes(Sa.Role{x, gs, b, s, cs, q}, Ro.Run{q, w0, i, us}, t, Sp.Runs.far(p, n0, rs), 1n, n, e):
+  match rs0 h:
+    case Nil{} Tuple{+k, Tuple{+s1, Tuple{Tuple{_, +a}, _}}}:
+      no.path(Sp.Main.goes(Sa.Role{x, gs, b, s, cs, q}, Ro.Run{q, w0, i, us}, t, Sp.Runs.far(p, n0, rs), 1n, n, e), k, v, Ss.Fix.bs(x), Nil{}, a)
+    case Con{Sa.Row{Fl.Frame{+f, +vs}, None{}}, +rest} +h:
+      follows(x, gs, b, s, cs, q, w0, i, us, p, n0, rs, t, h0, fits, Ss.Call.block{f, Fl.Way.frame{}, Fl.Val.con{v, vs}, Nil{}}, rest, from, fine0, r0, mr, right, d, n, m, e, l,
+        So.steps.block(~limits, q, Ss.Fix.bs(x), f, Fl.Way.frame{}, Fl.Val.con{v, vs}, Nil{}, d, Sa.Rows.role(b, rest), Sa.Rows.real(rest), (ok, (has, Rc.rows.none(b, rest))), h))
+    case Con{Sa.Row{+f, Some{Sa.Held{+g, +pa, +k1, +o1, +m1}}}, +rest} Tuple{+k, Tuple{+s1, Tuple{Tuple{+q1, +a}, +e1}}}:
+      +fs = {Con{f, Sa.Rows.role(b, rest)} : M.Fs()}
+      +ev = {Fl.Val.con{v, Fl.Val.con{Sa.Fun.val(g), Fl.Val.nil{}}} : Fl.Val}
+      join.path(Sp.Main.goes(Sa.Role{x, gs, b, s, cs, q}, Ro.Run{q, w0, i, us}, t, Sp.Runs.far(p, n0, rs), 1n, n, e), k, Ss.Fix.bs(x), ev, fs, fs, s1, d,
+        (%j : {Fl.State.run(k, Ss.Fix.bs(x), Fl.Step.enter(_, Fl.Way.frame{}, ev, fs)) == Fl.Step.next{s1} : Fl.Step}; q1), (%j : Ss.Above(k, Ss.Fix.bs(x), Fl.Step.enter(_, Fl.Way.frame{}, ev, fs), Ss.Step.frames(Fl.Step.enter(_, Fl.Way.frame{}, ev, fs))); a), e1)
+
+def Go.done(c: Ss.Call) -> Data:
+  {Is.done(c) == False{} : Bool}
+
+# FACT: after steps of Flow the main goes on
+def goes(~limits: Cfg.Limits, +x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +w0: Tg.Bytes(), +i: Tg.Bytes(), +us: List<&2, Tg.Bytes()>, +p: Sa.Place, +n0: Sa.Now, +rs: Rows(), +t: Ro.Talk, +h0: Ss.Here, +fits: Sc.Fits(Si.Count(x), s), +ok: Je.Ok(q), +has: Rc.Has(Js.New(~limits, q), Ss.Fix.bs(x)), +j: Rw.Has.join(Ss.Fix.bs(x), b),
+  +c0: Ss.Call, +rs0: Rows(), +nd: Go.done(c0), +from: From(b, q, n0, rs, c0, rs0), +fine0: Sa.Rows.fine(cs, Ro.Run{q, w0, i, us}, rs0), +r0: Runs(x, gs, b, s, cs, q, Ro.Run{q, w0, i, us}, p, n0, rs, t, h0), mr: Th.Mines.right(Ro.Run{q, w0, i, us}, Sa.Rows.mines(rs)), right: Vm.Right(Fs.Prog.blocks(q), Ss.Call.step(Fs.Prog.blocks(q), Sa.Now.on(n0, Sa.Rows.real(rs)))),
+  +d: Ss.Call, +n: Nat, +m: Nat, +e: Nt.Res, l: Lands(x, gs, h0, d, n, m, e), +st: So.Steps(Ss.Fix.bs(x), c0, d, Sa.Rows.role(b, rs0)), h: So.Follow(q, c0, d, Sa.Rows.role(b, rs0), Sa.Rows.real(rs0))) -> Sp.Main.goes(Sa.Role{x, gs, b, s, cs, q}, Ro.Run{q, w0, i, us}, t, Sp.Runs.far(p, n0, rs), 1n, n, e):
+  match h:
+    case Inr{+f}:
+      follows(x, gs, b, s, cs, q, w0, i, us, p, n0, rs, t, h0, fits, c0, rs0, from, fine0, r0, mr, right, d, n, m, e, l, f)
+    case Inl{Tuple{+v, Inl{+a}}}:
+      K.ft(Sp.Main.goes(Sa.Role{x, gs, b, s, cs, q}, Ro.Run{q, w0, i, us}, t, Sp.Runs.far(p, n0, rs), 1n, n, e), (%a : Go.done(_); nd))
+    case Inl{Tuple{+v, Inr{+a}}}:
+      +ef = {K.p2.fst({Ss.Call.step(Fs.Prog.blocks(q), Sa.Now.on(n0, Sa.Rows.real(rs))) == Ss.Call.step(Fs.Prog.blocks(q), L.Call.over(c0, Sa.Rows.real(rs0))) : Fl.Step}, {Sa.Rows.mines(rs0) == Sa.Rows.mines(rs) : List<&2, Th.Mine>}, from) :
+        {Ss.Call.step(Fs.Prog.blocks(q), Sa.Now.on(n0, Sa.Rows.real(rs))) == Ss.Call.step(Fs.Prog.blocks(q), L.Call.over(c0, Sa.Rows.real(rs0))) : Fl.Step}}
+      +em = {K.p2.snd({Ss.Call.step(Fs.Prog.blocks(q), Sa.Now.on(n0, Sa.Rows.real(rs))) == Ss.Call.step(Fs.Prog.blocks(q), L.Call.over(c0, Sa.Rows.real(rs0))) : Fl.Step}, {Sa.Rows.mines(rs0) == Sa.Rows.mines(rs) : List<&2, Th.Mine>}, from) : {Sa.Rows.mines(rs0) == Sa.Rows.mines(rs) : List<&2, Th.Mine>}}
+      hands(~limits, rs0, x, gs, b, s, cs, q, w0, i, us, p, n0, rs, t, h0, fits, ok, has, j, v,
+        (Equal.trans(Fl.Step, Ss.Call.step(Fs.Prog.blocks(q), Sa.Now.on(n0, Sa.Rows.real(rs))), Ss.Call.step(Fs.Prog.blocks(q), L.Call.over(c0, Sa.Rows.real(rs0))), Ss.Call.step(Fs.Prog.blocks(q), L.Call.over(Ss.Call.done{v}, Sa.Rows.real(rs0))), ef, So.pass.on(Fs.Prog.blocks(q), c0, Ss.Call.done{v}, Sa.Rows.real(rs0), a)), em),
+        fine0, r0, mr, right, d, n, m, e, l, So.steps.pass(Ss.Fix.bs(x), c0, Ss.Call.done{v}, d, Sa.Rows.role(b, rs0), So.pass.on(Ss.Fix.bs(x), c0, Ss.Call.done{v}, Sa.Rows.role(b, rs0), a), st))
+
+# with the limits of a target, so that the solver sees it
+def wasm.goes(+x: Ss.Fix, +gs: Cl.Funs(), +b: Nat, +s: Sl.Slots, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +w0: Tg.Bytes(), +i: Tg.Bytes(), +us: List<&2, Tg.Bytes()>, +p: Sa.Place, +n0: Sa.Now, +rs: Rows(), +t: Ro.Talk, +h0: Ss.Here, +fits: Sc.Fits(Si.Count(x), s), +ok: Je.Ok(q), +has: Rc.Has(Js.New(~Tune.limits(), q), Ss.Fix.bs(x)), +j: Rw.Has.join(Ss.Fix.bs(x), b),
+  +c0: Ss.Call, +rs0: Rows(), +nd: Go.done(c0), +from: From(b, q, n0, rs, c0, rs0), +fine0: Sa.Rows.fine(cs, Ro.Run{q, w0, i, us}, rs0), +r0: Runs(x, gs, b, s, cs, q, Ro.Run{q, w0, i, us}, p, n0, rs, t, h0), mr: Th.Mines.right(Ro.Run{q, w0, i, us}, Sa.Rows.mines(rs)), right: Vm.Right(Fs.Prog.blocks(q), Ss.Call.step(Fs.Prog.blocks(q), Sa.Now.on(n0, Sa.Rows.real(rs)))),
+  +d: Ss.Call, +n: Nat, +m: Nat, +e: Nt.Res, l: Lands(x, gs, h0, d, n, m, e), +st: So.Steps(Ss.Fix.bs(x), c0, d, Sa.Rows.role(b, rs0)), h: So.Follow(q, c0, d, Sa.Rows.role(b, rs0), Sa.Rows.real(rs0))) -> Sp.Main.goes(Sa.Role{x, gs, b, s, cs, q}, Ro.Run{q, w0, i, us}, t, Sp.Runs.far(p, n0, rs), 1n, n, e):
+  goes(~Tune.limits(), x, gs, b, s, cs, q, w0, i, us, p, n0, rs, t, h0, fits, ok, has, j, c0, rs0, nd, from, fine0, r0, mr, right, d, n, m, e, l, st, h)
