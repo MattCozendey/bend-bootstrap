@@ -64,11 +64,11 @@ def Here.top(h: Given) -> Nat:
     case Given{Ss.Here{_, r, _, _, _}, _, _}:
       Gc.Regs.hp(r)
 
-# Rt.split has its words, and the words at a are past them
+# Rt.split has its words, and the words at a are none of them
 def Ok(+x: Ss.Fix, h: Given) -> Data:
   match h:
-    case Given{+h0, +a, _}:
-      Gc.And(Ss.Here.live(x, h0), Gc.And(Ds.Here.spare(x, h0), Ds.Here.past(h0, a)))
+    case Given{+h0, +a, +k}:
+      Gc.And(Ss.Here.live(x, h0), Gc.And(Ds.Here.spare(x, h0), Ds.Here.apart(h0, a, k)))
 
 # what the cells of h hold in the memory m, they hold in the memory n, and the words at a stay
 def Same(h: Given, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>) -> Data:
@@ -102,6 +102,27 @@ def place.four(+l: Nat) -> Gc.Le(Nat.add(2n, Rt.Bottom.frame()), Nat.add(l, Plac
 
 def past.of(+hp: Nat, +a: Nat, h: Gc.Le(Nat.add(Nu.n32(), hp), a)) -> Gc.Le(hp, a):
   L.lin([hp, a], L.V{0n}, L.V{1n}, [L.F{L.P{L.C{Nu.n32()}, L.V{0n}}, L.V{1n}}], (h, Unit{}), {==})
+
+# the k words at a are apart from those that a run writes from hp on (Ds.Here.apart)
+def Far(+hp: Nat, +a: Nat, +k: Nat) -> Data:
+  Gc.Alt(Gc.Le(Nat.add(Fl.Split.room(), hp), a), Gc.And(Gc.Le(24n, a), Gc.Le(Nat.add(k, a), hp)))
+
+def far.low(+hp: Nat, +a: Nat, -k: Nat, +low: Gc.Le(Nu.n24(), hp), far: Far(hp, a, k)) -> Gc.Le(Nu.n24(), a):
+  match far:
+    case Inl{p}:
+      K.le.trans(Nu.n24(), hp, a, low, past.of(hp, a, p))
+    case Inr{q}:
+      (l, _) = q
+      l
+
+# such a run writes the words from hp to hc
+def far.side(+hp: Nat, +hc: Nat, +a: Nat, +k: Nat, nd: Gc.Le(hc, Nat.add(Nu.n32(), hp)), far: Far(hp, a, k)) -> Gc.Alt(Gc.Le(Nat.add(k, a), hp), Gc.Le(hc, a)):
+  match far:
+    case Inl{p}:
+      Inr{K.le.trans(hc, Nat.add(Nu.n32(), hp), a, nd, p)}
+    case Inr{q}:
+      (_, l) = q
+      Inl{l}
 
 # the cells start at 24 or later, and so does hp
 def start.low(+y: Rt.Layout, fine: Gc.Layout.fine(y)) -> Gc.Le(Nu.n24(), Rt.Layout.start(y)):
@@ -140,7 +161,7 @@ def at.end(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +r:
   end.low(y, layout, q, max, r, g, new, old, live0, spare)
 
 def fill.at(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m0: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +a: Nat, +k: Nat, +live0: Hp.Live(y, q, max, r, g, new, old),
-  +spare: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r)), +far: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), a), +m: List<&2, Nt.Wd>, +e: Nat, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +few: Gc.Le(1n+Fl.Val.length(vs), 15n), +u: Fl.Val, +v: Nt.Wd, +hv: Ah.Holds(Re.Tree.of(u), m, new, old, v),
+  +spare: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r)), +far: Far(Gc.Regs.hp(r), a, k), +m: List<&2, Nt.Wd>, +e: Nat, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +few: Gc.Le(1n+Fl.Val.length(vs), 15n), +u: Fl.Val, +v: Nt.Wd, +hv: Ah.Holds(Re.Tree.of(u), m, new, old, v),
   +live: Hp.Live(y, q, max, Hp.Regs.at(r, e), g, new, old), +flats: Ah.Flats(m, max), +same0: Same(Given{Ss.Here{m0, r, g, new, old}, a, k}, m0, m), +hl: Ah.Holds.list(Re.Val.tree(vs, True{}), m, new, old, Place())) -> Fill(Ss.Fix{y, q, max, st, ps}, Given{Ss.Here{m0, r, g, new, old}, a, k}, m, e, vs, u, v):
   +h = {Given{Ss.Here{m0, r, g, new, old}, a, k} : Given}
   +l = Fl.Val.length(vs)
@@ -152,7 +173,7 @@ def fill.at(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +s
   +low = place.low(l, few)
   +ap = cells.low(y, layout, r, new, old, b, low, fit)
   +own = Ah.put(m, new, old, [v], b, place.four(l), L.fst(Hp.Spots.apart(new, b, 1n), Hp.Spots.apart(old, b, 1n), ap), L.snd(Hp.Spots.apart(new, b, 1n), Hp.Spots.apart(old, b, 1n), ap))
-  +hp1 = K.le.trans(Nu.n24(), Gc.Regs.hp(r), a, hp.low(y, layout, r, new, old, fit), past.of(Gc.Regs.hp(r), a, far))
+  +hp1 = far.low(Gc.Regs.hp(r), a, k, hp.low(y, layout, r, new, old, fit), far)
   +own2 = {(own, M.put.high([v], k, m, b, a, K.le.trans(1n+b, Nu.n24(), a, low, hp1))) : Same(h, m, n)}
   +same = M.put.low([v], Gc.Tree.count(xs), m, b, Place(), (%Equal.sym(Nat, Gc.Tree.count(xs), l, Rf.tree.count(vs, good)) : Gc.Le(Nat.add(_, Place()), b); K.le.refl(b)))
   (Hp.store(y, q, max, m, r1, g, new, old, live, b, v, M.lt.of(b, Gc.Regs.end(r1), K.le.trans(1n+b, Nu.n24(), Gc.Regs.end(r1), low, at.end(y, layout, q, max, r, e, g, new, old, live0, spare, live))), Rk.not.flat(b, place.four(l))),
@@ -493,7 +514,7 @@ def fields.low(+l: Nat, +few: Gc.Le(l, 15n), +hp: Nat, +low: Gc.Le(Nu.n24(), hp)
   L.lin([l, hp], L.P{L.V{0n}, L.C{8n}}, L.V{1n}, [L.F{L.V{0n}, L.C{15n}}, L.F{L.C{Nu.n24()}, L.V{1n}}], (few, (low, Unit{})), {==})
 
 def gone.pair(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m0: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +a: Nat, +k: Nat, +live0: Hp.Live(y, q, max, r, g, new, old),
-  +spare: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r)), +far: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), a), +m: List<&2, Nt.Wd>, +same0: Same(Given{Ss.Here{m0, r, g, new, old}, a, k}, m0, m), +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +few: Gc.Le(Fl.Val.length(vs), 15n), +hl: Ah.Holds.list(Re.Val.tree(vs, True{}), m, new, old, Place()),
+  +spare: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r)), +far: Far(Gc.Regs.hp(r), a, k), +m: List<&2, Nt.Wd>, +same0: Same(Given{Ss.Here{m0, r, g, new, old}, a, k}, m0, m), +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +few: Gc.Le(Fl.Val.length(vs), 15n), +hl: Ah.Holds.list(Re.Val.tree(vs, True{}), m, new, old, Place()),
   +k2: List<&2, Word(8n)>, +vs2: Fl.Val, +n: Nat, +r0: Nt.Res, +t: Nt.Wd, c: Ss.Here, +e1: {r0 == Nt.Res.ret{t, Ss.Here.state(c)} : Nt.Res}, +ln1: Rl.Linked(Ss.Fix{y, q, max, st, ps}, 0n, Ss.Here{m, Hp.Regs.at(r, Gc.Regs.hp(r)), g, new, old}, c, Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k2}, Fl.Val.chain(vs2)}, t)) ->
   Gone(Ss.Fix{y, q, max, st, ps}, Given{Ss.Here{m0, r, g, new, old}, a, k}, vs, k2, vs2, Rs.Split.steps(Ss.Fix{y, q, max, st, ps}), n, r0):
   match c ln1:
@@ -510,7 +531,7 @@ def gone.pair(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, 
       +live3 = Hp.up(y, layout, q, max, r, g, new, old, live0, hc, low2, most)
       +kn = Rl.keeps.narrow(m, new, old, mc, nc, oc, ka)
       +fit = Wr.live.fit(y, q, max, r, g, new, old, live0)
-      +own = {(kn, Rl.wrote.words(m, mc, hp, hc, wr2, a, k, Inr{K.le.trans(hc, Nat.add(Nu.n32(), hp), a, nd2, far)})) : Same(h, m, mc)}
+      +own = {(kn, Rl.wrote.words(m, mc, hp, hc, wr2, a, k, far.side(hp, hc, a, k, nd2, far))) : Same(h, m, mc)}
       +same = Rl.wrote.words(m, mc, hp, hc, wr2, Place(), Gc.Tree.count(xs), Inl{(%Equal.sym(Nat, Gc.Tree.count(xs), Fl.Val.length(vs), Rf.tree.count(vs, good)) : Gc.Le(Nat.add(_, Place()), hp); fields.low(Fl.Val.length(vs), few, hp, hp.low(y, layout, r, new, old, fit)))})
       +end = L.snd(Gc.Le(4n, Gc.Regs.end(r)), Gc.Le(Hp.Regs.most(y, r), Gc.Regs.end(r)), Ce.end.of(y, layout, r, new, old, fit))
       Inr{(t, (mc, (hc, (Equal.trans(Nt.Res, r0, Nt.Res.ret{t, Hp.State.of(mc, rc, gc)}, Nt.Res.ret{t, Hp.State.of(mc, Hp.Regs.at(r, hc), g)}, e1, Rf.state.at(t, mc, rc, gc, Hp.Regs.at(r, hc), g, e4, eg)),
@@ -518,7 +539,7 @@ def gone.pair(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, 
           ((%Rk.at.hp(r, hp) : Rl.Links(Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k2}, Fl.Val.chain(vs2)}, t, mc, new, old, _, hc); links), (%Gr.live.pages(y, q, max, r, g, new, old, live0) : Gc.Le(hc, _); K.le.trans(hc, Hp.Regs.most(y, r), Gc.Regs.end(r), most, end))))))))}
 
 def gone.at(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m0: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +a: Nat, +k: Nat, +live0: Hp.Live(y, q, max, r, g, new, old),
-  +spare: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r)), +far: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), a), +m: List<&2, Nt.Wd>, +same0: Same(Given{Ss.Here{m0, r, g, new, old}, a, k}, m0, m), +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +few: Gc.Le(Fl.Val.length(vs), 15n), +hl: Ah.Holds.list(Re.Val.tree(vs, True{}), m, new, old, Place()),
+  +spare: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r)), +far: Far(Gc.Regs.hp(r), a, k), +m: List<&2, Nt.Wd>, +same0: Same(Given{Ss.Here{m0, r, g, new, old}, a, k}, m0, m), +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +few: Gc.Le(Fl.Val.length(vs), 15n), +hl: Ah.Holds.list(Re.Val.tree(vs, True{}), m, new, old, Place()),
   +k2: List<&2, Word(8n)>, +vs2: Fl.Val, +n: Nat, +r0: Nt.Res, c1: Rs.Chained(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, Hp.Regs.at(r, Gc.Regs.hp(r)), g, new, old}, k2, vs2, Rs.Split.steps(Ss.Fix{y, q, max, st, ps}), n, r0)) -> Gone(Ss.Fix{y, q, max, st, ps}, Given{Ss.Here{m0, r, g, new, old}, a, k}, vs, k2, vs2, Rs.Split.steps(Ss.Fix{y, q, max, st, ps}), n, r0):
   match c1:
     case Inl{s}:
