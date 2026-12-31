@@ -3,7 +3,7 @@
 #
 # Each law of a stretch (steps.bend) is proven with a number of steps of its own. The step of a helper (helper_step.bend) takes one number for all. LEMMA next.up: what a
 # stretch comes to in b steps it comes to in c, when c is not less. So All, the sum of the numbers, is right for each. FACT source: all laws of the stretches with All, as
-# often as asked, from Turns.live of never_live.bend, which gives Never.law and Kinds.law.
+# often as asked, from Turns.live of never_live.bend with the kinds, which gives Kinds.law. turns_live.bend has Never.law.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -29,6 +29,7 @@ import ./enter_law.bend as El
 import ./fun_next.bend as Fu
 import ./next_law.bend as Nl
 import ./never_live.bend as Nl2
+import ./turns_live.bend as Tl
 import ./kinds_live.bend as Kd
 import ./hook_law.bend as Hk
 import ./work_block.bend as Wk
@@ -174,23 +175,23 @@ def many(n: Nat) -> Ch.Many(~Tune.layout(), ~Tune.limits(), ~All, n):
 # As often as asked
 # -----------------
 
-# what is left of the source program (never_live.bend), with the kinds of the values and without
+# what is left of the source program (never_live.bend): the kinds of the values
 def Alive() -> Type:
-  @+kd: Bool -> Nl2.Turns.live(~Tune.limits(), kd)
+  Nl2.Turns.live(~Tune.limits(), True{})
 
 # Never.law and Kinds.law, once
 def Source.facts() -> Type:
   Sp.Never.law(~Tune.limits()) & Sp.Kinds.law(~Tune.limits())
 
-def source.facts(h: Alive() & Alive() & Alive() & Alive()) -> Source.facts():
-  (a, (b, (c, d))) = h
-  (Nl2.wasm.never.law(a(False{})), Kd.wasm.kinds(b(True{}), c(False{}), d(True{})))
+def source.facts(h: Alive() & Alive()) -> Source.facts():
+  (a, b) = h
+  (Tl.wasm.never(), Kd.wasm.kinds(a, b))
 
 # n times as much as the laws of the stretches take once
 def Facts(n: Nat) -> Type:
   match n:
     case 0n: Unit
-    case 1n+m: (Alive() & Alive() & Alive() & Alive()) & (Alive() & Alive() & Alive() & Alive()) & Facts(m)
+    case 1n+m: (Alive() & Alive()) & (Alive() & Alive()) & Facts(m)
 
 def laws(+q: Nat, x: Source.facts(), y: Source.facts()) -> Gi.Laws(~Tune.layout(), ~Tune.limits(), ~All, ~Enter, q):
   (a, b) = x

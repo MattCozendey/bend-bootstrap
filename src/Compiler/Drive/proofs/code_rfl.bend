@@ -174,7 +174,7 @@ def off(+x: R.Cx, +m: Nat, +v: Cd.Val, -s: Cd.State, k: {R.Cx.at(x, m) == Cd.Ste
   (m, Equal.trans(Cd.Step, R.Cx.at(x, m), Cd.Step.rfl(v, s), Cd.Step.stuck{}, k, rfl.stuck(v, s, h)))
 
 def off.act(+x: R.Cx, +env: Fl.Val, +m: Nat, +v: Cd.Val, -s: Cd.State, k: {R.Cx.at(x, m) == Cd.Step.rfl(v, s) : Cd.Step}, h: {is_rfl(v) == False{} : Bool}) -> R.Act.is(Dr.Act.stuck(), x, env):
-  (R.Cx.frames(x), ({==}, off(x, m, v, s, k, h)))
+  (R.Cx.frames(x), ({==}, ({==}, (Unit{}, off(x, m, v, s, k, h)))))
 
 def rfl.step.is(s: Fl.Step) -> Bool:
   match s:

@@ -246,6 +246,8 @@ import ./Targets/shared/roles/proofs/alloc_any.bend as RolesAllocAny
 import ./Targets/shared/roles/proofs/cut_way.bend as RolesCutWay
 import ./Targets/shared/roles/proofs/since_here.bend as RolesSinceHere
 import ./Targets/shared/roles/proofs/cut_role.bend as RolesCutRole
+import ./Targets/shared/roles/proofs/main_there.bend as RolesMainThere
+import ./Targets/shared/roles/proofs/main_comes.bend as RolesMainComes
 import ./Targets/shared/roles/proofs/cut_step.bend as RolesCutStep
 import ./Targets/shared/roles/proofs/cut_law.bend as RolesCutLaw
 import ./Targets/shared/roles/proofs/cut_done.bend as RolesCutDone
@@ -308,6 +310,7 @@ import ./Targets/shared/roles/proofs/role_form.bend as RolesForm
 import ./Compiler/Naive/proofs/good.bend as NaiveGood
 import ./Targets/Pair/proofs/prog_ok.bend as PairProgOk
 import ./Targets/shared/roles/proofs/work_row_law.bend as RolesWorkRowLaw
+import ./Compiler/Drive/proofs/live_gift.bend as DriveLiveGift
 import ./Targets/Wasm/Build/proof.bend as BuildProof
 import ./Targets/Wasm/Build/proofs/walk_orig.bend as OriginProof
 import ./Compiler/Facts/proofs/types_law.bend as FactsProof
@@ -327,6 +330,7 @@ import ./front.bend as Front
 import ./Targets/Pair/proofs/right_top.bend as PairRight
 import ./Targets/shared/roles/proofs/role_blocks.bend as RolesRoleBlocks
 import ./Targets/Pair/proofs/make_homes.bend as PairMakeHomes
+import ./Targets/Wasm/proofs/role_plain.bend as WasmRolePlain
 import ./Targets/Pair/proofs/user_right.bend as PairUserRight
 import ./Targets/Pair/proofs/loop_join.bend as PairLoopJoin
 import ./Targets/Pair/proofs/pair_right.bend as PairRightLaw
@@ -334,7 +338,6 @@ import ./Targets/Pair/proofs/roles_right.bend as PairRolesRight
 import ./Targets/Pair/proofs/ship_right.bend as PairShipRight
 import ./Targets/Pair/proofs/coord_same.bend as PairCoordSame
 import ./Targets/shared/roles/proofs/work_law.bend as RolesWorkLaw
-import ./Targets/shared/roles/proofs/main_here.bend as RolesMainHere
 import ./Targets/shared/roles/proofs/work_stuck.bend as RolesWorkStuck
 import ./Targets/shared/roles/proofs/work_all.bend as RolesWorkAll
 import ./Targets/shared/roles/proofs/work_here.bend as RolesWorkHere
@@ -357,6 +360,7 @@ import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
 import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
 import ./Targets/shared/roles/proofs/main_step.bend as RolesMainStep
 import ./Targets/shared/roles/proofs/main_step_law.bend as RolesMainStepLaw
+import ./Targets/shared/roles/proofs/main_here.bend as RolesMainHere
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
