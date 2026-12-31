@@ -55,6 +55,6 @@ def Outcome(q: Bool, +vs: List<&2, U32>, +bs: Mm.Buffers, +cs: Mm.Buffers, +two:
 # w: the word that the lane shows itself, also when it does not count. A free lane has no offer (Board.ids.fine of S)
 def Works() -> Type:
   @+vs: List<&2, U32> -> @+bs: Mm.Buffers -> @+cs: Mm.Buffers -> @+two: Nat -> @+l: Nat -> @+b: Bool -> @+e: U32 -> @+xs: List<&2, U32> -> @+f: Nat -> @+p: U32 -> @+w: U32 ->
-    A.Yes(Nat.is_le(List.length(&2, U32, xs), 64n)) -> A.Yes(Nat.is_lt(l, 64n)) -> A.Yes(Nat.is_le(A.Open(Gr.Nth(l, xs)), 4n)) -> A.Yes(Nat.is_le(f, 8n)) -> {A.Free(Gr.Nth(l, xs)) && Bool.not(Nat.is_eq(A.Open(Gr.Nth(l, xs)), 0n)) == False{} : Bool} ->
+    A.Yes(Nat.is_le(List.length(&2, U32, xs), 64n)) -> A.Yes(Nat.is_lt(l, 64n)) -> A.Yes(Nat.is_le(A.Open(Gr.Nth(l, xs)), 4n)) -> {A.Free(Gr.Nth(l, xs)) && Bool.not(Nat.is_eq(A.Open(Gr.Nth(l, xs)), 0n)) == False{} : Bool} ->
       Bt.Knows(vs, bs, two, l, b, e) -> Bt.Board.read(vs, xs) -> Bt.Vars.has(vs, G.Fc(), Gr.U(f)) -> Bt.Vars.has(vs, G.Aside(), p) -> Bt.Shown(xs, 0n, bs, two, b, e) -> Bt.Slot.is(bs, two, l, Bt.Place(b, 0n), w) ->
         {Bt.Marked(A.Gives(xs, l), f, bs, two, l) == Some{cs} : Maybe<&2, Mm.Buffers>} -> Outcome(Goes(xs, l, p), vs, bs, cs, two, l, b, f, xs)
