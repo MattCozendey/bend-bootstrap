@@ -43,10 +43,16 @@ with words on which all premises hold.
   lanes_takes         Finish and Adopt as one law, for a task that was left
   lanes_areas         Ar.Areas.fine of Finish, Leave and Adopt from S.Cells.fine, N.Cells.real and N.Spaces.order. Left as premises: the addresses up to the old space of the first lane have 32 bits (Fits), and the
                       frame of the machine is between the machine and the links (Framed). lanes_areas_real: on the real state with an offer
-OPEN, waits for cfc3a0b5 of wip/stop in the base: Leave.end again, Late, Wishes, Early, Halt, Back.go, Pieces.need, .start, .make, .answer, Echo, Group.start. The new Owner.start has another last part: change Last in
-owner_start_text.bend and take it over.
+ON THE CODE OF 385d4080 (common base f50e61dd), laws of words, each with NAME_text and NAME_case:
+  leave_end           Leave.end: with a result the lane works again; without one it is free when it was in the last dispatch and the bank says that it left; else it waits
+  owner_start         as before, with the new last part (Last)
+  wishes              up to Early: T, T2 and Wish are set, Wish is 0 or 1, and the memory stays
+  halt                Halt up to Collect: the registers of the stop, the epoch, the mode, how the last stop of a turn collects
+  back                Back.go for a program WITHOUT flat arrays, to its end
+  start               Group.start: the first lane up to Echo (Root), another one up to Epoch.see (Lane), and from there to Echo (Then)
+  spares              a code without a put into the buffer k leaves it as it was; one without any put leaves the memory (quiet); moves: such a part that Go computes, as an equation
+packet has proved Echo, Early and Late (wip/packet).
+OPEN: Pieces.want, .ask, .answer, .make, .start (last: one test in Pieces.want still changes), Back.go with flat arrays, Collect, and Group.decide: its loop of Heard, Lo, Lates and Top.
 OPEN, and not blocked: owner_start is not joined with N.Mid (it needs the clause on the answer of the host), The joins say the words of the
 state; that these words stand for the trees (S.Holds.shown, S.Watched.at) is not said there. lanes_report has as premises that the entries from Fc on have the records of the open offers, that a free
 lane has no task, and that its pages are below 2^11 (a piece has at most 64): the state has to give them.
-A CLAUSE THAT IS MISSING in N.Lanes.now: for a lane of an older epoch it says nothing of At.made. After Epoch.see, N.Piece.now needs that At.made is not 1 + e, or that the lane has a memory of the epoch e. It holds:
-At.made is at most 1 + the epoch of the lane.
