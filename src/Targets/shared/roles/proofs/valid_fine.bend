@@ -8,20 +8,15 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Select/proofs/valid.bend as V
-import ../main.bend as Ma
+import ../collect.bend as Co
 import ../slots.bend as Ss
 import ./valid_need.bend as N
 
 def Fits(+n: Nat) -> Data:
   V.T(Nt.Nat.fits(n))
 
-# where the mark of main can be
-def Mark(+z: Rt.Layout) -> Nat:
-  Nat.add(Rt.Layout.start(z), Ma.Work.words())
-
 def Lay(+z: Rt.Layout) -> Data:
-  K.P2(Fits(Rt.Layout.start(z)), K.P2(Fits(Mark(z)), K.P2(Fits(Rt.Layout.lim(z)), K.P2(Fits(Rt.Layout.spare(z)), K.P2(Fits(Rt.Layout.slack(z)),
-    K.P2(Fits(Rt.Layout.old(z)), K.P2(Fits(Nat.add(Rt.Layout.slack(z), Rt.Layout.old(z))), Fits(Rt.Layout.input(z)))))))))
+  K.P2(Fits(Rt.Layout.start(z)), K.P2(Fits(Rt.Layout.lim(z)), K.P2(Fits(Rt.Layout.spare(z)), K.P2(Fits(Rt.Layout.old(z)), K.P2(Fits(Rt.Layout.input(z)), K.P2(Fits(Co.Rows.half(z)), Fits(Co.Rows.few(z))))))))
 
 def Slo(+s: Ss.Slots) -> Data:
   K.P2(Fits(Ss.Slots.states(s)), K.P2(Fits(Ss.Slots.values(s)), Fits(Ss.Slots.most(s))))
@@ -34,39 +29,34 @@ def start(-z: Rt.Layout, -s: Ss.Slots, f: Fine(z, s)) -> Fits(Rt.Layout.start(z)
     case Tuple{Tuple{x, _}, _}:
       x
 
-def mark(-z: Rt.Layout, -s: Ss.Slots, f: Fine(z, s)) -> Fits(Mark(z)):
+def lim(-z: Rt.Layout, -s: Ss.Slots, f: Fine(z, s)) -> Fits(Rt.Layout.lim(z)):
   match f:
     case Tuple{Tuple{_, Tuple{x, _}}, _}:
       x
 
-def lim(-z: Rt.Layout, -s: Ss.Slots, f: Fine(z, s)) -> Fits(Rt.Layout.lim(z)):
+def spare(-z: Rt.Layout, -s: Ss.Slots, f: Fine(z, s)) -> Fits(Rt.Layout.spare(z)):
   match f:
     case Tuple{Tuple{_, Tuple{_, Tuple{x, _}}}, _}:
       x
 
-def spare(-z: Rt.Layout, -s: Ss.Slots, f: Fine(z, s)) -> Fits(Rt.Layout.spare(z)):
+def old(-z: Rt.Layout, -s: Ss.Slots, f: Fine(z, s)) -> Fits(Rt.Layout.old(z)):
   match f:
     case Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}, _}:
       x
 
-def slack(-z: Rt.Layout, -s: Ss.Slots, f: Fine(z, s)) -> Fits(Rt.Layout.slack(z)):
+def input(-z: Rt.Layout, -s: Ss.Slots, f: Fine(z, s)) -> Fits(Rt.Layout.input(z)):
   match f:
     case Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}, _}:
       x
 
-def old(-z: Rt.Layout, -s: Ss.Slots, f: Fine(z, s)) -> Fits(Rt.Layout.old(z)):
+def half(-z: Rt.Layout, -s: Ss.Slots, f: Fine(z, s)) -> Fits(Co.Rows.half(z)):
   match f:
     case Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}, _}:
       x
 
-def small(-z: Rt.Layout, -s: Ss.Slots, f: Fine(z, s)) -> Fits(Nat.add(Rt.Layout.slack(z), Rt.Layout.old(z))):
+def cells(-z: Rt.Layout, -s: Ss.Slots, f: Fine(z, s)) -> Fits(Co.Rows.few(z)):
   match f:
-    case Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}, _}:
-      x
-
-def input(-z: Rt.Layout, -s: Ss.Slots, f: Fine(z, s)) -> Fits(Rt.Layout.input(z)):
-  match f:
-    case Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, x}}}}}}}, _}:
+    case Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, x}}}}}}, _}:
       x
 
 def states(-z: Rt.Layout, -s: Ss.Slots, f: Fine(z, s)) -> Fits(Ss.Slots.states(s)):

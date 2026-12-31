@@ -1,6 +1,7 @@
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
 import ../../../Compiler/Runtime/impl.bend as Rt
+import ../../Pair/tuning.bend as Pt
 
 # Slots
 # =====
@@ -31,17 +32,15 @@ def State.number(s: State) -> Nat:
     case State.value{}:
       3n
 
-# how many slots there are with the layout y of the target: each one takes two words
-def Slots.count(y: Rt.Layout) -> U32:
-  match y:
-    case Rt.Layout{_, nursery, _, _, _, _, _, _}:
-      U32.shrn(nursery, 5n)
+# how many slots there are: one for each ticket and one for each cell. Each slot takes two words
+def Slots.count() -> U32:
+  U32.shl(Pt.slots())
 
 # the layout y, with the slots in front of a smaller nursery. The old space starts where it did
-def Layout.role(+y: Rt.Layout) -> Rt.Layout:
+def Layout.role(y: Rt.Layout) -> Rt.Layout:
   match y:
     case Rt.Layout{start, nursery, spare, slack, pages, grow, input, extra}:
-      +size = U32.shl(Slots.count(y))
+      +size = U32.shl(Slots.count())
       Rt.Layout{U32.add(start, size), U32.sub(nursery, size), spare, slack, pages, grow, input, extra}
 
 # where the slots are, and how many
@@ -49,8 +48,8 @@ type Slots is Data:
   Slots{at: Nat, count: Nat}
 
 # y: the layout of the target
-def Slots.of(+y: Rt.Layout) -> Slots:
-  Slots{Rt.Layout.start(y), U32.to_nat(Slots.count(y))}
+def Slots.of(y: Rt.Layout) -> Slots:
+  Slots{Rt.Layout.start(y), U32.to_nat(Slots.count())}
 
 # the word of the memory, one of those that no function of the runtime uses, that has the number
 # of slots up to the last one that is used
