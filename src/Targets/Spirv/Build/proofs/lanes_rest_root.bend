@@ -17,13 +17,22 @@ import ./lanes_pieces.bend as P
 import ./lanes_now.bend as N
 import ./lanes_rest.bend as Re
 
+# each place has a word
+def Some.words(ps: Re.Spots()) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{Gc.Spot{_, +n}, rest}:
+      Gc.And(Gc.Le(1n, n), Some.words(rest))
+
 # For the first lane: the spaces keep their pages, and it keeps its limits. For another one: only a lane with a checkpoint has others, and its new space is in the old one or in what it takes
 def Grows.lane(l: Nat, +g: N.Prog, +q: Ss.Fix, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +ck: Maybe<&2, Ss.Call>) -> Data:
   match l:
     case 0n:
       Unit
     case 1n++i:
-      Gc.And(Hp.Ex(Ss.Call, c => {ck == Some{c} : Maybe<&2, Ss.Call>}), P.Cover(Re.Own.spans(N.Cells.lanes(cs2), 1n+i, N.Prog.layout(g)), List.append(&2, Gc.Spot, Re.Own.spans(N.Cells.lanes(cs), 1n+i, N.Prog.layout(g)), gone)))
+      Gc.And(Hp.Ex(Ss.Call, c => {ck == Some{c} : Maybe<&2, Ss.Call>}), Gc.And(P.Cover(Re.Own.spans(N.Cells.lanes(cs2), 1n+i, N.Prog.layout(g)), List.append(&2, Gc.Spot, Re.Own.spans(N.Cells.lanes(cs), 1n+i, N.Prog.layout(g)), gone)),
+        Gc.And(P.Cover(Re.Own.room(N.Cells.lanes(cs2), 1n+i, N.Prog.layout(g)), Re.New.places(N.Cells.lanes(cs), 1n+i, N.Prog.layout(g), gone)), Some.words(gone))))
 
 # the cells are the same, or this
 def Grows(+l: Nat, +g: N.Prog, +q: Ss.Fix, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +ck: Maybe<&2, Ss.Call>) -> Data:
