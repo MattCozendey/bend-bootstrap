@@ -1,0 +1,40 @@
+THE LAWS OF src/Targets/shared/roles/proofs/steps.bend IN THE ONE TREE (wip/simoutput)
+Kept by the track simoutput. Files are in roles/proofs. W: WASM, S: SPIR-V. "proven" means: no premise, def of the exact law.
+
+A MAIN
+Main.enter.law   proven W S   enter_main.bend                           simoutput
+Act.law          proven W S   main_wrap.bend (act.*)                    simrow, from simsteps
+Main.block.law   OPEN         any/sim_block.bend has the blocks         workroom
+Cut.law          W S from Turns.live   cut_law.bend, cut_done.bend      codec
+Offer.law        W S from Kinds.law    offer_safe.bend                  rolemsg
+Join.law         proven W S   main_wrap.bend (join.*)                   simrow, from simsteps
+Done.law         proven W S   done_law.bend                             simoutput
+Main.built.law   proven W S   built.bend                                built
+Main.step.law    W from Main.block.law, Cut.law, Kinds.law; S OPEN      main_step_law.bend   simrow
+Main.law         W from Main.step.law (main_whole.bend, main_here.bend); S OPEN             simfacts
+
+A HELPER
+Work.enter.law   proven W S   enter_law.bend                            simwasm
+Rest.law         proven W S   work_rest.bend                            workroom
+Go.law           proven W S   go_law.bend (law.wasm, law.spirv)         rolecall
+Next.law         proven W S   next_law.bend                             rolecall
+Reply.law        proven W S   hook_law.bend                             simsteps
+Refuse.law       proven W S   hook_law.bend                             simsteps
+Work.block.law   proven W S   work_block.bend                           simflow
+Stuck.law        proven W S   work_stuck.bend                           simflow
+Finish.law       proven W S   finish_right.bend                         rolemsg
+Work.built.law   proven W S   built.bend                                built
+Work.step.law    W from Turns.live   helper_step.bend, work_here.bend   simfacts, rolecall
+Work.law         W S from Turns.live   work_here.bend                   simfacts
+
+THE SOURCE PROGRAM
+Safe.law         proven W S   run_safe.bend                             built
+Answer.law       proven W S   answer_law.bend                           simfacts
+Ends.law         proven W S   ends_law.bend, with its own bound         turnsend
+Turns.law        proven W S   ends_law.bend, with the same bound        turnsend
+Told.law         proven W S   done_law.bend                             simoutput
+Never.law        W S from Turns.live   never_live.bend                  built
+Kinds.law        W S from Turns.live   kinds_live.bend                  built
+Turns.live       OPEN (never_live.bend: a fact on K and Drive, no law of steps.bend)        simrole
+
+SO TWO FACTS ARE OPEN: Main.block.law and Turns.live. Then Main.step.law and Main.law for SPIR-V.

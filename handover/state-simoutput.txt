@@ -1,20 +1,13 @@
-STATE OF THE TRACK simoutput (branch wip/simoutput)
+STATE OF THE TRACK simoutput (branch wip/simoutput): it keeps the ONE TREE of all role tracks. The laws and what is open: handover/roles-open.txt.
 
-DONE, all judged by our own solver:
-- Lemma 15 (3d03b0df): how a turn of a main starts (turn_open.bend, turn.right : Turn.is_right of main_end_spec.bend) and ends (end_main.bend, end.goes).
-- Done.law and Told.law of steps.bend, WASM and SPIR-V: done_law.bend (done.wasm, done.spirv, told.wasm, told.spirv). Small book 29613 of 29613.
-  done.of takes Told.law as a parameter. A longer chain of templates than it has does not compile: at most 64 may be nested (turns_gives is near that).
-- run_pages.bend: a run of any code in any list of functions loses no page (goes, call). 610 of 610.
-- Whole book of 57642681 (a11b0691 merged): 116180 of 116180.
-- Whole book of 4fa48f25: 118154 of 118154.
-- Main.enter.law of steps.bend (1063f061: s is not new in Main.before), WASM and SPIR-V: enter_main.bend (wasm, spirv). Small book 9245 of 9245.
-- Whole book of 368fb0d5a (1063f061 and 2fc656c5 merged): 118152 of 118152, with Main.enter.law, Done.law and Told.law for both targets.
-- act_first.bend: Act.law where a turn starts (Rest.new, and Rest.asked with a response), WASM and SPIR-V (wasm, spirv : First.law), for any bound of at least 2 steps.
-  Small book 7120 of 7120. For Rest.asked it has one premise more than Act.law (Steady): Sa.Free.at(k).
+MERGED: w32 6b0a6741, engine 42b16151, roles 84709bec, sim (in rolemsg), rolemsg c7643f08, simfacts eb94f2d0, codec 88479471, simrow d81ea460, simsteps 47e3d912, simwasm bce2c203,
+  turnsend 4f0f01d3, workroom b0d51db0, built 96ed3810, simrole b226b669, simflow 505e4974, rolecall c4338d9e.
 
-OPEN:
-- Main.acts of main_row_spec.bend: for Rest.asked, Steers says only that the numbers in k are those of h, and in Act.law h is any heap. So Act.law is false there:
-  with a large number at Dist.at, Main.runs (Free.at) is false after Rt.turn. Repair: Gc.And(Steers.stay(h, k), Sa.Free.at(k)), as for offered and waits. Row.is_right
-  has Free.at(h) from Main.rests. Then drop Steady and First.law: Act.law of simsteps takes first.
-- The whole book with act_first.bend.
-- Told.law: the copy here stays, turnsend deletes its own.
+DECIDED NAMES: main_law.bend: the stretches of a main; main_whole.bend: the law of a whole main; main_step.bend: a step of a main (simrow); work_role.bend is role_asks.bend.
+GONE, since another file has the same: act_first (main_anew has it), main_turn, mark_set, main_end with its helpers, the old main_step with main_pays (main_wrap has both laws), read_above.
+OWN FILES: end_*, done_law, turn_open, turn_mark, enter_main, run_pages, low_*.
+
+THE WHOLE BOOK: it compiles only with the front end of wip/engine: handover/tools/front.sh of 78ac8ac8 writes .cache/front_new.wasm in 30 s; then FRONT=$PWD/.cache/front_new.wasm.
+  Compile about 9 min. goes_slot.bend is all templates: src/main.bend must import its users (role_plain, role_right), else the front end stops at slot.map~reads.
+  work_here.bend and main_here.bend can only be judged in the whole book: in a small one the templates nest more than 64 deep.
+NOT IN THIS TREE: wip/linkgo. top_says.bend and top_sim.bend of Pair/proofs name N.Body.read, which nest.bend has no more; linkgo has the new text. No file of src/main.bend reaches them.
