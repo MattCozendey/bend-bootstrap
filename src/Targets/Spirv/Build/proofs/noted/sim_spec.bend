@@ -35,6 +35,11 @@ def Last.frame(+c: Own9.Call, +ws: List<&2, Nt.Wd>, +w: Nt.Wd) -> Data:
 def Made.one(+r: Nt.Res, +g: Nt.Res, +c: Own9.Call, +ws: List<&2, Nt.Wd>) -> Data:
   Gc.Alt({r == g : Nt.Res}, Hp.Ex(Nt.Wd, w => Gc.And({r == Lg.Note(g, Ck.Adr(w, 0n)) : Nt.Res}, Last.frame(c, ws, w))))
 
+# as Is.call with no new frame, and v is the word of the frames of c
+def Is.at(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Own9.Here, +x: Own9.Fix, +c: Own9.Call, +p: Nat, +v: Nt.Wd, +r: Nt.Res) -> Data:
+  Hp.Ex(Own9.Go, o => Hp.Ex(List<&2, Nt.Wd>, ws => Hp.Ex(Own9.Here, h => Gc.And(Gc.And({r == Me0.Go.leg(p, o, ws, Own9Q.Here.state(own9, h)) : Nt.Res}, {N.Call.word(c, ws) == v : Nt.Wd}),
+    Gc.And(Gc.And({Own9.Go.fn(o) == Some{Own9.Call.fn(c)} : Maybe<&2, Nt.Fn>}, Own9.T(Own9.Go.suits(o, c))), Gc.And(Own9Q.Here.tight(own9, x, h), Gc.And(Own9Q.Here.all(own9, h, Own9.Call.trees(c), ws), Gc.And(Own9.T(SgQ.Call.good(own9, c)), NwQ.Since(own9, x, h0, h)))))))))
+
 def Ends.memory(+gs: Cl.Funs(), x: Own9.Fix, t: Fl.Step, r: Nt.Res) -> Data:
   Gc.And(Hp.Ex(Nt.State, s => {Lg.Last(r, gs) == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res}),
     Gc.Alt({Hp.Lim.is_none(Own9.Fix.q(x)) == True{} : Bool},

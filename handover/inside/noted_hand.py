@@ -25,6 +25,11 @@ def Last.frame(+c: Own9.Call, +ws: List<&2, Nt.Wd>, +w: Nt.Wd) -> Data:
 # for a function of the runtime: r is the jump g and no frame was made, or one, and it is the last one of the call c
 def Made.one(+r: Nt.Res, +g: Nt.Res, +c: Own9.Call, +ws: List<&2, Nt.Wd>) -> Data:
   Gc.Alt({r == g : Nt.Res}, Hp.Ex(Nt.Wd, w => Gc.And({r == Lg.Note(g, Ck.Adr(w, 0n)) : Nt.Res}, Last.frame(c, ws, w))))
+
+# as Is.call with no new frame, and v is the word of the frames of c
+def Is.at(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Own9.Here, +x: Own9.Fix, +c: Own9.Call, +p: Nat, +v: Nt.Wd, +r: Nt.Res) -> Data:
+  Hp.Ex(Own9.Go, o => Hp.Ex(List<&2, Nt.Wd>, ws => Hp.Ex(Own9.Here, h => Gc.And(Gc.And({r == Me0.Go.leg(p, o, ws, Own9Q.Here.state(own9, h)) : Nt.Res}, {N.Call.word(c, ws) == v : Nt.Wd}),
+    Gc.And(Gc.And({Own9.Go.fn(o) == Some{Own9.Call.fn(c)} : Maybe<&2, Nt.Fn>}, Own9.T(Own9.Go.suits(o, c))), Gc.And(Own9Q.Here.tight(own9, x, h), Gc.And(Own9Q.Here.all(own9, h, Own9.Call.trees(c), ws), Gc.And(Own9.T(SgQ.Call.good(own9, c)), NwQ.Since(own9, x, h0, h)))))))))
 """}
 extra['sim_end']="""def callk.since(+own9: Ow.Own, +t: Tp.Top, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss.Here, +x: Ss.Fix, +c: Ss.Call, +p: Nat, -r: Nt.Res, s: NwQ.Since(own9, x, h, i), g: Ss9Q0.Is.callk(own9, t, gs, i, x, c, p, r)) -> Ss9Q0.Is.callk(own9, t, gs, h, x, c, p, r):
   match g:
@@ -60,7 +65,7 @@ def note.ends(+own9: Ow.Own, +t: Tp.Top, +gs: Cl.Funs(), +i: Ss.Here, +x: Ss.Fix
     case Inr{Inr{Inr{Inr{(+j, (+u, (+c, (+p, (e1, (e2, (e3, (l, g))))))))}}}}:
       Inr{Inr{Inr{Inr{(j, (u, (c, (p, (e1, (e2, (e3, (l, note.callk(own9, t, gs, i, x, c, p, r, w, f, fs, il, holds, nx, g)))))))))}}}}
 """
-more['Ln9']='src/Targets/Spirv/Build/proofs/lane/sim_spec.bend'; more['Leg']=LEG; more['SeQ']='src/Compiler/Select/proofs/own/sim_env.bend'; more['SpQ0']=OUT+'own_sim_pt.bend'; more['Mk']='src/Compiler/Runtime/proofs/lane_marked.bend'
+more['Ln9']='src/Targets/Spirv/Build/proofs/lane/sim_spec.bend'; more['Leg']=LEG; more['SeQ']='src/Compiler/Select/proofs/own/sim_env.bend'; more['SpQ0']=OUT+'own_sim_pt.bend'; more['Ab']=PR+'lanes_tasks_above.bend'; more['Mk']='src/Compiler/Runtime/proofs/lane_marked.bend'
 extra['sim_op']="""def lane.of(+own9: Ow.Own, +top9: Tp.Top, +x: Ss.Fix, +a: Nat, p: Sp.Pt, at: SpQ0.At(own9, top9, x, p, a)) -> Tp.Is.lane(own9):
   match p at:
     case Sp.Pt{+env, +k, +n, +ls, +h, +e, +fs} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{il, _}}}}}}}}:
@@ -98,6 +103,39 @@ def lasta(t,f,x,k=0):
 def ret9(t):
     # the type that a def gives
     m=re.search(r'\) ->\s*\n?\s*(Ss9Q0\.Ends\(.*)\):\n',t); return m[1]+')'
+LG='Lg.Log(Nt.Cell.frame{}, w, '
+def close(t,i):
+    # the place behind the bracket that closes the one at i
+    d=0
+    while 1:
+        d+=(t[i] in '([{')-(t[i] in ')]}'); i+=1
+        if d==0: return i
+def ats(ds):
+    # the lemmas of sim_makes.bend once more, with the word of the frames of the call: Makes.at
+    N9='goto jump give thunk eval.exp eval.rt eval.other eval.not eval.if eval'.split(); o=[]
+    def one(n):
+        t=ds[n]; V='N.Call.word(c, ws)' if n in('goto','jump') else 'wk'
+        t=re.sub(r'(?<![\w.])('+'|'.join(re.escape(x) for x in sorted(N9,key=len,reverse=True))+r')\(',r'\1.at(',t)
+        t=t.replace('Makes(own9, gs, h, x, n, ','Makes.at(own9, gs, h, x, n, '+V+', ').replace('same(own9, gs, h, x, n, ','same.at(own9, gs, h, x, n, '+V+', ')
+        if n in('goto','jump'): t=re.sub(r'Inl\{(Lr0\.run\.(goto|jump)\([^()]*(\([^()]*\)[^()]*)*\))\}',lambda m:'('+m[1]+', {==})',t)
+        return t
+    return '''# Once more, with the word of the frames of the call
+def Makes.at(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +n: Nat, +v: Nt.Wd, +c: Ss.Call, +r: Nt.Res) -> Data:
+  Gc.Alt(Gc.And({n == 0n : Nat}, {r == Nt.Res.more{} : Nt.Res}), Hp.Ex(Nat, p => Gc.And({n == 1n+p : Nat}, Ss9Q0.Is.at(own9, gs, h0, x, c, p, v, r))))
+
+def same.at(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, -x: Ss.Fix, -n: Nat, -v: Nt.Wd, -c: Ss.Call, -r: Nt.Res, -q: Nt.Res, g: {r == q : Nt.Res}, h: Makes.at(own9, gs, h0, x, n, v, c, q)) -> Makes.at(own9, gs, h0, x, n, v, c, r):
+  %Equal.sym(Nt.Res, r, q, g) : Makes.at(own9, gs, h0, x, n, v, c, _)
+  h
+
+# A FRAME BEFORE THE CALL
+def note.makes(+own9: Ow.Own, +gs: Cl.Funs(), +h: Ss.Here, +x: Ss.Fix, +n: Nat, +w: Nt.Wd, +c: Ss.Call, +r: Nt.Res, +f: Fl.Frame, +fs: List<&2, Fl.Frame>, ef: {S.Call.frames(c) == Con{f, fs} : List<&2, Fl.Frame>}, m: Makes.at(own9, gs, h, x, n, w, c, r)) -> Makes(own9, gs, h, x, n, c, Lg.Log(Nt.Cell.frame{}, w, r)):
+  match m:
+    case Inl{Tuple{z, q}}:
+      Inl{(z, (%Equal.sym(Nt.Res, r, Nt.Res.more{}, q) : {Lg.Log(Nt.Cell.frame{}, w, _) == Nt.Res.more{} : Nt.Res}; {==}))}
+    case Inr{Tuple{+p, Tuple{np, Tuple{+o, Tuple{+ws, Tuple{+j, Tuple{Tuple{e, ew}, Tuple{nm, Tuple{q, Tuple{a, Tuple{good, s}}}}}}}}}}}:
+      Inr{(p, (np, (o, (ws, (j, (Inr{(w, (Equal.cong(Nt.Res, Nt.Res, z => Lg.Note(z, Ck.Adr(w, 0n)), r, Ln9.Go.leg(p, o, ws, SsQ.Here.state(own9, j)), e), (ew, (f, (fs, ef)))))}, (nm, (q, (a, (good, s))))))))))}
+
+'''+'\n'.join(one(n) for n in N9)
 def third(t):
     # code.sim goes down in its code, and the top changes: so the top comes behind the code
     i=0
@@ -142,6 +180,28 @@ def hand0(f,n,t):
         t,c=re.subn(r'Tuple\{\+wk, Tuple\{(\+?gk), (\+?hk)\}\}:\n(\s+)',lambda m:'Tuple{+wk, Tuple{'+m[1]+', Tuple{'+m[2]+', ek}}}:\n'+m[3]+('%ek : '+ret9(t).replace('top9','_')+'\n'+m[3] if n!='push.go' else ''),t); assert c==1,(k,c)
         if n=='jump.end': t=t.replace('      end.jump(','      %Tp.last.append(ws, wk, Nt.Wd.none{}) : '+ret9(t).replace('top9','Tp.Top{_, Tp.Len(Sp.Pt.fs(pt))}')+'\n      end.jump(')
         if n!='push.go': return t
+    if f=='sim_makes' and n in('goto','jump'): return re.sub(r'(Lr0\.run\.(goto|jump)\([^()]*(\([^()]*\)[^()]*)*\))',lambda m:'Inl{'+m[1]+'}',t)
+    if k==('sim_take','cell.any') or k==('sim_take','frame'):
+        L='Lg.run(n, c, Nt.Wds.snoc(ls, w), SsQ.Here.state(own9, j), gs)'; assert t.count('p('+L+')')==1; Q='t' if n=='cell.any' else 'Nt.Cell.frame{}'
+        return t.replace(L,'Lg.Log('+Q+', w, '+L+')')
+    if k==('sim_rapply','framed'): return t.replace('Mk9Q0.Makes(own9, gs, h3, x, n, ','Mk9Q0.Makes.at(own9, gs, h3, x, n, w, ').replace('Mk9Q0.jump(','Mk9Q0.jump.at(')
+    if k==('sim_rapply','more'):
+        R='Lg.run(n, Dp.Apply.call(t, 7n), [Sv.Val.word(v, i), w1, wk, w3, w4, w5, Sv.Val.word(rest, l), w], SsQ.Here.state(own9, h3), gs)'; assert t.count(R)==2
+        D='Fl.Frame{Fl.Rt.apply(t), Fl.Val.con{rest, Fl.Val.nil{}}}'
+        t=t.replace(R,LG+R+')'); i=t.rindex('framed('); j=close(t,i+6)
+        return t[:i]+f'Mk9Q0.note.makes(own9, gs, h3, x, n, w, Ss.Call.call{{t, q0, v, a, Con{{{D}, fs}}}}, {R}, {D}, fs, {{==}}, '+t[i:j]+')'+t[j:]
+    if k==('sim_reval','pair.go') or k==('sim_reval','pair.last'):
+        R='Lg.run(n, Rt.Go(Sl.Rt.eval(), [Nt.Exp.load{Rt.L(0n), i1}, Rt.L(2n)]), [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk, w], SsQ.Here.state(own9, h3), gs)'; assert R in t
+        t=t.replace(R,LG+R+')')
+        if n=='pair.go': return t
+        i=t.index('Mk9Q0.eval.rt('); j=close(t,i+13); D='Fl.Frame{f, Fl.Val.con{c, Fl.Val.nil{}}}'
+        return t[:i]+f'Mk9Q0.note.makes(own9, gs, h3, x, n, w, Ss.Call.eval{{d, Con{{{D}, fs}}}}, {R}, {D}, fs, {{==}}, '+t[i:j].replace('eval.rt(','eval.rt.at(')+')'+t[j:]
+    if f=='sim_rcall' and n in('eval','eval.on'):
+        R='Lg.run(n, Sl.Ins.eval(Rt.L(2n), Rt.L(4n)), [Nt.Wd.lab{lb}, Sv.Val.word(v, i), Sv.Val.word(u, j), wk, w], SsQ.Here.state(own9, h3), gs)'; assert R in t
+        t=t.replace(R,LG+R+')')
+        if n=='eval': return t
+        i=t.index('Mk9Q0.eval('); j=close(t,i+10); D='Fl.Frame{Fl.Rt.app(), Fl.Val.con{v, Fl.Val.nil{}}}'
+        return t[:i]+f'Mk9Q0.note.makes(own9, gs, h3, x, n, w, Ss.Eval.call(Fl.Val.is_data(u), u, Con{{{D}, fs}}), {R}, {D}, fs, Ab.eval.frames(Fl.Val.is_data(u), u, Con{{{D}, fs}}), '+t[i:j].replace('Mk9Q0.eval(','Mk9Q0.eval.at(')+')'+t[j:]
     if k==('sim_end','ends.since'): return t.replace('call.since(own9, ','callk.since(own9, top9, ')
     if k in(('sim_tail','end.goto'),('sim_tail','end.jump')): return re.sub(r'(Lr0\.run\.(goto|jump)\([^()]*(\([^()]*\)[^()]*)*\))',lambda m:'(Nil{}, ('+m[1]+', ({==}, {==})))',t)
     if k==('sim_tail','app.goto'):

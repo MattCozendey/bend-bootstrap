@@ -53,7 +53,7 @@ def name(p):
     return b if d=='lane' else d+'_'+b
 shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT); total=0
 for f in sorted({p for p,_ in T}):
-    ds,im,_=D(f); used={}; body=[]
+    ds,im,_=D(f); used={}; body=[]; made={}
     for n in ds:
         if (f,n) not in T: continue
         t=ds[n]; out=[]; i=0
@@ -79,7 +79,8 @@ for f in sorted({p for p,_ in T}):
         t=hand(name(f),n,''.join(out)+t[i:])
         for h in sorted(set(x.split('.')[0] for x in pat.findall(t) if '.' in x)):
             if h in im: used.setdefault(h,im[h])
-        body.append(t)
+        body.append(t); made[n]=t
+        if name(f)=='sim_makes' and n=='eval': body.append(ats(made))
     s=f'# {os.path.basename(f)}, for the run that notes the frames that it makes (Compiler/Native/proofs/logged.bend). Made by handover/inside/noted.py\n\nimport Base\n'
     x=extra.get(name(f),'')
     for a,g in more.items():
