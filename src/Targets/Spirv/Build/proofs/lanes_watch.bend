@@ -22,7 +22,9 @@ import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/group.bend as G
 import ../../Machine/proofs/writes.bend as W
+import ../../Machine/proofs/stores.bend as St
 import ../../Link/proofs/rel.bend as Lr
 import ../../Link/proofs/state.bend as Ls
 import ../../Link/proofs/frames.bend as Fr
@@ -263,3 +265,89 @@ def more(xs: List<&2, S.Frames()>, +fs: S.Frames(), +m: H.Mem(), +y: S.Lay, +sho
       (x, Unit{})
     case Con{_, +rest} Tuple{z, r}:
       (z, more(rest, fs, m, y, shown, 1n+a, r, (%Equal.sym(Nat, Nat.add(List.length(&2, S.Frames(), rest), 1n+a), 1n+Nat.add(List.length(&2, S.Frames(), rest), a), K.add.succ(List.length(&2, S.Frames(), rest), a)) : S.Holds(m, y, shown, Re.Frames.tree(fs), Nt.Mem.get(m, _)); x)))
+
+# What is in control stays
+# ------------------------
+
+# u has the same words of control as v
+def Same0(+v: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  {Mm.Buffers.at(u, 0) == Mm.Buffers.at(v, 0) : Maybe<&2, Mm.Buffer>}
+
+# no write is to control
+def None0(cs: St.Stores()) -> Bool:
+  match cs:
+    case Nil{}:
+      True{}
+    case Con{St.Store{b, _, _}, rest}:
+      Bool.and(Bool.not(U32.is_eq(0, b)), None0(rest))
+
+def same0.one(+v: Mm.Buffers, +b: U32, +i: U32, +x: U32, +u: Mm.Buffers, ne: {U32.is_eq(0, b) == False{} : Bool}, h: W.Changed(v, b, i, x, u)) -> Same0(v, u):
+  (+d, (_, (_, +e))) = h
+  %e : {Mm.Buffers.at(_, 0) == Mm.Buffers.at(v, 0) : Maybe<&2, Mm.Buffer>}
+  W.with.other(v, b, Mm.Buffer.with_word(d, i, Me.Word.of(x)), 0, ne)
+
+# LEMMA
+def same0(cs: St.Stores(), +v: Mm.Buffers, t: St.There(cs, v), +h: S.Yes(None0(cs))) -> Same0(v, St.After(cs, v)):
+  match cs t:
+    case Nil{} _:
+      {==}
+    case Con{St.Store{+b, +i, +x}, +rest} Tuple{+p, +more}:
+      +u = St.After(rest, v)
+      +w = St.After(Con{St.Store{b, i, x}, rest}, v)
+      Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(w, 0), Mm.Buffers.at(u, 0), Mm.Buffers.at(v, 0),
+        same0.one(u, b, i, x, w, St.not.false(U32.is_eq(0, b), K.and.l(Bool.not(U32.is_eq(0, b)), None0(rest), h)), W.changed(u, b, i, x, w, St.write(rest, v, b, i, x, more, p))),
+        same0(rest, v, more, K.and.r(Bool.not(U32.is_eq(0, b)), None0(rest), h)))
+
+def read0(+v: Mm.Buffers, +u: Mm.Buffers, e: Same0(v, u), +i: U32) -> {Me.Read(u, 0, i) == Me.Read(v, 0, i) : Maybe<&2, U32>}:
+  Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, a => W.Read.at(a, i), Mm.Buffers.at(u, 0), Mm.Buffers.at(v, 0), e)
+
+def link0(+v: Mm.Buffers, +u: Mm.Buffers, e: Same0(v, u), +two: Nat, +i: U32, +x: U32, h: S.Link.is(v, two, i, x)) -> S.Link.is(u, two, i, x):
+  Equal.trans(Maybe<&2, U32>, S.Link(u, two, i), S.Link(v, two, i), Some{x}, read0(v, u, e, J.Link.word(two, i)), h)
+
+def has0(+v: Mm.Buffers, +u: Mm.Buffers, +e: Same0(v, u), +n: Lr.Nums, +w: Nt.Wd, +i: Nat, h: Ls.Has(n, w, v, 0, i)) -> Ls.Has(n, w, u, 0, i):
+  (+lo, (+hi, (r, (a, b)))) = h
+  (lo, (hi, (r, (Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, Ls.At(i)), Me.Read(v, 0, Ls.At(i)), Some{lo}, read0(v, u, e, Ls.At(i)), a),
+    Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, U32.add(Ls.At(i), 1)), Me.Read(v, 0, U32.add(Ls.At(i), 1)), Some{hi}, read0(v, u, e, U32.add(Ls.At(i), 1)), b)))))
+
+def words0(ws: List<&2, Nt.Wd>, +v: Mm.Buffers, +u: Mm.Buffers, +e: Same0(v, u), +n: Lr.Nums, +i: Nat, h: Ls.Words(ws, n, v, 0, i)) -> Ls.Words(ws, n, u, 0, i):
+  match ws h:
+    case Nil{} _:
+      Unit{}
+    case Con{+w, +rest} Tuple{x, more}:
+      (has0(v, u, e, n, w, i, x), words0(rest, v, u, e, n, 1n+i, more))
+
+# LEMMAS: the own work, the offers and the registers
+def own0(o: Maybe<&2, S.Own>, +v: Mm.Buffers, +u: Mm.Buffers, +e: Same0(v, u), +two: Nat, h: S.Own.at(o, v, two)) -> S.Own.at(o, u, two):
+  match o h:
+    case None{} _:
+      Unit{}
+    case Some{S.Own{+id, _, _}} Tuple{a, Tuple{b, c}}:
+      (link0(v, u, e, two, 64, S.Bytes(id), a), (link0(v, u, e, two, 65, 3, b), link0(v, u, e, two, G.At.own(), S.Bytes(id), c)))
+
+def offers0(es: List<&2, S.Entry>, +v: Mm.Buffers, +u: Mm.Buffers, +e: Same0(v, u), +two: Nat, +i: U32, h: S.Offers.at(es, v, two, i)) -> S.Offers.at(es, u, two, i):
+  match es h:
+    case Nil{} _:
+      Unit{}
+    case Con{S.Entry.closed{_, _}, +rest} Tuple{Tuple{a, b}, more}:
+      ((link0(v, u, e, two, i, 0, a), link0(v, u, e, two, U32.inc(i), 4, b)), offers0(rest, v, u, e, two, U32.add(i, 2), more))
+    case Con{S.Entry{+id, _, +p, _}, +rest} Tuple{Tuple{a, b}, more}:
+      ((link0(v, u, e, two, i, S.Bytes(id), a), link0(v, u, e, two, U32.inc(i), S.Phase.number(p), b)), offers0(rest, v, u, e, two, U32.add(i, 2), more))
+
+def space0(+n: Lr.Nums, +v: Mm.Buffers, +u: Mm.Buffers, +e: Same0(v, u), s: S.Space, h: S.Space.at(n, v, s)) -> S.Space.at(n, u, s):
+  match s h:
+    case S.Space{+start, +lim, +base, +old, +r, _} Tuple{a, Tuple{b, Tuple{c, Tuple{d, Tuple{f, g}}}}}:
+      (words0(Gc.Regs.words(r), v, u, e, n, 8n, a), (has0(v, u, e, n, Nt.Wd.adr{start}, 20n, b), (has0(v, u, e, n, Nt.Wd.adr{old}, 21n, c), (has0(v, u, e, n, Nt.Wd.num{0n}, 22n, d), (has0(v, u, e, n, Nt.Wd.adr{lim}, 25n, f), has0(v, u, e, n, Nt.Wd.adr{base}, 27n, g))))))
+
+# Where a list of writes is
+# -------------------------
+
+def ne.above(+a: Nat, +x: Nat, h: Gc.Le(1n+a, x)) -> {Nat.is_eq(x, a) == False{} : Bool}:
+  Equal.trans(Bool, Nat.is_eq(x, a), Nat.is_eq(a, x), False{}, Q.neq.sym(x, a), K.lt.ne(a, x, K.le.lt(a, x, h)))
+
+def far.puts(n: Nat, +a: Nat, +x: Nat, +y: Nat, +w: Nt.Wd, +z: Nt.Wd, +le: Gc.Le(Nat.add(n, a), x), +lt: Gc.Le(1n+y, a)) -> Misses(n, [S.Put{x, w}, S.Put{y, z}], a):
+  match n:
+    case 0n:
+      Unit{}
+    case 1n++p:
+      ((ne.above(a, x, K.le.trans(1n+a, 1n+Nat.add(p, a), x, K.le.right(p, a), le)), (K.lt.ne(y, a, K.le.lt(y, a, lt)), Unit{})),
+        far.puts(p, 1n+a, x, y, w, z, (%Equal.sym(Nat, Nat.add(p, 1n+a), 1n+Nat.add(p, a), K.add.succ(p, a)) : Gc.Le(_, x); le), K.le.trans(1n+y, a, 1n+a, lt, K.le.succ(a, a, K.le.refl(a)))))
