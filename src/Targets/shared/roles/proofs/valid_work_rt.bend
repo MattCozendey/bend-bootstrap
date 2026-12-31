@@ -177,7 +177,7 @@ def Funs(+b: Nat, +y: Rt.Layout) -> N.Funs():
   Wo.Runtime.role(Co.Runtime.funs(~Wo.Collect.room, ~(a => n => x => Wo.Collect.then(a, n, x)), Wo.Code.alloc(b), y), b, Ss.Layout.role(y))
 
 def new.ok(+b: Nat, +s: Ss.Slots, +z: Rt.Layout, +fine: F.Fine(z, s), +fs: N.Funs(), +ds: N.Nats(), +know: N.Know(M.Rows(b), fs, ds)) -> Has(b, s, z, fs, ds):
-  (M.start.ok(b, z, s, fine, fs, ds, know), (M.run.ok(b, z, s, fine, fs, ds, know), C.colls.ok(b, z, s, fine, fs, ds, know)))
+  (M.start.ok(b, z, s, fine, fs, ds, know), (M.run.ok(b, z, s, fine, fs, ds, know), C.colls.ok(b, z, s, fine, fs, ds, C.rows.ok(b, fs, ds, know))))
 
 # it has the names of the one before
 def same(+b: Nat, +y: Rt.Layout) -> V.T(R.are.same(Rt.Runtime.funs.of(Ss.Layout.role(y)), Funs(b, y))):
