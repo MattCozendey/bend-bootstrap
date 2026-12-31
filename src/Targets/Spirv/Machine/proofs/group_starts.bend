@@ -59,8 +59,8 @@ def end.same(y: Me.St) -> {C.St.bs(y) == T.St.buffers(y) : Mm.Buffers}:
 # LEMMA: such a lane, alone with any buffers of the same sizes
 def alone(+words: Nat, +w: U32, +left: Nat, +l: Nat, +z: U32, +k: Nat, +bs: Mm.Buffers, +le: L.Le(Gl.Cost(k), left), +e: Long(bs, z)) ->
   Tg.Alone(G.Group.shader(), Gl.Begin(w, z), k, Gl.Code(words), Gl.Bound(k), Gr.U(l), Lane(words, w, left, l), bs):
-  u => q => x => h => Wt.plain(Gl.Bound(k), Gl.Code(words), Lw.Who(Gr.U(l)), T.Touched(G.Group.shader(), Gl.Begin(w, z), k, Gr.U(l), Mm.Buffers.settle(u)), T.St.buffers(x), Lane(words, w, left, l), Mm.Buffers.settle(u),
-    Gl.lane(words, Gr.U(l), 0, 0, w, z, k, left, u, T.St.buffers(x), x, le, long.settle(bs, u, z, e, q), h, end.same(x)))
+  u => q => _ => x => h => Wt.plain(Gl.Bound(k), Gl.Code(words), Lw.Who(Gr.U(l)), T.Touched(G.Group.shader(), Gl.Begin(w, z), k, Gr.U(l), Mm.Buffers.settle(u)), T.St.buffers(x), Lane(words, w, left, l), Mm.Buffers.settle(u),
+    Gl.lane(words, Gr.U(l), 0, 0, w, z, k, left, u, T.St.buffers(x), x, le, long.settle(bs, u, z, e, K.p2.fst({Mk.Sizes(bs) == Mk.Sizes(u) : Tr.Tree<U32>}, Mk.All(T.Touched(G.Group.shader(), Gl.Begin(w, z), k, Gr.U(l), bs), Gr.U(l), bs, u), q)), h, end.same(x)))
 
 def gives(r: Maybe<&2, Me.St>, +m: Mm.Buffers, some: {Maybe.is_some(&2, Me.St, r) == True{} : Bool}) -> Sigma<&2, &2, Me.St, y => K.P2({r == Some{y} : Maybe<&2, Me.St>}, {C.St.bs(y) == Lw.Alone.gives(r, m) : Mm.Buffers})>:
   match r:
