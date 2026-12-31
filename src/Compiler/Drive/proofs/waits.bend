@@ -11,6 +11,7 @@ import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Code/proofs/kinds.bend as Ki
 import ../impl.bend as Dr
+import ./den.bend as D
 import ./rel.bend as R
 import ./tab_kit.bend as K
 
@@ -267,22 +268,6 @@ def term.waits(c: Cd.Code, +kd: List<&2, Cd.Def>, +ks: List<&2, Ki.Sort>, -r: Ki
 # States
 # ------
 
-# the values of the list v
-def Val.count(v: Cd.Val) -> Nat:
-  match v:
-    case Cd.Val.con{_, b}:
-      1n+Val.count(b)
-    case _:
-      0n
-
-# the first of the frames fs waits for a list
-def Top.waits(fs: List<&2, Cd.Frame>) -> Bool:
-  match fs:
-    case Con{Cd.Frame{f, vs}, _}:
-      Dr.List.waits(f, Val.count(vs))
-    case Nil{}:
-      False{}
-
 # the code c is one instruction, which gives the value of a term
 def Code.is_end(c: Cd.Code) -> Bool:
   match c:
@@ -304,7 +289,7 @@ def Code.is_end(c: Cd.Code) -> Bool:
       False{}
 
 def Tops(c: Cd.Code, fs: List<&2, Cd.Frame>) -> Bool:
-  Bool.or(Bool.not(Code.is_end(c)), Bool.not(Top.waits(fs)))
+  Bool.or(Bool.not(Code.is_end(c)), Bool.not(D.Top.waits(fs)))
 
 # no value of the environment e, from the level l on, is a term where the code c waits for a list
 def Fits(+c: Cd.Code, e: Cd.Val, +l: Nat) -> Bool:
@@ -376,17 +361,17 @@ def end.term(c: Cd.Code, -kd: List<&2, Cd.Def>, -ks: List<&2, Ki.Sort>, -r: Ki.S
     case Cd.Code.stuck{}:
       K.ff(Ki.Term(r), e)
 
-def env.count(v: Cd.Val, ks: List<&2, Ki.Sort>, -kd: List<&2, Cd.Def>, w: Ki.Wf(v, kd, Ki.Shape.env{ks})) -> {Val.count(v) == List.length(&2, Ki.Sort, ks) : Nat}:
+def env.count(v: Cd.Val, ks: List<&2, Ki.Sort>, -kd: List<&2, Cd.Def>, w: Ki.Wf(v, kd, Ki.Shape.env{ks})) -> {D.Val.count(v) == List.length(&2, Ki.Sort, ks) : Nat}:
   match v ks:
     case Cd.Val.nil{} Nil{}:
       {==}
     case Cd.Val.con{_, +b} Con{_, +rest}:
       (_, k) = w
-      Equal.cong(Nat, Nat, z => 1n+z, Val.count(b), List.length(&2, Ki.Sort, rest), env.count(b, rest, kd, k))
+      Equal.cong(Nat, Nat, z => 1n+z, D.Val.count(b), List.length(&2, Ki.Sort, rest), env.count(b, rest, kd, k))
     case Cd.Val.nil{} Con{_, _}:
       Empty.absurd({0n == List.length(&2, Ki.Sort, ks) : Nat}, w)
     case Cd.Val.con{_, +b} Nil{}:
-      Empty.absurd({1n+Val.count(b) == 0n : Nat}, w)
+      Empty.absurd({1n+D.Val.count(b) == 0n : Nat}, w)
     case Cd.Val.lab{_} _:
       Empty.absurd({0n == List.length(&2, Ki.Sort, ks) : Nat}, w)
     case Cd.Val.rfl{} _:
@@ -403,19 +388,19 @@ def env.count(v: Cd.Val, ks: List<&2, Ki.Sort>, -kd: List<&2, Cd.Def>, w: Ki.Wf(
       Empty.absurd({0n == List.length(&2, Ki.Sort, ks) : Nat}, w)
 
 # a frame that waits for a term, as the kinds say, does not wait for a list
-def top.term(fs: List<&2, Cd.Frame>, +kd: List<&2, Cd.Def>, h: Ki.Fr(fs, kd, Ki.Sort.term{})) -> No(Top.waits(fs)):
+def top.term(fs: List<&2, Cd.Frame>, +kd: List<&2, Cd.Def>, h: Ki.Fr(fs, kd, Ki.Sort.term{})) -> No(D.Top.waits(fs)):
   match fs:
     case Nil{}:
       {==}
     case Con{Cd.Frame{+f, +vs}, _}:
       (+ks, (+k, (w, (g, _)))) = h
-      %Equal.sym(Nat, Val.count(vs), List.length(&2, Ki.Sort, ks), env.count(vs, ks, kd, w)) : No(Dr.List.waits(f, _))
+      %Equal.sym(Nat, D.Val.count(vs), List.length(&2, Ki.Sort, ks), env.count(vs, ks, kd, w)) : No(Dr.List.waits(f, _))
       term.waits(f, kd, Ki.Sorts.snoc(ks, Ki.Sort.term{}), k, List.length(&2, Ki.Sort, ks), g, at.last(ks, Ki.Sort.term{}))
 
-def tops.of(b: Bool, +c: Cd.Code, +fs: List<&2, Cd.Frame>, +kd: List<&2, Cd.Def>, -ks: List<&2, Ki.Sort>, -r: Ki.Sort, e: {Code.is_end(c) == b : Bool}, h: Ki.Kd(c, kd, ks, r), g: Ki.Fr(fs, kd, r)) -> R.True(Bool.or(Bool.not(b), Bool.not(Top.waits(fs)))):
+def tops.of(b: Bool, +c: Cd.Code, +fs: List<&2, Cd.Frame>, +kd: List<&2, Cd.Def>, -ks: List<&2, Ki.Sort>, -r: Ki.Sort, e: {Code.is_end(c) == b : Bool}, h: Ki.Kd(c, kd, ks, r), g: Ki.Fr(fs, kd, r)) -> R.True(Bool.or(Bool.not(b), Bool.not(D.Top.waits(fs)))):
   match b:
     case True{}:
-      %Equal.sym(Bool, Top.waits(fs), False{}, top.term(fs, kd, (%Equal.sym(Ki.Sort, Ki.Sort.term{}, r, end.term(c, kd, ks, r, h, e)) : Ki.Fr(fs, kd, _); g))) : R.True(Bool.or(False{}, Bool.not(_)))
+      %Equal.sym(Bool, D.Top.waits(fs), False{}, top.term(fs, kd, (%Equal.sym(Ki.Sort, Ki.Sort.term{}, r, end.term(c, kd, ks, r, h, e)) : Ki.Fr(fs, kd, _); g))) : R.True(Bool.or(False{}, Bool.not(_)))
       {==}
     case False{}:
       {==}
