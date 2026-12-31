@@ -1,4 +1,12 @@
 Track workroom: the pair proof, how a helper asks for room
+THE NEW CODE OF STOP (base wip/lanesbase 4f8f42c5 with simflow 5cec866db)
+- Build/proofs: lanes_before 1025, lanes_jumps_real 1012, lanes_enter_top 2003, lanes_enter_real 1338, lanes_beside 2023; Link/proofs: lane_floor 724, boot 2089. All found, and 44 of 45 small books that stand on them.
+  The other one is lanes_boots_real.bend (root.quiet): lanesorder has a newer one, 15138b740.
+- Before.law was false when the first lane looks which forks are there (Learn), and said nothing when its late value is 2 and it has no turn left. Now: Jump.learns(q, k) is False before a jump with a frame, and after the way
+  only the low bit of the late value is 0. NOT there: a lemma of Learn, and one of Late.
+- Enter.top.law was false: Top writes two words. Now J.Watch.spot, J.Top.words, J.Top.vars, and Counted: when Room.now held before for any k, it holds after for 1. New premise: Ripe is 1, which Enter.law gives; the new Tracks speaks of it.
+- For the review sweep: lanes_jumps, lanes_before, lanes_jumps_real, lanes_enter, lanes_enter_top, lanes_enter_real, lanes_beside, lane_floor and boot were proven code before.
+
 NO CALLER BELOW A LANE (for turnsend's walk of a lane; base wip/simspirv 5e4d7f1c5), ebd166b4a
 - src/Targets/Spirv/Link/proofs/frames.bend: Floor{}, a saved frame of which nothing is known (Call.at is Unit). Machine/proofs/host/low.bend: Big asks for more than 127 words, not for a page. No law changed.
 - Link/proofs/lane_floor.bend: floor, room, big: a lane with one slice has what the walk asks for.
