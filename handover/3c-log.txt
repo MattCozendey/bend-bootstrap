@@ -4,7 +4,7 @@ Names here: MAIN = the main checkout, WORKTREE = its worktree of branch merge/3c
 GOAL (word for word): "the laws about the server and its log (what was compiled, what was reused, where each function comes from, the log is the truth) are
 stated once for any target and hold for WASM and SPIR-V as uses of that one statement. The ten WASM laws keep at least their present strength."
 
-STATE  branch merge/3c-log, commit 0aa84c2a. Local branch 3c-log-fix = 8d053cd8 (790b9d0b plus only the log repair; pushed for a test as checks/3c-log 5c3698f5).
+STATE  branch merge/3c-log, commit 2a164390 (0aa84c2a plus two small commits of repairs). Local branch 3c-log-fix = 8d053cd8 (790b9d0b plus only the log repair; pushed for a test as checks/3c-log 5c3698f5).
   46c89063  shared type Part<O>. Pruned book below the origin laws and the server ends judged by our own solver: 44,678 of 44,684 found. The six: four in finish.bend
             (rewritten since, new form NOT judged by our solver) and two in walk_prog (repaired on main-line). The law every_function_has_the_right_origin
             for SPIR-V was FOUND there.
@@ -13,11 +13,16 @@ STATE  branch merge/3c-log, commit 0aa84c2a. Local branch 3c-log-fix = 8d053cd8 
   790b9d0b  join of main-line d9f93510 (named numbers). Whole book: OUT OF MEMORY, no proof judged.
   509294b5  registry.bend, home_order.bend for any O. Quick checker: all but Link/proofs/module_laws.bend, where a_module_that_fits_is_small is killed at
             3.1 GB; main-line d9f93510 is killed there too (105 s), so that is no fault of this branch.
-  0aa84c2a  this last commit. Quick checker, files as they are in it: fair edits and turns (55 of 57 files of an earlier step; logs.bend only met a small memory limit),
+  0aa84c2a  Quick checker, files as they are in it: fair edits and turns (55 of 57 files of an earlier step; logs.bend only met a small memory limit),
             Targets/shared/proofs/turns.bend 33/33, made.bend 6/6, told 9/9, laws, link_laws, turns, turn_move, prog_held 92, prog_test 57, turn_new, facts, num_edit 48.
-            makes 8/8 (side.made 65 s). FAILS: turn_of.bend line 141, def ends: "a match cannot scrutinize a local binder"; q0 must go into a def of its own.
-            So NOT CHECKED: turn_of, turn_compile, turn_next, link_turns, group_work, tab_laws, prog_one, law_compile, session, one_module, all_laws,
-            turn_homes, turn_plain, Engine/proof, Session/Server logs, engine, sized, and the new Wasm/Build/proof.bend. A run over them was just starting (list side2.txt).
+            makes 8/8 (side.made 65 s), tab_laws 40, prog_one 42, turn_plain 21, session 59, one_module 15, all_laws 9, turn_homes 49, sized 23,
+            Wasm/Build/proof 4/4 (known.ok 29 s), and in the next commit turn_of 17/17 (a compile that takes a step of any linker is one turn more).
+  2a164390  THE LAST COMMIT. Quick checker on exactly these files: turn_of 17/17, turn_next 11/11 (with the law a_compile_is_a_turn for the general statement),
+            link_turns 24/24 (compile.turn: the same in the words of the WASM linker), group_work 26/26.
+            OPEN FAULT: turn_compile.bend, def fresh.of is killed at 3.1 GB in the quick checker, so it has no verdict, and neither has fresh behind it. turn_next was
+            checked with both taken as given. It likely has the shape of the explosion: something compares two forms of a walk or of a book. Cut it into smaller defs over
+            variables, first the evidence for Mk.makes and Nw.stay, then the step el.
+            NOT CHECKED: law_compile, Engine/proof, Session/Server/proofs logs and engine, Session/Server/proof, any whole book.
   No Lean kernel run by this track. Read only: Book.found, compared with main by hand.
 
 THE EXPLOSION (front.wasm: out of memory while it writes the book)
@@ -41,8 +46,8 @@ THE EXPLOSION (front.wasm: out of memory while it writes the book)
   and server_spirv: do NOT delete them.
 
 IN WORK  plan 6, engine half for any target. Stage A: restructure while the text still names WASM (so the checker can test it). Stage B: a script makes it general.
-  1. Check stage A: side.sh with side2.txt. Expect small faults in turn_of.bend (ends), turn_compile.bend (fresh.of), turn_next.bend (next.told, tested.good),
-     link_turns.bend (ends, right.is). Then the server files. Then send the commit to the whole-book check.
+  1. Repair fresh.of in turn_compile.bend (see STATE), then check law_compile and the server files: side.sh @ side2.txt.
+     A match may not follow a local binding: give it a def of its own. Then the server files. Then send the commit to the whole-book check.
   2. Stage B: scratch/gen2.py. It writes the forwards of Engine/impl.bend out and makes the target's functions ~ parameters, only where a def needs them.
      gen2_files.json = files to convert; it reports what touches the linker and leaves that and its callers out. Dry run over 29 files worked (747 defs, no fault but
      Bui.Book.get as a value, 9 places). Still by hand before it: names.in and obj.defs (prog_one, tab_laws) and names.found (prog_names) must become ~ facts of a

@@ -1,0 +1,45 @@
+Windows free 1.377144E+10 B. bbmerge-e0fe6701f30f4fe2a01ca6a5f1cc95fb 1200M. WORKTREE. bash WSL_WORKTREE/.cache/merge/side.sh @ side3.txt
+start 2026-12-30T22:21:12-03:00
+synced
+PREFLIGHT OK: 0 issues across 5 file(s).
+== src/Incremental/Engine/proofs/turn_of.bend
+DONE ok=17 fail=0 trusted=11692 in 0.2s
+CHECK ends
+== src/Incremental/Engine/proofs/turn_compile.bend
+CHK.SH: KILLED (RSS 1088184KB > 1070000KB). The last CHECK line above is the culprit.
+error: script "chkdefs" was terminated by signal SIGTERM (Polite quit request)
+CHECK fresh.of
+== src/Incremental/Engine/proofs/turn_next.bend
+DONE ok=11 fail=0 trusted=32318 in 0.5s
+CHECK laws:a_compile_is_a_turn
+== src/Incremental/Engine/proofs/link_turns.bend
+DONE ok=24 fail=0 trusted=32329 in 0.1s
+CHECK compile.turn
+== src/Incremental/Engine/proofs/group_work.bend
+DONE ok=26 fail=0 trusted=35900 in 0.1s
+CHECK now.keep
+exit 0 at 2026-12-30T22:22:13-03:00
+1145860096
+SMALL memory limit reached (1200M scope or RSS guard). No proof verdict. Retrying the same command with -Light.
+Windows free 1.494104E+10 B. bbmerge-36e2ea29fa604b48b73cdb982be442b1 3400M. WORKTREE. bash WSL_WORKTREE/.cache/merge/side.sh @ side3.txt
+start 2026-12-30T22:22:13-03:00
+synced
+PREFLIGHT OK: 0 issues across 5 file(s).
+== src/Incremental/Engine/proofs/turn_of.bend
+DONE ok=17 fail=0 trusted=11692 in 0.2s
+CHECK ends
+== src/Incremental/Engine/proofs/turn_compile.bend
+CHK.SH: KILLED (RSS 3219860KB > 3100000KB). The last CHECK line above is the culprit.
+error: script "chkdefs" was terminated by signal SIGTERM (Polite quit request)
+CHECK fresh.of
+== src/Incremental/Engine/proofs/turn_next.bend
+DONE ok=11 fail=0 trusted=32318 in 0.3s
+CHECK laws:a_compile_is_a_turn
+== src/Incremental/Engine/proofs/link_turns.bend
+DONE ok=24 fail=0 trusted=32329 in 0.1s
+CHECK compile.turn
+== src/Incremental/Engine/proofs/group_work.bend
+DONE ok=26 fail=0 trusted=35900 in 0.2s
+CHECK now.keep
+exit 0 at 2026-12-30T22:23:23-03:00
+3388567552
