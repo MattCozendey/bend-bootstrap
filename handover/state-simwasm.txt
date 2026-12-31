@@ -160,3 +160,12 @@ THE CALL AND THE WORDS OF A TURN (31 Dec, on wip/lanesbase 141bdb0d1)
   it, then lanescells takes it. Read against Rt.eval, which pushes pair_a (a fork) and jumps to itself: the lane takes Call.eval as its new call there, and Task.comes allows it. Not tried on a written-out state.
  lanes_own_view.bend 675, lanes_own_notes.bend 775: the words 4 and 5 of control, the answer of the host, are now among those that are the same on both sides.
  lanes_touch.bend 1355, statement only: Touch.law with Since, and with no question open before and after the turn, so the turn that asks is not in it. Nobody has shown it; the control part goes with turnsend.
+
+TOUCH.LAW, WHERE IT STANDS (31 Dec 19:30, on wip/lanescells 0ab4756e7)
+ lanes_see.bend 787: one form for what a turn touches; rs lists the words of control that both sides have (Scan of the bulk, Heard of the answer). It is lanes_scan_view.bend of lanesproof with that list. lanes_own_notes.bend 507 has only the notes.
+ lanes_touch.bend 1367, statement only.
+ lanes_heard.bend 1127: N.Break.puts lets a walk change an answer that no turn has read. Reported to lanescells with the text that closes it (Unread, and the words 4 and 5 stay when no question is open). Not asked on real runs.
+ lanes_since.bend 1133: sent to lanescells; simrow agrees; who gives it at a plain jump, a push and a note is open (lanesflow, turnsend, simflow).
+ off.bend (Native): definitions only. To show for the codes of a lane: no load, store or cell is in the watch area. The lemmas of a block for a lane (Build/proofs/lane) say what a run gives and that the area stays, not which words it loads.
+  A run whose loads fail there, in the place of Leg.run (leg.bend) in the generated files, would give it together with Block.law.
+ The verdict on 4ca2c439: part 1 was stopped by a time limit after 6894 s with no answer; part 2 never ran.
