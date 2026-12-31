@@ -59,6 +59,7 @@ import ./Targets/Pair/tuning.bend as PairTuning
 import ./Targets/shared/roles/proofs/field_write.bend as RoleFieldProof
 import ./Targets/Spirv/Build/group.bend as LaneBuild
 import ./Targets/Spirv/Machine/proofs/group.bend as LaneSliceProof
+import ./Targets/Spirv/Machine/proofs/slice_view.bend as LaneViewProof
 import ./Targets/Spirv/Link/proofs/homes.bend as LinkHomesProof
 import ./Targets/Spirv/Link/proofs/slot_sums.bend as LinkSumsProof
 import ./Targets/Spirv/Link/proofs/cells_same.bend as LinkCellsProof
@@ -90,6 +91,7 @@ import ./Targets/Pair/proofs/link/evict.bend as PairEvictProof
 import ./Targets/Pair/proofs/link/cut_go.bend as PairCutProof
 import ./Targets/Pair/proofs/link/sees.bend as PairSeesProof
 import ./Targets/Pair/proofs/link/row_go.bend as PairRowProof
+import ./Targets/Pair/proofs/link/out_law.bend as PairOutProof
 import ./Targets/Pair/live.bend as PairLive
 import ./Targets/Pair/make.bend as PairMake
 import ./Targets/Pair/proofs/link/grows.bend as PairGrowsProof
@@ -103,8 +105,15 @@ import ./Targets/Pair/proofs/link/roots2.bend as PairRootsOutProof
 import ./Targets/Pair/proofs/link/starts.bend as PairStartsProof
 import ./Targets/Pair/proofs/live_fair.bend as PairLiveFairProof
 import ./Targets/Pair/proofs/link/pair_try.bend as PairStepProof
+import ./Targets/Pair/proofs/link/pair_quiet.bend as PairQuietProof
+import ./Targets/Pair/proofs/link/dues.bend as PairDuesProof
+import ./Targets/Pair/proofs/link/goes_act.bend as PairActProof
+import ./Targets/Pair/proofs/link/goes_due.bend as PairWakeRunsProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
+import ./Compiler/Runtime/proofs/lane_regs.bend as LaneRegs
+import ./Compiler/Runtime/proofs/lane_base.bend as LaneBase
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
+import ./Targets/Spirv/Build/proofs/lanes_apart.bend as LanesApart
 import ./Targets/Spirv/Machine/proofs/together.bend as LanesTogether
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
@@ -122,6 +131,7 @@ import ./Targets/shared/roles/proofs/role_call.bend as RolesRoleCall
 import ./Targets/shared/roles/proofs/cut_place.bend as RolesCutPlace
 import ./Targets/shared/roles/proofs/role_has.bend as RolesRoleHas
 import ./Targets/shared/roles/proofs/next_call.bend as RolesNextCall
+import ./Targets/shared/roles/proofs/source_call.bend as RolesSourceCall
 import ./Targets/shared/roles/proofs/commands_evict.bend as RolesCommandsEvict
 import ./Targets/shared/roles/proofs/commands_kids.bend as RolesCommandsKids
 import ./Targets/shared/roles/proofs/talk_held.bend as RolesTalkHeld
@@ -156,6 +166,10 @@ import ./Targets/shared/roles/proofs/row_free.bend as RolesRowFree
 import ./Targets/shared/roles/proofs/collect_talk.bend as RolesCollectTalk
 import ./Targets/shared/roles/proofs/collect_main.bend as RolesCollectMain
 import ./Targets/shared/roles/proofs/collect_work.bend as RolesCollectWork
+import ./Targets/shared/roles/proofs/said_wait.bend as RolesSaidWait
+import ./Targets/shared/roles/proofs/said_ask.bend as RolesSaidAsk
+import ./Targets/shared/roles/proofs/offer_whole.bend as RolesOfferWhole
+import ./Targets/shared/roles/proofs/finish_run.bend as RolesFinishRun
 import ./Targets/shared/roles/proofs/cut_names.bend as RolesCutNames
 import ./Targets/shared/roles/proofs/cut_quiet.bend as RolesCutQuiet
 import ./Targets/shared/roles/proofs/more_run.bend as RolesMoreRun

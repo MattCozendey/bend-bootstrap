@@ -12,6 +12,7 @@ import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
+import ./sim_then.bend as Th
 import ./sim_heap.bend as Sh
 import ./sim_run.bend as Sr
 import ./sim_val.bend as Sv
@@ -43,6 +44,9 @@ def step(+bs: List<&2, Fl.Block>, +k1: List<&2, Word(8n)>, +vs: Fl.Val, +fs: Lis
     (%Equal.sym(Bool, Fl.Val.is_data.go(Fl.Val.chain(vs), False{}), False{}, Equal.trans(Bool, Fl.Val.is_data.go(Fl.Val.chain(vs), False{}), Fl.Val.is_data.go(vs, True{}), False{}, Ch.data(vs, good), no)) :
       {Fl.Step.eval.pair(False{}, Bk.Quan.Q1{}, Fl.Val.lab{k1}, Fl.Val.chain(vs), fs) == Fl.Step.eval.if(_, bs, Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k1}, Fl.Val.chain(vs)}, fs) : Fl.Step}; {==}))
 
+def pair.then(+k1: List<&2, Word(8n)>, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +no: {Fl.Val.is_data(Fl.Val.ctor{k1, vs}) == False{} : Bool}) -> Th.Goes.over(Ss.Call.eval{Fl.Val.ctor{k1, vs}, fs}, Ss.Call.eval{Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k1}, Fl.Val.chain(vs)}, fs}):
+  Inr{(k1, (vs, (fs, ({==}, ({==}, (no, Equal.trans(Bool, Fl.Val.is_data.go(Fl.Val.chain(vs), False{}), Fl.Val.is_data.go(vs, True{}), False{}, Ch.data(vs, good), no)))))))}
+
 def pair.good(+k1: List<&2, Word(8n)>, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(Fl.Val.ctor{k1, vs}, Re.Place.value{}))) -> Ss.T(Re.Val.is_good(Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k1}, Fl.Val.chain(vs)}, Re.Place.value{})):
   K.and.i(Fl.Val.is_term(Fl.Val.chain(vs)) && True{}, Re.Val.is_good(Fl.Val.chain(vs), Re.Place.value{}), K.and.i(Fl.Val.is_term(Fl.Val.chain(vs)), True{}, Sg.chain.term(vs), {==}), Sg.chain.good(vs, K.and.r(Nat.is_lt(Fl.Val.length(vs), Nu.n16()), Re.Val.is_good(vs, Re.Place.fields{}), good)))
 
@@ -50,7 +54,7 @@ def pair.good(+k1: List<&2, Word(8n)>, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(F
 def got.on(+p: Nat, +k1: List<&2, Word(8n)>, +vs: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +fs: List<&2, Fl.Frame>, +h: Ss.Here, +room: Ss.Here.room(h, Fl.Split.room()), +i: Sv.Ad, +wk: Nt.Wd, +hk: Ss.Here.holds(h, Re.Frames.tree(fs), wk), +o1: Ss.T(Re.Val.is_good(Fl.Val.ctor{k1, vs}, Re.Place.value{})), +gf: Ss.T(Re.Frames.are_good(fs)), +no: {Fl.Val.is_data(Fl.Val.ctor{k1, vs}) == False{} : Bool}, +w: Nt.Wd, +j: Ss.Here, +e: {Ss.Helper.run(x, p, Sl.Rt.split(), [Sv.Val.word(Fl.Val.ctor{k1, vs}, i)], h) == Nt.Res.ret{w, Ss.Here.state(j)} : Nt.Res}, +live2: Ss.Here.live(x, j), +after: Ss.Here.after(Fl.Split.room(), h, j), +hw: Ss.Here.holds(j, Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k1}, Fl.Val.chain(vs)}), w)) -> Rd.Round(x, Sn.Code.steps(x), 1n, 1n+p, Ss.Call.eval{Fl.Val.ctor{k1, vs}, fs}, Nt.Ins.run(1n+p, Dp.Eval.split(), [Sv.Val.word(Fl.Val.ctor{k1, vs}, i), wk], Ss.Here.state(h), Ss.Fix.fs(x))):
   Rk.same(x, 1n+p, Ss.Call.eval{Fl.Val.ctor{k1, vs}, fs}, Nt.Ins.run(1n+p, Dp.Eval.split(), [Sv.Val.word(Fl.Val.ctor{k1, vs}, i), wk], Ss.Here.state(h), Ss.Fix.fs(x)), Nt.Ins.run(1n+p, Rt.Go(Sl.Rt.eval(), [Rt.L(2n), Rt.L(1n)]), [Sv.Val.word(Fl.Val.ctor{k1, vs}, i), wk, w], Ss.Here.state(j), Ss.Fix.fs(x)), Sr.run.call(p, Sl.Rt.split(), [Rt.L(0n)], Rt.Go(Sl.Rt.eval(), [Rt.L(2n), Rt.L(1n)]), [Sv.Val.word(Fl.Val.ctor{k1, vs}, i), wk], Ss.Here.state(h), Ss.Fix.fs(x), [Sv.Val.word(Fl.Val.ctor{k1, vs}, i)], Nt.Res.ret{w, Ss.Here.state(j)}, Sc.exps.one(h, Rt.L(0n), [Sv.Val.word(Fl.Val.ctor{k1, vs}, i), wk], Sv.Val.word(Fl.Val.ctor{k1, vs}, i), Se.exp.loc(h, 0n, [Sv.Val.word(Fl.Val.ctor{k1, vs}, i), wk], Sv.Val.word(Fl.Val.ctor{k1, vs}, i), {==})), e),
     Tk.word(j, Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k1}, Fl.Val.chain(vs)}, w => Rd.Round(x, Sn.Code.steps(x), 1n, 1n+p, Ss.Call.eval{Fl.Val.ctor{k1, vs}, fs}, Nt.Ins.run(1n+p, Rt.Go(Sl.Rt.eval(), [Rt.L(2n), Rt.L(1n)]), [Sv.Val.word(Fl.Val.ctor{k1, vs}, i), wk, w], Ss.Here.state(j), Ss.Fix.fs(x))), w, hw, +a => +ha =>
-      Rk.pass(x, 1n+p, Ss.Call.eval{Fl.Val.ctor{k1, vs}, fs}, Ss.Call.eval{Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k1}, Fl.Val.chain(vs)}, fs}, Nt.Ins.run(1n+p, Rt.Go(Sl.Rt.eval(), [Rt.L(2n), Rt.L(1n)]), [Sv.Val.word(Fl.Val.ctor{k1, vs}, i), wk, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k1}, Fl.Val.chain(vs)}, a)], Ss.Here.state(j), Ss.Fix.fs(x)), step(Ss.Fix.bs(x), k1, vs, fs, K.and.r(Nat.is_lt(Fl.Val.length(vs), Nu.n16()), Re.Val.is_good(vs, Re.Place.fields{}), o1), no), {==}, _ => Ch.less(k1, vs, fs, o1),
+      Rk.pass(x, 1n+p, Ss.Call.eval{Fl.Val.ctor{k1, vs}, fs}, Ss.Call.eval{Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k1}, Fl.Val.chain(vs)}, fs}, Nt.Ins.run(1n+p, Rt.Go(Sl.Rt.eval(), [Rt.L(2n), Rt.L(1n)]), [Sv.Val.word(Fl.Val.ctor{k1, vs}, i), wk, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k1}, Fl.Val.chain(vs)}, a)], Ss.Here.state(j), Ss.Fix.fs(x)), step(Ss.Fix.bs(x), k1, vs, fs, K.and.r(Nat.is_lt(Fl.Val.length(vs), Nu.n16()), Re.Val.is_good(vs, Re.Place.fields{}), o1), no), pair.then(k1, vs, fs, K.and.r(Nat.is_lt(Fl.Val.length(vs), Nu.n16()), Re.Val.is_good(vs, Re.Place.fields{}), o1), no), {==}, _ => Ch.less(k1, vs, fs, o1),
         Mk.eval.rt(x, fine, 1n+p, fs, Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k1}, Fl.Val.chain(vs)}, Rt.L(2n), Rt.L(1n), [Sv.Val.word(Fl.Val.ctor{k1, vs}, i), wk, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k1}, Fl.Val.chain(vs)}, a)], j, (live2, Sh.room.after(Fl.Split.room(), h, j, after, 0n, room)), a, Se.exp.loc(j, 2n, [Sv.Val.word(Fl.Val.ctor{k1, vs}, i), wk, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k1}, Fl.Val.chain(vs)}, a)], Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k1}, Fl.Val.chain(vs)}, a), {==}), ha, pair.good(k1, vs, o1), gf, {==}, wk, Se.exp.loc(j, 1n, [Sv.Val.word(Fl.Val.ctor{k1, vs}, i), wk, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k1}, Fl.Val.chain(vs)}, a)], wk, {==}), Sh.keep(Fl.Split.room(), h, j, after, Re.Frames.tree(fs), wk, hk)))))
 
 def got(+p: Nat, +k1: List<&2, Word(8n)>, +vs: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +fs: List<&2, Fl.Frame>, +h: Ss.Here, +room: Ss.Here.room(h, Fl.Split.room()), +i: Sv.Ad, +wk: Nt.Wd, +hk: Ss.Here.holds(h, Re.Frames.tree(fs), wk), +o1: Ss.T(Re.Val.is_good(Fl.Val.ctor{k1, vs}, Re.Place.value{})), +gf: Ss.T(Re.Frames.are_good(fs)), +no: {Fl.Val.is_data(Fl.Val.ctor{k1, vs}) == False{} : Bool}, r: Ss.Gives(x, Fl.Split.room(), h, Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k1}, Fl.Val.chain(vs)}), Ss.Helper.run(x, p, Sl.Rt.split(), [Sv.Val.word(Fl.Val.ctor{k1, vs}, i)], h))) -> Rd.Round(x, Sn.Code.steps(x), 1n, 1n+p, Ss.Call.eval{Fl.Val.ctor{k1, vs}, fs}, Nt.Ins.run(1n+p, Dp.Eval.split(), [Sv.Val.word(Fl.Val.ctor{k1, vs}, i), wk], Ss.Here.state(h), Ss.Fix.fs(x))):
@@ -109,7 +113,7 @@ def not(v: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +fs: List<&2, Fl.
     case Fl.Val.rfl{}:
       K.ft(Rd.Round(x, Sn.Code.steps(x), 1n, n, Ss.Call.eval{Fl.Val.rfl{}, fs}, Nt.Ins.run(n, Dp.Eval.code(), [Sv.Val.word(Fl.Val.rfl{}, i), wk], Ss.Here.state(h), Ss.Fix.fs(x))), no)
     case Fl.Val.opq{}:
-      Ev.other(Fl.Val.opq{}, x, fine, n, fs, h, live, room.part(h, 3n, Fl.Split.room(), room), i, wk, h1, hk, term, o1, gf, no, {==}, {==}, {==}, {==}, {==}, {==})
+      Ev.other(Fl.Val.opq{}, x, fine, n, fs, h, live, room.part(h, 3n, Fl.Split.room(), room), i, wk, h1, hk, term, o1, gf, no, {==}, {==}, {==}, {==}, {==}, {==}, {==})
     case Fl.Val.tup{+q1, +a1, +b1}:
       Ev.pair(q1, a1, b1, x, fine, n, fs, h, live, room.part(h, 3n, Fl.Split.room(), room), i, wk, h1, hk, term, o1, gf, no)
     case Fl.Val.ctor{+k1, +vs1}:
@@ -123,7 +127,7 @@ def not(v: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +fs: List<&2, Fl.
     case Fl.Val.odd{+k1}:
       K.ff(Rd.Round(x, Sn.Code.steps(x), 1n, n, Ss.Call.eval{Fl.Val.odd{k1}, fs}, Nt.Ins.run(n, Dp.Eval.code(), [Sv.Val.word(Fl.Val.odd{k1}, i), wk], Ss.Here.state(h), Ss.Fix.fs(x))), term)
     case Fl.Val.fun{+f1, +vs1}:
-      Ev.other(Fl.Val.fun{f1, vs1}, x, fine, n, fs, h, live, room.part(h, 3n, Fl.Split.room(), room), i, wk, h1, hk, term, o1, gf, no, {==}, {==}, fun.pair(Fl.Val.length(vs1), Bk.Quan.Q0{}, f1, Re.Val.tree(vs1, True{}), i), fun.pair(Fl.Val.length(vs1), Bk.Quan.Q1{}, f1, Re.Val.tree(vs1, True{}), i), fun.pair(Fl.Val.length(vs1), Bk.Quan.Q2{}, f1, Re.Val.tree(vs1, True{}), i), {==})
+      Ev.other(Fl.Val.fun{f1, vs1}, x, fine, n, fs, h, live, room.part(h, 3n, Fl.Split.room(), room), i, wk, h1, hk, term, o1, gf, no, {==}, {==}, fun.pair(Fl.Val.length(vs1), Bk.Quan.Q0{}, f1, Re.Val.tree(vs1, True{}), i), fun.pair(Fl.Val.length(vs1), Bk.Quan.Q1{}, f1, Re.Val.tree(vs1, True{}), i), fun.pair(Fl.Val.length(vs1), Bk.Quan.Q2{}, f1, Re.Val.tree(vs1, True{}), i), {==}, {==})
     case Fl.Val.exp{+f1, +vs1}:
       Ev.thunk(f1, vs1, x, fine, n, fs, h, live, room.part(h, 3n, Fl.Split.room(), room), i, wk, h1, hk, term, o1, gf, no)
     case Fl.Val.nil{}:

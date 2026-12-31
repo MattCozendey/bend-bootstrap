@@ -529,4 +529,4 @@ def wake(+l: L.Link, +c: U32) -> On(l, L.Link.wake(l, c)):
   stop_all(l, [c])
 
 def taken(+l: L.Link, +w: L.Who) -> On(l, L.Link.taken(l, w)):
-  set(l, w, L.Side.with_runs(L.Link.side(l, w), False{}))
+  set(l, w, L.Side.rests(L.Side.with_runs(L.Link.side(l, w), False{}), L.Wait.none{}, Tr.Tree.none{}, Nil{}))
