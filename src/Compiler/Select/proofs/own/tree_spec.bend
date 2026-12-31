@@ -25,7 +25,7 @@ def Finds(+own9: Ow.Own, +x: Ss.Fix, +a: Nat, +h: Ss.Here, v: Maybe<&2, Fl.Val>,
 law size:
   for +own9: Ow.Own
   for +x: Ss.Fix
-  for +fine: Ss.Fix.fine(x)
+  for +fine: SsQ.Fix.fine(own9, x)
   for +h: Ss.Here
   for +live: SsQ.Here.live(own9, x, h)
   for +v: Fl.Val
@@ -40,7 +40,7 @@ law size:
 law look:
   for +own9: Ow.Own
   for +x: Ss.Fix
-  for +fine: Ss.Fix.fine(x)
+  for +fine: SsQ.Fix.fine(own9, x)
   for +h: Ss.Here
   for +live: SsQ.Here.live(own9, x, h)
   for +room: Ss.Here.room(h, Sl.Row.most())
@@ -58,7 +58,7 @@ law look:
 law write:
   for +own9: Ow.Own
   for +x: Ss.Fix
-  for +fine: Ss.Fix.fine(x)
+  for +fine: SsQ.Fix.fine(own9, x)
   for +h: Ss.Here
   for +live: SsQ.Here.live(own9, x, h)
   for +room: Ss.Here.room(h, Fl.Put.room())
@@ -81,7 +81,7 @@ law write:
 law near:
   for +own9: Ow.Own
   for +x: Ss.Fix
-  for +fine: Ss.Fix.fine(x)
+  for +fine: SsQ.Fix.fine(own9, x)
   for +h: Ss.Here
   for +live: SsQ.Here.live(own9, x, h)
   for +room: Ss.Here.room(h, Sl.Row.most())
@@ -98,7 +98,7 @@ law near:
 law near_none:
   for +own9: Ow.Own
   for +x: Ss.Fix
-  for +fine: Ss.Fix.fine(x)
+  for +fine: SsQ.Fix.fine(own9, x)
   for +h: Ss.Here
   for +live: SsQ.Here.live(own9, x, h)
   for +v: Fl.Val
@@ -115,7 +115,7 @@ law near_none:
 law near_put_none:
   for +own9: Ow.Own
   for +x: Ss.Fix
-  for +fine: Ss.Fix.fine(x)
+  for +fine: SsQ.Fix.fine(own9, x)
   for +h: Ss.Here
   for +live: SsQ.Here.live(own9, x, h)
   for +v: Fl.Val
@@ -133,7 +133,7 @@ law near_put_none:
 law near_put:
   for +own9: Ow.Own
   for +x: Ss.Fix
-  for +fine: Ss.Fix.fine(x)
+  for +fine: SsQ.Fix.fine(own9, x)
   for +h: Ss.Here
   for +live: SsQ.Here.live(own9, x, h)
   for +room: Ss.Here.room(h, Fl.Put.room())

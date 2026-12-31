@@ -165,6 +165,42 @@ def rep.lists(zs: Gc.Tree, ys: Gc.Tree, +ds: Blks(), r: A.Rep(ds, zs, ys), h: H.
     case Gc.Tree.cell{+t, +d, +js} Gc.Tree.con{+y, +more} no _:
       Empty.absurd(H.Lists(Gc.Tree.cell{t, d, js}), no)
 
+# an array stands for one tree, so there are as many
+def rep.count(+ds: Blks(), z: Gc.Tree, x: Gc.Tree, h: A.Rep(ds, z, x)) -> {Gc.Tree.count(z) == Gc.Tree.count(x) : Nat}:
+  match z x h:
+    case Gc.Tree.nil{} Gc.Tree.nil{} _:
+      {==}
+    case Gc.Tree.con{_, +zs} Gc.Tree.con{_, +xs} Tuple{_, r}:
+      Equal.cong(Nat, Nat, n => 1n+n, Gc.Tree.count(zs), Gc.Tree.count(xs), rep.count(ds, zs, xs, r))
+    case Gc.Tree.leaf{_} Gc.Tree.leaf{_} _:
+      {==}
+    case Gc.Tree.cell{_, _, _} Gc.Tree.cell{_, _, _} _:
+      {==}
+    case Gc.Tree.cell{_, _, _} Gc.Tree.leaf{_} _:
+      {==}
+    case Gc.Tree.nil{} Gc.Tree.con{_, _} g:
+      match g:
+    case Gc.Tree.nil{} Gc.Tree.leaf{_} g:
+      match g:
+    case Gc.Tree.nil{} Gc.Tree.cell{_, _, _} g:
+      match g:
+    case Gc.Tree.con{_, _} Gc.Tree.nil{} g:
+      match g:
+    case Gc.Tree.con{_, _} Gc.Tree.leaf{_} g:
+      match g:
+    case Gc.Tree.con{_, _} Gc.Tree.cell{_, _, _} g:
+      match g:
+    case Gc.Tree.leaf{_} Gc.Tree.nil{} g:
+      match g:
+    case Gc.Tree.leaf{_} Gc.Tree.con{_, _} g:
+      match g:
+    case Gc.Tree.leaf{_} Gc.Tree.cell{_, _, _} g:
+      match g:
+    case Gc.Tree.cell{_, _, _} Gc.Tree.nil{} _:
+      {==}
+    case Gc.Tree.cell{_, _, _} Gc.Tree.con{_, _} g:
+      match g:
+
 def list.lists(zs: Gc.Tree, +m: Words(), +new: Spots(), +old: Spots(), +ks: Spots(), +a: Nat, h: Sh.Sees.list(zs, m, new, old, ks, a)) -> H.Lists(zs):
   match zs h:
     case Gc.Tree.nil{} _:

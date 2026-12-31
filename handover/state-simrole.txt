@@ -1,0 +1,5 @@
+STATE OF THE TRACK simrole (branch wip/simrole)
+DONE   Turns.live. The number of dispatches of a turn with lanes (lanes_rank.bend, lanes_went.bend), its bound for one call (lanes_most_turns.bend). The number of the first lane is in the state (N.Far).
+TEXT   Far and the forms .far, Sure, Break.next, Unmarked in lanes_now.bend; After, Before, Went in lanes_lane.bend.
+READ   handover/progress.txt: the parts of the number, the files, and what is open.
+NEXT   Went with simrow. Stops from the owner of Turns.law. The whole book of this branch is not judged; each file named there is, in its small book.
