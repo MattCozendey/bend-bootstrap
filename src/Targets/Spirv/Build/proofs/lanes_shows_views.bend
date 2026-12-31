@@ -16,6 +16,7 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/group.bend as Sl
+import ./lanes_holds.bend as H
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_sees.bend as Se
@@ -72,7 +73,7 @@ def sim(+bs: Mm.Buffers, +l: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, a: 
 # Start.now for the view v
 def On(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +v: Mm.Buffers) -> Data:
   Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), ep), Gc.And(Gc.And(S.Link.is(v, N.Prog.two(g), 17, S.Doing(l, own)), Gc.And(N.Own.place(own, v, N.Prog.two(g)), N.Ready.of(v, N.Prog.two(g), own, es, said))),
-    Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(cs), l) == Some{s} : Maybe<&2, S.Space>}, Hp.Ex(List<&2, S.Noted>, xs => Hp.Ex(Nt.Wd, k => Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Nc.At.start(g, l, own, e, es, xs, cs, s, S.Cells.mem(cs), Se.Cells.shown(cs), k, x, u, v)))))))))
+    Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(cs), l) == Some{s} : Maybe<&2, S.Space>}, Hp.Ex(H.Mem(), m => Gc.And(N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs)), Hp.Ex(List<&2, S.Noted>, xs => Hp.Ex(Nt.Wd, k => Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Nc.At.start(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, u, v)))))))))))
 
 def sees.of(+two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, e1: Sc.Buffer.same(t, v, 1), e2: Sc.Buffer.same(t, v, 2), e3: Sc.Buffer.same(t, v, 3), w: S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, u, 0, 16n), b: N.Scan.same(t, u, two), k: Sc.Shared.same(u, v)) -> Nc.Sees(two, t, u):
   match k:
@@ -84,19 +85,19 @@ def sees(+two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(Fa
     case ((e1, (e2, e3)), (w, b)):
       sees.of(two, t, v, u, e1, e2, e3, Sn.machine(Nat.sub(Sl.Slice.links(two), 16n), False{}, False{}, two, t, v, u, s, Sn.rest(two), w), Sn.scan.same(False{}, False{}, two, t, v, u, s, b), Q.shared(False{}, False{}, two, v, u, s))
 
-def start(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +cs: S.Cells, +s: S.Space, +k: Nt.Wd, +x: S.Cpu, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +z: Q.Sim(False{}, False{}, N.Prog.two(g), v, u), h: Nc.At.start(g, l, own, e, es, xs, cs, s, S.Cells.mem(cs), Se.Cells.shown(cs), k, x, t, v)) ->
-  Nc.At.start(g, l, own, e, es, xs, cs, s, S.Cells.mem(cs), Se.Cells.shown(cs), k, x, t, u):
+def start(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +cs: S.Cells, +s: S.Space, +m: H.Mem(), +k: Nt.Wd, +x: S.Cpu, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +z: Q.Sim(False{}, False{}, N.Prog.two(g), v, u), h: Nc.At.start(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, t, v)) ->
+  Nc.At.start(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, t, u):
   match g h:
-    case N.Prog{_, +n, _, +top, +two, +ms} Tuple{Tuple{sn, Tuple{c, se}}, Tuple{call, Tuple{m, Tuple{nf, w}}}}:
-      ((sn, (Sn.saved(x, False{}, False{}, two, v, u, z, c), sees(two, t, v, u, z, se))), (call, (m, (nf, Sn.task.words(own, e, k, es, xs, Nil{}, False{}, False{}, two, v, u, Se.Cells.seen(cs, S.Cells.mem(cs), Se.Cells.shown(cs)), s, z, w)))))
+    case N.Prog{_, +n, _, +top, +two, +ms} Tuple{Tuple{sn, Tuple{c, se}}, Tuple{call, Tuple{me, Tuple{nf, w}}}}:
+      ((sn, (Sn.saved(x, False{}, False{}, two, v, u, z, c), sees(two, t, v, u, z, se))), (call, (me, (nf, Sn.task.words(own, e, k, es, xs, Nil{}, False{}, False{}, two, v, u, Se.Cells.seen(cs, m, Se.Cells.shown(cs)), s, z, w)))))
 
 # LEMMA
 def on(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +v: Mm.Buffers, +u: Mm.Buffers, +z: Q.Sim(False{}, False{}, N.Prog.two(g), v, u), h: On(g, ep, said, cs, l, own, e, es, v)) -> On(g, ep, said, cs, l, own, e, es, u):
   match h:
-    case (ek, ((ed, (pl, rd)), (+s, (sp, (+xs, (+k, (+x, (+t, a)))))))):
+    case (ek, ((ed, (pl, rd)), (+s, (sp, (+m, (st, (+xs, (+k, (+x, (+t, a)))))))))):
       +two = N.Prog.two(g)
       (Q.link(False{}, False{}, two, v, u, 47n, ep, z, {==}, {==}, ek), ((Q.link(False{}, False{}, two, v, u, 17n, S.Doing(l, own), z, {==}, {==}, ed), (Sn.place(own, False{}, False{}, two, v, u, z, pl), Sn.ready(False{}, False{}, two, v, u, own, es, said, z, rd))),
-        (s, (sp, (xs, (k, (x, (t, start(g, l, own, e, es, xs, cs, s, k, x, t, v, u, z, a)))))))))
+        (s, (sp, (m, (st, (xs, (k, (x, (t, start(g, l, own, e, es, xs, cs, s, m, k, x, t, v, u, z, a)))))))))))
 
 # LAW
 def move(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +u: Mm.Buffers, +vw: S.View.of(bs, l, N.Prog.two(g), u), h: Lc.Start.now(g, ep, said, cs, bs, l, own, e, es)) ->

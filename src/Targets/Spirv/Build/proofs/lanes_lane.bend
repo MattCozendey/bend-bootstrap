@@ -27,6 +27,7 @@ import ./lanes_now.bend as N
 import ./lanes_main.bend as M
 import ./lanes_boots.bend as Bo
 import ./lanes_went.bend as We
+import ./lanes_most_turns.bend as Tn
 
 # Runs
 # ----
@@ -59,6 +60,10 @@ def Here.most(h: Here) -> Nat:
   match h:
     case Here{_, _, _, _, x, _, _, _}:
       x
+
+# this number is the one of ./lanes_most_turns.bend, for some t that no size of a buffer exceeds
+def Bounds(+h: Here) -> Data:
+  Hp.Ex(Nat, t => Gc.And(Tn.Big(t), {Here.most(h) == Tn.Most(t) : Nat}))
 
 def Here.a(h: Here) -> S.All:
   match h:
@@ -346,9 +351,13 @@ def After.open(moved: Bool, +h: Here, +u: Mm.Buffers) -> Type:
 def Saved(moved: Bool, +h: Here, +x: Me.St) -> Type:
   Gc.And(Known(h, x), Stays(Lo.code(Here.l(h)), Here.n(h), x)) & Sigma<&2, &1, Me.St, y => {Does(Save.code(), Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} & After.open(moved, h, C.St.bs(y))>
 
+# the lane has work: a lane from 1 on works for an offer, and so does the first lane while its own place is parked
+def Busy(+h: Here, +x: Me.St) -> Data:
+  Either.lane(Here.l(h), Gc.Alt(S.Link.is(C.St.bs(x), Here.two(h), G.At.park(), 0), S.Link.is(C.St.bs(x), Here.two(h), 17, 1)), N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), 17, 1))
+
 # THE LANE DOES ITS TURNS
 def Works(+h: Here, +x: Me.St) -> Type:
-  Gc.And(Var(x, G.Stage(), 0), Gc.And(Var(x, Ma.Run(), 1), Gc.And(Knows(h, x), Watches(Here.n(h), x)))) & Saved(False{}, h, x)
+  Gc.And(Var(x, G.Stage(), 0), Gc.And(Var(x, Ma.Run(), 1), Gc.And(Knows(h, x), Gc.And(Watches(Here.n(h), x), Busy(h, x))))) & Saved(False{}, h, x)
 
 # THE LANE IS DONE
 def Over(+h: Here, +x: Me.St) -> Type:
@@ -621,7 +630,7 @@ def Deed.of(+n: U32, +x: Me.St) -> Deed:
 
 # LAW, open. A step of the lane, for each kind of turn
 def Turn.law(+q: Deed) -> Type:
-  @+h: Here -> @+x: Me.St -> M.Right(Here.t(h)) -> Gc.Le(1n+Here.l(h), M.Turn.w(Here.t(h))) -> {Deed.of(Here.n(h), x) == q : Deed} -> Works(h, x) -> Goes(h, x)
+  @+h: Here -> @+x: Me.St -> M.Right(Here.t(h)) -> Gc.Le(1n+Here.l(h), M.Turn.w(Here.t(h))) -> Bounds(h) -> {Deed.of(Here.n(h), x) == q : Deed} -> Works(h, x) -> Goes(h, x)
 
 # The laws of all ways and of all kinds, in their order. A law is a function, and a function can be used once: so they come as often as a lane may need them
 def Decide.laws() -> Type:
@@ -651,5 +660,5 @@ def Rights(k: Nat, +t: N.Turn) -> Type:
 # Lane.law of lanes_main.bend, with two changes. The fact Right is a function, and a lane uses it at each jump: so it comes once for each pass that the loop may have, and three times more. And what the lane did is said
 # (Went), so the state before and after has names
 def Lane.law() -> Type:
-  @+h: Here -> Rights(3n+M.Disp.k(Here.d(h)), Here.t(h)) -> Gc.Le(1n+Here.l(h), M.Turn.w(Here.t(h))) -> M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), Here.bs(h)) -> M.Ready(Here.l(h), Here.two(h), Here.bs(h)) -> Before(h, Here.bs(h)) ->
+  @+h: Here -> Rights(3n+M.Disp.k(Here.d(h)), Here.t(h)) -> Gc.Le(1n+Here.l(h), M.Turn.w(Here.t(h))) -> Bounds(h) -> M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), Here.bs(h)) -> M.Ready(Here.l(h), Here.two(h), Here.bs(h)) -> Before(h, Here.bs(h)) ->
     Sigma<&2, &1, Me.St, x => {M.Run(Here.d(h), Here.l(h), Here.bs(h)) == Some{x} : Maybe<&2, Me.St>} & After(h, C.St.bs(x))>
