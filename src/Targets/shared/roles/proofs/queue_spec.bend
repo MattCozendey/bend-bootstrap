@@ -40,6 +40,11 @@ def Place.fine(p: Place) -> Data:
       Gc.And(Gc.And(Gc.Le(1n+Wk.Base.at(), a), Ts.Low(new, old, Nat.add(c, Nat.add(a, c)))),
         Gc.And(R.Place(a, c, end, g), Gc.Funs.in(Con{Wk.Fun.next(b, Slots(a)), Con{Wk.Fun.submit(b, Slots(a)), Con{Wk.Fun.cancel(b, Slots(a)), Ss.Slots.funs(Wk.Code.slots(b), Slots(a))}}}, fs)))
 
+# there is place for a cell of two words, for which Fun.next asks: else a collection comes first
+def Place.room(p: Place) -> Data:
+  match p:
+    case Place{_, _, +end, +r, _, _, _, _, _}: Gc.And(Gc.Regs.room(r, 2n), Gc.Le(Hp.Regs.lim(r), end))
+
 # the helper with the memory m knows t. run: the call that runs; qs: those that wait
 def Knows(p: Place, +t: Pr.Talk, +run: List<&2, Th.Call>, +qs: Th.Nexts(), +m: T.Mem()) -> Data:
   match p:

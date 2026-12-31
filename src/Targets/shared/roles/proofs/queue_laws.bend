@@ -1,7 +1,5 @@
 # roles: the laws on the calls that wait in a helper
 # ==================================================
-#
-# OPEN: nothing here is proven yet, and nothing imports this file.
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -57,6 +55,7 @@ law helper.cancel:
 law helper.next:
   for +p: Q.Place
   for +fine: Q.Place.fine(p)
+  for +room: Q.Place.room(p)
   for +t: Pr.Talk
   for +qs: Th.Nexts()
   for +m: T.Mem()
