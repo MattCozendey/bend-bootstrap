@@ -1,0 +1,73 @@
+LAW TEXTS THAT CHANGED ON THE WAY, FOR THE FINAL REVIEW                                     track simrow, 2026-12-31
+Old and new, and why the new one is not weaker for the final law. Paths: R = src/Targets/shared/roles/proofs, P = src/Targets/Pair.
+
+THE FINAL LAW is Wasm.is_right and Spirv.is_right of P/right.bend, from T.Right of src/Targets/shared/target.bend.
+HOW IT WAS COMPARED: the defs that this statement reaches (shake.ts, def by def), at c772d27d (the first text of right.bend) and at f7389238, and again at wip/w36 d29ab247.
+The statement does not reach R/steps.bend or R/state.bend. Of P/role.bend, P/nest.bend and P/partner.bend it reaches types only: no Offer.is_real, Bytes.exact, Role.goes or Pair.is_role.
+So a lemma can not make the final law weaker by its text. It can only do so when a PREMISE stays open at the top. These are listed in part D.
+
+A. THE FINAL STATEMENT ITSELF: ONE CHANGE, WHICH MADE IT NARROWER. THE WIDE TEXT IS BACK BESIDE IT.
+ A1 right.bend, both statements (285021ab)
+    first    for each w with Ws.Right(w, p), the pair with the ordinary module w is right
+    then     for each m, the pair with the ordinary module Bui.Bytes.build(m, p) is right: one case of the first text, since spec.bend proves that this w is right
+    now      Wasm.is_right.any and Spirv.is_right.any: for each w that is right for p, whoever made it. Wasm.is_right and Spirv.is_right keep the narrow text, and are proven from the wide one.
+    ONE DIFFERENCE TO THE FIRST TEXT: the premise is not Ws.Right(w, p) once, but as often as asked (Rights(w, p, k) for each k; the proof takes 18). Ws.Right is a function, and Bend lets a
+    premise that is a function be used once; each of the four laws of the pair needs it. It asks no other fact of w. Who has a proof of Ws.Right(w, p) as a def without a premise has it as
+    often as asked (To.built of right_top.bend does this for our builder). With a single copy neither simfacts nor simrow sees a proof; it is not proven that there is none.
+    Judged: right_top 58,234, pair_right 60,934, and right_join of wip/codec 7512ec8c with the two wide laws 70,377 found, 0 refused, 0 unknown.
+ No other def of the statement changed its meaning by its text: shared/target.bend, the models of WASM, SPIR-V and the pair, and Size.is_enough are the same. What else changed is part B.
+
+B. THE CODE THAT THE FINAL LAW SPEAKS ABOUT (not a law text, but the law holds for the new code only)
+ B1 shared/roles/worker.bend (6078ab82): a step of a helper has up to 1024 collections, was 4. The law asks the same of it.
+ B2 shared/roles/names.bend (9a1d0fc7): the table of names has the two quantities of Code.unpair too.
+ B3 Spirv/Code/impl.bend (509b3e9e): Instrs.words is written in another way. Code/proofs/words_open.bend proves that the words are the same.
+ B4 P/top.bend and P/instances.bend, only in wip/w36: the coordinator looks if the link or the heap is full before a launch, not after a step. Not of this track; the owner of
+    the coordinator must say why.
+
+ B5 Pair/Model/raw.ts and Spirv/Model/host/src/machine.rs changed too since c772d27d. They are the hosts that run the modules, no Bend text, so no law names them; README 4.1 has the
+    interpreters under your review. I did not review them.
+
+C. THE LAWS OF THE ROLES (R/steps.bend; first text d60b14f9). None of them is in the final statement.
+ C1 Run.good, the premise of Main.law and Work.law (646ede79, 52844bb4): MORE IS ASKED
+    old  the program is that of the book, and its homes are ok
+    new  also Fs.Prog.is_ok(q), and Ok.Apart(q): no home has the name of a cut or of the hook
+    So Main.law and Work.law are weaker than before. Not so for the final law: P/proofs/roles_right.bend gives both facts itself (good, ok, main.apart, worker.apart), from the
+    premises read, few and main or helper that the final law has always had. Apart holds since the builder makes no role of a program without it.
+    Why: without Apart a book with a def of the empty name gives a helper that is wrong before its first step.
+ C2 Kinds.law, part 1 (new in e1daa2d0; changed in 9cc003b3): LESS IS SAID
+    old  each level of a frame is a term or a list of terms          new  each level that is no hole is so
+    The old text was false: a hole has a made-up value. The holes never go over to the helper, and Offer.law and Work.law are proven from the new text.
+ C3 Go.law (e1daa2d0, 2246346c)
+    first text  for a stop with a call (Some{c})     e1daa2d0  for each of the four stops     new  for the three stops that have a cell (Stop.has_cell): not Stop.none
+    The text between was false for Stop.none: the call that starts next need not be one of the old talk. Rest.law and Next.law have that stop, as in the first text. The new one covers
+    more than the first: a call to read, a call that was refused, and a call that goes on.
+ C4 Main.stuck.law (new in b1ce3b8a, changed in 2246346c, deleted in a519953b)
+    It said that the step ends where the source program goes no further. It was false for a finished value at the end of a turn. Main.block.law has the case, and nobody used it.
+ C5 Stuck.law (new in b1ce3b8a; a8c8f1ab): LESS IS SAID
+    new  the helper can also close its step first (Work.closes). Old text false: Rt.call asks for three words before it looks at the function, so a collection can end the step there.
+    The next step gets stuck then; Work.law is proven with it.
+ C6 Far, the measure of a main (39c5ff30): six stages at one place, were three. Join.law starts from stage 3.
+    The old order was not smaller at a call that evaluates a finished value, so Main.block.law and Main.step.law were false there. Far is only in lemmas: Main.law does not name it.
+ C7 Main.goes (d9b85493): MORE IS SAID, a value for a frame is Now.give (Now.is_placed). It is a conclusion of each stretch, so this is stronger.
+ C8 Main.before, Main.left (1063f061): MORE IS SAID after a step, and so more is known before one: a main between two steps is not new (Main.between). The start is a case of its own.
+    Without it Main.enter.law was false.
+ C9 Role.starts (a11b0691): speaks of the pages of the role (max). Main.law and Work.law give it for each max that fits.
+ C10 Main.acts of main_row_spec.bend (2fc656c5, 84709bec): MORE IS SAID, the steering words are small. Without it Act.law was false for a main that had an answer.
+ C11 Main.built of main_row_spec.bend (c59bdef1): MORE IS SAID, each cut has its name (Cuts.named). built.bend proves it for what the builder gives.
+ C12 Never (27a14871, e675c707): MORE IS ASKED, Apart and is_ok of the program. Run.good has both, see C1.
+ C13 New laws, which no old text had: Cut.law, Refuse.law, Stuck.law, Answer.law, Kinds.law, Main.step.law. All are proven, so none is a premise at the top.
+
+    THE MEANING OF A ROLE (P/role.bend). It is between the roles and the link: the roles prove it, the link uses it.
+ C14 Offer.is_real (916b3f14): MORE CALLS ARE REAL
+    old  a call that a place of the run needs                        new  or one whose frame gets stuck before it (Offer.is_stuck)
+    A main may offer more, so its side is easier. A helper must be right for more calls, so its side is harder. Both sides are proven with the new text. The link must hold with it too.
+ C15 Bytes.exact (98618ed3): MORE IS ASKED OF A ROLE: a block or a request counts only when the read gives as many bytes as the message says. Stronger for the roles; proven.
+
+D. WHAT IS STILL A PREMISE AT THE TOP (P/proofs/right_join.bend of wip/codec 83566860; the file is newer since 7512ec8c)
+ main, work   Main.law and Work.law. Proven with no premise: main_here.bend and work_here.bend of f7389238.
+ exact        Pr.Wasm.exact, Pr.Spirv.exact: Coordinator.is_exact of P/proofs/top_exact.bend. OPEN there.
+ pair         Pr.Wasm.pair, Pr.Spirv.pair: Pair.is_role of P/nest.bend. OPEN there.
+ Until both are closed the final law is NOT proven. Their texts are of the tracks of the link and of the coordinator and are not compared here; nest.bend changed (56bbaf2e, 98618ed3).
+
+NOT CHECKED: changes before c772d27d and d60b14f9; the texts of the laws of the lanes; whether shake.ts, which found the defs of the statement, can miss one (its small books are
+judged, but no proof says that it keeps each def that a statement names).
