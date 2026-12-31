@@ -252,7 +252,37 @@ par="+l: L.Link, +d: I.Items(), +g: I.Ranks(), +w0: L.Who, "+LISTS
 dx=lambda di:f"I.X{{Nil{{}}, zs, rs, os, ps, bs, ov, {di}}}"
 add(Oper('dies',par.replace(', +di: Maybe<&2, L.Who>','')+f", +old: W.Spots(y => I.Local(l, d, g, {dx('None{}')}, y)), +hw: {{Bool.not(L.Who.is_same(w0, L.Who.out{{}})) == True{{}} : Bool}}",[],[ending()],{},[([],no(W('w0','out')),'hw')],
  xx='',xt=(dx('None{}'),dx('Some{w0}')),sparams="+l: L.Link, +w0: L.Who",sargs="l, w0",ctx=CT,consts=['w0'],xold={'Xs':lambda A,j:F,'Xd':lambda A,v:F},xch={'Xd':lambda A,v:(W('w0',v),'{==}')}))
-USES=('answer_value','dies')
+def bury():
+    st=Step('bury','n1, sh',lambda p:f"Un.buried({p}, n1, sh)",{})
+    def late(op):
+        p=op.T(op.stages.index(st))
+        return {'Nd':lambda A,j:(ite(E('n1',j),F,A('Nd',j)),f"Un.bury.node({p}, n1, sh, {uterm(j)})"),'Kd':lambda A,j,k:(ite(E('n1',j),F,A('Kd',j,k)),f"Un.bury.kid({p}, n1, sh, {uterm(j)}, {uterm(k)})")}
+    st.main=lambda op,i:f"Un.bury.main({op.T(i-1)}, n1, sh)"
+    st.call=lambda op,i,c,q:f"At.of.to({op.T(i-1)}, {op.T(i)}, {c}, {q}, Un.bury.calls({op.T(i-1)}, n1, sh))"
+    st.side=lambda op,i,n,v,q:f"At.side.eq(Bool, L.Link.side({op.T(i)}, {v}), L.Link.side({op.T(i-1)}, {v}), {q}, Un.bury.side({op.T(i-1)}, n1, sh, {v}))"
+    return step_at(st,late)
+par="+l: L.Link, +d: I.Items(), +g: I.Ranks(), +n1: U32, +sh: L.Shape, "+LISTS
+add(Oper('bury',par+f", +old: W.Spots(y => I.Local(l, d, g, {xt()}, y)), +hu: Un.Free(l, n1), +ha: Un.Alone(l, n1)",[],[bury()],{},
+ [(['v','c'],an(no(a('Ky','v','c','n1')),no(a('K','c','n1')),no(a('Av','c','n1')),no(a('Kd','c','n1'))),"Ge.spot(y => Un.Free.at(l, n1, y), hu, {v}, {c}, 0, 0)"),
+  (['v','c'],no(a('Ha','v','n1','c')),"Un.cell.no(l, {v}, n1, {c}, Ge.side(w => Un.So(Bool.not(Un.held(l, w, n1))), ha, {v}))")],
+ xx='',xt=(xt(),xt()),sparams="+l: L.Link, +n1: U32, +sh: L.Shape",sargs="l, n1, sh",ctx=CT,consts=['n1'],xold={}))
+def alike():
+    st=Step('alike','',lambda p:"m",{})
+    def late(op):
+        return {'Nd':lambda A,j:(A('Nd',j),f"Lo.node.of(l, m, hl, {uterm(j)})"),'Kd':lambda A,j,k:(A('Kd',j,k),f"Lo.kid.of(l, m, hl, {uterm(j)}, {uterm(k)})")}
+    st.main=lambda op,i:"Lo.main.of(l, m, hl)"
+    st.call=lambda op,i,c,q:f"At.of.to(l, m, {c}, {q}, Lo.calls.of(l, m, hl))"
+    B=lambda x,v,q:f"Equal.sym(Bool, ({q})(Lo.bare(L.Link.side({x}, {v}))), ({q})(L.Link.side({x}, {v})), At.any.side(Bool, L.Link.side({x}, {v}), s => Lo.bare(s), {q}, {LAM14}))"
+    st.side=lambda op,i,n,v,q:f"Lo.side.of(l, m, hl, {v}, {q}, Lo.see.{n}(L.Link.side(m, {v}){KB(n,q)}), Lo.see.{n}(L.Link.side(l, {v}){KB(n,q)}))"
+    return step_at(st,late)
+def KB(n,q):
+    # the arguments of the question n, read back from its text
+    pt=re.escape(QS[n]); 
+    for d in ('0','1'): pt=pt.replace(re.escape('{'+d+'}'),'(?P<a%s>.+?)'%d,1)
+    m=re.fullmatch(pt,q); return ''.join(', '+m.group(g) for g in sorted(m.groupdict()))
+add(Oper('alike',"+l: L.Link, +d: I.Items(), +g: I.Ranks(), +m: L.Link, "+LISTS+f", +old: W.Spots(y => I.Local(l, d, g, {xt()}, y)), +hl: Lo.Alike(l, m)",[],[alike()],{},[],
+ xx='',xt=(xt(),xt()),sparams="+l: L.Link, +m: L.Link",sargs="l, m",ctx=CT,consts=[],xold={}))
+USES={'alike':'import ./look.bend as Lo\n','answer_value':'import ./rest_use.bend as Us\n','dies':'import ./end_side.bend as Dy\n','bury':'import ./unused.bend as Un\n'}
 def tops(s):
     # splits 'a, b' where no bracket is open
     o=[];d=0;c=''
@@ -300,7 +330,7 @@ import ./edits.bend as Ed
 import ./every.bend as Ev
 __USE__'''
     for nm in sys.argv[1:]:
-        op=OPS[nm]; out=[HEAD.replace('__USE__',('import ./rest_use.bend as Us\n' if nm=='answer_value' else 'import ./end_side.bend as Dy\n') if nm in USES else ''),op.defs()]; bad=0; stats=[]; GL=GOALS.get(nm)
+        op=OPS[nm]; out=[HEAD.replace('__USE__',USES[nm] if nm in USES else ''),op.defs()]; bad=0; stats=[]; GL=GOALS.get(nm)
         for cl in (GL or CLS):
             g,c=run(op,cl,goalf=GL and GL[cl])
             if g is None: print(nm,cl,'FAILS',c[:int(os.environ.get('SHOW','12'))]); bad+=1; continue
