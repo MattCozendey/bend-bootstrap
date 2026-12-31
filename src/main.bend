@@ -172,9 +172,11 @@ import ./Targets/shared/roles/proofs/collect_talk.bend as RolesCollectTalk
 import ./Targets/shared/roles/proofs/collect_site.bend as RolesCollectSite
 import ./Targets/shared/roles/proofs/collect_here.bend as RolesCollectSiteHere
 import ./Targets/shared/roles/proofs/asks_role.bend as RolesAsks
+import ./Targets/shared/roles/proofs/alloc_any.bend as RolesAllocAny
 import ./Targets/shared/roles/proofs/collect_laid.bend as RolesCollectLaid
 import ./Targets/shared/roles/proofs/collect_main.bend as RolesCollectMain
 import ./Targets/shared/roles/proofs/collect_work.bend as RolesCollectWork
+import ./Targets/shared/roles/proofs/enter_law.bend as RolesEnterLaw
 import ./Targets/shared/roles/proofs/said_wait.bend as RolesSaidWait
 import ./Targets/shared/roles/proofs/said_ask.bend as RolesSaidAsk
 import ./Targets/shared/roles/proofs/offer_whole.bend as RolesOfferWhole
@@ -198,6 +200,10 @@ import ./Targets/shared/roles/proofs/work_go.bend as RolesWorkGo
 import ./Targets/shared/roles/proofs/work_asks.bend as RolesWorkAsks
 import ./Targets/shared/roles/proofs/work_any.bend as RolesWorkAny
 import ./Targets/shared/roles/proofs/main_go.bend as RolesMainGo
+import ./Targets/shared/roles/proofs/main_turn.bend as MainTurnProof
+import ./Targets/shared/roles/proofs/main_end.bend as MainEndProof
+import ./Targets/shared/roles/proofs/names_law.bend as NamesLawProof
+import ./Targets/Wasm/proofs/role_try.bend as RoleWasmProof
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
 import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
