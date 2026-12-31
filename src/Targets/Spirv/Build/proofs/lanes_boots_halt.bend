@@ -320,3 +320,55 @@ def quiet.end(+two: Nat, +b: Bool, +e: U32, +q: U32, +md: U32, +tn: U32, +lf: U3
   match f a:
     case Tuple{_, Tuple{Tuple{+n17, Tuple{+n20, Tuple{+n21, Tuple{+n44, Tuple{+n45, +n47}}}}}, _}} Tuple{Tuple{+h17, Tuple{+h20, Tuple{+h21, Tuple{+h44, +h45}}}}, Tuple{Tuple{Tuple{+h119, +h104}, Tuple{Tuple{+m, Tuple{+h49, +cm0}}, Tuple{+h47, +lt}}}, Tuple{Tuple{+cl, Tuple{+h100, +c4}}, Tuple{+h124, Tuple{+h125, +h127}}}}}:
       ((n17, (n20, (n21, (n44, n45)))), (((Cl.link.old(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 119n, 0, {==}, Cl.free(b, r, 119n, {==}, {==}), own.no(b, 119n, {==}, {==}), h, carry(two, bs, ds, 119n, 0, {==}, ca, h119)), Cl.link.old(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 104n, 0, {==}, Cl.free(b, r, 104n, {==}, {==}), own.no(b, 104n, {==}, {==}), h, carry(two, bs, ds, 104n, 0, {==}, ca, h104))), ((md, (Cl.link.old(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 49n, md, {==}, Cl.free(b, r, 49n, {==}, {==}), own.no(b, 49n, {==}, {==}), h, hm), cm)), (n47, lt))), ((cl, (Cl.link.old(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 100n, cl, {==}, Cl.free(b, r, 100n, {==}, {==}), own.no(b, 100n, {==}, {==}), h, carry(two, bs, ds, 100n, cl, {==}, ca, h100)), c4)), (Cl.link.old(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 124n, 0, {==}, Cl.free(b, r, 124n, {==}, {==}), own.no(b, 124n, {==}, {==}), h, carry(two, bs, ds, 124n, 0, {==}, ca, h124)), (Cl.link.old(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 125n, 0, {==}, Cl.free(b, r, 125n, {==}, {==}), own.no(b, 125n, {==}, {==}), h, carry(two, bs, ds, 125n, 0, {==}, ca, h125)), Cl.link.old(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 127n, 0, {==}, Cl.free(b, r, 127n, {==}, {==}), own.no(b, 127n, {==}, {==}), h, carry(two, bs, ds, 127n, 0, {==}, ca, h127)))))))
+
+# The Road over the end
+# ---------------------
+
+def range.low(n: Nat, +two: Nat, +b: Bool, +e: U32, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +vs: Vs(), +ds: Mm.Buffers, +r: En.Old, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +i: Nat, +h16: Gc.Le(16n, i), +hn: Gc.Le(Nat.add(i, n), Sl.Slice.links(two)), +h: En.Whole(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs)) -> S.Words.both(n, ds, 0, i, zs, 0, i):
+  match n:
+    case 0n:
+      Unit{}
+    case 1n++p:
+      +j = Nat.add(i, p)
+      +le = {(%K.add.succ(i, p) : Gc.Le(_, Sl.Slice.links(two)); hn) : Gc.Le(1n+j, Sl.Slice.links(two))}
+      (En.stays.low(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, j, K.le.trans(16n, i, j, h16, K.le.add(i, p)), le, h), range.low(p, two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, i, h16, K.le.trans(j, 1n+j, Sl.Slice.links(two), K.le.succ(j, j, K.le.refl(j)), le), h))
+
+def low.view(+n: Nat, +two: Nat, +b: Bool, +e: U32, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +vs: Vs(), +ds: Mm.Buffers, +r: En.Old, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +w1: Mm.Buffers, +u2: Mm.Buffers, +vw: S.View.of(ds, 0n, two, w1), +uw: S.View.of(zs, 0n, two, u2), +i: Nat, +h16: Gc.Le(16n, i), +hn: Gc.Le(Nat.add(i, n), Sl.Slice.links(two)), +h: En.Whole(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs)) -> S.Words.both(n, w1, 0, i, u2, 0, i):
+  Ne.in.view(n, two, w1, u2, ds, zs, i, K.le.trans(Nat.add(i, n), Sl.Slice.links(two), Sl.Slice.size(two), hn, Ne.links.start(two)), vw, uw, range.low(n, two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, i, h16, hn, h))
+
+def bulk.word(+two: Nat, +b: Bool, +e: U32, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +vs: Vs(), +ds: Mm.Buffers, +r: En.Old, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +i: Nat, +p: Nat, +hi: Gc.Le(1n+Nat.add(i, p), 128n), +f: {En.Free.link(En.Old.cells(b, r), Nat.add(i, p)) == True{} : Bool}, +o: {Q2.Has(Of.Own.xs(b), Nat.add(i, p)) == False{} : Bool}, +h: En.Whole(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs)) -> Ne.Reads(ds, zs, Nat.add(Nat.add(Sl.Slice.links(two), i), p)):
+  %Equal.sym(Nat, Nat.add(Nat.add(Sl.Slice.links(two), i), p), Nat.add(Sl.Slice.links(two), Nat.add(i, p)), K.add.assoc(Sl.Slice.links(two), i, p)) : Ne.Reads(ds, zs, _)
+  En.stays.link(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, Nat.add(i, p), hi, f, o, h)
+
+def bulk(+two: Nat, +b: Bool, +e: U32, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +vs: Vs(), +ds: Mm.Buffers, +r: En.Old, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +w1: Mm.Buffers, +u2: Mm.Buffers, +vw: S.View.of(ds, 0n, two, w1), +uw: S.View.of(zs, 0n, two, u2), +h: En.Whole(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs)) -> S.Words.both(4n, w1, 0, Nat.add(Sl.Slice.links(two), 96n), u2, 0, Nat.add(Sl.Slice.links(two), 96n)):
+  Ne.in.view(4n, two, w1, u2, ds, zs, Nat.add(Sl.Slice.links(two), 96n), (%Equal.sym(Nat, Nat.add(Nat.add(Sl.Slice.links(two), 96n), 4n), Nat.add(Sl.Slice.links(two), 100n), K.add.assoc(Sl.Slice.links(two), 96n, 4n)) : Gc.Le(_, Sl.Slice.size(two)); Ne.links.le(two, 100n, {==})), vw, uw,
+    (bulk.word(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, 96n, 3n, {==}, Cl.free(b, r, 99n, {==}, {==}), own.no(b, 99n, {==}, {==}), h), (bulk.word(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, 96n, 2n, {==}, Cl.free(b, r, 98n, {==}, {==}), own.no(b, 98n, {==}, {==}), h), (bulk.word(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, 96n, 1n, {==}, Cl.free(b, r, 97n, {==}, {==}), own.no(b, 97n, {==}, {==}), h), (bulk.word(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, 96n, 0n, {==}, Cl.free(b, r, 96n, {==}, {==}), own.no(b, 96n, {==}, {==}), h), Unit{})))))
+
+# a word of the first five, in the views
+def low.word(+two: Nat, +ds: Mm.Buffers, +zs: Mm.Buffers, +w1: Mm.Buffers, +u2: Mm.Buffers, +vw: S.View.of(ds, 0n, two, w1), +uw: S.View.of(zs, 0n, two, u2), +p: Nat, +hp: Gc.Le(1n+p, 128n), +e: Ne.Reads(ds, zs, p)) -> Ne.Reads(w1, u2, p):
+  +z = Sl.Slice.size(two)
+  +lt = K.le.lt(p, z, Bf.low.in(two, p, hp))
+  Equal.trans(Maybe<&2, U32>, Me.Read(w1, 0, Gr.U(p)), Me.Read(ds, 0, Gr.U(p)), Me.Read(u2, 0, Gr.U(p)), Ft.inside(w1, ds, z, p, lt, vw), Equal.trans(Maybe<&2, U32>, Me.Read(ds, 0, Gr.U(p)), Me.Read(zs, 0, Gr.U(p)), Me.Read(u2, 0, Gr.U(p)), e, Equal.sym(Maybe<&2, U32>, Me.Read(u2, 0, Gr.U(p)), Me.Read(zs, 0, Gr.U(p)), Ft.inside(u2, zs, z, p, lt, uw))))
+
+def control.view(+two: Nat, +zs: Mm.Buffers, +u2: Mm.Buffers, +uw: S.View.of(zs, 0n, two, u2), +p: Nat, +x: U32, +hp: Gc.Le(1n+p, 128n), h: S.Control.is(zs, Gr.U(p), x)) -> S.Control.is(u2, Gr.U(p), x):
+  Equal.trans(Maybe<&2, U32>, Me.Read(u2, 0, Gr.U(p)), Me.Read(zs, 0, Gr.U(p)), Some{x}, Ft.inside(u2, zs, Sl.Slice.size(two), p, K.le.lt(p, Sl.Slice.size(two), Bf.low.in(two, p, hp)), uw), h)
+
+def buffer.view(+w1: Mm.Buffers, +u2: Mm.Buffers, +ds: Mm.Buffers, +zs: Mm.Buffers, +i: U32, +a: {Mm.Buffers.at(w1, i) == Mm.Buffers.at(ds, i) : Maybe<&2, Mm.Buffer>}, +c: {Mm.Buffers.at(u2, i) == Mm.Buffers.at(zs, i) : Maybe<&2, Mm.Buffer>}, +s: {Mm.Buffers.at(zs, i) == Mm.Buffers.at(ds, i) : Maybe<&2, Mm.Buffer>}) -> {Mm.Buffers.at(w1, i) == Mm.Buffers.at(u2, i) : Maybe<&2, Mm.Buffer>}:
+  Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(w1, i), Mm.Buffers.at(ds, i), Mm.Buffers.at(u2, i), a, Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(u2, i), Mm.Buffers.at(ds, i), Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(u2, i), Mm.Buffers.at(zs, i), Mm.Buffers.at(ds, i), c, s)))
+
+def buffers.view(+w1: Mm.Buffers, +u2: Mm.Buffers, +ds: Mm.Buffers, +zs: Mm.Buffers, a: Ne.Shared(w1, ds), c: Ne.Shared(u2, zs), s: K.P2({Mm.Buffers.at(zs, 1) == Mm.Buffers.at(ds, 1) : Maybe<&2, Mm.Buffer>}, K.P2({Mm.Buffers.at(zs, 2) == Mm.Buffers.at(ds, 2) : Maybe<&2, Mm.Buffer>}, {Mm.Buffers.at(zs, 3) == Mm.Buffers.at(ds, 3) : Maybe<&2, Mm.Buffer>}))) -> Ne.Shared(w1, u2):
+  match a c s:
+    case Tuple{+a1, Tuple{+a2, +a3}} Tuple{+c1, Tuple{+c2, +c3}} Tuple{+s1, Tuple{+s2, +s3}}:
+      (buffer.view(w1, u2, ds, zs, 1, a1, c1, s1), (buffer.view(w1, u2, ds, zs, 2, a2, c2, s2), buffer.view(w1, u2, ds, zs, 3, a3, c3, s3)))
+
+# the words that do not depend on what is asked for
+def Body(+two: Nat, +w1: Mm.Buffers, +u2: Mm.Buffers) -> Data:
+  +o = Sl.Slice.links(two)
+  K.P2(K.P2(S.Words.both(18n, w1, 0, 16n, u2, 0, 16n), K.P2(S.Words.both(3n, w1, 0, 35n, u2, 0, 35n), S.Words.both(Nat.sub(o, 39n), w1, 0, 39n, u2, 0, 39n))), K.P2(K.P2({Me.Read(w1, 0, 34) == Me.Read(u2, 0, 34) : Maybe<&2, U32>}, {Me.Read(w1, 0, 38) == Me.Read(u2, 0, 38) : Maybe<&2, U32>}),
+    K.P2(S.Words.both(4n, w1, 0, Nat.add(o, 96n), u2, 0, Nat.add(o, 96n)), Ne.Shared(w1, u2))))
+
+def body(+two: Nat, +b: Bool, +e: U32, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +vs: Vs(), +ds: Mm.Buffers, +r: En.Old, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +w1: Mm.Buffers, +u2: Mm.Buffers, +vw: S.View.of(ds, 0n, two, w1), +uw: S.View.of(zs, 0n, two, u2), +h: En.Whole(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs)) -> Body(two, w1, u2):
+  +o = Sl.Slice.links(two)
+  ((low.view(18n, two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, w1, u2, vw, uw, 16n, {==}, Ne.low.le(two, 34n, {==}), h), (low.view(3n, two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, w1, u2, vw, uw, 35n, {==}, Ne.low.le(two, 38n, {==}), h), low.view(Nat.sub(o, 39n), two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, w1, u2, vw, uw, 39n, {==}, Ne.rest.le(two), h))),
+    ((low.word(two, ds, zs, w1, u2, vw, uw, 34n, {==}, En.stays.low(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 34n, {==}, Ne.low.le(two, 35n, {==}), h)), low.word(two, ds, zs, w1, u2, vw, uw, 38n, {==}, En.stays.low(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 38n, {==}, Ne.low.le(two, 39n, {==}), h))),
+      (bulk(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, w1, u2, vw, uw, h), buffers.view(w1, u2, ds, zs, Op.shared(two, ds, w1, vw), Op.shared(two, zs, u2, uw), En.buffers(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, h)))))
