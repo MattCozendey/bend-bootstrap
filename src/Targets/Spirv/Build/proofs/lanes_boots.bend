@@ -43,6 +43,7 @@ import ./lanes_over.bend as La
 import ./lanes_offer_real.bend as Of
 import ./lanes_sees.bend as Se
 import ./lanes_track.bend as Tr
+import ./lanes_unasked.bend as Qu
 
 def Vars() -> Data:
   List<&2, U32>
@@ -184,9 +185,9 @@ def Acts.fine(as: Tr.Acts(), +plain: Bool, host: Bool) -> Bool:
     case Con{+a, rest}:
       Act.fine(a, plain, host) && Acts.fine(rest, plain, Act.hosts(a))
 
-# r: the steps since then
+# r: the steps since then. Where the host writes something on this way, it is a step of a walk, or no turn reads it (Next of ./lanes_unasked.bend)
 def Came(+plain: Bool, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Type:
-  S.Control.is(v, 0, 0) & Sigma<S.Cpu, z0 => Sigma<Mm.Buffers, v0 => Gc.And(Placed(z0), Hp.Ex(Tr.Acts(), r => Hp.Ex(N.Halfs(), hs => Gc.And({Acts.fine(r, plain, False{}) == True{} : Bool}, Tr.Track(r, N.Prog.two(g), z0, v0, z, v, hs))))) & Arrives(g, fx, s, z0, v0)>>
+  S.Control.is(v, 0, 0) & Sigma<S.Cpu, z0 => Sigma<Mm.Buffers, v0 => Gc.And(Placed(z0), Hp.Ex(Tr.Acts(), r => Hp.Ex(N.Halfs(), hs => Gc.And({Acts.fine(r, plain, False{}) == True{} : Bool}, Qu.Track(r, N.Prog.two(g), z0, v0, z, v, hs))))) & Arrives(g, fx, s, z0, v0)>>
 
 # The road
 # --------
