@@ -25,6 +25,7 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/impl.bend as Sv
+import ../../Model/proofs/up.bend as Up
 import ../../Model/shared/memory.bend as Mm
 import ../../Model/shared/dispatch.bend as Ds
 import ../../Model/shared/lane.bend as Ln
@@ -197,7 +198,7 @@ def Road(k: Nat, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: Says(), +xs: Md.Bytes
 
 # the memory has whole pages, fewer than 2^16
 def Memory(+v: Mm.Buffers) -> Data:
-  Hp.Ex(U32, p => Gc.And({W.Size(v, 1) == Some{U32.mul(p, 16384)} : Maybe<&2, U32>}, S.Yes(U32.is_lt(p, 65536))))
+  Hp.Ex(U32, n => Gc.And({W.Size(v, 1) == Some{n} : Maybe<&2, U32>}, Up.Paged(n)))
 
 # The words of the first lane for itself: no work, no entries, no parked place, the mode none, and the epoch e
 def Root.quiet(+two: Nat, +e: U32, +v: Mm.Buffers) -> Data:
