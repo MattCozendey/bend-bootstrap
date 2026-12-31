@@ -55,3 +55,17 @@ SIXTH TASK, End.law of lanes_lane.bend (the end of a lane gives the state). All 
  Se.Cells.told, Spaces.few, Task.due and Taken (Read.wide, Lane.waits), Pr.Loaded, Back.table, Lines and Lined, Heard.pages, Asks.fit, Check.told and Root.room, Halted.held. Offers.none has its arguments the other way round.
  QUESTION to lanescells: Unread(True, ..) says that the words 3 to 5 stay while an answer waits, and Owner.end writes them. A clause that `last` is False for the first lane at its end is asked for.
  The files lanes_end_* and lanes_still_* are not in src/main.bend yet.
+
+Own.law of the kind joins (176aa9653)
+-------------------------------------
+Proven: `own` of lanes_own_law.bend, the text of lanes_joins_law.bend at c6cb1c76e (with M.Fits). 4438 found, 0 refused, 0 unknown.
+Checked ONLY with the three accepted clauses laid over lanes_now.bend in a local copy: Halts.at and Root.idle have the words 44 and 45 as 0, Lane.gone has the phase 5 of the last entry. On the branch as it is, the first lane and
+the lane that is gone are refused until the base has these clauses.
+The files, from the bottom: lanes_own_deed (the kind joins gives Phase 1), lanes_own_vars (Phase 1 gives the saved words 20, 44 and 65 + 2k), lanes_own_state (the state with these words has a task at a call with an offer),
+lanes_own_law (both joined, and the epoch of the first lane).
+The law itself, where lanes_joins_law.bend is there (checked with the files of c6cb1c76e in the local copy: 4448 found, 0 refused, 0 unknown):
+  import ./lanes_joins_law.bend as Jl
+  import ./lanes_own_law.bend as Ow
+  def holds() -> Jl.Own.law():
+    +h => +x => +u => +a => +hl => +dj => +wk => +rn => +op => +ft => Ow.own(h, x, u, a, hl, dj, wk, rn, op, ft)
+Ported with it: Lane.one of lanes_end_other.bend has Fc.Blank, so `at` and `now.of` hold on the closed state.
