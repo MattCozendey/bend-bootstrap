@@ -1,8 +1,8 @@
 # roles: Main.step.law of steps.bend
 # ==================================
 #
-# A step of a main, for both targets. What is open is a premise (Wasm.Open, Spirv.Open): the law of a call of the program, and Turns.live, the fact of the source
-# program that an offer needs. bk: the steps of the first, ct: those of a cut.
+# A step of a main, for both targets. What is open is a premise (Wasm.Open, Spirv.Open): the law of a call of the program, and Turns.live with the kinds, the fact of
+# the source program that an offer needs. bk: the steps of the first, ct: those of a cut.
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -113,12 +113,12 @@ def Steps(~bk: Sa.Role -> Nat, ~ct: Sa.Role -> Nat) -> Sa.Role -> Ro.Run -> Nat 
 def Wasm.Open(~bk: Sa.Role -> Nat, n: Nat) -> Type:
   match n:
     case 0n: Unit
-    case 1n+m: (Sp.Main.block.law(~Tune.layout(), ~Tune.limits(), ~bk) & Nv.Turns.live(~Tune.limits(), True{}) & Nv.Turns.live(~Tune.limits(), False{}) & Nv.Turns.live(~Tune.limits(), True{})) & Wasm.Open(~bk, m)
+    case 1n+m: (Sp.Main.block.law(~Tune.layout(), ~Tune.limits(), ~bk) & Nv.Turns.live(~Tune.limits(), True{}) & Nv.Turns.live(~Tune.limits(), True{})) & Wasm.Open(~bk, m)
 
 def Wasm.many(~bk: Sa.Role -> Nat, n: Nat, o: Wasm.Open(~bk, n)) -> Ch.Many(~Tune.layout(), ~Tune.limits(), ~Big(~bk, ~(r => Cs.Big(r))), n):
   match n o:
     case 0n _: Unit{}
-    case 1n+(+m) Tuple{Tuple{b, Tuple{x, Tuple{y, z}}}, more}: (laws(~Tune.layout(), ~Tune.limits(), ~bk, ~(r => Cs.Big(r)), b, Cd.wasm(), Or.wasm(Kl.wasm.kinds(x, y, z), Rs.wasm()), Wr.join.wasm(), Dn.done.wasm()), Wasm.many(~bk, m, more))
+    case 1n+(+m) Tuple{Tuple{b, Tuple{x, y}}, more}: (laws(~Tune.layout(), ~Tune.limits(), ~bk, ~(r => Cs.Big(r)), b, Cd.wasm(), Or.wasm(Kl.wasm.kinds(x, y), Rs.wasm()), Wr.join.wasm(), Dn.done.wasm()), Wasm.many(~bk, m, more))
 
 def Wasm.paid(~bk: Sa.Role -> Nat, open: (@+m: Nat -> Wasm.Open(~bk, m)),
   +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, +run: Ro.Run, +of: Sp.Main.is_of(~Tune.layout(), ~Tune.limits(), src, max, names, r, run), +t: Ro.Talk, +u: Ro.Talk, +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +st: Nt.State, before: Sp.Main.before(~Tune.layout(), r, run, t, p, s, rs, st), mr: Th.Mines.right(run, Sa.Rows.mines(rs)),
@@ -148,12 +148,12 @@ def wasm(open: (@+m: Nat -> Wasm.Open(~Sp.One, m))) -> Sp.Main.step.law(~Tune.la
 def Spirv.Open(~bk: Sa.Role -> Nat, n: Nat) -> Type:
   match n:
     case 0n: Unit
-    case 1n+m: (Sp.Main.block.law(~Tus.layout(), ~Tus.limits(), ~bk) & Nv.Turns.live(~Tus.limits(), True{}) & Nv.Turns.live(~Tus.limits(), False{}) & Nv.Turns.live(~Tus.limits(), True{})) & Spirv.Open(~bk, m)
+    case 1n+m: (Sp.Main.block.law(~Tus.layout(), ~Tus.limits(), ~bk) & Nv.Turns.live(~Tus.limits(), True{}) & Nv.Turns.live(~Tus.limits(), True{})) & Spirv.Open(~bk, m)
 
 def Spirv.many(~bk: Sa.Role -> Nat, n: Nat, o: Spirv.Open(~bk, n)) -> Ch.Many(~Tus.layout(), ~Tus.limits(), ~Big(~bk, ~(r => Cs.Big(r))), n):
   match n o:
     case 0n _: Unit{}
-    case 1n+(+m) Tuple{Tuple{b, Tuple{x, Tuple{y, z}}}, more}: (laws(~Tus.layout(), ~Tus.limits(), ~bk, ~(r => Cs.Big(r)), b, Cd.spirv(), Or.spirv(Kl.spirv.kinds(x, y, z), Rs.spirv()), Wr.join.spirv(), Dn.done.spirv()), Spirv.many(~bk, m, more))
+    case 1n+(+m) Tuple{Tuple{b, Tuple{x, y}}, more}: (laws(~Tus.layout(), ~Tus.limits(), ~bk, ~(r => Cs.Big(r)), b, Cd.spirv(), Or.spirv(Kl.spirv.kinds(x, y), Rs.spirv()), Wr.join.spirv(), Dn.done.spirv()), Spirv.many(~bk, m, more))
 
 def Spirv.paid(~bk: Sa.Role -> Nat, open: (@+m: Nat -> Spirv.Open(~bk, m)),
   +src: Rup.Source, +max: Nat, +names: B.Names, +r: Sa.Role, +run: Ro.Run, +of: Sp.Main.is_of(~Tus.layout(), ~Tus.limits(), src, max, names, r, run), +t: Ro.Talk, +u: Ro.Talk, +p: Sa.Place, +s: Sa.Rest, +rs: List<&2, Sa.Row>, +st: Nt.State, before: Sp.Main.before(~Tus.layout(), r, run, t, p, s, rs, st), mr: Th.Mines.right(run, Sa.Rows.mines(rs)),

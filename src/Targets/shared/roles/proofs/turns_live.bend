@@ -29,6 +29,7 @@ import ../../../Wasm/tuning.bend as Tune
 import ./cut_ok.bend as Ck
 import ./never_live.bend as Nl
 import ./state.bend as Sa
+import ./steps.bend as Sp
 import ./turns_known.bend as Tk
 
 def Bls(+p: Fs.Prog) -> List<&2, Fl.Block>:
@@ -172,3 +173,10 @@ def wasm.turns() -> Nl.Turns.live(~Tune.limits(), False{}):
 
 def spirv.turns() -> Nl.Turns.live(~Tus.limits(), False{}):
   turns(~Tus.limits())
+
+# FACT: Never.law of steps.bend, with no premise
+def wasm.never() -> Sp.Never.law(~Tune.limits()):
+  Nl.wasm.never.law(wasm.turns())
+
+def spirv.never() -> Sp.Never.law(~Tus.limits()):
+  Nl.spirv.never.law(spirv.turns())

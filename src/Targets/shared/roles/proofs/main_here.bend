@@ -2,16 +2,17 @@
 # ========================================================
 #
 # LEMMA main: Main.law of steps.bend with the bound of ends_law.bend, for which Turns.law is proven, with the law of one step (main_step_law.bend) and with what
-# the program of a main is (built.bend). What is left is Open of main_step_law.bend: Main.block.law, with bk steps, and Turns.live. work_here.bend has the same for
+# the program of a main is (built.bend). What is left is Open of main_step_law.bend: Main.block.law, with bk steps, and Turns.live with the kinds. work_here.bend has the same for
 # a helper.
 
 import Base
 import ../../../Pair/role.bend as Ro
 import ../../../Wasm/tuning.bend as Tune
+import ../../../Spirv/tuning.bend as Tus
 import ./state.bend as Sa
 import ./steps.bend as Sp
-import ./main_whole.bend as Ml
 import ./main_step_law.bend as St
+import ./main_whole.bend as Ml
 import ./cut_step.bend as Cs
 import ./ends_law.bend as En
 import ./built.bend as Bu
@@ -46,3 +47,10 @@ def main(~bk: Sa.Role -> Nat, one: @+n: Nat -> Opens(~bk, n), two: @+n: Nat -> O
 # With one step for a block, since a template that nothing uses is not checked
 def main.here(one: @+n: Nat -> Opens(~Sp.One, n), two: @+n: Nat -> Opens(~Sp.One, n)) -> Sp.Main.law(~Tune.layout(), ~Tune.limits()):
   main(~Sp.One, one, two)
+
+# Both targets have the same layout and the same limits (work_law.bend): the law for one is that for the other. When one tuning.bend changes, this is refused
+def spirv(~bk: Sa.Role -> Nat, one: @+n: Nat -> Opens(~bk, n), two: @+n: Nat -> Opens(~bk, n)) -> Sp.Main.law(~Tus.layout(), ~Tus.limits()):
+  main(~bk, one, two)
+
+def spirv.here(one: @+n: Nat -> Opens(~Sp.One, n), two: @+n: Nat -> Opens(~Sp.One, n)) -> Sp.Main.law(~Tus.layout(), ~Tus.limits()):
+  spirv(~Sp.One, one, two)
