@@ -72,24 +72,24 @@ def places(-y: Rt.Layout, -s: Ss.Slots, -n: Nat, h: Ck2.Room(y, s, n)) -> Sp.Le(
   p
 
 # the slots are past the words with numbers
-def out(s: Ss.Slots, +lo: Sp.Le(40n, Ss.Slots.states(s))) -> Fe.Out(28n, Ss.Slots.states(s), Ss.Slots.most(s)):
+def out(s: Ss.Slots, +lo: Sp.Le(39n, Ss.Slots.states(s))) -> Fe.Out(28n, Ss.Slots.states(s), Ss.Slots.most(s)):
   match s lo:
     case Ss.Slots{+a, +c} +lo:
-      +l = K.le.trans(29n, 40n, a, {==}, lo)
+      +l = K.le.trans(29n, 39n, a, {==}, lo)
       ({==}, (Inl{l}, Inl{K.le.trans(29n, a, Nat.add(a, c), l, K.le.add(a, c))}))
 
-def values.low(s: Ss.Slots, +lo: Sp.Le(40n, Ss.Slots.states(s))) -> Sp.Le(40n, Ss.Slots.values(s)):
+def values.low(s: Ss.Slots, +lo: Sp.Le(39n, Ss.Slots.states(s))) -> Sp.Le(39n, Ss.Slots.values(s)):
   match s lo:
     case Ss.Slots{+a, +c} +lo:
-      K.le.trans(40n, a, Nat.add(a, c), lo, K.le.add(a, c))
+      K.le.trans(39n, a, Nat.add(a, c), lo, K.le.add(a, c))
 
-def others.of(+s: Ss.Slots, +lo: Sp.Le(40n, Ss.Slots.values(s)), +m: Ws(), +n: Ws(), +w: Nt.Wd, +h: Ck.Lows(s, m, n)) -> Others(s, m, Nt.Wds.set(n, 28n, w)):
+def others.of(+s: Ss.Slots, +lo: Sp.Le(39n, Ss.Slots.values(s)), +m: Ws(), +n: Ws(), +w: Nt.Wd, +h: Ck.Lows(s, m, n)) -> Others(s, m, Nt.Wds.set(n, 28n, w)):
   +v = Ss.Slots.values(s)
   +k = Nat.sub(v, 29n)
   +n2 = Nt.Wds.set(n, 28n, w)
-  +e = {K.le.sub(29n, v, K.le.trans(29n, 40n, v, {==}, lo)) : {Nat.add(29n, k) == v : Nat}}
+  +e = {K.le.sub(29n, v, K.le.trans(29n, 39n, v, {==}, lo)) : {Nat.add(29n, k) == v : Nat}}
   +le = {(%Equal.trans(Nat, Nat.add(k, 29n), Nat.add(29n, k), v, K.add.comm(k, 29n), e) : Sp.Le(Nat.add(k, 29n), _); K.le.refl(Nat.add(k, 29n))) : Sp.Le(Nat.add(k, 29n), v)}
-  (Equal.trans(Ws(), Hp.Mem.words(26n, n2, 2n), Hp.Mem.words(26n, n, 2n), Hp.Mem.words(26n, m, 2n), M.words.low(26n, n, 28n, w, 2n, {==}), Ct.low.part(s, m, n, 0n, 26n, K.le.trans(28n, 40n, v, {==}, lo), h)),
+  (Equal.trans(Ws(), Hp.Mem.words(26n, n2, 2n), Hp.Mem.words(26n, n, 2n), Hp.Mem.words(26n, m, 2n), M.words.low(26n, n, 28n, w, 2n, {==}), Ct.low.part(s, m, n, 0n, 26n, K.le.trans(28n, 39n, v, {==}, lo), h)),
     Equal.trans(Ws(), Hp.Mem.words(k, n2, 29n), Hp.Mem.words(k, n, 29n), Hp.Mem.words(k, m, 29n), M.words.high(k, n, 28n, w, 29n, {==}), Ct.low.part(s, m, n, 27n, k, le, h)))
 
 # the slots, with s given by its parts
@@ -102,7 +102,7 @@ def table.set(s: Ss.Slots, +ss: Th.Seens(), +sl: T.Slots(), +m: Ws(), +cs: Ch.Sp
 # -------------
 
 # the memory m has all that New says, and the mark is set
-def has.of(+y: Rt.Layout, +s: Ss.Slots, +lo: Sp.Le(40n, Ss.Slots.states(s)), +so: Sp.Le(40n, Rt.Layout.start(y)), +m0: Ws(), +g0: Hp.Eng, +xs: Sp.Tree, +ss: Th.Seens(), +a: Nat, +d: Nat, +small: Sp.Le(d, U32.to_nat(Sp.Ask.most())), +m: Ws(), +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +w: Nt.Wd, +g: Hp.Eng, +cs: Ch.Spots(), +sl: T.Slots(), +b: Nat,
+def has.of(+y: Rt.Layout, +s: Ss.Slots, +lo: Sp.Le(39n, Ss.Slots.states(s)), +so: Sp.Le(39n, Rt.Layout.start(y)), +m0: Ws(), +g0: Hp.Eng, +xs: Sp.Tree, +ss: Th.Seens(), +a: Nat, +d: Nat, +small: Sp.Le(d, U32.to_nat(Sp.Ask.most())), +m: Ws(), +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +w: Nt.Wd, +g: Hp.Eng, +cs: Ch.Spots(), +sl: T.Slots(), +b: Nat,
   +fit: Sp.Regs.fit(y, Sp.Regs{hp, lim, from, to, top, full, end, w}, Nil{}, cs), pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, ok: En.Engine(g), gr: En.Grown(g0, g), +room: Sp.Le(Nat.add(a, hp), lim), sp: Ck.Spans(Sp.Regs{hp, lim, from, to, top, full, end, w}), +ob: Sp.Le(Rt.Layout.old(y), b), fl: Ah.Flats(m, Hp.Eng.max(g0)),
   hx: Ah.Holds.list(xs, m, Nil{}, cs, b), t: Ck2.Table(s, ss, sl, m, Nil{}, cs), +low: Ck.Lows(s, m0, m)) ->
   Has(y, s, m0, g0, xs, ss, a, Nt.Wds.set(m, 28n, Nt.Wd.num{Mk.Left(d, hp, lim)}), Mk.Regs.marked(hp, lim, from, to, top, full, end, d), g, cs, sl, Hp.Mem.words(Sp.Tree.count(xs), Nt.Wds.set(m, 28n, Nt.Wd.num{Mk.Left(d, hp, lim)}), b), Mk.Left(d, hp, lim), Mk.Mark(d, hp, lim)):
@@ -111,9 +111,9 @@ def has.of(+y: Rt.Layout, +s: Ss.Slots, +lo: Sp.Le(40n, Ss.Slots.states(s)), +so
   +n = Sp.Tree.count(xs)
   +m1 = Nt.Wds.set(m, 28n, v)
   +hl = K.le.trans(hp, Nat.add(a, hp), lim, L.le.up(a, hp), room)
-  +oo = K.le.trans(40n, Rt.Layout.start(y), Rt.Layout.old(y), so, K.le.add(Rt.Layout.start(y), Rt.Layout.nursery(y)))
-  +k = {Ts.quiet(m, Nil{}, cs, 40n, 28n, v, {==}, {==}, Ts.low.fit(y, Sp.Regs{hp, lim, from, to, top, full, end, w}, Nil{}, cs, 40n, so, oo, fit)) : Ah.Keeps(m, Nil{}, cs, m1, Nil{}, cs)}
-  +ew = {M.words.high(n, m, 28n, v, b, K.le.trans(29n, 40n, b, {==}, K.le.trans(40n, Rt.Layout.old(y), b, oo, ob))) : {Hp.Mem.words(n, m1, b) == Hp.Mem.words(n, m, b) : Ws()}}
+  +oo = K.le.trans(39n, Rt.Layout.start(y), Rt.Layout.old(y), so, K.le.add(Rt.Layout.start(y), Rt.Layout.nursery(y)))
+  +k = {Ts.quiet(m, Nil{}, cs, 39n, 28n, v, {==}, {==}, Ts.low.fit(y, Sp.Regs{hp, lim, from, to, top, full, end, w}, Nil{}, cs, 39n, so, oo, fit)) : Ah.Keeps(m, Nil{}, cs, m1, Nil{}, cs)}
+  +ew = {M.words.high(n, m, 28n, v, b, K.le.trans(29n, 39n, b, {==}, K.le.trans(39n, Rt.Layout.old(y), b, oo, ob))) : {Hp.Mem.words(n, m1, b) == Hp.Mem.words(n, m, b) : Ws()}}
   (fit, (pg, (ok, (gr, (room, (sp, (Ah.flats.put([v], m, 28n, Hp.Eng.max(g0), {==}, fl), ((%Equal.sym(Ws(), Hp.Mem.words(n, m1, b), Hp.Mem.words(n, m, b), ew) : Ah.Holds.all(xs, m1, Nil{}, cs, _); Ah.keep.all(xs, m, Nil{}, cs, m1, Nil{}, cs, k, Hp.Mem.words(n, m, b), Ah.words.hold(xs, m, Nil{}, cs, b, hx))),
     (table.set(s, ss, sl, m, cs, v, out(s, lo), k, t), (others.of(s, values.low(s, lo), m0, m, v, low), (M.get.same(m, 28n, v), (K.le.trans(c, d, U32.to_nat(Sp.Ask.most()), Mk.left.le(d, hp, lim, hl), small), ({==}, Mk.mark.le(d, hp, lim))))))))))))))
 
@@ -143,7 +143,7 @@ def local.head(+ws: Ws(), +a: Nat, +f: Nt.Fn, +top: Nat, +b: Nat, +n: Nat, +len:
   +l1 = Nt.Wds.snoc(l0, Nt.Wd.adr{top})
   Cm.is.snoc(Cm.Ls2(l1, Nt.Wd.adr{b}), Nt.Wd.num{0n}, 1n+n, h, Cm.is.snoc(Cm.Ls1(l1), Nt.Wd.adr{b}, 1n+n, h, Cm.is.snoc(l1, Nt.Wd.num{0n}, 1n+n, h, Cm.is.snoc(l0, Nt.Wd.adr{top}, 1n+n, h, Lo.local(ws, n, 1n, [Nt.Wd.num{a}, Nt.Wd.hdr{0n, f}], len)))))
 
-def goes.at(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +s: Ss.Slots, +lo: Sp.Le(40n, Ss.Slots.states(s)), +so: Sp.Le(40n, Rt.Layout.start(y)), +q: Nat, +fs: Cr.Fs(), +m0: Ws(), +g0: Hp.Eng, +ws: Ws(), +xs: Sp.Tree, +len: {Nv.Wds.length(ws) == Sp.Tree.count(xs) : Nat}, +ss: Th.Seens(), +a: Nat, +f: Nt.Fn, +u: Nat, +d: Nat, +ed: {Nt.Mem.get(m0, 28n) == Nt.Wd.num{d} : Nt.Wd}, +small: Sp.Le(d, U32.to_nat(Sp.Ask.most())),
+def goes.at(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +s: Ss.Slots, +lo: Sp.Le(39n, Ss.Slots.states(s)), +so: Sp.Le(39n, Rt.Layout.start(y)), +q: Nat, +fs: Cr.Fs(), +m0: Ws(), +g0: Hp.Eng, +ws: Ws(), +xs: Sp.Tree, +len: {Nv.Wds.length(ws) == Sp.Tree.count(xs) : Nat}, +ss: Th.Seens(), +a: Nat, +f: Nt.Fn, +u: Nat, +d: Nat, +ed: {Nt.Mem.get(m0, 28n) == Nt.Wd.num{d} : Nt.Wd}, +small: Sp.Le(d, U32.to_nat(Sp.Ask.most())),
   +top: Nat, +b: Nat, +m: Ws(), r: Sp.Regs, +g: Hp.Eng, +w: Nt.Wd, +end: Nat, +ends: Cr.Ends(g, end), +le: Sp.Le(Nat.add(Sp.Tree.count(xs), b), end), h: Ck2.New(y, s, m0, g0, xs, Nil.tree(), ss, a, m, r, g, w, b)) ->
   Cd.Ends(res => Ends(y, s, q, fs, m0, g0, xs, ss, a, f, res), Ma.Collect.on(u, Sp.Tree.count(xs), Rt.L(4n+Sp.Tree.count(xs))), q, Ls.all(ws, a, f, top, b), Cr.St(m, Hp.Regs.keep(r, w), g), fs):
   match r h:
@@ -156,11 +156,11 @@ def goes.at(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +s: Ss.Slots, +lo: Sp.Le(40
       +ls = Ls.all(ws, a, f, top, b)
       +ar = {Cs.around.of(y, fine, r0, Nil{}, cs, fit) : Cs.Around(y, r0)}
       +he = around.end(y, r0, ar)
-      +l32 = {K.le.trans(32n, 40n, en, {==}, K.le.trans(40n, Rt.Layout.start(y), en, so, K.le.trans(Rt.Layout.start(y), hp, en, around.start(y, r0, ar), he))) : Sp.Le(32n, en)}
+      +l32 = {K.le.trans(32n, 39n, en, {==}, K.le.trans(39n, Rt.Layout.start(y), en, so, K.le.trans(Rt.Layout.start(y), hp, en, around.start(y, r0, ar), he))) : Sp.Le(32n, en)}
       +e2 = {(pg, En.cap.of(g, en, ok, pg)) : Cr.Ends(g, en)}
       +ee = {Equal.trans(Nat, end, Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), en, ends.at(g, end, ends), Equal.sym(Nat, en, Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), pg)) : {end == en : Nat}}
       +v = Ss.Slots.values(s)
-      +dd = {Equal.trans(Nt.Wd, Nt.Mem.get(m, 28n), Nt.Mem.get(m0, 28n), Nt.Wd.num{d}, Ct.low.word(s, m0, m, 26n, K.le.trans(29n, 40n, v, {==}, values.low(s, lo)), low), ed) : {Nt.Mem.get(m, 28n) == Nt.Wd.num{d} : Nt.Wd}}
+      +dd = {Equal.trans(Nt.Wd, Nt.Mem.get(m, 28n), Nt.Mem.get(m0, 28n), Nt.Wd.num{d}, Ct.low.word(s, m0, m, 26n, K.le.trans(29n, 39n, v, {==}, values.low(s, lo)), low), ed) : {Nt.Mem.get(m, 28n) == Nt.Wd.num{d} : Nt.Wd}}
       +wz = Hp.Mem.words(n, m1, b)
       (Sp.Wd.run(q, Nt.Wd.hdr{0n, f}, wz, Cr.St(m1, r1, g), fs),
         (Mk.mark.set(q, ls, m, hp, lim, from, to, tp, full, en, w, g, fs, Sp.Wd.run(q, Nt.Wd.hdr{0n, f}, wz, Cr.St(m1, r1, g), fs), Co.Go.on(u, n, Rt.L(4n+n)), d, e2, l32, dd, small, he,
@@ -193,11 +193,11 @@ def Code(+u: Nat, +s: Ss.Slots, +n: Nat) -> Nt.Ins:
   Ma.Mark.off(Cd.Code(n, s, 0n, Ma.Collect.on(u, n, Rt.L(4n+n))))
 
 def code.run(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +u: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +ws: Ws(), +xs: Sp.Tree, +ss: Th.Seens(), +sl: T.Slots(), +a: Nat, +f: Nt.Fn, +d: Nat,
-  +heap: Ck.Heap(y, r, g, new, old, k), +px: Ak.Pure(xs), +flats: Ah.Flats(m, Hp.Eng.max(g)), +hx: Ah.Holds.all(xs, m, new, old, ws), +t: Ck2.Table(s, ss, sl, m, new, old), +room: Ck2.Room(y, s, Sp.Tree.count(xs)), +lo: Sp.Le(40n, Ss.Slots.states(s)), +ask: Sp.Le(a, U32.to_nat(Sp.Ask.most())),
+  +heap: Ck.Heap(y, r, g, new, old, k), +px: Ak.Pure(xs), +flats: Ah.Flats(m, Hp.Eng.max(g)), +hx: Ah.Holds.all(xs, m, new, old, ws), +t: Ck2.Table(s, ss, sl, m, new, old), +room: Ck2.Room(y, s, Sp.Tree.count(xs)), +lo: Sp.Le(39n, Ss.Slots.states(s)), +ask: Sp.Le(a, U32.to_nat(Sp.Ask.most())),
   +ed: {Nt.Mem.get(m, 28n) == Nt.Wd.num{d} : Nt.Wd}, +small: Sp.Le(d, U32.to_nat(Sp.Ask.most()))) ->
   Cd.Ends(res => Ends(y, s, 4n+k, fs, m, g, xs, ss, a, f, res), Code(u, s, Sp.Tree.count(xs)), 4n+k, Cl.Ls(ws, a, f), Cr.St(m, r, g), fs):
   +v = Ss.Slots.values(s)
-  +so = {K.le.trans(40n, v, Rt.Layout.start(y), values.low(s, lo), K.le.trans(v, Nat.add(Ss.Slots.most(s), v), Rt.Layout.start(y), L.le.up(Ss.Slots.most(s), v), places(y, s, Sp.Tree.count(xs), room))) : Sp.Le(40n, Rt.Layout.start(y))}
+  +so = {K.le.trans(39n, v, Rt.Layout.start(y), values.low(s, lo), K.le.trans(v, Nat.add(Ss.Slots.most(s), v), Rt.Layout.start(y), L.le.up(Ss.Slots.most(s), v), places(y, s, Sp.Tree.count(xs), room))) : Sp.Le(39n, Rt.Layout.start(y))}
   +n = Sp.Tree.count(xs)
   +c = Ma.Collect.on(u, n, Rt.L(4n+n))
   mark.off(res => Ends(y, s, 4n+k, fs, m, g, xs, ss, a, f, res), Cd.Code(n, s, 0n, c), 4n+k, Cl.Ls(ws, a, f), m, r, g, fs,
@@ -215,7 +215,7 @@ def fn.run(+y: Rt.Layout, +s: Ss.Slots, +q: Nat, +fs: Cr.Fs(), +u: Nat, +n: Nat,
 # LEMMA: Rt.collect of a main (collect_main.bend finds it, and Core)
 def run(+y: Rt.Layout, +s: Ss.Slots, +k: Nat, +fs: Cr.Fs(), +core: Gc.Core(y, fs), +u: Nat, +m: Ws(), +r: Sp.Regs, +g: Hp.Eng, +new: Ch.Spots(), +old: Ch.Spots(), +ws: Ws(), +xs: Sp.Tree, +ss: Th.Seens(), +sl: T.Slots(), +a: Nat, +f: Nt.Fn, +d: Nat,
   +found: {Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.collect(Sp.Tree.count(xs))}) == Some{Co.Fun.collect(u, s, i => 0n, c => Ma.Mark.off(c), v => i => e => Ma.Collect.on(v, i, e), Sp.Tree.count(xs))} : Maybe<&2, Nt.Fun>},
-  +heap: Ck.Heap(y, r, g, new, old, k), +px: Ak.Pure(xs), +flats: Ah.Flats(m, Hp.Eng.max(g)), +hx: Ah.Holds.all(xs, m, new, old, ws), +t: Ck2.Table(s, ss, sl, m, new, old), +room: Ck2.Room(y, s, Sp.Tree.count(xs)), +lo: Sp.Le(40n, Ss.Slots.states(s)), +ask: Sp.Le(a, U32.to_nat(Sp.Ask.most())),
+  +heap: Ck.Heap(y, r, g, new, old, k), +px: Ak.Pure(xs), +flats: Ah.Flats(m, Hp.Eng.max(g)), +hx: Ah.Holds.all(xs, m, new, old, ws), +t: Ck2.Table(s, ss, sl, m, new, old), +room: Ck2.Room(y, s, Sp.Tree.count(xs)), +lo: Sp.Le(39n, Ss.Slots.states(s)), +ask: Sp.Le(a, U32.to_nat(Sp.Ask.most())),
   +ed: {Nt.Mem.get(m, 28n) == Nt.Wd.num{d} : Nt.Wd}, +small: Sp.Le(d, U32.to_nat(Sp.Ask.most()))) ->
   Ends(y, s, 4n+k, fs, m, g, xs, ss, a, f, Sp.Fn.run(5n+k, Nt.Fn.rt{Sl.Rt.collect(Sp.Tree.count(xs))}, Cl.Ls(ws, a, f), Cr.St(m, r, g), fs)):
   fn.run(y, s, 4n+k, fs, u, Sp.Tree.count(xs), found, m, r, g, ws, Cp.all.count(xs, m, new, old, ws, hx), a, f, res => Ends(y, s, 4n+k, fs, m, g, xs, ss, a, f, res),
