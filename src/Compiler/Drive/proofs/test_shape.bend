@@ -5,6 +5,7 @@
 # and so are its fields and what follows the label.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
@@ -262,11 +263,11 @@ def shape.act(a0: Fl.Atom, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.F
             (r, (n, T.st.task(Sp.at(c, e, fs, t, o), x, env, r, n, Pl.Spot.st(c, e, fs, t, o, x, env, r, n, xs, gs, sp), y0, (a, gy))))))
 
 # ask for the label of the name y0, which is the first component of the pair of the name x0
-def shape.ok(ex: Dr.Ent, plain: Bool, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +k: List<&2, Word(8n)>, +x0: Nat, +y0: Nat, +z0: Nat, +q: Bk.Quan, +a: Cd.Val, +b: Cd.Val, +dq: {Cd.Quan.is_dead(q) == False{} : Bool}, +gx: R.Is(D.Rho.at(r, x0), Cd.Val.tup{q, a, b}), +gy: R.Is(D.Rho.at(r, y0), a), +gz: R.Is(D.Rho.at(r, z0), b), +ke: R.EntOk(ex, x, x0, env, r, Cd.Val.tup{q, a, b}), +h1: Cd.Code, +m1: Cd.Code, +kk: Matting(x, n, a, k, h1, m1, xs, gs), +ep: {plain == R.Cx.plain(x) : Bool}) ->
-  R.Act.is(Dr.St.shape(ex, plain, Sp.at(c, e, fs, t, o), x0, y0, z0, k, h1, m1, e), x, env):
+def shape.ok(~limits: Cfg.Limits, ex: Dr.Ent, plain: Bool, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +k: List<&2, Word(8n)>, +x0: Nat, +y0: Nat, +z0: Nat, +q: Bk.Quan, +a: Cd.Val, +b: Cd.Val, +dq: {Cd.Quan.is_dead(q) == False{} : Bool}, +gx: R.Is(D.Rho.at(r, x0), Cd.Val.tup{q, a, b}), +gy: R.Is(D.Rho.at(r, y0), a), +gz: R.Is(D.Rho.at(r, z0), b), +ke: R.EntOk(ex, x, x0, env, r, Cd.Val.tup{q, a, b}), +h1: Cd.Code, +m1: Cd.Code, +kk: Matting(x, n, a, k, h1, m1, xs, gs), +ep: {plain == R.Cx.plain(x) : Bool}) ->
+  R.Act.is(Dr.St.shape(~limits, ex, plain, Sp.at(c, e, fs, t, o), x0, y0, z0, k, h1, m1, e), x, env):
   match ex plain:
     case Dr.Ent{+at, Dr.Node.norm{+a0}, +so, +up} True{}:
-      Ac.emit.ok(Sp.at(c, e, fs, t, o), u => Dr.Act.shape{a0, k, x0, y0, z0, Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.go(Sp.at(c, e, fs, t, o), h1, e, t)), Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t)), Dr.St.task(Sp.at(c, e, fs, t, o), y0)}, x, env, Pl.right(c, e, fs, t, o, x, env, r, n, xs, gs, sp),
+      Ac.emit.ok(~limits, Sp.at(c, e, fs, t, o), u => Dr.Act.shape{a0, k, x0, y0, z0, Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.go(Sp.at(c, e, fs, t, o), h1, e, t)), Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t)), Dr.St.task(Sp.at(c, e, fs, t, o), y0)}, x, env, Pl.right(c, e, fs, t, o, x, env, r, n, xs, gs, sp),
         shape.act(a0, c, e, fs, t, o, x, env, r, n, xs, gs, sp, k, x0, y0, z0, q, a, b, dq, gx, gy, gz, h1, m1, kk, Equal.sym(Bool, True{}, R.Cx.plain(x), ep), En.ent.known(Dr.Ent{at, Dr.Node.norm{a0}, so, up}, x, x0, env, r, Cd.Val.tup{q, a, b}, ke)))
     case Dr.Ent{_, Dr.Node.norm{_}, _, _} False{}:
       Ac.task.act(Sp.at(c, e, fs, t, o), x, env, r, n, Pl.Spot.st(c, e, fs, t, o, x, env, r, n, xs, gs, sp), y0, (a, gy))

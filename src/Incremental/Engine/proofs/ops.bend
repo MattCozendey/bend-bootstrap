@@ -6,6 +6,7 @@
 # operations that led to it, and each fact is a def by recursion on this list.
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
@@ -105,7 +106,7 @@ def Same(+ds: List<&2, Bk.Def>, +h: Ops()) -> Data:
 
 # what a fresh compile of ds knows, with the fuel f
 def Fresh(f: Nat, +ds: List<&2, Bk.Def>) -> Bd.Known:
-  Bd.Known.of(f, ds)
+  Bd.Known.of(~Tune.limits(), f, ds)
 
 def Fresh.book(f: Nat, +ds: List<&2, Bk.Def>) -> Bd.Book:
   Bd.Book{Bd.Defs.of(ds), Fresh(f, ds)}

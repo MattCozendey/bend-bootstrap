@@ -1,4 +1,5 @@
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Compiler/Native/proofs/same.bend as Ns
 import ../../../shared/proofs/fit.bend as Fit
 import ../../../../Shared/proofs/max.bend as Mx
@@ -886,7 +887,7 @@ def ProgBody(+all_fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat, +n: Re.Nu
                 Bl.Block(Ex.Out.xs(out), n, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, Ex.Out.xs(out))), 2n)))))))))>
 
 def prog.valid.funs(c: Rp.Source, +ds: List<&2, Nat>,
-  h: {Nt.Program.is_valid(Rp.Source.program(c), ds) == True{} : Bool}) ->
+  h: {Nt.Program.is_valid(Rp.Source.program(~Tune.layout(), c), ds) == True{} : Bool}) ->
   {Nt.Fun.all_valid(Ic.Program.funs(c), Ic.Program.funs(c), ds) == True{} : Bool}:
   match c h:
     case Rp.Source{+rs, +ss, +ps} +h0:
@@ -944,7 +945,7 @@ def prog_env.lookup.of(+all_fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +top: Nat,
     body_in.unpack(out, f, arity, n, m, count_ok.ins_code(body, arity, Cd.Out{0, arity, Nil{}}, {==}), hbi0))
 
 def prog_env.funs_props.of(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +n: Re.Nums, +m: Mm.Buffers,
-  +hval: {Nt.Program.is_valid(Rp.Source.program(c), ds) == True{} : Bool},
+  +hval: {Nt.Program.is_valid(Rp.Source.program(~Tune.layout(), c), ds) == True{} : Bool},
   +hloc: Pk.BodiesLocalsLe(Ls.Source.bodies(c), top),
   +hlab: Ln.BodiesLabels(Ls.Source.bodies(c), n),
   +hbi: Ly.BodiesIn(Ls.Source.bodies(c), n, m),
@@ -3563,7 +3564,7 @@ def ArgDestStep5(+d: ArgDest, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2
 def arg_dest.step1.put(+d: ArgDest, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +acc_vs: List<&2, Nt.Wd>, +wx: Nt.Wd, +xl: U32, +xh: U32, +ee: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
-  +ts: List<&2, Nat>, +io: Sp.Streams, +most: U32,
+  +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
   +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n), +hvs: Li.Le(Nv.Wds.length(vs), top),
   +hsp: ArgDest.SpOk(d, Fr.Depth(cs)), +hacc: Li.Le(1n+Nv.Wds.length(acc_vs), top),
@@ -3664,7 +3665,7 @@ def arg_dest.step1(+d: ArgDest, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<
 def arg_dest.step2.put2(+d: ArgDest, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +acc_vs: List<&2, Nt.Wd>, +wx: Nt.Wd, +wy: Nt.Wd, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +ee: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +m3: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
-  +ts: List<&2, Nat>, +io: Sp.Streams, +most: U32,
+  +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +hk: L.Le(k, 1n), +s3_2: Bl.Same3(m, m3), +s125_2: Ct.Same125(m, m3),
   +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n), +hvs: Li.Le(Nv.Wds.length(vs), top),
   +hsp: ArgDest.SpOk(d, Fr.Depth(cs)), +hacc: Li.Le(2n+Nv.Wds.length(acc_vs), top),
@@ -3714,7 +3715,7 @@ def arg_dest.step2.put2(+d: ArgDest, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: 
 def arg_dest.step2.put1(+d: ArgDest, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +acc_vs: List<&2, Nt.Wd>, +wx: Nt.Wd, +wy: Nt.Wd, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
-  +ts: List<&2, Nat>, +io: Sp.Streams, +most: U32,
+  +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
   +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n), +hvs: Li.Le(Nv.Wds.length(vs), top),
   +hsp: ArgDest.SpOk(d, Fr.Depth(cs)), +hacc: Li.Le(2n+Nv.Wds.length(acc_vs), top),
@@ -3811,7 +3812,7 @@ def arg_dest.step2(+d: ArgDest, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<
 
 def jump.step5.exec(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +f: Cd.Word32, +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
-  +ts: List<&2, Nat>, +io: Sp.Streams, +most: U32,
+  +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
   hi2: Sp.Inv(n, top, two, s, vs, cs, bank, m2),
   hwords2: St.Words(acc_vs, n, m2, 0, Fr.Alt(Fr.Depth(cs), top, bank)),
@@ -3883,7 +3884,7 @@ def jump.step5(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt
 def jump_one.step5.put(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +f: Cd.Word32, +wx: Nt.Wd, +xl: U32, +xh: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
-  +ts: List<&2, Nat>, +io: Sp.Streams, +most: U32,
+  +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
   +bounds: Sp.Limits(St.State.regs(s), Nv.Wds.length(vs), 1n+Fr.Depth(cs), top),
   +hacc: Li.Le(1n+Nv.Wds.length(acc_vs), top),
@@ -3994,7 +3995,7 @@ def jump_one.step5(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2
 def jump_two.step5.put2(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +f: Cd.Word32, +wx: Nt.Wd, +wy: Nt.Wd, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +m3: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
-  +ts: List<&2, Nat>, +io: Sp.Streams, +most: U32,
+  +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +hk: L.Le(k, 1n), +s3_2: Bl.Same3(m, m3), +s125_2: Ct.Same125(m, m3),
   +bounds: Sp.Limits(St.State.regs(s), Nv.Wds.length(vs), 1n+Fr.Depth(cs), top),
   +hacc: Li.Le(2n+Nv.Wds.length(acc_vs), top),
@@ -4048,7 +4049,7 @@ def jump_two.step5.put2(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: Li
 def jump_two.step5.put1(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +f: Cd.Word32, +wx: Nt.Wd, +wy: Nt.Wd, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
-  +ts: List<&2, Nat>, +io: Sp.Streams, +most: U32,
+  +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
   +bounds: Sp.Limits(St.State.regs(s), Nv.Wds.length(vs), 1n+Fr.Depth(cs), top),
   +hacc: Li.Le(2n+Nv.Wds.length(acc_vs), top),
@@ -4144,7 +4145,7 @@ def jump_two.step5(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2
 def goto.step5.exec(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +place: U32, +gh: U32, +arity: U32, +ee: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
-  +ts: List<&2, Nat>, +io: Sp.Streams, +most: U32,
+  +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
   hi2: Sp.Inv(n, top, two, s, vs, cs, bank, m2),
   hwords2: St.Words(acc_vs, n, m2, 0, Fr.Alt(Fr.Depth(cs), top, bank)),
@@ -4231,7 +4232,7 @@ def goto.step5(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt
 def goto_one.step5.put(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +place: U32, +gh: U32, +arity: U32, +wy: Nt.Wd, +yl: U32, +yh: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
-  +ts: List<&2, Nat>, +io: Sp.Streams, +most: U32,
+  +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
   +bounds: Sp.Limits(St.State.regs(s), Nv.Wds.length(vs), 1n+Fr.Depth(cs), top),
   +hacc: Li.Le(1n+Nv.Wds.length(acc_vs), top),
@@ -4341,7 +4342,7 @@ def goto_one.step5(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2
 def call.step5.exec(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +place: U32, +fh: U32, +d: Nat, +ee: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
-  +ts: List<&2, Nat>, +io: Sp.Streams, +most: U32,
+  +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
   +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
   +hvs: Li.Le(Nv.Wds.length(vs), top),
@@ -4452,7 +4453,7 @@ def call.step5(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_
 def call_one.step5.put2(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +place: U32, +fh: U32, +d: Nat, +wx: Nt.Wd, +xl: U32, +xh: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +m3: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
-  +ts: List<&2, Nat>, +io: Sp.Streams, +most: U32,
+  +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +hk: L.Le(k, 1n), +s3_2: Bl.Same3(m, m3), +s125_2: Ct.Same125(m, m3),
   +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
   +hacc: Li.Le(1n+Nv.Wds.length(acc_vs), top),
@@ -4506,7 +4507,7 @@ def call_one.step5.put2(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.W
 def call_one.step5.put1(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +place: U32, +fh: U32, +d: Nat, +wx: Nt.Wd, +xl: U32, +xh: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
-  +ts: List<&2, Nat>, +io: Sp.Streams, +most: U32,
+  +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
   +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
   +hvs: Li.Le(Nv.Wds.length(vs), top),
@@ -4613,7 +4614,7 @@ def call_one.step5(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +
 def return.step5.put(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +pc2: U32, +bank2: Bool, +vs2: List<&2, Nt.Wd>, +rest_cs: List<&2, Fr.Saved>, +bank: Bool,
   +d2: Nat, +wx: Nt.Wd, +xl: U32, +xh: U32, +ee: U32, +d0: Cd.Word32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
-  +ts: List<&2, Nat>, +io: Sp.Streams, +most: U32,
+  +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
   +hgs: Li.Le(Nv.Wds.length(St.State.regs(s)), 8n),
   +hd2: Li.Le(1n+d2, top),

@@ -2,6 +2,7 @@
 # ===========================================
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/shared.bend as Sd
 import ../../Names/impl.bend as Nm
@@ -27,9 +28,9 @@ def At(+c: Fl.Code, +e: Fl.Val, +F: Y.Frs()) -> Fl.Step:
   Fl.Step.next{Fl.State{c, e, F}}
 
 # the rest c of the old code goes with what joining makes of it
-def Ih(+p: Fs.Prog, +z: Nat, +c: Fl.Code, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs()) -> Type:
+def Ih(~limits: Cfg.Limits, +p: Fs.Prog, +z: Nat, +c: Fl.Code, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs()) -> Type:
   @+n: Nat -> @+env: Y.Syms() -> @+ks: La.Ks() -> @+ws: La.Hs() -> @+e: Fl.Val -> @+g: Fl.Val -> @+F: Y.Frs() -> @+i: La.Inv(n, env, ks, ws, e, g, F, G) ->
-    Rn.Seg(p, At(c, e, F), At(Sl.Code.join(z, c, n, env, ks, ws, h, all), g, G))
+    Rn.Seg(~limits, p, At(c, e, F), At(Sl.Code.join(~limits, z, c, n, env, ks, ws, h, all), g, G))
 
 # New levels
 # ----------
@@ -86,8 +87,8 @@ def inv.knows(+k2: La.Ks(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), 
 # -----
 
 # the atoms as of an instruction, in the new code
-def gotten(+p: Fs.Prog, +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +as: Y.Atms(), +s: Fl.Step, go: List<&2, Fl.Atom> -> Nat -> Fl.Code,
-  k: @+m: Nat -> @+g1: Fl.Val -> @+bs: Y.Atms() -> @+j: La.Inv(m, env, ks, ws, e, g1, F, G) -> @+v: E.Vals(as, e, bs, g1) -> Rn.Seg(p, s, At(go(bs, m), g1, G))) -> Rn.Seg(p, s, At(Sl.Got.code(Sl.Gots.of(as, env, n), go), g, G)):
+def gotten(~limits: Cfg.Limits, +p: Fs.Prog, +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +as: Y.Atms(), +s: Fl.Step, go: List<&2, Fl.Atom> -> Nat -> Fl.Code,
+  k: @+m: Nat -> @+g1: Fl.Val -> @+bs: Y.Atms() -> @+j: La.Inv(m, env, ks, ws, e, g1, F, G) -> @+v: E.Vals(as, e, bs, g1) -> Rn.Seg(~limits, p, s, At(go(bs, m), g1, G))) -> Rn.Seg(~limits, p, s, At(Sl.Got.code(Sl.Gots.of(as, env, n), go), g, G)):
   +l = {La.inv.len(n, env, ks, ws, e, g, F, G, i) : {Fl.Val.length(g) == n : Nat}}
-  Rn.got(Sl.Gots.of(as, env, n), p, s, go, as, e, g, G, G.gots(as, env, n, e, g, La.inv.env(n, env, ks, ws, e, g, F, G, i), l),
+  Rn.got(~limits, Sl.Gots.of(as, env, n), p, s, go, as, e, g, G, G.gots(as, env, n, e, g, La.inv.env(n, env, ks, ws, e, g, F, G, i), l),
     g1 => bs => m => x => l1 => v => k(m, g1, bs, La.inv.ext(n, env, ks, ws, e, g, F, G, i, m, g1, x, l1), v))

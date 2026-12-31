@@ -95,7 +95,8 @@ const VERSIONS: readonly Version[] = [
     name: "compileVersion",
     defs: {
       "Targets/Wasm/impl": ["Compiler.compile"],
-      "Targets/Wasm/Build/impl": ["Bytes.build", "Bytes.build.of"],
+      "Targets/Wasm/Build/impl": ["Bytes.build", "Book.build"],
+      "Targets/shared/build": ["Bytes.build.qvvvvvv_1", "Bytes.build.read.qvvvvvv_1", "Bytes.build.of.qvvvvvv_1"],
       "Compiler/Build/impl": ["Bytes.are_few", "Bytes.few.go"],
     },
     types: { "Targets/Wasm/impl": ["Compiler.fuel"] },
@@ -110,12 +111,14 @@ const VERSIONS: readonly Version[] = [
       [BASE]: ["U32.lit4294967295"],
       "Shared/shared": ["Byte.to_u32", "Word.pad"],
       "Compiler/Native/impl": ["Nat.fits"],
-      "Session/Server/impl": [
-        "Cmd.arms", "Cmd", "Cmd.log.read", "Cmd.if", "Cmd.of", "Cmd.read", "Side.read",
-        "Reply.arms", "Reply", "Reply.put", "Put", "Put.number", "Bool.byte", "Choices.put",
-        "Made.arms", "Made", "Mades.put", "Side.byte",
-        "Live.arms", "Live", "Live.run",
+      "Shared/ctrl": ["If.qv_3"],
+      "Session/Server/impl": ["Cmd.read", "Made.arms", "Made", "Made.put", "Mades.put", "Reply.put", "Live.run", "Server.session.qvvv_1"],
+      "Session/Server/core": [
+        "Cmd.arms", "Cmd", "Cmd.log.read", "Cmd.of", "Cmd.read", "Side.read",
+        "Reply.arms", "Reply", "Reply.put.qvv_2", "Choices.put", "Made.put.fields", "Mades.put.qvv_2", "Side.byte",
+        "Live.arms", "Live", "Live.run.qvvvvv_1",
       ],
+      "Shared/wire": ["Put", "Put.u32", "PutLp.arms", "PutLp", "Put.lp.rev", "Put.lp.cat", "Put.lp.fin", "Put.lp", "Bool.byte", "Put.bool"],
       "Session/Server/proofs/after": ["List.of"],
     },
     types: {
@@ -152,10 +155,12 @@ const NAME = /\w[\w.]*/g;
 // what `bend -o` puts before the names of a file's defs
 const getPrefix = (file: string): string => (file === BASE ? "" : `${file.replaceAll("/", "_2f_")}_3a_`);
 
-// the names in the book of the defs that a record gives for each file
+// the names in the book of the defs that a record gives for each file. A name that ends in .qv.. and maybe a number is a copy
+// that our parser makes of a def for what it is given with ~, and the number counts the copies in the order in which it meets
+// them
 const getNames = (defs: Version["defs"]): readonly string[] =>
   Object.entries(defs).flatMap(([file, names]) =>
-    names.map((name) => getPrefix(file) + name.replaceAll("_", "__")),
+    names.map((name) => getPrefix(file) + name.replace(/(?<!\.qv+)_/g, "__")),
   );
 
 // the names of a version's defs, and of its laws, in the book whose defs have these names and texts;

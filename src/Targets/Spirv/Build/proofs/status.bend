@@ -2,9 +2,10 @@
 # ==========================================================
 #
 # Proves that Status.source(none) compiles and links to Status.bytes(Status.word(none)),
-# abstracting Rt.Layout.main() as a variable so no checker evaluates large runtime addresses.
+# keeping the layout abstract to avoid evaluating large runtime addresses.
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/ctrl.bend as Ct
 import ../../../../Shared/proofs/kit.bend as K
@@ -285,8 +286,8 @@ def bodies.len.app(xs: List<&2, Cd.Body>, +ys: List<&2, Cd.Body>) ->
         K.add.assoc(List.length(&2, Cd.Word32, ws), Bodies.len(rest), Bodies.len(ys)))
 
 def Boot.rest(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat) -> Cd.Out:
-  Lk.Pages.ask(1, U32.from_nat(Rt.Start.pages()), U32.from_nat(Rt.Start.pages()),
-    Cd.Reg.put(16, Cd.Const(U32.from_nat(Rt.Start.pages()), 0), Cd.Reg.put(17, Lk.Reg.answer(),
+  Lk.Pages.ask(1, U32.from_nat(Rt.Start.pages(~Tune.layout())), U32.from_nat(Rt.Start.pages(~Tune.layout())),
+    Cd.Reg.put(16, Cd.Const(U32.from_nat(Rt.Start.pages(~Tune.layout())), 0), Cd.Reg.put(17, Lk.Reg.answer(),
       Lk.Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Lk.Reg.answer(),
         Lk.Regs.fill(Regs8(r0, r1, r2, r3, r4, r5, r6), 8, Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))))))))
 
@@ -687,15 +688,15 @@ def status.bytes.subst(+b: Lk.Box, +rs1: List<&2, Nt.Fun>, +rs2: List<&2, Nt.Fun
   h
 
 def status.bytes.eq(+none: Bool) ->
-  {Ls.Source.bytes(Ss.Status.source(none), Sb.Locals.few()) == Some{Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}:
-  %Se.source.same(Rp.Source{Rt.Runtime.funs(), [Status.start(none)], Nil{}}, Ss.Status.source(none), ({==}, ({==}, {==}))) :
-    {Ls.Source.bytes(_, Sb.Locals.few()) == Some{Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}
+  {Ls.Source.bytes(Ss.Status.source(~Tune.layout(), none), Sb.Locals.few()) == Some{Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}:
+  %Se.source.same(Rp.Source{Rt.Runtime.funs(~Tune.layout()), [Status.start(none)], Nil{}}, Ss.Status.source(~Tune.layout(), none), ({==}, ({==}, {==}))) :
+    {Ls.Source.bytes(_, Sb.Locals.few()) == Some{Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}
   %Equal.sym(Maybe<&2, List<&2, Word(8n)>>,
-    Ls.Source.bytes(Rp.Source{Rt.Runtime.funs(), [Status.start(none)], Nil{}}, Sb.Locals.few()),
-    Ls.Bodies.bytes.of(Lk.Box{}, Ls.Source.bodies(Rp.Source{Rt.Runtime.funs(), [Status.start(none)], Nil{}}), Sb.Locals.few()),
-    Po.source.bytes.def(Rp.Source{Rt.Runtime.funs(), [Status.start(none)], Nil{}}, Sb.Locals.few())) :
-    {_ == Some{Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}
-  status.bytes.subst(Lk.Box{}, Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main()), none, Se.runtime.eq(), status.bytes.at(Lk.Box{}, Rt.Layout.main(), none))
+    Ls.Source.bytes(Rp.Source{Rt.Runtime.funs(~Tune.layout()), [Status.start(none)], Nil{}}, Sb.Locals.few()),
+    Ls.Bodies.bytes.of(Lk.Box{}, Ls.Source.bodies(Rp.Source{Rt.Runtime.funs(~Tune.layout()), [Status.start(none)], Nil{}}), Sb.Locals.few()),
+    Po.source.bytes.def(Rp.Source{Rt.Runtime.funs(~Tune.layout()), [Status.start(none)], Nil{}}, Sb.Locals.few())) :
+    {_ == Some{Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Ss.Status.word(none))} : Maybe<&2, List<&2, Word(8n)>>}
+  status.bytes.subst(Lk.Box{}, Rt.Runtime.funs(~Tune.layout()), Rt.Runtime.funs.of(Tune.layout()), none, Se.runtime.eq(~Tune.layout()), status.bytes.at(Lk.Box{}, Tune.layout(), none))
 
 def Spb.program.status(none):
   status.bytes.eq(none)

@@ -46,51 +46,52 @@ type Layout is Data:
     # the pages that the memory starts with, and the fewest that it grows by
     pages: U32, grow: U32,
     # the most bytes that the host may give
-    input: U32}
-
-# those of a module: a nursery of 2 MiB moves 15% fewer words than one of 1 MiB in our
-# parser's run on src/main.bend, and a slack of 512 KiB costs no more than one of 8 MiB
-def Layout.main() -> Layout:
-  Layout{1024, 262144, 64, 65536, 33, 16, 134217727}
+    input: U32,
+    # additional minimum increments requested on the first growth attempt
+    extra: Nat}
 
 def Layout.start(y: Layout) -> Nat:
   match y:
-    case Layout{start, _, _, _, _, _, _}:
+    case Layout{start, _, _, _, _, _, _, _}:
       U32.to_nat(start)
 
 def Layout.nursery(y: Layout) -> Nat:
   match y:
-    case Layout{_, nursery, _, _, _, _, _}:
+    case Layout{_, nursery, _, _, _, _, _, _}:
       U32.to_nat(nursery)
 
 def Layout.spare(y: Layout) -> Nat:
   match y:
-    case Layout{_, _, spare, _, _, _, _}:
+    case Layout{_, _, spare, _, _, _, _, _}:
       U32.to_nat(spare)
 
 def Layout.slack(y: Layout) -> Nat:
   match y:
-    case Layout{_, _, _, slack, _, _, _}:
+    case Layout{_, _, _, slack, _, _, _, _}:
       U32.to_nat(slack)
 
 def Layout.pages(y: Layout) -> Nat:
   match y:
-    case Layout{_, _, _, _, pages, _, _}:
+    case Layout{_, _, _, _, pages, _, _, _}:
       U32.to_nat(pages)
 
 def Layout.grow(y: Layout) -> Nat:
   match y:
-    case Layout{_, _, _, _, _, grow, _}:
+    case Layout{_, _, _, _, _, grow, _, _}:
       U32.to_nat(grow)
 
-# how many pages the first try of a grow asks for. A grow takes the host the same time for any
-# number of pages, and V8 also collects its own garbage at every fifth one or so
+def Layout.extra(y: Layout) -> Nat:
+  match y:
+    case Layout{_, _, _, _, _, _, _, extra}:
+      extra
+
+# how many pages the first try of a grow asks for
 def Layout.leap(+y: Layout) -> Nat:
-  Nat.mul(8n, Layout.grow(y))
+  Nat.mul(1n+Layout.extra(y), Layout.grow(y))
 
 def Layout.input(y: Layout) -> Nat:
   match y:
-    case Layout{_, _, _, _, _, _, input}:
+    case Layout{_, _, _, _, _, _, input, _}:
       U32.to_nat(input)
 
 # the first word of the old space
@@ -112,20 +113,20 @@ def Strict.fields() -> Nat:
 
 # the numbers of a module that the linker needs
 
-def Nursery.start() -> Nat:
-  Layout.start(Layout.main())
+def Nursery.start(~memory: Layout) -> Nat:
+  Layout.start(memory)
 
-def Nursery.lim() -> Nat:
-  Layout.lim(Layout.main())
+def Nursery.lim(~memory: Layout) -> Nat:
+  Layout.lim(memory)
 
-def Old.start() -> Nat:
-  Layout.old(Layout.main())
+def Old.start(~memory: Layout) -> Nat:
+  Layout.old(memory)
 
-def Old.slack() -> Nat:
-  Layout.slack(Layout.main())
+def Old.slack(~memory: Layout) -> Nat:
+  Layout.slack(memory)
 
-def Start.pages() -> Nat:
-  Layout.pages(Layout.main())
+def Start.pages(~memory: Layout) -> Nat:
+  Layout.pages(memory)
 
 # Code
 # ----
@@ -1494,12 +1495,12 @@ def Runtime.funs.with(+y: Layout, +z: Nat) -> List<&2, Nt.Fun>:
     Fun.room(y), Fun.major(y), Fun.box(Nt.Special.succ{}, Nt.Name.succ(), 1n), Fun.fields(), Fun.chain(), Fun.call(False{}), Fun.call(True{}), Fun.alloc(y),
     Fun.run(), Fun.input(), Fun.turn(), Fun.output(), Fun.byte(), Fun.bits(), Fun.bit(),
     Norm.of(Rt.strict(), 1n, A(Strict.fields()), 0n, Nt.Wd.odd{Pg.Program.name.unit()})],
-    List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.blocks()),
+    List.append(&2, Nt.Fun, Sl.Blocks.sel(Fl.Rt.blocks()),
       Con{Fun.box(Nt.Special.wcon{}, Pg.Program.name.wcon(), 2n), Con{Fun.box(Nt.Special.u32{}, Nt.Name.u32(), 1n),
-        List.append(&2, Nt.Fun, Funs.collect(25n, 0n), List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.lists()), Con{Fun.head(), Con{Fun.tail(), Con{Fun.cons(), List.append(&2, Nt.Fun, Funs.array(y, z), Funs.collect(16n, 25n))}}}))}}))
+        List.append(&2, Nt.Fun, Funs.collect(25n, 0n), List.append(&2, Nt.Fun, Sl.Blocks.sel(Fl.Rt.lists()), Con{Fun.head(), Con{Fun.tail(), Con{Fun.cons(), List.append(&2, Nt.Fun, Funs.array(y, z), Funs.collect(16n, 25n))}}}))}}))
 
 def Runtime.funs.of(+y: Layout) -> List<&2, Nt.Fun>:
   Runtime.funs.with(y, Sweep.pages())
 
-def Runtime.funs() -> List<&2, Nt.Fun>:
-  Runtime.funs.of(Layout.main())
+def Runtime.funs(~memory: Layout) -> List<&2, Nt.Fun>:
+  Runtime.funs.of(memory)

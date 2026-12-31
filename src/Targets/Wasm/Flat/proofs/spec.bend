@@ -2,6 +2,7 @@
 # ==================================================
 
 import Base
+import ../../tuning.bend as Tune
 import ../../../../Book/impl.bend as Bk
 import ../../../../Program/impl.bend as Pg
 import ../../../../Compiler/Names/impl.bend as Nm
@@ -35,4 +36,4 @@ law few:
 law start:
   for +sg: Nm.Trie<Nv.Sig>
   for +ns: Nm.Trie<Fc.Info>
-  {Pla.Start.is_light(Ob.Obj.of(Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Nv.Book.start(sg, Pg.Program.name.main()))))) == True{} : Bool}
+  {Pla.Start.is_light(Ob.Obj.of(Sl.Home.funs(~Tune.limits(), Fa.Start.flat(Rt.Rt.start(), ns, Nv.Book.start(sg, Pg.Program.name.main()))))) == True{} : Bool}
