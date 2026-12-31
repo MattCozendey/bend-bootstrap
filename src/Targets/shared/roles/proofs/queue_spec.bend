@@ -37,7 +37,7 @@ def Place.fine(p: Place) -> Data:
   match p:
     case Place{+b, +a, +end, _, +g, +new, +old, _, +fs}:
       +c = U32.to_nat(Ss.Slots.count())
-      Gc.And(Gc.And(Gc.Le(1n+Wk.Base.at(), a), Ts.Low(new, old, Nat.add(c, Nat.add(a, c)))),
+      Gc.And(Gc.And(Gc.Le(40n, a), Ts.Low(new, old, Nat.add(c, Nat.add(a, c)))),
         Gc.And(R.Place(a, c, end, g), Gc.Funs.in(Con{Wk.Fun.next(b, Slots(a)), Con{Wk.Fun.submit(b, Slots(a)), Con{Wk.Fun.cancel(b, Slots(a)), Ss.Slots.funs(Wk.Code.slots(b), Slots(a))}}}, fs)))
 
 # there is place for a cell of two words, for which Fun.next asks: else a collection comes first
@@ -70,17 +70,28 @@ def Call.held(p: Place, +o: Pa.Offer, +m: T.Mem(), +w: Nt.Wd) -> Data:
     case Place{_, _, _, _, _, +new, +old, +cs, _}:
       Hp.Ex(Fl.Val, v => Gc.And(Th.Next.made(Some{o}, cs, v), Gc.And({Re.Val.is_good(v, Re.Place.value{}) == True{} : Bool}, Ah.Holds(Re.Tree.of(v), m, new, old, w))))
 
-# the run ends with a number, and the helper knows t
-def Knew(+p: Place, +t: Pr.Talk, +m: T.Mem(), +r: Nt.Res) -> Data:
-  Hp.Ex(T.Mem(), n => Hp.Ex(List<&2, Th.Call>, run => Hp.Ex(Th.Nexts(), qs => Gc.And({r == Nt.Res.ret{Nt.Wd.num{0n}, Place.state(p, n)} : Nt.Res}, Gc.And(Knows(p, t, run, qs, n), Keeps(p, m, n))))))
+# the words of a reader (0 to 30), Made.at and the j words from the address e on are in n as in m
+def Stays(+m: T.Mem(), +n: T.Mem(), +e: Nat, +j: Nat) -> Data:
+  Gc.And({Hp.Mem.words(31n, n, 0n) == Hp.Mem.words(31n, m, 0n) : T.Mem()}, Gc.And({Nt.Mem.get(n, Wk.Made.at()) == Nt.Mem.get(m, Wk.Made.at()) : Nt.Wd}, {Hp.Mem.words(j, n, e) == Hp.Mem.words(j, m, e) : T.Mem()}))
+
+# e is past the slots
+def Place.past(p: Place, +e: Nat) -> Data:
+  match p:
+    case Place{_, +a, _, _, _, _, _, _, _}:
+      +c = U32.to_nat(Ss.Slots.count())
+      Gc.Le(Nat.add(c, Nat.add(a, c)), e)
+
+# the run ends with a number, and the helper knows t, while the same call runs. e, j: the words of the row, or any others past the slots
+def Knew(+p: Place, +t: Pr.Talk, +run: List<&2, Th.Call>, +m: T.Mem(), +e: Nat, +j: Nat, +r: Nt.Res) -> Data:
+  Hp.Ex(T.Mem(), n => Hp.Ex(Th.Nexts(), qs => Gc.And({r == Nt.Res.ret{Nt.Wd.num{0n}, Place.state(p, n)} : Nt.Res}, Gc.And(Knows(p, t, run, qs, n), Gc.And(Keeps(p, m, n), Stays(m, n, e, j))))))
 
 # or the ticket k has no slot, and nothing changed
-def Submitted(+p: Place, +t: Pr.Talk, +k: U32, +m: T.Mem(), +r: Nt.Res) -> Data:
-  Gc.Alt(Gc.And(Gc.Le(Nu.Room(), U32.to_nat(k)), {r == Nt.Res.ret{Nt.Wd.none{}, Place.state(p, m)} : Nt.Res}), Knew(p, t, m, r))
+def Submitted(+p: Place, +t: Pr.Talk, +run: List<&2, Th.Call>, +k: U32, +m: T.Mem(), +e: Nat, +j: Nat, +r: Nt.Res) -> Data:
+  Gc.Alt(Gc.And(Gc.Le(Nu.Room(), U32.to_nat(k)), {r == Nt.Res.ret{Nt.Wd.none{}, Place.state(p, m)} : Nt.Res}), Knew(p, t, run, m, e, j, r))
 
 # the same, where the call that runs can be the one that ends: then Reg.next is nil
-def Canceled(+p: Place, +t: Pr.Talk, +m: T.Mem(), +r: Nt.Res) -> Data:
-  Gc.Alt(Knew(p, t, m, r), Hp.Ex(T.Mem(), n => Hp.Ex(Th.Nexts(), qs => Gc.And({r == Nt.Res.ret{Nt.Wd.num{0n}, Nt.State.set(Place.state(p, n), Nt.Reg.next(), Nt.Wd.nil{})} : Nt.Res}, Gc.And(Knows(p, t, Nil{}, qs, n), Keeps(p, m, n))))))
+def Canceled(+p: Place, +t: Pr.Talk, +run: List<&2, Th.Call>, +m: T.Mem(), +e: Nat, +j: Nat, +r: Nt.Res) -> Data:
+  Gc.Alt(Knew(p, t, run, m, e, j, r), Hp.Ex(T.Mem(), n => Hp.Ex(Th.Nexts(), qs => Gc.And({r == Nt.Res.ret{Nt.Wd.num{0n}, Nt.State.set(Place.state(p, n), Nt.Reg.next(), Nt.Wd.nil{})} : Nt.Res}, Gc.And(Knows(p, t, Nil{}, qs, n), Gc.And(Keeps(p, m, n), Stays(m, n, e, j)))))))
 
 # the first call that somebody still needs, and those after it
 type Turn is Data:
