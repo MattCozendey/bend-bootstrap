@@ -93,14 +93,16 @@ def packs.more(o: Maybe<&2, Ps.Block>, +y: Rt.Layout, +l: Gc.Lim, +max: Nat, +bn
       Inl{(no, (s, Equal.trans(Nt.Res, run, run2, Nt.Res.ret{Nt.Status.memory(), s}, er, e)))}
     case Some{_} _ Inl{Tuple{+no, Tuple{+s, +e}}}:
       Inl{(no, (s, Equal.trans(Nt.Res, run, run2, Nt.Res.ret{Nt.Status.memory(), s}, er, e)))}
-    case None{} _ Inr{Tuple{+os, Tuple{+i, Tuple{+end, Tuple{+z, Tuple{+pz, Tuple{+e, Tuple{+says, Tuple{+live, Tuple{+bl, Tuple{+kept2, +keeps2}}}}}}}}}}}:
+    case None{} _ Inr{Tuple{+os, Tuple{+i, Tuple{+end, Tuple{+z, Tuple{+pz, Tuple{+e, Tuple{+says, Tuple{+live, Tuple{+bl, Tuple{+lj, Tuple{+kept2, +keeps2}}}}}}}}}}}}:
       Inr{(Con{None{}, os}, (i, (end, (z, (pz, ((%Equal.sym(Nt.Res, run, run2, er) : {_ == Nt.Res.ret{Nt.Status.more(), R.St(Nt.Wds.set(z, 0n, Sb.Slot(Ro.Tell.bytes(Ps.Tell(rest, os, k, Con{Ro.Note.none{t}, ns}, es)), pz)), Hp.Regs.ended(r0, end), i)} : Nt.Res}; e),
-        (says, (live, (bl, (kept.trans(j, b0, m, n, z, kept, kept2), Ah.keeps.trans(m, new, old, n, new, old, z, new, old, keeps, keeps2)))))))))))}
-    case Some{Ps.Block{+p, +bs}} Tuple{Tuple{+wd, +ibs}, +eb} Inr{Tuple{+os, Tuple{+i, Tuple{+end, Tuple{+z, Tuple{+pz, Tuple{+e, Tuple{+says, Tuple{+live, Tuple{+bl, Tuple{+kept2, +keeps2}}}}}}}}}}}:
+        (says, (live, (bl, (lj, (kept.trans(j, b0, m, n, z, kept, kept2), Ah.keeps.trans(m, new, old, n, new, old, z, new, old, keeps, keeps2))))))))))))}
+    case Some{Ps.Block{+p, +bs}} Tuple{Tuple{+wd, +ibs}, +eb} Inr{Tuple{+os, Tuple{+i, Tuple{+end, Tuple{+z, Tuple{+pz, Tuple{+e, Tuple{+says, Tuple{+live, Tuple{+bl, Tuple{+lj, Tuple{+kept2, +keeps2}}}}}}}}}}}}:
       +c = Nt.Byte.words(By.len(bs))
+      +la = {(%K.add.assoc(c, j, b0) : Gc.Le(_, end); lj) : Gc.Le(Nat.add(c, Nat.add(j, b0)), end)}
+      +lp = {(%eb : Gc.Le(Nat.add(c, _), end); la) : Gc.Le(Nat.add(c, p), end)}
       +two = {packs.some(j, c, b0, m, n, z, kept, kept.cut(j, c, b0, n, z, (%K.add.comm(c, j) : Ps.Kept(_, b0, n, z); kept2))) : Gc.And(Ps.Kept(j, b0, m, z), Ps.Kept(c, Nat.add(j, b0), n, z))}
       Inr{(Con{Some{Ps.Block{p, bs}}, os}, (i, (end, (z, (pz, ((%Equal.sym(Nt.Res, run, run2, er) : {_ == Nt.Res.ret{Nt.Status.more(), R.St(Nt.Wds.set(z, 0n, Sb.Slot(Ro.Tell.bytes(Ps.Tell(rest, os, 1n+k, Con{Ro.Note.ready{t, U32.from_nat(k)}, ns}, List.append(&2, Ro.Entry, es, [Ps.Entry(p, bs, k)]))), pz)), Hp.Regs.ended(r0, end), i)} : Nt.Res}; e),
-        (says, (live, (((Equal.trans(T.Mem(), Hp.Mem.words(c, z, p), Hp.Mem.words(c, n, p), Nt.Bytes.words(bs), (%eb : Ps.Kept(c, _, n, z); L.snd(Ps.Kept(j, b0, m, z), Ps.Kept(c, Nat.add(j, b0), n, z), two)), wd), ibs), bl), (L.fst(Ps.Kept(j, b0, m, z), Ps.Kept(c, Nat.add(j, b0), n, z), two), Ah.keeps.trans(m, new, old, n, new, old, z, new, old, keeps, keeps2)))))))))))}
+        (says, (live, ((((Equal.trans(T.Mem(), Hp.Mem.words(c, z, p), Hp.Mem.words(c, n, p), Nt.Bytes.words(bs), (%eb : Ps.Kept(c, _, n, z); L.snd(Ps.Kept(j, b0, m, z), Ps.Kept(c, Nat.add(j, b0), n, z), two)), wd), Sa.in.of(p, By.len(bs), end, lp)), ibs), bl), (K.le.trans(Nat.add(j, b0), Nat.add(c, Nat.add(j, b0)), end, L.le.up(c, Nat.add(j, b0)), la), (L.fst(Ps.Kept(j, b0, m, z), Ps.Kept(c, Nat.add(j, b0), n, z), two), Ah.keeps.trans(m, new, old, n, new, old, z, new, old, keeps, keeps2))))))))))))}
 
 # The induction
 # -------------

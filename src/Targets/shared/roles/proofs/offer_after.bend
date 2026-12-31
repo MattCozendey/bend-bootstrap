@@ -60,7 +60,7 @@ def Out(+m: T.Mem(), +p: Nat, +bs: S.Bytes(), +k: Nat, +t: Nat, +w: Nt.Wd, +r: G
 
 # the block bs of k words has the item i. The host reads the message, and the block is where the message says
 def Sent(+m: T.Mem(), +p: Nat, +bs: S.Bytes(), +k: Nat, +t: Nat, +w: Nt.Wd, +r: Gc.Regs, +g: Hp.Eng, +j: Nat, +a: Nat, +c: Nat, +xs: T.Slots()) -> Data:
-  Gc.And(Sb.Says(Os.Tell(t, p, By.len(bs)), Out(m, p, bs, k, t, w, r, g, j, a, c, xs)), By.words(bs, Os.Final(Ot.Slots(j, m, a, c, xs, t), p, bs, Ro.Tell.bytes(Os.Tell(t, p, By.len(bs))), k, t), p))
+  Gc.And(Sb.Says(Os.Tell(t, p, By.len(bs)), Out(m, p, bs, k, t, w, r, g, j, a, c, xs)), Gc.And(By.words(bs, Os.Final(Ot.Slots(j, m, a, c, xs, t), p, bs, Ro.Tell.bytes(Os.Tell(t, p, By.len(bs))), k, t), p), Sa.In(p, By.len(bs), Nat.mul(Hp.Eng.pages(g), Nt.Page.words()))))
 
 def fits.eight(+bs: S.Bytes(), +k: Nat, +e: Sr.Eights(bs, k), +h: Gc.Le(k, Nat.add(32n, Om.W()))) -> {Nt.Nat.fits(By.len(bs)) == True{} : Bool}:
   Sp.fits.few(By.len(bs), Om.Eight(Nat.add(32n, Om.W())), K.le.trans(By.len(bs), Om.Eight(k), Om.Eight(Nat.add(32n, Om.W())), Om.eights.len(bs, k, e), Om.eight.le(k, Nat.add(32n, Om.W()), h)), ({==}, {==}))
@@ -88,7 +88,8 @@ def after.with(+b: Nat, +pays: Py.Pays, +n: Nat, +ls: T.Mem(), +len: {Nv.Wds.len
       Ot.say.does(b, n, ls, len, bs, k, m, p, t, w, r, g, end, pg, cap, low, q, fs, a, c, xs, j, tab, fput, lo, past, hi, far, sj, fw, ip, ie, ic, ht, Sp.fits.few(1n+t, 65n, few, ({==}, {==})), Sp.fits.few(t, 64n, few, ({==}, {==})), Sp.fits.few(Nat.mul(2n, t), 128n, Om.two.le(t, few), ({==}, {==})), e8, K.le.lt.lt(t, Ma.Open.most(), U32.to_nat(Pt.slots()), few, Ma.open.fits()),
         Ft.below(Nat.add(k, p), end, cap, K.le.trans(Nat.add(k, p), 1n+Nat.add(k, p), end, L.le.up(1n, Nat.add(k, p)), ka)), f8, fp, fm, fl, has, (pg, (cap, (K.le.trans(2n, 32n, p, {==}, p32), Om.tell.le(Nt.Byte.words(By.len(Rb.End(Os.Vs(t, p, By.len(bs)), bs))), k, p, end, h1, hk, want)))), steps))},
     (Ot.final.says(ms, p, bs, tell, k, t, Hp.Regs.keep(r, w), g, end, pg, f8, Om.tell.after(i, k, p, end, h2, hk, want), L.snd(By.words(bs, Os.Final(ms, p, bs, cs, k, t), p), By.words(cs, Os.Final(ms, p, bs, cs, k, t), Nat.add(k, p)), two)),
-      L.fst(By.words(bs, Os.Final(ms, p, bs, cs, k, t), p), By.words(cs, Os.Final(ms, p, bs, cs, k, t), Nat.add(k, p)), two)))
+      (L.fst(By.words(bs, Os.Final(ms, p, bs, cs, k, t), p), By.words(cs, Os.Final(ms, p, bs, cs, k, t), Nat.add(k, p)), two),
+        (%pg : Sa.In(p, By.len(bs), _); Sa.in.of(p, By.len(bs), end, (%Equal.sym(Nat, Nt.Byte.words(By.len(bs)), k, Sr.eights.words(bs, k, e8)) : Gc.Le(Nat.add(_, p), end); K.le.trans(Nat.add(k, p), 1n+Nat.add(k, p), end, L.le.up(1n, Nat.add(k, p)), ka)))))))
 
 # LEMMA: the writer gave the block bs of k words
 def after.does(+b: Nat, +pays: Py.Pays, +n: Nat, +ls: T.Mem(), +len: {Nv.Wds.length(ls) == 10n+n : Nat}, +bs: S.Bytes(), +k: Nat, +m: T.Mem(), +p: Nat, +t: Nat, +w: Nt.Wd, +r: Gc.Regs, +g: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +cap: Ft.Cap(Gc.Pages.most(), end), +low: Gc.Le(39n, end), +q: Nat, +fs: R.Funs(),

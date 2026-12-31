@@ -50,9 +50,13 @@ def Place(+n: Nat, +a: Nat) -> Nat:
   1n+Dp.To(n, a)
 
 # the state that main goes on from: the request is where it was
+# the n bytes from the byte 8 a on are in a memory of end words, also when there are none (state.bend, Cell.read)
+def In(+a: Nat, +n: Nat, +end: Nat) -> Data:
+  Gc.Le(Nt.Byte.words(Nat.add(Nat.mul(8n, a), n)), end)
+
 def Then(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +xs: S.Bytes(), +a: Nat, +m: T.Mem(), +r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +s: Nt.State) -> Data:
   +n = {Sb.Sent(Ro.Tell.bytes(Tell(a, By.len(xs))), m, Place(By.len(xs), a)) : T.Mem()}
-  Hp.Ex(Hp.Eng, h => Hp.Ex(Nat, end => Gc.And({s == R.St(n, Hp.Regs.ended(r, end), h) : Nt.State}, Gc.And(Hp.Live(y, l, max, Hp.Regs.ended(r, end), h, new, old), By.words(xs, n, a)))))
+  Hp.Ex(Hp.Eng, h => Hp.Ex(Nat, end => Gc.And({s == R.St(n, Hp.Regs.ended(r, end), h) : Nt.State}, Gc.And(Hp.Live(y, l, max, Hp.Regs.ended(r, end), h, new, old), Gc.And(By.words(xs, n, a), In(a, By.len(xs), end))))))
 
 # Numbers
 # -------
@@ -73,6 +77,20 @@ def eight.is(+a: Nat) -> {Db.eight(a) == Nat.mul(8n, a) : Nat}:
     L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{0n}}}}}}}}}, {==}, {==})
 
 # the address of a word in bytes is a number of the machine when the word is in the memory
+def words.at(a: Nat, +n: Nat) -> {Nt.Byte.words(Nat.add(Db.eight(a), n)) == Nat.add(a, Nt.Byte.words(n)) : Nat}:
+  match a:
+    case 0n:
+      {==}
+    case 1n+(+p):
+      Equal.cong(Nat, Nat, x => 1n+x, Nt.Byte.words(Nat.add(Db.eight(p), n)), Nat.add(p, Nt.Byte.words(n)), words.at(p, n))
+
+# FACT: words that end before the end hold bytes of the memory
+def in.of(+a: Nat, +n: Nat, +end: Nat, +le: Gc.Le(Nat.add(Nt.Byte.words(n), a), end)) -> In(a, n, end):
+  %eight.is(a) : Gc.Le(Nt.Byte.words(Nat.add(_, n)), end)
+  %Equal.sym(Nat, Nt.Byte.words(Nat.add(Db.eight(a), n)), Nat.add(a, Nt.Byte.words(n)), words.at(a, n)) : Gc.Le(_, end)
+  %K.add.comm(Nt.Byte.words(n), a) : Gc.Le(_, end)
+  le
+
 def eight.fits(+a: Nat, h: {Nt.Nat.fits8(a) == True{} : Bool}) -> {Nt.Nat.fits(Nat.mul(8n, a)) == True{} : Bool}:
   %eight.is(a) : {Nt.Nat.fits(_) == True{} : Bool}
   h
@@ -173,7 +191,7 @@ def rest.of(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +b: Nat, +a: Nat, +xs: S.Bytes
       Sp.ends.at(l, run, w, s => Then(y, l, max, xs, a, m, r, new, old, s), xb, m, p, r2, i, end, Sp.few.room(Sp.Nums(w), p, end, i, pg, cap, two, 8n, le, {==}), f8, Sp.nums.are(w, fits(a, n, fa8, fn)),
         go(Nt.Res.ret{Nt.Status.more(), R.St(Sb.Sent(xb, m, p), r2, i)}, ([Nt.Wd.adr{Nat.add(8n, p)}], (Nt.Wd.num{0n}, (R.St(m, r2, i), (Sw.plus.exp(p, 8n, fp), (e,
           Inr{({==}, put.does(b, Nil.word(), a, n, Nt.Status.more(), Nil.word(), p, m, r2, i, end, pg, cap, q, fs, fw, fa, fa8, fn, two, le, f8, steps))})))))),
-        (i, (end, ({==}, (live, words.kept(xs, Ro.Tell.bytes(w), m, a, p, K.le.trans(1n, 4n, a, {==}, low), before.place(n, a), ws))))))
+        (i, (end, ({==}, (live, (words.kept(xs, Ro.Tell.bytes(w), m, a, p, K.le.trans(1n, 4n, a, {==}, low), before.place(n, a), ws), in.of(a, n, end, K.le.trans(Nat.add(Nt.Byte.words(n), a), p, end, before.place(n, a), K.le.trans(p, 1n+p, end, L.le.up(1n, p), pe)))))))))
     case Tuple{+i, Tuple{+end, Tuple{+live, Inr{Tuple{+no, +e}}}}}:
       +p = Place(By.len(xs), a)
       +r2 = Hp.Regs.ended(r, end)

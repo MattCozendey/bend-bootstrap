@@ -178,8 +178,8 @@ def last.alt(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b:
       +kb = {Pd.put.keeps(y, fine, r0, new, old, fit, [seven], m, x, qx) : Ah.Keeps(m, new, old, m1, new, old)}
       Inr{(Nil{}, (i, (end2, (n, (p, ((%ex : {Pp.Pack(b, 1n+kk, Nt.Wd.nil{}, 1n+x, e, p, mid, k, m, r, g, fs) == Nt.Res.ret{Nt.Status.more(), R.St(Sb.Sent(_, m1, p), r2, i)} : Nt.Res}; go),
         ((%ex : {Nt.State.read(R.St(Sb.Sent(_, m1, p), r2, i)) == Some{cs} : Maybe<&2, Fs.Bytes()>}; %ex : {Nt.State.read(R.St(Sb.Sent(xs, m1, p), r2, i)) == Some{_} : Maybe<&2, Fs.Bytes()>}; Sb.read.sent(xs, m1, p, r2, i, end2, room, f8)),
-          (live, (Unit{}, (Equal.trans(T.Mem(), Hp.Mem.words(j, n, b0), Hp.Mem.words(j, m1, b0), Hp.Mem.words(j, m, b0), Me.put.low(Nt.Bytes.words(cs), j, m1, p, b0, L.le.eq(Nat.add(j, b0), p, eb)), Me.words.high(j, m, x, seven, b0, K.le.trans(1n+x, e, b0, xe1, eb0))),
-            Ah.keeps.trans(m, new, old, m1, new, old, n, new, old, kb, Pd.put.keeps(y, fine, r0, new, old, fit, Nt.Bytes.words(cs), m1, p, K.le.trans(Hp.Regs.free(y, r0), x, p, qx, xp)))))))))))))}
+          (live, (Unit{}, ((%Equal.sym(Nat, Nat.add(j, b0), p, eb) : Gc.Le(_, end2); K.le.trans(p, 1n+p, end2, L.le.up(1n, p), pe)), (Equal.trans(T.Mem(), Hp.Mem.words(j, n, b0), Hp.Mem.words(j, m1, b0), Hp.Mem.words(j, m, b0), Me.put.low(Nt.Bytes.words(cs), j, m1, p, b0, L.le.eq(Nat.add(j, b0), p, eb)), Me.words.high(j, m, x, seven, b0, K.le.trans(1n+x, e, b0, xe1, eb0))),
+            Ah.keeps.trans(m, new, old, m1, new, old, n, new, old, kb, Pd.put.keeps(y, fine, r0, new, old, fit, Nt.Bytes.words(cs), m1, p, K.le.trans(Hp.Regs.free(y, r0), x, p, qx, xp))))))))))))))}
 
 # LEMMA: no call is left and the head starts at 1 + x, by how Rt.ensure ends
 def last.with(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b: Nat, +fs: R.Funs(), +nm: Nm.Names, +o: Nt.Ins, +linked: Gc.Funs.in(Bl.Block.funs(Wk.Code.block(b), nm, o), fs), +nf: Ns.Names.fine(nm), +us: List<&2, B.Func>, +b0: Nat, +new: Lv.Spots(), +old: Lv.Spots(), +r0: Gc.Regs, +fit: Gc.Regs.fit(y, r0, new, old),

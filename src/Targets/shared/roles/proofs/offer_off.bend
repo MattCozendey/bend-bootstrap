@@ -16,6 +16,7 @@ import ../../../../Compiler/Runtime/proofs/gc_does.bend as Do
 import ../../../../Compiler/Runtime/proofs/gc_ops.bend as O
 import ../../../../Compiler/Runtime/proofs/gc_fits.bend as Ft
 import ../../../../Compiler/Runtime/proofs/gc_free.bend as Fr
+import ../../../../Compiler/Select/proofs/sim_good.bend as Sg
 import ../main.bend as Ma
 import ../pays.bend as Py
 import ./slots_table.bend as T
@@ -28,6 +29,10 @@ def Pick(b: Bool, x: Nat, y: Nat) -> Nat:
       x
     case False{}:
       y
+
+# no distance is more than this
+def Far() -> Nat:
+  U32.to_nat(Gc.Ask.most())
 
 def le.fits(+a: Nat, +b: Nat, +le: Gc.Le(a, b), +h: Gc.Le(b, U32.to_nat(Gc.Ask.most()))) -> {Nt.Nat.fits(a) == True{} : Bool}:
   Ft.fits.le(a, Gc.Ask.most(), K.le.trans(a, b, U32.to_nat(Gc.Ask.most()), le, h))
@@ -62,7 +67,7 @@ def carry.pick(b: Bool, +a: Nat, +l: Nat, +lt: {Nat.is_lt(a, l) == b : Bool}, +f
 
 # LEMMA: the code of the mark
 def mark.does(+d: Nat, +e: Nt.Exp, +c: Nt.Ins, +m: T.Mem(), r: Gc.Regs, +g: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +le: Gc.Le(32n, end), +ls: T.Mem(), +q: Nat, +fs: R.Funs(), +z: Nt.Res,
-  +he: R.Num(m, r, g, ls, e, d), +hk: R.Num(m, Hp.Regs.keep(r, Nt.Wd.adr{Mark(d, r)}), g, ls, e, d), +fd: Gc.Le(Past(d, r), U32.to_nat(Gc.Ask.most())),
+  +he: R.Num(m, r, g, ls, e, d), +hk: R.Num(m, Hp.Regs.keep(r, Nt.Wd.adr{Mark(d, r)}), g, ls, e, d), +fd: {Nt.Nat.fits(Past(d, r)) == True{} : Bool},
   next: Do.Does(c, q, ls, R.St(Nt.Wds.set(m, 28n, Nt.Wd.num{Carry(d, r)}), Hp.Regs.keep(r, Nt.Wd.adr{Mark(d, r)}), g), fs, z)) -> Do.Does(Ma.Mark.set(e, c), q, ls, R.St(m, r, g), fs, z):
   match r he hk fd next:
     case Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end2, +nx} +he +hk +fd next:
@@ -70,7 +75,7 @@ def mark.does(+d: Nat, +e: Nt.Exp, +c: Nt.Ins, +m: T.Mem(), r: Gc.Regs, +g: Hp.E
       +p = Nat.add(d, hp)
       +w = {Nt.Wd.adr{Mark(d, rs)} : Nt.Wd}
       +r2 = {Gc.Regs{hp, lim, from, to, top, full, end2, w} : Gc.Regs}
-      +plus = {O.plus(hp, d, Ft.fits.le(p, Gc.Ask.most(), fd)) : {Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{hp}, Nt.Wd.num{d}) == Some{Nt.Wd.adr{p}} : Maybe<&2, Nt.Wd>}}
+      +plus = {O.plus(hp, d, fd) : {Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{hp}, Nt.Wd.num{d}) == Some{Nt.Wd.adr{p}} : Maybe<&2, Nt.Wd>}}
       (w, ((%Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(R.St(m, rs, g), e, ls), Some{Nt.Wd.num{d}}, he) :
           {Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.lt{}, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{hp}}, _), Some{Nt.Wd.adr{lim}}), Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{hp}}, _), Some{Nt.Wd.adr{lim}}) == Some{w} : Maybe<&2, Nt.Wd>};
           %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{hp}, Nt.Wd.num{d}), Some{Nt.Wd.adr{p}}, plus) :
@@ -82,7 +87,7 @@ def mark.does(+d: Nat, +e: Nt.Exp, +c: Nt.Ins, +m: T.Mem(), r: Gc.Regs, +g: Hp.E
                 Some{Nt.Wd.num{Carry(d, rs)}} : Maybe<&2, Nt.Wd>};
             %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{hp}, Nt.Wd.num{d}), Some{Nt.Wd.adr{p}}, plus) :
               {Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.lt{}, _, Some{Nt.Wd.adr{lim}}), Some{Nt.Wd.num{0n}}, Nt.Exp.op.run(Nt.Op.span{}, _, Some{Nt.Wd.adr{lim}})) == Some{Nt.Wd.num{Carry(d, rs)}} : Maybe<&2, Nt.Wd>};
-            carry.pick(Nat.is_lt(p, lim), p, lim, {==}, le.fits(Nat.sub(p, lim), p, K.sub.le(p, lim), fd))),
+            carry.pick(Nat.is_lt(p, lim), p, lim, {==}, Sg.fits.less(Nat.sub(p, lim), p, K.sub.le(p, lim), fd))),
           (O.store(m, r2, g, end, 28n, Nt.Wd.num{Carry(d, rs)}, pg, K.le.trans(29n, 32n, end, {==}, le), {==}), next))))))))
 
 # The distance and the words of an offer
@@ -133,16 +138,16 @@ def num.pick(b: Bool, +x: Nat, +y: Nat) -> {Nt.Exp.if.run(Some{b}, Some{Nt.Wd.nu
 def next.sum(+d: Nat, +most: Nat, +lt: Gc.Le(1n+d, most)) -> Gc.Le(Nat.add(d, d), Nat.add(most, most)):
   L.lin([d, most], L.P{L.V{0n}, L.V{0n}}, L.P{L.V{1n}, L.V{1n}}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}], (lt, (lt, Unit{})), {==})
 
-def next.pick(b: Bool, +d: Nat, +most: Nat, +lt: {Nat.is_lt(d, most) == b : Bool}, +le: Gc.Le(d, Nat.add(most, most))) -> Gc.Le(Pick(b, Nat.add(d, d), d), Nat.add(most, most)):
+def next.pick(b: Bool, +d: Nat, +most: Nat, +lt: {Nat.is_lt(d, most) == b : Bool}, +le: Gc.Le(d, Far()), +two: Gc.Le(Nat.add(most, most), Far())) -> Gc.Le(Pick(b, Nat.add(d, d), d), Far()):
   match b:
     case True{}:
-      next.sum(d, most, K.lt.le(d, most, lt))
+      K.le.trans(Nat.add(d, d), Nat.add(most, most), Far(), next.sum(d, most, K.lt.le(d, most, lt)), two)
     case False{}:
       le
 
-# the distance never comes over twice the most one
-def next.le(+p: Py.Pays, +d: Nat, +le: Gc.Le(d, Nat.add(Py.Pays.most(p), Py.Pays.most(p)))) -> Gc.Le(Next(p, d), Nat.add(Py.Pays.most(p), Py.Pays.most(p))):
-  next.pick(Nat.is_lt(d, Py.Pays.most(p)), d, Py.Pays.most(p), {==}, le)
+# the distance stays below its bound
+def next.le(+p: Py.Pays, +d: Nat, +le: Gc.Le(d, Far()), +two: Gc.Le(Nat.add(Py.Pays.most(p), Py.Pays.most(p)), Far())) -> Gc.Le(Next(p, d), Far()):
+  next.pick(Nat.is_lt(d, Py.Pays.most(p)), d, Py.Pays.most(p), {==}, le, two)
 
 def twice.pick(b: Bool, +d: Nat, +most: Nat, +lt: {Nat.is_lt(d, most) == b : Bool}, +f: Gc.Le(Nat.add(most, most), U32.to_nat(Gc.Ask.most()))) ->
   {Nt.Exp.if.run(Some{b}, Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{d}, Nt.Wd.num{d}), Some{Nt.Wd.num{d}}) == Some{Nt.Wd.num{Pick(b, Nat.add(d, d), d)}} : Maybe<&2, Nt.Wd>}:
@@ -194,11 +199,15 @@ def few.le(+p: Py.Pays, +d: Nat, +least: Gc.Le(Py.Pays.least(p), Ma.Offer.words(
 
 # the numbers of the offers are in their words
 def Dist(+p: Py.Pays, +m: T.Mem(), +d: Nat) -> Data:
-  Gc.And({Nt.Mem.get(m, 25n) == Nt.Wd.num{d} : Nt.Wd}, Gc.Le(d, Nat.add(Py.Pays.most(p), Py.Pays.most(p))))
+  Gc.And({Nt.Mem.get(m, 25n) == Nt.Wd.num{d} : Nt.Wd}, Gc.Le(d, Far()))
+
+# the numbers of the target
+def Fine(+p: Py.Pays) -> Data:
+  Gc.And(Gc.Le(Nat.add(Py.Pays.most(p), Py.Pays.most(p)), Far()), Gc.Le(Py.Pays.least(p), Ma.Offer.words()))
 
 # no distance is too far from hp, and the least offer has room
 def Sums(+p: Py.Pays, +hp: Nat) -> Data:
-  Gc.And(Gc.Le(Nat.add(Nat.add(Py.Pays.most(p), Py.Pays.most(p)), hp), U32.to_nat(Gc.Ask.most())), Gc.Le(Py.Pays.least(p), Ma.Offer.words()))
+  Gc.And({Nt.Nat.fits(Nat.add(Far(), hp)) == True{} : Bool}, Fine(p))
 
 def Mem(+p: Py.Pays, +m: T.Mem(), +r: Gc.Regs, +d: Nat) -> T.Mem():
   +e = Next(p, d)
@@ -211,18 +220,16 @@ def Regs(+p: Py.Pays, +r: Gc.Regs, +d: Nat) -> Gc.Regs:
 def bad.does(+p: Py.Pays, +c: Nt.Ins, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +le: Gc.Le(39n, end), +ls: T.Mem(), +q: Nat, +fs: R.Funs(), +z: Nt.Res, +d: Nat, dist: Dist(p, m, d), sums: Sums(p, Gc.Regs.hp(r)),
   next: Do.Does(c, q, ls, R.St(Mem(p, m, r, d), Regs(p, r, d), g), fs, z)) -> Do.Does(Ma.Dist.bad(p, c), q, ls, R.St(m, r, g), fs, z):
   match dist sums:
-    case Tuple{+hd, +dm} Tuple{+far, _}:
-      +mm = Nat.add(Py.Pays.most(p), Py.Pays.most(p))
+    case Tuple{+hd, +dm} Tuple{+far, Tuple{+ma, _}}:
       +e = Next(p, d)
       +m1 = {Nt.Wds.set(m, 25n, Nt.Wd.num{e}) : T.Mem()}
       +m2 = {Nt.Wds.set(m1, 38n, Nt.Wd.num{Few(p, e)}) : T.Mem()}
       +e26 = {K.le.trans(26n, 39n, end, {==}, le) : Gc.Le(26n, end)}
       +g1 = {Me.get.same(m, 25n, Nt.Wd.num{e}) : {Nt.Mem.get(m1, 25n) == Nt.Wd.num{e} : Nt.Wd}}
       +g2 = {Equal.trans(Nt.Wd, Nt.Mem.get(m2, 25n), Nt.Mem.get(m1, 25n), Nt.Wd.num{e}, Me.get.other(m1, 38n, 25n, Nt.Wd.num{Few(p, e)}, {==}), g1) : {Nt.Mem.get(m2, 25n) == Nt.Wd.num{e} : Nt.Wd}}
-      +em = {next.le(p, d, dm) : Gc.Le(e, mm)}
-      +ma = {K.le.trans(mm, Nat.add(mm, Gc.Regs.hp(r)), U32.to_nat(Gc.Ask.most()), K.le.add(mm, Gc.Regs.hp(r)), far) : Gc.Le(mm, U32.to_nat(Gc.Ask.most()))}
+      +em = {next.le(p, d, dm, ma) : Gc.Le(e, Far())}
       (25n, (Nt.Wd.num{e}, (R.St(m1, r, g), ({==}, (next.exp(p, m, r, g, ls, Ma.Low.get(25n), d, Sp.low.exp(m, r, g, end, pg, ls, 25n, d, e26, hd), ma), (O.store(m, r, g, end, 25n, Nt.Wd.num{e}, pg, e26, {==}),
-        (38n, (Nt.Wd.num{Few(p, e)}, (R.St(m2, r, g), ({==}, (few.exp(p, m1, r, g, ls, Ma.Low.get(25n), e, Sp.low.exp(m1, r, g, end, pg, ls, 25n, e, e26, g1), K.le.trans(e, mm, U32.to_nat(Gc.Ask.most()), em, ma)),
+        (38n, (Nt.Wd.num{Few(p, e)}, (R.St(m2, r, g), ({==}, (few.exp(p, m1, r, g, ls, Ma.Low.get(25n), e, Sp.low.exp(m1, r, g, end, pg, ls, 25n, e, e26, g1), em),
           (O.store(m1, r, g, end, 38n, Nt.Wd.num{Few(p, e)}, pg, le, {==}),
             mark.does(e, Ma.Low.get(25n), c, m2, r, g, end, pg, K.le.trans(32n, 39n, end, {==}, le), ls, q, fs, z, Sp.low.exp(m2, r, g, end, pg, ls, 25n, e, e26, g2), Sp.low.exp(m2, Regs(p, r, d), g, end, pg, ls, 25n, e, e26, g2),
-              K.le.trans(Past(e, r), Nat.add(mm, Gc.Regs.hp(r)), U32.to_nat(Gc.Ask.most()), L.le.right(e, mm, Gc.Regs.hp(r), em), far), next)))))))))))))
+              Sg.fits.less(Past(e, r), Nat.add(Far(), Gc.Regs.hp(r)), L.le.right(e, Far(), Gc.Regs.hp(r), em), far), next)))))))))))))

@@ -24,6 +24,7 @@ import ./slots_table.bend as T
 import ./slots_run.bend as R
 import ./block_spec.bend as S
 import ./said_base.bend as Sb
+import ./said_ask.bend as Sa
 import ./offer_levels.bend as Lv
 import ./offer_slot.bend as Ot
 
@@ -101,15 +102,15 @@ def Entries(ds: Calls(), os: Outs(), +k: Nat, es: List<&2, Ro.Entry>) -> List<&2
     case _ _:
       es
 
-# each block is in the memory m, and the law reads its value from it
-def Blocks(ds: Calls(), os: Outs(), +m: T.Mem(), +bn: B.Names) -> Data:
+# each block is in the memory m of end words, and the law reads its value from it
+def Blocks(ds: Calls(), os: Outs(), +m: T.Mem(), +bn: B.Names, +end: Nat) -> Data:
   match ds os:
     case Nil{} Nil{}:
       Unit
     case Con{Call{_, x, _}, rest} Con{Some{Block{+p, +bs}}, more}:
-      Gc.And(Gc.And(By.words(bs, m, p), {B.Body.is(bn, Nil{}, bs) == Some{B.Item.val{S.Val.sent(x)}} : Maybe<&2, B.Item>}), Blocks(rest, more, m, bn))
+      Gc.And(Gc.And(Gc.And(By.words(bs, m, p), Sa.In(p, By.len(bs), end)), {B.Body.is(bn, Nil{}, bs) == Some{B.Item.val{S.Val.sent(x)}} : Maybe<&2, B.Item>}), Blocks(rest, more, m, bn, end))
     case Con{_, rest} Con{None{}, more}:
-      Blocks(rest, more, m, bn)
+      Blocks(rest, more, m, bn, end)
     case _ _:
       Empty
 
@@ -126,4 +127,4 @@ def Packs(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +bn: B.Names, +ds: Calls(), +k: 
   Gc.Alt(Gc.And({Hp.Lim.is_none(l) == True{} : Bool}, Hp.Ex(Nt.State, s => {run == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res})),
     Hp.Ex(Outs(), os => Hp.Ex(Hp.Eng, i => Hp.Ex(Nat, end => Hp.Ex(T.Mem(), n => Hp.Ex(Nat, z => Gc.And({run == Nt.Res.ret{Nt.Status.more(), R.St(Nt.Wds.set(n, 0n, Sb.Slot(Ro.Tell.bytes(Tell(ds, os, k, ns, es)), z)), Hp.Regs.ended(r, end), i)} : Nt.Res},
       Gc.And(Sb.Says(Tell(ds, os, k, ns, es), R.St(Nt.Wds.set(n, 0n, Sb.Slot(Ro.Tell.bytes(Tell(ds, os, k, ns, es)), z)), Hp.Regs.ended(r, end), i)), Gc.And(Hp.Live(y, l, max, Hp.Regs.ended(r, end), i, new, old),
-        Gc.And(Blocks(ds, os, n, bn), Gc.And(Kept(j, b, m, n), Ah.Keeps(m, new, old, n, new, old))))))))))))
+        Gc.And(Blocks(ds, os, n, bn, end), Gc.And(Gc.Le(Nat.add(j, b), end), Gc.And(Kept(j, b, m, n), Ah.Keeps(m, new, old, n, new, old)))))))))))))
