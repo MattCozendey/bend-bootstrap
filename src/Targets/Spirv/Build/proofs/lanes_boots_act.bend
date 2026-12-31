@@ -25,6 +25,9 @@ import ../../Machine/proofs/wait_host.bend as Wh
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_boots.bend as B
+import ./lanes_fresh_code.bend as Fc
+import ../../Link/proofs/rel.bend as Lr
+import ../../../../Compiler/Native/impl.bend as Nt
 
 type Act is Data:
   # the word i of control gets the value x
@@ -186,13 +189,13 @@ def rests.echo(+t: N.Turn, +o: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +two: Nat, 
     case Inr{Tuple{+id, Tuple{+i, Tuple{+x, Tuple{_, Tuple{_, Tuple{_, Tuple{no, _}}}}}}}}:
       Empty.absurd(S.Link.is(v, two, G.At.echo(), 0), no)
 
-def rests.free(+v: Mm.Buffers, +bs: Mm.Buffers, +two: Nat, +l: Nat, h: Gc.Alt(S.Yes(S.Nats.has(S.Tasks.lanes(Nil{}), l)), N.Lane.free(two, v, bs, Nil{}, Nil{}, Nil{}))) -> Free(v, two):
+def rests.free(+v: Mm.Buffers, +bs: Mm.Buffers, +two: Nat, +l: Nat, h: Gc.Alt(S.Yes(S.Nats.has(S.Tasks.lanes(Nil{}), l)), N.Lane.free(two, v, bs, Nil{}, Nil{}, Nil{}, Nil{}))) -> Free(v, two):
   match h:
     case Inl{no}:
       K.ff(Free(v, two), no)
     case Inr{Inl{z}}:
       z
-    case Inr{Inr{Tuple{_, Tuple{+id, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, Tuple{no, _}}}}}}}}}:
+    case Inr{Inr{Tuple{_, Tuple{_, Tuple{+id, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, Tuple{no, _}}}}}}}}}}:
       Empty.absurd(Free(v, two), no)
 
 def Made(+v: Mm.Buffers, +two: Nat, +e: U32) -> Data:
@@ -213,31 +216,70 @@ def rests.to(+t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +l: Nat, +bs: Mm.Buffers,
   (f, (a, (b, c))) = h
   (f, (Inl{a}, (Inr{Inl{b}}, Inr{(c, ({==}, Inl{K.le.of_zero(l)}))})))
 
+# The high halves of its registers are 0, as those of a slice that no work has used
+def Halves() -> List<&2, Nat>:
+  [44n, 45n, 17n, 19n, 21n, 23n, 25n, 27n, 29n, 41n, 43n, 51n, 55n]
+
+def Zeros(ps: List<&2, Nat>, +v: Mm.Buffers) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{p, rest}:
+      Gc.And(S.Control.is(v, Gr.U(p), 0), Zeros(rest, v))
+
+def Regs(+v: Mm.Buffers) -> Data:
+  Gc.And(Sigma<&2, &2, U32, x => Sigma<&2, &2, U32, y => Gc.And(S.Control.is(v, 30, x), S.Control.is(v, 31, y))>>, Zeros(Halves(), v))
+
+def Right(+v: Mm.Buffers) -> Data:
+  Gc.And(N.Status.right(v), Regs(v))
+
+def blank.word(+v: Mm.Buffers, +i: U32, +x: U32, e: {x == 0 : U32}, h: S.Control.is(v, i, x)) -> S.Control.is(v, i, 0):
+  %e : S.Control.is(v, i, _)
+  h
+
+def blank.of(n: Lr.Nums, +v: Mm.Buffers, h: Fc.Blank(n, v, Nt.Wd.raw{Nil{}})) -> Regs(v):
+  match n h:
+    case Lr.Nums{_, _, _} Tuple{Tuple{+x, Tuple{+y, Tuple{_, r}}}, Tuple{Tuple{+lo, Tuple{+hi, Tuple{Tuple{_, Tuple{e1, e2}}, Tuple{c, d}}}}, Tuple{Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, a6}}}}}, Tuple{b1, Tuple{b2, Tuple{b3, Tuple{b4, b5}}}}}}}:
+      ((x, (y, r)), (blank.word(v, 44, lo, e1, c), (blank.word(v, 45, hi, e2, d), (a1, (a2, (a3, (a4, (a5, (a6, (b1, (b2, (b3, (b4, (b5, Unit{}))))))))))))))
+
+def blank.to(n: Lr.Nums, +v: Mm.Buffers, h: Regs(v)) -> Fc.Blank(n, v, Nt.Wd.raw{Nil{}}):
+  match n h:
+    case Lr.Nums{_, _, _} Tuple{Tuple{+x, Tuple{+y, r}}, Tuple{c, Tuple{d, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Tuple{a6, Tuple{b1, Tuple{b2, Tuple{b3, Tuple{b4, Tuple{b5, _}}}}}}}}}}}}}}:
+      ((x, (y, (Unit{}, r))), ((0, (0, ((({==}, Unit{}), ({==}, {==})), (c, d)))), ((a1, (a2, (a3, (a4, (a5, a6))))), (b1, (b2, (b3, (b4, b5)))))))
+
 # each lane from 1 to k has a slice, and has an older epoch or no work
 def Quiet(k: Nat, +two: Nat, +e: U32, +bs: Mm.Buffers) -> Data:
   match k:
     case 0n:
       Unit
     case 1n++l:
-      Gc.And(Sigma<&2, &2, Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+l, two, v), N.Status.right(v)), Gc.Alt(Gc.And(Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, two, G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))>, Made(v, two, e)), Gc.And(S.Link.is(v, two, G.At.epoch(), e), Rests(v, two, e))))>, Quiet(l, two, e, bs))
+      Gc.And(Sigma<&2, &2, Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+l, two, v), Right(v)), Gc.Alt(Gc.And(Sigma<&2, &2, U32, x => Gc.And(S.Link.is(v, two, G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))>, Made(v, two, e)), Gc.And(S.Link.is(v, two, G.At.epoch(), e), Rests(v, two, e))))>, Quiet(l, two, e, bs))
+
+def rights.of(+n: Lr.Nums, -A: Data, +v: Mm.Buffers, h: Gc.And(A, Gc.And(N.Status.right(v), Fc.Blank(n, v, Nt.Wd.raw{Nil{}})))) -> Gc.And(A, Right(v)):
+  (a, (s, b)) = h
+  (a, (s, blank.of(n, v, b)))
+
+def rights.to(+n: Lr.Nums, -A: Data, +v: Mm.Buffers, h: Gc.And(A, Right(v))) -> Gc.And(A, Gc.And(N.Status.right(v), Fc.Blank(n, v, Nt.Wd.raw{Nil{}}))):
+  (a, (s, b)) = h
+  (a, (s, blank.to(n, v, b)))
 
 def quiet.of(k: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +bs: Mm.Buffers, h: N.Lanes.now(k, t, g, e, o, Nil{}, Nil{}, None.cells(), bs, 0, 0, 0)) -> Quiet(k, N.Prog.two(g), e, bs):
   match k h:
     case 0n _:
       Unit{}
     case 1n++l Tuple{Tuple{+v, Tuple{+w, Inl{Tuple{x, Tuple{m, _}}}}}, rest}:
-      ((v, (w, Inl{(x, m)})), quiet.of(l, t, g, e, o, bs, rest))
+      ((v, (rights.of(N.Prog.nums(g), S.View.of(bs, 1n+l, N.Prog.two(g), v), v, w), Inl{(x, m)})), quiet.of(l, t, g, e, o, bs, rest))
     case 1n++l Tuple{Tuple{+v, Tuple{+w, Inr{Tuple{+z, has}}}}, rest}:
-      ((v, (w, Inr{(z, rests.of(t, g, e, o, l, bs, v, has))})), quiet.of(l, t, g, e, o, bs, rest))
+      ((v, (rights.of(N.Prog.nums(g), S.View.of(bs, 1n+l, N.Prog.two(g), v), v, w), Inr{(z, rests.of(t, g, e, o, l, bs, v, has))})), quiet.of(l, t, g, e, o, bs, rest))
 
 def quiet.to(k: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +bs: Mm.Buffers, h: Quiet(k, N.Prog.two(g), e, bs)) -> N.Lanes.now(k, t, g, e, o, Nil{}, Nil{}, None.cells(), bs, 0, 0, 0):
   match k h:
     case 0n _:
       Unit{}
     case 1n++l Tuple{Tuple{+v, Tuple{+w, Inl{Tuple{x, m}}}}, rest}:
-      ((v, (w, Inl{(x, (m, ({==}, Inl{K.le.of_zero(l)})))})), quiet.to(l, t, g, e, o, bs, rest))
+      ((v, (rights.to(N.Prog.nums(g), S.View.of(bs, 1n+l, N.Prog.two(g), v), v, w), Inl{(x, (m, ({==}, Inl{K.le.of_zero(l)})))})), quiet.to(l, t, g, e, o, bs, rest))
     case 1n++l Tuple{Tuple{+v, Tuple{+w, Inr{Tuple{+z, has}}}}, rest}:
-      ((v, (w, Inr{(z, rests.to(t, g, e, o, l, bs, v, has))})), quiet.to(l, t, g, e, o, bs, rest))
+      ((v, (rights.to(N.Prog.nums(g), S.View.of(bs, 1n+l, N.Prog.two(g), v), v, w), Inr{(z, rests.to(t, g, e, o, l, bs, v, has))})), quiet.to(l, t, g, e, o, bs, rest))
 
 def made.at(+v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +e: U32, +a: Alike(v, u), h: Made(v, two, e)) -> Made(u, two, e):
   (+x, (m, n)) = h
@@ -268,11 +310,21 @@ def ages.at(+v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +e: U32, +a: Alike(v, u),
     case Inr{Tuple{m, r}}:
       Inr{(link.at(v, u, two, G.At.epoch(), e, a, m), rests.at(v, u, two, e, a, r))}
 
-def right.at(+v: Mm.Buffers, +u: Mm.Buffers, +a: Alike(v, u), h: N.Status.right(v)) -> N.Status.right(u):
-  (+x, (c, n)) = h
-  (x, (Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 0), Me.Read(v, 0, 0), Some{x}, read.at(v, u, a, 0), c), n))
+def control.at(+v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +x: U32, +a: Alike(v, u), h: S.Control.is(v, i, x)) -> S.Control.is(u, i, x):
+  Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, i), Me.Read(v, 0, i), Some{x}, read.at(v, u, a, i), h)
 
-def quiet.lane(+a: Act, +bs: Mm.Buffers, +l: Nat, +two: Nat, +e: U32, +v: Mm.Buffers, h: Ages(v, two, e), c: N.Status.right(v), n: View.new(a, bs, l, two, v)) -> Sigma<&2, &2, Mm.Buffers, u => Gc.And(Gc.And(S.View.of(Act.do(a, bs), 1n+l, two, u), N.Status.right(u)), Ages(u, two, e))>:
+def zeros.at(ps: List<&2, Nat>, +v: Mm.Buffers, +u: Mm.Buffers, +a: Alike(v, u), h: Zeros(ps, v)) -> Zeros(ps, u):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{+p, rest} Tuple{x, r}:
+      (control.at(v, u, Gr.U(p), 0, a, x), zeros.at(rest, v, u, a, r))
+
+def right.at(+v: Mm.Buffers, +u: Mm.Buffers, +a: Alike(v, u), h: Right(v)) -> Right(u):
+  ((+x, (c, n)), ((+y, (+z, (d, e))), r)) = h
+  ((x, (control.at(v, u, 0, x, a, c), n)), ((y, (z, (control.at(v, u, 30, y, a, d), control.at(v, u, 31, z, a, e)))), zeros.at(Halves(), v, u, a, r)))
+
+def quiet.lane(+a: Act, +bs: Mm.Buffers, +l: Nat, +two: Nat, +e: U32, +v: Mm.Buffers, h: Ages(v, two, e), c: Right(v), n: View.new(a, bs, l, two, v)) -> Sigma<&2, &2, Mm.Buffers, u => Gc.And(Gc.And(S.View.of(Act.do(a, bs), 1n+l, two, u), Right(u)), Ages(u, two, e))>:
   (+u, (w, +s)) = n
   (u, ((w, right.at(v, u, s, c)), ages.at(v, u, two, e, s, h)))
 

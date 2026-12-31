@@ -267,6 +267,7 @@ import ./Targets/Spirv/Machine/proofs/begin_touched.bend as LaneBeginTouched
 import ./Targets/Spirv/Machine/proofs/rows_touched.bend as RowsTouched
 import ./Targets/Spirv/Build/proofs/lanes_walk.bend as LanesWalk
 import ./Targets/Spirv/Build/proofs/lanes_owners.bend as LanesOwners
+import ./Targets/Spirv/Build/proofs/lanes_solo_early.bend as LanesSoloEarly
 import ./Targets/Spirv/Build/proofs/lanes_boots_host.bend as LanesBootsHost
 import ./Targets/Spirv/Build/proofs/lanes_solo_real.bend as LanesSolo
 import ./Targets/Spirv/Build/proofs/lanes_solo_first.bend as LanesSoloFirst
@@ -282,6 +283,7 @@ import ./Targets/Spirv/Build/proofs/lanes_solo_kept.bend as LanesSoloKept
 import ./Targets/Spirv/Machine/proofs/code_kept.bend as LanesCodeKept
 import ./Targets/Spirv/Build/proofs/lanes_stay_deal.bend as LanesStayDeal
 import ./Targets/Spirv/Build/proofs/lanes_stay_words.bend as LanesStayWords
+import ./Targets/Spirv/Build/proofs/lanes_stay_places.bend as LanesStayPlaces
 import ./Targets/Spirv/Build/proofs/lanes_saved.bend as LanesSaved
 import ./Targets/Spirv/Build/proofs/lanes_solo_call_real.bend as LanesSoloCallReal
 import ./Targets/Spirv/Build/proofs/lanes_track.bend as LanesTrack
