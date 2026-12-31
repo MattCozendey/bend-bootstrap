@@ -24,6 +24,7 @@ import ../../../shared/place.bend as Pl
 import ../../../shared/label.bend as Lb
 import ../impl.bend as Lk
 import ./rel.bend as Re
+import ./head.bend as Hd
 import ../../../../Shared/proofs/nums.bend as Nms
 
 # Pure soundness of Code.Test.steps against Native.Test.run
@@ -505,16 +506,6 @@ def whole.arr.shape(+n: Re.Nums, +a: Nat, +s: Nat, +k0: Nat, +u: Bool, +lo: U32,
   whole.const.shape(n, Nt.Wd.arr{a, s, k0, u}, lo, hi, U32.or(16777216, U32.from_nat(Nt.Flat.code(s, k0))), Bool.pick(U32, u, 80, 16), hw, {==},
     Wp.arr.kind.fits25(U32.from_nat(Nt.Flat.code(s, k0)), whole.arr.lt24(n, a, s, k0, u, lo, hi, hw)), Wp.arr.flags.fits(u))
 
-def whole.hdr.fits(+n: Re.Nums, +m: Nat, +f: Nt.Fn, +lo: U32, +hi: U32, hw: Re.Whole(n, Nt.Wd.hdr{m, f}, lo, hi)) -> {N.fits(Nms.n18(), m) == True{} : Bool}:
-  (hw1, _) = hw
-  (_, hm) = hw1
-  hm
-
-def whole.hdr.shape(+n: Re.Nums, +m: Nat, +f: Nt.Fn, +lo: U32, +hi: U32, +hw: Re.Whole(n, Nt.Wd.hdr{m, f}, lo, hi)) ->
-  Wp.HiShape(hi, U32.or(15, U32.shln(U32.from_nat(m), 6n)), 0):
-  whole.const.shape(n, Nt.Wd.hdr{m, f}, lo, hi, U32.or(15, U32.shln(U32.from_nat(m), 6n)), 0, hw, {==},
-    Wp.lt24.fits25(U32.or(15, U32.shln(U32.from_nat(m), 6n)), Wp.hdr.kind.lt24(m, whole.hdr.fits(n, m, f, lo, hi, hw))), {==})
-
 # Predicates for WdClass & Nv.wd.at.f reduction lemmas
 # ----------------------------------------------------
 
@@ -644,7 +635,7 @@ type WdClass<-n: Re.Nums, -w: Nt.Wd, -lo: U32, -hi: U32> is Data:
   WdClass.u32{w0: Word(32n), ew: {w == Nt.Wd.u32{w0} : Nt.Wd}, hw: Re.Whole(n, Nt.Wd.u32{w0}, lo, hi)}
   WdClass.arr{a: Nat, s: Nat, k0: Nat, u: Bool, ew: {w == Nt.Wd.arr{a, s, k0, u} : Nt.Wd}, hw: Re.Whole(n, Nt.Wd.arr{a, s, k0, u}, lo, hi)}
   WdClass.none{ew: {w == Nt.Wd.none{} : Nt.Wd}, hw: Re.Whole(n, Nt.Wd.none{}, lo, hi)}
-  WdClass.hdr{m: Nat, f: Nt.Fn, ew: {w == Nt.Wd.hdr{m, f} : Nt.Wd}, hw: Re.Whole(n, Nt.Wd.hdr{m, f}, lo, hi)}
+  WdClass.hdr{m: Nat, f: Nt.Fn, ew: {w == Nt.Wd.hdr{m, f} : Nt.Wd}, hw: Hd.Shape(m, hi)}
   WdClass.fwd{a: Nat, ew: {w == Nt.Wd.fwd{a} : Nt.Wd}, hw: Re.Whole(n, Nt.Wd.fwd{a}, lo, hi)}
   WdClass.other{
     hsort: {Nt.Wd.sort(w) == Nt.Sort.other{} : Nt.Sort},
@@ -670,7 +661,7 @@ def small.ptr(+n: Re.Nums, +c: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +lo: U32, +
     Equal.cong(U32, Bool, v => U32.is_eq(v, 32), U32.and(Cd.Ptr.flags(d, u, m), 32), 32, ptr.flags.and32(d, u, m, hm)),
     ptr.flags.and16(d, u, m, hm), ptr.flags.and64(d, u, m, hm), {==}, {==}, {==}}
 
-def whole.classify(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32, hw: Re.Whole(n, w, lo, hi)) -> WdClass<n, w, lo, hi>:
+def whole.classify(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32, hw: Re.Seen(n, w, lo, hi)) -> WdClass<n, w, lo, hi>:
   match w hw:
     case Nt.Wd.ptr{Nt.Cell.ctor{+j, +m}, +d, +a, +u} hw0: WdClass.ptr_ctor{j, m, d, a, u, {==}, hw0}
     case Nt.Wd.ptr{Nt.Cell.pair{+q}, +d, +a, +u} hw0: small.ptr(n, Nt.Cell.pair{q}, d, a, u, lo, hi, Wo.Kind.pair(q), 2n, hw0, {==}, Wp.kind.pair.fits(q), Wp.kind.pair.lt16(q), {==}, {==}, {==})
@@ -691,7 +682,7 @@ def whole.classify(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32, hw: Re.Whole(n, w,
     case Nt.Wd.u32{+w0} hw0: WdClass.u32{w0, {==}, hw0}
     case Nt.Wd.arr{+a, +s, +k0, +u} hw0: WdClass.arr{a, s, k0, u, {==}, hw0}
     case Nt.Wd.none{} hw0: WdClass.none{{==}, hw0}
-    case Nt.Wd.hdr{+m, +f} hw0: WdClass.hdr{m, f, {==}, hw0}
+    case Nt.Wd.hdr{+m, +f} hw0: WdClass.hdr{m, f, {==}, Hd.shape(n, m, f, lo, hi, hw0)}
     case Nt.Wd.fwd{+a} hw0: WdClass.fwd{a, {==}, hw0}
     case Nt.Wd.adr{+a} hw0: WdClass.other{{==}, {==}, {==}, {==}, eq.lo.false(lo, hi, 4294967295, 4294967295, (%Equal.sym(U32, lo, Cd.Low8(a), whole.lo.eq(n, Nt.Wd.adr{a}, lo, hi, Cd.Low8(a), hw0, {==})) : {U32.is_eq(_, 4294967295) == False{} : Bool}; low8.ne.max(a)))}
     case Nt.Wd.num{+m} hw0: WdClass.other{{==}, {==}, {==}, {==}, eq.hi.false(lo, hi, 4294967295, 4294967295, (%Equal.sym(U32, hi, 0, whole.hi.eq(n, Nt.Wd.num{m}, lo, hi, 0, hw0, {==})) : {U32.is_eq(_, 4294967295) == False{} : Bool}; {==}))}
@@ -702,21 +693,21 @@ def whole.classify(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32, hw: Re.Whole(n, w,
 # Re.Is -> Re.Whole bridges (via Nv.wd.at.f2 on flat=18, raw=20)
 # --------------------------------------------------------------
 
-def is.to.whole(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32, +o: Nt.Test, +y: Nt.Wd, +b: Bool,
-  hw: Re.Is(n, w, lo, hi), hr: {Nt.Test.run(o, w, y) == Some{b} : Maybe<&2, Bool>}) -> Re.Whole(n, w, lo, hi):
-  Nv.wd.at.f2(Nms.n18(), Nms.n20(), Data, w, w0 => Re.Is(n, w0, lo, hi), w0 => Re.Whole(n, w0, lo, hi),
-    w0 => T => T -> {Nt.Test.run(o, w0, y) == Some{b} : Maybe<&2, Bool>} -> Re.Whole(n, w0, lo, hi),
+def is.to.seen(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32, +o: Nt.Test, +y: Nt.Wd, +b: Bool,
+  hw: Re.Is(n, w, lo, hi), hr: {Nt.Test.run(o, w, y) == Some{b} : Maybe<&2, Bool>}) -> Re.Seen(n, w, lo, hi):
+  Nv.wd.at.f2(Nms.n18(), Nms.n20(), Data, w, w0 => Re.Is(n, w0, lo, hi), w0 => Re.Seen(n, w0, lo, hi),
+    w0 => T => T -> {Nt.Test.run(o, w0, y) == Some{b} : Maybe<&2, Bool>} -> Re.Seen(n, w0, lo, hi),
     _ => hw0 => _ => hw0, {==},
-    +ws => +ps => _ => hr0 => K.none.some(Bool, Re.Whole(n, Nt.Wd.flat{ws, ps}, lo, hi), b, (%Fit.raw.no(o) : {Nt.Test.run.if(_, Nt.Test.calc(o, Nt.Wd.flat{ws, ps}, y)) == Some{b} : Maybe<&2, Bool>}; hr0)),
-    +bs => _ => hr0 => K.none.some(Bool, Re.Whole(n, Nt.Wd.raw{bs}, lo, hi), b, (%Fit.raw.no(o) : {Nt.Test.run.if(_, Nt.Test.calc(o, Nt.Wd.raw{bs}, y)) == Some{b} : Maybe<&2, Bool>}; hr0)))(hw)(hr)
+    +ws => +ps => _ => hr0 => K.none.some(Bool, Re.Seen(n, Nt.Wd.flat{ws, ps}, lo, hi), b, (%Fit.raw.no(o) : {Nt.Test.run.if(_, Nt.Test.calc(o, Nt.Wd.flat{ws, ps}, y)) == Some{b} : Maybe<&2, Bool>}; hr0)),
+    +bs => _ => hr0 => K.none.some(Bool, Re.Seen(n, Nt.Wd.raw{bs}, lo, hi), b, (%Fit.raw.no(o) : {Nt.Test.run.if(_, Nt.Test.calc(o, Nt.Wd.raw{bs}, y)) == Some{b} : Maybe<&2, Bool>}; hr0)))(hw)(hr)
 
-def value.to.whole(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32,
-  hw: Re.Is(n, w, lo, hi), hs: {Nt.Wd.sort(w) == Nt.Sort.value{} : Nt.Sort}) -> Re.Whole(n, w, lo, hi):
-  Nv.wd.at.f2(Nms.n18(), Nms.n20(), Data, w, w0 => Re.Is(n, w0, lo, hi), w0 => Re.Whole(n, w0, lo, hi),
-    w0 => T => T -> {Nt.Wd.sort(w0) == Nt.Sort.value{} : Nt.Sort} -> Re.Whole(n, w0, lo, hi),
+def value.to.seen(+n: Re.Nums, w: Nt.Wd, +lo: U32, +hi: U32,
+  hw: Re.Is(n, w, lo, hi), hs: {Nt.Wd.sort(w) == Nt.Sort.value{} : Nt.Sort}) -> Re.Seen(n, w, lo, hi):
+  Nv.wd.at.f2(Nms.n18(), Nms.n20(), Data, w, w0 => Re.Is(n, w0, lo, hi), w0 => Re.Seen(n, w0, lo, hi),
+    w0 => T => T -> {Nt.Wd.sort(w0) == Nt.Sort.value{} : Nt.Sort} -> Re.Seen(n, w0, lo, hi),
     _ => hw0 => _ => hw0, {==},
-    +ws => +ps => _ => hs0 => K.ff(Re.Whole(n, Nt.Wd.flat{ws, ps}, lo, hi), Equal.cong(Nt.Sort, Bool, s => Nt.Sort.is_value(s), Nt.Sort.raw{}, Nt.Sort.value{}, hs0)),
-    +bs => _ => hs0 => K.ff(Re.Whole(n, Nt.Wd.raw{bs}, lo, hi), Equal.cong(Nt.Sort, Bool, s => Nt.Sort.is_value(s), Nt.Sort.raw{}, Nt.Sort.value{}, hs0)))(hw)(hs)
+    +ws => +ps => _ => hs0 => K.ff(Re.Seen(n, Nt.Wd.flat{ws, ps}, lo, hi), Equal.cong(Nt.Sort, Bool, s => Nt.Sort.is_value(s), Nt.Sort.raw{}, Nt.Sort.value{}, hs0)),
+    +bs => _ => hs0 => K.ff(Re.Seen(n, Nt.Wd.raw{bs}, lo, hi), Equal.cong(Nt.Sort, Bool, s => Nt.Sort.is_value(s), Nt.Sort.raw{}, Nt.Sort.value{}, hs0)))(hw)(hs)
 
 # Soundness for Test.eq and Test.lt (Sort.other)
 # ----------------------------------------------
@@ -933,7 +924,7 @@ def range.below18.go(+n: Re.Nums, +w: Nt.Wd, +lo: U32, +hi: U32, +a: U32, +c: U3
 
 def range.below18(+n: Re.Nums, +w: Nt.Wd, +lo: U32, +hi: U32, +a: U32, +c: U32, +d: U32,
   +had: {U32.is_le(a, d) == True{} : Bool}, +edc: {U32.sub(d, a) == c : U32}, +hd18: {U32.is_le(d, 18) == True{} : Bool},
-  hw: Re.Whole(n, w, lo, hi)) -> {U32.is_lt(U32.sub(O.Right(hi, 7n), a), c) == Below18(w, a, c, hi) : Bool}:
+  hw: Re.Seen(n, w, lo, hi)) -> {U32.is_lt(U32.sub(O.Right(hi, 7n), a), c) == Below18(w, a, c, hi) : Bool}:
   range.below18.go(n, w, lo, hi, a, c, d, had, edc, hd18, whole.classify(n, w, lo, hi, hw))
 
 # Universal Below18 soundness (replaces ALL 10 62-line below18.* defs!)
@@ -954,7 +945,7 @@ def sound.below18.ptr(+o: Nt.Test, +a: U32, +c: U32, +d: U32,
   hp: @+q: Bk.Quan -> @+d0: Bool -> @+a0: Nat -> @+u0: Bool -> {Nt.Test.run(o, Nt.Wd.ptr{Nt.Cell.pair{q}, d0, a0, u0}, y) == Some{b} : Maybe<&2, Bool>} -> {Below18(Nt.Wd.ptr{Nt.Cell.pair{q}, d0, a0, u0}, a, c, x2) == b : Bool}) ->
   {TestVal(Ma.Op.kind{}, x1, x2, a, c) == b : Bool}:
   Equal.trans(Bool, U32.is_lt(U32.sub(O.Right(x2, 7n), a), c), Below18(x, a, c, x2), b,
-    range.below18(n, x, x1, x2, a, c, d, had, edc, hd18, is.to.whole(n, x, x1, x2, o, y, b, hx, hrun)),
+    range.below18(n, x, x1, x2, a, c, d, had, edc, hd18, is.to.seen(n, x, x1, x2, o, y, b, hx, hrun)),
     Nv.wd.at.f(0n, Maybe<&2, Bool>, x, w0 => Nt.Test.run(o, w0, y), w0 => Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{Below18(w0, a, c, x2)}),
       w0 => r => {r == Some{b} : Maybe<&2, Bool>} -> {Below18(w0, a, c, x2) == b : Bool},
       +w0 => hr0 => below18.of_if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Below18(w0, a, c, x2), b, hr0),
@@ -998,22 +989,24 @@ def quan.eq.f(q: Bk.Quan, +a: U32, +c: U32, +b: Bool,
     case Bk.Quan.Q2{}: Equal.trans(Bool, U32.is_lt(U32.sub(8, a), c), False{}, b, h2, K.some.inj(Bool, False{}, b, hr))
 
 def fwd.hdr.ok(+n: Re.Nums, +m: Nat, +f: Nt.Fn, +x1: U32, +x2: U32, +b: Bool,
-  +hw0: Re.Whole(n, Nt.Wd.hdr{m, f}, x1, x2), hr0: {Some{False{}} == Some{b} : Maybe<&2, Bool>}) ->
+  hw0: Hd.Shape(m, x2), hr0: {Some{False{}} == Some{b} : Maybe<&2, Bool>}) ->
   {U32.is_lt(U32.sub(O.Right(x2, 7n), 13), 1) == b : Bool}:
-  +hk = U32.or(15, U32.shln(U32.from_nat(m), 6n))
-  %Equal.sym(U32, O.Right(x2, 7n), hk, shape.kind(x2, hk, 0, whole.hdr.shape(n, m, f, x1, x2, hw0))) : {U32.is_lt(U32.sub(_, 13), 1) == b : Bool}
-  Equal.trans(Bool, U32.is_lt(U32.sub(hk, 13), 1), False{}, b,
-    Equal.trans(Bool, U32.is_lt(U32.sub(hk, 13), 1), U32.is_eq(hk, 13), False{}, Wp.sub.lt.one(hk, 13), Wp.hdr.kind.ne13(m, whole.hdr.fits(n, m, f, x1, x2, hw0))),
-    K.some.inj(Bool, False{}, b, hr0))
+  match hw0:
+    case Tuple{+g, Tuple{+hm, Tuple{+sh, _}}}:
+      +hk = U32.or(15, U32.shln(U32.from_nat(m), 6n))
+      %Equal.sym(U32, O.Right(x2, 7n), hk, shape.kind(x2, hk, g, sh)) : {U32.is_lt(U32.sub(_, 13), 1) == b : Bool}
+      Equal.trans(Bool, U32.is_lt(U32.sub(hk, 13), 1), False{}, b,
+        Equal.trans(Bool, U32.is_lt(U32.sub(hk, 13), 1), U32.is_eq(hk, 13), False{}, Wp.sub.lt.one(hk, 13), Wp.hdr.kind.ne13(m, hm)),
+        K.some.inj(Bool, False{}, b, hr0))
 
 def sound.fwd(+n: Re.Nums, +x: Nt.Wd, +y: Nt.Wd, +x1: U32, +x2: U32, +b: Bool,
   hx: Re.Is(n, x, x1, x2), +hrun: {Nt.Test.run(Nt.Test.fwd{}, x, y) == Some{b} : Maybe<&2, Bool>}) ->
   {TestVal(Ma.Op.kind{}, x1, x2, 13, 1) == b : Bool}:
-  +hw = is.to.whole(n, x, x1, x2, Nt.Test.fwd{}, y, b, hx, hrun)
+  +hw = is.to.seen(n, x, x1, x2, Nt.Test.fwd{}, y, b, hx, hrun)
   Equal.trans(Bool, U32.is_lt(U32.sub(O.Right(x2, 7n), 13), 1), Below18(x, 13, 1, x2), b,
     range.below18(n, x, x1, x2, 13, 1, 14, {==}, {==}, {==}, hw),
     Nv.wd.at.f2(0n, 13n, Maybe<&2, Bool>, x, w0 => Nt.Test.run(Nt.Test.fwd{}, w0, y), w0 => Nt.Test.run.if(Nt.Test.is_ok(Nt.Test.fwd{}, Nt.Wd.sort(w0)), Some{Below18(w0, 13, 1, x2)}),
-      w0 => r => Re.Whole(n, w0, x1, x2) -> {r == Some{b} : Maybe<&2, Bool>} -> {Below18(w0, 13, 1, x2) == b : Bool},
+      w0 => r => Re.Seen(n, w0, x1, x2) -> {r == Some{b} : Maybe<&2, Bool>} -> {Below18(w0, 13, 1, x2) == b : Bool},
       +w0 => _ => hr0 => below18.of_if(Nt.Test.is_ok(Nt.Test.fwd{}, Nt.Wd.sort(w0)), Below18(w0, 13, 1, x2), b, hr0),
       {==},
       +t => +d0 => +a0 => +u0 => _ => hr0 =>
@@ -1022,7 +1015,7 @@ def sound.fwd(+n: Re.Nums, +x: Nt.Wd, +y: Nt.Wd, +x1: U32, +x2: U32, +b: Bool,
           t0 => r => {r == Some{b} : Maybe<&2, Bool>} -> {Below18(Nt.Wd.ptr{t0, d0, a0, u0}, 13, 1, x2) == b : Bool},
           +t0 => hr1 => K.some.inj(Bool, Below18(Nt.Wd.ptr{t0, d0, a0, u0}, 13, 1, x2), b, hr1),
           {==}, +q => hr1 => quan.eq.f(q, 13, 1, b, {==}, {==}, {==}, hr1))(hr0),
-      +m => +f => +hw0 => hr0 => fwd.hdr.ok(n, m, f, x1, x2, b, hw0, hr0))(hw)(hrun))
+      +m => +f => +hw0 => hr0 => fwd.hdr.ok(n, m, f, x1, x2, b, Hd.shape(n, m, f, x1, x2, hw0), hr0))(hw)(hrun))
 
 # Soundness for is_ctor, num(word), flag (ptr/data/unique), arr, none (via WdClass)
 # ---------------------------------------------------------------------------------
@@ -1148,7 +1141,7 @@ def sound.num(+n: Re.Nums, t: Nt.Num, +x: Nt.Wd, +y: Nt.Wd, +x1: U32, +x2: U32, 
       +q => _ => _ => _ => hr0 => quan.eq.f(q, 16, 1, b, {==}, {==}, {==}, hr0))
     case Nt.Num.u32{} _ hr: sound.below18.ptr(Nt.Test.num{Nt.Num.u32{}}, 17, 1, 18, n, x, y, x1, x2, b, {==}, {==}, {==}, hx, hr, {==}, _ => _ => _ => {==},
       +q => _ => _ => _ => hr0 => quan.eq.f(q, 17, 1, b, {==}, {==}, {==}, hr0))
-    case Nt.Num.word{+m} hm hr: sound.num.word.go(n, m, x, y, x1, x2, b, hm, whole.classify(n, x, x1, x2, is.to.whole(n, x, x1, x2, Nt.Test.num{Nt.Num.word{m}}, y, b, hx, hr)), hr)
+    case Nt.Num.word{+m} hm hr: sound.num.word.go(n, m, x, y, x1, x2, b, hm, whole.classify(n, x, x1, x2, is.to.seen(n, x, x1, x2, Nt.Test.num{Nt.Num.word{m}}, y, b, hx, hr)), hr)
 
 # Flag tests: ptr (32), data (16), unique (64)
 # --------------------------------------------
@@ -1219,13 +1212,13 @@ def arr.flag.uni(u: Bool) -> {U32.is_eq(U32.and(Bool.pick(U32, u, 80, 16), 64), 
     case False{}: {==}
 
 def flag.head(fl: FlagOp, +x2: U32, +k: U32, +w: Nt.Wd, +y: Nt.Wd, +b: Bool,
-  sh: Wp.HiShape(x2, k, 0), +hsort: {Nt.Wd.sort(w) == Nt.Sort.head{} : Nt.Sort},
+  +g: U32, sh: Wp.HiShape(x2, k, g), hg: {U32.and(g, 32) == 0 : U32}, +hsort: {Nt.Wd.sort(w) == Nt.Sort.head{} : Nt.Sort},
   hnp: {Wd.is_ptr(w) == False{} : Bool},
   hr: {Nt.Test.run(FlagOp.test(fl), w, y) == Some{b} : Maybe<&2, Bool>}) ->
   {U32.is_eq(U32.and(x2, FlagOp.mask(fl)), FlagOp.mask(fl)) == b : Bool}:
   match fl hr:
     case FlagOp.ptr{} hr0:
-      %Equal.sym(U32, U32.and(x2, 32), 0, Wp.shape.and.flags(x2, k, 0, 32, sh, {==})) : {U32.is_eq(_, 32) == b : Bool}
+      %Equal.sym(U32, U32.and(x2, 32), 0, Equal.trans(U32, U32.and(x2, 32), U32.and(g, 32), 0, Wp.shape.and.flags(x2, k, g, 32, sh, {==}), hg)) : {U32.is_eq(_, 32) == b : Bool}
       +hr1 : {Some{Wd.is_ptr(w)} == Some{b} : Maybe<&2, Bool>} = (%calc.ptr.eq(w, y) : {_ == Some{b} : Maybe<&2, Bool>}; (%hsort : {Nt.Test.run.if(Nt.Test.is_ok(Nt.Test.ptr{}, _), Nt.Test.calc(Nt.Test.ptr{}, w, y)) == Some{b} : Maybe<&2, Bool>}; hr0))
       K.some.inj(Bool, False{}, b, (%hnp : {Some{_} == Some{b} : Maybe<&2, Bool>}; hr1))
     case FlagOp.data{} hr0: K.none.some(Bool, {U32.is_eq(U32.and(x2, 16), 16) == b : Bool}, b, (%hsort : {Nt.Test.run.if(Nt.Test.is_ok(Nt.Test.data{}, _), Nt.Test.calc(Nt.Test.data{}, w, y)) == Some{b} : Maybe<&2, Bool>}; hr0))
@@ -1267,10 +1260,10 @@ def sound.flag.go(+fl: FlagOp, +n: Re.Nums, +x: Nt.Wd, +y: Nt.Wd, +x1: U32, +x2:
       flag.from_shape(fl, x2, U32.or(16777216, U32.from_nat(Nt.Flat.code(s, k0))), Bool.pick(U32, u, 80, 16), Nt.Wd.arr{a, s, k0, u}, y, b, whole.arr.shape(n, a, s, k0, u, x1, x2, hw0), {==},
         arr.flag.ptr(u), arr.flag.data(u), arr.flag.uni(u),
         (%ew : {Nt.Test.run(FlagOp.test(fl), _, y) == Some{b} : Maybe<&2, Bool>}; hrun))
-    case WdClass.hdr{+j, +f, +ew, hw0}:
-      flag.head(fl, x2, U32.or(15, U32.shln(U32.from_nat(j), 6n)), Nt.Wd.hdr{j, f}, y, b, whole.hdr.shape(n, j, f, x1, x2, hw0), {==}, {==}, (%ew : {Nt.Test.run(FlagOp.test(fl), _, y) == Some{b} : Maybe<&2, Bool>}; hrun))
+    case WdClass.hdr{+j, +f, +ew, Tuple{+g, Tuple{_, Tuple{sh, hg}}}}:
+      flag.head(fl, x2, U32.or(15, U32.shln(U32.from_nat(j), 6n)), Nt.Wd.hdr{j, f}, y, b, g, sh, hg, {==}, {==}, (%ew : {Nt.Test.run(FlagOp.test(fl), _, y) == Some{b} : Maybe<&2, Bool>}; hrun))
     case WdClass.fwd{+a, +ew, hw0}:
-      flag.head(fl, x2, 13, Nt.Wd.fwd{a}, y, b, whole.const.shape(n, Nt.Wd.fwd{a}, x1, x2, 13, 0, hw0, {==}, {==}, {==}), {==}, {==}, (%ew : {Nt.Test.run(FlagOp.test(fl), _, y) == Some{b} : Maybe<&2, Bool>}; hrun))
+      flag.head(fl, x2, 13, Nt.Wd.fwd{a}, y, b, 0, whole.const.shape(n, Nt.Wd.fwd{a}, x1, x2, 13, 0, hw0, {==}, {==}, {==}), {==}, {==}, {==}, (%ew : {Nt.Test.run(FlagOp.test(fl), _, y) == Some{b} : Maybe<&2, Bool>}; hrun))
     case WdClass.none{+ew, _}: flag.bad_sort(fl, x2, Nt.Wd.none{}, y, b, {==}, {==}, {==}, (%ew : {Nt.Test.run(FlagOp.test(fl), _, y) == Some{b} : Maybe<&2, Bool>}; hrun))
     case WdClass.other{+hsort, _, _, _, _}:
       flag.bad_sort(fl, x2, x, y, b,
@@ -1286,7 +1279,7 @@ def sound.flag.go(+fl: FlagOp, +n: Re.Nums, +x: Nt.Wd, +y: Nt.Wd, +x1: U32, +x2:
 def sound.flag(+fl: FlagOp, +n: Re.Nums, +x: Nt.Wd, +y: Nt.Wd, +x1: U32, +x2: U32, +b: Bool,
   hx: Re.Is(n, x, x1, x2), +hrun: {Nt.Test.run(FlagOp.test(fl), x, y) == Some{b} : Maybe<&2, Bool>}) ->
   {TestVal(Ma.Op.high{}, x1, x2, FlagOp.mask(fl), FlagOp.mask(fl)) == b : Bool}:
-  sound.flag.go(fl, n, x, y, x1, x2, b, whole.classify(n, x, x1, x2, is.to.whole(n, x, x1, x2, FlagOp.test(fl), y, b, hx, hrun)), hrun)
+  sound.flag.go(fl, n, x, y, x1, x2, b, whole.classify(n, x, x1, x2, is.to.seen(n, x, x1, x2, FlagOp.test(fl), y, b, hx, hrun)), hrun)
 
 # Soundness for Test.arr (bit 31) and Test.none
 # ---------------------------------------------
@@ -1321,7 +1314,7 @@ def sound.arr.go(+n: Re.Nums, +x: Nt.Wd, +y: Nt.Wd, +x1: U32, +x2: U32, +b: Bool
       %Equal.sym(U32, U32.and(ak, 16777216), 16777216, Wp.arr.kind.and.bit24(U32.from_nat(Nt.Flat.code(s, k0)), whole.arr.lt24(n, a, s, k0, u, x1, x2, hw0))) : {U32.is_eq(Wo.High(_, U32.and(af, 0)), 2147483648) == b : Bool}
       %Equal.sym(U32, U32.and(af, 0), 0, H.u32.and.zero(af)) : {U32.is_eq(Wo.High(16777216, _), 2147483648) == b : Bool}
       K.some.inj(Bool, True{}, b, (%ew : {Nt.Test.run(Nt.Test.arr{}, _, y) == Some{b} : Maybe<&2, Bool>}; hrun))
-    case WdClass.hdr{+j, +f, +ew, +hw0}: arr.f(x2, U32.or(15, U32.shln(U32.from_nat(j), 6n)), 0, b, whole.hdr.shape(n, j, f, x1, x2, hw0), Wp.hdr.kind.lt24(j, whole.hdr.fits(n, j, f, x1, x2, hw0)), (%ew : {Nt.Test.run(Nt.Test.arr{}, _, y) == Some{b} : Maybe<&2, Bool>}; hrun))
+    case WdClass.hdr{+j, +f, +ew, Tuple{+g, Tuple{hm, Tuple{sh, _}}}}: arr.f(x2, U32.or(15, U32.shln(U32.from_nat(j), 6n)), g, b, sh, Wp.hdr.kind.lt24(j, hm), (%ew : {Nt.Test.run(Nt.Test.arr{}, _, y) == Some{b} : Maybe<&2, Bool>}; hrun))
     case WdClass.fwd{+a, +ew, hw0}: arr.f(x2, 13, 0, b, whole.const.shape(n, Nt.Wd.fwd{a}, x1, x2, 13, 0, hw0, {==}, {==}, {==}), {==}, (%ew : {Nt.Test.run(Nt.Test.arr{}, _, y) == Some{b} : Maybe<&2, Bool>}; hrun))
     case WdClass.none{+ew, _}: K.none.some(Bool, {TestVal(Ma.Op.high{}, x1, x2, 2147483648, 2147483648) == b : Bool}, b, (%ew : {Nt.Test.run(Nt.Test.arr{}, _, y) == Some{b} : Maybe<&2, Bool>}; hrun))
     case WdClass.other{+hsort, _, _, _, _}: K.none.some(Bool, {TestVal(Ma.Op.high{}, x1, x2, 2147483648, 2147483648) == b : Bool}, b, (%hsort : {Nt.Test.run.if(Nt.Test.is_ok(Nt.Test.arr{}, _), Nt.Test.calc(Nt.Test.arr{}, x, y)) == Some{b} : Maybe<&2, Bool>}; hrun))
@@ -1379,7 +1372,7 @@ def hi.ne.of.kind.if(c: Bool, +hi: U32, +k2: U32, +f2: U32,
 def below18.hi.ne(+n: Re.Nums, +w: Nt.Wd, +lo: U32, +hi: U32, +k2: U32, +f2: U32, +d: U32,
   +hk2: {N.fits(Nms.n25(), U32.to_nat(k2)) == True{} : Bool}, +hf2: {N.fits(7n, U32.to_nat(f2)) == True{} : Bool},
   +had: {U32.is_le(k2, d) == True{} : Bool}, +edc: {U32.sub(d, k2) == 1 : U32}, +hd18: {U32.is_le(d, 18) == True{} : Bool},
-  hw: Re.Whole(n, w, lo, hi), hb: {Below18(w, k2, 1, hi) == False{} : Bool}) -> {U32.is_eq(hi, Wo.High(k2, f2)) == False{} : Bool}:
+  hw: Re.Seen(n, w, lo, hi), hb: {Below18(w, k2, 1, hi) == False{} : Bool}) -> {U32.is_eq(hi, Wo.High(k2, f2)) == False{} : Bool}:
   hi.ne.of.kind.if(U32.is_eq(hi, Wo.High(k2, f2)), hi, k2, f2, hk2, hf2,
     Equal.trans(Bool, U32.is_eq(O.Right(hi, 7n), k2), U32.is_lt(U32.sub(O.Right(hi, 7n), k2), 1), False{},
       Equal.sym(Bool, U32.is_lt(U32.sub(O.Right(hi, 7n), k2), 1), U32.is_eq(O.Right(hi, 7n), k2), Wp.sub.lt.one(O.Right(hi, 7n), k2)),
@@ -1401,7 +1394,7 @@ def b18.at.def(+o: Nt.Test, +k2: U32, +f2: U32, +d: U32,
   +n: Re.Nums, +w0: Nt.Wd, +x1: U32, +x2: U32, +b: Bool, -R: Bool -> Bool,
   +hk2: {N.fits(Nms.n25(), U32.to_nat(k2)) == True{} : Bool}, +hf2: {N.fits(7n, U32.to_nat(f2)) == True{} : Bool},
   +had: {U32.is_le(k2, d) == True{} : Bool}, +edc: {U32.sub(d, k2) == 1 : U32}, +hd18: {U32.is_le(d, 18) == True{} : Bool},
-  hrf: {R(False{}) == False{} : Bool}, hw0: Re.Whole(n, w0, x1, x2),
+  hrf: {R(False{}) == False{} : Bool}, hw0: Re.Seen(n, w0, x1, x2),
   +h1: {Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{False{}}) == Some{b} : Maybe<&2, Bool>},
   h2: {Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{False{}}) == Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{Below18(w0, k2, 1, x2)}) : Maybe<&2, Bool>}) ->
   {R(U32.is_eq(x2, Wo.High(k2, f2))) == b : Bool}:
@@ -1460,13 +1453,13 @@ def b18.at.f(+idx: Nat, +o: Nt.Test, +k2: U32, +f2: U32, +d: U32,
   hpq: @+q: Bk.Quan -> @+d0: Bool -> @+a0: Nat -> @+u0: Bool -> {Nt.Test.run(o, Nt.Wd.ptr{Nt.Cell.pair{q}, d0, a0, u0}, y) == Some{b} : Maybe<&2, Bool>} -> {False{} == b : Bool},
   hit: Nv.Wd.HitF(idx, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>),
     w0 => (Nt.Test.run(o, w0, y), Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{Below18(w0, k2, 1, x2)})),
-    w0 => pr => Re.Whole(n, w0, x1, x2) -> {K.p2.fst(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) == Some{b} : Maybe<&2, Bool>} -> {K.p2.snd(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) == Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{Below18(w0, k2, 1, x2)}) : Maybe<&2, Bool>} -> {R(U32.is_eq(x2, Wo.High(k2, f2))) == b : Bool})) ->
+    w0 => pr => Re.Seen(n, w0, x1, x2) -> {K.p2.fst(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) == Some{b} : Maybe<&2, Bool>} -> {K.p2.snd(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) == Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{Below18(w0, k2, 1, x2)}) : Maybe<&2, Bool>} -> {R(U32.is_eq(x2, Wo.High(k2, f2))) == b : Bool})) ->
   {R(U32.is_eq(x2, Wo.High(k2, f2))) == b : Bool}:
-  +hw = is.to.whole(n, x, x1, x2, o, y, b, hx, hrun)
+  +hw = is.to.seen(n, x, x1, x2, o, y, b, hx, hrun)
   Nv.wd.at.f2(0n, idx, K.P2(Maybe<&2, Bool>, Maybe<&2, Bool>), x,
     w0 => (Nt.Test.run(o, w0, y), Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{Below18(w0, k2, 1, x2)})),
     w0 => (Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{False{}}), Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{False{}})),
-    w0 => pr => Re.Whole(n, w0, x1, x2) -> {K.p2.fst(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) == Some{b} : Maybe<&2, Bool>} -> {K.p2.snd(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) == Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{Below18(w0, k2, 1, x2)}) : Maybe<&2, Bool>} -> {R(U32.is_eq(x2, Wo.High(k2, f2))) == b : Bool},
+    w0 => pr => Re.Seen(n, w0, x1, x2) -> {K.p2.fst(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) == Some{b} : Maybe<&2, Bool>} -> {K.p2.snd(Maybe<&2, Bool>, Maybe<&2, Bool>, pr) == Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(w0)), Some{Below18(w0, k2, 1, x2)}) : Maybe<&2, Bool>} -> {R(U32.is_eq(x2, Wo.High(k2, f2))) == b : Bool},
     +w0 => hw0 => h1 => h2 => b18.at.def(o, k2, f2, d, n, w0, x1, x2, b, R, hk2, hf2, had, edc, hd18, hrf, hw0, h1, h2),
     ew,
     +t => +d0 => +a0 => +u0 => hw0 => h1 => _ =>
@@ -1786,8 +1779,8 @@ def sound.bits(+n: Re.Nums, +x: Nt.Wd, +y: Nt.Wd, +x1: U32, +x2: U32, +y1: U32, 
   +hsx = bits.sort.x(Nt.Wd.sort(x), Nt.Test.calc(Nt.Test.bits{}, x, y), b, hrun)
   +hcalc : {Nt.Test.calc(Nt.Test.bits{}, x, y) == Some{b} : Maybe<&2, Bool>} = (%hsx : {Nt.Test.run.if(Nt.Test.is_ok(Nt.Test.bits{}, _), Nt.Test.calc(Nt.Test.bits{}, x, y)) == Some{b} : Maybe<&2, Bool>}; hrun)
   +hsy = bits.run.y.sort(x, y, b, hcalc)
-  +e1 = bits.step1.go(n, x, x1, x2, hinj, hbool, whole.classify(n, x, x1, x2, value.to.whole(n, x, x1, x2, hx, hsx)), hsx)
-  +e2 = bits.step2.go(n, y, y1, y2, whole.classify(n, y, y1, y2, value.to.whole(n, y, y1, y2, hy, hsy)), hsy)
+  +e1 = bits.step1.go(n, x, x1, x2, hinj, hbool, whole.classify(n, x, x1, x2, value.to.seen(n, x, x1, x2, hx, hsx)), hsx)
+  +e2 = bits.step2.go(n, y, y1, y2, whole.classify(n, y, y1, y2, value.to.seen(n, y, y1, y2, hy, hsy)), hsy)
   %Equal.sym(Bool, TestVal(Ma.Op.high{}, x1, x2, 4294967167, Wo.Word.false()), Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), e1) : {(_ && TestVal(Ma.Op.kind{}, y1, y2, 18, 32)) == b : Bool}
   %Equal.sym(Bool, TestVal(Ma.Op.kind{}, y1, y2, 18, 32), BitsY(y), e2) : {(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) && _) == b : Bool}
   bits.run.y.eq(x, y, b, hcalc)
@@ -2279,7 +2272,7 @@ def sound.ctor(+k: Re.Bs(), +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x: Nt.Wd, +y
   (+xk, +hlk) = hl
   +hok = test.ok.cond(Nt.Test.is_ok(Nt.Test.ctor{k}, Nt.Wd.sort(x)), Nt.Test.calc(Nt.Test.ctor{k}, x, y), b, hrun)
   +hcalc = test.ok.calc(Nt.Test.is_ok(Nt.Test.ctor{k}, Nt.Wd.sort(x)), Nt.Test.calc(Nt.Test.ctor{k}, x, y), b, hrun)
-  +cl = whole.classify(n, x, x1, x2, is.to.whole(n, x, x1, x2, Nt.Test.ctor{k}, y, b, hx, hrun))
+  +cl = whole.classify(n, x, x1, x2, is.to.seen(n, x, x1, x2, Nt.Test.ctor{k}, y, b, hx, hrun))
   %Equal.sym(Bool, StepsResult(n, rx, x1, x2, y1, y2, Cd.Test.steps(Nt.Test.ctor{k}, rx, ry)),
     SpecialVal(Nt.Special.of(k), x1, x2) || StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.kind{}, rx, Cd.Label(k)}]),
     steps.special(Nt.Special.of(k), n, rx, ry, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.kind{}, rx, Cd.Label(k)}], hr)) : {_ == b : Bool}
@@ -2493,7 +2486,7 @@ def sound.count(+k: Re.Bs(), +m: Nat, +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x:
   {StepsResult(n, rx, x1, x2, y1, y2, Cd.Test.steps(Nt.Test.count{k, m}, rx, ry)) == b : Bool}:
   Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, Cd.Fields.is(Nt.Special.of(k), m, rx)), FieldsVal(Nt.Special.of(k), m, x1, x2), b,
     steps.fields(Nt.Special.of(k), m, n, rx, ry, x1, x2, y1, y2, hr),
-    sound.count.go(k, m, n, x, y, x1, x2, b, whole.classify(n, x, x1, x2, is.to.whole(n, x, x1, x2, Nt.Test.count{k, m}, y, b, hx, hrun)), hrun))
+    sound.count.go(k, m, n, x, y, x1, x2, b, whole.classify(n, x, x1, x2, is.to.seen(n, x, x1, x2, Nt.Test.count{k, m}, y, b, hx, hrun)), hrun))
 
 # Soundness for Test.exact (via WdClass)
 # --------------------------------------
@@ -2734,7 +2727,7 @@ def sound.exact(+k: Re.Bs(), +m: Nat, +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x:
   Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, Cd.Exact.is(Nt.Special.of(k), m, k, rx)),
     (Nat.is_eq(Cd.Special.count(Nt.Special.of(k)), m) && SpecialVal(Nt.Special.of(k), x1, x2)) || CellVal(m, xk, x1, x2), b,
     steps.exact.pick(Nat.is_eq(Cd.Special.count(Nt.Special.of(k)), m), Nt.Special.of(k), m, k, xk, n, rx, ry, x1, x2, y1, y2, hlk, hr),
-    sound.exact.go(k, m, xk, n, x, y, x1, x2, b, hinj, hlk, whole.classify(n, x, x1, x2, is.to.whole(n, x, x1, x2, Nt.Test.exact{k, m}, y, b, hx, hrun)), hrun))
+    sound.exact.go(k, m, xk, n, x, y, x1, x2, b, hinj, hlk, whole.classify(n, x, x1, x2, is.to.seen(n, x, x1, x2, Nt.Test.exact{k, m}, y, b, hx, hrun)), hrun))
 
 # Master theorem: Code.Test.steps is sound wrt Native.Test.run for all 27 Nt.Test constructors
 # --------------------------------------------------------------------------------------------
@@ -2771,7 +2764,7 @@ def test.sound(o: Nt.Test, +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x: Nt.Wd, +y:
   match o ht hrun:
     case Nt.Test.eq{} _ hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.eq{}, rx, ry}]), TestVal(Ma.Op.eq{}, x1, x2, y1, y2), b, step1.xy(Ma.Op.eq{}, n, rx, ry, x1, x2, y1, y2, hr), sound.cmp(False{}, n, x, y, x1, x2, y1, y2, b, hx, hy, hrun0))
     case Nt.Test.lt{} _ hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.lt{}, rx, ry}]), TestVal(Ma.Op.lt{}, x1, x2, y1, y2), b, step1.xy(Ma.Op.lt{}, n, rx, ry, x1, x2, y1, y2, hr), sound.cmp(True{}, n, x, y, x1, x2, y1, y2, b, hx, hy, hrun0))
-    case Nt.Test.is_ctor{} _ +hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.kind{}, rx, Cd.Kinds(16, 33554416)}]), TestVal(Ma.Op.kind{}, x1, x2, 16, 33554416), b, step1.xkk(Ma.Op.kind{}, n, rx, ry, x1, x2, y1, y2, 16, 33554416, hr), sound.is_ctor.go(n, x, y, x1, x2, b, whole.classify(n, x, x1, x2, is.to.whole(n, x, x1, x2, Nt.Test.is_ctor{}, y, b, hx, hrun0)), hrun0))
+    case Nt.Test.is_ctor{} _ +hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.kind{}, rx, Cd.Kinds(16, 33554416)}]), TestVal(Ma.Op.kind{}, x1, x2, 16, 33554416), b, step1.xkk(Ma.Op.kind{}, n, rx, ry, x1, x2, y1, y2, 16, 33554416, hr), sound.is_ctor.go(n, x, y, x1, x2, b, whole.classify(n, x, x1, x2, is.to.seen(n, x, x1, x2, Nt.Test.is_ctor{}, y, b, hx, hrun0)), hrun0))
     case Nt.Test.ctor{+k} hl0 hrun0: sound.ctor(k, n, rx, ry, x, y, x1, x2, y1, y2, b, hinj, hl0, hr, hx, hrun0)
     case Nt.Test.count{+k, +m} _ hrun0: sound.count(k, m, n, rx, ry, x, y, x1, x2, y1, y2, b, hr, hx, hrun0)
     case Nt.Test.exact{+k, +m} hl0 hrun0: sound.exact(k, m, n, rx, ry, x, y, x1, x2, y1, y2, b, hinj, hl0, hr, hx, hrun0)
@@ -2792,7 +2785,7 @@ def test.sound(o: Nt.Test, +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x: Nt.Wd, +y:
     case Nt.Test.nil{} _ hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.eq{}, rx, Cd.Wd.ref(Nt.Wd.nil{})}]), TestVal(Ma.Op.eq{}, x1, x2, 0, Wo.High(4, 0)), b, step1.xkk(Ma.Op.eq{}, n, rx, ry, x1, x2, y1, y2, 0, Wo.High(4, 0), hr), sound.nil(n, x, y, x1, x2, b, hx, hrun0))
     case Nt.Test.con{} _ hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, Cd.Kind.is(9, rx)), TestVal(Ma.Op.kind{}, x1, x2, 9, 1), b, step1.xkk(Ma.Op.kind{}, n, rx, ry, x1, x2, y1, y2, 9, 1, hr),
       sound.below18.ptr(Nt.Test.con{}, 9, 1, 10, n, x, y, x1, x2, b, {==}, {==}, {==}, hx, hrun0, {==}, _ => _ => _ => {==}, +q => _ => _ => _ => hr0 => quan.eq.f(q, 9, 1, b, {==}, {==}, {==}, hr0)))
-    case Nt.Test.none{} _ +hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.eq{}, rx, Cd.None64()}]), TestVal(Ma.Op.eq{}, x1, x2, 4294967295, 4294967295), b, step1.xkk(Ma.Op.eq{}, n, rx, ry, x1, x2, y1, y2, 4294967295, 4294967295, hr), sound.none.go(n, x, y, x1, x2, b, whole.classify(n, x, x1, x2, is.to.whole(n, x, x1, x2, Nt.Test.none{}, y, b, hx, hrun0)), hrun0))
+    case Nt.Test.none{} _ +hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.eq{}, rx, Cd.None64()}]), TestVal(Ma.Op.eq{}, x1, x2, 4294967295, 4294967295), b, step1.xkk(Ma.Op.eq{}, n, rx, ry, x1, x2, y1, y2, 4294967295, 4294967295, hr), sound.none.go(n, x, y, x1, x2, b, whole.classify(n, x, x1, x2, is.to.seen(n, x, x1, x2, Nt.Test.none{}, y, b, hx, hrun0)), hrun0))
     case Nt.Test.small{} _ hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.near{}, rx, Cd.Const(0, Wo.High(16, 16))}]), TestVal(Ma.Op.near{}, x1, x2, 0, Wo.High(16, 16)), b, step1.xkk(Ma.Op.near{}, n, rx, ry, x1, x2, y1, y2, 0, Wo.High(16, 16), hr), sound.small(n, x, y, x1, x2, b, hx, hrun0))
     case Nt.Test.bits{} _ hrun0:
       +e1 = val.xkk(Ma.Op.high{}, n, rx, ry, x1, x2, y1, y2, 4294967167, Wo.Word.false(), hr)
@@ -2809,5 +2802,5 @@ def test.sound(o: Nt.Test, +n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +x: Nt.Wd, +y:
     case Nt.Test.ptr{} _ hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.high{}, rx, Cd.Const(32, 32)}]), TestVal(Ma.Op.high{}, x1, x2, 32, 32), b, step1.xkk(Ma.Op.high{}, n, rx, ry, x1, x2, y1, y2, 32, 32, hr), sound.flag(FlagOp.ptr{}, n, x, y, x1, x2, b, hx, hrun0))
     case Nt.Test.data{} _ hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.high{}, rx, Cd.Const(16, 16)}]), TestVal(Ma.Op.high{}, x1, x2, 16, 16), b, step1.xkk(Ma.Op.high{}, n, rx, ry, x1, x2, y1, y2, 16, 16, hr), sound.flag(FlagOp.data{}, n, x, y, x1, x2, b, hx, hrun0))
     case Nt.Test.fwd{} _ hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, Cd.Kind.is(13, rx)), TestVal(Ma.Op.kind{}, x1, x2, 13, 1), b, step1.xkk(Ma.Op.kind{}, n, rx, ry, x1, x2, y1, y2, 13, 1, hr), sound.fwd(n, x, y, x1, x2, b, hx, hrun0))
-    case Nt.Test.arr{} _ +hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.high{}, rx, Cd.Const(2147483648, 2147483648)}]), TestVal(Ma.Op.high{}, x1, x2, 2147483648, 2147483648), b, step1.xkk(Ma.Op.high{}, n, rx, ry, x1, x2, y1, y2, 2147483648, 2147483648, hr), sound.arr.go(n, x, y, x1, x2, b, whole.classify(n, x, x1, x2, is.to.whole(n, x, x1, x2, Nt.Test.arr{}, y, b, hx, hrun0)), hrun0))
+    case Nt.Test.arr{} _ +hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.high{}, rx, Cd.Const(2147483648, 2147483648)}]), TestVal(Ma.Op.high{}, x1, x2, 2147483648, 2147483648), b, step1.xkk(Ma.Op.high{}, n, rx, ry, x1, x2, y1, y2, 2147483648, 2147483648, hr), sound.arr.go(n, x, y, x1, x2, b, whole.classify(n, x, x1, x2, is.to.seen(n, x, x1, x2, Nt.Test.arr{}, y, b, hx, hrun0)), hrun0))
     case Nt.Test.unique{} _ hrun0: Equal.trans(Bool, StepsResult(n, rx, x1, x2, y1, y2, [Cd.Step.need{Ma.Op.high{}, rx, Cd.Const(64, 64)}]), TestVal(Ma.Op.high{}, x1, x2, 64, 64), b, step1.xkk(Ma.Op.high{}, n, rx, ry, x1, x2, y1, y2, 64, 64, hr), sound.flag(FlagOp.unique{}, n, x, y, x1, x2, b, hx, hrun0))

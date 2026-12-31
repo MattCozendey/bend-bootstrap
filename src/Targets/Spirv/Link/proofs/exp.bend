@@ -48,6 +48,7 @@ import ../../../shared/label.bend as Lb
 import ../impl.bend as Lk
 import ./buffers.bend as Bf
 import ./rel.bend as Re
+import ./head.bend as Hd
 import ./decode.bend as De
 import ./state.bend as St
 import ./frames.bend as Fr
@@ -1093,7 +1094,7 @@ def RefMatch(r: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +lo: U32, +hi: U3
     case Cd.Ref.local{i}:
       W.Holds(m, 0, St.At(Nat.add(i, fp)), lo, hi)
     case Cd.Ref.const{wl, wh}:
-      K.P2({lo == Re.Number(n, wl) : U32}, {hi == Re.Number(n, wh) : U32})
+      K.P2({lo == Re.Number(n, wl) : U32}, {hi == Re.Hi.of(n, wl, wh) : U32})
     case Cd.Ref.cell{j, i}:
       Sigma<&2, &2, U32, p =>
         K.P2({Nat.is_lt(i, Nms.n1000()) == True{} : Bool},
@@ -1681,16 +1682,8 @@ def ok.is.empty(-P: Type, -A: Data, h: K.P2(A, Empty)) -> P:
   (_, e) = h
   Empty.absurd(P, e)
 
-def ok.is.whole(+n: Re.Nums, w: Nt.Wd, h: Re.Ok(n, w)) -> Re.Is(n, w, Re.Lo(n, Cd.Wd.ref(w)), Re.Hi(n, Cd.Wd.ref(w))):
-  Nv.wd.at.f2(Nms.n18(), Nms.n20(), Data, w,
-    x => Re.Is(n, x, Re.Lo(n, Cd.Wd.ref(x)), Re.Hi(n, Cd.Wd.ref(x))),
-    x => Re.Whole(n, x, Re.Lo(n, Cd.Wd.ref(x)), Re.Hi(n, Cd.Wd.ref(x))),
-    x => P => Re.Ok(n, x) -> P, _ => hx => (hx, ({==}, {==})), {==},
-    +ws => +pg => hx =>
-      ok.is.empty(Unit, {Nt.Wd.fit(Nt.Wd.flat{ws, pg}) == Some{Nt.Wd.flat{ws, pg}} : Maybe<&2, Nt.Wd>}, hx),
-    +bs => hx =>
-      ok.is.empty(Re.Is(n, Nt.Wd.raw{bs}, Re.Lo(n, Cd.Wd.ref(Nt.Wd.raw{bs})), Re.Hi(n, Cd.Wd.ref(Nt.Wd.raw{bs}))),
-        {Nt.Wd.fit(Nt.Wd.raw{bs}) == Some{Nt.Wd.raw{bs}} : Maybe<&2, Nt.Wd>}, hx))(h)
+def ok.is.whole(+n: Re.Nums, +w: Nt.Wd, h: Re.Ok(n, w)) -> Re.Is(n, w, Re.Lo(n, Cd.Wd.ref(w)), Re.Hi(n, Cd.Wd.ref(w))):
+  Hd.whole.is(n, w, Re.Lo(n, Cd.Wd.ref(w)), Re.Hi(n, Cd.Wd.ref(w)), (h, ({==}, {==})))
 
 def wd.ref.match.of(+n: Re.Nums, +w: Nt.Wd, +m: Mm.Buffers, +fp: Nat,
   hc: Sigma<&2, &2, Cd.Word32, wl => Sigma<&2, &2, Cd.Word32, wh => {Cd.Wd.ref(w) == Cd.Ref.const{wl, wh} : Cd.Ref}>>) ->
