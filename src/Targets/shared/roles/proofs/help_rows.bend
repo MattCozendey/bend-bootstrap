@@ -6,60 +6,27 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/impl.bend as Nt
-import ../../../../Compiler/Flow/impl.bend as Fl
-import ../../../../Compiler/Select/impl.bend as Sl
-import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
-import ../../../../Compiler/Runtime/proofs/gc_mem.bend as Me
-import ../../../../Compiler/Runtime/proofs/gc_does.bend as Do
-import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
-import ../../../../Compiler/Select/proofs/rel.bend as Re
-import ../../../../Compiler/Select/proofs/sim_spec.bend as Sm
 import ../../../../Compiler/Select/proofs/turn_bytes.bend as By
-import ../../../../Compiler/Select/proofs/turn_spec.bend as Tn
 import ../../../Pair/body.bend as B
 import ../../../Pair/role.bend as Pr
-import ../names.bend as Nm
-import ../codec.bend as Cd
-import ../slots.bend as Ss
-import ../commands.bend as Cm
-import ../main.bend as Ma
-import ../worker.bend as Wk
 import ./field_spec.bend as Fs
 import ./slots_table.bend as T
-import ./slots_run.bend as R
-import ./slots_number.bend as Nu
 import ./row_bytes.bend as Rb
 import ./talk_held.bend as H
-import ./talk_slots.bend as Ts
-import ./mark.bend as Mk
 import ./state.bend as Sa
 import ./work_row_spec.bend as W
-import ./commands_held.bend as Hd
 import ./commands_evict.bend as Ev
 import ./help_state.bend as Cs
-import ./help_slot.bend as Sl2
-import ./help_block.bend as Bk
 import ./help_handle.bend as Hh
 import ./help_known.bend as Kn
-import ../../../../Compiler/Runtime/proofs/gc_funs.bend as Fu
-import ../../../Pair/partner.bend as Pa
-import ./slots_free.bend as Fe
 import ./says_row.bend as Sr
-import ./queue_spec.bend as Q
-import ./queue_laws.bend as Ql
-import ./commands_kids.bend as Kd
-import ./help_read.bend as Rd
 import ./help_loop.bend as Lo
 import ./help_commands.bend as Co
 import ./help_evict.bend as Et
 import ./help_queue.bend as Hq
-import ./names_spec.bend as Ns
-import ./read_words.bend as Rw
-import ../../../../Compiler/Runtime/proofs/gc_ops.bend as O
-import ../../../../Compiler/Select/proofs/sim_heap.bend as Sh
 import ./help_submit.bend as Hs
 import ./help_end.bend as He
 
@@ -123,18 +90,13 @@ def value.no(t: Pr.Talk, l: Maybe<&2, Pr.Landed>, +k: U32, +y: Pr.Heard, -d: Dat
 def Went(+s: Lo.Sta, +p: Lo.Par, +zs: Fs.Bytes(), +q: Nat, +t1: Pr.Talk, +e: Nt.Res) -> Data:
   Hp.Ex(Fs.Bytes(), pre => Gc.And({Lo.S.all(s) == Fs.Plus(pre, zs) : Fs.Bytes()}, Co.Step(s, p, t1, By.len(pre), By.len(zs), q, e)))
 
-def pres.at(hs: Sr.Slices(), +x: Cs.Env, +pre: Fs.Bytes(), +tail: Fs.Bytes(), +at: {Cs.E.all(x) == Fs.Plus(pre, Sr.Slices.row(hs, tail)) : Fs.Bytes()}) -> {Cs.E.all(x) == Fs.Plus(Hh.Pres(hs, pre), tail) : Fs.Bytes()}:
-  match hs at:
-    case Nil{} at: at
-    case Con{Pr.Slice{+cell, +kids, +body}, +rest} +at: pres.at(rest, x, Hh.Pre(pre, cell, kids, body), tail, Hh.at.slice(x, pre, cell, kids, body, Sr.Slices.row(rest, tail), at))
-
 def submit.at(+s: Lo.Sta, +x: Cs.Env, +ex: {Cs.E.all(x) == Lo.S.all(s) : Fs.Bytes()}, +pre: Fs.Bytes(), +k: U32, +root: U32, +hs: Sr.Slices(), +zs: Fs.Bytes(), +at: Co.At(s, pre, 3, Hs.Tail(k, root, hs, zs))) -> {Lo.S.all(s) == Fs.Plus(Hh.Pres(hs, Hs.Pre4(pre, k, root, hs)), zs) : Fs.Bytes()}:
   +y3 = Sr.Slices.row(hs, zs)
   +y2 = Rb.Name(Sr.Count(Hh.Count(hs)), y3)
   +p2 = Hq.Pre2(pre, 3, k)
   +a4 = {Et.at.next(s, Fs.Plus(p2, Fs.Field(root)), Sr.Count(Hh.Count(hs)), y3, Et.at.next(s, p2, root, y2, Et.at.next(s, Fs.Plus(pre, Fs.Field(3)), k, Rb.Name(root, y2), Et.at.next(s, pre, 3, Hs.Tail(k, root, hs, zs), at)))) : {Lo.S.all(s) == Fs.Plus(Hs.Pre4(pre, k, root, hs), y3) : Fs.Bytes()}}
   %ex : {_ == Fs.Plus(Hh.Pres(hs, Hs.Pre4(pre, k, root, hs)), zs) : Fs.Bytes()}
-  pres.at(hs, x, Hs.Pre4(pre, k, root, hs), zs, Equal.trans(Fs.Bytes(), Cs.E.all(x), Lo.S.all(s), Fs.Plus(Hs.Pre4(pre, k, root, hs), y3), ex, a4))
+  Hh.pres.at(hs, x, Hs.Pre4(pre, k, root, hs), zs, Equal.trans(Fs.Bytes(), Cs.E.all(x), Lo.S.all(s), Fs.Plus(Hs.Pre4(pre, k, root, hs), y3), ex, a4))
 
 def with.talk(+s: Lo.Sta, +p: Lo.Par, +zs: Fs.Bytes(), +q: Nat, +t1: Pr.Talk, +t2: Pr.Talk, +e: Nt.Res, +et: {t1 == t2 : Pr.Talk}, h: Went(s, p, zs, q, t1, e)) -> Went(s, p, zs, q, t2, e):
   %et : Went(s, p, zs, q, _, e)

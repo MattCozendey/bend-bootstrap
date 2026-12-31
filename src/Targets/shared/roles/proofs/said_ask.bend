@@ -173,7 +173,7 @@ def rest.of(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +b: Nat, +a: Nat, +xs: S.Bytes
   go: @+z: Nt.Res -> Do.Does(Next(b), q, [Nil.word(), Nt.Wd.adr{a}, Nt.Wd.num{By.len(xs)}, Nt.Status.more(), Nil.word(), Nt.Wd.adr{Place(By.len(xs), a)}], R.St(m, r, g), fs, z) -> {run == z : Nt.Res},
   grew: Sb.Grew(y, l, max, q, Nat.add(8n, Place(By.len(xs), a)), m, r, g, new, old, fs)) -> Sb.Ends(l, run, Tell(a, By.len(xs)), s => Then(y, l, max, xs, a, m, r, new, old, s)):
   match grew:
-    case Tuple{+i, Tuple{+end, Tuple{+live, Inl{Tuple{+le, +e}}}}}:
+    case Tuple{+i, Tuple{+end, Tuple{+live, Tuple{_, Inl{Tuple{+le, +e}}}}}}:
       +n = By.len(xs)
       +p = Place(n, a)
       +w = {Tell(a, n) : Ro.Tell}
@@ -192,7 +192,7 @@ def rest.of(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +b: Nat, +a: Nat, +xs: S.Bytes
         go(Nt.Res.ret{Nt.Status.more(), R.St(Sb.Sent(xb, m, p), r2, i)}, ([Nt.Wd.adr{Nat.add(8n, p)}], (Nt.Wd.num{0n}, (R.St(m, r2, i), (Sw.plus.exp(p, 8n, fp), (e,
           Inr{({==}, put.does(b, Nil.word(), a, n, Nt.Status.more(), Nil.word(), p, m, r2, i, end, pg, cap, q, fs, fw, fa, fa8, fn, two, le, f8, steps))})))))),
         (i, (end, ({==}, (live, (words.kept(xs, Ro.Tell.bytes(w), m, a, p, K.le.trans(1n, 4n, a, {==}, low), before.place(n, a), ws), in.of(a, n, end, K.le.trans(Nat.add(Nt.Byte.words(n), a), p, end, before.place(n, a), K.le.trans(p, 1n+p, end, L.le.up(1n, p), pe)))))))))
-    case Tuple{+i, Tuple{+end, Tuple{+live, Inr{Tuple{+no, +e}}}}}:
+    case Tuple{+i, Tuple{+end, Tuple{+live, Tuple{_, Inr{Tuple{+no, +e}}}}}}:
       +p = Place(By.len(xs), a)
       +r2 = Hp.Regs.ended(r, end)
       Inl{(no, (R.St(m, r2, i), go(Nt.Res.ret{Nt.Status.memory(), R.St(m, r2, i)}, ([Nt.Wd.adr{Nat.add(8n, p)}], (Nt.Wd.none{}, (R.St(m, r2, i), (Sw.plus.exp(p, 8n, fp), (e, Inl{({==}, (Nt.Status.memory(), ({==}, {==})))}))))))))}
