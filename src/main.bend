@@ -168,7 +168,6 @@ import ./Targets/shared/roles/proofs/work_start.bend as RolesWorkStart
 import ./Targets/shared/roles/proofs/work_on.bend as RolesWorkOn
 import ./Targets/shared/roles/proofs/work_next.bend as RolesWorkNext
 import ./Targets/shared/roles/proofs/work_go.bend as RolesWorkGo
-import ./Targets/shared/roles/proofs/queue_proof.bend as RolesQueueProof
 import ./Targets/shared/roles/proofs/work_asks.bend as RolesWorkAsks
 import ./Targets/shared/roles/proofs/work_any.bend as RolesWorkAny
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
