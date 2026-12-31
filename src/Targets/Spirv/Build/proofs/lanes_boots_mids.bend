@@ -536,3 +536,24 @@ def halted.go(+p: Nat, +vs: Vs(), +cs: Mm.Buffers, +j: Nat, +d: B.Driver, +o: B.
   ended.out(p, vs, cs, j, d, o, g, fx, s, b, e, xs, w0, n, size, kk, q, md, tn, k, pc, fp, alt, spp, acc, us, ds, sh, w1, bs, loop, width.at(vs, us, n, k, b, tn, ew, kn, lv), K.p2.snd(Li.Le(1n, Bn.Pow(k)), {U32.is_lt(0, Gr.U(Bn.Pow(k))) == True{} : Bool}, pf), sa, fd, hk, K.p2.fst(Li.Le(1n, Bn.Pow(k)), {U32.is_lt(0, Gr.U(Bn.Pow(k))) == True{} : Bool}, pf), f30, sm, fs,
     Bp.kept.then(64n, 0n, tw, bs, cs, ds, sl0, sl1), vw, ca, cm, Hl.of.view(tw, w1, ds, 49n, md, {==}, vw, hm), short.at(tw, u, w1, ds, sh, vw, ln, hs), pd, nsh, hw, as, cz, be, road,
     ended.is(tw, b, e, size, q, md, tn, n, k, ew, hk, pc, fp, alt, spp, acc, vs, ws, ys, f, cp, tw2, bas, kn, lv, id, r2, ds, w1, vw, Rd.fit.fine(ds, tw, size, ft), fs, Et.longs(M.Disp{n, size, kk}, tw, Bn.Pow(k), ds, fd), f30, pd, hw, Hl.carry(tw, bs, ds, 17n, 0, {==}, ca, h17), Hl.carry(tw, bs, ds, 47n, e, {==}, ca, h47), Cl.value(us, Ma.Left(), L.there(us, Ma.Left(), r2, {==}))))
+
+def halted(+p: Nat, +vs: Vs(), +cs: Mm.Buffers, +k0: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +b: Bool, +e: U32, +xs: Md3.Bytes(), +w0: Nat, +n: Nat, +size: U32, +kk: Nat, +tn: U32, +k: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +sh: U32,
+  +ew: {Wt.Wide(n) == Bn.Pow(k) : Nat}, +hk: Gc.Le(k, 6n), +fb: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), Bn.Pow(k), bs), +f30: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(N.Prog.two(g)))) == True{} : Bool}, +vb: S.View.of(bs, 0n, N.Prog.two(g), v), +lk: Ne.Links(N.Prog.two(g), v, u), +sl0: Af.Slices.kept(64n, 0n, N.Prog.two(g), bs, cs), +lv: Bf.Lane.vars(vs, n, b, tn), +hs: S.Link.is(u, N.Prog.two(g), G.At.short(), sh), +nsh: {U32.is_eq(sh, 2) == False{} : Bool}, +sa0: Same(bs, cs), +rm: L.Room(vs), +bas: Sc.Based(vs, Gr.U(0n)), +vu: S.View.of(cs, 0n, N.Prog.two(g), u), +par: S.Link.is(bs, N.Prog.two(g), G.At.parity(), Me.Bit(b)), +be: Before(g, b, e, w0, k, bs),
+  h: Bl.Halted(k0, d, g, fx, s, o, xs, p, vs, u, cs)) -> Shorter(p, vs, cs, k0, d, o, g, fx, s, b, e, xs, Bn.Pow(k), w0, n, size, kk):
+  match h:
+    case Tuple{+ws, Tuple{+ys, Tuple{S.Cpu{+pc, +fp, +alt, +spp, +acc}, Tuple{+w1, Tuple{+ds, Tuple{+q, Tuple{+md, Tuple{+j, Tuple{Tuple{+loop, Tuple{Tuple{+f, Tuple{+cp, +tw2}}, Tuple{Tuple{Tuple{+vw, +sl1}, Tuple{+z, Tuple{Tuple{+kn, +shp}, Tuple{+hst, +ln}}}}, Tuple{Tuple{+hw, +as}, Tuple{Tuple{+id, Tuple{+cm, +hm}}, Tuple{+cz, +lj}}}}}}, road}}}}}}}}}:
+      (j, (lj, halted.go(p, vs, cs, j, d, o, g, fx, s, b, e, xs, w0, n, size, kk, tn, k, bs, v, u, ws, ys, pc, fp, alt, spp, acc, w1, ds, q, md, sh, ew, hk, fb, f30, vb, lk, sl0, lv, hs, nsh, sa0, rm, bas, vu, par, be, loop, f, cp, tw2, vw, sl1, z, kn, shp, hst, ln, hw, as, id, cm, hm, cz, road)))
+
+# The turns from the start on: the Road is that of the buffers before the start, and the start leaves what is Near
+def turns.near(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +o: B.Says, +xs: Md3.Bytes(), +m: Nat, +i: U32, +md: U32, +vs: Vs(), +more: Vs(), +z: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +cs: Mm.Buffers, +keep: Bool, +fw: Act.Fits(N.Prog.two(g)), +le: Gc.Le(Bl.Need(md, i), m), +ne: B.Near(keep, N.Prog.two(g), v, u), h: Bl.At(N.Prog.two(g), i, md, vs, more, z, u, cs, keep), road: B.Road(k, d, g, fx, s, keep, o, xs, z, v)) ->
+  Bl.After(k, d, g, fx, s, o, xs, m, Bl.All(vs, more), u, cs):
+  match k h road:
+    case 0n _ no:
+      Hh.never(Bl.After(0n, d, g, fx, s, o, xs, m, Bl.All(vs, more), u, cs), no)
+    case 1n++p Tuple{Tuple{+runs, Tuple{+idle, +mode}}, Tuple{Tuple{+st, +asks}, Tuple{Tuple{+view, +base}, Tuple{+c, +kept}}}} Tuple{_, f}:
+      Bl.at(o, p, d, g, fx, s, xs, m, i, md, vs, more, z, u, cs, fw, le, runs, idle, mode, st, asks, view, base, c, +m2 => +i2 => +md2 => +us => +ys => +y => +w => +ds => +keep2 => +l2 => h2 => r2 => Bl.turns(p, d, g, fx, s, o, xs, m2, i2, md2, us, ys, y, w, ds, keep2, fw, l2, h2, r2),
+        (%Sot.status(u, st) : B.Road.at(Bl.Next(p, d, g, fx, s), d, g, fx, s, xs, z, u, _, o); f(u)(ne)))
+
+# what the start of a dispatch wants of the last one, for the first lane
+def Before.root(+keep: Bool, +two: Nat, +e: U32, +z: S.Cpu, +v: Mm.Buffers, +bs: Mm.Buffers) -> Data:
+  K.P2(S.View.of(bs, 0n, two, v), K.P2(S.Cpu.saved(z, v), K.P2(B.Root.quiet(two, e, v), K.P2(B.Memory(v), K.P2(B.Count.zero(v), K.P2(S.Control.is(v, 0, 0), K.P2(B.Asks.said(two, v), K.P2(Gc.Alt(B.Short.is(two, v, False{}), B.Pages.said(v, 1)), B.Kept(keep, v)))))))))
