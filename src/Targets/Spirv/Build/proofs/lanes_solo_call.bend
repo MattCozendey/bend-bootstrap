@@ -90,9 +90,13 @@ def enter(g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, p: B.P
 def Stays(+g: N.Prog, +m: Words(), +x: S.Space, +hs: N.Halfs(), +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers) -> Data:
   Gc.And(Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), w, B.One(m, x)), Gc.Alt(Gc.And({hs == Nil{} : N.Halfs()}, {N.Turn.half(ws, w) == Nil{} : N.Halfs()}), {N.Enters(g, y) == False{} : Bool}))
 
+# when the turn asks for pages (4), it is for the memory or for the arrays, and the high half of the answer is 0
+def Pages(+q: U32, +w: Mm.Buffers) -> Data:
+  Gc.Alt({U32.is_eq(q, 4) == False{} : Bool}, Gc.And(S.Control.is(w, 5, 0), Hp.Ex(U32, b => Gc.And(S.Control.is(w, 3, b), Gc.Alt({b == 1 : U32}, {b == 2 : U32})))))
+
 # what each turn does besides, as in Turned of lanes_boots.bend: the words behind the machine are not written, and the frame register is not 0
 def Turns(+two: Nat, +i: U32, +vs: B.Vars(), +v: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +q: U32) -> Data:
-  Gc.And({Tn.Turn(vs, v) == Some{Me.St{ws, w}} : Tn.Mst()}, Gc.And(B.Ran(ws, two, y, i, q), Gc.And(S.Control.is(w, 0, q), Gc.And(S.Words.both(128n, v, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two)), B.Placed(y)))))
+  Gc.And({Tn.Turn(vs, v) == Some{Me.St{ws, w}} : Tn.Mst()}, Gc.And(B.Ran(ws, two, y, i, q), Gc.And(S.Control.is(w, 0, q), Gc.And(S.Words.both(128n, v, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two)), Gc.And(B.Placed(y), Pages(q, w))))))
 
 # OPEN. ONE TURN BEHIND A CALL, with no question open: it means something, and the machine stays in the call or is at the next one. V.Never: the program does not go wrong
 def Next.law() -> Type:
@@ -168,12 +172,12 @@ def stay(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Words(), +x: S.S
 def stays.of(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers, +vs: B.Vars(), +i: U32, +h: Stand(g, fx, s, c, m, x, hs, z, v), +st: S.Control.is(v, 0, 0), rn: B.Runs(vs, N.Prog.two(g), z, i),
   +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +q: U32, tn: Turns(N.Prog.two(g), i, vs, v, ws, y, w, q), told: Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), w, B.One(m, x)), o: Gc.Alt(Gc.And({hs == Nil{} : N.Halfs()}, {N.Turn.half(ws, w) == Nil{} : N.Halfs()}), {N.Enters(g, y) == False{} : Bool})) -> Stepped(g, fx, s, i, vs, v):
   (f, (a, (t2, _))) = rn
-  (+e, (+ran, (+st2, (+b, +pl)))) = tn
-  (ws, (y, (w, (q, ((e, (ran, (st2, (b, pl)))), stay(g, fx, s, c, m, x, hs, z, v, y, w, N.Turn.half(ws, w), h, st, more(Gr.U(N.Prog.two(g)), vs, z, v, ws, y, w, full(vs, f), a, t2, ran.cpu(ws, N.Prog.two(g), y, i, q, ran), e), size.same(N.Prog.two(g), v, w, Tn.same.turn(N.Prog.two(g), vs, v, ws, w, e, b)), told, o, pl))))))
+  (+e, (+ran, (+st2, (+b, (+pl, pg))))) = tn
+  (ws, (y, (w, (q, ((e, (ran, (st2, (b, (pl, pg))))), stay(g, fx, s, c, m, x, hs, z, v, y, w, N.Turn.half(ws, w), h, st, more(Gr.U(N.Prog.two(g)), vs, z, v, ws, y, w, full(vs, f), a, t2, ran.cpu(ws, N.Prog.two(g), y, i, q, ran), e), size.same(N.Prog.two(g), v, w, Tn.same.turn(N.Prog.two(g), vs, v, ws, w, e, b)), told, o, pl))))))
 
 def next.of(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +vs: B.Vars(), +i: U32, +v: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +q: U32, tn: Turns(N.Prog.two(g), i, vs, v, ws, y, w, q), a: B.Arrives(g, fx, s, y, w)) -> Stepped(g, fx, s, i, vs, v):
-  (e, (ran, (st, (b, +pl)))) = tn
-  (ws, (y, (w, (q, ((e, (ran, (st, (b, pl)))), enter(g, fx, s, y, w, pl, a))))))
+  (e, (ran, (st, (b, (+pl, pg))))) = tn
+  (ws, (y, (w, (q, ((e, (ran, (st, (b, (pl, pg))))), enter(g, fx, s, y, w, pl, a))))))
 
 def step.of(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers, +vs: B.Vars(), +i: U32, +h: Stand(g, fx, s, c, m, x, hs, z, v), +st: S.Control.is(v, 0, 0), +rn: B.Runs(vs, N.Prog.two(g), z, i),
   t: Sigma<B.Vars(), ws => Sigma<S.Cpu, y => Sigma<Mm.Buffers, w => Sigma<U32, q => Turns(N.Prog.two(g), i, vs, v, ws, y, w, q) & Either<Stays(g, m, x, hs, ws, y, w), B.Arrives(g, fx, s, y, w)>>>>>) -> Stepped(g, fx, s, i, vs, v):
