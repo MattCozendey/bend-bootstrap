@@ -158,7 +158,7 @@ def inv.of(+z: X.Fixed, +c: Maybe<&2, Nat>, +left: Maybe<&2, Nat>, +order: List<
       S.Control.is(Mm.Buffers.settle(On.Fresh(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), Sv.Spirv.turn(ts))), 1, 0)) -> X.Inv(z, X.Fixed.host(z), X.Fixed.b(z), Pos.first(z, c, left), First.x(z, order, ts, gs)):
   match h:
     case Tuple{st, +ct}:
-      Tuple{Tuple{{==}, {==}}, Tuple{order, Tuple{ts, Tuple{gs, Tuple{Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), Tuple{Tuple{st, Tuple{Inl{Tuple{{==}, Tuple{{==}, {==}}}}, Tuple{fine, Tuple{Tuple{Tuple{{==}, {==}}, ct}, cn}}}}, Tuple{{==}, gr}}}}}}}
+      Tuple{Tuple{{==}, {==}}, Tuple{order, Tuple{ts, Tuple{gs, Tuple{Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), Tuple{Tuple{st, Tuple{Inl{Tuple{{==}, Tuple{{==}, {==}}}}, Tuple{fine, Tuple{Tuple{Tuple{{==}, Tuple{{==}, {==}}}, ct}, cn}}}}, Tuple{{==}, gr}}}}}}}
 
 # the numbers of a run with a trace
 def counted(+z: X.Fixed, +c: Nat, h: Some.rest(X.Run.rs(X.Fixed.run(z)), z, X.Start(None{}, X.Run.i(X.Fixed.run(z))))) -> Hp.Ex(Nat, n => Counted(Some{n}, Some{c}, z)):

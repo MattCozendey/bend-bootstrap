@@ -350,11 +350,15 @@ def Pos.turn(+z: Fixed, w: Pos) -> N.Turn:
     case Pos{_, _, _, _, _, _, _, s, _, _, odd, e, w0, _}:
       Turn.of(z, s, Bank(odd), e, w0)
 
+# so many lanes may take part in a dispatch
+def Lanes.fine(+w: Nat) -> Data:
+  Gc.And(Gc.Le(1n, w), Gc.Le(w, N.Lanes.most()))
+
 # the epoch may get one more, as Few of lanes_main.bend
 def Pos.few(w: Pos) -> Data:
   match w:
     case Pos{_, _, _, _, _, _, _, _, _, _, _, e, w0, _}:
-      Gc.And(S.Yes(U32.is_lt(U32.inc(e), 4294967294)), Gc.Le(1n, w0))
+      Gc.And(S.Yes(U32.is_lt(U32.inc(e), 4294967294)), Lanes.fine(w0))
 
 # which module runs next
 def Place.module(p: Place) -> U32:

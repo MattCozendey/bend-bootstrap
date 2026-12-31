@@ -99,7 +99,7 @@ def Place(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn()
 
 # all but the buffers
 def Rest(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +c: Maybe<&2, Nat>, +left: Maybe<&2, Nat>) -> Data:
-  Gc.And(X.Goes.where(z, t, n, us, asked, k, j, s, xs, qs), Gc.And(X.Fixed.fine(z), Gc.And(Gc.And(S.Yes(U32.is_lt(U32.inc(e), 4294967294)), Gc.Le(1n, w0)), X.Counts(left, X.Place.works{c}, z, s, xs))))
+  Gc.And(X.Goes.where(z, t, n, us, asked, k, j, s, xs, qs), Gc.And(X.Fixed.fine(z), Gc.And(Gc.And(S.Yes(U32.is_lt(U32.inc(e), 4294967294)), X.Lanes.fine(w0)), X.Counts(left, X.Place.works{c}, z, s, xs))))
 
 def held(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +c: Maybe<&2, Nat>, +left: Maybe<&2, Nat>, +a: S.All, +b: Mm.Buffers, +r: Rest(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left), m: N.Means(X.Turn.of(z, s, X.Bank(odd), e, w0), a), +h: L.Before(z, X.Turn.of(z, s, X.Bank(odd), e, w0), a, c, Mm.Buffers.settle(b))) -> X.Held(True{}, z, Place(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left), b):
   match r h:
@@ -111,7 +111,7 @@ def kept(+z: X.Fixed, +t: N.Turn, +a: S.All, +c: Maybe<&2, Nat>, +u: Mm.Buffers,
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, +kp}}}}:
       kp
 
-def few(+e: U32, +w0: Nat, h: Gc.And(L.Epoch.few(e), Gc.Le(1n, w0))) -> L.Epoch.few(e):
+def few(+e: U32, +w0: Nat, h: Gc.And(L.Epoch.few(e), X.Lanes.fine(w0))) -> L.Epoch.few(e):
   match h:
     case Tuple{+f, _}:
       f
