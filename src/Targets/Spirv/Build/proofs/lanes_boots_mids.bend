@@ -470,3 +470,69 @@ def ended.out(+p: Nat, +vs0: Vs(), +cs0: Mm.Buffers, +j: Nat, +d: B.Driver, +o: 
       +tw = N.Prog.two(g)
       ended.run(p, vs0, cs0, j, d, o, g, fx, s, b, e, xs, w0, n, size, kk, q, md, tn, lf, k, pc, fp, alt, spp, acc, us, ds, r, w, c, zs, sh, w1, bs, loop, hv, lt, sa, fd, hk, p1, f30, sm, fs, sl, vw, h, ca, cm, hm, nsh, hw, as, cz, be,
         fin(tw, b, e, q, md, tn, lf, k, sp, lo, rd, pc, fp, alt, spp, acc, us, ds, r, w, c, zs, sh, cm, hs, par, kn, h), road, En.run.of(tw, b, r, us, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, h))
+
+def width.at(+vs: Vs(), +us: Vs(), +n: Nat, +k: Nat, +b: Bool, +tn: U32, +ew: {Wt.Wide(n) == Bn.Pow(k) : Nat}, kp: Tc.Kept(Bl.Names(), vs, us), lv: Bf.Lane.vars(vs, n, b, tn)) -> S.Vars.has(us, G.Vars(), Gr.U(Bn.Pow(k))):
+  match kp lv:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{+kv, _}}}} Tuple{+hv, _}:
+      %ew : S.Vars.has(us, G.Vars(), Gr.U(_))
+      by.kept(vs, us, G.Vars(), Gr.U(Wt.Wide(n)), kv, hv)
+
+def pow.fine(k: Nat, h: Gc.Le(k, 6n)) -> K.P2(Li.Le(1n, Bn.Pow(k)), {U32.is_lt(0, Gr.U(Bn.Pow(k))) == True{} : Bool}):
+  match k:
+    case 0n:
+      ({==}, {==})
+    case 1n:
+      ({==}, {==})
+    case 2n:
+      ({==}, {==})
+    case 3n:
+      ({==}, {==})
+    case 4n:
+      ({==}, {==})
+    case 5n:
+      ({==}, {==})
+    case 6n:
+      ({==}, {==})
+    case 7n++p:
+      K.ff(K.P2(Li.Le(1n, Bn.Pow(7n+p)), {U32.is_lt(0, Gr.U(Bn.Pow(7n+p))) == True{} : Bool}), h)
+
+def quiet.words(+two: Nat, +e: U32, +bs: Mm.Buffers, h: B.Root.quiet(two, e, bs)) -> K.P2(S.Link.is(bs, two, 17, 0), S.Link.is(bs, two, G.At.epoch(), e)):
+  match h:
+    case Tuple{Tuple{+h17, _}, Tuple{Tuple{_, Tuple{_, Tuple{+h47, _}}}, _}}:
+      (h17, h47)
+
+def before.quiet(+g: N.Prog, +b: Bool, +e: U32, +w0: Nat, +k: Nat, +bs: Mm.Buffers, h: Before(g, b, e, w0, k, bs)) -> K.P2(S.Link.is(bs, N.Prog.two(g), 17, 0), S.Link.is(bs, N.Prog.two(g), G.At.epoch(), e)):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, +rq}}}}}}:
+      quiet.words(N.Prog.two(g), e, bs, rq)
+
+def short.at(+two: Nat, +u: Mm.Buffers, +w1: Mm.Buffers, +ds: Mm.Buffers, +sh: U32, +vw: S.View.of(ds, 0n, two, w1), l: Bl.Links(two, u, w1), h: S.Link.is(u, two, G.At.short(), sh)) -> S.Link.is(ds, two, G.At.short(), sh):
+  match l:
+    case Tuple{Tuple{_, +l2}, _}:
+      Hl.of.view(two, w1, ds, 89n, sh, {==}, vw, Hl.link.to(two, u, w1, 89n, sh, Hl.at.link(46n, two, u, w1, 50n, 39n, {==}, l2), h))
+
+# After the start (Opened of ./lanes_boots_first.bend) the turns ended without the call
+def Shorter(+p: Nat, +vs: Vs(), +cs: Mm.Buffers, +k0: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +b: Bool, +e: U32, +xs: Md3.Bytes(), +w: Nat, +w0: Nat, +n: Nat, +size: U32, +kk: Nat) -> Type:
+  Sigma<Nat, j => Gc.Le(1n+j, k0) & Out(p, vs, cs, j, d, o, g, fx, s, b, e, xs, w, w0, n, size, kk)>
+
+def halted.go(+p: Nat, +vs: Vs(), +cs: Mm.Buffers, +j: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +b: Bool, +e: U32, +xs: Md3.Bytes(), +w0: Nat, +n: Nat, +size: U32, +kk: Nat, +tn: U32, +k: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +ws: Vs(), +ys: Vs(), +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +w1: Mm.Buffers, +ds: Mm.Buffers, +q: U32, +md: U32, +sh: U32,
+  +ew: {Wt.Wide(n) == Bn.Pow(k) : Nat}, +hk: Gc.Le(k, 6n), +fb: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), Bn.Pow(k), bs), +f30: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(N.Prog.two(g)))) == True{} : Bool}, +vb: S.View.of(bs, 0n, N.Prog.two(g), v), +lk: Ne.Links(N.Prog.two(g), v, u), +sl0: Af.Slices.kept(64n, 0n, N.Prog.two(g), bs, cs), +lv: Bf.Lane.vars(vs, n, b, tn), +hs: S.Link.is(u, N.Prog.two(g), G.At.short(), sh), +nsh: {U32.is_eq(sh, 2) == False{} : Bool}, +sa0: Same(bs, cs), +rm: L.Room(vs), +bas: Sc.Based(vs, Gr.U(0n)), +vu: S.View.of(cs, 0n, N.Prog.two(g), u), +par: S.Link.is(bs, N.Prog.two(g), G.At.parity(), Me.Bit(b)), +be: Before(g, b, e, w0, k, bs),
+  +loop: {Bp.Loop(p, vs, cs) == Some{Me.St{Bl.All(ws, ys), ds}} : Mst()}, +f: B.Full(ws, Ma.Vars.count()), +cp: S.Vars.cpu(ws, S.Cpu{pc, fp, alt, spp, acc}), +tw2: S.Vars.has(ws, Ma.Two(), Gr.U(N.Prog.two(g))), +vw: S.View.of(ds, 0n, N.Prog.two(g), w1), +sl1: Af.Slices.kept(64n, 0n, N.Prog.two(g), cs, ds), +z: {Mz.Sizes(ds) == Mz.Sizes(cs) : Tr.Tree<U32>}, +kn: Tc.Kept(Bl.Names(), vs, Bl.All(ws, ys)), +shp: {Gt.Shape(Bl.All(ws, ys)) == Gt.Shape(vs) : Vs()}, +hst: B.Host.stay(u, w1), +ln: Bl.Links(N.Prog.two(g), u, w1),
+  +hw: S.Control.is(w1, 0, q), +as: B.Asks.open(N.Prog.two(g), w1, q), +id: B.Idle(N.Prog.two(g), md, ys), +cm: B.Calm.mode(md), +hm: S.Link.is(w1, N.Prog.two(g), G.At.mode(), md), +cz: B.Count.zero(w1), road: B.Road(j, d, g, fx, s, Sot.Asked(q), o, xs, S.Cpu{pc, fp, alt, spp, acc}, w1)) -> Out(p, vs, cs, j, d, o, g, fx, s, b, e, xs, Bn.Pow(k), w0, n, size, kk):
+  +tw = N.Prog.two(g)
+  +us = Bl.All(ws, ys)
+  +pf = pow.fine(k, hk)
+  +sa = same.then(bs, cs, ds, sa0, turns.same(tw, p, vs, cs, us, ds, u, w1, vu, vw, z, hst, loop))
+  +fd = fits.after(n, size, kk, tw, Bn.Pow(k), bs, ds, sa, fb)
+  +ft = Iw.fit.of(tw, Bn.Pow(k), n, size, kk, ds, f30, fd)
+  +sm = Rd.fit.small(ds, tw, size, ft)
+  +fs = Bf.small.fits(tw, sm)
+  +ca = Hl.carried(tw, bs, v, u, w1, ds, vb, vw, lk, (hst, ln))
+  +pd = Hl.carry(tw, bs, ds, 48n, Me.Bit(b), {==}, ca, par)
+  +qw = before.quiet(g, b, e, w0, k, bs, be)
+  +r2 = Cl.room.shape(us, vs, shp, rm)
+  +h17 = K.p2.fst(S.Link.is(bs, tw, 17, 0), S.Link.is(bs, tw, G.At.epoch(), e), qw)
+  +h47 = K.p2.snd(S.Link.is(bs, tw, 17, 0), S.Link.is(bs, tw, G.At.epoch(), e), qw)
+  ended.out(p, vs, cs, j, d, o, g, fx, s, b, e, xs, w0, n, size, kk, q, md, tn, k, pc, fp, alt, spp, acc, us, ds, sh, w1, bs, loop, width.at(vs, us, n, k, b, tn, ew, kn, lv), K.p2.snd(Li.Le(1n, Bn.Pow(k)), {U32.is_lt(0, Gr.U(Bn.Pow(k))) == True{} : Bool}, pf), sa, fd, hk, K.p2.fst(Li.Le(1n, Bn.Pow(k)), {U32.is_lt(0, Gr.U(Bn.Pow(k))) == True{} : Bool}, pf), f30, sm, fs,
+    Bp.kept.then(64n, 0n, tw, bs, cs, ds, sl0, sl1), vw, ca, cm, Hl.of.view(tw, w1, ds, 49n, md, {==}, vw, hm), short.at(tw, u, w1, ds, sh, vw, ln, hs), pd, nsh, hw, as, cz, be, road,
+    ended.is(tw, b, e, size, q, md, tn, n, k, ew, hk, pc, fp, alt, spp, acc, vs, ws, ys, f, cp, tw2, bas, kn, lv, id, r2, ds, w1, vw, Rd.fit.fine(ds, tw, size, ft), fs, Et.longs(M.Disp{n, size, kk}, tw, Bn.Pow(k), ds, fd), f30, pd, hw, Hl.carry(tw, bs, ds, 17n, 0, {==}, ca, h17), Hl.carry(tw, bs, ds, 47n, e, {==}, ca, h47), Cl.value(us, Ma.Left(), L.there(us, Ma.Left(), r2, {==}))))
