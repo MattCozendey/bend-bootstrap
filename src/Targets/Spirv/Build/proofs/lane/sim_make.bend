@@ -34,7 +34,7 @@ def node.more(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +d: Fl.Code, +pt: Sp.Pt
   Sn9Q.ends.more(own9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, 1n+p, Sn.Pt.next(pt, d, v), Sn9Q.Pt.run(own9, gs, x, pt, 1n+p, Nt.Ins.call{Sl.Rt.node(), es, c}), Lr.run.call(p, Sl.Rt.node(), es, c, Sp.Pt.ls(pt), SpQ.Pt.state(own9, pt), gs, ws, Nt.Res.more{}, a, r), l)
 
 def node.use(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +d: Fl.Code, +pt: Sp.Pt, +p: Nat, +room: Nat, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)), +z: Gc.Tree, +v: Fl.Val, +es: List<&2, Nt.Exp>, +ws: List<&2, Nt.Wd>, a: {Nt.State.exps(SpQ.Pt.state(own9, pt), es, Sp.Pt.ls(pt)) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>},
-  +tree: {z == Re.Tree.of(v) : Gc.Tree}, good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), ih: Sn9Q.Continue(own9, gs, x, 1n+p, d, room), +ag: Hv.Fine(gs), +fine: Ss.Fix.fine(x), +here: SsQ.Here.live(own9, x, Sp.Pt.h(pt)), g: NdQ.Ends(own9, x, 2n, Sp.Pt.h(pt), z, p, Ss9Q.Helper.run(own9, gs, x, p, Sl.Rt.node(), ws, Sp.Pt.h(pt)))) -> Sn9Q.Pt.goal(own9, gs, x, 1n+p, d, pt, v, Nt.Ins.call{Sl.Rt.node(), es, Sn.Pt.bind(pt, d)}):
+  +tree: {z == Re.Tree.of(v) : Gc.Tree}, good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), ih: Sn9Q.Continue(own9, gs, x, 1n+p, d, room), +ag: Hv.Fine(gs), +fine: SsQ.Fix.fine(own9, x), +here: SsQ.Here.live(own9, x, Sp.Pt.h(pt)), g: NdQ.Ends(own9, x, 2n, Sp.Pt.h(pt), z, p, Ss9Q.Helper.run(own9, gs, x, p, Sl.Rt.node(), ws, Sp.Pt.h(pt)))) -> Sn9Q.Pt.goal(own9, gs, x, 1n+p, d, pt, v, Nt.Ins.call{Sl.Rt.node(), es, Sn.Pt.bind(pt, d)}):
   match g:
     case Inl{q}:
       node.more(own9, gs, x, d, pt, p, v, es, ws, Sn.Pt.bind(pt, d), a, q)
@@ -42,7 +42,7 @@ def node.use(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +d: Fl.Code, +pt: Sp.Pt,
       Sc9Q.call.ret(own9, gs, x, Sn.Code.steps(x), 1n, p, Sn.Pt.next(pt, d, v), Sl.Rt.node(), es, Sn.Pt.bind(pt, d), Sp.Pt.ls(pt), Sp.Pt.h(pt), gs, ws, w, i, a, r, NwQ.one(own9, x, 2n, Sp.Pt.h(pt), i, after, NwQ.helper(own9, gs, ag, x, fine, Sp.Pt.h(pt), here, p, Sl.Rt.node(), {==}, ws, w, i, r)),
         Sa9Q.bind.point(own9, gs, x, 1n+p, d, 2n, room, pt, at, v, i, live, after, w, (%tree : SsQ.Here.holds(own9, i, _, w); holds), good, ih))
 
-def node.words(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)), +u: Fl.Val, +v: Fl.Val, +es: List<&2, Nt.Exp>, +w: Nt.Wd, +y: Nt.Wd,
+def node.words(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), n: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)), +u: Fl.Val, +v: Fl.Val, +es: List<&2, Nt.Exp>, +w: Nt.Wd, +y: Nt.Wd,
   a: {Nt.State.exps(SpQ.Pt.state(own9, pt), es, Sp.Pt.ls(pt)) == Some{[w, y]} : Maybe<&2, List<&2, Nt.Wd>>}, +one: SsQ.Here.holds(own9, Sp.Pt.h(pt), Re.Tree.of(u), w), +two: SsQ.Here.holds(own9, Sp.Pt.h(pt), Re.Tree.of(v), y), +good: Ss.T(Re.Val.is_good(Fl.Val.con{u, Fl.Val.con{v, Fl.Val.nil{}}}, Re.Place.fields{})), ih: Sn9Q.Continue(own9, gs, x, n, d, room)) ->
   Sn9Q.Pt.goal(own9, gs, x, n, d, pt, Own9.Node.val(u, v), Nt.Ins.call{Sl.Rt.node(), es, Sn.Pt.bind(pt, d)}):
   match n:
@@ -53,7 +53,7 @@ def node.words(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), n: Nat, +x: Ss.F
         Own9.node.tree(u, v, w, y, SaQ.all.data(own9, Sp.Pt.h(pt), Fl.Val.con{u, Fl.Val.con{v, Fl.Val.nil{}}}, [w, y], good, NdQ.both(own9, Sp.Pt.h(pt), w, y, Re.Tree.of(u), Re.Tree.of(v), one, two))), good, ih,
         ag, fine, SaQ.at.live(own9, x, Nat.add(2n, room), pt, at), Nd9Q.node(own9, gs, ag, x, fine, Sp.Pt.h(pt), SaQ.at.live(own9, x, Nat.add(2n, room), pt, at), SaQ.at.room(own9, x, 2n, room, pt, at, {==}), w, y, Re.Tree.of(u), Re.Tree.of(v), Own9.tree.whole(u), Own9.tree.whole(v), one, two, p))
 
-def node(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)), +u: Fl.Val, +v: Fl.Val,
+def node(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +a: Fl.Atom, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, x, pt, Nat.add(2n, room)), +u: Fl.Val, +v: Fl.Val,
   w1: SnQ.Atom.word(own9, pt, a, u), w2: SnQ.Atom.word(own9, pt, b, v), +t1: Ss.T(Fl.Val.is_term(u)), +t2: Ss.T(Fl.Val.is_term(v)), ih: Sn9Q.Continue(own9, gs, x, n, d, room)) ->
   Sn9Q.Pt.goal(own9, gs, x, n, d, pt, Own9.Node.val(u, v), Nt.Ins.call{Sl.Rt.node(), [Sp.Pt.exp(pt, a), Sp.Pt.exp(pt, b)], Sn.Pt.bind(pt, d)}):
   match w1 w2:

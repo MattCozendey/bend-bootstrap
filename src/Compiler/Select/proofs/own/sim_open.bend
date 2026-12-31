@@ -39,7 +39,7 @@ def one.at(+own9: Ow.Own, +x: Ss.Fix, +room: Nat, +pt: Sp.Pt, +at: SpQ.At(own9, 
   +p1 = Sp.Pt.local(pt, w1, Sp.Pt.h(pt))
   SpQ.at.value(own9, x, room, p1, SpQ.at.local(own9, x, 0n, room, pt, at, w1, Sp.Pt.h(pt), SaQ.at.live(own9, x, room, pt, at), ShQ.after.refl(own9, Sp.Pt.h(pt))), Sp.Pt.loc(pt), u, SpQ.at.last(own9, x, room, pt, at, w1, Sp.Pt.h(pt), Re.Tree.of(u), holds), g1)
 
-def half.word(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +first: Bool, +l: Nat, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +u: Fl.Val, +v: Fl.Val, +z: Fl.Val, +g: {Nt.Wds.get(ls, l) == Some{w} : Maybe<&2, Nt.Wd>}, holds: SsQ.Here.holds(own9, h, Re.Tree.of(Fl.Val.ctor{Sl.Name.node(), Fl.Val.con{u, Fl.Val.con{v, Fl.Val.nil{}}}}), w),
+def half.word(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +first: Bool, +l: Nat, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +u: Fl.Val, +v: Fl.Val, +z: Fl.Val, +g: {Nt.Wds.get(ls, l) == Some{w} : Maybe<&2, Nt.Wd>}, holds: SsQ.Here.holds(own9, h, Re.Tree.of(Fl.Val.ctor{Sl.Name.node(), Fl.Val.con{u, Fl.Val.con{v, Fl.Val.nil{}}}}), w),
   +at: {Hp.Tree.at(Re.Val.tree(Fl.Val.con{u, Fl.Val.con{v, Fl.Val.nil{}}}, True{}), Af.Half.i(first)) == Some{Re.Tree.of(z)} : Maybe<&2, Gc.Tree>}) -> SeQ.Evals(own9, Sl.Exp.half(l, first), Re.Tree.of(z), ls, h):
   SyQ.half(own9, x, fine, h, live, first, l, ls, w, Fl.Val.is_data(Fl.Val.ctor{Sl.Name.node(), Fl.Val.con{u, Fl.Val.con{v, Fl.Val.nil{}}}}), Re.Val.tree(Fl.Val.con{u, Fl.Val.con{v, Fl.Val.nil{}}}, True{}), Re.Tree.of(z), Sp.tree.value(z), g, holds, at)
 

@@ -15,6 +15,7 @@ import ../sim_pt.bend as Me9
 import ./sim_env.bend as SeQ
 import ./sim_heap.bend as ShQ
 import ../sim_env.bend as Se
+import ./frames_good.bend as SgQ
 
 def leaf.here(+own9: Ow.Own, h: Ss.Here, +w: Nt.Wd, plain: Ss.T(Gc.Wd.is_plain(w))) -> SsQ.Here.holds(own9, h, Gc.Tree.leaf{w}, w):
   match h:
@@ -48,7 +49,7 @@ def Pt.eval(+own9: Ow.Own, +p: Me9.Pt, b: Fl.Atom) -> Maybe<&2, Nt.Wd>:
 
 def At(+own9: Ow.Own, +x: Ss.Fix, +p: Me9.Pt, +a: Nat) -> Data:
   Gc.And(SsQ.Here.live(own9, x, Me9.Pt.h(p)), Gc.And(Ss.Here.room(Me9.Pt.h(p), a), Gc.And({List.length(&2, Nt.Wd, Me9.Pt.ls(p)) == Me9.Pt.n(p) : Nat}, Gc.And(SeQ.Env.rel(own9, Me9.Pt.e(p), Me9.Pt.env(p), 0n, Me9.Pt.ls(p), Me9.Pt.h(p)),
-    Gc.And(SeQ.Exp.holds(own9, Me9.Pt.k(p), Re.Frames.tree(Me9.Pt.fs(p)), Me9.Pt.ls(p), Me9.Pt.h(p)), Gc.And(Ss.T(Re.Val.is_good(Me9.Pt.e(p), Re.Place.held{})), Ss.T(Re.Frames.are_good(Me9.Pt.fs(p)))))))))
+    Gc.And(SeQ.Exp.holds(own9, Me9.Pt.k(p), Re.Frames.tree(Me9.Pt.fs(p)), Me9.Pt.ls(p), Me9.Pt.h(p)), Gc.And(Ss.T(Re.Val.is_good(Me9.Pt.e(p), Re.Place.held{})), Ss.T(SgQ.Frames.good(own9, Me9.Pt.fs(p)))))))))
 
 def at.local(+own9: Ow.Own, +x: Ss.Fix, +a: Nat, +b: Nat, p: Me9.Pt, at: At(own9, x, p, Nat.add(a, b)), +w: Nt.Wd, +i: Ss.Here, live: SsQ.Here.live(own9, x, i), +after: SsQ.Here.after(own9, a, Me9.Pt.h(p), i)) -> At(own9, x, Me9.Pt.local(p, w, i), b):
   match p at:
@@ -65,7 +66,7 @@ def at.frame(+own9: Ow.Own, +x: Ss.Fix, +a: Nat, p: Me9.Pt, at: At(own9, x, p, a
   good: Ss.T(Re.Val.is_good(vs, Re.Place.held{}))) -> At(own9, x, Me9.Pt.frame(p, z, Fl.Frame{f, vs}), a):
   match p at:
     case Me9.Pt{+env, +k, +n, +ls, +h, +e, +fs} Tuple{live, Tuple{room, Tuple{len, Tuple{rel, Tuple{_, Tuple{ge, gf}}}}}}:
-      (live, (room, (len, (rel, (holds, (ge, K.and.i(Re.Val.is_good(vs, Re.Place.held{}), Re.Frames.are_good(fs), good, gf)))))))
+      (live, (room, (len, (rel, (holds, (ge, SgQ.push(own9, vs, fs, good, gf)))))))
 
 def at.last(+own9: Ow.Own, +x: Ss.Fix, +a: Nat, p: Me9.Pt, at: At(own9, x, p, a), +w: Nt.Wd, +i: Ss.Here, +z: Gc.Tree, holds: SsQ.Here.holds(own9, i, z, w)) -> SeQ.Exp.holds(own9, Nt.Exp.loc{Me9.Pt.n(p)}, z, Me9.Pt.ls(Me9.Pt.local(p, w, i)), i):
   match p at:

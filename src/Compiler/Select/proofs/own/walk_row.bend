@@ -127,18 +127,18 @@ def inside.cell(+own9: Ow.Own, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.L
     case +z0 Nt.Cell.exp{} _ _ _: Unit{}
     case +z0 Nt.Cell.frame{} _ _ _: Unit{}
 
-def known.ptr(+own9: Ow.Own, x: Ss.Fix, +fine: Ss.Fix.fine(x), h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +v: Fl.Val, +t: Nt.Cell, d: Bool, +a: Nat, +o: Bool, +data: {d == True{} : Bool}, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), Nt.Wd.ptr{t, d, a, o})) -> Ash.Known(SsQ.Here.state(own9, h), Nt.Wd.ptr{t, d, a, o}):
+def known.ptr(+own9: Ow.Own, x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +v: Fl.Val, +t: Nt.Cell, d: Bool, +a: Nat, +o: Bool, +data: {d == True{} : Bool}, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), Nt.Wd.ptr{t, d, a, o})) -> Ash.Known(SsQ.Here.state(own9, h), Nt.Wd.ptr{t, d, a, o}):
   match x fine h live d data holds:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old} Tuple{+lv, _} True{} _ hs:
       Inr{(t, (a, (o, ({==}, inside.cell(own9, y, layout, q, max, m, r, g, new, old, lv, Re.Tree.of(v), t, True{}, a, o, Me9.val.inner(v), Sm.tree.whole(v), hs)))))}
     case +x0 _ +h0 _ False{} e _:
       K.ff(Ash.Known(SsQ.Here.state(own9, h0), Nt.Wd.ptr{t, False{}, a, o}), e)
 
-def known.eq(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +v: Fl.Val, +w: Nt.Wd, +data: {Nt.Wd.is_data(w) == True{} : Bool}, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), +t: Nt.Cell, +d: Bool, +a: Nat, +o: Bool, +e: {w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}) -> Ash.Known(SsQ.Here.state(own9, h), w):
+def known.eq(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +v: Fl.Val, +w: Nt.Wd, +data: {Nt.Wd.is_data(w) == True{} : Bool}, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), +t: Nt.Cell, +d: Bool, +a: Nat, +o: Bool, +e: {w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}) -> Ash.Known(SsQ.Here.state(own9, h), w):
   %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Ash.Known(SsQ.Here.state(own9, h), _)
   known.ptr(own9, x, fine, h, live, v, t, d, a, o, (%e : {Nt.Wd.is_data(_) == True{} : Bool}; data), (%e : SsQ.Here.holds(own9, h, Re.Tree.of(v), _); holds))
 
-def known(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +v: Fl.Val, +w: Nt.Wd, +data: {Nt.Wd.is_data(w) == True{} : Bool}, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), k: Gc.Alt({A.Wd.is_scalar(w) == True{} : Bool}, Me9.Is.ptr(w))) -> Ash.Known(SsQ.Here.state(own9, h), w):
+def known(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +v: Fl.Val, +w: Nt.Wd, +data: {Nt.Wd.is_data(w) == True{} : Bool}, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), k: Gc.Alt({A.Wd.is_scalar(w) == True{} : Bool}, Me9.Is.ptr(w))) -> Ash.Known(SsQ.Here.state(own9, h), w):
   match k:
     case Inl{s}:
       Inl{s}
@@ -189,12 +189,12 @@ def one.eq(+own9: Ow.Own, +z: Gc.Tree, +h: Ss.Here, +v: Nt.Wd, +holds: SsQ.Here.
   %Equal.sym(List<&2, Nt.Wd>, w, [v], ew) : {z == A.Row.tree(A.Sh.one(), _) : Gc.Tree}
   one.of(own9, z, h, v, holds, (%ew : A.Row.is(1n, _); (%et : A.Row.is(A.Sh.r(_), w); row)))
 
-def many.of(+own9: Ow.Own, x: Ss.Fix, +fine: Ss.Fix.fine(x), h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +z: Gc.Tree, +whole: Ss.T(Nd.Is.whole(z)), +k: List<&2, Word(8n)>, +n: Nat, +a: Nat, +ou: Bool, +w: List<&2, Nt.Wd>, +cells: Aw.Cells(SsQ.Here.state(own9, h), w, a), +row: A.Row.is(n, w), +holds: SsQ.Here.holds(own9, h, z, Nt.Wd.ptr{Nt.Cell.ctor{k, n}, True{}, a, ou})) -> {z == A.Row.tree(A.Sh{k, n, True{}}, w) : Gc.Tree}:
+def many.of(+own9: Ow.Own, x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +z: Gc.Tree, +whole: Ss.T(Nd.Is.whole(z)), +k: List<&2, Word(8n)>, +n: Nat, +a: Nat, +ou: Bool, +w: List<&2, Nt.Wd>, +cells: Aw.Cells(SsQ.Here.state(own9, h), w, a), +row: A.Row.is(n, w), +holds: SsQ.Here.holds(own9, h, z, Nt.Wd.ptr{Nt.Cell.ctor{k, n}, True{}, a, ou})) -> {z == A.Row.tree(A.Sh{k, n, True{}}, w) : Gc.Tree}:
   match x fine h live cells holds:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old} Tuple{+lv, _} +cs hs:
       row.cell(own9, y, layout, q, max, m, r, g, new, old, lv, z, k, n, a, ou, w, cs, row, whole, hs)
 
-def tree.row(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +z: Gc.Tree, +whole: Ss.T(Nd.Is.whole(z)), +v: Nt.Wd, +holds: SsQ.Here.holds(own9, h, z, v), +t: A.Sh, +w: List<&2, Nt.Wd>, +row: A.Row.is(A.Sh.r(t), w), e: Ash.Elem(SsQ.Here.state(own9, h), v, t, w)) -> {z == A.Row.tree(t, w) : Gc.Tree}:
+def tree.row(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +z: Gc.Tree, +whole: Ss.T(Nd.Is.whole(z)), +v: Nt.Wd, +holds: SsQ.Here.holds(own9, h, z, v), +t: A.Sh, +w: List<&2, Nt.Wd>, +row: A.Row.is(A.Sh.r(t), w), e: Ash.Elem(SsQ.Here.state(own9, h), v, t, w)) -> {z == A.Row.tree(t, w) : Gc.Tree}:
   match e:
     case Inl{Tuple{et, ew}}:
       one.eq(own9, z, h, v, holds, t, w, row, et, ew)
