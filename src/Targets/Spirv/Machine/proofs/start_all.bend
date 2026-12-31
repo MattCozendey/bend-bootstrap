@@ -255,7 +255,7 @@ def link.ok(+l: Nat, +two: Nat, +b: Bool, +u: Nat, +w: Nat, +vs: Vals(), +bs: Mm
       Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, U32.add(128, O.Left(Gr.U(two), 5n)), x, rel.word(two)))),
     Sr.when.ok(G.V(G.On()), Sr.Goes.on(), n, ws, bs, (1, on.at(l, two, w, ws, bs, kw)), big(l, two, b, u, w, ws, bs, su, sw, hl, h, Sf.drop(Kf(l, two, w), G.On(), 1, l, two, ws, bs, kw))))
 
-def six.end(+l: Nat, +two: Nat, +b: Bool, +u: Nat, +w: Nat, +vs: Vals(), +us: Vals(), +bs: Mm.Buffers, +su: Se.Small(u), +sw: Se.Small(w), +hl: Li.Le(1n+l, 64n), +h: Rest.ready(l, two, b, u, bs), +hu: Le.Has.all(Ko(l, two, w), us), +ea: {Me.Code.run(Sr.Resume(), Gr.U(l), 0, 0, vs, bs) == Me.Code.run(Six(), Gr.U(l), 0, 0, us, bs) : Maybe<&2, Me.St>}, r: Su.Runs(Six(), Gr.U(l), Su.Off(), l, two, False{}, Sr.Names(Ko(l, two, w)), us, bs)) -> Sm.Ok(Me.Code.run(Sr.S0(), Gr.U(l), 0, 0, vs, bs)):
+def six.end(+l: Nat, +two: Nat, +b: Bool, +u: Nat, +w: Nat, +vs: Vals(), +us: Vals(), +bs: Mm.Buffers, +su: Se.Small(u), +sw: Se.Small(w), +hl: Li.Le(1n+l, 64n), +h: Rest.ready(l, two, b, u, bs), +hu: Le.Has.all(Ko(l, two, w), us), +ea: {Me.Code.run(Sr.Resume(), Gr.U(l), 0, 0, vs, bs) == Me.Code.run(Six(), Gr.U(l), 0, 0, us, bs) : Maybe<&2, Me.St>}, r: Su.Runs(Six(), Gr.U(l), Su.Off(), l, two, Su.Same{}, Sr.Names(Ko(l, two, w)), us, bs)) -> Sm.Ok(Me.Code.run(Sr.S0(), Gr.U(l), 0, 0, vs, bs)):
   (+ws, (+ds, (+e, (+he, (sm, +wr))))) = r
   +eb = {(%wr : {Me.Code.run(Six(), Gr.U(l), 0, 0, us, bs) == Some{Me.St{ws, _}} : Maybe<&2, Me.St>}; e) : {Me.Code.run(Six(), Gr.U(l), 0, 0, us, bs) == Some{Me.St{ws, bs}} : Maybe<&2, Me.St>}}
   +hb = {(%wr : Su.Here(Su.Off(), l, two, ws, _); he) : Su.Here(Su.Off(), l, two, ws, bs)}
@@ -279,7 +279,7 @@ def with.two(+l: Nat, +two: Nat, +w: Nat, +vs: Vals(), +bs: Mm.Buffers, +r: Le.R
 
 def six(+l: Nat, +two: Nat, +b: Bool, +u: Nat, +w: Nat, +vs: Vals(), +us: Vals(), +bs: Mm.Buffers, +su: Se.Small(u), +sw: Se.Small(w), +hl: Li.Le(1n+l, 64n), +h: Rest.ready(l, two, b, u, bs), +ea: {Me.Code.run(Sr.Resume(), Gr.U(l), 0, 0, vs, bs) == Me.Code.run(Six(), Gr.U(l), 0, 0, us, bs) : Maybe<&2, Me.St>}, k: Early(Ko(l, two, w), l, two, us, bs)) -> Sm.Ok(Me.Code.run(Sr.S0(), Gr.U(l), 0, 0, vs, bs)):
   (+he, +hu) = k
-  six.end(l, two, b, u, w, vs, us, bs, su, sw, hl, h, hu, ea, Su.calm(Six(), Gr.U(l), Su.Off(), l, two, False{}, Sr.Names(Ko(l, two, w)), us, bs, he, {==}))
+  six.end(l, two, b, u, w, vs, us, bs, su, sw, hl, h, hu, ea, Su.calm(Six(), Gr.U(l), Su.Off(), l, two, Su.Same{}, Sr.Names(Ko(l, two, w)), us, bs, he, Unit{}, {==}))
 
 def resume(+l: Nat, +two: Nat, +b: Bool, +u: Nat, +w: Nat, +vs: Vals(), +bs: Mm.Buffers, +su: Se.Small(u), +sw: Se.Small(w), +hl: Li.Le(1n+l, 64n), +h: Rest.ready(l, two, b, u, bs), +k: Early(Kb(l, w), l, two, vs, bs), s: Su.Some.of(Me.At(U32, Me.With(U32, vs, Ma.Run(), 0, 1), G.Turns(), 0))) -> Sm.Ok(Me.Code.run(Sr.S0(), Gr.U(l), 0, 0, vs, bs)):
   (+t, +et) = s

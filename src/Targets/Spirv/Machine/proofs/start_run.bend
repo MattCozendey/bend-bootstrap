@@ -350,10 +350,10 @@ def has.same(us: Le.Sets(), +vs: Vals(), +ws: Vals(), h: Le.Has.all(us, vs), s: 
     case Con{Le.Known{+i, +x}, +rest} Tuple{e, es} Tuple{+f, fs}:
       (Equal.trans(Maybe<&2, U32>, Me.At(U32, ws, i, 0), Me.At(U32, vs, i, 0), Some{x}, f, e), has.same(rest, vs, ws, es, fs))
 
-def near.end(+us: Le.Sets(), +l: Nat, +two: Nat, +b: Bool, +u: Nat, +vs: Vals(), +bs: Mm.Buffers, h: Le.Has.all(us, vs), +hu: Sm.Facts(l, two, b, u, bs), r: Su.Runs(Near(), Gr.U(l), Su.On(), l, two, False{}, Names(us), vs, bs)) -> Came(Near(), us, l, two, b, u, vs, bs):
+def near.end(+us: Le.Sets(), +l: Nat, +two: Nat, +b: Bool, +u: Nat, +vs: Vals(), +bs: Mm.Buffers, h: Le.Has.all(us, vs), +hu: Sm.Facts(l, two, b, u, bs), r: Su.Runs(Near(), Gr.U(l), Su.On(), l, two, Su.Same{}, Names(us), vs, bs)) -> Came(Near(), us, l, two, b, u, vs, bs):
   (+ws, (+ds, (+e, (+he, (sm, +wr))))) = r
   (ws, (ds, (e, ((he, has.same(us, vs, ws, h, sm)), (%Equal.sym(Mm.Buffers, ds, bs, wr) : Sm.Facts(l, two, b, u, _); hu)))))
 
 def near(+two: Nat, +b: Bool, +u: Nat, +l: Nat, +w: Nat, +vs: Vals(), +bs: Mm.Buffers, +k: Knows(Kz(l, two, w, Me.Bit(b)), l, two, vs, bs), +hu: Sm.Facts(l, two, b, u, bs)) -> Came(Near(), Kz(l, two, w, Me.Bit(b)), l, two, b, u, vs, bs):
   +us = Kz(l, two, w, Me.Bit(b))
-  near.end(us, l, two, b, u, vs, bs, has.of(us, l, two, vs, bs, k), hu, Su.calm(Near(), Gr.U(l), Su.On(), l, two, False{}, Names(us), vs, bs, here.of(us, l, two, vs, bs, k), {==}))
+  near.end(us, l, two, b, u, vs, bs, has.of(us, l, two, vs, bs, k), hu, Su.calm(Near(), Gr.U(l), Su.On(), l, two, Su.Same{}, Names(us), vs, bs, here.of(us, l, two, vs, bs, k), Unit{}, {==}))
