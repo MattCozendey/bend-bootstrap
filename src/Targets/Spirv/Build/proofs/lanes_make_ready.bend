@@ -52,8 +52,6 @@ import ./lanes_fresh.bend as Fr
 import ./lanes_holds.bend as H
 import ./lanes_apart.bend as Ap
 import ../../tuning.bend as Tu
-import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
-import ../../../../Compiler/Runtime/proofs/arr_spec.bend as Ab
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Shared/proofs/u32.bend as U321
 import ./lanes_clean_code.bend as Cc
