@@ -218,13 +218,17 @@ def Links.miss(ls: List<&2, U32>) -> Data:
     case Con{+i, rest}:
       Gc.And({Told.has(Told.links(), i) == False{} : Bool}, Links.miss(rest))
 
-# they are in the slice, and none is the epoch
+# the words of a lane that others read also after its turn: the epoch and its boards
+def Shared.links() -> List<&2, U32>:
+  [47, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118]
+
+# they are in the slice, and none is one of these
 def Links.fine(ls: List<&2, U32>) -> Data:
   match ls:
     case Nil{}:
       Unit
     case Con{+i, rest}:
-      Gc.And(Gc.And(Gc.Le(1n+U32.to_nat(i), 128n), {U32.is_eq(i, G.At.epoch()) == False{} : Bool}), Links.fine(rest))
+      Gc.And(Gc.And(Gc.Le(1n+U32.to_nat(i), 128n), {Told.has(Shared.links(), i) == False{} : Bool}), Links.fine(rest))
 
 # the space of the first lane ends in the memory. For another lane this follows, as its space is before the old one of the first
 def Ends.right(l: Nat, +g: N.Prog, +cs2: S.Cells, +w: Mm.Buffers) -> Data:
@@ -245,6 +249,14 @@ def Step(+g: N.Prog, +l: Nat, +rs: Recs(), +ls: List<&2, U32>, +gone: Spots(), +
 # Holes
 # -----
 
+# the lane that has the task. A program that is parked is of the first lane: when this has the turn, its owner says the clause again
+def Hand.lanes(h: S.Hand) -> Nats():
+  match h:
+    case S.Hand.parks{}:
+      [0n]
+    case h:
+      S.Hand.lane(h)
+
 def Hand.not(ls: Nats(), +l: Nat) -> Bool:
   Bool.not(S.Nats.has(ls, l))
 
@@ -255,7 +267,7 @@ def Tasks.but(ts: Tasks(), +l: Nat) -> Tasks():
       Nil{}
     case Con{S.Task{own, +h, p, es}, rest}:
       +r = Tasks.but(rest, l)
-      Bool.pick(Tasks(), Hand.not(S.Hand.lane(h), l), Con{S.Task{own, h, p, es}, r}, r)
+      Bool.pick(Tasks(), Hand.not(Hand.lanes(h), l), Con{S.Task{own, h, p, es}, r}, r)
 
 # the clause of N.Lanes.now on the lane 1 + l
 def Own.lane(+t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: Tasks(), +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32, +l: Nat) -> Data:
@@ -269,3 +281,7 @@ def Lanes.but(k: Nat, +l: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: Ta
       Unit
     case 1n++i:
       Gc.And(Gc.Alt({1n+i == l : Nat}, Own.lane(t, g, e, o, ts, said, cs, bs, p, n, c, i)), Lanes.but(i, l, t, g, e, o, ts, said, cs, bs, p, n, c))
+
+# The first lane may be on its way back to the checkpoint (N.Lane.comes), and then it reads all of the memory. So another lane either writes no memory in its turn, or there are many lanes, and then nobody is on that way
+def Back.fine(+l: Nat, +g: N.Prog, +rs: Recs(), +gone: Spots(), +cs: S.Cells, +u: Mm.Buffers) -> Data:
+  Gc.Alt({l == 0n : Nat}, Gc.Alt(Gc.And({rs == Nil{} : Recs()}, Gc.And({gone == Nil{} : Spots()}, {Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)) == Nil{} : Spots()})), S.Link.is(u, N.Prog.two(g), G.At.mode(), G.Mode.many())))
