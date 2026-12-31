@@ -258,6 +258,6 @@ def ends(+a: Nat, +c: U32) -> {U32.add(Cd.Low8(a), O.Left(Gr.U(N.Piece.pages(c))
   %low8(a) : {U32.add(_, S.Bytes(Words(c))) == S.Bytes(Nat.add(Words(c), a)) : U32}
   Mn.bytes.add(a, Words(c))
 
-# one piece of the class 3, from the page 33 on: its lane reads the byte 17301504
-def real() -> Gc.And(Small(33, 1, 3), {Y.Low(Word.of(33, 1, 3), 1, 8) == 17301504 : U32}):
+# one piece of the class 3, from the page 33 on: its lane reads the byte 2162688
+def real() -> Gc.And(Small(33, 1, 3), {Y.Low(Word.of(33, 1, 3), 1, 8) == 2162688 : U32}):
   (({==}, ({==}, Inr{Inr{Inr{{==}}}})), {==})
