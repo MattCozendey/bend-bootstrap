@@ -176,6 +176,11 @@ def Inv(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +
 def Inv5(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers) -> Data:
   K.P2(Inv(n, top, two, s, vs, cs, bank, m), Ov.Reads(m, 0, 5, 0))
 
+# the size of the frames as the code has it
+def inv.r4(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers, h: Inv(n, top, two, s, vs, cs, bank, m)) -> Ov.Reads(m, 3, 4, two):
+  ((_, (_, (_, r4))), _) = h
+  r4
+
 # Writes beyond the live locals preserve the machine state and word 5.
 def r5.put.ctl(+m: Mm.Buffers, +k: Nat, +l0: U32, +h0: U32, +m2: Mm.Buffers,
   +p: W.Put(m, 0, St.At(k), l0, h0, m2), +hk: {N.fits(Nu.n31(), k) == True{} : Bool}, +hge: Li.Le(6n, k), r5: Ov.Reads(m, 0, 5, 0)) -> Ov.Reads(m2, 0, 5, 0):

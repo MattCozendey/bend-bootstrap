@@ -11,6 +11,7 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Machine/proofs/fetch.bend as F
 import ../../Machine/proofs/may.bend as My
+import ../../Machine/proofs/step.bend as S
 import ./state.bend as St
 import ./frames.bend as Fr
 import ./writes.bend as Wr
@@ -143,3 +144,44 @@ def puts(+m: Mm.Buffers, +top: Nat, +two: U32, +q: Nat, +r4: F.At(m, 3, 4, two),
     write(two, U32.add(St.At(q), 1), K.and.r(My.Reads(St.At(q)), My.Reads(U32.add(St.At(q), 1)), r), My.or.r(U32.is_lt(U32.add(St.At(q), 1), 128), U32.is_lt(U32.add(St.At(q), 1), My.End(two)),
       (%Equal.sym(U32, My.End(two), Gr.U(Nat.double(e)), et) : My.Yes(U32.is_lt(U32.add(St.At(q), 1), _)); %Equal.sym(U32, U32.add(St.At(q), 1), Gr.U(1n+Nat.double(q)), St.at.next.u(q)) : My.Yes(U32.is_lt(_, Gr.U(Nat.double(e))));
        Nu.lt.yes(1n+Nat.double(q), Nat.double(e), Q.fits.bit(True{}, q, Nms.n31(), f31), f32e, Li.le([q, e], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.a{Li.E.k{2n}, Li.E.d{Li.E.v{0n}}}, Li.E.d{Li.E.v{1n}}, (g, (g, Unit{})), {==}))))))
+
+# A frame of the program
+# ----------------------
+
+def local.in(+m: Mm.Buffers, +top: Nat, +sp: Nat, +bank: Bool, +j: Nat, +hr: Fr.Room(m, top), +hsp: Li.Le(1n+sp, Nms.n16()), +hj: Li.Le(1n+j, top)) -> My.Yes(My.Loads(St.At(Nat.add(Fr.Fp(sp, top, bank), j)))):
+  +q = Nat.add(Fr.Fp(sp, top, bank), j)
+  loads(q, Fr.room.fits(m, top, q, hr, Fr.local.lt.end(sp, top, bank, j, hsp, hj)),
+    Li.le([Fr.Fp(sp, top, bank), j], [Li.Two{Li.E.k{Nms.n64()}, Li.E.v{0n}}], Li.E.k{25n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==}))
+
+# the local j may be read
+def local.loads(+m: Mm.Buffers, +top: Nat, +sp: Nat, +bank: Bool, +j: Nat, +hr: Fr.Room(m, top), +hsp: Li.Le(1n+sp, Nms.n16()), +hj: Li.Le(1n+j, top)) -> My.Yes(My.Loads(St.At(Nat.add(j, Fr.Fp(sp, top, bank))))):
+  %K.add.comm(Fr.Fp(sp, top, bank), j) : My.Yes(My.Loads(St.At(_)))
+  local.in(m, top, sp, bank, j, hr, hsp, hj)
+
+# and written
+def local.puts(+m: Mm.Buffers, +top: Nat, +two: U32, +sp: Nat, +bank: Bool, +d: Nat, +r4: F.At(m, 3, 4, two), +hr: Fr.Room(m, top), +hsp: Li.Le(1n+sp, Nms.n16()), +hd: Li.Le(1n+d, top)) -> My.Yes(My.Puts(two, S.Place(U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(d)))):
+  %St.at.place(Fr.Fp(sp, top, bank), d) : My.Yes(My.Puts(two, _))
+  puts(m, top, two, Nat.add(Fr.Fp(sp, top, bank), d), r4, hr,
+    Li.le([Fr.Fp(sp, top, bank), d], [Li.Two{Li.E.k{Nms.n64()}, Li.E.v{0n}}], Li.E.k{25n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==}),
+    Fr.local.lt.end(sp, top, bank, d, hsp, hd))
+
+# the other frame of the same depth
+def alt.puts(+m: Mm.Buffers, +top: Nat, +two: U32, +sp: Nat, bank: Bool, +d: Nat, +r4: F.At(m, 3, 4, two), +hr: Fr.Room(m, top), +hsp: Li.Le(1n+sp, Nms.n16()), +hd: Li.Le(1n+d, top)) -> My.Yes(My.Puts(two, S.Place(U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(d)))):
+  match bank:
+    case False{}:
+      local.puts(m, top, two, sp, True{}, d, r4, hr, hsp, hd)
+    case True{}:
+      local.puts(m, top, two, sp, False{}, d, r4, hr, hsp, hd)
+
+# the register k of 8
+def reg.loads(+k: Nat, +hk: Li.Le(1n+k, 8n)) -> My.Yes(My.Loads(St.At(Nat.add(k, 8n)))):
+  loads.low(Nat.add(k, 8n), Li.le([k], [], Li.E.k{2n}, Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Unit{}, {==}),
+    Li.le([k], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{8n}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.k{8n}}}, Li.E.k{23n}, (hk, Unit{}), {==}))
+
+# the call sp that has not returned
+def saved.loads(+sp: Nat, +hsp: Li.Le(1n+sp, Nms.n16())) -> My.Yes(My.Loads(St.At(Nat.add(Nms.n32(), sp)))):
+  loads(Nat.add(Nms.n32(), sp), N.fits.le(Nms.n31(), Nat.add(Nms.n32(), sp), Nms.n64(), Li.le([sp], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nms.n16()}}], Li.E.a{Li.E.k{Nms.n32()}, Li.E.v{0n}}, Li.E.k{Nms.n64()}, (hsp, Unit{}), {==}), {==}),
+    Li.le([sp], [], Li.E.k{25n}, Li.E.a{Li.E.k{Nms.n32()}, Li.E.v{0n}}, Unit{}, {==}))
+
+def saved.puts(+two: U32, +sp: Nat, +hsp: Li.Le(1n+sp, Nms.n16())) -> My.Yes(My.Puts(two, St.At(Nat.add(Nms.n32(), sp)))):
+  puts.low(two, Nat.add(Nms.n32(), sp), saved.loads(sp, hsp), Li.le([sp], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nms.n16()}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.k{Nms.n32()}, Li.E.v{0n}}}, Li.E.k{Nms.n64()}, (hsp, Unit{}), {==}))

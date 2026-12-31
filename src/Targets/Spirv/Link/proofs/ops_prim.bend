@@ -315,8 +315,8 @@ def word.nat.resize(+k: Nat, +w: Word(k), hk: {Nat.is_le(k, Nu.n32()) == True{} 
 
 # Float helpers
 def flo.turn(+o: F32.Flo, +xl: U32, +xh: U32, +yl: U32, +yh: U32) -> Ob.OpTurn(Ma.Op.flo{o}, xl, xh, yl, yh, Lw.Bits(o, xl, yl), xh):
-  +two => +pc => +fp => +alt => +sp => +acc => +e => +d => +m => +m2 => ins => hw =>
-    Fp.flo(o)(two)(pc)(fp)(alt)(sp)(acc)(e)(d)(xl)(xh)(yl)(yh)(m)(m2)(ins)(hw)
+  +two => +pc => +fp => +alt => +sp => +acc => +e => +d => +m => +m2 => ins => hw => +pl =>
+    Fp.flo(o)(two)(pc)(fp)(alt)(sp)(acc)(e)(d)(xl)(xh)(yl)(yh)(m)(m2)(ins)(hw)(pl)
 
 def flo.unary.ign(o: F32.Flo, +a: Word(Nu.n32()), +b: Word(Nu.n32()), h: {F32.Flo.is_two(o) == False{} : Bool}) ->
   {F32.Flo.run(o, a, b) == F32.Flo.run(o, a, a) : Word(Nu.n32())}:
