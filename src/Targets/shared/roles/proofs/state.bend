@@ -361,7 +361,7 @@ def Main.cuts(r: Role, +run: Ro.Run, +p: Place, +v: Fl.Val, +y: Fl.Val, +f: Fl.F
 
 # why a step ended
 type Rest is Data:
-  # nothing ran yet. Role.starts has this state, and Main.rests never
+  # nothing ran yet. Role.starts has this state, and Main.between never
   Rest.new{}
   # with the offer of the frame on top: the call c goes on
   Rest.offered{c: Ss.Call}
@@ -369,6 +369,13 @@ type Rest is Data:
   Rest.waits{v: Fl.Val}
   # with a request: the function k takes the response
   Rest.asked{k: Fl.Val}
+
+def Rest.is_new(s: Rest) -> Bool:
+  match s:
+    case Rest.new{}:
+      True{}
+    case _:
+      False{}
 
 def Rest.number(s: Rest) -> Nat:
   match s:
@@ -505,6 +512,10 @@ def Main.rests(r: Role, +run: Ro.Run, +t: Ro.Talk, +p: Place, +s: Rest, +rs: Lis
       Gc.And(Main.talk(t, s, p, rs), Gc.And(Rest.is_at(s, run, p, rs), Gc.And(Gc.And(Rest.fine(b, s, rs), Rows.fine(cs, run, rs)), Gc.And(Main.keeps(Role{x, gs, b, sl, cs, q}, rs, t, h),
         Gc.And(Low.at(h, Ma.Rest.at(), Rest.number(s)), Gc.And(Ss.Here.live(x, h), Next.holds(h, Rest.tree(b, s, rs))))))))
 
+# the same after a step: one ran, so its end is there
+def Main.between(r: Role, +run: Ro.Run, +t: Ro.Talk, +p: Place, +s: Rest, +rs: List<&2, Row>, +h: Ss.Here) -> Data:
+  Gc.And({Rest.is_new(s) == False{} : Bool}, Main.rests(r, run, t, p, s, rs, h))
+
 def Talk.first(run: Ro.Run, +main: Bool, +t: Ro.Talk) -> Data:
   match run:
     case Ro.Run{_, _, _, rs}:
@@ -518,7 +529,7 @@ def Role.starts(+y: Rt.Layout, +max: Nat, +main: Bool, +run: Ro.Run, +t: Ro.Talk
 def Main.state(+y: Rt.Layout, +r: Role, +run: Ro.Run, +t: Ro.Talk, +st: Nt.State) -> Type:
   Either<Role.starts(y, Ss.Fix.max(Role.fix(r)), True{}, run, t, st),
     Sigma<Place, p => Sigma<Rest, s => Sigma<List<&2, Row>, rs => Sigma<Ss.Here, h =>
-      {st == Ss.Here.state(h) : Nt.State} & Main.rests(r, run, t, p, s, rs, h) & Th.Mines.right(run, Rows.mines(rs))>>>>>
+      {st == Ss.Here.state(h) : Nt.State} & Main.between(r, run, t, p, s, rs, h) & Th.Mines.right(run, Rows.mines(rs))>>>>>
 
 # A helper
 # --------
