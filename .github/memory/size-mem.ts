@@ -41,7 +41,11 @@ const close = (input: Buffer): Buffer => {
 };
 const module = new WebAssembly.Module(readFileSync("bin/front.wasm"));
 const [command, ...files] = process.argv.slice(2);
-for (const file of files) {
+// WITH=a,b: these files go with each root, for templates that need a user ("no term was found for the type of ..~..")
+const { writeFileSync, rmSync } = require("node:fs");
+for (const root of files) {
+  const file = process.env.WITH ? "src/zz_with.bend" : root;
+  if (process.env.WITH) writeFileSync(file, `import Base\n${[root, ...process.env.WITH.split(",")].map((f, i) => `import ./${f.replace(/^src\//, "")} as Z${i}`).join("\n")}\n\ndef zz_with() -> Nat:\n  0n\n`);
   const { memory, alloc, run } = new WebAssembly.Instance(module, {}).exports as any;
   const input = process.env.OPEN === "1" ? close(getSources(command, file)) : getSources(command, file);
   const at = alloc(input.length) >>> 0;
@@ -54,5 +58,6 @@ for (const file of files) {
   const [from, size] = code === 0 ? [view.getUint32(0, true), view.getUint32(4, true)] : [0, 0];
   const text = Buffer.from(new Uint8Array(memory.buffer, from, Math.min(size, 200))).toString("latin1");
   const words = text.startsWith("Error") ? text.replace(/[^ -~]/g, ".") : "";
-  console.log(`${file} ${command} code ${code} source ${input.length} compact ${size} memory ${memory.buffer.byteLength} (start ${first}) in ${ms} ms ${words}`);
+  console.log(`${root} ${command} code ${code} source ${input.length} compact ${size} memory ${memory.buffer.byteLength} (start ${first}) in ${ms} ms ${words}`);
 }
+rmSync("src/zz_with.bend", { force: true });
