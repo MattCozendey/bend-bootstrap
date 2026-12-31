@@ -1,0 +1,35 @@
+STATE of the track simfacts (branch wip/simfacts), 31 December 21:23 UTC. Base: wip/lanesbase 2415c22c4 is merged. B/ = src/Targets/Spirv/Build/proofs/, M/ = src/Targets/Spirv/Machine/proofs/
+GOAL. Boots (B/lanes_boots.bend) is the state from the start of the program to its first call. My law is Turn.law of Boots: one dispatch of all
+ lanes keeps Boots with fewer steps left, or gives N.State (B/lanes_now.bend), or the turn is over. B/lanes_boots_turn.bend proves it from:
+ First.law  the first lane, alone: a shorter Road and B.Mid, or the call came and N.Mid. It also leaves M.Fits
+ Apart.law  what all lanes touch in such a dispatch is apart (Or.Apart of M/together_order.bend)
+ Word.law   no lane writes the word 1 of control
+ Over.law   N.State with the question of the host: it goes on with a question for pages or none, or the turn is over
+DONE, each a small book of its own, found / 0 refused, on the base above
+ lanes_boots_turn 6644 (Turn.law from those four), lanes_boots_loop 2390 (all turns of a dispatch), lanes_idle_law 4603 (a lane without work),
+ lanes_idle_quiet 3836, lanes_boots_question 1924, lanes_boots_kept 2515, lanes_boots_act 1123, lanes_boots_host 2641, lanes_boots_real 2591,
+ lanes_solo_real 2440, lanes_boots_decide 1876, lanes_boots_deal 1406, lanes_boots_mid 1907, lanes_boots_road 1814
+ the end of the first lane: lanes_boots_end 1867, lanes_boots_close 1948, lanes_boots_halt 3168
+ Before the merge 0 refused, now refused by ONE cause (Ins of lanes_idle_apart.bend has one more part, Fair): lanes_boots_first 2826
+ (after of lanes_boots_given), lanes_boots_begin 1858 (hears of lanes_boots_words). Repair these two first.
+OPEN
+ First.law, three parts of four are there: the start (opened of lanes_boots_first), the turns (turns of lanes_boots_loop), the words after the end
+  (lanes_boots_halt). Left: put them together to B.Mid and M.Fits, and the case in which the call comes.
+ Apart.law, Word.law: nothing but InOrder / module of lanes_boots_deal.bend (track lanesorder) to start from.
+ Over.law: the status 6 (a jump with a wrong number of words) can come in the first lane's own call. lanescells: then the premise is Is.over(a) or
+  Stuck(g, s) of lanes_boots.bend, and Ends of lanes_over.bend gets a third case. Owner of the proof: who has the jump (simsteps, Ss.Ends.wrong).
+ lanes_solo_state (state) and M/group_ok (ok.after, a limit of the core) are refused on the base; not looked at yet. both_act makes no book.
+NEXT
+ 1. Take B/lanes_boots.bend from wip/lanesorder by path: Turned and Looked say now that the words 1 and 2 stay (Host.stay). Judge loop, near, at.
+ 2. A new file lanes_boots_mids.bend: B.Mid after the end. Root by now.of, quiet.end, body of lanes_boots_halt; the other lanes by lanes and boards
+    of lanes_boots_mid; the banks by banks there and turned.from of lanes_boots_halt; the room by room.shape of lanes_boots_close. M.Fits with Host.stay;
+    that buffer 3 stays comes from the code (no Put to buffer 3).
+ 3. The call: from B.Arrives build L.Works of lanes_lane.bend, then walk and ended of lanes_lane_proof.bend give N.Mid(t, 1n, w0, ..).
+TRAPS
+ Spares(Group.pass / Group.end, k) is False (switch, Drops): use their pieces. The word 42 is written by the end: stays.old.
+ A pattern variable with the name of a parameter gives "its body has not the type". `is` is a keyword. {==} sticks on Le(1n, 1n+q): K.le.add(1n, q).
+ "the kernel cannot say this program" with a clean preflight: an argument has an old shape; cut the file from its end to find the def.
+ Do not write whole books. Only our solver judges. No verdict line is no pass.
+HOW. bash .cache/tools/ask2.sh is not in the repo. It does: preflight.ts FILE; shake.ts (the book of what FILE reaches, laws with proofs);
+ UNCHECKED=1 bun tools/compile.ts ROOT OUT.bendtt; PROGRAM=bin/solver.wasm bun src/Solver/scripts/solve.ts OUT.bendtt ask. Of the repo itself:
+ bun run solvercheck FILE.bend ..   (AGENTS.md 2.1.6). Read the last line: "N found, 0 refused, 0 unknown".
