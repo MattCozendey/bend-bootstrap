@@ -263,6 +263,7 @@ import ./Targets/Spirv/Build/proofs/lanes_halt_ground.bend as LanesHaltGround
 import ./Targets/Spirv/Build/proofs/lanes_halt_gaps.bend as LanesHaltGaps
 import ./Targets/Spirv/Build/proofs/lanes_halt_pieces.bend as LanesHaltPieces
 import ./Targets/Spirv/Build/proofs/lanes_halt_start.bend as LanesHaltStart
+import ./Targets/Spirv/Build/proofs/lanes_halt_numbers.bend as LanesHaltNumbers
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath
