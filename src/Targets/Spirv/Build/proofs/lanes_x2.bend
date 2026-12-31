@@ -105,9 +105,9 @@ def Fixed.blocks(z: Fixed) -> S.Blocks():
 # ------------------
 
 # Br.Says says how far the first lane is with the host. gives: the turn ended with y, and the host does not have it yet. wants: the host has it, or there was no turn yet, and the program asks for the input or the
-# next response. has: it took that, and is on its way to the first call. k: so many steps of Br.Road are left. c: at most so many dispatches until the turn is over, when that is known
+# next response. has: it took that, and is on its way to the first call. k: so many steps of Br.Road are left. In the first module c is how many dispatches the whole rest takes if it stays there for ever. In works c: at most so many dispatches until the turn is over, when that is known
 type Place is Data:
-  Place.first{o: Br.Says, k: Nat}
+  Place.first{o: Br.Says, k: Nat, c: Maybe<&2, Nat>}
   Place.boots{o: Br.Says, k: Nat}
   Place.works{c: Maybe<&2, Nat>}
 
@@ -175,7 +175,7 @@ def Where(+z: Fixed, w: Pos) -> Data:
   match w:
     case Pos{at, +t, +n, +us, +asked, +k, +j, +s, +xs, +qs, _, _, _, _}:
       match at:
-        case Place.first{o, _}:
+        case Place.first{o, _, _}:
           Says.where(o, z, t, n, us, asked, k, j, s, xs, qs)
         case Place.boots{o, _}:
           Says.where(o, z, t, n, us, asked, k, j, s, xs, qs)
@@ -204,7 +204,7 @@ def Fixed.fine(+z: Fixed) -> Data:
   Gc.And({Fs.Prog.blocks(Run.q(Fixed.run(z))) == Fixed.blocks(z) : S.Blocks()}, Gc.And(S.Yes(U32.is_lt(Fixed.most(z), 65536)), Gc.And(Gc.Le(Fixed.two(z), 256n), Program(z))))
 
 # STAND-IN for the state of the first module between two dispatches (lanesorder). said: the host has answered
-def First(said: Bool, k: Nat, +d: Br.Driver, o: Br.Says, +z: Fixed, +s: Fl.Step, +xs: Bs(), +bs: Mm.Buffers) -> Type:
+def First(said: Bool, k: Nat, c: Maybe<&2, Nat>, +d: Br.Driver, o: Br.Says, +z: Fixed, +s: Fl.Step, +xs: Bs(), +bs: Mm.Buffers) -> Type:
   Unit
 
 # STAND-IN for the text of codec (handover/lanes-memory.txt): what holds of the memory when the driver is free, so that no status 5 comes
@@ -263,7 +263,7 @@ def Pos.few(w: Pos) -> Data:
 # which module runs next
 def Place.module(p: Place) -> U32:
   match p:
-    case Place.first{_, _}:
+    case Place.first{_, _, _}:
       0
     case _:
       1
@@ -325,8 +325,8 @@ def Rest.boots(o: Br.Says, xs: Bs(), +z: Fixed, +s: Fl.Step, +r: Nat) -> Data:
 
 def Counts.place(p: Place, +z: Fixed, +s: Fl.Step, +xs: Bs(), +n: Nat) -> Data:
   match p:
-    case Place.first{+o, +k}:
-      Hp.Ex(Nat, r => Gc.And(Lo.Le(Nat.add(k, r), n), Rest.boots(o, xs, z, s, r)))
+    case Place.first{+o, +k, +c}:
+      Gc.And(Hp.Ex(Nat, r => Gc.And(Lo.Le(Nat.add(k, r), n), Rest.boots(o, xs, z, s, r))), Hp.Ex(Nat, a => Gc.And({c == Some{a} : Maybe<&2, Nat>}, Lo.Le(Nat.add(k, a), n))))
     case Place.boots{+o, +k}:
       Hp.Ex(Nat, r => Gc.And(Lo.Le(Nat.add(k, r), n), Rest.boots(o, xs, z, s, r)))
     case Place.works{+c0}:
@@ -365,8 +365,8 @@ def Free.fit(free: Bool, +xs: Bs()) -> Data:
 
 def Place.holds(p: Place, said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Type:
   match p:
-    case Place.first{o, k}:
-      First(said, k, Fixed.driver(z), o, z, Pos.s(w), Pos.xs(w), bs)
+    case Place.first{o, k, c}:
+      First(said, k, c, Fixed.driver(z), o, z, Pos.s(w), Pos.xs(w), bs)
     case Place.boots{+o, +k}:
       Br.Boots(said, k, Fixed.driver(z), o, Pos.turn(z, w), Pos.xs(w), bs) & Sized(Fixed.two(z), Fixed.most(z), Mm.Buffers.settle(bs))
     case Place.works{+c}:
@@ -432,6 +432,13 @@ def Hosted(+z: Fixed, +w: Pos, +y: Sv.Spirv.Next) -> Type:
   Sigma<Oc.Outcome, o => {y == Sv.Spirv.Next.end{o} : Sv.Spirv.Next} & R.Good(Fixed.run(z), o)> |
     Sigma<Pos, v => Gc.And({Pos.left(v) == Pos.left(w) : Maybe<&2, Nat>}, {Lo.Next.is_go(y) == True{} : Bool}) & Sigma<List<&2, Nat>, order => Sigma<Rounds(), ts => Sigma<Grows(), gs => Sigma<Mm.Buffers, bs => Ready(z, v, order, ts, gs, bs, y)>>>>>
 
+def Good(+z: Fixed, +o: Oc.Outcome) -> Type:
+  R.Good(Fixed.run(z), o)
+
+# or the first module goes on alone for ever, as the host has no memory for more lanes: then the proof for one lane says all of it. It takes as many dispatches as are left
+def Hosted.any(+z: Fixed, +w: Pos, +y: Sv.Spirv.Next) -> Type:
+  Either<Hosted(z, w, y), Lo.Known(~Fixed, ~Pos, ~Left, ~Good, z, Fixed.host(z), Fixed.b(z), w, y)>
+
 # LAW: the host after a dispatch, in each of the three places
 def Host.law() -> Type:
-  @+z: Fixed -> @+w: Pos -> @+order: List<&2, Nat> -> @+ts: Rounds() -> @+gs: Grows() -> @+ds: Mm.Buffers -> Grants(Run.free(Fixed.run(z)), gs) -> Held(False{}, z, w, Mm.Buffers.settle(ds)) -> Hosted(z, w, Serves(z, w, order, ts, gs, ds))
+  @+z: Fixed -> @+w: Pos -> @+order: List<&2, Nat> -> @+ts: Rounds() -> @+gs: Grows() -> @+ds: Mm.Buffers -> Grants(Run.free(Fixed.run(z)), gs) -> Held(False{}, z, w, Mm.Buffers.settle(ds)) -> Hosted.any(z, w, Serves(z, w, order, ts, gs, ds))

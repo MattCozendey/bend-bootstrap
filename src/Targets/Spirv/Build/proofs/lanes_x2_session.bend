@@ -113,7 +113,7 @@ def starts(+z: X.Fixed, w: X.Pos, h: X.Where(z, w)) -> Starts(z, X.Pos.s(w)):
   match w:
     case X.Pos{at, +t, +n, +us, +asked, +k, +j, +s, +xs, +qs, _, _, _, _}:
       match at:
-        case X.Place.first{+o, _}:
+        case X.Place.first{+o, _, _}:
           starts.says(o, z, t, n, us, asked, k, j, s, xs, qs, h)
         case X.Place.boots{+o, _}:
           starts.says(o, z, t, n, us, asked, k, j, s, xs, qs, h)
