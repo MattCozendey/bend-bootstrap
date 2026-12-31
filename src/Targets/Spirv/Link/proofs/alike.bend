@@ -45,12 +45,16 @@ def at.at(ms: Re.Marks(), +f: Nt.Fn, +g: Nt.Fn) -> {Re.Marks.at(Re.Marks.at(ms, 
     case Con{Re.Mark.at{_}, _}: {==}
     case Con{Re.Mark{_, _, _, _}, _}: {==}
 
-def bits.of(ms: Re.Marks(), +c: Nt.Fn, +f: Nt.Fn) -> {Re.Marks.bits(ms, c, f) == Re.Marks.bits(Marks.all(ms), c, f) : U32}:
+def find.of(ms: Re.Marks(), +c: Nt.Fn, +f: Nt.Fn, +o: U32) -> {Re.Marks.find(ms, c, f, o) == Re.Marks.find(Marks.all(ms), c, f, o) : U32}:
   match ms:
     case Nil{}: {==}
-    case Con{Re.Mark.at{_}, rest}: bits.of(rest, c, f)
+    case Con{Re.Mark.at{_}, rest}: find.of(rest, c, f, o)
     case Con{Re.Mark{+d, +g, +a, +b}, +rest}:
-      Equal.cong(U32, U32, v => Bool.pick(U32, Bool.and(Nt.Fn.is_eq(d, c), Nt.Fn.is_eq(g, f)), Re.Bits(a, b), v), Re.Marks.bits(rest, c, f), Re.Marks.bits(Marks.all(rest), c, f), bits.of(rest, c, f))
+      +o2 = Bool.pick(U32, Nt.Fn.is_eq(g, f), Re.Bits(a, b), o)
+      Equal.cong(U32, U32, v => Bool.pick(U32, Bool.and(Nt.Fn.is_eq(d, c), Nt.Fn.is_eq(g, f)), Re.Bits(a, b), v), Re.Marks.find(rest, c, f, o2), Re.Marks.find(Marks.all(rest), c, f, o2), find.of(rest, c, f, o2))
+
+def bits.of(ms: Re.Marks(), +c: Nt.Fn, +f: Nt.Fn) -> {Re.Marks.bits(ms, c, f) == Re.Marks.bits(Marks.all(ms), c, f) : U32}:
+  find.of(ms, c, f, 0)
 
 def bits.like(+ms: Re.Marks(), +m2: Re.Marks(), e: Like(ms, m2), +c: Nt.Fn, +f: Nt.Fn) -> {Re.Marks.bits(ms, c, f) == Re.Marks.bits(m2, c, f) : U32}:
   Equal.trans(U32, Re.Marks.bits(ms, c, f), Re.Marks.bits(Marks.all(ms), c, f), Re.Marks.bits(m2, c, f), bits.of(ms, c, f),

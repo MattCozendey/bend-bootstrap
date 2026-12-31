@@ -45,3 +45,26 @@ def first(s: L.Side, -x: L.Wait, -m: L.Marks(), -f: L.Us(), -j: U32) -> {I.has(L
   match s:
     case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       {==}
+
+# The step is taken in, and nothing is waited for
+# -----------------------------------------------
+
+def quit.runs(s: L.Side) -> {L.Side.runs(L.Side.with_wait(L.Side.with_runs(s, False{}), L.Wait.none{})) == False{} : Bool}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def quit.names(s: L.Side, -j: U32) -> {I.has(I.Wait.names(L.Side.wait(L.Side.with_wait(L.Side.with_runs(s, False{}), L.Wait.none{}))), j) == False{} : Bool}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def quit.wakes(s: L.Side, -j: U32) -> {I.has(I.Wait.wakes(L.Side.wait(L.Side.with_wait(L.Side.with_runs(s, False{}), L.Wait.none{}))), j) == False{} : Bool}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
+
+def quit.user(s: L.Side) -> {I.is_user(L.Side.wait(L.Side.with_wait(L.Side.with_runs(s, False{}), L.Wait.none{}))) == False{} : Bool}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}

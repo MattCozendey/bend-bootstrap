@@ -186,7 +186,7 @@ def start.of(+f: R.Fix, +fl: S.Fine(taken(f)), +aw: R.Awake(R.Fix.l0(taken(f)), 
 # LAW: the pair takes the step of w in
 def start(+f: R.Fix, +hm: Rc.Mains(f), hs: Tl.Stands(f), hr: Tl.Ran(f), tk: Tk.Tokens(R.Fix.r(f), R.Fix.l0(f), R.Fix.d(f))) -> Started(f):
   match hs hr:
-    case Tuple{Tuple{+old, r}, Tuple{+hb, Tuple{_, ht}}} Tuple{_, Tuple{_, Tuple{+hd, Tuple{_, Tuple{+hu, _}}}}}:
+    case Tuple{Tuple{+old, r}, Tuple{+hb, Tuple{_, ht}}} Tuple{_, Tuple{+hd, Tuple{_, Tuple{+hu, _}}}}:
       +l = {R.Fix.l0(f) : L.Link}
       +w = {R.Fix.w(f) : L.Who}
       +d = {R.Fix.d(f) : I.Items()}

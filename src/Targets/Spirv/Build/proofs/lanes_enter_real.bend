@@ -78,9 +78,9 @@ def memory() -> Lw.Words(Mem(), Names(), Nre.Marks(), Buffers(), 1, 0n):
   +rec = {[Nre.Ptr(32n)] : List<&2, Nt.Wd>}
   +tail = {Con{Nre.Head(), Con{Nre.Ptr(2n), Nre.Fill(6n, rec)}} : List<&2, Nt.Wd>}
   fill(2n, 0n, Con{Nre.Bottom(), Con{Nt.Wd.none{}, Nre.Fill(28n, tail)}}, {==},
-    ((Lo(Nre.Bottom()), (Hi(Nre.Bottom()), ((False{}, (False{}, ({==}, (({==}, {==}), ({==}, {==}))))), ({==}, {==})))), ((Lo(Nt.Wd.none{}), (Hi(Nt.Wd.none{}), ((({==}, Unit{}), ({==}, {==})), ({==}, {==})))),
+    ((Lo(Nre.Bottom()), (Hi(Nre.Bottom()), ((Nt.Fn.rt{0n}, (({==}, {==}), ({==}, {==}))), ({==}, {==})))), ((Lo(Nt.Wd.none{}), (Hi(Nt.Wd.none{}), ((({==}, Unit{}), ({==}, {==})), ({==}, {==})))),
       fill(28n, 4n, tail, {==},
-        ((At(), (18305, ((True{}, (False{}, ({==}, (({==}, {==}), ({==}, {==}))))), ({==}, {==})))), ((16, (Hi(Nre.Ptr(2n)), ((({==}, Unit{}), ({==}, {==})), ({==}, {==})))),
+        ((At(), (18305, ((Nt.Fn.rt{0n}, (({==}, {==}), ({==}, {==}))), ({==}, {==})))), ((16, (Hi(Nre.Ptr(2n)), ((({==}, Unit{}), ({==}, {==})), ({==}, {==})))),
           fill(6n, 34n, rec, {==}, ((256, (Hi(Nre.Ptr(32n)), ((({==}, Unit{}), ({==}, {==})), ({==}, {==})))), Unit{}))))))))
 
 # The lane
